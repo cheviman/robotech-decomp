@@ -3,9 +3,9 @@
 """
 Name:        emit.py
 Description: writes the game's functions as C, through the decompiler's writer
-Version:     0.4.0
+Version:     0.4.1
 Created:     26-10-2026
-Modified:    05-11-2026
+Modified:    29-11-2026
 Author:      Sebastian Toyos
 
 The decompiler's FunctionWriter does the work (tools/core/decompiler/emit.py); this gives it the Xbox's
@@ -509,6 +509,17 @@ class X86Writer(emit.FunctionWriter):
             text, signed = self.emitter.guest.field(found[0], found[1], found[2], bits)
             return text, signed, True
         return super().memory(address, bits, key)
+
+    def slot_hint(self, offset):
+        """The core's saved_NAME, but for a slot that holds an address of a guest frame (g_esp, g_esp + n:
+        decompile.py, arguments.guest_frame): that is a local's address, not g_esp saved to be put back."""
+        if getattr(self.function, "guest_frame", None) is not None:
+            for block in self.function.blocks.values():
+                for statement in block.statements:
+                    if isinstance(statement, ir.SetStack) and statement.offset == offset and any(
+                            isinstance(node, ir.Reg) and node.index == MEMORY_SP for node in ir.walk(statement.value)):
+                        return None
+        return super().slot_hint(offset)
 
     def call(self, statement):
         if statement.target is not None and statement.target in self.emitter.recompiled:

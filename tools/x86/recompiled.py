@@ -3,9 +3,9 @@
 """
 Name:        recompiled.py
 Description: what a function left recompiled reads, writes and takes, as the decompiled C that calls it sees it
-Version:     0.3.0
+Version:     0.3.1
 Created:     27-10-2026
-Modified:    29-10-2026
+Modified:    29-11-2026
 Author:      Sebastian Toyos
 
 The decompiled C calls the functions that stay recompiled (the x87's, the ones that call through a
@@ -189,6 +189,7 @@ class Summaries:
         self.kernel = kernel_drops()
         self.site_pushes = {}   # a call's return address -> (bytes pushed for it without the registers saved, with them)
         self.icalls = {}        # a call through a pointer's address -> (what it drops, the registers it reads, words pushed)
+        self.icall_guessed = set()      # the ones of icalls whose words are the pushes before it, not what is dropped
 
     def fragment(self, address):
         """Code no function's bounds hold (memmove's tails, past where the disassembler ends it), decoded
@@ -730,6 +731,7 @@ class Scan:
                 return None
         elif drops or cleaned is None and state.pushed_all != 0:
             return None
+        self.summaries.icall_guessed.discard(instruction.address)
         if drops:
             words = drops // 4
         elif cleaned is not None:
@@ -744,6 +746,9 @@ class Scan:
                           if pushed is not None and pushed // 4 >= needed), None)
             if words is None:
                 return None
+            # the pushes since the call before: a word pushed before that call is not among them
+            # (decompile.site_certain)
+            self.summaries.icall_guessed.add(instruction.address)
         return drops, reads, words
 
     def cleaned_words(self, instruction):

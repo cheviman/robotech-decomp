@@ -2,9 +2,9 @@
 Name:        decompile.py
 Description: the game's functions decompiled to C by arcade-decomp's decompiler (tools/core) through the
              x86 frontend (tools/x86)
-Version:     0.3.0
+Version:     0.4.0
 Created:     26-10-2026
-Modified:    05-11-2026
+Modified:    29-11-2026
 Author:      Sebastian Toyos
 
 The recompiled C (xboxrecomp) runs the game an instruction at a time; this is its way to C a person reads:
@@ -16,6 +16,8 @@ found, and the C written from that. It grows a step at a time, each checked agai
     py -3 tools/decompile.py analyse    # the data flow and the signatures of the functions whose calls
                                         # all go to functions lifted with their stack in slots
     py -3 tools/decompile.py write DIR  # their C, into DIR (not the build's)
+    py -3 tools/decompile.py write DIR --only NAME,NAME   # only those functions decompiled (the ones
+                                        # they call stay recompiled): to try a change of the tool on a few
     py -3 tools/decompile.py build      # their C into src/decompiled/, each in its recompiled version's
                                         # place (analysis/decompiled_functions.json: tools/hand_functions.py
                                         # hands them to the recompiler as the ones written by hand)
@@ -162,8 +164,9 @@ def left_alone(sym):
 def overlapping_slots(f):
     """Whether two of a function's stack slots share bytes without being the same slot (a byte of a word
     the code wrote whole): the decompiler takes each slot for a variable of its own, so the C would not see
-    the one change the other."""
+    the one change the other. (Those of a guest frame are places in memory: arguments.guest_frame.)"""
     spans = set()
+    low = getattr(f, "guest_frame", None)
     for block in f.blocks.values():
         for statement in block.statements + [block.end]:
             if isinstance(statement, ir.SetStack):
@@ -172,6 +175,8 @@ def overlapping_slots(f):
                 for node in ir.walk(expression):
                     if isinstance(node, ir.Stack):
                         spans.add((node.offset, node.bits // 8))
+    if low is not None:
+        spans = {(offset, size) for offset, size in spans if not low <= offset < 0}
     ordered = sorted(spans)
     for (offset, size), (next_offset, next_size) in zip(ordered, ordered[1:]):
         if next_offset < offset + size:
@@ -179,10 +184,30 @@ def overlapping_slots(f):
     return False
 
 
-def lifted(program, chosen, skip=frozenset(), subject=None, icalls=None):
+FRAME_REFUSED = set()  # the ones whose C the writer refused with a guest frame: all their stack in memory (write)
+FRAMES = True          # --whole-stacks: a function that hands on the address of a local keeps all its stack in
+                       # memory, as before 29-11-2026 (arguments.guest_frame)
+
+
+def whole_stack(builder, entry, why):
+    """'entry' lifted with its stack in memory whole (arguments.in_memory), as a function that hands on the
+    address of a local was before arguments.guest_frame; 'why' it cannot have a guest frame goes with it
+    (frame_fallback)."""
+    built = builder.build(entry)
+    stack.analyse(built)
+    built.guest_frame = None
+    built.frame_fallback = why
+    return built
+
+
+def lifted(program, chosen, skip=frozenset(), subject=None, icalls=None, whole=None):
     """The functions of 'chosen' (all of the game's code when None) lifted with their stack in slots:
     {entry: Function}, their stacks analysed; but for those in 'skip', and those 'subject' says are the
-    XDK's or Bink's. 'icalls': the calls through a pointer the C can make (recompiled.py)."""
+    XDK's or Bink's. 'icalls': the calls through a pointer the C can make (recompiled.py). One that hands
+    on the addresses of its locals has its frame of locals in memory and the rest in slots
+    (arguments.guest_frame), or, where that cannot be or 'whole' says why not ({entry: why}), all its
+    stack in memory."""
+    whole = whole or {}
     builder = function.Builder(program, icalls)
     slotted = {}
     for entry in game_entries(program) if chosen is None else sorted(chosen):
@@ -192,7 +217,13 @@ def lifted(program, chosen, skip=frozenset(), subject=None, icalls=None):
             built = builder.build(entry)
         except lift.Unsupported:
             continue
-        stack.analyse(built)
+        stack.analyse(built, addresses=FRAMES)
+        if getattr(built, "frame_addresses", None):
+            why = whole.get(entry) or ("the C writer refuses its guest frame" if entry in FRAME_REFUSED else None)                 or arguments.guest_frame(built)
+            if why is None and overlapping_slots(built):
+                why = "two of its slots share bytes"
+            if why is not None:
+                built = whole_stack(builder, entry, why)
         # a function whose stack stays in memory goes in too: the guest's, g_esp (arguments.in_memory)
         if not getattr(built, "memory_stack", False) and overlapping_slots(built):
             continue
@@ -230,15 +261,52 @@ def site_count(program, caller, return_address, summary):
     when nothing says."""
     if summary.drops:
         return summary.drops // 4
-    instructions = program.function(caller).instructions
-    call = next((instruction for instruction in instructions.values()
-                 if instruction.next == return_address and instruction.flow == disassembler.FLOW_CALL), None)
-    words = recompiled.cleaned_words(instructions, call) if call is not None else None
+    words = cleaned_after(program, caller, return_address)
     if words is None:
         pushed, pushed_all = SITE_PUSHES.get(return_address, (None, None))
         pushed = pushed_all if pushed_all is not None else pushed
         words = pushed // 4 if pushed is not None else None
     return max(words, summary.arguments) if words else None
+
+
+def cleaned_after(program, caller, return_address):
+    """The words 'caller' drops right after its call that returns to 'return_address'
+    (recompiled.cleaned_words); None when it drops none there."""
+    instructions = program.function(caller).instructions
+    call = next((instruction for instruction in instructions.values()
+                 if instruction.next == return_address and instruction.flow == disassembler.FLOW_CALL), None)
+    return recompiled.cleaned_words(instructions, call) if call is not None else None
+
+
+def site_certain(program, caller, return_address, summary):
+    """Whether site_count's words for a call are what the code says, the callee's own drop or the caller's
+    right after the call, and not the pushes since the call before: those leave out a word pushed
+    before an earlier call (ChapterLoadingScreenDraw's "push eax" of the chapter's number, then
+    StringTableGet and vcStringManagerGetText with their own arguments, then the format and the buffer
+    and crt_sprintf, whose three words go with vcTextSetSize's in one "add esp, 0x10": two words
+    counted, and "CHAPTER %d" read its number from the buffer above them)."""
+    return bool(summary.drops) or bool(cleaned_after(program, caller, return_address))
+
+
+def frame_calls_problem(program, summaries, f, entry):
+    """Why a function with a guest frame (arguments.guest_frame) cannot hand one of its calls its
+    arguments as values; None if it can. With all its stack in memory, as it was, a callee that counts
+    its arguments by its callers (crt_sprintf, GameObjectSendMessage) found them all where the original
+    pushed them, whatever their number; as slots it gets the words site_count says, which have to be
+    certain (site_certain), and a call through a pointer the words its callee drops or the caller
+    drops after it (recompiled.Summaries.icall_guessed has the others)."""
+    for block in f.blocks.values():
+        for statement in block.statements:
+            if not isinstance(statement, ir.Call):
+                continue
+            if statement.target is None:
+                if statement.address is not None and statement.origin in summaries.icall_guessed:
+                    return "calls through a pointer with the words pushed for it a guess"
+                continue
+            callee = summaries.found.get(statement.target)
+            if callee is not None and callee.escapes and not site_certain(program, entry, statement.return_address, callee):
+                return "calls a function that counts its arguments by its callers, its count a guess"
+    return None
 
 
 SITE_PUSHES = {}    # return address of a call -> recompiled.Summaries.site_pushes of the call (analyse)
@@ -495,6 +563,14 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
     builder = function.Builder(program)
     icalls = certain_icalls(program, summaries)
     chosen = None
+    if ONLY:
+        by_name = {name: entry for entry, name in names.items()}
+        missing = [name for name in ONLY if name not in by_name]
+        if missing:
+            raise SystemExit("no function of symbols.txt: " + ", ".join(missing))
+        chosen = {by_name[name] for name in ONLY}
+    whole = {}          # the ones whose guest frame a call of theirs cannot have, and why: all their stack in memory
+    frame_builder = function.Builder(program, icalls)
     ANALYSIS_SECONDS.clear()
     mark = [time.time()]
 
@@ -505,7 +581,7 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
     spent("its start")
     while True:
         ANALYSIS_SECONDS["rounds"] += 1
-        built = lifted(program, chosen, skip, subject, icalls)
+        built = lifted(program, chosen, skip, subject, icalls, whole)
         spent("lifting")
         taken = {}      # the words of arguments a function whose stack stays in memory lays out
         changed = True
@@ -534,7 +610,15 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
                              for target, address in found if target not in built]
                 problems += [outside_problem(program, builder, entry, target, None, summaries.found.get(target), True, memory)
                              for target in tails if target not in built]
-                if any(problems):
+                if not any(problems) and getattr(built[entry], "guest_frame", None) is not None:
+                    problems.append(frame_calls_problem(program, summaries, built[entry], entry))
+                if any(problems) and getattr(built[entry], "guest_frame", None) is not None:
+                    # a call its slots cannot hand the arguments of (a function that counts them by its
+                    # callers, with no count): its stack in memory whole, as before, where they are
+                    whole[entry] = next(problem for problem in problems if problem)
+                    built[entry] = whole_stack(frame_builder, entry, whole[entry])
+                    changed = True
+                elif any(problems):
                     del built[entry]
                     changed = True
         spent("the calls' summaries")
@@ -606,7 +690,7 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
         # one whose stack stays in memory leaves the guest's SP where it found it, which every caller
         # counts on whether it reads it or not: its pops and the putting back of its frame stay
         for entry, f in built.items():
-            if getattr(f, "memory_stack", False):
+            if getattr(f, "memory_stack", False) or getattr(f, "guest_frame", None) is not None:
                 flow.declared.setdefault(entry, set()).add(stack.MEMORY_SP)
         spent("the flow set up")
         flow.solve()
@@ -929,8 +1013,12 @@ def write(out_dir, for_build=False):
         found = write_once(out_dir, for_build, refused)
         if not found:
             break
-        print("%d functions the C writer refuses, back to the recompiled code: the analysis again" % len(found))
-        refused |= found
+        # one with a guest frame goes back to its stack in memory whole, as before it, not to the recompiled code
+        framed = found & GUEST_FRAMES
+        FRAME_REFUSED.update(framed)
+        print("%d functions the C writer refuses, back to the recompiled code (%d of them with a guest frame, "
+              "back to their stack in memory whole instead): the analysis again" % (len(found), len(framed)))
+        refused |= found - framed
     if for_build:
         with open(REFUSED, "w") as out:
             json.dump(["0x%08X" % address for address in sorted(refused)], out, indent=1)
@@ -938,6 +1026,7 @@ def write(out_dir, for_build=False):
 
 ANALYSIS_KEPT = os.path.join(REPO, "analysis", "decompile_analysis.pickle")
 FRESH = False   # --fresh: the analysis again, whatever is kept
+ONLY = None     # --only: the names of the only functions decompiled (write)
 
 
 def analysis_key(for_build, refused):
@@ -967,7 +1056,7 @@ def analysis_key(for_build, refused):
         digest.update(open(path, "rb").read() if os.path.exists(path) else b"(none)")
     sym = symbols.load()
     digest.update(repr((sorted(sym["func"].items()), sorted(sym["files"]), sorted(hand_functions.hand_functions()[0]),
-                        for_build, sorted(refused), sys.version_info[:2])).encode())
+                        for_build, sorted(refused), sys.version_info[:2], FRAMES, sorted(FRAME_REFUSED))).encode())
     return digest.hexdigest()
 
 
@@ -1003,6 +1092,9 @@ def kept_analysis(for_build, refused):
     (analysis_key); else worked out and left there. The file is this tool's own, written and
     read on this machine in analysis/ (pickle runs what a file says: never one from elsewhere). (program,
     built, flow, found, whether it was read)."""
+    if ONLY:        # (a few functions, to try a change on: worked out each time, kept nowhere)
+        program, built, flow, found = analyse(quiet=True, for_build=for_build, refused=refused)
+        return program, built, flow, found, False
     key = analysis_key(for_build, refused)
     if not FRESH and os.path.exists(ANALYSIS_KEPT):
         try:
@@ -1033,6 +1125,7 @@ def kept_analysis(for_build, refused):
 
 
 ANALYSIS_SECONDS = collections.Counter()    # what each part of analyse took the last time, and its rounds
+GUEST_FRAMES = set()    # the functions of the last write_once with a guest frame (arguments.guest_frame)
 def write_once(out_dir, for_build, refused):
     """write's round: the functions the C writer refused, for the build, before anything is written;
     else nothing. (The writing shared among processes was tried, 11-11-2026, and left out: each had to
@@ -1048,6 +1141,15 @@ def write_once(out_dir, for_build, refused):
     program, built, flow, found, read = kept_analysis(for_build, refused)
     stage("the analysis read from the build before" if read else
           "the analysis (%s)" % ", ".join("%s %.0f" % item for item in ANALYSIS_SECONDS.items()))
+    GUEST_FRAMES.clear()
+    GUEST_FRAMES.update(entry for entry, f in built.items() if getattr(f, "guest_frame", None) is not None)
+    fallbacks = collections.Counter(getattr(f, "frame_fallback", None) for f in built.values()
+                                    if getattr(f, "frame_fallback", None))
+    print("  stacks: %d functions with a guest frame of locals, %d with all their stack in memory (%d of them "
+          "for want of a guest frame: %s)" % (
+              sum(1 for f in built.values() if getattr(f, "guest_frame", None) is not None),
+              sum(1 for f in built.values() if getattr(f, "memory_stack", False)), sum(fallbacks.values()),
+              "; ".join("%s %d" % item for item in fallbacks.most_common()) or "none"))
     sym = symbols.load()
     names = {entry: program.functions[entry][1] for entry in built}
     # a function called that stays recompiled, by the name the recompiled code calls it by: the entry of
@@ -1377,9 +1479,18 @@ def main():
     parser.add_argument("high", nargs="?")
     parser.add_argument("--fresh", action="store_true",
                         help="work the analysis out again, whatever the build before left (build, write)")
+    parser.add_argument("--only", help="write: only these functions decompiled, by name (NAME,NAME...)")
+    parser.add_argument("--whole-stacks", action="store_true",
+                        help="a function that hands on the address of a local keeps all its stack in memory, "
+                             "as before its guest frame (to compare)")
     args = parser.parse_args()
-    global FRESH
+    global FRESH, ONLY, FRAMES
     FRESH = args.fresh
+    FRAMES = not args.whole_stacks
+    if args.only:
+        if args.command != "write":
+            parser.error("--only goes with write")
+        ONLY = [name.strip() for name in args.only.split(",") if name.strip()]
     if args.command == "check":
         check()
     elif args.command == "analyse":
