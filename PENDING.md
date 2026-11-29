@@ -1972,6 +1972,30 @@ seconds (the game skips movies it cannot open); `ROBOTECH_PAD_SCRIPT="<ms>:<butt
   `VeritechConstants` past +0xC (`VF1SXVeritechBattloidConstants_VA + 0xCu` in VeritechConstantsInit); a
   float constant stored as bits (`Player_sniper_zoom_BITS(p) = 0x3E99999Au`) written as the float;
   symbols.txt's header for the new syntax.
+- **The parameters still named by their place, and the arguments a caller builds** (29-11-2026, Sebas:
+  "sigamos"; `build/sessions12/`). Built, `verify_c.py` 209 vectors, 0 different; the nine scenarios, run
+  alone, every frame and file as the reference. Not committed.
+  1. Where the 29,056 `argN` were: 2,908 in the signatures' own 767 stack parameters (370 functions), the
+     rest locals a caller builds a call's stack arguments in, 4,703 `x86_call` lines.
+  2. The tool (`build/sessions12/tool/notes.md`, `tools/callees.py`): those locals take the callee's
+     parameter names, from its param lines (any function now: the C runtime's, the XDK's, the recompiled
+     ones; `check_params.py` checks their places against `analysis/callee_signatures.json`, the hand-written
+     entries or the XDK's convention) or from a hand-written function's prototype in `src/game/`. 58 param
+     lines for the C runtime and five recompiled game functions (`crt_free ptr`, `crt_calloc count size`,
+     `GameObjectTypeRelease family type`...).
+  3. Eight lanes over the 767: 521 named (`args_*/proposal.txt`), the rest in each `left.txt` (slots the
+     function stores and never reads, most; `SceneObjectReactToNearbyPlayer`'s arg1..arg27 are a 0x68-byte
+     record passed by value). Three names set right: `LevelClampObjectToBounds` arg1 `velocity`, arg2
+     `next_position`; `GameObjectEntryDestroy` arg0 `type_record`, arg1 `entry` (the day before's
+     review kept arg0 `entry` against GameObjectDeliver's name of then: wrong); `EntityFollowPathToPoint`
+     arg1 `entity`.
+  Measured (`noise_report.py`, saved): `argN` in the C 29,056 to 8,825; nothing up.
+  Next: `GameObjectSendMessage`'s places (546 argument words), `EntityStartDeath`, the XDK's
+  (`IDirectSoundBuffer_*`: `xdk_symbols.json` has their names); 918 words a caller leaves on the stack past
+  what the callee takes; `verify_c.py`'s harness sometimes cannot map the XBE (an access violation before it
+  prints: `setvbuf(stdout, NULL, _IONBF, 0)` in its main is the likely fix); the descriptions the lanes'
+  `notes.md` say are wrong (`vcFileReadCheckedBlock`, `LightEnableFromObjectLists`,
+  `LevelBoundsSteering_StateMachineTail`, `HUDScreen_CreateWidgets`).
 - **The Xbox's memory left behind as the functions are decompiled** (28-10-2026, Sebas): the game keeps
   its state in a copy of the Xbox's 64 MB, its pointers 32-bit addresses into it and its variables at
   fixed places, read through `MEM32` and `symbols.h`'s accessors; in readable C that is noise like the

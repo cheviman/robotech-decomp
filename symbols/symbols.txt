@@ -8807,7 +8807,7 @@ param  GameObjectDeliver                            arg3  data
 param  GameObjectTypeUse                            arg0  family
 param  GameObjectTypeUse                            arg1  type
 param  GameObjectCollect                            arg0  object_handle
-param  GameObjectEntryDestroy                       arg0  entry
+param  GameObjectEntryDestroy  arg0  type_record  # handed on as GameObjectDeliver's type_record (the type's pool)
 param  GameObjectEntryDestroy                       edi   forced   # nonzero: state set to 0x7FFF first and the handle cleared whatever the answer
 param  GameObjectCreateInFile                       arg0  file
 param  GameObjectCreateInFile                       arg1  family   # GameObjectCreate(family, type, data, ..)
@@ -13225,7 +13225,7 @@ param  GameObjectSetTarget  arg3  attach_flags  # its 0x400 0x800 0x1000 0x20000
 param  GameObjectComputePathToNearestEntity  arg0  ai  # +0x44 owner, +0x274 node count, +0x278 step
 param  GameObjectComputePathToNearestEntity  arg1  point  # EntityListFindNearestByMaxAxisDistance position
 param  EntityFollowPathToPoint  arg0  ai_data  # +0x274/+0x278 path state, flag 0x40
-param  EntityFollowPathToPoint  arg1  target_handle  # ObjectHandleIsAlive, GameObjectGetVector
+param  EntityFollowPathToPoint  arg1  entity  Entity  # handed on as GameObjectIsPointFarFromPosition's entity; the handle followed is arg2
 param  ObjectMoveTowardTarget  arg0  ai_data  # +0x44 owner, +0x58 point, flags 0x40 and 8
 param  ObjectMoveTowardTarget  arg1  target_handle  # ObjectHandleIsAlive, GameObjectGetVector
 param  ObjectDetachAttachmentAndSetActionState  arg1  owner_entity  # EntityMoveAndTurnToPoint entity
@@ -13376,7 +13376,7 @@ param  GameObjectUpdateRollTurn  arg0  entity_handle  # compared with the player
 param  Vector3ResolveAxisLimits  arg3  matrix  # three axis vectors at 0, 0xC and 0x18
 param  Vector3ResolveAxisLimits  arg4  result  Vector3   # three floats zeroed then filled
 param  LevelClampObjectToBounds  arg0  entity  # its position at +8, its spec radius at +0x30
-param  LevelClampObjectToBounds  arg2  velocity  # scaled by 1/30 and added to the position to predict it
+param  LevelClampObjectToBounds  arg2  next_position  # where the function writes the predicted position, position + velocity x 0.033, then clamps it to the level's bounds (Ghidra: param_3)
 param  SumoPackWeaponFindModelNodes  arg0  model  # ObjectFindEmbeddedChildIndex(model, text)
 param  GameObjectCreateAttachedEffects  arg0  object_handle  # GameObjectFromHandle, its class code is tested
 param  ArmourPackWeaponSetThrustBoost  arg0  weapon  # handle resolved, its thrusts at +0x20 and +0x24
@@ -16045,6 +16045,613 @@ field  ShipMotions  000  flight_motion  u32  # the type's own flight motion (the
 field  ShipMotions  010  flight_motion_copies  u32[2]  # the flight motion loaded twice more under the same name ("... idle", "recon straight", "... fly"): only the Startup and the Shutdown touch them
 field  ShipMotions  028  flight_motion_copies_after_turns  u32[2]  # the same, after the left and right motions
 field  MechMotions  0E4  empty_motion  u32  # loaded with an empty name in the 23 walking types, next to walk_sumo_pack (MacII_Startup stores "" at +0xE0 and +0xE4): nothing reads it
+
+# ======== the callees' parameters (build/sessions12) ========
+# The C runtime's functions the decompiled C calls through x86_call (LIBCMT, cdecl: arg0 the first argument
+# pushed, the last one pushed), their parameters by the C standard's meaning (Microsoft's C runtime's for the
+# ones the standard has not: _stricmp, _strupr, _itoa, _snprintf...). A caller's local that holds one of their
+# arguments takes the name (tools/callees.py); the functions written by hand in src/game/ give theirs by
+# their prototypes, and need no line here.
+param  crt_free       arg0  ptr            # free(void *ptr): the block to free
+param  crt_malloc     arg0  size           # malloc(size_t size): the bytes to allocate
+param  crt_calloc     arg0  count          # calloc(size_t nmemb, size_t size): how many elements
+param  crt_calloc     arg1  size           # ... of how many bytes each
+param  crt_sprintf    arg0  buffer         # sprintf(char *s, const char *format, ...): where the text goes
+param  crt_sprintf    arg1  format         # ... the format, its values after it
+param  crt_snprintf   arg0  buffer         # _snprintf(char *buffer, size_t count, const char *format, ...)
+param  crt_snprintf   arg1  count          # ... the most characters it writes
+param  crt_snprintf   arg2  format
+param  crt_vsprintf   arg0  buffer         # vsprintf(char *s, const char *format, va_list arg)
+param  crt_vsprintf   arg1  format
+param  crt_vsprintf   arg2  values         # ... the va_list: the guest address of the first value
+param  crt_vsnprintf  arg0  buffer         # _vsnprintf(char *buffer, size_t count, const char *format, va_list arg)
+param  crt_vsnprintf  arg1  count
+param  crt_vsnprintf  arg2  format
+param  crt_vsnprintf  arg3  values
+param  crt_snwprintf  arg0  buffer         # _snwprintf(wchar_t *buffer, size_t count, const wchar_t *format, ...)
+param  crt_snwprintf  arg1  count
+param  crt_snwprintf  arg2  format
+param  crt_strncpy    arg0  destination    # strncpy(char *s1, const char *s2, size_t n)
+param  crt_strncpy    arg1  source
+param  crt_strncpy    arg2  count          # ... the most characters it copies
+param  crt_wcsncpy    arg0  destination    # wcsncpy(wchar_t *s1, const wchar_t *s2, size_t n)
+param  crt_wcsncpy    arg1  source
+param  crt_wcsncpy    arg2  count
+param  crt_wcscat     arg0  destination    # wcscat(wchar_t *s1, const wchar_t *s2): s2 appended to s1
+param  crt_wcscat     arg1  source
+param  crt_memmove    arg0  destination    # memmove(void *s1, const void *s2, size_t n)
+param  crt_memmove    arg1  source
+param  crt_memmove    arg2  count          # ... the bytes it moves
+param  crt_stricmp    arg0  first          # _stricmp(const char *string1, const char *string2): the two compared
+param  crt_stricmp    arg1  second
+param  crt_wcscmp     arg0  first          # wcscmp(const wchar_t *s1, const wchar_t *s2)
+param  crt_wcscmp     arg1  second
+param  crt_strstr     arg0  string         # strstr(const char *s1, const char *s2): s2 looked for in s1
+param  crt_strstr     arg1  substring
+param  crt_wcsstr     arg0  string         # wcsstr(const wchar_t *s1, const wchar_t *s2)
+param  crt_wcsstr     arg1  substring
+param  crt_strchr     arg0  string         # strchr(const char *s, int c): c looked for in s
+param  crt_strchr     arg1  character
+param  crt_wcslen     arg0  string         # wcslen(const wchar_t *s)
+param  crt_strupr     arg0  string         # _strupr(char *str): changed in place
+param  crt_strlwr     arg0  string         # _strlwr(char *str): changed in place
+param  crt_tolower    arg0  character      # tolower(int c)
+param  crt_itoa       arg0  value          # _itoa(int value, char *str, int radix)
+param  crt_itoa       arg1  buffer
+param  crt_itoa       arg2  radix
+param  crt_qsort      arg0  base           # qsort(void *base, size_t nmemb, size_t size, int (*compar)(...))
+param  crt_qsort      arg1  count          # ... how many elements
+param  crt_qsort      arg2  size           # ... of how many bytes each
+param  crt_qsort      arg3  compare        # ... the function that orders two of them
+param  crt_modf       arg2  integer_part   # modf(double value, double *iptr): the value takes arg0 and arg1, a double
+param  crt_time       arg0  timer          # time(time_t *timer): where it also stores the time, or 0
+# The game's object functions the decompiled C calls most through x86_call (they stay recompiled), named
+# where their recompiled code says it: GameObjectFamilies[arg0], then the family's type arg1 (+0x10 + 4 *
+# type), as GameObjectTypeUse's family and type; a handle's family from its bits 18 to 22.
+param  GameObjectTypeRelease  arg0  family   # GameObjectFamilies[family]: the family's shutdown at its last use
+param  GameObjectTypeRelease  arg1  type     # the family's type of that number (its +0x10 + 4 * type)
+param  GameObjectCreate       arg0  family   # GameObjectFamilies[family], as GameObjectTypeUse's
+param  GameObjectCreate       arg1  type     # the family's type of that number: its pool and state machine
+param  ObjectHandleIsAlive    arg0  handle   # its family from bits 18 to 22 (handle >> 18 & 0x1F)
+
+# ======== The parameters still named by their place (sessions12 args_1, 29-11-2026) ========
+param  VectorAngleLessThan  arg0  entity  Entity  # reads +8 position and the forward vector at +0x38 +0x44 +0x50 (Entity.orientation)
+param  ChapterAlwaysHasUnfinishedLevel  arg0  chapter  # compared with Level.chapter
+param  ObjectiveEntrySet  arg2  detail_text  # stored at the objective +8; PostObjectiveAction_StateMachine passes PostObjectiveAction.detail_text
+param  GameObjectMessageBoxInitialize  arg3  always_shown  # MessageBoxElementInitialize stores it at MessageBoxElement.always_shown (+0x54)
+param  EntitySetTimedField  arg2  target_handle  # compared with and stored in Entity.target_handle
+param  AimTargetSelectNearest  arg2  stick_left  # 1 when the right stick is pushed left (right_x < 0 in every caller); the aim direction x is arg3 - arg2
+param  AimTargetSelectNearest  arg3  stick_right  # 1 when the right stick is pushed right (right_x > 0)
+param  AimTargetSelectNearest  arg4  stick_up  # 1 when right_y > 0; the aim direction y is arg4 - arg5
+param  AimTargetSelectNearest  arg5  stick_down  # the other half of y
+param  EntityCreateAttachedObjectIfStateAllowed  arg2  target_handle  # StrafeAttackSteeringStart.target (+8); AIActionStrafeAttack passes EntityAI.target
+param  EntityCreateAttachedObjectIfStateAllowed  arg4  kind  # StrafeAttackSteeringStart.kind (+0x10): 0 or 1 from AIActionStrafeAttack
+param  GameObjectModelSetColor  arg0  draw_view  # ObjectDrawIndexedVertices and vcObjectDrawWithTrail view
+param  GameObjectModelSetColor  arg1  use_flat_color  # nonzero: the terrain is drawn with texture factor 0xFFF5F5F5 (ObjectDrawIndexedVertices), zero: vcObjectDrawWithTrail
+param  GameObjectModelSetColor  arg2  draw_flags  # vcObjectDrawWithTrail flags
+param  MainMenuScreenSetup  arg2  start_word  # the screen start own word (ScreenStart.own); MainMenuScreenSetupForObject passes the main menu start word (0x1EAB30 / 0x1B11B4 / 0)
+param  GameObjectDrawTransformedBoundingBox  arg1  draw_data  # the draw message data: its first word is LineVerticesDrawTransformed first argument (as GameObjectDrawBoundsLines data)
+param  IndexedLineListDrawScaled  arg1  box  # passed through to DrawIndexedLineList box
+param  IndexedLineListDrawScaled  arg2  color  # passed through to DrawIndexedLineList color
+param  GameObjectUpdateHierarchyTransforms  arg0  parent_handle  # 0 for the object the caller moves (it takes the angle delta); the recursion for each child passes the object own handle
+param  GameObjectDrawOrientedOutline  arg1  draw_data  # the draw message data: its first word is LineVerticesDrawTransformed first argument
+param  SplineNodeStateMachineDrawSpline  arg3  sender  # word 1 of the draw message: first argument of GameObjectSendMessageToChildren, like BoxVolumeNodeDraw
+param  PathNodeBuildSegments  arg1  draw_data  # the draw message data: handed to GameObjectSendMessageToChildren and its first word to LineVerticesDrawTransformed
+param  PlayerStateMachineInit  arg2  time  # the state machine time, stored in Player.no_ammo_sound_time (+0x400); Player_StateMachine passes its arg5
+param  Player_StateMachine  arg5  time  # state machine shape: time last; handed to PlayerStateMachineInit
+param  VeritechInitialize  arg0  entry  GameObjectEntry  # its update (+8) set to VeritechUpdate, +0xE next_state, +0x10 flags
+param  VeritechInitialize  arg1  entity_start  EntityStart  # EntityInitialize start; +0x40 and +0x48 (pack) read
+param  VeritechChoiceScreenInit  arg1  screen_handle  # ScreenInitialize screen and every ScreenAddElement
+param  VeritechPaintSelectUpdate  arg1  screen_handle  # the sender of ScreenElementSendSelect and ScreenElementSendDeselect
+param  VeritechPaintSelectUpdate  arg2  choice_screen  VeritechChoiceScreen  # its choice +0x124, paint +0x128, player +0x12C, widgets +0x140..
+param  GameObjectCreateAtSourceTransform  arg1  type  # GameObjectCreate second argument: the type within family 5
+param  GameObjectCreatePlacedAtSourceTransform  arg1  type  # GameObjectCreate second argument: the type within family 2
+param  GameObjectCreatePlayerOnOpenPort  arg1  type  # GameObjectCreate type (family 1): nonzero makes nothing
+param  PlayerStandInEntityNodeCreateAtObject  arg1  type  # GameObjectCreate second argument: the type within family 6
+param  GameObjectCreateWithString  arg1  type  # GameObjectCreate second argument: the type within family 7
+param  PlayerStandInEntityNode_SendGameObjectMessage  arg2  node  PlayerStandInEntityNode  # its object (+0xD0) is the target of message 0xF004 and gets the answer
+
+# ======== The parameters still named by their place (sessions12 args_2, 29-11-2026) ========
+param  PlayerStandInEntityNodeCreateObjectByKind  arg2  entity_type  # the third word of every creator it calls; SyncGameObject hands the node's entity_type (+0xD8) in that place
+param  GameObjectUpdateTurnRate  arg0  handle  # handed on to GameObjectUpdateRollTurn as its entity_handle
+param  GameObjectUpdateTurnRate  arg2  mass  # the turn is scaled by it (GameObjectUpdateTurnRates' mass), times 30.30303
+param  GameObjectTurnStepBuildMatrix  arg3  orientation  # the current 3x3 matrix, copied to arg7 and turned
+param  GameObjectTurnStepBuildMatrix  arg4  force  # three floats added to the turn rates after dividing by the mass and times 0.033
+param  GameObjectTurnStepBuildMatrix  arg5  mass  # 1.0 / it scales the force
+param  GameObjectTurnStepBuildMatrix  arg6  matrix  # out: the new orientation written transposed, nine floats
+param  GameObjectTurnStepBuildMatrix  arg7  new_orientation  # out: the copy of arg3 with its up axis turned by the pitch rate
+param  GameObjectTurnStepBuildMatrix  arg8  turn_rates  # out: three floats, the old rates at +0x54 plus force over mass
+param  GameObjectTurnStepBuildMatrix  arg9  yaw  # out: the yaw plus the yaw rate times 0.033, wrapped to plus or minus 180
+param  SceneObjectRaycastReactToNearbyPlayer  arg0  entity_handle  # handed to SceneObjectReactToNearbyPlayer and SceneObjectSendUserMessage
+param  SceneObjectRaycastReactToNearbyPlayer  arg1  entity  Entity  # its +8 position, +0x18C controller, +0x194 model are read
+param  SceneObjectRaycastReactToNearbyPlayer  arg2  spec  EntitySpec  # its +0x30 radius is the ray's
+param  SceneObjectRaycastReactToNearbyPlayer  arg3  position  # out: the position the ray ends at
+param  SceneObjectRaycastReactToNearbyPlayer  arg4  velocity  # three floats times 0.033 give the ray; the moved distance times 30.30303 goes back into it
+param  GameObjectUpdateAimRotation  arg0  handle  # handed on to GameObjectUpdateRollTurn
+param  GameObjectUpdateAimRotation  arg2  mass  # the turn is scaled by it, as GameObjectUpdateAimTurn's mass
+param  OrientationBuildFromDirectionAndAngle  arg3  orientation  # the current 3x3 matrix, copied to arg7 and turned
+param  OrientationBuildFromDirectionAndAngle  arg4  force  # three floats added to the turn rates after dividing by the mass and times 0.033
+param  OrientationBuildFromDirectionAndAngle  arg5  mass  # 1.0 / it scales the force
+param  OrientationBuildFromDirectionAndAngle  arg6  matrix  # out: the new orientation written transposed, nine floats
+param  OrientationBuildFromDirectionAndAngle  arg7  new_orientation  # out: the copy of arg3 with its up axis turned by the pitch rate
+param  OrientationBuildFromDirectionAndAngle  arg8  turn_rates  # out: three floats, the old rates at +0x54 plus force over mass
+param  OrientationBuildFromDirectionAndAngle  arg9  yaw  # out: the yaw plus the yaw rate times 0.033, wrapped to plus or minus 180
+param  EntityPlaySoundWhenSlotInRange  arg0  entity  Entity  # its +8 position, +0x14 velocity and +0x30 matrix are read, the sound plays at +8
+param  EntityPlaySoundWhenSlotInRange  arg2  model  # ObjectGetSlotIndex(model, ...) and its +0x134 slot floats
+param  MissileUpdateWarheads  arg1  count  # the loop's count (the caller hands 4, a missile's most warheads)
+param  ExcaliburEnableParts  arg0  excalibur  Excalibur  # its +0x27C model_constants gives the motion's word at +0x7F0
+param  GameObjectFindNearestTargetInCone  arg1  own_aim  # 0: the cone points along the first player's view; else along the entity's own model (the missile hands 1)
+param  MalePowerArmorEnterThrusterState  arg0  entity_handle  # the sender of the 1000 message (GameObjectSendMessage(1000, arg0, controller, ...))
+param  EntityInitializeEffects  arg0  entity_handle  # the sender of the 1000 message (GameObjectSendMessage(1000, arg0, controller, ...))
+param  ZenReEntryPodSendRadialMessage  arg0  skip_handle  # the one handle of the skip array it hands GameObjectsSendRadialMessage (count 1)
+param  ZenReEntryPodSendRadialMessage  arg1  sender_handle  # GameObjectsSendRadialMessage's first word: who sent the damage
+param  FlareInitFromSpawn  arg2  time  # stored in the flare at +0x27C; the state machine hands its time
+param  FlareCreateSceneObjects  arg1  flare_handle  # vcSceneObjectSetUser's user of the model
+param  FlareSpawnEffectWithRandomOffset  arg0  entry  GameObjectEntry  # FlareFinish's entry; +8 update and +0x18 timer are set
+param  FlareSpawnEffectWithRandomOffset  arg1  flare_handle  # GameObjectDestroy's handle when the owner is gone
+param  ZenScoutShipCreateSceneObjects  arg1  entity_handle  # vcSceneObjectSetUser's user of each part
+param  SeaSergeantMotionWaitStart  arg0  entity_handle  # the sender of the 1000 message to the entity's controller
+param  SeaSergeantMotionWaitStart  arg1  entity  Entity  # its +4 flags, +0x18C controller, +0x194 model are read
+param  SeaSergeantMotionWaitStart  arg2  motion  # ObjectCacheGetDurationMs(arg2), then ObjectMotionStart on the model
+param  PoolAllocateSlot  arg0  pool  # the pool of 38 EntityAI slots at +0x4C, its count at +0x7204
+param  AIThemeRead  arg0  theme  AITheme  # its +0x104 AI is filled, +0x100 number set
+param  AIThemeRead  arg2  file  # vcFileReadU32 and vcFileReadBytes read from it
+param  ObjectHandleWalks  arg0  object_handle  # ObjectHandleIsAlive and GameObjectFromHandle; followed down the chain of owners
+param  GameObjectHandleGetHeadingVector  arg1  direction  # out: VectorSetFromHeadingPitch fills it, then VectorNormalize
+param  TimedEventQueue  arg0  data  # stored at TimedEvent +0x10 (the EventData)
+param  TimedEventQueue  arg1  sender  # stored at TimedEvent +0
+param  TimedEventQueue  arg2  target  # stored at TimedEvent +4
+param  TimedEventQueue  arg3  due_time  # stored at TimedEvent +8
+param  TimedEventQueue  arg4  row  # stored at TimedEvent +0x18 (the AI's number)
+param  TimedEventSendNow  arg0  data  # stored at TimedEvent +0x10 (the EventData)
+param  TimedEventSendNow  arg1  sender  # stored at TimedEvent +0
+param  TimedEventSendNow  arg2  target  # stored at TimedEvent +4
+param  TimedEventSendNow  arg3  due_time  # stored at TimedEvent +8
+param  EntityNoticeDamageDealer  arg1  message  GameObjectMessage  # its sender (+4) is the dealt-by object of the event
+param  GameObjectNormalizeDirectionToHandle  arg1  entity_ai  EntityAI  # its +0x44 handle is the entity; EntityApplyDamageAndInvokeTimers takes it as ai
+param  SpawnGroupNodeCreatePoints  arg0  parent  # NodeStart.parent (+0x40) of each point node it creates
+param  EntityFindNearestObject  arg2  node  SpawnGroupNode  # its +0xE8 hundred member handles are measured
+param  SpawnGroupNode_Load  arg0  spawn_file  # load(file, type, family_version, version): vcFileReadU32 reads from it
+param  SpawnGroupNode_Load  arg1  type  # load(file, type, family_version, version), handed on to NodeLoad
+param  SpawnGroupNode_Load  arg2  family_version  # load(file, type, family_version, version), handed on to NodeLoad
+param  SpawnGroupNode_Load  arg3  version  # compared with 0, 1, 3, 4 for the fields each version has
+param  SpawnGroupNodeUpdate  arg0  group_handle  # GameObjectFromHandle and SpawnGroupNodeHasSpawnedAll
+param  OrientSpawnActionOffsetSpawnPositions  arg0  node_handle  # GameObjectFromHandle, then GameObjectMoveTo
+param  OrientSpawnActionOffsetSpawnPositions  arg1  points  # +0 count, +8 the 0x30-byte spawn points each moved by position minus the node's +0x7C
+param  OrientSpawnActionOffsetSpawnPositions  arg2  new_position  # the position the node is moved to (three floats)
+param  WeaponHitTriggerInit  arg1  trigger_handle  # TriggerInitialize's handle: added to the owner's list
+param  LevelApplyObjectAvailability  arg1  level_index  # LevelGet(arg1); the page and the chosen index come from it
+param  LevelSelectScreenInit  arg1  screen_handle  # ScreenInitialize and ScreenAddElement's screen
+param  LevelSelectDestroy  arg1  screen_handle  # ScreenDestroyElements' screen
+param  MissionMenuCursorMove  arg1  level_select  LevelSelectScreen  # its +0x124 chapter, +0x128 selection and +0x164 pictures are read
+param  MissionMenuCursorMove  arg2  left  # picks the neighbour table's column of the left move (pad button 8, stick x below 0)
+param  MissionMenuCursorMove  arg3  right  # the column of the right move (pad button 9, stick x above 0)
+param  MissionMenuCursorMove  arg4  up  # the column of the up move (pad button 6, stick y above 0)
+param  MissionMenuCursorMove  arg5  down  # the column of the down move (pad button 7, stick y below 0)
+
+# ======== The parameters still named by their place (sessions12 args_3, 29-11-2026) ========
+param  LevelCycleUntilOpen  arg3  opened   # ScreenGetOpenedFlag of the screen: the forward step does nothing when it is 0
+param  MissionSelectMenuUpdate  arg1  own_handle   # the menu's own handle: ScreenSetActive's screen, the sender of the 0x32CB message
+param  GameObjectCloneAttachedObject  arg2  data   # message 0x2AFC's data: its first word is the handle of the object that gets the clone
+param  NodeGetOwnFirstWord  arg0  node_handle   # GameObjectFromHandle, +0xD0 read
+param  WaterNodesUpdateWithThunder  arg0  camera  Camera   # the frame's camera, handed to the water update (SkyNodesRender's is the same word)
+param  WaterNodeFindObjectAtPoint  arg0  point   # its x and z (+0, +8) tested against each water object's bounds
+param  WaterNode_Load  arg2  family_version   # load shape: load(file, type, family_version, version)
+param  ScrolledTextElementStart  arg0  screen_start  ScreenElementStart   # ScreenElementInitialize's start; its +0x18 read
+param  ScreenElementSetOwnPair  arg0  element_handle   # resolved with GameObjectFromHandle
+param  CallbackTableInvokeNextEntry  arg0  ai  EntityAI   # CallbackTableInvokeNext's object (the AI record): stored as AI handler +0x2D8
+param  EntityAttachAIForAIDataState  arg1  owner_entity   # tested for 0 first; the entity the AI's state change is for (AIResetBehaviour's entity)
+param  EntityFollowPathToPoint  arg2  followed_handle   # ObjectHandleIsAlive, GameObjectGetVector: the object whose point is followed
+param  EntityComputeAngleTurn  arg1  angular_velocity   # rate limits minus it; error over it is the time to turn
+param  EntityComputeAngleTurn  arg2  angle_error   # signed: its sign picks the direction, its size is tested against the tolerance
+param  SteeringSendControlInput  arg2  kind   # first word of the 0xF005 data: 0 landing, 1 turn (turn_finished, move_finished fields)
+param  SkyNodeRender  arg1  camera  Camera   # position +0..+8 read, +0x2C0 viewport; to SkyNodeDrawModels, SpaceSceneDraw, NodeDrawGeometry
+param  SkyNodesRender  arg0  camera  Camera   # given on to SkyNodeRender as its camera
+param  GameObjectDrawIndexedLineList  arg1  node_handle   # GameObjectSendMessageToChildren's object_handle: the entry's handle the state machine passes
+param  GameObjectDrawIndexedLineList  arg3  sender   # the message's sender; the scaled list is drawn only when it is 0
+param  GameObjectClampScreenBounds  arg0  screen_handle   # resolved; its +0x160/+0x164 handed to GameObjectMoveRect
+param  ScreenGetOpenedFlag  arg0  screen   # resolved with GameObjectFromHandle, +0x138 read
+param  ScreenGetOpenedValue  arg0  screen   # resolved with GameObjectFromHandle, +0x13C read
+param  ScreenGetFirstAnswer  arg0  screen   # resolved with GameObjectFromHandle, +0x184 read
+param  ScreenGetSecondAnswer  arg0  screen   # resolved with GameObjectFromHandle, +0x188 read
+param  SavedGamesGetSlotDescription  arg0  screen  SaveGameScreen   # its device (+0x124) and device_label (+0x170) are read
+param  GameObjectSetClampedScreenRect  arg0  screen_handle   # resolved; its +0x174/+0x17C stored and clamped, +0x164 to GameObjectMoveRect
+
+# ======== The parameters still named by their place (sessions12 args_4, 29-11-2026) ========
+param  SniperScreenDrawScope  arg1  screen_handle   # ScreenDrawElements(arg1) at its end
+param  TextLabelElementDraw  arg0  entry  GameObjectEntry   # when the text is whole: its +0xE next_state = 1 and +0x10 flags |= 1 (a change of state pending)
+param  TextLabelElementSetText  arg2  alignment   # stored at +0x3C, which TextLabelElementDraw reads (1 at the left, 2 centred, 8 and 0x10 wrapped in the rect, else at the right)
+param  GameObjectSetText  arg2  alignment   # stored at +0x3C, the same word TextLabelElementSetText stores (TextLabelElementDraw's alignment)
+param  SceneObjectSendUserMessage  arg0  sender   # second argument of GameObjectSendMessage(0xF002) and the data's first word
+param  SceneObjectSendUserMessage  arg1  hit   # its +0x14, +0x18, +0x1C (the hit's normal) are copied into the message data
+param  SceneObjectSendUserMessage  arg3  hit_position   # the 3 floats copied into the message data before the normal
+param  GameObjectUpdateRollTurn  arg1  entity  Entity   # its flags +4, control_boost +0x2C, turn +0x60 and motion_flags +0x84 are read and written; +0x6C is the yaw it turns
+param  GameObjectUpdateRollTurn  arg2  spec  EntitySpec   # its roll_thrust +0xA0 and roll_angle +0xA8 are read through pointers
+param  GameObjectUpdateRollTurn  arg3  mass   # the turn is scaled by it, as GameObjectUpdateAimTurn's mass (the same word passed on)
+param  GameObjectUpdateRollTurn  arg4  mode   # 2 (GameObjectUpdateAimTurn passes it) lets a player's entity set its target roll by its stick; else the target is 0
+param  Vector3ResolveAxisLimits  arg1  entity  Entity   # its velocity at +0x14 is what is dotted with the three axes
+param  Vector3ResolveAxisLimits  arg2  spec  EntitySpec   # mass +0x2C and the limits at +0x58.. and +0x7C.. are read through pointers
+param  GameObjectDrawBoundingBox  arg1  draw_data   # the draw message's data: handed to GameObjectSendMessageToChildren and GameObjectDrawOrientedOutline
+param  GameObjectSendRadialMessageAndCreateEffects  arg1  hit   # +0xC the scene object hit, +0xE its kind (0xE, 0x13), +0x14 the normal, +0x20 the point
+param  GameObjectSendRadialMessageAndCreateEffects  arg2  hit_position   # copied into the 0xF001 message data
+param  GameObjectSendRadialMessageAndCreateEffects  arg3  hit_direction   # 3 floats, negated into the 0xF001 message data after the position
+param  SceneObjectClonesSetFlags  arg1  visible   # 0 sets 0x14 on each scene object (out of both trees), else 0x10 and clears 4
+param  GameObjectSendMessageAlternatingWeaponSlot  arg1  target_total   # 1 to 5, switched on: the targets of the volleys (1, 1+1, 2+1, 2+2, 3+2) it fires
+param  GameObjectSendMessageAlternatingWeaponSlot  arg2  target_list   # advanced by 4, 8 or 12 bytes and given to WeaponFireMissiles targets
+param  GameObjectSendHardpointSlotMessage  arg1  target_total   # 1 to 5, switched on: the targets of the volleys it fires
+param  GameObjectSendHardpointSlotMessage  arg2  target_list   # advanced by 4, 8 or 12 bytes and given to WeaponFireMissiles targets
+param  GameObjectAttachSceneObjects  arg0  entry  GameObjectEntry   # at the end its +0xE next_state = 1 and +0x10 flags |= 1
+param  GameObjectAttachSceneObjects  arg2  object  ArmourPackWeapon   # its owner at +4, its record at +0x1C, its scene objects at +0x44
+param  GunHit  arg3  hit_direction   # 3 floats, negated into the 0xF001 message data after the position
+param  SniperHit  arg3  hit_direction   # 3 floats, negated into the 0xF001 message data after the position
+param  MessageBoxElementInitialize  arg3  always_shown   # stored at +0x54 (MessageBoxElement.always_shown)
+param  StrafeAttackSteeringCreateOrUpdate  arg2  redirect   # StrafeAttackSteeringStart at +4
+param  StrafeAttackSteeringCreateOrUpdate  arg3  target_handle   # StrafeAttackSteeringStart.target at +8
+param  StrafeAttackSteeringCreateOrUpdate  arg4  turn_input   # StrafeAttackSteeringStart.turn_input at +0xC
+param  StrafeAttackSteeringCreateOrUpdate  arg5  kind   # StrafeAttackSteeringStart.kind at +0x10
+param  EntityAttachedObjectEnsure  arg2  redirect   # the data's second word (Steering.redirect at +4) of the 8-byte start
+param  TurnToTargetSteeringSetAimTarget  arg2  enabled   # with a target and this nonzero it faces the target and keeps the flags; either 0 gives the flags back
+param  MaintainDistSteeringSet  arg2  redirect   # MaintainDistSteeringStart at +4 (Steering.redirect)
+param  SceneObjectAttach  arg2  data   # message 0x3E9's data of the pickups' state machines: its first word is set to 1
+param  SceneObjectAttach  arg3  time   # the state machine's time: stored at +0x58
+param  CosmeticUnitCreate  arg2  lane_speed   # stored at +0x34 (CosmeticUnit.lane_speed)
+param  SceneObjectChangeFlagsFromBool  arg1  visible   # nonzero clears flag 4 of the scene object, 0 sets it
+param  RawBlockNode_StateMachine  arg0  entry  GameObjectEntry   # state machine shape; first word is the handle
+param  RawBlockNode_StateMachine  arg1  object  Node   # state machine shape
+param  RawBlockNode_StateMachine  arg2  state   # compared with 0x7FFF
+param  RawBlockNode_StateMachine  arg3  message  GameObjectMessage   # first word is the id
+param  RawBlockNode_StateMachine  arg4  message_data   # message data
+param  RawBlockNode_Register  arg0  family  GameObjectFamily   # its +0x6C gets the type
+param  GameObjectCloneSceneObject  arg1  source_handle   # sub_00039210 copies its position and angles to the new object
+param  PointNodeSetSpawnGroupPoint  arg1  point_index   # stored at +0xD4 with kind 3: the point's index in the group
+param  GameObjectSetCivilianKind  arg1  entry_index   # stored at +0xD4 with kind 6: the civilians box entry
+param  ModelDrawWithStateOverride  arg2  alpha   # stored in the render object's +0x30 for the draw (callers give 1.0 less the proximity)
+param  GameObjectDrawMarkers  arg1  above   # 0 draws the markers below the radar's plane, 1 those above (RadarElementDraw calls it twice)
+param  GameObjectDrawMarkers  arg2  proximity   # handed on; the markers' models are drawn with 1.0 less it
+
+# ======== The parameters still named by their place (sessions12 args_5, 29-11-2026) ========
+param  GameObjectUpdateMovement  arg1  orientation  # GameObjectUpdateSceneTransform passes the 9 floats of the entity's matrix (+0x30): esi, +0x14 and +0x1C its forward axis
+param  GameObjectBuildRotationMatrix  arg7  transposed_matrix  # 9 floats written: the new orientation's transpose, copied word by word
+param  GameObjectAttachmentCycleCommand  arg2  data  # the steering report (message 0xF005) FollowPathSteering_StateMachine passes on: its +4 is tested, 0 ends the path
+param  EntityCreateEffects  arg3  hit_direction  # a float[3] negated into the damage message (0xF001) at +0x1C
+param  GameObjectUpdateTurnRates  arg1  orientation  # EntityMoveShip passes the 9 floats of the entity's matrix (+0x30), copied: its forward axis is read and the roll turn takes it
+param  AIGroupMemberKeepSpacing  arg2  distance  # a float: AIGroupSpreadMembers passes the distance to the nearest member (1.0 when there is none); below 1 the push is away, above 1 toward
+param  TurnToPointSteeringActivate  arg0  entry  GameObjectEntry   # TurnToPointSteering_StateMachine's entry: its +0x18 timer is set
+param  LevelBoundsSteering_StateMachineTail  arg0  state_entry  GameObjectEntry   # standard shape: its first word is the handle, its +8 update is set
+param  LevelBoundsSteering_StateMachineTail  arg1  state_object  # standard shape: handed on to SteeringCommandComputeSpeedByDistance
+param  LevelBoundsSteering_StateMachineTail  arg3  message  GameObjectMessage   # standard shape: its first word is the id compared with 0xFFFD, 0xFFFB, 0xFFF9...
+param  LevelBoundsSteering_StateMachineTail  arg4  message_data  # standard shape: handed on at 0xFFFD
+param  SteeringObjectCheckBounds  arg2  redirect  # word 1 of the start it makes (Steering.redirect, +4)
+param  SteeringObjectCheckBounds  arg4  input_scale  # word 5 of the start: LevelBoundsSteeringStart.input_scale (callers pass 1.0)
+param  SteeringObjectCheckBounds  arg5  range_scale  # word 6 of the start: LevelBoundsSteeringStart.range_scale, 2.0 when it is under that
+param  SceneObjectSpawnEffectInstance  arg1  time_ms  # stored in the Weapon's last_shot (+0x10) when the effect is made
+param  SceneRaycastSpawnEffects  arg0  entry  GameObjectEntry   # its first word is the handle sent as the radius effect's source; its update (+8) is cleared, its state change (+0xE, +0x10) set
+param  SceneRaycastSpawnEffects  arg1  weapon  Weapon   # the Weapon: +0 spec, +4 owner, +8 and +0xC model and node, +0x1C type record, +0x20 its shot's scene object (set to the hit point)
+param  ProjectileImpactEffects  arg1  hit  # as GunHit's: +0xC the scene object it hit (vcSceneObjectGetUser), +0xE its kind, +0x14 the normal, +0x20 the point
+param  ProjectileImpactEffects  arg2  hit_position  # copied into the damage message (0xF001) at +0x10
+param  ProjectileImpactEffects  arg3  hit_direction  # a float[3] negated into the damage message (0xF001) at +0x1C
+param  ProjectileImpactEffects  arg5  weapon  # GameObjectFromHandle gives the Weapon (+0 its spec, +4 its owner): sender of the damage and EntityApplyRadiusEffect's first argument
+param  EffectEmitterSpawnParticlesAndEffects  arg1  weapon  Weapon   # the emitter's own Weapon (EffectEmitterUpdate's emitter): +0 spec (+0x14 the shot's reach), +4 owner handle, +8 model
+param  EffectCreateAtTarget  arg1  weapon  Weapon   # the emitter's own Weapon (EffectEmitterUpdate's emitter): +0 spec, +4 owner handle, +8 model
+param  EntityCreateHandlePointEffects  arg1  weapon  Weapon   # the emitter's own Weapon (EffectEmitterUpdate's emitter): +0 spec, +4 owner handle, +8 model
+param  EffectEmitterEmitAtNodes  arg1  weapon  Weapon   # the emitter's own Weapon (EffectEmitterUpdate's emitter): +0 spec, +4 owner handle, +8 model
+param  EntityOrChildrenTestAgainstObject  arg0  watcher_handle  # ObjectPairIsVisible's handle_a: the object that looks (HasLOSTriggerEvaluate passes the trigger's watcher handle)
+param  EntityOrChildrenTestAgainstObject  arg1  watcher  Entity   # ObjectPairIsVisible's object_a: the watcher resolved (HasLOSTriggerEvaluate tests its +0x1A0 and +0x1A4)
+param  EntityToEntityProximityTrigger_CheckProximity  arg1  trigger_handle  # EntityToEntityProximityTrigger_StateMachine's handle (the one TriggerDestroyTree is given), passed on to TriggerFlagSet and TriggerFlagClear
+param  EntityToEntityProximityTrigger_CheckProximity  arg2  proximity_trigger  EntityToEntityProximityTrigger   # its +0x2C state, +0x40 and +0x44 the two handles, +0x48 the distance, +0x4C classified, +0x50 the case
+param  GameObjectPlaceOnLocalGridStartMotion  arg1  pickup  PunyHumanPickup   # update(entry, object, time): the pickup, handed on as GameObjectPlaceOnLocalGrid's object
+param  GameObjectPlaceOnLocalGridStartMotion  arg2  time  # update's time, handed on as GameObjectPlaceOnLocalGrid's time_ms
+param  GameObjectPlaceOnLocalGridFromRef  arg1  object  Item   # update(entry, object, time): the pickup, handed on as GameObjectPlaceOnLocalGrid's object
+param  GameObjectPlaceOnLocalGridFromRef  arg2  time  # update's time, handed on as GameObjectPlaceOnLocalGrid's time_ms
+param  NoseconePickupSetOffsetFromBounds  arg0  entry_handle  # NoseconePickup_StateMachine passes the entry's handle (GameObjectEntry.handle), handed on to GameObjectCreateAttachedSceneObject
+param  TimerCountdownTick  arg1  data  # ObjectSwapStructure_StateMachine's data at message 0xF001 (the damage): its +8 is taken off the timer at +0x34
+param  GameObjectClone  arg1  message_data  # ObjectSwapStructure_StateMachine's data: the new object's handle is written at its +4
+param  SceneObjectAttachByName  arg0  entry  GameObjectEntry   # ObjectSwapStructure_StateMachine's entry: its timer (+0x18) is set from the object's +0x150
+param  BuildingTakeDamage  arg1  building  Building   # Building_StateMachine's object: hit_points +0x34 taken down, type_index +0x48, scene +0x4C, destroyed +0x488
+param  BuildingTakeDamage  arg2  data  # the damage message's (0xF001) data: +4 who dealt it, +8 the amount, +0x14 where it hit
+param  BuildingDestroyChildObject  arg2  building  Building   # its scene +0x4C, child +0x40 destroyed, the stages at +0x70 marked, groups_spawned +0x58
+param  BuildingStateMachineInitialize  arg0  entry  GameObjectEntry   # Building_StateMachine's entry: its update (+8) is set to ModelUpdateSubObjectTransforms, its timer (+0x18)
+param  BuildingStateMachineInitialize  arg2  building  Building   # Building_StateMachine's object: scene +0x4C, type_index +0x48, the spread of its nodes set
+param  BuildingStateMachineInitialize  arg4  time  # the state machine's time, stored in the building at +0x47C (ModelUpdateSubObjectTransforms measures from it)
+param  FormationBuildPositions  arg0  handle_of_building  # BuildingCreateFromName's building_handle: handed on to FormationUnitSetNodeTransform
+param  FormationBuildPositions  arg1  building  Building   # BuildingCreateFromName's resolved building: type_index +0x48, scene +0x4C, the formation slots filled at +0x59, +0x68.. and +0x480
+param  SceneObjectAttachToSceneObject  arg0  entry  GameObjectEntry   # SceneAttachmentEffectStateMachine's entry: its update (+8) is set to SceneObjectSyncCachedTransform
+param  SceneObjectAttachToSceneObject  arg1  entry_handle  # the entry's own handle (GameObjectEntry.handle): the effect destroys itself with it
+param  GameObjectSpawnSpreadParticlesAndDestroy  arg1  entry_handle  # BurstEffectStateMachine's handle of the entry: GameObjectDestroy takes it at the end, its class bits (0x3F800) are compared with 0x1B800
+param  GameObjectSpawnSpreadParticlesAndDestroy  arg2  effect  # the Effect's own record: +0x58 points at the burst's spec (particle count at +0x4C, sound count +0x44)
+param  GameObjectSpawnSpreadParticlesAndDestroy  arg3  start  EffectStart   # message 0xFFF9's data: position +0 where the particles are made, matrix +0xC their spread is built around, scale +0x30 added to their speed, parent +0x4C
+param  DirectSoundCreatePositionalBuffer  arg0  channels  # WAVEFORMATEX nChannels of the Xbox ADPCM (0x69) format; its block align is channels * 36
+param  DirectSoundCreatePositionalBuffer  arg1  sample_rate  # WAVEFORMATEX nSamplesPerSec; the buffer's size is block align * it / 64
+param  DirectSoundCreatePositionalBuffer  arg2  positional  # nonzero adds the 3D flag (0x10) and sets the I3DL2 source and the minimum and maximum distances
+param  SoundSystemFindFreeBufferSlot  arg1  positional  # ObjectGetSoundSlotIndex's ebx: 0 searches the voices 8 to 0xF, 1 (SoundPlayPositional) the voices 0x10 to 0x3F
+param  SoundChannelFindActive  arg1  positional  # ObjectGetSoundSlotIndex's ebx: 0 searches the voices 8 to 0xF, 1 (SoundPlayPositional) the voices 0x10 to 0x3F
+param  ObjectGetSoundSlotIndex  arg0  time  # every caller passes vcGameTime: SoundSystemFindFreeBufferSlot takes the voice whose start time (+0x24) is the oldest one under it
+param  D3DBeginPushBlock  arg0  vertex_count  # QuadDrawClipped passes 4: the push is (count * size) / 4 dwords plus 5
+param  D3DBeginPushBlock  arg1  vertex_size  # QuadDrawClipped passes 0x1C, the bytes of one vertex
+param  D3DBeginPushBlock  arg2  primitive_type  # QuadDrawClipped passes 8 (D3DPT_QUADLIST): written after the 0x417FC command
+param  SoundPlayPositional  arg1  sound_handle  # a sound object's handle (vcObjectCache): its +0 is the vcSnd, +0x10 the voice it plays on, +0x30 and +0x34 the distances
+param  SoundPlayPositional  arg2  position  # a float[3]: handed to IDirectSoundBuffer_SetPosition
+param  SoundSystemRestartBuffers  arg0  release  # 0 (GameSetPaused: back from a pause) plays the voices again and resumes the music; nonzero (MissionFailedScreenMenuReadInput: the game loop is ending) releases the voices' objects and closes the music stream
+param  SoundSystemUpdate  arg0  listener  # QuadtreeRefreshObjects passes SoundPlayerCount's record: the listener's axes from +4 and its position at +0x28, +0x2C, +0x30 go to IDirectSound_SetPosition and SetOrientation
+param  SoundSystemUpdate  arg1  ended_count  # SoundEndedCount: how many handles arg2 holds
+param  SoundSystemUpdate  arg2  ended_handles  # SoundEndedHandles: the sounds that stopped being audible, their voices (+0x10) are stopped and emptied
+param  SoundSystemUpdate  arg3  started_count  # how many handles arg4 holds
+param  SoundSystemUpdate  arg4  started_handles  # the sounds heard for the first time this frame: each takes a free voice, its buffer data, distances and position are set and it plays
+
+# ======== The parameters still named by their place (sessions12 args_6, 29-11-2026) ========
+param  vcSnd_Load  arg0  handle  # the load callback's shape: handle, file, version, record (as vcMultiSubObject_Load); given to the class's load_chunk callback
+param  vcSnd_Load  arg1  file  # vcFileReadBytes and vcFileReadU32 read from it
+param  vcSnd_Load  arg2  version  # 0 means the 0x40-byte block comes first
+param  vcSnd_Load  arg3  snd  vcSnd  # vcFileReadU32 reads the file's one word into it (its flags)
+param  vcSound_GetSize  arg2  what  # given on to vcObjectGetSize for the vcSnd, as vcPak_GetSize does for its objects
+param  vcSoundListMove  arg0  sound_handle  # compared with each of SoundAudibleHandles and moved to SoundEndedHandles
+param  SoundSlotSetObject  arg1  snd_handle  # stored in the sound's first word (its snd), added a reference to and named in the string table
+param  ObjectCreateFromDefinition  arg0  snd_name  # the name vcObjectGet gets the class 0xF object (a vcSnd) by
+param  SpatialTreeCollectNearPoint  arg0  node  # walked: centre at +0x1C, radius at +0x28, children at +0xC to +0x18
+param  SpatialTreeCollectNearPoint  arg1  query  # the point at +0, the found values appended to the array at +0x14 (count +0xC, capacity +0x10)
+param  SoundFindNearPointOrRegister  arg3  held  # vcSoundPlayAtPoint passes 0, ...Held passes 1; stored in the entry's flags, bit 0 clear lets the sound go (vcObjectReleaseLater)
+param  vcSound_Copy  arg0  handle  # the new sound, resolved through the object cache
+param  vcSound_Copy  arg1  source  vcSound  # the other record: its 0x48 bytes copied, its first word (snd) handed to SoundSlotSetObject
+param  vcSound_Load  arg0  handle  # the load callback's shape: handle, file, version, record; given to SoundSlotSetObject
+param  vcSound_Load  arg1  sound_file  # vcObjectLoad, vcFileReadU32 and FileReadTriples read from it
+param  vcSound_Load  arg3  sound  vcSound  # flags read at +4, position at +0x18 and words at +0x30 to +0x38
+param  vcObjectListCreate  arg2  snd_name  # the name vcObjectGet gets the vcSnd (class 0xF) by
+param  vcObjectListCreate  arg3  range_min  # passed on to SoundObjectSetRange as its min_range
+param  vcObjectListCreate  arg4  range_max  # passed on to SoundObjectSetRange as its max_range
+param  PadSetVibration  arg1  effect_index  # (eax*32 + arg1) * 12 indexes the effects table; vcPadApplyVibration hands it the slot's effect_index
+param  PadQueryCapabilities  arg0  pad_port  # vcPadGetHandle(port) and the slot (port << 7)
+param  vcPadApplyVibration  arg1  intensity  # ends in PadSetVibration's ecx, the intensity clamped to 255
+param  vcPadSetSlotHandle  arg2  intensity  # given to PadInitSlot and PadSetVibration's ecx; vcPadApplyVibration gets it as arg1
+param  GameLoopRun  arg0  update_callback  # called with x86_icall once per 0x21 ms tick, after vcGameTime advances
+param  GameLoopRun  arg1  frame_callback  # called once a pass when vcGameTime is not zero
+param  GameLoopRun  arg2  interpolate_callback  # called after the frame's when GameLoopInterpolates, with GameLoopTickFraction set
+param  MediaStreamOpen  arg3  pad_count  # stored in MediaStreamPadCount
+param  MediaStreamCreate  arg2  data_buffer  # the buffer vcFileReadCheckedBlock reads into
+param  MediaStreamCreate  arg3  buffer_size  # vcFileReadCheckedBlock's size: checked against the file and updated
+param  MediaStreamCreate  arg4  pad_count  # stored in MediaStreamPadCount
+param  MediaStreamCreate  arg5  stop_on_input  # stored in MediaStreamStopOnInput
+param  StringManagerInit  arg0  text_size  # the bytes calloc'ed for the text and stored at +0 (text_size)
+param  vcStringManager_Copy  arg0  handle  # the new manager, resolved through the object cache
+param  vcStringManager_Copy  arg1  source  vcStringManager  # the other: its entry_count and text_size size the new, its text and entries copied
+param  vcGenerateUniqueRandomName  arg0  search_handle  # given to vcObjectCacheFindNamedEntryIndex as the object_handle whose names are searched
+param  vcFileCreateSuccess  arg0  name  # the second argument of vcFileCreate; MediaStreamOpen passes its name or the default
+param  vcFileReadCheckedBlock  arg0  name  # the second argument of vcFileOpen
+param  MediaStreamReadHeader  arg1  header  # the 0x18-byte block vcFileReadIfOpen reads goes there
+param  vcPak_Collect  arg2  changed  # the changed bits given, ORed with each object's and handed back (as vcTexture_Collect's)
+param  vcPak_Collect  arg3  list  vcCollectList  # given to vcObjectCollectChanged, which fills it
+param  vcPak_GetSize  arg2  what  # given on to vcObjectGetSize for each object, as vcSound_GetSize does
+param  vcPak_Load  arg1  file  # vcFileReadU32 and vcObjectLoad read from it
+param  vcPak_Load  arg3  pak  vcPak  # object_count read into +0, objects allocated at +8
+param  vcPak_Reload  arg1  file  # vcFileSkip and vcObjectReload read from it
+param  vcPak_Reload  arg3  pak  vcPak  # object_count at +0 and the objects at +8, reloaded one by one
+param  ScreenClearViewport  arg1  clear_color  # vcScreenClear's second word: nonzero adds the colour to the clear
+param  ScreenClearViewport  arg2  color  # vcScreenClear's colour, handed to D3DDevice_Clear
+param  ScreenClearViewport  arg3  clear_depth  # vcScreenClear's fourth word: nonzero adds the depth (and the stencil) to the clear
+param  ScreenClearViewport  arg4  depth  # vcScreenClear's depth value, handed to D3DDevice_Clear
+param  LineVerticesDrawTransformed  arg1  line_start  # DrawLineVertices' start
+param  LineVerticesDrawTransformed  arg2  line_end  # DrawLineVertices' end
+param  LineVerticesDrawTransformed  arg3  line_color  # DrawLineVertices' color
+param  LineListDrawTransformed  arg1  line_segment  # DrawLineList's segment: origin, direction at +0xC, length at +0x18
+param  LineListDrawTransformed  arg2  line_color  # DrawLineList's color: the first vertex
+param  LineListDrawTransformed  arg3  end_color  # DrawLineList's third word: the second vertex's colour
+param  IndexedLineListDrawTransformed  arg1  line_box  # DrawIndexedLineList's box
+param  IndexedLineListDrawTransformed  arg2  line_color  # DrawIndexedLineList's color
+param  ArrayQuicksortByIntegerAndFloatFields  arg1  low  # the first index of the range sorted
+param  ArrayQuicksortByIntegerAndFloatFields  arg2  high  # the last index of the range sorted
+param  ObjectArraySort  arg1  low  # the first index of the range sorted
+param  ObjectArraySort  arg2  high  # the last index of the range sorted
+param  CameraBuildLookAt  arg0  camera_object  # CameraBuildViewProjectionMatrices' first word
+param  CameraBuildLookAt  arg1  eye  # the point looked from: the forward vector is target - eye, and CameraBuildViewProjectionMatrices' position
+param  CameraBuildLookAt  arg2  target  # the point looked at
+param  CameraBuildLookAt  arg3  up  # crossed with the forward vector to make the right and the true up
+param  ObjectScreenRectProject  arg0  camera  # its position at +0, its facing +0x1B0, the projection matrix at +0x210 and its viewport rect at +0x2C0
+param  ObjectScreenRectProject  arg1  world_point  # the world point projected: its difference from the camera is tested against the facing
+param  ObjectScreenRectProject  arg2  screen_x  # the pixel column written, -1 behind the camera
+param  ObjectScreenRectProject  arg3  screen_y  # the pixel row written, -1 behind the camera
+param  TransformSet  arg1  transform_type  # D3DDevice_SetTransform's state, arg1 + 2
+param  DrawLineList  arg2  end_color  # ORed with 0xFF000000 into the second vertex
+param  vcTexture_Collect  arg3  list  vcCollectList  # given to vcObjectCollectChanged, which fills it
+param  SceneObjectCreate  arg1  groups  # stored at +0x94, the mask a hit query's filter tests (SceneHitTreeNodeFindNearestHit)
+param  SceneHitTreeNodeFindNearestHit  arg4  hit_found  # the flag the walk sets to 1 when it finds a nearer hit and reads to stop
+param  SceneTreesRebuild  arg0  world_size  # 16000.0 from gcLevel_Load: the size of the square both quadtrees cover
+param  SceneTreesRebuild  arg1  bounds_levels  # vcQuadtreeCreate's levels for vcSceneBoundsTree
+param  SceneTreesRebuild  arg2  hit_levels  # vcQuadtreeCreate's levels for vcSceneHitTree
+param  SceneObjectInsertBoundsAndHitBounds  arg1  rotation  # vcSceneObjectInsertBounds' and ...HitBounds' first word: the rotation the bounds are placed by
+param  SceneObjectInsertBoundsAndHitBounds  arg2  position  # their second word: the position
+param  ArrayAppendSlot  arg1  list_index  # picks the list: count at +0x2D0 + list_index*4, capacity +0x2D8, data +0x2E0
+
+# ======== The parameters still named by their place (sessions12 args_7, 29-11-2026) ========
+param  SphereSweepIntersect  arg1  object_handle  # a scene-object handle: its type's flag at +0x90 is tested when the spheres overlap
+param  vcMultiSubObject_Collect  arg3  list  vcCollectList  # passed as the list to vcObjectCollectChanged for the main object, groups and elements
+param  vcMultiSubObject_GetSize  arg2  what  # passed on to vcObjectGetSize for the main object, groups and elements; 0 counts only the record
+param  vcObjectResolveHandle  arg1  fields_out  # receives the cached object's +0xD8 address
+param  GameObjectSetTimedFlag  arg1  value  # stored at +0x478 next to vcGameTime
+param  ObjectCacheMarkUsed  arg1  value  # stored at +0x478 next to vcGameTime
+param  MotionListCreateEntryPlayOnce  arg2  blend_ms  # stored at +0x24 and +0x28 of the new entry (callers' constant 0xFA)
+param  MotionListAdd  arg2  blend_ms  # stored at +0x24 and +0x28 of the new entry (callers' constant 0xFA)
+param  ObjectMotionStart  arg3  blend_ms  # stored at +0x24 of the new entry (callers' constant 0xFA)
+param  ObjectMotionStartPlayOnce  arg4  blend_ms  # stored at +0x24 and +0x28 of the new entry
+param  ObjectCacheSetHandle  arg0  record  # its first word is the handle stored (the old one to +4), +8 and +0x10 are recomputed from the object's size
+param  ObjectDrawFade  arg1  camera  Camera  # +0x90 planes, +0x290 forward, +0x29C forward_distance, +0x2B4 field_of_view; ArrayAppendSlot's list
+param  ObjectDrawFade  arg2  skip_cull  # when 0 the box is classified against the view's planes and dropped if outside
+param  ObjectDrawFade  arg3  point  Vector3  # dotted with the view's forward to get the draw depth
+param  MultiSubObjectCollectChanged  arg3  list  vcCollectList  # passed as the list to vcObjectCollectChanged for the main object
+param  vcWater_GetSize  arg2  what  # passed on to vcObjectGetSize for the two objects; 0 counts only the record
+param  BoxPlanesIntersectAppendRecord  arg0  handle  # resolved through the object cache
+param  BoxPlanesIntersectAppendRecord  arg1  camera  Camera  # +0x90 planes classify the box; ArrayAppendSlot's list
+param  BoxPlanesIntersectAppendRecord  arg2  skip_cull  # when 0 the box is classified against the view's planes and dropped if outside
+param  vcVolumeObjectRayIntersect  arg1  ray  # passed to the box test, which puts it in the box's local space (RayTransformToLocalSpace)
+param  vcVolumeObjectRayIntersect  arg3  hit  # the result record the box test fills
+param  EntityTraceSubObjectsCollision  arg1  ray  # passed to the box test for each sub-object
+param  EntityTraceSubObjectsCollision  arg3  hit  # the result record the box test fills
+param  ObjectSetReferencedObjectAndValue  arg2  value  # stored at +0x11C (vcWater second_object_value)
+param  WaterInit  arg3  columns  # stored at +0xE0 (vcWater columns)
+param  WaterInit  arg4  rows  # stored at +0xE4 (vcWater rows)
+param  ObjectGetPrimarySceneObjectPosition  arg2  particle_velocity  # passed on to ObjectSpawnParticleSystem as the velocity
+param  ObjectGetSecondarySceneObjectPosition  arg2  particle_velocity  # passed on to ObjectSpawnParticleSystem as the velocity
+param  vcTerrain_Collect  arg3  list  vcCollectList  # passed as the list to vcObjectCollectChanged for each object and mesh
+param  vcTerrain_GetSize  arg2  what  # passed on to vcObjectGetSize for each object and mesh; 0 counts only the records
+param  TerrainGridSampleHeightAndNormal  arg0  normal  Vector3  # optional output: the surface normal is written there and normalized when it is not 0
+param  TerrainBuildMinMaxHeightGrid  arg0  first_column  # the call of vcTerrain_InUse, as TerrainBuildMeshVertexBuffers' first_column
+param  TerrainBuildMinMaxHeightGrid  arg1  first_row  # the call of vcTerrain_InUse, as TerrainBuildMeshVertexBuffers' first_row; the row loop starts at it
+param  TerrainBuildMinMaxHeightGrid  arg2  columns  # the call of vcTerrain_InUse, as TerrainBuildMeshVertexBuffers' columns; the column loop ends at arg0 + it
+param  TerrainCellMeshRayTest  arg0  terrain  vcTerrain  # TerrainCellToWorld's terrain for the four cell corners
+param  TerrainCellMeshRayTest  arg1  mesh_ray  # MeshRayIntersect's ray
+param  TerrainCellMeshRayTest  arg2  cell_column  # TerrainCellToWorld's cell_x (and +1 for the far corners)
+param  TerrainCellMeshRayTest  arg3  cell_row  # TerrainCellToWorld's cell_z (and +1 for the far corners)
+param  TerrainCellMeshRayTest  arg4  ray_flags  # ORed with 2 into MeshRayIntersect's flags
+param  TerrainCellMeshRayTest  arg5  ray_hit  # MeshRayIntersect's hit
+param  GridLineSweepTest  arg0  terrain  vcTerrain  # its +0x26504 is read; passed to GridCellMaxNeighbor and TerrainCellMeshRayTest
+param  GridLineSweepTest  arg1  mesh_ray  # the ray in the terrain's frame, handed on to TerrainCellMeshRayTest
+param  GridLineSweepTest  arg2  grid_ray  # the same line in cell units: origin at 0/4/8, direction at 0xC/0x10/0x14, length at 0x18; stepped cell by cell
+param  GridLineSweepTest  arg3  ray_flags  # handed on to TerrainCellMeshRayTest
+param  GridLineSweepTest  arg4  ray_hit  # handed on to TerrainCellMeshRayTest
+param  CachedObjectLineSweepTest  arg1  ray  # origin at 0/4/8, direction at 0xC/0x10/0x14, length at 0x18: converted to cell units for GridLineSweepTest
+param  CachedObjectLineSweepTest  arg2  ray_flags  # handed on through GridLineSweepTest to MeshRayIntersect
+param  CachedObjectLineSweepTest  arg3  ray_hit  # on a hit the result's words are copied to +0x10..+0x28 and the handle to +0xC
+param  CachedObjectLineSweepTest  arg0  handle  # resolved through the object cache to the terrain's record
+param  RenderTextureStageStatesSet  arg0  material_ref  # its first word is the material's handle (compared with MaterialCurrentHandle); +4, +8, +0xC.. and +0x1C are the times the textures are looked up with
+param  RenderTextureStageStatesSet  arg1  material  # the material's data: flags +0x34, the two textures' handles +0x50, blend modes from +0x90 and scrolls +0x70/+0x78
+param  RenderTextureStageStatesSet  arg2  camera  Camera  # +0x2B8 time subtracted from the material's times; +0xC rotation given to TextureStageTransformSet
+param  MeshApplyColorScaleOffset  arg0  material  # the colour at +0 is scaled by LevelAmbientColor and the offset at +0x24 added; +0x34 holds the flags MeshWriteVertexColors tests
+param  MeshApplyColorScaleOffset  arg1  color  # the three floats written: scaled colour plus offset
+param  MeshApplyColorScaleOffset  arg2  base_color  # the three words copied from the material's first three
+param  SceneGraphCollectValidObjects  arg0  query_box  LevelBox  # passed to SceneGraphCollectObjectsWithTransform as its box
+param  SceneGraphCollectValidObjects  arg1  query_sphere  Sphere  # ObjectArrayFilterValidObjects' sphere for each list, and the collect's sphere
+param  SceneGraphCollectObjects  arg0  node  # the tree node: its objects' ring at +0, children at +0xC..+0x18, sphere at +0x1C
+param  SceneGraphCollectObjects  arg1  query  # the collect record SceneGraphCollectObjectsWithTransform builds: sphere at +0, the two lists' counts, capacities and arrays from +0x38
+param  SceneGraphCollectObjects  arg2  inside  # set when the node is wholly inside the sphere: no overlap test
+param  SceneGraphCollectObjects  arg3  flagged_only  # when set, an object of the first list is collected only if bit 2 of its +0x2C is set
+param  SceneGraphCollectObjectsWithTransform  arg6  second_capacity  # the second list's capacity (query +0x48)
+param  SceneGraphCollectObjectsWithTransform  arg7  second_handles  # the second list's handles array (query +0x4C)
+param  SceneGraphCollectObjectsWithTransform  arg8  present_count  # how many handles the first list already holds (query +0x50): SceneObjectListAdd skips those
+param  SceneGraphCollectObjectsWithTransform  arg9  present_handles  # the first list's handles already held (query +0x54)
+param  SceneGraphCollectObjectsWithTransform  arg10  second_present_count  # how many the second list already holds (query +0x58)
+param  SceneGraphCollectObjectsWithTransform  arg11  second_present_handles  # the second list's handles already held (query +0x5C)
+param  SceneGraphCollectObjectsWithTransform  arg12  flagged_only  # passed as SceneGraphCollectObjects' flagged_only
+param  SceneGraphCollectObjectsWithTransform  arg14  second_count  # pointer the second list's count is written through
+param  ProjectionFrustumBuild  arg3  left  # the left edge's x at the near plane (negative half width): the left plane's normal is (near, 0, -left)
+param  ProjectionFrustumBuild  arg4  right  # the right edge's x at the near plane: the right plane's normal is (-near, 0, right)
+param  ProjectionFrustumBuild  arg5  top  # the top edge's y at the near plane: the top plane's normal is (0, -near, top)
+param  ProjectionFrustumBuild  arg6  bottom  # the bottom edge's y at the near plane (negative half height): the bottom plane's normal is (0, near, -bottom)
+param  vcShadowSetVisible  arg0  handle  # resolved through the object cache
+param  vcShadowSetVisible  arg1  visible  # stored at +0x190
+param  DecalGroupSet  arg2  color  # low 24 bits stored at +0x10 (callers pass 0xFFFFFF)
+param  DecalGroupSet  arg5  life_ms  # stored at +4: DecalMgrRetireExpired compares a decal's age with it
+param  DecalGroupSet  arg6  size  # a float stored at +0x14
+param  ParticleSystemSpawn  arg2  size  # stored in the particle at +0x28
+param  ObjectSpawnParticleSystem  arg4  size  # passed on as ParticleSystemSpawn's size
+param  vcRenderDrawVertices  arg2  offset_direction  Vector3  # scaled by the record's +0x10 and added to the origin: the translation of the draw
+param  vcRenderDrawVertices  arg4  origin  Vector3  # the base the scaled direction is added to
+param  vcRenderDrawVertices  arg5  first_vertex  # D3DDevice_DrawVertices' start vertex
+param  MeshWriteVertexColors  arg1  light_list  # the array of light pointers LightListComputeColor walks
+param  MeshWriteVertexColors  arg2  light_count  # times 4 added to the array's address: where LightListComputeColor stops
+param  NodeDrawFadedIndices  arg0  camera  Camera  # +0x290 forward, +0x29C forward_distance and +0x2B4 field_of_view give each draw's depth; set into the material
+param  ModelDrawIndexed  arg1  camera  Camera  # its +0x90 planes classify the model's sphere; handed to the material set
+param  ModelDrawIndexed  arg2  orientation  # Matrix4x4FromRotationAndTranslation's rotation
+param  ModelDrawIndexed  arg3  position  Vector3  # added to the model's sphere centre and given as the matrix's translation
+param  SkyNodeDrawModels  arg1  camera  Camera  # passed on to ModelDrawIndexed
+param  SkyNodeDrawModels  arg2  position  Vector3  # passed on to ModelDrawIndexed as its position
+param  SpaceSceneFillVertices  arg0  vertex_count  # divided by 3: how many triangles of random stars to fill
+param  SpaceSceneDraw  arg1  camera  Camera  # its position at +0 is the draw's translation; its planes at +0xB0 clear the screen; handed to the material set
+param  MultiSubObjectSetGroup  arg2  value  # stored at +4 of the group, next to its object; nothing in the code reads it back
+
+# ======== The parameters still named by their place (sessions12 args_8, 29-11-2026) ========
+param  NodeDrawGeometry  arg1  camera  Camera  # position at +0..+8 and time at +0x2B8 read from it
+param  ParticleSystemSpawnParticle  arg2  scale  # stored in the particle +0x28, which the particle draws multiply into the size
+param  EffectInstanceCreateFromBox  arg1  camera  Camera  # its +0x90 planes tested, handed to ArrayAppendSlot as the list owner
+param  EffectInstanceCreateFromBox  arg2  skip_cull  # 0: the box is classified against the camera planes; not 0: no test
+param  ShotSetHitCallbacks  arg1  hit_callback  # callers pass a code address, stored at +0x198
+param  ShotSetHitCallbacks  arg2  callback_data  # callers pass the weapon handle or type code, stored at +0x19C
+param  ObjectSpawnParticle  arg4  scale  # handed on as ParticleSystemSpawnParticle scale
+param  EffectInstanceCreate  arg1  camera  Camera  # its +0x90 planes tested, handed to ArrayAppendSlot as the list owner
+param  EffectInstanceCreate  arg2  skip_cull  # 0: the box is classified against the camera planes; not 0: no test
+param  ObjectRefArraySetElement  arg2  model_index  # row of the array (element = swatch_index + model_index * 4): CiviliansNodeInitialize counts it 0 to 3 over the models
+param  ObjectRefArraySetElement  arg3  swatch_index  # column: CiviliansNodeInitialize passes the swatch number with CiviliansNodeSwatches(arg3)
+param  EffectSpawnInstancesFromBoxFiltered  arg0  query_box  # the object box at +0x60, handed to SceneGraphCollectObjectsWithTransform as its box
+param  EffectSpawnInstancesFromBoxFiltered  arg1  query_sphere  # given to ObjectArrayFilterValidObjects as its sphere and on to SceneGraphCollectObjectsWithTransform
+param  RayIntersectObjectHierarchy  arg0  handle  # resolved through the object cache
+param  RayIntersectObjectHierarchy  arg1  probe_ray  # handed on as RayIntersectTriangleListNearest ray (the callback SceneHitTreeNodeFindNearestHit calls gets the ray)
+param  RayIntersectObjectHierarchy  arg2  flags  # bit 0: the walk stops at the first child hit (SceneHitTreeNodeFindNearestHit passes its flags)
+param  RayIntersectObjectHierarchy  arg3  query  SceneHitQuery  # the record the nearest hit is stored in
+param  CollisionSweepObjectHierarchy  arg0  handle  # resolved through the object cache, handed to CollisionSphereTrace
+param  CollisionSweepObjectHierarchy  arg1  sweep_trace  # given to CollisionSphereTrace as its segment and trace
+param  vcObjectSetMorphStartTime  arg0  handle  # resolved through the object cache
+param  vcObjectSetMorphStartTime  arg1  start_time  # stored in morph_start_time
+param  vcObjectSetMorphMode  arg0  handle  # resolved through the object cache
+param  vcObjectSetMorphMode  arg1  mode  # stored in morph_mode
+param  vcObjectSetMorphBlend  arg0  handle  # resolved through the object cache
+param  vcObjectSetMorphBlend  arg1  frame_a  # stored in morph_frame_a
+param  vcObjectSetMorphBlend  arg2  frame_b  # stored in morph_frame_b
+param  vcObjectSetMorphBlend  arg3  blend  # stored in morph_blend
+param  EffectPiecesActivate  arg1  duration_ms  # stored at +0x218: EffectSpawnInstancesFromBox takes start +0x214 plus it as the end and fades by the time left over it
+param  EffectSpawnInstancesFromBox  arg0  handle  # resolved through the object cache
+param  EffectSpawnInstancesFromBox  arg1  camera  Camera  # its +0x90 planes, +0x290 forward and +0x2B4 read
+param  EffectSpawnInstancesFromBox  arg2  skip_cull  # 0: the box is classified against the camera planes; not 0: no test
+param  EffectSpawnInstancesFromBox  arg3  sphere  # its centre dotted with the camera forward for the distance, handed on to EffectSpawnInstancesFromBoxFiltered
+param  vcGeometryTrail_InUse  arg1  trail  vcGeometryTrail  # the class in_use(handle, object, time); the function finds it again through handle
+param  vcGeometryTrailQueueDraw  arg1  camera  Camera  # its +0x90 planes tested, handed to ArrayAppendSlot as the list owner
+param  vcGeometryTrailQueueDraw  arg2  skip_cull  # 0: the box is classified against the camera planes; not 0: no test
+param  SpatialNodeSubdivide  arg0  pool  # +0 the count of nodes it has room for, +4 the nodes (0x2C bytes each)
+param  SpatialNodeSubdivide  arg1  depth  # compared with pool count - 1, passed +1 to the recursion
+param  SpatialNodeSubdivide  arg2  sphere  # centre and radius copied into the node +0x1C, halved for each child
+param  SpatialNodeSubdivide  arg3  parent  # stored in the node +8 and passed as the parent of its children
+param  SpatialNodeSubdivide  arg4  node  # the node it fills: sphere at +0x1C, children at +0xC..+0x18
+param  SpatialNodeSubdivide  arg5  next_index  # pointer to the index of the next free node of the pool
+param  LightEnableFromObjectLists  arg0  lights  # a list of light handles compared with LightHandles
+param  LightEnableFromObjectLists  arg1  more_lights  # a second list of light handles, treated like the first
+param  LightEnableFromObjectLists  arg2  count  # how many each list holds; 0 turns every light off
+param  RenderToTexture  arg0  camera  Camera  # its +0x1D0, +0x150 and +0x2C0 put back after the pass
+param  RenderToTexture  arg1  object_handle  # resolved through the object cache
+param  RenderToTexture  arg2  world_transform  # given to WorldTransformSet
+param  RenderToTexture  arg3  view_transform  # given to ViewTransformSet
+param  GridRegionDrawFaded  arg0  camera  Camera  # its position, +0x2B4 and +0x190 read; handed to RenderToTexture
+param  vcSkySceneSetScale  arg0  handle  # resolved through the object cache
+param  vcSkySceneSetScale  arg1  scale  # stored in the sky scale
+param  vcSkySceneSetFollow  arg0  handle  # resolved through the object cache
+param  vcSkySceneSetFollow  arg1  follow  # stored in the sky follow
+param  vcMultiSubSetObjectEntry  arg3  list_count  # stored in the entry list_count (+8); the loader then reads that many list handles
+param  RenderCachedObjectGeometry  arg0  camera  Camera  # its +0x210, +0x150 and +0x2B4 read
+param  SkinMeshVertices  arg0  multi_sub  vcMultiSubObject  # groups at +0xCC (0x138 each) and the bones at +0xD0
+param  SkinMeshVertices  arg1  group_index  # times 0x138 into the groups
+param  SkinMeshVertices  arg2  level  # the distance band: times the mesh per-level count (+4) into its draw entries
+param  SkinMeshVertices  arg3  mesh  vcMesh  # its tables at +0x7C, +0xA0, +0xA4 and +0xAC read
+param  MeshDrawIndexed  arg0  camera  Camera  # handed to RenderCachedObjectGeometry and the transform setup
+param  Float4KeyFindOrAdd  arg2  left_column  # the cell left neighbour (column - 1, row): WaterBuildMesh call
+param  Float4KeyFindOrAdd  arg3  left_row  # index = (columns + 1) * row + column into the positions
+param  Float4KeyFindOrAdd  arg4  right_column  # (column + 1, row)
+param  Float4KeyFindOrAdd  arg5  right_row  # its row
+param  Float4KeyFindOrAdd  arg6  below_column  # (column, row - 1)
+param  Float4KeyFindOrAdd  arg7  below_row  # its row
+param  Float4KeyFindOrAdd  arg8  above_column  # (column, row + 1)
+param  Float4KeyFindOrAdd  arg9  above_row  # its row
+param  TexturedGridBuildPositions  arg1  amplitude  # multiplies the height differences of each key into the slope x and z (TexturedGridRender passes a sine of time times its +0xF0)
+param  WaterBuildMesh  arg0  water  vcWater  # columns +0xE0, rows +0xE4 and the vertex buffer +0x128
+param  TexturedGridRender  arg0  camera  Camera  # its +0x210 and +0x150 matrices read
+param  TrailDrawStrip  arg0  handle  # resolved through the object cache: the trail groups and points
+param  TrailDrawStrip  arg1  camera  Camera  # handed to the transform setup like the other draw functions
+param  MeshDrawBezierSurface  arg0  camera  Camera  # the draw functions first argument (the slot function is called with camera, slot); this one does not read it
+param  EffectDrawParticleQuads  arg0  camera  Camera  # position, rotation and +0x2AC read to place the quads
+param  RenderNodeGeometry  arg0  camera  Camera  # position, rotation and +0x2AC read to place the quads
+param  MeshTransformSkinnedVertices  arg0  mesh  vcMesh  # its tables at +0x7C, +0xA0, +0xA4, +0xA8 and +0xAC read
+param  MeshTransformSkinnedVertices  arg1  bone_matrices  # indexed by 0x40 bytes
+param  MeshTransformSkinnedVertices  arg2  vertices  # the buffer of 24-byte vertices written
+param  SceneBuildVisibleObjectLists  arg0  manager  vcPhysiqueManager  # its box at +0x60, node list at +0x2720, near and far at +0x473C and +0x4740
+param  SceneBuildVisibleObjectLists  arg1  camera  Camera  # its +0x90 planes, +0x290 forward and +0x2B4 read
+param  vcMeshSubmitGeometry  arg0  first_vertex  # added to the frame offset times the vertex count for each frame stream offset
+param  vcMeshSubmitGeometry  arg1  shader_handle  # given to D3DDevice_SetVertexShaderInput as the shader
+param  vcMeshSetShaderConstants  arg0  object  vcObject  # its light handle at +0x1F4 resolved for the constants
+param  vcMeshSetShaderConstants  arg1  material  # +0..+8 multiplied with the light colour, +0xC sent as a constant
+param  MeshDrawIndexedGeometry  arg0  object  vcObject  # +0x200 morph block handed to vcMeshSubmitGeometry
+param  MeshDrawIndexedGeometry  arg2  material  # +0x34 bit 0x40 picks the shader, handed to vcMeshSetShaderConstants
+param  MeshDrawIndexedGeometry  arg3  batch  # its first word is vcMeshSubmitGeometry first_vertex, +0x10 and +0x14 go to D3DDevice_DrawIndexedVertices
+param  MeshDrawIndexedGeometry  arg4  camera  Camera  # +0x2B8 time, +0x210 and +0x150 matrices
+param  MeshDrawIndexedGeometry  arg5  item  # its matrix goes to Matrix4x4MultiplyTransposed (the draw slot ObjectDrawIndexed was given)
+param  ObjectDrawIndexed  arg0  camera  Camera  # handed on to MeshDrawIndexedGeometry as its camera
+
+# ======== The parameters set right (sessions12, 29-11-2026) ========
+param  LevelClampObjectToBounds  arg1  velocity  # read as three floats, scaled by 0.033 and added to the entity's position (Ghidra: param_2)
+param  GameObjectEntryDestroy  arg1  entry  GameObjectEntry  # its handle at +0 (flag bits 0x7F800000 tested, cleared at the end), state machine at +4, state at +0xC
 
 # ======== functions named from their decompiled C (w1; drafted by deepseek-v4.1-flash, reviewed by gpt-6-luna) ========
 00011000  func  CinemaSkipSet

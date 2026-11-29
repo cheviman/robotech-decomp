@@ -1024,7 +1024,20 @@ def write_once(out_dir, for_build, refused):
         return {name: index for index, name in NAMES.items()}[text]
     emitter.param_names = {(entries_by_name[function], register_number(register)): name
                            for (function, register), name in sym["params"].items() if function in entries_by_name}
-    emitter.local_sites = {(where, "r%d" % register_number(register)): name
+    # ... and the parameters of the functions called that stay recompiled (the C runtime's, the XDK's, the
+    # ones written by hand, whose NAME_entry is NAME's: callees.py), so that the locals a caller builds an
+    # x86_call's arguments in take the callee's names, as the arguments of a decompiled function's call
+    # do. Each target of a call (a site of its own for some, flow.aliases) by the function it calls; a
+    # call through a pointer (x86_icall) calls no function known.
+    import callees     # (here, not at the top: what this file is before NoNames is the analysis' key)
+    callee_names = callees.parameter_names(sym)
+    for target in flow.outside:
+        if target in flow.icalls:
+            continue
+        real = flow.aliases.get(target, target)
+        for register, name in callee_names.get(program.functions[real][1], {}).items():
+            emitter.param_names.setdefault((target, register_number(register)), name)
+    emitter.local_sites ={(where, "r%d" % register_number(register)): name
                            for (function, where, register), name in sym["locals"].items() if where != "entry"}
     emitter.local_names = {(entries_by_name[function], "entry", "r%d" % register_number(register)): name
                            for (function, where, register), name in sym["locals"].items()
@@ -1066,6 +1079,27 @@ def write_once(out_dir, for_build, refused):
                 "by_pointer": len(emitter.by_pointer(entry)), "drops": f.drops or 0}
         with open(DECOMPILED_CACHE, "w") as out:
             json.dump(cache, out)
+        # the places the functions called that stay recompiled take their parameters from, as their calls
+        # pass them (for tools/check_params.py, through callees.py): each by its symbols.txt name, the
+        # registers and stack arguments of all its targets. A call from a function whose stack stays in
+        # memory passes nothing as an argument (they are in memory already): such a target says nothing
+        # of the places, and a function only those call is not listed
+        in_memory = set()
+        for f in built.values():
+            if getattr(f, "memory_stack", False):
+                in_memory |= targets_of(f)
+        taken = {}
+        for target in flow.outside:
+            if target in flow.icalls or target in in_memory:
+                continue
+            values = emitter.by_value(target)
+            known = taken.setdefault(program.functions[flow.aliases.get(target, target)][1],
+                                     {"registers": set(), "arguments": 0})
+            known["registers"] |= {REGISTER_GLOBALS[value[1]][2:] for value in values if value[1] in REGISTER_GLOBALS}
+            known["arguments"] = max(known["arguments"], sum(1 for value in values if ARG0 <= value[1] < ARG0 + ARGUMENTS))
+        with open(callees.CALLEE_SIGNATURES, "w") as out:
+            json.dump({name: {"registers": sorted(known["registers"]), "arguments": known["arguments"]}
+                       for name, known in sorted(taken.items())}, out, indent=1)
         write_build_files(cache, set(cache))
         gotos = sum(text.count("goto ") for text in texts.values())
         print("%d functions written to %s (%d gotos), %d not" % (len(texts), out_dir, gotos, len(built) - len(texts)))

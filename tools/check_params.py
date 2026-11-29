@@ -9,11 +9,16 @@ the functions' signatures in src/decompiled/decompiled.c (written with the names
 build/symbols.before_types.txt, when it is there, takes them to today's by their address) and tells:
 
 - a line that is no `param` line, or whose REG is none;
-- a FUNCTION symbols.txt does not name, or one the decompiled C does not write;
+- a FUNCTION symbols.txt does not name;
 - a REG the function's signature does not have (its outputs, p_eax..., are not parameters to name, but for
   one it also reads as it starts: uint32_t esi = *p_esi);
-- a (FUNCTION, REG) named twice in the proposal, or that symbols.txt names already (but for a line that
-  gives the name symbols.txt has and a STRUCT: that line takes the place of symbols.txt's);
+- for a function the decompiled C does not write (the C runtime's, the XDK's, one written by hand or left
+  recompiled, which the decompiled C calls through x86_call: its callers' locals take the names), a REG
+  outside the places its convention takes, where tools/callees.py knows them: the entry of one written by
+  hand, the signature the last build found for its calls (analysis/callee_signatures.json), the XDK's
+  conventions; one nothing knows is taken unchecked, and counted;
+- a (FUNCTION, REG) named twice in the proposal, or that symbols.txt names already by another name (a line
+  that gives the name symbols.txt has is taken: a STRUCT on it takes the place of symbols.txt's line);
 - a STRUCT symbols.txt does not declare (a struct line with its size), or one for an output (p_eax...);
 - a name that is not snake_case (a lower-case letter, then lower-case letters, digits and _), a C keyword
   or a type, a register's or an argument's own name (eax, arg1, eax_2), the same name for two parameters
@@ -30,6 +35,7 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "tools"))
+import callees
 import symbols as S
 
 DECOMPILED = os.path.join(REPO, "src", "decompiled", "decompiled.c")
@@ -79,6 +85,7 @@ def main():
     sym, known = signatures()
     functions = set(sym["func"].values())
     told, seen, by_function = 0, {}, {}
+    places, unchecked = None, set()     # (callees.places(), read when a line needs it)
 
     def tell(n, text):
         nonlocal told
@@ -105,9 +112,22 @@ def main():
             tell(n, "%s is no function of symbols.txt" % function)
             continue
         if function not in known:
-            tell(n, "the decompiled C does not write %s" % function)
-            continue
-        regs, used = known[function]
+            # a callee the decompiler does not write: its place by its convention, where something knows it
+            if places is None:
+                places = callees.places()
+            if function not in places:
+                unchecked.add(function)
+            elif reg not in places[function][0]:
+                tell(n, "%s does not take %s (it takes %s, by %s)" % (
+                    function, reg, ", ".join(sorted(places[function][0], key=lambda r: (r.startswith("arg"), len(r), r)))
+                    or "nothing", places[function][1]))
+                continue
+            if struct is not None:
+                tell(n, "%s is not decompiled: no STRUCT for its parameters' reads" % function)
+                continue
+            regs, used = {reg}, set()
+        else:
+            regs, used = known[function]
         # (a parameter symbols.txt names goes by that name in the C)
         if sym["params"].get((function, reg)) in regs:
             reg_in_c = sym["params"][(function, reg)]
@@ -120,8 +140,9 @@ def main():
             tell(n, "%s %s is named on line %d already" % (function, reg, seen[(function, reg)]))
             continue
         if (function, reg) in sym["params"]:
-            if struct is not None and sym["params"][(function, reg)] == name:
-                seen[(function, reg)] = n    # (its structure, on the name it has: no new name to check)
+            if sym["params"][(function, reg)] == name:
+                # (the name it has: symbols.txt's own line, or one that adds its structure; no new name to check)
+                seen[(function, reg)] = n
                 by_function.setdefault(function, {})[name] = n
                 continue
             tell(n, "%s %s is %s in symbols.txt already" % (function, reg, sym["params"][(function, reg)]))
@@ -140,6 +161,9 @@ def main():
     print("%s: %d param lines for %d functions; %d told" % (
         os.path.relpath(sys.argv[1], REPO) if os.path.splitdrive(os.path.abspath(sys.argv[1]))[0].lower()
         == os.path.splitdrive(REPO)[0].lower() else sys.argv[1], len(seen), len({f for f, _ in seen}), told))
+    if unchecked:
+        print("  %d functions not decompiled whose places nothing knows, taken unchecked: %s" % (
+            len(unchecked), ", ".join(sorted(unchecked)[:12]) + (" ..." if len(unchecked) > 12 else "")))
     if len(sys.argv) > 2:
         todo = json.load(open(sys.argv[2]))
         wanted = {(f, r) for f, regs in todo.items() for r in regs}

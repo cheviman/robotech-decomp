@@ -17,12 +17,12 @@ indirect_calls 816
 decompiled_functions 4372
 decompiled_unnamed 0
 decompiled_uncommented 0
-decompiled_registers 202069
+decompiled_registers 202067
 decompiled_flags 1403
-decompiled_arguments 29056
+decompiled_arguments 8825
 decompiled_slots 11943
 decompiled_memory_by_address 182
-decompiled_memory_computed 98869
+decompiled_memory_computed 98805
 decompiled_unnamed_fields 1030
 decompiled_float_registers 10681
 decompiled_float_bits 3850
