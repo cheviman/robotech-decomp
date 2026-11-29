@@ -1996,6 +1996,34 @@ seconds (the game skips movies it cannot open); `ROBOTECH_PAD_SCRIPT="<ms>:<butt
   prints: `setvbuf(stdout, NULL, _IONBF, 0)` in its main is the likely fix); the descriptions the lanes'
   `notes.md` say are wrong (`vcFileReadCheckedBlock`, `LightEnableFromObjectLists`,
   `LevelBoundsSteering_StateMachineTail`, `HUDScreen_CreateWidgets`).
+- **A block of six lanes and three sessions, one build** (29-11-2026, Sebas: "bloque generoso de cosas
+  para probar por cada build", "3 sesiones mas"; `build/sessions13/`). Built once: `verify_c.py` 209 vectors,
+  0 different; the nine scenarios, run alone, every frame and file as the reference. Not committed.
+  1. `tools/infer_param_structs.py` (`build/sessions13/tool/notes.md`): a parameter's structure from its
+     callers and callees (the build dumps `analysis/param_flow.json`), refusing handles, a message's data,
+     disagreeing callers, reads past the size. Fixed point in two rounds: 187 parameters (a sample of 20: 19
+     hold). 13 parameters typed by hand were handles (`suspects_3.txt`): untyped, `*_handle`.
+  2. The calls lane: 159 param lines for 73 callees (`GameObjectSendMessage message_id sender receiver data
+     data_size`, `EntityStartDeath`, the XDK's).
+  3. The recompiled side: four lanes named and described 325 of its 342 game functions still `sub_` (most
+     pieces cut off the function before them, `XxxTail`), 90 parameters; the libs session 445 of the 450
+     Bink, CRT, D3D8, DirectSound and XAPI ones, 86 parameters; the comments session 1,071 descriptions.
+     `D3D_LazySetCombiners` and `D3D_LazySetShaderStageProgram` had each other's names (method 0x1E70).
+  4. The misc lane: four descriptions set right, 40 `VeritechConstants` fields, `VeritechMode`,
+     `MissileWarhead`, `BuildingStage`, `EntityDeathStage`, `AIPathChoice`, 25 byte fields given their
+     record (`*_sounds` are `vcObjectList`s, the names `char[64]`).
+  5. The memory session (`build/sessions13/memory/report.md`): 83% of the reads at a computed address are in
+     the 861 functions whose stack stays in guest memory because one stack address is used as a value;
+     lifting their calls and saves as slots removes 42,331 directly, and keeping in memory only the slots
+     whose address escapes about 6,800 more (from ~97.3k to ~48k). The ranked plan of 13 changes is there.
+  Measured (`noise_report.py`, saved): the recompiled C's functions without a name 832 to 63, without a
+  description 1,903 to 65; `argN` 8,825 to 5,945; memory at a computed address 98,805 to 97,278. Up: the
+  named places no field names 1,030 to 1,117 and the floats as bits 3,850 to 3,967 (more typed reads, into
+  gaps), the recompiled C's registers by 11, the slots by 2.
+  Next: the memory report's #1 and #2 (the stack of the 861 functions, `tools/core/decompiler/stack.py`);
+  meanwhile its #5, #6, #7 (a table's field at a computed record, typed tables and strides, call results
+  typed); `FormationBuildPositions` builds a building's stages (a rename); `infer_param_structs.py 4` after
+  this build.
 - **The Xbox's memory left behind as the functions are decompiled** (28-10-2026, Sebas): the game keeps
   its state in a copy of the Xbox's 64 MB, its pointers 32-bit addresses into it and its variables at
   fixed places, read through `MEM32` and `symbols.h`'s accessors; in readable C that is noise like the

@@ -724,6 +724,117 @@ def pointer_fields(sym):
     return found
 
 
+PARAM_FLOW = os.path.join(REPO, "analysis", "param_flow.json")
+PARAM_MARK = "param@"     # the structure the flow's typing gives a parameter symbols.txt types as none
+
+
+class FlowTyping(Typing):
+    """The typing again, for tools/infer_param_structs.py only (what it finds goes nowhere in the C): each
+    parameter symbols.txt gives no structure points at one of its own, PARAM_MARK + entry + register, as
+    large as the memory, so that its function's reads through it, wherever it is copied to or moved by a
+    constant, are the offsets it is read at, and a call that hands it on unchanged says so. The calls'
+    arguments are noted as the caller knows them (sites), and the parameters a function compares with
+    'last' (GameObjectLastHandle's address): a handle, no pointer."""
+
+    def __init__(self, *arguments, last=None):
+        super().__init__(*arguments)
+        self.sites, self.compared, self.last = [], set(), last
+        self.current, self.tail = None, None
+
+    def analyse(self, entry, record):
+        self.current = entry
+        super().analyse(entry, record)
+
+    def noted(self, targets, origin, state):
+        # (once for each call: the pass that notes the accesses, not the ones that work the kinds out)
+        for target in targets:
+            signature = self.signatures.get(target)
+            for value in (sorted(signature.params, key=repr) if signature is not None else ()):
+                kind = state.get(value[1]) if value[0] == "r" else None
+                if kind is not None and kind not in (pointers.UNKNOWN, pointers.CONFLICT):
+                    self.sites.append((self.current, origin, target, value[1], kind[0], kind[1]))
+
+    def step(self, statement, state, zeros, record):
+        if record is not None and isinstance(statement, ir.Call) and statement.slot is None:
+            self.noted(self.flow.call_targets(statement), getattr(statement, "origin", None), state)
+        super().step(statement, state, zeros, record)
+
+    def note(self, statement, state, record, zeros=None):
+        super().note(statement, state, record, zeros)
+        if isinstance(statement, ir.TailCall):
+            self.noted([statement.target], getattr(statement, "origin", None), state)
+        if self.last is None:
+            return
+        for expression in ir.statement_expressions(statement):
+            for node in ir.walk(expression):
+                if isinstance(node, ir.Op) and any(isinstance(arg, ir.Load) and isinstance(arg.address, ir.Const)
+                                                   and arg.address.value == self.last for arg in node.args):
+                    for arg in node.args:
+                        kind = pointers.kind_of(arg, state, {})
+                        if kind is not None and kind[0].startswith(PARAM_MARK) and kind[1] == 0:
+                            self.compared.add(kind[0])
+                        elif kind is not None and kind[0] in pointers.STRUCTS and kind[1] == 0:
+                            self.compared.add((self.current, kind[0]))    # (a structure, by its function)
+
+
+def param_flow(sym, names, built, flow, found, results, targets, hints, program):
+    """analysis/param_flow.json, what tools/infer_param_structs.py reads: every parameter of the functions
+    decompiled (its structure, if symbols.txt gives one; else the offsets and widths its function reads
+    and writes through it, and whether it compares it with GameObjectLastHandle), and every argument a
+    call hands a callee that the caller's typing knows: a structure and how far into it, a parameter of
+    the caller's own (PARAM_MARK), a constant, a small number (offset)."""
+    marks = {}
+    flow_hints = {entry: dict(kinds) for entry, kinds in hints.items()}
+    for entry in built:
+        for value in found[entry].params:
+            if value[0] == "r" and value[1] not in flow_hints.get(entry, {}):
+                name = "%s%08X@%d" % (PARAM_MARK, entry, value[1])
+                marks[name] = (entry, value[1])
+                flow_hints.setdefault(entry, {})[value[1]] = (name, 0)
+    real = dict(pointers.STRUCTS)
+    pointers.STRUCTS = dict(real, **{name: 0x100000 for name in marks})
+    last = next((address for address, var in sym["vars"].items() if var["name"] == "GameObjectLastHandle"), None)
+    typing = FlowTyping(built, flow, found, results, (), targets, flow_hints, {}, last=last)
+    _, accesses = typing.run()
+    pointers.STRUCTS = real
+
+    def name_of(entry):
+        if entry in names and names[entry] != "x86_icall":
+            return names[entry]
+        real = flow.aliases.get(entry, entry)
+        return program.functions[real][1] if real in program.functions else "%08X" % entry
+    reads = collections.defaultdict(collections.Counter)
+    for struct, offset, bits in accesses:
+        if struct in marks:
+            reads[struct][(offset, bits)] += 1
+    params = []
+    for entry in sorted(built):
+        for value in sorted(found[entry].params):
+            if value[0] != "r":
+                continue
+            mark = "%s%08X@%d" % (PARAM_MARK, entry, value[1])
+            hinted = hints.get(entry, {}).get(value[1])
+            params.append({"function": names[entry], "register": NAMES[value[1]],
+                           "struct": hinted[0] if hinted else None, "mark": None if hinted else mark,
+                           "reads": [[offset, bits, count] for (offset, bits), count in sorted(reads[mark].items())],
+                           "compared_with_last_handle": mark in typing.compared if not hinted
+                           else (entry, hinted[0]) in typing.compared})
+    sites = []
+    for caller, origin, target, index, kind, offset in typing.sites:
+        if kind in marks:
+            entry, register = marks[kind]
+            kind = ["param", names[entry], NAMES[register]]
+        else:
+            kind = [kind]
+        sites.append({"caller": names[caller], "at": origin, "callee": name_of(target),
+                      "decompiled": target in built, "place": NAMES.get(index, "r%d" % index),
+                      "kind": kind, "offset": offset})
+    with open(PARAM_FLOW, "w") as out:
+        json.dump({"params": params, "sites": sites}, out)
+    print("  the parameters' flow: %d parameters, %d of them without a structure; %d arguments known at the "
+          "calls (%s)" % (len(params), len(marks), len(sites), os.path.relpath(PARAM_FLOW, REPO)))
+
+
 def call_results(function, found, flow):
     """For each call of 'function': the registers the C call hands back (through result pointers); as
     tools/core/decompile.py's."""
@@ -983,6 +1094,11 @@ def write_once(out_dir, for_build, refused):
     fields, accesses = typing.run()
     struct_hits = typed_accesses(fields)
     accesses = [access for access in accesses if access[0] not in pointers.STRUCTS]
+    if for_build:
+        # (the same typing with a structure of its own for every parameter symbols.txt types as none, for
+        # tools/infer_param_structs.py: analysis/param_flow.json)
+        param_flow(sym, names, built, flow, found, {entry: call_results(f, found, flow) for entry, f in built.items()},
+                   pointer_fields(sym), hints, program)
     pointers.STRUCTS = {}
     with open(PARAM_STRUCTS_REFUSED, "w", encoding="utf-8", newline="\n") as out:
         out.write("".join("param  %s  %s  ...  %s  # refused: %s\n" % line for line in refused_structs))
@@ -1023,7 +1139,8 @@ def write_once(out_dir, for_build, refused):
     def register_number(text):
         return {name: index for index, name in NAMES.items()}[text]
     emitter.param_names = {(entries_by_name[function], register_number(register)): name
-                           for (function, register), name in sym["params"].items() if function in entries_by_name}
+                           for (function, register), name in sym["params"].items() if function in entries_by_name
+                           and name != register}     # (a line that gives a structure alone: param F arg2 arg2 S)
     # ... and the parameters of the functions called that stay recompiled (the C runtime's, the XDK's, the
     # ones written by hand, whose NAME_entry is NAME's: callees.py), so that the locals a caller builds an
     # x86_call's arguments in take the callee's names, as the arguments of a decompiled function's call

@@ -23,7 +23,8 @@ build/symbols.before_types.txt, when it is there, takes them to today's by their
 - a name that is not snake_case (a lower-case letter, then lower-case letters, digits and _), a C keyword
   or a type, a register's or an argument's own name (eax, arg1, eax_2), the same name for two parameters
   of a function, or a name the function's C already uses for something else (a local, a call, a variable):
-  the C would not compile, or would read as another thing.
+  the C would not compile, or would read as another thing. A line that gives a parameter symbols.txt
+  names not yet its STRUCT alone, by its register's own name (`param F arg2 arg2 Entity`), is taken.
 
 With TODO.json ({function: [registers]}, what a lane was given) it also says how many of those are named.
 Hands back 1 if it tells anything. Writes nothing.
@@ -148,6 +149,10 @@ def main():
             tell(n, "%s %s is %s in symbols.txt already" % (function, reg, sym["params"][(function, reg)]))
             continue
         seen[(function, reg)] = n
+        if name == reg and struct is not None:
+            # (a parameter still called by its place, given its structure alone: the C keeps calling it so,
+            # STRUCT_field(arg2); tools/infer_param_structs.py says nothing of a name)
+            continue
         if not NAME.match(name):
             tell(n, "%s is not snake_case" % name)
         elif name in RESERVED or OWN.match(name):

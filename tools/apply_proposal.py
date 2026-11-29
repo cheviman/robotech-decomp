@@ -20,6 +20,9 @@ proposal before this runs; this does what it says:
   offset its struct has one, which take the place of the line they meet (a field whose name or type
   changes is printed: tools/cross_proposals.py first, so that two lanes do not undo each other).
 
+A param line that takes the place of one there keeps that line's comment, its own after it. The section
+TITLE, if symbols.txt has one already (an earlier round's), gets the new lines at its end.
+
 Last, with --write, the functions only a newly named type has lose the name a naming wave's model gave
 them (drop_model_names), so that `symbols.py merge`, to run after this, gives them the type's.
 
@@ -141,6 +144,12 @@ def main():
             lines[variables[int(f[0], 16)][0]] = s
             print("  var %s: in place of the line there" % f[0])
         elif f[0] == "param" and len(f) in (4, 5) and (f[1], f[2]) in params:
+            # (the line there keeps its why, the proposal's after it: a structure given to a parameter a lane
+            # named says both)
+            was = lines[params[(f[1], f[2])]].partition("#")[2].strip()
+            body, mark, note = s.partition("#")
+            if was and was != note.strip():
+                s = body.rstrip() + "  # " + was + ("; " + note.strip() if note.strip() else "")
             lines[params[(f[1], f[2])]] = s
             print("  param %s %s: in place of the line there" % (f[1], f[2]))
         elif f[0] == "comment" and f[1] in comments:
@@ -171,8 +180,17 @@ def main():
     at = next(i for i, l in enumerate(lines) if l.startswith(BEFORE))
     while at > 0 and lines[at - 1] == "":
         at -= 1
-    if section:                                  # a proposal of renames alone needs no section
-        lines[at:at] = ["", "# ======== %s ========" % title] + section
+    header = "# ======== %s ========" % title
+    if section and header in lines:
+        # (a section of that title there already, an earlier round's: its lines go on at its end)
+        end = lines.index(header) + 1
+        while end < len(lines) and not lines[end].startswith("# ========"):
+            end += 1
+        while lines[end - 1] == "":
+            end -= 1
+        lines[end:end] = section
+    elif section:                                # a proposal of renames alone needs no section
+        lines[at:at] = ["", header] + section
     print("%d renames, %d new lines in the section" % (len(renames), len(section)))
     if write:
         open(SYM, "w", encoding="utf-8", newline="\n").write("\n".join(lines))
