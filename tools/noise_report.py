@@ -91,8 +91,8 @@ DECOMPILED_KINDS = [
     ("decompiled_unnamed_fields", "memory at a named place no field names: MEM32(vcPads(1) + 0x78u)", None),
     ("decompiled_float_registers", "x87 values named by their stack depth (f0, f1_2...)",
      re.compile(r"\bf[0-7](?:_\d+)?\b")),
-    ("decompiled_float_bits", "floating-point values carried as their bits (x87_float(t), float_to_bits...)",
-     re.compile(r"\b(?:x87_float|float_to_bits|float_from_bits|double_from_bits|double_to_bits)\(")),
+    ("decompiled_float_bits", "floating-point values carried as their bits (x87_float(t), float_to_bits..., a float field read as its bits: X_f_BITS(p))",
+     re.compile(r"\b(?:x87_float|float_to_bits|float_from_bits|double_from_bits|double_to_bits)\(|\b\w+_BITS\b")),
     ("decompiled_gotos", "goto", re.compile(r"\bgoto\b")),
     # where the structurer has no other C for a jump (Erosa-Hendren), a flag set before it and tested where
     # it lands; one counted where it is declared

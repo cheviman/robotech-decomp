@@ -3466,7 +3466,7 @@ field   AIBehaviour  B4  in_use          u32        # an instance's only: taken 
 struct  AITheme  404                                # an AI theme ("Blind enemy patrol_nopause", "Enemy turret (ship)"): the values a level's entity takes by the theme's number
 field   AITheme  0    name               char[256]
 field   AITheme  100  number             s32        # its place in AIThemes; -1 when free
-field   AITheme  104  ai                 u8[768]    # an EntityAI in place: an AI as AIThemeRead fills it from the file's 16 words; AISetTheme copies fourteen of its fields
+field   AITheme  104  ai                 EntityAI   # an EntityAI in place: an AI as AIThemeRead fills it from the file's 16 words; AISetTheme copies fourteen of its fields
 struct  EntityAI  300                               # an entity's AI: 38 in EntityAIs, the entity keeps its number at +0x198
 field   EntityAI  4    state_flags       u32        # 0x200000 a state is asked for (AIRequestState sets it, the +0x28C function clears it); 0x80 no state may be asked; 1 it stays where it is (GoPursue, GoSearch and GoReturn do nothing)
 field   EntityAI  24   attention_radius  s32        # the theme's fifth word: 1 in "Blind enemy patrol_nopause", 10000 and 20000 in the "All-seeing" ones; AIConditionTargetInAttentionRadius compares with it
@@ -4459,7 +4459,6 @@ field   Veritech  2FC  fixed_specs      u32            # 1: its EntitySpecs are 
 field   Veritech  300  force_battloid   u32            # set (with the velocity cleared and gravity 0) by VeritechResetVelocity: VeritechUpdate then sends it to a battloid, state 6 from the guardian, 8 from the fighter, 16 from the battloid
 field   Veritech  304  remove_time      u32            # in two-player play, the time at which a veritech with no hit points left is destroyed: 1500 ms after VeritechUpdate first sees it (its player's entity is cleared then)
 field   Player  04C  pad              s32              # the index of its pad in vcPads: its port (PlayerSetUnitHandle's third word, +4 in the demo)
-field   Player  050  view             u8[844]          # embedded PlayerView
 field   Player  3A4  lock_stick_held  u32              # 1 once the right stick has selected a target; the next one only after lock_stick_delay (PlayerControlsReadButtons)
 field   Player  3A8  lock_stick_time  u32              # when it did
 field   Player  3AC  lock_stick_delay u32              # 500 ms
@@ -4579,7 +4578,7 @@ field   Missile  2B0  piece_count     s32            # how many scene objects ea
 field   Missile  2B4  warhead_slots   u8[240]        # four records of 0x3C bytes: +0 and +4 the warhead's two scene objects (clones of the model's parts), +8 the handle of its Effect 25 contrail (MissileIgnite), +0xC 1 while the warhead flies (MissileMoveWarheadParts, MissileUpdateWarheads, Missile_ExplodeOnTarget), +0x14 its start angle about the path, +0x18 how far it swings (MissileSpec.swing), +0x1C how fast it turns about the path (MissileSpec.turn_time, either way), +0x20 its swing time, +0x24 its place (3 floats), +0x30 its place before (3 floats)
 field   Missile  3A4  launch_delay    s32            # MissileLaunch.delay: the milliseconds state 0 lasts
 field   Missile  3A8  drift_time      s32            # how long it drifts after it leaves the tube: its launcher's drift time at random (MissileBeginFlight); 0 lights it at once (MissileLeaveTube)
-field   Missile  3AC  launch          u8[32]         # a copy of its MissileLaunch (a record of 32 bytes)
+field   Missile  3AC  launch          MissileLaunch  # a copy of its MissileLaunch (a record of 32 bytes)
 field   Entity  1DC  incoming_missiles  u32[4]       # the handles of the missiles chasing it: MissileIgnite adds its target (EntityAddIncomingMissile), the missile takes itself out when it ends (Missile_DestroySceneObject) or retargets (MissileComputeSteering); IncomingMissileElement_Draw and the radar read them
 field   Entity  1EC  incoming_since    u32[4]       # the game time each of them was added: EntityOldestIncomingMissileSlot picks the oldest
 001EED18  var   RDFLightMissileScene                   u32   # the scene "rdf_light_missile" RDFLightMissile_Startup gets
@@ -4787,9 +4786,9 @@ field   SavedGame  2DC invert_sniper   s32           # ControlsInvertSniper
 field   SavedGame  2E0 invert_flight   s32           # ControlsInvertFlight (both 0 in a save older than version 7)
 struct  SavedGameSlot  370                           # a saved game as the device list keeps it
 field   SavedGameSlot  00  file_name   char[128]    # the name of the save's directory on the device (crt_strncpy of the file entry, 0x80 bytes)
-field   SavedGameSlot  8C  record       u8[740]      # a SavedGame in place (StorageDeviceCopyFileEntry's read, FUN_0012E4B0 into +0x8C)
+field   SavedGameSlot  8C  record       SavedGame    # a SavedGame in place (StorageDeviceCopyFileEntry's read, FUN_0012E4B0 into +0x8C)
 struct  DeviceSavedGames  370C                       # what one storage device holds, in StorageDeviceSavedGames
-field   DeviceSavedGames  00    slots   u8[14080]     # 16 SavedGameSlot (SavedGameGetEntry: device * 0x370C + slot * 0x370)
+field   DeviceSavedGames  00    slots   SavedGameSlot[16] # 16 SavedGameSlot (SavedGameGetEntry: device * 0x370C + slot * 0x370)
 field   DeviceSavedGames  3700  count   s32          # the saved games found; -1 when the device is missing or not ready (SavedGamesGetDeviceGameIndex)
 field   DeviceSavedGames  3704  status  s32          # 0 fine, 1 no device, 2 not ready, 3 too little room for a game (SavedGamesFillDeviceEntry; SavedGamesGetDeviceStatus)
 field   DeviceSavedGames  3708  free_space  s32      # the room found, against the size a game needs plus 0x2E4 (SavedGamesGetDeviceGameSize)
@@ -5180,7 +5179,7 @@ field   MissileLockElement  30  position  f32[3]     # the mark's place on the s
 field   MissileLockElement  3C  target    u32        # the target it follows, a handle (MissileLockElementAcquireTarget clears it)
 struct  FriendlyReticleElement  A4  ScreenElement   # ScreenElement 20
 field   FriendlyReticleElement  28  player  u32      # whose HUD it is on
-field   FriendlyReticleElement  2C  slots   u8[120]  # six FriendlyReticleSlot records of 0x14 bytes (FriendlyReticleElementUpdateTargetSlot)
+field   FriendlyReticleElement  2C  slots   FriendlyReticleSlot[6] # six FriendlyReticleSlot records of 0x14 bytes (FriendlyReticleElementUpdateTargetSlot)
 struct  RadarElement  58  ScreenElement   # ScreenElement 0 (only the first word)
 field   RadarElement  28  player  u32                # whose HUD it is on
 struct  LetterboxElement  2C  ScreenElement   # ScreenElement 21
@@ -5352,7 +5351,7 @@ field   CiviliansLane  1C  direction      f32[3]  # a unit vector along the box'
 field   CiviliansLane  28  count          s32     # the file's word after the direction: 30 when 0 (it is the lane's civilian count by its default)
 struct  CiviliansNode  5A8  Node   # Node 24: the civilians Male01, Female01, Male02 and Female02 on a level's streets
 field   CiviliansNode  D0  object         u32     # a game object read first
-field   CiviliansNode  D8  lanes          u8[1216] # 16 CiviliansLane records of 0x4C bytes (an embedded table)
+field   CiviliansNode  D8  lanes          CiviliansLane[16] # 16 CiviliansLane records of 0x4C bytes (an embedded table)
 field   CiviliansNode  598 scene_object   u32     # a clone of the vcObject CiviliansNode_Startup made (CiviliansNode_StateMachine, message 0xFFFF)
 struct  KeyValCountersNode  FC  Node   # Node 25: the levels' "level keyval counters", one a level
 field   KeyValCountersNode  D0  counters      s32[5]  # the key-value numbers it watches (StatsAllocSlot), -1 for none: KeyValCountersNode_Load reads five words
@@ -5530,7 +5529,7 @@ field   ObjectGroupEntry  98  fired           u32         # 1 while all its trig
 struct  ObjectGroupComponent  A48                 # Component 0: the script of a level
 field   ObjectGroupComponent  00  node        u32         # the node it switches: its children get the state message when the component's state changes (ObjectGroupComponentSetEnabled); in the levels a PlayerStandInEntityNode of the same name
 field   ObjectGroupComponent  04  name        char[64]    # the file's name
-field   ObjectGroupComponent  44  entries     u8[2496]    # 16 ObjectGroupEntry records (an embedded table)
+field   ObjectGroupComponent  44  entries     ObjectGroupEntry[16] # 16 ObjectGroupEntry records (an embedded table)
 field   ObjectGroupComponent  A04 timers      s32[16]     # the timers its OnTimeTriggers and SetClearTimerActions index (TimerSlotAllocate); -1 for none; from version 2
 field   ObjectGroupComponent  A44 enabled     u32         # 1 at its start; 0 stops the rules (message 0x2AFA sets it or swaps it); from version 3
 001BC474  var   EditorModeOn  u32                 # no code writes it, only reads: when not 0 the level's script and spawners stand still (ObjectGroupComponentRunRules, SpawnGroupNodeUpdate) and the nodes make visible markers (SpawnGroupNodeCreatePoints, PathNodeCreateObject, NodeCreateChildGameObject, CiviliansNodeCreateCivilian). The editor's flag
@@ -6632,8 +6631,8 @@ field   gcLevel  120  failure_voice_set s32         # from version 15, -1 for no
 001900F0  var   VeritechMissileSearchCone        f32   # 60: its +0x24, the cone's angle in degrees (VeritechFindMissile takes its cosine)
 001ED350  var   VF1SXFighterLauncherData       MissileLauncherData   # its heavy launcher's record (VF1SXFighter_Startup fills it, VF1SXFighterInit copies it with MissileLauncherSetData)
 001ED7F0  var   VF1AXFighterLauncherData       MissileLauncherData   # the same for VF1AXFighter
-field   VeritechModel  FEC   light_launcher_data  u8[632]  # embedded MissileLauncherData: the light launcher's (VeritechInitialize copies it with MissileLauncherSetData into the entity's light_launcher)
-field   VeritechModel  1264  heavy_launcher_data  u8[632]  # the heavy launcher's (the entity's heavy_launcher)
+field   VeritechModel  FEC   light_launcher_data  MissileLauncherData # embedded MissileLauncherData: the light launcher's (VeritechInitialize copies it with MissileLauncherSetData into the entity's light_launcher)
+field   VeritechModel  1264  heavy_launcher_data  MissileLauncherData # the heavy launcher's (the entity's heavy_launcher)
 field   VeritechModel  14DC  transform_sounds     u8[72]   # four clones of transform13.wav (VeritechModelLoad's vcObjectListCreate: 0x48 bytes each)
 field   VeritechModel  1524  pod_collapse_sounds  u8[72]   # four clones of battle pod_collapse.wav
 field   VeritechModel  156C  jet_loop_sounds      u8[72]   # four clones of jetloop1_m.wav
@@ -9180,7 +9179,7 @@ param  MissileLauncherResetState                    arg0  object_handle
 param  GameObjectGetSceneTransform                  eax   object   # returns object + 0x14
 param  VehicleCreateGameObject                      arg0  old_handle   # destroyed before the new one is created
 param  VehicleCreateGameObject  arg1  data  FollowPathSteeringStart   # its first word is checked as a handle, then handed to GameObjectCreate (0x3C bytes)
-param  GameObjectGetVcObjectField                   arg0  object_handle
+param  TurretCannonGetOwnerReload                   arg0  object_handle
 param  vcObjectUpdateFromTransform  ecx  data  WeaponStart   # five fields copied into esi
 param  vcObjectUpdateFromTransform  esi  object  TurretCannonWeapon   # the turret cannons' 0xFFF9: the Weapon's words, +0x20, +0x24 cleared
 param  TurretCannonWeaponStateMachine  arg0  entry  GameObjectEntry   # entry: state, flags or timer
@@ -12098,16 +12097,6 @@ field   ShipMotions  018  left_motion         u32   # the motion "... left": its
 field   ShipMotions  01C  right_motion        u32   # the motion "... right"
 field   ShipMotions  020  left_motion_alt     u32   # a second "... left", loaded under the same name
 field   ShipMotions  024  right_motion_alt    u32   # a second "... right"
-field   VeritechModel  004  battloid_spec                    u8[260]   # the EntitySpec with no pack, battloid on a level with a terrain
-field   VeritechModel  300  battloid_no_terrain_spec         u8[260]   # no pack, battloid on a level without one
-field   VeritechModel  558  guardian_spec                    u8[260]   # no pack, guardian
-field   VeritechModel  730  fighter_spec                     u8[260]   # no pack, fighter
-field   VeritechModel  978  sumo_battloid_spec               u8[260]   # the sumo pack (pack 2), battloid with a terrain
-field   VeritechModel  A7C  sumo_battloid_no_terrain_spec    u8[260]   # sumo pack, battloid without
-field   VeritechModel  B80  super_battloid_spec              u8[260]   # the super veritech pack (pack 1), battloid with a terrain
-field   VeritechModel  C84  super_battloid_no_terrain_spec   u8[260]   # super pack, battloid without
-field   VeritechModel  D88  super_guardian_spec              u8[260]   # super pack, guardian
-field   VeritechModel  E8C  super_fighter_spec               u8[260]   # super pack, fighter
 field   VehicleBlockHead  004  mass   u32   # points at the second float of the type's VehicleParameters, the one EntitySpec.mass points at too (the _Register of Centipede, MilitaryTransport, MechHauler store it); nothing reads it
 field   TrailRecord  18  distance_fade  u32   # points at TrailConstants.distance_fade
 field   TrailRecord  1C  fade_near      u32   # points at TrailConstants.fade_near
@@ -15535,7 +15524,7 @@ field   AwardsScreen  12C  list        u32       # the MenuListScreen of the awa
 field   AwardsScreen  130  box         u32       # a ScrolledTextElement; AwardsScreenReadPad sends it the 0x32CB message each frame
 field   AwardsScreen  140  done        u32       # 1 on B or Back (ScreenIsDone)
 struct  MedalsScreen  17C  Screen   # Screen 30, after its Screen (only what was read)
-field   MedalsScreen  124  medal         u8[60]    # a UiElement (0x3C): the medal's picture, sized 90 x 135 by MedalsScreenSetAward
+field   MedalsScreen  124  medal         UiElement # a UiElement (0x3C): the medal's picture, sized 90 x 135 by MedalsScreenSetAward
 field   MedalsScreen  160  boxes         u32[2]    # two ScrolledTextElements (MedalsScreenInit makes the one at +0x164 first)
 field   MedalsScreen  168  award         s32       # the award it shows, 0 to 0x11 (MedalsScreenSetAward)
 field   MedalsScreen  170  award_text    u32       # a vcFormat: the award's description (MedalsScreenFormatAwardText); 0 for none
@@ -15578,7 +15567,7 @@ field   CreditsScreen  124  scroll        s32       # how far the credits have s
 field   CreditsScreen  128  scroll_time   u32       # the time of that last step
 field   CreditsScreen  130  rect          s32[4]    # a vcRect: where the names scroll, from under the heading to the screen's bottom less 3
 struct  MessagePortraitElement  D8  ScreenElement   # ScreenElement 23, after its ScreenElement: the picture a message comes with, in a box that opens while the message's sound plays (only what was read)
-field   MessagePortraitElement  2C  picture       u8[60]    # a UiElement (0x3C): the portrait's image (MessagePortraitShow)
+field   MessagePortraitElement  2C  picture       UiElement # a UiElement (0x3C): the portrait's image (MessagePortraitShow)
 field   MessagePortraitElement  68  shown_until   u32       # vcGameTime + the delay MessagePortraitShow was given; 0 once the message's sound is over and the picture is let go
 field   MessagePortraitElement  78  opening       u32       # 1 once the start time has passed: the box grows; 0 again when it has closed
 field   MessagePortraitElement  CC  stream_ready  u32       # whether the message's sound stream has been read (SoundStreamQueryIsReadComplete)
@@ -16025,6 +16014,37 @@ field   vcTexture  24  resource  u32   # its device texture (a D3D resource): Te
 struct  ObjectGroupComponentStart  44   # what an ObjectGroupComponent's started message hands ObjectGroupComponentInitialize: the node and the name the file gives (the component's first 0x44 bytes)
 field   ObjectGroupComponentStart  0  node  u32       # ObjectGroupComponent.node
 field   ObjectGroupComponentStart  4  name  char[64]  # ObjectGroupComponent.name, copied up to its terminator
+
+# ======== the embedded records (build/sessions11) ========
+# a field whose type is a structure is a record of it in place: its reads go by that structure's fields
+# (EntitySpec_motions(VeritechModel_battloid_spec_VA(p))); the test lines of the tool lane, in place of
+# their u8[260] and u8[844] lines
+field   Player  050  view             PlayerView       # embedded PlayerView
+field   VeritechModel  004  battloid_spec                    EntitySpec   # the EntitySpec with no pack, battloid on a level with a terrain
+field   VeritechModel  300  battloid_no_terrain_spec         EntitySpec   # no pack, battloid on a level without one
+field   VeritechModel  558  guardian_spec                    EntitySpec   # no pack, guardian
+field   VeritechModel  730  fighter_spec                     EntitySpec   # no pack, fighter
+field   VeritechModel  978  sumo_battloid_spec               EntitySpec   # the sumo pack (pack 2), battloid with a terrain
+field   VeritechModel  A7C  sumo_battloid_no_terrain_spec    EntitySpec   # sumo pack, battloid without
+field   VeritechModel  B80  super_battloid_spec              EntitySpec   # the super veritech pack (pack 1), battloid with a terrain
+field   VeritechModel  C84  super_battloid_no_terrain_spec   EntitySpec   # super pack, battloid without
+field   VeritechModel  D88  super_guardian_spec              EntitySpec   # super pack, guardian
+field   VeritechModel  E8C  super_fighter_spec               EntitySpec   # super pack, fighter
+
+# ======== The bytes no field named (sessions11 gaps, 29-11-2026) ========
+field  EntitySpec  064  knock_back_limit  u32  # points at the most, per axis, that a hit's knock-back push may be: EntityMoveOnGround clamps the entity's knock_back (+0x78) to minus/plus *this (Vector3Clamp(spec+0x64)); 150000 in 56 of the 64 records, 0 (no push) for the turrets, the shuttle and the building target
+field  EntitySpec  0D0  camera_look_ahead  u32  # points at how far ahead of the entity the camera looks (9 to 10, 8.7 the walkers' and ships'): the player view's +0x2F4 starts from it and is eased toward it (CameraUpdateHistoryAndSmoothing), the camera casts a ray that long plus 4.1 and puts the point at the hit when it hits something (the point is the ray's origin plus its direction times cos(pitch) times it)
+field  ItemSpec  004  radius  u32  # points at the item's radius (12.7 the training beacon and the spy capsule, 25 the other four; a 0 pointer is allowed): GameObjectFindNearestWithinRange takes an item when its distance minus the asker's reach minus this is below 0, and PickupReticleElement_DrawVisibleReticles adds it to the reticle's size
+field  SceneHitQuery  014  hit_normal  f32[3]  # the direction the hit's effects are oriented along, written with the nearest hit and zeroed before the walk (ObjectPairLineOfSightClear): SceneRaycastSpawnEffects builds the basis of its dust and spark effects from it (OrthonormalBasisBuildFromDirection)
+field  TurretCannonSpec  018  owner_reload  u32  # points at the milliseconds the turret that owns the cannon waits after a shot before it fires again (1500 ARMDTurret and ZenCruiserTurret, 1000 ZenReconShip, 250 ZenCruiserTurret1): the turrets' Fire functions store vcGameTime plus it as their reload_end (ARMDTurretFire through TurretCannonGetOwnerReload)
+field  FighterMotions  008  empty_motions  u32[5]  # five slots loaded with an empty name (the XBE's strings at 0x192E73 to 0x192E76 are ""): VF1SXFighter_Startup and VF1AXFighter_Startup fill only +0 and +4 with motions; nothing plays these
+field  PodSpaceMotions  008  empty_motions  u32[5]  # five slots loaded with an empty name: the five space pods' Startups fill only +0 and +4 with motions; nothing plays these
+field  ShipMotionsBasic  000  flight_motion  u32  # the type's own flight motion ("Zen_Shuttle idle", "recon straight", "vehicle_mil_sea_sergeant_forward"): its Startup loads it and its Shutdown releases it, ShipSelectMotion does not play it (it plays +4, +8 and +0xC)
+field  ShipMotionsBasic  010  empty_motions  u32[3]  # three slots loaded with an empty name: only +0 and +4 hold a motion
+field  ShipMotions  000  flight_motion  u32  # the type's own flight motion (the same name as its hover_motion: "Zen_Shuttle idle", "recon straight", "Zen_Re-Entry Pod_idle_fly", "vehicle_mil_sea_sergeant_forward"): loaded by the Startup, released by the Shutdown, never played (ShipSelectMotion plays +4, +8 and +0xC)
+field  ShipMotions  010  flight_motion_copies  u32[2]  # the flight motion loaded twice more under the same name ("... idle", "recon straight", "... fly"): only the Startup and the Shutdown touch them
+field  ShipMotions  028  flight_motion_copies_after_turns  u32[2]  # the same, after the left and right motions
+field  MechMotions  0E4  empty_motion  u32  # loaded with an empty name in the 23 walking types, next to walk_sumo_pack (MacII_Startup stores "" at +0xE0 and +0xE4): nothing reads it
 
 # ======== functions named from their decompiled C (w1; drafted by deepseek-v4.1-flash, reviewed by gpt-6-luna) ========
 00011000  func  CinemaSkipSet
@@ -20075,8 +20095,8 @@ comment GameObjectAttachmentCycleCommand Called from FollowPathSteering_StateMac
 comment EntityCreateEffects Resolves the game object from its handle, sends message 0xF001 with a transform through GameObjectSendMessage, then creates an EffectCreateInstance for effect 0x36 and 0x38 (or one taken from the object's table at +0x1C+0xA0) depending on the material value at +0xE being 0xE or 0x13.
 000F3EA0  func  EntityTestCollisionWithObject
 comment EntityTestCollisionWithObject Reads the object's transform fields and calls SceneObjectGetAttachedTransform and ObjectHandleIsAlive (or WeaponComputeShotDirection) to test the point against the object, falling back to vcBeamParticleSystemAimBeams when no object at +0x24 matches.
-000F3F40  func  GameObjectGetVcObjectField
-comment GameObjectGetVcObjectField Resolves the object from its handle with GameObjectFromHandle and returns the pointer read from the vcObject at +0x1C, offset 0x34.
+000F3F40  func  TurretCannonGetOwnerReload
+comment TurretCannonGetOwnerReload Hands back a turret cannon's reload time for its owner: the value its TurretCannonSpec's owner_reload points at, the weapon resolved from its handle (the last object's when it is the last handle).
 000F3F70  func  vcObjectUpdateFromTransform
 comment vcObjectUpdateFromTransform Copies the transform from ecx into esi, resolves the object handle at ecx, and writes the resulting object pointer, the constant 0x1CFC1 and arg1 into the vcObject fields at 0x168, 0x16C and 0x19C before calling SceneObjectRebuildBounds.
 000F4030  func  TurretCannonCreate

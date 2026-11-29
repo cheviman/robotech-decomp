@@ -1942,6 +1942,36 @@ seconds (the game skips movies it cannot open); `ROBOTECH_PAD_SCRIPT="<ms>:<butt
   lists); `GameObjectTakeDamage` may be the direct-fire weapons' shot (fields_6/notes.md: check); `local ... STRUCT` for pointers a function gets from a handle (EntityRecharge's esi); a
   structure handed to a callee and back from one; symbols.txt's header (lines 1-31) to
   describe the two new words (the lines are in the tool's notes).
+- **The reads inside a field, and the bytes no field named** (29-11-2026, Sebas: "vamos con otra tanda";
+  `build/sessions11/`). Built, `verify_c.py` 209 vectors, 0 different (a first run mapped no XBE code: 0
+  vectors, a second as always); the nine scenarios, run alone, every frame and file as the reference. Not
+  committed.
+  1. The survey (`survey_fields.py`, `unnamed_fields.json`): of the 6,877 reads at a named place no field
+     names, 6,304 were inside a field that is there (3,309 an embedded record declared as `u8[N]`, 1,253 a
+     float array's element read as a word, about 1,000 a field read with another width or kind, 470 a char
+     array's bytes) and 573 bytes no field covered, at 45 places.
+  2. The tool (`build/sessions11/tool/notes.md`): a field whose type is a structure in place, `field OWNER
+     OFFSET NAME STRUCT` or `STRUCT[N]`: a read inside it is the inner structure's field,
+     `EntitySpec_motions(VeritechModel_battloid_spec_VA(edx))`; a f32 field or variable read as a word goes
+     through `X_f_BITS(p)` (the same bytes; noise_report counts those as floats carried as bits now).
+     symbols.py, check_symbols, x86/emit.py, decompile.py, coverage.py, ghidra/prepare.py,
+     weapons_check_proposal.py.
+  3. 22 embedded records given their structure: the ten `VeritechModel` specs (`EntitySpec`), `Player.view`
+     (`PlayerView`), `AITheme.ai` (`EntityAI`), `Missile.launch`, `SavedGameSlot.record`,
+     `DeviceSavedGames.slots`, `FriendlyReticleElement.slots`, `CiviliansNode.lanes`,
+     `ObjectGroupComponent.entries`, the two launchers' `MissileLauncherData`, two `UiElement`s.
+  4. The gaps lane: 22 of the 45 places named (`EntitySpec.knock_back_limit`, `camera_look_ahead`,
+     `ItemSpec.radius`, `SceneHitQuery.hit_normal`, `TurretCannonSpec.owner_reload`, the motions' empty
+     slots); `GameObjectGetVcObjectField` is `TurretCannonGetOwnerReload`. Its `left.txt`: 23 words the
+     code writes and nothing reads (EntitySpec +0x20 and +0xC8, the weapons' second word...).
+  Measured (`noise_report.py`, saved): the reads at a named place no field names 6,877 to 1,030. Up: the
+  floats carried as their bits 1,467 to 3,850 (the `_BITS` reads, counted there now: they were
+  `MEM32(X_VA(p) + n)` before); the XBE's unknown bytes by 4.
+  Next: the `u8[N]` records still bytes (the Veritech modes `u8[44]`, the `*_sounds u8[72]`,
+  `Missile.warhead_slots`, `Building.stages`, `CinemaNode.events` a list head, the names as `char[64]`);
+  `VeritechConstants` past +0xC (`VF1SXVeritechBattloidConstants_VA + 0xCu` in VeritechConstantsInit); a
+  float constant stored as bits (`Player_sniper_zoom_BITS(p) = 0x3E99999Au`) written as the float;
+  symbols.txt's header for the new syntax.
 - **The Xbox's memory left behind as the functions are decompiled** (28-10-2026, Sebas): the game keeps
   its state in a copy of the Xbox's 64 MB, its pointers 32-bit addresses into it and its variables at
   fixed places, read through `MEM32` and `symbols.h`'s accessors; in readable C that is noise like the

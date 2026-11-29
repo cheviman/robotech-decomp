@@ -13,8 +13,11 @@ Tells, and hands back 1 if it tells anything:
 - a structure that extends one (`struct NAME SIZE BASE`) symbols.txt does not declare, one no bigger than
   its base, a field of its own inside its base's bytes where the base names one, or bases that go round;
 - a `param` line whose STRUCT (its fifth word) symbols.txt does not declare, or declares without a size;
-- a field accessor (STRUCT_field, STRUCT_field_VA) by the name of a function, a variable or a data label:
-  symbols.h's macro would take the place of that name in the C.
+- a field that is a record of another structure in place (`field OWNER OFFSET NAME INNER`, `INNER[N]`)
+  whose INNER symbols.txt does not declare, or that does not fit (INNER's size times N) before the next
+  field or inside its owner; a structure that holds itself in place, directly or through others;
+- a field accessor (STRUCT_field, STRUCT_field_VA, STRUCT_field_BITS, STRUCT_field_COUNT) by the name of a
+  function, a variable or a data label: symbols.h's macro would take the place of that name in the C.
 """
 import bisect
 import collections
@@ -87,8 +90,17 @@ def main():
             continue
         fields = []
         for f in st["fields"]:
-            m = S.TYPE_RE.match(f["type"])
-            fields.append((f["offset"], UNIT[m.group(1)], int(m.group(2)) if m.group(2) else 1, f["name"], m.group(2)))
+            kind, many = S.field_shape(f)
+            if f.get("embed"):
+                # a record of another structure in place: that one declared, with a size
+                inner = sym["structs"].get(kind, {})
+                if not inner.get("size"):
+                    tell("%s.%s is a %s in place, which symbols.txt does not declare" % (name, f["name"], kind))
+                    continue
+                unit, written = inner["size"], (None if many is None else str(many) if many >= 0 else "")
+            else:
+                unit, written = UNIT[kind], S.TYPE_RE.match(f["type"]).group(2)
+            fields.append((f["offset"], unit, many if many and many > 0 else 1, f["name"], written))
         fields.sort()
         ends = [x[0] for x in fields[1:]] + [st["size"]]
         for (off, unit, count, field, written), limit in zip(fields, ends):
@@ -119,15 +131,33 @@ def main():
             if f["offset"] in named:
                 tell("%s.%s at +0x%X: %s names it %s already (its fields are %s's below 0x%X)"
                      % (name, f["name"], f["offset"], base, named[f["offset"]], name, sym["structs"][base]["size"]))
+    # records in place inside records: none that holds itself, directly or through the ones it holds
+    def holds(name, path):
+        for f in sym["structs"].get(name, {}).get("fields", []):
+            if f.get("embed"):
+                if f["embed"] in path:
+                    return path + [f["embed"]]
+                found = holds(f["embed"], path + [f["embed"]])
+                if found:
+                    return found
+        return None
+    for name in sorted(sym["structs"]):
+        loop = holds(name, [name])
+        if loop and loop[-1] == name:
+            tell("struct %s holds itself in place: %s" % (name, " > ".join(loop)))
     for (function, register), struct in sorted(sym["param_structs"].items()):
         if struct not in sym["structs"] or not sym["structs"][struct].get("size"):
             tell("param %s %s points at a %s, which symbols.txt does not declare" % (function, register, struct))
     taken = set(sym["func"].values()) | set(sym["data"].values())
     for name, st in sorted(sym["structs"].items()):
         for f in st["fields"]:
-            for accessor in ("%s_%s" % (name, f["name"]), "%s_%s_VA" % (name, f["name"])):
+            for accessor in ("%s_%s" % (name, f["name"]), "%s_%s_VA" % (name, f["name"]),
+                             "%s_%s_BITS" % (name, f["name"]), "%s_%s_COUNT" % (name, f["name"])):
                 if accessor in taken:
                     tell("%s.%s: its accessor %s is the name of a function or a variable" % (name, f["name"], accessor))
+    for v in sym["vars"].values():
+        if v["type"].startswith("f32") and v["name"] + "_BITS" in taken:
+            tell("%s: its u32 view %s_BITS is the name of a function or a variable" % (v["name"], v["name"]))
     print("%d structures, %d variables, %d functions: %d told" % (len(sym["structs"]), len(sym["vars"]), len(sym["func"]), told))
     sys.exit(1 if told else 0)
 

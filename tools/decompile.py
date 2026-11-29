@@ -701,16 +701,26 @@ def pointer_fields(sym):
     pointer the typing knows points at that structure (Entity_spec(entity) is an EntitySpec). A structure
     has the fields of the one it extends too, where it names none there."""
     found = {}
-    for name, st in sym["structs"].items():
+
+    def walk(owner, name, start, size, depth):
+        # the fields of 'name' at 'start' bytes into a record of 'owner', and those of the records in place
+        # in it (field ... INNER, INNER[N]: an EntitySpec embedded in a VeritechModel)
         seen, at = set(), name
         while at in sym["structs"] and at not in seen:
             seen.add(at)
             for field in sym["structs"][at]["fields"]:
-                points = field.get("points")
+                points, offset = field.get("points"), start + field["offset"]
                 if points and field["type"] == "u32" and sym["structs"].get(points, {}).get("size") \
-                        and field["offset"] < st.get("size", 0):
-                    found.setdefault((name, field["offset"]), (points, 32))
+                        and offset < size:
+                    found.setdefault((owner, offset), (points, 32))
+                if field.get("embed") and depth < 8:
+                    kind, count = symbols.field_shape(field)
+                    one = sym["structs"].get(kind, {}).get("size", 0)
+                    for number in (range(count if count and count > 0 else 1) if one else ()):
+                        walk(owner, kind, offset + number * one, size, depth + 1)
             at = sym["structs"][at].get("base")
+    for name, st in sym["structs"].items():
+        walk(name, name, 0, st.get("size", 0), 0)
     return found
 
 
@@ -997,12 +1007,9 @@ def write_once(out_dir, for_build, refused):
         # an array of a count not given (u32[]) goes on up to the next variable; a variable whose type is a
         # structure is records of it in place
         variables[address] = (var["name"], found.group(1), None if count is None else int(count) if count else -1)
-    # the structures, their size and named fields, for the tables of records in place
-    def field_type(text):
-        found = symbols.TYPE_RE.match(text)
-        count = found.group(2)
-        return found.group(1), None if count is None else int(count) if count else -1
-    structs = {name: (st.get("size", 0), [(fld["offset"], fld["name"]) + field_type(fld["type"])
+    # the structures, their size and named fields, for the tables of records in place (a field's type a
+    # structure's name for a record of it in place, field ... INNER or INNER[N])
+    structs = {name: (st.get("size", 0), [(fld["offset"], fld["name"]) + symbols.field_shape(fld)
                                           for fld in sorted(st["fields"], key=lambda f: f["offset"])])
                for name, st in sym["structs"].items()}
     emitter.guest = emit.GuestNames(variables, {address: name for address, name in sym["data"].items()

@@ -37,6 +37,9 @@ writes, in SegaSonic's terms:
                                             starts with and extends (an Excalibur is an Entity, then
                                             its own): BASE's fields are its fields too
     field   STRUCT  OFFSET  NAME  TYPE [STRUCT]   one of its fields (OFFSET in hexadecimal)
+    field   STRUCT  OFFSET  NAME  INNER[N]      a record of the structure INNER in place in it (INNER[N],
+                                            N of them one after another): its fields are read by
+                                            INNER's accessors, INNER_field(STRUCT_NAME_VA(p))
 
 the names of the decompiled C's parameters and locals (tools/decompile.py), as SegaSonic's:
 
@@ -161,7 +164,9 @@ HEADER = """\
 #   struct  NAME  SIZE  [BASE]             a structure of the game (SIZE in hexadecimal); BASE the structure it
 #            starts with and extends (an Excalibur is an Entity, then its own): BASE's fields are its fields too
 #   field   STRUCT  OFFSET  NAME  TYPE [STRUCT]
-#            one of its fields (OFFSET in hexadecimal); a field nobody has named is not listed
+#            one of its fields (OFFSET in hexadecimal); a field nobody has named is not listed. TYPE a
+#            structure's name (INNER, INNER[N]) is a record of it in place, read by its own fields
+#            (INNER_field(STRUCT_NAME_VA(p)); the i-th of INNER[N] STRUCT_NAME(p, i))
 #   param  FUNCTION  REG  NAME  [STRUCT]
 #            what FUNCTION takes in REG (eax... or arg0 up, on the stack) is NAME in the decompiled C; STRUCT the
 #            structure it points at, read by its fields (STRUCT_field(NAME))
@@ -233,7 +238,12 @@ def entries(lines):
                         "note": note})
         elif len(f) in (5, 6) and f[0] == "field" and TYPE_RE.match(f[4]):
             out.append({"kind": "field", "struct": f[1], "offset": int(f[2], 16), "name": f[3], "type": f[4],
-                        "points": f[5] if len(f) == 6 else None, "note": note})
+                        "points": f[5] if len(f) == 6 else None, "embed": None, "note": note})
+        elif len(f) == 5 and f[0] == "field" and re.match(r"^[0-9A-Fa-f]+$", f[2]) and STRUCT_TYPE_RE.match(f[4]):
+            # a record of another structure in place, inside this one: STRUCT, or STRUCT[N] N of them one after
+            # another (the C reads its fields by that structure's accessors, STRUCT_field(OWNER_NAME_VA(p)))
+            out.append({"kind": "field", "struct": f[1], "offset": int(f[2], 16), "name": f[3], "type": f[4],
+                        "points": None, "embed": STRUCT_TYPE_RE.match(f[4]).group(1), "note": note})
         elif len(f) in (4, 5) and re.match(r"^[0-9A-Fa-f]{8}$", f[0]) and f[1] == "var" and TYPE_RE.match(f[3]):
             out.append({"kind": "var", "address": int(f[0], 16), "name": f[2], "type": f[3],
                         "points": f[4] if len(f) == 5 else None, "struct": None, "note": note})
@@ -680,7 +690,10 @@ def header():
     address and an accessor, NAME or NAME(i) for an array; for each data line
     its address, NAME_VA; for records of a structure in place their address, NAME_VA, and in a table
     each record's, NAME(i), which the fields' accessors take; for each field its guest address too,
-    STRUCT_FIELD_VA(p), and for each function its address, NAME_VA, for C
+    STRUCT_FIELD_VA(p), and for an f32 field or variable its bits as a u32, NAME_BITS (the code moves and tests
+    floats with integer instructions); a record of another structure in place in one, a field of type
+    INNER or INNER[N], is its guest address, STRUCT_FIELD(p) or STRUCT_FIELD(p, i), as its _VA is, which
+    INNER's accessors take; and for each function its address, NAME_VA, for C
     written by hand that hands one to the game's code. Structures are read in place in the guest's memory,
     so no layout is invented for the bytes nobody has named."""
     sym = load()
@@ -703,10 +716,29 @@ def header():
             problems.append("%s extends %s, which has no struct line" % (name, st["base"]))
         out.append("#define %s_SIZE 0x%Xu" % (name, st.get("size", 0)))
         for fld in sorted(st["fields"], key=lambda f: f["offset"]):
-            m = TYPE_RE.match(fld["type"])
-            ctype, count = TYPES[m.group(1)], m.group(2)
             if st.get("size") and fld["offset"] >= st["size"]:
                 problems.append("%s.%s at 0x%X is past its size" % (name, fld["name"], fld["offset"]))
+            if fld.get("embed"):
+                # a record of another structure in place: its guest address (as _VA's), which that
+                # structure's accessors take; one of N by its index
+                kind, number = field_shape(fld)
+                if kind not in sym["structs"]:
+                    problems.append("%s.%s is a %s, which has no struct line" % (name, fld["name"], kind))
+                what = ("a %s in place" % kind) if number is None else \
+                    ("%s %s records in place, %s_%s(p, i) the i-th" % (number if number >= 0 else "its", kind,
+                                                                     name, fld["name"]))
+                out.append("/*   %s%s */" % (what, ("; " + fld["note"]) if fld["note"] else ""))
+                if number is None:
+                    out.append("#define %s_%s(p) ((uint32_t)(p) + 0x%Xu)" % (name, fld["name"], fld["offset"]))
+                else:
+                    out.append("#define %s_%s(p, i) ((uint32_t)(p) + 0x%Xu + (uint32_t)(i) * %s_SIZE)"
+                               % (name, fld["name"], fld["offset"], kind))
+                    if number >= 0:
+                        out.append("#define %s_%s_COUNT %du" % (name, fld["name"], number))
+                out.append("#define %s_%s_VA(p) ((uint32_t)(p) + 0x%Xu)" % (name, fld["name"], fld["offset"]))
+                continue
+            m = TYPE_RE.match(fld["type"])
+            ctype, count = TYPES[m.group(1)], m.group(2)
             what = fld["note"] or ""
             if fld["points"]:
                 what = ("points at a %s" % fld["points"]) + ("; " + what if what else "")
@@ -720,6 +752,12 @@ def header():
                            % (name, fld["name"], ctype, fld["offset"]))
             # its guest address, for handing it to the game's code
             out.append("#define %s_%s_VA(p) ((uint32_t)(p) + 0x%Xu)" % (name, fld["name"], fld["offset"]))
+            if m.group(1) == "f32":
+                # its bits, as the code moves or tests a float with integer instructions (mov, test, and)
+                out.append(("#define %s_%s_BITS(p) (*(volatile uint32_t *)XBOX_PTR((uint32_t)(p) + 0x%Xu))"
+                            if count is None else
+                            "#define %s_%s_BITS(p) ((volatile uint32_t *)XBOX_PTR((uint32_t)(p) + 0x%Xu))")
+                           % (name, fld["name"], fld["offset"]))
         out.append("")
     for addr, v in sorted(sym["vars"].items()):
         if v.get("struct"):
@@ -749,6 +787,12 @@ def header():
             out.append("#define %s (*(volatile %s *)XBOX_PTR(%s_VA))" % (v["name"], ctype, v["name"]))
         else:
             out.append("#define %s(i) (((volatile %s *)XBOX_PTR(%s_VA))[i])" % (v["name"], ctype, v["name"]))
+        if m.group(1) == "f32":
+            # its bits, read or written with integer instructions
+            if count is None:
+                out.append("#define %s_BITS (*(volatile uint32_t *)XBOX_PTR(%s_VA))" % (v["name"], v["name"]))
+            else:
+                out.append("#define %s_BITS(i) (((volatile uint32_t *)XBOX_PTR(%s_VA))[i])" % (v["name"], v["name"]))
     out.append("")
     for addr, name in sorted(sym["data"].items()):
         if addr not in sym["vars"]:
@@ -781,6 +825,22 @@ TEXTS_NOT_NAMES = {0x000B69E0: "the credits' lines"}
 TEXT_LETTERS = re.compile(r"^[A-Za-z0-9_ .\-]+$")
 TEXT_NAME_MAX = 56
 WIDTHS = {"u8": 1, "s8": 1, "char": 1, "u16": 2, "s16": 2, "u32": 4, "s32": 4, "f32": 4, "f64": 8}
+
+
+def field_shape(field):
+    """(kind, count) of a field line's type: kind a scalar type (u32, f32...) or, for a record in place, the
+    structure's name; count None for one, an int for TYPE[N] or STRUCT[N], -1 for TYPE[] or STRUCT[]."""
+    found = (TYPE_RE if field.get("embed") is None else STRUCT_TYPE_RE).match(field["type"])
+    count = found.group(2)
+    return found.group(1), None if count is None else int(count) if count else -1
+
+
+def field_size(field, structs):
+    """The bytes a field covers: its type's width (a structure's size, for a record of it in place) times its
+    count (0 where its count is not given, TYPE[]; 0 too for a record of a structure with no struct line)."""
+    kind, count = field_shape(field)
+    one = WIDTHS[kind] if field.get("embed") is None else structs.get(kind, {}).get("size", 0)
+    return one * (1 if count is None else max(count, 0))
 
 
 def var_size(var, structs):

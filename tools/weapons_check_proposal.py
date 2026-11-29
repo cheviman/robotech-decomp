@@ -133,9 +133,9 @@ def main():
             struct, at, kind, many, points = m.group(1), int(m.group(2), 16), m.group(4), m.group(6), m.group(7)
             if struct not in known_structs:
                 say(n, "field of %s, a struct neither file declares" % struct)
-            elif kind not in PLAIN:
+            elif kind not in PLAIN and kind not in known_structs:
                 say(n, "%s is no type of a field" % kind)
-            elif at + PLAIN[kind] * int(many or 1) > known_structs[struct]:
+            elif at + (PLAIN.get(kind) or known_structs[kind]) * int(many or 1) > known_structs[struct]:
                 say(n, "%s.%s ends past the struct's %X bytes" % (struct, m.group(3), known_structs[struct]))
             if points and points not in known_structs:
                 say(n, "%s is a struct neither file declares" % points)

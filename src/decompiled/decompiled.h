@@ -2904,7 +2904,7 @@ uint32_t FollowPathSteering_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t es
 void FollowPathSteering_Register(uint32_t family);
 uint32_t EntityCreateEffects(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t arg0, uint32_t hit, uint32_t hit_position, uint32_t arg3, uint32_t arg4, uint32_t weapon);
 uint32_t EntityTestCollisionWithObject(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t arg0, uint32_t weapon);
-uint32_t GameObjectGetVcObjectField(uint32_t object_handle);
+uint32_t TurretCannonGetOwnerReload(uint32_t object_handle);
 void vcObjectUpdateFromTransform(uint32_t data, uint32_t ebx, uint32_t ebp, uint32_t object, uint32_t weapon_handle);
 void TurretCannonCreate(uint32_t edi, uint32_t weapon_handle);
 void TurretCannonEffectCreate(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t entry, uint32_t arg1, uint32_t time_ms);

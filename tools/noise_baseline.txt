@@ -22,12 +22,12 @@ decompiled_flags 1403
 decompiled_arguments 29056
 decompiled_slots 11943
 decompiled_memory_by_address 182
-decompiled_memory_computed 98874
-decompiled_unnamed_fields 6877
+decompiled_memory_computed 98869
+decompiled_unnamed_fields 1030
 decompiled_float_registers 10681
-decompiled_float_bits 1467
+decompiled_float_bits 3850
 decompiled_gotos 0
 decompiled_control_flags 206
 decompiled_data_addresses 305
-xbe_unknown_bytes 22711
-xbe_untyped_bytes 132672
+xbe_unknown_bytes 22715
+xbe_untyped_bytes 131680

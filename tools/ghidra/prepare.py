@@ -77,6 +77,11 @@ for name, struct in sorted(sym["structs"].items()):
         continue
     types.append("struct %s %X" % (name, struct["size"]))
     for field in sorted(struct["fields"], key=lambda f: f["offset"]):
+        if field.get("embed"):
+            # a record of another structure in place: its bytes, as the field was before it had a type
+            types.append("field %s %X %s u8 %d" % (name, field["offset"], field["name"],
+                                                  symbols.field_size(field, sym["structs"]) or -1))
+            continue
         kind, count = symbols.TYPE_RE.match(field["type"]).groups()
         types.append("field %s %X %s %s %d" % (name, field["offset"], field["name"], kind,
                                               0 if count is None else int(count) if count else -1))

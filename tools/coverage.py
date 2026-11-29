@@ -107,10 +107,9 @@ def symbols_places():
                 first = address + k * st["size"]
                 records.append((first, st["size"]))
                 for fld in st["fields"]:
-                    m = symbols.TYPE_RE.match(fld["type"])
-                    one = TYPE_BYTES[m.group(1)]
-                    many = int(m.group(2)) if m.group(2) else 1
-                    fields.append((first + fld["offset"], one * many))
+                    # (a record of another structure in place covers that one's size times its count)
+                    fields.append((first + fld["offset"], symbols.field_size(fld, sym["structs"]) or
+                                   (TYPE_BYTES[symbols.field_shape(fld)[0]] if not fld.get("embed") else 0)))
             continue
         m = symbols.TYPE_RE.match(var["type"])
         size = TYPE_BYTES[m.group(1)]

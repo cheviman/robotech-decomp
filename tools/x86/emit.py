@@ -129,7 +129,10 @@ class GuestNames:
     type, count)])}, its fields' types integers or floats as the variables' are; 'bases': {name: the structure
     it starts with and extends}, whose fields are its own where it names none (Entity_hit_points(excalibur)).
     The same goes for a pointer symbols.txt says a parameter is (param ... STRUCT): its record is the C of
-    the pointer (Entity_hit_points(entity))."""
+    the pointer (Entity_hit_points(entity)). A field's type may be a structure (field ... INNER, INNER[N]):
+    a record of it in place, whose bytes are read by its own fields, the record's address its field's
+    (EntitySpec_motions(VeritechModel_battloid_spec_VA(p)), the i-th of N STRUCT_NAME(p, i)); and a 32-bit
+    read of an f32 is its bits, by symbols.h's u32 view (Entity_position_BITS(p)[1], NAME_BITS)."""
 
     def __init__(self, variables, labels, structs=None, bases=None):
         self.variables = variables
@@ -169,25 +172,58 @@ class GuestNames:
         """C for the guest address of record 'number' (C text or a number) of the records in place NAME."""
         return f"{name}_VA" if count is None else f"{name}({number})"
 
-    def field(self, struct, record, inner, bits):
-        """(C text, signed) of the memory 'bits' wide 'inner' bytes into the record of 'struct' whose guest
-        address is the C 'record': its field by name where one is there (of the structure it extends where
-        it names none there)."""
+    def unit(self, kind):
+        """The bytes of one of a field's type: a value's width, or the size of a structure a record of which
+        lies in place in the field (field ... INNER, INNER[N]); 0 for a structure with no struct line."""
+        return TYPE_BYTES.get(kind) or self.structs.get(kind, (0,))[0]
+
+    def embeds(self, kind):
+        """Whether a field of type 'kind' is a record of another structure in place."""
+        return kind not in TYPE_BYTES and kind in self.structs
+
+    @staticmethod
+    def embedded(struct, name, record, count, number):
+        """C for the guest address of the record in place in the field NAME of the record of 'struct' at the
+        C 'record': STRUCT_NAME_VA(record) for one, STRUCT_NAME(record, i) for the i-th of INNER[N]."""
+        return f"{struct}_{name}_VA({record})" if count is None else f"{struct}_{name}({record}, {number})"
+
+    def inside(self, struct, inner):
+        """(structure, offset, name, type, count, bytes into it) of the field 'inner' bytes into a record of
+        'struct' lies in (of the structure it extends where it names none there), or None."""
         for struct in self.lineage(struct, inner):
             size = self.structs[struct][0]
             for offset, name, kind, count in self.structs[struct][1]:
-                one = TYPE_BYTES[kind]
+                one = self.unit(kind)
                 extent = size - offset if count == -1 else one * (count or 1)
-                if not offset <= inner < offset + extent:
-                    continue
-                within = inner - offset
-                integer = INTEGER_TYPES.get(kind)
-                if integer is not None and integer[0] == bits and within % one == 0:
-                    accessor = f"{struct}_{name}({record})"
-                    return (accessor if count is None else f"{accessor}[{within // one}]"), integer[1]
-                place = f"{struct}_{name}_VA({record})"
-                return (f"MEM{bits}({place} + 0x{within:X}u)" if within else f"MEM{bits}({place})"), False
-        return (f"MEM{bits}({record} + 0x{inner:X}u)" if inner else f"MEM{bits}({record})"), False
+                if one and offset <= inner < offset + extent:
+                    return struct, offset, name, kind, count, inner - offset
+        return None
+
+    def field(self, struct, record, inner, bits, depth=0):
+        """(C text, signed) of the memory 'bits' wide 'inner' bytes into the record of 'struct' whose guest
+        address is the C 'record': its field by name where one is there (of the structure it extends where
+        it names none there); inside a record of another structure in place in it, that one's field
+        (EntitySpec_motions(VeritechModel_battloid_spec_VA(p))); an element of an array field by its index
+        (Entity_flags(p)[1]); a 32-bit read of an f32 by its bits (Entity_position_BITS(p)[1]). Any other
+        read inside a field (narrower, unaligned, of a char array) by its bytes into it."""
+        found = self.inside(struct, inner)
+        if found is None:
+            return (f"MEM{bits}({record} + 0x{inner:X}u)" if inner else f"MEM{bits}({record})"), False
+        struct, offset, name, kind, count, within = found
+        one = self.unit(kind)
+        if self.embeds(kind) and depth < 8:     # (8 deep: a structure that held itself would never end)
+            number, rest = divmod(within, one)
+            return self.field(kind, self.embedded(struct, name, record, count, number), rest, bits, depth + 1)
+        integer = INTEGER_TYPES.get(kind)
+        if integer is not None and integer[0] == bits and within % one == 0:
+            accessor = f"{struct}_{name}({record})"
+            return (accessor if count is None else f"{accessor}[{within // one}]"), integer[1]
+        if kind == "f32" and bits == 32 and within % 4 == 0:
+            # the float's bits, as a mov or a test of the original reads them (symbols.h's u32 view)
+            accessor = f"{struct}_{name}_BITS({record})"
+            return (accessor if count is None else f"{accessor}[{within // 4}]"), False
+        place = f"{struct}_{name}_VA({record})"
+        return (f"MEM{bits}({place} + 0x{within:X}u)" if within else f"MEM{bits}({place})"), False
 
     def place(self, address, bits):
         """(C text, signed) of the memory at a constant address 'bits' wide, or None."""
@@ -201,6 +237,9 @@ class GuestNames:
             integer = INTEGER_TYPES.get(kind)
             if integer is not None and integer[0] == bits and offset % size == 0:
                 return (f"{name}({offset // size})" if count else name), integer[1]
+            if kind == "f32" and bits == 32 and offset % 4 == 0:
+                # a float's bits, by symbols.h's u32 view of it
+                return (f"{name}_BITS({offset // 4})" if count else f"{name}_BITS"), False
             return f"MEM{bits}({name}_VA + 0x{offset:X}u)" if offset else f"MEM{bits}({name}_VA)", False
         if address in self.labels:
             return f"MEM{bits}({self.labels[address]}_VA)", False
@@ -219,19 +258,21 @@ class GuestNames:
         whole = f"{name}({number})" if count else name
         return (f"((uint16_t)({whole} >> 16))" if inner else f"((uint16_t){whole})"), False
 
-    def float_field(self, struct, record, inner):
+    def float_field(self, struct, record, inner, depth=0):
         """C for the float 'inner' bytes into the record of 'struct' at the C 'record', by its field's
         accessor (a volatile float), or None where no f32 field lies there."""
-        for struct in self.lineage(struct, inner):
-            size = self.structs[struct][0]
-            for offset, name, kind, count in self.structs[struct][1]:
-                extent = size - offset if count == -1 else TYPE_BYTES[kind] * (count or 1)
-                if offset <= inner < offset + extent:
-                    if kind != "f32" or (inner - offset) % 4:
-                        return None
-                    accessor = f"{struct}_{name}({record})"
-                    return accessor if count is None else f"{accessor}[{(inner - offset) // 4}]"
-        return None
+        found = self.inside(struct, inner)
+        if found is None:
+            return None
+        struct, offset, name, kind, count, within = found
+        if self.embeds(kind) and depth < 8:
+            # inside a record of another structure in place: that one's float
+            number, rest = divmod(within, self.unit(kind))
+            return self.float_field(kind, self.embedded(struct, name, record, count, number), rest, depth + 1)
+        if kind != "f32" or within % 4:
+            return None
+        accessor = f"{struct}_{name}({record})"
+        return accessor if count is None else f"{accessor}[{within // 4}]"
 
     def float_place(self, address, exact):
         """C for the float at 'address' (a constant, or "base + index * size" into a table of records in
@@ -310,21 +351,28 @@ class GuestNames:
         if not isinstance(base, ir.Const) or isinstance(index, ir.Const):
             return None
         found = self.variables.get(base.value & 0xFFFFFFFF)
-        if found is None or found[2] is None or INTEGER_TYPES.get(found[1], (None,))[0] != bits:
+        if found is None or found[2] is None:
+            return None
+        if INTEGER_TYPES.get(found[1], (None,))[0] == bits:
+            name, signed = found[0], INTEGER_TYPES[found[1]][1]
+        elif found[1] == "f32" and bits == 32:
+            name, signed = found[0] + "_BITS", False     # an element's bits, by the u32 view of the array
+        else:
             return None
         size = TYPE_BYTES[found[1]]
         if size == 1:
-            return f"{found[0]}({exact(index)})", INTEGER_TYPES[found[1]][1]
+            return f"{name}({exact(index)})", signed
         if isinstance(index, ir.Op) and isinstance(index.args[1], ir.Const) and \
                 ((index.name == "mul" and index.args[1].value == size) or
                  (index.name == "shl" and 1 << index.args[1].value == size)):
-            return f"{found[0]}({exact(index.args[0])})", INTEGER_TYPES[found[1]][1]
+            return f"{name}({exact(index.args[0])})", signed
         return None
 
-    def record_place(self, kind, record, inner):
+    def record_place(self, kind, record, inner, depth=0):
         """(C, precedence) of the guest address 'inner' bytes into the record of 'kind' at the C 'record':
-        the record's, a field's (STRUCT_field_VA(record)), a place inside an array field from the field's
-        (STRUCT_field_VA(record) + bytes), or past the record's."""
+        the record's, a field's (STRUCT_field_VA(record)), a place inside a record of another structure in
+        place in it by that one's (INNER_field_VA(STRUCT_NAME_VA(record))), a place inside an array field
+        from the field's (STRUCT_field_VA(record) + bytes), or past the record's."""
         if not inner:
             return record, cprint.PRIMARY
         for kind in self.lineage(kind, inner):
@@ -332,7 +380,11 @@ class GuestNames:
             for offset, name, of, count in self.structs[kind][1]:
                 if offset == inner:
                     return f"{kind}_{name}_VA({record})", cprint.PRIMARY
-                extent = size - offset if count == -1 else TYPE_BYTES[of] * (count or 1)
+                one = self.unit(of)
+                extent = size - offset if count == -1 else one * (count or 1)
+                if one and self.embeds(of) and depth < 8 and offset < inner < offset + extent:
+                    number, rest = divmod(inner - offset, one)
+                    return self.record_place(of, self.embedded(kind, name, record, count, number), rest, depth + 1)
                 if count is not None and offset < inner < offset + extent:
                     return f"{kind}_{name}_VA({record}) + 0x{inner - offset:X}u", cprint.ADD
         return f"{record} + 0x{inner:X}u", cprint.ADD
