@@ -9,7 +9,12 @@ Tells, and hands back 1 if it tells anything:
 - two variables that cover the same address (a variable is as long as its type);
 - two fields of a structure that cover the same offset, and a field that ends past its structure's size;
 - a function's address or a variable's with two lines by hand, a name for two things, a function with two
-  comments by hand, a structure declared twice.
+  comments by hand, a structure declared twice;
+- a structure that extends one (`struct NAME SIZE BASE`) symbols.txt does not declare, one no bigger than
+  its base, a field of its own inside its base's bytes where the base names one, or bases that go round;
+- a `param` line whose STRUCT (its fifth word) symbols.txt does not declare, or declares without a size;
+- a field accessor (STRUCT_field, STRUCT_field_VA) by the name of a function, a variable or a data label:
+  symbols.h's macro would take the place of that name in the C.
 """
 import bisect
 import collections
@@ -57,7 +62,7 @@ def main():
             variables[f[0].upper()].append(n)
         elif f[0] == "comment" and len(f) >= 2:
             comments[f[1]].append(n)
-        elif f[0] == "struct" and len(f) == 3:
+        elif f[0] == "struct" and len(f) in (3, 4):
             structs[f[1]].append(n)
     for what, d in (("function at", funcs), ("variable at", variables), ("comment of", comments), ("struct", structs)):
         for key, where in d.items():
@@ -91,6 +96,38 @@ def main():
                 tell("%s.%s at +0x%X is 0x%X long and the next thing is at +0x%X" % (name, field, off, unit * count, limit))
             elif written and written.isdigit() and int(written, 16) != count and off + unit * int(written, 16) == limit:
                 tell("%s.%s at +0x%X: [%s] ends at the next thing (+0x%X) only read as hexadecimal" % (name, field, off, written, limit))
+    # a structure that extends another: the base is declared, smaller, and no own field hides one of its
+    for name, st in sorted(sym["structs"].items()):
+        base = st.get("base")
+        if not base:
+            continue
+        if base not in sym["structs"] or not sym["structs"][base].get("size"):
+            tell("struct %s extends %s, which symbols.txt does not declare" % (name, base))
+            continue
+        seen, at = {name}, base
+        while at and at not in seen:
+            seen.add(at)
+            at = sym["structs"].get(at, {}).get("base")
+        if at:
+            tell("struct %s: its bases go round (%s)" % (name, at))
+            continue
+        if sym["structs"][base]["size"] >= st.get("size", 0):
+            tell("struct %s (0x%X) is no bigger than %s (0x%X), which it extends"
+                 % (name, st.get("size", 0), base, sym["structs"][base]["size"]))
+        named = {f["offset"]: f["name"] for f in sym["structs"][base]["fields"]}
+        for f in st["fields"]:
+            if f["offset"] in named:
+                tell("%s.%s at +0x%X: %s names it %s already (its fields are %s's below 0x%X)"
+                     % (name, f["name"], f["offset"], base, named[f["offset"]], name, sym["structs"][base]["size"]))
+    for (function, register), struct in sorted(sym["param_structs"].items()):
+        if struct not in sym["structs"] or not sym["structs"][struct].get("size"):
+            tell("param %s %s points at a %s, which symbols.txt does not declare" % (function, register, struct))
+    taken = set(sym["func"].values()) | set(sym["data"].values())
+    for name, st in sorted(sym["structs"].items()):
+        for f in st["fields"]:
+            for accessor in ("%s_%s" % (name, f["name"]), "%s_%s_VA" % (name, f["name"])):
+                if accessor in taken:
+                    tell("%s.%s: its accessor %s is the name of a function or a variable" % (name, f["name"], accessor))
     print("%d structures, %d variables, %d functions: %d told" % (len(sym["structs"]), len(sym["vars"]), len(sym["func"]), told))
     sys.exit(1 if told else 0)
 

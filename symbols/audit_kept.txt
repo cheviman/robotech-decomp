@@ -526,3 +526,42 @@
 3  AIActionGoState10  the state's number is all it has: no behaviour of aidata.spt has that state (26-11-2026)
 3  AIActionGoState11  the state's number is all it has: no behaviour of aidata.spt has that state (26-11-2026)
 3  AIActionGoState12  the state's number is all it has: no behaviour of aidata.spt has that state (26-11-2026)
+1  TriggerCollectWithWatchedNode  one Collect that three trigger types share (the Trigger_Collect plus the watched object at +0x40): the name says what the shared body does
+1  NodeCollectVcObject  one Collect that LightNode, TerrainNode and EffectNode share (Node_Collect plus the vcObject at +0xD0): the name says what it does
+1  SkyWaterNode_Collect  one Collect that SkyNode and WaterNode share (the vcObject at +0xD4); the name has both types
+1  NodeLoadVcObject  one Load that LightNode and AnimationNode share (NodeLoad, then the vcObject into +0xD0)
+1  NodeLoadWithRawBlock  the Load of Node 23, a type with no name yet: NodeLoad then 0x100 raw bytes into +0xD0; rename it with its type
+1  NodeCollectThunk  the Collect of Node 23, a type with no name yet: it only passes on to Node_Collect; rename it with its type
+1  AIEnabledActionLoadValueAlways  one Load that twelve action types share (AIEnabledAction_Load, then a u32 into +0x50)
+1  AIEnabledActionLoadNoValue  one Load that PlayerAction and SpawnAction share (AIEnabledAction_Load and nothing more)
+1  DirectFireWeaponStateMachine  one state machine that sixteen direct-fire weapon types share (create, place, release, damage at once)
+2  ConfirmDialogScreenGetOpenHandle  the word is the subject: it reads the ConfirmDialogHandleMode0/1/2 variables of the confirm dialog; the save and load screens ask it for their dialog
+2  PlayerStandInEntityNodeFindByEntity  the word is the subject: it walks the PlayerStandInEntityNode objects (family 11 table) for the one that stands in for the entity; EntityProximityTrigger_Load is its caller
+2  ScrolledTextElementSetBorders  ScrolledTextElement is a type (ScreenElement 2) and this is its own function: it sets the element's four border words (+0x40 to +0x4C); the screens that hold one call it
+2  ScrolledTextElementSetOpen  ScrolledTextElement is a type (ScreenElement 2) and this is its own function: it sets the element's opened word (+0x3C, field opened) to its whole height at once
+2  EntityComputePitchTurn  the word is the argument: it works on an entity's pitch rate and brake (EntitySpec pitch_brake), the sibling of EntityComputeYawTurn and EntityComputeAngleTurn; the two steerings call it
+2  DifficultyScreenClearResult  DifficultyScreen is the subject: it clears that screen's closed and confirmed words (+0x128, +0x12C); SettingsScreen holds the screen and asks
+2  MenuListScreenSetBounds  MenuListScreen is a type (Screen) and this is its own function; the screens that hold a list call it
+2  MenuListScreenSetBorders  MenuListScreen is a type and this is its own function (it sets the borders of the list's backdrop); the screens that hold a list call it
+2  MenuListScreenSetSelected  MenuListScreen is a type and this is its own function (the selected row); the screens that hold a list call it
+2  MenuListScreenIsReady  MenuListScreen is a type and this is its own function: it returns the list's ready word (+0x3B4, field ready); the menus that hold a list ask it
+2  MenuListScreenGetRect  MenuListScreen is a type and this is its own function: it returns the list's rect (+0x364, field rect); OptionsScreenDraw asks it
+2  SceneObjectRaycastReactNearbyPlayer  the word names what the code does (SceneObjectReactToNearbyPlayer is what it calls on each hit), not the Player type; four ship types call it from EntityMoveShip
+2  LandingSteeringReplace  the word is what it makes: it destroys a steering and makes a LandingSteering (GameObjectCreate 0xA, 0x10) in its place; four ship types call it
+2  SceneObjectDeactivate  the word is the engine's scene object (the weapons' vcScene object, not the scene); the 27 weapon types that make one call it
+3  AIGroupGetFirstMember  not a number or a filler: the first is what it does (it scans the group's 20 slots for the first non-null member), against AIGroupGetMember's slot by index
+3  MovementPatternFigure2AssignLeastUsedSlot  the 2 is the pattern's own index (the kind 2 it gives EntityAISetSlot, the third pattern, MovementPatternFigure2SlotUsers), as MovementPatternFigure1AssignLeastUsedSlot's 1; not a filler
+3  NodeLoadWithRawBlock  a clause on NodeLoad that is the only thing it adds (0x100 raw bytes); stays until its type has a name
+3  NodeCollectThunk  a thunk of Node_Collect for Node 23; the name says what it is; stays until its type has a name
+5  LinkNodeApplyState  LinkNode's own state answer: sets the state (NodeSetOrToggleState) and, when the node is on, copies the linked object's position into the node
+5  NodeLoadWithRawBlock  the words say what it does (NodeLoad, then a raw 0x100-byte block); stays until its type has a name
+6  ScreenFamilyGetChildScreen  one body that SoundSettingsScreen and SubtitlesScreen share (the compiler folded them): +0x148 is the accepted word of one and the other's, so no type's name would be right; SettingsScreenUpdate asks both
+6  ScreenFamilyDetachScreen  one body that SoundSettingsScreen and SubtitlesScreen share: it clears +0x144 and +0x148, the two result words of the screens SettingsScreen opens; no type's name would be right
+6  ScreenFamilyGetParentScreen  one body that SoundSettingsScreen and SubtitlesScreen share: +0x144 is accepted for one and cancelled for the other; no type's name would be right
+7  VersusSurprisePlayerSet  it stores into VersusSurprisePlayer (the C writes the named variable)
+7  TimedEventsSetTime  it stores vcGameTime into TimedEventsTime and counts a tick in TimedEventsTicks (named variables)
+7  MissionEndTimerReset  it writes MissionEnding, MissionEndTimerOn and MissionEndScreenUp (named variables)
+7  AwardSetPendingUnlock  it stores into SavedGamePendingUnlock (named variable)
+7  GameModeSet  it stores mode into GameMode (named variable)
+7  ObjectGroupResetCounter  it writes ObjectGroupComponentTickOffset = 0 (named variable), what the type's Startup and Shutdown reset
+2  LevelPictureGetWidth  the width of LevelPictureScreen's own sprite (0x21C924); LevelSelectScreenInit, LoadGameScreenInit and SaveGameScreenInit use it to place their elements beside the picture: the function is the picture's, its callers are other screens'

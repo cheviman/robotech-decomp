@@ -2,15 +2,19 @@
 
     py -3.14 tools/check_params.py PROPOSAL [TODO.json]
 
-A proposal of parameter names is lines `param  FUNCTION  REG  name  [# why]` (symbols.txt's own syntax:
-REG a register, eax to edi, or an argument on the stack, arg0 up) and comment lines. This reads it against
+A proposal of parameter names is lines `param  FUNCTION  REG  name  [STRUCT]  [# why]` (symbols.txt's own
+syntax: REG a register, eax to edi, or an argument on the stack, arg0 up; STRUCT a structure the parameter
+points at, which the decompiled C then reads it by: STRUCT_field(name)) and comment lines. This reads it against
 the functions' signatures in src/decompiled/decompiled.c (written with the names the last build had:
 build/symbols.before_types.txt, when it is there, takes them to today's by their address) and tells:
 
 - a line that is no `param` line, or whose REG is none;
 - a FUNCTION symbols.txt does not name, or one the decompiled C does not write;
-- a REG the function's signature does not have (its outputs, p_eax..., are not parameters to name);
-- a (FUNCTION, REG) named twice in the proposal, or that symbols.txt names already;
+- a REG the function's signature does not have (its outputs, p_eax..., are not parameters to name, but for
+  one it also reads as it starts: uint32_t esi = *p_esi);
+- a (FUNCTION, REG) named twice in the proposal, or that symbols.txt names already (but for a line that
+  gives the name symbols.txt has and a STRUCT: that line takes the place of symbols.txt's);
+- a STRUCT symbols.txt does not declare (a struct line with its size), or one for an output (p_eax...);
 - a name that is not snake_case (a lower-case letter, then lower-case letters, digits and _), a C keyword
   or a type, a register's or an argument's own name (eax, arg1, eax_2), the same name for two parameters
   of a function, or a name the function's C already uses for something else (a local, a call, a variable):
@@ -57,7 +61,15 @@ def signatures():
         # of a comment is no name of the C
         body = re.sub(r"/\*.*?\*/|//[^\n]*", " ", body, flags=re.S)
         params = {p.strip().split()[-1].lstrip("*") for p in m.group(2).split(",") if p.strip() and p.strip() != "void"}
-        out[today[a]] = ({p for p in params if not p.startswith("p_")}, set(re.findall(r"[A-Za-z_]\w*", body)) | params)
+        # (an output the function also reads as it starts, uint32_t esi = *p_esi: a parameter too)
+        taken = {p for p in params if not p.startswith("p_")}
+        taken |= {p[2:] for p in params if p.startswith("p_") and re.search(r"= \*%s;" % p, body)}
+        # (or one it reads through its pointer before it writes it: MEM32(*p_esi + 0x194u))
+        for p in params:
+            first = re.search(r"\*%s\b(\s*=(?!=))?" % p, body) if p.startswith("p_") else None
+            if first and not first.group(1):
+                taken.add(p[2:])
+        out[today[a]] = (taken, set(re.findall(r"[A-Za-z_]\w*", body)) | params)
     return sym, out
 
 
@@ -78,10 +90,14 @@ def main():
         f = l.partition("#")[0].split()
         if not f:
             continue
-        if f[0] != "param" or len(f) != 4:
-            tell(n, "not a `param FUNCTION REG name` line: %s" % l[:70])
+        if f[0] != "param" or len(f) not in (4, 5):
+            tell(n, "not a `param FUNCTION REG name [STRUCT]` line: %s" % l[:70])
             continue
-        _, function, reg, name = f
+        _, function, reg, name = f[:4]
+        struct = f[4] if len(f) == 5 else None
+        if struct is not None and not sym["structs"].get(struct, {}).get("size"):
+            tell(n, "%s is no structure of symbols.txt (no struct line)" % struct)
+            continue
         if not S.REGISTER_RE.match(reg):
             tell(n, "%s is no register and no argument" % reg)
             continue
@@ -92,13 +108,22 @@ def main():
             tell(n, "the decompiled C does not write %s" % function)
             continue
         regs, used = known[function]
-        if reg not in regs:
+        # (a parameter symbols.txt names goes by that name in the C)
+        if sym["params"].get((function, reg)) in regs:
+            reg_in_c = sym["params"][(function, reg)]
+        else:
+            reg_in_c = reg
+        if reg_in_c not in regs:
             tell(n, "%s does not take %s (it takes %s)" % (function, reg, ", ".join(sorted(regs)) or "nothing"))
             continue
         if (function, reg) in seen:
             tell(n, "%s %s is named on line %d already" % (function, reg, seen[(function, reg)]))
             continue
         if (function, reg) in sym["params"]:
+            if struct is not None and sym["params"][(function, reg)] == name:
+                seen[(function, reg)] = n    # (its structure, on the name it has: no new name to check)
+                by_function.setdefault(function, {})[name] = n
+                continue
             tell(n, "%s %s is %s in symbols.txt already" % (function, reg, sym["params"][(function, reg)]))
             continue
         seen[(function, reg)] = n
@@ -113,7 +138,8 @@ def main():
         else:
             by_function[function][name] = n
     print("%s: %d param lines for %d functions; %d told" % (
-        os.path.relpath(sys.argv[1], REPO), len(seen), len({f for f, _ in seen}), told))
+        os.path.relpath(sys.argv[1], REPO) if os.path.splitdrive(os.path.abspath(sys.argv[1]))[0].lower()
+        == os.path.splitdrive(REPO)[0].lower() else sys.argv[1], len(seen), len({f for f, _ in seen}), told))
     if len(sys.argv) > 2:
         todo = json.load(open(sys.argv[2]))
         wanted = {(f, r) for f, regs in todo.items() for r in regs}

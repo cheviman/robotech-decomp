@@ -116,6 +116,7 @@ def use_memory_map():
 
 INTEGER_TYPES = {"u8": (8, False), "s8": (8, True), "u16": (16, False), "s16": (16, True),
                  "u32": (32, False), "s32": (32, True)}
+INTEGER_BITS = (8, 16, 32)    # the widths MEM8, MEM16 and MEM32 read
 TYPE_BYTES = {"u8": 1, "s8": 1, "u16": 2, "s16": 2, "u32": 4, "s32": 4, "f32": 4, "f64": 8, "char": 1}
 
 
@@ -125,13 +126,28 @@ class GuestNames:
     STRUCT_field(NAME(i)) (STRUCT_field(NAME_VA) for one record), and any other place in one, or at a data
     label, by its address NAME_VA. 'variables': {address: (name, type or structure, count: None for one, -1
     for an array of a count not given)}; 'labels': {address: name}; 'structs': {name: (size, [(offset, field,
-    type, count)])}, its fields' types integers or floats as the variables' are."""
+    type, count)])}, its fields' types integers or floats as the variables' are; 'bases': {name: the structure
+    it starts with and extends}, whose fields are its own where it names none (Entity_hit_points(excalibur)).
+    The same goes for a pointer symbols.txt says a parameter is (param ... STRUCT): its record is the C of
+    the pointer (Entity_hit_points(entity))."""
 
-    def __init__(self, variables, labels, structs=None):
+    def __init__(self, variables, labels, structs=None, bases=None):
         self.variables = variables
         self.labels = labels
         self.structs = structs or {}
+        self.bases = bases or {}
         self.starts = sorted(variables)
+
+    def lineage(self, struct, inner):
+        """The structures whose fields may say what lies 'inner' bytes into a record of 'struct': it, then
+        the one it extends where 'inner' is inside that one's bytes, and so on."""
+        seen = set()
+        while struct in self.structs and struct not in seen:
+            seen.add(struct)
+            yield struct
+            struct = self.bases.get(struct)
+            if struct is None or struct not in self.structs or inner >= self.structs[struct][0]:
+                return
 
     def containing(self, address):
         """(start, name, type or structure, count, size of one) of the variable 'address' lies in, or None."""
@@ -155,20 +171,22 @@ class GuestNames:
 
     def field(self, struct, record, inner, bits):
         """(C text, signed) of the memory 'bits' wide 'inner' bytes into the record of 'struct' whose guest
-        address is the C 'record': its field by name where one is there."""
-        size = self.structs[struct][0]
-        for offset, name, kind, count in self.structs[struct][1]:
-            one = TYPE_BYTES[kind]
-            extent = size - offset if count == -1 else one * (count or 1)
-            if not offset <= inner < offset + extent:
-                continue
-            within = inner - offset
-            integer = INTEGER_TYPES.get(kind)
-            if integer is not None and integer[0] == bits and within % one == 0:
-                accessor = f"{struct}_{name}({record})"
-                return (accessor if count is None else f"{accessor}[{within // one}]"), integer[1]
-            place = f"{struct}_{name}_VA({record})"
-            return (f"MEM{bits}({place} + 0x{within:X}u)" if within else f"MEM{bits}({place})"), False
+        address is the C 'record': its field by name where one is there (of the structure it extends where
+        it names none there)."""
+        for struct in self.lineage(struct, inner):
+            size = self.structs[struct][0]
+            for offset, name, kind, count in self.structs[struct][1]:
+                one = TYPE_BYTES[kind]
+                extent = size - offset if count == -1 else one * (count or 1)
+                if not offset <= inner < offset + extent:
+                    continue
+                within = inner - offset
+                integer = INTEGER_TYPES.get(kind)
+                if integer is not None and integer[0] == bits and within % one == 0:
+                    accessor = f"{struct}_{name}({record})"
+                    return (accessor if count is None else f"{accessor}[{within // one}]"), integer[1]
+                place = f"{struct}_{name}_VA({record})"
+                return (f"MEM{bits}({place} + 0x{within:X}u)" if within else f"MEM{bits}({place})"), False
         return (f"MEM{bits}({record} + 0x{inner:X}u)" if inner else f"MEM{bits}({record})"), False
 
     def place(self, address, bits):
@@ -204,14 +222,15 @@ class GuestNames:
     def float_field(self, struct, record, inner):
         """C for the float 'inner' bytes into the record of 'struct' at the C 'record', by its field's
         accessor (a volatile float), or None where no f32 field lies there."""
-        size = self.structs[struct][0]
-        for offset, name, kind, count in self.structs[struct][1]:
-            extent = size - offset if count == -1 else TYPE_BYTES[kind] * (count or 1)
-            if offset <= inner < offset + extent:
-                if kind != "f32" or (inner - offset) % 4:
-                    return None
-                accessor = f"{struct}_{name}({record})"
-                return accessor if count is None else f"{accessor}[{(inner - offset) // 4}]"
+        for struct in self.lineage(struct, inner):
+            size = self.structs[struct][0]
+            for offset, name, kind, count in self.structs[struct][1]:
+                extent = size - offset if count == -1 else TYPE_BYTES[kind] * (count or 1)
+                if offset <= inner < offset + extent:
+                    if kind != "f32" or (inner - offset) % 4:
+                        return None
+                    accessor = f"{struct}_{name}({record})"
+                    return accessor if count is None else f"{accessor}[{(inner - offset) // 4}]"
         return None
 
     def float_place(self, address, exact):
@@ -308,13 +327,14 @@ class GuestNames:
         (STRUCT_field_VA(record) + bytes), or past the record's."""
         if not inner:
             return record, cprint.PRIMARY
-        size = self.structs[kind][0]
-        for offset, name, of, count in self.structs[kind][1]:
-            if offset == inner:
-                return f"{kind}_{name}_VA({record})", cprint.PRIMARY
-            extent = size - offset if count == -1 else TYPE_BYTES[of] * (count or 1)
-            if count is not None and offset < inner < offset + extent:
-                return f"{kind}_{name}_VA({record}) + 0x{inner - offset:X}u", cprint.ADD
+        for kind in self.lineage(kind, inner):
+            size = self.structs[kind][0]
+            for offset, name, of, count in self.structs[kind][1]:
+                if offset == inner:
+                    return f"{kind}_{name}_VA({record})", cprint.PRIMARY
+                extent = size - offset if count == -1 else TYPE_BYTES[of] * (count or 1)
+                if count is not None and offset < inner < offset + extent:
+                    return f"{kind}_{name}_VA({record}) + 0x{inner - offset:X}u", cprint.ADD
         return f"{record} + 0x{inner:X}u", cprint.ADD
 
     def address(self, value):
@@ -390,7 +410,7 @@ class X86Printer(emit.Printer):
                 and isinstance(node.args[0], ir.Load) and node.args[0].bits == 32:
             # a float symbols.txt names, as FLD loads it: its value as a double (the conversion makes a
             # signaling NaN quiet, as x87_float does)
-            place = guest.float_place(node.args[0].address, self.writer.exact)
+            place = self.writer.struct_float(id(node.args[0])) or                 guest.float_place(node.args[0].address, self.writer.exact)
             if place is not None:
                 return cprint.Value(f"(double){place}", cprint.UNARY, True, "f64")
         if isinstance(node, ir.Op) and node.name == "f.const32" and isinstance(node.args[0], ir.Const):
@@ -413,6 +433,30 @@ class X86Writer(emit.FunctionWriter):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.printer = X86Printer(self)
+
+    def struct_record(self, key):
+        """(structure, C of the record's guest address, offset in it) for an access through a pointer to the
+        start of a record a parameter's structure says, or None: the emitter's struct_hits, the accesses
+        through a pointer symbols.txt gives a parameter (param ... STRUCT) and through the registers and
+        stack slots it is copied to (decompile.py's typing), id -> (structure, offset, the pointer's node...)."""
+        hit = getattr(self.emitter, "struct_hits", {}).get(self.entry, {}).get(key)
+        guest = getattr(self.emitter, "guest", None)
+        if hit is None or guest is None or len(hit) != 5 or hit[3] or hit[0] not in guest.structs:
+            return None    # (a pointer past the record's start, into it, reads by its address as before)
+        return hit[0], self.printer.wrap(self.printer.any(hit[2]), cprint.ADD), hit[1]
+
+    def struct_float(self, key):
+        """C of the f32 field (a volatile float lvalue) an access through a parameter's structure reaches,
+        or None."""
+        found = self.struct_record(key)
+        return self.emitter.guest.float_field(found[0], found[1], found[2]) if found is not None else None
+
+    def memory(self, address, bits, key):
+        found = self.struct_record(key)
+        if found is not None and bits in INTEGER_BITS:
+            text, signed = self.emitter.guest.field(found[0], found[1], found[2], bits)
+            return text, signed, True
+        return super().memory(address, bits, key)
 
     def call(self, statement):
         if statement.target is not None and statement.target in self.emitter.recompiled:
@@ -484,7 +528,7 @@ class X86Writer(emit.FunctionWriter):
             guest = getattr(self.emitter, "guest", None)
             if guest is not None and statement.value.name == "f.bits32" and statement.bits == 32:
                 # a float symbols.txt names: NAME = value, rounded to a float as MEMF's is
-                place = guest.float_place(statement.address, self.exact)
+                place = self.struct_float(id(statement)) or guest.float_place(statement.address, self.exact)
                 if place is not None:
                     stored = ir.op("f.round32", (statement.value.args[0],), 64)
                     return [f"{place} = {self.expr(stored)};"]

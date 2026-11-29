@@ -1846,6 +1846,102 @@ seconds (the game skips movies it cannot open); `ROBOTECH_PAD_SCRIPT="<ms>:<butt
   and two that are bytes of data read as code (0xA85C3, 0xC1C85). The mend at the root, not done: the
   decompiler should not write what is no function (`symbols/coalesce.json`, which the recompiler
   takes, is empty).
+- **Seven passes of names, not built** (28-11-2026, Sebas: "6 o 7 pasadas antes de tener algo", Claude
+  Sonnet 5.5 agents, no local worker; `build/sessions9/<lane>/`, each brief `build/sessions9/BRIEF*.md`,
+  each proposal checked and crossed here, then `apply_proposal.py`; `build/symbols.before_sessions9.txt`
+  is the symbols.txt the last build's C came from). symbols.txt +3,241 lines; `check_symbols.py` 0 told,
+  no two of the 4,445 variables overlap. Built the same night (decompile 934 s, a fresh analysis): it
+  compiled at the first try (no parameter met a local); `verify_c.py` 209 vectors, 0 different; the nine
+  scenarios, run alone, every frame and file as the reference. Measured (`noise_report.py`, saved): the
+  fields at a named place 3,869 to 1,992; reads at a raw address 1,312 to 193; data addresses as
+  numbers 727 to 306; `argN` in the C 58,535 to 29,062; decompiled functions without a description 236
+  to 6, without a name 30 to 21; the XBE's untyped bytes 314,190 to 133,200. Up: its unknown bytes
+  17,443 to 22,707 (each variable now has its size, and what lies past it is no longer "referenced up
+  to the next known thing") and the stack slots by one.
+  1. The fields at a named place (3,869 reads, 2,176 of them the 34 unnamed words of the 64 `EntitySpec`
+     records): 30 of `EntitySpec` (the turns' thrust, brake and rate for yaw, pitch and roll, the
+     limits along its own axes, the follow camera, `view_angle`, `walks`, `ai_flags`; 0x20, 0x64, 0xC8,
+     0xD0 left), `AimNodeLimits` as six fields, the motions' records, `VeritechModel`'s ten specs, the
+     trails, the launchers' `volley_spread`; 8 variables given their structs.
+  2. The raw addresses (1,312 reads, 727 data addresses as numbers), three lanes by range: 272
+     variables, 10 structures, 45 fields (the sound's 64 voices, the music stream, the pads' rumble, the
+     vertex buffers and shaders, the render state stacks, the terrain's pools, 53 strings by their bytes).
+  3. The 236 functions without a description: 230 described (`comment sub_XXXXXXXX` works: the loader
+     keys comments by name).
+  4. The 3,144 stack parameters still `argN`, eight lanes (`params_*/functions.c`, `mk_params.py`): 2,362
+     named.
+  5. The audit's suspects (67): 12 renamed, 25 comments set right, 37 kept; flagged 67 to 15 (10 of
+     them rule 8, which the C older than the renames makes).
+  6. What the lanes said contradicts the code: 15 renamed. The terrain's "layers" at +0x2A7AC are a
+     `vcDecalMgr` (class 0x1F, eight groups of 0x34 bytes): `DecalMgr*`, `DecalGroup*`;
+     `CircularBufferRead`, `SplineGetDirection`, `ShadowBounds*`, `PathRoute*`. 8 of the 30 `sub_`
+     named (`PadRumbleEffectIsMovement`, `MoveToPointSteeringSetFlags`, `vcMaterialSetOpacity`,
+     `ChapterSwitchScreenSet*`).
+  7. A random sample of the day's lines (190) read against the code by two agents that wrote none of
+     them: 174 right, 12 wrong, 4 doubtful; the 12 set right (`EntitySpec`'s camera swing had yaw and
+     pitch the wrong way round: +0xD8 is given the heading; `VersusAutoTargetOn` is `VersusAutoTargetOff`;
+     `SystemLaunchNewImage` is `SystemLaunchDashboardForBlocks`; `GameObjectUpdateYawTurn` turns the
+     roll). Where the wrong ones were: pairs (yaw and pitch, on and off, left and right) named from one
+     function's order; what a multiplication or an x87 expression does, read from Ghidra's C rather than
+     the disassembly; arguments the recompiled C hides (`x86_call(..., 0)`); names of the earlier waves
+     against today's fields. Data lines (strings, strides, sizes, tables) held.
+  Next: the build (`decompile.py build`, `pipeline.py names`, cmake, `verify_c.py`, the nine scenarios)
+  and `noise_report.py`; a param name that meets a local stops the compile (the 12 of the `sub_` named in
+  pass 6 and the decal manager's went in without `check_params.py`, which knows the C's old names).
+  After it: the parameters typed by their structure (`param_structs` exists in `tools/decompile.py`'s
+  names and nothing fills it: `MEM32(entity + 0x174u)` stays 112,640 reads at a computed address until
+  it does); the other decal names (`EntityAddHit`, `ParticleQuadBuildFromDirection`, `RingMeshBuild`,
+  `ObjectCacheAddNearbyEntry`..., `fixes/notes.md`); the other versus rows' flags read by their texts
+  (0x3A9 On, 0x3AA Off); each lane's `left.txt` (946 lines).
+- **The parameters typed by their structure, and no decompiled function without a name** (29-11-2026,
+  Sebas: "dejar en 0 las descompiladas sin nombre, dar struct a los parametros"; Claude Sonnet 5.5 agents,
+  `build/sessions10/`). Built, `verify_c.py` 209 vectors, 0 different; the nine scenarios, run alone,
+  every frame and file as the reference. Nothing committed.
+  1. The tool (`build/sessions10/tool/notes.md`): `param FUNCTION REG NAME STRUCT` and
+     `struct NAME SIZE BASE`. The decompiler follows a parameter's structure in its own function (copies,
+     constant moves, a `u32 STRUCT` field read through it) and writes `Entity_motion_flags(entity)`; an
+     offset the struct names nothing at, inside its base, reads the base's field. symbols.py, check_symbols,
+     check_params, apply_proposal, cross_proposals, decompile.py, x86/emit.py. `NOT_FUNCTIONS` in
+     decompile.py leaves the two tail-jump entries inside `EntityAISetSlot` and
+     `TextEntryScreen_StateMachine` to the recompiled C.
+  2. Six lanes over the 2,877 parameters the C reads as a pointer (`survey_params.py`,
+     `params_as_pointers.json`, `check_paramstruct.py`): 1,773 given a structure
+     (`apply_paramstruct.py`), then 19 of the 24 a function also hands back (`*p_esi`) named and typed
+     (`outputs24.proposal.txt`); the other 5 are registers the function only writes, no parameter. The
+     build: 1,792 followed, 9,833 accesses in 1,279 functions, 0 refused (`analysis/param_structs_refused.txt`).
+  3. 152 structs given their family's base (`add_bases.py` from the `type` lines, then Missile and
+     Veritech over Entity, GunPodWeapon and MissileLauncher over Weapon).
+  4. The unnamed lane: the last 19 `sub_` named, `vcShadow`, `vcObject`, `vcSkyScene`, `RawBlockNode`.
+  5. Then 4 more read through their pointer as they start (`MEM32(*p_esi + 0x194u)`; `check_params.py`
+     takes those now) and eight fields lanes (`BRIEF2.md`, `BRIEF3.md`, `fields_1..8/`) over what was left:
+     125 structures declared (`Matrix3x3`, `Matrix4x4`, `Quaternion`, `Camera`, the vc classes' records,
+     `vcSound`, `vcMusic`, `Effect` and its types, `AIPool`, `PathRoute`, `NodeStart`, sixteen screens,
+     `MissionMenuElement`, `CollisionHullEntity`, the steering starts, `DirectFireWeapon`,
+     `ObjectSwapStructure`...), about 560 fields, 464 parameters more. `vcObject` and `vcShadow` over
+     `vcSceneObject`. Crossed: two clashes set (`Item.present`, `MacIICannonWeapon.shell_object`).
+  6. A third round: the 47 state machines' `message` and `entry` still untyped (`GameObjectMessage`,
+     `GameObjectEntry`, as the other 515; their reads past those are the object's, through the register
+     reused); fields_9 named and typed 24 in-out registers a function reads as it starts (the other 21
+     only saved or scratch: no parameter); fields_10 and fields_11 over the 350 left: 70 typed, 17
+     structures more (the steerings' start records, `WeaponStart`, `TriggerStart`, `ObjectReplacedMessage`
+     for 0xF009, `ObjectTransform`, `ColorRGB`, `Plane`, `Container`, `XINPUT_STATE`...).
+  Of the 2,877 parameters the C reads as a pointer: 2,398 typed; 479 left, each with its reason in a
+  lane's `left.txt`: 211 handles (`GameObjectFromHandle` resolves them: a number, no pointer), 165 a state
+  machine's or a message's `data`, `state` or `time` (a different thing for each message, an out slot, or
+  one word), 70 a number, float, string or word, 28 registers the function only saves or uses as scratch,
+  5 whose record the code does not settle (`ObjectRemoveAction`, only the recompiled C calls it;
+  `EntityCopyPositionFromObject`'s target, a position at +0xB8 no structure has; two `_Load` files read
+  through another register; `vcDefault_CollectFirstChild`, several classes share it). The last
+  build follows 2,397 parameters, 13,752 accesses in 1,627 functions, 0 refused.
+  Measured (`noise_report.py`, saved): decompiled functions without a name 21 to 0, without a
+  description 6 to 0; memory at a computed address 112,551 to 98,874; raw addresses 193 to 182. Up:
+  memory at a named place no field names 1,992 to 6,877 (what was `MEM32(p + n)` is now
+  `MEM32(Entity_orientation_VA(missile) + 0x8u)`: the list of fields to name); the recompiled C two
+  functions more (the two non-functions).
+  Next: the 6,877 unnamed fields (Entity's matrix at +0x38.., EntityAI, the words each lane's left.txt
+  lists); `GameObjectTakeDamage` may be the direct-fire weapons' shot (fields_6/notes.md: check); `local ... STRUCT` for pointers a function gets from a handle (EntityRecharge's esi); a
+  structure handed to a callee and back from one; symbols.txt's header (lines 1-31) to
+  describe the two new words (the lines are in the tool's notes).
 - **The Xbox's memory left behind as the functions are decompiled** (28-10-2026, Sebas): the game keeps
   its state in a copy of the Xbox's 64 MB, its pointers 32-bit addresses into it and its variables at
   fixed places, read through `MEM32` and `symbols.h`'s accessors; in readable C that is noise like the

@@ -60,6 +60,7 @@ import hand_functions                                                    # noqa:
 import symbols                                                           # noqa: E402
 
 GAME_CODE_END = 0x00147000    # the game's and the engine's code; past it the C runtime and XAPI
+NOT_FUNCTIONS = frozenset({0x000A85C3, 0x000C1C85})  # tail_jump_alias entries inside EntityAISetSlot and TextEntryScreen_StateMachine: no function
 REPO = os.path.dirname(TOOLS)
 BUILD_DIR = os.path.join(REPO, "src", "decompiled")
 DECOMPILED_JSON = os.path.join(REPO, "analysis", "decompiled_functions.json")
@@ -150,6 +151,7 @@ def left_alone(sym):
     for name in re.findall(r"(?m)^\w[\w \*]*?\b(\w+)\s*\(void\)\s*$", open(MANUAL, encoding="utf-8").read()):
         if name in names:
             found.add(names[name])
+    found |= NOT_FUNCTIONS
 
     def subject(address):
         position = bisect.bisect_right(starts, address) - 1
@@ -370,11 +372,71 @@ class Flow(dataflow.Program):
 
 class Typing(pointers.Program):
     """The core's pointer typing (tools/core/decompiler/pointers.py) over the functions decompiled: what
-    a caller passes a function that stays recompiled goes nowhere, since there is no C of it to type."""
+    a caller passes a function that stays recompiled goes nowhere, since there is no C of it to type.
+    A pointer to a structure starts only where symbols.txt says a parameter is one (param ... STRUCT:
+    the hints), or where a word is read through one from a field symbols.txt says points at a structure
+    (pointer_fields: Entity_spec(entity) an EntitySpec), and stays in its function: the registers and
+    stack slots it is copied to, unchanged or moved by a constant, point where it does, but a callee or a
+    caller learns nothing of it (each says its own), and a register a call writes points at nothing after
+    it."""
 
     def tell_callee(self, target, state):
         if target in self.functions:
-            super().tell_callee(target, state)
+            super().tell_callee(target, {index: pointers.UNKNOWN if kind[0] in pointers.STRUCTS else kind
+                                         for index, kind in state.items()})
+
+    def tell_callers(self, entry, kinds):
+        super().tell_callers(entry, {index: pointers.UNKNOWN if kind[0] in pointers.STRUCTS else kind
+                                     for index, kind in kinds.items()})
+
+    def step(self, statement, state, zeros, record):
+        super().step(statement, state, zeros, record)
+        if isinstance(statement, (ir.Call, ir.Effect)):
+            for variable in self.flow.statement_writes(statement):
+                if variable[0] == "r" and state.get(variable[1], pointers.UNKNOWN)[0] in pointers.STRUCTS:
+                    del state[variable[1]]
+
+
+PARAM_STRUCTS_REFUSED = os.path.join(REPO, "analysis", "param_structs_refused.txt")
+
+
+def param_struct_hints(sym, names, built, found):
+    """symbols.txt's param lines with a STRUCT: {entry: {register: (struct, 0)}} for the typing, and the
+    lines refused, (function, register, struct, why): a function the decompiler does not write, a register
+    its signature does not take, a structure symbols.txt does not declare."""
+    by_name = {name: entry for entry, name in names.items()}
+    registers = {name: index for index, name in NAMES.items()}
+    hints, refused = {}, []
+    for (function, register), struct in sorted(sym["param_structs"].items()):
+        entry = by_name.get(function)
+        if not sym["structs"].get(struct, {}).get("size"):
+            refused.append((function, register, struct, "no struct line for %s" % struct))
+        elif entry is None or entry not in built:
+            refused.append((function, register, struct, "not decompiled" if function in sym["func"].values()
+                            else "no function of symbols.txt"))
+        elif ("r", registers[register]) not in found[entry].params:
+            refused.append((function, register, struct, "its signature does not take %s (it takes %s)" % (
+                register, ", ".join(NAMES[value[1]] for value in sorted(found[entry].params) if value[0] == "r"))))
+        else:
+            hints.setdefault(entry, {})[registers[register]] = pointers.link_kind(struct)
+    return hints, refused
+
+
+def typed_accesses(fields):
+    """Takes out of the typing's notes (Typing.run's fields) the accesses through a pointer to a structure:
+    {entry: {id: hit}}, which the x86 writer prints by the structure's fields (emit.X86Writer.struct_record),
+    so that the core's writer, which would declare C pointers and name locals from them, sees none."""
+    found = {}
+    for entry, hits in fields.items():
+        mine = {key: hit for key, hit in hits.items() if hit[0] in pointers.STRUCTS}
+        for key in mine:
+            del hits[key]
+        if mine:
+            found[entry] = mine
+        for key, (before, after) in list(hits.moves.items()):
+            hits.moves[key] = ({index: kind for index, kind in before.items() if kind[0] not in pointers.STRUCTS},
+                               None if after is not None and after[0] in pointers.STRUCTS else after)
+    return found
 
 
 def outside_summary(summary, count, float_result=False):
@@ -633,6 +695,25 @@ class NoNames:
         self.scoped, self.overlays, self.scoped_overlays = {}, {}, {}
 
 
+def pointer_fields(sym):
+    """{(struct, offset): (the structure it points at, 32)}: the u32 fields symbols.txt says point at a
+    structure (field ... u32 STRUCT), for the typing (pointers.TARGETS): a word read from one through a
+    pointer the typing knows points at that structure (Entity_spec(entity) is an EntitySpec). A structure
+    has the fields of the one it extends too, where it names none there."""
+    found = {}
+    for name, st in sym["structs"].items():
+        seen, at = set(), name
+        while at in sym["structs"] and at not in seen:
+            seen.add(at)
+            for field in sym["structs"][at]["fields"]:
+                points = field.get("points")
+                if points and field["type"] == "u32" and sym["structs"].get(points, {}).get("size") \
+                        and field["offset"] < st.get("size", 0):
+                    found.setdefault((name, field["offset"]), (points, 32))
+            at = sym["structs"][at].get("base")
+    return found
+
+
 def call_results(function, found, flow):
     """For each call of 'function': the registers the C call hands back (through result pointers); as
     tools/core/decompile.py's."""
@@ -884,9 +965,21 @@ def write_once(out_dir, for_build, refused):
     stage("each function tidied")
     emit.use_memory_map()
     known = NoNames()
+    # what symbols.txt says a parameter points at (param ... STRUCT), for the typing to follow in its function
+    hints, refused_structs = param_struct_hints(sym, names, built, found)
+    pointers.STRUCTS = {name: st["size"] for name, st in sym["structs"].items() if st.get("size")}
     typing = Typing(built, flow, found, {entry: call_results(f, found, flow) for entry, f in built.items()},
-                    (), known.targets, {}, {})
+                    (), pointer_fields(sym), hints, {})
     fields, accesses = typing.run()
+    struct_hits = typed_accesses(fields)
+    accesses = [access for access in accesses if access[0] not in pointers.STRUCTS]
+    pointers.STRUCTS = {}
+    with open(PARAM_STRUCTS_REFUSED, "w", encoding="utf-8", newline="\n") as out:
+        out.write("".join("param  %s  %s  ...  %s  # refused: %s\n" % line for line in refused_structs))
+    print("  param structures: %d parameters followed, %d accesses through them in %d functions; %d refused%s" % (
+        sum(len(found_) for found_ in hints.values()), sum(len(found_) for found_ in struct_hits.values()),
+        len(struct_hits), len(refused_structs),
+        " (%s)" % os.path.relpath(PARAM_STRUCTS_REFUSED, REPO) if refused_structs else ""))
     stage("the typing")
     named = memory.Memory(known, memory.accesses_of(built.values()), {})
     always = {entry: set(summary.always) for entry, summary in list(flow.summaries.items()) + list(flow.outside.items())}
@@ -894,6 +987,7 @@ def write_once(out_dir, for_build, refused):
     emitter.writes = {entry: set(summary.writes)
                       for entry, summary in list(flow.summaries.items()) + list(flow.outside.items())}
     emitter.recompiled = set(flow.outside)
+    emitter.struct_hits = struct_hits
     emitter.float_returns = flow.float_returns
     emitter.icalls = flow.icalls
     variables = {}
@@ -912,7 +1006,8 @@ def write_once(out_dir, for_build, refused):
                                           for fld in sorted(st["fields"], key=lambda f: f["offset"])])
                for name, st in sym["structs"].items()}
     emitter.guest = emit.GuestNames(variables, {address: name for address, name in sym["data"].items()
-                                                if address not in sym["vars"]}, structs)
+                                                if address not in sym["vars"]}, structs,
+                                    {name: st["base"] for name, st in sym["structs"].items() if st.get("base")})
     # symbols.txt's param and local lines: a parameter by its function and register, a local by the
     # instruction that writes it (wherever that code now is), what a register holds as it starts by the
     # function

@@ -33,13 +33,17 @@ writes, in SegaSonic's terms:
                                             TYPE[N] an array, TYPE[] one of unknown length; STRUCT
                                             says a u32 points at one); TYPE a structure's name, a
                                             record of it in place, STRUCT[N] a table of N of them
-    struct  NAME  SIZE                      a structure (SIZE in hexadecimal)
+    struct  NAME  SIZE  [BASE]              a structure (SIZE in hexadecimal); BASE, the structure it
+                                            starts with and extends (an Excalibur is an Entity, then
+                                            its own): BASE's fields are its fields too
     field   STRUCT  OFFSET  NAME  TYPE [STRUCT]   one of its fields (OFFSET in hexadecimal)
 
 the names of the decompiled C's parameters and locals (tools/decompile.py), as SegaSonic's:
 
-    param   FUNCTION  REG  NAME             what FUNCTION takes in REG: a register (eax...) or an
-                                            argument on the stack, arg0 up
+    param   FUNCTION  REG  NAME  [STRUCT]   what FUNCTION takes in REG: a register (eax...) or an
+                                            argument on the stack, arg0 up; STRUCT, a structure
+                                            it points at: the decompiled C reads it by its
+                                            fields, STRUCT_field(NAME)
     local   FUNCTION  WHERE  REG  NAME      the local variable that holds what the instructions at
                                             WHERE (addresses, separated by commas) write in REG;
                                             "entry" what REG holds when the function starts
@@ -154,9 +158,13 @@ HEADER = """\
 #            a variable: TYPE u8 s8 u16 s16 u32 s32 f32 f64 char, TYPE[N] an array of N, TYPE[] one of
 #            unknown length; a STRUCT after a u32 says it points at one. TYPE a structure's name is a
 #            record of it in place, STRUCT[N] a table of N records (the C: STRUCT_field(NAME(i)))
-#   struct  NAME  SIZE                     a structure of the game (SIZE in hexadecimal)
+#   struct  NAME  SIZE  [BASE]             a structure of the game (SIZE in hexadecimal); BASE the structure it
+#            starts with and extends (an Excalibur is an Entity, then its own): BASE's fields are its fields too
 #   field   STRUCT  OFFSET  NAME  TYPE [STRUCT]
 #            one of its fields (OFFSET in hexadecimal); a field nobody has named is not listed
+#   param  FUNCTION  REG  NAME  [STRUCT]
+#            what FUNCTION takes in REG (eax... or arg0 up, on the stack) is NAME in the decompiled C; STRUCT the
+#            structure it points at, read by its fields (STRUCT_field(NAME))
 #   type  FAMILY  NUMBER  NAME  [# what it is]
 #            the game's object type NUMBER of the family FAMILY (symbols/registries.json) is NAME: its
 #            registering function is NAME_Register and its callbacks NAME_Startup, NAME_StateMachine...
@@ -208,16 +216,21 @@ def entries(lines):
         note = note.strip()
         if len(f) >= 3 and f[0] == "comment":
             out.append({"kind": "comment", "name": f[1], "text": line.split(None, 2)[2].strip()})
-        elif len(f) == 4 and f[0] == "param" and REGISTER_RE.match(f[2]):
-            out.append({"kind": "param", "function": f[1], "register": f[2], "name": f[3], "note": note})
+        elif len(f) in (4, 5) and f[0] == "param" and REGISTER_RE.match(f[2]):
+            # (a fifth word: the structure the parameter points at, STRUCT_field(name) in the decompiled C)
+            out.append({"kind": "param", "function": f[1], "register": f[2], "name": f[3],
+                        "struct": f[4] if len(f) == 5 else None, "note": note})
         elif len(f) == 5 and f[0] == "local" and REGISTER_RE.match(f[3]) and \
                 all(where == "entry" or re.match(r"^[0-9A-Fa-f]{8}$", where) for where in f[2].split(",")):
             out.append({"kind": "local", "function": f[1], "where": f[2].split(","), "register": f[3],
                         "name": f[4], "note": note})
         elif len(f) == 4 and f[0] == "type" and f[2].isdigit():
             out.append({"kind": "type", "family": f[1], "number": int(f[2]), "name": f[3], "note": note})
-        elif len(f) == 3 and f[0] == "struct":
-            out.append({"kind": "struct", "name": f[1], "size": int(f[2], 16), "note": note})
+        elif len(f) in (3, 4) and f[0] == "struct" and re.match(r"^[0-9A-Fa-f]+$", f[2]):
+            # (a fourth word: the structure this one starts with, which it extends: its fields are this one's
+            # below that one's size)
+            out.append({"kind": "struct", "name": f[1], "size": int(f[2], 16), "base": f[3] if len(f) == 4 else None,
+                        "note": note})
         elif len(f) in (5, 6) and f[0] == "field" and TYPE_RE.match(f[4]):
             out.append({"kind": "field", "struct": f[1], "offset": int(f[2], 16), "name": f[3], "type": f[4],
                         "points": f[5] if len(f) == 6 else None, "note": note})
@@ -237,13 +250,17 @@ def load(path=SYMBOLS):
     """{"func": {addr: name}, "data": {addr: name}, "files": [(addr, path, note)],
     "comments": {name: text}, "hand": set of addresses named by hand, "hand_comments": names commented by
     hand, "types": {(family, number): (name, note)}, "params": {(function, register): name},
+    "param_structs": {(function, register): the structure the parameter points at},
     "locals": {(function, where, register): name} (where an address or "entry")}."""
     out = {"func": {}, "data": {}, "files": [], "comments": {}, "hand": set(), "structs": {}, "vars": {},
-           "hand_comments": set(), "types": {}, "params": {}, "locals": {}}
+           "hand_comments": set(), "types": {}, "params": {}, "param_structs": {}, "locals": {}}
     for title, lines in parse(path):
         for e in entries(lines):
             if e["kind"] == "param":
                 out["params"][(e["function"], e["register"])] = e["name"]
+                if e["struct"]:
+                    # (from any line of the parameter that gives it: a line may repeat the name to add it)
+                    out["param_structs"][(e["function"], e["register"])] = e["struct"]
             elif e["kind"] == "local":
                 for where in e["where"]:
                     out["locals"][(e["function"], where if where == "entry" else int(where, 16), e["register"])] = e["name"]
@@ -258,7 +275,7 @@ def load(path=SYMBOLS):
             elif e["kind"] == "file":
                 out["files"].append((e["address"], e["name"], e["note"]))
             elif e["kind"] == "struct":
-                out["structs"].setdefault(e["name"], {"fields": []}).update(size=e["size"], note=e["note"])
+                out["structs"].setdefault(e["name"], {"fields": []}).update(size=e["size"], base=e["base"], note=e["note"])
             elif e["kind"] == "field":
                 out["structs"].setdefault(e["struct"], {"fields": [], "size": 0, "note": ""})["fields"].append(e)
             elif e["kind"] == "var":
@@ -678,7 +695,12 @@ def header():
            ""]
     problems = []
     for name, st in sorted(sym["structs"].items()):
-        out.append("/* %s (0x%X bytes)%s */" % (name, st.get("size", 0), (": " + st["note"]) if st.get("note") else ""))
+        out.append("/* %s (0x%X bytes%s)%s */" % (name, st.get("size", 0),
+                                                  (", a %s first: %s_field(p) reads its fields" % (st["base"], st["base"]))
+                                                  if st.get("base") else "",
+                                                  (": " + st["note"]) if st.get("note") else ""))
+        if st.get("base") and st["base"] not in sym["structs"]:
+            problems.append("%s extends %s, which has no struct line" % (name, st["base"]))
         out.append("#define %s_SIZE 0x%Xu" % (name, st.get("size", 0)))
         for fld in sorted(st["fields"], key=lambda f: f["offset"]):
             m = TYPE_RE.match(fld["type"])

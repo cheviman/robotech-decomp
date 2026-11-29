@@ -68,9 +68,9 @@ def main():
             comments[f[1]] = i
         elif len(f) >= 4 and ADDR.match(f[0]) and f[1] == "var":
             variables[int(f[0], 16)] = (i, f[2])
-        elif len(f) == 4 and f[0] == "param":
+        elif len(f) in (4, 5) and f[0] == "param":
             params[(f[1], f[2])] = i
-        elif len(f) == 3 and f[0] == "struct":
+        elif len(f) in (3, 4) and f[0] == "struct":
             structs[f[1]] = (i, int(f[2], 16))
         elif len(f) >= 5 and f[0] == "field":
             fields[(f[1], int(f[2], 16))] = i
@@ -140,7 +140,7 @@ def main():
         elif len(f) >= 4 and ADDR.match(f[0]) and f[1] == "var" and int(f[0], 16) in variables:
             lines[variables[int(f[0], 16)][0]] = s
             print("  var %s: in place of the line there" % f[0])
-        elif f[0] == "param" and len(f) == 4 and (f[1], f[2]) in params:
+        elif f[0] == "param" and len(f) in (4, 5) and (f[1], f[2]) in params:
             lines[params[(f[1], f[2])]] = s
             print("  param %s %s: in place of the line there" % (f[1], f[2]))
         elif f[0] == "comment" and f[1] in comments:
@@ -154,6 +154,12 @@ def main():
                 print("  struct %s: size %s here, 0x%X in symbols.txt: the bigger one kept" % (f[1], f[2], size))
                 if int(f[2], 16) > size:
                     lines[i] = s
+            old = lines[i].partition("#")[0].split()
+            if len(f) == 4 and old[3:4] != f[3:4]:
+                # the structure it extends: the proposal's, on the line kept
+                body, mark, note = lines[i].partition("#")
+                lines[i] = "struct  %s  %s  %s" % (old[1], old[2], f[3]) + ("  #" + note if mark else "")
+                print("  struct %s: extends %s" % (f[1], f[3]))
         elif f[0] == "field" and (f[1], int(f[2], 16)) in fields:
             i = fields[(f[1], int(f[2], 16))]
             if lines[i].partition("#")[0].split()[3:] != f[3:]:

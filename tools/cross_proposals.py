@@ -45,8 +45,8 @@ def main():
             elif len(f) >= 4 and ADDR.match(f[0]) and f[1] == "var":
                 variables[int(f[0], 16)].append((" ".join(f[2:]), where))
                 new[f[2]].append(("var " + f[0], where))
-            elif len(f) == 3 and f[0] == "struct":
-                structs[f[1]].append((f[2].upper().lstrip("0") or "0", where))
+            elif len(f) in (3, 4) and f[0] == "struct":
+                structs[f[1]].append((" ".join([f[2].upper().lstrip("0") or "0"] + f[3:]), where))
             elif len(f) >= 5 and f[0] == "field":
                 fields[(f[1], int(f[2], 16))].append((" ".join(f[3:]), where))
     told = same = 0
@@ -96,7 +96,7 @@ def overlaps(paths):
         lane = os.path.basename(os.path.dirname(path))
         for n, l in enumerate(open(path, encoding="utf-8").read().split("\n"), 1):
             f = l.partition("#")[0].split()
-            if len(f) == 3 and f[0] == "struct":
+            if len(f) in (3, 4) and f[0] == "struct":
                 sizes[f[1]] = max(sizes.get(f[1], 0), int(f[2], 16))
             elif len(f) >= 4 and ADDR.match(f[0]) and f[1] == "var":
                 mine.append((int(f[0], 16), f[2], f[3], "%s:%d" % (lane, n)))
