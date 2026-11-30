@@ -2132,6 +2132,29 @@ the port fixes them behind a setting that is on by default.
     it, 72 of them with a frame again since the count. tools/core's change is
     `build/sessions16/stack_core.patch` as it was: not committed anywhere, and the branch's
     `tools/decompile.py` fails without it. Its notes say why each number went up.
+  - **The stack branch with this block, one build** (30-11-2026, `claude/serene-banach-95b24a`: `e7934af`
+    with `claude/stack-lift-b609b6` merged in; its `notes.md`). **Ready to merge, on Sebas's word.** Only the
+    generated C conflicted, and the build wrote it again. `verify_c.py` 209 vectors, 0 different; the nine
+    scenarios, 235 frames and the save's five files, all as the reference; cmake's 3 C4715 of before;
+    `check_symbols.py` 0 told. 4,380 functions (the branch's eight more than main), 699 with a guest frame,
+    183 with all their stack in memory. Measured (`noise_report.py`, saved), main, the branch alone, the
+    two together: `argN` 5,886, 4,375, 4,284; memory at a computed address 94,867, 56,774, 53,938;
+    registers 202,044, 179,469, 179,445; under the branch's by what this block names and types (91, 2,836
+    and 24). Up against main, all the branch's for its reasons: the slots 11,945 to 19,212 (the branch's
+    number, no function differs), the floats as bits 4,344 to 6,483 (the branch's `float_to_bits` of the
+    arguments and this block's `X_BITS`), the data addresses 93 to 124 (all 31 in the eight new functions),
+    the named places no field names 1,132 to 1,148 (seven functions), the flags 1,404 to 1,411 (three).
+    The raw addresses stay at 68; the recompiled side is the branch's with this block's names (2,076
+    functions, 11 without a name). 2,914 parameters followed and 4 refused where this block had 2,918:
+    four of its `param` lines name a parameter the branch's signatures do not take (FlareWeapon_StateMachine,
+    MissileDriftUpdate and VectorAngleLessThan's arg0, vcGeometryTrail_InUse's arg1); the lines are left.
+    **Before the merge**: tools/core's change is a commit now, `bc72a2f` on `59b4f57` (branch
+    `stack-frame-addresses` in that worktree's submodule, not pushed), and the merge's gitlink points to
+    it: it has to be pushed to arcade-decomp first (the notes say from where). **Seen on the way**: a
+    `pipeline.py` from `disasm` with today's xboxrecomp (v0.17.0) gives another disassembly than the
+    project's of 26-10 (6,588 functions for 6,590, other ends), and with it 4,383 functions and 251 whole
+    stacks; that build passed `verify_c.py` and the nine scenarios too, and is not the one measured.
+    Not checked, as before: the reconnect text and the screens no scenario shows.
   - `claude/handle-typing-1dacc1`, the handles and the calls' results by structure (the memory report's #9;
     its notes have the commands): tools written, 234 lines applied, only its base (`6ba3864`) committed, the
     rest in that patch. Left: the build with its lines, the checks and the scenarios.

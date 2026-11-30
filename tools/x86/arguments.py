@@ -3,9 +3,9 @@
 """
 Name:        arguments.py
 Description: the arguments a function takes on the stack, passed in registers ARG0 up
-Version:     0.3.0
+Version:     0.4.0
 Created:     26-10-2026
-Modified:    29-10-2026
+Modified:    29-11-2026
 Author:      Sebastian Toyos
 
 The decompiler's passes take a function's inputs and results from its registers (the V60's code passes
@@ -20,8 +20,15 @@ slot 0. A function takes as many as the highest of those slots it reads or write
 The ARG registers carry nothing else, so a call that sets them for its callee leaves the caller's own
 arguments in its slots. A function whose stack stays in memory (stack.MEMORY_SP, the guest's g_esp)
 takes them in ARG registers too, and lays them out in memory as it starts (in_memory).
+
+A function whose stack addresses serve as values only as the addresses of its locals ("lea ecx, [esp+8]"
+handed to a callee: stack.analyse's 'addresses') is a function of slots like the others, its calls'
+arguments and its saved registers too; only its frame of locals from the lowest address taken up to its
+return address stays in the guest's memory, where the original has it (guest_frame, in_frame): g_esp goes
+down to its bottom as the function starts and back at every way out, and the slots there and the
+addresses into them are places in memory from g_esp.
 """
-from decompiler.stack import MEMORY_SP
+from decompiler.stack import FRAME_ADDRESS, MEMORY_SP
 from v60 import ir
 
 from .function import CALL_FRAME, TAIL_FRAME
@@ -164,6 +171,119 @@ def in_memory(function, counts, sites=None):
         entry.statements[:0] = frame
 
 
+def guest_frame(function):
+    """For a function stack.analyse found addresses of its slots in (function.frame_addresses): sets
+    function.guest_frame, the offset of the lowest byte of its frame that stays in memory (up to 0, its
+    return address), and hands back None; or why it cannot be lifted so (its stack stays in memory
+    whole, as before): an address of its arguments or its return address taken (they are not where the
+    original's are), a slot across the frame's bottom or its top, a way back to its start (where the
+    frame is laid out), more arguments than there are ARG registers, a read or write of two arguments at
+    once."""
+    function.guest_frame = None
+    taken = getattr(function, "frame_addresses", None)
+    if not taken:
+        return "no address of its stack taken"
+    if max(taken) >= 0:
+        return "takes the address of its arguments or its return address"
+    spans = set()
+    for block in function.blocks.values():
+        for statement in block.statements + [block.end]:
+            if isinstance(statement, ir.SetStack):
+                spans.add((statement.offset, statement.bits // 8))
+            for expression in ir.statement_expressions(statement):
+                for node in ir.walk(expression):
+                    if isinstance(node, ir.Stack):
+                        spans.add((node.offset, node.bits // 8))
+    low = min(taken)
+    if walks_down(function):
+        # a pointer that may go below the address it was taken from: the frame takes in every local the
+        # function writes itself (each slot written but where SP stands, a push), not only the ones above
+        # the lowest address taken
+        low = min([low] + [statement.offset for block in function.blocks.values() for statement in block.statements
+                           if isinstance(statement, ir.SetStack) and statement.offset < 0
+                           and not getattr(statement, "at_sp", True)])
+    low -= low % 4
+    changed = True
+    while changed:
+        changed = False
+        for offset, size in spans:
+            if offset < low < offset + size:
+                low = offset - offset % 4       # a slot across the bottom: the frame takes it in
+                changed = True
+    for offset, size in spans:
+        if offset < 0 < offset + size:
+            return "a slot across its return address"
+        if offset >= 4 and (offset - 4) % 4 + size > 4:
+            return "reads or writes bytes of two arguments at once"
+    if any(function.entry in block.successors() for block in function.blocks.values()):
+        return "a way back to its start"
+    try:
+        count(function)
+    except TooMany as problem:
+        return str(problem)
+    function.guest_frame = low
+    return None
+
+
+def walks_down(function):
+    """Whether a pointer of the function may reach below where it was taken: memory read or written at a
+    register less a constant ([esi - 4]), or a register the function reads or writes memory through that
+    it moves down (sub esi, 4; dec esi). It tells no frame address from any other pointer: any such
+    register counts."""
+    def negative(value):
+        return isinstance(value, ir.Const) and value.bits == 32 and value.value >= 1 << 31
+
+    bases, moved = set(), set()
+    for block in function.blocks.values():
+        for statement in block.statements + [block.end]:
+            addresses = [node.address for expression in ir.statement_expressions(statement)
+                         for node in ir.walk(expression) if isinstance(node, ir.Load)]
+            if isinstance(statement, ir.Store):
+                addresses.append(statement.address)
+            for address in addresses:
+                for node in ir.walk(address):
+                    if isinstance(node, ir.Reg):
+                        bases.add(node.index)
+                    if isinstance(node, ir.Op) and node.name == "add" and any(negative(arg) for arg in node.args) \
+                            and not all(isinstance(arg, ir.Const) for arg in node.args):
+                        return True
+                    if isinstance(node, ir.Op) and node.name == "sub" and not isinstance(node.args[0], ir.Const):
+                        return True
+            if isinstance(statement, ir.SetReg) and any(
+                    isinstance(node, ir.Op) and (node.name == "sub" or (node.name == "add" and any(negative(arg) for arg in node.args)))
+                    for node in ir.walk(statement.value)):
+                moved.add(statement.index)
+    return bool(bases & moved)
+
+
+def in_frame(function, statements, end):
+    """The statements of a block of a function with a guest_frame, and its end, with the slots of the frame
+    and the addresses into it places in memory from g_esp, which stands at the frame's bottom."""
+    low = function.guest_frame
+    sp = ir.Reg(MEMORY_SP, 32)
+
+    def place(offset):
+        return sp if offset == low else ir.op("add", (sp, ir.const(offset - low)), 32)
+
+    def change(node):
+        if isinstance(node, ir.Stack) and low <= node.offset < 0:
+            return ir.Load(place(node.offset), node.bits)
+        if isinstance(node, ir.Op) and node.name == FRAME_ADDRESS:
+            offset = node.args[0].value
+            return place(offset - (1 << 32) if offset >= 1 << 31 else offset)
+        return None
+    placed = []
+    for statement in statements:
+        ir.map_statement(statement, change)
+        if isinstance(statement, ir.SetStack) and low <= statement.offset < 0:
+            stored = ir.Store(place(statement.offset), statement.value, statement.bits)
+            stored.origin = getattr(statement, "origin", None)
+            statement = stored
+        placed.append(statement)
+    ir.map_statement(end, change)
+    return placed
+
+
 def frame_of_any(statement):
     """The marker's name (CALL_FRAME, TAIL_FRAME) of a marker statement, whatever it holds; else None."""
     if isinstance(statement, ir.Effect) and statement.name in (CALL_FRAME, TAIL_FRAME):
@@ -237,6 +357,8 @@ def rewrite(functions, counts, sites=None):
                                    for n in range(counts.get(block.end.target, 0))]
                     continue
                 statements.append(statement)
+            if getattr(function, "guest_frame", None) is not None:
+                statements = in_frame(function, statements, block.end)
             for position, statement in enumerate(statements):
                 ir.map_statement(statement, own)
                 if isinstance(statement, ir.SetStack) and statement.offset >= 4:
@@ -246,12 +368,24 @@ def rewrite(functions, counts, sites=None):
             ir.map_statement(block.end, own)
             block.statements = statements
         pass_pushes(function)
+        forward_constants(function)
         taken = counts[function.entry]
         if taken:
             entry = function.blocks[function.entry]
             entry.statements[:0] = [placed(ir.SetStack(own_slot(4 + 4 * n), ir.Reg(ARG0 + n)), function.entry)
                                     for n in range(taken)]
             read_in_place(function, taken)
+        low = getattr(function, "guest_frame", None)
+        if low is not None:
+            # g_esp down to the frame's bottom as it starts, and back at every way out
+            sp = ir.Reg(MEMORY_SP, 32)
+            for block in function.blocks.values():
+                if isinstance(block.end, (ir.Return, ir.TailCall)):
+                    block.statements.append(placed(ir.SetReg(MEMORY_SP, ir.op("add", (sp, ir.const(-low)), 32)),
+                                                   getattr(block.end, "origin", function.entry)))
+            entry = function.blocks[function.entry]
+            entry.statements.insert(0, placed(ir.SetReg(MEMORY_SP, ir.op("sub", (sp, ir.const(-low)), 32)),
+                                              function.entry))
 
 
 def slot_reads(statement):
@@ -315,6 +449,39 @@ def pass_pushes(function):
                     break
         if dropped:
             block.statements = [statement for position, statement in enumerate(statements) if position not in dropped]
+
+
+def forward_constants(function):
+    """A slot read whole where the last write of it before, in the same block, put a constant there whole:
+    the constant ("push 0x64; push AIBehaviours_VA; call AIBehavioursClear", the same words handed on to
+    the next call: arg5 = 0x64u, not stack = 0x64u ... arg5 = stack). Nothing but a write of the slot
+    changes it (a slot is no place in memory, a call cannot reach it); a write that is left unread goes
+    with the rest of the dead code. So does an address in a guest frame (g_esp + n), which stands still
+    from the function's start to its ways out (every callee puts g_esp back)."""
+    framed = getattr(function, "guest_frame", None) is not None
+
+    def constant(value):
+        if isinstance(value, ir.Const):
+            return True
+        if framed and isinstance(value, ir.Reg) and value.index == MEMORY_SP:
+            return True
+        return framed and isinstance(value, ir.Op) and value.name == "add" and isinstance(value.args[1], ir.Const)             and isinstance(value.args[0], ir.Reg) and value.args[0].index == MEMORY_SP
+    for block in function.blocks.values():
+        known = {}      # offset -> the constant the block last wrote there whole
+
+        def change(node):
+            if isinstance(node, ir.Stack) and node.bits == 32 and node.offset in known:
+                return known[node.offset]
+            return None
+        for statement in block.statements:
+            ir.map_statement(statement, change)
+            if isinstance(statement, ir.SetStack):
+                end = statement.offset + statement.bits // 8
+                for offset in [offset for offset in known if offset < end and statement.offset < offset + 4]:
+                    del known[offset]
+                if statement.bits == 32 and constant(statement.value):
+                    known[statement.offset] = statement.value
+        ir.map_statement(block.end, change)
 
 
 def read_in_place(function, taken):
