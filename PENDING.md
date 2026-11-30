@@ -2147,6 +2147,34 @@ None waiting. The ones fixed are in `src/port_fixes.c`, each with its setting an
     project's of 26-10 (6,588 functions for 6,590, other ends), and with it 4,383 functions and 251 whole
     stacks; that build passed `verify_c.py` and the nine scenarios too, and is not the one measured.
     Not checked, as before: the reconnect text and the screens no scenario shows.
+  - **The x86 frontend is console-decomp's** (30-11-2026, Sebas; `claude/quizzical-poitras-6c96d6`, not
+    merged; console-decomp's branch `x86-frontend`, `e957184`, on its `924aed7`, not pushed: the submodule's
+    gitlink points to it, so it has to reach github before this goes to main, or `git submodule update`
+    fails). `tools/x86/` is `tools/console/x86/` as it was, and `tools/decompile.py` (1,496 lines to 1,176)
+    keeps the game's part: which functions are the game's and which are left alone, the analysis' rounds,
+    symbols.txt, the files written. What it had that names nothing of the game is `x86/driver.py`
+    (Analysis, Flow, outside_summary, outside_signatures, overlapping_slots, calls_of, targets_of,
+    call_results, typed_accesses, NoNames, entry_text, deep, classify, with_jit). Two changes for the move:
+    `disassembler.py` finds the repository from `tools/console/x86`, and the kernel's table is read from
+    `analysis/default_analysis.json` (`kernel_thunk_addr`, 0x0018EA40: the number `recompiled.py` had).
+    `tools/coverage.py` and `tools/ghidra/prepare.py` put `tools/console` on the path. The analysis kept
+    (`analysis/decompile_analysis.pickle`) is made again once: its key has the frontend's paths.
+    Checked: `decompile.py build` on `66a6501` with the frontend moved writes `decompiled.c` and `.h` byte
+    for byte (4,380 functions; the analysis afresh); cmake Release, `verify_c.py` 209 vectors and 0
+    different, `check_symbols.py` 0 told, the eleven scenarios (383 frames and their files) all as the reference, with main (`97f2527`) in.
+    **Left in the game's `decompile.py`** though no game's: `Typing`, `FlowTyping` and `param_flow`
+    (`claude/handle-typing-1dacc1` changes them, uncommitted: moved now they would conflict), the calls'
+    counts (`site_count`, `calls_count`, `outside_problem`, on the module's state) and the rounds of
+    `analyse` and `write_once`, which read symbols.txt as they go. In console-decomp the XBE's reader and
+    the calls of the recompiled code are still inside `x86/`, not in `xbox/`.
+    **Seen on the way, main's and not this branch's**: with `src/port_fixes.c` (`e488233`) a
+    `decompile.py build` writes 4,373 functions, not the 4,380 committed, and `pipeline.py names` then
+    stops at `hand` ("LoadingProgressUpdate_port, of no function src/decompiled/ defines"): `left_alone`
+    takes every name written in `src/*.c` for a function the hand-written C calls as recompiled code, and
+    `port_fixes.c` names the seven it fixes or calls (LoadingProgressUpdate, LoadingScreenSetVisible,
+    PadConfirmFlagSet, SavedGamesListRefresh, StorageDeviceScanSaveGames, vcPak_Load, vcPak_Reload). With
+    `port_fixes.c` left out of that scan (tried here, not committed) the build on this branch with main
+    in it writes the committed C byte for byte. The checks above ran on the committed C.
   - `claude/handle-typing-1dacc1`, the handles and the calls' results by structure (the memory report's #9;
     its notes have the commands): tools written, 234 lines applied, only its base (`6ba3864`) committed, the
     rest in that patch. Left: the build with its lines, the checks and the scenarios.
