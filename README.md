@@ -187,6 +187,13 @@ hand.
   `CALL_AT(address, ...)`, and one written by hand directly (the build takes C4113 as an error, so a
   `CALL` left on a function that has become C fails); a local it hands them by address lives in the
   guest's stack.
+- **A bug of the game's own** stays in the C as the game has it, and the port fixes it in
+  `src/port_fixes.c` behind a setting that is on by default (`ROBOTECH_FIX_LOADING_PROGRESS`,
+  `ROBOTECH_FIX_SAVE_NAME`; `=0` turns one off, `ROBOTECH_FIXES=0` all of them): `NAME_port` there is
+  called in the place of the decompiled `NAME`'s entry (`tools/hand_functions.py`) and calls it in turn,
+  and a function still recompiled is wrapped in `src/recomp_manual.c`. The scenarios run with the fixes
+  off, as the original, but for the one of each fix (its `fixes on` line), which has to fail with
+  `tools/scenario.py --fixes off`.
 - **Checking that nothing changed**, after every change:
 
   ```bash
@@ -239,6 +246,7 @@ src/input_bridge.c      the pad and the keyboard answered from the host's XInput
 src/dsound_bridge.c     the game's DirectSound answered on the host: buffers, their 3D, the listener
 src/sound_mixer.c       mixes the game's sounds from its memory (PCM, Xbox ADPCM) to the audio device
 src/clock_bridge.c      the clock tied to the frames, for runs compared frame for frame
+src/port_fixes.c        the port's fixes of the game's own bugs, each behind a setting that is on by default
 tests/scenarios/        the scripted scenarios and their reference frames (tools/scenario.py)
 src/recomp/gen/         the recompiled C, laid out by subject: xdk/, bink/, engine/, game/ (ignored by git;
                         tools/pipeline.py writes it)
@@ -260,6 +268,7 @@ tools/hand_functions.py lists the functions written by hand (src/game/) and wrap
                         for the recompiler
 tools/verify_c.py       checks each function written by hand against the game's machine code
 tools/scenario.py       plays the scenarios and compares their frames with the references
+tools/make_test_saves.py  writes the hard disk of the save_name scenario: saves that overflow the profile name
 tools/xdk_symbols.py    makes symbols/xdk_symbols.json from XbSymbolDatabase's scan
 tools/match_libs.py     makes symbols/lib_matches.json from the XDK's .lib files
 tools/find_classes.py   makes symbols/classes.json from the class descriptors the game registers

@@ -1,9 +1,9 @@
 """
 Name:        scenario.py
 Description: runs the game through scripted scenarios and compares every dumped frame with the reference
-Version:     0.2.0
+Version:     0.3.0
 Created:     25-10-2026
-Modified:    28-10-2026
+Modified:    29-11-2026
 Author:      Sebastian Toyos
 
 A scenario (tests/scenarios/NAME.txt) is a pad script by frame, how many
@@ -17,6 +17,7 @@ change wrote. A function rewritten by hand has to leave every frame as it was.
     py -3 tools/scenario.py              # every scenario, against its reference
     py -3 tools/scenario.py menu         # one
     py -3 tools/scenario.py --save       # the current build's frames become the references
+    py -3 tools/scenario.py --fixes off loading_disks   # a fix's scenario without its fix: it has to fail
 
 Scenario lines (# starts a comment):
     script  f<frame>:<button>[+<button>][:<hold>],...   (src/input_bridge.c's pad script)
@@ -25,6 +26,10 @@ Scenario lines (# starts a comment):
     movies  no       run from a copy of the game without its movies (analysis/game_nomovies,
                      made from game/ the first time), which boots to the menu in seconds
     saves   compare  compare the files the game saved too (their hashes, by path)
+    fixes   on       run with the port's fixes of the game's own bugs (src/port_fixes.c), for the
+                     scenario of a fix; without the line they are off (ROBOTECH_FIXES=0), since the
+                     references are the original's frames, bugs included
+    disk    NAME     start from a copy of tests/scenarios/NAME/ as the hard disk, not an empty one
     code    f<frame> TEXT
                      enter TEXT as a code at the game menu from that frame: with L and R held,
                      left, up, down, A, right, B, START (MainMenuScreen's sequence) open a keyboard,
@@ -42,6 +47,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCENARIOS = os.path.join(REPO, "tests", "scenarios")
@@ -49,6 +55,7 @@ EXE = os.path.join(REPO, "build", "Release", "robotech_battlecry.exe")
 GAME = os.path.join(REPO, "game")
 NOMOVIES = os.path.join(REPO, "analysis", "game_nomovies")
 RUNS = os.path.join(REPO, "analysis", "scenarios")
+DISK_TIME = time.mktime((2002, 10, 7, 12, 0, 0, 0, 0, -1))   # a scenario's hard disk: its files' date
 
 
 # MainMenuScreen's code entry: the seven presses it waits for while L and R are held, and its
@@ -99,7 +106,7 @@ def code_script(start, text):
 
 
 def load(path):
-    out = {"script": "", "frames": 600, "dump": 60, "movies": "yes", "saves": "no"}
+    out = {"script": "", "frames": 600, "dump": 60, "movies": "yes", "saves": "no", "fixes": "off", "disk": ""}
     codes = []
     for line in open(path, encoding="utf-8"):
         line = line.split("#")[0].strip()
@@ -130,8 +137,18 @@ def run(name, sc):
     out = os.path.join(RUNS, name)
     shutil.rmtree(out, ignore_errors=True)
     saves = os.path.join(out, "saves")
-    os.makedirs(saves)
-    env = dict(os.environ)
+    if sc["disk"]:
+        os.makedirs(out)
+        shutil.copytree(os.path.join(SCENARIOS, sc["disk"]), saves)
+        # the game shows a save's date, which is its files' on the host: one date for every run, in the
+        # host's own time so that it reads the same in any time zone
+        for root, dirs, names in os.walk(saves):
+            for n in dirs + names:
+                os.utime(os.path.join(root, n), (DISK_TIME, DISK_TIME))
+    else:
+        os.makedirs(saves)
+    # each fix's own setting would win over ROBOTECH_FIXES
+    env = {k: v for k, v in os.environ.items() if not k.startswith("ROBOTECH_FIX")}
     env.update({
         "ROBOTECH_VIRTUAL_CLOCK": "1",
         "ROBOTECH_PAD_SCRIPT": sc["script"],
@@ -141,6 +158,7 @@ def run(name, sc):
         "ROBOTECH_GAME_DIR": game_dir(sc["movies"]),
         # its own empty save folder: what the game finds saved changes its menus
         "ROBOTECH_SAVE_DIR": saves,
+        "ROBOTECH_FIXES": "1" if sc["fixes"] == "on" else "0",
         "RECOMP_WATCHDOG_SECS": str(sc["frames"] // 60 * 3 + 60),
     })
     with open(os.path.join(out, "stderr.txt"), "w") as err:
@@ -165,6 +183,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("names", nargs="*", help="scenarios to run (all by default)")
     ap.add_argument("--save", action="store_true", help="write the frames as the references")
+    ap.add_argument("--fixes", choices=["on", "off"],
+                    help="run with the port's fixes on or off, whatever each scenario says")
     args = ap.parse_args()
     if not os.path.exists(EXE):
         sys.exit("no build at %s" % os.path.relpath(EXE, REPO))
@@ -173,12 +193,15 @@ def main():
     failed = 0
     for name in names:
         sc = load(os.path.join(SCENARIOS, name + ".txt"))
+        if args.fixes:
+            sc["fixes"] = args.fixes
         frames = run(name, sc)
         ref_path = os.path.join(SCENARIOS, name + ".frames")
         expected_count = sc["frames"] // sc["dump"]
-        if sum(1 for k in frames if not k.startswith("save:")) < expected_count:
+        dumped = sum(1 for k in frames if not k.startswith("save:"))
+        if dumped < expected_count:
             print("%-10s ran %d of %d dumps: the game stopped early (analysis/scenarios/%s/stderr.txt)"
-                  % (name, len(frames), expected_count, name))
+                  % (name, dumped, expected_count, name))
             failed += 1
             continue
         if args.save:

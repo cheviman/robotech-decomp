@@ -106,13 +106,6 @@ seconds (the game skips movies it cannot open); `ROBOTECH_PAD_SCRIPT="<ms>:<butt
 - Memory units are not modelled: saves go to the hard disk only. The menu's Save Game works there
   (25-10-2026: a profile saved with its name, date and screenshot thumbnail, and overwritten after the
   game's own prompt). Saving in a mission not tried yet.
-- **To fix: a save's profile name overflows the stack when the game loads it** (27-10-2026, Sebas).
-  robohaxx (github.com/InvoxiPlayGames/robohaxx) is a savegame exploit for the Xbox and GameCube
-  versions: its README calls it a stack overflow in the profile name, set off by Load Game at the
-  main menu, which the port runs as the original does. Not looked into yet: the function that copies
-  the name, the buffer's size; the fix is the copy bounded to the buffer, a name too long refused as
-  a damaged save, in the C of that function (src/game/ or the decompiled), with a save that overflows
-  as a scenario.
 
 ### The libraries: replaced at their API, not decompiled
 
@@ -140,14 +133,8 @@ DirectSound and XAPI, the CRT, RAD's Bink) are no target of the decompilation; t
 Found while reading the code; the decompiled C keeps them as the game has them (it must give the same frames),
 the port fixes them behind a setting that is on by default.
 
-- **The loading screen's disks never stop from the load's progress** (29-11-2026,
-  `build/sessions15/recomp_review/part2/verdicts.md`). `LoadingProgressUpdate` (its piece
-  `LoadingProgressUpdateFinish`, 0x341CE) works the progress out as `done / total` (0 to 1, stored in
-  `LoadingScreenProgress`) and compares it with the float at 0x18F53C, which is 90.0 (at 0x341B6): a percent
-  against a fraction, so `LoadingScreenFinished` is never set on that path (vcPak_Load and vcPak_Reload call it
-  with an index below the count, too). The fix: compare with 0.9 (or the progress times 100). Check first, on
-  the original, what sets `LoadingScreenFinished` instead and what the player sees, so the fix changes only
-  that.
+None waiting. The ones fixed are in `src/port_fixes.c`, each with its setting and its scenario (`README.md`,
+"Changing the decompilation").
 
 ### Recompilation
 
