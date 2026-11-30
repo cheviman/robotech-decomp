@@ -840,6 +840,19 @@ void recomp_icall_not_code_log(uint32_t va)
     fflush(stderr);
 }
 
+/* ── The port's fixes of the game's own bugs ─────────────────────────────── */
+
+#include "port_fixes.h"
+
+/* StorageDeviceReadSaveGame (0x0012E4B0): a save's record checked as it comes
+ * in, while ROBOTECH_FIX_SAVE_NAME is on (port_fixes.c says why). */
+extern void StorageDeviceReadSaveGame_gen(void);
+
+void StorageDeviceReadSaveGame(void)
+{
+    port_StorageDeviceReadSaveGame(StorageDeviceReadSaveGame_gen);
+}
+
 /* ── Untranslated instructions ───────────────────────────────────────────
  *
  * The lifter emits RECOMP_UNIMPL(text, va) at every instruction it has no

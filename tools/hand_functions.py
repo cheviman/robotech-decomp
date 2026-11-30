@@ -1,9 +1,9 @@
 """
 Name:        hand_functions.py
 Description: lists the functions written by hand, for the recompiler to leave them out
-Version:     0.4.0
+Version:     0.5.0
 Created:     25-10-2026
-Modified:    26-10-2026
+Modified:    29-11-2026
 Author:      Sebastian Toyos
 
     py -3 tools/hand_functions.py
@@ -17,6 +17,11 @@ analysis/hand_functions.json, which xboxrecomp's recompiler takes as
 the entries in their place. The functions tools/decompile.py build writes
 into src/decompiled/ go in the same list, found by the entries defined
 there.
+
+src/port_fixes.c, the port's fixes of the game's own bugs, defines NAME_port
+for a function the decompiler writes: the recompiler gets it in NAME_entry's
+place, and the fix calls NAME_entry itself, so src/decompiled/ keeps the
+function as the game has it.
 
 src/recomp_manual.c wraps others, or replaces them: it defines NAME and calls
 the generated body, NAME_gen. The recompiler knows a function by its address
@@ -38,6 +43,7 @@ GAME = os.path.join(REPO, "src", "game")
 OUT = os.path.join(REPO, "analysis", "hand_functions.json")
 MANUAL = os.path.join(REPO, "src", "recomp_manual.c")
 DECOMPILED_DIR = os.path.join(REPO, "src", "decompiled")
+PORT_FIXES = os.path.join(REPO, "src", "port_fixes.c")
 MANUAL_FOR_TOOLKIT = os.path.join(REPO, "analysis", "recomp_manual.c")
 sys.path.insert(0, os.path.join(REPO, "tools"))
 import symbols  # noqa: E402
@@ -98,18 +104,37 @@ def decompiled_functions():
     return found
 
 
+def port_fixes(decompiled):
+    """{address: NAME_port} of the decompiled functions src/port_fixes.c has a fix for: its
+    `void NAME_port(void)`, called in NAME_entry's place."""
+    names = {name: address for address, name in symbols.load()["func"].items()}
+    found = {}
+    if not os.path.exists(PORT_FIXES):
+        return found
+    for name in re.findall(r"(?m)^void (\w+)_port\(void\)$", open(PORT_FIXES, encoding="utf-8").read()):
+        if names.get(name) not in decompiled:
+            sys.exit("src/port_fixes.c: %s_port, of no function src/decompiled/ defines" % name)
+        found[names[name]] = name + "_port"
+    return found
+
+
 def main():
     found, unknown = hand_functions()
     listed = {"0x%08X" % a: f_[0] for a, f_ in sorted(found.items())}
     # the ones tools/decompile.py build wrote into src/decompiled/, in their recompiled versions' place too
     decompiled = decompiled_functions()
+    # the port's fixes, in the place of the entries of the decompiled functions they are for
+    fixes = port_fixes(decompiled)
+    for address, entry in fixes.items():
+        listed.setdefault("0x%08X" % address, entry)
     for address, entry in decompiled.items():
         listed.setdefault("0x%08X" % address, entry)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         json.dump(dict(sorted(listed.items())), f, indent=1)
         f.write("\n")
-    print("%d functions written by hand, %d by the decompiler" % (len(found), len(decompiled)))
+    print("%d functions written by hand, %d by the decompiler, %d of them behind a fix of the port's"
+          % (len(found), len(decompiled), len(fixes)))
     print("%d functions wrapped or replaced by src/recomp_manual.c" % manual_for_toolkit())
     for u in unknown:
         print("  not a function of symbols.txt, not handed to the recompiler: %s" % u)

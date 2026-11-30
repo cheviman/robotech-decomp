@@ -188,6 +188,11 @@ def main():
     ok = True
     for name in names:
         sc = scenario.load(os.path.join(scenario.SCENARIOS, name + ".txt"))
+        if sc["fixes"] == "on" or sc["disk"]:
+            # a fix's scenario shows what the original does not do; and a scenario's hard disk is the
+            # port's (its saves signed with the port's key), not xemu's
+            print("%-10s not the original's: a scenario of the port's fixes" % name)
+            continue
         if args.script is not None:
             sc["script"] = args.script
         if not args.compare_only:
