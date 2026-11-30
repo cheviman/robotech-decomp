@@ -133,6 +133,10 @@ def certain_icalls(program, summaries):
     return {address: site for address, site in summaries.icalls.items() if site is not None}
 
 
+# a comment of C, or a string or character literal (which a "//" inside it does not end)
+COMMENT_OR_LITERAL = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
+
+
 def left_alone(sym):
     """The functions the decompiler leaves as they are: the XDK's and Bink's (by their files), and the ones
     written by hand or wrapped."""
@@ -151,7 +155,11 @@ def left_alone(sym):
         # went back to the recompiled code and pipeline.py's hand step refused the file, 30-11-2026)
         if os.path.abspath(path) == os.path.abspath(hand_functions.PORT_FIXES):
             continue
-        written |= set(re.findall(r"\b[A-Za-z_]\w*\b", open(path, encoding="utf-8", errors="replace").read()))
+        # nor the comments: a function one only mentions keeps its C (PadQueryCapabilities, in a comment of
+        # src/input_bridge.c, would have gone back to the recompiled code at the next build, 30-11-2026)
+        text = COMMENT_OR_LITERAL.sub(lambda part: " " if part.group(0).startswith("/") else part.group(0),
+                                      open(path, encoding="utf-8", errors="replace").read())
+        written |= set(re.findall(r"\b[A-Za-z_]\w*\b", text))
     found |= {address for name, address in names.items() if name in written}
     for name in re.findall(r"(?m)^\w[\w \*]*?\b(\w+)\s*\(void\)\s*$", open(MANUAL, encoding="utf-8").read()):
         if name in names:

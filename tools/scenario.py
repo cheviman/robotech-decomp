@@ -1,9 +1,9 @@
 """
 Name:        scenario.py
 Description: runs the game through scripted scenarios and compares every dumped frame with the reference
-Version:     0.3.0
+Version:     0.4.0
 Created:     25-10-2026
-Modified:    29-11-2026
+Modified:    30-11-2026
 Author:      Sebastian Toyos
 
 A scenario (tests/scenarios/NAME.txt) is a pad script by frame, how many
@@ -18,6 +18,13 @@ change wrote. A function rewritten by hand has to leave every frame as it was.
     py -3 tools/scenario.py menu         # one
     py -3 tools/scenario.py --save       # the current build's frames become the references
     py -3 tools/scenario.py --fixes off loading_disks   # a fix's scenario without its fix: it has to fail
+    py -3 tools/scenario.py --repeat 20 force_of_arms   # twenty times, to see how often it comes out apart
+
+A run has to end by itself once its last frame is presented. One that ends any
+other way fails, even with every frame dumped and exit code 0 (the window
+closed). A run that fails is kept in analysis/scenarios_failed/NAME_DATE/: its
+log, the first frame that differs, the last one dumped and what was run
+(result.txt). Each run's result is a line of analysis/scenarios_runs.tsv.
 
 Scenario lines (# starts a comment):
     script  f<frame>:<button>[+<button>][:<hold>],...   (src/input_bridge.c's pad script)
@@ -41,6 +48,7 @@ this is the project's own; the frames come from the Direct3D 11 bridge
 (ROBOTECH_D3D11_DUMP), the exit from ROBOTECH_EXIT_FRAME.
 """
 import argparse
+import datetime
 import glob
 import hashlib
 import os
@@ -55,6 +63,10 @@ EXE = os.path.join(REPO, "build", "Release", "robotech_battlecry.exe")
 GAME = os.path.join(REPO, "game")
 NOMOVIES = os.path.join(REPO, "analysis", "game_nomovies")
 RUNS = os.path.join(REPO, "analysis", "scenarios")
+FAILED = os.path.join(REPO, "analysis", "scenarios_failed")
+RUNS_LOG = os.path.join(REPO, "analysis", "scenarios_runs.tsv")
+LEAVING = "presented: leaving (ROBOTECH_EXIT_FRAME)"    # what src/d3d11_bridge.c logs as a whole run ends
+TOLD = ("[CRASH]", "[WATCHDOG]", "[LIBRARY OUT]")    # how the log says why a run ended some other way
 DISK_TIME = time.mktime((2002, 10, 7, 12, 0, 0, 0, 0, -1))   # a scenario's hard disk: its files' date
 
 
@@ -133,7 +145,55 @@ def game_dir(movies):
     return NOMOVIES
 
 
+def how_it_ended(code, log):
+    """What is wrong with how a run ended, or None. 'code' is its exit code (None: killed for taking too
+    long) and 'log' what it wrote to stderr."""
+    told = next((": " + line for line in log.splitlines() if line.startswith(TOLD)), "")
+    if code is None:
+        return "it took too long and was killed" + told
+    if code:
+        # (an exception's code comes as Windows gives it: 0xC0000005, an access violation)
+        return "exit code %s%s" % ("0x%08X" % (code & 0xFFFFFFFF) if not 0 < code < 256 else code, told)
+    if LEAVING not in log:
+        return "it ended before its last frame with exit code 0 (the window closed, or the game quit)" + told
+    return None
+
+
+def build_id():
+    """(the commit checked out, with a "+" when tracked files have changes; the executable's hash)."""
+    def git(*args):
+        try:
+            return subprocess.run(["git", "--no-optional-locks"] + list(args), cwd=REPO, capture_output=True,
+                                  text=True, check=True).stdout.strip()
+        except (OSError, subprocess.CalledProcessError):
+            return ""
+    commit = git("rev-parse", "--short", "HEAD") or "-"
+    if git("status", "--porcelain", "--untracked-files=no"):
+        commit += "+"
+    return commit, hashlib.md5(open(EXE, "rb").read()).hexdigest()[:8]
+
+
+def keep_failed(name, why, code, seconds, build, differ):
+    """Copies what tells why a run failed out of the folder the scenario's next run empties; returns where."""
+    out = os.path.join(RUNS, name)
+    kept = os.path.join(FAILED, "%s_%s" % (name, datetime.datetime.now().strftime("%Y%m%d-%H%M%S")))
+    os.makedirs(kept)
+    dumps = sorted(os.path.basename(path) for path in glob.glob(os.path.join(out, "f*.bmp")))
+    first = ["f%s.bmp" % key for key in differ if not key.startswith("save:")][:1]
+    for found in sorted(set(["stderr.txt"] + first + dumps[-1:])):
+        if os.path.exists(os.path.join(out, found)):
+            shutil.copy2(os.path.join(out, found), kept)
+    with open(os.path.join(kept, "result.txt"), "w", encoding="utf-8", newline="\n") as f:
+        for key, value in (("scenario", name), ("result", why), ("exit", code), ("seconds", "%.1f" % seconds),
+                           ("commit", build[0]), ("exe", build[1]), ("dumps", len(dumps)),
+                           ("differ", " ".join(differ) or "-")):
+            f.write("%-8s %s\n" % (key, value))
+    return os.path.relpath(kept, REPO).replace("\\", "/")
+
+
 def run(name, sc):
+    """Runs a scenario: ({frame or saved file: its hash}, what is wrong with how it ended or None, its exit
+    code or None, the seconds it took)."""
     out = os.path.join(RUNS, name)
     shutil.rmtree(out, ignore_errors=True)
     saves = os.path.join(out, "saves")
@@ -161,9 +221,16 @@ def run(name, sc):
         "ROBOTECH_FIXES": "1" if sc["fixes"] == "on" else "0",
         "RECOMP_WATCHDOG_SECS": str(sc["frames"] // 60 * 3 + 60),
     })
-    with open(os.path.join(out, "stderr.txt"), "w") as err:
-        subprocess.run([EXE], cwd=REPO, env=env, stdout=subprocess.DEVNULL, stderr=err,
-                       timeout=sc["frames"] // 60 * 4 + 120)
+    log = os.path.join(out, "stderr.txt")
+    started = time.monotonic()
+    with open(log, "w") as err:
+        try:
+            code = subprocess.run([EXE], cwd=REPO, env=env, stdout=subprocess.DEVNULL, stderr=err,
+                                  timeout=sc["frames"] // 60 * 4 + 120).returncode
+        except subprocess.TimeoutExpired:
+            code = None
+    seconds = time.monotonic() - started
+    ended = how_it_ended(code, open(log, encoding="utf-8", errors="replace").read())
     frames = {}
     for path in sorted(glob.glob(os.path.join(out, "f*.bmp"))):
         frame = int(os.path.basename(path)[1:-4])
@@ -176,59 +243,88 @@ def run(name, sc):
                 rel = os.path.relpath(path, saves).replace("\\", "/")
                 if rel.startswith(("UDATA/", "TDATA/")):
                     frames["save:" + rel] = hashlib.md5(open(path, "rb").read()).hexdigest()
-    return frames
+    return frames, ended, code, seconds
+
+
+def load_reference(path):
+    ref = {}
+    for line in open(path, encoding="utf-8"):
+        line = line.split("#")[0].split()
+        if len(line) == 2:
+            ref[line[0]] = line[1]
+    return ref
+
+
+def compare(frames, ref):
+    """(what differs from the reference or None, the frames and files of it that differ)."""
+    differ = [k for k in sorted(ref) if frames.get(k) != ref[k]]
+    extra = sorted(k for k in frames if k.startswith("save:") and k not in ref)
+    if not differ and not extra:
+        return None, []
+    return "%d of %d differ from the reference, the first %s%s" % (
+        len(differ), len(ref), differ[0] if differ else "-",
+        ("; saved too: " + ", ".join(extra)) if extra else ""), differ
+
+
+def once(name, sc, args, ref_path):
+    """Runs a scenario once and checks it, or saves its reference: (what is wrong or None, the frames and
+    files that differ, the exit code, the seconds, how many frames and files it has)."""
+    frames, ended, code, seconds = run(name, sc)
+    expected_count = sc["frames"] // sc["dump"]
+    dumped = sum(1 for k in frames if not k.startswith("save:"))
+    why, differ = None, []
+    if dumped < expected_count:
+        why = "ran %d of %d dumps: the game stopped early" % (dumped, expected_count)
+    elif args.save:
+        if ended is None:
+            with open(ref_path, "w", encoding="utf-8", newline="\n") as f:
+                f.write("# tools/scenario.py --save: each dumped frame (or saved file) and its hash\n")
+                for key, h in sorted(frames.items()):
+                    f.write("%s %s\n" % (key, h))
+    elif not os.path.exists(ref_path):
+        why = "no reference yet (--save)"
+    else:
+        why, differ = compare(frames, load_reference(ref_path))
+    return "; ".join(part for part in (why, ended) if part) or None, differ, code, seconds, len(frames)
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("names", nargs="*", help="scenarios to run (all by default)")
     ap.add_argument("--save", action="store_true", help="write the frames as the references")
+    ap.add_argument("--repeat", type=int, default=1, metavar="N", help="run each scenario N times")
     ap.add_argument("--fixes", choices=["on", "off"],
                     help="run with the port's fixes on or off, whatever each scenario says")
     args = ap.parse_args()
+    if args.repeat < 1 or (args.save and args.repeat > 1):
+        ap.error("--repeat takes 1 or more, and only 1 with --save")
     if not os.path.exists(EXE):
         sys.exit("no build at %s" % os.path.relpath(EXE, REPO))
     names = args.names or sorted(os.path.splitext(os.path.basename(p))[0]
                                  for p in glob.glob(os.path.join(SCENARIOS, "*.txt")))
+    build = build_id()
     failed = 0
     for name in names:
         sc = load(os.path.join(SCENARIOS, name + ".txt"))
         if args.fixes:
             sc["fixes"] = args.fixes
-        frames = run(name, sc)
-        ref_path = os.path.join(SCENARIOS, name + ".frames")
-        expected_count = sc["frames"] // sc["dump"]
-        dumped = sum(1 for k in frames if not k.startswith("save:"))
-        if dumped < expected_count:
-            print("%-10s ran %d of %d dumps: the game stopped early (analysis/scenarios/%s/stderr.txt)"
-                  % (name, dumped, expected_count, name))
-            failed += 1
-            continue
-        if args.save:
-            with open(ref_path, "w", encoding="utf-8", newline="\n") as f:
-                f.write("# tools/scenario.py --save: each dumped frame (or saved file) and its hash\n")
-                for key, h in sorted(frames.items()):
-                    f.write("%s %s\n" % (key, h))
-            print("%-10s %d frames and files saved as the reference" % (name, len(frames)))
-            continue
-        if not os.path.exists(ref_path):
-            print("%-10s no reference yet (--save)" % name)
-            failed += 1
-            continue
-        ref = {}
-        for line in open(ref_path, encoding="utf-8"):
-            line = line.split("#")[0].split()
-            if len(line) == 2:
-                ref[line[0]] = line[1]
-        differ = [k for k in sorted(ref) if frames.get(k) != ref[k]]
-        extra = sorted(k for k in frames if k.startswith("save:") and k not in ref)
-        if differ or extra:
-            print("%-10s %d of %d differ from the reference, the first %s%s"
-                  % (name, len(differ), len(ref), differ[0] if differ else "-",
-                     ("; saved too: " + ", ".join(extra)) if extra else ""))
-            failed += 1
-        else:
-            print("%-10s %d frames and files, all as the reference" % (name, len(ref)))
+        wrong = 0
+        for number in range(1, args.repeat + 1):
+            why, differ, code, seconds, count = once(name, sc, args, os.path.join(SCENARIOS, name + ".frames"))
+            with open(RUNS_LOG, "a", encoding="utf-8", newline="\n") as f:
+                f.write("\t".join([datetime.datetime.now().isoformat(" ", "seconds"), build[0], build[1], name,
+                                   str(code), "%.1f" % seconds, why or "ok"]) + "\n")
+            label = "%-10s " % name + ("%d of %d: " % (number, args.repeat) if args.repeat > 1 else "")
+            if why:
+                wrong += 1
+                print("%s%s (%s)" % (label, why, keep_failed(name, why, code, seconds, build, differ)), flush=True)
+            elif args.save:
+                print("%s%d frames and files saved as the reference" % (label, count), flush=True)
+            else:
+                print("%s%d frames and files, all as the reference" % (label, count), flush=True)
+        if args.repeat > 1:
+            print("%-10s %d of %d runs failed" % (name, wrong, args.repeat), flush=True)
+        failed += bool(wrong)
     sys.exit(1 if failed else 0)
 
 

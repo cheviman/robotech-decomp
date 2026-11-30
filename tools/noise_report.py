@@ -2,9 +2,9 @@
 Name:        noise_report.py
 Description: counts, in one pass over the generated C, every kind of noise that keeps it from reading
              as code a person wrote, and compares it with the baseline kept in the repo
-Version:     0.4.0
+Version:     0.5.0
 Created:     25-10-2026
-Modified:    05-11-2026
+Modified:    30-11-2026
 Author:      Sebastian Toyos
 
 The C under src/recomp/gen/ is a recompilation: xboxrecomp lifts each x86
@@ -20,6 +20,9 @@ memory it reaches by address, the functions with no name or description yet.
 
 The XBE's bytes of the game's own are counted too (tools/coverage.py, the xbe_ kinds): the ones not known
 to be code, data or fill, and the data the code reaches whose layout symbols.txt does not describe yet.
+
+How much of the decompiled C is clean, the measure a port waits for, is tools/faithful.py's: its totals,
+and the kinds only it counts, are in the table too, with the percentages under it.
 
     py -3 tools/noise_report.py           # the table, against tools/noise_baseline.txt
     py -3 tools/noise_report.py --save    # the current counts become the baseline
@@ -38,6 +41,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "tools"))
 import coverage  # noqa: E402  (the XBE's bytes by class)
+import faithful  # noqa: E402  (the clean lines, and more kinds of the decompiled C)
 import symbols  # noqa: E402  (the names, for the places they name)
 import hand_functions  # noqa: E402  (the functions written by hand, by their entries)
 GEN = os.path.join(REPO, "src", "recomp", "gen")
@@ -198,7 +202,10 @@ def main():
     game = coverage.measure()
     counts["xbe_unknown_bytes"] = game[coverage.UNKNOWN]
     counts["xbe_untyped_bytes"] = game[coverage.DATA]
-    kinds = KINDS + DECOMPILED_KINDS + [(key, what, None) for key, what in COVERAGE_KINDS]
+    clean, _, totals = faithful.measure()
+    counts.update(clean)
+    kinds = KINDS + DECOMPILED_KINDS + faithful.COUNTED \
+        + [(key, what, None) for key, what in faithful.TOTALS + COVERAGE_KINDS]
     base = load_baseline()
     worse = []
     print("%-28s %10s %10s  %s" % ("kind", "baseline", "now", "what"))
@@ -212,6 +219,7 @@ def main():
         print("%-28s %10s %10d  %s%s" % (key, "-" if was is None else was, now, what, mark))
     hand, _ = hand_functions.hand_functions()
     print("written by hand (src/game/): %d functions" % len(hand))
+    print("\n".join(faithful.summary(clean, totals)))
     if args.save:
         with open(BASELINE, "w", encoding="utf-8", newline="\n") as f:
             f.write("# tools/noise_report.py --save; one kind a line: key count\n")

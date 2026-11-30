@@ -216,10 +216,13 @@ hand.
   of `tests/scenarios/` (the menu, the first mission, a save, the training, and a mission of each
   chapter, reached with the code that unlocks them) with every clock the game reads tied to the
   frames and an empty save folder of its own, so runs repeat frame for frame, and compares every dumped
-  frame and saved file with the reference the build before wrote (`--save` records it). `noise_report.py`
-  counts what keeps the generated C from reading as written, the XBE's bytes of the game's own that are
-  unknown or not yet typed among them (`tools/coverage.py`), and fails if a count went up (`--save` after a
-  round that brought some down). The scenarios run alone: under another heavy process, two of them
+  frame and saved file with the reference the build before wrote (`--save` records it). A run has to end by
+  itself after its last frame: one that ends any other way fails, even with exit code 0 (a window closed).
+  What a failed run says is kept in `analysis/scenarios_failed/`, and `--repeat N` runs a scenario N times.
+  `noise_report.py` counts what keeps the generated C from reading as written, the XBE's bytes of the game's
+  own that are unknown or not yet typed among them (`tools/coverage.py`), and fails if a count went up
+  (`--save` after a round that brought some down). It also says how much of the decompiled C is clean
+  (`tools/faithful.py`), the measure the port waits for: 99% of the lines. The scenarios run alone: under another heavy process, two of them
   went their own way once at frame 2880 (the race the clock tied to the frames does not cover).
 - **Checking against the original**: the same scenarios run on the original game in xemu, patched to
   dump its frames with the port's numbers and to answer the game's clock and pad as the port does
@@ -263,6 +266,7 @@ tools/apply_names.py    writes the names of symbols.txt into the disassembly bef
 tools/apply_files.py    tells the recompiler each function's file, from symbols.txt
 tools/organize_gen.py   lays the recompiled C out in its files, each function with its description
 tools/noise_report.py   counts what keeps the generated C from reading as written (baseline beside it)
+tools/faithful.py       how much of the decompiled C is clean, and what each kind of leftover costs
 tools/coverage.py       classifies every byte of the XBE: code, data described or reached, fill, unknown
 tools/console/          console-decomp (a git submodule): what every Xbox game shares, in xbox/: the libraries named
                         (xdk_symbols.py, match_libs.py), each library's frontier (lib_boundary.py) and the traps of
@@ -291,7 +295,9 @@ src/decompiled/         the decompiled C (tools/decompile.py build), each functi
                         version's place, and x86.h, what it calls for the x86's own arithmetic and to call
                         the recompiled code
 tools/core/             arcade-decomp (a git submodule), the decompiler the frontend feeds
+PENDING.md              what the port waits for, what is missing and in what order
 docs/d3d.md             how the game uses Direct3D: the map for the Direct3D 11 path
+docs/rounds.md          the log of the rounds up to 30-11-2026: a history, nothing in it is pending
 analysis/               the pipeline's data: a copy of the XBE, disassembly, function and ABI databases
                         (ignored by git)
 licenses/               licenses of the code this project starts from
