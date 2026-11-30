@@ -35,6 +35,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 HERE = os.path.join(REPO, "analysis", "ghidra")     # where the image, the list and Ghidra's project go
 os.makedirs(HERE, exist_ok=True)
 sys.path.insert(0, os.path.join(REPO, "tools"))
+sys.path.insert(0, os.path.join(REPO, "tools", "console"))    # console-decomp: its x86 frontend
 import symbols  # noqa: E402
 from x86 import disassembler  # noqa: E402
 

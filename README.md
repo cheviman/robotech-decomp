@@ -48,8 +48,8 @@ hand as it is decompiled (`src/game/`) and the names of `symbols/symbols.txt`.
       numbers, the screen (the Direct3D device, the viewport, clearing and showing it), the text
       (fonts, measuring and laying out strings), the render state setters, 19 classes'
       registrations and the scene objects' tree, 134 functions, every name real; the menu, the first mission and a save as the recompiled ones played them, frame for frame
-- [x] The structured decompiler: arcade-decomp's (SegaSonic's), with an x86 frontend of this project's
-      (`tools/x86`); 4,372 of the game's functions in its C (`src/decompiled/`), with no goto, in the
+- [x] The structured decompiler: arcade-decomp's (SegaSonic's), with an x86 frontend written here and kept in
+      console-decomp since 30-11-2026 (`tools/console/x86`); 4,372 of the game's functions in its C (`src/decompiled/`), with no goto, in the
       recompiled ones' place, calling the ones still recompiled and through a pointer as the
       recompiled code does, their
       x87 floating point as C doubles rounded as the x87 rounds them, a float handed back a double
@@ -269,9 +269,12 @@ tools/xemu_reference.py runs the scenarios on the original game in xemu and sets
 tools/reference/xemu/   the patch that makes xemu the reference (GPL-2.0-or-later, as xemu), and its build
 tools/decompile.py      the game's functions through arcade-decomp's decompiler: lifted, their stack and
                         data flow followed, their signatures found, their C written into src/decompiled/
-tools/x86/              the decompiler's x86 frontend: the functions decoded, lifted to its IR, made graphs,
-                        their C written; recompiled.py, what each function left recompiled reads, writes
-                        and takes, read from its machine code, for the decompiled C that calls it
+tools/console/          console-decomp (a git submodule), what the consoles' games share. Its x86/ is the
+                        decompiler's x86 frontend, written in this repository and moved there: the functions
+                        decoded, lifted to its IR, made graphs, their C written; recompiled.py, what each
+                        function left recompiled reads, writes and takes, read from its machine code, for
+                        the decompiled C that calls it; driver.py, what tools/decompile.py uses that is no
+                        game's
 src/decompiled/         the decompiled C (tools/decompile.py build), each function in its recompiled
                         version's place, and x86.h, what it calls for the x86's own arithmetic and to call
                         the recompiled code

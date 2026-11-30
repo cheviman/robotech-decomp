@@ -47,6 +47,7 @@ from collections import Counter, defaultdict
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TOOLS)
+sys.path.insert(0, os.path.join(TOOLS, "console"))    # console-decomp: its x86 frontend
 
 import symbols  # noqa: E402
 from x86 import disassembler  # noqa: E402
