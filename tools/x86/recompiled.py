@@ -3,7 +3,7 @@
 """
 Name:        recompiled.py
 Description: what a function left recompiled reads, writes and takes, as the decompiled C that calls it sees it
-Version:     0.3.1
+Version:     0.4.0
 Created:     27-10-2026
 Modified:    29-11-2026
 Author:      Sebastian Toyos
@@ -24,7 +24,10 @@ it back: a function that saves and restores a register does not write it. ESP is
 stood at the function's start, or from where an "and esp, -16" left it (a frame aligned for the x87's
 doubles, left by "mov esp, ebp"). A stack access from offset 4 on, through ESP or the frame EBP holds,
 reads an argument; one that takes the address of an argument (a variable argument list, a structure
-passed whole) leaves the count to the caller: as many as it drops after the call (escapes).
+passed whole) leaves the count to the caller (escapes): the words the caller frees for the call, which
+may be several calls on ("add esp, N" for the arguments of all the calls since the last one), less the
+ones the calls before it took (Scan.call_words); where the code does not say them, nothing does, and the
+decompiled C does not make the call with its arguments as values (decompile.py).
 
 A call takes its callee's summary. A call through a pointer takes the compiler's convention for code it
 cannot see (EAX, ECX and EDX written; ECX and EDX in from the XDK's C++, "this" and a fastcall's
@@ -38,7 +41,9 @@ does not come out even that way, it is followed again with each such call droppi
 Where what a call through a pointer drops is certain (the functions a run saw it reach agree, it is the
 kernel's, its caller drops the arguments right after it, or nothing was pushed for it), the decompiled C
 makes it as the recompiled code does (decompile.py): the site's drop, the registers it reads and the words
-pushed for it are kept by the call's address (Summaries.icalls).
+it is handed are kept by the call's address (Summaries.icalls); the words, where it drops nothing itself,
+are the ones its caller frees for it too (Summaries.icall_guessed has the calls whose words the code does
+not say).
 
 The C runtime's x87 helpers (_CIacos and its kin) are known by their contract (CONTRACTS); a jump through
 the kernel's table returns for the function that makes it, as a jump to another function does, and so
@@ -95,6 +100,12 @@ def kernel_drops():
 # the registers)
 MODES = (("site", "pushed"), ("cdecl", "pushed"), ("pushed", "pushed_all"), ("pushed_all", "pushed_all"))
 PUSHED = -1     # a slot of the saved ones that holds something this function pushed, not a register
+SAVED_BY_CALLEE = (3, 5, 6, 7)      # EBX, EBP, ESI, EDI: the registers a function puts back as it found them
+# the instructions whose first operand, in memory, is read and not written (Scan.stack_touches)
+STACK_READS = frozenset((
+    "cmp", "test", "push", "call", "jmp", "bt", "fld", "fild", "fadd", "fsub", "fsubr", "fmul", "fdiv", "fdivr",
+    "fcom", "fcomp", "ficom", "ficomp", "fiadd", "fisub", "fisubr", "fimul", "fidiv", "fidivr", "fldcw", "fldenv",
+    "frstor", "mul", "imul", "div", "idiv"))
 
 
 class NotKnown(Exception):
@@ -121,8 +132,9 @@ class State:
     """ESP as (base, offset): base 0 the function's start, another the address of the "and esp" that
     aligned it (None: not known); the frame EBP holds, the same way; each register part's state; the
     slots holding a register as the caller left it {(base, offset): register}; the bytes pushed since the
-    last call, without the registers saved and with them (the arguments of the next call); the constants
-    pushed and the one EAX holds ({slot or "eax": value}: what _chkstk and __SEH_prolog are handed)."""
+    last call, without the registers saved and with them (what a call through a pointer may drop:
+    MODES); the constants pushed and the one EAX holds ({slot or "eax": value}: what _chkstk and
+    __SEH_prolog are handed)."""
     __slots__ = ("esp", "frame", "status", "saved", "pushed", "pushed_all", "constants")
 
     def __init__(self, esp, frame, status, saved, pushed, pushed_all, constants):
@@ -187,9 +199,10 @@ class Summaries:
         self.entries = sorted(program.functions)
         self.fragments = {}
         self.kernel = kernel_drops()
-        self.site_pushes = {}   # a call's return address -> (bytes pushed for it without the registers saved, with them)
-        self.icalls = {}        # a call through a pointer's address -> (what it drops, the registers it reads, words pushed)
-        self.icall_guessed = set()      # the ones of icalls whose words are the pushes before it, not what is dropped
+        self.icalls = {}        # a call through a pointer's address -> (what it drops, the registers it reads, its words)
+        self.icall_guessed = set()      # the ones of icalls whose words the code does not say (Scan.call_words)
+        self.site_words = {}    # a function followed -> {a call's return address: the words it hands, None if not said}
+        self.site_scans = {}    # a call's return address -> the functions followed through it
 
     def fragment(self, address):
         """Code no function's bounds hold (memmove's tails, past where the disassembler ends it), decoded
@@ -305,13 +318,39 @@ class Summaries:
             try:
                 scan = Scan(self, entry, mode)
                 found = scan.run()
+                self.site_words[entry] = scan.words
+                for return_address in scan.words:
+                    self.site_scans.setdefault(return_address, set()).add(entry)
+                for address, site in scan.icalls.items():
+                    # a call through a pointer that drops nothing itself: its words as the code says them,
+                    # or the ones icall_site took, which the decompiled C does not go by
+                    # (decompile.calls_problem)
+                    if site is not None and not site[0]:
+                        words = self.words_at(scan.instructions[address].next)
+                        if words is not None and words < scan.callee_reads(scan.instructions[address]):
+                            words = None
+                        if words is None:
+                            self.icall_guessed.add(address)
+                        else:
+                            self.icall_guessed.discard(address)
+                            scan.icalls[address] = (site[0], site[1], words)
                 self.icalls.update(scan.icalls)
                 return found
             except NotKnown as found:
                 problem = problem or found
                 if not getattr(found, "uneven", False):
                     break
+        self.site_words.pop(entry, None)
         return Summary(known=False, why=str(problem))
+
+    def words_at(self, return_address):
+        """The words of arguments the call that returns to 'return_address' hands (Scan.call_words), as
+        every function followed through it has them: its own, and the ones that run its code as theirs
+        (a piece the disassembler took for a function, reached by another's jump). None where one of
+        them does not say, or they differ."""
+        found = {self.site_words[entry][return_address] for entry in self.site_scans.get(return_address, ())
+                 if return_address in self.site_words.get(entry, ())}
+        return found.pop() if len(found) == 1 else None
 
 
 def cleaned_words(instructions, instruction):
@@ -337,6 +376,43 @@ def cleaned_words(instructions, instruction):
     return None
 
 
+def dropped_at_once(instructions, instruction):
+    """cleaned_words for a call of a function no Scan could follow (its summary is not known, so
+    Scan.call_words has nothing for it): the words it drops right after the call; None when it drops
+    none there, or goes on, before it moves ESP again, to write the word then at the top or take its
+    address (Scan.reused, by the instructions alone: an "add esp" that frees and makes room at once
+    stops short of the call's last word)."""
+    words = cleaned_words(instructions, instruction)
+    if words is None:
+        return None
+    following = instructions.get(instruction.next)
+    if following.mnemonic == "pop":
+        while following is not None and following.mnemonic == "pop" and following.operands[0].kind == "reg" \
+                and following.operands[0].reg == "ecx":
+            following = instructions.get(following.next)
+    else:
+        while not (following.mnemonic == "add" and following.operands[0].kind == "reg"
+                   and following.operands[0].reg == "esp"):
+            following = instructions.get(following.next)
+        following = instructions.get(following.next)
+    for _ in range(16):
+        if following is None or following.flow != dis.FLOW_NONE:
+            break
+        operands = following.operands
+        if operands and operands[0].kind == "reg" and operands[0].reg in ("esp", "ebp"):
+            break
+        if following.mnemonic == "mov" and len(operands) == 2 and operands[1].kind == "reg" and operands[1].reg == "esp":
+            return None
+        for position, operand in enumerate(operands):
+            if operand.kind == "mem" and operand.base == "esp" and operand.index is None and operand.disp == 0 \
+                    and (following.mnemonic == "lea" or (position == 0 and following.mnemonic not in STACK_READS)):
+                return None
+        if following.mnemonic in ("push", "pop", "pushfd", "popfd"):
+            break
+        following = instructions.get(following.next)
+    return words
+
+
 def uneven(text):
     """A NotKnown that a call through a pointer dropping other than assumed may cause."""
     problem = NotKnown(text)
@@ -359,15 +435,18 @@ class Scan:
         self.exits = []
         self.drops = set()
         self.icalls = {}
+        self.words = {}
 
     def run(self):
         start = State((0, 0), None, [ORIG] * 24, {}, 0, 0, {})
         states = {self.decoded.entry: start}
         work = [self.decoded.entry]
+        edges = {}
         while work:
             address = work.pop()
             state = states[address].copy()
-            for successor in self.step(self.instructions[address], state):
+            edges[address] = following = list(self.step(self.instructions[address], state))
+            for successor in following:
                 old = states.get(successor)
                 new = state.copy() if old is None else old.merged(state)
                 if old is None or not old.same(new):
@@ -375,6 +454,7 @@ class Scan:
                     work.append(successor)
         if len(self.drops) > 1:
             raise uneven("returns dropping different amounts")
+        self.words = self.call_words(states, edges)
         writes, always = set(), set(ALL_PARTS) if self.exits else set()
         for status in self.exits:
             for register, part in ALL_PARTS:
@@ -710,9 +790,10 @@ class Scan:
         function of the kernel's, where the functions a run saw it reach agree, or where its caller drops
         the arguments itself right after it; a guess (stdcall because the function comes out even that
         way) would put the C's frame where the original may not have it after the call. Its words: what it
-        drops, when it drops them; else what its caller drops after it ("add esp, N", "pop ecx"); else
-        what was pushed for it, with the registers the caller saved when the functions seen read more
-        (a register passed as it came, as decompile.site_count has it); nothing, when nothing was pushed."""
+        drops, when it drops them; else the words call_words says, which Summaries.scan puts in the
+        place of these: what its caller drops right after it ("add esp, N", "pop ecx"), else what was
+        pushed for it, with the registers the caller saved when the functions seen read more, nothing
+        when nothing was pushed (a count the decompiled C does not go by: Summaries.icall_guessed)."""
         seen = [self.summaries.found[target] for target in self.summaries.targets.get(instruction.address, ())
                 if target in self.summaries.found and self.summaries.found[target].known]
         operand = instruction.operands[0]
@@ -731,7 +812,6 @@ class Scan:
                 return None
         elif drops or cleaned is None and state.pushed_all != 0:
             return None
-        self.summaries.icall_guessed.discard(instruction.address)
         if drops:
             words = drops // 4
         elif cleaned is not None:
@@ -746,13 +826,275 @@ class Scan:
                           if pushed is not None and pushed // 4 >= needed), None)
             if words is None:
                 return None
-            # the pushes since the call before: a word pushed before that call is not among them
-            # (decompile.site_certain)
-            self.summaries.icall_guessed.add(instruction.address)
         return drops, reads, words
 
     def cleaned_words(self, instruction):
         return cleaned_words(self.instructions, instruction)
+
+    # ---- the words a call is handed, by what frees them ----
+
+    def call_words(self, states, edges):
+        """{a call's return address: the words of arguments it is handed, None where the code does not say
+        them}, for the calls of the function followed ('states': the state before each instruction;
+        'edges': the ones that may run after it). A call's words lie from where ESP stands at it up; the
+        function it calls may read any number of them (a variable argument list), so the count is the
+        caller's to say, and it says it where it frees them: the callee's own drop, or the first "add
+        esp, N" or "pop" after the call that takes ESP above the call's first word, whatever calls come
+        in between (freed_after: "push n; ...; call GetText; add esp, 8; push format; push buffer; call
+        sprintf; push 1; call SetSize; add esp, 0x10" frees sprintf's three with SetSize's one). Of the
+        words freed there the call's own are the ones below the first a call before it took (a call's
+        arguments lie together, and are its callee's to change: no later call is handed one, nor
+        anything above it; "push x; call f; push format; push buffer; call sprintf; add esp, 0xC" hands
+        sprintf two), and below the locals the function's start made room for (an "add esp" at the
+        function's end frees those with the arguments). The words a call took, for this: the ones its
+        callee reads itself (those of a variable list above them may be a later call's, pushed early,
+        when the callee reads none: both readings stand, and each call is handed the most it may be,
+        a word more than a callee reads being one it never looks at). A word written or its address
+        taken is no longer the call's that took it. None where ESP is not known at the call, the ways
+        on from it free different amounts, something other than an "add esp" or a "pop" frees its first
+        word (a frame put back), or the words left are used again (reused)."""
+        entry = self.decoded.entry
+        level, spare = self.locals_level(states, edges)
+        freed = {}
+        for address in states:
+            if self.instructions[address].flow == dis.FLOW_CALL:
+                freed[address] = self.freed_after(address, states, edges, level, spare)
+        found = {}
+        taken = {entry: frozenset()}
+        work = [entry]
+        while work:
+            address = work.pop()
+            held = taken[address]
+            instruction = self.instructions[address]
+            state = states[address]
+            if instruction.flow == dis.FLOW_CALL and state.esp is None:
+                found[instruction.next] = None
+            elif instruction.flow == dis.FLOW_CALL:
+                base, offset = state.esp
+                words = freed.get(address)
+                if words is not None:
+                    limit = words
+                    if base == 0:
+                        limit = min(limit, max(-offset // 4, 0))
+                    if level is not None and level[0] == base and level[1] >= offset:
+                        limit = min(limit, (level[1] - offset) // 4)
+                    words = next((n for n in range(limit) if (base, offset + 4 * n) in held), limit)
+                found[instruction.next] = words
+                reads = self.callee_reads(instruction)
+                if reads:
+                    held = held | {(base, offset + 4 * n) for n in range(reads)}
+            elif held:
+                for place, size, how in self.stack_touches(instruction, state):
+                    held = frozenset(word for word in held if word[0] != place[0] or word[1] + 4 <= place[1]
+                                     or (how == "write" and word[1] >= place[1] + size))
+            for successor in edges.get(address, ()):
+                after = states[successor].esp
+                left = frozenset(word for word in held if after is not None and word[0] == after[0]
+                                 and word[1] >= after[1]) if held else held
+                old = taken.get(successor)
+                new = left if old is None else old & left
+                if old is None or new != old:
+                    taken[successor] = new
+                    work.append(successor)
+        return found
+
+    def callee_reads(self, instruction):
+        """The words of arguments the function a call reaches reads itself: its summary's; for a call
+        through a pointer, the most of the functions a run saw it reach, none when they are not known."""
+        if instruction.targets:
+            summary = self.summaries.found.get(instruction.targets[0])
+            return summary.arguments if summary is not None and summary.known else 0
+        seen = [self.summaries.found.get(target) for target in self.summaries.targets.get(instruction.address, ())]
+        if seen and all(summary is not None and summary.known for summary in seen):
+            return max(summary.arguments for summary in seen)
+        return 0
+
+    def stack_place(self, state, operand):
+        """Where on the stack a memory operand lies, as (base, offset): through ESP, or through EBP as a
+        frame. None for any other, and for one with an index (an array among the locals)."""
+        if operand.kind != "mem" or operand.segment == "fs" or operand.index is not None:
+            return None
+        if operand.base == "esp":
+            return moved(state.esp, signed(operand.disp))
+        if operand.base == "ebp" and state.frame is not None:
+            return moved(state.frame, signed(operand.disp))
+        return None
+
+    def stack_touches(self, instruction, state):
+        """The places on the stack an instruction writes or takes the address of: [(place, bytes,
+        "write" or "address")]. "mov ecx, esp" and "lea edi, [esp + 8]" take an address, through which
+        any of the words from it up may be written."""
+        m, operands = instruction.mnemonic, instruction.operands
+        if not operands:
+            return []
+        if operands[0].kind == "reg" and operands[0].reg in ("esp", "ebp"):
+            return []       # ESP moved, or a frame set up: what goes through the frame is followed as such
+        if m == "lea":
+            place = self.stack_place(state, operands[1])
+            return [(place, 0, "address")] if place is not None else []
+        if m == "mov" and len(operands) == 2 and operands[1].kind == "reg" and operands[1].reg == "esp":
+            return [(state.esp, 0, "address")] if state.esp is not None else []
+        if operands[0].kind == "mem" and m not in STACK_READS:
+            place = self.stack_place(state, operands[0])
+            return [(place, max(operands[0].bits // 8, 1), "write")] if place is not None else []
+        return []
+
+    def locals_level(self, states, edges):
+        """(where ESP stands once the function's start has made room for its locals, the words "push
+        ecx" made at its start). The first: after the first "sub esp, N" (or _chkstk's and
+        __SEH_prolog's doing), with nothing before it but pushes, the frame's setting up and registers
+        loaded, and nothing taking ESP above it again but what leaves the function (frees_at_end: room
+        made at the start for an argument filled in place is freed before the function goes on); the
+        words from there up are no call's arguments. None where the function starts otherwise. The
+        second may be locals too (a word's room made by pushing ECX) or arguments pushed early: no
+        count goes by them."""
+        at = self.decoded.entry
+        spare = set()
+        level = None
+        for _ in range(24):
+            instruction = self.instructions.get(at)
+            if instruction is None or at not in states:
+                break
+            m, operands = instruction.mnemonic, instruction.operands
+            following = states.get(instruction.next)
+            if m == "sub" and operands[0].kind == "reg" and operands[0].reg == "esp" and operands[1].kind == "imm":
+                level = following.esp if following is not None else None
+                break
+            if instruction.flow == dis.FLOW_CALL:
+                helper = instruction.targets and instruction.targets[0] in self.program.functions and \
+                    self.program.functions[instruction.targets[0]][1] in ("crt_chkstk", "crt_SEH_prolog")
+                level = following.esp if helper and following is not None else None
+                break
+            if instruction.flow != dis.FLOW_NONE:
+                break
+            starts = m == "push" or (m in ("mov", "movzx", "movsx", "xor", "lea") and operands[0].kind == "reg") \
+                or (m == "and" and operands[0].kind == "reg" and operands[0].reg == "esp") \
+                or (m == "mov" and any(operand.kind == "mem" and operand.segment == "fs" for operand in operands))
+            if not starts:
+                break
+            if m == "push" and operands[0].kind == "reg" and operands[0].reg == "ecx" \
+                    and following is not None and following.esp is not None:
+                spare.add(following.esp)
+            at = instruction.next
+        if level is not None and not self.frees_at_end(level, states, edges):
+            level = None
+        return level, spare
+
+    def frees_at_end(self, level, states, edges):
+        """Whether ESP goes above 'level' only where the function leaves: after the instruction that
+        takes it there, nothing but registers popped or set, ESP moved up, and the return or the jump
+        out. False too where ESP is lost."""
+        for address, state in states.items():
+            if state.esp is None:
+                return False
+            if state.esp[0] != level[0] or state.esp[1] > level[1]:
+                continue
+            for successor in edges.get(address, ()):
+                after = states[successor].esp
+                if after is None:
+                    return False
+                if after[0] != level[0] or after[1] <= level[1]:
+                    continue
+                at = successor
+                for _ in range(12):
+                    instruction = self.instructions[at]
+                    following = edges.get(at, ())
+                    if not following and instruction.flow in (dis.FLOW_RETURN, dis.FLOW_JUMP):
+                        break
+                    operands = instruction.operands
+                    leaves = instruction.flow == dis.FLOW_NONE and len(following) == 1 and operands \
+                        and operands[0].kind == "reg" and instruction.mnemonic in ("pop", "add", "mov", "xor", "lea")
+                    if not leaves:
+                        return False
+                    at = following[0]
+                else:
+                    return False
+        return True
+
+    def freed_after(self, call, states, edges, level, spare):
+        """The words from where ESP stands at 'call' up that the instruction which frees the first of
+        them frees with it, on every way on from the call: the callee itself (what it drops), an "add
+        esp, N", or "pop" (as many as are popped in a row into the one register, "pop ecx; pop ecx";
+        none when it puts back a register this function saved there, EBX, EBP, ESI or EDI: a saved
+        register lay at the top, so the call was handed no word). None when the ways differ, ESP is lost
+        on one, anything else frees it, or the word left at the top is then used again (reused)."""
+        start = states[call].esp
+        if start is None:
+            return None
+        found = set()
+        seen = {call}
+        work = [call]
+        while work:
+            address = work.pop()
+            for successor in edges.get(address, ()):
+                after = states[successor].esp
+                if after is None or after[0] != start[0]:
+                    return None
+                if after[1] <= start[1]:
+                    if successor not in seen:
+                        seen.add(successor)
+                        work.append(successor)
+                    continue
+                instruction = self.instructions[address]
+                if address == call:
+                    found.add((after[1] - start[1]) // 4)
+                    continue
+                if instruction.mnemonic == "add" and instruction.operands[0].kind == "reg" \
+                        and instruction.operands[0].reg == "esp" and instruction.operands[1].kind == "imm":
+                    words = (after[1] - start[1]) // 4
+                elif instruction.mnemonic == "pop" and instruction.operands[0].kind == "reg" \
+                        and instruction.operands[0].bits == 32 and instruction.operands[0].reg in PARTS_OF:
+                    register = PARTS_OF[instruction.operands[0].reg][0]
+                    if register in SAVED_BY_CALLEE and states[address].saved.get(start) == register:
+                        found.add(0)
+                        continue
+                    words = 1
+                    following = self.instructions.get(instruction.next)
+                    while following is not None and following.mnemonic == "pop" \
+                            and following.operands[0].kind == "reg" \
+                            and following.operands[0].reg == instruction.operands[0].reg \
+                            and edges.get(following.address) == [following.next] and register not in SAVED_BY_CALLEE:
+                        words += 1
+                        successor = following.next
+                        following = self.instructions.get(following.next)
+                else:
+                    return None
+                if self.reused((start[0], start[1] + 4 * words), successor, states, edges, level, spare):
+                    return None
+                found.add(words)
+        return found.pop() if len(found) == 1 else None
+
+    def reused(self, word, address, states, edges, level, spare):
+        """Whether the code from 'address' on, up to the next call on each way, writes 'word' of the stack
+        or takes its address: the word left at the top by the instruction that freed a call's words.
+        The compiler makes one "add esp" of the freeing of the words pushed and the making of room for
+        an argument it then fills in place (a structure handed whole, a double): "add esp, 0x20" for
+        0x30 freed and 0x10 made, then "mov ecx, esp; mov [ecx], edx..."; the words it frees then stop
+        short of the call's last. Not asked of a local (from the function's level up, or a word its
+        start made by pushing ECX), which the code writes as it likes."""
+        if word in spare or (level is not None and level[0] == word[0] and word[1] >= level[1]) \
+                or (word[0] == 0 and word[1] >= 0):
+            return False
+        seen = {address}
+        work = [address]
+        while work:
+            at = work.pop()
+            state = states[at]
+            if state.esp is None:
+                return True
+            if state.esp[0] != word[0] or state.esp[1] > word[1]:
+                continue
+            instruction = self.instructions[at]
+            if instruction.flow == dis.FLOW_CALL:
+                continue
+            for place, size, how in self.stack_touches(instruction, state):
+                if place[0] == word[0] and place[1] <= word[1] and (how == "address" or word[1] < place[1] + size):
+                    return True
+            for successor in edges.get(at, ()):
+                if successor not in seen:
+                    seen.add(successor)
+                    work.append(successor)
+        return False
 
     def pointer_jump(self, instruction, state):
         """A jump through a pointer that is not a table's (krnl_DbgPrint: the kernel's DbgPrint, which takes
@@ -875,10 +1217,6 @@ class Scan:
         return True
 
     def call(self, instruction, state):
-        # what was pushed for the call, without and with the registers saved (decompile.site_count)
-        pushed = (state.pushed, state.pushed_all)
-        known = self.summaries.site_pushes.get(instruction.next, pushed)
-        self.summaries.site_pushes[instruction.next] = pushed if known == pushed else (None, None)
         if self.frame_helper(instruction, state):
             return self.successors(instruction, state)
         if instruction.targets:

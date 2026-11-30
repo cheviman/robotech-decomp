@@ -2,7 +2,7 @@
 Name:        decompile.py
 Description: the game's functions decompiled to C by arcade-decomp's decompiler (tools/core) through the
              x86 frontend (tools/x86)
-Version:     0.4.0
+Version:     0.4.1
 Created:     26-10-2026
 Modified:    29-11-2026
 Author:      Sebastian Toyos
@@ -119,7 +119,7 @@ def check():
 def certain_icalls(program, summaries):
     """The calls through a pointer of the game's code whose drop is certain, from the summaries of the
     functions that make them (recompiled.py): {the call's address: (what it drops, the registers it reads,
-    the words pushed for it)}."""
+    the words it is handed)}."""
     summaries.compute([entry for entry in game_entries(program)
                        if any(instruction.flow == disassembler.FLOW_CALL and not instruction.targets
                               for instruction in program.function(entry).instructions.values())])
@@ -251,65 +251,53 @@ def call_targets_seen():
 
 def site_count(program, caller, return_address, summary):
     """How many words a call hands a function that counts its arguments by its callers (escapes): what the
-    callee drops itself; else what the caller drops right after it ("add esp, N" before the next call or
-    jump, or "pop ecx" a word at a time), more than its own when it drops an earlier call's with them;
-    else what recompiled.py saw pushed for it since the call before, the registers the caller saved
-    too, which may be arguments (a register passed as it came: "push esi; push 0x10" for a function
-    of the kind vcSceneObjectGet jumps to). A word more than the callee reads is one it never looks
-    at; one fewer, one it reads from elsewhere (the pushes without the registers saved, counted first,
-    made ambush_hills go its own way from frame 2880). Never fewer than the callee reads itself; None
-    when nothing says."""
+    callee drops itself; else what the caller frees for it (recompiled.Scan.call_words: the first "add
+    esp, N" or "pop" after the call that frees the call's first word, whatever calls come in between,
+    less the words calls before it took); for a call from a function recompiled.py could not follow, the
+    words it drops at once after the call (recompiled.dropped_at_once). None when the code does not
+    say, or says fewer than the callee reads itself: nothing is guessed. (The words pushed since the
+    call before were the count where no "add esp" followed the call at once, until 29-11-2026: they
+    left out a word pushed before an earlier call, as the number in "push n; push 0x342; call
+    StringTableGet; push eax; call vcStringManagerGetText; add esp, 8; push eax; push buffer; call
+    crt_sprintf", and "CHAPTER %d" read its number from the buffer; they took a register saved for
+    an argument; and the "add esp" right after a call, taken whole, handed the words of the calls
+    before it too: vcObjectGet twelve words for its two.)"""
     if summary.drops:
         return summary.drops // 4
-    words = cleaned_after(program, caller, return_address)
-    if words is None:
-        pushed, pushed_all = SITE_PUSHES.get(return_address, (None, None))
-        pushed = pushed_all if pushed_all is not None else pushed
-        words = pushed // 4 if pushed is not None else None
-    return max(words, summary.arguments) if words else None
+    summaries = SCANNED[0]
+    words = summaries.words_at(return_address)
+    if words is None and caller not in summaries.site_words:
+        instructions = program.function(caller).instructions
+        call = next((instruction for instruction in instructions.values()
+                     if instruction.next == return_address and instruction.flow == disassembler.FLOW_CALL), None)
+        words = recompiled.dropped_at_once(instructions, call) if call is not None else None
+    return words if words is not None and words >= summary.arguments else None
 
 
-def cleaned_after(program, caller, return_address):
-    """The words 'caller' drops right after its call that returns to 'return_address'
-    (recompiled.cleaned_words); None when it drops none there."""
-    instructions = program.function(caller).instructions
-    call = next((instruction for instruction in instructions.values()
-                 if instruction.next == return_address and instruction.flow == disassembler.FLOW_CALL), None)
-    return recompiled.cleaned_words(instructions, call) if call is not None else None
-
-
-def site_certain(program, caller, return_address, summary):
-    """Whether site_count's words for a call are what the code says, the callee's own drop or the caller's
-    right after the call, and not the pushes since the call before: those leave out a word pushed
-    before an earlier call (ChapterLoadingScreenDraw's "push eax" of the chapter's number, then
-    StringTableGet and vcStringManagerGetText with their own arguments, then the format and the buffer
-    and crt_sprintf, whose three words go with vcTextSetSize's in one "add esp, 0x10": two words
-    counted, and "CHAPTER %d" read its number from the buffer above them)."""
-    return bool(summary.drops) or bool(cleaned_after(program, caller, return_address))
-
-
-def frame_calls_problem(program, summaries, f, entry):
-    """Why a function with a guest frame (arguments.guest_frame) cannot hand one of its calls its
-    arguments as values; None if it can. With all its stack in memory, as it was, a callee that counts
-    its arguments by its callers (crt_sprintf, GameObjectSendMessage) found them all where the original
-    pushed them, whatever their number; as slots it gets the words site_count says, which have to be
-    certain (site_certain), and a call through a pointer the words its callee drops or the caller
-    drops after it (recompiled.Summaries.icall_guessed has the others)."""
+def calls_problem(program, summaries, f, entry):
+    """Why a function whose stack is in slots (all of it, or all but a guest frame) cannot hand one of
+    its calls its arguments as values; None if it can. A callee that counts its arguments by its callers
+    (crt_sprintf, GameObjectSendMessage) gets the words site_count says, and a call through a pointer
+    that drops nothing the words recompiled.Scan.call_words says: where the code says neither
+    (Summaries.icall_guessed has those calls through a pointer), nothing else is taken for them. With
+    all its stack in memory the callee finds them where the original pushed them, whatever their
+    number."""
     for block in f.blocks.values():
         for statement in block.statements:
             if not isinstance(statement, ir.Call):
                 continue
             if statement.target is None:
                 if statement.address is not None and statement.origin in summaries.icall_guessed:
-                    return "calls through a pointer with the words pushed for it a guess"
+                    return "calls through a pointer, the words it hands not known"
                 continue
             callee = summaries.found.get(statement.target)
-            if callee is not None and callee.escapes and not site_certain(program, entry, statement.return_address, callee):
-                return "calls a function that counts its arguments by its callers, its count a guess"
+            if callee is not None and callee.escapes \
+                    and site_count(program, entry, statement.return_address, callee) is None:
+                return "calls a function that counts its arguments by its callers, with no count"
     return None
 
 
-SITE_PUSHES = {}    # return address of a call -> recompiled.Summaries.site_pushes of the call (analyse)
+SCANNED = [None]    # the recompiled.Summaries of the analysis under way (analyse)
 
 
 def escaping_calls(program, built, summaries):
@@ -341,7 +329,7 @@ def calls_count(program, summaries, entry, summary):
     callers = [caller for caller in program.callers.get(entry, ())]
     if not callers or any(caller not in program.functions for caller in callers):
         return None
-    summaries.compute(callers)      # what was pushed for each call (SITE_PUSHES)
+    summaries.compute(callers)      # the words each call hands (Summaries.words_at)
     words = summary.arguments
     for caller in callers:
         for instruction in program.function(caller).instructions.values():
@@ -558,8 +546,7 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
     skip, subject = (alone | refused, of_subject) if for_build else (frozenset(), None)
     summaries = recompiled.Summaries(program, call_targets_seen(),
                                      lambda entry: of_subject(entry).startswith(("xdk/d3d8", "xdk/dsound")))
-    SITE_PUSHES.clear()
-    summaries.site_pushes = SITE_PUSHES
+    SCANNED[0] = summaries
     builder = function.Builder(program)
     icalls = certain_icalls(program, summaries)
     chosen = None
@@ -610,8 +597,8 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
                              for target, address in found if target not in built]
                 problems += [outside_problem(program, builder, entry, target, None, summaries.found.get(target), True, memory)
                              for target in tails if target not in built]
-                if not any(problems) and getattr(built[entry], "guest_frame", None) is not None:
-                    problems.append(frame_calls_problem(program, summaries, built[entry], entry))
+                if not any(problems) and not memory:
+                    problems.append(calls_problem(program, summaries, built[entry], entry))
                 if any(problems) and getattr(built[entry], "guest_frame", None) is not None:
                     # a call its slots cannot hand the arguments of (a function that counts them by its
                     # callers, with no count): its stack in memory whole, as before, where they are
@@ -630,7 +617,7 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
                 for statement in block.statements:
                     if isinstance(statement, ir.Call) and statement.target is None and statement.address is not None:
                         # a call through a pointer, a target of its own: the convention of code the compiler
-                        # cannot see (recompiled.py), its arguments the words pushed for it
+                        # cannot see (recompiled.py), its arguments the words it is handed
                         drops, reads, words = icalls[statement.origin]
                         alias = SITES + len(aliases) + len(indirect)
                         indirect[alias] = statement.origin
