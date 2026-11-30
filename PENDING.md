@@ -2149,8 +2149,8 @@ the port fixes them behind a setting that is on by default.
     four of its `param` lines name a parameter the branch's signatures do not take (FlareWeapon_StateMachine,
     MissileDriftUpdate and VectorAngleLessThan's arg0, vcGeometryTrail_InUse's arg1); the lines are left.
     **Before the merge**: tools/core's change is a commit now, `bc72a2f` on `59b4f57` (branch
-    `stack-frame-addresses` in that worktree's submodule, not pushed), and the merge's gitlink points to
-    it: it has to be pushed to arcade-decomp first (the notes say from where). **Seen on the way**: a
+    `stack-frame-addresses`, pushed to arcade-decomp on 30-11-2026 on Sebas's word; not in its `main`), and
+    the merge's gitlink points to it: whether it goes into arcade-decomp's `main` is left to decide. **Seen on the way**: a
     `pipeline.py` from `disasm` with today's xboxrecomp (v0.17.0) gives another disassembly than the
     project's of 26-10 (6,588 functions for 6,590, other ends), and with it 4,383 functions and 251 whole
     stacks; that build passed `verify_c.py` and the nine scenarios too, and is not the one measured.
