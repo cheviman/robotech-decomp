@@ -81,6 +81,8 @@ set(GAME_SOURCES
     src/dsound_bridge.c
     src/sound_mixer.c
     src/clock_bridge.c
+    # the port's fixes of the game's own bugs, each behind a setting
+    src/port_fixes.c
     # Add game-specific sources here, e.g.:
     # src/asset_loader.c
     # src/custom_renderer.c

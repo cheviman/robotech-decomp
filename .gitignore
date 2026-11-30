@@ -30,3 +30,6 @@ __pycache__/
 
 # Drafts that stay on this machine (posts, notes)
 local/
+
+# The assets extracted from the game (tools/assets/)
+/assets/
