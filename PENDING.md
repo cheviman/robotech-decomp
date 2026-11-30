@@ -2207,12 +2207,8 @@ None waiting. The ones fixed are in `src/port_fixes.c`, each with its setting an
   PlayerPadCheck). It is the third step of `decompile.site_count`, the words pushed since the call before: a
   guess. The C at 064b004 and this block's have it (PlayerPadCheck's since b85498d), and no scenario shows
   that text. Fixed on the stack branch (e67bee2 the tools, 50b26c6 the generated C; below), not here.
-  Next: the two branches, one at a time, nothing to be merged without Sebas's word (the two change
-  `tools/decompile.py`; each to be tried with this block in one build, with its scenarios). Their sessions
-  were archived on 29-11-2026. The branches are local, not pushed; what they had in no commit is in
-  `build/sessions16/branches/` (not in git): `stack/` has the notes, the tables and tools/core's patch
-  (`stack_core.patch`), `handles/` the notes (`typing/notes.md`) and all its changes as a patch on
-  `6ba3864` (`uncommitted_on_6ba3864.patch`, checked to give the same files back).
+  The two branches that followed, one at a time, are both in main since 30-11-2026 (below); their notes
+  are in `build/sessions16/branches/` (not in git): `stack/` and `handles/`.
   - `claude/stack-lift-b609b6`, the count of a call's words (29-11-2026): what the callee drops, else what
     the first `add esp` or `pop` that frees the call's first word frees, less the words of the calls before
     it and the locals (`recompiled.Scan.call_words`); where the code does not say, the stack in memory
@@ -2299,9 +2295,20 @@ None waiting. The ones fixed are in `src/port_fixes.c`, each with its setting an
     function's place. With that, the build on this branch with main in it writes the committed C byte
     for byte (4,380 functions) and `pipeline.py names` goes through, `hand` too. cmake, `verify_c.py` and
     the scenarios above ran on that same C, before this fix was committed.
-  - `claude/handle-typing-1dacc1`, the handles and the calls' results by structure (the memory report's #9;
-    its notes have the commands): tools written, 234 lines applied, only its base (`6ba3864`) committed, the
-    rest in that patch. Left: the build with its lines, the checks and the scenarios.
+  - The handles and the calls' results by structure (the memory report's #9; the lane paused on 29-11-2026
+    as `claude/handle-typing-1dacc1`), **in main since 30-11-2026** (Sebas: everything closed, as on a
+    Friday). Its tools (`tools/typed_values.py`, `Typing`'s hooks in `decompile.py`, `symbols.py`, the
+    checks) and its 234 lines of symbols.txt went onto the main of the day with no conflict, the x86
+    frontend already in console-decomp. symbols.txt says what a handle resolves to (`param`, `field`,
+    `var` ... `@STRUCT`: the object GameObjectFromHandle and GameObjectLastObject give for it) and what a
+    call hands back (`ret` lines), and the typing follows both: 144 handle parameters, 203 handle fields,
+    11 words of handle variables, 27 `ret` lines, 0 refused. 4,380 functions, 355 of them changed.
+    Measured (`noise_report.py`, saved): memory at a computed address 53,938 to 51,861, registers 179,445
+    to 179,389; up, the floats as bits 6,483 to 6,849 (all 366 are `X_BITS`, float fields now typed) and
+    the named places no field names 1,148 to 1,166 (the 18 not looked at one by one). Checked with the
+    libraries' commit (`b08b3e6`) in: `check_symbols.py` 0 told, `verify_c.py` 209 vectors and 0
+    different, the eleven scenarios, every frame and file as the reference. Not done: the lane's audit of
+    its C function by function (`build/sessions16/branches/handles/typing/audit.py`).
 - **The Xbox's memory left behind as the functions are decompiled** (28-10-2026, Sebas): the game keeps
   its state in a copy of the Xbox's 64 MB, its pointers 32-bit addresses into it and its variables at
   fixed places, read through `MEM32` and `symbols.h`'s accessors; in readable C that is noise like the
