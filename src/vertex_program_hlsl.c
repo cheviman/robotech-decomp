@@ -25,9 +25,10 @@
  *    The end of the shader is the rest of the bridge's CPU path: the program's oPos through the viewport
  *    (the epilogue every XDK program ends in left x, y, z divided by w, with c-38 and c-37 at 1 and 0),
  *    the colours clamped and stored as bytes, the fog in the specular's alpha, the coordinate sets of a
- *    linear texture divided by its size; and then what the layer's vertex shader does with such a
- *    pre-transformed vertex (src/d3d/d3d8_shaders.c, its FLAG_PRETRANSFORMED branch, written the same),
- *    into the layer's own VS_OUT, which its pixel shader reads.
+ *    linear texture divided by its size; then where the backend hands such a pre-transformed vertex to
+ *    the layer (video_d3d11.c, placed) and what the layer's vertex shader does with it
+ *    (src/d3d/d3d8_shaders.c, its FLAG_PRETRANSFORMED branch, written the same), into the layer's own
+ *    VS_OUT, which its pixel shader reads.
  */
 #include "vertex_program_hlsl.h"
 
@@ -143,8 +144,8 @@ static const char s_head[] =
     "    return float4(1.0, nl, s.x > 0.0 ? (p == 0.0 ? 1.0 : pow(nh, p)) : 0.0, 1.0);\n"
     "}\n"
     "\n"
-    "/* The bridge's CPU path from here (vprog_transform, vprog_color, bridge_vertices), then the layer's\n"
-    " * vertex shader for a pre-transformed vertex. */\n"
+    "/* The bridge's CPU path from here (vprog_transform, vprog_color, bridge_vertices), the backend's\n"
+    " * placed, then the layer's vertex shader for a pre-transformed vertex. */\n"
     "float4 stored_colour(float4 c)\n"
     "{\n"
     "    precise float4 b = floor(saturate(c) * 255.0 + 0.5);\n"
@@ -154,8 +155,8 @@ static const char s_head[] =
     "{\n"
     "    VS_OUT o;\n"
     "    precise float w = p.w;\n"
-    "    precise float x = (viewport.x + (p.x + 1.0) * 0.5 * viewport.z) * depth.z;\n"
-    "    precise float y = (viewport.y + (1.0 - p.y) * 0.5 * viewport.w) * depth.w;\n"
+    "    precise float x = (viewport.x + (p.x + 1.0) * 0.5 * viewport.z - viewport.x) * depth.z;\n"
+    "    precise float y = (viewport.y + (1.0 - p.y) * 0.5 * viewport.w - viewport.y) * depth.w;\n"
     "    precise float z = depth.x + p.z * (depth.y - depth.x);\n"
     "    precise float rhw = w != 0.0 ? 1.0 / w : 1.0;\n"
     "    precise float2 set[4] = { t0.xy, t1.xy, t2.xy, t3.xy };\n"

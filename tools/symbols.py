@@ -1,9 +1,9 @@
 """
 Name:        symbols.py
 Description: symbols/symbols.txt, the one place the names, descriptions and files of the C live
-Version:     0.5.0
+Version:     0.5.1
 Created:     25-10-2026
-Modified:    11-11-2026
+Modified:    30-11-2026
 Author:      Sebastian Toyos
 
 symbols/symbols.txt holds, by address, every name the C gets (functions and
@@ -69,10 +69,10 @@ The name sections come from symbols/lib_matches.json (tools/console/xbox/tools/m
 symbols/xdk_symbols.json (XbSymbolDatabase), symbols/classes.json
 (tools/find_classes.py) and symbols/registries.json (tools/find_registries.py)
 with the type lines. A name the host's toolchain also defines -- the
-toolkit's runtime, or the names xboxrecomp's recompiler reserves (C keywords,
-the C runtime, Win32 exports; its lifter's _FUNC_RESERVED_IDENT) -- takes its
-library's prefix here (xapi_CreateThread), so the recompiler never adds an
-address to it.
+toolkit's runtime, the names xboxrecomp's recompiler reserves (C keywords,
+the C runtime, Win32 exports; its lifter's _FUNC_RESERVED_IDENT), or Windows'
+XInput (HOST_NAMES) -- takes its library's prefix here (xapi_CreateThread), so
+the recompiler never adds an address to it, nor the link its code.
 """
 import argparse
 import collections
@@ -379,8 +379,16 @@ def line(addr, kind, name, note=""):
 
 # ── merge: the tools' names ─────────────────────────────────
 
+# Windows' XInput, which the toolkit's input layer calls. Those names are in neither of the places
+# toolkit_clashes looks (but for XInputGetState's, which the runtime defines for the systems without it),
+# and XAPI has entries of the same names: one that kept its name would be what the layer's calls reach.
+HOST_NAMES = frozenset({"XInputEnable", "XInputGetAudioDeviceIds", "XInputGetBatteryInformation",
+                        "XInputGetCapabilities", "XInputGetDSoundAudioDeviceGuids", "XInputGetKeystroke",
+                        "XInputGetState", "XInputSetState"})
+
+
 def toolkit_clashes(toolkit, names):
-    """Names the toolkit's runtime defines or its recompiler reserves."""
+    """Names the toolkit's runtime defines, its recompiler reserves or it calls of the host's (HOST_NAMES)."""
     found = set()
     pats = {n: re.compile(r"^[A-Za-z_][\w \*]*\b" + re.escape(n) + r"\s*\(", re.M) for n in names}
     for p in glob.glob(os.path.join(toolkit, "src", "**", "*.[ch]"), recursive=True):
@@ -390,7 +398,7 @@ def toolkit_clashes(toolkit, names):
                 found.add(n)
     sys.path.insert(0, toolkit)
     from tools.recomp.lifter import _FUNC_RESERVED_IDENT
-    return found | (set(names) & _FUNC_RESERVED_IDENT)
+    return found | (set(names) & (_FUNC_RESERVED_IDENT | HOST_NAMES))
 
 
 def merge(toolkit):

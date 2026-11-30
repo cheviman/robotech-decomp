@@ -131,7 +131,6 @@ static uint32_t s_stream_va, s_stream_stride, s_base_vertex;
 static struct {
     uint32_t va, stride;
 } s_streams[16];                       /* SetStreamSource's, every stream */
-static VideoViewport s_viewport;        /* SetViewport's, for vertex programs */
 static struct Vprog *s_vprog;          /* the vertex program selected; NULL: the FVF */
 static unsigned s_vp_draws, s_vp_failed;
 static struct Vprog *vprog_find(uint32_t handle);
@@ -193,12 +192,30 @@ int d3d11_BridgeOn(void)
 static void bridge_follow_target(void);
 static void bridge_bind(uint32_t stage);
 
+/* The size of what the game draws to: the screen's for the back buffer, which is wider than the screen
+ * while it is antialiased; a texture's level's own. */
+static void target_size(uint32_t *width, uint32_t *height)
+{
+    *width = s_screen_width;
+    *height = s_screen_height;
+    if (s_render_target && s_render_target != s_back_buffer)
+        d3dres_Extent(guest32(s_render_target + XB_RES_FORMAT), guest32(s_render_target + XB_RES_SIZE),
+                      width, height);
+}
+
 /* What D3DDevice_Clear(Count, pRects, Flags, Color, Z, Stencil) clears, the console's flags turned
- * into the interface's. */
+ * into the interface's. As the XDK's does (0x001576D0), each rectangle is cut to the device's viewport
+ * and left out when nothing of it remains, and with no rectangles the viewport is the one there is. */
 static void bridge_clear(uint32_t count, uint32_t rects_va, uint32_t xflags, uint32_t color, uint32_t zbits,
                          uint32_t stencil)
 {
-    uint32_t flags = 0;
+    /* a rectangle is four 32-bit integers on both sides */
+    const VideoRect *rects = (const VideoRect *)guest_ptr(rects_va);
+    const int32_t left = (int32_t)s_device_viewport.x, top = (int32_t)s_device_viewport.y;
+    const int32_t right = left + (int32_t)s_device_viewport.width;
+    const int32_t bottom = top + (int32_t)s_device_viewport.height;
+    VideoRect part = { left, top, right, bottom };
+    uint32_t flags = 0, width, height, i = 0;
     float z;
 
     if (!video_Ready())
@@ -211,8 +228,22 @@ static void bridge_clear(uint32_t count, uint32_t rects_va, uint32_t xflags, uin
     if (xflags & XB_CLEAR_STENCIL)
         flags |= VIDEO_CLEAR_STENCIL;
     memcpy(&z, &zbits, 4);
-    /* a rectangle is four 32-bit integers on both sides */
-    video_Clear(count, (const VideoRect *)guest_ptr(rects_va), flags, color, z, stencil);
+    target_size(&width, &height);
+    do {
+        if (count) {
+            part = rects[i];
+            part.x1 = part.x1 > left ? part.x1 : left;
+            part.y1 = part.y1 > top ? part.y1 : top;
+            part.x2 = part.x2 < right ? part.x2 : right;
+            part.y2 = part.y2 < bottom ? part.y2 : bottom;
+        }
+        if (part.x1 >= part.x2 || part.y1 >= part.y2)
+            continue;
+        if (!part.x1 && !part.y1 && part.x2 == (int32_t)width && part.y2 == (int32_t)height)
+            video_Clear(0, NULL, flags, color, z, stencil);
+        else
+            video_Clear(1, &part, flags, color, z, stencil);
+    } while (++i < count);
     s_clears++;
 }
 
@@ -789,17 +820,15 @@ static void bridge_set_transform(uint32_t state, const float *m)
     video_SetTransform(pc, m);
 }
 
-/* What D3DDevice_SetViewport(pViewport) sets: the same six fields on both sides. The device also keeps
- * the viewport cut to what it is on (the screen's size for the back buffer, which is wider than the
- * screen while it is antialiased; a texture's level's own), and that copy is the one Swap and the
- * multisample states set again. */
+/* What D3DDevice_SetViewport(pViewport) sets: the same six fields on both sides, cut to what it is on (the
+ * screen's size for the back buffer, which is wider than the screen while it is antialiased; a texture's
+ * level's own). The XDK keeps that one alone (0x00156200): it places what is drawn, it is the part of the
+ * target that is drawn on, and the one Swap and the multisample states set again. */
 static void bridge_set_viewport(const VideoViewport *vp)
 {
-    uint32_t width = s_screen_width, height = s_screen_height, right, bottom;
+    uint32_t width, height, right, bottom;
 
-    if (s_render_target && s_render_target != s_back_buffer)
-        d3dres_Extent(guest32(s_render_target + XB_RES_FORMAT), guest32(s_render_target + XB_RES_SIZE),
-                      &width, &height);
+    target_size(&width, &height);
     right = vp->x + vp->width;
     bottom = vp->y + vp->height;
     if (right >= width)
@@ -807,12 +836,10 @@ static void bridge_set_viewport(const VideoViewport *vp)
     if (bottom >= height)
         bottom = height;
     s_device_viewport = *vp;
-    s_device_viewport.width = right - vp->x;
-    s_device_viewport.height = bottom - vp->y;
-    if (video_Ready()) {
-        s_viewport = *vp;
-        video_SetViewport(&s_viewport);
-    }
+    s_device_viewport.width = right > vp->x ? right - vp->x : 0;
+    s_device_viewport.height = bottom > vp->y ? bottom - vp->y : 0;
+    if (video_Ready())
+        video_SetViewport(&s_device_viewport);
 }
 
 /* D3DDevice_SetMaterial(pMaterial): 17 floats on both sides. */
@@ -1731,17 +1758,12 @@ static int vprog_transform(uint32_t first, uint32_t count, uint32_t base, uint32
     const uint8_t *src[16] = { 0 };
     uint32_t stride[16] = { 0 }, v;
     float in[NV2A_VSH_INPUTS][4];
-    float target_x = 1.0f, target_y = 1.0f;
+    const VideoViewport *view = &s_device_viewport;
     Nv2aVshOutput out;
     int a;
 
     if (!s_vprog)
         return 0;
-    if (s_target) {
-        /* the layer places pre-transformed vertices by the back buffer's size whatever it draws to */
-        target_x = (float)video_Width() / (float)s_target->width;
-        target_y = (float)video_Height() / (float)s_target->height;
-    }
     if (first + count > s_vout_cap) {
         unsigned cap = first + count + 1024;
         VprogVertex *grown = (VprogVertex *)realloc(s_vout, cap * sizeof *grown);
@@ -1778,9 +1800,9 @@ static int vprog_transform(uint32_t first, uint32_t count, uint32_t base, uint32
         if (!nv2a_vsh_run((const float (*)[4])in, &out))
             return 0;
         w = out.pos[3];
-        o->x = (s_viewport.x + (out.pos[0] + 1.0f) * 0.5f * s_viewport.width) * target_x;
-        o->y = (s_viewport.y + (1.0f - out.pos[1]) * 0.5f * s_viewport.height) * target_y;
-        o->z = s_viewport.min_z + out.pos[2] * (s_viewport.max_z - s_viewport.min_z);
+        o->x = view->x + (out.pos[0] + 1.0f) * 0.5f * view->width;
+        o->y = view->y + (1.0f - out.pos[1]) * 0.5f * view->height;
+        o->z = view->min_z + out.pos[2] * (view->max_z - view->min_z);
         o->rhw = w != 0.0f ? 1.0f / w : 1.0f;
         o->diffuse = vprog_color(out.d0);
         out.d1[3] = out.fog[0];                 /* a pre-transformed vertex's fog is specular alpha */
@@ -1821,9 +1843,9 @@ static void vprog_draw(VideoPrimitive pt, unsigned count, unsigned vertices, con
  * in program memory from the slot a draw runs it from, read with the selected declaration
  * (video_ProgramDraw; the first backend writes HLSL, vertex_program_hlsl.c), which computes what the CPU
  * path above hands the fixed pipeline. What is the game's is gathered here: where each stream the
- * declaration reads is and how much of it the draw reads, the constants, the viewport, the target and
- * the linear textures whose coordinates are divided. A program the backend cannot run is drawn on the
- * CPU, as without the variable. */
+ * declaration reads is and how much of it the draw reads, the constants and the linear textures whose
+ * coordinates are divided. A program the backend cannot run is drawn on the CPU, as without the
+ * variable. */
 static int vprog_gpu_on(void)
 {
     static int on = -1;
@@ -1882,14 +1904,7 @@ static int vprog_gpu_draw(VideoPrimitive pt, unsigned prims, uint32_t first, uin
     d.vertex_count = count;
     d.base = base;
     d.indices = idx;
-    /* the viewport and the target as vprog_transform takes them, the coordinate sets bridge_vertices
-     * divides */
-    d.viewport = s_viewport;
-    d.target_scale[0] = d.target_scale[1] = 1.0f;
-    if (s_target) {
-        d.target_scale[0] = (float)video_Width() / (float)s_target->width;
-        d.target_scale[1] = (float)video_Height() / (float)s_target->height;
-    }
+    /* the coordinate sets bridge_vertices divides */
     for (k = 0; k < BRIDGE_STAGES; k++) {
         BridgeTexture *t = s_stage[k];
 
@@ -2496,12 +2511,14 @@ void d3d11_GetDepthStencilSurface2(void)
     ret(s_depth_stencil, 0);
 }
 
-/* D3DDevice_SetGammaRamp(dwFlags, pRamp): kept, and given back by GetGammaRamp; the picture is not
- * corrected with it yet. */
+/* D3DDevice_SetGammaRamp(dwFlags, pRamp): the screen's from the next frame shown, and given back by
+ * GetGammaRamp. The flags say whether the console waits for the vertical blank. */
 void d3d11_SetGammaRamp(void)
 {
-    if (arg(1))
+    if (arg(1)) {
         memcpy(s_gamma, guest_ptr(arg(1)), sizeof s_gamma);
+        video_SetGamma(s_gamma);
+    }
     ret(0, 2);
 }
 

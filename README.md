@@ -11,10 +11,11 @@ Where it is going:
 - **The game brought up to date**: higher resolutions, widescreen, frame rate, and DLSS.
 - **New to it**: multiplayer and mods.
 
-**This repository contains no game data and none of the game's machine code.** The recompiled C the game
-runs on is generated on your machine from your own copy of the game, which the build reads and never
-changes; nothing generated from it is committed. What the repository holds of the game is the C written by
-hand as it is decompiled (`src/game/`) and the names of `symbols/symbols.txt`.
+**This repository contains no game data and none of the game's machine code.** What is not decompiled yet
+runs as recompiled C, which is generated on your machine from your own copy of the game (the build reads
+it and never changes it) and is not committed. What the repository holds of the game is its decompiled C,
+written by hand (`src/game/`) and by the decompiler (`src/decompiled/`: `tools/decompile.py` generates it,
+and it is committed), and the names of `symbols/symbols.txt`.
 
 ## Status
 
@@ -34,10 +35,7 @@ hand as it is decompiled (`src/game/`) and the names of `symbols/symbols.txt`.
       type lines); with the engine named as it is decompiled, 2,239 functions with a real name, and
       2,951 more named from their decompiled C by two models, one drafting and one reviewing (`tools/naming`)
 - [x] Boots: creates its Direct3D device and plays the legal screen and the TDK, Harmony Gold and
-      Vicious Cycle logo movies, whole frames, through xboxrecomp's pushbuffer executor (slowly: the GPU
-      is drawn in software)
-- [x] The logo movies through Direct3D 11 (`ROBOTECH_D3D11=1`): the device, `Clear`, `Swap`, textures and
-      `DrawVerticesUP` routed, at the movies' speed
+      Vicious Cycle logo movies through Direct3D 11, whole frames at their speed
 - [x] The menu and the first mission through Direct3D 11: render states, vertex and index buffers, the
       engine's own 2D draws, vertex programs (on the CPU by default, on the GPU with
       `ROBOTECH_VP_GPU=1`); sound, the pad and the keyboard,
@@ -49,15 +47,15 @@ hand as it is decompiled (`src/game/`) and the names of `symbols/symbols.txt`.
       (fonts, measuring and laying out strings), the render state setters, 19 classes'
       registrations and the scene objects' tree, 134 functions, every name real; the menu, the first mission and a save as the recompiled ones played them, frame for frame
 - [x] The structured decompiler: arcade-decomp's (SegaSonic's), with an x86 frontend written here and kept in
-      console-decomp since 30-11-2026 (`tools/console/x86`); 4,372 of the game's functions in its C (`src/decompiled/`), with no goto, in the
+      console-decomp since 30-11-2026 (`tools/console/x86`); 4,424 of the game's functions in its C (`src/decompiled/`), with no goto, in the
       recompiled ones' place, calling the ones still recompiled and through a pointer as the
       recompiled code does, their
       x87 floating point as C doubles rounded as the x87 rounds them, a float handed back a double
-      returned; the nine scenarios frame for frame as before
+      returned; the eleven scenarios frame for frame as before
 - [x] Every byte of the XBE classified (`tools/coverage.py`, `analysis/coverage.txt`): code, data whose
       layout is known, data the code reaches, fill, unknown. Of the game's own (its and the engine's code,
       and the data its code reaches in `.rdata` and `.data`), 1,237,883 bytes of code with none unknown;
-      1,138,388 of data described, 4,298 reached but not yet typed, 38,108 of fill and 22,843 unknown, all
+      1,147,268 of data described, 4,298 reached but not yet typed, 38,108 of fill and 13,963 unknown, all
       of them in its data; tables of records in place by their fields in the decompiled C (`Levels`, the
       pads with a field for each control, the object system's families and types, the screens' sprites,
       the entity types' records of where their constants are and the constants, the weapons', the guns',
@@ -65,13 +63,17 @@ hand as it is decompiled (`src/game/`) and the names of `symbols/symbols.txt`.
       veritechs' constants by model, mode and pack, the mechs' motions, the pad's items a mission has off), the players and what 82 types get by name
       (their models, nodes, scenes, materials and sounds) by name, a float with a name read and written
       by it; 947 of the texts the code hands on by the words they say (`tools/symbols.py texts`);
-      the decompiled C reads or writes 68 places at a raw address; Ghidra, headless, as a
+      the decompiled C reads or writes 75 places at a raw address; Ghidra, headless, as a
       second reading of the whole program with the project's names and types (`tools/ghidra`, `tools/console/xbox/ghidra`)
-      (29-11-2026)
+      (30-11-2026)
 - [x] Native sound: the 29 DirectSound entries the game and its Bink call answered on the host
       (`src/dsound_bridge.c`, with the XDK's own behaviour), the Xbox ADPCM decoded and mixed to 48 kHz
       stereo (`src/sound_mixer.c`) and played through xboxrecomp's audio output (XAudio2); the 3D is a
       distance and a pan, and the reverb is not heard yet
+- [x] Two players: up to four XInput pads, also put in and taken out while the game runs (checked with a
+      stand-in for XInput, not with real pads yet), and versus mode's split screen, each player's view drawn
+      and cleared in its own half: `tools/check_pads.py` plays into one of its eight levels
+- [x] The game's gamma, applied to the picture the window shows
 - [x] The original game as the reference: the scenarios played in xemu on the port's clock and pad, its
       frames set against the port's; the menu, the first mission and a save the same on both, the flight
       and the shots included, at a mean difference of 1.23 of 255 or less (1.5 fails), and the training,
@@ -92,12 +94,26 @@ hand as it is decompiled (`src/game/`) and the names of `symbols/symbols.txt`.
 
 ## Getting started
 
-Requirements: Python 3.10 or newer with `capstone` (`pip install capstone`), CMake 3.20 or newer, and
-Visual Studio Build Tools (MSVC, x64).
+Requirements: Git, Python 3.10 or newer (3.14 is the one used here) with `capstone` (`pip install capstone`),
+CMake 3.20 or newer, and Visual Studio Build Tools (MSVC, x64).
 
-1. The toolkit: clone xboxrecomp next to this repository (`../xboxrecomp`), as it is released; this
-   project uses it unchanged (built and run with v0.16.0, `f0f8a46`). What the game needs from it is
-   set up from here: `src/main.c` and `src/recomp_manual.c`.
+1. This repository with its submodules, and beside it the toolkit, xboxrecomp, at the version this project
+   is built with:
+
+   ```bash
+   git clone --recurse-submodules https://github.com/cheviman/robotech-decomp
+   ```
+
+   ```bash
+   git clone --branch v0.17.0 https://github.com/sp00nznet/xboxrecomp
+   ```
+
+   In a repository cloned without its submodules, `git submodule update --init` gets them: the build does
+   not configure without `tools/console`. xboxrecomp is used unchanged (what the game needs from it is set
+   up from here, in `src/main.c` and `src/recomp_manual.c`), and its version is the one `xboxrecomp.txt`
+   has: the build and `tools/pipeline.py` stop with any other, or with changes in it, and say how to get
+   it. `-DROBOTECH_ANY_XBOXRECOMP=ON` and `--any-toolkit` go on with whatever is there. The rest of the
+   steps are run from this repository's folder.
 
 2. Your game: the game's folder (`default.xbe`, `dsstdfx.bin` and `Media/`), from the Xbox disc or from
    the Xbox 360 "Xbox Originals" package, at `game/`: a copy, or a link to where you keep it:
@@ -106,7 +122,7 @@ Visual Studio Build Tools (MSVC, x64).
    mklink /J game "D:\Games\Robotech Battlecry"
    ```
 
-3. Recompile the XBE into C (`src/recomp/gen/`). The analysis goes to `analysis/`:
+3. Recompile the XBE into C (`src/recomp/gen/`), which takes some minutes. The analysis goes to `analysis/`:
 
    ```bash
    py -3 tools/pipeline.py
@@ -122,29 +138,26 @@ Visual Studio Build Tools (MSVC, x64).
    cmake --build build --config Release --parallel
    ```
 
-5. Run, from the repository's root (where `game\` is):
+5. Run, from the repository's root (where `game\` is); it needs no settings:
 
    ```bash
-   RECOMP_PB_EXEC=1 RECOMP_VBLANK=paced RECOMP_FB_WINDOW=1 build/Release/robotech_battlecry.exe
+   build/Release/robotech_battlecry.exe
    ```
 
-   `RECOMP_PB_EXEC` executes the game's GPU commands, `RECOMP_VBLANK=paced` gives it a 60 Hz vertical
-   blank and `RECOMP_FB_WINDOW` shows what it draws in a window. The runtime's other switches are in
-   xboxrecomp's documentation.
-
-   Or through the Direct3D 11 bridge, which is where the port is going (`src/d3d11_bridge.c`; not with
-   `RECOMP_PB_EXEC`). `ROBOTECH_WINDOW_SCALE` sizes its window, 2 by default:
-
-   ```bash
-   ROBOTECH_D3D11=1 RECOMP_VBLANK=paced build/Release/robotech_battlecry.exe
-   ```
-
-   `ROBOTECH_VP_GPU=1` runs the game's vertex programs on the GPU instead of the CPU (`PENDING.md` has
-   what it was measured at).
+   The first pad is also the keyboard: the arrows the d-pad, Enter START, Z X C V the A B X Y buttons and
+   W A S D the left stick. `ROBOTECH_WINDOW_SCALE` sizes the window (2 by default, 1280 x 960),
+   `ROBOTECH_GAME_DIR` takes the game from another folder, and `ROBOTECH_VP_GPU=1` runs its vertex
+   programs on the GPU instead of the CPU (`PENDING.md` has what it was measured at). The runtime's own
+   settings are in xboxrecomp's documentation.
 
    The sound is the game's DirectSound answered on the host, and `RECOMP_AUDIO_WAV=<file>` records what
    is played. The XDK's DirectSound and the USB side of its XAPI are out of the build: the port answers
    what the game calls of them (`py -3 tools/console/xbox/tools/lib_boundary.py --each xdk --whole bink` lists each library's frontier).
+
+A build from a clean clone, with these steps, plays the scenarios frame for frame (30-11-2026). What it
+cannot do is make `src/decompiled/` again: that also needs what the calls through pointers reached in play,
+which is in `analysis/` and not in this repository (`PENDING.md`, "(f)"). It has been tried on one Windows
+machine, with the game's folder without its movies.
 
 `symbols/xdk_symbols.json` comes from scanning the XBE with
 [XbSymbolDatabase](https://github.com/Cxbx-Reloaded/XbSymbolDatabase)'s command-line tool; to make it
@@ -206,6 +219,14 @@ hand.
   ```
 
   ```bash
+  py -3 tools/check_pads.py
+  ```
+
+  ```bash
+  build/tests/test_video.exe
+  ```
+
+  ```bash
   py -3 tools/noise_report.py
   ```
 
@@ -219,6 +240,12 @@ hand.
   frame and saved file with the reference the build before wrote (`--save` records it). A run has to end by
   itself after its last frame: one that ends any other way fails, even with exit code 0 (a window closed).
   What a failed run says is kept in `analysis/scenarios_failed/`, and `--repeat N` runs a scenario N times.
+  `check_pads.py` sees what no scenario can, more than one pad: it runs the executable beside a stand-in
+  for Windows' XInput (`tests/pads/`), follows which pads the game opens as they are plugged in and taken
+  out, and plays into a two-player match, where it looks at the line between the halves of the screen and
+  at the rumble. `test_video.exe` (`tests/video/`) draws through the port's video interface and looks at
+  every pixel: clears of a part, draws in a viewport that is a part of the target, and what the window
+  shows with a gamma ramp. Both run alone, as the scenarios do.
   `noise_report.py` counts what keeps the generated C from reading as written, the XBE's bytes of the game's
   own that are unknown or not yet typed among them (`tools/coverage.py`), and fails if a count went up
   (`--save` after a round that brought some down). It also says how much of the decompiled C is clean
@@ -244,14 +271,19 @@ src/game/               the game's C written by hand, by subject (engine/objects
                         rects.c, random.c, screen.c, text.c, render.c, classes.c, scene.c, vector.c); decomp.h and
                         decomp.c, what joins it to the recompiled C
 src/recomp_manual.c     the bridges' wrappers around recompiled functions, by the functions' names
-src/d3d11_bridge.c      the Direct3D 11 bridge: what the game's D3D calls draw, through xboxrecomp's
-                        D3D8 layer
-src/input_bridge.c      the pad and the keyboard answered from the host's XInput, and the pad scripts
+src/d3d11_bridge.c      the Direct3D bridge: the game's D3D calls answered, and drawn through src/video/
+src/video/              the port's video interface (video.h) and its first backend: Direct3D 11, through
+                        xboxrecomp's D3D8 layer (video_d3d11.c)
+src/input_bridge.c      the pads and the keyboard answered from the host's XInput, and the pad scripts
 src/dsound_bridge.c     the game's DirectSound answered on the host: buffers, their 3D, the listener
 src/sound_mixer.c       mixes the game's sounds from its memory (PCM, Xbox ADPCM) to the audio device
 src/clock_bridge.c      the clock tied to the frames, for runs compared frame for frame
 src/port_fixes.c        the port's fixes of the game's own bugs, each behind a setting that is on by default
 tests/scenarios/        the scripted scenarios and their reference frames (tools/scenario.py)
+tests/pads/             the stand-in for Windows' XInput whose pads tools/check_pads.py scripts
+tests/video/            the checks of the video interface (build/tests/test_video.exe)
+xboxrecomp.txt          the version of xboxrecomp this project is built with
+cmake/                  the check of that version, as the build is configured and each time it is built
 src/recomp/gen/         the recompiled C, laid out by subject: xdk/, bink/, engine/, game/ (ignored by git;
                         tools/pipeline.py writes it)
 symbols/xdk_symbols.json  the XDK library symbols XbSymbolDatabase finds in the XBE (names and addresses)
@@ -277,6 +309,7 @@ tools/hand_functions.py lists the functions written by hand (src/game/) and wrap
                         for the recompiler
 tools/verify_c.py       checks each function written by hand against the game's machine code
 tools/scenario.py       plays the scenarios and compares their frames with the references
+tools/check_pads.py     checks which of the host's pads the game finds, and the match two of them play
 tools/make_test_saves.py  writes the hard disk of the save_name scenario: saves that overflow the profile name
 tools/find_classes.py   makes symbols/classes.json from the class descriptors the game registers
 tools/find_registries.py  makes symbols/registries.json from the game's object type registries
@@ -307,13 +340,15 @@ licenses/               licenses of the code this project starts from
 
 - **Game code.** xboxrecomp lifts the XBE's x86 code into C, a function per function, with the CPU's
   registers and flags as variables and the Xbox's memory at the addresses the game expects; the C is
-  compiled into a native executable. That includes the libraries the game linked statically (Direct3D,
-  Bink), which run as recompiled code too.
+  compiled into a native executable. A function that is decompiled takes its recompiled version's place.
+  Of the libraries the game linked statically, Direct3D, DirectSound and XAPI's USB side are not run: the
+  port answers what the game calls of them. Bink, the C runtime and the rest of XAPI run as recompiled
+  code too.
 - **Kernel.** The Xbox kernel calls the game imports are answered by the runtime with the host's
   operating system: files from `game/`, threads, events, memory.
-- **Graphics.** For now the game's own Direct3D runs and writes GPU commands, which the runtime's
-  pushbuffer executor draws in software. The port's way is to route the game's Direct3D calls to
-  Direct3D 11 instead (`docs/d3d.md`).
+- **Graphics.** The game's Direct3D is not run either: each of its entries is answered on the host
+  (`src/d3d11_bridge.c`) and drawn through the port's own video interface, whose first backend is Direct3D
+  11 (`src/video/`; `docs/d3d.md`).
 - **Sound.** The game's DirectSound is not run: each of its entries is answered on the host, as the
   XDK's own would answer it, and each buffer the game fills is a voice of a mixer that reads it in the
   game's memory, decodes the Xbox's ADPCM and plays it through the host's audio device.
@@ -336,7 +371,7 @@ licenses/               licenses of the code this project starts from
   machine, and no XDK code or file is part of this repository.
 - No game data and none of the game's machine code is distributed by this project: the recompiled C is
   generated from your own copy of the game and stays on your machine. The decompiled C in `src/game/` is
-  written by hand for this project.
+  written by hand for this project, and the one in `src/decompiled/` by its decompiler.
 - Robotech is a trademark of Harmony Gold USA, Inc. Robotech: Battlecry was developed by Vicious Cycle
   Software and published by TDK Mediactive. This project is not affiliated with or endorsed by them or by
   Microsoft.

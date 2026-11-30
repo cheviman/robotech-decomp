@@ -3,11 +3,12 @@
 #              toolkit's runtime libraries)
 # Version:     0.1.0
 # Created:     25-10-2026
-# Modified:    29-10-2026
+# Modified:    30-11-2026
 # Author:      Sebastian Toyos
 #
 # Started from xboxrecomp's templates/new-game/CMakeLists.txt (MIT, see licenses/xboxrecomp.txt). The
-# toolkit is expected next to this repo (../xboxrecomp); override XBOXRECOMP_DIR otherwise.
+# toolkit is expected next to this repo (../xboxrecomp), at the version xboxrecomp.txt names; override
+# XBOXRECOMP_DIR for another place, and ROBOTECH_ANY_XBOXRECOMP to build with another version.
 cmake_minimum_required(VERSION 3.20)
 
 project(robotech_battlecry C)
@@ -44,6 +45,17 @@ endif()
 # Adjust this path to point to your xboxrecomp clone:
 set(XBOXRECOMP_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../xboxrecomp" CACHE PATH
     "Path to the xboxrecomp toolkit root directory")
+
+# The version is pinned: another one builds, but gives another disassembly, other C and another runtime
+option(ROBOTECH_ANY_XBOXRECOMP "Build with whatever xboxrecomp is in XBOXRECOMP_DIR" OFF)
+set(XBOXRECOMP_PIN "${CMAKE_CURRENT_SOURCE_DIR}/xboxrecomp.txt")
+if(NOT ROBOTECH_ANY_XBOXRECOMP)
+    include(cmake/check_xboxrecomp.cmake)
+    add_custom_target(xboxrecomp_version ALL
+        COMMAND ${CMAKE_COMMAND} "-DXBOXRECOMP_DIR=${XBOXRECOMP_DIR}" "-DXBOXRECOMP_PIN=${XBOXRECOMP_PIN}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/check_xboxrecomp.cmake"
+        COMMENT "Checking xboxrecomp's version" VERBATIM)
+endif()
 
 # Add xboxrecomp as a subdirectory -- this builds all 6 runtime libraries
 # and provides the 'xboxrecomp' umbrella target to link against.
@@ -118,6 +130,10 @@ add_executable(${PROJECT_NAME} WIN32
     ${RECOMP_GEN_SOURCES}
 )
 
+if(TARGET xboxrecomp_version)
+    add_dependencies(${PROJECT_NAME} xboxrecomp_version)
+endif()
+
 # Link against the xboxrecomp umbrella target (all 6 runtime libraries)
 target_link_libraries(${PROJECT_NAME} PRIVATE xboxrecomp)
 
@@ -161,6 +177,23 @@ if(MSVC)
     # in C, would run it with none; a function becomes written by hand and its calls must change.
     target_compile_options(${PROJECT_NAME} PRIVATE /we4113)
 endif()
+
+# ── The checks' programs ────────────────────────────────────────
+#
+# Built with the game, into build/tests/: tools/check_pads.py's stand-in for Windows' XInput, which Windows
+# would load instead of its own if it were beside the game's executable, and the video interface's checks.
+set(ROBOTECH_TESTS_DIR "${CMAKE_BINARY_DIR}/tests")
+add_library(xinput_stand_in SHARED tests/pads/xinput1_4.c tests/pads/xinput1_4.def)
+add_executable(test_video tests/video/test_video.c src/video/video_d3d11.c src/vertex_program_hlsl.c)
+target_include_directories(test_video PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src ${XBOXRECOMP_DIR}/include)
+target_link_libraries(test_video PRIVATE xboxrecomp d3d11 d3dcompiler dxgi dxguid winmm dbghelp
+    $<IF:$<BOOL:${MINGW}>,xinput1_4,xinput>)
+set_target_properties(xinput_stand_in PROPERTIES OUTPUT_NAME xinput1_4 PREFIX "")
+# ($<1:...>: no folder for each configuration)
+set_target_properties(xinput_stand_in test_video PROPERTIES
+    RUNTIME_OUTPUT_DIRECTORY "$<1:${ROBOTECH_TESTS_DIR}>"
+    LIBRARY_OUTPUT_DIRECTORY "$<1:${ROBOTECH_TESTS_DIR}>"
+    ARCHIVE_OUTPUT_DIRECTORY "$<1:${ROBOTECH_TESTS_DIR}>")
 
 # ── Game-specific additions ─────────────────────────────────────
 #

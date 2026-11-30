@@ -1,18 +1,19 @@
 """
 Name:        pipeline.py
 Description: runs xboxrecomp's pipeline on the game's XBE, from parsing it to the generated C
-Version:     0.1.0
+Version:     0.2.0
 Created:     25-10-2026
-Modified:    26-10-2026
+Modified:    30-11-2026
 Author:      Sebastian Toyos
 
 Every output lands in this repo: analysis data under analysis/, generated C under
 src/recomp/gen/. The toolkit clone and the extracted game folder are never
-written to.
+written to. The clone has to be the version xboxrecomp.txt names, unchanged.
 
     py -3 tools/pipeline.py              # all steps
     py -3 tools/pipeline.py recomp       # from that step on
     py -3 tools/pipeline.py --only abi   # just that step
+    py -3 tools/pipeline.py --any-toolkit   # with whatever version is there
 """
 import argparse
 import os
@@ -30,6 +31,31 @@ ICALL_DUMP = os.path.join(ANALYSIS, "icall_targets.dump")
 ICALL_DB = os.path.join(ANALYSIS, "icall_targets.json")
 SEEDS = os.path.join(REPO, "symbols", "seed_functions.json")
 COALESCE = os.path.join(REPO, "symbols", "coalesce.json")
+PIN = os.path.join(REPO, "xboxrecomp.txt")
+
+
+def toolkit_problem(toolkit):
+    """Why the xboxrecomp clone is not the one xboxrecomp.txt names with nothing changed, or None (the
+    build's cmake/check_xboxrecomp.cmake checks the same)."""
+    pinned = dict(line.split() for line in open(PIN, encoding="utf-8") if line.startswith(("version ", "commit ")))
+
+    def git(*args):
+        return subprocess.run(["git", "-C", toolkit] + list(args), capture_output=True, text=True)
+    # (a folder that is no clone, inside another repository, would give that repository's commit)
+    found = git("rev-parse", "--show-prefix", "HEAD")
+    if found.returncode:
+        problem = "its version cannot be told: it has to be a git clone (%s)" % found.stderr.strip()
+    elif found.stdout.strip() != pinned["commit"]:
+        problem = "it is at %s" % found.stdout.strip()
+    else:
+        changed = git("status", "--porcelain", "--untracked-files=no").stdout.strip()
+        problem = "it has changes:\n%s" % changed if changed else None
+    if problem is None:
+        return None
+    return ("this project is run with xboxrecomp %s (%s) unchanged, and %s is not that: %s\n"
+            "To get it:\n    git -C \"%s\" fetch --tags\n    git -C \"%s\" checkout %s\n"
+            "To try another one all the same: --any-toolkit" % (
+                pinned["version"], pinned["commit"], toolkit, problem, toolkit, toolkit, pinned["commit"]))
 
 
 def steps():
@@ -89,7 +115,12 @@ def main():
     ap.add_argument("--only", help="run just this step")
     ap.add_argument("--toolkit", default=os.path.join(os.path.dirname(REPO), "xboxrecomp"),
                     help="xboxrecomp clone (default: ../xboxrecomp)")
+    ap.add_argument("--any-toolkit", action="store_true",
+                    help="run with whatever version of xboxrecomp is there, not the one xboxrecomp.txt names")
     args = ap.parse_args()
+    problem = None if args.any_toolkit else toolkit_problem(args.toolkit)
+    if problem:
+        sys.exit(problem)
 
     names = [n for n, _ in steps()]
     first = args.only or args.start or names[0]

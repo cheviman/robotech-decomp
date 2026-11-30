@@ -1,20 +1,21 @@
 /**
  *    Name:        video_d3d11.c
  *    Description: the video interface's first backend: Direct3D 11, through xboxrecomp's D3D8 layer
- *    Version:     0.1.0
+ *    Version:     0.2.0
  *    Created:     29-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    30-11-2026
  *    Author:      Sebastian Toyos
  *
  *    video.h says what the bridge draws through; this is that on Windows. The fixed pipeline goes to
  *    xboxrecomp's D3D8 layer (src/d3d: a Direct3D 8 device over Direct3D 11, which takes the console's
  *    texture formats and its swizzled and block-compressed texels as they are); what the layer has no
- *    call for is done on its Direct3D 11 device directly: the cube a target is sampled through, the
- *    frame read back, the vertex programs run as shader model 5 vertex shaders (vertex_program_hlsl.c
- *    writes them). The window and its keys are here too.
+ *    call for is done on its Direct3D 11 device directly: the clear of a part of the target, the cube a
+ *    target is sampled through, the frame read back, the vertex programs run as shader model 5 vertex
+ *    shaders (vertex_program_hlsl.c writes them). The window and its keys are here too.
  *
- *    The calls are the ones d3d11_bridge.c made before the interface existed, in the same order: this
- *    file was split from it without changing what is drawn.
+ *    The calls are the ones d3d11_bridge.c made before the interface existed, in the same order. What
+ *    the layer does otherwise than the console is put right here: the clears of a part of the target, and
+ *    the draws with their vertices on the screen already in a viewport that is a part of it.
  */
 #define COBJMACROS
 #include <windows.h>
@@ -117,13 +118,14 @@ SAME(VIDEO_LINE_STRIP, D3DPT_LINESTRIP);        SAME(VIDEO_TRIANGLES, D3DPT_TRIA
 SAME(VIDEO_TRIANGLE_STRIP, D3DPT_TRIANGLESTRIP); SAME(VIDEO_TRIANGLE_FAN, D3DPT_TRIANGLEFAN);
 SAME(VIDEO_QUADS, D3DPT_QUADLIST);
 /* and its structures, which the layer reads as Direct3D 8's */
-C_ASSERT(sizeof(VideoRect) == sizeof(D3DRECT));
 C_ASSERT(sizeof(VideoViewport) == sizeof(D3DVIEWPORT8));
 C_ASSERT(sizeof(VideoMaterial) == sizeof(D3DMATERIAL8));
 C_ASSERT(sizeof(VideoLight) == sizeof(D3DLIGHT8));
 
 static IDirect3DDevice8 *s_dev;
 static HWND s_hwnd;
+static VideoViewport s_view;        /* video_SetViewport's */
+static uint32_t s_format;           /* video_SetVertexFormat's */
 
 /* ── The window ────────────────────────────────────────────── */
 
@@ -237,6 +239,9 @@ int video_Open(const VideoMode *mode)
             SUCCEEDED(hr) ? "created" : "failed", (unsigned long)hr);
     if (FAILED(hr))
         s_dev = NULL;
+    s_view.width = pp.BackBufferWidth;      /* the layer's first */
+    s_view.height = pp.BackBufferHeight;
+    s_view.max_z = 1.0f;
     return s_dev != NULL;
 }
 
@@ -255,10 +260,158 @@ unsigned video_Height(void)
     return d3d8_GetBackbufferHeight();
 }
 
+/* The layer's Clear takes all of the target and leaves its rectangles out (dev_Clear), since Direct3D 11
+ * clears a whole view; and none of its calls clears a part of a depth buffer. So a part is drawn: a
+ * triangle over all of a viewport that is the part, its nearest and its farthest depth the one to leave,
+ * written with no test. */
+static struct {
+    ID3D11DeviceContext *recorder;
+    ID3D11VertexShader *vertex;
+    ID3D11PixelShader *pixel;
+    ID3D11Buffer *color;
+    ID3D11RasterizerState *raster;
+    ID3D11DepthStencilState *depth[4];      /* 1 writes the depth, 2 the stencil, 3 the two, 0 neither */
+} s_part;
+
+/* What a part is drawn with, made at the first. Returns 0 when it cannot be. */
+static int part_make(void)
+{
+    static const char hlsl[] =
+        "cbuffer Part : register(b0) { float4 color; };\n"
+        "float4 vertex(uint id : SV_VertexID) : SV_Position\n"
+        "{ return float4(id == 2 ? 3 : -1, id == 1 ? 3 : -1, 0, 1); }\n"
+        "float4 pixel() : SV_Target { return color; }\n";
+    static int tried;
+    ID3D11Device *dev = d3d8_GetD3D11Device();
+    ID3DBlob *vs = NULL, *ps = NULL;
+    D3D11_BUFFER_DESC bd;
+    D3D11_RASTERIZER_DESC rd;
+    D3D11_DEPTH_STENCIL_DESC dd;
+    HRESULT hr;
+    int i;
+
+    if (tried)
+        return s_part.recorder != NULL;
+    tried = 1;
+    hr = D3DCompile(hlsl, sizeof hlsl - 1, "clear", NULL, NULL, "vertex", "vs_4_0", 0, 0, &vs, NULL);
+    if (SUCCEEDED(hr))
+        hr = D3DCompile(hlsl, sizeof hlsl - 1, "clear", NULL, NULL, "pixel", "ps_4_0", 0, 0, &ps, NULL);
+    if (SUCCEEDED(hr))
+        hr = ID3D11Device_CreateVertexShader(dev, ID3D10Blob_GetBufferPointer(vs), ID3D10Blob_GetBufferSize(vs),
+                                             NULL, &s_part.vertex);
+    if (SUCCEEDED(hr))
+        hr = ID3D11Device_CreatePixelShader(dev, ID3D10Blob_GetBufferPointer(ps), ID3D10Blob_GetBufferSize(ps),
+                                            NULL, &s_part.pixel);
+    if (SUCCEEDED(hr)) {
+        memset(&bd, 0, sizeof bd);
+        bd.ByteWidth = 4 * sizeof(float);
+        bd.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
+        hr = ID3D11Device_CreateBuffer(dev, &bd, NULL, &s_part.color);
+    }
+    if (SUCCEEDED(hr)) {
+        memset(&rd, 0, sizeof rd);
+        rd.FillMode = D3D11_FILL_SOLID;
+        rd.CullMode = D3D11_CULL_NONE;
+        rd.DepthClipEnable = TRUE;
+        hr = ID3D11Device_CreateRasterizerState(dev, &rd, &s_part.raster);
+    }
+    for (i = 0; i < 4 && SUCCEEDED(hr); i++) {
+        memset(&dd, 0, sizeof dd);
+        dd.DepthEnable = (i & 1) != 0;
+        dd.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ALL;
+        dd.DepthFunc = D3D11_COMPARISON_ALWAYS;
+        dd.StencilEnable = (i & 2) != 0;
+        dd.StencilReadMask = dd.StencilWriteMask = 0xFF;
+        dd.FrontFace.StencilFunc = D3D11_COMPARISON_ALWAYS;
+        dd.FrontFace.StencilFailOp = D3D11_STENCIL_OP_REPLACE;
+        dd.FrontFace.StencilDepthFailOp = D3D11_STENCIL_OP_REPLACE;
+        dd.FrontFace.StencilPassOp = D3D11_STENCIL_OP_REPLACE;
+        dd.BackFace = dd.FrontFace;
+        hr = ID3D11Device_CreateDepthStencilState(dev, &dd, &s_part.depth[i]);
+    }
+    if (SUCCEEDED(hr))
+        hr = ID3D11Device_CreateDeferredContext(dev, 0, &s_part.recorder);
+    if (vs)
+        ID3D10Blob_Release(vs);
+    if (ps)
+        ID3D10Blob_Release(ps);
+    if (FAILED(hr)) {
+        s_part.recorder = NULL;
+        fprintf(stderr, "[D3D11] clears of a part of the target: not set up (0x%08lX), they take all of it\n",
+                (unsigned long)hr);
+    }
+    return s_part.recorder != NULL;
+}
+
+/* The parts are recorded apart and played with the context put back as it was (as the layer does its
+ * gamma): what the layer has bound, and takes for bound, stays. The target is what the context has bound,
+ * which the layer binds as it is set. */
+static void clear_parts(uint32_t count, const VideoRect *rects, uint32_t what, uint32_t color, float z,
+                        uint32_t stencil)
+{
+    const float rgba[4] = { (color >> 16 & 0xFF) / 255.0f, (color >> 8 & 0xFF) / 255.0f, (color & 0xFF) / 255.0f,
+                            (color >> 24) / 255.0f };
+    ID3D11DeviceContext *ctx = d3d8_GetD3D11Context(), *rec = s_part.recorder;
+    ID3D11RenderTargetView *target = NULL;
+    ID3D11DepthStencilView *depth = NULL;
+    ID3D11CommandList *list = NULL;
+    D3D11_VIEWPORT view;
+    int writes = (what & VIDEO_CLEAR_DEPTH ? 1 : 0) | (what & VIDEO_CLEAR_STENCIL ? 2 : 0);
+    uint32_t i;
+
+    ID3D11DeviceContext_OMGetRenderTargets(ctx, 1, &target, &depth);
+    ID3D11DeviceContext_UpdateSubresource(ctx, (ID3D11Resource *)s_part.color, 0, NULL, rgba, 0, 0);
+    ID3D11DeviceContext_OMSetRenderTargets(rec, what & VIDEO_CLEAR_COLOR ? 1 : 0, &target, writes ? depth : NULL);
+    ID3D11DeviceContext_OMSetDepthStencilState(rec, s_part.depth[writes], stencil);
+    ID3D11DeviceContext_RSSetState(rec, s_part.raster);
+    ID3D11DeviceContext_IASetPrimitiveTopology(rec, D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    ID3D11DeviceContext_VSSetShader(rec, s_part.vertex, NULL, 0);
+    ID3D11DeviceContext_PSSetShader(rec, what & VIDEO_CLEAR_COLOR ? s_part.pixel : NULL, NULL, 0);
+    ID3D11DeviceContext_PSSetConstantBuffers(rec, 0, 1, &s_part.color);
+    view.MinDepth = view.MaxDepth = z < 0.0f ? 0.0f : z > 1.0f ? 1.0f : z;
+    for (i = 0; i < count; i++) {
+        view.TopLeftX = (float)rects[i].x1;
+        view.TopLeftY = (float)rects[i].y1;
+        view.Width = (float)(rects[i].x2 - rects[i].x1);
+        view.Height = (float)(rects[i].y2 - rects[i].y1);
+        ID3D11DeviceContext_RSSetViewports(rec, 1, &view);
+        ID3D11DeviceContext_Draw(rec, 3, 0);
+    }
+    if (SUCCEEDED(ID3D11DeviceContext_FinishCommandList(rec, FALSE, &list))) {
+        ID3D11DeviceContext_ExecuteCommandList(ctx, list, TRUE);
+        ID3D11CommandList_Release(list);
+    }
+    if (target)
+        ID3D11RenderTargetView_Release(target);
+    if (depth)
+        ID3D11DepthStencilView_Release(depth);
+}
+
 void video_Clear(uint32_t count, const VideoRect *rects, uint32_t what, uint32_t color, float z, uint32_t stencil)
 {
-    if (s_dev)
-        s_dev->lpVtbl->Clear(s_dev, count, (const D3DRECT *)rects, what, (D3DCOLOR)color, z, stencil);
+    if (!s_dev)
+        return;
+    if (count && part_make())
+        clear_parts(count, rects, what, color, z, stencil);
+    else
+        s_dev->lpVtbl->Clear(s_dev, 0, NULL, what, (D3DCOLOR)color, z, stencil);
+}
+
+/* The layer draws the ramp over the back buffer as it presents and then puts the frame back
+ * (d3d8_gamma.c). Its ramp has 16 bits a value, the console's 8. */
+void video_SetGamma(const uint8_t ramp[768])
+{
+    D3DGAMMARAMP wide;
+    int i;
+
+    if (!s_dev)
+        return;
+    for (i = 0; i < 256; i++) {
+        wide.red[i] = (WORD)(ramp[i] * 257);
+        wide.green[i] = (WORD)(ramp[256 + i] * 257);
+        wide.blue[i] = (WORD)(ramp[512 + i] * 257);
+    }
+    s_dev->lpVtbl->SetGammaRamp(s_dev, 0, &wide);
 }
 
 /* The console's presentation waits for the vertical blank; the host's own
@@ -528,6 +681,7 @@ void video_SetTransform(VideoTransform which, const float matrix[16])
 
 void video_SetViewport(const VideoViewport *viewport)
 {
+    s_view = *viewport;
     if (s_dev)
         s_dev->lpVtbl->SetViewport(s_dev, (const D3DVIEWPORT8 *)viewport);
 }
@@ -564,24 +718,123 @@ void video_SetStageState(unsigned stage, VideoStageState state, uint32_t value)
 
 /* ── Drawing ───────────────────────────────────────────────── */
 
+/* Vertices already on the screen go where they say in the target, with the depth they say, and only the
+ * viewport's part of it is drawn on; a vertex program's too, once the viewport has placed them. That is
+ * the console's: its viewport is the GPU's window clip as well, and its range of depths is clipped to for
+ * neither of the two (the XDK's SetViewport, 0x00156200, SetScissors, 0x00156940, and
+ * D3D_CommonSetViewport, 0x001586A0). But the layer takes such vertices to clip space by the back
+ * buffer's size, whatever it draws to, and Direct3D 11 takes clip space to the viewport: in a part of the
+ * target, a player's half of the screen, what they draw was moved and squashed. The viewport stays, since
+ * it is what cuts them; so they go to the layer where the two together take them to their place, and
+ * they are drawn with the whole range of depths. */
+
+/* What a position on the screen is multiplied by once the viewport's corner is taken from it. */
+static void view_scale(float scale[2])
+{
+    scale[0] = (float)d3d8_GetBackbufferWidth() / (float)s_view.width;
+    scale[1] = (float)d3d8_GetBackbufferHeight() / (float)s_view.height;
+}
+
+/* The vertices as the layer needs them: these, when the viewport is the size of the back buffer and in
+ * its corner. */
+static const void *placed(const void *vertices, unsigned count, unsigned stride)
+{
+    static uint8_t *moved;
+    static size_t moved_size;
+    const float left = (float)s_view.x, top = (float)s_view.y;
+    size_t bytes = (size_t)count * stride;
+    float scale[2];
+    unsigned v;
+
+    view_scale(scale);
+    if (left == 0.0f && top == 0.0f && scale[0] == 1.0f && scale[1] == 1.0f)
+        return vertices;
+    if (bytes > moved_size) {
+        free(moved);
+        moved = (uint8_t *)malloc(bytes);
+        moved_size = moved ? bytes : 0;
+        if (!moved)
+            return vertices;
+    }
+    memcpy(moved, vertices, bytes);
+    for (v = 0; v < count; v++) {
+        float *position = (float *)(moved + (size_t)v * stride);
+
+        position[0] = (position[0] - left) * scale[0];
+        position[1] = (position[1] - top) * scale[1];
+    }
+    return moved;
+}
+
+/* The whole range of depths for a draw, and the viewport's own again after it. */
+static void whole_depth(int whole)
+{
+    VideoViewport view = s_view;
+
+    if (view.min_z == 0.0f && view.max_z == 1.0f)
+        return;
+    if (whole) {
+        view.min_z = 0.0f;
+        view.max_z = 1.0f;
+    }
+    s_dev->lpVtbl->SetViewport(s_dev, (const D3DVIEWPORT8 *)&view);
+}
+
+static int on_screen(void)
+{
+    return (s_format & VIDEO_FVF_POSITION_MASK) == VIDEO_FVF_XYZRHW;
+}
+
+/* The vertices that `count` primitives take, in order. */
+static unsigned vertices_of(VideoPrimitive primitive, unsigned count)
+{
+    switch (primitive) {
+    case VIDEO_POINTS:      return count;
+    case VIDEO_LINES:       return count * 2;
+    case VIDEO_LINE_STRIP:  return count + 1;
+    case VIDEO_TRIANGLES:   return count * 3;
+    case VIDEO_QUADS:       return count * 4;
+    default:                return count + 2;       /* a strip or a fan */
+    }
+}
+
 void video_SetVertexFormat(uint32_t fvf)
 {
+    s_format = fvf;
     if (s_dev)
         s_dev->lpVtbl->SetVertexShader(s_dev, fvf);
 }
 
 void video_Draw(VideoPrimitive primitive, unsigned count, const void *vertices, unsigned stride)
 {
-    if (s_dev)
-        s_dev->lpVtbl->DrawPrimitiveUP(s_dev, (D3DPRIMITIVETYPE)primitive, count, vertices, stride);
+    int on = on_screen();
+
+    if (!s_dev || !s_view.width || !s_view.height)
+        return;
+    if (on) {
+        vertices = placed(vertices, vertices_of(primitive, count), stride);
+        whole_depth(1);
+    }
+    s_dev->lpVtbl->DrawPrimitiveUP(s_dev, (D3DPRIMITIVETYPE)primitive, count, vertices, stride);
+    if (on)
+        whole_depth(0);
 }
 
 void video_DrawIndexed(VideoPrimitive primitive, unsigned vertex_count, unsigned count, const uint16_t *indices,
                        const void *vertices, unsigned stride)
 {
-    if (s_dev)
-        s_dev->lpVtbl->DrawIndexedPrimitiveUP(s_dev, (D3DPRIMITIVETYPE)primitive, 0, vertex_count, count, indices,
-                                              D3DFMT_INDEX16, vertices, stride);
+    int on = on_screen();
+
+    if (!s_dev || !s_view.width || !s_view.height)
+        return;
+    if (on) {
+        vertices = placed(vertices, vertex_count, stride);
+        whole_depth(1);
+    }
+    s_dev->lpVtbl->DrawIndexedPrimitiveUP(s_dev, (D3DPRIMITIVETYPE)primitive, 0, vertex_count, count, indices,
+                                          D3DFMT_INDEX16, vertices, stride);
+    if (on)
+        whole_depth(0);
 }
 
 /* ── Vertex programs on the GPU ────────────────────────────── */
@@ -807,6 +1060,8 @@ int video_ProgramDraw(const VideoProgramDraw *draw)
 
     if (!s_dev || !program_buffers((UINT)draw->constant_count * 16u))
         return VIDEO_PROGRAM_NOT_RUN;
+    if (!s_view.width || !s_view.height)
+        return VIDEO_PROGRAM_DRAWN;         /* nothing to draw on */
     g = program_shader(draw);
     if (!g)
         return VIDEO_PROGRAM_FAILED;
@@ -848,23 +1103,25 @@ int video_ProgramDraw(const VideoProgramDraw *draw)
         }
     }
 
-    /* the draw's values: the viewport and the target as the CPU path takes them, the back buffer as
-     * the layer does, the coordinate sets the bridge divides, where each stream went */
+    /* the draw's values: the viewport as the CPU path takes it, what placed() and the layer then do with
+     * where it places them, the coordinate sets the bridge divides, where each stream went */
     {
         D3D11_MAPPED_SUBRESOURCE map;
+        float scale[2];
 
         if (FAILED(ID3D11DeviceContext_Map(ctx, (ID3D11Resource *)s_draws, 0, D3D11_MAP_WRITE_DISCARD, 0, &map)))
             return VIDEO_PROGRAM_FAILED;
         d = (VertexProgramDraw *)map.pData;
         memset(d, 0, sizeof *d);
-        d->viewport[0] = (float)draw->viewport.x;
-        d->viewport[1] = (float)draw->viewport.y;
-        d->viewport[2] = (float)draw->viewport.width;
-        d->viewport[3] = (float)draw->viewport.height;
-        d->depth[0] = draw->viewport.min_z;
-        d->depth[1] = draw->viewport.max_z;
-        d->depth[2] = draw->target_scale[0];
-        d->depth[3] = draw->target_scale[1];
+        view_scale(scale);
+        d->viewport[0] = (float)s_view.x;
+        d->viewport[1] = (float)s_view.y;
+        d->viewport[2] = (float)s_view.width;
+        d->viewport[3] = (float)s_view.height;
+        d->depth[0] = s_view.min_z;
+        d->depth[1] = s_view.max_z;
+        d->depth[2] = scale[0];
+        d->depth[3] = scale[1];
         d->screen[0] = (float)d3d8_GetBackbufferWidth();
         d->screen[1] = (float)d3d8_GetBackbufferHeight();
         for (k = 0; k < VIDEO_STAGES; k++) {
@@ -901,12 +1158,15 @@ int video_ProgramDraw(const VideoProgramDraw *draw)
     default:                   n = draw->count * 3; topology = D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST;  break;
     }
     ID3D11DeviceContext_IASetPrimitiveTopology(ctx, topology);
+    whole_depth(1);
     if (draw->indices || made) {
         uint32_t *out = (uint32_t *)ring_map(s_indices, PROGRAM_INDEX_BYTES, &s_indices_at, n * 4u, 0,
                                              &offset);
 
-        if (!out)
+        if (!out) {
+            whole_depth(0);
             return VIDEO_PROGRAM_FAILED;
+        }
         for (i = 0; i < n; i++) {
             uint32_t v = made ? program_corner(pt, i) : i;
             out[i] = draw->indices ? draw->indices[v] : v;
@@ -917,6 +1177,7 @@ int video_ProgramDraw(const VideoProgramDraw *draw)
     } else {
         ID3D11DeviceContext_Draw(ctx, n, 0);
     }
+    whole_depth(0);
     ID3D11DeviceContext_VSSetShaderResources(ctx, 0, 1, &unbound);
     return VIDEO_PROGRAM_DRAWN;
 }

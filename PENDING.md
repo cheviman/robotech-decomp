@@ -26,13 +26,13 @@ decide ("To decide", below).
 
 | | Condition | Today |
 |---|---|---|
-| a | Every scenario the same in state, picture and sound | No. Eleven scenarios, which hardly play: no shot fired, 6 of the 46 story levels loaded and none finished, no second player. State and sound are not compared |
+| a | Every scenario the same in state, picture and sound | No. Eleven scenarios, which hardly play: no shot fired, 6 of the 46 story levels loaded and none finished, one player alone. State and sound are not compared. Two can play since round 1, and a check of its own, not a scenario, looks at one match |
 | b | The structure check at 0 | Not set up |
-| c | Nothing read from the original's image | No. `default.xbe` is loaded at the start; part of the game's code, the CRT, Bink and part of XAPI run recompiled; 121 switches go by addresses of the original's code |
+| c | Nothing read from the original's image | No. `default.xbe` is loaded at the start; 168 of the game's 4,657 functions (by the audit's count), the CRT, Bink and part of XAPI run recompiled; 30 switches go by addresses of the original's code |
 | d | The assets loaded by name | No. The game loads none of the files `tools/assets` extracts |
 | e | The closing list: coverage, names and descriptions, files by subject, the README, a build from nothing | No |
-| f | An SDL build for Windows, from nothing, played by Sebas | Not started |
-| g | 99% of the lines clean (`tools/faithful.py`, the port's rule) | **20.8%** of the decompiled C's lines (48,294 of 232,121) and 7.3% of its functions; about 18.1% with the game's code not in C yet. By the core's own rule, 80.2% and 34.4% (30-11-2026) |
+| f | An SDL build for Windows, from nothing, played by Sebas | Not started. Today's build was made from nothing once, on this machine (round 1) |
+| g | 99% of the lines clean (`tools/faithful.py`, the port's rule) | **21.0%** of the decompiled C's lines (50,346 of 240,309) and 7.3% of its functions; about 18.9% with the game's code not in C yet. By the core's own rule, 80.4% and 34.1% (30-11-2026) |
 
 **How (g) is measured.** arcade-decomp's measure, with this C's spellings and the locals' names counted too.
 Its measure does not look at those names, but the games that started with it hardly had one named after a
@@ -42,7 +42,7 @@ the one to hold to is for Sebas to say.
 
 ## The rounds, in order
 
-0. **Nothing lost, and the measure set** (30-11-2026, this one): `left_alone` without the comments, the
+0. **Nothing lost, and the measure set** (30-11-2026): `left_alone` without the comments, the
    scenarios' ends checked and their failures kept, the faithful measure, the notes out of `build/`, this
    file, and main built and run. **Done**, and what showed it: the C came
    out again byte for byte (4,380 functions, with `PadQueryCapabilities`, which the old `left_alone` would have left out); the eleven scenarios are
@@ -50,9 +50,33 @@ the one to hold to is for Sebas to say.
    log is kept; the meter's 32 counts are as they were, with 16 more beside them. **Not found**: why
    Force of Arms ended early ((a), below). `verify_c.py` told 32 differences once and none in the
    nine runs after that compared ("Beside the port").
-1. **What is cheap, with its cause known**: the second player's pad, `Clear`, the gamma ramp, the 93 simple
-   switches, `memmove` (44 functions more, by a run of the analysis that wrote no C), the two sprite tables,
-   xboxrecomp pinned and a clean clone tried.
+1. **What is cheap, with its cause known** (30-11-2026): the second player's pad, `Clear`, the gamma ramp,
+   the simple switches, `memmove`, the two sprite tables, xboxrecomp pinned, a clean clone tried, and the
+   squashed split screen Sebas saw. **Done**. None of the four conditions it moves is met by it:
+   - **(a)** The faults known that no scenario sees: 4 to 0 of the ones it began with, and two more told
+     below, one of them checked. With two pads plugged in the game opens 2, not 1, and versus mode, which
+     its menu has only with two, plays. None of `tools/check_pads.py`'s 12 checks fails, nor of
+     `build/tests/test_video.exe`'s 57; without their fix, 6 of the first 9 pads' checks did, and the
+     rumble's, and the two of the match's picture, and so did 9 of the 13 of the clears and 23 of the 36 of
+     the draws in a part of the target (the others are what had to stay as it was). The gamma was also seen
+     in the game: its window is the frame with the ramp, where it was the frame as drawn (some 265,000
+     values away from the edges, in three pictures; 128 is shown as 116). The eleven scenarios are as their
+     references, which were not touched. The fixes were tried apart: the C alone, then with the pad, the
+     `Clear` and the gamma, then with the split screen's. That last one also leaves 240 frames each of the
+     training and Goodbye Graystone, one in 15, as they were: in the three scenarios traced no vertex on
+     the screen already is drawn in a part of it.
+   - **(c)** 4,424 functions in C (4,380), 116,373 bytes of the game's code not in it (155,040), 30 switches
+     on addresses (121) with 171 cases (773): 92 simple ones are on their index, each label compared with
+     the XBE's tables, and the 29 of two levels are left, with one more of them in a new function. (The
+     audit had 93 and 28: `GameObjectHandleGetModel`'s reads its byte on a line of its own.)
+   - **(e)** 13,963 bytes of the game's not known (22,843), and the README as the clean clone showed it.
+   - **(f)** xboxrecomp pinned (`xboxrecomp.txt`, checked as the build is configured, at each build and by
+     `tools/pipeline.py`), and the steps of the README followed from nothing ("The build from nothing").
+   - **Found on the way, and fixed with the pad**: the port's `XInputSetState` took the place of Windows' in
+     the link, so xboxrecomp's call of Windows' came back to the port without end. With the second pad
+     found and nothing else, a match ended the game as it loaded (a stack overflow) when that pad had been
+     put in while the game ran, the only pads it sets the motors of ((a), below); with both there from the
+     start it played. Named apart (`xapi_`), and `tools/symbols.py` now keeps any of XInput's names so.
 2. **The net of checks, before the C changes much**: sticks and more pads in the scripts; fighting, modes,
    missions won and lost, every level, versus; state and sound compared; the structure check; which
    functions run. Until then nothing would show that firing had stopped working.
@@ -111,7 +135,7 @@ Nothing here has been answered. The proposals are only that.
 | Boot | legal screen, the TDK, Harmony Gold and Vicious Cycle logos, the intro, the menu, and the first mission (`m101_f.lvl`) loads and plays: the Valkyrie flies over the coast with the HUD and the radar | |
 | Video | Direct3D 11 bridge: the movies, the menu (backdrop, logo, boxes, text, prompts, the Valkyrie) and the first mission's scene and HUD; see below for what is wrong | `ROBOTECH_D3D11=1`, the default |
 | Sound | native: the game's DirectSound (the 29 entries it and its Bink call) answered on the host and mixed to XAudio2 through xboxrecomp's audio output; menu and mission music, the briefing's streamed voice and the effects play. In the first mission: 73 buffers (all Xbox ADPCM, 48 and 44.1 kHz, mono and stereo), 202 voices started, 24 at once at most; as loud as on the emulated APU (0.1 dB the menu's music, 0.4 dB the mission) | `src/dsound_bridge.c`, `src/sound_mixer.c`; the XDK's DirectSound is out of the build |
-| Controls | the ten entries of XAPI's USB side the game calls (the pads found, opened, read and shaken; the memory units) answered from the host (XInput pads, of which only the first is ever found, the keyboard on port 0: arrows d-pad, Enter START, Z X C V = A B X Y, W A S D left stick); the menu takes the presses | `src/input_bridge.c`; XAPI's USB stack is out of the build |
+| Controls | the ten entries of XAPI's USB side the game calls (the pads found, opened, read and shaken; the memory units) answered from the host (XInput pads, up to four, also put in and taken out while the game runs; the keyboard on port 0: arrows d-pad, Enter START, Z X C V = A B X Y, W A S D left stick); the menu takes the presses | `src/input_bridge.c`; XAPI's USB stack is out of the build |
 | Saves | the hard disk (UDATA, TDATA) in `%LOCALAPPDATA%\RobotechBattlecry`; title metadata and images written | `ROBOTECH_SAVE_DIR` |
 | Pacing | `Swap` held to 60 Hz | `ROBOTECH_FPS` |
 
@@ -130,7 +154,7 @@ functions were decompiled; the two of 29-11 check fixes of the port.
 | | Reached | Not |
 |---|---|---|
 | Story levels (46) | 6 loaded, 0 finished | 16 only on 28-10-2026; 24 never loaded, by the logs |
-| Training (3), versus (8) | 1, 0 | 2, 8 |
+| Training (3), versus (8) | 1, 0 (one level by `tools/check_pads.py`, for some 450 frames) | 2, 8 |
 | Veritechs (16), designs (11) | 2, 2 | 14, 9 |
 | Screens (36) | about 17 | pause, options, a mission's end, versus, awards, credits... |
 | Codes (12), difficulties, movies (20) | 1, the default, 0 | 11, the others, 20 |
@@ -159,7 +183,8 @@ functions were decompiled; the two of 29-11 check fixes of the port.
 - **The picture against the original.** The nine scenarios with a reference of xemu's are within their
   limits (1.5; 2.0 the training and Goodbye Graystone), but only their first frames are exact (226 of the
   235 are apart), and the limit, a mean of the whole picture, lets by a black square of 36 to 56 pixels in
-  its middle. `loading_disks`, `save_name` and every saved file have no reference of the original's: the
+  its middle. The gamma is not in these pictures, nor in xemu's: both are the frame before it.
+  `loading_disks`, `save_name` and every saved file have no reference of the original's: the
   `.frames` files are the port's own, so they say "nothing changed", not "as the original". Limits by parts
   of the picture: M. In xemu the dates the kernel gives XAPI are the console's, and its sound's clock moves
   a dialogue's end: M (old 381-384). Deadly Storm (8.5) and Backlash (39.1) were far apart on 28-10 and have
@@ -182,14 +207,28 @@ functions were decompiled; the two of 29-11 check fixes of the port.
 - The scenarios let by the calls through a pointer that go nowhere and the instructions not translated,
   which the runtime logs and skips (`src/recomp_manual.c`). They should ask for none unexplained. S.
 - **Faults that no scenario sees:**
-  - **A second pad is never found** (checked): on Windows `xbox_InputIsConnected` gives a flag that only
-    `xbox_InputInit` (which nothing calls) and a read of that port set, and the game reads only the pads it
-    was told are there (`src/input_bridge.c`, `pads_present`). Two players cannot play. S.
-  - **`Clear` leaves its rectangles out** (checked: the layer's `dev_Clear`), so in a split screen one
-    player's clear may wipe the other's view. Not seen yet. S-M.
-  - **The gamma ramp is kept and not applied** (checked). The game sets 0.88, so the picture should be too
-    light. S. (old 127)
-  - In versus, the vertices already placed may get the viewport twice, the models squashed. M.
+  - **A pad that is there when the game starts does not rumble**, the first one included (checked: in the
+    runs of 30-11-2026 its `can_rumble` stays 0, and the one put in later gets 1 and its motors run). The
+    game asks for a pad's motors only as `XGetDeviceChanges` tells it is put in (`vcPadUpdateDevices`), and
+    `XGetDevices` gives it the ones there as it starts (`vcPadInitPlatform`). On the console that call may
+    answer before any pad is found, so that they all come as changes: to be seen on xemu first. S.
+  - **A stage's argument of 0, the vertex's colour, may be read as another one**: the layer takes a 0 in
+    COLORARG1 or ALPHAARG1 as none given, the texture, and in the second ones the colour so far
+    (`d3d8_shaders.c`; met while writing a check), and the bridge hands the game's values on as they are.
+    Whether the game sets one was not looked at. S.
+- **A match of two players** (fixed and seen on 30-11-2026: the second pad, the robots, the HUDs, the
+  reticles and the line between the halves in their places, with the vertex programs on the CPU and on
+  the GPU, the two the same byte for byte in the frame compared). Not seen: the other seven levels, a hit,
+  an end, and **what one player's `Clear` did to the other's view**. In the match the game clears each
+  half's depth and stencil only, and 70 of its frames are the same with the old `Clear`; it clears the
+  colour of a half only in a player's modes 6 and 7 and as the match ends, which no run has reached. There
+  is no match of xemu's to set it against, since its hooks answer for one pad. M.
+- **Goodbye Graystone was slow in 2 of its 12 runs of 30-11-2026**, every frame as the reference: 118
+  seconds (17:09) and 86 (18:56), at 10 to 25 frames a second in its heavy stretch, where the other ten
+  took 64 to 69, three of them of those same sources. With the gamma and the clears of a part on and off it
+  took 67 to 69. In the second the GPU was at 49% at most, and another project's job with four processes
+  had started nine minutes before; nothing was watched in the first. The load of the machine is likely,
+  and was not shown. S.
 - **Sound**, beside what "Sound" has below:
   - The 3D is a distance and a pan, not the console's HRTF, whose table's sign is not confirmed: L
     (old 71-77). That a 3D voice also loses its mixbin's 6 dB is measured, not read: S (old 77-80).
@@ -213,21 +252,17 @@ functions were decompiled; the two of 29-11 check fixes of the port.
 ### (c) Nothing from the original's image
 
 **The game's code that is still only recompiled.** By the disassembler's ranges there
-are 518 entries (functions, and pieces of them) with 155,040 bytes that are in no function of the C
-(`tools/faithful.py`; two other counts came to 153,256, following the jumps, and 153,895). Told without the pieces the disassembler
-takes for functions, by following the jumps from each entry: 4,657 functions, of them 4,311 decompiled, 134
-by hand and **212 recompiled**; 95.4% are in C, with 87.4% of the bytes. They are of the game's heart
-(checked: `GameMain`, `MainMenuScreenUpdate`, `EntityUpdate`, `EntityStartDeath` and
-`Veritech_StateMachine`), and 92 of them are entities' functions. (old 607-610)
-- **`memmove`**: its decoding stops in its tables of jumps (0x1479C5 of 0x147BFD), which by a walk of the
-  calls is behind 56 of the 57 functions whose x87 depth is not known. With it taken as leaving the x87
-  alone, the analysis takes **44 functions more and none fewer** (checked in the results it left; 38,653
-  bytes). Their C has not been written, built nor run. S-M.
+are 474 entries (functions, and pieces of them) with 116,373 bytes that are in no function of the C
+(`tools/faithful.py`). Told without the pieces the disassembler takes for functions, by following the jumps
+from each entry (the audit's scripts): 4,657 functions, of them 4,355 decompiled, 134 by hand and **168
+recompiled** (114,603 bytes); 96.4% are in C, with some 90.6% of the bytes. They are of the game's heart
+(`GameMain`, `MainMenuScreenUpdate` and `Veritech_StateMachine` among them). (old 607-610)
 - **21 `_Startup` functions** (44,747 bytes) whose stack the scan loses at "mov esp, ebp". One pattern; no
   fix tried. M.
-- With both, about 147 functions would be left (69,856 bytes, some 6% of the bytes):
-  - the x87: 66 in all do not lift today, 57 of them with a depth not known or values taken or left, the
-    rest `fnstsw` and `fptan`: L (old 644-646);
+- With it, about 147 functions would be left (69,856 bytes, some 6% of the bytes):
+  - the x87: 13 of the 57 whose depth was not known are still out now that `memmove`'s is (3 for the same
+    reason, the others by what they call or a branch on PF), and the ones with `fnstsw` and `fptan`: L
+    (old 644-646);
   - the ones whose effects `recompiled.py` cannot tell, 41 without the pieces: M (old 715-716);
   - 68 that lift, have known effects and still stay out, 30 of them the fire functions, with
     `GameObjectSendMessage` and the engine's `_Load` ones. "Not looked into yet": M-L (old 686-687);
@@ -246,15 +281,16 @@ by hand and **212 recompiled**; 95.4% are in C, with 87.4% of the bytes. They ar
 **The XBE and its data**
 - `src/main.c` cannot start without `default.xbe` (checked); xboxrecomp puts its header and 26 sections,
   the code among them, at their own addresses. A start without it: M.
-- **121 switches, all of them, go by addresses of the original's code** (773 cases; checked, with one read
-  whose target comes from a table in the XBE's `.text`). `X86Emitter` hands the core `lambda address: 0` to
-  read the program with, so it cannot find the tables (checked). 93 of them simple, S; 28 of two levels, M.
+- **30 switches go by addresses of the original's code** (171 cases), read from the XBE's `.text`: the
+  ones of two levels, whose index is a byte of a table of its own. Written on that byte they would still
+  read it there, and the meter would not see it, so they are left whole until the byte tables are C too
+  (`Instruction.byte_table`, `index_tables`). M.
 - **Starting data**: 157,512 bytes the game's `.rdata` and `.data` start with. 2,821 names have to become
   tables of the C or assets (356 records, 2,175 texts, 82 arrays, 208 values). L-XL. 24,113 of the bytes
   have no name or no type: M.
-- Some 2,000 functions are written as their address, a number (2,045 by `tools/faithful.py`). By
+- Some 2,000 functions are written as their address, a number (2,051 by `tools/faithful.py`). By
   name: M.
-- 68 reads at a raw address by the meter, 31 of them in comments, and 124 addresses of data as numbers; 17
+- 75 reads at a raw address by the meter, 31 of them in comments, and 124 addresses of data as numbers; 17
   reads or writes are at addresses under 0x200, and the one that was read is a null object's field. S-M.
   (old 2196-2197) The port's own code has fixed addresses as well (`src/d3d11_bridge.c`,
   `src/input_bridge.c`, `src/xapi_bridge.c`): S.
@@ -288,7 +324,7 @@ DirectSound and XAPI, the CRT, RAD's Bink) are no target of the decompilation; t
   (`src/video/video.h`; `src/video/video_d3d11.c` the first backend), and calls neither Direct3D 11 nor
   xboxrecomp's layer itself. Built, and the eleven
   scenarios as the reference (30-11-2026, `b08b3e6`). Left, as video and not as library: the
-  pixel shaders (kept and counted, not drawn with), the gamma ramp (kept, not applied), the vertex
+  pixel shaders (kept and counted, not drawn with), the vertex
   programs on the GPU by default, a GLSL shader writer for the next backend.
 - **An interface of the port's own, and the backends under it** (Sebas, 29-11-2026: "a lo doom. una interfaz y
   dps le ponemos arriba el sdl o el dx o vulkan o metal"; the Anbernic, Mac and Linux are wanted). What
@@ -431,8 +467,8 @@ DirectSound and XAPI, the CRT, RAD's Bink) are no target of the decompilation; t
 ### (e) The closing list
 
 - **The C by subject**: `decompiled.c` is one file. By symbols.txt every function has its file already, 481
-  of the decompiled ones in `game/unsorted` (29,741 lines; the meter counts only the 121 recompiled): S-M to
-  write them apart, M to sort those. (old 286-289)
+  of the decompiled ones in `game/unsorted` before round 1 (29,741 lines; the meter counts only the
+  recompiled ones, 114 now): S-M to write them apart, M to sort those. (old 286-289)
 - **The game apart from the port.** The other games keep in `src/` only the game; here the bridges, the
   runtime's glue and the port's fixes are in it as well, and `src/game/engine/{screen,render}.c` calls
   Direct3D by the guest's stack. L.
@@ -450,18 +486,18 @@ DirectSound and XAPI, the CRT, RAD's Bink) are no target of the decompilation; t
   `SoundPlayTargetAcquired`, `EntitySetTargetHandle`, `CinemaNodeInit` (its description),
   `ReticleDrawElements`, `EntityAddHit`, `ParticleQuadBuildFromDirection`, `RingMeshBuild` and
   `ObjectCacheAddNearbyEntry`. S-M. (old 1861-1867)
-- **Descriptions with offsets, addresses, registers or `sub_`**, or that hedge: 2,136 of 4,380 by a search
-  of the text. The ones a script can find first. L. (old 315)
+- **Descriptions with offsets, addresses, registers or `sub_`**, or that hedge: 2,136 of the 4,380 from
+  before round 1, by a search of the text. The ones a script can find first. L. (old 315)
 - **False functions**: pieces the disassembler took for functions, 72 of them decompiled and 302 recompiled
   (`tail_jump_alias`); `symbols/coalesce.json` is empty, and "the mend at the root" was never made. Another
   137 decompiled ones (7,017 lines) that nothing calls may be pieces too, or callbacks. M-L. (old 1757-1760)
-- **Coverage, to 0**: 22,843 bytes of the game's not known, in 651 runs. 8,880 of them follow two sprite
-  tables whose notes say `vcSprite[75]` and whose lines declare one (symbols.txt, 0x21A024 and 0x21B42C): S.
+- **Coverage, to 0**: 13,963 bytes of the game's not known, in 649 runs.
   632 are as long as one more `MissileLauncherData` after `SumoPackWeaponLaunchers`. The rest: M
   (old 1963-1968). 4,298 bytes the code reaches have no type: M (old 2180-2181).
 - **The analysis leans on runs of the game**: the starts of functions in `icall_targets.json` and what calls
-  through a pointer drop in `icall_sites.json` come from play of 26-10-2026, and neither is in git. It has
-  to find them by itself. M. (old 490-492)
+  through a pointer drop in `icall_sites.json` come from play of 26-10-2026, and neither is in git. Without
+  them 970 of the 4,424 functions in C do not come out ((f), "The C cannot be made again"). It has to find
+  them by itself: M-L. (old 490-492)
 - Words no field names: `EntitySpec` +0x20 and +0xC8, `WeaponSpec` +4, `GunSpec` +0xC and +0x30,
   `MissileSpec` +0xC and +0x24 on, `ChunksSpec` +0x2C. 23 are written and never read, and each needs its
   reason in the README. S. (old 968-971)
@@ -476,14 +512,12 @@ DirectSound and XAPI, the CRT, RAD's Bink) are no target of the decompilation; t
   but `coverage.py` does not. S.
 - `analysis/decompiled_cache.json` is old (374 functions differ), and `decompile.py subset` would write it
   over the C. S.
-- **`indirect_calls`** went from 816 to 953 in `f93a1c5`, unexplained. The library entries now answered by
-  hand are the likely reason, not proved. S.
-- **The documents.** The README says nothing generated is committed, but `src/decompiled/` is (checked), and
-  it has no step for the submodules that the build needs (checked). It has no "Playing", "The assets" nor
-  "Reading the C", and some of it is old: the counts of types, functions and scenarios, the version of
-  xboxrecomp, the `RECOMP_PB_EXEC` route, which is gone. `symbols/README.md`, `docs/d3d.md` (it names a
-  file that does not exist, and says nothing of `Clear`'s rectangles) and `tools/assets/README.md` have old
-  statements too. S-M.
+- **`indirect_calls`** went from 816 to 953 in `f93a1c5`, unexplained (947 since round 1). The library
+  entries now answered by hand are the likely reason, not proved. S.
+- **The documents.** The README has no "Playing", "The assets" nor "Reading the C", and some of its counts
+  are old (the types', the named functions'). Its steps, and what it said of them, were put right with the
+  clean clone (30-11-2026). `symbols/README.md`, `docs/d3d.md` (it names a file that does not exist) and
+  `tools/assets/README.md` have old statements too. S-M.
 
 ### (f) The SDL build for Windows
 
@@ -493,10 +527,24 @@ DirectSound and XAPI, the CRT, RAD's Bink) are no target of the decompilation; t
   time are missing, and so are the folders, the settings and the messages to the player; the sound and the
   input bridges use xboxrecomp's layers. M-L. (old 129-137) The video bridge also makes up for faults of
   xboxrecomp's Direct3D 8 layer, which belongs in the Direct3D 11 backend before there is a second one: M-L.
-- **The build from nothing.** xboxrecomp is a folder beside the repository with no version pinned (checked:
-  v0.17.0 today; the README says v0.16.0), and by an earlier round a fresh disassembly gives 6,588
-  functions, not the project's 6,590, and 4,383 decompiled. To pin it, keep what the build needs, and try a
-  clean clone. M-L. (old 464-467)
+- **The build from nothing** (30-11-2026). The README's steps, followed in a folder of their own: what round
+  1 changed put over a clone of `72d4bda` as a commit would, xboxrecomp v0.17.0 from GitHub, and as the
+  game's folder a copy of it without its movies. Four minutes and some from the clone to the executable. It
+  opens with no settings; the eleven scenarios are as their references, and the 12 pads' checks and the
+  57 of the video pass. Without the submodules the build does not configure, and by the README before this
+  one it took the last xboxrecomp, v0.18.0 (20-11-2026), which builds too and was not looked at further.
+  Not tried: the clone from GitHub itself (the commits are not there), another machine, other versions of
+  Python, CMake or the compiler, the game's whole folder with its movies, the sound and a game by hand.
+- **The C cannot be made again from nothing.** The build takes the C that is committed, so it does not need
+  to. But `decompile.py build` there writes **3,461 functions, not 4,424** (970 missing), because the
+  analysis is not the project's: its disassembly has 6,644 functions and not 6,590 (with v0.17.0 and v0.18.0
+  alike), and it does not know what the calls through a pointer reach. With the project's
+  `analysis/icall_targets.json` and `analysis/icall_sites.json` added, and from `pipeline.py disasm` on, it
+  writes 4,427: the 4,424 and three tails of the AI's conditions, with 133 changed (the entries among them),
+  since the project's disassembly is still the one of 26-10-2026. The two are 55 KB, addresses alone, of
+  play of that day, and are only on this machine. Proposed: in `symbols/`, where the pipeline would read
+  them, and the disassembly made again from them: S, and M to look at what changes. Until then the C's
+  only backup is git, and its tool's input has none. (old 464-467)
 - **Not looked at since the libraries were replaced** (`b08b3e6`): the sound, the movies, and a game played
   by hand; the last one played is of 26-10-2026. S (old 87). Rumble has not been felt (old 95-97), the pad
   has not been tried with the movies (old 98-101), nor a save in a mission (old 109). S each, with Sebas
@@ -509,45 +557,52 @@ comes out clean only with both gone, so the last column does not add up to the w
 
 | What is left | Lines with it | Clean with only that gone |
 |---|---:|---:|
-| registers | 131,795 | 85,165 |
-| the guest's stack | 33,758 | 20,116 |
-| calls the recompiled way | 19,326 | 14,648 |
-| slots and arguments | 18,268 | 8,055 |
-| x87 names | 8,242 | 2,905 |
-| switches on code addresses | 1,112 | 991 |
-| the CPU's flags | 1,073 | 461 |
-| control flags | 595 | 438 |
-| places without a field | 998 | 333 |
-| memory at a computed address | 24,616 | 322 |
-| unreachable() | 19 | 19 |
-| copy-backs | 509 | 16 |
-| partial writes | 222 | 0 |
+| registers | 136,724 | 88,196 |
+| the guest's stack | 35,513 | 21,201 |
+| calls the recompiled way | 19,399 | 14,764 |
+| slots and arguments | 19,284 | 8,429 |
+| x87 names | 8,478 | 3,022 |
+| control flags | 642 | 475 |
+| the CPU's flags | 1,129 | 473 |
+| places without a field | 1,080 | 377 |
+| memory at a computed address | 25,725 | 354 |
+| switches on code addresses | 256 | 226 |
+| unreachable() | 20 | 20 |
+| copy-backs | 552 | 16 |
+| partial writes | 204 | 0 |
 
-By the core's rule the two that weigh are the memory at a computed address (22,779 lines alone)
-and the guest's stack (17,972). Its percentage is of the C there is: the code not in C yet is (c)'s.
+Its percentage is of the C there is: the code not in C yet is (c)'s. So a function that comes in from the
+recompiled code brings its own noise, and the decompiled C's counts go up while the game's go down. Round 1's
+44 (8,518 of the lines counted) are behind nearly all of what went up; in the 4,380 that were there, 1,122
+fewer lines are not clean by the port's rule, and only four counts rose: 75 of the arguments named by their
+place, 10 of the memory at a computed address, 2 of `g_esp` and 1 of the reads for nothing.
 
-- **The locals' names**: 179,389 mentions of registers by the meter, and not one `local` line in symbols.txt
+- **The locals' names**: 185,858 mentions of registers by the meter, and not one `local` line in symbols.txt
   (checked). XL (old 560). To begin with: the core names a local by the structure read through it, or by the
   field its values come from (`local_hint`), but not here, since `decompile.py` empties `pointers.STRUCTS`
   before it writes (checked). At most 46,961 mentions, by the text alone: 32,973 of one structure, 3,622 of
   one field, and 10,366 copies of one named variable, which would need a rule of its own.
-- **The guest's stack**: 699 functions with a frame in it and 183 with all their stack there, 44 of those
-  for want of a frame. L. (old 619-623)
-- **Calls the recompiled way**: 5,979 of the 7,936 `x86_call` are to functions written by hand, which could
-  be called as they are (M), 1,162 to the game's recompiled code and 795 to libraries. The
-  `ignored = g_ecx` reads are for nothing (8,837): S.
+- **The guest's stack**: 717 functions with a frame in it and 190 with all their stack there, 45 of those
+  for want of a frame. L. (old 619-623) One of those saves and puts back the registers its callers keep,
+  but in memory, so it is taken to change them: `EntityStartDeath` hands back ebx, ebp, esi and edi, its 86
+  callers lose the types of theirs, and it takes five words where it reads four (the 75 arguments above).
+  Its machine code says what it keeps (`recompiled.py`). M.
+- **Calls the recompiled way**: 6,052 of the 7,963 `x86_call` are to functions written by hand, which could
+  be called as they are (M), 1,110 to the game's recompiled code and 801 to libraries. The
+  `ignored = g_ecx` reads are for nothing (8,884): S.
 - **A call's arguments as variables set before it**, not written in the call: some 36,000 lines do nothing
   else (by the text; a few cannot move). M-L in the core, as an option: other games share it. (old 579-583)
-- Stack slots named by their place or the register they save: 19,212. L. (old 2225)
-- **Memory at a computed address**: 51,861. L-XL (old 2159-2168). The memory report's #5 and #6 (a
+- Stack slots named by their place or the register they save: 20,036. L. (old 2225)
+- **Memory at a computed address**: 54,395. L-XL (old 2159-2168). The memory report's #5 and #6 (a
   table's field at a computed record; typed tables and strides): S-M (old 846-848). Its #3, #8 and #10 to
   #13, and `infer_param_structs` again now that the stack is lifted: L (old 2159-2163). `local ... STRUCT`,
   and a structure handed to a callee and back: M (old 2086-2087).
-- Floats named by their depth in the x87 (f0...): 9,894. L. (old 646) Floats carried as their bits: 6,849,
+- Floats named by their depth in the x87 (f0...): 10,151. L. (old 646) Floats carried as their bits: 7,038,
   127 of them a constant stored as its bits: M (old 2111-2117).
-- The CPU's flags as variables, 1,411: the borrow idioms, and flags another block or a call sets. S-M.
+- The CPU's flags as variables, 1,472: the borrow idioms, and flags another block or a call sets. S-M.
   (old 570-571)
-- Parameters with no name: 507 of 6,280 on the stack and 1,741 of 2,773 in registers: L (old 1938-1945).
+- Parameters with no name: 507 of 6,280 on the stack and 1,741 of 2,773 in registers before round 1, whose
+  44 functions bring more (its ten state machines have theirs named): L (old 1938-1945).
   Parameters read as pointers with no type: 479 before 144 became handles, not counted again: L
   (old 2072-2079).
 - Bytes of structures no field names: 98,705 of 624,255, most of them in `AIPool` (entries described
@@ -642,15 +697,14 @@ colours, flat shading, lights past the eighth), and nobody has measured what of 
 
 ### Controls
 
-- Rumble not felt yet: in a minute of the first mission the game asked for none (its rumble function
-  checks a flag first: the option, or the pad's capabilities, which the port now answers as the
-  console's own pad does, both motors there: `XInputGetCapabilities`, 29-11-2026).
+- Rumble reaches Windows (30-11-2026, `tools/check_pads.py rumble`: the motors' speeds as a match starts),
+  but only for a pad put in while the game runs ((a), above). It has not been felt on a real pad.
 - In runs nobody plays, with the movies, the game mostly never opened the pad (no `XInputOpen`, even
   70 s into the menu; 26-10-2026, 7 of 11 runs), so a pad script did not reach it. That was with XAPI's
   USB stack finding the pad on the emulated host controller; the port answers `XGetDevices` itself
   since 29-11-2026 (port 0 always there), and it has not been run with the movies since.
-- A pad put in or taken out while the game runs is told to the game (`XGetDeviceChanges`, ports 1 to 3 from the host's
-  XInput), but a second pad is never found ((a), above). To be tried once it is. S. (old 102-103)
+- A pad put in or taken out while the game runs is told to the game, a port with none looked at once a
+  second (checked with a stand-in for XInput; not with a real pad). S. (old 102-103)
 - No remapping, only XInput's pads, no database of pads. L. The first port's pad never disconnects, and pads
   act with the window in the background. S.
 
@@ -687,15 +741,18 @@ colours, flat shading, lights past the eighth), and nobody has measured what of 
   `vcRandomCosmetic` and `vcTextSetFont`, with three functions more whose vectors all faulted). The C was the
   committed one, byte for byte, and those functions use `.data`'s uninitialised part, so it was most likely
   the harness's memory; that run did not say where its memory lay, so it was not shown. A run with
-  differences is run again before it is believed or let go. S-M. The likely fix for the runs that cannot map
-  the code (`setvbuf` in its main) is not in, S (old 1047-1048), and it compares neither edx nor st(0), S
-  (old 408-410). The save
+  differences is run again before it is believed or let go. Round 1's 29 runs, 23 here and 6 in the clean
+  clone: 24 compared 209 vectors with no difference, three could not map the code, one compared nothing,
+  and one told the same 32, its log round 0's line for line; the three after it on that build and the ten
+  on the next told none. S-M. The likely fix for the runs that cannot map the code (`setvbuf` in its main)
+  is not in, S (old 1047-1048), and it compares neither edx nor st(0), S (old 408-410). The save
   scenario ends before the list of saves, whose dates are the host's; `save_name` covers the Load Game list:
   S (old 335). Checks for the 100 functions by hand it does not take: M-L.
-- The GPU's vertex programs have not been run since the bridge went behind `video.h`. S. (old 35-43)
+- The GPU's vertex programs were run in a match of two players and in the video's checks (30-11-2026), but
+  not in the scenarios since the bridge went behind `video.h`. S. (old 35-43)
 - The handles lane's audit of the 355 functions it changed was not done. S. (old 2310-2311)
-- Control flags: 141, to explain in the README. S. (old 787-789)
-- A build in under 10 minutes: the later fresh ones took 934 seconds and 14 minutes. M. (old 1002-1025)
+- Control flags: 150, to explain in the README. S. (old 787-789)
+- A build in under 10 minutes: the later fresh ones took 11 to 17 minutes. M. (old 1002-1025)
 - What every x86 game could share is still in `decompile.py` (`Typing`, `param_flow`, the calls' counts, the
   rounds), and the XBE's reader in `x86/`; the branch they waited for is in. S-M. (old 2283-2287)
 - The four `param` lines the build refuses (`analysis/param_structs_refused.txt`). S. (old 2254-2257)

@@ -964,6 +964,9 @@ def write_once(out_dir, for_build, refused):
     named = memory.Memory(known, memory.accesses_of(built.values()), {})
     always = {entry: set(summary.always) for entry, summary in list(flow.summaries.items()) + list(flow.outside.items())}
     emitter = emit.X86Emitter(built, found, names, named, always, pointers.Layouts(accesses, known))
+    # the jump tables a switch can be written on the index of
+    emitter.tables = program.index_tables(entry for entry, f in built.items()
+                                          if any(isinstance(block.end, ir.Switch) for block in f.blocks.values()))
     emitter.writes = {entry: set(summary.writes)
                       for entry, summary in list(flow.summaries.items()) + list(flow.outside.items())}
     emitter.recompiled = set(flow.outside)

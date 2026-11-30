@@ -2,14 +2,15 @@
  *    Name:        vertex_program_hlsl.h
  *    Description: the game's vertex programs (NV2A microcode) as HLSL for shader model 5, for the Direct3D 11
  *                 bridge to run them on the GPU
- *    Version:     0.1.0
+ *    Version:     0.2.0
  *    Created:     29-10-2026
- *    Modified:    29-10-2026
+ *    Modified:    30-11-2026
  *    Author:      Sebastian Toyos
  *
- *    The shader computes what the bridge's CPU path hands the layer for a vertex (d3d11_bridge.c,
- *    vprog_transform) and what the layer's vertex shader makes of it, so the layer's pixel shader takes
- *    its output as it takes its own (vertex_program_hlsl.c).
+ *    The shader computes what the bridge's CPU path hands the backend for a vertex (d3d11_bridge.c,
+ *    vprog_transform), where the backend places it (video_d3d11.c, placed) and what the layer's vertex
+ *    shader makes of it, so the layer's pixel shader takes its output as it takes its own
+ *    (vertex_program_hlsl.c).
  */
 #ifndef VERTEX_PROGRAM_HLSL_H
 #define VERTEX_PROGRAM_HLSL_H
@@ -26,7 +27,7 @@ typedef struct {
 /* The constant buffer each draw fills (b1), as the shader declares it. */
 typedef struct {
     float viewport[4];          /* X, Y, Width, Height */
-    float depth[4];             /* MinZ, MaxZ; the scale from the back buffer to the target drawn to, x and y */
+    float depth[4];             /* MinZ, MaxZ; the back buffer's width and height over the viewport's */
     float screen[4];            /* the back buffer's width and height */
     float texture_size[4][4];   /* each stage's linear texture: width, height */
     uint32_t texture_set[4];    /* the coordinate set each stage divides by its texture's size; 4: none */

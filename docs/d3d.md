@@ -76,7 +76,7 @@ game's memory. All are `stdcall` but the four marked fastcall (first two argumen
 | device | `D3DDevice_SetRenderTarget` (`0x00155DC0`) | 2 | - | the surfaces' internal references (their `Common`), and their texture's |
 | device | `D3DDevice_GetRenderTarget2` (`0x001561C0`) | 0 | the surface drawn to | a reference on it |
 | device | `D3DDevice_GetDepthStencilSurface2` (`0x001561E0`) | 0 | the depth surface, or 0 | a reference on it |
-| device | `D3DDevice_SetGammaRamp` (`0x00155DE0`) | 2 | - | nothing (768 bytes kept by the port) |
+| device | `D3DDevice_SetGammaRamp` (`0x00155DE0`) | 2 | - | nothing (768 bytes kept by the port, for the screen) |
 | device | `D3DDevice_GetGammaRamp` (`0x00155E70`) | 1 | - | `*pRamp`, 768 bytes: the last ramp set, the identity before any |
 | device | `D3DDevice_Clear` (`0x001576D0`) | 6 | - | nothing |
 | device | `D3DDevice_Swap` (`0x00157530`) | 1 | the frames swapped | nothing |
@@ -149,10 +149,20 @@ hand, those are made on purpose:
   defaults (ZENABLE on when there is a depth buffer) and the 32 states of each stage (TEXCOORDINDEX the
   stage's number, the first stage's COLOROP MODULATE and ALPHAOP SELECTARG1); the depth and the stencil
   cleared.
+- **`SetViewport`** (`0x00156200`) keeps the viewport cut to its target (640x480 for the back buffer,
+  which is 1280 wide), and that one alone: it places what is drawn, and `SetScissors(0, 0, 0)`
+  (`0x00156940`), which it ends in, makes it the GPU's window clip, so nothing is drawn outside it
+  whatever the vertices. Its range of depths is clipped to only for the vertices the fixed pipeline
+  transforms: for the ones already on the screen and for a program's, which `D3D_CommonSetViewport`
+  (`0x001586A0`) tells apart by the vertex shader's flags 2 and 0x10, it is the whole range. A position
+  already on the screen is not moved by it, nor its depth.
 - **`SetRenderTarget`** sets the viewport to the whole target, {0, 0, 0x7FFFFFFF, 0x7FFFFFFF, 0, 1}, as
-  the XDK passes it; the device keeps every viewport cut to its target (640x480 for the back buffer,
-  which is 1280 wide), and it is that copy `Swap`, `MultiSampleMode` (on the back buffer) and
+  the XDK passes it; it is the cut one `Swap`, `MultiSampleMode` (on the back buffer) and
   `MultiSampleRenderTargetMode` (on any other target) set again.
+- **`Clear`** (`0x001576D0`) cuts each rectangle to that viewport and leaves out the ones with nothing
+  left; with no rectangles it clears the viewport, not all of the target.
+- **`SetGammaRamp`** is the video output's: the frame buffer stays as it was drawn. The game sets one
+  ramp, for a gamma of 0.88 (`vcScreenSetGamma`, `vcScreenGamma`): 128 is shown as 116.
 - **`Swap`**, with an antialiased back buffer, copies it to the screen with a draw of the XDK's own, for
   which it sets 19 render states and puts them back from `D3D__RenderState`. A pure device never reads
   a simple state back and the array keeps none the game sends: so after every `Swap` ALPHABLENDENABLE,
@@ -171,7 +181,7 @@ video interface:
 | Entry | Notes |
 |---|---|
 | `Direct3D_CreateDevice` | the guest's presentation parameters read field by field into the interface's mode; the host's window is the backend's |
-| `D3DDevice_Clear` | Xbox clear flags (target 0xF0, Z 0x01, stencil 0x02) translated |
+| `D3DDevice_Clear` | Xbox clear flags (target 0xF0, Z 0x01, stencil 0x02) translated; its rectangles cut to the viewport, as above, and cleared as a whole only when they are the whole target (a match of two players clears each half's depth) |
 | `D3DDevice_Swap` | presents, held to 60 frames a second (`ROBOTECH_FPS`); `ROBOTECH_D3D11_DUMP=<prefix>` writes the back buffer to BMPs (one in `ROBOTECH_D3D11_DUMP_EVERY`, 30 by default) |
 | `D3DDevice_SetTexture` | the guest texture (a D3DPixelContainer: Data, Format, Size) mirrored by a host texture of the same format and size, remade if the game reuses the address and given back when the game destroys it; no texture is a white 1x1, as on the console, and the stage's `COLOROP` is sent again, which the layer's `SetTexture` changes |
 | `D3DTexture_LockRect` | marks the texture for upload before its next draw: the game writes the texels after the lock (Bink decodes every movie frame so) |
@@ -184,11 +194,11 @@ video interface:
 | `D3DDevice_DrawIndexedVertices` | 16-bit indices from the game's pointer |
 | `D3DDevice_BeginPush_4`, `EndPush` | the game's own commands, written in memory of the port's and read at `EndPush`: each `SET_BEGIN_END` / `INLINE_ARRAY` / `SET_BEGIN_END(0)` a draw of the FVF in force (`ROBOTECH_D3D11_PUSH=1` counts the methods pushed) |
 | `D3DDevice_SetTransform` | XDK numbering (VIEW 0, PROJECTION 1, TEXTURE0-3 2-5, WORLD 6-9); the texture matrices kept and given before each draw as D3D applies them: the identity where `TEXTURETRANSFORMFLAGS` is off, and for a set of one or two elements the row its 1 meets moved to the fourth (D3D completes (u, v) as (u, v, 1, 0), the layer's shader as (u, v, 0, 1)); a lit draw's normals times W^-T W, since the layer turns them by W^-1; the view's z turned and the projection's with it, since the layer's table fog takes -z for the depth (D3D's cameras look down +z), and the coordinates generated in camera space turned back by their texture matrix |
-| `D3DDevice_SetViewport`, `SetMaterial`, `SetLight`, `LightEnable` | same structures on both sides |
+| `D3DDevice_SetViewport`, `SetMaterial`, `SetLight`, `LightEnable` | same structures on both sides, the viewport cut to the target |
 | `D3DDevice_SetRenderTarget` | the surfaces are kept, and followed before each clear and draw. A level of a texture (the surface's +0x14) makes the texture a render target on the host, with a depth buffer of its size; a projective sampling of it (`PROJECTED`) samples a cube whose +Z face it is copied to, the coordinates made a direction (2s - q, q - 2t, q), since the layer divides by nothing |
 | render states, texture-stage states | before each draw the bridge reads the game's own arrays (the inlined `SetRenderState` and the entries store every value there) and its copy of the simple states, and sends what changed, translated from the XDK's values (D3D8Types.h: `D3DCMP_*` 0x200.., `D3DBLEND_*` 0x300.., `D3DCULL_*` 0x900.. against `D3DRS_FRONTFACE`, write masks and wrap bits in other places, a different `D3DTOP_*` order) |
 | `D3DDevice_SetPixelShader`, `CreatePixelShader`, `SetPixelShaderConstant` | kept and counted, not drawn with yet |
-| `D3DDevice_SetGammaRamp` | kept, not applied to the picture yet |
+| `D3DDevice_SetGammaRamp` | kept, and given to the screen: the frames the bridge dumps are the ones before it, as xemu's |
 
 The engine's movie player (`0x00118740` opens, `0x00118980` draws a frame, `0x00118940` closes; Bink
 itself calls no D3D) draws a 640x448 `LIN_X8R8G8B8` (0x1E) texture it makes with `CreateTexture2` and
@@ -206,10 +216,19 @@ one draw of a vertex program from its instructions (the backend's shader writer 
 
 `src/video/video_d3d11.c` is the first backend: Direct3D 11 through xboxrecomp's D3D8 layer (`src/d3d`:
 a Direct3D 8 device over Direct3D 11, which takes the console's formats), and Direct3D 11 directly for
-what the layer has no call for (the cube a target is sampled through, the frame read back, the vertex
-programs' shaders, buffers and draws). The window and its keys are there too. The interface's values are
-numbered as the layer's, which the backend checks at compile time and passes through; another backend
-translates them.
+what the layer has no call for (the clear of a part of the target, the cube a target is sampled through,
+the frame read back, the vertex programs' shaders, buffers and draws). The window and its keys are there
+too. The interface's values are numbered as the layer's, which the backend checks at compile time and
+passes through; another backend translates them.
+
+What the layer does otherwise than the console is put right there too. Its `Clear` leaves the rectangles
+out. And it takes the vertices already on the screen to clip space by the back buffer's size, whatever is
+drawn to, after which Direct3D 11 takes them to the viewport: in half of the screen they came out moved
+and squashed. The viewport stays for them, since it is what cuts them, with the whole range of depths,
+and their positions go as the ones that end where they were meant (`placed`; a program's on the GPU the
+same, in its shader). Its gamma is right: it shows the ramp and puts the frame back.
+`build/tests/test_video.exe` (`tests/video/test_video.c`) checks the three on every pixel, and
+`tools/check_pads.py` looks at a match of two players.
 
 Nothing of `src/d3d11_bridge.c` calls Direct3D 11 or the layer directly any more. What is still
 Windows' beside the backend: `src/vertex_program_hlsl.c` writes HLSL (a GLSL writer is the next

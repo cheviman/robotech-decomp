@@ -2,9 +2,9 @@
  *    Name:        input_bridge.c
  *    Description: the game's pads and memory units answered on the host: the ten entries of XAPI's USB
  *                 side it calls, from the host's controllers and keyboard
- *    Version:     0.2.0
+ *    Version:     0.3.0
  *    Created:     25-10-2026
- *    Modified:    29-11-2026
+ *    Modified:    30-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The game's XAPI is statically linked and finds its pads and memory units with a USB stack of its
@@ -18,7 +18,10 @@
  *    counted from the game's first read, for runs nobody plays: a b x y black white lt rt up down left
  *    right start back, 150 ms held by default. A time written f<n> is the n-th frame the game presents
  *    instead, its hold in frames too (9 by default): a press then lands on the same frame however long
- *    the loading took, which runs compared frame for frame need (tools/scenario.py).
+ *    the loading took, which runs compared frame for frame need (tools/scenario.py). With a script port 0
+ *    is the only pad, so that such a run is the same whatever is plugged into the machine.
+ *
+ *    tools/check_pads.py checks which pads the game opens, on this file as it was built.
  */
 #include <windows.h>
 #include <stdio.h>
@@ -40,6 +43,8 @@ extern ptrdiff_t g_xbox_mem_offset;
 /* a pad's handle: the port, 0 to 3, in the low byte */
 #define HANDLE_BASE         0x58490000u
 #define PORTS               4
+/* how often a port with no pad is looked at */
+#define EMPTY_PORT_MS       1000u
 
 /* the ports with a pad the game was last told of (XGetDevices, XGetDeviceChanges) */
 static uint32_t s_reported;
@@ -70,13 +75,36 @@ static void guest_write32(uint32_t va, uint32_t value)
     memcpy((uint8_t *)((uintptr_t)va + g_xbox_mem_offset), &value, 4);
 }
 
-/* The ports with a pad: 0 always (the keyboard plays there), the others when the host has one. */
+static void script_load(void);
+
+/* Whether the host has a pad at a port. The layer's own answer (xbox_InputIsConnected) is what its last
+ * read of the port found, and the game reads only the pads it was told of, so a port is read here.
+ * Reading one with no pad makes Windows look for new ones each time (XInputGetState's documentation asks
+ * for a few seconds in between), and the game asks once a frame: an empty port is read once a second. */
+static int pad_there(uint32_t port)
+{
+    static ULONGLONG next[PORTS];
+    ULONGLONG now = GetTickCount64();
+    XBOX_INPUT_STATE st;
+
+    if (!xbox_InputIsConnected(port)) {
+        if (now < next[port])
+            return 0;
+        next[port] = now + EMPTY_PORT_MS;
+    }
+    return xbox_InputGetState(port, &st) == ERROR_SUCCESS;
+}
+
+/* The ports with a pad: 0 always (the keyboard plays there), the others when the host has one and no
+ * script plays. */
 static uint32_t pads_present(void)
 {
     uint32_t mask = 1, port;
 
-    for (port = 1; port < PORTS; port++)
-        if (xbox_InputIsConnected(port))
+    if (s_script_len < 0)
+        script_load();
+    for (port = 1; port < PORTS && !s_script_len; port++)
+        if (pad_there(port))
             mask |= 1u << port;
     return mask;
 }

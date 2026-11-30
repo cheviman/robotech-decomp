@@ -641,7 +641,7 @@ void XInputClose(void)
 }
 
 /* XInputGetCapabilities (0x00187FB1) */
-void XInputGetCapabilities(void)
+void xapi_XInputGetCapabilities(void)
 {
     input_XInputGetCapabilities();
 }
@@ -652,8 +652,10 @@ void xapi_XInputGetState(void)
     input_XInputGetState();
 }
 
-/* XInputSetState (0x001881FD): the rumble to the host's pads. */
-void XInputSetState(void)
+/* XInputSetState (0x001881FD): the rumble to the host's pads. Named XInputSetState, as it was, it took the
+ * place of Windows' in the link: xboxrecomp's call of Windows' came back here, without end, and the game
+ * ended as it loaded a level with a pad plugged in while it ran (tools/symbols.py, HOST_NAMES). */
+void xapi_XInputSetState(void)
 {
     input_XInputSetState();
 }

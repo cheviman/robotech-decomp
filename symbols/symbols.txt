@@ -6420,7 +6420,7 @@ field   UnlockEntry  08  level         s32          # the level it opened; -1 no
 00219F34  var   LoadGameScreenFrameMiddleSprite                      vcSprite           # GUI_mission_menu rect 100,0x7B..0xB4,0x96
 00219F70  var   LoadGameScreenFrameHeaderMirrorSprite                vcSprite           # GUI_mission_menu rect 0x51,1..0x100,0x2A mirrored
 00219FAC  var   LoadGameScreenFrameHeaderSprite                      vcSprite           # GUI_mission_menu rect 0x51,1..0x100,0x2A
-00219FE8  var   LoadGameScreenLevelPictures                          vcSprite           # vcSprite[75]: a picture a level (LoadGameScreen_Startup: the file in the level's record, the 64-pixel cell of LevelPictureCells, size 84 x 62 (0x42A80000, 0x42780000), colour 0xFFC4CAD0)
+00219FE8  var   LoadGameScreenLevelPictures                          vcSprite[75]       # a picture a level; LoadGameScreen_Shutdown frees them up to LoadGameScreenPictureFrameSprite (LoadGameScreen_Startup, 75 turns: the file in the level's record, the 64-pixel cell of LevelPictureCells, size 84 x 62 (0x42A80000, 0x42780000), colour 0xFFC4CAD0)
 0021B17C  var   LoadGameScreenPictureFrameSprite                     vcSprite           # GUI_mission_menu rect 0xA7,0x3C..0xFF,0x7E, 84 x 62: the frame a saved game's picture goes in (SavedGamesListRefresh)
 0021B204  var   SaveGameScreenGUIHeadingsProfileSprite               vcSprite           # GUI_headings_profile rect 0,0x57..0xFF,0x79: the heading SaveGameScreenDraw draws
 0021B288  var   SaveGameScreenFrameEndMirrorSprite                   vcSprite           # GUI_mission_menu rect 0xB4,0x7B..0xFF,0x96 mirrored
@@ -6429,7 +6429,7 @@ field   UnlockEntry  08  level         s32          # the level it opened; -1 no
 0021B33C  var   SaveGameScreenFrameMiddleSprite                      vcSprite           # GUI_mission_menu rect 100,0x7B..0xB4,0x96
 0021B378  var   SaveGameScreenFrameHeaderMirrorSprite                vcSprite           # GUI_mission_menu rect 0x51,1..0x100,0x2A mirrored
 0021B3B4  var   SaveGameScreenFrameHeaderSprite                      vcSprite           # GUI_mission_menu rect 0x51,1..0x100,0x2A
-0021B3F0  var   SaveGameScreenLevelPictures                          vcSprite           # vcSprite[75]: a picture a level, as LoadGameScreenLevelPictures
+0021B3F0  var   SaveGameScreenLevelPictures                          vcSprite[75]       # a picture a level, as LoadGameScreenLevelPictures (SaveGameScreen_Startup, 75 turns); SaveGameScreen_Shutdown frees them up to SaveGameScreenPictureFrameSprite
 0021C584  var   SaveGameScreenPictureFrameSprite                     vcSprite           # GUI_mission_menu rect 0xA7,0x3C..0xFF,0x7E: a saved game's picture frame (StringTableListRebuild)
 0021C670  var   TextEntryScreenKeySprite                             vcSprite           # GUI_mission_menu rect 1,0x28..0x2A,0x52: a key of the keyboard, its width set by the key (40, 80 or 60: TextEntryScreenDraw)
 0021C6AC  var   TextEntryScreenCaretSprite                           vcSprite           # GUI_mission_menu rect 2,0x59..0x13,0x5C: the cursor line after the text typed
@@ -9467,6 +9467,56 @@ param  ZenLightMissileTurret_StateMachine  arg1  object  ZenLightMissileTurret  
 param  ZenLightMissileTurret_StateMachine  arg2  state  Entity   # 0x7FFF, 0, 1, 4 compared
 param  ZenLightMissileTurret_StateMachine  arg3  message  GameObjectMessage   # its first word the id
 param  ZenLightMissileTurret_StateMachine           arg4  data   # the message's data
+param  MalePowerArmor_StateMachine  arg0  entry  GameObjectEntry   # as every state machine's: GameObjectDeliver's
+param  MalePowerArmor_StateMachine  arg1  object  MalePowerArmor   # its record, which EntityTakeDamage takes
+param  MalePowerArmor_StateMachine  arg2  state   # compared with 0x7FFF and its states
+param  MalePowerArmor_StateMachine  arg3  message  GameObjectMessage   # its first word the id
+param  MalePowerArmor_StateMachine  arg4  data   # the message's data
+param  PodOfficer_StateMachine  arg0  entry  GameObjectEntry   # as every state machine's: GameObjectDeliver's
+param  PodOfficer_StateMachine  arg1  object  PodOfficer   # its record, which EntityTakeDamage takes
+param  PodOfficer_StateMachine  arg2  state   # compared with 0x7FFF and its states
+param  PodOfficer_StateMachine  arg3  message  GameObjectMessage   # its first word the id
+param  PodOfficer_StateMachine  arg4  data   # the message's data
+param  Spartan_StateMachine  arg0  entry  GameObjectEntry   # as every state machine's: GameObjectDeliver's
+param  Spartan_StateMachine  arg1  object  Spartan   # its record, which EntityTakeDamage takes
+param  Spartan_StateMachine  arg2  state   # compared with 0x7FFF and its states
+param  Spartan_StateMachine  arg3  message  GameObjectMessage   # its first word the id
+param  Spartan_StateMachine  arg4  data   # the message's data
+param  RaiderX_StateMachine  arg0  entry  GameObjectEntry   # as every state machine's: GameObjectDeliver's
+param  RaiderX_StateMachine  arg1  object  RaiderX   # its record, which EntityTakeDamage takes
+param  RaiderX_StateMachine  arg2  state   # compared with 0x7FFF and its states
+param  RaiderX_StateMachine  arg3  message  GameObjectMessage   # its first word the id
+param  RaiderX_StateMachine  arg4  data   # the message's data
+param  MacII_StateMachine  arg0  entry  GameObjectEntry   # as every state machine's: GameObjectDeliver's
+param  MacII_StateMachine  arg1  object  MacII   # its record, which EntityTakeDamage takes
+param  MacII_StateMachine  arg2  state   # compared with 0x7FFF and its states
+param  MacII_StateMachine  arg3  message  GameObjectMessage   # its first word the id
+param  MacII_StateMachine  arg4  data   # the message's data
+param  Gladiator_StateMachine  arg0  entry  GameObjectEntry   # as every state machine's: GameObjectDeliver's
+param  Gladiator_StateMachine  arg1  object  Gladiator   # its record, which EntityTakeDamage takes
+param  Gladiator_StateMachine  arg2  state   # compared with 0x7FFF and its states
+param  Gladiator_StateMachine  arg3  message  GameObjectMessage   # its first word the id
+param  Gladiator_StateMachine  arg4  data   # the message's data
+param  PodHeavyArtillery_StateMachine  arg0  entry  GameObjectEntry   # as every state machine's: GameObjectDeliver's
+param  PodHeavyArtillery_StateMachine  arg1  object  PodHeavyArtillery   # its record, which EntityTakeDamage takes
+param  PodHeavyArtillery_StateMachine  arg2  state   # compared with 0x7FFF and its states
+param  PodHeavyArtillery_StateMachine  arg3  message  GameObjectMessage   # its first word the id
+param  PodHeavyArtillery_StateMachine  arg4  data   # the message's data
+param  PodLightArtillery_StateMachine  arg0  entry  GameObjectEntry   # as every state machine's: GameObjectDeliver's
+param  PodLightArtillery_StateMachine  arg1  object  PodLightArtillery   # its record, which EntityTakeDamage takes
+param  PodLightArtillery_StateMachine  arg2  state   # compared with 0x7FFF and its states
+param  PodLightArtillery_StateMachine  arg3  message  GameObjectMessage   # its first word the id
+param  PodLightArtillery_StateMachine  arg4  data   # the message's data
+param  PodScout_StateMachine  arg0  entry  GameObjectEntry   # as every state machine's: GameObjectDeliver's
+param  PodScout_StateMachine  arg1  object  PodScout   # its record, which EntityTakeDamage takes
+param  PodScout_StateMachine  arg2  state   # compared with 0x7FFF and its states
+param  PodScout_StateMachine  arg3  message  GameObjectMessage   # its first word the id
+param  PodScout_StateMachine  arg4  data   # the message's data
+param  PodStandardWarrior_StateMachine  arg0  entry  GameObjectEntry   # as every state machine's: GameObjectDeliver's
+param  PodStandardWarrior_StateMachine  arg1  object  PodStandardWarrior   # its record, which EntityTakeDamage takes
+param  PodStandardWarrior_StateMachine  arg2  state   # compared with 0x7FFF and its states
+param  PodStandardWarrior_StateMachine  arg3  message  GameObjectMessage   # its first word the id
+param  PodStandardWarrior_StateMachine  arg4  data   # the message's data
 param  ObjectSetNodePositionsFromRaySphereIntersect arg0  entity   # GameObjectFromHandle, its target and +0x194 node
 param  ZenCruiserTurret1UpdateVisibility  eax  entry  GameObjectEntry   # next_state (+0xE) and flags (+0x10) set
 param  ZenCruiserTurret1UpdateVisibility  ecx  entity  ZenCruiserTurret1   # +0x278 read
@@ -17607,10 +17657,10 @@ param  D3DDevice_CreateTexture2  arg3  levels  # its mip levels
 param  D3DDevice_CreateTexture2  arg4  usage  # D3DUSAGE_*
 param  D3DDevice_CreateTexture2  arg5  format  # D3DFMT_*
 param  D3DDevice_CreateTexture2  arg6  texture  # the D3DResource it fills
-param  XInputSetState  arg0  device_handle  # the pad's handle (XInputOpen)
-param  XInputSetState  arg1  feedback  # the XINPUT_FEEDBACK: the rumble motors
-param  XInputGetCapabilities  arg0  device_handle  # the pad's handle (XInputOpen)
-param  XInputGetCapabilities  arg1  capabilities  # where the pad's capabilities are written
+param  xapi_XInputSetState  arg0  device_handle  # the pad's handle (XInputOpen)
+param  xapi_XInputSetState  arg1  feedback  # the XINPUT_FEEDBACK: the rumble motors
+param  xapi_XInputGetCapabilities  arg0  device_handle  # the pad's handle (XInputOpen)
+param  xapi_XInputGetCapabilities  arg1  capabilities  # where the pad's capabilities are written
 param  xapi_CloseHandle  arg0  handle  # the handle closed
 param  xapi_CancelIo  arg0  file_handle  # the file whose pending I/O is cancelled
 param  xapi_XFindFirstSaveGame  arg0  root_path  # the device's root, "X:\" (the storage device's letter at +1 of the device record)
@@ -18495,7 +18545,7 @@ comment xapi_OHCD_ScheduleInitialize XAPI OHCD's ScheduleInitialize: points the 
 comment xapi_OHCD_DevSysTakeControl XAPI OHCD's DevSysTakeControl: takes the OpenHCI controller from whoever had it: when the interrupt routing bit says the SMM owns it, asks for the ownership change and spins until it is given; when it is suspended, puts it in resume and waits 20 ms.
 comment XInputOpen XAPI's XInputOpen: opens the input device of a type at a port and slot, with the type's default polling parameters when none are given. Hands back the device handle, or 0 with the last error set; the game's pad code opens each pad put in with it (vcPadUpdateDevices).
 comment XInputClose XAPI's XInputClose: closes an input device handle (XID_fCloseDevice); the game closes the pads taken out and, at the end, all of them (vcPadCloseAll).
-comment XInputGetCapabilities XAPI's XInputGetCapabilities: asks the open device for its output and then its input capabilities with two GET_CAPABILITIES control requests, waiting for each, into the capabilities record with its subtype. Hands back 0, ERROR_DEVICE_NOT_CONNECTED when the device went away, or the request's error; the game reads from it whether a pad can rumble (PadQueryCapabilities).
+comment xapi_XInputGetCapabilities XAPI's XInputGetCapabilities: asks the open device for its output and then its input capabilities with two GET_CAPABILITIES control requests, waiting for each, into the capabilities record with its subtype. Hands back 0, ERROR_DEVICE_NOT_CONNECTED when the device went away, or the request's error; the game reads from it whether a pad can rumble (PadQueryCapabilities).
 comment xapi_XdReportDeviceInsertionRemoval XAPI's XdReportDeviceInsertionRemoval: records that the device at a port of a type was put in or taken out, setting the port's bit in the type's changed mask and in or out of its present mask.
 comment XGetDevices XAPI's XGetDevices: the mask of the ports where a device of the type is present now, taking that as the last state reported so XGetDeviceChanges starts from it; the game's storage code lists the memory units with it (StorageDevicesEnumerate).
 comment XGetDeviceChanges XAPI's XGetDeviceChanges: the masks of the ports of a type whose device was put in and taken out since the last call (one taken out and put back counts as both). Hands back TRUE when anything changed; the game's pad code polls it (vcPadUpdateDevices).
@@ -27566,9 +27616,9 @@ comment Vector3Length Returns the square root of the three floats at arg0 dotted
 00187EED  func  xapi_OHCD_DevSysTakeControl         # XAPILIB devsys, matched by bytes
 00187F4F  func  XInputOpen                          # XAPILIB, found by XbSymbolDatabase
 00187FA5  func  XInputClose                         # XAPILIB, found by XbSymbolDatabase
-00187FB1  func  XInputGetCapabilities               # XAPILIB, found by XbSymbolDatabase
+00187FB1  func  xapi_XInputGetCapabilities          # XAPILIB, found by XbSymbolDatabase
 0018818E  func  xapi_XInputGetState                 # XAPILIB, found by XbSymbolDatabase
-001881FD  func  XInputSetState                      # XAPILIB, found by XbSymbolDatabase
+001881FD  func  xapi_XInputSetState                 # XAPILIB, found by XbSymbolDatabase
 00188233  func  xapi_XdReportDeviceInsertionRemoval  # XAPILIB xpp, matched by bytes
 0018825A  func  XGetDevices                         # XAPILIB, found by XbSymbolDatabase
 0018827C  func  XGetDeviceChanges                   # XAPILIB, found by XbSymbolDatabase

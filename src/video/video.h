@@ -1,9 +1,9 @@
 /**
  *    Name:        video.h
  *    Description: the port's video interface: what the Direct3D bridge draws through, whatever the platform
- *    Version:     0.1.0
+ *    Version:     0.2.0
  *    Created:     29-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    30-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The game's Direct3D 8 (the XDK's, replaced at its API) is answered by the bridge (d3d11_bridge.c),
@@ -51,7 +51,7 @@ typedef struct {
     uint32_t interval;              /* frames a presentation waits */
 } VideoMode;
 
-/* A rectangle of a clear: left, top, right, bottom. */
+/* A rectangle of a clear, in the target's pixels: left, top, and the right and the bottom just past it. */
 typedef struct {
     int32_t x1, y1, x2, y2;
 } VideoRect;
@@ -67,8 +67,13 @@ int video_Ready(void);
 unsigned video_Width(void);
 unsigned video_Height(void);
 
+/* Clears `what` (VIDEO_CLEAR_*) in `count` rectangles of the target, which lie inside it, and leaves the
+ * rest as it was; with a count of 0, in all of it. */
 void video_Clear(uint32_t count, const VideoRect *rects, uint32_t what, uint32_t color, float z,
                  uint32_t stencil);
+/* What the screen shows for each of the 256 values of red, then of green, then of blue, from the next
+ * frame shown. It is the screen's: the frame itself, and video_Screenshot with it, stay as they are drawn. */
+void video_SetGamma(const uint8_t ramp[768]);
 /* Waits for the frame's time, 1 / fps of a second after the last one's; a fps of 0 or less does not wait. */
 void video_Pace(double fps);
 /* Shows the frame drawn, and attends the window: its messages, its keys. */
@@ -236,6 +241,8 @@ enum { VIDEO_TOP_DISABLE = 1, VIDEO_TOP_SELECTARG1, VIDEO_TOP_SELECTARG2, VIDEO_
 #define VIDEO_FILTER_ANISOTROPIC 3u
 
 void video_SetTransform(VideoTransform which, const float matrix[16]);
+/* The part of the target, inside it, that is drawn on: nothing is outside it, whatever the vertices. It
+ * also places the vertices the pipeline or a vertex program transforms, their depth from min_z to max_z. */
 void video_SetViewport(const VideoViewport *viewport);
 void video_SetMaterial(const VideoMaterial *material);
 void video_SetLight(uint32_t index, const VideoLight *light);
@@ -247,7 +254,8 @@ void video_SetStageState(unsigned stage, VideoStageState state, uint32_t value);
 
 /* The vertices' layout, as a flexible vertex format: the same bits on the console and the PC. */
 #define VIDEO_FVF_POSITION_MASK 0x00Eu
-#define VIDEO_FVF_XYZRHW        0x004u      /* already on the screen: x, y, z and 1 / w */
+#define VIDEO_FVF_XYZRHW        0x004u      /* already on the screen: x and y in the target's pixels, z the
+                                               depth it has, whatever the viewport's range, and 1 / w */
 #define VIDEO_FVF_NORMAL        0x010u
 #define VIDEO_FVF_PSIZE         0x020u
 #define VIDEO_FVF_DIFFUSE       0x040u
@@ -274,9 +282,9 @@ void video_DrawIndexed(VideoPrimitive primitive, unsigned vertex_count, unsigned
 /* ── Vertex programs on the GPU ────────────────────────────── */
 
 /* One draw of a vertex program of the console's vertex unit, run by the backend's GPU: the backend makes
- * its shader from the instructions (and keeps it), reads the vertices from the game's own bytes and ends
- * as the fixed pipeline's pre-transformed vertices do (position on the screen, two colours, four
- * coordinate sets), into the pixel side the states above describe. */
+ * its shader from the instructions (and keeps it), reads the vertices from the game's own bytes, places
+ * them by the viewport and ends as the fixed pipeline's pre-transformed vertices do (position on the
+ * screen, two colours, four coordinate sets), into the pixel side the states above describe. */
 typedef struct {
     const uint32_t (*program)[4];   /* program memory from the slot the draw runs it from */
     int slots;                      /* how many slots there are from there */
@@ -297,8 +305,6 @@ typedef struct {
     uint32_t first, vertex_count;   /* the vertices read: [first, first + vertex_count) of the streams */
     uint32_t base;                  /* added to every vertex number */
     const uint16_t *indices;        /* from vertex 0; NULL: the vertices in order */
-    VideoViewport viewport;
-    float target_scale[2];          /* the back buffer's size over the target's drawn to */
     uint32_t texture_set[VIDEO_STAGES];     /* the coordinate set each stage divides by its texture's size; 4: none */
     float texture_size[VIDEO_STAGES][2];
 } VideoProgramDraw;
