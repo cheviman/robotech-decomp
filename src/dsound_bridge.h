@@ -3,15 +3,17 @@
  *    Description: the game's DirectSound answered on the host (dsound_bridge.c), entry by entry for recomp_manual.c
  *    Version:     0.2.0
  *    Created:     25-10-2026
- *    Modified:    26-10-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  */
 #ifndef DSOUND_BRIDGE_H
 #define DSOUND_BRIDGE_H
 
-/* 1 unless RECOMP_AC97_READY=1 takes the emulated APU (main.c) */
-int dsound_Native(void);
+/* starts the host's mixer (main.c) */
 void dsound_Init(void);
+
+/* in place of each of the library's static constructors, which the C runtime's start-up calls */
+void dsound_StaticConstructor(void);
 
 /* Each replaces the XDK's entry of its name: stdcall, it pops its arguments. */
 void dsound_DirectSoundCreate(void);

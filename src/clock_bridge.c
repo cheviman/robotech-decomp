@@ -1,9 +1,9 @@
 /**
  *    Name:        clock_bridge.c
  *    Description: a clock tied to the frames presented, for runs compared frame for frame
- *    Version:     0.3.0
+ *    Version:     0.4.0
  *    Created:     25-10-2026
- *    Modified:    28-10-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The game reads two clocks. Its engine times itself with XAPI's QueryPerformanceCounter, an rdtsc on
@@ -24,6 +24,9 @@
  *    waiting for it gets there in a bounded number of turns; the date is the day the XBE was built,
  *    2002-08-05 22:37:24 UTC, plus the frames. tools/scenario.py runs with it; a game played is never
  *    given it.
+ *
+ *    The date the port's own code needs (xapi_bridge.c stamps a save game's directory with it) is
+ *    clock_SystemTime: the same virtual date, or the host's through the port's system interface.
  */
 #include <stdint.h>
 #include <stdio.h>
@@ -34,6 +37,7 @@
 
 #include "clock_bridge.h"
 #include "d3d11_bridge.h"
+#include "sys/sys.h"
 
 extern RECOMP_TLS uint32_t g_esp, g_eax;
 extern ptrdiff_t g_xbox_mem_offset;
@@ -130,13 +134,36 @@ uint64_t clock_FramesTime(unsigned rate)
     return ticks_to((uint64_t)d3d11_FrameCount() * FRAME_TICKS, rate);
 }
 
+/* The virtual date: the day the XBE was built plus the frames presented. */
+static uint64_t virtual_date(void)
+{
+    return (BUILD_UNIX_TIME + FILETIME_EPOCH) * FILETIME_HZ + (uint64_t)d3d11_FrameCount() * (FILETIME_HZ / 60u);
+}
+
+/* The date now in 100 ns units since 1601, for the port's own code: the virtual one while the clock
+ * is virtual, the host's otherwise. What the kernel's KeQuerySystemTime answers the XDK's code. */
+uint64_t clock_SystemTime(void)
+{
+    return clock_Virtual() ? virtual_date() : sys_time_now();
+}
+
+/* QueryPerformanceFrequency(lpFrequency), answering the game's (0x0014E5CF): stdcall, one argument;
+ * writes the rate of the console's counter, 733,333,333 Hz, and returns TRUE. */
+void clock_QueryPerformanceFrequency(void)
+{
+    uint64_t rate = XBOX_COUNTER_HZ;
+
+    memcpy((void *)((uintptr_t)arg0() + g_xbox_mem_offset), &rate, 8);
+    g_eax = 1;
+    g_esp += 4 + 4;
+}
+
 /* GetSystemTimeAsFileTime(lpSystemTimeAsFileTime), replacing the game's while
  * the clock is virtual: stdcall, one argument; the date in 100 ns units since
  * 1601. */
 void clock_GetSystemTimeAsFileTime(void)
 {
-    uint64_t date = (BUILD_UNIX_TIME + FILETIME_EPOCH) * FILETIME_HZ
-                    + (uint64_t)d3d11_FrameCount() * (FILETIME_HZ / 60u);
+    uint64_t date = virtual_date();
     uint32_t out = arg0();
 
     if (out)

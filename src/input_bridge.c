@@ -1,20 +1,18 @@
 /**
  *    Name:        input_bridge.c
- *    Description: answers the game's XInputGetState from the host's controllers and keyboard, and
- *                 sends its rumble to them
- *    Version:     0.1.0
+ *    Description: the game's pads and memory units answered on the host: the ten entries of XAPI's USB
+ *                 side it calls, from the host's controllers and keyboard
+ *    Version:     0.2.0
  *    Created:     25-10-2026
- *    Modified:    25-10-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
- *    The game's XAPI is statically linked and reads its pad through the emulated USB host controller
- *    (RECOMP_USB). That gets as far as enumerating it: in the menu the driver stopped queueing the pad's
- *    interrupt transfer after a few dozen reports, and the game stopped seeing presses. Its USB driver
- *    guards itself with cli/sti, which are no-ops here, while the controller's interrupt runs on another
- *    host thread. So the state the game asks for is answered from the host instead: XInputOpen is
- *    wrapped to learn which port a handle is, and XInputGetState is replaced (recomp_manual.c), filled
- *    from xboxrecomp's input layer -- the host's XInput pads, and the keyboard on port 0. XInputSetState,
- *    the rumble, went the same USB way and is replaced the same way.
+ *    The game's XAPI is statically linked and finds its pads and memory units with a USB stack of its
+ *    own, driving the console's host controller. That library is out of the port (CMakeLists.txt,
+ *    ROBOTECH_XDK_OUT, xapi_usb): the ten entries the game calls (recomp_manual.c) are answered here.
+ *    A pad is a port of xboxrecomp's input layer -- the host's XInput pads, and the keyboard on port 0,
+ *    which is always there; its handle is the port's number in a word of the port's own. No memory unit
+ *    is ever present (PENDING, Saves: the saves go to the hard disk).
  *
  *    ROBOTECH_PAD_SCRIPT="<ms>:<button>[+<button>...][:<hold ms>],..." presses buttons on port 0 at times
  *    counted from the game's first read, for runs nobody plays: a b x y black white lt rt up down left
@@ -35,12 +33,16 @@
 extern RECOMP_TLS uint32_t g_esp, g_eax;
 extern ptrdiff_t g_xbox_mem_offset;
 
-#define INPUT_HANDLES 16
 #define SCRIPT_MAX    512
 
-static struct { uint32_t handle, port; } s_handles[INPUT_HANDLES];
-static int s_handle_count;
-static uint32_t s_open_port;
+/* XDEVICE_TYPE_GAMEPAD: the address of XAPI's record of the type, which the game passes */
+#define DEVICE_TYPE_GAMEPAD 0x00187114u
+/* a pad's handle: the port, 0 to 3, in the low byte */
+#define HANDLE_BASE         0x58490000u
+#define PORTS               4
+
+/* the ports with a pad the game was last told of (XGetDevices, XGetDeviceChanges) */
+static uint32_t s_reported;
 
 static struct { DWORD at, hold; int frames; WORD buttons; BYTE analog[8]; } s_script[SCRIPT_MAX];
 static int s_script_len = -1;
@@ -56,30 +58,124 @@ static uint32_t arg(int i)
     return guest32(g_esp + 4u + 4u * (uint32_t)i);
 }
 
-/* XInputOpen(DeviceType, dwPort, dwSlot, pPollingParameters): the port is an
- * argument, the handle the return value. */
-void input_XInputOpenArgs(void)
+/* The stdcall's return: the value, the return address and the arguments popped. */
+static void ret(uint32_t value, unsigned args)
 {
-    s_open_port = arg(1);
+    g_eax = value;
+    g_esp += 4 + 4 * args;
 }
 
-void input_XInputOpenDone(void)
+static void guest_write32(uint32_t va, uint32_t value)
 {
-    int i;
+    memcpy((uint8_t *)((uintptr_t)va + g_xbox_mem_offset), &value, 4);
+}
 
-    if (!g_eax)
-        return;
-    for (i = 0; i < s_handle_count; i++)
-        if (s_handles[i].handle == g_eax)
-            break;
-    if (i == s_handle_count) {
-        if (s_handle_count == INPUT_HANDLES)
-            return;
-        s_handle_count++;
+/* The ports with a pad: 0 always (the keyboard plays there), the others when the host has one. */
+static uint32_t pads_present(void)
+{
+    uint32_t mask = 1, port;
+
+    for (port = 1; port < PORTS; port++)
+        if (xbox_InputIsConnected(port))
+            mask |= 1u << port;
+    return mask;
+}
+
+/* The port of a handle XInputOpen gave; 0 for any other. */
+static uint32_t port_of(uint32_t handle)
+{
+    return (handle & 0xFFFFFF00u) == HANDLE_BASE && (handle & 0xFF) < PORTS ? handle & 0xFF : 0;
+}
+
+/* XInitDevices(dwPreallocTypeCount, PreallocTypes): XAPI started its USB stack here; there is none
+ * to start. */
+void input_XInitDevices(void)
+{
+    g_esp += 4 + 8;
+}
+
+/* The memory unit driver's static constructor (0x00188766), which the C runtime's start-up calls from
+ * its table (0x001AE734): cdecl, no arguments, nothing to construct. */
+void input_StaticConstructor(void)
+{
+    g_esp += 4;
+}
+
+/* XGetDevices(DeviceType): the ports with a device of the type now, which becomes the state
+ * XGetDeviceChanges counts from. */
+void input_XGetDevices(void)
+{
+    uint32_t mask = 0;
+
+    if (arg(0) == DEVICE_TYPE_GAMEPAD)
+        mask = s_reported = pads_present();
+    ret(mask, 1);
+}
+
+/* XGetDeviceChanges(DeviceType, pdwInsertions, pdwRemovals): the ports put in and taken out since the
+ * last answer, and TRUE when there is any. */
+void input_XGetDeviceChanges(void)
+{
+    uint32_t inserted = 0, removed = 0, now;
+
+    if (arg(0) == DEVICE_TYPE_GAMEPAD) {
+        now = pads_present();
+        inserted = now & ~s_reported;
+        removed = s_reported & ~now;
+        s_reported = now;
     }
-    s_handles[i].handle = g_eax;
-    s_handles[i].port = s_open_port;
-    fprintf(stderr, "[INPUT] XInputOpen: port %u -> handle 0x%08X\n", s_open_port, g_eax);
+    if (arg(1))
+        guest_write32(arg(1), inserted);
+    if (arg(2))
+        guest_write32(arg(2), removed);
+    ret(inserted || removed, 3);
+}
+
+/* XInputOpen(DeviceType, dwPort, dwSlot, pPollingParameters): the pad's handle, or 0 where there is
+ * none (the game looks at the handle only, not at the last error). */
+void input_XInputOpen(void)
+{
+    uint32_t port = arg(1), handle = 0;
+
+    if (arg(0) == DEVICE_TYPE_GAMEPAD && port < PORTS && (pads_present() >> port & 1))
+        handle = HANDLE_BASE | port;
+    fprintf(stderr, "[INPUT] XInputOpen: port %u -> handle 0x%08X\n", port, handle);
+    ret(handle, 4);
+}
+
+/* XInputClose(hDevice): nothing is kept for a handle. */
+void input_XInputClose(void)
+{
+    g_esp += 4 + 4;
+}
+
+/* XInputGetCapabilities(hDevice, pCapabilities): the 25 bytes of XINPUT_CAPABILITIES, packed to 1, as
+ * the console's own pad fills them: its subtype (1, a gamepad), then in In.Gamepad and Out.Rumble a
+ * set bit for each thing it has: the eight digital buttons, the eight analog ones, the four axes and
+ * the two motors. The game reads the motors (PadQueryCapabilities). */
+void input_XInputGetCapabilities(void)
+{
+    uint8_t *caps;
+
+    if (arg(1)) {
+        caps = (uint8_t *)((uintptr_t)arg(1) + g_xbox_mem_offset);
+        memset(caps, 0xFF, 25);
+        caps[0] = 1;                      /* SubType: XINPUT_DEVSUBTYPE_GC_GAMEPAD */
+        caps[1] = caps[2] = 0;            /* Reserved */
+        caps[4] = 0;                      /* wButtons: 0x00FF */
+    }
+    ret(ERROR_SUCCESS, 2);
+}
+
+/* XMountMUA(dwPort, dwSlot, pchDrive) and XUnmountMU(dwPort, dwSlot): there is no memory unit. */
+void input_XMountMUA(void)
+{
+    ret(ERROR_DEVICE_NOT_CONNECTED, 3);
+}
+
+void input_XUnmountMU(void)
+{
+    ret(ERROR_INVALID_DRIVE, 2);
 }
 
 static void script_load(void)
@@ -162,16 +258,10 @@ void input_XInputGetState(void)
 {
     static XBOX_GAMEPAD last[4];
     static DWORD packet[4];
-    uint32_t handle = arg(0), state_va = arg(1), port = 0;
+    uint32_t state_va = arg(1), port = port_of(arg(0));
     XBOX_INPUT_STATE st;
     uint8_t *dst;
-    int i;
 
-    for (i = 0; i < s_handle_count; i++)
-        if (s_handles[i].handle == handle)
-            port = s_handles[i].port;
-    if (port > 3)
-        port = 0;
     memset(&st, 0, sizeof st);
     xbox_InputGetState(port, &st);
     if (port == 0)
@@ -203,16 +293,10 @@ void input_XInputGetState(void)
 void input_XInputSetState(void)
 {
     static XBOX_VIBRATION last[4];
-    uint32_t handle = arg(0), fb = arg(1), port = 0;
+    uint32_t fb = arg(1), port = port_of(arg(0));
     XBOX_VIBRATION vib;
     uint8_t *p;
-    int i;
 
-    for (i = 0; i < s_handle_count; i++)
-        if (s_handles[i].handle == handle)
-            port = s_handles[i].port;
-    if (port > 3)
-        port = 0;
     if (fb) {
         p = (uint8_t *)((uintptr_t)fb + g_xbox_mem_offset);
         memcpy(&vib.wLeftMotorSpeed, p + 66, 2);

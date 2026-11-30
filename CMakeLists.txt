@@ -61,6 +61,19 @@ add_subdirectory(${XBOXRECOMP_DIR} ${CMAKE_BINARY_DIR}/xboxrecomp)
 # is silently left out of the build and shows up as unresolved externals.
 file(GLOB_RECURSE RECOMP_GEN_SOURCES CONFIGURE_DEPENDS "src/recomp/gen/*.c")
 
+# The XDK's libraries the port answers whole at their API (PENDING, "The libraries"): their recompiled C
+# leaves the build, and a file of traps takes its place (console-decomp's xbox_libraries_out,
+# tools/console/xbox/docs/libraries.md), so that one of their functions reached stops the game and says
+# which. The names are the files of src/recomp/gen/xdk/ (out: dsound, xapi_usb, d3d8; still in: xapi,
+# crt). A function of a library out that src/*.c writes gets no trap, so the traps follow those files.
+set(ROBOTECH_XDK_OUT dsound xapi_usb d3d8)
+include(tools/console/xbox/cmake/libraries_out.cmake)
+file(GLOB XDK_HAND_SOURCES CONFIGURE_DEPENDS "src/*.c")
+xbox_libraries_out(RECOMP_GEN_SOURCES
+    GENERATED "${CMAKE_CURRENT_SOURCE_DIR}/src/recomp/gen/xdk"
+    LIBRARIES ${ROBOTECH_XDK_OUT}
+    HAND ${XDK_HAND_SOURCES})
+
 # The game's functions written by hand (src/game/, by subject), each in its
 # recompiled version's place
 file(GLOB_RECURSE GAME_HAND_SOURCES CONFIGURE_DEPENDS "src/game/*.c")
@@ -76,13 +89,19 @@ set(GAME_SOURCES
     src/main.c
     src/recomp_manual.c
     src/d3d11_bridge.c
+    src/d3d_resources.c
     src/vertex_program_hlsl.c
+    # the port's video interface (src/video/video.h): one backend a platform
+    src/video/video_d3d11.c
     src/input_bridge.c
     src/dsound_bridge.c
     src/sound_mixer.c
     src/clock_bridge.c
     # the port's fixes of the game's own bugs, each behind a setting
     src/port_fixes.c
+    src/xapi_bridge.c
+    # the port's system interface (src/sys/sys.h): one backend a platform
+    src/sys/sys_win32.c
     # Add game-specific sources here, e.g.:
     # src/asset_loader.c
     # src/custom_renderer.c

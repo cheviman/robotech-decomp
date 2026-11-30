@@ -14,8 +14,8 @@ them goes deep; the easy entries go in batches; what the game asks for that the 
 |---|---|---|
 | Boot | legal screen, the TDK, Harmony Gold and Vicious Cycle logos, the intro, the menu, and the first mission (`m101_f.lvl`) loads and plays: the Valkyrie flies over the coast with the HUD and the radar | |
 | Video | Direct3D 11 bridge: the movies, the menu (backdrop, logo, boxes, text, prompts, the Valkyrie) and the first mission's scene and HUD; see below for what is wrong | `ROBOTECH_D3D11=1`, the default |
-| Sound | native: the game's DirectSound (the 29 entries it and its Bink call) answered on the host and mixed to XAudio2 through xboxrecomp's audio output; menu and mission music, the briefing's streamed voice and the effects play. In the first mission: 73 buffers (all Xbox ADPCM, 48 and 44.1 kHz, mono and stereo), 202 voices started, 24 at once at most; as loud as on the emulated APU (0.1 dB the menu's music, 0.4 dB the mission) | `src/dsound_bridge.c`, `src/sound_mixer.c`; `RECOMP_AC97_READY=1` the XDK's DirectSound on the emulated APU instead |
-| Controls | the game's `XInputGetState` answered from the host (XInput pads, the keyboard on port 0: arrows d-pad, Enter START, Z X C V = A B X Y, W A S D left stick); the menu takes the presses | `src/input_bridge.c`; `RECOMP_USB=1` still enumerates the pad |
+| Sound | native: the game's DirectSound (the 29 entries it and its Bink call) answered on the host and mixed to XAudio2 through xboxrecomp's audio output; menu and mission music, the briefing's streamed voice and the effects play. In the first mission: 73 buffers (all Xbox ADPCM, 48 and 44.1 kHz, mono and stereo), 202 voices started, 24 at once at most; as loud as on the emulated APU (0.1 dB the menu's music, 0.4 dB the mission) | `src/dsound_bridge.c`, `src/sound_mixer.c`; the XDK's DirectSound is out of the build |
+| Controls | the ten entries of XAPI's USB side the game calls (the pads found, opened, read and shaken; the memory units) answered from the host (XInput pads, the keyboard on port 0: arrows d-pad, Enter START, Z X C V = A B X Y, W A S D left stick); the menu takes the presses | `src/input_bridge.c`; XAPI's USB stack is out of the build |
 | Saves | the hard disk (UDATA, TDATA) in `%LOCALAPPDATA%\RobotechBattlecry`; title metadata and images written | `ROBOTECH_SAVE_DIR` |
 | Pacing | `Swap` held to 60 Hz | `ROBOTECH_FPS` |
 
@@ -92,14 +92,15 @@ seconds (the game skips movies it cannot open); `ROBOTECH_PAD_SCRIPT="<ms>:<butt
 
 ### Controls
 
-- The emulated USB path stalls: after a few dozen reports the game's driver stops queueing the pad's
-  transfer (its USB code guards itself with `cli`/`sti`, no-ops here, while the controller's interrupt
-  runs on another host thread). The pad's state and its rumble go to the host's XInput instead
-  (`XInputGetState`, `XInputSetState`). Rumble not felt yet: in a minute of the first mission the game
-  asked for none (its rumble function checks a flag first: the option, or the pad's capabilities).
-- In runs nobody plays, with the movies, the game mostly never opens the pad (no `XInputOpen`, even
-  70 s into the menu; 26-10-2026, 7 of 11 runs), so a pad script does not reach it. Without the movies
-  and in Sebas's sessions it opens. Not looked into.
+- Rumble not felt yet: in a minute of the first mission the game asked for none (its rumble function
+  checks a flag first: the option, or the pad's capabilities, which the port now answers as the
+  console's own pad does, both motors there: `XInputGetCapabilities`, 29-11-2026).
+- In runs nobody plays, with the movies, the game mostly never opened the pad (no `XInputOpen`, even
+  70 s into the menu; 26-10-2026, 7 of 11 runs), so a pad script did not reach it. That was with XAPI's
+  USB stack finding the pad on the emulated host controller; the port answers `XGetDevices` itself
+  since 29-11-2026 (port 0 always there), and it has not been run with the movies since.
+- A pad put in or taken out while the game runs is told to the game (`XGetDeviceChanges`, ports 1 to 3
+  from the host's XInput); not tried with a second pad.
 
 ### Saves
 
@@ -112,13 +113,132 @@ seconds (the game skips movies it cannot open); `ROBOTECH_PAD_SCRIPT="<ms>:<butt
 Sebas, 29-11-2026: "las que son de directx hay que traducirlas a un dx moderno", "las de bink hay que
 reemplazarlas, no quiero mambo con ellos", "xapi tmb". The XBE's 1,380 library functions (the XDK's D3D8,
 DirectSound and XAPI, the CRT, RAD's Bink) are no target of the decompilation; the game's own code is.
-- **D3D8**: to Direct3D 11 at the API the game calls (`src/d3d11_bridge.c`, `docs/d3d.md`): what is left is
-  the pixel shaders, the render targets, the vertex programs on the GPU by default, the methods behind
-  `SetRenderState_Simple` and the three `BeginPush` sites; then nothing of the XDK's D3D runs.
-- **DirectSound**: answered natively already (`src/dsound_bridge.c`, mixed to XAudio2): left the reverb and
-  then dropping the XDK's own code that still runs behind it.
-- **XAPI**: by host code at its API (pads, storage and saves, files, threads, timing; `src/input_bridge.c` and
-  the runtime answer part of it).
+- **D3D8**: answered whole at the API the game calls (29-11-2026): its 77 entries by hand
+  (`src/d3d11_bridge.c`; the resources it leaves in the game's memory, `src/d3d_resources.c`), none
+  wrapped, none left, and `d3d8` in `ROBOTECH_XDK_OUT`: 174 functions trapped. It has no static
+  constructor. `docs/d3d.md` has each entry's contract (what it pops, returns and leaves in the game's
+  memory) and what the XDK did inside its entries that the port now does on purpose (the device's first
+  state, the viewport a render target takes, what `Swap` puts back). The switch to the XDK's own drawn by
+  the pushbuffer executor (`ROBOTECH_PUSHBUFFER`, `RECOMP_PB_EXEC`) and the GPU-time fence `main.c`
+  mirrored for the XDK's waits went with it. The bridge draws through the port's video interface
+  (`src/video/video.h`; `src/video/video_d3d11.c` the first backend), and calls neither Direct3D 11 nor
+  xboxrecomp's layer itself. **Not built nor run yet with the nine scenarios** (written beside the XAPI
+  session, the build folder shared): each source compiles alone. Left, as video and not as library: the
+  pixel shaders (kept and counted, not drawn with), the gamma ramp (kept, not applied), the vertex
+  programs on the GPU by default, a GLSL shader writer for the next backend.
+- **An interface of the port's own, and the backends under it** (Sebas, 29-11-2026: "a lo doom. una interfaz y
+  dps le ponemos arriba el sdl o el dx o vulkan o metal"; the Anbernic, Mac and Linux are wanted). What
+  answers a library's entry does not call Windows: it calls the port's interface (video, sound, input,
+  files and saves, threads, time), as Doom's game code calls `i_video`, `i_sound` and `i_system`, and one
+  backend a platform implements it. So: the rest of XAPI is written against that interface, not Win32;
+  the D3D bridge keeps what is the game's (the states translated, its arrays read, the vertex programs)
+  and draws through the interface, Direct3D 11 being its first backend and the HLSL one shader writer of
+  several; `dsound_bridge.c` and `input_bridge.c`, written before this, call xboxrecomp's Windows layers
+  (XAudio2's output, XInput) and move over when the interface exists. The runtime's own Windows parts
+  (the console's memory mapped with `VirtualAlloc`, the fault handler, the kernel's files and threads) are
+  the toolkit's, and a port's work too.
+- **How a library leaves** (29-11-2026): `tools/console/xbox/tools/lib_boundary.py --each xdk --whole bink` lists its frontier, the functions something
+  outside it reaches (a call, a jump, or a pointer in `.data`: the C runtime's start-up table of static
+  constructors), and which the port answers by hand, which it only wraps (the library's code still runs
+  after the port's) and which are left. Once none is left or wrapped, the library's name goes into
+  `ROBOTECH_XDK_OUT` (`CMakeLists.txt`): its recompiled C leaves the build and `tools/console/xbox/tools/libraries_out.py` writes a
+  trap in place of each of its functions, which stops the game and names the function if one is reached.
+  The scenarios passing with the library out is the proof. They compare frames and saves, not sound.
+  The frontier today: D3D8 77 entries (all by hand), XAPI 66 (22 by hand, 6 wrapped, 38 left), the CRT 69
+  (all left), Bink 11 (all left).
+- **DirectSound**: out of the build (29-11-2026): its 29 entries and its four static constructors answered
+  by hand (`src/dsound_bridge.c`, mixed to XAudio2), 356 functions trapped, none reached in the nine
+  scenarios. The switch to the XDK's own on the emulated APU (`RECOMP_AC97_READY`) went with it. Left,
+  as sound and not as library: the reverb and the DSP's effects (Sound, above).
+- **XAPI, the USB side** (the `XPP` section: the USB stack, the pads, the memory units): out of the build
+  (29-11-2026): its ten entries and the memory unit driver's static constructor answered by hand
+  (`src/input_bridge.c`), 222 functions trapped, the emulated host controller no longer started
+  (`RECOMP_USB`, `xbox_OhciInit`).
+- **XAPI, the rest** (183 functions in `.text`): 22 entries by hand, 6 wrapped, 38 left (29-11-2026, the
+  sub-bullet "Answered" below; before it 63 left and 3 wrapped, the clock's). The game
+  calls 36 of the 66; of the other 30, Bink reaches 9 (threads, events, mutexes: they go when Bink goes),
+  the CRT 11 more (the heap, the last error, the thread's start), D3D8 6 more (memory, a file's end: they
+  go when D3D8 goes), and 4 only the two libraries already out. By subject: files (`CreateFileA`,
+  `ReadFile`, `WriteFile`, `SetFilePointer`, sizes, times, `CancelIo`, `GetOverlappedResult`), the saves
+  (`XCreateSaveGame`, `XFindFirstSaveGame`..., the signature), threads and waits, the heap (`RtlAllocateHeap`
+  is XAPI's own, under the CRT's `malloc`), strings (`lstrcpyA`, `wsprintfW`), time, the launch
+  (`XGetLaunchInfo`, `XLaunchNewImageA`), and the title's start itself: the XBE's entry point is XAPI's,
+  which makes the heap, mounts the drives and calls the CRT's start, so the port's `main.c` has to do that
+  part before XAPI can leave. `local/maps/xapi_*.md` (not in the repo) has each entry's arguments, calls
+  and returns as the recompiled code shows them, drafted by the local worker and not checked.
+  Read on 29-11-2026, before writing any of it:
+  - **XAPI cannot leave the build before Bink, the CRT and D3D8 do**: 26 of its entries are reached only
+    by them (Bink is the only one that makes threads and uses mutexes and `WaitForMultipleObjects`; the
+    CRT's `malloc` sits on XAPI's own `RtlAllocateHeap`; D3D8 takes memory with `XMemAlloc`, `LocalFree`
+    and `XPhysicalAlloc`). What this round can do is the 36 the game calls and the start; the rest go
+    with their callers, and the traps then show XAPI empty.
+  - **The start** (from the XBE's entry, `mainXapiStartup` 0x00013130): `XapiInitProcess` (makes the heap
+    with `RtlCreateHeap`, checks the disk's partitions, sets the title's drive letters, mounts the utility
+    drive, reads the parental control setting, starts the auto power down), `_rtinit`, `_cinit` (the CRT's
+    start-up tables, the static constructors among them), `GameLaunch` (0x00012E10, the game's `main`),
+    and `XapiBootToDash` / `XLaunchNewImageA` when it returns. `_rtinit` and `_cinit` lie in XAPI's
+    stretch of `.text`.
+  - **A handle of the kernel layer is not usable from host code**: xboxrecomp answers each kernel ordinal
+    in a static function of `kernel_bridge.c` that turns the game's 32-bit handle into the host's (its
+    own table, its pending reads, its thread objects). The `xbox_Nt*` functions under them take host
+    handles, which the port cannot get from a game handle. So an entry written by hand cannot hand a
+    game handle to the kernel layer: the files answered by the port have a handle table of the port's
+    own (a range no kernel handle falls in), every entry that takes a file handle moves in one step
+    (`CreateFileA`, `ReadFile`, `WriteFile`, `SetFilePointer`, `GetFileSize`, `GetFileSizeEx`,
+    `GetFileTime`, `CancelIo`, `GetOverlappedResult`), and `CloseHandle` tells the port's handles from
+    the kernel's by their range while Bink's events and threads are still the kernel's.
+  - **The game reads its files overlapped** (`ReadFile` with an `OVERLAPPED` and an event of
+    `CreateEventA`, `GetOverlappedResult`, `CancelIo`): the game waits on those events only through
+    `GetOverlappedResult`, never with `WaitForSingleObject` (Bink's and D3D8's only), so the port can own
+    them. When a read completes decides which frame a load ends on, so the scenarios will tell whether
+    reading at once is the same game.
+  - **The saves have to come out byte for byte** (`XCreateSaveGame`, `XFindFirstSaveGame`, the signature
+    of `XCalculateSignatureBegin`/`Update`/`End`): the `save` scenario compares the files.
+  - Order: the interface's files and the file entries; strings, time and the launch; the saves; the
+    start and the heap last (a heap of the port's own gives other addresses than XAPI's, which no frame
+    should depend on, and the scenarios say).
+  - **Answered** (29-11-2026, not yet built into the game nor run through the scenarios): the port's
+    system interface, `src/sys/sys.h` (files, the disk, the date, a lock; game paths in, no guest
+    address nor NT status) with its Windows backend `src/sys/sys_win32.c`, and on it `src/xapi_bridge.c`:
+    the files (`CreateFileA`, `ReadFile`, `SetFilePointer`, `GetFileSize`, `GetFileSizeEx`,
+    `GetFileTime`, `CancelIo`, `GetOverlappedResult`), the last error (`GetLastError`, `SetLastError`:
+    a variable of the host thread, since nothing else reads XAPI's TLS word), `lstrcpyA`, `lstrcpynA`,
+    `lstrcatA`, `wsprintfW` (the game passes `%hs ` and `%d:`), `FileTimeToSystemTime`, `GetLocalTime` and
+    `FileTimeToLocalFileTime` (the host's local time, Sebas, 29-11-2026: "del host"; the kernel layer
+    took the console's time zone from the host too, so the dates drawn stay the same),
+    `QueryPerformanceFrequency`, `XSetFileCacheSize`, `XGetDiskClusterSizeA`, `GetDiskFreeSpaceExA`,
+    `XMUNameFromDriveLetter`; and XAPI's inner `XapiTouchDirectoryTimestamp`, which handed a
+    `CreateFileA` handle straight to the kernel. Checked on the host, without the game: a test with a
+    fake guest memory and a temp folder as `U:` (each entry's return, pops, pointers and last error on
+    its paths, `wsprintfW` against the host's, 18,824 dates of `FileTimeToSystemTime` against Win32's).
+    - **Handles**: the port's files are `0x5846xxxx` and its events `0x5845xxxx`; the kernel layer's
+      are `0x48xxxxxx`. Three entries are wrapped because a handle of the kernel's still reaches them,
+      each for a named reason (`recomp_manual.c`): `CloseHandle` (Bink's threads, events and mutexes,
+      XAPI's searches), `WriteFile` (the XDK's `XCreateSaveGame` opens `SaveMeta.xbx` with
+      `NtCreateFile` itself and writes it through `WriteFile`), `CreateEventA` (Bink's event, which its
+      thread waits on; told by the return address being in Bink's code, `0x00171C40` to `0x001871F4`).
+      `WriteFile` becomes by hand with the saves, the other two with Bink.
+    - **When a read completes**: in `ReadFile` itself, before it returns; the `OVERLAPPED` holds the
+      result, the event is set, the return is TRUE and never `ERROR_IO_PENDING`. That is what the
+      kernel layer did under the XDK's `ReadFile` (`RECOMP_ASYNC_IO` unset), so no load should end on
+      another frame. If a scenario does differ at a load, look first at `GetOverlappedResult`
+      (`SoundStreamReadCompleted`, `OverlappedIoCancelAndClose` and `0x001296D2`) and at a read at
+      the end of a file: overlapped, it is FALSE with `ERROR_HANDLE_EOF` and the status `0xC0000011`
+      in `Internal`, as before.
+    - **What differs from the kernel layer on purpose**: the last error is the console's where the
+      layer's was its own (`ERROR_ALREADY_EXISTS` after `CREATE_ALWAYS` of a file that is there, 32
+      for a sharing violation, not 31; the game reads the last error on failures only);
+      `FILE_FLAG_NO_BUFFERING` is not passed to the host (the music's reads no longer need sector
+      alignment); `GetDiskFreeSpaceExA` counts the disk that holds the save folder, not the one of
+      the current directory (look at the save screen's free blocks if a frame differs there); the
+      `[FILE]` and `[READ]` log lines and the missing-file report no longer see the game's opens
+      (`ROBOTECH_TRACE_FILES=1` logs opens and closes).
+    - **Left of what the game calls, and why**: `XGetVideoFlags` (the console's video
+      settings: the video interface's answer); the saves (`XCreateSaveGame`, `XDeleteSaveGame`,
+      `XFindFirstSaveGame`, `XFindNextSaveGame`, `XFindClose`, the signature: they need the directory
+      name's hash and the keys, HMAC-SHA1 on the kernel's `XcSHA*`, and directory searches in the
+      interface); `QueryPerformanceCounter`, wrapped for the virtual clock; the launch, the start and
+      the heap. `dsound_bridge.c` and `input_bridge.c` still call xboxrecomp's Windows layers.
 - **Bink**: replaced outright, no RAD code in the port: the movies decoded by a free decoder (or turned into
   an open format when the assets are extracted), the engine's movie player (`0x00118740`, `0x00118980`,
   `0x00118940`) fed from it.
@@ -813,11 +933,13 @@ None waiting. The ones fixed are in `src/port_fixes.c`, each with its setting an
   edge its lines end 5 pixels before, by its looks); and the floats of `.data` to name now that a float
   goes by its name (about 1,000 reads through `FLOAT_AT` of a raw address).
 - **Ghidra for reading, and the entities' record read with it** (11-11-2026, Sebas: Ghidra alone, headless,
-  as a reading aid; its C never goes into the build). `tools/ghidra/`: `prepare.py` writes the XBE's
+  as a reading aid; its C never goes into the build). The scripts are console-decomp's since 29-11-2026
+  (`tools/console/xbox/ghidra/`, `tools/console/xbox/docs/ghidra.md`; `tools/ghidra/prepare.py` here runs its `prepare.py`
+  and writes `types.txt`): `prepare.py` writes the XBE's
   sections as one flat image at their addresses and the list of function starts and names;
-  `RobotechSeed.java` marks them before the analysis and turns the analysis of non-returning functions off
+  `XboxSeed.java` marks them before the analysis and turns the analysis of non-returning functions off
   (Ghidra took GameObjectFromHandle, vcObjectRelease and twelve more for functions that never return and
-  ended their callers at the call); `RobotechDecompileAll.java` writes every function's C to
+  ended their callers at the call); `XboxDecompileAll.java` writes every function's C to
   `analysis/ghidra/out/all.c` (6,598 functions, one not decompiled; the import and the analysis take 32
   seconds); `show.py` prints some functions of it and `readers.py` lists who reads each word of the record
   an object's first word points at. No XBE loader is needed (BinaryLoader at 0x11000, x86:LE:32:default,
@@ -847,7 +969,7 @@ None waiting. The ones fixed are in `src/port_fixes.c`, each with its setting an
   scaled by a factor of the entity's side, sub_0002D450), +0x64 (a limit of the vector at +0x78), +0xB0 and
   +0xB8, +0xE8 (a flag), +0xFC, and the 17 with no reader. The words from +0x0C to +0x2C also show
   readers that are another record's (sub_000218F0 copies them from an object that is not an entity: the
-  weapons' record, by its looks). `RobotechTypes.java` gives Ghidra what the project knows, from the `types.txt` `prepare.py` writes:
+  weapons' record, by its looks). `XboxTypes.java` gives Ghidra what the project knows, from the `types.txt` `prepare.py` writes:
   symbols.txt's 19 structures and 538 variables at their addresses, and the registers and stack arguments
   of the 1,607 functions that take a register (`analysis/decompiled_signatures.json`, less the four a
   function only saves). In its C of the whole program: a field by its name 461 to 5,699 times
@@ -930,7 +1052,7 @@ None waiting. The ones fixed are in `src/port_fixes.c`, each with its setting an
   of the shared code that goes through it, sub_000417F0, plays the motion at its +0x28 or its +0x2C
   (sub_001206A0) by whether the entity holds something (its +0x190). Of the mechs' record, the 36
   handles from +0x58 are touched at a fixed address only by each type's Startup and Shutdown
-  (`tools/ghidra/through.py` and a search of Ghidra's C for each word: no function reads them by a number
+  (`tools/console/xbox/ghidra/through.py` and a search of Ghidra's C for each word: no function reads them by a number
   times 4, nor through the entity's +0x27C but for Excalibur's alert pose, +0xD0, at +0x1D8 of what its
   type's objects share): how the game reaches a motion when it plays one is not found yet, so the slots
   have only the names of what the types load into them (17 of the 36 agree: slide back, run back, idle,
@@ -1170,7 +1292,7 @@ None waiting. The ones fixed are in `src/port_fixes.c`, each with its setting an
   Haiku reasons too simply, take them up to Opus). An extract a zone (`zone.py` of the session's scratchpad:
   Ghidra's C of every function that touches an address of the zone, with each place's first value and how
   the C uses it), an agent an extract, each with leave to print other functions with
-  `tools/ghidra/show.py`. Haiku, two agents (137,000 and 201,000 tokens, under five minutes): of the
+  `tools/console/xbox/ghidra/show.py`. Haiku, two agents (137,000 and 201,000 tokens, under five minutes): of the
   engine's zone at 0x248D28 it told nine variables that held when read here (the storage devices and the
   vertex shaders, below); of the game's two zones it told the shape of everything and the meaning of
   little: 15 of its 17 "certain" names were a shape's (`RecordArray`, `SlotPool`, `Row1PercentLeft`), not
