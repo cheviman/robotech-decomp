@@ -2133,7 +2133,9 @@ the port fixes them behind a setting that is on by default.
     `build/sessions16/stack_core.patch` as it was: not committed anywhere, and the branch's
     `tools/decompile.py` fails without it. Its notes say why each number went up.
   - **The stack branch with this block, one build** (30-11-2026, `claude/serene-banach-95b24a`: `e7934af`
-    with `claude/stack-lift-b609b6` merged in; its `notes.md`). **Ready to merge, on Sebas's word.** Only the
+    with `claude/stack-lift-b609b6` merged in; its `notes.md`). **Merged into main on 30-11-2026** (Sebas: "Merge to main"; a fast-forward, not pushed; the main
+    checkout's `analysis/` files of the decompiler and its recompiled C made again with `pipeline.py names`,
+    not built there). Only the
     generated C conflicted, and the build wrote it again. `verify_c.py` 209 vectors, 0 different; the nine
     scenarios, 235 frames and the save's five files, all as the reference; cmake's 3 C4715 of before;
     `check_symbols.py` 0 told. 4,380 functions (the branch's eight more than main), 699 with a guest frame,
