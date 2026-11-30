@@ -2148,9 +2148,12 @@ the port fixes them behind a setting that is on by default.
     functions, 11 without a name). 2,914 parameters followed and 4 refused where this block had 2,918:
     four of its `param` lines name a parameter the branch's signatures do not take (FlareWeapon_StateMachine,
     MissileDriftUpdate and VectorAngleLessThan's arg0, vcGeometryTrail_InUse's arg1); the lines are left.
-    **Before the merge**: tools/core's change is a commit now, `bc72a2f` on `59b4f57` (branch
-    `stack-frame-addresses`, pushed to arcade-decomp on 30-11-2026 on Sebas's word; not in its `main`), and
-    the merge's gitlink points to it: whether it goes into arcade-decomp's `main` is left to decide. **Seen on the way**: a
+    tools/core's change is in arcade-decomp's `main` (30-11-2026, Sebas: "si, mandalo"): `d11d14d`, the
+    patch on `ef66174`, 38 commits past the `59b4f57` the project was on; nobody else's callers ask for
+    `addresses`. The submodule points to it: the build made again on it writes the same C byte for byte
+    (the analysis 593 s for 851), `verify_c.py` 0 different, the nine scenarios all as the reference. The
+    x86 frontend (`tools/x86/`) is to move to console-decomp, after the two branches (Sebas, 30-11-2026;
+    its session waits for them). **Seen on the way**: a
     `pipeline.py` from `disasm` with today's xboxrecomp (v0.17.0) gives another disassembly than the
     project's of 26-10 (6,588 functions for 6,590, other ends), and with it 4,383 functions and 251 whole
     stacks; that build passed `verify_c.py` and the nine scenarios too, and is not the one measured.
