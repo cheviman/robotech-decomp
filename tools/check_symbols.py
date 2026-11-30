@@ -13,6 +13,10 @@ Tells, and hands back 1 if it tells anything:
 - a structure that extends one (`struct NAME SIZE BASE`) symbols.txt does not declare, one no bigger than
   its base, a field of its own inside its base's bytes where the base names one, or bases that go round;
 - a `param` line whose STRUCT (its fifth word) symbols.txt does not declare, or declares without a size;
+- a handle (`param ... @STRUCT`, `field ... u32 @STRUCT`, `var NAME u32[N] @STRUCT`) of a STRUCT symbols.txt
+  does not declare, or a handle field or variable that is no u32 (a handle is a word);
+- a `ret FUNCTION [REG] STRUCT` line of a function symbols.txt does not name, or whose STRUCT it does not
+  declare, and a function's result typed on two lines;
 - a field that is a record of another structure in place (`field OWNER OFFSET NAME INNER`, `INNER[N]`)
   whose INNER symbols.txt does not declare, or that does not fit (INNER's size times N) before the next
   field or inside its owner; a structure that holds itself in place, directly or through others;
@@ -55,7 +59,7 @@ def main():
             names[f[2]].add((f[1], f[0].upper()))
         if generated:
             continue
-        starts = f[0] in ("field", "struct", "type", "param", "local", "comment") or \
+        starts = f[0] in ("field", "struct", "type", "param", "local", "comment", "ret") or \
             (len(f) > 1 and ADDR.match(f[0]) and f[1] in ("func", "var", "data", "file"))
         if starts and not S.entries([l]):
             tell("line %d is read as nothing: %s" % (n, l[:100]))
@@ -148,6 +152,34 @@ def main():
     for (function, register), struct in sorted(sym["param_structs"].items()):
         if struct not in sym["structs"] or not sym["structs"][struct].get("size"):
             tell("param %s %s points at a %s, which symbols.txt does not declare" % (function, register, struct))
+    declared = {name for name, st in sym["structs"].items() if st.get("size")}
+    for (function, register), struct in sorted(sym["param_handles"].items()):
+        if struct not in declared:
+            tell("param %s %s is a handle of a %s, which symbols.txt does not declare" % (function, register, struct))
+    for name, st in sorted(sym["structs"].items()):
+        for f in st["fields"]:
+            if f.get("handle") and (f["handle"] not in declared or f["type"] != "u32"):
+                tell("%s.%s is a handle of a %s: %s" % (name, f["name"], f["handle"], "a u32 is" if f["type"] != "u32"
+                                                        else "symbols.txt does not declare it"))
+    for v in sym["vars"].values():
+        if v.get("handle") and (v["handle"] not in declared or not re.match(r"^u32(\[\d+\])?$", v["type"])):
+            tell("%s is a handle of a %s: %s" % (v["name"], v["handle"], "symbols.txt does not declare it"
+                                                 if v["handle"] not in declared else "a u32 or u32[N] is"))
+    functions = set(sym["func"].values())
+    rets = collections.defaultdict(list)
+    for n, l in enumerate(open(S.SYMBOLS, encoding="utf-8").read().split("\n"), 1):
+        if not l.startswith("ret"):
+            continue
+        for e in S.entries([l]):
+            if e["kind"] == "ret":
+                rets[(e["function"], e["register"])].append(n)
+                if e["function"] not in functions:
+                    tell("line %d: ret %s: no function of symbols.txt" % (n, e["function"]))
+                if e["struct"] not in declared:
+                    tell("line %d: ret %s: %s is not declared" % (n, e["function"], e["struct"]))
+    for (function, register), where in sorted(rets.items()):
+        if len(where) > 1:
+            tell("ret %s %s on lines %s" % (function, register, ", ".join(map(str, where))))
     taken = set(sym["func"].values()) | set(sym["data"].values())
     for name, st in sorted(sym["structs"].items()):
         for f in st["fields"]:

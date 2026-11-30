@@ -20,7 +20,10 @@ proposal before this runs; this does what it says:
   offset its struct has one, which take the place of the line they meet (a field whose name or type
   changes is printed: tools/cross_proposals.py first, so that two lanes do not undo each other).
 
-A param line that takes the place of one there keeps that line's comment, its own after it. The section
+A param line that takes the place of one there keeps that line's comment, its own after it; a
+`param ... @STRUCT` (a handle) takes the place of one that said STRUCT, and so does a field or var line
+that adds @STRUCT to one there; a `ret FUNCTION [REG] STRUCT` line, of the ret line there for the same
+FUNCTION and REG. The section
 TITLE, if symbols.txt has one already (an earlier round's), gets the new lines at its end.
 
 Last, with --write, the functions only a newly named type has lose the name a naming wave's model gave
@@ -58,6 +61,7 @@ def main():
     comments, structs, fields = {}, {}, {}       # name: index; struct: (index, size); (struct, offset): index
     variables = {}                               # address: (index, name)
     params = {}                                  # (function, register): index
+    rets = {}                                    # (function, register) of a ret line: index
     generated = False
     for i, l in enumerate(lines):
         if l.startswith("# ========"):
@@ -73,6 +77,8 @@ def main():
             variables[int(f[0], 16)] = (i, f[2])
         elif len(f) in (4, 5) and f[0] == "param":
             params[(f[1], f[2])] = i
+        elif len(f) in (3, 4) and f[0] == "ret":
+            rets[(f[1], f[2] if len(f) == 4 else "eax")] = i
         elif len(f) in (3, 4) and f[0] == "struct":
             structs[f[1]] = (i, int(f[2], 16))
         elif len(f) >= 5 and f[0] == "field":
@@ -109,6 +115,7 @@ def main():
     sub = lambda s: word.sub(lambda m: renames[m.group(1)], s) if renames else s
     comments = {sub(name): i for name, i in comments.items()}   # a renamed function's comment by its new name
     params = {(sub(function), reg): i for (function, reg), i in params.items()}
+    rets = {(sub(function), reg): i for (function, reg), i in rets.items()}
     # the proposal's own lines name a renamed type by its new name already (a swap gives the old name to another)
     # and a name that one rename gives up and another takes, it means as the one that takes it
     keep = retyped | (set(renames) & set(renames.values()))
@@ -152,6 +159,9 @@ def main():
                 s = body.rstrip() + "  # " + was + ("; " + note.strip() if note.strip() else "")
             lines[params[(f[1], f[2])]] = s
             print("  param %s %s: in place of the line there" % (f[1], f[2]))
+        elif f[0] == "ret" and len(f) in (3, 4) and (f[1], f[2] if len(f) == 4 else "eax") in rets:
+            lines[rets[(f[1], f[2] if len(f) == 4 else "eax")]] = s
+            print("  ret %s: in place of the line there" % f[1])
         elif f[0] == "comment" and f[1] in comments:
             lines[comments[f[1]]] = s
             print("  comment %s: in place of the one by hand" % f[1])

@@ -4,7 +4,9 @@
 
 A proposal of parameter names is lines `param  FUNCTION  REG  name  [STRUCT]  [# why]` (symbols.txt's own
 syntax: REG a register, eax to edi, or an argument on the stack, arg0 up; STRUCT a structure the parameter
-points at, which the decompiled C then reads it by: STRUCT_field(name)) and comment lines. This reads it against
+points at, which the decompiled C then reads it by: STRUCT_field(name); @STRUCT, a handle of one, whose
+object the C reads so), `ret  FUNCTION  [REG]  STRUCT|@STRUCT  [# why]` lines (what FUNCTION hands back in
+REG, eax unless said) and comment lines. This reads it against
 the functions' signatures in src/decompiled/decompiled.c (written with the names the last build had:
 build/symbols.before_types.txt, when it is there, takes them to today's by their address) and tells:
 
@@ -20,6 +22,11 @@ build/symbols.before_types.txt, when it is there, takes them to today's by their
 - a (FUNCTION, REG) named twice in the proposal, or that symbols.txt names already by another name (a line
   that gives the name symbols.txt has is taken: a STRUCT on it takes the place of symbols.txt's line);
 - a STRUCT symbols.txt does not declare (a struct line with its size), or one for an output (p_eax...);
+- a @STRUCT on a parameter symbols.txt gives a STRUCT is said, not told: the handle takes its place (the
+  line's why should say why the STRUCT was wrong);
+- a `ret` line of a FUNCTION symbols.txt does not name, a STRUCT it does not declare, a REG the decompiled
+  C does not hand back (eax: the function returns a value; another: it writes p_REG), or a (FUNCTION, REG)
+  typed twice; one of a function the decompiler does not write is taken unchecked, and counted;
 - a name that is not snake_case (a lower-case letter, then lower-case letters, digits and _), a C keyword
   or a type, a register's or an argument's own name (eax, arg1, eax_2), the same name for two parameters
   of a function, or a name the function's C already uses for something else (a local, a call, a variable):
@@ -77,7 +84,13 @@ def signatures():
             if first and not first.group(1):
                 taken.add(p[2:])
         out[today[a]] = (taken, set(re.findall(r"[A-Za-z_]\w*", body)) | params)
+        # what it hands back: eax when it returns a value, REG for each p_REG it writes
+        RESULTS[today[a]] = ({"eax"} if not m.group(0).lstrip().startswith("void ") else set()) | \
+            {p[2:] for p in params if p.startswith("p_")}
     return sym, out
+
+
+RESULTS = {}    # today's name: the registers its C hands back (signatures())
 
 
 def main():
@@ -87,6 +100,7 @@ def main():
     functions = set(sym["func"].values())
     told, seen, by_function = 0, {}, {}
     places, unchecked = None, set()     # (callees.places(), read when a line needs it)
+    rets, replaced = {}, []             # (function, register) of the ret lines: line; handles over structures
 
     def tell(n, text):
         nonlocal told
@@ -98,11 +112,42 @@ def main():
         f = l.partition("#")[0].split()
         if not f:
             continue
+        if f[0] == "ret":
+            found = S.entries([l])
+            if not found or found[0]["kind"] != "ret":
+                tell(n, "not a `ret FUNCTION [REG] STRUCT|@STRUCT` line: %s" % l[:70])
+                continue
+            e = found[0]
+            if e["function"] not in functions:
+                tell(n, "%s is no function of symbols.txt" % e["function"])
+            elif not sym["structs"].get(e["struct"], {}).get("size"):
+                tell(n, "%s is no structure of symbols.txt (no struct line)" % e["struct"])
+            elif (e["function"], e["register"]) in rets:
+                tell(n, "ret %s %s is on line %d already" % (e["function"], e["register"],
+                                                          rets[(e["function"], e["register"])]))
+            elif e["function"] not in RESULTS:
+                unchecked.add(e["function"])
+            elif e["register"] not in RESULTS[e["function"]]:
+                tell(n, "%s hands back no %s (it hands back %s)" % (
+                    e["function"], e["register"], ", ".join(sorted(RESULTS[e["function"]])) or "nothing"))
+            rets.setdefault((e["function"], e["register"]), n)
+            continue
         if f[0] != "param" or len(f) not in (4, 5):
             tell(n, "not a `param FUNCTION REG name [STRUCT]` line: %s" % l[:70])
             continue
         _, function, reg, name = f[:4]
-        struct = f[4] if len(f) == 5 else None
+        struct, handle = S.pointed(f[4] if len(f) == 5 else None)
+        if len(f) == 5 and struct is None and handle is None:
+            tell(n, "%s is no STRUCT and no @STRUCT" % f[4])
+            continue
+        if handle is not None:
+            if not sym["structs"].get(handle, {}).get("size"):
+                tell(n, "%s is no structure of symbols.txt (no struct line)" % handle)
+                continue
+            if (function, reg) in sym["param_structs"]:
+                replaced.append("line %d: %s %s, a %s in symbols.txt, is a handle of a %s" % (
+                    n, function, reg, sym["param_structs"][(function, reg)], handle))
+            struct = handle     # (for the checks below: a parameter with a kind of its own)
         if struct is not None and not sym["structs"].get(struct, {}).get("size"):
             tell(n, "%s is no structure of symbols.txt (no struct line)" % struct)
             continue
@@ -166,8 +211,12 @@ def main():
     print("%s: %d param lines for %d functions; %d told" % (
         os.path.relpath(sys.argv[1], REPO) if os.path.splitdrive(os.path.abspath(sys.argv[1]))[0].lower()
         == os.path.splitdrive(REPO)[0].lower() else sys.argv[1], len(seen), len({f for f, _ in seen}), told))
+    if rets:
+        print("  %d ret lines" % len(rets))
+    for text in replaced:
+        print("  " + text)
     if unchecked:
-        print("  %d functions not decompiled whose places nothing knows, taken unchecked: %s" % (
+        print("  %d functions not decompiled whose places (or results) nothing knows, taken unchecked: %s" % (
             len(unchecked), ", ".join(sorted(unchecked)[:12]) + (" ..." if len(unchecked) > 12 else "")))
     if len(sys.argv) > 2:
         todo = json.load(open(sys.argv[2]))

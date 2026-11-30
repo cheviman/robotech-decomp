@@ -31,12 +31,14 @@ writes, in SegaSonic's terms:
 
     ADDRESS  var  NAME  TYPE [STRUCT]       a variable (TYPE u8 s8 u16 s16 u32 s32 f32 f64 char,
                                             TYPE[N] an array, TYPE[] one of unknown length; STRUCT
-                                            says a u32 points at one); TYPE a structure's name, a
-                                            record of it in place, STRUCT[N] a table of N of them
+                                            says a u32 points at one, @STRUCT that it is a handle of
+                                            one); TYPE a structure's name, a record of it in place,
+                                            STRUCT[N] a table of N of them
     struct  NAME  SIZE  [BASE]              a structure (SIZE in hexadecimal); BASE, the structure it
                                             starts with and extends (an Excalibur is an Entity, then
                                             its own): BASE's fields are its fields too
-    field   STRUCT  OFFSET  NAME  TYPE [STRUCT]   one of its fields (OFFSET in hexadecimal)
+    field   STRUCT  OFFSET  NAME  TYPE [STRUCT]   one of its fields (OFFSET in hexadecimal); @STRUCT a
+                                            u32 that is a handle of one
     field   STRUCT  OFFSET  NAME  INNER[N]      a record of the structure INNER in place in it (INNER[N],
                                             N of them one after another): its fields are read by
                                             INNER's accessors, INNER_field(STRUCT_NAME_VA(p))
@@ -46,7 +48,12 @@ the names of the decompiled C's parameters and locals (tools/decompile.py), as S
     param   FUNCTION  REG  NAME  [STRUCT]   what FUNCTION takes in REG: a register (eax...) or an
                                             argument on the stack, arg0 up; STRUCT, a structure
                                             it points at: the decompiled C reads it by its
-                                            fields, STRUCT_field(NAME)
+                                            fields, STRUCT_field(NAME); @STRUCT, a handle of
+                                            one: what GameObjectFromHandle (or GameObjectLastObject)
+                                            gives for it is read so
+    ret     FUNCTION  [REG]  STRUCT         what FUNCTION hands back in REG (eax unless said; another
+                                            register is a result its C writes through p_REG) points
+                                            at a STRUCT (@STRUCT: is a handle of one), in its callers
     local   FUNCTION  WHERE  REG  NAME      the local variable that holds what the instructions at
                                             WHERE (addresses, separated by commas) write in REG;
                                             "entry" what REG holds when the function starts
@@ -159,17 +166,23 @@ HEADER = """\
 #            what the function NAME does, in the game's terms and with the C's names
 #   ADDRESS  var  NAME  TYPE [STRUCT]
 #            a variable: TYPE u8 s8 u16 s16 u32 s32 f32 f64 char, TYPE[N] an array of N, TYPE[] one of
-#            unknown length; a STRUCT after a u32 says it points at one. TYPE a structure's name is a
+#            unknown length; a STRUCT after a u32 says it points at one, @STRUCT that it is a handle of one
+#            (the object GameObjectFromHandle gives for it is a STRUCT). TYPE a structure's name is a
 #            record of it in place, STRUCT[N] a table of N records (the C: STRUCT_field(NAME(i)))
 #   struct  NAME  SIZE  [BASE]             a structure of the game (SIZE in hexadecimal); BASE the structure it
 #            starts with and extends (an Excalibur is an Entity, then its own): BASE's fields are its fields too
 #   field   STRUCT  OFFSET  NAME  TYPE [STRUCT]
-#            one of its fields (OFFSET in hexadecimal); a field nobody has named is not listed. TYPE a
+#            one of its fields (OFFSET in hexadecimal); a field nobody has named is not listed. @STRUCT
+#            after a u32: a handle of a STRUCT. TYPE a
 #            structure's name (INNER, INNER[N]) is a record of it in place, read by its own fields
 #            (INNER_field(STRUCT_NAME_VA(p)); the i-th of INNER[N] STRUCT_NAME(p, i))
 #   param  FUNCTION  REG  NAME  [STRUCT]
 #            what FUNCTION takes in REG (eax... or arg0 up, on the stack) is NAME in the decompiled C; STRUCT the
-#            structure it points at, read by its fields (STRUCT_field(NAME))
+#            structure it points at, read by its fields (STRUCT_field(NAME)); @STRUCT: a handle of one, whose
+#            object (GameObjectFromHandle's, GameObjectLastObject) is read by STRUCT's fields
+#   ret  FUNCTION  [REG]  STRUCT
+#            what FUNCTION hands back in REG (eax unless said; another register is a result its C writes
+#            through p_REG) points at a STRUCT, @STRUCT a handle of one: its callers read it so
 #   type  FAMILY  NUMBER  NAME  [# what it is]
 #            the game's object type NUMBER of the family FAMILY (symbols/registries.json) is NAME: its
 #            registering function is NAME_Register and its callbacks NAME_Startup, NAME_StateMachine...
@@ -211,6 +224,18 @@ STRUCT_TYPE_RE = re.compile(r"^([A-Za-z_]\w*)(?:\[(\d*)\])?$")
 REGISTER_RE = re.compile(r"^(eax|ecx|edx|ebx|ebp|esi|edi|arg\d+)$")
 
 
+def pointed(word):
+    """(STRUCT, None) for a word STRUCT, (None, STRUCT) for @STRUCT (a handle of one), (None, None) for
+    none or anything else."""
+    if word is None:
+        return None, None
+    handle = word.startswith("@")
+    name = word[1:] if handle else word
+    if not IDENT.match(name):
+        return None, None
+    return (None, name) if handle else (name, None)
+
+
 def entries(lines):
     """The func, data, var and file lines, the struct and field lines and the
     comment lines among lines."""
@@ -222,9 +247,17 @@ def entries(lines):
         if len(f) >= 3 and f[0] == "comment":
             out.append({"kind": "comment", "name": f[1], "text": line.split(None, 2)[2].strip()})
         elif len(f) in (4, 5) and f[0] == "param" and REGISTER_RE.match(f[2]):
-            # (a fifth word: the structure the parameter points at, STRUCT_field(name) in the decompiled C)
+            # (a fifth word: the structure the parameter points at, STRUCT_field(name) in the decompiled C;
+            # @STRUCT, a handle of one: the object GameObjectFromHandle gives for it is a STRUCT)
+            struct, handle = pointed(f[4] if len(f) == 5 else None)
             out.append({"kind": "param", "function": f[1], "register": f[2], "name": f[3],
-                        "struct": f[4] if len(f) == 5 else None, "note": note})
+                        "struct": struct, "handle": handle, "note": note})
+        elif len(f) in (3, 4) and f[0] == "ret" and (len(f) == 4) == bool(REGISTER_RE.match(f[2])) and                 pointed(f[-1]) != (None, None):
+            # what a function hands back (eax, or the result REG its C writes through p_REG) points at a
+            # STRUCT, or is a handle of one (@STRUCT): its callers' typing reads it so
+            struct, handle = pointed(f[-1])
+            out.append({"kind": "ret", "function": f[1], "register": f[2] if len(f) == 4 else "eax",
+                        "struct": struct or handle, "handle": handle is not None, "note": note})
         elif len(f) == 5 and f[0] == "local" and REGISTER_RE.match(f[3]) and \
                 all(where == "entry" or re.match(r"^[0-9A-Fa-f]{8}$", where) for where in f[2].split(",")):
             out.append({"kind": "local", "function": f[1], "where": f[2].split(","), "register": f[3],
@@ -237,20 +270,22 @@ def entries(lines):
             out.append({"kind": "struct", "name": f[1], "size": int(f[2], 16), "base": f[3] if len(f) == 4 else None,
                         "note": note})
         elif len(f) in (5, 6) and f[0] == "field" and TYPE_RE.match(f[4]):
+            points, handle = pointed(f[5] if len(f) == 6 else None)
             out.append({"kind": "field", "struct": f[1], "offset": int(f[2], 16), "name": f[3], "type": f[4],
-                        "points": f[5] if len(f) == 6 else None, "embed": None, "note": note})
+                        "points": points, "handle": handle, "embed": None, "note": note})
         elif len(f) == 5 and f[0] == "field" and re.match(r"^[0-9A-Fa-f]+$", f[2]) and STRUCT_TYPE_RE.match(f[4]):
             # a record of another structure in place, inside this one: STRUCT, or STRUCT[N] N of them one after
             # another (the C reads its fields by that structure's accessors, STRUCT_field(OWNER_NAME_VA(p)))
             out.append({"kind": "field", "struct": f[1], "offset": int(f[2], 16), "name": f[3], "type": f[4],
-                        "points": None, "embed": STRUCT_TYPE_RE.match(f[4]).group(1), "note": note})
+                        "points": None, "handle": None, "embed": STRUCT_TYPE_RE.match(f[4]).group(1), "note": note})
         elif len(f) in (4, 5) and re.match(r"^[0-9A-Fa-f]{8}$", f[0]) and f[1] == "var" and TYPE_RE.match(f[3]):
+            points, handle = pointed(f[4] if len(f) == 5 else None)
             out.append({"kind": "var", "address": int(f[0], 16), "name": f[2], "type": f[3],
-                        "points": f[4] if len(f) == 5 else None, "struct": None, "note": note})
+                        "points": points, "handle": handle, "struct": None, "note": note})
         elif len(f) == 4 and re.match(r"^[0-9A-Fa-f]{8}$", f[0]) and f[1] == "var" and STRUCT_TYPE_RE.match(f[3]):
             # records of a structure in place: one, or a table of them
             out.append({"kind": "var", "address": int(f[0], 16), "name": f[2], "type": f[3], "points": None,
-                        "struct": STRUCT_TYPE_RE.match(f[3]).group(1), "note": note})
+                        "handle": None, "struct": STRUCT_TYPE_RE.match(f[3]).group(1), "note": note})
         elif len(f) >= 3 and re.match(r"^[0-9A-Fa-f]{8}$", f[0]) and f[1] in ("func", "data", "file"):
             out.append({"kind": f[1], "address": int(f[0], 16), "name": f[2], "note": note})
     return out
@@ -261,16 +296,25 @@ def load(path=SYMBOLS):
     "comments": {name: text}, "hand": set of addresses named by hand, "hand_comments": names commented by
     hand, "types": {(family, number): (name, note)}, "params": {(function, register): name},
     "param_structs": {(function, register): the structure the parameter points at},
+    "param_handles": {(function, register): the structure the handle it is resolves to},
+    "results": {(function, register): (the structure its result points at, True for a handle of one)},
     "locals": {(function, where, register): name} (where an address or "entry")}."""
     out = {"func": {}, "data": {}, "files": [], "comments": {}, "hand": set(), "structs": {}, "vars": {},
-           "hand_comments": set(), "types": {}, "params": {}, "param_structs": {}, "locals": {}}
+           "hand_comments": set(), "types": {}, "params": {}, "param_structs": {}, "param_handles": {},
+           "results": {}, "locals": {}}
     for title, lines in parse(path):
         for e in entries(lines):
             if e["kind"] == "param":
                 out["params"][(e["function"], e["register"])] = e["name"]
-                if e["struct"]:
-                    # (from any line of the parameter that gives it: a line may repeat the name to add it)
-                    out["param_structs"][(e["function"], e["register"])] = e["struct"]
+                key = (e["function"], e["register"])
+                if e["struct"] or e["handle"]:
+                    # (from any line of the parameter that gives it: a line may repeat the name to add it; the
+                    # last that says one, a pointer or a handle, is what it is)
+                    out["param_structs"].pop(key, None)
+                    out["param_handles"].pop(key, None)
+                    out["param_handles" if e["handle"] else "param_structs"][key] = e["handle"] or e["struct"]
+            elif e["kind"] == "ret":
+                out["results"][(e["function"], e["register"])] = (e["struct"], e["handle"])
             elif e["kind"] == "local":
                 for where in e["where"]:
                     out["locals"][(e["function"], where if where == "entry" else int(where, 16), e["register"])] = e["name"]
@@ -740,8 +784,8 @@ def header():
             m = TYPE_RE.match(fld["type"])
             ctype, count = TYPES[m.group(1)], m.group(2)
             what = fld["note"] or ""
-            if fld["points"]:
-                what = ("points at a %s" % fld["points"]) + ("; " + what if what else "")
+            if fld["points"] or fld.get("handle"):
+                what = ("points at a %s" % fld["points"] if fld["points"] else "a handle of a %s" % fld["handle"])                     + ("; " + what if what else "")
             if what:
                 out.append("/*   %s */" % what)
             if count is None:
@@ -778,8 +822,8 @@ def header():
         m = TYPE_RE.match(v["type"])
         ctype, count = TYPES[m.group(1)], m.group(2)
         what = v["note"] or ""
-        if v["points"]:
-            what = ("points at a %s" % v["points"]) + ("; " + what if what else "")
+        if v["points"] or v.get("handle"):
+            what = ("points at a %s" % v["points"] if v["points"] else "a handle of a %s" % v["handle"])                 + ("; " + what if what else "")
         if what:
             out.append("/* %s */" % what)
         out.append("#define %s_VA 0x%08Xu" % (v["name"], addr))

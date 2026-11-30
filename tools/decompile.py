@@ -340,7 +340,24 @@ class Typing(pointers.Program):
     (pointer_fields: Entity_spec(entity) an EntitySpec), and stays in its function: the registers and
     stack slots it is copied to, unchanged or moved by a constant, point where it does, but a callee or a
     caller learns nothing of it (each says its own), and a register a call writes points at nothing after
-    it."""
+    it. 'values' (tools/typed_values.py, set by the build) adds what symbols.txt says a handle resolves to
+    (@STRUCT: the object GameObjectFromHandle and GameObjectLastObject give for it) and what a call hands
+    back (ret lines)."""
+    values = None
+
+    def analyse(self, entry, record):
+        if self.values is not None:
+            self.values.enter(entry)
+        super().analyse(entry, record)
+
+    def note(self, statement, state, record, zeros=None):
+        if self.values is None:
+            return super().note(statement, state, record, zeros)
+        self.values.note(statement, state, zeros)
+        try:
+            super().note(statement, state, record, zeros)
+        finally:
+            self.values.hide_last()
 
     def tell_callee(self, target, state):
         if target in self.functions:
@@ -352,11 +369,18 @@ class Typing(pointers.Program):
                                      for index, kind in kinds.items()})
 
     def step(self, statement, state, zeros, record):
-        super().step(statement, state, zeros, record)
+        held = self.values.before(statement, state, zeros) if self.values is not None else None
+        try:
+            super().step(statement, state, zeros, record)
+        finally:
+            if self.values is not None:
+                self.values.hide_last()
         if isinstance(statement, (ir.Call, ir.Effect)):
             for variable in self.flow.statement_writes(statement):
                 if variable[0] == "r" and state.get(variable[1], pointers.UNKNOWN)[0] in pointers.STRUCTS:
                     del state[variable[1]]
+        if held is not None:
+            self.values.after(statement, state, held)
 
 
 PARAM_STRUCTS_REFUSED = os.path.join(REPO, "analysis", "param_structs_refused.txt")
@@ -667,7 +691,7 @@ class FlowTyping(Typing):
                             self.compared.add((self.current, kind[0]))    # (a structure, by its function)
 
 
-def param_flow(sym, names, built, flow, found, results, targets, hints, program):
+def param_flow(sym, names, built, flow, found, results, targets, hints, program, values=None):
     """analysis/param_flow.json, what tools/infer_param_structs.py reads: every parameter of the functions
     decompiled (its structure, if symbols.txt gives one; else the offsets and widths its function reads
     and writes through it, and whether it compares it with GameObjectLastHandle), and every argument a
@@ -684,7 +708,9 @@ def param_flow(sym, names, built, flow, found, results, targets, hints, program)
     real = dict(pointers.STRUCTS)
     pointers.STRUCTS = dict(real, **{name: 0x100000 for name in marks})
     last = next((address for address, var in sym["vars"].items() if var["name"] == "GameObjectLastHandle"), None)
-    typing = FlowTyping(built, flow, found, results, (), targets, flow_hints, {}, last=last)
+    typing = FlowTyping(built, flow, found, results, (), targets,
+                        values.with_hints(flow_hints) if values is not None else flow_hints, {}, last=last)
+    typing.values = values
     _, accesses = typing.run()
     pointers.STRUCTS = real
 
@@ -900,8 +926,12 @@ def write_once(out_dir, for_build, refused):
     # what symbols.txt says a parameter points at (param ... STRUCT), for the typing to follow in its function
     hints, refused_structs = param_struct_hints(sym, names, built, found)
     pointers.STRUCTS = {name: st["size"] for name, st in sym["structs"].items() if st.get("size")}
+    # what a handle resolves to and what a call hands back (param, field, var ... @STRUCT; ret lines)
+    import typed_values     # (here, not at the top: what this file is before NoNames is the analysis' key)
+    values = typed_values.Values(sym, program, flow, built, found)
     typing = Typing(built, flow, found, {entry: call_results(f, found, flow) for entry, f in built.items()},
-                    (), pointer_fields(sym), hints, {})
+                    (), pointer_fields(sym), values.with_hints(hints), {})
+    typing.values = values
     fields, accesses = typing.run()
     struct_hits = typed_accesses(fields)
     accesses = [access for access in accesses if access[0] not in pointers.STRUCTS]
@@ -909,14 +939,19 @@ def write_once(out_dir, for_build, refused):
         # (the same typing with a structure of its own for every parameter symbols.txt types as none, for
         # tools/infer_param_structs.py: analysis/param_flow.json)
         param_flow(sym, names, built, flow, found, {entry: call_results(f, found, flow) for entry, f in built.items()},
-                   pointer_fields(sym), hints, program)
+                   pointer_fields(sym), hints, program, values)
     pointers.STRUCTS = {}
     with open(PARAM_STRUCTS_REFUSED, "w", encoding="utf-8", newline="\n") as out:
         out.write("".join("param  %s  %s  ...  %s  # refused: %s\n" % line for line in refused_structs))
+        out.write("".join("%s  %s  # refused: %s\n" % (kind, "  ".join(words), why)
+                          for kind, words, why in values.refused))
     print("  param structures: %d parameters followed, %d accesses through them in %d functions; %d refused%s" % (
         sum(len(found_) for found_ in hints.values()), sum(len(found_) for found_ in struct_hits.values()),
         len(struct_hits), len(refused_structs),
         " (%s)" % os.path.relpath(PARAM_STRUCTS_REFUSED, REPO) if refused_structs else ""))
+    print("  handles and results: %d handle parameters, %d handle fields, %d words of handle variables, %d ret "
+          "lines; %d refused" % (values.params, len(values.fields), len(values.variables), values.rets,
+                                 len(values.refused)))
     stage("the typing")
     named = memory.Memory(known, memory.accesses_of(built.values()), {})
     always = {entry: set(summary.always) for entry, summary in list(flow.summaries.items()) + list(flow.outside.items())}

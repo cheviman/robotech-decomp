@@ -9,7 +9,10 @@ side can still meet. This reads them all and tells, with the files and lines:
 - a new name two proposals give to different things (functions, variables, structures);
 - a new name of one that is the old name of another's rename (a chain: the order of the merge matters);
 - a variable's address with two names or two types;
-- a structure declared twice with sizes that differ, and a field's offset with two names or types.
+- a structure declared twice with sizes that differ, and a field's offset with two names or types (a
+  STRUCT or @STRUCT after it counts: a field that points at one, or holds a handle of one);
+- a parameter with two names, or two kinds (STRUCT, @STRUCT), and a function's result (ret FUNCTION [REG])
+  typed two ways.
 
 Lines that say the same thing twice are counted, not told: the second is dropped by the merge.
 Writes nothing.
@@ -28,6 +31,7 @@ def main():
         sys.exit(__doc__)
     old, new, at = collections.defaultdict(list), collections.defaultdict(list), collections.defaultdict(list)
     variables, structs, fields = collections.defaultdict(list), collections.defaultdict(list), collections.defaultdict(list)
+    params, rets = collections.defaultdict(list), collections.defaultdict(list)
     for path in paths:
         lane = os.path.basename(os.path.dirname(path))
         for n, l in enumerate(open(path, encoding="utf-8").read().split("\n"), 1):
@@ -49,6 +53,12 @@ def main():
                 structs[f[1]].append((" ".join([f[2].upper().lstrip("0") or "0"] + f[3:]), where))
             elif len(f) >= 5 and f[0] == "field":
                 fields[(f[1], int(f[2], 16))].append((" ".join(f[3:]), where))
+            elif len(f) in (4, 5) and f[0] == "param":
+                params[(f[1], f[2], "name")].append((f[3], where))
+                if len(f) == 5:
+                    params[(f[1], f[2], "kind")].append((f[4], where))    # (a line without one says nothing)
+            elif len(f) in (3, 4) and f[0] == "ret":
+                rets[(f[1], f[2] if len(f) == 4 else "eax")].append((f[-1], where))
     told = same = 0
 
     def tell(what, entries):
@@ -78,6 +88,10 @@ def main():
         tell("struct %s with two sizes" % name, e)
     for (name, off), e in sorted(fields.items()):
         tell("field %s +0x%X two ways" % (name, off), e)
+    for (function, register, what), e in sorted(params.items()):
+        tell("param %s %s: its %s two ways" % (function, register, what), e)
+    for (function, register), e in sorted(rets.items()):
+        tell("ret %s %s two ways" % (function, register), e)
     told += overlaps(paths)
     print("%d proposals: %d clashes, %d lines said twice the same" % (len(paths), told, same))
 

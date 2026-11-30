@@ -24,10 +24,11 @@ SYM = os.path.join(REPO, "symbols", "symbols.txt")
 PLAIN = {"u8": 1, "s8": 1, "u16": 2, "s16": 2, "u32": 4, "s32": 4, "f32": 4, "f64": 8, "char": 1}
 
 FUNC = re.compile(r"^([0-9A-Fa-f]{8})\s+func\s+(\w+)")
-VAR = re.compile(r"^([0-9A-Fa-f]{8})\s+var\s+(\w+)\s+(\w+)(\[\d*\])?(?:\s+(\w+))?")
+VAR = re.compile(r"^([0-9A-Fa-f]{8})\s+var\s+(\w+)\s+(\w+)(\[\d*\])?(?:\s+@?(\w+))?")    # (@STRUCT: a handle of one)
 TYPE = re.compile(r"^type\s+(\w+)\s+(\d+)\s+(\w+)")
 STRUCT = re.compile(r"^struct\s+(\w+)\s+([0-9A-Fa-f]+)")
-FIELD = re.compile(r"^field\s+(\w+)\s+([0-9A-Fa-f]+)\s+(\w+)\s+(\w+)(\[(\d+)\])?(?:\s+(\w+))?")
+FIELD = re.compile(r"^field\s+(\w+)\s+([0-9A-Fa-f]+)\s+(\w+)\s+(\w+)(\[(\d+)\])?(?:\s+@?(\w+))?")
+PARAM_OR_RET = re.compile(r"^(param|ret)\s")    # (tools/check_params.py checks those against the C)
 COMMENT = re.compile(r"^comment\s+(\w+)\s+\S")
 RENAME = re.compile(r"^rename\s+(\w+)\s+(\w+)\s*(?:#\s*0x([0-9A-Fa-f]+))?")
 
@@ -139,6 +140,8 @@ def main():
                 say(n, "%s.%s ends past the struct's %X bytes" % (struct, m.group(3), known_structs[struct]))
             if points and points not in known_structs:
                 say(n, "%s is a struct neither file declares" % points)
+            continue
+        if PARAM_OR_RET.match(text):
             continue
         m = COMMENT.match(text)
         if m:
