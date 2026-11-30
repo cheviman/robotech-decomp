@@ -49,7 +49,7 @@ hand as it is decompiled (`src/game/`) and the names of `symbols/symbols.txt`.
       (fonts, measuring and laying out strings), the render state setters, 19 classes'
       registrations and the scene objects' tree, 134 functions, every name real; the menu, the first mission and a save as the recompiled ones played them, frame for frame
 - [x] The structured decompiler: arcade-decomp's (SegaSonic's), with an x86 frontend of this project's
-      (`tools/x86`); 4,374 of the game's functions in its C (`src/decompiled/`), with no goto, in the
+      (`tools/x86`); 4,372 of the game's functions in its C (`src/decompiled/`), with no goto, in the
       recompiled ones' place, calling the ones still recompiled and through a pointer as the
       recompiled code does, their
       x87 floating point as C doubles rounded as the x87 rounds them, a float handed back a double
@@ -57,7 +57,7 @@ hand as it is decompiled (`src/game/`) and the names of `symbols/symbols.txt`.
 - [x] Every byte of the XBE classified (`tools/coverage.py`, `analysis/coverage.txt`): code, data whose
       layout is known, data the code reaches, fill, unknown. Of the game's own (its and the engine's code,
       and the data its code reaches in `.rdata` and `.data`), 1,237,883 bytes of code with none unknown;
-      130,634 of data described, 827,995 reached but not yet typed, 38,093 of fill and 3,855 unknown, all
+      1,138,388 of data described, 4,298 reached but not yet typed, 38,108 of fill and 22,843 unknown, all
       of them in its data; tables of records in place by their fields in the decompiled C (`Levels`, the
       pads with a field for each control, the object system's families and types, the screens' sprites,
       the entity types' records of where their constants are and the constants, the weapons', the guns',
@@ -65,9 +65,9 @@ hand as it is decompiled (`src/game/`) and the names of `symbols/symbols.txt`.
       veritechs' constants by model, mode and pack, the mechs' motions, the pad's items a mission has off), the players and what 82 types get by name
       (their models, nodes, scenes, materials and sounds) by name, a float with a name read and written
       by it; 947 of the texts the code hands on by the words they say (`tools/symbols.py texts`);
-      the decompiled C reads or writes 8,692 places at a raw address; Ghidra, headless, as a
+      the decompiled C reads or writes 68 places at a raw address; Ghidra, headless, as a
       second reading of the whole program with the project's names and types (`tools/ghidra`)
-      (11-11-2026)
+      (29-11-2026)
 - [x] Native sound: the 29 DirectSound entries the game and its Bink call answered on the host
       (`src/dsound_bridge.c`, with the XDK's own behaviour), the Xbox ADPCM decoded and mixed to 48 kHz
       stereo (`src/sound_mixer.c`) and played through xboxrecomp's audio output (XAudio2); the 3D is a

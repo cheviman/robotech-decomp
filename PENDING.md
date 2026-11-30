@@ -114,6 +114,41 @@ seconds (the game skips movies it cannot open); `ROBOTECH_PAD_SCRIPT="<ms>:<butt
   a damaged save, in the C of that function (src/game/ or the decompiled), with a save that overflows
   as a scenario.
 
+### The libraries: replaced at their API, not decompiled
+
+Sebas, 29-11-2026: "las que son de directx hay que traducirlas a un dx moderno", "las de bink hay que
+reemplazarlas, no quiero mambo con ellos", "xapi tmb". The XBE's 1,380 library functions (the XDK's D3D8,
+DirectSound and XAPI, the CRT, RAD's Bink) are no target of the decompilation; the game's own code is.
+- **D3D8**: to Direct3D 11 at the API the game calls (`src/d3d11_bridge.c`, `docs/d3d.md`): what is left is
+  the pixel shaders, the render targets, the vertex programs on the GPU by default, the methods behind
+  `SetRenderState_Simple` and the three `BeginPush` sites; then nothing of the XDK's D3D runs.
+- **DirectSound**: answered natively already (`src/dsound_bridge.c`, mixed to XAudio2): left the reverb and
+  then dropping the XDK's own code that still runs behind it.
+- **XAPI**: by host code at its API (pads, storage and saves, files, threads, timing; `src/input_bridge.c` and
+  the runtime answer part of it).
+- **Bink**: replaced outright, no RAD code in the port: the movies decoded by a free decoder (or turned into
+  an open format when the assets are extracted), the engine's movie player (`0x00118740`, `0x00118980`,
+  `0x00118940`) fed from it.
+- **The CRT** (LIBCMT, about 180 functions: memory, strings, `sprintf`, maths, `qsort`, `rand`, files, the
+  start-up): each one to its Windows equivalent (Sebas, 29-11-2026: "hay que convertirlas al equivalente de
+  win y listo"). Where the scenarios show a frame differ (`rand`'s sequence, `sprintf`'s rounding of a
+  float, the x87 maths), that one is made to match the original (Sebas, 29-11-2026: "lo que vos decis que
+  cambian el sentido del juego hay que acomodarlo").
+
+### The game's own bugs, to fix in the port
+
+Found while reading the code; the decompiled C keeps them as the game has them (it must give the same frames),
+the port fixes them behind a setting that is on by default.
+
+- **The loading screen's disks never stop from the load's progress** (29-11-2026,
+  `build/sessions15/recomp_review/part2/verdicts.md`). `LoadingProgressUpdate` (its piece
+  `LoadingProgressUpdateFinish`, 0x341CE) works the progress out as `done / total` (0 to 1, stored in
+  `LoadingScreenProgress`) and compares it with the float at 0x18F53C, which is 90.0 (at 0x341B6): a percent
+  against a fraction, so `LoadingScreenFinished` is never set on that path (vcPak_Load and vcPak_Reload call it
+  with an index below the count, too). The fix: compare with 0.9 (or the progress times 100). Check first, on
+  the original, what sets `LoadingScreenFinished` instead and what the player sees, so the fix changes only
+  that.
+
 ### Recompilation
 
 - **Names** (26-10-2026): 2,239 of the 6,590 functions have a real name: the XDK's libraries almost
@@ -1896,7 +1931,7 @@ seconds (the game skips movies it cannot open); `ROBOTECH_PAD_SCRIPT="<ms>:<butt
 - **The parameters typed by their structure, and no decompiled function without a name** (29-11-2026,
   Sebas: "dejar en 0 las descompiladas sin nombre, dar struct a los parametros"; Claude Sonnet 5.5 agents,
   `build/sessions10/`). Built, `verify_c.py` 209 vectors, 0 different; the nine scenarios, run alone,
-  every frame and file as the reference. Nothing committed.
+  every frame and file as the reference. Committed (`eeb8d3c`).
   1. The tool (`build/sessions10/tool/notes.md`): `param FUNCTION REG NAME STRUCT` and
      `struct NAME SIZE BASE`. The decompiler follows a parameter's structure in its own function (copies,
      constant moves, a `u32 STRUCT` field read through it) and writes `Entity_motion_flags(entity)`; an
@@ -1944,8 +1979,8 @@ seconds (the game skips movies it cannot open); `ROBOTECH_PAD_SCRIPT="<ms>:<butt
   describe the two new words (the lines are in the tool's notes).
 - **The reads inside a field, and the bytes no field named** (29-11-2026, Sebas: "vamos con otra tanda";
   `build/sessions11/`). Built, `verify_c.py` 209 vectors, 0 different (a first run mapped no XBE code: 0
-  vectors, a second as always); the nine scenarios, run alone, every frame and file as the reference. Not
-  committed.
+  vectors, a second as always); the nine scenarios, run alone, every frame and file as the reference.
+  Committed (`3465289`).
   1. The survey (`survey_fields.py`, `unnamed_fields.json`): of the 6,877 reads at a named place no field
      names, 6,304 were inside a field that is there (3,309 an embedded record declared as `u8[N]`, 1,253 a
      float array's element read as a word, about 1,000 a field read with another width or kind, 470 a char
@@ -1974,7 +2009,7 @@ seconds (the game skips movies it cannot open); `ROBOTECH_PAD_SCRIPT="<ms>:<butt
   symbols.txt's header for the new syntax.
 - **The parameters still named by their place, and the arguments a caller builds** (29-11-2026, Sebas:
   "sigamos"; `build/sessions12/`). Built, `verify_c.py` 209 vectors, 0 different; the nine scenarios, run
-  alone, every frame and file as the reference. Not committed.
+  alone, every frame and file as the reference. Committed (`0482669`).
   1. Where the 29,056 `argN` were: 2,908 in the signatures' own 767 stack parameters (370 functions), the
      rest locals a caller builds a call's stack arguments in, 4,703 `x86_call` lines.
   2. The tool (`build/sessions12/tool/notes.md`, `tools/callees.py`): those locals take the callee's
@@ -1998,7 +2033,7 @@ seconds (the game skips movies it cannot open); `ROBOTECH_PAD_SCRIPT="<ms>:<butt
   `LevelBoundsSteering_StateMachineTail`, `HUDScreen_CreateWidgets`).
 - **A block of six lanes and three sessions, one build** (29-11-2026, Sebas: "bloque generoso de cosas
   para probar por cada build", "3 sesiones mas"; `build/sessions13/`). Built once: `verify_c.py` 209 vectors,
-  0 different; the nine scenarios, run alone, every frame and file as the reference. Not committed.
+  0 different; the nine scenarios, run alone, every frame and file as the reference. Committed (`064b004`).
   1. `tools/infer_param_structs.py` (`build/sessions13/tool/notes.md`): a parameter's structure from its
      callers and callees (the build dumps `analysis/param_flow.json`), refusing handles, a message's data,
      disagreeing callers, reads past the size. Fixed point in two rounds: 187 parameters (a sample of 20: 19
@@ -2024,6 +2059,82 @@ seconds (the game skips movies it cannot open); `ROBOTECH_PAD_SCRIPT="<ms>:<butt
   meanwhile its #5, #6, #7 (a table's field at a computed record, typed tables and strides, call results
   typed); `FormationBuildPositions` builds a building's stages (a rename); `infer_param_structs.py 4` after
   this build.
+- **The next block of lanes and sessions, one build** (29-11-2026, Sebas: "hae muchas sesiones, ataca de
+  a mucho"; `build/sessions14/`, `build/sessions15/`). Built with the old stack: `verify_c.py` 209 vectors,
+  0 different; the nine scenarios, every frame and file as the reference (this project's only load; other
+  projects' were running). The logs are in `build/sessions16/block/`. Against
+  `064b004`: 48 structures more (475), 692 fields more (3,466), 296 variables more (4,743), 52 functions named and 15 renamed, 237 parameters more with a structure (2,918);
+  `check_symbols.py` 0 told. The proposals' clashes were settled by the evidence in their lines.
+  1. The fields and parameters lanes (`sessions14/params_1`, `params_2`, `fields_a`, `fields_b`), each with
+     its `left.txt`.
+  2. The tables session (`sessions15/tables/notes.md`), the data session (`data/notes.md`: measured on a
+     copy of symbols.txt, the untyped bytes go from 123,246 to 4,298 and the unknown from 22,715 to 22,843,
+     as the build then gave; 32,190 of them are its `# unused:` lines), the typing session's structures
+     (`typing/structs.txt`; its handles and results wait for the tool, below).
+  3. The recompiled side's last `sub_` (`recomp/notes.md`: expected, 63 without a name to 10 and 65 without
+     a description to 11; the build gave 11 and 13, the two or so more not looked into).
+  4. The audit of the day's lines (`audit/verdicts.md`): 37 of the 305 sampled wrong (12.1 %), 6 of them by
+     older lines. The recompiled pieces reviewed whole (`recomp_review/notes.md`): 384, 241 right, 129 wrong,
+     14 fixed by the audit already. Their fixes are in.
+  5. 0x11300 is `GameSessionCheckEnd` (was `VersusMatchPauseUpdate`): the callback `GameLoopRun` calls once a
+     frame after the ticks, in every kind of match; it handles no pause and draws nothing.
+  The build: 4,372 functions, 2,918 parameters followed, 16,874 accesses in 1,892 functions, 0 refused; the
+  decompile took 14 minutes. A first one did not compile: `D3D__TextureState` and
+  `vcRenderTextureStageStates`, declared as records, are indexed as words by `src/game/engine/render.c`
+  (C2106), so both are `u32[128]` again. `verify_c.py` compared in two of its three runs; the third could not
+  map the XBE's code, as it does now and then.
+  Measured (`noise_report.py`, saved): the recompiled C's functions without a name 63 to 11, without a
+  description 65 to 13; memory at a computed address 97,278 to 94,867; at a raw address 182 to 68; data
+  addresses as numbers 305 to 93; `argN` 5,945 to 5,886; the decompiled C's registers 202,058 to 202,044;
+  the untyped bytes 123,246 to 4,298. Up, each looked into: the floats as bits 3,967 to 4,344 (all 377 are
+  `X_BITS`, more float fields typed); the named places no field names 1,117 to 1,132 (reads of another width
+  or inside what is named now, such as `Trigger_state`'s byte, less those that went); the unknown bytes
+  22,715 to 22,843 (words past what is now described, which the code does not reach); the recompiled
+  registers and the decompiled flags, one each (words in a comment, `ebx` and "zero"; the C has none more).
+  **A bug of the decompiler, not of the game, found while checking the stack branch**: the "reconnect
+  controller" text (0x7EE, two `%d`) gets no number. The original hands `crt_sprintf` four words (the
+  buffer, the format and two numbers, pushed before vcStringManagerGetText's own arguments); the C hands it
+  two, at four calls (they return to 0x1110B and 0x11180 in GameUpdate, 0x358E6 and 0x3592C in
+  PlayerPadCheck). It is the third step of `decompile.site_count`, the words pushed since the call before: a
+  guess. The C at 064b004 and this block's have it (PlayerPadCheck's since b85498d), and no scenario shows
+  that text. Fixed on the stack branch (e67bee2 the tools, 50b26c6 the generated C; below), not here.
+  Next: the two branches, one at a time, nothing to be merged without Sebas's word (the two change
+  `tools/decompile.py`; each to be tried with this block in one build, with its scenarios). Their sessions
+  were archived on 29-11-2026. The branches are local, not pushed; what they had in no commit is in
+  `build/sessions16/branches/` (not in git): `stack/` has the notes, the tables and tools/core's patch
+  (`stack_core.patch`), `handles/` the notes (`typing/notes.md`) and all its changes as a patch on
+  `6ba3864` (`uncommitted_on_6ba3864.patch`, checked to give the same files back).
+  - `claude/stack-lift-b609b6`, the count of a call's words (29-11-2026): what the callee drops, else what
+    the first `add esp` or `pop` that frees the call's first word frees, less the words of the calls before
+    it and the locals (`recompiled.Scan.call_words`); where the code does not say, the stack in memory
+    whole or the function left recompiled, nothing guessed. By its report, of the 1,967 calls whose caller
+    says the count: 1,272 as before, 18 handed more, 264 fewer, 50 in functions new to the C, 357 in
+    functions with the stack in memory, 6 with no count (all in functions with the stack in memory). Seven
+    of the 18 were short in 064b004's C, five return addresses: the reconnect text's four and
+    SplineNode_Load's vcFormat at 0x3AD85, whose object's name gets another number (nothing followed that
+    looks it up). 4,380 functions (8 more), 699 with a frame, 183 with all their stack in memory;
+    `verify_c.py` 209 vectors, 0 different; memory at a computed address 97,278 to 56,774, registers to
+    179,469, `argN` 5,945 to 4,375; up from 064b004, the slots to 19,212, the floats as bits to 6,067, the
+    data addresses 305 to 340, the named places no field names to 1,132, the flags to 1,410 and the raw
+    addresses to 185.
+    Checked from here: the 235 frames of its nine scenarios are the references' (the save's five files not
+    compared); the reconnect calls hand four words in the original's order and ChapterLoadingScreenDraw's
+    three; none of the 1,961 counts of its table is under what the callee reads; the 51 `crt_sprintf` and
+    `vcFormat` calls outside whole stacks whose format is a constant have just the words it asks for; of the
+    29 with the format made as it runs, the 11 handed fewer words are right by the original's
+    instructions, the other 18 not looked at. Left open by its notes: a callee that reads no argument does
+    not mark its words, so the next call may be handed some of them too (`StringTableInit`, as before);
+    the reconnect text, the mission complete, medals, awards and sniper screens are in no scenario.
+  - The same branch's first part (45c41e1 the tools, 4a4a8dc the generated C, on 064b004, not pushed), the
+    stack of the functions that kept it in memory (the memory report's #1 and #2; its
+    `notes.md`). The first lift's scenarios differed because `ChapterLoadingScreenDraw`
+    handed `crt_sprintf` two words of three, by the same guess; 74 functions went back to a whole stack for
+    it, 72 of them with a frame again since the count. tools/core's change is
+    `build/sessions16/stack_core.patch` as it was: not committed anywhere, and the branch's
+    `tools/decompile.py` fails without it. Its notes say why each number went up.
+  - `claude/handle-typing-1dacc1`, the handles and the calls' results by structure (the memory report's #9;
+    its notes have the commands): tools written, 234 lines applied, only its base (`6ba3864`) committed, the
+    rest in that patch. Left: the build with its lines, the checks and the scenarios.
 - **The Xbox's memory left behind as the functions are decompiled** (28-10-2026, Sebas): the game keeps
   its state in a copy of the Xbox's 64 MB, its pointers 32-bit addresses into it and its variables at
   fixed places, read through `MEM32` and `symbols.h`'s accessors; in readable C that is noise like the
