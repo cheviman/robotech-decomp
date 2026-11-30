@@ -4,14 +4,13 @@
  *                 sound_mixer.c
  *    Version:     0.2.0
  *    Created:     25-10-2026
- *    Modified:    26-10-2026
+ *    Modified:    29-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The game links the XDK's DirectSound, which drives the console's audio processor (the MCPX APU)
- *    through its registers; xboxrecomp can emulate that processor (RECOMP_AC97_READY=1, main.c), and the
- *    sound then goes through two emulations, the DirectSound's and the hardware's. Here the 29
- *    DirectSound entries the game and its Bink call (recomp_manual.c) are answered instead: a buffer is
- *    a voice of the host's mixer, reading its samples where the game keeps them. xboxrecomp's own
+ *    through its registers. That library is out of the port (CMakeLists.txt, ROBOTECH_XDK_OUT): the 29
+ *    DirectSound entries the game and its Bink call (recomp_manual.c) are answered here instead: a buffer
+ *    is a voice of the host's mixer, reading its samples where the game keeps them. xboxrecomp's own
  *    DirectSound (src/audio) is a stub for titles that link none, without ADPCM, so the toolkit is
  *    used for the device (sound_mixer.c), not for this layer.
  *
@@ -230,13 +229,13 @@ static void stdcall_return(const char *name, uint32_t value, unsigned args)
     g_esp += 4 + 4 * args;
 }
 
-int dsound_Native(void)
+/* The XDK's DirectSound has four static constructors in the C runtime's start-up table (0x001AE738 to
+ * 0x001AE744), each setting one counter of its memory manager (the pool and physical memory in use, the
+ * slop heap's available and used bytes). The library is out, so nothing reads them: the start-up's call
+ * returns having done nothing. cdecl, no arguments. */
+void dsound_StaticConstructor(void)
 {
-    static int native = -1;
-
-    if (native < 0)
-        native = !getenv("RECOMP_AC97_READY");
-    return native;
+    g_esp += 4;
 }
 
 /* ── Buffers ───────────────────────────────────────────────── */

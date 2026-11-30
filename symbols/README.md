@@ -13,10 +13,10 @@ sections, and `tools/symbols.py layout` its file lines; a line written by hand i
 | File | Read by | What |
 |---|---|---|
 | `symbols.txt` | `tools/apply_names.py`, `tools/apply_files.py`, `tools/organize_gen.py`, `tools/symbols.py header` | every name (`func`, `data`, `var`), each function's description (`comment`), the files the C is laid out in (`file`), the game's structures (`struct`, `field`); SegaSonic's format, its header says how to read it |
-| `lib_matches.json` | `tools/symbols.py merge` | the XDK library functions and variables matched against the XDK's `.lib` files (`tools/match_libs.py` makes it); XbSymbolDatabase's names win where both name an address |
+| `lib_matches.json` | `tools/symbols.py merge` | the XDK library functions and variables matched against the XDK's `.lib` files (`tools/console/xbox/tools/match_libs.py` makes it); XbSymbolDatabase's names win where both name an address |
 | `classes.json` | `tools/symbols.py merge`, `layout` | the engine's classes, their registering functions and callbacks, from the descriptors the game registers (`tools/find_classes.py` makes it) |
 | `registries.json` | `tools/symbols.py merge`, `layout` | the game's object types (Entity, Effect, Weapon, Screen...), their families, registering functions and callbacks, from the families the game registers at start (`tools/find_registries.py` makes it); the type lines of `symbols.txt` name them |
-| `xdk_symbols.json` | `tools/symbols.py merge` | the XDK library symbols XbSymbolDatabase finds (`tools/xdk_symbols.py` makes it) |
+| `xdk_symbols.json` | `tools/symbols.py merge` | the XDK library symbols XbSymbolDatabase finds (`tools/console/xbox/tools/xdk_symbols.py` makes it) |
 | `seed_functions.json` | `tools.disasm --seed-functions` | function starts the disassembler missed; each entry says why in its `why` field |
 | `coalesce.json` | `tools.recomp --coalesce-functions` | functions the disassembler split at a false entry, made whole; the loader takes no extra keys, so the reasons are below |
 

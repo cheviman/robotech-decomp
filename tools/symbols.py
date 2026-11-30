@@ -58,7 +58,7 @@ and the game's object types by name, which name their functions:
                                             registering function NAME_Register, its
                                             callbacks NAME_Startup, NAME_StateMachine...
 
-The name sections come from symbols/lib_matches.json (tools/match_libs.py),
+The name sections come from symbols/lib_matches.json (tools/console/xbox/tools/match_libs.py),
 symbols/xdk_symbols.json (XbSymbolDatabase), symbols/classes.json
 (tools/find_classes.py) and symbols/registries.json (tools/find_registries.py)
 with the type lines. A name the host's toolchain also defines -- the

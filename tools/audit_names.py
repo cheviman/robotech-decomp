@@ -789,7 +789,7 @@ def show(au, what):
             print("its strings: " + ", ".join('"%s"' % t for t in found if t))
     text = code.text(a)
     if not text:
-        print("(the decompiled C does not have it: py -3.14 tools/ghidra/show.py %X)" % a)
+        print("(the decompiled C does not have it: py -3.14 tools/console/xbox/ghidra/show.py %X)" % a)
         return
     def today(m):
         w = m.group(0)

@@ -2,33 +2,25 @@
 # copyright-holders:Sebastian Toyos
 """
 Name:        prepare.py
-Description: what Ghidra needs to read the game: its image and the names known so far
+Description: what Ghidra needs to read the game: its image and the names known so far (console-decomp's
+             prepare.py), and the types this project knows
 Version:     0.1.0
 Created:     11-11-2026
-Modified:    11-11-2026
+Modified:    29-11-2026
 Author:      Sebastian Toyos
 
-Ghidra is for reading what tools/decompile.py does not lift yet: its C never goes into the build. No XBE
-loader is needed: this writes the XBE's sections as one flat image at their addresses
-(analysis/ghidra/flat.bin, from 0x11000) and the list RobotechSeed.java marks before the analysis
-(analysis/ghidra/seed.txt: "func ADDRESS [NAME]" for each function of analysis/disasm/functions.json and
-of symbols.txt, "data ADDRESS NAME" for each place symbols.txt names).
+Ghidra is for reading what tools/decompile.py does not lift yet: its C never goes into the build. The
+scripts and the method are console-decomp's (tools/console/xbox/ghidra, tools/console/xbox/docs/ghidra.md).
+This runs its prepare.py, which writes the XBE as a flat image (analysis/ghidra/flat.bin), the list
+XboxSeed.java marks before the analysis (analysis/ghidra/seed.txt) and prints Ghidra's commands; and then
+writes what is this project's own, analysis/ghidra/types.txt for XboxTypes.java, from symbols.txt and
+analysis/decompiled_signatures.json.
 
     py -3 tools/ghidra/prepare.py
-
-Then, once (51 seconds; G is the absolute path of analysis/ghidra, S of tools/ghidra):
-
-    D:/ghidra/support/analyzeHeadless.bat G/project robotech -import G/flat.bin -overwrite
-        -loader BinaryLoader -loader-baseAddr 0x11000 -processor x86:LE:32:default -cspec windows
-        -scriptPath S -preScript RobotechSeed.java G/seed.txt
-
-and for the C of some functions, by their addresses, with the project kept from that run:
-
-    D:/ghidra/support/analyzeHeadless.bat G/project robotech -process flat.bin -noanalysis
-        -scriptPath S -postScript RobotechDecompile.java G/out 6A180 1A700
 """
 import json
 import os
+import subprocess
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -42,32 +34,11 @@ from x86 import disassembler  # noqa: E402
 program = disassembler.Program()
 base = min(s[1] for s in program.sections)
 end = max(s[1] + s[2] for s in program.sections)
-image = bytearray(end - base)
-for name, start, size, _, raw_size in program.sections:
-    stored = min(size, raw_size)
-    image[start - base:start - base + stored] = program.read(start, stored)
-with open(os.path.join(HERE, "flat.bin"), "wb") as out:
-    out.write(image)
+subprocess.run([sys.executable, os.path.join(REPO, "tools", "console", "xbox", "ghidra", "prepare.py")],
+               cwd=REPO, check=True)
 
 sym = symbols.load()
-lines = []
-starts = set()
-for function in json.load(open(os.path.join(REPO, "analysis", "disasm", "functions.json"))):
-    address = int(function["start"], 16)
-    starts.add(address)
-    name = sym["func"].get(address)
-    lines.append("func %08X%s" % (address, " " + name if name else ""))
-for address, name in sorted(sym["func"].items()):
-    if address not in starts and base <= address < end:
-        lines.append("func %08X %s" % (address, name))
-for address, name in sorted(sym["data"].items()):
-    if base <= address < end:
-        lines.append("data %08X %s" % (address, name))
-with open(os.path.join(HERE, "seed.txt"), "w", encoding="ascii", newline="\n") as out:
-    out.write("\n".join(lines) + "\n")
-print("flat.bin: 0x%X bytes from 0x%X; seed.txt: %d lines" % (len(image), base, len(lines)))
-
-# types.txt, for RobotechTypes.java: symbols.txt's structures and variables, and the registers and
+# types.txt, for XboxTypes.java: symbols.txt's structures and variables, and the registers and
 # arguments tools/decompile.py found each function takes (analysis/decompiled_signatures.json)
 #   struct NAME SIZE / field STRUCT OFFSET NAME TYPE COUNT / var ADDRESS NAME TYPE COUNT / sig ADDRESS ARGUMENTS REGISTERS
 # (hexadecimal but for the counts; COUNT 0 for one, -1 for an array of a length not given)

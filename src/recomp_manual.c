@@ -108,295 +108,566 @@ recomp_func_t recomp_lookup_manual(uint32_t xbox_va)
 
 /* ── Direct3D ──────────────────────────────────────────────── */
 
-/* The game's D3D entries, wrapped: the Direct3D 11 bridge (d3d11_bridge.c)
- * sees each call first, while the guest stack still holds its arguments, and
- * the generated body then runs as before. The names are XbSymbolDatabase's. */
+/* The 77 Direct3D 8 entries the game calls, answered on the port (d3d11_bridge.c says how, docs/d3d.md
+ * has each one's contract): none calls the XDK's code, so none of it runs. The names are
+ * XbSymbolDatabase's; each answer reads its arguments from the guest stack and pops them. */
 #include "d3d11_bridge.h"
 
-/* Direct3D_CreateDevice (0x00155D10): after the generated body has created
- * the device, main.c checks where its GPU-time word ended up. */
-extern void Direct3D_CreateDevice_gen(void);
-extern void robotech_D3DDeviceCreated(void);
+/* The device */
 
+/* Direct3DCreate8 (0x00157AC0) */
+void Direct3DCreate8(void)
+{
+    d3d11_Direct3DCreate8();
+}
+
+/* Direct3D_CreateDevice (0x00155D10) */
 void Direct3D_CreateDevice(void)
 {
     d3d11_CreateDevice();
-    Direct3D_CreateDevice_gen();
-    robotech_D3DDeviceCreated();
+}
+
+/* D3DDevice_Release (0x00155FE0) */
+void D3DDevice_Release(void)
+{
+    d3d11_Release();
+}
+
+/* D3DDevice_SetRenderTarget (0x00155DC0) */
+void D3DDevice_SetRenderTarget(void)
+{
+    d3d11_SetRenderTarget();
+}
+
+/* D3DDevice_GetRenderTarget2 (0x001561C0) */
+void D3DDevice_GetRenderTarget2(void)
+{
+    d3d11_GetRenderTarget2();
+}
+
+/* D3DDevice_GetDepthStencilSurface2 (0x001561E0) */
+void D3DDevice_GetDepthStencilSurface2(void)
+{
+    d3d11_GetDepthStencilSurface2();
+}
+
+/* D3DDevice_SetGammaRamp (0x00155DE0) */
+void D3DDevice_SetGammaRamp(void)
+{
+    d3d11_SetGammaRamp();
+}
+
+/* D3DDevice_GetGammaRamp (0x00155E70) */
+void D3DDevice_GetGammaRamp(void)
+{
+    d3d11_GetGammaRamp();
 }
 
 /* D3DDevice_Clear (0x001576D0) */
-extern void D3DDevice_Clear_gen(void);
-
 void D3DDevice_Clear(void)
 {
     d3d11_Clear();
-    D3DDevice_Clear_gen();
 }
 
 /* D3DDevice_Swap (0x00157530) */
-extern void D3DDevice_Swap_gen(void);
-
 void D3DDevice_Swap(void)
 {
     d3d11_Swap();
-    D3DDevice_Swap_gen();
 }
 
-/* D3DDevice_SetTexture (0x00156630) */
-extern void D3DDevice_SetTexture_gen(void);
-
-void D3DDevice_SetTexture(void)
-{
-    d3d11_SetTexture();
-    D3DDevice_SetTexture_gen();
-}
-
-/* D3DTexture_LockRect (0x0015A990) */
-extern void D3DTexture_LockRect_gen(void);
-
-void D3DTexture_LockRect(void)
-{
-    d3d11_TextureLockRect();
-    D3DTexture_LockRect_gen();
-}
-
-/* D3DDevice_SetVertexShader (0x0015A010) */
-extern void D3DDevice_SetVertexShader_gen(void);
-
-void D3DDevice_SetVertexShader(void)
-{
-    d3d11_SetVertexShader();
-    D3DDevice_SetVertexShader_gen();
-}
-
-/* D3DDevice_DrawVerticesUP (0x0015A3B0) */
-extern void D3DDevice_DrawVerticesUP_gen(void);
-
-void D3DDevice_DrawVerticesUP(void)
-{
-    d3d11_DrawVerticesUP();
-    D3DDevice_DrawVerticesUP_gen();
-}
-
-/* D3DDevice_SetRenderState_Simple (0x00157B00), fastcall: Method, Value */
-extern void D3DDevice_SetRenderState_Simple_gen(void);
-
-void D3DDevice_SetRenderState_Simple(void)
-{
-    d3d11_SetRenderStateSimple();
-    D3DDevice_SetRenderState_Simple_gen();
-}
-
-/* D3DDevice_SetPixelShader (0x0015ADE0) */
-extern void D3DDevice_SetPixelShader_gen(void);
-
-void D3DDevice_SetPixelShader(void)
-{
-    d3d11_SetPixelShader();
-    D3DDevice_SetPixelShader_gen();
-}
-
-/* D3DDevice_SetTextureState_TexCoordIndex (0x00158360) */
-extern void D3DDevice_SetTextureState_TexCoordIndex_gen(void);
-
-void D3DDevice_SetTextureState_TexCoordIndex(void)
-{
-    d3d11_SetTexCoordIndex();
-    D3DDevice_SetTextureState_TexCoordIndex_gen();
-}
+/* Transforms, the viewport, the material, lights and textures */
 
 /* D3DDevice_SetTransform (0x00155EA0) */
-extern void D3DDevice_SetTransform_gen(void);
-
 void D3DDevice_SetTransform(void)
 {
     d3d11_SetTransform();
-    D3DDevice_SetTransform_gen();
 }
 
 /* D3DDevice_SetViewport (0x00156200) */
-extern void D3DDevice_SetViewport_gen(void);
-
 void D3DDevice_SetViewport(void)
 {
     d3d11_SetViewport();
-    D3DDevice_SetViewport_gen();
 }
 
 /* D3DDevice_SetMaterial (0x00155FB0) */
-extern void D3DDevice_SetMaterial_gen(void);
-
 void D3DDevice_SetMaterial(void)
 {
     d3d11_SetMaterial();
-    D3DDevice_SetMaterial_gen();
 }
 
 /* D3DDevice_SetLight (0x00156360) */
-extern void D3DDevice_SetLight_gen(void);
-
 void D3DDevice_SetLight(void)
 {
     d3d11_SetLight();
-    D3DDevice_SetLight_gen();
 }
 
 /* D3DDevice_LightEnable (0x00156540) */
-extern void D3DDevice_LightEnable_gen(void);
-
 void D3DDevice_LightEnable(void)
 {
     d3d11_LightEnable();
-    D3DDevice_LightEnable_gen();
 }
 
-/* D3DDevice_SetStreamSource (0x00159C20) */
-extern void D3DDevice_SetStreamSource_gen(void);
-
-void D3DDevice_SetStreamSource(void)
+/* D3DDevice_SetTexture (0x00156630) */
+void D3DDevice_SetTexture(void)
 {
-    d3d11_SetStreamSource();
-    D3DDevice_SetStreamSource_gen();
+    d3d11_SetTexture();
 }
 
-/* D3DDevice_SetIndices (0x001567B0) */
-extern void D3DDevice_SetIndices_gen(void);
+/* Render states: one entry each, the state's D3DRS number given to the answer */
 
-void D3DDevice_SetIndices(void)
+/* D3DDevice_SetRenderState_Simple (0x00157B00) */
+void D3DDevice_SetRenderState_Simple(void)
 {
-    d3d11_SetIndices();
-    D3DDevice_SetIndices_gen();
+    d3d11_SetRenderStateSimple();
 }
 
-/* D3DDevice_DrawVertices (0x0015A510) */
-extern void D3DDevice_DrawVertices_gen(void);
-
-void D3DDevice_DrawVertices(void)
+/* D3DDevice_SetRenderState_PSTextureModes (0x00157AD0) */
+void D3DDevice_SetRenderState_PSTextureModes(void)
 {
-    d3d11_DrawVertices();
-    D3DDevice_DrawVertices_gen();
+    d3d11_SetRenderState(136);
 }
 
-/* D3DDevice_BeginPush_4 (0x00155CC0): the bridge wants the pointer it
- * returns, so it runs after the generated body. */
-extern void D3DDevice_BeginPush_4_gen(void);
-
-void D3DDevice_BeginPush_4(void)
+/* D3DDevice_SetRenderState_VertexBlend (0x00158310) */
+void D3DDevice_SetRenderState_VertexBlend(void)
 {
-    D3DDevice_BeginPush_4_gen();
-    d3d11_BeginPushDone();
+    d3d11_SetRenderState(137);
 }
 
-/* D3DDevice_EndPush (0x00155720) */
-extern void D3DDevice_EndPush_gen(void);
-
-void D3DDevice_EndPush(void)
+/* D3DDevice_SetRenderState_FogColor (0x00157E80) */
+void D3DDevice_SetRenderState_FogColor(void)
 {
-    d3d11_EndPush();
-    D3DDevice_EndPush_gen();
+    d3d11_SetRenderState(138);
 }
 
-/* D3DDevice_DrawIndexedVertices (0x0015A5B0) */
-extern void D3DDevice_DrawIndexedVertices_gen(void);
-
-void D3DDevice_DrawIndexedVertices(void)
+/* D3DDevice_SetRenderState_FillMode (0x001581F0) */
+void D3DDevice_SetRenderState_FillMode(void)
 {
-    d3d11_DrawIndexedVertices();
-    D3DDevice_DrawIndexedVertices_gen();
+    d3d11_SetRenderState(139);
 }
 
-/* D3DDevice_CreateVertexShader (0x001598B0): the handle exists once the
- * generated body has written it. */
-extern void D3DDevice_CreateVertexShader_gen(void);
-
-void D3DDevice_CreateVertexShader(void)
+/* D3DDevice_SetRenderState_BackFillMode (0x00158240) */
+void D3DDevice_SetRenderState_BackFillMode(void)
 {
-    d3d11_CreateVertexShaderArgs();
-    D3DDevice_CreateVertexShader_gen();
-    d3d11_CreateVertexShaderDone();
+    d3d11_SetRenderState(140);
 }
 
-/* D3DDevice_LoadVertexShader (0x00159CB0) */
-extern void D3DDevice_LoadVertexShader_gen(void);
-
-void D3DDevice_LoadVertexShader(void)
+/* D3DDevice_SetRenderState_TwoSidedLighting (0x001582A0) */
+void D3DDevice_SetRenderState_TwoSidedLighting(void)
 {
-    d3d11_LoadVertexShader();
-    D3DDevice_LoadVertexShader_gen();
+    d3d11_SetRenderState(141);
 }
 
-/* D3DDevice_SelectVertexShader (0x00159D10) */
-extern void D3DDevice_SelectVertexShader_gen(void);
-
-void D3DDevice_SelectVertexShader(void)
+/* D3DDevice_SetRenderState_NormalizeNormals (0x00157F80) */
+void D3DDevice_SetRenderState_NormalizeNormals(void)
 {
-    d3d11_SelectVertexShader();
-    D3DDevice_SelectVertexShader_gen();
+    d3d11_SetRenderState(142);
 }
 
-/* D3DDevice_SetVertexShaderInput (0x0015A170) */
-extern void D3DDevice_SetVertexShaderInput_gen(void);
-
-void D3DDevice_SetVertexShaderInput(void)
+/* D3DDevice_SetRenderState_ZEnable (0x00158F10) */
+void D3DDevice_SetRenderState_ZEnable(void)
 {
-    d3d11_SetVertexShaderInput();
-    D3DDevice_SetVertexShaderInput_gen();
+    d3d11_SetRenderState(143);
 }
 
-/* D3DDevice_SetVertexShaderConstant1 (0x001599F0), fastcall: one constant */
-extern void D3DDevice_SetVertexShaderConstant1_gen(void);
+/* D3DDevice_SetRenderState_StencilEnable (0x00158FA0) */
+void D3DDevice_SetRenderState_StencilEnable(void)
+{
+    d3d11_SetRenderState(144);
+}
 
+/* D3DDevice_SetRenderState_StencilFail (0x00159030) */
+void D3DDevice_SetRenderState_StencilFail(void)
+{
+    d3d11_SetRenderState(145);
+}
+
+/* D3DDevice_SetRenderState_FrontFace (0x00157F40) */
+void D3DDevice_SetRenderState_FrontFace(void)
+{
+    d3d11_SetRenderState(146);
+}
+
+/* D3DDevice_SetRenderState_CullMode (0x00157ED0) */
+void D3DDevice_SetRenderState_CullMode(void)
+{
+    d3d11_SetRenderState(147);
+}
+
+/* D3DDevice_SetRenderState_TextureFactor (0x00157FC0) */
+void D3DDevice_SetRenderState_TextureFactor(void)
+{
+    d3d11_SetRenderState(148);
+}
+
+/* D3DDevice_SetRenderState_ZBias (0x00158110) */
+void D3DDevice_SetRenderState_ZBias(void)
+{
+    d3d11_SetRenderState(149);
+}
+
+/* D3DDevice_SetRenderState_LogicOp (0x00158190) */
+void D3DDevice_SetRenderState_LogicOp(void)
+{
+    d3d11_SetRenderState(150);
+}
+
+/* D3DDevice_SetRenderState_EdgeAntiAlias (0x00157E00) */
+void D3DDevice_SetRenderState_EdgeAntiAlias(void)
+{
+    d3d11_SetRenderState(151);
+}
+
+/* D3DDevice_SetRenderState_MultiSampleAntiAlias (0x00159290) */
+void D3DDevice_SetRenderState_MultiSampleAntiAlias(void)
+{
+    d3d11_SetRenderState(152);
+}
+
+/* D3DDevice_SetRenderState_MultiSampleMask (0x00159310) */
+void D3DDevice_SetRenderState_MultiSampleMask(void)
+{
+    d3d11_SetRenderState(153);
+}
+
+/* D3DDevice_SetRenderState_MultiSampleMode (0x00159210) */
+void D3DDevice_SetRenderState_MultiSampleMode(void)
+{
+    d3d11_SetRenderState(154);
+}
+
+/* D3DDevice_SetRenderState_MultiSampleRenderTargetMode (0x00159250) */
+void D3DDevice_SetRenderState_MultiSampleRenderTargetMode(void)
+{
+    d3d11_SetRenderState(155);
+}
+
+/* D3DDevice_SetRenderState_ShadowFunc (0x00157E40) */
+void D3DDevice_SetRenderState_ShadowFunc(void)
+{
+    d3d11_SetRenderState(156);
+}
+
+/* D3DDevice_SetRenderState_LineWidth (0x00158020) */
+void D3DDevice_SetRenderState_LineWidth(void)
+{
+    d3d11_SetRenderState(157);
+}
+
+/* D3DDevice_SetRenderState_SampleAlpha (0x00159360) */
+void D3DDevice_SetRenderState_SampleAlpha(void)
+{
+    d3d11_SetRenderState(158);
+}
+
+/* D3DDevice_SetRenderState_Dxt1NoiseEnable (0x00158090) */
+void D3DDevice_SetRenderState_Dxt1NoiseEnable(void)
+{
+    d3d11_SetRenderState(159);
+}
+
+/* D3DDevice_SetRenderState_YuvEnable (0x001590A0) */
+void D3DDevice_SetRenderState_YuvEnable(void)
+{
+    d3d11_SetRenderState(160);
+}
+
+/* D3DDevice_SetRenderState_OcclusionCullEnable (0x001590D0) */
+void D3DDevice_SetRenderState_OcclusionCullEnable(void)
+{
+    d3d11_SetRenderState(161);
+}
+
+/* D3DDevice_SetRenderState_StencilCullEnable (0x00159140) */
+void D3DDevice_SetRenderState_StencilCullEnable(void)
+{
+    d3d11_SetRenderState(162);
+}
+
+/* D3DDevice_SetRenderState_RopZCmpAlwaysRead (0x001591B0) */
+void D3DDevice_SetRenderState_RopZCmpAlwaysRead(void)
+{
+    d3d11_SetRenderState(163);
+}
+
+/* D3DDevice_SetRenderState_RopZRead (0x001591D0) */
+void D3DDevice_SetRenderState_RopZRead(void)
+{
+    d3d11_SetRenderState(164);
+}
+
+/* D3DDevice_SetRenderState_DoNotCullUncompressed (0x001591F0) */
+void D3DDevice_SetRenderState_DoNotCullUncompressed(void)
+{
+    d3d11_SetRenderState(165);
+}
+
+/* Texture-stage states: the state's D3DTSS number */
+
+/* D3DDevice_SetTextureState_TexCoordIndex (0x00158360) */
+void D3DDevice_SetTextureState_TexCoordIndex(void)
+{
+    d3d11_SetTextureState(28);
+}
+
+/* D3DDevice_SetTextureState_BorderColor (0x001584E0) */
+void D3DDevice_SetTextureState_BorderColor(void)
+{
+    d3d11_SetTextureState(29);
+}
+
+/* D3DDevice_SetTextureState_ColorKeyColor (0x00158520) */
+void D3DDevice_SetTextureState_ColorKeyColor(void)
+{
+    d3d11_SetTextureState(30);
+}
+
+/* D3DDevice_SetTextureState_BumpEnv (0x00158470) */
+void D3DDevice_SetTextureState_BumpEnv(void)
+{
+    d3d11_SetTextureStateBumpEnv();
+}
+
+/* Shaders */
+
+/* D3DDevice_SetVertexShaderConstant1 (0x001599F0) */
 void D3DDevice_SetVertexShaderConstant1(void)
 {
     d3d11_SetVertexShaderConstant(1);
-    D3DDevice_SetVertexShaderConstant1_gen();
 }
 
-/* D3DDevice_SetVertexShaderConstant4 (0x00159A50), fastcall: four constants */
-extern void D3DDevice_SetVertexShaderConstant4_gen(void);
-
+/* D3DDevice_SetVertexShaderConstant4 (0x00159A50) */
 void D3DDevice_SetVertexShaderConstant4(void)
 {
     d3d11_SetVertexShaderConstant(4);
-    D3DDevice_SetVertexShaderConstant4_gen();
 }
 
-/* D3DDevice_SetVertexShaderConstantNotInline (0x00159BE0), fastcall: the
- * count, in DWORDs, on the stack */
-extern void D3DDevice_SetVertexShaderConstantNotInline_gen(void);
-
+/* D3DDevice_SetVertexShaderConstantNotInline (0x00159BE0) */
 void D3DDevice_SetVertexShaderConstantNotInline(void)
 {
     d3d11_SetVertexShaderConstant(0);
-    D3DDevice_SetVertexShaderConstantNotInline_gen();
+}
+
+/* D3DDevice_CreateVertexShader (0x001598B0) */
+void D3DDevice_CreateVertexShader(void)
+{
+    d3d11_CreateVertexShader();
+}
+
+/* D3DDevice_DeleteVertexShader (0x00159EF0) */
+void D3DDevice_DeleteVertexShader(void)
+{
+    d3d11_DeleteVertexShader();
+}
+
+/* D3DDevice_GetVertexShaderSize (0x00159D90) */
+void D3DDevice_GetVertexShaderSize(void)
+{
+    d3d11_GetVertexShaderSize();
+}
+
+/* D3DDevice_SetVertexShader (0x0015A010) */
+void D3DDevice_SetVertexShader(void)
+{
+    d3d11_SetVertexShader();
+}
+
+/* D3DDevice_LoadVertexShader (0x00159CB0) */
+void D3DDevice_LoadVertexShader(void)
+{
+    d3d11_LoadVertexShader();
+}
+
+/* D3DDevice_SelectVertexShader (0x00159D10) */
+void D3DDevice_SelectVertexShader(void)
+{
+    d3d11_SelectVertexShader();
+}
+
+/* D3DDevice_SetVertexShaderInput (0x0015A170) */
+void D3DDevice_SetVertexShaderInput(void)
+{
+    d3d11_SetVertexShaderInput();
+}
+
+/* D3DDevice_CreatePixelShader (0x0015AD90) */
+void D3DDevice_CreatePixelShader(void)
+{
+    d3d11_CreatePixelShader();
+}
+
+/* D3DDevice_SetPixelShader (0x0015ADE0) */
+void D3DDevice_SetPixelShader(void)
+{
+    d3d11_SetPixelShader();
+}
+
+/* D3DDevice_SetPixelShaderConstant (0x0015AFE0) */
+void D3DDevice_SetPixelShaderConstant(void)
+{
+    d3d11_SetPixelShaderConstant();
+}
+
+/* Drawing */
+
+/* D3DDevice_SetStreamSource (0x00159C20) */
+void D3DDevice_SetStreamSource(void)
+{
+    d3d11_SetStreamSource();
+}
+
+/* D3DDevice_SetIndices (0x001567B0) */
+void D3DDevice_SetIndices(void)
+{
+    d3d11_SetIndices();
+}
+
+/* D3DDevice_DrawVerticesUP (0x0015A3B0) */
+void D3DDevice_DrawVerticesUP(void)
+{
+    d3d11_DrawVerticesUP();
+}
+
+/* D3DDevice_DrawVertices (0x0015A510) */
+void D3DDevice_DrawVertices(void)
+{
+    d3d11_DrawVertices();
+}
+
+/* D3DDevice_DrawIndexedVertices (0x0015A5B0) */
+void D3DDevice_DrawIndexedVertices(void)
+{
+    d3d11_DrawIndexedVertices();
+}
+
+/* D3DDevice_BeginPush_4 (0x00155CC0) */
+void D3DDevice_BeginPush_4(void)
+{
+    d3d11_BeginPush();
+}
+
+/* D3DDevice_EndPush (0x00155720) */
+void D3DDevice_EndPush(void)
+{
+    d3d11_EndPush();
+}
+
+/* Resources */
+
+/* D3DDevice_CreateTexture2 (0x0015A9C0) */
+void D3DDevice_CreateTexture2(void)
+{
+    d3d11_CreateTexture2();
+}
+
+/* D3DDevice_CreateVertexBuffer2 (0x0015ACF0) */
+void D3DDevice_CreateVertexBuffer2(void)
+{
+    d3d11_CreateVertexBuffer2();
+}
+
+/* D3DVertexBuffer_Lock2 (0x0015AD40) */
+void D3DVertexBuffer_Lock2(void)
+{
+    d3d11_VertexBufferLock2();
+}
+
+/* D3DTexture_LockRect (0x0015A990) */
+void D3DTexture_LockRect(void)
+{
+    d3d11_TextureLockRect();
+}
+
+/* D3DTexture_GetSurfaceLevel2 (0x0015A940) */
+void D3DTexture_GetSurfaceLevel2(void)
+{
+    d3d11_TextureGetSurfaceLevel2();
+}
+
+/* D3DResource_Release (0x0015AC30) */
+void D3DResource_Release(void)
+{
+    d3d11_ResourceRelease();
 }
 
 /* ── XInput ────────────────────────────────────────────────── */
 
 #include "input_bridge.h"
 
-/* XInputOpen (0x00187F4F): input_bridge.c learns which port a handle is. */
-extern void XInputOpen_gen(void);
+/* The ten entries of XAPI's USB side the game calls (the pads, the memory
+ * units), answered on the host (input_bridge.c says how). That part of XAPI
+ * is out of the build (CMakeLists.txt, ROBOTECH_XDK_OUT): none of its
+ * functions runs. */
 
-void XInputOpen(void)
+/* XInitDevices (0x00187543), and the jump to it the game calls (0x00188255) */
+void XInitDevices(void)
 {
-    input_XInputOpenArgs();
-    XInputOpen_gen();
-    input_XInputOpenDone();
+    input_XInitDevices();
 }
 
-/* XInputGetState (0x0018818E), replaced: answered from the host's pads and
- * keyboard (input_bridge.c says why). */
+void xapi_XInitDevicesThunk(void)
+{
+    input_XInitDevices();
+}
+
+/* The memory unit driver's static constructor (0x00188766), which the C
+ * runtime's start-up calls from its table. */
+void xapi_MU_InitDriverObject(void)
+{
+    input_StaticConstructor();
+}
+
+/* XGetDevices (0x0018825A) */
+void XGetDevices(void)
+{
+    input_XGetDevices();
+}
+
+/* XGetDeviceChanges (0x0018827C) */
+void XGetDeviceChanges(void)
+{
+    input_XGetDeviceChanges();
+}
+
+/* XInputOpen (0x00187F4F) */
+void XInputOpen(void)
+{
+    input_XInputOpen();
+}
+
+/* XInputClose (0x00187FA5) */
+void XInputClose(void)
+{
+    input_XInputClose();
+}
+
+/* XInputGetCapabilities (0x00187FB1) */
+void XInputGetCapabilities(void)
+{
+    input_XInputGetCapabilities();
+}
+
+/* XInputGetState (0x0018818E) */
 void xapi_XInputGetState(void)
 {
     input_XInputGetState();
 }
 
-/* XInputSetState (0x001881FD), replaced: the rumble to the host's pads. */
+/* XInputSetState (0x001881FD): the rumble to the host's pads. */
 void XInputSetState(void)
 {
     input_XInputSetState();
+}
+
+/* XMountMUA (0x0018879E) */
+void XMountMUA(void)
+{
+    input_XMountMUA();
+}
+
+/* XUnmountMU (0x001888D0) */
+void XUnmountMU(void)
+{
+    input_XUnmountMU();
 }
 
 /* ── The clock ─────────────────────────────────────────────── */
@@ -439,331 +710,415 @@ void xapi_GetTickCount(void)
         xapi_GetTickCount_gen();
 }
 
+/* QueryPerformanceFrequency (0x0014E5CF): the console's counter rate, a
+ * constant. */
+void xapi_QueryPerformanceFrequency(void)
+{
+    clock_QueryPerformanceFrequency();
+}
+
+/* ── XAPI ──────────────────────────────────────────────────── */
+
+#include "xapi_bridge.h"
+
+/* The entries of the XDK's XAPI the game calls, answered on the port's system
+ * interface (xapi_bridge.c says how, src/sys/ is the interface). XAPI itself
+ * stays in the build: its threads, its heap and its start are still reached
+ * by the movie player, the C runtime and Direct3D (PENDING, "XAPI, the
+ * rest"). */
+
+/* The files. What CreateFileA opens has a handle of the port's own, which the
+ * kernel layer under the XDK's code does not know: so every entry that takes
+ * a file handle is here. */
+
+/* CreateFileA (0x0014E2AF) */
+void xapi_CreateFileA(void)
+{
+    xapi_bridge_CreateFileA();
+}
+
+/* ReadFile (0x0014DDA0) */
+void xapi_ReadFile(void)
+{
+    xapi_bridge_ReadFile();
+}
+
+/* WriteFile (0x0014DE8D): wrapped, not answered whole. The XDK's
+ * XCreateSaveGame opens a new save game's SaveMeta.xbx with the kernel's
+ * NtCreateFile itself and writes it through here, so a handle of the kernel
+ * layer's still arrives and only the XDK's body can pass it on. It goes when
+ * XCreateSaveGame is answered. */
+extern void xapi_WriteFile_gen(void);
+
+void xapi_WriteFile(void)
+{
+    if (xapi_PortHandle())
+        xapi_bridge_WriteFile();
+    else
+        xapi_WriteFile_gen();
+}
+
+/* SetFilePointer (0x0014DFE7) */
+void xapi_SetFilePointer(void)
+{
+    xapi_bridge_SetFilePointer();
+}
+
+/* GetFileSize (0x0014E274) */
+void xapi_GetFileSize(void)
+{
+    xapi_bridge_GetFileSize();
+}
+
+/* GetFileSizeEx (0x0014E236) */
+void xapi_GetFileSizeEx(void)
+{
+    xapi_bridge_GetFileSizeEx();
+}
+
+/* GetFileTime (0x0014E1A9) */
+void xapi_GetFileTime(void)
+{
+    xapi_bridge_GetFileTime();
+}
+
+/* CancelIo (0x0014E461) */
+void xapi_CancelIo(void)
+{
+    xapi_bridge_CancelIo();
+}
+
+/* GetOverlappedResult (0x00013B64) */
+void xapi_GetOverlappedResult(void)
+{
+    xapi_bridge_GetOverlappedResult();
+}
+
+/* CreateEventA (0x0001611E): wrapped, not answered whole. The game's events
+ * go in the OVERLAPPED of its reads and are the port's; the movie player
+ * makes one too and its thread waits on it with the XDK's
+ * WaitForSingleObject, so that one has to be the kernel layer's. It goes when
+ * the movie player does. */
+extern void xapi_CreateEventA_gen(void);
+
+void xapi_CreateEventA(void)
+{
+    if (xapi_KernelEvent())
+        xapi_CreateEventA_gen();
+    else
+        xapi_bridge_CreateEventA();
+}
+
+/* CloseHandle (0x00013BCA): wrapped, not answered whole. It closes the
+ * port's files and events, told by their range; every other handle is the
+ * kernel layer's (the movie player's threads, events and mutexes, the
+ * searches and the SaveMeta.xbx of XAPI's own save game functions) and only
+ * the XDK's body can close it. It goes when those do. */
+extern void xapi_CloseHandle_gen(void);
+
+void xapi_CloseHandle(void)
+{
+    if (xapi_PortHandle())
+        xapi_bridge_CloseHandle();
+    else
+        xapi_CloseHandle_gen();
+}
+
+/* XapiTouchDirectoryTimestamp (0x0014F244), inside XAPI: its XCreateSaveGame
+ * stamps a save game opened again with it. The XDK's opens the directory
+ * with CreateFileA and hands that handle to the kernel, which a handle of
+ * the port's cannot be; so the port answers the function. */
+void xapi_XapiTouchDirectoryTimestamp(void)
+{
+    xapi_bridge_TouchDirectoryTimestamp();
+}
+
+/* The last error: every reader and writer goes through these two. */
+
+/* GetLastError (0x00013AF7) */
+void xapi_GetLastError(void)
+{
+    xapi_bridge_GetLastError();
+}
+
+/* SetLastError (0x00013B1F) */
+void xapi_SetLastError(void)
+{
+    xapi_bridge_SetLastError();
+}
+
+/* The strings. */
+
+/* lstrcpyA (0x00013211) */
+void xapi_lstrcpyA(void)
+{
+    xapi_bridge_lstrcpyA();
+}
+
+/* lstrcpynA (0x0001324F) */
+void xapi_lstrcpynA(void)
+{
+    xapi_bridge_lstrcpynA();
+}
+
+/* lstrcatA (0x000132B4) */
+void xapi_lstrcatA(void)
+{
+    xapi_bridge_lstrcatA();
+}
+
+/* wsprintfW (0x0014E57F) */
+void xapi_wsprintfW(void)
+{
+    xapi_bridge_wsprintfW();
+}
+
+/* FileTimeToSystemTime (0x0014E6EE) */
+void xapi_FileTimeToSystemTime(void)
+{
+    xapi_bridge_FileTimeToSystemTime();
+}
+
+/* GetLocalTime (0x0014EB8A): the host's local time. */
+void xapi_GetLocalTime(void)
+{
+    xapi_bridge_GetLocalTime();
+}
+
+/* FileTimeToLocalFileTime (0x0014EC09) */
+void xapi_FileTimeToLocalFileTime(void)
+{
+    xapi_bridge_FileTimeToLocalFileTime();
+}
+
+/* The disk and the memory units. */
+
+/* XSetFileCacheSize (0x0014E592) */
+void xapi_XSetFileCacheSize(void)
+{
+    xapi_bridge_XSetFileCacheSize();
+}
+
+/* XGetDiskClusterSizeA (0x00014443) */
+void xapi_XGetDiskClusterSizeA(void)
+{
+    xapi_bridge_XGetDiskClusterSizeA();
+}
+
+/* GetDiskFreeSpaceExA (0x00013FC2) */
+void xapi_GetDiskFreeSpaceExA(void)
+{
+    xapi_bridge_GetDiskFreeSpaceExA();
+}
+
+/* XMUNameFromDriveLetter (0x000144E2) */
+void XMUNameFromDriveLetter(void)
+{
+    xapi_bridge_XMUNameFromDriveLetter();
+}
+
 /* ── DirectSound ───────────────────────────────────────────── */
 
 #include "dsound_bridge.h"
 
 /* The 29 DirectSound entries the game and its Bink call, answered on the host
- * (dsound_bridge.c says how); with RECOMP_AC97_READY=1, the XDK's own, on the
- * emulated APU. */
+ * (dsound_bridge.c says how). The XDK's DirectSound is out of the build
+ * (CMakeLists.txt, ROBOTECH_XDK_OUT): none of its functions runs. */
+
+/* The library's four static constructors (0x001691AD, 0x001691B8, 0x0016D676,
+ * 0x0016D681), which the C runtime's start-up calls from its table. */
+void DirectSound_CMemoryManager_InitPoolMemoryUsage(void)
+{
+    dsound_StaticConstructor();
+}
+
+void DirectSound_CMemoryManager_InitPhysicalMemoryUsage(void)
+{
+    dsound_StaticConstructor();
+}
+
+void DirectSound_CMcpxSlopMemoryHeap_InitAvailable(void)
+{
+    dsound_StaticConstructor();
+}
+
+void DirectSound_CMcpxSlopMemoryHeap_InitUsed(void)
+{
+    dsound_StaticConstructor();
+}
 
 /* IDirectSound_Release (0x00167453) */
-extern void IDirectSound_Release_gen(void);
-
 void IDirectSound_Release(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSound_Release();
-    else
-        IDirectSound_Release_gen();
+    dsound_IDirectSound_Release();
 }
 
 /* IDirectSoundBuffer_Unlock (0x00167469) */
-extern void IDirectSoundBuffer_Unlock_gen(void);
-
 void IDirectSoundBuffer_Unlock(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSoundBuffer_Unlock();
-    else
-        IDirectSoundBuffer_Unlock_gen();
+    dsound_IDirectSoundBuffer_Unlock();
 }
 
 /* IDirectSoundBuffer_Release (0x0016746E) */
-extern void IDirectSoundBuffer_Release_gen(void);
-
 void IDirectSoundBuffer_Release(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSoundBuffer_Release();
-    else
-        IDirectSoundBuffer_Release_gen();
+    dsound_IDirectSoundBuffer_Release();
 }
 
 /* DirectSoundUseLightHRTF (0x00167484) */
-extern void DirectSoundUseLightHRTF_gen(void);
-
 void DirectSoundUseLightHRTF(void)
 {
-    if (dsound_Native())
-        dsound_DirectSoundUseLightHRTF();
-    else
-        DirectSoundUseLightHRTF_gen();
+    dsound_DirectSoundUseLightHRTF();
 }
 
 /* IDirectSound_DownloadEffectsImage (0x00167D4A) */
-extern void IDirectSound_DownloadEffectsImage_gen(void);
-
 void IDirectSound_DownloadEffectsImage(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSound_DownloadEffectsImage();
-    else
-        IDirectSound_DownloadEffectsImage_gen();
+    dsound_IDirectSound_DownloadEffectsImage();
 }
 
 /* IDirectSoundBuffer_SetVolume (0x00167D71) */
-extern void IDirectSoundBuffer_SetVolume_gen(void);
-
 void IDirectSoundBuffer_SetVolume(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSoundBuffer_SetVolume();
-    else
-        IDirectSoundBuffer_SetVolume_gen();
+    dsound_IDirectSoundBuffer_SetVolume();
 }
 
 /* IDirectSoundBuffer_SetHeadroom (0x00167D8D) */
-extern void IDirectSoundBuffer_SetHeadroom_gen(void);
-
 void IDirectSoundBuffer_SetHeadroom(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSoundBuffer_SetHeadroom();
-    else
-        IDirectSoundBuffer_SetHeadroom_gen();
+    dsound_IDirectSoundBuffer_SetHeadroom();
 }
 
 /* IDirectSoundBuffer_SetMixBins (0x00167DA9) */
-extern void IDirectSoundBuffer_SetMixBins_gen(void);
-
 void IDirectSoundBuffer_SetMixBins(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSoundBuffer_SetMixBins();
-    else
-        IDirectSoundBuffer_SetMixBins_gen();
+    dsound_IDirectSoundBuffer_SetMixBins();
 }
 
 /* IDirectSoundBuffer_SetMixBinVolumes_8 (0x00167DC5) */
-extern void IDirectSoundBuffer_SetMixBinVolumes_8_gen(void);
-
 void IDirectSoundBuffer_SetMixBinVolumes_8(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSoundBuffer_SetMixBinVolumes_8();
-    else
-        IDirectSoundBuffer_SetMixBinVolumes_8_gen();
+    dsound_IDirectSoundBuffer_SetMixBinVolumes_8();
 }
 
 /* IDirectSoundBuffer_Play (0x00167DE1) */
-extern void IDirectSoundBuffer_Play_gen(void);
-
 void IDirectSoundBuffer_Play(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSoundBuffer_Play();
-    else
-        IDirectSoundBuffer_Play_gen();
+    dsound_IDirectSoundBuffer_Play();
 }
 
 /* IDirectSoundBuffer_Stop (0x00167E05) */
-extern void IDirectSoundBuffer_Stop_gen(void);
-
 void IDirectSoundBuffer_Stop(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSoundBuffer_Stop();
-    else
-        IDirectSoundBuffer_Stop_gen();
+    dsound_IDirectSoundBuffer_Stop();
 }
 
 /* IDirectSoundBuffer_GetStatus (0x00167E1D) */
-extern void IDirectSoundBuffer_GetStatus_gen(void);
-
 void IDirectSoundBuffer_GetStatus(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSoundBuffer_GetStatus();
-    else
-        IDirectSoundBuffer_GetStatus_gen();
+    dsound_IDirectSoundBuffer_GetStatus();
 }
 
 /* IDirectSoundBuffer_GetCurrentPosition (0x00167E39) */
-extern void IDirectSoundBuffer_GetCurrentPosition_gen(void);
-
 void IDirectSoundBuffer_GetCurrentPosition(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSoundBuffer_GetCurrentPosition();
-    else
-        IDirectSoundBuffer_GetCurrentPosition_gen();
+    dsound_IDirectSoundBuffer_GetCurrentPosition();
 }
 
 /* IDirectSoundBuffer_SetCurrentPosition (0x00167E59) */
-extern void IDirectSoundBuffer_SetCurrentPosition_gen(void);
-
 void IDirectSoundBuffer_SetCurrentPosition(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSoundBuffer_SetCurrentPosition();
-    else
-        IDirectSoundBuffer_SetCurrentPosition_gen();
+    dsound_IDirectSoundBuffer_SetCurrentPosition();
 }
 
 /* IDirectSoundBuffer_Lock (0x00167E75) */
-extern void IDirectSoundBuffer_Lock_gen(void);
-
 void IDirectSoundBuffer_Lock(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSoundBuffer_Lock();
-    else
-        IDirectSoundBuffer_Lock_gen();
+    dsound_IDirectSoundBuffer_Lock();
 }
 
 /* DirectSoundDoWork (0x00167EA5) */
-extern void DirectSoundDoWork_gen(void);
-
 void DirectSoundDoWork(void)
 {
-    if (dsound_Native())
-        dsound_DirectSoundDoWork();
-    else
-        DirectSoundDoWork_gen();
+    dsound_DirectSoundDoWork();
 }
 
 /* IDirectSound_CommitDeferredSettings (0x001684CA) */
-extern void IDirectSound_CommitDeferredSettings_gen(void);
-
 void IDirectSound_CommitDeferredSettings(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSound_CommitDeferredSettings();
-    else
-        IDirectSound_CommitDeferredSettings_gen();
+    dsound_IDirectSound_CommitDeferredSettings();
 }
 
 /* IDirectSoundBuffer_SetFrequency (0x001684E2) */
-extern void IDirectSoundBuffer_SetFrequency_gen(void);
-
 void IDirectSoundBuffer_SetFrequency(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSoundBuffer_SetFrequency();
-    else
-        IDirectSoundBuffer_SetFrequency_gen();
+    dsound_IDirectSoundBuffer_SetFrequency();
 }
 
 /* IDirectSoundBuffer_SetMaxDistance (0x001684FE) */
-extern void IDirectSoundBuffer_SetMaxDistance_gen(void);
-
 void IDirectSoundBuffer_SetMaxDistance(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSoundBuffer_SetMaxDistance();
-    else
-        IDirectSoundBuffer_SetMaxDistance_gen();
+    dsound_IDirectSoundBuffer_SetMaxDistance();
 }
 
 /* IDirectSoundBuffer_SetMinDistance (0x00168522) */
-extern void IDirectSoundBuffer_SetMinDistance_gen(void);
-
 void IDirectSoundBuffer_SetMinDistance(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSoundBuffer_SetMinDistance();
-    else
-        IDirectSoundBuffer_SetMinDistance_gen();
+    dsound_IDirectSoundBuffer_SetMinDistance();
 }
 
 /* IDirectSoundBuffer_SetPosition (0x00168546) */
-extern void IDirectSoundBuffer_SetPosition_gen(void);
-
 void IDirectSoundBuffer_SetPosition(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSoundBuffer_SetPosition();
-    else
-        IDirectSoundBuffer_SetPosition_gen();
+    dsound_IDirectSoundBuffer_SetPosition();
 }
 
 /* IDirectSoundBuffer_SetI3DL2Source (0x0016857B) */
-extern void IDirectSoundBuffer_SetI3DL2Source_gen(void);
-
 void IDirectSoundBuffer_SetI3DL2Source(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSoundBuffer_SetI3DL2Source();
-    else
-        IDirectSoundBuffer_SetI3DL2Source_gen();
+    dsound_IDirectSoundBuffer_SetI3DL2Source();
 }
 
 /* IDirectSoundBuffer_SetPlayRegion (0x0016859B) */
-extern void IDirectSoundBuffer_SetPlayRegion_gen(void);
-
 void IDirectSoundBuffer_SetPlayRegion(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSoundBuffer_SetPlayRegion();
-    else
-        IDirectSoundBuffer_SetPlayRegion_gen();
+    dsound_IDirectSoundBuffer_SetPlayRegion();
 }
 
 /* IDirectSound_SetOrientation (0x00168A34) */
-extern void IDirectSound_SetOrientation_gen(void);
-
 void IDirectSound_SetOrientation(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSound_SetOrientation();
-    else
-        IDirectSound_SetOrientation_gen();
+    dsound_IDirectSound_SetOrientation();
 }
 
 /* IDirectSound_SetPosition (0x00168A7E) */
-extern void IDirectSound_SetPosition_gen(void);
-
 void IDirectSound_SetPosition(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSound_SetPosition();
-    else
-        IDirectSound_SetPosition_gen();
+    dsound_IDirectSound_SetPosition();
 }
 
 /* IDirectSoundBuffer_SetBufferData (0x00168AB3) */
-extern void IDirectSoundBuffer_SetBufferData_gen(void);
-
 void IDirectSoundBuffer_SetBufferData(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSoundBuffer_SetBufferData();
-    else
-        IDirectSoundBuffer_SetBufferData_gen();
+    dsound_IDirectSoundBuffer_SetBufferData();
 }
 
 /* IDirectSound_CreateSoundBuffer (0x00168D17) */
-extern void IDirectSound_CreateSoundBuffer_gen(void);
-
 void IDirectSound_CreateSoundBuffer(void)
 {
-    if (dsound_Native())
-        dsound_IDirectSound_CreateSoundBuffer();
-    else
-        IDirectSound_CreateSoundBuffer_gen();
+    dsound_IDirectSound_CreateSoundBuffer();
 }
 
 /* DirectSoundCreate (0x00168ED1) */
-extern void DirectSoundCreate_gen(void);
-
 void DirectSoundCreate(void)
 {
-    if (dsound_Native())
-        dsound_DirectSoundCreate();
-    else
-        DirectSoundCreate_gen();
+    dsound_DirectSoundCreate();
 }
 
 /* DirectSoundCreateBuffer (0x00168F18) */
-extern void DirectSoundCreateBuffer_gen(void);
-
 void DirectSoundCreateBuffer(void)
 {
-    if (dsound_Native())
-        dsound_DirectSoundCreateBuffer();
-    else
-        DirectSoundCreateBuffer_gen();
+    dsound_DirectSoundCreateBuffer();
 }
 
 /* ── ICALL failure logging ─────────────────────────────────── */

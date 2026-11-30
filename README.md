@@ -66,7 +66,7 @@ hand as it is decompiled (`src/game/`) and the names of `symbols/symbols.txt`.
       (their models, nodes, scenes, materials and sounds) by name, a float with a name read and written
       by it; 947 of the texts the code hands on by the words they say (`tools/symbols.py texts`);
       the decompiled C reads or writes 68 places at a raw address; Ghidra, headless, as a
-      second reading of the whole program with the project's names and types (`tools/ghidra`)
+      second reading of the whole program with the project's names and types (`tools/ghidra`, `tools/console/xbox/ghidra`)
       (29-11-2026)
 - [x] Native sound: the 29 DirectSound entries the game and its Bink call answered on the host
       (`src/dsound_bridge.c`, with the XDK's own behaviour), the Xbox ADPCM decoded and mixed to 48 kHz
@@ -142,8 +142,9 @@ Visual Studio Build Tools (MSVC, x64).
    `ROBOTECH_VP_GPU=1` runs the game's vertex programs on the GPU instead of the CPU (`PENDING.md` has
    what it was measured at).
 
-   The sound is the game's DirectSound answered on the host; `RECOMP_AC97_READY=1` plays it through
-   xboxrecomp's emulated APU instead, and `RECOMP_AUDIO_WAV=<file>` records what is played.
+   The sound is the game's DirectSound answered on the host, and `RECOMP_AUDIO_WAV=<file>` records what
+   is played. The XDK's DirectSound and the USB side of its XAPI are out of the build: the port answers
+   what the game calls of them (`py -3 tools/console/xbox/tools/lib_boundary.py --each xdk --whole bink` lists each library's frontier).
 
 `symbols/xdk_symbols.json` comes from scanning the XBE with
 [XbSymbolDatabase](https://github.com/Cxbx-Reloaded/XbSymbolDatabase)'s command-line tool; to make it
@@ -151,7 +152,7 @@ again:
 
 ```
 XbSymbolDatabaseCLI analysis\default.xbe -e > analysis\xbsymbols.txt
-py -3 tools/xdk_symbols.py analysis/xbsymbols.txt
+py -3 tools/console/xbox/tools/xdk_symbols.py analysis/xbsymbols.txt
 ```
 
 `symbols/lib_matches.json` comes from matching the XBE against the static libraries of an XDK (5849
@@ -159,7 +160,7 @@ here: `d3d8.lib`, `dsound.lib`, `xapilib.lib`, `libcmt.lib`, `libcpmt.lib`, `xbo
 to make it again:
 
 ```
-py -3 tools/match_libs.py --libs D:/xdk/lib
+py -3 tools/console/xbox/tools/match_libs.py --libs D:/xdk/lib
 ```
 
 ## Changing the decompilation
@@ -263,14 +264,16 @@ tools/apply_files.py    tells the recompiler each function's file, from symbols.
 tools/organize_gen.py   lays the recompiled C out in its files, each function with its description
 tools/noise_report.py   counts what keeps the generated C from reading as written (baseline beside it)
 tools/coverage.py       classifies every byte of the XBE: code, data described or reached, fill, unknown
+tools/console/          console-decomp (a git submodule): what every Xbox game shares, in xbox/: the libraries named
+                        (xdk_symbols.py, match_libs.py), each library's frontier (lib_boundary.py) and the traps of
+                        the ones out of the build (libraries_out.py; CMakeLists.txt, ROBOTECH_XDK_OUT), Ghidra's
+                        scripts, and the method's documents
 tools/conformance.py    runs xboxrecomp's oracle: the game's machine code and the C side by side
 tools/hand_functions.py lists the functions written by hand (src/game/) and wrapped (src/recomp_manual.c),
                         for the recompiler
 tools/verify_c.py       checks each function written by hand against the game's machine code
 tools/scenario.py       plays the scenarios and compares their frames with the references
 tools/make_test_saves.py  writes the hard disk of the save_name scenario: saves that overflow the profile name
-tools/xdk_symbols.py    makes symbols/xdk_symbols.json from XbSymbolDatabase's scan
-tools/match_libs.py     makes symbols/lib_matches.json from the XDK's .lib files
 tools/find_classes.py   makes symbols/classes.json from the class descriptors the game registers
 tools/find_registries.py  makes symbols/registries.json from the game's object type registries
 tools/make_xiso.py      packs the game's folder into an Xbox disc image (XDVDFS) for xemu
