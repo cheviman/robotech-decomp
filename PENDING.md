@@ -2167,14 +2167,16 @@ None waiting. The ones fixed are in `src/port_fixes.c`, each with its setting an
     counts (`site_count`, `calls_count`, `outside_problem`, on the module's state) and the rounds of
     `analyse` and `write_once`, which read symbols.txt as they go. In console-decomp the XBE's reader and
     the calls of the recompiled code are still inside `x86/`, not in `xbox/`.
-    **Seen on the way, main's and not this branch's**: with `src/port_fixes.c` (`e488233`) a
-    `decompile.py build` writes 4,373 functions, not the 4,380 committed, and `pipeline.py names` then
-    stops at `hand` ("LoadingProgressUpdate_port, of no function src/decompiled/ defines"): `left_alone`
-    takes every name written in `src/*.c` for a function the hand-written C calls as recompiled code, and
+    **Seen on the way and fixed here** (main's since `e488233`, not the move's): with `src/port_fixes.c` a
+    `decompile.py build` wrote 4,373 functions, not the 4,380 committed, and `pipeline.py names` then
+    stopped at `hand` ("LoadingProgressUpdate_port, of no function src/decompiled/ defines"): `left_alone`
+    took every name written in `src/*.c` for a function the hand-written C calls as recompiled code, and
     `port_fixes.c` names the seven it fixes or calls (LoadingProgressUpdate, LoadingScreenSetVisible,
-    PadConfirmFlagSet, SavedGamesListRefresh, StorageDeviceScanSaveGames, vcPak_Load, vcPak_Reload). With
-    `port_fixes.c` left out of that scan (tried here, not committed) the build on this branch with main
-    in it writes the committed C byte for byte. The checks above ran on the committed C.
+    PadConfirmFlagSet, SavedGamesListRefresh, StorageDeviceScanSaveGames, vcPak_Load, vcPak_Reload).
+    `left_alone` no longer reads `port_fixes.c`: its `NAME_port` wraps the decompiled `NAME` and takes no
+    function's place. With that, the build on this branch with main in it writes the committed C byte
+    for byte (4,380 functions) and `pipeline.py names` goes through, `hand` too. cmake, `verify_c.py` and
+    the scenarios above ran on that same C, before this fix was committed.
   - `claude/handle-typing-1dacc1`, the handles and the calls' results by structure (the memory report's #9;
     its notes have the commands): tools written, 234 lines applied, only its base (`6ba3864`) committed, the
     rest in that patch. Left: the build with its lines, the checks and the scenarios.

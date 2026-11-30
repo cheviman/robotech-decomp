@@ -145,6 +145,12 @@ def left_alone(sym):
     written = set()
     paths = glob.glob(os.path.join(REPO, "src", "game", "**", "*.c"), recursive=True)
     for path in paths + glob.glob(os.path.join(REPO, "src", "*.c")):
+        # but src/port_fixes.c: its NAME_port wraps the decompiled NAME (it calls NAME_entry, and
+        # hand_functions.port_fixes asks that NAME be decompiled) and takes no function's place, so the
+        # names it writes are no reason to leave a function recompiled (with it read, the seven it names
+        # went back to the recompiled code and pipeline.py's hand step refused the file, 30-11-2026)
+        if os.path.abspath(path) == os.path.abspath(hand_functions.PORT_FIXES):
+            continue
         written |= set(re.findall(r"\b[A-Za-z_]\w*\b", open(path, encoding="utf-8", errors="replace").read()))
     found |= {address for name, address in names.items() if name in written}
     for name in re.findall(r"(?m)^\w[\w \*]*?\b(\w+)\s*\(void\)\s*$", open(MANUAL, encoding="utf-8").read()):
