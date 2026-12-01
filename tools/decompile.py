@@ -76,7 +76,7 @@ BUILD_DIR = os.path.join(REPO, "src", "decompiled")
 DECOMPILED_JSON = os.path.join(REPO, "analysis", "decompiled_functions.json")
 DECOMPILED_SIGNATURES = os.path.join(REPO, "analysis", "decompiled_signatures.json")
 DECOMPILED_CACHE = os.path.join(REPO, "analysis", "decompiled_cache.json")
-ICALL_SITES = os.path.join(REPO, "analysis", "icall_sites.json")
+ICALL_SITES = os.path.join(REPO, "symbols", "icall_sites.json")
 REFUSED = os.path.join(REPO, "analysis", "refused_functions.json")   # the ones the C writer refused (write)
 MANUAL = os.path.join(REPO, "src", "recomp_manual.c")
 

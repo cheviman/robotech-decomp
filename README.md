@@ -154,10 +154,17 @@ CMake 3.20 or newer, and Visual Studio Build Tools (MSVC, x64).
    is played. The XDK's DirectSound and the USB side of its XAPI are out of the build: the port answers
    what the game calls of them (`py -3 tools/console/xbox/tools/lib_boundary.py --each xdk --whole bink` lists each library's frontier).
 
-A build from a clean clone, with these steps, plays the scenarios frame for frame (30-11-2026). What it
-cannot do is make `src/decompiled/` again: that also needs what the calls through pointers reached in play,
-which is in `analysis/` and not in this repository (`PENDING.md`, "(f)"). It has been tried on one Windows
-machine, with the game's folder without its movies.
+A build from a clean clone, with these steps, plays the scenarios frame for frame (30-11-2026). It has been
+tried on one Windows machine, with the game's folder without its movies.
+
+A clean clone cannot make `src/decompiled/` again as it is. What the calls through pointers reached in play,
+which the decompiler needs, is in `symbols/` (`icall_targets.json` and `icall_sites.json`). But the C comes
+from this project's disassembly of 26-10-2026, which is in `analysis/` and not in this repository, and one
+made again is not the same: when it was tried, with those two files, the decompiler wrote the 4,424
+functions and three more, with 133 changed (`PENDING.md`, "(f)").
+
+Once the game has been run, the whole pipeline also adds what that run reached to those two files, so they
+can show up as changed in git (`symbols/README.md`).
 
 `symbols/xdk_symbols.json` comes from scanning the XBE with
 [XbSymbolDatabase](https://github.com/Cxbx-Reloaded/XbSymbolDatabase)'s command-line tool; to make it
@@ -290,6 +297,8 @@ symbols/xdk_symbols.json  the XDK library symbols XbSymbolDatabase finds in the 
 symbols/lib_matches.json  the XDK library functions and variables matched against the XDK's .lib files
 symbols/classes.json    the engine's object classes and their callbacks
 symbols/registries.json the game's object types and their functions, by family
+symbols/icall_targets.json  the functions the game's runs reached through pointers (addresses)
+symbols/icall_sites.json  what each call through a pointer reached in those runs (addresses)
 symbols/symbols.txt     the one place of the names, descriptions and files of the C
 tools/pipeline.py       xboxrecomp's pipeline, with every output inside this repository
 tools/symbols.py        writes the tools' names and the file lines into symbols/symbols.txt
@@ -369,6 +378,8 @@ licenses/               licenses of the code this project starts from
 - `symbols/xdk_symbols.json` is the output of XbSymbolDatabase (MIT): names and addresses, no code.
 - `symbols/lib_matches.json` holds names and addresses only: the XDK's libraries are read on your
   machine, and no XDK code or file is part of this repository.
+- `symbols/icall_targets.json` and `symbols/icall_sites.json` hold addresses, seen as the game ran, and
+  xboxrecomp's marks on them: no code.
 - No game data and none of the game's machine code is distributed by this project: the recompiled C is
   generated from your own copy of the game and stays on your machine. The decompiled C in `src/game/` is
   written by hand for this project, and the one in `src/decompiled/` by its decompiler.

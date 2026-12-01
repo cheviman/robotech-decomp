@@ -495,7 +495,8 @@ DirectSound and XAPI, the CRT, RAD's Bink) are no target of the decompilation; t
   632 are as long as one more `MissileLauncherData` after `SumoPackWeaponLaunchers`. The rest: M
   (old 1963-1968). 4,298 bytes the code reaches have no type: M (old 2180-2181).
 - **The analysis leans on runs of the game**: the starts of functions in `icall_targets.json` and what calls
-  through a pointer drop in `icall_sites.json` come from play of 26-10-2026, and neither is in git. Without
+  through a pointer drop in `icall_sites.json` come from play of 26-10-2026. Both are in `symbols/` since
+  30-11-2026, not only in `analysis/`: that keeps them, and the analysis leans on them as before. Without
   them 970 of the 4,424 functions in C do not come out ((f), "The C cannot be made again"). It has to find
   them by itself: M-L. (old 490-492)
 - Words no field names: `EntitySpec` +0x20 and +0xC8, `WeaponSpec` +4, `GunSpec` +0xC and +0x30,
@@ -536,15 +537,24 @@ DirectSound and XAPI, the CRT, RAD's Bink) are no target of the decompilation; t
   Not tried: the clone from GitHub itself (the commits are not there), another machine, other versions of
   Python, CMake or the compiler, the game's whole folder with its movies, the sound and a game by hand.
 - **The C cannot be made again from nothing.** The build takes the C that is committed, so it does not need
-  to. But `decompile.py build` there writes **3,461 functions, not 4,424** (970 missing), because the
-  analysis is not the project's: its disassembly has 6,644 functions and not 6,590 (with v0.17.0 and v0.18.0
-  alike), and it does not know what the calls through a pointer reach. With the project's
-  `analysis/icall_targets.json` and `analysis/icall_sites.json` added, and from `pipeline.py disasm` on, it
-  writes 4,427: the 4,424 and three tails of the AI's conditions, with 133 changed (the entries among them),
-  since the project's disassembly is still the one of 26-10-2026. The two are 55 KB, addresses alone, of
-  play of that day, and are only on this machine. Proposed: in `symbols/`, where the pipeline would read
-  them, and the disassembly made again from them: S, and M to look at what changes. Until then the C's
-  only backup is git, and its tool's input has none. (old 464-467)
+  to. But `decompile.py build` in the clone, as round 1 tried it, wrote **3,461 functions, not 4,424** (970
+  missing), because the analysis was not the project's: its disassembly had 6,644 functions and not 6,590
+  (with v0.17.0 and v0.18.0 alike), and it did not know what the calls through a pointer reach. With the
+  project's `icall_targets.json` and `icall_sites.json` added (in `analysis/` then), and from `pipeline.py
+  disasm` on, it wrote 4,427: the 4,424 and three tails of the AI's conditions, with 133 changed (the
+  entries among them), since the project's disassembly is still the one of 26-10-2026.
+  The two, 55 KB of addresses (and xboxrecomp's marks on them) from play of that day, are in `symbols/`
+  since 30-11-2026, byte for byte, and the pipeline and `decompile.py` read them there
+  (`symbols/README.md`). Checked here, with the disassembly as it is: `decompile.py build`, its analysis
+  worked out again, reads `icall_sites.json` there and writes the C byte for byte as it was. Of the
+  pipeline, the paths its steps are given, and its `feedback` step on copies. **Not tried** since they
+  moved: its other steps, a clean clone, and the disassembly made again (in round 1's trial, above, it
+  changed the C).
+  Before the whole pipeline is run on this machine: its `feedback` step would add the last run's dump
+  (30-11-2026, not added), which on copies brought 249 function starts and 14 calls more and changed 9 of
+  the calls; what that does to the C was not looked at. Left: the disassembly made again from the two, M
+  to look at what changes. Until then this project's is in `analysis/`, which is not in git, and without it
+  the C does not come out the same. (old 464-467)
 - **Not looked at since the libraries were replaced** (`b08b3e6`): the sound, the movies, and a game played
   by hand; the last one played is of 26-10-2026. S (old 87). Rumble has not been felt (old 95-97), the pad
   has not been tried with the movies (old 98-101), nor a save in a mission (old 109). S each, with Sebas

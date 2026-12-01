@@ -19,6 +19,28 @@ sections, and `tools/symbols.py layout` its file lines; a line written by hand i
 | `xdk_symbols.json` | `tools/symbols.py merge` | the XDK library symbols XbSymbolDatabase finds (`tools/console/xbox/tools/xdk_symbols.py` makes it) |
 | `seed_functions.json` | `tools.disasm --seed-functions` | function starts the disassembler missed; each entry says why in its `why` field |
 | `coalesce.json` | `tools.recomp --coalesce-functions` | functions the disassembler split at a false entry, made whole; the loader takes no extra keys, so the reasons are below |
+| `icall_targets.json` | `tools.disasm --seed-functions` | the functions the game's runs reached through pointers, more function starts for the disassembler (the pipeline's `feedback` step adds to it) |
+| `icall_sites.json` | `tools/decompile.py`, `tools.recomp --icall-sites` | what each call through a pointer reached in those runs; the decompiler takes from it what the call drops (the same step adds to it) |
+
+## `icall_targets.json` and `icall_sites.json`
+
+What the calls through pointers reached in play of 26-10-2026, which the code alone does not say: 254
+functions, and 328 calls with what each one reached. They were in `analysis/`, which git ignores, and
+came here on 30-11-2026 byte for byte. They hold addresses and xboxrecomp's own marks, and nothing of
+the game's data or code (each value's form was checked that day):
+
+- `icall_targets.json`: each function's address (`start`), with the same three marks on all of them
+  (`flags` 1, `seen` "resolved", `source` "icall-feedback").
+- `icall_sites.json`: by each call's address, the addresses it reached (`targets`), and whether it
+  reached more than xboxrecomp records (`saturated`, 8 of them). From `0xFE000000` on they are the
+  addresses xboxrecomp gives the kernel's functions, which `tools/decompile.py` leaves out.
+
+A run of the game leaves what it reached in `analysis/` (`icall_targets.dump`, with `icall_sites.dump`
+beside it), and `tools/pipeline.py`'s `feedback` step, which the whole pipeline runs, adds it to these
+two: it takes nothing out, and what is new shows in git. **Look at it before it is committed**: more
+starts can change the disassembly, and with it the C. Tried on copies (30-11-2026): what the two
+already hold, added again, leaves the same bytes; that day's last run, which was not added, takes them
+to 503 functions and 342 calls, with 9 of the 328 changed.
 
 ## `lib_matches.json`
 

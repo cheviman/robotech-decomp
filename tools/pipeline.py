@@ -7,7 +7,9 @@ Modified:    30-11-2026
 Author:      Sebastian Toyos
 
 Every output lands in this repo: analysis data under analysis/, generated C under
-src/recomp/gen/. The toolkit clone and the extracted game folder are never
+src/recomp/gen/, and in symbols/ what the game's runs reached through pointers
+(icall_targets.json and icall_sites.json, which are in git: the feedback step adds
+a run's dump to them). The toolkit clone and the extracted game folder are never
 written to. The clone has to be the version xboxrecomp.txt names, unchanged.
 
     py -3 tools/pipeline.py              # all steps
@@ -28,7 +30,8 @@ XBE = os.path.join(ANALYSIS, "default.xbe")
 GAME_XBE = os.path.join(REPO, "game", "default.xbe")
 GEN_DIR = os.path.join(REPO, "src", "recomp", "gen")
 ICALL_DUMP = os.path.join(ANALYSIS, "icall_targets.dump")
-ICALL_DB = os.path.join(ANALYSIS, "icall_targets.json")
+ICALL_DB = os.path.join(REPO, "symbols", "icall_targets.json")
+ICALL_SITES = os.path.join(REPO, "symbols", "icall_sites.json")
 SEEDS = os.path.join(REPO, "symbols", "seed_functions.json")
 COALESCE = os.path.join(REPO, "symbols", "coalesce.json")
 PIN = os.path.join(REPO, "xboxrecomp.txt")
@@ -66,7 +69,8 @@ def steps():
     abi = os.path.join(ANALYSIS, "abi")
     # Function starts the disassembler cannot find alone: the ones measured by
     # hand (symbols/seed_functions.json, each with why) and the ones the icall
-    # feedback collects. Separate files, as the toolkit asks.
+    # feedback collects (symbols/icall_targets.json). Separate files, as the
+    # toolkit asks.
     disasm_cmd = ["tools.disasm", XBE, "-o", disasm, "--force"]
     for seeds in (SEEDS, ICALL_DB):
         if os.path.exists(seeds):
@@ -75,9 +79,10 @@ def steps():
         ("parse", ["tools.xbe_parser", XBE, "--json", os.path.join(ANALYSIS, "default_analysis.json")]),
         # The indirect-call targets the game reached in its runs (the build
         # records them; main.c dumps them) join the database the disassembler
-        # takes as function starts it cannot find by itself.
+        # takes as function starts it cannot find by itself, and what each call
+        # reached, the one the recompiler and tools/decompile.py read.
         ("feedback", ["tools.recomp.icall_feedback", "--db", ICALL_DB, "merge", ICALL_DUMP,
-                      "--sites-db", os.path.join(ANALYSIS, "icall_sites.json")]),
+                      "--sites-db", ICALL_SITES]),
         ("disasm", disasm_cmd),
         ("names", [os.path.join(REPO, "tools", "apply_names.py")]),
         ("func_id", ["tools.func_id", XBE,
@@ -99,7 +104,7 @@ def steps():
                     "--coalesce-functions", COALESCE,
                     "--game-name", "Robotech: Battlecry",
                     "--disasm-dir", disasm, "--func-id-dir", func_id, "--abi-dir", abi,
-                    "--icall-sites", os.path.join(ANALYSIS, "icall_sites.json"),
+                    "--icall-sites", ICALL_SITES,
                     "--exclude-manual", os.path.join(ANALYSIS, "recomp_manual.c"),
                     "--manual-functions", os.path.join(ANALYSIS, "hand_functions.json")]),
         # the recompiler cuts by count: the C goes to its files, with descriptions
