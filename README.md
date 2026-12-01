@@ -258,10 +258,11 @@ hand.
   `verify_c.py` runs each function written by hand against the game's own machine code with
   xboxrecomp's conformance harness (it needs a 32-bit MSVC): what it hands back and the memory, the game's
   variables included, and names any function it compared with nothing. With `--decompiled` it does so with
-  the ones the decompiler writes that take no register, and the ones by hand that they call: 1,766 are the
-  same in every vector compared, 14 differ, the C of 10 faults and one does not come back in time, so it
-  exits with 1. Most of those vectors mean nothing to the game: alike, they do not say that the C is right
-  with the game's values (`PENDING.md` has each of those and what is not compared).
+  the ones the decompiler writes that take no register, and the ones by hand that they call: 1,770 are the
+  same in every vector compared and 14 differ, so it exits with 1. It does not compare a vector whose outcome
+  on the original depends on what was on its stack. Most of those vectors mean nothing to the game: alike,
+  they do not say that the C is right with the game's values (`PENDING.md` has each of those and what is not
+  compared).
   `scenario.py` plays the scripted scenarios
   of `tests/scenarios/` (the menu, the first mission, a save, the training, a mission of each
   chapter, reached with the code that unlocks them, and three fights) with every clock the game reads

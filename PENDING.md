@@ -314,46 +314,53 @@ some seconds; the default run leaves them out, and they are run by their name.
     the same day both were at 1.25**: this file said that they had not been run again. Why the first two came
     out apart is not known, and today's build has not been set against xemu in them.
 - **A part of what the decompiler writes is checked against the machine code** (`verify_c.py --decompiled`,
-  0.9.0, 1-12-2026, 6.3 minutes), with the functions by hand that it calls. **0.7.0's numbers (1,616 the same,
+  0.11.0, 1-12-2026, 8.7 minutes), with the functions by hand that it calls. **0.7.0's numbers (1,616 the same,
   9 different), in round 2's commit, were not to be trusted**: in the harness eax was a macro of g_eax, for the
   toolkit's own code, and a local of the decompiled C's with that name hid the register. What a call handed
   back was lost in 1,039 functions, so a difference could be told that is not there, or one that is be let
   by. The game's build has no such macro. It came up with 0.8.0, which put the ones by hand in the harness:
   `AIRandomDelayBySkill` gave 412 where the original gives 523, and with no macros it is the same.
   Of the 4,424 functions it takes 2,908: 1,515 take a register, and one reads past the 12 arguments it is
-  handed. 20,525 vectors are compared, 91 of them different. Its vectors are made up, so **alike says that the
-  two do the same with those values, and not that the C is right with the game's**: 40 of the functions
-  alike have one vector compared, and 288 have 2 to 4. (old 525-529)
-  - **1,766 are the same** in every vector compared: what the entry hands back, the arguments' memory and all
-    the memory that the XBE is in. 29 of them also have vectors that stop outside.
-  - **14 differ.** 9 are the ones of 0.7.0:
+  handed. 20,524 vectors are compared, 79 of them different. Its vectors are made up, so **alike says that the
+  two do the same with those values, and not that the C is right with the game's**: 41 of the functions
+  alike have one vector compared, and 290 have 2 to 4. (old 525-529)
+  - **1,770 are the same** in every vector compared: what the entry hands back, the arguments' memory and all
+    the memory that the XBE is in. 28 of them also have vectors that stop outside.
+  - **No C faults, ends the harness or hangs**, and no vector is left as not known. 0.9.0 told 10 that fault:
+    **in all ten, what the original itself does with some vector depends on what was on its stack** (a
+    read from a file of 0 bytes fails, and they go on with a word nothing set). 0.10.0 runs the original
+    twice, with its stack filled with something else, and does not compare a vector whose outcome changes: 37 of
+    them, in 14 functions, 9 of which have no other compared. That is no pass, and no fault of the C's.
+    `MeshReadData` is only slow: in three vectors its count is an address, the original takes 1.2 to 1.5 s and
+    the C, not optimised there, 12 to 16, and both do the same. 0.11.0 gives the C 30 seconds and the
+    original 5.
+  - **14 differ:**
+    - **2 are real, by the last bit of a double in the first of each** (the others were not measured):
+      `MatrixGetForwardHeading` and `MatrixGetBasisHeading` multiply an angle that the x87 still has in 64
+      bits, and the C has it rounded to 53 (`atan2`). What it changes in the game was not looked at. S.
     - 7 in an eax that they leave with the x87's status word: its low half is the status (`x87_status` in the
       C), whose exception flags the C leaves at 0, and the high half can be an address in the stack
       (`LevelClampObjectToBounds`, `MissionMenuScreenElementUpdate`, `SphereSweepIntersect`,
       `ObjectLocalGridValueAtPoint`, `QuadDrawClipped`, `BoundingBoxTransformToLocal` and
-      `DrawGridRegionIndexedFans`). Of their 187 direct calls, 137 write eax before they use it and **none was
-      found to use it**; the other 50 come to a return or a branch first, and were not followed. One of the
-      seven has no direct call. So no effect is known, and it is not shown that there is none. S.
-    - **2 are real, by the last bit of a double in the first of each** (the others were not measured):
-      `MatrixGetForwardHeading` and `MatrixGetBasisHeading` multiply an angle that the x87 still has in 64
-      bits, and the C has it rounded to 53 (`atan2`). What it changes in the game was not looked at. S.
-    - 5 in an ecx or edx that the entry hands back and a function by hand leaves as it was. In the C, none of
-      the seven calls of `RandomSpreadRange` uses its ecx: six write it first, and one hands it to another
-      call of it. `FileReadTriples`, `FileReadU32Block`, `BoxTransform` and `PadSetVibration` hand
-      theirs on in a few calls, which were not followed. **Not explained.** S.
-  - **10 fault in the C and not in the original**: `gcComponent_Load`, and the loads or reloads of
-    `vcMultiSubObject` and `vcSpaceScene` (both), `vcWater`, `vcSplineObject`, `vcRefObject`, `vcSkyScene` and
-    `vcMaterial`. All do in the last vector, where the file has 0 bytes, and nine call `vcObjectReload` or
-    `vcObjectLoad`: when a read fails, both go on with a word nothing set, which is another on each side's
-    stack. That is likely why, and it was not shown one by one; why `gcComponent_Load` does is not known. S.
-  - **`MeshReadData` does not come back in 5 seconds** in three vectors, where its count is an address: some
-    millions of turns, so it is most likely slow. Not shown. `StringAppendNumber` is not known: the C
-    ends the harness in three vectors, and not in those told when it is run alone.
-  - With no vector compared: 52 (the C stops at code outside in some) and 1,064 (the original cannot be called
-    with any). Before the ones by hand were in the harness, the 52 were 220: 86 functions have vectors that
-    stop outside now. 360 vectors were left, after three ends of the harness in their function. Left: the
-    1,515 that take registers, vectors made from what the game hands each function, and the code outside. M-L.
-  - **Other things that the check had wrong**, all put right by 0.7.0: it compared eax of every function, handed
+      `DrawGridRegionIndexedFans`).
+    - 5 in an ecx or edx that the entry hands back and a function by hand leaves as it was
+      (`RandomSpreadRange`, `FileReadTriples`, `FileReadU32Block`, `BoxTransform` and `PadSetVibration`).
+
+    **What reads those 12 was followed in the machine code** from each direct call, every way on, through
+    the functions called and back to every direct caller. The same search found what reads the result
+    of `vcRandom`, `vcFileTell` and `ScreenElementIsSelected`. **Nothing found uses what was left.** Of the
+    seven, none of the 187 direct calls does; seven ways go back through a pointer, and
+    `MissionMenuScreenElementUpdate` has no direct call. `RandomSpreadRange` has no way left to follow.
+    `FileReadU32Block`, `BoxTransform` and `FileReadTriples` have 5, 7 and 11, most of them through a pointer:
+    all that reads edx is a mask of one bit, which was loaded just before. `PadSetVibration` has 64, nearly all
+    back through a pointer, and three functions push its ecx to make room: `vcRandomUnit` writes over it
+    before it reads it, and the other two were not looked at to their ends. So no effect is known, and for
+    those ways it is not shown that there is none. S.
+  - With no vector compared: 53 (the C stops at code outside in some), 9 (the stack, above) and 1,062 (the
+    original cannot be called with any). 81 functions have vectors that stop outside. 348 vectors were left,
+    after three ends of the harness in their function. Left: the 1,515 that take registers, vectors made from
+    what the game hands each function, and the code outside. M-L.
+  - **Other things that the check had wrong**, put right by 0.7.0: it compared eax of every function, handed
     four arguments alone, told three differences of each at most, let one side start from what the other had
     written outside the XBE's sections (which made `VersusSetupScreenReadPad` differ: its fifth argument was
     not why), and let a function write or read the harness's own variables. It also took any memory in
@@ -1025,8 +1032,9 @@ colours, flat shading, lights past the eighth), and nobody has measured what of 
 - **`verify_c.py`'s runs of the ones by hand all come out now, and nearly all the same** (1-12-2026). 0.7.0's
   thirty had 209 vectors and 0 different. Of 0.9.0's thirty, 29 had 209 and **one had 210**, 0 different
   in all: in that one, a vector that the original could not be called with could be. Which one was not
-  kept. 94 more runs of 24 copies of the harness all had 209 (`build/ronda3/vector_probe.py`). A made-up
-  address where Windows had put something may be why, and was not shown. S. That they come out says nothing
+  kept. 94 more runs of 24 copies of the harness all had 209 (`build/ronda3/vector_probe.py`). 0.10.0's
+  thirty all had 209 and 0 different; the one of 210 is too rare for that to show that filling the
+  stack was what it needed. S. That they come out says nothing
   of whether what it tells of the decompiled C is right: 0.7.0's did too, and it was wrong (see "Against the
   original"). On 30-11-2026, of eleven
   runs on one build, nine compared 209 vectors with no difference, one could not map the XBE's code, and **one

@@ -2,7 +2,7 @@
 Name:        verify_c.py
 Description: checks functions' C, written by hand or by the decompiler, against the game's own machine code, with
              xboxrecomp's conformance harness
-Version:     0.9.0
+Version:     0.11.0
 Created:     25-10-2026
 Modified:    01-12-2026
 Author:      Sebastian Toyos
@@ -69,7 +69,17 @@ them were the harness's own variables, which a function read as its own data
 (other ones on each side) or wrote, and nothing put them back. Now there is
 a MB that cannot be used at each side of them.
 
-A vector can end the harness, or not come back in 5 seconds. If it was the
+A function can read a local that nothing set, such as one that a read from a file
+that has nothing left should have filled. On the original's side that was
+what the harness had left on the stack, so it could be anything. Now the 16 KB
+of stack under the arguments are filled before the original runs, as all of the
+C's stack is, and **the original is run twice, with another filling each time**.
+When what it leaves is not the same, or only one of the two faults, the vector
+depends on what was there: it is told as such, and the C is not run with it.
+That is not a pass, and it is not a fault of the C's.
+
+A vector can end the harness, or not come back: the original has 5 seconds,
+and the C 30, as here it is not optimised and can take some ten times as long. If it was the
 original's side, the original cannot be called with that vector. If it was the
 C's, or the C faults, the C is run again alone, in a harness where the original
 has not run. When it does the same there, it is the C's. When it does not, what
@@ -118,6 +128,7 @@ MAPPED = 0x002C0000             # the code and its data (up to .data's end) have
                                 # above (DOLBY, BINKDATA, the title images) never are
 TRIES = 200                     # how many times a run starts again for the XBE's memory, one after another
 SAME_FILE = 5                   # and how many of them with one copy of the harness
+FILLED = 0x4000                 # the bytes of stack under the arguments that are filled before the original runs
 ENDS = 3                        # how many vectors of a function may end the harness before the rest are left
 HUNG = 77                       # the harness's exit code when a vector does not come back
 REGISTERS = ("eax", "ecx", "edx", "ebx", "esi", "edi")
@@ -202,10 +213,18 @@ def every_result(source):
     pushes = "".join("        push dword ptr [esi%s]\n" % ("+%d" % at if at else "") for at in (12, 8, 4, 0))
     source = swap(source, pushes, "".join("        push dword ptr [esi+%d]\n" % (4 * n)
                                           for n in reversed(range(ARGUMENTS)))
-                  + "        mov  g_nat_sp, esp\n", "calls the original")
+                  + "        mov  g_nat_sp, esp\n"
+                  + "        mov  edx, g_fill\n"
+                  + "        mov  eax, esp\n"
+                  + "        mov  ecx, %d\n" % FILLED
+                  + "    fill_under:\n"
+                  + "        sub  eax, 4\n"
+                  + "        mov  dword ptr [eax], edx\n"
+                  + "        sub  ecx, 4\n"
+                  + "        jnz  fill_under\n", "calls the original")
     source = swap(source, "static uint32_t g_nat_eax, g_nat_edx;\n",
                   "static uint32_t g_nat_eax, g_nat_ecx, g_nat_edx, g_nat_ebx, g_nat_esi, g_nat_edi;\n"
-                  "static uint32_t g_nat_sp;\n"
+                  "static uint32_t g_nat_sp, g_fill;\n"
                   "static double g_nat_st0;\n", "keeps what the original leaves")
     return swap(source, "        mov  g_nat_eax, eax\n        mov  g_nat_edx, edx\n",
                 "".join("        mov  g_nat_%s, %s\n" % (r, r) for r in REGISTERS)
@@ -231,10 +250,13 @@ typedef struct {
     unsigned char after[GRANULES][GRANULE];         /* and as the original left it */
     unsigned char seeds[3][SCRATCH_SIZE];
     unsigned char scratch_after[SCRATCH_SIZE];
+    unsigned char other[GRANULES][GRANULE];         /* and with its stack filled with something else */
+    unsigned char scratch_other[SCRATCH_SIZE];
 } Vault;
 static Vault *g_vault;
 static const char *g_outside;           /* the function the vector stopped at */
 static volatile LONG g_step;            /* goes up with each vector, and with each side of it */
+static volatile LONG g_limit = 10;      /* how long what runs may take, in half seconds */
 
 static void vault(DWORD access) {
     DWORD before;
@@ -288,6 +310,7 @@ static int same_float(double a, double b) { return !memcmp(&a, &b, sizeof a) || 
 static void at(char stage, int function, int vec) {
     printf("@%c %d %d\n", stage, function, vec);
     fflush(stdout);
+    g_limit = stage == 'C' ? 60 : 10;
     InterlockedIncrement(&g_step);
 }
 
@@ -301,10 +324,56 @@ static void recover(void) {
     __asm { fldcw word ptr g_cw }
 }
 
+/* What the original leaves. */
+typedef struct {
+    uint32_t registers[6], args;        /* args: where its arguments were */
+    double st0;
+} Left;
+
+/* Runs the original, with its stack filled, and keeps what it leaves; 0 when it faults. */
+static int run_native(int n, const uint32_t *args, int seed, int vec, uint32_t fill, Left *left,
+                      unsigned char image[GRANULES][GRANULE], unsigned char *scratch) {
+    volatile int faulted = 0;
+    int i;
+
+    start_side(seed);
+    g_fill = fill;
+    at('N', n, vec);
+    vault(PAGE_NOACCESS);
+    __try { call_native((void *)(uintptr_t)g_funcs[n], args); }
+    __except (caught(GetExceptionCode())) { faulted = 1; }
+    vault(PAGE_READWRITE);
+    if (faulted) {
+        recover();
+        return 0;
+    }
+    left->registers[0] = g_nat_eax; left->registers[1] = g_nat_ecx; left->registers[2] = g_nat_edx;
+    left->registers[3] = g_nat_ebx; left->registers[4] = g_nat_esi; left->registers[5] = g_nat_edi;
+    left->st0 = g_nat_st0;
+    left->args = g_nat_sp;
+    memcpy(scratch, g_scratch, SCRATCH_SIZE);
+    for (i = 0; i < (int)GRANULES; i++)
+        if (g_ours[i]) memcpy(image[i], (void *)(uintptr_t)(i * GRANULE), GRANULE);
+    return 1;
+}
+
+/* Whether the original left something else with its stack filled otherwise. */
+static int depends_on_stack(int n, const Left *a, const Left *b) {
+    int i;
+    for (i = 0; i < IN_ST0; i++)
+        if ((g_gives[n] >> i & 1) && a->registers[i] != b->registers[i]) return 1;
+    if ((g_gives[n] >> IN_ST0 & 1) && !same_float(a->st0, b->st0)) return 1;
+    if (memcmp(g_vault->scratch_after, g_vault->scratch_other, SCRATCH_SIZE)) return 1;
+    for (i = 0; i < (int)GRANULES; i++)
+        if (g_ours[i] && memcmp(g_vault->after[i], g_vault->other[i], GRANULE)) return 1;
+    return 0;
+}
+
 /* One vector; alone, with the C only. */
 static void run_one(int n, const uint32_t *raw, int seed, int vec, int alone) {
-    uint32_t args[ARGUMENTS], native[6], gives[6], native_args = 0, where = 0, c_args, was = 0, is = 0;
-    double native_st0 = 0, st0;
+    uint32_t args[ARGUMENTS], gives[6], where = 0, c_args, was = 0, is = 0;
+    Left native = { 0 }, other = { 0 };
+    double st0;
     unsigned char *sp = g_stack + sizeof(g_stack) - 8192;
     volatile int faulted = 0;
     int i, k, scratch = -1;
@@ -313,24 +382,17 @@ static void run_one(int n, const uint32_t *raw, int seed, int vec, int alone) {
 
     for (i = 0; i < ARGUMENTS; i++) args[i] = real_arg(raw[i & 3]);
     if (!alone) {
-        start_side(seed);
-        at('N', n, vec);
-        vault(PAGE_NOACCESS);
-        __try { call_native((void *)(uintptr_t)g_funcs[n], args); }
-        __except (caught(GetExceptionCode())) { faulted = 1; }
-        vault(PAGE_READWRITE);
-        if (faulted) {                  /* not callable with these arguments */
-            recover();
+        int called = run_native(n, args, seed, vec, 0xCDCDCDCDu, &native, g_vault->after, g_vault->scratch_after);
+        int again = run_native(n, args, seed, vec, 0, &other, g_vault->other, g_vault->scratch_other);
+
+        if (!called && !again) {        /* not callable with these arguments */
             printf("@R %d %d n\n", n, vec);
             return;
         }
-        native[0] = g_nat_eax; native[1] = g_nat_ecx; native[2] = g_nat_edx;
-        native[3] = g_nat_ebx; native[4] = g_nat_esi; native[5] = g_nat_edi;
-        native_st0 = g_nat_st0;
-        native_args = g_nat_sp;
-        memcpy(g_vault->scratch_after, g_scratch, SCRATCH_SIZE);
-        for (i = 0; i < (int)GRANULES; i++)
-            if (g_ours[i]) memcpy(g_vault->after[i], (void *)(uintptr_t)(i * GRANULE), GRANULE);
+        if (!called || !again || depends_on_stack(n, &native, &other)) {
+            printf("@R %d %d d\n", n, vec);
+            return;
+        }
     }
 
     start_side(seed);
@@ -371,18 +433,18 @@ static void run_one(int n, const uint32_t *raw, int seed, int vec, int alone) {
     for (k = 0; k < KINDS; k++) {
         int apart;
         if (k < IN_ST0)                 /* an address in the stack is the same when the place in it is */
-            apart = (g_gives[n] >> k & 1) && native[k] != gives[k]
-                    && !(native[k] - native_args == gives[k] - c_args
-                         && native[k] - native_args + 0x8000u < 0x10000u);
-        else if (k == IN_ST0) apart = (g_gives[n] >> k & 1) && !same_float(native_st0, st0);
+            apart = (g_gives[n] >> k & 1) && native.registers[k] != gives[k]
+                    && !(native.registers[k] - native.args == gives[k] - c_args
+                         && native.registers[k] - native.args + 0x8000u < 0x10000u);
+        else if (k == IN_ST0) apart = (g_gives[n] >> k & 1) && !same_float(native.st0, st0);
         else apart = k == IN_SCRATCH ? scratch >= 0 : where != 0;
         if (!apart) continue;
         mask |= 1u << k;
         printf("       vec %d  args %08X %08X %08X %08X\n         ", vec, raw[0], raw[1], raw[2], raw[3]);
         if (k < IN_ST0)
-            printf("%s: the original %08X, the C %08X\n", g_kind[k], native[k], gives[k]);
+            printf("%s: the original %08X, the C %08X\n", g_kind[k], native.registers[k], gives[k]);
         else if (k == IN_ST0)
-            printf("st0: the original %.17g, the C %.17g\n", native_st0, st0);
+            printf("st0: the original %.17g, the C %.17g\n", native.st0, st0);
         else {
             if (k == IN_SCRATCH) {
                 memcpy(&was, g_vault->scratch_after + (scratch & ~3), 4);
@@ -408,7 +470,7 @@ static DWORD WINAPI watch(LPVOID nothing) {
         Sleep(500);
         still = g_step == last ? still + 1 : 0;
         last = g_step;
-        if (still >= 10) TerminateProcess(GetCurrentProcess(), HUNG);
+        if (still >= g_limit) TerminateProcess(GetCurrentProcess(), HUNG);
     }
 }
 
@@ -551,7 +613,8 @@ class Result:
 
     def __init__(self):
         self.vectors = {}           # each one's letter: c compared, n the original cannot be called with it, o stops
-                                    # outside, f the C faults, e the C ends the harness, h hangs, u not known, l left
+                                    # outside, f the C faults, e the C ends the harness, h hangs, u not known, l left,
+                                    # d it depends on what was on the original's stack
         self.kinds = dict.fromkeys(KINDS, 0)
         self.differ = self.ends = 0
         self.outside, self.lines, self.why = "", {}, []
@@ -764,8 +827,9 @@ def main():
         sys.exit("the harness did not tell of every vector of every function")
 
     # each function in one group, the first of these that it is in
-    groups = {name: [] for name in ("ends", "differs", "faults", "not known", "same", "outside", "not called")}
-    rows = ["address\tfunction\tgroup\tcompared\tthe original cannot be called\tstops outside\tthe C faults\t"
+    groups = {name: [] for name in ("ends", "differs", "faults", "not known", "same", "outside", "depends", "not called")}
+    rows = ["address\tfunction\tgroup\tcompared\tthe original cannot be called\tdepends on its stack\t"
+            "stops outside\tthe C faults\t"
             "the C ends or hangs\tnot known\tleft\tdiffer\t%s\tfirst outside" % "\t".join(KINDS)]
     vectors = mismatches = skipped = 0
     for n, (va, result) in enumerate(zip(order, results)):
@@ -775,10 +839,11 @@ def main():
         mismatches += result.differ + faults + ends
         skipped += result.count("l")
         group = ("ends" if ends else "differs" if result.differ else "faults" if faults else
-                 "not known" if unknown else "same" if compared else "outside" if stopped else "not called")
+                 "not known" if unknown else "same" if compared else "outside" if stopped else
+                 "depends" if result.count("d") else "not called")
         groups[group].append(n)
         rows.append("\t".join(["%08X" % va, names[n], group] + [str(x) for x in (
-            compared, result.count("n"), stopped, faults, ends, unknown, result.count("l"), result.differ,
+            compared, result.count("n"), result.count("d"), stopped, faults, ends, unknown, result.count("l"), result.differ,
             *(result.kinds[kind] for kind in KINDS))] + [result.outside]))
         if group in ("ends", "differs", "faults", "not known"):
             found = ["%s in %d" % (kind, x) for kind, x in result.kinds.items() if x]
@@ -798,10 +863,13 @@ def main():
     print("%d function vectors from the title, %d mismatches" % (vectors, mismatches))
     print("functions: %d the same in every vector compared (%d of them with others that stop outside), %d differ, "
           "the C of %d more faults, the C of %d ends the harness or hangs, and %d more have vectors not known; with "
-          "no vector compared, %d (the C stops outside in some) and %d (the original cannot be called with any)"
+          "no vector compared, %d (the C stops outside in some), %d (what the original does depends on what was on "
+          "its stack in some) and %d (the original cannot be called with any)"
           % (len(groups["same"]), sum(1 for n in groups["same"] if results[n].count("o")), len(groups["differs"]),
              len(groups["faults"]), len(groups["ends"]), len(groups["not known"]), len(groups["outside"]),
-             len(groups["not called"])))
+             len(groups["depends"]), len(groups["not called"])))
+    print("%d vectors, of %d functions, depend on what was on the original's stack"
+          % (sum(result.count("d") for result in results), sum(1 for result in results if result.count("d"))))
     print("%d vectors were left, after %d ends in their function; every function's counts are in %s"
           % (skipped, ENDS, os.path.relpath(table, REPO)))
     if not args.decompiled and groups["not called"]:
