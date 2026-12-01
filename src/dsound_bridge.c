@@ -2,9 +2,9 @@
  *    Name:        dsound_bridge.c
  *    Description: the game's DirectSound answered on the host: its buffers, its 3D and its listener, played by
  *                 sound_mixer.c
- *    Version:     0.2.0
+ *    Version:     0.3.0
  *    Created:     25-10-2026
- *    Modified:    29-11-2026
+ *    Modified:    30-11-2026
  *    Author:      Sebastian Toyos
  *
  *    The game links the XDK's DirectSound, which drives the console's audio processor (the MCPX APU)
@@ -33,6 +33,11 @@
  *
  *    ROBOTECH_TRACE_DSOUND=1 logs each buffer created, with its format; every run ends with a line of
  *    the buffers and voices it had.
+ *
+ *    ROBOTECH_RECORD_SOUND=<file> records every call of the 29 (sound_mixer.c keeps and writes it,
+ *    tools/record_sound.py has the format): what the game sent, bit for bit, and what it was answered
+ *    where the game may go by it. A buffer is named by its number, the order it was created in (0 is no
+ *    buffer of the port's), and never by an address.
  */
 #include <windows.h>
 #include <math.h>
@@ -84,10 +89,13 @@ extern ptrdiff_t g_xbox_mem_offset;
 #define DESC_BYTES              8
 #define DESC_FORMAT             12
 #define DESC_MIXBINS            16
+#define DESC_INPUT_BIN          20
 #define WFX_CHANNELS            2
 #define WFX_RATE                4
+#define WFX_AVERAGE             8
 #define WFX_BLOCK_ALIGN         12
 #define WFX_BITS                14
+#define I3DL2_SOURCE_WORDS      9           /* DSI3DL2BUFFER */
 
 /* the mixbins this mix hears, as sides of the stereo out */
 #define MIXBIN_FRONT_LEFT       0
@@ -238,6 +246,41 @@ void dsound_StaticConstructor(void)
     g_esp += 4;
 }
 
+/* ── The recording's parts of a line ───────────────────────── */
+
+#define RECORD_TEXT     512
+
+/* Words of the guest's memory, each as its eight hexadecimal digits. */
+static const char *record_words(char text[RECORD_TEXT], uint32_t va, unsigned words)
+{
+    unsigned i, length = 0;
+
+    text[0] = '\0';
+    for (i = 0; i < words && length + 10 < RECORD_TEXT; i++)
+        length += snprintf(text + length, RECORD_TEXT - length, "%s%08X", i ? " " : "", guest32(va + 4 * i));
+    return text;
+}
+
+/* A DSMIXBINS: each mixbin and its volume, or "-" for none. */
+static const char *record_bins(char text[RECORD_TEXT], uint32_t va)
+{
+    uint32_t count = va ? guest32(va) : 0, pairs = va ? guest32(va + 4) : 0, i;
+    unsigned length = 0;
+
+    snprintf(text, RECORD_TEXT, va ? "none" : "-");
+    for (i = 0; i < count && i < 32 && length + 32 < RECORD_TEXT; i++)
+        length += snprintf(text + length, RECORD_TEXT - length, "%s%u:%d", i ? "," : "", guest32(pairs + 8 * i),
+                           (int32_t)guest32(pairs + 8 * i + 4));
+    return text;
+}
+
+/* What was written where a pointer of the game's points, or "-" for none. */
+static const char *record_out(char text[RECORD_TEXT], uint32_t va, uint32_t value)
+{
+    snprintf(text, RECORD_TEXT, va ? "%u" : "-", value);
+    return text;
+}
+
 /* ── Buffers ───────────────────────────────────────────────── */
 
 static DsBuffer *find(uint32_t handle)
@@ -248,6 +291,12 @@ static DsBuffer *find(uint32_t handle)
         if (s_buffers[i]->handle == handle)
             return s_buffers[i];
     return NULL;
+}
+
+/* The number a buffer is recorded by; 0 is none. */
+static unsigned number(const DsBuffer *b)
+{
+    return b ? b->voice.number : 0;
 }
 
 static uint32_t new_handle(void)
@@ -472,7 +521,7 @@ static uint32_t create_buffer(uint32_t desc, uint32_t out)
     set_source(b);
     set_gains(b);
     s_buffers[s_count++] = b;
-    s_tally.created++;
+    b->voice.number = ++s_tally.created;
     if (s_count > s_tally.alive_max)
         s_tally.alive_max = s_count;
     put32(out, b->handle);
@@ -481,6 +530,53 @@ static uint32_t create_buffer(uint32_t desc, uint32_t out)
                 b->handle, flags, bytes, b->tag, channels, b->voice.rate, b->block_align,
                 b->voice.rate ? "" : " (not played: a format this mix does not read)");
     return DS_OK;
+}
+
+/* create_buffer, and the descriptor and the format as the game gave them. */
+static uint32_t create_recorded(uint32_t desc, uint32_t out)
+{
+    uint32_t hr = create_buffer(desc, out);
+    uint32_t format = desc ? guest32(desc + DESC_FORMAT) : 0;
+    char bins[RECORD_TEXT];
+
+    if (!mixer_Recording())
+        return hr;
+    if (!format) {
+        mixer_Record("new 0 %08X", hr);
+        return hr;
+    }
+    mixer_Record("new %u %08X %X %u %u %04X %u %u %u %u %u %s", hr == DS_OK ? s_tally.created : 0, hr,
+                 guest32(desc + DESC_FLAGS), guest32(desc + DESC_BYTES), guest32(desc + DESC_INPUT_BIN),
+                 guest16(format), guest16(format + WFX_CHANNELS), guest32(format + WFX_RATE),
+                 guest32(format + WFX_AVERAGE), guest16(format + WFX_BLOCK_ALIGN), guest16(format + WFX_BITS),
+                 record_bins(bins, guest32(desc + DESC_MIXBINS)));
+    return hr;
+}
+
+/* A Play: where in the region it plays from, in bytes, the region, and the
+ * hash of the first packet's bytes from there as they are now (none when the
+ * voice only goes on). Called before the voice starts. */
+static void record_play(const DsBuffer *b, uint32_t flags)
+{
+    uint32_t from = 0, bytes = 0;
+    int starts = b && (!b->voice.playing || (flags & DSBPLAY_FROMSTART));
+
+    if (!mixer_Recording())
+        return;
+    if (starts && !(flags & DSBPLAY_FROMSTART))
+        from = b->kept < b->region_bytes ? b->kept : 0;
+    if (starts && b->data && b->voice.rate && b->region_bytes > from) {
+        uint32_t packet = MIXER_PACKET * (b->tag == WAVE_XBOX_ADPCM ? 1 : MIXER_ADPCM_BLOCK) * b->block_align;
+
+        from -= from % b->block_align;
+        bytes = b->region_bytes - from < packet ? b->region_bytes - from : packet;
+        bytes -= bytes % b->block_align;
+    }
+    if (bytes)
+        mixer_Record("play %u %X %u %u %u %016llX", number(b), flags, from, b->region, b->region_bytes,
+                     mixer_Hash(b->data + b->region + from, bytes));
+    else
+        mixer_Record("play %u %X %s", number(b), flags, starts ? "nothing" : "on");
 }
 
 static void release_buffer(DsBuffer *b)
@@ -502,8 +598,10 @@ static void release_buffer(DsBuffer *b)
 
 static void report(void)
 {
-    MixerCounts m = mixer_Counts();
+    MixerCounts m;
 
+    mixer_Finish();
+    m = mixer_Counts();
     fprintf(stderr, "[DSOUND] native: %u buffers (%u ADPCM, %u PCM, %u not played), %u released, %u at once;"
             " %u voices started, %u ended by themselves, %u at once; %.1f s mixed\n",
             s_tally.created, s_tally.adpcm, s_tally.pcm, s_tally.silent, s_tally.released, s_tally.alive_max,
@@ -528,6 +626,7 @@ void dsound_DirectSoundCreate(void)
         s_dsound = xbox_HeapAlloc(HANDLE_BYTES, 16);
     s_dsound_refs++;
     put32(out, s_dsound);
+    mixer_Record("open %u", s_dsound_refs);
     mixer_Unlock();
     ret(s_dsound ? DS_OK : DSERR_OUTOFMEMORY, 3);
 }
@@ -538,7 +637,7 @@ void dsound_DirectSoundCreateBuffer(void)
     uint32_t desc = arg(0), out = arg(1), hr;
 
     mixer_Lock();
-    hr = create_buffer(desc, out);
+    hr = create_recorded(desc, out);
     mixer_Unlock();
     ret(hr, 2);
 }
@@ -549,7 +648,7 @@ void dsound_IDirectSound_CreateSoundBuffer(void)
     uint32_t desc = arg(1), out = arg(2), hr;
 
     mixer_Lock();
-    hr = create_buffer(desc, out);
+    hr = create_recorded(desc, out);
     mixer_Unlock();
     ret(hr, 4);
 }
@@ -564,6 +663,7 @@ void dsound_IDirectSound_Release(void)
     if (s_dsound_refs)
         s_dsound_refs--;
     refs = s_dsound_refs;
+    mixer_Record("close %u", refs);
     mixer_Unlock();
     ret(refs, 1);
 }
@@ -573,6 +673,13 @@ void dsound_IDirectSound_Release(void)
  * the game reads nothing back. */
 void dsound_IDirectSound_DownloadEffectsImage(void)
 {
+    if (mixer_Recording()) {
+        char where[RECORD_TEXT];
+
+        mixer_Lock();
+        mixer_Record("effects %u %016llX %s", arg(2), mixer_Hash(arg(1), arg(2)), record_words(where, arg(3), 2));
+        mixer_Unlock();
+    }
     put32(arg(4), 0);
     ret(DS_OK, 5);
 }
@@ -586,6 +693,7 @@ void dsound_IDirectSound_SetPosition(void)
 
     mixer_Lock();
     mixer_Sync(0);
+    mixer_Record("listener_at %08X %08X %08X %u", arg(1), arg(2), arg(3), apply);
     s_listener_set.position = p;
     if (apply == DS3D_IMMEDIATE) {
         s_listener.position = p;
@@ -607,6 +715,8 @@ void dsound_IDirectSound_SetOrientation(void)
 
     mixer_Lock();
     mixer_Sync(0);
+    mixer_Record("listener_faces %08X %08X %08X %08X %08X %08X %u", arg(1), arg(2), arg(3), arg(4), arg(5),
+                 arg(6), apply);
     s_listener_set.front = front;
     s_listener_set.top = top;
     if (apply == DS3D_IMMEDIATE) {
@@ -626,6 +736,7 @@ void dsound_IDirectSound_CommitDeferredSettings(void)
 
     mixer_Lock();
     mixer_Sync(0);
+    mixer_Record("commit");
     s_listener = s_listener_set;
     for (i = 0; i < s_count; i++) {
         s_buffers[i]->heard = s_buffers[i]->set;
@@ -638,6 +749,11 @@ void dsound_IDirectSound_CommitDeferredSettings(void)
 /* DirectSoundUseLightHRTF(): the console's light HRTF; this 3D has none */
 void dsound_DirectSoundUseLightHRTF(void)
 {
+    if (mixer_Recording()) {
+        mixer_Lock();
+        mixer_Record("light_hrtf");
+        mixer_Unlock();
+    }
     ret(0, 0);
 }
 
@@ -646,6 +762,7 @@ void dsound_DirectSoundDoWork(void)
 {
     mixer_Lock();
     mixer_Sync(0);
+    mixer_Record("work");
     mixer_Unlock();
     ret(0, 0);
 }
@@ -658,11 +775,11 @@ void dsound_IDirectSoundBuffer_Release(void)
 
     mixer_Lock();
     b = find(arg(0));
-    if (b) {
+    if (b)
         refs = --b->refs;
-        if (!refs)
-            release_buffer(b);
-    }
+    mixer_Record("release %u %u %s", number(b), refs, b && b->voice.playing ? "playing" : "stopped");
+    if (b && !refs)
+        release_buffer(b);
     mixer_Unlock();
     ret(refs, 1);
 }
@@ -681,6 +798,7 @@ void dsound_IDirectSoundBuffer_Play(void)
                 flags, b ? b->bytes : 0, b ? b->data : 0,
                 !b ? "no such buffer" : b->voice.playing ? "playing" : "stopped",
                 b ? b->voice.gain[0][0] : 0.0f, b ? b->voice.gain[0][1] : 0.0f);
+    record_play(b, flags);
     if (b && b->voice.rate && b->voice.end > b->voice.start) {
         b->voice.looping = (flags & DSBPLAY_LOOPING) != 0;
         if (b->voice.playing) {
@@ -705,6 +823,7 @@ void dsound_IDirectSoundBuffer_Stop(void)
     mixer_Lock();
     mixer_Sync(0);
     b = find(arg(0));
+    mixer_Record("stop %u", number(b));
     if (b)
         stop(b);
     mixer_Unlock();
@@ -722,6 +841,7 @@ void dsound_IDirectSoundBuffer_GetStatus(void)
     b = find(arg(0));
     if (b && b->voice.playing)
         status = DSBSTATUS_PLAYING | (b->voice.looping ? DSBSTATUS_LOOPING : 0);
+    mixer_Record("status %u %X", number(b), status);
     mixer_Unlock();
     put32(out, status);
     ret(b ? DS_OK : DSERR_INVALIDCALL, 2);
@@ -731,6 +851,7 @@ void dsound_IDirectSoundBuffer_GetStatus(void)
 void dsound_IDirectSoundBuffer_GetCurrentPosition(void)
 {
     uint32_t play_out = arg(1), write_out = arg(2), play = 0, write = 0;
+    char play_text[RECORD_TEXT], write_text[RECORD_TEXT];
     DsBuffer *b;
 
     mixer_Lock();
@@ -738,6 +859,9 @@ void dsound_IDirectSoundBuffer_GetCurrentPosition(void)
     b = find(arg(0));
     if (b)
         position(b, &play, &write);
+    if (mixer_Recording())
+        mixer_Record("position %u %s %s", number(b), record_out(play_text, play_out, play),
+                     record_out(write_text, write_out, write));
     mixer_Unlock();
     put32(play_out, play);
     put32(write_out, write);
@@ -753,6 +877,7 @@ void dsound_IDirectSoundBuffer_SetCurrentPosition(void)
     mixer_Lock();
     mixer_Sync(0);
     b = find(arg(0));
+    mixer_Record("seek %u %u", number(b), at);
     if (b) {
         if (b->voice.playing)
             mixer_Play(&b->voice, b->voice.start + bytes_to_frames(b, at));
@@ -797,6 +922,7 @@ void dsound_IDirectSoundBuffer_SetBufferData(void)
         b->voice.cached[0] = b->voice.cached[1] = -1;
         set_source(b);
     }
+    mixer_Record("data %u %u %s %08X", number(b), arg(2), arg(1) ? "game" : arg(2) ? "own" : "none", hr);
     mixer_Unlock();
     ret(hr, 3);
 }
@@ -827,6 +953,7 @@ void dsound_IDirectSoundBuffer_SetPlayRegion(void)
                 mixer_Play(&b->voice, b->voice.start);
         }
     }
+    mixer_Record("region %u %u %u %08X", number(b), arg(1), arg(2), hr);
     mixer_Unlock();
     ret(hr, 3);
 }
@@ -861,6 +988,7 @@ void dsound_IDirectSoundBuffer_Lock(void)
             put32(bytes2, first < bytes ? bytes - first : 0);
         }
     }
+    mixer_Record("lock %u %u %u %X %u", number(b), arg(1), arg(2), flags, first);
     mixer_Unlock();
     ret(b ? DS_OK : DSERR_INVALIDCALL, 8);
 }
@@ -869,6 +997,12 @@ void dsound_IDirectSoundBuffer_Lock(void)
  * XDK's does nothing either, the data being the buffer's own */
 void dsound_IDirectSoundBuffer_Unlock(void)
 {
+    if (mixer_Recording()) {
+        mixer_Lock();
+        mixer_Record("unlock %u %u %016llX %u %016llX", number(find(arg(0))), arg(2),
+                     mixer_Hash(arg(1), arg(1) ? arg(2) : 0), arg(4), mixer_Hash(arg(3), arg(3) ? arg(4) : 0));
+        mixer_Unlock();
+    }
     ret(DS_OK, 5);
 }
 
@@ -881,6 +1015,7 @@ void dsound_IDirectSoundBuffer_SetVolume(void)
     mixer_Lock();
     mixer_Sync(0);
     b = find(arg(0));
+    mixer_Record("volume %u %d", number(b), volume);
     if (b) {
         b->volume = volume;
         set_gains(b);
@@ -898,6 +1033,7 @@ void dsound_IDirectSoundBuffer_SetHeadroom(void)
     mixer_Lock();
     mixer_Sync(0);
     b = find(arg(0));
+    mixer_Record("headroom %u %d", number(b), headroom);
     if (b) {
         b->headroom = headroom;
         set_gains(b);
@@ -915,6 +1051,7 @@ void dsound_IDirectSoundBuffer_SetFrequency(void)
     mixer_Lock();
     mixer_Sync(0);
     b = find(arg(0));
+    mixer_Record("frequency %u %u", number(b), frequency);
     if (b) {
         b->frequency = frequency;
         set_gains(b);
@@ -927,11 +1064,14 @@ void dsound_IDirectSoundBuffer_SetFrequency(void)
 void dsound_IDirectSoundBuffer_SetMixBins(void)
 {
     uint32_t bins = arg(1);
+    char text[RECORD_TEXT];
     DsBuffer *b;
 
     mixer_Lock();
     mixer_Sync(0);
     b = find(arg(0));
+    if (mixer_Recording())
+        mixer_Record("bins %u %s", number(b), record_bins(text, bins));
     if (b) {
         set_mixbins(b, bins);
         set_gains(b);
@@ -945,11 +1085,14 @@ void dsound_IDirectSoundBuffer_SetMixBins(void)
 void dsound_IDirectSoundBuffer_SetMixBinVolumes_8(void)
 {
     uint32_t va = arg(1);
+    char text[RECORD_TEXT];
     DsBuffer *b;
 
     mixer_Lock();
     mixer_Sync(0);
     b = find(arg(0));
+    if (mixer_Recording())
+        mixer_Record("bin_volumes %u %s", number(b), record_bins(text, va));
     if (b && va) {
         uint32_t count = guest32(va), pairs = guest32(va + 4), i;
         unsigned k;
@@ -986,6 +1129,7 @@ void dsound_IDirectSoundBuffer_SetMinDistance(void)
     mixer_Lock();
     mixer_Sync(0);
     b = find(arg(0));
+    mixer_Record("near %u %08X %u", number(b), arg(1), apply);
     if (b) {
         b->set.min_distance = distance;
         set_3d(b, apply);
@@ -1004,6 +1148,7 @@ void dsound_IDirectSoundBuffer_SetMaxDistance(void)
     mixer_Lock();
     mixer_Sync(0);
     b = find(arg(0));
+    mixer_Record("far %u %08X %u", number(b), arg(1), apply);
     if (b) {
         b->set.max_distance = distance;
         set_3d(b, apply);
@@ -1022,6 +1167,7 @@ void dsound_IDirectSoundBuffer_SetPosition(void)
     mixer_Lock();
     mixer_Sync(0);
     b = find(arg(0));
+    mixer_Record("at %u %08X %08X %08X %u", number(b), arg(1), arg(2), arg(3), apply);
     if (b) {
         b->set.position = p;
         set_3d(b, apply);
@@ -1034,5 +1180,13 @@ void dsound_IDirectSoundBuffer_SetPosition(void)
  * send of the buffer, which is not heard */
 void dsound_IDirectSoundBuffer_SetI3DL2Source(void)
 {
+    if (mixer_Recording()) {
+        char words[RECORD_TEXT];
+
+        mixer_Lock();
+        mixer_Record("reverb %u %s %u", number(find(arg(0))),
+                     arg(1) ? record_words(words, arg(1), I3DL2_SOURCE_WORDS) : "-", arg(2));
+        mixer_Unlock();
+    }
     ret(DS_OK, 3);
 }

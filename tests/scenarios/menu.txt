@@ -4,3 +4,4 @@ frames  900
 dump    60
 movies  no
 original 1.5
+records yes

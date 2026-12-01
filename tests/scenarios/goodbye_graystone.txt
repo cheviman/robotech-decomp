@@ -7,3 +7,4 @@ dump    120
 movies  no
 # The town's many edges, from the console's 1280 halved to 640, keep it near 1.5 for the whole flight.
 original 2.0
+records yes

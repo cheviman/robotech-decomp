@@ -8,3 +8,4 @@ frames  1200
 dump    10
 movies  no
 fixes   on
+records yes

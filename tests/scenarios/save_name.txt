@@ -11,3 +11,4 @@ movies  no
 saves   compare
 fixes   on
 disk    save_name_disk
+records yes

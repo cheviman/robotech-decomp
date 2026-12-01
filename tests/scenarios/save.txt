@@ -7,3 +7,4 @@ dump    60
 movies  no
 original 1.5
 saves   compare
+records yes

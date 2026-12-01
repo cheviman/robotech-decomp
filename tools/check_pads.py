@@ -1,19 +1,23 @@
 """
 Name:        check_pads.py
-Description: checks which of the host's pads the game finds, and the match two of them play
-Version:     0.1.0
+Description: checks which of the host's pads the game finds, the match two of them play, and what the
+             game reads from the pads a script plays
+Version:     0.2.0
 Created:     30-11-2026
 Modified:    30-11-2026
 Author:      Sebastian Toyos
 
-No scenario can see a second pad: their scripts press the first one's buttons, and what else is plugged in
-is the machine's. This runs the build's own executable, copied beside a stand-in for Windows' XInput
-(tests/pads/xinput1_4.c) that has the pads each check says, and follows the pads' handles in the game's
-memory (vcPadHandles: what it opened, and 0 where nothing is open). Most end at the menu; three go on to
-a versus match, which the menu has only with two pads. Two look at a frame of it, with the vertex
-programs on the CPU and on the GPU: the black line the game draws between the players' halves of the
-screen has to be the one there is, and in its place. The other one has the second pad put in while the
-game runs, and its rumble has to reach Windows.
+No scenario can see the host's pads: a script plays its own, whatever is plugged in. This runs the
+build's own executable, copied beside a stand-in for Windows' XInput (tests/pads/xinput1_4.c) that has the
+pads each check says, and follows the pads' handles in the game's memory (vcPadHandles: what it opened,
+and 0 where nothing is open). Most end at the menu; three go on to a versus match, which the menu has only
+with two pads. Two look at a frame of it, with the vertex programs on the CPU and on the GPU: the black
+line the game draws between the players' halves of the screen has to be the one there is, and in its
+place. The other one has the second pad put in while the game runs, and its rumble has to reach Windows.
+
+The ones named script_ are of the scripts (ROBOTECH_PAD_SCRIPT, src/input_bridge.c): the pads they have,
+what the game makes of their buttons and sticks (vcPads) and when, with the stand-in's pads pressed all
+along, which the game must not see; and scripts with a step that is none, which have to end the game.
 
     py -3 tools/check_pads.py                  # every check, on the build's executable
     py -3 tools/check_pads.py --exe FILE       # on another one (the build before a change)
@@ -52,11 +56,27 @@ VERSUS_PICTURE = 2990       # the frame of it looked at
 # viewport once more there were two, 117 to 119 and 360 and 361 (the fix of 30-11-2026)
 LINE = [(235, 244)]
 
+# What the game makes of an axis (vcPadRead, vcPadCalibrate, vcPadUpdate): the byte (value + 0x8000) >> 8,
+# less 128, times 0.007874016 and never under -1. An axis under 10000 of 32767 is 0 until its stick has
+# reached both ends of both axes. A script's 100 is 32767, its -100 -32768, and 50 and -50 half of each
+FULL, HALF, LESS_HALF, NONE = 1.0, 63 * 0.007874016, -64 * 0.007874016, 0.0
+# The sticks' own buttons go through the axes' loop too (vcPadUpdate's first one takes six controls, "mov
+# ebp, 6" at 0x0011155D), but only the four axes are given the centre, 0x80, before the pad is read: let
+# go, theirs is the byte 0, which is -1. That is so from the first read on; before it, like all, they are 0
+AT_REST = {"left_thumb": -FULL, "right_thumb": -FULL}
+# how many frames late the game may see a step begin or end: it reads the pads every other frame in the menu
+LATE = 3
+# the stand-in's pads, pressed from its first read of pad 0 to past the end of any of these runs
+HELD = "0:0:b+sleft:100000,1:0:x+sup:100000,2:0:y:100000"
+
 # name: the stand-in's pads (HOST_PADS); the steps each port's handle has to take, 1 open and 0 not, the
 # first the one it starts with; and, where it has them, a pad script of the port's, the stand-in's presses
 # (HOST_PADS_SCRIPT), settings of the port's, how many frames it runs, the players its level has to have
-# (PlayerCount), the black rows its frame VERSUS_PICTURE has to have and what the stand-in has to tell (a
-# regular expression)
+# (PlayerCount), the black rows its frame VERSUS_PICTURE has to have, what the stand-in has to tell (a
+# regular expression), and what the game has to make of the pads' controls: for a port and a field of
+# vcPad, which starts at 0 and goes to what it is at rest (AT_REST) with the first read, each frame it
+# changes at after that, up to LATE late, and what to. A check with "refused" is of a script that ends the
+# game: what it has to say of it
 CHECKS = {
     "none":           {"pads": "", "handles": ONE},
     "one":            {"pads": "0", "handles": ONE},
@@ -69,6 +89,39 @@ CHECKS = {
     "there_then_out": {"pads": "0,1@0-400", "handles": OUT},
     # a run nobody plays has only the pad its script presses, whatever is plugged in
     "scripted":       {"pads": "0,1", "handles": ONE, "script": "f900:a"},
+    # the pads of a script are port 0's and the ones it names, with nothing plugged in or with other pads
+    "script_pads":    {"pads": "", "handles": [[0, 1], [0, 1], [0], [0, 1]], "script": "f1200:p1.lthumb,f1200:p3.rthumb"},
+    "script_others":  {"pads": "0,1,2", "handles": [[0, 1], [0], [0], [0, 1]], "script": "f1200:p3.rthumb",
+                       "press": HELD},
+    "script_sticks":  {"pads": "0,1,2", "handles": TWO, "press": HELD,
+                       "script": "f600:lx=20:60,f700:lx=100+ly=-100:60,f800:lx=50+rx=-50:60,"
+                                 "f900:p1.rx=-100+ry=100:60,f1000:p1.ly=-50:60,"
+                                 "f1100:lx=100:60,f1130:lx=-100:60",
+                       "values": {(0, "left_x"): [(700, FULL), (760, NONE), (800, HALF), (860, NONE),
+                                                  (1100, FULL), (1130, -FULL), (1190, NONE)],
+                                  (0, "left_y"): [(700, -FULL), (760, NONE)],
+                                  (0, "right_x"): [(800, LESS_HALF), (860, NONE)],
+                                  (0, "right_y"): [],
+                                  (1, "left_x"): [],
+                                  (1, "left_y"): [(1000, LESS_HALF), (1060, NONE)],
+                                  (1, "right_x"): [(900, -FULL), (960, NONE)],
+                                  (1, "right_y"): [(900, FULL), (960, NONE)]}},
+    "script_buttons": {"pads": "0,1,2", "handles": TWO, "press": HELD,
+                       "script": "f700:lthumb:60,f800:p1.rthumb+white:60,f900:p1.black:60,f1000:rt:60",
+                       "values": {(0, "left_thumb"): [(700, FULL), (760, -FULL)],
+                                  (0, "right_trigger"): [(1000, FULL), (1060, NONE)],
+                                  (0, "b"): [], (0, "white"): [],
+                                  (1, "right_thumb"): [(800, FULL), (860, -FULL)],
+                                  (1, "white"): [(800, FULL), (860, NONE)],
+                                  (1, "black"): [(900, FULL), (960, NONE)],
+                                  (1, "left_thumb"): [], (1, "x"): []}},
+    "script_control": {"pads": "0", "script": "f900:a,f960:jump", "refused": "not a step: f960:jump"},
+    "script_percent": {"pads": "0", "script": "f900:lx=101", "refused": "not a step: f900:lx=101"},
+    "script_number":  {"pads": "0", "script": "f900:lx=", "refused": "not a step: f900:lx="},
+    "script_port":    {"pads": "0", "script": "f900:p4.a", "refused": "not a step: f900:p4.a"},
+    "script_hold":    {"pads": "0", "script": "f900:a:long", "refused": "not a step: f900:a:long"},
+    "script_time":    {"pads": "0", "script": "soon:a", "refused": "not a step: soon:a"},
+    "script_empty":   {"pads": "0", "script": "f900:a+", "refused": "not a step: f900:a+"},
     "versus":         {"pads": "0,1", "handles": TWO, "press": VERSUS, "frames": VERSUS_FRAMES, "players": 2,
                        "line": LINE},
     "versus_gpu":     {"pads": "0,1", "handles": TWO, "press": VERSUS, "frames": VERSUS_FRAMES, "players": 2,
@@ -130,12 +183,46 @@ def black_rows(path):
     return runs
 
 
+def wrong_value(changes, wanted, rest):
+    """What is wrong with the values a control took, or None: 'changes' are the frames the game's word
+    changed at and what to, the first the one it started with, 'wanted' what CHECKS says and 'rest' what
+    the control is let go."""
+    if not changes or changes[0][1] != 0.0:
+        return "it started as %s" % (changes[0][1] if changes else "nothing")
+    found = changes[1:]
+    told = ", ".join("%.3f at %d" % (value, frame) for frame, value in found) or "nothing"
+    if rest:
+        if not found or found[0][1] != rest or (wanted and found[0][0] >= wanted[0][0]):
+            return "it went %s, not to its rest, %.3f, with the first read" % (told, rest)
+        found = found[1:]
+    if len(found) != len(wanted):
+        return "it went %s, not through %d changes" % (told, len(wanted))
+    for (frame, value), (at, expected) in zip(found, wanted):
+        if not at <= frame <= at + LATE or abs(value - expected) > 0.0005:
+            return "it went %s, not %.3f at %d" % (told, expected, at)
+    return None
+
+
 def check(exe, name):
     """What is wrong with a check, or None."""
     it = CHECKS[name]
-    addresses = {var["name"]: address for address, var in symbols.load()["vars"].items()}
+    if "refused" in it:
+        _, code, log = start(exe, name, it["pads"], it["script"])
+        if code != 2:
+            return "exit code %s, not 2" % code
+        return None if "[INPUT] pad script: %s\n" % it["refused"] in log else "it does not say: " + it["refused"]
+    sym = symbols.load()
+    addresses = {var["name"]: address for address, var in sym["vars"].items()}
     base, players = addresses["vcPadHandles"], addresses["PlayerCount"]
-    watched = ",".join("%X" % address for address in [base + 4 * port for port in range(4)] + [players])
+    pad = sym["structs"]["vcPad"]
+    offsets = {field["name"]: field["offset"] for field in pad["fields"]}
+    controls = {addresses["vcPads"] + port * pad["size"] + offsets[field]: (port, field)
+                for port, field in it.get("values", {})}
+    values = {control: [] for control in controls.values()}
+    watching = [base + 4 * port for port in range(4)] + [players] + sorted(controls)
+    if len(watching) > 16:      # (ROBOTECH_WATCH leaves out any more)
+        return "it watches %d words, and the port 16" % len(watching)
+    watched = ",".join("%X" % address for address in watching)
     more = {"ROBOTECH_WATCH": watched, "HOST_PADS_SCRIPT": it.get("press", "")}
     more.update(it.get("settings", {}))
     if "line" in it:        # (its first frame is dumped too)
@@ -146,8 +233,11 @@ def check(exe, name):
     if ended:
         return ended
     steps, most = [[] for _ in range(4)], 0
-    for address, value in re.findall(r"(?m)^\[WATCH\] frame \d+ 0x([0-9A-F]{8}) = 0x([0-9A-F]{8})$", log):
+    for frame, address, value in re.findall(r"(?m)^\[WATCH\] frame (\d+) 0x([0-9A-F]{8}) = 0x([0-9A-F]{8})$", log):
         address, value = int(address, 16), int(value, 16)
+        if address in controls:
+            values[controls[address]].append((int(frame), struct.unpack("<f", struct.pack("<I", value))[0]))
+            continue
         if address == players:
             most = max(most, value)
             continue
@@ -159,6 +249,10 @@ def check(exe, name):
     steps = [([0] if found[:1] == [1] else []) + found for found in steps]
     if steps != it["handles"]:
         return "the ports' handles went %s, not %s (1 open, 0 not)" % (steps, it["handles"])
+    for (port, field), changes in values.items():
+        wrong = wrong_value(changes, it["values"][port, field], AT_REST.get(field, NONE))
+        if wrong:
+            return "port %d's %s: %s" % (port, field, wrong)
     if "players" in it and most != it["players"]:
         return "the level had %d players at most, not %d" % (most, it["players"])
     pads_log = os.path.join(out, "pads.txt")

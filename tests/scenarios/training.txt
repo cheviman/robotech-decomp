@@ -9,3 +9,4 @@ movies  no
 # the sound keeps the emulator's clock, not the frames: two of its runs differed in a few frames, a
 # portrait or a line shown earlier or later.
 original 2.0
+records yes

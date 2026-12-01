@@ -3,7 +3,7 @@
 #              toolkit's runtime libraries)
 # Version:     0.1.0
 # Created:     25-10-2026
-# Modified:    30-11-2026
+# Modified:    01-12-2026
 # Author:      Sebastian Toyos
 #
 # Started from xboxrecomp's templates/new-game/CMakeLists.txt (MIT, see licenses/xboxrecomp.txt). The
@@ -111,6 +111,8 @@ set(GAME_SOURCES
     src/clock_bridge.c
     # the port's fixes of the game's own bugs, each behind a setting
     src/port_fixes.c
+    # what two runs are compared by: each picture's hash, and the game's state with it
+    src/state_record.c
     src/xapi_bridge.c
     # the port's system interface (src/sys/sys.h): one backend a platform
     src/sys/sys_win32.c
@@ -176,6 +178,15 @@ if(MSVC)
     # C4113 as an error: CALL(name, ...) handed a function written by hand, which takes its arguments
     # in C, would run it with none; a function becomes written by hand and its calls must change.
     target_compile_options(${PROJECT_NAME} PRIVATE /we4113)
+endif()
+
+# ── Which functions run ─────────────────────────────────────────
+#
+# A build that records which of the game's functions run, for tools/function_runs.py: off by default, and
+# for a build folder of its own (src/trace/trace.cmake has how). Off, the build is as if this were not here.
+option(ROBOTECH_TRACE_FUNCTIONS "Record which of the game's functions run (tools/function_runs.py)" OFF)
+if(ROBOTECH_TRACE_FUNCTIONS)
+    include(src/trace/trace.cmake)
 endif()
 
 # ── The checks' programs ────────────────────────────────────────

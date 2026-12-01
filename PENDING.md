@@ -26,8 +26,8 @@ decide ("To decide", below).
 
 | | Condition | Today |
 |---|---|---|
-| a | Every scenario the same in state, picture and sound | No. Eleven scenarios, which hardly play: no shot fired, 6 of the 46 story levels loaded and none finished, one player alone. State and sound are not compared. Two can play since round 1, and a check of its own, not a scenario, looks at one match |
-| b | The structure check at 0 | Not set up |
+| a | Every scenario the same in state, picture and sound | No. **The port repeats itself exactly**: every picture, the state and the sound, in fourteen scenarios. **Against xemu**, the state is the same to the bit, in all that was compared, in seven of nine, and in the other two there are records on one side only; the pictures are within limits still provisional, but the water is different in three levels, plainly in one; the sound is not compared. They still play little: three fight, and none ends a mission. 54 of the 57 levels have a reference, 47 of them of some dumped frames alone; the other three skip a call of `fmod`'s |
+| b | The structure check at 0 | **Yes** (1-12-2026): `tools/check_c_structure.py`, 0 problems in the 4,424 functions, with the final sources of round 2. What it does not see is in "(b)", below |
 | c | Nothing read from the original's image | No. `default.xbe` is loaded at the start; 168 of the game's 4,657 functions (by the audit's count), the CRT, Bink and part of XAPI run recompiled; 30 switches go by addresses of the original's code |
 | d | The assets loaded by name | No. The game loads none of the files `tools/assets` extracts |
 | e | The closing list: coverage, names and descriptions, files by subject, the README, a build from nothing | No |
@@ -77,9 +77,42 @@ the one to hold to is for Sebas to say.
      found and nothing else, a match ended the game as it loaded (a stack overflow) when that pad had been
      put in while the game ran, the only pads it sets the motors of ((a), below); with both there from the
      start it played. Named apart (`xapi_`), and `tools/symbols.py` now keeps any of XInput's names so.
-2. **The net of checks, before the C changes much**: sticks and more pads in the scripts; fighting, modes,
-   missions won and lost, every level, versus; state and sound compared; the structure check; which
-   functions run. Until then nothing would show that firing had stopped working.
+2. **The net of checks, before the C changes much** (30-11 and 1-12-2026). It meets **(b)**, and moves (a),
+   which it does not meet. What it set out to do, and what came of it, all on one build (the executable
+   a967a3e7):
+   - **Scripts**: from the first pad's buttons to the four pads, with their sticks, and nothing read of the
+     host's pads or keyboard (`tools/check_pads.py`, 12 checks to 23: what the game makes of each axis and
+     button is what its own code says). A step that cannot be read, or a word to watch, now ends the game:
+     they were passed over in silence.
+   - **Combat**: no scenario fired; now three do, each with its changes of mode and an enemy killed by the
+     player: `combat_fighter` (m101: Fighter and Guardian), `combat_battloid` (m701: Battloid and sniper)
+     and `combat_guardian` (m202: Guardian and Battloid). What they do is seen in the game's own data
+     (a scenario's `expect` lines, 44 in the three), and each was run without its shots, and without a
+     change of mode: every one of those six runs failed, for its own reason.
+   - **State, picture and sound** (decision 1): every picture, the state at each and the sound, recorded and
+     compared exactly (`records yes`). The fourteen scenarios ran three times, once with nothing recorded:
+     the same frames in the three, and the same recordings, whole, in the other two. Their references take
+     5.76 MB.
+   - **Which functions run**: not known before. The eleven scenarios start 3,046 of the game's 4,657
+     functions, and 3,112 with combat.
+   - **Structure**: not set up before; 4,424 of 4,424 functions checked, with 0 problems.
+   - **Against xemu** (the pictures were compared before, and the state was not): see "(a)".
+   - **Levels**: 54 of the 57 have a reference (before, 7): 44 of the 46 of the story, the 3 of the training and
+     7 of the 8 arenas. The 47 new ones are short: they load a level and start its play, with 6 or 7 dumped
+     frames of play each and no picture, state or sound recorded. Each ran twice on the final build, with the
+     same frames, one in 60 of the pictures; two frames of play of each were looked at. m902, m1202 and v1202
+     also came out the same twice and have none, for the skipped call of `fmod`'s.
+   - **Left when the round was closed** (1-12-2026, 17:45):
+     - **A mission's end.** Three missions left alone were lost (m301, m2101 and m1501), in one run each, with no
+       reference; none was won. Two scenarios of m301 lost are drafted, RESTART and QUIT, each to be run twice
+       on a967a3e7, and one that has to fail. RESTART's first run met its 16 `expect` lines, and the level is
+       played again after it; the local worker's server came up as it ran or just after. Nothing is saved
+       until the pairs are the same and their pictures are looked at (`build/ronda2/levels/lost/`).
+     - `rebel_revenge`, `goodbye_graystone`, `besieged` and `training`, run once more among the levels'.
+     - xemu's sound, pause, the other screens as scenarios, and someone listening to the game.
+
+     Where each is and how to go on is in its own notes, not in git (`build/ronda2/levels/notes.md`,
+     `build/ronda2/xemu/NOTES.md`).
 3. **The rest of the game's code in C**: the `_Startup` functions, the x87's and the others.
 4. **The libraries and the start**: Bink, the CRT, the rest of XAPI, the title's start, and a build with no
    recompiled code in it.
@@ -94,12 +127,23 @@ Parts of 3 and 6 that do not cross can go earlier. Naming the locals alone does 
 
 ## To decide (Sebas)
 
-Nothing here has been answered. The proposals are only that.
+Only the first has been answered. The other proposals are only that.
 
 1. **(a)** Which state is compared, how far from xemu's picture is close enough, and how exact the sound has
-   to be, the HRTF and the reverb included. Proposed: named data a frame, limits by parts of the picture (the
-   whole picture's hides an enemy), and the calls to DirectSound a frame. Whether the original's reverb can
-   be heard at all, on xemu first.
+   to be. **Answered (Sebas, 30-11-2026): the middle one of three options in each, "B".** Two comparisons,
+   never taken one for the other: with the port's earlier results (what changed) and with xemu (how far from
+   the original).
+   - **State**: the totals (the time, the random numbers' counts, the level, the shots, the objectives), and
+     the player, the enemies alive, the missiles, the AI and the mission, at each picture and by the game's
+     own time. With the port's earlier results, exact. With xemu, whole numbers exact, and positions within
+     a margin measured by runs.
+   - **Picture**: with the port's earlier results, every frame. With xemu, a sample: the limit on the whole
+     picture, one on each small part of it, and a tighter check that forgives edges moved by a pixel.
+     Limits are to be tried on pictures other than the ones they were set with.
+   - **Sound**: what starts and stops, its volume, pitch and place, and how loud each side is where the two
+     can be matched. Not sample by sample: xemu's sound goes by the real time.
+   Still open in it: the HRTF, and the reverb, which is to be listened to on xemu **with its DSP on** (it is
+   off by default, and this project's setup does not turn it on).
 2. **(c)** Whether the state that changes may stay at fixed addresses, and with it xboxrecomp's map of the
    console's memory. Proposed: yes, as TMNT's does, and into C beside the port; constants and starting data
    not. The skill's rule 6 bans the original's layout and its item 10 leaves the state for later, so the
@@ -140,27 +184,29 @@ Nothing here has been answered. The proposals are only that.
 | Pacing | `Swap` held to 60 Hz | `ROBOTECH_FPS` |
 
 For testing: `ROBOTECH_GAME_DIR` pointing at a copy of the game without `vcMovie` boots to the menu in
-seconds (the game skips movies it cannot open); `ROBOTECH_PAD_SCRIPT="<ms>:<button>,..."` presses buttons.
+seconds (the game skips movies it cannot open); `ROBOTECH_PAD_SCRIPT` plays up to four
+pads (`src/input_bridge.c` has its form).
 
 ## Before the port
 
 ### (a) The scenarios: state, picture and sound
 
-**What they reach** (checked: the scripts press only A in play, which is the boost; X and B are the
-weapons' triggers). Measured on 30-11-2026: 471 seconds in all, 60 at the longest; 371 pictures of 28,260
-frames (1.3%) and 12 saved files. The last one that added anything of the game is of 28-10-2026, when 2,910
-functions were decompiled; the two of 29-11 check fixes of the port.
-
+**What they reach.** In the eleven scenarios there were, player 1 fires nothing, in any picture (checked by the
+recorded state, 1-12-2026): they press only A in play, which is the boost, and five of them said otherwise till
+then. The three of combat fire, hit and kill. The eleven last 471 seconds in all, 60 at the longest, and the
+three of combat 220. The table counts the levels' 47 references too (`tests/scenarios/levels/`), which load a level and play it for
+some seconds; the default run leaves them out, and they are run by their name.
 | | Reached | Not |
 |---|---|---|
-| Story levels (46) | 6 loaded, 0 finished | 16 only on 28-10-2026; 24 never loaded, by the logs |
-| Training (3), versus (8) | 1, 0 (one level by `tools/check_pads.py`, for some 450 frames) | 2, 8 |
+| Story levels (46) | 44 loaded, 0 finished (three lost, in trials) | 2 with no reference (m902, m1202: `fmod`) |
+| Training (3), versus (8) | 3, 7 loaded | 0, 1 with no reference (v1202: `fmod`); no match ended |
 | Veritechs (16), designs (11) | 2, 2 | 14, 9 |
 | Screens (36) | about 17 | pause, options, a mission's end, versus, awards, credits... |
 | Codes (12), difficulties, movies (20) | 1, the default, 0 | 11, the others, 20 |
 
-- **Play in the scripts**: sticks (no script can move one), more pads than the first, firing, moving, the
-  modes, the sniper's view. M-L.
+- **Play in the scripts**: the four pads, the sticks, firing, the modes and the sniper's view are there
+  (round 2). Not yet: locking on and off by hand, the packs, the decoys, picking things up, the boost's end,
+  the flip, and the sumo. M.
 - **Missions won, lost, retried and paused; every level; two players; the other Veritechs, screens, options
   and codes; a save loaded back.** L each, about.
 - **Runs that end early or come out apart.** Force of Arms ended after 22 of its 30 dumps in the first run of
@@ -175,33 +221,159 @@ functions were decompiled; the two of 29-11 check fixes of the port.
   (Backlash, Rebel Revenge, the first mission's frame 2280; later Besieged, Goodbye Graystone, the training,
   Ambush Hills). No cause shown. `tools/scenario.py --repeat N` counts them, and keeps the log of each
   failure. M. (old 374-384)
-- **16 of the 22 missions set against the original on 28-10-2026 have no run since.** Nothing says they
-  fail: there is no check of today's C in them. S-M. (old 363-380)
-- **Neither state nor sound is compared**, and only a sample of the frames (old 146). Under the virtual
-  clock the sound stutters, so a scenario's sound is not worth comparing yet: M (old 88-90). State
-  against xemu: L.
-- **The picture against the original.** The nine scenarios with a reference of xemu's are within their
-  limits (1.5; 2.0 the training and Goodbye Graystone), but only their first frames are exact (226 of the
-  235 are apart), and the limit, a mean of the whole picture, lets by a black square of 36 to 56 pixels in
-  its middle. The gamma is not in these pictures, nor in xemu's: both are the frame before it.
-  `loading_disks`, `save_name` and every saved file have no reference of the original's: the
-  `.frames` files are the port's own, so they say "nothing changed", not "as the original". Limits by parts
-  of the picture: M. In xemu the dates the kernel gives XAPI are the console's, and its sound's clock moves
-  a dialogue's end: M (old 381-384). Deadly Storm (8.5) and Backlash (39.1) were far apart on 28-10 and have
-  not been run since: xemu's clock, the race or a real difference, not known which (old 366-376).
-- **No function the decompiler writes is checked against the machine code**; `verify_c.py --decompiled`
-  faults on most (old 525-529). Of the 134 written by hand, `verify_c.py` takes 34 and compares 26: the
-  other 8 fault on every vector (`vcTransformPoint`, `vcClassAddRefAll`, `vcClassDecRefAll`,
+- **The 22 missions set against the original on 28-10-2026**: the 16 that were not in the scenarios had no run
+  after it, and the scripts of that survey are lost (looked for in the project and in git). Five of them were
+  run again on 1-12-2026, by other scripts (m1501, m601, m1801, m1001 and m1901): see the water, below. S-M.
+  (old 363-380)
+- **Every picture, the state and the sound are compared with the port's own earlier results** (round 2; a
+  scenario's `records yes`). **That says whether anything changed, and nothing of how near the port is to the
+  original.** A recording that is missing, cut short or changed fails the run, and a difference is told by its
+  first picture, object and field, with both values. No tolerance is needed. In the fourteen scenarios,
+  41,460 pictures and their states are the same bytes in two runs, and so is all the sound.
+  - **State** (`src/state_layout.h` lists it, with the functions that show what each thing is;
+    `tools/record_state.py`): the totals, the random numbers, the player, the living entities and missiles,
+    the weapons, the AI, the mission and its triggers. 76,583 comparisons with `ROBOTECH_WATCH` agree in the
+    three of combat, and 45,586 did in two others on an earlier build. Changes put in on purpose are named:
+    86 of 86 in copies of the recordings of combat. Not recorded: what happens between two pictures (the game
+    goes on by up to 4 steps of 33 ms), and what `src/state_layout.h` says is left out, and why.
+  - **Pictures** (`tools/record_frames.py`): the MD5 of every picture presented, of the same bytes a dump has.
+  - **Sound** (`tools/record_sound.py`): what the game asks at the 29 entries and the answers it goes by, the
+    data each voice plays, hashed as it is heard, and how loud each side of the mix is every 800 frames. All
+    2,447 stretches the voices play are as the disc has them. In combat, every GU-11 sound has its shot and
+    every missile's its missile, by who fired and where; each shot with no sound fits one of two rules of
+    the game's (a sound lost where a rule would leave it out too cannot be told). With a virtual clock only
+    the game's thread mixes now: it raced with the mixer's own, and the mix could end short. Used by none of
+    the fourteen: the pitch, the mixbins, the headroom, Lock and Unlock, closing DirectSound, Bink's sound,
+    and a buffer released while it plays. **Nobody has listened to the game since.**
+  - None of the fourteen has the end of a mission, an objective's result, a pause, versus, a pack, a decoy or a flare:
+    a fault in those would pass. The three recorders took 13.7% longer in the eleven (one pair each).
+- **Against the original, on xemu** (1-12-2026, `tools/xemu_reference.py`). **xemu is no console**: alike says
+  only that the port does as it does.
+  - **A run that failed or is not whole cannot pass any more**: the exit code, the missing pictures on either
+    side and sets of another scenario, build or patch were not looked at.
+  - **State**, by session and game time, each time's first picture, **with no margin**: **every field compared is
+    the same to the bit in seven of the nine scenarios** (mission1, goodbye_graystone, menu, save, force_of_arms,
+    rebel_revenge and besieged; 274, 242, 122, 122, 274, 236 and 274 fields, at 281 to 1,548 times). In the
+    other two, the fields of the records both have are the same too, but xemu has records of the mission's
+    messages that the port has not, the same ones in a second recording. **Neither a pass nor a fault**:
+    - **The training (58): xemu's run varies, and why is not known.** 004.WAV.vo is closed 7 pictures after it
+      starts, as in the port, or sounds whole, some 123 pictures (the cut voice, below). In the two runs whose
+      memory was recorded it sounds whole, and a message waits in the queue as it does: the 58 are those
+      times. **It is not shown that recording is why**: of four runs with nothing recorded, three have the
+      same frames (in one of them, at 12:27, it was seen closed after 7 pictures), and in the other (13:19) it
+      sounds whole, with the frames of the two recorded ones, byte for byte. Neither the machine's load nor
+      the four words more that this last one followed is ruled out. Its queue of messages is not compared:
+      that takes a recording with its set's frames, and these two have 29 of the 31.
+    - **Ambush Hills (1)**: a message leaves the queue one of the game's times later on xemu (its last picture
+      is 2749, and 2747 in the port), and all its 31 frames are its set's. Why, and whether it does with nothing
+      recorded, are not known.
+
+    The game time 0 of each session is not compared. That the comparison sees a wrong one was tried in two
+    scenarios only.
+    `loading_disks` and `save_name` are not compared: they are of the port's fixes, or start from a disk it made.
+  - **Combat**: what is watched of the fights is the same. The 44 `expect` lines are met by both, and the 363
+    changes of the words watched (19 in the three, added up) are the same, at the same frames. xemu takes
+    the first pad's sticks now, as the port reads them (the second to the fourth are refused). The whole state of the three was not recorded there.
+  - **Pictures**: besides the mean, a limit on each small part, one that forgives an edge moved by a
+    pixel, and ones for thin lines and for the tone (`tools/picture_compare.py`). **They were set with
+    October's pictures and are provisional**: none is in a scenario's file. Nine scenarios (235 frames) are
+    within them and the mean's, which was no blind check: seven are of the missions October's pictures were of.
+    The three of combat (111) are within the new ones; their mean, at most 2.09, has no limit. Within a limit is
+    not the same picture. Of the faults put in, the new ones and the mean together saw 75%, and the mean alone 7
+    to 8% (the totals go by which are put in). Still let by: most squares of 4 pixels, ones of 8 that are 24
+    levels off, short lines of little contrast, and **anything moved by up to 2 pixels**. In **eight levels chosen by the hash of their names before any was
+    run** (329 frames), seven are within the new ones, and the eighth is the water, below: no false alarm
+    there. One can come: the radar's line in m2102 is at 0.97 of its limit. The mean is over 1.5 in 12
+    frames of m1301 and m1502 (1.84 at most), which have no limit of their own.
+    These eight and the five picked as leads ran a second time **on both sides**, on the same executables: their
+    frames are the same byte for byte, 548 on xemu and 535 on the port, and so are all the numbers told here.
+    Other work had run on the CPU beside some of the first runs, and may have beside the rest. How loaded the
+    machine was in either round was not measured, so **this says that they repeat, and not that load changes
+    nothing, nor which side is right**. Whether the voices that start 4 pictures late (below) touch these
+    levels was not looked at.
+    In m1001, picked as a lead, one frame is over, at a box's edge half a pixel wide at 640: probably one.
+  - **A difference anyone sees: the water is lighter and warmer in the port**, in Graveyard (m1202, play from
+    f02100: +38 +32 +23 in red, green and blue, nearly the same all over), Burning Bridges (m1501: +30 +22 +18)
+    and a pool in m601 (+13 +9 +8). In Graveyard nothing else is over a limit, and its cliff is at -0.1. None
+    Shall Pass (m1801) did not get to October's scene, so it says nothing of it. **Which of the two is right is
+    not known, nor why**: it may be the water's second layer, its blending or a light. To begin with: trace
+    the draw in m1202, and look at the stage's arguments ("Faults that no scenario sees"). M.
+  - **The sound has not been compared.** xemu's goes by the real time, and the game asks where a sound is to
+    decide what to do next, so whether the two can be lined up has to be found out first. xemu does the HRTF
+    by default, which the port does not, and not the DSP's effects. The format is ready. L.
+  - The limit of old, a mean of the whole picture, lets by a black square of 16 to 126 pixels in its middle,
+    by the picture (226 of them): the 36 to 56 told before were of six. The gamma is in none of these pictures.
+    `loading_disks`, `save_name` and every saved file have no reference of the original's. In xemu the dates
+    the kernel gives XAPI are the console's. (old 381-384)
+  - Backlash and Deadly Storm came out far from xemu on 28-10-2026 (39.12 and 8.50), and **six minutes later
+    the same day both were at 1.25**: this file said that they had not been run again. Why the first two came
+    out apart is not known, and today's build has not been set against xemu in them.
+- **A part of what the decompiler writes is checked against the machine code** (`verify_c.py --decompiled`,
+  0.7.0, 1-12-2026, on round 2's final sources, 5.6 minutes). Of the 4,424 functions it takes 2,908: 1,515 take
+  a register, and one reads past the 12 arguments it is handed. 18,022 vectors are compared, 40 of them
+  different. Its vectors are made up, so **alike says that the two do the same with those values, and not that
+  the C is right with the game's**: 39 of the functions alike have one vector compared, and 272 have 2 to 4.
+  (old 525-529)
+  - **1,616 are the same** in every vector compared: what the entry hands back, the arguments' memory and all
+    the memory that the XBE is in. 44 of them also have vectors that stop outside.
+  - **No C faults, ends the harness or hangs**, and no vector is left as not known. The 186 that faulted before
+    call code that the harness has not, and each now has vectors that stop there, told by its name: 162 have
+    no other vector compared, and 24 are the same in theirs. In 112 the first is `vcObjectRelease`, written
+    by hand, so **the ones by hand in the harness too would compare more**. S-M.
+  - **9 differ**:
+    - 7 in an eax that they leave with the x87's status word: its low half is the status (`x87_status` in the
+      C), whose exception flags the C leaves at 0, and the high half can be an address in the stack
+      (`LevelClampObjectToBounds`, `MissionMenuScreenElementUpdate`, `SphereSweepIntersect`,
+      `ObjectLocalGridValueAtPoint`, `QuadDrawClipped`, `BoundingBoxTransformToLocal` and
+      `DrawGridRegionIndexedFans`). Of their 187 direct calls, 137 write eax before they use it and **none was
+      found to use it**; the other 50 come to a return or a branch first, and were not followed. One of the
+      seven has no direct call. So no effect is known, and it is not shown that there is none. S.
+    - **2 are real, by the last bit of a double in the first of each** (the others were not measured): `MatrixGetForwardHeading` and `MatrixGetBasisHeading`
+      multiply an angle that the x87 still has in 64 bits, and the C has it rounded to 53 (`atan2`). What
+      it changes in the game was not looked at. S.
+  - With no vector compared: 220 (the C stops at code outside in some) and 1,063 (the original cannot be called
+    with any). 348 vectors were left, after three ends of the harness in their function. Left: the 1,515
+    that take registers, vectors made from what the game hands each function, and the code outside. M-L.
+  - **The check itself was wrong in what it told**: it compared eax of every function, handed four arguments
+    alone, told three differences of each at most, let one side start from what the other had written outside
+    the XBE's sections (which made `VersusSetupScreenReadPad` differ: its fifth argument was not why), and
+    let a function write or read the harness's own variables. It also took any memory in use where the
+    XBE goes for its own: with memory of someone else's put there, the harness of before went on and the one of
+    now refuses it. **30 runs of the ones written by hand are alike**, 209 vectors and 0 different, and it
+    tells each of 29 faults put in the C in its own function, by what they change. Two of six functions show
+    a change of the fifth argument, and the other four show nothing with these vectors.
+- Of the 134 written by hand, `verify_c.py` takes 34 and compares 26 (209 vectors, 0 different, on the final
+  sources too): the other 8 fault on every vector (`vcTransformPoint`, `vcClassAddRefAll`, `vcClassDecRefAll`,
   `vcObjectGetName`, `vcObjectMarkChanged`, `vcObjectClearChanged`, `vcSceneObjectRegisterType`,
   `vcSceneObjectGet`). M (old 450-463)
-- **Which functions run is not known**, so there is no percentage to give. The cheapest way for the port is
-  the core's `game_trace` (`tools/core/decompiler/emit.py`) in a build of its own; the recompiled code and
-  xemu need theirs. M.
+- **Which functions run is measured** (round 2, `tools/function_runs.py`, with a build of its own of the final
+  sources). **The eleven scenarios start 3,046 of the game's 4,657 functions, and the fourteen 3,112** (2,889 of
+  4,355 decompiled, 113 of 134 by hand, 110 of 168 recompiled); **1,545 never start**. By entry, another list:
+  3,112 of 5,032. **A function that started is not one that was checked**: that says nothing of its branches,
+  of who called it, nor of whether what it did is right. Whether all the 1,545 can be reached by playing is not
+  known. Each of the fourteen ran twice, with the same list.
+  - Combat adds 66: `combat_guardian` 34, `combat_battloid` 31 and `combat_fighter` 14, some in more than one.
+    21 of them start only when the player fires. That the player's own unit fires there was seen with a
+    debugger, by the unit of each call and with the presses. Other units fire there too (269 calls of
+    `WeaponFire` in `combat_fighter`, 47 in `combat_battloid` and 181 in `combat_guardian`); in the eleven,
+    every call of `WeaponFire` looked at (in the first mission and in Force of Arms) is another unit's.
+  - Never started, by a search of their names (one can be in several): weapons and firing 185 of 490, damage and
+    death 68 of 173, **a mission's end 53 of 65**, versus and two players 15 of 24, hits 11 of 43, pause 11 of
+    22. Of the state machines, 20 of the 36 screens' and 31 of the 47 entities'.
+  - A debugger with a breakpoint on each recorded function had the very same ones in the menu (1,899) and in
+    `combat_fighter` (3,486). Of the decompiled C's 9,404 pairs of functions, one that
+    calls another by name, the normal options leave out 2,624 (2,539 only with /Ob2, and the other 85 with
+    /Ob1 too), and the traced build's leave out none. Counted one by one, that build has all the 15,703 calls by
+    name between the functions of the decompiled C and the ones written by hand, found two ways in its code
+    (not the calls to recompiled code, nor the ones through a pointer). A run that is cut short is refused.
+    Left: the levels, and which branches run (M-L). The build and its baseline are to be made again when the
+    sources change.
 - **18 of the 29 calls whose format is made as it runs** (`crt_sprintf`, `vcFormat`) were not looked at. It
   is the fault that left the reconnect text without its numbers, and the chapter's loading screen without
   one. S. (old 2228-2229)
-- The reconnect text, the mission complete, medals, awards and sniper screens are in no scenario, and the
-  stack lift changed their functions. M. (old 2231-2232)
+- The reconnect text and the mission complete, medals and awards screens are in no scenario, and the stack
+  lift changed their functions. `combat_battloid` opens the sniper's view; whether it looks right was not
+  looked at on its own. M. (old 2231-2232)
 - A callee that reads no argument does not mark its words, so the next call may be handed some of them too
   (never fewer, so harmless): `StringTableInit`. S. (old 2230-2231)
 - The scenarios let by the calls through a pointer that go nowhere and the instructions not translated,
@@ -211,11 +383,51 @@ functions were decompiled; the two of 29-11 check fixes of the port.
     runs of 30-11-2026 its `can_rumble` stays 0, and the one put in later gets 1 and its motors run). The
     game asks for a pad's motors only as `XGetDeviceChanges` tells it is put in (`vcPadUpdateDevices`), and
     `XGetDevices` gives it the ones there as it starts (`vcPadInitPlatform`). On the console that call may
-    answer before any pad is found, so that they all come as changes: to be seen on xemu first. S.
+    answer before any pad is found, so that they all come as changes: to be seen on xemu first. There the game
+    opened the pad at frame 34, and at frame 3 in the port (1-12-2026). That agrees, and does not show it:
+    nothing holds xemu's USB to the port's clock, and `can_rumble` was not watched. S.
   - **A stage's argument of 0, the vertex's colour, may be read as another one**: the layer takes a 0 in
     COLORARG1 or ALPHAARG1 as none given, the texture, and in the second ones the colour so far
     (`d3d8_shaders.c`; met while writing a check), and the bridge hands the game's values on as they are.
     Whether the game sets one was not looked at. S.
+  - **A call of `fmod`'s is skipped** in m902, m1202 and v1202 (found by the levels, 1-12-2026, in one run of
+    each on an earlier build, over 1,000 times in each; m1202 does it on the round's final build too, 419
+    times in a shorter run): `[ICALL] Failed to resolve VA 0x0014ABC8`. The image has code there (`fstp st(0)` twice, `fldz`, `ret`): an
+    entry of `fmod`'s table (0x001BB458), which takes both values off the x87's stack and leaves 0. It
+    runs on into `crt_rtzeronpop`, and the disassembler has no function at it, so the port skips the call, and
+    the two values stay on the stack. Which of the four calls of `crt_CIfmod` it is (three in
+    `MotionListUpdate`, one in `RibbonTrailDraw`) and what can be seen of it are not known; the other tables of
+    the same dispatchers may have more. Those three levels get no reference meanwhile. S-M.
+  - **A voice is cut to about 0.1 s, probably by the original** (not confirmed): in the training, 004.WAV.vo
+    (2.05 s), just after 001.WAV.vo is skipped, is limited to 2,196 bytes, which is what was left of 001. In
+    the XBE, only `MusicStreamRefill` was found to write `MusicStreamEndOffset` (0x1B8164), and opening or
+    closing a stream does not clear it. **On xemu, with the same presses and nothing recorded, the game's
+    words go the same way** (1-12-2026, one run): 2,196 when 001 is closed and when 004 starts, -1 in the
+    next picture, and 004 closed 7 pictures after it starts. The call of `SetPlayRegion(0, 2196)` and the
+    voice's stop are deduced from the XBE with those words, not seen. In the two runs whose memory was
+    recorded, and in one more without (below), the word was -1 already, and 004 lasted its whole 2.05 s: with
+    the same presses it does not always come up, and a run without it proves nothing of the cut. Nothing was
+    heard, and no console was tried.
+    **That one more run was made to see the region and the voice's state** in DirectSound's memory, by rules
+    written before it (1-12-2026, 13:20), and the case did not come up: it says nothing of the cut. Every
+    value that could be read is what was read of the XBE: as 001 is closed, the word goes to -1 and the
+    region to (0, 2196) in the same picture, and 004 has its whole (0, 50796) all along. So nothing there
+    goes against the port. Left: the case with the region followed. Without the voice's position or its
+    sound that would not confirm the cut either. `training.sound` has the cut, and the port stays as it is.
+    **That the port always cuts it may be of the scenarios' clock** (below): 001 is heard 4 pictures late with
+    it, so it would go round some 3 pictures after the A that skips it, and on xemu within about one of
+    it. That last part is worked out, not seen, and no run was made with the host's clock. S.
+  - **With `ROBOTECH_VIRTUAL_CLOCK`, some voices start 4 pictures late** (1-12-2026, measured in the final
+    build's recordings; a game played is never given that clock). Each time the game reads the counter,
+    that clock goes a tenth of a picture on, and the sound's goes with it (`clock_bridge.c`, `mixer_Sync`). In
+    the training, the two are together as 001 starts, in picture 1141; a picture later the sound's is 3.01
+    ahead, and it takes four to be as the pictures again. 40 reads would do it, and they were not counted.
+    It gets ahead like that once in the 11 scenarios of missions, and in 7 a voice starts then, exactly 4.00
+    pictures late (`loading_disks`, `mission1`, `combat_fighter`, `training`, `force_of_arms`,
+    `goodbye_graystone` and `besieged`); the other 15 voices do not. The references are right for what the
+    port does with that clock, but **when set against xemu by the picture, what follows one of those voices
+    may come late because of it**. Not looked at: by the game's time, which is of the same counter. Left:
+    which loop reads it, and that start timed on xemu, before the sound is compared. S-M.
 - **A match of two players** (fixed and seen on 30-11-2026: the second pad, the robots, the HUDs, the
   reticles and the line between the halves in their places, with the vertex programs on the CPU and on
   the GPU, the two the same byte for byte in the frame compared). Not seen: the other seven levels, a hit,
@@ -229,6 +441,16 @@ functions were decompiled; the two of 29-11 check fixes of the port.
   took 67 to 69. In the second the GPU was at 49% at most, and another project's job with four processes
   had started nine minutes before; nothing was watched in the first. The load of the machine is likely,
   and was not shown. S.
+- **This machine ran every game at half its speed** from its start at 23:18 of 30-11 to about 08:28 of 1-12-2026
+  (24 to 32 frames a second, and 57 to 59 after), with every build and the same frames. **It is not the GPU's
+  clock**: it is idle (P8, 210 to 225 MHz) at both speeds. The screen off is a guess, not shown: at that time
+  four of `test_video.exe`'s checks, which read the window, failed (it was white) after 210 minutes with
+  nobody at the machine, and the same file passed all 57 with somebody there. How long the
+  machine was not used was written down from 08:44 to 12:44: **it was never over 2.8 minutes**, and the 69
+  runs wholly in that time went at 36 to 59 frames a second (the middle one 56, their starts included; the
+  hours before 07:00 had 14 to 24 by the same count). So nothing there was slow with nobody at the machine,
+  and the guess is neither shown nor ruled out. To tell: a run with the screen off and one with it on, with
+  nothing else changed. S.
 - **Sound**, beside what "Sound" has below:
   - The 3D is a distance and a pan, not the console's HRTF, whose table's sign is not confirmed: L
     (old 71-77). That a 3D voice also loses its mixbin's 6 dB is measured, not read: S (old 77-80).
@@ -241,14 +463,31 @@ functions were decompiled; the two of 29-11 check fixes of the port.
 
 ### (b) The structure check
 
-- `tools/core/check_structure.py` runs the graph and the structured tree with the same choices, and has to
-  find no difference. It asks for a `game_profile`, which this project has not, and another command line;
-  the IR and the structurer are the core's own, so it looks within reach, but nobody has tried. It sees only
-  the flow of control: it would not have seen the `crt_sprintf` calls' missing words. M, and what it finds.
-- Three warnings C4715, "not all paths return". The note that "the original's cases always set one of them"
-  was about four functions, and of those only `MissionMenuCursorMove` still warns: `SpawnGroupNodeUpdate`
-  (0x9F990) and `EntityUpdateAvoidanceSteering` (0xD3A80) were never looked at. S. (old 788-791)
-
+**Met on 1-12-2026.**
+- `tools/check_c_structure.py OUT_DIR` writes the C again as the build does and compares the graph of each
+  function, from before the structurer touches it, with the tree its C is written from. A walk goes through
+  both by every way there is, with no limit of steps; the core's 100 runs go with it (alone, they leave 2,097
+  of the 32,419 blocks in no run). It exits with 1 if anything differs or is left unchecked, or if the C
+  is not `src/decompiled/`'s, byte for byte.
+- **In place, with the final sources of round 2** (the analysis worked out again): 4,424 checked, 0 in part, 0 not
+  checked, 0 with problems, 442,400 runs, none cut short, and the C the same. The same functions, byte for
+  byte, came out of two runs on a copy of `08ff124`. Nothing was wrong in the structurer or the C.
+- Of 25,639 faults put into copies of the trees, the walk sees 25,540; the other 99 change nothing, each for a
+  reason looked at. The first version let by one that did, equal code of another block: it now asks for
+  the very same statements.
+- One test is passed over, by a rule and not by its name: `ObjectGetSoundSlotIndex`'s (0x10D15C), both ways
+  of which lead to the same return, which is compared. The function is checked whole.
+- The trees are compared before their switches are written on an index; each of the 776 numbers of the 94
+  that are is then looked up in the XBE's tables (how long these are is the disassembler's word).
+- **It does not see** whether a condition or a statement is right (it would not have seen the `crt_sprintf`
+  calls' missing words), nor how the writer prints the tree and works on its text afterwards.
+- **The three C4715 warnings are not faults**: in the original EAX is set on every way to each return of the
+  three, and their C ends in an if on a variable of `gotos.py` that is always set there, which the
+  compiler cannot see. (old 788-791)
+- To run again after a round that changes the C, before its references: some minutes, and 15 more if the
+  analysis has to be worked out. The core's own check (`tools/core/check_structure.py`) can pass a loop that
+  has lost its only way out, compares with the graph as the structurer leaves it, and tells false differences:
+  to be mended in arcade-decomp, and run again in the games that rely on it. M.
 ### (c) Nothing from the original's image
 
 **The game's code that is still only recompiled.** By the disassembler's ranges there
@@ -257,6 +496,9 @@ are 474 entries (functions, and pieces of them) with 116,373 bytes that are in n
 from each entry (the audit's scripts): 4,657 functions, of them 4,355 decompiled, 134 by hand and **168
 recompiled** (114,603 bytes); 96.4% are in C, with some 90.6% of the bytes. They are of the game's heart
 (`GameMain`, `MainMenuScreenUpdate` and `Veritech_StateMachine` among them). (old 607-610)
+- **A function of the game's is in no list**: 0x00104510 (`SpawnStateTrigger_StateMachine`, 148 bytes). The
+  recompiler has it (`game/unsorted.c`), and seven of the eleven scenarios run it, but `disasm/functions.json`
+  does not: it is in neither the 4,657 nor the 5,032, and the decompiler does not see it. S.
 - **21 `_Startup` functions** (44,747 bytes) whose stack the scan loses at "mov esp, ebp". One pattern; no
   fix tried. M.
 - With it, about 147 functions would be left (69,856 bytes, some 6% of the bytes):
@@ -499,6 +741,15 @@ DirectSound and XAPI, the CRT, RAD's Bink) are no target of the decompilation; t
   30-11-2026, not only in `analysis/`: that keeps them, and the analysis leans on them as before. Without
   them 970 of the 4,424 functions in C do not come out ((f), "The C cannot be made again"). It has to find
   them by itself: M-L. (old 490-492)
+- **Names and notes round 2 found wrong, not mended yet** (an agent read them; the first three were looked at
+  again): `vcPad`'s fields for the sticks' own buttons (-1 let go, not 0); `PlayerShotsFired[1]`, which has the
+  shots of every unit no player controls while there is one player; `SoundFindNearPointOrRegister`'s "within 100
+  units", which is a time, 0x64; `PlayerFighterControls`' flip (the stick goes down);
+  `PlayerGuardianControls`' "60 seconds" (a height, 60 units); `MemoryPool*` (the missiles' budget);
+  `PlayerControlsReadButtons` (the modes and the weapons); `PadPressedLeftToStats` (22 pressed flags);
+  `VersusScoresReset` (every session's); `PlayerRequestModeChange` (leaves out the Fighter);
+  `boost_energy_refill` (10%, not a half). **To check**: whether A really spends `boost_energy`, which stays at
+  1000 in the eleven scenarios. S. (`build/ronda2/notes_combat.md`, not in git)
 - Words no field names: `EntitySpec` +0x20 and +0xC8, `WeaponSpec` +4, `GunSpec` +0xC and +0x30,
   `MissileSpec` +0xC and +0x24 on, `ChunksSpec` +0x2C. 23 are written and never read, and each needs its
   reason in the README. S. (old 968-971)
@@ -534,7 +785,7 @@ DirectSound and XAPI, the CRT, RAD's Bink) are no target of the decompilation; t
   opens with no settings; the eleven scenarios are as their references, and the 12 pads' checks and the
   57 of the video pass. Without the submodules the build does not configure, and by the README before this
   one it took the last xboxrecomp, v0.18.0 (20-11-2026), which builds too and was not looked at further.
-  Not tried: the clone from GitHub itself (the commits are not there), another machine, other versions of
+  Not tried: the clone from GitHub itself (the commits are there since 30-11-2026), another machine, other versions of
   Python, CMake or the compiler, the game's whole folder with its movies, the sound and a game by hand.
 - **The C cannot be made again from nothing.** The build takes the C that is committed, so it does not need
   to. But `decompile.py build` in the clone, as round 1 tried it, wrote **3,461 functions, not 4,424** (970
@@ -697,9 +948,9 @@ colours, flat shading, lights past the eighth), and nobody has measured what of 
 - **Bink's sound is mixed but not compared**: Bink plays its movies' sound through DirectSound too (PCM,
   written with `Lock` into a buffer it owns), which the mixer reads; the intro's sound is in the mixer's
   output (26-10-2026), not yet set against the emulated APU's.
-- **With `ROBOTECH_VIRTUAL_CLOCK` the sound follows the frames presented**, so it stutters while they
-  come unevenly (a load) and the clock passes the game's waits at once (the 5 s legal screen); the
-  scenarios' runs sound so. A game played runs on the host's clock: Sebas's session (26-10-2026),
+- **With `ROBOTECH_VIRTUAL_CLOCK` the sound follows the frames presented**, so what is heard can stutter
+  while they come unevenly (a load), and the clock passes the game's waits at once (the 5 s legal screen);
+  the scenarios' runs sound so. What is mixed, and so what is recorded of it, does not depend on that. A game played runs on the host's clock: Sebas's session (26-10-2026),
   movies skipped, menu at 60 frames a second, the game's time exact, no XAudio2 underrun.
 - Of those, the centre, the LFE and the rears are for the release: S (old 82-84). The rest is under (a).
 - It has no volume, device nor latency to set, and does not carry on when the output changes or goes away.
@@ -746,17 +997,14 @@ colours, flat shading, lights past the eighth), and nobody has measured what of 
 - Real types, `bool`, enums, masks, names for types and messages, and readable floats. L-XL. Today every
   local and parameter is a `uint32_t` or a `double`.
 - The registers as parameters and results, the repeated blocks, the nesting, the long declarations. M-L.
-- `verify_c.py` made reliable. On 30-11-2026, of eleven runs on one build, nine compared 209 vectors with no
-  difference, one could not map the XBE's code, and **one told 32 differences** (176 vectors; `vcRandom`,
-  `vcRandomCosmetic` and `vcTextSetFont`, with three functions more whose vectors all faulted). The C was the
-  committed one, byte for byte, and those functions use `.data`'s uninitialised part, so it was most likely
-  the harness's memory; that run did not say where its memory lay, so it was not shown. A run with
-  differences is run again before it is believed or let go. Round 1's 29 runs, 23 here and 6 in the clean
-  clone: 24 compared 209 vectors with no difference, three could not map the code, one compared nothing,
-  and one told the same 32, its log round 0's line for line; the three after it on that build and the ten
-  on the next told none. S-M. The likely fix for the runs that cannot map the code (`setvbuf` in its main)
-  is not in, S (old 1047-1048), and it compares neither edx nor st(0), S (old 408-410). The save
-  scenario ends before the list of saves, whose dates are the host's; `save_name` covers the Load Game list:
+- **`verify_c.py` is reliable now** (0.7.0, 1-12-2026; see "Against the original"). On 30-11-2026, of eleven
+  runs on one build, nine compared 209 vectors with no difference, one could not map the XBE's code, and **one
+  told 32 differences** (176 vectors; `vcRandom`, `vcRandomCosmetic` and `vcTextSetFont`, with three functions
+  more whose vectors all faulted), and one of round 1's 29 told the same 32. The harness could write the XBE
+  over memory of Windows', which was shown; that those 32 came from that was not. Of the runs that could not
+  map the code, some never could with that file, as Windows put the harness there: now a copy of it is
+  run after five tries, and 30 of 30 runs came out (22 of 30 before). The save scenario
+  ends before the list of saves, whose dates are the host's; `save_name` covers the Load Game list:
   S (old 335). Checks for the 100 functions by hand it does not take: M-L.
 - The GPU's vertex programs were run in a match of two players and in the video's checks (30-11-2026), but
   not in the scenarios since the bridge went behind `video.h`. S. (old 35-43)
@@ -820,6 +1068,25 @@ None is agreed on and waiting. These have not been decided ("To decide", 10):
   never worked out, whatever its stack held. Still recompiled, since C cannot hold the same. (old 434-439)
 - The two oddities of the sounds in `tools/assets/README.md`, "Found on the way, for the port": eight
   effects recorded at 44,100 Hz and played at 48,000, and a silence in stereo played as mono.
+
+Found in round 2, and not decided either. All are in the decompiled C; what else shows them is told in each:
+- **The sticks' own buttons are never "just pressed"**: `vcPadUpdate` (0x00111410) takes them through the axes'
+  loop (six controls, 0x0011155D) but gives only the four axes their centre, 0x80. Let go, they are -1, and
+  `pressed_left_thumb` and `pressed_right_thumb` look for a byte of 0x80 before. Seen in the machine code, and
+  the -1 in the game (`tools/check_pads.py`, `script_buttons`).
+- **With one player, the shots of the units no player controls count as player 2's**: `WeaponFire` compares their
+  controller, 0, with `Players[1]`, 0 too. Seen in the recorded state: 65 in mission1.
+- **A walker made leaning is skewed as it first turns**: `OrientationBuildFromDirectionAndAngle` makes its side
+  from (0, 1, 0) and the forward, and nothing makes that one long. In goodbye_graystone, a PodStandardWarrior
+  has a side of 0.871 in pictures 2229 to 2400. **The original on xemu has the same one**, with the same
+  lengths, at the same times, so it is not the port's. Not seen on a console.
+- **Three fields of the sniper's recoil start with what was there before**: nothing sets them as its view
+  starts. They start at 0 in `combat_battloid`, the only scenario with it: no effect was seen.
+- **The versus setup's menu can use values that nothing sets** (read in both codes, not seen in play).
+  Called again before its step's 0x18 has gone by, `VersusSetupScreenReadPad` goes on with up and down
+  as its stack has them (0 in the C) and the screen's address for left and right, so it asks for the cursor's
+  sound and hands them all to the row's handler. Whether the game ever calls it that soon is not known.
+- A voice cut to 0.1 s is a lead, not one of these yet ("Faults that no scenario sees").
 
 ## Dead hypotheses
 

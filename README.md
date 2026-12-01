@@ -51,7 +51,8 @@ and it is committed), and the names of `symbols/symbols.txt`.
       recompiled ones' place, calling the ones still recompiled and through a pointer as the
       recompiled code does, their
       x87 floating point as C doubles rounded as the x87 rounds them, a float handed back a double
-      returned; the eleven scenarios frame for frame as before
+      returned; every function goes where the original's jumps go (`tools/check_c_structure.py`, 0
+      problems in the 4,424); the scenarios frame for frame as before
 - [x] Every byte of the XBE classified (`tools/coverage.py`, `analysis/coverage.txt`): code, data whose
       layout is known, data the code reaches, fill, unknown. Of the game's own (its and the engine's code,
       and the data its code reaches in `.rdata` and `.data`), 1,237,883 bytes of code with none unknown;
@@ -74,13 +75,20 @@ and it is committed), and the names of `symbols/symbols.txt`.
       stand-in for XInput, not with real pads yet), and versus mode's split screen, each player's view drawn
       and cleared in its own half: `tools/check_pads.py` plays into one of its eight levels
 - [x] The game's gamma, applied to the picture the window shows
-- [x] The original game as the reference: the scenarios played in xemu on the port's clock and pad, its
-      frames set against the port's; the menu, the first mission and a save the same on both, the flight
-      and the shots included, at a mean difference of 1.23 of 255 or less (1.5 fails), and the training,
-      its shadow drawn to a texture, at 3.2 (its dialogue waits for voice lines, which end on other
-      frames in xemu); the code that unlocks every mission typed with the pad, and a mission of each
-      chapter as close (Force of Arms in space, Ambush Hills, Rebel Revenge, Goodbye Graystone,
-      Besieged; their fog too)
+- [x] The scenarios repeat exactly: every picture, the game's state and its sound, the same in two runs of each of
+      the fourteen. Three of them fight, with the player's shots, hits, kills and changes of mode seen in the
+      game's own data. 47 more load a level and play it for some seconds, and the frames that each dumps are
+      the same in two runs: 54 of the 57 levels have a reference, and no mission is played to its end
+- [x] The original game as the reference: the scenarios played in xemu on the port's clock and first pad. In
+      seven of the nine compared, all the state that was compared is the same to the bit (in the other two, xemu
+      has some messages that the port has not: in the training, a voice lasts longer in some of xemu's runs
+      than in others, and why is not known; nor is it known why in Ambush Hills); in the three fights, the
+      shots, hits, kills and modes watched change at the same frames, and the rest of their state has not
+      been compared;
+      and the pictures of the twelve are within limits that are still provisional. **The water of three
+      other levels is lighter and warmer in the port**, plainly in one of them (Graveyard): why, and which
+      is right, are not known. The sound has not been compared, and xemu is not the console (`PENDING.md`,
+      "(a)") (1-12-2026)
 - [ ] The rest of Direct3D 8 routed to Direct3D 11 (`docs/d3d.md` maps how the game uses it): vertex
       programs on the GPU by default, pixel shaders, render targets
 - [ ] Higher resolutions, widescreen, frame rate
@@ -154,8 +162,10 @@ CMake 3.20 or newer, and Visual Studio Build Tools (MSVC, x64).
    is played. The XDK's DirectSound and the USB side of its XAPI are out of the build: the port answers
    what the game calls of them (`py -3 tools/console/xbox/tools/lib_boundary.py --each xdk --whole bink` lists each library's frontier).
 
-A build from a clean clone, with these steps, plays the scenarios frame for frame (30-11-2026). It has been
-tried on one Windows machine, with the game's folder without its movies.
+A build from a clean clone, with these steps, played the eleven scenarios there were frame for frame
+(30-11-2026), on one Windows machine and with the game's folder without its movies. **That was before
+`symbols/icall_targets.json` and `symbols/icall_sites.json` were in the repository**: with them the recompiled
+code is another (1,887 functions stay recompiled, and not 1,944), and a clean clone has not been tried since.
 
 A clean clone cannot make `src/decompiled/` again as it is. What the calls through pointers reached in play,
 which the decompiler needs, is in `symbols/` (`icall_targets.json` and `icall_sites.json`). But the C comes
@@ -222,6 +232,10 @@ hand.
   ```
 
   ```bash
+  py -3.14 -B tools/verify_c.py --decompiled
+  ```
+
+  ```bash
   py -3 tools/scenario.py
   ```
 
@@ -237,32 +251,63 @@ hand.
   py -3 tools/noise_report.py
   ```
 
+  ```bash
+  py -3.14 -B tools/check_c_structure.py build/structure
+  ```
+
   `verify_c.py` runs each function written by hand against the game's own machine code with
-  xboxrecomp's conformance harness (it needs a 32-bit MSVC): eax and the memory, the game's variables
-  included, and names any function it compared with nothing.
+  xboxrecomp's conformance harness (it needs a 32-bit MSVC): what it hands back and the memory, the game's
+  variables included, and names any function it compared with nothing. With `--decompiled` it does so with
+  the ones the decompiler writes that take no register: 1,616 of them are the same in every vector compared
+  and 9 differ, so it exits with 1. Most of those vectors mean nothing to the game: alike, they do not say
+  that the C is right with the game's values (`PENDING.md` has the 9 and what is not compared).
   `scenario.py` plays the scripted scenarios
-  of `tests/scenarios/` (the menu, the first mission, a save, the training, and a mission of each
-  chapter, reached with the code that unlocks them) with every clock the game reads tied to the
-  frames and an empty save folder of its own, so runs repeat frame for frame, and compares every dumped
-  frame and saved file with the reference the build before wrote (`--save` records it). A run has to end by
+  of `tests/scenarios/` (the menu, the first mission, a save, the training, a mission of each
+  chapter, reached with the code that unlocks them, and three fights) with every clock the game reads
+  tied to the frames and an empty save folder of its own, so runs repeat frame for frame, and compares
+  every dumped frame and saved file with the reference the build before wrote (`--save` records it). A run has to end by
   itself after its last frame: one that ends any other way fails, even with exit code 0 (a window closed).
   What a failed run says is kept in `analysis/scenarios_failed/`, and `--repeat N` runs a scenario N times.
+  A scenario can also say what the game's own data has to do, by the frame (its `expect` lines: the player's
+  shots go up, an enemy's kill is counted...), which the frames alone do not show; and, with `records yes`, it
+  records the run and compares **every picture, the game's state at each and its sound** too (`NAME.pictures`,
+  `NAME.state` and `NAME.sound`). They are compared exactly, and the first difference is told: the picture, the
+  object or the sound, what of it, and both values. A recording that is not whole fails. All of that is the port
+  against its own earlier results: alike, they say that nothing changed, not that it is as the original.
+  `--no-records` leaves the recordings out. `tools/record_frames.py`, `record_state.py` and `record_sound.py`
+  compare two runs' folders by themselves and show what a recording has; for both images of a picture that
+  differs, keep the executable that made the reference (`record_frames.py --dump`).
+  A pad script (`src/input_bridge.c` has its form) plays up to four pads, sticks too, and only they are
+  read: not the machine's pads nor its keyboard.
   `check_pads.py` sees what no scenario can, more than one pad: it runs the executable beside a stand-in
   for Windows' XInput (`tests/pads/`), follows which pads the game opens as they are plugged in and taken
   out, and plays into a two-player match, where it looks at the line between the halves of the screen and
-  at the rumble. `test_video.exe` (`tests/video/`) draws through the port's video interface and looks at
-  every pixel: clears of a part, draws in a viewport that is a part of the target, and what the window
-  shows with a gamma ramp. Both run alone, as the scenarios do.
+  at the rumble. It also checks what the game makes of a script's buttons and sticks. `test_video.exe`
+  (`tests/video/`) draws through the port's video interface and looks at every pixel: clears of a part, draws in a viewport that is a part of the target, and what the window
+  shows with a gamma ramp (four of its checks read the window, and failed once with nobody at the machine and
+  its screen most likely off). Both run alone, as the scenarios do.
   `noise_report.py` counts what keeps the generated C from reading as written, the XBE's bytes of the game's
   own that are unknown or not yet typed among them (`tools/coverage.py`), and fails if a count went up
   (`--save` after a round that brought some down). It also says how much of the decompiled C is clean
   (`tools/faithful.py`), the measure the port waits for: 99% of the lines. The scenarios run alone: under another heavy process, two of them
   went their own way once at frame 2880 (the race the clock tied to the frames does not cover).
+  `check_c_structure.py` writes the C again into the folder it is given and compares each function's jumps
+  with the ifs, loops, switches and control variables its C is written from, by every way there is and in
+  100 runs on made-up outcomes. It exits with 1 if any function differs or is left unchecked, or if the C is
+  not the one in `src/decompiled/`. With `--faults 2` it also puts faults into copies of the trees, to show
+  that they are seen. It takes a few minutes, or some 15 more if the analysis has to be worked out again, and
+  writes only in that folder. It does not check the statements themselves, nor how the C is printed.
+- **Which functions the scenarios run** (not whether they are right, nor for whom they were called) takes a
+  build of its own, off by default (`ROBOTECH_TRACE_FUNCTIONS`; `src/trace/` has how it works, and
+  `tools/function_runs.py --help` how to make it and what it can say). It only works with MSVC for x64.
 - **Checking against the original**: the same scenarios run on the original game in xemu, patched to
-  dump its frames with the port's numbers and to answer the game's clock and pad as the port does
-  (`tools/reference/xemu/` has the patch, how to build it and what it needs of your own console), and
-  each frame is set against the port's; it fails when a frame is further than the scenario's `original`
-  line allows:
+  dump its frames with the port's numbers and to answer the game's clock and first pad, sticks too, as the
+  port does (`tools/reference/xemu/` has the patch, how to build it and what it needs of your own console),
+  and each frame is set against the port's. It fails when a run is not whole, when its sets are of another
+  scenario or build, or when a frame is further than the scenario's `original` line allows. A script of
+  another pad is refused. `tools/picture_compare.py` also looks at each small part of a picture, its thin
+  lines and its tone, with limits that are provisional, and `tools/reference/xemu/README.md` has how the
+  state is compared:
 
   ```bash
   py -3 tools/xemu_reference.py
@@ -284,9 +329,15 @@ src/video/              the port's video interface (video.h) and its first backe
 src/input_bridge.c      the pads and the keyboard answered from the host's XInput, and the pad scripts
 src/dsound_bridge.c     the game's DirectSound answered on the host: buffers, their 3D, the listener
 src/sound_mixer.c       mixes the game's sounds from its memory (PCM, Xbox ADPCM) to the audio device
+src/state_record.c      records each picture's hash and the game's state with it (off by default)
+src/state_layout.h      what is recorded of the state, with the functions that show what each thing is
+src/trace/              what records the functions that run, for a build of its own (off by default)
 src/clock_bridge.c      the clock tied to the frames, for runs compared frame for frame
 src/port_fixes.c        the port's fixes of the game's own bugs, each behind a setting that is on by default
-tests/scenarios/        the scripted scenarios and their reference frames (tools/scenario.py)
+tests/scenarios/        the scripted scenarios and their references (tools/scenario.py): the dumped frames and,
+                        for the ones that record, every picture, the state and the sound
+tests/scenarios/levels/ a short scenario for each other level, with its dumped frames. They are run by name
+                        and not by default, and LEVELS.md has which one covers each level
 tests/pads/             the stand-in for Windows' XInput whose pads tools/check_pads.py scripts
 tests/video/            the checks of the video interface (build/tests/test_video.exe)
 xboxrecomp.txt          the version of xboxrecomp this project is built with
@@ -316,9 +367,16 @@ tools/console/          console-decomp (a git submodule): what every Xbox game s
 tools/conformance.py    runs xboxrecomp's oracle: the game's machine code and the C side by side
 tools/hand_functions.py lists the functions written by hand (src/game/) and wrapped (src/recomp_manual.c),
                         for the recompiler
-tools/verify_c.py       checks each function written by hand against the game's machine code
+tools/verify_c.py       checks functions' C, by hand or the decompiler's, against the game's machine code
 tools/scenario.py       plays the scenarios and compares their frames with the references
-tools/check_pads.py     checks which of the host's pads the game finds, and the match two of them play
+tools/check_pads.py     checks which of the host's pads the game finds, the match two of them play, and what
+                        the game reads from the pads a script plays
+tools/check_c_structure.py  checks that each function's C goes where its jumps go, by every way
+tools/function_runs.py  which functions the scenarios run, and what each one adds
+tools/record_frames.py  compares every picture of two runs, or of a run and its reference, and dumps chosen ones
+tools/record_state.py   compares the game's state at every picture of two runs, or of a run and its reference
+tools/record_sound.py   reads a run's recorded sound, compares it with another and saves it as a reference
+tools/picture_compare.py  compares the port's pictures with xemu's, part by part
 tools/make_test_saves.py  writes the hard disk of the save_name scenario: saves that overflow the profile name
 tools/find_classes.py   makes symbols/classes.json from the class descriptors the game registers
 tools/find_registries.py  makes symbols/registries.json from the game's object type registries

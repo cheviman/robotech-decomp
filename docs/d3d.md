@@ -182,7 +182,7 @@ video interface:
 |---|---|
 | `Direct3D_CreateDevice` | the guest's presentation parameters read field by field into the interface's mode; the host's window is the backend's |
 | `D3DDevice_Clear` | Xbox clear flags (target 0xF0, Z 0x01, stencil 0x02) translated; its rectangles cut to the viewport, as above, and cleared as a whole only when they are the whole target (a match of two players clears each half's depth) |
-| `D3DDevice_Swap` | presents, held to 60 frames a second (`ROBOTECH_FPS`); `ROBOTECH_D3D11_DUMP=<prefix>` writes the back buffer to BMPs (one in `ROBOTECH_D3D11_DUMP_EVERY`, 30 by default) |
+| `D3DDevice_Swap` | presents, held to 60 frames a second (`ROBOTECH_FPS`); `ROBOTECH_D3D11_DUMP=<prefix>` writes the back buffer to BMPs (one in `ROBOTECH_D3D11_DUMP_EVERY`, 30 by default, and the frames of `ROBOTECH_D3D11_DUMP_FRAMES=<frame>[-<frame>][,...]`) |
 | `D3DDevice_SetTexture` | the guest texture (a D3DPixelContainer: Data, Format, Size) mirrored by a host texture of the same format and size, remade if the game reuses the address and given back when the game destroys it; no texture is a white 1x1, as on the console, and the stage's `COLOROP` is sent again, which the layer's `SetTexture` changes |
 | `D3DTexture_LockRect` | marks the texture for upload before its next draw: the game writes the texels after the lock (Bink decodes every movie frame so) |
 | `D3DDevice_SetVertexShader` | an FVF to the interface; a vertex program (handle with bit 0 set) loaded at 0 and run from there, as below |

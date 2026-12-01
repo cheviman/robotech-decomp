@@ -1,9 +1,9 @@
 /**
  *    Name:        d3d11_bridge.c
  *    Description: the game's Direct3D 8 (the XDK's, statically linked into it) answered by the port
- *    Version:     0.4.0
+ *    Version:     0.6.0
  *    Created:     25-10-2026
- *    Modified:    29-11-2026
+ *    Modified:    01-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The XDK's Direct3D 8 is replaced at the API the game calls, not decompiled: each of the 77 entries
@@ -33,6 +33,8 @@
 
 #include "d3d11_bridge.h"
 #include "d3d_resources.h"
+#include "sound_mixer.h"
+#include "state_record.h"
 #include "vertex_program_hlsl.h"
 #include "video/video.h"
 
@@ -277,18 +279,80 @@ static void bridge_pick(const char *what)
     }
 }
 
+/* The frame about to be presented as a BMP of 24 bits, to free(); NULL when it cannot be read back. */
+static uint8_t *bridge_bmp(uint32_t *size)
+{
+    VideoImage image;
+    uint8_t *bmp, *line;
+    uint32_t row;
+    unsigned x, y;
+
+    if (!video_Screenshot(&image))
+        return NULL;
+    row = (image.width * 3 + 3) & ~3u;
+    *size = 54 + row * image.height;
+    bmp = (uint8_t *)calloc(1, *size);
+    if (bmp) {
+        bmp[0] = 'B'; bmp[1] = 'M';
+        memcpy(bmp + 2, size, 4);
+        bmp[10] = 54; bmp[14] = 40;
+        memcpy(bmp + 18, &image.width, 4);
+        memcpy(bmp + 22, &image.height, 4);
+        bmp[26] = 1; bmp[28] = 24;
+        /* R, G, B, A rows, written bottom-up as BGR. */
+        for (line = bmp + 54, y = image.height; y-- > 0; line += row) {
+            const uint8_t *p = image.pixels + (size_t)y * image.pitch;
+            for (x = 0; x < image.width; x++) {
+                line[x * 3 + 0] = p[x * 4 + 2];
+                line[x * 3 + 1] = p[x * 4 + 1];
+                line[x * 3 + 2] = p[x * 4 + 0];
+            }
+        }
+    }
+    free(image.pixels);
+    return bmp;
+}
+
+/* Whether ROBOTECH_D3D11_DUMP_FRAMES names this frame. What is not a frame in it ends the game with
+ * exit code 2. */
+static int dump_asked(void)
+{
+    static const char *list = (const char *)-1;
+    const char *at;
+
+    if (list == (const char *)-1)
+        list = getenv("ROBOTECH_D3D11_DUMP_FRAMES");
+    for (at = list; at && *at; at += strcspn(at, ","), at += *at == ',') {
+        unsigned first, last;
+        int found = sscanf(at, "%u-%u", &first, &last);
+
+        if (found < 1) {
+            fprintf(stderr, "[D3D11] ROBOTECH_D3D11_DUMP_FRAMES: not a frame: %.60s\n", at);
+            fflush(stderr);
+            exit(2);
+        }
+        if (s_frame == first || (found == 2 && s_frame >= first && s_frame <= last))
+            return 1;
+    }
+    return 0;
+}
+
 /* Write the back buffer about to be presented to <prefix>NNNNN.bmp: what the
  * bridge drew, checkable without looking at the window.
  * ROBOTECH_D3D11_DUMP=<prefix> turns it on, ROBOTECH_D3D11_DUMP_EVERY=<n>
- * keeps one present in n (30 by default). */
+ * keeps one present in n (30 by default), and
+ * ROBOTECH_D3D11_DUMP_FRAMES=<frame>[-<frame>][,...] those frames too.
+ * With ROBOTECH_RECORD_PICTURES the same bytes of every frame are hashed
+ * (state_record.c). */
 static void bridge_dump(void)
 {
     static const char *prefix = (const char *)-1;
-    static unsigned every, n;
-    VideoImage image;
+    static unsigned every;
+    uint32_t size = 0;
+    uint8_t *bmp;
     char path[512];
+    int dumped;
     FILE *f;
-    unsigned x, y;
 
     if (prefix == (const char *)-1) {
         const char *e = getenv("ROBOTECH_D3D11_DUMP_EVERY");
@@ -297,72 +361,121 @@ static void bridge_dump(void)
         if (!every)
             every = 1;
     }
-    if (!prefix || n++ % every)
+    dumped = prefix && (!(s_frame % every) || dump_asked());
+    if (!dumped && !record_PicturesOn())
         return;
-    if (!video_Screenshot(&image))
-        return;
-    {
-        uint32_t row = (image.width * 3 + 3) & ~3u, size = 54 + row * image.height;
-        uint8_t hdr[54], *line = (uint8_t *)calloc(1, row);
-
-        snprintf(path, sizeof path, "%s%05u.bmp", prefix, n - 1);   /* the frame's number */
+    bmp = bridge_bmp(&size);
+    record_Picture(s_frame, bmp, size);
+    if (dumped && bmp) {
+        snprintf(path, sizeof path, "%s%05u.bmp", prefix, s_frame);
         f = fopen(path, "wb");
-        if (f && line) {
-            memset(hdr, 0, sizeof hdr);
-            hdr[0] = 'B'; hdr[1] = 'M';
-            memcpy(hdr + 2, &size, 4);
-            hdr[10] = 54; hdr[14] = 40;
-            memcpy(hdr + 18, &image.width, 4);
-            memcpy(hdr + 22, &image.height, 4);
-            hdr[26] = 1; hdr[28] = 24;
-            fwrite(hdr, 1, sizeof hdr, f);
-            /* R, G, B, A rows, written bottom-up as BGR. */
-            for (y = image.height; y-- > 0; ) {
-                const uint8_t *p = image.pixels + (size_t)y * image.pitch;
-                for (x = 0; x < image.width; x++) {
-                    line[x * 3 + 0] = p[x * 4 + 2];
-                    line[x * 3 + 1] = p[x * 4 + 1];
-                    line[x * 3 + 2] = p[x * 4 + 0];
-                }
-                fwrite(line, 1, row, f);
-            }
-        }
-        if (f)
+        if (f) {
+            fwrite(bmp, 1, size, f);
             fclose(f);
-        free(line);
+        }
     }
-    free(image.pixels);
+    free(bmp);
 }
 
-/* ROBOTECH_WATCH=<address>[,<address>...]: the 32-bit word of the game's
- * memory at each address (hexadecimal), logged on the frames it changes, for
- * finding what a press or a screen sets. */
+/* ROBOTECH_WATCH=<address>[><offset>...][,...]: a 32-bit word of the game's memory, logged on the frames it
+ * changes, for finding what a press or a screen sets and for what a scenario expects (tools/scenario.py).
+ * All in hexadecimal: 1E6834 is the word at that address, and 1EA638>A4 the one 0xA4 past where the word
+ * at 1EA638 points. While a pointer on the way is none of the game's memory the word is "none". One that
+ * cannot be read, or more than there is room for, ends the game with exit code 2. */
+#define WATCH_MAX       16
+#define WATCH_STEPS     4
+#define GAME_MEMORY     0x04000000u     /* the console's 64 MB, all of it mapped */
+
+static struct {
+    uint32_t at[WATCH_STEPS];           /* the address, and each offset after it */
+    int steps;
+    int there;                          /* whether its pointers were good the last time */
+    uint32_t last;
+} s_watch[WATCH_MAX];
+
+/* The word a path comes to: 0 while one of its pointers is none. */
+static int watch_read(int i, uint32_t *value)
+{
+    uint32_t va = s_watch[i].at[0];
+    int k;
+
+    for (k = 1; k < s_watch[i].steps; k++) {
+        va = guest32(va);
+        if (va < 0x10000u || va > GAME_MEMORY - 4u || s_watch[i].at[k] > GAME_MEMORY - 4u - va)
+            return 0;
+        va += s_watch[i].at[k];
+    }
+    *value = guest32(va);
+    return 1;
+}
+
+static void watch_log(int i)
+{
+    char path[16 * WATCH_STEPS];
+    int k, length = snprintf(path, sizeof path, "0x%08X", s_watch[i].at[0]);
+
+    for (k = 1; k < s_watch[i].steps; k++)
+        length += snprintf(path + length, sizeof path - length, ">%X", s_watch[i].at[k]);
+    if (s_watch[i].there)
+        fprintf(stderr, "[WATCH] frame %u %s = 0x%08X\n", s_frame, path, s_watch[i].last);
+    else
+        fprintf(stderr, "[WATCH] frame %u %s = none\n", s_frame, path);
+}
+
+/* One word of ROBOTECH_WATCH, an address and the offsets after it; 'text' goes on to what follows it. 0
+ * when it is not one. */
+static int watch_word(int i, const char **text)
+{
+    char *rest;
+
+    for (s_watch[i].steps = 0; s_watch[i].steps < WATCH_STEPS; ++*text) {
+        if (!strchr("0123456789ABCDEFabcdef", **text) || !**text)
+            return 0;
+        s_watch[i].at[s_watch[i].steps++] = strtoul(*text, &rest, 16);
+        *text = rest;
+        if (*rest != '>')
+            return 1;
+    }
+    return 0;
+}
+
+/* Reads ROBOTECH_WATCH: how many words it has. */
+static int watch_load(void)
+{
+    const char *e = getenv("ROBOTECH_WATCH"), *from;
+    int count = 0;
+
+    if (!e || !*e)
+        return 0;
+    for (;; e++) {
+        from = e;
+        if (count == WATCH_MAX || !watch_word(count, &e) || (*e && *e != ',')) {
+            fprintf(stderr, "[WATCH] %s: %.60s\n",
+                    count == WATCH_MAX ? "more words than there is room for" : "not a word to watch", from);
+            fflush(stderr);
+            exit(2);
+        }
+        count++;
+        if (!*e)
+            return count;
+    }
+}
+
 static void bridge_watch(void)
 {
     static int count = -1;
-    static uint32_t addr[16], last[16];
-    int i;
+    int i, first = count < 0;
 
-    if (count < 0) {
-        const char *e = getenv("ROBOTECH_WATCH");
-        count = 0;
-        while (e && *e && count < 16) {
-            char *end;
-            uint32_t a = strtoul(e, &end, 16);
-            if (end == e)
-                break;
-            addr[count] = a;
-            last[count] = guest32(a);
-            fprintf(stderr, "[WATCH] frame %u 0x%08X = 0x%08X\n", s_frame, a, last[count]);
-            count++;
-            e = *end == ',' ? end + 1 : end;
-        }
-    }
+    if (first)
+        count = watch_load();
     for (i = 0; i < count; i++) {
-        uint32_t v = guest32(addr[i]);
-        if (v != last[i]) {
-            fprintf(stderr, "[WATCH] frame %u 0x%08X = 0x%08X\n", s_frame, addr[i], v);
-            last[i] = v;
+        uint32_t value = 0;
+        int there = watch_read(i, &value);
+
+        if (first || there != s_watch[i].there || (there && value != s_watch[i].last)) {
+            s_watch[i].there = there;
+            s_watch[i].last = value;
+            watch_log(i);
         }
     }
 }
@@ -388,6 +501,7 @@ static void bridge_present(uint32_t flags)
     if (!video_Ready())
         return;
     bridge_dump();
+    record_State(s_frame);
     if (fps < 0.0) {
         const char *e = getenv("ROBOTECH_FPS");
         fps = e ? atof(e) : 60.0;
@@ -398,6 +512,7 @@ static void bridge_present(uint32_t flags)
     video_Present(flags);
     s_presents++;
     s_frame++;
+    mixer_Presented();
     {
         /* ROBOTECH_EXIT_FRAME=<n>: leave once frame n is presented, so a run
          * compared with another ends on the same frame (tools/scenario.py) */
@@ -409,6 +524,7 @@ static void bridge_present(uint32_t flags)
         if (exit_at > 0 && (long)s_frame >= exit_at) {
             fprintf(stderr, "[D3D11] frame %u presented: leaving (ROBOTECH_EXIT_FRAME)\n", s_frame);
             fflush(stderr);
+            record_End(s_frame);
             exit(0);        /* what is kept at exit (the WAV, the sound's counts) is closed */
         }
     }

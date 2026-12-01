@@ -2,7 +2,7 @@
  *    Name:        input_bridge.c
  *    Description: the game's pads and memory units answered on the host: the ten entries of XAPI's USB
  *                 side it calls, from the host's controllers and keyboard
- *    Version:     0.3.0
+ *    Version:     0.4.0
  *    Created:     25-10-2026
  *    Modified:    30-11-2026
  *    Author:      Sebastian Toyos
@@ -14,12 +14,18 @@
  *    which is always there; its handle is the port's number in a word of the port's own. No memory unit
  *    is ever present (PENDING, Saves: the saves go to the hard disk).
  *
- *    ROBOTECH_PAD_SCRIPT="<ms>:<button>[+<button>...][:<hold ms>],..." presses buttons on port 0 at times
- *    counted from the game's first read, for runs nobody plays: a b x y black white lt rt up down left
- *    right start back, 150 ms held by default. A time written f<n> is the n-th frame the game presents
- *    instead, its hold in frames too (9 by default): a press then lands on the same frame however long
- *    the loading took, which runs compared frame for frame need (tools/scenario.py). With a script port 0
- *    is the only pad, so that such a run is the same whatever is plugged into the machine.
+ *    ROBOTECH_PAD_SCRIPT="<ms>:[p<port>.]<control>[+<control>...][:<hold ms>],..." plays the pads at times
+ *    counted from the game's first read, for runs nobody plays. A control is a button (a b x y black white
+ *    lt rt up down left right start back lthumb rthumb), or a stick's axis and how far it goes in percent
+ *    (lx=-100 is the left stick all the way left, ly=100 all the way up; rx and ry the right one's), held
+ *    150 ms by default. The port is 0 to 3, 0 when there is none: f900:p1.a+ly=100:60 is the second pad's.
+ *    Where two steps move an axis at once, the one written last does. A time written f<n> is the n-th
+ *    frame the game presents instead, its hold in frames too (9 by default): a press then lands on the same
+ *    frame however long the loading took, which runs compared frame for frame need (tools/scenario.py).
+ *    With a script the pads are port 0's and the ports' it names, from the start, and only the script
+ *    plays them: the host's pads and keyboard are not read, so that such a run is the same whatever is
+ *    plugged into the machine and whoever types on it. A script with a step that is not one of these ends
+ *    the game at once, with exit code 2: a step left out would be a run that tries less than it says.
  *
  *    tools/check_pads.py checks which pads the game opens, on this file as it was built.
  */
@@ -49,7 +55,19 @@ extern ptrdiff_t g_xbox_mem_offset;
 /* the ports with a pad the game was last told of (XGetDevices, XGetDeviceChanges) */
 static uint32_t s_reported;
 
-static struct { DWORD at, hold; int frames; WORD buttons; BYTE analog[8]; } s_script[SCRIPT_MAX];
+/* A step of the script: what it holds on a port's pad, and when. */
+typedef struct {
+    DWORD at, hold;
+    int frames;                 /* both are frames, not milliseconds */
+    uint32_t port;
+    WORD buttons;
+    BYTE analog[8];
+    SHORT axis[4];              /* left x and y, right x and y */
+    uint32_t moved;             /* a bit for each axis it moves */
+} ScriptStep;
+
+static ScriptStep s_script[SCRIPT_MAX];
+static uint32_t s_script_ports; /* a bit for each port the script has a pad in */
 static int s_script_len = -1;
 static DWORD s_script_t0;
 
@@ -95,15 +113,17 @@ static int pad_there(uint32_t port)
     return xbox_InputGetState(port, &st) == ERROR_SUCCESS;
 }
 
-/* The ports with a pad: 0 always (the keyboard plays there), the others when the host has one and no
- * script plays. */
+/* The ports with a pad: the script's when one plays; else 0 always (the keyboard plays there), and the
+ * others when the host has one. */
 static uint32_t pads_present(void)
 {
     uint32_t mask = 1, port;
 
     if (s_script_len < 0)
         script_load();
-    for (port = 1; port < PORTS && !s_script_len; port++)
+    if (s_script_len)
+        return s_script_ports;
+    for (port = 1; port < PORTS; port++)
         if (pad_there(port))
             mask |= 1u << port;
     return mask;
@@ -206,76 +226,133 @@ void input_XUnmountMU(void)
     ret(ERROR_INVALID_DRIVE, 2);
 }
 
-static void script_load(void)
+/* A control of a step, "a" or "ly=-50": 0 when it is none. */
+static int script_control(ScriptStep *step, const char *word)
 {
     static const struct { const char *name; WORD bit; int analog; } names[] = {
         { "up", 0x0001, -1 }, { "down", 0x0002, -1 }, { "left", 0x0004, -1 }, { "right", 0x0008, -1 },
-        { "start", 0x0010, -1 }, { "back", 0x0020, -1 },
+        { "start", 0x0010, -1 }, { "back", 0x0020, -1 }, { "lthumb", 0x0040, -1 }, { "rthumb", 0x0080, -1 },
         { "a", 0, 0 }, { "b", 0, 1 }, { "x", 0, 2 }, { "y", 0, 3 },
         { "black", 0, 4 }, { "white", 0, 5 }, { "lt", 0, 6 }, { "rt", 0, 7 },
     };
+    static const char axes[4][4] = { "lx=", "ly=", "rx=", "ry=" };
+    size_t k;
+
+    for (k = 0; k < sizeof names / sizeof names[0]; k++)
+        if (!strcmp(word, names[k].name)) {
+            if (names[k].analog < 0)
+                step->buttons |= names[k].bit;
+            else
+                step->analog[names[k].analog] = 0xFF;
+            return 1;
+        }
+    for (k = 0; k < 4; k++)
+        if (!strncmp(word, axes[k], 3)) {
+            char *rest;
+            long percent = strtol(word + 3, &rest, 10);
+
+            if (rest == word + 3 || *rest || percent < -100 || percent > 100)
+                return 0;
+            step->axis[k] = (SHORT)(percent * (percent < 0 ? 32768 : 32767) / 100);
+            step->moved |= 1u << k;
+            return 1;
+        }
+    return 0;
+}
+
+/* A number of a step, up to what follows it: 0 when there is none. */
+static int script_number(char **text, DWORD *value)
+{
+    char *rest;
+
+    if (**text < '0' || **text > '9')
+        return 0;
+    *value = (DWORD)strtoul(*text, &rest, 10);
+    *text = rest;
+    return 1;
+}
+
+/* A step as the script writes it, cut up as it is read: 0 when it is not one. */
+static int script_step(ScriptStep *step, char *text)
+{
+    char *control, *next;
+
+    memset(step, 0, sizeof *step);
+    step->frames = *text == 'f';
+    text += step->frames;
+    if (!script_number(&text, &step->at) || *text++ != ':')
+        return 0;
+    control = text;
+    step->hold = step->frames ? 9 : 150;
+    text = strchr(text, ':');
+    if (text) {
+        *text++ = 0;
+        if (!script_number(&text, &step->hold) || *text)
+            return 0;
+    }
+    if (control[0] == 'p' && control[1] >= '0' && control[1] < '0' + PORTS && control[2] == '.') {
+        step->port = (uint32_t)(control[1] - '0');
+        control += 3;
+    }
+    for (; control; control = next) {
+        next = strchr(control, '+');
+        if (next)
+            *next++ = 0;
+        if (!script_control(step, control))
+            return 0;
+    }
+    return 1;
+}
+
+static void script_load(void)
+{
     const char *spec = getenv("ROBOTECH_PAD_SCRIPT");
     char *buf, *entry, *ctx = NULL;
+    char shown[80];
 
     s_script_len = 0;
     if (!spec || !*spec)
         return;
+    s_script_ports = 1;
     buf = _strdup(spec);
-    for (entry = strtok_s(buf, ",", &ctx); entry && s_script_len < SCRIPT_MAX;
-         entry = strtok_s(NULL, ",", &ctx)) {
-        char *colon = strchr(entry, ':'), *btn, *hold, *plus;
-        size_t k;
-
-        if (!colon)
-            continue;
-        memset(&s_script[s_script_len], 0, sizeof s_script[0]);
-        s_script[s_script_len].frames = entry[0] == 'f';
-        s_script[s_script_len].at = (DWORD)strtoul(entry + s_script[s_script_len].frames, NULL, 10);
-        btn = colon + 1;
-        hold = strchr(btn, ':');
-        s_script[s_script_len].hold = hold ? (DWORD)strtoul(hold + 1, NULL, 10)
-                                           : (s_script[s_script_len].frames ? 9 : 150);
-        if (hold)
-            *hold = 0;
-        for (; btn && *btn; btn = plus ? plus + 1 : NULL) {
-            plus = strchr(btn, '+');
-            if (plus)
-                *plus = 0;
-            for (k = 0; k < sizeof names / sizeof names[0]; k++)
-                if (!strcmp(btn, names[k].name)) {
-                    if (names[k].analog < 0)
-                        s_script[s_script_len].buttons |= names[k].bit;
-                    else
-                        s_script[s_script_len].analog[names[k].analog] = 0xFF;
-                }
+    for (entry = strtok_s(buf, ",", &ctx); entry; entry = strtok_s(NULL, ",", &ctx)) {
+        snprintf(shown, sizeof shown, "%s", entry);
+        if (s_script_len == SCRIPT_MAX || !script_step(&s_script[s_script_len], entry)) {
+            fprintf(stderr, "[INPUT] pad script: %s: %s\n",
+                    s_script_len == SCRIPT_MAX ? "more steps than there is room for" : "not a step", shown);
+            fflush(stderr);
+            ExitProcess(2);
         }
-        s_script_len++;
+        s_script_ports |= 1u << s_script[s_script_len++].port;
     }
     free(buf);
-    fprintf(stderr, "[INPUT] pad script: %d step(s)\n", s_script_len);
+    fprintf(stderr, "[INPUT] pad script: %d step(s), pads in ports 0x%X\n", s_script_len, s_script_ports);
 }
 
-static void script_apply(XBOX_GAMEPAD *pad)
+/* What the script holds on a port's pad now. */
+static void script_apply(uint32_t port, XBOX_GAMEPAD *pad)
 {
+    SHORT *const axes[4] = { &pad->sThumbLX, &pad->sThumbLY, &pad->sThumbRX, &pad->sThumbRY };
     DWORD t, frame, now;
     int i, k;
 
-    if (s_script_len < 0)
-        script_load();
-    if (!s_script_len)
-        return;
     if (!s_script_t0)
         s_script_t0 = GetTickCount();
     t = GetTickCount() - s_script_t0;
     frame = d3d11_FrameCount();
     for (i = 0; i < s_script_len; i++) {
-        now = s_script[i].frames ? frame : t;
-        if (now >= s_script[i].at && now < s_script[i].at + s_script[i].hold) {
-            pad->wButtons |= s_script[i].buttons;
-            for (k = 0; k < 8; k++)
-                if (s_script[i].analog[k])
-                    pad->bAnalogButtons[k] = s_script[i].analog[k];
-        }
+        const ScriptStep *step = &s_script[i];
+
+        now = step->frames ? frame : t;
+        if (step->port != port || now < step->at || now - step->at >= step->hold)
+            continue;
+        pad->wButtons |= step->buttons;
+        for (k = 0; k < 8; k++)
+            if (step->analog[k])
+                pad->bAnalogButtons[k] = step->analog[k];
+        for (k = 0; k < 4; k++)
+            if (step->moved >> k & 1)
+                *axes[k] = step->axis[k];
     }
 }
 
@@ -291,9 +368,12 @@ void input_XInputGetState(void)
     uint8_t *dst;
 
     memset(&st, 0, sizeof st);
-    xbox_InputGetState(port, &st);
-    if (port == 0)
-        script_apply(&st.Gamepad);
+    if (s_script_len < 0)
+        script_load();
+    if (s_script_len)
+        script_apply(port, &st.Gamepad);
+    else
+        xbox_InputGetState(port, &st);
     if (memcmp(&st.Gamepad, &last[port], sizeof st.Gamepad)) {
         last[port] = st.Gamepad;
         packet[port]++;
