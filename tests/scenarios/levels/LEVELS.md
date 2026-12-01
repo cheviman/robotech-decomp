@@ -4,10 +4,10 @@ The game's 57 levels, from its own tables: 46 of the story, 3 of the training an
 executable's Levels has 75 rows; the other 18 are hidden in the menu (their flag 4) and none has a level
 file of its own on the disc: four name m501 or m502, which are not there, three none, three `cmdline`,
 `filler` and `demo`, and eight, after each arena, m101.
-A scenario here loads its level and starts its play, for some seconds: none of them plays a mission. Its
+A level's scenario here loads it and starts its play, for some seconds: none of them plays a mission. Its
 reference is the port's own and says that nothing changed, not that it is as the original. The ones of
 `tests/scenarios/` are from before, and are the default run's; run one of these by its name
-(`py -3.14 tools/scenario.py levels/m102`).
+(`py -3.14 tools/scenario.py levels/m102`). Two more, after the table, lose a mission.
 
 In the menu: the chapter (R goes on to the next), the presses to its picture, and X for the second of a
 picture's two missions. With the code WEWILLWIN every story level can be chosen from the start; without
@@ -33,13 +33,13 @@ reached by playing the first one through.
 | 18 | m801 | Call to Arms | chapter 3: right | m602 | `levels/m801` |
 | 19 | m802 | Power Struggle | chapter 3: right, X | m801 | `levels/m802` |
 | 20 | m901 | Cat Scan | chapter 3: left | m702 | `levels/m901` |
-| 21 | m902 | Trial By Fire | chapter 3: left, X | m901 | `levels/m902`, no reference yet |
+| 21 | m902 | Trial By Fire | chapter 3: left, X | m901 | `levels/m902` |
 | 22 | m1001 | Hostage Crisis | chapter 3: down | m702 | `levels/m1001` |
 | 23 | m1002 | Daring Rescue | chapter 3: down, X | m1001 | `levels/m1002` |
 | 24 | m1101 | Party Crashers | chapter 3: down, right | m802 | `levels/m1101` |
 | 25 | m1102 | The Road to Ruin | chapter 3: down, right, X | m1101 | `levels/m1102` |
 | 26 | m1201 | Deadly Storm | chapter 3: down, left | m902 and m1002 | `levels/m1201` |
-| 27 | m1202 | Graveyard | chapter 3: down, left, X | m1201 | `levels/m1202`, no reference yet |
+| 27 | m1202 | Graveyard | chapter 3: down, left, X | m1201 | `levels/m1202` |
 | 28 | m1301 | Little Mesa Massacre | chapter 3: up | m1002 and m1102 | `levels/m1301` |
 | 29 | m1302 | The Enemy Within | chapter 3: up, X | the rest of its chapter | `levels/m1302` |
 | 30 | m1401 | Goodbye Graystone | chapter 4 | m1302 | `goodbye_graystone` |
@@ -68,13 +68,32 @@ reached by playing the first one through.
 | 59 | v1302 | TRAIN DEPOT | Versus Mode, with two pads | open | `levels/v1302` |
 | 61 | v602 | FLOOD CITY | Versus Mode, with two pads: right | a rank of award 4 | `levels/v602` |
 | 63 | v103 | BURSTING POINT | Versus Mode, with two pads: left | m1101 won, with award 17's count | `levels/v103` |
-| 65 | v1202 | GRAVEYARD | Versus Mode, with two pads: down | m1202 won with the second Veritech choice | `levels/v1202`, no reference yet |
+| 65 | v1202 | GRAVEYARD | Versus Mode, with two pads: down | m1202 won with the second Veritech choice | `levels/v1202` |
 | 67 | v202 | GRAYSTONE | Versus Mode, with two pads: down, right | m2002 won | `levels/v202` |
 | 69 | v1802 | FACTORY | Versus Mode, with two pads: down, left | awards 6, 7 and 8 at their top rank | `levels/v1802` |
 | 71 | v1601 | DEBRIS FIELD | Versus Mode, with two pads: up | award 2 at its top rank | `levels/v1601` |
 | 73 | v2402 | CITY IN SPACE | Versus Mode, with two pads: up, right | m1802 won, with award 12 at its top rank | `levels/v2402` |
 
-With a reference: story 44 of 46, training 3 of 3, versus 7 of 8.
-m902, m1202 and v1202 load and are played for some seconds, and each one's two runs have the same frames,
-but they get no reference while the port skips fmod's entry at 0x0014ABC8 in them: it would be of frames
-drawn with that fault. Until then scenario.py ends them with "no reference yet".
+With a reference: story 46 of 46, training 3 of 3, versus 8 of 8.
+That is 57 of the 57. Each reference of this folder says in its first lines which executable it is from.
+
+Those of m902, m1202 and v1202 are from a later build (a4d29324) than those of this folder's other 47 levels
+(a967a3e7). It has the two entries of fmod's table that no function started at (`src/crt_math.c`). On a967a3e7,
+of all the levels, only these three skipped one of them, 0x0014ABC8: 449, 419 and 1,018 times a run. None of
+their runs on a4d29324, two each, skips a call. Between the two builds, 6 of m902's 41 frames change (dark
+streaks go away on the left, and others, mostly rust-coloured, appear on the right), none of m1202's 41, and
+2 of v1202's 46, three pixels in all. None of them was set against the original.
+
+## A mission lost
+
+Two more scenarios lose m301 (Special Delivery): nothing is pressed once its play starts, and one of the
+two Sea Sergeants it has to protect is destroyed. Each takes one choice of the failure screen. They are no
+level of their own, so neither the table nor its counts have them. Run each by its name too
+(`py -3.14 tools/scenario.py levels/m301_lost_quit`). Each takes nearly three minutes, so neither is in the
+default run. Their references are the port's own as well, of one frame in 60, with neither the state nor
+the sound.
+
+| Scenario | What it takes of the failure screen | Reference |
+|---|---|---|
+| `levels/m301_lost_restart` | RESTART MISSION: the same level is loaded again, and played for some seconds | 162 frames |
+| `levels/m301_lost_quit` | QUIT: the game goes back to the Story Mode's choice of missions | 156 frames |

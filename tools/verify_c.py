@@ -2,7 +2,7 @@
 Name:        verify_c.py
 Description: checks functions' C, written by hand or by the decompiler, against the game's own machine code, with
              xboxrecomp's conformance harness
-Version:     0.7.0
+Version:     0.9.0
 Created:     25-10-2026
 Modified:    01-12-2026
 Author:      Sebastian Toyos
@@ -32,6 +32,12 @@ itself. What the original happens to leave in another register is not its
 result. The two run on different stacks, so two addresses in them are the
 same when the place in the stack is.
 
+The C is compiled as in the game: in the toolkit's harness eax is a macro of
+g_eax, for its own recompiled code, and a local of the decompiled C's with that
+name became one called g_eax, which hid the register. So what a call handed back
+was lost in 1,039 functions, and the check could tell a difference that is not
+there or let by one that is. Now the registers' names are no macros there.
+
 A function written by hand is checked when it is cdecl, hands eax or nothing
 back, and its original calls nothing that is not written by hand too (read
 from its machine code). One of the decompiler's is checked when it takes no
@@ -42,9 +48,10 @@ into itself, which get more functions past their first pointer.
 
 **A vector is not compared** when the original faults with it (it is not one
 that it can be called with), or when the C calls code that is not in the
-harness (recompiled, the kernel's, or written by hand when the decompiler's is
-checked): each of those functions stops the vector there, by its name. So
-they are not taken for the C's faults. Neither is a pass: each function's
+harness (recompiled, or the kernel's): each of those functions stops the vector
+there, by its name. So they are not taken for the C's faults. The functions
+written by hand are in the harness with the decompiler's, which call them: what
+is compared is then both. Neither is a pass: each function's
 counts are in results_hand.tsv and results_decompiled.tsv (analysis/verify_c/).
 The functions with no vector compared are counted, and told by name for the
 ones written by hand. A vector alike says little when its values mean
@@ -486,8 +493,9 @@ def handed_back(entry):
     return gives | (1 << KINDS.index("st0") if "x87_push(" in entry else 0)
 
 
-def build(conf, vcvars, includes):
-    """The harness, with a function that stops the vector for each one that it calls and does not have. A
+def build(conf, vcvars, includes, others):
+    """The harness, with the C in others (each file by itself, as their own names may be the same) and
+    with a function that stops the vector for each one that it calls and does not have. A
     first link tells which they are: so nothing is left for the second to find missing, which would be
     called at no address. Returns their names."""
     def run(what, *args):
@@ -497,13 +505,18 @@ def build(conf, vcvars, includes):
         return done.stdout + done.stderr
 
     run("the harness's build", "/c /W3 /EHa", includes, "xbe_harness.c")
-    said = run("the harness's first link", "xbe_harness.obj /Fexbe_harness_first.exe /link /FORCE:UNRESOLVED")
+    objects = ["xbe_harness.obj"]
+    for number, path in enumerate(others):
+        objects.append("other_%d.obj" % number)
+        run("the build of " + path, "/c /W3 /EHa", includes, '"%s"' % path, "/Fo" + objects[-1])
+    objects = " ".join(objects)
+    said = run("the harness's first link", objects, "/Fexbe_harness_first.exe /link /FORCE:UNRESOLVED")
     os.remove(os.path.join(WORK, "xbe_harness_first.exe"))
     missing = sorted({m.group(1) for m in re.finditer(r"LNK20(?:01|19)\b[^\n]*?\b_(\w+)", said)})
     with open(os.path.join(WORK, "xbe_outside.c"), "w", encoding="utf-8") as file:
         file.write("void verify_outside(const char *name);\n")
         file.writelines('void %s(void) { verify_outside("%s"); }\n' % (name, name) for name in missing)
-    run("the harness's link", "/W3 xbe_outside.c xbe_harness.obj /Fexbe_harness.exe")
+    run("the harness's link", "/W3 xbe_outside.c", objects, "/Fexbe_harness.exe")
     return missing
 
 
@@ -717,8 +730,10 @@ def main():
     names = [checked[va][0][:-len("_entry")] for va in order]
     lifted = [(va, checked[va][0], "void lifted_%08X(void) { %s(); }" % (va, checked[va][0])) for va in order]
     files = sorted({f[1] for f in funcs.values()})
-    lifted[0] = (lifted[0][0], lifted[0][1], "".join('#include "%s"\n' % path.replace("\\", "/")
-                                                     for path in files + [GLUE]) + lifted[0][2])
+    lifted[0] = (lifted[0][0], lifted[0][1],
+                 "".join("#undef %s\n" % name for name in REGISTERS + ("esp",))     # no macros in the C
+                 + "".join('#include "%s"\n' % path.replace("\\", "/") for path in files + [GLUE])
+                 + lifted[0][2])
     os.makedirs(WORK, exist_ok=True)
     for old in ("xbe_harness.exe", "xbe_harness.obj", "xbe_outside.obj"):
         if os.path.exists(os.path.join(WORK, old)):
@@ -728,10 +743,14 @@ def main():
         file.write(own_run(every_result(apart_scratch(only_its_own_memory(
             map_uninitialised(harness, sections)))),
                            [checked[va][2] for va in order], MORE if args.decompiled else ()))
+    by_hand = []
+    if args.decompiled:
+        by_hand = sorted({os.path.join(REPO, f[1]) for f in hand_functions.hand_functions()[0].values()}
+                         - {GLUE})          # the harness has that one
     missing = build(conf, vcvars, " ".join('/I"%s"' % folder for folder in (
         os.path.join(TOOLKIT, "templates", "runtime"), os.path.join(REPO, "src", "game"),
         os.path.join(REPO, "src", "recomp", "gen"),         # symbols.h
-        os.path.join(REPO, "src", "decompiled"))))          # decompiled.h, x86.h
+        os.path.join(REPO, "src", "decompiled"))), by_hand)     # decompiled.h, x86.h
     print("%d functions that they call are not in the harness (analysis/verify_c/xbe_outside.c)" % len(missing))
 
     harness = Harness()

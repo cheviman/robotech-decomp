@@ -26,7 +26,7 @@ decide ("To decide", below).
 
 | | Condition | Today |
 |---|---|---|
-| a | Every scenario the same in state, picture and sound | No. **The port repeats itself exactly**: every picture, the state and the sound, in fourteen scenarios. **Against xemu**, the state is the same to the bit, in all that was compared, in seven of nine, and in the other two there are records on one side only; the pictures are within limits still provisional, but the water is different in three levels, plainly in one; the sound is not compared. They still play little: three fight, and none ends a mission. 54 of the 57 levels have a reference, 47 of them of some dumped frames alone; the other three skip a call of `fmod`'s |
+| a | Every scenario the same in state, picture and sound | No. **The port repeats itself exactly**: every picture, the state and the sound, in fourteen scenarios. **Against xemu**, the state is the same to the bit, in all that was compared, in seven of nine, and in the other two there are records on one side only; the pictures are within limits still provisional, but the water is different in three levels, plainly in one; the sound is not compared. They still play little: three fight, two lose a mission (by its dumped frames alone) and none wins one. The 57 levels have a reference, 50 of them of some dumped frames alone |
 | b | The structure check at 0 | **Yes** (1-12-2026): `tools/check_c_structure.py`, 0 problems in the 4,424 functions, with the final sources of round 2. What it does not see is in "(b)", below |
 | c | Nothing read from the original's image | No. `default.xbe` is loaded at the start; 168 of the game's 4,657 functions (by the audit's count), the CRT, Bink and part of XAPI run recompiled; 30 switches go by addresses of the original's code |
 | d | The assets loaded by name | No. The game loads none of the files `tools/assets` extracts |
@@ -97,18 +97,23 @@ the one to hold to is for Sebas to say.
      functions, and 3,112 with combat.
    - **Structure**: not set up before; 4,424 of 4,424 functions checked, with 0 problems.
    - **Against xemu** (the pictures were compared before, and the state was not): see "(a)".
-   - **Levels**: 54 of the 57 have a reference (before, 7): 44 of the 46 of the story, the 3 of the training and
-     7 of the 8 arenas. The 47 new ones are short: they load a level and start its play, with 6 or 7 dumped
-     frames of play each and no picture, state or sound recorded. Each ran twice on the final build, with the
-     same frames, one in 60 of the pictures; two frames of play of each were looked at. m902, m1202 and v1202
-     also came out the same twice and have none, for the skipped call of `fmod`'s.
+   - **Levels**: 54 of the 57 had a reference when the round was closed (before, 7), and **all 57 have one
+     since then** (1-12-2026, 19:03): the 46 of the story, the 3 of the training and the 8 arenas. The 50 new
+     ones are short: they load a level and start its play, with 6 or 7 dumped frames of play each and no
+     picture, state or sound recorded. Each ran twice with the same frames, one in 60 of the pictures, and
+     some of each were looked at. The last three, m902, m1202 and v1202, waited for `fmod`'s skipped call
+     (below), and theirs are of the build with it put right (a4d29324); the others' are of a967a3e7.
    - **Left when the round was closed** (1-12-2026, 17:45):
-     - **A mission's end.** Three missions left alone were lost (m301, m2101 and m1501), in one run each, with no
-       reference; none was won. Two scenarios of m301 lost are drafted, RESTART and QUIT, each to be run twice
-       on a967a3e7, and one that has to fail. RESTART's first run met its 16 `expect` lines, and the level is
-       played again after it; the local worker's server came up as it ran or just after. Nothing is saved
-       until the pairs are the same and their pictures are looked at (`build/ronda2/levels/lost/`).
-     - `rebel_revenge`, `goodbye_graystone`, `besieged` and `training`, run once more among the levels'.
+     - **A mission's end.** Three missions left alone were lost (m301, m2101 and m1501); none was won. **Since
+       then, m301's loss has two scenarios** with their references (`levels/m301_lost_restart` and
+       `levels/m301_lost_quit`): each ran twice on a967a3e7 with the same frames (162 and 156) and the same
+       changes of the words watched (77 and 40), and their pictures were looked at: Mission Failed, and then
+       the level played again, or Story Mode. The run that has to fail did, in its four lines alone. The
+       local worker's server came up as RESTART's first run went, or just after. On a4d29324
+       each ran once, as its reference, with no call skipped. Left: their state and sound recorded, and a
+       mission won.
+     - `rebel_revenge`, `goodbye_graystone`, `besieged` and `training` ran once more on a967a3e7, as their
+       references.
      - xemu's sound, pause, the other screens as scenarios, and someone listening to the game.
 
      Where each is and how to go on is in its own notes, not in git (`build/ronda2/levels/notes.md`,
@@ -194,12 +199,12 @@ pads (`src/input_bridge.c` has its form).
 **What they reach.** In the eleven scenarios there were, player 1 fires nothing, in any picture (checked by the
 recorded state, 1-12-2026): they press only A in play, which is the boost, and five of them said otherwise till
 then. The three of combat fire, hit and kill. The eleven last 471 seconds in all, 60 at the longest, and the
-three of combat 220. The table counts the levels' 47 references too (`tests/scenarios/levels/`), which load a level and play it for
+three of combat 220. The table counts the levels' 50 references too (`tests/scenarios/levels/`), which load a level and play it for
 some seconds; the default run leaves them out, and they are run by their name.
 | | Reached | Not |
 |---|---|---|
-| Story levels (46) | 44 loaded, 0 finished (three lost, in trials) | 2 with no reference (m902, m1202: `fmod`) |
-| Training (3), versus (8) | 3, 7 loaded | 0, 1 with no reference (v1202: `fmod`); no match ended |
+| Story levels (46) | 46 loaded, 0 won; three lost, and m301's loss has references | None won |
+| Training (3), versus (8) | 3, 8 loaded | No match ended |
 | Veritechs (16), designs (11) | 2, 2 | 14, 9 |
 | Screens (36) | about 17 | pause, options, a mission's end, versus, awards, credits... |
 | Codes (12), difficulties, movies (20) | 1, the default, 0 | 11, the others, 20 |
@@ -309,18 +314,19 @@ some seconds; the default run leaves them out, and they are run by their name.
     the same day both were at 1.25**: this file said that they had not been run again. Why the first two came
     out apart is not known, and today's build has not been set against xemu in them.
 - **A part of what the decompiler writes is checked against the machine code** (`verify_c.py --decompiled`,
-  0.7.0, 1-12-2026, on round 2's final sources, 5.6 minutes). Of the 4,424 functions it takes 2,908: 1,515 take
-  a register, and one reads past the 12 arguments it is handed. 18,022 vectors are compared, 40 of them
-  different. Its vectors are made up, so **alike says that the two do the same with those values, and not that
-  the C is right with the game's**: 39 of the functions alike have one vector compared, and 272 have 2 to 4.
-  (old 525-529)
-  - **1,616 are the same** in every vector compared: what the entry hands back, the arguments' memory and all
-    the memory that the XBE is in. 44 of them also have vectors that stop outside.
-  - **No C faults, ends the harness or hangs**, and no vector is left as not known. The 186 that faulted before
-    call code that the harness has not, and each now has vectors that stop there, told by its name: 162 have
-    no other vector compared, and 24 are the same in theirs. In 112 the first is `vcObjectRelease`, written
-    by hand, so **the ones by hand in the harness too would compare more**. S-M.
-  - **9 differ**:
+  0.9.0, 1-12-2026, 6.3 minutes), with the functions by hand that it calls. **0.7.0's numbers (1,616 the same,
+  9 different), in round 2's commit, were not to be trusted**: in the harness eax was a macro of g_eax, for the
+  toolkit's own code, and a local of the decompiled C's with that name hid the register. What a call handed
+  back was lost in 1,039 functions, so a difference could be told that is not there, or one that is be let
+  by. The game's build has no such macro. It came up with 0.8.0, which put the ones by hand in the harness:
+  `AIRandomDelayBySkill` gave 412 where the original gives 523, and with no macros it is the same.
+  Of the 4,424 functions it takes 2,908: 1,515 take a register, and one reads past the 12 arguments it is
+  handed. 20,525 vectors are compared, 91 of them different. Its vectors are made up, so **alike says that the
+  two do the same with those values, and not that the C is right with the game's**: 40 of the functions
+  alike have one vector compared, and 288 have 2 to 4. (old 525-529)
+  - **1,766 are the same** in every vector compared: what the entry hands back, the arguments' memory and all
+    the memory that the XBE is in. 29 of them also have vectors that stop outside.
+  - **14 differ.** 9 are the ones of 0.7.0:
     - 7 in an eax that they leave with the x87's status word: its low half is the status (`x87_status` in the
       C), whose exception flags the C leaves at 0, and the high half can be an address in the stack
       (`LevelClampObjectToBounds`, `MissionMenuScreenElementUpdate`, `SphereSweepIntersect`,
@@ -328,20 +334,34 @@ some seconds; the default run leaves them out, and they are run by their name.
       `DrawGridRegionIndexedFans`). Of their 187 direct calls, 137 write eax before they use it and **none was
       found to use it**; the other 50 come to a return or a branch first, and were not followed. One of the
       seven has no direct call. So no effect is known, and it is not shown that there is none. S.
-    - **2 are real, by the last bit of a double in the first of each** (the others were not measured): `MatrixGetForwardHeading` and `MatrixGetBasisHeading`
-      multiply an angle that the x87 still has in 64 bits, and the C has it rounded to 53 (`atan2`). What
-      it changes in the game was not looked at. S.
-  - With no vector compared: 220 (the C stops at code outside in some) and 1,063 (the original cannot be called
-    with any). 348 vectors were left, after three ends of the harness in their function. Left: the 1,515
-    that take registers, vectors made from what the game hands each function, and the code outside. M-L.
-  - **The check itself was wrong in what it told**: it compared eax of every function, handed four arguments
-    alone, told three differences of each at most, let one side start from what the other had written outside
-    the XBE's sections (which made `VersusSetupScreenReadPad` differ: its fifth argument was not why), and
-    let a function write or read the harness's own variables. It also took any memory in use where the
-    XBE goes for its own: with memory of someone else's put there, the harness of before went on and the one of
-    now refuses it. **30 runs of the ones written by hand are alike**, 209 vectors and 0 different, and it
-    tells each of 29 faults put in the C in its own function, by what they change. Two of six functions show
-    a change of the fifth argument, and the other four show nothing with these vectors.
+    - **2 are real, by the last bit of a double in the first of each** (the others were not measured):
+      `MatrixGetForwardHeading` and `MatrixGetBasisHeading` multiply an angle that the x87 still has in 64
+      bits, and the C has it rounded to 53 (`atan2`). What it changes in the game was not looked at. S.
+    - 5 in an ecx or edx that the entry hands back and a function by hand leaves as it was. In the C, none of
+      the seven calls of `RandomSpreadRange` uses its ecx: six write it first, and one hands it to another
+      call of it. `FileReadTriples`, `FileReadU32Block`, `BoxTransform` and `PadSetVibration` hand
+      theirs on in a few calls, which were not followed. **Not explained.** S.
+  - **10 fault in the C and not in the original**: `gcComponent_Load`, and the loads or reloads of
+    `vcMultiSubObject` and `vcSpaceScene` (both), `vcWater`, `vcSplineObject`, `vcRefObject`, `vcSkyScene` and
+    `vcMaterial`. All do in the last vector, where the file has 0 bytes, and nine call `vcObjectReload` or
+    `vcObjectLoad`: when a read fails, both go on with a word nothing set, which is another on each side's
+    stack. That is likely why, and it was not shown one by one; why `gcComponent_Load` does is not known. S.
+  - **`MeshReadData` does not come back in 5 seconds** in three vectors, where its count is an address: some
+    millions of turns, so it is most likely slow. Not shown. `StringAppendNumber` is not known: the C
+    ends the harness in three vectors, and not in those told when it is run alone.
+  - With no vector compared: 52 (the C stops at code outside in some) and 1,064 (the original cannot be called
+    with any). Before the ones by hand were in the harness, the 52 were 220: 86 functions have vectors that
+    stop outside now. 360 vectors were left, after three ends of the harness in their function. Left: the
+    1,515 that take registers, vectors made from what the game hands each function, and the code outside. M-L.
+  - **Other things that the check had wrong**, all put right by 0.7.0: it compared eax of every function, handed
+    four arguments alone, told three differences of each at most, let one side start from what the other had
+    written outside the XBE's sections (which made `VersusSetupScreenReadPad` differ: its fifth argument was
+    not why), and let a function write or read the harness's own variables. It also took any memory in
+    use where the XBE goes for its own: with memory of someone else's put there, the harness of before
+    went on and the one of now refuses it. It tells each of 30 faults put in the C in its own function, by
+    what they change, and one is in what a function makes of a call's result. Two of six functions show a
+    change of the fifth argument, and the other four show nothing with these vectors. The ones by hand are
+    the same, 209 vectors and 0 different.
 - Of the 134 written by hand, `verify_c.py` takes 34 and compares 26 (209 vectors, 0 different, on the final
   sources too): the other 8 fault on every vector (`vcTransformPoint`, `vcClassAddRefAll`, `vcClassDecRefAll`,
   `vcObjectGetName`, `vcObjectMarkChanged`, `vcObjectClearChanged`, `vcSceneObjectRegisterType`,
@@ -391,13 +411,18 @@ some seconds; the default run leaves them out, and they are run by their name.
     (`d3d8_shaders.c`; met while writing a check), and the bridge hands the game's values on as they are.
     Whether the game sets one was not looked at. S.
   - **A call of `fmod`'s is skipped** in m902, m1202 and v1202 (found by the levels, 1-12-2026, in one run of
-    each on an earlier build, over 1,000 times in each; m1202 does it on the round's final build too, 419
-    times in a shorter run): `[ICALL] Failed to resolve VA 0x0014ABC8`. The image has code there (`fstp st(0)` twice, `fldz`, `ret`): an
-    entry of `fmod`'s table (0x001BB458), which takes both values off the x87's stack and leaves 0. It
-    runs on into `crt_rtzeronpop`, and the disassembler has no function at it, so the port skips the call, and
-    the two values stay on the stack. Which of the four calls of `crt_CIfmod` it is (three in
-    `MotionListUpdate`, one in `RibbonTrailDraw`) and what can be seen of it are not known; the other tables of
-    the same dispatchers may have more. Those three levels get no reference meanwhile. S-M.
+    each on an earlier build, over 1,000 times in each; m1202 does it on round 2's final build too, 419
+    times in a shorter run): `[ICALL] Failed to resolve VA 0x0014ABC8`. **Why** (1-12-2026): two of the
+    addresses in `fmod`'s table (0x001BB448, 16 entries by the classes of its two arguments) are where the
+    disassembler has no function: 0x0014ABC8 (one entry: both arguments off, and 0) and 0x0014AC6A (seven: both
+    off, the indefinite value and a domain error). The port skipped the jump, so both arguments stayed
+    on the x87's stack, with one of them as the result. No other table of those dispatchers has one missing.
+    Both are written in `src/crt_math.c`, which `recomp_lookup_manual` finds. **Done** (1-12-2026, build
+    a4d29324, no compiler warnings): none of the three levels skips a call (449, 419 and 1,018 were in one run
+    of each before), and the fourteen scenarios are as their references in every picture, the state and the
+    sound. Each level ran twice with the same frames. What changed in the dumped frames: 6 of m902's 41 (dark
+    streaks gone on the left, and rust ones there now on the right), none of m1202's and 2 of v1202's, by
+    3 pixels. None was set against the original. The entry of the indefinite value was not seen to run. S.
   - **A voice is cut to about 0.1 s, probably by the original** (not confirmed): in the training, 004.WAV.vo
     (2.05 s), just after 001.WAV.vo is skipped, is limited to 2,196 bytes, which is what was left of 001. In
     the XBE, only `MusicStreamRefill` was found to write `MusicStreamEndOffset` (0x1B8164), and opening or
@@ -997,7 +1022,13 @@ colours, flat shading, lights past the eighth), and nobody has measured what of 
 - Real types, `bool`, enums, masks, names for types and messages, and readable floats. L-XL. Today every
   local and parameter is a `uint32_t` or a `double`.
 - The registers as parameters and results, the repeated blocks, the nesting, the long declarations. M-L.
-- **`verify_c.py` is reliable now** (0.7.0, 1-12-2026; see "Against the original"). On 30-11-2026, of eleven
+- **`verify_c.py`'s runs of the ones by hand all come out now, and nearly all the same** (1-12-2026). 0.7.0's
+  thirty had 209 vectors and 0 different. Of 0.9.0's thirty, 29 had 209 and **one had 210**, 0 different
+  in all: in that one, a vector that the original could not be called with could be. Which one was not
+  kept. 94 more runs of 24 copies of the harness all had 209 (`build/ronda3/vector_probe.py`). A made-up
+  address where Windows had put something may be why, and was not shown. S. That they come out says nothing
+  of whether what it tells of the decompiled C is right: 0.7.0's did too, and it was wrong (see "Against the
+  original"). On 30-11-2026, of eleven
   runs on one build, nine compared 209 vectors with no difference, one could not map the XBE's code, and **one
   told 32 differences** (176 vectors; `vcRandom`, `vcRandomCosmetic` and `vcTextSetFont`, with three functions
   more whose vectors all faulted), and one of round 1's 29 told the same 32. The harness could write the XBE

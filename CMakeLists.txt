@@ -109,6 +109,7 @@ set(GAME_SOURCES
     src/dsound_bridge.c
     src/sound_mixer.c
     src/clock_bridge.c
+    src/crt_math.c
     # the port's fixes of the game's own bugs, each behind a setting
     src/port_fixes.c
     # what two runs are compared by: each picture's hash, and the game's state with it

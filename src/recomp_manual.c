@@ -1,9 +1,9 @@
 /**
  *    Name:        recomp_manual.c
  *    Description: hand-written overrides of recompiled functions, and the indirect-call diagnostics
- *    Version:     0.2.0
+ *    Version:     0.3.0
  *    Created:     25-10-2026
- *    Modified:    26-10-2026
+ *    Modified:    01-12-2026
  *    Author:      Sebastian Toyos
  *
  *    Started from xboxrecomp's templates/new-game/src/recomp_manual.c (MIT, see licenses/xboxrecomp.txt).
@@ -28,6 +28,8 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <stddef.h>   /* ptrdiff_t */
+
+#include "crt_math.h"
 
 /* ── ICALL trace ring buffer ───────────────────────────────── */
 
@@ -102,8 +104,8 @@ recomp_func_t recomp_lookup_manual(uint32_t xbox_va)
      * if (xbox_va == 0x000ABCDE) return fixed_sub_000ABCDE;
      */
 
-    (void)xbox_va;
-    return (recomp_func_t)0;
+    /* the entries of the C runtime's math tables with no function of their own */
+    return crt_math_At(xbox_va);
 }
 
 /* ── Direct3D ──────────────────────────────────────────────── */

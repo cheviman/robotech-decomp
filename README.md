@@ -77,8 +77,8 @@ and it is committed), and the names of `symbols/symbols.txt`.
 - [x] The game's gamma, applied to the picture the window shows
 - [x] The scenarios repeat exactly: every picture, the game's state and its sound, the same in two runs of each of
       the fourteen. Three of them fight, with the player's shots, hits, kills and changes of mode seen in the
-      game's own data. 47 more load a level and play it for some seconds, and the frames that each dumps are
-      the same in two runs: 54 of the 57 levels have a reference, and no mission is played to its end
+      game's own data. 50 more load a level and play it for some seconds, and the frames that each dumps are
+      the same in two runs: the 57 levels have a reference. Two more lose a mission, and none wins one
 - [x] The original game as the reference: the scenarios played in xemu on the port's clock and first pad. In
       seven of the nine compared, all the state that was compared is the same to the bit (in the other two, xemu
       has some messages that the port has not: in the training, a voice lasts longer in some of xemu's runs
@@ -258,9 +258,10 @@ hand.
   `verify_c.py` runs each function written by hand against the game's own machine code with
   xboxrecomp's conformance harness (it needs a 32-bit MSVC): what it hands back and the memory, the game's
   variables included, and names any function it compared with nothing. With `--decompiled` it does so with
-  the ones the decompiler writes that take no register: 1,616 of them are the same in every vector compared
-  and 9 differ, so it exits with 1. Most of those vectors mean nothing to the game: alike, they do not say
-  that the C is right with the game's values (`PENDING.md` has the 9 and what is not compared).
+  the ones the decompiler writes that take no register, and the ones by hand that they call: 1,766 are the
+  same in every vector compared, 14 differ, the C of 10 faults and one does not come back in time, so it
+  exits with 1. Most of those vectors mean nothing to the game: alike, they do not say that the C is right
+  with the game's values (`PENDING.md` has each of those and what is not compared).
   `scenario.py` plays the scripted scenarios
   of `tests/scenarios/` (the menu, the first mission, a save, the training, a mission of each
   chapter, reached with the code that unlocks them, and three fights) with every clock the game reads
@@ -332,12 +333,14 @@ src/sound_mixer.c       mixes the game's sounds from its memory (PCM, Xbox ADPCM
 src/state_record.c      records each picture's hash and the game's state with it (off by default)
 src/state_layout.h      what is recorded of the state, with the functions that show what each thing is
 src/trace/              what records the functions that run, for a build of its own (off by default)
+src/crt_math.c          two entries of the C runtime's fmod table that the recompiler has no function at
 src/clock_bridge.c      the clock tied to the frames, for runs compared frame for frame
 src/port_fixes.c        the port's fixes of the game's own bugs, each behind a setting that is on by default
 tests/scenarios/        the scripted scenarios and their references (tools/scenario.py): the dumped frames and,
                         for the ones that record, every picture, the state and the sound
-tests/scenarios/levels/ a short scenario for each other level, with its dumped frames. They are run by name
-                        and not by default, and LEVELS.md has which one covers each level
+tests/scenarios/levels/ a short scenario for each other level, with its dumped frames, and two that lose a
+                        mission, nearly three minutes each. They are run by name and not by default, and
+                        LEVELS.md has which one covers each level
 tests/pads/             the stand-in for Windows' XInput whose pads tools/check_pads.py scripts
 tests/video/            the checks of the video interface (build/tests/test_video.exe)
 xboxrecomp.txt          the version of xboxrecomp this project is built with
