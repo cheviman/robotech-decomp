@@ -960,6 +960,16 @@ colours, flat shading, lights past the eighth), and nobody has measured what of 
   and the HUD). L-XL. VSYNC is always on over a 60 Hz timer, uneven at 144 Hz: S-M. A device that cannot be
   made or is lost is not handled: M. Goodbye Graystone's heavy stretch runs at 38 to 48 fps, and the NV2A
   thread's loop may take most of a core: M each.
+- **WIDE, as Asomodai's recomp measured it** (`robotech-battlecry-xbox-recomp`, `docs/research/WIDESCREEN_VALIDATION.md`,
+  23-11-2026; not checked here). The game's three vertex programs work out the projected position from the
+  constants `c[96]` to `c[99]`, found in their dump, not guessed; scaling x there by (4/3) / (16/9) = 0.75 gave
+  Hor+ (more scene to the sides, the height and the HUD as they were), at 1280x960 too. What it leaves: the
+  game culls and tests what is on screen on the CPU with the 4:3 projection, so objects vanish near the new
+  edges (the camera's and the culling's code, not the renderer); the HUD is pre-transformed and never goes
+  through that constant, so it stays in the 4:3 layout and some bars and the radar are cut at the edges (each
+  element anchored on its own). The movies, the menus, the subtitles' place and the aiming at 16:9 were not
+  tried there. Here the programs run on the CPU by default (Video, 2), and the 0.75 would go in at the
+  bridge or in `vertex_program_hlsl.c`.
 
 ### Sound
 
@@ -1126,6 +1136,14 @@ Found in round 2, and not decided either. All are in the decompiled C; what else
   as its stack has them (0 in the C) and the screen's address for left and right, so it asks for the cursor's
   sound and hands them all to the row's handler. Whether the game ever calls it that soon is not known.
 - A voice cut to 0.1 s is a lead, not one of these yet ("Faults that no scenario sees").
+
+From Asomodai's recomp (`robotech-battlecry-xbox-recomp`, `docs/research/AUDIO_REGION_FIX.md`, 23-11-2026; not
+checked here):
+- **The subtitles go ahead of the speech**, in the cutscenes and in play with friendly characters. They follow
+  a deadline of their own for each message, not the voice, and footage of the original game shows the same:
+  the original's, not a fault of the port's if a scenario shows it. (Its voices cut short were its own
+  DirectSound's, which dropped the buffer on a new play region; `dsound_IDirectSoundBuffer_SetPlayRegion`
+  keeps the voice.)
 
 ## Dead hypotheses
 
