@@ -210,6 +210,29 @@ set_target_properties(xinput_stand_in test_video PROPERTIES
     LIBRARY_OUTPUT_DIRECTORY "$<1:${ROBOTECH_TESTS_DIR}>"
     ARCHIVE_OUTPUT_DIRECTORY "$<1:${ROBOTECH_TESTS_DIR}>")
 
+# The C runtime written by hand against its recompiled originals (tests/crt/test_crt.c): built only when
+# asked for (--target test_crt), as it takes the recompiled crt.c, which the game no longer does.
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+    set(CRT_ORIGINALS "${ROBOTECH_TESTS_DIR}/crt_originals.c")
+    add_custom_command(OUTPUT "${CRT_ORIGINALS}"
+        COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tests/crt/originals.py"
+                "${CMAKE_CURRENT_SOURCE_DIR}/src/recomp/gen/xdk/crt.c" "${CRT_ORIGINALS}"
+        DEPENDS tests/crt/originals.py src/recomp/gen/xdk/crt.c
+        VERBATIM)
+    add_executable(test_crt EXCLUDE_FROM_ALL tests/crt/test_crt.c src/crt_math.c src/crt_format.c
+        src/crt_bridge.c "${CRT_ORIGINALS}")
+    target_include_directories(test_crt PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/recomp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/recomp/gen
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/game
+        ${XBOXRECOMP_DIR}/include)
+    target_link_libraries(test_crt PRIVATE xboxrecomp d3d11 dxgi dxguid winmm dbghelp
+        $<IF:$<BOOL:${MINGW}>,xinput1_4,xinput>)
+    set_target_properties(test_crt PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<1:${ROBOTECH_TESTS_DIR}>")
+endif()
+
 # ── Game-specific additions ─────────────────────────────────────
 #
 # Add any game-specific libraries, loaders, or custom renderers below.
