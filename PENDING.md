@@ -132,7 +132,7 @@ Parts of 3 and 6 that do not cross can go earlier. Naming the locals alone does 
 
 ## To decide (Sebas)
 
-Answered: 1 to 5 and 7 (8-12-2026 the last four). The other proposals are only that.
+Answered: 1 to 7 (8-12-2026 the last four). The other proposals are only that.
 
 1. **(a)** Which state is compared, how far from xemu's picture is close enough, and how exact the sound has
    to be. **Answered (Sebas, 30-11-2026): the middle one of three options in each, "B".** Two comparisons,
@@ -167,7 +167,9 @@ Answered: 1 to 5 and 7 (8-12-2026 the last four). The other proposals are only t
    its reason in the README. **Answered (Sebas, 8-12-2026): as proposed.**
 6. **The CRT**: "al equivalente de win" (29-11-2026) goes against the port's interface, which does not call
    Windows (the same day), and against the other systems. Proposed: standard C, and the interface for what
-   is the system's.
+   is the system's. **Answered (Sebas, 8-12-2026): as proposed**, with the port in mind: what is plain C
+   (`memcpy`, `sprintf`, the maths, `malloc`) to standard C, and what is the system's (files, time,
+   threads) through the port's interfaces.
 7. **Bink**: a free decoder while playing, or the movies turned into an open format as the assets are
    extracted. By licences, size and what is lost. **Answered (Sebas, 8-12-2026): Bink out, free formats,
    behind an interface**: the movies turned into an open format as the assets are extracted, and the game's
