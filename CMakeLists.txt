@@ -76,9 +76,9 @@ file(GLOB_RECURSE RECOMP_GEN_SOURCES CONFIGURE_DEPENDS "src/recomp/gen/*.c")
 # The XDK's libraries the port answers whole at their API (PENDING, "The libraries"): their recompiled C
 # leaves the build, and a file of traps takes its place (console-decomp's xbox_libraries_out,
 # tools/console/xbox/docs/libraries.md), so that one of their functions reached stops the game and says
-# which. The names are the files of src/recomp/gen/xdk/ (out: dsound, xapi_usb, d3d8; still in: xapi,
-# crt). A function of a library out that src/*.c writes gets no trap, so the traps follow those files.
-set(ROBOTECH_XDK_OUT dsound xapi_usb d3d8)
+# which. The names are the files of src/recomp/gen/xdk/ (out: dsound, xapi_usb, d3d8, crt; still in:
+# xapi). A function of a library out that src/*.c writes gets no trap, so the traps follow those files.
+set(ROBOTECH_XDK_OUT dsound xapi_usb d3d8 crt)
 include(tools/console/xbox/cmake/libraries_out.cmake)
 file(GLOB XDK_HAND_SOURCES CONFIGURE_DEPENDS "src/*.c")
 xbox_libraries_out(RECOMP_GEN_SOURCES
@@ -109,7 +109,10 @@ set(GAME_SOURCES
     src/dsound_bridge.c
     src/sound_mixer.c
     src/clock_bridge.c
+    # the C runtime at its API: the maths, the printf family, and the heap, strings, compiler's helpers
     src/crt_math.c
+    src/crt_format.c
+    src/crt_bridge.c
     # the port's fixes of the game's own bugs, each behind a setting
     src/port_fixes.c
     # what two runs are compared by: each picture's hash, and the game's state with it
