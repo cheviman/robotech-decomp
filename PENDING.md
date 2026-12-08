@@ -28,7 +28,7 @@ decide ("To decide", below).
 |---|---|---|
 | a | Every scenario the same in state, picture and sound | No. **The port repeats itself exactly**: every picture, the state and the sound, in fourteen scenarios. **Against xemu**, the state is the same to the bit, in all that was compared, in seven of nine, and in the other two there are records on one side only; the pictures are within limits still provisional, but the water is different in three levels, plainly in one; the sound is not compared. They still play little: three fight, two lose a mission (by its dumped frames alone) and none wins one. The 57 levels have a reference, 50 of them of some dumped frames alone |
 | b | The structure check at 0 | **Yes** (1-12-2026): `tools/check_c_structure.py`, 0 problems in the 4,424 functions, with the final sources of round 2. What it does not see is in "(b)", below |
-| c | Nothing read from the original's image | No. `default.xbe` is loaded at the start; 168 of the game's 4,657 functions (by the audit's count), the CRT, Bink and part of XAPI run recompiled; 30 switches go by addresses of the original's code |
+| c | Nothing read from the original's image, and the game's structures in the host's memory (decision 2) | No. `default.xbe` is loaded at the start; 168 of the game's 4,657 functions (by the audit's count), the CRT, Bink and part of XAPI run recompiled; 30 switches go by addresses of the original's code |
 | d | The assets loaded by name | No. The game loads none of the files `tools/assets` extracts |
 | e | The closing list: coverage, names and descriptions, files by subject, the README, a build from nothing | No |
 | f | An SDL build for Windows, from nothing, played by Sebas | Not started. Today's build was made from nothing once, on this machine (round 1) |
@@ -132,7 +132,7 @@ Parts of 3 and 6 that do not cross can go earlier. Naming the locals alone does 
 
 ## To decide (Sebas)
 
-Answered: 1, 2 in part, 3, 4 and 5 (8-12-2026 the last four). The other proposals are only that.
+Answered: 1 to 5 (8-12-2026 the last four). The other proposals are only that.
 
 1. **(a)** Which state is compared, how far from xemu's picture is close enough, and how exact the sound has
    to be. **Answered (Sebas, 30-11-2026): the middle one of three options in each, "B".** Two comparisons,
@@ -154,8 +154,8 @@ Answered: 1, 2 in part, 3, 4 and 5 (8-12-2026 the last four). The other proposal
    not. The skill's rule 6 bans the original's layout and its item 10 leaves the state for later, so the
    line has to be drawn. **Answered in part (Sebas, 8-12-2026): no.** TMNT keeps fixed addresses because it
    is not all decompiled; here the structures go over to the host's memory, which takes away the console's
-   64 MB limit ("The Xbox's memory left behind", below, as Sebas said it on 28-10-2026). Still open: whether
-   that is before the port starts or beside it.
+   64 MB limit ("The Xbox's memory left behind", below, as Sebas said it on 28-10-2026), **before the port
+   starts** (Sebas, 8-12-2026): it is part of (c).
 3. **(d)** How the assets are loaded: (A) the disc's own files, which already have names, with textures and
    sounds that can be replaced (S, and M for the replacing); (B) the same, with edited assets put back into
    those files (L); (C) the open formats straight (XL: some 29 readers, 121 types of level object, glTF with
@@ -1078,6 +1078,8 @@ colours, flat shading, lights past the eighth), and nobody has measured what of 
   the disassembly, the notes. S, and better soon.
 
 ### The Xbox's memory left behind
+
+Part of (c) since 8-12-2026 (decision 2): done before the port starts, not beside it.
 
 - **The Xbox's memory left behind as the functions are decompiled** (28-10-2026, Sebas): the game keeps
   its state in a copy of the Xbox's 64 MB, its pointers 32-bit addresses into it and its variables at
