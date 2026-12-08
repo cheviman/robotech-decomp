@@ -4,18 +4,7 @@
 2  GameObjectTargetActionApplyTransform  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  GameObjectGetPathPointAtFraction  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  PathGetDirectionAtDistance  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  PlayerListEntrySetEnabled  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  PlayerListEntrySetDisabled  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  PlayerGameObjectViewReset  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  GameObjectTimedEffectEnable  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  GameObjectStopTimedEffect  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  GameObjectTimedEffectDisable  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  WeaponFireAtTargetFromHandle  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  PlayerDeactivate  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  PlayerInitialize  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  PlayerEffectsCreate  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  PlayerMotionClear  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  PlayerDestroy  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  ObjectUpdateTargetAngleTimedEffect  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  GameObjectCreateAtSourceTransform  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  GameObjectCreatePlacedAtSourceTransform  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
@@ -64,11 +53,7 @@
 2  InputRepeatAdvance  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  LetterboxDestroy  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  LetterboxCreate  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  SceneObjectClonesBuild  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  GameObjectSetSceneObjectsUsed  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  GameObjectUpdateSceneObjectClones  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  EntityUpdateAvoidanceSteering  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  ObjectCheckProximityTrigger  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  EntityLineOfSightCheck  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  SceneObjectAttach  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  GameObjectCreateAttachedSceneObject  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
@@ -88,30 +73,14 @@
 2  TargetScreenMarkerDraw  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  EffectAttachSceneObjects  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  GameObjectGetSceneTransform  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  GameObjectUpdateSceneTransform  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  EntityCreateEffects  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  EntityTestCollisionWithObject  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  SceneAttachmentGetType  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  SmokeLight02EffectCreateBurst  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  SceneObjectSpawnEffectInstance  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  SceneRaycastSpawnEffects  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  SceneObjectClearAndReset  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  SceneObjectCreateFromHandle  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  EffectEmitterSpawnEffectInstance  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  EffectEmitterSpawnParticlesAndEffects  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  EffectCreateAtTarget  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  EntityCreateHandlePointEffects  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  EffectEmitterEmitAtNodes  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  EffectEmitterUpdate  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  EffectEmitterStart  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  SceneObjectSetTransformAndRebuildBounds  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  SceneObjectCreateFromType  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  EntityOrChildrenTestAgainstObject  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  AITargetTriggerContainsEntity  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  SceneObjectModelInit  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  SceneObjectModelClear  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  SceneObjectModelsAttach  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  SceneObjectFindByName  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  SceneObjectAttachByName  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  Building_SpawnModelNodeObjects  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  FormationUnitSetNodeTransform  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
@@ -127,14 +96,12 @@
 2  SceneAttachmentGetTemplate  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  ObjectGetRange  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  RandomSpreadRange  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  ModelNodeSetTransform  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  ObjectSetSecondarySceneObject  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  SceneObjectGetBounds  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  RdfTpTestTextIconSetup  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  SceneObjectSetRefCountedObject  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  SceneObjectRebuildBounds  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  ObjectRefArraySetElement  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
-2  SceneObjectGetCosmeticUnitCount  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  EffectPiecesActivate  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  EffectPiecesDeactivate  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
 2  SceneObjectResetPointList  the word names what the code does or a shared engine thing (at, scene, input, range, attach, Player as player-controlled), not another type
@@ -144,15 +111,12 @@
 3  HudTextSetTextAndExtras  one of three answers of ConfirmDialogScreen to message 0x32CA, by the dialog's mode: this one sets the text on three linked handles (0x124, 0x138, 0x13C), HudTextSetText on two, AndRefresh on one and rebuilds it; no better word for the extras found
 3  HudTextSetTextAndRefresh  see HudTextSetTextAndExtras: one handle, and it always rebuilds the text object (sub_000A51F0)
 3  GameObjectSetTextAndLayout  sets the text at +0x154 and then lays the rect out (centres it, shifts the two linked objects at +0x138/+0x13C): both are what the code does; callers ScreenCreateTextObject*
-3  SoundPlayTargetLost  two real sound slots (0x1E6BC8 lost, 0x1E6BCC acquired); their callers agree with the names
-3  SoundPlayTargetAcquired  see SoundPlayTargetLost
 3  GameObjectCopyFieldsToBufferWithValue  a different copy from GameObjectCopyFieldsToBuffer (7 dwords from +0x38 into +8, a value in +4), no caller in the C; the name states what it does
 3  EntityUpdateAttachedObjectWithFlag  the variant of EntityUpdateAttachedObject that also sets bit 0x10 on the target when arg3 is nonzero; the callers use both forms
 3  SavedGameSetName  copies to 0x1EA31C, the saved-game name buffer (SavedGameGetNameBuffer): a buffer of its own; its callers LoadGameScreen and GameProgressReset use it as that
 3  StatsAllocSlotForIndex  the copy of StatsAllocSlot (0x30490) that takes the index in eax, at 0x304C7, no caller in the C; the name says which one
 3  MainMenuScreenSetupForObject  resolves the handle then MainMenuScreenSetup with per-screen-id arguments: a wrapper whose name says it
 3  PlayerFireWeaponWithCooldown  fires PlayerFireWeapon only after 3000 ms of vcGameTime since +0x3B4 was first stamped, with no target and the global 0x1E62F0 zero: the cooldown is the point
-3  GameObjectTimedEffectEnableUnchecked  entered after the 0x100 check of GameObjectTimedEffectEnable (0x41750): sets the bit and starts the effect without testing; Unchecked tells the reader more than Tail would
 3  GameObjectCreateWithString  the type 7 creator of the six PlayerStandInEntityNode creators (a name copied from a handle's string); which type 7 is not shown, so it keeps its sibling-style name
 3  ZenCruiserTurret1Init  ZenCruiserTurret1 is its own type (Entity 44), the 1 is part of its name, as ZenCruiserTurretInit is the other type's
 3  VF1SXFighterSetMode  the SX's own; its twin was the AX's (renamed VF1AXFighterSetMode)
@@ -181,11 +145,7 @@
 3  ZenWarriorScavengerAttackMotionsEnable  type's own; enables its two attack motions
 3  ZenWarriorScavengerAttackMotionsDisable  type's own
 3  FighterPodSetWeaponMode  the pod's own: mode 0 restores both guns, mode 1 keeps the front one; same shape as the fighters' but with gun handles of its own
-3  CallbackTableInvokeNextEntry  two real tables: this one calls the next handler of 0x273300 (index 0x20F7E0), CallbackTableForwardNext that of 0x273140 (index 0x20F7E4)
 3  AIObjectInstallHandlers  installs the AI's first set of five handlers in the object; AIInstallFunctions installs the other set (their handler addresses differ): two things
-3  CallbackTableForwardNext  see CallbackTableInvokeNextEntry
-3  EntitySetSecondThresholdReachedFlag  the second of two thresholds on the entity (+0xB0/+0xB4, flag bit 8; the first is +0xA8/+0xAC, bit 4): a real pair with EntitySetThresholdReachedFlag
-3  EntityMarkSecondThresholdReached  the second threshold's wrapper, as EntityMarkThresholdReached for the first
 3  AIInstallFunctions  see AIObjectInstallHandlers
 3  AIConditionSecondTimerElapsed  the second of the AI's two timers (counter +0x9C against +0x98): a real pair with AIConditionTimerElapsed
 3  ObjectReleaseType2SlotAndSetSlotTypeAndIndex  the 2 is the slot type (counters at 0x26E280; type 1 at 0x26E2C0, type 0 at 0x26E300); an entry of ObjectSetSlotTypeAndIndex (0xA8570) that releases the old slot first, no caller in the C
@@ -208,7 +168,6 @@
 3  FreezePlayerActionInit  type's own; see CyclopsDoorsActionStateReset
 3  SniperChargeGaugeInit  type's own (SniperChargeGaugeElement)
 3  AngularVelocityIntegrateOrientation  two versions of the angular-velocity step: this one (sub_000F0760, the update the fighters, the recon ship and the officer sled install at +0x8C) honours the inverted flag; SceneObjectApplyAngularVelocity (sub_000F1810, VeritechEnterFighter only) the free pitch
-3  SceneObjectApplyAngularVelocity  see AngularVelocityIntegrateOrientation
 3  CharacterDamageChunksLargeBGetEffectPieces  B is the type's own suffix (CharacterDamageChunksLargeBEffect, asset chunks_large_b), as G and W; its comment's blue is a guess and could lose the word
 3  Vector3Copy  copies 3 floats; Vector2Copy is the 2-float one
 3  Vector3Set  12-byte vector; Vector4Set is the 16-byte one
@@ -225,8 +184,6 @@
 3  Vector3Distance  distance of two vectors passed in registers; VectorDistance is another form
 3  Vector3Length  sqrt of the dot of a 3-float vector; VectorLength (0x123F0) is another form
 3  RenderDeviceStateClearAndReleaseVertexBuffers  two calls, both the point: the render state shutdown; callers are the main-loop pieces
-3  SceneObjectCreateWithFlags  creates, optionally initialises in place (sub_0011CA40 with its own transform) and passes the flags on; the parts are what the optional arguments pick
-3  ObjectSetReferencedObjectAndValue  its one caller is vcWater_Load; the variant of ObjectSetReferencedObject that also stores a value at +0x11C
 3  Matrix3x3IdentityAndZeroVector  identity then zero three floats, used once by vcTerrain_Register: what it does
 3  TerrainCellToWorld  two terrain structures: this one (row stride +0xD4, scale 0x1BA310) is TerrainCellMeshRayTest's, TerrainGetWorldPosition (height byte at +0xE8, scales 0x1BA460) TerrainCellComputeTriangleNormal's
 3  ColorSetObjectColor  writes the global 0x1BA440 (ColorGetObjectColor reads it); ColorSetVertexColor writes 0x1BA44C (ColorGetPackedVertexColor reads it): two colours, two functions; gcLevel_Create and gcLevel_Load set both
@@ -259,12 +216,8 @@
 5  ListGetFirst  exact: the generic linked list's iterator (current node at +8), with ListGetNext
 5  ListGetNext  exact: see ListGetFirst
 5  FlagsSetMask  exact: sets or clears a mask of bits in a flags word
-5  TwoSlotListClear  exact: the two-slot list of scene objects (SceneObjectPairChangeFlags), with TwoSlotListAdd and TwoSlotListRemove
-5  TwoSlotListAdd  exact: see TwoSlotListClear
 5  ArrayAppendSlot  exact enough: appends a zeroed 0x5C-byte element to the per-index array of an object's instance records (Box, collision grid and effect instances all use it)
 5  PairTableAddObject  right: sibling of PairTableRemoveObject and PairTableGetValue (the 58-entry pair table)
-5  CallbackEntryClear  exact: clears one 0x2C-byte entry of the callback tables
-5  CallbackTableInvokeNext  exact: the next function of a callback table entry; CallbackTableInit, CallbackTableForwardNext siblings
 5  GameModeGet  exact: one global, mode 0 to 4 from the main menu (2 and 4 change damage and the choice screens)
 5  GameModeSet  exact: see GameModeGet
 5  GameStart  right: a game session's start (GameRun calls it, then the loop)
@@ -274,8 +227,6 @@
 5  EntityFamilyRegisterAll  exact: registers every type of the Entity family
 5  VcStringManagerGetTextById  right: the engine's vcStringManager is a class, "Manager" is its own name (vcStringManagerGetText); this is the global manager's
 5  StringManagerInit  right: the vcStringManager class's own initializer (vcStringManager_Copy, vcStringManager_Load call it)
-5  CallbackTableInit  clears the AI callback table at 0x273300 and installs its two threshold callbacks; the name says it
-5  CallbackTableInvokeNextEntry  invokes the next entry of that one table with its global index; AIObjectInstallHandlers stores it; a thin wrapper that says what it does
 5  EntityAddObjectSlot  adds an object to one of the four slots at +0x1DC (with a time at +0x1EC) of the entity whose handle MissileDetonate has at +0x270; accurate, the slots' meaning is not known yet
 5  EntityChildListInit  the GameObjectChildList*/EntityChildList* group is the AI group's member list (formations Wedge, Column, Block); consistent with r5a's most-called members, so a rename of the whole family is for the main session, not of three members alone
 5  EntityChildListRemoveByHandle  same family: removes a member by its handle from the 20 slots
@@ -296,11 +247,9 @@
 5  ObjectAddRefSlot  a slot of the vcObject class registered by vcObject_Register (type 7): takes a reference into the three-entry array at +0x1E8; its pair ObjectGetRefSlotArray names the same array
 5  ObjectBuildElementFreeList  builds the free list over an object's elements (0x48 bytes each, linked at +0x40); ObjectSetElementCount's only call; accurate
 5  ObjectGetRefSlotArray  the pair of ObjectAddRefSlot: hands back the address of the three-entry reference array at +0x1E8 and its length
-5  ObjectGetSlotIndex  index (0 to 4) of a handle among the entity's five handles at +0x68, +0x5C, +0x6C, +0x78, +0x7C, -1 when none; accurate, the caller sub_0004FA20 is not named yet
 5  ObjectRefArraySetElement  CiviliansNode's: sets a reference of an object's array (addref the new, release the old), sibling of ObjectSetIndexedRef; accurate
 5  ObjectSetFlags  vcMultiSubObject's class slot (vcSceneObjectRegisterType 0xC, slot 1): sets bit 4 of the flags at +0xC0; it does just that
 5  ObjectSetReference  vcSkyScene_Load's: puts a reference in the object's first word (release the old, addref the new) and marks it changed; accurate
-5  PairTableGetValue  reads the global pair table (two objects' slot indices at +0x21C, the smaller first); sub_000286B0's; accurate and it pairs with PairTableAddObject and PairTableRemoveObject
 5  PairTableRemoveObject  clears the object's row of the pair table; the counterpart of PairTableAddObject (EntityInitialize); accurate
 5  RefObjectInitFields  vcRefObject_Create's: sets +0x13C to -1 and +0x140 to 0; accurate
 5  SlotGetCurrentEntry  the pair of SlotSelectCurrent (VeritechChoiceScreen selects the slot, then asks for its entry to apply the skin text to); accurate
@@ -312,7 +261,6 @@
 8  LevelGetFilePath  a split of the decompiler, the middle or tail of the function before it (0x0002504F): nothing calls it, no table holds it; the name says what that piece does
 8  MusicResumeObject  a split of the decompiler, the middle or tail of the function before it (0x00026F75): nothing calls it, no table holds it; the name says what that piece does
 8  LevelStoreFileBounds  a split of the decompiler, the middle or tail of the function before it (0x000270B0): nothing calls it, no table holds it; the name says what that piece does
-8  TwoSlotListAddTail  a split of the decompiler, the middle or tail of the function before it (0x00027B19): nothing calls it, no table holds it; the name says what that piece does
 8  GameObjectScreenElementSetVisible  a split of the decompiler, the middle or tail of the function before it (0x00029AC1): nothing calls it, no table holds it; the name says what that piece does
 8  EntityLockOnGetEnabled  a split of the decompiler, the middle or tail of the function before it (0x0002A484): nothing calls it, no table holds it; the name says what that piece does
 8  GameObjectCopyFieldsToBufferTail  a split of the decompiler, the middle or tail of the function before it (0x0002CC54): nothing calls it, no table holds it; the name says what that piece does
@@ -322,7 +270,6 @@
 8  PathNodeRegisterTail  a split of the decompiler, the middle or tail of the function before it (0x0003C49E): nothing calls it, no table holds it; the name says what that piece does
 8  GameObjectLastGetName  a split of the decompiler, the middle or tail of the function before it (0x0003E8FC): nothing calls it, no table holds it; the name says what that piece does
 8  PlayerTypeRegister  a split of the decompiler, the middle or tail of the function before it (0x00041024): nothing calls it, no table holds it; the name says what that piece does
-8  GameObjectTimedEffectEnableUnchecked  a split of the decompiler, the middle or tail of the function before it (0x0004175C): nothing calls it, no table holds it; the name says what that piece does
 8  Missile_ResetCounter  a split of the decompiler, the middle or tail of the function before it (0x0005BAAE): nothing calls it, no table holds it; the name says what that piece does
 8  ZenReconShipCreateAttachment  a split of the decompiler, the middle or tail of the function before it (0x00081385): nothing calls it, no table holds it; the name says what that piece does
 8  EntityAssignAIDataHandlers  a split of the decompiler, the middle or tail of the function before it (0x000A6E98): nothing calls it, no table holds it; the name says what that piece does
@@ -385,7 +332,6 @@
 8  SaveGameScreenRefreshList  renamed by the rule 8 review (build/sessions4/r8/): a table slot or the decompiler's split, nothing calls it
 8  TextEntryScreenRegisterTail  renamed by the rule 8 review (build/sessions4/r8/): a table slot or the decompiler's split, nothing calls it
 2  PathNodeFindByObjectAndIndex  the path nodes it looks in (0x259A40, 0x54 bytes each, built by PathNodeGraphBuild) are the path graph's, not a PointNode's; PointNode's debug overlay only uses it
-2  SoundStreamFadeUpdate  it ramps a sound stream's volume against the stream's read state (SoundStreamQueryIsReadComplete, SoundIsPlayingQuery): sound word is what it does; MessageBoxElement only owns the record
 2  EntityHandleGetCategory  the handle it classifies is any Entity family handle (family bits 0x80000), not EnemyTargetElement's; the gauge is the one caller
 2  EffectCloneSceneByType  scene = the effect's scene object (the EffectSceneGet getters it calls); shared by all 18 Effect types that call it
 2  EffectCreateSceneByType  scene = the effect's scene object (the EffectSceneGet getters it calls); shared by the 14 Effect types that call it
@@ -401,7 +347,6 @@
 3  TerrainMeshBoundingSphereSetFromBox  the same code compiled in three places (TerrainMesh, Terrain, the model's BoundingSphereSetFromBox), each with its own caller: the prefix says whose
 3  TerrainBoundingSphereSetFromBox  the same code compiled in three places (TerrainMesh, Terrain, the model's BoundingSphereSetFromBox), each with its own caller: the prefix says whose
 3  vcObjectDrawWithTrail  a draw of its own (it also draws the trail with TrailDrawStrip), not vcObjectDraw's twin; one caller, GameObjectModelSetColor
-4  SoundStreamQueryIsReadComplete  a wrapper that passes its two out-pointers to SoundStreamIsReadComplete: Query says it, the comment says what it passes
 4  SlotPoolRowFindFreeSlot  the slot whose +0x1C is zero is the free one; the comment says it in fields
 4  EntryPoolRowFindFreeSlot  the entry whose +0x2C is zero is the free one; the comment says it in fields
 4  WeaponFireMissiles  26 callers (Veritech and Guardian fire, the hardpoint messages): it sends the fire message with its 0x3C-byte block and counts the shots; the comment says how
@@ -427,8 +372,6 @@
 4  SetKeyValAction_FormatText  it formats the action's text: the comment names the call
 4  BuildingLoadFinalize  the end of Building_Load, its only caller: it finishes the load
 4  SceneAttachmentCreateFromTemplate  it copies the template and makes the attachment's scene objects: it creates from the template
-4  SoundStreamIsReadComplete  it answers whether the read is complete (*p_eax = 1 when the sound system is off, else SoundStreamReadCompleted): an Is by out-pointer
-4  SceneObjectCreate  30 callers: it makes the scene object through its type's method (0x23D4C8) and keeps arg1 in +0x94: it creates
 4  BoxGetCorners  Expands the box into its 8 corners is Get Corners (the out is the box at eax)
 4  PlaneSetClassifySphere  a plane set is the six planes (a noun) and it classifies a sphere against them; it changes nothing
 5  NodeLoad  the common part of every node's Load (25 callers): reads the game object, its matrices and its children; Node and Load say it
@@ -436,7 +379,6 @@
 5  vcStringManagerGetTextById  vcStringManager is the engine's own class name (vc prefix); this one gets the text by its number from the one manager at 0x23D284
 5  GameObjectSendSetOrToggleState  the sender of 0x2AFA, the message NodeSetOrToggleState answers: the pair is named alike
 5  GameObjectDestroyChildren  destroys the objects at +0xBC until none is left: the node's children (GameObjectAttachChild links them)
-5  TwoSlotListRemove  clears the entry equal to arg1 in a two-slot array: the name says exactly that; PlayerDeactivate is the caller
 5  LinkNodeInitialize  the LinkNode's start, as SkyNodeInitialize and CameraNodeInitialize are theirs
 5  IndexListRemoveValue  removes a value from an index list with a count at +0xFAC: a list operation, what it says
 5  PathNodeFindByObjectAndIndex  finds the path node of a PointNode's handle and point index in the table at 0x259A40: what the name says
@@ -445,11 +387,9 @@
 5  NodeHandleMessage  Node 22 has no name yet (nothing makes it nor places it); this is its message handler
 5  NodeRead  Node 22 has no name yet (nothing makes it nor places it); this is its Load
 5  NodeClassRegister  Node 22 has no name yet (nothing makes it nor places it); this is its Register
-5  SceneObjectClearAndReset  clears the scene object's flags, resets its point list and its component's vtable and id: five heavy shot weapons' reset; the name lists what it does and nothing more specific is known
 5  ObjectReleaseType2SlotAndSetSlotTypeAndIndex  the first pass already renamed it: it is EntityAISetSlotTail today (the decompiler's split of EntityAISetSlot); the suspect line is the old name
 5  HelperNode_LoadTail  the decompiler's split of HelperNode_Load four bytes in; Helper is HelperNode's, a type
 5  SteeringObjectHandleMessage  the first pass already renamed it: it is LevelBoundsSteering_StateMachineTail today (the decompiler's split of its state machine); the suspect line is the old name
-7  ObjectSetNearFarPlanes  it does store: it calls sub_00113310 with the level's near and far planes and arg1 (6 lines, one call)
 7  ControllerItemsDisabledClear  it stores: x86_rep_stos32 zeroes the 12 words
 7  AIShutdown  the AI's shutdown at LevelShutdown, which releases the AI's data: one call is all it does; the name is the subsystem's
 7  GameObjectGetTransformInto  it hands the transform back through arg1 (and arg1+0x24): the Into says it
@@ -499,7 +439,6 @@
 8  LevelHasTwoPlayerStandInsReturn  the disassembler's split of LevelHasTwoPlayerStandIns, nothing calls it (26-11-2026)
 8  ObjectPairIsVisibleByHandleTail  the disassembler's split of ObjectPairIsVisibleByHandle, nothing calls it (26-11-2026)
 8  ObjectPairIsVisibleByHandleReturn  the disassembler's split of ObjectPairIsVisibleByHandle, nothing calls it (26-11-2026)
-8  ControllerItemsDisabledSetReturn  the disassembler's split of ControllerItemsDisabledSet, nothing calls it (26-11-2026)
 8  SlotPoolFindFirstUsedSlotReturn  the disassembler's split of SlotPoolFindFirstUsedSlot, nothing calls it (26-11-2026)
 8  TimedEventCopyTail  the disassembler's split of TimedEventCopy, nothing calls it (26-11-2026)
 8  SlotPoolRowFindFreeSlotTail  the disassembler's split of SlotPoolRowFindFreeSlot, nothing calls it (26-11-2026)
@@ -519,7 +458,6 @@
 8  GameObjectHandleGetSideReturn  the disassembler's split of GameObjectHandleGetSide, nothing calls it (26-11-2026)
 8  EntryPoolClearEntryTail  the disassembler's split of EntryPoolClearEntry, nothing calls it (26-11-2026)
 8  OnWeaponHitTrigger_StateMachineTail  the disassembler's split of OnWeaponHitTrigger_StateMachine, nothing calls it (26-11-2026)
-8  CallbackTableInitReturn  the disassembler's split of CallbackTableInit, nothing calls it (26-11-2026)
 8  FormationUnitSetNodeTransformReturn  the disassembler's split of FormationUnitSetNodeTransform, nothing calls it (26-11-2026)
 3  AIActionGoState4  the state's number is all it has: no behaviour of aidata.spt has that state (26-11-2026)
 3  AIActionGoState5  the state's number is all it has: no behaviour of aidata.spt has that state (26-11-2026)
@@ -561,7 +499,6 @@
 7  VersusSurprisePlayerSet  it stores into VersusSurprisePlayer (the C writes the named variable)
 7  TimedEventsSetTime  it stores vcGameTime into TimedEventsTime and counts a tick in TimedEventsTicks (named variables)
 7  MissionEndTimerReset  it writes MissionEnding, MissionEndTimerOn and MissionEndScreenUp (named variables)
-7  AwardSetPendingUnlock  it stores into SavedGamePendingUnlock (named variable)
 7  GameModeSet  it stores mode into GameMode (named variable)
 7  ObjectGroupResetCounter  it writes ObjectGroupComponentTickOffset = 0 (named variable), what the type's Startup and Shutdown reset
 2  LevelPictureGetWidth  the width of LevelPictureScreen's own sprite (0x21C924); LevelSelectScreenInit, LoadGameScreenInit and SaveGameScreenInit use it to place their elements beside the picture: the function is the picture's, its callers are other screens'
