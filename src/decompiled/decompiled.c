@@ -187439,7 +187439,7 @@ uint32_t Trigger_Collect(uint32_t trigger_handle, uint32_t changed)
 /* Destroys every child of the game object (field 0x34) with GameObjectDestroy and unlinks the object
    from its parent's child chain, updating the sibling links and calling ComponentRemoveTrigger when the
    parent's type is 7. */
-uint32_t TriggerDestroyTree(uint32_t root_handle)
+void TriggerDestroyTree(uint32_t root_handle)
 {
 	uint32_t component_handle = 0, destroy = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, trigger_handle = 0;
 
@@ -187476,8 +187476,7 @@ uint32_t TriggerDestroyTree(uint32_t root_handle)
 		Trigger_next_listed(esi) = ebx;
 		Trigger_previous_listed(esi) = ebx;
 		Trigger_first_listed(esi) = ebx;
-		eax = 1u;
-		return eax;
+		return;
 	}
 	if (ecx != GameObjectLastHandle)
 	{
@@ -187512,8 +187511,7 @@ uint32_t TriggerDestroyTree(uint32_t root_handle)
 		Trigger_next_listed(esi) = ebx;
 		Trigger_previous_listed(esi) = ebx;
 		Trigger_first_listed(esi) = ebx;
-		eax = 1u;
-		return eax;
+		return;
 	}
 	if (eax != GameObjectLastHandle)
 	{
@@ -187524,16 +187522,13 @@ uint32_t TriggerDestroyTree(uint32_t root_handle)
 		Trigger_next_listed(esi) = ebx;
 		Trigger_previous_listed(esi) = ebx;
 		Trigger_first_listed(esi) = ebx;
-		eax = 1u;
-		return eax;
+		return;
 	}
 	MEM32(GameObjectLastObject + 0x3Cu) = Trigger_previous_listed(esi);
 	Trigger_owner(esi) = ebx;
 	Trigger_next_listed(esi) = ebx;
 	Trigger_previous_listed(esi) = ebx;
 	Trigger_first_listed(esi) = ebx;
-	eax = 1u;
-	return eax;
 }
 
 /* Resolves a game object handle with GameObjectFromHandle and zeroes 0x70 bytes of that object's fields
@@ -243364,7 +243359,7 @@ void EntityHealthTrigger_Register(uint32_t family)
 
 /* Starts a SpawnStateTrigger: TriggerInitialize, the name "Spawn State", no spawn group (+0x40), mode 1
    (+0x48), count 0 (+0x44). */
-uint32_t SpawnStateTriggerInitialize(uint32_t data, uint32_t trigger, uint32_t entry, uint32_t handle)
+void SpawnStateTriggerInitialize(uint32_t data, uint32_t trigger, uint32_t entry, uint32_t handle)
 {
 	uint32_t data_2 = 0, eax = 0, ecx = 0, handle_2 = 0, trigger_2 = 0;
 	uint32_t saved_entry = 0;
@@ -243380,14 +243375,194 @@ uint32_t SpawnStateTriggerInitialize(uint32_t data, uint32_t trigger, uint32_t e
 		ecx = trigger;
 		MEM32(Trigger_name_VA(ecx)) = MEM32(SpawnStateTriggerNameText_VA);
 		MEM32(Trigger_name_VA(ecx) + 0x4u) = MEM32(SpawnStateTriggerNameText_VA + 0x4u);
-		data = saved_entry;
 		MEM32(Trigger_name_VA(ecx) + 0x8u) = MEM32(SpawnStateTriggerNameText_VA + 0x8u);
 		SpawnStateTrigger_spawn_group(trigger) = 0u;
 		SpawnStateTrigger_condition(trigger) = 1;
 		SpawnStateTrigger_count(trigger) = 0;
-		GameObjectEntry_timer(data) = -1;
+		MEM32(saved_entry + 0x18u) = 0xFFFFFFFFu;
 	}
-	return data;
+}
+
+/* The SpawnStateTrigger's update (message 8000): when its spawn group node (+0x40, a node of class 0xF)
+   is in the state its mode (+0x48) asks, sets the trigger's flag (TriggerFlagSet), else clears it. Mode
+   0 the group's path is done, 1 it has spawned and none of its children is active, 2 it has spawned, 3
+   at most the count at +0x44 of its children are active. */
+void SpawnStateTriggerUpdate(uint32_t ebx, uint32_t esi)
+{
+	uint32_t eax = 0, ecx = 0, edi = 0, node_handle = 0, trigger = 0;
+
+	MEM32(ebx) = MEM32(esi + 0x2Cu);
+	eax = MEM32(esi + 0x40u);
+	if (eax == 0u || (eax & 0x3F800u) != 0x7800u)
+	{
+		MEM32(ebx) = MEM32(esi + 0x2Cu);
+		return;
+	}
+	ecx = MEM32(esi + 0x48u);
+	if (ecx > 3u)
+	{
+		if ((MEM8(esi + 0x2Cu) & 2u) != 0u)
+		{
+			trigger = esi;
+			TriggerFlagClear(trigger);
+		}
+		MEM32(ebx) = MEM32(esi + 0x2Cu);
+		return;
+	}
+	switch (ecx)
+	{
+	case 0:
+		node_handle = eax;
+		eax = NodeGetOwnPart(node_handle);
+		node_handle = MEM32(esi + 0x40u);
+		edi = eax;
+		eax = NodeGetState(node_handle);
+		if (eax == 1u || (int32_t)MEM32(edi + 0x350u) > 0)
+		{
+			trigger = esi;
+			TriggerFlagSet(trigger);
+			MEM32(ebx) = MEM32(esi + 0x2Cu);
+			return;
+		}
+		if ((MEM8(esi + 0x2Cu) & 2u) != 0u)
+		{
+			trigger = esi;
+			TriggerFlagClear(trigger);
+		}
+		MEM32(ebx) = MEM32(esi + 0x2Cu);
+		return;
+	case 2:
+		node_handle = eax;
+		eax = SpawnGroupNodeHasSpawnedAll(node_handle);
+		if (eax != 0u)
+		{
+			trigger = esi;
+			TriggerFlagSet(trigger);
+			MEM32(ebx) = MEM32(esi + 0x2Cu);
+			return;
+		}
+		if ((MEM8(esi + 0x2Cu) & 2u) != 0u)
+		{
+			trigger = esi;
+			TriggerFlagClear(trigger);
+		}
+		MEM32(ebx) = MEM32(esi + 0x2Cu);
+		return;
+	case 1:
+		node_handle = eax;
+		eax = SpawnGroupNodeHasSpawnedAll(node_handle);
+		if (eax == 0u)
+		{
+			if ((MEM8(esi + 0x2Cu) & 2u) != 0u)
+			{
+				trigger = esi;
+				TriggerFlagClear(trigger);
+			}
+			MEM32(ebx) = MEM32(esi + 0x2Cu);
+			return;
+		}
+		node_handle = MEM32(esi + 0x40u);
+		eax = SpawnGroupNodeHasNoneAlive(node_handle);
+		if (eax != 0u)
+		{
+			trigger = esi;
+			TriggerFlagSet(trigger);
+			MEM32(ebx) = MEM32(esi + 0x2Cu);
+			return;
+		}
+		if ((MEM8(esi + 0x2Cu) & 2u) != 0u)
+		{
+			trigger = esi;
+			TriggerFlagClear(trigger);
+		}
+		MEM32(ebx) = MEM32(esi + 0x2Cu);
+		return;
+	case 3:
+		node_handle = eax;
+		eax = SpawnGroupNodeHasSpawnedAll(node_handle);
+		if (eax == 0u)
+		{
+			if ((MEM8(esi + 0x2Cu) & 2u) != 0u)
+			{
+				trigger = esi;
+				TriggerFlagClear(trigger);
+			}
+			MEM32(ebx) = MEM32(esi + 0x2Cu);
+			return;
+		}
+		node_handle = MEM32(esi + 0x40u);
+		eax = SpawnGroupNodeCountAlive(node_handle);
+		if ((int32_t)eax <= (int32_t)MEM32(esi + 0x44u))
+		{
+			trigger = esi;
+			TriggerFlagSet(trigger);
+			MEM32(ebx) = MEM32(esi + 0x2Cu);
+			return;
+		}
+		if ((MEM8(esi + 0x2Cu) & 2u) != 0u)
+		{
+			trigger = esi;
+			TriggerFlagClear(trigger);
+		}
+		MEM32(ebx) = MEM32(esi + 0x2Cu);
+		return;
+	}
+}
+
+/* The SpawnStateTrigger's state machine, for messages of class 0x7FFF: creation (0xFFF9) runs
+   SpawnStateTriggerInitialize, the update message 0x1F40 runs SpawnStateTriggerUpdate, destruction
+   (0xFFFA) runs TriggerDestroyTree, and 0xFFFF and 0xFFFE are answered 1 with nothing done; any other
+   message answers 0. */
+uint32_t SpawnStateTrigger_StateMachine(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4)
+{
+	uint32_t data = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, entry = 0, esi = 0, handle = 0, root_handle = 0, trigger = 0;
+
+	edx = arg0;
+	eax = arg3;
+	ecx = MEM32(edx);
+	if (arg2 != 0x7FFFu)
+	{
+		eax = 0u;
+		return eax;
+	}
+	eax = MEM32(eax);
+	if (eax == 0xFFFFu)
+	{
+		eax = 1u;
+		return eax;
+	}
+	if (eax != 0xFFF9u)
+	{
+		if (eax == 0xFFFEu)
+		{
+			eax = 1u;
+			return eax;
+		}
+		if (eax == 0x1F40u)
+		{
+			ebx = arg4;
+			esi = arg1;
+			SpawnStateTriggerUpdate(ebx, esi);
+			eax = 1u;
+			return eax;
+		}
+		if (eax != 0xFFFAu)
+		{
+			eax = 0u;
+			return eax;
+		}
+		root_handle = ecx;
+		TriggerDestroyTree(root_handle);
+		eax = 1u;
+		return eax;
+	}
+	trigger = arg1;
+	data = arg4;
+	handle = ecx;
+	entry = edx;
+	SpawnStateTriggerInitialize(data, trigger, entry, handle);
+	eax = 1u;
+	return eax;
 }
 
 /* Reads a SpawnStateTrigger from a level: the trigger's own record, its mode (+0x48), the spawn group
@@ -330648,7 +330823,7 @@ void Trigger_Collect_entry(void)
 void TriggerDestroyTree_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = TriggerDestroyTree(ARG32(0));
+	TriggerDestroyTree(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -339763,7 +339938,24 @@ void EntityHealthTrigger_Register_entry(void)
 
 void SpawnStateTriggerInitialize_entry(void)
 {
-	g_eax = SpawnStateTriggerInitialize(g_eax, g_esi, ARG32(0), ARG32(1));
+	SpawnStateTriggerInitialize(g_eax, g_esi, ARG32(0), ARG32(1));
+	g_esp += 4u;
+}
+
+void SpawnStateTriggerUpdate_entry(void)
+{
+	SpawnStateTriggerUpdate(g_ebx, g_esi);
+	g_esp += 4u;
+}
+
+void SpawnStateTrigger_StateMachine_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	g_eax = SpawnStateTrigger_StateMachine(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
+	g_esi = esi_kept;
+	g_edi = edi_kept;
 	g_esp += 4u;
 }
 
