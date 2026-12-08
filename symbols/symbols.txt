@@ -2133,7 +2133,7 @@ comment vcStringManagerGetText A text of a vcStringManager by its number: its re
 001E639C  var   LevelCurrent  s32                     # the level being played, by its number in Levels
 001E6398  var   LevelsAllOpen  u32                    # while not 0, LevelIsOpen opens every level shown on its own
 struct  Level  54                                     # a level in Levels
-field   Level  00  flags          u32                 # 1 finished; 4 not shown on its own; 8 opens once the rest of its chapter is finished; 0x80000 a versus arena
+field   Level  00  flags  u32                             # 1 finished; 2 a restart asked (pause, mission failed: GameMain plays it again); 4 not shown on its own; 8 opens once the rest of its chapter is finished; 0x10 a boss mission; 0x20 a versus arena open; 0x40 the veritech choices past the fifth can be taken (VeritechChoiceIsAvailable); 0x80 the player's controls off (the training); 0x100 the guardian's put-down check ignores water; 0x80000 a versus arena; 0x100000 back to the menu asked
 field   Level  04  requires       s16                 # a level that must be finished before it opens; -1 none
 field   Level  06  requires_also  s16                 # a second one; -1 none
 field   Level  08  file           char[32]            # the name of its level's file, which the game loads as NAME_f (m101_f.lvl)
@@ -3691,7 +3691,7 @@ comment VersusCheckMatchEndSinglePlayer The second entry of VersusCheckMatchEnd,
 00024BCD  func  VersusCheckMatchEndSinglePlayerFromHandle
 comment VersusCheckMatchEndSinglePlayerFromHandle The tail of VersusCheckMatchEnd's one-player branch, entered with the player's handle already in eax: the same end as VersusCheckMatchEndSinglePlayer.
 000269E0  func  DemoPlaybackSetActive
-comment DemoPlaybackSetActive Sets the flag at 0x1E64F0: 1 once a recorded demo (Media\Demos\NAME.rec, an input stream opened with MediaStreamOpen) has been loaded, 0 when the pause loop or a new level (gcLevel_Create, gcLevel_Load) ends it.
+comment DemoPlaybackSetActive Sets the flag at 0x1E64F0: 1 once a recorded demo (Media\Demos\NAME.rec, an input stream opened with vcPadRecordOpen) has been loaded, 0 when the pause loop or a new level (gcLevel_Create, gcLevel_Load) ends it.
 000269F0  func  DemoPlaybackIsActive
 comment DemoPlaybackIsActive Whether a recorded demo is playing: the targeting (EntityAcquireTarget, AimTargetSelectNearest, PlayerUpdateLockOnTarget) and PlayerRespawnUnit read it to stay on the screen's centre, and PlayerGetStartingUnit to hand back the VF-1J.
 00027E20  func  WeaponFamilyShutdown
@@ -3885,7 +3885,7 @@ comment MalePowerArmorConstantsGet Returns the address 0x206240 of the block tha
 0005C020  func  VF1AXIzzyVoiceTableGet
 comment VF1AXIzzyVoiceTableGet Returns the address 0x1B16D8 of the table of Izzy's voice lines (17 bytes an entry, the first "491.wav") that PrototypeCloneInit stores at +0x268 for VF1AXIzzy, where the other veritechs get the one at 0x1B11C0 ("442.wav").
 00067B90  func  ExcaliburHiroVoiceTableGet
-comment ExcaliburHiroVoiceTableGet Returns the address 0x1B17E8 of the table of Hiro's voice lines (17 bytes an entry, the first "520.wav") that ExcaliburCreateModel stores at +0x268 for ExcaliburHiro; GameObjectPlayRandomSound picks from it.
+comment ExcaliburHiroVoiceTableGet Returns the address 0x1B17E8 of the table of Hiro's voice lines (17 bytes an entry, the first "520.wav") that ExcaliburCreateModel stores at +0x268 for ExcaliburHiro; ChatterPlayRandomLine picks from it.
 000530E0  func  ZenHeavyMissileTurretSetEnabled
 comment ZenHeavyMissileTurretSetEnabled Answers message 0x2AFA (set or toggle, 1 in the message sets): when its flag at +0x270 differs from the order, sends the turret to state 0 (on) or 1 (off), as ZenLightMissileTurretSetEnabled does with +0x274.
 0007A2E0  func  PodOfficerCreateModel
@@ -4073,10 +4073,10 @@ comment AIGroupMemberKeepSpacing One of the three rules of AIGroupSpreadMembers:
 comment AIGroupMemberSteerToCentre One of the three rules of AIGroupSpreadMembers: divides the sum of the group's positions by its number of members and adds to a child's steering sum (+0x88) the way to that centre.
 0010FC50  func  GameLoopSetMaxTicksPerFrame
 comment GameLoopSetMaxTicksPerFrame Sets how many 33 ms ticks GameLoopRun runs at most for a frame it is late: 1 when the argument is nonzero (GameSetPaused paused), 4 otherwise.
-00111820  func  MediaStreamSetPlaybackActive
-comment MediaStreamSetPlaybackActive Sets the flag (0x23D260) that tells vcPadUpdate to read the pads from the stream it was given (MediaStreamCreate), only when there is one.
-00111870  func  MediaStreamSetRecordingActive
-comment MediaStreamSetRecordingActive Sets the flag (0x23D264) that tells vcPadUpdate to write the pads to the stream it was opened on (MediaStreamOpen), only when there is one.
+00111820  func  vcPadPlaybackSetActive
+comment vcPadPlaybackSetActive Sets the flag (0x23D260) that tells vcPadUpdate to read the pads from the stream it was given (vcPadPlaybackOpen), only when there is one.
+00111870  func  vcPadRecordSetActive
+comment vcPadRecordSetActive Sets the flag (0x23D264) that tells vcPadUpdate to write the pads to the stream it was opened on (vcPadRecordOpen), only when there is one.
 00112D60  func  vcPakSetProgressCallback
 comment vcPakSetProgressCallback Sets the function vcPak_Load and vcPak_Reload call every eighth object they load, with the object's number and the count: the chapter loading screen's LoadingProgressUpdate.
 0010F1B0  func  vcSoundPlayAtPoint
@@ -4684,7 +4684,7 @@ comment GameSessionFrameTail The end of GameSessionFrame that the disassembler t
 00011680  func  GameQuitClear
 comment GameQuitClear Clears the quit flag GameMain's loop runs until (0x1BC468).
 001BC468  var   GameQuitRequested  s32               # GameMain's loops run until it is not 0; GameStart, GameSessionRun and GameQuitClear clear it; no code in the game sets it
-001BC450  var   DemoPlaybackWanted  s32               # while set GameMain opens the level's recording (Media\Demos\NAME.rec: MediaStreamOpen) and starts the playback (DemoPlaybackSetActive) instead of a session with pads; nothing in the code writes it
+001BC450  var   DemoPlaybackWanted  s32               # while set GameMain opens the level's recording (Media\Demos\NAME.rec: vcPadRecordOpen) and starts the playback (DemoPlaybackSetActive) instead of a session with pads; nothing in the code writes it
 001BC494  var   MissionTime  u32                      # the time a mission took, in milliseconds: GameSessionRun sets it from vcGameTime when the session ends, the complete objective action from the objects' clock; the mission complete screen shows it (TimeFormatMillisecondsAsClock)
 001BC498  var   LevelWasFinished  s32                 # whether the level had been finished before this session: GameMain takes it from LevelIsFinished; the mission complete screen builds other sections the first time
 001E628C  var   GamePaused  s32                       # GameIsPaused's answer: GameSetPaused sets it
@@ -4721,7 +4721,7 @@ field   MissionMessage  0C  queued_at     u32        # vcGameTime when it was ke
 field   MissionMessage  10  portrait      u32        # the speaker's vcObject, which MissionMessageShow referenced (vcObjectAddRef) and MissionMessageQueueUpdate releases; 0 for none
 field   MissionMessage  14  sound         char[260]  # its sound's file name; "5SecSilence..." and "10SecSilence..." ones are shown with the silent-message flag
 001BCC00  var   MissionMessages  MissionMessage[24]    # the queue of 24, cleared by ScreenFamilyClearEntries at the start of a session
-001BE644  var   MissionMessageSoundPending  s32        # 1 from the moment a message's sound is started until the stream has been read (SoundStreamIsReadComplete), when MissionMessageQueueUpdate plays it
+001BE644  var   MissionMessageSoundPending  s32        # 1 from the moment a message's sound is started until the stream has been read (SpeechIsLoaded), when MissionMessageQueueUpdate plays it
 0001C820  func  MissionMessageQueueUpdate
 comment MissionMessageQueueUpdate Run each frame (GameUpdate): starts the sound of a message once its stream is read; and when the player's HUD has no message up, takes the queued message with the earlier time (the ones marked urgent first), shows it in the player's HUD (GameObjectMessageBoxInitialize, its portrait with HUDScreenShowMessagePortrait), plays its sound, and frees its record and its portrait.
 struct  MissionTimer  18                             # one of the 80 timers of the mission (TimerGet): the first 16 are the script's own, the rest are given out by TimerSlotAllocate
@@ -4775,8 +4775,8 @@ field   SavedGame  25C vibration       s32           # VibrationOn
 field   SavedGame  260 award_ranks     s16[19]       # AwardRanks
 field   SavedGame  288 paint_designs   u32[11]       # PaintDesignsEarned
 field   SavedGame  2B4 group_counts    s16[8]        # how many times each of the 8 level groups has been completed (LevelGroupCompletedCountIncrement; the group numbers are at 0x1B0A3C)
-field   SavedGame  2C4 pending_unlock  s16           # AwardSetPendingUnlock: the award waiting to be shown; -1 for none
-field   SavedGame  2C6 progress_max    s16           # ProgressMaxRaise keeps the greatest value it is given
+field   SavedGame  2C4  veritech_used  s16                # the veritech choice every mission so far was won with, 0 once two differ; -1 none yet (CampaignProgressReset); nothing reads it
+field   SavedGame  2C6  pilot_rank     s16                # the pilot's rank, text 0x5AC + it: private, sergeant, 3rd and 1st lieutenant, lieutenant commander, Wolf Leader (PilotRankRaise)
 field   SavedGame  2C8 music_volume    s32           # the music's volume (what sub_000B36A0 reads)
 field   SavedGame  2CC sound_volume    s32           # the sound's (sub_000B36B0)
 field   SavedGame  2D0 subtitles       s32           # SubtitlesOn; a save older than version 5 starts with it on
@@ -4789,9 +4789,9 @@ field   SavedGameSlot  00  file_name   char[128]    # the name of the save's dir
 field   SavedGameSlot  8C  record       SavedGame    # a SavedGame in place (StorageDeviceCopyFileEntry's read, FUN_0012E4B0 into +0x8C)
 struct  DeviceSavedGames  370C                       # what one storage device holds, in StorageDeviceSavedGames
 field   DeviceSavedGames  00    slots   SavedGameSlot[16] # 16 SavedGameSlot (SavedGameGetEntry: device * 0x370C + slot * 0x370)
-field   DeviceSavedGames  3700  count   s32          # the saved games found; -1 when the device is missing or not ready (SavedGamesGetDeviceGameIndex)
+field   DeviceSavedGames  3700  count   s32          # the saved games found; -1 when the device is missing or not ready (SavedGamesGetDeviceGameCount)
 field   DeviceSavedGames  3704  status  s32          # 0 fine, 1 no device, 2 not ready, 3 too little room for a game (SavedGamesFillDeviceEntry; SavedGamesGetDeviceStatus)
-field   DeviceSavedGames  3708  free_space  s32      # the room found, against the size a game needs plus 0x2E4 (SavedGamesGetDeviceGameSize)
+field   DeviceSavedGames  3708  free_space  s32      # the room found, against the size a game needs plus 0x2E4 (SavedGamesGetDeviceFreeSpace)
 # 001EA288 is the SavedGameSlot of the game in play ("SavedGameLoaded"): no var line for it while Cheats, AwardRanks and PaintDesignsEarned, which are words of it (SavedGame.cheats...), have their own. the slot the game in play came from or goes to: SavedGameLoad copies 0x370 bytes here, CampaignProgressReset clears it, StorageDeviceCreateSaveGame names and fills it
 0002E460  func  SavedGameDelete
 comment SavedGameDelete Deletes the saved game number arg1 of device arg0 (SavedGamesTask 6, StorageDeviceDeleteSaveGame), clears its slot in the table and notes the time (0x1B09C0).
@@ -5086,7 +5086,7 @@ field   VersusSetupScreen  188  accepted         u32 # 1 on A or Start (after it
 field   VersusSetupScreen  18C  hold_time        u32 # now + 0x1EF ms while a direction is held
 field   VersusSetupScreen  190  step_time        u32 # now + 0x18 ms
 struct  SaveGameScreen  214  Screen   # Screen 18, after its Screen (only what was read)
-field   SaveGameScreen  124  device       s32        # the storage device whose games it lists (SavedGamesGetDeviceGameIndex)
+field   SaveGameScreen  124  device       s32        # the storage device whose games it lists (SavedGamesGetDeviceGameCount)
 field   SaveGameScreen  128  slot         s32        # the entry of the list that holds the cursor (one less after a delete)
 field   SaveGameScreen  170  device_label u32        # a TextLabelElement with the device's name (SaveGameScreenSetDeviceLabel)
 field   SaveGameScreen  178  list         u32        # the MenuListScreen of the slots
@@ -5209,7 +5209,7 @@ comment MissionLogScreenReadPad The mission log's answer to the pad message (0x3
 000B3720  func  SoundSettingsScreenClearResult
 comment SoundSettingsScreenClearResult Clears a SoundSettingsScreen's two results, cancelled (+0x140) and accepted (+0x144): SettingsScreenUpdate calls it when the sound page ends.
 000B6420  func  AwardsScreenInit
-comment AwardsScreenInit The AwardsScreen's start (message 0xFFF9): ScreenInitialize, a ScrolledTextElement and a list over a 0x162 by 0x11E rectangle, the list of awards (AwardsScreenBuildAwardList) with the entry for ProgressMaxGet's count, and each medal's picture (MedalsScreenSetAward).
+comment AwardsScreenInit The AwardsScreen's start (message 0xFFF9): ScreenInitialize, a ScrolledTextElement and a list over a 0x162 by 0x11E rectangle, the list of awards (AwardsScreenBuildAwardList) with the entry for PilotRankGet's count, and each medal's picture (MedalsScreenSetAward).
 000BB480  func  SavedGamesShowBusyMessage
 comment SavedGamesShowBusyMessage Shows a message over the screen while the saved games' task runs: "Loading data. Please don't turn off your Xbox console." (0x4B7) for 0, "Checking data..." (0x7FE) otherwise; renders it twice, runs SavedGamesTaskUpdate until it is done and keeps the message up for a minimum time (sound still updating).
 000BBD90  func  LoadGameScreenInit
@@ -5516,7 +5516,7 @@ field   MovePlayerAction  50  point           f32[3]      # where the player is 
 field   MovePlayerAction  5C  heading         f32         # degrees; from version 2
 struct  RumbleAction  60  Action   # Action 34: the pad's vibration
 field   RumbleAction  50  enable              u32         # 0 turns the pad's vibration off (vcPadSetVibrationEnabled); not in the file, the action's own default
-field   RumbleAction  54  effect              s32         # the vibration's handle (vcPadSetSlotHandle's second); 0 for none
+field   RumbleAction  54  effect              s32         # the vibration's handle (vcPadRumbleStart's second); 0 for none
 field   RumbleAction  58  strength            s32         # its third argument
 field   RumbleAction  5C  pad                 s32         # which pad: -1 all four
 struct  ObjectGroupEntry  9C                      # one of a component's 16 entries (a table inside it: ObjectGroupComponent +0x44, 0x9C apart)
@@ -6283,7 +6283,7 @@ struct  ControllerLabelPair  08                     # the two texts of one label
 field   ControllerLabelPair  00  first   s32        # the text number of the first line (IDS_STRAFE, IDS_TARGET, ...)
 field   ControllerLabelPair  04  second  s32        # of the second (IDS_STRAFE_R, IDS_SWITCH, ...)
 struct  UnlockEntry  0C                             # what a finished mission unlocked, one line of the mission-complete screen's list
-field   UnlockEntry  00  award         s32          # the award that went up a rank (PaintDesignEntryAdd's first argument: AwardRankIncrement)
+field   UnlockEntry  00  award         s32          # the award that went up a rank (AwardGrant's first argument: AwardRankIncrement)
 field   UnlockEntry  04  paint_design  s32          # the paint design it earned; -1 none (already earned)
 field   UnlockEntry  08  level         s32          # the level it opened; -1 none (already open)
 0020F3C4  var   ScrolledTextOverlayBottomEdgeSprite                  vcSprite           # GUI_main_menu piece 0x43,0x6F..0x4D,0x7F: the overlay set's bottom edge (RectDrawBorderFrame, border_c of the element)
@@ -6467,7 +6467,7 @@ field   UnlockEntry  08  level         s32          # the level it opened; -1 no
 001B2820  var   ControllerLabelPairs                                 ControllerLabelPair[6] # the controller diagram's labels, the texts of two lines each: strafe right, strafe left (IDS_STRAFE + IDS_STRAFE_R / IDS_STRAFE_L), target switch, primary weapon, secondary weapon, special ability: ControllerScreenInit passes the first two to FUN_000A50B0, ControllerScreenAddTopTextRow, AddMiddleTextRow, AddBottomTextRow and TextLabelCreateFromTable walk the others
 001B2850  var   ControllerHoverTextId                                s32                # IDS_THRUST ("Hover"): ControllerScreenCreateTextElementFromGlobalId makes a label of it
 00219DA8  var   ControllerScreenStringTable                          u32                # the string table ControllerScreenInit gets (StringTableGet) and every label of the diagram reads its text from (vcStringManagerGetText)
-002B5E00  var   MissionUnlocks                                       UnlockEntry[8]     # what the finished mission unlocked: AwardCheckUnlocks clears the count and PaintDesignEntryAdd appends; MissionCompleteScreen's sections count and draw them
+002B5E00  var   MissionUnlocks                                       UnlockEntry[8]     # what the finished mission unlocked: AwardCheckUnlocks clears the count and AwardGrant appends; MissionCompleteScreen's sections count and draw them
 002B5E60  var   MissionUnlockCount                                   s32                # how many of MissionUnlocks are set (8 at most)
 001E627C  var   ConfirmDialogHandleMode0  u32  @ConfirmDialogScreen  # the confirm dialog (Screen 16) ScreenCreateTextObject made with mode 0: ConfirmDialogScreenDestroy clears it; ConfirmDialogScreenGetOpenHandle returns it when the modes 1 and 2 have none
 001E6284  var   ConfirmDialogHandleMode1  u32  @ConfirmDialogScreen  # the same made with mode 1 (GameFrameRender draws it)
@@ -6557,8 +6557,8 @@ field   gcLevel  120  failure_voice_set s32         # from version 15, -1 for no
 001E64F0  var   DemoPlaybackActive          s32        # DemoPlaybackSetActive / DemoPlaybackIsActive: 1 while a recorded demo plays; gcLevel_Load and gcLevel_Create clear it
 001E64F4  var   LevelTypeFlags              u32        # LevelObjectGetTypeFlags's last answer: 1, 2 or 4 by the kind of level its name and objects show, plus 8 for a menu's
 001B0800  var   MissionFailedVoiceSet       s32        # the row of MissionFailedVoiceLists the level uses (gcLevel.failure_voice_set, from the file), -1 for none
-001B0804  var   MissionFailedVoiceState     s32        # the failure screen's voice line: -1 none, 0 asked for, 1 loading, 2 playing (StreamedSoundPlaybackUpdate moves it); MissionFailedScreenInit starts it
-001B0970  var   MissionFailedVoiceLists     MissionFailedVoiceRow[8]    # by MissionFailedVoiceSet, two lists a row: the lines to say when the player's unit is dead, then those for a living player (LocalPlayerRandomHandlePick draws one at random); each is a list of file names ending in 0
+001B0804  var   MissionFailedVoiceState     s32        # the failure screen's voice line: -1 none, 0 asked for, 1 loading, 2 playing (MissionFailedVoiceUpdate moves it); MissionFailedScreenInit starts it
+001B0970  var   MissionFailedVoiceLists     MissionFailedVoiceRow[8]    # by MissionFailedVoiceSet, two lists a row: the lines to say when the player's unit is dead, then those for a living player (MissionFailedVoicePickLine draws one at random); each is a list of file names ending in 0
 001B0808  var   MissionFailedVoiceNames     u32[90]    # the lists those rows point into: pointers to wav file names ("574.wav", "592.wav", "630.wav", ...), each list ended by a 0; the sets repeat lines (630-638 and 178-183 are shared by two rows)
 001B0A3C  var   LevelGroupLevels            u32[8]     # the levels (their numbers in Levels: m104, m602, m1202, m1302, m1802, m2102, m2402, m1101) whose completions AwardCheckUnlocks counts: LevelGroupCompletedCountIncrement and LevelGroupCompletedCountGet find a level here; the count is in SavedGame.group_counts
 001B1A38  var   LevelSelectFirstEntry       s32        # LevelRangeSet's first number of the level select's cycle (the level select cycles with LevelCycleUntilOpen only from it up); -1 for the start of the list; LevelSelectDestroy resets it
@@ -6575,8 +6575,8 @@ field   gcLevel  120  failure_voice_set s32         # from version 15, -1 for no
 001BC6C4  var   MenuPlayer1PadWatched       s32        # set by MissionSelectMenuUpdate, cleared by MainMenuScreenInitialize: while it is set PlayerPadCheck asks for player 1's controller (text 0x7EE) when it is not open
 001BCBB0  var   ObjectMotionLast            u32        # the vcMotion ObjectSetMotion put on an object last: the next call gives it its end time (+0x28, +0x2C) and flags before the new one is made
 001AEC90  var   MenuHighlightOn             s32        # 1: an element with its flag 1 draws its highlight sprites (RectDrawBorderFrame's second frame, TextLabelElementDraw, MissionMenuScreenElementDraw); 1 after MainMenuScreenClose, and PauseScreenDrawSprites sets it to whether any controller port is open
-001AECA8  var   PlayerControlsOn            s32        # what PlayerControlsOnSet writes: GameSessionRun sets 1 after ControllerItemsDisabledClear (a level without the flag 0x80) and 0 after it disables all twelve controller items (a level with it); its one reader, GameObjectPlayRandomSound, plays an entity's chatter lines (its table at +0x268) only while it is 1
-001AECAC  var   ChatterLineState             s32        # the chatter line GameObjectPlayRandomSound started: -1 none, 0 loading (MusicStreamUpdate waits for the stream to be read), 1 playing; MusicStreamCloseIfOpen closes it
+001AECA8  var   PlayerControlsOn            s32        # what PlayerControlsOnSet writes: GameSessionRun sets 1 after ControllerItemsDisabledClear (a level without the flag 0x80) and 0 after it disables all twelve controller items (a level with it); its one reader, ChatterPlayRandomLine, plays an entity's chatter lines (its table at +0x268) only while it is 1
+001AECAC  var   ChatterLineState             s32        # the chatter line ChatterPlayRandomLine started: -1 none, 0 loading (ChatterLineUpdate waits for the stream to be read), 1 playing; ChatterLineStop closes it
 001EAB34  var   MainMenuTimeStamp           u32        # vcGameTime when MainMenuScreenInitialize ran; GameTimeRefreshStoredTime renews it every 5 seconds
 001EA284  var   SavedGamesTaskTicks         s32        # SavedGamesTaskUpdate counts to 5, then asks MemoryUnitUpdateDeviceChanges for the devices' changes and starts again
 001B09B8  var   SavedGamesEventSeen         s32        # 1 from the start and set to 1 again by SavedGamesTaskUpdate on a storage event of kind 0 or 3; LoadGameScreenRefreshList and SaveGameScreenRefreshList list the games again only while it is 0 (it never is)
@@ -6586,8 +6586,8 @@ field   gcLevel  120  failure_voice_set s32         # from version 15, -1 for no
 001EA46C  var   SavedGameStats              s32[29]    # SavedGame.stats: the counts of the tallies in SavedStatIds (StatsSlotValuesRestoreOrAllocate, SavedGameDataApply)
 001EA570  var   SavedGameVibration          s32        # SavedGame.vibration: SavedGameDataCapture copies VibrationOn here and SavedGameDataApply back
 001EA5C8  var   SavedGameGroupCounts        s16[8]     # SavedGame.group_counts: how many times each level of LevelGroupLevels was completed (LevelGroupCompletedCountIncrement / Get / Minimum)
-001EA5D8  var   SavedGamePendingUnlock      s16        # SavedGame.pending_unlock: the award waiting to be shown, -1 none (AwardSetPendingUnlock; CampaignProgressReset sets -1)
-001EA5DA  var   SavedGameProgressMax        s16        # SavedGame.progress_max: the greatest value ProgressMaxRaise was given (ProgressMaxGet)
+001EA5D8  var   SavedGameVeritechUsed  s16                # SavedGame.veritech_used (0x1EA314 + 0x2C4)
+001EA5DA  var   SavedGamePilotRank     s16                # SavedGame.pilot_rank (+0x2C6)
 001EA5DC  var   SavedGameMusicVolume        s32        # SavedGame.music_volume: SavedGameDataCapture reads it from sub_000B36A0, SavedGameDataApply gives it to sub_000B36C0 (version 4 and up)
 001EA5E0  var   SavedGameSoundVolume        s32        # SavedGame.sound_volume (sub_000B36B0 and sub_000B36F0)
 001EA5E4  var   SavedGameSubtitles          s32        # SavedGame.subtitles: SubtitlesOn (always 1 for a save of version 4 or less)
@@ -7674,9 +7674,9 @@ field   MechMotionsConstants  08  blend_rate        f32   # MechMotions' +0x08: 
 001A6FA4  var   Chunk1SmallEffectAssetText                     char[10]          # its asset, which its Startup gets by name
 001A7000  var   BuildingSmoulderEffectAssetText                char[20]       # its asset, which its Startup gets by name
 001A8604  var   HasLOSTriggerNameText                          char[8]        # the name TriggerInitializeTargetHandles copies into its trigger
-001B11C0  var   VeritechVoiceTableText          char[8]    # "442.wav": the voice bank VeritechModelLoad resets (RecordTableResetCounts); VF1AXIzzy's is the next
-001B16D8  var   VF1AXIzzyVoiceTableText         char[8]    # "491.wav": VF1AXIzzyVoiceTableGet hands it back, VF1AXIzzy_Startup resets it
-001B17E8  var   ExcaliburHiro520WavText                      char[8]
+001B11C0  var   VeritechChatterLines       ChatterLine[32]  # the veritechs' lines (31 and the empty one, ending at PlayerVeritechChoices): VeritechModelLoad resets them, Veritech.voice_bank points at them
+001B16D8  var   VF1AXIzzyChatterLines      ChatterLine[16]  # Izzy's (15 and the empty one): VF1AXIzzyVoiceTableGet hands it back, VF1AXIzzy_Startup resets it
+001B17E8  var   ExcaliburHiroChatterLines  ChatterLine[3]   # Hiro's (2 and the empty one): ExcaliburHiroVoiceTableGet hands it back, ExcaliburHiro_Startup resets it
 001A3778  var   NewlineText                 char[2]    # "\n" which LocalizedTextFormatPair, SavedGamesGetDeviceDescription and TimeFormat12HourString put between two texts
 001B1DD8  var   MedalsScreenPictureNames                             char[1296]         # 18 file names of 0x48 bytes ("gui_medal_screens03.tga", ...): MedalsScreen_Startup loads each into MedalsScreenPictures; ends where AwardPictures begins
 001BC200  var   PadReconnectTextBuffer      char[256]  # GameSessionFrame formats the "put the controller back" text (0x7EE) here for PadReconnectText
@@ -7709,7 +7709,7 @@ param  MissionEndStart                              arg0  check_failure   # pass
 param  MissionEndStart                              arg1  delay_ms   # passed on to MissionEndTimerStart
 param  MissionEndTimerUpdate                        arg0  view   # +8 is compared with the second player's handle (PlayerView.player)
 param  LevelBuildFilePath                           arg0  level_index   # Levels(arg0)
-param  LevelIsCompleted                             arg0  level   # Levels(arg0)
+param  LevelIsBoss                             arg0  level   # Levels(arg0)
 param  LevelUnlock                                  arg0  level_index   # level index
 param  LevelIsUnlocked                              arg0  level_index   # level index
 param  LevelGetFlags                                arg0  level_index   # level index, negative is the current
@@ -7755,8 +7755,8 @@ param  SavedGamesContainsName                       arg0  name   # the string lo
 param  SavedGamesCheckDevice                        eax   device_index   # the storage device checked
 param  SavedGamesClearDevice                        eax   device_index   # eax * 0x370C into StorageDeviceSavedGames
 param  SavedGamesGetDeviceStatus                    arg0  device_index   # indexes StorageDeviceSavedGames
-param  SavedGamesGetDeviceGameIndex                 arg0  device_index   # indexes StorageDeviceSavedGames
-param  SavedGamesGetDeviceGameSize                  arg0  device   # indexes StorageDeviceSavedGames
+param  SavedGamesGetDeviceGameCount                 arg0  device_index   # indexes StorageDeviceSavedGames
+param  SavedGamesGetDeviceFreeSpace                  arg0  device   # indexes StorageDeviceSavedGames
 param  StatsSlotValuesRestoreOrAllocate             arg0  allocate   # 0 restores the saved values, else allocates slots
 param  LevelFinishMark                              arg0  level_index   # a level index 0x3B..0x49
 param  LevelGroupCompletedCountIncrement            arg0  level_index   # the level looked for among the eight ids
@@ -8757,9 +8757,9 @@ param  GameObjectSetPausedFlag                      arg1  paused   # sets or cle
 param  GameObjectSendIndexedMessage                 arg0  object_handle
 param  GameObjectSendIndexedMessage                 arg1  index   # range 0..3 checked, sent as message data
 param  GameObjectSendIndexedMessage                 arg2  target_handle   # zero or equal to object field 0x48
-param  PaintDesignEntryAdd                          arg0  award   # AwardRankIncrement(arg0)
-param  PaintDesignEntryAdd                          arg1  paint_design   # PaintDesignIsEarned / PaintDesignEarn
-param  PaintDesignEntryAdd                          arg2  level   # LevelIsUnlocked / LevelFinishMark
+param  AwardGrant                          arg0  award   # AwardRankIncrement(arg0)
+param  AwardGrant                          arg1  paint_design   # PaintDesignIsEarned / PaintDesignEarn
+param  AwardGrant                          arg2  level   # LevelIsUnlocked / LevelFinishMark
 param  GameObjectHandleIsValid                      arg0  object_handle
 param  GameObjectSetTransform  arg0  object_handle  @Entity  # callers the Entity types' state machines only (ARMDTurret, CatsEye, FemalePowerArmor, Pod*, SeaSergeant, RepCollisionHull...); 13/13 named: +8 position, +0x30..+0x50 orientation, +0x194 model
 param  GameObjectSetTransform                       arg1  transform   # matrix at +0, position at +0x24
@@ -8768,7 +8768,7 @@ param  GameObjectGetTransform                       arg1  transform
 param  ObjectSetMotion                              arg0  motion_list   # MotionListFindByMotion(arg0, ..)
 param  ObjectSetMotion                              arg1  motion   # stored in the 0x1BCBB0 current-motion global
 param  ObjectSetMotion                              arg2  duration   # stored at +0x28, end = vcGameTime + it
-param  RecordTableResetCounts                       arg0  table
+param  ChatterLinesResetPlayed                       arg0  table
 param  PlayerControlsOnSet                   arg0  disabled   # stored in the controller-items-disabled global
 param  SceneObjectReactToNearbyPlayer  arg0  object_handle  @Entity  # GameObjectFromHandle(arg0); SceneObjectRaycastReact* of 19 Entity types, EntityFlyingCollideWithScene, GameObjectProbeNearbySceneObjects; 6/6 named: +0 spec, +4 flags, +0x34/+0x40/+0x4C orientation
 param  VectorAngleLessThan                          arg1  object   # position at +8, forward axis at +0x38/+0x44/+0x50
@@ -8827,7 +8827,7 @@ param  GameObjectSetTimerSeconds                    arg0  object_handle
 param  GameObjectSetTimerSeconds                    arg1  seconds   # stored as seconds * 1000 at +0x158
 param  GameObjectLastSetTimer                       ecx   seconds   # stored as seconds * 1000 at +0x158
 param  PadGetNthOpenPort                            arg0  nth
-param  StreamedSoundPlaybackUpdate                  arg0  object_handle
+param  MissionFailedVoiceUpdate                  arg0  object_handle
 param  vcObjectCacheResolveFields                   arg0  handle   # looked up in the vcObjectCache
 param  TwoSlotListClear                             arg0  list
 param  TwoSlotListAdd                               arg0  list
@@ -8884,8 +8884,8 @@ param  SavedGameSetName                             arg0  name
 param  SavedGameSetLevelFinished                    arg0  level
 param  SavedGameSetLevelFinished                    arg1  finished
 param  AwardRankIncrement                           arg0  award   # AwardRanks(0..0x12)
-param  AwardSetPendingUnlock                        arg0  unlock   # the 16-bit pending unlock at 0x1EA5D8
-param  ProgressMaxRaise                             arg0  value
+param  SavedGameRecordVeritechUsed                        arg0  unlock   # the 16-bit pending unlock at 0x1EA5D8
+param  PilotRankRaise                             arg0  value
 param  GameObjectRenderFrame  arg0  object_handle  @MissionCompleteScreen  # its three callers (GameMain, GameMainInitialize, GameMainRunLoop) hand GameObjectCreate(0xD, 0x16) = Screen 22, MissionCompleteScreen, then MissionCompleteScreenGetResult; reads +0x10 Screen.camera (4): 4 of 4 named
 param  GameObjectConfirmFlagGet                     arg0  object_handle
 param  SkinTextApplyToHandleIfTypeAllowed           arg0  object_handle   # type bits (arg0 >> 11) & 0x7F are tested
@@ -12320,7 +12320,7 @@ comment gcComponent_Load Reads a gcComponent: makes the object it holds from the
 comment gcComponent_GetSize Hands back the size of a gcComponent: 4 bytes. gcAIData and vcMusic (for its chunk version) use it too.
 comment vcSnd_LoadChunk The load_chunk callback of vcSnd: reads the sound's wave: its 0x12-byte format into the record, the size of its data, then the data itself into a new buffer. The time at +4 is worked out from the format's byte rate and the size, plus 250.
 comment vcSnd_Create The create callback of vcSnd: allocates its 0x24 bytes, zeroed.
-comment vcSnd_Destroy The destroy callback of vcSnd: frees its sound channel (SoundChannelFree) and the record.
+comment vcSnd_Destroy The destroy callback of vcSnd: frees its sound channel (vcSndFreeData) and the record.
 comment vcSnd_GetSize Hands back the size of a vcSnd: 0x24 bytes.
 comment vcSnd_Load The load callback of vcSnd: reads the one word of its record (and, in files of version 0, a block of bytes before it), then its wave through the class's load_chunk callback (vcObjectLoadChunk).
 comment vcSnd_InUse The in_use callback of vcSnd: calls DoNothing and says no, so a vcSnd is never kept in the release queue.
@@ -12424,12 +12424,12 @@ field   ScreenQuadListEntry  C  color           u32   # its colour with the alph
 001BB3DC  var   vcVertexShaderInUse                    s32          # 1 once the vertex shader path is set up (D3DDevice_SetVertexShaderInput), 0 for the fixed function: while it is 1 VertexBufferSetStream sets the slot's vertex shader first
 001BAC54  var   vcStorageEventResult                   s32          # 1 when the storage job that raised vcStorageEvent went through, 0 when it failed (no saved games found, a delete done): StorageEventTake hands it back with the device (0x248D54)
 001BAC58  var   vcSplineSubdivisions                   s32          # 1 (never written): the points vcSplineObjectGetSubdivisions says MeshDrawBezierSurface adds between the surface's control points
-001B815C  var   SoundMasterVolumeApplied               f32          # the master volume SoundSystemApplyMasterVolume applied last (1 at the start): DirectSoundSetBufferVolumes gives every buffer the volume of it
-001B8160  var   SoundFadeStepsLeft                     s32          # the steps left of a fade of the sound buffers (15 down to 0, -1 none): SoundFadeAndReleaseBuffers lowers the volume by 1/15 each step; DirectSoundSetBufferVolumes puts it at -1
+001B815C  var   SoundMasterVolumeApplied               f32          # the master volume SoundSystemApplyMasterVolume applied last (1 at the start): SoundVoicesDuck gives every buffer the volume of it
+001B8160  var   SoundFadeStepsLeft                     s32          # the steps left of a fade of the sound buffers (15 down to 0, -1 none): SoundFadeAndReleaseBuffers lowers the volume by 1/15 each step; SoundVoicesDuck puts it at -1
 001B8168  var   SoundMasterVolume                      f32          # the master volume (1 at the start): SoundMasterVolumeSet stores it, applies it and gives the old one back
 001B9A30  var   GameLoopMaxTicksPerFrame               s32          # the most ticks GameLoopRun runs for one frame: 4, or 2 when GameLoopSetMaxTicksPerFrame is given 0
 001B9A3C  var   GameLoopInterpolates                   s32          # 1: while it is set GameLoopRun stores in 0x23A490 how far the frame is into the next tick (0 to 1), for the drawing to blend with
-001B9A60  var   vcInputRecordingFileName               u32          # points at "vcInput.rec": the file MediaStreamCreate and MediaStreamOpen record the pad's input to and play it from
+001B9A60  var   vcInputRecordingFileName               u32          # points at "vcInput.rec": the file vcPadPlaybackOpen and vcPadRecordOpen record the pad's input to and play it from
 001B9A68  var   MatrixToQuaternionNextAxis             u32[3]       # 1, 2, 0: the axis after each one (MatrixToQuaternion)
 001BC6B0  var   VersusAutoTargetOff                    s32          # the "Off" under "Auto Targeting" (IDS_AUTOTARGET): the setup screen selects Off when it is set; with two players, while it is set AimTargetSelectNearest and PlayerUpdateLockOnTarget clear the target and EntityAcquireTarget does not acquire one
 001BC6B8  var   VersusHighFogDistance                  f32          # the choice of "Reduced Visibility" (IDS_HIGHFOG): 500 when on, -1 off; nothing but the setup screen reads it in the C
@@ -12528,55 +12528,55 @@ field   SoundVoice  18  looping       u32                # 1 when it plays loope
 field   SoundVoice  1C  min_distance  f32                # the minimum distance last set on the buffer (SoundSystemUpdate and SoundPlayPositional only set a changed one)
 field   SoundVoice  20  max_distance  f32                # the maximum distance last set
 field   SoundVoice  24  start_time    u32                # vcGameTime when it started: SoundPlayPositional does not start the same sound twice within 50 ms
-0023A140  var   MusicPlaying  s32                        # 1 from SoundPlay until MusicStreamClose: the music's buffer plays (SoundIsPlaying)
+0023A140  var   SpeechStreamPlaying        s32              # 1 from SpeechStreamPlay until SpeechStreamClose
 0023A144  var   DirectSound  u32                         # the IDirectSound SoundSystemInit made (DirectSoundCreate): the listener's position and orientation go to it
 0023A148  var   SoundsSuspended  s32                     # 1 between SoundStopAllVoices and SoundSystemRestartBuffers (the game's pause): SoundPlayPositional does not skip a repeat then
 0023A150  var   SoundsPath  char[260]                    # the folder of the sounds' files: SoundsPathSet copies "Media\Sounds" in
 0023A254  var   SoundQuadtree  u32  vcQuadtree      # the quadtree (vcQuadtreeCreate, 16000 across) of the sounds placed in the world: vcSound_Destroy takes a sound out, QuadtreeRefreshObjects puts or moves it, SoundFindNearPointOrRegister asks what is near a point
 0023A258  var   SoundNameTable  u32                       # the string table (a vcObject of class 0x31) named after the level, "m101" from "m101_f": vcObjectGetOrCreateByName makes it in gcLevel_Load, SoundSlotSetObject puts each sound's name in it
-0023A25C  var   SoundPaused  s32                         # SoundPauseSet's: while it is not 0 no sound is started, SoundIsPlayingUnlessMuted says none plays and SoundStreamIsReadComplete says done
+0023A25C  var   SoundPaused  s32                         # SoundPauseSet's: while it is not 0 no sound is started, SpeechIsPlaying says none plays and SpeechIsLoaded says done
 0023A260  var   SoundPendingCount  s32                    # how many sounds wait in the table at 0x2BF300 to be started (8 at most: SoundFindNearPointOrRegister takes no more); QuadtreeRefreshObjects starts them and sets it to 0
 00239740  var   SoundVoices  SoundVoice[64]               # SoundSystemInit, SoundPlayPositional, SoundSystemUpdate, SoundStopAllVoices, SoundSystemRestartBuffers walk it
 struct  MusicOverlapped  14                              # the OVERLAPPED the music file's reads use
 field   MusicOverlapped  00  internal       u32          # Internal (the system's status)
 field   MusicOverlapped  04  internal_high  u32
-field   MusicOverlapped  08  offset         u32          # where the next read starts: MusicStreamRefill sets it to MusicFileOffset before each 0x9000-byte read
+field   MusicOverlapped  08  offset         u32          # where the next read starts: SpeechStreamRefill sets it to SpeechStreamFileOffset before each 0x9000-byte read
 field   MusicOverlapped  0C  offset_high    u32
 field   MusicOverlapped  10  event          u32          # the event SoundSystemInit made (xapi_CreateEventA)
-00227700  var   MusicBytesLeft  s32                      # the bytes of the music file not read yet: sub_0010DC40 sets the file's size, MusicStreamRefill takes 0x9000 a chunk; while it is above 0 the buffer plays looped (SoundPlay)
-00227704  var   MusicFirstReadDone  s32                  # the first read's result: SoundStreamReadCompleted asks xapi_GetOverlappedResult until it is 1
-00227708  var   MusicBuffer  u32                          # the music's IDirectSoundBuffer (DirectSoundCreatePrimaryBuffer: 2 channels, ADPCM, 44100 Hz), with MusicData as its data
-0022770C  var   MusicFile  u32                            # the music file's handle: -1 for none (SoundSystemInit, MusicStreamClose)
-00227710  var   MusicRefillToggle  s32                    # which half of MusicData the next chunk goes to: MusicStreamRefill flips it at each read, sub_0010DC40 starts it at 1
-00227720  var   MusicData  char[73728]                    # the music's two halves of 0x9000 bytes (the second at 0x230720): the buffer plays this while MusicStreamRefill fills the half it left
-00239720  var   MusicStreamOverlapped  MusicOverlapped    # what xapi_ReadFile and xapi_GetOverlappedResult get for the music's file
-00239734  var   MusicPaused  s32                           # 1 while SoundStopAllVoices has stopped the music's buffer: SoundSystemRestartBuffers plays it and clears it, MusicStreamClose too
-00239738  var   MusicFileOffset  s32                      # how many bytes of the music file have been read (0x12000 after the first read): MusicStreamRefill copies it to the overlapped's offset and adds 0x9000
+00227700  var   SpeechStreamBytesLeft      s32              # the bytes of the .vo file not read yet: SpeechStreamOpen sets the file's size, SpeechStreamRefill takes 0x9000 a chunk
+00227704  var   SpeechStreamFirstReadDone  s32              # the first read's result: SpeechStreamIsLoaded asks xapi_GetOverlappedResult until it is 1
+00227708  var   SpeechStreamBuffer         u32              # the speech's IDirectSoundBuffer (SpeechStreamCreateBuffer: XADPCM, 44100 Hz), with SpeechStreamData as its data
+0022770C  var   SpeechStreamFile           u32              # the .vo file's handle: -1 for none (SoundSystemInit, SpeechStreamClose)
+00227710  var   SpeechStreamRefillToggle   s32              # which half of SpeechStreamData the next chunk goes to: SpeechStreamRefill flips it, SpeechStreamOpen starts it at 1
+00227720  var   SpeechStreamData           char[73728]      # two halves of 0x9000 bytes: the buffer plays it while SpeechStreamRefill fills the half it left
+00239720  var   SpeechStreamOverlapped     MusicOverlapped  # what xapi_ReadFile and xapi_GetOverlappedResult get for the speech's file
+00239734  var   SpeechStreamPaused         s32              # 1 while SoundStopAllVoices has stopped the speech's buffer
+00239738  var   SpeechStreamFileOffset     s32              # the bytes of the file read (0x12000 after the first read)
 struct  PadRumbleSlot  80                                # one port's rumble: the pad's handle, the effect it plays and the XInput feedback record
-field   PadRumbleSlot  00  handle        u32             # the pad's handle (vcPadSetSlotHandle); 0 for none
+field   PadRumbleSlot  00  effect        u32              # the rumble effect playing, a row of PadRumbleEffects (vcPadRumbleStart); 0 for none
 field   PadRumbleSlot  04  intensity     u32             # how hard the effect shakes, 0 to 255
-field   PadRumbleSlot  10  effect_table  u32             # the effects table's row of the pad's handle (0x1B8170 + handle * 0x180: 32 steps of 12 bytes, the step the effect is on is effect_index)
-field   PadRumbleSlot  14  effect_index  u32             # which effect of that row it plays
+field   PadRumbleSlot  10  effect_steps  u32 RumbleStep   # that effect's 32 steps (PadRumbleEffects + effect * 0x180)
+field   PadRumbleSlot  14  step          u32              # the step of the effect it is on
 field   PadRumbleSlot  18  can_rumble    u32             # 1 when XInputGetCapabilities says the pad has both motors (PadQueryCapabilities)
-field   PadRumbleSlot  1C  resend        u32             # 1 when the last XInputSetState was still pending (status 0x3E5): vcPadUpdateAll sends again
+field   PadRumbleSlot  1C  resend        u32             # 1 when the last XInputSetState was still pending (status 0x3E5): vcPadRumbleUpdate sends again
 field   PadRumbleSlot  20  feedback_status  u32          # the XINPUT_FEEDBACK's status: 0x3E5, ERROR_IO_PENDING, while XInputSetState has not finished
-field   PadRumbleSlot  62  left_motor    u16             # the left motor's speed of the XINPUT_FEEDBACK (vcPadOpen sets 0)
+field   PadRumbleSlot  62  left_motor    u16             # the left motor's speed of the XINPUT_FEEDBACK (vcPadRumbleStop sets 0)
 field   PadRumbleSlot  64  right_motor   u16             # the right motor's speed
-0023A268  var   PadReopenPending  u32[4]                 # 1 for a port whose rumble vcPadOpen found still pending: vcPadUpdateAll opens it again
+0023A268  var   PadRumbleStopPending  u32[4]              # 1 for a port vcPadRumbleStop found with a send still pending: vcPadRumbleUpdate stops it again
 0023A278  var   PadRumbleSlots  PadRumbleSlot[4]         # a PadRumbleSlot a port
-0023A478  var   PadVibrationEnabled  s32                  # the vibration option: PadInit sets 1, vcPadSetVibrationEnabled changes it (to 0 it resets the four slots); every rumble function does nothing while it is 0
+0023A478  var   PadVibrationEnabled  s32                  # the vibration option: vcPadRumbleInit sets 1, vcPadSetVibrationEnabled changes it (to 0 it resets the four slots); every rumble function does nothing while it is 0
 0023A484  var   GameLoopPendingTicks  s32                  # the milliseconds of ticks GameLoopRun still has to run beyond the late frames' (GameLoopSetPendingTicks): it takes 0x21 a tick until it is not above 0
 0023A490  var   GameLoopTickFraction  f32                  # how far the frame is into the next 33 ms tick (0 to 1): GameLoopRun computes it for the draw's callback
-0023D258  var   MediaStreamRecordOpen  s32                 # 1 when MediaStreamOpen made the file the inputs are recorded to
-0023D25C  var   MediaStreamPlaybackOpen  s32               # 1 when MediaStreamCreate read the file of inputs to play back
-0023D260  var   MediaStreamPlaybackActive  s32             # MediaStreamSetPlaybackActive's: vcPadUpdate takes the pads' reads from the file
-0023D264  var   MediaStreamRecordingActive  s32            # MediaStreamSetRecordingActive's: vcPadUpdate would write the pads' reads (it only advances vcRandom now)
-0023D268  var   MediaStreamPadCount  s32                   # how many pads (ports) the stream holds: the ones below it are played back or recorded
-0023D26C  var   MediaStreamLastInputTime  u32             # the vcGameTime a pad was last active during playback (or the stream ended): MediaStreamGetState hands it back
-0023D270  var   MediaStreamStopOnInput  s32                # when set, a pad that is active (PadStateIsActive) stamps MediaStreamLastInputTime
+0023D258  var   vcPadRecordIsOpen         s32             # 1 when vcPadRecordOpen made the file
+0023D25C  var   vcPadPlaybackIsOpen       s32             # 1 when vcPadPlaybackOpen read the file; 0 once a frame can't be read
+0023D260  var   vcPadPlaybackActive       s32             # vcPadPlaybackSetActive's: vcPadUpdate takes the pads' reads from the file
+0023D264  var   vcPadRecordActive         s32             # vcPadRecordSetActive's: vcPadUpdate would write the reads (it only advances vcRandom now)
+0023D268  var   vcPadRecordingPadCount    s32             # how many ports the recording holds
+0023D26C  var   vcPadPlaybackInputTime    u32             # the vcGameTime a real pad was last used during playback, or the recording ended
+0023D270  var   vcPadPlaybackStopOnInput  s32             # when set, a real pad in use stamps vcPadPlaybackInputTime
 0023D274  var   RandomNameBuffer  char[16]                 # vcGenerateUniqueRandomName's number as text
 0023D284  var   CurrentStringManager  u32                  # the vcStringManager StringTableSet gives: vcStringManagerGetTextById reads the texts from it
-0023D288  var   MediaStreamFile  vcFile                    # the file of the stream, for vcFileCreateSuccess, vcFileReadCheckedBlock, MediaStreamReadHeader and MediaStreamFileClose
+0023D288  var   vcPadRecordingFile        vcFile          # the recording's file
 0023D2C0  var   PerformanceCounterFrequency  u32[2]       # QueryPerformanceFrequency's: low and high words
 0023D2C8  var   PerformanceSecondsPerTick  f64            # 1 / that: PerformanceCounterGetSeconds multiplies the counter by it
 0023D2D0  var   vcPakProgressCallback  u32                 # vcPakSetProgressCallback's: vcPak_Load and vcPak_Reload call it when it is set
@@ -12750,9 +12750,9 @@ param  PlayerSetupUnit  arg0  player_index  # indexes Players, PlayerUnitObjects
 param  PlayerSetupUnit  arg1  two_players  # GameStart passes LevelHasTwoPlayerStandIns; nonzero changes the unit type
 param  EntityDestroyed  arg1  entity  Entity   # the entity being destroyed: its AI at +0x198, steerings at +0xA0
 param  Entity_Collect  arg1  collect_list  # handed to GameObjectCollect as its list
-param  GameObjectPlayRandomSound  arg0  speaker_handle  # the handle of arg1, the one that speaks: tested with ObjectHandleIsAlive; an attacker in EntityTakeDamage and BuildingTakeDamage, a player's unit (+0x44) in EntityRemoveInvalidTargets
-param  GameObjectPlayRandomSound  arg1  speaker  # its +0x268 is the table of voice lines
-param  GameObjectPlayRandomSound  arg2  mask  # (line byte 0xD & mask) == mask picks the lines
+param  ChatterPlayRandomLine  arg0  speaker_handle  # the handle of arg1, the one that speaks: tested with ObjectHandleIsAlive; an attacker in EntityTakeDamage and BuildingTakeDamage, a player's unit (+0x44) in EntityRemoveInvalidTargets
+param  ChatterPlayRandomLine  arg1  speaker  # its +0x268 is the table of voice lines
+param  ChatterPlayRandomLine  arg2  mask  # (line byte 0xD & mask) == mask picks the lines
 param  EntityInitialize  arg0  entity_handle  # handed to EntityLockOnInitialize, PairTableAddObject, vcSceneObjectSetUser
 param  EntityInitialize  arg1  entity_record  # the entity filled in
 param  EntityInitialize  arg2  start  # an EntityStart: position, angles copied into the entity
@@ -13770,8 +13770,8 @@ param  BuildingSetMarkerHidden  arg0  building_handle  # GameObjectFromHandle(ar
 param  BuildingSetMarkerHidden  arg1  hidden  # stored at +0x48C and in the carried object's +0x244
 param  vcSnd_LoadChunk  arg1  file  # passed to vcFileReadIfOpen/vcFileReadU32 as the file
 param  vcSnd_LoadChunk  arg3  snd  # record whose +8 format, +4 time are filled
-param  SoundChannelFree  arg1  snd  vcSnd   # frees +0x20 buffer, zeroes +8; called from vcSnd_Destroy with its record
-param  vcSnd_Destroy  arg1  snd  # handed to SoundChannelFree then crt_free
+param  vcSndFreeData  arg1  snd  vcSnd   # frees +0x20 buffer, zeroes +8; called from vcSnd_Destroy with its record
+param  vcSnd_Destroy  arg1  snd  # handed to vcSndFreeData then crt_free
 param  SoundChannelStopBuffer  arg0  sound  vcSound   # channel index decoded from its +0x10
 param  D3DEndPushBlock  arg0  push_pointer  # write pointer into the push buffer, +8 passed to D3DDevice_EndPush
 param  SoundSystemApplyMasterVolume  arg0  volume  # stored as master volume and turned into fade curve
@@ -13782,9 +13782,9 @@ param  vcSoundSetPlayerCount  arg0  player_count  # stored in the player count g
 param  vcSoundSetListener  arg0  orientation  Matrix3x3   # 9 floats stored as listener orientation
 param  vcSoundSetListener  arg1  position  Vector3   # 3 floats stored as listener position
 param  vcSoundSetListener  arg2  player  # indexes the per-player arrays
-param  SoundVoicePlay  arg1  sound  vcSound   # sound record whose handle at +0 is resolved
-param  SoundBufferPlayFromObject  arg1  sound  vcSound   # same record SoundVoicePlay takes
-param  SoundObjectPlayBuffer  arg1  sound  # forwarded to SoundBufferPlayFromObject
+param  SoundVoicePlayLooped  arg1  sound  vcSound   # sound record whose handle at +0 is resolved
+param  SoundVoicePlayOnce  arg1  sound  vcSound   # same record SoundVoicePlayLooped takes
+param  SoundVoicePlayOnceThunk  arg1  sound  # forwarded to SoundVoicePlayOnce
 param  SoundSlotPlayBuffer  arg0  sound_handle  # resolved through vcObjectCacheHandle/vcClassByType
 param  SoundSlotPlayObject  arg0  sound_handle  # resolved through vcObjectCacheHandle/vcClassByType
 param  SoundSlotPlayVoice  arg0  sound_handle  # resolved through vcObjectCacheHandle/vcClassByType
@@ -13806,7 +13806,7 @@ param  ObjectSetPosition  arg1  position  Vector3   # 3 floats copied to +0x18
 param  ObjectRemoveFromQuadtree  arg0  object  # record whose +0x3C quadtree entry is removed
 param  vcObjectListRelease  arg0  list  vcObjectList   # list of vcObjects, count at +0x40
 param  vcObjectListGetNext  arg0  list  vcObjectList   # circular list, count +0x40, index +0x44
-param  SoundPlayNamedIfNotPaused  arg0  sound_name  # sound name passed to sub_0010DC40
+param  SpeechOpen  arg0  sound_name  # sound name passed to sub_0010DC40
 param  NamedObjectPoolAcquire  arg0  name  # compared by crt_stricmp with vcObjectGetName
 param  NamedObjectPoolRelease  arg0  name  # compared with vcObjectGetName
 param  vcObjectGetOrCreateByName  arg0  name  # object name passed to vcObjectGet/vcObjectSetName
@@ -13819,21 +13819,21 @@ param  SoundObjectGetRange  arg2  max_range  # out pointer for the maximum
 param  vcObjectListCreate  arg0  list  vcObjectList   # array the clones go into
 param  vcObjectListCreate  arg1  count  # number of vcObjectClone calls
 param  PadSetVibration  arg0  pad  # indexes the pad slots (arg0<<7)+0x23A278
-param  PadIsConnected  arg0  port  # pad slot index arg0<<7
-param  vcPadApplyVibration  arg0  port  # pad slot index
-param  vcPadOpen  arg0  pad  # pad slot cleared and handle fetched with vcPadGetHandle
+param  vcPadRumbleIsOn  arg0  port  # pad slot index arg0<<7
+param  vcPadRumbleSetIntensity  arg0  port  # pad slot index
+param  vcPadRumbleStop  arg0  pad  # pad slot cleared and handle fetched with vcPadGetHandle
 param  vcPadSetVibrationEnabled  arg0  enabled  # stored in the 0x23A478 flag
-param  vcPadGetSlotHandle  arg0  port  # pad slot index arg0<<7
-param  vcPadSetSlotHandle  arg0  port  # pad slot given the handle
-param  vcPadSetSlotHandle  arg1  handle  # compared with the slot's handle, reopened if differs
+param  vcPadRumbleGetEffect  arg0  port  # pad slot index arg0<<7
+param  vcPadRumbleStart  arg0  port  # pad slot given the handle
+param  vcPadRumbleStart  arg1  effect  # compared with the slot's handle, reopened if differs; the rumble effect to play (PadRumbleSlot.effect)
 param  GameLoopSetMaxTicksPerFrame  arg0  paused  # nonzero gives 1 tick, zero gives 4
 param  GameLoopSetPendingTicks  arg0  ticks  # stored at 0x23A484 as pending catch-up ticks
-param  MediaStreamOpen  arg0  name  # file name, default at 0x1B9A60 when null
-param  MediaStreamCreate  arg1  name  # file name, default at 0x1B9A60 when null
-param  MediaStreamSetPlaybackActive  arg0  active  # flag stored at 0x23D260
-param  MediaStreamSetRecordingActive  arg0  active  # flag stored at 0x23D264
-param  ObjectStringTableRemoveEntry  arg0  index  # index of the 5-dword entry removed
-param  ObjectStringTableRemoveEntry  arg1  byte_count  # freed bytes zeroed after memmove
+param  vcPadRecordOpen  arg0  name  # file name, default at 0x1B9A60 when null
+param  vcPadPlaybackOpen  arg1  name  # file name, default at 0x1B9A60 when null
+param  vcPadPlaybackSetActive  arg0  active  # flag stored at 0x23D260
+param  vcPadRecordSetActive  arg0  active  # flag stored at 0x23D264
+param  ObjectStringTableOpenGap  arg0  index  # index of the 5-dword entry removed
+param  ObjectStringTableOpenGap  arg1  byte_count  # freed bytes zeroed after memmove
 param  ObjectStringTableReserve  arg0  entry_count  # entries the entry array grows by
 param  vcStringManager_Destroy  arg1  manager  vcStringManager   # frees its text +4, entries +0xC and itself
 param  vcStringManager_GetSize  arg1  manager  vcStringManager   # text bytes plus 0x14 per entry
@@ -13848,7 +13848,7 @@ param  vcObjectCacheFindStringEntryIndex  arg0  object_handle  # resolved throug
 param  vcObjectCacheFindStringEntryIndex  arg1  text  # compared with the string at each entry's offset
 param  vcFileReadCheckedBlock  arg1  buffer  # block read into it
 param  vcFileReadCheckedBlock  arg2  size  # size checked against the file's u32 and updated with count
-param  PadStateIsActive  arg0  pad_state  # state bytes at +4,+5,+0xA,+0xC,+0xE..+0x15 are tested
+param  vcPadReadHasInput  arg0  pad_state  # state bytes at +4,+5,+0xA,+0xC,+0xE..+0x15 are tested
 param  vcPak_Destroy  arg1  pak  vcPak   # lets go of every object it holds and frees its list and itself
 param  vcPak_Collect  arg1  pak  vcPak   # collects every object it holds
 param  vcPak_GetSize  arg1  pak  vcPak   # 0xC bytes plus 4 per object it holds
@@ -14083,8 +14083,8 @@ param  ListGetFirst  arg0  list  # head read, current set
 param  ListGetNext  arg0  list  # current advanced
 param  ListAppend  arg0  list  # node appended
 param  ListAppend  arg1  value  # stored in the node
-param  ContainerRemoveEntry  arg0  container  Container   # entry at +8 unlinked, count at +0xC
-param  ContainerFreeEntries  arg0  container  Container   # entries removed until empty
+param  ListRemoveCurrent  arg0  container  Container   # entry at +8 unlinked, count at +0xC
+param  ListClear  arg0  container  Container   # entries removed until empty
 param  SceneObjectGetWorldTransform  arg0  handle  # scene object handle, type in the high 16 bits
 param  SceneObjectGetWorldTransform  arg1  parent_handle  # -1 means none, else the type's +0x24 method
 param  SceneObjectGetWorldTransform  arg2  matrix  Matrix3x3   # nine words copied
@@ -14492,7 +14492,7 @@ param  vcLight_Load  arg0  handle   # load callback shape
 param  vcLight_Load  arg1  file   # read with FileReadTriples and FileReadQuads
 param  vcLight_Load  arg2  version   # decides which fields are read
 param  vcLight_Load  arg3  object   # the light record filled
-param  OverlappedIoCancelAndClose  arg0  music   # the music record: its handles at +0xA4, +0xC4
+param  MusicFileCancelAndClose  arg0  music   # the music record: its handles at +0xA4, +0xC4
 param  MusicBufferDestroy  arg1  object  vcMusic   # destroy callback shape; the music record
 param  CircularBufferRead  arg0  destination   # x86_rep_movs32 writes the copied bytes here
 param  CircularBufferRead  arg1  buffer   # the ring read from, at the offset in *arg2
@@ -15098,7 +15098,7 @@ param  SceneObjectGetChildCount  arg0  object   # its +0x80 is read when bit 2 o
 
 # ======== The last functions without a name, by today's structures (sessions9 unnamed, 28-11-2026) ========
 0010FA40  func  PadRumbleEffectIsMovement
-comment PadRumbleEffectIsMovement Whether the vibration effect a pad is playing (vcPadGetSlotHandle) is one of the movement's: 1 for the effects 1, 5, 10 and 11, else 0. The entity movement update (sub_0004FB50) asks it after each footfall and landing and calls vcPadOpen when it is one of the four.
+comment PadRumbleEffectIsMovement Whether the vibration effect a pad is playing (vcPadRumbleGetEffect) is one of the movement's: 1 for the effects 1, 5, 10 and 11, else 0. The entity movement update (sub_0004FB50) asks it after each footfall and landing and calls vcPadRumbleStop when it is one of the four.
 0010FA58  func  PadRumbleEffectIsMovementYes
 comment PadRumbleEffectIsMovementYes The case of PadRumbleEffectIsMovement's switch for the effects 1, 5, 10 and 11: hands back 1.
 0010FA5E  func  PadRumbleEffectIsMovementNo
@@ -15113,7 +15113,7 @@ comment ChapterSwitchScreenSetButtonsShown Sets the word at +0x134 of a ChapterS
 comment ChapterSwitchScreenSetScrollArrows Sets the words at +0x124 and +0x128 of a ChapterSwitchScreen: whether its left and its right scroll arrow are drawn (MissionMenuScrollBarDraw). LevelSelectScreenUpdateElements gives both 1 when the chapter's level is open, AwardsScreenInit gives both 0.
 00140680  func  vcMaterialSetOpacity
 comment vcMaterialSetOpacity Sets the float at +0x30 of the vcMaterial a handle names, the word vcMaterial_Load reads after the four colours and tests against 1.0 (below it, with the flag at +0x34, the material is drawn translucent). GridRegionDrawFaded gives the shadow's material (ShadowDrawMaterial) the shadow's strength before drawing it: (1 - distance / reach) * 192 / 255 times the fade of its time.
-param  PadRumbleEffectIsMovement  arg0  effect  # the effect number the pad is playing (vcPadGetSlotHandle); 1, 5, 10 and 11 are the movement's
+param  PadRumbleEffectIsMovement  arg0  effect  # the effect number the pad is playing (vcPadRumbleGetEffect); 1, 5, 10 and 11 are the movement's
 param  MissionMenuItemSetPlaceholder  arg0  element_handle  # GameObjectFromHandle gives the MissionMenuElement
 param  MissionMenuItemSetPlaceholder  arg1  shown  # stored at +0x80: 1 draws the item's quad without a picture
 param  MoveToPointSteeringSetFlags  arg0  steering_handle  # GameObjectFromHandle gives the MoveToPointSteering
@@ -15314,10 +15314,10 @@ field   StructureStart  34  part_hit_points  f32     # the Building's part_hit_p
 
 # ======== The structures the parameters point at (sessions10 fields_2, 29-11-2026) ========
 struct  vcSnd  24                              # a vcSnd's record (vcSnd_Create: 0x24 bytes): the wave of a sound file, which a vcSound plays
-field   vcSnd  00  flags        u32            # the file's one word: bit 0 set sends it to the voices from 8 up (8 to 15 flat, 16 to 63 positional), clear to voices 0 to 7 (SoundChannelFindActive, SoundSystemFindFreeBufferSlot)
+field   vcSnd  00  flags        u32            # the file's one word: bit 0 set sends it to the voices from 8 up (8 to 15 flat, 16 to 63 positional), clear to voices 0 to 7 (SoundVoiceFindIdle, SoundVoiceFindOldest)
 field   vcSnd  08  format       u8[18]         # the wave's 0x12-byte format (vcSnd_LoadChunk reads it here)
 field   vcSnd  1C  data_size    u32            # the bytes of its data
-field   vcSnd  20  data         u32            # its data, from malloc: the buffer SoundBufferPlayFromObject gives the voice (SoundChannelFree frees it)
+field   vcSnd  20  data         u32            # its data, from malloc: the buffer SoundVoicePlayOnce gives the voice (vcSndFreeData frees it)
 struct  vcSound  48                            # a vcSound's record (vcSound_GetSize 0x48): a sound the game plays or places in the world
 field   vcSound  00  snd           u32         # its vcSnd's handle (SoundSlotSetObject); vcSound_Destroy lets go of it
 field   vcSound  04  flags         u32         # bit 0: placed in the world (its position and range are read, it is in SoundQuadtree)
@@ -15605,7 +15605,7 @@ struct  MessagePortraitElement  D8  ScreenElement   # ScreenElement 23, after it
 field   MessagePortraitElement  2C  picture       UiElement # a UiElement (0x3C): the portrait's image (MessagePortraitShow)
 field   MessagePortraitElement  68  shown_until   u32       # vcGameTime + the delay MessagePortraitShow was given; 0 once the message's sound is over and the picture is let go
 field   MessagePortraitElement  78  opening       u32       # 1 once the start time has passed: the box grows; 0 again when it has closed
-field   MessagePortraitElement  CC  stream_ready  u32       # whether the message's sound stream has been read (SoundStreamQueryIsReadComplete)
+field   MessagePortraitElement  CC  stream_ready  u32       # whether the message's sound stream has been read (SpeechIsLoadedThunk)
 field   MessagePortraitElement  D0  start_time    u32       # the moment the box starts to open: vcGameTime + the delay
 field   MessagePortraitElement  D4  in_cinema     u32       # 1 while a cinema plays (CinemaPlaying)
 struct  MessageBoxElement  58  ScreenElement   # ScreenElement 25, after its ScreenElement: the words of a message in a box (only what was read)
@@ -15902,7 +15902,7 @@ field   MessageBoxElement  30  grow_time    u32    # the game time before which 
 field   MessageBoxElement  3C  line_count   s32    # how many lines the text wraps to (TextWrapToWidth's count)
 field   MessageBoxElement  40  first_line   s32    # the first of the two lines shown: SoundStreamFadeUpdate adds 2 when page_end_time passes; 0 at the start (MessageBoxElementDrawText draws that line and the next)
 field   MessageBoxElement  44  page_end_time u32   # the game time the two lines shown change at: now + two lines' share (of line_count) of the duration (SoundStreamFadeUpdate)
-field   MessageBoxElement  4C  stream_ready u32    # whether the message's sound stream has been read (SoundStreamQueryIsReadComplete); 0 again when it stops playing
+field   MessageBoxElement  4C  stream_ready u32    # whether the message's sound stream has been read (SpeechIsLoadedThunk); 0 again when it stops playing
 field   MessageBoxElement  50  in_cinema    u32    # 1 when a cinema plays (CinemaPlaying): the box's pictures are not drawn and the text goes at the bottom of the screen, within vcScreenRect
 
 # ======== The structures the parameters point at (sessions10 fields_8, 29-11-2026) ========
@@ -15976,9 +15976,9 @@ param  EffectEmitterSpawnParticlesAndEffects  esi  emitter  DirectFireWeapon  # 
 param  EffectCreateAtTarget  esi  emitter  DirectFireWeapon  # +0x1C type_record, +0x34, +0x9C: the emitter of EffectEmitterUpdate's mode 2
 param  EntityCreateHandlePointEffects  esi  emitter  DirectFireWeapon  # +0x1C type_record, +0x40 the handles it walks: the emitter of EffectEmitterUpdate's mode 3
 param  EffectEmitterEmitAtNodes  esi  emitter  DirectFireWeapon  # +0x40 the node handles it walks, +0x1C type_record: the emitter of EffectEmitterUpdate's mode 4
-param  SoundSystemFindFreeBufferSlot  ecx  snd  vcSnd  # +0 flags, bit 0 picks the voices 8 up or 0 to 7 (ObjectGetSoundSlotIndex hands it the resolved vcSnd)
-param  SoundChannelFindActive  eax  snd  vcSnd  # +0 flags, bit 0 picks the range of voices to scan; it is also the register the voice index comes back in
-param  ObjectGetSoundSlotIndex  ecx  sound  vcSound  # the sound object (SoundBufferPlayFromObject's `sound`): its first word is the vcSnd's handle, resolved through vcObjectCacheHandle; inferred: 2 call sites (SoundBufferPlayFromObject, SoundVoicePlay), 1 of 1 reads named
+param  SoundVoiceFindOldest  ecx  snd  vcSnd  # +0 flags, bit 0 picks the voices 8 up or 0 to 7 (SoundVoiceChoose hands it the resolved vcSnd)
+param  SoundVoiceFindIdle  eax  snd  vcSnd  # +0 flags, bit 0 picks the range of voices to scan; it is also the register the voice index comes back in
+param  SoundVoiceChoose  ecx  sound  vcSound  # the sound object (SoundVoicePlayOnce's `sound`): its first word is the vcSnd's handle, resolved through vcObjectCacheHandle; inferred: 2 call sites (SoundVoicePlayOnce, SoundVoicePlayLooped), 1 of 1 reads named
 param  SceneRaycastSegment  eax  origin  Vector3  # read at +0, +4, +8 into the ray's start (the Ray's first 0xC bytes); the segment is cast 50000 long
 param  SceneRaycastSegment  ecx  direction  Vector3  # read at +0, +4, +8 into the ray's direction, normalized by VectorNormalize
 param  LightListComputePackedColor  eax  base_color  # three floats (red, green, blue) the lights' sum starts from; clamped to 0..1 and packed at the end
@@ -16032,10 +16032,10 @@ field   ColorRGB  8  blue   f32
 struct  Plane  10   # a plane: the normal and the offset d, normal . p = d (LinePlaneIntersect, PlaneSetClassifySphere); a box's planes are six of them
 field   Plane  0  normal    f32[3]
 field   Plane  C  distance  f32
-struct  Container  10   # a doubly linked list's head: ListInit zeroes it, ContainerRemoveEntry unlinks the current entry (entry +4 the next, +8 the one before)
+struct  Container  10   # a doubly linked list's head: ListInit zeroes it, ListRemoveCurrent unlinks the current entry (entry +4 the next, +8 the one before)
 field   Container  0   first    u32 ContainerEntry   # the first entry, 0 for an empty one
 field   Container  4   last     u32 ContainerEntry   
-field   Container  8   current  u32 ContainerEntry   # the entry ContainerRemoveEntry takes out; ContainerFreeEntries starts it at first
+field   Container  8   current  u32 ContainerEntry   # the entry ListRemoveCurrent takes out; ListClear starts it at first
 field   Container  C   count    s32
 struct  gcComponent  4   # the engine's gcComponent object (gcComponent_GetSize: 4)
 field   gcComponent  0  object_handle  u32   # the game object it holds (gcComponent_Load makes it, gcComponent_Collect collects it)
@@ -16397,9 +16397,9 @@ param  GameObjectSpawnSpreadParticlesAndDestroy  arg3  start  EffectStart   # me
 param  DirectSoundCreatePositionalBuffer  arg0  channels  # WAVEFORMATEX nChannels of the Xbox ADPCM (0x69) format; its block align is channels * 36
 param  DirectSoundCreatePositionalBuffer  arg1  sample_rate  # WAVEFORMATEX nSamplesPerSec; the buffer's size is block align * it / 64
 param  DirectSoundCreatePositionalBuffer  arg2  positional  # nonzero adds the 3D flag (0x10) and sets the I3DL2 source and the minimum and maximum distances
-param  SoundSystemFindFreeBufferSlot  arg1  positional  # ObjectGetSoundSlotIndex's ebx: 0 searches the voices 8 to 0xF, 1 (SoundPlayPositional) the voices 0x10 to 0x3F
-param  SoundChannelFindActive  arg1  positional  # ObjectGetSoundSlotIndex's ebx: 0 searches the voices 8 to 0xF, 1 (SoundPlayPositional) the voices 0x10 to 0x3F
-param  ObjectGetSoundSlotIndex  arg0  time  # every caller passes vcGameTime: SoundSystemFindFreeBufferSlot takes the voice whose start time (+0x24) is the oldest one under it
+param  SoundVoiceFindOldest  arg1  positional  # SoundVoiceChoose's ebx: 0 searches the voices 8 to 0xF, 1 (SoundPlayPositional) the voices 0x10 to 0x3F
+param  SoundVoiceFindIdle  arg1  positional  # SoundVoiceChoose's ebx: 0 searches the voices 8 to 0xF, 1 (SoundPlayPositional) the voices 0x10 to 0x3F
+param  SoundVoiceChoose  arg0  time  # every caller passes vcGameTime: SoundVoiceFindOldest takes the voice whose start time (+0x24) is the oldest one under it
 param  D3DBeginPushBlock  arg0  vertex_count  # QuadDrawClipped passes 4: the push is (count * size) / 4 dwords plus 5
 param  D3DBeginPushBlock  arg1  vertex_size  # QuadDrawClipped passes 0x1C, the bytes of one vertex
 param  D3DBeginPushBlock  arg2  primitive_type  # QuadDrawClipped passes 8 (D3DPT_QUADLIST): written after the 0x417FC command
@@ -16432,25 +16432,25 @@ param  vcSound_Load  arg3  sound  vcSound  # flags read at +4, position at +0x18
 param  vcObjectListCreate  arg2  snd_name  # the name vcObjectGet gets the vcSnd (class 0xF) by
 param  vcObjectListCreate  arg3  range_min  # passed on to SoundObjectSetRange as its min_range
 param  vcObjectListCreate  arg4  range_max  # passed on to SoundObjectSetRange as its max_range
-param  PadSetVibration  arg1  effect_index  # (eax*32 + arg1) * 12 indexes the effects table; vcPadApplyVibration hands it the slot's effect_index
+param  PadSetVibration  arg1  effect_index  # (eax*32 + arg1) * 12 indexes the effects table; vcPadRumbleSetIntensity hands it the slot's effect_index
 param  PadQueryCapabilities  arg0  pad_port  # vcPadGetHandle(port) and the slot (port << 7)
-param  vcPadApplyVibration  arg1  intensity  # ends in PadSetVibration's ecx, the intensity clamped to 255
-param  vcPadSetSlotHandle  arg2  intensity  # given to PadInitSlot and PadSetVibration's ecx; vcPadApplyVibration gets it as arg1
+param  vcPadRumbleSetIntensity  arg1  intensity  # ends in PadSetVibration's ecx, the intensity clamped to 255
+param  vcPadRumbleStart  arg2  intensity  # given to PadRumbleSlotStart and PadSetVibration's ecx; vcPadRumbleSetIntensity gets it as arg1
 param  GameLoopRun  arg0  update_callback  # called with x86_icall once per 0x21 ms tick, after vcGameTime advances
 param  GameLoopRun  arg1  frame_callback  # called once a pass when vcGameTime is not zero
 param  GameLoopRun  arg2  interpolate_callback  # called after the frame's when GameLoopInterpolates, with GameLoopTickFraction set
-param  MediaStreamOpen  arg3  pad_count  # stored in MediaStreamPadCount
-param  MediaStreamCreate  arg2  data_buffer  # the buffer vcFileReadCheckedBlock reads into
-param  MediaStreamCreate  arg3  buffer_size  # vcFileReadCheckedBlock's size: checked against the file and updated
-param  MediaStreamCreate  arg4  pad_count  # stored in MediaStreamPadCount
-param  MediaStreamCreate  arg5  stop_on_input  # stored in MediaStreamStopOnInput
+param  vcPadRecordOpen  arg3  pad_count  # stored in vcPadRecordingPadCount
+param  vcPadPlaybackOpen  arg2  data_buffer  # the buffer vcFileReadCheckedBlock reads into
+param  vcPadPlaybackOpen  arg3  buffer_size  # vcFileReadCheckedBlock's size: checked against the file and updated
+param  vcPadPlaybackOpen  arg4  pad_count  # stored in vcPadRecordingPadCount
+param  vcPadPlaybackOpen  arg5  stop_on_input  # stored in vcPadPlaybackStopOnInput
 param  StringManagerInit  arg0  text_size  # the bytes calloc'ed for the text and stored at +0 (text_size)
 param  vcStringManager_Copy  arg0  handle  # the new manager, resolved through the object cache
 param  vcStringManager_Copy  arg1  source  vcStringManager  # the other: its entry_count and text_size size the new, its text and entries copied
 param  vcGenerateUniqueRandomName  arg0  search_handle  # given to vcObjectCacheFindNamedEntryIndex as the object_handle whose names are searched
-param  vcFileCreateSuccess  arg0  name  # the second argument of vcFileCreate; MediaStreamOpen passes its name or the default
+param  vcFileCreateSuccess  arg0  name  # the second argument of vcFileCreate; vcPadRecordOpen passes its name or the default
 param  vcFileReadCheckedBlock  arg0  name  # the second argument of vcFileOpen
-param  MediaStreamReadHeader  arg1  header  # the 0x18-byte block vcFileReadIfOpen reads goes there
+param  vcPadPlaybackReadFrame  arg1  header  # the 0x18-byte block vcFileReadIfOpen reads goes there
 param  vcPak_Collect  arg2  changed  # the changed bits given, ORed with each object's and handed back (as vcTexture_Collect's)
 param  vcPak_Collect  arg3  list  vcCollectList  # given to vcObjectCollectChanged, which fills it
 param  vcPak_GetSize  arg2  what  # given on to vcObjectGetSize for each object, as vcSound_GetSize does
@@ -16833,8 +16833,8 @@ comment Entity_LoadCreateObjectAfterPush The same piece of Entity_Load as Entity
 comment Entity_LoadReadEntity The last piece of Entity_Load: reads the field at +0x244 and the entity itself (EntityReadFromFile), and enters the object in EntityAIs (IndexedEntrySetFromGameObject).
 00019728  func  ObjectPairIsVisibleByHandleCall
 comment ObjectPairIsVisibleByHandleCall The piece of ObjectPairIsVisibleByHandle that resolves handle_b again (after its null check) and calls ObjectPairIsVisible with handle_a, object_a, handle_b and handle_b's object.
-0001988F  func  GameObjectPlayRandomSoundPick
-comment GameObjectPlayRandomSoundPick The piece of GameObjectPlayRandomSound from the test of Players(0)'s HUD: does nothing while its message piece is up (GameObjectHudPieceIsActive); else collects the entries of the speaker's sound table (+0x268) whose mask byte (+0xD) has every bit asked for and whose count (+0xF) is below its limit (+0xE), keeps the least played, picks one with vcRandom and, only when the roll made at the start (vcRandom modulo 100) is not above that entry's chance byte (+0x10), plays it with SoundPlayNamedIfNotPaused, adds one to its count and marks the chatter line loading (ChatterLineState 0).
+0001988F  func  ChatterPlayRandomLinePick
+comment ChatterPlayRandomLinePick The piece of ChatterPlayRandomLine from the test of Players(0)'s HUD: does nothing while its message piece is up (GameObjectHudPieceIsActive); else collects the entries of the speaker's sound table (+0x268) whose mask byte (+0xD) has every bit asked for and whose count (+0xF) is below its limit (+0xE), keeps the least played, picks one with vcRandom and, only when the roll made at the start (vcRandom modulo 100) is not above that entry's chance byte (+0x10), plays it with SpeechOpen, adds one to its count and marks the chatter line loading (ChatterLineState 0).
 00019A84  func  EntityInitializeTail
 comment EntityInitializeTail The last piece of EntityInitialize: when the model's handle word (+0x196) is 0xC and the spec's +0x30 value is above 0, puts that value in the model's +0xC4 and clears its motions (MotionListClear, ObjectCacheMarkUnused); clears the entity's motion and state words, sets its control_forward (+0x20, the spec's +0x78 over its +0x68) and its hit points and settings from the start data (+0x34 to +0x50), calls EntityLockOnInitialize and EntitySetTargetHandle, clears the incoming missiles; then places the model (MatrixSetEulerAngles, SceneObjectSetTransform), sets its flags and creates its scene object (SceneObjectCreate, flags 0x3010 or 0x1010 by the entity's type), adds the entity to the pair table (PairTableAddObject), makes it the model's user (vcSceneObjectSetUser) and clears its last fields.
 0001B272  func  EntityApplyRadiusEffectLoop
@@ -16844,11 +16844,11 @@ comment SceneObjectReactToNearbyPlayerMeasure The piece of SceneObjectReactToNea
 0001B8F2  func  SceneObjectReactToNearbyPlayerFacing
 comment SceneObjectReactToNearbyPlayerFacing The piece of SceneObjectReactToNearbyPlayer that, when the entity's spec has its +0xE8 value, takes the dot of the second column of the entity's orientation (+0x34, +0x40, +0x4C) with the direction of the motion (the ray record's +0x30, normalized by SceneRayIntersect); fills a ten-word record with 0x20, the entity's handle and the hit point; then normalizes the direction from the entity's place (the record's +0) to the hit point (its +0x44) with VectorNormalize, takes its dot with the direction of the motion and turns it into a factor: 1 within 30 degrees, falling to 0 at 90.
 0001BA55  func  SceneObjectReactToNearbyPlayerImpact
-comment SceneObjectReactToNearbyPlayerImpact The piece of SceneObjectReactToNearbyPlayer from the factor's store to its end: for an entity a player controls (flag 0x8000) notes whether the hit scene object's user is an entity (family 2) of a hostile side (SidesAreHostile); when it is not, has its player send the unit message 0x3ED (GameObjectSendIndexedMessage with 4 for the player's controls, index 0 or 1 by the angle against 80 and 70 degrees); above a speed of 75, while its +0x74 is 0, sets its +0x78 to a push along the direction to the hit (Vector3Clamp) and its +0x74 to 3; then, above a speed of 55, creates the impact effects (EffectCreateInstance), sends message 0xF001 with the impact's strength to the user and to the entity, and plays a random sound for a player's entity (GameObjectPlayRandomSound).
+comment SceneObjectReactToNearbyPlayerImpact The piece of SceneObjectReactToNearbyPlayer from the factor's store to its end: for an entity a player controls (flag 0x8000) notes whether the hit scene object's user is an entity (family 2) of a hostile side (SidesAreHostile); when it is not, has its player send the unit message 0x3ED (GameObjectSendIndexedMessage with 4 for the player's controls, index 0 or 1 by the angle against 80 and 70 degrees); above a speed of 75, while its +0x74 is 0, sets its +0x78 to a push along the direction to the hit (Vector3Clamp) and its +0x74 to 3; then, above a speed of 55, creates the impact effects (EffectCreateInstance), sends message 0xF001 with the impact's strength to the user and to the entity, and plays a random sound for a player's entity (ChatterPlayRandomLine).
 0001C551  func  TimedTextScreen_StateMachineStart
 comment TimedTextScreen_StateMachineStart The answer of TimedTextScreen_StateMachine to the start message: calls TimedTextScreenStart and reports it answered.
 0001C73E  func  MissionMessageShowBox
-comment MissionMessageShowBox The piece of MissionMessageShow that opens the message box (GameObjectMessageBoxInitialize), shows the speaker's portrait with HUDScreenShowMessagePortrait for Players(0) and plays the message's sound file (SoundPlayNamedIfNotPaused), marking MissionMessageSoundPending.
+comment MissionMessageShowBox The piece of MissionMessageShow that opens the message box (GameObjectMessageBoxInitialize), shows the speaker's portrait with HUDScreenShowMessagePortrait for Players(0) and plays the message's sound file (SpeechOpen), marking MissionMessageSoundPending.
 0001E6B4  func  GameObjectCreateInFileTail
 comment GameObjectCreateInFileTail The piece of GameObjectCreateInFile that, once GameObjectCreate made the object, adds it to the file's table (vcFileAddObject); hands back its handle.
 0001ECBC  func  AIScheduleStateStartQueue
@@ -16872,7 +16872,7 @@ comment GameSetPausedTail The piece of GameSetPaused that hands the pause flag t
 00024F08  func  MissionEndStartTail
 comment MissionEndStartTail The piece of MissionEndStart that sends message 1000 to each player's object, resets the second player's view (GameObjectViewReset), refreshes the mission flags (MissionStatusFlagsRefresh), starts the end timer and pauses the family 7.
 00025A21  func  MissionFailedScreenInitCreateElements
-comment MissionFailedScreenInitCreateElements The piece of MissionFailedScreenInit from the vibration off (the old setting kept at +0x138): places the menu's rectangle (+0x13C), creates the two button prompts (CONFIRM 0x36A, BACK 0x369), the two choice boxes (ScrolledTextElements) and the two text labels (texts 0x349 and 0x34B), selects the box and the label of the current choice, resets the widgets (ScreenWidgetsReset, mode 4), opens every pad and, when the level has a mission-failed voice set and LocalPlayerRandomHandlePick finds a line, closes the music stream and asks for the voice line (MissionFailedVoiceState 0).
+comment MissionFailedScreenInitCreateElements The piece of MissionFailedScreenInit from the vibration off (the old setting kept at +0x138): places the menu's rectangle (+0x13C), creates the two button prompts (CONFIRM 0x36A, BACK 0x369), the two choice boxes (ScrolledTextElements) and the two text labels (texts 0x349 and 0x34B), selects the box and the label of the current choice, resets the widgets (ScreenWidgetsReset, mode 4), opens every pad and, when the level has a mission-failed voice set and MissionFailedVoicePickLine finds a line, closes the music stream and asks for the voice line (MissionFailedVoiceState 0).
 00025B5C  func  MissionFailedScreenInitCreateLabels
 comment MissionFailedScreenInitCreateLabels The piece of MissionFailedScreenInit from the second button prompt's button (ButtonPromptElementSetButton 7): sets its pair (BACK, 0x369), creates the two choice boxes and the two text labels, selects the box and the label of the current choice, resets the widgets (ScreenWidgetsReset), opens every pad and asks for the mission-failed voice line (MissionFailedVoiceState 0) after closing the music stream.
 00025B6A  func  MissionFailedScreenInitCreateLabelsTail
@@ -16996,7 +16996,7 @@ comment PlayerSumoBattloidNoTerrainControlsTail The end of PlayerSumoBattloidNoT
 000409F8  func  Player_UpdateTail
 comment Player_UpdateTail The end of Player_Update from its call of EntityUpdateLockOnTarget, where both ways of resolving the unit meet: with no unit, its +0x3A0 becomes PlayerIdleControls; while the unit's flag 0x2000 (no ammo) is on, a sound of PlayerNoAmmoSounds every 165 ms (+0x400); with two players, once respawn_flag_until (+0x3B8) has passed, the unit's model's scene flag 0x10 off (vcSceneObjectChangeFlags); with one player and the cheat 0x4000, once the unit's lock target (+0x1A8) has stayed the same for 250 ms (+0x404, +0x408), X on its pad (unless ControllerItemsDisabled) sends that target message 0xF001 with a damage of 100000.
 000413DC  func  VeritechBattloidFireTail
-comment VeritechBattloidFireTail The part of VeritechBattloidFire from its first trigger's shot: with an AI (+0x198 not -1) whose target is out of sight (ObjectPairIsVisibleByHandle) it returns at once, the second trigger too; otherwise it fires the gun pod (+0x288, WeaponFire) at the target and, when that fired for a player's veritech (controller type 0x40000), shakes its pad (vcPadSetSlotHandle 0xE, 0x80). VeritechBattloidFire jumps in past the shot when flag 4 is clear. Then, with flag 8 (the second trigger), it loads the pack weapon (+0x2A4) when the sumo pack is on (+0x180 == 2) and goes on in VeritechBattloidFireMissilesTail.
+comment VeritechBattloidFireTail The part of VeritechBattloidFire from its first trigger's shot: with an AI (+0x198 not -1) whose target is out of sight (ObjectPairIsVisibleByHandle) it returns at once, the second trigger too; otherwise it fires the gun pod (+0x288, WeaponFire) at the target and, when that fired for a player's veritech (controller type 0x40000), shakes its pad (vcPadRumbleStart 0xE, 0x80). VeritechBattloidFire jumps in past the shot when flag 4 is clear. Then, with flag 8 (the second trigger), it loads the pack weapon (+0x2A4) when the sumo pack is on (+0x180 == 2) and goes on in VeritechBattloidFireMissilesTail.
 0004147C  func  VeritechBattloidFireMissilesTail
 comment VeritechBattloidFireMissilesTail The anti-missile half of VeritechBattloidFire: with the sumo pack on (+0x180 == 2 and its pack weapon +0x2A4) it messages that weapon's targets (SumoPackWeaponFireMissiles); otherwise, when flag 4 is clear and (with an AI) its target is in sight, fires the anti-missile gun pod (+0x28C) at the missile VeritechTrackMissile found (+0x2C0) when it resolves, else at the target, and shakes its player's pad.
 0004157C  func  VeritechSniperSpecialActionTail
@@ -17034,7 +17034,7 @@ comment VeritechChoiceScreenInitTail The end of VeritechChoiceScreenInit: makes 
 0004DBD9  func  GameObjectUpdateTurnRateTail
 comment GameObjectUpdateTurnRateTail The body of GameObjectUpdateTurnRate: the damping factor from the speed and the spec's limits (at least the minimum), the turn rate scaled by it and clamped between the spec's negative and positive turn limits into the output vector, and the roll from GameObjectUpdateRollTurn when the turn values are set.
 0004E2C0  func  EntityMoveWithTurnRateMotions
-comment EntityMoveWithTurnRateMotions The motions of EntityMoveWithTurnRate, its only caller (the guardian veritech's and the female power armour's move): picks and blends its model's motions in its motion list from its speeds along its axes and its turn (+0x58), each pair by the sign: idle, walk or run, forward or back, the two turns and the two of the other axis; the boost motion while control_boost (+0x2C) is above 0, with its player's pad shaking (vcPadSetSlotHandle) and bit 8 of motion_flags set, faded out when the boost ends.
+comment EntityMoveWithTurnRateMotions The motions of EntityMoveWithTurnRate, its only caller (the guardian veritech's and the female power armour's move): picks and blends its model's motions in its motion list from its speeds along its axes and its turn (+0x58), each pair by the sign: idle, walk or run, forward or back, the two turns and the two of the other axis; the boost motion while control_boost (+0x2C) is above 0, with its player's pad shaking (vcPadRumbleStart) and bit 8 of motion_flags set, faded out when the boost ends.
 0004E8F0  func  EntityMoveWithTurnRate
 comment EntityMoveWithTurnRate The move function (slot +0x8C) VeritechEnterGuardian gives the veritech in guardian form and FemalePowerArmorInitMotionAndEffectsForState gives the female power armour: forces by EntityComputeAxisAcceleration, the turn rate from GameObjectUpdateTurnRate, the place from GameObjectIntegrateScenePosition, the orientation from GameObjectTurnStepBuildMatrix, the nearby players' reaction from SceneObjectRaycastReactToNearbyPlayer, then the model's transform and its motions.
 0004FB50  func  EntityUpdateWalkerMotions
@@ -17372,7 +17372,7 @@ comment GameObjectDrawRadarMarker Draws one object's marker on the radar for Gam
 000F0530  func  EntityMoveFlyingUpdateMotions
 comment EntityMoveFlyingUpdateMotions The motion part of EntityMoveFlying: while it boosts (control_boost above 0) adds its boost motion (the record's +4) unless last_motion_flags has bit 8, and when the boost stops fades it out over 300 ms (MotionListFindByMotion); while it turns (+0x58 past 0.0001) sets its roll +0x6C to EntitySpec.bank_angle times the turn over yaw_rate, else starts its pose motion (the record's first, or the one at +0x18 when pack is 1) with weight 0 unless it plays already (MotionListFindFreeSlot, MotionListCreateEntry, ObjectMotionStart); clamps that motion's weight to 0..1 and sets bit 8 of motion_flags while it boosts.
 000F15B0  func  VeritechMoveFighterUpdateMotions
-comment VeritechMoveFighterUpdateMotions The motion part of VeritechMoveFighter: while it boosts it adds the fighter's boost motion (FighterMotions.boost) and, when a player controls it, sets that pad's vibration to control_boost times 255 (vcPadSetSlotHandle, slot 5) unless it is on already (PadIsConnected); when the boost stops it fades the motion out over 300 ms and clears the pad (vcPadOpen); keeps its idle motion (the one at +0x18 when pack is 1) playing (ObjectMotionStart), clamps its weight to 0..1 and sets bit 8 of motion_flags while it boosts. Unlike EntityMoveFlyingUpdateMotions it has no roll.
+comment VeritechMoveFighterUpdateMotions The motion part of VeritechMoveFighter: while it boosts it adds the fighter's boost motion (FighterMotions.boost) and, when a player controls it, sets that pad's vibration to control_boost times 255 (vcPadRumbleStart, slot 5) unless it is on already (vcPadRumbleIsOn); when the boost stops it fades the motion out over 300 ms and clears the pad (vcPadRumbleStop); keeps its idle motion (the one at +0x18 when pack is 1) playing (ObjectMotionStart), clamps its weight to 0..1 and sets bit 8 of motion_flags while it boosts. Unlike EntityMoveFlyingUpdateMotions it has no roll.
 000F1810  func  VeritechMoveFighter
 comment VeritechMoveFighter The move function (slot +0x8C) VeritechEnterFighter gives the veritech in fighter form: turns it by its aim (EntityApplyMoveInput, GameObjectUpdateAimTurn), resolves its velocity against its axis limits (Vector3ResolveAxisLimits), adds the knock-back clamped by its limit, integrates its place (GameObjectIntegrateScenePosition), sets its scene transform and rolls it with MatrixRotateZ, then runs VeritechMoveFighterUpdateMotions.
 000F1B70  func  VehicleControlForce
@@ -17387,8 +17387,8 @@ comment RDFTurretMuzzleEffectStartupTail The bare return that ends RDFTurretMuzz
 comment TurnToPointSteeringAdvanceTurnTail The end of TurnToPointSteeringAdvanceTurn, once the entity has an AI: keeps AIUpdateAlert's value at +0x1C, takes the direction and distance to the point (VectorNormalize) and returns when SteeringEntityTurnTimeoutExpired says the turn ran out; when the point is farther than a full turn takes (speed_minimum times 360 over the smaller of yaw_rate and pitch_rate) it asks the entry for state 2 (flag 1), else it stops its turn words (+0x60, +0x64) with control_forward 1 and control_boost 0; then, alerted and farther than 15, it sets its turn direction (SteeringSetTurnDirection), first advancing its turn state at random (vcRandom, SteeringAdvanceTurnState) once the time at +0x24 has passed.
 00104510  func  SpawnStateTrigger_StateMachine
 comment SpawnStateTrigger_StateMachine The SpawnStateTrigger's state machine, for messages of class 0x7FFF: creation (0xFFF9) runs SpawnStateTriggerInitialize, the update message 0x1F40 runs SpawnStateTriggerUpdate, destruction (0xFFFA) runs TriggerDestroyTree, and 0xFFFF and 0xFFFE are answered 1 with nothing done; any other message answers 0.
-0010DC40  func  MusicStreamOpen
-comment MusicStreamOpen Opens the stream file D:\media\Sounds\xbox\arg0.vo for SoundPlayNamedIfNotPaused: closes the stream playing (MusicStreamClose), opens the file, reads its first 0x12000 bytes (or all, when it is smaller) into MusicData, sets the play region of MusicBuffer and leaves the rest of the file to MusicBytesLeft for MusicStreamRefill.
+0010DC40  func  SpeechStreamOpen
+comment SpeechStreamOpen Opens D:\media\Sounds\xbox\NAME.vo, a spoken line, for SpeechOpen: closes the one open, reads its first 0x12000 bytes (or all of a smaller one) into SpeechStreamData, sets the play region of SpeechStreamBuffer and leaves the rest to SpeechStreamBytesLeft for SpeechStreamRefill.
 00112990  func  vcPadInitPlatform
 comment vcPadInitPlatform The Xbox part of vcPadInit: XInitDevices, XGetDevices, then for each of the four ports resets its calibration (vcPadCalibrations: ranges 0x7FFF and 0x8000) and opens the controller there with XInputOpen into vcPadHandles, and sets the dead zones (vcPadSetDeadZones 0x1E, 0xF).
 00112A80  func  GameInitializePlatform
@@ -17396,7 +17396,7 @@ comment GameInitializePlatform The platform part of GameInitializeSubsystems: re
 00113310  func  CameraSetProjection
 comment CameraSetProjection Gives the camera's projection its near and far planes and its field of view in degrees: builds the projection and view-projection matrices (Matrix4x4Invert, Matrix4x4Multiply) and its frustum (ProjectionFrustumBuild) from them and the camera's viewport rectangle. ObjectSetNearFarPlanes, PlayerCameraUpdate and GameObjectViewReset call it.
 00118560  func  GameInitializeSubsystems
-comment GameInitializeSubsystems Starts the game's subsystems, the counterpart of GameShutdownSubsystems: GameInitializePlatform, the screen rectangle, the object system and scene, then registers every engine class (vcTexture to vcPhysiqueManager and vcSFXBank), starts the storage devices (StorageDevicesInit) and the pads (PadInit); answers 1.
+comment GameInitializeSubsystems Starts the game's subsystems, the counterpart of GameShutdownSubsystems: GameInitializePlatform, the screen rectangle, the object system and scene, then registers every engine class (vcTexture to vcPhysiqueManager and vcSFXBank), starts the storage devices (StorageDevicesInit) and the pads (vcPadRumbleInit); answers 1.
 00119620  func  SceneBoundsTreeVisitOverlappingObjects
 comment SceneBoundsTreeVisitOverlappingObjects Walks the scene's bounds tree from the node in arg0 for the sphere in arg1: classifies each node and object against it (SphereIntersectClassify, skipped once a node lies wholly inside) and calls the class's overlap callback of every object that is not marked off, with whether it lies wholly inside. SceneBoundsTreeInsertObject calls it for the object it inserts.
 0011B5B0  func  RayIntersectTransformedBox
@@ -17757,7 +17757,7 @@ param  EntityAISetSlotReleaseKind1Tail  arg2  new_slot   # stored at +0x2C4
 param  GameObjectValidateAttachmentSlotIndexTail  esi  ai   # points at a EntityAI; +0x60 the destination's last word
 param  MovementPatternFigureAttachEntityTail  arg0  ai   # points at a EntityAI; +0x2C4 figure_slot, +0x2C0 figure_point
 param  MovementPatternFigure1WorldPointApplyTail  arg0  ai   # points at a EntityAI; +0x2C4 figure_slot, +0x2C0 figure_point
-param  MusicStreamOpen  arg0  name  # the file's name, given to vcFormat in the .vo path
+param  SpeechStreamOpen  arg0  name  # the file's name, given to vcFormat in the .vo path
 param  CameraSetProjection  arg0  camera  # its matrices at +0x150.., viewport rectangle at +0x2C0
 param  CameraSetProjection  arg1  near_plane  # LevelNearPlane in its callers
 param  CameraSetProjection  arg2  far_plane  # LevelFarPlane in its callers
@@ -19742,7 +19742,7 @@ comment xapi_USBHUB_Init The hub class driver's init (its class driver record at
 00187EE2  func  xapi_OHCD_ReadRevision
 comment xapi_OHCD_ReadRevision Returns the OHCI controller's HcRevision register, the first of its operational registers; xapi_HCD_NewHostController reads it before taking control.
 00188255  func  xapi_XInitDevicesThunk
-comment xapi_XInitDevicesThunk A jump to XInitDevices; the game's pad code (PadStateIsActive) calls XInitDevices through it.
+comment xapi_XInitDevicesThunk A jump to XInitDevices; the game's pad code (vcPadReadHasInput) calls XInitDevices through it.
 00188766  func  xapi_MU_InitDriverObject
 comment xapi_MU_InitDriverObject A static initializer of the XAPI's (in the __xc_a table at 0x1AE734): fills the memory unit driver object's unused dispatch slots with the kernel's IoInvalidDeviceRequest.
 00188BF3  func  xapi_XID_InputComplete
@@ -19891,7 +19891,7 @@ field   EntityAI  064  move_destination f32[3]  # where EntitySetMoveDestination
 field   EntityAI  2D8  fire_on_target   u32   # the function AIActionFireOnTarget calls once EntityAssignTarget took the target and AIRollSkillChance passed (0xA6380, installed by AIInstallFunctions)
 field   EntityAI  2EC  engage_wait      s32   # updates counted up to 3 before EntityApplyDamageWithCounter lets it start the attack on its assigned target; 0 after the attack
 field   EntityAI  2FC  aim_scatter       f32        # AISkillAimScatter by skill (AISetAimScatterFromSkill), 15 more or 10 less by Difficulty, never below 0: WeaponComputeInterceptAimPoint scales its random aim offsets by it
-field   Veritech  268  voice_bank       u32   # the voice table of its model: PrototypeCloneInit stores VeritechVoiceTableText (or the type's own) here in each of the 13 types
+field   Veritech  268  voice_bank  u32 ChatterLine        # the chatter lines of its model: PrototypeCloneInit stores VeritechChatterLines (or the type's own) here
 field   Veritech  2E0  shadow           u32   # the shadow made for its model's object (ShadowCreateForObject in PrototypeCloneInit)
 field   Veritech  2F8  reentering       u32   # 1 while a battloid asks for the battloid mode again (VeritechBattloidChangeMode sets it, VeritechEnterBattloid clears it at its end): ClonedObjectRelease and the mode's entry skip what they do for a fresh entry
 field   VF1SXFighter  284  weapon_mode  s32   # the weapon mode VF1SXFighterSetMode last applied (its data word): 0 the gun pod and the launcher, 1 the gun pod alone, else none; a repeated message does nothing
@@ -20003,8 +20003,8 @@ field   ContainerEntry  08  previous       u32 ContainerEntry                 # 
 # ======== Tables, data and records (sessions15 typing) ========
 struct  vcStringManagerEntry  14   # an entry of a vcStringManager's table (ObjectStringTableReserve callocs them 0x14 bytes each; vcStringManager_Load: a 16-byte name each)
 field   vcStringManagerEntry  0   name         char[16]   # its name (ObjectAddString copies the name in up to its 0)
-field   vcStringManagerEntry  10  text_offset  s32        # where its text starts in the manager's text; -1 for a free entry (ObjectStringTableReserve sets new ones so; ObjectStringTableRemoveEntry moves the later ones by the bytes taken out)
-field   vcStringManager  08  text_used   s32   # the bytes of text in use: ObjectAddString writes the new text there and adds its size; ObjectStringTableRemoveEntry adds the bytes it moves
+field   vcStringManagerEntry  10  text_offset  s32        # where its text starts in the manager's text; -1 for a free entry (ObjectStringTableReserve sets new ones so; ObjectStringTableOpenGap moves the later ones by the bytes taken out)
+field   vcStringManager  08  text_used   s32   # the bytes of text in use: ObjectAddString writes the new text there and adds its size; ObjectStringTableOpenGap adds the bytes it moves
 field   vcStringManager  14  free_index  s32   # the first free entry (text_offset -1) ObjectStringTableReserve finds, entry_count when none; ObjectAddString writes the new string there
 struct  CollisionTriangle  94   # a triangle of the ground swept against (BoxBuildFromThreePoints builds it from three points; HeightmapSweepFindClosestHit builds two per cell, 0x94 apart): its corners, its plane, the planes of its edges and the edges; VolumeContainsPoint tests a point is inside the three edge planes
 field   CollisionTriangle  00  corners       Vector3[3]   # the three points it is built from (vertex_a, vertex_b, vertex_c)
@@ -20096,7 +20096,7 @@ struct  LevelPictureCell  8                           # where a level's picture 
 field   LevelPictureCell  00  column   s32            # the cell's column: the rect's left is column * 64
 field   LevelPictureCell  04  row      s32            # the cell's row: the rect's top is row * 64
 struct  MissionFailedVoiceRow  8                      # one voice set of the mission failed screen: two lists of file names, each ending in 0
-field   MissionFailedVoiceRow  00  dead_lines    u32  # the lines said when the player's unit is dead (Players(0) not alive): LocalPlayerRandomHandlePick draws one at random
+field   MissionFailedVoiceRow  00  dead_lines    u32  # the lines said when the player's unit is dead (Players(0) not alive): MissionFailedVoicePickLine draws one at random
 field   MissionFailedVoiceRow  04  alive_lines   u32  # those said while the player's unit lives
 struct  TargetLockBracketAngles  10                   # the angles one target lock's rotated bracket pieces were last drawn at (TargetLockDrawBracket moves each at most 5 degrees a frame toward the lock closing)
 field   TargetLockBracketAngles  00  bracket2_angle   f32   # TargetReticleBracket2Sprite's (ret_2_piece_2): 45 open
@@ -20384,16 +20384,16 @@ field    vcPad  178  twice_unused_after_back             u32[2]# unused: control
 field    vcPad  1AC  pressed_at_unused_after_left_trigger  u32 # unused: control 11's press time: never set, as it is never pressed; no reader
 field    vcPad  1B4  pressed_at_unused_after_right_trigger u32 # unused: control 13's, the same
 field    vcPad  1D8  pressed_at_unused_after_back        u32[2]# unused: controls 22 and 23's, the same
-field   PadRumbleSlot  08  step_frames    s32             # the updates left on the effect's step: its third word (+1 when not negative) when it starts (PadInitSlot, vcPadUpdateAll); -1 holds the step, -2 ends the effect (vcPadOpen, which sets -1), -3 jumps to the step its first word names
-field   PadRumbleSlot  0C  repeats_left   s32             # on a -3 step: the jumps back left, the step's second word at the first, counted down by vcPadUpdateAll, the next step at 0; vcPadOpen sets 0
-field   PadRumbleSlot  24  feedback_event u32             # the XINPUT_FEEDBACK's hEvent: 0 (PadInit), so XInputSetState signals no event (xapi_XID_fSendDeviceReport reads it)
+field   PadRumbleSlot  08  step_frames    s32             # the updates left on the effect's step: its third word (+1 when not negative) when it starts (PadRumbleSlotStart, vcPadRumbleUpdate); -1 holds the step, -2 ends the effect (vcPadRumbleStop, which sets -1), -3 jumps to the step its first word names
+field   PadRumbleSlot  0C  repeats_left   s32             # on a -3 step: the jumps back left, the step's second word at the first, counted down by vcPadRumbleUpdate, the next step at 0; vcPadRumbleStop sets 0
+field   PadRumbleSlot  24  feedback_event u32             # the XINPUT_FEEDBACK's hEvent: 0 (vcPadRumbleInit), so XInputSetState signals no event (xapi_XID_fSendDeviceReport reads it)
 field   PadRumbleSlot  28  feedback_reserved  u8[58]      # the XINPUT_FEEDBACK header's Reserved bytes: xapi_XID_fSendDeviceReport builds its USB request in them (the device at +0x28, the report's id and length at +0x60, +0x61)
 field   PadRumbleSlot  66  capabilities_subtype   u8      # the pad's XINPUT_CAPABILITIES from here (PadQueryCapabilities: XInputGetCapabilities clears 25 bytes and fills them): its SubType
 field   PadRumbleSlot  67  capabilities_reserved  u8[2]   # its Reserved word
 field   PadRumbleSlot  69  capabilities_gamepad   u8[18]  # its In.Gamepad: which buttons, analog buttons and stick axes the pad has
 field   PadRumbleSlot  7B  capabilities_left_motor   u16  # its Out.Rumble's left motor: with the right one nonzero, can_rumble is 1
 field   PadRumbleSlot  7D  capabilities_right_motor  u16  # its right motor
-field   PadRumbleSlot  7F  unused_tail    u8              # unused: the byte after the 25 of XINPUT_CAPABILITIES; only PadInit's clearing of the record reaches it (checked the decompiled C, the recompiled C, Ghidra), so 0
+field   PadRumbleSlot  7F  unused_tail    u8              # unused: the byte after the 25 of XINPUT_CAPABILITIES; only vcPadRumbleInit's clearing of the record reaches it (checked the decompiled C, the recompiled C, Ghidra), so 0
 field   PendingText  10C unused        u32          # unused: TextObjectDrawAligned reads +0x100 to +0x108, +0x110, +0x118 and +0x11C only, and nothing in the decompiled C, the recompiled C or Ghidra writes PendingTexts but TextObjectDrawPendingAligned clearing byte 0: zero-filled, so 0
 field   PendingText  111 unused_after_align  u8[7]  # unused: the same, between align and size
 field   SoundVoice  10  unused        u32                # unused: no reader or writer in the decompiled C, the recompiled C or Ghidra but SoundSystemInit's clearing of the record (the sound's own +0x10 keeps a voice's handle, not this); 0
@@ -20510,10 +20510,10 @@ field   TimedEvent  C  category          u32   # 1 in every event the game build
 0023D36C  var  RenderTextureStagesSelectArg  s32   # never written (bss, 0): when set, RenderTextureStageStatesSet gives the first stage the colour operation 3 (D3DTOP_SELECTARG2) instead of 4 (MODULATE)
 
 # ======== Tables, data and records (sessions15 free_low) ========
-struct  RumbleStep  C                                # one step of a pad's rumble effect: the two motors' speeds and how many frames it lasts (PadSetVibration, vcPadUpdateAll)
+struct  RumbleStep  C                                # one step of a pad's rumble effect: the two motors' speeds and how many frames it lasts (PadSetVibration, vcPadRumbleUpdate)
 field   RumbleStep  00  right_motor  s32             # the right motor's speed, 0 to 255, times the slot's intensity (PadRumbleSlot +0x64, at least 13500 when not 0); a negative one is a random speed: -(low | high << 8) draws one from low to high (vcRandomCosmetic). In a step whose frames are -3: the step to go back to
 field   RumbleStep  04  left_motor   s32             # the left motor's speed the same way (PadRumbleSlot.left_motor, at least 17000 when not 0). In a step whose frames are -3: how many times to go back (-1 for ever)
-field   RumbleStep  08  frames       s32             # how many updates the step lasts; -1 holds it, -2 ends the effect (vcPadUpdateAll opens the pad again), -3 jumps back (right_motor, left_motor times)
+field   RumbleStep  08  frames       s32             # how many updates the step lasts; -1 holds it, -2 ends the effect (vcPadRumbleUpdate opens the pad again), -3 jumps back (right_motor, left_motor times)
 struct  LevelLoadingScreen  14                       # a level's entry of LevelLoadingScreens: what LoadingScreenBuild and MissionCompleteScreenInit show for it
 field   LevelLoadingScreen  00  briefing_string  u32 # its briefing's number in the string table (IDS_M101_BRIEF 0x3E9 ...): LoadingScreenBuild puts its text in ChapterLoadingScreen.texts[1]
 field   LevelLoadingScreen  04  mission_string   u32 # its mission's number (IDS_M101_MSN 0x3EA ...): ChapterLoadingScreen.texts[0]
@@ -20534,7 +20534,7 @@ struct  CollisionBoxFace  C                          # a face of a box Collision
 field   CollisionBoxFace  00  bound   s32            # which of the box's six numbers is the face's plane: 0 to 2 the least x, y, z, 3 to 5 the most
 field   CollisionBoxFace  04  axis_a  s32            # the first of the two axes in the face's plane (the test of the point inside the face)
 field   CollisionBoxFace  08  axis_b  s32            # the second
-001B8170  var   PadRumbleEffects                         RumbleStep[512]     # 16 effects of 32 steps each (an effect's row at 0x1B8170 + effect * 0x180: PadInitSlot, vcPadUpdateAll, PadSetVibration): 0 stop, 1 left motor held at 255, 2 to 15 bursts and pulses; every effect ends with a step whose frames are -2
+001B8170  var   PadRumbleEffects                         RumbleStep[512]     # 16 effects of 32 steps each (an effect's row at 0x1B8170 + effect * 0x180: PadRumbleSlotStart, vcPadRumbleUpdate, PadSetVibration): 0 stop, 1 left motor held at 255, 2 to 15 bursts and pulses; every effect ends with a step whose frames are -2
 001B0A90  var   LoadingScreenHintTexts                   u32[26]             # IDS_HINT_1 to IDS_HINT_25 (1238 to 1262): LoadingScreenBuild draws one at random (% 25) as ChapterLoadingScreen.texts[2]; then a 0 nothing reads
 001B0AF8  var   LevelLoadingScreens                      LevelLoadingScreen[75] # by the level's number in Levels: the briefing and mission texts, the title's texture and row, the hint (LoadingScreenBuild, LoadingScreenGetTitleTexture, LoadingScreenGetTitleRow)
 001B10D4  var   LevelLoadingScreensEnd                   s32                 # unused: -1 after the 75 entries; nothing reads it (checked the decompiled and recompiled C and Ghidra for 0x1B10D4)
@@ -20718,7 +20718,7 @@ field   CollisionBoxFace  08  axis_b  s32            # the second
 001B774C  var   PickupReticlePulseOffsets                Vector3[3]          # where PickupReticleElement_DrawTargetReticle draws the Ret04 sprite in each of its three frames (x +0, y +8, times the size): (63, -11), (63, 7), (62.5, 22); the +4 is 0
 001B7770  var   PickupReticlePulseSizes                  f32[3]              # 1.3, 0.9, 0.8: that sprite's size in each frame, times the reticle's
 001B8150  var   ModelFallHalfGravity                     Vector3             # (0, -16.25, 0): ModelUpdateSubObjectTransforms adds it times the square of the seconds since the object's start to its position
-001B8164  var   MusicStreamEndOffset                     s32                 # where in MusicData the file's last chunk ends: MusicStreamRefill sets it, makes it the buffer's play region and puts back -1; SoundSystemRestartBuffers plays looped while it or MusicBytesLeft is above 0
+001B8164  var   SpeechStreamEndOffset      s32              # where in SpeechStreamData the file's last chunk ends (SpeechStreamRefill); -1 none
 001B9A40  var   vcFileMagicVC1                           u32                 # 1A 31 43 56: the first word of an object's file of the first version, which vcObjectGet refuses
 001B9A44  var   vcFileMagicVC2                           u32                 # 1A 32 43 56: the first word of an object's file the game reads (vcObjectGet)
 001B9A4C  var   vcFileChunkEnd                           u32                 # 1A 21 43 56: the word that ends an object's chunks (vcObjectLoadChunk)
@@ -21381,6 +21381,123 @@ field   vcDecalMgr  20  requests           u32 DecalSpot        # DecalMgrBuildP
 field   vcDecalMgr  24  recent_capacity    s32                  # 48
 field   vcDecalMgr  28  recent             u32 DecalSpot        # no second decal near one of these within 250 ms
 
+# ======== the project by subject, the level, its mission, events, loading and saves (build/sessions17/level/, 08-12-2026) ========
+struct  ChatterLine  11                                   # one spoken line of a unit's chatter table, ended by an entry with an empty file (ChatterPlayRandomLine, ChatterLinesResetPlayed)
+field   ChatterLine  00  file     char[13]                # the line's file ("442.wav"), SpeechOpen's name
+field   ChatterLine  0D  mask     u8                      # which occasions say it: every bit ChatterPlayRandomLine asks for must be on (1, 4, 8, 16, 64 in the tables)
+field   ChatterLine  0E  limit    u8                      # said only while played is below it (1, 3, 5)
+field   ChatterLine  0F  played   u8                      # times said; ChatterLinesResetPlayed zeroes it
+field   ChatterLine  10  chance   u8                      # said when vcRandom modulo 100 is not above it (4, 15, 25, 35)
+field   SavedGame      1CC  unused_after_stats      s32[35]  # unused: between stats and last_level; nothing in the C or Ghidra reads or writes 0x1EA4E0..0x1EA56B
+field   SavedGameSlot  80   data_size               s32      # the save file's size less 0x18, from the device scan (SavedGameLoadedDataSize is this field of the slot in play)
+field   SavedGameSlot  84   unused_after_data_size  u32[2]   # unused: only copied with the slot (SavedGameLoadedUnused)
+field   gcLevel  08   unused_first_vector        f32[3]   # gcLevel_Load reads it from every file (FileReadTriples), nothing reads it back; 0 in m101
+field   gcLevel  14   unused_between_vectors     f32      # read from the file only; 10.0 in m101
+field   gcLevel  18   unused_second_vector       f32[3]   # read from the file only; 0 in m101
+field   gcLevel  8C   unused_after_gravity       f32      # from version 7, read from the file only; 10.0 in m101
+field   gcLevel  110  unused_after_object_types  s32      # from version 9, a negative one made 0; read from the file only
+field   gcLevel  11C  unused_after_insets        f32      # from version 12, read from the file only; 2000.0 in m101
+00016700  file  engine/movie            # MoviePlay's skip test
+00016AF0  file  engine/movie            # opens, draws and closes a movie (vcMovie*)
+00017FC0  file  game/mission            # a won mission's awards: fills MissionUnlocks for the mission complete screen
+00018060  file  game/mission            # the mission's end: what it unlocked
+000197D0  file  game/entities           # the units' chatter (was game/objects)
+000199A0  file  game/entities           # the chatter tables' counts (states lane's list)
+000199C0  file  game/entities           # the chatter line's state
+00019A00  file  game/entities           # the chatter line's state
+0001CA50  file  engine/vcSound          # a jump to the speech's wrapper
+0001CA60  file  engine/vcSound          # a jump to the speech's wrapper
+00024F08  file  game/mission            # MissionEndStart's tail
+00025720  file  game/mission            # the mission-failed line
+000257D0  file  game/mission            # the mission-failed line
+00026B44  file  game/level              # LevelCreateSceneBounds' piece
+0002E2B0  file  game/saves              # the memory units unmounted: among the saved games' code
+0002E460  file  game/saves
+0002EEE0  file  game/saves
+0002EF20  file  game/saves
+0002EF50  file  game/saves
+0002EF60  file  game/saves
+0002EF80  file  game/saves
+0002EFF0  file  game/saves
+0002F120  file  game/saves
+0002F180  file  game/saves              # SavedGame.paint_designs
+0002F1A0  file  game/saves
+0002F1C0  file  game/saves              # SavedGame.award_ranks
+0002F1F0  file  game/saves
+0002F2F0  file  game/saves
+0002F320  file  game/saves              # SavedGame.pilot_rank
+0002F340  file  game/saves
+0002F350  file  game/saves              # SavedGame.cheats
+0002F370  file  game/saves
+0002F390  file  game/saves
+0002F3A0  file  game/saves
+0002F3B0  file  game/saves
+000A2E84  file  game/mission            # MissionSelectMenuUpdate's tail
+000A2EE8  file  game/mission
+000A2F18  file  game/mission
+000A2F48  file  game/mission
+000A2FC4  file  game/mission
+000A3124  file  game/mission
+000E7A70  file  game/mission            # with MissionMenuItemSetFinishedMark
+0010C670  file  engine/vcSound          # SoundSystemInit's DSP effects image
+0010C740  file  engine/vcSound          # the speech stream's buffer
+0010C7D0  file  engine/vcSound          # the voices' buffers
+0010C8F0  file  engine/vcSound
+0010C950  file  engine/vcSound
+0010C9C0  file  engine/vcSound          # the voices' fade and release
+0010CB00  file  engine/vcSnd            # vcSnd_Destroy's
+0010CB20  file  engine/vcSound
+0010CB90  file  engine/vcSound
+0010CBF0  file  engine/vcSound
+0010CC40  file  engine/vcSound          # the speech stream
+0010CC90  file  engine/vcSound
+0010CCA0  file  engine/vcSound
+0010CCE0  file  engine/vcSound          # the speech stream (was engine/vcMusic by its old name)
+0010CD60  file  engine/vcSound          # the speech stream (was engine/vcMusic by its old name)
+0010CF90  file  engine/vcSound
+0010D040  file  engine/vcSound
+0010D0F0  file  engine/vcSound
+0010D170  file  engine/vcSound
+0010D200  file  engine/vcSound
+0010D350  file  engine/vcSound
+0010D360  file  engine/vcSound
+0010D4C0  file  engine/vcSound
+0010D970  file  engine/vcSound
+0010D9D0  file  engine/vcSound
+0010DC40  file  engine/vcSound
+0010DD50  file  engine/vcSound
+0010E1E0  file  engine/vcSound
+0010E2C0  file  engine/vcSound          # the sounds' path (was engine/objects)
+0010E2E0  file  engine/vcSound          # the sound's pause (was engine/objects)
+0010E310  file  engine/vcSound          # the master volume (was engine/objects)
+0010F700  file  engine/pad
+0010F740  file  engine/pad
+0010F860  file  engine/pad
+0010F880  file  engine/pad
+0010F8D0  file  engine/pad
+00111720  file  engine/pad              # the pad's recording
+00111770  file  engine/pad
+001117A0  file  engine/pad
+00111820  file  engine/pad
+00111840  file  engine/pad
+00111860  file  engine/pad
+00111870  file  engine/pad
+00111890  file  engine/vcStringManager  # ObjectAddString's
+00112150  file  engine/vcStringManager  # a name no entry of a string manager has
+001128B0  file  engine/pad
+00112900  file  engine/pad
+00112910  file  engine/pad
+00112990  file  engine/pad
+00112B20  file  engine/vcSound          # DirectSound's work, the speech's and the music's refill
+00118CA0  file  engine/list
+00118CC0  file  engine/list
+00118CE0  file  engine/list
+00118D00  file  engine/list
+00118D50  file  engine/list
+00118E00  file  engine/list
+00129350  file  engine/vcMusic          # vcMusic.stream_file
+0013D190  file  engine/vcSFXBank        # adds a sound's name to the bank's strings
+
 # ======== functions named from their decompiled C (w1; drafted by deepseek-v4.1-flash, reviewed by gpt-6-luna) ========
 00011000  func  CinemaSkipSet
 comment CinemaSkipSet Sets or clears CinemaSkipping. Setting it (A or START more than 0.5 s into a cinema): marks the cinema paused, gives GameLoopSetPendingTicks the ticks the cinema has left so the loop runs them at once, mutes the sound (keeping its volume to restore) and the pad vibration, and closes the music. Clearing it restores them.
@@ -21407,7 +21524,7 @@ comment FloatFractionalPart Wraps crt_modf to return the fractional part of the 
 00012440  func  ScreenshotSave
 comment ScreenshotSave Makes the name of the next screenshot ("\Screen%05d.tga", the first number whose file does not exist and then one more each time) and hands it to DoNothing: the capture itself is not in the shipped game.
 00016B80  func  ContainerFreeAllEntries
-comment ContainerFreeAllEntries Walks the container at arg1+0xD0 with ListGetFirst/ContainerRemoveEntry/ContainerFreeEntries, freeing each entry via crt_free (and its +0x10 field for type-2 entries) and clearing MEM32(0x1BC760).
+comment ContainerFreeAllEntries Walks the container at arg1+0xD0 with ListGetFirst/ListRemoveCurrent/ListClear, freeing each entry via crt_free (and its +0x10 field for type-2 entries) and clearing MEM32(0x1BC760).
 000172C0  func  CinemaNodeUpdate
 comment CinemaNodeUpdate A cinema's update: its time (+0xE0) goes on 33 a call up to its length (+0xE8), and each event of its list (+0xD0) whose stretch the time enters or leaves does its kind's part: 1 tells an object 1 on entering and 2 on leaving; 3 makes a ScreenFadeElement with the event's mode and colour for the stretch's length and destroys it on leaving; 5 the same with a LetterboxElement; 4 sends 9000 to an object once. Past its length it ends (CinemaNodeEnd).
 00017700  func  PlayerFamilyInit
@@ -21418,10 +21535,10 @@ comment PlayerCreateFromFile Reads a player record with vcFileReadBytes and vcFi
 comment PlayerSetupUnit Creates a player's game object with GameObjectCreate, assigns it to Players and PlayerPorts, sets its position and HUD text from the type code, and sends GameObjectSendMessage 0x3EE to the player.
 00017F80  func  ObjectReleaseGlobals
 comment ObjectReleaseGlobals Releases and clears the two global objects at 0x1BC988 and 0x1BC98C by calling vcObjectRelease on each.
-00017FC0  func  PaintDesignEntryAdd
-comment PaintDesignEntryAdd Adds a (object, design, third value) triple to the paint-design table at 0x2B5E00 when AwardRankIncrement finds the object for award and the count at 0x2B5E60 is below 8, setting the design to -1 when PaintDesignIsEarned is nonzero and otherwise calling PaintDesignEarn, and calling LevelIsUnlocked/LevelFinishMark on the third value before storing it, returning the found object.
+00017FC0  func  AwardGrant
+comment AwardGrant Raises an award one rank (AwardRankIncrement) and, when it went up and MissionUnlocks has room, earns the paint design and opens the versus arena given (-1 for none, or one already had) and adds the line to MissionUnlocks. Hands back whether the award went up.
 00018060  func  AwardCheckUnlocks
-comment AwardCheckUnlocks Checks each AwardRank against LevelGetCurrent, LevelIsOpen, StatsGetValue, AwardRankIncrement and LevelGroupCompletedCountMinimum progress, queues the newly unlocked award entries into the 0x2B5E00 table, and hands them to PaintDesignEntryAdd, earning paint designs with PaintDesignEarn when PaintDesignIsEarned says they are not held.
+comment AwardCheckUnlocks Checks each AwardRank against LevelGetCurrent, LevelIsOpen, StatsGetValue, AwardRankIncrement and LevelGroupCompletedCountMinimum progress, queues the newly unlocked award entries into the 0x2B5E00 table, and hands them to AwardGrant, earning paint designs with PaintDesignEarn when PaintDesignIsEarned says they are not held.
 00018530  func  EntityFamilyRegisterAll
 comment EntityFamilyRegisterAll Clears EntityFamily_VA with x86_rep_stos32, sets its name/startup/shutdown/version/type_count fields, then registers every game object type of the family through the *_Register calls (FighterPod_Register through ZenRetrieval_Register) and finishes with GameObjectRegisterFamily.
 00018A20  func  GameObjectTypeUseShared
@@ -21436,8 +21553,8 @@ comment GameObjectSetTransform Copies position (+8/+0xC/+0x10) and the 3x3 orien
 comment GameObjectGetTransform Writes the object's position (+8/+0xC/+0x10) and orientation (+0x30..+0x50) back into the caller's struct at transform (position at +0x24, matrix at +0).
 00019220  func  EntityReadFromFile
 comment EntityReadFromFile Reads an entity's fields from a file via vcFileReadU32, resolves the entity handle with GameObjectFromHandle, creates sub-objects with EntityPoolAllocate and EntityAIFromIndex, loads child GameObjects with GameObjectLoad, and applies flags with AISetTheme, EntitySetTargetHandle, and GameObjectSetRegistryIndex.
-000199A0  func  RecordTableResetCounts
-comment RecordTableResetCounts Walks the null-terminated table of 0x11-byte records at table and zeroes the count byte at +0xF of each record.
+000199A0  func  ChatterLinesResetPlayed
+comment ChatterLinesResetPlayed Zeroes played in every entry of a chatter table, up to the one with an empty file.
 00019A30  func  EntityInitialize
 comment EntityInitialize Initializes a game entity from the definition struct in arg0, copying its transform (fields +0..+0x14) and settings (+0x34..+0x50) into the entity, building its scene object through vcSceneObjectSetUser and vcSceneObjectChangeFlags, and calling MatrixSetEulerAngles, EntityLockOnInitialize, EntitySetTargetHandle, SceneObjectSetTransform, SceneObjectCreate, SceneObjectGetAttachedTransform and PairTableAddObject to set the entity up.
 0001B1F0  func  EntityBlowUp
@@ -21593,7 +21710,7 @@ comment LevelGetFlags Returns the flags word of Levels(level_index), or of Level
 000259E0  func  MissionFailedScreenInit
 comment MissionFailedScreenInit Initializes the mission failed screen by copying vcScreenRect, creating and positioning GameObjects with GameObjectCreate, vcRectSet, and vcRectOffset, and setting up the screen state through ScreenWidgetsReset.
 00025D40  func  MissionFailedScreenDestroyObjects
-comment MissionFailedScreenDestroyObjects Destroys the mission failed screen's game objects (the handles at 0x124, 0x15C, 0x160 and the pairs at 0x14C/0x154) with GameObjectDestroy, sets 0x1B09B0 when 0x1BC760 is clear, and clears the global at 0x1B0804 through MusicStreamClose.
+comment MissionFailedScreenDestroyObjects Destroys the mission failed screen's game objects (the handles at 0x124, 0x15C, 0x160 and the pairs at 0x14C/0x154) with GameObjectDestroy, sets 0x1B09B0 when 0x1BC760 is clear, and clears the global at 0x1B0804 through SpeechStreamClose.
 00025DF0  func  MissionFailedScreenDrawMenu
 comment MissionFailedScreenDrawMenu Sends message 0x32CA to the object at offset 0x124, calls ScreenDrawElements, and draws the mission failed screen's menu sprites (MissionFailedScreenGUIMainMenuSprite_VA) through QuadDrawClipped.
 00025ED0  func  MissionFailedScreenMenuReadInput
@@ -21728,10 +21845,10 @@ comment SavedGamesFillDeviceEntry sets SavedGamesScanLeft to 0, queries the stor
 comment SavedGamesReadDeviceGame uses the index in StorageDeviceSavedGames[ebx]+0x3700, calls StorageDeviceCopyFileEntry, crt_strncpy and sub_0012E4B0 to copy the saved game name and data into the device's game slot, and returns 1 unless SavedGamesScanLeft is non-positive.
 0002EE80  func  SavedGamesGetDeviceStatus
 comment SavedGamesGetDeviceStatus returns the status field at offset 0x3704 of the StorageDeviceSavedGames entry for device device_index.
-0002EEA0  func  SavedGamesGetDeviceGameIndex
-comment SavedGamesGetDeviceGameIndex returns the saved game index field at offset 0x3700 of the StorageDeviceSavedGames entry for device device_index.
-0002EEC0  func  SavedGamesGetDeviceGameSize
-comment SavedGamesGetDeviceGameSize returns the size field at offset 0x3708 of the StorageDeviceSavedGames entry for device device.
+0002EEA0  func  SavedGamesGetDeviceGameCount
+comment SavedGamesGetDeviceGameCount How many saved games the device's list holds.
+0002EEC0  func  SavedGamesGetDeviceFreeSpace
+comment SavedGamesGetDeviceFreeSpace The free space of a storage device's list.
 0002EEE0  func  SavedGameLoad
 comment SavedGameLoad copies 0xDC dwords from the saved game entry at StorageDeviceSavedGames[device] + slot*0x370 into 0x1EA288 and sets SavedGameDevice to device.
 0002EF20  func  SavedGameGetEntry
@@ -21755,11 +21872,11 @@ comment LevelGroupCompletedCountIncrement Finds the entry among the eight level 
 0002F280  func  LevelGroupCompletedCountGet
 comment LevelGroupCompletedCountGet Returns the completed count at 0x1EA5C8 of the entry among the eight level ids at 0x1B0A3C that equals the given level, or 0 when no entry matches.
 0002F2B0  func  LevelGroupCompletedCountMinimum
-comment LevelGroupCompletedCountMinimum Returns the smallest completed count at 0x1EA5C8 among the eight level ids at 0x1B0A3C whose level passes LevelIsCompleted, starting from 0xF423F.
-0002F320  func  ProgressMaxRaise
-comment ProgressMaxRaise Raises the stored maximum at 0x1EA5DA to the given value and returns 1 when the value is greater than the stored one, otherwise returns 0 (probably the highest difficulty reached).
-0002F340  func  ProgressMaxGet
-comment ProgressMaxGet Returns its argument with the low 16 bits replaced by the stored maximum at 0x1EA5DA.
+comment LevelGroupCompletedCountMinimum Returns the smallest completed count at 0x1EA5C8 among the eight level ids at 0x1B0A3C whose level passes LevelIsBoss, starting from 0xF423F.
+0002F320  func  PilotRankRaise
+comment PilotRankRaise Promotes the pilot: keeps the rank given when it is above the one saved and hands back 1, else 0 (AwardCheckUnlocks, 1 to 5 after five missions).
+0002F340  func  PilotRankGet
+comment PilotRankGet The pilot's rank in the saved game, 0 to 5.
 0002F450  func  CampaignProgressReset
 comment CampaignProgressReset Resets campaign progress by clearing the save block at 0x1EA288, marking level 0x3B finished through LevelSetFinished and LevelUnlock, setting the three PaintDesignsEarned entries to 1 and setting 0x1EA5D8 to 0xFFFF.
 0002F4A0  func  SavedGamesInit
@@ -22019,7 +22136,7 @@ comment VeritechDestroyChildObjects The veritech's answer to being destroyed (0x
 00041F20  func  ClonedObjectRelease
 comment ClonedObjectRelease If +0x2F8 is zero, calls PlayerListEntryDisable and MotionListClearFirstPriority on the cloned object at +0x194, then releases the resource at +0x2E4 with ObjectRemoveFromQuadtree.
 000424C0  func  VeritechModelLoad
-comment VeritechModelLoad Loads what the VF-1's 13 types share, called from each one's Startup: reads the level's flags (LevelObjectGetTypeFlags into VeritechLevelFlags), resets the voice table (RecordTableResetCounts) and, when the level's flag 8 is off or the field at esi+0xF98 is set, zeroes the MenuVeritech* motion globals and fills the battloid, guardian and fighter label slots by calling vcObjectGet for each text (the SX or the SM set, by the branch) and ObjectFindEmbeddedChildIndex for the target rows; it also takes the effects and weapons the veritech uses (GameObjectTypeUse).
+comment VeritechModelLoad Loads what the VF-1's 13 types share, called from each one's Startup: reads the level's flags (LevelObjectGetTypeFlags into VeritechLevelFlags), resets the voice table (ChatterLinesResetPlayed) and, when the level's flag 8 is off or the field at esi+0xF98 is set, zeroes the MenuVeritech* motion globals and fills the battloid, guardian and fighter label slots by calling vcObjectGet for each text (the SX or the SM set, by the branch) and ObjectFindEmbeddedChildIndex for the target rows; it also takes the effects and weapons the veritech uses (GameObjectTypeUse).
 00044480  func  SkinTextCacheInit
 comment SkinTextCacheInit Zeroes the 11-entry skin text object cache at 0x1EB85C and the 6-entry array at 0x1EB844.
 000444D0  func  SkinTextCacheShutdown
@@ -23185,7 +23302,7 @@ comment CyclopsDoorsActionFormatStatusText Builds the door's status string with 
 000DEA10  func  ControllerItemsDisableFromMask
 comment ControllerItemsDisableFromMask Reads the bitmask at esi+0x50 and ORs each set bit into the matching ControllerItemsDisabled_VA flag (ControllerItems_b, y, white_black_right_thumb, right_stick, dpad_left, dpad_up_down, dpad_right, triggers, a, left_x, left_y), then marks the action done at esi+0x40.
 000DECB0  func  RumbleActionApplyVibration
-comment RumbleActionApplyVibration From RumbleAction_StateMachine, enables vibration via vcPadSetVibrationEnabled when VibrationOn is set and applies the motor strengths at esi+0x54/0x58 through vcPadSetSlotHandle, looping over all four motors when esi+0x5C is -1.
+comment RumbleActionApplyVibration From RumbleAction_StateMachine, enables vibration via vcPadSetVibrationEnabled when VibrationOn is set and applies the motor strengths at esi+0x54/0x58 through vcPadRumbleStart, looping over all four motors when esi+0x5C is -1.
 000DED20  func  RumbleActionFormatDescription
 comment RumbleActionFormatDescription Formats the rumble motor values at eax+0x54/0x58/0x5C into the buffer ecx with crt_sprintf, or copies the default description string from 0x1A5EA0 when eax+0x50 is zero.
 000DEF10  func  MovePlayerActionMovePlayerToTarget
@@ -23654,54 +23771,54 @@ comment BlastEffectSetRecord Maps the packed type in eax (bits 11-17) to one of 
 comment BlastEffect_StateMachine The blast effects' state machine (Effect 0 to 4): on 0xFFFF picks its type's record (BlastEffectSetRecord), on 0xFFF9 starts the blast (BlastEffectStart): the explosion effect of the record, its smoke puffs and one of its two sounds.
 0010C670  func  DirectSoundLoadEffectsImageFile
 comment DirectSoundLoadEffectsImageFile Opens the effects image file at 0x1A8A3C with xapi_CreateFileA, seeks and reads it with xapi_ReadFile into crt_malloc memory, hands the data to IDirectSound_DownloadEffectsImage, then crt_free's it and closes the handle with xapi_CloseHandle.
-0010C740  func  DirectSoundCreatePrimaryBuffer
-comment DirectSoundCreatePrimaryBuffer Fills a DirectSound buffer description for a 44100 Hz mono format and creates the buffer with DirectSoundCreateBuffer, storing the result at 0x227708.
+0010C740  func  SpeechStreamCreateBuffer
+comment SpeechStreamCreateBuffer Creates the speech's streaming buffer (XADPCM, 44100 Hz) into SpeechStreamBuffer.
 0010C7D0  func  DirectSoundCreatePositionalBuffer
 comment DirectSoundCreatePositionalBuffer Creates a DirectSound buffer sized from arg0 with DirectSoundCreateBuffer and, when a distance is given, configures it with IDirectSoundBuffer_SetI3DL2Source, IDirectSoundBuffer_SetMinDistance and IDirectSoundBuffer_SetMaxDistance.
 0010C8F0  func  DirectSoundReleaseBuffers
 comment DirectSoundReleaseBuffers Walks the buffer table from 0x239754 to 0x23A154 clearing each entry with IDirectSoundBuffer_SetBufferData and IDirectSoundBuffer_Release, then releases the buffer at 0x227708.
-0010C950  func  DirectSoundSetBufferVolumes
-comment DirectSoundSetBufferVolumes Computes a volume from FLOAT_AT(0x1B815C) and applies it to every buffer in the table with IDirectSoundBuffer_SetVolume.
+0010C950  func  SoundVoicesDuck
+comment SoundVoicesDuck Lowers the 64 voices to the volume of 0.45 of the master (SoundSystemApplyMasterVolume gives them 0.75) while a spoken line plays, and stops the fade back (SoundFadeStepsLeft -1).
 0010C9C0  func  SoundFadeAndReleaseBuffers
 comment SoundFadeAndReleaseBuffers Fades every sound buffer in the 0x239754 array by calling IDirectSoundBuffer_SetVolume while the global fade counter 0x1B8160 is non-negative, then for each buffer whose IDirectSoundBuffer_GetStatus shows it stopped, releases it with IDirectSoundBuffer_SetBufferData and vcObjectRelease.
-0010CB00  func  SoundChannelFree
-comment SoundChannelFree Frees the buffer at arg1+0x20 with crt_free and zeroes the seven dwords at arg1+8, clearing a sound-channel entry during vcSnd_Destroy.
-0010CB90  func  SoundChannelFindActive
-comment SoundChannelFindActive Scans the sound-channel array at 0x239740, in the index range selected by the entry's flags, for the first slot with a non-null buffer and returns its index in *p_eax, or 0xFFFFFFFF when none is found.
+0010CB00  func  vcSndFreeData
+comment vcSndFreeData Frees a vcSnd's data and clears its fields from +8 on.
+0010CB90  func  SoundVoiceFindIdle
+comment SoundVoiceFindIdle Picks the first idle voice of the vcSnd's range (stereo 0 to 7; mono 8 to 15, or 16 to 63 for a positional one); -1 for none.
 0010CBF0  func  SoundChannelStopBuffer
 comment SoundChannelStopBuffer Decodes the channel index from the low byte of the handle at arg0+0x10, then stops that channel's IDirectSoundBuffer with IDirectSoundBuffer_Stop, rewinds it with IDirectSoundBuffer_SetCurrentPosition and marks the slot free (field +4 = 1).
-0010CC40  func  SoundStreamReadCompleted
-comment SoundStreamReadCompleted Returns whether the overlapped sound-file read on handle 0x22770C has completed, using xapi_GetOverlappedResult and caching the result in 0x227704.
-0010CC90  func  SoundIsPlaying
-comment SoundIsPlaying Returns the sound-playing flag at 0x23A140.
-0010CCA0  func  SoundPlay
-comment SoundPlay Returns early when the read handle 0x22770C is -1, otherwise sets the playing flag 0x23A140, calls DirectSoundSetBufferVolumes and plays the buffer at 0x227708 with IDirectSoundBuffer_Play.
-0010CCE0  func  MusicStreamClose
-comment MusicStreamClose One sentence: closes the streaming music source by stopping its IDirectSoundBuffer and resetting its position with IDirectSoundBuffer_SetCurrentPosition (or cancelling pending I/O with xapi_CancelIo when there is no buffer), closing the file with xapi_CloseHandle and marking the handle invalid.
-0010CD60  func  MusicStreamRefill
-comment MusicStreamRefill One sentence: pumps the streaming music by reading the buffer position and status with IDirectSoundBuffer_GetCurrentPosition and IDirectSoundBuffer_GetStatus, refilling 0x9000-byte chunks with xapi_ReadFile and starting playback with IDirectSoundBuffer_Play and IDirectSoundBuffer_SetPlayRegion, closing the stream via MusicStreamClose when it has ended.
+0010CC40  func  SpeechStreamIsLoaded
+comment SpeechStreamIsLoaded Whether the line's first read is done (xapi_GetOverlappedResult); 1 with no file open.
+0010CC90  func  SpeechStreamIsPlaying
+comment SpeechStreamIsPlaying Whether a spoken line is playing (SpeechStreamPlaying).
+0010CCA0  func  SpeechStreamPlay
+comment SpeechStreamPlay With a line open, ducks the other voices (SoundVoicesDuck) and plays its buffer, looped while there are bytes left to read.
+0010CCE0  func  SpeechStreamClose
+comment SpeechStreamClose Stops the speech's buffer and closes its file, and starts the 15 steps that bring the other voices back from the duck (SoundFadeStepsLeft); one not playing yet only has its read cancelled and its file closed.
+0010CD60  func  SpeechStreamRefill
+comment SpeechStreamRefill Once a SoundUpdate while a line plays: reads the next 0x9000 bytes into the half of SpeechStreamData the buffer has left, sets the play region on the last chunk and closes the stream when it has played.
 0010CF30  func  D3DBeginPushBlock
 comment D3DBeginPushBlock One sentence: starts a D3DDevice_BeginPush_4 push buffer for (arg0*arg1)>>2 dwords, writes the 0x417FC command, arg2 and a packed count/size header, and returns the following write pointer.
 0010CF70  func  D3DEndPushBlock
 comment D3DEndPushBlock One sentence: ends the push buffer started by D3DBeginPushBlock by writing the 0x417FC command and a zero, then calls D3DDevice_EndPush.
 0010CF90  func  SoundStopAllVoices
-comment SoundStopAllVoices One sentence: stops every voice buffer and the music buffer with IDirectSoundBuffer_Stop, sets each voice's volume via IDirectSoundBuffer_SetVolume from FLOAT_AT(0x1B815C), and marks the music state stopped by setting 0x1B8160 to -1.
+comment SoundStopAllVoices Pauses the sound: stops the 64 voices and the speech's buffer, marking them paused for SoundSystemRestartBuffers.
 0010D040  func  SoundSystemRestartBuffers
-comment SoundSystemRestartBuffers Clears the sound-restart flag at 0x23A148, walks the 64 sound slots at 0x23974C calling IDirectSoundBuffer_Play or IDirectSoundBuffer_SetBufferData plus vcObjectRelease, and when arg0 is zero restarts the music buffer 0x227708 with IDirectSoundBuffer_Play, otherwise calls MusicStreamClose.
-0010D0F0  func  ObjectGetSoundSlotIndex
-comment ObjectGetSoundSlotIndex Resolves the object handle in *p_ecx through vcObjectCacheHandle/vcObjectCacheData and vcClassByType, then gets or creates its sound slot index via SoundChannelFindActive and SoundSystemFindFreeBufferSlot.
+comment SoundSystemRestartBuffers After SoundStopAllVoices: with arg0 0 plays the paused voices and the speech again; with 1 releases the voices that do not loop and closes the speech (SpeechStreamClose).
+0010D0F0  func  SoundVoiceChoose
+comment SoundVoiceChoose The voice a vcSnd is to play on: an idle one of its range (SoundVoiceFindIdle), else the oldest (SoundVoiceFindOldest); -1 for none.
 0010D170  func  SoundSystemApplyMasterVolume
-comment SoundSystemApplyMasterVolume Stores arg0 at 0x1B815C and sets IDirectSoundBuffer_SetVolume on every sound slot at 0x239754 and on the music buffer 0x227708 using a fade curve derived from arg0.
-0010D200  func  SoundBufferPlayFromObject
-comment SoundBufferPlayFromObject Resolves the object's slot index with ObjectGetSoundSlotIndex, stops and re-fills the slot's IDirectSoundBuffer from the object's data fields, plays it with IDirectSoundBuffer_SetCurrentPosition/IDirectSoundBuffer_Play, and addrefs the object via vcObjectAddRef.
-0010D350  func  SoundObjectPlayBuffer
-comment SoundObjectPlayBuffer Forwards its argument straight to SoundBufferPlayFromObject, playing the object's sound buffer.
-0010D360  func  SoundVoicePlay
-comment SoundVoicePlay Plays the sound object's DirectSound buffer in the voice slot returned by ObjectGetSoundSlotIndex at the current vcGameTime, reconfiguring the buffer with IDirectSoundBuffer_SetBufferData and IDirectSoundBuffer_SetCurrentPosition, starting it with IDirectSoundBuffer_Play, and taking a reference with vcObjectAddRef, returning a packed voice-index and play-count id.
+comment SoundSystemApplyMasterVolume Keeps the master volume (SoundMasterVolumeApplied) and gives the 64 voices the volume of 0.75 of it and the speech's buffer that of the whole.
+0010D200  func  SoundVoicePlayOnce
+comment SoundVoicePlayOnce Plays a vcSnd once on the voice SoundVoiceChoose gives, taking a reference on it. Hands back the voice's number with its play count above it (SoundVoice.play_count), 0 when it cannot.
+0010D350  func  SoundVoicePlayOnceThunk
+comment SoundVoicePlayOnceThunk A jump to SoundVoicePlayOnce.
+0010D360  func  SoundVoicePlayLooped
+comment SoundVoicePlayLooped Plays a vcSnd looped on the voice SoundVoiceChoose gives (SoundVoice.looping), as SoundVoicePlayOnce does once.
 0010D4C0  func  SoundSystemUpdate
 comment SoundSystemUpdate Updates the sound manager each frame: sets the listener position and orientation with IDirectSound_SetPosition and IDirectSound_SetOrientation, stops the buffers of the given sound objects, picks free or expired buffer slots for the given sounds, and for each sets the buffer data with IDirectSoundBuffer_SetBufferData, min/max distance with IDirectSoundBuffer_SetMinDistance and IDirectSoundBuffer_SetMaxDistance, position with IDirectSoundBuffer_SetPosition and starts it with IDirectSoundBuffer_Play, then calls IDirectSound_CommitDeferredSettings.
 0010D9D0  func  SoundPlayPositional
-comment SoundPlayPositional Plays a positional sound for the object arg1: it looks up a free voice with ObjectGetSoundSlotIndex, gives the voice's IDirectSoundBuffer the object's buffer data, min/max distances (IDirectSoundBuffer_SetMinDistance/SetMaxDistance) and arg2's position (IDirectSoundBuffer_SetPosition), then starts it with IDirectSoundBuffer_Play, skipping if the same object was played within 0x32 ticks of vcGameTime.
+comment SoundPlayPositional Plays a positional sound for the object arg1: it looks up a free voice with SoundVoiceChoose, gives the voice's IDirectSoundBuffer the object's buffer data, min/max distances (IDirectSoundBuffer_SetMinDistance/SetMaxDistance) and arg2's position (IDirectSoundBuffer_SetPosition), then starts it with IDirectSoundBuffer_Play, skipping if the same object was played within 0x32 ticks of vcGameTime.
 0010DD50  func  SoundSystemInit
 comment SoundSystemInit Initializes the audio system with DirectSoundCreate and DirectSoundUseLightHRTF, creates the voice buffers with DirectSoundCreateBuffer (and DirectSoundCreatePositionalBuffer for the streaming voices), zeroes the voice tables, creates the mixing event with xapi_CreateEventA and sets the buffer volume with IDirectSoundBuffer_SetVolume.
 0010E1E0  func  SoundSystemShutdown
@@ -23734,48 +23851,48 @@ comment SoundObjectSetRange Sets the object's minimum and maximum range from arg
 comment SoundObjectGetRange Reads the object's minimum and maximum range into the pointers arg1 and arg2.
 0010F670  func  vcObjectListCreate
 comment vcObjectListCreate Creates a vcObject, calls SoundSlotSetObject and SoundObjectSetRange on it, then clones it arg1 times into the array at arg0 via vcObjectClone.
-0010F700  func  PadInitSlot
-comment PadInitSlot Initializes the pad slot at index ecx with the values edx and edi and a configuration pointer derived from edx.
+0010F700  func  PadRumbleSlotStart
+comment PadRumbleSlotStart Puts an effect in a port's rumble slot, from the step given at the intensity given, with that step's frames to count down.
 0010F740  func  PadSetVibration
 comment PadSetVibration Computes vibration intensities (randomized via vcRandomCosmetic), clamps them, and calls XInputSetState to set the pad's vibration state.
-0010F860  func  PadInit
-comment PadInit Clears the pad array at 0x23A278 and sets the initialization flag at 0x23A478.
+0010F860  func  vcPadRumbleInit
+comment vcPadRumbleInit Clears the four ports' rumble slots and turns vibration on.
 0010F880  func  PadQueryCapabilities
 comment PadQueryCapabilities Queries XInputGetCapabilities for the pad and sets a flag if two capability fields are nonzero.
-0010F8D0  func  PadIsConnected
-comment PadIsConnected Returns whether the pad slot at index arg0 has a handle assigned and the vibration option (PadVibrationEnabled, 0x23A478) is on; 0 otherwise.
-0010F900  func  vcPadApplyVibration
-comment vcPadApplyVibration When the 0x23A478 vibration flag is set and pad slot arg0 holds a handle, passes that handle and the slot's state at +0x14 to PadSetVibration.
-0010F940  func  vcPadOpen
-comment vcPadOpen Clears pad slot arg0, gets its handle with vcPadGetHandle and sends the slot's vibration with XInputSetState, setting the per-slot 0x23A268 flag when the slot's value is 0x3E5.
-0010F9C0  func  vcPadOpenAll
-comment vcPadOpenAll Calls vcPadOpen for pad slots 0 through 3.
+0010F8D0  func  vcPadRumbleIsOn
+comment vcPadRumbleIsOn Whether vibration is on and the port is playing an effect.
+0010F900  func  vcPadRumbleSetIntensity
+comment vcPadRumbleSetIntensity With vibration on and an effect playing on the port, sends its step again at the intensity given.
+0010F940  func  vcPadRumbleStop
+comment vcPadRumbleStop Clears the port's rumble slot and sends both motors 0 (XInputSetState); a send still pending leaves it to vcPadRumbleUpdate (PadRumbleStopPending).
+0010F9C0  func  vcPadRumbleStopAll
+comment vcPadRumbleStopAll Stops the rumble of the four ports.
 0010F9E0  func  vcPadGetVibrationEnabled
 comment vcPadGetVibrationEnabled Returns the 0x23A478 flag that says whether pad vibration is on.
 0010F9F0  func  vcPadSetVibrationEnabled
-comment vcPadSetVibrationEnabled Stores arg0 in the 0x23A478 flag and, when arg0 is zero, resets all four pad slots by calling vcPadOpen.
-0010FA20  func  vcPadGetSlotHandle
-comment vcPadGetSlotHandle Returns the handle at the start of pad slot arg0 when the 0x23A478 vibration flag is set, and zero otherwise.
-0010FA80  func  vcPadUpdateAll
-comment vcPadUpdateAll Walks the four pad slots, consuming the 0xFFFFFFFD/0xFFFFFFFE/0xFFFFFFFF state markers, reopening flagged slots with vcPadOpen and sending changed vibration with XInputSetState through vcPadGetHandle.
-0010FBE0  func  vcPadSetSlotHandle
-comment vcPadSetSlotHandle With vibration on, gives pad slot arg0 the handle arg1, reopening the slot with vcPadOpen when the handle differs and otherwise storing the state through PadInitSlot and PadSetVibration.
+comment vcPadSetVibrationEnabled Stores arg0 in the 0x23A478 flag and, when arg0 is zero, resets all four pad slots by calling vcPadRumbleStop.
+0010FA20  func  vcPadRumbleGetEffect
+comment vcPadRumbleGetEffect The effect playing on a port; 0 for none or with vibration off.
+0010FA80  func  vcPadRumbleUpdate
+comment vcPadRumbleUpdate From vcPadUpdate, for the four ports: stops again the ones left pending (PadRumbleStopPending), counts the effect's step down, goes to the next, back or to the end as RumbleStep.frames says, and sends what changed to the motors.
+0010FBE0  func  vcPadRumbleStart
+comment vcPadRumbleStart With vibration on, plays rumble effect arg1 at intensity arg2 on a port: the effect already playing only takes the intensity; another one is stopped first; effect 0 only stops.
 0010FC70  func  GameLoopSetPendingTicks
 comment GameLoopSetPendingTicks Stores the requested number of catch-up ticks in 0x23A484 for the main loop to consume.
 0010FC80  func  GameLoopRun
 comment GameLoopRun Runs the main loop, advancing vcGameTime in 0x21-unit steps while calling the update callback (ebp+0x10), the frame callback (ebp+0xC) and SoundUpdate until the stop flag at 0x23A488 is set, timing each pass with PerformanceCounterGetSeconds.
-00111720  func  MediaStreamOpen
-comment MediaStreamOpen Opens a media stream from the name arg0 (or the default name at 0x1B9A60), stores the handle returned by vcFileCreateSuccess in 0x23D258, arg3 in 0x23D268 and clears 0x23D264.
-00111770  func  MediaStreamClose
-comment MediaStreamClose Closes the stream handle in 0x23D258 with MediaStreamFileClose and clears 0x23D258 and 0x23D268.
-001117A0  func  MediaStreamCreate
-comment MediaStreamCreate Creates a stream with vcFileReadCheckedBlock from the name arg1 (or the default at 0x1B9A60) and sizes arg2/arg3, storing the handle in 0x23D25C and arg4/arg5 in 0x23D268/0x23D270, or clears all stream state when arg0, arg2 or arg3 is null.
-00111840  func  MediaStreamDestroy
-comment MediaStreamDestroy Clears the stream flags at 0x23D25C through 0x23D270 and frees the stream with MediaStreamFileClose.
-00111860  func  MediaStreamGetState
-comment MediaStreamGetState Returns MediaStreamLastInputTime: the time a pad was last active during a demo's playback, or the time the stream ended; 0 while neither has happened.
-00111890  func  ObjectStringTableRemoveEntry
-comment ObjectStringTableRemoveEntry Removes the 5-dword entry at index arg0 of the table at esi+0xC with crt_memmove, zeroes the freed arg1 bytes, adjusts the stored offsets of the following entries and updates the counts at esi+8.
+00111720  func  vcPadRecordOpen
+comment vcPadRecordOpen Creates the file the pads' reads are recorded to (arg0's name, or "vcInput.rec") for as many ports as arg3; recording starts only with vcPadRecordSetActive.
+00111770  func  vcPadRecordClose
+comment vcPadRecordClose Closes the recording being made.
+001117A0  func  vcPadPlaybackOpen
+comment vcPadPlaybackOpen Opens a recording to play back (arg1's name, or "vcInput.rec") through the buffer given, for arg4 ports, ending on a real pad's input when arg5 is set; with no buffer it only clears the playback's state.
+00111840  func  vcPadPlaybackClose
+comment vcPadPlaybackClose Ends the playback: clears its state and closes the file.
+00111860  func  vcPadPlaybackGetInputTime
+comment vcPadPlaybackGetInputTime Returns vcPadPlaybackInputTime: the time a pad was last active during a demo's playback, or the time the stream ended; 0 while neither has happened.
+00111890  func  ObjectStringTableOpenGap
+comment ObjectStringTableOpenGap Opens a gap of arg1 bytes in a vcStringManager's pool where entry arg0's text starts: moves the rest up, clears the gap, adds the size to the offsets from that entry on and to the pool's used bytes.
 00111950  func  ObjectStringTableReserve
 comment ObjectStringTableReserve Grows a string manager's data buffer by edx bytes and its 0x14-byte entry array by arg0 entries, reallocating and copying with crt_calloc/crt_free and initializing new entries from the empty-string globals 0x1A8AD8/0x1A8ADA.
 00111AA0  func  StringManagerInit
@@ -23795,11 +23912,11 @@ comment vcGenerateUniqueRandomName Fills the global buffer 0x23D274 with a rando
 001127F0  func  vcFileCreateSuccess
 comment vcFileCreateSuccess Calls vcFileCreate for the file named at 0x23D288 and returns 1 when the create succeeded, 0 otherwise.
 00112820  func  vcFileReadCheckedBlock
-comment vcFileReadCheckedBlock Opens the file whose name it is handed with vcFileOpen on MediaStreamFile, requires its first word to be 1 and reads its second, the block's length; when that is not more than the word its last argument points at, reads the block into the buffer it is handed and stores the length there. Hands back 1, or 0 when any of that fails. Arguments: the file's name, the buffer, a pointer to the buffer's size (MediaStreamCreate's input file).
+comment vcFileReadCheckedBlock Opens the file whose name it is handed with vcFileOpen on vcPadRecordingFile, requires its first word to be 1 and reads its second, the block's length; when that is not more than the word its last argument points at, reads the block into the buffer it is handed and stores the length there. Hands back 1, or 0 when any of that fails. Arguments: the file's name, the buffer, a pointer to the buffer's size (vcPadPlaybackOpen's input file).
 00112AF0  func  PadAndScreenShutdown
 comment PadAndScreenShutdown Shuts the input and display systems down by calling vcPadShutdown, DirectSoundReleaseBuffers and vcScreenShutdown.
 00112B20  func  SoundUpdate
-comment SoundUpdate Runs DirectSoundDoWork and then SoundStreamBufferUpdate and MusicStreamRefill for the frame.
+comment SoundUpdate Runs DirectSoundDoWork and then SoundStreamBufferUpdate and SpeechStreamRefill for the frame.
 00112DB0  func  CameraCreate
 comment CameraCreate A new camera, 0x2F0 bytes from calloc, with vcGameTime at its +0x2B8.
 00112E20  func  CameraFree
@@ -24138,8 +24255,8 @@ comment SceneGraphCollectObjects Recursively walks a node tree (child slots at +
 comment LightListComputeColor Walks the light list (arg5..arg6), accumulating each light's contribution from its position (+0x30), radius (+0x18) and flag byte (+0x24) against the position (arg0) and normal (arg1), clamps the result, transforms it by the base color (arg2) and scale (arg3), and returns a packed RGBA color built with the alpha (arg4).
 00129050  func  ObjectArrayFilterValidObjects
 comment ObjectArrayFilterValidObjects For each object handle in the array, resolves it through vcClassByType, drops the entry with vcObjectRelease when the object has no +0x28 field or SphereIntersectClassify returns zero, compacts the survivors and zero-fills the tail, returning the surviving count in eax.
-00129350  func  OverlappedIoCancelAndClose
-comment OverlappedIoCancelAndClose Cancels the object's pending I/O with xapi_CancelIo, waits for it with xapi_GetOverlappedResult and closes the handle at field 0xA4 with xapi_CloseHandle (or closes it directly when field 0xC4 is clear).
+00129350  func  MusicFileCancelAndClose
+comment MusicFileCancelAndClose Cancels the object's pending I/O with xapi_CancelIo, waits for it with xapi_GetOverlappedResult and closes the handle at field 0xA4 with xapi_CloseHandle (or closes it directly when field 0xC4 is clear).
 001293C0  func  MusicBufferDestroy
 comment MusicBufferDestroy Stops and releases each of the object's DirectSound buffers with IDirectSoundBuffer_Stop, IDirectSoundBuffer_SetBufferData and IDirectSoundBuffer_Release, frees its crt_free allocations and closes its handles at 0xE8 and 0xD8 with xapi_CloseHandle.
 00129480  func  CircularBufferRead
@@ -24494,12 +24611,12 @@ comment ObjectGetTargetHandles Reads the object's target handle with ObjectGetTa
 comment ObjectPairIsVisibleByHandle Resolves two handles to objects with GameObjectFromHandle and passes them with the pair to ObjectPairIsVisible, returning zero when either handle or object is null.
 00019760  func  ObjectSetMotion
 comment ObjectSetMotion Finds the current motion with MotionListFindByMotion, sets its flags, duration and end time from vcGameTime, stores the new motion in the global at 0x1BCBB0, and sets the new motion's fields through MotionListCreateEntry.
-000197D0  func  GameObjectPlayRandomSound
-comment GameObjectPlayRandomSound Picks a random entry from the object's table at offset 0x268 whose mask byte 0xD matches arg0 and whose count byte 0xF is below the limit byte 0xE (fewest plays first), plays it with SoundPlayNamedIfNotPaused and increments its count, using vcRandom and Players(0) for the player object.
-000199C0  func  MusicStreamUpdate
-comment MusicStreamUpdate Advances the stream state at 0x1AECAC on every GameUpdate: opens it with SoundStreamIsReadComplete and starts it with SoundPlayIfNotPaused, then polls SoundIsPlayingUnlessMuted and marks it closed (-1) when it finishes.
-00019A00  func  MusicStreamCloseIfOpen
-comment MusicStreamCloseIfOpen If the 0x1AECAC stream state is not -1, closes the music stream with MusicStreamClose and sets the state to -1.
+000197D0  func  ChatterPlayRandomLine
+comment ChatterPlayRandomLine Picks a random entry from the object's table at offset 0x268 whose mask byte 0xD matches arg0 and whose count byte 0xF is below the limit byte 0xE (fewest plays first), plays it with SpeechOpen and increments its count, using vcRandom and Players(0) for the player object.
+000199C0  func  ChatterLineUpdate
+comment ChatterLineUpdate Once a frame: plays the chatter line asked for once it is loaded (ChatterLineState 0 to 1) and forgets it once it has played (to -1).
+00019A00  func  ChatterLineStop
+comment ChatterLineStop Closes the chatter line going on (SpeechStreamClose), as a mission message or the failure screen takes the speech.
 0001B230  func  EntityApplyRadiusEffect
 comment EntityApplyRadiusEffect Walks the active entities of the 0x2AEB60 entity table (EntityAIPoolFindNextActive), and for each one whose field at 0x184 matches the source entity's (SidesAreHostile) and whose Vector3DistanceSquared to the source position is within a radius scaled by two floats, builds a position and calls AIGetState, EntryPoolAllocInitializedEntry and TimedEventSendNow to apply an effect to that entity, taking the source entity from GameObjectFromHandle and a new effect object from GameObjectAllocate.
 0001C460  func  TimedTextScreenStart
@@ -24610,10 +24727,10 @@ comment MissionStatusFlagsRefresh Looks at the players and at the 32 objectives:
 comment MissionEndTimerUpdate Run each frame from the HUD's draws: when the mission end timer's time has passed it either pauses with the end screen (a failure to check for, and a player dead or a required objective with no result: MissionEndScreenUp) or ends the session (the loop's stop flag) and unpauses the mission's objects. With two players it acts only when called for the second player's draw.
 00024EB0  func  MissionEndStart
 comment MissionEndStart Begins the end of a mission once: resets the players' views, sends each player's object message 1000, refreshes the mission flags (MissionStatusFlagsRefresh), starts the countdown (MissionEndTimerStart) and pauses the mission's objects (family 7). Called by the complete objective action, by GameSessionCheckEnd when the match is over and when a demo ends.
-000251B0  func  LevelIsCompleted
-comment LevelIsCompleted Returns the 0x10 bit of the flags word of the level returned by Levels, probably whether the level is completed, as its caller LevelGroupCompletedCountMinimum counts levels with it set.
-00025720  func  LocalPlayerRandomHandlePick
-comment LocalPlayerRandomHandlePick Returns a random handle from one of two per-local-player handle lists indexed by MEM32(0x1B0800), the list chosen by ObjectHandleIsAlive(Players(0)), or 0 when the chosen list is empty.
+000251B0  func  LevelIsBoss
+comment LevelIsBoss Whether a level is a boss mission (its flag 0x10).
+00025720  func  MissionFailedVoicePickLine
+comment MissionFailedVoicePickLine Draws a line of the level's MissionFailedVoiceSet: from the dead_lines when Players(0) is not alive, else from the alive_lines; 0 with no set or an empty list.
 00025880  func  ScreenWidgetsReset
 comment ScreenWidgetsReset Destroys the GameObject at esi+0x124, copies the rect from vcScreenRect_VA into esi+0x18, calls vcPadSetVibrationEnabled(VibrationOn) and ScreenElementSetVisible on the widget handles, and creates a text GameObject when the mode argument is 4.
 000263F0  func  MissionFailedScreenMenuUpdate
@@ -24671,7 +24788,7 @@ comment EntityDelayTimer Unless the entity's 0x1D4 time is already more than 0x1
 0002AA00  func  TargetListBuild
 comment TargetListBuild Clears the two 30-entry target handle lists at 0x1E6BD8/0x1E6C58 and their counts at 0x1E6BD0/0x1E6C50, then walks GameObjectFamilies(2) and, for each object whose handle passes HandleIsValidTarget (resolved via GameObjectFromHandle/EntityGetAI, Players and TargetHandleClassIsTargetable), adds it to the list matching its 0x184 team field (1 or -1).
 0002B790  func  EntityRemoveInvalidTargets
-comment EntityRemoveInvalidTargets Walks the entity's target list (count at +0x1A4, entries at +0x1A8), drops each entry that HandleIsValidTarget rejects by moving the last entry into its slot and decrementing the count via EntityAcquireTarget, and calls AimTargetSelectNearest plus SoundPlayTargetLost/GameObjectPlayRandomSound when the list empties.
+comment EntityRemoveInvalidTargets Walks the entity's target list (count at +0x1A4, entries at +0x1A8), drops each entry that HandleIsValidTarget rejects by moving the last entry into its slot and decrementing the count via EntityAcquireTarget, and calls AimTargetSelectNearest plus SoundPlayTargetLost/ChatterPlayRandomLine when the list empties.
 0002B880  func  EntitySetTargetOrRemoveInvalidTargets
 comment EntitySetTargetOrRemoveInvalidTargets If the entity's target slot at +0x1A0 is set, resolves Players(0)/Players(1) through GameObjectFromHandle and, when the given object is one of them, prunes the entity's targets with EntityRemoveInvalidTargets, otherwise calls EntitySetTarget.
 0002CC20  func  GameObjectCopyVector
@@ -24702,8 +24819,8 @@ comment SavedGamesFreeTail The tail of SavedGamesFree (0x2E240, entered 5 bytes 
 comment StorageDeviceCreateSaveGame Builds a save-game name from the format strings at 0x1EA31C/0x18F948, retries it against SavedGamesContainsName, fills 0x1EA314 with vcRandom bytes, then creates the save via sub_0012E610 and sets SavedGameDevice; or deletes the existing save with StorageDeviceDeleteSaveGame when the slot is in use.
 0002EFA0  func  StatsSlotValuesRestoreOrAllocate
 comment StatsSlotValuesRestoreOrAllocate Walks the stat ids in the table at 0x1B09C8, restoring each saved value at 0x1EA46C with StatsSetValue when allocate is 0, or allocating a fresh slot with StatsAllocSlot and storing its value when allocate is not 0.
-0002F2F0  func  AwardSetPendingUnlock
-comment AwardSetPendingUnlock Sets the 16-bit pending value at 0x1EA5D8 to unlock, clearing it first when it already held a different value (0xFFFF meaning empty); called from AwardCheckUnlocks.
+0002F2F0  func  SavedGameRecordVeritechUsed
+comment SavedGameRecordVeritechUsed After a won mission keeps in SavedGameVeritechUsed the veritech choice it was won with: the first one, or 0 once a later one differs.
 0002F500  func  LevelShutdown
 comment LevelShutdown Releases the level with LevelReleaseMusicAndObjects, calls DoNothing and then AIShutdown.
 0002F580  func  AIStatesAndRulesClear
@@ -24809,7 +24926,7 @@ comment PlayerGameObjectViewReset Checks whether entity+0x18C is Players(0) or P
 000419E0  func  EntityUpdateFlyerDustAndSplash
 comment EntityUpdateFlyerDustAndSplash The flyers' move_effects slot (+0x90 of the veritech fighters, the fighter pod and the female power armour in its states): EntityUpdateDustAndSplash on the entity of the handle with kind 2, the dust a flyer raises over the ground. The walkers' is EntityUpdateWalkerDustAndSplash.
 00041A90  func  VeritechFighterSpecialAction
-comment VeritechFighterSpecialAction Updates the game object fetched from the handle with GameObjectFromHandle: when its flag 0x20 is set it calls WeaponFire and assigns pad slot 8 with vcPadSetSlotHandle, otherwise it decrements the counter at 0x2BC and clears flag 0x40 when it reaches zero.
+comment VeritechFighterSpecialAction Updates the game object fetched from the handle with GameObjectFromHandle: when its flag 0x20 is set it calls WeaponFire and assigns pad slot 8 with vcPadRumbleStart, otherwise it decrements the counter at 0x2BC and clears flag 0x40 when it reaches zero.
 00041F70  func  VeritechBattloidChangeMode
 comment VeritechBattloidChangeMode Reads the input value at edx and, based on the player's field 0x180, stores it in 0x2CC and sets flag 0x20, or triggers the motions at 0x2C4+0x15FC and 0x2C4+0x14DC through vcObjectListGetNext and vcSoundPlayAtPoint, and sets 0x2F8 for the last case.
 00042020  func  PlayerDeactivate
@@ -25211,7 +25328,7 @@ comment ControllerScreenCreateGuardianLabel Same as ControllerScreenCreateBattlo
 000BAD90  func  ControllerScreenInit
 comment ControllerScreenInit Initializes the controller screen by calling ScreenInitialize, then builds its labels and buttons from the string table with vcStringManagerGetText, TextLabelCreateFromTable, TextLabelCreateFromId and GameObjectCreate, laying them out with vcRectSet, vcRectOffset and vcRectCopy.
 000BB840  func  SavedGamesListRefresh
-comment SavedGamesListRefresh Refreshes the saved games list UI by calling SavedGamesGetDeviceStatus and SavedGamesGetDeviceGameIndex, filling entries via SavedGameGetEntry, formatting times with TimeFormat12HourString, and setting text with TextLabelElementSetText.
+comment SavedGamesListRefresh Refreshes the saved games list UI by calling SavedGamesGetDeviceStatus and SavedGamesGetDeviceGameCount, filling entries via SavedGameGetEntry, formatting times with TimeFormat12HourString, and setting text with TextLabelElementSetText.
 000BCD30  func  StorageDeviceComputeReadBufferBlocks
 comment StorageDeviceComputeReadBufferBlocks Computes the number of 16 KB blocks needed for a storage device's read buffer by calling StorageDeviceGetReadBufferSize, adding 0x370, rounding up to 0x4000, and storing the count at 0x21C5C4.
 000BD4D0  func  SaveGameScreenRefreshList
@@ -25219,7 +25336,7 @@ comment SaveGameScreenRefreshList The save-game screen's list refresh, which not
 000BE130  func  SavedGamesGetSlotDescription
 comment SavedGamesGetSlotDescription Builds a saved game slot's localized description by copying string 0x4B0 when field 0x124 is zero, otherwise formatting string 0x4B6 with TextLabelElementGetText of field 0x170 via vcStringManagerGetText and crt_sprintf, then copying with crt_strncpy.
 000BE1E0  func  SavedGamesGetDeviceDescription
-comment SavedGamesGetDeviceDescription Builds a saved game device's description by calling SavedGamesGetDeviceStatus and SavedGamesGetDeviceGameSize, selecting string 0x4BE and either formatting string 0x4D1 with the size or appending string 0x4CD with arg0 via vcStringManagerGetText and crt_sprintf.
+comment SavedGamesGetDeviceDescription Builds a saved game device's description by calling SavedGamesGetDeviceStatus and SavedGamesGetDeviceFreeSpace, selecting string 0x4BE and either formatting string 0x4D1 with the size or appending string 0x4CD with arg0 via vcStringManagerGetText and crt_sprintf.
 000BF2C0  func  MenuListScreenDestroy
 comment MenuListScreenDestroy Ends a MenuListScreen: destroys the objects it holds (+0x358, +0x35C, +0x360 and the fifteen at +0x374), clears its widget arrays and destroys its elements (ScreenDestroyElements).
 000BF390  func  MenuListScreenSetBounds
@@ -25291,7 +25408,7 @@ comment FPATriBarrelLaserWeaponSpecGet Returns the address of the scene object t
 000D1580  func  GunPodWeaponInit
 comment GunPodWeaponInit Copies five fields from ecx into the screen element, then looks up its cached vcObject by handle and sets render flags (0x40 or 0x80, 0x8000 or 0x10000, 0x4F01) and field 0x19C from ebx before calling SceneObjectRebuildBounds.
 000D1C20  func  MessagePortraitUpdate
-comment MessagePortraitUpdate The message portrait's update: while it holds a picture (+0x2C) it waits for the message's sound stream to be read (SoundStreamIsReadComplete) and sets start_time 99 ms on; past start_time the box opens (opening), its picture width (+0x6C) and the frame pieces' slides (+0x70, +0x7C, +0x80) growing by 0x14 a call up to 0x71, 0x55, 0x34 and 0x55. When the sound is over (SoundIsPlayingUnlessMuted) shown_until is cleared, the picture let go (vcObjectRelease) and the box closes by 0x14 a call. While the picture is up the frame's flashing piece (+0x74) blinks every 0xA5 ms, three times, then stays on. A cinema (CinemaPlaying) sets in_cinema.
+comment MessagePortraitUpdate The message portrait's update: while it holds a picture (+0x2C) it waits for the message's sound stream to be read (SpeechIsLoaded) and sets start_time 99 ms on; past start_time the box opens (opening), its picture width (+0x6C) and the frame pieces' slides (+0x70, +0x7C, +0x80) growing by 0x14 a call up to 0x71, 0x55, 0x34 and 0x55. When the sound is over (SpeechIsPlaying) shown_until is cleared, the picture let go (vcObjectRelease) and the box closes by 0x14 a call. While the picture is up the frame's flashing piece (+0x74) blinks every 0xA5 ms, three times, then stays on. A cinema (CinemaPlaying) sets in_cinema.
 000D1E00  func  MessagePortraitDraw
 comment MessagePortraitDraw Draws the message portrait: while it holds a picture (+0x2C) and its box is opening, the picture cut to its width (vcRectSet 0,0 to +0x6C plus 0xF, 0x80; UiElementSetBoundsFromObject; its size the width less 0xD by 131) at the element's place, or by the screen's bottom left when in_cinema; then, unless a cinema plays (CinemaPlaying), the frame's pieces with QuadDrawClipped: MessagePortraitPiece1Sprite where it is, MessagePortraitPiece2Sprite slid right by +0x7C and up by +0x80, MessagePortraitPiece3Sprite slid right by +0x70, and MessagePortraitPiece4Sprite, slid like the third, while the flashing piece (+0x74) is on; with in_cinema none of them is slid.
 000D26C0  func  HudPieceIsActive
@@ -25546,40 +25663,40 @@ comment MuzzleFlashEffectDetach For each scene object in the object's +0x5C arra
 comment SceneAttachmentCreateFromTemplate Copies the attachment definition fields from eax into esi, then for every scene object pointer at esi+0x5C calls SceneObjectSetTransform, vcSceneObjectAttach, sub_0013B570, EffectPieceReset and vcSceneObjectChangeFlags, and finally stores MEM32(MEM32(esi+0x58)+0x18) in entry+0x18 and clears entry+8.
 0010C660  func  SceneAttachmentGetTemplate
 comment SceneAttachmentGetTemplate Returns the fixed address 0x2276B0 that SceneAttachmentCreate stores at offset 0x58 as the attachment's scene object list.
-0010CB20  func  SoundSystemFindFreeBufferSlot
-comment SoundSystemFindFreeBufferSlot Scans the 0x28-byte sound buffer entries at 0x239740 over the range chosen from arg1 and the flag byte at *p_ecx, returning in *p_eax the index of the free entry (offset 0 and fields -0xC/-0x1C zero) with the smallest value at offset 0x24, and advancing *p_ecx and *p_edx.
+0010CB20  func  SoundVoiceFindOldest
+comment SoundVoiceFindOldest Picks, in the vcSnd's range of voices (stereo 0 to 7; mono 8 to 15, or 16 to 63 for a positional one), the one started longest ago that is neither looping nor paused; -1 for none.
 0010D970  func  SoundSystemReleaseAllBuffers
 comment SoundSystemReleaseAllBuffers If 0x23A148 is set calls SoundSystemRestartBuffers, then walks the sound buffer slots from 0x239744 to 0x23A154 and for each slot whose field at -0x10 is zero calls IDirectSoundBuffer_Stop and IDirectSoundBuffer_SetBufferData to release it.
 0010E2E0  func  SoundPauseSet
-comment SoundPauseSet Stores arg0 in 0x23A25C and, when it is zero, calls SoundSystemRestartBuffers, otherwise calls SoundStopAllVoices and MusicStreamClose.
+comment SoundPauseSet Stores arg0 in 0x23A25C and, when it is zero, calls SoundSystemRestartBuffers, otherwise calls SoundStopAllVoices and SpeechStreamClose.
 0010E310  func  SoundMasterVolumeSet
 comment SoundMasterVolumeSet Stores arg0 in 0x1B8168, calls SoundSystemApplyMasterVolume with it and returns the previous value as a float in *p_f0.
 0010E5B0  func  SoundSystemReset
 comment SoundSystemReset Calls SoundSystemReleaseAllBuffers to release the sound buffers, then sets 0x2BF320 and Matrix3x3Identity on the 0x2BF324, 0x2BF354 and 0x2BF378 transforms and clears the 0x2BF3A8-0x2BF3B4 fields and 0x23A260.
-0010E630  func  SoundPlayNamedIfNotPaused
-comment SoundPlayNamedIfNotPaused Returns 0x23A25C if sound is paused, otherwise calls sub_0010DC40 with the sound name arg0 and returns its result.
-0010E640  func  SoundStreamIsReadComplete
-comment SoundStreamIsReadComplete If 0x23A25C is zero calls SoundStreamReadCompleted, otherwise sets *p_eax to 1.
-0010E660  func  SoundPlayIfNotPaused
-comment SoundPlayIfNotPaused Returns 0x23A25C when it is nonzero, otherwise returns the result of SoundPlay.
-0010E670  func  SoundIsPlayingUnlessMuted
-comment SoundIsPlayingUnlessMuted Returns SoundIsPlaying() unless the sound-disabled global MEM32(0x23A25Cu) is nonzero, in which case it returns 0.
+0010E630  func  SpeechOpen
+comment SpeechOpen Opens a spoken line by name (SpeechStreamOpen); nothing while sound is paused.
+0010E640  func  SpeechIsLoaded
+comment SpeechIsLoaded Whether the line asked for can be played (SpeechStreamIsLoaded); 1 while sound is paused.
+0010E660  func  SpeechPlay
+comment SpeechPlay Plays the line opened (SpeechStreamPlay); nothing while sound is paused.
+0010E670  func  SpeechIsPlaying
+comment SpeechIsPlaying Whether a line is playing (SpeechStreamIsPlaying); 0 while sound is paused.
 0010E690  func  SoundSlotSetObject
 comment SoundSlotSetObject Resolves the slot named by arg0 through vcClassByType and stores arg1 in it, calling vcObjectRelease on the old object, vcObjectAddRef and vcObjectReleaseLater on the new one, copying the new object's low flag bit into slot field 4 and setting slot field 0x44 from StringTableAddObjectName with MEM32(0x23A258).
 0010E770  func  SoundSlotPlayBuffer
-comment SoundSlotPlayBuffer Resolves the sound slot named by arg0 and, when the slot is present and its disabled bit in field 4 is clear, calls SoundBufferPlayFromObject and stores the returned buffer in slot field 0x10, doing nothing when MEM32(0x23A25Cu) is set.
+comment SoundSlotPlayBuffer Resolves the sound slot named by arg0 and, when the slot is present and its disabled bit in field 4 is clear, calls SoundVoicePlayOnce and stores the returned buffer in slot field 0x10, doing nothing when MEM32(0x23A25Cu) is set.
 0010E7E0  func  SoundSlotPlayObject
-comment SoundSlotPlayObject Resolves the sound slot named by arg0 and, when the slot is present, calls SoundObjectPlayBuffer and stores the returned buffer in slot field 0x10, returning immediately when MEM32(0x23A25Cu) is set.
+comment SoundSlotPlayObject Resolves the sound slot named by arg0 and, when the slot is present, calls SoundVoicePlayOnceThunk and stores the returned buffer in slot field 0x10, returning immediately when MEM32(0x23A25Cu) is set.
 0010E850  func  SoundSlotPlayVoice
-comment SoundSlotPlayVoice Resolves the sound slot named by arg0 and, when the slot is present and its disabled bit in field 4 is clear, calls SoundVoicePlay and stores the returned voice in slot field 0x10.
+comment SoundSlotPlayVoice Resolves the sound slot named by arg0 and, when the slot is present and its disabled bit in field 4 is clear, calls SoundVoicePlayLooped and stores the returned voice in slot field 0x10.
 0010F2A0  func  ObjectRemoveFromQuadtree
 comment ObjectRemoveFromQuadtree Removes the object from the quadtree at MEM32(0x23A254) via vcQuadtreeRemove when the object's flag bit 1 is set, clearing its quadtree link and timing fields.
-001128B0  func  MediaStreamReadHeader
-comment MediaStreamReadHeader reads two u32 values and a 0x18-byte block from the media stream file at 0x23D288 with vcFileReadU32 and vcFileReadIfOpen.
-00112900  func  MediaStreamFileClose
-comment MediaStreamFileClose closes the media stream file at 0x23D288 with vcFileClose, as called by MediaStreamClose and MediaStreamDestroy.
-00112910  func  PadStateIsActive
-comment PadStateIsActive returns 1 when vcPadOpened is set, MemoryUnitAnyDeviceChanged reports a change, or any of the pad state bytes at offsets 4, 5, 0xA, 0xC and 0xE through 0x15 of arg0 are set.
+001128B0  func  vcPadPlaybackReadFrame
+comment vcPadPlaybackReadFrame Reads the next frame of a port's recording: two words it drops and the 0x18-byte pad read into the buffer given (vcPadUpdate, in place of the real read). Hands back the last read's result.
+00112900  func  vcPadRecordingFileClose
+comment vcPadRecordingFileClose Closes vcPadRecordingFile.
+00112910  func  vcPadReadHasInput
+comment vcPadReadHasInput Whether a real pad's read has a button down, or a pad or memory unit was put in or taken out (what ends a played-back demo).
 00112B00  func  PerformanceCounterGetSeconds
 comment PerformanceCounterGetSeconds reads xapi_QueryPerformanceCounter and returns the counter scaled by the constant at 0x23D2C8 as seconds.
 00112D70  func  MenuScreenSetCurrent
@@ -25629,11 +25746,11 @@ comment RenderDeviceClearVertexShaderConstant Zeroes a vector with Vector4Set an
 001181A0  func  vcObjectHandleGetData
 comment vcObjectHandleGetData Resolves an object handle through the vcObjectCacheHandle cache and vcClassByType and returns the data pointer stored at the object's offset 0x14.
 00118630  func  GameShutdownSubsystems
-comment GameShutdownSubsystems Shuts the game subsystems down in order with vcObjectReleaseQueued, SoundSystemShutdown, LightQuadtreeDestroy, StorageDevicesFree, vcPadOpenAll, vcSceneShutdown, vcObjectSystemShutdown and PadAndScreenShutdown, returning 1.
-00118D50  func  ContainerRemoveEntry
-comment ContainerRemoveEntry Unlinks the entry at offset 8 of the container, relinks its neighbours, crt_free's it and decrements the entry count at offset 0xC.
-00118E00  func  ContainerFreeEntries
-comment ContainerFreeEntries Walks the container's entry list starting from the head at offset 0 and frees each entry with ContainerRemoveEntry until the list is empty.
+comment GameShutdownSubsystems Shuts the game subsystems down in order with vcObjectReleaseQueued, SoundSystemShutdown, LightQuadtreeDestroy, StorageDevicesFree, vcPadRumbleStopAll, vcSceneShutdown, vcObjectSystemShutdown and PadAndScreenShutdown, returning 1.
+00118D50  func  ListRemoveCurrent
+comment ListRemoveCurrent Unlinks the entry at offset 8 of the container, relinks its neighbours, crt_free's it and decrements the entry count at offset 0xC.
+00118E00  func  ListClear
+comment ListClear Walks the container's entry list starting from the head at offset 0 and frees each entry with ListRemoveCurrent until the list is empty.
 00119230  func  SceneObjectGetWorldTransform
 comment SceneObjectGetWorldTransform Computes the transform of the scene object handle arg0 by looking up its type in vcSceneObjectTypes and calling the type's method at +0x20 (or, when a parent handle arg1 other than -1 is given, the method at +0x24), copying the resulting 3x3 matrix into arg2 and the 3-vector into arg3.
 001195F0  func  SceneBoundsTreeQueryObject
@@ -25755,7 +25872,7 @@ comment MusicPause Pauses the music object: when the flag at +0x7C is set and it
 00129A00  func  MusicResume
 comment MusicResume Resumes the music object: when +0x7C and +0x84 are set it calls IDirectSoundBuffer_Play on buffer 0 or on the current part's buffer depending on the flag at +0x80, and clears +0x84.
 00129AB0  func  MusicRelease
-comment MusicRelease Releases the music object: stops the part and main buffers with IDirectSoundBuffer_Stop, closes the stream with OverlappedIoCancelAndClose, and resets the state fields +0x7C, +0x80, +0x84, +0x88 and +0xBC.
+comment MusicRelease Releases the music object: stops the part and main buffers with IDirectSoundBuffer_Stop, closes the stream with MusicFileCancelAndClose, and resets the state fields +0x7C, +0x80, +0x84, +0x88 and +0xBC.
 00129B70  func  MusicSetBufferVolumes
 comment MusicSetBufferVolumes Converts arg1 to a DirectSound volume, stores it at +0xE0 and calls IDirectSoundBuffer_SetVolume on buffer 0 and on the three part buffers.
 0012A8D0  func  MeshRayIntersect
@@ -25871,9 +25988,9 @@ comment MeshDrawIndexedGeometry Draws a mesh's indexed geometry: sets the index 
 
 # ======== functions named from their decompiled C (w3; drafted by deepseek-v4.1-flash, reviewed by gpt-6-luna) ========
 00011300  func  GameSessionCheckEnd
-comment GameSessionCheckEnd The session's once-a-frame callback, which GameLoopRun calls after the frame's ticks: begins the mission's end (MissionEndStart) when VersusCheckMatchEnd says it is over, whether a versus match or the only player's death; fades and releases the stopped sound buffers (SoundFadeAndReleaseBuffers); once a cinema being skipped (CinemaSkipping) has ended, gives the sound its saved volume back, unpauses it and sets the vibration back to the player's option; and begins the mission's end without its failure check when MediaStreamLastInputTime is set (a demo interrupted by a pad, or ended).
+comment GameSessionCheckEnd The session's once-a-frame callback, which GameLoopRun calls after the frame's ticks: begins the mission's end (MissionEndStart) when VersusCheckMatchEnd says it is over, whether a versus match or the only player's death; fades and releases the stopped sound buffers (SoundFadeAndReleaseBuffers); once a cinema being skipped (CinemaSkipping) has ended, gives the sound its saved volume back, unpauses it and sets the vibration back to the player's option; and begins the mission's end without its failure check when vcPadPlaybackInputTime is set (a demo interrupted by a pad, or ended).
 00011690  func  GameSessionRun
-comment GameSessionRun Sets up a match (pad vibration off, SlotPoolsReset, TargetListBuild, level/player/viewport setup, LevelAIInitialize) then runs GameLoopRun, and afterwards tears it down with ScreenShowCenteredMessage, vcPadOpenAll, MediaStreamDestroy, MusicStreamClose, SoundSystemReset, AwardCheckUnlocks, GameObjectsDestroyAll, ObjectiveListReset and TimerTableReset.
+comment GameSessionRun Sets up a match (pad vibration off, SlotPoolsReset, TargetListBuild, level/player/viewport setup, LevelAIInitialize) then runs GameLoopRun, and afterwards tears it down with ScreenShowCenteredMessage, vcPadRumbleStopAll, vcPadPlaybackClose, SpeechStreamClose, SoundSystemReset, AwardCheckUnlocks, GameObjectsDestroyAll, ObjectiveListReset and TimerTableReset.
 00012200  func  MatrixMultiply4x4
 comment MatrixMultiply4x4 Multiplies the 4x4 matrix at arg1 by the 4x4 matrix at arg2, writing the 16 floats to arg0 with the last column forced to 0,0,0,1.
 00012380  func  MatrixTransformPoint
@@ -25891,17 +26008,17 @@ comment EntityUpdateLockOnTarget Resolves the entity and its target handle at +0
 00018A60  func  EntityDestroyed
 comment EntityDestroyed What an entity does when it is destroyed: leaves the pair table, releases its EntityAI, destroys its two steerings (+0xA0, +0xA4), clears its scene object's flags and destroys each weapon handle of its per-node table at +0xD0.
 00019A20  func  PlayerControlsOnSet
-comment PlayerControlsOnSet Stores whether the level leaves the player's controls on in PlayerControlsOn: GameSessionRun sets 1 after clearing the controller items' disabled flags (ControllerItemsDisabledClear) and 0 after a level that disables all twelve. PlayerControlsOn's one reader, GameObjectPlayRandomSound, plays an entity's chatter only while it is 1.
+comment PlayerControlsOnSet Stores whether the level leaves the player's controls on in PlayerControlsOn: GameSessionRun sets 1 after clearing the controller items' disabled flags (ControllerItemsDisabledClear) and 0 after a level that disables all twelve. PlayerControlsOn's one reader, ChatterPlayRandomLine, plays an entity's chatter only while it is 1.
 00019D60  func  SceneObjectRaySphereIntersect
 comment SceneObjectRaySphereIntersect Computes the point where a ray from the object's position (at +0xB8) along the direction between the two given position vectors meets the quadratic surface formed with the radius argument, solving it as a quadratic and falling back to the object's own position when the discriminant is negative.
 00019FD0  func  WeaponComputeInterceptAimPoint
 comment WeaponComputeInterceptAimPoint Resolves the entity handle at owner+0x198 through EntityAIPoolGet(0x2AEB60, ...) and, unless the owner's flags 0x88000 are set, solves the quadratic time-of-flight to that entity's position and velocity with VectorScaleAdd, seeding the aim with vcRandomCosmeticSpread/vcRandomCosmeticUnit spread, and writes the resulting three-float aim vector to the caller's pointer.
 0001B820  func  SceneObjectReactToNearbyPlayer
-comment SceneObjectReactToNearbyPlayer Per-frame reaction of a scene object to a nearby player: it resolves the object with GameObjectFromHandle, gets its user with vcSceneObjectGetUser, tests the direction and length against cosines of 15/30/45/60/90 degrees, and reacts with GameObjectSendIndexedMessage, EffectCreateInstance, GameObjectSendMessage(0xF001) and GameObjectPlayRandomSound.
-0001CA50  func  SoundStreamQueryIsReadComplete
-comment SoundStreamQueryIsReadComplete Passes its two pointer arguments straight to SoundStreamIsReadComplete.
-0001CA60  func  SoundIsPlayingQuery
-comment SoundIsPlayingQuery Returns the result of SoundIsPlayingUnlessMuted.
+comment SceneObjectReactToNearbyPlayer Per-frame reaction of a scene object to a nearby player: it resolves the object with GameObjectFromHandle, gets its user with vcSceneObjectGetUser, tests the direction and length against cosines of 15/30/45/60/90 degrees, and reacts with GameObjectSendIndexedMessage, EffectCreateInstance, GameObjectSendMessage(0xF001) and ChatterPlayRandomLine.
+0001CA50  func  SpeechIsLoadedThunk
+comment SpeechIsLoadedThunk Passes its two pointer arguments straight to SpeechIsLoaded.
+0001CA60  func  SpeechIsPlayingThunk
+comment SpeechIsPlayingThunk Returns the result of SpeechIsPlaying.
 0001EA30  func  EntitySetTargetFromObjectHandle
 comment EntitySetTargetFromObjectHandle Resolves the handle in the object's field at 0x44 (GameObjectLastObject when it is GameObjectLastHandle, otherwise GameObjectFromHandle) and calls EntitySetTargetHandle on the resolved object.
 0001EA80  func  AICallResetBehaviour
@@ -25924,8 +26041,8 @@ comment GunEffectsTextSetTime Stores the float in time into the field at +0x2F8 
 comment CameraUpdateHistoryAndSmoothing Called from CameraUpdateView: pushes the vec3 at ebx into the object's position history at +0x1C (count at +0x18, capped by the class field at +0xD4 to 60), averages that history, and eases the smoothed floats at +0x2EC/+0x2F0/+0x2F4 toward FLOAT_AT(obj+0xC/+0x10/+0x14) plus the class fields at +0xC4/+0xCC/+0xD0 (doubled when Players(1) is set), resolving the object through GameObjectFromHandle.
 000245B0  func  ConfirmDialogScreenGetOpenHandle
 comment ConfirmDialogScreenGetOpenHandle Hands back the handle of the confirm dialog that is open (the first non-zero of 0x1E6288, 0x1E6284 and 0x1E627C), or 0.
-000257D0  func  StreamedSoundPlaybackUpdate
-comment StreamedSoundPlaybackUpdate Advances the playback state in MEM32(0x1B0804) for the streamed sound of the game object given by object_handle, starting it with LocalPlayerRandomHandlePick and SoundPlayNamedIfNotPaused, then waiting for SoundStreamIsReadComplete before SoundPlayIfNotPaused and finally marking the state finished (0xFFFFFFFF).
+000257D0  func  MissionFailedVoiceUpdate
+comment MissionFailedVoiceUpdate Once a frame: opens the failure line once nothing is being said (MissionFailedVoiceState 0), plays it when loaded (1) and marks it over (-1) when it has played (2).
 00026F50  func  LevelMusicPause
 comment LevelMusicPause Pauses LevelMusic with MusicPause when LevelMusic is not null.
 00026F70  func  LevelMusicResume
@@ -25953,7 +26070,7 @@ comment PlayerHitsAdd Adds hits to a player's count: shots_hit shots, missiles m
 00028510  func  WeaponFire
 comment WeaponFire Fires a weapon: sends it message 0x3E8 with a WeaponShot (how many shots, the scales of its damage and its cost, up to eight targets, its owner's velocity, a direction where there is one) and hands back whether it fired (WeaponShot.fired, which the weapon's fire function sets). For a shot fired it makes the shells' effect (VeritechBulletsEffect) at the weapon's shell node where it has one, and adds the shots to the count of the player that controls its owner (PlayerShotsFired).
 0002A370  func  GameObjectHudPieceIsActive
-comment GameObjectHudPieceIsActive Resolves a game object handle and returns HudPieceIsActive on the object's HUD piece field at +0x168; GameObjectPlayRandomSound passes it a handle taken from +0x39C.
+comment GameObjectHudPieceIsActive Resolves a game object handle and returns HudPieceIsActive on the object's HUD piece field at +0x168; ChatterPlayRandomLine passes it a handle taken from +0x39C.
 0002A3A0  func  SoundPlayTargetLost
 comment SoundPlayTargetLost Plays the sound slot at 0x1E6BC8 with SoundSlotPlayObject when it is set; called by EntityRemoveInvalidTargets and EntityAcquireTarget, probably the target-lost sound.
 0002A3C0  func  SoundPlayTargetAcquired
@@ -26009,7 +26126,7 @@ comment PlayerFighterControls Same pad read into the input object at +0x44 (+0x6
 00042370  func  VeritechLeaveMode
 comment VeritechLeaveMode What a veritech does when it leaves a mode (0xFFFC, and 0xFFFA before it is destroyed): clears its motion list and takes the objects at +0x2D8 and +0x2E4 out of the quadtree.
 00042450  func  VeritechSniperToBattloidStart
-comment VeritechSniperToBattloidStart Sends message 0x3E8 through GameObjectSendMessage with the object at +0x18C, resets its counters at +0x2A8/+0x94/+0x98, and when flag bit 15 of +4 is set binds the name of the object at +0x18C to a pad slot with GameObjectGetName and vcPadSetSlotHandle.
+comment VeritechSniperToBattloidStart Sends message 0x3E8 through GameObjectSendMessage with the object at +0x18C, resets its counters at +0x2A8/+0x94/+0x98, and when flag bit 15 of +4 is set binds the name of the object at +0x18C to a pad slot with GameObjectGetName and vcPadRumbleStart.
 000451A0  func  EntityAimNodeAtTarget
 comment EntityAimNodeAtTarget Gets the entity's target with ObjectGetTargetHandle, builds the aim point from the target (WeaponComputeInterceptAimPoint) or 1000 units along the entity's forward vector when there is none, tests it with VectorAngleLessThan, stores the heading (MatrixGetBasisHeading) in +0x2B4 and sets the node at +0x194 with ObjectSetNodePosition.
 00045370  func  VeritechSniperFire
@@ -26563,7 +26680,7 @@ comment SuperVeritechPackWeaponFireGuardian Resolves the handle and its +4 objec
 000CC0A0  func  SuperVeritechPackWeaponFireFighter
 comment SuperVeritechPackWeaponFireFighter Takes a handle whose type bits are 0x6000, gets the object and the object it references, blends a value with EntityGetBlendedValue, rotates the referenced object's matrix by its Z angle with MatrixRotateZ, builds two ±10 hardpoint offsets with Matrix3x3MultiplyVector, and sends message 6 through WeaponFireMissiles to one of the object's slot handles, alternating between two slots (probably a weapon/muzzle event).
 000D24F0  func  SoundStreamFadeUpdate
-comment SoundStreamFadeUpdate Advances a sound stream's fade against vcGameTime: ramps the volume at +0x38 up to 0x14A while the stream plays, calling SoundStreamQueryIsReadComplete and SoundIsPlayingQuery to start and end it, and ramps it back down to 0 when playback is off.
+comment SoundStreamFadeUpdate Advances a sound stream's fade against vcGameTime: ramps the volume at +0x38 up to 0x14A while the stream plays, calling SpeechIsLoadedThunk and SpeechIsPlayingThunk to start and end it, and ramps it back down to 0 when playback is off.
 000D4F40  func  StrafeAttackSteeringUpdateTurnPositive
 comment StrafeAttackSteeringUpdateTurnPositive The StrafeAttackSteering's update in its states 1 and 3: when the target check (ObjectHandleIsAlive) accepts the target, puts the message's speed as it is in the entity's turn input (+0x24), zeroes +0x20 and calls SteeringFaceTarget; otherwise gives the control back with SteeringSendControlInput.
 000D5E40  func  TurnToTargetSteeringReplace
