@@ -115,11 +115,12 @@ WORK = os.path.join(REPO, "analysis", "verify_c")
 sys.path.insert(0, os.path.join(REPO, "tools"))
 sys.path.insert(0, TOOLKIT)
 import conformance  # noqa: E402  (tools/conformance.py: the 32-bit MSVC)
+import decompiled_c  # noqa: E402
 import hand_functions  # noqa: E402
 
 FUNCTIONS = os.path.join(REPO, "analysis", "disasm", "functions.json")
 DECOMPILED = os.path.join(REPO, "analysis", "decompiled_signatures.json")
-DECOMPILED_C = os.path.join("src", "decompiled", "decompiled.c")
+DECOMPILED_C = os.path.join("src", "decompiled")     # a .c per source file of symbols.txt
 GLUE = os.path.join(REPO, "src", "game", "decomp.c")     # the calls into the recompiled code
 
 ARGUMENTS = 12                  # how many words each function is handed
@@ -748,21 +749,24 @@ def main():
     # each function checked, by its address: its entry, the file that has it, and what it hands back
     left = {}
     if args.decompiled:
-        source = os.path.abspath(args.source or os.path.join(REPO, DECOMPILED_C))
-        entries = entries_of(source)
+        sources = [os.path.abspath(args.source)] if args.source else decompiled_c.paths()
+        entries, where = {}, {}
+        for source in sources:
+            for name, lines in entries_of(source).items():
+                entries[name], where[name] = lines, source
         with open(DECOMPILED, encoding="utf-8") as file:
             signatures = {int(va, 16): d for va, d in json.load(file).items()}
         funcs, what = {}, "written by the decompiler"
         for va, d in signatures.items():
             if d["entry"] not in entries:
-                sys.exit("%s is not in %s" % (d["entry"], source))
+                sys.exit("%s is not in %s" % (d["entry"], args.source or DECOMPILED_C))
             last = max([int(n) for n in re.findall(r"\bARG32\((\d+)\)", entries[d["entry"]])] or [-1])
             why = ("takes a register" if d["registers"] else
                    "reads past the %d arguments it is handed" % ARGUMENTS if last >= ARGUMENTS else None)
             if why:
                 left[why] = left.get(why, 0) + 1
             else:
-                funcs[va] = (d["entry"], source, handed_back(entries[d["entry"]]))
+                funcs[va] = (d["entry"], where[d["entry"]], handed_back(entries[d["entry"]]))
         total, checked = len(signatures), funcs
     else:
         found, _ = hand_functions.hand_functions()
@@ -792,7 +796,8 @@ def main():
     order = sorted(checked)
     names = [checked[va][0][:-len("_entry")] for va in order]
     lifted = [(va, checked[va][0], "void lifted_%08X(void) { %s(); }" % (va, checked[va][0])) for va in order]
-    files = sorted({f[1] for f in funcs.values()})
+    # (the decompiled C whole: what a function checked calls may be in a file none of them is in)
+    files = sorted({f[1] for f in funcs.values()} | set(sources if args.decompiled else ()))
     lifted[0] = (lifted[0][0], lifted[0][1],
                  "".join("#undef %s\n" % name for name in REGISTERS + ("esp",))     # no macros in the C
                  + "".join('#include "%s"\n' % path.replace("\\", "/") for path in files + [GLUE])

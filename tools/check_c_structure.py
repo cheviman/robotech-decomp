@@ -91,6 +91,7 @@ sys.dont_write_bytecode = True      # (nor does Python write beside what it impo
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import decompile                                        # noqa: E402  (the game's: it finds the core's)
+import decompiled_c                                     # noqa: E402
 from decompiler import floats, gotos, structure         # noqa: E402
 from v60 import ir                                      # noqa: E402
 
@@ -107,7 +108,7 @@ IDLE_OPS = frozenset(("add", "sub", "and", "or", "xor", "not", "neg", "shl", "sh
 # first, so those start as the project's
 OUTPUTS = ("DECOMPILED_JSON", "DECOMPILED_SIGNATURES", "DECOMPILED_CACHE", "REFUSED", "PARAM_STRUCTS_REFUSED",
            "PARAM_FLOW", "ANALYSIS_KEPT")
-WRITTEN = ("decompiled.c", "decompiled.h")      # into BUILD_DIR
+WRITTEN = []        # the C and its header, relative to BUILD_DIR: the project's files, found in redirect
 
 
 def core_check():
@@ -910,6 +911,8 @@ def redirect(out_dir):
     import callees
     project = {name: getattr(decompile, name) for name in OUTPUTS}
     project["CALLEE_SIGNATURES"] = callees.CALLEE_SIGNATURES
+    WRITTEN[:] = ["decompiled.h"] + [os.path.relpath(path, decompile.BUILD_DIR)
+                                     for path in decompiled_c.paths(decompile.BUILD_DIR)]
     project.update({name: os.path.join(decompile.BUILD_DIR, name) for name in WRITTEN})
     for name in OUTPUTS:
         setattr(decompile, name, own_file(project[name], out_dir))
@@ -1082,11 +1085,14 @@ def report(checker, expected, project, out_dir, hashes):
 
     # that it was the C there is, and that nothing else was touched
     print("\nThe project's files")
-    for name in WRITTEN:
-        alike = digest(os.path.join(decompile.BUILD_DIR, name)) == hashes[project[name]]
-        good = good and alike
-        print("  %s as written here: %s" % (os.path.relpath(project[name], decompile.REPO),
-                                            "the same, byte for byte" if alike else "NOT THE SAME"))
+    here = ["decompiled.h"] + [os.path.relpath(path, decompile.BUILD_DIR)
+                              for path in decompiled_c.paths(decompile.BUILD_DIR)]
+    unlike = sorted(set(WRITTEN) ^ set(here)) + [
+        name for name in WRITTEN if name in here
+        and digest(os.path.join(decompile.BUILD_DIR, name)) != hashes[project[name]]]
+    good = good and not unlike
+    print("  src/decompiled/: its %d files as written here: %s" % (
+        len(WRITTEN), "the same, byte for byte" if not unlike else "NOT THE SAME: " + ", ".join(unlike)))
     changed = [path for path in hashes if digest(path) != hashes[path]]
     good = good and not changed
     print("  the %d a build writes, hashed before and after: %s" % (

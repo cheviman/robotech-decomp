@@ -7,7 +7,7 @@ syntax: REG a register, eax to edi, or an argument on the stack, arg0 up; STRUCT
 points at, which the decompiled C then reads it by: STRUCT_field(name); @STRUCT, a handle of one, whose
 object the C reads so), `ret  FUNCTION  [REG]  STRUCT|@STRUCT  [# why]` lines (what FUNCTION hands back in
 REG, eax unless said) and comment lines. This reads it against
-the functions' signatures in src/decompiled/decompiled.c (written with the names the last build had:
+the functions' signatures in src/decompiled/ (written with the names the last build had:
 build/symbols.before_types.txt, when it is there, takes them to today's by their address) and tells:
 
 - a line that is no `param` line, or whose REG is none;
@@ -44,9 +44,9 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "tools"))
 import callees
+import decompiled_c
 import symbols as S
 
-DECOMPILED = os.path.join(REPO, "src", "decompiled", "decompiled.c")
 BEFORE = os.path.join(REPO, "build", "symbols.before_types.txt")
 HEADER = re.compile(r"^(?!static\b)[A-Za-z_][\w \*]*?\b(\w+)\(([^)]*)\)\s*$", re.M)
 NAME = re.compile(r"^[a-z][a-z0-9_]*$")
@@ -63,7 +63,7 @@ def signatures():
     today = sym["func"]
     was = S.load(BEFORE)["func"] if os.path.exists(BEFORE) else today
     address = {name: a for a, name in was.items()}
-    src = open(DECOMPILED, encoding="utf-8", errors="replace").read()
+    src = decompiled_c.text()
     found = list(HEADER.finditer(src))
     out = {}
     for i, m in enumerate(found):
