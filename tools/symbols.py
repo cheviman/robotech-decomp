@@ -1013,7 +1013,7 @@ def text_lines():
 
     named = {}
     for words, places in by_words.items():
-        if len(places) == 1:
+        if len(places) == 1 and words + "Text" not in taken:
             named[places[0][0]] = (words + "Text", places[0][1])
             continue
         owners = {address: {owner(f) for f in using} for address, _, using in places}
