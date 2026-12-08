@@ -2,9 +2,9 @@
 Name:        decompile.py
 Description: the game's functions decompiled to C by arcade-decomp's decompiler (tools/core) through the
              x86 frontend (console-decomp's, tools/console/x86)
-Version:     0.4.2
+Version:     0.4.3
 Created:     26-10-2026
-Modified:    30-11-2026
+Modified:    08-12-2026
 Author:      Sebastian Toyos
 
 The recompiled C (xboxrecomp) runs the game an instruction at a time; this is its way to C a person reads:
@@ -172,9 +172,13 @@ def left_alone(sym):
     return found, subject
 
 
-FRAME_REFUSED = set()  # the ones whose C the writer refused with a guest frame: all their stack in memory (write)
+MEMORY_REFUSED = set()  # the ones whose C the writer refused as lifted: all their stack in memory (write)
 FRAMES = True          # --whole-stacks: a function that hands on the address of a local keeps all its stack in
                        # memory, as before 29-11-2026 (arguments.guest_frame)
+
+
+def no_slots(function, taken=None):
+    raise stack.StackError("%s: its stack stays in memory" % function.name)
 
 
 def whole_stack(builder, entry, why):
@@ -182,7 +186,13 @@ def whole_stack(builder, entry, why):
     address of a local was before arguments.guest_frame; 'why' it cannot have a guest frame goes with it
     (frame_fallback)."""
     built = builder.build(entry)
-    stack.analyse(built)
+    # stack.analyse's way with a stack in memory, also where it could follow the slots: a copy onto the stack
+    # ("mov edi, esp; rep movsd", a structure handed by value) leaves it a stack address only the writer sees
+    slots, stack.slots = stack.slots, no_slots
+    try:
+        stack.analyse(built)
+    finally:
+        stack.slots = slots
     built.guest_frame = None
     built.frame_fallback = why
     return built
@@ -206,8 +216,10 @@ def lifted(program, chosen, skip=frozenset(), subject=None, icalls=None, whole=N
         except lift.Unsupported:
             continue
         stack.analyse(built, addresses=FRAMES)
-        if getattr(built, "frame_addresses", None):
-            why = whole.get(entry) or ("the C writer refuses its guest frame" if entry in FRAME_REFUSED else None)                 or arguments.guest_frame(built)
+        if entry in MEMORY_REFUSED:
+            built = whole_stack(builder, entry, "the C writer refuses it otherwise")
+        elif getattr(built, "frame_addresses", None):
+            why = whole.get(entry) or arguments.guest_frame(built)
             if why is None and overlapping_slots(built):
                 why = "two of its slots share bytes"
             if why is not None:
@@ -766,32 +778,47 @@ def file_header(name, description):
             % (name, description))
 
 
+def kept_refusals():
+    """The functions the C writer refused in an earlier build: the ones left recompiled, handed back, and the
+    ones it takes with their stack in memory whole, into MEMORY_REFUSED (analysis/refused_functions.json;
+    the list it was until 08-12-2026 is passed over, so those are tried again)."""
+    if not os.path.exists(REFUSED):
+        return frozenset()
+    with open(REFUSED) as file:
+        kept = json.load(file)
+    if not isinstance(kept, dict):
+        return frozenset()
+    MEMORY_REFUSED.update(int(address, 16) for address in kept["memory"])
+    return frozenset(int(address, 16) for address in kept["recompiled"])
+
+
 def write(out_dir, for_build=False):
-    """The C of the functions decompiled into out_dir. For the build, a function the C writer refuses
-    goes back to the recompiled code and the analysis goes again without it, so that its callers call it
+    """The C of the functions decompiled into out_dir. For the build, a function the C writer refuses is
+    tried with its stack in memory whole; refused so too, it goes back to the recompiled code and the
+    analysis goes again without it, so that its callers call it
     as they call the recompiled code: in the build they were written calling its C, and would go out with
     it, and theirs with them (sub_0001D1A0, which copies a structure onto the stack for its callee,
     took 459 functions with it). The ones refused are kept (analysis/refused_functions.json), so that the
     next build starts without them instead of going through the analysis twice; with the file gone, every
     function is tried again."""
-    refused = frozenset()
-    if for_build and os.path.exists(REFUSED):
-        refused = frozenset(int(address, 16) for address in json.load(open(REFUSED)))
-        print("%d functions the C writer refused in an earlier build, left recompiled (%s)"
-              % (len(refused), os.path.relpath(REFUSED, REPO)))
+    refused = kept_refusals() if for_build else frozenset()
+    if refused or MEMORY_REFUSED:
+        print("of an earlier build's refusals, %d functions left recompiled and %d with their stack in memory (%s)"
+              % (len(refused), len(MEMORY_REFUSED), os.path.relpath(REFUSED, REPO)))
     while True:
         found = write_once(out_dir, for_build, refused)
         if not found:
             break
-        # one with a guest frame goes back to its stack in memory whole, as before it, not to the recompiled code
-        framed = found & GUEST_FRAMES
-        FRAME_REFUSED.update(framed)
-        print("%d functions the C writer refuses, back to the recompiled code (%d of them with a guest frame, "
-              "back to their stack in memory whole instead): the analysis again" % (len(found), len(framed)))
-        refused |= found - framed
+        # its stack in memory whole first; the recompiled code only for one refused so too
+        again = found - MEMORY_REFUSED
+        MEMORY_REFUSED.update(again)
+        print("%d functions the C writer refuses: %d tried with their stack in memory whole, %d back to the "
+              "recompiled code: the analysis again" % (len(found), len(again), len(found) - len(again)))
+        refused |= found - again
     if for_build:
         with open(REFUSED, "w") as out:
-            json.dump(["0x%08X" % address for address in sorted(refused)], out, indent=1)
+            json.dump({kind: ["0x%08X" % address for address in sorted(addresses)]
+                       for kind, addresses in (("recompiled", refused), ("memory", MEMORY_REFUSED))}, out, indent=1)
 
 
 ANALYSIS_KEPT = os.path.join(REPO, "analysis", "decompile_analysis.pickle")
@@ -826,7 +853,7 @@ def analysis_key(for_build, refused):
         digest.update(open(path, "rb").read() if os.path.exists(path) else b"(none)")
     sym = symbols.load()
     digest.update(repr((sorted(sym["func"].items()), sorted(sym["files"]), sorted(hand_functions.hand_functions()[0]),
-                        for_build, sorted(refused), sys.version_info[:2], FRAMES, sorted(FRAME_REFUSED))).encode())
+                        for_build, sorted(refused), sys.version_info[:2], FRAMES, sorted(MEMORY_REFUSED))).encode())
     return digest.hexdigest()
 
 
@@ -868,7 +895,6 @@ def kept_analysis(for_build, refused):
 
 
 ANALYSIS_SECONDS = collections.Counter()    # what each part of analyse took the last time, and its rounds
-GUEST_FRAMES = set()    # the functions of the last write_once with a guest frame (arguments.guest_frame)
 def write_once(out_dir, for_build, refused):
     """write's round: the functions the C writer refused, for the build, before anything is written;
     else nothing. (The writing shared among processes was tried, 11-11-2026, and left out: each had to
@@ -884,8 +910,6 @@ def write_once(out_dir, for_build, refused):
     program, built, flow, found, read = kept_analysis(for_build, refused)
     stage("the analysis read from the build before" if read else
           "the analysis (%s)" % ", ".join("%s %.0f" % item for item in ANALYSIS_SECONDS.items()))
-    GUEST_FRAMES.clear()
-    GUEST_FRAMES.update(entry for entry, f in built.items() if getattr(f, "guest_frame", None) is not None)
     fallbacks = collections.Counter(getattr(f, "frame_fallback", None) for f in built.values()
                                     if getattr(f, "frame_fallback", None))
     print("  stacks: %d functions with a guest frame of locals, %d with all their stack in memory (%d of them "

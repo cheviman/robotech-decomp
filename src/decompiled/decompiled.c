@@ -5372,7 +5372,7 @@ uint32_t GameObjectPlayRandomSound(uint32_t speaker_handle, uint32_t speaker, ui
 					if ((int32_t)saved_edx <= (int32_t)edx)
 					{
 						sound_name = eax;
-						SoundPlayNamedIfNotPaused(edx, sound_name, &ignored_3, &ignored);
+						SoundPlayNamedIfNotPaused(edx, ebp, sound_name, &ignored_3, &ignored, &esi);
 						eax = MEM32(edi + 0x268u);
 						ecx_2 = MEM8(esi + eax + 0xFu);
 						eax = esi + eax + 0xFu;
@@ -9204,6 +9204,51 @@ uint32_t TimedEventRemove(uint32_t row, uint32_t slot)
 	return eax;
 }
 
+/* Queues a copy of a timed event record as not yet delivered: clears its +0x14 and hands it to
+   TimedEventAdd for the row in its +0x18. */
+uint32_t TimedEventAddUndelivered(uint32_t esi, uint32_t edi, uint32_t arg0)
+{
+	uint32_t ai_number = 0, arg4 = 0, data = 0, delivered = 0, due_time = 0, eax = 0, edi_2 = 0, esi_2 = 0, in_use = 0, object_handle = 0, row = 0, sender = 0;
+
+	g_esp = g_esp - 8u;
+	MEM32(g_esp + 4u) = arg0;
+	eax = MEM32(g_esp + 4u);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = edi;
+	if (eax == 0u)
+	{
+		g_esp = g_esp + 4u;
+		g_esp = g_esp + 4u;
+		g_esp = g_esp + 8u;
+		return eax;
+	}
+	MEM32(eax + 0x14u) = 0u;
+	esi_2 = eax;
+	g_esp = g_esp - 0x20u;
+	edi_2 = g_esp;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = MEM32(eax + 0x18u);
+	x86_rep_movs32(edi_2, esi_2, 8u);
+	row = MEM32(g_esp);
+	sender = MEM32(g_esp + 4u);
+	object_handle = MEM32(g_esp + 8u);
+	due_time = MEM32(g_esp + 0xCu);
+	arg4 = MEM32(g_esp + 0x10u);
+	data = MEM32(g_esp + 0x14u);
+	delivered = MEM32(g_esp + 0x18u);
+	ai_number = MEM32(g_esp + 0x1Cu);
+	in_use = MEM32(g_esp + 0x20u);
+	esi_2 += 0x20u;
+	eax = TimedEventAdd(esi_2, row, sender, object_handle, due_time, arg4, data, delivered, ai_number, in_use);
+	g_esp = g_esp + 0x24u;
+	g_esp = g_esp + 4u;
+	g_esp = g_esp + 4u;
+	g_esp = g_esp + 8u;
+	return eax;
+}
+
 /* Resolves the object from handle object_handle (or GameObjectLastObject), increments its counter at
    +0x14, calls the object's vtable method at +0x294 with the object, handle and entry, and then removes
    the entry with TimedEventRemove. */
@@ -11195,7 +11240,7 @@ uint32_t AIScheduleRule(uint32_t eax, uint32_t ai, uint32_t entity, uint32_t sta
 				target = ecx;
 				sender = ecx;
 				data = eax_2;
-				eax = TimedEventQueue(data, sender, target, due_time, row_2);
+				eax = TimedEventQueue(esi, edi, data, sender, target, due_time, row_2);
 				g_esp = g_esp + 0x34u;
 				return eax;
 			}
@@ -11217,7 +11262,7 @@ uint32_t AIScheduleRule(uint32_t eax, uint32_t ai, uint32_t entity, uint32_t sta
 		target = ecx;
 		sender = ecx;
 		data = eax_2;
-		eax = TimedEventQueue(data, sender, target, due_time, row_2);
+		eax = TimedEventQueue(esi, edi, data, sender, target, due_time, row_2);
 		g_esp = g_esp + 0x34u;
 		return eax;
 	}
@@ -11303,7 +11348,7 @@ uint32_t AIScheduleStateStart(uint32_t eax, uint32_t ai, uint32_t entity, uint32
 			target = ecx;
 			sender = ecx;
 			data = eax_2;
-			eax = TimedEventQueue(data, sender, target, due_time, row_3);
+			eax = TimedEventQueue(esi, edi, data, sender, target, due_time, row_3);
 		}
 	}
 	g_esp = g_esp + 0x34u;
@@ -19548,7 +19593,7 @@ void LocalPlayerRandomHandlePick(uint32_t *p_eax, uint32_t *p_edx)
    object_handle, starting it with LocalPlayerRandomHandlePick and SoundPlayNamedIfNotPaused, then
    waiting for SoundStreamIsReadComplete before SoundPlayIfNotPaused and finally marking the state
    finished (0xFFFFFFFF). */
-uint32_t StreamedSoundPlaybackUpdate(uint32_t ecx, uint32_t edx, uint32_t object_handle)
+uint32_t StreamedSoundPlaybackUpdate(uint32_t ecx, uint32_t edx, uint32_t ebp, uint32_t object_handle)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, handle = 0, ignored = 0, sound_name = 0;
 
@@ -19576,7 +19621,7 @@ uint32_t StreamedSoundPlaybackUpdate(uint32_t ecx, uint32_t edx, uint32_t object
 			if (eax == 0u)
 				return eax;
 			sound_name = eax;
-			SoundPlayNamedIfNotPaused(edx, sound_name, &eax, &ignored);
+			SoundPlayNamedIfNotPaused(edx, ebp, sound_name, &eax, &ignored, &esi);
 			MissionFailedVoiceState = 1u;
 			return eax;
 		}
@@ -38166,7 +38211,7 @@ uint32_t MainMenuCodeSequence(void)
 /* Sets the text entered on the code keyboard against the codes: each one turns its cheats on (CLEAR all
    off) and leaves the number of its answer in MainMenuCodeAnswer; a code taken plays one of C1_MONO.wav
    to C3_MONO.wav, picked by vcRandomCosmetic. */
-uint32_t MainMenuEnterCode(uint32_t code)
+uint32_t MainMenuEnterCode(uint32_t ebp, uint32_t code)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, first = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, manager = 0, mask = 0, mode = 0, number = 0, parent = 0, port = 0, second = 0, seconds = 0, sound_name = 0, text = 0;
 	uint32_t stack = 0, stack_18 = 0;
@@ -38332,7 +38377,7 @@ uint32_t MainMenuEnterCode(uint32_t code)
 	{
 		stack = C1MONOWavText_VA;
 		sound_name = stack;
-		SoundPlayNamedIfNotPaused(edx, sound_name, &ignored, &ecx);
+		SoundPlayNamedIfNotPaused(edx, ebp, sound_name, &ignored, &ecx, &esi);
 		do
 		{
 			SoundStreamQueryIsReadComplete(&eax, &ecx);
@@ -38356,7 +38401,7 @@ uint32_t MainMenuEnterCode(uint32_t code)
 	{
 		stack = C2MONOWavText_VA;
 		sound_name = stack;
-		SoundPlayNamedIfNotPaused(edx, sound_name, &ignored, &ecx);
+		SoundPlayNamedIfNotPaused(edx, ebp, sound_name, &ignored, &ecx, &esi);
 		do
 		{
 			SoundStreamQueryIsReadComplete(&eax, &ecx);
@@ -38380,7 +38425,7 @@ uint32_t MainMenuEnterCode(uint32_t code)
 	{
 		stack = C3MONOWavText_VA;
 		sound_name = stack;
-		SoundPlayNamedIfNotPaused(edx, sound_name, &ignored, &ecx);
+		SoundPlayNamedIfNotPaused(edx, ebp, sound_name, &ignored, &ecx, &esi);
 	}
 	do
 	{
@@ -127015,7 +127060,7 @@ uint32_t EntryPoolAllocInitializedEntry(uint32_t kind, uint32_t position, uint32
 
 /* Builds a timed event from an EventData, its sender, its target, its due time and its row (+0xC set)
    and queues it (TimedEventAddUndelivered): what AIScheduleRule and AIScheduleStateStart end with. */
-uint32_t TimedEventQueue(uint32_t data, uint32_t sender, uint32_t target, uint32_t due_time, uint32_t row)
+uint32_t TimedEventQueue(uint32_t esi, uint32_t edi, uint32_t data, uint32_t sender, uint32_t target, uint32_t due_time, uint32_t row)
 {
 	uint32_t arg0 = 0, eax = 0;
 
@@ -127028,7 +127073,7 @@ uint32_t TimedEventQueue(uint32_t data, uint32_t sender, uint32_t target, uint32
 	MEM32(g_esp + 0xCu) = 1u;
 	MEM32(g_esp + 0x10u) = eax;
 	MEM32(g_esp + 0x18u) = row;
-	eax = x86_call(TimedEventAddUndelivered, 0x0009D1DDu, 1, arg0);
+	eax = TimedEventAddUndelivered(esi, edi, arg0);
 	g_esp = g_esp + 0x20u;
 	return eax;
 }
@@ -255563,6 +255608,137 @@ void SoundPlayPositional(uint32_t sound_handle, uint32_t position)
 	}
 }
 
+/* Opens the stream file D:\media\Sounds\xbox\arg0.vo for SoundPlayNamedIfNotPaused: closes the stream
+   playing (MusicStreamClose), opens the file, reads its first 0x12000 bytes (or all, when it is smaller)
+   into MusicData, sets the play region of MusicBuffer and leaves the rest of the file to MusicBytesLeft
+   for MusicStreamRefill. */
+void MusicStreamOpen(uint32_t edx, uint32_t ebp, uint32_t name, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_esi)
+{
+	uint32_t esi = *p_esi;
+	uint32_t eax = 0, ebp_2 = 0, ecx = 0, edx_2 = 0, esi_2 = 0, ignored = 0;
+
+	g_esp = g_esp - 8u;
+	MEM32(g_esp + 4u) = name;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = ebp;
+	ebp_2 = g_esp;
+	if (MusicFile != 0xFFFFFFFFu)
+		MusicStreamClose(&ignored, &edx);
+	eax = MusicPlaying;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi;
+	esi_2 = 0u;
+	MusicOverlapped_offset(MusicStreamOverlapped_VA) = 0u;
+	MusicOverlapped_offset_high(MusicStreamOverlapped_VA) = 0u;
+	MusicFileOffset = 0x12000u;
+	if (eax != 0u)
+		MusicStreamClose(&ignored, &edx);
+	eax = MEM32(ebp_2 + 8u);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = 0x60000000u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = 3u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = 1u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = 0x80000000u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = eax;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = 0x1A8A54u;
+	eax = x86_call(vcFormat_entry, 0x0010DC96u, 0);
+	g_esp = g_esp + 8u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = eax;
+	x86_call(xapi_CreateFileA, 0x0010DC9Fu, 0);
+	eax = g_eax;
+	ecx = g_ecx;
+	MusicFile = eax;
+	g_esp = g_esp + 0x1Cu;
+	if (eax == 0xFFFFFFFFu)
+	{
+		esi_2 = MEM32(g_esp);
+		g_esp = g_esp + 4u;
+		g_esp = g_esp + 4u;
+		g_esp = g_esp + 8u;
+		*p_eax = eax;
+		*p_ecx = ecx;
+		*p_esi = esi_2;
+		return;
+	}
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = eax;
+	eax = x86_call(xapi_GetFileSize, 0x0010DCB4u, 0);
+	ecx = MusicFile;
+	g_esp = g_esp + 8u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = MusicStreamOverlapped_VA;
+	MusicBytesLeft = eax;
+	MusicPlaying = esi_2;
+	MusicRefillToggle = 1u;
+	MusicPaused = esi_2;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2;
+	if ((int32_t)eax > 0x12000)
+	{
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = 0x12000u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = MusicData_VA;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = ecx;
+		eax = x86_call(xapi_ReadFile, 0x0010DD1Du, 0);
+		MusicFirstReadDone = eax;
+		g_esp = g_esp + 0x14u;
+		if (eax == esi_2)
+			x86_call(xapi_GetLastError, 0x0010DD2Bu, 0);
+		edx_2 = MusicBuffer;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = 0x12000u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edx_2;
+	}
+	else
+	{
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = (eax + 0x7FFu) & ~0x7FFu;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = MusicData_VA;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = ecx;
+		eax = x86_call(xapi_ReadFile, 0x0010DCF8u, 0);
+		g_esp = g_esp + 0x14u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = MusicBytesLeft;
+		MusicFirstReadDone = eax;
+		eax = MusicBuffer;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = eax;
+	}
+	x86_call(IDirectSoundBuffer_SetPlayRegion, 0x0010DD3Du, 0);
+	eax = g_eax;
+	ecx = g_ecx;
+	MusicBytesLeft = MusicBytesLeft - 0x12000u;
+	g_esp = g_esp + 0xCu;
+	esi_2 = MEM32(g_esp);
+	g_esp = g_esp + 4u;
+	g_esp = g_esp + 4u;
+	g_esp = g_esp + 8u;
+	*p_eax = eax;
+	*p_ecx = ecx;
+	*p_esi = esi_2;
+}
+
 /* Initializes the audio system with DirectSoundCreate and DirectSoundUseLightHRTF, creates the voice
    buffers with DirectSoundCreateBuffer (and DirectSoundCreatePositionalBuffer for the streaming voices),
    zeroes the voice tables, creates the mixing event with xapi_CreateEventA and sets the buffer volume
@@ -256221,17 +256397,14 @@ uint32_t SoundSystemReset(uint32_t edx)
 
 /* Returns 0x23A25C if sound is paused, otherwise calls sub_0010DC40 with the sound name arg0 and returns
    its result. */
-void SoundPlayNamedIfNotPaused(uint32_t edx, uint32_t sound_name, uint32_t *p_eax, uint32_t *p_ecx)
+void SoundPlayNamedIfNotPaused(uint32_t edx, uint32_t ebp, uint32_t sound_name, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_esi)
 {
 	*p_eax = SoundPaused;
 	if (*p_eax != 0u)
 	{
 		return;
 	}
-	g_edx = edx;
-	x86_call(MusicStreamOpen, 0x00000000u, 1, sound_name);
-	*p_eax = g_eax;
-	*p_ecx = g_ecx;
+	MusicStreamOpen(edx, ebp, sound_name, p_eax, p_ecx, p_esi);
 }
 
 /* If 0x23A25C is zero calls SoundStreamReadCompleted, otherwise sets *p_eax to 1. */
@@ -309522,6 +309695,12 @@ void TimedEventRemove_entry(void)
 	g_esp += 4u;
 }
 
+void TimedEventAddUndelivered_entry(void)
+{
+	g_eax = TimedEventAddUndelivered(g_esi, g_edi, ARG32(0));
+	g_esp += 4u;
+}
+
 void TimedEventDeliver_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
@@ -310000,23 +310179,13 @@ void AIRuleConditionsHold_entry(void)
 
 void AIScheduleRule_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	g_eax = AIScheduleRule(g_eax, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
-	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
-	g_esi = esi_kept;
-	g_edi = edi_kept;
 	g_esp += 4u;
 }
 
 void AIScheduleStateStart_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	g_eax = AIScheduleStateStart(g_eax, ARG32(0), ARG32(1), ARG32(2));
-	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
-	g_esi = esi_kept;
-	g_edi = edi_kept;
 	g_esp += 4u;
 }
 
@@ -311259,7 +311428,7 @@ void LocalPlayerRandomHandlePick_entry(void)
 void StreamedSoundPlaybackUpdate_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = StreamedSoundPlaybackUpdate(g_ecx, g_edx, ARG32(0));
+	g_eax = StreamedSoundPlaybackUpdate(g_ecx, g_edx, g_ebp, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -313862,7 +314031,7 @@ void MainMenuCodeSequence_entry(void)
 void MainMenuEnterCode_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = MainMenuEnterCode(ARG32(2));
+	g_eax = MainMenuEnterCode(g_ebp, ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -322663,12 +322832,7 @@ void EntryPoolAllocInitializedEntry_entry(void)
 
 void TimedEventQueue_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = TimedEventQueue(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
-	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
-	g_esi = esi_kept;
-	g_edi = edi_kept;
+	g_eax = TimedEventQueue(g_esi, g_edi, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
 	g_esp += 4u;
 }
 
@@ -341662,6 +341826,22 @@ void SoundPlayPositional_entry(void)
 	g_esp += 4u;
 }
 
+void MusicStreamOpen_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, edi_kept = g_edi;
+	uint32_t eax_out = g_eax;
+	uint32_t ecx_out = g_ecx;
+	uint32_t esi_out = g_esi;
+	MusicStreamOpen(g_edx, g_ebp, ARG32(0), &eax_out, &ecx_out, &esi_out);
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
+	g_edi = edi_kept;
+	g_eax = eax_out;
+	g_ecx = ecx_out;
+	g_esi = esi_out;
+	g_esp += 4u;
+}
+
 void SoundSystemInit_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
@@ -341876,16 +342056,17 @@ void SoundSystemReset_entry(void)
 
 void SoundPlayNamedIfNotPaused_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, edi_kept = g_edi;
 	uint32_t eax_out = g_eax;
 	uint32_t ecx_out = g_ecx;
-	SoundPlayNamedIfNotPaused(g_edx, ARG32(0), &eax_out, &ecx_out);
+	uint32_t esi_out = g_esi;
+	SoundPlayNamedIfNotPaused(g_edx, g_ebp, ARG32(0), &eax_out, &ecx_out, &esi_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
-	g_esi = esi_kept;
 	g_edi = edi_kept;
 	g_eax = eax_out;
 	g_ecx = ecx_out;
+	g_esi = esi_out;
 	g_esp += 4u;
 }
 
