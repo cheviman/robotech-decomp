@@ -132,7 +132,7 @@ Parts of 3 and 6 that do not cross can go earlier. Naming the locals alone does 
 
 ## To decide (Sebas)
 
-Only the first has been answered. The other proposals are only that.
+Answered: 1, 2 in part, 3, 4 and 5 (8-12-2026 the last four). The other proposals are only that.
 
 1. **(a)** Which state is compared, how far from xemu's picture is close enough, and how exact the sound has
    to be. **Answered (Sebas, 30-11-2026): the middle one of three options in each, "B".** Two comparisons,
@@ -152,16 +152,19 @@ Only the first has been answered. The other proposals are only that.
 2. **(c)** Whether the state that changes may stay at fixed addresses, and with it xboxrecomp's map of the
    console's memory. Proposed: yes, as TMNT's does, and into C beside the port; constants and starting data
    not. The skill's rule 6 bans the original's layout and its item 10 leaves the state for later, so the
-   line has to be drawn.
+   line has to be drawn. **Answered in part (Sebas, 8-12-2026): no.** TMNT keeps fixed addresses because it
+   is not all decompiled; here the structures go over to the host's memory, which takes away the console's
+   64 MB limit ("The Xbox's memory left behind", below, as Sebas said it on 28-10-2026). Still open: whether
+   that is before the port starts or beside it.
 3. **(d)** How the assets are loaded: (A) the disc's own files, which already have names, with textures and
    sounds that can be replaced (S, and M for the replacing); (B) the same, with edited assets put back into
    those files (L); (C) the open formats straight (XL: some 29 readers, 121 types of level object, glTF with
    its skin and animation). Only C keeps to the letter of "the game loads those files". Proposed: A to start,
-   B beside the port.
+   B beside the port. **Answered (Sebas, 8-12-2026): C**, the open formats straight.
 4. **(f)** Whether Win32 and Direct3D 11 will do for the first build, or it has to be SDL 3's. Proposed: SDL
-   3's window, pads and sound, Direct3D 11 still drawing.
+   3's window, pads and sound, Direct3D 11 still drawing. **Answered (Sebas, 8-12-2026): as proposed.**
 5. **(g)** Which rule counts, and which remainders are accepted. Proposed: the port's, each remainder with
-   its reason in the README.
+   its reason in the README. **Answered (Sebas, 8-12-2026): as proposed.**
 6. **The CRT**: "al equivalente de win" (29-11-2026) goes against the port's interface, which does not call
    Windows (the same day), and against the other systems. Proposed: standard C, and the interface for what
    is the system's.
