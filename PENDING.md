@@ -26,7 +26,7 @@ decide ("To decide", below).
 
 | | Condition | Today |
 |---|---|---|
-| a | Every scenario the same in state, picture and sound | No. **The port repeats itself exactly**: every picture, the state and the sound, in fourteen scenarios. **Against xemu**, the state is the same to the bit, in all that was compared, in seven of nine, and in the other two there are records on one side only; the pictures are within limits still provisional, but the water is different in three levels, plainly in one; the sound is not compared. They still play little: three fight, two lose a mission (by its dumped frames alone) and none wins one. The 57 levels have a reference, 50 of them of some dumped frames alone |
+| a | Every scenario the same in state, picture and sound | No. **The port repeats itself exactly**: every picture, the state and the sound, in fifteen scenarios. **Against xemu**, the state is the same to the bit, in all that was compared, in seven of nine, and in the other two there are records on one side only; the pictures are within limits still provisional, but the water is different in three levels, plainly in one; the sound is not compared. They still play little: three fight, two lose a mission (by its dumped frames alone) and one wins one (m101, with the game's code DEATHGRIP; not set against xemu). The 57 levels have a reference, 50 of them of some dumped frames alone |
 | b | The structure check at 0 | **Yes** (1-12-2026): `tools/check_c_structure.py`, 0 problems in the 4,424 functions, with the final sources of round 2. What it does not see is in "(b)", below |
 | c | Nothing read from the original's image | No. `default.xbe` is loaded at the start; 168 of the game's 4,657 functions (by the audit's count), the CRT, Bink and part of XAPI run recompiled; 30 switches go by addresses of the original's code |
 | d | The assets loaded by name | No. The game loads none of the files `tools/assets` extracts |
@@ -110,8 +110,8 @@ the one to hold to is for Sebas to say.
        changes of the words watched (77 and 40), and their pictures were looked at: Mission Failed, and then
        the level played again, or Story Mode. The run that has to fail did, in its four lines alone. The
        local worker's server came up as RESTART's first run went, or just after. On a4d29324
-       each ran once, as its reference, with no call skipped. Left: their state and sound recorded, and a
-       mission won.
+       each ran once, as its reference, with no call skipped. Left: their state and sound recorded. **A
+       mission won since** (8-12-2026): `levels/m101_won`, in "(a)", below.
      - `rebel_revenge`, `goodbye_graystone`, `besieged` and `training` ran once more on a967a3e7, as their
        references.
      - xemu's sound, pause, the other screens as scenarios, and someone listening to the game.
@@ -203,17 +203,25 @@ three of combat 220. The table counts the levels' 50 references too (`tests/scen
 some seconds; the default run leaves them out, and they are run by their name.
 | | Reached | Not |
 |---|---|---|
-| Story levels (46) | 46 loaded, 0 won; three lost, and m301's loss has references | None won |
+| Story levels (46) | 46 loaded, 1 won (with a code); three lost, and m301's loss has references | 45 not won, none by fighting |
 | Training (3), versus (8) | 3, 8 loaded | No match ended |
 | Veritechs (16), designs (11) | 2, 2 | 14, 9 |
-| Screens (36) | about 17 | pause, options, a mission's end, versus, awards, credits... |
-| Codes (12), difficulties, movies (20) | 1, the default, 0 | 11, the others, 20 |
+| Screens (36) | about 18, Mission Complete among them | pause, options, versus, awards, credits... |
+| Codes (12), difficulties, movies (20) | 2, the default, 0 | 10, the others, 20 |
 
 - **Play in the scripts**: the four pads, the sticks, firing, the modes and the sniper's view are there
   (round 2). Not yet: locking on and off by hand, the packs, the decoys, picking things up, the boost's end,
   the flip, and the sumo. M.
-- **Missions won, lost, retried and paused; every level; two players; the other Veritechs, screens, options
-  and codes; a save loaded back.** L each, about.
+- **A mission won** (8-12-2026, `levels/m101_won`, 22,200 frames): m101, with the game's code DEATHGRIP, X
+  held and the left stick a little right. Both waves die, the objectives 1 and 3 are done at f20263, then
+  the closing scene, Mission Complete (5:48, Countdown unlocked) and CONTINUE into m102. Saved and run once
+  more on ac6b5fa3 with the same 185 dumped frames, pictures, state and sound; without X it failed (14 of
+  its 20 `expect` lines, and 166 dumps); 14 of its dumps were looked at. **Not checked**: the mission won by
+  fighting; xemu; the sound listened to (the runs are silent); SAVE GAME and QUIT of that screen, the awards,
+  a save of the win and the end movie (`movies no`). Its references take 10.9 MB, 9.6 of them the state's,
+  and a run some eleven minutes, so it is not in the default run.
+- **The other missions won, and by fighting; lost, retried and paused; every level; two players; the other
+  Veritechs, screens, options and codes; a save loaded back.** L each, about.
 - **Runs that end early or come out apart.** Force of Arms ended after 22 of its 30 dumps in the first run of
   30-11-2026 (11:47 to 11:56; the C of `0cac5a7` on the libraries before `b08b3e6`). With the libraries'
   commit in and built again all eleven passed, and its log was lost to that run. It ended early rather than
@@ -250,8 +258,9 @@ some seconds; the default run leaves them out, and they are run by their name.
     the game's thread mixes now: it raced with the mixer's own, and the mix could end short. Used by none of
     the fourteen: the pitch, the mixbins, the headroom, Lock and Unlock, closing DirectSound, Bink's sound,
     and a buffer released while it plays. **Nobody has listened to the game since.**
-  - None of the fourteen has the end of a mission, an objective's result, a pause, versus, a pack, a decoy or a flare:
-    a fault in those would pass. The three recorders took 13.7% longer in the eleven (one pair each).
+  - None of the fourteen of round 2 has the end of a mission or an objective's result (`levels/m101_won` has
+    both, for a win), and none of the fifteen a pause, versus, a pack, a decoy or a flare: a fault in those
+    would pass. The three recorders took 13.7% longer in the eleven (one pair each).
 - **Against the original, on xemu** (1-12-2026, `tools/xemu_reference.py`). **xemu is no console**: alike says
   only that the port does as it does.
   - **A run that failed or is not whole cannot pass any more**: the exit code, the missing pictures on either

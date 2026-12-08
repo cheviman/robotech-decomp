@@ -9,6 +9,8 @@
 # **It is won with the code**: what it says is that the mission's logic, its end and the screen after it do
 # not change, not that the mission can be won by fighting (combat_fighter fights its start). The player's
 # part in the kills is the code's and the gun's; the others kill too, and the last enemy dies after X is let go.
+# The reference is the port's own, of build ac6b5fa3, the same in two runs: not set against the original.
+# Some eleven minutes a run, so it is not in the default one: py -3.14 tools/scenario.py levels/m101_won
 code    f480 DEATHGRIP
 script  f360:a,f1380:a,f1560:a,f1740:a,f1920:a,f2100:a,f2200:x:18000,f2200:lx=45:18000,f21700:a
 frames  22200
