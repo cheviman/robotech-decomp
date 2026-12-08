@@ -355,6 +355,8 @@ def run(name, sc):
         os.makedirs(saves)
     # each fix's own setting would win over ROBOTECH_FIXES
     env = {k: v for k, v in os.environ.items() if not k.startswith("ROBOTECH_FIX")}
+    # silent unless asked for: what is recorded is the mix before the device
+    env.setdefault("ROBOTECH_VOLUME", "0")
     env.update({
         "ROBOTECH_VIRTUAL_CLOCK": "1",
         "ROBOTECH_PAD_SCRIPT": sc["script"],

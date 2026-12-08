@@ -13,7 +13,8 @@
  *    owner (dsound_bridge.c) worked out. The mix goes to the device through xboxrecomp's audio output
  *    (apu_xaudio2.h: XAudio2 on Windows, SDL2 elsewhere), a period of 256 frames at a time, kept as far
  *    ahead of the device as the toolkit's own APU keeps it (xa2_pacing_marks); RECOMP_AUDIO_WAV=<path>
- *    also writes it to a WAV file, with the toolkit's tap (apu_wav.h).
+ *    also writes it to a WAV file, with the toolkit's tap (apu_wav.h). ROBOTECH_VOLUME=<0-100> is how much
+ *    of the mix the device gets (tools/scenario.py runs at 0); the recording and the WAV keep it whole.
  *
  *    The Xbox ADPCM block is IMA ADPCM: per channel a header (the predictor, a 16-bit sample, and the
  *    step index), then the nibbles, low one first, in runs of four bytes per channel. A block is 64
@@ -57,6 +58,7 @@ static unsigned s_playing_now;
 static MixerCounts s_counts;
 static uint64_t s_target;       /* with a virtual clock: the frame the mix is brought to */
 static int s_high = 2048;       /* frames queued on the device the mix keeps ahead */
+static float s_volume = 1.0f;   /* ROBOTECH_VOLUME: what the device gets, 0 to 100 % of the mix */
 
 /* IMA ADPCM's step sizes and how a nibble moves the index (the IMA's
  * recommended practice, 1992). */
@@ -480,9 +482,14 @@ static void mix(unsigned n)
         }
     if (s_record.path)
         measure(out, n);
-    if (xa2_is_active())
-        xa2_submit_samples(&out[0][0], (int)n);
     apu_wav_write(&out[0][0], (int)n);
+    if (xa2_is_active()) {
+        if (s_volume != 1.0f)       /* after the recording and the WAV, which keep the mix as it is */
+            for (i = 0; i < n; i++)
+                for (side = 0; side < 2; side++)
+                    out[i][side] = (int16_t)(out[i][side] * s_volume);
+        xa2_submit_samples(&out[0][0], (int)n);
+    }
     s_counts.frames += n;
 }
 
@@ -531,12 +538,19 @@ void mixer_Init(void)
 {
     const char *wav = getenv("RECOMP_AUDIO_WAV");
     const char *secs = getenv("RECOMP_AUDIO_WAV_SECS");
+    const char *volume = getenv("ROBOTECH_VOLUME");
     HANDLE thread;
 
     if (s_ready)
         return;
     InitializeCriticalSection(&s_lock);
     s_ready = 1;
+    if (volume && *volume) {
+        double percent = atof(volume);
+
+        s_volume = (float)(percent < 0.0 ? 0.0 : percent > 100.0 ? 1.0 : percent / 100.0);
+        fprintf(stderr, "[SOUND] the device gets %.0f%% of the mix\n", s_volume * 100.0);
+    }
     if (wav && *wav)
         apu_wav_open(wav, secs ? atof(secs) : 0.0);
     if (xa2_init()) {

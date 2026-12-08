@@ -150,6 +150,7 @@ def start(exe, name, pads, script=None, frames=FRAMES, more=None):
         "ROBOTECH_GAME_DIR": scenario.game_dir("no"),
         "ROBOTECH_SAVE_DIR": os.path.join(out, "saves"),
         "ROBOTECH_FIXES": "0",
+        "ROBOTECH_VOLUME": os.environ.get("ROBOTECH_VOLUME", "0"),     # silent unless asked for
         "RECOMP_WATCHDOG_SECS": str(frames // 60 * 3 + 60),
     })
     if script:
