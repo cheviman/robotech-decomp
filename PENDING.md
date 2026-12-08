@@ -132,7 +132,7 @@ Parts of 3 and 6 that do not cross can go earlier. Naming the locals alone does 
 
 ## To decide (Sebas)
 
-Answered: 1 to 5 (8-12-2026 the last four). The other proposals are only that.
+Answered: 1 to 5 and 7 (8-12-2026 the last four). The other proposals are only that.
 
 1. **(a)** Which state is compared, how far from xemu's picture is close enough, and how exact the sound has
    to be. **Answered (Sebas, 30-11-2026): the middle one of three options in each, "B".** Two comparisons,
@@ -169,7 +169,9 @@ Answered: 1 to 5 (8-12-2026 the last four). The other proposals are only that.
    Windows (the same day), and against the other systems. Proposed: standard C, and the interface for what
    is the system's.
 7. **Bink**: a free decoder while playing, or the movies turned into an open format as the assets are
-   extracted. By licences, size and what is lost.
+   extracted. By licences, size and what is lost. **Answered (Sebas, 8-12-2026): Bink out, free formats,
+   behind an interface**: the movies turned into an open format as the assets are extracted, and the game's
+   calls of Bink go to an interface of the port's that plays them. Which format is still to choose.
 8. **Licences**: the executable has xboxrecomp's `apu_core.c`, which is LGPL-2.1 or later (checked: a text
    only that file has is in it), and neither the README nor `licenses/` says so. xemu's DSP is GPL and would
    make the build GPL. Proposed: the APU out if nothing needs it any more, or the licence met; the DSP only
