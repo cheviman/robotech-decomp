@@ -108,6 +108,8 @@ set(GAME_SOURCES
     src/input_bridge.c
     src/dsound_bridge.c
     src/sound_mixer.c
+    # keeps xboxrecomp's emulated APU (xemu's, LGPL) out of the link: nothing starts it
+    src/apu_out.c
     src/clock_bridge.c
     src/crt_math.c
     # the port's fixes of the game's own bugs, each behind a setting
