@@ -2,7 +2,7 @@
 
     py -3 tools/weapons_check_proposal.py [build/sessions/weapons/proposal.txt]
 
-A proposal is lines in symbols.txt's own syntax (type, func, var, struct, field, comment) plus
+A proposal is lines in symbols.txt's own syntax (type, func, var, struct, field, comment, file) plus
 `rename OLD NEW  # 0xADDRESS: why`, which asks for the name of a func line already there to change.
 Reads both files and writes nothing. It tells:
 
@@ -17,7 +17,7 @@ Reads both files and writes nothing. It tells:
 and counts what the proposal holds. symbols.txt changes while sessions work on it: run it again before
 pasting.
 """
-import os, re, sys
+import json, os, re, sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SYM = os.path.join(REPO, "symbols", "symbols.txt")
@@ -31,6 +31,7 @@ FIELD = re.compile(r"^field\s+(\w+)\s+([0-9A-Fa-f]+)\s+(\w+)\s+(\w+)(\[(\d+)\])?
 PARAM_OR_RET = re.compile(r"^(param|ret)\s")    # (tools/check_params.py checks those against the C)
 COMMENT = re.compile(r"^comment\s+(\w+)\s+\S")
 RENAME = re.compile(r"^rename\s+(\w+)\s+(\w+)\s*(?:#\s*0x([0-9A-Fa-f]+))?")
+FILE = re.compile(r"^([0-9A-Fa-f]{8})\s+file\s+((?:game|engine|xdk|bink)/\w+)")    # the function's source file
 
 
 def read(path):
@@ -70,7 +71,12 @@ def main():
     known_structs = dict(structs, **new_structs)
     known_funcs = set(funcs) | set(new_funcs) | set(renamed.values())
     # a type line names its four callbacks, which a comment may be for
-    count = {k: 0 for k in ("type", "func", "rename", "var", "struct", "field", "comment")}
+    count = {k: 0 for k in ("type", "func", "rename", "var", "struct", "field", "comment", "file")}
+    paths = {m.group(2) for m in (FILE.match(t) for t in open(SYM, encoding="utf-8", errors="replace")) if m}
+    starts = set()
+    disasm = os.path.join(REPO, "analysis", "disasm", "functions.json")
+    if os.path.exists(disasm):
+        starts = {int(f["start"], 16) for f in json.load(open(disasm))}
     trouble = []
 
     def say(n, what):
@@ -140,6 +146,14 @@ def main():
                 say(n, "%s.%s ends past the struct's %X bytes" % (struct, m.group(3), known_structs[struct]))
             if points and points not in known_structs:
                 say(n, "%s is a struct neither file declares" % points)
+            continue
+        m = FILE.match(text)
+        if m:
+            count["file"] += 1
+            if starts and int(m.group(1), 16) not in starts:
+                say(n, "%s: no function of the disassembly starts there" % m.group(1))
+            if m.group(2) not in paths:
+                say(n, "%s is a file symbols.txt has none of yet (a new one: say why)" % m.group(2))
             continue
         if PARAM_OR_RET.match(text):
             continue

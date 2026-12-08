@@ -9,6 +9,7 @@ side can still meet. This reads them all and tells, with the files and lines:
 - a new name two proposals give to different things (functions, variables, structures);
 - a new name of one that is the old name of another's rename (a chain: the order of the merge matters);
 - a variable's address with two names or two types;
+- a function given two source files (file lines);
 - a structure declared twice with sizes that differ, and a field's offset with two names or types (a
   STRUCT or @STRUCT after it counts: a field that points at one, or holds a handle of one);
 - a parameter with two names, or two kinds (STRUCT, @STRUCT), and a function's result (ret FUNCTION [REG])
@@ -32,6 +33,7 @@ def main():
     old, new, at = collections.defaultdict(list), collections.defaultdict(list), collections.defaultdict(list)
     variables, structs, fields = collections.defaultdict(list), collections.defaultdict(list), collections.defaultdict(list)
     params, rets = collections.defaultdict(list), collections.defaultdict(list)
+    files = collections.defaultdict(list)
     for path in paths:
         lane = os.path.basename(os.path.dirname(path))
         for n, l in enumerate(open(path, encoding="utf-8").read().split("\n"), 1):
@@ -49,6 +51,8 @@ def main():
             elif len(f) >= 4 and ADDR.match(f[0]) and f[1] == "var":
                 variables[int(f[0], 16)].append((" ".join(f[2:]), where))
                 new[f[2]].append(("var " + f[0], where))
+            elif len(f) >= 3 and ADDR.match(f[0]) and f[1] == "file":
+                files[int(f[0], 16)].append((f[2], where))
             elif len(f) in (3, 4) and f[0] == "struct":
                 structs[f[1]].append((" ".join([f[2].upper().lstrip("0") or "0"] + f[3:]), where))
             elif len(f) >= 5 and f[0] == "field":
@@ -84,6 +88,8 @@ def main():
             name, ", ".join(w for _, w in old[name]), ", ".join("%s %s" % (v, w) for v, w in new[name])))
     for a, e in sorted(variables.items()):
         tell("the variable at 0x%X two ways" % a, e)
+    for a, e in sorted(files.items()):
+        tell("0x%X in two files" % a, e)
     for name, e in sorted(structs.items()):
         tell("struct %s with two sizes" % name, e)
     for (name, off), e in sorted(fields.items()):
