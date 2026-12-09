@@ -187,7 +187,7 @@ FIELD(attention_radius, DIRECT, 0x024, S32, 1, ALWAYS)  /* AISetTheme, AIInitial
 FIELD(battle_range, DIRECT, 0x028, S32, 1, ALWAYS)      /* AISetTheme, AIConditionWithinBattleRange */
 FIELD(group_limit, DIRECT, 0x02C, S32, 1, ALWAYS)       /* AISetTheme, AIGroupRefreshNearby */
 FIELD(skill, DIRECT, 0x034, S32, 1, ALWAYS)             /* AIInitialize, AISetTheme, MissileUpdateWarheads */
-FIELD(skill_tier, DIRECT, 0x038, S32, 1, ALWAYS)        /* EntityAISetTypeIndex, AISetTheme */
+FIELD(skill_tier, DIRECT, 0x038, S32, 1, ALWAYS)        /* EntityAISetSkillTier, AISetTheme */
 FIELD(behaviour, DIRECT, 0x03C, S32, 1, ALWAYS)         /* AISetTheme, AIResetBehaviour */
 FIELD(kind, DIRECT, 0x040, S32, 1, ALWAYS)              /* AIInitialize: 2 takes the other functions */
 FIELD(owner, DIRECT, 0x044, HANDLE, 1, ALWAYS)          /* EntityReadFromFile, EntityAIPoolUpdate */
@@ -211,15 +211,15 @@ FIELD(target_distance, DIRECT, 0x0B8, F32, 1, ALWAYS)   /* AIUpdateDistances, AI
 FIELD(target, DIRECT, 0x0BC, HANDLE, 1, ALWAYS)         /* AIUpdateDistances, EntityGetFallbackTarget, AIActionDropTarget */
 FIELD(facing_target, DIRECT, 0x0C0, HANDLE, 1, ALWAYS)  /* EntityAssignTarget */
 FIELD(last_hostile, DIRECT, 0x0C4, HANDLE, 1, ALWAYS)   /* EntityEngageTarget, AITakeLinkedTarget */
-FIELD(path, DIRECT, 0x0C8, HANDLE, 1, ALWAYS)           /* EntityReadFromFile: GameObjectLoad's; GameObjectSetTarget */
-FIELD(path_node, DIRECT, 0x0CC, S32, 1, ALWAYS)         /* GameObjectSetTarget, GameObjectSetAttachmentSlotIndex */
-FIELD(previous_path, DIRECT, 0x0D0, HANDLE, 1, ALWAYS)  /* GameObjectDetachAttachment */
+FIELD(path, DIRECT, 0x0C8, HANDLE, 1, ALWAYS)           /* EntityReadFromFile: GameObjectLoad's; AIAssignPath */
+FIELD(path_node, DIRECT, 0x0CC, S32, 1, ALWAYS)         /* AIAssignPath, AISetPathNode */
+FIELD(previous_path, DIRECT, 0x0D0, HANDLE, 1, ALWAYS)  /* AILeavePath */
 FIELD(left_path, DIRECT, 0x0D4, HANDLE, 1, ALWAYS)      /* AIChangeState */
-FIELD(route_nodes, DIRECT, 0x0E4, S32, 100, WITHIN(0x274)) /* GameObjectSetTarget clears the count, EntityStepAlongPath */
-FIELD(route_count, DIRECT, 0x274, S32, 1, ALWAYS)       /* GameObjectSetTarget, EntityStepAlongPath */
-FIELD(route_index, DIRECT, 0x278, S32, 1, ALWAYS)       /* GameObjectSetTarget, EntityStepAlongPath */
-FIELD(route_cost, DIRECT, 0x27C, F32, 1, ALWAYS)        /* GameObjectSetTarget, PathFindRouteCopyToEntity */
-FIELD(route_found, DIRECT, 0x280, U32, 1, ALWAYS)       /* GameObjectSetTarget, PathFindNodeRoute */
+FIELD(route_nodes, DIRECT, 0x0E4, S32, 100, WITHIN(0x274)) /* AIAssignPath clears the count, EntityStepAlongPath */
+FIELD(route_count, DIRECT, 0x274, S32, 1, ALWAYS)       /* AIAssignPath, EntityStepAlongPath */
+FIELD(route_index, DIRECT, 0x278, S32, 1, ALWAYS)       /* AIAssignPath, EntityStepAlongPath */
+FIELD(route_cost, DIRECT, 0x27C, F32, 1, ALWAYS)        /* AIAssignPath, PathFindRouteCopyToEntity */
+FIELD(route_found, DIRECT, 0x280, U32, 1, ALWAYS)       /* AIAssignPath, PathFindNodeRoute */
 FIELD(behaviour_instance, DIRECT, 0x284, S32, 1, ALWAYS) /* AIBehaviourInstanceAllocate and Release */
 FIELD(team, DIRECT, 0x298, S32, 1, ALWAYS)              /* GameObjectSetRegistryIndex: its entity's side */
 FIELD(transform, DIRECT, 0x29C, S32, 1, ALWAYS)         /* AIInitialize sends it */
