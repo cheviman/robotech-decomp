@@ -50,6 +50,25 @@ sys.path.insert(0, os.path.join(REPO, "tools"))
 import symbols  # noqa: E402
 import decompiled_c  # noqa: E402
 
+# Entries of analysis/disasm/functions.json that are no function: the decompiler leaves them alone and the
+# measure (tools/faithful.py) does not count them. 0x000A85C3 and 0x000C1C85 are tail_jump_alias entries inside
+# EntityAISetSlot and TextEntryScreen_StateMachine; 0x000AEFFE and 0x000DC382 are the jump table and byte table of
+# the function before each (the disassembler took the "mov edi, edi" that pads them for a function's prologue:
+# gap_prologue), whose words and bytes read as code ("in", "add [eax], al").
+NOT_FUNCTIONS = frozenset({0x000A85C3, 0x000C1C85, 0x000AEFFE, 0x000DC382})
+
+JOINED = os.path.join(REPO, "symbols", "joined_pieces.json")
+
+
+def joined_pieces():
+    """{a piece's entry: its owner's}: code the disassembler split off from its owner that runs on the owner's
+    frame (a shared epilogue that pops what the owner pushed), which the decompiler reads as part of the
+    owner (symbols/joined_pieces.json): no function of its own."""
+    if not os.path.exists(JOINED):
+        return {}
+    return {int(join["piece"], 16): int(join["owner"], 16) for join in json.load(open(JOINED, encoding="utf-8"))}
+
+
 # ENTRY_CDECL2(vcObjectFind), ENTRY_CDECL1_VOID(...), ENTRY_CDECL0_FLOAT(...), ENTRY_THISCALL0_VOID(...),
 # ENTRY_REGISTERS_VOID(vcSceneObjectUnlink, g_eax, g_esi, g_ebx)
 ENTRY = re.compile(r"(?m)^ENTRY_([A-Z]+)(\d*)(_VOID|_FLOAT)?\((\w+)(?:,.*)?\)\s*$")

@@ -1,0 +1,3 @@
+[
+ {"owner": "0x00011370", "piece": "0x0001166C", "why": "GameSessionFrame's shared epilogue (cmp [0x1BC410], edi; pop edi; je ret; jmp ScreenshotSave): it pops the EDI that GameSessionFrame pushes as it starts, so it runs on its frame and is no function of its own. The recompiled code keeps it as one (symbols/seed_functions.json); the decompiler reads it as part of GameSessionFrame"}
+]

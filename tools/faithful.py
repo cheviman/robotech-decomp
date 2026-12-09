@@ -228,12 +228,31 @@ def counted(measured, starts):
     return counts
 
 
-def not_in_c(sym, spans):
+def not_in_c(sym, spans, in_c=None):
     """(the game's entries that are not C, the bytes in their ranges and in no function's that is, the bytes
-    of the ones the decompiler writes)."""
+    of the ones the decompiler writes). 'in_c': the entries that are C, the build's (decompiled_functions.json)
+    when None."""
+    game, left, in_c = left_entries(sym, spans, in_c)
+
+    def covered(entries):
+        found = set()
+        for start in entries:
+            found.update(range(start, game[start]))
+        return found
+
+    by_hand = set(hand_functions.hand_functions()[0])
+    decompiled = covered(start for start in game if start in in_c)
+    written = decompiled | covered(start for start in game if start in by_hand)
+    return len(left), len(covered(left) - written), len(decompiled)
+
+
+def left_entries(sym, spans, in_c=None):
+    """({the game's entries: their end}, [the ones in no function of the C and none written by hand], the
+    set of the ones in C)."""
     files = sorted(sym["files"])
     file_starts = [address for address, _, _ in files]
-    in_c = {int(address, 16) for address in json.load(open(DECOMPILED, encoding="utf-8"))}
+    if in_c is None:
+        in_c = {int(address, 16) for address in json.load(open(DECOMPILED, encoding="utf-8"))}
     by_hand = set(hand_functions.hand_functions()[0])
 
     def of_the_game(start):
@@ -243,18 +262,12 @@ def not_in_c(sym, spans):
         return not subject.startswith(("xdk/", "bink/")) \
             and not sym["func"].get(start, "").startswith(("crt_", "xapi_", "Bink", "krnl_"))
 
-    game = {start: end for start, (end, section) in spans.items() if section == ".text" and of_the_game(start)}
-
-    def covered(entries):
-        found = set()
-        for start in entries:
-            found.update(range(start, game[start]))
-        return found
-
-    decompiled = covered(start for start in game if start in in_c)
-    written = decompiled | covered(start for start in game if start in by_hand)
+    game = {start: end for start, (end, section) in spans.items() if section == ".text" and of_the_game(start)
+            and start not in hand_functions.NOT_FUNCTIONS}
+    # a piece read as part of its owner (symbols/joined_pieces.json) is C with it
+    in_c = in_c | {piece for piece, owner in hand_functions.joined_pieces().items() if owner in in_c}
     left = [start for start in game if start not in in_c and start not in by_hand]
-    return len(left), len(covered(left) - written), len(decompiled)
+    return game, left, in_c
 
 
 def measure(path=SOURCE):

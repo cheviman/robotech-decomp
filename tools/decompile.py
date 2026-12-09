@@ -72,7 +72,7 @@ import hand_functions                                                    # noqa:
 import symbols                                                           # noqa: E402
 
 GAME_CODE_END = 0x00147000    # the game's and the engine's code; past it the C runtime and XAPI
-NOT_FUNCTIONS = frozenset({0x000A85C3, 0x000C1C85})  # tail_jump_alias entries inside EntityAISetSlot and TextEntryScreen_StateMachine: no function
+NOT_FUNCTIONS = hand_functions.NOT_FUNCTIONS    # entries that are no function (tools/hand_functions.py)
 REPO = os.path.dirname(TOOLS)
 BUILD_DIR = os.path.join(REPO, "src", "decompiled")
 DECOMPILED_JSON = os.path.join(REPO, "analysis", "decompiled_functions.json")
@@ -169,6 +169,7 @@ def left_alone(sym):
         if name in names:
             found.add(names[name])
     found |= NOT_FUNCTIONS
+    found |= set(hand_functions.joined_pieces())    # (read as part of their owners: disassembler.Program.join)
 
     def subject(address):
         position = bisect.bisect_right(starts, address) - 1
@@ -897,7 +898,7 @@ def analysis_key(for_build, refused):
     for folder in (("console", "x86"), ("core", "decompiler"), ("core", "v60")):
         paths += sorted(glob.glob(os.path.join(tools, *folder, "*.py")))
     paths += [disassembler.XBE, disassembler.ANALYSIS_JSON, disassembler.FUNCTIONS, ICALL_SITES, MANUAL,
-              recompiled.KERNEL_BRIDGE]
+              recompiled.KERNEL_BRIDGE, hand_functions.JOINED]
     paths += sorted(glob.glob(os.path.join(REPO, "src", "game", "**", "*.c"), recursive=True))
     paths += sorted(glob.glob(os.path.join(REPO, "src", "*.c")))
     for path in paths:
