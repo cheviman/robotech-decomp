@@ -221,7 +221,7 @@ FIELD(route_index, DIRECT, 0x278, S32, 1, ALWAYS)       /* AIAssignPath, EntityS
 FIELD(route_cost, DIRECT, 0x27C, F32, 1, ALWAYS)        /* AIAssignPath, PathFindRouteCopyToEntity */
 FIELD(route_found, DIRECT, 0x280, U32, 1, ALWAYS)       /* AIAssignPath, PathFindNodeRoute */
 FIELD(behaviour_instance, DIRECT, 0x284, S32, 1, ALWAYS) /* AIBehaviourInstanceAllocate and Release */
-FIELD(team, DIRECT, 0x298, S32, 1, ALWAYS)              /* GameObjectSetRegistryIndex: its entity's side */
+FIELD(team, DIRECT, 0x298, S32, 1, ALWAYS)              /* EntitySetAI: its entity's side */
 FIELD(transform, DIRECT, 0x29C, S32, 1, ALWAYS)         /* AIInitialize sends it */
 FIELD(start_mode, DIRECT, 0x2A0, S32, 1, ALWAYS)        /* AIInitialize sends it */
 FIELD(role, DIRECT, 0x2A8, S32, 1, ALWAYS)              /* EntityAIInit, EntityAICopy */
@@ -255,11 +255,11 @@ FIELD(number, DIRECT, 0x10, S32, 1, ALWAYS)             /* AIBehaviourCopy (AIRe
 TABLE(TimedEvent, FIXED, 0x001D6A08, 0x20, 1900, NONZERO, 0x1C) /* TimedEventAdd, TimedEventRemove */
 FIELD(sender, DIRECT, 0x00, HANDLE, 1, ALWAYS)          /* TimedEventCopy copies all of them */
 FIELD(target, DIRECT, 0x04, HANDLE, 1, ALWAYS)          /* TimedEventsDeliverDueTo */
-FIELD(due_time, DIRECT, 0x08, U32, 1, ALWAYS)           /* SlotPoolFindReadySlot against TimedEventsTime */
+FIELD(due_time, DIRECT, 0x08, U32, 1, ALWAYS)           /* TimedEventFindFirstDue against TimedEventsTime */
 FIELD(category, DIRECT, 0x0C, U32, 1, ALWAYS)           /* TimedEventRemoveMatching */
 FIELD(delivered, DIRECT, 0x14, U32, 1, ALWAYS)          /* TimedEventDeliver */
 FIELD(row, DIRECT, 0x18, S32, 1, ALWAYS)                /* TimedEventDeliver, TimedEventDeliverNow */
-FIELD(kind, 0x10, 0x00, U32, 1, ALWAYS)                 /* its EventData, EntryPoolClearEntry clears it whole: AIOnEvent */
+FIELD(kind, 0x10, 0x00, U32, 1, ALWAYS)                 /* its EventData, EventDataClear clears it whole: AIOnEvent */
 FIELD(value, 0x10, 0x14, U32, 1, ALWAYS)                /* AIOnEvent: the state, or the noticed object's handle */
 FIELD(rule, 0x10, 0x18, S32, 1, ALWAYS)                 /* AIOnEvent: the rule's place in the state */
 
@@ -306,21 +306,21 @@ FIELD(cheat_target_time, DIRECT, 0x408, U32, 1, ALWAYS) /* Player_Update */
 OBJECTS(Entity, 2, 0x268, 0)
 TYPES(0, 64)
 FIELD(flags, DIRECT, 0x004, FLAGS, 1, ALWAYS)           /* EntityUpdate: the triggers 4 and 8, the special action 0x20 */
-FIELD(position, DIRECT, 0x008, F32, 3, ALWAYS)          /* EntityStart's; GameObjectGetTransform, AIInitialize */
+FIELD(position, DIRECT, 0x008, F32, 3, ALWAYS)          /* EntityStart's; EntityGetTransform, AIInitialize */
 FIELD(velocity, DIRECT, 0x014, F32, 3, ALWAYS)          /* EntityUpdate (launch_speed), MissileLeaveTube */
 FIELD(control_forward, DIRECT, 0x020, F32, 1, ALWAYS)   /* EntityControlForce */
 FIELD(control_sideways, DIRECT, 0x024, F32, 1, ALWAYS)  /* EntityControlForce */
 FIELD(control_jetpack, DIRECT, 0x028, F32, 1, ALWAYS)   /* EntityControlForce */
 FIELD(control_boost, DIRECT, 0x02C, F32, 1, ALWAYS)     /* EntityControlForce, EntityRecharge */
-FIELD(orientation, DIRECT, 0x030, F32, 9, ALWAYS)       /* MatrixSetEulerAngles' matrix; GameObjectCopyMatrix */
-FIELD(pitch_speed, DIRECT, 0x054, F32, 1, ALWAYS)       /* GameObjectUpdateAimTurn */
-FIELD(yaw_speed, DIRECT, 0x058, F32, 1, ALWAYS)         /* GameObjectUpdateAimTurn */
-FIELD(roll_speed, DIRECT, 0x05C, F32, 1, ALWAYS)        /* GameObjectUpdateRollTurn */
-FIELD(turn, DIRECT, 0x060, F32, 1, ALWAYS)              /* GameObjectUpdateAimTurn */
-FIELD(control_pitch, DIRECT, 0x064, F32, 1, ALWAYS)     /* GameObjectUpdateAimTurn */
-FIELD(control_roll, DIRECT, 0x068, F32, 1, ALWAYS)      /* GameObjectUpdateRollTurn */
-FIELD(roll_angle, DIRECT, 0x06C, F32, 1, ALWAYS)        /* GameObjectUpdateRollTurn */
-FIELD(roll_target, DIRECT, 0x070, F32, 1, ALWAYS)       /* GameObjectUpdateRollTurn */
+FIELD(orientation, DIRECT, 0x030, F32, 9, ALWAYS)       /* MatrixSetEulerAngles' matrix; EntityCopyOrientation */
+FIELD(pitch_speed, DIRECT, 0x054, F32, 1, ALWAYS)       /* VeritechComputeFighterTurnAcceleration */
+FIELD(yaw_speed, DIRECT, 0x058, F32, 1, ALWAYS)         /* VeritechComputeFighterTurnAcceleration */
+FIELD(roll_speed, DIRECT, 0x05C, F32, 1, ALWAYS)        /* EntityComputeRollAcceleration */
+FIELD(turn, DIRECT, 0x060, F32, 1, ALWAYS)              /* VeritechComputeFighterTurnAcceleration */
+FIELD(control_pitch, DIRECT, 0x064, F32, 1, ALWAYS)     /* VeritechComputeFighterTurnAcceleration */
+FIELD(control_roll, DIRECT, 0x068, F32, 1, ALWAYS)      /* EntityComputeRollAcceleration */
+FIELD(roll_angle, DIRECT, 0x06C, F32, 1, ALWAYS)        /* EntityComputeRollAcceleration */
+FIELD(roll_target, DIRECT, 0x070, F32, 1, ALWAYS)       /* EntityComputeRollAcceleration */
 FIELD(knock_back_count, DIRECT, 0x074, S32, 1, ALWAYS)  /* EntityUpdate counts it down */
 FIELD(knock_back, DIRECT, 0x078, F32, 3, ALWAYS)        /* EntityUpdate halves it */
 FIELD(motion_flags, DIRECT, 0x084, FLAGS, 1, ALWAYS)    /* the types' movement; VeritechEnterBattloid */
@@ -346,7 +346,7 @@ FIELD(target_hold_end, DIRECT, 0x1D0, U32, 1, ALWAYS)   /* EntitySetTimedField, 
 FIELD(retarget_time, DIRECT, 0x1D4, U32, 1, ALWAYS)     /* EntitySetTimedField, EntityDelayTimer; nothing sets it at first, and both read it */
 FIELD(targeted_time, DIRECT, 0x1D8, U32, 1, ALWAYS)     /* EntitySetTarget */
 FIELD(incoming_missiles, DIRECT, 0x1DC, HANDLE, 4, ALWAYS) /* Missile_DestroySceneObject, EntityAddIncomingMissile */
-FIELD(incoming_since, DIRECT, 0x1EC, U32, 4, ALWAYS)    /* the same; GameObjectResolveTarget */
+FIELD(incoming_since, DIRECT, 0x1EC, U32, 4, ALWAYS)    /* the same; FemalePowerArmorUpdateTarget */
 FIELD(launch_speed, DIRECT, 0x260, F32, 1, ALWAYS)      /* EntityUpdate */
 FIELD(missile_volley, DIRECT, 0x264, S32, 1, ALWAYS)    /* VeritechInitialize, VeritechSetPack */
 
