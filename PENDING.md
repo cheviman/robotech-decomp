@@ -572,6 +572,9 @@ functions left after it by the audit's count, on the branch that did it:
   their entries now); and `StorageDeviceReadSaveGame` (the port's fix takes its entry's place for the decompiled
   callers too): 42 functions. The decompiled C calls `NAME_port` for every function with a fix in
   `src/port_fixes.c`, so a fix is on every call.
+  By that branch's own check, before the merge, the fourteen scenarios start 37 of the 42 (by round 2's lists) and
+  `levels/m1001` runs `VehicleControlForce`; run by none of those: `AIConditionAssignedTargetInBattleRange`,
+  `StorageDeviceMount`, `StorageDevicesApplyChanges` and `VF1SXFighterUpdate`. Not counted again with the 53 levels.
 
 Checked, on one build with both and the rest of the day's branches, the C written once for all (9-12-2026):
 `tools/check_c_structure.py` at 0 problems in the 4,572; the fourteen scenarios once each, every picture, the state
