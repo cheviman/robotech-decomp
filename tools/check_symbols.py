@@ -158,8 +158,9 @@ def main():
             tell("param %s %s is a handle of a %s, which symbols.txt does not declare" % (function, register, struct))
     for name, st in sorted(sym["structs"].items()):
         for f in st["fields"]:
-            if f.get("handle") and (f["handle"] not in declared or f["type"] != "u32"):
-                tell("%s.%s is a handle of a %s: %s" % (name, f["name"], f["handle"], "a u32 is" if f["type"] != "u32"
+            if f.get("handle") and (f["handle"] not in declared or not re.match(r"^u32(\[\d+\])?$", f["type"])):
+                tell("%s.%s is a handle of a %s: %s" % (name, f["name"], f["handle"],
+                                                        "a u32 or u32[N] is" if not re.match(r"^u32(\[\d+\])?$", f["type"])
                                                         else "symbols.txt does not declare it"))
     for v in sym["vars"].values():
         if v.get("handle") and (v["handle"] not in declared or not re.match(r"^u32(\[\d+\])?$", v["type"])):

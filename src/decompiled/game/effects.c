@@ -300,7 +300,7 @@ void EffectFamilyShutdown(void)
    object with it. */
 void EffectCreateInstance(uint32_t type, uint32_t parent, uint32_t node, uint32_t scale, uint32_t position, uint32_t matrix, uint32_t box, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, family = 0, ignored = 0, start_data = 0, start_data_size = 0, type_2 = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, family = 0, ignored = 0, matrix3x3 = 0, start_data = 0, start_data_size = 0, type_2 = 0, vector3 = 0, x = 0, xy = 0, xz = 0, y = 0, yx = 0, yy = 0, yz = 0, z = 0, zx = 0, zy = 0, zz = 0;
 	uint32_t saved_box = 0, saved_matrix = 0, saved_position = 0, saved_node = 0, saved_parent = 0, saved_type = 0;
 
 	g_esp = g_esp - 0x54u;
@@ -312,10 +312,10 @@ void EffectCreateInstance(uint32_t type, uint32_t parent, uint32_t node, uint32_
 	saved_box = box;
 	x86_rep_stos32(g_esp, 0u, 0x15u);
 	MEM32(g_esp + 0x4Cu) = saved_parent;
-	eax = saved_position;
+	vector3 = saved_position;
 	MEM32(g_esp + 0x50u) = saved_node;
 	MEM32(g_esp + 0x30u) = scale;
-	if (eax == 0u)
+	if (vector3 == 0u)
 	{
 		MEM32(g_esp) = 0u;
 		MEM32(g_esp + 4u) = 0u;
@@ -323,15 +323,15 @@ void EffectCreateInstance(uint32_t type, uint32_t parent, uint32_t node, uint32_
 	}
 	else
 	{
-		ecx = MEM32(eax);
-		edx = MEM32(eax + 4u);
-		eax = MEM32(eax + 8u);
-		MEM32(g_esp) = ecx;
-		MEM32(g_esp + 4u) = edx;
-		MEM32(g_esp + 8u) = eax;
+		x = Vector3_x_BITS(vector3);
+		y = Vector3_y_BITS(vector3);
+		z = Vector3_z_BITS(vector3);
+		MEM32(g_esp) = x;
+		MEM32(g_esp + 4u) = y;
+		MEM32(g_esp + 8u) = z;
 	}
-	eax = saved_matrix;
-	if (eax == 0u)
+	matrix3x3 = saved_matrix;
+	if (matrix3x3 == 0u)
 	{
 		MEM32(g_esp + 0xCu) = 0x3F800000u;
 		MEM32(g_esp + 0x10u) = 0u;
@@ -345,23 +345,23 @@ void EffectCreateInstance(uint32_t type, uint32_t parent, uint32_t node, uint32_
 	}
 	else
 	{
-		edx = MEM32(eax + 4u);
-		MEM32(g_esp + 0xCu) = MEM32(eax);
-		ecx = MEM32(eax + 8u);
-		MEM32(g_esp + 0x10u) = edx;
-		edx = MEM32(eax + 0xCu);
-		MEM32(g_esp + 0x14u) = ecx;
-		ecx = MEM32(eax + 0x10u);
-		MEM32(g_esp + 0x18u) = edx;
-		edx = MEM32(eax + 0x14u);
-		MEM32(g_esp + 0x1Cu) = ecx;
-		ecx = MEM32(eax + 0x18u);
-		MEM32(g_esp + 0x20u) = edx;
-		edx = MEM32(eax + 0x1Cu);
-		eax = MEM32(eax + 0x20u);
-		MEM32(g_esp + 0x24u) = ecx;
-		MEM32(g_esp + 0x28u) = edx;
-		MEM32(g_esp + 0x2Cu) = eax;
+		xy = Matrix3x3_xy_BITS(matrix3x3);
+		MEM32(g_esp + 0xCu) = Matrix3x3_xx_BITS(matrix3x3);
+		xz = Matrix3x3_xz_BITS(matrix3x3);
+		MEM32(g_esp + 0x10u) = xy;
+		yx = Matrix3x3_yx_BITS(matrix3x3);
+		MEM32(g_esp + 0x14u) = xz;
+		yy = Matrix3x3_yy_BITS(matrix3x3);
+		MEM32(g_esp + 0x18u) = yx;
+		yz = Matrix3x3_yz_BITS(matrix3x3);
+		MEM32(g_esp + 0x1Cu) = yy;
+		zx = Matrix3x3_zx_BITS(matrix3x3);
+		MEM32(g_esp + 0x20u) = yz;
+		zy = Matrix3x3_zy_BITS(matrix3x3);
+		zz = Matrix3x3_zz_BITS(matrix3x3);
+		MEM32(g_esp + 0x24u) = zx;
+		MEM32(g_esp + 0x28u) = zy;
+		MEM32(g_esp + 0x2Cu) = zz;
 	}
 	eax = saved_box;
 	if (eax == 0u)
@@ -1244,7 +1244,7 @@ uint32_t ThrownObjectEffect_Shutdown(void)
    angles; after 1000 ms destroys the effect. */
 void ThrownObjectEffectMove(uint32_t entry, uint32_t effect_handle, uint32_t effect, uint32_t time)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, out = 0, pitch = 0, position = 0, roll = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, out = 0, parent = 0, pitch = 0, position = 0, roll = 0, scale = 0, thrown_object_effect = 0, thrown_object_effect_2 = 0;
 	uint32_t stack_1C = 0, stack = 0, stack_1FFFF4 = 0, stack_1FFFF8 = 0, saved_entry = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
 
@@ -1253,22 +1253,22 @@ void ThrownObjectEffectMove(uint32_t entry, uint32_t effect_handle, uint32_t eff
 	stack_1FFFF8 = effect;
 	stack_1FFFF4 = time;
 	ecx = stack_1FFFF4;
-	esi = stack_1FFFF8;
-	stack_1C = esi;
-	if (ecx - MEM32(esi + 0x4Cu) >= 0x3E8u)
+	thrown_object_effect_2 = stack_1FFFF8;
+	stack_1C = thrown_object_effect_2;
+	if (ecx - Effect_time(thrown_object_effect_2) >= 0x3E8u)
 	{
 		handle = effect_handle;
 		GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
 		g_esp = g_esp + 0x18u;
 		return;
 	}
-	eax = MEM32(esi + 0x5Cu);
-	MEM32(g_esp) = MEM32(esi + 0x58u);
-	edx = MEM32(esi + 0x60u);
+	eax = ThrownObjectEffect_direction_BITS(thrown_object_effect_2)[1];
+	MEM32(g_esp) = ThrownObjectEffect_direction_BITS(thrown_object_effect_2)[0];
+	edx = ThrownObjectEffect_direction_BITS(thrown_object_effect_2)[2];
 	MEM32(g_esp + 4u) = eax;
-	eax = MEM32(esi + 0x30u);
+	scale = Effect_scale_BITS(thrown_object_effect_2);
 	MEM32(g_esp + 8u) = edx;
-	stack_1FFFF8 = eax;
+	stack_1FFFF8 = scale;
 	stack = g_esp;
 	stack_1FFFF4 = g_esp;
 	ebx = stack;
@@ -1278,7 +1278,7 @@ void ThrownObjectEffectMove(uint32_t entry, uint32_t effect_handle, uint32_t eff
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFF8));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
-	ecx -= MEM32(esi + 0x4Cu);
+	ecx -= Effect_time(thrown_object_effect_2);
 	stack_1FFFF8 = ecx;
 	f0 = (double)(int32_t)stack_1FFFF8;
 	if ((int32_t)ecx < 0)
@@ -1287,18 +1287,18 @@ void ThrownObjectEffectMove(uint32_t entry, uint32_t effect_handle, uint32_t eff
 	stack_1FFFF8 = float_to_bits((float)x87_round(f0 * 0.001f));
 	stack_1FFFF4 = g_esp + 0xCu;
 	ebx = stack;
-	ecx = stack_1C;
+	thrown_object_effect = stack_1C;
 	eax = stack_1FFFF4;
 	t2 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1FFFF8));
-	t3 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFF8)) + FLOAT_AT(ecx));
-	t4 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFF8)) + FLOAT_AT(ecx + 4u));
-	MEMF(eax + 8u) = (float)x87_round(t2 + FLOAT_AT(ecx + 8u));
+	t3 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFF8)) + (double)Effect_position(thrown_object_effect)[0]);
+	t4 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFF8)) + (double)Effect_position(thrown_object_effect)[1]);
+	MEMF(eax + 8u) = (float)x87_round(t2 + (double)Effect_position(thrown_object_effect)[2]);
 	MEMF(eax) = (float)t3;
 	MEMF(eax + 4u) = (float)t4;
 	f0_2 = LevelGravityGet();
 	if (f0_2 != 0.0f)
 	{
-		stack = esi + 0x70u;
+		stack = thrown_object_effect_2 + 0x70u;
 		stack_1FFFF8 = float_to_bits((float)x87_round(x87_float(stack_1FFFF8) * x87_float(stack_1FFFF8)));
 		stack_1C = g_esp + 0xCu;
 		stack_1FFFF4 = g_esp + 0xCu;
@@ -1312,18 +1312,18 @@ void ThrownObjectEffectMove(uint32_t entry, uint32_t effect_handle, uint32_t eff
 		MEMF(eax) = (float)t6;
 		MEMF(eax + 4u) = (float)t7;
 	}
-	if (MEM32(esi + 0x50u) != 0u)
+	if (Effect_parent(thrown_object_effect_2) != 0u)
 	{
-		roll = MEM32(esi + 0x6Cu);
-		pitch = MEM32(esi + 0x68u);
-		heading = MEM32(esi + 0x64u);
-		edi = esi + 0xCu;
+		roll = ThrownObjectEffect_angles_BITS(thrown_object_effect_2)[2];
+		pitch = ThrownObjectEffect_angles_BITS(thrown_object_effect_2)[1];
+		heading = ThrownObjectEffect_angles_BITS(thrown_object_effect_2)[0];
+		edi = thrown_object_effect_2 + 0xCu;
 		out = edi;
 		MatrixSetEulerAngles(out, heading, pitch, roll);
 		position = g_esp + 0xCu;
 		matrix = edi;
-		handle = MEM32(esi + 0x50u);
-		SceneObjectSetTransform(handle, matrix, position);
+		parent = Effect_parent(thrown_object_effect_2);
+		SceneObjectSetTransform(parent, matrix, position);
 	}
 	MEM32(saved_entry + 0x18u) = 0x14u;
 	g_esp = g_esp + 0x18u;
@@ -10577,24 +10577,24 @@ void ChunksEffectReleasePieces(uint32_t effect)
    is left. */
 uint32_t ChunksEffectUpdate(uint32_t entry, uint32_t effect, uint32_t time)
 {
-	uint32_t a = 0, b = 0, clear = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, out = 0, pitch = 0, position = 0, roll = 0, set = 0;
+	uint32_t a = 0, b = 0, chunks_effect = 0, clear = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, out = 0, pieces_thrown = 0, pieces_thrown_2 = 0, pieces_thrown_3 = 0, pitch = 0, position = 0, roll = 0, set = 0;
 	uint32_t stack = 0, stack_8C = 0, saved_time = 0, saved_entry = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
 
 	g_esp = g_esp - 0x84u;
 	saved_entry = entry;
 	saved_time = time;
-	edi = effect;
-	ecx = MEM32(edi + 0xD58u);
+	chunks_effect = effect;
+	pieces_thrown = ChunksEffect_pieces_thrown(chunks_effect);
 	eax = 0u;
 	MEM32(g_esp + 0x24u) = 0u;
-	if ((int32_t)ecx <= 0)
+	if ((int32_t)pieces_thrown <= 0)
 	{
-		eax = MEM32(edi + 0xD58u);
-		if (eax == 0u)
+		pieces_thrown_2 = ChunksEffect_pieces_thrown(chunks_effect);
+		if (pieces_thrown_2 == 0u)
 			MEM32(saved_entry + 8u) = 0u;
 		g_esp = g_esp + 0x84u;
-		return eax;
+		return pieces_thrown_2;
 	}
 	MEM32(g_esp + 0x30u) = g_esp;
 	MEM32(g_esp + 0x2Cu) = g_esp;
@@ -10603,11 +10603,11 @@ uint32_t ChunksEffectUpdate(uint32_t entry, uint32_t effect, uint32_t time)
 	do
 	{
 		ecx = eax;
-		if ((int32_t)MEM32(edi + 0xD60u) <= (int32_t)eax)
+		if (ChunksEffect_piece_count(chunks_effect) <= (int32_t)eax)
 			ebp = 0xFFFFFFFFu;
 		else
 		{
-			eax = eax * 0x68u + edi + 0x8Cu;
+			eax = eax * 0x68u + chunks_effect + 0x8Cu;
 			for (;;)
 			{
 				if (MEM32(eax) == 0u)
@@ -10617,7 +10617,7 @@ uint32_t ChunksEffectUpdate(uint32_t entry, uint32_t effect, uint32_t time)
 				}
 				eax += 0x68u;
 				ecx++;
-				if ((int32_t)MEM32(edi + 0xD60u) <= (int32_t)ecx)
+				if (ChunksEffect_piece_count(chunks_effect) <= (int32_t)ecx)
 				{
 					ebp = 0xFFFFFFFFu;
 					break;
@@ -10625,8 +10625,8 @@ uint32_t ChunksEffectUpdate(uint32_t entry, uint32_t effect, uint32_t time)
 			}
 		}
 		eax = ebp * 0x68u;
-		esi = eax + edi + 0x58u;
-		MEM32(g_esp) = MEM32(eax + edi + 0x70u);
+		esi = eax + chunks_effect + 0x58u;
+		MEM32(g_esp) = MEM32(eax + chunks_effect + 0x70u);
 		MEM32(g_esp + 4u) = MEM32(esi + 0x24u);
 		MEM32(g_esp + 8u) = MEM32(esi + 0x30u);
 		MEM32(g_esp + 0x34u) = MEM32(esi + 0x5Cu);
@@ -10712,21 +10712,21 @@ uint32_t ChunksEffectUpdate(uint32_t entry, uint32_t effect, uint32_t time)
 				ignored_2 = g_ecx;
 				ignored_3 = g_edx;
 				MEM32(esi + 0x34u) = 1u;
-				eax = MEM32(edi + 0xD58u) - 1u;
-				MEM32(edi + 0xD5Cu) = MEM32(edi + 0xD5Cu) + 1u;
-				MEM32(edi + 0xD58u) = eax;
+				eax = ChunksEffect_pieces_thrown(chunks_effect) - 1u;
+				ChunksEffect_pieces_free(chunks_effect)++;
+				ChunksEffect_pieces_thrown(chunks_effect) = eax;
 			}
 		}
-		edx = MEM32(edi + 0xD58u);
+		pieces_thrown_3 = ChunksEffect_pieces_thrown(chunks_effect);
 		eax = ebp + 1u;
 		ecx = MEM32(g_esp + 0x24u) + 1u;
 		MEM32(g_esp + 0x24u) = ecx;
-	} while ((int32_t)ecx < (int32_t)edx);
-	eax = MEM32(edi + 0xD58u);
-	if (eax == 0u)
+	} while ((int32_t)ecx < (int32_t)pieces_thrown_3);
+	pieces_thrown_2 = ChunksEffect_pieces_thrown(chunks_effect);
+	if (pieces_thrown_2 == 0u)
 		MEM32(saved_entry + 8u) = 0u;
 	g_esp = g_esp + 0x84u;
-	return eax;
+	return pieces_thrown_2;
 }
 
 /* Starts a chunks effect: copies its EffectStart and time and asks for state 0, whose timer throws the

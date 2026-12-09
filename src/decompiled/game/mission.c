@@ -1243,21 +1243,21 @@ uint32_t ObjectiveGetEntry(uint32_t objective_index)
    calls MissionMessageShow(text_number, 0x1770, 0, arg5, arg6) when show_message is set. */
 void ObjectiveEntrySet(uint32_t objective_index, uint32_t text_number, uint32_t detail_text, uint32_t show_message, uint32_t required, uint32_t sound, uint32_t sound_name)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, portrait = 0, show_time = 0, sound_name_2 = 0, text = 0, urgent = 0;
+	uint32_t ecx = 0, edx = 0, objective = 0, portrait = 0, show_time = 0, sound_name_2 = 0, text = 0, urgent = 0;
 
-	eax = objective_index * 3u;
-	ecx = MEM32(eax * 8u + Objectives_VA);
-	eax = eax * 8u + Objectives_VA;
+	objective = objective_index * 3u;
+	ecx = MEM32(objective * 8u + Objectives_VA);
+	objective = objective * 8u + Objectives_VA;
 	edx = 0u;
 	if (ecx == 0u)
 		ObjectiveCount = ObjectiveCount + 1u;
 	ecx = text_number;
-	MEM32(eax + 8u) = detail_text;
-	MEM32(eax + 0x14u) = required;
-	MEM32(eax) = 1u;
-	MEM32(eax + 4u) = ecx;
-	MEM32(eax + 0xCu) = edx;
-	MEM32(eax + 0x10u) = edx;
+	MEM32(objective + 8u) = detail_text;
+	MEM32(objective + 0x14u) = required;
+	MEM32(objective) = 1u;
+	MEM32(objective + 4u) = ecx;
+	MEM32(objective + 0xCu) = edx;
+	MEM32(objective + 0x10u) = edx;
 	if (show_message != edx)
 	{
 		sound_name_2 = sound_name;
@@ -1273,22 +1273,20 @@ void ObjectiveEntrySet(uint32_t objective_index, uint32_t text_number, uint32_t 
    reports 1 through *p_eax; otherwise reports 0. */
 void ObjectiveEntrySetOnce(uint32_t objective_index, uint32_t result, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t eax = 0;
+	uint32_t objective = 0;
 
-	eax = objective_index * 3u;
-	*p_ecx = MEM32(eax * 8u + Objective_has_result_VA(Objectives_VA));
-	eax = eax * 8u + Objectives_VA;
+	objective = objective_index * 3u;
+	*p_ecx = MEM32(objective * 8u + Objective_has_result_VA(Objectives_VA));
+	objective = objective * 8u + Objectives_VA;
 	if (*p_ecx == 0u)
 	{
 		*p_ecx = result;
-		MEM32(eax + 0x10u) = *p_ecx;
-		MEM32(eax + 0xCu) = 1u;
-		eax = 1u;
-		*p_eax = eax;
+		MEM32(objective + 0x10u) = *p_ecx;
+		MEM32(objective + 0xCu) = 1u;
+		*p_eax = 1u;
 		return;
 	}
-	eax = 0u;
-	*p_eax = eax;
+	*p_eax = 0u;
 }
 
 /* Stores the objective id objective_index at 0x1E6804, the three-dword vector at target_position into
@@ -2496,26 +2494,26 @@ uint32_t MissionLogReadPad(uint32_t esi)
    ScreenAddElement. */
 void MissionMenuScrollBarCreate(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t screen_handle)
 {
-	uint32_t eax_2 = 0, ebp = 0, ecx = 0, edi = 0, element = 0, element_2 = 0, element_handle = 0, family = 0, from = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, screen = 0, screen_2 = 0, size = 0, start = 0, start_data = 0, start_data_size = 0, to = 0, type = 0;
+	uint32_t eax_2 = 0, ebp = 0, ecx = 0, edi = 0, element = 0, element_handle = 0, family = 0, from = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, screen = 0, scroll_label = 0, size = 0, start = 0, start_data = 0, start_data_size = 0, to = 0, type = 0;
 
 	ebp = screen_handle;
 	start = eax;
-	screen_2 = ebp;
+	screen = ebp;
 	g_esp = g_esp - 0x1Cu;
-	ScreenInitialize(edx, screen_2, start);
+	ScreenInitialize(edx, screen, start);
 	x86_rep_stos32(g_esp, 0u, 7u);
 	edi = esi + 0x14Cu;
 	from = esi;
 	to = edi;
-	MEM32(esi + 0x12Cu) = 0u;
-	MEM32(esi + 0x130u) = 0u;
-	MEM32(esi + 0x138u) = 0u;
-	MEM32(esi + 0x13Cu) = 0u;
-	MEM32(esi + 0x140u) = 0u;
-	MEM32(esi + 0x144u) = 0u;
-	MEM32(esi + 0x134u) = 1u;
-	MEM32(esi + 0x124u) = 1u;
-	MEM32(esi + 0x128u) = 1u;
+	ChapterSwitchScreen_scroll_left(esi) = 0u;
+	ChapterSwitchScreen_scroll_right(esi) = 0u;
+	ChapterSwitchScreen_left_trigger(esi) = 0u;
+	ChapterSwitchScreen_right_trigger(esi) = 0u;
+	ChapterSwitchScreen_step_time(esi) = 0u;
+	ChapterSwitchScreen_hold_time(esi) = 0u;
+	ChapterSwitchScreen_buttons_shown(esi) = 1u;
+	ChapterSwitchScreen_left_arrow(esi) = 1u;
+	ChapterSwitchScreen_right_arrow(esi) = 1u;
 	MEM32(g_esp + 0x18u) = 1u;
 	MEM32(g_esp + 0x10u) = 0u;
 	MEM32(g_esp + 0x14u) = ebp;
@@ -2539,18 +2537,18 @@ void MissionMenuScrollBarCreate(uint32_t eax, uint32_t edx, uint32_t esi, uint32
 	MEM32(g_esp + 8u) = eax_2 - 0x83u;
 	MEM32(g_esp + 0xCu) = edi + 0x10u;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x148u) = eax_2;
+	ChapterSwitchScreen_scroll_label(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		size = 0x41800000u;
 		element_handle = eax_2;
 		TextLabelElementSetSize(element_handle, size);
-		element = MEM32(esi + 0x148u);
-		screen_2 = ebp;
-		ScreenAddElement(screen_2, element, &ignored, &ignored_3);
-		screen = MEM32(esi + 0x148u);
-		element_2 = ebp;
-		ScreenElementSendSelect(element_2, screen, &ignored, &ignored_3, &esi);
+		scroll_label = ChapterSwitchScreen_scroll_label(esi);
+		screen = ebp;
+		ScreenAddElement(screen, scroll_label, &ignored, &ignored_3);
+		scroll_label = ChapterSwitchScreen_scroll_label(esi);
+		element = ebp;
+		ScreenElementSendSelect(element, scroll_label, &ignored, &ignored_3, &esi);
 	}
 	g_esp = g_esp + 0x1Cu;
 }

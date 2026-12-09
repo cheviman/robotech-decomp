@@ -32,6 +32,8 @@ The handles' kinds are kept in the typing's state under keys of their own, ("han
 core never takes one for a pointer: pointers.access() has no structure by that name to look up, and no
 writer sees them.
 """
+import re
+
 from decompiler import pointers
 from v60 import ir
 
@@ -87,8 +89,13 @@ def field_walk(sym, pick):
             for field in sym["structs"][at]["fields"]:
                 offset = start + field["offset"]
                 value = pick(field)
-                if value is not None and offset < size:
-                    found.setdefault((owner, offset), value)
+                if value is not None:
+                    # (a field TYPE[N] says it of each of its N elements: the handles of Entity.lock_targets)
+                    kind, count = symbols.field_shape(field) if field.get("embed") is None else (None, None)
+                    for number in range(count if count and count > 0 else 1):
+                        place = offset + number * symbols.WIDTHS.get(kind, 4)
+                        if place < size:
+                            found.setdefault((owner, place), value)
                 if field.get("embed") and depth < 8:
                     kind, count = symbols.field_shape(field)
                     one = sym["structs"].get(kind, {}).get("size", 0)
@@ -129,7 +136,7 @@ class Values:
                     self.params += 1
         # a field that holds a handle, through a typed pointer: {(struct, offset): STRUCT}
         self.fields = field_walk(sym, lambda field: field.get("handle") if field.get("handle") in declared
-                                 and field["type"] == "u32" else None)
+                                 and re.match(r"^u32(\[\d+\])?$", field["type"]) else None)
         # a variable that holds a handle (each element of a u32[N]): {address: STRUCT}
         self.variables = {}
         for address, var in sym["vars"].items():

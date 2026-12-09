@@ -148,7 +148,7 @@ uint32_t gcLevel_GetSize(void)
    (GameplayLevelOn 0), sets flags of the named scene object. Hands back 1. */
 uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_t file, uint32_t version, uint32_t level_record)
 {
-	uint32_t angle_delta = 0, bounds_levels = 0, bounds_max = 0, bounds_min = 0, buffer = 0, bytes = 0, check = 0, collidable = 0, color = 0, color_2 = 0, count = 0, destination = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi_2 = 0, edx_2 = 0, esi = 0, file_2 = 0, fog_end = 0, fog_start = 0, gravity = 0, handle = 0, hit_levels = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, level_object = 0, name = 0, name_2 = 0, object_handle = 0, placed_handle = 0, position = 0, root_handle = 0, source = 0, stat_index = 0, string = 0, substring = 0, sum = 0, to = 0, type = 0, visible = 0, world_size = 0;
+	uint32_t angle_delta = 0, bounds_levels = 0, bounds_max = 0, bounds_min = 0, buffer = 0, bytes = 0, check = 0, collidable = 0, color = 0, color_2 = 0, count = 0, destination = 0, eax = 0, ebx = 0, ecx = 0, edi_2 = 0, edx_2 = 0, esi = 0, file_2 = 0, fog_end = 0, fog_start = 0, gc_level = 0, gravity = 0, handle = 0, hit_levels = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, level_object = 0, name = 0, name_2 = 0, object_handle = 0, position = 0, root_handle = 0, root_objects = 0, source = 0, stat_index = 0, string = 0, substring = 0, sum = 0, to = 0, type = 0, visible = 0, world_size = 0;
 	uint32_t stack_B0 = 0, stack_B4 = 0, stack_C8 = 0, stack_CC = 0, stack_D0 = 0, saved_level_record = 0, saved_version = 0, saved_file = 0, saved_level_handle = 0;
 	uint32_t t4 = 0, t5 = 0;
 	double t1 = 0, t2 = 0, t3 = 0;
@@ -180,8 +180,8 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_
 	edi_2 = saved_version;
 	if (edi_2 <= 3u)
 	{
-		ebp = saved_level_record;
-		MEM32(ebp + 4u) = esi;
+		gc_level = saved_level_record;
+		gcLevel_file_object(gc_level) = esi;
 		esi = saved_file;
 	}
 	else
@@ -189,8 +189,8 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_
 		esi = saved_file;
 		file_2 = esi;
 		eax = x86_call(vcObjectLoad_entry, 0x00027413u, 1, file_2);
-		ebp = saved_level_record;
-		MEM32(ebp + 4u) = eax;
+		gc_level = saved_level_record;
+		gcLevel_file_object(gc_level) = eax;
 	}
 	ebx = saved_level_handle;
 	handle = ebx;
@@ -198,7 +198,7 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_
 	name = eax;
 	vcObjectGetOrCreateByName(name);
 	count = 4u;
-	to = ebp + 0x58u;
+	to = gc_level + 0x58u;
 	file_2 = esi;
 	x86_call(vcFileReadU32s_entry, 0x00027452u, 3, file_2, to, count);
 	ignored = g_eax;
@@ -206,7 +206,7 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_
 	if (edi_2 >= 6u)
 	{
 		count = 4u;
-		to = ebp + 0x68u;
+		to = gc_level + 0x68u;
 		file_2 = esi;
 		x86_call(vcFileReadU32s_entry, 0x00027466u, 3, file_2, to, count);
 		ignored = g_eax;
@@ -215,41 +215,41 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_
 	if (edi_2 >= 8u)
 	{
 		count = 4u;
-		to = ebp + 0x78u;
+		to = gc_level + 0x78u;
 		file_2 = esi;
 		x86_call(vcFileReadU32s_entry, 0x0002747Au, 3, file_2, to, count);
 		ignored = g_eax;
 		ignored_3 = g_edx;
 	}
-	to = ebp + 0x28u;
+	to = gc_level + 0x28u;
 	file_2 = esi;
 	x86_call(vcFileReadU32_entry, 0x00027487u, 2, file_2, to);
 	ignored_3 = g_edx;
-	to = ebp + 0x2Cu;
+	to = gc_level + 0x2Cu;
 	file_2 = esi;
 	x86_call(vcFileReadU32_entry, 0x00027491u, 2, file_2, to);
 	ignored_3 = g_edx;
-	to = ebp + 0x30u;
+	to = gc_level + 0x30u;
 	file_2 = esi;
 	x86_call(vcFileReadU32_entry, 0x0002749Bu, 2, file_2, to);
 	ignored_3 = g_edx;
-	to = ebp + 0x34u;
+	to = gc_level + 0x34u;
 	file_2 = esi;
 	x86_call(vcFileReadU32_entry, 0x000274A5u, 2, file_2, to);
 	ignored_3 = g_edx;
-	to = ebp + 0x38u;
+	to = gc_level + 0x38u;
 	file_2 = esi;
 	x86_call(vcFileReadU32_entry, 0x000274AFu, 2, file_2, to);
 	ignored_3 = g_edx;
 	count = 1u;
-	buffer = ebp + 8u;
+	buffer = gc_level + 8u;
 	file_2 = esi;
 	FileReadTriples(file_2, buffer, count, &ignored, &ignored_3);
 	count = 1u;
-	buffer = ebp + 0x18u;
+	buffer = gc_level + 0x18u;
 	file_2 = esi;
 	FileReadTriples(file_2, buffer, count, &ignored, &ignored_3);
-	to = ebp + 0x14u;
+	to = gc_level + 0x14u;
 	file_2 = esi;
 	x86_call(vcFileReadU32_entry, 0x000274D4u, 2, file_2, to);
 	edx_2 = g_edx;
@@ -327,21 +327,21 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_
 		SceneTreesRebuild(world_size, bounds_levels, hit_levels);
 		if (edi_2 > 1u)
 		{
-			to = ebp + 0x24u;
+			to = gc_level + 0x24u;
 			file_2 = esi;
 			x86_call(vcFileReadU32_entry, 0x0002766Au, 2, file_2, to);
 			edx_2 = g_edx;
 		}
 		if (edi_2 > 2u)
 		{
-			to = ebp + 0x88u;
+			to = gc_level + 0x88u;
 			file_2 = esi;
 			x86_call(vcFileReadU32_entry, 0x0002767Fu, 2, file_2, to);
 			edx_2 = g_edx;
 		}
 		if (edi_2 > 4u)
 		{
-			ebx = ebp + 0x90u;
+			ebx = gc_level + 0x90u;
 			edi_2 = 0x20u;
 			do
 			{
@@ -357,13 +357,13 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_
 		}
 		if (edi_2 > 6u)
 		{
-			to = ebp + 0x8Cu;
+			to = gc_level + 0x8Cu;
 			file_2 = esi;
 			x86_call(vcFileReadU32_entry, 0x000276BBu, 2, file_2, to);
 			edx_2 = g_edx;
 		}
 	}
-	ebx = ebp + 0x110u;
+	ebx = gc_level + 0x110u;
 	if (edi_2 < 9u)
 		MEM32(ebx) = 0u;
 	else
@@ -377,12 +377,12 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_
 		MEM32(ebx) = 0u;
 	if (edi_2 >= 0xAu)
 	{
-		ebx = ebp + 0x114u;
+		ebx = gc_level + 0x114u;
 		to = ebx;
 		file_2 = esi;
 		x86_call(vcFileReadU32_entry, 0x000276F8u, 2, file_2, to);
 		ignored_3 = g_edx;
-		edi_2 = ebp + 0x118u;
+		edi_2 = gc_level + 0x118u;
 		to = edi_2;
 		file_2 = esi;
 		x86_call(vcFileReadU32_entry, 0x00027705u, 2, file_2, to);
@@ -394,12 +394,12 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_
 	}
 	if (edi_2 >= 0xCu)
 	{
-		to = ebp + 0x11Cu;
+		to = gc_level + 0x11Cu;
 		file_2 = esi;
 		x86_call(vcFileReadU32_entry, 0x00027731u, 2, file_2, to);
 		edx_2 = g_edx;
 	}
-	ebx = ebp + 0x120u;
+	ebx = gc_level + 0x120u;
 	if (edi_2 < 0xFu)
 		MEM32(ebx) = 0xFFFFFFFFu;
 	else
@@ -409,7 +409,7 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_
 		x86_call(vcFileReadU32_entry, 0x00027746u, 2, file_2, to);
 		edx_2 = g_edx;
 	}
-	eax = ebp + 0x124u;
+	eax = gc_level + 0x124u;
 	MissionFailedVoiceSet = MEM32(ebx);
 	MEM8(eax) = 0u;
 	LevelMusic = 0u;
@@ -422,7 +422,7 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_
 	}
 	if (edi_2 < 0xDu)
 	{
-		edi_2 = ebp + 0x1A4u;
+		edi_2 = gc_level + 0x1A4u;
 		x86_rep_movs32(edi_2, 0x18F830u, 6u);
 		esi = saved_file;
 		edi_2 = saved_version;
@@ -430,7 +430,7 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_
 	else
 	{
 		bytes = 0x40u;
-		ebx = ebp + 0x1A4u;
+		ebx = gc_level + 0x1A4u;
 		to = ebx;
 		file_2 = esi;
 		x86_call(vcFileReadBytes_entry, 0x00027791u, 3, file_2, to, bytes);
@@ -445,14 +445,14 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_
 	if (edi_2 >= 0xEu)
 	{
 		bytes = 0x40u;
-		to = ebp + 0x164u;
+		to = gc_level + 0x164u;
 		file_2 = esi;
 		x86_call(vcFileReadBytes_entry, 0x000277D2u, 3, file_2, to, bytes);
 	}
 	t5 = LevelUsesAltMusic;
-	eax = ebp + 0x164u;
+	eax = gc_level + 0x164u;
 	if (t5 == 0u)
-		eax = ebp + 0x124u;
+		eax = gc_level + 0x124u;
 	name_2 = eax;
 	type = 0x1Bu;
 	eax = x86_call(vcObjectGet_entry, 0x000277F2u, 2, type, name_2);
@@ -477,21 +477,21 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_
 		eax = x86_call(vcObjectGet_entry, 0x00027848u, 2, type, name_2);
 		LevelMusic = eax;
 	}
-	color = ebp + 0x58u;
+	color = gc_level + 0x58u;
 	LevelAmbientColorSet(color);
-	color = ebp + 0x68u;
+	color = gc_level + 0x68u;
 	ColorSetObjectColor(color);
-	color = ebp + 0x78u;
+	color = gc_level + 0x78u;
 	ColorSetVertexColor(color);
-	LevelFogOn = MEM32(ebp + 0x24u);
-	LevelFogStart_BITS = MEM32(ebp + 0x28u);
-	LevelFogEnd_BITS = MEM32(ebp + 0x2Cu);
-	LevelFogColor = MEM32(ebp + 0x30u);
-	LevelNearPlane_BITS = MEM32(ebp + 0x34u);
+	LevelFogOn = gcLevel_fog_on(gc_level);
+	LevelFogStart_BITS = gcLevel_fog_start_BITS(gc_level);
+	LevelFogEnd_BITS = gcLevel_fog_end_BITS(gc_level);
+	LevelFogColor = gcLevel_fog_color(gc_level);
+	LevelNearPlane_BITS = gcLevel_near_plane_BITS(gc_level);
 	file_2 = esi;
-	LevelFarPlane_BITS = MEM32(ebp + 0x38u);
+	LevelFarPlane_BITS = gcLevel_far_plane_BITS(gc_level);
 	GameObjectLoad(file_2, &eax, &ignored_3);
-	MEM32(ebp) = eax;
+	gcLevel_root_objects(gc_level) = eax;
 	if (eax != 0u)
 	{
 		if (eax != GameObjectLastHandle)
@@ -503,11 +503,11 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_
 			eax = GameObjectLastObject;
 		position = eax + 0x7Cu;
 		angle_delta = g_esp;
-		placed_handle = MEM32(ebp);
+		root_objects = gcLevel_root_objects(gc_level);
 		MEM32(g_esp) = 0u;
 		MEM32(g_esp + 4u) = 0u;
 		MEM32(g_esp + 8u) = 0u;
-		GameObjectSetPlacement(placed_handle, angle_delta, position);
+		GameObjectSetPlacement(root_objects, angle_delta, position);
 	}
 	if (LevelFogOn == 0u)
 		RenderDeviceClearVertexShaderConstant();
@@ -518,13 +518,13 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_
 		fog_start = LevelFogStart_BITS;
 		FogParametersSet(fog_start, fog_end, color_2);
 	}
-	if (MEM32(ebp + 0x88u) != 0u)
+	if (gcLevel_gravity_on(gc_level) != 0u)
 		stack_C8 = 0xC2480000u;
 	else
 		stack_C8 = 0u;
 	gravity = stack_C8;
 	LevelGravitySet(gravity);
-	level_object = ebp;
+	level_object = gc_level;
 	LevelUseObjectTypes(level_object);
 	esi = MEM32(GameObjectFamilies(11) + 0x18u);
 	ebx = MEM32(esi + 0x28u);
@@ -537,11 +537,11 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_
 			if ((int32_t)(eax & 0x7F800000u) > 0 && eax != 0u)
 			{
 				object_handle = eax;
-				eax = GameObjectGetType(object_handle);
+				eax = NodeGetVcObject(object_handle);
 				if (eax != 0u)
 				{
 					handle = eax;
-					SceneObjectInsertIntoTrees(handle, &ebx, &ebp);
+					SceneObjectInsertIntoTrees(handle, &ebx, &gc_level);
 				}
 			}
 			edi_2++;
@@ -558,7 +558,7 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_
 			if ((int32_t)(eax & 0x7F800000u) > 0 && eax != 0u)
 			{
 				object_handle = eax;
-				eax = GameObjectGetType(object_handle);
+				eax = NodeGetVcObject(object_handle);
 				if (eax != 0u)
 				{
 					check = 1u;
@@ -589,7 +589,7 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_
 		{
 			visible = 0u;
 			root_handle = esi;
-			NodeSetVisible(ebp, root_handle, visible);
+			NodeSetVisible(gc_level, root_handle, visible);
 			collidable = 0u;
 			root_handle = esi;
 			NodeSetCollidable(root_handle, collidable, &ignored, &ignored_4);

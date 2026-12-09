@@ -14,18 +14,18 @@
    start's own word, the milliseconds it stays. */
 uint32_t TimedTextScreenStart(uint32_t edx, uint32_t screen_handle, uint32_t esi, uint32_t arg0, uint32_t start)
 {
-	uint32_t across = 0, arg1 = 0, arg2 = 0, down = 0, eax = 0, ebp = 0, edi = 0, element = 0, element_handle = 0, family = 0, from = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, rect = 0, screen = 0, start_data = 0, start_data_size = 0, to = 0, type = 0;
+	uint32_t across = 0, arg1 = 0, arg2 = 0, down = 0, eax = 0, edi = 0, element = 0, element_handle = 0, family = 0, from = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, rect = 0, screen = 0, screen_start = 0, start_data = 0, start_data_size = 0, to = 0, type = 0;
 	uint32_t saved_arg0 = 0;
 
 	g_esp = g_esp - 0x1Cu;
 	saved_arg0 = arg0;
-	ebp = start;
-	start = ebp;
+	screen_start = start;
+	start = screen_start;
 	screen = screen_handle;
 	TimedTextScreenHandle = screen_handle;
 	MissionMessageSoundPending = 0u;
 	ScreenInitialize(edx, screen, start);
-	MEM32(esi + 0x14u) = MEM32(esi + 0x14u) & 4u;
+	Screen_flags(esi) &= 4u;
 	MEM32(esi + 0x124u) = 0u;
 	x86_rep_stos32(g_esp, 0u, 7u);
 	MEM32(g_esp + 0x10u) = 0u;
@@ -61,10 +61,10 @@ uint32_t TimedTextScreenStart(uint32_t edx, uint32_t screen_handle, uint32_t esi
 	across = 0xFFFFFFF6u;
 	rect = edi;
 	x86_call(vcRectInflate_entry, 0x0001C4EFu, 3, rect, across, down);
-	eax = saved_arg0;
-	MEM32(eax + 0x18u) = MEM32(ebp + 0x20u);
+	game_object_entry = saved_arg0;
+	GameObjectEntry_timer(game_object_entry) = ScreenStart_own(screen_start);
 	g_esp = g_esp + 0x1Cu;
-	return eax;
+	return game_object_entry;
 }
 
 /* The TimedTextScreen type's state machine: how its objects answer each message in each state
@@ -669,23 +669,23 @@ uint32_t ScreenIsActiveTail(uint32_t flags)
 /* Closes a screen: sets its flag 1, tells its parent, if any (0x32D0), and destroys it. */
 void ScreenClose(uint32_t screen, uint32_t *p_ecx, uint32_t *p_edx)
 {
-	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, parent = 0, receiver = 0, screen_2 = 0, sender = 0;
 
 	esi = screen;
 	if (esi != GameObjectLastHandle)
 	{
 		handle = esi;
-		GameObjectFromHandle(handle, &eax, p_ecx, &ignored);
+		GameObjectFromHandle(handle, &screen_2, p_ecx, &ignored);
 	}
 	else
-		eax = GameObjectLastObject;
-	MEM32(eax + 0x14u) = MEM32(eax + 0x14u) | 1u;
-	eax = MEM32(eax + 0x20u);
-	if (eax != 0u)
+		screen_2 = GameObjectLastObject;
+	Screen_flags(screen_2) |= 1u;
+	parent = Screen_parent(screen_2);
+	if (parent != 0u)
 	{
 		data_size = 0u;
 		data = 0u;
-		receiver = eax;
+		receiver = parent;
 		sender = esi;
 		message_id = 0x32D0u;
 		arg5 = 0u;
@@ -910,7 +910,7 @@ void ScreenShowCenteredMessage(uint32_t ebx, uint32_t ebp, uint32_t text, uint32
 uint32_t ScreenInitialize(uint32_t edx, uint32_t screen, uint32_t start)
 {
 	uint32_t zero = 0;
-	uint32_t active = 0, camera = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, far_plane = 0, field_of_view = 0, flags = 0, from = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, near_plane = 0, rect = 0, screen_2 = 0, screen_rect = 0, to = 0;
+	uint32_t active = 0, camera = 0, eax = 0, ebx = 0, far_plane = 0, field_of_view = 0, from = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, near_plane = 0, parent = 0, place = 0, port = 0, rect = 0, screen_2 = 0, screen_rect = 0, screen_start = 0, to = 0;
 	uint32_t saved_start = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -925,18 +925,18 @@ uint32_t ScreenInitialize(uint32_t edx, uint32_t screen, uint32_t start)
 	else
 		screen_2 = GameObjectLastObject;
 	eax = CameraCreate(edx);
-	edi = saved_start;
+	screen_start = saved_start;
 	Screen_camera(screen_2) = eax;
-	if ((MEM8(edi + 0x10u) & 1u) == 0u)
+	if ((MEM8(ScreenStart_flags_VA(screen_start)) & 1u) == 0u)
 	{
-		from = edi;
+		from = screen_start;
 		to = g_esp;
 		x86_call(vcRectCopy_entry, 0x00020D22u, 2, to, from);
 		ignored_2 = g_eax;
 		ignored_3 = g_edx;
-		flags = MEM32(edi + 0x14u);
+		place = ScreenStart_place(screen_start);
 		rect = g_esp;
-		x86_call(vcRectPlace_entry, 0x00020D30u, 2, rect, flags);
+		x86_call(vcRectPlace_entry, 0x00020D30u, 2, rect, place);
 		ignored_3 = g_edx;
 	}
 	else
@@ -956,12 +956,12 @@ uint32_t ScreenInitialize(uint32_t edx, uint32_t screen, uint32_t start)
 	camera = Screen_camera(screen_2);
 	CameraSetPerspective(camera, near_plane, far_plane, field_of_view, screen_rect);
 	Screen_flags(screen_2) = 4u;
-	ecx = MEM32(edi + 0x1Cu);
-	Screen_parent(screen_2) = ecx;
-	eax = MEM32(edi + 0x18u);
-	Screen_port(screen_2) = eax;
-	Screen_start_port(screen_2) = eax;
-	zero = ecx == 0u;
+	parent = ScreenStart_parent(screen_start);
+	Screen_parent(screen_2) = parent;
+	port = ScreenStart_port(screen_start);
+	Screen_port(screen_2) = port;
+	Screen_start_port(screen_2) = port;
+	zero = parent == 0u;
 	active = zero;
 	screen = ebx;
 	ScreenSetActive(screen, active);
@@ -1013,13 +1013,13 @@ void ConfirmDialogScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t 
 	uint32_t zero = 0;
 	uint8_t ecx_2 = 0;
 	uint16_t edi = 0;
-	uint32_t across = 0, arg1 = 0, arg2 = 0, back_prompt = 0, background = 0, bottom = 0, box = 0, box_2 = 0, button = 0, confirm_dialog_screen = 0, confirm_prompt = 0, down = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi_2 = 0, edx_2 = 0, element = 0, element_handle = 0, family = 0, from = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, manager = 0, number = 0, rect = 0, right = 0, screen = 0, start = 0, start_data = 0, start_data_size = 0, style = 0, to = 0, top = 0, type = 0;
+	uint32_t across = 0, arg1 = 0, arg2 = 0, back_prompt = 0, background = 0, bottom = 0, box = 0, box_2 = 0, button = 0, confirm_dialog_screen = 0, confirm_prompt = 0, down = 0, eax_2 = 0, ebx = 0, ecx = 0, edi_2 = 0, edx_2 = 0, element = 0, element_handle = 0, family = 0, from = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, manager = 0, number = 0, rect = 0, right = 0, screen = 0, start = 0, start_data = 0, start_data_size = 0, style = 0, to = 0, top = 0, type = 0;
 	uint32_t stack = 0, stack_24 = 0, stack_34 = 0, stack_38 = 0, saved_screen_handle = 0;
 
 	g_esp = g_esp - 0x1Cu;
 	saved_screen_handle = screen_handle;
 	ecx = screen_handle;
-	ebp = entry;
+	game_object_entry = entry;
 	confirm_dialog_screen = eax;
 	ConfirmDialogScreen_style(esi) = Screen_parent(confirm_dialog_screen);
 	start = confirm_dialog_screen;
@@ -1108,10 +1108,10 @@ void ConfirmDialogScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t 
 		right = 0x1Eu;
 		top = 0u;
 		left = 0u;
-		ebx = MEM32(ebp + 0x10u) | 1u;
+		ebx = GameObjectEntry_flags(game_object_entry) | 1u;
 		rect = g_esp;
-		MEM16(ebp + 0xEu) = 0u;
-		MEM32(ebp + 0x10u) = ebx;
+		GameObjectEntry_next_state(game_object_entry) = 0;
+		GameObjectEntry_flags(game_object_entry) = ebx;
 		ignored = x86_call(vcRectSet_entry, 0x00023323u, 5, rect, left, top, right, bottom);
 		down = ConfirmDialogScreen_box_rect(esi)[3] - 0x48u;
 		across = x87_ftol(x87_round((double)(int32_t)stack_24 - 15.0));
@@ -1125,7 +1125,7 @@ void ConfirmDialogScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t 
 		ConfirmDialogScreen_confirm_prompt(esi) = eax_2;
 		if (eax_2 == 0u)
 		{
-			MEM32(ebp + 0x18u) = 0xFFFFFFFFu;
+			GameObjectEntry_timer(game_object_entry) = -1;
 			g_esp = g_esp + 0x1Cu;
 			return;
 		}
@@ -1139,18 +1139,18 @@ void ConfirmDialogScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t 
 		button = 6u;
 		confirm_prompt = ConfirmDialogScreen_confirm_prompt(esi);
 		ButtonPromptElementSetButton(confirm_prompt, button);
-		MEM32(ebp + 0x18u) = 0xFFFFFFFFu;
+		GameObjectEntry_timer(game_object_entry) = -1;
 		g_esp = g_esp + 0x1Cu;
 		return;
 	case 3:
 		bottom = 0x28u;
 		right = 0x1Eu;
 		top = 0u;
-		ecx = MEM32(ebp + 0x10u) | 1u;
+		ecx = GameObjectEntry_flags(game_object_entry) | 1u;
 		left = 0u;
 		rect = g_esp;
-		MEM16(ebp + 0xEu) = edi;
-		MEM32(ebp + 0x10u) = ecx;
+		GameObjectEntry_next_state(game_object_entry) = edi;
+		GameObjectEntry_flags(game_object_entry) = ecx;
 		ignored = x86_call(vcRectSet_entry, 0x000233C4u, 5, rect, left, top, right, bottom);
 		down = ConfirmDialogScreen_box_rect(esi)[3] - 0x48u;
 		across = x87_ftol(x87_round((double)(int32_t)stack_24 - 15.0));
@@ -1175,7 +1175,7 @@ void ConfirmDialogScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t 
 			confirm_prompt = ConfirmDialogScreen_confirm_prompt(esi);
 			ButtonPromptElementSetButton(confirm_prompt, button);
 		}
-		MEM32(ebp + 0x18u) = 0xFFFFFFFFu;
+		GameObjectEntry_timer(game_object_entry) = -1;
 		g_esp = g_esp + 0x1Cu;
 		return;
 	case 1:
@@ -1186,11 +1186,11 @@ void ConfirmDialogScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t 
 		right = 0x1Eu;
 		top = 0u;
 		edi_2 = 1u;
-		edx_2 = MEM32(ebp + 0x10u) | 1u;
+		edx_2 = GameObjectEntry_flags(game_object_entry) | 1u;
 		left = 0u;
 		rect = g_esp;
-		MEM16(ebp + 0xEu) = 1u;
-		MEM32(ebp + 0x10u) = edx_2;
+		GameObjectEntry_next_state(game_object_entry) = 1;
+		GameObjectEntry_flags(game_object_entry) = edx_2;
 		ignored = x86_call(vcRectSet_entry, 0x00023465u, 5, rect, left, top, right, bottom);
 		down = ConfirmDialogScreen_box_rect(esi)[3] - 0x48u;
 		across = ebx - 0x4Eu;
@@ -1253,7 +1253,7 @@ void ConfirmDialogScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t 
 		ConfirmDialogScreen_back_prompt(esi) = eax_2;
 		if (eax_2 == 0u)
 		{
-			MEM32(ebp + 0x18u) = 0xFFFFFFFFu;
+			GameObjectEntry_timer(game_object_entry) = -1;
 			g_esp = g_esp + 0x1Cu;
 			return;
 		}
@@ -1273,26 +1273,26 @@ void ConfirmDialogScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t 
 			button = 6u;
 			back_prompt = ConfirmDialogScreen_back_prompt(esi);
 			ButtonPromptElementSetButton(back_prompt, button);
-			MEM32(ebp + 0x18u) = 0xFFFFFFFFu;
+			GameObjectEntry_timer(game_object_entry) = -1;
 			g_esp = g_esp + 0x1Cu;
 			return;
 		}
 		button = 7u;
 		back_prompt = ConfirmDialogScreen_back_prompt(esi);
 		ButtonPromptElementSetButton(back_prompt, button);
-		MEM32(ebp + 0x18u) = 0xFFFFFFFFu;
+		GameObjectEntry_timer(game_object_entry) = -1;
 		g_esp = g_esp + 0x1Cu;
 		return;
 	case 2:
-		eax_2 = MEM32(ebp + 0x10u) | 1u;
-		MEM16(ebp + 0xEu) = 2u;
-		MEM32(ebp + 0x10u) = eax_2;
+		eax_2 = GameObjectEntry_flags(game_object_entry) | 1u;
+		GameObjectEntry_next_state(game_object_entry) = 2;
+		GameObjectEntry_flags(game_object_entry) = eax_2;
 		g_esp = g_esp + 0x1Cu;
 		return;
 	case 4:
-		eax_2 = MEM32(ebp + 0x10u) | 1u;
-		MEM16(ebp + 0xEu) = 3u;
-		MEM32(ebp + 0x10u) = eax_2;
+		eax_2 = GameObjectEntry_flags(game_object_entry) | 1u;
+		GameObjectEntry_next_state(game_object_entry) = 3;
+		GameObjectEntry_flags(game_object_entry) = eax_2;
 		g_esp = g_esp + 0x1Cu;
 		return;
 	}
@@ -1906,7 +1906,7 @@ void ConfirmDialogScreen_Register(uint32_t family)
    seconds times 1000. */
 void ConfirmDialogScreenSetTimeout(uint32_t object_handle, uint32_t seconds)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t confirm_dialog_screen = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_seconds = 0;
 
 	saved_seconds = seconds;
@@ -1914,11 +1914,11 @@ void ConfirmDialogScreenSetTimeout(uint32_t object_handle, uint32_t seconds)
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		MEM32(eax + 0x158u) = saved_seconds * 0x3E8u;
+		GameObjectFromHandle(handle, &confirm_dialog_screen, &ignored, &ignored_2);
+		ConfirmDialogScreen_deadline(confirm_dialog_screen) = saved_seconds * 0x3E8u;
 		return;
 	}
-	MEM32(GameObjectLastObject + 0x158u) = seconds * 0x3E8u;
+	ConfirmDialogScreen_deadline(GameObjectLastObject) = seconds * 0x3E8u;
 }
 
 /* What a screen's +0x164 holds: 0 while it waits for its answer, the answer once it has one (a pad's A
@@ -2241,13 +2241,13 @@ void ScreenWidgetsReset(uint32_t screen, uint32_t parent, uint32_t mode, uint32_
    ScreenWidgetsReset. */
 void MissionFailedScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t ebx)
 {
-	uint32_t across = 0, alignment = 0, arg1 = 0, arg2 = 0, bottom = 0, button = 0, down = 0, eax_2 = 0, ebp = 0, edi = 0, edx_2 = 0, element = 0, element_2 = 0, element_handle = 0, enabled = 0, esi = 0, family = 0, from = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, mode = 0, parent = 0, rect = 0, right = 0, screen = 0, screen_2 = 0, size = 0, start = 0, start_data = 0, start_data_size = 0, text_number = 0, to = 0, top = 0, type = 0;
+	uint32_t across = 0, alignment = 0, arg1 = 0, arg2 = 0, back_prompt = 0, bottom = 0, button = 0, confirm_prompt = 0, down = 0, eax_2 = 0, ebp = 0, edi = 0, edx_2 = 0, element = 0, element_2 = 0, element_handle = 0, enabled = 0, family = 0, from = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, mission_failed_screen = 0, mode = 0, parent = 0, rect = 0, right = 0, screen = 0, screen_2 = 0, size = 0, start = 0, start_data = 0, start_data_size = 0, text_number = 0, to = 0, top = 0, type = 0;
 	uint32_t saved_eax = 0, stack = 0;
 
 	edi = eax;
 	from = vcScreenRect_VA;
 	to = edi;
-	esi = ecx;
+	mission_failed_screen = ecx;
 	HUDVisible = 0u;
 	g_esp = g_esp - 0x1Cu;
 	g_edx = edx;
@@ -2257,24 +2257,24 @@ void MissionFailedScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t 
 	start = edi;
 	screen_2 = ebx;
 	ScreenInitialize(edx, screen_2, start);
-	MEM32(esi + 0x164u) = 0u;
-	MEM32(esi + 0x130u) = 1u;
-	MEM32(esi + 0x134u) = 1u;
+	MissionFailedScreen_selected(mission_failed_screen) = 0;
+	MissionFailedScreen_heading_shown(mission_failed_screen) = 1u;
+	MissionFailedScreen_menu_shown(mission_failed_screen) = 1u;
 	eax_2 = vcPadGetVibrationEnabled();
 	enabled = 0u;
-	MEM32(esi + 0x138u) = eax_2;
+	MissionFailedScreen_vibration_was(mission_failed_screen) = eax_2;
 	vcPadSetVibrationEnabled(enabled, &ignored, &ignored_2, &ignored_3);
-	eax_2 = MEM32(esi);
-	stack = MEM32(esi + 8u) - eax_2;
+	eax_2 = Screen_rect(mission_failed_screen)[0];
+	stack = Screen_rect(mission_failed_screen)[2] - eax_2;
 	saved_eax = eax_2;
 	bottom = 0x104u;
 	right = 0x14Au;
 	top = 0u;
-	edi = esi + 0x13Cu;
+	edi = mission_failed_screen + 0x13Cu;
 	left = 0u;
 	rect = edi;
 	ignored = x86_call(vcRectSet_entry, 0x00025A6Au, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x4Bu;
+	down = Screen_rect(mission_failed_screen)[1] + 0x4Bu;
 	across = x87_ftol(x87_round(x87_round((double)(int32_t)stack * 0.5) + (double)(int32_t)saved_eax)) - 0xA5u;
 	rect = edi;
 	ignored = x86_call(vcRectOffset_entry, 0x00025A7Eu, 3, rect, across, down);
@@ -2298,19 +2298,19 @@ void MissionFailedScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t 
 	type = 0x16u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x15Cu) = eax_2;
+	MissionFailedScreen_confirm_prompt(mission_failed_screen) = eax_2;
 	if (eax_2 != 0u)
 	{
 		element = eax_2;
 		screen_2 = ebx;
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		button = 6u;
-		element_handle = MEM32(esi + 0x15Cu);
-		ButtonPromptElementSetButton(element_handle, button);
+		confirm_prompt = MissionFailedScreen_confirm_prompt(mission_failed_screen);
+		ButtonPromptElementSetButton(confirm_prompt, button);
 		arg2 = 0xFFFFFFFFu;
 		arg1 = 0x36Au;
-		element_handle = MEM32(esi + 0x15Cu);
-		ScreenElementSetOwnPair(element_handle, arg1, arg2);
+		confirm_prompt = MissionFailedScreen_confirm_prompt(mission_failed_screen);
+		ScreenElementSetOwnPair(confirm_prompt, arg1, arg2);
 	}
 	bottom = 0x28u;
 	right = 0x50u;
@@ -2327,19 +2327,19 @@ void MissionFailedScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t 
 	type = 0x16u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x160u) = eax_2;
+	MissionFailedScreen_back_prompt(mission_failed_screen) = eax_2;
 	if (eax_2 != edi)
 	{
 		element = eax_2;
 		screen_2 = ebx;
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		button = 7u;
-		element_handle = MEM32(esi + 0x160u);
-		ButtonPromptElementSetButton(element_handle, button);
+		back_prompt = MissionFailedScreen_back_prompt(mission_failed_screen);
+		ButtonPromptElementSetButton(back_prompt, button);
 		arg2 = 0xFFFFFFFFu;
 		arg1 = 0x369u;
-		element_handle = MEM32(esi + 0x160u);
-		ScreenElementSetOwnPair(element_handle, arg1, arg2);
+		back_prompt = MissionFailedScreen_back_prompt(mission_failed_screen);
+		ScreenElementSetOwnPair(back_prompt, arg1, arg2);
 	}
 	bottom = 0x34u;
 	right = 0x13Au;
@@ -2348,8 +2348,8 @@ void MissionFailedScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t 
 	rect = g_esp;
 	MEM32(g_esp + 0x10u) = edi;
 	ignored = x86_call(vcRectSet_entry, 0x00025B8Fu, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x160u;
-	across = MEM32(esi) + 7u;
+	down = Screen_rect(mission_failed_screen)[1] + 0x160u;
+	across = Screen_rect(mission_failed_screen)[0] + 7u;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x00025BA9u, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -2357,7 +2357,7 @@ void MissionFailedScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t 
 	type = 2u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x14Cu) = eax_2;
+	MissionFailedScreen_choice_boxes(mission_failed_screen)[0] = eax_2;
 	if (eax_2 != edi)
 	{
 		element = eax_2;
@@ -2371,7 +2371,7 @@ void MissionFailedScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t 
 	family = 0xCu;
 	MEM32(g_esp + 0x18u) = 1u;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x154u) = eax_2;
+	MissionFailedScreen_choice_labels(mission_failed_screen)[0] = eax_2;
 	if (eax_2 != edi)
 	{
 		size = 0x41800000u;
@@ -2379,9 +2379,9 @@ void MissionFailedScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t 
 		TextLabelElementSetSize(element_handle, size);
 		alignment = 2u;
 		text_number = 0x349u;
-		element_handle = MEM32(esi + 0x154u);
+		element_handle = MissionFailedScreen_choice_labels(mission_failed_screen)[0];
 		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
-		element = MEM32(esi + 0x154u);
+		element = MissionFailedScreen_choice_labels(mission_failed_screen)[0];
 		screen_2 = ebx;
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 	}
@@ -2392,8 +2392,8 @@ void MissionFailedScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t 
 	rect = g_esp;
 	MEM32(g_esp + 0x18u) = edi;
 	ignored = x86_call(vcRectSet_entry, 0x00025C3Cu, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x160u;
-	across = MEM32(esi) + 0x150u;
+	down = Screen_rect(mission_failed_screen)[1] + 0x160u;
+	across = Screen_rect(mission_failed_screen)[0] + 0x150u;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x00025C59u, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -2401,7 +2401,7 @@ void MissionFailedScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t 
 	type = 2u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x150u) = eax_2;
+	MissionFailedScreen_choice_boxes(mission_failed_screen)[1] = eax_2;
 	if (eax_2 != edi)
 	{
 		element = eax_2;
@@ -2414,7 +2414,7 @@ void MissionFailedScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t 
 	family = 0xCu;
 	MEM32(g_esp + 0x18u) = ebp;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x158u) = eax_2;
+	MissionFailedScreen_choice_labels(mission_failed_screen)[1] = eax_2;
 	if (eax_2 != edi)
 	{
 		size = 0x41800000u;
@@ -2422,21 +2422,21 @@ void MissionFailedScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t 
 		TextLabelElementSetSize(element_handle, size);
 		alignment = 2u;
 		text_number = 0x34Bu;
-		element_handle = MEM32(esi + 0x158u);
+		element_handle = MissionFailedScreen_choice_labels(mission_failed_screen)[1];
 		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
-		element = MEM32(esi + 0x158u);
+		element = MissionFailedScreen_choice_labels(mission_failed_screen)[1];
 		screen_2 = ebx;
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 	}
-	screen = MEM32(esi + MEM32(esi + 0x164u) * 4u + 0x14Cu);
+	screen = MEM32(mission_failed_screen + MissionFailedScreen_selected(mission_failed_screen) * 4u + 0x14Cu);
 	element_2 = ebx;
-	ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &esi);
-	screen = MEM32(esi + MEM32(esi + 0x164u) * 4u + 0x154u);
+	ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &mission_failed_screen);
+	screen = MEM32(mission_failed_screen + MEM32(mission_failed_screen + 0x164u) * 4u + 0x154u);
 	element_2 = ebx;
-	ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &esi);
+	ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &mission_failed_screen);
 	mode = 4u;
 	parent = ebx;
-	ScreenWidgetsReset(esi, parent, mode, &ignored, &edx_2);
+	ScreenWidgetsReset(mission_failed_screen, parent, mode, &ignored, &edx_2);
 	vcPadRumbleStopAll(&ignored, &edx_2);
 	if ((uint32_t)MissionFailedVoiceSet != 0xFFFFFFFFu)
 	{
@@ -2906,7 +2906,7 @@ void MissionFailedScreenMenuUpdate(uint32_t screen, uint32_t esi, uint32_t scree
 	else
 		player = GameObjectLastObject;
 	t1 = GameObjectLastHandle;
-	MEM32(g_esp) = MEM32(PlayerView_camera(Player_view_VA(player)));
+	MEM32(g_esp) = Camera_position_BITS(PlayerView_camera(Player_view_VA(player)))[0];
 	if (ecx != t1)
 	{
 		handle = ecx;
@@ -2916,7 +2916,7 @@ void MissionFailedScreenMenuUpdate(uint32_t screen, uint32_t esi, uint32_t scree
 	else
 		player = GameObjectLastObject;
 	t2 = GameObjectLastHandle;
-	MEM32(g_esp + 4u) = MEM32(PlayerView_camera(Player_view_VA(player)) + 4u);
+	MEM32(g_esp + 4u) = Camera_position_BITS(PlayerView_camera(Player_view_VA(player)))[1];
 	if (ecx != t2)
 	{
 		handle = ecx;
@@ -2924,7 +2924,7 @@ void MissionFailedScreenMenuUpdate(uint32_t screen, uint32_t esi, uint32_t scree
 	}
 	else
 		player = GameObjectLastObject;
-	MEM32(g_esp + 8u) = MEM32(PlayerView_camera(Player_view_VA(player)) + 8u);
+	MEM32(g_esp + 8u) = Camera_position_BITS(PlayerView_camera(Player_view_VA(player)))[2];
 	DoNothing();
 	eax = Screen_port(mission_failed_screen);
 	if ((int32_t)eax < 0)
@@ -3401,7 +3401,7 @@ uint32_t HUDScreenPlaceFrame(uint32_t screen, uint32_t x, uint32_t y)
    middle, hidden; then places the frame's four pieces (HUDScreenPlaceFrame). */
 void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t screen_handle)
 {
-	uint32_t across = 0, animated = 0, arg1 = 0, arg2 = 0, bottom = 0, down = 0, eax_2 = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx_2 = 0, element = 0, element_handle = 0, family = 0, flags = 0, from = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, rect = 0, right = 0, screen = 0, screen_2 = 0, start = 0, start_data = 0, start_data_size = 0, text_number = 0, to = 0, top = 0, type = 0, visible = 0, x = 0, y = 0;
+	uint32_t across = 0, animated = 0, arg1 = 0, arg2 = 0, bottom = 0, down = 0, eax_2 = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx_2 = 0, element = 0, element_handle = 0, family = 0, flags = 0, from = 0, game_over = 0, game_over_2 = 0, game_over_3 = 0, handle = 0, hud_screen = 0, hud_screen_2 = 0, hud_screen_3 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, incoming_missile = 0, left = 0, mission_boundary = 0, port = 0, rect = 0, right = 0, screen = 0, screen_2 = 0, sniper_charge_gauge = 0, start = 0, start_data = 0, start_data_size = 0, target_marker = 0, text_number = 0, to = 0, top = 0, type = 0, visible = 0, x = 0, y = 0;
 	uint32_t stack_1FFFFC = 0;
 
 	g_esp = g_esp - 0x80u;
@@ -3416,21 +3416,21 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	screen = MEM32(g_esp + 8u);
 	start = MEM32(g_esp + 0xCu);
 	ScreenInitialize(edx, screen, start);
-	ecx = MEM32(esi);
-	MEM32(esi + 0x17Cu) = MEM32(edi_2 + 0x20u);
-	eax_2 = MEM32(esi + 8u) - ecx;
+	ecx = Screen_rect(esi)[0];
+	HUDScreen_player(esi) = MEM32(edi_2 + 0x20u);
+	eax_2 = Screen_rect(esi)[2] - ecx;
 	eax_2 = ((int32_t)(eax_2 - ((int32_t)eax_2 >> 31)) >> 1) + ecx;
-	ecx = MEM32(esi + 4u);
+	ecx = Screen_rect(esi)[1];
 	MEM32(g_esp + 0x1Cu) = eax_2;
-	eax_2 = MEM32(esi + 0xCu) - ecx;
+	eax_2 = Screen_rect(esi)[3] - ecx;
 	stack_1FFFFC = ((int32_t)(eax_2 - ((int32_t)eax_2 >> 31)) >> 1) + ecx;
 	x86_rep_stos32(g_esp + 0x5Cu, 0u, 9u);
-	ecx = MEM32(esi + 0x18u);
+	port = Screen_port(esi);
 	MEM32(g_esp + 4u) = esi;
 	MEM32(g_esp) = g_esp + 0x5Cu;
 	MEM32(g_esp + 0x70u) = 0xFu;
 	MEM32(g_esp + 0x78u) = ebp_2;
-	MEM32(g_esp + 0x74u) = ecx;
+	MEM32(g_esp + 0x74u) = port;
 	to = MEM32(g_esp);
 	from = MEM32(g_esp + 4u);
 	x86_call(vcRectCopy_entry, 0x00028AA0u, 2, to, from);
@@ -3441,17 +3441,17 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	type = 0x14u;
 	family = 0xDu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x174u) = eax_2;
+	HUDScreen_mission_log(esi) = eax_2;
 	x86_rep_stos32(g_esp + 0x40u, 0u, 7u);
-	edx_2 = esi;
-	edi_2 = MEM32(edx_2);
-	eax_2 = MEM32(edx_2 + 4u);
+	hud_screen_3 = esi;
+	edi_2 = Screen_rect(hud_screen_3)[0];
+	eax_2 = Screen_rect(hud_screen_3)[1];
 	bottom = 0x84u;
 	right = 0xAu;
-	MEM32(g_esp + 0x58u) = MEM32(esi + 0x17Cu);
-	ecx = MEM32(edx_2 + 8u);
+	MEM32(g_esp + 0x58u) = HUDScreen_player(esi);
+	ecx = Screen_rect(hud_screen_3)[2];
 	MEM32(g_esp + 0x50u) = 0xFu;
-	ebx_2 = MEM32(edx_2 + 0xCu);
+	ebx_2 = Screen_rect(hud_screen_3)[3];
 	top = 0u;
 	left = 0u;
 	rect = g_esp + 0x40u;
@@ -3472,7 +3472,7 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	start_data = MEM32(g_esp + 8u);
 	start_data_size = MEM32(g_esp + 0xCu);
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x124u) = eax_2;
+	HUDScreen_missile_count(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		MEM32(g_esp + 0xCu) = eax_2;
@@ -3481,11 +3481,11 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 		element = MEM32(g_esp + 0xCu);
 		ScreenAddElement(screen, element, &ignored, &ignored_3);
 	}
-	edx_2 = esi;
-	edi_2 = MEM32(edx_2);
-	eax_2 = MEM32(edx_2 + 4u);
-	ecx = MEM32(edx_2 + 8u);
-	ebx_2 = MEM32(edx_2 + 0xCu);
+	hud_screen_3 = esi;
+	edi_2 = Screen_rect(hud_screen_3)[0];
+	eax_2 = Screen_rect(hud_screen_3)[1];
+	ecx = Screen_rect(hud_screen_3)[2];
+	ebx_2 = Screen_rect(hud_screen_3)[3];
 	MEM32(g_esp + 0xCu) = 0x12Cu;
 	MEM32(g_esp + 8u) = 0x1Au;
 	MEM32(g_esp + 4u) = 0u;
@@ -3507,7 +3507,7 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	type = 5u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x128u) = eax_2;
+	HUDScreen_gun_ammo_gauge(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		MEM32(g_esp + 0xCu) = eax_2;
@@ -3516,11 +3516,11 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 		element = MEM32(g_esp + 0xCu);
 		ScreenAddElement(screen, element, &ignored, &ignored_3);
 	}
-	edx_2 = esi;
-	edi_2 = MEM32(edx_2);
-	eax_2 = MEM32(edx_2 + 4u);
-	ecx = MEM32(edx_2 + 8u);
-	ebx_2 = MEM32(edx_2 + 0xCu);
+	hud_screen_3 = esi;
+	edi_2 = Screen_rect(hud_screen_3)[0];
+	eax_2 = Screen_rect(hud_screen_3)[1];
+	ecx = Screen_rect(hud_screen_3)[2];
+	ebx_2 = Screen_rect(hud_screen_3)[3];
 	MEM32(g_esp + 0xCu) = 0x12Cu;
 	MEM32(g_esp + 8u) = 0x1Au;
 	MEM32(g_esp + 4u) = 0u;
@@ -3542,7 +3542,7 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	type = 6u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x170u) = eax_2;
+	HUDScreen_sniper_charge_gauge(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		MEM32(g_esp + 0xCu) = eax_2;
@@ -3550,18 +3550,18 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 		screen = MEM32(g_esp + 8u);
 		element = MEM32(g_esp + 0xCu);
 		ScreenAddElement(screen, element, &ignored, &ignored_3);
-		edx_2 = MEM32(esi + 0x170u);
+		sniper_charge_gauge = HUDScreen_sniper_charge_gauge(esi);
 		MEM32(g_esp + 4u) = 0u;
-		MEM32(g_esp) = edx_2;
+		MEM32(g_esp) = sniper_charge_gauge;
 		element_handle = MEM32(g_esp);
 		visible = MEM32(g_esp + 4u);
 		ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_2);
 	}
-	eax_2 = esi;
-	edi_2 = MEM32(eax_2);
-	ecx = MEM32(eax_2 + 4u);
-	edx_2 = MEM32(eax_2 + 8u);
-	ebx_2 = MEM32(eax_2 + 0xCu);
+	hud_screen = esi;
+	edi_2 = Screen_rect(hud_screen)[0];
+	ecx = Screen_rect(hud_screen)[1];
+	edx_2 = Screen_rect(hud_screen)[2];
+	ebx_2 = Screen_rect(hud_screen)[3];
 	MEM32(g_esp + 0xCu) = 0x12Cu;
 	MEM32(g_esp + 8u) = 0x20u;
 	MEM32(g_esp + 4u) = 0u;
@@ -3583,7 +3583,7 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	type = 7u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x12Cu) = eax_2;
+	HUDScreen_health_bar(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		MEM32(g_esp + 0xCu) = eax_2;
@@ -3601,7 +3601,7 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	start_data = MEM32(g_esp + 8u);
 	start_data_size = MEM32(g_esp + 0xCu);
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x130u) = eax_2;
+	HUDScreen_pack_armor_bar(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		MEM32(g_esp + 0xCu) = eax_2;
@@ -3610,11 +3610,11 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 		element = MEM32(g_esp + 0xCu);
 		ScreenAddElement(screen, element, &ignored, &ignored_3);
 	}
-	ecx = esi;
-	edi_2 = MEM32(ecx);
-	ebx_2 = MEM32(ecx + 4u);
-	edx_2 = MEM32(ecx + 8u);
-	eax_2 = MEM32(ecx + 0xCu);
+	hud_screen_2 = esi;
+	edi_2 = Screen_rect(hud_screen_2)[0];
+	ebx_2 = Screen_rect(hud_screen_2)[1];
+	edx_2 = Screen_rect(hud_screen_2)[2];
+	eax_2 = Screen_rect(hud_screen_2)[3];
 	MEM32(g_esp + 0xCu) = 0x32u;
 	MEM32(g_esp + 8u) = 0x81u;
 	MEM32(g_esp + 4u) = 0u;
@@ -3636,7 +3636,7 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	type = 8u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x134u) = eax_2;
+	HUDScreen_enemy_target(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		MEM32(g_esp + 0xCu) = eax_2;
@@ -3645,11 +3645,11 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 		element = MEM32(g_esp + 0xCu);
 		ScreenAddElement(screen, element, &ignored, &ignored_3);
 	}
-	ecx = esi;
-	edi_2 = MEM32(ecx);
-	ebx_2 = MEM32(ecx + 4u);
-	edx_2 = MEM32(ecx + 8u);
-	eax_2 = MEM32(ecx + 0xCu);
+	hud_screen_2 = esi;
+	edi_2 = Screen_rect(hud_screen_2)[0];
+	ebx_2 = Screen_rect(hud_screen_2)[1];
+	edx_2 = Screen_rect(hud_screen_2)[2];
+	eax_2 = Screen_rect(hud_screen_2)[3];
 	ecx = vcRect_right(vcScreenRect_VA);
 	MEM32(g_esp + 0xCu) = 0x28u;
 	MEM32(g_esp + 8u) = ecx;
@@ -3672,7 +3672,7 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	type = 0xAu;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x13Cu) = eax_2;
+	HUDScreen_incoming_missile(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		MEM32(g_esp + 0xCu) = eax_2;
@@ -3680,18 +3680,18 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 		screen = MEM32(g_esp + 8u);
 		element = MEM32(g_esp + 0xCu);
 		ScreenAddElement(screen, element, &ignored, &ignored_3);
-		edx_2 = MEM32(esi + 0x13Cu);
+		incoming_missile = HUDScreen_incoming_missile(esi);
 		MEM32(g_esp + 4u) = 0u;
-		MEM32(g_esp) = edx_2;
+		MEM32(g_esp) = incoming_missile;
 		element_handle = MEM32(g_esp);
 		visible = MEM32(g_esp + 4u);
 		ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_2);
 	}
-	eax_2 = esi;
-	edi_2 = MEM32(eax_2);
-	ebx_2 = MEM32(eax_2 + 4u);
-	ecx = MEM32(eax_2 + 8u);
-	edx_2 = MEM32(eax_2 + 0xCu);
+	hud_screen = esi;
+	edi_2 = Screen_rect(hud_screen)[0];
+	ebx_2 = Screen_rect(hud_screen)[1];
+	ecx = Screen_rect(hud_screen)[2];
+	edx_2 = Screen_rect(hud_screen)[3];
 	eax_2 = vcRect_right(vcScreenRect_VA);
 	MEM32(g_esp + 0xCu) = 0x28u;
 	MEM32(g_esp + 8u) = eax_2;
@@ -3714,7 +3714,7 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	type = 0x1Bu;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x16Cu) = eax_2;
+	HUDScreen_mission_boundary(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		MEM32(g_esp + 0xCu) = eax_2;
@@ -3722,18 +3722,18 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 		screen = MEM32(g_esp + 8u);
 		element = MEM32(g_esp + 0xCu);
 		ScreenAddElement(screen, element, &ignored, &ignored_3);
-		ecx = MEM32(esi + 0x16Cu);
+		mission_boundary = HUDScreen_mission_boundary(esi);
 		MEM32(g_esp + 4u) = 1u;
-		MEM32(g_esp) = ecx;
+		MEM32(g_esp) = mission_boundary;
 		element_handle = MEM32(g_esp);
 		visible = MEM32(g_esp + 4u);
 		ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_2);
 	}
-	edx_2 = esi;
-	ebx_2 = MEM32(edx_2);
-	eax_2 = MEM32(edx_2 + 4u);
-	ecx = MEM32(edx_2 + 8u);
-	edi_2 = MEM32(edx_2 + 0xCu);
+	hud_screen_3 = esi;
+	ebx_2 = Screen_rect(hud_screen_3)[0];
+	eax_2 = Screen_rect(hud_screen_3)[1];
+	ecx = Screen_rect(hud_screen_3)[2];
+	edi_2 = Screen_rect(hud_screen_3)[3];
 	MEM32(g_esp + 0xCu) = 0x83u;
 	MEM32(g_esp + 8u) = 0x64u;
 	MEM32(g_esp + 4u) = 0u;
@@ -3756,7 +3756,7 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	family = 0xCu;
 	MEM32(g_esp + 0x4Cu) = edi_2;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x148u) = eax_2;
+	HUDScreen_message_portrait(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		MEM32(g_esp + 0xCu) = eax_2;
@@ -3775,8 +3775,8 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	right = MEM32(g_esp + 8u);
 	bottom = MEM32(g_esp + 0xCu);
 	ignored = x86_call(vcRectSet_entry, 0x00028E5Au, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x118u;
-	across = MEM32(esi) + 0x96u;
+	down = Screen_rect(esi)[1] + 0x118u;
+	across = Screen_rect(esi)[0] + 0x96u;
 	rect = g_esp + 0x40u;
 	ignored = x86_call(vcRectOffset_entry, 0x00028E77u, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -3784,7 +3784,7 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	type = 0x19u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x168u) = eax_2;
+	HUDScreen_message_box(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		MEM32(g_esp + 0xCu) = eax_2;
@@ -3793,11 +3793,11 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 		element = MEM32(g_esp + 0xCu);
 		ScreenAddElement(screen, element, &ignored, &ignored_3);
 	}
-	edx_2 = esi;
-	edi_2 = MEM32(edx_2);
-	eax_2 = MEM32(edx_2 + 4u);
-	ecx = MEM32(edx_2 + 8u);
-	ebx_2 = MEM32(edx_2 + 0xCu);
+	hud_screen_3 = esi;
+	edi_2 = Screen_rect(hud_screen_3)[0];
+	eax_2 = Screen_rect(hud_screen_3)[1];
+	ecx = Screen_rect(hud_screen_3)[2];
+	ebx_2 = Screen_rect(hud_screen_3)[3];
 	MEM32(g_esp + 0xCu) = 0x1Fu;
 	MEM32(g_esp + 8u) = 0x1Fu;
 	MEM32(g_esp + 4u) = 0u;
@@ -3819,7 +3819,7 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	type = 9u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x138u) = eax_2;
+	HUDScreen_item_held(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		MEM32(g_esp + 0xCu) = eax_2;
@@ -3828,11 +3828,11 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 		element = MEM32(g_esp + 0xCu);
 		ScreenAddElement(screen, element, &ignored, &ignored_3);
 	}
-	edx_2 = esi;
-	edi_2 = MEM32(edx_2);
-	ebx_2 = MEM32(edx_2 + 4u);
-	eax_2 = MEM32(edx_2 + 8u);
-	ecx = MEM32(edx_2 + 0xCu);
+	hud_screen_3 = esi;
+	edi_2 = Screen_rect(hud_screen_3)[0];
+	ebx_2 = Screen_rect(hud_screen_3)[1];
+	eax_2 = Screen_rect(hud_screen_3)[2];
+	ecx = Screen_rect(hud_screen_3)[3];
 	MEM32(g_esp + 0xCu) = 0x32u;
 	MEM32(g_esp + 8u) = 0x81u;
 	MEM32(g_esp + 4u) = 0u;
@@ -3854,7 +3854,7 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	type = 0xBu;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x140u) = eax_2;
+	HUDScreen_timer(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		MEM32(g_esp + 0xCu) = eax_2;
@@ -3863,11 +3863,11 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 		element = MEM32(g_esp + 0xCu);
 		ScreenAddElement(screen, element, &ignored, &ignored_3);
 	}
-	edx_2 = esi;
-	edi_2 = MEM32(edx_2);
-	eax_2 = MEM32(edx_2 + 4u);
-	ecx = MEM32(edx_2 + 8u);
-	ebx_2 = MEM32(edx_2 + 0xCu);
+	hud_screen_3 = esi;
+	edi_2 = Screen_rect(hud_screen_3)[0];
+	eax_2 = Screen_rect(hud_screen_3)[1];
+	ecx = Screen_rect(hud_screen_3)[2];
+	ebx_2 = Screen_rect(hud_screen_3)[3];
 	MEM32(g_esp + 0xCu) = 0x1Fu;
 	MEM32(g_esp + 8u) = 0x1Fu;
 	MEM32(g_esp + 4u) = 0u;
@@ -3889,7 +3889,7 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	type = 0x10u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x144u) = eax_2;
+	HUDScreen_versus_kills(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		MEM32(g_esp + 0xCu) = eax_2;
@@ -3898,10 +3898,10 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 		element = MEM32(g_esp + 0xCu);
 		ScreenAddElement(screen, element, &ignored, &ignored_3);
 	}
-	eax_2 = MEM32(esi + 8u);
-	ecx = MEM32(esi + 4u);
-	MEM32(g_esp + 0xCu) = MEM32(esi + 0xCu);
-	edx_2 = MEM32(esi);
+	eax_2 = Screen_rect(esi)[2];
+	ecx = Screen_rect(esi)[1];
+	MEM32(g_esp + 0xCu) = Screen_rect(esi)[3];
+	edx_2 = Screen_rect(esi)[0];
 	MEM32(g_esp + 8u) = eax_2;
 	MEM32(g_esp + 4u) = ecx;
 	MEM32(g_esp) = edx_2;
@@ -3916,7 +3916,7 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	type = 0xDu;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x150u) = eax_2;
+	HUDScreen_pickup_reticle(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		MEM32(g_esp + 0xCu) = eax_2;
@@ -3925,10 +3925,10 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 		element = MEM32(g_esp + 0xCu);
 		ScreenAddElement(screen, element, &ignored, &ignored_3);
 	}
-	eax_2 = MEM32(esi + 8u);
-	ecx = MEM32(esi + 4u);
-	MEM32(g_esp + 0xCu) = MEM32(esi + 0xCu);
-	edx_2 = MEM32(esi);
+	eax_2 = Screen_rect(esi)[2];
+	ecx = Screen_rect(esi)[1];
+	MEM32(g_esp + 0xCu) = Screen_rect(esi)[3];
+	edx_2 = Screen_rect(esi)[0];
 	MEM32(g_esp + 8u) = eax_2;
 	MEM32(g_esp + 4u) = ecx;
 	MEM32(g_esp) = edx_2;
@@ -3943,7 +3943,7 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	type = 0xEu;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x154u) = eax_2;
+	HUDScreen_gun_crosshair(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		MEM32(g_esp + 0xCu) = eax_2;
@@ -3952,10 +3952,10 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 		element = MEM32(g_esp + 0xCu);
 		ScreenAddElement(screen, element, &ignored, &ignored_3);
 	}
-	eax_2 = MEM32(esi + 8u);
-	ecx = MEM32(esi + 4u);
-	MEM32(g_esp + 0xCu) = MEM32(esi + 0xCu);
-	edx_2 = MEM32(esi);
+	eax_2 = Screen_rect(esi)[2];
+	ecx = Screen_rect(esi)[1];
+	MEM32(g_esp + 0xCu) = Screen_rect(esi)[3];
+	edx_2 = Screen_rect(esi)[0];
 	MEM32(g_esp + 8u) = eax_2;
 	MEM32(g_esp + 4u) = ecx;
 	MEM32(g_esp) = edx_2;
@@ -3970,7 +3970,7 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	type = 0xFu;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x158u) = eax_2;
+	HUDScreen_target_reticle(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		MEM32(g_esp + 0xCu) = eax_2;
@@ -3979,10 +3979,10 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 		element = MEM32(g_esp + 0xCu);
 		ScreenAddElement(screen, element, &ignored, &ignored_3);
 	}
-	eax_2 = MEM32(esi + 8u);
-	ecx = MEM32(esi + 4u);
-	MEM32(g_esp + 0xCu) = MEM32(esi + 0xCu);
-	edx_2 = MEM32(esi);
+	eax_2 = Screen_rect(esi)[2];
+	ecx = Screen_rect(esi)[1];
+	MEM32(g_esp + 0xCu) = Screen_rect(esi)[3];
+	edx_2 = Screen_rect(esi)[0];
 	MEM32(g_esp + 8u) = eax_2;
 	MEM32(g_esp + 4u) = ecx;
 	MEM32(g_esp) = edx_2;
@@ -3997,7 +3997,7 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	type = 0x11u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x15Cu) = eax_2;
+	HUDScreen_target_marker(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		MEM32(g_esp + 0xCu) = eax_2;
@@ -4005,17 +4005,17 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 		screen = MEM32(g_esp + 8u);
 		element = MEM32(g_esp + 0xCu);
 		ScreenAddElement(screen, element, &ignored, &ignored_3);
-		edx_2 = MEM32(esi + 0x15Cu);
+		target_marker = HUDScreen_target_marker(esi);
 		MEM32(g_esp + 4u) = 0u;
-		MEM32(g_esp) = edx_2;
+		MEM32(g_esp) = target_marker;
 		element_handle = MEM32(g_esp);
 		visible = MEM32(g_esp + 4u);
 		ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_2);
 	}
-	ecx = MEM32(esi + 8u);
-	edx_2 = MEM32(esi + 4u);
-	MEM32(g_esp + 0xCu) = MEM32(esi + 0xCu);
-	eax_2 = MEM32(esi);
+	ecx = Screen_rect(esi)[2];
+	edx_2 = Screen_rect(esi)[1];
+	MEM32(g_esp + 0xCu) = Screen_rect(esi)[3];
+	eax_2 = Screen_rect(esi)[0];
 	MEM32(g_esp + 8u) = ecx;
 	MEM32(g_esp + 4u) = edx_2;
 	MEM32(g_esp) = eax_2;
@@ -4030,7 +4030,7 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	type = 0x14u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x164u) = eax_2;
+	HUDScreen_friendly_reticle(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		MEM32(g_esp + 0xCu) = eax_2;
@@ -4039,10 +4039,10 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 		element = MEM32(g_esp + 0xCu);
 		ScreenAddElement(screen, element, &ignored, &ignored_3);
 	}
-	ecx = MEM32(esi + 8u);
-	edx_2 = MEM32(esi + 4u);
-	MEM32(g_esp + 0xCu) = MEM32(esi + 0xCu);
-	eax_2 = MEM32(esi);
+	ecx = Screen_rect(esi)[2];
+	edx_2 = Screen_rect(esi)[1];
+	MEM32(g_esp + 0xCu) = Screen_rect(esi)[3];
+	eax_2 = Screen_rect(esi)[0];
 	MEM32(g_esp + 8u) = ecx;
 	MEM32(g_esp + 4u) = edx_2;
 	MEM32(g_esp) = eax_2;
@@ -4057,7 +4057,7 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	type = 0x13u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x160u) = eax_2;
+	HUDScreen_missile_lock(esi) = eax_2;
 	if (eax_2 != GameObjectLastHandle)
 	{
 		MEM32(g_esp + 0xCu) = eax_2;
@@ -4067,10 +4067,10 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	else
 		eax_2 = GameObjectLastObject;
 	if (eax_2 == 0u)
-		MEM32(esi + 0x160u) = 0u;
+		HUDScreen_missile_lock(esi) = 0u;
 	else
 	{
-		MEM32(g_esp + 0xCu) = MEM32(esi + 0x160u);
+		MEM32(g_esp + 0xCu) = HUDScreen_missile_lock(esi);
 		MEM32(g_esp + 8u) = ebp_2;
 		screen = MEM32(g_esp + 8u);
 		element = MEM32(g_esp + 0xCu);
@@ -4097,7 +4097,7 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 	type = 2u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x178u) = eax_2;
+	HUDScreen_game_over(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		MEM32(g_esp + 0xCu) = 0x36Cu;
@@ -4105,19 +4105,19 @@ void HUDScreen_CreateWidgets(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t 
 		element_handle = MEM32(g_esp + 8u);
 		text_number = MEM32(g_esp + 0xCu);
 		ScrolledTextElementSetText(element_handle, text_number);
-		eax_2 = MEM32(esi + 0x178u);
+		game_over_3 = HUDScreen_game_over(esi);
 		MEM32(g_esp + 4u) = 1u;
 		MEM32(g_esp) = 0x96000000u;
-		element_handle = eax_2;
+		element_handle = game_over_3;
 		arg1 = MEM32(g_esp);
 		arg2 = MEM32(g_esp + 4u);
 		ScreenElementSetOwnPair(element_handle, arg1, arg2);
-		element = MEM32(esi + 0x178u);
+		game_over_2 = HUDScreen_game_over(esi);
 		screen = ebp_2;
-		ScreenAddElement(screen, element, &ignored, &ignored_3);
+		ScreenAddElement(screen, game_over_2, &ignored, &ignored_3);
 		visible = 0u;
-		element_handle = MEM32(esi + 0x178u);
-		ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_2);
+		game_over = HUDScreen_game_over(esi);
+		ScreenElementSetVisible(game_over, visible, &ignored, &ignored_2);
 	}
 	MEM32(g_esp + 0xCu) = 1u;
 	animated = MEM32(g_esp + 0xCu);
@@ -4299,17 +4299,17 @@ void HUDScreenDestroyObjects(uint32_t screen_handle, uint32_t screen, uint32_t e
    between the two views. */
 void HUDScreenDraw(uint32_t ebx, uint32_t esi, uint32_t arg1)
 {
-	uint32_t arg1_2 = 0, eax = 0, ebp = 0, edi = 0, element = 0, element_handle = 0, entity = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, mode = 0, screen = 0, screen_2 = 0, view = 0, visible = 0, x = 0, y = 0;
+	uint32_t arg1_2 = 0, eax = 0, ebp = 0, edi = 0, element = 0, element_handle = 0, enemy_target = 0, entity = 0, gun_ammo_gauge = 0, handle = 0, health_bar = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, incoming_missile = 0, message_portrait = 0, missile_count = 0, mode = 0, player = 0, screen = 0, screen_2 = 0, sniper_charge_gauge = 0, versus_kills = 0, view = 0, visible = 0, x = 0, y = 0;
 	uint32_t stack = 0, stack_10 = 0, stack_14 = 0, stack_18 = 0, stack_1C = 0;
 	double f0 = 0;
 
 	ebp = arg1;
 	if ((uint32_t)MissionEndTimerOn != 0u)
 	{
-		eax = MEM32(esi + 0x17Cu);
-		if (eax != GameObjectLastHandle)
+		player = HUDScreen_player(esi);
+		if (player != GameObjectLastHandle)
 		{
-			handle = eax;
+			handle = player;
 			GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
 		}
 		else
@@ -4322,34 +4322,34 @@ void HUDScreenDraw(uint32_t ebx, uint32_t esi, uint32_t arg1)
 		if (CinemaPlaying == 0u)
 			return;
 		screen_2 = ebp;
-		element = MEM32(esi + 0x148u);
-		ScreenElementSendDraw(element, screen_2, &ignored_3, &esi);
+		message_portrait = HUDScreen_message_portrait(esi);
+		ScreenElementSendDraw(message_portrait, screen_2, &ignored_3, &esi);
 		screen_2 = ebp;
 		element = MEM32(esi + 0x168u);
 		ScreenElementSendDraw(element, screen_2, &ignored_3, &esi);
 		return;
 	}
-	eax = MEM32(esi + 0x17Cu);
-	if (eax == 0u)
+	player = HUDScreen_player(esi);
+	if (player == 0u)
 	{
 		edi = 0u;
 		stack_10 = 0u;
-		stack_14 = MEM32(esi + 0x15Cu);
+		stack_14 = HUDScreen_target_marker(esi);
 	}
 	else
 	{
-		if (eax != GameObjectLastHandle)
+		if (player != GameObjectLastHandle)
 		{
-			handle = eax;
-			GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+			handle = player;
+			GameObjectFromHandle(handle, &player, &ignored, &ignored_2);
 		}
 		else
-			eax = GameObjectLastObject;
-		edi = MEM32(eax + 0x44u);
+			player = GameObjectLastObject;
+		edi = Player_entity(player);
 		if (edi == 0u)
 		{
 			stack_10 = 0u;
-			stack_14 = MEM32(esi + 0x15Cu);
+			stack_14 = HUDScreen_target_marker(esi);
 		}
 		else
 		{
@@ -4359,12 +4359,12 @@ void HUDScreenDraw(uint32_t ebx, uint32_t esi, uint32_t arg1)
 			if (eax == 0u)
 			{
 				stack_10 = 0u;
-				stack_14 = MEM32(esi + 0x15Cu);
+				stack_14 = HUDScreen_target_marker(esi);
 			}
 			else
 			{
 				stack_10 = 1u;
-				stack_14 = MEM32(esi + 0x15Cu);
+				stack_14 = HUDScreen_target_marker(esi);
 			}
 		}
 	}
@@ -4374,37 +4374,37 @@ void HUDScreenDraw(uint32_t ebx, uint32_t esi, uint32_t arg1)
 	stack_10 = 0u;
 	if (PlayerCount <= 1)
 	{
-		element_handle = MEM32(esi + 0x144u);
+		versus_kills = HUDScreen_versus_kills(esi);
 		visible = stack_10;
-		ScreenElementSetVisible(element_handle, visible, &ignored_3, &ignored_2);
+		ScreenElementSetVisible(versus_kills, visible, &ignored_3, &ignored_2);
 	}
 	else
 	{
-		element_handle = MEM32(esi + 0x134u);
+		enemy_target = HUDScreen_enemy_target(esi);
 		visible = stack_10;
-		ScreenElementSetVisible(element_handle, visible, &ignored_3, &ignored_2);
+		ScreenElementSetVisible(enemy_target, visible, &ignored_3, &ignored_2);
 		visible = 0u;
-		element_handle = MEM32(esi + 0x13Cu);
-		ScreenElementSetVisible(element_handle, visible, &ignored_3, &ignored_2);
+		incoming_missile = HUDScreen_incoming_missile(esi);
+		ScreenElementSetVisible(incoming_missile, visible, &ignored_3, &ignored_2);
 		visible = 1u;
-		element_handle = MEM32(esi + 0x144u);
-		ScreenElementSetVisible(element_handle, visible, &ignored_3, &ignored_2);
+		versus_kills = HUDScreen_versus_kills(esi);
+		ScreenElementSetVisible(versus_kills, visible, &ignored_3, &ignored_2);
 	}
 	if (HudPlainGunAmmoGauge == 0u)
 	{
 		visible = 0u;
-		element_handle = MEM32(esi + 0x128u);
-		ScreenElementSetVisible(element_handle, visible, &ignored_3, &ignored_2);
+		gun_ammo_gauge = HUDScreen_gun_ammo_gauge(esi);
+		ScreenElementSetVisible(gun_ammo_gauge, visible, &ignored_3, &ignored_2);
 		stack_18 = 1u;
-		stack_1C = MEM32(esi + 0x170u);
+		stack_1C = HUDScreen_sniper_charge_gauge(esi);
 	}
 	else
 	{
 		visible = 1u;
-		element_handle = MEM32(esi + 0x128u);
-		ScreenElementSetVisible(element_handle, visible, &ignored_3, &ignored_2);
+		gun_ammo_gauge = HUDScreen_gun_ammo_gauge(esi);
+		ScreenElementSetVisible(gun_ammo_gauge, visible, &ignored_3, &ignored_2);
 		stack_18 = 0u;
-		stack_1C = MEM32(esi + 0x170u);
+		stack_1C = HUDScreen_sniper_charge_gauge(esi);
 	}
 	element_handle = stack_1C;
 	visible = stack_18;
@@ -4412,32 +4412,32 @@ void HUDScreenDraw(uint32_t ebx, uint32_t esi, uint32_t arg1)
 	if (PlayerCount > 1 && edi == 0u)
 	{
 		visible = edi;
-		element_handle = MEM32(esi + 0x128u);
-		ScreenElementSetVisible(element_handle, visible, &ignored_3, &ignored_2);
+		gun_ammo_gauge = HUDScreen_gun_ammo_gauge(esi);
+		ScreenElementSetVisible(gun_ammo_gauge, visible, &ignored_3, &ignored_2);
 		visible = edi;
-		element_handle = MEM32(esi + 0x170u);
-		ScreenElementSetVisible(element_handle, visible, &ignored_3, &ignored_2);
+		sniper_charge_gauge = HUDScreen_sniper_charge_gauge(esi);
+		ScreenElementSetVisible(sniper_charge_gauge, visible, &ignored_3, &ignored_2);
 		visible = edi;
-		element_handle = MEM32(esi + 0x12Cu);
-		ScreenElementSetVisible(element_handle, visible, &ignored_3, &ignored_2);
+		health_bar = HUDScreen_health_bar(esi);
+		ScreenElementSetVisible(health_bar, visible, &ignored_3, &ignored_2);
 		visible = edi;
-		element_handle = MEM32(esi + 0x124u);
-		ScreenElementSetVisible(element_handle, visible, &ignored_3, &ignored_2);
+		missile_count = HUDScreen_missile_count(esi);
+		ScreenElementSetVisible(missile_count, visible, &ignored_3, &ignored_2);
 	}
-	y = float_to_bits((float)(double)(int32_t)MEM32(esi + 0x184u));
-	x = float_to_bits((float)(double)(int32_t)MEM32(esi + 0x180u));
+	y = float_to_bits((float)(double)(int32_t)HUDScreen_frame_rects(esi)[1]);
+	x = float_to_bits((float)(double)(int32_t)HUDScreen_frame_rects(esi)[0]);
 	element = HUDScreenHudPiece1Sprite_VA;
 	QuadDrawClipped(element, x, y, &ignored_3, &ignored, &ignored_2);
-	y = float_to_bits((float)(double)(int32_t)MEM32(esi + 0x194u));
-	x = float_to_bits((float)(double)(int32_t)MEM32(esi + 0x190u));
+	y = float_to_bits((float)(double)(int32_t)HUDScreen_frame_rects(esi)[5]);
+	x = float_to_bits((float)(double)(int32_t)HUDScreen_frame_rects(esi)[4]);
 	element = HUDScreenHudPiece2Sprite_VA;
 	QuadDrawClipped(element, x, y, &ignored_3, &ignored, &ignored_2);
-	y = float_to_bits((float)(double)(int32_t)MEM32(esi + 0x1A4u));
-	x = float_to_bits((float)(double)(int32_t)MEM32(esi + 0x1A0u));
+	y = float_to_bits((float)(double)(int32_t)HUDScreen_frame_rects(esi)[9]);
+	x = float_to_bits((float)(double)(int32_t)HUDScreen_frame_rects(esi)[8]);
 	element = HUDScreenHudPiece3Sprite_VA;
 	QuadDrawClipped(element, x, y, &ignored_3, &ignored, &ignored_2);
-	y = float_to_bits((float)(double)(int32_t)MEM32(esi + 0x1B4u));
-	x = float_to_bits((float)(double)(int32_t)MEM32(esi + 0x1B0u));
+	y = float_to_bits((float)(double)(int32_t)HUDScreen_frame_rects(esi)[13]);
+	x = float_to_bits((float)(double)(int32_t)HUDScreen_frame_rects(esi)[12]);
 	element = HUDScreenHudPiece4Sprite_VA;
 	QuadDrawClipped(element, x, y, &ignored_3, &ignored, &ignored_2);
 	screen = ebp;
@@ -5582,7 +5582,7 @@ void HUDScreenPlaceElements(uint32_t widget, uint32_t rect_left, uint32_t rect_t
 /* Shows or hides the HUD's enemy target element. */
 uint32_t HUDScreenSetEnemyTargetVisible(uint32_t object_handle, uint32_t visible)
 {
-	uint32_t eax = 0, element_handle = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, enemy_target = 0, handle = 0, hud_screen = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_visible = 0;
 
 	saved_visible = visible;
@@ -5590,15 +5590,15 @@ uint32_t HUDScreenSetEnemyTargetVisible(uint32_t object_handle, uint32_t visible
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(handle, &hud_screen, &ignored, &ignored_2);
 	}
 	else
-		eax = GameObjectLastObject;
-	if (eax == 0u)
-		return eax;
-	element_handle = MEM32(eax + 0x134u);
+		hud_screen = GameObjectLastObject;
+	if (hud_screen == 0u)
+		return hud_screen;
+	enemy_target = HUDScreen_enemy_target(hud_screen);
 	visible = saved_visible;
-	ScreenElementSetVisible(element_handle, visible, &eax, &ignored_2);
+	ScreenElementSetVisible(enemy_target, visible, &eax, &ignored_2);
 	return eax;
 }
 
@@ -5606,7 +5606,7 @@ uint32_t HUDScreenSetEnemyTargetVisible(uint32_t object_handle, uint32_t visible
    height. */
 uint32_t HUDScreenSetBoundaryWarning(uint32_t object_handle, uint32_t index, uint32_t value)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, handle = 0, hud_screen = 0, ignored = 0, ignored_2 = 0, mission_boundary = 0;
 	uint32_t saved_value = 0, saved_index = 0;
 
 	saved_index = index;
@@ -5615,30 +5615,30 @@ uint32_t HUDScreenSetBoundaryWarning(uint32_t object_handle, uint32_t index, uin
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(handle, &hud_screen, &ignored, &ignored_2);
 	}
 	else
-		eax = GameObjectLastObject;
-	if (eax == 0u)
-		return eax;
-	eax = MEM32(eax + 0x16Cu);
-	if (eax == GameObjectLastHandle)
+		hud_screen = GameObjectLastObject;
+	if (hud_screen == 0u)
+		return hud_screen;
+	mission_boundary = HUDScreen_mission_boundary(hud_screen);
+	if (mission_boundary == GameObjectLastHandle)
 	{
 		eax = GameObjectLastObject;
 		MEM32(eax + saved_index * 4u + 0x68u) = saved_value;
 		return eax;
 	}
-	handle = eax;
-	GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-	MEM32(eax + saved_index * 4u + 0x68u) = saved_value;
-	return eax;
+	handle = mission_boundary;
+	GameObjectFromHandle(handle, &hud_screen, &ignored, &ignored_2);
+	MEM32(hud_screen + saved_index * 4u + 0x68u) = saved_value;
+	return hud_screen;
 }
 
 /* Resolves the game object handle and calls MessagePortraitShow with its field at 0x148 and the two
    arguments. */
 void HUDScreenShowMessagePortrait(uint32_t screen, uint32_t picture, uint32_t delay_ms, uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t eax = 0, element_handle = 0, handle = 0, ignored = 0;
+	uint32_t eax = 0, element_handle = 0, handle = 0, hud_screen = 0, ignored = 0;
 	uint32_t saved_delay_ms = 0, saved_picture = 0;
 
 	saved_picture = picture;
@@ -5647,16 +5647,16 @@ void HUDScreenShowMessagePortrait(uint32_t screen, uint32_t picture, uint32_t de
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, p_edx);
+		GameObjectFromHandle(handle, &hud_screen, &ignored, p_edx);
 	}
 	else
-		eax = GameObjectLastObject;
-	if (eax != 0u)
+		hud_screen = GameObjectLastObject;
+	if (hud_screen != 0u)
 	{
-		eax = MEM32(eax + 0x148u);
-		if (eax != 0u)
+		hud_screen = HUDScreen_message_portrait(hud_screen);
+		if (hud_screen != 0u)
 		{
-			element_handle = eax;
+			element_handle = hud_screen;
 			picture = saved_picture;
 			delay_ms = saved_delay_ms;
 			*p_eax = eax;
@@ -5664,14 +5664,14 @@ void HUDScreenShowMessagePortrait(uint32_t screen, uint32_t picture, uint32_t de
 			return;
 		}
 	}
-	*p_eax = eax;
+	*p_eax = hud_screen;
 }
 
 /* Resolves the game object handle and calls MessageBoxElementInitialize with its field at 0x168 and the
    four arguments. */
 void HUDScreenShowMessageBox(uint32_t object_handle, uint32_t text_number, uint32_t time_ms, uint32_t always_shown, uint32_t *p_eax, uint32_t *p_edx, uint32_t *p_ebx)
 {
-	uint32_t duration_ms = 0, eax = 0, element_handle = 0, handle = 0, ignored = 0;
+	uint32_t duration_ms = 0, eax = 0, element_handle = 0, handle = 0, hud_screen = 0, ignored = 0;
 	uint32_t saved_always_shown = 0, saved_time_ms = 0, saved_text_number = 0;
 
 	saved_text_number = text_number;
@@ -5681,16 +5681,16 @@ void HUDScreenShowMessageBox(uint32_t object_handle, uint32_t text_number, uint3
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, p_edx);
+		GameObjectFromHandle(handle, &hud_screen, &ignored, p_edx);
 	}
 	else
-		eax = GameObjectLastObject;
-	if (eax == 0u)
+		hud_screen = GameObjectLastObject;
+	if (hud_screen == 0u)
 	{
-		*p_eax = eax;
+		*p_eax = hud_screen;
 		return;
 	}
-	*p_edx = MEM32(eax + 0x168u);
+	*p_edx = HUDScreen_message_box(hud_screen);
 	element_handle = *p_edx;
 	text_number = saved_text_number;
 	duration_ms = saved_time_ms;
@@ -5702,24 +5702,24 @@ void HUDScreenShowMessageBox(uint32_t object_handle, uint32_t text_number, uint3
 /* Whether the HUD's message box has a text. */
 void HUDScreenIsMessageShowing(uint32_t object_handle, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t eax = 0, element_handle = 0, handle = 0, ignored = 0;
+	uint32_t eax = 0, handle = 0, hud_screen = 0, ignored = 0, message_box = 0;
 
 	eax = object_handle;
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, p_ecx, &ignored);
+		GameObjectFromHandle(handle, &hud_screen, p_ecx, &ignored);
 	}
 	else
-		eax = GameObjectLastObject;
-	if (eax != 0u)
+		hud_screen = GameObjectLastObject;
+	if (hud_screen != 0u)
 	{
-		element_handle = MEM32(eax + 0x168u);
+		message_box = HUDScreen_message_box(hud_screen);
 		*p_eax = eax;
-		MessageBoxElementIsShowing(element_handle, p_eax, p_ecx);
+		MessageBoxElementIsShowing(message_box, p_eax, p_ecx);
 		return;
 	}
-	*p_eax = eax;
+	*p_eax = hud_screen;
 }
 
 /* Steps MissionCompleteScreenPulseAlpha/PulseStep bouncing between 0x37 and 0xFF and
@@ -7594,7 +7594,7 @@ void MissionCompleteScreenCountSections(uint32_t screen)
 uint32_t MissionCompleteScreenDrawSectionLines(uint32_t screen)
 {
 	uint32_t zero = 0;
-	uint32_t across = 0, arg1 = 0, arg2 = 0, bottom = 0, color = 0, down = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, flags = 0, format = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, indent_bits = 0, left = 0, rect = 0, right = 0, size = 0, text = 0, text_number = 0, top = 0;
+	uint32_t across = 0, arg1 = 0, arg2 = 0, bottom = 0, color = 0, down = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, flags = 0, format = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, indent_bits = 0, left = 0, mission_complete_screen = 0, rect = 0, right = 0, size = 0, text = 0, text_number = 0, top = 0;
 	uint32_t stack = 0, stack_18 = 0, stack_1C = 0, saved_eax = 0, saved_screen = 0;
 	uint32_t t1 = 0, t2 = 0;
 
@@ -7668,15 +7668,15 @@ uint32_t MissionCompleteScreenDrawSectionLines(uint32_t screen)
 	across = esi;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x00032138u, 3, rect, across, down);
-	ecx = saved_screen;
-	eax = MEM32(ecx + 0x13Cu);
+	mission_complete_screen = saved_screen;
+	eax = MissionCompleteScreen_level(mission_complete_screen);
 	MissionCompleteScreenLineY = (float)x87_round((double)MissionCompleteScreenLineY + 16.0);
 	ebx = 0xFFFFFF9Cu;
 	if (eax == 0x1Du || eax == 0x23u)
 	{
 		if ((uint32_t)MissionCompleteScreenSectionCursors(3) != ebx)
 			MissionCompleteScreenSectionCursors(3) = 0xFFFFFFFEu;
-		zero = MEM32(ecx + 0x13Cu) - 0x1Du == 0u;
+		zero = MissionCompleteScreen_level(mission_complete_screen) - 0x1Du == 0u;
 		size = 0x41600000u;
 		edi = (zero == 0u) * 2u + 0x35Bu;
 		eax = x86_call(vcTextSetSize_entry, 0x0003219Du, 1, size);
@@ -8693,25 +8693,25 @@ uint32_t MissionCompleteScreen_Shutdown(void)
    goes on to the next level unless it is -1. */
 uint32_t MissionCompleteScreenGetResult(uint32_t screen)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0, mission_complete_screen = 0, result = 0;
 
 	eax = screen;
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		eax = MEM32(eax + 0x14Cu);
-		return eax;
+		GameObjectFromHandle(handle, &mission_complete_screen, &ignored, &ignored_2);
+		result = MissionCompleteScreen_result(mission_complete_screen);
+		return result;
 	}
-	eax = MEM32(GameObjectLastObject + 0x14Cu);
-	return eax;
+	result = MissionCompleteScreen_result(GameObjectLastObject);
+	return result;
 }
 
 /* Sets the mission complete screen's held flag (+0x148): the screen starts held
    (MissionCompleteScreenInit sets 1) and answers no input until the game's main lets it go with 0. */
 uint32_t MissionCompleteScreenSetHeld(uint32_t screen, uint32_t held)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0, mission_complete_screen = 0;
 	uint32_t saved_held = 0;
 
 	saved_held = held;
@@ -8719,13 +8719,13 @@ uint32_t MissionCompleteScreenSetHeld(uint32_t screen, uint32_t held)
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		MEM32(eax + 0x148u) = saved_held;
-		return eax;
+		GameObjectFromHandle(handle, &mission_complete_screen, &ignored, &ignored_2);
+		MissionCompleteScreen_held(mission_complete_screen) = saved_held;
+		return mission_complete_screen;
 	}
-	eax = GameObjectLastObject;
-	MEM32(eax + 0x148u) = held;
-	return eax;
+	mission_complete_screen = GameObjectLastObject;
+	MissionCompleteScreen_held(mission_complete_screen) = held;
+	return mission_complete_screen;
 }
 
 /* The second entry of MissionCompleteScreenSetHeld for the screen that is already the last one resolved:
@@ -8752,7 +8752,7 @@ void MissionCompleteScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_
 {
 	uint32_t zero = 0;
 	uint8_t kind = 0;
-	uint32_t across = 0, arg1 = 0, arg2 = 0, bottom = 0, button = 0, chapter = 0, count = 0, down = 0, eax_2 = 0, ebp = 0, edi = 0, edx_2 = 0, element = 0, element_2 = 0, element_handle = 0, family = 0, flip_x = 0, flip_y = 0, from = 0, height = 0, height_2 = 0, height_3 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, left = 0, level = 0, list = 0, object = 0, object_handle = 0, place = 0, position = 0, rect = 0, rect_2 = 0, right = 0, row_count = 0, screen = 0, start = 0, start_data = 0, start_data_size = 0, text_kind = 0, text_size = 0, text_size_2 = 0, texts = 0, to = 0, top = 0, type = 0, value = 0, versus = 0, visible = 0, width = 0;
+	uint32_t across = 0, arg1 = 0, arg2 = 0, back_prompt = 0, bottom = 0, box = 0, button = 0, chapter = 0, confirm_prompt = 0, count = 0, down = 0, eax_2 = 0, ebp = 0, edi = 0, element = 0, element_2 = 0, family = 0, flip_x = 0, flip_y = 0, from = 0, height = 0, height_2 = 0, height_3 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, left = 0, level = 0, list = 0, object = 0, object_handle = 0, place = 0, port = 0, position = 0, rect = 0, rect_2 = 0, right = 0, row_count = 0, screen = 0, start = 0, start_data = 0, start_data_size = 0, text_kind = 0, text_size = 0, text_size_2 = 0, texts = 0, to = 0, top = 0, type = 0, value = 0, versus = 0, visible = 0, width = 0;
 	uint32_t stack = 0, stack_6C = 0, stack_70 = 0, stack_74 = 0, stack_78 = 0, stack_7C = 0, stack_B0 = 0, stack_200000 = 0;
 	double f0 = 0;
 
@@ -8766,12 +8766,12 @@ void MissionCompleteScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_
 	x86_rep_stos32(MissionCompleteScreenSectionCursors_VA, 0xFFFFFFFFu, 7u);
 	eax_2 = LevelGetCurrent();
 	level = eax_2;
-	MEM32(esi + 0x13Cu) = eax_2;
+	MissionCompleteScreen_level(esi) = eax_2;
 	eax_2 = LevelGetChapter(level);
 	ebp = 0u;
 	chapter = eax_2;
-	MEM32(esi + 0x140u) = eax_2;
-	MEM32(esi + 0x138u) = 0u;
+	MissionCompleteScreen_chapter(esi) = eax_2;
+	MissionCompleteScreen_box_shown(esi) = 0u;
 	eax_2 = LoadingBackgroundGet(chapter);
 	bottom = 0x100u;
 	right = 0x100u;
@@ -8793,7 +8793,7 @@ void MissionCompleteScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_
 	stack_200000 = MEM32(g_esp + 0x18u) - MEM32(g_esp + 0x10u);
 	vcSprite_width(MissionCompleteScreenBackgroundSprite_VA) = (float)f0;
 	vcSprite_height(MissionCompleteScreenBackgroundSprite_VA) = (float)(double)(int32_t)stack_200000;
-	level = MEM32(esi + 0x13Cu);
+	level = MissionCompleteScreen_level(esi);
 	eax_2 = LoadingScreenGetTitleTexture(level);
 	bottom = 0x1Cu;
 	right = 0x100u;
@@ -8802,7 +8802,7 @@ void MissionCompleteScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_
 	left = 0u;
 	rect = g_esp + 0xCu;
 	ignored = x86_call(vcRectSet_entry, 0x000330E9u, 5, rect, left, top, right, bottom);
-	level = MEM32(esi + 0x13Cu);
+	level = MissionCompleteScreen_level(esi);
 	eax_2 = LoadingScreenGetTitleRow(level);
 	down = eax_2 * 0x1Cu;
 	across = 0u;
@@ -8838,15 +8838,15 @@ void MissionCompleteScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_
 	type = 2u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x124u) = eax_2;
+	MissionCompleteScreen_box(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		element = eax_2;
 		screen = ebx;
 		ScreenAddElement(screen, element, &ignored, &ignored_2);
 		height = 0x43880000u;
-		object_handle = MEM32(esi + 0x124u);
-		ScreenElementSetHeight(object_handle, height);
+		box = MissionCompleteScreen_box(esi);
+		ScreenElementSetHeight(box, height);
 	}
 	bottom = 0x28u;
 	right = 0x50u;
@@ -8864,22 +8864,22 @@ void MissionCompleteScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_
 	type = 0x16u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x12Cu) = eax_2;
+	MissionCompleteScreen_confirm_prompt(esi) = eax_2;
 	if (eax_2 != ebp)
 	{
 		element = eax_2;
 		screen = ebx;
 		ScreenAddElement(screen, element, &ignored, &ignored_2);
 		button = 6u;
-		element_handle = MEM32(esi + 0x12Cu);
-		ButtonPromptElementSetButton(element_handle, button);
+		confirm_prompt = MissionCompleteScreen_confirm_prompt(esi);
+		ButtonPromptElementSetButton(confirm_prompt, button);
 		arg2 = 0xFFFFFFFFu;
 		arg1 = 0x36Au;
-		element_handle = MEM32(esi + 0x12Cu);
-		ScreenElementSetOwnPair(element_handle, arg1, arg2);
+		confirm_prompt = MissionCompleteScreen_confirm_prompt(esi);
+		ScreenElementSetOwnPair(confirm_prompt, arg1, arg2);
 		visible = 1u;
-		element_handle = MEM32(esi + 0x12Cu);
-		ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_3);
+		confirm_prompt = MissionCompleteScreen_confirm_prompt(esi);
+		ScreenElementSetVisible(confirm_prompt, visible, &ignored, &ignored_3);
 	}
 	bottom = 0x28u;
 	right = 0x50u;
@@ -8896,23 +8896,23 @@ void MissionCompleteScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_
 	type = 0x16u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x130u) = eax_2;
+	MissionCompleteScreen_back_prompt(esi) = eax_2;
 	if (eax_2 != ebp)
 	{
 		element = eax_2;
 		screen = ebx;
 		ScreenAddElement(screen, element, &ignored, &ignored_2);
 		button = 7u;
-		element_handle = MEM32(esi + 0x130u);
-		ButtonPromptElementSetButton(element_handle, button);
+		back_prompt = MissionCompleteScreen_back_prompt(esi);
+		ButtonPromptElementSetButton(back_prompt, button);
 		arg2 = 0xFFFFFFFFu;
 		arg1 = 0x369u;
-		element_handle = MEM32(esi + 0x130u);
-		ScreenElementSetOwnPair(element_handle, arg1, arg2);
+		back_prompt = MissionCompleteScreen_back_prompt(esi);
+		ScreenElementSetOwnPair(back_prompt, arg1, arg2);
 	}
 	visible = ebp;
-	element_handle = MEM32(esi + 0x130u);
-	ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_3);
+	back_prompt = MissionCompleteScreen_back_prompt(esi);
+	ScreenElementSetVisible(back_prompt, visible, &ignored, &ignored_3);
 	bottom = 0x110u;
 	right = 0xA0u;
 	top = ebp;
@@ -8926,7 +8926,7 @@ void MissionCompleteScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_
 	x86_rep_stos32(g_esp + 0x38u, 0u, 9u);
 	edi = 7u;
 	stack_6C = 0x10u;
-	if (MEM32(esi + 0x140u) != 7u)
+	if ((uint32_t)MissionCompleteScreen_chapter(esi) != 7u)
 		stack_70 = 3u;
 	else
 		stack_70 = 2u;
@@ -8934,13 +8934,13 @@ void MissionCompleteScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_
 	row_count = stack_70;
 	text_size = stack_6C;
 	eax_2 = MenuListRowSpacing(height_2, row_count, text_size);
-	edx_2 = MEM32(esi + 0x18u);
+	port = Screen_port(esi);
 	MEM32(g_esp + 0x58u) = eax_2;
 	from = g_esp + 0x1Cu;
 	to = g_esp + 0x38u;
 	MEM32(g_esp + 0x4Cu) = 0xFu;
 	MEM32(g_esp + 0x54u) = ebx;
-	MEM32(g_esp + 0x50u) = edx_2;
+	MEM32(g_esp + 0x50u) = port;
 	x86_call(vcRectCopy_entry, 0x0003333Eu, 2, to, from);
 	ignored = g_eax;
 	ignored_3 = g_edx;
@@ -8949,7 +8949,7 @@ void MissionCompleteScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_
 	type = 0x11u;
 	family = 0xDu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x134u) = eax_2;
+	MissionCompleteScreen_list(esi) = eax_2;
 	if (eax_2 != ebp)
 	{
 		text_kind = 2u;
@@ -9988,40 +9988,40 @@ uint32_t LoadingProgressUpdate(uint32_t ebx, uint32_t ebp, uint32_t done, uint32
    with vcPakSetProgressCallback. */
 uint32_t LoadingScreenBuild(uint32_t eax, uint32_t ebx, uint32_t esi)
 {
-	uint32_t across = 0, arg1 = 0, arg2 = 0, bottom = 0, button = 0, callback = 0, chapter = 0, down = 0, eax_2 = 0, ebp = 0, edi = 0, edx = 0, element = 0, element_2 = 0, element_handle = 0, family = 0, flip_x = 0, flip_y = 0, from = 0, height = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, level = 0, manager = 0, number = 0, object = 0, object_handle = 0, rect = 0, rect_2 = 0, right = 0, screen = 0, start = 0, start_data = 0, start_data_size = 0, to = 0, top = 0, type = 0, visible = 0;
+	uint32_t across = 0, arg1 = 0, arg2 = 0, bottom = 0, button = 0, callback = 0, chapter = 0, chapter_2 = 0, continue_prompt = 0, down = 0, eax_2 = 0, ebp = 0, edi = 0, edx = 0, element = 0, element_2 = 0, family = 0, flip_x = 0, flip_y = 0, from = 0, height = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, level = 0, manager = 0, number = 0, object = 0, object_handle = 0, rect = 0, rect_2 = 0, right = 0, screen = 0, screen_start = 0, start = 0, start_data = 0, start_data_size = 0, to = 0, top = 0, type = 0, variant = 0, visible = 0;
 	uint32_t stack = 0, stack_34 = 0, stack_40 = 0;
 	double f0 = 0;
 
 	edx = vcRect_left(vcScreenRect_VA);
-	edi = eax;
+	screen_start = eax;
 	g_esp = g_esp - 0x2Cu;
 	stack_34 = vcRect_right(vcScreenRect_VA) - edx;
-	start = edi;
+	start = screen_start;
 	screen = ebx;
 	stack = float_to_bits((float)x87_round((double)(int32_t)stack_34 * 0.5));
 	ScreenInitialize(edx, screen, start);
 	ebp = 0u;
-	MEM32(esi + 0x138u) = 0u;
-	MEM32(esi + 0x13Cu) = 0u;
-	MEM32(esi + 0x194u) = 0u;
-	eax_2 = MEM32(edi + 0x20u);
-	level = eax_2;
-	MEM32(esi + 0x124u) = eax_2;
+	ChapterLoadingScreen_disk_a_angle_BITS(esi) = 0u;
+	ChapterLoadingScreen_disk_b_angle_BITS(esi) = 0u;
+	ChapterLoadingScreen_confirmed(esi) = 0u;
+	eax = ScreenStart_own(screen_start);
+	level = eax;
+	ChapterLoadingScreen_variant(esi) = eax;
 	eax_2 = LevelGetChapter(level);
-	MEM32(esi + 0x128u) = eax_2;
-	stack_40 = MEM32(MEM32(esi + 0x124u) * 5u * 4u + LevelLoadingScreen_mission_string_VA(LevelLoadingScreens_VA));
+	ChapterLoadingScreen_chapter(esi) = eax_2;
+	stack_40 = MEM32(ChapterLoadingScreen_variant(esi) * 5u * 4u + LevelLoadingScreen_mission_string_VA(LevelLoadingScreens_VA));
 	eax_2 = StringTableGet();
 	manager = eax_2;
 	number = stack_40;
 	vcStringManagerGetText(manager, number, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x12Cu) = eax_2;
-	stack_40 = MEM32(MEM32(esi + 0x124u) * 5u * 4u + LevelLoadingScreens_VA);
+	ChapterLoadingScreen_texts(esi)[0] = eax_2;
+	stack_40 = MEM32(ChapterLoadingScreen_variant(esi) * 5u * 4u + LevelLoadingScreens_VA);
 	eax_2 = StringTableGet();
 	manager = eax_2;
 	number = stack_40;
 	vcStringManagerGetText(manager, number, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x130u) = eax_2;
-	if (MEM32(MEM32(esi + 0x124u) * 5u * 4u + LevelLoadingScreen_hint_VA(LevelLoadingScreens_VA)) != 0xFFFFFFFFu)
+	ChapterLoadingScreen_texts(esi)[1] = eax_2;
+	if (MEM32(ChapterLoadingScreen_variant(esi) * 5u * 4u + LevelLoadingScreen_hint_VA(LevelLoadingScreens_VA)) != 0xFFFFFFFFu)
 		edx = stack;
 	else
 	{
@@ -10035,8 +10035,8 @@ uint32_t LoadingScreenBuild(uint32_t eax, uint32_t ebx, uint32_t esi)
 	manager = eax_2;
 	number = stack_40;
 	vcStringManagerGetText(manager, number, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x134u) = eax_2;
-	chapter = MEM32(esi + 0x128u);
+	ChapterLoadingScreen_texts(esi)[2] = eax_2;
+	chapter = ChapterLoadingScreen_chapter(esi);
 	eax_2 = LoadingBackgroundGet(chapter);
 	bottom = 0x100u;
 	right = 0x100u;
@@ -10059,11 +10059,11 @@ uint32_t LoadingScreenBuild(uint32_t eax, uint32_t ebx, uint32_t esi)
 	vcSprite_width(LoadingScreenBackgroundSprite_VA) = (float)f0;
 	x86_rep_stos32(g_esp + 0x10u, 0u, 7u);
 	vcSprite_height(LoadingScreenBackgroundSprite_VA) = (float)(double)(int32_t)stack_34;
-	eax_2 = MEM32(esi + 0x128u);
+	chapter_2 = ChapterLoadingScreen_chapter(esi);
 	MEM32(g_esp + 0x20u) = 0xFu;
 	MEM32(g_esp + 0x24u) = ebx;
 	MEM32(g_esp + 0x28u) = 1u;
-	if ((int32_t)eax_2 < 5)
+	if ((int32_t)chapter_2 < 5)
 	{
 		bottom = 0xFAu;
 		right = 0x208u;
@@ -10086,7 +10086,7 @@ uint32_t LoadingScreenBuild(uint32_t eax, uint32_t ebx, uint32_t esi)
 		family = 0xCu;
 		GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
 		edi = eax_2;
-		MEM32(esi + 0x140u) = edi;
+		ChapterLoadingScreen_box(esi) = edi;
 		if (edi != ebp)
 		{
 			element = edi;
@@ -10097,8 +10097,8 @@ uint32_t LoadingScreenBuild(uint32_t eax, uint32_t ebx, uint32_t esi)
 			ScreenElementSetHeight(object_handle, height);
 		}
 	}
-	level = MEM32(esi + 0x124u);
-	eax_2 = LoadingScreenGetTitleTexture(level);
+	variant = ChapterLoadingScreen_variant(esi);
+	eax_2 = LoadingScreenGetTitleTexture(variant);
 	bottom = 0x1Cu;
 	right = 0x100u;
 	top = ebp;
@@ -10106,7 +10106,7 @@ uint32_t LoadingScreenBuild(uint32_t eax, uint32_t ebx, uint32_t esi)
 	rect = g_esp;
 	LoadingScreenTitleTexture = eax_2;
 	ignored = x86_call(vcRectSet_entry, 0x00034457u, 5, rect, left, top, right, bottom);
-	down = MEM32(MEM32(esi + 0x124u) * 5u * 4u + LevelLoadingScreen_title_row_VA(LevelLoadingScreens_VA)) * 0x1Cu;
+	down = MEM32(ChapterLoadingScreen_variant(esi) * 5u * 4u + LevelLoadingScreen_title_row_VA(LevelLoadingScreens_VA)) * 0x1Cu;
 	across = ebp;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x00034476u, 3, rect, across, down);
@@ -10135,22 +10135,22 @@ uint32_t LoadingScreenBuild(uint32_t eax, uint32_t ebx, uint32_t esi)
 	type = 0x16u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x154u) = eax_2;
+	ChapterLoadingScreen_continue_prompt(esi) = eax_2;
 	if (eax_2 != ebp)
 	{
 		element = eax_2;
 		screen = ebx;
 		ScreenAddElement(screen, element, &ignored, &ignored_2);
 		button = 6u;
-		element_handle = MEM32(esi + 0x154u);
-		ButtonPromptElementSetButton(element_handle, button);
+		continue_prompt = ChapterLoadingScreen_continue_prompt(esi);
+		ButtonPromptElementSetButton(continue_prompt, button);
 		arg2 = 0xFFFFFFFFu;
 		arg1 = 0x341u;
-		element_handle = MEM32(esi + 0x154u);
-		ScreenElementSetOwnPair(element_handle, arg1, arg2);
+		continue_prompt = ChapterLoadingScreen_continue_prompt(esi);
+		ScreenElementSetOwnPair(continue_prompt, arg1, arg2);
 		visible = ebp;
-		element_handle = MEM32(esi + 0x154u);
-		ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_3);
+		continue_prompt = ChapterLoadingScreen_continue_prompt(esi);
+		ScreenElementSetVisible(continue_prompt, visible, &ignored, &ignored_3);
 	}
 	callback = 0x341A0u;
 	LoadingScreenFinished = ebp;
@@ -11756,101 +11756,101 @@ void MenuVeritechSetMotion(uint32_t entity, uint32_t variant)
    objects. */
 void VeritechChoiceScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t arg0, uint32_t screen_handle)
 {
-	uint32_t across = 0, alignment = 0, arg1 = 0, arg2 = 0, bottom = 0, button = 0, down = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, element = 0, element_2 = 0, element_handle = 0, family = 0, from = 0, height = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, index_2 = 0, key = 0, left = 0, level = 0, level_2 = 0, level_index = 0, object_handle = 0, position = 0, rect = 0, rect_2 = 0, right = 0, screen = 0, screen_2 = 0, screen_3 = 0, screen_handle_2 = 0, size = 0, size_2 = 0, skin_number = 0, start = 0, start_data = 0, start_data_size = 0, text = 0, text_number = 0, to = 0, top = 0, type = 0, visible = 0;
+	uint32_t across = 0, alignment = 0, arg1 = 0, arg2 = 0, bottom = 0, button = 0, choice = 0, choice_2 = 0, down = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, element = 0, element_2 = 0, element_handle = 0, family = 0, from = 0, height = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, key = 0, left = 0, level = 0, level_2 = 0, level_index = 0, object_handle = 0, paint = 0, player = 0, port = 0, position = 0, rect = 0, rect_2 = 0, right = 0, screen = 0, screen_2 = 0, screen_3 = 0, screen_handle_2 = 0, screen_start = 0, size = 0, size_2 = 0, start = 0, start_data = 0, start_data_size = 0, text = 0, text_number = 0, to = 0, top = 0, type = 0, visible = 0;
 	uint32_t stack = 0, stack_94 = 0, stack_A4 = 0, stack_A8 = 0, stack_AC = 0, saved_arg0 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, f2 = 0;
 
 	g_esp = g_esp - 0x8Cu;
 	saved_arg0 = arg0;
 	ebp = screen_handle;
-	edi = eax;
+	screen_start = eax;
 	eax_2 = LevelGetCurrent();
-	start = edi;
+	start = screen_start;
 	screen_3 = ebp;
 	stack_94 = eax_2;
 	ScreenInitialize(edx, screen_3, start);
 	ebx = 0u;
-	MEM32(esi + 0x18Cu) = 0u;
-	MEM32(esi + 0x190u) = 0u;
-	MEM32(esi + 0x194u) = 0u;
-	MEM32(esi + 0x198u) = 0u;
-	MEM32(esi + 0x19Cu) = 0u;
-	MEM32(esi + 0x1A0u) = 0u;
-	MEM32(esi + 0x1A4u) = 0u;
-	MEM32(esi + 0x1A8u) = 0u;
-	MEM32(esi + 0x1ACu) = 0u;
-	MEM32(esi + 0x1B0u) = 0u;
-	MEM32(esi + 0x1B4u) = 0u;
-	MEM32(esi + 0x1B8u) = 0u;
-	eax_2 = MEM32(edi + 0x20u);
+	VeritechChoiceScreen_stats_BITS(esi)[0] = 0u;
+	VeritechChoiceScreen_stats_BITS(esi)[1] = 0u;
+	VeritechChoiceScreen_stats_BITS(esi)[2] = 0u;
+	VeritechChoiceScreen_stats_BITS(esi)[3] = 0u;
+	VeritechChoiceScreen_stats_BITS(esi)[4] = 0u;
+	VeritechChoiceScreen_previous_stats_BITS(esi)[0] = 0u;
+	VeritechChoiceScreen_previous_stats_BITS(esi)[1] = 0u;
+	VeritechChoiceScreen_previous_stats_BITS(esi)[2] = 0u;
+	VeritechChoiceScreen_previous_stats_BITS(esi)[3] = 0u;
+	VeritechChoiceScreen_previous_stats_BITS(esi)[4] = 0u;
+	VeritechChoiceScreen_fade(esi) = 0;
+	VeritechChoiceScreen_choice_group(esi) = 0;
+	eax = ScreenStart_own(screen_start);
 	edi = stack_94;
-	MEM32(esi + 0x12Cu) = eax_2;
-	ecx = MEM32(esi + 0x12Cu);
-	MEM32(esi + 0x124u) = PlayerVeritechChoices(eax_2);
+	VeritechChoiceScreen_player(esi) = eax;
+	player = VeritechChoiceScreen_player(esi);
+	VeritechChoiceScreen_choice(esi) = PlayerVeritechChoices(eax);
 	level_2 = edi;
-	MEM32(esi + 0x128u) = PlayerVeritechPaints(ecx);
+	VeritechChoiceScreen_paint(esi) = PlayerVeritechPaints(player);
 	level = LevelGet(level_2);
 	if (Level_chapter(level) == 5u)
 	{
-		MEM32(esi + 0x124u) = ebx;
-		MEM32(esi + 0x128u) = ebx;
+		VeritechChoiceScreen_choice(esi) = ebx;
+		VeritechChoiceScreen_paint(esi) = ebx;
 	}
-	PlayerChosenEntityTypes(MEM32(esi + 0x12Cu)) = VeritechChoiceEntityTypes(MEM32(esi + 0x124u));
-	PlayerChosenPaints(MEM32(esi + 0x12Cu)) = MEM32(esi + 0x128u);
-	index_2 = MEM32(esi + 0x124u);
+	PlayerChosenEntityTypes((uint32_t)VeritechChoiceScreen_player(esi)) = VeritechChoiceEntityTypes((uint32_t)VeritechChoiceScreen_choice(esi));
+	PlayerChosenPaints((uint32_t)VeritechChoiceScreen_player(esi)) = VeritechChoiceScreen_paint(esi);
+	choice_2 = VeritechChoiceScreen_choice(esi);
 	screen = esi;
-	VeritechChoiceScreenSetRatings(screen, index_2);
-	eax_2 = MEM32(esi + 0x124u);
-	if ((int32_t)eax_2 >= 5)
+	VeritechChoiceScreenSetRatings(screen, choice_2);
+	choice = VeritechChoiceScreen_choice(esi);
+	if ((int32_t)choice >= 5)
 	{
-		if ((int32_t)eax_2 >= 0xA)
-			PlayerChosenPacks(MEM32(esi + 0x12Cu)) = 1u;
+		if ((int32_t)choice >= 0xA)
+			PlayerChosenPacks((uint32_t)VeritechChoiceScreen_player(esi)) = 1u;
 		else
-			PlayerChosenPacks(MEM32(esi + 0x12Cu)) = 2u;
+			PlayerChosenPacks((uint32_t)VeritechChoiceScreen_player(esi)) = 2u;
 	}
 	else
-		PlayerChosenPacks(MEM32(esi + 0x12Cu)) = ebx;
-	eax_2 = MEM32(esi + 0x124u);
+		PlayerChosenPacks((uint32_t)VeritechChoiceScreen_player(esi)) = ebx;
+	eax_2 = VeritechChoiceScreen_choice(esi);
 	eax_2 = VeritechChoiceIsOpen(eax_2);
 	if (eax_2 == 0u)
 	{
 		do
 		{
-			ecx = MEM32(esi + 0x124u) + 1u;
-			MEM32(esi + 0x124u) = ecx;
+			ecx = VeritechChoiceScreen_choice(esi) + 1u;
+			VeritechChoiceScreen_choice(esi) = ecx;
 			if ((int32_t)ecx >= 0x10)
-				MEM32(esi + 0x124u) = ebx;
-			eax_2 = MEM32(esi + 0x124u);
+				VeritechChoiceScreen_choice(esi) = ebx;
+			eax_2 = VeritechChoiceScreen_choice(esi);
 			eax_2 = VeritechChoiceIsOpen(eax_2);
 		} while (eax_2 == 0u);
 	}
-	eax_2 = MEM32(esi + 0x124u) << 4;
+	eax_2 = (uint32_t)VeritechChoiceScreen_choice(esi) << 4;
 	key = MEM32(eax_2 + VeritechChoice_requires_also_VA(VeritechChoices_VA));
 	index = MEM32(eax_2 + VeritechChoice_model_VA(VeritechChoices_VA));
 	SlotSelectCurrent(index, key, &ignored, &ebp);
-	if (MEM32(esi + 0x124u) != 0xFu)
+	if ((uint32_t)VeritechChoiceScreen_choice(esi) != 0xFu)
 	{
-		skin_number = MEM32(esi + 0x128u);
-		SkinTextApplyToNamedObjects(ignored, skin_number);
+		paint = VeritechChoiceScreen_paint(esi);
+		SkinTextApplyToNamedObjects(ignored, paint);
 	}
 	level_2 = edi;
 	LevelGet(level_2);
-	eax_2 = MEM32(esi);
+	eax_2 = Screen_rect(esi)[0];
 	stack = eax_2;
 	f0 = (double)(int32_t)stack;
-	stack = MEM32(esi + 8u) - eax_2;
-	MEM32(esi + 0x180u) = ebx;
-	MEM32(esi + 0x184u) = ebx;
-	MEM32(esi + 0x188u) = ebx;
+	stack = Screen_rect(esi)[2] - eax_2;
+	VeritechChoiceScreen_row(esi) = ebx;
+	VeritechChoiceScreen_accepted(esi) = ebx;
+	VeritechChoiceScreen_cancelled(esi) = ebx;
 	f2 = x87_round((double)vcSprite_width(VeritechChoiceScreenGUIHeadingsSprite_VA) * 0.5);
 	x86_rep_stos32(g_esp, 0u, 7u);
 	x86_rep_stos32(g_esp + 0x58u, 0u, 9u);
 	MEM32(g_esp + 0x10u) = ebx;
 	MEM32(g_esp + 0x14u) = ebp;
-	MEMF(esi + 0x178u) = (float)x87_round(x87_round(x87_round((double)(int32_t)stack * 0.5) - f2) + f0);
-	f1 = (double)(int32_t)MEM32(esi + 4u);
+	VeritechChoiceScreen_heading_position(esi)[0] = (float)x87_round(x87_round(x87_round((double)(int32_t)stack * 0.5) - f2) + f0);
+	f1 = (double)(int32_t)Screen_rect(esi)[1];
 	stack = float_to_bits((float)f1);
-	MEMF(esi + 0x17Cu) = (float)x87_round(f1 + 16.0);
+	VeritechChoiceScreen_heading_position(esi)[1] = (float)x87_round(f1 + 16.0);
 	MEMF(g_esp + 0x38u) = (float)x87_round((double)(int32_t)vcRect_left(vcScreenRect_VA) + 52.0);
 	f0 = x87_round(f0 + 52.0);
 	if (!(FLOAT_AT(g_esp + 0x38u) < f0))
@@ -11861,13 +11861,13 @@ void VeritechChoiceScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t
 	stack = float_to_bits((float)x87_round((double)(int32_t)vcRect_top(vcScreenRect_VA) + 29.0));
 	if (!(f0 > x87_float(stack)))
 		f0 = x87_float(stack);
-	ecx = MEM32(esi + 0x18u);
+	port = Screen_port(esi);
 	from = esi;
 	to = g_esp + 0x58u;
 	MEMF(g_esp + 0x34u) = (float)x87_round((double)vcSprite_height(VeritechChoiceScreenGUIHeadingsSprite_VA) + f0);
 	MEM32(g_esp + 0x6Cu) = ebx;
 	MEM32(g_esp + 0x74u) = ebp;
-	MEM32(g_esp + 0x70u) = ecx;
+	MEM32(g_esp + 0x70u) = port;
 	x86_call(vcRectCopy_entry, 0x0004A0A7u, 2, to, from);
 	ignored = g_eax;
 	ignored_2 = g_edx;
@@ -11876,7 +11876,7 @@ void VeritechChoiceScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t
 	type = 0xCu;
 	family = 0xDu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x140u) = eax_2;
+	VeritechChoiceScreen_widgets(esi)[0] = eax_2;
 	if (eax_2 != ebx)
 	{
 		visible = 1u;
@@ -11884,10 +11884,10 @@ void VeritechChoiceScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t
 		LevelPictureScreenSetTitleShown(object_handle, visible);
 		eax_2 = LevelGetCurrent();
 		level_index = eax_2;
-		screen_3 = MEM32(esi + 0x140u);
+		screen_3 = VeritechChoiceScreen_widgets(esi)[0];
 		LevelPictureScreenSetLevel(screen_3, level_index);
 		position = g_esp + 0x2Cu;
-		screen_handle_2 = MEM32(esi + 0x140u);
+		screen_handle_2 = VeritechChoiceScreen_widgets(esi)[0];
 		LevelPictureScreenSetPosition(screen_handle_2, position);
 	}
 	bottom = 0x73u;
@@ -11912,7 +11912,7 @@ void VeritechChoiceScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
 	edi = eax_2;
-	MEM32(esi + 0x154u) = edi;
+	VeritechChoiceScreen_widgets(esi)[5] = edi;
 	if (edi != ebx)
 	{
 		element = edi;
@@ -11924,7 +11924,7 @@ void VeritechChoiceScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t
 	type = 2u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x14Cu) = eax_2;
+	VeritechChoiceScreen_widgets(esi)[3] = eax_2;
 	if (edi != ebx)
 	{
 		bottom = 0x102u;
@@ -11934,7 +11934,7 @@ void VeritechChoiceScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t
 		rect_2 = g_esp + 0x7Cu;
 		ignored = x86_call(vcRectSet_entry, 0x0004A1A4u, 5, rect_2, left, top, right, bottom);
 		rect = g_esp + 0x7Cu;
-		object_handle = MEM32(esi + 0x14Cu);
+		object_handle = VeritechChoiceScreen_widgets(esi)[3];
 		GameObjectSetRect(object_handle, rect);
 	}
 	down = 0x7Du;
@@ -11947,18 +11947,18 @@ void VeritechChoiceScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t
 	family = 0xCu;
 	MEM32(g_esp + 8u) = MEM32(g_esp) + 0xBEu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x144u) = eax_2;
+	VeritechChoiceScreen_widgets(esi)[1] = eax_2;
 	if (eax_2 != ebx)
 	{
 		element = eax_2;
 		screen_3 = ebp;
 		ScreenAddElement(screen_3, element, &ignored, &ignored_3);
 		height = 0x42200000u;
-		object_handle = MEM32(esi + 0x144u);
+		object_handle = VeritechChoiceScreen_widgets(esi)[1];
 		ScreenElementSetHeight(object_handle, height);
-		if (MEM32(esi + 0x180u) == ebx)
+		if ((uint32_t)VeritechChoiceScreen_row(esi) == ebx)
 		{
-			screen_2 = MEM32(esi + 0x144u);
+			screen_2 = VeritechChoiceScreen_widgets(esi)[1];
 			element_2 = ebp;
 			ScreenElementSendSelect(element_2, screen_2, &ignored, &ignored_3, &esi);
 		}
@@ -13100,7 +13100,7 @@ void LevelSelectScreenShowLevel(uint32_t ebx, uint32_t esi, uint32_t edi, uint32
    LevelSelectScreenShowLevel. */
 void LevelSelectScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t screen_handle)
 {
-	uint32_t across = 0, arg0 = 0, arg1 = 0, arg2 = 0, border_a = 0, border_b = 0, border_c = 0, border_d = 0, bottom = 0, button = 0, down = 0, eax_2 = 0, ebp_2 = 0, ebx_2 = 0, edi_2 = 0, edx_2 = 0, element = 0, element_2 = 0, element_handle = 0, family = 0, flip_x = 0, flip_y = 0, from = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, level = 0, level_2 = 0, level_index = 0, name = 0, object = 0, object_handle = 0, position = 0, rect = 0, rect_2 = 0, right = 0, screen = 0, screen_handle_2 = 0, start = 0, start_data = 0, start_data_size = 0, to = 0, top = 0, type = 0, type_2 = 0, visible = 0;
+	uint32_t across = 0, arg0 = 0, arg1 = 0, arg2 = 0, awards_prompt = 0, border_a = 0, border_b = 0, border_c = 0, border_d = 0, bottom = 0, button = 0, down = 0, eax_2 = 0, ebp_2 = 0, ebx_2 = 0, edi_2 = 0, edx_2 = 0, element = 0, element_2 = 0, element_handle = 0, family = 0, flip_x = 0, flip_y = 0, from = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, level = 0, level_2 = 0, level_index = 0, level_picture = 0, name = 0, object = 0, port = 0, position = 0, rect = 0, rect_2 = 0, right = 0, screen = 0, select_prompt = 0, start = 0, start_data = 0, start_data_size = 0, to = 0, top = 0, type = 0, type_2 = 0, visible = 0;
 	uint32_t stack = 0, stack_64 = 0, saved_edx = 0, stack_6C = 0, stack_70 = 0, saved_ebx = 0, saved_ebp = 0, stack_7C = 0, stack_80 = 0, stack_84 = 0, stack_88 = 0, stack_8C = 0, saved_screen_handle = 0;
 	double f0 = 0, f0_2 = 0;
 
@@ -13115,19 +13115,19 @@ void LevelSelectScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t eb
 	screen = ebp_2;
 	stack_70 = 0u;
 	ScreenInitialize(edx, screen, start);
-	MEM32(esi + 0x220u) = 0u;
-	MEM32(esi + 0x224u) = 0u;
-	MEM32(esi + 0x228u) = 0u;
-	MEM32(esi + 0x22Cu) = 1u;
+	LevelSelectScreen_confirmed(esi) = 0u;
+	LevelSelectScreen_cancelled(esi) = 0u;
+	LevelSelectScreen_awards_asked(esi) = 0u;
+	LevelSelectScreen_refresh(esi) = 1u;
 	x86_rep_stos32(esi + 0x164u, 0u, 9u);
-	edx_2 = MEM32(esi + 4u);
-	stack = MEM32(esi);
+	edx_2 = Screen_rect(esi)[1];
+	stack = Screen_rect(esi)[0];
 	x86_rep_stos32(g_esp + 0x1Cu, 0u, 7u);
 	top = 0u;
 	left = 0u;
 	rect = g_esp + 0x1Cu;
-	MEM32(esi + 0x218u) = 0u;
-	MEM32(esi + 0x21Cu) = 0u;
+	LevelSelectScreen_hold_time(esi) = 0u;
+	LevelSelectScreen_step_time(esi) = 0u;
 	saved_edx = edx_2;
 	MEM32(g_esp + 0x2Cu) = 0xFu;
 	MEM32(g_esp + 0x30u) = ebp_2;
@@ -13143,22 +13143,22 @@ void LevelSelectScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t eb
 	type = 0x16u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x138u) = eax_2;
+	LevelSelectScreen_select_prompt(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		element = eax_2;
 		screen = ebp_2;
 		ScreenAddElement(screen, element, &ignored, &ignored_2);
 		button = ebx_2;
-		element_handle = MEM32(esi + 0x138u);
-		ButtonPromptElementSetButton(element_handle, button);
+		select_prompt = LevelSelectScreen_select_prompt(esi);
+		ButtonPromptElementSetButton(select_prompt, button);
 		arg2 = 0xFFFFFFFFu;
 		arg1 = 0x36Bu;
-		element_handle = MEM32(esi + 0x138u);
-		ScreenElementSetOwnPair(element_handle, arg1, arg2);
+		select_prompt = LevelSelectScreen_select_prompt(esi);
+		ScreenElementSetOwnPair(select_prompt, arg1, arg2);
 		visible = ebx_2;
-		element_handle = MEM32(esi + 0x138u);
-		ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_3);
+		select_prompt = LevelSelectScreen_select_prompt(esi);
+		ScreenElementSetVisible(select_prompt, visible, &ignored, &ignored_3);
 	}
 	eax_2 = GameMode;
 	if (eax_2 == 2u || eax_2 == 3u || eax_2 == ebx_2)
@@ -13178,30 +13178,30 @@ void LevelSelectScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t eb
 		type = 0x16u;
 		family = 0xCu;
 		GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-		MEM32(esi + 0x13Cu) = eax_2;
+		LevelSelectScreen_awards_prompt(esi) = eax_2;
 		if (eax_2 != ebx_2)
 		{
 			element = eax_2;
 			screen = ebp_2;
 			ScreenAddElement(screen, element, &ignored, &ignored_2);
 			button = 0xBu;
-			element_handle = MEM32(esi + 0x13Cu);
-			ButtonPromptElementSetButton(element_handle, button);
+			awards_prompt = LevelSelectScreen_awards_prompt(esi);
+			ButtonPromptElementSetButton(awards_prompt, button);
 			arg2 = 0xFFFFFFFFu;
 			arg1 = 0x6DFu;
-			element_handle = MEM32(esi + 0x13Cu);
-			ScreenElementSetOwnPair(element_handle, arg1, arg2);
+			awards_prompt = LevelSelectScreen_awards_prompt(esi);
+			ScreenElementSetOwnPair(awards_prompt, arg1, arg2);
 		}
 	}
 	else
-		MEM32(esi + 0x13Cu) = ebx_2;
-	edx_2 = MEM32(esi + 0x18u);
+		LevelSelectScreen_awards_prompt(esi) = ebx_2;
+	port = Screen_port(esi);
 	x86_rep_stos32(g_esp + 0x38u, 0u, 9u);
 	from = esi;
 	to = g_esp + 0x38u;
 	MEM32(g_esp + 0x2Cu) = ebx_2;
 	MEM32(g_esp + 0x54u) = ebp_2;
-	MEM32(g_esp + 0x50u) = edx_2;
+	MEM32(g_esp + 0x50u) = port;
 	x86_call(vcRectCopy_entry, 0x000A1CA8u, 2, to, from);
 	ignored = g_eax;
 	ignored_3 = g_edx;
@@ -13210,23 +13210,23 @@ void LevelSelectScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t eb
 	type = 0xCu;
 	family = 0xDu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x134u) = eax_2;
+	LevelSelectScreen_level_picture(esi) = eax_2;
 	if (eax_2 != ebx_2)
 	{
 		level_index = ebx_2;
 		screen = eax_2;
 		LevelPictureScreenSetLevel(screen, level_index);
 		visible = ebx_2;
-		object_handle = MEM32(esi + 0x134u);
-		LevelPictureScreenSetTitleShown(object_handle, visible);
+		level_picture = LevelSelectScreen_level_picture(esi);
+		LevelPictureScreenSetTitleShown(level_picture, visible);
 		stack_6C = float_to_bits((float)(double)(int32_t)vcRect_right(vcScreenRect_VA));
 		f0 = LevelPictureGetWidth();
 		stack_64 = float_to_bits((float)x87_round(x87_float(stack_6C) - f0));
-		stack_6C = float_to_bits((float)(double)(int32_t)MEM32(esi + 8u));
+		stack_6C = float_to_bits((float)(double)(int32_t)Screen_rect(esi)[2]);
 		f0 = LevelPictureGetWidth();
 		if (!(x87_round(x87_float(stack_6C) - f0) > x87_float(stack_64)))
 		{
-			stack_64 = float_to_bits((float)(double)(int32_t)MEM32(esi + 8u));
+			stack_64 = float_to_bits((float)(double)(int32_t)Screen_rect(esi)[2]);
 			f0 = LevelPictureGetWidth();
 			f0 = x87_round(x87_float(stack_64) - f0);
 		}
@@ -13237,15 +13237,15 @@ void LevelSelectScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t eb
 			f0 = x87_round(x87_float(stack_6C) - f0);
 		}
 		MEMF(g_esp) = (float)f0;
-		f0_2 = x87_round((double)(int32_t)MEM32(esi + 4u) + 65.0);
+		f0_2 = x87_round((double)(int32_t)Screen_rect(esi)[1] + 65.0);
 		stack_6C = float_to_bits((float)x87_round((double)(int32_t)vcRect_top(vcScreenRect_VA) + 65.0));
 		if (!(f0_2 > x87_float(stack_6C)))
 			MEM32(g_esp + 8u) = stack_6C;
 		else
 			MEMF(g_esp + 8u) = (float)f0_2;
 		position = g_esp;
-		screen_handle_2 = MEM32(esi + 0x134u);
-		LevelPictureScreenSetPosition(screen_handle_2, position);
+		level_picture = LevelSelectScreen_level_picture(esi);
+		LevelPictureScreenSetPosition(level_picture, position);
 	}
 	bottom = 0x11Eu;
 	right = 0x162u;
@@ -13269,7 +13269,7 @@ void LevelSelectScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t eb
 	left = ebx_2;
 	rect = g_esp + 0x38u;
 	ignored = x86_call(vcRectSet_entry, 0x000A1DF9u, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 0x148u) - 0x18u;
+	down = LevelSelectScreen_list_rect(esi)[1] - 0x18u;
 	across = MEM32(edi_2);
 	rect = g_esp + 0x38u;
 	ignored = x86_call(vcRectOffset_entry, 0x000A1E13u, 3, rect, across, down);
@@ -13282,10 +13282,10 @@ void LevelSelectScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t eb
 	start_data = g_esp + 0x1Cu;
 	type = 2u;
 	family = 0xCu;
-	MEM32(esi + 0x140u) = eax_2;
+	LevelSelectScreen_chapter_switch(esi) = eax_2;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
 	edi_2 = eax_2;
-	MEM32(esi + 0x130u) = edi_2;
+	LevelSelectScreen_list_box(esi) = edi_2;
 	if (edi_2 != ebx_2)
 	{
 		element = edi_2;
@@ -13318,7 +13318,7 @@ void LevelSelectScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t eb
 	type = 2u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x12Cu) = eax_2;
+	LevelSelectScreen_info_box(esi) = eax_2;
 	if (eax_2 != ebx_2)
 	{
 		element = eax_2;
@@ -13339,8 +13339,8 @@ void LevelSelectScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t eb
 		left = 0u;
 		rect = g_esp + 0x1Cu;
 		ignored = x86_call(vcRectSet_entry, 0x000A1F08u, 5, rect, left, top, right, bottom);
-		down = MEM32(ebx_2 + 4u) + MEM32(esi + 0x148u);
-		across = MEM32(ebx_2) + MEM32(esi + 0x144u);
+		down = MEM32(ebx_2 + 4u) + LevelSelectScreen_list_rect(esi)[1];
+		across = MEM32(ebx_2) + LevelSelectScreen_list_rect(esi)[0];
 		rect = g_esp + 0x1Cu;
 		ignored = x86_call(vcRectOffset_entry, 0x000A1F29u, 3, rect, across, down);
 		from = g_esp + 0x1Cu;
@@ -13370,19 +13370,19 @@ void LevelSelectScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t eb
 	} while ((int32_t)ebx_2 < 0x1B1988);
 	eax_2 = GameMode;
 	edi_2 = 0u;
-	MEM32(esi + 0x124u) = 0u;
-	MEM32(esi + 0x128u) = 0u;
+	LevelSelectScreen_chapter(esi) = 0;
+	LevelSelectScreen_selected(esi) = 0;
 	if (eax_2 <= 4u)
 	{
 		switch (eax_2)
 		{
 		case 1:
 			stack_70 = 0x32u;
-			MEM32(esi + 0x124u) = 5u;
+			LevelSelectScreen_chapter(esi) = 5;
 			break;
 		case 4:
 			stack_70 = 0x3Bu;
-			MEM32(esi + 0x124u) = 7u;
+			LevelSelectScreen_chapter(esi) = 7;
 			break;
 		case 0:
 		case 2:
@@ -13414,16 +13414,16 @@ void LevelSelectScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t eb
 				eax_2 = 0xFFFFFFFFu;
 			else
 				eax_2 = Level_chapter(level_2);
-			MEM32(esi + 0x124u) = eax_2;
+			LevelSelectScreen_chapter(esi) = eax_2;
 			break;
 		}
 	}
 	edi_2 = stack_7C;
 	ebp_2 = saved_ebp;
 	ebx_2 = saved_ebx;
-	if (MEM32(esi + 0x124u) == 0xFFFFFFFFu)
+	if ((uint32_t)LevelSelectScreen_chapter(esi) == 0xFFFFFFFFu)
 	{
-		MEM32(esi + 0x124u) = 0u;
+		LevelSelectScreen_chapter(esi) = 0;
 		stack_70 = 0u;
 	}
 	level_index = stack_70;
@@ -13754,54 +13754,54 @@ uint32_t LevelSelectScreen_Shutdown(void)
    (MissionSelectMenuUpdate sets it): the main menu goes on to the veritech choice. */
 uint32_t LevelSelectScreenIsConfirmed(uint32_t screen_handle)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t confirmed = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0, level_select_screen = 0;
 
 	eax = screen_handle;
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		eax = MEM32(eax + 0x220u);
-		return eax;
+		GameObjectFromHandle(handle, &level_select_screen, &ignored, &ignored_2);
+		confirmed = LevelSelectScreen_confirmed(level_select_screen);
+		return confirmed;
 	}
-	eax = MEM32(GameObjectLastObject + 0x220u);
-	return eax;
+	confirmed = LevelSelectScreen_confirmed(GameObjectLastObject);
+	return confirmed;
 }
 
 /* Whether the level select (+0x224) was left with B or Back (MissionSelectMenuUpdate sets it): the main
    menu goes back to its list. */
 uint32_t LevelSelectScreenIsCancelled(uint32_t screen_handle)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t cancelled = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0, level_select_screen = 0;
 
 	eax = screen_handle;
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		eax = MEM32(eax + 0x224u);
-		return eax;
+		GameObjectFromHandle(handle, &level_select_screen, &ignored, &ignored_2);
+		cancelled = LevelSelectScreen_cancelled(level_select_screen);
+		return cancelled;
 	}
-	eax = MEM32(GameObjectLastObject + 0x224u);
-	return eax;
+	cancelled = LevelSelectScreen_cancelled(GameObjectLastObject);
+	return cancelled;
 }
 
 /* Whether the level select (+0x228) was asked for the awards with Y (MissionSelectMenuUpdate sets it,
    with the level made current): the main menu opens the AwardsScreen. */
 uint32_t LevelSelectScreenIsAwardsAsked(uint32_t screen_handle)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t awards_asked = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0, level_select_screen = 0;
 
 	eax = screen_handle;
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		eax = MEM32(eax + 0x228u);
-		return eax;
+		GameObjectFromHandle(handle, &level_select_screen, &ignored, &ignored_2);
+		awards_asked = LevelSelectScreen_awards_asked(level_select_screen);
+		return awards_asked;
 	}
-	eax = MEM32(GameObjectLastObject + 0x228u);
-	return eax;
+	awards_asked = LevelSelectScreen_awards_asked(GameObjectLastObject);
+	return awards_asked;
 }
 
 /* The LevelSelectScreen type's state machine: how its objects answer each message in each state
@@ -13962,7 +13962,7 @@ uint32_t ScrolledTextSetOpeningAnimated(uint32_t animated)
 void MissionLogScreenStart(uint32_t start, uint32_t edx, uint32_t screen_handle, uint32_t ebp, uint32_t esi, uint32_t edi)
 {
 	uint8_t kind = 0;
-	uint32_t across = 0, animated = 0, border_a = 0, border_b = 0, border_c = 0, border_d = 0, bottom = 0, count = 0, down = 0, eax = 0, ebp_2 = 0, edi_2 = 0, family = 0, height = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, left = 0, list = 0, place = 0, position = 0, rect = 0, right = 0, screen = 0, start_2 = 0, start_data = 0, start_data_size = 0, text_kind = 0, text_size = 0, texts = 0, top = 0, type = 0, width = 0;
+	uint32_t across = 0, animated = 0, border_a = 0, border_b = 0, border_c = 0, border_d = 0, bottom = 0, count = 0, down = 0, eax = 0, ebp_2 = 0, edi_2 = 0, family = 0, height = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, left = 0, list = 0, place = 0, port = 0, position = 0, rect = 0, right = 0, screen = 0, start_2 = 0, start_data = 0, start_data_size = 0, text_kind = 0, text_size = 0, texts = 0, top = 0, type = 0, width = 0;
 	uint32_t stack = 0, stack_38 = 0, saved_ebp = 0, saved_edi = 0, stack_54 = 0;
 	double f0 = 0;
 
@@ -13972,28 +13972,28 @@ void MissionLogScreenStart(uint32_t start, uint32_t edx, uint32_t screen_handle,
 	start_2 = start;
 	screen = screen_handle;
 	ScreenInitialize(edx, screen, start_2);
-	eax = MEM32(esi);
-	stack_38 = MEM32(esi + 8u) - eax;
+	eax = Screen_rect(esi)[0];
+	stack_38 = Screen_rect(esi)[2] - eax;
 	stack = eax;
 	MissionLogScreenHandle = screen_handle;
 	ebp_2 = x87_ftol(x87_round(x87_round((double)(int32_t)stack_38 * 0.5) + (double)(int32_t)stack));
-	MEM32(esi + 0x1A4u) = 0u;
+	MissionLogScreen_count(esi) = 0;
 	x86_rep_stos32(esi + 0x124u, 0u, 0x20u);
 	stack_54 = 0u;
 	x86_rep_stos32(g_esp + 0xCu, 0u, 9u);
-	eax = MEM32(esi + 0x18u);
+	port = Screen_port(esi);
 	left = 0u;
 	rect = g_esp + 0xCu;
 	stack = ebp_2;
 	MEM32(g_esp + 0x2Cu) = 0x64u;
 	MEM32(g_esp + 0x20u) = 0u;
 	MEM32(g_esp + 0x28u) = screen_handle;
-	MEM32(g_esp + 0x24u) = eax;
+	MEM32(g_esp + 0x24u) = port;
 	top = stack_54;
 	right = 0x208u;
 	bottom = 0x118u;
 	ignored = x86_call(vcRectSet_entry, 0x000A53E9u, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u);
+	down = Screen_rect(esi)[1];
 	across = ebp_2 - 0x104u;
 	rect = g_esp + 0xCu;
 	ignored = x86_call(vcRectOffset_entry, 0x000A53FEu, 3, rect, across, down);
@@ -14005,7 +14005,7 @@ void MissionLogScreenStart(uint32_t start, uint32_t edx, uint32_t screen_handle,
 	family = 0xDu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
 	edi_2 = saved_edi;
-	MEM32(esi + 0x1A8u) = eax;
+	MissionLogScreen_list(esi) = eax;
 	ebp_2 = saved_ebp;
 	if (eax != 0u)
 	{
@@ -14015,7 +14015,7 @@ void MissionLogScreenStart(uint32_t start, uint32_t edx, uint32_t screen_handle,
 		width = 0x208u;
 		place = 9u;
 		MEMF(g_esp) = (float)x87_round((double)(int32_t)stack - 2.6e+02);
-		f0 = (double)(int32_t)MEM32(esi + 4u);
+		f0 = (double)(int32_t)Screen_rect(esi)[1];
 		position = g_esp;
 		list = eax;
 		MEM32(g_esp + 4u) = 0u;
@@ -14847,7 +14847,7 @@ void VersusSetupScreenHandleDoubleDamageRow(uint32_t eax, uint32_t esi, uint32_t
    and reading VersusKillLimit. */
 void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, uint32_t own_handle, uint32_t screen_start)
 {
-	uint32_t across = 0, alignment = 0, bottom = 0, down = 0, eax_2 = 0, ebp = 0, ebx = 0, edi = 0, edx_2 = 0, element = 0, element_2 = 0, element_handle = 0, esi = 0, family = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, left = 0, manager = 0, number = 0, rect = 0, right = 0, screen = 0, screen_2 = 0, screen_handle = 0, size = 0, size_2 = 0, start = 0, start_data = 0, start_data_size = 0, text = 0, text_number = 0, top = 0, type = 0;
+	uint32_t across = 0, alignment = 0, auto_label = 0, bottom = 0, double_label = 0, down = 0, eax_2 = 0, ebp = 0, ebx = 0, edi = 0, edx_2 = 0, element = 0, element_2 = 0, element_handle = 0, family = 0, fog_label = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, left = 0, manager = 0, number = 0, rect = 0, right = 0, rounds = 0, rounds_3 = 0, rounds_label = 0, screen = 0, screen_2 = 0, screen_handle = 0, size = 0, size_2 = 0, sniper_label = 0, start = 0, start_data = 0, start_data_size = 0, survivor_label = 0, text = 0, text_number = 0, title = 0, top = 0, type = 0, versus_setup_screen = 0;
 	uint32_t saved_ebx = 0, stack = 0, saved_screen_start = 0, stack_1FFFFC = 0, stack_200000 = 0;
 	uint32_t jump_target = 0;
 	double f0 = 0, f0_2 = 0;
@@ -14857,7 +14857,7 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	stack_1FFFFC = own_handle;
 	saved_screen_start = screen_start;
 	ebp = stack_1FFFFC;
-	esi = eax;
+	versus_setup_screen = eax;
 	eax_2 = StringTableGet();
 	stack_1FFFFC = eax_2;
 	start = saved_screen_start;
@@ -14867,19 +14867,19 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	MEM32(stack_200000 + 8u) = 0x59010u;
 	ignored = x86_call(vcTextSetSize_entry, 0x000AE1E6u, 1, size_2);
 	x87_pop();
-	eax_2 = MEM32(esi);
+	eax_2 = Screen_rect(versus_setup_screen)[0];
 	stack_200000 = eax_2;
 	f0 = (double)(int32_t)stack_200000;
-	stack_200000 = MEM32(esi + 8u) - eax_2;
+	stack_200000 = Screen_rect(versus_setup_screen)[2] - eax_2;
 	ebx = x87_ftol(x87_round(x87_round((double)(int32_t)stack_200000 * 0.5) + f0));
-	stack_200000 = MEM32(esi + 0xCu) - MEM32(esi + 4u);
+	stack_200000 = (uint32_t)Screen_rect(versus_setup_screen)[3] - Screen_rect(versus_setup_screen)[1];
 	saved_ebx = ebx;
-	MEM32(esi + 0x190u) = 0u;
-	MEM32(esi + 0x18Cu) = 0u;
-	MEM32(esi + 0x180u) = 0u;
-	MEM32(esi + 0x184u) = 0u;
-	MEM32(esi + 0x188u) = 0u;
-	MEM32(esi + 0x164u) = VersusKillLimit;
+	VersusSetupScreen_step_time(versus_setup_screen) = 0u;
+	VersusSetupScreen_hold_time(versus_setup_screen) = 0u;
+	VersusSetupScreen_row(versus_setup_screen) = 0;
+	VersusSetupScreen_cancelled(versus_setup_screen) = 0u;
+	VersusSetupScreen_accepted(versus_setup_screen) = 0u;
+	VersusSetupScreen_kill_limit(versus_setup_screen) = VersusKillLimit;
 	stack_200000 = x87_ftol(x87_round(x87_round((double)(int32_t)stack_200000 * 0.5) + f0));
 	stack = 0u;
 	x86_rep_stos32(g_esp, 0u, 7u);
@@ -14900,19 +14900,19 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	edi = 2u;
 	type = 2u;
 	family = 0xCu;
-	MEM32(esi + 0x124u) = 0u;
+	VersusSetupScreen_box_open(versus_setup_screen) = 0u;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	edx_2 = MEM32(esi + 8u);
-	MEM32(esi + 0x128u) = eax_2;
+	edx_2 = Screen_rect(versus_setup_screen)[2];
+	VersusSetupScreen_backdrop(versus_setup_screen) = eax_2;
 	bottom = 0x14u;
-	right = edx_2 - MEM32(esi) - 0x14u;
+	right = edx_2 - Screen_rect(versus_setup_screen)[0] - 0x14u;
 	top = 0u;
 	left = 0u;
 	rect = g_esp;
 	MEM32(g_esp + 0x18u) = 1u;
 	ignored = x86_call(vcRectSet_entry, 0x000AE2FBu, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x5Au;
-	stack_200000 = MEM32(esi + 8u) - MEM32(esi) - 0x14u;
+	down = Screen_rect(versus_setup_screen)[1] + 0x5Au;
+	stack_200000 = (uint32_t)Screen_rect(versus_setup_screen)[2] - Screen_rect(versus_setup_screen)[0] - 0x14u;
 	across = ebx - x87_ftol(x87_round((double)(int32_t)stack_200000 * 0.5));
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000AE32Du, 3, rect, across, down);
@@ -14921,7 +14921,7 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x12Cu) = eax_2;
+	VersusSetupScreen_title(versus_setup_screen) = eax_2;
 	if (eax_2 != 0u)
 	{
 		element = eax_2;
@@ -14929,11 +14929,11 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = edi;
 		text_number = 0x74Cu;
-		element_handle = MEM32(esi + 0x12Cu);
-		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
+		title = VersusSetupScreen_title(versus_setup_screen);
+		TextLabelElementSetText(title, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x12Cu);
-		TextLabelElementSetSize(element_handle, size);
+		title = VersusSetupScreen_title(versus_setup_screen);
+		TextLabelElementSetSize(title, size);
 	}
 	bottom = 0x1Au;
 	right = 0xE6u;
@@ -14942,8 +14942,8 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	rect = g_esp;
 	MEM32(g_esp + 0x18u) = edi;
 	ignored = x86_call(vcRectSet_entry, 0x000AE392u, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x78u;
-	across = MEM32(esi) + 0xAu;
+	down = Screen_rect(versus_setup_screen)[1] + 0x78u;
+	across = Screen_rect(versus_setup_screen)[0] + 0xAu;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000AE3A9u, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -14951,7 +14951,7 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x154u) = eax_2;
+	VersusSetupScreen_rounds_label(versus_setup_screen) = eax_2;
 	if (eax_2 != 0u)
 	{
 		element = eax_2;
@@ -14959,11 +14959,11 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = 1u;
 		text_number = 0x750u;
-		element_handle = MEM32(esi + 0x154u);
-		TextLabelElementSetText(element_handle, text_number, alignment, &eax_2, &ignored_2);
+		rounds_label = VersusSetupScreen_rounds_label(versus_setup_screen);
+		TextLabelElementSetText(rounds_label, text_number, alignment, &eax_2, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x154u);
-		TextLabelElementSetSize(element_handle, size);
+		rounds_label = VersusSetupScreen_rounds_label(versus_setup_screen);
+		TextLabelElementSetSize(rounds_label, size);
 	}
 	size_2 = 0x41900000u;
 	eax_2 = x86_call(vcTextSetSize_entry, 0x000AE400u, 1, size_2);
@@ -14975,8 +14975,8 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	rect = g_esp;
 	MEM32(g_esp + 0x18u) = edi;
 	ignored = x86_call(vcRectSet_entry, 0x000AE41Bu, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0xE4u;
-	across = MEM32(esi) + 0xAu;
+	down = Screen_rect(versus_setup_screen)[1] + 0xE4u;
+	across = Screen_rect(versus_setup_screen)[0] + 0xAu;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000AE434u, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -14984,7 +14984,7 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x13Cu) = eax_2;
+	VersusSetupScreen_auto_label(versus_setup_screen) = eax_2;
 	if (eax_2 != 0u)
 	{
 		element = eax_2;
@@ -14992,17 +14992,17 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = 1u;
 		text_number = 0x74Eu;
-		element_handle = MEM32(esi + 0x13Cu);
-		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
+		auto_label = VersusSetupScreen_auto_label(versus_setup_screen);
+		TextLabelElementSetText(auto_label, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x13Cu);
-		TextLabelElementSetSize(element_handle, size);
+		auto_label = VersusSetupScreen_auto_label(versus_setup_screen);
+		TextLabelElementSetSize(auto_label, size);
 	}
 	eax_2 = LevelCurrent;
 	MEM32(g_esp + 0x18u) = edi;
 	eax_2 -= 0x3Bu;
 	if (eax_2 > 0xAu)
-		MEM32(esi + 0x148u) = 0u;
+		VersusSetupScreen_fog_label(versus_setup_screen) = 0u;
 	else
 	{
 		jump_target = MEM32(MEM8(eax_2 + 0xAF008u) * 4u + 0xAF000u);
@@ -15015,8 +15015,8 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 			left = 0x10u;
 			rect = g_esp;
 			ignored = x86_call(vcRectSet_entry, 0x000AE4B9u, 5, rect, left, top, right, bottom);
-			down = MEM32(esi + 4u) + 0x12Cu;
-			across = MEM32(esi) + 0xAu;
+			down = Screen_rect(versus_setup_screen)[1] + 0x12Cu;
+			across = Screen_rect(versus_setup_screen)[0] + 0xAu;
 			rect = g_esp;
 			ignored = x86_call(vcRectOffset_entry, 0x000AE4D3u, 3, rect, across, down);
 			start_data_size = 0x1Cu;
@@ -15024,7 +15024,7 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 			type = 1u;
 			family = 0xCu;
 			GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-			MEM32(esi + 0x148u) = eax_2;
+			VersusSetupScreen_fog_label(versus_setup_screen) = eax_2;
 			if (eax_2 != 0u)
 			{
 				element = eax_2;
@@ -15032,15 +15032,15 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 				ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 				alignment = 1u;
 				text_number = 0x74Fu;
-				element_handle = MEM32(esi + 0x148u);
-				TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
+				fog_label = VersusSetupScreen_fog_label(versus_setup_screen);
+				TextLabelElementSetText(fog_label, text_number, alignment, &ignored, &ignored_2);
 				size = 0x41900000u;
-				element_handle = MEM32(esi + 0x148u);
-				TextLabelElementSetSize(element_handle, size);
+				fog_label = VersusSetupScreen_fog_label(versus_setup_screen);
+				TextLabelElementSetSize(fog_label, size);
 			}
 			break;
 		case 0x0AE522u:
-			MEM32(esi + 0x148u) = 0u;
+			VersusSetupScreen_fog_label(versus_setup_screen) = 0u;
 			break;
 		}
 	}
@@ -15051,8 +15051,8 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	rect = g_esp;
 	MEM32(g_esp + 0x18u) = edi;
 	ignored = x86_call(vcRectSet_entry, 0x000AE545u, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x108u;
-	across = MEM32(esi) + 0xAu;
+	down = Screen_rect(versus_setup_screen)[1] + 0x108u;
+	across = Screen_rect(versus_setup_screen)[0] + 0xAu;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000AE55Eu, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -15060,7 +15060,7 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x130u) = eax_2;
+	VersusSetupScreen_sniper_label(versus_setup_screen) = eax_2;
 	if (eax_2 != 0u)
 	{
 		element = eax_2;
@@ -15068,11 +15068,11 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = 1u;
 		text_number = 0x74Du;
-		element_handle = MEM32(esi + 0x130u);
-		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
+		sniper_label = VersusSetupScreen_sniper_label(versus_setup_screen);
+		TextLabelElementSetText(sniper_label, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x130u);
-		TextLabelElementSetSize(element_handle, size);
+		sniper_label = VersusSetupScreen_sniper_label(versus_setup_screen);
+		TextLabelElementSetSize(sniper_label, size);
 	}
 	bottom = 0x1Au;
 	right = 0xE6u;
@@ -15081,8 +15081,8 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	rect = g_esp;
 	MEM32(g_esp + 0x18u) = edi;
 	ignored = x86_call(vcRectSet_entry, 0x000AE5C4u, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x9Cu;
-	across = MEM32(esi) + 0xAu;
+	down = Screen_rect(versus_setup_screen)[1] + 0x9Cu;
+	across = Screen_rect(versus_setup_screen)[0] + 0xAu;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000AE5DEu, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -15090,7 +15090,7 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x168u) = eax_2;
+	VersusSetupScreen_survivor_label(versus_setup_screen) = eax_2;
 	if (eax_2 != 0u)
 	{
 		element = eax_2;
@@ -15098,11 +15098,11 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = 1u;
 		text_number = 0x751u;
-		element_handle = MEM32(esi + 0x168u);
-		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
+		survivor_label = VersusSetupScreen_survivor_label(versus_setup_screen);
+		TextLabelElementSetText(survivor_label, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x168u);
-		TextLabelElementSetSize(element_handle, size);
+		survivor_label = VersusSetupScreen_survivor_label(versus_setup_screen);
+		TextLabelElementSetSize(survivor_label, size);
 	}
 	bottom = 0x1Au;
 	right = 0xE6u;
@@ -15111,8 +15111,8 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	rect = g_esp;
 	MEM32(g_esp + 0x18u) = edi;
 	ignored = x86_call(vcRectSet_entry, 0x000AE644u, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0xC0u;
-	across = MEM32(esi) + 0xAu;
+	down = Screen_rect(versus_setup_screen)[1] + 0xC0u;
+	across = Screen_rect(versus_setup_screen)[0] + 0xAu;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000AE65Eu, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -15120,7 +15120,7 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x174u) = eax_2;
+	VersusSetupScreen_double_label(versus_setup_screen) = eax_2;
 	if (eax_2 != 0u)
 	{
 		element = eax_2;
@@ -15128,11 +15128,11 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = 1u;
 		text_number = 0x75Au;
-		element_handle = MEM32(esi + 0x174u);
-		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
+		double_label = VersusSetupScreen_double_label(versus_setup_screen);
+		TextLabelElementSetText(double_label, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x174u);
-		TextLabelElementSetSize(element_handle, size);
+		double_label = VersusSetupScreen_double_label(versus_setup_screen);
+		TextLabelElementSetSize(double_label, size);
 	}
 	number = 0x32Au;
 	manager = stack_1FFFFC;
@@ -15149,8 +15149,8 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	left = 0u;
 	rect = g_esp;
 	ignored = x86_call(vcRectSet_entry, 0x000AE6E2u, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x78u;
-	across = MEM32(esi) * 2u + 0x122u;
+	down = Screen_rect(versus_setup_screen)[1] + 0x78u;
+	across = Screen_rect(versus_setup_screen)[0] * 2u + 0x122u;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000AE6FDu, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -15158,7 +15158,7 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x158u) = eax_2;
+	VersusSetupScreen_rounds_3(versus_setup_screen) = eax_2;
 	if (eax_2 != 0u)
 	{
 		element = eax_2;
@@ -15166,16 +15166,16 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = edi;
 		text_number = 0x32Au;
-		element_handle = MEM32(esi + 0x158u);
-		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
+		rounds_3 = VersusSetupScreen_rounds_3(versus_setup_screen);
+		TextLabelElementSetText(rounds_3, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x158u);
-		TextLabelElementSetSize(element_handle, size);
+		rounds_3 = VersusSetupScreen_rounds_3(versus_setup_screen);
+		TextLabelElementSetSize(rounds_3, size);
 		if ((uint32_t)VersusKillLimit == 3u)
 		{
-			screen = MEM32(esi + 0x158u);
+			rounds = VersusSetupScreen_rounds_3(versus_setup_screen);
 			element_2 = ebp;
-			ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &esi);
+			ScreenElementSendSelect(element_2, rounds, &ignored, &ignored_2, &versus_setup_screen);
 		}
 	}
 	bottom = 0x1Au;
@@ -15185,8 +15185,8 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	rect = g_esp;
 	MEM32(g_esp + 0x18u) = edi;
 	ignored = x86_call(vcRectSet_entry, 0x000AE77Bu, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x78u;
-	across = ebx + MEM32(esi) * 2u + 0x122u;
+	down = MEM32(versus_setup_screen + 4u) + 0x78u;
+	across = ebx + MEM32(versus_setup_screen) * 2u + 0x122u;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000AE796u, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -15194,7 +15194,7 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x15Cu) = eax_2;
+	MEM32(versus_setup_screen + 0x15Cu) = eax_2;
 	if (eax_2 != 0u)
 	{
 		element = eax_2;
@@ -15202,16 +15202,16 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = edi;
 		text_number = 0x32Cu;
-		element_handle = MEM32(esi + 0x15Cu);
+		element_handle = MEM32(versus_setup_screen + 0x15Cu);
 		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x15Cu);
+		element_handle = MEM32(versus_setup_screen + 0x15Cu);
 		TextLabelElementSetSize(element_handle, size);
 		if ((uint32_t)VersusKillLimit == 5u)
 		{
-			screen = MEM32(esi + 0x15Cu);
+			screen = MEM32(versus_setup_screen + 0x15Cu);
 			element_2 = ebp;
-			ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &esi);
+			ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &versus_setup_screen);
 		}
 	}
 	bottom = 0x1Au;
@@ -15221,8 +15221,8 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	rect = g_esp;
 	MEM32(g_esp + 0x18u) = edi;
 	ignored = x86_call(vcRectSet_entry, 0x000AE814u, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x78u;
-	across = (MEM32(esi) + ebx) * 2u + 0x122u;
+	down = MEM32(versus_setup_screen + 4u) + 0x78u;
+	across = (MEM32(versus_setup_screen) + ebx) * 2u + 0x122u;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000AE831u, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -15230,7 +15230,7 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x160u) = eax_2;
+	MEM32(versus_setup_screen + 0x160u) = eax_2;
 	if (eax_2 != 0u)
 	{
 		element = eax_2;
@@ -15238,16 +15238,16 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = edi;
 		text_number = 0x32Eu;
-		element_handle = MEM32(esi + 0x160u);
+		element_handle = MEM32(versus_setup_screen + 0x160u);
 		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x160u);
+		element_handle = MEM32(versus_setup_screen + 0x160u);
 		TextLabelElementSetSize(element_handle, size);
 		if ((uint32_t)VersusKillLimit == 7u)
 		{
-			screen = MEM32(esi + 0x160u);
+			screen = MEM32(versus_setup_screen + 0x160u);
 			element_2 = ebp;
-			ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &esi);
+			ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &versus_setup_screen);
 		}
 	}
 	number = 0x3AAu;
@@ -15265,8 +15265,8 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	left = 0u;
 	rect = g_esp;
 	ignored = x86_call(vcRectSet_entry, 0x000AE8CEu, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x9Cu;
-	across = MEM32(esi) * 2u + 0x122u;
+	down = MEM32(versus_setup_screen + 4u) + 0x9Cu;
+	across = MEM32(versus_setup_screen) * 2u + 0x122u;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000AE8EBu, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -15274,7 +15274,7 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x16Cu) = eax_2;
+	MEM32(versus_setup_screen + 0x16Cu) = eax_2;
 	if (eax_2 != 0u)
 	{
 		element = eax_2;
@@ -15282,16 +15282,16 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = edi;
 		text_number = 0x3AAu;
-		element_handle = MEM32(esi + 0x16Cu);
+		element_handle = MEM32(versus_setup_screen + 0x16Cu);
 		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x16Cu);
+		element_handle = MEM32(versus_setup_screen + 0x16Cu);
 		TextLabelElementSetSize(element_handle, size);
 		if ((uint32_t)VersusSurvivorOn == 0u)
 		{
-			screen = MEM32(esi + 0x16Cu);
+			screen = MEM32(versus_setup_screen + 0x16Cu);
 			element_2 = ebp;
-			ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &esi);
+			ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &versus_setup_screen);
 		}
 	}
 	number = 0x3A9u;
@@ -15308,8 +15308,8 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	left = 0u;
 	rect = g_esp;
 	ignored = x86_call(vcRectSet_entry, 0x000AE982u, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x9Cu;
-	across = ebx + MEM32(esi) * 2u + 0x122u;
+	down = MEM32(versus_setup_screen + 4u) + 0x9Cu;
+	across = ebx + MEM32(versus_setup_screen) * 2u + 0x122u;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000AE9A0u, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -15317,7 +15317,7 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x170u) = eax_2;
+	MEM32(versus_setup_screen + 0x170u) = eax_2;
 	if (eax_2 != 0u)
 	{
 		element = eax_2;
@@ -15325,16 +15325,16 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = edi;
 		text_number = 0x3A9u;
-		element_handle = MEM32(esi + 0x170u);
+		element_handle = MEM32(versus_setup_screen + 0x170u);
 		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x170u);
+		element_handle = MEM32(versus_setup_screen + 0x170u);
 		TextLabelElementSetSize(element_handle, size);
 		if ((uint32_t)VersusSurvivorOn != 0u)
 		{
-			screen = MEM32(esi + 0x170u);
+			screen = MEM32(versus_setup_screen + 0x170u);
 			element_2 = ebp;
-			ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &esi);
+			ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &versus_setup_screen);
 		}
 	}
 	number = 0x3AAu;
@@ -15352,8 +15352,8 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	left = 0u;
 	rect = g_esp;
 	ignored = x86_call(vcRectSet_entry, 0x000AEA3Cu, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x108u;
-	across = MEM32(esi) * 2u + 0x122u;
+	down = MEM32(versus_setup_screen + 4u) + 0x108u;
+	across = MEM32(versus_setup_screen) * 2u + 0x122u;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000AEA59u, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -15361,7 +15361,7 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x134u) = eax_2;
+	MEM32(versus_setup_screen + 0x134u) = eax_2;
 	if (eax_2 != 0u)
 	{
 		element = eax_2;
@@ -15369,16 +15369,16 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = edi;
 		text_number = 0x3AAu;
-		element_handle = MEM32(esi + 0x134u);
+		element_handle = MEM32(versus_setup_screen + 0x134u);
 		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x134u);
+		element_handle = MEM32(versus_setup_screen + 0x134u);
 		TextLabelElementSetSize(element_handle, size);
 		if ((uint32_t)VersusSniperOn == 0u)
 		{
-			screen = MEM32(esi + 0x134u);
+			screen = MEM32(versus_setup_screen + 0x134u);
 			element_2 = ebp;
-			ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &esi);
+			ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &versus_setup_screen);
 		}
 	}
 	number = 0x3A9u;
@@ -15395,8 +15395,8 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	left = 0u;
 	rect = g_esp;
 	ignored = x86_call(vcRectSet_entry, 0x000AEAF0u, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x108u;
-	across = ebx + MEM32(esi) * 2u + 0x122u;
+	down = MEM32(versus_setup_screen + 4u) + 0x108u;
+	across = ebx + MEM32(versus_setup_screen) * 2u + 0x122u;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000AEB0Eu, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -15404,7 +15404,7 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x138u) = eax_2;
+	MEM32(versus_setup_screen + 0x138u) = eax_2;
 	if (eax_2 != 0u)
 	{
 		element = eax_2;
@@ -15412,16 +15412,16 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = edi;
 		text_number = 0x3A9u;
-		element_handle = MEM32(esi + 0x138u);
+		element_handle = MEM32(versus_setup_screen + 0x138u);
 		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x138u);
+		element_handle = MEM32(versus_setup_screen + 0x138u);
 		TextLabelElementSetSize(element_handle, size);
 		if ((uint32_t)VersusSniperOn != 0u)
 		{
-			screen = MEM32(esi + 0x138u);
+			screen = MEM32(versus_setup_screen + 0x138u);
 			element_2 = ebp;
-			ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &esi);
+			ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &versus_setup_screen);
 		}
 	}
 	number = 0x3AAu;
@@ -15439,8 +15439,8 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	left = 0u;
 	rect = g_esp;
 	ignored = x86_call(vcRectSet_entry, 0x000AEBAAu, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0xE4u;
-	across = MEM32(esi) * 2u + 0x122u;
+	down = MEM32(versus_setup_screen + 4u) + 0xE4u;
+	across = MEM32(versus_setup_screen) * 2u + 0x122u;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000AEBC7u, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -15448,7 +15448,7 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x140u) = eax_2;
+	MEM32(versus_setup_screen + 0x140u) = eax_2;
 	if (eax_2 != 0u)
 	{
 		element = eax_2;
@@ -15456,16 +15456,16 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = edi;
 		text_number = 0x3AAu;
-		element_handle = MEM32(esi + 0x140u);
+		element_handle = MEM32(versus_setup_screen + 0x140u);
 		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x140u);
+		element_handle = MEM32(versus_setup_screen + 0x140u);
 		TextLabelElementSetSize(element_handle, size);
 		if ((uint32_t)VersusAutoTargetOff != 0u)
 		{
-			screen = MEM32(esi + 0x140u);
+			screen = MEM32(versus_setup_screen + 0x140u);
 			element_2 = ebp;
-			ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &esi);
+			ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &versus_setup_screen);
 		}
 	}
 	number = 0x3A9u;
@@ -15482,8 +15482,8 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	left = 0u;
 	rect = g_esp;
 	ignored = x86_call(vcRectSet_entry, 0x000AEC5Eu, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0xE4u;
-	across = ebx + MEM32(esi) * 2u + 0x122u;
+	down = MEM32(versus_setup_screen + 4u) + 0xE4u;
+	across = ebx + MEM32(versus_setup_screen) * 2u + 0x122u;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000AEC7Cu, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -15492,7 +15492,7 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
 	ebx = 0u;
-	MEM32(esi + 0x144u) = eax_2;
+	MEM32(versus_setup_screen + 0x144u) = eax_2;
 	if (eax_2 != 0u)
 	{
 		element = eax_2;
@@ -15500,22 +15500,22 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = edi;
 		text_number = 0x3A9u;
-		element_handle = MEM32(esi + 0x144u);
+		element_handle = MEM32(versus_setup_screen + 0x144u);
 		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x144u);
+		element_handle = MEM32(versus_setup_screen + 0x144u);
 		TextLabelElementSetSize(element_handle, size);
 		if ((uint32_t)VersusAutoTargetOff == ebx)
 		{
-			screen = MEM32(esi + 0x144u);
+			screen = MEM32(versus_setup_screen + 0x144u);
 			element_2 = ebp;
-			ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &esi);
+			ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &versus_setup_screen);
 		}
 	}
-	if (MEM32(esi + 0x148u) == ebx)
+	if (MEM32(versus_setup_screen + 0x148u) == ebx)
 	{
-		MEM32(esi + 0x14Cu) = ebx;
-		MEM32(esi + 0x150u) = ebx;
+		MEM32(versus_setup_screen + 0x14Cu) = ebx;
+		MEM32(versus_setup_screen + 0x150u) = ebx;
 	}
 	else
 	{
@@ -15534,8 +15534,8 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 		left = 0u;
 		rect = g_esp;
 		ignored = x86_call(vcRectSet_entry, 0x000AED26u, 5, rect, left, top, right, bottom);
-		down = MEM32(esi + 4u) + 0x12Cu;
-		across = MEM32(esi) * 2u + 0x122u;
+		down = MEM32(versus_setup_screen + 4u) + 0x12Cu;
+		across = MEM32(versus_setup_screen) * 2u + 0x122u;
 		rect = g_esp;
 		ignored = x86_call(vcRectOffset_entry, 0x000AED43u, 3, rect, across, down);
 		start_data_size = 0x1Cu;
@@ -15543,7 +15543,7 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 		type = 1u;
 		family = 0xCu;
 		GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-		MEM32(esi + 0x14Cu) = eax_2;
+		MEM32(versus_setup_screen + 0x14Cu) = eax_2;
 		if (eax_2 != 0u)
 		{
 			element = eax_2;
@@ -15551,16 +15551,16 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 			ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 			alignment = edi;
 			text_number = 0x3AAu;
-			element_handle = MEM32(esi + 0x14Cu);
+			element_handle = MEM32(versus_setup_screen + 0x14Cu);
 			TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
 			size = 0x41900000u;
-			element_handle = MEM32(esi + 0x14Cu);
+			element_handle = MEM32(versus_setup_screen + 0x14Cu);
 			TextLabelElementSetSize(element_handle, size);
 			if ((double)VersusHighFogDistance <= 0.0f)
 			{
-				screen = MEM32(esi + 0x14Cu);
+				screen = MEM32(versus_setup_screen + 0x14Cu);
 				element_2 = ebp;
-				ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &esi);
+				ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &versus_setup_screen);
 			}
 		}
 		number = 0x3A9u;
@@ -15577,8 +15577,8 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 		left = 0u;
 		rect = g_esp;
 		ignored = x86_call(vcRectSet_entry, 0x000AEDE4u, 5, rect, left, top, right, bottom);
-		down = MEM32(esi + 4u) + 0x12Cu;
-		across = ebx + MEM32(esi) * 2u + 0x122u;
+		down = MEM32(versus_setup_screen + 4u) + 0x12Cu;
+		across = ebx + MEM32(versus_setup_screen) * 2u + 0x122u;
 		rect = g_esp;
 		ignored = x86_call(vcRectOffset_entry, 0x000AEE02u, 3, rect, across, down);
 		start_data_size = 0x1Cu;
@@ -15586,7 +15586,7 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 		type = 1u;
 		family = 0xCu;
 		GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-		MEM32(esi + 0x150u) = eax_2;
+		MEM32(versus_setup_screen + 0x150u) = eax_2;
 		if (eax_2 != 0u)
 		{
 			element = eax_2;
@@ -15594,16 +15594,16 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 			ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 			alignment = edi;
 			text_number = 0x3A9u;
-			element_handle = MEM32(esi + 0x150u);
+			element_handle = MEM32(versus_setup_screen + 0x150u);
 			TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
 			size = 0x41900000u;
-			element_handle = MEM32(esi + 0x150u);
+			element_handle = MEM32(versus_setup_screen + 0x150u);
 			TextLabelElementSetSize(element_handle, size);
 			if ((double)VersusHighFogDistance > 0.0f)
 			{
-				screen = MEM32(esi + 0x150u);
+				screen = MEM32(versus_setup_screen + 0x150u);
 				element_2 = ebp;
-				ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &esi);
+				ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &versus_setup_screen);
 			}
 		}
 	}
@@ -15622,8 +15622,8 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	left = 0u;
 	rect = g_esp;
 	ignored = x86_call(vcRectSet_entry, 0x000AEEB6u, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0xC0u;
-	across = MEM32(esi) * 2u + 0x122u;
+	down = MEM32(versus_setup_screen + 4u) + 0xC0u;
+	across = MEM32(versus_setup_screen) * 2u + 0x122u;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000AEED3u, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -15631,7 +15631,7 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x178u) = eax_2;
+	MEM32(versus_setup_screen + 0x178u) = eax_2;
 	if (eax_2 != 0u)
 	{
 		element = eax_2;
@@ -15639,16 +15639,16 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = edi;
 		text_number = 0x3AAu;
-		element_handle = MEM32(esi + 0x178u);
+		element_handle = MEM32(versus_setup_screen + 0x178u);
 		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x178u);
+		element_handle = MEM32(versus_setup_screen + 0x178u);
 		TextLabelElementSetSize(element_handle, size);
 		if ((uint32_t)VersusDoubleDamageOn == 0u)
 		{
-			screen = MEM32(esi + 0x178u);
+			screen = MEM32(versus_setup_screen + 0x178u);
 			element_2 = ebp;
-			ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &esi);
+			ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &versus_setup_screen);
 		}
 	}
 	number = 0x3A9u;
@@ -15665,8 +15665,8 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	left = 0u;
 	rect = g_esp;
 	ignored = x86_call(vcRectSet_entry, 0x000AEF6Au, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0xC0u;
-	across = ebx + MEM32(esi) * 2u + 0x122u;
+	down = MEM32(versus_setup_screen + 4u) + 0xC0u;
+	across = ebx + MEM32(versus_setup_screen) * 2u + 0x122u;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000AEF88u, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -15674,7 +15674,7 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x17Cu) = eax_2;
+	MEM32(versus_setup_screen + 0x17Cu) = eax_2;
 	if (eax_2 != 0u)
 	{
 		element = eax_2;
@@ -15682,21 +15682,21 @@ void VersusSetupScreenBuildElements(uint32_t eax, uint32_t edx, uint32_t arg0, u
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = edi;
 		text_number = 0x3A9u;
-		element_handle = MEM32(esi + 0x17Cu);
+		element_handle = MEM32(versus_setup_screen + 0x17Cu);
 		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x17Cu);
+		element_handle = MEM32(versus_setup_screen + 0x17Cu);
 		TextLabelElementSetSize(element_handle, size);
 		if ((uint32_t)VersusDoubleDamageOn != 0u)
 		{
-			screen = MEM32(esi + 0x17Cu);
+			screen = MEM32(versus_setup_screen + 0x17Cu);
 			element_2 = ebp;
-			ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &esi);
+			ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &versus_setup_screen);
 		}
 	}
 	index = 0u;
 	screen_handle = ebp;
-	MenuSetSelectedItem(index, esi, screen_handle);
+	MenuSetSelectedItem(index, versus_setup_screen, screen_handle);
 	g_esp = g_esp + 0x1Cu;
 }
 
@@ -16824,7 +16824,7 @@ void InterviewsScreen_Register(uint32_t family)
 void DifficultyScreenCreate(uint32_t edx, uint32_t esi, uint32_t screen_handle, uint32_t start)
 {
 	uint8_t kind = 0;
-	uint32_t across = 0, bottom = 0, count = 0, down = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, family = 0, height = 0, height_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, index = 0, left = 0, list = 0, object_handle = 0, place = 0, position = 0, rect = 0, right = 0, row_count = 0, screen = 0, start_2 = 0, start_data = 0, start_data_size = 0, text_kind = 0, text_size = 0, text_size_2 = 0, texts = 0, top = 0, type = 0, width = 0;
+	uint32_t across = 0, bottom = 0, count = 0, down = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, family = 0, height = 0, height_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, index = 0, left = 0, list = 0, object_handle = 0, place = 0, port = 0, position = 0, rect = 0, right = 0, row_count = 0, screen = 0, start_2 = 0, start_data = 0, start_data_size = 0, text_kind = 0, text_size = 0, text_size_2 = 0, texts = 0, top = 0, type = 0, width = 0;
 	uint32_t stack = 0, saved_start = 0, stack_1FFFFC = 0;
 	double f0 = 0;
 
@@ -16836,8 +16836,8 @@ void DifficultyScreenCreate(uint32_t edx, uint32_t esi, uint32_t screen_handle, 
 	start_2 = saved_start;
 	screen = ebp;
 	ScreenInitialize(edx, screen, start_2);
-	eax = MEM32(esi);
-	stack_1FFFFC = MEM32(esi + 8u) - eax;
+	eax = Screen_rect(esi)[0];
+	stack_1FFFFC = Screen_rect(esi)[2] - eax;
 	stack = eax;
 	ebx = x87_ftol(x87_round(x87_round((double)(int32_t)stack_1FFFFC * 0.5) + (double)(int32_t)stack));
 	x86_rep_stos32(g_esp + 0xCu, 0u, 7u);
@@ -16848,37 +16848,37 @@ void DifficultyScreenCreate(uint32_t edx, uint32_t esi, uint32_t screen_handle, 
 	left = 0u;
 	rect = g_esp + 0xCu;
 	stack = ebx;
-	MEM32(esi + 0x128u) = 0u;
-	MEM32(esi + 0x12Cu) = 0u;
+	DifficultyScreen_closed(esi) = 0u;
+	DifficultyScreen_confirmed(esi) = 0u;
 	MEM32(g_esp + 0x20u) = ebp;
 	MEM32(g_esp + 0x1Cu) = 0u;
 	stack_1FFFFC = eax;
 	MEM32(g_esp + 0x24u) = 1u;
 	ignored = x86_call(vcRectSet_entry, 0x000B04B7u, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0xFu;
+	down = Screen_rect(esi)[1] + 0xFu;
 	across = ebx - x87_ftol(x87_round((double)(int32_t)stack_1FFFFC * 0.5));
 	rect = g_esp + 0xCu;
 	ignored = x86_call(vcRectOffset_entry, 0x000B04DFu, 3, rect, across, down);
 	x86_rep_stos32(g_esp + 0x28u, 0u, 9u);
-	ecx = MEM32(esi + 0xCu);
-	MEM32(g_esp + 0x40u) = MEM32(esi + 0x18u);
+	ecx = Screen_rect(esi)[3];
+	MEM32(g_esp + 0x40u) = Screen_port(esi);
 	text_size = 0x12u;
 	row_count = 3u;
-	height = ecx - MEM32(esi + 4u);
+	height = ecx - Screen_rect(esi)[1];
 	MEM32(g_esp + 0x44u) = ebp;
 	eax = MenuListRowSpacing(height, row_count, text_size);
-	ecx = MEM32(esi);
-	edx_2 = MEM32(esi + 0x18u);
+	ecx = Screen_rect(esi)[0];
+	port = Screen_port(esi);
 	MEM32(g_esp + 0x48u) = eax;
-	eax = MEM32(esi + 8u) - ecx;
-	ecx = MEM32(esi + 0xCu);
+	eax = Screen_rect(esi)[2] - ecx;
+	ecx = Screen_rect(esi)[3];
 	stack_1FFFFC = eax;
 	MEM32(g_esp + 0x44u) = ebp;
 	f0 = (double)(int32_t)stack_1FFFFC;
-	MEM32(g_esp + 0x40u) = edx_2;
+	MEM32(g_esp + 0x40u) = port;
 	bottom = ecx;
 	right = ebx - x87_ftol(x87_round(-0.5 * f0));
-	top = MEM32(esi + 4u);
+	top = Screen_rect(esi)[1];
 	left = ebx - x87_ftol(x87_round(f0 * 0.5));
 	rect = g_esp + 0x28u;
 	ignored = x86_call(vcRectSet_entry, 0x000B056Bu, 5, rect, left, top, right, bottom);
@@ -16888,13 +16888,13 @@ void DifficultyScreenCreate(uint32_t edx, uint32_t esi, uint32_t screen_handle, 
 	family = 0xDu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
 	edi = eax;
-	MEM32(esi + 0x124u) = edi;
+	DifficultyScreen_list(esi) = edi;
 	if (edi != 0u)
 	{
-		eax = MEM32(esi + 4u);
-		edx_2 = MEM32(esi + 8u);
-		ebx = MEM32(esi);
-		ecx = MEM32(esi + 0xCu);
+		eax = Screen_rect(esi)[1];
+		edx_2 = Screen_rect(esi)[2];
+		ebx = Screen_rect(esi)[0];
+		ecx = Screen_rect(esi)[3];
 		MEMF(g_esp) = (float)(double)(int32_t)stack;
 		stack_1FFFFC = eax;
 		f0 = (double)(int32_t)stack_1FFFFC;
@@ -17105,36 +17105,36 @@ void DifficultyScreen_Register(uint32_t family)
    or GameObjectLastObject for GameObjectLastHandle). */
 uint32_t DifficultyScreenIsClosed(uint32_t screen_handle)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t closed = 0, difficulty_screen = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
 
 	eax = screen_handle;
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		eax = MEM32(eax + 0x128u);
-		return eax;
+		GameObjectFromHandle(handle, &difficulty_screen, &ignored, &ignored_2);
+		closed = DifficultyScreen_closed(difficulty_screen);
+		return closed;
 	}
-	eax = MEM32(GameObjectLastObject + 0x128u);
-	return eax;
+	closed = DifficultyScreen_closed(GameObjectLastObject);
+	return closed;
 }
 
 /* Returns the confirmed flag at +0x12C of the game object for the given handle (via
    GameObjectFromHandle, or GameObjectLastObject for GameObjectLastHandle). */
 uint32_t DifficultyScreenIsConfirmed(uint32_t screen_handle)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t confirmed = 0, difficulty_screen = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
 
 	eax = screen_handle;
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		eax = MEM32(eax + 0x12Cu);
-		return eax;
+		GameObjectFromHandle(handle, &difficulty_screen, &ignored, &ignored_2);
+		confirmed = DifficultyScreen_confirmed(difficulty_screen);
+		return confirmed;
 	}
-	eax = MEM32(GameObjectLastObject + 0x12Cu);
-	return eax;
+	confirmed = DifficultyScreen_confirmed(GameObjectLastObject);
+	return confirmed;
 }
 
 /* Clears a DifficultyScreen's closed (+0x128) and confirmed (+0x12C) flags and its selection
@@ -17191,7 +17191,7 @@ void SubtitlesScreenSelectOption(uint32_t eax, uint32_t esi, uint32_t edi, uint3
    vcRectOffset, fetching labels via vcStringManagerGetText and measuring them with vcTextWidth. */
 void SubtitlesScreenCreateElements(uint32_t edx, uint32_t esi, uint32_t screen_handle, uint32_t screen_start)
 {
-	uint32_t across = 0, alignment = 0, bottom = 0, down = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, element = 0, element_2 = 0, element_handle = 0, family = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, manager = 0, number = 0, object_handle = 0, rect = 0, right = 0, screen = 0, screen_2 = 0, size = 0, size_2 = 0, start = 0, start_data = 0, start_data_size = 0, text = 0, text_number = 0, top = 0, type = 0;
+	uint32_t across = 0, alignment = 0, bottom = 0, down = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, element = 0, element_2 = 0, element_handle = 0, family = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, manager = 0, number = 0, object_handle = 0, option_label = 0, player_label = 0, rect = 0, right = 0, screen = 0, screen_2 = 0, size = 0, size_2 = 0, start = 0, start_data = 0, start_data_size = 0, text = 0, text_number = 0, title = 0, top = 0, type = 0;
 	uint32_t saved_eax = 0, stack = 0, stack_28 = 0, saved_screen_start = 0, saved_screen_handle = 0;
 	double f0 = 0;
 
@@ -17203,8 +17203,8 @@ void SubtitlesScreenCreateElements(uint32_t edx, uint32_t esi, uint32_t screen_h
 	start = saved_screen_start;
 	screen_2 = saved_screen_handle;
 	ScreenInitialize(edx, screen_2, start);
-	eax = MEM32(esi);
-	stack_28 = MEM32(esi + 8u) - eax;
+	eax = Screen_rect(esi)[0];
+	stack_28 = Screen_rect(esi)[2] - eax;
 	stack = eax;
 	ebp = 0u;
 	ebx = x87_ftol(x87_round(x87_round((double)(int32_t)stack_28 * 0.5) + (double)(int32_t)stack));
@@ -17213,13 +17213,13 @@ void SubtitlesScreenCreateElements(uint32_t edx, uint32_t esi, uint32_t screen_h
 	bottom = 0x14u;
 	right = edi;
 	top = 0u;
-	MEM32(esi + 0x150u) = 0u;
-	MEM32(esi + 0x14Cu) = 0u;
+	SubtitlesScreen_step_time(esi) = 0u;
+	SubtitlesScreen_hold_time(esi) = 0u;
 	MEM32(esi + 0x138u) = 0u;
 	MEM32(esi + 0x13Cu) = 0u;
 	MEM32(esi + 0x140u) = 0u;
-	MEM32(esi + 0x144u) = 0u;
-	MEM32(esi + 0x148u) = 0u;
+	SubtitlesScreen_cancelled(esi) = 0u;
+	SubtitlesScreen_accepted(esi) = 0u;
 	left = 0u;
 	rect = g_esp;
 	SubtitlesScreenChoice = SubtitlesOn;
@@ -17228,7 +17228,7 @@ void SubtitlesScreenCreateElements(uint32_t edx, uint32_t esi, uint32_t screen_h
 	stack = edi;
 	MEM32(g_esp + 0x18u) = 1u;
 	ignored = x86_call(vcRectSet_entry, 0x000B0A22u, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x1Eu;
+	down = Screen_rect(esi)[1] + 0x1Eu;
 	across = ebx - x87_ftol(x87_round((double)(int32_t)stack * 0.5));
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000B0A45u, 3, rect, across, down);
@@ -17238,7 +17238,7 @@ void SubtitlesScreenCreateElements(uint32_t edx, uint32_t esi, uint32_t screen_h
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
 	ebx = saved_screen_handle;
-	MEM32(esi + 0x124u) = eax;
+	SubtitlesScreen_title(esi) = eax;
 	if (eax != 0u)
 	{
 		element = eax;
@@ -17246,13 +17246,13 @@ void SubtitlesScreenCreateElements(uint32_t edx, uint32_t esi, uint32_t screen_h
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = 2u;
 		text_number = 0x6FAu;
-		element_handle = MEM32(esi + 0x124u);
-		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
+		title = SubtitlesScreen_title(esi);
+		TextLabelElementSetText(title, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x124u);
-		TextLabelElementSetSize(element_handle, size);
+		title = SubtitlesScreen_title(esi);
+		TextLabelElementSetSize(title, size);
 	}
-	if ((int32_t)ebp <= (int32_t)MEM32(esi + 0x18u))
+	if ((int32_t)ebp <= Screen_port(esi))
 	{
 		eax = Players(1);
 		if (eax != ebp)
@@ -17260,7 +17260,7 @@ void SubtitlesScreenCreateElements(uint32_t edx, uint32_t esi, uint32_t screen_h
 			object_handle = eax;
 			stack_28 = 0x6EBu;
 			PlayerGetPad(object_handle, &eax, &ignored_2);
-			if (eax == MEM32(esi + 0x18u))
+			if (eax == (uint32_t)Screen_port(esi))
 				stack_28 = 0x6ECu;
 			bottom = 0x14u;
 			right = edi;
@@ -17269,8 +17269,8 @@ void SubtitlesScreenCreateElements(uint32_t edx, uint32_t esi, uint32_t screen_h
 			rect = g_esp;
 			MEM32(g_esp + 0x18u) = 1u;
 			ignored = x86_call(vcRectSet_entry, 0x000B0AE3u, 5, rect, left, top, right, bottom);
-			down = MEM32(esi + 4u) + 0x1Eu;
-			across = MEM32(esi) + 0x10u;
+			down = Screen_rect(esi)[1] + 0x1Eu;
+			across = Screen_rect(esi)[0] + 0x10u;
 			rect = g_esp;
 			ignored = x86_call(vcRectOffset_entry, 0x000B0AFAu, 3, rect, across, down);
 			start_data_size = 0x1Cu;
@@ -17278,7 +17278,7 @@ void SubtitlesScreenCreateElements(uint32_t edx, uint32_t esi, uint32_t screen_h
 			type = 1u;
 			family = 0xCu;
 			GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
-			MEM32(esi + 0x128u) = eax;
+			SubtitlesScreen_player_label(esi) = eax;
 			if (eax != ebp)
 			{
 				element = eax;
@@ -17286,11 +17286,11 @@ void SubtitlesScreenCreateElements(uint32_t edx, uint32_t esi, uint32_t screen_h
 				ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 				alignment = 4u;
 				text_number = stack_28;
-				element_handle = MEM32(esi + 0x128u);
-				TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
+				player_label = SubtitlesScreen_player_label(esi);
+				TextLabelElementSetText(player_label, text_number, alignment, &ignored, &ignored_2);
 				size = 0x41900000u;
-				element_handle = MEM32(esi + 0x128u);
-				TextLabelElementSetSize(element_handle, size);
+				player_label = SubtitlesScreen_player_label(esi);
+				TextLabelElementSetSize(player_label, size);
 			}
 		}
 	}
@@ -17302,8 +17302,8 @@ void SubtitlesScreenCreateElements(uint32_t edx, uint32_t esi, uint32_t screen_h
 	rect = g_esp;
 	MEM32(g_esp + 0x18u) = 2u;
 	ignored = x86_call(vcRectSet_entry, 0x000B0B64u, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x3Cu;
-	across = MEM32(esi) + 0x1Au;
+	down = Screen_rect(esi)[1] + 0x3Cu;
+	across = Screen_rect(esi)[0] + 0x1Au;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000B0B7Bu, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -17311,15 +17311,15 @@ void SubtitlesScreenCreateElements(uint32_t edx, uint32_t esi, uint32_t screen_h
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
-	MEM32(esi + 0x12Cu) = eax;
+	SubtitlesScreen_option_label(esi) = eax;
 	if (eax != ebp)
 	{
 		element = eax;
 		screen_2 = ebx;
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
-		screen = MEM32(esi + 0x12Cu);
+		option_label = SubtitlesScreen_option_label(esi);
 		element_2 = ebx;
-		ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &esi);
+		ScreenElementSendSelect(element_2, option_label, &ignored, &ignored_2, &esi);
 		alignment = 1u;
 		text_number = 0x6DEu;
 		element_handle = MEM32(esi + 0x12Cu);
@@ -18423,7 +18423,7 @@ void SoundVolumeAdjust(uint32_t eax, uint32_t screen, uint32_t screen_handle, ui
    0x128, 0x12C and 0x130, and probably builds a HUD. */
 void SoundOptionsCreate(uint32_t edx, uint32_t esi, uint32_t screen_handle, uint32_t start)
 {
-	uint32_t across = 0, alignment = 0, bottom = 0, down = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, edx_2 = 0, element = 0, element_2 = 0, element_handle = 0, family = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, object_handle = 0, rect = 0, right = 0, screen = 0, screen_2 = 0, size = 0, size_2 = 0, start_2 = 0, start_data = 0, start_data_size = 0, text_number = 0, top = 0, type = 0;
+	uint32_t across = 0, alignment = 0, bottom = 0, down = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, edx_2 = 0, element = 0, element_2 = 0, family = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, music_row = 0, object_handle = 0, player_label = 0, rect = 0, right = 0, screen = 0, screen_2 = 0, sfx_row = 0, sfx_row_2 = 0, size = 0, size_2 = 0, start_2 = 0, start_data = 0, start_data_size = 0, text_number = 0, title_label = 0, top = 0, type = 0;
 	uint32_t stack = 0, stack_24 = 0, saved_start = 0, stack_1FFFFC = 0;
 
 	g_esp = g_esp - 0x1Cu;
@@ -18433,8 +18433,8 @@ void SoundOptionsCreate(uint32_t edx, uint32_t esi, uint32_t screen_handle, uint
 	start_2 = saved_start;
 	screen_2 = stack_1FFFFC;
 	ScreenInitialize(edx, screen_2, start_2);
-	eax = MEM32(esi);
-	stack_24 = MEM32(esi + 8u) - eax;
+	eax = Screen_rect(esi)[0];
+	stack_24 = Screen_rect(esi)[2] - eax;
 	stack = eax;
 	edx_2 = MusicVolume;
 	ebx = x87_ftol(x87_round(x87_round((double)(int32_t)stack_24 * 0.5) + (double)(int32_t)stack));
@@ -18448,19 +18448,19 @@ void SoundOptionsCreate(uint32_t edx, uint32_t esi, uint32_t screen_handle, uint
 	MusicVolumeEdit = edx_2;
 	left = 0u;
 	rect = g_esp;
-	MEM32(esi + 0x14Cu) = 0u;
-	MEM32(esi + 0x148u) = 0u;
-	MEM32(esi + 0x134u) = 0u;
+	SoundSettingsScreen_step_time(esi) = 0u;
+	SoundSettingsScreen_hold_time(esi) = 0u;
+	SoundSettingsScreen_row(esi) = 0;
 	MEM32(esi + 0x138u) = 0u;
 	MEM32(esi + 0x13Cu) = 0u;
-	MEM32(esi + 0x140u) = 0u;
-	MEM32(esi + 0x144u) = 0u;
+	SoundSettingsScreen_cancelled(esi) = 0u;
+	SoundSettingsScreen_accepted(esi) = 0u;
 	MEM32(g_esp + 0x14u) = stack_1FFFFC;
 	MEM32(g_esp + 0x10u) = 0u;
 	stack = edi;
 	MEM32(g_esp + 0x18u) = 1u;
 	ignored = x86_call(vcRectSet_entry, 0x000B1D98u, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x1Eu;
+	down = Screen_rect(esi)[1] + 0x1Eu;
 	across = ebx - x87_ftol(x87_round((double)(int32_t)stack * 0.5));
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000B1DBBu, 3, rect, across, down);
@@ -18470,7 +18470,7 @@ void SoundOptionsCreate(uint32_t edx, uint32_t esi, uint32_t screen_handle, uint
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
 	ebx = stack_1FFFFC;
-	MEM32(esi + 0x128u) = eax;
+	SoundSettingsScreen_title_label(esi) = eax;
 	if (eax != 0u)
 	{
 		element = eax;
@@ -18478,13 +18478,13 @@ void SoundOptionsCreate(uint32_t edx, uint32_t esi, uint32_t screen_handle, uint
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = 2u;
 		text_number = 0x6F9u;
-		element_handle = MEM32(esi + 0x128u);
-		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
+		title_label = SoundSettingsScreen_title_label(esi);
+		TextLabelElementSetText(title_label, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x128u);
-		TextLabelElementSetSize(element_handle, size);
+		title_label = SoundSettingsScreen_title_label(esi);
+		TextLabelElementSetSize(title_label, size);
 	}
-	if ((int32_t)ebp <= (int32_t)MEM32(esi + 0x18u))
+	if ((int32_t)ebp <= Screen_port(esi))
 	{
 		eax = Players(1);
 		if (eax != ebp)
@@ -18492,7 +18492,7 @@ void SoundOptionsCreate(uint32_t edx, uint32_t esi, uint32_t screen_handle, uint
 			object_handle = eax;
 			stack_1FFFFC = 0x6EBu;
 			PlayerGetPad(object_handle, &eax, &ignored_2);
-			if (eax == MEM32(esi + 0x18u))
+			if (eax == (uint32_t)Screen_port(esi))
 				stack_1FFFFC = 0x6ECu;
 			bottom = 0x14u;
 			right = edi;
@@ -18501,8 +18501,8 @@ void SoundOptionsCreate(uint32_t edx, uint32_t esi, uint32_t screen_handle, uint
 			rect = g_esp;
 			MEM32(g_esp + 0x18u) = 1u;
 			ignored = x86_call(vcRectSet_entry, 0x000B1E59u, 5, rect, left, top, right, bottom);
-			down = MEM32(esi + 4u) + 0x1Eu;
-			across = MEM32(esi) + 0x10u;
+			down = Screen_rect(esi)[1] + 0x1Eu;
+			across = Screen_rect(esi)[0] + 0x10u;
 			rect = g_esp;
 			ignored = x86_call(vcRectOffset_entry, 0x000B1E70u, 3, rect, across, down);
 			start_data_size = 0x1Cu;
@@ -18510,7 +18510,7 @@ void SoundOptionsCreate(uint32_t edx, uint32_t esi, uint32_t screen_handle, uint
 			type = 1u;
 			family = 0xCu;
 			GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
-			MEM32(esi + 0x124u) = eax;
+			SoundSettingsScreen_player_label(esi) = eax;
 			if (eax != ebp)
 			{
 				element = eax;
@@ -18518,11 +18518,11 @@ void SoundOptionsCreate(uint32_t edx, uint32_t esi, uint32_t screen_handle, uint
 				ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 				alignment = 4u;
 				text_number = stack_1FFFFC;
-				element_handle = MEM32(esi + 0x124u);
-				TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
+				player_label = SoundSettingsScreen_player_label(esi);
+				TextLabelElementSetText(player_label, text_number, alignment, &ignored, &ignored_2);
 				size = 0x41900000u;
-				element_handle = MEM32(esi + 0x124u);
-				TextLabelElementSetSize(element_handle, size);
+				player_label = SoundSettingsScreen_player_label(esi);
+				TextLabelElementSetSize(player_label, size);
 			}
 		}
 	}
@@ -18534,8 +18534,8 @@ void SoundOptionsCreate(uint32_t edx, uint32_t esi, uint32_t screen_handle, uint
 	rect = g_esp;
 	MEM32(g_esp + 0x18u) = 2u;
 	ignored = x86_call(vcRectSet_entry, 0x000B1EDAu, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x3Cu;
-	across = MEM32(esi) + 0xAu;
+	down = Screen_rect(esi)[1] + 0x3Cu;
+	across = Screen_rect(esi)[0] + 0xAu;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000B1EF1u, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -18543,7 +18543,7 @@ void SoundOptionsCreate(uint32_t edx, uint32_t esi, uint32_t screen_handle, uint
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
-	MEM32(esi + 0x12Cu) = eax;
+	SoundSettingsScreen_music_row(esi) = eax;
 	if (eax != ebp)
 	{
 		element = eax;
@@ -18551,11 +18551,11 @@ void SoundOptionsCreate(uint32_t edx, uint32_t esi, uint32_t screen_handle, uint
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = 1u;
 		text_number = 0x3A3u;
-		element_handle = MEM32(esi + 0x12Cu);
-		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
+		music_row = SoundSettingsScreen_music_row(esi);
+		TextLabelElementSetText(music_row, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x12Cu);
-		TextLabelElementSetSize(element_handle, size);
+		music_row = SoundSettingsScreen_music_row(esi);
+		TextLabelElementSetSize(music_row, size);
 	}
 	bottom = 0x20u;
 	right = 0xAFu;
@@ -18564,8 +18564,8 @@ void SoundOptionsCreate(uint32_t edx, uint32_t esi, uint32_t screen_handle, uint
 	rect = g_esp;
 	MEM32(g_esp + 0x18u) = edi;
 	ignored = x86_call(vcRectSet_entry, 0x000B1F56u, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x66u;
-	across = MEM32(esi) + 0xAu;
+	down = Screen_rect(esi)[1] + 0x66u;
+	across = Screen_rect(esi)[0] + 0xAu;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000B1F6Du, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -18573,7 +18573,7 @@ void SoundOptionsCreate(uint32_t edx, uint32_t esi, uint32_t screen_handle, uint
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
-	MEM32(esi + 0x130u) = eax;
+	SoundSettingsScreen_sfx_row(esi) = eax;
 	if (eax != ebp)
 	{
 		element = eax;
@@ -18581,18 +18581,18 @@ void SoundOptionsCreate(uint32_t edx, uint32_t esi, uint32_t screen_handle, uint
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = 1u;
 		text_number = 0x3A4u;
-		element_handle = MEM32(esi + 0x130u);
-		TextLabelElementSetText(element_handle, text_number, alignment, &eax, &ignored_2);
+		sfx_row_2 = SoundSettingsScreen_sfx_row(esi);
+		TextLabelElementSetText(sfx_row_2, text_number, alignment, &eax, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x130u);
-		TextLabelElementSetSize(element_handle, size);
+		sfx_row_2 = SoundSettingsScreen_sfx_row(esi);
+		TextLabelElementSetSize(sfx_row_2, size);
 	}
 	size_2 = 0x41900000u;
 	eax = x86_call(vcTextSetSize_entry, 0x000B1FC4u, 1, size_2);
 	x87_pop();
-	screen = MEM32(esi + 0x130u);
+	sfx_row = SoundSettingsScreen_sfx_row(esi);
 	element_2 = ebx;
-	ScreenElementSendDeselect(element_2, screen, &ignored, &esi);
+	ScreenElementSendDeselect(element_2, sfx_row, &ignored, &esi);
 	screen = MEM32(esi + 0x12Cu);
 	element_2 = ebx;
 	ScreenElementSendDeselect(element_2, screen, &ignored, &esi);
@@ -20268,7 +20268,7 @@ void MenuOptionWidgetsRefresh(uint32_t screen_handle, uint32_t screen)
    0x124-0x14C and marks the object state at 0x150 as 3. */
 void ControlSetupScreenInit(uint32_t esi, uint32_t screen_handle, uint32_t screen_start)
 {
-	uint32_t across = 0, alignment = 0, bottom = 0, down = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, element = 0, element_2 = 0, element_handle = 0, family = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, manager = 0, number = 0, object_handle = 0, rect = 0, right = 0, screen = 0, screen_2 = 0, size = 0, size_2 = 0, start = 0, start_data = 0, start_data_size = 0, text = 0, text_number = 0, top = 0, type = 0;
+	uint32_t across = 0, alignment = 0, bottom = 0, down = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, element = 0, element_2 = 0, element_handle = 0, family = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, invert_flight_label = 0, invert_sniper_label = 0, left = 0, manager = 0, number = 0, object_handle = 0, player_label = 0, rect = 0, right = 0, screen = 0, screen_2 = 0, size = 0, size_2 = 0, start = 0, start_data = 0, start_data_size = 0, text = 0, text_number = 0, title = 0, top = 0, type = 0, vibration_label = 0;
 	uint32_t saved_eax = 0, saved_eax_2 = 0, saved_screen_start = 0, stack_1FFFFC = 0;
 	double f0 = 0;
 
@@ -20285,33 +20285,33 @@ void ControlSetupScreenInit(uint32_t esi, uint32_t screen_handle, uint32_t scree
 	ControlsInvertFlightEdit = ControlsInvertFlight;
 	ControlsInvertSniperEdit = ecx;
 	ScreenInitialize(edx, screen_2, start);
-	eax = MEM32(esi);
-	stack_1FFFFC = MEM32(esi + 8u) - eax;
+	eax = Screen_rect(esi)[0];
+	stack_1FFFFC = Screen_rect(esi)[2] - eax;
 	saved_eax_2 = eax;
 	ebx = x87_ftol(x87_round(x87_round((double)(int32_t)stack_1FFFFC * 0.5) + (double)(int32_t)saved_eax_2));
 	VibrationKeptEdit = VibrationKept;
 	x86_rep_stos32(g_esp, 0u, 7u);
 	size_2 = 0x41900000u;
-	MEM32(esi + 0x168u) = 0u;
-	MEM32(esi + 0x164u) = 0u;
-	MEM32(esi + 0x150u) = 0u;
+	ControlSetupScreen_step_time(esi) = 0u;
+	ControlSetupScreen_hold_time(esi) = 0u;
+	ControlSetupScreen_selected(esi) = 0;
 	MEM32(esi + 0x154u) = 0u;
 	MEM32(esi + 0x158u) = 0u;
-	MEM32(esi + 0x15Cu) = 0u;
-	MEM32(esi + 0x160u) = 0u;
+	ControlSetupScreen_cancelled(esi) = 0u;
+	ControlSetupScreen_accepted(esi) = 0u;
 	MEM32(g_esp + 0x14u) = ebp;
 	MEM32(g_esp + 0x10u) = 0u;
 	eax = x86_call(vcTextSetSize_entry, 0x000B3D4Du, 1, size_2);
 	x87_pop();
 	bottom = 0x14u;
-	right = MEM32(esi + 8u) - MEM32(esi) - 0x14u;
+	right = (uint32_t)Screen_rect(esi)[2] - Screen_rect(esi)[0] - 0x14u;
 	top = 0u;
 	left = 0u;
 	rect = g_esp;
 	MEM32(g_esp + 0x18u) = 1u;
 	ignored = x86_call(vcRectSet_entry, 0x000B3D72u, 5, rect, left, top, right, bottom);
-	stack_1FFFFC = MEM32(esi + 8u) - MEM32(esi) - 0x14u;
-	down = MEM32(esi + 4u) + 0x1Eu;
+	stack_1FFFFC = (uint32_t)Screen_rect(esi)[2] - Screen_rect(esi)[0] - 0x14u;
+	down = Screen_rect(esi)[1] + 0x1Eu;
 	across = ebx - x87_ftol(x87_round((double)(int32_t)stack_1FFFFC * 0.5));
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000B3DA3u, 3, rect, across, down);
@@ -20320,7 +20320,7 @@ void ControlSetupScreenInit(uint32_t esi, uint32_t screen_handle, uint32_t scree
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
-	MEM32(esi + 0x124u) = eax;
+	ControlSetupScreen_title(esi) = eax;
 	if (eax == 0u)
 		edi = 2u;
 	else
@@ -20331,13 +20331,13 @@ void ControlSetupScreenInit(uint32_t esi, uint32_t screen_handle, uint32_t scree
 		edi = 2u;
 		alignment = 2u;
 		text_number = 0x6F8u;
-		element_handle = MEM32(esi + 0x124u);
-		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
+		title = ControlSetupScreen_title(esi);
+		TextLabelElementSetText(title, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x124u);
-		TextLabelElementSetSize(element_handle, size);
+		title = ControlSetupScreen_title(esi);
+		TextLabelElementSetSize(title, size);
 	}
-	if ((int32_t)MEM32(esi + 0x18u) >= 0)
+	if (Screen_port(esi) >= 0)
 	{
 		eax = Players(1);
 		if (eax != 0u)
@@ -20345,17 +20345,17 @@ void ControlSetupScreenInit(uint32_t esi, uint32_t screen_handle, uint32_t scree
 			object_handle = eax;
 			ebx = 0x6EBu;
 			PlayerGetPad(object_handle, &eax, &ignored_2);
-			if (eax == MEM32(esi + 0x18u))
+			if (eax == (uint32_t)Screen_port(esi))
 				ebx = 0x6ECu;
 			bottom = 0x14u;
-			right = MEM32(esi + 8u) - MEM32(esi) - 0x14u;
+			right = (uint32_t)Screen_rect(esi)[2] - Screen_rect(esi)[0] - 0x14u;
 			top = 0u;
 			left = 0u;
 			rect = g_esp;
 			MEM32(g_esp + 0x18u) = 1u;
 			ignored = x86_call(vcRectSet_entry, 0x000B3E50u, 5, rect, left, top, right, bottom);
-			down = MEM32(esi + 4u) + 0x1Eu;
-			across = MEM32(esi);
+			down = Screen_rect(esi)[1] + 0x1Eu;
+			across = Screen_rect(esi)[0];
 			rect = g_esp;
 			ignored = x86_call(vcRectOffset_entry, 0x000B3E64u, 3, rect, across, down);
 			start_data_size = 0x1Cu;
@@ -20363,7 +20363,7 @@ void ControlSetupScreenInit(uint32_t esi, uint32_t screen_handle, uint32_t scree
 			type = 1u;
 			family = 0xCu;
 			GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
-			MEM32(esi + 0x128u) = eax;
+			ControlSetupScreen_player_label(esi) = eax;
 			if (eax != 0u)
 			{
 				element = eax;
@@ -20371,11 +20371,11 @@ void ControlSetupScreenInit(uint32_t esi, uint32_t screen_handle, uint32_t scree
 				ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 				alignment = 4u;
 				text_number = ebx;
-				element_handle = MEM32(esi + 0x128u);
-				TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
+				player_label = ControlSetupScreen_player_label(esi);
+				TextLabelElementSetText(player_label, text_number, alignment, &ignored, &ignored_2);
 				size = 0x41900000u;
-				element_handle = MEM32(esi + 0x128u);
-				TextLabelElementSetSize(element_handle, size);
+				player_label = ControlSetupScreen_player_label(esi);
+				TextLabelElementSetSize(player_label, size);
 			}
 		}
 	}
@@ -20386,8 +20386,8 @@ void ControlSetupScreenInit(uint32_t esi, uint32_t screen_handle, uint32_t scree
 	rect = g_esp;
 	MEM32(g_esp + 0x18u) = edi;
 	ignored = x86_call(vcRectSet_entry, 0x000B3EC6u, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x3Cu;
-	across = MEM32(esi) + 0xAu;
+	down = Screen_rect(esi)[1] + 0x3Cu;
+	across = Screen_rect(esi)[0] + 0xAu;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000B3EDDu, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -20395,7 +20395,7 @@ void ControlSetupScreenInit(uint32_t esi, uint32_t screen_handle, uint32_t scree
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
-	MEM32(esi + 0x12Cu) = eax;
+	ControlSetupScreen_vibration_label(esi) = eax;
 	if (eax != 0u)
 	{
 		element = eax;
@@ -20403,11 +20403,11 @@ void ControlSetupScreenInit(uint32_t esi, uint32_t screen_handle, uint32_t scree
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = 1u;
 		text_number = 0x3A8u;
-		element_handle = MEM32(esi + 0x12Cu);
-		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
+		vibration_label = ControlSetupScreen_vibration_label(esi);
+		TextLabelElementSetText(vibration_label, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x12Cu);
-		TextLabelElementSetSize(element_handle, size);
+		vibration_label = ControlSetupScreen_vibration_label(esi);
+		TextLabelElementSetSize(vibration_label, size);
 	}
 	bottom = 0x1Au;
 	right = 0xC8u;
@@ -20416,8 +20416,8 @@ void ControlSetupScreenInit(uint32_t esi, uint32_t screen_handle, uint32_t scree
 	rect = g_esp;
 	MEM32(g_esp + 0x18u) = edi;
 	ignored = x86_call(vcRectSet_entry, 0x000B3F43u, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x60u;
-	across = MEM32(esi) + 0xAu;
+	down = Screen_rect(esi)[1] + 0x60u;
+	across = Screen_rect(esi)[0] + 0xAu;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000B3F5Au, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -20425,7 +20425,7 @@ void ControlSetupScreenInit(uint32_t esi, uint32_t screen_handle, uint32_t scree
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
-	MEM32(esi + 0x138u) = eax;
+	ControlSetupScreen_invert_flight_label(esi) = eax;
 	if (eax != 0u)
 	{
 		element = eax;
@@ -20433,11 +20433,11 @@ void ControlSetupScreenInit(uint32_t esi, uint32_t screen_handle, uint32_t scree
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = 1u;
 		text_number = 0x6D8u;
-		element_handle = MEM32(esi + 0x138u);
-		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
+		invert_flight_label = ControlSetupScreen_invert_flight_label(esi);
+		TextLabelElementSetText(invert_flight_label, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x138u);
-		TextLabelElementSetSize(element_handle, size);
+		invert_flight_label = ControlSetupScreen_invert_flight_label(esi);
+		TextLabelElementSetSize(invert_flight_label, size);
 	}
 	bottom = 0x1Au;
 	right = 0xC8u;
@@ -20446,8 +20446,8 @@ void ControlSetupScreenInit(uint32_t esi, uint32_t screen_handle, uint32_t scree
 	rect = g_esp;
 	MEM32(g_esp + 0x18u) = edi;
 	ignored = x86_call(vcRectSet_entry, 0x000B3FC0u, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x84u;
-	across = MEM32(esi) + 0xAu;
+	down = Screen_rect(esi)[1] + 0x84u;
+	across = Screen_rect(esi)[0] + 0xAu;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000B3FDAu, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -20455,7 +20455,7 @@ void ControlSetupScreenInit(uint32_t esi, uint32_t screen_handle, uint32_t scree
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
-	MEM32(esi + 0x144u) = eax;
+	ControlSetupScreen_invert_sniper_label(esi) = eax;
 	if (eax != 0u)
 	{
 		element = eax;
@@ -20463,11 +20463,11 @@ void ControlSetupScreenInit(uint32_t esi, uint32_t screen_handle, uint32_t scree
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = 1u;
 		text_number = 0x6D7u;
-		element_handle = MEM32(esi + 0x144u);
-		TextLabelElementSetText(element_handle, text_number, alignment, &eax, &ignored_2);
+		invert_sniper_label = ControlSetupScreen_invert_sniper_label(esi);
+		TextLabelElementSetText(invert_sniper_label, text_number, alignment, &eax, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x144u);
-		TextLabelElementSetSize(element_handle, size);
+		invert_sniper_label = ControlSetupScreen_invert_sniper_label(esi);
+		TextLabelElementSetSize(invert_sniper_label, size);
 	}
 	size_2 = 0x41900000u;
 	eax = x86_call(vcTextSetSize_entry, 0x000B4031u, 1, size_2);
@@ -20488,8 +20488,8 @@ void ControlSetupScreenInit(uint32_t esi, uint32_t screen_handle, uint32_t scree
 	left = 0u;
 	rect = g_esp;
 	ignored = x86_call(vcRectSet_entry, 0x000B406Au, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x3Cu;
-	across = MEM32(esi) * 2u + 0xD2u;
+	down = Screen_rect(esi)[1] + 0x3Cu;
+	across = Screen_rect(esi)[0] * 2u + 0xD2u;
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000B4085u, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -20497,7 +20497,7 @@ void ControlSetupScreenInit(uint32_t esi, uint32_t screen_handle, uint32_t scree
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
-	MEM32(esi + 0x130u) = eax;
+	ControlSetupScreen_vibration_values(esi)[0] = eax;
 	if (eax != 0u)
 	{
 		element = eax;
@@ -20505,14 +20505,14 @@ void ControlSetupScreenInit(uint32_t esi, uint32_t screen_handle, uint32_t scree
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		alignment = 2u;
 		text_number = 0x3AAu;
-		element_handle = MEM32(esi + 0x130u);
+		element_handle = ControlSetupScreen_vibration_values(esi)[0];
 		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x130u);
+		element_handle = ControlSetupScreen_vibration_values(esi)[0];
 		TextLabelElementSetSize(element_handle, size);
 		if ((uint32_t)VibrationKeptEdit == 0u)
 		{
-			screen = MEM32(esi + 0x130u);
+			screen = ControlSetupScreen_vibration_values(esi)[0];
 			element_2 = ebp;
 			ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &esi);
 		}
@@ -21679,18 +21679,18 @@ void ControlSetupScreen_Register(uint32_t family)
    keeping the new vibration and controls). */
 uint32_t ControlSetupScreenIsAccepted(uint32_t screen_handle)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t accepted = 0, control_setup_screen = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
 
 	eax = screen_handle;
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		eax = MEM32(eax + 0x160u);
-		return eax;
+		GameObjectFromHandle(handle, &control_setup_screen, &ignored, &ignored_2);
+		accepted = ControlSetupScreen_accepted(control_setup_screen);
+		return accepted;
 	}
-	eax = MEM32(GameObjectLastObject + 0x160u);
-	return eax;
+	accepted = ControlSetupScreen_accepted(GameObjectLastObject);
+	return accepted;
 }
 
 /* Stores enabled into VibrationKept and calls vcPadSetVibrationEnabled with VibrationOn. */
@@ -21984,7 +21984,7 @@ uint32_t MedalsScreen_Shutdown(void)
    object's fields at +0x160 and +0x164 to ScreenElementSetPosition. */
 void MedalsScreenPlaceBoxes(uint32_t screen_handle)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, object_handle = 0, point = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, medals_screen = 0, object_handle = 0, point = 0;
 	uint32_t saved_esi = 0, stack = 0;
 	double f0 = 0;
 
@@ -22071,10 +22071,10 @@ void MedalsScreenPlaceBoxes(uint32_t screen_handle)
 	f0 = (double)(int32_t)saved_esi;
 	if ((int32_t)esi < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
-	esi = stack;
+	medals_screen = stack;
 	MEMF(g_esp + 8u) = (float)f0;
 	point = g_esp;
-	object_handle = MEM32(esi + 0x160u);
+	object_handle = MedalsScreen_boxes(medals_screen)[0];
 	ScreenElementSetPosition(object_handle, point);
 	f0 = (double)(int32_t)MedalsScreenLayout_text_b_x(MedalsScreenLayoutValues_VA);
 	if (MedalsScreenLayout_text_b_x(MedalsScreenLayoutValues_VA) < 0)
@@ -22086,7 +22086,7 @@ void MedalsScreenPlaceBoxes(uint32_t screen_handle)
 		f0 = x87_round(f0 + 4.2949673e+09f);
 	MEMF(g_esp + 8u) = (float)f0;
 	point = g_esp;
-	object_handle = MEM32(esi + 0x164u);
+	object_handle = MedalsScreen_boxes(medals_screen)[1];
 	ScreenElementSetPosition(object_handle, point);
 	g_esp = g_esp + 0xCu;
 }
@@ -22117,18 +22117,18 @@ uint32_t MissionCompleteScreenGetDrawId(uint32_t award)
    field, and clears that field with vcFormatClear when the index is out of range. */
 uint32_t MedalsScreenFormatAwardText(uint32_t screen, uint32_t award_index)
 {
-	uint32_t arg2 = 0, arg3 = 0, buffer = 0, eax = 0, edx = 0, esi = 0, format = 0, format_2 = 0, ignored = 0, ignored_2 = 0, string = 0, text_number = 0;
+	uint32_t arg2 = 0, arg3 = 0, buffer = 0, eax = 0, edx = 0, format = 0, format_2 = 0, ignored = 0, ignored_2 = 0, medals_screen = 0, string = 0, text_number = 0;
 	uint32_t stack = 0, stack_10C = 0, stack_110 = 0, saved_award_index = 0;
 
 	g_esp = g_esp - 0x100u;
 	saved_award_index = award_index;
-	esi = screen;
+	medals_screen = screen;
 	eax = x86_call(vcFormatClear_entry, 0x000B5923u, 0);
-	MEM32(esi + 0x170u) = eax;
+	MedalsScreen_award_text(medals_screen) = eax;
 	eax = saved_award_index;
 	if (eax > 0x11u)
 	{
-		MEM32(esi + 0x170u) = 0u;
+		MedalsScreen_award_text(medals_screen) = 0u;
 		g_esp = g_esp + 0x100u;
 		return eax;
 	}
@@ -22150,7 +22150,7 @@ uint32_t MedalsScreenFormatAwardText(uint32_t screen, uint32_t award_index)
 		x86_call(crt_strupr, 0x000B5B43u, 1, string);
 		format = g_esp;
 		eax = x86_call(vcFormat_entry, 0x000B5B4Du, 1, format);
-		MEM32(esi + 0x170u) = eax;
+		MedalsScreen_award_text(medals_screen) = eax;
 		g_esp = g_esp + 0x100u;
 		return eax;
 	case 1:
@@ -22169,14 +22169,14 @@ uint32_t MedalsScreenFormatAwardText(uint32_t screen, uint32_t award_index)
 		x86_call(crt_strupr, 0x000B5B43u, 1, string);
 		format = g_esp;
 		eax = x86_call(vcFormat_entry, 0x000B5B4Du, 1, format);
-		MEM32(esi + 0x170u) = eax;
+		MedalsScreen_award_text(medals_screen) = eax;
 		g_esp = g_esp + 0x100u;
 		return eax;
 	case 2:
 	case 12:
 		format = TimeFormatSpaceText_VA;
 		eax = x86_call(vcFormat_entry, 0x000B5974u, 1, format);
-		MEM32(esi + 0x170u) = eax;
+		MedalsScreen_award_text(medals_screen) = eax;
 		g_esp = g_esp + 0x100u;
 		return eax;
 	case 3:
@@ -22197,7 +22197,7 @@ uint32_t MedalsScreenFormatAwardText(uint32_t screen, uint32_t award_index)
 		x86_call(crt_strupr, 0x000B5B43u, 1, string);
 		format = g_esp;
 		eax = x86_call(vcFormat_entry, 0x000B5B4Du, 1, format);
-		MEM32(esi + 0x170u) = eax;
+		MedalsScreen_award_text(medals_screen) = eax;
 		g_esp = g_esp + 0x100u;
 		return eax;
 	case 4:
@@ -22216,7 +22216,7 @@ uint32_t MedalsScreenFormatAwardText(uint32_t screen, uint32_t award_index)
 		x86_call(crt_strupr, 0x000B5B43u, 1, string);
 		format = g_esp;
 		eax = x86_call(vcFormat_entry, 0x000B5B4Du, 1, format);
-		MEM32(esi + 0x170u) = eax;
+		MedalsScreen_award_text(medals_screen) = eax;
 		g_esp = g_esp + 0x100u;
 		return eax;
 	case 5:
@@ -22235,7 +22235,7 @@ uint32_t MedalsScreenFormatAwardText(uint32_t screen, uint32_t award_index)
 		x86_call(crt_strupr, 0x000B5B43u, 1, string);
 		format = g_esp;
 		eax = x86_call(vcFormat_entry, 0x000B5B4Du, 1, format);
-		MEM32(esi + 0x170u) = eax;
+		MedalsScreen_award_text(medals_screen) = eax;
 		g_esp = g_esp + 0x100u;
 		return eax;
 	case 9:
@@ -22256,7 +22256,7 @@ uint32_t MedalsScreenFormatAwardText(uint32_t screen, uint32_t award_index)
 		x86_call(crt_strupr, 0x000B5B43u, 1, string);
 		format = g_esp;
 		eax = x86_call(vcFormat_entry, 0x000B5B4Du, 1, format);
-		MEM32(esi + 0x170u) = eax;
+		MedalsScreen_award_text(medals_screen) = eax;
 		g_esp = g_esp + 0x100u;
 		return eax;
 	case 10:
@@ -22278,7 +22278,7 @@ uint32_t MedalsScreenFormatAwardText(uint32_t screen, uint32_t award_index)
 		x86_call(crt_strupr, 0x000B5B43u, 1, string);
 		format = g_esp;
 		eax = x86_call(vcFormat_entry, 0x000B5B4Du, 1, format);
-		MEM32(esi + 0x170u) = eax;
+		MedalsScreen_award_text(medals_screen) = eax;
 		g_esp = g_esp + 0x100u;
 		return eax;
 	case 11:
@@ -22297,7 +22297,7 @@ uint32_t MedalsScreenFormatAwardText(uint32_t screen, uint32_t award_index)
 		x86_call(crt_strupr, 0x000B5B43u, 1, string);
 		format = g_esp;
 		eax = x86_call(vcFormat_entry, 0x000B5B4Du, 1, format);
-		MEM32(esi + 0x170u) = eax;
+		MedalsScreen_award_text(medals_screen) = eax;
 		g_esp = g_esp + 0x100u;
 		return eax;
 	case 13:
@@ -22319,7 +22319,7 @@ uint32_t MedalsScreenFormatAwardText(uint32_t screen, uint32_t award_index)
 		x86_call(crt_strupr, 0x000B5B43u, 1, string);
 		format = g_esp;
 		eax = x86_call(vcFormat_entry, 0x000B5B4Du, 1, format);
-		MEM32(esi + 0x170u) = eax;
+		MedalsScreen_award_text(medals_screen) = eax;
 		g_esp = g_esp + 0x100u;
 		return eax;
 	case 14:
@@ -22334,7 +22334,7 @@ uint32_t MedalsScreenFormatAwardText(uint32_t screen, uint32_t award_index)
 		x86_call(crt_strupr, 0x000B5A64u, 1, string);
 		format = g_esp;
 		eax = x86_call(vcFormat_entry, 0x000B5A6Eu, 1, format);
-		MEM32(esi + 0x170u) = eax;
+		MedalsScreen_award_text(medals_screen) = eax;
 		g_esp = g_esp + 0x100u;
 		return eax;
 	case 15:
@@ -22353,7 +22353,7 @@ uint32_t MedalsScreenFormatAwardText(uint32_t screen, uint32_t award_index)
 		x86_call(crt_strupr, 0x000B5AB4u, 1, string);
 		format = g_esp;
 		eax = x86_call(vcFormat_entry, 0x000B5ABEu, 1, format);
-		MEM32(esi + 0x170u) = eax;
+		MedalsScreen_award_text(medals_screen) = eax;
 		g_esp = g_esp + 0x100u;
 		return eax;
 	case 16:
@@ -22368,7 +22368,7 @@ uint32_t MedalsScreenFormatAwardText(uint32_t screen, uint32_t award_index)
 		x86_call(crt_strupr, 0x000B5AF3u, 1, string);
 		format = g_esp;
 		eax = x86_call(vcFormat_entry, 0x000B5AFDu, 1, format);
-		MEM32(esi + 0x170u) = eax;
+		MedalsScreen_award_text(medals_screen) = eax;
 		g_esp = g_esp + 0x100u;
 		return eax;
 	case 17:
@@ -22390,13 +22390,13 @@ uint32_t MedalsScreenFormatAwardText(uint32_t screen, uint32_t award_index)
 		x86_call(crt_strupr, 0x000B5B43u, 1, string);
 		format = g_esp;
 		eax = x86_call(vcFormat_entry, 0x000B5B4Du, 1, format);
-		MEM32(esi + 0x170u) = eax;
+		MedalsScreen_award_text(medals_screen) = eax;
 		g_esp = g_esp + 0x100u;
 		return eax;
 	case 6:
 	case 7:
 	case 8:
-		MEM32(esi + 0x170u) = 0u;
+		MedalsScreen_award_text(medals_screen) = 0u;
 		g_esp = g_esp + 0x100u;
 		return eax;
 	}
@@ -22507,11 +22507,11 @@ void MedalsScreenInit(uint32_t start, uint32_t edx, uint32_t screen_handle, uint
 	x86_rep_stos32(g_esp, 0u, 7u);
 	left = 0u;
 	rect = g_esp;
-	MEM32(esi + 0x168u) = 0u;
-	MEM32(esi + 0x170u) = 0u;
-	MEM32(esi + 0x174u) = 0u;
+	MedalsScreen_award(esi) = 0;
+	MedalsScreen_award_text(esi) = 0u;
+	MedalsScreen_award_text_id(esi) = 0;
 	MEM32(esi + 0x16Cu) = 0u;
-	MEM32(esi + 0x178u) = 0u;
+	MedalsScreen_rank(esi) = 0;
 	MEM32(g_esp + 0x10u) = 0u;
 	MEM32(g_esp + 0x14u) = screen_handle;
 	top = stack;
@@ -22527,20 +22527,20 @@ void MedalsScreenInit(uint32_t start, uint32_t edx, uint32_t screen_handle, uint
 	type = 2u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
-	MEM32(esi + 0x164u) = eax;
+	MedalsScreen_boxes(esi)[1] = eax;
 	if (eax != 0u)
 	{
 		element = eax;
 		screen = screen_handle;
 		ScreenAddElement(screen, element, &ignored, &ignored_2);
 		width = 0x43420000u;
-		object_handle = MEM32(esi + 0x164u);
+		object_handle = MedalsScreen_boxes(esi)[1];
 		ScreenElementSetWidth(object_handle, width);
 		height = 0x42200000u;
-		object_handle = MEM32(esi + 0x164u);
+		object_handle = MedalsScreen_boxes(esi)[1];
 		ScreenElementSetHeight(object_handle, height);
 		visible = ebp;
-		element_handle = MEM32(esi + 0x164u);
+		element_handle = MedalsScreen_boxes(esi)[1];
 		ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_3);
 	}
 	bottom = 0x50u;
@@ -22558,20 +22558,20 @@ void MedalsScreenInit(uint32_t start, uint32_t edx, uint32_t screen_handle, uint
 	type = 2u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
-	MEM32(esi + 0x160u) = eax;
+	MedalsScreen_boxes(esi)[0] = eax;
 	if (eax != ebp)
 	{
 		element = eax;
 		screen = screen_handle;
 		ScreenAddElement(screen, element, &ignored, &ignored_2);
 		width = 0x433E0000u;
-		object_handle = MEM32(esi + 0x160u);
+		object_handle = MedalsScreen_boxes(esi)[0];
 		ScreenElementSetWidth(object_handle, width);
 		height = 0x42A00000u;
-		object_handle = MEM32(esi + 0x160u);
+		object_handle = MedalsScreen_boxes(esi)[0];
 		ScreenElementSetHeight(object_handle, height);
 		visible = ebp;
-		element_handle = MEM32(esi + 0x160u);
+		element_handle = MedalsScreen_boxes(esi)[0];
 		ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_3);
 	}
 	screen_handle_2 = screen_handle;
@@ -22989,7 +22989,7 @@ void AwardsScreenBuildAwardList(uint32_t arg0)
 void AwardsScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t arg1)
 {
 	uint8_t kind = 0;
-	uint32_t across = 0, arg0 = 0, award_index = 0, border_a = 0, border_b = 0, border_c = 0, border_d = 0, bottom = 0, clear_length = 0, count = 0, down = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, family = 0, from = 0, height = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, index = 0, left = 0, list = 0, manager = 0, number = 0, object_handle = 0, place = 0, position = 0, rect = 0, right = 0, right_2 = 0, screen = 0, screen_handle = 0, shown = 0, start = 0, start_data = 0, start_data_size = 0, text = 0, text_kind = 0, text_size = 0, texts = 0, to = 0, top = 0, type = 0, width = 0;
+	uint32_t across = 0, arg0 = 0, award_index = 0, border_a = 0, border_b = 0, border_c = 0, border_d = 0, bottom = 0, clear_length = 0, count = 0, down = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, family = 0, from = 0, height = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, index = 0, left = 0, list = 0, manager = 0, number = 0, object_handle = 0, place = 0, port = 0, port_2 = 0, position = 0, rect = 0, right = 0, right_2 = 0, screen = 0, screen_handle = 0, shown = 0, start = 0, start_data = 0, start_data_size = 0, text = 0, text_kind = 0, text_size = 0, texts = 0, to = 0, top = 0, type = 0, width = 0;
 	uint32_t stack = 0, stack_7C = 0, stack_8C = 0, saved_arg1 = 0;
 
 	g_esp = g_esp - 0x5Cu;
@@ -22998,17 +22998,17 @@ void AwardsScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t arg1)
 	start = eax;
 	screen = ecx;
 	ScreenInitialize(edx, screen, start);
-	ebp = MEM32(esi);
-	ebx = MEM32(esi + 4u);
+	ebp = Screen_rect(esi)[0];
+	ebx = Screen_rect(esi)[1];
 	stack_7C = 0u;
 	x86_rep_stos32(g_esp + 0x1Cu, 0u, 7u);
 	left = 0u;
 	rect = g_esp + 0x1Cu;
 	MEM32(esi + 0x13Cu) = 0u;
-	MEM32(esi + 0x140u) = 0u;
+	AwardsScreen_done(esi) = 0u;
 	MEM32(esi + 0x134u) = 0u;
 	MEM32(esi + 0x138u) = 0u;
-	MEM32(esi + 0x124u) = 0u;
+	AwardsScreen_selected(esi) = 0;
 	MEM32(g_esp + 0x2Cu) = 0xFu;
 	MEM32(g_esp + 0x30u) = saved_arg1;
 	top = stack_7C;
@@ -23020,12 +23020,12 @@ void AwardsScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t arg1)
 	rect = g_esp + 0x1Cu;
 	ignored = x86_call(vcRectOffset_entry, 0x000B6497u, 3, rect, across, down);
 	x86_rep_stos32(g_esp + 0x38u, 0u, 9u);
-	ecx = MEM32(esi + 0x18u);
+	port = Screen_port(esi);
 	from = esi;
 	to = g_esp + 0x38u;
 	MEM32(g_esp + 0x2Cu) = 0u;
 	MEM32(g_esp + 0x54u) = saved_arg1;
-	MEM32(g_esp + 0x50u) = ecx;
+	MEM32(g_esp + 0x50u) = port;
 	x86_call(vcRectCopy_entry, 0x000B64CFu, 2, to, from);
 	ignored = g_eax;
 	ignored_2 = g_edx;
@@ -23034,7 +23034,7 @@ void AwardsScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t arg1)
 	type = 0x1Eu;
 	family = 0xDu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x128u) = eax_2;
+	AwardsScreen_medals(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		award_index = 0u;
@@ -23075,9 +23075,9 @@ void AwardsScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t arg1)
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
 	shown = 0u;
 	screen_handle = eax_2;
-	MEM32(esi + 0x130u) = eax_2;
+	AwardsScreen_chapter_switch(esi) = eax_2;
 	ChapterSwitchScreenSetButtonsShown(screen_handle, shown);
-	edx_2 = MEM32(esi + 0x18u);
+	port_2 = Screen_port(esi);
 	stack_8C = 0u;
 	edi = g_esp + 0x38u;
 	x86_rep_stos32(edi, 0u, 9u);
@@ -23086,7 +23086,7 @@ void AwardsScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t arg1)
 	MEM32(g_esp + 0x4Cu) = 0xFu;
 	MEM32(g_esp + 0x54u) = saved_arg1;
 	MEM32(g_esp + 0x58u) = 0x45u;
-	MEM32(g_esp + 0x50u) = edx_2;
+	MEM32(g_esp + 0x50u) = port_2;
 	top = stack_8C;
 	right_2 = 0x162u;
 	bottom = 0x11Eu;
@@ -23101,7 +23101,7 @@ void AwardsScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t arg1)
 	type = 0x11u;
 	family = 0xDu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x12Cu) = eax_2;
+	AwardsScreen_list(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		text_kind = 2u;
@@ -23385,14 +23385,14 @@ uint32_t InputRepeatAdvance(uint32_t screen, uint32_t time)
 void CreditsScreenInitElements(uint32_t eax, uint32_t edx, uint32_t arg0, uint32_t screen_handle, uint32_t screen_start, uint32_t time)
 {
 	uint8_t eax_3 = 0, ebx_2 = 0, ecx_2 = 0, edx_2 = 0;
-	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx_3 = 0, esi = 0, from = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, manager = 0, number = 0, screen = 0, start = 0, to = 0;
+	uint32_t credits_screen = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx_3 = 0, esi = 0, from = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, manager = 0, number = 0, screen = 0, start = 0, to = 0;
 	uint32_t saved_time = 0, saved_screen_start = 0, saved_screen_handle = 0, saved_arg0 = 0;
 
 	saved_arg0 = arg0;
 	saved_screen_handle = screen_handle;
 	saved_screen_start = screen_start;
 	saved_time = time;
-	esi = eax;
+	credits_screen = eax;
 	eax_2 = StringTableGet();
 	ebp = eax_2;
 	start = saved_screen_start;
@@ -23400,16 +23400,16 @@ void CreditsScreenInitElements(uint32_t eax, uint32_t edx, uint32_t arg0, uint32
 	ScreenInitialize(edx, screen, start);
 	RdfTpTestTextIconSetup();
 	from = vcScreenRect_VA;
-	to = esi + 0x130u;
+	to = credits_screen + 0x130u;
 	x86_call(vcRectCopy_entry, 0x000B6A12u, 2, to, from);
 	ignored = g_eax;
 	ignored_2 = g_edx;
-	ecx = MEM32(esi + 0x134u) + x87_ftol((double)vcSprite_height(CreditsScreenGUIHeadingsCreditsSprite_VA));
-	ebx = MEM32(esi + 0x13Cu) - 3u;
-	MEM32(esi + 0x124u) = 0u - ebx;
-	MEM32(esi + 0x134u) = ecx;
-	MEM32(esi + 0x13Cu) = ebx;
-	MEM32(esi + 0x128u) = saved_time;
+	ecx = CreditsScreen_rect(credits_screen)[1] + x87_ftol((double)vcSprite_height(CreditsScreenGUIHeadingsCreditsSprite_VA));
+	ebx = CreditsScreen_rect(credits_screen)[3] - 3u;
+	CreditsScreen_scroll(credits_screen) = 0u - ebx;
+	CreditsScreen_rect(credits_screen)[1] = ecx;
+	CreditsScreen_rect(credits_screen)[3] = ebx;
+	CreditsScreen_scroll_time(credits_screen) = saved_time;
 	InputRepeatStateClear();
 	edi = CreditsLineCount;
 	eax_2 = edi << 8;
@@ -24940,17 +24940,17 @@ void CreditsScreenInitElements(uint32_t eax, uint32_t edx, uint32_t arg0, uint32
 void CreditsScreenDrawCredits(uint32_t ebx, uint32_t esi, uint32_t edi, uint32_t screen_handle, uint32_t screen)
 {
 	uint8_t ebx_3 = 0;
-	uint32_t across = 0, arg1 = 0, color = 0, down = 0, eax = 0, ebp = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, element = 0, esi_2 = 0, flags = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, indent_bits = 0, rect = 0, screen_2 = 0, size = 0, text = 0, x = 0, y = 0;
+	uint32_t across = 0, arg1 = 0, color = 0, credits_screen = 0, down = 0, eax = 0, ebp = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, element = 0, esi_2 = 0, flags = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, indent_bits = 0, rect = 0, screen_2 = 0, scroll = 0, size = 0, text = 0, x = 0, y = 0;
 	uint32_t stack = 0, saved_eax = 0, stack_1C = 0, stack_20 = 0, saved_ebx = 0, saved_esi = 0, saved_edi = 0, stack_1FFFF8 = 0, saved_screen_handle = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0x10u;
 	saved_screen_handle = screen_handle;
 	stack_1FFFF8 = screen;
-	ecx = stack_1FFFF8;
-	edx = MEM32(ecx + 0x138u);
-	ebp = MEM32(ecx + 0x13Cu);
-	MEM32(g_esp) = MEM32(ecx + 0x130u);
+	credits_screen = stack_1FFFF8;
+	edx = CreditsScreen_rect(credits_screen)[2];
+	ebp = CreditsScreen_rect(credits_screen)[3];
+	MEM32(g_esp) = CreditsScreen_rect(credits_screen)[0];
 	MEM32(g_esp + 8u) = edx;
 	eax = 0u;
 	ebp -= 0x30u;
@@ -24979,9 +24979,9 @@ void CreditsScreenDrawCredits(uint32_t ebx, uint32_t esi, uint32_t edi, uint32_t
 	edi_2 = CreditsLines_VA;
 	for (;;)
 	{
-		edx = MEM32(ecx + 0x124u);
-		ecx = MEM32(ecx + 0x134u);
-		eax -= edx;
+		scroll = CreditsScreen_scroll(credits_screen);
+		ecx = CreditsScreen_rect(credits_screen)[1];
+		eax -= scroll;
 		edx = eax;
 		MEM32(g_esp + 4u) = edx;
 		eax += 0x1Eu;
@@ -25090,7 +25090,7 @@ void CreditsScreenDrawCredits(uint32_t ebx, uint32_t esi, uint32_t edi, uint32_t
 		saved_eax = eax;
 		if (CreditsLineCount <= (int32_t)ecx)
 			break;
-		ecx = stack_1FFFF8;
+		credits_screen = stack_1FFFF8;
 	}
 	edi = saved_edi;
 	esi = saved_esi;
@@ -25329,17 +25329,17 @@ void VideoModeDialogScreenCreate(uint32_t start, uint32_t edx, uint32_t esi, uin
 	x86_rep_stos32(g_esp, 0u, 7u);
 	left = 0u;
 	rect = g_esp;
-	MEM32(esi + 0x138u) = 0u;
+	VideoModeDialogScreen_closed(esi) = 0u;
 	MEM32(g_esp + 0x10u) = 0u;
 	MEM32(g_esp + 0x14u) = ebx;
 	top = stack_3C;
 	right = 0x168u;
 	bottom = 0x96u;
 	ignored = x86_call(vcRectSet_entry, 0x000B8424u, 5, rect, left, top, right, bottom);
-	eax = MEM32(esi);
-	ebx = ((int32_t)(MEM32(esi + 8u) - eax - 0x168u) >> 1) + eax;
-	eax = MEM32(esi + 4u);
-	ebp = ((int32_t)(MEM32(esi + 0xCu) - eax - 0x96u) >> 1) + eax;
+	eax = Screen_rect(esi)[0];
+	ebx = ((int32_t)(Screen_rect(esi)[2] - eax - 0x168u) >> 1) + eax;
+	eax = Screen_rect(esi)[1];
+	ebp = ((int32_t)(Screen_rect(esi)[3] - eax - 0x96u) >> 1) + eax;
 	down = ebp;
 	across = ebx;
 	rect = g_esp;
@@ -25384,7 +25384,7 @@ void VideoModeDialogScreenCreate(uint32_t start, uint32_t edx, uint32_t esi, uin
 	ebx = eax;
 	text_number = 0x4A0u;
 	element_handle = ebx;
-	MEM32(esi + 0x124u) = ebx;
+	VideoModeDialogScreen_prompt_label(esi) = ebx;
 	TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
 	size = 0x41400000u;
 	element_handle = ebx;
@@ -25402,7 +25402,7 @@ void VideoModeDialogScreenCreate(uint32_t start, uint32_t edx, uint32_t esi, uin
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
 	ebx = eax;
-	MEM32(esi + 0x128u) = ebx;
+	VideoModeDialogScreen_mode_label(esi) = ebx;
 	eax = vcVideoMode;
 	if (eax == 0u)
 	{
@@ -25441,7 +25441,7 @@ void VideoModeDialogScreenCreate(uint32_t start, uint32_t edx, uint32_t esi, uin
 	ebx = eax;
 	text_number = 0x499u;
 	element_handle = ebx;
-	MEM32(esi + 0x12Cu) = ebx;
+	VideoModeDialogScreen_first_choice(esi) = ebx;
 	TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
 	size = 0x41800000u;
 	element_handle = ebx;
@@ -25462,7 +25462,7 @@ void VideoModeDialogScreenCreate(uint32_t start, uint32_t edx, uint32_t esi, uin
 	ebx = eax;
 	text_number = 0x49Bu;
 	element_handle = ebx;
-	MEM32(esi + 0x130u) = ebx;
+	VideoModeDialogScreen_second_choice(esi) = ebx;
 	TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
 	size = 0x41800000u;
 	element_handle = ebx;
@@ -25471,10 +25471,10 @@ void VideoModeDialogScreenCreate(uint32_t start, uint32_t edx, uint32_t esi, uin
 	screen_2 = edi;
 	ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 	if ((uint32_t)vcVideoMode != 0u)
-		MEM32(esi + 0x134u) = 3u;
+		VideoModeDialogScreen_selection(esi) = 3;
 	else
-		MEM32(esi + 0x134u) = 2u;
-	screen = MEM32(esi + MEM32(esi + 0x134u) * 4u + 0x124u);
+		VideoModeDialogScreen_selection(esi) = 2;
+	screen = MEM32(esi + VideoModeDialogScreen_selection(esi) * 4u + 0x124u);
 	element_2 = edi;
 	ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &esi);
 	g_esp = g_esp + 0x1Cu;
@@ -26276,25 +26276,25 @@ uint32_t ScreenGetOpenedFlag(uint32_t screen)
 /* Whether a pad's right trigger was pressed this frame (ChapterSwitchScreen +0x13C). */
 uint32_t ChapterSwitchScreenGetRightTrigger(uint32_t screen)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t chapter_switch_screen = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0, right_trigger = 0;
 
 	eax = screen;
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		eax = MEM32(eax + 0x13Cu);
-		return eax;
+		GameObjectFromHandle(handle, &chapter_switch_screen, &ignored, &ignored_2);
+		right_trigger = ChapterSwitchScreen_right_trigger(chapter_switch_screen);
+		return right_trigger;
 	}
-	eax = MEM32(GameObjectLastObject + 0x13Cu);
-	return eax;
+	right_trigger = ChapterSwitchScreen_right_trigger(GameObjectLastObject);
+	return right_trigger;
 }
 
 /* Resolves the handle with GameObjectFromHandle and, when the object's +0x148 text element exists, sets
    its text id with TextLabelElementSetText and refreshes it with ScreenElementRefreshTextLength. */
 void ChapterSwitchScreenSetLabelText(uint32_t object_handle, uint32_t text_id, uint32_t clear_length)
 {
-	uint32_t alignment = 0, clear_length_2 = 0, eax = 0, element_handle = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, text_number = 0;
+	uint32_t alignment = 0, chapter_switch_screen = 0, clear_length_2 = 0, eax = 0, element_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, scroll_label = 0, scroll_label_2 = 0, text_number = 0;
 	uint32_t saved_clear_length = 0, saved_text_id = 0;
 
 	saved_text_id = text_id;
@@ -26304,20 +26304,20 @@ void ChapterSwitchScreenSetLabelText(uint32_t object_handle, uint32_t text_id, u
 	{
 		handle = eax;
 		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		esi = eax;
+		chapter_switch_screen = eax;
 	}
 	else
-		esi = GameObjectLastObject;
-	eax = MEM32(esi + 0x148u);
-	if (eax != 0u)
+		chapter_switch_screen = GameObjectLastObject;
+	scroll_label = ChapterSwitchScreen_scroll_label(chapter_switch_screen);
+	if (scroll_label != 0u)
 	{
 		alignment = 0x10u;
 		text_number = saved_text_id;
-		element_handle = eax;
+		element_handle = scroll_label;
 		TextLabelElementSetText(element_handle, text_number, alignment, &ignored_3, &ignored);
 		clear_length_2 = saved_clear_length;
-		element_handle = MEM32(esi + 0x148u);
-		ScreenElementRefreshTextLength(element_handle, clear_length_2, &ignored_3, &ignored_4);
+		scroll_label_2 = ChapterSwitchScreen_scroll_label(chapter_switch_screen);
+		ScreenElementRefreshTextLength(scroll_label_2, clear_length_2, &ignored_3, &ignored_4);
 	}
 }
 
@@ -26325,7 +26325,7 @@ void ChapterSwitchScreenSetLabelText(uint32_t object_handle, uint32_t text_id, u
    its string with TextLabelElementSetString and refreshes it with ScreenElementRefreshTextLength. */
 void ChapterSwitchScreenSetLabelString(uint32_t object_handle, uint32_t text, uint32_t clear_length)
 {
-	uint32_t alignment = 0, clear_length_2 = 0, eax = 0, element_handle = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0;
+	uint32_t alignment = 0, chapter_switch_screen = 0, clear_length_2 = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, scroll_label = 0, scroll_label_2 = 0;
 	uint32_t saved_clear_length = 0, saved_text = 0;
 
 	saved_text = text;
@@ -26335,20 +26335,20 @@ void ChapterSwitchScreenSetLabelString(uint32_t object_handle, uint32_t text, ui
 	{
 		handle = eax;
 		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		esi = eax;
+		chapter_switch_screen = eax;
 	}
 	else
-		esi = GameObjectLastObject;
-	eax = MEM32(esi + 0x148u);
-	if (eax != 0u)
+		chapter_switch_screen = GameObjectLastObject;
+	scroll_label = ChapterSwitchScreen_scroll_label(chapter_switch_screen);
+	if (scroll_label != 0u)
 	{
 		alignment = 0x10u;
 		text = saved_text;
-		object_handle = eax;
+		object_handle = scroll_label;
 		TextLabelElementSetString(object_handle, text, alignment);
 		clear_length_2 = saved_clear_length;
-		element_handle = MEM32(esi + 0x148u);
-		ScreenElementRefreshTextLength(element_handle, clear_length_2, &ignored_3, &ignored_4);
+		scroll_label_2 = ChapterSwitchScreen_scroll_label(chapter_switch_screen);
+		ScreenElementRefreshTextLength(scroll_label_2, clear_length_2, &ignored_3, &ignored_4);
 	}
 }
 
@@ -26357,7 +26357,7 @@ void ChapterSwitchScreenSetLabelString(uint32_t object_handle, uint32_t text, ui
    with the arrows (1 when the chapter's level is open, else 0), AwardsScreenInit starts it at 0. */
 void ChapterSwitchScreenSetButtonsShown(uint32_t screen_handle, uint32_t shown)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t chapter_switch_screen = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_shown = 0;
 
 	saved_shown = shown;
@@ -26365,11 +26365,11 @@ void ChapterSwitchScreenSetButtonsShown(uint32_t screen_handle, uint32_t shown)
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		MEM32(eax + 0x134u) = saved_shown;
+		GameObjectFromHandle(handle, &chapter_switch_screen, &ignored, &ignored_2);
+		ChapterSwitchScreen_buttons_shown(chapter_switch_screen) = saved_shown;
 		return;
 	}
-	MEM32(GameObjectLastObject + 0x134u) = shown;
+	ChapterSwitchScreen_buttons_shown(GameObjectLastObject) = shown;
 }
 
 /* Sets the words at +0x124 and +0x128 of a ChapterSwitchScreen: whether its left and its right scroll
@@ -26377,7 +26377,7 @@ void ChapterSwitchScreenSetButtonsShown(uint32_t screen_handle, uint32_t shown)
    chapter's level is open, AwardsScreenInit gives both 0. */
 void ChapterSwitchScreenSetScrollArrows(uint32_t screen_handle, uint32_t left, uint32_t right)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t chapter_switch_screen = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_right = 0, saved_left = 0;
 
 	saved_left = left;
@@ -26386,12 +26386,12 @@ void ChapterSwitchScreenSetScrollArrows(uint32_t screen_handle, uint32_t left, u
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(handle, &chapter_switch_screen, &ignored, &ignored_2);
 	}
 	else
-		eax = GameObjectLastObject;
-	MEM32(eax + 0x124u) = saved_left;
-	MEM32(eax + 0x128u) = saved_right;
+		chapter_switch_screen = GameObjectLastObject;
+	ChapterSwitchScreen_left_arrow(chapter_switch_screen) = saved_left;
+	ChapterSwitchScreen_right_arrow(chapter_switch_screen) = saved_right;
 }
 
 /* Builds a UI screen's child game objects: it reads a StringTableGet text, lays out
@@ -26402,7 +26402,7 @@ void ScreenCreateWidgets(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t scre
 {
 	uint32_t zero = 0;
 	uint8_t kind = 0;
-	uint32_t across = 0, alignment = 0, bottom = 0, count = 0, down = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, element = 0, element_handle = 0, enabled = 0, family = 0, from = 0, height = 0, height_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, index = 0, left = 0, list = 0, object_handle = 0, place = 0, position = 0, rect = 0, right = 0, row_count = 0, screen = 0, size = 0, start = 0, start_data = 0, start_data_size = 0, text_kind = 0, text_number = 0, text_size = 0, text_size_2 = 0, texts = 0, to = 0, top = 0, type = 0, width = 0;
+	uint32_t across = 0, alignment = 0, bottom = 0, count = 0, down = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, ecx_2 = 0, edi = 0, edx_2 = 0, element = 0, element_handle = 0, enabled = 0, family = 0, from = 0, height = 0, height_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, index = 0, left = 0, list = 0, object_handle = 0, place = 0, player_label = 0, port = 0, port_2 = 0, position = 0, rect = 0, right = 0, row_count = 0, screen = 0, screen_start_2 = 0, screen_start_3 = 0, size = 0, start = 0, start_data = 0, start_data_size = 0, text_kind = 0, text_number = 0, text_size = 0, text_size_2 = 0, texts = 0, title = 0, to = 0, top = 0, type = 0, width = 0;
 	uint32_t stack = 0, stack_54 = 0, stack_64 = 0, stack_68 = 0, stack_6C = 0, stack_70 = 0, stack_74 = 0, stack_1FFFFC = 0;
 	uint32_t t1 = 0;
 	double f0 = 0;
@@ -26411,31 +26411,31 @@ void ScreenCreateWidgets(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t scre
 	stack_1FFFFC = screen_start;
 	ebx = eax;
 	StringTableGet();
-	edi = stack_1FFFFC;
-	start = edi;
+	screen_start_3 = stack_1FFFFC;
+	start = screen_start_3;
 	screen = ebx;
 	ScreenInitialize(edx, screen, start);
-	eax_2 = MEM32(esi);
-	stack_54 = MEM32(esi + 8u) - eax_2;
+	eax_2 = Screen_rect(esi)[0];
+	stack_54 = Screen_rect(esi)[2] - eax_2;
 	stack = eax_2;
 	ebp = 0u;
 	stack = x87_ftol(x87_round(x87_round((double)(int32_t)stack_54 * 0.5) + (double)(int32_t)stack));
-	MEM32(esi + 0x154u) = 4u;
-	MEM32(esi + 0x158u) = 0u;
+	SettingsScreen_state(esi) = 4;
+	SettingsScreen_closed(esi) = 0u;
 	MEM32(esi + 0x15Cu) = 0u;
-	MEM32(esi + 0x160u) = 0u;
-	zero = MEM32(edi + 0x20u) - 1u == 0u;
+	SettingsScreen_list_ready(esi) = 0u;
+	zero = ScreenStart_own(screen_start_3) - 1u == 0u;
 	eax_2 = zero;
-	MEM32(esi + 0x164u) = eax_2;
+	SettingsScreen_versus_pause(esi) = eax_2;
 	if (eax_2 != 0u)
 	{
 		enabled = ebp;
 		vcPadSetVibrationEnabled(enabled, &ignored, &ignored_2, &ignored_3);
 	}
-	edx_2 = MEM32(esi + 0xCu);
+	edx_2 = Screen_rect(esi)[3];
 	x86_rep_stos32(g_esp + 0xCu, 0u, 7u);
-	bottom = edx_2 - MEM32(esi + 4u) - 0x90u;
-	right = MEM32(esi + 8u) - MEM32(esi) - 0x14u;
+	bottom = edx_2 - Screen_rect(esi)[1] - 0x90u;
+	right = (uint32_t)Screen_rect(esi)[2] - Screen_rect(esi)[0] - 0x14u;
 	top = ebp;
 	left = ebp;
 	rect = g_esp + 0xCu;
@@ -26443,8 +26443,8 @@ void ScreenCreateWidgets(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t scre
 	MEM32(g_esp + 0x20u) = ebx;
 	MEM32(g_esp + 0x1Cu) = ebp;
 	ignored = x86_call(vcRectSet_entry, 0x000B984Cu, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x48u;
-	across = MEM32(esi) + 0xAu;
+	down = Screen_rect(esi)[1] + 0x48u;
+	across = Screen_rect(esi)[0] + 0xAu;
 	rect = g_esp + 0xCu;
 	ignored = x86_call(vcRectOffset_entry, 0x000B9863u, 3, rect, across, down);
 	from = g_esp + 0xCu;
@@ -26457,22 +26457,22 @@ void ScreenCreateWidgets(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t scre
 	type = 2u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x124u) = eax_2;
+	SettingsScreen_backdrop(esi) = eax_2;
 	if (eax_2 != ebp)
 	{
 		element_handle = eax_2;
 		ScrolledTextElementSetOpen(element_handle);
 	}
 	bottom = 0x14u;
-	right = MEM32(esi + 8u) - MEM32(esi) - 0x14u;
+	right = (uint32_t)Screen_rect(esi)[2] - Screen_rect(esi)[0] - 0x14u;
 	top = ebp;
 	left = ebp;
 	rect = g_esp + 0xCu;
 	MEM32(g_esp + 0x1Cu) = ebp;
 	MEM32(g_esp + 0x24u) = 1u;
 	ignored = x86_call(vcRectSet_entry, 0x000B98BFu, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x66u;
-	across = MEM32(esi) + 0xAu;
+	down = Screen_rect(esi)[1] + 0x66u;
+	across = Screen_rect(esi)[0] + 0xAu;
 	rect = g_esp + 0xCu;
 	ignored = x86_call(vcRectOffset_entry, 0x000B98D6u, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -26480,7 +26480,7 @@ void ScreenCreateWidgets(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t scre
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x138u) = eax_2;
+	SettingsScreen_title(esi) = eax_2;
 	if (eax_2 != ebp)
 	{
 		element = eax_2;
@@ -26488,13 +26488,13 @@ void ScreenCreateWidgets(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t scre
 		ScreenAddElement(screen, element, &ignored, &ignored_2);
 		alignment = 1u;
 		text_number = 0x3A2u;
-		element_handle = MEM32(esi + 0x138u);
-		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
+		title = SettingsScreen_title(esi);
+		TextLabelElementSetText(title, text_number, alignment, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x138u);
-		TextLabelElementSetSize(element_handle, size);
+		title = SettingsScreen_title(esi);
+		TextLabelElementSetSize(title, size);
 	}
-	if ((int32_t)ebp <= (int32_t)MEM32(esi + 0x18u))
+	if ((int32_t)ebp <= Screen_port(esi))
 	{
 		eax_2 = Players(1);
 		if (eax_2 != ebp)
@@ -26502,17 +26502,17 @@ void ScreenCreateWidgets(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t scre
 			object_handle = eax_2;
 			edi = 0x6EBu;
 			PlayerGetPad(object_handle, &eax_2, &ignored_2);
-			if (eax_2 == MEM32(esi + 0x18u))
+			if (eax_2 == (uint32_t)Screen_port(esi))
 				edi = 0x6ECu;
 			bottom = 0x14u;
-			right = MEM32(esi + 8u) - MEM32(esi) - 0x14u;
+			right = (uint32_t)Screen_rect(esi)[2] - Screen_rect(esi)[0] - 0x14u;
 			top = ebp;
 			left = ebp;
 			rect = g_esp + 0xCu;
 			MEM32(g_esp + 0x24u) = 1u;
 			ignored = x86_call(vcRectSet_entry, 0x000B9974u, 5, rect, left, top, right, bottom);
-			down = MEM32(esi + 4u) + 0x66u;
-			across = MEM32(esi) + 0xAu;
+			down = Screen_rect(esi)[1] + 0x66u;
+			across = Screen_rect(esi)[0] + 0xAu;
 			rect = g_esp + 0xCu;
 			ignored = x86_call(vcRectOffset_entry, 0x000B998Bu, 3, rect, across, down);
 			start_data_size = 0x1Cu;
@@ -26520,7 +26520,7 @@ void ScreenCreateWidgets(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t scre
 			type = 1u;
 			family = 0xCu;
 			GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-			MEM32(esi + 0x13Cu) = eax_2;
+			SettingsScreen_player_label(esi) = eax_2;
 			if (eax_2 != ebp)
 			{
 				element = eax_2;
@@ -26528,28 +26528,28 @@ void ScreenCreateWidgets(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t scre
 				ScreenAddElement(screen, element, &ignored, &ignored_2);
 				alignment = 4u;
 				text_number = edi;
-				element_handle = MEM32(esi + 0x13Cu);
-				TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
+				player_label = SettingsScreen_player_label(esi);
+				TextLabelElementSetText(player_label, text_number, alignment, &ignored, &ignored_2);
 				size = 0x41900000u;
-				element_handle = MEM32(esi + 0x13Cu);
-				TextLabelElementSetSize(element_handle, size);
+				player_label = SettingsScreen_player_label(esi);
+				TextLabelElementSetSize(player_label, size);
 			}
 		}
 	}
-	edx_2 = MEM32(esi + 0x18u);
+	port = Screen_port(esi);
 	x86_rep_stos32(g_esp + 0x28u, 0u, 9u);
 	text_size = 0x12u;
 	row_count = 4u;
-	height = MEM32(esi + 0xCu) - MEM32(esi + 4u) - 0x90u;
+	height = (uint32_t)Screen_rect(esi)[3] - Screen_rect(esi)[1] - 0x90u;
 	MEM32(g_esp + 0x44u) = ebx;
-	MEM32(g_esp + 0x40u) = edx_2;
+	MEM32(g_esp + 0x40u) = port;
 	eax_2 = MenuListRowSpacing(height, row_count, text_size);
-	ecx = MEM32(esi + 0x18u);
+	port_2 = Screen_port(esi);
 	from = esi;
 	to = g_esp + 0x28u;
 	MEM32(g_esp + 0x48u) = eax_2;
 	MEM32(g_esp + 0x44u) = ebx;
-	MEM32(g_esp + 0x40u) = ecx;
+	MEM32(g_esp + 0x40u) = port_2;
 	x86_call(vcRectCopy_entry, 0x000B9A1Du, 2, to, from);
 	ignored = g_eax;
 	ignored_3 = g_edx;
@@ -26559,33 +26559,33 @@ void ScreenCreateWidgets(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t scre
 	family = 0xDu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
 	edi = eax_2;
-	MEM32(esi + 0x150u) = edi;
+	SettingsScreen_list(esi) = edi;
 	if (edi != ebp)
 	{
-		eax_2 = MEM32(esi + 4u);
-		ebx = stack_1FFFFC;
-		edx_2 = MEM32(esi + 0xCu);
+		eax_2 = Screen_rect(esi)[1];
+		screen_start_2 = stack_1FFFFC;
+		edx_2 = Screen_rect(esi)[3];
 		MEMF(g_esp) = (float)(double)(int32_t)stack;
 		stack = eax_2 + 0x48u;
-		ecx = MEM32(ebx + 0x20u);
+		ecx = ScreenStart_own(screen_start_2);
 		edx_2 -= eax_2;
-		eax_2 = MEM32(esi + 8u);
+		eax_2 = Screen_rect(esi)[2];
 		stack_64 = ebp;
 		MEMF(g_esp + 8u) = (float)(double)(int32_t)stack;
 		t1 = ecx;
-		ecx = MEM32(esi);
+		ecx_2 = Screen_rect(esi)[0];
 		MEM32(g_esp + 4u) = 0u;
 		stack_68 = 0x12u;
 		if (t1 == 2u)
 		{
 			edx_2 -= 0xC6u;
-			stack_1FFFFC = eax_2 - ecx - 0x14u;
+			stack_1FFFFC = eax_2 - ecx_2 - 0x14u;
 			f0 = (double)(int32_t)stack_1FFFFC;
 		}
 		else
 		{
 			edx_2 -= 0x90u;
-			stack_1FFFFC = eax_2 - ecx - 0x14u;
+			stack_1FFFFC = eax_2 - ecx_2 - 0x14u;
 			f0 = (double)(int32_t)stack_1FFFFC;
 		}
 		height_2 = edx_2;
@@ -26595,11 +26595,11 @@ void ScreenCreateWidgets(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t scre
 		list = edi;
 		text_size_2 = stack_68;
 		text_kind = stack_64;
-		MenuListScreenSetBounds(list, position, place, width, height_2, text_size_2, text_kind, &ebx, &ebp, &esi, &edi);
+		MenuListScreenSetBounds(list, position, place, width, height_2, text_size_2, text_kind, &screen_start_2, &ebp, &esi, &edi);
 		stack_68 = 2u;
 		if (MEM32(esi + 0x164u) == ebp)
 		{
-			if (MEM32(ebx + 0x20u) != 2u)
+			if (MEM32(screen_start_2 + 0x20u) != 2u)
 			{
 				stack_6C = 4u;
 				stack_70 = SettingsMenuTexts_VA;
@@ -27250,36 +27250,36 @@ void SettingsScreen_Register(uint32_t family)
    options and the pause menus close it. */
 uint32_t SettingsScreenIsClosed(uint32_t screen)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t closed = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0, settings_screen = 0;
 
 	eax = screen;
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		eax = MEM32(eax + 0x158u);
-		return eax;
+		GameObjectFromHandle(handle, &settings_screen, &ignored, &ignored_2);
+		closed = SettingsScreen_closed(settings_screen);
+		return closed;
 	}
-	eax = MEM32(GameObjectLastObject + 0x158u);
-	return eax;
+	closed = SettingsScreen_closed(GameObjectLastObject);
+	return closed;
 }
 
 /* Whether the control setup screen (+0x15C) was left with B or Back (ControlSetupScreenReadPad sets it,
    after putting the old vibration and controls back). */
 uint32_t ControlSetupScreenIsCancelled(uint32_t screen_handle)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t cancelled = 0, control_setup_screen = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
 
 	eax = screen_handle;
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		eax = MEM32(eax + 0x15Cu);
-		return eax;
+		GameObjectFromHandle(handle, &control_setup_screen, &ignored, &ignored_2);
+		cancelled = ControlSetupScreen_cancelled(control_setup_screen);
+		return cancelled;
 	}
-	eax = MEM32(GameObjectLastObject + 0x15Cu);
-	return eax;
+	cancelled = ControlSetupScreen_cancelled(GameObjectLastObject);
+	return cancelled;
 }
 
 /* Builds a rect sized to the width of string 0x393, creates a game object of kind 0x0C, stores it in the
@@ -28429,7 +28429,7 @@ void ControllerScreen_Register(uint32_t family)
    element's +0x54): the pause menu turns it on when it opens the diagram over the game. */
 void ControllerScreenSetBackdropShown(uint32_t screen_handle, uint32_t shown)
 {
-	uint32_t background = 0, eax = 0, element_handle = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t background = 0, box = 0, controller_screen = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_shown = 0;
 
 	saved_shown = shown;
@@ -28437,14 +28437,14 @@ void ControllerScreenSetBackdropShown(uint32_t screen_handle, uint32_t shown)
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		element_handle = MEM32(eax + 0x128u);
+		GameObjectFromHandle(handle, &controller_screen, &ignored, &ignored_2);
+		box = ControllerScreen_box(controller_screen);
 		background = saved_shown;
-		ScrolledTextElementSetBackground(element_handle, background);
+		ScrolledTextElementSetBackground(box, background);
 		return;
 	}
-	element_handle = MEM32(GameObjectLastObject + 0x128u);
-	ScrolledTextElementSetBackground(element_handle, shown);
+	box = ControllerScreen_box(GameObjectLastObject);
+	ScrolledTextElementSetBackground(box, shown);
 }
 
 /* Shows the string chosen from the 0x124 object's state (IDs 0x4B8, 0x37E or 0x380) with
@@ -28574,7 +28574,7 @@ void LoadGameScreenInit(uint32_t edx, uint32_t ebx, uint32_t ebp, uint32_t esi, 
 {
 	uint32_t carry = 0;
 	uint8_t kind = 0;
-	uint32_t across = 0, alignment = 0, arg0_2 = 0, arg1_2 = 0, arg2 = 0, bottom = 0, button = 0, callback = 0, checking = 0, count = 0, device_index = 0, down = 0, eax = 0, ebp_2 = 0, edi_2 = 0, edx_2 = 0, element = 0, element_2 = 0, element_handle = 0, family = 0, from = 0, height = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, left = 0, list = 0, object_handle = 0, place = 0, position = 0, rect = 0, right = 0, screen = 0, screen_2 = 0, screen_handle = 0, size = 0, start = 0, start_data = 0, start_data_size = 0, text_kind = 0, text_number = 0, text_size = 0, texts = 0, to = 0, top = 0, type = 0, visible = 0, width = 0;
+	uint32_t across = 0, alignment = 0, arg0_2 = 0, arg1_2 = 0, arg2 = 0, bottom = 0, button = 0, callback = 0, checking = 0, count = 0, device_index = 0, down = 0, eax = 0, ebp_2 = 0, edi_2 = 0, element = 0, element_2 = 0, element_handle = 0, family = 0, from = 0, height = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, left = 0, level_picture = 0, list = 0, object_handle = 0, place = 0, port = 0, port_2 = 0, position = 0, rect = 0, right = 0, screen = 0, screen_2 = 0, size = 0, start = 0, start_data = 0, start_data_size = 0, text_kind = 0, text_number = 0, text_size = 0, texts = 0, to = 0, top = 0, type = 0, visible = 0, width = 0;
 	uint32_t stack_5C = 0, stack = 0, stack_64 = 0, saved_ebp = 0, saved_edi = 0, saved_arg1 = 0, saved_arg0 = 0;
 	double f0 = 0, f0_2 = 0;
 
@@ -28589,21 +28589,21 @@ void LoadGameScreenInit(uint32_t edx, uint32_t ebx, uint32_t ebp, uint32_t esi, 
 	start = saved_arg1;
 	screen_2 = ebx;
 	ScreenInitialize(edx, screen_2, start);
-	ebp_2 = MEM32(esi + 4u);
-	stack_5C = MEM32(esi);
+	ebp_2 = Screen_rect(esi)[1];
+	stack_5C = Screen_rect(esi)[0];
 	x86_rep_stos32(g_esp + 0x18u, 0u, 7u);
 	x86_rep_stos32(g_esp + 0x34u, 0u, 9u);
-	MEM32(esi + 0x170u) = 0u;
-	MEM32(esi + 0x174u) = 0u;
-	MEM32(esi + 0x124u) = 0u;
-	MEM32(esi + 0x17Cu) = 0u;
+	LoadGameScreen_slot_chosen(esi) = 0u;
+	LoadGameScreen_cancelled(esi) = 0u;
+	LoadGameScreen_device(esi) = 0;
+	LoadGameScreen_refresh_time(esi) = 0u;
 	MEM32(g_esp + 0x28u) = 0u;
-	edx_2 = MEM32(esi + 0x18u);
+	port_2 = Screen_port(esi);
 	from = esi;
 	to = g_esp + 0x34u;
 	MEM32(g_esp + 0x2Cu) = ebx;
 	MEM32(g_esp + 0x50u) = ebx;
-	MEM32(g_esp + 0x4Cu) = edx_2;
+	MEM32(g_esp + 0x4Cu) = port_2;
 	x86_call(vcRectCopy_entry, 0x000BBE08u, 2, to, from);
 	ignored = g_eax;
 	ignored_2 = g_edx;
@@ -28611,9 +28611,9 @@ void LoadGameScreenInit(uint32_t edx, uint32_t ebx, uint32_t ebp, uint32_t esi, 
 	start_data = g_esp + 0x34u;
 	type = 0xCu;
 	family = 0xDu;
-	MEM32(esi + 0x134u) = 0u;
+	LoadGameScreen_picture_shown(esi) = 0u;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_3, &ignored_2);
-	MEM32(esi + 0x130u) = eax;
+	LoadGameScreen_level_picture(esi) = eax;
 	if (eax != 0u)
 	{
 		visible = 0u;
@@ -28622,11 +28622,11 @@ void LoadGameScreenInit(uint32_t edx, uint32_t ebx, uint32_t ebp, uint32_t esi, 
 		stack_64 = float_to_bits((float)(double)(int32_t)vcRect_right(vcScreenRect_VA));
 		f0 = LevelPictureGetWidth();
 		stack = float_to_bits((float)x87_round(x87_float(stack_64) - f0));
-		stack_64 = float_to_bits((float)(double)(int32_t)MEM32(esi + 8u));
+		stack_64 = float_to_bits((float)(double)(int32_t)Screen_rect(esi)[2]);
 		f0 = LevelPictureGetWidth();
 		if (!(x87_round(x87_float(stack_64) - f0) > x87_float(stack)))
 		{
-			stack = float_to_bits((float)(double)(int32_t)MEM32(esi + 8u));
+			stack = float_to_bits((float)(double)(int32_t)Screen_rect(esi)[2]);
 			f0 = LevelPictureGetWidth();
 			f0 = x87_round(x87_float(stack) - f0);
 		}
@@ -28637,24 +28637,24 @@ void LoadGameScreenInit(uint32_t edx, uint32_t ebx, uint32_t ebp, uint32_t esi, 
 			f0 = x87_round(x87_float(stack_64) - f0);
 		}
 		MEMF(g_esp) = (float)f0;
-		f0_2 = x87_round((double)(int32_t)MEM32(esi + 4u) + 65.0);
+		f0_2 = x87_round((double)(int32_t)Screen_rect(esi)[1] + 65.0);
 		stack_64 = float_to_bits((float)x87_round((double)(int32_t)vcRect_top(vcScreenRect_VA) + 65.0));
 		if (!(f0_2 > x87_float(stack_64)))
 			MEM32(g_esp + 8u) = stack_64;
 		else
 			MEMF(g_esp + 8u) = (float)f0_2;
 		position = g_esp;
-		screen_handle = MEM32(esi + 0x130u);
-		LevelPictureScreenSetPosition(screen_handle, position);
-		MEM32(esi + 0x134u) = 1u;
+		level_picture = LoadGameScreen_level_picture(esi);
+		LevelPictureScreenSetPosition(level_picture, position);
+		LoadGameScreen_picture_shown(esi) = 1u;
 	}
 	f0_2 = (double)vcSprite_height(LoadGameScreenLevelPictures(0));
 	edi_2 = g_esp + 0x34u;
 	x86_rep_stos32(edi_2, 0u, 9u);
-	eax = MEM32(esi + 0x18u);
+	port = Screen_port(esi);
 	MEM32(g_esp + 0x48u) = 0xFu;
 	MEM32(g_esp + 0x50u) = ebx;
-	MEM32(g_esp + 0x4Cu) = eax;
+	MEM32(g_esp + 0x4Cu) = port;
 	bottom = 0x11Eu;
 	right = 0x162u;
 	top = 0u;
@@ -28677,7 +28677,7 @@ void LoadGameScreenInit(uint32_t edx, uint32_t ebx, uint32_t ebp, uint32_t esi, 
 	type = 0x11u;
 	family = 0xDu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_3, &ignored_2);
-	MEM32(esi + 0x168u) = eax;
+	LoadGameScreen_list(esi) = eax;
 	if (eax != 0u)
 	{
 		text_kind = 2u;
@@ -28988,22 +28988,22 @@ void LoadGameScreenDestroyChildren(uint32_t screen_handle, uint32_t screen, uint
    (SavedGamesListRefresh), draws the screen elements and the list. */
 void LoadGameScreenDraw(uint32_t eax, uint32_t ebx, uint32_t edi)
 {
-	uint32_t arg1 = 0, arg5 = 0, data = 0, data_size = 0, eax_2 = 0, element = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, screen = 0, sender = 0, x = 0, y = 0;
+	uint32_t arg1 = 0, arg5 = 0, data = 0, data_size = 0, eax_2 = 0, element = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, load_game_screen = 0, message_id = 0, receiver = 0, screen = 0, sender = 0, x = 0, y = 0;
 	uint32_t stack = 0;
 	double f0 = 0;
 
-	esi = eax;
+	load_game_screen = eax;
 	StringTableGet();
-	if (MEM32(esi + 0x17Cu) < edi)
+	if (LoadGameScreen_refresh_time(load_game_screen) < edi)
 	{
-		SavedGamesListRefresh(&ebx, &esi);
+		SavedGamesListRefresh(&ebx, &load_game_screen);
 		stack = edi;
 		f0 = (double)(int32_t)stack;
 		if ((int32_t)edi < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
-		MEM32(esi + 0x17Cu) = x87_ftol(x87_round(f0 + 16.5));
+		MEM32(load_game_screen + 0x17Cu) = x87_ftol(x87_round(f0 + 16.5));
 	}
-	eax_2 = MEM32(esi + 0x168u);
+	eax_2 = MEM32(load_game_screen + 0x168u);
 	if (eax_2 != 0u)
 	{
 		data_size = 0u;
@@ -29012,10 +29012,10 @@ void LoadGameScreenDraw(uint32_t eax, uint32_t ebx, uint32_t edi)
 		sender = ebx;
 		message_id = 0x32CAu;
 		arg5 = 0u;
-		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
+		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &load_game_screen);
 	}
-	eax_2 = MEM32(esi + 0x130u);
-	if (eax_2 != 0u && MEM32(esi + 0x134u) != 0u)
+	eax_2 = MEM32(load_game_screen + 0x130u);
+	if (eax_2 != 0u && MEM32(load_game_screen + 0x134u) != 0u)
 	{
 		data_size = 0u;
 		data = 0u;
@@ -29023,11 +29023,11 @@ void LoadGameScreenDraw(uint32_t eax, uint32_t ebx, uint32_t edi)
 		sender = ebx;
 		message_id = 0x32CAu;
 		arg5 = 0u;
-		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
+		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &load_game_screen);
 	}
 	screen = ebx;
 	arg1 = 0u;
-	ScreenDrawElements(screen, arg1, &ignored, &ebx, &esi, &edi);
+	ScreenDrawElements(screen, arg1, &ignored, &ebx, &load_game_screen, &edi);
 	stack = (uint32_t)vcRect_right(vcScreenRect_VA) - vcRect_left(vcScreenRect_VA);
 	y = float_to_bits((float)x87_round((double)(int32_t)vcRect_top(vcScreenRect_VA) + 4.0));
 	x = float_to_bits((float)x87_round(x87_round(x87_round((double)(int32_t)stack * 0.5) + (double)(int32_t)vcRect_left(vcScreenRect_VA)) - x87_round((double)vcSprite_width(LoadGameScreenGUIHeadingsProfileSprite_VA) * 0.5)));
@@ -29039,15 +29039,15 @@ void LoadGameScreenDraw(uint32_t eax, uint32_t ebx, uint32_t edi)
    0x168, then reads the vcPad pressed buttons (A/Start to confirm via MenuListScreenGetChosen and
    LoadGameScreenConfirmSelection, X to move the selection via MenuListScreenGetSelected, B/Back to
    cancel via sub_000174) and sets MenuConfirmSoundAsked or MenuCancelSoundAsked. */
-void LoadGameScreenReadPad(uint32_t eax, uint32_t ecx)
+void LoadGameScreenReadPad(uint32_t eax, uint32_t screen_handle)
 {
 	bool L_0BC5CF = false, L_0BC5D1 = false, L_0BC61E = false;
 	uint32_t zero = 0;
-	uint32_t arg1 = 0, arg2 = 0, arg5 = 0, callback = 0, data = 0, data_size = 0, device = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, index = 0, list = 0, list_2 = 0, load_game_screen = 0, manager = 0, message_id = 0, mode = 0, name = 0, number = 0, object_handle = 0, parent = 0, port = 0, receiver = 0, screen = 0, screen_2 = 0, seconds = 0, sender = 0, slot = 0, text = 0;
+	uint32_t arg1 = 0, arg2 = 0, arg5 = 0, callback = 0, data = 0, data_size = 0, device = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, index = 0, list = 0, list_2 = 0, load_game_screen = 0, manager = 0, message_id = 0, mode = 0, name = 0, number = 0, object_handle = 0, parent = 0, port = 0, receiver = 0, screen = 0, screen_2 = 0, seconds = 0, sender = 0, slot = 0, text = 0;
 	uint32_t stack = 0, stack_18 = 0;
 
 	load_game_screen = eax;
-	ebx = ecx;
+	ebx = screen_handle;
 	eax_2 = StringTableGet();
 	ebp = eax_2;
 	device = LoadGameScreen_device(load_game_screen);
@@ -29069,11 +29069,11 @@ void LoadGameScreenReadPad(uint32_t eax, uint32_t ecx)
 	eax_2 = MEM32(load_game_screen + 0x18u);
 	if ((int32_t)eax_2 >= 0)
 	{
-		ecx_2 = eax_2 * 0x210u;
-		L_0BC5D1 = MEM32(ecx_2 + vcPad_pressed_a_VA(vcPads_VA)) != 0u;
+		ecx = eax_2 * 0x210u;
+		L_0BC5D1 = MEM32(ecx + vcPad_pressed_a_VA(vcPads_VA)) != 0u;
 		if (!L_0BC5D1)
 		{
-			zero = MEM32(ecx_2 + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
+			zero = MEM32(ecx + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
 			L_0BC5CF = true;
 		}
 	}
@@ -29185,18 +29185,18 @@ void LoadGameScreenReadPad(uint32_t eax, uint32_t ecx)
 				name = eax_2 + 0x94u;
 				slot = stack_18;
 				eax_2 = LoadGameScreenConfirmSelection(ebx, load_game_screen, name, slot);
-				ecx_2 = 1u;
+				ecx = 1u;
 				if (eax_2 != 0u)
-					MEM32(load_game_screen + 0x170u) = ecx_2;
-				MenuConfirmSoundAsked = ecx_2;
+					MEM32(load_game_screen + 0x170u) = ecx;
+				MenuConfirmSoundAsked = ecx;
 				return;
 			}
 			zero = vcPad_pressed_start(vcPads(3)) == 0u;
 		}
 		else
 		{
-			ecx_2 = eax_2 * 0x210u;
-			if (MEM32(ecx_2 + vcPad_pressed_a_VA(vcPads_VA)) != 0u)
+			ecx = eax_2 * 0x210u;
+			if (MEM32(ecx + vcPad_pressed_a_VA(vcPads_VA)) != 0u)
 			{
 				object_handle = MEM32(load_game_screen + 0x168u);
 				MenuListScreenGetChosen(object_handle, &eax_2, &ignored_2);
@@ -29211,13 +29211,13 @@ void LoadGameScreenReadPad(uint32_t eax, uint32_t ecx)
 				name = eax_2 + 0x94u;
 				slot = stack_18;
 				eax_2 = LoadGameScreenConfirmSelection(ebx, load_game_screen, name, slot);
-				ecx_2 = 1u;
+				ecx = 1u;
 				if (eax_2 != 0u)
-					MEM32(load_game_screen + 0x170u) = ecx_2;
-				MenuConfirmSoundAsked = ecx_2;
+					MEM32(load_game_screen + 0x170u) = ecx;
+				MenuConfirmSoundAsked = ecx;
 				return;
 			}
-			zero = MEM32(ecx_2 + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
+			zero = MEM32(ecx + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
 		}
 		if (zero == 0u)
 		{
@@ -29234,10 +29234,10 @@ void LoadGameScreenReadPad(uint32_t eax, uint32_t ecx)
 			name = eax_2 + 0x94u;
 			slot = stack_18;
 			eax_2 = LoadGameScreenConfirmSelection(ebx, load_game_screen, name, slot);
-			ecx_2 = 1u;
+			ecx = 1u;
 			if (eax_2 != 0u)
-				MEM32(load_game_screen + 0x170u) = ecx_2;
-			MenuConfirmSoundAsked = ecx_2;
+				MEM32(load_game_screen + 0x170u) = ecx;
+			MenuConfirmSoundAsked = ecx;
 			return;
 		}
 	}
@@ -29283,7 +29283,7 @@ void LoadGameScreenReadPad(uint32_t eax, uint32_t ecx)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t LoadGameScreen_StateMachine(uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t arg0 = 0, arg1 = 0, eax = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, object_handle = 0, parent = 0, screen = 0, screen_handle = 0;
+	uint32_t arg0 = 0, arg1 = 0, eax = 0, edi_2 = 0, edx = 0, esi_2 = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, object_handle = 0, parent = 0, screen = 0, screen_handle = 0, screen_handle_2 = 0;
 
 	game_object_entry = entry;
 	game_object_message = message;
@@ -29331,8 +29331,8 @@ uint32_t LoadGameScreen_StateMachine(uint32_t ebp, uint32_t esi, uint32_t edi, u
 		if (id == 0x32CBu)
 		{
 			eax = object;
-			ecx = handle;
-			LoadGameScreenReadPad(eax, ecx);
+			screen_handle_2 = handle;
+			LoadGameScreenReadPad(eax, screen_handle_2);
 			eax = 1u;
 			return eax;
 		}
@@ -29571,36 +29571,36 @@ void LoadGameScreen_Register(uint32_t family)
    sets it): the main menu goes on to load it. */
 uint32_t LoadGameScreenIsSlotChosen(uint32_t screen)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0, load_game_screen = 0, slot_chosen = 0;
 
 	eax = screen;
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		eax = MEM32(eax + 0x170u);
-		return eax;
+		GameObjectFromHandle(handle, &load_game_screen, &ignored, &ignored_2);
+		slot_chosen = LoadGameScreen_slot_chosen(load_game_screen);
+		return slot_chosen;
 	}
-	eax = MEM32(GameObjectLastObject + 0x170u);
-	return eax;
+	slot_chosen = LoadGameScreen_slot_chosen(GameObjectLastObject);
+	return slot_chosen;
 }
 
 /* Whether the load game screen (+0x174) was left with B or Back (LoadGameScreenReadPad sets it): the
    main menu goes back. */
 uint32_t LoadGameScreenIsCancelled(uint32_t screen)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t cancelled = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0, load_game_screen = 0;
 
 	eax = screen;
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		eax = MEM32(eax + 0x174u);
-		return eax;
+		GameObjectFromHandle(handle, &load_game_screen, &ignored, &ignored_2);
+		cancelled = LoadGameScreen_cancelled(load_game_screen);
+		return cancelled;
 	}
-	eax = MEM32(GameObjectLastObject + 0x174u);
-	return eax;
+	cancelled = LoadGameScreen_cancelled(GameObjectLastObject);
+	return cancelled;
 }
 
 /* The after-present function SaveGameScreenReadPad sets (GameFrameSetAfterPresentCallback) while its
@@ -30063,38 +30063,38 @@ void SaveGameScreenRebuildList(uint32_t screen_object)
 {
 	uint32_t zero = 0;
 	uint8_t ecx = 0, kind = 0;
-	uint32_t alignment = 0, arg0 = 0, arg1 = 0, buffer = 0, clear_length = 0, count = 0, datetime = 0, device = 0, device_index = 0, eax = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, element_handle = 0, esi = 0, icons = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, index = 0, level_index = 0, list = 0, name = 0, object_handle = 0, out = 0, overlays = 0, saved_game_slot = 0, screen = 0, search_handle = 0, slot = 0, text = 0, text_2 = 0, text_number = 0, texts = 0, visible = 0;
+	uint32_t alignment = 0, arg0 = 0, arg1 = 0, buffer = 0, clear_length = 0, confirm_label = 0, count = 0, datetime = 0, device = 0, device_label = 0, eax = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, element_handle = 0, free_blocks_label = 0, icons = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, index = 0, level_index = 0, list = 0, name = 0, name_label = 0, needed_blocks_label = 0, object_handle = 0, out = 0, overlays = 0, save_game_screen = 0, save_label = 0, saved_game_slot = 0, screen = 0, search_handle = 0, slot = 0, text = 0, text_2 = 0, text_number = 0, texts = 0, visible = 0;
 	uint32_t saved_eax = 0, stack = 0, stack_224 = 0;
 
-	esi = screen_object;
+	save_game_screen = screen_object;
 	g_esp = g_esp - 0x208u;
-	MEM32(g_esp + 4u) = MEM32(esi + 0x128u);
+	MEM32(g_esp + 4u) = SaveGameScreen_slot(save_game_screen);
 	eax = StringTableGet();
 	edi = 0u;
-	device_index = MEM32(esi + 0x124u);
+	device = SaveGameScreen_device(save_game_screen);
 	saved_eax = eax;
 	MEM32(g_esp) = 0u;
-	eax = SavedGamesGetDeviceGameCount(device_index);
-	device_index = MEM32(esi + 0x124u);
+	eax = SavedGamesGetDeviceGameCount(device);
+	device = SaveGameScreen_device(save_game_screen);
 	ebx = eax;
-	eax = SavedGamesGetDeviceStatus(device_index);
+	eax = SavedGamesGetDeviceStatus(device);
 	ebp = eax;
 	MEM32(g_esp + 8u) = ebp;
 	if ((int32_t)ebx >= 0 || ebp == 2u)
 	{
 		arg1 = edi;
-		arg0 = esi;
-		SaveGameScreenSetDeviceLabel(arg0, arg1, &ebx, &ebp, &esi, &edi);
+		arg0 = save_game_screen;
+		SaveGameScreenSetDeviceLabel(arg0, arg1, &ebx, &ebp, &save_game_screen, &edi);
 		if (ebx != edi || ebp != 3u)
 		{
-			eax = MEM32(esi + 0x140u);
+			eax = MEM32(save_game_screen + 0x140u);
 			if (eax != edi)
 			{
 				visible = 1u;
 				element_handle = eax;
 				ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_3);
 			}
-			eax = MEM32(esi + 0x144u);
+			eax = MEM32(save_game_screen + 0x144u);
 			if (eax != edi)
 			{
 				visible = 1u;
@@ -30104,14 +30104,14 @@ void SaveGameScreenRebuildList(uint32_t screen_object)
 		}
 		else
 		{
-			eax = MEM32(esi + 0x140u);
+			eax = MEM32(save_game_screen + 0x140u);
 			if (eax != edi)
 			{
 				visible = edi;
 				element_handle = eax;
 				ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_3);
 			}
-			eax = MEM32(esi + 0x144u);
+			eax = MEM32(save_game_screen + 0x144u);
 			if (eax != edi)
 			{
 				visible = edi;
@@ -30120,17 +30120,17 @@ void SaveGameScreenRebuildList(uint32_t screen_object)
 			}
 			alignment = 0x10u;
 			text_number = 0x6D9u;
-			element_handle = MEM32(esi + 0x13Cu);
+			element_handle = MEM32(save_game_screen + 0x13Cu);
 			TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
 		}
-		eax = MEM32(esi + 0x148u);
+		eax = MEM32(save_game_screen + 0x148u);
 		if (eax != edi)
 		{
 			visible = 1u;
 			element_handle = eax;
 			ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_3);
 		}
-		eax = MEM32(esi + 0x14Cu);
+		eax = MEM32(save_game_screen + 0x14Cu);
 		if (eax != edi)
 		{
 			visible = 1u;
@@ -30139,11 +30139,11 @@ void SaveGameScreenRebuildList(uint32_t screen_object)
 		}
 		if ((int32_t)edi < (int32_t)ebx)
 		{
-			stack = esi + 0x190u;
+			stack = save_game_screen + 0x190u;
 			do
 			{
 				slot = edi;
-				device = MEM32(esi + 0x124u);
+				device = MEM32(save_game_screen + 0x124u);
 				eax = SavedGameGetEntry(device, slot);
 				saved_game_slot = eax;
 				eax = saved_game_slot + 0x94u;
@@ -30199,119 +30199,119 @@ void SaveGameScreenRebuildList(uint32_t screen_object)
 		{
 			if (ebp == edi)
 			{
-				MEM32(esi + 0x12Cu) = ebx;
+				MEM32(save_game_screen + 0x12Cu) = ebx;
 				ebx = eax;
-				eax = MEM32(esi + 0x12Cu);
+				eax = MEM32(save_game_screen + 0x12Cu);
 				MEM32(g_esp + 0x88u + eax * 4u) = ecx_2;
 				MEM32(g_esp + 0x108u + eax * 4u) = SaveGameScreenPictureFrameSprite_VA;
 				MEM32(g_esp + 0x188u + eax * 4u) = edi;
-				MEM32(esi + eax * 4u + 0x190u) = 0xFFFFFFFFu;
+				MEM32(save_game_screen + eax * 4u + 0x190u) = 0xFFFFFFFFu;
 			}
 			else if (ebp == 2u)
 			{
-				MEM32(esi + 0x12Cu) = edi;
+				MEM32(save_game_screen + 0x12Cu) = edi;
 				ebx = 1u;
-				eax = MEM32(esi + 0x12Cu);
+				eax = MEM32(save_game_screen + 0x12Cu);
 				MEM32(g_esp + 0x88u + eax * 4u) = ecx_2;
 				MEM32(g_esp + 0x108u + eax * 4u) = SaveGameScreenPictureFrameSprite_VA;
 				MEM32(g_esp + 0x188u + eax * 4u) = edi;
-				MEM32(esi + eax * 4u + 0x190u) = 0xFFFFFFFFu;
+				MEM32(save_game_screen + eax * 4u + 0x190u) = 0xFFFFFFFFu;
 			}
 		}
-		if ((int32_t)MEM32(esi + 0x12Cu) <= (int32_t)edi)
+		if ((int32_t)MEM32(save_game_screen + 0x12Cu) <= (int32_t)edi)
 			MEM32(g_esp) = ecx_2;
 		else
 		{
-			object_handle = MEM32(esi + 0x178u);
+			object_handle = MEM32(save_game_screen + 0x178u);
 			eax = MenuListScreenGetSelected(object_handle);
 			out = g_esp;
 			index = eax;
-			object_handle = MEM32(esi + 0x178u);
-			MEM32(esi + 0x128u) = eax;
-			MenuListScreenGetText(object_handle, index, out, &ignored, &esi);
+			object_handle = MEM32(save_game_screen + 0x178u);
+			MEM32(save_game_screen + 0x128u) = eax;
+			MenuListScreenGetText(object_handle, index, out, &ignored, &save_game_screen);
 		}
 		alignment = 0x10u;
 		text_number = MEM32(g_esp);
-		element_handle = MEM32(esi + 0x13Cu);
+		element_handle = MEM32(save_game_screen + 0x13Cu);
 		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
-		zero = MEM32(g_esp + 4u) - MEM32(esi + 0x128u) == 0u;
+		zero = MEM32(g_esp + 4u) - MEM32(save_game_screen + 0x128u) == 0u;
 		clear_length = zero == 0u;
-		element_handle = MEM32(esi + 0x13Cu);
+		element_handle = MEM32(save_game_screen + 0x13Cu);
 		ScreenElementRefreshTextLength(element_handle, clear_length, &ignored, &ebx);
 		kind = 2u;
 		count = ebx;
 		texts = g_esp + 0x88u;
-		list = MEM32(esi + 0x178u);
+		list = MEM32(save_game_screen + 0x178u);
 		MenuListScreenSetTexts(list, texts, count, kind, &ebx, &ignored_5);
 		count = ebx;
 		icons = g_esp + 0x108u;
-		list = MEM32(esi + 0x178u);
+		list = MEM32(save_game_screen + 0x178u);
 		MenuListScreenSetIcons(list, icons, count);
 		count = ebx;
 		overlays = g_esp + 0x188u;
-		list = MEM32(esi + 0x178u);
+		list = MEM32(save_game_screen + 0x178u);
 		MenuListScreenSetIconOverlays(list, overlays, count);
-		eax = MEM32(esi + MEM32(esi + 0x128u) * 4u + 0x190u);
+		eax = MEM32(save_game_screen + MEM32(save_game_screen + 0x128u) * 4u + 0x190u);
 		if (eax == 0xFFFFFFFFu)
 		{
-			MEM32(esi + 0x138u) = edi;
+			MEM32(save_game_screen + 0x138u) = edi;
 			g_esp = g_esp + 0x208u;
 			return;
 		}
 		level_index = eax;
-		screen = MEM32(esi + 0x134u);
+		screen = MEM32(save_game_screen + 0x134u);
 		LevelPictureScreenSetLevel(screen, level_index);
-		MEM32(esi + 0x138u) = 1u;
+		MEM32(save_game_screen + 0x138u) = 1u;
 		g_esp = g_esp + 0x208u;
 		return;
 	}
-	list = MEM32(esi + 0x178u);
+	list = SaveGameScreen_list(save_game_screen);
 	MenuListScreenClear(list);
 	if (ebp == 1u)
 	{
 		alignment = 0x10u;
 		text_number = 0x4D3u;
-		element_handle = MEM32(esi + 0x13Cu);
-		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
+		name_label = SaveGameScreen_name_label(save_game_screen);
+		TextLabelElementSetText(name_label, text_number, alignment, &ignored, &ignored_2);
 		alignment = 2u;
 		text_number = 0x4D3u;
-		element_handle = MEM32(esi + 0x170u);
-		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
+		device_label = SaveGameScreen_device_label(save_game_screen);
+		TextLabelElementSetText(device_label, text_number, alignment, &ignored, &ignored_2);
 	}
-	eax = MEM32(esi + 0x148u);
-	if (eax != edi)
+	free_blocks_label = SaveGameScreen_free_blocks_label(save_game_screen);
+	if (free_blocks_label != edi)
 	{
 		visible = edi;
-		element_handle = eax;
+		element_handle = free_blocks_label;
 		ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_3);
 	}
-	eax = MEM32(esi + 0x14Cu);
-	if (eax != edi)
+	needed_blocks_label = SaveGameScreen_needed_blocks_label(save_game_screen);
+	if (needed_blocks_label != edi)
 	{
 		visible = edi;
-		element_handle = eax;
+		element_handle = needed_blocks_label;
 		ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_3);
 	}
-	eax = MEM32(esi + 0x140u);
-	if (eax != edi)
+	confirm_label = SaveGameScreen_confirm_label(save_game_screen);
+	if (confirm_label != edi)
 	{
 		visible = edi;
-		element_handle = eax;
+		element_handle = confirm_label;
 		ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_3);
 	}
-	eax = MEM32(esi + 0x144u);
-	if (eax != edi)
+	save_label = SaveGameScreen_save_label(save_game_screen);
+	if (save_label != edi)
 	{
 		visible = edi;
-		element_handle = eax;
+		element_handle = save_label;
 		ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_3);
 	}
 	clear_length = edi;
-	element_handle = MEM32(esi + 0x13Cu);
-	ScreenElementRefreshTextLength(element_handle, clear_length, &ignored, &ignored_4);
+	name_label = SaveGameScreen_name_label(save_game_screen);
+	ScreenElementRefreshTextLength(name_label, clear_length, &ignored, &ignored_4);
 	clear_length = edi;
-	element_handle = MEM32(esi + 0x170u);
-	ScreenElementRefreshTextLength(element_handle, clear_length, &ignored, &ignored_4);
+	device_label = SaveGameScreen_device_label(save_game_screen);
+	ScreenElementRefreshTextLength(device_label, clear_length, &ignored, &ignored_4);
 	g_esp = g_esp + 0x208u;
 }
 
@@ -30351,37 +30351,37 @@ void SaveGameScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t arg0,
 {
 	uint32_t carry = 0;
 	uint8_t kind = 0;
-	uint32_t across = 0, alignment = 0, arg0_2 = 0, arg1_2 = 0, arg2 = 0, bottom = 0, button = 0, callback = 0, checking = 0, count = 0, device = 0, device_index = 0, down = 0, eax_2 = 0, ebp = 0, ecx = 0, edi = 0, edx_2 = 0, element = 0, element_2 = 0, element_handle = 0, esi = 0, family = 0, from = 0, height = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, left = 0, list = 0, object_handle = 0, place = 0, position = 0, rect = 0, right = 0, screen = 0, screen_2 = 0, screen_handle = 0, screen_object = 0, size = 0, start = 0, start_data = 0, start_data_size = 0, text_kind = 0, text_number = 0, text_size = 0, texts = 0, to = 0, top = 0, type = 0, visible = 0, width = 0;
+	uint32_t across = 0, alignment = 0, arg0_2 = 0, arg1_2 = 0, arg2 = 0, bottom = 0, button = 0, callback = 0, checking = 0, count = 0, device = 0, device_index = 0, down = 0, eax_2 = 0, ebp = 0, ecx = 0, edi = 0, element = 0, element_2 = 0, element_handle = 0, family = 0, from = 0, height = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, left = 0, level_picture = 0, list = 0, object_handle = 0, place = 0, port = 0, position = 0, rect = 0, right = 0, save_game_screen = 0, screen = 0, screen_2 = 0, screen_object = 0, size = 0, start = 0, start_data = 0, start_data_size = 0, text_kind = 0, text_number = 0, text_size = 0, texts = 0, to = 0, top = 0, type = 0, visible = 0, width = 0;
 	uint32_t stack_5C = 0, stack = 0, stack_64 = 0, saved_arg1 = 0, saved_arg0 = 0;
 	double f0 = 0, f0_2 = 0;
 
 	g_esp = g_esp - 0x58u;
 	saved_arg0 = arg0;
 	saved_arg1 = arg1;
-	esi = eax;
+	save_game_screen = eax;
 	StringTableGet();
 	eax_2 = StorageDeviceGetCount();
 	SaveGameScreenDeviceCount = eax_2;
 	start = saved_arg1;
 	screen_2 = ebx;
 	ScreenInitialize(edx, screen_2, start);
-	ebp = MEM32(esi + 4u);
-	stack_5C = MEM32(esi);
+	ebp = Screen_rect(save_game_screen)[1];
+	stack_5C = Screen_rect(save_game_screen)[0];
 	x86_rep_stos32(g_esp + 0x18u, 0u, 7u);
 	x86_rep_stos32(g_esp + 0x34u, 0u, 9u);
-	MEM32(esi + 0x184u) = 0u;
-	MEM32(esi + 0x188u) = 0u;
-	MEM32(esi + 0x124u) = 0u;
-	MEM32(esi + 0x18Cu) = 0u;
+	SaveGameScreen_saved(save_game_screen) = 0u;
+	SaveGameScreen_cancelled(save_game_screen) = 0u;
+	SaveGameScreen_device(save_game_screen) = 0;
+	SaveGameScreen_refresh_time(save_game_screen) = 0u;
 	MEM32(g_esp + 0x28u) = 0u;
-	edx_2 = MEM32(esi + 0x18u);
-	from = esi;
+	port = Screen_port(save_game_screen);
+	from = save_game_screen;
 	to = g_esp + 0x34u;
 	SaveGameScreenUnused = ebx;
-	MEM32(esi + 0x12Cu) = 0xFFFFFFFFu;
+	SaveGameScreen_new_save_entry(save_game_screen) = -1;
 	MEM32(g_esp + 0x2Cu) = ebx;
 	MEM32(g_esp + 0x50u) = ebx;
-	MEM32(g_esp + 0x4Cu) = edx_2;
+	MEM32(g_esp + 0x4Cu) = port;
 	x86_call(vcRectCopy_entry, 0x000BD59Bu, 2, to, from);
 	ignored = g_eax;
 	ignored_2 = g_edx;
@@ -30389,9 +30389,9 @@ void SaveGameScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t arg0,
 	start_data = g_esp + 0x34u;
 	type = 0xCu;
 	family = 0xDu;
-	MEM32(esi + 0x138u) = 0u;
+	SaveGameScreen_picture_shown(save_game_screen) = 0u;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x134u) = eax_2;
+	SaveGameScreen_level_picture(save_game_screen) = eax_2;
 	if (eax_2 != 0u)
 	{
 		visible = 0u;
@@ -30400,11 +30400,11 @@ void SaveGameScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t arg0,
 		stack_64 = float_to_bits((float)(double)(int32_t)vcRect_right(vcScreenRect_VA));
 		f0 = LevelPictureGetWidth();
 		stack = float_to_bits((float)x87_round(x87_float(stack_64) - f0));
-		stack_64 = float_to_bits((float)(double)(int32_t)MEM32(esi + 8u));
+		stack_64 = float_to_bits((float)(double)(int32_t)Screen_rect(save_game_screen)[2]);
 		f0 = LevelPictureGetWidth();
 		if (!(x87_round(x87_float(stack_64) - f0) > x87_float(stack)))
 		{
-			stack = float_to_bits((float)(double)(int32_t)MEM32(esi + 8u));
+			stack = float_to_bits((float)(double)(int32_t)Screen_rect(save_game_screen)[2]);
 			f0 = LevelPictureGetWidth();
 			f0 = x87_round(x87_float(stack) - f0);
 		}
@@ -30415,16 +30415,16 @@ void SaveGameScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t arg0,
 			f0 = x87_round(x87_float(stack_64) - f0);
 		}
 		MEMF(g_esp) = (float)f0;
-		f0_2 = x87_round((double)(int32_t)MEM32(esi + 4u) + 65.0);
+		f0_2 = x87_round((double)(int32_t)Screen_rect(save_game_screen)[1] + 65.0);
 		stack_64 = float_to_bits((float)x87_round((double)(int32_t)vcRect_top(vcScreenRect_VA) + 65.0));
 		if (!(f0_2 > x87_float(stack_64)))
 			MEM32(g_esp + 8u) = stack_64;
 		else
 			MEMF(g_esp + 8u) = (float)f0_2;
 		position = g_esp;
-		screen_handle = MEM32(esi + 0x134u);
-		LevelPictureScreenSetPosition(screen_handle, position);
-		MEM32(esi + 0x138u) = 1u;
+		level_picture = SaveGameScreen_level_picture(save_game_screen);
+		LevelPictureScreenSetPosition(level_picture, position);
+		SaveGameScreen_picture_shown(save_game_screen) = 1u;
 	}
 	f0_2 = (double)vcSprite_height(SaveGameScreenLevelPictures(0));
 	x86_rep_stos32(g_esp + 0x34u, 0u, 9u);
@@ -30437,14 +30437,14 @@ void SaveGameScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t arg0,
 	MEM32(g_esp + 0x54u) = x87_ftol(f0_2) + 6u;
 	left = 0u;
 	rect = g_esp + 0x34u;
-	MEM32(g_esp + 0x4Cu) = MEM32(esi + 0x18u);
+	MEM32(g_esp + 0x4Cu) = Screen_port(save_game_screen);
 	ignored = x86_call(vcRectSet_entry, 0x000BD6E7u, 5, rect, left, top, right, bottom);
 	down = ebp + 0x52u;
 	across = stack_5C - 6u;
 	rect = g_esp + 0x34u;
 	ignored = x86_call(vcRectOffset_entry, 0x000BD6FDu, 3, rect, across, down);
 	from = g_esp + 0x34u;
-	to = esi + 0x150u;
+	to = save_game_screen + 0x150u;
 	x86_call(vcRectCopy_entry, 0x000BD70Eu, 2, to, from);
 	ignored = g_eax;
 	ignored_2 = g_edx;
@@ -30453,7 +30453,7 @@ void SaveGameScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t arg0,
 	type = 0x11u;
 	family = 0xDu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x178u) = eax_2;
+	SaveGameScreen_list(save_game_screen) = eax_2;
 	if (eax_2 != 0u)
 	{
 		text_kind = 2u;
@@ -30466,14 +30466,14 @@ void SaveGameScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t arg0,
 		list = eax_2;
 		MEMF(g_esp + 0x14u) = (float)(double)(int32_t)MEM32(g_esp + 0x38u);
 		MEM32(g_esp + 0x10u) = edi;
-		MenuListScreenSetBounds(list, position, place, width, height, text_size, text_kind, &ebx, &ebp, &esi, &edi);
+		MenuListScreenSetBounds(list, position, place, width, height, text_size, text_kind, &ebx, &ebp, &save_game_screen, &edi);
 		kind = 2u;
 		count = edi;
 		texts = edi;
-		list = MEM32(esi + 0x178u);
+		list = MEM32(save_game_screen + 0x178u);
 		MenuListScreenSetTexts(list, texts, count, kind, &ebx, &ebp);
 		index = edi;
-		list = MEM32(esi + 0x178u);
+		list = MEM32(save_game_screen + 0x178u);
 		MenuListScreenSetSelected(list, index, &ebx, &ebp);
 	}
 	eax_2 = MEM32(g_esp + 0x38u);
@@ -30491,13 +30491,13 @@ void SaveGameScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t arg0,
 	type = 2u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x174u) = eax_2;
+	MEM32(save_game_screen + 0x174u) = eax_2;
 	if (eax_2 != edi)
 	{
 		size = 0x41900000u;
 		element_handle = eax_2;
 		ScrolledTextElementSetSize(element_handle, size);
-		element = MEM32(esi + 0x174u);
+		element = MEM32(save_game_screen + 0x174u);
 		screen_2 = ebx;
 		ScreenAddElement(screen_2, element, &ignored, &ignored_3);
 	}
@@ -30506,32 +30506,32 @@ void SaveGameScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t arg0,
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x170u) = eax_2;
+	MEM32(save_game_screen + 0x170u) = eax_2;
 	if (eax_2 != edi)
 	{
 		element = eax_2;
 		screen_2 = ebx;
 		ScreenAddElement(screen_2, element, &ignored, &ignored_3);
-		screen = MEM32(esi + 0x170u);
+		screen = MEM32(save_game_screen + 0x170u);
 		element_2 = ebx;
-		ScreenElementSendSelect(element_2, screen, &ignored, &ignored_3, &esi);
+		ScreenElementSendSelect(element_2, screen, &ignored, &ignored_3, &save_game_screen);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x170u);
+		element_handle = MEM32(save_game_screen + 0x170u);
 		TextLabelElementSetSize(element_handle, size);
 	}
-	ecx = MEM32(esi + 0x18u);
+	ecx = MEM32(save_game_screen + 0x18u);
 	start_data_size = 0x24u;
 	start_data = g_esp + 0x34u;
 	type = 0xFu;
 	family = 0xDu;
-	MEM32(esi + 0x180u) = edi;
+	MEM32(save_game_screen + 0x180u) = edi;
 	MEM32(g_esp + 0x54u) = edi;
 	MEM32(g_esp + 0x4Cu) = ecx;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
 	bottom = 0xB2u;
 	right = 0xBAu;
 	top = edi;
-	MEM32(esi + 0x17Cu) = eax_2;
+	MEM32(save_game_screen + 0x17Cu) = eax_2;
 	left = edi;
 	rect = g_esp + 0x18u;
 	ignored = x86_call(vcRectSet_entry, 0x000BD864u, 5, rect, left, top, right, bottom);
@@ -30540,7 +30540,7 @@ void SaveGameScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t arg0,
 	rect = g_esp + 0x18u;
 	ignored = x86_call(vcRectOffset_entry, 0x000BD87Fu, 3, rect, across, down);
 	from = g_esp + 0x18u;
-	to = esi + 0x160u;
+	to = save_game_screen + 0x160u;
 	x86_call(vcRectCopy_entry, 0x000BD890u, 2, to, from);
 	ignored = g_eax;
 	ignored_2 = g_edx;
@@ -30549,7 +30549,7 @@ void SaveGameScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t arg0,
 	type = 2u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x130u) = eax_2;
+	MEM32(save_game_screen + 0x130u) = eax_2;
 	if (eax_2 != edi)
 	{
 		element = eax_2;
@@ -30571,18 +30571,18 @@ void SaveGameScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t arg0,
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x13Cu) = eax_2;
+	MEM32(save_game_screen + 0x13Cu) = eax_2;
 	if (eax_2 != edi)
 	{
 		size = 0x41800000u;
 		element_handle = eax_2;
 		TextLabelElementSetSize(element_handle, size);
-		element = MEM32(esi + 0x13Cu);
+		element = MEM32(save_game_screen + 0x13Cu);
 		screen_2 = ebx;
 		ScreenAddElement(screen_2, element, &ignored, &ignored_3);
-		screen = MEM32(esi + 0x13Cu);
+		screen = MEM32(save_game_screen + 0x13Cu);
 		element_2 = ebx;
-		ScreenElementSendSelect(element_2, screen, &ignored, &ignored_3, &esi);
+		ScreenElementSendSelect(element_2, screen, &ignored, &ignored_3, &save_game_screen);
 	}
 	bottom = 0x12u;
 	right = 0xBAu;
@@ -30599,7 +30599,7 @@ void SaveGameScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t arg0,
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x140u) = eax_2;
+	MEM32(save_game_screen + 0x140u) = eax_2;
 	if (eax_2 != edi)
 	{
 		alignment = 2u;
@@ -30607,14 +30607,14 @@ void SaveGameScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t arg0,
 		element_handle = eax_2;
 		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_3);
 		size = 0x41800000u;
-		element_handle = MEM32(esi + 0x140u);
+		element_handle = MEM32(save_game_screen + 0x140u);
 		TextLabelElementSetSize(element_handle, size);
-		element = MEM32(esi + 0x140u);
+		element = MEM32(save_game_screen + 0x140u);
 		screen_2 = ebx;
 		ScreenAddElement(screen_2, element, &ignored, &ignored_3);
-		screen = MEM32(esi + 0x140u);
+		screen = MEM32(save_game_screen + 0x140u);
 		element_2 = ebx;
-		ScreenElementSendSelect(element_2, screen, &ignored, &ignored_3, &esi);
+		ScreenElementSendSelect(element_2, screen, &ignored, &ignored_3, &save_game_screen);
 	}
 	bottom = 0x12u;
 	right = 0xBAu;
@@ -30632,7 +30632,7 @@ void SaveGameScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t arg0,
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x144u) = eax_2;
+	MEM32(save_game_screen + 0x144u) = eax_2;
 	if (eax_2 != edi)
 	{
 		alignment = 2u;
@@ -30640,14 +30640,14 @@ void SaveGameScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t arg0,
 		element_handle = eax_2;
 		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_3);
 		size = 0x41800000u;
-		element_handle = MEM32(esi + 0x144u);
+		element_handle = MEM32(save_game_screen + 0x144u);
 		TextLabelElementSetSize(element_handle, size);
-		element = MEM32(esi + 0x144u);
+		element = MEM32(save_game_screen + 0x144u);
 		screen_2 = ebx;
 		ScreenAddElement(screen_2, element, &ignored, &ignored_3);
-		screen = MEM32(esi + 0x144u);
+		screen = MEM32(save_game_screen + 0x144u);
 		element_2 = ebx;
-		ScreenElementSendSelect(element_2, screen, &ignored, &ignored_3, &esi);
+		ScreenElementSendSelect(element_2, screen, &ignored, &ignored_3, &save_game_screen);
 	}
 	down = MEM32(g_esp + 0x24u) - MEM32(g_esp + 0x1Cu) + 7u;
 	across = edi;
@@ -30658,7 +30658,7 @@ void SaveGameScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t arg0,
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x14Cu) = eax_2;
+	MEM32(save_game_screen + 0x14Cu) = eax_2;
 	if (eax_2 != edi)
 	{
 		alignment = 2u;
@@ -30666,14 +30666,14 @@ void SaveGameScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t arg0,
 		element_handle = eax_2;
 		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_3);
 		size = 0x41600000u;
-		element_handle = MEM32(esi + 0x14Cu);
+		element_handle = MEM32(save_game_screen + 0x14Cu);
 		TextLabelElementSetSize(element_handle, size);
-		element = MEM32(esi + 0x14Cu);
+		element = MEM32(save_game_screen + 0x14Cu);
 		screen_2 = ebx;
 		ScreenAddElement(screen_2, element, &ignored, &ignored_3);
-		screen = MEM32(esi + 0x14Cu);
+		screen = MEM32(save_game_screen + 0x14Cu);
 		element_2 = ebx;
-		ScreenElementSendSelect(element_2, screen, &ignored, &ignored_3, &esi);
+		ScreenElementSendSelect(element_2, screen, &ignored, &ignored_3, &save_game_screen);
 	}
 	down = MEM32(g_esp + 0x24u) - MEM32(g_esp + 0x1Cu) + 0xCu;
 	across = edi;
@@ -30684,7 +30684,7 @@ void SaveGameScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t arg0,
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x148u) = eax_2;
+	MEM32(save_game_screen + 0x148u) = eax_2;
 	if (eax_2 != edi)
 	{
 		alignment = 2u;
@@ -30692,14 +30692,14 @@ void SaveGameScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t arg0,
 		element_handle = eax_2;
 		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_3);
 		size = 0x41600000u;
-		element_handle = MEM32(esi + 0x148u);
+		element_handle = MEM32(save_game_screen + 0x148u);
 		TextLabelElementSetSize(element_handle, size);
-		element = MEM32(esi + 0x148u);
+		element = MEM32(save_game_screen + 0x148u);
 		screen_2 = ebx;
 		ScreenAddElement(screen_2, element, &ignored, &ignored_3);
-		screen = MEM32(esi + 0x148u);
+		screen = MEM32(save_game_screen + 0x148u);
 		element_2 = ebx;
-		ScreenElementSendSelect(element_2, screen, &ignored, &ignored_3, &esi);
+		ScreenElementSendSelect(element_2, screen, &ignored, &ignored_3, &save_game_screen);
 	}
 	bottom = 0x28u;
 	right = 0x50u;
@@ -30716,37 +30716,37 @@ void SaveGameScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t arg0,
 	type = 0x16u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
-	MEM32(esi + 0x210u) = eax_2;
+	MEM32(save_game_screen + 0x210u) = eax_2;
 	if (eax_2 != edi)
 	{
 		element = eax_2;
 		screen_2 = ebx;
 		ScreenAddElement(screen_2, element, &ignored, &ignored_3);
 		button = edi;
-		element_handle = MEM32(esi + 0x210u);
+		element_handle = MEM32(save_game_screen + 0x210u);
 		ButtonPromptElementSetButton(element_handle, button);
 		arg2 = 0xFFFFFFFFu;
 		arg1_2 = 0x4B3u;
-		element_handle = MEM32(esi + 0x210u);
+		element_handle = MEM32(save_game_screen + 0x210u);
 		ScreenElementSetOwnPair(element_handle, arg1_2, arg2);
 	}
 	arg0_2 = edi;
 	SavedGamesRescan(arg0_2, &ebx, &edi);
 	checking = 1u;
-	SavedGamesShowBusyMessage(checking, &ebx, &ebp, &esi);
-	device_index = MEM32(esi + 0x124u);
+	SavedGamesShowBusyMessage(checking, &ebx, &ebp, &save_game_screen);
+	device_index = MEM32(save_game_screen + 0x124u);
 	eax_2 = SavedGamesGetDeviceStatus(device_index);
 	eax_2--;
 	carry = eax_2 != 0u;
 	eax_2 = 0u - eax_2;
-	screen_object = esi;
+	screen_object = save_game_screen;
 	SaveGameScreenDevicePresent = 0u - (eax_2 - eax_2 - carry);
 	SaveGameScreenRebuildList(screen_object);
 	arg1_2 = 1u;
-	arg0_2 = esi;
-	SaveGameScreenSetDeviceLabel(arg0_2, arg1_2, &ebx, &ebp, &esi, &edi);
+	arg0_2 = save_game_screen;
+	SaveGameScreenSetDeviceLabel(arg0_2, arg1_2, &ebx, &ebp, &save_game_screen, &edi);
 	MEM32(saved_arg0 + 8u) = 0xBD4D0u;
-	device = MEM32(esi + 0x124u);
+	device = MEM32(save_game_screen + 0x124u);
 	StorageDeviceComputeReadBufferBlocks(device);
 	callback = 0x30AF0u;
 	GameFrameSetAfterPresentCallback(callback);
@@ -31187,7 +31187,7 @@ uint32_t LocalizedTextCopyBuffer(uint32_t buffer, uint32_t length)
    0x4B5, or 0x7F0 when it fails), and rebuilds the list. */
 uint32_t SaveGameScreenSave(uint32_t edx, uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t arg0, uint32_t arg1, uint32_t arg2)
 {
-	uint32_t buffer = 0, callback = 0, device = 0, device_index = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edx_2 = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, manager = 0, mode = 0, mode_2 = 0, name = 0, number = 0, parent = 0, port = 0, screen = 0, screen_object = 0, seconds = 0, size = 0, slot = 0, text = 0;
+	uint32_t buffer = 0, callback = 0, device = 0, device_2 = 0, device_3 = 0, device_index = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edx_2 = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, manager = 0, mode = 0, mode_2 = 0, name = 0, number = 0, parent = 0, port = 0, screen = 0, screen_object = 0, seconds = 0, size = 0, slot = 0, text = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -31198,19 +31198,19 @@ uint32_t SaveGameScreenSave(uint32_t edx, uint32_t ebx, uint32_t ebp, uint32_t e
 	MEM32(g_esp) = ebp;
 	ebp_2 = g_esp;
 	g_esp = g_esp & ~7u;
-	eax = MEM32(edi + 0x124u);
+	device = SaveGameScreen_device(edi);
 	g_esp = g_esp - 0x210u;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = ebx;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = esi;
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
+	MEM32(g_esp) = device;
 	device_index = MEM32(g_esp);
 	SavedGamesGetDeviceGameCount(device_index);
 	eax = StringTableGet();
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = MEM32(edi + 0x124u);
+	MEM32(g_esp) = SaveGameScreen_device(edi);
 	ebx_2 = eax;
 	device_index = MEM32(g_esp);
 	eax = SavedGamesGetDeviceStatus(device_index);
@@ -31300,14 +31300,14 @@ uint32_t SaveGameScreenSave(uint32_t edx, uint32_t ebx, uint32_t ebp, uint32_t e
 		MEM32(g_esp) = esi_2;
 		screen = MEM32(g_esp);
 		ebx_2 = GameFrameRender(ebx_2, screen);
-		edx_2 = MEM32(edi + 0x124u);
+		device_3 = SaveGameScreen_device(edi);
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = MEM32(ebp_2 + 0x10u);
 		g_esp = g_esp - 4u;
-		MEM32(g_esp) = edx_2;
-		device = MEM32(g_esp);
+		MEM32(g_esp) = device_3;
+		device_2 = MEM32(g_esp);
 		slot = MEM32(g_esp + 4u);
-		ebx_2 = StorageDeviceCreateSaveGame(ebx_2, device, slot);
+		ebx_2 = StorageDeviceCreateSaveGame(ebx_2, device_2, slot);
 		g_esp = g_esp + 0x10u;
 		do
 		{
@@ -31326,12 +31326,12 @@ uint32_t SaveGameScreenSave(uint32_t edx, uint32_t ebx, uint32_t ebp, uint32_t e
 				manager = MEM32(g_esp);
 				number = MEM32(g_esp + 4u);
 				vcStringManagerGetText(manager, number, &eax, &ignored_2, &ignored_3);
-				edx_2 = MEM32(edi + 0x124u);
+				device_3 = SaveGameScreen_device(edi);
 				g_esp = g_esp + 0xCu;
 				g_esp = g_esp - 4u;
 				MEM32(g_esp) = eax;
 				g_esp = g_esp - 4u;
-				MEM32(g_esp) = SaveGameDeviceNameTexts(edx_2);
+				MEM32(g_esp) = SaveGameDeviceNameTexts(device_3);
 				g_esp = g_esp - 4u;
 				MEM32(g_esp) = ebx_2;
 				manager = MEM32(g_esp);
@@ -31357,7 +31357,7 @@ uint32_t SaveGameScreenSave(uint32_t edx, uint32_t ebx, uint32_t ebp, uint32_t e
 				x86_call(crt_sprintf, 0x000BE503u, 0);
 				ecx = MEM32(ebp_2 + 8u);
 				g_esp = g_esp - 4u;
-				MEM32(g_esp) = MEM32(edi + 0x18u);
+				MEM32(g_esp) = Screen_port(edi);
 				g_esp = g_esp - 4u;
 				MEM32(g_esp) = 0u;
 				g_esp = g_esp - 4u;
@@ -31387,7 +31387,7 @@ uint32_t SaveGameScreenSave(uint32_t edx, uint32_t ebx, uint32_t ebp, uint32_t e
 				GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
 				g_esp = g_esp + 4u;
 				g_esp = g_esp - 4u;
-				MEM32(g_esp) = MEM32(edi + 0x18u);
+				MEM32(g_esp) = Screen_port(edi);
 				esi_2 = 0u;
 				g_esp = g_esp - 4u;
 				MEM32(g_esp) = 0u;
@@ -31452,7 +31452,7 @@ uint32_t SaveGameScreenSave(uint32_t edx, uint32_t ebx, uint32_t ebp, uint32_t e
 	GameFrameSetAfterPresentCallback(callback);
 	g_esp = g_esp + 4u;
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = MEM32(edi + 0x18u);
+	MEM32(g_esp) = Screen_port(edi);
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 2u;
 	g_esp = g_esp - 4u;
@@ -31695,29 +31695,29 @@ void SaveGameScreenDeleteSlot(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t
    screen elements and the list, or the name entry while one is being typed. */
 void SaveGameScreenDraw(uint32_t eax, uint32_t ebx, uint32_t edi)
 {
-	uint32_t alignment = 0, arg1 = 0, arg5 = 0, buffer = 0, data = 0, data_size = 0, device_number = 0, eax_2 = 0, element = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, object_handle = 0, receiver = 0, screen = 0, screen_object = 0, sender = 0, text = 0, x = 0, y = 0;
+	uint32_t alignment = 0, arg1 = 0, arg5 = 0, buffer = 0, data = 0, data_size = 0, device = 0, eax_2 = 0, element = 0, esi = 0, free_blocks_label = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, message_id = 0, needed_blocks_label = 0, receiver = 0, save_game_screen = 0, screen = 0, screen_object = 0, sender = 0, text = 0, x = 0, y = 0;
 	uint32_t stack = 0;
 	double f0 = 0;
 
-	esi = eax;
+	save_game_screen = eax;
 	g_esp = g_esp - 0x100u;
 	StringTableGet();
 	buffer = g_esp;
 	eax_2 = LocalizedTextFormatPair(buffer);
 	text = eax_2;
-	object_handle = MEM32(esi + 0x14Cu);
+	needed_blocks_label = SaveGameScreen_needed_blocks_label(save_game_screen);
 	alignment = 8u;
-	TextLabelElementSetString(object_handle, text, alignment);
-	device_number = MEM32(esi + 0x124u);
+	TextLabelElementSetString(needed_blocks_label, text, alignment);
+	device = SaveGameScreen_device(save_game_screen);
 	buffer = g_esp;
-	eax_2 = SavedGamesGetDeviceDescription(buffer, device_number);
+	eax_2 = SavedGamesGetDeviceDescription(buffer, device);
 	text = eax_2;
-	object_handle = MEM32(esi + 0x148u);
+	free_blocks_label = SaveGameScreen_free_blocks_label(save_game_screen);
 	alignment = 8u;
-	TextLabelElementSetString(object_handle, text, alignment);
-	if (MEM32(esi + 0x180u) != 0u)
+	TextLabelElementSetString(free_blocks_label, text, alignment);
+	if (SaveGameScreen_entering(save_game_screen) != 0u)
 	{
-		esi = MEM32(esi + 0x17Cu);
+		esi = SaveGameScreen_text_entry(save_game_screen);
 		if (esi != 0u)
 		{
 			data_size = 0u;
@@ -31736,18 +31736,29 @@ void SaveGameScreenDraw(uint32_t eax, uint32_t ebx, uint32_t edi)
 		g_esp = g_esp + 0x100u;
 		return;
 	}
-	if (MEM32(esi + 0x18Cu) < edi)
+	if (SaveGameScreen_refresh_time(save_game_screen) < edi)
 	{
-		screen_object = esi;
+		screen_object = save_game_screen;
 		SaveGameScreenRebuildList(screen_object);
 		stack = edi;
 		f0 = (double)(int32_t)stack;
 		if ((int32_t)edi < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
-		MEM32(esi + 0x18Cu) = x87_ftol(x87_round(f0 + 16.5));
+		SaveGameScreen_refresh_time(save_game_screen) = x87_ftol(x87_round(f0 + 16.5));
 	}
-	eax_2 = MEM32(esi + 0x178u);
-	if (eax_2 != 0u)
+	list = SaveGameScreen_list(save_game_screen);
+	if (list != 0u)
+	{
+		data_size = 0u;
+		data = 0u;
+		receiver = list;
+		sender = ebx;
+		message_id = 0x32CAu;
+		arg5 = 0u;
+		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &save_game_screen);
+	}
+	eax_2 = MEM32(save_game_screen + 0x134u);
+	if (eax_2 != 0u && MEM32(save_game_screen + 0x138u) != 0u)
 	{
 		data_size = 0u;
 		data = 0u;
@@ -31755,22 +31766,11 @@ void SaveGameScreenDraw(uint32_t eax, uint32_t ebx, uint32_t edi)
 		sender = ebx;
 		message_id = 0x32CAu;
 		arg5 = 0u;
-		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
-	}
-	eax_2 = MEM32(esi + 0x134u);
-	if (eax_2 != 0u && MEM32(esi + 0x138u) != 0u)
-	{
-		data_size = 0u;
-		data = 0u;
-		receiver = eax_2;
-		sender = ebx;
-		message_id = 0x32CAu;
-		arg5 = 0u;
-		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
+		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &save_game_screen);
 	}
 	screen = ebx;
 	arg1 = 0u;
-	ScreenDrawElements(screen, arg1, &ignored, &ebx, &esi, &edi);
+	ScreenDrawElements(screen, arg1, &ignored, &ebx, &save_game_screen, &edi);
 	stack = (uint32_t)vcRect_right(vcScreenRect_VA) - vcRect_left(vcScreenRect_VA);
 	y = float_to_bits((float)x87_round((double)(int32_t)vcRect_top(vcScreenRect_VA) + 4.0));
 	x = float_to_bits((float)x87_round(x87_round(x87_round((double)(int32_t)stack * 0.5) + (double)(int32_t)vcRect_left(vcScreenRect_VA)) - x87_round((double)vcSprite_width(SaveGameScreenGUIHeadingsProfileSprite_VA) * 0.5)));
@@ -32254,7 +32254,7 @@ void SaveGameScreen_Register(uint32_t family)
    elements with their rectangles, stored in its fields. */
 void MenuListScreenInitLayout(uint32_t start, uint32_t edx, uint32_t esi, uint32_t screen_handle)
 {
-	uint32_t across = 0, bottom = 0, down = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, element = 0, element_handle = 0, family = 0, from = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, rect = 0, right = 0, screen = 0, screen_start = 0, size = 0, start_2 = 0, start_data = 0, start_data_size = 0, text_number = 0, to = 0, top = 0, type = 0, visible = 0;
+	uint32_t across = 0, arrow_down = 0, arrow_up = 0, backdrop = 0, bottom = 0, down = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, element = 0, element_handle = 0, family = 0, from = 0, handle = 0, height = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, rect = 0, right = 0, screen = 0, screen_start = 0, size = 0, start_2 = 0, start_data = 0, start_data_size = 0, text_number = 0, to = 0, top = 0, type = 0, visible = 0, width = 0, width_2 = 0, x = 0, y = 0;
 	uint32_t stack = 0, saved_screen_handle = 0;
 	uint32_t t1 = 0, t2 = 0;
 	double f0 = 0;
@@ -32266,25 +32266,25 @@ void MenuListScreenInitLayout(uint32_t start, uint32_t edx, uint32_t esi, uint32
 	start_2 = screen_start;
 	screen = ebx;
 	ScreenInitialize(edx, screen, start_2);
-	eax = MEM32(esi);
-	ecx = MEM32(esi + 4u);
-	edx_2 = MEM32(esi + 8u) - eax;
-	MEM32(esi + 0x128u) = eax;
+	eax = Screen_rect(esi)[0];
+	ecx = Screen_rect(esi)[1];
+	edx_2 = Screen_rect(esi)[2] - eax;
+	MenuListScreen_x(esi) = eax;
 	ebp = 0u;
-	eax = MEM32(esi + 0xCu) - ecx;
-	MEM32(esi + 0x124u) = 9u;
-	MEM32(esi + 0x12Cu) = ecx;
-	MEM32(esi + 0x130u) = edx_2;
-	MEM32(esi + 0x134u) = eax;
-	MEM32(esi + 0x3B4u) = 0u;
+	eax = Screen_rect(esi)[3] - ecx;
+	MenuListScreen_place(esi) = 9u;
+	MenuListScreen_y(esi) = ecx;
+	MenuListScreen_width(esi) = edx_2;
+	MenuListScreen_height(esi) = eax;
+	MenuListScreen_ready(esi) = 0u;
 	MEM32(esi + 0x13Cu) = 0u;
-	MEM32(esi + 0x3B8u) = 0u;
-	MEM32(esi + 0x3BCu) = 0u;
-	MEM32(esi + 0x138u) = 0xEu;
+	MenuListScreen_step_time(esi) = 0u;
+	MenuListScreen_hold_time(esi) = 0u;
+	MenuListScreen_text_size(esi) = 0xE;
 	eax = ScreenStart_own(screen_start);
 	if ((int32_t)eax <= 0xE)
 		eax = 0xEu;
-	MEM32(esi + 0x354u) = eax;
+	MenuListScreen_line_height(esi) = eax;
 	eax = esi + 0x1C0u;
 	ecx = 0x20u;
 	do
@@ -32297,40 +32297,40 @@ void MenuListScreenInitLayout(uint32_t start, uint32_t edx, uint32_t esi, uint32
 		ecx = t1 - 1u;
 		eax += 4u;
 	} while (t1 != 1u);
-	edx_2 = MEM32(esi + 0x130u);
+	width = MenuListScreen_width(esi);
 	x86_rep_stos32(g_esp + 4u, 0u, 7u);
-	bottom = MEM32(esi + 0x134u);
-	right = edx_2;
+	height = MenuListScreen_height(esi);
+	right = width;
 	top = ebp;
 	left = ebp;
 	rect = g_esp + 4u;
-	MEM32(esi + 0x340u) = ebp;
-	MEM32(esi + 0x344u) = ebp;
-	MEM32(esi + 0x348u) = ebp;
-	MEM32(esi + 0x34Cu) = ebp;
-	MEM32(esi + 0x3B0u) = 0xFFFFFFFFu;
+	MenuListScreen_selected(esi) = ebp;
+	MenuListScreen_first_shown(esi) = ebp;
+	MenuListScreen_rows(esi) = ebp;
+	MenuListScreen_count(esi) = ebp;
+	MenuListScreen_chosen(esi) = -1;
 	MEM32(g_esp + 0x18u) = ebx;
 	MEM32(g_esp + 0x14u) = ebp;
-	ignored = x86_call(vcRectSet_entry, 0x000BF07Cu, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 0x12Cu);
-	across = MEM32(esi + 0x128u);
+	ignored = x86_call(vcRectSet_entry, 0x000BF07Cu, 5, rect, left, top, right, height);
+	y = MenuListScreen_y(esi);
+	x = MenuListScreen_x(esi);
 	rect = g_esp + 4u;
-	ignored = x86_call(vcRectOffset_entry, 0x000BF094u, 3, rect, across, down);
+	ignored = x86_call(vcRectOffset_entry, 0x000BF094u, 3, rect, x, y);
 	start_data_size = 0x1Cu;
 	start_data = g_esp + 4u;
 	type = 2u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
-	MEM32(esi + 0x360u) = eax;
+	MenuListScreen_backdrop(esi) = eax;
 	if (eax != ebp)
 	{
 		element = eax;
 		screen = ebx;
 		ScreenAddElement(screen, element, &ignored, &ignored_2);
-		eax = MEM32(esi + 0x360u);
-		if (eax != GameObjectLastHandle)
+		backdrop = MenuListScreen_backdrop(esi);
+		if (backdrop != GameObjectLastHandle)
 		{
-			handle = eax;
+			handle = backdrop;
 			GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
 		}
 		else
@@ -32353,8 +32353,8 @@ void MenuListScreenInitLayout(uint32_t start, uint32_t edx, uint32_t esi, uint32
 	rect = g_esp + 4u;
 	bottom = stack;
 	ignored = x86_call(vcRectSet_entry, 0x000BF114u, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x10u;
-	across = MEM32(esi + 0x130u) + MEM32(esi) - 0x10u;
+	down = Screen_rect(esi)[1] + 0x10u;
+	across = (uint32_t)MenuListScreen_width(esi) + Screen_rect(esi)[0] - 0x10u;
 	rect = g_esp + 4u;
 	ignored = x86_call(vcRectOffset_entry, 0x000BF132u, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -32362,20 +32362,20 @@ void MenuListScreenInitLayout(uint32_t start, uint32_t edx, uint32_t esi, uint32
 	type = 3u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
-	MEM32(esi + 0x358u) = eax;
+	MenuListScreen_arrow_up(esi) = eax;
 	if (eax != ebp)
 	{
 		element = eax;
 		screen = ebx;
 		ScreenAddElement(screen, element, &ignored, &ignored_2);
 		text_number = 2u;
-		element_handle = MEM32(esi + 0x358u);
-		ScrolledTextElementSetText(element_handle, text_number);
+		arrow_up = MenuListScreen_arrow_up(esi);
+		ScrolledTextElementSetText(arrow_up, text_number);
 		visible = ebp;
-		element_handle = MEM32(esi + 0x358u);
-		ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_3);
+		arrow_up = MenuListScreen_arrow_up(esi);
+		ScreenElementSetVisible(arrow_up, visible, &ignored, &ignored_3);
 	}
-	MEM32(g_esp) = MEM32(esi + 0x134u) - 0x10u;
+	MEM32(g_esp) = MenuListScreen_height(esi) - 0x10u;
 	MEMF(g_esp) = (float)(double)(int32_t)MEM32(g_esp);
 	f0 = MenuArrowGetHeight();
 	down = x87_ftol(x87_round(FLOAT_AT(g_esp) - f0));
@@ -32387,31 +32387,31 @@ void MenuListScreenInitLayout(uint32_t start, uint32_t edx, uint32_t esi, uint32
 	type = 3u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
-	MEM32(esi + 0x35Cu) = eax;
+	MenuListScreen_arrow_down(esi) = eax;
 	if (eax != ebp)
 	{
 		element = eax;
 		screen = ebx;
 		ScreenAddElement(screen, element, &ignored, &ignored_2);
 		text_number = 3u;
-		element_handle = MEM32(esi + 0x35Cu);
-		ScrolledTextElementSetText(element_handle, text_number);
+		arrow_down = MenuListScreen_arrow_down(esi);
+		ScrolledTextElementSetText(arrow_down, text_number);
 		visible = ebp;
-		element_handle = MEM32(esi + 0x35Cu);
-		ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_3);
+		arrow_down = MenuListScreen_arrow_down(esi);
+		ScreenElementSetVisible(arrow_down, visible, &ignored, &ignored_3);
 	}
-	ebx = MEM32(esi + 0x354u) - x87_ftol(x87_round((double)(int32_t)MEM32(esi + 0x138u) * -0.75));
+	ebx = MenuListScreen_line_height(esi) - x87_ftol(x87_round((double)(int32_t)MenuListScreen_text_size(esi) * -0.75));
 	bottom = ebx;
-	right = MEM32(esi + 0x130u);
+	width_2 = MenuListScreen_width(esi);
 	top = ebp;
 	left = ebp;
 	rect = g_esp + 4u;
-	ignored = x86_call(vcRectSet_entry, 0x000BF212u, 5, rect, left, top, right, bottom);
+	ignored = x86_call(vcRectSet_entry, 0x000BF212u, 5, rect, left, top, width_2, bottom);
 	f0 = MenuArrowGetHeight();
-	down = x87_ftol(f0) + MEM32(esi + 0x12Cu) + 0x10u;
-	across = MEM32(esi + 0x128u);
+	down = x87_ftol(f0) + MenuListScreen_y(esi) + 0x10u;
+	x = MenuListScreen_x(esi);
 	rect = g_esp + 4u;
-	ignored = x86_call(vcRectOffset_entry, 0x000BF238u, 3, rect, across, down);
+	ignored = x86_call(vcRectOffset_entry, 0x000BF238u, 3, rect, x, down);
 	MEM32(g_esp + 0x1Cu) = MEM32(esi + 0x13Cu);
 	edi = esi + 0x374u;
 	MEM32(g_esp) = 0xFu;
@@ -32423,7 +32423,7 @@ void MenuListScreenInitLayout(uint32_t start, uint32_t edx, uint32_t esi, uint32
 		family = 0xCu;
 		GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
 		MEM32(edi) = eax;
-		size = float_to_bits((float)(double)(int32_t)MEM32(esi + 0x138u));
+		size = float_to_bits((float)(double)(int32_t)MenuListScreen_text_size(esi));
 		element_handle = eax;
 		TextLabelElementSetSize(element_handle, size);
 		element = MEM32(edi);
@@ -32837,19 +32837,17 @@ void MenuListScreenClear(uint32_t list)
 /* The list's chosen entry (+0x3B0): -1 until A or Start was pressed on one. */
 void MenuListScreenGetChosen(uint32_t object_handle, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0;
+	uint32_t eax = 0, handle = 0, ignored = 0, menu_list_screen = 0;
 
 	eax = object_handle;
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, p_ecx, &ignored);
-		eax = MEM32(eax + 0x3B0u);
-		*p_eax = eax;
+		GameObjectFromHandle(handle, &menu_list_screen, p_ecx, &ignored);
+		*p_eax = MenuListScreen_chosen(menu_list_screen);
 		return;
 	}
-	eax = MEM32(GameObjectLastObject + 0x3B0u);
-	*p_eax = eax;
+	*p_eax = MenuListScreen_chosen(GameObjectLastObject);
 }
 
 /* Rebuilds the visible rows of a screen list: gives each row its text id with TextLabelElementSetText,
@@ -32957,7 +32955,7 @@ void MenuListScreenRefresh(uint32_t screen_handle, uint32_t screen_object, uint3
    list. */
 void MenuListScreenSetBorders(uint32_t list, uint32_t border_c, uint32_t border_a, uint32_t border_d, uint32_t border_b)
 {
-	uint32_t eax = 0, element_handle = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t backdrop = 0, eax = 0, element_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, menu_list_screen = 0;
 	uint32_t saved_border_b = 0, saved_border_d = 0, saved_border_a = 0, saved_border_c = 0;
 
 	saved_border_c = border_c;
@@ -32968,14 +32966,14 @@ void MenuListScreenSetBorders(uint32_t list, uint32_t border_c, uint32_t border_
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(handle, &menu_list_screen, &ignored, &ignored_2);
 	}
 	else
-		eax = GameObjectLastObject;
-	eax = MEM32(eax + 0x360u);
-	if (eax == 0u)
+		menu_list_screen = GameObjectLastObject;
+	backdrop = MenuListScreen_backdrop(menu_list_screen);
+	if (backdrop == 0u)
 		return;
-	element_handle = eax;
+	element_handle = backdrop;
 	border_c = saved_border_c;
 	border_a = saved_border_a;
 	border_d = saved_border_d;
@@ -33094,7 +33092,7 @@ uint32_t MenuListScreenGetRect(uint32_t list)
    PauseScreenSetMenu gives it 1 for the pause menu's list. */
 void MenuListScreenSetBackground(uint32_t list, uint32_t background)
 {
-	uint32_t eax = 0, element_handle = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t backdrop = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0, menu_list_screen = 0;
 	uint32_t saved_background = 0;
 
 	saved_background = background;
@@ -33102,14 +33100,14 @@ void MenuListScreenSetBackground(uint32_t list, uint32_t background)
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		element_handle = MEM32(eax + 0x360u);
+		GameObjectFromHandle(handle, &menu_list_screen, &ignored, &ignored_2);
+		backdrop = MenuListScreen_backdrop(menu_list_screen);
 		background = saved_background;
-		ScrolledTextElementSetBackground(element_handle, background);
+		ScrolledTextElementSetBackground(backdrop, background);
 		return;
 	}
-	element_handle = MEM32(GameObjectLastObject + 0x360u);
-	ScrolledTextElementSetBackground(element_handle, background);
+	backdrop = MenuListScreen_backdrop(GameObjectLastObject);
+	ScrolledTextElementSetBackground(backdrop, background);
 }
 
 /* resolves list through GameObjectFromHandle and copies count dwords of the array icons into the
@@ -33182,18 +33180,18 @@ void MenuListScreenSetIconOverlays(uint32_t list, uint32_t overlays, uint32_t co
    GameObjectFromHandle. */
 uint32_t MenuListScreenGetSelected(uint32_t object_handle)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0, menu_list_screen = 0, selected = 0;
 
 	eax = object_handle;
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		eax = MEM32(eax + 0x340u);
-		return eax;
+		GameObjectFromHandle(handle, &menu_list_screen, &ignored, &ignored_2);
+		selected = MenuListScreen_selected(menu_list_screen);
+		return selected;
 	}
-	eax = MEM32(GameObjectLastObject + 0x340u);
-	return eax;
+	selected = MenuListScreen_selected(GameObjectLastObject);
+	return selected;
 }
 
 /* resolves list through GameObjectFromHandle and sets the object's field at +0x3B0 to 0xFFFFFFFF, the
@@ -33202,19 +33200,19 @@ uint32_t MenuListScreenGetSelected(uint32_t object_handle)
    resetting the screen. */
 uint32_t MenuListScreenClearChosen(uint32_t list)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0, menu_list_screen = 0;
 
 	eax = list;
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		MEM32(eax + 0x3B0u) = 0xFFFFFFFFu;
-		return eax;
+		GameObjectFromHandle(handle, &menu_list_screen, &ignored, &ignored_2);
+		MenuListScreen_chosen(menu_list_screen) = -1;
+		return menu_list_screen;
 	}
-	eax = GameObjectLastObject;
-	MEM32(eax + 0x3B0u) = 0xFFFFFFFFu;
-	return eax;
+	menu_list_screen = GameObjectLastObject;
+	MenuListScreen_chosen(menu_list_screen) = -1;
+	return menu_list_screen;
 }
 
 /* The space between a menu's rows: the height (arg0) less 32 and twice the margin and less 0.75 of the
@@ -33861,7 +33859,7 @@ void MenuListScreenSetTexts(uint32_t list, uint32_t texts, uint32_t count, uint8
    fields. */
 void TextEntryScreenInit(uint32_t ecx, uint32_t edx, uint32_t esi, uint32_t arg0, uint32_t screen_handle)
 {
-	uint32_t across = 0, alignment = 0, arg1 = 0, arg2 = 0, bottom = 0, button = 0, down = 0, eax = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx_2 = 0, element = 0, element_2 = 0, element_handle = 0, family = 0, from = 0, handle = 0, height = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, object_handle = 0, rect = 0, right = 0, screen = 0, screen_2 = 0, size = 0, start = 0, start_data = 0, start_data_size = 0, text_number = 0, to = 0, top = 0, type = 0, visible = 0;
+	uint32_t across = 0, alignment = 0, arg1 = 0, arg2 = 0, bottom = 0, button = 0, down = 0, eax = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx_2 = 0, element = 0, element_2 = 0, element_handle = 0, family = 0, frame = 0, from = 0, handle = 0, height = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, label = 0, label_2 = 0, left = 0, object_handle = 0, rect = 0, right = 0, screen = 0, size = 0, start = 0, start_data = 0, start_data_size = 0, text_number = 0, to = 0, top = 0, type = 0, visible = 0;
 	uint32_t stack = 0, stack_40 = 0, saved_screen_handle = 0, stack_200000 = 0;
 
 	g_esp = g_esp - 0x1Cu;
@@ -33870,26 +33868,26 @@ void TextEntryScreenInit(uint32_t ecx, uint32_t edx, uint32_t esi, uint32_t arg0
 	ebp = screen_handle;
 	stack = (uint32_t)vcRect_right(vcScreenRect_VA) - vcRect_left(vcScreenRect_VA);
 	start = ecx;
-	screen_2 = ebp;
+	screen = ebp;
 	stack = float_to_bits((float)x87_round((double)(int32_t)stack * 0.5));
-	ScreenInitialize(edx, screen_2, start);
+	ScreenInitialize(edx, screen, start);
 	ebx = 0u;
 	MEM32(stack_200000 + 8u) = 0x59010u;
 	x86_rep_stos32(g_esp, 0u, 7u);
 	top = 0u;
 	left = 0u;
 	rect = g_esp;
-	MEM32(esi + 0x344u) = 0u;
-	MEM32(esi + 0x26Cu) = 0u;
-	MEM8(esi + 0x14Cu) = 0u;
-	MEM32(esi + 0x33Cu) = 4u;
-	MEM32(esi + 0x340u) = 9u;
+	TextEntryScreen_confirmed(esi) = 0u;
+	TextEntryScreen_grid_shown(esi) = 0u;
+	MEM8(TextEntryScreen_text_VA(esi)) = 0u;
+	TextEntryScreen_cursor_row(esi) = 4;
+	TextEntryScreen_cursor_column(esi) = 9;
 	MEM32(esi + 0x348u) = 0u;
 	MEM32(esi + 0x34Cu) = 0u;
-	MEM32(esi + 0x250u) = 0u;
+	TextEntryScreen_length(esi) = 0;
 	MEM32(esi + 0x350u) = 0u;
-	MEM32(esi + 0x354u) = 0u;
-	MEM32(esi + 0x358u) = 0u;
+	TextEntryScreen_step_time(esi) = 0u;
+	TextEntryScreen_hold_time(esi) = 0u;
 	MEM32(g_esp + 0x14u) = ebp;
 	MEM32(g_esp + 0x10u) = 0xFu;
 	right = 0x1AEu;
@@ -33905,16 +33903,16 @@ void TextEntryScreenInit(uint32_t ecx, uint32_t edx, uint32_t esi, uint32_t arg0
 	type = 2u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
-	MEM32(esi + 0x124u) = eax;
+	TextEntryScreen_frame(esi) = eax;
 	if (eax != 0u)
 	{
 		element = eax;
-		screen_2 = ebp;
-		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
-		eax = MEM32(esi + 0x124u);
-		if (eax != GameObjectLastHandle)
+		screen = ebp;
+		ScreenAddElement(screen, element, &ignored, &ignored_2);
+		frame = TextEntryScreen_frame(esi);
+		if (frame != GameObjectLastHandle)
 		{
-			handle = eax;
+			handle = frame;
 			GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
 		}
 		else
@@ -33938,18 +33936,18 @@ void TextEntryScreenInit(uint32_t ecx, uint32_t edx, uint32_t esi, uint32_t arg0
 	type = 1u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
-	MEM32(esi + 0x128u) = eax;
+	TextEntryScreen_label(esi) = eax;
 	if (eax != ebx)
 	{
 		element = eax;
-		screen_2 = ebp;
-		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
+		screen = ebp;
+		ScreenAddElement(screen, element, &ignored, &ignored_2);
 		size = 0x41900000u;
-		element_handle = MEM32(esi + 0x128u);
-		TextLabelElementSetSize(element_handle, size);
-		screen = MEM32(esi + 0x128u);
+		label_2 = TextEntryScreen_label(esi);
+		TextLabelElementSetSize(label_2, size);
+		label = TextEntryScreen_label(esi);
 		element_2 = ebp;
-		ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &esi);
+		ScreenElementSendSelect(element_2, label, &ignored, &ignored_2, &esi);
 		eax = MEM32(esi + 0x128u);
 		if (eax != GameObjectLastHandle)
 		{
@@ -33992,8 +33990,8 @@ void TextEntryScreenInit(uint32_t ecx, uint32_t edx, uint32_t esi, uint32_t arg0
 	if (eax != ebx)
 	{
 		element = eax;
-		screen_2 = ebp;
-		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
+		screen = ebp;
+		ScreenAddElement(screen, element, &ignored, &ignored_2);
 	}
 	ebp = TextEntryKeyTexts_VA;
 	ebx = 0xFFE4D761u;
@@ -34035,8 +34033,8 @@ void TextEntryScreenInit(uint32_t ecx, uint32_t edx, uint32_t esi, uint32_t arg0
 			if (eax != 0u)
 			{
 				element = eax;
-				screen_2 = saved_screen_handle;
-				ScreenAddElement(screen_2, element, &ignored, &ignored_2);
+				screen = saved_screen_handle;
+				ScreenAddElement(screen, element, &ignored, &ignored_2);
 				alignment = 2u;
 				text_number = MEM32(ebp);
 				element_handle = MEM32(edi);
@@ -34160,8 +34158,8 @@ void TextEntryScreenInit(uint32_t ecx, uint32_t edx, uint32_t esi, uint32_t arg0
 	if (eax != 0u)
 	{
 		element = eax;
-		screen_2 = edi;
-		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
+		screen = edi;
+		ScreenAddElement(screen, element, &ignored, &ignored_2);
 		button = 0u;
 		element_handle = MEM32(esi + 0x254u);
 		ButtonPromptElementSetButton(element_handle, button);
@@ -34234,7 +34232,7 @@ uint32_t TextEntryScreenDestroy(uint32_t screen_handle, uint32_t screen, uint32_
    QuadDrawClipped and ScreenDrawElements. */
 void TextEntryScreenDraw(uint32_t ebx, uint32_t esi, uint32_t screen_handle, uint32_t screen)
 {
-	uint32_t across = 0, arg1 = 0, bottom = 0, count = 0, down = 0, eax = 0, ebp = 0, ebx_2 = 0, edi = 0, element = 0, element_handle = 0, esi_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, object_handle = 0, rect = 0, right = 0, screen_2 = 0, screen_3 = 0, top = 0, visible = 0, x = 0, y = 0;
+	uint32_t across = 0, arg1 = 0, bottom = 0, box = 0, count = 0, down = 0, eax = 0, ebp = 0, ebx_2 = 0, edi = 0, element = 0, element_handle = 0, esi_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, object_handle = 0, rect = 0, right = 0, screen_2 = 0, screen_3 = 0, top = 0, visible = 0, x = 0, y = 0;
 	uint32_t stack = 0, stack_24 = 0, stack_28 = 0, stack_1FFFF8 = 0, saved_screen_handle = 0;
 	double f0 = 0, f1 = 0;
 
@@ -34242,10 +34240,10 @@ void TextEntryScreenDraw(uint32_t ebx, uint32_t esi, uint32_t screen_handle, uin
 	saved_screen_handle = screen_handle;
 	stack_1FFFF8 = screen;
 	edi = stack_1FFFF8;
-	if (MEM32(edi + 0x26Cu) == 0u)
+	if (TextEntryScreen_grid_shown(edi) == 0u)
 	{
-		element_handle = MEM32(edi + 0x258u);
-		eax = ScrolledTextElementIsChosen(element_handle);
+		box = TextEntryScreen_box(edi);
+		eax = ScrolledTextElementIsChosen(box);
 		if (eax != 0u)
 		{
 			ebx = 0u;
@@ -34275,7 +34273,7 @@ void TextEntryScreenDraw(uint32_t ebx, uint32_t esi, uint32_t screen_handle, uin
 				edi = stack_1FFFF8;
 			}
 			esi = stack_1FFFF8;
-			screen_3 = MEM32(esi + 0x334u);
+			screen_3 = TextEntryScreen_keys(esi)[49];
 			element = saved_screen_handle;
 			ScreenElementSendSelect(element, screen_3, &ignored, &ignored_3, &esi);
 			MEM32(esi + 0x26Cu) = 1u;
@@ -34413,7 +34411,7 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 	bool L_0C1710 = false, L_0C1716 = false, L_0C1918 = false;
 	uint32_t zero = 0, carry = 0;
 	uint8_t eax_2 = 0, ecx_2 = 0, edx_2 = 0;
-	uint32_t alignment = 0, clear_length = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, element = 0, element_handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, manager = 0, number = 0, object_handle = 0, screen_2 = 0, text = 0;
+	uint32_t alignment = 0, clear_length = 0, cursor_row = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, element = 0, element_handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, label = 0, length = 0, length_2 = 0, manager = 0, number = 0, port = 0, port_2 = 0, screen_2 = 0, text = 0;
 	uint32_t stack = 0, stack_30 = 0, stack_34 = 0, saved_time = 0, saved_handle = 0;
 	double f0 = 0;
 
@@ -34438,14 +34436,14 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 		edi += eax * 0x21u;
 		MEM32(g_esp) = edi;
 	}
-	if (MEM32(screen + 0x354u) < edi)
+	if (TextEntryScreen_step_time(screen) < edi)
 	{
-		ebx = MEM32(screen + 0x18u);
+		port = Screen_port(screen);
 		ebp = vcPad_pressed_left_y(vcPads(3));
 		edi = vcPad_pressed_left_y(vcPads(2));
 		edx = vcPad_pressed_left_y(vcPads(1));
 		ecx = vcPad_pressed_left_y(vcPads(0));
-		if ((int32_t)ebx < 0)
+		if ((int32_t)port < 0)
 		{
 			if (vcPad_pressed_up(vcPads(0)) != 0u || (ecx != 0u && (double)vcPad_left_y(vcPads(0)) > 0.0f) || vcPad_pressed_up(vcPads(1)) != 0u || (edx != 0u && (double)vcPad_left_y(vcPads(1)) > 0.0f) || vcPad_pressed_up(vcPads(2)) != 0u || (edi != 0u && (double)vcPad_left_y(vcPads(2)) > 0.0f) || vcPad_pressed_up(vcPads(3)) != 0u)
 				MEM32(g_esp + 0x10u) = 1u;
@@ -34462,7 +34460,7 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 		}
 		else
 		{
-			eax = ebx * 0x210u;
+			eax = port * 0x210u;
 			if (MEM32(eax + vcPad_pressed_up_VA(vcPads_VA)) != 0u)
 				MEM32(g_esp + 0x10u) = 1u;
 			else if (MEM32(eax + vcPad_pressed_left_y_VA(vcPads_VA)) == 0u)
@@ -34476,7 +34474,7 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 					MEM32(g_esp + 0x10u) = 0u;
 			}
 		}
-		if ((int32_t)ebx < 0)
+		if ((int32_t)port < 0)
 		{
 			if (vcPad_pressed_down(vcPads(0)) != 0u || (ecx != 0u && (double)vcPad_left_y(vcPads(0)) < 0.0f) || vcPad_pressed_down(vcPads(1)) != 0u || (edx != 0u && (double)vcPad_left_y(vcPads(1)) < 0.0f) || vcPad_pressed_down(vcPads(2)) != 0u || (edi != 0u && (double)vcPad_left_y(vcPads(2)) < 0.0f) || vcPad_pressed_down(vcPads(3)) != 0u)
 				MEM32(g_esp + 0xCu) = 1u;
@@ -34493,7 +34491,7 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 		}
 		else
 		{
-			eax = ebx * 0x210u;
+			eax = port * 0x210u;
 			if (MEM32(eax + vcPad_pressed_down_VA(vcPads_VA)) != 0u)
 				MEM32(g_esp + 0xCu) = 1u;
 			else if (MEM32(eax + vcPad_pressed_left_y_VA(vcPads_VA)) == 0u)
@@ -34511,7 +34509,7 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 		edi = vcPad_pressed_left_x(vcPads(2));
 		edx = vcPad_pressed_left_x(vcPads(1));
 		ecx = vcPad_pressed_left_x(vcPads(0));
-		if ((int32_t)ebx < 0)
+		if ((int32_t)port < 0)
 		{
 			if (vcPad_pressed_right(vcPads(0)) != 0u || (ecx != 0u && (double)vcPad_left_x(vcPads(0)) > 0.0f) || vcPad_pressed_right(vcPads(1)) != 0u || (edx != 0u && (double)vcPad_left_x(vcPads(1)) > 0.0f) || vcPad_pressed_right(vcPads(2)) != 0u || (edi != 0u && (double)vcPad_left_x(vcPads(2)) > 0.0f) || vcPad_pressed_right(vcPads(3)) != 0u)
 				MEM32(g_esp + 8u) = 1u;
@@ -34528,7 +34526,7 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 		}
 		else
 		{
-			eax = ebx * 0x210u;
+			eax = port * 0x210u;
 			if (MEM32(eax + vcPad_pressed_right_VA(vcPads_VA)) != 0u)
 				MEM32(g_esp + 8u) = 1u;
 			else if (MEM32(eax + vcPad_pressed_left_x_VA(vcPads_VA)) == 0u)
@@ -34542,7 +34540,7 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 					MEM32(g_esp + 8u) = 0u;
 			}
 		}
-		if ((int32_t)ebx < 0)
+		if ((int32_t)port < 0)
 		{
 			if (vcPad_pressed_left(vcPads(0)) != 0u || (ecx != 0u && (double)vcPad_left_x(vcPads(0)) < 0.0f) || vcPad_pressed_left(vcPads(1)) != 0u || (edx != 0u && (double)vcPad_left_x(vcPads(1)) < 0.0f) || vcPad_pressed_left(vcPads(2)) != 0u || (edi != 0u && (double)vcPad_left_x(vcPads(2)) < 0.0f) || vcPad_pressed_left(vcPads(3)) != 0u)
 				MEM32(g_esp + 4u) = 1u;
@@ -34559,7 +34557,7 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 		}
 		else
 		{
-			eax = ebx * 0x210u;
+			eax = port * 0x210u;
 			if (MEM32(eax + vcPad_pressed_left_VA(vcPads_VA)) != 0u)
 				MEM32(g_esp + 4u) = 1u;
 			else if (MEM32(eax + vcPad_pressed_left_x_VA(vcPads_VA)) == 0u)
@@ -34574,18 +34572,18 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 			}
 		}
 		eax = MEM32(g_esp);
-		MEM32(screen + 0x354u) = eax + 0x18u;
+		TextEntryScreen_step_time(screen) = eax + 0x18u;
 		ecx = MEM32(g_esp + 0x10u);
-		if (ecx != 0u || MEM32(g_esp + 0xCu) != 0u || MEM32(g_esp + 4u) != 0u || MEM32(g_esp + 8u) != 0u || MEM32(screen + 0x358u) == 0u)
-			MEM32(screen + 0x358u) = eax + 0x1EFu;
-		if (MEM32(screen + 0x358u) < eax)
+		if (ecx != 0u || MEM32(g_esp + 0xCu) != 0u || MEM32(g_esp + 4u) != 0u || MEM32(g_esp + 8u) != 0u || TextEntryScreen_hold_time(screen) == 0u)
+			TextEntryScreen_hold_time(screen) = eax + 0x1EFu;
+		if (TextEntryScreen_hold_time(screen) < eax)
 		{
 			if (ecx != 0u)
 			{
 				MEM32(g_esp + 0x10u) = 1u;
 				ecx = 0u;
 			}
-			else if ((int32_t)ebx < 0)
+			else if ((int32_t)port < 0)
 			{
 				if (vcPad_read_before(vcPads(0))[6] != 0u || (double)vcPad_left_y(vcPads(0)) > 0.0f || vcPad_read_before(vcPads(1))[6] != 0u || (double)vcPad_left_y(vcPads(1)) > 0.0f || vcPad_read_before(vcPads(2))[6] != 0u || (double)vcPad_left_y(vcPads(2)) > 0.0f || vcPad_read_before(vcPads(3))[6] != 0u || (double)vcPad_left_y(vcPads(3)) > 0.0f)
 				{
@@ -34600,7 +34598,7 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 			}
 			else
 			{
-				eax = ebx * 0x210u;
+				eax = port * 0x210u;
 				if (MEM8(eax + (vcPad_read_before_VA(vcPads_VA) + 0x6u)) != 0u || FLOAT_AT(eax + vcPad_left_y_VA(vcPads_VA)) > 0.0f)
 				{
 					MEM32(g_esp + 0x10u) = 1u;
@@ -34617,7 +34615,7 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 				edx = 1u;
 				MEM32(g_esp + 0xCu) = 1u;
 			}
-			else if ((int32_t)ebx < (int32_t)ecx)
+			else if ((int32_t)port < (int32_t)ecx)
 			{
 				if (vcPad_read_before(vcPads(0))[7] != 0u || (double)vcPad_left_y(vcPads(0)) < 0.0f || vcPad_read_before(vcPads(1))[7] != 0u || (double)vcPad_left_y(vcPads(1)) < 0.0f || vcPad_read_before(vcPads(2))[7] != 0u || (double)vcPad_left_y(vcPads(2)) < 0.0f || vcPad_read_before(vcPads(3))[7] != 0u || (double)vcPad_left_y(vcPads(3)) < 0.0f)
 				{
@@ -34632,7 +34630,7 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 			}
 			else
 			{
-				eax = ebx * 0x210u;
+				eax = port * 0x210u;
 				if (MEM8(eax + (vcPad_read_before_VA(vcPads_VA) + 0x7u)) != 0u || FLOAT_AT(eax + vcPad_left_y_VA(vcPads_VA)) < 0.0f)
 				{
 					edx = 1u;
@@ -34646,7 +34644,7 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 			}
 			if (MEM32(g_esp + 8u) != ecx)
 				MEM32(g_esp + 8u) = edx;
-			else if ((int32_t)ebx < (int32_t)ecx)
+			else if ((int32_t)port < (int32_t)ecx)
 			{
 				if (vcPad_read_before(vcPads(0))[9] != 0u || (double)vcPad_left_x(vcPads(0)) > 0.0f || vcPad_read_before(vcPads(1))[9] != 0u || (double)vcPad_left_x(vcPads(1)) > 0.0f || vcPad_read_before(vcPads(2))[9] != 0u || (double)vcPad_left_x(vcPads(2)) > 0.0f || vcPad_read_before(vcPads(3))[9] != 0u || (double)vcPad_left_x(vcPads(3)) > 0.0f)
 					MEM32(g_esp + 8u) = edx;
@@ -34655,7 +34653,7 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 			}
 			else
 			{
-				eax = ebx * 0x210u;
+				eax = port * 0x210u;
 				if (MEM8(eax + (vcPad_read_before_VA(vcPads_VA) + 0x9u)) != 0u || FLOAT_AT(eax + vcPads_VA) > 0.0f)
 					MEM32(g_esp + 8u) = edx;
 				else
@@ -34663,7 +34661,7 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 			}
 			if (MEM32(g_esp + 4u) != ecx)
 				MEM32(g_esp + 4u) = edx;
-			else if ((int32_t)ebx < (int32_t)ecx)
+			else if ((int32_t)port < (int32_t)ecx)
 			{
 				if (vcPad_read_before(vcPads(0))[8] != 0u || (double)vcPad_left_x(vcPads(0)) < 0.0f || vcPad_read_before(vcPads(1))[8] != 0u || (double)vcPad_left_x(vcPads(1)) < 0.0f || vcPad_read_before(vcPads(2))[8] != 0u || (double)vcPad_left_x(vcPads(2)) < 0.0f || vcPad_read_before(vcPads(3))[8] != 0u || (double)vcPad_left_x(vcPads(3)) < 0.0f)
 					MEM32(g_esp + 4u) = edx;
@@ -34672,19 +34670,19 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 			}
 			else
 			{
-				eax = ebx * 0x210u;
+				eax = port * 0x210u;
 				if (MEM8(eax + (vcPad_read_before_VA(vcPads_VA) + 0x8u)) != 0u || FLOAT_AT(eax + vcPads_VA) < 0.0f)
 					MEM32(g_esp + 4u) = edx;
 				else
 					MEM32(g_esp + 4u) = ecx;
 			}
 			ecx = MEM32(g_esp + 0x10u);
-			MEM32(screen + 0x358u) = MEM32(g_esp) + 0x1EFu;
+			TextEntryScreen_hold_time(screen) = MEM32(g_esp) + 0x1EFu;
 		}
 		if (ecx != 0u || MEM32(g_esp + 0xCu) != 0u || MEM32(g_esp + 4u) != 0u || MEM32(g_esp + 8u) != 0u)
 			MenuCursorSoundAsked = 1u;
 	}
-	eax = MEM32(screen + 0x18u);
+	eax = Screen_port(screen);
 	if ((int32_t)eax >= 0)
 	{
 		eax = eax * 0x210u;
@@ -34709,30 +34707,30 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 	{
 		ebx = 1u;
 		MenuConfirmSoundAsked = 1u;
-		ecx = MEM32(screen + 0x33Cu);
-		if (ecx != 4u)
+		cursor_row = TextEntryScreen_cursor_row(screen);
+		if (cursor_row != 4u)
 			L_0C1918 = true;
-		else if (MEM32(screen + 0x340u) != 9u)
+		else if ((uint32_t)TextEntryScreen_cursor_column(screen) != 9u)
 		{
-			L_0C1918 = ecx != 4u;
+			L_0C1918 = cursor_row != 4u;
 			if (!L_0C1918)
 			{
-				if (MEM32(screen + 0x340u) != 8u)
+				if ((uint32_t)TextEntryScreen_cursor_column(screen) != 8u)
 				{
-					L_0C1918 = ecx != 4u;
+					L_0C1918 = cursor_row != 4u;
 					if (!L_0C1918)
 					{
-						if (MEM32(screen + 0x340u) != 3u)
+						if ((uint32_t)TextEntryScreen_cursor_column(screen) != 3u)
 						{
-							L_0C1918 = ecx != 4u;
+							L_0C1918 = cursor_row != 4u;
 							if (!L_0C1918)
 							{
-								if (MEM32(screen + 0x340u) != ecx)
+								if ((uint32_t)TextEntryScreen_cursor_column(screen) != cursor_row)
 								{
-									L_0C1918 = ecx != 4u || MEM32(screen + 0x340u) != 6u;
+									L_0C1918 = cursor_row != 4u || (uint32_t)TextEntryScreen_cursor_column(screen) != 6u;
 									if (!L_0C1918)
 									{
-										edi = MEM32(screen + 0x250u);
+										edi = TextEntryScreen_length(screen);
 										L_0C1918 = edi >= 0xCu;
 										if (!L_0C1918)
 										{
@@ -34757,14 +34755,14 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 												if (edi < eax - edx)
 												{
 													MEM8(edi + screen + 0x14Cu) = 0x20u;
-													MEM32(screen + 0x250u) = MEM32(screen + 0x250u) + 1u;
+													TextEntryScreen_length(screen)++;
 												}
 											}
 											else
 											{
 												edx = edi + screen + 0x14Cu;
 												ecx = g_esp;
-												MEM32(screen + 0x250u) = edi + 1u;
+												TextEntryScreen_length(screen) = edi + 1u;
 												do
 												{
 													eax_2 = MEM8(ecx);
@@ -34775,10 +34773,10 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 											}
 											alignment = ebx;
 											text = ebp;
-											object_handle = MEM32(screen + 0x128u);
-											TextLabelElementSetString(object_handle, text, alignment);
+											label = TextEntryScreen_label(screen);
+											TextLabelElementSetString(label, text, alignment);
 											stack_30 = 0u;
-											stack_34 = MEM32(screen + 0x128u);
+											stack_34 = TextEntryScreen_label(screen);
 											element_handle = stack_34;
 											clear_length = stack_30;
 											ScreenElementRefreshTextLength(element_handle, clear_length, &ignored, &ignored_2);
@@ -34795,12 +34793,12 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 										ecx_2 = MEM8(eax);
 										eax++;
 									} while (ecx_2 != 0u);
-									ecx = MEM32(screen + 0x250u);
+									ecx = TextEntryScreen_length(screen);
 									if (ecx < eax - edx)
 									{
 										eax = ebp;
 										ecx++;
-										MEM32(screen + 0x250u) = ecx;
+										TextEntryScreen_length(screen) = ecx;
 										edi = eax + 1u;
 										do
 										{
@@ -34816,31 +34814,31 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 												ecx_2 = MEM8(eax);
 												eax++;
 											} while (ecx_2 != 0u);
-											MEM32(screen + 0x250u) = eax - edx;
+											TextEntryScreen_length(screen) = eax - edx;
 										}
 										else
-											MEM32(screen + 0x250u) = ecx;
+											TextEntryScreen_length(screen) = ecx;
 									}
 								}
 							}
 						}
 						else
 						{
-							eax = MEM32(screen + 0x250u);
+							eax = TextEntryScreen_length(screen);
 							if (eax != 0u)
 							{
 								eax--;
 								carry = eax > 0u;
-								MEM32(screen + 0x250u) = eax;
-								MEM32(screen + 0x250u) = (0u - carry) & eax;
+								TextEntryScreen_length(screen) = eax;
+								TextEntryScreen_length(screen) = (0u - carry) & eax;
 							}
 						}
 					}
 				}
 				else
 				{
-					ecx = MEM32(screen + 0x250u);
-					if (ecx != 0u)
+					length_2 = TextEntryScreen_length(screen);
+					if (length_2 != 0u)
 					{
 						edi = screen + 0x14Cu;
 						eax = edi;
@@ -34850,30 +34848,30 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 							edx_2 = MEM8(eax);
 							eax++;
 						} while (edx_2 != 0u);
-						zero = ecx - (eax - ebp) == 0u;
+						zero = length_2 - (eax - ebp) == 0u;
 						alignment = ebx;
 						text = edi;
-						MEM8(ecx + screen + 0x14Bu) = (uint8_t)(zero - 1u) & 0x20u;
-						object_handle = MEM32(screen + 0x128u);
-						TextLabelElementSetString(object_handle, text, alignment);
+						MEM8(length_2 + screen + 0x14Bu) = (uint8_t)(zero - 1u) & 0x20u;
+						label = TextEntryScreen_label(screen);
+						TextLabelElementSetString(label, text, alignment);
 						clear_length = 0u;
-						element_handle = MEM32(screen + 0x128u);
-						ScreenElementRefreshTextLength(element_handle, clear_length, &eax, &ignored_2);
-						ebx = MEM32(screen + 0x250u) - 1u;
+						label = TextEntryScreen_label(screen);
+						ScreenElementRefreshTextLength(label, clear_length, &eax, &ignored_2);
+						ebx = TextEntryScreen_length(screen) - 1u;
 						ecx = ebx;
 						carry = ecx > 0u;
-						MEM32(screen + 0x250u) = ebx;
-						MEM32(screen + 0x250u) = (eax - eax - carry) & ecx;
+						TextEntryScreen_length(screen) = ebx;
+						TextEntryScreen_length(screen) = (eax - eax - carry) & ecx;
 					}
 				}
 			}
 		}
 		else
-			MEM32(screen + 0x344u) = ebx;
+			TextEntryScreen_confirmed(screen) = ebx;
 		if (L_0C1918)
 		{
-			ebp = MEM32(screen + 0x250u);
-			if (ebp < 0xCu)
+			length = TextEntryScreen_length(screen);
+			if (length < 0xCu)
 			{
 				ebx = screen + 0x14Cu;
 				eax = ebx;
@@ -34883,7 +34881,7 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 					edx_2 = MEM8(eax);
 					eax++;
 				} while (edx_2 != 0u);
-				if (ebp != eax - edi)
+				if (length != eax - edi)
 				{
 					eax = ebx;
 					edi = eax + 1u;
@@ -34892,27 +34890,27 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 						edx_2 = MEM8(eax);
 						eax++;
 					} while (edx_2 != 0u);
-					if (ebp < eax - edi)
+					if (length < eax - edi)
 					{
-						stack = TextEntryKeyTexts(MEM32(screen + 0x340u) + ecx * 5u * 2u);
+						stack = TextEntryKeyTexts(TextEntryScreen_cursor_column(screen) + cursor_row * 5u * 2u);
 						eax = StringTableGet();
 						manager = eax;
 						number = stack;
 						vcStringManagerGetText(manager, number, &eax, &ignored_3, &ignored_4);
-						MEM8(MEM32(screen + 0x250u) + screen + 0x14Cu) = MEM8(eax);
-						MEM32(screen + 0x250u) = MEM32(screen + 0x250u) + 1u;
+						MEM8(TextEntryScreen_length(screen) + screen + 0x14Cu) = MEM8(eax);
+						TextEntryScreen_length(screen)++;
 					}
 				}
 				else
 				{
-					stack = TextEntryKeyTexts(MEM32(screen + 0x340u) + ecx * 5u * 2u);
+					stack = TextEntryKeyTexts(TextEntryScreen_cursor_column(screen) + cursor_row * 5u * 2u);
 					eax = StringTableGet();
 					manager = eax;
 					number = stack;
 					vcStringManagerGetText(manager, number, &eax, &ignored_3, &ignored_4);
-					ecx = MEM32(screen + 0x250u);
-					edx = ecx + screen + 0x14Cu;
-					MEM32(screen + 0x250u) = ecx + 1u;
+					length_2 = TextEntryScreen_length(screen);
+					edx = length_2 + screen + 0x14Cu;
+					TextEntryScreen_length(screen) = length_2 + 1u;
 					do
 					{
 						ecx_2 = MEM8(eax);
@@ -34923,10 +34921,10 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 				}
 				alignment = 1u;
 				text = ebx;
-				object_handle = MEM32(screen + 0x128u);
-				TextLabelElementSetString(object_handle, text, alignment);
+				label = TextEntryScreen_label(screen);
+				TextLabelElementSetString(label, text, alignment);
 				stack_30 = 0u;
-				stack_34 = MEM32(screen + 0x128u);
+				stack_34 = TextEntryScreen_label(screen);
 				element_handle = stack_34;
 				clear_length = stack_30;
 				ScreenElementRefreshTextLength(element_handle, clear_length, &ignored, &ignored_2);
@@ -34934,14 +34932,14 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 		}
 		MEM32(screen + 0x350u) = saved_time;
 	}
-	eax = MEM32(screen + 0x18u);
-	if ((int32_t)eax < 0)
+	port_2 = Screen_port(screen);
+	if ((int32_t)port_2 < 0)
 	{
 		if (vcPad_pressed_x(vcPads(0)) != 0u || vcPad_pressed_x(vcPads(1)) != 0u || vcPad_pressed_x(vcPads(2)) != 0u)
 		{
 			MenuCursorSoundAsked = 1u;
-			ecx = MEM32(screen + 0x250u);
-			if (ecx != 0u)
+			length_2 = TextEntryScreen_length(screen);
+			if (length_2 != 0u)
 			{
 				edi = screen + 0x14Cu;
 				eax = edi;
@@ -34951,20 +34949,20 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 					edx_2 = MEM8(eax);
 					eax++;
 				} while (edx_2 != 0u);
-				zero = ecx - (eax - ebp) == 0u;
+				zero = length_2 - (eax - ebp) == 0u;
 				alignment = 1u;
 				text = edi;
-				MEM8(ecx + screen + 0x14Bu) = (uint8_t)(zero - 1u) & 0x20u;
-				object_handle = MEM32(screen + 0x128u);
-				TextLabelElementSetString(object_handle, text, alignment);
+				MEM8(length_2 + screen + 0x14Bu) = (uint8_t)(zero - 1u) & 0x20u;
+				label = TextEntryScreen_label(screen);
+				TextLabelElementSetString(label, text, alignment);
 				clear_length = 0u;
-				element_handle = MEM32(screen + 0x128u);
-				ScreenElementRefreshTextLength(element_handle, clear_length, &ignored, &ignored_2);
-				ebx = MEM32(screen + 0x250u) - 1u;
+				label = TextEntryScreen_label(screen);
+				ScreenElementRefreshTextLength(label, clear_length, &ignored, &ignored_2);
+				ebx = TextEntryScreen_length(screen) - 1u;
 				ecx = ebx;
 				carry = ecx > 0u;
-				MEM32(screen + 0x250u) = ebx;
-				MEM32(screen + 0x250u) = (0u - carry) & ecx;
+				TextEntryScreen_length(screen) = ebx;
+				TextEntryScreen_length(screen) = (0u - carry) & ecx;
 			}
 		}
 		else
@@ -34973,8 +34971,8 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 			if (eax != 0u)
 			{
 				MenuCursorSoundAsked = 1u;
-				ecx = MEM32(screen + 0x250u);
-				if (ecx != 0u)
+				length_2 = TextEntryScreen_length(screen);
+				if (length_2 != 0u)
 				{
 					edi = screen + 0x14Cu;
 					eax = edi;
@@ -34984,32 +34982,32 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 						edx_2 = MEM8(eax);
 						eax++;
 					} while (edx_2 != 0u);
-					zero = ecx - (eax - ebp) == 0u;
+					zero = length_2 - (eax - ebp) == 0u;
 					alignment = 1u;
 					text = edi;
-					MEM8(ecx + screen + 0x14Bu) = (uint8_t)(zero - 1u) & 0x20u;
-					object_handle = MEM32(screen + 0x128u);
-					TextLabelElementSetString(object_handle, text, alignment);
+					MEM8(length_2 + screen + 0x14Bu) = (uint8_t)(zero - 1u) & 0x20u;
+					label = TextEntryScreen_label(screen);
+					TextLabelElementSetString(label, text, alignment);
 					clear_length = 0u;
-					element_handle = MEM32(screen + 0x128u);
-					ScreenElementRefreshTextLength(element_handle, clear_length, &ignored, &ignored_2);
-					ebx = MEM32(screen + 0x250u) - 1u;
+					label = TextEntryScreen_label(screen);
+					ScreenElementRefreshTextLength(label, clear_length, &ignored, &ignored_2);
+					ebx = TextEntryScreen_length(screen) - 1u;
 					ecx = ebx;
 					carry = ecx > 0u;
-					MEM32(screen + 0x250u) = ebx;
-					MEM32(screen + 0x250u) = (0u - carry) & ecx;
+					TextEntryScreen_length(screen) = ebx;
+					TextEntryScreen_length(screen) = (0u - carry) & ecx;
 				}
 			}
 		}
 	}
 	else
 	{
-		eax = vcPad_pressed_x(vcPads(eax));
+		eax = vcPad_pressed_x(vcPads(port_2));
 		if (eax != 0u)
 		{
 			MenuCursorSoundAsked = 1u;
-			ecx = MEM32(screen + 0x250u);
-			if (ecx != 0u)
+			length_2 = TextEntryScreen_length(screen);
+			if (length_2 != 0u)
 			{
 				edi = screen + 0x14Cu;
 				eax = edi;
@@ -35019,25 +35017,25 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 					edx_2 = MEM8(eax);
 					eax++;
 				} while (edx_2 != 0u);
-				zero = ecx - (eax - ebp) == 0u;
+				zero = length_2 - (eax - ebp) == 0u;
 				alignment = 1u;
 				text = edi;
-				MEM8(ecx + screen + 0x14Bu) = (uint8_t)(zero - 1u) & 0x20u;
-				object_handle = MEM32(screen + 0x128u);
-				TextLabelElementSetString(object_handle, text, alignment);
+				MEM8(length_2 + screen + 0x14Bu) = (uint8_t)(zero - 1u) & 0x20u;
+				label = TextEntryScreen_label(screen);
+				TextLabelElementSetString(label, text, alignment);
 				clear_length = 0u;
-				element_handle = MEM32(screen + 0x128u);
-				ScreenElementRefreshTextLength(element_handle, clear_length, &ignored, &ignored_2);
-				ebx = MEM32(screen + 0x250u) - 1u;
+				label = TextEntryScreen_label(screen);
+				ScreenElementRefreshTextLength(label, clear_length, &ignored, &ignored_2);
+				ebx = TextEntryScreen_length(screen) - 1u;
 				ecx = ebx;
 				carry = ecx > 0u;
-				MEM32(screen + 0x250u) = ebx;
-				MEM32(screen + 0x250u) = (0u - carry) & ecx;
+				TextEntryScreen_length(screen) = ebx;
+				TextEntryScreen_length(screen) = (0u - carry) & ecx;
 			}
 		}
 	}
-	eax = MEM32(screen + 0x33Cu);
-	ecx = MEM32(screen + 0x340u);
+	eax = TextEntryScreen_cursor_row(screen);
+	ecx = TextEntryScreen_cursor_column(screen);
 	ebx = 0u;
 	edx = eax;
 	edi = ecx;
@@ -35049,7 +35047,7 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 			{
 				if (MEM32(g_esp + 0xCu) == ebx)
 				{
-					if (edx != eax || edi != MEM32(screen + 0x340u))
+					if (edx != eax || edi != (uint32_t)TextEntryScreen_cursor_column(screen))
 					{
 						eax = MEM32(screen + (edi + edx * 5u * 2u) * 4u + 0x270u);
 						edi = saved_handle;
@@ -35064,42 +35062,42 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 					return eax;
 				}
 				eax++;
-				MEM32(screen + 0x33Cu) = eax;
+				TextEntryScreen_cursor_row(screen) = eax;
 				if ((int32_t)eax >= 5)
-					MEM32(screen + 0x33Cu) = ebx;
+					TextEntryScreen_cursor_row(screen) = ebx;
 			}
 			else
 			{
 				eax--;
-				MEM32(screen + 0x33Cu) = eax;
+				TextEntryScreen_cursor_row(screen) = eax;
 				if ((int32_t)eax < (int32_t)ebx)
-					MEM32(screen + 0x33Cu) = 4u;
+					TextEntryScreen_cursor_row(screen) = 4;
 			}
-			eax = MEM32(screen + 0x33Cu);
+			eax = TextEntryScreen_cursor_row(screen);
 			if (eax == 4u)
 			{
 				if (ecx == 7u || ecx == 5u)
 				{
 					ecx++;
-					MEM32(screen + 0x340u) = ecx;
+					TextEntryScreen_cursor_column(screen) = ecx;
 				}
 			}
 		}
 		else
 		{
 			ecx++;
-			MEM32(screen + 0x340u) = ecx;
+			TextEntryScreen_cursor_column(screen) = ecx;
 			if ((int32_t)ecx >= 0xA)
-				MEM32(screen + 0x340u) = ebx;
+				TextEntryScreen_cursor_column(screen) = ebx;
 			if (eax == 4u)
 			{
-				ecx = MEM32(screen + 0x340u);
+				ecx = TextEntryScreen_cursor_column(screen);
 				if (ecx == 7u || ecx == 5u)
 				{
 					ecx++;
-					MEM32(screen + 0x340u) = ecx;
+					TextEntryScreen_cursor_column(screen) = ecx;
 				}
-				if (edx != eax || edi != MEM32(screen + 0x340u))
+				if (edx != eax || edi != (uint32_t)TextEntryScreen_cursor_column(screen))
 				{
 					eax = MEM32(screen + (edi + edx * 5u * 2u) * 4u + 0x270u);
 					edi = saved_handle;
@@ -35118,17 +35116,17 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 	else
 	{
 		ecx--;
-		MEM32(screen + 0x340u) = ecx;
+		TextEntryScreen_cursor_column(screen) = ecx;
 		if ((int32_t)ecx < (int32_t)ebx)
-			MEM32(screen + 0x340u) = 9u;
+			TextEntryScreen_cursor_column(screen) = 9;
 		if (eax == 4u)
 		{
-			ecx = MEM32(screen + 0x340u);
+			ecx = TextEntryScreen_cursor_column(screen);
 			if (ecx == 7u || ecx == 5u)
 			{
 				ecx--;
-				MEM32(screen + 0x340u) = ecx;
-				if (edx != eax || edi != MEM32(screen + 0x340u))
+				TextEntryScreen_cursor_column(screen) = ecx;
+				if (edx != eax || edi != (uint32_t)TextEntryScreen_cursor_column(screen))
 				{
 					eax = MEM32(screen + (edi + edx * 5u * 2u) * 4u + 0x270u);
 					edi = saved_handle;
@@ -35144,7 +35142,7 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 			}
 		}
 	}
-	if (edx != eax || edi != MEM32(screen + 0x340u))
+	if (edx != eax || edi != (uint32_t)TextEntryScreen_cursor_column(screen))
 	{
 		eax = MEM32(screen + (edi + edx * 5u * 2u) * 4u + 0x270u);
 		edi = saved_handle;
@@ -35357,18 +35355,18 @@ uint32_t TextEntryScreenRegisterTail(uint32_t eax, uint32_t family)
 /* Whether the text entry screen (+0x344) was confirmed with its ENTER: the typed text is in its +0x14C. */
 uint32_t TextEntryScreenIsConfirmed(uint32_t screen_handle)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t confirmed = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0, text_entry_screen = 0;
 
 	eax = screen_handle;
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		eax = MEM32(eax + 0x344u);
-		return eax;
+		GameObjectFromHandle(handle, &text_entry_screen, &ignored, &ignored_2);
+		confirmed = TextEntryScreen_confirmed(text_entry_screen);
+		return confirmed;
 	}
-	eax = MEM32(GameObjectLastObject + 0x344u);
-	return eax;
+	confirmed = TextEntryScreen_confirmed(GameObjectLastObject);
+	return confirmed;
 }
 
 /* Returns the object's text buffer at +0x14C for a handle, or for GameObjectLastObject when the handle
@@ -35489,9 +35487,9 @@ void SplashScreenElementInit(uint32_t start, uint32_t screen_handle, uint32_t ed
 	name = GUISplashScreenTgaText_VA;
 	type = 1u;
 	eax = x86_call(vcObjectGet_entry, 0x000C1F86u, 2, type, name);
-	stack = MEM32(esi + 0x134u) - MEM32(esi + 0x12Cu);
+	stack = (uint32_t)SplashScreen_rect(esi)[3] - SplashScreen_rect(esi)[1];
 	height = float_to_bits((float)(double)(int32_t)stack);
-	stack = MEM32(esi + 0x130u) - MEM32(edi);
+	stack = SplashScreen_rect(esi)[2] - MEM32(edi);
 	SplashScreenTexture = eax;
 	width = float_to_bits((float)(double)(int32_t)stack);
 	object = eax;
@@ -35601,7 +35599,7 @@ void SplashScreen_Register(uint32_t family)
    and stores its text fields. */
 void LevelPictureScreenStart(uint32_t start, uint32_t edx, uint32_t screen_handle, uint32_t esi, uint32_t entry)
 {
-	uint32_t across = 0, bottom = 0, down = 0, eax = 0, ebp = 0, ecx = 0, element = 0, element_2 = 0, element_handle = 0, family = 0, height = 0, height_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, object = 0, object_handle = 0, rect = 0, right = 0, screen = 0, screen_start = 0, start_2 = 0, start_data = 0, start_data_size = 0, top = 0, type = 0, visible = 0, width = 0, width_2 = 0;
+	uint32_t across = 0, bottom = 0, box = 0, down = 0, eax = 0, ebp = 0, ecx = 0, element = 0, element_2 = 0, family = 0, height = 0, height_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, object = 0, rect = 0, right = 0, screen = 0, screen_start = 0, start_2 = 0, start_data = 0, start_data_size = 0, top = 0, type = 0, visible = 0, width = 0, width_2 = 0;
 	uint32_t stack = 0, stack_24 = 0, saved_entry = 0;
 	double f0 = 0;
 
@@ -35617,16 +35615,16 @@ void LevelPictureScreenStart(uint32_t start, uint32_t edx, uint32_t screen_handl
 	object = 0u;
 	element_2 = esi + 0x128u;
 	UiElementInit(element_2, object, width_2, height_2);
-	eax = MEM32(esi);
-	MEM32(esi + 0x124u) = ScreenStart_own(screen_start);
-	MEM32(esi + 0x168u) = 0u;
-	MEM32(esi + 0x16Cu) = 0u;
-	MEM32(esi + 0x170u) = 0u;
+	eax = Screen_rect(esi)[0];
+	LevelPictureScreen_start_word(esi) = ScreenStart_own(screen_start);
+	LevelPictureScreen_with_title(esi) = 0u;
+	LevelPictureScreen_level(esi) = 0;
+	LevelPictureScreen_title(esi) = 0u;
 	ecx = vcRect_left(vcScreenRect_VA);
 	stack_24 = eax;
 	if ((int32_t)eax <= (int32_t)ecx)
 		stack_24 = ecx;
-	eax = MEM32(esi + 4u);
+	eax = Screen_rect(esi)[1];
 	ecx = vcRect_top(vcScreenRect_VA);
 	stack = eax;
 	if ((int32_t)eax <= (int32_t)ecx)
@@ -35641,8 +35639,8 @@ void LevelPictureScreenStart(uint32_t start, uint32_t edx, uint32_t screen_handl
 	left = ebp;
 	rect = g_esp;
 	ignored = x86_call(vcRectSet_entry, 0x000C21C2u, 5, rect, left, top, right, bottom);
-	down = x87_ftol(FLOAT_AT(esi + 0x17Cu)) + 0x11u;
-	across = x87_ftol(FLOAT_AT(esi + 0x174u));
+	down = x87_ftol((double)LevelPictureScreen_position(esi)[2]) + 0x11u;
+	across = x87_ftol((double)LevelPictureScreen_position(esi)[0]);
 	rect = g_esp;
 	ignored = x86_call(vcRectOffset_entry, 0x000C21E7u, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -35650,25 +35648,25 @@ void LevelPictureScreenStart(uint32_t start, uint32_t edx, uint32_t screen_handl
 	type = 2u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_2, &ignored_3);
-	MEM32(esi + 0x164u) = eax;
+	LevelPictureScreen_box(esi) = eax;
 	if (eax != ebp)
 	{
 		element = eax;
 		screen = screen_handle;
 		ScreenAddElement(screen, element, &ignored, &ignored_2);
 		height = float_to_bits((float)x87_round((double)vcSprite_height(LevelPictureScreenGUIMissionScreens15Sprite_VA) + 28.0));
-		object_handle = MEM32(esi + 0x164u);
-		ScreenElementSetHeight(object_handle, height);
+		box = LevelPictureScreen_box(esi);
+		ScreenElementSetHeight(box, height);
 		width = vcSprite_width_BITS(LevelPictureScreenGUIMissionScreens15Sprite_VA);
-		object_handle = MEM32(esi + 0x164u);
-		ScreenElementSetWidth(object_handle, width);
+		box = LevelPictureScreen_box(esi);
+		ScreenElementSetWidth(box, width);
 		visible = ebp;
-		element_handle = MEM32(esi + 0x164u);
-		ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_3);
+		box = LevelPictureScreen_box(esi);
+		ScreenElementSetVisible(box, visible, &ignored, &ignored_3);
 	}
-	MEM32(esi + 0x178u) = ebp;
-	MEMF(esi + 0x174u) = (float)(double)(int32_t)stack_24;
-	MEMF(esi + 0x17Cu) = (float)(double)(int32_t)stack;
+	LevelPictureScreen_position_BITS(esi)[1] = ebp;
+	LevelPictureScreen_position(esi)[0] = (float)(double)(int32_t)stack_24;
+	LevelPictureScreen_position(esi)[2] = (float)(double)(int32_t)stack;
 	MEM32(saved_entry + 0x18u) = 0xFFFFFFFFu;
 	g_esp = g_esp + 0x1Cu;
 }
@@ -36006,7 +36004,7 @@ void LevelPictureScreenSetPosition(uint32_t screen_handle, uint32_t position)
 /* Sets whether the level's title is drawn under the picture and shows or hides the box behind them. */
 void LevelPictureScreenSetTitleShown(uint32_t object_handle, uint32_t visible)
 {
-	uint32_t eax = 0, ecx = 0, element_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t box = 0, eax = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level_picture_screen = 0;
 	uint32_t saved_visible = 0;
 
 	saved_visible = visible;
@@ -36014,15 +36012,15 @@ void LevelPictureScreenSetTitleShown(uint32_t object_handle, uint32_t visible)
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(handle, &level_picture_screen, &ignored, &ignored_2);
 	}
 	else
-		eax = GameObjectLastObject;
+		level_picture_screen = GameObjectLastObject;
 	ecx = saved_visible;
-	MEM32(eax + 0x168u) = ecx;
+	LevelPictureScreen_with_title(level_picture_screen) = ecx;
 	visible = ecx;
-	element_handle = MEM32(eax + 0x164u);
-	ScreenElementSetVisible(element_handle, visible, &ignored_3, &ignored_2);
+	box = LevelPictureScreen_box(level_picture_screen);
+	ScreenElementSetVisible(box, visible, &ignored_3, &ignored_2);
 }
 
 /* Returns the width of the level's picture (LevelPictureScreenGUIMissionScreens15Sprite, the sprite at
@@ -36065,7 +36063,7 @@ uint32_t GameModeMenuScreenSetTwoPlayerEnabled(uint32_t object)
 void GameModeMenuScreenCreate(uint32_t edx, uint32_t screen_handle, uint32_t esi, uint32_t entry, uint32_t start)
 {
 	uint8_t kind = 0;
-	uint32_t across = 0, border_a = 0, border_b = 0, border_c = 0, border_d = 0, bottom = 0, count = 0, down = 0, eax = 0, ebp = 0, edi = 0, edx_2 = 0, family = 0, from = 0, height = 0, height_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, index = 0, left = 0, list = 0, object_handle = 0, place = 0, position = 0, rect = 0, right = 0, row_count = 0, screen = 0, start_data = 0, start_data_size = 0, text_kind = 0, text_size = 0, text_size_2 = 0, texts = 0, to = 0, top = 0, type = 0, width = 0;
+	uint32_t across = 0, border_a = 0, border_b = 0, border_c = 0, border_d = 0, bottom = 0, count = 0, count_2 = 0, down = 0, eax = 0, ebp = 0, edi = 0, family = 0, from = 0, height = 0, height_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, index = 0, left = 0, list = 0, object_handle = 0, place = 0, port = 0, position = 0, rect = 0, right = 0, screen = 0, start_data = 0, start_data_size = 0, text_kind = 0, text_size = 0, text_size_2 = 0, texts = 0, to = 0, top = 0, type = 0, width = 0;
 	uint32_t stack_4C = 0, saved_entry = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -36079,9 +36077,9 @@ void GameModeMenuScreenCreate(uint32_t edx, uint32_t screen_handle, uint32_t esi
 	x86_rep_stos32(edi, 0u, 9u);
 	left = 0u;
 	rect = g_esp + 0xCu;
-	MEM32(esi + 0x140u) = 0u;
-	MEM32(esi + 0x134u) = 0u;
-	MEM32(esi + 0x138u) = 6u;
+	GameModeMenuScreen_accepted(esi) = 0u;
+	GameModeMenuScreen_list_ready(esi) = 0u;
+	GameModeMenuScreen_count(esi) = 6;
 	top = stack_4C;
 	right = 0xF0u;
 	bottom = 0xD8u;
@@ -36097,10 +36095,10 @@ void GameModeMenuScreenCreate(uint32_t edx, uint32_t screen_handle, uint32_t esi
 	ignored = g_eax;
 	ignored_2 = g_edx;
 	text_size = 0x12u;
-	row_count = MEM32(esi + 0x138u);
+	count = GameModeMenuScreen_count(esi);
 	height = 0xD8u;
-	eax = MenuListRowSpacing(height, row_count, text_size);
-	edx_2 = MEM32(esi + 0x18u);
+	eax = MenuListRowSpacing(height, count, text_size);
+	port = Screen_port(esi);
 	MEM32(g_esp + 0x2Cu) = eax + 6u;
 	start_data_size = 0x24u;
 	start_data = g_esp + 0xCu;
@@ -36108,9 +36106,9 @@ void GameModeMenuScreenCreate(uint32_t edx, uint32_t screen_handle, uint32_t esi
 	family = 0xDu;
 	MEM32(g_esp + 0x20u) = 0xFu;
 	MEM32(g_esp + 0x28u) = screen_handle;
-	MEM32(g_esp + 0x24u) = edx_2;
+	MEM32(g_esp + 0x24u) = port;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_3, &ignored_2);
-	MEM32(esi + 0x13Cu) = eax;
+	GameModeMenuScreen_list(esi) = eax;
 	if (eax == 0u)
 	{
 		MEM32(saved_entry + 8u) = 0xC2810u;
@@ -36135,10 +36133,10 @@ void GameModeMenuScreenCreate(uint32_t edx, uint32_t screen_handle, uint32_t esi
 	list = MEM32(esi + 0x13Cu);
 	MenuListScreenSetBorders(list, border_c, border_a, border_d, border_b);
 	kind = 2u;
-	count = MEM32(esi + 0x138u);
+	count_2 = MEM32(esi + 0x138u);
 	texts = GameModeMenuTexts_VA;
 	list = MEM32(esi + 0x13Cu);
-	MenuListScreenSetTexts(list, texts, count, kind, &ignored_4, &ebp);
+	MenuListScreenSetTexts(list, texts, count_2, kind, &ignored_4, &ebp);
 	index = MEM32(ebp + 0x20u);
 	object_handle = MEM32(esi + 0x13Cu);
 	MenuListScreenSetSelectedUnchecked(object_handle, index, &ignored, &ignored_4, &ignored_5);
@@ -36347,7 +36345,7 @@ void GameModeMenuScreen_Register(uint32_t family)
 void StoryModeMenuScreenInit(uint32_t edx, uint32_t start, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t screen_handle)
 {
 	uint8_t kind = 0;
-	uint32_t across = 0, border_a = 0, border_b = 0, border_c = 0, border_d = 0, bottom = 0, count = 0, down = 0, eax = 0, ebp_2 = 0, edi_2 = 0, edx_2 = 0, family = 0, from = 0, height = 0, height_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, index = 0, left = 0, list = 0, object_handle = 0, place = 0, position = 0, rect = 0, right = 0, row_count = 0, screen = 0, start_2 = 0, start_data = 0, start_data_size = 0, text_kind = 0, text_size = 0, text_size_2 = 0, texts = 0, to = 0, top = 0, type = 0, width = 0;
+	uint32_t across = 0, border_a = 0, border_b = 0, border_c = 0, border_d = 0, bottom = 0, count = 0, count_2 = 0, down = 0, eax = 0, ebp_2 = 0, edi_2 = 0, family = 0, from = 0, height = 0, height_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, ignored_5 = 0, index = 0, left = 0, list = 0, object_handle = 0, place = 0, port = 0, position = 0, rect = 0, right = 0, screen = 0, start_2 = 0, start_data = 0, start_data_size = 0, text_kind = 0, text_size = 0, text_size_2 = 0, texts = 0, to = 0, top = 0, type = 0, width = 0;
 	uint32_t saved_ebp = 0, saved_edi = 0, stack_4C = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -36361,9 +36359,9 @@ void StoryModeMenuScreenInit(uint32_t edx, uint32_t start, uint32_t ebp, uint32_
 	x86_rep_stos32(g_esp + 0xCu, 0u, 9u);
 	left = 0u;
 	rect = g_esp + 0xCu;
-	MEM32(esi + 0x140u) = 0u;
-	MEM32(esi + 0x134u) = 0u;
-	MEM32(esi + 0x138u) = 3u;
+	StoryModeMenuScreen_accepted(esi) = 0u;
+	StoryModeMenuScreen_list_ready(esi) = 0u;
+	StoryModeMenuScreen_count(esi) = 3;
 	top = stack_4C;
 	right = 0xF0u;
 	bottom = 0xC4u;
@@ -36378,10 +36376,10 @@ void StoryModeMenuScreenInit(uint32_t edx, uint32_t start, uint32_t ebp, uint32_
 	ignored = g_eax;
 	ignored_2 = g_edx;
 	text_size = 0x12u;
-	row_count = MEM32(esi + 0x138u);
+	count = StoryModeMenuScreen_count(esi);
 	height = 0xC4u;
-	eax = MenuListRowSpacing(height, row_count, text_size);
-	edx_2 = MEM32(esi + 0x18u);
+	eax = MenuListRowSpacing(height, count, text_size);
+	port = Screen_port(esi);
 	MEM32(g_esp + 0x2Cu) = eax;
 	start_data_size = 0x24u;
 	start_data = g_esp + 0xCu;
@@ -36389,10 +36387,10 @@ void StoryModeMenuScreenInit(uint32_t edx, uint32_t start, uint32_t ebp, uint32_
 	family = 0xDu;
 	MEM32(g_esp + 0x20u) = 0xFu;
 	MEM32(g_esp + 0x28u) = ebp_2;
-	MEM32(g_esp + 0x24u) = edx_2;
+	MEM32(g_esp + 0x24u) = port;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored_3, &ignored_2);
 	edi_2 = saved_edi;
-	MEM32(esi + 0x13Cu) = eax;
+	StoryModeMenuScreen_list(esi) = eax;
 	ebp_2 = saved_ebp;
 	if (eax != 0u)
 	{
@@ -36414,10 +36412,10 @@ void StoryModeMenuScreenInit(uint32_t edx, uint32_t start, uint32_t ebp, uint32_
 		list = MEM32(esi + 0x13Cu);
 		MenuListScreenSetBorders(list, border_c, border_a, border_d, border_b);
 		kind = 2u;
-		count = MEM32(esi + 0x138u);
+		count_2 = MEM32(esi + 0x138u);
 		texts = StoryModeMenuTexts_VA;
 		list = MEM32(esi + 0x13Cu);
-		MenuListScreenSetTexts(list, texts, count, kind, &start, &ignored_4);
+		MenuListScreenSetTexts(list, texts, count_2, kind, &start, &ignored_4);
 		index = MEM32(start + 0x20u);
 		object_handle = MEM32(esi + 0x13Cu);
 		MenuListScreenSetSelectedUnchecked(object_handle, index, &ignored, &ignored_5, &ignored_4);
@@ -36799,7 +36797,7 @@ void ObjectivesScreenBuildElements(uint32_t start, uint32_t edx, uint32_t ebx, u
 	screen = ebp;
 	g_esp = g_esp - 0x1Cu;
 	ScreenInitialize(edx, screen, start_2);
-	MEM32(ebx + 0x14u) = MEM32(ebx + 0x14u) & 4u;
+	Screen_flags(ebx) &= 4u;
 	x86_rep_stos32(g_esp, 0u, 7u);
 	from = ebx;
 	to = g_esp;
@@ -37351,14 +37349,14 @@ uint32_t PauseScreenSetMenu(uint32_t pause_screen, uint32_t screen_handle, uint3
    TextLabelElementSetText) and initializing the state fields at offsets 0x130-0x174. */
 void PauseScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t ebx)
 {
-	uint32_t across = 0, alignment = 0, arg1 = 0, arg2 = 0, bottom = 0, button = 0, down = 0, eax_2 = 0, ebp = 0, edi = 0, element = 0, element_2 = 0, element_handle = 0, enabled = 0, esi = 0, family = 0, from = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, list_position = 0, menu = 0, placement = 0, rect = 0, right = 0, screen = 0, screen_2 = 0, screen_handle = 0, size = 0, start = 0, start_data = 0, start_data_size = 0, text_number = 0, to = 0, top = 0, type = 0;
+	uint32_t across = 0, alignment = 0, arg1 = 0, arg2 = 0, back_prompt = 0, bottom = 0, button = 0, confirm_prompt = 0, down = 0, eax_2 = 0, ebp = 0, edi = 0, element = 0, element_2 = 0, element_handle = 0, enabled = 0, family = 0, from = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, list_position = 0, menu = 0, pause_screen = 0, placement = 0, rect = 0, right = 0, screen = 0, screen_2 = 0, screen_handle = 0, size = 0, start = 0, start_data = 0, start_data_size = 0, text_number = 0, to = 0, top = 0, type = 0;
 	uint32_t stack_2C = 0, stack = 0;
 	double f0 = 0;
 
 	edi = eax;
 	from = vcScreenRect_VA;
 	to = edi;
-	esi = ecx;
+	pause_screen = ecx;
 	HUDVisible = 0u;
 	g_esp = g_esp - 0x28u;
 	g_edx = edx;
@@ -37368,28 +37366,28 @@ void PauseScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t ebx)
 	start = edi;
 	screen_2 = ebx;
 	ScreenInitialize(edx, screen_2, start);
-	MEM32(esi + 0x174u) = 2u;
-	MEM32(esi + 0x170u) = 1u;
-	MEM32(esi + 0x130u) = 1u;
-	MEM32(esi + 0x134u) = 1u;
+	PauseScreen_tab(pause_screen) = 2;
+	PauseScreen_list_chosen(pause_screen) = 1;
+	PauseScreen_header_shown(pause_screen) = 1u;
+	PauseScreen_frame_shown(pause_screen) = 1u;
 	eax_2 = vcPadGetVibrationEnabled();
 	enabled = 0u;
-	MEM32(esi + 0x138u) = eax_2;
-	MEM32(esi + 0x13Cu) = 0u;
+	PauseScreen_vibration_was(pause_screen) = eax_2;
+	PauseScreen_log_shown(pause_screen) = 0u;
 	vcPadSetVibrationEnabled(enabled, &ignored, &ignored_2, &ignored_3);
-	eax_2 = MEM32(esi);
-	stack = MEM32(esi + 8u) - eax_2;
+	eax_2 = Screen_rect(pause_screen)[0];
+	stack = Screen_rect(pause_screen)[2] - eax_2;
 	stack_2C = eax_2;
 	bottom = 0x104u;
 	right = 0x14Au;
 	top = 0u;
 	ebp = x87_ftol(x87_round(x87_round((double)(int32_t)stack * 0.5) + (double)(int32_t)stack_2C));
-	edi = esi + 0x140u;
+	edi = pause_screen + 0x140u;
 	left = 0u;
 	rect = edi;
 	stack_2C = ebp;
 	ignored = x86_call(vcRectSet_entry, 0x000C3B8Eu, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x4Bu;
+	down = Screen_rect(pause_screen)[1] + 0x4Bu;
 	across = ebp - 0xA5u;
 	rect = edi;
 	ignored = x86_call(vcRectOffset_entry, 0x000C3BA2u, 3, rect, across, down);
@@ -37413,19 +37411,19 @@ void PauseScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t ebx)
 	type = 0x16u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x168u) = eax_2;
+	PauseScreen_confirm_prompt(pause_screen) = eax_2;
 	if (eax_2 != 0u)
 	{
 		element = eax_2;
 		screen_2 = ebx;
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		button = 6u;
-		element_handle = MEM32(esi + 0x168u);
-		ButtonPromptElementSetButton(element_handle, button);
+		confirm_prompt = PauseScreen_confirm_prompt(pause_screen);
+		ButtonPromptElementSetButton(confirm_prompt, button);
 		arg2 = 0xFFFFFFFFu;
 		arg1 = 0x36Au;
-		element_handle = MEM32(esi + 0x168u);
-		ScreenElementSetOwnPair(element_handle, arg1, arg2);
+		confirm_prompt = PauseScreen_confirm_prompt(pause_screen);
+		ScreenElementSetOwnPair(confirm_prompt, arg1, arg2);
 	}
 	bottom = 0x28u;
 	right = 0x50u;
@@ -37442,19 +37440,19 @@ void PauseScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t ebx)
 	type = 0x16u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x16Cu) = eax_2;
+	PauseScreen_back_prompt(pause_screen) = eax_2;
 	if (eax_2 != edi)
 	{
 		element = eax_2;
 		screen_2 = ebx;
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 		button = 7u;
-		element_handle = MEM32(esi + 0x16Cu);
-		ButtonPromptElementSetButton(element_handle, button);
+		back_prompt = PauseScreen_back_prompt(pause_screen);
+		ButtonPromptElementSetButton(back_prompt, button);
 		arg2 = 0xFFFFFFFFu;
 		arg1 = 0x369u;
-		element_handle = MEM32(esi + 0x16Cu);
-		ScreenElementSetOwnPair(element_handle, arg1, arg2);
+		back_prompt = PauseScreen_back_prompt(pause_screen);
+		ScreenElementSetOwnPair(back_prompt, arg1, arg2);
 	}
 	bottom = 0x34u;
 	right = 0x9Du;
@@ -37463,8 +37461,8 @@ void PauseScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t ebx)
 	rect = g_esp + 0xCu;
 	MEM32(g_esp + 0x1Cu) = edi;
 	ignored = x86_call(vcRectSet_entry, 0x000C3CB6u, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x160u;
-	across = MEM32(esi) + 7u;
+	down = Screen_rect(pause_screen)[1] + 0x160u;
+	across = Screen_rect(pause_screen)[0] + 7u;
 	rect = g_esp + 0xCu;
 	ignored = x86_call(vcRectOffset_entry, 0x000C3CD0u, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -37472,7 +37470,7 @@ void PauseScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t ebx)
 	type = 2u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x150u) = eax_2;
+	PauseScreen_tabs(pause_screen)[0] = eax_2;
 	if (eax_2 != edi)
 	{
 		element = eax_2;
@@ -37486,7 +37484,7 @@ void PauseScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t ebx)
 	family = 0xCu;
 	MEM32(g_esp + 0x24u) = 1u;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x15Cu) = eax_2;
+	PauseScreen_tab_labels(pause_screen)[0] = eax_2;
 	if (eax_2 != edi)
 	{
 		size = 0x41800000u;
@@ -37494,9 +37492,9 @@ void PauseScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t ebx)
 		TextLabelElementSetSize(element_handle, size);
 		alignment = 2u;
 		text_number = 0x34Eu;
-		element_handle = MEM32(esi + 0x15Cu);
+		element_handle = PauseScreen_tab_labels(pause_screen)[0];
 		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
-		element = MEM32(esi + 0x15Cu);
+		element = PauseScreen_tab_labels(pause_screen)[0];
 		screen_2 = ebx;
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 	}
@@ -37507,8 +37505,8 @@ void PauseScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t ebx)
 	rect = g_esp + 0xCu;
 	MEM32(g_esp + 0x24u) = edi;
 	ignored = x86_call(vcRectSet_entry, 0x000C3D63u, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x160u;
-	across = MEM32(esi) + 0xAFu;
+	down = Screen_rect(pause_screen)[1] + 0x160u;
+	across = Screen_rect(pause_screen)[0] + 0xAFu;
 	rect = g_esp + 0xCu;
 	ignored = x86_call(vcRectOffset_entry, 0x000C3D80u, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -37516,7 +37514,7 @@ void PauseScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t ebx)
 	type = 2u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x154u) = eax_2;
+	PauseScreen_tabs(pause_screen)[1] = eax_2;
 	if (eax_2 != edi)
 	{
 		element = eax_2;
@@ -37529,7 +37527,7 @@ void PauseScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t ebx)
 	family = 0xCu;
 	MEM32(g_esp + 0x24u) = ebp;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x160u) = eax_2;
+	PauseScreen_tab_labels(pause_screen)[1] = eax_2;
 	if (eax_2 != edi)
 	{
 		size = 0x41800000u;
@@ -37537,9 +37535,9 @@ void PauseScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t ebx)
 		TextLabelElementSetSize(element_handle, size);
 		alignment = 2u;
 		text_number = 0x34Fu;
-		element_handle = MEM32(esi + 0x160u);
+		element_handle = PauseScreen_tab_labels(pause_screen)[1];
 		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
-		element = MEM32(esi + 0x160u);
+		element = PauseScreen_tab_labels(pause_screen)[1];
 		screen_2 = ebx;
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 	}
@@ -37550,8 +37548,8 @@ void PauseScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t ebx)
 	rect = g_esp + 0xCu;
 	MEM32(g_esp + 0x24u) = edi;
 	ignored = x86_call(vcRectSet_entry, 0x000C3E0Eu, 5, rect, left, top, right, bottom);
-	down = MEM32(esi + 4u) + 0x160u;
-	across = MEM32(esi) + 0x177u;
+	down = Screen_rect(pause_screen)[1] + 0x160u;
+	across = Screen_rect(pause_screen)[0] + 0x177u;
 	rect = g_esp + 0xCu;
 	ignored = x86_call(vcRectOffset_entry, 0x000C3E2Au, 3, rect, across, down);
 	start_data_size = 0x1Cu;
@@ -37559,7 +37557,7 @@ void PauseScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t ebx)
 	type = 2u;
 	family = 0xCu;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x158u) = eax_2;
+	PauseScreen_tabs(pause_screen)[2] = eax_2;
 	if (eax_2 != edi)
 	{
 		element = eax_2;
@@ -37572,7 +37570,7 @@ void PauseScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t ebx)
 	family = 0xCu;
 	MEM32(g_esp + 0x24u) = ebp;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_2, &ignored_3);
-	MEM32(esi + 0x164u) = eax_2;
+	PauseScreen_tab_labels(pause_screen)[2] = eax_2;
 	if (eax_2 != edi)
 	{
 		size = 0x41800000u;
@@ -37580,29 +37578,29 @@ void PauseScreenInit(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t ebx)
 		TextLabelElementSetSize(element_handle, size);
 		alignment = 2u;
 		text_number = 0x350u;
-		element_handle = MEM32(esi + 0x164u);
+		element_handle = PauseScreen_tab_labels(pause_screen)[2];
 		TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_2);
-		element = MEM32(esi + 0x164u);
+		element = PauseScreen_tab_labels(pause_screen)[2];
 		screen_2 = ebx;
 		ScreenAddElement(screen_2, element, &ignored, &ignored_2);
 	}
-	screen = MEM32(esi + MEM32(esi + 0x174u) * 4u + 0x150u);
+	screen = MEM32(pause_screen + PauseScreen_tab(pause_screen) * 4u + 0x150u);
 	element_2 = ebx;
-	ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &esi);
-	screen = MEM32(esi + MEM32(esi + 0x174u) * 4u + 0x15Cu);
+	ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &pause_screen);
+	screen = MEM32(pause_screen + MEM32(pause_screen + 0x174u) * 4u + 0x15Cu);
 	element_2 = ebx;
-	ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &esi);
+	ScreenElementSendSelect(element_2, screen, &ignored, &ignored_2, &pause_screen);
 	menu = 4u;
 	screen_handle = ebx;
-	esi = PauseScreenSetMenu(esi, screen_handle, menu);
+	pause_screen = PauseScreenSetMenu(pause_screen, screen_handle, menu);
 	f0 = x87_round((double)(int32_t)stack_2C - 2.6e+02);
-	stack_2C = MEM32(esi + 4u) + 0x4Bu;
+	stack_2C = MEM32(pause_screen + 4u) + 0x4Bu;
 	placement = 9u;
 	MEMF(g_esp) = (float)f0;
 	list_position = g_esp;
 	MEM32(g_esp + 4u) = 0u;
 	MEMF(g_esp + 8u) = (float)x87_round((double)(int32_t)stack_2C - 2e+01);
-	MissionLogPlace(ebx, ebp, esi, edi, list_position, placement);
+	MissionLogPlace(ebx, ebp, pause_screen, edi, list_position, placement);
 	g_esp = g_esp + 0x28u;
 	vcPadRumbleStopAll(&ignored, &ignored_3);
 }
@@ -37945,9 +37943,9 @@ void PauseScreenReadPad(uint32_t eax, uint32_t ecx)
 {
 	bool L_0C4860 = false, L_0C4866 = false;
 	uint32_t zero = 0;
-	uint32_t arg2 = 0, arg5 = 0, data = 0, data_size = 0, eax_2 = 0, ebx = 0, ecx_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level = 0, level_2 = 0, list = 0, manager = 0, menu = 0, message_id = 0, mode = 0, number = 0, object_handle = 0, parent = 0, port = 0, receiver = 0, screen = 0, screen_handle = 0, seconds = 0, sender = 0, sound_handle = 0, text = 0;
+	uint32_t arg2 = 0, arg5 = 0, data = 0, data_size = 0, eax_2 = 0, ebx = 0, ecx_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level = 0, level_2 = 0, list = 0, manager = 0, menu = 0, message_id = 0, mode = 0, number = 0, object_handle = 0, page_screen = 0, parent = 0, pause_screen = 0, port = 0, receiver = 0, screen = 0, screen_handle = 0, seconds = 0, sender = 0, sound_handle = 0, text = 0;
 
-	esi = eax;
+	pause_screen = eax;
 	eax_2 = Players(0);
 	ebx = ecx;
 	if (eax_2 != GameObjectLastHandle)
@@ -37989,59 +37987,59 @@ void PauseScreenReadPad(uint32_t eax, uint32_t ecx)
 	MenuConfirmSoundAsked = 0u;
 	MenuCancelSoundAsked = 0u;
 	MenuCursorSoundAsked = 0u;
-	eax_2 = MEM32(esi + 0x124u);
-	if (eax_2 != 0u)
+	page_screen = PauseScreen_page_screen(pause_screen);
+	if (page_screen != 0u)
 	{
 		data_size = 0u;
 		data = 0u;
-		receiver = eax_2;
+		receiver = page_screen;
 		sender = ebx;
 		message_id = 0x32CBu;
 		arg5 = 0u;
-		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
+		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &pause_screen);
 	}
-	eax_2 = MEM32(esi + 0x12Cu);
+	eax_2 = MEM32(pause_screen + 0x12Cu);
 	if (eax_2 > 5u)
 		return;
 	switch (eax_2)
 	{
 	case 1:
-		eax_2 = MEM32(esi + 0x18u);
+		eax_2 = MEM32(pause_screen + 0x18u);
 		if ((int32_t)eax_2 >= 0)
 		{
 			eax_2 = eax_2 * 0x210u;
 			if (MEM32(eax_2 + vcPad_pressed_b_VA(vcPads_VA)) != 0u)
 			{
 				MenuCancelSoundAsked = 1u;
-				screen = MEM32(esi + 0x124u);
+				screen = MEM32(pause_screen + 0x124u);
 				eax_2 = SettingsScreenIsClosed(screen);
 				if (eax_2 == 0u)
 				{
-					screen_handle = MEM32(esi + 0x124u);
+					screen_handle = MEM32(pause_screen + 0x124u);
 					eax_2 = ControlSetupScreenIsCancelled(screen_handle);
 					if (eax_2 == 0u)
 						return;
 				}
 				menu = 5u;
 				screen_handle = ebx;
-				PauseScreenSetMenu(esi, screen_handle, menu);
+				PauseScreenSetMenu(pause_screen, screen_handle, menu);
 				return;
 			}
 			zero = MEM32(eax_2 + vcPad_pressed_back_VA(vcPads_VA)) == 0u;
 			if (zero == 0u)
 				MenuCancelSoundAsked = 1u;
-			screen = MEM32(esi + 0x124u);
+			screen = MEM32(pause_screen + 0x124u);
 			eax_2 = SettingsScreenIsClosed(screen);
 			if (eax_2 == 0u)
 			{
-				screen_handle = MEM32(esi + 0x124u);
+				screen_handle = MEM32(pause_screen + 0x124u);
 				eax_2 = ControlSetupScreenIsCancelled(screen_handle);
 				if (eax_2 == 0u)
 					return;
 			}
 			menu = 5u;
 			screen_handle = ebx;
-			PauseScreenSetMenu(esi, screen_handle, menu);
+			PauseScreenSetMenu(pause_screen, screen_handle, menu);
 			return;
 		}
 		if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u)
@@ -38052,43 +38050,43 @@ void PauseScreenReadPad(uint32_t eax, uint32_t ecx)
 			if (zero == 0u)
 			{
 				MenuCancelSoundAsked = 1u;
-				screen = MEM32(esi + 0x124u);
+				screen = MEM32(pause_screen + 0x124u);
 				eax_2 = SettingsScreenIsClosed(screen);
 				if (eax_2 == 0u)
 				{
-					screen_handle = MEM32(esi + 0x124u);
+					screen_handle = MEM32(pause_screen + 0x124u);
 					eax_2 = ControlSetupScreenIsCancelled(screen_handle);
 					if (eax_2 == 0u)
 						return;
 				}
 				menu = 5u;
 				screen_handle = ebx;
-				PauseScreenSetMenu(esi, screen_handle, menu);
+				PauseScreenSetMenu(pause_screen, screen_handle, menu);
 				return;
 			}
 		}
-		screen = MEM32(esi + 0x124u);
+		screen = MEM32(pause_screen + 0x124u);
 		eax_2 = SettingsScreenIsClosed(screen);
 		if (eax_2 == 0u)
 		{
-			screen_handle = MEM32(esi + 0x124u);
+			screen_handle = MEM32(pause_screen + 0x124u);
 			eax_2 = ControlSetupScreenIsCancelled(screen_handle);
 			if (eax_2 == 0u)
 				return;
 		}
 		menu = 5u;
 		screen_handle = ebx;
-		PauseScreenSetMenu(esi, screen_handle, menu);
+		PauseScreenSetMenu(pause_screen, screen_handle, menu);
 		return;
 	case 0:
-		eax_2 = MEM32(esi + 0x18u);
+		eax_2 = MEM32(pause_screen + 0x18u);
 		if ((int32_t)eax_2 < 0)
 		{
 			if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u)
 			{
 				menu = 5u;
 				screen_handle = ebx;
-				PauseScreenSetMenu(esi, screen_handle, menu);
+				PauseScreenSetMenu(pause_screen, screen_handle, menu);
 				MenuCancelSoundAsked = 1u;
 				return;
 			}
@@ -38097,7 +38095,7 @@ void PauseScreenReadPad(uint32_t eax, uint32_t ecx)
 				return;
 			menu = 5u;
 			screen_handle = ebx;
-			PauseScreenSetMenu(esi, screen_handle, menu);
+			PauseScreenSetMenu(pause_screen, screen_handle, menu);
 			MenuCancelSoundAsked = 1u;
 			return;
 		}
@@ -38106,7 +38104,7 @@ void PauseScreenReadPad(uint32_t eax, uint32_t ecx)
 		{
 			menu = 5u;
 			screen_handle = ebx;
-			PauseScreenSetMenu(esi, screen_handle, menu);
+			PauseScreenSetMenu(pause_screen, screen_handle, menu);
 			MenuCancelSoundAsked = 1u;
 			return;
 		}
@@ -38115,18 +38113,18 @@ void PauseScreenReadPad(uint32_t eax, uint32_t ecx)
 			return;
 		menu = 5u;
 		screen_handle = ebx;
-		PauseScreenSetMenu(esi, screen_handle, menu);
+		PauseScreenSetMenu(pause_screen, screen_handle, menu);
 		MenuCancelSoundAsked = 1u;
 		return;
 	case 3:
-		esi = MissionLogReadPad(esi);
-		eax_2 = esi;
+		pause_screen = MissionLogReadPad(pause_screen);
+		eax_2 = pause_screen;
 		PauseScreenMenuNavigate(eax_2, ebx);
 		return;
 	case 2:
 		return;
 	case 4:
-		eax_2 = MEM32(esi + 0x18u);
+		eax_2 = MEM32(pause_screen + 0x18u);
 		if ((int32_t)eax_2 < 0)
 		{
 			if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u)
@@ -38157,14 +38155,14 @@ void PauseScreenReadPad(uint32_t eax, uint32_t ecx)
 			ScreenClose(screen, &ignored_2, &ignored_3);
 			return;
 		}
-		eax_2 = esi;
+		eax_2 = pause_screen;
 		PauseScreenMenuNavigate(eax_2, ebx);
 		return;
 	case 5:
-		object_handle = MEM32(esi + 0x124u);
+		object_handle = MEM32(pause_screen + 0x124u);
 		MenuListScreenGetChosen(object_handle, &eax_2, &ignored_2);
-		ecx_2 = MEM32(esi + 0x18u);
-		MEM32(esi + 0x170u) = eax_2;
+		ecx_2 = MEM32(pause_screen + 0x18u);
+		MEM32(pause_screen + 0x170u) = eax_2;
 		if ((int32_t)ecx_2 >= 0)
 		{
 			ecx_2 = ecx_2 * 0x210u;
@@ -38183,7 +38181,7 @@ void PauseScreenReadPad(uint32_t eax, uint32_t ecx)
 					zero = vcPad_pressed_start(vcPads(3)) == 0u;
 				if (zero)
 				{
-					eax_2 = esi;
+					eax_2 = pause_screen;
 					PauseScreenMenuNavigate(eax_2, ebx);
 					return;
 				}
@@ -38191,7 +38189,7 @@ void PauseScreenReadPad(uint32_t eax, uint32_t ecx)
 		}
 		if (eax_2 > 3u)
 		{
-			eax_2 = esi;
+			eax_2 = pause_screen;
 			PauseScreenMenuNavigate(eax_2, ebx);
 			return;
 		}
@@ -38201,13 +38199,13 @@ void PauseScreenReadPad(uint32_t eax, uint32_t ecx)
 			menu = 1u;
 			screen_handle = ebx;
 			MenuConfirmSoundAsked = 1u;
-			PauseScreenSetMenu(esi, screen_handle, menu);
+			PauseScreenSetMenu(pause_screen, screen_handle, menu);
 			return;
 		case 0:
 			menu = 0u;
 			screen_handle = ebx;
 			MenuConfirmSoundAsked = 1u;
-			PauseScreenSetMenu(esi, screen_handle, menu);
+			PauseScreenSetMenu(pause_screen, screen_handle, menu);
 			return;
 		case 2:
 			eax_2 = StringTableGet();
@@ -38223,7 +38221,7 @@ void PauseScreenReadPad(uint32_t eax, uint32_t ecx)
 			ScreenCreateTextObject(parent, text, arg2, seconds, mode, port, &eax_2, &ignored_3);
 			if (eax_2 != 1u)
 			{
-				list = MEM32(esi + 0x124u);
+				list = MEM32(pause_screen + 0x124u);
 				MenuListScreenClearChosen(list);
 				return;
 			}
@@ -38251,7 +38249,7 @@ void PauseScreenReadPad(uint32_t eax, uint32_t ecx)
 			ScreenCreateTextObject(parent, text, arg2, seconds, mode, port, &eax_2, &ignored_3);
 			if (eax_2 != 1u)
 			{
-				list = MEM32(esi + 0x124u);
+				list = MEM32(pause_screen + 0x124u);
 				MenuListScreenClearChosen(list);
 				return;
 			}

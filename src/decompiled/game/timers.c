@@ -42,24 +42,24 @@ uint32_t TimerGet(uint32_t timer_slot)
    PlayerTimerSetText. */
 void TimerUpdate(uint32_t timer_slot, uint32_t *p_eax, uint32_t *p_ebx)
 {
-	uint32_t arg1 = 0, arg2 = 0, colour = 0, eax = 0, ecx = 0, edx = 0, format = 0, ignored = 0, player_index = 0, size = 0, text = 0, visible = 0;
+	uint32_t arg1 = 0, arg2 = 0, colour = 0, eax = 0, ecx = 0, edx = 0, format = 0, ignored = 0, mission_timer = 0, player_index = 0, size = 0, text = 0, visible = 0;
 	uint32_t t1 = 0, t2 = 0;
 
-	eax = timer_slot * 3u * 8u + MissionTimers_VA;
-	if (eax == 0u || MEM32(eax + 4u) == 0u)
+	mission_timer = timer_slot * 3u * 8u + MissionTimers_VA;
+	if (mission_timer == 0u || MEM32(mission_timer + 4u) == 0u)
 	{
-		*p_eax = eax;
+		*p_eax = mission_timer;
 		return;
 	}
 	ecx = vcGameTime;
-	t1 = MEM32(eax + 0xCu) + (ecx - MEM32(eax + 8u)) * MEM32(eax + 0x10u);
-	MEM32(eax + 0xCu) = t1;
+	t1 = MEM32(mission_timer + 0xCu) + (ecx - MEM32(mission_timer + 8u)) * MEM32(mission_timer + 0x10u);
+	MEM32(mission_timer + 0xCu) = t1;
 	if ((int32_t)t1 < 0)
-		MEM32(eax + 0xCu) = 0u;
-	MEM32(eax + 8u) = ecx;
-	if (MEM32(eax + 0x14u) != 0u)
+		MEM32(mission_timer + 0xCu) = 0u;
+	MEM32(mission_timer + 8u) = ecx;
+	if (MEM32(mission_timer + 0x14u) != 0u)
 	{
-		edx = (int32_t)(((uint64_t)(int64_t)(int32_t)0x10624DD3u * (uint64_t)(int64_t)(int32_t)MEM32(eax + 0xCu)) >> 32) >> 6;
+		edx = (int32_t)(((uint64_t)(int64_t)(int32_t)0x10624DD3u * (uint64_t)(int64_t)(int32_t)MEM32(mission_timer + 0xCu)) >> 32) >> 6;
 		ignored = x86_call(vcFormatClear_entry, 0x0001E78Cu, 0);
 		eax = edx + (edx >> 31);
 		edx = (int32_t)eax >> 31;
@@ -74,9 +74,9 @@ void TimerUpdate(uint32_t timer_slot, uint32_t *p_eax, uint32_t *p_ebx)
 		colour = 0xFFFFFFFFu;
 		size = 0x41A00000u;
 		visible = 1u;
-		PlayerTimerSetText(player_index, text, colour, size, visible, &eax, p_ebx);
+		PlayerTimerSetText(player_index, text, colour, size, visible, &mission_timer, p_ebx);
 	}
-	*p_eax = eax;
+	*p_eax = mission_timer;
 }
 
 /* Calls PlayerTimerSetVisible and then TimerUpdate for each of the 0x50 timer slots. */
@@ -100,24 +100,24 @@ void TimerUpdateAll(uint32_t *p_eax, uint32_t *p_ebx)
    0xFFFFFFFF when none is free. */
 void TimerSlotAllocate(uint32_t allocated, uint32_t *p_eax, uint32_t *p_ebx)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0;
+	uint32_t eax = 0, edx = 0, mission_timer = 0;
 
 	eax = 0x10u;
-	ecx = MissionTimers(16);
+	mission_timer = MissionTimers(16);
 	for (;;)
 	{
-		if (ecx == 0u || MEM32(ecx) != 0u)
+		if (mission_timer == 0u || MEM32(mission_timer) != 0u)
 		{
-			ecx += 0x18u;
+			mission_timer += 0x18u;
 			eax++;
-			if ((int32_t)ecx >= 0x1E5FB8)
+			if ((int32_t)mission_timer >= 0x1E5FB8)
 				break;
 			continue;
 		}
 		edx = allocated;
 		if (edx == 0u)
 			break;
-		MEM32(ecx) = edx;
+		MEM32(mission_timer) = edx;
 		break;
 	}
 	if (eax == 0x50u)
@@ -128,27 +128,27 @@ void TimerSlotAllocate(uint32_t allocated, uint32_t *p_eax, uint32_t *p_ebx)
 /* Activates the timer slot, storing vcGameTime, the remaining time, the rate and the display flag. */
 void TimerStart(uint32_t timer_slot, uint32_t time_ms, uint32_t rate, uint32_t shown)
 {
-	uint32_t eax = 0;
+	uint32_t mission_timer = 0;
 
-	eax = timer_slot * 3u * 8u + MissionTimers_VA;
-	if (eax != 0u)
+	mission_timer = timer_slot * 3u * 8u + MissionTimers_VA;
+	if (mission_timer != 0u)
 	{
-		MEM32(eax + 8u) = vcGameTime;
-		MEM32(eax + 0xCu) = time_ms;
-		MEM32(eax + 4u) = 1u;
-		MEM32(eax + 0x10u) = rate;
-		MEM32(eax + 0x14u) = shown;
+		MEM32(mission_timer + 8u) = vcGameTime;
+		MEM32(mission_timer + 0xCu) = time_ms;
+		MEM32(mission_timer + 4u) = 1u;
+		MEM32(mission_timer + 0x10u) = rate;
+		MEM32(mission_timer + 0x14u) = shown;
 	}
 }
 
 /* Deactivates the timer slot by clearing its active field. */
 void TimerStop(uint32_t timer)
 {
-	uint32_t eax = 0;
+	uint32_t mission_timer = 0;
 
-	eax = timer * 3u * 8u + MissionTimers_VA;
-	if (eax != 0u)
-		MEM32(eax + 4u) = 0u;
+	mission_timer = timer * 3u * 8u + MissionTimers_VA;
+	if (mission_timer != 0u)
+		MEM32(mission_timer + 4u) = 0u;
 }
 
 void TimerTableReset_entry(void)

@@ -615,7 +615,7 @@ void ObjectGroupComponentRunRules(uint32_t component, uint32_t entry, uint32_t c
 void ObjectGroupComponentSetEnabled(uint32_t component, uint32_t data, uint32_t entry, uint32_t component_handle)
 {
 	uint32_t zero = 0;
-	uint32_t arg5 = 0, data_2 = 0, data_size = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, node = 0, node_2 = 0, object_group_component = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data_2 = 0, data_size = 0, eax = 0, ebp = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, node = 0, node_2 = 0, object_group_component = 0, receiver = 0, sender = 0;
 	uint32_t saved_entry = 0;
 
 	saved_entry = entry;
@@ -654,10 +654,10 @@ void ObjectGroupComponentSetEnabled(uint32_t component, uint32_t data, uint32_t 
 			{
 				handle = esi;
 				GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-				edi = eax;
+				node_2 = eax;
 			}
 			else
-				edi = GameObjectLastObject;
+				node_2 = GameObjectLastObject;
 			data_size = 4u;
 			data_2 = data;
 			receiver = esi;
@@ -665,7 +665,7 @@ void ObjectGroupComponentSetEnabled(uint32_t component, uint32_t data, uint32_t 
 			message_id = 0x2AFAu;
 			arg5 = 0u;
 			GameObjectSendMessage(message_id, sender, receiver, data_2, data_size, arg5, &ignored_3, &ignored, &ignored_2, &esi);
-			esi = MEM32(edi + 0xC0u);
+			esi = Node_next_sibling(node_2);
 		} while (esi != 0u);
 	}
 }
