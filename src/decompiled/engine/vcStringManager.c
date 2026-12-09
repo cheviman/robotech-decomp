@@ -15,7 +15,7 @@
 void ObjectStringTableOpenGap(uint32_t esi, uint32_t index, uint32_t byte_count)
 {
 	uint8_t edx = 0;
-	uint32_t byte_count_2 = 0, count = 0, destination = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, source = 0;
+	uint32_t byte_count_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0;
 	uint32_t saved_byte_count = 0;
 
 	saved_byte_count = byte_count;
@@ -24,10 +24,7 @@ void ObjectStringTableOpenGap(uint32_t esi, uint32_t index, uint32_t byte_count)
 	ebx = (ebp * 5u) << 2;
 	eax = MEM32(ebx + MEM32(esi + 0xCu) + 0x10u);
 	ecx = MEM32(esi + 4u) + eax;
-	count = MEM32(esi) - eax - byte_count_2;
-	source = ecx;
-	destination = ecx + byte_count_2;
-	x86_call(crt_memmove, 0x001118BEu, 3, destination, source, count);
+	x86_call(crt_memmove, 0x001118BEu, 3, ecx + byte_count_2, ecx, MEM32(esi) - eax - byte_count_2);
 	ecx = byte_count_2;
 	edi = MEM32(ebx + MEM32(esi + 0xCu) + 0x10u) + MEM32(esi + 4u);
 	edx = (uint8_t)ecx;
@@ -56,15 +53,11 @@ void ObjectStringTableOpenGap(uint32_t esi, uint32_t index, uint32_t byte_count)
    entries). */
 uint32_t vcStringManager_Create(uint32_t edx)
 {
-	uint32_t count = 0, eax = 0, ignored = 0, size = 0;
+	uint32_t eax = 0;
 
-	size = 0x18u;
-	count = 1u;
 	g_edx = edx;
-	x86_call(crt_calloc, 0x00111939u, 2, count, size);
+	x86_call(crt_calloc, 0x00111939u, 2, 1u, 0x18u);
 	eax = g_eax;
-	ignored = g_ecx;
-	edx = g_edx;
 	MEM32(eax) = 0u;
 	MEM32(eax + 4u) = 0u;
 	MEM32(eax + 8u) = 0u;
@@ -77,21 +70,17 @@ uint32_t vcStringManager_Create(uint32_t edx)
 /* Grows a string manager's data buffer by edx bytes and its 0x14-byte entry array by arg0 entries,
    reallocating and copying with crt_calloc/crt_free and initializing new entries from the empty-string
    globals 0x1A8AD8/0x1A8ADA. */
-uint32_t ObjectStringTableReserve(uint32_t edx, uint32_t ebx, uint32_t entry_count)
+void ObjectStringTableReserve(uint32_t edx, uint32_t ebx, uint32_t entry_count)
 {
 	uint8_t eax_2 = 0, esi = 0;
-	uint32_t count = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, edx_2 = 0, esi_2 = 0, ignored = 0, ignored_2 = 0, ptr = 0, size = 0;
-	uint32_t saved_edx = 0, stack = 0;
+	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx_2 = 0, esi_2 = 0;
+	uint32_t saved_edx = 0, saved_entry_count = 0;
 
-	stack = entry_count;
+	saved_entry_count = entry_count;
 	ebp = MEM32(ebx) + edx;
-	size = 1u;
-	count = ebp;
 	g_edx = edx;
-	x86_call(crt_calloc, 0x00111960u, 2, count, size);
+	x86_call(crt_calloc, 0x00111960u, 2, ebp, 1u);
 	eax = g_eax;
-	ignored = g_ecx;
-	edx = g_edx;
 	edx_2 = eax;
 	ecx = ebp;
 	esi = (uint8_t)ecx;
@@ -109,27 +98,19 @@ uint32_t ObjectStringTableReserve(uint32_t edx, uint32_t ebx, uint32_t entry_cou
 		edi = edx_2;
 		x86_rep_movs32(edi, esi_2, ecx);
 		x86_rep_movs8(edi + ecx * 4u, esi_2 + ecx * 4u, eax_2 & 3u);
-		ptr = MEM32(ebx + 4u);
 		g_edx = edx_2;
-		x86_call(crt_free, 0x0011199Fu, 1, ptr);
-		ignored_2 = g_eax;
-		ignored = g_ecx;
-		edx_2 = g_edx;
+		x86_call(crt_free, 0x0011199Fu, 1, MEM32(ebx + 4u));
 		edx_2 = saved_edx;
 	}
 	MEM32(ebx) = ebp;
-	ebp = stack;
+	ebp = saved_entry_count;
 	MEM32(ebx + 4u) = edx_2;
 	if (ebp != 0u)
 	{
 		edx_2 = MEM32(ebx + 0x10u) + ebp;
-		size = 0x14u;
-		count = edx_2;
 		g_edx = edx_2;
-		x86_call(crt_calloc, 0x001119C4u, 2, count, size);
+		x86_call(crt_calloc, 0x001119C4u, 2, edx_2, 0x14u);
 		eax = g_eax;
-		ignored = g_ecx;
-		edx_2 = g_edx;
 		edx_2 = eax;
 		ecx = ((MEM32(ebx + 0x10u) + ebp) * 5u) << 2;
 		esi = (uint8_t)ecx;
@@ -157,22 +138,16 @@ uint32_t ObjectStringTableReserve(uint32_t edx, uint32_t ebx, uint32_t entry_cou
 				MEM32(esi_2 + 0x10u) = 0xFFFFFFFFu;
 				ecx = esi_2;
 				MEM16(ecx) = MEM16(StringTableEmptyEntryName_VA);
-				stack = edx_2;
 				MEM8(ecx + 2u) = MEM8(StringTableEmptyEntryName_VA + 0x2u);
-				edx_2 = stack;
-				esi_2 += 0x14u;
 				eax++;
+				esi_2 += 0x14u;
 			} while (eax < MEM32(ebx + 0x10u) + ebp);
 		}
 		eax = MEM32(ebx + 0xCu);
 		if (eax != 0u)
 		{
-			ptr = eax;
 			g_edx = edx_2;
-			x86_call(crt_free, 0x00111A5Eu, 1, ptr);
-			ignored_2 = g_eax;
-			ignored = g_ecx;
-			edx_2 = g_edx;
+			x86_call(crt_free, 0x00111A5Eu, 1, eax);
 			edx_2 = saved_edx;
 		}
 		MEM32(ebx + 0x10u) = MEM32(ebx + 0x10u) + ebp;
@@ -183,108 +158,77 @@ uint32_t ObjectStringTableReserve(uint32_t edx, uint32_t ebx, uint32_t entry_cou
 	if (edx_2 == 0u)
 	{
 		MEM32(ebx + 0x14u) = edx_2;
-		return ebx;
+		return;
 	}
-	ecx = MEM32(ebx + 0xCu);
-	ecx += 0x10u;
+	ecx = MEM32(ebx + 0xCu) + 0x10u;
 	while (MEM32(ecx) != 0xFFFFFFFFu)
 	{
-		ecx += 0x14u;
 		eax++;
+		ecx += 0x14u;
 		if (MEM32(ebx + 0x10u) <= eax)
 		{
 			MEM32(ebx + 0x14u) = edx_2;
-			return ebx;
+			return;
 		}
 	}
 	MEM32(ebx + 0x14u) = eax;
-	return ebx;
 }
 
 /* Initializes a string manager with ebx entries, allocating its data buffer and entry array with
    crt_calloc, freeing any old buffers with crt_free, and setting the entry count and current index to
    zero. */
-void StringManagerInit(uint32_t edx, uint32_t ebx, uint32_t esi, uint32_t text_size, uint32_t *p_ebp, uint32_t *p_edi)
+void StringManagerInit(uint32_t edx, uint32_t ebx, uint32_t esi, uint32_t text_size)
 {
-	uint32_t ebp = *p_ebp;
-	uint32_t edi = *p_edi;
-	uint32_t eax = 0, ebp_2 = 0, ecx = 0, edi_2 = 0, edx_2 = 0, entries = 0, text = 0;
+	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx_2 = 0, entries = 0, text = 0, text_size_2 = 0;
+	uint32_t saved_edi = 0;
 	uint32_t t1 = 0;
 
-	g_esp = g_esp - 8u;
-	MEM32(g_esp + 4u) = text_size;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebp;
-	ebp_2 = MEM32(g_esp + 8u);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = 1u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebp_2;
+	text_size_2 = text_size;
 	g_edx = edx;
-	eax = x86_call(crt_calloc, 0x00111AAEu, 0);
-	edi_2 = eax;
-	ecx = ebp_2;
+	x86_call(crt_calloc, 0x00111AAEu, 2, text_size_2, 1u);
+	eax = g_eax;
+	edi = eax;
+	ecx = text_size_2;
 	edx_2 = ecx;
 	ecx = ecx >> 2;
-	MEM32(g_esp + 0x14u) = edi_2;
-	x86_rep_stos32(edi_2, 0u, ecx);
-	x86_rep_stos8(edi_2 + ecx * 4u, 0u, edx_2 & 3u);
+	saved_edi = edi;
+	x86_rep_stos32(edi, 0u, ecx);
+	x86_rep_stos8(edi + ecx * 4u, 0u, edx_2 & 3u);
 	text = vcStringManager_text(esi);
-	g_esp = g_esp + 8u;
 	if (text != 0u)
 	{
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = text;
 		g_edx = edx_2;
-		x86_call(crt_free, 0x00111AD6u, 0);
+		x86_call(crt_free, 0x00111AD6u, 1, text);
 		edx_2 = g_edx;
-		g_esp = g_esp + 4u;
 	}
-	eax = MEM32(g_esp + 0xCu);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = 0x14u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebx;
-	vcStringManager_text(esi) = eax;
-	vcStringManager_text_size(esi) = ebp_2;
+	vcStringManager_text(esi) = saved_edi;
+	vcStringManager_text_size(esi) = text_size_2;
 	vcStringManager_text_used(esi) = 4;
 	g_edx = edx_2;
-	eax = x86_call(crt_calloc, 0x00111AF1u, 0);
+	x86_call(crt_calloc, 0x00111AF1u, 2, ebx, 0x14u);
+	eax = g_eax;
 	ecx = (ebx * 5u) << 2;
 	edx_2 = ecx;
-	ebp_2 = eax;
+	ebp = eax;
 	ecx = ecx >> 2;
-	edi_2 = ebp_2;
-	x86_rep_stos32(edi_2, 0u, ecx);
-	g_esp = g_esp + 8u;
-	x86_rep_stos8(edi_2 + ecx * 4u, 0u, 0u);
+	edi = ebp;
+	x86_rep_stos32(edi, 0u, ecx);
+	x86_rep_stos8(edi + ecx * 4u, 0u, 0u);
 	if (ebx == 0u)
 	{
 		entries = vcStringManager_entries(esi);
 		if (entries != 0u)
 		{
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = entries;
 			g_edx = edx_2;
-			x86_call(crt_free, 0x00111B4Fu, 0);
-			g_esp = g_esp + 4u;
+			x86_call(crt_free, 0x00111B4Fu, 1, entries);
 		}
-		edi_2 = MEM32(g_esp);
-		vcStringManager_entries(esi) = ebp_2;
+		vcStringManager_entries(esi) = ebp;
 		vcStringManager_entry_count(esi) = ebx;
 		vcStringManager_free_index(esi) = 0;
-		g_esp = g_esp + 4u;
-		ebp_2 = MEM32(g_esp);
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 8u;
-		*p_ebp = ebp_2;
-		*p_edi = edi_2;
 		return;
 	}
-	eax = ebp_2;
-	edi_2 = ebx;
+	eax = ebp;
+	edi = ebx;
 	do
 	{
 		MEM32(eax + 0x10u) = 0xFFFFFFFFu;
@@ -292,65 +236,46 @@ void StringManagerInit(uint32_t edx, uint32_t ebx, uint32_t esi, uint32_t text_s
 		ecx = eax;
 		MEM16(ecx) = edx_2;
 		edx_2 = (edx_2 & ~0xFFu) | MEM8(StringTableEmptyEntryName_VA + 0x2u);
-		t1 = edi_2;
-		edi_2 = t1 - 1u;
+		t1 = edi;
+		edi = t1 - 1u;
 		MEM8(ecx + 2u) = edx_2;
 		eax += 0x14u;
 	} while (t1 != 1u);
 	entries = vcStringManager_entries(esi);
 	if (entries != 0u)
 	{
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = entries;
 		g_edx = edx_2;
-		x86_call(crt_free, 0x00111B4Fu, 0);
-		g_esp = g_esp + 4u;
+		x86_call(crt_free, 0x00111B4Fu, 1, entries);
 	}
-	edi_2 = MEM32(g_esp);
-	vcStringManager_entries(esi) = ebp_2;
+	vcStringManager_entries(esi) = ebp;
 	vcStringManager_entry_count(esi) = ebx;
 	vcStringManager_free_index(esi) = 0;
-	g_esp = g_esp + 4u;
-	ebp_2 = MEM32(g_esp);
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 8u;
-	*p_ebp = ebp_2;
-	*p_edi = edi_2;
 }
 
 /* The destroy callback of vcStringManager: frees its text (+4), its table of entries (+0xC) and the
    record. */
 uint32_t vcStringManager_Destroy(uint32_t edx, uint32_t manager)
 {
-	uint32_t eax = 0, entries = 0, ignored = 0, ignored_2 = 0, ptr = 0, text = 0, vc_string_manager = 0, vc_string_manager_2 = 0;
+	uint32_t eax = 0, entries = 0, text = 0, vc_string_manager = 0;
 
 	vc_string_manager = manager;
 	text = vcStringManager_text(vc_string_manager);
 	if (text != 0u)
 	{
-		ptr = text;
 		g_edx = edx;
-		x86_call(crt_free, 0x00111B82u, 1, ptr);
-		ignored = g_eax;
-		ignored_2 = g_ecx;
+		x86_call(crt_free, 0x00111B82u, 1, text);
 		edx = g_edx;
 	}
 	entries = vcStringManager_entries(vc_string_manager);
 	if (entries != 0u)
 	{
-		ptr = entries;
 		g_edx = edx;
-		x86_call(crt_free, 0x00111B92u, 1, ptr);
-		ignored = g_eax;
-		ignored_2 = g_ecx;
+		x86_call(crt_free, 0x00111B92u, 1, entries);
 		edx = g_edx;
 	}
-	vc_string_manager_2 = vc_string_manager;
 	g_edx = edx;
-	x86_call(crt_free, 0x00111B9Bu, 1, vc_string_manager_2);
+	x86_call(crt_free, 0x00111B9Bu, 1, vc_string_manager);
 	eax = g_eax;
-	ignored_2 = g_ecx;
-	edx = g_edx;
 	return eax;
 }
 
@@ -358,10 +283,7 @@ uint32_t vcStringManager_Destroy(uint32_t edx, uint32_t manager)
    of its entries (count at +0x10), plus 0x18. */
 uint32_t vcStringManager_GetSize(uint32_t manager)
 {
-	uint32_t eax = 0;
-
-	eax = vcStringManager_text_size(manager) + vcStringManager_entry_count(manager) * 5u * 4u + 0x18u;
-	return eax;
+	return vcStringManager_text_size(manager) + vcStringManager_entry_count(manager) * 5u * 4u + 0x18u;
 }
 
 /* Stores arg0 as the global string table pointer at 0x23D284. */
@@ -376,21 +298,19 @@ void StringTableSet(uint32_t table)
 uint32_t vcStringManager_Copy(uint32_t edx, uint32_t handle, uint32_t source)
 {
 	uint8_t eax_2 = 0, edx_2 = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, entry_count = 0, esi = 0, ignored = 0, ignored_2 = 0, ptr = 0, text_size = 0, text_size_2 = 0, vc_string_manager = 0;
-	uint32_t saved_source = 0, stack = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, entries = 0, esi = 0, handle_2 = 0, text = 0, text_size = 0, vc_string_manager = 0;
+	uint32_t stack = 0;
 
-	stack = handle;
-	saved_source = source;
-	eax = stack;
-	if (eax != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			stack = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			edx = vcClassByType(eax >> 16);
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			edx = vcClassByType(handle_2 >> 16);
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
 			vcObjectCacheData = eax;
 			stack = eax;
 		}
@@ -404,56 +324,43 @@ uint32_t vcStringManager_Copy(uint32_t edx, uint32_t handle, uint32_t source)
 	eax = MEM32(edi + 0xCu);
 	if (eax != 0u)
 	{
-		ptr = eax;
 		g_edx = edx;
-		x86_call(crt_free, 0x00111C3Au, 1, ptr);
-		ignored = g_eax;
-		ignored_2 = g_ecx;
+		x86_call(crt_free, 0x00111C3Au, 1, eax);
 		edx = g_edx;
 	}
 	eax = MEM32(edi + 4u);
 	if (eax != 0u)
 	{
-		ptr = eax;
 		g_edx = edx;
-		x86_call(crt_free, 0x00111C4Au, 1, ptr);
-		ignored = g_eax;
-		ignored_2 = g_ecx;
-		edx = g_edx;
+		x86_call(crt_free, 0x00111C4Au, 1, eax);
 	}
-	vc_string_manager = saved_source;
-	text_size_2 = vcStringManager_text_size(vc_string_manager);
-	entry_count = vcStringManager_entry_count(vc_string_manager);
-	text_size = text_size_2;
-	esi = edi;
-	StringManagerInit(text_size_2, entry_count, esi, text_size, &vc_string_manager, &edi);
-	esi = MEM32(vc_string_manager + 0xCu);
+	vc_string_manager = source;
+	text_size = vcStringManager_text_size(vc_string_manager);
+	StringManagerInit(text_size, vcStringManager_entry_count(vc_string_manager), edi, text_size);
+	entries = vcStringManager_entries(vc_string_manager);
 	edi = MEM32(edi + 0xCu);
 	ebx = stack;
-	ecx = (MEM32(vc_string_manager + 0x10u) * 5u) << 2;
+	ecx = (vcStringManager_entry_count(vc_string_manager) * 5u) << 2;
 	eax_2 = (uint8_t)ecx;
 	ecx = ecx >> 2;
-	x86_rep_movs32(edi, esi, ecx);
-	x86_rep_movs8(edi + ecx * 4u, esi + ecx * 4u, 0u);
-	ecx = MEM32(vc_string_manager);
-	esi = MEM32(vc_string_manager + 4u);
+	x86_rep_movs32(edi, entries, ecx);
+	x86_rep_movs8(edi + ecx * 4u, entries + ecx * 4u, 0u);
+	ecx = vcStringManager_text_size(vc_string_manager);
+	text = vcStringManager_text(vc_string_manager);
 	edi = MEM32(ebx + 4u);
 	edx_2 = (uint8_t)ecx;
 	ecx = ecx >> 2;
-	x86_rep_movs32(edi, esi, ecx);
-	x86_rep_movs8(edi + ecx * 4u, esi + ecx * 4u, edx_2 & 3u);
-	MEM32(ebx + 0x14u) = MEM32(vc_string_manager + 0x14u);
-	MEM32(ebx + 8u) = MEM32(vc_string_manager + 8u);
+	x86_rep_movs32(edi, text, ecx);
+	x86_rep_movs8(edi + ecx * 4u, text + ecx * 4u, edx_2 & 3u);
+	MEM32(ebx + 0x14u) = vcStringManager_free_index(vc_string_manager);
+	MEM32(ebx + 8u) = vcStringManager_text_used(vc_string_manager);
 	edi = 0u;
-	if (MEM32(vc_string_manager + 0x10u) == 0u)
-	{
-		eax = 0u;
-		return eax;
-	}
+	if ((uint32_t)vcStringManager_entry_count(vc_string_manager) == 0u)
+		return 0u;
 	esi = 0u;
 	do
 	{
-		eax = MEM32(vc_string_manager + 0xCu) + esi;
+		eax = vcStringManager_entries(vc_string_manager) + esi;
 		ecx = MEM32(ebx + 0xCu) + esi;
 		do
 		{
@@ -462,12 +369,11 @@ uint32_t vcStringManager_Copy(uint32_t edx, uint32_t handle, uint32_t source)
 			MEM8(ecx) = edx_2;
 			ecx++;
 		} while (edx_2 != 0u);
-		MEM32(MEM32(ebx + 0xCu) + esi + 0x10u) = MEM32(MEM32(vc_string_manager + 0xCu) + esi + 0x10u);
+		MEM32(MEM32(ebx + 0xCu) + esi + 0x10u) = MEM32(vcStringManager_entries(vc_string_manager) + esi + 0x10u);
 		edi++;
 		esi += 0x14u;
-	} while (edi < MEM32(vc_string_manager + 0x10u));
-	eax = 0u;
-	return eax;
+	} while (edi < (uint32_t)vcStringManager_entry_count(vc_string_manager));
+	return 0u;
 }
 
 /* A text of a vcStringManager by its number: its record's offset (each record 0x14 bytes, the name in 16
@@ -607,12 +513,11 @@ void vcStringManagerGetText(uint32_t manager, uint32_t number, uint32_t *p_eax, 
 void ObjectAddString(uint32_t object_handle, uint32_t name, uint32_t text, uint32_t *p_eax, uint32_t *p_edx)
 {
 	uint8_t eax_2 = 0, ecx_2 = 0;
-	uint32_t byte_count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entry_count = 0, esi = 0, handle = 0, ignored = 0, index = 0;
-	uint32_t stack_1FFFF8 = 0, saved_name = 0, saved_object_handle = 0;
+	uint32_t byte_count = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, text_2 = 0;
+	uint32_t saved_eax = 0, saved_name = 0, saved_object_handle = 0;
 
 	saved_object_handle = object_handle;
 	saved_name = name;
-	stack_1FFFF8 = text;
 	edi = object_handle;
 	if (edi != vcObjectCacheHandle)
 	{
@@ -628,8 +533,8 @@ void ObjectAddString(uint32_t object_handle, uint32_t name, uint32_t text, uint3
 	}
 	else
 		ebx = vcObjectCacheData;
-	ebp = stack_1FFFF8;
-	eax = ebp;
+	text_2 = text;
+	eax = text_2;
 	edx = eax + 1u;
 	do
 	{
@@ -638,13 +543,9 @@ void ObjectAddString(uint32_t object_handle, uint32_t name, uint32_t text, uint3
 	} while (ecx_2 != 0u);
 	esi = eax - edx + 4u;
 	eax = MEM32(ebx + 0x14u);
-	stack_1FFFF8 = eax;
+	saved_eax = eax;
 	if (MEM32(ebx + 0x10u) <= eax)
-	{
-		entry_count = 0xAu;
-		edx = 0x324u;
-		ebx = ObjectStringTableReserve(edx, ebx, entry_count);
-	}
+		ObjectStringTableReserve(0x324u, ebx, 0xAu);
 	if (MEM32(ebx) <= MEM32(ebx + 8u) + esi)
 	{
 		ecx = MEM32(ebx + 0x10u);
@@ -655,9 +556,7 @@ void ObjectAddString(uint32_t object_handle, uint32_t name, uint32_t text, uint3
 			eax--;
 			edx -= 0x14u;
 		}
-		edx = (((ecx - eax) * 5u) << 4) + esi + 4u;
-		entry_count = 0u;
-		ebx = ObjectStringTableReserve(edx, ebx, entry_count);
+		ObjectStringTableReserve((((ecx - eax) * 5u) << 4) + esi + 4u, ebx, 0u);
 		edi = saved_object_handle;
 	}
 	edx = MEM32(ebx + 0x14u);
@@ -693,13 +592,11 @@ void ObjectAddString(uint32_t object_handle, uint32_t name, uint32_t text, uint3
 	{
 		byte_count = esi;
 		edi = MEM32(MEM32(ebx + 0xCu) + eax * 5u * 4u + 0x10u);
-		index = eax;
-		esi = ebx;
-		ObjectStringTableOpenGap(esi, index, byte_count);
+		ObjectStringTableOpenGap(ebx, eax, byte_count);
 		MEM32(MEM32(ebx + 0xCu) + MEM32(ebx + 0x14u) * 5u * 4u + 0x10u) = edi;
 		edi = saved_object_handle;
 	}
-	edx = ebp;
+	edx = text_2;
 	eax = MEM32(MEM32(ebx + 0xCu) + MEM32(ebx + 0x14u) * 5u * 4u + 0x10u) + MEM32(ebx + 4u);
 	do
 	{
@@ -722,12 +619,10 @@ void ObjectAddString(uint32_t object_handle, uint32_t name, uint32_t text, uint3
 	if (edx == 0u)
 	{
 		eax = edx;
-		handle = edi;
 		MEM32(ebx + 0x14u) = eax;
-		x86_call(vcObjectMarkChanged_entry, 0x00111FABu, 1, handle);
-		ignored = g_eax;
+		vcObjectMarkChanged(edi);
 		edx = g_edx;
-		eax = stack_1FFFF8;
+		eax = saved_eax;
 		*p_eax = eax;
 		*p_edx = edx;
 		return;
@@ -737,12 +632,10 @@ void ObjectAddString(uint32_t object_handle, uint32_t name, uint32_t text, uint3
 	{
 		if (MEM32(ecx) == 0xFFFFFFFFu)
 		{
-			handle = edi;
 			MEM32(ebx + 0x14u) = eax;
-			x86_call(vcObjectMarkChanged_entry, 0x00111FABu, 1, handle);
-			ignored = g_eax;
+			vcObjectMarkChanged(edi);
 			edx = g_edx;
-			eax = stack_1FFFF8;
+			eax = saved_eax;
 			*p_eax = eax;
 			*p_edx = edx;
 			return;
@@ -751,12 +644,10 @@ void ObjectAddString(uint32_t object_handle, uint32_t name, uint32_t text, uint3
 		ecx += 0x14u;
 	} while (eax < MEM32(ebx + 0x10u));
 	eax = edx;
-	handle = edi;
 	MEM32(ebx + 0x14u) = eax;
-	x86_call(vcObjectMarkChanged_entry, 0x00111FABu, 1, handle);
-	ignored = g_eax;
+	vcObjectMarkChanged(edi);
 	edx = g_edx;
-	eax = stack_1FFFF8;
+	eax = saved_eax;
 	*p_eax = eax;
 	*p_edx = edx;
 }
@@ -765,11 +656,10 @@ void ObjectAddString(uint32_t object_handle, uint32_t name, uint32_t text, uint3
    returns the text through the out-pointers. */
 void vcStringManagerGetTextById(uint32_t text_number, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 {
-	uint32_t manager = 0, number = 0;
+	uint32_t number = 0;
 
 	number = text_number;
-	manager = CurrentStringManager;
-	vcStringManagerGetText(manager, number, p_eax, p_ecx, p_edx);
+	vcStringManagerGetText(CurrentStringManager, number, p_eax, p_ecx, p_edx);
 }
 
 /* Fills the global buffer 0x23D274 with a random number string via crt_sprintf of vcRandomCosmetic
@@ -777,264 +667,114 @@ void vcStringManagerGetTextById(uint32_t text_number, uint32_t *p_eax, uint32_t 
    the buffer. */
 uint32_t vcGenerateUniqueRandomName(uint32_t search_handle)
 {
-	uint32_t arg2 = 0, buffer = 0, eax = 0, edx = 0, esi = 0, format = 0, ignored = 0, name = 0, object_handle = 0;
+	uint32_t eax = 0, edx = 0, esi = 0;
 	uint32_t saved_search_handle = 0;
 
 	saved_search_handle = search_handle;
-	x86_call(vcRandomCosmetic_entry, 0x00112156u, 0);
-	eax = g_eax;
-	ignored = g_ecx;
+	eax = vcRandomCosmetic();
 	edx = x86_urem64(0u, eax, 0x186A0u);
-	arg2 = edx;
-	format = FormatUniqueRandomName_VA;
-	buffer = RandomNameBuffer_VA;
 	g_edx = edx;
-	x86_call(crt_sprintf, 0x0011216Fu, 3, buffer, format, arg2);
+	x86_call(crt_sprintf, 0x0011216Fu, 3, RandomNameBuffer_VA, FormatUniqueRandomName_VA, edx);
 	esi = saved_search_handle;
-	name = RandomNameBuffer_VA;
-	object_handle = esi;
-	eax = vcObjectCacheFindNamedEntryIndex(object_handle, name);
+	eax = vcObjectCacheFindNamedEntryIndex(esi, RandomNameBuffer_VA);
 	if (eax != 0xFFFFFFFFu)
 	{
 		do
 		{
-			x86_call(vcRandomCosmetic_entry, 0x0011218Bu, 0);
-			eax = g_eax;
-			ignored = g_ecx;
+			eax = vcRandomCosmetic();
 			edx = x86_urem64(0u, eax, 0x186A0u);
-			arg2 = edx;
-			format = FormatUniqueRandomName_VA;
-			buffer = RandomNameBuffer_VA;
 			g_edx = edx;
-			x86_call(crt_sprintf, 0x001121A4u, 3, buffer, format, arg2);
-			name = RandomNameBuffer_VA;
-			object_handle = esi;
-			eax = vcObjectCacheFindNamedEntryIndex(object_handle, name);
+			x86_call(crt_sprintf, 0x001121A4u, 3, RandomNameBuffer_VA, FormatUniqueRandomName_VA, edx);
+			eax = vcObjectCacheFindNamedEntryIndex(esi, RandomNameBuffer_VA);
 		} while (eax != 0xFFFFFFFFu);
 	}
-	eax = RandomNameBuffer_VA;
-	return eax;
+	return RandomNameBuffer_VA;
 }
 
 /* The vcStringManager class load: a version 0 file holds the entries one by one, each with its 16-byte
    name and, when it has one, its text (ObjectAddString); a newer one holds the counts, the table of
    entries and the whole text in one block. Sizes the table first (StringManagerInit). Hands back 1. */
-uint32_t vcStringManager_Load(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
+uint32_t vcStringManager_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
-	uint32_t eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, ignored = 0, name = 0, object_handle = 0, text = 0, text_size = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0;
 
-	g_esp = g_esp - 0x20u;
-	MEM32(g_esp + 4u) = arg0;
-	MEM32(g_esp + 8u) = arg1;
-	MEM32(g_esp + 0xCu) = arg2;
-	MEM32(g_esp + 0x10u) = arg3;
-	MEM32(g_esp + 0x14u) = arg4;
-	MEM32(g_esp + 0x18u) = arg5;
-	MEM32(g_esp + 0x1Cu) = arg6;
-	eax = MEM32(g_esp + 0xCu);
-	g_esp = g_esp - 8u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebx;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebp;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	if (eax != 0u)
+	g_esp = g_esp - 0x28u;
+	frame = g_esp;
+	MEM32(frame + 0xCu) = arg0;
+	MEM32(frame + 0x10u) = arg1;
+	MEM32(frame + 0x14u) = arg2;
+	MEM32(frame + 0x18u) = arg3;
+	MEM32(frame + 0x1Cu) = arg4;
+	MEM32(frame + 0x20u) = arg5;
+	MEM32(frame + 0x24u) = arg6;
+	if (MEM32(frame + 0x14u) != 0u)
 	{
-		esi_2 = MEM32(g_esp + 0x28u);
-		edi_2 = MEM32(g_esp + 0x20u);
-		ebp_2 = esi_2 + 0x10u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = ebp_2;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = edi_2;
-		x86_call(vcFileReadU32_entry, 0x001122A3u, 0);
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = esi_2;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = edi_2;
-		x86_call(vcFileReadU32_entry, 0x001122AAu, 0);
+		esi = MEM32(frame + 0x18u);
+		edi = MEM32(frame + 0x10u);
+		ebp = esi + 0x10u;
+		vcFileReadU32(edi, ebp);
+		vcFileReadU32(edi, esi);
 		edx = g_edx;
-		ebx_2 = MEM32(ebp_2);
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = MEM32(esi_2);
-		text_size = MEM32(g_esp);
-		StringManagerInit(edx, ebx_2, esi_2, text_size, &ebp_2, &edi_2);
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = esi_2 + 0x14u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = edi_2;
-		x86_call(vcFileReadU32_entry, 0x001122BFu, 0);
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = esi_2 + 8u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = edi_2;
-		x86_call(vcFileReadU32_entry, 0x001122C9u, 0);
-		eax = MEM32(ebp_2);
-		ebx_2 = 0u;
-		g_esp = g_esp + 0x24u;
-		MEM32(g_esp + 0x28u) = 0u;
-		if (eax <= 0u)
+		StringManagerInit(edx, MEM32(ebp), esi, MEM32(esi));
+		vcFileReadU32(edi, esi + 0x14u);
+		vcFileReadU32(edi, esi + 8u);
+		eax = MEM32(ebp);
+		ebx = 0u;
+		MEM32(frame + 0x18u) = 0u;
+		if (eax > 0u)
 		{
-			ecx = MEM32(esi_2 + 4u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = MEM32(esi_2);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = ecx;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = edi_2;
-			x86_call(vcFileReadIfOpen_entry, 0x0011231Fu, 0);
-			g_esp = g_esp + 0xCu;
-			g_esp = g_esp + 4u;
-			eax = 1u;
-			g_esp = g_esp + 4u;
-			g_esp = g_esp + 4u;
-			g_esp = g_esp + 4u;
-			g_esp = g_esp + 8u;
-			g_esp = g_esp + 0x20u;
-			return eax;
+			do
+			{
+				vcFileReadIfOpen(edi, MEM32(esi + 0xCu) + ebx, 0x10u);
+				vcFileReadU32(edi, ebx + MEM32(esi + 0xCu) + 0x10u);
+				ecx = MEM32(ebp);
+				ebx += 0x14u;
+				eax = MEM32(frame + 0x18u) + 1u;
+				MEM32(frame + 0x18u) = eax;
+			} while (eax < ecx);
 		}
-		do
-		{
-			eax = MEM32(esi_2 + 0xCu);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = 0x10u;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax + ebx_2;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = edi_2;
-			x86_call(vcFileReadIfOpen_entry, 0x001122EEu, 0);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = ebx_2 + MEM32(esi_2 + 0xCu) + 0x10u;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = edi_2;
-			x86_call(vcFileReadU32_entry, 0x001122FCu, 0);
-			ecx = MEM32(ebp_2);
-			eax = MEM32(g_esp + 0x3Cu) + 1u;
-			ebx_2 += 0x14u;
-			g_esp = g_esp + 0x14u;
-			MEM32(g_esp + 0x28u) = eax;
-		} while (eax < ecx);
-		ecx = MEM32(esi_2 + 4u);
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = MEM32(esi_2);
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = ecx;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = edi_2;
-		x86_call(vcFileReadIfOpen_entry, 0x0011231Fu, 0);
-		g_esp = g_esp + 0xCu;
-		g_esp = g_esp + 4u;
-		eax = 1u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 8u;
-		g_esp = g_esp + 0x20u;
-		return eax;
+		vcFileReadIfOpen(edi, MEM32(esi + 4u), MEM32(esi));
+		g_esp = g_esp + 0x28u;
+		return 1u;
 	}
-	ebp_2 = MEM32(g_esp + 0x20u);
-	eax = g_esp + 0x10u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebp_2;
-	x86_call(vcFileReadU32_entry, 0x001121E3u, 0);
+	ebp = MEM32(frame + 0x10u);
+	vcFileReadU32(ebp, frame);
 	edx = g_edx;
-	ebx_2 = MEM32(g_esp + 0x18u);
-	esi_2 = MEM32(g_esp + 0x30u);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ((ebx_2 * 5u) << 4) + 8u;
-	text_size = MEM32(g_esp);
-	StringManagerInit(edx, ebx_2, esi_2, text_size, &ebp_2, &edi);
-	eax = MEM32(esi_2 + 0x10u);
-	ebx_2 = 0u;
-	g_esp = g_esp + 0xCu;
-	MEM32(g_esp + 0x28u) = 0u;
+	ebx = MEM32(frame);
+	esi = MEM32(frame + 0x18u);
+	StringManagerInit(edx, ebx, esi, ((ebx * 5u) << 4) + 8u);
+	eax = MEM32(esi + 0x10u);
+	ebx = 0u;
+	MEM32(frame + 0x18u) = 0u;
 	if (eax <= 0u)
 	{
-		g_esp = g_esp + 4u;
-		eax = 1u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 8u;
-		g_esp = g_esp + 0x20u;
-		return eax;
+		g_esp = g_esp + 0x28u;
+		return 1u;
 	}
 	do
 	{
-		edx = g_esp + 0x14u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = edx;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = ebp_2;
-		x86_call(vcFileReadU32_entry, 0x0011221Bu, 0);
-		eax = MEM32(esi_2 + 0xCu);
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = 0x10u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = eax + ebx_2;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = ebp_2;
-		x86_call(vcFileReadIfOpen_entry, 0x00112229u, 0);
-		eax = MEM32(g_esp + 0x28u);
-		g_esp = g_esp + 0x14u;
-		if (eax != 0u)
+		vcFileReadU32(ebp, frame + 4u);
+		vcFileReadIfOpen(ebp, MEM32(esi + 0xCu) + ebx, 0x10u);
+		if (MEM32(frame + 4u) != 0u)
 		{
-			ecx = g_esp + 0x24u;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = ecx;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = ebp_2;
-			x86_call(vcFileReadU32_entry, 0x0011223Fu, 0);
-			edx = MEM32(g_esp + 0x2Cu);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = edx;
+			vcFileReadU32(ebp, frame + 0x14u);
+			edx = MEM32(frame + 0x14u);
 			g_edx = edx;
-			eax = x86_call(crt_malloc, 0x00112249u, 0);
-			edi_2 = eax;
-			eax = MEM32(g_esp + 0x30u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = edi_2;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = ebp_2;
-			x86_call(vcFileReadIfOpen_entry, 0x00112257u, 0);
-			ecx = MEM32(esi_2 + 0xCu);
-			edx = MEM32(g_esp + 0x34u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = edi_2;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = ecx + ebx_2;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = edx;
-			object_handle = MEM32(g_esp);
-			name = MEM32(g_esp + 4u);
-			text = MEM32(g_esp + 8u);
-			ObjectAddString(object_handle, name, text, &ignored, &edx);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = edi_2;
+			x86_call(crt_malloc, 0x00112249u, 1, edx);
+			eax = g_eax;
+			edi = eax;
+			vcFileReadIfOpen(ebp, edi, MEM32(frame + 0x14u));
+			ObjectAddString(MEM32(frame + 0xCu), MEM32(esi + 0xCu) + ebx, edi, &ignored, &edx);
 			g_edx = edx;
-			x86_call(crt_free, 0x0011226Eu, 0);
-			g_esp = g_esp + 0x28u;
+			x86_call(crt_free, 0x0011226Eu, 1, edi);
 		}
-		ecx = MEM32(esi_2 + 0x10u);
-		ebx_2 += 0x14u;
-		eax = MEM32(g_esp + 0x28u) + 1u;
-		MEM32(g_esp + 0x28u) = eax;
+		ecx = MEM32(esi + 0x10u);
+		ebx += 0x14u;
+		eax = MEM32(frame + 0x18u) + 1u;
+		MEM32(frame + 0x18u) = eax;
 	} while (eax < ecx);
-	g_esp = g_esp + 4u;
-	eax = 1u;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 8u;
-	g_esp = g_esp + 0x20u;
-	return eax;
+	g_esp = g_esp + 0x28u;
+	return 1u;
 }
 
 void ObjectStringTableOpenGap_entry(void)
@@ -1061,8 +801,9 @@ void vcStringManager_Create_entry(void)
 
 void ObjectStringTableReserve_entry(void)
 {
-	uint32_t ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_ebx = ObjectStringTableReserve(g_edx, g_ebx, ARG32(0));
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	ObjectStringTableReserve(g_edx, g_ebx, ARG32(0));
+	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
@@ -1071,14 +812,12 @@ void ObjectStringTableReserve_entry(void)
 
 void StringManagerInit_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, esi_kept = g_esi;
-	uint32_t ebp_out = g_ebp;
-	uint32_t edi_out = g_edi;
-	StringManagerInit(g_edx, g_ebx, g_esi, ARG32(0), &ebp_out, &edi_out);
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	StringManagerInit(g_edx, g_ebx, g_esi, ARG32(0));
 	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
 	g_esi = esi_kept;
-	g_ebp = ebp_out;
-	g_edi = edi_out;
+	g_edi = edi_kept;
 	g_esp += 4u;
 }
 
@@ -1169,7 +908,7 @@ void vcGenerateUniqueRandomName_entry(void)
 void vcStringManager_Load_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcStringManager_Load(g_ebx, g_ebp, g_esi, g_edi, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5), ARG32(6));
+	g_eax = vcStringManager_Load(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5), ARG32(6));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

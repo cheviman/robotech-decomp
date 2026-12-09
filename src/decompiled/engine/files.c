@@ -32,7 +32,7 @@ uint32_t vcFileCreateSuccess(uint32_t name)
    size (vcPadPlaybackOpen's input file). */
 uint32_t vcFileReadCheckedBlock(uint32_t name, uint32_t buffer, uint32_t size)
 {
-	uint32_t eax = 0, esi = 0, frame = 0, name_2 = 0;
+	uint32_t eax = 0, frame = 0, name_2 = 0, size_2 = 0;
 	uint32_t saved_buffer = 0;
 
 	g_esp = g_esp - 8u;
@@ -54,15 +54,15 @@ uint32_t vcFileReadCheckedBlock(uint32_t name, uint32_t buffer, uint32_t size)
 		return 0u;
 	}
 	vcFileReadU32(vcPadRecordingFile_VA, frame);
-	esi = size;
+	size_2 = size;
 	eax = MEM32(frame);
-	if (MEM32(esi) < eax)
+	if (MEM32(size_2) < eax)
 	{
 		g_esp = g_esp + 8u;
 		return 0u;
 	}
 	vcFileReadIfOpen(vcPadRecordingFile_VA, saved_buffer, eax);
-	MEM32(esi) = MEM32(frame);
+	MEM32(size_2) = MEM32(frame);
 	g_esp = g_esp + 8u;
 	return 1u;
 }
