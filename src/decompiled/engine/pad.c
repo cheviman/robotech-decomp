@@ -487,7 +487,7 @@ void vcPadRumbleStart(uint32_t port, uint32_t effect, uint32_t intensity, uint32
 /* Starts the pads: their platform's part, then the eight pads' records and vcPadSeen cleared. */
 void vcPadInit(void)
 {
-	x86_call(vcPadInitPlatform, 0x00111306u, 0);
+	vcPadInitPlatform();
 	x86_rep_stos32(vcPads_VA, 0u, 0x420u);
 	x86_rep_stos32(vcPadSeen_VA, 0u, 8u);
 }
@@ -745,14 +745,10 @@ uint32_t vcPadUpdate(void)
 }
 
 /* Sets vcPadStickDeadZone and vcPadButtonDeadZone. */
-uint32_t vcPadSetDeadZones(uint32_t stick, uint32_t button)
+void vcPadSetDeadZones(uint32_t stick, uint32_t button)
 {
-	uint32_t eax = 0;
-
-	eax = stick;
-	vcPadStickDeadZone = eax;
+	vcPadStickDeadZone = stick;
 	vcPadButtonDeadZone = button;
-	return eax;
 }
 
 /* Creates the file the pads' reads are recorded to (arg0's name, or "vcInput.rec") for as many ports as
@@ -907,14 +903,13 @@ void vcPadCloseAll(uint32_t *p_eax, uint32_t *p_edx)
 }
 
 /* Whether a port has a pad open. */
-uint32_t vcPadIsOpen(uint32_t port)
+void vcPadIsOpen(uint32_t port, uint32_t *p_eax, uint32_t *p_edx)
 {
 	uint32_t zero = 0;
-	uint32_t eax = 0;
 
-	zero = vcPadHandles(port) == 0u;
-	eax = zero == 0u;
-	return eax;
+	*p_edx = vcPadHandles(port);
+	zero = *p_edx == 0u;
+	*p_eax = zero == 0u;
 }
 
 /* A port's pad's handle, 0 with none open. */
@@ -1246,6 +1241,62 @@ uint32_t vcPadReadHasInput(uint32_t pad_state)
 	return eax;
 }
 
+/* The Xbox part of vcPadInit: XInitDevices, XGetDevices, then for each of the four ports resets its
+   calibration (vcPadCalibrations: ranges 0x7FFF and 0x8000) and opens the controller there with
+   XInputOpen into vcPadHandles, and sets the dead zones (vcPadSetDeadZones 0x1E, 0xF). */
+void vcPadInitPlatform(void)
+{
+	uint16_t ebp = 0;
+	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, arg3 = 0, button = 0, device_type = 0, eax = 0, ebx = 0, edi = 0, esi = 0, stick = 0;
+	uint32_t saved_eax = 0;
+
+	g_esp = g_esp - 0x10u;
+	arg1 = g_esp;
+	arg0 = 2u;
+	MEM32(g_esp) = 0x187114u;
+	MEM32(g_esp + 4u) = 4u;
+	MEM32(g_esp + 8u) = 0x1871E8u;
+	MEM32(g_esp + 0xCu) = 8u;
+	x86_call(xapi_XInitDevicesThunk, 0x001129C3u, 2, arg0, arg1);
+	device_type = 0x187114u;
+	eax = x86_call(XGetDevices, 0x001129CDu, 1, device_type);
+	ebx = 0u;
+	edi = 0u;
+	saved_eax = eax;
+	esi = 0u;
+	ebp = 0x8000u;
+	do
+	{
+		MEM16(esi + vcPadCalibration_left_x_min_VA(vcPadCalibrations_VA)) = 0x7FFFu;
+		MEM16(esi + vcPadCalibration_left_y_min_VA(vcPadCalibrations_VA)) = 0x7FFFu;
+		MEM16(esi + vcPadCalibration_right_x_min_VA(vcPadCalibrations_VA)) = 0x7FFFu;
+		MEM16(esi + vcPadCalibration_right_y_min_VA(vcPadCalibrations_VA)) = 0x7FFFu;
+		vcPadHandles(edi) = ebx;
+		MEM32(esi + vcPadCalibrations_VA) = ebx;
+		MEM32(esi + vcPadCalibration_left_full_VA(vcPadCalibrations_VA)) = ebx;
+		MEM16(esi + vcPadCalibration_left_x_max_VA(vcPadCalibrations_VA)) = ebp;
+		MEM16(esi + vcPadCalibration_left_y_max_VA(vcPadCalibrations_VA)) = ebp;
+		MEM32(esi + vcPadCalibration_right_full_VA(vcPadCalibrations_VA)) = ebx;
+		MEM16(esi + vcPadCalibration_right_x_max_VA(vcPadCalibrations_VA)) = ebp;
+		MEM16(esi + vcPadCalibration_right_y_max_VA(vcPadCalibrations_VA)) = ebp;
+		if ((saved_eax & shl32(1u, (int)(edi & 0x1Fu))) != 0u)
+		{
+			arg3 = ebx;
+			arg2 = ebx;
+			arg1 = edi;
+			arg0 = 0x187114u;
+			eax = x86_call(XInputOpen, 0x00112A54u, 4, arg0, arg1, arg2, arg3);
+			vcPadHandles(edi) = eax;
+		}
+		edi++;
+		esi += 0x1Cu;
+	} while (esi < 0x70u);
+	button = 0xFu;
+	stick = 0x1Eu;
+	vcPadSetDeadZones(stick, button);
+	g_esp = g_esp + 0x10u;
+}
+
 void PadRumbleSlotStart_entry(void)
 {
 	PadRumbleSlotStart(g_ecx, g_edx, g_esi, g_edi);
@@ -1465,7 +1516,7 @@ void vcPadUpdate_entry(void)
 
 void vcPadSetDeadZones_entry(void)
 {
-	g_eax = vcPadSetDeadZones(ARG32(0), ARG32(1));
+	vcPadSetDeadZones(ARG32(0), ARG32(1));
 	g_esp += 4u;
 }
 
@@ -1552,7 +1603,11 @@ void vcPadCloseAll_entry(void)
 
 void vcPadIsOpen_entry(void)
 {
-	g_eax = vcPadIsOpen(ARG32(0));
+	uint32_t eax_out = g_eax;
+	uint32_t edx_out = g_edx;
+	vcPadIsOpen(ARG32(0), &eax_out, &edx_out);
+	g_eax = eax_out;
+	g_edx = edx_out;
 	g_esp += 4u;
 }
 
@@ -1620,6 +1675,17 @@ void vcPadReadHasInput_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	g_eax = vcPadReadHasInput(ARG32(0));
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
+	g_esi = esi_kept;
+	g_edi = edi_kept;
+	g_esp += 4u;
+}
+
+void vcPadInitPlatform_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	vcPadInitPlatform();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

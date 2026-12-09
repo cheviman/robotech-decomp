@@ -154,10 +154,7 @@ void PlayerProximityTriggerUpdate(uint32_t ebx, uint32_t ebp, uint32_t trigger, 
 		return;
 	}
 	handle = eax;
-	x86_call(ObjectHandleIsAlive, 0x0002BDBFu, 1, handle);
-	eax = g_eax;
-	ignored = g_ecx;
-	ignored_2 = g_edx;
+	ObjectHandleIsAlive(handle, &eax, &ignored, &ignored_2);
 	if (eax == 0u)
 	{
 		MEM32(saved_data) = Trigger_state(trigger);
@@ -3098,10 +3095,7 @@ void ItemHeldTriggerUpdate(uint32_t trigger, uint32_t data)
 		return;
 	}
 	handle = eax;
-	x86_call(ObjectHandleIsAlive, 0x00103A08u, 1, handle);
-	eax = g_eax;
-	ignored = g_ecx;
-	ignored_2 = g_edx;
+	ObjectHandleIsAlive(handle, &eax, &ignored, &ignored_2);
 	if (eax == 0u)
 	{
 		MEM32(saved_data) = Trigger_state(trigger);
@@ -3292,7 +3286,7 @@ void BooleanORTriggerStateInit(uint32_t data, uint32_t handle, uint32_t trigger,
 void BooleanORTriggerStateEvaluate(uint32_t ecx, uint32_t ebp, uint32_t esi, uint32_t trigger_handle, uint32_t arg0, uint32_t trigger, uint32_t data, uint32_t arg3, uint32_t arg4)
 {
 	uint8_t eax_2 = 0, ecx_2 = 0;
-	uint32_t eax = 0, ebp_2 = 0, edx = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t arg5 = 0, data_2 = 0, data_size = 0, eax = 0, ebp_2 = 0, edx = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, receiver = 0, sender = 0;
 	uint32_t t1 = 0;
 
 	g_esp = g_esp - 0x18u;
@@ -3332,7 +3326,13 @@ void BooleanORTriggerStateEvaluate(uint32_t ecx, uint32_t ebp, uint32_t esi, uin
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = 0x1F40u;
 		MEM32(g_esp + 0x28u) = 0u;
-		eax = x86_call(GameObjectSendMessage, 0x00103CADu, 0);
+		message_id = MEM32(g_esp);
+		sender = MEM32(g_esp + 4u);
+		receiver = MEM32(g_esp + 8u);
+		data_2 = MEM32(g_esp + 0xCu);
+		data_size = MEM32(g_esp + 0x10u);
+		arg5 = 0u;
+		GameObjectSendMessage(message_id, sender, receiver, data_2, data_size, arg5, &eax, &ignored, &ignored_2, &esi_2);
 		g_esp = g_esp + 0x14u;
 		if (eax == 0u)
 		{
@@ -3605,7 +3605,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t esi, uint32_t data)
 					if (ecx != 6u)
 						return;
 					object_handle = eax;
-					eax = ItemIsAlive(object_handle);
+					ItemIsAlive(object_handle, &eax, &ignored, &ignored_2);
 					if (eax != 0u)
 					{
 						eax = EntityHealthTrigger_watched(esi);
@@ -5325,7 +5325,7 @@ void ObjectiveStateTrigger_Register(uint32_t family)
 void BooleanANDTrigger_Update(uint32_t ecx, uint32_t ebp, uint32_t esi, uint32_t trigger_handle, uint32_t arg0, uint32_t trigger, uint32_t data, uint32_t arg3, uint32_t arg4)
 {
 	uint8_t eax_2 = 0, ecx_2 = 0;
-	uint32_t eax = 0, ebp_2 = 0, edx = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t arg5 = 0, data_2 = 0, data_size = 0, eax = 0, ebp_2 = 0, edx = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, receiver = 0, sender = 0;
 	uint32_t t1 = 0;
 
 	g_esp = g_esp - 0x18u;
@@ -5365,7 +5365,13 @@ void BooleanANDTrigger_Update(uint32_t ecx, uint32_t ebp, uint32_t esi, uint32_t
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = 0x1F40u;
 		MEM32(g_esp + 0x28u) = 0u;
-		eax = x86_call(GameObjectSendMessage, 0x00104BBDu, 0);
+		message_id = MEM32(g_esp);
+		sender = MEM32(g_esp + 4u);
+		receiver = MEM32(g_esp + 8u);
+		data_2 = MEM32(g_esp + 0xCu);
+		data_size = MEM32(g_esp + 0x10u);
+		arg5 = 0u;
+		GameObjectSendMessage(message_id, sender, receiver, data_2, data_size, arg5, &eax, &ignored, &ignored_2, &esi_2);
 		g_esp = g_esp + 0x14u;
 		if (eax == 0u)
 		{
@@ -5576,12 +5582,7 @@ void PlayerProximityTriggerInit_entry(void)
 
 void PlayerProximityTriggerUpdate_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	PlayerProximityTriggerUpdate(g_ebx, g_ebp, g_esi, ARG32(2));
-	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
-	g_esi = esi_kept;
-	g_edi = edi_kept;
 	g_esp += 4u;
 }
 
@@ -6018,12 +6019,7 @@ void ItemHeldTriggerConstruct_entry(void)
 
 void ItemHeldTriggerUpdate_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	ItemHeldTriggerUpdate(g_edi, ARG32(2));
-	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
-	g_esi = esi_kept;
-	g_edi = edi_kept;
 	g_esp += 4u;
 }
 
@@ -6103,12 +6099,7 @@ void EntityHealthTriggerStateInit_entry(void)
 
 void EntityHealthTrigger_CheckCondition_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	EntityHealthTrigger_CheckCondition(g_esi, ARG32(2));
-	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
-	g_esi = esi_kept;
-	g_edi = edi_kept;
 	g_esp += 4u;
 }
 

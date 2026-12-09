@@ -490,7 +490,7 @@ void ObjectGroupComponentDestroyEntries(uint32_t component)
 void ObjectGroupComponentRunRules(uint32_t component, uint32_t entry, uint32_t component_handle)
 {
 	uint8_t eax_2 = 0;
-	uint32_t data = 0, data_size = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0;
 	uint32_t saved_component_handle = 0, saved_entry = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -533,7 +533,8 @@ void ObjectGroupComponentRunRules(uint32_t component, uint32_t entry, uint32_t c
 					message_id = 0x1F40u;
 					ebp++;
 					MEM32(g_esp + 4u) = 0u;
-					eax = x86_call(GameObjectSendMessage, 0x0010539Cu, 5, message_id, sender, receiver, data, data_size);
+					arg5 = 0u;
+					GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &eax, &ignored, &ignored_2, &esi);
 					if (eax != 0u)
 					{
 						t1 = MEM32(edi + 0x20u) & 2u;
@@ -588,7 +589,8 @@ void ObjectGroupComponentRunRules(uint32_t component, uint32_t entry, uint32_t c
 								receiver = esi;
 								sender = saved_component_handle;
 								message_id = 0x2328u;
-								x86_call(GameObjectSendMessage, 0x0010545Eu, 5, message_id, sender, receiver, data, data_size);
+								arg5 = 0u;
+								GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &esi);
 							}
 						}
 						edi += 4u;
@@ -613,7 +615,7 @@ void ObjectGroupComponentRunRules(uint32_t component, uint32_t entry, uint32_t c
 void ObjectGroupComponentSetEnabled(uint32_t component, uint32_t data, uint32_t entry, uint32_t component_handle)
 {
 	uint32_t zero = 0;
-	uint32_t data_2 = 0, data_size = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data_2 = 0, data_size = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0;
 	uint32_t saved_entry = 0;
 
 	saved_entry = entry;
@@ -661,7 +663,8 @@ void ObjectGroupComponentSetEnabled(uint32_t component, uint32_t data, uint32_t 
 			receiver = esi;
 			sender = ebp;
 			message_id = 0x2AFAu;
-			x86_call(GameObjectSendMessage, 0x0010553Eu, 5, message_id, sender, receiver, data_2, data_size);
+			arg5 = 0u;
+			GameObjectSendMessage(message_id, sender, receiver, data_2, data_size, arg5, &ignored_3, &ignored, &ignored_2, &esi);
 			esi = MEM32(edi + 0xC0u);
 		} while (esi != 0u);
 	}
@@ -670,7 +673,7 @@ void ObjectGroupComponentSetEnabled(uint32_t component, uint32_t data, uint32_t 
 /* Sends message 0xF009 to every handle in each group's two ten-handle lists. */
 void ObjectGroupComponentForwardMessage(uint32_t component, uint32_t data, uint32_t handle)
 {
-	uint32_t data_2 = 0, data_size = 0, eax = 0, ebp = 0, edi = 0, esi = 0, message_id = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data_2 = 0, data_size = 0, eax = 0, ebp = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0;
 	uint32_t stack = 0, saved_esi = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
@@ -696,7 +699,8 @@ void ObjectGroupComponentForwardMessage(uint32_t component, uint32_t data, uint3
 					receiver = eax;
 					sender = ebp;
 					message_id = 0xF009u;
-					x86_call(GameObjectSendMessage, 0x001055ACu, 5, message_id, sender, receiver, data_2, data_size);
+					arg5 = 0u;
+					GameObjectSendMessage(message_id, sender, receiver, data_2, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
 				}
 				esi += 4u;
 				t1 = edi;
@@ -714,7 +718,8 @@ void ObjectGroupComponentForwardMessage(uint32_t component, uint32_t data, uint3
 					receiver = eax;
 					sender = ebp;
 					message_id = 0xF009u;
-					x86_call(GameObjectSendMessage, 0x001055D6u, 5, message_id, sender, receiver, data_2, data_size);
+					arg5 = 0u;
+					GameObjectSendMessage(message_id, sender, receiver, data_2, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
 				}
 				esi += 4u;
 				t2 = edi;

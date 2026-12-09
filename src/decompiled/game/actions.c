@@ -406,7 +406,7 @@ void CyclopsDoorsActionStateReset(uint32_t action, uint32_t entry)
 void CyclopsDoorsActionStateCheckAndNotify(uint32_t ecx, uint32_t action, uint32_t handle)
 {
 	uint32_t zero = 0;
-	uint32_t data = 0, data_size = 0, eax = 0, ignored = 0, message_id = 0, node_handle = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, node_handle = 0, receiver = 0, sender = 0;
 	uint32_t saved_handle = 0;
 
 	g_esp = g_esp - 4u;
@@ -428,9 +428,10 @@ void CyclopsDoorsActionStateCheckAndNotify(uint32_t ecx, uint32_t action, uint32
 				sender = saved_handle;
 				message_id = 0x3ECu;
 				MEM32(g_esp) = zero == 0u;
-				x86_call(GameObjectSendMessage, 0x000DE87Du, 5, message_id, sender, receiver, data, data_size);
+				arg5 = 0u;
+				GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_2, &ignored, &ignored_3, &action);
 			}
-			Action_done(action) = 1u;
+			MEM32(action + 0x40u) = 1u;
 		}
 	}
 	g_esp = g_esp + 4u;
@@ -1397,9 +1398,9 @@ void SetHealthAction_Register(uint32_t family)
 /* Reads the action's packed reference at +0x48 and, for the 0x2C0000/0x7800 form or the 0x800 form
    (resolving the object via PlayerStandInEntityNodeGetObject and GameObjectFromHandle, clearing bit 0x20
    of its +4 flags), sends message 0x3F1 with the action's +0x50 value, then sets the done flag at +0x40. */
-void AIActivateWeaponSetAction_Apply(uint32_t ecx, uint32_t action)
+void AIActivateWeaponSetAction_Apply(uint32_t ecx, uint32_t esi, uint32_t action)
 {
-	uint32_t data = 0, data_size = 0, eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, node_handle = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, node_handle = 0, receiver = 0, sender = 0;
 
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = ecx;
@@ -1414,17 +1415,17 @@ void AIActivateWeaponSetAction_Apply(uint32_t ecx, uint32_t action)
 		if ((eax & 0x3F800u) == 0x800u)
 		{
 			node_handle = eax;
-			PlayerStandInEntityNodeGetObject(node_handle, &eax, &ignored);
-			esi = eax;
-			if ((esi & 0x7C0000u) != 0x80000u || AIActivateWeaponSetAction_weapon_set(action) < 0)
+			PlayerStandInEntityNodeGetObject(node_handle, &eax, &ignored_2);
+			esi_2 = eax;
+			if ((esi_2 & 0x7C0000u) != 0x80000u || AIActivateWeaponSetAction_weapon_set(action) < 0)
 			{
 				g_esp = g_esp + 4u;
 				return;
 			}
-			if (esi != GameObjectLastHandle)
+			if (esi_2 != GameObjectLastHandle)
 			{
-				handle = esi;
-				GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+				handle = esi_2;
+				GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
 			}
 			else
 				eax = GameObjectLastObject;
@@ -1433,11 +1434,12 @@ void AIActivateWeaponSetAction_Apply(uint32_t ecx, uint32_t action)
 				MEM32(eax + 4u) = MEM32(eax + 4u) & ~0x20u;
 				data_size = 4u;
 				data = g_esp;
-				receiver = esi;
-				sender = esi;
+				receiver = esi_2;
+				sender = esi_2;
 				message_id = 0x3F1u;
 				MEM32(g_esp) = AIActivateWeaponSetAction_weapon_set(action);
-				x86_call(GameObjectSendMessage, 0x000DF682u, 5, message_id, sender, receiver, data, data_size);
+				arg5 = 0u;
+				GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi_2);
 			}
 			Action_done(action) = 1u;
 		}
@@ -1450,7 +1452,8 @@ void AIActivateWeaponSetAction_Apply(uint32_t ecx, uint32_t action)
 	sender = eax;
 	message_id = 0x3F1u;
 	MEM32(g_esp) = AIActivateWeaponSetAction_weapon_set(action);
-	x86_call(GameObjectSendMessage, 0x000DF609u, 5, message_id, sender, receiver, data, data_size);
+	arg5 = 0u;
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
 	Action_done(action) = 1u;
 	g_esp = g_esp + 4u;
 }
@@ -1459,11 +1462,12 @@ void AIActivateWeaponSetAction_Apply(uint32_t ecx, uint32_t action)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t AIActivateWeaponSetAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action = 0, action_handle = 0, eax = 0, ecx = 0, edi = 0, edx = 0, node = 0;
+	uint32_t action = 0, action_handle = 0, eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, node = 0;
 
 	edx = entry;
 	eax = message;
 	ecx = GameObjectEntry_handle(edx);
+	esi = GameObjectMessage_sender(eax);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
@@ -1485,7 +1489,7 @@ uint32_t AIActivateWeaponSetAction_StateMachine(uint32_t entry, uint32_t object,
 		if (eax == 0x2328u)
 		{
 			action = object;
-			AIActivateWeaponSetAction_Apply(ecx, action);
+			AIActivateWeaponSetAction_Apply(ecx, esi, action);
 			eax = 1u;
 			return eax;
 		}
@@ -2436,9 +2440,9 @@ void AISetTransformAction_Init(uint32_t action, uint32_t entry)
 /* If the action is not done, resolves the handle at offset 0x48 to a game object (and its parent at
    0x44) and calls GameObjectSendMessage with message 0x3ED and the action's transform and 0x50 value,
    then sets the action's 0x40 done flag. */
-void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t action)
+void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t esi, uint32_t action)
 {
-	uint32_t data = 0, data_size = 0, eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, node_handle = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, node_handle = 0, receiver = 0, sender = 0;
 	uint32_t stack_C = 0, stack = 0, stack_14 = 0, stack_18 = 0;
 
 	g_esp = g_esp - 4u;
@@ -2457,8 +2461,8 @@ void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t action)
 			return;
 		}
 		node_handle = eax;
-		PlayerStandInEntityNodeGetObject(node_handle, &eax, &ignored);
-		esi = eax;
+		PlayerStandInEntityNodeGetObject(node_handle, &eax, &ignored_2);
+		esi_2 = eax;
 		eax = ((int32_t)eax >> 18) & 0x1Fu;
 		if (eax != 2u)
 		{
@@ -2467,24 +2471,24 @@ void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t action)
 				g_esp = g_esp + 4u;
 				return;
 			}
-			if (esi != GameObjectLastHandle)
+			if (esi_2 != GameObjectLastHandle)
 			{
-				handle = esi;
-				GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-				esi = eax;
+				handle = esi_2;
+				GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
+				esi_2 = eax;
 			}
 			else
-				esi = GameObjectLastObject;
-			if (esi == 0u || AISetTransformAction_mode(action) < 0)
+				esi_2 = GameObjectLastObject;
+			if (esi_2 == 0u || AISetTransformAction_mode(action) < 0)
 			{
 				g_esp = g_esp + 4u;
 				return;
 			}
-			eax = MEM32(esi + 0x44u);
+			eax = MEM32(esi_2 + 0x44u);
 			if (eax != GameObjectLastHandle)
 			{
 				handle = eax;
-				GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+				GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
 			}
 			else
 				eax = GameObjectLastObject;
@@ -2494,7 +2498,7 @@ void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t action)
 				g_esp = g_esp + 4u;
 				return;
 			}
-			if (MEM32(esi + 0x48u) == 5u && (uint32_t)AISetTransformAction_mode(action) == 0u)
+			if (MEM32(esi_2 + 0x48u) == 5u && (uint32_t)AISetTransformAction_mode(action) == 0u)
 			{
 				MEM32(eax + 4u) = MEM32(eax + 4u) | 0x20u;
 				Action_done(action) = 1u;
@@ -2504,7 +2508,7 @@ void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t action)
 			MEM32(eax + 4u) = MEM32(eax + 4u) & ~0x20u;
 			stack_C = 4u;
 			MEM32(g_esp) = AISetTransformAction_mode(action);
-			eax = MEM32(esi + 0x44u);
+			eax = MEM32(esi_2 + 0x44u);
 			stack = g_esp;
 			stack_14 = eax;
 			stack_18 = eax;
@@ -2513,7 +2517,8 @@ void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t action)
 			receiver = stack_14;
 			data = stack;
 			data_size = stack_C;
-			x86_call(GameObjectSendMessage, 0x000E056Eu, 5, message_id, sender, receiver, data, data_size);
+			arg5 = 0u;
+			GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi_2);
 			Action_done(action) = 1u;
 			g_esp = g_esp + 4u;
 			return;
@@ -2523,10 +2528,10 @@ void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t action)
 			g_esp = g_esp + 4u;
 			return;
 		}
-		if (esi != GameObjectLastHandle)
+		if (esi_2 != GameObjectLastHandle)
 		{
-			handle = esi;
-			GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+			handle = esi_2;
+			GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
 		}
 		else
 			eax = GameObjectLastObject;
@@ -2539,15 +2544,16 @@ void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t action)
 		MEM32(eax + 4u) = MEM32(eax + 4u) & ~0x20u;
 		stack_C = 4u;
 		stack = g_esp;
-		stack_14 = esi;
+		stack_14 = esi_2;
 		MEM32(g_esp) = AISetTransformAction_mode(action);
-		stack_18 = esi;
+		stack_18 = esi_2;
 		message_id = 0x3EDu;
 		sender = stack_18;
 		receiver = stack_14;
 		data = stack;
 		data_size = stack_C;
-		x86_call(GameObjectSendMessage, 0x000E056Eu, 5, message_id, sender, receiver, data, data_size);
+		arg5 = 0u;
+		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi_2);
 		Action_done(action) = 1u;
 		g_esp = g_esp + 4u;
 		return;
@@ -2558,7 +2564,8 @@ void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t action)
 	sender = eax;
 	message_id = 0x3EDu;
 	MEM32(g_esp) = AISetTransformAction_mode(action);
-	x86_call(GameObjectSendMessage, 0x000E0469u, 5, message_id, sender, receiver, data, data_size);
+	arg5 = 0u;
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
 	Action_done(action) = 1u;
 	g_esp = g_esp + 4u;
 }
@@ -2567,11 +2574,12 @@ void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t action)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t AISetTransformAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action = 0, action_2 = 0, action_handle = 0, eax = 0, ecx = 0, edx = 0, node = 0;
+	uint32_t action = 0, action_2 = 0, action_handle = 0, eax = 0, ecx = 0, edx = 0, esi = 0, node = 0;
 
 	edx = entry;
 	eax = message;
 	ecx = GameObjectEntry_handle(edx);
+	esi = GameObjectMessage_sender(eax);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
@@ -2607,7 +2615,7 @@ uint32_t AISetTransformAction_StateMachine(uint32_t entry, uint32_t object, uint
 	if (eax == 0x2328u)
 	{
 		action_2 = object;
-		AISetTransformAction_SendTransform(ecx, action_2);
+		AISetTransformAction_SendTransform(ecx, esi, action_2);
 		eax = 1u;
 		return eax;
 	}
@@ -3361,7 +3369,7 @@ void AISetImmobileAction_Register(uint32_t family)
    then clears the mark and sets the done flag. */
 void SpawnActionApply(uint32_t action)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, group_handle = 0, node_handle = 0, object_handle = 0, state = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, group_handle = 0, ignored = 0, node_handle = 0, object_handle = 0, state = 0;
 
 	if (Action_done(action) != 0u)
 		return;
@@ -3376,18 +3384,18 @@ void SpawnActionApply(uint32_t action)
 	{
 		state = 1u;
 		object_handle = Action_target(action);
-		GameObjectSendSetOrToggleState(object_handle, state);
+		GameObjectSendSetOrToggleState(object_handle, state, &ignored, &action);
 	}
-	group_handle = Action_target(action);
+	group_handle = MEM32(action + 0x48u);
 	SpawnGroupNodeUpdate(group_handle);
 	if (edi != 0u)
 	{
 		state = 2u;
-		object_handle = Action_target(action);
-		GameObjectSendSetOrToggleState(object_handle, state);
+		object_handle = MEM32(action + 0x48u);
+		GameObjectSendSetOrToggleState(object_handle, state, &ignored, &action);
 	}
 	MEM32(ebx + 0x3CCu) = 0u;
-	Action_done(action) = 1u;
+	MEM32(action + 0x40u) = 1u;
 }
 
 /* The SpawnAction type's state machine: how its objects answer each message in each state
@@ -3730,10 +3738,7 @@ void AIAssignBFOActionApply(uint32_t edi)
 					if (esi == ebp)
 						return;
 					handle = AIAssignBFOAction_object(edi);
-					x86_call(ObjectHandleIsAlive, 0x000E163Bu, 1, handle);
-					eax = g_eax;
-					ignored = g_ecx;
-					ignored_2 = g_edx;
+					ObjectHandleIsAlive(handle, &eax, &ignored, &ignored_2);
 					if (eax == 0u)
 					{
 						if ((int32_t)MEM32(edi + 0x58u) < (int32_t)ebp)
@@ -3810,10 +3815,7 @@ void AIAssignBFOActionApply(uint32_t edi)
 	if ((MEM8(AIAssignBFOAction_flags_VA(edi)) & 0x10u) == 0u)
 	{
 		handle = AIAssignBFOAction_object(edi);
-		x86_call(ObjectHandleIsAlive, 0x000E14AAu, 1, handle);
-		eax = g_eax;
-		ignored = g_ecx;
-		ignored_2 = g_edx;
+		ObjectHandleIsAlive(handle, &eax, &ignored, &ignored_2);
 		if (eax == 0u)
 		{
 			if ((int32_t)MEM32(edi + 0x58u) < (int32_t)ebp)
@@ -4030,10 +4032,7 @@ void KillAIChannelActionApply(uint32_t action)
 		if ((int32_t)MEM32(esi + 8u) >= 0 && (MEM32(esi - 0x24u) & KillAIChannelAction_channels(action)) != 0u)
 		{
 			handle = MEM32(esi);
-			x86_call(ObjectHandleIsAlive, 0x000E191Cu, 1, handle);
-			eax = g_eax;
-			ignored = g_ecx;
-			ignored_2 = g_edx;
+			ObjectHandleIsAlive(handle, &eax, &ignored, &ignored_2);
 			if (eax != 0u)
 			{
 				x86_rep_stos32(g_esp, 0u, 0xAu);
@@ -4691,8 +4690,8 @@ uint32_t LoadMapAction_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, 
 		}
 		delay_ms = 0xFFFFFFFFu;
 		check_failure = 0u;
-		MissionEndStart(check_failure, delay_ms, &ignored, &ecx, &ebx, &ebp);
-		Action_done(esi) = 1u;
+		MissionEndStart(check_failure, delay_ms, &ignored, &ecx, &ebx, &ebp, &esi);
+		MEM32(esi + 0x40u) = 1u;
 		eax = 1u;
 		return eax;
 	}
@@ -4771,116 +4770,149 @@ void FreezePlayerActionInit(uint32_t action, uint32_t entry)
 
 /* Applies the freeze-player action to the target or every player's linked object by clearing or setting
    GameObject flag 2 and sending GameObjectSendMessage 0x3F3, then marks the action done. */
-void FreezePlayerActionApplyFreeze(uint32_t ebx)
+void FreezePlayerActionApplyFreeze(uint32_t ebx, uint32_t esi)
 {
-	uint32_t data = 0, data_size = 0, eax = 0, edi = 0, esi = 0, flags = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, node_handle = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, edi = 0, esi_2 = 0, flags = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, node_handle = 0, receiver = 0, sender = 0;
 	uint32_t stack = 0, stack_8 = 0, stack_C = 0;
 
 	if (Action_done(ebx) != 0u)
 		return;
 	eax = Action_second_target(ebx);
-	if (eax != 0u && (eax & 0x7C0000u) == 0x80000u)
+	if (eax == 0u || (eax & 0x7C0000u) != 0x80000u)
 	{
-		stack = 2u;
-		stack_8 = eax;
-		if (FreezePlayerAction_freeze(ebx) == 0u)
+		eax = Action_target(ebx);
+		if (eax == 0u || (eax & 0x7C0000u) != 0x2C0000u || (eax & 0x3F800u) != 0x800u)
 		{
-			handle = stack_8;
-			flags = stack;
-			GameObjectClearFlags(handle, flags);
-			Action_done(ebx) = 1u;
-			return;
-		}
-		handle = stack_8;
-		flags = stack;
-		GameObjectSetFlags(handle, flags);
-		eax = Action_second_target(ebx);
-		data_size = 0u;
-		data = 0u;
-		receiver = eax;
-		sender = eax;
-		message_id = 0x3F3u;
-		x86_call(GameObjectSendMessage, 0x000E2384u, 5, message_id, sender, receiver, data, data_size);
-		Action_done(ebx) = 1u;
-		return;
-	}
-	eax = Action_target(ebx);
-	if (eax == 0u || (eax & 0x7C0000u) != 0x2C0000u || (eax & 0x3F800u) != 0x800u)
-	{
-		edi = Players_VA;
-		do
-		{
-			eax = MEM32(edi);
-			if (eax != 0u)
+			edi = Players_VA;
+			do
 			{
-				if (eax != GameObjectLastHandle)
+				eax = MEM32(edi);
+				if (eax != 0u)
 				{
-					handle = eax;
-					GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-					esi = eax;
-				}
-				else
-					esi = GameObjectLastObject;
-				if (esi != 0u)
-				{
-					eax = MEM32(esi + 0x44u);
 					if (eax != GameObjectLastHandle)
 					{
 						handle = eax;
-						GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+						GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
+						esi_2 = eax;
 					}
 					else
-						eax = GameObjectLastObject;
-					if (eax != 0u)
+						esi_2 = GameObjectLastObject;
+					if (esi_2 != 0u)
 					{
-						stack_C = 2u;
-						if (FreezePlayerAction_freeze(ebx) == 0u)
+						eax = MEM32(esi_2 + 0x44u);
+						if (eax != GameObjectLastHandle)
 						{
-							handle = MEM32(esi + 0x44u);
-							flags = stack_C;
-							GameObjectClearFlags(handle, flags);
+							handle = eax;
+							GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
 						}
 						else
+							eax = GameObjectLastObject;
+						if (eax != 0u)
 						{
-							handle = MEM32(esi + 0x44u);
-							flags = stack_C;
-							GameObjectSetFlags(handle, flags);
-							esi = MEM32(esi + 0x44u);
-							data_size = 0u;
-							data = 0u;
-							receiver = esi;
-							sender = esi;
-							message_id = 0x3F3u;
-							x86_call(GameObjectSendMessage, 0x000E2539u, 5, message_id, sender, receiver, data, data_size);
+							stack_C = 2u;
+							if (FreezePlayerAction_freeze(ebx) == 0u)
+							{
+								handle = MEM32(esi_2 + 0x44u);
+								flags = stack_C;
+								GameObjectClearFlags(handle, flags);
+							}
+							else
+							{
+								handle = MEM32(esi_2 + 0x44u);
+								flags = stack_C;
+								GameObjectSetFlags(handle, flags);
+								esi_2 = MEM32(esi_2 + 0x44u);
+								data_size = 0u;
+								data = 0u;
+								receiver = esi_2;
+								sender = esi_2;
+								message_id = 0x3F3u;
+								arg5 = 0u;
+								GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi_2);
+							}
 						}
 					}
 				}
-			}
-			edi += 4u;
-		} while ((int32_t)edi < 0x1BC988);
-		Action_done(ebx) = 1u;
-		return;
-	}
-	node_handle = eax;
-	PlayerStandInEntityNodeGetObject(node_handle, &eax, &ignored);
-	esi = eax;
-	if (esi == 0u)
-	{
-		Action_done(ebx) = 1u;
-		return;
-	}
-	eax = ((int32_t)eax >> 18) & 0x1Fu;
-	if (eax != 1u)
-	{
-		if (eax == 7u)
+				edi += 4u;
+			} while ((int32_t)edi < 0x1BC988);
+			Action_done(ebx) = 1u;
+			return;
+		}
+		node_handle = eax;
+		PlayerStandInEntityNodeGetObject(node_handle, &eax, &ignored_2);
+		esi_2 = eax;
+		if (esi_2 == 0u)
 		{
 			Action_done(ebx) = 1u;
 			return;
 		}
-		if (esi != GameObjectLastHandle)
+		eax = ((int32_t)eax >> 18) & 0x1Fu;
+		if (eax != 1u)
 		{
-			handle = esi;
-			GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+			if (eax == 7u)
+			{
+				Action_done(ebx) = 1u;
+				return;
+			}
+			if (esi_2 != GameObjectLastHandle)
+			{
+				handle = esi_2;
+				GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
+			}
+			else
+				eax = GameObjectLastObject;
+			if (eax == 0u)
+			{
+				Action_done(ebx) = 1u;
+				return;
+			}
+			stack_8 = 2u;
+			stack_C = esi_2;
+			if (FreezePlayerAction_freeze(ebx) == 0u)
+			{
+				handle = stack_C;
+				flags = stack_8;
+				GameObjectClearFlags(handle, flags);
+				Action_done(ebx) = 1u;
+				return;
+			}
+			handle = stack_C;
+			flags = stack_8;
+			GameObjectSetFlags(handle, flags);
+			data_size = 0u;
+			data = 0u;
+			receiver = esi_2;
+			sender = esi_2;
+			message_id = 0x3F3u;
+			arg5 = 0u;
+			GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi_2);
+			Action_done(ebx) = 1u;
+			return;
+		}
+		eax = Players(0);
+		if (eax == 0u)
+		{
+			Action_done(ebx) = 1u;
+			return;
+		}
+		if (eax != GameObjectLastHandle)
+		{
+			handle = eax;
+			GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
+			esi_2 = eax;
+		}
+		else
+			esi_2 = GameObjectLastObject;
+		if (esi_2 == 0u)
+		{
+			Action_done(ebx) = 1u;
+			return;
+		}
+		eax = Player_entity(esi_2);
+		if (eax != GameObjectLastHandle)
+		{
+			handle = eax;
+			GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
 		}
 		else
 			eax = GameObjectLastObject;
@@ -4890,79 +4922,50 @@ void FreezePlayerActionApplyFreeze(uint32_t ebx)
 			return;
 		}
 		stack_8 = 2u;
-		stack_C = esi;
 		if (FreezePlayerAction_freeze(ebx) == 0u)
 		{
+			stack_C = Player_entity(esi_2);
 			handle = stack_C;
 			flags = stack_8;
 			GameObjectClearFlags(handle, flags);
 			Action_done(ebx) = 1u;
 			return;
 		}
-		handle = stack_C;
+		handle = Player_entity(esi_2);
 		flags = stack_8;
 		GameObjectSetFlags(handle, flags);
+		esi_2 = Player_entity(esi_2);
 		data_size = 0u;
 		data = 0u;
-		receiver = esi;
-		sender = esi;
+		receiver = esi_2;
+		sender = esi_2;
 		message_id = 0x3F3u;
-		x86_call(GameObjectSendMessage, 0x000E246Du, 5, message_id, sender, receiver, data, data_size);
+		arg5 = 0u;
+		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi_2);
 		Action_done(ebx) = 1u;
 		return;
 	}
-	eax = Players(0);
-	if (eax == 0u)
-	{
-		Action_done(ebx) = 1u;
-		return;
-	}
-	if (eax != GameObjectLastHandle)
-	{
-		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		esi = eax;
-	}
-	else
-		esi = GameObjectLastObject;
-	if (esi == 0u)
-	{
-		Action_done(ebx) = 1u;
-		return;
-	}
-	eax = Player_entity(esi);
-	if (eax != GameObjectLastHandle)
-	{
-		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-	}
-	else
-		eax = GameObjectLastObject;
-	if (eax == 0u)
-	{
-		Action_done(ebx) = 1u;
-		return;
-	}
-	stack_8 = 2u;
+	stack = 2u;
+	stack_8 = eax;
 	if (FreezePlayerAction_freeze(ebx) == 0u)
 	{
-		stack_C = Player_entity(esi);
-		handle = stack_C;
-		flags = stack_8;
+		handle = stack_8;
+		flags = stack;
 		GameObjectClearFlags(handle, flags);
 		Action_done(ebx) = 1u;
 		return;
 	}
-	handle = Player_entity(esi);
-	flags = stack_8;
+	handle = stack_8;
+	flags = stack;
 	GameObjectSetFlags(handle, flags);
-	esi = Player_entity(esi);
+	eax = Action_second_target(ebx);
 	data_size = 0u;
 	data = 0u;
-	receiver = esi;
-	sender = esi;
+	receiver = eax;
+	sender = eax;
 	message_id = 0x3F3u;
-	x86_call(GameObjectSendMessage, 0x000E246Du, 5, message_id, sender, receiver, data, data_size);
+	arg5 = 0u;
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
 	Action_done(ebx) = 1u;
 }
 
@@ -4970,11 +4973,12 @@ void FreezePlayerActionApplyFreeze(uint32_t ebx)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t FreezePlayerAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action = 0, action_handle = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, node = 0;
+	uint32_t action = 0, action_handle = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, node = 0;
 
 	edx = entry;
 	eax = message;
 	ecx = GameObjectEntry_handle(edx);
+	esi = GameObjectMessage_sender(eax);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
@@ -5010,7 +5014,7 @@ uint32_t FreezePlayerAction_StateMachine(uint32_t entry, uint32_t object, uint32
 	if (eax == 0x2328u)
 	{
 		ebx = object;
-		FreezePlayerActionApplyFreeze(ebx);
+		FreezePlayerActionApplyFreeze(ebx, esi);
 		eax = 1u;
 		return eax;
 	}
@@ -5329,7 +5333,7 @@ void CompleteObjectiveActionFinishObjective(uint32_t ebx, uint32_t ebp, uint32_t
 	ObjectiveEntrySetOnce(objective_index, result, &eax, &ecx);
 	if (eax == 0u)
 	{
-		Action_done(action) = 1u;
+		MEM32(action + 0x40u) = 1u;
 		return;
 	}
 	if (CompleteObjectiveAction_failed(action) != 0u)
@@ -5352,12 +5356,12 @@ void CompleteObjectiveActionFinishObjective(uint32_t ebx, uint32_t ebp, uint32_t
 		zero = CompleteObjectiveAction_succeeded(action) == 0u;
 		delay_ms = 0xFFFFFFFFu;
 		check_failure = zero;
-		MissionEndStart(check_failure, delay_ms, &ignored, &ecx, &ebx, &ebp);
+		MissionEndStart(check_failure, delay_ms, &ignored, &ecx, &ebx, &ebp, &action);
 	}
-	eax = CompleteObjectiveAction_finish(action);
+	eax = MEM32(action + 0x60u);
 	if (eax == 0u)
 	{
-		Action_done(action) = 1u;
+		MEM32(action + 0x40u) = 1u;
 		return;
 	}
 	MissionCompleted = eax;
@@ -5370,7 +5374,7 @@ void CompleteObjectiveActionFinishObjective(uint32_t ebx, uint32_t ebp, uint32_t
 	level = eax;
 	finished = 1u;
 	SavedGameSetLevelFinished(level, finished);
-	Action_done(action) = 1u;
+	MEM32(action + 0x40u) = 1u;
 }
 
 /* Builds the success/fail message for a CompleteObjectiveAction: picks SuccessText_VA or FailText_VA by
@@ -5943,7 +5947,7 @@ void ApplyDamageActionInit(uint32_t action, uint32_t entry)
    object's position via GameObjectSendMessage. */
 void ApplyDamageActionSendDamage(uint32_t action, uint32_t action_handle)
 {
-	uint32_t data = 0, data_size = 0, eax = 0, ecx = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ecx = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0;
 	uint32_t saved_action_handle = 0;
 	double f0 = 0;
 
@@ -5982,9 +5986,10 @@ void ApplyDamageActionSendDamage(uint32_t action, uint32_t action_handle)
 			receiver = ecx;
 			sender = saved_action_handle;
 			message_id = 0xF001u;
-			x86_call(GameObjectSendMessage, 0x000E32FEu, 5, message_id, sender, receiver, data, data_size);
+			arg5 = 0u;
+			GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &action);
 		}
-		Action_done(action) = 1u;
+		MEM32(action + 0x40u) = 1u;
 	}
 	g_esp = g_esp + 0x28u;
 }
@@ -6301,7 +6306,7 @@ void OrientSpawnActionSpawn(uint32_t ebx, uint32_t edi)
 	{
 		state = ebx_2;
 		object_handle = Action_target(edi);
-		GameObjectSendSetOrToggleState(object_handle, state);
+		GameObjectSendSetOrToggleState(object_handle, state, &ignored_3, &esi);
 	}
 	group_handle = Action_target(edi);
 	SpawnGroupNodeUpdate(group_handle);
@@ -6309,7 +6314,7 @@ void OrientSpawnActionSpawn(uint32_t ebx, uint32_t edi)
 	{
 		state = 2u;
 		object_handle = Action_target(edi);
-		GameObjectSendSetOrToggleState(object_handle, state);
+		GameObjectSendSetOrToggleState(object_handle, state, &ignored_3, &esi);
 	}
 	MEM32(ebp + 0x3CCu) = 0u;
 	Action_done(edi) = ebx_2;
@@ -7313,7 +7318,7 @@ void NodeStateActionResetNode(uint32_t handle, uint32_t action, uint32_t entry)
    mode field 0x50, or inverted from the object's field 0xC8 when the mode is 0), then sets the flag. */
 void NodeStateActionActivateObject(uint32_t esi)
 {
-	uint32_t eax = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0, object_handle = 0, state = 0;
+	uint32_t eax = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle = 0, state = 0;
 
 	if (Action_done(esi) != 0u)
 		return;
@@ -7334,17 +7339,17 @@ void NodeStateActionActivateObject(uint32_t esi)
 		{
 			state = ecx;
 			object_handle = Action_target(esi);
-			GameObjectSendSetOrToggleState(object_handle, state);
-			Action_done(esi) = 1u;
+			GameObjectSendSetOrToggleState(object_handle, state, &ignored_3, &esi);
+			MEM32(esi + 0x40u) = 1u;
 			return;
 		}
 		if (ecx == 2u)
 		{
 			state = ecx;
 			object_handle = Action_target(esi);
-			GameObjectSendSetOrToggleState(object_handle, state);
+			GameObjectSendSetOrToggleState(object_handle, state, &ignored_3, &esi);
 		}
-		Action_done(esi) = 1u;
+		MEM32(esi + 0x40u) = 1u;
 		return;
 	}
 	eax = Node_state(eax);
@@ -7352,19 +7357,19 @@ void NodeStateActionActivateObject(uint32_t esi)
 	{
 		state = 1u;
 		object_handle = Action_target(esi);
-		GameObjectSendSetOrToggleState(object_handle, state);
-		Action_done(esi) = 1u;
+		GameObjectSendSetOrToggleState(object_handle, state, &ignored_3, &esi);
+		MEM32(esi + 0x40u) = 1u;
 		return;
 	}
 	if (eax == 1u)
 	{
 		state = 2u;
 		object_handle = Action_target(esi);
-		GameObjectSendSetOrToggleState(object_handle, state);
-		Action_done(esi) = 1u;
+		GameObjectSendSetOrToggleState(object_handle, state, &ignored_3, &esi);
+		MEM32(esi + 0x40u) = 1u;
 		return;
 	}
-	Action_done(esi) = 1u;
+	MEM32(esi + 0x40u) = 1u;
 }
 
 /* If the node's applied flag at offset 0x40 is set, resolves the object handle at 0x48 with
@@ -7372,7 +7377,7 @@ void NodeStateActionActivateObject(uint32_t esi)
    object's field 0xC8 is 2, else 2), then clears the flag. */
 void NodeStateActionDeactivateObject(uint32_t action)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0, object_handle = 0, state = 0;
+	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle = 0, state = 0;
 
 	if (Action_done(action) == 0u)
 		return;
@@ -7391,17 +7396,17 @@ void NodeStateActionDeactivateObject(uint32_t action)
 	{
 		state = 1u;
 		object_handle = Action_target(action);
-		GameObjectSendSetOrToggleState(object_handle, state);
-		Action_done(action) = 0u;
+		GameObjectSendSetOrToggleState(object_handle, state, &ignored_3, &action);
+		MEM32(action + 0x40u) = 0u;
 		return;
 	}
 	if (eax == 1u)
 	{
 		state = 2u;
 		object_handle = Action_target(action);
-		GameObjectSendSetOrToggleState(object_handle, state);
+		GameObjectSendSetOrToggleState(object_handle, state, &ignored_3, &action);
 	}
-	Action_done(action) = 0u;
+	MEM32(action + 0x40u) = 0u;
 }
 
 /* Builds a label with crt_sprintf from a mode string chosen by the node's field 0x50 (an "Off"/"?"/text
@@ -7806,7 +7811,7 @@ void SetHealthAction_Register_entry(void)
 void AIActivateWeaponSetAction_Apply_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	AIActivateWeaponSetAction_Apply(g_ecx, g_edi);
+	AIActivateWeaponSetAction_Apply(g_ecx, g_esi, g_edi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -8044,7 +8049,7 @@ void AISetTransformAction_Init_entry(void)
 void AISetTransformAction_SendTransform_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	AISetTransformAction_SendTransform(g_ecx, g_edi);
+	AISetTransformAction_SendTransform(g_ecx, g_esi, g_edi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -8239,23 +8244,13 @@ void AIAssignBFOActionInit_entry(void)
 
 void AIAssignBFOActionApply_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	AIAssignBFOActionApply(g_edi);
-	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
-	g_esi = esi_kept;
-	g_edi = edi_kept;
 	g_esp += 4u;
 }
 
 void AIAssignBFOAction_StateMachine_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	g_eax = AIAssignBFOAction_StateMachine(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
-	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
-	g_esi = esi_kept;
-	g_edi = edi_kept;
 	g_esp += 4u;
 }
 
@@ -8440,7 +8435,7 @@ void FreezePlayerActionInit_entry(void)
 void FreezePlayerActionApplyFreeze_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	FreezePlayerActionApplyFreeze(g_ebx);
+	FreezePlayerActionApplyFreeze(g_ebx, g_esi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

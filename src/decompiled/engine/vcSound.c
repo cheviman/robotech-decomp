@@ -2395,7 +2395,7 @@ uint32_t vcSoundSetPlayerCount(uint32_t player_count)
 /* Stores the listener orientation (9 floats at arg0) and position (3 floats at arg1) for player arg2
    into the sound system globals, using the single-player layout when the player count at 0x2BF320 is 1
    or less, otherwise indexing per-player arrays. */
-uint32_t vcSoundSetListener(uint32_t orientation, uint32_t position, uint32_t player)
+void vcSoundSetListener(uint32_t orientation, uint32_t position, uint32_t player, uint32_t *p_eax, uint32_t *p_edx)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0;
 
@@ -2414,10 +2414,13 @@ uint32_t vcSoundSetListener(uint32_t orientation, uint32_t position, uint32_t pl
 		eax = position;
 		SoundListenerAxes_BITS(8) = edx;
 		SoundListenerPosition_BITS(0) = Vector3_x_BITS(eax);
-		SoundListenerPosition_BITS(1) = Vector3_y_BITS(eax);
+		edx = Vector3_y_BITS(eax);
+		SoundListenerPosition_BITS(1) = edx;
 		eax = Vector3_z_BITS(eax);
 		SoundListenerPosition_BITS(2) = eax;
-		return eax;
+		*p_eax = eax;
+		*p_edx = edx;
+		return;
 	}
 	ecx = orientation;
 	edx = player;
@@ -2434,9 +2437,11 @@ uint32_t vcSoundSetListener(uint32_t orientation, uint32_t position, uint32_t pl
 	ecx = position;
 	eax = (edx * 3u) << 2;
 	MEM32(eax + SoundPlayerPositions_VA) = Vector3_x_BITS(ecx);
-	MEM32(eax + Vector3_y_VA(SoundPlayerPositions_VA)) = Vector3_y_BITS(ecx);
+	edx = Vector3_y_BITS(ecx);
+	MEM32(eax + Vector3_y_VA(SoundPlayerPositions_VA)) = edx;
 	MEM32(eax + Vector3_z_VA(SoundPlayerPositions_VA)) = Vector3_z_BITS(ecx);
-	return eax;
+	*p_eax = eax;
+	*p_edx = edx;
 }
 
 /* Calls SoundSystemReleaseAllBuffers to release the sound buffers, then sets 0x2BF320 and
@@ -4168,7 +4173,11 @@ void vcSoundSetPlayerCount_entry(void)
 
 void vcSoundSetListener_entry(void)
 {
-	g_eax = vcSoundSetListener(ARG32(0), ARG32(1), ARG32(2));
+	uint32_t eax_out = g_eax;
+	uint32_t edx_out = g_edx;
+	vcSoundSetListener(ARG32(0), ARG32(1), ARG32(2), &eax_out, &edx_out);
+	g_eax = eax_out;
+	g_edx = edx_out;
 	g_esp += 4u;
 }
 
