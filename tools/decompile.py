@@ -128,9 +128,11 @@ def check():
 def certain_icalls(program, summaries):
     """The calls through a pointer of the game's code whose drop is certain, from the summaries of the
     functions that make them (recompiled.py): {the call's address: (what it drops, the registers it reads,
-    the words it is handed)}."""
+    the words it is handed)}. A jump through a pointer that is no table's counts as a call (function.py,
+    lift_ijump)."""
     summaries.compute([entry for entry in game_entries(program)
-                       if any(instruction.flow == disassembler.FLOW_CALL and not instruction.targets
+                       if any((instruction.flow == disassembler.FLOW_CALL and not instruction.targets)
+                              or (instruction.flow == disassembler.FLOW_COMPUTED and instruction.table is None)
                               for instruction in program.function(entry).instructions.values())])
     return {address: site for address, site in summaries.icalls.items() if site is not None}
 
