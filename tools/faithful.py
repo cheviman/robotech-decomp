@@ -239,7 +239,7 @@ def not_in_c(sym, spans):
     def of_the_game(start):
         position = bisect.bisect_right(file_starts, start) - 1
         subject = files[position][1] if position >= 0 else ""
-        # (39 of the CRT's, XAPI's and Bink's lie in stretches of .text given to the game's files)
+        # (by the name too, should one of the CRT's, XAPI's or Bink's lie in a stretch given to a game file)
         return not subject.startswith(("xdk/", "bink/")) \
             and not sym["func"].get(start, "").startswith(("crt_", "xapi_", "Bink", "krnl_"))
 

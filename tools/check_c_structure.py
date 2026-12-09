@@ -27,7 +27,7 @@ Two ways, each with its own code:
   There is no list of functions it is for, and nothing else of theirs is passed over.
   The same thing is the graph's own: its very statement, return or value switched on, and in a condition
   its very registers and reads, as the writer names variables and fields by those objects, not by what they
-  say (two blocks that say the same, as in StateTransitionAdvance, are still two). Only what is nowhere in
+  say (two blocks that say the same, as in LookAroundSteeringAdvanceStep, are still two). Only what is nowhere in
   the graph, a copy split_loop_entries made, has to say the same instead.
   A state is where each of the two is and which control variables are set, and each is looked at once, so
   the walk ends by itself, loops that never end included, and nothing is left to chance: where it ends, no
