@@ -17,7 +17,7 @@
 void QuadDrawClipped(uint32_t element, uint32_t x, uint32_t y, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 {
 	uint32_t eax = *p_eax;
-	uint32_t eax_2 = 0, ecx = 0, edi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, primitive_type = 0, push_pointer = 0, shader = 0, stage = 0, texture = 0, vc_sprite = 0, vertex_count = 0, vertex_size = 0;
+	uint32_t eax_2 = 0, ecx = 0, edi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, vc_sprite = 0;
 	uint32_t stack = 0, stack_14 = 0, stack_18 = 0, stack_1FFFF8 = 0, stack_1FFFFC = 0, stack_200000 = 0;
 	double f0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -62,15 +62,9 @@ void QuadDrawClipped(uint32_t element, uint32_t x, uint32_t y, uint32_t *p_eax, 
 					stack_18 = eax_2;
 				else
 					stack_18 = edi;
-				texture = stack_18;
-				stage = stack_14;
-				TextureStageBind(ignored, texture, stage);
-				shader = 0x144u;
-				VertexShaderSetCurrent(shader, &ignored_2, &ignored_3);
-				primitive_type = 8u;
-				vertex_size = 0x1Cu;
-				vertex_count = 4u;
-				eax_2 = D3DBeginPushBlock(vertex_count, vertex_size, primitive_type);
+				TextureStageBind(ignored, stack_18, stack_14);
+				VertexShaderSetCurrent(0x144u, &ignored_2, &ignored_3);
+				eax_2 = D3DBeginPushBlock(4u, 0x1Cu, 8u);
 				f0 = x87_round(x87_float(stack_1FFFF8) + x87_float(stack_1FFFFC));
 				MEM32(eax_2 + 4u) = stack_200000;
 				MEM32(eax_2) = stack_1FFFFC;
@@ -104,9 +98,8 @@ void QuadDrawClipped(uint32_t element, uint32_t x, uint32_t y, uint32_t *p_eax, 
 				MEM32(ecx + 0x10u) = vcSprite_colour_bottom_left(vc_sprite);
 				MEM32(ecx + 0x14u) = vcSprite_u_left_BITS(vc_sprite);
 				*p_edx = vcSprite_v_bottom_BITS(vc_sprite);
-				push_pointer = eax_2 + 0x70u;
 				MEM32(ecx + 0x18u) = *p_edx;
-				eax = D3DEndPushBlock(push_pointer);
+				eax = D3DEndPushBlock(eax_2 + 0x70u);
 			}
 		}
 	}
@@ -120,7 +113,7 @@ void QuadDrawClipped(uint32_t element, uint32_t x, uint32_t y, uint32_t *p_eax, 
    TextureStageBind/VertexShaderSetCurrent and the vcObjectCacheHandle lookup. */
 void QuadDrawRotated(uint32_t element, uint32_t x, uint32_t y, uint32_t degrees, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t dword_count = 0, eax = 0, ecx = 0, edi = 0, ignored = 0, ignored_3 = 0, push_pointer = 0, shader = 0, stage = 0, texture = 0, texture_2 = 0, vc_sprite = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, ignored = 0, ignored_3 = 0, texture = 0, vc_sprite = 0;
 	uint32_t stack_C = 0, stack = 0, stack_1C = 0, stack_20 = 0, stack_2C = 0, stack_30 = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0, stack_48 = 0, stack_4C = 0, saved_edi = 0, stack_60 = 0, stack_1FFFF4 = 0, stack_1FFFFC = 0, stack_200000 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, t1 = 0, t2 = 0;
 
@@ -196,13 +189,9 @@ void QuadDrawRotated(uint32_t element, uint32_t x, uint32_t y, uint32_t degrees,
 			stack_60 = edi;
 		}
 	}
-	texture_2 = stack_60;
-	stage = saved_edi;
-	TextureStageBind(0u, texture_2, stage);
-	shader = 0x144u;
-	VertexShaderSetCurrent(shader, &ignored, &ignored_3);
-	dword_count = 0x21u;
-	eax = x86_call(D3DDevice_BeginPush_4, 0x00126B60u, 1, dword_count);
+	TextureStageBind(0u, stack_60, saved_edi);
+	VertexShaderSetCurrent(0x144u, &ignored, &ignored_3);
+	eax = x86_call(D3DDevice_BeginPush_4, 0x00126B60u, 1, 0x21u);
 	MEM32(eax) = 0x417FCu;
 	MEM32(eax + 4u) = 8u;
 	MEM32(eax + 8u) = 0x40701818u;
@@ -239,8 +228,7 @@ void QuadDrawRotated(uint32_t element, uint32_t x, uint32_t y, uint32_t degrees,
 	MEM32(ecx + 0x18u) = vcSprite_v_bottom_BITS(vc_sprite);
 	MEM32(eax + 0x7Cu) = 0x417FCu;
 	MEM32(eax + 0x80u) = edi;
-	push_pointer = eax + 0x84u;
-	x86_call(D3DDevice_EndPush, 0x00126C31u, 1, push_pointer);
+	x86_call(D3DDevice_EndPush, 0x00126C31u, 1, eax + 0x84u);
 	eax = g_eax;
 	ecx = g_ecx;
 	*p_eax = eax;
@@ -289,7 +277,7 @@ uint32_t UiElementSetColor(uint32_t element, uint32_t color)
    refcounting the object with vcObjectAddRef and vcObjectRelease. */
 uint32_t UiElementInit(uint32_t element, uint32_t object, uint32_t width, uint32_t height)
 {
-	uint32_t eax = 0, edi = 0, handle = 0, ignored = 0, ignored_2 = 0, object_2 = 0, ui_element = 0;
+	uint32_t eax = 0, edi = 0, ui_element = 0;
 
 	ui_element = element;
 	UiElement_height_BITS(ui_element) = height;
@@ -298,7 +286,6 @@ uint32_t UiElementInit(uint32_t element, uint32_t object, uint32_t width, uint32
 	UiElement_scale_BITS(ui_element) = 0x3F800000u;
 	UiElement_u1_BITS(ui_element) = 0x3F800000u;
 	UiElement_v1_BITS(ui_element) = 0x3F800000u;
-	handle = edi;
 	UiElement_offset_x_BITS(ui_element) = 0u;
 	UiElement_offset_y_BITS(ui_element) = 0u;
 	UiElement_u0_BITS(ui_element) = 0u;
@@ -307,22 +294,12 @@ uint32_t UiElementInit(uint32_t element, uint32_t object, uint32_t width, uint32
 	UiElement_colors(ui_element)[1] = 0xFFFFFFFFu;
 	UiElement_colors(ui_element)[2] = 0xFFFFFFFFu;
 	UiElement_colors(ui_element)[3] = 0xFFFFFFFFu;
-	x86_call(vcObjectAddRef_entry, 0x00126D6Au, 1, handle);
-	eax = g_eax;
-	ignored = g_ecx;
-	ignored_2 = g_edx;
-	object_2 = UiElement_object(ui_element);
+	eax = vcObjectAddRef(edi);
 	g_eax = eax;
-	x86_call(vcObjectRelease_entry, 0x00126D72u, 1, object_2);
-	eax = g_eax;
-	ignored = g_ecx;
-	ignored_2 = g_edx;
+	eax = vcObjectRelease(UiElement_object(ui_element));
 	UiElement_object(ui_element) = edi;
 	if (edi != 0u)
-	{
-		handle = edi;
-		eax = vcObjectHandleGetData(handle);
-	}
+		eax = vcObjectHandleGetData(edi);
 	return eax;
 }
 
@@ -330,7 +307,7 @@ uint32_t UiElementInit(uint32_t element, uint32_t object, uint32_t width, uint32
    its object, then applies them with UiElementInit and Vector2Copy. */
 uint32_t UiElementSetBoundsFromObject(uint32_t eax, uint32_t element, uint32_t object, uint32_t rect, uint32_t flip_x, uint32_t flip_y)
 {
-	uint32_t eax_2 = 0, edi = 0, esi = 0, handle = 0, height = 0, out = 0, vector = 0, width = 0;
+	uint32_t eax_2 = 0, edi = 0, esi = 0;
 	uint32_t stack = 0, stack_18 = 0, saved_eax = 0, saved_flip_y = 0, saved_flip_x = 0, stack_1FFFFC = 0, saved_element = 0;
 	double f0 = 0, f1 = 0;
 
@@ -350,13 +327,11 @@ uint32_t UiElementSetBoundsFromObject(uint32_t eax, uint32_t element, uint32_t o
 	f0 = (double)(int32_t)stack_1FFFFC;
 	stack_1FFFFC = MEM32(esi + 0xCu) - MEM32(esi + 4u);
 	stack = float_to_bits((float)f0);
-	handle = edi;
 	stack_18 = float_to_bits((float)(double)(int32_t)stack_1FFFFC);
-	eax_2 = vcTextureGetWidth(handle);
+	eax_2 = vcTextureGetWidth(edi);
 	stack_1FFFFC = eax_2;
-	handle = edi;
 	stack_1FFFFC = float_to_bits((float)x87_round(1.0 / (double)(int32_t)stack_1FFFFC));
-	eax_2 = vcTextureGetHeight(handle);
+	eax_2 = vcTextureGetHeight(edi);
 	saved_eax = eax_2;
 	f0 = x87_round(1.0 / (double)(int32_t)saved_eax);
 	f1 = x87_round((double)(int32_t)MEM32(esi) * x87_float(stack_1FFFFC));
@@ -382,17 +357,9 @@ uint32_t UiElementSetBoundsFromObject(uint32_t eax, uint32_t element, uint32_t o
 		MEMF(g_esp + 4u) = (float)x87_round((double)(int32_t)MEM32(esi + 0xCu) * f0);
 	}
 	esi = saved_element;
-	height = stack_18;
-	width = stack;
-	object = edi;
-	element = esi;
-	UiElementInit(element, object, width, height);
-	vector = g_esp;
-	out = esi + 0x1Cu;
-	Vector2Copy(out, vector);
-	vector = g_esp + 8u;
-	out = esi + 0x24u;
-	eax = Vector2Copy(out, vector);
+	UiElementInit(esi, edi, stack, stack_18);
+	Vector2Copy(esi + 0x1Cu, g_esp);
+	eax = Vector2Copy(esi + 0x24u, g_esp + 8u);
 	g_esp = g_esp + 0x10u;
 	return eax;
 }

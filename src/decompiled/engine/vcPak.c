@@ -13,22 +13,18 @@
 /* The create callback of vcPak: allocates its 0xC bytes, zeroed. */
 uint32_t vcPak_Create(uint32_t edx)
 {
-	uint32_t count = 0, eax = 0, ignored = 0, size = 0;
+	uint32_t eax = 0;
 
-	size = 0xCu;
-	count = 1u;
 	g_edx = edx;
-	x86_call(crt_calloc, 0x00112B39u, 2, count, size);
+	x86_call(crt_calloc, 0x00112B39u, 2, 1u, 0xCu);
 	eax = g_eax;
-	ignored = g_ecx;
-	edx = g_edx;
 	return eax;
 }
 
 /* The destroy callback of vcPak: lets go of every object it holds and frees their list and the record. */
 uint32_t vcPak_Destroy(uint32_t pak)
 {
-	uint32_t eax = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ptr = 0, vc_pak = 0;
+	uint32_t eax = 0, edx = 0, esi = 0, vc_pak = 0;
 
 	vc_pak = pak;
 	esi = 0u;
@@ -36,27 +32,17 @@ uint32_t vcPak_Destroy(uint32_t pak)
 	{
 		do
 		{
-			handle = MEM32(vcPak_objects(vc_pak) + esi * 4u);
-			x86_call(vcObjectRelease_entry, 0x00112B5Cu, 1, handle);
-			ignored = g_eax;
-			ignored_2 = g_ecx;
-			ignored_3 = g_edx;
+			vcObjectRelease(MEM32(vcPak_objects(vc_pak) + esi * 4u));
 			esi++;
 		} while ((int32_t)esi < vcPak_object_count(vc_pak));
 	}
 	edx = vcPak_objects(vc_pak);
-	ptr = edx;
 	g_edx = edx;
-	x86_call(crt_free, 0x00112B6Fu, 1, ptr);
-	ignored = g_eax;
-	ignored_2 = g_ecx;
+	x86_call(crt_free, 0x00112B6Fu, 1, edx);
 	edx = g_edx;
-	ptr = vc_pak;
 	g_edx = edx;
-	x86_call(crt_free, 0x00112B75u, 1, ptr);
+	x86_call(crt_free, 0x00112B75u, 1, vc_pak);
 	eax = g_eax;
-	ignored_2 = g_ecx;
-	edx = g_edx;
 	return eax;
 }
 
@@ -64,34 +50,28 @@ uint32_t vcPak_Destroy(uint32_t pak)
    the changed bits it was given with theirs. */
 uint32_t vcPak_Collect(uint32_t pak, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, esi = 0, handle = 0, list_2 = 0, vc_pak = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, esi = 0, vc_pak = 0;
 
 	vc_pak = pak;
 	esi = 0u;
 	if (vcPak_object_count(vc_pak) <= 0)
-	{
-		eax = changed;
-		return eax;
-	}
+		return changed;
 	ebx = changed;
 	ebp = list;
 	do
 	{
-		list_2 = ebp;
-		handle = MEM32(vcPak_objects(vc_pak) + esi * 4u);
-		eax = x86_call(vcObjectCollectChanged_entry, 0x00112BA5u, 2, handle, list_2);
+		eax = vcObjectCollectChanged(MEM32(vcPak_objects(vc_pak) + esi * 4u), ebp);
 		ebx |= eax;
 		esi++;
 	} while ((int32_t)esi < vcPak_object_count(vc_pak));
-	eax = ebx;
-	return eax;
+	return ebx;
 }
 
 /* Hands back the size of a vcPak: 0xC bytes and 4 for each object it holds, and with a what to count the
    size of each of them too. */
 uint32_t vcPak_GetSize(uint32_t pak, uint32_t what)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, esi = 0, handle = 0, object_count = 0, vc_pak = 0, what_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, esi = 0, object_count = 0, vc_pak = 0;
 
 	ebp = what;
 	vc_pak = pak;
@@ -104,16 +84,13 @@ uint32_t vcPak_GetSize(uint32_t pak, uint32_t what)
 		{
 			do
 			{
-				what_2 = ebp;
-				handle = MEM32(vcPak_objects(vc_pak) + esi * 4u);
-				eax = x86_call(vcObjectGetSize_entry, 0x00112BEDu, 2, handle, what_2);
+				eax = vcObjectGetSize(MEM32(vcPak_objects(vc_pak) + esi * 4u), ebp);
 				ebx += eax;
 				esi++;
 			} while ((int32_t)esi < vcPak_object_count(vc_pak));
 		}
 	}
-	eax = ebx;
-	return eax;
+	return ebx;
 }
 
 /* The load callback of vcPak: reads how many objects it holds and then each one (vcObjectLoad); after
@@ -121,36 +98,26 @@ uint32_t vcPak_GetSize(uint32_t pak, uint32_t what)
    are (the loading screen's progress). Hands back 1. */
 uint32_t vcPak_Load(uint32_t file, uint32_t pak)
 {
-	uint32_t arg0 = 0, count = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, file_2 = 0, ignored = 0, object_count = 0, object_count_2 = 0, size = 0, to = 0, vc_pak = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, object_count = 0, vc_pak = 0;
 	uint32_t t1 = 0;
 
 	ebp = file;
 	vc_pak = pak;
-	to = vc_pak;
-	file_2 = ebp;
 	ebx = 8u;
-	x86_call(vcFileReadU32_entry, 0x00112C18u, 2, file_2, to);
+	vcFileReadU32(ebp, vc_pak);
 	edx = g_edx;
-	object_count_2 = vcPak_object_count(vc_pak);
-	size = 4u;
-	count = object_count_2;
-	MEM32(vc_pak + 0x4u) = object_count_2;
+	object_count = vcPak_object_count(vc_pak);
+	MEM32(vc_pak + 0x4u) = object_count;
 	g_edx = edx;
-	x86_call(crt_calloc, 0x00112C25u, 2, count, size);
+	x86_call(crt_calloc, 0x00112C25u, 2, object_count, 4u);
 	eax = g_eax;
-	ignored = g_ecx;
-	edx = g_edx;
 	vcPak_objects(vc_pak) = eax;
 	edi = 0u;
 	if (vcPak_object_count(vc_pak) <= 0)
-	{
-		eax = 1u;
-		return eax;
-	}
+		return 1u;
 	do
 	{
-		file_2 = ebp;
-		eax = x86_call(vcObjectLoad_entry, 0x00112C39u, 1, file_2);
+		eax = vcObjectLoad(ebp);
 		t1 = ebx;
 		ebx = t1 - 1u;
 		MEM32(vcPak_objects(vc_pak) + edi * 4u) = eax;
@@ -159,44 +126,34 @@ uint32_t vcPak_Load(uint32_t file, uint32_t pak)
 			eax = vcPakProgressCallback;
 			if (eax != 0u)
 			{
-				object_count = vcPak_object_count(vc_pak);
-				arg0 = edi;
-				x86_icall(eax, 0x00112C52u, 0x00112C54u, 2, arg0, object_count);
+				x86_icall(eax, 0x00112C52u, 0x00112C54u, 2, edi, vcPak_object_count(vc_pak));
 				ebx = 8u;
 			}
 		}
 		edi++;
 	} while ((int32_t)edi < vcPak_object_count(vc_pak));
-	eax = 1u;
-	return eax;
+	return 1u;
 }
 
 /* The reload callback of vcPak: skips the count and reloads each object it holds from the file
    (vcObjectReload), calling the progress hook after every eighth as vcPak_Load does. Hands back 1. */
 uint32_t vcPak_Reload(uint32_t file, uint32_t pak)
 {
-	uint32_t arg0 = 0, bytes = 0, eax = 0, ebp = 0, ebx = 0, esi = 0, file_2 = 0, handle = 0, object_count = 0, vc_pak = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, esi = 0, vc_pak = 0;
 	uint32_t saved_pak = 0;
 	uint32_t t1 = 0;
 
 	saved_pak = pak;
 	ebp = file;
-	bytes = 4u;
-	file_2 = ebp;
 	ebx = 8u;
-	x86_call(vcFileSkip_entry, 0x00112C85u, 2, file_2, bytes);
+	vcFileSkip(ebp, 4u);
 	vc_pak = saved_pak;
 	esi = 0u;
 	if (vcPak_object_count(vc_pak) <= 0)
-	{
-		eax = 1u;
-		return eax;
-	}
+		return 1u;
 	do
 	{
-		handle = MEM32(vcPak_objects(vc_pak) + esi * 4u);
-		file_2 = ebp;
-		x86_call(vcObjectReload_entry, 0x00112CA1u, 2, file_2, handle);
+		vcObjectReload(ebp, MEM32(vcPak_objects(vc_pak) + esi * 4u));
 		t1 = ebx;
 		ebx = t1 - 1u;
 		if (t1 == 1u)
@@ -204,16 +161,13 @@ uint32_t vcPak_Reload(uint32_t file, uint32_t pak)
 			eax = vcPakProgressCallback;
 			if (eax != 0u)
 			{
-				object_count = vcPak_object_count(vc_pak);
-				arg0 = esi;
-				x86_icall(eax, 0x00112CB4u, 0x00112CB6u, 2, arg0, object_count);
+				x86_icall(eax, 0x00112CB4u, 0x00112CB6u, 2, esi, vcPak_object_count(vc_pak));
 				ebx = 8u;
 			}
 		}
 		esi++;
 	} while ((int32_t)esi < vcPak_object_count(vc_pak));
-	eax = 1u;
-	return eax;
+	return 1u;
 }
 
 /* Sets the function vcPak_Load and vcPak_Reload call every eighth object they load, with the object's

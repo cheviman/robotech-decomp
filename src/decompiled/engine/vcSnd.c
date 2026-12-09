@@ -15,50 +15,33 @@
    format's byte rate and the size, plus 250. */
 uint32_t vcSnd_LoadChunk(uint32_t file, uint32_t snd)
 {
-	uint32_t bytes = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, file_2 = 0, ignored = 0, ignored_2 = 0, size = 0, to = 0;
+	uint32_t bytes = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0;
 
 	ebx = file;
 	ebp = snd;
-	bytes = 0x12u;
 	esi = ebp + 8u;
-	to = esi;
-	file_2 = ebx;
-	x86_call(vcFileReadIfOpen_entry, 0x0010CAB8u, 3, file_2, to, bytes);
-	ignored = g_eax;
-	ignored_2 = g_edx;
+	vcFileReadIfOpen(ebx, esi, 0x12u);
 	edi = esi + 0x14u;
-	to = edi;
-	file_2 = ebx;
-	x86_call(vcFileReadU32_entry, 0x0010CAC2u, 2, file_2, to);
+	vcFileReadU32(ebx, edi);
 	edx = g_edx;
-	size = MEM32(edi);
 	g_edx = edx;
-	x86_call(crt_malloc, 0x0010CACAu, 1, size);
+	x86_call(crt_malloc, 0x0010CACAu, 1, MEM32(edi));
 	eax = g_eax;
-	edx = g_edx;
 	bytes = MEM32(edi);
-	to = eax;
-	file_2 = ebx;
 	MEM32(esi + 0x18u) = eax;
-	x86_call(vcFileReadIfOpen_entry, 0x0010CAD7u, 3, file_2, to, bytes);
-	ignored = g_eax;
-	ignored_2 = g_edx;
+	vcFileReadIfOpen(ebx, eax, bytes);
 	MEM32(ebp + 4u) = x86_udiv64(0u, MEM32(esi + 8u) * 0x3E8u, MEM32(edi)) + 0xFAu;
-	eax = 1u;
-	return eax;
+	return 1u;
 }
 
 /* Frees a vcSnd's data and clears its fields from +8 on. */
 uint32_t vcSndFreeData(uint32_t edx, uint32_t snd)
 {
-	uint32_t data = 0, ignored = 0, ignored_2 = 0, vc_snd = 0;
+	uint32_t vc_snd = 0;
 
 	vc_snd = snd;
-	data = vcSnd_data(vc_snd);
 	g_edx = edx;
-	x86_call(crt_free, 0x0010CB11u, 1, data);
-	ignored = g_eax;
-	ignored_2 = g_ecx;
+	x86_call(crt_free, 0x0010CB11u, 1, vcSnd_data(vc_snd));
 	edx = g_edx;
 	x86_rep_stos32(vc_snd + 8u, 0u, 7u);
 	return edx;
@@ -67,49 +50,38 @@ uint32_t vcSndFreeData(uint32_t edx, uint32_t snd)
 /* The create callback of vcSnd: allocates its 0x24 bytes, zeroed. */
 uint32_t vcSnd_Create(uint32_t edx)
 {
-	uint32_t count = 0, eax = 0, ignored = 0, size = 0;
+	uint32_t eax = 0;
 
-	size = 0x24u;
-	count = 1u;
 	g_edx = edx;
-	x86_call(crt_calloc, 0x0010DFD9u, 2, count, size);
+	x86_call(crt_calloc, 0x0010DFD9u, 2, 1u, 0x24u);
 	eax = g_eax;
-	ignored = g_ecx;
-	edx = g_edx;
 	return eax;
 }
 
 /* The destroy callback of vcSnd: frees its sound channel (vcSndFreeData) and the record. */
 uint32_t vcSnd_Destroy(uint32_t edx, uint32_t snd)
 {
-	uint32_t eax = 0, esi = 0, ignored = 0, ptr = 0;
+	uint32_t eax = 0, esi = 0;
 
 	esi = snd;
-	snd = esi;
-	edx = vcSndFreeData(edx, snd);
-	ptr = esi;
+	edx = vcSndFreeData(edx, esi);
 	g_edx = edx;
-	x86_call(crt_free, 0x0010DFF6u, 1, ptr);
+	x86_call(crt_free, 0x0010DFF6u, 1, esi);
 	eax = g_eax;
-	ignored = g_ecx;
-	edx = g_edx;
 	return eax;
 }
 
 /* Hands back the size of a vcSnd: 0x24 bytes. */
 uint32_t vcSnd_GetSize(void)
 {
-	uint32_t eax = 0;
-
-	eax = 0x24u;
-	return eax;
+	return 0x24u;
 }
 
 /* The load callback of vcSnd: reads the one word of its record (and, in files of version 0, a block of
    bytes before it), then its wave through the class's load_chunk callback (vcObjectLoadChunk). */
 uint32_t vcSnd_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t snd)
 {
-	uint32_t bytes = 0, eax = 0, esi = 0, file_2 = 0, handle_2 = 0, ignored = 0, to = 0;
+	uint32_t esi = 0;
 	uint32_t saved_snd = 0, saved_handle = 0;
 
 	g_esp = g_esp - 0x40u;
@@ -117,33 +89,19 @@ uint32_t vcSnd_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t s
 	saved_snd = snd;
 	esi = file;
 	if (version == 0u)
-	{
-		bytes = 0x40u;
-		to = g_esp;
-		file_2 = esi;
-		x86_call(vcFileReadBytes_entry, 0x0010E02Eu, 3, file_2, to, bytes);
-	}
-	to = saved_snd;
-	file_2 = esi;
-	x86_call(vcFileReadU32_entry, 0x0010E03Cu, 2, file_2, to);
-	ignored = g_edx;
-	handle_2 = saved_handle;
-	file_2 = esi;
-	x86_call(vcObjectLoadChunk_entry, 0x0010E047u, 2, file_2, handle_2);
-	eax = 1u;
+		vcFileReadBytes(esi, g_esp, 0x40u);
+	vcFileReadU32(esi, saved_snd);
+	vcObjectLoadChunk(esi, saved_handle);
 	g_esp = g_esp + 0x40u;
-	return eax;
+	return 1u;
 }
 
 /* The in_use callback of vcSnd: calls DoNothing and says no, so a vcSnd is never kept in the release
    queue. */
 uint32_t vcSnd_InUse(void)
 {
-	uint32_t eax = 0;
-
 	DoNothing();
-	eax = 0u;
-	return eax;
+	return 0u;
 }
 
 void vcSnd_LoadChunk_entry(void)

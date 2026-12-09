@@ -17,7 +17,7 @@
 void TextureStageStateSet(uint32_t stage, uint32_t state)
 {
 	uint32_t carry = 0;
-	uint32_t border_color = 0, bump_type = 0, color_key_color = 0, eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, tex_coord_index = 0, value = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
 
 	ecx = stage;
 	esi = state;
@@ -50,33 +50,21 @@ void TextureStageStateSet(uint32_t stage, uint32_t state)
 	}
 	if (esi == 0x1Cu)
 	{
-		tex_coord_index = edi;
-		stage = ecx;
-		x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x00116F26u, 2, stage, tex_coord_index);
-		ignored = g_ecx;
+		x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x00116F26u, 2, ecx, edi);
 		return;
 	}
 	if (esi == 0x1Du)
 	{
-		border_color = edi;
-		stage = ecx;
-		x86_call(D3DDevice_SetTextureState_BorderColor, 0x00116F35u, 2, stage, border_color);
+		x86_call(D3DDevice_SetTextureState_BorderColor, 0x00116F35u, 2, ecx, edi);
 		return;
 	}
 	if (esi == 0x1Eu)
 	{
-		color_key_color = edi;
-		stage = ecx;
-		x86_call(D3DDevice_SetTextureState_ColorKeyColor, 0x00116F44u, 2, stage, color_key_color);
+		x86_call(D3DDevice_SetTextureState_ColorKeyColor, 0x00116F44u, 2, ecx, edi);
 		return;
 	}
 	if ((int32_t)esi <= 0x1B)
-	{
-		value = edi;
-		bump_type = esi;
-		stage = ecx;
-		x86_call(D3DDevice_SetTextureState_BumpEnv, 0x00116F54u, 3, stage, bump_type, value);
-	}
+		x86_call(D3DDevice_SetTextureState_BumpEnv, 0x00116F54u, 3, ecx, esi, edi);
 }
 
 /* Binds the texture at arg0 to stage arg1 with D3DDevice_SetTexture, caches it in 0x23D370, and updates
@@ -84,7 +72,7 @@ void TextureStageStateSet(uint32_t stage, uint32_t state)
 uint32_t TextureStageBind(uint32_t edx, uint32_t texture, uint32_t stage)
 {
 	uint16_t flags = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, stage_2 = 0, texture_2 = 0, vc_texture = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, vc_texture = 0;
 	uint32_t saved_texture = 0;
 
 	saved_texture = texture;
@@ -97,10 +85,8 @@ uint32_t TextureStageBind(uint32_t edx, uint32_t texture, uint32_t stage)
 	esi = stage;
 	if (TextureStageBound(esi) == ebp)
 		return edx;
-	texture_2 = ebp;
-	stage_2 = esi;
 	TextureBindCount = TextureBindCount + 1u;
-	x86_call(D3DDevice_SetTexture, 0x00117890u, 2, stage_2, texture_2);
+	x86_call(D3DDevice_SetTexture, 0x00117890u, 2, esi, ebp);
 	edx = g_edx;
 	vc_texture = saved_texture;
 	TextureStageBound(esi) = ebp;
@@ -151,15 +137,11 @@ uint32_t TextureStageBind(uint32_t edx, uint32_t texture, uint32_t stage)
 /* The create callback of vcTexture: allocates its 0x28 bytes, zeroed, with 1.0 at +0xC. */
 uint32_t vcTexture_Create(uint32_t edx)
 {
-	uint32_t count = 0, eax = 0, ignored = 0, size = 0;
+	uint32_t eax = 0;
 
-	size = 0x28u;
-	count = 1u;
 	g_edx = edx;
-	x86_call(crt_calloc, 0x00117F39u, 2, count, size);
+	x86_call(crt_calloc, 0x00117F39u, 2, 1u, 0x28u);
 	eax = g_eax;
-	ignored = g_ecx;
-	edx = g_edx;
 	MEM32(eax + 0xCu) = 0x3F800000u;
 	return eax;
 }
@@ -169,52 +151,34 @@ uint32_t vcTexture_Create(uint32_t edx)
    at +8) and frees the list and the record. */
 uint32_t vcTexture_Destroy(uint32_t edx, uint32_t texture)
 {
-	uint32_t eax = 0, edi = 0, handle = 0, ignored = 0, ignored_2 = 0, object = 0, objects = 0, ptr = 0, vc_texture = 0;
+	uint32_t eax = 0, edi = 0, vc_texture = 0;
 
 	vc_texture = texture;
 	TextureMemoryUsed = (uint32_t)TextureMemoryUsed - vcTexture_memory_size(vc_texture);
-	object = vc_texture;
-	edx = TextureReleaseResource(edx, object);
+	edx = TextureReleaseResource(edx, vc_texture);
 	edi = 0u;
 	if (vcTexture_object_count(vc_texture) <= 0)
 	{
-		objects = vcTexture_objects(vc_texture);
 		g_edx = edx;
-		x86_call(crt_free, 0x00117FA0u, 1, objects);
-		ignored = g_eax;
-		ignored_2 = g_ecx;
+		x86_call(crt_free, 0x00117FA0u, 1, vcTexture_objects(vc_texture));
 		edx = g_edx;
-		ptr = vc_texture;
 		g_edx = edx;
-		x86_call(crt_free, 0x00117FA6u, 1, ptr);
+		x86_call(crt_free, 0x00117FA6u, 1, vc_texture);
 		eax = g_eax;
-		ignored_2 = g_ecx;
-		edx = g_edx;
 		return eax;
 	}
 	do
 	{
 		edx = vcTexture_objects(vc_texture);
-		handle = MEM32(edx + edi * 4u);
-		g_edx = edx;
-		x86_call(vcObjectRelease_entry, 0x00117F8Cu, 1, handle);
-		ignored = g_eax;
-		ignored_2 = g_ecx;
-		edx = g_edx;
+		vcObjectRelease(MEM32(edx + edi * 4u));
 		edi++;
 	} while ((int32_t)edi < vcTexture_object_count(vc_texture));
-	objects = vcTexture_objects(vc_texture);
 	g_edx = edx;
-	x86_call(crt_free, 0x00117FA0u, 1, objects);
-	ignored = g_eax;
-	ignored_2 = g_ecx;
+	x86_call(crt_free, 0x00117FA0u, 1, vcTexture_objects(vc_texture));
 	edx = g_edx;
-	ptr = vc_texture;
 	g_edx = edx;
-	x86_call(crt_free, 0x00117FA6u, 1, ptr);
+	x86_call(crt_free, 0x00117FA6u, 1, vc_texture);
 	eax = g_eax;
-	ignored_2 = g_ecx;
-	edx = g_edx;
 	return eax;
 }
 
@@ -222,77 +186,55 @@ uint32_t vcTexture_Destroy(uint32_t edx, uint32_t texture)
    hands back the changed bits it was given with theirs. */
 uint32_t vcTexture_Collect(uint32_t texture, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, esi = 0, handle = 0, list_2 = 0, vc_texture = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, esi = 0, vc_texture = 0;
 
 	vc_texture = texture;
 	esi = 0u;
 	if (vcTexture_object_count(vc_texture) <= 0)
-	{
-		eax = changed;
-		return eax;
-	}
+		return changed;
 	ebx = changed;
 	ebp = list;
 	do
 	{
-		list_2 = ebp;
-		handle = MEM32(vcTexture_objects(vc_texture) + esi * 4u);
-		eax = x86_call(vcObjectCollectChanged_entry, 0x00117FDDu, 2, handle, list_2);
+		eax = vcObjectCollectChanged(MEM32(vcTexture_objects(vc_texture) + esi * 4u), ebp);
 		ebx |= eax;
 		esi++;
 	} while ((int32_t)esi < vcTexture_object_count(vc_texture));
-	eax = ebx;
-	return eax;
+	return ebx;
 }
 
 /* Hands back the size of a vcTexture's record: 0x28 bytes and 4 for each object in its list. */
 uint32_t vcTexture_GetSize(uint32_t texture)
 {
-	uint32_t eax = 0;
-
-	eax = vcTexture_object_count(texture) * 4u + 0x28u;
-	return eax;
+	return vcTexture_object_count(texture) * 4u + 0x28u;
 }
 
 /* The reload callback of vcTexture: skips the fixed part of the file (0x40 bytes only before version 7,
    0xC, and 4 from version 6) and reloads each object in its list. Hands back 1. */
 uint32_t vcTexture_Reload(uint32_t file, uint32_t version, uint32_t texture)
 {
-	uint32_t bytes = 0, eax = 0, ebx = 0, esi = 0, file_2 = 0, handle = 0, vc_texture = 0;
+	uint32_t ebx = 0, esi = 0, vc_texture = 0;
 	uint32_t saved_texture = 0;
 
 	saved_texture = texture;
 	ebx = file;
 	esi = version;
 	if (esi < 7u)
-	{
-		bytes = 0x40u;
-		file_2 = ebx;
-		x86_call(vcFileSkip_entry, 0x00118028u, 2, file_2, bytes);
-	}
-	bytes = 0xCu;
-	file_2 = ebx;
-	x86_call(vcFileSkip_entry, 0x00118033u, 2, file_2, bytes);
+		vcFileSkip(ebx, 0x40u);
+	vcFileSkip(ebx, 0xCu);
 	if (esi >= 6u)
-	{
-		bytes = 4u;
-		file_2 = ebx;
-		x86_call(vcFileSkip_entry, 0x00118043u, 2, file_2, bytes);
-	}
+		vcFileSkip(ebx, 4u);
 	vc_texture = saved_texture;
 	esi = 0u;
 	if (vcTexture_object_count(vc_texture) > 0)
 	{
 		do
 		{
-			handle = MEM32(vcTexture_objects(vc_texture) + esi * 4u);
-			file_2 = ebx;
-			x86_call(vcObjectReload_entry, 0x00118060u, 2, file_2, handle);
+			vcObjectReload(ebx, MEM32(vcTexture_objects(vc_texture) + esi * 4u));
 			esi++;
 		} while ((int32_t)esi < vcTexture_object_count(vc_texture));
 	}
-	eax = 1u;
-	return eax;
+	return 1u;
 }
 
 /* Copies the NUL-terminated string at arg0 (the startup passes "Media\Textures") into the texture
@@ -320,20 +262,13 @@ uint32_t vcTextureGetWidth(uint32_t handle)
 
 	eax = handle;
 	if (eax == vcObjectCacheHandle)
-	{
-		eax = MEM32(vcObjectCacheData + 0x18u);
-		return eax;
-	}
+		return MEM32(vcObjectCacheData + 0x18u);
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
-	{
-		eax = MEM32(0x18u);
-		return eax;
-	}
+		return MEM32(0x18u);
 	vcObjectCacheHandle = eax;
 	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
-	eax = MEM32(eax + 0x18u);
-	return eax;
+	return MEM32(eax + 0x18u);
 }
 
 /* Returns the object's height field at offset 0x1C, using vcObjectCacheHandle and vcObjectCacheData. */
@@ -343,26 +278,19 @@ uint32_t vcTextureGetHeight(uint32_t handle)
 
 	eax = handle;
 	if (eax == vcObjectCacheHandle)
-	{
-		eax = MEM32(vcObjectCacheData + 0x1Cu);
-		return eax;
-	}
+		return MEM32(vcObjectCacheData + 0x1Cu);
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
-	{
-		eax = MEM32(0x1Cu);
-		return eax;
-	}
+		return MEM32(0x1Cu);
 	vcObjectCacheHandle = eax;
 	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
-	eax = MEM32(eax + 0x1Cu);
-	return eax;
+	return MEM32(eax + 0x1Cu);
 }
 
 /* Sets a rectangle from the object's width and height fields by calling vcRectSet. */
 void vcTextureGetRect(uint32_t handle, uint32_t rect)
 {
-	uint32_t bottom = 0, eax = 0, ecx = 0, ignored = 0, left = 0, rect_2 = 0, right = 0, top = 0;
+	uint32_t eax = 0, ecx = 0;
 
 	eax = handle;
 	if (eax != vcObjectCacheHandle)
@@ -379,18 +307,13 @@ void vcTextureGetRect(uint32_t handle, uint32_t rect)
 	else
 		eax = vcObjectCacheData;
 	ecx = rect;
-	bottom = MEM32(eax + 0x1Cu);
-	right = MEM32(eax + 0x18u);
-	top = 0u;
-	left = 0u;
-	rect_2 = ecx;
-	ignored = x86_call(vcRectSet_entry, 0x0011819Cu, 5, rect_2, left, top, right, bottom);
+	vcRectSet(ecx, 0u, 0u, MEM32(eax + 0x18u), MEM32(eax + 0x1Cu));
 }
 
 /* Releases the texture's frames and allocates the list again with the count given. */
 void vcTextureSetFrameCount(uint32_t edx, uint32_t handle, uint32_t count)
 {
-	uint32_t count_2 = 0, eax = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ptr = 0, size = 0;
+	uint32_t eax = 0, edi = 0, esi = 0;
 	uint32_t saved_count = 0;
 
 	saved_count = count;
@@ -415,13 +338,9 @@ void vcTextureSetFrameCount(uint32_t edx, uint32_t handle, uint32_t count)
 		edi = saved_count;
 		if (edi != 0u)
 		{
-			size = 4u;
-			count_2 = edi;
 			g_edx = edx;
-			x86_call(crt_calloc, 0x0011828Au, 2, count_2, size);
+			x86_call(crt_calloc, 0x0011828Au, 2, edi, 4u);
 			eax = g_eax;
-			ignored_2 = g_ecx;
-			edx = g_edx;
 			MEM32(esi + 0x10u) = eax;
 		}
 		MEM32(esi + 8u) = edi;
@@ -433,32 +352,20 @@ void vcTextureSetFrameCount(uint32_t edx, uint32_t handle, uint32_t count)
 		do
 		{
 			edx = MEM32(esi + 0x10u);
-			handle = MEM32(edx + edi * 4u);
-			g_edx = edx;
-			x86_call(vcObjectRelease_entry, 0x0011825Cu, 1, handle);
-			ignored = g_eax;
-			ignored_2 = g_ecx;
-			edx = g_edx;
+			vcObjectRelease(MEM32(edx + edi * 4u));
 			edi++;
 		} while ((int32_t)edi < (int32_t)MEM32(esi + 8u));
 	}
-	ptr = MEM32(esi + 0x10u);
 	g_edx = edx;
-	x86_call(crt_free, 0x00118270u, 1, ptr);
-	ignored = g_eax;
-	ignored_2 = g_ecx;
+	x86_call(crt_free, 0x00118270u, 1, MEM32(esi + 0x10u));
 	edx = g_edx;
 	MEM32(esi + 0x10u) = 0u;
 	edi = saved_count;
 	if (edi != 0u)
 	{
-		size = 4u;
-		count_2 = edi;
 		g_edx = edx;
-		x86_call(crt_calloc, 0x0011828Au, 2, count_2, size);
+		x86_call(crt_calloc, 0x0011828Au, 2, edi, 4u);
 		eax = g_eax;
-		ignored_2 = g_ecx;
-		edx = g_edx;
 		MEM32(esi + 0x10u) = eax;
 	}
 	MEM32(esi + 8u) = edi;
@@ -490,10 +397,7 @@ uint32_t vcTextureGetFrame(uint32_t handle, uint32_t time_ms, uint32_t index, ui
 	if (esi == 0u)
 		return eax;
 	if ((flags & 2u) != 0u)
-	{
-		eax = MEM32(MEM32(edi + 0x10u) + index * 4u);
-		return eax;
-	}
+		return MEM32(MEM32(edi + 0x10u) + index * 4u);
 	f0 = (double)(int32_t)time_ms;
 	if ((int32_t)time_ms < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
@@ -509,10 +413,7 @@ uint32_t vcTextureGetFrame(uint32_t handle, uint32_t time_ms, uint32_t index, ui
 	eax = x87_ftol(f0);
 	edx = x86_srem64((uint32_t)((int32_t)eax >> 31), eax, esi * 2u);
 	if ((int32_t)esi < (int32_t)edx)
-	{
-		eax = MEM32(MEM32(edi + 0x10u) + (esi * 2u - edx) * 4u);
-		return eax;
-	}
+		return MEM32(MEM32(edi + 0x10u) + (esi * 2u - edx) * 4u);
 	eax = MEM32(MEM32(edi + 0x10u) + edx * 4u);
 	return eax;
 }
@@ -523,7 +424,7 @@ uint32_t vcTextureGetFrame(uint32_t handle, uint32_t time_ms, uint32_t index, ui
    Hands back 1, 0 when the pixels are not there. */
 uint32_t vcTexture_Load(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
-	uint32_t count = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, handle = 0;
+	uint32_t eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0;
 
 	g_esp = g_esp - 0x20u;
 	MEM32(g_esp + 4u) = arg0;
@@ -539,11 +440,10 @@ uint32_t vcTexture_Load(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, 
 	ebp_2 = MEM32(g_esp + 0x50u);
 	if (ebp_2 < 4u)
 	{
-		eax = 0u;
 		g_esp = g_esp + 4u;
 		g_esp = g_esp + 0x40u;
 		g_esp = g_esp + 0x20u;
-		return eax;
+		return 0u;
 	}
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = esi;
@@ -586,9 +486,7 @@ uint32_t vcTexture_Load(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, 
 	MEM32(g_esp) = eax;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = ecx;
-	handle = MEM32(g_esp);
-	count = MEM32(g_esp + 4u);
-	vcTextureSetFrameCount(edx, handle, count);
+	vcTextureSetFrameCount(edx, MEM32(g_esp), MEM32(g_esp + 4u));
 	g_esp = g_esp + 0x20u;
 	if (ebp_2 >= 6u)
 	{
@@ -634,12 +532,11 @@ uint32_t vcTexture_Load(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, 
 	{
 		g_esp = g_esp + 4u;
 		TextureMemoryUsed = TextureMemoryUsed + MEM32(esi_2 + 0x20u);
-		eax = 1u;
 		g_esp = g_esp + 4u;
 		g_esp = g_esp + 4u;
 		g_esp = g_esp + 0x40u;
 		g_esp = g_esp + 0x20u;
-		return eax;
+		return 1u;
 	}
 	g_esp = g_esp + 4u;
 	g_esp = g_esp + 4u;
@@ -658,15 +555,9 @@ uint32_t vcTextureGetFrameData(uint32_t handle, uint32_t time_ms, uint32_t index
 	flags = (uint8_t)flags;
 	eax = vcTextureGetFrame(handle, time_ms, index, flags);
 	if (eax == vcObjectCacheHandle)
-	{
-		eax = vcObjectCacheData;
-		return eax;
-	}
+		return vcObjectCacheData;
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
-	{
-		eax = 0u;
-		return eax;
-	}
+		return 0u;
 	vcObjectCacheHandle = eax;
 	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
@@ -677,26 +568,18 @@ uint32_t vcTextureGetFrameData(uint32_t handle, uint32_t time_ms, uint32_t index
    given matrix with Matrix4MultiplyAffine, and sets the two 0.5 scale fields at +0x30/+0x34. */
 void TextureStageTransformSet(uint32_t esi, uint32_t matrix)
 {
-	uint32_t a = 0, b = 0, out = 0, rotation = 0, translation = 0;
 	uint32_t saved_matrix = 0;
 
 	g_esp = g_esp - 0x8Cu;
 	saved_matrix = matrix;
-	matrix = g_esp + 0xCu;
-	Matrix4x4Identity(matrix);
-	translation = g_esp;
-	rotation = saved_matrix;
-	out = g_esp + 0x4Cu;
+	Matrix4x4Identity(g_esp + 0xCu);
 	MEM32(g_esp + 8u) = 0u;
 	MEM32(g_esp + 4u) = 0u;
 	MEM32(g_esp) = 0u;
 	MEM32(g_esp + 0xCu) = 0x3F000000u;
 	MEM32(g_esp + 0x20u) = 0xBF000000u;
-	Matrix4x4FromRotationAndTranslation(out, rotation, translation);
-	b = g_esp + 0xCu;
-	a = g_esp + 0x4Cu;
-	out = esi;
-	Matrix4MultiplyAffine(out, a, b);
+	Matrix4x4FromRotationAndTranslation(g_esp + 0x4Cu, saved_matrix, g_esp);
+	Matrix4MultiplyAffine(esi, g_esp + 0x4Cu, g_esp + 0xCu);
 	MEM32(esi + 0x30u) = 0x3F000000u;
 	MEM32(esi + 0x34u) = 0x3F000000u;
 	g_esp = g_esp + 0x8Cu;
@@ -725,11 +608,10 @@ uint32_t vcTexture_LoadChunk(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t 
 	edi_2 = MEM32(g_esp + 0x24u);
 	if (MEM32(edi_2 + 8u) != 0u)
 	{
-		eax = 1u;
 		g_esp = g_esp + 4u;
 		g_esp = g_esp + 0x10u;
 		g_esp = g_esp + 0x20u;
-		return eax;
+		return 1u;
 	}
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = ebx;
@@ -830,38 +712,34 @@ uint32_t vcTexture_LoadChunk(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t 
 		}
 		MEM32(edi_2 + 0x24u) = eax;
 		g_esp = g_esp + 4u;
-		eax = 1u;
 		g_esp = g_esp + 4u;
 		g_esp = g_esp + 4u;
 		g_esp = g_esp + 4u;
 		g_esp = g_esp + 0x10u;
 		g_esp = g_esp + 0x20u;
-		return eax;
+		return 1u;
 	}
 	g_esp = g_esp + 4u;
-	eax = 0u;
 	g_esp = g_esp + 4u;
 	g_esp = g_esp + 4u;
 	g_esp = g_esp + 4u;
 	g_esp = g_esp + 0x10u;
 	g_esp = g_esp + 0x20u;
-	return eax;
+	return 0u;
 }
 
 /* Releases the D3D resource stored at offset 0x24 of the texture with D3DResource_Release and clears
    that field to zero. */
 uint32_t TextureReleaseResource(uint32_t edx, uint32_t object)
 {
-	uint32_t ignored = 0, resource = 0, resource_2 = 0, vc_texture = 0;
+	uint32_t resource = 0, vc_texture = 0;
 
 	vc_texture = object;
 	resource = vcTexture_resource(vc_texture);
 	if (resource != 0u)
 	{
-		resource_2 = resource;
 		g_edx = edx;
-		x86_call(D3DResource_Release, 0x0013EC82u, 1, resource_2);
-		ignored = g_eax;
+		x86_call(D3DResource_Release, 0x0013EC82u, 1, resource);
 		edx = g_edx;
 	}
 	vcTexture_resource(vc_texture) = 0u;

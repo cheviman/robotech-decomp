@@ -541,7 +541,7 @@ void FloatFractionalPart(uint32_t value, uint32_t *p_ecx, uint32_t *p_edx, doubl
    product in degrees, and returns 1 when that angle is below the passed angle threshold, otherwise 0. */
 void VectorAngleLessThan(uint32_t object, uint32_t point, uint32_t angle, uint32_t *p_eax, uint32_t *p_ebp)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, ignored = 0, vector = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, ignored = 0;
 	uint32_t stack_1C = 0, stack = 0, saved_angle = 0, stack_1FFFFC = 0;
 	double f1 = 0, ignored64 = 0, t1 = 0, t2 = 0;
 
@@ -564,13 +564,11 @@ void VectorAngleLessThan(uint32_t object, uint32_t point, uint32_t angle, uint32
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
-	vector = g_esp;
 	MEM32(g_esp + 4u) = 0u;
 	MEM32(g_esp + 0x10u) = 0u;
-	VectorNormalize(ecx, vector, &ignored, &ebx, p_ebp, &ignored64);
+	VectorNormalize(ecx, g_esp, &ignored, &ebx, p_ebp, &ignored64);
 	ecx = g_esp + 0xCu;
-	vector = ecx;
-	VectorNormalize(ecx, vector, &ignored, &ebx, p_ebp, &ignored64);
+	VectorNormalize(ecx, ecx, &ignored, &ebx, p_ebp, &ignored64);
 	stack_1FFFFC = g_esp;
 	stack = g_esp + 0xCu;
 	ebx = stack;
@@ -646,7 +644,7 @@ void VectorListAddAverage(uint32_t eax, uint32_t esi)
    else 0. */
 uint32_t VectorSquaredLengthLessThanSquaredValue(uint32_t vector, uint32_t limit)
 {
-	uint32_t eax = 0, vector3 = 0, vector3_2 = 0;
+	uint32_t vector3 = 0, vector3_2 = 0;
 	uint32_t stack = 0;
 	double t1 = 0;
 
@@ -655,12 +653,8 @@ uint32_t VectorSquaredLengthLessThanSquaredValue(uint32_t vector, uint32_t limit
 	t1 = x87_round((double)Vector3_z(vector3) * (double)Vector3_z(vector3_2));
 	stack = float_to_bits((float)x87_round(t1 + x87_round(x87_round((double)Vector3_y(vector3) * (double)Vector3_y(vector3_2)) + x87_round((double)Vector3_x(vector3) * (double)Vector3_x(vector3_2)))));
 	if (!(x87_round(x87_float(limit) * x87_float(limit)) > x87_float(stack)))
-	{
-		eax = 0u;
-		return eax;
-	}
-	eax = 1u;
-	return eax;
+		return 0u;
+	return 1u;
 }
 
 /* Builds a 3x3 orthonormal basis matrix in the output pointer by taking the difference of two vectors,
@@ -668,7 +662,7 @@ uint32_t VectorSquaredLengthLessThanSquaredValue(uint32_t vector, uint32_t limit
    VectorNormalize is unnamed. */
 uint32_t MatrixBuildOrthonormalBasis(uint32_t ebp, uint32_t out, uint32_t eye, uint32_t target)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, ignored = 0, vector = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, ignored = 0;
 	uint32_t stack = 0, stack_38 = 0, stack_3C = 0, saved_out = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0;
 
@@ -687,8 +681,7 @@ uint32_t MatrixBuildOrthonormalBasis(uint32_t ebp, uint32_t out, uint32_t eye, u
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	ecx = g_esp + 0x24u;
-	vector = ecx;
-	VectorNormalize(ecx, vector, &ignored, &ebx, &ebp, &ignored64);
+	VectorNormalize(ecx, ecx, &ignored, &ebx, &ebp, &ignored64);
 	stack_38 = g_esp + 0x24u;
 	stack = g_esp;
 	stack_3C = g_esp + 0xCu;
@@ -700,8 +693,7 @@ uint32_t MatrixBuildOrthonormalBasis(uint32_t ebp, uint32_t out, uint32_t eye, u
 	MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx + 4u)) - x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx)));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax) = (float)f0;
-	vector = g_esp + 0xCu;
-	VectorNormalize(ecx, vector, &ignored, &ebx, &ebp, &ignored64);
+	VectorNormalize(ecx, g_esp + 0xCu, &ignored, &ebx, &ebp, &ignored64);
 	stack_38 = g_esp + 0xCu;
 	stack_3C = g_esp + 0x24u;
 	stack = g_esp + 0x18u;
@@ -713,8 +705,7 @@ uint32_t MatrixBuildOrthonormalBasis(uint32_t ebp, uint32_t out, uint32_t eye, u
 	MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx + 4u)) - x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx)));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax) = (float)f0;
-	vector = g_esp + 0x18u;
-	VectorNormalize(ecx, vector, &ignored, &ebx, &ebp, &ignored64);
+	VectorNormalize(ecx, g_esp + 0x18u, &ignored, &ebx, &ebp, &ignored64);
 	eax = saved_out;
 	ecx = MEM32(g_esp + 0x18u);
 	MEMF(eax) = (float)FLOAT_AT(g_esp + 0xCu);
@@ -905,17 +896,13 @@ double VectorHalfDistance(uint32_t points)
    else 0. */
 uint32_t VectorDiffersBeyondTolerance(uint32_t a, uint32_t b)
 {
-	uint32_t eax = 0, vector3 = 0, vector3_2 = 0;
+	uint32_t vector3 = 0, vector3_2 = 0;
 
 	vector3 = a;
 	vector3_2 = b;
 	if (fabs(x87_round((double)Vector3_x(vector3) - (double)Vector3_x(vector3_2))) > 0.04f || fabs(x87_round((double)Vector3_y(vector3) - (double)Vector3_y(vector3_2))) > 0.04f || fabs(x87_round((double)Vector3_z(vector3) - (double)Vector3_z(vector3_2))) > 0.04f)
-	{
-		eax = 1u;
-		return eax;
-	}
-	eax = 0u;
-	return eax;
+		return 1u;
+	return 0u;
 }
 
 /* Copies a 3-float vector from arg1 to arg0 and returns the third word of the source. */
@@ -1246,10 +1233,9 @@ void Matrix3x3Identity(uint32_t matrix, uint32_t *p_eax, uint32_t *p_edx)
 /* Initializes a 4x4 matrix to identity. */
 uint32_t Matrix4x4Identity(uint32_t matrix)
 {
-	uint32_t ecx = 0, matrix4x4 = 0;
+	uint32_t matrix4x4 = 0;
 
 	matrix4x4 = matrix;
-	ecx = 0u;
 	Matrix4x4_xx_BITS(matrix4x4) = 0x3F800000u;
 	Matrix4x4_xy_BITS(matrix4x4) = 0u;
 	Matrix4x4_xz_BITS(matrix4x4) = 0u;
@@ -1266,7 +1252,7 @@ uint32_t Matrix4x4Identity(uint32_t matrix)
 	Matrix4x4_translation_y_BITS(matrix4x4) = 0u;
 	Matrix4x4_translation_z_BITS(matrix4x4) = 0u;
 	Matrix4x4_translation_w_BITS(matrix4x4) = 0x3F800000u;
-	return ecx;
+	return 0u;
 }
 
 /* Builds a 4x4 matrix from a transposed 3x3 rotation matrix and a 3D translation vector. */
@@ -1404,15 +1390,14 @@ uint32_t Matrix4x4ExtractSubmatrix(uint32_t ecx, uint32_t matrix, uint32_t out, 
 		ebx += 3u;
 		stack = ebx;
 	} while ((int32_t)ebx < 0xC);
-	ecx_2 = stack;
-	return ecx_2;
+	return stack;
 }
 
 /* Computes the determinant of a 4x4 matrix by cofactor expansion, calling Matrix4x4ExtractSubmatrix for
    each minor. */
 double Matrix4x4Determinant(uint32_t ecx, uint32_t matrix)
 {
-	uint32_t column = 0, edi = 0, esi = 0, out = 0, row = 0;
+	uint32_t edi = 0, esi = 0;
 	double f0 = 0, f1 = 0;
 
 	f0 = 0.0f;
@@ -1422,11 +1407,7 @@ double Matrix4x4Determinant(uint32_t ecx, uint32_t matrix)
 	g_esp = g_esp - 0x24u;
 	do
 	{
-		column = esi;
-		row = 0u;
-		out = g_esp;
-		matrix = edi;
-		ecx = Matrix4x4ExtractSubmatrix(ecx, matrix, out, row, column);
+		ecx = Matrix4x4ExtractSubmatrix(ecx, edi, g_esp, 0u, esi);
 		esi++;
 		f0 = x87_round(f0 + x87_round(x87_round(x87_round(x87_round(x87_round(x87_round(x87_round(FLOAT_AT(g_esp + 0x20u) * FLOAT_AT(g_esp + 0x10u)) - x87_round(FLOAT_AT(g_esp + 0x1Cu) * FLOAT_AT(g_esp + 0x14u))) * FLOAT_AT(g_esp)) - x87_round(x87_round(x87_round(FLOAT_AT(g_esp + 0xCu) * FLOAT_AT(g_esp + 0x20u)) - x87_round(FLOAT_AT(g_esp + 0x18u) * FLOAT_AT(g_esp + 0x14u))) * FLOAT_AT(g_esp + 4u))) + x87_round(x87_round(x87_round(FLOAT_AT(g_esp + 0xCu) * FLOAT_AT(g_esp + 0x1Cu)) - x87_round(FLOAT_AT(g_esp + 0x18u) * FLOAT_AT(g_esp + 0x10u))) * FLOAT_AT(g_esp + 8u))) * FLOAT_AT(edi + esi * 4u - 4u)) * f1));
 		f1 = x87_round(f1 * -1.0);
@@ -1439,7 +1420,7 @@ double Matrix4x4Determinant(uint32_t ecx, uint32_t matrix)
    matrix scaled by 1/determinant, and writing the identity matrix when the determinant is zero. */
 void Matrix4x4Invert(uint32_t ecx, uint32_t out, uint32_t matrix)
 {
-	uint32_t column = 0, eax = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, matrix_2 = 0, out_2 = 0, row = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0;
 	uint32_t saved_out = 0;
 	uint32_t t1 = 0;
 	double f0 = 0, f1 = 0;
@@ -1447,8 +1428,7 @@ void Matrix4x4Invert(uint32_t ecx, uint32_t out, uint32_t matrix)
 	g_esp = g_esp - 0x2Cu;
 	saved_out = out;
 	ebp = matrix;
-	matrix_2 = ebp;
-	f0 = Matrix4x4Determinant(ecx, matrix_2);
+	f0 = Matrix4x4Determinant(ecx, ebp);
 	eax = saved_out;
 	if (!(fabs(f0) < 0.0f))
 	{
@@ -1461,12 +1441,8 @@ void Matrix4x4Invert(uint32_t ecx, uint32_t out, uint32_t matrix)
 			esi = 0u;
 			do
 			{
-				column = esi;
-				row = edi;
 				ecx_2 = g_esp + 8u;
-				out_2 = ecx_2;
-				matrix_2 = ebp;
-				Matrix4x4ExtractSubmatrix(ecx_2, matrix_2, out_2, row, column);
+				Matrix4x4ExtractSubmatrix(ecx_2, ebp, ecx_2, edi, esi);
 				t1 = (esi + edi) & 0x80000001u;
 				edx = t1;
 				f1 = x87_round(x87_round(x87_round(x87_round(x87_round(FLOAT_AT(g_esp + 0x28u) * FLOAT_AT(g_esp + 0x18u)) - x87_round(FLOAT_AT(g_esp + 0x24u) * FLOAT_AT(g_esp + 0x1Cu))) * FLOAT_AT(g_esp + 8u)) - x87_round(x87_round(x87_round(FLOAT_AT(g_esp + 0x14u) * FLOAT_AT(g_esp + 0x28u)) - x87_round(FLOAT_AT(g_esp + 0x20u) * FLOAT_AT(g_esp + 0x1Cu))) * FLOAT_AT(g_esp + 0xCu))) + x87_round(x87_round(x87_round(FLOAT_AT(g_esp + 0x14u) * FLOAT_AT(g_esp + 0x24u)) - x87_round(FLOAT_AT(g_esp + 0x20u) * FLOAT_AT(g_esp + 0x18u))) * FLOAT_AT(g_esp + 0x10u)));
@@ -1874,8 +1850,7 @@ uint32_t IntegerLog2(uint32_t value)
 void FileReadTriples(uint32_t file, uint32_t buffer, uint32_t count, uint32_t *p_eax, uint32_t *p_edx)
 {
 	count = count * 3u;
-	x86_call(vcFileReadU32s_entry, 0x00000000u, 3, file, buffer, count);
-	*p_eax = g_eax;
+	*p_eax = vcFileReadU32s(file, buffer, count);
 	*p_edx = g_edx;
 }
 
@@ -1885,8 +1860,7 @@ void FileReadPairs(uint32_t file, uint32_t buffer, uint32_t count)
 	uint32_t ignored = 0, ignored_2 = 0;
 
 	count = count * 2u;
-	x86_call(vcFileReadU32s_entry, 0x00000000u, 3, file, buffer, count);
-	ignored = g_eax;
+	ignored = vcFileReadU32s(file, buffer, count);
 	ignored_2 = g_edx;
 }
 
@@ -1896,20 +1870,16 @@ void FileReadQuads(uint32_t file, uint32_t buffer, uint32_t count)
 	uint32_t ignored = 0, ignored_2 = 0;
 
 	count = count * 4u;
-	x86_call(vcFileReadU32s_entry, 0x00000000u, 3, file, buffer, count);
-	ignored = g_eax;
+	ignored = vcFileReadU32s(file, buffer, count);
 	ignored_2 = g_edx;
 }
 
 /* Reads nine u32 values through vcFileReadU32s, enough for a 3x3 matrix. */
 uint32_t FileReadMatrix(uint32_t file, uint32_t buffer)
 {
-	uint32_t count = 0, eax = 0, ignored = 0;
+	uint32_t eax = 0;
 
-	count = 9u;
-	x86_call(vcFileReadU32s_entry, 0x00115461u, 3, file, buffer, count);
-	eax = g_eax;
-	ignored = g_edx;
+	eax = vcFileReadU32s(file, buffer, 9u);
 	return eax;
 }
 
@@ -1917,11 +1887,9 @@ uint32_t FileReadMatrix(uint32_t file, uint32_t buffer)
    and vcMultiSub_Load use it. */
 uint32_t FileReadU32Block(uint32_t file, uint32_t buffer)
 {
-	uint32_t count = 0, edx = 0, ignored = 0;
+	uint32_t edx = 0;
 
-	count = 0x10u;
-	x86_call(vcFileReadU32s_entry, 0x00115481u, 3, file, buffer, count);
-	ignored = g_eax;
+	vcFileReadU32s(file, buffer, 0x10u);
 	edx = g_edx;
 	return edx;
 }
@@ -1935,10 +1903,7 @@ void RandomSpreadRange(uint32_t center, uint32_t spread, uint32_t *p_ecx, double
 
 	saved_center = center;
 	saved_spread = spread;
-	g_ecx = *p_ecx;
-	x86_call(vcRandomSpread_entry, 0x00115495u, 0);
-	*p_ecx = g_ecx;
-	f0 = x87_pop();
+	f0 = vcRandomSpread();
 	f0 = x87_round(x87_round(f0 * x87_float(saved_spread)) + x87_float(saved_center));
 	*p_f0 = f0;
 }
@@ -2086,7 +2051,7 @@ double Vector3Length(uint32_t vector)
    with an axis chosen from the sign of its Y component and normalizing with Vector3Normalize. */
 void Vector3BuildBasis(uint32_t direction, uint32_t tangent, uint32_t bitangent)
 {
-	uint32_t vector = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0;
+	uint32_t vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 	double y = 0;
 
 	vector3 = direction;
@@ -2098,16 +2063,14 @@ void Vector3BuildBasis(uint32_t direction, uint32_t tangent, uint32_t bitangent)
 		y = (double)Vector3_y(vector3_2);
 		vector3_3 = bitangent;
 		Vector3_x_BITS(vector3_2) = 0u;
-		vector = vector3_3;
 		Vector3_x(vector3_3) = (float)x87_round(x87_round(y * (double)Vector3_z(vector3)) - x87_round((double)Vector3_z(vector3_2) * (double)Vector3_y(vector3)));
 		Vector3_y(vector3_3) = (float)x87_round(x87_round((double)Vector3_x(vector3) * (double)Vector3_z(vector3_2)) - x87_round((double)Vector3_z(vector3) * (double)Vector3_x(vector3_2)));
 		Vector3_z(vector3_3) = (float)x87_round(x87_round((double)Vector3_x(vector3_2) * (double)Vector3_y(vector3)) - x87_round((double)Vector3_y(vector3_2) * (double)Vector3_x(vector3)));
-		Vector3Normalize(vector);
-		vector = vector3_2;
+		Vector3Normalize(vector3_3);
 		Vector3_x(vector3_2) = (float)x87_round(x87_round((double)Vector3_z(vector3_3) * (double)Vector3_y(vector3)) - x87_round((double)Vector3_z(vector3) * (double)Vector3_y(vector3_3)));
 		Vector3_y(vector3_2) = (float)x87_round(x87_round((double)Vector3_z(vector3) * (double)Vector3_x(vector3_3)) - x87_round((double)Vector3_x(vector3) * (double)Vector3_z(vector3_3)));
 		Vector3_z(vector3_2) = (float)x87_round(x87_round((double)Vector3_x(vector3) * (double)Vector3_y(vector3_3)) - x87_round((double)Vector3_x(vector3_3) * (double)Vector3_y(vector3)));
-		Vector3Normalize(vector);
+		Vector3Normalize(vector3_2);
 		return;
 	}
 	if (!(-1.0001f < (double)Vector3_y(vector3)) || !((double)Vector3_y(vector3) < -0.9999f))
@@ -2118,16 +2081,14 @@ void Vector3BuildBasis(uint32_t direction, uint32_t tangent, uint32_t bitangent)
 		y = (double)Vector3_y(vector3_2);
 		vector3_3 = bitangent;
 		Vector3_x_BITS(vector3_2) = 0u;
-		vector = vector3_3;
 		Vector3_x(vector3_3) = (float)x87_round(x87_round(y * (double)Vector3_z(vector3)) - x87_round((double)Vector3_z(vector3_2) * (double)Vector3_y(vector3)));
 		Vector3_y(vector3_3) = (float)x87_round(x87_round((double)Vector3_x(vector3) * (double)Vector3_z(vector3_2)) - x87_round((double)Vector3_z(vector3) * (double)Vector3_x(vector3_2)));
 		Vector3_z(vector3_3) = (float)x87_round(x87_round((double)Vector3_x(vector3_2) * (double)Vector3_y(vector3)) - x87_round((double)Vector3_y(vector3_2) * (double)Vector3_x(vector3)));
-		Vector3Normalize(vector);
-		vector = vector3_2;
+		Vector3Normalize(vector3_3);
 		Vector3_x(vector3_2) = (float)x87_round(x87_round((double)Vector3_z(vector3_3) * (double)Vector3_y(vector3)) - x87_round((double)Vector3_z(vector3) * (double)Vector3_y(vector3_3)));
 		Vector3_y(vector3_2) = (float)x87_round(x87_round((double)Vector3_z(vector3) * (double)Vector3_x(vector3_3)) - x87_round((double)Vector3_x(vector3) * (double)Vector3_z(vector3_3)));
 		Vector3_z(vector3_2) = (float)x87_round(x87_round((double)Vector3_x(vector3) * (double)Vector3_y(vector3_3)) - x87_round((double)Vector3_x(vector3_3) * (double)Vector3_y(vector3)));
-		Vector3Normalize(vector);
+		Vector3Normalize(vector3_2);
 		return;
 	}
 	vector3_2 = tangent;
@@ -2136,16 +2097,14 @@ void Vector3BuildBasis(uint32_t direction, uint32_t tangent, uint32_t bitangent)
 	y = (double)Vector3_y(vector3_2);
 	vector3_3 = bitangent;
 	Vector3_x_BITS(vector3_2) = 0u;
-	vector = vector3_3;
 	Vector3_x(vector3_3) = (float)x87_round(x87_round(y * (double)Vector3_z(vector3)) - x87_round((double)Vector3_z(vector3_2) * (double)Vector3_y(vector3)));
 	Vector3_y(vector3_3) = (float)x87_round(x87_round((double)Vector3_x(vector3) * (double)Vector3_z(vector3_2)) - x87_round((double)Vector3_z(vector3) * (double)Vector3_x(vector3_2)));
 	Vector3_z(vector3_3) = (float)x87_round(x87_round((double)Vector3_x(vector3_2) * (double)Vector3_y(vector3)) - x87_round((double)Vector3_y(vector3_2) * (double)Vector3_x(vector3)));
-	Vector3Normalize(vector);
-	vector = vector3_2;
+	Vector3Normalize(vector3_3);
 	Vector3_x(vector3_2) = (float)x87_round(x87_round((double)Vector3_z(vector3_3) * (double)Vector3_y(vector3)) - x87_round((double)Vector3_z(vector3) * (double)Vector3_y(vector3_3)));
 	Vector3_y(vector3_2) = (float)x87_round(x87_round((double)Vector3_z(vector3) * (double)Vector3_x(vector3_3)) - x87_round((double)Vector3_x(vector3) * (double)Vector3_z(vector3_3)));
 	Vector3_z(vector3_2) = (float)x87_round(x87_round((double)Vector3_x(vector3) * (double)Vector3_y(vector3_3)) - x87_round((double)Vector3_x(vector3_3) * (double)Vector3_y(vector3)));
-	Vector3Normalize(vector);
+	Vector3Normalize(vector3_2);
 }
 
 /* Builds a rotation matrix from a direction vector (its +0/+4/+8 floats), choosing a reference axis from
@@ -2153,7 +2112,7 @@ void Vector3BuildBasis(uint32_t direction, uint32_t tangent, uint32_t bitangent)
    that axis, passing each through VectorNormalize. */
 void OrthonormalBasisBuildFromDirection(uint32_t matrix, uint32_t direction, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_ebp)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, ignored = 0, vector = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, ignored = 0;
 	uint32_t stack_1C = 0, stack = 0, saved_direction = 0, saved_matrix = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0;
 
@@ -2190,8 +2149,7 @@ void OrthonormalBasisBuildFromDirection(uint32_t matrix, uint32_t direction, uin
 	MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx + 4u)) - x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx)));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax) = (float)f0;
-	vector = g_esp + 0xCu;
-	VectorNormalize(ecx, vector, &ignored, &ebx, p_ebp, &ignored64);
+	VectorNormalize(ecx, g_esp + 0xCu, &ignored, &ebx, p_ebp, &ignored64);
 	stack = g_esp + 0xCu;
 	stack_1C = g_esp;
 	ebx = saved_direction;
@@ -2202,8 +2160,7 @@ void OrthonormalBasisBuildFromDirection(uint32_t matrix, uint32_t direction, uin
 	MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx + 4u)) - x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx)));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax) = (float)f0;
-	vector = g_esp;
-	VectorNormalize(ecx, vector, &ignored, &ebx, p_ebp, &ignored64);
+	VectorNormalize(ecx, g_esp, &ignored, &ebx, p_ebp, &ignored64);
 	eax = saved_matrix;
 	MEM32(eax + 8u) = MEM32(esi);
 	MEM32(eax + 0x14u) = MEM32(esi + 4u);
@@ -2230,7 +2187,7 @@ void OrthonormalBasisBuildFromDirection(uint32_t matrix, uint32_t direction, uin
    opposite. */
 void QuaternionSlerp(uint32_t result, uint32_t from, uint32_t to, uint32_t factor)
 {
-	uint32_t dot = 0, factor_2 = 0, quaternion = 0, quaternion_2 = 0, quaternion_3 = 0, quaternion_4 = 0;
+	uint32_t quaternion = 0, quaternion_2 = 0, quaternion_3 = 0, quaternion_4 = 0;
 	uint32_t stack = 0, stack_8 = 0, stack_C = 0, stack_10 = 0, stack_14 = 0, stack_18 = 0, saved_to = 0, saved_from = 0, saved_result = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, x = 0, y = 0, z = 0, t1 = 0, t2 = 0, t3 = 0;
 
@@ -2286,17 +2243,11 @@ void QuaternionSlerp(uint32_t result, uint32_t from, uint32_t to, uint32_t facto
 		}
 		if (!(x87_float(factor) < 0.5))
 		{
-			dot = stack_18;
-			factor_2 = float_to_bits((float)x87_round(1.0 - x87_float(factor)));
-			f0 = QuaternionSlerpEase(factor_2, dot);
+			f0 = QuaternionSlerpEase(float_to_bits((float)x87_round(1.0 - x87_float(factor))), stack_18);
 			f0 = x87_round(1.0 - f0);
 		}
 		else
-		{
-			dot = stack_18;
-			factor_2 = factor;
-			f0 = QuaternionSlerpEase(factor_2, dot);
-		}
+			f0 = QuaternionSlerpEase(factor, stack_18);
 		quaternion_2 = saved_from;
 		f1 = x87_round(1.0 - f0);
 		quaternion_3 = saved_result;
@@ -2329,7 +2280,7 @@ void QuaternionSlerp(uint32_t result, uint32_t from, uint32_t to, uint32_t facto
    matrix, passing it through VectorNormalize. */
 uint32_t DirectionBuildRandomSpread(uint32_t ecx, uint32_t ebp, uint32_t direction, uint32_t matrix, uint32_t spread)
 {
-	uint32_t eax = 0, ebx = 0, ecx_2 = 0, ignored = 0, vector = 0;
+	uint32_t eax = 0, ebx = 0, ecx_2 = 0, ignored = 0;
 	uint32_t stack_1FFFF8 = 0, saved_matrix = 0, saved_direction = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
@@ -2337,14 +2288,9 @@ uint32_t DirectionBuildRandomSpread(uint32_t ecx, uint32_t ebp, uint32_t directi
 	saved_direction = direction;
 	saved_matrix = matrix;
 	stack_1FFFF8 = spread;
-	g_ecx = ecx;
-	x86_call(vcRandomSpread_entry, 0x00115BD9u, 0);
-	ecx = g_ecx;
-	f0 = x87_pop();
+	f0 = vcRandomSpread();
 	stack_1FFFF8 = float_to_bits((float)x87_round(x87_round(f0 * x87_float(stack_1FFFF8)) * 0.017453292f));
-	x86_call(vcRandomUnit_entry, 0x00115BECu, 0);
-	ecx = g_ecx;
-	f0 = x87_pop();
+	f0 = vcRandomUnit();
 	f0 = x87_round(x87_round(f0 * 3.6e+02) * 0.017453292f);
 	f1 = x87_sin(x87_float(stack_1FFFF8));
 	MEMF(g_esp) = (float)x87_round(x87_cos(f0) * f1);
@@ -2365,8 +2311,7 @@ uint32_t DirectionBuildRandomSpread(uint32_t ecx, uint32_t ebp, uint32_t directi
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t5;
 	ecx_2 = saved_direction;
-	vector = ecx_2;
-	VectorNormalize(ecx_2, vector, &ignored, &ebx, &ebp, &ignored64);
+	VectorNormalize(ecx_2, ecx_2, &ignored, &ebx, &ebp, &ignored64);
 	g_esp = g_esp + 0xCu;
 	return ebp;
 }
@@ -2388,19 +2333,14 @@ uint32_t VectorClampToBounds(uint32_t ecx, uint32_t edx, uint32_t ebx, uint32_t 
 		MEM32(edx + ecx * 4u) = eax;
 		if (FLOAT_AT(esi + edi * 4u) < FLOAT_AT(ebx + edi * 4u))
 		{
-			eax = 0u;
 			MEM32(edx + edi * 4u) = MEM32(ebx + edi * 4u);
-			return eax;
+			return 0u;
 		}
 		ecx_2 = maximum;
 		if (!(FLOAT_AT(esi + edi * 4u) > FLOAT_AT(ecx_2 + edi * 4u)))
-		{
-			eax = ebp;
-			return eax;
-		}
-		eax = 0u;
+			return ebp;
 		MEM32(edx + edi * 4u) = MEM32(ecx_2 + edi * 4u);
-		return eax;
+		return 0u;
 	}
 	if (FLOAT_AT(esi + ecx * 4u) > FLOAT_AT(maximum + ecx * 4u))
 	{
@@ -2410,19 +2350,14 @@ uint32_t VectorClampToBounds(uint32_t ecx, uint32_t edx, uint32_t ebx, uint32_t 
 	}
 	if (FLOAT_AT(esi + edi * 4u) < FLOAT_AT(ebx + edi * 4u))
 	{
-		eax = 0u;
 		MEM32(edx + edi * 4u) = MEM32(ebx + edi * 4u);
-		return eax;
+		return 0u;
 	}
 	ecx_2 = maximum;
 	if (!(FLOAT_AT(esi + edi * 4u) > FLOAT_AT(ecx_2 + edi * 4u)))
-	{
-		eax = ebp;
-		return eax;
-	}
-	eax = 0u;
+		return ebp;
 	MEM32(edx + edi * 4u) = MEM32(ecx_2 + edi * 4u);
-	return eax;
+	return 0u;
 }
 
 /* Computes the point on the segment from arg1 to arg2 (direction arg3, length arg4) closest to point
@@ -2485,12 +2420,11 @@ void VectorClosestPointOnSegment(uint32_t point, uint32_t start, uint32_t end, u
 /* Sets the 3x3 matrix at arg1 to identity with Matrix3x3Identity and zeroes the three floats at arg2. */
 uint32_t Matrix3x3IdentityAndZeroVector(uint32_t matrix, uint32_t vector)
 {
-	uint32_t ignored = 0, ignored_2 = 0, matrix_2 = 0, vector3 = 0;
+	uint32_t ignored = 0, ignored_2 = 0, vector3 = 0;
 	uint32_t saved_vector = 0;
 
 	saved_vector = vector;
-	matrix_2 = matrix;
-	Matrix3x3Identity(matrix_2, &ignored, &ignored_2);
+	Matrix3x3Identity(matrix, &ignored, &ignored_2);
 	vector3 = saved_vector;
 	Vector3_x_BITS(vector3) = 0u;
 	Vector3_y_BITS(vector3) = 0u;
@@ -2502,7 +2436,7 @@ uint32_t Matrix3x3IdentityAndZeroVector(uint32_t matrix, uint32_t vector)
    product at offset 0xC of the object passed in esi_2. */
 uint32_t VectorComputeCrossAndDot(uint32_t ebp, uint32_t plane, uint32_t point_a, uint32_t point_b, uint32_t point_c)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, esi = 0, ignored = 0, vector = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, esi = 0, ignored = 0;
 	uint32_t stack_1C = 0, stack = 0, saved_point_a = 0, saved_plane = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0;
 
@@ -2538,8 +2472,7 @@ uint32_t VectorComputeCrossAndDot(uint32_t ebp, uint32_t plane, uint32_t point_a
 	MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx + 4u)) - x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx)));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax) = (float)f0;
-	vector = esi;
-	VectorNormalize(ecx, vector, &ignored, &ebx, &ebp, &ignored64);
+	VectorNormalize(ecx, esi, &ignored, &ebx, &ebp, &ignored64);
 	ebx = saved_plane;
 	ecx = saved_point_a;
 	t3 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));

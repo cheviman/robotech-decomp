@@ -14,21 +14,17 @@
    GameObjectRegisterFamily after clearing it. */
 void StructureFamilyRegister(uint32_t edx)
 {
-	uint32_t definition = 0, family = 0, ignored = 0, ignored_2 = 0;
+	uint32_t ignored = 0, ignored_2 = 0;
 
 	x86_rep_stos32(StructureFamily_VA, 0u, 0x86u);
-	family = StructureFamily_VA;
 	GameObjectFamily_name(StructureFamily_VA) = StructureText_VA;
 	GameObjectFamily_startup(StructureFamily_VA) = 0u;
 	GameObjectFamily_shutdown(StructureFamily_VA) = 0u;
 	GameObjectFamily_version(StructureFamily_VA) = 1u;
 	GameObjectFamily_type_count(StructureFamily_VA) = 2u;
-	Building_Register(edx, family);
-	family = StructureFamily_VA;
-	ObjectSwapStructure_Register(family);
-	definition = StructureFamily_VA;
-	family = 5u;
-	GameObjectRegisterFamily(family, definition, &ignored, &ignored_2);
+	Building_Register(edx, StructureFamily_VA);
+	ObjectSwapStructure_Register(StructureFamily_VA);
+	GameObjectRegisterFamily(5u, StructureFamily_VA, &ignored, &ignored_2);
 }
 
 /* Frees the building type table by calling BuildingTypeTableFree, then DoNothing, during
@@ -44,14 +40,11 @@ uint32_t BuildingTypeTableShutdown(uint32_t edx)
    Structure family. */
 void StructureIsAlive(uint32_t structure_handle, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 {
-	uint32_t eax = 0, handle = 0, structure = 0;
+	uint32_t eax = 0, structure = 0;
 
 	eax = structure_handle;
 	if (eax != GameObjectLastHandle)
-	{
-		handle = eax;
-		GameObjectFromHandle(handle, &structure, p_ecx, p_edx);
-	}
+		GameObjectFromHandle(eax, &structure, p_ecx, p_edx);
 	else
 		structure = GameObjectLastObject;
 	if (structure == 0u || (double)Structure_hit_points(structure) <= 0.0f)
@@ -91,7 +84,7 @@ void SceneObjectCopyTransform(uint32_t destination, uint32_t source)
    the object's field 0x44 (otherwise zeroes it). */
 uint32_t StructureReadFromFile(uint32_t file, uint32_t type, uint32_t family_version)
 {
-	uint32_t buffer = 0, count = 0, data = 0, eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, size = 0, to = 0, type_2 = 0;
+	uint32_t eax = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	uint32_t saved_family_version = 0, saved_type = 0;
 
 	g_esp = g_esp - 0x38u;
@@ -99,27 +92,11 @@ uint32_t StructureReadFromFile(uint32_t file, uint32_t type, uint32_t family_ver
 	saved_family_version = family_version;
 	esi = file;
 	x86_rep_stos32(g_esp, 0u, 0xEu);
-	count = 1u;
-	buffer = g_esp;
-	file = esi;
-	FileReadTriples(file, buffer, count, &ignored, &ignored_2);
-	buffer = g_esp + 0xCu;
-	file = esi;
-	FileReadMatrix(file, buffer);
-	to = g_esp + 0x30u;
-	file = esi;
-	x86_call(vcFileReadU32_entry, 0x000D81C9u, 2, file, to);
-	ignored_2 = g_edx;
-	to = g_esp + 0x34u;
-	file = esi;
-	x86_call(vcFileReadU32_entry, 0x000D81D4u, 2, file, to);
-	ignored_2 = g_edx;
-	size = 0x38u;
-	data = g_esp;
-	type_2 = saved_type;
-	family = 5u;
-	file = esi;
-	eax = GameObjectCreateInFile(file, family, type_2, data, size);
+	FileReadTriples(esi, g_esp, 1u, &ignored, &ignored_2);
+	FileReadMatrix(esi, g_esp + 0xCu);
+	vcFileReadU32(esi, g_esp + 0x30u);
+	vcFileReadU32(esi, g_esp + 0x34u);
+	eax = GameObjectCreateInFile(esi, 5u, saved_type, g_esp, 0x38u);
 	edi = eax;
 	if (edi == 0u)
 	{
@@ -127,26 +104,18 @@ uint32_t StructureReadFromFile(uint32_t file, uint32_t type, uint32_t family_ver
 		return eax;
 	}
 	if (edi != GameObjectLastHandle)
-	{
-		handle = edi;
-		GameObjectFromHandle(handle, &eax, &ignored_3, &ignored_2);
-	}
+		GameObjectFromHandle(edi, &eax, &ignored_3, &ignored_2);
 	else
 		eax = GameObjectLastObject;
 	if ((int32_t)saved_family_version <= 0)
 	{
 		MEM32(eax + 0x44u) = 0u;
-		eax = edi;
 		g_esp = g_esp + 0x38u;
-		return eax;
+		return edi;
 	}
-	to = eax + 0x44u;
-	file = esi;
-	x86_call(vcFileReadU32_entry, 0x000D8221u, 2, file, to);
-	ignored_2 = g_edx;
-	eax = edi;
+	vcFileReadU32(esi, eax + 0x44u);
 	g_esp = g_esp + 0x38u;
-	return eax;
+	return edi;
 }
 
 /* Searches the named-object table at 0x2274E0 for one whose vcObjectGetName matches arg0 (crt_stricmp)
@@ -155,7 +124,7 @@ uint32_t StructureReadFromFile(uint32_t file, uint32_t type, uint32_t family_ver
    vcParticleSystemStopEmitting, and stores it in the table. */
 void NamedObjectPoolAcquire(uint32_t name)
 {
-	uint32_t clear = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, first = 0, groups = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, name_2 = 0, second = 0, set = 0, type = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0;
 	uint32_t saved_ebp = 0;
 
 	ebp = name;
@@ -171,11 +140,8 @@ void NamedObjectPoolAcquire(uint32_t name)
 			continue;
 		}
 		saved_ebp = ebp;
-		handle = eax;
-		eax = x86_call(vcObjectGetName_entry, 0x00106ED2u, 1, handle);
-		first = eax;
-		second = saved_ebp;
-		eax = x86_call(crt_stricmp, 0x00106EDBu, 2, first, second);
+		eax = vcObjectGetName(eax);
+		eax = x86_call(crt_stricmp, 0x00106EDBu, 2, eax, saved_ebp);
 		if (eax == 0u)
 		{
 			NamedObjectPoolCounts(edi) = NamedObjectPoolCounts(edi) + 1u;
@@ -188,22 +154,11 @@ void NamedObjectPoolAcquire(uint32_t name)
 				if ((int32_t)ebx >= 2)
 					return;
 			}
-			name_2 = ebp;
-			type = 0xBu;
-			eax = x86_call(vcObjectGet_entry, 0x00106F3Bu, 2, type, name_2);
-			clear = 0u;
+			eax = vcObjectGet(0xBu, ebp);
 			esi = eax;
-			set = 0x14u;
-			handle = esi;
-			x86_call(vcSceneObjectChangeFlags_entry, 0x00106F47u, 3, handle, set, clear);
-			ignored = g_eax;
-			ignored_2 = g_ecx;
-			ignored_3 = g_edx;
-			groups = 8u;
-			handle = esi;
-			vcSceneObjectSetCollisionGroups(handle, groups);
-			handle = esi;
-			vcParticleSystemStopEmitting(handle);
+			vcSceneObjectChangeFlags(esi, 0x14u, 0u);
+			vcSceneObjectSetCollisionGroups(esi, 8u);
+			vcParticleSystemStopEmitting(esi);
 			MEM32((ebx + edi * 2u) * 4u + NamedObjectPool_VA) = esi;
 			return;
 		}
@@ -218,22 +173,11 @@ void NamedObjectPoolAcquire(uint32_t name)
 		if ((int32_t)esi >= 0x14)
 			return;
 	}
-	name_2 = ebp;
-	type = 0xBu;
-	eax = x86_call(vcObjectGet_entry, 0x00106F6Fu, 2, type, name_2);
-	clear = 0u;
+	eax = vcObjectGet(0xBu, ebp);
 	edi = eax;
-	set = 0x14u;
-	handle = edi;
-	x86_call(vcSceneObjectChangeFlags_entry, 0x00106F7Bu, 3, handle, set, clear);
-	ignored = g_eax;
-	ignored_2 = g_ecx;
-	ignored_3 = g_edx;
-	groups = 8u;
-	handle = edi;
-	vcSceneObjectSetCollisionGroups(handle, groups);
-	handle = edi;
-	vcParticleSystemStopEmitting(handle);
+	vcSceneObjectChangeFlags(edi, 0x14u, 0u);
+	vcSceneObjectSetCollisionGroups(edi, 8u);
+	vcParticleSystemStopEmitting(edi);
 	eax = NamedObjectPoolCounts(esi);
 	NamedObjectRow_objects(NamedObjectPool(esi))[0] = edi;
 	NamedObjectPoolCounts(esi) = eax + 1u;
@@ -244,7 +188,7 @@ void NamedObjectPoolAcquire(uint32_t name)
    with vcObjectRelease. */
 void NamedObjectPoolRelease(uint32_t name)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, first = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, second = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0;
 	uint32_t stack = 0, saved_name = 0;
 	uint32_t t1 = 0;
 
@@ -261,11 +205,8 @@ void NamedObjectPoolRelease(uint32_t name)
 			if (eax != 0u)
 			{
 				stack = saved_name;
-				handle = eax;
-				eax = x86_call(vcObjectGetName_entry, 0x00106FD5u, 1, handle);
-				first = eax;
-				second = stack;
-				eax = x86_call(crt_stricmp, 0x00106FDEu, 2, first, second);
+				eax = vcObjectGetName(eax);
+				eax = x86_call(crt_stricmp, 0x00106FDEu, 2, eax, stack);
 				if (eax == 0u)
 				{
 					MEM32(ebp) = MEM32(ebp) - 1u;
@@ -281,11 +222,7 @@ void NamedObjectPoolRelease(uint32_t name)
 			edi = 2u;
 			do
 			{
-				handle = MEM32(esi);
-				x86_call(vcObjectRelease_entry, 0x00107008u, 1, handle);
-				ignored = g_eax;
-				ignored_2 = g_ecx;
-				ignored_3 = g_edx;
+				vcObjectRelease(MEM32(esi));
 				MEM32(esi) = 0u;
 				esi += 4u;
 				t1 = edi;
@@ -342,45 +279,35 @@ void ObjectSwapStructureTakeDamage(uint32_t ecx, uint32_t edx, uint32_t data)
 void SceneObjectModelClear(uint32_t eax)
 {
 	uint8_t eax_2 = 0;
-	uint32_t ebx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, name = 0, primary_model = 0, secondary_model = 0;
+	uint32_t ebx = 0, edi = 0, esi = 0, primary_model = 0, secondary_model = 0;
 
 	esi = eax;
 	primary_model = ObjectSwapStructure_primary_model(esi);
 	ebx = 0u;
 	if (primary_model != 0u)
 	{
-		handle = primary_model;
-		x86_call(vcObjectRelease_entry, 0x001070E6u, 1, handle);
-		ignored = g_eax;
-		ignored_2 = g_ecx;
-		ignored_3 = g_edx;
+		vcObjectRelease(primary_model);
 		ObjectSwapStructure_primary_model(esi) = ebx;
 		MEM8(ObjectSwapStructure_primary_model_name_VA(esi)) = ebx;
 	}
 	secondary_model = ObjectSwapStructure_secondary_model(esi);
 	if (secondary_model != ebx)
 	{
-		handle = secondary_model;
-		x86_call(vcObjectRelease_entry, 0x00107102u, 1, handle);
-		ignored = g_eax;
-		ignored_2 = g_ecx;
-		ignored_3 = g_edx;
+		vcObjectRelease(secondary_model);
 		ObjectSwapStructure_secondary_model(esi) = ebx;
 		MEM8(ObjectSwapStructure_secondary_model_name_VA(esi)) = ebx;
 	}
 	edi = esi + 0xD0u;
 	if (MEM8(ObjectSwapStructure_effect_name_VA(esi)) != ebx)
 	{
-		name = edi;
-		NamedObjectPoolRelease(name);
+		NamedObjectPoolRelease(edi);
 		MEM8(edi) = ebx;
 	}
 	eax_2 = MEM8(ObjectSwapStructure_swap_effect_name_VA(esi));
 	esi += 0x110u;
 	if (eax_2 != ebx)
 	{
-		name = esi;
-		NamedObjectPoolRelease(name);
+		NamedObjectPoolRelease(esi);
 		MEM8(esi) = ebx;
 	}
 }
@@ -389,28 +316,16 @@ void SceneObjectModelClear(uint32_t eax)
    via SceneObjectSetTransform. */
 void SceneObjectModelsAttach(uint32_t object, uint32_t transform)
 {
-	uint32_t destination = 0, handle = 0, matrix = 0, object_swap_structure = 0, position = 0, primary_model = 0, secondary_model = 0, source = 0;
+	uint32_t object_swap_structure = 0, primary_model = 0, secondary_model = 0;
 
 	object_swap_structure = object;
-	source = transform;
-	destination = object_swap_structure;
-	SceneObjectCopyTransform(destination, source);
+	SceneObjectCopyTransform(object_swap_structure, transform);
 	primary_model = ObjectSwapStructure_primary_model(object_swap_structure);
 	if (primary_model != 0u)
-	{
-		position = transform + 0x24u;
-		matrix = transform;
-		handle = primary_model;
-		SceneObjectSetTransform(handle, matrix, position);
-	}
+		SceneObjectSetTransform(primary_model, transform, transform + 0x24u);
 	secondary_model = ObjectSwapStructure_secondary_model(object_swap_structure);
 	if (secondary_model != 0u)
-	{
-		position = transform + 0x24u;
-		matrix = transform;
-		handle = secondary_model;
-		SceneObjectSetTransform(handle, matrix, position);
-	}
+		SceneObjectSetTransform(secondary_model, transform, transform + 0x24u);
 }
 
 /* Sets the primary model name at +0x48 and, when non-empty, clones the object returned by
@@ -418,76 +333,46 @@ void SceneObjectModelsAttach(uint32_t object, uint32_t transform)
    SceneObjectSetTransform and assigns the handle with vcSceneObjectSetUser. */
 void ObjectSwapStructureSetPrimaryModel(uint32_t object_handle, uint32_t model_name)
 {
-	uint32_t clear = 0, count = 0, destination = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, first = 0, groups = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, name = 0, object_swap_structure = 0, position = 0, primary_model = 0, primary_model_2 = 0, second = 0, set = 0, source = 0, user = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, ignored = 0, ignored_2 = 0, object_swap_structure = 0, primary_model = 0;
 	uint32_t saved_model_name = 0;
 
 	saved_model_name = model_name;
 	ebp = object_handle;
 	if (ebp != GameObjectLastHandle)
 	{
-		handle = ebp;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(ebp, &eax, &ignored, &ignored_2);
 		object_swap_structure = eax;
 	}
 	else
 		object_swap_structure = GameObjectLastObject;
 	ebx = saved_model_name;
 	edi = object_swap_structure + 0x48u;
-	second = ebx;
-	first = edi;
-	eax = x86_call(crt_stricmp, 0x001071C2u, 2, first, second);
+	eax = x86_call(crt_stricmp, 0x001071C2u, 2, edi, ebx);
 	if (eax == 0u)
 		return;
-	count = 0x40u;
-	source = ebx;
-	destination = edi;
-	x86_call(crt_strncpy, 0x001071D6u, 3, destination, source, count);
-	ignored_2 = g_edx;
-	primary_model_2 = ObjectSwapStructure_primary_model(object_swap_structure);
-	if (primary_model_2 != 0u)
+	x86_call(crt_strncpy, 0x001071D6u, 3, edi, ebx, 0x40u);
+	primary_model = ObjectSwapStructure_primary_model(object_swap_structure);
+	if (primary_model != 0u)
 	{
-		handle = primary_model_2;
-		x86_call(vcObjectRelease_entry, 0x001071E9u, 1, handle);
-		ignored_3 = g_eax;
-		ignored = g_ecx;
-		ignored_2 = g_edx;
+		vcObjectRelease(primary_model);
 		ObjectSwapStructure_primary_model(object_swap_structure) = 0u;
 	}
 	if (MEM8(edi) != 0u)
 	{
-		name = edi;
-		eax = vcObjectGetFirstReference(name);
+		eax = vcObjectGetFirstReference(edi);
 		edi = eax;
 		if (edi == 0u)
 			return;
-		handle = edi;
-		eax = x86_call(vcObjectClone_entry, 0x00107210u, 1, handle);
+		eax = vcObjectClone(edi);
 		ObjectSwapStructure_primary_model(object_swap_structure) = eax;
 		if (eax != 0u)
 		{
-			clear = 0x14u;
-			set = 0u;
-			handle = eax;
-			x86_call(vcSceneObjectChangeFlags_entry, 0x00107227u, 3, handle, set, clear);
-			ignored_3 = g_eax;
-			ignored = g_ecx;
-			ignored_2 = g_edx;
-			groups = 8u;
-			primary_model = ObjectSwapStructure_primary_model(object_swap_structure);
-			vcSceneObjectSetCollisionGroups(primary_model, groups);
-			position = object_swap_structure;
-			matrix = object_swap_structure + 0xCu;
-			primary_model = ObjectSwapStructure_primary_model(object_swap_structure);
-			SceneObjectSetTransform(primary_model, matrix, position);
-			user = ebp;
-			primary_model = ObjectSwapStructure_primary_model(object_swap_structure);
-			x86_call(vcSceneObjectSetUser_entry, 0x00107253u, 2, primary_model, user);
+			vcSceneObjectChangeFlags(eax, 0u, 0x14u);
+			vcSceneObjectSetCollisionGroups(ObjectSwapStructure_primary_model(object_swap_structure), 8u);
+			SceneObjectSetTransform(ObjectSwapStructure_primary_model(object_swap_structure), object_swap_structure + 0xCu, object_swap_structure);
+			vcSceneObjectSetUser(ObjectSwapStructure_primary_model(object_swap_structure), ebp);
 		}
-		handle = edi;
-		x86_call(vcObjectRelease_entry, 0x0010725Cu, 1, handle);
-		ignored_3 = g_eax;
-		ignored = g_ecx;
-		ignored_2 = g_edx;
+		vcObjectRelease(edi);
 	}
 }
 
@@ -496,73 +381,45 @@ void ObjectSwapStructureSetPrimaryModel(uint32_t object_handle, uint32_t model_n
    SceneObjectSetTransform. */
 void ObjectSwapStructureSetSecondaryModel(uint32_t object_handle, uint32_t model_name)
 {
-	uint32_t clear = 0, count = 0, destination = 0, eax = 0, ebx = 0, edi = 0, first = 0, groups = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, name = 0, object_swap_structure = 0, position = 0, second = 0, secondary_model = 0, secondary_model_2 = 0, set = 0, source = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, ignored = 0, ignored_2 = 0, object_swap_structure = 0, secondary_model = 0;
 	uint32_t saved_model_name = 0;
 
 	saved_model_name = model_name;
 	eax = object_handle;
 	if (eax != GameObjectLastHandle)
 	{
-		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
 		object_swap_structure = eax;
 	}
 	else
 		object_swap_structure = GameObjectLastObject;
 	ebx = saved_model_name;
 	edi = object_swap_structure + 0x8Cu;
-	second = ebx;
-	first = edi;
-	eax = x86_call(crt_stricmp, 0x001072A3u, 2, first, second);
+	eax = x86_call(crt_stricmp, 0x001072A3u, 2, edi, ebx);
 	if (eax == 0u)
 		return;
-	count = 0x40u;
-	source = ebx;
-	destination = edi;
-	x86_call(crt_strncpy, 0x001072B7u, 3, destination, source, count);
-	ignored_2 = g_edx;
+	x86_call(crt_strncpy, 0x001072B7u, 3, edi, ebx, 0x40u);
 	secondary_model = ObjectSwapStructure_secondary_model(object_swap_structure);
 	if (secondary_model != 0u)
 	{
-		handle = secondary_model;
-		x86_call(vcObjectRelease_entry, 0x001072CAu, 1, handle);
-		ignored_3 = g_eax;
-		ignored = g_ecx;
-		ignored_2 = g_edx;
+		vcObjectRelease(secondary_model);
 		ObjectSwapStructure_secondary_model(object_swap_structure) = 0u;
 	}
 	if (MEM8(edi) != 0u)
 	{
-		name = edi;
-		eax = vcObjectGetFirstReference(name);
+		eax = vcObjectGetFirstReference(edi);
 		edi = eax;
 		if (edi != 0u)
 		{
-			handle = edi;
-			eax = x86_call(vcObjectClone_entry, 0x001072F1u, 1, handle);
+			eax = vcObjectClone(edi);
 			ObjectSwapStructure_secondary_model(object_swap_structure) = eax;
 			if (eax != 0u)
 			{
-				clear = 0u;
-				set = 0x14u;
-				handle = eax;
-				x86_call(vcSceneObjectChangeFlags_entry, 0x00107308u, 3, handle, set, clear);
-				ignored_3 = g_eax;
-				ignored = g_ecx;
-				ignored_2 = g_edx;
-				groups = 8u;
-				secondary_model_2 = ObjectSwapStructure_secondary_model(object_swap_structure);
-				vcSceneObjectSetCollisionGroups(secondary_model_2, groups);
-				position = object_swap_structure;
-				matrix = object_swap_structure + 0xCu;
-				secondary_model_2 = ObjectSwapStructure_secondary_model(object_swap_structure);
-				SceneObjectSetTransform(secondary_model_2, matrix, position);
+				vcSceneObjectChangeFlags(eax, 0x14u, 0u);
+				vcSceneObjectSetCollisionGroups(ObjectSwapStructure_secondary_model(object_swap_structure), 8u);
+				SceneObjectSetTransform(ObjectSwapStructure_secondary_model(object_swap_structure), object_swap_structure + 0xCu, object_swap_structure);
 			}
-			handle = edi;
-			x86_call(vcObjectRelease_entry, 0x00107330u, 1, handle);
-			ignored_3 = g_eax;
-			ignored = g_ecx;
-			ignored_2 = g_edx;
+			vcObjectRelease(edi);
 		}
 	}
 }
@@ -571,35 +428,23 @@ void ObjectSwapStructureSetSecondaryModel(uint32_t object_handle, uint32_t model
    in the named-object pool. */
 void ObjectSwapStructureSetEffectName(uint32_t object_handle, uint32_t name)
 {
-	uint32_t count = 0, destination = 0, eax = 0, edi = 0, esi = 0, first = 0, handle = 0, ignored = 0, ignored_2 = 0, name_2 = 0, second = 0, source = 0;
+	uint32_t eax = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_name = 0;
 
 	saved_name = name;
 	eax = object_handle;
 	if (eax != GameObjectLastHandle)
-	{
-		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-	}
+		GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
 	else
 		eax = GameObjectLastObject;
 	edi = saved_name;
 	esi = eax + 0xD0u;
-	second = edi;
-	first = esi;
-	eax = x86_call(crt_stricmp, 0x0010736Fu, 2, first, second);
+	eax = x86_call(crt_stricmp, 0x0010736Fu, 2, esi, edi);
 	if (eax != 0u)
 	{
-		count = 0x40u;
-		source = edi;
-		destination = esi;
-		x86_call(crt_strncpy, 0x0010737Fu, 3, destination, source, count);
-		ignored_2 = g_edx;
+		x86_call(crt_strncpy, 0x0010737Fu, 3, esi, edi, 0x40u);
 		if (MEM8(esi) != 0u)
-		{
-			name_2 = esi;
-			NamedObjectPoolAcquire(name_2);
-		}
+			NamedObjectPoolAcquire(esi);
 	}
 }
 
@@ -608,35 +453,23 @@ void ObjectSwapStructureSetEffectName(uint32_t object_handle, uint32_t name)
    NamedObjectPoolAcquire when the first byte is set. */
 void ObjectSwapStructureSetSwapEffectName(uint32_t object_handle, uint32_t name)
 {
-	uint32_t count = 0, destination = 0, eax = 0, edi = 0, esi = 0, first = 0, handle = 0, ignored = 0, ignored_2 = 0, name_2 = 0, second = 0, source = 0;
+	uint32_t eax = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_name = 0;
 
 	saved_name = name;
 	eax = object_handle;
 	if (eax != GameObjectLastHandle)
-	{
-		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-	}
+		GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
 	else
 		eax = GameObjectLastObject;
 	edi = saved_name;
 	esi = eax + 0x110u;
-	second = edi;
-	first = esi;
-	eax = x86_call(crt_stricmp, 0x001073CFu, 2, first, second);
+	eax = x86_call(crt_stricmp, 0x001073CFu, 2, esi, edi);
 	if (eax != 0u)
 	{
-		count = 0x40u;
-		source = edi;
-		destination = esi;
-		x86_call(crt_strncpy, 0x001073DFu, 3, destination, source, count);
-		ignored_2 = g_edx;
+		x86_call(crt_strncpy, 0x001073DFu, 3, esi, edi, 0x40u);
 		if (MEM8(esi) != 0u)
-		{
-			name_2 = esi;
-			NamedObjectPoolAcquire(name_2);
-		}
+			NamedObjectPoolAcquire(esi);
 	}
 }
 
@@ -773,7 +606,7 @@ void NamedObjectPoolFindIdle(uint32_t *p_eax, uint32_t *p_ebp, uint32_t *p_esi, 
    ObjectSwapStructureSetSwapEffectName (+0x110), +0x154 and +0x150. */
 void ObjectSwapStructureClone(uint32_t data, uint32_t source_handle, uint32_t message_data)
 {
-	uint32_t eax = 0, ebp = 0, ecx = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, model_name = 0, name = 0, object_handle = 0, object_swap_structure = 0, part_hit_points = 0, start_data = 0, start_data_size = 0, type = 0;
+	uint32_t eax = 0, ebp = 0, ecx = 0, esi = 0, ignored = 0, ignored_2 = 0, object_swap_structure = 0, part_hit_points = 0;
 	uint32_t saved_message_data = 0;
 
 	g_esp = g_esp - 0x38u;
@@ -806,41 +639,27 @@ void ObjectSwapStructureClone(uint32_t data, uint32_t source_handle, uint32_t me
 	ecx = ObjectSwapStructure_rotation_BITS(data)[8];
 	MEM32(g_esp + 0x28u) = eax;
 	MEM32(g_esp + 0x2Cu) = ecx;
-	start_data_size = 0x38u;
-	start_data = g_esp;
-	type = ((int32_t)source_handle >> 11) & 0x7Fu;
-	family = ((int32_t)source_handle >> 18) & 0x1Fu;
-	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored, &ignored_2);
+	GameObjectCreate(((int32_t)source_handle >> 18) & 0x1Fu, ((int32_t)source_handle >> 11) & 0x7Fu, g_esp, 0x38u, &eax, &ignored, &ignored_2);
 	esi = eax;
 	MEM32(saved_message_data + 4u) = esi;
 	if (esi != GameObjectLastHandle)
 	{
-		handle = esi;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(esi, &eax, &ignored, &ignored_2);
 		ebp = eax;
 	}
 	else
 		ebp = GameObjectLastObject;
 	if (source_handle != GameObjectLastHandle)
 	{
-		handle = source_handle;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(source_handle, &eax, &ignored, &ignored_2);
 		object_swap_structure = eax;
 	}
 	else
 		object_swap_structure = GameObjectLastObject;
-	model_name = object_swap_structure + 0x8Cu;
-	object_handle = esi;
-	ObjectSwapStructureSetSecondaryModel(object_handle, model_name);
-	model_name = object_swap_structure + 0x48u;
-	object_handle = esi;
-	ObjectSwapStructureSetPrimaryModel(object_handle, model_name);
-	name = object_swap_structure + 0xD0u;
-	object_handle = esi;
-	ObjectSwapStructureSetEffectName(object_handle, name);
-	name = object_swap_structure + 0x110u;
-	object_handle = esi;
-	ObjectSwapStructureSetSwapEffectName(object_handle, name);
+	ObjectSwapStructureSetSecondaryModel(esi, object_swap_structure + 0x8Cu);
+	ObjectSwapStructureSetPrimaryModel(esi, object_swap_structure + 0x48u);
+	ObjectSwapStructureSetEffectName(esi, object_swap_structure + 0xD0u);
+	ObjectSwapStructureSetSwapEffectName(esi, object_swap_structure + 0x110u);
 	MEM32(ebp + 0x154u) = ObjectSwapStructure_swap_effect_timer(object_swap_structure);
 	MEM32(ebp + 0x150u) = ObjectSwapStructure_effect_timer(object_swap_structure);
 	g_esp = g_esp + 0x38u;
@@ -851,7 +670,7 @@ void ObjectSwapStructureClone(uint32_t data, uint32_t source_handle, uint32_t me
    SceneObjectSetTransform, vcParticleSystemStartEmitting and vcParticleSystemSetCount. */
 void SceneObjectAttachByName(uint32_t esi, uint32_t edi, uint32_t entry)
 {
-	uint32_t clear = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, position = 0, set = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi_2 = 0, ignored = 0;
 
 	ebp = entry;
 	eax = edi + 0xD0u;
@@ -866,46 +685,22 @@ void SceneObjectAttachByName(uint32_t esi, uint32_t edi, uint32_t entry)
 	if (esi_2 == vcObjectCacheHandle)
 	{
 		ebx = vcObjectCacheData;
-		position = edi;
-		matrix = edi + 0xCu;
-		handle = esi_2;
-		SceneObjectSetTransform(handle, matrix, position);
-		clear = 4u;
-		set = 0u;
-		handle = esi_2;
-		x86_call(vcSceneObjectChangeFlags_entry, 0x00107668u, 3, handle, set, clear);
-		ignored = g_eax;
-		ignored_2 = g_ecx;
-		ignored_3 = g_edx;
-		handle = esi_2;
-		vcParticleSystemStartEmitting(handle, &ignored_3, &ebx, &ebp);
+		SceneObjectSetTransform(esi_2, edi + 0xCu, edi);
+		vcSceneObjectChangeFlags(esi_2, 0u, 4u);
+		vcParticleSystemStartEmitting(esi_2, &ignored, &ebx, &ebp);
 		edx = MEM32(ebx + 0x178u);
-		count = edx;
-		handle = esi_2;
-		vcParticleSystemSetCount(edx, handle, count);
+		vcParticleSystemSetCount(edx, esi_2, edx);
 		MEM32(ebp + 0x18u) = MEM32(edi + 0x150u);
 		return;
 	}
 	if ((esi_2 & ~0xFFFFFFu) != 0u)
 	{
 		ebx = 0u;
-		position = edi;
-		matrix = edi + 0xCu;
-		handle = esi_2;
-		SceneObjectSetTransform(handle, matrix, position);
-		clear = 4u;
-		set = 0u;
-		handle = esi_2;
-		x86_call(vcSceneObjectChangeFlags_entry, 0x00107668u, 3, handle, set, clear);
-		ignored = g_eax;
-		ignored_2 = g_ecx;
-		ignored_3 = g_edx;
-		handle = esi_2;
-		vcParticleSystemStartEmitting(handle, &ignored_3, &ebx, &ebp);
+		SceneObjectSetTransform(esi_2, edi + 0xCu, edi);
+		vcSceneObjectChangeFlags(esi_2, 0u, 4u);
+		vcParticleSystemStartEmitting(esi_2, &ignored, &ebx, &ebp);
 		edx = MEM32(ebx + 0x178u);
-		count = edx;
-		handle = esi_2;
-		vcParticleSystemSetCount(edx, handle, count);
+		vcParticleSystemSetCount(edx, esi_2, edx);
 		MEM32(ebp + 0x18u) = MEM32(edi + 0x150u);
 		return;
 	}
@@ -913,23 +708,11 @@ void SceneObjectAttachByName(uint32_t esi, uint32_t edi, uint32_t entry)
 	vcObjectCacheHandle = esi_2;
 	ebx = MEM32((esi_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
 	vcObjectCacheData = ebx;
-	position = edi;
-	matrix = edi + 0xCu;
-	handle = esi_2;
-	SceneObjectSetTransform(handle, matrix, position);
-	clear = 4u;
-	set = 0u;
-	handle = esi_2;
-	x86_call(vcSceneObjectChangeFlags_entry, 0x00107668u, 3, handle, set, clear);
-	ignored = g_eax;
-	ignored_2 = g_ecx;
-	ignored_3 = g_edx;
-	handle = esi_2;
-	vcParticleSystemStartEmitting(handle, &ignored_3, &ebx, &ebp);
+	SceneObjectSetTransform(esi_2, edi + 0xCu, edi);
+	vcSceneObjectChangeFlags(esi_2, 0u, 4u);
+	vcParticleSystemStartEmitting(esi_2, &ignored, &ebx, &ebp);
 	edx = MEM32(ebx + 0x178u);
-	count = edx;
-	handle = esi_2;
-	vcParticleSystemSetCount(edx, handle, count);
+	vcParticleSystemSetCount(edx, esi_2, edx);
 	MEM32(ebp + 0x18u) = MEM32(edi + 0x150u);
 }
 
@@ -938,41 +721,23 @@ void SceneObjectAttachByName(uint32_t esi, uint32_t edi, uint32_t entry)
    (SceneObjectSetTransform), and activates or deactivates the object at +0x158. */
 void ObjectSwapStructureSwap(uint32_t structure, uint32_t edi, uint32_t entry)
 {
-	uint32_t clear = 0, count = 0, eax = 0, ebp = 0, ebx = 0, edi_2 = 0, edx = 0, effect = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, position = 0, primary_model = 0, secondary_model = 0, secondary_model_2 = 0, set = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi_2 = 0, edx = 0, effect = 0, primary_model = 0, secondary_model = 0;
 
 	primary_model = ObjectSwapStructure_primary_model(structure);
 	ebp = entry;
 	ebx = 0u;
 	if (primary_model != 0u)
-	{
-		clear = ebx;
-		set = 0x14u;
-		handle = primary_model;
-		x86_call(vcSceneObjectChangeFlags_entry, 0x001076BCu, 3, handle, set, clear);
-		ignored = g_eax;
-		ignored_2 = g_ecx;
-		ignored_3 = g_edx;
-	}
+		vcSceneObjectChangeFlags(primary_model, 0x14u, ebx);
 	secondary_model = ObjectSwapStructure_secondary_model(structure);
 	if (secondary_model != ebx)
 	{
-		clear = 0x14u;
-		set = ebx;
-		handle = secondary_model;
-		x86_call(vcSceneObjectChangeFlags_entry, 0x001076D2u, 3, handle, set, clear);
-		ignored = g_eax;
-		ignored_2 = g_ecx;
-		ignored_3 = g_edx;
-		position = structure;
-		matrix = structure + 0xCu;
-		secondary_model_2 = ObjectSwapStructure_secondary_model(structure);
-		SceneObjectSetTransform(secondary_model_2, matrix, position);
+		vcSceneObjectChangeFlags(secondary_model, ebx, 0x14u);
+		SceneObjectSetTransform(ObjectSwapStructure_secondary_model(structure), structure + 0xCu, structure);
 	}
 	effect = ObjectSwapStructure_effect(structure);
 	if (effect != ebx)
 	{
-		handle = effect;
-		vcParticleSystemStopEmitting(handle);
+		vcParticleSystemStopEmitting(effect);
 		ObjectSwapStructure_effect(structure) = ebx;
 	}
 	eax = structure + 0x110u;
@@ -987,43 +752,19 @@ void ObjectSwapStructureSwap(uint32_t structure, uint32_t edi, uint32_t entry)
 	if (edi_2 == vcObjectCacheHandle)
 	{
 		ebx = vcObjectCacheData;
-		position = structure;
-		matrix = structure + 0xCu;
-		handle = edi_2;
-		SceneObjectSetTransform(handle, matrix, position);
-		clear = 4u;
-		set = 0u;
-		handle = edi_2;
-		x86_call(vcSceneObjectChangeFlags_entry, 0x0010776Cu, 3, handle, set, clear);
-		ignored = g_eax;
-		ignored_2 = g_ecx;
-		ignored_3 = g_edx;
-		handle = edi_2;
-		vcParticleSystemStartEmitting(handle, &edx, &ebx, &ebp);
-		count = MEM32(ebx + 0x178u);
-		handle = edi_2;
-		vcParticleSystemSetCount(edx, handle, count);
+		SceneObjectSetTransform(edi_2, structure + 0xCu, structure);
+		vcSceneObjectChangeFlags(edi_2, 0u, 4u);
+		vcParticleSystemStartEmitting(edi_2, &edx, &ebx, &ebp);
+		vcParticleSystemSetCount(edx, edi_2, MEM32(ebx + 0x178u));
 		MEM32(ebp + 0x18u) = MEM32(structure + 0x154u);
 		return;
 	}
 	if ((edi_2 & ~0xFFFFFFu) != 0u)
 	{
-		position = structure;
-		matrix = structure + 0xCu;
-		handle = edi_2;
-		SceneObjectSetTransform(handle, matrix, position);
-		clear = 4u;
-		set = 0u;
-		handle = edi_2;
-		x86_call(vcSceneObjectChangeFlags_entry, 0x0010776Cu, 3, handle, set, clear);
-		ignored = g_eax;
-		ignored_2 = g_ecx;
-		ignored_3 = g_edx;
-		handle = edi_2;
-		vcParticleSystemStartEmitting(handle, &edx, &ebx, &ebp);
-		count = MEM32(ebx + 0x178u);
-		handle = edi_2;
-		vcParticleSystemSetCount(edx, handle, count);
+		SceneObjectSetTransform(edi_2, structure + 0xCu, structure);
+		vcSceneObjectChangeFlags(edi_2, 0u, 4u);
+		vcParticleSystemStartEmitting(edi_2, &edx, &ebx, &ebp);
+		vcParticleSystemSetCount(edx, edi_2, MEM32(ebx + 0x178u));
 		MEM32(ebp + 0x18u) = MEM32(structure + 0x154u);
 		return;
 	}
@@ -1031,22 +772,10 @@ void ObjectSwapStructureSwap(uint32_t structure, uint32_t edi, uint32_t entry)
 	vcObjectCacheHandle = edi_2;
 	ebx = MEM32((edi_2 & 0xFFFFu) * 0x4Cu + MEM32(eax + 0x6Cu));
 	vcObjectCacheData = ebx;
-	position = structure;
-	matrix = structure + 0xCu;
-	handle = edi_2;
-	SceneObjectSetTransform(handle, matrix, position);
-	clear = 4u;
-	set = 0u;
-	handle = edi_2;
-	x86_call(vcSceneObjectChangeFlags_entry, 0x0010776Cu, 3, handle, set, clear);
-	ignored = g_eax;
-	ignored_2 = g_ecx;
-	ignored_3 = g_edx;
-	handle = edi_2;
-	vcParticleSystemStartEmitting(handle, &edx, &ebx, &ebp);
-	count = MEM32(ebx + 0x178u);
-	handle = edi_2;
-	vcParticleSystemSetCount(edx, handle, count);
+	SceneObjectSetTransform(edi_2, structure + 0xCu, structure);
+	vcSceneObjectChangeFlags(edi_2, 0u, 4u);
+	vcParticleSystemStartEmitting(edi_2, &edx, &ebx, &ebp);
+	vcParticleSystemSetCount(edx, edi_2, MEM32(ebx + 0x178u));
 	MEM32(ebp + 0x18u) = MEM32(structure + 0x154u);
 }
 
@@ -1054,7 +783,7 @@ void ObjectSwapStructureSwap(uint32_t structure, uint32_t edi, uint32_t entry)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t ObjectSwapStructure_StateMachine(uint32_t edi, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t data_2 = 0, data_3 = 0, data_4 = 0, eax = 0, ecx = 0, edi_2 = 0, esi = 0, game_object_entry = 0, game_object_message = 0, handle = 0, handle_2 = 0, id = 0, message_data = 0, object_2 = 0, object_swap_structure = 0, structure = 0, swap_effect = 0, transform = 0;
+	uint32_t ecx = 0, esi = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, object_swap_structure = 0, swap_effect = 0;
 	uint32_t saved_object = 0;
 
 	saved_object = object;
@@ -1067,123 +796,80 @@ uint32_t ObjectSwapStructure_StateMachine(uint32_t edi, uint32_t entry, uint32_t
 		if (esi != 0u)
 		{
 			if (esi != 1u)
-			{
-				eax = 0u;
-				return eax;
-			}
+				return 0u;
 			id = GameObjectMessage_id(game_object_message);
 			if (id == 0xFFFDu)
 			{
-				structure = object;
-				entry = game_object_entry;
-				ObjectSwapStructureSwap(structure, edi, entry);
-				eax = 1u;
-				return eax;
+				ObjectSwapStructureSwap(object, edi, game_object_entry);
+				return 1u;
 			}
 			if (id != 0xFFFBu)
-			{
-				eax = 0u;
-				return eax;
-			}
+				return 0u;
 			object_swap_structure = object;
 			swap_effect = ObjectSwapStructure_swap_effect(object_swap_structure);
 			if (swap_effect != 0u)
 			{
-				handle_2 = swap_effect;
-				vcParticleSystemStopEmitting(handle_2);
+				vcParticleSystemStopEmitting(swap_effect);
 				ObjectSwapStructure_swap_effect(object_swap_structure) = 0u;
 			}
-			eax = 1u;
-			return eax;
+			return 1u;
 		}
 		id = GameObjectMessage_id(game_object_message);
 		if (id == 0xFFFDu)
 		{
-			edi_2 = object;
-			entry = game_object_entry;
-			SceneObjectAttachByName(esi, edi_2, entry);
-			eax = 1u;
-			return eax;
+			SceneObjectAttachByName(esi, object, game_object_entry);
+			return 1u;
 		}
 		if (id != 0xFFFBu)
-		{
-			eax = 0u;
-			return eax;
-		}
+			return 0u;
 		GameObjectEntry_flags(game_object_entry) |= 1u;
 		GameObjectEntry_next_state(game_object_entry) = 1;
-		eax = 1u;
-		return eax;
+		return 1u;
 	}
 	id = GameObjectMessage_id(game_object_message);
 	if (id == 0xFFFFu)
-	{
-		eax = 1u;
-		return eax;
-	}
+		return 1u;
 	if (id != 0xFFF9u)
 	{
 		if (id == 0xFFFEu)
-		{
-			eax = 1u;
-			return eax;
-		}
+			return 1u;
 		if (id == 0xF001u)
 		{
 			ecx = object;
-			data_4 = data;
-			ObjectSwapStructureTakeDamage(ecx, game_object_entry, data_4);
-			eax = 1u;
-			return eax;
+			ObjectSwapStructureTakeDamage(ecx, game_object_entry, data);
+			return 1u;
 		}
 		if (id == 0xF000u)
 		{
-			transform = data;
-			object_2 = object;
-			SceneObjectModelsAttach(object_2, transform);
-			eax = 1u;
-			return eax;
+			SceneObjectModelsAttach(object, data);
+			return 1u;
 		}
 		if (id == 0xFFFAu)
 		{
-			eax = object;
-			SceneObjectModelClear(eax);
-			eax = 1u;
-			return eax;
+			SceneObjectModelClear(object);
+			return 1u;
 		}
 		if (id == 0xF004u)
 		{
-			message_data = data;
-			data_2 = saved_object;
-			ObjectSwapStructureClone(data_2, handle, message_data);
-			eax = 1u;
-			return eax;
+			ObjectSwapStructureClone(saved_object, handle, data);
+			return 1u;
 		}
 		if (id == 0xF006u)
-		{
-			eax = 1u;
-			return eax;
-		}
-		eax = 0u;
-		return eax;
+			return 1u;
+		return 0u;
 	}
-	data_3 = data;
-	object_2 = object;
-	entry = game_object_entry;
-	SceneObjectModelInit(object_2, data_3, entry);
-	eax = 1u;
-	return eax;
+	SceneObjectModelInit(object, data, game_object_entry);
+	return 1u;
 }
 
 /* Reads an object of the ObjectSwapStructure type from a file (GameObjectLoad). Hands back its handle. */
 uint32_t ObjectSwapStructure_Load(uint32_t file, uint32_t type, uint32_t family_version)
 {
-	uint32_t bytes = 0, eax = 0, ebx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, model_name = 0, name = 0, object_handle = 0, to = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0;
 
 	edi = file;
-	file = edi;
 	g_esp = g_esp - 0x40u;
-	eax = StructureReadFromFile(file, type, family_version);
+	eax = StructureReadFromFile(edi, type, family_version);
 	esi = eax;
 	if (esi == 0u)
 	{
@@ -1192,51 +878,23 @@ uint32_t ObjectSwapStructure_Load(uint32_t file, uint32_t type, uint32_t family_
 	}
 	if (esi != GameObjectLastHandle)
 	{
-		handle = esi;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(esi, &eax, &ignored, &ignored_2);
 		ebx = eax;
 	}
 	else
 		ebx = GameObjectLastObject;
-	to = ebx + 0x150u;
-	file = edi;
-	x86_call(vcFileReadU32_entry, 0x001079C6u, 2, file, to);
-	ignored_2 = g_edx;
-	to = ebx + 0x154u;
-	file = edi;
-	x86_call(vcFileReadU32_entry, 0x001079D3u, 2, file, to);
-	ignored_2 = g_edx;
-	bytes = 0x40u;
-	to = g_esp;
-	file = edi;
-	x86_call(vcFileReadBytes_entry, 0x001079E0u, 3, file, to, bytes);
-	model_name = g_esp;
-	object_handle = esi;
-	ObjectSwapStructureSetPrimaryModel(object_handle, model_name);
-	bytes = 0x40u;
-	to = g_esp;
-	file = edi;
-	x86_call(vcFileReadBytes_entry, 0x001079F8u, 3, file, to, bytes);
-	model_name = g_esp;
-	object_handle = esi;
-	ObjectSwapStructureSetSecondaryModel(object_handle, model_name);
-	bytes = 0x40u;
-	to = g_esp;
-	file = edi;
-	x86_call(vcFileReadBytes_entry, 0x00107A10u, 3, file, to, bytes);
-	name = g_esp;
-	object_handle = esi;
-	ObjectSwapStructureSetEffectName(object_handle, name);
-	bytes = 0x40u;
-	to = g_esp;
-	file = edi;
-	x86_call(vcFileReadBytes_entry, 0x00107A2Bu, 3, file, to, bytes);
-	name = g_esp;
-	object_handle = esi;
-	ObjectSwapStructureSetSwapEffectName(object_handle, name);
-	eax = esi;
+	vcFileReadU32(edi, ebx + 0x150u);
+	vcFileReadU32(edi, ebx + 0x154u);
+	vcFileReadBytes(edi, g_esp, 0x40u);
+	ObjectSwapStructureSetPrimaryModel(esi, g_esp);
+	vcFileReadBytes(edi, g_esp, 0x40u);
+	ObjectSwapStructureSetSecondaryModel(esi, g_esp);
+	vcFileReadBytes(edi, g_esp, 0x40u);
+	ObjectSwapStructureSetEffectName(esi, g_esp);
+	vcFileReadBytes(edi, g_esp, 0x40u);
+	ObjectSwapStructureSetSwapEffectName(esi, g_esp);
 	g_esp = g_esp + 0x40u;
-	return eax;
+	return esi;
 }
 
 /* Registers the ObjectSwapStructure type (Structure 1), the levels' Structure.ObjectSwap: fills its
@@ -1244,11 +902,11 @@ uint32_t ObjectSwapStructure_Load(uint32_t file, uint32_t type, uint32_t family_
 void ObjectSwapStructure_Register(uint32_t family)
 {
 	GameObjectType_size(ObjectSwapStructureType_VA) = 0x160u;
-	GameObjectType_startup(ObjectSwapStructureType_VA) = 0x59010u;
-	GameObjectType_shutdown(ObjectSwapStructureType_VA) = 0x59010u;
-	GameObjectType_state_machine(ObjectSwapStructureType_VA) = 0x1077A0u;
-	GameObjectType_load(ObjectSwapStructureType_VA) = 0x107970u;
-	GameObjectType_collect(ObjectSwapStructureType_VA) = 0x147480u;
+	GameObjectType_startup(ObjectSwapStructureType_VA) = DoNothing_VA;
+	GameObjectType_shutdown(ObjectSwapStructureType_VA) = DoNothing_VA;
+	GameObjectType_state_machine(ObjectSwapStructureType_VA) = ObjectSwapStructure_StateMachine_VA;
+	GameObjectType_load(ObjectSwapStructureType_VA) = ObjectSwapStructure_Load_VA;
+	GameObjectType_collect(ObjectSwapStructureType_VA) = vcDefault_ReturnZero_VA;
 	GameObjectType_version(ObjectSwapStructureType_VA) = 0u;
 	GameObjectType_flags(ObjectSwapStructureType_VA) = 1u;
 	GameObjectFamily_types(family)[1] = ObjectSwapStructureType_VA;
@@ -1313,20 +971,14 @@ uint32_t BuildingTypeFindOrAddIndex(uint32_t type_name)
 				break;
 			}
 			if (ecx == 0u)
-			{
-				eax = ebp;
-				return eax;
-			}
+				return ebp;
 			ebp++;
 			eax += 0x1AC4u;
 		} while ((int32_t)ebp < (int32_t)edi);
 	}
 	esi = edi + 1u;
 	if (esi == 0x20u)
-	{
-		eax = 0xFFFFFFFFu;
-		return eax;
-	}
+		return 0xFFFFFFFFu;
 	eax = saved_type_name;
 	edx_2 = edi * 0x1AC4u + BuildingTypes - eax;
 	do
@@ -1382,7 +1034,7 @@ void BuildingInitialize(uint32_t building, uint32_t data, uint32_t entry, uint32
    clearing +0x8 and setting +0x18 to -1. */
 void BuildingStateDestroy(uint32_t building, uint32_t entry, uint32_t handle)
 {
-	uint32_t box = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kept_scene_group = 0, matrix = 0, node = 0, parent = 0, position = 0, scale = 0, type = 0;
+	uint32_t ignored = 0, ignored_2 = 0, ignored_3 = 0, kept_scene_group = 0;
 
 	if (Building_destroy_done(building) == 0u)
 	{
@@ -1390,14 +1042,7 @@ void BuildingStateDestroy(uint32_t building, uint32_t entry, uint32_t handle)
 		Building_destroy_done(building) = 1u;
 		if (kept_scene_group != 0u)
 			vcMultiSubGroup_flags(kept_scene_group) &= ~4u;
-		box = 0u;
-		matrix = 0u;
-		position = building;
-		scale = 0u;
-		node = 0xFFFFFFFFu;
-		parent = 0u;
-		type = 0x57u;
-		EffectCreateInstance(type, parent, node, scale, position, matrix, box, &ignored, &ignored_2);
+		EffectCreateInstance(0x57u, 0u, 0xFFFFFFFFu, 0u, building, 0u, 0u, &ignored, &ignored_2);
 		GameObjectEntry_timer(entry) = 0xFA0;
 		return;
 	}
@@ -1412,163 +1057,74 @@ void BuildingStateDestroy(uint32_t building, uint32_t entry, uint32_t handle)
    SceneObjectSetTransform. */
 void BuildingCreateSceneObject(uint32_t building, uint32_t data)
 {
-	uint32_t building_2 = 0, destination = 0, handle = 0, matrix = 0, position = 0, scene = 0, source = 0;
+	uint32_t building_2 = 0, scene = 0;
 
 	building_2 = building;
 	if (Building_destroy_done(building_2) != 0u)
 		ObjectTransform_position(data)[1] = (float)x87_round((double)ObjectTransform_position(data)[1] - 1e+03);
-	source = data;
-	destination = building_2;
-	SceneObjectCopyTransform(destination, source);
+	SceneObjectCopyTransform(building_2, data);
 	scene = Building_scene(building_2);
 	if (scene != 0u)
-	{
-		position = data + 0x24u;
-		matrix = data;
-		handle = scene;
-		SceneObjectSetTransform(handle, matrix, position);
-	}
+		SceneObjectSetTransform(scene, data, data + 0x24u);
 }
 
 /* The Building type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t Building_Startup(void)
 {
-	uint32_t count = 0, eax = 0, family = 0, list = 0, range_max = 0, range_min = 0, snd_name = 0, type = 0;
-
-	type = 0u;
-	family = 4u;
-	GameObjectTypeUse(family, type);
-	type = 1u;
-	family = 4u;
-	GameObjectTypeUse(family, type);
-	type = 2u;
-	family = 4u;
-	GameObjectTypeUse(family, type);
-	type = 7u;
-	family = 4u;
-	GameObjectTypeUse(family, type);
-	type = 8u;
-	family = 4u;
-	GameObjectTypeUse(family, type);
-	type = 9u;
-	family = 4u;
-	GameObjectTypeUse(family, type);
-	type = 0x49u;
-	family = 4u;
-	GameObjectTypeUse(family, type);
-	type = 0x4Au;
-	family = 4u;
-	GameObjectTypeUse(family, type);
-	type = 0x4Bu;
-	family = 4u;
-	GameObjectTypeUse(family, type);
-	type = 0x4Cu;
-	family = 4u;
-	GameObjectTypeUse(family, type);
-	type = 0x4Du;
-	family = 4u;
-	GameObjectTypeUse(family, type);
-	type = 0x4Eu;
-	family = 4u;
-	GameObjectTypeUse(family, type);
-	type = 0x4Fu;
-	family = 4u;
-	GameObjectTypeUse(family, type);
-	type = 0x50u;
-	family = 4u;
-	GameObjectTypeUse(family, type);
-	type = 0x51u;
-	family = 4u;
-	GameObjectTypeUse(family, type);
-	type = 0x53u;
-	family = 4u;
-	GameObjectTypeUse(family, type);
-	type = 0x57u;
-	family = 4u;
-	GameObjectTypeUse(family, type);
-	range_max = 0x453B8000u;
-	range_min = 0x44160000u;
-	snd_name = BuildingExplosionWavText_VA;
-	count = 4u;
-	list = BuildingExplosionSounds_VA;
-	eax = vcObjectListCreate(list, count, snd_name, range_min, range_max);
-	return eax;
+	GameObjectTypeUse(4u, 0u);
+	GameObjectTypeUse(4u, 1u);
+	GameObjectTypeUse(4u, 2u);
+	GameObjectTypeUse(4u, 7u);
+	GameObjectTypeUse(4u, 8u);
+	GameObjectTypeUse(4u, 9u);
+	GameObjectTypeUse(4u, 0x49u);
+	GameObjectTypeUse(4u, 0x4Au);
+	GameObjectTypeUse(4u, 0x4Bu);
+	GameObjectTypeUse(4u, 0x4Cu);
+	GameObjectTypeUse(4u, 0x4Du);
+	GameObjectTypeUse(4u, 0x4Eu);
+	GameObjectTypeUse(4u, 0x4Fu);
+	GameObjectTypeUse(4u, 0x50u);
+	GameObjectTypeUse(4u, 0x51u);
+	GameObjectTypeUse(4u, 0x53u);
+	GameObjectTypeUse(4u, 0x57u);
+	return vcObjectListCreate(BuildingExplosionSounds_VA, 4u, BuildingExplosionWavText_VA, 0x44160000u, 0x453B8000u);
 }
 
 /* The Building type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t Building_Shutdown(void)
 {
-	uint32_t eax = 0, family = 0, ignored = 0, ignored_2 = 0, list = 0, type = 0;
+	uint32_t ignored = 0, ignored_2 = 0;
 
-	type = 0u;
-	family = 4u;
 	BuildingModelCount = 0u;
-	GameObjectTypeRelease(family, type, &ignored, &ignored_2);
-	type = 1u;
-	family = 4u;
-	GameObjectTypeRelease(family, type, &ignored, &ignored_2);
-	type = 2u;
-	family = 4u;
-	GameObjectTypeRelease(family, type, &ignored, &ignored_2);
-	type = 7u;
-	family = 4u;
-	GameObjectTypeRelease(family, type, &ignored, &ignored_2);
-	type = 8u;
-	family = 4u;
-	GameObjectTypeRelease(family, type, &ignored, &ignored_2);
-	type = 9u;
-	family = 4u;
-	GameObjectTypeRelease(family, type, &ignored, &ignored_2);
-	type = 0x49u;
-	family = 4u;
-	GameObjectTypeRelease(family, type, &ignored, &ignored_2);
-	type = 0x4Au;
-	family = 4u;
-	GameObjectTypeRelease(family, type, &ignored, &ignored_2);
-	type = 0x4Bu;
-	family = 4u;
-	GameObjectTypeRelease(family, type, &ignored, &ignored_2);
-	type = 0x4Cu;
-	family = 4u;
-	GameObjectTypeRelease(family, type, &ignored, &ignored_2);
-	type = 0x4Du;
-	family = 4u;
-	GameObjectTypeRelease(family, type, &ignored, &ignored_2);
-	type = 0x4Eu;
-	family = 4u;
-	GameObjectTypeRelease(family, type, &ignored, &ignored_2);
-	type = 0x4Fu;
-	family = 4u;
-	GameObjectTypeRelease(family, type, &ignored, &ignored_2);
-	type = 0x50u;
-	family = 4u;
-	GameObjectTypeRelease(family, type, &ignored, &ignored_2);
-	type = 0x51u;
-	family = 4u;
-	GameObjectTypeRelease(family, type, &ignored, &ignored_2);
-	type = 0x53u;
-	family = 4u;
-	GameObjectTypeRelease(family, type, &ignored, &ignored_2);
-	type = 0x57u;
-	family = 4u;
-	GameObjectTypeRelease(family, type, &ignored, &ignored_2);
-	list = BuildingExplosionSounds_VA;
-	eax = vcObjectListRelease(list);
-	return eax;
+	GameObjectTypeRelease(4u, 0u, &ignored, &ignored_2);
+	GameObjectTypeRelease(4u, 1u, &ignored, &ignored_2);
+	GameObjectTypeRelease(4u, 2u, &ignored, &ignored_2);
+	GameObjectTypeRelease(4u, 7u, &ignored, &ignored_2);
+	GameObjectTypeRelease(4u, 8u, &ignored, &ignored_2);
+	GameObjectTypeRelease(4u, 9u, &ignored, &ignored_2);
+	GameObjectTypeRelease(4u, 0x49u, &ignored, &ignored_2);
+	GameObjectTypeRelease(4u, 0x4Au, &ignored, &ignored_2);
+	GameObjectTypeRelease(4u, 0x4Bu, &ignored, &ignored_2);
+	GameObjectTypeRelease(4u, 0x4Cu, &ignored, &ignored_2);
+	GameObjectTypeRelease(4u, 0x4Du, &ignored, &ignored_2);
+	GameObjectTypeRelease(4u, 0x4Eu, &ignored, &ignored_2);
+	GameObjectTypeRelease(4u, 0x4Fu, &ignored, &ignored_2);
+	GameObjectTypeRelease(4u, 0x50u, &ignored, &ignored_2);
+	GameObjectTypeRelease(4u, 0x51u, &ignored, &ignored_2);
+	GameObjectTypeRelease(4u, 0x53u, &ignored, &ignored_2);
+	GameObjectTypeRelease(4u, 0x57u, &ignored, &ignored_2);
+	return vcObjectListRelease(BuildingExplosionSounds_VA);
 }
 
 /* Frees the global building type table at 0x227664 with crt_free. */
 uint32_t BuildingTypeTableFree(uint32_t edx)
 {
-	uint32_t ignored = 0, ignored_2 = 0, ptr = 0;
 	uint32_t stack = 0;
 
 	stack = BuildingTypes;
-	ptr = stack;
 	g_edx = edx;
-	x86_call(crt_free, 0x00107E4Bu, 1, ptr);
-	ignored = g_eax;
-	ignored_2 = g_ecx;
+	x86_call(crt_free, 0x00107E4Bu, 1, stack);
 	edx = g_edx;
 	return edx;
 }
@@ -1579,16 +1135,13 @@ uint32_t BuildingTypeTableFree(uint32_t edx)
    has it set. */
 void BuildingSetMarkerHidden(uint32_t building_handle, uint32_t hidden)
 {
-	uint32_t building = 0, child = 0, eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t building = 0, child = 0, eax = 0, esi = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_hidden = 0;
 
 	saved_hidden = hidden;
 	eax = building_handle;
 	if (eax != GameObjectLastHandle)
-	{
-		handle = eax;
-		GameObjectFromHandle(handle, &building, &ignored, &ignored_2);
-	}
+		GameObjectFromHandle(eax, &building, &ignored, &ignored_2);
 	else
 		building = GameObjectLastObject;
 	esi = saved_hidden;
@@ -1597,10 +1150,7 @@ void BuildingSetMarkerHidden(uint32_t building_handle, uint32_t hidden)
 	if (child == 0u)
 		return;
 	if (child != GameObjectLastHandle)
-	{
-		handle = child;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-	}
+		GameObjectFromHandle(child, &eax, &ignored, &ignored_2);
 	else
 		eax = GameObjectLastObject;
 	if (eax != 0u)
@@ -1612,13 +1162,12 @@ void BuildingSetMarkerHidden(uint32_t building_handle, uint32_t hidden)
    MultiSubObjectUpdateBounds and sets +0x54 to 1 and +0x34 to -1.0f. */
 void BuildingInitNodeTransforms(uint32_t building_handle)
 {
-	uint32_t building = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, kept_group = 0, kept_scene_group = 0, matrix = 0, position = 0, scene = 0, scene_2 = 0;
+	uint32_t building = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, kept_group = 0, kept_scene_group = 0, scene = 0, scene_2 = 0;
 
 	g_esp = g_esp - 0x30u;
 	if (building_handle != GameObjectLastHandle)
 	{
-		handle = building_handle;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(building_handle, &eax, &ignored, &ignored_2);
 		building = eax;
 	}
 	else
@@ -1681,24 +1230,17 @@ void BuildingInitNodeTransforms(uint32_t building_handle)
 			esi++;
 		} while ((int32_t)esi < (int32_t)MEM32(ebp));
 	}
-	position = g_esp;
-	matrix = g_esp + 0xCu;
 	kept_group = Building_kept_group(building);
 	esi = 1u;
 	scene = Building_scene(building);
 	Building_destroy_done(building) = 1u;
-	ObjectGetBoneTransform(scene, kept_group, matrix, position);
-	position = g_esp;
-	matrix = g_esp + 0xCu;
+	ObjectGetBoneTransform(scene, kept_group, g_esp + 0xCu, g_esp);
 	MEMF(g_esp + 4u) = (float)x87_round(FLOAT_AT(g_esp + 4u) + 1e+03);
-	kept_group = Building_kept_group(building);
-	scene = Building_scene(building);
-	ObjectSetBoneTransform(scene, kept_group, matrix, position);
+	ObjectSetBoneTransform(Building_scene(building), Building_kept_group(building), g_esp + 0xCu, g_esp);
 	kept_scene_group = Building_kept_scene_group(building);
 	if (kept_scene_group != 0u)
 		vcMultiSubGroup_flags(kept_scene_group) &= ~0x14u;
-	scene = Building_scene(building);
-	MultiSubObjectUpdateBounds(scene);
+	MultiSubObjectUpdateBounds(Building_scene(building));
 	Building_destroyed(building) = esi;
 	Building_hit_points_BITS(building) = 0xBF800000u;
 	g_esp = g_esp + 0x30u;
@@ -1708,13 +1250,10 @@ void BuildingInitNodeTransforms(uint32_t building_handle)
    by +0x48, then sets +0x488 to 1. */
 void BuildingClearNodeFlags(uint32_t eax)
 {
-	uint32_t building = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, scene = 0;
+	uint32_t building = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, scene = 0;
 
 	if (eax != GameObjectLastHandle)
-	{
-		handle = eax;
-		GameObjectFromHandle(handle, &building, &ignored, &ignored_2);
-	}
+		GameObjectFromHandle(eax, &building, &ignored, &ignored_2);
 	else
 		building = GameObjectLastObject;
 	edx = Building_type_index(building) * 0x1AC4u + BuildingTypes;
@@ -1760,7 +1299,7 @@ void BuildingClearNodeFlags(uint32_t eax)
 void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
 {
 	uint8_t mask = 0;
-	uint32_t a = 0, b = 0, box = 0, building_2 = 0, building_3 = 0, count = 0, direction = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, family = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, matrix_3 = 0, matrix_4 = 0, node = 0, out = 0, parent = 0, player = 0, point = 0, point_2 = 0, position = 0, position_2 = 0, position_3 = 0, rotation = 0, scale = 0, scene = 0, scene_2 = 0, speaker = 0, speaker_handle = 0, start_data = 0, start_data_size = 0, stat_index = 0, sum = 0, type = 0, type_2 = 0, vector = 0;
+	uint32_t building_2 = 0, building_3 = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, scene = 0;
 	uint32_t stack_F8 = 0, stack_FC = 0, stack = 0, stack_104 = 0, stack_118 = 0, stack_11C = 0, stack_120 = 0, stack_124 = 0, stack_128 = 0, stack_12C = 0, stack_130 = 0, saved_data = 0, saved_building = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t17 = 0, t18 = 0, t19 = 0;
 	double f0 = 0, f1 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0;
@@ -1819,34 +1358,27 @@ void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
 		{
 			if (eax_2 != GameObjectLastHandle)
 			{
-				handle = eax_2;
-				GameObjectFromHandle(handle, &player, &ignored_2, &ignored);
+				GameObjectFromHandle(eax_2, &player, &ignored_2, &ignored);
 				ecx = saved_data;
 			}
 			else
 				player = GameObjectLastObject;
 			if (MEM32(ecx + 4u) == Player_entity(player))
 			{
-				count = 1u;
-				sum = 0u;
-				stat_index = 3u;
-				StatsAccumulateValue(stat_index, sum, count);
+				StatsAccumulateValue(3u, 0u, 1u);
 				ecx = saved_data;
 			}
 		}
 		eax_2 = MEM32(ecx + 4u);
 		if (eax_2 != GameObjectLastHandle)
 		{
-			handle = eax_2;
-			GameObjectFromHandle(handle, &eax_2, &ignored_2, &ignored);
+			GameObjectFromHandle(eax_2, &eax_2, &ignored_2, &ignored);
 			ecx = saved_data;
 		}
 		else
 			eax_2 = GameObjectLastObject;
 		mask = 0x40u;
-		speaker = eax_2;
-		speaker_handle = MEM32(ecx + 4u);
-		ChatterPlayRandomLine(speaker_handle, speaker, mask);
+		ChatterPlayRandomLine(MEM32(ecx + 4u), eax_2, mask);
 	}
 	eax_2 = MEM32(ebp);
 	edx = esi + 0x44u;
@@ -1890,27 +1422,13 @@ void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
 		g_esp = g_esp + 0xF4u;
 		return;
 	}
-	position = g_esp + 0x30u;
 	MEM32(g_esp + 0x74u) = (eax_2 << 5) + building_2 + 0x70u;
-	rotation = g_esp + 0xD0u;
-	scene_2 = Building_scene(building_2);
-	x86_call(vcSceneObjectGetTransform_entry, 0x001083BAu, 3, scene_2, rotation, position);
-	ignored_3 = g_eax;
-	ignored_2 = g_ecx;
+	vcSceneObjectGetTransform(Building_scene(building_2), g_esp + 0xD0u, g_esp + 0x30u);
 	esi = esi << 7;
-	b = MEM32(ebp + 0x14u) + esi + 0x70u;
-	a = g_esp + 0x30u;
-	out = g_esp + 0x30u;
-	VectorAdd(out, a, b);
+	VectorAdd(g_esp + 0x30u, g_esp + 0x30u, MEM32(ebp + 0x14u) + esi + 0x70u);
 	x86_rep_stos32(g_esp + 0x7Cu, 0u, 0x15u);
-	b = g_esp + 0x30u;
-	a = ebp + 0x1840u;
-	out = g_esp + 0xB0u;
-	VectorAdd(out, a, b);
-	b = g_esp + 0x30u;
-	a = ebp + 0x184Cu;
-	out = g_esp + 0xBCu;
-	VectorAdd(out, a, b);
+	VectorAdd(g_esp + 0xB0u, ebp + 0x1840u, g_esp + 0x30u);
+	VectorAdd(g_esp + 0xBCu, ebp + 0x184Cu, g_esp + 0x30u);
 	MEM32(g_esp + 0xCCu) = 0xFFFFFFFFu;
 	edi = 0u;
 	MEM32(g_esp + 0xC8u) = 0u;
@@ -1930,11 +1448,7 @@ void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
 		stack_118 = 0x54u;
 		stack_11C = g_esp + 0x7Cu;
 		stack_120 = 7u;
-		family = 4u;
-		type_2 = stack_120;
-		start_data = stack_11C;
-		start_data_size = stack_118;
-		GameObjectCreate(family, type_2, start_data, start_data_size, &ignored_3, &ignored_2, &ignored);
+		GameObjectCreate(4u, stack_120, stack_11C, stack_118, &ignored_3, &ignored_2, &ignored);
 	}
 	else
 	{
@@ -1945,22 +1459,14 @@ void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
 			stack_118 = 0x54u;
 			stack_11C = g_esp + 0x7Cu;
 			stack_120 = 8u;
-			family = 4u;
-			type_2 = stack_120;
-			start_data = stack_11C;
-			start_data_size = stack_118;
-			GameObjectCreate(family, type_2, start_data, start_data_size, &ignored_3, &ignored_2, &ignored);
+			GameObjectCreate(4u, stack_120, stack_11C, stack_118, &ignored_3, &ignored_2, &ignored);
 		}
 		else if (eax_2 == 1u)
 		{
 			stack_118 = 0x54u;
 			stack_11C = g_esp + 0x7Cu;
 			stack_120 = 9u;
-			family = 4u;
-			type_2 = stack_120;
-			start_data = stack_11C;
-			start_data_size = stack_118;
-			GameObjectCreate(family, type_2, start_data, start_data_size, &ignored_3, &ignored_2, &ignored);
+			GameObjectCreate(4u, stack_120, stack_11C, stack_118, &ignored_3, &ignored_2, &ignored);
 		}
 	}
 	eax_2 = stack + 8u;
@@ -1972,24 +1478,11 @@ void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
 		eax_2 = GameObjectFamilies(4);
 		if ((int32_t)(MEM32(MEM32(eax_2 + 0x148u) + 0x34u) + MEM32(MEM32(eax_2 + 0x144u) + 0x34u) + MEM32(MEM32(eax_2 + 0x140u) + 0x34u)) > 8)
 			break;
-		matrix_2 = MEM32(ebp + 0x14u) + esi + 0x40u;
-		point_2 = stack + 0x60u;
-		out = g_esp + 0x20u;
-		MatrixTransformPoint(out, point_2, matrix_2);
-		position_2 = building_2;
-		point = g_esp + 0x20u;
+		MatrixTransformPoint(g_esp + 0x20u, stack + 0x60u, MEM32(ebp + 0x14u) + esi + 0x40u);
 		edi = building_2 + 0xCu;
-		rotation = edi;
-		out = g_esp;
-		x86_call(vcTransformPoint_entry, 0x00108559u, 4, out, rotation, point, position_2);
-		ignored = g_edx;
-		vector = stack;
-		matrix_3 = edi;
-		out = g_esp + 0xCu;
-		Matrix3x3MultiplyVector(out, matrix_3, vector);
-		direction = g_esp + 0xCu;
-		matrix = g_esp + 0x50u;
-		OrthonormalBasisBuildFromDirection(matrix, direction, &ignored_3, &ignored_2, &ebp);
+		vcTransformPoint(g_esp, edi, g_esp + 0x20u, building_2);
+		Matrix3x3MultiplyVector(g_esp + 0xCu, edi, stack);
+		OrthonormalBasisBuildFromDirection(g_esp + 0x50u, g_esp + 0xCu, &ignored_3, &ignored_2, &ebp);
 		t3 = (int8_t)Building_variants(building_2)[2];
 		eax_2 = t3 - 1u;
 		if (t3 == 1u)
@@ -2001,14 +1494,7 @@ void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
 			stack_128 = 0xFFFFFFFFu;
 			stack_12C = 0u;
 			stack_130 = 0x4Cu;
-			type = stack_130;
-			parent = stack_12C;
-			node = stack_128;
-			scale = stack_124;
-			position_3 = stack_120;
-			matrix_4 = stack_11C;
-			box = stack_118;
-			EffectCreateInstance(type, parent, node, scale, position_3, matrix_4, box, &ignored_3, &ignored_2);
+			EffectCreateInstance(stack_130, stack_12C, stack_128, stack_124, stack_120, stack_11C, stack_118, &ignored_3, &ignored_2);
 		}
 		else
 		{
@@ -2023,14 +1509,7 @@ void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
 				stack_128 = 0xFFFFFFFFu;
 				stack_12C = 0u;
 				stack_130 = 0x4Du;
-				type = stack_130;
-				parent = stack_12C;
-				node = stack_128;
-				scale = stack_124;
-				position_3 = stack_120;
-				matrix_4 = stack_11C;
-				box = stack_118;
-				EffectCreateInstance(type, parent, node, scale, position_3, matrix_4, box, &ignored_3, &ignored_2);
+				EffectCreateInstance(stack_130, stack_12C, stack_128, stack_124, stack_120, stack_11C, stack_118, &ignored_3, &ignored_2);
 			}
 			else if (eax_2 == 1u)
 			{
@@ -2041,14 +1520,7 @@ void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
 				stack_128 = 0xFFFFFFFFu;
 				stack_12C = 0u;
 				stack_130 = 0x4Eu;
-				type = stack_130;
-				parent = stack_12C;
-				node = stack_128;
-				scale = stack_124;
-				position_3 = stack_120;
-				matrix_4 = stack_11C;
-				box = stack_118;
-				EffectCreateInstance(type, parent, node, scale, position_3, matrix_4, box, &ignored_3, &ignored_2);
+				EffectCreateInstance(stack_130, stack_12C, stack_128, stack_124, stack_120, stack_11C, stack_118, &ignored_3, &ignored_2);
 			}
 		}
 		eax_2 = stack_104 + 1u;
@@ -2060,23 +1532,10 @@ void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
 	stack_104 = 4u;
 	do
 	{
-		matrix_2 = MEM32(ebp + 0x14u) + esi + 0x40u;
-		point_2 = edi + 0x90u;
-		out = g_esp + 0x20u;
-		MatrixTransformPoint(out, point_2, matrix_2);
-		position_2 = building_2;
-		point = g_esp + 0x20u;
-		rotation = stack;
-		out = g_esp;
-		x86_call(vcTransformPoint_entry, 0x00108634u, 4, out, rotation, point, position_2);
-		ignored = g_edx;
-		vector = edi;
-		matrix_3 = stack;
-		out = g_esp + 0xCu;
-		Matrix3x3MultiplyVector(out, matrix_3, vector);
-		direction = g_esp + 0xCu;
-		matrix = g_esp + 0x50u;
-		OrthonormalBasisBuildFromDirection(matrix, direction, &ignored_3, &ignored_2, &ebp);
+		MatrixTransformPoint(g_esp + 0x20u, edi + 0x90u, MEM32(ebp + 0x14u) + esi + 0x40u);
+		vcTransformPoint(g_esp, stack, g_esp + 0x20u, building_2);
+		Matrix3x3MultiplyVector(g_esp + 0xCu, stack, edi);
+		OrthonormalBasisBuildFromDirection(g_esp + 0x50u, g_esp + 0xCu, &ignored_3, &ignored_2, &ebp);
 		t5 = (int8_t)Building_variants(building_2)[3];
 		eax_2 = t5 - 1u;
 		if (t5 == 1u)
@@ -2088,14 +1547,7 @@ void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
 			stack_128 = 0xFFFFFFFFu;
 			stack_12C = 0u;
 			stack_130 = 0x4Fu;
-			type = stack_130;
-			parent = stack_12C;
-			node = stack_128;
-			scale = stack_124;
-			position_3 = stack_120;
-			matrix_4 = stack_11C;
-			box = stack_118;
-			EffectCreateInstance(type, parent, node, scale, position_3, matrix_4, box, &ignored_3, &ignored_2);
+			EffectCreateInstance(stack_130, stack_12C, stack_128, stack_124, stack_120, stack_11C, stack_118, &ignored_3, &ignored_2);
 		}
 		else
 		{
@@ -2110,14 +1562,7 @@ void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
 				stack_128 = 0xFFFFFFFFu;
 				stack_12C = 0u;
 				stack_130 = 0x50u;
-				type = stack_130;
-				parent = stack_12C;
-				node = stack_128;
-				scale = stack_124;
-				position_3 = stack_120;
-				matrix_4 = stack_11C;
-				box = stack_118;
-				EffectCreateInstance(type, parent, node, scale, position_3, matrix_4, box, &ignored_3, &ignored_2);
+				EffectCreateInstance(stack_130, stack_12C, stack_128, stack_124, stack_120, stack_11C, stack_118, &ignored_3, &ignored_2);
 			}
 			else if (eax_2 == 1u)
 			{
@@ -2128,14 +1573,7 @@ void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
 				stack_128 = 0xFFFFFFFFu;
 				stack_12C = 0u;
 				stack_130 = 0x51u;
-				type = stack_130;
-				parent = stack_12C;
-				node = stack_128;
-				scale = stack_124;
-				position_3 = stack_120;
-				matrix_4 = stack_11C;
-				box = stack_118;
-				EffectCreateInstance(type, parent, node, scale, position_3, matrix_4, box, &ignored_3, &ignored_2);
+				EffectCreateInstance(stack_130, stack_12C, stack_128, stack_124, stack_120, stack_11C, stack_118, &ignored_3, &ignored_2);
 			}
 		}
 		t7 = stack_104;
@@ -2188,9 +1626,7 @@ void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
 			MEMF(eax_2) = (float)x87_round(t13 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
 			MEMF(eax_2 + 4u) = (float)f1;
 			MEMF(eax_2 + 8u) = (float)t16;
-			direction = g_esp;
-			matrix = g_esp + 0x50u;
-			OrthonormalBasisBuildFromDirection(matrix, direction, &ignored_3, &ignored_2, &ebp);
+			OrthonormalBasisBuildFromDirection(g_esp + 0x50u, g_esp, &ignored_3, &ignored_2, &ebp);
 			t17 = (int8_t)MEM8(saved_building + 0x491u);
 			eax_2 = t17 - 1u;
 			if (t17 == 1u)
@@ -2202,14 +1638,7 @@ void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
 				stack_128 = 0xFFFFFFFFu;
 				stack_12C = 0u;
 				stack_130 = 0x49u;
-				type = stack_130;
-				parent = stack_12C;
-				node = stack_128;
-				scale = stack_124;
-				position_3 = stack_120;
-				matrix_4 = stack_11C;
-				box = stack_118;
-				EffectCreateInstance(type, parent, node, scale, position_3, matrix_4, box, &ignored_3, &ignored_2);
+				EffectCreateInstance(stack_130, stack_12C, stack_128, stack_124, stack_120, stack_11C, stack_118, &ignored_3, &ignored_2);
 			}
 			else
 			{
@@ -2224,14 +1653,7 @@ void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
 					stack_128 = 0xFFFFFFFFu;
 					stack_12C = 0u;
 					stack_130 = 0x4Au;
-					type = stack_130;
-					parent = stack_12C;
-					node = stack_128;
-					scale = stack_124;
-					position_3 = stack_120;
-					matrix_4 = stack_11C;
-					box = stack_118;
-					EffectCreateInstance(type, parent, node, scale, position_3, matrix_4, box, &ignored_3, &ignored_2);
+					EffectCreateInstance(stack_130, stack_12C, stack_128, stack_124, stack_120, stack_11C, stack_118, &ignored_3, &ignored_2);
 				}
 				else if (eax_2 == 1u)
 				{
@@ -2242,14 +1664,7 @@ void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
 					stack_128 = 0xFFFFFFFFu;
 					stack_12C = 0u;
 					stack_130 = 0x4Bu;
-					type = stack_130;
-					parent = stack_12C;
-					node = stack_128;
-					scale = stack_124;
-					position_3 = stack_120;
-					matrix_4 = stack_11C;
-					box = stack_118;
-					EffectCreateInstance(type, parent, node, scale, position_3, matrix_4, box, &ignored_3, &ignored_2);
+					EffectCreateInstance(stack_130, stack_12C, stack_128, stack_124, stack_120, stack_11C, stack_118, &ignored_3, &ignored_2);
 				}
 			}
 			t19 = stack_F8;
@@ -2282,16 +1697,11 @@ void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
 	esi = saved_data;
 	eax_2 = MEM32(esi + 4u);
 	if (eax_2 != GameObjectLastHandle)
-	{
-		handle = eax_2;
-		GameObjectFromHandle(handle, &eax_2, &ignored_2, &ignored);
-	}
+		GameObjectFromHandle(eax_2, &eax_2, &ignored_2, &ignored);
 	else
 		eax_2 = GameObjectLastObject;
 	mask = 8u;
-	speaker = eax_2;
-	speaker_handle = MEM32(esi + 4u);
-	ChatterPlayRandomLine(speaker_handle, speaker, mask);
+	ChatterPlayRandomLine(MEM32(esi + 4u), eax_2, mask);
 	g_esp = g_esp + 0xF4u;
 }
 
@@ -2299,7 +1709,7 @@ void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
    and clears the field. */
 void BuildingDestroyChildObject(uint32_t building)
 {
-	uint32_t building_2 = 0, child = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, scene = 0;
+	uint32_t building_2 = 0, child = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, scene = 0;
 
 	scene = Building_scene(building);
 	if (scene == 0u)
@@ -2308,8 +1718,7 @@ void BuildingDestroyChildObject(uint32_t building)
 		child = Building_child(building_2);
 		if (child != 0u)
 		{
-			handle = child;
-			GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
+			GameObjectDestroy(child, &ignored, &ignored_2, &ignored_3);
 			Building_child(building_2) = 0u;
 		}
 		return;
@@ -2359,8 +1768,7 @@ void BuildingDestroyChildObject(uint32_t building)
 		child = Building_child(building_2);
 		if (child != 0u)
 		{
-			handle = child;
-			GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
+			GameObjectDestroy(child, &ignored, &ignored_2, &ignored_3);
 			Building_child(building_2) = 0u;
 		}
 		return;
@@ -2384,8 +1792,7 @@ void BuildingDestroyChildObject(uint32_t building)
 	child = Building_child(building_2);
 	if (child != 0u)
 	{
-		handle = child;
-		GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
+		GameObjectDestroy(child, &ignored, &ignored_2, &ignored_3);
 		Building_child(building_2) = 0u;
 	}
 }
@@ -2396,7 +1803,7 @@ void BuildingDestroyChildObject(uint32_t building)
    ObjectSetBoneTransform, and finally calls MultiSubObjectUpdateBounds. */
 uint32_t ModelUpdateSubObjectTransforms(uint32_t building, uint32_t time)
 {
-	uint32_t a = 0, b = 0, building_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, heading = 0, ignored = 0, ignored_2 = 0, kept_group = 0, matrix = 0, matrix_2 = 0, node = 0, out = 0, pitch = 0, position = 0, position_2 = 0, roll = 0, rotation = 0, scene = 0;
+	uint32_t building_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
 	double f0 = 0, f0_2 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0;
 
 	building_2 = building;
@@ -2425,16 +1832,8 @@ uint32_t ModelUpdateSubObjectTransforms(uint32_t building, uint32_t time)
 		MEMF(eax) = (float)t2;
 		MEMF(eax + 4u) = (float)t3;
 	}
-	position = g_esp + 0x28u;
-	rotation = g_esp + 0x40u;
-	scene = Building_scene(building_2);
-	x86_call(vcSceneObjectGetTransform_entry, 0x00108B54u, 3, scene, rotation, position);
-	ignored = g_eax;
-	ignored_2 = g_ecx;
-	position = g_esp + 0x1Cu;
-	matrix_2 = building_2 + 0xCu;
-	scene = Building_scene(building_2);
-	SceneObjectSetTransform(scene, matrix_2, position);
+	vcSceneObjectGetTransform(Building_scene(building_2), g_esp + 0x40u, g_esp + 0x28u);
+	SceneObjectSetTransform(Building_scene(building_2), building_2 + 0xCu, g_esp + 0x1Cu);
 	if ((int32_t)MEM32(edi + 0x40u) > 0)
 	{
 		esi = building_2 + 0x68u;
@@ -2444,32 +1843,13 @@ uint32_t ModelUpdateSubObjectTransforms(uint32_t building, uint32_t time)
 		{
 			edx = (uint32_t)(int8_t)MEM8(esi) << 5;
 			edi = edx + building_2 + 0x70u;
-			roll = MEM32(edx + building_2 + 0x80u);
 			ebx = edi + 8u;
-			pitch = MEM32(edx + building_2 + 0x7Cu);
-			heading = MEM32(edi + 8u);
-			out = g_esp + 0x64u;
-			MatrixSetEulerAngles(out, heading, pitch, roll);
+			MatrixSetEulerAngles(g_esp + 0x64u, MEM32(edi + 8u), MEM32(edx + building_2 + 0x7Cu), MEM32(edx + building_2 + 0x80u));
 			eax = MEM32(g_esp);
-			roll = MEM32(eax + 4u);
-			pitch = MEM32(eax);
-			heading = MEM32(eax - 4u);
-			out = g_esp + 0x88u;
-			MatrixSetEulerAngles(out, heading, pitch, roll);
-			b = g_esp + 0x64u;
-			a = g_esp + 0x88u;
-			out = g_esp + 0x40u;
-			Matrix3x3Multiply(out, a, b);
-			position_2 = g_esp + 0x34u;
-			matrix = g_esp + 0xACu;
-			node = (int8_t)MEM8(esi);
-			scene = Building_scene(building_2);
-			ObjectGetBoneTransform(scene, node, matrix, position_2);
-			position_2 = g_esp + 0x34u;
-			matrix = g_esp + 0x40u;
-			node = (int8_t)MEM8(esi);
-			scene = Building_scene(building_2);
-			ObjectSetBoneTransform(scene, node, matrix, position_2);
+			MatrixSetEulerAngles(g_esp + 0x88u, MEM32(eax - 4u), MEM32(eax), MEM32(eax + 4u));
+			Matrix3x3Multiply(g_esp + 0x40u, g_esp + 0x88u, g_esp + 0x64u);
+			ObjectGetBoneTransform(Building_scene(building_2), (int8_t)MEM8(esi), g_esp + 0xACu, g_esp + 0x34u);
+			ObjectSetBoneTransform(Building_scene(building_2), (int8_t)MEM8(esi), g_esp + 0x40u, g_esp + 0x34u);
 			MEM32(g_esp + 0x18u) = edi + 0x14u;
 			MEM32(g_esp + 0x10u) = ebx;
 			MEM32(g_esp + 0x14u) = ebx;
@@ -2503,18 +1883,9 @@ uint32_t ModelUpdateSubObjectTransforms(uint32_t building, uint32_t time)
 		MEMF(eax) = (float)t8;
 		MEMF(eax + 4u) = (float)t9;
 	}
-	position_2 = g_esp + 0x28u;
-	matrix = g_esp + 0x40u;
-	kept_group = Building_kept_group(building_2);
-	scene = Building_scene(building_2);
-	ObjectGetBoneTransform(scene, kept_group, matrix, position_2);
-	position_2 = g_esp + 0x1Cu;
-	matrix = g_esp + 0x40u;
-	kept_group = Building_kept_group(building_2);
-	scene = Building_scene(building_2);
-	ObjectSetBoneTransform(scene, kept_group, matrix, position_2);
-	scene = Building_scene(building_2);
-	eax = MultiSubObjectUpdateBounds(scene);
+	ObjectGetBoneTransform(Building_scene(building_2), Building_kept_group(building_2), g_esp + 0x40u, g_esp + 0x28u);
+	ObjectSetBoneTransform(Building_scene(building_2), Building_kept_group(building_2), g_esp + 0x40u, g_esp + 0x1Cu);
+	eax = MultiSubObjectUpdateBounds(Building_scene(building_2));
 	g_esp = g_esp + 0xD0u;
 	return eax;
 }
@@ -2523,7 +1894,7 @@ uint32_t ModelUpdateSubObjectTransforms(uint32_t building, uint32_t time)
    GameObjects, and calling OrthonormalBasisBuildFromDirection and EffectCreateInstance with effect IDs. */
 void BuildingStateMachineInitialize(uint32_t ebp, uint32_t entry, uint32_t building, uint32_t time)
 {
-	uint32_t box = 0, box_max = 0, box_min = 0, building_2 = 0, building_3 = 0, building_4 = 0, count = 0, direction = 0, eax = 0, ebp_2 = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, family = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kept_scene_group = 0, matrix = 0, matrix_2 = 0, node = 0, parent = 0, position = 0, scale = 0, scene = 0, start_data = 0, start_data_size = 0, type = 0, type_2 = 0;
+	uint32_t building_2 = 0, building_3 = 0, building_4 = 0, eax = 0, ebp_2 = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kept_scene_group = 0, scene = 0;
 	uint32_t stack_B0 = 0, stack_B4 = 0, stack_C8 = 0, stack_CC = 0, stack_D0 = 0, stack_E4 = 0, stack_E8 = 0, stack_EC = 0, saved_time = 0, saved_building = 0, saved_entry = 0;
 	uint32_t t3 = 0, t4 = 0, t5 = 0, t6 = 0, t12 = 0, t13 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0;
@@ -2580,19 +1951,12 @@ void BuildingStateMachineInitialize(uint32_t ebp, uint32_t entry, uint32_t build
 		ebp = 0xFFFFFF98u - building_2;
 		do
 		{
-			g_ecx = ecx;
-			x86_call(vcRandomSpread_entry, 0x00108E35u, 0);
-			ecx = g_ecx;
-			f0 = x87_pop();
+			f0 = vcRandomSpread();
 			MEMF(((uint32_t)(int8_t)MEM8(edi) << 5) + building_2 + 0x84u) = (float)x87_round(f0 * 0.25);
-			x86_call(vcRandomSpread_entry, 0x00108E4Du, 0);
-			ecx = g_ecx;
-			f0 = x87_pop();
+			f0 = vcRandomSpread();
 			ecx = (uint32_t)(int8_t)MEM8(edi) << 5;
 			MEMF(ecx + building_2 + 0x88u) = (float)x87_round(f0 * 0.15f);
-			x86_call(vcRandomSpread_entry, 0x00108E65u, 0);
-			ecx = g_ecx;
-			f0 = x87_pop();
+			f0 = vcRandomSpread();
 			MEMF(((uint32_t)(int8_t)MEM8(edi) << 5) + building_2 + 0x8Cu) = (float)x87_round(f0 * 0.25);
 			MEM32(((uint32_t)(int8_t)MEM8(edi) << 5) + building_2 + 0x78u) = 0u;
 			MEM32(((uint32_t)(int8_t)MEM8(edi) << 5) + building_2 + 0x7Cu) = 0u;
@@ -2631,12 +1995,10 @@ void BuildingStateMachineInitialize(uint32_t ebp, uint32_t entry, uint32_t build
 	ecx = Building_rotation_BITS(building_2)[7];
 	MEM32(g_esp) = Building_rotation_BITS(building_2)[1];
 	MEM32(g_esp + 4u) = eax;
-	direction = g_esp;
-	matrix = g_esp + 0x64u;
 	MEM32(g_esp + 0xA4u) = 0u;
 	MEM32(g_esp + 0xA8u) = 0xFFFFFFFFu;
 	MEM32(g_esp + 8u) = ecx;
-	OrthonormalBasisBuildFromDirection(matrix, direction, &ignored, &ignored_2, &ebp);
+	OrthonormalBasisBuildFromDirection(g_esp + 0x64u, g_esp, &ignored, &ignored_2, &ebp);
 	t3 = (int8_t)Building_variants(building_2)[0];
 	eax = t3 - 1u;
 	if (t3 == 1u)
@@ -2644,11 +2006,7 @@ void BuildingStateMachineInitialize(uint32_t ebp, uint32_t entry, uint32_t build
 		stack_C8 = 0x54u;
 		stack_CC = g_esp + 0x58u;
 		stack_D0 = 7u;
-		family = 4u;
-		type = stack_D0;
-		start_data = stack_CC;
-		start_data_size = stack_C8;
-		GameObjectCreate(family, type, start_data, start_data_size, &ignored, &ignored_2, &ignored_3);
+		GameObjectCreate(4u, stack_D0, stack_CC, stack_C8, &ignored, &ignored_2, &ignored_3);
 	}
 	else
 	{
@@ -2659,22 +2017,14 @@ void BuildingStateMachineInitialize(uint32_t ebp, uint32_t entry, uint32_t build
 			stack_C8 = 0x54u;
 			stack_CC = g_esp + 0x58u;
 			stack_D0 = 8u;
-			family = 4u;
-			type = stack_D0;
-			start_data = stack_CC;
-			start_data_size = stack_C8;
-			GameObjectCreate(family, type, start_data, start_data_size, &ignored, &ignored_2, &ignored_3);
+			GameObjectCreate(4u, stack_D0, stack_CC, stack_C8, &ignored, &ignored_2, &ignored_3);
 		}
 		else if (eax == 1u)
 		{
 			stack_C8 = 0x54u;
 			stack_CC = g_esp + 0x58u;
 			stack_D0 = 9u;
-			family = 4u;
-			type = stack_D0;
-			start_data = stack_CC;
-			start_data_size = stack_C8;
-			GameObjectCreate(family, type, start_data, start_data_size, &ignored, &ignored_2, &ignored_3);
+			GameObjectCreate(4u, stack_D0, stack_CC, stack_C8, &ignored, &ignored_2, &ignored_3);
 		}
 	}
 	t5 = (int8_t)Building_variants(building_2)[3];
@@ -2684,10 +2034,7 @@ void BuildingStateMachineInitialize(uint32_t ebp, uint32_t entry, uint32_t build
 		stack_C8 = 3u;
 		stack_CC = g_esp + 0x98u;
 		stack_D0 = g_esp + 0x8Cu;
-		box_min = stack_D0;
-		box_max = stack_CC;
-		count = stack_C8;
-		BuildingCreateBlasts(box_min, box_max, count);
+		BuildingCreateBlasts(stack_D0, stack_CC, stack_C8);
 	}
 	else
 	{
@@ -2698,20 +2045,14 @@ void BuildingStateMachineInitialize(uint32_t ebp, uint32_t entry, uint32_t build
 			stack_C8 = 6u;
 			stack_CC = g_esp + 0x98u;
 			stack_D0 = g_esp + 0x8Cu;
-			box_min = stack_D0;
-			box_max = stack_CC;
-			count = stack_C8;
-			BuildingCreateBlasts(box_min, box_max, count);
+			BuildingCreateBlasts(stack_D0, stack_CC, stack_C8);
 		}
 		else if (eax == 1u)
 		{
 			stack_C8 = 9u;
 			stack_CC = g_esp + 0x98u;
 			stack_D0 = g_esp + 0x8Cu;
-			box_min = stack_D0;
-			box_max = stack_CC;
-			count = stack_C8;
-			BuildingCreateBlasts(box_min, box_max, count);
+			BuildingCreateBlasts(stack_D0, stack_CC, stack_C8);
 		}
 	}
 	MEM32(g_esp + 0x30u) = g_esp + 0xCu;
@@ -2744,32 +2085,16 @@ void BuildingStateMachineInitialize(uint32_t ebp, uint32_t entry, uint32_t build
 		MEMF(eax) = (float)x87_round(t8 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t11;
-		direction = g_esp + 0x20u;
-		matrix = g_esp + 0x34u;
-		OrthonormalBasisBuildFromDirection(matrix, direction, &ignored, &ignored_2, &ebp_2);
+		OrthonormalBasisBuildFromDirection(g_esp + 0x34u, g_esp + 0x20u, &ignored, &ignored_2, &ebp_2);
 		t12 = (int8_t)Building_variants(building_2)[1];
 		eax = t12 - 1u;
 		if (t12 == 1u)
 		{
-			box = 0u;
-			matrix_2 = g_esp + 0x34u;
-			position = g_esp + 0xCu;
-			scale = 0u;
-			node = 0xFFFFFFFFu;
-			parent = 0u;
-			type_2 = 0x49u;
-			EffectCreateInstance(type_2, parent, node, scale, position, matrix_2, box, &ignored, &ignored_2);
+			EffectCreateInstance(0x49u, 0u, 0xFFFFFFFFu, 0u, g_esp + 0xCu, g_esp + 0x34u, 0u, &ignored, &ignored_2);
 			stack_E4 = 0u;
 			stack_E8 = g_esp + 0x34u;
 			stack_EC = g_esp + 0xCu;
-			scale = 0u;
-			node = 0xFFFFFFFFu;
-			parent = 0u;
-			type_2 = 0x53u;
-			position = stack_EC;
-			matrix_2 = stack_E8;
-			box = stack_E4;
-			EffectCreateInstance(type_2, parent, node, scale, position, matrix_2, box, &ignored, &ignored_2);
+			EffectCreateInstance(0x53u, 0u, 0xFFFFFFFFu, 0u, stack_EC, stack_E8, stack_E4, &ignored, &ignored_2);
 		}
 		else
 		{
@@ -2777,54 +2102,26 @@ void BuildingStateMachineInitialize(uint32_t ebp, uint32_t entry, uint32_t build
 			eax = t13 - 1u;
 			if (t13 == 1u)
 			{
-				box = 0u;
-				matrix_2 = g_esp + 0x34u;
-				position = g_esp + 0xCu;
-				scale = 0u;
-				node = 0xFFFFFFFFu;
-				parent = 0u;
-				type_2 = 0x4Au;
-				EffectCreateInstance(type_2, parent, node, scale, position, matrix_2, box, &ignored, &ignored_2);
+				EffectCreateInstance(0x4Au, 0u, 0xFFFFFFFFu, 0u, g_esp + 0xCu, g_esp + 0x34u, 0u, &ignored, &ignored_2);
 				stack_E4 = 0u;
 				stack_E8 = g_esp + 0x34u;
 				stack_EC = g_esp + 0xCu;
-				scale = 0u;
-				node = 0xFFFFFFFFu;
-				parent = 0u;
-				type_2 = 0x53u;
-				position = stack_EC;
-				matrix_2 = stack_E8;
-				box = stack_E4;
-				EffectCreateInstance(type_2, parent, node, scale, position, matrix_2, box, &ignored, &ignored_2);
+				EffectCreateInstance(0x53u, 0u, 0xFFFFFFFFu, 0u, stack_EC, stack_E8, stack_E4, &ignored, &ignored_2);
 			}
 			else if (eax == 1u)
 			{
-				box = 0u;
-				matrix_2 = g_esp + 0x34u;
-				position = g_esp + 0xCu;
-				scale = 0u;
-				node = 0xFFFFFFFFu;
-				parent = 0u;
-				type_2 = 0x4Bu;
-				EffectCreateInstance(type_2, parent, node, scale, position, matrix_2, box, &ignored, &ignored_2);
+				EffectCreateInstance(0x4Bu, 0u, 0xFFFFFFFFu, 0u, g_esp + 0xCu, g_esp + 0x34u, 0u, &ignored, &ignored_2);
 				stack_E4 = 0u;
 				stack_E8 = g_esp + 0x34u;
 				stack_EC = g_esp + 0xCu;
-				scale = 0u;
-				node = 0xFFFFFFFFu;
-				parent = 0u;
-				type_2 = 0x53u;
-				position = stack_EC;
-				matrix_2 = stack_E8;
-				box = stack_E4;
-				EffectCreateInstance(type_2, parent, node, scale, position, matrix_2, box, &ignored, &ignored_2);
+				EffectCreateInstance(0x53u, 0u, 0xFFFFFFFFu, 0u, stack_EC, stack_E8, stack_E4, &ignored, &ignored_2);
 			}
 		}
 		ebp_2 += 0xCu;
 	} while ((int32_t)ebp_2 < 0x30);
 	game_object_entry = saved_entry;
 	GameObjectEntry_timer(game_object_entry) = MEM32(MEM32(g_esp + 0x18u) + 0x40u) * 0x12Cu;
-	GameObjectEntry_update(game_object_entry) = 0x108A90u;
+	GameObjectEntry_update(game_object_entry) = ModelUpdateSubObjectTransforms_VA;
 	g_esp = g_esp + 0xACu;
 }
 
@@ -2835,7 +2132,7 @@ void BuildingStateMachineInitialize(uint32_t ebp, uint32_t entry, uint32_t build
    used. */
 void Building_SpawnModelNodeObjects(uint32_t entry, uint32_t building)
 {
-	uint32_t box_max = 0, box_min = 0, building_2 = 0, building_3 = 0, count = 0, eax = 0, ebx = 0, ecx = 0, esi = 0, scene = 0;
+	uint32_t building_2 = 0, building_3 = 0, eax = 0, ebx = 0, ecx = 0, esi = 0, scene = 0;
 	uint32_t stack = 0, stack_14 = 0, stack_20 = 0, stack_24 = 0, stack_28 = 0;
 	uint32_t t2 = 0, t3 = 0;
 	double f1 = 0, t1 = 0;
@@ -2911,10 +2208,7 @@ void Building_SpawnModelNodeObjects(uint32_t entry, uint32_t building)
 		stack_20 = 3u;
 		stack_24 = g_esp;
 		stack_28 = g_esp;
-		box_min = stack_28;
-		box_max = stack_24;
-		count = stack_20;
-		BuildingCreateBlasts(box_min, box_max, count);
+		BuildingCreateBlasts(stack_28, stack_24, stack_20);
 		GameObjectEntry_timer(entry) = 0xFA;
 		g_esp = g_esp + 0xCu;
 		return;
@@ -2926,10 +2220,7 @@ void Building_SpawnModelNodeObjects(uint32_t entry, uint32_t building)
 		stack_20 = 6u;
 		stack_24 = g_esp;
 		stack_28 = g_esp;
-		box_min = stack_28;
-		box_max = stack_24;
-		count = stack_20;
-		BuildingCreateBlasts(box_min, box_max, count);
+		BuildingCreateBlasts(stack_28, stack_24, stack_20);
 		GameObjectEntry_timer(entry) = 0xFA;
 		g_esp = g_esp + 0xCu;
 		return;
@@ -2943,10 +2234,7 @@ void Building_SpawnModelNodeObjects(uint32_t entry, uint32_t building)
 	stack_20 = 9u;
 	stack_24 = g_esp;
 	stack_28 = g_esp;
-	box_min = stack_28;
-	box_max = stack_24;
-	count = stack_20;
-	BuildingCreateBlasts(box_min, box_max, count);
+	BuildingCreateBlasts(stack_28, stack_24, stack_20);
 	GameObjectEntry_timer(entry) = 0xFA;
 	g_esp = g_esp + 0xCu;
 }
@@ -2957,7 +2245,7 @@ void Building_SpawnModelNodeObjects(uint32_t entry, uint32_t building)
 void BuildingLoadFinalize(uint32_t building_handle)
 {
 	uint8_t ecx_2 = 0;
-	uint32_t arg5 = 0, building = 0, building_handle_2 = 0, data = 0, data_size = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, position = 0, receiver = 0, rotation = 0, scene = 0, scene_2 = 0, sender = 0;
+	uint32_t building = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, scene = 0, scene_2 = 0;
 	uint32_t saved_building_handle = 0;
 
 	g_esp = g_esp - 0x40u;
@@ -2965,8 +2253,7 @@ void BuildingLoadFinalize(uint32_t building_handle)
 	ebx = building_handle;
 	if (ebx != GameObjectLastHandle)
 	{
-		handle = ebx;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(ebx, &eax, &ignored, &ignored_2);
 		building = eax;
 	}
 	else
@@ -3015,29 +2302,16 @@ void BuildingLoadFinalize(uint32_t building_handle)
 	{
 		if (Building_destroy_done(building) != 0u)
 		{
-			position = g_esp + 0x34u;
-			rotation = g_esp + 0x10u;
 			scene = Building_scene(building);
 			Building_destroy_done(building) = 0u;
-			x86_call(vcSceneObjectGetTransform_entry, 0x001094E7u, 3, scene, rotation, position);
-			ignored_3 = g_eax;
-			ignored = g_ecx;
-			data_size = 0x30u;
-			data = g_esp + 0x10u;
-			receiver = ebx;
+			vcSceneObjectGetTransform(scene, g_esp + 0x10u, g_esp + 0x34u);
 			MEMF(g_esp + 0x38u) = (float)x87_round(FLOAT_AT(g_esp + 0x38u) + 1e+03);
-			sender = ebx;
-			message_id = 0xF000u;
-			arg5 = 0u;
-			GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &esi);
+			GameObjectSendMessage(0xF000u, ebx, ebx, g_esp + 0x10u, 0x30u, 0u, &ignored_3, &ignored, &ignored_2, &esi);
 		}
 		if ((int32_t)MEM32(esi + 0x40u) <= 0)
 		{
 			if ((MEM8(Building_load_flags_VA(building)) & 2u) != 0u)
-			{
-				eax = ebx;
-				BuildingClearNodeFlags(eax);
-			}
+				BuildingClearNodeFlags(ebx);
 			g_esp = g_esp + 0x40u;
 			return;
 		}
@@ -3102,28 +2376,13 @@ void BuildingLoadFinalize(uint32_t building_handle)
 		} while ((int32_t)(eax + ebx) < (int32_t)MEM32(MEM32(g_esp + 0xCu) + 0x40u));
 		ebx = saved_building_handle;
 		if ((MEM8(Building_load_flags_VA(building)) & 2u) != 0u)
-		{
-			eax = ebx;
-			BuildingClearNodeFlags(eax);
-		}
+			BuildingClearNodeFlags(ebx);
 		g_esp = g_esp + 0x40u;
 		return;
 	}
-	building_handle_2 = ebx;
-	BuildingInitNodeTransforms(building_handle_2);
-	position = g_esp + 0x34u;
-	rotation = g_esp + 0x10u;
-	scene = Building_scene(building);
-	x86_call(vcSceneObjectGetTransform_entry, 0x001094A8u, 3, scene, rotation, position);
-	ignored_3 = g_eax;
-	ignored = g_ecx;
-	data_size = 0x30u;
-	data = g_esp + 0x10u;
-	receiver = ebx;
-	sender = ebx;
-	message_id = 0xF000u;
-	arg5 = 0u;
-	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &esi);
+	BuildingInitNodeTransforms(ebx);
+	vcSceneObjectGetTransform(Building_scene(building), g_esp + 0x10u, g_esp + 0x34u);
+	GameObjectSendMessage(0xF000u, ebx, ebx, g_esp + 0x10u, 0x30u, 0u, &ignored_3, &ignored, &ignored_2, &esi);
 	g_esp = g_esp + 0x40u;
 }
 
@@ -3133,7 +2392,7 @@ void BuildingLoadFinalize(uint32_t building_handle)
    or setting the node's 4 flag in the object reached through vcObjectCacheResolve. */
 void FormationUnitSetNodeTransform(uint32_t building_handle, uint32_t slot)
 {
-	uint32_t building = 0, eax = 0, ebx = 0, edi = 0, edx = 0, formation_group = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, matrix = 0, out = 0, pitch = 0, position = 0, roll = 0, scene = 0;
+	uint32_t building = 0, eax = 0, ebx = 0, edi = 0, edx = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_slot = 0;
 	uint8_t t1 = 0;
 
@@ -3142,8 +2401,7 @@ void FormationUnitSetNodeTransform(uint32_t building_handle, uint32_t slot)
 	eax = building_handle;
 	if (eax != GameObjectLastHandle)
 	{
-		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
 		building = eax;
 	}
 	else
@@ -3183,21 +2441,9 @@ void FormationUnitSetNodeTransform(uint32_t building_handle, uint32_t slot)
 	eax = MEM32(edi + 0xCCu);
 	edx = Building_formation_group(building) * 0x138u;
 	MEM32(edx + eax + 0xCu) = MEM32(edx + eax + 0xCu) & ~4u;
-	roll = 0u;
-	pitch = 0u;
-	heading = MEM32(g_esp + 0xCu + Building_formation_slot(building) * 4u);
-	out = g_esp + 0x1Cu;
-	MatrixSetEulerAngles(out, heading, pitch, roll);
-	position = g_esp;
-	matrix = g_esp + 0x40u;
-	formation_group = Building_formation_group(building);
-	scene = Building_scene(building);
-	ObjectGetBoneTransform(scene, formation_group, matrix, position);
-	position = g_esp;
-	matrix = g_esp + 0x1Cu;
-	formation_group = Building_formation_group(building);
-	scene = Building_scene(building);
-	ObjectSetBoneTransform(scene, formation_group, matrix, position);
+	MatrixSetEulerAngles(g_esp + 0x1Cu, MEM32(g_esp + 0xCu + Building_formation_slot(building) * 4u), 0u, 0u);
+	ObjectGetBoneTransform(Building_scene(building), Building_formation_group(building), g_esp + 0x40u, g_esp);
+	ObjectSetBoneTransform(Building_scene(building), Building_formation_group(building), g_esp + 0x1Cu, g_esp);
 	g_esp = g_esp + 0x64u;
 }
 
@@ -3220,7 +2466,7 @@ uint32_t BuildingBuildStagesFromModel(uint32_t ebx, uint32_t ebp, uint32_t esi, 
 {
 	uint32_t carry = 0;
 	uint8_t eax_2 = 0, ebx_3 = 0, ecx_2 = 0, edx_2 = 0;
-	uint32_t building_handle = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, handle = 0, heading = 0, matrix = 0, matrix_2 = 0, node = 0, pitch = 0, position = 0, roll = 0, slot = 0;
+	uint32_t eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0;
 	uint8_t t3 = 0, t5 = 0;
 	uint32_t t1 = 0, t2 = 0, t4 = 0, t6 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0, f5 = 0, f6 = 0, f7 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0;
@@ -3426,9 +2672,7 @@ uint32_t BuildingBuildStagesFromModel(uint32_t ebx, uint32_t ebp, uint32_t esi, 
 					MEM32(g_esp) = edx;
 					g_esp = g_esp - 4u;
 					MEM32(g_esp) = eax;
-					building_handle = MEM32(g_esp);
-					slot = MEM32(g_esp + 4u);
-					FormationUnitSetNodeTransform(building_handle, slot);
+					FormationUnitSetNodeTransform(MEM32(g_esp), MEM32(g_esp + 4u));
 					g_esp = g_esp + 8u;
 				}
 			}
@@ -3593,11 +2837,7 @@ uint32_t BuildingBuildStagesFromModel(uint32_t ebx, uint32_t ebp, uint32_t esi, 
 			MEM32(g_esp) = ebx_2;
 			g_esp = g_esp - 4u;
 			MEM32(g_esp) = eax;
-			handle = MEM32(g_esp);
-			node = MEM32(g_esp + 4u);
-			matrix_2 = MEM32(g_esp + 8u);
-			position = MEM32(g_esp + 0xCu);
-			ObjectGetBoneTransform(handle, node, matrix_2, position);
+			ObjectGetBoneTransform(MEM32(g_esp), MEM32(g_esp + 4u), MEM32(g_esp + 8u), MEM32(g_esp + 0xCu));
 			g_esp = g_esp - 4u;
 			MEM32(g_esp) = esi_2 + 4u;
 			g_esp = g_esp - 4u;
@@ -3607,11 +2847,7 @@ uint32_t BuildingBuildStagesFromModel(uint32_t ebx, uint32_t ebp, uint32_t esi, 
 			eax = g_esp + 0x7Cu;
 			g_esp = g_esp - 4u;
 			MEM32(g_esp) = eax;
-			matrix = MEM32(g_esp);
-			heading = MEM32(g_esp + 4u);
-			pitch = MEM32(g_esp + 8u);
-			roll = MEM32(g_esp + 0xCu);
-			MatrixGetHeadingPitchRoll(matrix, heading, pitch, roll);
+			MatrixGetHeadingPitchRoll(MEM32(g_esp), MEM32(g_esp + 4u), MEM32(g_esp + 8u), MEM32(g_esp + 0xCu));
 			edx = (int8_t)MEM8(MEM32(g_esp + 0x1A8u) + 0x59u);
 			g_esp = g_esp + 0x20u;
 			if (ebx_2 == edx)
@@ -3740,73 +2976,39 @@ uint32_t BuildingBuildStagesFromModel(uint32_t ebx, uint32_t ebp, uint32_t esi, 
    formation positions with BuildingBuildStagesFromModel. */
 void BuildingCreateFromName(uint32_t building_handle, uint32_t name)
 {
-	uint32_t building = 0, building_2 = 0, clear = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, first = 0, groups = 0, handle = 0, handle_of_building = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, name_2 = 0, position = 0, scene = 0, scene_2 = 0, second = 0, set = 0, type_name = 0, user = 0;
+	uint32_t building = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, ignored = 0, ignored_2 = 0, scene_2 = 0;
 	uint32_t saved_name = 0;
 
 	saved_name = name;
 	ebp = building_handle;
 	if (ebp != GameObjectLastHandle)
 	{
-		handle = ebp;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(ebp, &eax, &ignored, &ignored_2);
 		building = eax;
 	}
 	else
 		building = GameObjectLastObject;
 	edi = saved_name;
-	name_2 = edi;
-	eax = vcMultiSubObjectCreateByName(name_2);
+	eax = vcMultiSubObjectCreateByName(edi);
 	ebx = eax;
 	if (ebx == 0u)
 		return;
 	scene_2 = Building_scene(building);
 	if (scene_2 != 0u)
-	{
-		handle = scene_2;
-		x86_call(vcObjectRelease_entry, 0x00109F78u, 1, handle);
-		ignored_3 = g_eax;
-		ignored = g_ecx;
-		ignored_2 = g_edx;
-	}
-	type_name = edi;
+		vcObjectRelease(scene_2);
 	Building_scene(building) = ebx;
-	eax = BuildingTypeFindOrAddIndex(type_name);
+	eax = BuildingTypeFindOrAddIndex(edi);
 	Building_type_index(building) = eax;
 	if (eax == 0xFFFFFFFFu)
 		return;
-	position = building;
-	matrix = building + 0xCu;
-	scene = Building_scene(building);
-	SceneObjectSetTransform(scene, matrix, position);
-	clear = 0x14u;
-	set = 0u;
-	scene = Building_scene(building);
-	x86_call(vcSceneObjectChangeFlags_entry, 0x00109FB1u, 3, scene, set, clear);
-	ignored_3 = g_eax;
-	ignored = g_ecx;
-	ignored_2 = g_edx;
-	groups = 0x2000u;
-	scene = Building_scene(building);
-	vcSceneObjectSetCollisionGroups(scene, groups);
-	user = ebp;
-	scene = Building_scene(building);
-	x86_call(vcSceneObjectSetUser_entry, 0x00109FC9u, 2, scene, user);
-	second = DummyTargetText_VA;
-	first = edi;
-	eax = x86_call(crt_stricmp, 0x00109FD4u, 2, first, second);
+	SceneObjectSetTransform(Building_scene(building), building + 0xCu, building);
+	vcSceneObjectChangeFlags(Building_scene(building), 0u, 0x14u);
+	vcSceneObjectSetCollisionGroups(Building_scene(building), 0x2000u);
+	vcSceneObjectSetUser(Building_scene(building), ebp);
+	eax = x86_call(crt_stricmp, 0x00109FD4u, 2, edi, DummyTargetText_VA);
 	if (eax == 0u)
-	{
-		clear = eax;
-		set = 0x14u;
-		scene = Building_scene(building);
-		x86_call(vcSceneObjectChangeFlags_entry, 0x00109FE7u, 3, scene, set, clear);
-		ignored_3 = g_eax;
-		ignored = g_ecx;
-		ignored_2 = g_edx;
-	}
-	building_2 = building;
-	handle_of_building = ebp;
-	building = BuildingBuildStagesFromModel(ebx, ebp, building, edi, handle_of_building, building_2);
+		vcSceneObjectChangeFlags(Building_scene(building), 0x14u, eax);
+	building = BuildingBuildStagesFromModel(ebx, ebp, building, edi, ebp, building);
 	MEM8(building + 0x58u) = 0u;
 }
 
@@ -3815,7 +3017,7 @@ void BuildingCreateFromName(uint32_t building_handle, uint32_t name)
    entry indexed by the object's +0x48 field. */
 void BuildingCreateFromDescriptor(uint32_t building, uint32_t data, uint32_t building_handle)
 {
-	uint32_t building_2 = 0, building_handle_2 = 0, eax = 0, ecx = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, name = 0, part_hit_points = 0, start_data = 0, start_data_size = 0, type = 0;
+	uint32_t building_2 = 0, eax = 0, ecx = 0, ignored = 0, ignored_2 = 0, part_hit_points = 0;
 
 	g_esp = g_esp - 0x38u;
 	x86_rep_stos32(g_esp, 0u, 0xEu);
@@ -3846,22 +3048,13 @@ void BuildingCreateFromDescriptor(uint32_t building, uint32_t data, uint32_t bui
 	ecx = Building_rotation_BITS(building)[8];
 	MEM32(g_esp + 0x28u) = eax;
 	MEM32(g_esp + 0x2Cu) = ecx;
-	start_data_size = 0x38u;
-	start_data = g_esp;
-	type = ((int32_t)building_handle >> 11) & 0x7Fu;
-	family = ((int32_t)building_handle >> 18) & 0x1Fu;
-	GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored, &ignored_2);
+	GameObjectCreate(((int32_t)building_handle >> 18) & 0x1Fu, ((int32_t)building_handle >> 11) & 0x7Fu, g_esp, 0x38u, &eax, &ignored, &ignored_2);
 	MEM32(data + 4u) = eax;
 	if (building_handle != GameObjectLastHandle)
-	{
-		handle = building_handle;
-		GameObjectFromHandle(handle, &building_2, &ignored, &ignored_2);
-	}
+		GameObjectFromHandle(building_handle, &building_2, &ignored, &ignored_2);
 	else
 		building_2 = GameObjectLastObject;
-	name = Building_type_index(building_2) * 0x1AC4u + BuildingTypes;
-	building_handle_2 = MEM32(data + 4u);
-	BuildingCreateFromName(building_handle_2, name);
+	BuildingCreateFromName(MEM32(data + 4u), Building_type_index(building_2) * 0x1AC4u + BuildingTypes);
 	g_esp = g_esp + 0x38u;
 }
 
@@ -3869,7 +3062,7 @@ void BuildingCreateFromDescriptor(uint32_t building, uint32_t data, uint32_t bui
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t Building_StateMachine(uint32_t ebp, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t building = 0, building_2 = 0, building_3 = 0, building_4 = 0, data_2 = 0, data_3 = 0, data_4 = 0, data_5 = 0, eax = 0, edi = 0, edx = 0, entry_2 = 0, game_object_entry = 0, game_object_message = 0, handle = 0, handle_2 = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, position = 0, scene = 0, sound_handle = 0, time_2 = 0, time_3 = 0;
+	uint32_t building = 0, building_3 = 0, eax = 0, edi = 0, edx = 0, game_object_entry = 0, game_object_message = 0, handle = 0, handle_2 = 0, id = 0, scene = 0;
 	uint32_t saved_building = 0;
 
 	edx = state;
@@ -3881,55 +3074,34 @@ uint32_t Building_StateMachine(uint32_t ebp, uint32_t entry, uint32_t object, ui
 		if (edx != 2u)
 		{
 			if (edx != 1u)
-			{
-				eax = 0u;
-				return eax;
-			}
+				return 0u;
 			id = GameObjectMessage_id(game_object_message);
 			if (id != 0xFFFDu)
 			{
 				if (id != 0xFFFBu)
-				{
-					eax = 0u;
-					return eax;
-				}
-				building_3 = object;
+					return 0u;
 				handle_2 = handle;
-				entry_2 = game_object_entry;
-				BuildingStateDestroy(building_3, entry_2, handle_2);
-				eax = 1u;
-				return eax;
+				BuildingStateDestroy(object, game_object_entry, handle_2);
+				return 1u;
 			}
-			time_3 = time;
-			building_4 = object;
-			entry = game_object_entry;
-			BuildingStateMachineInitialize(ebp, entry, building_4, time_3);
-			eax = 1u;
-			return eax;
+			BuildingStateMachineInitialize(ebp, game_object_entry, object, time);
+			return 1u;
 		}
 		id = GameObjectMessage_id(game_object_message);
 		if (id != 0xFFFDu)
 		{
 			if (id != 0xFFFBu)
-			{
-				eax = 0u;
-				return eax;
-			}
+				return 0u;
 			Building_SpawnModelNodeObjects(game_object_entry, object);
-			eax = 1u;
-			return eax;
+			return 1u;
 		}
 		building_3 = object;
 		saved_building = building_3;
-		list = BuildingExplosionSounds_VA;
 		Building_groups_spawned(building_3) = 0;
-		eax = vcObjectListGetNext(list);
-		sound_handle = eax;
-		position = saved_building;
-		vcSoundPlayAtPoint(sound_handle, position);
+		eax = vcObjectListGetNext(BuildingExplosionSounds_VA);
+		vcSoundPlayAtPoint(eax, saved_building);
 		GameObjectEntry_timer(game_object_entry) = 0x1E;
-		eax = 1u;
-		return eax;
+		return 1u;
 	}
 	id = GameObjectMessage_id(game_object_message);
 	if (id != 0xFFFFu)
@@ -3938,90 +3110,61 @@ uint32_t Building_StateMachine(uint32_t ebp, uint32_t entry, uint32_t object, ui
 		{
 			if (id == 0xFFFEu)
 			{
-				building_2 = object;
-				scene = Building_scene(building_2);
+				building = object;
+				scene = Building_scene(building);
 				edi = 0u;
 				if (scene != 0u)
-				{
-					handle_2 = scene;
-					x86_call(vcObjectRelease_entry, 0x0010A17Cu, 1, handle_2);
-					ignored = g_eax;
-					ignored_2 = g_ecx;
-					ignored_3 = g_edx;
-				}
-				Building_scene(building_2) = edi;
-				Building_kept_scene_group(building_2) = edi;
-				eax = 1u;
-				return eax;
+					vcObjectRelease(scene);
+				Building_scene(building) = edi;
+				Building_kept_scene_group(building) = edi;
+				return 1u;
 			}
 			if (id != 0xF001u)
 			{
 				if (id == 0xF000u)
 				{
-					building_3 = object;
-					data_3 = data;
-					BuildingCreateSceneObject(building_3, data_3);
-					eax = 1u;
-					return eax;
+					BuildingCreateSceneObject(object, data);
+					return 1u;
 				}
 				if (id == 0xFFFAu)
 				{
-					building_4 = object;
-					BuildingDestroyChildObject(building_4);
-					eax = 1u;
-					return eax;
+					BuildingDestroyChildObject(object);
+					return 1u;
 				}
 				if (id == 0xF004u)
 				{
-					building = object;
-					data_5 = data;
-					BuildingCreateFromDescriptor(building, data_5, handle);
-					eax = 1u;
-					return eax;
+					BuildingCreateFromDescriptor(object, data, handle);
+					return 1u;
 				}
 				if (id != 0xF006u)
-				{
-					eax = 0u;
-					return eax;
-				}
+					return 0u;
 				MEM32(data) = Building_scene(object);
-				eax = 1u;
-				return eax;
+				return 1u;
 			}
-			data_4 = data;
-			eax = game_object_entry;
-			BuildingTakeDamage(eax, object, data_4);
-			eax = 1u;
-			return eax;
+			BuildingTakeDamage(game_object_entry, object, data);
+			return 1u;
 		}
-		data_2 = data;
-		building_3 = object;
-		time_2 = time;
-		entry = game_object_entry;
-		BuildingInitialize(building_3, data_2, entry, time_2);
-		eax = 1u;
-		return eax;
+		BuildingInitialize(object, data, game_object_entry, time);
+		return 1u;
 	}
 	building_3 = object;
 	MEM32(Building_group_gone_VA(building_3)) = 0u;
 	MEM32(Building_group_gone_VA(building_3) + 0x4u) = 0u;
 	Building_load_flags(building_3) = 0u;
-	eax = 1u;
-	return eax;
+	return 1u;
 }
 
 /* Reads an object of the Building type from a file (GameObjectLoad). Hands back its handle. */
 uint32_t Building_Load(uint32_t file, uint32_t type, uint32_t family_version, uint32_t version)
 {
 	uint8_t eax_2 = 0;
-	uint32_t building_handle = 0, bytes = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, hidden = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, name = 0, to = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_version = 0;
 
 	g_esp = g_esp - 0x48u;
 	saved_version = version;
 	edi = file;
-	file = edi;
-	eax = StructureReadFromFile(file, type, family_version);
+	eax = StructureReadFromFile(edi, type, family_version);
 	ebp = eax;
 	if (ebp == 0u)
 	{
@@ -4030,39 +3173,22 @@ uint32_t Building_Load(uint32_t file, uint32_t type, uint32_t family_version, ui
 	}
 	if (ebp != GameObjectLastHandle)
 	{
-		handle = ebp;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(ebp, &eax, &ignored, &ignored_2);
 		esi = eax;
 	}
 	else
 		esi = GameObjectLastObject;
-	bytes = 0x40u;
-	to = g_esp + 8u;
-	file = edi;
-	x86_call(vcFileReadBytes_entry, 0x0010A377u, 3, file, to, bytes);
-	bytes = 8u;
+	vcFileReadBytes(edi, g_esp + 8u, 0x40u);
 	ebx = esi + 0x470u;
-	to = ebx;
-	file = edi;
-	x86_call(vcFileReadIfOpen_entry, 0x0010A386u, 3, file, to, bytes);
-	ignored_3 = g_eax;
-	ignored_2 = g_edx;
+	vcFileReadIfOpen(edi, ebx, 8u);
 	if (MEM8(ebx) == 0xFFu)
 		MEM32(esi + 0x478u) = 1u;
 	ebx = saved_version;
 	if ((int32_t)ebx >= 1)
-	{
-		to = esi + 0x478u;
-		file = edi;
-		x86_call(vcFileReadU32_entry, 0x0010A3AFu, 2, file, to);
-		ignored_2 = g_edx;
-	}
+		vcFileReadU32(edi, esi + 0x478u);
 	if ((int32_t)ebx >= 2 && (int32_t)ebx < 5)
 	{
-		to = g_esp;
-		file = edi;
-		x86_call(vcFileReadU32_entry, 0x0010A3C7u, 2, file, to);
-		ignored_2 = g_edx;
+		vcFileReadU32(edi, g_esp);
 		eax_2 = (uint8_t)(MEM8(g_esp) + 1u);
 		MEM8(esi + 0x490u) = eax_2;
 		MEM8(esi + 0x491u) = eax_2;
@@ -4072,82 +3198,51 @@ uint32_t Building_Load(uint32_t file, uint32_t type, uint32_t family_version, ui
 	if ((int32_t)ebx >= 3)
 	{
 		if ((int32_t)ebx >= 4)
-		{
-			to = esi + 0x484u;
-			file = edi;
-			x86_call(vcFileReadU32_entry, 0x0010A3FFu, 2, file, to);
-			ignored_2 = g_edx;
-		}
-		file = edi;
-		GameObjectLoad(file, &eax, &ignored_2);
+			vcFileReadU32(edi, esi + 0x484u);
+		GameObjectLoad(edi, &eax, &ignored_2);
 		MEM32(esi + 0x40u) = eax;
 	}
 	if ((int32_t)ebx >= 5)
 	{
-		to = g_esp;
-		file = edi;
-		x86_call(vcFileReadU32_entry, 0x0010A41Eu, 2, file, to);
-		ignored_2 = g_edx;
-		to = g_esp;
-		file = edi;
+		vcFileReadU32(edi, g_esp);
 		MEM8(esi + 0x490u) = MEM8(g_esp);
-		x86_call(vcFileReadU32_entry, 0x0010A433u, 2, file, to);
-		ignored_2 = g_edx;
-		to = g_esp;
-		file = edi;
+		vcFileReadU32(edi, g_esp);
 		MEM8(esi + 0x491u) = MEM8(g_esp);
-		x86_call(vcFileReadU32_entry, 0x0010A448u, 2, file, to);
-		ignored_2 = g_edx;
-		to = g_esp;
-		file = edi;
+		vcFileReadU32(edi, g_esp);
 		MEM8(esi + 0x492u) = MEM8(g_esp);
-		x86_call(vcFileReadU32_entry, 0x0010A45Du, 2, file, to);
-		ignored_2 = g_edx;
+		vcFileReadU32(edi, g_esp);
 		MEM8(esi + 0x493u) = MEM8(g_esp);
 	}
 	if ((int32_t)ebx < 6)
 		MEM32(g_esp + 4u) = 1u;
 	else
-	{
-		to = g_esp + 4u;
-		file = edi;
-		x86_call(vcFileReadU32_entry, 0x0010A47Cu, 2, file, to);
-		ignored_2 = g_edx;
-	}
-	hidden = MEM32(g_esp + 4u);
-	building_handle = ebp;
-	BuildingSetMarkerHidden(building_handle, hidden);
-	name = g_esp + 8u;
-	building_handle = ebp;
-	BuildingCreateFromName(building_handle, name);
-	building_handle = ebp;
-	BuildingLoadFinalize(building_handle);
-	eax = ebp;
+		vcFileReadU32(edi, g_esp + 4u);
+	BuildingSetMarkerHidden(ebp, MEM32(g_esp + 4u));
+	BuildingCreateFromName(ebp, g_esp + 8u);
+	BuildingLoadFinalize(ebp);
 	g_esp = g_esp + 0x48u;
-	return eax;
+	return ebp;
 }
 
 /* Registers the Building type (Structure 0), its asset building_explosion.wav: fills its GameObjectType
    and stores it in its family. */
 void Building_Register(uint32_t edx, uint32_t family)
 {
-	uint32_t eax = 0, edi = 0, game_object_family = 0, size = 0;
+	uint32_t eax = 0, edi = 0, game_object_family = 0;
 
 	game_object_family = family;
 	GameObjectType_size(BuildingType_VA) = 0x494u;
-	GameObjectType_startup(BuildingType_VA) = 0x107CC0u;
-	GameObjectType_shutdown(BuildingType_VA) = 0x107D80u;
-	GameObjectType_state_machine(BuildingType_VA) = 0x10A0F0u;
-	GameObjectType_load(BuildingType_VA) = 0x10A320u;
-	GameObjectType_collect(BuildingType_VA) = 0x147480u;
+	GameObjectType_startup(BuildingType_VA) = Building_Startup_VA;
+	GameObjectType_shutdown(BuildingType_VA) = Building_Shutdown_VA;
+	GameObjectType_state_machine(BuildingType_VA) = Building_StateMachine_VA;
+	GameObjectType_load(BuildingType_VA) = Building_Load_VA;
+	GameObjectType_collect(BuildingType_VA) = vcDefault_ReturnZero_VA;
 	GameObjectType_version(BuildingType_VA) = 6u;
 	GameObjectType_flags(BuildingType_VA) = 1u;
-	size = 0x35880u;
 	GameObjectFamily_types(game_object_family)[0] = BuildingType_VA;
 	g_edx = edx;
-	x86_call(crt_malloc, 0x0010A526u, 1, size);
+	x86_call(crt_malloc, 0x0010A526u, 1, 0x35880u);
 	eax = g_eax;
-	edx = g_edx;
 	edi = eax;
 	BuildingTypes = edi;
 	x86_rep_stos32(edi, 0u, 0xD620u);

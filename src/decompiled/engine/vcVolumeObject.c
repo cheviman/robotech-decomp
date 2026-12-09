@@ -14,7 +14,7 @@
    (+0x78) with its transform (+0x24) through the box test at 0x11B5B0. */
 uint32_t vcVolumeObjectRayIntersect(uint32_t handle, uint32_t ray, uint32_t hit)
 {
-	uint32_t box = 0, eax = 0, ecx = 0, edx = 0, handle_2 = 0, hit_2 = 0, position = 0, ray_2 = 0, rotation = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, hit_2 = 0, ray_2 = 0;
 
 	eax = handle;
 	if (eax != vcObjectCacheHandle)
@@ -33,19 +33,14 @@ uint32_t vcVolumeObjectRayIntersect(uint32_t handle, uint32_t ray, uint32_t hit)
 		ecx = vcObjectCacheData;
 	hit_2 = hit;
 	ray_2 = ray;
-	handle_2 = eax;
-	position = ecx + 0x24u;
-	rotation = ecx;
-	box = ecx + 0x78u;
-	eax = RayIntersectTransformedBox(box, rotation, position, handle_2, ray_2, hit_2);
-	return eax;
+	return RayIntersectTransformedBox(ecx + 0x78u, ecx, ecx + 0x24u, eax, ray_2, hit_2);
 }
 
 /* Resolves the object handle arg0 through vcClassByType and calls SphereSweepAgainstBox with the
    object's fields at +0x78 and +0x24, the handle and arg1. */
 uint32_t vcVolumeObjectSweepHit(uint32_t handle, uint32_t trace)
 {
-	uint32_t arg3 = 0, box = 0, eax = 0, ecx = 0, edx = 0, position = 0, segment = 0, trace_2 = 0, transform = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0;
 
 	ecx = handle;
 	if (ecx != vcObjectCacheHandle)
@@ -63,102 +58,67 @@ uint32_t vcVolumeObjectSweepHit(uint32_t handle, uint32_t trace)
 	else
 		eax = vcObjectCacheData;
 	edx = trace;
-	trace_2 = edx;
-	segment = edx;
-	arg3 = ecx;
-	position = eax + 0x24u;
-	transform = eax;
-	box = eax + 0x78u;
-	eax = SphereSweepAgainstBox(box, transform, position, arg3, segment, trace_2);
-	return eax;
+	return SphereSweepAgainstBox(eax + 0x78u, eax, eax + 0x24u, ecx, edx, edx);
 }
 
 /* The create callback of vcVolumeObject: allocates its 0xBC bytes, zeroed, and starts its scene object
    (vcSceneObjectInit, flags 0x2016). */
 uint32_t vcVolumeObject_Create(uint32_t edx, uint32_t handle)
 {
-	uint32_t count = 0, eax = 0, esi = 0, flags = 0, ignored = 0, object = 0, size = 0;
+	uint32_t eax = 0, esi = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
-	size = 0xBCu;
-	count = 1u;
 	g_edx = edx;
-	x86_call(crt_calloc, 0x00127C7Du, 2, count, size);
+	x86_call(crt_calloc, 0x00127C7Du, 2, 1u, 0xBCu);
 	eax = g_eax;
-	ignored = g_ecx;
-	edx = g_edx;
 	esi = eax;
-	flags = 0x2016u;
-	object = esi;
-	handle = saved_handle;
-	x86_call(vcSceneObjectInit_entry, 0x00127C8Fu, 3, handle, object, flags);
-	eax = esi;
-	return eax;
+	vcSceneObjectInit(saved_handle, esi, 0x2016u);
+	return esi;
 }
 
 /* The destroy callback of vcVolumeObject: takes it out of the scene and frees it. */
 uint32_t vcVolumeObject_Destroy(uint32_t edx, uint32_t handle, uint32_t object)
 {
-	uint32_t eax = 0, esi = 0, ignored = 0, ptr = 0;
+	uint32_t eax = 0, esi = 0;
 
 	esi = object;
-	object = esi;
+	vcSceneObjectRemove(handle, esi);
 	g_edx = edx;
-	x86_call(vcSceneObjectRemove_entry, 0x00127CB0u, 2, handle, object);
-	edx = g_edx;
-	ptr = esi;
-	g_edx = edx;
-	x86_call(crt_free, 0x00127CB6u, 1, ptr);
+	x86_call(crt_free, 0x00127CB6u, 1, esi);
 	eax = g_eax;
-	ignored = g_ecx;
-	edx = g_edx;
 	return eax;
 }
 
 /* Hands back the size of a vcVolumeObject: 0xBC bytes. */
 uint32_t vcVolumeObject_GetSize(void)
 {
-	uint32_t eax = 0;
-
-	eax = 0xBCu;
-	return eax;
+	return 0xBCu;
 }
 
 /* The load callback of vcVolumeObject: reads its place (a triple at +0x24), its matrix and its box
    (FileReadBox into +0x78) and sets its transform (SceneObjectSetTransform). Hands back 1. */
 uint32_t vcVolumeObject_Load(uint32_t handle, uint32_t file, uint32_t object)
 {
-	uint32_t box = 0, buffer = 0, count = 0, eax = 0, ebx = 0, edi = 0, esi = 0, file_2 = 0, ignored = 0, ignored_2 = 0, matrix = 0, position = 0;
+	uint32_t ebx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
 	ebx = file;
 	esi = object;
-	count = 1u;
 	edi = esi + 0x24u;
-	buffer = edi;
-	file_2 = ebx;
-	FileReadTriples(file_2, buffer, count, &ignored, &ignored_2);
-	buffer = esi;
-	file_2 = ebx;
-	FileReadMatrix(file_2, buffer);
-	box = esi + 0x78u;
-	file_2 = ebx;
-	FileReadBox(file_2, box);
-	position = edi;
-	matrix = esi;
-	handle = saved_handle;
-	SceneObjectSetTransform(handle, matrix, position);
-	eax = 1u;
-	return eax;
+	FileReadTriples(ebx, edi, 1u, &ignored, &ignored_2);
+	FileReadMatrix(ebx, esi);
+	FileReadBox(ebx, esi + 0x78u);
+	SceneObjectSetTransform(saved_handle, esi, edi);
+	return 1u;
 }
 
 /* The copy callback of vcVolumeObject: fills the new one with the other's 0x2F words, then copies the
    scene object. Hands back the new record. */
 uint32_t vcVolumeObject_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t eax = 0, ebx = 0, edx = 0, from = 0;
+	uint32_t eax = 0, ebx = 0, edx = 0;
 	uint32_t saved_edx = 0, saved_eax = 0;
 
 	eax = handle;
@@ -180,11 +140,8 @@ uint32_t vcVolumeObject_Copy(uint32_t handle, uint32_t source)
 	saved_edx = edx;
 	saved_eax = eax;
 	x86_rep_movs32(ebx, edx, 0x2Fu);
-	handle = saved_eax;
-	from = saved_edx;
-	x86_call(vcSceneObjectCopy_entry, 0x00127D74u, 2, handle, from);
-	eax = ebx;
-	return eax;
+	vcSceneObjectCopy(saved_eax, saved_edx);
+	return ebx;
 }
 
 /* Resolves a vcObjectCacheHandle to its cached object data pointer via vcClassByType, returning
@@ -195,15 +152,9 @@ uint32_t ObjectCacheGetData(uint32_t handle)
 
 	eax = handle;
 	if (eax == vcObjectCacheHandle)
-	{
-		eax = vcObjectCacheData;
-		return eax;
-	}
+		return vcObjectCacheData;
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
-	{
-		eax = 0u;
-		return eax;
-	}
+		return 0u;
 	vcObjectCacheHandle = eax;
 	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
@@ -216,7 +167,7 @@ uint32_t vcVolumeObject_Register(void)
 {
 	uint8_t ecx_2 = 0;
 	uint16_t eax_2 = 0;
-	uint32_t capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0, functions = 0, type = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0;
 
 	edx = MEM32(VcVolumeObjectText_VA + 0x8u);
 	g_esp = g_esp - 0x84u;
@@ -229,30 +180,24 @@ uint32_t vcVolumeObject_Register(void)
 	MEM32(g_esp + 8u) = ecx;
 	ecx_2 = MEM8(VcVolumeObjectText_VA + 0xEu);
 	edx = g_esp;
-	capacity = 0x80u;
-	desc = edx;
 	MEM32(g_esp + 0x30u) = 4u;
-	MEM32(g_esp + 0x3Cu) = 0x13FDD0u;
-	MEM32(g_esp + 0x54u) = 0x127CC0u;
-	MEM32(g_esp + 0x34u) = 0x127C70u;
-	MEM32(g_esp + 0x4Cu) = 0x127D10u;
-	MEM32(g_esp + 0x38u) = 0x127CA0u;
-	MEM32(g_esp + 0x40u) = 0x127CD0u;
+	MEM32(g_esp + 0x3Cu) = vcDefault_ReturnArg3_VA;
+	MEM32(g_esp + 0x54u) = vcVolumeObject_GetSize_VA;
+	MEM32(g_esp + 0x34u) = vcVolumeObject_Create_VA;
+	MEM32(g_esp + 0x4Cu) = vcVolumeObject_Copy_VA;
+	MEM32(g_esp + 0x38u) = vcVolumeObject_Destroy_VA;
+	MEM32(g_esp + 0x40u) = vcVolumeObject_Load_VA;
 	MEM32(g_esp) = 0x1Au;
 	MEM16(g_esp + 0x10u) = eax_2;
 	MEM8(g_esp + 0x12u) = ecx_2;
 	MEM32(g_esp + 0x28u) = 1u;
-	g_edx = edx;
-	x86_call(vcRegisterClass_entry, 0x00127E6Du, 2, desc, capacity);
-	edx = g_edx;
+	vcRegisterClass(edx, 0x80u);
 	x86_rep_stos32(g_esp + 0x5Cu, 0u, 0xAu);
-	functions = g_esp + 0x5Cu;
-	type = 0x1Au;
-	MEM32(g_esp + 0x7Cu) = 0x127D80u;
-	MEM32(g_esp + 0x64u) = 0x59010u;
-	MEM32(g_esp + 0x68u) = 0x122290u;
-	MEM32(g_esp + 0x78u) = 0x122220u;
-	x86_call(vcSceneObjectRegisterType_entry, 0x00127EACu, 2, type, functions);
+	MEM32(g_esp + 0x7Cu) = ObjectCacheGetData_VA;
+	MEM32(g_esp + 0x64u) = DoNothing_VA;
+	MEM32(g_esp + 0x68u) = vcVolumeObjectSweepHit_VA;
+	MEM32(g_esp + 0x78u) = vcVolumeObjectRayIntersect_VA;
+	vcSceneObjectRegisterType(0x1Au, g_esp + 0x5Cu);
 	g_esp = g_esp + 0x84u;
 	return edx;
 }
@@ -261,7 +206,7 @@ uint32_t vcVolumeObject_Register(void)
    +0x78..+0x8C fields, then calls SceneObjectInsertBoundsAndHitBounds. */
 uint32_t vcVolumeObjectSetHitBounds(uint32_t handle, uint32_t bounds)
 {
-	uint32_t eax = 0, ignored = 0, level_box = 0, object = 0, position = 0, rotation = 0;
+	uint32_t eax = 0, ignored = 0, level_box = 0;
 
 	eax = handle;
 	if (eax != vcObjectCacheHandle)
@@ -283,11 +228,8 @@ uint32_t vcVolumeObjectSetHitBounds(uint32_t handle, uint32_t bounds)
 	MEM32(eax + 0x80u) = LevelBox_min_z_BITS(level_box);
 	MEM32(eax + 0x84u) = LevelBox_max_x_BITS(level_box);
 	MEM32(eax + 0x88u) = LevelBox_max_y_BITS(level_box);
-	position = eax + 0x24u;
-	rotation = eax;
-	object = eax;
 	MEM32(eax + 0x8Cu) = LevelBox_max_z_BITS(level_box);
-	SceneObjectInsertBoundsAndHitBounds(object, rotation, position, &eax, &ignored);
+	SceneObjectInsertBoundsAndHitBounds(eax, eax, eax + 0x24u, &eax, &ignored);
 	return eax;
 }
 
