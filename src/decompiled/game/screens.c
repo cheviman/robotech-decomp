@@ -2060,7 +2060,7 @@ void MissionFailedScreenMenuUpdate(uint32_t screen, uint32_t screen_handle)
 	else
 		player = GameObjectLastObject;
 	t1 = GameObjectLastHandle;
-	MEM32(frame) = Camera_position_BITS(PlayerView_camera(Player_view_VA(player)))[0];
+	MEMF(frame) = Camera_position(PlayerView_camera(Player_view_VA(player)))[0];
 	if (player_handle != t1)
 	{
 		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
@@ -2069,12 +2069,12 @@ void MissionFailedScreenMenuUpdate(uint32_t screen, uint32_t screen_handle)
 	else
 		player = GameObjectLastObject;
 	t2 = GameObjectLastHandle;
-	MEM32(frame + 4u) = Camera_position_BITS(PlayerView_camera(Player_view_VA(player)))[1];
+	MEMF(frame + 4u) = Camera_position(PlayerView_camera(Player_view_VA(player)))[1];
 	if (player_handle != t2)
 		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 	else
 		player = GameObjectLastObject;
-	MEM32(frame + 8u) = Camera_position_BITS(PlayerView_camera(Player_view_VA(player)))[2];
+	MEMF(frame + 8u) = Camera_position(PlayerView_camera(Player_view_VA(player)))[2];
 	DoNothing();
 	eax = Screen_port(mission_failed_screen);
 	if ((int32_t)eax < 0)
@@ -2294,7 +2294,7 @@ uint32_t MissionFailedScreen_Startup(void)
 	vcRectSet(frame, 2u, 5u, 0xE3u, 0x20u);
 	UiElementSetBoundsFromObject(ignored, MissionFailedScreenGUIMainMenuSprite_VA, vcSprite_texture(MissionFailedScreenGUIMainMenuSprite_VA), frame, 1u, 1u);
 	f0 = x87_round((double)vcSprite_height(MissionFailedScreenGUIMainMenuSprite_VA) + 3.0);
-	vcSprite_width_BITS(MissionFailedScreenGUIMainMenuSprite_VA) = 0x43950000u;
+	vcSprite_width(MissionFailedScreenGUIMainMenuSprite_VA) = 298.0;
 	vcSprite_height(MissionFailedScreenGUIMainMenuSprite_VA) = (float)f0;
 	eax = ObjectCreateFromDefinition(MissionFailedScreenConfirmSWavText_VA);
 	MissionFailedScreenConfirmSSound = eax;
@@ -3066,8 +3066,8 @@ uint32_t HUDScreen_Startup(void)
 	UiElementSetBoundsFromObject(ignored, HUDScreenHudPiece5Sprite_VA, vcSprite_texture(HUDScreenHudPiece5Sprite_VA), frame, 0u, 0u);
 	UiElementSetColor(HUDScreenHudPiece5Sprite_VA, 0xFF000000u);
 	eax = TargetAcquiredSound;
-	vcSprite_height_BITS(HUDScreenHudPiece5Sprite_VA) = 0x40A00000u;
-	vcSprite_width_BITS(HUDScreenHudPiece5Sprite_VA) = 0x44200000u;
+	vcSprite_height(HUDScreenHudPiece5Sprite_VA) = 5.0;
+	vcSprite_width(HUDScreenHudPiece5Sprite_VA) = 6.4e+02;
 	if (eax == 0u)
 	{
 		eax = vcObjectCreate(0x1Du);
@@ -3761,15 +3761,15 @@ void MissionCompleteScreenEvaluateVersusResult(uint32_t versus)
 	eax = VersusResultGetScores(VersusShotsFired_VA, VersusShotsHit_VA, VersusMissilesFired_VA, VersusMissilesHit_VA);
 	ebx = eax;
 	eax = VersusShotsHit(0);
-	VersusShotAccuracy_BITS(0) = 0u;
-	VersusShotAccuracy_BITS(1) = 0u;
-	VersusMissileAccuracy_BITS(0) = 0u;
-	VersusMissileAccuracy_BITS(1) = 0u;
+	VersusShotAccuracy(0) = 0.0f;
+	VersusShotAccuracy(1) = 0.0f;
+	VersusMissileAccuracy(0) = 0.0f;
+	VersusMissileAccuracy(1) = 0.0f;
 	if (eax != 0u && (uint32_t)VersusShotsFired(0) != 0u)
 	{
 		f0 = x87_round(x87_round((double)(int32_t)VersusShotsHit(0) / (double)(int32_t)VersusShotsFired(0)) * 1e+02);
 		if (!(f0 < 1e+02))
-			VersusShotAccuracy_BITS(0) = 0x42C80000u;
+			VersusShotAccuracy(0) = 1e+02;
 		else
 			VersusShotAccuracy(0) = (float)f0;
 	}
@@ -3777,7 +3777,7 @@ void MissionCompleteScreenEvaluateVersusResult(uint32_t versus)
 	{
 		f0 = x87_round(x87_round((double)(int32_t)VersusShotsHit(1) / (double)(int32_t)VersusShotsFired(1)) * 1e+02);
 		if (!(f0 < 1e+02))
-			VersusShotAccuracy_BITS(1) = 0x42C80000u;
+			VersusShotAccuracy(1) = 1e+02;
 		else
 			VersusShotAccuracy(1) = (float)f0;
 	}
@@ -3785,7 +3785,7 @@ void MissionCompleteScreenEvaluateVersusResult(uint32_t versus)
 	{
 		f0 = x87_round(x87_round((double)(int32_t)VersusMissilesHit(0) / (double)(int32_t)VersusMissilesFired(0)) * 1e+02);
 		if (!(f0 < 1e+02))
-			VersusMissileAccuracy_BITS(0) = 0x42C80000u;
+			VersusMissileAccuracy(0) = 1e+02;
 		else
 			VersusMissileAccuracy(0) = (float)f0;
 	}
@@ -3793,7 +3793,7 @@ void MissionCompleteScreenEvaluateVersusResult(uint32_t versus)
 	{
 		f0 = x87_round(x87_round((double)(int32_t)VersusMissilesHit(1) / (double)(int32_t)VersusMissilesFired(1)) * 1e+02);
 		if (!(f0 < 1e+02))
-			VersusMissileAccuracy_BITS(1) = 0x42C80000u;
+			VersusMissileAccuracy(1) = 1e+02;
 		else
 			VersusMissileAccuracy(1) = (float)f0;
 	}
@@ -4057,6 +4057,7 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t esi,
 {
 	uint8_t ecx_2 = 0;
 	uint32_t ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, ignored = 0, ignored_2 = 0;
+	float mission_complete_screen_line_x = 0, mission_complete_screen_line_x_2 = 0, mission_complete_screen_line_x_3 = 0, mission_complete_screen_line_y = 0, mission_complete_screen_line_y_2 = 0, mission_complete_screen_line_y_3 = 0;
 	double f0 = 0, f0_2 = 0;
 
 	g_esp = g_esp - 0x118u;
@@ -4239,16 +4240,16 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t esi,
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 4u;
 	eax = vcFormatLast();
-	edx = MissionCompleteScreenLineY_BITS;
+	mission_complete_screen_line_y = MissionCompleteScreenLineY;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = eax;
-	eax = MissionCompleteScreenLineX_BITS;
+	mission_complete_screen_line_x = MissionCompleteScreenLineX;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 0xFFC4CAD0u;
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edx;
+	MEMF(g_esp) = mission_complete_screen_line_y;
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
+	MEMF(g_esp) = mission_complete_screen_line_x;
 	x86_call(vcTextDrawAligned_entry, 0x00031130u, 0);
 	f0_2 = x87_round((double)MissionCompleteScreenLineY + 18.0);
 	g_esp = g_esp - 4u;
@@ -4268,11 +4269,11 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t esi,
 	ebx_2 = MEM32(g_esp + 0x30u);
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = eax;
-	eax = MissionCompleteScreenLineY_BITS;
+	mission_complete_screen_line_y_2 = MissionCompleteScreenLineY;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 0xFF92BAE2u;
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
+	MEMF(g_esp) = mission_complete_screen_line_y_2;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = ebx_2;
 	x86_call(vcTextDraw_entry, 0x0003117Fu, 0);
@@ -4288,11 +4289,11 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t esi,
 	eax = vcFormatLast();
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = eax;
-	eax = MissionCompleteScreenLineY_BITS;
+	mission_complete_screen_line_y_2 = MissionCompleteScreenLineY;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 0xFF92BAE2u;
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
+	MEMF(g_esp) = mission_complete_screen_line_y_2;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 0x43D20000u;
 	x86_call(vcTextDraw_entry, 0x000311B6u, 0);
@@ -4312,16 +4313,16 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t esi,
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 4u;
 	eax = vcFormatLast();
-	ecx = MissionCompleteScreenLineY_BITS;
-	edx = MissionCompleteScreenLineX_BITS;
+	mission_complete_screen_line_y_3 = MissionCompleteScreenLineY;
+	mission_complete_screen_line_x_2 = MissionCompleteScreenLineX;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = eax;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 0xFFC4CAD0u;
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ecx;
+	MEMF(g_esp) = mission_complete_screen_line_y_3;
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edx;
+	MEMF(g_esp) = mission_complete_screen_line_x_2;
 	x86_call(vcTextDrawAligned_entry, 0x00031207u, 0);
 	f0_2 = x87_round((double)MissionCompleteScreenLineY + 18.0);
 	g_esp = g_esp - 4u;
@@ -4338,13 +4339,13 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t esi,
 	MEM32(g_esp) = MissionCompleteCountFormatText_VA;
 	x86_call(vcFormat_entry, 0x0003123Au, 0);
 	eax = vcFormatLast();
-	edx = MissionCompleteScreenLineY_BITS;
+	mission_complete_screen_line_y = MissionCompleteScreenLineY;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = eax;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 0xFF92BAE2u;
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edx;
+	MEMF(g_esp) = mission_complete_screen_line_y;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = ebx_2;
 	x86_call(vcTextDraw_entry, 0x00031252u, 0);
@@ -4358,13 +4359,13 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t esi,
 	x86_call(vcFormat_entry, 0x0003126Au, 0);
 	g_esp = g_esp + 0x40u;
 	eax = vcFormatLast();
-	edx = MissionCompleteScreenLineY_BITS;
+	mission_complete_screen_line_y = MissionCompleteScreenLineY;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = eax;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 0xFF92BAE2u;
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edx;
+	MEMF(g_esp) = mission_complete_screen_line_y;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 0x43D20000u;
 	x86_call(vcTextDraw_entry, 0x00031289u, 0);
@@ -4384,16 +4385,16 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t esi,
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 4u;
 	eax = vcFormatLast();
-	ecx = MissionCompleteScreenLineX_BITS;
+	mission_complete_screen_line_x_3 = MissionCompleteScreenLineX;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = eax;
-	eax = MissionCompleteScreenLineY_BITS;
+	mission_complete_screen_line_y_2 = MissionCompleteScreenLineY;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 0xFFC4CAD0u;
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
+	MEMF(g_esp) = mission_complete_screen_line_y_2;
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ecx;
+	MEMF(g_esp) = mission_complete_screen_line_x_3;
 	x86_call(vcTextDrawAligned_entry, 0x000312D9u, 0);
 	f0_2 = x87_round((double)MissionCompleteScreenLineY + 18.0);
 	g_esp = g_esp - 4u;
@@ -4438,11 +4439,11 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t esi,
 	eax = vcFormatLast();
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = eax;
-	eax = MissionCompleteScreenLineY_BITS;
+	mission_complete_screen_line_y_2 = MissionCompleteScreenLineY;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = edi_2;
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
+	MEMF(g_esp) = mission_complete_screen_line_y_2;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = ebx_2;
 	x86_call(vcTextDraw_entry, 0x000313D8u, 0);
@@ -4455,13 +4456,13 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t esi,
 	MEM32(g_esp) = MissionCompletePercentFormatText_VA;
 	x86_call(vcFormat_entry, 0x000313F6u, 0);
 	eax = vcFormatLast();
-	edx = MissionCompleteScreenLineY_BITS;
+	mission_complete_screen_line_y = MissionCompleteScreenLineY;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = eax;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = esi_2;
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edx;
+	MEMF(g_esp) = mission_complete_screen_line_y;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 0x43D20000u;
 	x86_call(vcTextDraw_entry, 0x0003140Eu, 0);
@@ -4481,16 +4482,16 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t esi,
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 4u;
 	eax = vcFormatLast();
-	ecx = MissionCompleteScreenLineX_BITS;
+	mission_complete_screen_line_x_3 = MissionCompleteScreenLineX;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = eax;
-	eax = MissionCompleteScreenLineY_BITS;
+	mission_complete_screen_line_y_2 = MissionCompleteScreenLineY;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 0xFFC4CAD0u;
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
+	MEMF(g_esp) = mission_complete_screen_line_y_2;
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ecx;
+	MEMF(g_esp) = mission_complete_screen_line_x_3;
 	x86_call(vcTextDrawAligned_entry, 0x0003145Eu, 0);
 	f0_2 = x87_round((double)MissionCompleteScreenLineY + 18.0);
 	g_esp = g_esp - 4u;
@@ -4535,11 +4536,11 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t esi,
 	eax = vcFormatLast();
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = eax;
-	eax = MissionCompleteScreenLineY_BITS;
+	mission_complete_screen_line_y_2 = MissionCompleteScreenLineY;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = edi_2;
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
+	MEMF(g_esp) = mission_complete_screen_line_y_2;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = ebx_2;
 	x86_call(vcTextDraw_entry, 0x0003155Du, 0);
@@ -4552,13 +4553,13 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t esi,
 	MEM32(g_esp) = MissionCompletePercentFormatText_VA;
 	x86_call(vcFormat_entry, 0x0003157Bu, 0);
 	eax = vcFormatLast();
-	edx = MissionCompleteScreenLineY_BITS;
+	mission_complete_screen_line_y = MissionCompleteScreenLineY;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = eax;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = esi_2;
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edx;
+	MEMF(g_esp) = mission_complete_screen_line_y;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 0x43D20000u;
 	x86_call(vcTextDraw_entry, 0x00031593u, 0);
@@ -5742,8 +5743,8 @@ uint32_t MissionCompleteScreenDraw(uint32_t eax, uint32_t ebx, uint32_t edi)
 		QuadDrawClipped(MissionCompleteScreenGUIHeadingsMissioncompleteSprite_VA, float_to_bits(stack_4C), float_to_bits(stack_48), &ignored, &ignored_2, &ignored_3);
 	}
 	ignored64 = vcTextSetSize(0x41800000u);
-	MissionCompleteScreenLineX_BITS = 0x43760000u;
-	MissionCompleteScreenLineY_BITS = 0x42E00000u;
+	MissionCompleteScreenLineX = 246.0;
+	MissionCompleteScreenLineY = 112.0;
 	vcTextSetShadowColor(0x80000000u);
 	vcTextSetShadowOffset(0x40000000u, 0x40000000u);
 	eax_2 = MissionCompleteScreen_chapter(mission_complete_screen);
@@ -6781,7 +6782,7 @@ uint32_t LoadingProgressUpdate(uint32_t done, uint32_t total)
 	if ((int32_t)total <= 0)
 	{
 		stack = LoadingScreenHandle;
-		LoadingScreenProgress_BITS = 0u;
+		LoadingScreenProgress = 0.0f;
 		return LoadingScreenRender(stack);
 	}
 	f0 = x87_round((double)(int32_t)done / (double)(int32_t)total);
@@ -6816,8 +6817,8 @@ uint32_t LoadingScreenBuild(uint32_t eax, uint32_t ebx, uint32_t esi)
 	stack = (float)x87_round((double)(int32_t)(vcRect_right(vcScreenRect_VA) - edx) * 0.5);
 	ScreenInitialize(edx, ebx, screen_start);
 	ebp = 0u;
-	ChapterLoadingScreen_disk_a_angle_BITS(esi) = 0u;
-	ChapterLoadingScreen_disk_b_angle_BITS(esi) = 0u;
+	ChapterLoadingScreen_disk_a_angle(esi) = 0.0f;
+	ChapterLoadingScreen_disk_b_angle(esi) = 0.0f;
 	ChapterLoadingScreen_confirmed(esi) = 0u;
 	eax = ScreenStart_own(screen_start);
 	ChapterLoadingScreen_variant(esi) = eax;
@@ -8040,16 +8041,16 @@ void VeritechChoiceScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t
 	stack_94 = eax_2;
 	ScreenInitialize(edx, veritech_choice_screen_handle, screen_start);
 	ebx = 0u;
-	VeritechChoiceScreen_stats_BITS(esi)[0] = 0u;
-	VeritechChoiceScreen_stats_BITS(esi)[1] = 0u;
-	VeritechChoiceScreen_stats_BITS(esi)[2] = 0u;
-	VeritechChoiceScreen_stats_BITS(esi)[3] = 0u;
-	VeritechChoiceScreen_stats_BITS(esi)[4] = 0u;
-	VeritechChoiceScreen_previous_stats_BITS(esi)[0] = 0u;
-	VeritechChoiceScreen_previous_stats_BITS(esi)[1] = 0u;
-	VeritechChoiceScreen_previous_stats_BITS(esi)[2] = 0u;
-	VeritechChoiceScreen_previous_stats_BITS(esi)[3] = 0u;
-	VeritechChoiceScreen_previous_stats_BITS(esi)[4] = 0u;
+	VeritechChoiceScreen_stats(esi)[0] = 0.0f;
+	VeritechChoiceScreen_stats(esi)[1] = 0.0f;
+	VeritechChoiceScreen_stats(esi)[2] = 0.0f;
+	VeritechChoiceScreen_stats(esi)[3] = 0.0f;
+	VeritechChoiceScreen_stats(esi)[4] = 0.0f;
+	VeritechChoiceScreen_previous_stats(esi)[0] = 0.0f;
+	VeritechChoiceScreen_previous_stats(esi)[1] = 0.0f;
+	VeritechChoiceScreen_previous_stats(esi)[2] = 0.0f;
+	VeritechChoiceScreen_previous_stats(esi)[3] = 0.0f;
+	VeritechChoiceScreen_previous_stats(esi)[4] = 0.0f;
 	VeritechChoiceScreen_fade(esi) = 0;
 	VeritechChoiceScreen_choice_group(esi) = 0;
 	eax = ScreenStart_own(screen_start);
@@ -10252,13 +10253,13 @@ void VersusSetupScreenReadPad(uint32_t screen_handle, uint32_t screen, uint32_t 
 	{
 		fog_on = VersusSetupScreen_fog_on(versus_setup_screen);
 		if (fog_on == edi)
-			VersusHighFogDistance_BITS = 0xBF800000u;
+			VersusHighFogDistance = -1.0;
 		else
 		{
 			eax = ScreenElementIsSelected(fog_on);
-			VersusHighFogDistance_BITS = 0x43FA0000u;
+			VersusHighFogDistance = 5e+02;
 			if (eax == 0u)
-				VersusHighFogDistance_BITS = 0xBF800000u;
+				VersusHighFogDistance = -1.0;
 		}
 		eax = ScreenElementIsSelected(VersusSetupScreen_auto_off(versus_setup_screen));
 		VersusAutoTargetOff = eax;
@@ -14918,8 +14919,8 @@ uint32_t MedalsScreen_Startup(void)
 	vcTextureGetRect(eax, frame);
 	eax = vcSprite_texture(MedalsScreenHudMedalStarSprite_VA);
 	eax = UiElementSetBoundsFromObject(eax, MedalsScreenHudMedalStarSprite_VA, eax, frame, 0u, 0u);
-	vcSprite_height_BITS(MedalsScreenHudMedalStarSprite_VA) = 0x41D00000u;
-	vcSprite_width_BITS(MedalsScreenHudMedalStarSprite_VA) = 0x41D00000u;
+	vcSprite_height(MedalsScreenHudMedalStarSprite_VA) = 26.0;
+	vcSprite_width(MedalsScreenHudMedalStarSprite_VA) = 26.0;
 	g_esp = g_esp + 0x10u;
 	return eax;
 }
@@ -15308,8 +15309,8 @@ uint32_t MedalsScreenSetAward(uint32_t screen, uint32_t award_index)
 	UiElementSetBoundsFromObject(ignored_3, edi, MEM32(edi), frame, 0u, 0u);
 	UiElementSetColor(edi, 0xFFFFFFFFu);
 	award = MedalsScreen_award(medals_screen_3);
-	UiElement_height_BITS(MedalsScreen_medal_VA(medals_screen_3)) = 0x43070000u;
-	UiElement_width_BITS(MedalsScreen_medal_VA(medals_screen_3)) = 0x42B40000u;
+	UiElement_height(MedalsScreen_medal_VA(medals_screen_3)) = 135.0;
+	UiElement_width(MedalsScreen_medal_VA(medals_screen_3)) = 9e+01;
 	eax = AwardRank(award);
 	ecx = (int16_t)eax;
 	overflow = 0u;
@@ -15488,8 +15489,8 @@ uint32_t AwardsScreen_Startup(void)
 	vcRectSet(frame, 0xA7u, 0x3Cu, 0xFFu, 0x7Eu);
 	eax = frame;
 	eax = UiElementSetBoundsFromObject(eax, AwardsScreenGUIMissionMenuSprite_VA, vcSprite_texture(AwardsScreenGUIMissionMenuSprite_VA), eax, 0u, 0u);
-	vcSprite_width_BITS(AwardsScreenGUIMissionMenuSprite_VA) = 0x42800000u;
-	vcSprite_height_BITS(AwardsScreenGUIMissionMenuSprite_VA) = 0x42800000u;
+	vcSprite_width(AwardsScreenGUIMissionMenuSprite_VA) = 64.0;
+	vcSprite_height(AwardsScreenGUIMissionMenuSprite_VA) = 64.0;
 	g_esp = g_esp + 0x10u;
 	return eax;
 }
@@ -18208,6 +18209,7 @@ uint32_t ChapterSwitchScreen_StateMachine(uint32_t entry, uint32_t object, uint3
 uint32_t ChapterSwitchScreen_Startup(void)
 {
 	uint32_t eax = 0, frame = 0, ignored = 0;
+	float height = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
@@ -18234,11 +18236,11 @@ uint32_t ChapterSwitchScreen_Startup(void)
 	vcSprite_texture(ChapterSwitchScreenButtonRightSprite_VA) = eax;
 	vcRectSet(frame, 0x16u, 0u, 0x2Au, 0x1Au);
 	UiElementSetBoundsFromObject(ignored, ChapterSwitchScreenButtonRightSprite_VA, vcSprite_texture(ChapterSwitchScreenButtonRightSprite_VA), frame, 0u, 0u);
-	eax = vcSprite_height_BITS(ChapterSwitchScreenButtonRightSprite_VA);
-	vcSprite_height_BITS(ChapterSwitchScreenScrollLeftSprite_VA) = eax;
-	vcSprite_height_BITS(ChapterSwitchScreenScrollRightSprite_VA) = eax;
-	vcSprite_height_BITS(ChapterSwitchScreenScrollLeftActiveSprite_VA) = eax;
-	vcSprite_height_BITS(ChapterSwitchScreenScrollRightActiveSprite_VA) = eax;
+	height = vcSprite_height(ChapterSwitchScreenButtonRightSprite_VA);
+	vcSprite_height(ChapterSwitchScreenScrollLeftSprite_VA) = height;
+	vcSprite_height(ChapterSwitchScreenScrollRightSprite_VA) = height;
+	vcSprite_height(ChapterSwitchScreenScrollLeftActiveSprite_VA) = height;
+	vcSprite_height(ChapterSwitchScreenScrollRightActiveSprite_VA) = height;
 	eax = vcObjectListCreate(ChapterSwitchScreenSwitchSounds_VA, 2u, ChapterSwitchScreenChapterswitchWavText_VA, 0x43FA0000u, 0x447A0000u);
 	g_esp = g_esp + 0x10u;
 	return eax;
@@ -19365,8 +19367,8 @@ void ControllerScreenInit(uint32_t start, uint32_t screen, uint32_t edx, uint32_
 	vcSprite_texture(ControllerScreenGUIXboxControllerSprite_VA) = eax;
 	vcRectSet(frame, 0u, 0u, 0x100u, 0x100u);
 	UiElementSetBoundsFromObject(ignored, ControllerScreenGUIXboxControllerSprite_VA, vcSprite_texture(ControllerScreenGUIXboxControllerSprite_VA), frame, 0u, 0u);
-	vcSprite_width_BITS(ControllerScreenGUIXboxControllerSprite_VA) = 0x43AF0000u;
-	vcSprite_height_BITS(ControllerScreenGUIXboxControllerSprite_VA) = 0x43800000u;
+	vcSprite_width(ControllerScreenGUIXboxControllerSprite_VA) = 3.5e+02;
+	vcSprite_height(ControllerScreenGUIXboxControllerSprite_VA) = 256.0;
 	eax = Screen_rect(controller_screen)[0];
 	edx_2 = Screen_rect(controller_screen)[3];
 	ControllerScreenCenterX = x87_ftol(x87_round(x87_round((double)(int32_t)(Screen_rect(controller_screen)[2] - eax) * 0.5) + (double)(int32_t)eax));
@@ -19730,7 +19732,7 @@ void LoadGameScreenInit(uint32_t edx, uint32_t ebx, uint32_t esi, uint32_t arg0,
 		f0_2 = x87_round((double)(int32_t)Screen_rect(esi)[1] + 65.0);
 		stack_64 = (float)x87_round((double)(int32_t)vcRect_top(vcScreenRect_VA) + 65.0);
 		if (!(f0_2 > stack_64))
-			MEM32(frame + 8u) = float_to_bits(stack_64);
+			MEMF(frame + 8u) = stack_64;
 		else
 			MEMF(frame + 8u) = (float)f0_2;
 		LevelPictureScreenSetPosition(LoadGameScreen_level_picture(esi), frame);
@@ -20195,8 +20197,8 @@ uint32_t LoadGameScreen_Startup(void)
 	vcSprite_texture(LoadGameScreenPictureFrameSprite_VA) = eax;
 	vcRectSet(frame, 0xA7u, 0x3Cu, 0xFFu, 0x7Eu);
 	UiElementSetBoundsFromObject(ignored, LoadGameScreenPictureFrameSprite_VA, vcSprite_texture(LoadGameScreenPictureFrameSprite_VA), frame, 0u, 0u);
-	vcSprite_width_BITS(LoadGameScreenPictureFrameSprite_VA) = 0x42A80000u;
-	vcSprite_height_BITS(LoadGameScreenPictureFrameSprite_VA) = 0x42780000u;
+	vcSprite_width(LoadGameScreenPictureFrameSprite_VA) = 84.0;
+	vcSprite_height(LoadGameScreenPictureFrameSprite_VA) = 62.0;
 	eax = vcObjectGet(1u, GUIMissionMenuTgaText_VA);
 	vcSprite_texture(LoadGameScreenFrameHeaderSprite_VA) = eax;
 	vcRectSet(frame, 0x51u, 1u, 0x100u, 0x2Au);
@@ -20867,7 +20869,7 @@ void SaveGameScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_t arg0,
 		f0_2 = x87_round((double)(int32_t)Screen_rect(save_game_screen)[1] + 65.0);
 		stack_64 = (float)x87_round((double)(int32_t)vcRect_top(vcScreenRect_VA) + 65.0);
 		if (!(f0_2 > stack_64))
-			MEM32(frame + 8u) = float_to_bits(stack_64);
+			MEMF(frame + 8u) = stack_64;
 		else
 			MEMF(frame + 8u) = (float)f0_2;
 		LevelPictureScreenSetPosition(SaveGameScreen_level_picture(save_game_screen), frame);
@@ -21093,8 +21095,8 @@ uint32_t SaveGameScreen_Startup(void)
 	vcSprite_texture(SaveGameScreenPictureFrameSprite_VA) = eax;
 	vcRectSet(frame, 0xA7u, 0x3Cu, 0xFFu, 0x7Eu);
 	UiElementSetBoundsFromObject(ignored, SaveGameScreenPictureFrameSprite_VA, vcSprite_texture(SaveGameScreenPictureFrameSprite_VA), frame, 0u, 0u);
-	vcSprite_width_BITS(SaveGameScreenPictureFrameSprite_VA) = 0x42A80000u;
-	vcSprite_height_BITS(SaveGameScreenPictureFrameSprite_VA) = 0x42780000u;
+	vcSprite_width(SaveGameScreenPictureFrameSprite_VA) = 84.0;
+	vcSprite_height(SaveGameScreenPictureFrameSprite_VA) = 62.0;
 	eax = vcObjectGet(1u, GUIMissionMenuTgaText_VA);
 	vcSprite_texture(SaveGameScreenFrameHeaderSprite_VA) = eax;
 	vcRectSet(frame, 0x51u, 1u, 0x100u, 0x2Au);
@@ -23363,16 +23365,16 @@ void TextEntryScreenDraw(uint32_t screen_handle, uint32_t screen)
 					vcRectOffset(stack_28, stack, 0u);
 				}
 			}
-			vcSprite_width_BITS(TextEntryScreenKeySprite_VA) = 0x42200000u;
+			vcSprite_width(TextEntryScreenKeySprite_VA) = 4e+01;
 			if (ebx == 4u)
 			{
 				if (esi != 6u)
 				{
 					if ((int32_t)esi >= 8)
-						vcSprite_width_BITS(TextEntryScreenKeySprite_VA) = 0x42700000u;
+						vcSprite_width(TextEntryScreenKeySprite_VA) = 6e+01;
 				}
 				else
-					vcSprite_width_BITS(TextEntryScreenKeySprite_VA) = 0x42A00000u;
+					vcSprite_width(TextEntryScreenKeySprite_VA) = 8e+01;
 			}
 			QuadDrawClipped(TextEntryScreenKeySprite_VA, float_to_bits((float)(double)(int32_t)MEM32(frame)), float_to_bits((float)(double)(int32_t)MEM32(frame + 4u)), &ignored, &ignored_3, &ignored_2);
 			esi++;
@@ -24440,7 +24442,7 @@ void LevelPictureScreenStart(uint32_t start, uint32_t edx, uint32_t screen_handl
 		ScreenElementSetWidth(LevelPictureScreen_box(esi), vcSprite_width_BITS(LevelPictureScreenGUIMissionScreens15Sprite_VA));
 		ScreenElementSetVisible(LevelPictureScreen_box(esi), ebp, &ignored, &ignored_3);
 	}
-	LevelPictureScreen_position_BITS(esi)[1] = ebp;
+	LevelPictureScreen_position(esi)[1] = 0.0f;
 	LevelPictureScreen_position(esi)[0] = (float)(double)(int32_t)stack_24;
 	LevelPictureScreen_position(esi)[2] = (float)(double)(int32_t)stack;
 	MEM32(saved_entry + 0x18u) = 0xFFFFFFFFu;
@@ -24632,7 +24634,7 @@ uint32_t LevelPictureScreenSetLevel(uint32_t screen, uint32_t level_index)
 	UiElementSetBoundsFromObject(ignored_3, edi, MEM32(edi), frame, 0u, 0u);
 	eax = vcSprite_height_BITS(LevelPictureScreenGUIMissionScreens15Sprite_VA);
 	UiElement_height_BITS(LevelPictureScreen_picture_VA(level_picture_screen_2)) = eax;
-	UiElement_width_BITS(LevelPictureScreen_picture_VA(level_picture_screen_2)) = vcSprite_width_BITS(LevelPictureScreenGUIMissionScreens15Sprite_VA);
+	UiElement_width(LevelPictureScreen_picture_VA(level_picture_screen_2)) = vcSprite_width(LevelPictureScreenGUIMissionScreens15Sprite_VA);
 	g_esp = g_esp + 0x10u;
 	return eax;
 }
@@ -24657,9 +24659,9 @@ void LevelPictureScreenSetPosition(uint32_t screen_handle, uint32_t position)
 	else
 		level_picture_screen_2 = GameObjectLastObject;
 	position_2 = position;
-	LevelPictureScreen_position_BITS(level_picture_screen_2)[0] = MEM32(position_2);
-	LevelPictureScreen_position_BITS(level_picture_screen_2)[1] = MEM32(position_2 + 4u);
-	LevelPictureScreen_position_BITS(level_picture_screen_2)[2] = MEM32(position_2 + 8u);
+	LevelPictureScreen_position(level_picture_screen_2)[0] = MEMF(position_2);
+	LevelPictureScreen_position(level_picture_screen_2)[1] = MEMF(position_2 + 4u);
+	LevelPictureScreen_position(level_picture_screen_2)[2] = MEMF(position_2 + 8u);
 	f0 = (double)(int32_t)vcRect_left(vcScreenRect_VA);
 	if (f0 < (double)LevelPictureScreen_position(level_picture_screen_2)[0])
 		f0 = (double)LevelPictureScreen_position(level_picture_screen_2)[0];
@@ -24678,7 +24680,7 @@ void LevelPictureScreenSetPosition(uint32_t screen_handle, uint32_t position)
 		f1 = stack;
 	LevelPictureScreen_position(level_picture_screen_2)[2] = (float)f1;
 	MEMF(frame) = (float)f0;
-	MEM32(frame + 4u) = LevelPictureScreen_position_BITS(level_picture_screen_2)[1];
+	MEMF(frame + 4u) = LevelPictureScreen_position(level_picture_screen_2)[1];
 	MEMF(frame + 8u) = (float)x87_round((double)LevelPictureScreen_position(level_picture_screen_2)[2] + 17.0);
 	ScreenElementSetPosition(LevelPictureScreen_box(level_picture_screen_2), frame);
 	g_esp = g_esp + 0xCu;
@@ -24788,7 +24790,7 @@ void GameModeMenuScreenDraw(uint32_t screen, uint32_t screen_handle)
 		GameObjectSendMessage(0x32CAu, screen_handle, list, 0u, 0u, 0u, &ignored, &ignored_2, &ignored_3);
 	if (GameModeMenuScreen_list_ready(screen) != 0u)
 	{
-		vcSprite_width_BITS(GameModeMenuScreenGUIMainMenuSprite_VA) = 0x43500000u;
+		vcSprite_width(GameModeMenuScreenGUIMainMenuSprite_VA) = 208.0;
 		QuadDrawClipped(GameModeMenuScreenGUIMainMenuSprite_VA, float_to_bits((float)x87_round((double)(int32_t)GameModeMenuScreen_rect(screen)[0] + 16.0)), float_to_bits((float)x87_round((double)(int32_t)GameModeMenuScreen_rect(screen)[3] - 16.0)), &ignored, &ignored_2, &ignored_3);
 		ScreenDrawElements(screen_handle, 0u);
 		return;
@@ -24804,7 +24806,7 @@ void GameModeMenuScreenDraw(uint32_t screen, uint32_t screen_handle)
 		ScreenDrawElements(screen_handle, 0u);
 		return;
 	}
-	vcSprite_width_BITS(GameModeMenuScreenGUIMainMenuSprite_VA) = 0x43500000u;
+	vcSprite_width(GameModeMenuScreenGUIMainMenuSprite_VA) = 208.0;
 	QuadDrawClipped(GameModeMenuScreenGUIMainMenuSprite_VA, float_to_bits((float)x87_round((double)(int32_t)GameModeMenuScreen_rect(screen)[0] + 16.0)), float_to_bits((float)x87_round((double)(int32_t)GameModeMenuScreen_rect(screen)[3] - 16.0)), &ignored, &ignored_2, &ignored_3);
 	ScreenDrawElements(screen_handle, 0u);
 }
@@ -24956,7 +24958,7 @@ void StoryModeMenuScreenDraw(uint32_t screen, uint32_t screen_handle)
 		GameObjectSendMessage(0x32CAu, screen_handle, list, 0u, 0u, 0u, &ignored, &ignored_2, &ignored_3);
 	if (StoryModeMenuScreen_list_ready(screen) != 0u)
 	{
-		vcSprite_width_BITS(StoryModeMenuScreenGUIMainMenuSprite_VA) = 0x43500000u;
+		vcSprite_width(StoryModeMenuScreenGUIMainMenuSprite_VA) = 208.0;
 		QuadDrawClipped(StoryModeMenuScreenGUIMainMenuSprite_VA, float_to_bits((float)x87_round((double)(int32_t)StoryModeMenuScreen_rect(screen)[0] + 16.0)), float_to_bits((float)x87_round((double)(int32_t)StoryModeMenuScreen_rect(screen)[3] - 16.0)), &ignored, &ignored_2, &ignored_3);
 		ScreenDrawElements(screen_handle, 0u);
 		return;
@@ -24972,7 +24974,7 @@ void StoryModeMenuScreenDraw(uint32_t screen, uint32_t screen_handle)
 		ScreenDrawElements(screen_handle, 0u);
 		return;
 	}
-	vcSprite_width_BITS(StoryModeMenuScreenGUIMainMenuSprite_VA) = 0x43500000u;
+	vcSprite_width(StoryModeMenuScreenGUIMainMenuSprite_VA) = 208.0;
 	QuadDrawClipped(StoryModeMenuScreenGUIMainMenuSprite_VA, float_to_bits((float)x87_round((double)(int32_t)StoryModeMenuScreen_rect(screen)[0] + 16.0)), float_to_bits((float)x87_round((double)(int32_t)StoryModeMenuScreen_rect(screen)[3] - 16.0)), &ignored, &ignored_2, &ignored_3);
 	ScreenDrawElements(screen_handle, 0u);
 }
@@ -26262,7 +26264,7 @@ uint32_t PauseScreen_Startup(void)
 	vcRectSet(frame, 2u, 5u, 0xE2u, 0x20u);
 	UiElementSetBoundsFromObject(ignored, PauseScreenGUIMainMenuSprite_VA, vcSprite_texture(PauseScreenGUIMainMenuSprite_VA), frame, 1u, 1u);
 	f0 = x87_round((double)vcSprite_height(PauseScreenGUIMainMenuSprite_VA) + 3.0);
-	vcSprite_width_BITS(PauseScreenGUIMainMenuSprite_VA) = 0x43960000u;
+	vcSprite_width(PauseScreenGUIMainMenuSprite_VA) = 3e+02;
 	vcSprite_height(PauseScreenGUIMainMenuSprite_VA) = (float)f0;
 	eax = ObjectCreateFromDefinition(PauseScreenConfirmSWavText_VA);
 	PauseScreenConfirmSSound = eax;
@@ -27176,7 +27178,7 @@ uint32_t OptionsScreen_Startup(void)
 	vcSprite_texture(OptionsScreenGUIMainMenuSprite_VA) = eax;
 	eax = vcRectSet(frame, 2u, 3u, 0xE3u, 0x20u);
 	eax = UiElementSetBoundsFromObject(eax, OptionsScreenGUIMainMenuSprite_VA, vcSprite_texture(OptionsScreenGUIMainMenuSprite_VA), frame, 0u, 0u);
-	vcSprite_width_BITS(OptionsScreenGUIMainMenuSprite_VA) = 0x43510000u;
+	vcSprite_width(OptionsScreenGUIMainMenuSprite_VA) = 209.0;
 	g_esp = g_esp + 0x10u;
 	return eax;
 }
@@ -27323,6 +27325,7 @@ uint32_t MenuScreenSetCurrent(uint32_t screen)
 void RdfTpTestTextIconSetup(void)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0, handle = 0, ignored = 0, ignored_3 = 0;
+	float y = 0, z = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
@@ -27372,16 +27375,16 @@ void RdfTpTestTextIconSetup(void)
 	eax = vcObjectGet(1u, IconTexoverTgaText_VA);
 	CreditsOverlayTexture = eax;
 	handle = CreditsMeshObject;
-	CreditsBlendLevel_BITS = 0x3F800000u;
-	CreditsOverlayAmount_BITS = 0x3DCCCCCDu;
-	CreditsBlendRate_BITS = 0xBF800000u;
+	CreditsBlendLevel = 1.0;
+	CreditsOverlayAmount = 0.1f;
+	CreditsBlendRate = -1.0;
 	vcSceneObjectGetTransform(handle, frame + 0xCu, frame);
 	Matrix3x3Identity(frame + 0xCu, &ignored, &ignored_3);
-	eax = Vector3_y_BITS(CreditsObjectPosition_VA);
-	ecx = Vector3_z_BITS(CreditsObjectPosition_VA);
-	MEM32(frame) = Vector3_x_BITS(CreditsObjectPosition_VA);
-	MEM32(frame + 4u) = eax;
-	MEM32(frame + 8u) = ecx;
+	y = Vector3_y(CreditsObjectPosition_VA);
+	z = Vector3_z(CreditsObjectPosition_VA);
+	MEMF(frame) = Vector3_x(CreditsObjectPosition_VA);
+	MEMF(frame + 4u) = y;
+	MEMF(frame + 8u) = z;
 	SceneObjectSetTransform(CreditsMeshObject, frame + 0xCu, frame);
 	g_esp = g_esp + 0x30u;
 }
@@ -27391,6 +27394,7 @@ void RdfTpTestTextIconSetup(void)
 void CreditsScreenRender(void)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	float z = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0x40u;
@@ -27415,10 +27419,10 @@ void CreditsScreenRender(void)
 	vcSceneObjectGetTransform(CreditsMeshObject, frame + 0x1Cu, frame);
 	MatrixRotateY(frame + 0x1Cu, 0x3BA3D70Au);
 	edx = Vector3_y_BITS(CreditsObjectPosition_VA);
-	eax = Vector3_z_BITS(CreditsObjectPosition_VA);
-	MEM32(frame) = Vector3_x_BITS(CreditsObjectPosition_VA);
+	z = Vector3_z(CreditsObjectPosition_VA);
+	MEMF(frame) = Vector3_x(CreditsObjectPosition_VA);
 	MEM32(frame + 4u) = edx;
-	MEM32(frame + 8u) = eax;
+	MEMF(frame + 8u) = z;
 	SceneObjectSetTransform(CreditsMeshObject, frame + 0x1Cu, frame);
 	ecx = CreditsPixelShader;
 	g_ecx = ecx;
@@ -27430,13 +27434,13 @@ void CreditsScreenRender(void)
 	{
 		if ((double)CreditsBlendLevel < 0.0f)
 		{
-			CreditsBlendLevel_BITS = 0u;
+			CreditsBlendLevel = 0.0f;
 			CreditsBlendRate = (float)x87_round((double)CreditsBlendRate * -1.0);
 		}
 	}
 	else
 	{
-		CreditsBlendLevel_BITS = 0x3F800000u;
+		CreditsBlendLevel = 1.0;
 		CreditsBlendRate = (float)x87_round((double)CreditsBlendRate * -1.0);
 	}
 	edi = 3u;

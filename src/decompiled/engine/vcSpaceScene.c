@@ -215,7 +215,8 @@ uint32_t SpaceSceneReleaseVertexBuffer(uint32_t edx, uint32_t scene)
    it with D3DDevice_DrawVertices. */
 void SpaceSceneDraw(uint32_t handle, uint32_t camera)
 {
-	uint32_t camera_2 = 0, eax = 0, ebx = 0, edx = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t camera_2 = 0, eax = 0, ebx = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	float position = 0, position_2 = 0;
 
 	g_esp = g_esp - 0x94u;
 	frame = g_esp;
@@ -236,11 +237,11 @@ void SpaceSceneDraw(uint32_t handle, uint32_t camera)
 		ebx = vcObjectCacheData;
 	camera_2 = camera;
 	vcScreenClear(camera_2 + 0x2C0u, 1u, MEM32(ebx + 4u), 0u, 0u);
-	edx = Camera_position_BITS(camera_2)[1];
-	eax = Camera_position_BITS(camera_2)[2];
-	MEM32(frame) = Camera_position_BITS(camera_2)[0];
-	MEM32(frame + 4u) = edx;
-	MEM32(frame + 8u) = eax;
+	position = Camera_position(camera_2)[1];
+	position_2 = Camera_position(camera_2)[2];
+	MEMF(frame) = Camera_position(camera_2)[0];
+	MEMF(frame + 4u) = position;
+	MEMF(frame + 8u) = position_2;
 	Matrix3x3Identity(frame + 0x30u, &ignored, &ignored_2);
 	Matrix4x4FromRotationAndTranslation(frame + 0x54u, frame + 0x30u, frame);
 	TransformSetOrDefault(frame + 0x54u);

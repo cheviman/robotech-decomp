@@ -371,10 +371,10 @@ void vcQuadtreeMove(uint32_t tree, uint32_t entry, uint32_t centre, uint32_t rad
 	if (L_13CC2C)
 	{
 		centre_3 = centre;
-		Vector3_x_BITS(vcQuadtreeEntry_centre_VA(vc_quadtree_entry_2)) = MEM32(centre_3);
+		Vector3_x(vcQuadtreeEntry_centre_VA(vc_quadtree_entry_2)) = MEMF(centre_3);
 		radius_3 = radius;
 		radius_2 = radius_3;
-		Vector3_y_BITS(vcQuadtreeEntry_centre_VA(vc_quadtree_entry_2)) = MEM32(centre_3 + 4u);
+		Vector3_y(vcQuadtreeEntry_centre_VA(vc_quadtree_entry_2)) = MEMF(centre_3 + 4u);
 		vc_quadtree_node_3 = MEM32(centre_3 + 8u);
 		node = vcQuadtreeEntry_node(vc_quadtree_entry_2);
 		Vector3_z_BITS(vcQuadtreeEntry_centre_VA(vc_quadtree_entry_2)) = vc_quadtree_node_3;
@@ -428,9 +428,9 @@ void vcQuadtreeMove(uint32_t tree, uint32_t entry, uint32_t centre, uint32_t rad
 			*p_edx = vc_quadtree_node_3;
 			return;
 		}
-		Vector3_x_BITS(vcQuadtreeEntry_centre_VA(vc_quadtree_entry_2)) = MEM32(centre_3);
-		Vector3_y_BITS(vcQuadtreeEntry_centre_VA(vc_quadtree_entry_2)) = MEM32(centre_3 + 4u);
-		Vector3_z_BITS(vcQuadtreeEntry_centre_VA(vc_quadtree_entry_2)) = MEM32(centre_3 + 8u);
+		Vector3_x(vcQuadtreeEntry_centre_VA(vc_quadtree_entry_2)) = MEMF(centre_3);
+		Vector3_y(vcQuadtreeEntry_centre_VA(vc_quadtree_entry_2)) = MEMF(centre_3 + 4u);
+		Vector3_z(vcQuadtreeEntry_centre_VA(vc_quadtree_entry_2)) = MEMF(centre_3 + 8u);
 		vcQuadtreeEntry_radius_BITS(vc_quadtree_entry_2) = radius;
 		vcQuadtreeEntry_node(vc_quadtree_entry_2) = ecx;
 		vc_quadtree_node_3 = MEM32(ecx);

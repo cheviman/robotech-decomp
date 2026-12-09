@@ -1740,18 +1740,18 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 			{
 				x86_rep_stos32(MaterialCurrent_VA, 0u, 0x11u);
 				MaterialCurrent(3) = (float)f0;
-				MaterialCurrent_BITS(7) = 0x3F800000u;
-				MaterialCurrent_BITS(4) = 0x3F800000u;
-				MaterialCurrent_BITS(5) = 0x3F800000u;
-				MaterialCurrent_BITS(6) = 0x3F800000u;
-				MaterialCurrent_BITS(0) = MEM32(esi);
-				MaterialCurrent_BITS(1) = MEM32(esi + 4u);
-				MaterialCurrent_BITS(2) = MEM32(esi + 8u);
-				MaterialCurrent_BITS(15) = 0x3F800000u;
-				MaterialCurrent_BITS(12) = MEM32(esi + 0x24u);
-				MaterialCurrent_BITS(13) = MEM32(esi + 0x28u);
-				MaterialCurrent_BITS(14) = MEM32(esi + 0x2Cu);
-				MaterialCurrent_BITS(11) = 0x3F800000u;
+				MaterialCurrent(7) = 1.0;
+				MaterialCurrent(4) = 1.0;
+				MaterialCurrent(5) = 1.0;
+				MaterialCurrent(6) = 1.0;
+				MaterialCurrent(0) = MEMF(esi);
+				MaterialCurrent(1) = MEMF(esi + 4u);
+				MaterialCurrent(2) = MEMF(esi + 8u);
+				MaterialCurrent(15) = 1.0;
+				MaterialCurrent(12) = MEMF(esi + 0x24u);
+				MaterialCurrent(13) = MEMF(esi + 0x28u);
+				MaterialCurrent(14) = MEMF(esi + 0x2Cu);
+				MaterialCurrent(11) = 1.0;
 				x86_call(D3DDevice_SetMaterial, 0x00127A0Du, 1, MaterialCurrent_VA);
 				ecx = g_ecx;
 			}
@@ -2061,32 +2061,32 @@ void LevelAmbientColorSet(uint32_t color)
 	double f0 = 0;
 
 	color_rgb = color;
-	LevelAmbientColor_BITS(0) = ColorRGB_red_BITS(color_rgb);
+	LevelAmbientColor(0) = ColorRGB_red(color_rgb);
 	f0 = (double)LevelAmbientColor(0);
-	LevelAmbientColor_BITS(1) = ColorRGB_green_BITS(color_rgb);
-	LevelAmbientColor_BITS(2) = ColorRGB_blue_BITS(color_rgb);
+	LevelAmbientColor(1) = ColorRGB_green(color_rgb);
+	LevelAmbientColor(2) = ColorRGB_blue(color_rgb);
 	if (!(f0 < 0.0f))
 	{
 		if ((double)LevelAmbientColor(0) > 1.0)
-			LevelAmbientColor_BITS(0) = 0x3F800000u;
+			LevelAmbientColor(0) = 1.0;
 	}
 	else
-		LevelAmbientColor_BITS(0) = 0u;
+		LevelAmbientColor(0) = 0.0f;
 	if (!((double)LevelAmbientColor(1) < 0.0f))
 	{
 		if ((double)LevelAmbientColor(1) > 1.0)
-			LevelAmbientColor_BITS(1) = 0x3F800000u;
+			LevelAmbientColor(1) = 1.0;
 	}
 	else
-		LevelAmbientColor_BITS(1) = 0u;
+		LevelAmbientColor(1) = 0.0f;
 	if ((double)LevelAmbientColor(2) < 0.0f)
 	{
-		LevelAmbientColor_BITS(2) = 0u;
+		LevelAmbientColor(2) = 0.0f;
 		ColorSetRenderState(LevelAmbientColor_VA);
 		return;
 	}
 	if ((double)LevelAmbientColor(2) > 1.0)
-		LevelAmbientColor_BITS(2) = 0x3F800000u;
+		LevelAmbientColor(2) = 1.0;
 	ColorSetRenderState(LevelAmbientColor_VA);
 }
 
@@ -2110,31 +2110,31 @@ void ColorSetObjectColor(uint32_t color)
 	double f0 = 0;
 
 	color_rgb = color;
-	ObjectColor_BITS(0) = ColorRGB_red_BITS(color_rgb);
+	ObjectColor(0) = ColorRGB_red(color_rgb);
 	f0 = (double)ObjectColor(0);
-	ObjectColor_BITS(1) = ColorRGB_green_BITS(color_rgb);
-	ObjectColor_BITS(2) = ColorRGB_blue_BITS(color_rgb);
+	ObjectColor(1) = ColorRGB_green(color_rgb);
+	ObjectColor(2) = ColorRGB_blue(color_rgb);
 	if (!(f0 < 0.0f))
 	{
 		if ((double)ObjectColor(0) > 1.0)
-			ObjectColor_BITS(0) = 0x3F800000u;
+			ObjectColor(0) = 1.0;
 	}
 	else
-		ObjectColor_BITS(0) = 0u;
+		ObjectColor(0) = 0.0f;
 	if (!((double)ObjectColor(1) < 0.0f))
 	{
 		if ((double)ObjectColor(1) > 1.0)
-			ObjectColor_BITS(1) = 0x3F800000u;
+			ObjectColor(1) = 1.0;
 	}
 	else
-		ObjectColor_BITS(1) = 0u;
+		ObjectColor(1) = 0.0f;
 	if ((double)ObjectColor(2) < 0.0f)
 	{
-		ObjectColor_BITS(2) = 0u;
+		ObjectColor(2) = 0.0f;
 		return;
 	}
 	if ((double)ObjectColor(2) > 1.0)
-		ObjectColor_BITS(2) = 0x3F800000u;
+		ObjectColor(2) = 1.0;
 }
 
 /* Copies the global color at 0x1BA440 into the three floats at arg0. */
@@ -2144,8 +2144,8 @@ void ColorGetObjectColor(uint32_t color)
 
 	color_rgb = color;
 	ColorRGB_red(color_rgb) = (float)(double)ObjectColor(0);
-	ColorRGB_green_BITS(color_rgb) = ObjectColor_BITS(1);
-	ColorRGB_blue_BITS(color_rgb) = ObjectColor_BITS(2);
+	ColorRGB_green(color_rgb) = ObjectColor(1);
+	ColorRGB_blue(color_rgb) = ObjectColor(2);
 }
 
 /* Copies the three floats at arg0 into the global color at 0x1BA44C, clamping each to 0..1. */
@@ -2155,31 +2155,31 @@ void ColorSetVertexColor(uint32_t color)
 	double f0 = 0;
 
 	color_rgb = color;
-	VertexColor_BITS(0) = ColorRGB_red_BITS(color_rgb);
+	VertexColor(0) = ColorRGB_red(color_rgb);
 	f0 = (double)VertexColor(0);
-	VertexColor_BITS(1) = ColorRGB_green_BITS(color_rgb);
-	VertexColor_BITS(2) = ColorRGB_blue_BITS(color_rgb);
+	VertexColor(1) = ColorRGB_green(color_rgb);
+	VertexColor(2) = ColorRGB_blue(color_rgb);
 	if (!(f0 < 0.0f))
 	{
 		if ((double)VertexColor(0) > 1.0)
-			VertexColor_BITS(0) = 0x3F800000u;
+			VertexColor(0) = 1.0;
 	}
 	else
-		VertexColor_BITS(0) = 0u;
+		VertexColor(0) = 0.0f;
 	if (!((double)VertexColor(1) < 0.0f))
 	{
 		if ((double)VertexColor(1) > 1.0)
-			VertexColor_BITS(1) = 0x3F800000u;
+			VertexColor(1) = 1.0;
 	}
 	else
-		VertexColor_BITS(1) = 0u;
+		VertexColor(1) = 0.0f;
 	if ((double)VertexColor(2) < 0.0f)
 	{
-		VertexColor_BITS(2) = 0u;
+		VertexColor(2) = 0.0f;
 		return;
 	}
 	if ((double)VertexColor(2) > 1.0)
-		VertexColor_BITS(2) = 0x3F800000u;
+		VertexColor(2) = 1.0;
 }
 
 /* Packs the global color at 0x1BA44C into a 0xRRGGBB value, scaling each component by 255. */

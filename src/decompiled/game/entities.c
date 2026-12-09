@@ -417,7 +417,7 @@ uint32_t EntityRecharge(uint32_t handle)
 		Entity_hit_points(entity) = (float)f0;
 		hit_points = EntitySpec_hit_points(spec);
 		if (f0 > FLOAT_AT(hit_points))
-			Entity_hit_points_BITS(entity) = MEM32(hit_points);
+			Entity_hit_points(entity) = MEMF(hit_points);
 	}
 	handle = Entity_flags(entity);
 	if ((handle & 4u) == 0u && ((handle & 8u) == 0u || (handle & 2u) == 0u))
@@ -446,7 +446,7 @@ uint32_t EntityRecharge(uint32_t handle)
 			Entity_missiles(entity) = (float)f0;
 			missiles = EntitySpec_missiles(spec);
 			if (f0 > FLOAT_AT(missiles))
-				Entity_missiles_BITS(entity) = MEM32(missiles);
+				Entity_missiles(entity) = MEMF(missiles);
 		}
 		else
 		{
@@ -458,7 +458,7 @@ uint32_t EntityRecharge(uint32_t handle)
 				Entity_missiles(entity) = (float)f0;
 				missiles = EntitySpec_missiles(spec);
 				if (f0 > FLOAT_AT(missiles))
-					Entity_missiles_BITS(entity) = MEM32(missiles);
+					Entity_missiles(entity) = MEMF(missiles);
 			}
 			else
 			{
@@ -466,7 +466,7 @@ uint32_t EntityRecharge(uint32_t handle)
 				Entity_missiles(entity) = (float)f0;
 				missiles = EntitySpec_missiles(spec);
 				if (f0 > FLOAT_AT(missiles))
-					Entity_missiles_BITS(entity) = MEM32(missiles);
+					Entity_missiles(entity) = MEMF(missiles);
 			}
 		}
 	}
@@ -492,7 +492,7 @@ uint32_t EntityRecharge(uint32_t handle)
 	t2 = FLOAT_AT(boost_energy);
 	handle = (handle & ~0xFFFFu) | (uint16_t)x87_status(boost_energy_2, t2, 0u);
 	if (boost_energy_2 > t2)
-		Entity_boost_energy_BITS(entity) = MEM32(boost_energy);
+		Entity_boost_energy(entity) = MEMF(boost_energy);
 	return handle;
 }
 
@@ -1095,13 +1095,13 @@ void EntityInitialize(uint32_t entity_handle, uint32_t entity_record, uint32_t s
 	start_2 = start;
 	entity = entity_record;
 	MatrixSetEulerAngles(entity + 0x30u, MEM32(start_2 + 0xCu), MEM32(start_2 + 0x10u), MEM32(start_2 + 0x14u));
-	Entity_position_BITS(entity)[0] = MEM32(start_2);
-	Entity_position_BITS(entity)[1] = MEM32(start_2 + 4u);
-	Entity_position_BITS(entity)[2] = MEM32(start_2 + 8u);
+	Entity_position(entity)[0] = MEMF(start_2);
+	Entity_position(entity)[1] = MEMF(start_2 + 4u);
+	Entity_position(entity)[2] = MEMF(start_2 + 8u);
 	ebp = 0u;
 	t1 = MEM16(Entity_model_VA(entity) + 0x2u);
-	Entity_roll_angle_BITS(entity) = MEM32(start_2 + 0x14u);
-	Entity_roll_target_BITS(entity) = 0u;
+	Entity_roll_angle(entity) = MEMF(start_2 + 0x14u);
+	Entity_roll_target(entity) = 0.0f;
 	if (t1 == 0xCu && FLOAT_AT(EntitySpec_radius(Entity_spec(entity))) > 0.0f)
 	{
 		eax = Entity_model(entity);
@@ -1111,23 +1111,23 @@ void EntityInitialize(uint32_t entity_handle, uint32_t entity_record, uint32_t s
 		ObjectStopFade(Entity_model(entity));
 	}
 	spec = Entity_spec(entity);
-	Entity_velocity_BITS(entity)[0] = ebp;
-	Entity_velocity_BITS(entity)[1] = ebp;
-	Entity_velocity_BITS(entity)[2] = ebp;
-	Entity_pitch_speed_BITS(entity) = ebp;
-	Entity_yaw_speed_BITS(entity) = ebp;
-	Entity_roll_speed_BITS(entity) = ebp;
+	Entity_velocity(entity)[0] = 0.0f;
+	Entity_velocity(entity)[1] = 0.0f;
+	Entity_velocity(entity)[2] = 0.0f;
+	Entity_pitch_speed(entity) = 0.0f;
+	Entity_yaw_speed(entity) = 0.0f;
+	Entity_roll_speed(entity) = 0.0f;
 	Entity_knock_back_count(entity) = ebp;
-	Entity_knock_back_BITS(entity)[0] = ebp;
-	Entity_knock_back_BITS(entity)[1] = ebp;
-	Entity_knock_back_BITS(entity)[2] = ebp;
-	Entity_control_boost_BITS(entity) = ebp;
-	Entity_control_sideways_BITS(entity) = ebp;
-	Entity_control_jetpack_BITS(entity) = ebp;
+	Entity_knock_back(entity)[0] = 0.0f;
+	Entity_knock_back(entity)[1] = 0.0f;
+	Entity_knock_back(entity)[2] = 0.0f;
+	Entity_control_boost(entity) = 0.0f;
+	Entity_control_sideways(entity) = 0.0f;
+	Entity_control_jetpack(entity) = 0.0f;
 	f0 = x87_round(FLOAT_AT(EntitySpec_speed_minimum(spec)) / FLOAT_AT(EntitySpec_speed_forward(spec)));
-	Entity_turn_BITS(entity) = ebp;
-	Entity_control_pitch_BITS(entity) = ebp;
-	Entity_control_roll_BITS(entity) = ebp;
+	Entity_turn(entity) = 0.0f;
+	Entity_control_pitch(entity) = 0.0f;
+	Entity_control_roll(entity) = 0.0f;
 	Entity_motion_flags(entity) = ebp;
 	Entity_last_motion_flags(entity) = ebp;
 	Entity_flags(entity) = ebp;
@@ -1146,7 +1146,7 @@ void EntityInitialize(uint32_t entity_handle, uint32_t entity_record, uint32_t s
 	spec = Entity_spec(entity);
 	Entity_hit_points(entity) = (float)f0;
 	edi = saved_entity_handle;
-	Entity_pack_armor_BITS(entity) = MEM32(start_2 + 0x38u);
+	Entity_pack_armor(entity) = MEMF(start_2 + 0x38u);
 	Entity_pack(entity) = MEM32(start_2 + 0x48u);
 	Entity_boost_energy(entity) = (float)FLOAT_AT(EntitySpec_boost_energy(spec));
 	Entity_gun_ammo(entity) = (float)FLOAT_AT(EntitySpec_gun_ammo(spec));
@@ -1216,7 +1216,7 @@ void EntityInitialize(uint32_t entity_handle, uint32_t entity_record, uint32_t s
 	MEM32(entity + 0x254u) = ebp;
 	MEM32(entity + 0x258u) = ebp;
 	MEM32(entity + 0x25Cu) = ebp;
-	Entity_launch_speed_BITS(entity) = ebp;
+	Entity_launch_speed(entity) = 0.0f;
 	Entity_missile_volley(entity) = 1;
 	g_esp = g_esp + 0x24u;
 }
@@ -1363,10 +1363,11 @@ uint32_t EntityUpdate(uint32_t entity_handle)
 void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint8_t eax_2 = 0, mask = 0;
-	uint32_t controller = 0, damage_2 = 0, death_motions = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, effect_handle = 0, entity_2 = 0, entity_3 = 0, entity_death_record = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_handle = 0, player_handle_3 = 0, spec = 0, spec_2 = 0, stat_entry = 0;
+	uint32_t controller = 0, damage_2 = 0, death_motions = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, effect_handle = 0, entity_2 = 0, entity_3 = 0, entity_death_record = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_handle = 0, player_handle_3 = 0, spec = 0, spec_2 = 0, stat_entry = 0;
 	uint32_t saved_death_motions = 0, stack_44 = 0, stack_48 = 0, stack_4C = 0, stack_60 = 0, stack_64 = 0, stack_68 = 0, saved_damage = 0, saved_entity = 0, saved_handle = 0;
 	float stack = 0, stack_34 = 0, stack_3C = 0, stack_40 = 0;
 	uint32_t t1 = 0, t9 = 0, jump_target = 0;
+	float orientation = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0;
 
 	g_esp = g_esp - 0x24u;
@@ -1434,7 +1435,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 			if (f0 < 0.0f)
 			{
 				f0 = x87_round(f0 + (double)Entity_hit_points(entity_2));
-				Entity_pack_armor_BITS(entity_2) = ebp;
+				Entity_pack_armor(entity_2) = 0.0f;
 				Entity_hit_points(entity_2) = (float)f0;
 			}
 		}
@@ -1454,7 +1455,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 				if (f0 < 0.0f)
 				{
 					f0 = x87_round(f0 + (double)Entity_hit_points(entity_2));
-					Entity_pack_armor_BITS(entity_2) = ebp;
+					Entity_pack_armor(entity_2) = 0.0f;
 					Entity_hit_points(entity_2) = (float)f0;
 				}
 			}
@@ -1472,7 +1473,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 				if (f0 < 0.0f)
 				{
 					f0 = x87_round(f0 + (double)Entity_hit_points(entity_2));
-					Entity_pack_armor_BITS(entity_2) = ebp;
+					Entity_pack_armor(entity_2) = 0.0f;
 					Entity_hit_points(entity_2) = (float)f0;
 				}
 			}
@@ -1892,10 +1893,10 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 				return;
 			}
 			ecx = Entity_orientation_BITS(entity_2)[3];
-			edx = Entity_orientation_BITS(entity_2)[6];
-			MEM32(frame) = Entity_orientation_BITS(entity_2)[0];
+			orientation = Entity_orientation(entity_2)[6];
+			MEMF(frame) = Entity_orientation(entity_2)[0];
 			MEM32(frame + 4u) = ecx;
-			MEM32(frame + 8u) = edx;
+			MEMF(frame + 8u) = orientation;
 			f0_2 = vcRandomCosmeticUnit();
 			if (f0_2 < 0.5)
 			{
@@ -2824,9 +2825,9 @@ void EntityLineOfSightClear(uint32_t from_position, uint32_t to_position, uint32
 	stack_200000 = (float)x87_round(sqrt(x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx_2 + 4u) * FLOAT_AT(ebx_2 + 4u)) + x87_round(FLOAT_AT(ebx_2) * FLOAT_AT(ebx_2))))));
 	ebx_2 = stack;
 	if (!(x87_float(max_distance) > 0.0f))
-		MEM32(frame + 0x18u) = float_to_bits(stack_200000);
+		MEMF(frame + 0x18u) = stack_200000;
 	else if (!(x87_float(max_distance) < stack_200000))
-		MEM32(frame + 0x18u) = float_to_bits(stack_200000);
+		MEMF(frame + 0x18u) = stack_200000;
 	else
 		MEM32(frame + 0x18u) = max_distance;
 	stack = *p_esi;
@@ -4306,19 +4307,18 @@ uint32_t SidesAreHostile(uint32_t side, uint32_t other_side)
    steering and thrusting. */
 void EntityClearControls(uint32_t entity)
 {
-	uint32_t ecx = 0, entity_2 = 0;
+	uint32_t entity_2 = 0;
 
 	entity_2 = entity;
-	ecx = 0u;
 	if (entity_2 != 0u)
 	{
-		Entity_control_roll_BITS(entity_2) = ecx;
-		Entity_control_pitch_BITS(entity_2) = ecx;
-		Entity_turn_BITS(entity_2) = ecx;
-		Entity_control_boost_BITS(entity_2) = ecx;
-		Entity_control_forward_BITS(entity_2) = ecx;
-		Entity_control_sideways_BITS(entity_2) = ecx;
-		Entity_control_jetpack_BITS(entity_2) = ecx;
+		Entity_control_roll(entity_2) = 0.0f;
+		Entity_control_pitch(entity_2) = 0.0f;
+		Entity_turn(entity_2) = 0.0f;
+		Entity_control_boost(entity_2) = 0.0f;
+		Entity_control_forward(entity_2) = 0.0f;
+		Entity_control_sideways(entity_2) = 0.0f;
+		Entity_control_jetpack(entity_2) = 0.0f;
 	}
 }
 
@@ -4768,7 +4768,8 @@ double EntityScaleBySkill(uint32_t entity_handle, uint32_t amount, uint32_t fact
 /* Rebuilds an entity's forward vector (+0x200) from its matrix: heading and pitch, normalised. */
 void EntityComputeForward(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0;
+	uint32_t esi = 0, frame = 0, ignored = 0;
+	float orientation = 0, orientation_2 = 0, orientation_3 = 0;
 	double ignored64 = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -4776,23 +4777,23 @@ void EntityComputeForward(uint32_t entity)
 	esi = entity;
 	if (esi != 0u)
 	{
-		ecx = Entity_orientation_BITS(esi)[1];
-		edx = Entity_orientation_BITS(esi)[2];
-		MEM32(frame + 0xCu) = Entity_orientation_BITS(esi)[0];
-		eax = Entity_orientation_BITS(esi)[3];
-		MEM32(frame + 0x10u) = ecx;
-		ecx = Entity_orientation_BITS(esi)[4];
-		MEM32(frame + 0x18u) = eax;
-		eax = Entity_orientation_BITS(esi)[6];
-		MEM32(frame + 0x14u) = edx;
-		edx = Entity_orientation_BITS(esi)[5];
-		MEM32(frame + 0x1Cu) = ecx;
-		ecx = Entity_orientation_BITS(esi)[7];
-		MEM32(frame + 0x24u) = eax;
-		MEM32(frame + 0x20u) = edx;
-		edx = Entity_orientation_BITS(esi)[8];
-		MEM32(frame + 0x28u) = ecx;
-		MEM32(frame + 0x2Cu) = edx;
+		orientation = Entity_orientation(esi)[1];
+		orientation_2 = Entity_orientation(esi)[2];
+		MEMF(frame + 0xCu) = Entity_orientation(esi)[0];
+		orientation_3 = Entity_orientation(esi)[3];
+		MEMF(frame + 0x10u) = orientation;
+		orientation = Entity_orientation(esi)[4];
+		MEMF(frame + 0x18u) = orientation_3;
+		orientation_3 = Entity_orientation(esi)[6];
+		MEMF(frame + 0x14u) = orientation_2;
+		orientation_2 = Entity_orientation(esi)[5];
+		MEMF(frame + 0x1Cu) = orientation;
+		orientation = Entity_orientation(esi)[7];
+		MEMF(frame + 0x24u) = orientation_3;
+		MEMF(frame + 0x20u) = orientation_2;
+		orientation_2 = Entity_orientation(esi)[8];
+		MEMF(frame + 0x28u) = orientation;
+		MEMF(frame + 0x2Cu) = orientation_2;
 		MEM32(frame) = 0u;
 		MEM32(frame + 4u) = 0u;
 		MEM32(frame + 8u) = 0u;
@@ -4807,20 +4808,19 @@ void EntityComputeForward(uint32_t entity)
 /* Gives an entity's forward vector, rebuilt by EntityComputeForward; the view cones test against it. */
 void EntityGetForward(uint32_t out, uint32_t object)
 {
-	uint32_t eax = 0, entity = 0, vector3 = 0;
+	uint32_t entity = 0, vector3 = 0;
 
 	entity = object;
-	eax = 0u;
 	if (entity != 0u)
 	{
 		vector3 = out;
-		Vector3_x_BITS(vector3) = eax;
-		Vector3_y_BITS(vector3) = eax;
-		Vector3_z_BITS(vector3) = eax;
+		Vector3_x(vector3) = 0.0f;
+		Vector3_y(vector3) = 0.0f;
+		Vector3_z(vector3) = 0.0f;
 		EntityComputeForward(entity);
-		Vector3_x_BITS(vector3) = Entity_forward_BITS(entity)[0];
-		Vector3_y_BITS(vector3) = Entity_forward_BITS(entity)[1];
-		Vector3_z_BITS(vector3) = Entity_forward_BITS(entity)[2];
+		Vector3_x(vector3) = Entity_forward(entity)[0];
+		Vector3_y(vector3) = Entity_forward(entity)[1];
+		Vector3_z(vector3) = Entity_forward(entity)[2];
 	}
 }
 
@@ -4972,16 +4972,17 @@ uint32_t VeritechGuardianCanPutDown(uint32_t veritech)
 {
 	uint32_t carry = 0;
 	uint32_t eax = 0, ebx = 0, ecx = 0, frame = 0, ignored = 0, ignored_2 = 0, model = 0;
+	float velocity = 0, veritech_put_down_ray_length = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
-	ecx = Entity_velocity_BITS(veritech)[2];
-	MEM32(frame) = Entity_velocity_BITS(veritech)[0];
+	velocity = Entity_velocity(veritech)[2];
+	MEMF(frame) = Entity_velocity(veritech)[0];
 	MEM32(frame + 0xCu) = 0u;
 	MEM32(frame + 0x10u) = 0x40600000u;
 	MEM32(frame + 0x14u) = 0u;
-	MEM32(frame + 8u) = ecx;
+	MEMF(frame + 8u) = velocity;
 	MEM32(frame + 4u) = 0u;
 	ebx = frame;
 	ecx = frame;
@@ -4992,12 +4993,12 @@ uint32_t VeritechGuardianCanPutDown(uint32_t veritech)
 	}
 	eax = ObjectFindEmbeddedChildIndex(Entity_model(veritech), ItemPickupNodeText_VA);
 	SceneObjectGetAttachedTransform(Entity_model(veritech), eax, frame + 0x60u, frame + 0x18u, &ignored, &ignored_2);
-	eax = VeritechPutDownRayLength_BITS;
+	veritech_put_down_ray_length = VeritechPutDownRayLength;
 	model = Entity_model(veritech);
 	MEM32(frame + 0x24u) = 0u;
 	MEM32(frame + 0x28u) = 0xBF800000u;
 	MEM32(frame + 0x2Cu) = 0u;
-	MEM32(frame + 0x30u) = eax;
+	MEMF(frame + 0x30u) = veritech_put_down_ray_length;
 	MEM32(frame + 0x38u) = 0u;
 	MEM32(frame + 0x3Cu) = 0u;
 	MEM32(frame + 0x40u) = 0u;
@@ -5436,7 +5437,7 @@ uint32_t VeritechGuardianGunsOut(uint32_t veritech, uint32_t object)
 	saved_veritech = veritech;
 	entity = object;
 	motion_list_entry = MotionListCreateEntry(Entity_model(entity), 0xAu);
-	MotionListEntry_weight_BITS(motion_list_entry) = 0x3F800000u;
+	MotionListEntry_weight(motion_list_entry) = 1.0;
 	MotionListEntry_motion(motion_list_entry) = MEM32(MEM32(saved_veritech + 0x2C4u) + 0xFA0u);
 	MotionListEntry_flags(motion_list_entry) = 0x2Au;
 	MotionListEntry_fade_in_time(motion_list_entry) = 0xFAu;
@@ -5747,9 +5748,10 @@ uint32_t VeritechStartTransformMotion(uint32_t edx, uint32_t esi, uint32_t arg0)
    object as its model, puts a shadow under it and clears its weapons and effects. */
 void VeritechCreateModel(uint32_t entity_handle, uint32_t entity)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, model_constants = 0;
+	uint32_t eax = 0, ebx = 0, frame = 0, model_constants = 0;
 	uint32_t saved_eax = 0;
 	uint32_t jump_target = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -5832,11 +5834,11 @@ void VeritechCreateModel(uint32_t entity_handle, uint32_t entity)
 		}
 	}
 	eax = vcObjectClone(VeritechModel_model(Veritech_model_constants(entity)));
-	edx = Entity_position_BITS(entity)[1];
-	MEM32(frame) = Entity_position_BITS(entity)[0];
-	ecx = Entity_position_BITS(entity)[2];
-	MEM32(frame + 4u) = edx;
-	MEM32(frame + 8u) = ecx;
+	position = Entity_position(entity)[1];
+	MEMF(frame) = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
+	MEMF(frame + 4u) = position;
+	MEMF(frame + 8u) = position_2;
 	model_constants = Veritech_model_constants(entity);
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(FLOAT_AT(frame + 4u) - FLOAT_AT(EntitySpec_radius(VeritechModel_battloid_spec_VA(model_constants))));
@@ -6270,6 +6272,7 @@ uint32_t VeritechModelLoad(uint32_t model)
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
 	uint32_t saved_model = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
+	float bone_arm_right_fore_limits = 0, bone_arm_right_fore_limits_2 = 0, bone_arm_right_fore_limits_3 = 0, bone_head_limits = 0, bone_head_limits_2 = 0, bone_head_limits_3 = 0, bone_waist_limits = 0, bone_waist_limits_2 = 0, bone_waist_limits_3 = 0, veritech_pack_armor = 0, veritech_pack_armor_2 = 0;
 
 	g_esp = g_esp - 0xC0u;
 	frame = g_esp;
@@ -6611,13 +6614,13 @@ uint32_t VeritechModelLoad(uint32_t model)
 			MEM32(ebx) = MEM32(ebx) + 1u;
 			edi = ebx + eax * 8u + 0x84u;
 			eax = vcObjectGet(9u, VF1SXFighterDeathText_VA);
-			ecx = VF1SXSuperPackArmor_BITS;
-			edx = VF1SXSumoPackArmor_BITS;
+			veritech_pack_armor = VF1SXSuperPackArmor;
+			veritech_pack_armor_2 = VF1SXSumoPackArmor;
 			MEM32(edi) = eax;
 			MEM32(edi + 4u) = 1u;
 			MEM32(ebx + 4u) = MEM32(ebx + 4u) + 1u;
-			VeritechPackArmor_BITS(1) = ecx;
-			VeritechPackArmor_BITS(2) = edx;
+			VeritechPackArmor(1) = veritech_pack_armor;
+			VeritechPackArmor(2) = veritech_pack_armor_2;
 		}
 		else
 		{
@@ -6940,59 +6943,59 @@ uint32_t VeritechModelLoad(uint32_t model)
 			MEM32(ebx) = MEM32(ebx) + 1u;
 			edi = ebx + edx * 8u + 0x84u;
 			eax = vcObjectGet(9u, VF1SMFighterDeathText_VA);
-			ecx = VF1SMSumoPackArmor_BITS;
+			veritech_pack_armor = VF1SMSumoPackArmor;
 			MEM32(edi) = eax;
 			MEM32(edi + 4u) = 1u;
 			MEM32(ebx + 4u) = MEM32(ebx + 4u) + 1u;
-			VeritechPackArmor_BITS(1) = VF1SMSuperPackArmor_BITS;
-			VeritechPackArmor_BITS(2) = ecx;
+			VeritechPackArmor(1) = VF1SMSuperPackArmor;
+			VeritechPackArmor(2) = veritech_pack_armor;
 		}
-		edx = BoneWaistLimits_BITS(2);
+		bone_waist_limits = BoneWaistLimits(2);
 		x86_rep_stos32(frame + 0xCu, 0u, 0x2Du);
-		eax = BoneWaistLimits_BITS(0);
-		ecx = BoneWaistLimits_BITS(1);
-		VeritechPackArmor_BITS(0) = 0u;
+		bone_waist_limits_3 = BoneWaistLimits(0);
+		bone_waist_limits_2 = BoneWaistLimits(1);
+		VeritechPackArmor(0) = 0.0f;
 		ebx = MEM32(esi);
-		MEM32(frame + 0x20u) = eax;
-		eax = BoneWaistLimits_BITS(3);
-		MEM32(frame + 0x28u) = ecx;
-		ecx = BoneWaistLimits_BITS(4);
-		MEM32(frame + 0x30u) = edx;
-		edx = BoneWaistLimits_BITS(5);
+		MEMF(frame + 0x20u) = bone_waist_limits_3;
+		bone_waist_limits_3 = BoneWaistLimits(3);
+		MEMF(frame + 0x28u) = bone_waist_limits_2;
+		bone_waist_limits_2 = BoneWaistLimits(4);
+		MEMF(frame + 0x30u) = bone_waist_limits;
+		bone_waist_limits = BoneWaistLimits(5);
 		MEM32(frame + 0x10u) = 4u;
-		MEM32(frame + 0x24u) = eax;
-		MEM32(frame + 0x2Cu) = ecx;
-		MEM32(frame + 0x34u) = edx;
+		MEMF(frame + 0x24u) = bone_waist_limits_3;
+		MEMF(frame + 0x2Cu) = bone_waist_limits_2;
+		MEMF(frame + 0x34u) = bone_waist_limits;
 		eax = ObjectFindChildIndex(ebx, BoneWaistText_VA);
-		ecx = BoneHeadLimits_BITS(1);
-		edx = BoneHeadLimits_BITS(2);
+		bone_head_limits = BoneHeadLimits(1);
+		bone_head_limits_2 = BoneHeadLimits(2);
 		MEM32(frame + 0xCu) = eax;
-		MEM32(frame + 0x98u) = BoneHeadLimits_BITS(0);
-		eax = BoneHeadLimits_BITS(3);
-		MEM32(frame + 0xA0u) = ecx;
-		ecx = BoneHeadLimits_BITS(4);
-		MEM32(frame + 0xA8u) = edx;
-		edx = BoneHeadLimits_BITS(5);
+		MEMF(frame + 0x98u) = BoneHeadLimits(0);
+		bone_head_limits_3 = BoneHeadLimits(3);
+		MEMF(frame + 0xA0u) = bone_head_limits;
+		bone_head_limits = BoneHeadLimits(4);
+		MEMF(frame + 0xA8u) = bone_head_limits_2;
+		bone_head_limits_2 = BoneHeadLimits(5);
 		MEM32(frame + 0x38u) = 0x12Cu;
 		MEM32(frame + 0x88u) = 4u;
-		MEM32(frame + 0x9Cu) = eax;
-		MEM32(frame + 0xA4u) = ecx;
-		MEM32(frame + 0xACu) = edx;
+		MEMF(frame + 0x9Cu) = bone_head_limits_3;
+		MEMF(frame + 0xA4u) = bone_head_limits;
+		MEMF(frame + 0xACu) = bone_head_limits_2;
 		eax = ObjectFindChildIndex(ebx, BoneHeadText_VA);
-		ecx = BoneArmRightForeLimits_BITS(1);
-		edx = BoneArmRightForeLimits_BITS(2);
+		bone_arm_right_fore_limits = BoneArmRightForeLimits(1);
+		bone_arm_right_fore_limits_2 = BoneArmRightForeLimits(2);
 		MEM32(frame + 0x84u) = eax;
-		MEM32(frame + 0x5Cu) = BoneArmRightForeLimits_BITS(0);
-		eax = BoneArmRightForeLimits_BITS(3);
-		MEM32(frame + 0x64u) = ecx;
-		ecx = BoneArmRightForeLimits_BITS(4);
-		MEM32(frame + 0x6Cu) = edx;
-		edx = BoneArmRightForeLimits_BITS(5);
+		MEMF(frame + 0x5Cu) = BoneArmRightForeLimits(0);
+		bone_arm_right_fore_limits_3 = BoneArmRightForeLimits(3);
+		MEMF(frame + 0x64u) = bone_arm_right_fore_limits;
+		bone_arm_right_fore_limits = BoneArmRightForeLimits(4);
+		MEMF(frame + 0x6Cu) = bone_arm_right_fore_limits_2;
+		bone_arm_right_fore_limits_2 = BoneArmRightForeLimits(5);
 		MEM32(frame + 0xB0u) = 0x12Cu;
 		MEM32(frame + 0x4Cu) = 4u;
-		MEM32(frame + 0x60u) = eax;
-		MEM32(frame + 0x68u) = ecx;
-		MEM32(frame + 0x70u) = edx;
+		MEMF(frame + 0x60u) = bone_arm_right_fore_limits_3;
+		MEMF(frame + 0x68u) = bone_arm_right_fore_limits;
+		MEMF(frame + 0x70u) = bone_arm_right_fore_limits_2;
 		eax = ObjectFindChildIndex(ebx, BoneArmRightForeText_VA);
 		MEM32(frame + 0x48u) = eax;
 		MEM32(frame + 0x74u) = 0x12Cu;
@@ -7265,50 +7268,50 @@ uint32_t VeritechModelLoad(uint32_t model)
 		eax = vcObjectGet(9u, VF1SXMenuSuperFighterText_VA);
 		MenuVeritechSuperFighterMotion = eax;
 	}
-	edx = BoneWaistLimits_BITS(2);
+	bone_waist_limits = BoneWaistLimits(2);
 	ebx = MEM32(esi);
 	x86_rep_stos32(frame + 0xCu, 0u, 0x2Du);
-	ecx = BoneWaistLimits_BITS(1);
-	MEM32(frame + 0x20u) = BoneWaistLimits_BITS(0);
-	eax = BoneWaistLimits_BITS(3);
-	MEM32(frame + 0x28u) = ecx;
-	ecx = BoneWaistLimits_BITS(4);
-	MEM32(frame + 0x30u) = edx;
-	edx = BoneWaistLimits_BITS(5);
+	bone_waist_limits_2 = BoneWaistLimits(1);
+	MEMF(frame + 0x20u) = BoneWaistLimits(0);
+	bone_waist_limits_3 = BoneWaistLimits(3);
+	MEMF(frame + 0x28u) = bone_waist_limits_2;
+	bone_waist_limits_2 = BoneWaistLimits(4);
+	MEMF(frame + 0x30u) = bone_waist_limits;
+	bone_waist_limits = BoneWaistLimits(5);
 	MEM32(frame + 0x10u) = 4u;
-	MEM32(frame + 0x24u) = eax;
-	MEM32(frame + 0x2Cu) = ecx;
-	MEM32(frame + 0x34u) = edx;
+	MEMF(frame + 0x24u) = bone_waist_limits_3;
+	MEMF(frame + 0x2Cu) = bone_waist_limits_2;
+	MEMF(frame + 0x34u) = bone_waist_limits;
 	eax = ObjectFindChildIndex(ebx, BoneWaistText_VA);
-	ecx = BoneHeadLimits_BITS(1);
-	edx = BoneHeadLimits_BITS(2);
+	bone_head_limits = BoneHeadLimits(1);
+	bone_head_limits_2 = BoneHeadLimits(2);
 	MEM32(frame + 0xCu) = eax;
-	MEM32(frame + 0x98u) = BoneHeadLimits_BITS(0);
-	eax = BoneHeadLimits_BITS(3);
-	MEM32(frame + 0xA0u) = ecx;
-	ecx = BoneHeadLimits_BITS(4);
-	MEM32(frame + 0xA8u) = edx;
-	edx = BoneHeadLimits_BITS(5);
+	MEMF(frame + 0x98u) = BoneHeadLimits(0);
+	bone_head_limits_3 = BoneHeadLimits(3);
+	MEMF(frame + 0xA0u) = bone_head_limits;
+	bone_head_limits = BoneHeadLimits(4);
+	MEMF(frame + 0xA8u) = bone_head_limits_2;
+	bone_head_limits_2 = BoneHeadLimits(5);
 	MEM32(frame + 0x38u) = 0x12Cu;
 	MEM32(frame + 0x88u) = 4u;
-	MEM32(frame + 0x9Cu) = eax;
-	MEM32(frame + 0xA4u) = ecx;
-	MEM32(frame + 0xACu) = edx;
+	MEMF(frame + 0x9Cu) = bone_head_limits_3;
+	MEMF(frame + 0xA4u) = bone_head_limits;
+	MEMF(frame + 0xACu) = bone_head_limits_2;
 	eax = ObjectFindChildIndex(ebx, BoneHeadText_VA);
-	ecx = BoneArmRightForeLimits_BITS(1);
-	edx = BoneArmRightForeLimits_BITS(2);
+	bone_arm_right_fore_limits = BoneArmRightForeLimits(1);
+	bone_arm_right_fore_limits_2 = BoneArmRightForeLimits(2);
 	MEM32(frame + 0x84u) = eax;
-	MEM32(frame + 0x5Cu) = BoneArmRightForeLimits_BITS(0);
-	eax = BoneArmRightForeLimits_BITS(3);
-	MEM32(frame + 0x64u) = ecx;
-	ecx = BoneArmRightForeLimits_BITS(4);
-	MEM32(frame + 0x6Cu) = edx;
-	edx = BoneArmRightForeLimits_BITS(5);
+	MEMF(frame + 0x5Cu) = BoneArmRightForeLimits(0);
+	bone_arm_right_fore_limits_3 = BoneArmRightForeLimits(3);
+	MEMF(frame + 0x64u) = bone_arm_right_fore_limits;
+	bone_arm_right_fore_limits = BoneArmRightForeLimits(4);
+	MEMF(frame + 0x6Cu) = bone_arm_right_fore_limits_2;
+	bone_arm_right_fore_limits_2 = BoneArmRightForeLimits(5);
 	MEM32(frame + 0xB0u) = 0x12Cu;
 	MEM32(frame + 0x4Cu) = 4u;
-	MEM32(frame + 0x60u) = eax;
-	MEM32(frame + 0x68u) = ecx;
-	MEM32(frame + 0x70u) = edx;
+	MEMF(frame + 0x60u) = bone_arm_right_fore_limits_3;
+	MEMF(frame + 0x68u) = bone_arm_right_fore_limits;
+	MEMF(frame + 0x70u) = bone_arm_right_fore_limits_2;
 	eax = ObjectFindChildIndex(ebx, BoneArmRightForeText_VA);
 	MEM32(frame + 0x48u) = eax;
 	MEM32(frame + 0x74u) = 0x12Cu;
@@ -7603,7 +7606,7 @@ uint32_t VeritechSetPack(uint32_t entity, uint32_t pack)
 	ebx = pack;
 	if (ebx == MEM32(frame))
 	{
-		Entity_pack_armor_BITS(veritech_2) = VeritechPackArmor_BITS(ebx);
+		Entity_pack_armor(veritech_2) = VeritechPackArmor(ebx);
 		g_esp = g_esp + 0x38u;
 		return pack_2;
 	}
@@ -7662,7 +7665,7 @@ uint32_t VeritechSetPack(uint32_t entity, uint32_t pack)
 		ebx = 0u;
 	eax = MEM32(frame + 8u + (edi + ebx * 4u) * 4u);
 	Entity_pack(veritech_2) = ebx;
-	Entity_pack_armor_BITS(veritech_2) = VeritechPackArmor_BITS(ebx);
+	Entity_pack_armor(veritech_2) = VeritechPackArmor(ebx);
 	if (eax == 0u)
 		Entity_spec(veritech_2) = MEM32(frame + 8u + edi * 4u);
 	else
@@ -7779,12 +7782,12 @@ uint32_t VeritechAskVictory(uint32_t ecx, uint32_t entity_handle)
 	eax = 0u;
 	if (veritech_2 != 0u)
 	{
-		Entity_velocity_BITS(veritech_2)[0] = eax;
-		Entity_velocity_BITS(veritech_2)[1] = eax;
-		Entity_velocity_BITS(veritech_2)[2] = eax;
-		Entity_pitch_speed_BITS(veritech_2) = eax;
-		Entity_yaw_speed_BITS(veritech_2) = eax;
-		Entity_roll_speed_BITS(veritech_2) = eax;
+		Entity_velocity(veritech_2)[0] = 0.0f;
+		Entity_velocity(veritech_2)[1] = 0.0f;
+		Entity_velocity(veritech_2)[2] = 0.0f;
+		Entity_pitch_speed(veritech_2) = 0.0f;
+		Entity_yaw_speed(veritech_2) = 0.0f;
+		Entity_roll_speed(veritech_2) = 0.0f;
 		Entity_knock_back_count(veritech_2) = eax;
 		LevelGravitySet(eax);
 		Veritech_victory_asked(veritech_2) = 1u;
@@ -7799,6 +7802,7 @@ uint32_t VeritechBattloidAim(uint32_t object_handle)
 	uint8_t eax_2 = 0;
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_target = 0, speed = 0, veritech = 0, veritech_3 = 0, veritech_handle = 0;
 	float stack_9C = 0;
+	float orientation = 0, orientation_2 = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x98u;
@@ -7931,11 +7935,11 @@ uint32_t VeritechBattloidAim(uint32_t object_handle)
 		}
 		else if (missile_target == 0u && (MEM8(ebx + 0x298u) & 1u) != 0u)
 		{
-			ecx = Entity_orientation_BITS(veritech_3)[5];
-			edx = Entity_orientation_BITS(veritech_3)[8];
-			MEM32(frame + 8u) = Entity_orientation_BITS(veritech_3)[2];
-			MEM32(frame + 0xCu) = ecx;
-			MEM32(frame + 0x10u) = edx;
+			orientation = Entity_orientation(veritech_3)[5];
+			orientation_2 = Entity_orientation(veritech_3)[8];
+			MEMF(frame + 8u) = Entity_orientation(veritech_3)[2];
+			MEMF(frame + 0xCu) = orientation;
+			MEMF(frame + 0x10u) = orientation_2;
 			VectorScaleAdd(frame + 0x14u, veritech_3 + 8u, frame + 8u, 0x447A0000u);
 			ecx = MEM32(frame + 0x18u);
 			edx = MEM32(frame + 0x1Cu);
@@ -8053,7 +8057,8 @@ uint32_t VeritechBattloidSpecialAction(uint32_t veritech_handle, uint32_t arg1, 
    keeps that heading; the veritech's aim while it changes between battloid and sniper. */
 void EntityAimNodeAtTarget(uint32_t entity)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, speed = 0, veritech_2 = 0, veritech_3 = 0, veritech_handle = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, frame = 0, ignored = 0, ignored_2 = 0, speed = 0, veritech_2 = 0, veritech_3 = 0, veritech_handle = 0;
+	float orientation = 0, orientation_2 = 0;
 	double f0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
 	g_esp = g_esp - 0x18u;
@@ -8073,11 +8078,11 @@ void EntityAimNodeAtTarget(uint32_t entity)
 		eax = GameObjectLastObject;
 	if (eax == 0u)
 	{
-		ecx = Entity_orientation_BITS(veritech_3)[5];
-		edx = Entity_orientation_BITS(veritech_3)[8];
-		MEM32(frame + 0xCu) = Entity_orientation_BITS(veritech_3)[2];
-		MEM32(frame + 0x10u) = ecx;
-		MEM32(frame + 0x14u) = edx;
+		orientation = Entity_orientation(veritech_3)[5];
+		orientation_2 = Entity_orientation(veritech_3)[8];
+		MEMF(frame + 0xCu) = Entity_orientation(veritech_3)[2];
+		MEMF(frame + 0x10u) = orientation;
+		MEMF(frame + 0x14u) = orientation_2;
 		ebx = frame + 0xCu;
 		ecx = veritech_3 + 8u;
 		eax = frame;
@@ -8096,11 +8101,11 @@ void EntityAimNodeAtTarget(uint32_t entity)
 	eax = VectorAngleLessThan(veritech_3, frame, float_to_bits((float)FLOAT_AT(MEM32(Veritech_mode_record(veritech_3) + 0x4u))));
 	if (eax == 0u || (double)Entity_control_forward(veritech_3) >= 0.75)
 	{
-		ecx = Entity_orientation_BITS(veritech_3)[5];
-		edx = Entity_orientation_BITS(veritech_3)[8];
-		MEM32(frame + 0xCu) = Entity_orientation_BITS(veritech_3)[2];
-		MEM32(frame + 0x10u) = ecx;
-		MEM32(frame + 0x14u) = edx;
+		orientation = Entity_orientation(veritech_3)[5];
+		orientation_2 = Entity_orientation(veritech_3)[8];
+		MEMF(frame + 0xCu) = Entity_orientation(veritech_3)[2];
+		MEMF(frame + 0x10u) = orientation;
+		MEMF(frame + 0x14u) = orientation_2;
 		ebx = frame + 0xCu;
 		ecx = veritech_3 + 8u;
 		eax = frame;
@@ -8110,7 +8115,7 @@ void EntityAimNodeAtTarget(uint32_t entity)
 		MEMF(eax + 8u) = (float)x87_round(t4 + FLOAT_AT(ecx + 8u));
 		MEMF(eax) = (float)t5;
 		MEMF(eax + 4u) = (float)t6;
-		Veritech_sniper_turn_step_BITS(veritech_3) = 0u;
+		Veritech_sniper_turn_step(veritech_3) = 0.0f;
 		f0 = MatrixGetBasisHeading(frame + 0xCu);
 		Veritech_sniper_turn_target(veritech_3) = (float)f0;
 	}
@@ -8153,13 +8158,13 @@ uint32_t VeritechSniperFire(uint32_t entity)
 		GameObjectFromHandle(eax, &player, &ignored, &ignored_2);
 	else
 		player = GameObjectLastObject;
-	MEM32(frame) = Camera_rotation_BITS(PlayerView_camera(Player_view_VA(player)))[2];
-	MEM32(frame + 4u) = Camera_rotation_BITS(PlayerView_camera(Player_view_VA(player)))[5];
-	MEM32(frame + 8u) = Camera_rotation_BITS(PlayerView_camera(Player_view_VA(player)))[8];
+	MEMF(frame) = Camera_rotation(PlayerView_camera(Player_view_VA(player)))[2];
+	MEMF(frame + 4u) = Camera_rotation(PlayerView_camera(Player_view_VA(player)))[5];
+	MEMF(frame + 8u) = Camera_rotation(PlayerView_camera(Player_view_VA(player)))[8];
 	VectorNormalize(frame, &ignored_3, &ignored64);
 	eax = float_to_bits((float)x87_round((double)Entity_sniper_charge(veritech_2) / FLOAT_AT(WeaponSpec_cost(Weapon_weapon_spec(gun_pod_weapon_2)))));
 	eax = WeaponFire(Veritech_sniper_gun_pod(veritech_2), 1u, Entity_flags(veritech_2) & 0x10u, eax, eax, 0u, 0u, veritech_2 + 0x14u, frame, 0x3F800000u);
-	Entity_sniper_charge_BITS(veritech_2) = 0u;
+	Entity_sniper_charge(veritech_2) = 0.0f;
 	controller = Entity_controller(veritech_2);
 	if ((controller & 0x7C0000u) == 0x40000u)
 	{
@@ -8475,6 +8480,7 @@ uint32_t VeritechFindMissile(uint32_t entity_handle, uint32_t entity, uint32_t u
 	uint32_t camera = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, player = 0, player_handle = 0, player_handle_2 = 0;
 	uint32_t stack_A4 = 0, saved_entity = 0, saved_entity_handle = 0;
 	float stack_1FFFF8 = 0;
+	float rotation = 0;
 	double f0 = 0, f1 = 0, f3 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
 	g_esp = g_esp - 0x94u;
@@ -8524,10 +8530,10 @@ uint32_t VeritechFindMissile(uint32_t entity_handle, uint32_t entity, uint32_t u
 			camera = PlayerView_camera(Player_view_VA(player));
 			if (camera != 0u)
 			{
-				MEM32(frame + 0x78u) = Camera_rotation_BITS(camera)[2];
-				MEM32(frame + 0x7Cu) = Camera_rotation_BITS(camera)[5];
-				eax = Camera_rotation_BITS(camera)[8];
-				MEM32(frame + 0x80u) = eax;
+				MEMF(frame + 0x78u) = Camera_rotation(camera)[2];
+				MEMF(frame + 0x7Cu) = Camera_rotation(camera)[5];
+				rotation = Camera_rotation(camera)[8];
+				MEMF(frame + 0x80u) = rotation;
 			}
 		}
 	}
@@ -8558,10 +8564,10 @@ uint32_t VeritechFindMissile(uint32_t entity_handle, uint32_t entity, uint32_t u
 		MEMF(frame + 0x44u) = (float)FLOAT_AT((MEM32(eax + 0x294u) << 6) + MEM32(eax + 0xD0u) + 0x28u);
 		Matrix3x3MultiplyTransposeRight(frame, eax, frame + 0x24u);
 		edx = MEM32(frame + 0x14u);
-		eax = MEM32(frame + 0x20u);
+		rotation = MEMF(frame + 0x20u);
 		MEM32(frame + 0x78u) = MEM32(frame + 8u);
 		MEM32(frame + 0x7Cu) = edx;
-		MEM32(frame + 0x80u) = eax;
+		MEMF(frame + 0x80u) = rotation;
 	}
 	edx = 0x128u;
 	MEM32(frame + 0x5Cu) = 0x128u;
@@ -8626,7 +8632,7 @@ uint32_t VeritechFindMissile(uint32_t entity_handle, uint32_t entity, uint32_t u
 							if (FLOAT_AT(frame + 0x84u) < FLOAT_AT(frame + 0x88u) && stack_1FFFF8 > FLOAT_AT(frame + 0x6Cu))
 							{
 								ecx = MEM32(frame + 0x84u);
-								MEM32(frame + 0x6Cu) = float_to_bits(stack_1FFFF8);
+								MEMF(frame + 0x6Cu) = stack_1FFFF8;
 								MEM32(frame + 0x88u) = ecx;
 								MEM32(frame + 0x70u) = esi;
 							}
@@ -8634,7 +8640,7 @@ uint32_t VeritechFindMissile(uint32_t entity_handle, uint32_t entity, uint32_t u
 						else
 						{
 							edx = MEM32(frame + 0x84u);
-							MEM32(frame + 0x6Cu) = float_to_bits(stack_1FFFF8);
+							MEMF(frame + 0x6Cu) = stack_1FFFF8;
 							MEM32(frame + 0x88u) = edx;
 							MEM32(frame + 0x70u) = esi;
 						}
@@ -9389,7 +9395,7 @@ void VeritechInitialize(uint32_t ebx, uint32_t esi, uint32_t entry, uint32_t ent
 			Veritech_missile_target(esi) = ebp;
 			VeritechSetPack(ebx, EntityStart_pack(entity_start_2));
 			if (FLOAT_AT(EntitySpec_hit_points(Entity_spec(esi))) == (double)Entity_hit_points(esi))
-				Entity_pack_armor_BITS(esi) = VeritechPackArmor_BITS(EntityStart_pack(entity_start_2));
+				Entity_pack_armor(esi) = VeritechPackArmor(EntityStart_pack(entity_start_2));
 			Veritech_transform_wait(esi) = ebp;
 			Veritech_reentering(esi) = ebp;
 			return;
@@ -9399,7 +9405,7 @@ void VeritechInitialize(uint32_t ebx, uint32_t esi, uint32_t entry, uint32_t ent
 			Veritech_missile_target(esi) = ebp;
 			VeritechSetPack(ebx, EntityStart_pack(entity_start_2));
 			if (FLOAT_AT(EntitySpec_hit_points(Entity_spec(esi))) == (double)Entity_hit_points(esi))
-				Entity_pack_armor_BITS(esi) = VeritechPackArmor_BITS(EntityStart_pack(entity_start_2));
+				Entity_pack_armor(esi) = VeritechPackArmor(EntityStart_pack(entity_start_2));
 			Veritech_transform_wait(esi) = ebp;
 			Veritech_reentering(esi) = ebp;
 			return;
@@ -9410,7 +9416,7 @@ void VeritechInitialize(uint32_t ebx, uint32_t esi, uint32_t entry, uint32_t ent
 	Veritech_missile_target(esi) = ebp;
 	VeritechSetPack(ebx, EntityStart_pack(entity_start_2));
 	if (FLOAT_AT(EntitySpec_hit_points(Entity_spec(esi))) == (double)Entity_hit_points(esi))
-		Entity_pack_armor_BITS(esi) = VeritechPackArmor_BITS(EntityStart_pack(entity_start_2));
+		Entity_pack_armor(esi) = VeritechPackArmor(EntityStart_pack(entity_start_2));
 	Veritech_transform_wait(esi) = ebp;
 	Veritech_reentering(esi) = ebp;
 }
@@ -11582,16 +11588,16 @@ uint32_t PaintDesignIsOpen(uint32_t design)
    targeting), keeping the ones shown before in previous_stats and starting the bars' fade again. */
 void VeritechChoiceScreenSetRatings(uint32_t screen, uint32_t index)
 {
-	VeritechChoiceScreen_previous_stats_BITS(screen)[0] = VeritechChoiceScreen_stats_BITS(screen)[0];
-	VeritechChoiceScreen_previous_stats_BITS(screen)[1] = VeritechChoiceScreen_stats_BITS(screen)[1];
-	VeritechChoiceScreen_previous_stats_BITS(screen)[2] = VeritechChoiceScreen_stats_BITS(screen)[2];
-	VeritechChoiceScreen_previous_stats_BITS(screen)[3] = VeritechChoiceScreen_stats_BITS(screen)[3];
-	VeritechChoiceScreen_previous_stats_BITS(screen)[4] = VeritechChoiceScreen_stats_BITS(screen)[4];
-	VeritechChoiceScreen_stats_BITS(screen)[0] = VeritechChoiceArmorRatings_BITS(index);
-	VeritechChoiceScreen_stats_BITS(screen)[1] = VeritechChoiceSpeedRatings_BITS(index);
-	VeritechChoiceScreen_stats_BITS(screen)[2] = VeritechChoiceAgilityRatings_BITS(index);
-	VeritechChoiceScreen_stats_BITS(screen)[3] = VeritechChoiceMissilesRatings_BITS(index);
-	VeritechChoiceScreen_stats_BITS(screen)[4] = VeritechChoiceTargetingRatings_BITS(index);
+	VeritechChoiceScreen_previous_stats(screen)[0] = VeritechChoiceScreen_stats(screen)[0];
+	VeritechChoiceScreen_previous_stats(screen)[1] = VeritechChoiceScreen_stats(screen)[1];
+	VeritechChoiceScreen_previous_stats(screen)[2] = VeritechChoiceScreen_stats(screen)[2];
+	VeritechChoiceScreen_previous_stats(screen)[3] = VeritechChoiceScreen_stats(screen)[3];
+	VeritechChoiceScreen_previous_stats(screen)[4] = VeritechChoiceScreen_stats(screen)[4];
+	VeritechChoiceScreen_stats(screen)[0] = VeritechChoiceArmorRatings(index);
+	VeritechChoiceScreen_stats(screen)[1] = VeritechChoiceSpeedRatings(index);
+	VeritechChoiceScreen_stats(screen)[2] = VeritechChoiceAgilityRatings(index);
+	VeritechChoiceScreen_stats(screen)[3] = VeritechChoiceMissilesRatings(index);
+	VeritechChoiceScreen_stats(screen)[4] = VeritechChoiceTargetingRatings(index);
 	VeritechChoiceScreen_fade(screen) = 0;
 }
 
@@ -12834,6 +12840,7 @@ void EntityCollideAlongMove(uint32_t entity_handle, uint32_t entity, uint32_t sp
 	uint32_t carry = 0;
 	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, entity_2 = 0, esi = 0, frame = 0, velocity_2 = 0;
 	uint32_t saved_velocity = 0, saved_position = 0, saved_entity_handle = 0;
+	float position_2 = 0, position_3 = 0, position_4 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	g_esp = g_esp - 0xF8u;
@@ -12842,27 +12849,27 @@ void EntityCollideAlongMove(uint32_t entity_handle, uint32_t entity, uint32_t sp
 	saved_position = position;
 	saved_velocity = velocity;
 	entity_2 = entity;
-	ecx = Entity_position_BITS(entity_2)[1];
-	edx = Entity_position_BITS(entity_2)[2];
+	position_2 = Entity_position(entity_2)[1];
+	position_3 = Entity_position(entity_2)[2];
 	esi = velocity;
 	f0 = FLOAT_AT(esi);
-	MEM32(frame + 0x84u) = Entity_position_BITS(entity_2)[0];
-	MEM32(frame + 0x88u) = ecx;
-	MEM32(frame + 0x8Cu) = edx;
+	MEMF(frame + 0x84u) = Entity_position(entity_2)[0];
+	MEMF(frame + 0x88u) = position_2;
+	MEMF(frame + 0x8Cu) = position_3;
 	if (f0 == 0.0f && FLOAT_AT(esi + 4u) == 0.0f && FLOAT_AT(esi + 8u) == 0.0f)
 	{
 		g_esp = g_esp + 0xF8u;
 		return;
 	}
-	edx = Entity_position_BITS(entity_2)[1];
+	position_3 = Entity_position(entity_2)[1];
 	ecx = Entity_controller(entity_2) & 0x7C0000u;
-	MEM32(frame + 0x90u) = Entity_position_BITS(entity_2)[0];
-	eax = Entity_position_BITS(entity_2)[2];
-	MEM32(frame + 0x94u) = edx;
+	MEMF(frame + 0x90u) = Entity_position(entity_2)[0];
+	position_4 = Entity_position(entity_2)[2];
+	MEMF(frame + 0x94u) = position_3;
 	ecx -= 0x40000u;
 	carry = ecx != 0u;
 	ecx = 0u - ecx;
-	MEM32(frame + 0x98u) = eax;
+	MEMF(frame + 0x98u) = position_4;
 	MEMF(frame + 0x9Cu) = (float)FLOAT_AT(EntitySpec_radius(spec));
 	MEM32(frame + 0xE8u) = 0u;
 	MEM32(frame + 0xECu) = 0u;
@@ -13074,7 +13081,7 @@ uint32_t EntityMoveHoverMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 				MotionListEntry_fade_in_time(motion_list_entry_2) = ebx;
 			}
 			MotionListEntry_flags(motion_list_entry_2) &= esi;
-			MotionListEntry_weight_BITS(motion_list_entry_2) = 0x3F800000u;
+			MotionListEntry_weight(motion_list_entry_2) = 1.0;
 			MotionListEntry_motion(motion_list_entry_2) = MEM32(ebp + 0x24u);
 			f0 = x87_round(FLOAT_AT(edi + 0x58u) / FLOAT_AT(MEM32(saved_arg1 + 0xB0u)));
 			MEMF(motion_list_entry_2 + 0x40u) = (float)f0;
@@ -13098,7 +13105,7 @@ uint32_t EntityMoveHoverMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 			MotionListEntry_fade_in_time(motion_list_entry_2) = ebx;
 		}
 		MotionListEntry_flags(motion_list_entry_2) &= esi;
-		MotionListEntry_weight_BITS(motion_list_entry_2) = 0x3F800000u;
+		MotionListEntry_weight(motion_list_entry_2) = 1.0;
 		MotionListEntry_motion(motion_list_entry_2) = MEM32(ebp + 0x20u);
 		f0 = -x87_round(FLOAT_AT(edi + 0x58u) / FLOAT_AT(MEM32(saved_arg1 + 0xB0u)));
 		MEMF(motion_list_entry_2 + 0x40u) = (float)f0;
@@ -13143,7 +13150,7 @@ uint32_t EntityMoveHoverMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 				MotionListEntry_fade_in_time(motion_list_entry_2) = ebx;
 			}
 			MotionListEntry_flags(motion_list_entry_2) &= esi;
-			MotionListEntry_weight_BITS(motion_list_entry_2) = 0x3F800000u;
+			MotionListEntry_weight(motion_list_entry_2) = 1.0;
 			MotionListEntry_motion(motion_list_entry_2) = MEM32(ebp + 0x10u);
 			f0 = -x87_round(stack_1FFFF8 / FLOAT_AT(MEM32(saved_arg1 + 0x70u)));
 			MEMF(motion_list_entry_2 + 0x40u) = (float)f0;
@@ -13167,7 +13174,7 @@ uint32_t EntityMoveHoverMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 			MotionListEntry_fade_in_time(motion_list_entry_2) = ebx;
 		}
 		MotionListEntry_flags(motion_list_entry_2) &= esi;
-		MotionListEntry_weight_BITS(motion_list_entry_2) = 0x3F800000u;
+		MotionListEntry_weight(motion_list_entry_2) = 1.0;
 		MotionListEntry_motion(motion_list_entry_2) = MEM32(ebp + 0x14u);
 		f0 = x87_round(stack_1FFFF8 / FLOAT_AT(MEM32(saved_arg1 + 0x70u)));
 		MEMF(motion_list_entry_2 + 0x40u) = (float)f0;
@@ -13192,7 +13199,7 @@ uint32_t EntityMoveHoverMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 		MotionListEntry_motion(motion_list_entry_3) = edx;
 		MotionListEntry_second_motion(motion_list_entry_3) = edx;
 		MotionListEntry_flags(motion_list_entry_3) = 0x25u;
-		MotionListEntry_weight_BITS(motion_list_entry_3) = 0x3F800000u;
+		MotionListEntry_weight(motion_list_entry_3) = 1.0;
 	}
 	if (!(fabs(stack) > 0.0001f))
 	{
@@ -13200,7 +13207,7 @@ uint32_t EntityMoveHoverMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 		{
 			eax = ObjectMotionStart(MEM32(edi + 0x194u), edx, edx, ebx, 0x25u, 0u);
 			motion_list_entry_3 = eax;
-			MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+			MotionListEntry_speed(motion_list_entry_3) = 1.0;
 			MEM32(motion_list_entry_3 + 0x18u) = 0u;
 		}
 	}
@@ -13227,7 +13234,7 @@ uint32_t EntityMoveHoverMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 				}
 			}
 		}
-		MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+		MotionListEntry_speed(motion_list_entry_3) = 1.0;
 		MEMF(motion_list_entry_3 + 0x18u) = (float)x87_round(stack / FLOAT_AT(MEM32(saved_arg1 + 0x74u)));
 	}
 	else
@@ -13253,7 +13260,7 @@ uint32_t EntityMoveHoverMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 				}
 			}
 		}
-		MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+		MotionListEntry_speed(motion_list_entry_3) = 1.0;
 		MEMF(motion_list_entry_3 + 0x18u) = (float)x87_round(x87_round(stack / FLOAT_AT(MEM32(saved_arg1 + 0x74u))) + 1.0);
 	}
 	if (!(FLOAT_AT(motion_list_entry_3 + 0x18u) < 0.0f))
@@ -13281,9 +13288,10 @@ uint32_t EntityMoveHoverMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
    from EntityCollideAlongMove, then the model's transform and its motions. */
 uint32_t EntityMoveHover(uint32_t handle)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_handle = 0, entity_handle_2 = 0, entity_spec = 0, frame = 0, ignored = 0, ignored_2 = 0, spec = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, entity_handle = 0, entity_handle_2 = 0, entity_spec = 0, frame = 0, ignored = 0, ignored_2 = 0, spec = 0;
 	uint32_t saved_ebx = 0, saved_handle = 0;
 	float stack_D0 = 0;
+	float roll_angle = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	g_esp = g_esp - 0xC8u;
@@ -13298,15 +13306,15 @@ uint32_t EntityMoveHover(uint32_t handle)
 	else
 		entity_2 = GameObjectLastObject;
 	spec = Entity_spec(entity_2);
-	MEM32(frame + 0x5Cu) = Entity_orientation_BITS(entity_2)[0];
-	MEM32(frame + 0x60u) = Entity_orientation_BITS(entity_2)[3];
-	MEM32(frame + 0x64u) = Entity_orientation_BITS(entity_2)[6];
-	MEM32(frame + 0x68u) = Entity_orientation_BITS(entity_2)[1];
-	MEM32(frame + 0x6Cu) = Entity_orientation_BITS(entity_2)[4];
-	MEM32(frame + 0x70u) = Entity_orientation_BITS(entity_2)[7];
-	MEM32(frame + 0x74u) = Entity_orientation_BITS(entity_2)[2];
-	MEM32(frame + 0x78u) = Entity_orientation_BITS(entity_2)[5];
-	MEM32(frame + 0x7Cu) = Entity_orientation_BITS(entity_2)[8];
+	MEMF(frame + 0x5Cu) = Entity_orientation(entity_2)[0];
+	MEMF(frame + 0x60u) = Entity_orientation(entity_2)[3];
+	MEMF(frame + 0x64u) = Entity_orientation(entity_2)[6];
+	MEMF(frame + 0x68u) = Entity_orientation(entity_2)[1];
+	MEMF(frame + 0x6Cu) = Entity_orientation(entity_2)[4];
+	MEMF(frame + 0x70u) = Entity_orientation(entity_2)[7];
+	MEMF(frame + 0x74u) = Entity_orientation(entity_2)[2];
+	MEMF(frame + 0x78u) = Entity_orientation(entity_2)[5];
+	MEMF(frame + 0x7Cu) = Entity_orientation(entity_2)[8];
 	Entity_last_motion_flags(entity_2) = Entity_motion_flags(entity_2);
 	Entity_motion_flags(entity_2) = 0u;
 	MEMF(frame + 0x34u) = (float)FLOAT_AT(EntitySpec_mass(spec));
@@ -13348,26 +13356,26 @@ uint32_t EntityMoveHover(uint32_t handle)
 	GameObjectTurnStepBuildMatrix(entity_2, frame + 0x5Cu, frame + 0x50u, MEM32(frame + 0x34u), frame + 0x80u, frame + 0xA4u, frame + 0x28u, frame);
 	EntityCollideAlongMove(saved_handle, entity_2, spec, frame + 0x1Cu, frame + 0x10u);
 	f0 = FLOAT_AT(frame);
-	Entity_position_BITS(entity_2)[0] = MEM32(frame + 0x1Cu);
-	Entity_position_BITS(entity_2)[1] = MEM32(frame + 0x20u);
-	Entity_position_BITS(entity_2)[2] = MEM32(frame + 0x24u);
-	Entity_orientation_BITS(entity_2)[0] = MEM32(frame + 0x80u);
-	Entity_orientation_BITS(entity_2)[1] = MEM32(frame + 0x84u);
-	Entity_orientation_BITS(entity_2)[2] = MEM32(frame + 0x88u);
-	Entity_orientation_BITS(entity_2)[3] = MEM32(frame + 0x8Cu);
-	Entity_orientation_BITS(entity_2)[4] = MEM32(frame + 0x90u);
-	Entity_orientation_BITS(entity_2)[5] = MEM32(frame + 0x94u);
-	Entity_orientation_BITS(entity_2)[6] = MEM32(frame + 0x98u);
-	Entity_orientation_BITS(entity_2)[7] = MEM32(frame + 0x9Cu);
-	Entity_orientation_BITS(entity_2)[8] = MEM32(frame + 0xA0u);
-	Entity_velocity_BITS(entity_2)[0] = MEM32(frame + 0x10u);
-	Entity_velocity_BITS(entity_2)[1] = MEM32(frame + 0x14u);
-	Entity_velocity_BITS(entity_2)[2] = MEM32(frame + 0x18u);
-	Entity_pitch_speed_BITS(entity_2) = MEM32(frame + 0x28u);
-	edx = MEM32(frame);
-	Entity_yaw_speed_BITS(entity_2) = MEM32(frame + 0x2Cu);
-	Entity_roll_speed_BITS(entity_2) = MEM32(frame + 0x30u);
-	Entity_roll_angle_BITS(entity_2) = edx;
+	Entity_position(entity_2)[0] = MEMF(frame + 0x1Cu);
+	Entity_position(entity_2)[1] = MEMF(frame + 0x20u);
+	Entity_position(entity_2)[2] = MEMF(frame + 0x24u);
+	Entity_orientation(entity_2)[0] = MEMF(frame + 0x80u);
+	Entity_orientation(entity_2)[1] = MEMF(frame + 0x84u);
+	Entity_orientation(entity_2)[2] = MEMF(frame + 0x88u);
+	Entity_orientation(entity_2)[3] = MEMF(frame + 0x8Cu);
+	Entity_orientation(entity_2)[4] = MEMF(frame + 0x90u);
+	Entity_orientation(entity_2)[5] = MEMF(frame + 0x94u);
+	Entity_orientation(entity_2)[6] = MEMF(frame + 0x98u);
+	Entity_orientation(entity_2)[7] = MEMF(frame + 0x9Cu);
+	Entity_orientation(entity_2)[8] = MEMF(frame + 0xA0u);
+	Entity_velocity(entity_2)[0] = MEMF(frame + 0x10u);
+	Entity_velocity(entity_2)[1] = MEMF(frame + 0x14u);
+	Entity_velocity(entity_2)[2] = MEMF(frame + 0x18u);
+	Entity_pitch_speed(entity_2) = MEMF(frame + 0x28u);
+	roll_angle = MEMF(frame);
+	Entity_yaw_speed(entity_2) = MEMF(frame + 0x2Cu);
+	Entity_roll_speed(entity_2) = MEMF(frame + 0x30u);
+	Entity_roll_angle(entity_2) = roll_angle;
 	MatrixRotateZ(frame + 0x80u, float_to_bits((float)x87_round(f0 * 0.017453292f)));
 	eax = SceneObjectSetTransform(Entity_model(entity_2), frame + 0x80u, entity_2 + 8u);
 	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(entity_2));
@@ -13516,9 +13524,9 @@ uint32_t EntityControlForce(uint32_t eax, uint32_t ecx, uint32_t matrix, uint32_
 	MEMF(frame + 4u) = (float)f0;
 	vector3 = force;
 	vector3_2 = 0u;
-	Vector3_z_BITS(vector3) = 0u;
-	Vector3_y_BITS(vector3) = 0u;
-	Vector3_x_BITS(vector3) = 0u;
+	Vector3_z(vector3) = 0.0f;
+	Vector3_y(vector3) = 0.0f;
+	Vector3_x(vector3) = 0.0f;
 	if ((double)Entity_control_forward(entity) != 0.0f || stack_1C != 0.0f)
 	{
 		if (!((double)Entity_control_forward(entity) > 0.0f))
@@ -13968,8 +13976,9 @@ uint32_t OrientationBuildFromDirectionAndAngle(uint32_t arg1, uint32_t orientati
    away. */
 uint32_t EntityPlayFootstep(uint32_t entity, uint32_t arg1, uint32_t model)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_2 = 0, frame = 0, model_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, entity_2 = 0, frame = 0, model_2 = 0;
 	uint32_t saved_eax = 0, saved_entity = 0;
+	float orientation = 0, orientation_2 = 0, orientation_3 = 0;
 	double f0 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x24u;
@@ -13999,22 +14008,22 @@ uint32_t EntityPlayFootstep(uint32_t entity, uint32_t arg1, uint32_t model)
 				return eax;
 			}
 			entity_2 = saved_entity;
-			eax = Entity_orientation_BITS(entity_2)[6];
-			edx = Entity_orientation_BITS(entity_2)[3];
-			MEM32(frame) = Entity_orientation_BITS(entity_2)[0];
-			ecx = Entity_orientation_BITS(entity_2)[1];
-			MEM32(frame + 8u) = eax;
-			eax = Entity_orientation_BITS(entity_2)[7];
-			MEM32(frame + 0xCu) = ecx;
-			ecx = Entity_orientation_BITS(entity_2)[2];
-			MEM32(frame + 0x14u) = eax;
-			eax = Entity_orientation_BITS(entity_2)[8];
-			MEM32(frame + 4u) = edx;
-			edx = Entity_orientation_BITS(entity_2)[4];
-			MEM32(frame + 0x18u) = ecx;
-			MEM32(frame + 0x20u) = eax;
-			MEM32(frame + 0x10u) = edx;
-			MEM32(frame + 0x1Cu) = Entity_orientation_BITS(entity_2)[5];
+			orientation = Entity_orientation(entity_2)[6];
+			orientation_2 = Entity_orientation(entity_2)[3];
+			MEMF(frame) = Entity_orientation(entity_2)[0];
+			orientation_3 = Entity_orientation(entity_2)[1];
+			MEMF(frame + 8u) = orientation;
+			orientation = Entity_orientation(entity_2)[7];
+			MEMF(frame + 0xCu) = orientation_3;
+			orientation_3 = Entity_orientation(entity_2)[2];
+			MEMF(frame + 0x14u) = orientation;
+			orientation = Entity_orientation(entity_2)[8];
+			MEMF(frame + 4u) = orientation_2;
+			orientation_2 = Entity_orientation(entity_2)[4];
+			MEMF(frame + 0x18u) = orientation_3;
+			MEMF(frame + 0x20u) = orientation;
+			MEMF(frame + 0x10u) = orientation_2;
+			MEMF(frame + 0x1Cu) = Entity_orientation(entity_2)[5];
 			Vector3DotProduct(entity_2 + 0x14u, frame + 0x18u);
 			eax = entity_2 + 0x14u;
 			Vector3DotProduct(eax, frame);
@@ -14117,7 +14126,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 		MotionListEntry_motion(motion_list_entry_3) = ebx;
 		MotionListEntry_second_motion(motion_list_entry_3) = ebx;
 		MotionListEntry_flags(motion_list_entry_3) = 0x25u;
-		MotionListEntry_weight_BITS(motion_list_entry_3) = 0x3F800000u;
+		MotionListEntry_weight(motion_list_entry_3) = 1.0;
 	}
 	edx = stack_1FFFF8;
 	eax = edi + 0x14u;
@@ -14220,7 +14229,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 										}
 										else if (second_motion != eax)
 											ObjectCacheSetHandle(motion_list_entry_3, eax);
-										MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+										MotionListEntry_speed(motion_list_entry_3) = 1.0;
 										MEM32(motion_list_entry_3 + 0x18u) = 0u;
 									}
 									else
@@ -14262,7 +14271,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 													MotionEntrySwitchMotion(eax, motion_list_entry_3, eax);
 											}
 										}
-										MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+										MotionListEntry_speed(motion_list_entry_3) = 1.0;
 										MEMF(motion_list_entry_3 + 0x18u) = (float)x87_round(FLOAT_AT(edi + 0x58u) / FLOAT_AT(MEM32(stack_1FFFFC + 0xB0u)));
 									}
 								}
@@ -14306,7 +14315,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 										}
 									}
 									f0_2 = x87_round(FLOAT_AT(edi + 0x58u) / FLOAT_AT(MEM32(stack_1FFFFC + 0xB0u)));
-									MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+									MotionListEntry_speed(motion_list_entry_3) = 1.0;
 									MEMF(motion_list_entry_3 + 0x18u) = (float)x87_round(f0_2 + 1.0);
 								}
 							}
@@ -14324,7 +14333,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 											{
 												motion_list_entry = ObjectMotionStart(MEM32(edi + 0x194u), MEM32(ebp + 0x7Cu), eax, 0xFAu, 0x25u, 0u);
 												motion_list_entry_3 = motion_list_entry;
-												MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+												MotionListEntry_speed(motion_list_entry_3) = 1.0;
 												MEM32(motion_list_entry_3 + 0x18u) = 0x3F800000u;
 												if (stack_24 != 0u)
 												{
@@ -14357,7 +14366,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 													}
 												}
 											}
-											MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+											MotionListEntry_speed(motion_list_entry_3) = 1.0;
 											f0_2 = x87_round(stack_28 / FLOAT_AT(MEM32(stack_1FFFFC + 0x74u)));
 											MEMF(motion_list_entry_3 + 0x18u) = (float)f0_2;
 											MEM32(edi + 0x84u) = MEM32(edi + 0x84u) | 4u;
@@ -14394,7 +14403,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 												}
 											}
 										}
-										MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+										MotionListEntry_speed(motion_list_entry_3) = 1.0;
 										f0_2 = x87_round(x87_round(stack_28 / FLOAT_AT(MEM32(stack_1FFFFC + 0x74u))) + 1.0);
 										MEMF(motion_list_entry_3 + 0x18u) = (float)f0_2;
 										MEM32(edi + 0x84u) = MEM32(edi + 0x84u) | 4u;
@@ -14414,7 +14423,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 									{
 										motion_list_entry = ObjectMotionStart(MEM32(edi + 0x194u), eax, MEM32(ebp + 0x78u), 0xFAu, 0x25u, 0u);
 										motion_list_entry_3 = motion_list_entry;
-										MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+										MotionListEntry_speed(motion_list_entry_3) = 1.0;
 										MEM32(motion_list_entry_3 + 0x18u) = 0u;
 										if (stack_24 != 0u)
 										{
@@ -14441,7 +14450,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 											if (stack_24 != 0u)
 												vcPadRumbleStart(stack_2C, 0xBu, x87_ftol(x87_round(stack_30 * 255.0)), &ignored_2, &ignored);
 										}
-										MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+										MotionListEntry_speed(motion_list_entry_3) = 1.0;
 										MEM32(motion_list_entry_3 + 0x18u) = 0x3F800000u;
 									}
 									else
@@ -14489,7 +14498,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 										else
 											MotionEntrySwitchMotion(eax, motion_list_entry_3, stack_18);
 									}
-									MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+									MotionListEntry_speed(motion_list_entry_3) = 1.0;
 									MEMF(motion_list_entry_3 + 0x18u) = (float)x87_round(stack_30 / FLOAT_AT(MEM32(ebp)));
 									if (stack_24 != 0u)
 									{
@@ -14513,7 +14522,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 									else
 										ObjectCacheSetHandle(motion_list_entry_3, eax);
 								}
-								MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+								MotionListEntry_speed(motion_list_entry_3) = 1.0;
 								MEMF(motion_list_entry_3 + 0x18u) = (float)x87_round(x87_round(stack_30 / FLOAT_AT(MEM32(ebp + 0xCu))) + 1.0);
 								if (stack_24 != 0u)
 								{
@@ -14529,7 +14538,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 							eax = MEM32(ebp + 0x58u);
 							if (MotionListEntry_motion(motion_list_entry_3) == eax)
 							{
-								MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+								MotionListEntry_speed(motion_list_entry_3) = 1.0;
 								MEM32(motion_list_entry_3 + 0x18u) = 0u;
 							}
 							else
@@ -14538,13 +14547,13 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 								motion_list_entry_3 = motion_list_entry;
 								if (stack_24 == 0u)
 								{
-									MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+									MotionListEntry_speed(motion_list_entry_3) = 1.0;
 									MEM32(motion_list_entry_3 + 0x18u) = 0u;
 								}
 								else
 								{
 									vcPadRumbleStart(stack_2C, 0xBu, x87_ftol(x87_round(stack_30 * -255.0)), &ignored_2, &ignored);
-									MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+									MotionListEntry_speed(motion_list_entry_3) = 1.0;
 									MEM32(motion_list_entry_3 + 0x18u) = 0u;
 								}
 							}
@@ -14612,7 +14621,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 													L_0505DF = false;
 													motion_list_entry = ObjectMotionStart(stack_54, stack_50, stack_4C, stack_48, 0x25u, 0u);
 													motion_list_entry_3 = motion_list_entry;
-													MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+													MotionListEntry_speed(motion_list_entry_3) = 1.0;
 													MEM32(motion_list_entry_3 + 0x18u) = 0u;
 													if (stack_24 != 0u)
 													{
@@ -14744,7 +14753,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 													else
 														MotionEntrySwitchMotion(eax, motion_list_entry_3, eax);
 												}
-												MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+												MotionListEntry_speed(motion_list_entry_3) = 1.0;
 												MEMF(motion_list_entry_3 + 0x18u) = (float)x87_round(FLOAT_AT(edi + 0x58u) / x87_round(FLOAT_AT(MEM32(stack_1FFFFC + 0xB0u)) * 1.0));
 												if (stack_24 != 0u)
 												{
@@ -14767,7 +14776,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 													else
 														ObjectCacheSetHandle(motion_list_entry_3, eax);
 												}
-												MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+												MotionListEntry_speed(motion_list_entry_3) = 1.0;
 												MEMF(motion_list_entry_3 + 0x18u) = (float)x87_round(x87_round(FLOAT_AT(edi + 0x58u) / x87_round(FLOAT_AT(MEM32(stack_1FFFFC + 0xB0u)) * 1.0)) + 1.0);
 												if (stack_24 != 0u)
 												{
@@ -14791,7 +14800,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 												else
 													MotionEntrySwitchMotion(eax, motion_list_entry_3, eax);
 											}
-											MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+											MotionListEntry_speed(motion_list_entry_3) = 1.0;
 											MEMF(motion_list_entry_3 + 0x18u) = (float)x87_round(stack_28 / x87_round(FLOAT_AT(MEM32(stack_1FFFFC + 0x74u)) * 1.0));
 											if (stack_24 != 0u)
 											{
@@ -14814,7 +14823,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 												else
 													ObjectCacheSetHandle(motion_list_entry_3, eax);
 											}
-											MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+											MotionListEntry_speed(motion_list_entry_3) = 1.0;
 											MEMF(motion_list_entry_3 + 0x18u) = (float)x87_round(x87_round(stack_28 / x87_round(FLOAT_AT(MEM32(stack_1FFFFC + 0x74u)) * 1.0)) + 1.0);
 											if (stack_24 != 0u)
 											{
@@ -14838,7 +14847,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 											else
 												MotionEntrySwitchMotion(eax, motion_list_entry_3, eax);
 										}
-										MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+										MotionListEntry_speed(motion_list_entry_3) = 1.0;
 										MEMF(motion_list_entry_3 + 0x18u) = (float)x87_round(stack_30 / x87_round(FLOAT_AT(MEM32(stack_1FFFFC + 0x68u)) * 1.0));
 										if (stack_24 != 0u)
 										{
@@ -14861,7 +14870,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 											else
 												ObjectCacheSetHandle(motion_list_entry_3, eax);
 										}
-										MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+										MotionListEntry_speed(motion_list_entry_3) = 1.0;
 										MEMF(motion_list_entry_3 + 0x18u) = (float)x87_round(x87_round(stack_30 / x87_round(FLOAT_AT(MEM32(stack_1FFFFC + 0x68u)) * 1.0)) + 1.0);
 										if (stack_24 != 0u)
 										{
@@ -14892,7 +14901,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 							stack_54 = MEM32(edi + 0x194u);
 							motion_list_entry = ObjectMotionStart(stack_54, stack_50, stack_4C, 0xFAu, 0x25u, 0u);
 							motion_list_entry_3 = motion_list_entry;
-							MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+							MotionListEntry_speed(motion_list_entry_3) = 1.0;
 							MEM32(motion_list_entry_3 + 0x18u) = 0u;
 						}
 					}
@@ -14906,7 +14915,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 							stack_54 = MEM32(edi + 0x194u);
 							motion_list_entry = ObjectMotionStart(stack_54, stack_50, stack_4C, 0xFAu, 0x25u, 0u);
 							motion_list_entry_3 = motion_list_entry;
-							MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+							MotionListEntry_speed(motion_list_entry_3) = 1.0;
 							MEM32(motion_list_entry_3 + 0x18u) = 0u;
 						}
 					}
@@ -14921,7 +14930,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 						stack_54 = MEM32(edi + 0x194u);
 						motion_list_entry = ObjectMotionStart(stack_54, stack_50, stack_4C, 0xFAu, 0x25u, 0u);
 						motion_list_entry_3 = motion_list_entry;
-						MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+						MotionListEntry_speed(motion_list_entry_3) = 1.0;
 						MEM32(motion_list_entry_3 + 0x18u) = 0u;
 					}
 				}
@@ -14935,7 +14944,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 						stack_54 = MEM32(edi + 0x194u);
 						motion_list_entry = ObjectMotionStart(stack_54, stack_50, stack_4C, 0xFAu, 0x25u, 0u);
 						motion_list_entry_3 = motion_list_entry;
-						MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+						MotionListEntry_speed(motion_list_entry_3) = 1.0;
 						MEM32(motion_list_entry_3 + 0x18u) = 0u;
 					}
 				}
@@ -14962,7 +14971,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 						{
 							motion_list_entry = ObjectMotionStart(MEM32(edi + 0x194u), eax, eax, 0xFAu, 0x25u, 0u);
 							motion_list_entry_3 = motion_list_entry;
-							MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+							MotionListEntry_speed(motion_list_entry_3) = 1.0;
 							MEM32(motion_list_entry_3 + 0x18u) = 0u;
 						}
 					}
@@ -14979,7 +14988,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 							else
 								MotionEntrySwitchMotion(eax, motion_list_entry_3, eax);
 						}
-						MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+						MotionListEntry_speed(motion_list_entry_3) = 1.0;
 						MEMF(motion_list_entry_3 + 0x18u) = (float)x87_round(FLOAT_AT(edi + 0x58u) / FLOAT_AT(MEM32(stack_1FFFFC + 0xB0u)));
 					}
 					else
@@ -14995,7 +15004,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 							else
 								ObjectCacheSetHandle(motion_list_entry_3, eax);
 						}
-						MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+						MotionListEntry_speed(motion_list_entry_3) = 1.0;
 						MEMF(motion_list_entry_3 + 0x18u) = (float)x87_round(x87_round(FLOAT_AT(edi + 0x58u) / FLOAT_AT(MEM32(stack_1FFFFC + 0xB0u))) + 1.0);
 					}
 				}
@@ -15012,7 +15021,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 						else
 							MotionEntrySwitchMotion(eax, motion_list_entry_3, eax);
 					}
-					MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+					MotionListEntry_speed(motion_list_entry_3) = 1.0;
 					MEMF(motion_list_entry_3 + 0x18u) = (float)x87_round(stack_28 / x87_round(FLOAT_AT(MEM32(stack_1FFFFC + 0x74u)) * FLOAT_AT(MEM32(stack_1FFFFC + 0x50u))));
 				}
 				else
@@ -15028,7 +15037,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 						else
 							ObjectCacheSetHandle(motion_list_entry_3, eax);
 					}
-					MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+					MotionListEntry_speed(motion_list_entry_3) = 1.0;
 					MEMF(motion_list_entry_3 + 0x18u) = (float)x87_round(x87_round(stack_28 / x87_round(FLOAT_AT(MEM32(stack_1FFFFC + 0x74u)) * FLOAT_AT(MEM32(stack_1FFFFC + 0x50u)))) + 1.0);
 				}
 			}
@@ -15045,7 +15054,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 					else
 						MotionEntrySwitchMotion(eax, motion_list_entry_3, eax);
 				}
-				MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+				MotionListEntry_speed(motion_list_entry_3) = 1.0;
 				MEMF(motion_list_entry_3 + 0x18u) = (float)x87_round(stack_30 / FLOAT_AT(MEM32(stack_1FFFFC + 0x68u)));
 			}
 			else
@@ -15061,7 +15070,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 					else
 						ObjectCacheSetHandle(motion_list_entry_3, eax);
 				}
-				MotionListEntry_speed_BITS(motion_list_entry_3) = 0x3F800000u;
+				MotionListEntry_speed(motion_list_entry_3) = 1.0;
 				MEMF(motion_list_entry_3 + 0x18u) = (float)x87_round(x87_round(stack_30 / FLOAT_AT(MEM32(stack_1FFFFC + 0x68u))) + 1.0);
 			}
 			MEM32(edi + 0x84u) = MEM32(edi + 0x84u) | 2u;
@@ -15112,6 +15121,7 @@ uint32_t EntityMoveOnGround(uint32_t own_handle)
 	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, entity_handle = 0, entity_spec = 0, entity_spec_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, spec = 0;
 	uint32_t stack_E4 = 0;
 	uint32_t jump_target = 0;
+	float roll_angle = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
 	g_esp = g_esp - 0xDCu;
@@ -15128,15 +15138,15 @@ uint32_t EntityMoveOnGround(uint32_t own_handle)
 	MEM32(frame + 0x30u) = 0u;
 	f0 = LevelGravityGet();
 	MEMF(frame + 4u) = (float)f0;
-	MEM32(frame + 0x70u) = Entity_orientation_BITS(entity_3)[0];
-	MEM32(frame + 0x74u) = Entity_orientation_BITS(entity_3)[3];
-	MEM32(frame + 0x78u) = Entity_orientation_BITS(entity_3)[6];
-	MEM32(frame + 0x7Cu) = Entity_orientation_BITS(entity_3)[1];
-	MEM32(frame + 0x80u) = Entity_orientation_BITS(entity_3)[4];
-	MEM32(frame + 0x84u) = Entity_orientation_BITS(entity_3)[7];
-	MEM32(frame + 0x88u) = Entity_orientation_BITS(entity_3)[2];
-	MEM32(frame + 0x8Cu) = Entity_orientation_BITS(entity_3)[5];
-	MEM32(frame + 0x90u) = Entity_orientation_BITS(entity_3)[8];
+	MEMF(frame + 0x70u) = Entity_orientation(entity_3)[0];
+	MEMF(frame + 0x74u) = Entity_orientation(entity_3)[3];
+	MEMF(frame + 0x78u) = Entity_orientation(entity_3)[6];
+	MEMF(frame + 0x7Cu) = Entity_orientation(entity_3)[1];
+	MEMF(frame + 0x80u) = Entity_orientation(entity_3)[4];
+	MEMF(frame + 0x84u) = Entity_orientation(entity_3)[7];
+	MEMF(frame + 0x88u) = Entity_orientation(entity_3)[2];
+	MEMF(frame + 0x8Cu) = Entity_orientation(entity_3)[5];
+	MEMF(frame + 0x90u) = Entity_orientation(entity_3)[8];
 	Entity_last_motion_flags(entity_3) = Entity_motion_flags(entity_3);
 	Entity_motion_flags(entity_3) = 0u;
 	MEMF(frame + 0x48u) = (float)FLOAT_AT(EntitySpec_mass(spec));
@@ -15220,9 +15230,9 @@ uint32_t EntityMoveOnGround(uint32_t own_handle)
 		f0 = Vector3NormalizeReturnLength(frame, frame + 0x18u);
 		if (f0 < 6.0 && FLOAT_AT(frame + 4u) > -0.766f)
 		{
-			MEM32(frame + 0x24u) = Entity_position_BITS(entity_3)[0];
-			MEM32(frame + 0x28u) = Entity_position_BITS(entity_3)[1];
-			MEM32(frame + 0x2Cu) = Entity_position_BITS(entity_3)[2];
+			MEMF(frame + 0x24u) = Entity_position(entity_3)[0];
+			MEMF(frame + 0x28u) = Entity_position(entity_3)[1];
+			MEMF(frame + 0x2Cu) = Entity_position(entity_3)[2];
 			MEM32(frame + 0x18u) = 0u;
 			MEM32(frame + 0x1Cu) = 0u;
 			MEM32(frame + 0x20u) = 0u;
@@ -15230,26 +15240,26 @@ uint32_t EntityMoveOnGround(uint32_t own_handle)
 		}
 	}
 	f0_2 = FLOAT_AT(frame + 0x30u);
-	Entity_position_BITS(entity_3)[0] = MEM32(frame + 0x24u);
-	Entity_position_BITS(entity_3)[1] = MEM32(frame + 0x28u);
-	Entity_position_BITS(entity_3)[2] = MEM32(frame + 0x2Cu);
-	Entity_orientation_BITS(entity_3)[0] = MEM32(frame + 0x94u);
-	Entity_orientation_BITS(entity_3)[1] = MEM32(frame + 0x98u);
-	Entity_orientation_BITS(entity_3)[2] = MEM32(frame + 0x9Cu);
-	Entity_orientation_BITS(entity_3)[3] = MEM32(frame + 0xA0u);
-	Entity_orientation_BITS(entity_3)[4] = MEM32(frame + 0xA4u);
-	Entity_orientation_BITS(entity_3)[5] = MEM32(frame + 0xA8u);
-	Entity_orientation_BITS(entity_3)[6] = MEM32(frame + 0xACu);
-	Entity_orientation_BITS(entity_3)[7] = MEM32(frame + 0xB0u);
-	Entity_orientation_BITS(entity_3)[8] = MEM32(frame + 0xB4u);
-	Entity_velocity_BITS(entity_3)[0] = MEM32(frame + 0x18u);
-	Entity_velocity_BITS(entity_3)[1] = MEM32(frame + 0x1Cu);
-	Entity_velocity_BITS(entity_3)[2] = MEM32(frame + 0x20u);
-	Entity_pitch_speed_BITS(entity_3) = MEM32(frame + 0x3Cu);
-	eax = MEM32(frame + 0x30u);
-	Entity_yaw_speed_BITS(entity_3) = MEM32(frame + 0x40u);
-	Entity_roll_speed_BITS(entity_3) = MEM32(frame + 0x44u);
-	Entity_roll_angle_BITS(entity_3) = eax;
+	Entity_position(entity_3)[0] = MEMF(frame + 0x24u);
+	Entity_position(entity_3)[1] = MEMF(frame + 0x28u);
+	Entity_position(entity_3)[2] = MEMF(frame + 0x2Cu);
+	Entity_orientation(entity_3)[0] = MEMF(frame + 0x94u);
+	Entity_orientation(entity_3)[1] = MEMF(frame + 0x98u);
+	Entity_orientation(entity_3)[2] = MEMF(frame + 0x9Cu);
+	Entity_orientation(entity_3)[3] = MEMF(frame + 0xA0u);
+	Entity_orientation(entity_3)[4] = MEMF(frame + 0xA4u);
+	Entity_orientation(entity_3)[5] = MEMF(frame + 0xA8u);
+	Entity_orientation(entity_3)[6] = MEMF(frame + 0xACu);
+	Entity_orientation(entity_3)[7] = MEMF(frame + 0xB0u);
+	Entity_orientation(entity_3)[8] = MEMF(frame + 0xB4u);
+	Entity_velocity(entity_3)[0] = MEMF(frame + 0x18u);
+	Entity_velocity(entity_3)[1] = MEMF(frame + 0x1Cu);
+	Entity_velocity(entity_3)[2] = MEMF(frame + 0x20u);
+	Entity_pitch_speed(entity_3) = MEMF(frame + 0x3Cu);
+	roll_angle = MEMF(frame + 0x30u);
+	Entity_yaw_speed(entity_3) = MEMF(frame + 0x40u);
+	Entity_roll_speed(entity_3) = MEMF(frame + 0x44u);
+	Entity_roll_angle(entity_3) = roll_angle;
 	MatrixRotateZ(frame + 0x94u, float_to_bits((float)x87_round(f0_2 * 0.017453292f)));
 	eax = SceneObjectSetTransform(Entity_model(entity_3), frame + 0x94u, entity_3 + 8u);
 	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(entity_3));
@@ -16122,7 +16132,7 @@ void VehicleStartTumble(uint32_t entity)
 	f0 = (double)(int32_t)edx;
 	if ((int32_t)edx < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
-	Entity_knock_back_BITS(entity)[1] = 0x4756D800u;
+	Entity_knock_back(entity)[1] = 5.5e+04;
 	Entity_knock_back(entity)[0] = (float)x87_round(f0 - 5e+01);
 	eax = vcRandom();
 	edx = x86_urem64(0u, eax, 0x64u);
@@ -16155,12 +16165,12 @@ void VehicleTumbleExplode(uint32_t entity)
 {
 	uint32_t ignored = 0, ignored_2 = 0;
 
-	Entity_velocity_BITS(entity)[0] = 0u;
-	Entity_velocity_BITS(entity)[1] = 0u;
-	Entity_velocity_BITS(entity)[2] = 0u;
-	Entity_pitch_speed_BITS(entity) = 0u;
-	Entity_yaw_speed_BITS(entity) = 0u;
-	Entity_roll_speed_BITS(entity) = 0u;
+	Entity_velocity(entity)[0] = 0.0f;
+	Entity_velocity(entity)[1] = 0.0f;
+	Entity_velocity(entity)[2] = 0.0f;
+	Entity_pitch_speed(entity) = 0.0f;
+	Entity_yaw_speed(entity) = 0.0f;
+	Entity_roll_speed(entity) = 0.0f;
 	EffectCreateInstance(0u, Entity_model(entity), 0xFFFFFFFFu, 0u, entity + 8u, entity + 0x30u, 0u, &ignored, &ignored_2);
 }
 
@@ -16448,22 +16458,23 @@ void ZenHeavyMissileTurretSetEnabled(uint32_t eax, uint32_t ecx, uint32_t data)
    terrain. */
 void ZenHeavyMissileTurretCreateModel(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(ZenHeavyMissileTurretModel);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 11.61f);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 11.61f;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x43160000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -16566,25 +16577,25 @@ uint32_t ZenHeavyMissileTurret_Startup(void)
 	MissileLauncherData_tube_count(ZenHeavyMissileTurretMissileLauncherData_VA) = 2u;
 	MissileLauncherData_per_tube(ZenHeavyMissileTurretMissileLauncherData_VA) = 3u;
 	MissileLauncherData_tube_nodes(ZenHeavyMissileTurretMissileLauncherData_VA)[0] = ecx;
-	MissileLauncherData_volley_spread_BITS(ZenHeavyMissileTurretMissileLauncherData_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(ZenHeavyMissileTurretMissileLauncherData_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenHeavyMissileTurretMissileLauncherData_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenHeavyMissileTurretMissileLauncherData_VA)[3] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ZenHeavyMissileTurretMissileLauncherData_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenHeavyMissileTurretMissileLauncherData_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenHeavyMissileTurretMissileLauncherData_VA)[9] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ZenHeavyMissileTurretMissileLauncherData_VA)[10] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenHeavyMissileTurretMissileLauncherData_VA)[11] = 0u;
+	MissileLauncherData_volley_spread(ZenHeavyMissileTurretMissileLauncherData_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(ZenHeavyMissileTurretMissileLauncherData_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(ZenHeavyMissileTurretMissileLauncherData_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(ZenHeavyMissileTurretMissileLauncherData_VA)[3] = 0.33f;
+	MissileLauncherData_volley_spread(ZenHeavyMissileTurretMissileLauncherData_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(ZenHeavyMissileTurretMissileLauncherData_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(ZenHeavyMissileTurretMissileLauncherData_VA)[9] = 0.33f;
+	MissileLauncherData_volley_spread(ZenHeavyMissileTurretMissileLauncherData_VA)[10] = 0.0f;
+	MissileLauncherData_volley_spread(ZenHeavyMissileTurretMissileLauncherData_VA)[11] = 0.0f;
 	MissileLauncherData_tube_nodes(ZenHeavyMissileTurretMissileLauncherData_VA)[1] = eax;
-	MissileLauncherData_volley_spread_BITS(ZenHeavyMissileTurretMissileLauncherData_VA)[12] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(ZenHeavyMissileTurretMissileLauncherData_VA)[13] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenHeavyMissileTurretMissileLauncherData_VA)[14] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenHeavyMissileTurretMissileLauncherData_VA)[15] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ZenHeavyMissileTurretMissileLauncherData_VA)[16] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenHeavyMissileTurretMissileLauncherData_VA)[17] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenHeavyMissileTurretMissileLauncherData_VA)[18] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ZenHeavyMissileTurretMissileLauncherData_VA)[19] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenHeavyMissileTurretMissileLauncherData_VA)[20] = 0u;
+	MissileLauncherData_volley_spread(ZenHeavyMissileTurretMissileLauncherData_VA)[12] = 1.0;
+	MissileLauncherData_volley_spread(ZenHeavyMissileTurretMissileLauncherData_VA)[13] = 0.0f;
+	MissileLauncherData_volley_spread(ZenHeavyMissileTurretMissileLauncherData_VA)[14] = 0.0f;
+	MissileLauncherData_volley_spread(ZenHeavyMissileTurretMissileLauncherData_VA)[15] = 0.33f;
+	MissileLauncherData_volley_spread(ZenHeavyMissileTurretMissileLauncherData_VA)[16] = 0.0f;
+	MissileLauncherData_volley_spread(ZenHeavyMissileTurretMissileLauncherData_VA)[17] = 0.0f;
+	MissileLauncherData_volley_spread(ZenHeavyMissileTurretMissileLauncherData_VA)[18] = 0.33f;
+	MissileLauncherData_volley_spread(ZenHeavyMissileTurretMissileLauncherData_VA)[19] = 0.0f;
+	MissileLauncherData_volley_spread(ZenHeavyMissileTurretMissileLauncherData_VA)[20] = 0.0f;
 	MatrixSetHeadingPitch(ZenHeavyMissileTurretTurnStep_VA, edi, ebx, &ignored, &ignored_2);
 	MatrixSetHeadingPitch(ZenHeavyMissileTurretTurnStepBack_VA, 0xBF800000u, ebx, &ignored, &ignored_2);
 	ObjectGetBoneTransform(ZenHeavyMissileTurretModel, ZenHeavyMissileTurretLauncherNode, ZenHeavyMissileTurretLauncherRest_VA, frame);
@@ -17136,22 +17147,23 @@ void ZenLightMissileTurretSetEnabled(uint32_t entry, uint32_t entity, uint32_t d
    terrain. */
 void ZenLightMissileTurretCreateModel(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(ZenLightMissileTurretModel);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 11.61f);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 11.61f;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x43160000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -17237,25 +17249,25 @@ uint32_t ZenLightMissileTurret_Startup(void)
 	MissileLauncherData_tube_count(ZenLightMissileTurretMissileLauncherData_VA) = 2u;
 	MissileLauncherData_per_tube(ZenLightMissileTurretMissileLauncherData_VA) = 3u;
 	MissileLauncherData_tube_nodes(ZenLightMissileTurretMissileLauncherData_VA)[0] = ecx;
-	MissileLauncherData_volley_spread_BITS(ZenLightMissileTurretMissileLauncherData_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(ZenLightMissileTurretMissileLauncherData_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenLightMissileTurretMissileLauncherData_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenLightMissileTurretMissileLauncherData_VA)[3] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ZenLightMissileTurretMissileLauncherData_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenLightMissileTurretMissileLauncherData_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenLightMissileTurretMissileLauncherData_VA)[9] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ZenLightMissileTurretMissileLauncherData_VA)[10] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenLightMissileTurretMissileLauncherData_VA)[11] = 0u;
+	MissileLauncherData_volley_spread(ZenLightMissileTurretMissileLauncherData_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(ZenLightMissileTurretMissileLauncherData_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(ZenLightMissileTurretMissileLauncherData_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(ZenLightMissileTurretMissileLauncherData_VA)[3] = 0.33f;
+	MissileLauncherData_volley_spread(ZenLightMissileTurretMissileLauncherData_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(ZenLightMissileTurretMissileLauncherData_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(ZenLightMissileTurretMissileLauncherData_VA)[9] = 0.33f;
+	MissileLauncherData_volley_spread(ZenLightMissileTurretMissileLauncherData_VA)[10] = 0.0f;
+	MissileLauncherData_volley_spread(ZenLightMissileTurretMissileLauncherData_VA)[11] = 0.0f;
 	MissileLauncherData_tube_nodes(ZenLightMissileTurretMissileLauncherData_VA)[1] = eax;
-	MissileLauncherData_volley_spread_BITS(ZenLightMissileTurretMissileLauncherData_VA)[12] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(ZenLightMissileTurretMissileLauncherData_VA)[13] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenLightMissileTurretMissileLauncherData_VA)[14] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenLightMissileTurretMissileLauncherData_VA)[15] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ZenLightMissileTurretMissileLauncherData_VA)[16] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenLightMissileTurretMissileLauncherData_VA)[17] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenLightMissileTurretMissileLauncherData_VA)[18] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ZenLightMissileTurretMissileLauncherData_VA)[19] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenLightMissileTurretMissileLauncherData_VA)[20] = 0u;
+	MissileLauncherData_volley_spread(ZenLightMissileTurretMissileLauncherData_VA)[12] = 1.0;
+	MissileLauncherData_volley_spread(ZenLightMissileTurretMissileLauncherData_VA)[13] = 0.0f;
+	MissileLauncherData_volley_spread(ZenLightMissileTurretMissileLauncherData_VA)[14] = 0.0f;
+	MissileLauncherData_volley_spread(ZenLightMissileTurretMissileLauncherData_VA)[15] = 0.33f;
+	MissileLauncherData_volley_spread(ZenLightMissileTurretMissileLauncherData_VA)[16] = 0.0f;
+	MissileLauncherData_volley_spread(ZenLightMissileTurretMissileLauncherData_VA)[17] = 0.0f;
+	MissileLauncherData_volley_spread(ZenLightMissileTurretMissileLauncherData_VA)[18] = 0.33f;
+	MissileLauncherData_volley_spread(ZenLightMissileTurretMissileLauncherData_VA)[19] = 0.0f;
+	MissileLauncherData_volley_spread(ZenLightMissileTurretMissileLauncherData_VA)[20] = 0.0f;
 	MatrixSetHeadingPitch(ZenLightMissileTurretTurnStep_VA, edi, ebx, &ignored, &ignored_2);
 	MatrixSetHeadingPitch(ZenLightMissileTurretTurnStepBack_VA, 0xBF800000u, ebx, &ignored, &ignored_2);
 	ObjectGetBoneTransform(ZenLightMissileTurretModel, ZenLightMissileTurretLauncherNode, ZenLightMissileTurretLauncherRest_VA, frame);
@@ -17857,22 +17869,23 @@ void ZenCruiserTurret1Init(uint32_t data, uint32_t ebx, uint32_t entity, uint32_
 /* Makes the cruiser turret's model, a clone of ZenCruiserTurret1Model, with a shadow on the terrain. */
 void ZenCruiserTurret1CreateModel(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(ZenCruiserTurret1Model);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 11.61f);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 11.61f;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x43160000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -18117,42 +18130,43 @@ uint32_t ZenCruiserTurret1_StateMachine(uint32_t entry, uint32_t object, uint32_
 /* The ZenCruiserTurret1 type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t ZenCruiserTurret1_Startup(void)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, handle = 0;
+	uint32_t eax = 0, ebx = 0, esi = 0, frame = 0, handle = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0x7Cu;
 	frame = g_esp;
 	eax = vcMultiSubObjectCreateByName(ZenCruiserTurret1Text_VA);
 	ZenCruiserTurret1Model = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(ZenCruiserTurret1MidLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ZenCruiserTurret1MidLimits_VA);
 	esi = ZenCruiserTurret1Model;
 	x86_rep_stos32(frame, 0u, 0x1Eu);
-	ecx = AimNodeLimits_heading_max_BITS(ZenCruiserTurret1MidLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(ZenCruiserTurret1MidLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ZenCruiserTurret1MidLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ZenCruiserTurret1MidLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ZenCruiserTurret1MidLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ZenCruiserTurret1MidLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(ZenCruiserTurret1MidLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ZenCruiserTurret1MidLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ZenCruiserTurret1MidLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ZenCruiserTurret1MidLimits_VA);
 	MEM32(frame + 4u) = 0u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ZenTurretMid1Text_VA);
-	ecx = AimNodeLimits_heading_max_BITS(ZenCruiserTurret1LazerLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(ZenCruiserTurret1LazerLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ZenCruiserTurret1LazerLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ZenCruiserTurret1LazerLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(ZenCruiserTurret1LazerLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ZenCruiserTurret1LazerLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ZenCruiserTurret1LazerLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ZenCruiserTurret1LazerLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(ZenCruiserTurret1LazerLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ZenCruiserTurret1LazerLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ZenCruiserTurret1LazerLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ZenCruiserTurret1LazerLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ZenCruiserTurret1LazerText_VA);
 	MEM32(frame + 0x3Cu) = eax;
 	MEM32(frame + 0x68u) = 0xFAu;
@@ -18388,22 +18402,23 @@ uint32_t VF1FighterFireGunAndMissiles(uint32_t own_handle, uint32_t arg1, uint32
 /* Clones the VF-1S fighter model for a new AI fighter and puts a shadow under it. */
 void VF1SXFighterCreateModel(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(VF1SXFighterModel);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 6.425f);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 6.425f;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -18601,43 +18616,43 @@ uint32_t VF1SXFighter_Startup(void)
 	MissileLauncherData_drift_spread(VF1SXFighterLauncherData_VA) = 0x64u;
 	MissileLauncherData_launch_gap(VF1SXFighterLauncherData_VA) = 0xC8u;
 	MissileLauncherData_tube_nodes(VF1SXFighterLauncherData_VA)[0] = edx;
-	MissileLauncherData_volley_spread_BITS(VF1SXFighterLauncherData_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(VF1SXFighterLauncherData_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1SXFighterLauncherData_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1SXFighterLauncherData_VA)[3] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1SXFighterLauncherData_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1SXFighterLauncherData_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1SXFighterLauncherData_VA)[6] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(VF1SXFighterLauncherData_VA)[7] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1SXFighterLauncherData_VA)[8] = 0u;
-	MissileLauncherData_tube_offsets_BITS(VF1SXFighterLauncherData_VA)[0] = 0x3ECCCCCDu;
-	MissileLauncherData_tube_offsets_BITS(VF1SXFighterLauncherData_VA)[1] = 0xC0400000u;
-	MissileLauncherData_tube_offsets_BITS(VF1SXFighterLauncherData_VA)[2] = 0xC0000000u;
-	MissileLauncherData_tube_offsets_BITS(VF1SXFighterLauncherData_VA)[3] = 0u;
-	MissileLauncherData_tube_offsets_BITS(VF1SXFighterLauncherData_VA)[4] = 0xC0400000u;
-	MissileLauncherData_tube_offsets_BITS(VF1SXFighterLauncherData_VA)[5] = 0xC0000000u;
-	MissileLauncherData_tube_offsets_BITS(VF1SXFighterLauncherData_VA)[6] = 0xBECCCCCDu;
-	MissileLauncherData_tube_offsets_BITS(VF1SXFighterLauncherData_VA)[7] = 0xC0400000u;
-	MissileLauncherData_tube_offsets_BITS(VF1SXFighterLauncherData_VA)[8] = 0xC0000000u;
+	MissileLauncherData_volley_spread(VF1SXFighterLauncherData_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(VF1SXFighterLauncherData_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(VF1SXFighterLauncherData_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(VF1SXFighterLauncherData_VA)[3] = 0.0f;
+	MissileLauncherData_volley_spread(VF1SXFighterLauncherData_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(VF1SXFighterLauncherData_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(VF1SXFighterLauncherData_VA)[6] = -1.0;
+	MissileLauncherData_volley_spread(VF1SXFighterLauncherData_VA)[7] = 0.0f;
+	MissileLauncherData_volley_spread(VF1SXFighterLauncherData_VA)[8] = 0.0f;
+	MissileLauncherData_tube_offsets(VF1SXFighterLauncherData_VA)[0] = 0.4f;
+	MissileLauncherData_tube_offsets(VF1SXFighterLauncherData_VA)[1] = -3.0;
+	MissileLauncherData_tube_offsets(VF1SXFighterLauncherData_VA)[2] = -2.0;
+	MissileLauncherData_tube_offsets(VF1SXFighterLauncherData_VA)[3] = 0.0f;
+	MissileLauncherData_tube_offsets(VF1SXFighterLauncherData_VA)[4] = -3.0;
+	MissileLauncherData_tube_offsets(VF1SXFighterLauncherData_VA)[5] = -2.0;
+	MissileLauncherData_tube_offsets(VF1SXFighterLauncherData_VA)[6] = -0.4f;
+	MissileLauncherData_tube_offsets(VF1SXFighterLauncherData_VA)[7] = -3.0;
+	MissileLauncherData_tube_offsets(VF1SXFighterLauncherData_VA)[8] = -2.0;
 	MissileLauncherData_tube_nodes(VF1SXFighterLauncherData_VA)[1] = eax;
-	MissileLauncherData_volley_spread_BITS(VF1SXFighterLauncherData_VA)[12] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(VF1SXFighterLauncherData_VA)[13] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1SXFighterLauncherData_VA)[14] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1SXFighterLauncherData_VA)[15] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1SXFighterLauncherData_VA)[16] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1SXFighterLauncherData_VA)[17] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1SXFighterLauncherData_VA)[18] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(VF1SXFighterLauncherData_VA)[19] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1SXFighterLauncherData_VA)[20] = 0u;
-	MissileLauncherData_tube_offsets_BITS(VF1SXFighterLauncherData_VA)[12] = 0xBECCCCCDu;
-	MissileLauncherData_tube_offsets_BITS(VF1SXFighterLauncherData_VA)[13] = 0xC0400000u;
-	MissileLauncherData_tube_offsets_BITS(VF1SXFighterLauncherData_VA)[14] = 0xC0000000u;
-	MissileLauncherData_tube_offsets_BITS(VF1SXFighterLauncherData_VA)[15] = 0u;
-	MissileLauncherData_tube_offsets_BITS(VF1SXFighterLauncherData_VA)[16] = 0xC0400000u;
-	MissileLauncherData_tube_offsets_BITS(VF1SXFighterLauncherData_VA)[17] = 0xC0000000u;
-	MissileLauncherData_tube_offsets_BITS(VF1SXFighterLauncherData_VA)[18] = 0x3ECCCCCDu;
-	MissileLauncherData_tube_offsets_BITS(VF1SXFighterLauncherData_VA)[19] = 0xC0400000u;
-	MissileLauncherData_tube_offsets_BITS(VF1SXFighterLauncherData_VA)[20] = 0xC0000000u;
+	MissileLauncherData_volley_spread(VF1SXFighterLauncherData_VA)[12] = -1.0;
+	MissileLauncherData_volley_spread(VF1SXFighterLauncherData_VA)[13] = 0.0f;
+	MissileLauncherData_volley_spread(VF1SXFighterLauncherData_VA)[14] = 0.0f;
+	MissileLauncherData_volley_spread(VF1SXFighterLauncherData_VA)[15] = 0.0f;
+	MissileLauncherData_volley_spread(VF1SXFighterLauncherData_VA)[16] = 0.0f;
+	MissileLauncherData_volley_spread(VF1SXFighterLauncherData_VA)[17] = 0.0f;
+	MissileLauncherData_volley_spread(VF1SXFighterLauncherData_VA)[18] = 1.0;
+	MissileLauncherData_volley_spread(VF1SXFighterLauncherData_VA)[19] = 0.0f;
+	MissileLauncherData_volley_spread(VF1SXFighterLauncherData_VA)[20] = 0.0f;
+	MissileLauncherData_tube_offsets(VF1SXFighterLauncherData_VA)[12] = -0.4f;
+	MissileLauncherData_tube_offsets(VF1SXFighterLauncherData_VA)[13] = -3.0;
+	MissileLauncherData_tube_offsets(VF1SXFighterLauncherData_VA)[14] = -2.0;
+	MissileLauncherData_tube_offsets(VF1SXFighterLauncherData_VA)[15] = 0.0f;
+	MissileLauncherData_tube_offsets(VF1SXFighterLauncherData_VA)[16] = -3.0;
+	MissileLauncherData_tube_offsets(VF1SXFighterLauncherData_VA)[17] = -2.0;
+	MissileLauncherData_tube_offsets(VF1SXFighterLauncherData_VA)[18] = 0.4f;
+	MissileLauncherData_tube_offsets(VF1SXFighterLauncherData_VA)[19] = -3.0;
+	MissileLauncherData_tube_offsets(VF1SXFighterLauncherData_VA)[20] = -2.0;
 	GameObjectTypeUse(3u, 0x22u);
 	GameObjectTypeUse(3u, 6u);
 	GameObjectTypeUse(4u, 0x1Bu);
@@ -19063,22 +19078,23 @@ uint32_t VF1FighterFireGun(uint32_t own_handle, uint32_t arg1, uint32_t arg2, ui
 /* Clones the VF-1A fighter model for a new AI fighter and puts a shadow under it. */
 void VF1AXFighterCreateModel(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(VF1AXFighterModel);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 6.425f);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 6.425f;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -19243,43 +19259,43 @@ uint32_t VF1AXFighter_Startup(void)
 	MissileLauncherData_drift_spread(VF1AXFighterLauncherData_VA) = 0x64u;
 	MissileLauncherData_launch_gap(VF1AXFighterLauncherData_VA) = 0xC8u;
 	MissileLauncherData_tube_nodes(VF1AXFighterLauncherData_VA)[0] = edx;
-	MissileLauncherData_volley_spread_BITS(VF1AXFighterLauncherData_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(VF1AXFighterLauncherData_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1AXFighterLauncherData_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1AXFighterLauncherData_VA)[3] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1AXFighterLauncherData_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1AXFighterLauncherData_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1AXFighterLauncherData_VA)[6] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(VF1AXFighterLauncherData_VA)[7] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1AXFighterLauncherData_VA)[8] = 0u;
-	MissileLauncherData_tube_offsets_BITS(VF1AXFighterLauncherData_VA)[0] = 0x3ECCCCCDu;
-	MissileLauncherData_tube_offsets_BITS(VF1AXFighterLauncherData_VA)[1] = 0xC0400000u;
-	MissileLauncherData_tube_offsets_BITS(VF1AXFighterLauncherData_VA)[2] = 0xC0000000u;
-	MissileLauncherData_tube_offsets_BITS(VF1AXFighterLauncherData_VA)[3] = 0u;
-	MissileLauncherData_tube_offsets_BITS(VF1AXFighterLauncherData_VA)[4] = 0xC0400000u;
-	MissileLauncherData_tube_offsets_BITS(VF1AXFighterLauncherData_VA)[5] = 0xC0000000u;
-	MissileLauncherData_tube_offsets_BITS(VF1AXFighterLauncherData_VA)[6] = 0xBECCCCCDu;
-	MissileLauncherData_tube_offsets_BITS(VF1AXFighterLauncherData_VA)[7] = 0xC0400000u;
-	MissileLauncherData_tube_offsets_BITS(VF1AXFighterLauncherData_VA)[8] = 0xC0000000u;
+	MissileLauncherData_volley_spread(VF1AXFighterLauncherData_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(VF1AXFighterLauncherData_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(VF1AXFighterLauncherData_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(VF1AXFighterLauncherData_VA)[3] = 0.0f;
+	MissileLauncherData_volley_spread(VF1AXFighterLauncherData_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(VF1AXFighterLauncherData_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(VF1AXFighterLauncherData_VA)[6] = -1.0;
+	MissileLauncherData_volley_spread(VF1AXFighterLauncherData_VA)[7] = 0.0f;
+	MissileLauncherData_volley_spread(VF1AXFighterLauncherData_VA)[8] = 0.0f;
+	MissileLauncherData_tube_offsets(VF1AXFighterLauncherData_VA)[0] = 0.4f;
+	MissileLauncherData_tube_offsets(VF1AXFighterLauncherData_VA)[1] = -3.0;
+	MissileLauncherData_tube_offsets(VF1AXFighterLauncherData_VA)[2] = -2.0;
+	MissileLauncherData_tube_offsets(VF1AXFighterLauncherData_VA)[3] = 0.0f;
+	MissileLauncherData_tube_offsets(VF1AXFighterLauncherData_VA)[4] = -3.0;
+	MissileLauncherData_tube_offsets(VF1AXFighterLauncherData_VA)[5] = -2.0;
+	MissileLauncherData_tube_offsets(VF1AXFighterLauncherData_VA)[6] = -0.4f;
+	MissileLauncherData_tube_offsets(VF1AXFighterLauncherData_VA)[7] = -3.0;
+	MissileLauncherData_tube_offsets(VF1AXFighterLauncherData_VA)[8] = -2.0;
 	MissileLauncherData_tube_nodes(VF1AXFighterLauncherData_VA)[1] = eax;
-	MissileLauncherData_volley_spread_BITS(VF1AXFighterLauncherData_VA)[12] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(VF1AXFighterLauncherData_VA)[13] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1AXFighterLauncherData_VA)[14] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1AXFighterLauncherData_VA)[15] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1AXFighterLauncherData_VA)[16] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1AXFighterLauncherData_VA)[17] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1AXFighterLauncherData_VA)[18] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(VF1AXFighterLauncherData_VA)[19] = 0u;
-	MissileLauncherData_volley_spread_BITS(VF1AXFighterLauncherData_VA)[20] = 0u;
-	MissileLauncherData_tube_offsets_BITS(VF1AXFighterLauncherData_VA)[12] = 0xBECCCCCDu;
-	MissileLauncherData_tube_offsets_BITS(VF1AXFighterLauncherData_VA)[13] = 0xC0400000u;
-	MissileLauncherData_tube_offsets_BITS(VF1AXFighterLauncherData_VA)[14] = 0xC0000000u;
-	MissileLauncherData_tube_offsets_BITS(VF1AXFighterLauncherData_VA)[15] = 0u;
-	MissileLauncherData_tube_offsets_BITS(VF1AXFighterLauncherData_VA)[16] = 0xC0400000u;
-	MissileLauncherData_tube_offsets_BITS(VF1AXFighterLauncherData_VA)[17] = 0xC0000000u;
-	MissileLauncherData_tube_offsets_BITS(VF1AXFighterLauncherData_VA)[18] = 0x3ECCCCCDu;
-	MissileLauncherData_tube_offsets_BITS(VF1AXFighterLauncherData_VA)[19] = 0xC0400000u;
-	MissileLauncherData_tube_offsets_BITS(VF1AXFighterLauncherData_VA)[20] = 0xC0000000u;
+	MissileLauncherData_volley_spread(VF1AXFighterLauncherData_VA)[12] = -1.0;
+	MissileLauncherData_volley_spread(VF1AXFighterLauncherData_VA)[13] = 0.0f;
+	MissileLauncherData_volley_spread(VF1AXFighterLauncherData_VA)[14] = 0.0f;
+	MissileLauncherData_volley_spread(VF1AXFighterLauncherData_VA)[15] = 0.0f;
+	MissileLauncherData_volley_spread(VF1AXFighterLauncherData_VA)[16] = 0.0f;
+	MissileLauncherData_volley_spread(VF1AXFighterLauncherData_VA)[17] = 0.0f;
+	MissileLauncherData_volley_spread(VF1AXFighterLauncherData_VA)[18] = 1.0;
+	MissileLauncherData_volley_spread(VF1AXFighterLauncherData_VA)[19] = 0.0f;
+	MissileLauncherData_volley_spread(VF1AXFighterLauncherData_VA)[20] = 0.0f;
+	MissileLauncherData_tube_offsets(VF1AXFighterLauncherData_VA)[12] = -0.4f;
+	MissileLauncherData_tube_offsets(VF1AXFighterLauncherData_VA)[13] = -3.0;
+	MissileLauncherData_tube_offsets(VF1AXFighterLauncherData_VA)[14] = -2.0;
+	MissileLauncherData_tube_offsets(VF1AXFighterLauncherData_VA)[15] = 0.0f;
+	MissileLauncherData_tube_offsets(VF1AXFighterLauncherData_VA)[16] = -3.0;
+	MissileLauncherData_tube_offsets(VF1AXFighterLauncherData_VA)[17] = -2.0;
+	MissileLauncherData_tube_offsets(VF1AXFighterLauncherData_VA)[18] = 0.4f;
+	MissileLauncherData_tube_offsets(VF1AXFighterLauncherData_VA)[19] = -3.0;
+	MissileLauncherData_tube_offsets(VF1AXFighterLauncherData_VA)[20] = -2.0;
 	GameObjectTypeUse(3u, 0x22u);
 	GameObjectTypeUse(3u, 6u);
 	GameObjectTypeUse(4u, 0x1Bu);
@@ -20509,9 +20525,10 @@ void RDFLightMissile_Register(uint32_t family)
    lights. */
 uint32_t MissileMoveWarheadParts(uint32_t count, uint32_t missile)
 {
-	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t ebp = 0, edi = 0, esi = 0;
 	uint32_t saved_count = 0;
 	uint32_t t1 = 0;
+	float position = 0, position_3 = 0, position_4 = 0;
 
 	if ((int32_t)count <= 0)
 		return count;
@@ -20521,16 +20538,16 @@ uint32_t MissileMoveWarheadParts(uint32_t count, uint32_t missile)
 	{
 		if (MEM32(esi - 0x18u) != 0u)
 		{
-			eax = Entity_position_BITS(missile)[0];
-			MEM32(esi) = eax;
-			ecx = Entity_position_BITS(missile)[1];
-			MEM32(esi + 4u) = ecx;
-			edx = Entity_position_BITS(missile)[2];
+			position = Entity_position(missile)[0];
+			MEMF(esi) = position;
+			position_3 = Entity_position(missile)[1];
+			MEMF(esi + 4u) = position_3;
+			position_4 = Entity_position(missile)[2];
 			ebp = esi + 0xCu;
-			MEM32(esi + 8u) = edx;
-			MEM32(ebp) = eax;
-			MEM32(esi + 0x10u) = ecx;
-			MEM32(esi + 0x14u) = edx;
+			MEMF(esi + 8u) = position_4;
+			MEMF(ebp) = position;
+			MEMF(esi + 0x10u) = position_3;
+			MEMF(esi + 0x14u) = position_4;
 			edi = 0u;
 			if (Missile_piece_count(missile) > 0)
 			{
@@ -20580,6 +20597,7 @@ void MissileBeginFlight(uint32_t missile, uint32_t entry, uint32_t missile_handl
 	uint32_t delay = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, entity_start = 0, flags = 0, frame = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, launch = 0, launcher = 0, missile_launch = 0, missile_launcher = 0, missile_launcher_2 = 0, missile_spec = 0, model = 0, owner = 0, side = 0, spec = 0, spec_2 = 0;
 	uint32_t saved_launch = 0, stack_2C = 0, stack = 0, saved_eax = 0, saved_missile_handle = 0, saved_entry = 0;
 	uint32_t t1 = 0;
+	float hit_points = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0;
 
 	g_esp = g_esp - 0x18u;
@@ -20620,11 +20638,11 @@ void MissileBeginFlight(uint32_t missile, uint32_t entry, uint32_t missile_handl
 	}
 	spec = Missile_spec(missile);
 	Entity_spec(missile) = spec + 0x4Cu;
-	ecx = MissileHullConstants_hit_points_BITS(MissileHull_VA);
+	hit_points = MissileHullConstants_hit_points(MissileHull_VA);
 	Missile_missile_spec(missile) = spec;
 	Entity_flags(missile) = edx;
 	Entity_controller(missile) = EntityStart_owner(entity_start);
-	Entity_hit_points_BITS(missile) = ecx;
+	Entity_hit_points(missile) = hit_points;
 	Entity_move_steering(missile) = 0u;
 	Entity_turn_steering(missile) = 0u;
 	Entity_move(missile) = edx;
@@ -20948,6 +20966,7 @@ void MissileComputeSteering(uint32_t missile, uint32_t missile_handle, uint32_t 
 	uint32_t stack = 0, stack_94 = 0, saved_ebx = 0, stack_A0 = 0;
 	float stack_9C = 0;
 	uint8_t t10 = 0;
+	float orientation = 0, orientation_2 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, f2 = 0, f3 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0;
 
 	g_esp = g_esp - 0x9Cu;
@@ -20964,11 +20983,11 @@ void MissileComputeSteering(uint32_t missile, uint32_t missile_handle, uint32_t 
 	MEM32(eax + 4u) = 0u;
 	MEM32(eax + 8u) = 0u;
 	stack = float_to_bits((float)x87_round(f0 * f0));
-	ecx = Entity_orientation_BITS(missile)[5];
-	edx = Entity_orientation_BITS(missile)[8];
-	MEM32(frame + 0x70u) = Entity_orientation_BITS(missile)[2];
-	MEM32(frame + 0x74u) = ecx;
-	MEM32(frame + 0x78u) = edx;
+	orientation = Entity_orientation(missile)[5];
+	orientation_2 = Entity_orientation(missile)[8];
+	MEMF(frame + 0x70u) = Entity_orientation(missile)[2];
+	MEMF(frame + 0x74u) = orientation;
+	MEMF(frame + 0x78u) = orientation_2;
 	f0 = Vector3NormalizeReturnLength(frame + 0x34u, missile + 0x14u);
 	MEMF(frame + 0x84u) = (float)f0;
 	ebx = MEM32(GameObjectFamilies(2) + 0x124u);
@@ -21078,7 +21097,7 @@ void MissileComputeSteering(uint32_t missile, uint32_t missile_handle, uint32_t 
 		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 		f2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 		MEMF(frame + 0x7Cu) = (float)x87_round(sqrt(x87_round(x87_round(f0_2 * f0_2) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2)))));
-		Missile_target_distance_BITS(missile) = MEM32(frame + 0x7Cu);
+		Missile_target_distance(missile) = MEMF(frame + 0x7Cu);
 		MEM32(frame + 0x80u) = edi;
 		MEM32(frame + 0x7Cu) = frame + 0x4Cu;
 		MEM32(frame + 0x84u) = frame + 0x64u;
@@ -21233,6 +21252,7 @@ void MissileIntegrateDrift(uint32_t missile)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, missile_spec = 0, model = 0;
 	float stack_1C = 0;
+	float step_position = 0, step_position_2 = 0, target_point = 0, target_point_2 = 0;
 	double f0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -21262,18 +21282,18 @@ void MissileIntegrateDrift(uint32_t missile)
 	MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * x87_float(0x3D072B02u)) + FLOAT_AT(ecx + 8u));
 	MEMF(eax) = (float)t3;
 	MEMF(eax + 4u) = (float)t4;
-	ecx = Entity_position_BITS(missile)[1];
-	edx = Entity_position_BITS(missile)[2];
-	Missile_step_position_BITS(missile)[0] = MEM32(edi);
-	Missile_step_position_BITS(missile)[1] = ecx;
+	step_position = Entity_position(missile)[1];
+	step_position_2 = Entity_position(missile)[2];
+	Missile_step_position(missile)[0] = MEMF(edi);
+	Missile_step_position(missile)[1] = step_position;
 	model = Entity_model(missile);
-	Missile_step_position_BITS(missile)[2] = edx;
+	Missile_step_position(missile)[2] = step_position_2;
 	SceneObjectSetTransform(model, missile + 0x30u, edi);
-	eax = Entity_position_BITS(missile)[1];
-	ecx = Entity_position_BITS(missile)[2];
-	Entity_target_point_BITS(missile)[0] = MEM32(edi);
-	Entity_target_point_BITS(missile)[1] = eax;
-	Entity_target_point_BITS(missile)[2] = ecx;
+	target_point = Entity_position(missile)[1];
+	target_point_2 = Entity_position(missile)[2];
+	Entity_target_point(missile)[0] = MEMF(edi);
+	Entity_target_point(missile)[1] = target_point;
+	Entity_target_point(missile)[2] = target_point_2;
 	g_esp = g_esp + 0xCu;
 }
 
@@ -21281,9 +21301,10 @@ void MissileIntegrateDrift(uint32_t missile)
    MissileSpec's, advances step_position and turns the model along the way it moved. */
 void MissileAdvance(uint32_t missile, uint32_t thrust, uint32_t direction)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, speed = 0, thrust_2 = 0, vector3 = 0, vector3_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, frame = 0, ignored = 0, ignored_2 = 0, speed = 0, thrust_2 = 0, vector3 = 0, vector3_2 = 0;
 	uint32_t saved_edi = 0, stack = 0;
 	float stack_1C = 0;
+	float position = 0, position_3 = 0, target_point = 0, target_point_2 = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -21302,9 +21323,9 @@ void MissileAdvance(uint32_t missile, uint32_t thrust, uint32_t direction)
 	f0 = Vector3NormalizeReturnLength(vector3, edi);
 	if (!(f0 > 0.0001f))
 	{
-		Vector3_x_BITS(vector3) = 0u;
-		Vector3_y_BITS(vector3) = 0u;
-		Vector3_z_BITS(vector3) = 0u;
+		Vector3_x(vector3) = 0.0f;
+		Vector3_y(vector3) = 0.0f;
+		Vector3_z(vector3) = 0.0f;
 		g_esp = g_esp + 0xCu;
 		return;
 	}
@@ -21340,19 +21361,19 @@ void MissileAdvance(uint32_t missile, uint32_t thrust, uint32_t direction)
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t6;
 	VectorNormalize(frame, &ignored, &ignored64);
-	ecx = Missile_step_position_BITS(missile)[1];
-	edx = Missile_step_position_BITS(missile)[2];
+	position = Missile_step_position(missile)[1];
+	position_3 = Missile_step_position(missile)[2];
 	MEM32(ebp) = MEM32(edi);
 	edi = missile + 0x30u;
-	Entity_position_BITS(missile)[1] = ecx;
-	Entity_position_BITS(missile)[2] = edx;
+	Entity_position(missile)[1] = position;
+	Entity_position(missile)[2] = position_3;
 	OrthonormalBasisBuildFromDirection(edi, frame, &ignored, &ignored_2);
 	SceneObjectSetTransform(Entity_model(missile), edi, ebp);
-	eax = Entity_position_BITS(missile)[1];
-	ecx = Entity_position_BITS(missile)[2];
-	Entity_target_point_BITS(missile)[0] = MEM32(ebp);
-	Entity_target_point_BITS(missile)[1] = eax;
-	Entity_target_point_BITS(missile)[2] = ecx;
+	target_point = Entity_position(missile)[1];
+	target_point_2 = Entity_position(missile)[2];
+	Entity_target_point(missile)[0] = MEMF(ebp);
+	Entity_target_point(missile)[1] = target_point;
+	Entity_target_point(missile)[2] = target_point_2;
 	g_esp = g_esp + 0xCu;
 }
 
@@ -21373,6 +21394,7 @@ uint32_t MissileUpdateWarheads(uint32_t eax, uint32_t esi, uint32_t arg0, uint32
 	uint32_t ai_level = 0, blast_inner = 0, blast_outer = 0, controller = 0, controller_3 = 0, eax_2 = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_ai = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_spec = 0, player = 0, target = 0;
 	uint32_t stack_1FFFFC = 0, saved_arg0 = 0;
 	uint32_t t8 = 0, t9 = 0;
+	float position = 0;
 	double f0 = 0, f1 = 0, f3 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
 
 	g_esp = g_esp - 0x134u;
@@ -21432,10 +21454,10 @@ uint32_t MissileUpdateWarheads(uint32_t eax, uint32_t esi, uint32_t arg0, uint32
 			MEMF(eax_2) = (float)t1;
 			MEMF(eax_2 + 4u) = (float)t2;
 			f0 = FLOAT_AT(frame + 0xDCu);
-			ecx = Entity_position_BITS(esi)[0];
-			MEM32(frame + 0x120u) = Entity_position_BITS(esi)[1];
-			MEM32(frame + 0x11Cu) = ecx;
-			MEM32(frame + 0x124u) = Entity_position_BITS(esi)[2];
+			position = Entity_position(esi)[0];
+			MEMF(frame + 0x120u) = Entity_position(esi)[1];
+			MEMF(frame + 0x11Cu) = position;
+			MEMF(frame + 0x124u) = Entity_position(esi)[2];
 			if (f0 >= 5e+01)
 			{
 				MEMF(frame + 0x12Cu) = (float)x87_round(FLOAT_AT(frame + 0xDCu) - 5e+01);
@@ -21711,6 +21733,7 @@ uint32_t MissileFlightUpdate(uint32_t entry, uint32_t object, uint32_t time)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, missile = 0, missile_spec = 0, target = 0, time_2 = 0;
 	float stack = 0;
+	float orientation = 0, orientation_2 = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x18u;
@@ -21740,12 +21763,12 @@ uint32_t MissileFlightUpdate(uint32_t entry, uint32_t object, uint32_t time)
 		g_esp = g_esp + 0x18u;
 		return eax;
 	}
-	eax = Entity_orientation_BITS(missile)[5];
-	ecx = Entity_orientation_BITS(missile)[8];
-	MEM32(frame + 0xCu) = Entity_orientation_BITS(missile)[2];
+	orientation = Entity_orientation(missile)[5];
+	orientation_2 = Entity_orientation(missile)[8];
+	MEMF(frame + 0xCu) = Entity_orientation(missile)[2];
 	missile_spec = Missile_missile_spec(missile);
-	MEM32(frame + 0x14u) = ecx;
-	MEM32(frame + 0x10u) = eax;
+	MEMF(frame + 0x14u) = orientation_2;
+	MEMF(frame + 0x10u) = orientation;
 	stack = (float)FLOAT_AT(MissileSpec_speed(missile_spec));
 	ebx = frame + 0xCu;
 	eax = frame;
@@ -21765,20 +21788,21 @@ uint32_t MissileFlightUpdate(uint32_t entry, uint32_t object, uint32_t time)
    a puff of smoke, plays the launch sound, sets when it first steers and goes to state 2, flying. */
 void MissileIgnite(uint32_t missile, uint32_t entry, uint32_t missile_handle, uint32_t time)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, effect_handle = 0, entity = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_handle_2 = 0, missile_spec = 0, model = 0, target = 0, warheads = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, effect_handle = 0, entity = 0, frame = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_handle_2 = 0, missile_spec = 0, model = 0, target = 0, warheads = 0;
 	uint32_t saved_time = 0, saved_entry = 0;
+	float orientation = 0, orientation_2 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0;
 
 	g_esp = g_esp - 0x48u;
 	frame = g_esp;
 	saved_entry = entry;
 	saved_time = time;
-	ecx = Entity_orientation_BITS(missile)[5];
-	edx = Entity_orientation_BITS(missile)[8];
-	MEM32(frame + 0x24u) = Entity_orientation_BITS(missile)[2];
+	orientation = Entity_orientation(missile)[5];
+	orientation_2 = Entity_orientation(missile)[8];
+	MEMF(frame + 0x24u) = Entity_orientation(missile)[2];
 	edi = missile + 0x14u;
-	MEM32(frame + 0x28u) = ecx;
-	MEM32(frame + 0x2Cu) = edx;
+	MEMF(frame + 0x28u) = orientation;
+	MEMF(frame + 0x2Cu) = orientation_2;
 	MEM32(frame + 4u) = edi;
 	MEM32(frame) = frame + 0x24u;
 	ebx = MEM32(frame);
@@ -21912,6 +21936,7 @@ void MissileLeaveTube(uint32_t missile, uint32_t entry, uint32_t missile_handle,
 {
 	uint32_t camera = 0, controller = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, frame = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_2 = 0, missile_launcher = 0, missile_launcher_2 = 0, missile_launcher_handle = 0, missile_spec = 0, model = 0, player = 0, player_2 = 0, warheads = 0, warheads_2 = 0;
 	uint32_t stack = 0, stack_64 = 0, stack_68 = 0, saved_time = 0, saved_missile_handle = 0, saved_entry = 0;
+	float position = 0, step_position = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, f2 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
 
 	g_esp = g_esp - 0x4Cu;
@@ -22042,11 +22067,11 @@ void MissileLeaveTube(uint32_t missile, uint32_t entry, uint32_t missile_handle,
 	MEMF(eax + 8u) = (float)x87_round(t8 + FLOAT_AT(ecx + 8u));
 	MEMF(eax) = (float)t9;
 	MEMF(eax + 4u) = (float)t10;
-	eax = MEM32(edx);
-	Missile_step_position_BITS(missile_2)[1] = Entity_position_BITS(missile_2)[1];
+	step_position = MEMF(edx);
+	Missile_step_position(missile_2)[1] = Entity_position(missile_2)[1];
 	model = Entity_model(missile_2);
-	Missile_step_position_BITS(missile_2)[0] = eax;
-	Missile_step_position_BITS(missile_2)[2] = Entity_position_BITS(missile_2)[2];
+	Missile_step_position(missile_2)[0] = step_position;
+	Missile_step_position(missile_2)[2] = Entity_position(missile_2)[2];
 	SceneObjectSetTransform(model, ebp, edx);
 	warheads = Missile_warheads(missile_2);
 	MEM32(frame + 4u) = 0u;
@@ -22069,13 +22094,13 @@ void MissileLeaveTube(uint32_t missile, uint32_t entry, uint32_t missile_handle,
 	edi = missile_2 + 0x2DCu;
 	do
 	{
-		MEM32(edi - 4u) = Entity_position_BITS(missile_2)[0];
-		MEM32(edi) = Entity_position_BITS(missile_2)[1];
-		MEM32(edi + 4u) = Entity_position_BITS(missile_2)[2];
-		MEM32(edi + 8u) = Entity_position_BITS(missile_2)[0];
-		MEM32(edi + 0xCu) = Entity_position_BITS(missile_2)[1];
-		ecx = Entity_position_BITS(missile_2)[2];
-		MEM32(edi + 0x10u) = ecx;
+		MEMF(edi - 4u) = Entity_position(missile_2)[0];
+		MEMF(edi) = Entity_position(missile_2)[1];
+		MEMF(edi + 4u) = Entity_position(missile_2)[2];
+		MEMF(edi + 8u) = Entity_position(missile_2)[0];
+		MEMF(edi + 0xCu) = Entity_position(missile_2)[1];
+		position = Entity_position(missile_2)[2];
+		MEMF(edi + 0x10u) = position;
 		f0_2 = vcRandomUnit();
 		MEMF(edi - 8u) = (float)x87_round(x87_round(x87_round(x87_round(f0_2 + 1.0) * FLOAT_AT(MissileSpec_swing_time(Missile_missile_spec(missile_2)))) * 0.75) + 2.0);
 		f0_2 = vcRandomUnit();
@@ -27376,6 +27401,7 @@ uint32_t ExcaliburHiroDisabled_Startup(void)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
 	uint32_t t1 = 0, t2 = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
 	frame = g_esp;
@@ -27384,50 +27410,50 @@ uint32_t ExcaliburHiroDisabled_Startup(void)
 	ebx = 0u;
 	ExcaliburHiroDisabledModel = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(ExcaliburHiroDisabledTorsoNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ExcaliburHiroDisabledTorsoNodeLimits_VA);
 	esi = ExcaliburHiroDisabledModel;
 	x86_rep_stos32(frame, 0u, 0x2Du);
-	ecx = AimNodeLimits_heading_max_BITS(ExcaliburHiroDisabledTorsoNodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(ExcaliburHiroDisabledTorsoNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ExcaliburHiroDisabledTorsoNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ExcaliburHiroDisabledTorsoNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ExcaliburHiroDisabledTorsoNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ExcaliburHiroDisabledTorsoNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(ExcaliburHiroDisabledTorsoNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ExcaliburHiroDisabledTorsoNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ExcaliburHiroDisabledTorsoNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ExcaliburHiroDisabledTorsoNodeLimits_VA);
 	MEM32(frame + 4u) = 4u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ExcaliburHiroDisabledExcaliburTorsoText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(ExcaliburHiroDisabledLeftShoulderNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(ExcaliburHiroDisabledLeftShoulderNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ExcaliburHiroDisabledLeftShoulderNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ExcaliburHiroDisabledLeftShoulderNodeLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x8Cu) = AimNodeLimits_heading_min_BITS(ExcaliburHiroDisabledLeftShoulderNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ExcaliburHiroDisabledLeftShoulderNodeLimits_VA);
-	MEM32(frame + 0x94u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ExcaliburHiroDisabledLeftShoulderNodeLimits_VA);
-	MEM32(frame + 0x9Cu) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ExcaliburHiroDisabledLeftShoulderNodeLimits_VA);
+	MEMF(frame + 0x8Cu) = AimNodeLimits_heading_min(ExcaliburHiroDisabledLeftShoulderNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ExcaliburHiroDisabledLeftShoulderNodeLimits_VA);
+	MEMF(frame + 0x94u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ExcaliburHiroDisabledLeftShoulderNodeLimits_VA);
+	MEMF(frame + 0x9Cu) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ExcaliburHiroDisabledLeftShoulderNodeLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x7Cu) = 0u;
-	MEM32(frame + 0x90u) = eax;
-	MEM32(frame + 0x98u) = ecx;
-	MEM32(frame + 0xA0u) = edx;
+	MEMF(frame + 0x90u) = pitch_min;
+	MEMF(frame + 0x98u) = pitch_max;
+	MEMF(frame + 0xA0u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ExcaliburHiroDisabledExcaliburLeftshoulderText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(ExcaliburHiroDisabledRightShoulderNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(ExcaliburHiroDisabledRightShoulderNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ExcaliburHiroDisabledRightShoulderNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ExcaliburHiroDisabledRightShoulderNodeLimits_VA);
 	MEM32(frame + 0x78u) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(ExcaliburHiroDisabledRightShoulderNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ExcaliburHiroDisabledRightShoulderNodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ExcaliburHiroDisabledRightShoulderNodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ExcaliburHiroDisabledRightShoulderNodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(ExcaliburHiroDisabledRightShoulderNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ExcaliburHiroDisabledRightShoulderNodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ExcaliburHiroDisabledRightShoulderNodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ExcaliburHiroDisabledRightShoulderNodeLimits_VA);
 	MEM32(frame + 0xA4u) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ExcaliburHiroDisabledExcaliburRightshoulderText_VA);
 	MEM32(frame + 0x3Cu) = eax;
 	MEM32(frame + 0x68u) = 0xFAu;
@@ -27631,31 +27657,31 @@ uint32_t ExcaliburHiroDisabled_Startup(void)
 	MissileLauncherData_fire_mode(ExcaliburHiroDisabledLightLauncherData_VA) = ebx;
 	MissileLauncherData_tube_count(ExcaliburHiroDisabledLightLauncherData_VA) = 2u;
 	MissileLauncherData_per_tube(ExcaliburHiroDisabledLightLauncherData_VA) = 4u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[3] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[6] = 0xBEA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[7] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[8] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[9] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[10] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[11] = 0u;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[3] = 0.33f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[6] = -0.33f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[7] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[8] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[9] = -1.0;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[10] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[11] = 0.0f;
 	MissileLauncherData_tube_nodes(ExcaliburHiroDisabledLightLauncherData_VA)[1] = edx;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[12] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[13] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[14] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[15] = 0xBEA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[16] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[17] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[18] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[19] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[20] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[21] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[22] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledLightLauncherData_VA)[23] = 0u;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[12] = -1.0;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[13] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[14] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[15] = -0.33f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[16] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[17] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[18] = 0.33f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[19] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[20] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[21] = 1.0;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[22] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledLightLauncherData_VA)[23] = 0.0f;
 	eax = MissileLauncherData_volley_spread_VA(ExcaliburHiroDisabledHeavyLauncherData_VA) + 0x8u;
 	ecx = MissileLauncherData_tube_nodes_VA(ExcaliburHiroDisabledHeavyLauncherData_VA);
 	do
@@ -27688,15 +27714,15 @@ uint32_t ExcaliburHiroDisabled_Startup(void)
 	MissileLauncherData_tube_count(ExcaliburHiroDisabledHeavyLauncherData_VA) = ebp;
 	MissileLauncherData_per_tube(ExcaliburHiroDisabledHeavyLauncherData_VA) = 3u;
 	MissileLauncherData_tube_nodes(ExcaliburHiroDisabledHeavyLauncherData_VA)[0] = eax;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledHeavyLauncherData_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledHeavyLauncherData_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledHeavyLauncherData_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledHeavyLauncherData_VA)[3] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledHeavyLauncherData_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledHeavyLauncherData_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledHeavyLauncherData_VA)[6] = 0xBEA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledHeavyLauncherData_VA)[7] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroDisabledHeavyLauncherData_VA)[8] = 0u;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledHeavyLauncherData_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledHeavyLauncherData_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledHeavyLauncherData_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledHeavyLauncherData_VA)[3] = 0.33f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledHeavyLauncherData_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledHeavyLauncherData_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledHeavyLauncherData_VA)[6] = -0.33f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledHeavyLauncherData_VA)[7] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroDisabledHeavyLauncherData_VA)[8] = 0.0f;
 	GameObjectTypeUse(3u, 0x1Bu);
 	GameObjectTypeUse(3u, 5u);
 	GameObjectTypeUse(3u, 6u);
@@ -27888,6 +27914,7 @@ uint32_t ExcaliburHiroBoss_Startup(void)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
 	uint32_t t1 = 0, t2 = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
 	frame = g_esp;
@@ -27896,50 +27923,50 @@ uint32_t ExcaliburHiroBoss_Startup(void)
 	ebx = 0u;
 	ExcaliburHiroBossModel = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(ExcaliburHiroBossTorsoNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ExcaliburHiroBossTorsoNodeLimits_VA);
 	esi = ExcaliburHiroBossModel;
 	x86_rep_stos32(frame, 0u, 0x2Du);
-	ecx = AimNodeLimits_heading_max_BITS(ExcaliburHiroBossTorsoNodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(ExcaliburHiroBossTorsoNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ExcaliburHiroBossTorsoNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ExcaliburHiroBossTorsoNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ExcaliburHiroBossTorsoNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ExcaliburHiroBossTorsoNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(ExcaliburHiroBossTorsoNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ExcaliburHiroBossTorsoNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ExcaliburHiroBossTorsoNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ExcaliburHiroBossTorsoNodeLimits_VA);
 	MEM32(frame + 4u) = 4u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ExcaliburHiroBossExcaliburTorsoText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(ExcaliburHiroBossLeftShoulderNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(ExcaliburHiroBossLeftShoulderNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ExcaliburHiroBossLeftShoulderNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ExcaliburHiroBossLeftShoulderNodeLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x8Cu) = AimNodeLimits_heading_min_BITS(ExcaliburHiroBossLeftShoulderNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ExcaliburHiroBossLeftShoulderNodeLimits_VA);
-	MEM32(frame + 0x94u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ExcaliburHiroBossLeftShoulderNodeLimits_VA);
-	MEM32(frame + 0x9Cu) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ExcaliburHiroBossLeftShoulderNodeLimits_VA);
+	MEMF(frame + 0x8Cu) = AimNodeLimits_heading_min(ExcaliburHiroBossLeftShoulderNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ExcaliburHiroBossLeftShoulderNodeLimits_VA);
+	MEMF(frame + 0x94u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ExcaliburHiroBossLeftShoulderNodeLimits_VA);
+	MEMF(frame + 0x9Cu) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ExcaliburHiroBossLeftShoulderNodeLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x7Cu) = 0u;
-	MEM32(frame + 0x90u) = eax;
-	MEM32(frame + 0x98u) = ecx;
-	MEM32(frame + 0xA0u) = edx;
+	MEMF(frame + 0x90u) = pitch_min;
+	MEMF(frame + 0x98u) = pitch_max;
+	MEMF(frame + 0xA0u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ExcaliburHiroBossExcaliburLeftshoulderText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(ExcaliburHiroBossRightShoulderNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(ExcaliburHiroBossRightShoulderNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ExcaliburHiroBossRightShoulderNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ExcaliburHiroBossRightShoulderNodeLimits_VA);
 	MEM32(frame + 0x78u) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(ExcaliburHiroBossRightShoulderNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ExcaliburHiroBossRightShoulderNodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ExcaliburHiroBossRightShoulderNodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ExcaliburHiroBossRightShoulderNodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(ExcaliburHiroBossRightShoulderNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ExcaliburHiroBossRightShoulderNodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ExcaliburHiroBossRightShoulderNodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ExcaliburHiroBossRightShoulderNodeLimits_VA);
 	MEM32(frame + 0xA4u) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ExcaliburHiroBossExcaliburRightshoulderText_VA);
 	MEM32(frame + 0x3Cu) = eax;
 	MEM32(frame + 0x68u) = 0xFAu;
@@ -28143,31 +28170,31 @@ uint32_t ExcaliburHiroBoss_Startup(void)
 	MissileLauncherData_fire_mode(ExcaliburHiroBossLightLauncherData_VA) = ebx;
 	MissileLauncherData_tube_count(ExcaliburHiroBossLightLauncherData_VA) = 2u;
 	MissileLauncherData_per_tube(ExcaliburHiroBossLightLauncherData_VA) = 4u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[3] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[6] = 0xBEA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[7] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[8] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[9] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[10] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[11] = 0u;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[3] = 0.33f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[6] = -0.33f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[7] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[8] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[9] = -1.0;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[10] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[11] = 0.0f;
 	MissileLauncherData_tube_nodes(ExcaliburHiroBossLightLauncherData_VA)[1] = edx;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[12] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[13] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[14] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[15] = 0xBEA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[16] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[17] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[18] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[19] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[20] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[21] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[22] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossLightLauncherData_VA)[23] = 0u;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[12] = -1.0;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[13] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[14] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[15] = -0.33f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[16] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[17] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[18] = 0.33f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[19] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[20] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[21] = 1.0;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[22] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossLightLauncherData_VA)[23] = 0.0f;
 	eax = MissileLauncherData_volley_spread_VA(ExcaliburHiroBossHeavyLauncherData_VA) + 0x8u;
 	ecx = MissileLauncherData_tube_nodes_VA(ExcaliburHiroBossHeavyLauncherData_VA);
 	do
@@ -28200,15 +28227,15 @@ uint32_t ExcaliburHiroBoss_Startup(void)
 	MissileLauncherData_tube_count(ExcaliburHiroBossHeavyLauncherData_VA) = ebp;
 	MissileLauncherData_per_tube(ExcaliburHiroBossHeavyLauncherData_VA) = 3u;
 	MissileLauncherData_tube_nodes(ExcaliburHiroBossHeavyLauncherData_VA)[0] = eax;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossHeavyLauncherData_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossHeavyLauncherData_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossHeavyLauncherData_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossHeavyLauncherData_VA)[3] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossHeavyLauncherData_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossHeavyLauncherData_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossHeavyLauncherData_VA)[6] = 0xBEA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossHeavyLauncherData_VA)[7] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroBossHeavyLauncherData_VA)[8] = 0u;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossHeavyLauncherData_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossHeavyLauncherData_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossHeavyLauncherData_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossHeavyLauncherData_VA)[3] = 0.33f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossHeavyLauncherData_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossHeavyLauncherData_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossHeavyLauncherData_VA)[6] = -0.33f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossHeavyLauncherData_VA)[7] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroBossHeavyLauncherData_VA)[8] = 0.0f;
 	GameObjectTypeUse(3u, 0x1Bu);
 	GameObjectTypeUse(3u, 5u);
 	GameObjectTypeUse(3u, 6u);
@@ -28406,6 +28433,7 @@ uint32_t ExcaliburHiro_Startup(void)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
 	uint32_t t1 = 0, t2 = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
 	frame = g_esp;
@@ -28415,50 +28443,50 @@ uint32_t ExcaliburHiro_Startup(void)
 	ebx = 0u;
 	ExcaliburHiroModel = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(ExcaliburHiroTorsoNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ExcaliburHiroTorsoNodeLimits_VA);
 	esi = ExcaliburHiroModel;
 	x86_rep_stos32(frame, 0u, 0x2Du);
-	ecx = AimNodeLimits_heading_max_BITS(ExcaliburHiroTorsoNodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(ExcaliburHiroTorsoNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ExcaliburHiroTorsoNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ExcaliburHiroTorsoNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ExcaliburHiroTorsoNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ExcaliburHiroTorsoNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(ExcaliburHiroTorsoNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ExcaliburHiroTorsoNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ExcaliburHiroTorsoNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ExcaliburHiroTorsoNodeLimits_VA);
 	MEM32(frame + 4u) = 4u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ExcaliburHiroExcaliburTorsoText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(ExcaliburHiroLeftShoulderNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(ExcaliburHiroLeftShoulderNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ExcaliburHiroLeftShoulderNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ExcaliburHiroLeftShoulderNodeLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x8Cu) = AimNodeLimits_heading_min_BITS(ExcaliburHiroLeftShoulderNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ExcaliburHiroLeftShoulderNodeLimits_VA);
-	MEM32(frame + 0x94u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ExcaliburHiroLeftShoulderNodeLimits_VA);
-	MEM32(frame + 0x9Cu) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ExcaliburHiroLeftShoulderNodeLimits_VA);
+	MEMF(frame + 0x8Cu) = AimNodeLimits_heading_min(ExcaliburHiroLeftShoulderNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ExcaliburHiroLeftShoulderNodeLimits_VA);
+	MEMF(frame + 0x94u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ExcaliburHiroLeftShoulderNodeLimits_VA);
+	MEMF(frame + 0x9Cu) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ExcaliburHiroLeftShoulderNodeLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x7Cu) = 0u;
-	MEM32(frame + 0x90u) = eax;
-	MEM32(frame + 0x98u) = ecx;
-	MEM32(frame + 0xA0u) = edx;
+	MEMF(frame + 0x90u) = pitch_min;
+	MEMF(frame + 0x98u) = pitch_max;
+	MEMF(frame + 0xA0u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ExcaliburHiroExcaliburLeftshoulderText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(ExcaliburHiroRightShoulderNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(ExcaliburHiroRightShoulderNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ExcaliburHiroRightShoulderNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ExcaliburHiroRightShoulderNodeLimits_VA);
 	MEM32(frame + 0x78u) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(ExcaliburHiroRightShoulderNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ExcaliburHiroRightShoulderNodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ExcaliburHiroRightShoulderNodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ExcaliburHiroRightShoulderNodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(ExcaliburHiroRightShoulderNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ExcaliburHiroRightShoulderNodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ExcaliburHiroRightShoulderNodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ExcaliburHiroRightShoulderNodeLimits_VA);
 	MEM32(frame + 0xA4u) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ExcaliburHiroExcaliburRightshoulderText_VA);
 	MEM32(frame + 0x3Cu) = eax;
 	MEM32(frame + 0x68u) = 0xFAu;
@@ -28662,31 +28690,31 @@ uint32_t ExcaliburHiro_Startup(void)
 	MissileLauncherData_fire_mode(ExcaliburHiroLightLauncherData_VA) = ebx;
 	MissileLauncherData_tube_count(ExcaliburHiroLightLauncherData_VA) = 2u;
 	MissileLauncherData_per_tube(ExcaliburHiroLightLauncherData_VA) = 4u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[3] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[6] = 0xBEA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[7] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[8] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[9] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[10] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[11] = 0u;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[3] = 0.33f;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[6] = -0.33f;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[7] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[8] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[9] = -1.0;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[10] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[11] = 0.0f;
 	MissileLauncherData_tube_nodes(ExcaliburHiroLightLauncherData_VA)[1] = edx;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[12] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[13] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[14] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[15] = 0xBEA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[16] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[17] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[18] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[19] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[20] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[21] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[22] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroLightLauncherData_VA)[23] = 0u;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[12] = -1.0;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[13] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[14] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[15] = -0.33f;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[16] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[17] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[18] = 0.33f;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[19] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[20] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[21] = 1.0;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[22] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroLightLauncherData_VA)[23] = 0.0f;
 	eax = MissileLauncherData_volley_spread_VA(ExcaliburHiroHeavyLauncherData_VA) + 0x8u;
 	ecx = MissileLauncherData_tube_nodes_VA(ExcaliburHiroHeavyLauncherData_VA);
 	do
@@ -28719,15 +28747,15 @@ uint32_t ExcaliburHiro_Startup(void)
 	MissileLauncherData_tube_count(ExcaliburHiroHeavyLauncherData_VA) = ebp;
 	MissileLauncherData_per_tube(ExcaliburHiroHeavyLauncherData_VA) = 3u;
 	MissileLauncherData_tube_nodes(ExcaliburHiroHeavyLauncherData_VA)[0] = eax;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroHeavyLauncherData_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroHeavyLauncherData_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroHeavyLauncherData_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroHeavyLauncherData_VA)[3] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroHeavyLauncherData_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroHeavyLauncherData_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroHeavyLauncherData_VA)[6] = 0xBEA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroHeavyLauncherData_VA)[7] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHiroHeavyLauncherData_VA)[8] = 0u;
+	MissileLauncherData_volley_spread(ExcaliburHiroHeavyLauncherData_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(ExcaliburHiroHeavyLauncherData_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroHeavyLauncherData_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroHeavyLauncherData_VA)[3] = 0.33f;
+	MissileLauncherData_volley_spread(ExcaliburHiroHeavyLauncherData_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroHeavyLauncherData_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroHeavyLauncherData_VA)[6] = -0.33f;
+	MissileLauncherData_volley_spread(ExcaliburHiroHeavyLauncherData_VA)[7] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHiroHeavyLauncherData_VA)[8] = 0.0f;
 	GameObjectTypeUse(3u, 0x1Bu);
 	GameObjectTypeUse(3u, 5u);
 	GameObjectTypeUse(3u, 6u);
@@ -28917,6 +28945,7 @@ uint32_t Excalibur_Startup(void)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
 	uint32_t t1 = 0, t2 = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
 	frame = g_esp;
@@ -28925,50 +28954,50 @@ uint32_t Excalibur_Startup(void)
 	ebx = 0u;
 	ExcaliburModel = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(ExcaliburTorsoNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ExcaliburTorsoNodeLimits_VA);
 	esi = ExcaliburModel;
 	x86_rep_stos32(frame, 0u, 0x2Du);
-	ecx = AimNodeLimits_heading_max_BITS(ExcaliburTorsoNodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(ExcaliburTorsoNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ExcaliburTorsoNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ExcaliburTorsoNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ExcaliburTorsoNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ExcaliburTorsoNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(ExcaliburTorsoNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ExcaliburTorsoNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ExcaliburTorsoNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ExcaliburTorsoNodeLimits_VA);
 	MEM32(frame + 4u) = 4u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ExcaliburExcaliburTorsoText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(ExcaliburLeftShoulderNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(ExcaliburLeftShoulderNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ExcaliburLeftShoulderNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ExcaliburLeftShoulderNodeLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x8Cu) = AimNodeLimits_heading_min_BITS(ExcaliburLeftShoulderNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ExcaliburLeftShoulderNodeLimits_VA);
-	MEM32(frame + 0x94u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ExcaliburLeftShoulderNodeLimits_VA);
-	MEM32(frame + 0x9Cu) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ExcaliburLeftShoulderNodeLimits_VA);
+	MEMF(frame + 0x8Cu) = AimNodeLimits_heading_min(ExcaliburLeftShoulderNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ExcaliburLeftShoulderNodeLimits_VA);
+	MEMF(frame + 0x94u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ExcaliburLeftShoulderNodeLimits_VA);
+	MEMF(frame + 0x9Cu) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ExcaliburLeftShoulderNodeLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x7Cu) = 0u;
-	MEM32(frame + 0x90u) = eax;
-	MEM32(frame + 0x98u) = ecx;
-	MEM32(frame + 0xA0u) = edx;
+	MEMF(frame + 0x90u) = pitch_min;
+	MEMF(frame + 0x98u) = pitch_max;
+	MEMF(frame + 0xA0u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ExcaliburExcaliburLeftshoulderText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(ExcaliburRightShoulderNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(ExcaliburRightShoulderNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ExcaliburRightShoulderNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ExcaliburRightShoulderNodeLimits_VA);
 	MEM32(frame + 0x78u) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(ExcaliburRightShoulderNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ExcaliburRightShoulderNodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ExcaliburRightShoulderNodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ExcaliburRightShoulderNodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(ExcaliburRightShoulderNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ExcaliburRightShoulderNodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ExcaliburRightShoulderNodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ExcaliburRightShoulderNodeLimits_VA);
 	MEM32(frame + 0xA4u) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ExcaliburExcaliburRightshoulderText_VA);
 	MEM32(frame + 0x3Cu) = eax;
 	MEM32(frame + 0x68u) = 0xFAu;
@@ -29172,31 +29201,31 @@ uint32_t Excalibur_Startup(void)
 	MissileLauncherData_fire_mode(ExcaliburLightLauncherData_VA) = ebx;
 	MissileLauncherData_tube_count(ExcaliburLightLauncherData_VA) = 2u;
 	MissileLauncherData_per_tube(ExcaliburLightLauncherData_VA) = 4u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[3] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[6] = 0xBEA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[7] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[8] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[9] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[10] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[11] = 0u;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[3] = 0.33f;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[6] = -0.33f;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[7] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[8] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[9] = -1.0;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[10] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[11] = 0.0f;
 	MissileLauncherData_tube_nodes(ExcaliburLightLauncherData_VA)[1] = edx;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[12] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[13] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[14] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[15] = 0xBEA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[16] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[17] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[18] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[19] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[20] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[21] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[22] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburLightLauncherData_VA)[23] = 0u;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[12] = -1.0;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[13] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[14] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[15] = -0.33f;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[16] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[17] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[18] = 0.33f;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[19] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[20] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[21] = 1.0;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[22] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburLightLauncherData_VA)[23] = 0.0f;
 	eax = MissileLauncherData_volley_spread_VA(ExcaliburHeavyLauncherData_VA) + 0x8u;
 	ecx = MissileLauncherData_tube_nodes_VA(ExcaliburHeavyLauncherData_VA);
 	do
@@ -29229,15 +29258,15 @@ uint32_t Excalibur_Startup(void)
 	MissileLauncherData_tube_count(ExcaliburHeavyLauncherData_VA) = ebp;
 	MissileLauncherData_per_tube(ExcaliburHeavyLauncherData_VA) = 3u;
 	MissileLauncherData_tube_nodes(ExcaliburHeavyLauncherData_VA)[0] = eax;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHeavyLauncherData_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHeavyLauncherData_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHeavyLauncherData_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHeavyLauncherData_VA)[3] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHeavyLauncherData_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHeavyLauncherData_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHeavyLauncherData_VA)[6] = 0xBEA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHeavyLauncherData_VA)[7] = 0u;
-	MissileLauncherData_volley_spread_BITS(ExcaliburHeavyLauncherData_VA)[8] = 0u;
+	MissileLauncherData_volley_spread(ExcaliburHeavyLauncherData_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(ExcaliburHeavyLauncherData_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHeavyLauncherData_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHeavyLauncherData_VA)[3] = 0.33f;
+	MissileLauncherData_volley_spread(ExcaliburHeavyLauncherData_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHeavyLauncherData_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHeavyLauncherData_VA)[6] = -0.33f;
+	MissileLauncherData_volley_spread(ExcaliburHeavyLauncherData_VA)[7] = 0.0f;
+	MissileLauncherData_volley_spread(ExcaliburHeavyLauncherData_VA)[8] = 0.0f;
 	GameObjectTypeUse(3u, 0x1Bu);
 	GameObjectTypeUse(3u, 5u);
 	GameObjectTypeUse(3u, 6u);
@@ -29646,9 +29675,10 @@ void ExcaliburInit(uint32_t entity_handle, uint32_t data, uint32_t entity, uint3
    (ExcaliburHiro's also its voice_table) and clones its model with a shadow. */
 void ExcaliburCreateModel(uint32_t entity_handle, uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, excalibur = 0, frame = 0, model_constants = 0;
+	uint32_t eax = 0, excalibur = 0, frame = 0, model_constants = 0;
 	uint32_t saved_eax = 0;
 	uint32_t jump_target = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -29684,13 +29714,13 @@ void ExcaliburCreateModel(uint32_t entity_handle, uint32_t entity)
 		}
 	}
 	eax = vcObjectClone(ExcaliburModel_model(Excalibur_model_constants(excalibur)));
-	edx = Entity_position_BITS(excalibur)[1];
-	MEM32(frame) = Entity_position_BITS(excalibur)[0];
-	ecx = Entity_position_BITS(excalibur)[2];
+	position = Entity_position(excalibur)[1];
+	MEMF(frame) = Entity_position(excalibur)[0];
+	position_2 = Entity_position(excalibur)[2];
 	Entity_model(excalibur) = eax;
 	model_constants = Excalibur_model_constants(excalibur);
-	MEM32(frame + 4u) = edx;
-	MEM32(frame + 8u) = ecx;
+	MEMF(frame + 4u) = position;
+	MEMF(frame + 8u) = position_2;
 	MEMF(frame + 4u) = (float)x87_round(FLOAT_AT(frame + 4u) - FLOAT_AT(EntitySpec_radius(ExcaliburModel_spec_VA(model_constants))));
 	f0 = FLOAT_AT(EntitySpec_radius(ExcaliburModel_spec_VA(model_constants)));
 	saved_eax = eax;
@@ -31731,6 +31761,7 @@ uint32_t PlayerFemalePowerArmor_Startup(void)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
 	uint32_t t1 = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
 	frame = g_esp;
@@ -31739,50 +31770,50 @@ uint32_t PlayerFemalePowerArmor_Startup(void)
 	esi = 0u;
 	PlayerFemalePowerArmorModel = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(PlayerFemalePowerArmorWaistAimNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PlayerFemalePowerArmorWaistAimNodeLimits_VA);
 	ebx = PlayerFemalePowerArmorModel;
 	x86_rep_stos32(frame, 0u, 0x2Du);
-	ecx = AimNodeLimits_heading_max_BITS(PlayerFemalePowerArmorWaistAimNodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(PlayerFemalePowerArmorWaistAimNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PlayerFemalePowerArmorWaistAimNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PlayerFemalePowerArmorWaistAimNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PlayerFemalePowerArmorWaistAimNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PlayerFemalePowerArmorWaistAimNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(PlayerFemalePowerArmorWaistAimNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PlayerFemalePowerArmorWaistAimNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PlayerFemalePowerArmorWaistAimNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PlayerFemalePowerArmorWaistAimNodeLimits_VA);
 	MEM32(frame + 4u) = 4u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(ebx, PlayerFemalePowerArmorBip01WaistaimText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(PlayerFemalePowerArmorLeftForearmNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PlayerFemalePowerArmorLeftForearmNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PlayerFemalePowerArmorLeftForearmNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PlayerFemalePowerArmorLeftForearmNodeLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(PlayerFemalePowerArmorLeftForearmNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PlayerFemalePowerArmorLeftForearmNodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PlayerFemalePowerArmorLeftForearmNodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PlayerFemalePowerArmorLeftForearmNodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(PlayerFemalePowerArmorLeftForearmNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PlayerFemalePowerArmorLeftForearmNodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PlayerFemalePowerArmorLeftForearmNodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PlayerFemalePowerArmorLeftForearmNodeLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(ebx, 0x199B84u);
-	ecx = AimNodeLimits_heading_max_BITS(PlayerFemalePowerArmorRightForearmNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PlayerFemalePowerArmorRightForearmNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PlayerFemalePowerArmorRightForearmNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PlayerFemalePowerArmorRightForearmNodeLimits_VA);
 	MEM32(frame + 0x3Cu) = eax;
-	MEM32(frame + 0x8Cu) = AimNodeLimits_heading_min_BITS(PlayerFemalePowerArmorRightForearmNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PlayerFemalePowerArmorRightForearmNodeLimits_VA);
-	MEM32(frame + 0x94u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PlayerFemalePowerArmorRightForearmNodeLimits_VA);
-	MEM32(frame + 0x9Cu) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PlayerFemalePowerArmorRightForearmNodeLimits_VA);
+	MEMF(frame + 0x8Cu) = AimNodeLimits_heading_min(PlayerFemalePowerArmorRightForearmNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PlayerFemalePowerArmorRightForearmNodeLimits_VA);
+	MEMF(frame + 0x94u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PlayerFemalePowerArmorRightForearmNodeLimits_VA);
+	MEMF(frame + 0x9Cu) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PlayerFemalePowerArmorRightForearmNodeLimits_VA);
 	MEM32(frame + 0x68u) = 0xFAu;
 	MEM32(frame + 0x7Cu) = 0u;
-	MEM32(frame + 0x90u) = eax;
-	MEM32(frame + 0x98u) = ecx;
-	MEM32(frame + 0xA0u) = edx;
+	MEMF(frame + 0x90u) = pitch_min;
+	MEMF(frame + 0x98u) = pitch_max;
+	MEMF(frame + 0xA0u) = pitch_speed;
 	eax = ObjectFindChildIndex(ebx, 0x199BB0u);
 	MEM32(frame + 0x78u) = eax;
 	MEM32(frame + 0xA4u) = 0xFAu;
@@ -32060,33 +32091,33 @@ uint32_t PlayerFemalePowerArmor_Startup(void)
 	MissileLauncherData_fire_mode(PlayerFemalePowerArmorLauncher_VA) = esi;
 	MissileLauncherData_tube_count(PlayerFemalePowerArmorLauncher_VA) = 4u;
 	MissileLauncherData_per_tube(PlayerFemalePowerArmorLauncher_VA) = 4u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[3] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[6] = 0xBEA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[7] = 0u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[8] = 0u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[9] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[10] = 0u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[11] = 0u;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[3] = 0.33f;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[6] = -0.33f;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[7] = 0.0f;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[8] = 0.0f;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[9] = -1.0;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[10] = 0.0f;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[11] = 0.0f;
 	MissileLauncherData_tube_nodes(PlayerFemalePowerArmorLauncher_VA)[1] = edx;
 	MissileLauncherData_tube_nodes(PlayerFemalePowerArmorLauncher_VA)[2] = eax;
 	MissileLauncherData_tube_nodes(PlayerFemalePowerArmorLauncher_VA)[3] = ecx;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[12] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[13] = 0u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[14] = 0u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[15] = 0xBEA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[16] = 0u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[17] = 0u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[18] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[19] = 0u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[20] = 0u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[21] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[22] = 0u;
-	MissileLauncherData_volley_spread_BITS(PlayerFemalePowerArmorLauncher_VA)[23] = 0u;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[12] = -1.0;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[13] = 0.0f;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[14] = 0.0f;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[15] = -0.33f;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[16] = 0.0f;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[17] = 0.0f;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[18] = 0.33f;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[19] = 0.0f;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[20] = 0.0f;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[21] = 1.0;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[22] = 0.0f;
+	MissileLauncherData_volley_spread(PlayerFemalePowerArmorLauncher_VA)[23] = 0.0f;
 	GameObjectTypeUse(3u, 0x17u);
 	GameObjectTypeUse(3u, 0x18u);
 	GameObjectTypeUse(3u, 0xBu);
@@ -32470,6 +32501,7 @@ uint32_t FemalePowerArmor_Startup(void)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
 	uint32_t t1 = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
 	frame = g_esp;
@@ -32478,50 +32510,50 @@ uint32_t FemalePowerArmor_Startup(void)
 	ebx = 0u;
 	FemalePowerArmorModel = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(FemalePowerArmorWaistAimNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(FemalePowerArmorWaistAimNodeLimits_VA);
 	esi = FemalePowerArmorModel;
 	x86_rep_stos32(frame, 0u, 0x2Du);
-	ecx = AimNodeLimits_heading_max_BITS(FemalePowerArmorWaistAimNodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(FemalePowerArmorWaistAimNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(FemalePowerArmorWaistAimNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(FemalePowerArmorWaistAimNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(FemalePowerArmorWaistAimNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(FemalePowerArmorWaistAimNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(FemalePowerArmorWaistAimNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(FemalePowerArmorWaistAimNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(FemalePowerArmorWaistAimNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(FemalePowerArmorWaistAimNodeLimits_VA);
 	MEM32(frame + 4u) = 4u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, FemalePowerArmorBip01WaistaimText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(FemalePowerArmorLeftForearmNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(FemalePowerArmorLeftForearmNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(FemalePowerArmorLeftForearmNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(FemalePowerArmorLeftForearmNodeLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(FemalePowerArmorLeftForearmNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(FemalePowerArmorLeftForearmNodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(FemalePowerArmorLeftForearmNodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(FemalePowerArmorLeftForearmNodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(FemalePowerArmorLeftForearmNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(FemalePowerArmorLeftForearmNodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(FemalePowerArmorLeftForearmNodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(FemalePowerArmorLeftForearmNodeLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19A49Cu);
-	ecx = AimNodeLimits_heading_max_BITS(FemalePowerArmorRightForearmNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(FemalePowerArmorRightForearmNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(FemalePowerArmorRightForearmNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(FemalePowerArmorRightForearmNodeLimits_VA);
 	MEM32(frame + 0x3Cu) = eax;
-	MEM32(frame + 0x8Cu) = AimNodeLimits_heading_min_BITS(FemalePowerArmorRightForearmNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(FemalePowerArmorRightForearmNodeLimits_VA);
-	MEM32(frame + 0x94u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(FemalePowerArmorRightForearmNodeLimits_VA);
-	MEM32(frame + 0x9Cu) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(FemalePowerArmorRightForearmNodeLimits_VA);
+	MEMF(frame + 0x8Cu) = AimNodeLimits_heading_min(FemalePowerArmorRightForearmNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(FemalePowerArmorRightForearmNodeLimits_VA);
+	MEMF(frame + 0x94u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(FemalePowerArmorRightForearmNodeLimits_VA);
+	MEMF(frame + 0x9Cu) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(FemalePowerArmorRightForearmNodeLimits_VA);
 	MEM32(frame + 0x68u) = 0xFAu;
 	MEM32(frame + 0x7Cu) = 0u;
-	MEM32(frame + 0x90u) = eax;
-	MEM32(frame + 0x98u) = ecx;
-	MEM32(frame + 0xA0u) = edx;
+	MEMF(frame + 0x90u) = pitch_min;
+	MEMF(frame + 0x98u) = pitch_max;
+	MEMF(frame + 0xA0u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19A4C8u);
 	MEM32(frame + 0x78u) = eax;
 	MEM32(frame + 0xA4u) = 0xFAu;
@@ -32845,33 +32877,33 @@ uint32_t FemalePowerArmor_Startup(void)
 	MissileLauncherData_fire_mode(FemalePowerArmorLauncher_VA) = ebx;
 	MissileLauncherData_tube_count(FemalePowerArmorLauncher_VA) = 4u;
 	MissileLauncherData_per_tube(FemalePowerArmorLauncher_VA) = 4u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[3] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[6] = 0xBEA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[7] = 0u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[8] = 0u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[9] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[10] = 0u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[11] = 0u;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[3] = 0.33f;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[6] = -0.33f;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[7] = 0.0f;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[8] = 0.0f;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[9] = -1.0;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[10] = 0.0f;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[11] = 0.0f;
 	MissileLauncherData_tube_nodes(FemalePowerArmorLauncher_VA)[1] = edx;
 	MissileLauncherData_tube_nodes(FemalePowerArmorLauncher_VA)[2] = eax;
 	MissileLauncherData_tube_nodes(FemalePowerArmorLauncher_VA)[3] = ecx;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[12] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[13] = 0u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[14] = 0u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[15] = 0xBEA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[16] = 0u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[17] = 0u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[18] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[19] = 0u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[20] = 0u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[21] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[22] = 0u;
-	MissileLauncherData_volley_spread_BITS(FemalePowerArmorLauncher_VA)[23] = 0u;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[12] = -1.0;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[13] = 0.0f;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[14] = 0.0f;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[15] = -0.33f;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[16] = 0.0f;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[17] = 0.0f;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[18] = 0.33f;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[19] = 0.0f;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[20] = 0.0f;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[21] = 1.0;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[22] = 0.0f;
+	MissileLauncherData_volley_spread(FemalePowerArmorLauncher_VA)[23] = 0.0f;
 	GameObjectTypeUse(3u, 0x1Au);
 	GameObjectTypeUse(3u, 0x19u);
 	GameObjectTypeUse(3u, 0xBu);
@@ -33730,8 +33762,9 @@ uint32_t FemalePowerArmorDestroyObjectsForState(uint32_t entity_handle, uint32_t
    a shadow on the terrain. */
 void FemalePowerArmorCreateModel(uint32_t entity_handle, uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, female_power_armor = 0, frame = 0, model_constants = 0;
+	uint32_t eax = 0, female_power_armor = 0, frame = 0, model_constants = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -33749,13 +33782,13 @@ void FemalePowerArmorCreateModel(uint32_t entity_handle, uint32_t entity)
 		FemalePowerArmor_model_constants(female_power_armor) = eax;
 	}
 	eax = vcObjectClone(FemalePowerArmorModel_model(FemalePowerArmor_model_constants(female_power_armor)));
-	ecx = Entity_position_BITS(female_power_armor)[1];
-	MEM32(frame) = Entity_position_BITS(female_power_armor)[0];
-	edx = Entity_position_BITS(female_power_armor)[2];
+	position = Entity_position(female_power_armor)[1];
+	MEMF(frame) = Entity_position(female_power_armor)[0];
+	position_2 = Entity_position(female_power_armor)[2];
 	Entity_model(female_power_armor) = eax;
 	model_constants = FemalePowerArmor_model_constants(female_power_armor);
-	MEM32(frame + 4u) = ecx;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 4u) = position;
+	MEMF(frame + 8u) = position_2;
 	MEMF(frame + 4u) = (float)x87_round(FLOAT_AT(frame + 4u) - FLOAT_AT(EntitySpec_radius(FemalePowerArmorModel_state0_spec_VA(model_constants))));
 	f0 = FLOAT_AT(EntitySpec_radius(FemalePowerArmorModel_state0_spec_VA(model_constants)));
 	saved_eax = eax;
@@ -33944,12 +33977,12 @@ uint32_t FemalePowerArmorAskVictory(uint32_t ecx, uint32_t object_handle)
 		ecx = FemalePowerArmor_model_constants(female_power_armor_2);
 		if (FemalePowerArmorNodes_victory_motion(FemalePowerArmorModel_nodes_VA(ecx)) != eax)
 		{
-			Entity_velocity_BITS(female_power_armor_2)[0] = eax;
-			Entity_velocity_BITS(female_power_armor_2)[1] = eax;
-			Entity_velocity_BITS(female_power_armor_2)[2] = eax;
-			Entity_pitch_speed_BITS(female_power_armor_2) = eax;
-			Entity_yaw_speed_BITS(female_power_armor_2) = eax;
-			Entity_roll_speed_BITS(female_power_armor_2) = eax;
+			Entity_velocity(female_power_armor_2)[0] = 0.0f;
+			Entity_velocity(female_power_armor_2)[1] = 0.0f;
+			Entity_velocity(female_power_armor_2)[2] = 0.0f;
+			Entity_pitch_speed(female_power_armor_2) = 0.0f;
+			Entity_yaw_speed(female_power_armor_2) = 0.0f;
+			Entity_roll_speed(female_power_armor_2) = 0.0f;
 			Entity_knock_back_count(female_power_armor_2) = eax;
 			LevelGravitySet(eax);
 			FemalePowerArmor_victory_asked(female_power_armor_2) = 1u;
@@ -33963,8 +33996,9 @@ uint32_t FemalePowerArmorAskVictory(uint32_t ecx, uint32_t object_handle)
    the target. */
 uint32_t ObjectAimNodeUpdate(uint32_t node_handle)
 {
-	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_3 = 0, entity_4 = 0, entity_handle = 0, frame = 0, gun_spec = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, ebp = 0, edi = 0, entity = 0, entity_3 = 0, entity_4 = 0, entity_handle = 0, frame = 0, gun_spec = 0, ignored = 0, ignored_2 = 0;
 	uint32_t t1 = 0, t2 = 0;
+	float orientation = 0, orientation_2 = 0, orientation_3 = 0;
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
@@ -34049,11 +34083,11 @@ uint32_t ObjectAimNodeUpdate(uint32_t node_handle)
 			g_esp = g_esp + 0x18u;
 			return eax;
 		}
-		eax = Entity_orientation_BITS(entity_4)[5];
-		ecx = Entity_orientation_BITS(entity_4)[8];
-		MEM32(frame + 0xCu) = Entity_orientation_BITS(entity_4)[2];
-		MEM32(frame + 0x10u) = eax;
-		MEM32(frame + 0x14u) = ecx;
+		orientation_2 = Entity_orientation(entity_4)[5];
+		orientation_3 = Entity_orientation(entity_4)[8];
+		MEMF(frame + 0xCu) = Entity_orientation(entity_4)[2];
+		MEMF(frame + 0x10u) = orientation_2;
+		MEMF(frame + 0x14u) = orientation_3;
 		VectorScaleAdd(frame, entity_4 + 8u, frame + 0xCu, 0x447A0000u);
 		eax = ObjectSetNodePosition(Entity_model(entity_4), 0u, frame);
 		g_esp = g_esp + 0x18u;
@@ -34073,11 +34107,11 @@ uint32_t ObjectAimNodeUpdate(uint32_t node_handle)
 		eax = VectorAngleLessThan(entity_4, frame, AimNodeAngleLimit_BITS);
 		if (eax == 0u && MEM32(entity_3 + 0x298u) == 0u)
 		{
-			edx = Entity_orientation_BITS(entity_4)[5];
-			eax = Entity_orientation_BITS(entity_4)[8];
-			MEM32(frame + 0xCu) = Entity_orientation_BITS(entity_4)[2];
-			MEM32(frame + 0x10u) = edx;
-			MEM32(frame + 0x14u) = eax;
+			orientation = Entity_orientation(entity_4)[5];
+			orientation_2 = Entity_orientation(entity_4)[8];
+			MEMF(frame + 0xCu) = Entity_orientation(entity_4)[2];
+			MEMF(frame + 0x10u) = orientation;
+			MEMF(frame + 0x14u) = orientation_2;
 			VectorScaleAdd(frame, entity_4 + 8u, frame + 0xCu, 0x447A0000u);
 		}
 	}
@@ -34792,7 +34826,8 @@ uint32_t MalePowerArmorGorianModelGet(void)
 /* The MalePowerArmorGorian type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t MalePowerArmorGorian_Startup(void)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, frame = 0, handle = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
 	frame = g_esp;
@@ -34800,55 +34835,55 @@ uint32_t MalePowerArmorGorian_Startup(void)
 	eax = vcMultiSubObjectCreateByName(0x19ABDCu);
 	MalePowerArmorGorianModel = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(MalePowerArmorGorianWaistAimNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(MalePowerArmorGorianWaistAimNodeLimits_VA);
 	esi = MalePowerArmorGorianModel;
 	x86_rep_stos32(frame, 0u, 0x2Du);
-	ecx = AimNodeLimits_heading_max_BITS(MalePowerArmorGorianWaistAimNodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(MalePowerArmorGorianWaistAimNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(MalePowerArmorGorianWaistAimNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(MalePowerArmorGorianWaistAimNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(MalePowerArmorGorianWaistAimNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(MalePowerArmorGorianWaistAimNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(MalePowerArmorGorianWaistAimNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(MalePowerArmorGorianWaistAimNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(MalePowerArmorGorianWaistAimNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(MalePowerArmorGorianWaistAimNodeLimits_VA);
 	MEM32(frame + 4u) = 4u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19AC18u);
-	ecx = AimNodeLimits_heading_max_BITS(MalePowerArmorGorianRightUpperArmNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(MalePowerArmorGorianRightUpperArmNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(MalePowerArmorGorianRightUpperArmNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(MalePowerArmorGorianRightUpperArmNodeLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(MalePowerArmorGorianRightUpperArmNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(MalePowerArmorGorianRightUpperArmNodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(MalePowerArmorGorianRightUpperArmNodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(MalePowerArmorGorianRightUpperArmNodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(MalePowerArmorGorianRightUpperArmNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(MalePowerArmorGorianRightUpperArmNodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(MalePowerArmorGorianRightUpperArmNodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(MalePowerArmorGorianRightUpperArmNodeLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19AC40u);
-	ecx = AimNodeLimits_heading_max_BITS(MalePowerArmorGorianGunNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(MalePowerArmorGorianGunNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(MalePowerArmorGorianGunNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(MalePowerArmorGorianGunNodeLimits_VA);
 	MEM32(frame + 0x3Cu) = eax;
-	MEM32(frame + 0x8Cu) = AimNodeLimits_heading_min_BITS(MalePowerArmorGorianGunNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(MalePowerArmorGorianGunNodeLimits_VA);
-	MEM32(frame + 0x94u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(MalePowerArmorGorianGunNodeLimits_VA);
-	MEM32(frame + 0x9Cu) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(MalePowerArmorGorianGunNodeLimits_VA);
+	MEMF(frame + 0x8Cu) = AimNodeLimits_heading_min(MalePowerArmorGorianGunNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(MalePowerArmorGorianGunNodeLimits_VA);
+	MEMF(frame + 0x94u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(MalePowerArmorGorianGunNodeLimits_VA);
+	MEMF(frame + 0x9Cu) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(MalePowerArmorGorianGunNodeLimits_VA);
 	MEM32(frame + 0x68u) = 0xFAu;
 	MEM32(frame + 0x7Cu) = 0u;
-	MEM32(frame + 0x90u) = eax;
-	MEM32(frame + 0x98u) = ecx;
-	MEM32(frame + 0xA0u) = edx;
+	MEMF(frame + 0x90u) = pitch_min;
+	MEMF(frame + 0x98u) = pitch_max;
+	MEMF(frame + 0xA0u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, MalePowerArmorGorianBip01GunText_VA);
 	MEM32(frame + 0x78u) = eax;
 	MEM32(frame + 0xA4u) = 0xFAu;
 	ObjectSetNodeArray(esi, 3u, frame);
-	MalePowerArmorNodes_aim_value_BITS(MalePowerArmorGorianNodes_VA) = AimNodeLimits_heading_max_BITS(MalePowerArmorGorianWaistAimNodeLimits_VA);
+	MalePowerArmorNodes_aim_value(MalePowerArmorGorianNodes_VA) = AimNodeLimits_heading_max(MalePowerArmorGorianWaistAimNodeLimits_VA);
 	eax = ObjectFindEmbeddedChildIndex(MalePowerArmorGorianModel, TargetText_VA);
 	MalePowerArmorGorianTargetNode = eax;
 	x86_rep_stos32(MalePowerArmorGorianMotions_VA, 0u, 0x55u);
@@ -35519,7 +35554,8 @@ uint32_t MalePowerArmorConstantsGet(void)
 /* The MalePowerArmor type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t MalePowerArmor_Startup(void)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, frame = 0, handle = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
 	frame = g_esp;
@@ -35527,55 +35563,55 @@ uint32_t MalePowerArmor_Startup(void)
 	eax = vcMultiSubObjectCreateByName(ZenMalePowerarmorSkyText_VA);
 	MalePowerArmorModel = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(MalePowerArmorWaistAimNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(MalePowerArmorWaistAimNodeLimits_VA);
 	esi = MalePowerArmorModel;
 	x86_rep_stos32(frame, 0u, 0x2Du);
-	ecx = AimNodeLimits_heading_max_BITS(MalePowerArmorWaistAimNodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(MalePowerArmorWaistAimNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(MalePowerArmorWaistAimNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(MalePowerArmorWaistAimNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(MalePowerArmorWaistAimNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(MalePowerArmorWaistAimNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(MalePowerArmorWaistAimNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(MalePowerArmorWaistAimNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(MalePowerArmorWaistAimNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(MalePowerArmorWaistAimNodeLimits_VA);
 	MEM32(frame + 4u) = 4u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19B58Cu);
-	ecx = AimNodeLimits_heading_max_BITS(MalePowerArmorRightUpperArmNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(MalePowerArmorRightUpperArmNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(MalePowerArmorRightUpperArmNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(MalePowerArmorRightUpperArmNodeLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(MalePowerArmorRightUpperArmNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(MalePowerArmorRightUpperArmNodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(MalePowerArmorRightUpperArmNodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(MalePowerArmorRightUpperArmNodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(MalePowerArmorRightUpperArmNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(MalePowerArmorRightUpperArmNodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(MalePowerArmorRightUpperArmNodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(MalePowerArmorRightUpperArmNodeLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19B5B4u);
-	ecx = AimNodeLimits_heading_max_BITS(MalePowerArmorGunNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(MalePowerArmorGunNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(MalePowerArmorGunNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(MalePowerArmorGunNodeLimits_VA);
 	MEM32(frame + 0x3Cu) = eax;
-	MEM32(frame + 0x8Cu) = AimNodeLimits_heading_min_BITS(MalePowerArmorGunNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(MalePowerArmorGunNodeLimits_VA);
-	MEM32(frame + 0x94u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(MalePowerArmorGunNodeLimits_VA);
-	MEM32(frame + 0x9Cu) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(MalePowerArmorGunNodeLimits_VA);
+	MEMF(frame + 0x8Cu) = AimNodeLimits_heading_min(MalePowerArmorGunNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(MalePowerArmorGunNodeLimits_VA);
+	MEMF(frame + 0x94u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(MalePowerArmorGunNodeLimits_VA);
+	MEMF(frame + 0x9Cu) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(MalePowerArmorGunNodeLimits_VA);
 	MEM32(frame + 0x68u) = 0xFAu;
 	MEM32(frame + 0x7Cu) = 0u;
-	MEM32(frame + 0x90u) = eax;
-	MEM32(frame + 0x98u) = ecx;
-	MEM32(frame + 0xA0u) = edx;
+	MEMF(frame + 0x90u) = pitch_min;
+	MEMF(frame + 0x98u) = pitch_max;
+	MEMF(frame + 0xA0u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, MalePowerArmorBip01GunText_VA);
 	MEM32(frame + 0x78u) = eax;
 	MEM32(frame + 0xA4u) = 0xFAu;
 	ObjectSetNodeArray(esi, 3u, frame);
-	MalePowerArmorNodes_aim_value_BITS(MalePowerArmorNodes_VA) = AimNodeLimits_heading_max_BITS(MalePowerArmorWaistAimNodeLimits_VA);
+	MalePowerArmorNodes_aim_value(MalePowerArmorNodes_VA) = AimNodeLimits_heading_max(MalePowerArmorWaistAimNodeLimits_VA);
 	eax = ObjectFindEmbeddedChildIndex(MalePowerArmorModel, TargetText_VA);
 	MalePowerArmorTargetNode = eax;
 	x86_rep_stos32(MalePowerArmorMotions_VA, 0u, 0x55u);
@@ -36244,9 +36280,9 @@ uint32_t MalePowerArmorNoteSeenTarget(uint32_t target_handle, uint32_t ecx, uint
 	eax = ObjectPairIsVisibleByHandle(ecx, entity, target_handle);
 	if (eax == 0u)
 		return 0u;
-	MalePowerArmor_seen_position_BITS(entity)[0] = MEM32(target + 0xB8u);
-	MalePowerArmor_seen_position_BITS(entity)[1] = MEM32(target + 0xBCu);
-	MalePowerArmor_seen_position_BITS(entity)[2] = MEM32(target + 0xC0u);
+	MalePowerArmor_seen_position(entity)[0] = MEMF(target + 0xB8u);
+	MalePowerArmor_seen_position(entity)[1] = MEMF(target + 0xBCu);
+	MalePowerArmor_seen_position(entity)[2] = MEMF(target + 0xC0u);
 	MalePowerArmor_seen_time(entity) = vcGameTime;
 	return 1u;
 }
@@ -36789,8 +36825,9 @@ uint32_t MalePowerArmorChangeStateFromSecondThrusters(uint32_t data, uint32_t ec
    model and gives it a shadow on the terrain. */
 void MalePowerArmorCreateModel(uint32_t entity_handle, uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0, male_power_armor = 0, model_constants = 0;
+	uint32_t eax = 0, frame = 0, male_power_armor = 0, model_constants = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -36808,13 +36845,13 @@ void MalePowerArmorCreateModel(uint32_t entity_handle, uint32_t entity)
 		MalePowerArmor_model_constants(male_power_armor) = eax;
 	}
 	eax = vcObjectClone(MalePowerArmorModel_model(MalePowerArmor_model_constants(male_power_armor)));
-	ecx = Entity_position_BITS(male_power_armor)[1];
-	MEM32(frame) = Entity_position_BITS(male_power_armor)[0];
-	edx = Entity_position_BITS(male_power_armor)[2];
+	position = Entity_position(male_power_armor)[1];
+	MEMF(frame) = Entity_position(male_power_armor)[0];
+	position_2 = Entity_position(male_power_armor)[2];
 	Entity_model(male_power_armor) = eax;
 	model_constants = MalePowerArmor_model_constants(male_power_armor);
-	MEM32(frame + 4u) = ecx;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 4u) = position;
+	MEMF(frame + 8u) = position_2;
 	MEMF(frame + 4u) = (float)x87_round(FLOAT_AT(frame + 4u) - FLOAT_AT(EntitySpec_radius(MalePowerArmorModel_state0_spec_VA(model_constants))));
 	f0 = FLOAT_AT(EntitySpec_radius(MalePowerArmorModel_state0_spec_VA(model_constants)));
 	saved_eax = eax;
@@ -36935,9 +36972,9 @@ void MalePowerArmorEnterGroundState(uint32_t entity, uint32_t entry, uint32_t en
 	controller = Entity_controller(male_power_armor);
 	motion_flags = Entity_motion_flags(male_power_armor);
 	edx = Entity_flags(male_power_armor) & ~0x60u;
-	MalePowerArmor_seen_position_BITS(male_power_armor)[0] = 0u;
-	MalePowerArmor_seen_position_BITS(male_power_armor)[1] = 0u;
-	MalePowerArmor_seen_position_BITS(male_power_armor)[2] = 0u;
+	MalePowerArmor_seen_position(male_power_armor)[0] = 0.0f;
+	MalePowerArmor_seen_position(male_power_armor)[1] = 0.0f;
+	MalePowerArmor_seen_position(male_power_armor)[2] = 0.0f;
 	MalePowerArmor_seen_time(male_power_armor) = 0u;
 	Entity_flags(male_power_armor) = edx | 0x10400u;
 	sender = entity_handle;
@@ -37875,20 +37912,20 @@ void PodOfficerSledInit(uint32_t data, uint32_t entity_handle, uint32_t entity, 
 		DirectFireWeapon_mount_count(direct_fire_weapon) = 2;
 		DirectFireWeapon_mount_nodes(direct_fire_weapon)[0] = PodOfficerSledNodes_weapon_arm_left(PodOfficerSledNodeTable_VA);
 		DirectFireWeapon_barrel_counts(direct_fire_weapon)[0] = 2;
-		DirectFireWeapon_barrel_offsets_BITS(direct_fire_weapon)[0] = edi;
-		DirectFireWeapon_barrel_offsets_BITS(direct_fire_weapon)[1] = edi;
-		DirectFireWeapon_barrel_offsets_BITS(direct_fire_weapon)[2] = edi;
-		DirectFireWeapon_barrel_offsets_BITS(direct_fire_weapon)[3] = edi;
-		DirectFireWeapon_barrel_offsets_BITS(direct_fire_weapon)[4] = 0x3FE66666u;
-		DirectFireWeapon_barrel_offsets_BITS(direct_fire_weapon)[5] = 0xBF000000u;
+		DirectFireWeapon_barrel_offsets(direct_fire_weapon)[0] = 0.0f;
+		DirectFireWeapon_barrel_offsets(direct_fire_weapon)[1] = 0.0f;
+		DirectFireWeapon_barrel_offsets(direct_fire_weapon)[2] = 0.0f;
+		DirectFireWeapon_barrel_offsets(direct_fire_weapon)[3] = 0.0f;
+		DirectFireWeapon_barrel_offsets(direct_fire_weapon)[4] = 1.8f;
+		DirectFireWeapon_barrel_offsets(direct_fire_weapon)[5] = -0.5;
 		DirectFireWeapon_mount_nodes(direct_fire_weapon)[1] = PodOfficerSledNodes_weapon_arm_right(PodOfficerSledNodeTable_VA);
 		DirectFireWeapon_barrel_counts(direct_fire_weapon)[1] = 2;
-		DirectFireWeapon_barrel_offsets_BITS(direct_fire_weapon)[9] = edi;
-		DirectFireWeapon_barrel_offsets_BITS(direct_fire_weapon)[10] = edi;
-		DirectFireWeapon_barrel_offsets_BITS(direct_fire_weapon)[11] = edi;
-		DirectFireWeapon_barrel_offsets_BITS(direct_fire_weapon)[12] = edi;
-		DirectFireWeapon_barrel_offsets_BITS(direct_fire_weapon)[13] = 0x3FE66666u;
-		DirectFireWeapon_barrel_offsets_BITS(direct_fire_weapon)[14] = 0xBF000000u;
+		DirectFireWeapon_barrel_offsets(direct_fire_weapon)[9] = 0.0f;
+		DirectFireWeapon_barrel_offsets(direct_fire_weapon)[10] = 0.0f;
+		DirectFireWeapon_barrel_offsets(direct_fire_weapon)[11] = 0.0f;
+		DirectFireWeapon_barrel_offsets(direct_fire_weapon)[12] = 0.0f;
+		DirectFireWeapon_barrel_offsets(direct_fire_weapon)[13] = 1.8f;
+		DirectFireWeapon_barrel_offsets(direct_fire_weapon)[14] = -0.5;
 	}
 	MissileLauncherSetData(PodOfficerSled_missile_launcher(entity), PodOfficerSledMissileLauncherData_VA);
 	EffectCreateInstance(0x20u, Entity_model(entity), PodOfficerSledNodes_thruster_02(PodOfficerSledNodeTable_VA), edi, edi, edi, edi, &effect_handle, &ignored);
@@ -38259,6 +38296,7 @@ uint32_t PodOfficerSled_Startup(void)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
 	uint32_t t1 = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
 	frame = g_esp;
@@ -38267,50 +38305,50 @@ uint32_t PodOfficerSled_Startup(void)
 	ebx = 0u;
 	PodOfficerSledModel = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(PodOfficerSledLeftArmNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodOfficerSledLeftArmNodeLimits_VA);
 	esi = PodOfficerSledModel;
 	x86_rep_stos32(frame, 0u, 0x2Du);
-	ecx = AimNodeLimits_heading_max_BITS(PodOfficerSledLeftArmNodeLimits_VA);
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(PodOfficerSledLeftArmNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodOfficerSledLeftArmNodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodOfficerSledLeftArmNodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodOfficerSledLeftArmNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodOfficerSledLeftArmNodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(PodOfficerSledLeftArmNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodOfficerSledLeftArmNodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodOfficerSledLeftArmNodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodOfficerSledLeftArmNodeLimits_VA);
 	MEM32(frame + 0x40u) = 6u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19BF50u);
-	ecx = AimNodeLimits_heading_max_BITS(PodOfficerSledRightArmNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodOfficerSledRightArmNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodOfficerSledRightArmNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodOfficerSledRightArmNodeLimits_VA);
 	MEM32(frame + 0x3Cu) = eax;
-	MEM32(frame + 0x8Cu) = AimNodeLimits_heading_min_BITS(PodOfficerSledRightArmNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodOfficerSledRightArmNodeLimits_VA);
-	MEM32(frame + 0x94u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodOfficerSledRightArmNodeLimits_VA);
-	MEM32(frame + 0x9Cu) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodOfficerSledRightArmNodeLimits_VA);
+	MEMF(frame + 0x8Cu) = AimNodeLimits_heading_min(PodOfficerSledRightArmNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodOfficerSledRightArmNodeLimits_VA);
+	MEMF(frame + 0x94u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodOfficerSledRightArmNodeLimits_VA);
+	MEMF(frame + 0x9Cu) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodOfficerSledRightArmNodeLimits_VA);
 	MEM32(frame + 0x68u) = 0xFAu;
 	MEM32(frame + 0x7Cu) = 6u;
-	MEM32(frame + 0x90u) = eax;
-	MEM32(frame + 0x98u) = ecx;
-	MEM32(frame + 0xA0u) = edx;
+	MEMF(frame + 0x90u) = pitch_min;
+	MEMF(frame + 0x98u) = pitch_max;
+	MEMF(frame + 0xA0u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19BF80u);
-	ecx = AimNodeLimits_heading_max_BITS(PodOfficerSledHeadgunNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodOfficerSledHeadgunNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodOfficerSledHeadgunNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodOfficerSledHeadgunNodeLimits_VA);
 	MEM32(frame + 0x78u) = eax;
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(PodOfficerSledHeadgunNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodOfficerSledHeadgunNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodOfficerSledHeadgunNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodOfficerSledHeadgunNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(PodOfficerSledHeadgunNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodOfficerSledHeadgunNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodOfficerSledHeadgunNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodOfficerSledHeadgunNodeLimits_VA);
 	MEM32(frame + 0xA4u) = 0xFAu;
 	MEM32(frame + 4u) = 0u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, OfficerPodsledHeadgunText_VA);
 	MEM32(frame) = eax;
 	MEM32(frame + 0x2Cu) = 0xFAu;
@@ -38447,25 +38485,25 @@ uint32_t PodOfficerSled_Startup(void)
 	MissileLauncherData_tube_count(PodOfficerSledMissileLauncherData_VA) = 2u;
 	MissileLauncherData_per_tube(PodOfficerSledMissileLauncherData_VA) = 3u;
 	MissileLauncherData_tube_nodes(PodOfficerSledMissileLauncherData_VA)[0] = ecx;
-	MissileLauncherData_volley_spread_BITS(PodOfficerSledMissileLauncherData_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(PodOfficerSledMissileLauncherData_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodOfficerSledMissileLauncherData_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodOfficerSledMissileLauncherData_VA)[3] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodOfficerSledMissileLauncherData_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodOfficerSledMissileLauncherData_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodOfficerSledMissileLauncherData_VA)[6] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(PodOfficerSledMissileLauncherData_VA)[7] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodOfficerSledMissileLauncherData_VA)[8] = 0u;
+	MissileLauncherData_volley_spread(PodOfficerSledMissileLauncherData_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(PodOfficerSledMissileLauncherData_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(PodOfficerSledMissileLauncherData_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(PodOfficerSledMissileLauncherData_VA)[3] = 0.0f;
+	MissileLauncherData_volley_spread(PodOfficerSledMissileLauncherData_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(PodOfficerSledMissileLauncherData_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(PodOfficerSledMissileLauncherData_VA)[6] = -1.0;
+	MissileLauncherData_volley_spread(PodOfficerSledMissileLauncherData_VA)[7] = 0.0f;
+	MissileLauncherData_volley_spread(PodOfficerSledMissileLauncherData_VA)[8] = 0.0f;
 	MissileLauncherData_tube_nodes(PodOfficerSledMissileLauncherData_VA)[1] = eax;
-	MissileLauncherData_volley_spread_BITS(PodOfficerSledMissileLauncherData_VA)[12] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(PodOfficerSledMissileLauncherData_VA)[13] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodOfficerSledMissileLauncherData_VA)[14] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodOfficerSledMissileLauncherData_VA)[15] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodOfficerSledMissileLauncherData_VA)[16] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodOfficerSledMissileLauncherData_VA)[17] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodOfficerSledMissileLauncherData_VA)[18] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(PodOfficerSledMissileLauncherData_VA)[19] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodOfficerSledMissileLauncherData_VA)[20] = 0u;
+	MissileLauncherData_volley_spread(PodOfficerSledMissileLauncherData_VA)[12] = -1.0;
+	MissileLauncherData_volley_spread(PodOfficerSledMissileLauncherData_VA)[13] = 0.0f;
+	MissileLauncherData_volley_spread(PodOfficerSledMissileLauncherData_VA)[14] = 0.0f;
+	MissileLauncherData_volley_spread(PodOfficerSledMissileLauncherData_VA)[15] = 0.0f;
+	MissileLauncherData_volley_spread(PodOfficerSledMissileLauncherData_VA)[16] = 0.0f;
+	MissileLauncherData_volley_spread(PodOfficerSledMissileLauncherData_VA)[17] = 0.0f;
+	MissileLauncherData_volley_spread(PodOfficerSledMissileLauncherData_VA)[18] = 1.0;
+	MissileLauncherData_volley_spread(PodOfficerSledMissileLauncherData_VA)[19] = 0.0f;
+	MissileLauncherData_volley_spread(PodOfficerSledMissileLauncherData_VA)[20] = 0.0f;
 	GameObjectTypeUse(3u, 0x1Fu);
 	GameObjectTypeUse(3u, 0x2Cu);
 	GameObjectTypeUse(3u, 0xEu);
@@ -38754,22 +38792,23 @@ void PodOfficerSkarredDisabledInit(uint32_t start, uint32_t entity_handle, uint3
    shadow on the terrain. */
 void PodOfficerSkarredDisabledCreateModel(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(PodOfficerSkarredDisabledScene);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 13.716f);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 13.716f;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -38943,7 +38982,8 @@ uint32_t PodOfficerSkarredDisabled_StateMachine(uint32_t entry, uint32_t object,
 /* The PodOfficerSkarredDisabled type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t PodOfficerSkarredDisabled_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
+	uint32_t eax = 0, edi = 0, esi = 0, frame = 0, handle = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
 	frame = g_esp;
@@ -38951,50 +38991,50 @@ uint32_t PodOfficerSkarredDisabled_Startup(void)
 	eax = vcMultiSubObjectCreateByName(SkarredDisabledText_VA);
 	PodOfficerSkarredDisabledScene = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(PodOfficerSkarredDisabledShoulderLeftNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodOfficerSkarredDisabledShoulderLeftNodeLimits_VA);
 	esi = PodOfficerSkarredDisabledScene;
 	x86_rep_stos32(frame, 0u, 0x2Du);
-	ecx = AimNodeLimits_heading_max_BITS(PodOfficerSkarredDisabledShoulderLeftNodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(PodOfficerSkarredDisabledShoulderLeftNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodOfficerSkarredDisabledShoulderLeftNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodOfficerSkarredDisabledShoulderLeftNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodOfficerSkarredDisabledShoulderLeftNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodOfficerSkarredDisabledShoulderLeftNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(PodOfficerSkarredDisabledShoulderLeftNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodOfficerSkarredDisabledShoulderLeftNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodOfficerSkarredDisabledShoulderLeftNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodOfficerSkarredDisabledShoulderLeftNodeLimits_VA);
 	MEM32(frame + 4u) = 6u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19C1A8u);
-	ecx = AimNodeLimits_heading_max_BITS(PodOfficerSkarredDisabledShoulderRightNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodOfficerSkarredDisabledShoulderRightNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodOfficerSkarredDisabledShoulderRightNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodOfficerSkarredDisabledShoulderRightNodeLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(PodOfficerSkarredDisabledShoulderRightNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodOfficerSkarredDisabledShoulderRightNodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodOfficerSkarredDisabledShoulderRightNodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodOfficerSkarredDisabledShoulderRightNodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(PodOfficerSkarredDisabledShoulderRightNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodOfficerSkarredDisabledShoulderRightNodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodOfficerSkarredDisabledShoulderRightNodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodOfficerSkarredDisabledShoulderRightNodeLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 6u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19C1D4u);
-	ecx = AimNodeLimits_heading_max_BITS(PodOfficerSkarredDisabledHeadgunNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodOfficerSkarredDisabledHeadgunNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodOfficerSkarredDisabledHeadgunNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodOfficerSkarredDisabledHeadgunNodeLimits_VA);
 	MEM32(frame + 0x3Cu) = eax;
-	MEM32(frame + 0x8Cu) = AimNodeLimits_heading_min_BITS(PodOfficerSkarredDisabledHeadgunNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodOfficerSkarredDisabledHeadgunNodeLimits_VA);
-	MEM32(frame + 0x94u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodOfficerSkarredDisabledHeadgunNodeLimits_VA);
-	MEM32(frame + 0x9Cu) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodOfficerSkarredDisabledHeadgunNodeLimits_VA);
+	MEMF(frame + 0x8Cu) = AimNodeLimits_heading_min(PodOfficerSkarredDisabledHeadgunNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodOfficerSkarredDisabledHeadgunNodeLimits_VA);
+	MEMF(frame + 0x94u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodOfficerSkarredDisabledHeadgunNodeLimits_VA);
+	MEMF(frame + 0x9Cu) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodOfficerSkarredDisabledHeadgunNodeLimits_VA);
 	MEM32(frame + 0x68u) = 0xFAu;
 	MEM32(frame + 0x7Cu) = 0u;
-	MEM32(frame + 0x90u) = eax;
-	MEM32(frame + 0x98u) = ecx;
-	MEM32(frame + 0xA0u) = edx;
+	MEMF(frame + 0x90u) = pitch_min;
+	MEMF(frame + 0x98u) = pitch_max;
+	MEMF(frame + 0xA0u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, PodOfficerSkarredDisabledOfficerPodHeadgunText_VA);
 	MEM32(frame + 0x78u) = eax;
 	MEM32(frame + 0xA4u) = 0xFAu;
@@ -39476,22 +39516,23 @@ uint32_t PodOfficerSkarredInit(uint32_t start, uint32_t entity_handle, uint32_t 
    terrain. */
 void PodOfficerSkarredCreateModel(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(PodOfficerSkarredScene);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 13.716f);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 13.716f;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -39644,7 +39685,8 @@ uint32_t PodOfficerSkarred_StateMachine(uint32_t entry, uint32_t object, uint32_
 /* The PodOfficerSkarred type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t PodOfficerSkarred_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
+	uint32_t eax = 0, edi = 0, esi = 0, frame = 0, handle = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
 	frame = g_esp;
@@ -39652,50 +39694,50 @@ uint32_t PodOfficerSkarred_Startup(void)
 	eax = vcMultiSubObjectCreateByName(SkarredText_VA);
 	PodOfficerSkarredScene = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(PodOfficerSkarredShoulderLeftNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodOfficerSkarredShoulderLeftNodeLimits_VA);
 	esi = PodOfficerSkarredScene;
 	x86_rep_stos32(frame, 0u, 0x2Du);
-	ecx = AimNodeLimits_heading_max_BITS(PodOfficerSkarredShoulderLeftNodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(PodOfficerSkarredShoulderLeftNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodOfficerSkarredShoulderLeftNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodOfficerSkarredShoulderLeftNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodOfficerSkarredShoulderLeftNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodOfficerSkarredShoulderLeftNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(PodOfficerSkarredShoulderLeftNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodOfficerSkarredShoulderLeftNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodOfficerSkarredShoulderLeftNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodOfficerSkarredShoulderLeftNodeLimits_VA);
 	MEM32(frame + 4u) = 6u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19C68Cu);
-	ecx = AimNodeLimits_heading_max_BITS(PodOfficerSkarredShoulderRightNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodOfficerSkarredShoulderRightNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodOfficerSkarredShoulderRightNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodOfficerSkarredShoulderRightNodeLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(PodOfficerSkarredShoulderRightNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodOfficerSkarredShoulderRightNodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodOfficerSkarredShoulderRightNodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodOfficerSkarredShoulderRightNodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(PodOfficerSkarredShoulderRightNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodOfficerSkarredShoulderRightNodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodOfficerSkarredShoulderRightNodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodOfficerSkarredShoulderRightNodeLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 6u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19C6B8u);
-	ecx = AimNodeLimits_heading_max_BITS(PodOfficerSkarredHeadgunNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodOfficerSkarredHeadgunNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodOfficerSkarredHeadgunNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodOfficerSkarredHeadgunNodeLimits_VA);
 	MEM32(frame + 0x3Cu) = eax;
-	MEM32(frame + 0x8Cu) = AimNodeLimits_heading_min_BITS(PodOfficerSkarredHeadgunNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodOfficerSkarredHeadgunNodeLimits_VA);
-	MEM32(frame + 0x94u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodOfficerSkarredHeadgunNodeLimits_VA);
-	MEM32(frame + 0x9Cu) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodOfficerSkarredHeadgunNodeLimits_VA);
+	MEMF(frame + 0x8Cu) = AimNodeLimits_heading_min(PodOfficerSkarredHeadgunNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodOfficerSkarredHeadgunNodeLimits_VA);
+	MEMF(frame + 0x94u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodOfficerSkarredHeadgunNodeLimits_VA);
+	MEMF(frame + 0x9Cu) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodOfficerSkarredHeadgunNodeLimits_VA);
 	MEM32(frame + 0x68u) = 0xFAu;
 	MEM32(frame + 0x7Cu) = 0u;
-	MEM32(frame + 0x90u) = eax;
-	MEM32(frame + 0x98u) = ecx;
-	MEM32(frame + 0xA0u) = edx;
+	MEMF(frame + 0x90u) = pitch_min;
+	MEMF(frame + 0x98u) = pitch_max;
+	MEMF(frame + 0xA0u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, PodOfficerSkarredOfficerPodHeadgunText_VA);
 	MEM32(frame + 0x78u) = eax;
 	MEM32(frame + 0xA4u) = 0xFAu;
@@ -40180,22 +40222,23 @@ void PodOfficerInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uin
    machine's answer to 0xFFFF). */
 void PodOfficerCreateModel(uint32_t esi)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(PodOfficerScene);
 	f0 = (double)Entity_position(esi)[1];
-	ecx = Entity_position_BITS(esi)[0];
-	edx = Entity_position_BITS(esi)[2];
+	position = Entity_position(esi)[0];
+	position_2 = Entity_position(esi)[2];
 	Entity_model(esi) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 13.716f);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 13.716f;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -40372,7 +40415,8 @@ uint32_t PodOfficer_StateMachine(uint32_t entry, uint32_t object, uint32_t state
 /* The PodOfficer type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t PodOfficer_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
+	uint32_t eax = 0, edi = 0, esi = 0, frame = 0, handle = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
 	frame = g_esp;
@@ -40380,50 +40424,50 @@ uint32_t PodOfficer_Startup(void)
 	eax = vcMultiSubObjectCreateByName(PodOfficerText_VA);
 	PodOfficerScene = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(PodOfficerShoulderLeftNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodOfficerShoulderLeftNodeLimits_VA);
 	esi = PodOfficerScene;
 	x86_rep_stos32(frame, 0u, 0x2Du);
-	ecx = AimNodeLimits_heading_max_BITS(PodOfficerShoulderLeftNodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(PodOfficerShoulderLeftNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodOfficerShoulderLeftNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodOfficerShoulderLeftNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodOfficerShoulderLeftNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodOfficerShoulderLeftNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(PodOfficerShoulderLeftNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodOfficerShoulderLeftNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodOfficerShoulderLeftNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodOfficerShoulderLeftNodeLimits_VA);
 	MEM32(frame + 4u) = 6u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19CB24u);
-	ecx = AimNodeLimits_heading_max_BITS(PodOfficerShoulderRightNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodOfficerShoulderRightNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodOfficerShoulderRightNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodOfficerShoulderRightNodeLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(PodOfficerShoulderRightNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodOfficerShoulderRightNodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodOfficerShoulderRightNodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodOfficerShoulderRightNodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(PodOfficerShoulderRightNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodOfficerShoulderRightNodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodOfficerShoulderRightNodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodOfficerShoulderRightNodeLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 6u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19CB50u);
-	ecx = AimNodeLimits_heading_max_BITS(PodOfficerHeadgunNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodOfficerHeadgunNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodOfficerHeadgunNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodOfficerHeadgunNodeLimits_VA);
 	MEM32(frame + 0x3Cu) = eax;
-	MEM32(frame + 0x8Cu) = AimNodeLimits_heading_min_BITS(PodOfficerHeadgunNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodOfficerHeadgunNodeLimits_VA);
-	MEM32(frame + 0x94u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodOfficerHeadgunNodeLimits_VA);
-	MEM32(frame + 0x9Cu) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodOfficerHeadgunNodeLimits_VA);
+	MEMF(frame + 0x8Cu) = AimNodeLimits_heading_min(PodOfficerHeadgunNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodOfficerHeadgunNodeLimits_VA);
+	MEMF(frame + 0x94u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodOfficerHeadgunNodeLimits_VA);
+	MEMF(frame + 0x9Cu) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodOfficerHeadgunNodeLimits_VA);
 	MEM32(frame + 0x68u) = 0xFAu;
 	MEM32(frame + 0x7Cu) = 0u;
-	MEM32(frame + 0x90u) = eax;
-	MEM32(frame + 0x98u) = ecx;
-	MEM32(frame + 0xA0u) = edx;
+	MEMF(frame + 0x90u) = pitch_min;
+	MEMF(frame + 0x98u) = pitch_max;
+	MEMF(frame + 0xA0u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, PodOfficerOfficerPodHeadgunText_VA);
 	MEM32(frame + 0x78u) = eax;
 	MEM32(frame + 0xA4u) = 0xFAu;
@@ -41050,22 +41094,23 @@ void ZenReEntryPodInit(uint32_t entity_handle, uint32_t start, uint32_t entity, 
    first. */
 void ZenReEntryPodCreateSceneObject(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(ZenReEntryPodModel);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 8e+01);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 8e+01;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	eax = ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x43FA0000u, frame, 0x42340000u, 0x43FA0000u);
 	vcShadowSetVisible(eax, 0u);
@@ -41289,6 +41334,7 @@ void ZenReEntryPodStartLanding(uint32_t eax, uint32_t entry, uint32_t entity_han
 	uint32_t eax_2 = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle_2 = 0, esi = 0, frame = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, mode_receiver = 0, move_steering = 0, turn_steering = 0, zen_re_entry_pod = 0;
 	uint32_t saved_eax = 0, stack = 0, stack_6C = 0, stack_74 = 0, saved_entry = 0;
 	float stack_70 = 0;
+	float landing_speed = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x54u;
@@ -41366,12 +41412,12 @@ void ZenReEntryPodStartLanding(uint32_t eax, uint32_t entry, uint32_t entity_han
 			MEM32(frame + 0x34u) = ebx;
 			MEM32(frame + 0x30u) = 4u;
 			eax_2 = TurnToTargetSteeringReplace(turn_steering, frame + 0x28u);
-			edx = ShipConstants_landing_speed_BITS(ZenReEntryPodConstants_VA);
+			landing_speed = ShipConstants_landing_speed(ZenReEntryPodConstants_VA);
 			Entity_turn_steering(zen_re_entry_pod) = eax_2;
 			x86_rep_stos32(frame + 0xCu, 0u, 7u);
 			eax_2 = stack_74;
 			ecx = MEM32(eax_2 + 8u);
-			MEM32(frame + 0x24u) = edx;
+			MEMF(frame + 0x24u) = landing_speed;
 			edx = MEM32(eax_2 + 0x10u);
 			f0 = x87_round(FLOAT_AT(eax_2 + 0xCu) + 17.5);
 			MEM32(frame + 0x18u) = ecx;
@@ -41960,22 +42006,23 @@ void SpartanInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32
 /* Clones the Spartan's model (SpartanModel) and gives it a shadow on the level's terrain. */
 void SpartanCreateModel(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(SpartanModel);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 5.498f);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 5.498f;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -42149,6 +42196,7 @@ uint32_t Spartan_Startup(void)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0;
 	uint32_t t1 = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
 	frame = g_esp;
@@ -42157,50 +42205,50 @@ uint32_t Spartan_Startup(void)
 	ebx = 0u;
 	SpartanModel = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(SpartanBodyNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(SpartanBodyNodeLimits_VA);
 	esi = SpartanModel;
 	x86_rep_stos32(frame, 0u, 0x2Du);
-	ecx = AimNodeLimits_heading_max_BITS(SpartanBodyNodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(SpartanBodyNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(SpartanBodyNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(SpartanBodyNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(SpartanBodyNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(SpartanBodyNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(SpartanBodyNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(SpartanBodyNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(SpartanBodyNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(SpartanBodyNodeLimits_VA);
 	MEM32(frame + 4u) = 4u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, SpartanBodyText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(SpartanRightArmNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(SpartanRightArmNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(SpartanRightArmNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(SpartanRightArmNodeLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(SpartanRightArmNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(SpartanRightArmNodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(SpartanRightArmNodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(SpartanRightArmNodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(SpartanRightArmNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(SpartanRightArmNodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(SpartanRightArmNodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(SpartanRightArmNodeLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, SpartanSpartanRightArmText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(SpartanLeftArmNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(SpartanLeftArmNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(SpartanLeftArmNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(SpartanLeftArmNodeLimits_VA);
 	MEM32(frame + 0x3Cu) = eax;
-	MEM32(frame + 0x8Cu) = AimNodeLimits_heading_min_BITS(SpartanLeftArmNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(SpartanLeftArmNodeLimits_VA);
-	MEM32(frame + 0x94u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(SpartanLeftArmNodeLimits_VA);
-	MEM32(frame + 0x9Cu) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(SpartanLeftArmNodeLimits_VA);
+	MEMF(frame + 0x8Cu) = AimNodeLimits_heading_min(SpartanLeftArmNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(SpartanLeftArmNodeLimits_VA);
+	MEMF(frame + 0x94u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(SpartanLeftArmNodeLimits_VA);
+	MEMF(frame + 0x9Cu) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(SpartanLeftArmNodeLimits_VA);
 	MEM32(frame + 0x68u) = 0xFAu;
 	MEM32(frame + 0x7Cu) = 0u;
-	MEM32(frame + 0x90u) = eax;
-	MEM32(frame + 0x98u) = ecx;
-	MEM32(frame + 0xA0u) = edx;
+	MEMF(frame + 0x90u) = pitch_min;
+	MEMF(frame + 0x98u) = pitch_max;
+	MEMF(frame + 0xA0u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, SpartanSpartanLefttArmText_VA);
 	MEM32(frame + 0x78u) = eax;
 	MEM32(frame + 0xA4u) = 0xFAu;
@@ -42394,31 +42442,31 @@ uint32_t Spartan_Startup(void)
 	MissileLauncherData_tube_count(SpartanMissileLauncherData_VA) = 2u;
 	MissileLauncherData_per_tube(SpartanMissileLauncherData_VA) = 4u;
 	MissileLauncherData_tube_nodes(SpartanMissileLauncherData_VA)[0] = ecx;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[3] = 0u;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[6] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[7] = 0u;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[8] = 0u;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[9] = 0u;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[10] = 0u;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[11] = 0u;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[3] = 0.0f;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[6] = 1.0;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[7] = 0.0f;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[8] = 0.0f;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[9] = 0.0f;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[10] = 0.0f;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[11] = 0.0f;
 	MissileLauncherData_tube_nodes(SpartanMissileLauncherData_VA)[1] = eax;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[12] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[13] = 0u;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[14] = 0u;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[15] = 0u;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[16] = 0u;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[17] = 0u;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[18] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[19] = 0u;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[20] = 0u;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[21] = 0u;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[22] = 0u;
-	MissileLauncherData_volley_spread_BITS(SpartanMissileLauncherData_VA)[23] = 0u;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[12] = -1.0;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[13] = 0.0f;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[14] = 0.0f;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[15] = 0.0f;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[16] = 0.0f;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[17] = 0.0f;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[18] = -1.0;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[19] = 0.0f;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[20] = 0.0f;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[21] = 0.0f;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[22] = 0.0f;
+	MissileLauncherData_volley_spread(SpartanMissileLauncherData_VA)[23] = 0.0f;
 	GameObjectTypeUse(3u, 5u);
 	GameObjectTypeUse(4u, 0x42u);
 	GameObjectTypeUse(4u, 0x44u);
@@ -42727,22 +42775,23 @@ void RaiderXInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32
 /* Makes the Raider X's model, a clone of RaiderXModel, with a shadow on the terrain. */
 void RaiderXCreateModel(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(RaiderXModel);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 5.498f);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 5.498f;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -42914,7 +42963,8 @@ uint32_t RaiderX_StateMachine(uint32_t entry, uint32_t object, uint32_t state, u
 /* The RaiderX type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t RaiderX_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0;
+	uint32_t eax = 0, edi = 0, esi = 0, frame = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
 	frame = g_esp;
@@ -42922,50 +42972,50 @@ uint32_t RaiderX_Startup(void)
 	eax = vcMultiSubObjectCreateByName(RaiderXText_VA);
 	RaiderXModel = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(RaiderXBodyNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(RaiderXBodyNodeLimits_VA);
 	esi = RaiderXModel;
 	x86_rep_stos32(frame, 0u, 0x2Du);
-	ecx = AimNodeLimits_heading_max_BITS(RaiderXBodyNodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(RaiderXBodyNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(RaiderXBodyNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(RaiderXBodyNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(RaiderXBodyNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(RaiderXBodyNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(RaiderXBodyNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(RaiderXBodyNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(RaiderXBodyNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(RaiderXBodyNodeLimits_VA);
 	MEM32(frame + 4u) = 4u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, RaiderXBodyText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(RaiderXShoulderRightNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(RaiderXShoulderRightNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(RaiderXShoulderRightNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(RaiderXShoulderRightNodeLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(RaiderXShoulderRightNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(RaiderXShoulderRightNodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(RaiderXShoulderRightNodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(RaiderXShoulderRightNodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(RaiderXShoulderRightNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(RaiderXShoulderRightNodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(RaiderXShoulderRightNodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(RaiderXShoulderRightNodeLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, RaiderXRaiderXShoulderRText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(RaiderXShoulderLeftNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(RaiderXShoulderLeftNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(RaiderXShoulderLeftNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(RaiderXShoulderLeftNodeLimits_VA);
 	MEM32(frame + 0x3Cu) = eax;
-	MEM32(frame + 0x8Cu) = AimNodeLimits_heading_min_BITS(RaiderXShoulderLeftNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(RaiderXShoulderLeftNodeLimits_VA);
-	MEM32(frame + 0x94u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(RaiderXShoulderLeftNodeLimits_VA);
-	MEM32(frame + 0x9Cu) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(RaiderXShoulderLeftNodeLimits_VA);
+	MEMF(frame + 0x8Cu) = AimNodeLimits_heading_min(RaiderXShoulderLeftNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(RaiderXShoulderLeftNodeLimits_VA);
+	MEMF(frame + 0x94u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(RaiderXShoulderLeftNodeLimits_VA);
+	MEMF(frame + 0x9Cu) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(RaiderXShoulderLeftNodeLimits_VA);
 	MEM32(frame + 0x68u) = 0xFAu;
 	MEM32(frame + 0x7Cu) = 0u;
-	MEM32(frame + 0x90u) = eax;
-	MEM32(frame + 0x98u) = ecx;
-	MEM32(frame + 0xA0u) = edx;
+	MEMF(frame + 0x90u) = pitch_min;
+	MEMF(frame + 0x98u) = pitch_max;
+	MEMF(frame + 0xA0u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, RaiderXRaiderXShoulderLText_VA);
 	MEM32(frame + 0x78u) = eax;
 	MEM32(frame + 0xA4u) = 0xFAu;
@@ -43434,21 +43484,22 @@ uint32_t MacIIFireWeapon(uint32_t ecx, uint32_t entity_handle)
    shadow) and shadows it. */
 void MacIICreateModel(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(MacIIModel);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 15.3f);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(15.3f * 3.0)), 0x435C0000u, frame, 0x42340000u, 0x43160000u);
 	g_esp = g_esp + 0xCu;
@@ -43480,7 +43531,8 @@ void EntityDestroyWithAttachments(uint32_t entity, uint32_t entry)
 /* The MacII type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t MacII_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
+	uint32_t eax = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0x7Cu;
 	frame = g_esp;
@@ -43488,35 +43540,35 @@ uint32_t MacII_Startup(void)
 	eax = vcMultiSubObjectCreateByName(Mak2Text_VA);
 	MacIIModel = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(MacIILeftarmNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(MacIILeftarmNodeLimits_VA);
 	esi = MacIIModel;
 	x86_rep_stos32(frame, 0u, 0x1Eu);
-	ecx = AimNodeLimits_heading_max_BITS(MacIILeftarmNodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(MacIILeftarmNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(MacIILeftarmNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(MacIILeftarmNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(MacIILeftarmNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(MacIILeftarmNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(MacIILeftarmNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(MacIILeftarmNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(MacIILeftarmNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(MacIILeftarmNodeLimits_VA);
 	MEM32(frame + 4u) = 0u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, MK2LeftarmText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(MacIILeftarm01NodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(MacIILeftarm01NodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(MacIILeftarm01NodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(MacIILeftarm01NodeLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(MacIILeftarm01NodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(MacIILeftarm01NodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(MacIILeftarm01NodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(MacIILeftarm01NodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(MacIILeftarm01NodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(MacIILeftarm01NodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(MacIILeftarm01NodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(MacIILeftarm01NodeLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, MacIIMK2Leftarm01Text_VA);
 	MEM32(frame + 0x3Cu) = eax;
 	MEM32(frame + 0x68u) = 0xFAu;
@@ -44826,21 +44878,22 @@ void ZenReconShipConstruct(uint32_t entity, uint32_t entity_handle, uint32_t ent
    its five effect handles. */
 void ZenReconShipCreateClone(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(ZenReconShipModel);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 9e+01);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(9e+01 * 5.0)), 0x447A0000u, frame, 0x42340000u, 0x442F0000u);
 	eax = entity + 0x26Cu;
@@ -44928,6 +44981,7 @@ uint32_t ZenReconShip_Startup(void)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
 	uint32_t t1 = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xF4u;
 	frame = g_esp;
@@ -44936,65 +44990,65 @@ uint32_t ZenReconShip_Startup(void)
 	ebx = 0u;
 	ZenReconShipModel = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(ZenReconShipLeftGunNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ZenReconShipLeftGunNodeLimits_VA);
 	esi = ZenReconShipModel;
 	x86_rep_stos32(frame, 0u, 0x3Cu);
-	ecx = AimNodeLimits_heading_max_BITS(ZenReconShipLeftGunNodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(ZenReconShipLeftGunNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ZenReconShipLeftGunNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ZenReconShipLeftGunNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ZenReconShipLeftGunNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ZenReconShipLeftGunNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(ZenReconShipLeftGunNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ZenReconShipLeftGunNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ZenReconShipLeftGunNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ZenReconShipLeftGunNodeLimits_VA);
 	MEM32(frame + 4u) = 0u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ZenReconLeftGunText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(ZenReconShipLeftGunBarrelNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(ZenReconShipLeftGunBarrelNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ZenReconShipLeftGunBarrelNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ZenReconShipLeftGunBarrelNodeLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(ZenReconShipLeftGunBarrelNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ZenReconShipLeftGunBarrelNodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ZenReconShipLeftGunBarrelNodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ZenReconShipLeftGunBarrelNodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(ZenReconShipLeftGunBarrelNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ZenReconShipLeftGunBarrelNodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ZenReconShipLeftGunBarrelNodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ZenReconShipLeftGunBarrelNodeLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19DF30u);
-	ecx = AimNodeLimits_heading_max_BITS(ZenReconShipRightGunNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(ZenReconShipRightGunNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ZenReconShipRightGunNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ZenReconShipRightGunNodeLimits_VA);
 	MEM32(frame + 0x3Cu) = eax;
-	MEM32(frame + 0x8Cu) = AimNodeLimits_heading_min_BITS(ZenReconShipRightGunNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ZenReconShipRightGunNodeLimits_VA);
-	MEM32(frame + 0x94u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ZenReconShipRightGunNodeLimits_VA);
-	MEM32(frame + 0x9Cu) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ZenReconShipRightGunNodeLimits_VA);
+	MEMF(frame + 0x8Cu) = AimNodeLimits_heading_min(ZenReconShipRightGunNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ZenReconShipRightGunNodeLimits_VA);
+	MEMF(frame + 0x94u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ZenReconShipRightGunNodeLimits_VA);
+	MEMF(frame + 0x9Cu) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ZenReconShipRightGunNodeLimits_VA);
 	MEM32(frame + 0x68u) = 0xFAu;
 	MEM32(frame + 0x7Cu) = 0u;
-	MEM32(frame + 0x90u) = eax;
-	MEM32(frame + 0x98u) = ecx;
-	MEM32(frame + 0xA0u) = edx;
+	MEMF(frame + 0x90u) = pitch_min;
+	MEMF(frame + 0x98u) = pitch_max;
+	MEMF(frame + 0xA0u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19DF64u);
-	ecx = AimNodeLimits_heading_max_BITS(ZenReconShipRightGunBarrelNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(ZenReconShipRightGunBarrelNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ZenReconShipRightGunBarrelNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ZenReconShipRightGunBarrelNodeLimits_VA);
 	MEM32(frame + 0x78u) = eax;
-	MEM32(frame + 0xC8u) = AimNodeLimits_heading_min_BITS(ZenReconShipRightGunBarrelNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ZenReconShipRightGunBarrelNodeLimits_VA);
+	MEMF(frame + 0xC8u) = AimNodeLimits_heading_min(ZenReconShipRightGunBarrelNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ZenReconShipRightGunBarrelNodeLimits_VA);
 	MEM32(frame + 0xA4u) = 0xFAu;
 	MEM32(frame + 0xB8u) = 0u;
-	MEM32(frame + 0xD0u) = ecx;
-	MEM32(frame + 0xD8u) = edx;
-	ecx = AimNodeLimits_pitch_max_BITS(ZenReconShipRightGunBarrelNodeLimits_VA);
-	edx = AimNodeLimits_pitch_speed_BITS(ZenReconShipRightGunBarrelNodeLimits_VA);
-	MEM32(frame + 0xCCu) = eax;
-	MEM32(frame + 0xD4u) = ecx;
-	MEM32(frame + 0xDCu) = edx;
+	MEMF(frame + 0xD0u) = heading_max;
+	MEMF(frame + 0xD8u) = heading_speed;
+	pitch_max = AimNodeLimits_pitch_max(ZenReconShipRightGunBarrelNodeLimits_VA);
+	pitch_speed = AimNodeLimits_pitch_speed(ZenReconShipRightGunBarrelNodeLimits_VA);
+	MEMF(frame + 0xCCu) = pitch_min;
+	MEMF(frame + 0xD4u) = pitch_max;
+	MEMF(frame + 0xDCu) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19DF90u);
 	MEM32(frame + 0xB4u) = eax;
 	MEM32(frame + 0xE0u) = 0xFAu;
@@ -45263,6 +45317,7 @@ void ZenReconShipStartLanding(uint32_t eax, uint32_t entry, uint32_t entity_hand
 	uint32_t eax_2 = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_2 = 0, entity_handle_2 = 0, esi = 0, frame = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_eax = 0, stack = 0, stack_6C = 0, stack_74 = 0, saved_entry = 0;
 	float stack_70 = 0;
+	float landing_speed = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x54u;
@@ -45340,12 +45395,12 @@ void ZenReconShipStartLanding(uint32_t eax, uint32_t entry, uint32_t entity_hand
 			MEM32(frame + 0x34u) = ebx;
 			MEM32(frame + 0x30u) = 4u;
 			eax_2 = TurnToTargetSteeringReplace(ecx, frame + 0x28u);
-			edx = ShipConstants_landing_speed_BITS(ZenReconShipConstants_VA);
+			landing_speed = ShipConstants_landing_speed(ZenReconShipConstants_VA);
 			MEM32(entity_2 + 0xA4u) = eax_2;
 			x86_rep_stos32(frame + 0xCu, 0u, 7u);
 			eax_2 = stack_74;
 			ecx = MEM32(eax_2 + 8u);
-			MEM32(frame + 0x24u) = edx;
+			MEMF(frame + 0x24u) = landing_speed;
 			edx = MEM32(eax_2 + 0x10u);
 			f0 = x87_round(FLOAT_AT(eax_2 + 0xCu) + 235.0);
 			MEM32(frame + 0x18u) = ecx;
@@ -45813,24 +45868,24 @@ void FlareInitFromSpawn(uint32_t start, uint32_t flare, uint32_t entry, uint32_t
 		GameObjectFromHandle(owner, &eax, &ignored, &ignored_2);
 	else
 		eax = GameObjectLastObject;
-	Entity_position_BITS(flare)[0] = EntityStart_position_BITS(entity_start)[0];
-	Entity_position_BITS(flare)[1] = EntityStart_position_BITS(entity_start)[1];
+	Entity_position(flare)[0] = EntityStart_position(entity_start)[0];
+	Entity_position(flare)[1] = EntityStart_position(entity_start)[1];
 	ebx = flare + 8u;
 	saved_eax = eax;
-	Entity_position_BITS(flare)[2] = EntityStart_position_BITS(entity_start)[2];
-	Flare_angles_BITS(flare)[0] = EntityStart_angles_BITS(entity_start)[0];
-	Flare_angles_BITS(flare)[1] = EntityStart_angles_BITS(entity_start)[1];
-	Flare_angles_BITS(flare)[2] = EntityStart_angles_BITS(entity_start)[2];
+	Entity_position(flare)[2] = EntityStart_position(entity_start)[2];
+	Flare_angles(flare)[0] = EntityStart_angles(entity_start)[0];
+	Flare_angles(flare)[1] = EntityStart_angles(entity_start)[1];
+	Flare_angles(flare)[2] = EntityStart_angles(entity_start)[2];
 	ebp = flare + 0x30u;
 	MatrixSetEulerAngles(ebp, EntityStart_angles_BITS(entity_start)[0], EntityStart_angles_BITS(entity_start)[1], EntityStart_angles_BITS(entity_start)[2]);
-	Entity_velocity_BITS(flare)[0] = EntityStart_velocity_BITS(entity_start)[0];
-	Entity_velocity_BITS(flare)[1] = EntityStart_velocity_BITS(entity_start)[1];
-	Entity_velocity_BITS(flare)[2] = EntityStart_velocity_BITS(entity_start)[2];
+	Entity_velocity(flare)[0] = EntityStart_velocity(entity_start)[0];
+	Entity_velocity(flare)[1] = EntityStart_velocity(entity_start)[1];
+	Entity_velocity(flare)[2] = EntityStart_velocity(entity_start)[2];
 	owner_2 = EntityStart_owner(entity_start);
 	edi = 0u;
 	Entity_controller(flare) = owner_2;
 	Entity_flags(flare) = 0u;
-	Entity_hit_points_BITS(flare) = 0u;
+	Entity_hit_points(flare) = 0.0f;
 	Entity_move_steering(flare) = 0u;
 	Entity_turn_steering(flare) = 0u;
 	flare_constant_table = Flare_constants(flare);
@@ -46003,6 +46058,7 @@ uint32_t FlareGetSide(uint32_t object_handle)
 uint32_t FlareUpdate(uint32_t object)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, flare = 0, frame = 0;
+	float target_point = 0, value = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -46033,15 +46089,15 @@ uint32_t FlareUpdate(uint32_t object)
 	MatrixSetEulerAngles(edi, MEM32(edx), Flare_angles_BITS(flare)[1], Flare_angles_BITS(flare)[2]);
 	SceneObjectSetTransform(Entity_model(flare), edi, frame);
 	SceneObjectSetTransform(Flare_clones(flare)[0], edi, frame);
-	ecx = MEM32(frame);
-	edx = MEM32(frame + 4u);
+	target_point = MEMF(frame);
+	value = MEMF(frame + 4u);
 	eax = MEM32(frame + 8u);
-	Entity_position_BITS(flare)[1] = edx;
+	Entity_position(flare)[1] = value;
 	Entity_position_BITS(flare)[2] = eax;
-	Entity_target_point_BITS(flare)[0] = ecx;
-	Entity_target_point_BITS(flare)[1] = edx;
+	Entity_target_point(flare)[0] = target_point;
+	Entity_target_point(flare)[1] = value;
 	Entity_target_point_BITS(flare)[2] = eax;
-	MEM32(ebp) = ecx;
+	MEMF(ebp) = target_point;
 	g_esp = g_esp + 0xCu;
 	return eax;
 }
@@ -46050,8 +46106,9 @@ uint32_t FlareUpdate(uint32_t object)
    once nearly at rest it stops updating. */
 uint32_t FlareBurnUpdate(uint32_t entry, uint32_t object)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, flare = 0, frame = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, flare = 0, frame = 0;
 	uint32_t saved_entry = 0;
+	float target_point = 0, value = 0, value_2 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -46072,15 +46129,15 @@ uint32_t FlareBurnUpdate(uint32_t entry, uint32_t object)
 	SceneObjectSetTransform(Entity_model(flare), ebx, frame);
 	SceneObjectSetTransform(Flare_clones(flare)[1], ebx, frame);
 	SceneObjectSetTransform(Flare_clones(flare)[2], ebx, frame);
-	ecx = MEM32(frame);
-	edx = MEM32(frame + 4u);
-	eax = MEM32(frame + 8u);
-	MEM32(ebp) = ecx;
-	Entity_position_BITS(flare)[1] = edx;
-	Entity_position_BITS(flare)[2] = eax;
-	Entity_target_point_BITS(flare)[0] = ecx;
-	Entity_target_point_BITS(flare)[1] = edx;
-	Entity_target_point_BITS(flare)[2] = eax;
+	target_point = MEMF(frame);
+	value = MEMF(frame + 4u);
+	value_2 = MEMF(frame + 8u);
+	MEMF(ebp) = target_point;
+	Entity_position(flare)[1] = value;
+	Entity_position(flare)[2] = value_2;
+	Entity_target_point(flare)[0] = target_point;
+	Entity_target_point(flare)[1] = value;
+	Entity_target_point(flare)[2] = value_2;
 	ebx = edi;
 	eax = edi;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(0x3F733333u));
@@ -46098,8 +46155,8 @@ uint32_t FlareBurnUpdate(uint32_t entry, uint32_t object)
 		eax = 0u;
 		MEM32(saved_entry + 8u) = 0u;
 		MEM32(edi) = 0u;
-		Entity_velocity_BITS(flare)[1] = 0u;
-		Entity_velocity_BITS(flare)[2] = 0u;
+		Entity_velocity(flare)[1] = 0.0f;
+		Entity_velocity(flare)[2] = 0.0f;
 	}
 	g_esp = g_esp + 0xCu;
 	return eax;
@@ -47007,22 +47064,23 @@ void GladiatorInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint
 /* Makes the Gladiator's model, a clone of GladiatorModel, with a shadow on the terrain. */
 void GladiatorCreateModel(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(GladiatorModel);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 5.742f);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 5.742f;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -47198,6 +47256,7 @@ uint32_t Gladiator_Startup(void)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
 	uint32_t t1 = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0x3Cu;
 	frame = g_esp;
@@ -47208,19 +47267,19 @@ uint32_t Gladiator_Startup(void)
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
 	edx = GladiatorModel;
 	x86_rep_stos32(frame, 0u, 0xFu);
-	ecx = AimNodeLimits_heading_max_BITS(GladiatorBone03NodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(GladiatorBone03NodeLimits_VA);
-	eax = AimNodeLimits_heading_speed_BITS(GladiatorBone03NodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_min_BITS(GladiatorBone03NodeLimits_VA);
-	MEM32(frame + 0x24u) = eax;
-	eax = AimNodeLimits_pitch_max_BITS(GladiatorBone03NodeLimits_VA);
-	MEM32(frame + 0x18u) = ecx;
-	ecx = AimNodeLimits_pitch_speed_BITS(GladiatorBone03NodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(GladiatorBone03NodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(GladiatorBone03NodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(GladiatorBone03NodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_min = AimNodeLimits_pitch_min(GladiatorBone03NodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_max = AimNodeLimits_pitch_max(GladiatorBone03NodeLimits_VA);
+	MEMF(frame + 0x18u) = pitch_min;
+	pitch_speed = AimNodeLimits_pitch_speed(GladiatorBone03NodeLimits_VA);
 	esi = edx;
 	MEM32(frame + 4u) = 4u;
-	MEM32(frame + 0x20u) = eax;
-	MEM32(frame + 0x28u) = ecx;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(edx, Bone03Text_VA);
 	MEM32(frame) = eax;
 	MEM32(frame + 0x2Cu) = 0xFAu;
@@ -47421,32 +47480,32 @@ uint32_t Gladiator_Startup(void)
 	eax = ObjectFindEmbeddedChildIndex(handle, ChestMissileLeftText_VA);
 	handle = GladiatorModel;
 	MissileLauncherData_tube_nodes(GladiatorMissileLauncherData_VA)[0] = eax;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[3] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[6] = 0xBEA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[7] = 0u;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[8] = 0u;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[9] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[10] = 0u;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[11] = 0u;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[3] = 0.33f;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[6] = -0.33f;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[7] = 0.0f;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[8] = 0.0f;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[9] = -1.0;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[10] = 0.0f;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[11] = 0.0f;
 	eax = ObjectFindEmbeddedChildIndex(handle, ChestMissileRightText_VA);
 	MissileLauncherData_tube_nodes(GladiatorMissileLauncherData_VA)[1] = eax;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[12] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[13] = 0u;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[14] = 0u;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[15] = 0xBEA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[16] = 0u;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[17] = 0u;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[18] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[19] = 0u;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[20] = 0u;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[21] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[22] = 0u;
-	MissileLauncherData_volley_spread_BITS(GladiatorMissileLauncherData_VA)[23] = 0u;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[12] = -1.0;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[13] = 0.0f;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[14] = 0.0f;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[15] = -0.33f;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[16] = 0.0f;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[17] = 0.0f;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[18] = 0.33f;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[19] = 0.0f;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[20] = 0.0f;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[21] = 1.0;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[22] = 0.0f;
+	MissileLauncherData_volley_spread(GladiatorMissileLauncherData_VA)[23] = 0.0f;
 	GameObjectTypeUse(3u, 0x1Cu);
 	GameObjectTypeUse(3u, 5u);
 	GameObjectTypeUse(4u, 0x42u);
@@ -47975,6 +48034,7 @@ uint32_t PodHeavyArtillerySpace_Startup(void)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
 	uint32_t t1 = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
 	frame = g_esp;
@@ -47983,50 +48043,50 @@ uint32_t PodHeavyArtillerySpace_Startup(void)
 	ebx = 0u;
 	PodHeavyArtillerySpaceModel = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(PodHeavyArtillerySpaceHeadAimNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodHeavyArtillerySpaceHeadAimNodeLimits_VA);
 	esi = PodHeavyArtillerySpaceModel;
 	x86_rep_stos32(frame, 0u, 0x2Du);
-	ecx = AimNodeLimits_heading_max_BITS(PodHeavyArtillerySpaceHeadAimNodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(PodHeavyArtillerySpaceHeadAimNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodHeavyArtillerySpaceHeadAimNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodHeavyArtillerySpaceHeadAimNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodHeavyArtillerySpaceHeadAimNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodHeavyArtillerySpaceHeadAimNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(PodHeavyArtillerySpaceHeadAimNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodHeavyArtillerySpaceHeadAimNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodHeavyArtillerySpaceHeadAimNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodHeavyArtillerySpaceHeadAimNodeLimits_VA);
 	MEM32(frame + 4u) = 0u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, PodHeavyArtillerySpaceBoneHeadAimText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(PodHeavyArtillerySpaceFrontGunLeftNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodHeavyArtillerySpaceFrontGunLeftNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodHeavyArtillerySpaceFrontGunLeftNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodHeavyArtillerySpaceFrontGunLeftNodeLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(PodHeavyArtillerySpaceFrontGunLeftNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodHeavyArtillerySpaceFrontGunLeftNodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodHeavyArtillerySpaceFrontGunLeftNodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodHeavyArtillerySpaceFrontGunLeftNodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(PodHeavyArtillerySpaceFrontGunLeftNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodHeavyArtillerySpaceFrontGunLeftNodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodHeavyArtillerySpaceFrontGunLeftNodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodHeavyArtillerySpaceFrontGunLeftNodeLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19EAC4u);
-	ecx = AimNodeLimits_heading_max_BITS(PodHeavyArtillerySpaceFrontGunRightNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodHeavyArtillerySpaceFrontGunRightNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodHeavyArtillerySpaceFrontGunRightNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodHeavyArtillerySpaceFrontGunRightNodeLimits_VA);
 	MEM32(frame + 0x3Cu) = eax;
-	MEM32(frame + 0x8Cu) = AimNodeLimits_heading_min_BITS(PodHeavyArtillerySpaceFrontGunRightNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodHeavyArtillerySpaceFrontGunRightNodeLimits_VA);
-	MEM32(frame + 0x94u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodHeavyArtillerySpaceFrontGunRightNodeLimits_VA);
-	MEM32(frame + 0x9Cu) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodHeavyArtillerySpaceFrontGunRightNodeLimits_VA);
+	MEMF(frame + 0x8Cu) = AimNodeLimits_heading_min(PodHeavyArtillerySpaceFrontGunRightNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodHeavyArtillerySpaceFrontGunRightNodeLimits_VA);
+	MEMF(frame + 0x94u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodHeavyArtillerySpaceFrontGunRightNodeLimits_VA);
+	MEMF(frame + 0x9Cu) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodHeavyArtillerySpaceFrontGunRightNodeLimits_VA);
 	MEM32(frame + 0x68u) = 0xFAu;
 	MEM32(frame + 0x7Cu) = 0u;
-	MEM32(frame + 0x90u) = eax;
-	MEM32(frame + 0x98u) = ecx;
-	MEM32(frame + 0xA0u) = edx;
+	MEMF(frame + 0x90u) = pitch_min;
+	MEMF(frame + 0x98u) = pitch_max;
+	MEMF(frame + 0xA0u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19EAF0u);
 	MEM32(frame + 0x78u) = eax;
 	MEM32(frame + 0xA4u) = 0xFAu;
@@ -48176,18 +48236,18 @@ uint32_t PodHeavyArtillerySpace_Startup(void)
 	MissileLauncherData_tube_count(PodHeavyArtillerySpaceMissileLauncherData_VA) = ebp;
 	MissileLauncherData_per_tube(PodHeavyArtillerySpaceMissileLauncherData_VA) = 4u;
 	MissileLauncherData_tube_nodes(PodHeavyArtillerySpaceMissileLauncherData_VA)[0] = ecx;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtillerySpaceMissileLauncherData_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtillerySpaceMissileLauncherData_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtillerySpaceMissileLauncherData_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtillerySpaceMissileLauncherData_VA)[3] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtillerySpaceMissileLauncherData_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtillerySpaceMissileLauncherData_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtillerySpaceMissileLauncherData_VA)[6] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtillerySpaceMissileLauncherData_VA)[7] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtillerySpaceMissileLauncherData_VA)[8] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtillerySpaceMissileLauncherData_VA)[9] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtillerySpaceMissileLauncherData_VA)[10] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtillerySpaceMissileLauncherData_VA)[11] = 0u;
+	MissileLauncherData_volley_spread(PodHeavyArtillerySpaceMissileLauncherData_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(PodHeavyArtillerySpaceMissileLauncherData_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(PodHeavyArtillerySpaceMissileLauncherData_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(PodHeavyArtillerySpaceMissileLauncherData_VA)[3] = 0.33f;
+	MissileLauncherData_volley_spread(PodHeavyArtillerySpaceMissileLauncherData_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(PodHeavyArtillerySpaceMissileLauncherData_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(PodHeavyArtillerySpaceMissileLauncherData_VA)[6] = 1.0;
+	MissileLauncherData_volley_spread(PodHeavyArtillerySpaceMissileLauncherData_VA)[7] = 0.0f;
+	MissileLauncherData_volley_spread(PodHeavyArtillerySpaceMissileLauncherData_VA)[8] = 0.0f;
+	MissileLauncherData_volley_spread(PodHeavyArtillerySpaceMissileLauncherData_VA)[9] = 0.33f;
+	MissileLauncherData_volley_spread(PodHeavyArtillerySpaceMissileLauncherData_VA)[10] = 0.0f;
+	MissileLauncherData_volley_spread(PodHeavyArtillerySpaceMissileLauncherData_VA)[11] = 0.0f;
 	GameObjectTypeUse(3u, 0xFu);
 	GameObjectTypeUse(3u, 8u);
 	GameObjectTypeUse(4u, 0x20u);
@@ -48720,6 +48780,7 @@ uint32_t PodLightArtillerySpace_Startup(void)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
 	uint32_t t1 = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
 	frame = g_esp;
@@ -48728,50 +48789,50 @@ uint32_t PodLightArtillerySpace_Startup(void)
 	ebx = 0u;
 	PodLightArtillerySpaceModel = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(PodLightArtillerySpaceHeadAimNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodLightArtillerySpaceHeadAimNodeLimits_VA);
 	esi = PodLightArtillerySpaceModel;
 	x86_rep_stos32(frame, 0u, 0x2Du);
-	ecx = AimNodeLimits_heading_max_BITS(PodLightArtillerySpaceHeadAimNodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(PodLightArtillerySpaceHeadAimNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodLightArtillerySpaceHeadAimNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodLightArtillerySpaceHeadAimNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodLightArtillerySpaceHeadAimNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodLightArtillerySpaceHeadAimNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(PodLightArtillerySpaceHeadAimNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodLightArtillerySpaceHeadAimNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodLightArtillerySpaceHeadAimNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodLightArtillerySpaceHeadAimNodeLimits_VA);
 	MEM32(frame + 4u) = 0u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, PodLightArtillerySpaceBoneHeadAimText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(PodLightArtillerySpaceFrontGunLeftNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodLightArtillerySpaceFrontGunLeftNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodLightArtillerySpaceFrontGunLeftNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodLightArtillerySpaceFrontGunLeftNodeLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(PodLightArtillerySpaceFrontGunLeftNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodLightArtillerySpaceFrontGunLeftNodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodLightArtillerySpaceFrontGunLeftNodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodLightArtillerySpaceFrontGunLeftNodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(PodLightArtillerySpaceFrontGunLeftNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodLightArtillerySpaceFrontGunLeftNodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodLightArtillerySpaceFrontGunLeftNodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodLightArtillerySpaceFrontGunLeftNodeLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19ED1Cu);
-	ecx = AimNodeLimits_heading_max_BITS(PodLightArtillerySpaceFrontGunRightNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodLightArtillerySpaceFrontGunRightNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodLightArtillerySpaceFrontGunRightNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodLightArtillerySpaceFrontGunRightNodeLimits_VA);
 	MEM32(frame + 0x3Cu) = eax;
-	MEM32(frame + 0x8Cu) = AimNodeLimits_heading_min_BITS(PodLightArtillerySpaceFrontGunRightNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodLightArtillerySpaceFrontGunRightNodeLimits_VA);
-	MEM32(frame + 0x94u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodLightArtillerySpaceFrontGunRightNodeLimits_VA);
-	MEM32(frame + 0x9Cu) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodLightArtillerySpaceFrontGunRightNodeLimits_VA);
+	MEMF(frame + 0x8Cu) = AimNodeLimits_heading_min(PodLightArtillerySpaceFrontGunRightNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodLightArtillerySpaceFrontGunRightNodeLimits_VA);
+	MEMF(frame + 0x94u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodLightArtillerySpaceFrontGunRightNodeLimits_VA);
+	MEMF(frame + 0x9Cu) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodLightArtillerySpaceFrontGunRightNodeLimits_VA);
 	MEM32(frame + 0x68u) = 0xFAu;
 	MEM32(frame + 0x7Cu) = 0u;
-	MEM32(frame + 0x90u) = eax;
-	MEM32(frame + 0x98u) = ecx;
-	MEM32(frame + 0xA0u) = edx;
+	MEMF(frame + 0x90u) = pitch_min;
+	MEMF(frame + 0x98u) = pitch_max;
+	MEMF(frame + 0xA0u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19ED48u);
 	MEM32(frame + 0x78u) = eax;
 	MEM32(frame + 0xA4u) = 0xFAu;
@@ -48915,25 +48976,25 @@ uint32_t PodLightArtillerySpace_Startup(void)
 	MissileLauncherData_tube_count(PodLightArtillerySpaceMissileLauncherData_VA) = 2u;
 	MissileLauncherData_per_tube(PodLightArtillerySpaceMissileLauncherData_VA) = 3u;
 	MissileLauncherData_tube_nodes(PodLightArtillerySpaceMissileLauncherData_VA)[0] = edx;
-	MissileLauncherData_volley_spread_BITS(PodLightArtillerySpaceMissileLauncherData_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtillerySpaceMissileLauncherData_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtillerySpaceMissileLauncherData_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtillerySpaceMissileLauncherData_VA)[3] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtillerySpaceMissileLauncherData_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtillerySpaceMissileLauncherData_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtillerySpaceMissileLauncherData_VA)[9] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtillerySpaceMissileLauncherData_VA)[10] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtillerySpaceMissileLauncherData_VA)[11] = 0u;
+	MissileLauncherData_volley_spread(PodLightArtillerySpaceMissileLauncherData_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(PodLightArtillerySpaceMissileLauncherData_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(PodLightArtillerySpaceMissileLauncherData_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(PodLightArtillerySpaceMissileLauncherData_VA)[3] = 0.33f;
+	MissileLauncherData_volley_spread(PodLightArtillerySpaceMissileLauncherData_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(PodLightArtillerySpaceMissileLauncherData_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(PodLightArtillerySpaceMissileLauncherData_VA)[9] = 0.33f;
+	MissileLauncherData_volley_spread(PodLightArtillerySpaceMissileLauncherData_VA)[10] = 0.0f;
+	MissileLauncherData_volley_spread(PodLightArtillerySpaceMissileLauncherData_VA)[11] = 0.0f;
 	MissileLauncherData_tube_nodes(PodLightArtillerySpaceMissileLauncherData_VA)[1] = eax;
-	MissileLauncherData_volley_spread_BITS(PodLightArtillerySpaceMissileLauncherData_VA)[12] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtillerySpaceMissileLauncherData_VA)[13] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtillerySpaceMissileLauncherData_VA)[14] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtillerySpaceMissileLauncherData_VA)[15] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtillerySpaceMissileLauncherData_VA)[16] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtillerySpaceMissileLauncherData_VA)[17] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtillerySpaceMissileLauncherData_VA)[18] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtillerySpaceMissileLauncherData_VA)[19] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtillerySpaceMissileLauncherData_VA)[20] = 0u;
+	MissileLauncherData_volley_spread(PodLightArtillerySpaceMissileLauncherData_VA)[12] = 1.0;
+	MissileLauncherData_volley_spread(PodLightArtillerySpaceMissileLauncherData_VA)[13] = 0.0f;
+	MissileLauncherData_volley_spread(PodLightArtillerySpaceMissileLauncherData_VA)[14] = 0.0f;
+	MissileLauncherData_volley_spread(PodLightArtillerySpaceMissileLauncherData_VA)[15] = 0.33f;
+	MissileLauncherData_volley_spread(PodLightArtillerySpaceMissileLauncherData_VA)[16] = 0.0f;
+	MissileLauncherData_volley_spread(PodLightArtillerySpaceMissileLauncherData_VA)[17] = 0.0f;
+	MissileLauncherData_volley_spread(PodLightArtillerySpaceMissileLauncherData_VA)[18] = 0.33f;
+	MissileLauncherData_volley_spread(PodLightArtillerySpaceMissileLauncherData_VA)[19] = 0.0f;
+	MissileLauncherData_volley_spread(PodLightArtillerySpaceMissileLauncherData_VA)[20] = 0.0f;
 	GameObjectTypeUse(3u, 0xFu);
 	GameObjectTypeUse(3u, 7u);
 	GameObjectTypeUse(4u, 0x20u);
@@ -49515,6 +49576,7 @@ uint32_t ZenCruiserMissileTurret_Startup(void)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
 	uint32_t t1 = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0x3Cu;
 	frame = g_esp;
@@ -49524,19 +49586,19 @@ uint32_t ZenCruiserMissileTurret_Startup(void)
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
 	edx = ZenCruiserMissileTurretModel;
 	x86_rep_stos32(frame, 0u, 0xFu);
-	ecx = AimNodeLimits_heading_max_BITS(ZenCruiserMissileTurretLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(ZenCruiserMissileTurretLimits_VA);
-	eax = AimNodeLimits_heading_speed_BITS(ZenCruiserMissileTurretLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_min_BITS(ZenCruiserMissileTurretLimits_VA);
-	MEM32(frame + 0x24u) = eax;
-	eax = AimNodeLimits_pitch_max_BITS(ZenCruiserMissileTurretLimits_VA);
-	MEM32(frame + 0x18u) = ecx;
-	ecx = AimNodeLimits_pitch_speed_BITS(ZenCruiserMissileTurretLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ZenCruiserMissileTurretLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(ZenCruiserMissileTurretLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ZenCruiserMissileTurretLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_min = AimNodeLimits_pitch_min(ZenCruiserMissileTurretLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_max = AimNodeLimits_pitch_max(ZenCruiserMissileTurretLimits_VA);
+	MEMF(frame + 0x18u) = pitch_min;
+	pitch_speed = AimNodeLimits_pitch_speed(ZenCruiserMissileTurretLimits_VA);
 	esi = edx;
 	MEM32(frame + 4u) = 0u;
-	MEM32(frame + 0x20u) = eax;
-	MEM32(frame + 0x28u) = ecx;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(edx, ZenTurretMissileMidText_VA);
 	MEM32(frame) = eax;
 	MEM32(frame + 0x2Cu) = 0xFAu;
@@ -49617,15 +49679,15 @@ uint32_t ZenCruiserMissileTurret_Startup(void)
 	MissileLauncherData_per_tube(ZenCruiserMissileTurretMissileLauncherData_VA) = 3u;
 	eax = ObjectFindEmbeddedChildIndex(handle, Targetnode01Text_VA);
 	MissileLauncherData_tube_nodes(ZenCruiserMissileTurretMissileLauncherData_VA)[0] = eax;
-	MissileLauncherData_volley_spread_BITS(ZenCruiserMissileTurretMissileLauncherData_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(ZenCruiserMissileTurretMissileLauncherData_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenCruiserMissileTurretMissileLauncherData_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenCruiserMissileTurretMissileLauncherData_VA)[3] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ZenCruiserMissileTurretMissileLauncherData_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenCruiserMissileTurretMissileLauncherData_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenCruiserMissileTurretMissileLauncherData_VA)[9] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(ZenCruiserMissileTurretMissileLauncherData_VA)[10] = 0u;
-	MissileLauncherData_volley_spread_BITS(ZenCruiserMissileTurretMissileLauncherData_VA)[11] = 0u;
+	MissileLauncherData_volley_spread(ZenCruiserMissileTurretMissileLauncherData_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(ZenCruiserMissileTurretMissileLauncherData_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(ZenCruiserMissileTurretMissileLauncherData_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(ZenCruiserMissileTurretMissileLauncherData_VA)[3] = 0.33f;
+	MissileLauncherData_volley_spread(ZenCruiserMissileTurretMissileLauncherData_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(ZenCruiserMissileTurretMissileLauncherData_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(ZenCruiserMissileTurretMissileLauncherData_VA)[9] = 0.33f;
+	MissileLauncherData_volley_spread(ZenCruiserMissileTurretMissileLauncherData_VA)[10] = 0.0f;
+	MissileLauncherData_volley_spread(ZenCruiserMissileTurretMissileLauncherData_VA)[11] = 0.0f;
 	GameObjectTypeUse(3u, 7u);
 	GameObjectTypeUse(4u, ebx);
 	eax = GameObjectTypeUse(4u, 0x10u);
@@ -49977,22 +50039,23 @@ void PodHeavyArtilleryInit(uint32_t start, uint32_t entity_handle, uint32_t enti
    terrain. */
 void PodHeavyArtilleryCreateModel(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(PodHeavyArtilleryScene);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 11.61f);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 11.61f;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -50176,6 +50239,7 @@ uint32_t PodHeavyArtillery_Startup(void)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
 	uint32_t t1 = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
 	frame = g_esp;
@@ -50184,50 +50248,50 @@ uint32_t PodHeavyArtillery_Startup(void)
 	ebx = 0u;
 	PodHeavyArtilleryScene = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(PodHeavyArtilleryHeadAimNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodHeavyArtilleryHeadAimNodeLimits_VA);
 	esi = PodHeavyArtilleryScene;
 	x86_rep_stos32(frame, 0u, 0x2Du);
-	ecx = AimNodeLimits_heading_max_BITS(PodHeavyArtilleryHeadAimNodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(PodHeavyArtilleryHeadAimNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodHeavyArtilleryHeadAimNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodHeavyArtilleryHeadAimNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodHeavyArtilleryHeadAimNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodHeavyArtilleryHeadAimNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(PodHeavyArtilleryHeadAimNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodHeavyArtilleryHeadAimNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodHeavyArtilleryHeadAimNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodHeavyArtilleryHeadAimNodeLimits_VA);
 	MEM32(frame + 4u) = 0u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, PodHeavyArtilleryBoneHeadAimText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(PodHeavyArtilleryFrontGunLeftNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodHeavyArtilleryFrontGunLeftNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodHeavyArtilleryFrontGunLeftNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodHeavyArtilleryFrontGunLeftNodeLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(PodHeavyArtilleryFrontGunLeftNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodHeavyArtilleryFrontGunLeftNodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodHeavyArtilleryFrontGunLeftNodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodHeavyArtilleryFrontGunLeftNodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(PodHeavyArtilleryFrontGunLeftNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodHeavyArtilleryFrontGunLeftNodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodHeavyArtilleryFrontGunLeftNodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodHeavyArtilleryFrontGunLeftNodeLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19F148u);
-	ecx = AimNodeLimits_heading_max_BITS(PodHeavyArtilleryFrontGunRightNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodHeavyArtilleryFrontGunRightNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodHeavyArtilleryFrontGunRightNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodHeavyArtilleryFrontGunRightNodeLimits_VA);
 	MEM32(frame + 0x3Cu) = eax;
-	MEM32(frame + 0x8Cu) = AimNodeLimits_heading_min_BITS(PodHeavyArtilleryFrontGunRightNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodHeavyArtilleryFrontGunRightNodeLimits_VA);
-	MEM32(frame + 0x94u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodHeavyArtilleryFrontGunRightNodeLimits_VA);
-	MEM32(frame + 0x9Cu) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodHeavyArtilleryFrontGunRightNodeLimits_VA);
+	MEMF(frame + 0x8Cu) = AimNodeLimits_heading_min(PodHeavyArtilleryFrontGunRightNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodHeavyArtilleryFrontGunRightNodeLimits_VA);
+	MEMF(frame + 0x94u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodHeavyArtilleryFrontGunRightNodeLimits_VA);
+	MEMF(frame + 0x9Cu) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodHeavyArtilleryFrontGunRightNodeLimits_VA);
 	MEM32(frame + 0x68u) = 0xFAu;
 	MEM32(frame + 0x7Cu) = 0u;
-	MEM32(frame + 0x90u) = eax;
-	MEM32(frame + 0x98u) = ecx;
-	MEM32(frame + 0xA0u) = edx;
+	MEMF(frame + 0x90u) = pitch_min;
+	MEMF(frame + 0x98u) = pitch_max;
+	MEMF(frame + 0xA0u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x19F174u);
 	MEM32(frame + 0x78u) = eax;
 	MEM32(frame + 0xA4u) = 0xFAu;
@@ -50443,18 +50507,18 @@ uint32_t PodHeavyArtillery_Startup(void)
 	MissileLauncherData_tube_count(PodHeavyArtilleryMissileLauncherData_VA) = ebp;
 	MissileLauncherData_per_tube(PodHeavyArtilleryMissileLauncherData_VA) = 4u;
 	MissileLauncherData_tube_nodes(PodHeavyArtilleryMissileLauncherData_VA)[0] = edx;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtilleryMissileLauncherData_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtilleryMissileLauncherData_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtilleryMissileLauncherData_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtilleryMissileLauncherData_VA)[3] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtilleryMissileLauncherData_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtilleryMissileLauncherData_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtilleryMissileLauncherData_VA)[6] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtilleryMissileLauncherData_VA)[7] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtilleryMissileLauncherData_VA)[8] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtilleryMissileLauncherData_VA)[9] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtilleryMissileLauncherData_VA)[10] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodHeavyArtilleryMissileLauncherData_VA)[11] = 0u;
+	MissileLauncherData_volley_spread(PodHeavyArtilleryMissileLauncherData_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(PodHeavyArtilleryMissileLauncherData_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(PodHeavyArtilleryMissileLauncherData_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(PodHeavyArtilleryMissileLauncherData_VA)[3] = 0.33f;
+	MissileLauncherData_volley_spread(PodHeavyArtilleryMissileLauncherData_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(PodHeavyArtilleryMissileLauncherData_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(PodHeavyArtilleryMissileLauncherData_VA)[6] = 1.0;
+	MissileLauncherData_volley_spread(PodHeavyArtilleryMissileLauncherData_VA)[7] = 0.0f;
+	MissileLauncherData_volley_spread(PodHeavyArtilleryMissileLauncherData_VA)[8] = 0.0f;
+	MissileLauncherData_volley_spread(PodHeavyArtilleryMissileLauncherData_VA)[9] = 0.33f;
+	MissileLauncherData_volley_spread(PodHeavyArtilleryMissileLauncherData_VA)[10] = 0.0f;
+	MissileLauncherData_volley_spread(PodHeavyArtilleryMissileLauncherData_VA)[11] = 0.0f;
 	GameObjectTypeUse(3u, 0xFu);
 	GameObjectTypeUse(3u, 8u);
 	GameObjectTypeUse(4u, 0x42u);
@@ -50679,22 +50743,23 @@ uint32_t ZenWarriorNoArmourStopAiming(uint32_t entity)
    terrain. */
 void ZenWarriorNoArmourCreateModel(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(ZenWarriorNoArmourModel);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 6.425f);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 6.425f;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -50703,7 +50768,8 @@ void ZenWarriorNoArmourCreateModel(uint32_t entity)
 /* The ZenWarriorNoArmour type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t ZenWarriorNoArmour_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, frame = 0;
+	uint32_t eax = 0, edx = 0, esi = 0, frame = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0x7Cu;
 	frame = g_esp;
@@ -50711,35 +50777,35 @@ uint32_t ZenWarriorNoArmour_Startup(void)
 	eax = vcMultiSubObjectCreateByName(ZenWarriorNoarmourText_VA);
 	ZenWarriorNoArmourModel = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(ZenWarriorNoArmourWaistLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ZenWarriorNoArmourWaistLimits_VA);
 	esi = ZenWarriorNoArmourModel;
 	x86_rep_stos32(frame, 0u, 0x1Eu);
-	ecx = AimNodeLimits_heading_max_BITS(ZenWarriorNoArmourWaistLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(ZenWarriorNoArmourWaistLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ZenWarriorNoArmourWaistLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ZenWarriorNoArmourWaistLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ZenWarriorNoArmourWaistLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ZenWarriorNoArmourWaistLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(ZenWarriorNoArmourWaistLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ZenWarriorNoArmourWaistLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ZenWarriorNoArmourWaistLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ZenWarriorNoArmourWaistLimits_VA);
 	MEM32(frame + 4u) = 4u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ZenWarriorNoArmourBoneWaistText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(ZenWarriorNoArmourNeckLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(ZenWarriorNoArmourNeckLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ZenWarriorNoArmourNeckLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ZenWarriorNoArmourNeckLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(ZenWarriorNoArmourNeckLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ZenWarriorNoArmourNeckLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ZenWarriorNoArmourNeckLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ZenWarriorNoArmourNeckLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(ZenWarriorNoArmourNeckLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ZenWarriorNoArmourNeckLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ZenWarriorNoArmourNeckLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ZenWarriorNoArmourNeckLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ZenWarriorNoArmourBoneNeckText_VA);
 	MEM32(frame + 0x3Cu) = eax;
 	MEM32(frame + 0x68u) = 0xFAu;
@@ -51383,22 +51449,23 @@ void ZenWarriorHeavyStopAiming(uint32_t entity)
 /* Makes the heavy warrior's model, a clone of ZenWarriorHeavyModel, with a shadow on the terrain. */
 void ZenWarriorHeavyCreateModel(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(ZenWarriorHeavyModel);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 6.425f);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 6.425f;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -51407,7 +51474,8 @@ void ZenWarriorHeavyCreateModel(uint32_t entity)
 /* The ZenWarriorHeavy type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t ZenWarriorHeavy_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, frame = 0;
+	uint32_t eax = 0, edx = 0, esi = 0, frame = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0x7Cu;
 	frame = g_esp;
@@ -51415,35 +51483,35 @@ uint32_t ZenWarriorHeavy_Startup(void)
 	eax = vcMultiSubObjectCreateByName(ZenWarriorHeavyText_VA);
 	ZenWarriorHeavyModel = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(ZenWarriorHeavyWaistLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ZenWarriorHeavyWaistLimits_VA);
 	esi = ZenWarriorHeavyModel;
 	x86_rep_stos32(frame, 0u, 0x1Eu);
-	ecx = AimNodeLimits_heading_max_BITS(ZenWarriorHeavyWaistLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(ZenWarriorHeavyWaistLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ZenWarriorHeavyWaistLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ZenWarriorHeavyWaistLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ZenWarriorHeavyWaistLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ZenWarriorHeavyWaistLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(ZenWarriorHeavyWaistLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ZenWarriorHeavyWaistLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ZenWarriorHeavyWaistLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ZenWarriorHeavyWaistLimits_VA);
 	MEM32(frame + 4u) = 4u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ZenWarriorHeavyBoneWaistText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(ZenWarriorHeavyNeckLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(ZenWarriorHeavyNeckLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ZenWarriorHeavyNeckLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ZenWarriorHeavyNeckLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(ZenWarriorHeavyNeckLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ZenWarriorHeavyNeckLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ZenWarriorHeavyNeckLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ZenWarriorHeavyNeckLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(ZenWarriorHeavyNeckLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ZenWarriorHeavyNeckLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ZenWarriorHeavyNeckLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ZenWarriorHeavyNeckLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ZenWarriorHeavyBoneNeckText_VA);
 	MEM32(frame + 0x3Cu) = eax;
 	MEM32(frame + 0x68u) = 0xFAu;
@@ -52082,22 +52150,23 @@ uint32_t ZenWarriorLiteStopAiming(uint32_t entity)
 /* Makes the light warrior's model, a clone of ZenWarriorLiteModel, with a shadow on the terrain. */
 void ZenWarriorLiteCreateModel(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(ZenWarriorLiteModel);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 6.425f);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 6.425f;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -52106,7 +52175,8 @@ void ZenWarriorLiteCreateModel(uint32_t entity)
 /* The ZenWarriorLite type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t ZenWarriorLite_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, frame = 0;
+	uint32_t eax = 0, edx = 0, esi = 0, frame = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0x7Cu;
 	frame = g_esp;
@@ -52114,35 +52184,35 @@ uint32_t ZenWarriorLite_Startup(void)
 	eax = vcMultiSubObjectCreateByName(ZenWarriorLiteText_VA);
 	ZenWarriorLiteModel = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(ZenWarriorLiteWaistLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ZenWarriorLiteWaistLimits_VA);
 	esi = ZenWarriorLiteModel;
 	x86_rep_stos32(frame, 0u, 0x1Eu);
-	ecx = AimNodeLimits_heading_max_BITS(ZenWarriorLiteWaistLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(ZenWarriorLiteWaistLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ZenWarriorLiteWaistLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ZenWarriorLiteWaistLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ZenWarriorLiteWaistLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ZenWarriorLiteWaistLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(ZenWarriorLiteWaistLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ZenWarriorLiteWaistLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ZenWarriorLiteWaistLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ZenWarriorLiteWaistLimits_VA);
 	MEM32(frame + 4u) = 4u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ZenWarriorLiteBoneWaistText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(ZenWarriorLiteNeckLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(ZenWarriorLiteNeckLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ZenWarriorLiteNeckLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ZenWarriorLiteNeckLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(ZenWarriorLiteNeckLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ZenWarriorLiteNeckLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ZenWarriorLiteNeckLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ZenWarriorLiteNeckLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(ZenWarriorLiteNeckLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ZenWarriorLiteNeckLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ZenWarriorLiteNeckLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ZenWarriorLiteNeckLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ZenWarriorLiteBoneNeckText_VA);
 	MEM32(frame + 0x3Cu) = eax;
 	MEM32(frame + 0x68u) = 0xFAu;
@@ -53357,22 +53427,23 @@ void ZenShuttleConstruct(uint32_t entity_handle, uint32_t entity, uint32_t entry
    and empties its two effect handles. */
 void ZenShuttleCloneObject(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(ZenShuttleModel);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 44.0);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 44.0;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	eax = ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x43960000u, frame, 0x42340000u, 0x43160000u);
 	vcShadowSetVisible(eax, 0u);
@@ -53613,6 +53684,7 @@ uint32_t ZenShuttleStartLanding(uint32_t eax, uint32_t entry, uint32_t entity_ha
 	uint32_t eax_2 = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_2 = 0, entity_handle_2 = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_eax = 0, stack = 0, stack_6C = 0, stack_74 = 0, saved_entry = 0;
 	float stack_70 = 0;
+	float landing_speed = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x54u;
@@ -53691,12 +53763,12 @@ uint32_t ZenShuttleStartLanding(uint32_t eax, uint32_t entry, uint32_t entity_ha
 			MEM32(frame + 0x34u) = ebx;
 			MEM32(frame + 0x30u) = 4u;
 			eax_2 = TurnToTargetSteeringReplace(ecx, frame + 0x28u);
-			edx = ShipConstants_landing_speed_BITS(ZenShuttleConstants_VA);
+			landing_speed = ShipConstants_landing_speed(ZenShuttleConstants_VA);
 			MEM32(entity_2 + 0xA4u) = eax_2;
 			x86_rep_stos32(frame + 0xCu, 0u, 7u);
 			eax_2 = stack_74;
 			ecx = MEM32(eax_2 + 8u);
-			MEM32(frame + 0x24u) = edx;
+			MEMF(frame + 0x24u) = landing_speed;
 			edx = MEM32(eax_2 + 0x10u);
 			f0 = x87_round(FLOAT_AT(eax_2 + 0xCu) + 14.25);
 			MEM32(frame + 0x18u) = ecx;
@@ -54614,42 +54686,43 @@ uint32_t ARMDTurret_StateMachine(uint32_t object_entry, uint32_t object, uint32_
 /* The ARMDTurret type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t ARMDTurret_Startup(void)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0;
+	uint32_t eax = 0, ebx = 0, edx = 0, esi = 0, frame = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0x7Cu;
 	frame = g_esp;
 	eax = vcMultiSubObjectCreateByName(ARMDTurretText_VA);
 	ARMDTurretModel = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(ARMDTurretBaseNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ARMDTurretBaseNodeLimits_VA);
 	esi = ARMDTurretModel;
 	x86_rep_stos32(frame, 0u, 0x1Eu);
-	ecx = AimNodeLimits_heading_max_BITS(ARMDTurretBaseNodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(ARMDTurretBaseNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ARMDTurretBaseNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ARMDTurretBaseNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ARMDTurretBaseNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ARMDTurretBaseNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(ARMDTurretBaseNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ARMDTurretBaseNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ARMDTurretBaseNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ARMDTurretBaseNodeLimits_VA);
 	MEM32(frame + 4u) = 0u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ARMDBaseText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(ARMDTurretGunNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(ARMDTurretGunNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ARMDTurretGunNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ARMDTurretGunNodeLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(ARMDTurretGunNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ARMDTurretGunNodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ARMDTurretGunNodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ARMDTurretGunNodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(ARMDTurretGunNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ARMDTurretGunNodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ARMDTurretGunNodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ARMDTurretGunNodeLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ARMDTurretARMDGunText_VA);
 	MEM32(frame + 0x3Cu) = eax;
 	MEM32(frame + 0x68u) = 0xFAu;
@@ -55258,42 +55331,43 @@ uint32_t ZenCruiserTurret_StateMachineTail(uint32_t eax)
 /* The ZenCruiserTurret type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t ZenCruiserTurret_Startup(void)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0;
+	uint32_t eax = 0, ebx = 0, edx = 0, esi = 0, frame = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0x7Cu;
 	frame = g_esp;
 	eax = vcMultiSubObjectCreateByName(ZenCruiserTurretText_VA);
 	ZenCruiserTurretModel = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(ZenCruiserTurretMidLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ZenCruiserTurretMidLimits_VA);
 	esi = ZenCruiserTurretModel;
 	x86_rep_stos32(frame, 0u, 0x1Eu);
-	ecx = AimNodeLimits_heading_max_BITS(ZenCruiserTurretMidLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(ZenCruiserTurretMidLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ZenCruiserTurretMidLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ZenCruiserTurretMidLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ZenCruiserTurretMidLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ZenCruiserTurretMidLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(ZenCruiserTurretMidLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ZenCruiserTurretMidLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ZenCruiserTurretMidLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ZenCruiserTurretMidLimits_VA);
 	MEM32(frame + 4u) = 0u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ZenTurretMidText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(ZenCruiserTurretLazerLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(ZenCruiserTurretLazerLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ZenCruiserTurretLazerLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ZenCruiserTurretLazerLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(ZenCruiserTurretLazerLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ZenCruiserTurretLazerLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ZenCruiserTurretLazerLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ZenCruiserTurretLazerLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(ZenCruiserTurretLazerLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ZenCruiserTurretLazerLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ZenCruiserTurretLazerLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ZenCruiserTurretLazerLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ZenCruiserTurretLazerText_VA);
 	MEM32(frame + 0x3Cu) = eax;
 	MEM32(frame + 0x68u) = 0xFAu;
@@ -55753,22 +55827,23 @@ void SeaSergeantCreate(uint32_t entity, uint32_t entity_handle, uint32_t entry, 
 /* Makes the Sea Sergeant's model, a clone of SeaSergeantModel, with a shadow on the terrain. */
 void SeaSergeantCreateModel(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(SeaSergeantModel);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 20.5);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 20.5;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x43480000u, frame, 0x42340000u, 0x43160000u);
 	SeaSergeant_missile_launcher(entity) = 0u;
@@ -55974,19 +56049,19 @@ uint32_t SeaSergeant_Startup(void)
 	MissileLauncherData_launch_gap(SeaSergeantMissileLauncherData_VA) = ebx;
 	MissileLauncherData_fire_mode(SeaSergeantMissileLauncherData_VA) = ebx;
 	MissileLauncherData_tube_nodes(SeaSergeantMissileLauncherData_VA)[0] = ecx;
-	MissileLauncherData_volley_spread_BITS(SeaSergeantMissileLauncherData_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(SeaSergeantMissileLauncherData_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(SeaSergeantMissileLauncherData_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(SeaSergeantMissileLauncherData_VA)[3] = 0u;
-	MissileLauncherData_volley_spread_BITS(SeaSergeantMissileLauncherData_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(SeaSergeantMissileLauncherData_VA)[5] = 0u;
+	MissileLauncherData_volley_spread(SeaSergeantMissileLauncherData_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(SeaSergeantMissileLauncherData_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(SeaSergeantMissileLauncherData_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(SeaSergeantMissileLauncherData_VA)[3] = 0.0f;
+	MissileLauncherData_volley_spread(SeaSergeantMissileLauncherData_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(SeaSergeantMissileLauncherData_VA)[5] = 0.0f;
 	MissileLauncherData_tube_nodes(SeaSergeantMissileLauncherData_VA)[1] = eax;
-	MissileLauncherData_volley_spread_BITS(SeaSergeantMissileLauncherData_VA)[12] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(SeaSergeantMissileLauncherData_VA)[13] = 0u;
-	MissileLauncherData_volley_spread_BITS(SeaSergeantMissileLauncherData_VA)[14] = 0u;
-	MissileLauncherData_volley_spread_BITS(SeaSergeantMissileLauncherData_VA)[15] = 0u;
-	MissileLauncherData_volley_spread_BITS(SeaSergeantMissileLauncherData_VA)[16] = 0u;
-	MissileLauncherData_volley_spread_BITS(SeaSergeantMissileLauncherData_VA)[17] = 0u;
+	MissileLauncherData_volley_spread(SeaSergeantMissileLauncherData_VA)[12] = -1.0;
+	MissileLauncherData_volley_spread(SeaSergeantMissileLauncherData_VA)[13] = 0.0f;
+	MissileLauncherData_volley_spread(SeaSergeantMissileLauncherData_VA)[14] = 0.0f;
+	MissileLauncherData_volley_spread(SeaSergeantMissileLauncherData_VA)[15] = 0.0f;
+	MissileLauncherData_volley_spread(SeaSergeantMissileLauncherData_VA)[16] = 0.0f;
+	MissileLauncherData_volley_spread(SeaSergeantMissileLauncherData_VA)[17] = 0.0f;
 	GameObjectTypeUse(3u, 5u);
 	GameObjectTypeUse(4u, 0x42u);
 	GameObjectTypeUse(4u, 0x44u);
@@ -56070,6 +56145,7 @@ void SeaSergeantStartLanding(uint32_t eax, uint32_t entry, uint32_t entity_handl
 	uint32_t eax_2 = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_2 = 0, entity_handle_2 = 0, esi = 0, frame = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_eax = 0, stack = 0, stack_6C = 0, stack_74 = 0, saved_entry = 0;
 	float stack_70 = 0;
+	float landing_speed = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x54u;
@@ -56147,12 +56223,12 @@ void SeaSergeantStartLanding(uint32_t eax, uint32_t entry, uint32_t entity_handl
 			MEM32(frame + 0x34u) = ebx;
 			MEM32(frame + 0x30u) = 4u;
 			eax_2 = TurnToTargetSteeringReplace(ecx, frame + 0x28u);
-			edx = ShipConstants_landing_speed_BITS(SeaSergeantConstants_VA);
+			landing_speed = ShipConstants_landing_speed(SeaSergeantConstants_VA);
 			MEM32(entity_2 + 0xA4u) = eax_2;
 			x86_rep_stos32(frame + 0xCu, 0u, 7u);
 			eax_2 = stack_74;
 			ecx = MEM32(eax_2 + 8u);
-			MEM32(frame + 0x24u) = edx;
+			MEMF(frame + 0x24u) = landing_speed;
 			edx = MEM32(eax_2 + 0x10u);
 			f0 = x87_round(FLOAT_AT(eax_2 + 0xCu) + 0.0f);
 			MEM32(frame + 0x18u) = ecx;
@@ -56921,7 +56997,8 @@ uint32_t PodStandardWarriorSpace_StateMachineDestroyedTail(uint32_t eax)
 /* The PodStandardWarriorSpace type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t PodStandardWarriorSpace_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, frame = 0, handle = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0x134u;
 	frame = g_esp;
@@ -56929,80 +57006,80 @@ uint32_t PodStandardWarriorSpace_Startup(void)
 	eax = vcMultiSubObjectCreateByName(PodStandardWarriorSpacePodStandardWarriorText_VA);
 	PodStandardWarriorSpaceModel = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(PodStandardWarriorSpaceHeadAimNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodStandardWarriorSpaceHeadAimNodeLimits_VA);
 	esi = PodStandardWarriorSpaceModel;
 	x86_rep_stos32(frame, 0u, 0x4Bu);
-	ecx = AimNodeLimits_heading_max_BITS(PodStandardWarriorSpaceHeadAimNodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(PodStandardWarriorSpaceHeadAimNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodStandardWarriorSpaceHeadAimNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodStandardWarriorSpaceHeadAimNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodStandardWarriorSpaceHeadAimNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodStandardWarriorSpaceHeadAimNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(PodStandardWarriorSpaceHeadAimNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodStandardWarriorSpaceHeadAimNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodStandardWarriorSpaceHeadAimNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodStandardWarriorSpaceHeadAimNodeLimits_VA);
 	MEM32(frame + 4u) = 0u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, PodStandardWarriorSpaceBoneHeadAimText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(PodStandardWarriorSpaceFrontGunLeftNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodStandardWarriorSpaceFrontGunLeftNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodStandardWarriorSpaceFrontGunLeftNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodStandardWarriorSpaceFrontGunLeftNodeLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(PodStandardWarriorSpaceFrontGunLeftNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodStandardWarriorSpaceFrontGunLeftNodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodStandardWarriorSpaceFrontGunLeftNodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodStandardWarriorSpaceFrontGunLeftNodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(PodStandardWarriorSpaceFrontGunLeftNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodStandardWarriorSpaceFrontGunLeftNodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodStandardWarriorSpaceFrontGunLeftNodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodStandardWarriorSpaceFrontGunLeftNodeLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x1A1114u);
-	ecx = AimNodeLimits_heading_max_BITS(PodStandardWarriorSpaceFrontGunRightNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodStandardWarriorSpaceFrontGunRightNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodStandardWarriorSpaceFrontGunRightNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodStandardWarriorSpaceFrontGunRightNodeLimits_VA);
 	MEM32(frame + 0x3Cu) = eax;
-	MEM32(frame + 0x8Cu) = AimNodeLimits_heading_min_BITS(PodStandardWarriorSpaceFrontGunRightNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodStandardWarriorSpaceFrontGunRightNodeLimits_VA);
-	MEM32(frame + 0x94u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodStandardWarriorSpaceFrontGunRightNodeLimits_VA);
-	MEM32(frame + 0x9Cu) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodStandardWarriorSpaceFrontGunRightNodeLimits_VA);
+	MEMF(frame + 0x8Cu) = AimNodeLimits_heading_min(PodStandardWarriorSpaceFrontGunRightNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodStandardWarriorSpaceFrontGunRightNodeLimits_VA);
+	MEMF(frame + 0x94u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodStandardWarriorSpaceFrontGunRightNodeLimits_VA);
+	MEMF(frame + 0x9Cu) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodStandardWarriorSpaceFrontGunRightNodeLimits_VA);
 	MEM32(frame + 0x68u) = 0xFAu;
 	MEM32(frame + 0x7Cu) = 0u;
-	MEM32(frame + 0x90u) = eax;
-	MEM32(frame + 0x98u) = ecx;
-	MEM32(frame + 0xA0u) = edx;
+	MEMF(frame + 0x90u) = pitch_min;
+	MEMF(frame + 0x98u) = pitch_max;
+	MEMF(frame + 0xA0u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x1A1140u);
-	ecx = AimNodeLimits_heading_max_BITS(PodStandardWarriorSpaceChinGunLeftNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodStandardWarriorSpaceChinGunLeftNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodStandardWarriorSpaceChinGunLeftNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodStandardWarriorSpaceChinGunLeftNodeLimits_VA);
 	MEM32(frame + 0x78u) = eax;
-	MEM32(frame + 0x104u) = AimNodeLimits_heading_min_BITS(PodStandardWarriorSpaceChinGunLeftNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodStandardWarriorSpaceChinGunLeftNodeLimits_VA);
+	MEMF(frame + 0x104u) = AimNodeLimits_heading_min(PodStandardWarriorSpaceChinGunLeftNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodStandardWarriorSpaceChinGunLeftNodeLimits_VA);
 	MEM32(frame + 0xA4u) = 0xFAu;
 	MEM32(frame + 0xF4u) = 0u;
-	MEM32(frame + 0x10Cu) = ecx;
-	MEM32(frame + 0x114u) = edx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodStandardWarriorSpaceChinGunLeftNodeLimits_VA);
-	edx = AimNodeLimits_pitch_speed_BITS(PodStandardWarriorSpaceChinGunLeftNodeLimits_VA);
-	MEM32(frame + 0x108u) = eax;
-	MEM32(frame + 0x110u) = ecx;
-	MEM32(frame + 0x118u) = edx;
+	MEMF(frame + 0x10Cu) = heading_max;
+	MEMF(frame + 0x114u) = heading_speed;
+	pitch_max = AimNodeLimits_pitch_max(PodStandardWarriorSpaceChinGunLeftNodeLimits_VA);
+	pitch_speed = AimNodeLimits_pitch_speed(PodStandardWarriorSpaceChinGunLeftNodeLimits_VA);
+	MEMF(frame + 0x108u) = pitch_min;
+	MEMF(frame + 0x110u) = pitch_max;
+	MEMF(frame + 0x118u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x1A1170u);
-	ecx = AimNodeLimits_heading_max_BITS(PodStandardWarriorSpaceChinGunRightNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodStandardWarriorSpaceChinGunRightNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodStandardWarriorSpaceChinGunRightNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodStandardWarriorSpaceChinGunRightNodeLimits_VA);
 	MEM32(frame + 0xF0u) = eax;
-	MEM32(frame + 0xC8u) = AimNodeLimits_heading_min_BITS(PodStandardWarriorSpaceChinGunRightNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodStandardWarriorSpaceChinGunRightNodeLimits_VA);
-	MEM32(frame + 0xD0u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodStandardWarriorSpaceChinGunRightNodeLimits_VA);
-	MEM32(frame + 0xD8u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodStandardWarriorSpaceChinGunRightNodeLimits_VA);
+	MEMF(frame + 0xC8u) = AimNodeLimits_heading_min(PodStandardWarriorSpaceChinGunRightNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodStandardWarriorSpaceChinGunRightNodeLimits_VA);
+	MEMF(frame + 0xD0u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodStandardWarriorSpaceChinGunRightNodeLimits_VA);
+	MEMF(frame + 0xD8u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodStandardWarriorSpaceChinGunRightNodeLimits_VA);
 	MEM32(frame + 0x11Cu) = 0xFAu;
 	MEM32(frame + 0xB8u) = 0u;
-	MEM32(frame + 0xCCu) = eax;
-	MEM32(frame + 0xD4u) = ecx;
-	MEM32(frame + 0xDCu) = edx;
+	MEMF(frame + 0xCCu) = pitch_min;
+	MEMF(frame + 0xD4u) = pitch_max;
+	MEMF(frame + 0xDCu) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x1A11A0u);
 	MEM32(frame + 0xB4u) = eax;
 	MEM32(frame + 0xE0u) = 0xFAu;
@@ -57319,22 +57396,23 @@ void ZenWarriorScavengerStopAiming(uint32_t entity)
    terrain. */
 void ZenWarriorScavengerCloneModel(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(ZenWarriorScavengerModel);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 6.425f);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 6.425f;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -57343,7 +57421,8 @@ void ZenWarriorScavengerCloneModel(uint32_t entity)
 /* The ZenWarriorScavenger type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t ZenWarriorScavenger_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, frame = 0;
+	uint32_t eax = 0, edx = 0, esi = 0, frame = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0x7Cu;
 	frame = g_esp;
@@ -57351,35 +57430,35 @@ uint32_t ZenWarriorScavenger_Startup(void)
 	eax = vcMultiSubObjectCreateByName(ZenWarriorScavengerText_VA);
 	ZenWarriorScavengerModel = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(ZenWarriorScavengerWaistLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ZenWarriorScavengerWaistLimits_VA);
 	esi = ZenWarriorScavengerModel;
 	x86_rep_stos32(frame, 0u, 0x1Eu);
-	ecx = AimNodeLimits_heading_max_BITS(ZenWarriorScavengerWaistLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(ZenWarriorScavengerWaistLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ZenWarriorScavengerWaistLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ZenWarriorScavengerWaistLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ZenWarriorScavengerWaistLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ZenWarriorScavengerWaistLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(ZenWarriorScavengerWaistLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ZenWarriorScavengerWaistLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ZenWarriorScavengerWaistLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ZenWarriorScavengerWaistLimits_VA);
 	MEM32(frame + 4u) = 4u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ZenWarriorScavengerBoneWaistText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(ZenWarriorScavengerNeckLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(ZenWarriorScavengerNeckLimits_VA);
+	heading_max = AimNodeLimits_heading_max(ZenWarriorScavengerNeckLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(ZenWarriorScavengerNeckLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(ZenWarriorScavengerNeckLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(ZenWarriorScavengerNeckLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(ZenWarriorScavengerNeckLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(ZenWarriorScavengerNeckLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(ZenWarriorScavengerNeckLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(ZenWarriorScavengerNeckLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(ZenWarriorScavengerNeckLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(ZenWarriorScavengerNeckLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, ZenWarriorScavengerBoneNeckText_VA);
 	MEM32(frame + 0x3Cu) = eax;
 	MEM32(frame + 0x68u) = 0xFAu;
@@ -58105,22 +58184,23 @@ void PodLightArtilleryInit(uint32_t start, uint32_t entity_handle, uint32_t enti
    terrain. */
 void PodLightArtilleryCreateModel(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(PodLightArtilleryScene);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 11.61f);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 11.61f;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -58307,6 +58387,7 @@ uint32_t PodLightArtillery_Startup(void)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
 	uint32_t t1 = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0xBCu;
 	frame = g_esp;
@@ -58315,50 +58396,50 @@ uint32_t PodLightArtillery_Startup(void)
 	ebx = 0u;
 	PodLightArtilleryScene = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(PodLightArtilleryHeadAimNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodLightArtilleryHeadAimNodeLimits_VA);
 	esi = PodLightArtilleryScene;
 	x86_rep_stos32(frame, 0u, 0x2Du);
-	ecx = AimNodeLimits_heading_max_BITS(PodLightArtilleryHeadAimNodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(PodLightArtilleryHeadAimNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodLightArtilleryHeadAimNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodLightArtilleryHeadAimNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodLightArtilleryHeadAimNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodLightArtilleryHeadAimNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(PodLightArtilleryHeadAimNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodLightArtilleryHeadAimNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodLightArtilleryHeadAimNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodLightArtilleryHeadAimNodeLimits_VA);
 	MEM32(frame + 4u) = 0u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, PodLightArtilleryBoneHeadAimText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(PodLightArtilleryFrontGunLeftNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodLightArtilleryFrontGunLeftNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodLightArtilleryFrontGunLeftNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodLightArtilleryFrontGunLeftNodeLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(PodLightArtilleryFrontGunLeftNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodLightArtilleryFrontGunLeftNodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodLightArtilleryFrontGunLeftNodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodLightArtilleryFrontGunLeftNodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(PodLightArtilleryFrontGunLeftNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodLightArtilleryFrontGunLeftNodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodLightArtilleryFrontGunLeftNodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodLightArtilleryFrontGunLeftNodeLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x1A18C4u);
-	ecx = AimNodeLimits_heading_max_BITS(PodLightArtilleryFrontGunRightNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodLightArtilleryFrontGunRightNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodLightArtilleryFrontGunRightNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodLightArtilleryFrontGunRightNodeLimits_VA);
 	MEM32(frame + 0x3Cu) = eax;
-	MEM32(frame + 0x8Cu) = AimNodeLimits_heading_min_BITS(PodLightArtilleryFrontGunRightNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodLightArtilleryFrontGunRightNodeLimits_VA);
-	MEM32(frame + 0x94u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodLightArtilleryFrontGunRightNodeLimits_VA);
-	MEM32(frame + 0x9Cu) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodLightArtilleryFrontGunRightNodeLimits_VA);
+	MEMF(frame + 0x8Cu) = AimNodeLimits_heading_min(PodLightArtilleryFrontGunRightNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodLightArtilleryFrontGunRightNodeLimits_VA);
+	MEMF(frame + 0x94u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodLightArtilleryFrontGunRightNodeLimits_VA);
+	MEMF(frame + 0x9Cu) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodLightArtilleryFrontGunRightNodeLimits_VA);
 	MEM32(frame + 0x68u) = 0xFAu;
 	MEM32(frame + 0x7Cu) = 0u;
-	MEM32(frame + 0x90u) = eax;
-	MEM32(frame + 0x98u) = ecx;
-	MEM32(frame + 0xA0u) = edx;
+	MEMF(frame + 0x90u) = pitch_min;
+	MEMF(frame + 0x98u) = pitch_max;
+	MEMF(frame + 0xA0u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x1A18F0u);
 	MEM32(frame + 0x78u) = eax;
 	MEM32(frame + 0xA4u) = 0xFAu;
@@ -58567,25 +58648,25 @@ uint32_t PodLightArtillery_Startup(void)
 	MissileLauncherData_tube_count(PodLightArtilleryMissileLauncherData_VA) = 2u;
 	MissileLauncherData_per_tube(PodLightArtilleryMissileLauncherData_VA) = 3u;
 	MissileLauncherData_tube_nodes(PodLightArtilleryMissileLauncherData_VA)[0] = ecx;
-	MissileLauncherData_volley_spread_BITS(PodLightArtilleryMissileLauncherData_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtilleryMissileLauncherData_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtilleryMissileLauncherData_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtilleryMissileLauncherData_VA)[3] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtilleryMissileLauncherData_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtilleryMissileLauncherData_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtilleryMissileLauncherData_VA)[9] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtilleryMissileLauncherData_VA)[10] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtilleryMissileLauncherData_VA)[11] = 0u;
+	MissileLauncherData_volley_spread(PodLightArtilleryMissileLauncherData_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(PodLightArtilleryMissileLauncherData_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(PodLightArtilleryMissileLauncherData_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(PodLightArtilleryMissileLauncherData_VA)[3] = 0.33f;
+	MissileLauncherData_volley_spread(PodLightArtilleryMissileLauncherData_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(PodLightArtilleryMissileLauncherData_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(PodLightArtilleryMissileLauncherData_VA)[9] = 0.33f;
+	MissileLauncherData_volley_spread(PodLightArtilleryMissileLauncherData_VA)[10] = 0.0f;
+	MissileLauncherData_volley_spread(PodLightArtilleryMissileLauncherData_VA)[11] = 0.0f;
 	MissileLauncherData_tube_nodes(PodLightArtilleryMissileLauncherData_VA)[1] = eax;
-	MissileLauncherData_volley_spread_BITS(PodLightArtilleryMissileLauncherData_VA)[12] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtilleryMissileLauncherData_VA)[13] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtilleryMissileLauncherData_VA)[14] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtilleryMissileLauncherData_VA)[15] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtilleryMissileLauncherData_VA)[16] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtilleryMissileLauncherData_VA)[17] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtilleryMissileLauncherData_VA)[18] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtilleryMissileLauncherData_VA)[19] = 0u;
-	MissileLauncherData_volley_spread_BITS(PodLightArtilleryMissileLauncherData_VA)[20] = 0u;
+	MissileLauncherData_volley_spread(PodLightArtilleryMissileLauncherData_VA)[12] = 1.0;
+	MissileLauncherData_volley_spread(PodLightArtilleryMissileLauncherData_VA)[13] = 0.0f;
+	MissileLauncherData_volley_spread(PodLightArtilleryMissileLauncherData_VA)[14] = 0.0f;
+	MissileLauncherData_volley_spread(PodLightArtilleryMissileLauncherData_VA)[15] = 0.33f;
+	MissileLauncherData_volley_spread(PodLightArtilleryMissileLauncherData_VA)[16] = 0.0f;
+	MissileLauncherData_volley_spread(PodLightArtilleryMissileLauncherData_VA)[17] = 0.0f;
+	MissileLauncherData_volley_spread(PodLightArtilleryMissileLauncherData_VA)[18] = 0.33f;
+	MissileLauncherData_volley_spread(PodLightArtilleryMissileLauncherData_VA)[19] = 0.0f;
+	MissileLauncherData_volley_spread(PodLightArtilleryMissileLauncherData_VA)[20] = 0.0f;
 	GameObjectTypeUse(3u, 0xFu);
 	GameObjectTypeUse(3u, 7u);
 	GameObjectTypeUse(4u, 0x42u);
@@ -58795,22 +58876,23 @@ void CatsEyeInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32
 /* Makes the Cat's Eye's model, a clone of CatsEyeModel, with a shadow on the terrain. */
 void CatsEyeCloneModel(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(CatsEyeModel);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 19.5);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 19.5;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x43160000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -59246,22 +59328,23 @@ void PodScoutInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint3
    effect yet. */
 void PodScoutCreateModel(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(PodScoutScene);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 11.61f);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 11.61f;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	PodScout_radar_effect(entity) = 0u;
@@ -60049,22 +60132,23 @@ void PodStandardWarriorInit(uint32_t start, uint32_t entity_handle, uint32_t ent
    state machine's answer to 0xFFFF). */
 void PodStandardWarriorCreateModel(uint32_t esi)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(PodStandardWarriorScene);
 	f0 = (double)Entity_position(esi)[1];
-	ecx = Entity_position_BITS(esi)[0];
-	edx = Entity_position_BITS(esi)[2];
+	position = Entity_position(esi)[0];
+	position_2 = Entity_position(esi)[2];
 	Entity_model(esi) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 11.61f);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 11.61f;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -60248,7 +60332,8 @@ uint32_t PodStandardWarrior_StateMachine(uint32_t entry, uint32_t object, uint32
 /* The PodStandardWarrior type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t PodStandardWarrior_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0;
+	uint32_t eax = 0, edi = 0, esi = 0, frame = 0, handle = 0;
+	float heading_max = 0, heading_speed = 0, pitch_max = 0, pitch_min = 0, pitch_speed = 0;
 
 	g_esp = g_esp - 0x134u;
 	frame = g_esp;
@@ -60256,80 +60341,80 @@ uint32_t PodStandardWarrior_Startup(void)
 	eax = vcMultiSubObjectCreateByName(PodStandardWarriorPodStandardWarriorText_VA);
 	PodStandardWarriorScene = eax;
 	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	edx = AimNodeLimits_heading_speed_BITS(PodStandardWarriorHeadAimNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodStandardWarriorHeadAimNodeLimits_VA);
 	esi = PodStandardWarriorScene;
 	x86_rep_stos32(frame, 0u, 0x4Bu);
-	ecx = AimNodeLimits_heading_max_BITS(PodStandardWarriorHeadAimNodeLimits_VA);
-	MEM32(frame + 0x14u) = AimNodeLimits_heading_min_BITS(PodStandardWarriorHeadAimNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodStandardWarriorHeadAimNodeLimits_VA);
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodStandardWarriorHeadAimNodeLimits_VA);
-	MEM32(frame + 0x24u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodStandardWarriorHeadAimNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodStandardWarriorHeadAimNodeLimits_VA);
+	MEMF(frame + 0x14u) = AimNodeLimits_heading_min(PodStandardWarriorHeadAimNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodStandardWarriorHeadAimNodeLimits_VA);
+	MEMF(frame + 0x1Cu) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodStandardWarriorHeadAimNodeLimits_VA);
+	MEMF(frame + 0x24u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodStandardWarriorHeadAimNodeLimits_VA);
 	MEM32(frame + 4u) = 0u;
-	MEM32(frame + 0x18u) = eax;
-	MEM32(frame + 0x20u) = ecx;
-	MEM32(frame + 0x28u) = edx;
+	MEMF(frame + 0x18u) = pitch_min;
+	MEMF(frame + 0x20u) = pitch_max;
+	MEMF(frame + 0x28u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, PodStandardWarriorBoneHeadAimText_VA);
-	ecx = AimNodeLimits_heading_max_BITS(PodStandardWarriorFrontGunLeftNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodStandardWarriorFrontGunLeftNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodStandardWarriorFrontGunLeftNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodStandardWarriorFrontGunLeftNodeLimits_VA);
 	MEM32(frame) = eax;
-	MEM32(frame + 0x50u) = AimNodeLimits_heading_min_BITS(PodStandardWarriorFrontGunLeftNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodStandardWarriorFrontGunLeftNodeLimits_VA);
-	MEM32(frame + 0x58u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodStandardWarriorFrontGunLeftNodeLimits_VA);
-	MEM32(frame + 0x60u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodStandardWarriorFrontGunLeftNodeLimits_VA);
+	MEMF(frame + 0x50u) = AimNodeLimits_heading_min(PodStandardWarriorFrontGunLeftNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodStandardWarriorFrontGunLeftNodeLimits_VA);
+	MEMF(frame + 0x58u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodStandardWarriorFrontGunLeftNodeLimits_VA);
+	MEMF(frame + 0x60u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodStandardWarriorFrontGunLeftNodeLimits_VA);
 	MEM32(frame + 0x2Cu) = 0xFAu;
 	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x54u) = eax;
-	MEM32(frame + 0x5Cu) = ecx;
-	MEM32(frame + 0x64u) = edx;
+	MEMF(frame + 0x54u) = pitch_min;
+	MEMF(frame + 0x5Cu) = pitch_max;
+	MEMF(frame + 0x64u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x1A21ACu);
-	ecx = AimNodeLimits_heading_max_BITS(PodStandardWarriorFrontGunRightNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodStandardWarriorFrontGunRightNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodStandardWarriorFrontGunRightNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodStandardWarriorFrontGunRightNodeLimits_VA);
 	MEM32(frame + 0x3Cu) = eax;
-	MEM32(frame + 0x8Cu) = AimNodeLimits_heading_min_BITS(PodStandardWarriorFrontGunRightNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodStandardWarriorFrontGunRightNodeLimits_VA);
-	MEM32(frame + 0x94u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodStandardWarriorFrontGunRightNodeLimits_VA);
-	MEM32(frame + 0x9Cu) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodStandardWarriorFrontGunRightNodeLimits_VA);
+	MEMF(frame + 0x8Cu) = AimNodeLimits_heading_min(PodStandardWarriorFrontGunRightNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodStandardWarriorFrontGunRightNodeLimits_VA);
+	MEMF(frame + 0x94u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodStandardWarriorFrontGunRightNodeLimits_VA);
+	MEMF(frame + 0x9Cu) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodStandardWarriorFrontGunRightNodeLimits_VA);
 	MEM32(frame + 0x68u) = 0xFAu;
 	MEM32(frame + 0x7Cu) = 0u;
-	MEM32(frame + 0x90u) = eax;
-	MEM32(frame + 0x98u) = ecx;
-	MEM32(frame + 0xA0u) = edx;
+	MEMF(frame + 0x90u) = pitch_min;
+	MEMF(frame + 0x98u) = pitch_max;
+	MEMF(frame + 0xA0u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x1A21D8u);
-	ecx = AimNodeLimits_heading_max_BITS(PodStandardWarriorChinGunLeftNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodStandardWarriorChinGunLeftNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodStandardWarriorChinGunLeftNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodStandardWarriorChinGunLeftNodeLimits_VA);
 	MEM32(frame + 0x78u) = eax;
-	MEM32(frame + 0x104u) = AimNodeLimits_heading_min_BITS(PodStandardWarriorChinGunLeftNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodStandardWarriorChinGunLeftNodeLimits_VA);
+	MEMF(frame + 0x104u) = AimNodeLimits_heading_min(PodStandardWarriorChinGunLeftNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodStandardWarriorChinGunLeftNodeLimits_VA);
 	MEM32(frame + 0xA4u) = 0xFAu;
 	MEM32(frame + 0xF4u) = 0u;
-	MEM32(frame + 0x10Cu) = ecx;
-	MEM32(frame + 0x114u) = edx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodStandardWarriorChinGunLeftNodeLimits_VA);
-	edx = AimNodeLimits_pitch_speed_BITS(PodStandardWarriorChinGunLeftNodeLimits_VA);
-	MEM32(frame + 0x108u) = eax;
-	MEM32(frame + 0x110u) = ecx;
-	MEM32(frame + 0x118u) = edx;
+	MEMF(frame + 0x10Cu) = heading_max;
+	MEMF(frame + 0x114u) = heading_speed;
+	pitch_max = AimNodeLimits_pitch_max(PodStandardWarriorChinGunLeftNodeLimits_VA);
+	pitch_speed = AimNodeLimits_pitch_speed(PodStandardWarriorChinGunLeftNodeLimits_VA);
+	MEMF(frame + 0x108u) = pitch_min;
+	MEMF(frame + 0x110u) = pitch_max;
+	MEMF(frame + 0x118u) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x1A2208u);
-	ecx = AimNodeLimits_heading_max_BITS(PodStandardWarriorChinGunRightNodeLimits_VA);
-	edx = AimNodeLimits_heading_speed_BITS(PodStandardWarriorChinGunRightNodeLimits_VA);
+	heading_max = AimNodeLimits_heading_max(PodStandardWarriorChinGunRightNodeLimits_VA);
+	heading_speed = AimNodeLimits_heading_speed(PodStandardWarriorChinGunRightNodeLimits_VA);
 	MEM32(frame + 0xF0u) = eax;
-	MEM32(frame + 0xC8u) = AimNodeLimits_heading_min_BITS(PodStandardWarriorChinGunRightNodeLimits_VA);
-	eax = AimNodeLimits_pitch_min_BITS(PodStandardWarriorChinGunRightNodeLimits_VA);
-	MEM32(frame + 0xD0u) = ecx;
-	ecx = AimNodeLimits_pitch_max_BITS(PodStandardWarriorChinGunRightNodeLimits_VA);
-	MEM32(frame + 0xD8u) = edx;
-	edx = AimNodeLimits_pitch_speed_BITS(PodStandardWarriorChinGunRightNodeLimits_VA);
+	MEMF(frame + 0xC8u) = AimNodeLimits_heading_min(PodStandardWarriorChinGunRightNodeLimits_VA);
+	pitch_min = AimNodeLimits_pitch_min(PodStandardWarriorChinGunRightNodeLimits_VA);
+	MEMF(frame + 0xD0u) = heading_max;
+	pitch_max = AimNodeLimits_pitch_max(PodStandardWarriorChinGunRightNodeLimits_VA);
+	MEMF(frame + 0xD8u) = heading_speed;
+	pitch_speed = AimNodeLimits_pitch_speed(PodStandardWarriorChinGunRightNodeLimits_VA);
 	MEM32(frame + 0x11Cu) = 0xFAu;
 	MEM32(frame + 0xB8u) = 0u;
-	MEM32(frame + 0xCCu) = eax;
-	MEM32(frame + 0xD4u) = ecx;
-	MEM32(frame + 0xDCu) = edx;
+	MEMF(frame + 0xCCu) = pitch_min;
+	MEMF(frame + 0xD4u) = pitch_max;
+	MEMF(frame + 0xDCu) = pitch_speed;
 	eax = ObjectFindChildIndex(esi, 0x1A2238u);
 	MEM32(frame + 0xB4u) = eax;
 	MEM32(frame + 0xE0u) = 0xFAu;
@@ -60872,22 +60957,23 @@ void FighterPodInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uin
 /* Makes the fighter pod's model, a clone of FighterPodScene, with a shadow on the terrain. */
 void FighterPodCreateSceneObject(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, frame = 0;
 	uint32_t saved_eax = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	eax = vcObjectClone(FighterPodScene);
 	f0 = (double)Entity_position(entity)[1];
-	ecx = Entity_position_BITS(entity)[0];
-	edx = Entity_position_BITS(entity)[2];
+	position = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
 	Entity_model(entity) = eax;
 	MEMF(frame + 4u) = (float)x87_round(f0 - 12.0);
-	MEM32(frame) = ecx;
+	MEMF(frame) = position;
 	f0 = 12.0;
 	saved_eax = eax;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = position_2;
 	eax = LevelTerrainGetObject();
 	ShadowCreateForObject(eax, saved_eax, float_to_bits((float)x87_round(f0 + f0)), 0x435C0000u, frame, 0x42340000u, 0x42870000u);
 	g_esp = g_esp + 0xCu;
@@ -61197,25 +61283,25 @@ uint32_t FighterPod_Startup(void)
 	MissileLauncherData_tube_count(FighterPodMissileLauncherData_VA) = 2u;
 	MissileLauncherData_per_tube(FighterPodMissileLauncherData_VA) = ebp;
 	MissileLauncherData_tube_nodes(FighterPodMissileLauncherData_VA)[0] = edx;
-	MissileLauncherData_volley_spread_BITS(FighterPodMissileLauncherData_VA)[0] = 0x3F800000u;
-	MissileLauncherData_volley_spread_BITS(FighterPodMissileLauncherData_VA)[1] = 0u;
-	MissileLauncherData_volley_spread_BITS(FighterPodMissileLauncherData_VA)[2] = 0u;
-	MissileLauncherData_volley_spread_BITS(FighterPodMissileLauncherData_VA)[3] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(FighterPodMissileLauncherData_VA)[4] = 0u;
-	MissileLauncherData_volley_spread_BITS(FighterPodMissileLauncherData_VA)[5] = 0u;
-	MissileLauncherData_volley_spread_BITS(FighterPodMissileLauncherData_VA)[6] = 0xBEA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(FighterPodMissileLauncherData_VA)[7] = 0u;
-	MissileLauncherData_volley_spread_BITS(FighterPodMissileLauncherData_VA)[8] = 0u;
+	MissileLauncherData_volley_spread(FighterPodMissileLauncherData_VA)[0] = 1.0;
+	MissileLauncherData_volley_spread(FighterPodMissileLauncherData_VA)[1] = 0.0f;
+	MissileLauncherData_volley_spread(FighterPodMissileLauncherData_VA)[2] = 0.0f;
+	MissileLauncherData_volley_spread(FighterPodMissileLauncherData_VA)[3] = 0.33f;
+	MissileLauncherData_volley_spread(FighterPodMissileLauncherData_VA)[4] = 0.0f;
+	MissileLauncherData_volley_spread(FighterPodMissileLauncherData_VA)[5] = 0.0f;
+	MissileLauncherData_volley_spread(FighterPodMissileLauncherData_VA)[6] = -0.33f;
+	MissileLauncherData_volley_spread(FighterPodMissileLauncherData_VA)[7] = 0.0f;
+	MissileLauncherData_volley_spread(FighterPodMissileLauncherData_VA)[8] = 0.0f;
 	MissileLauncherData_tube_nodes(FighterPodMissileLauncherData_VA)[1] = eax;
-	MissileLauncherData_volley_spread_BITS(FighterPodMissileLauncherData_VA)[12] = 0xBF800000u;
-	MissileLauncherData_volley_spread_BITS(FighterPodMissileLauncherData_VA)[13] = 0u;
-	MissileLauncherData_volley_spread_BITS(FighterPodMissileLauncherData_VA)[14] = 0u;
-	MissileLauncherData_volley_spread_BITS(FighterPodMissileLauncherData_VA)[15] = 0xBEA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(FighterPodMissileLauncherData_VA)[16] = 0u;
-	MissileLauncherData_volley_spread_BITS(FighterPodMissileLauncherData_VA)[17] = 0u;
-	MissileLauncherData_volley_spread_BITS(FighterPodMissileLauncherData_VA)[18] = 0x3EA8F5C3u;
-	MissileLauncherData_volley_spread_BITS(FighterPodMissileLauncherData_VA)[19] = 0u;
-	MissileLauncherData_volley_spread_BITS(FighterPodMissileLauncherData_VA)[20] = 0u;
+	MissileLauncherData_volley_spread(FighterPodMissileLauncherData_VA)[12] = -1.0;
+	MissileLauncherData_volley_spread(FighterPodMissileLauncherData_VA)[13] = 0.0f;
+	MissileLauncherData_volley_spread(FighterPodMissileLauncherData_VA)[14] = 0.0f;
+	MissileLauncherData_volley_spread(FighterPodMissileLauncherData_VA)[15] = -0.33f;
+	MissileLauncherData_volley_spread(FighterPodMissileLauncherData_VA)[16] = 0.0f;
+	MissileLauncherData_volley_spread(FighterPodMissileLauncherData_VA)[17] = 0.0f;
+	MissileLauncherData_volley_spread(FighterPodMissileLauncherData_VA)[18] = 0.33f;
+	MissileLauncherData_volley_spread(FighterPodMissileLauncherData_VA)[19] = 0.0f;
+	MissileLauncherData_volley_spread(FighterPodMissileLauncherData_VA)[20] = 0.0f;
 	GameObjectTypeUse(ebp, 0x15u);
 	GameObjectTypeUse(ebp, 8u);
 	GameObjectTypeUse(4u, 0x20u);
@@ -61361,17 +61447,18 @@ void FighterPod_Register(uint32_t family)
    position kept as target_point, state 0. */
 void BuildingTargetInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0;
+	uint32_t eax = 0;
+	float target_point = 0, target_point_2 = 0;
 
 	Entity_spec(entity) = BuildingTargetSpec_VA;
 	EntityInitialize(entity_handle, entity, start);
 	GameObjectEntry_update(entry) = DoNothing_VA;
 	vcSceneObjectChangeFlags(Entity_model(entity), 0x14u, 0u);
-	ecx = Entity_position_BITS(entity)[1];
-	edx = Entity_position_BITS(entity)[2];
-	Entity_target_point_BITS(entity)[0] = Entity_position_BITS(entity)[0];
-	Entity_target_point_BITS(entity)[1] = ecx;
-	Entity_target_point_BITS(entity)[2] = edx;
+	target_point = Entity_position(entity)[1];
+	target_point_2 = Entity_position(entity)[2];
+	Entity_target_point(entity)[0] = Entity_position(entity)[0];
+	Entity_target_point(entity)[1] = target_point;
+	Entity_target_point(entity)[2] = target_point_2;
 	eax = GameObjectEntry_flags(entry) | 1u;
 	GameObjectEntry_next_state(entry) = 0;
 	GameObjectEntry_flags(entry) = eax;
@@ -61763,15 +61850,15 @@ void EntityGetPosition(uint32_t object_handle, uint32_t position)
 			if (!(FLOAT_AT(ecx + 0xB8u) < 0.0001f) || !(FLOAT_AT(ecx + 0xB8u) > -0.0001f) || !(FLOAT_AT(ecx + 0xBCu) < 0.0001f) || !(FLOAT_AT(ecx + 0xBCu) > -0.0001f) || !(FLOAT_AT(ecx + 0xC0u) < 0.0001f) || !(FLOAT_AT(ecx + 0xC0u) > -0.0001f))
 			{
 				vector3 = position;
-				Vector3_x_BITS(vector3) = MEM32(ecx + 0xB8u);
-				Vector3_y_BITS(vector3) = MEM32(ecx + 0xBCu);
-				Vector3_z_BITS(vector3) = MEM32(ecx + 0xC0u);
+				Vector3_x(vector3) = MEMF(ecx + 0xB8u);
+				Vector3_y(vector3) = MEMF(ecx + 0xBCu);
+				Vector3_z(vector3) = MEMF(ecx + 0xC0u);
 				return;
 			}
 			vector3 = position;
-			Vector3_x_BITS(vector3) = MEM32(ecx + 8u);
-			Vector3_y_BITS(vector3) = MEM32(ecx + 0xCu);
-			Vector3_z_BITS(vector3) = MEM32(ecx + 0x10u);
+			Vector3_x(vector3) = MEMF(ecx + 8u);
+			Vector3_y(vector3) = MEMF(ecx + 0xCu);
+			Vector3_z(vector3) = MEMF(ecx + 0x10u);
 			return;
 		case 4:
 			if (esi != GameObjectLastHandle)
@@ -61779,9 +61866,9 @@ void EntityGetPosition(uint32_t object_handle, uint32_t position)
 			else
 				eax = GameObjectLastObject;
 			vector3_2 = position;
-			Vector3_x_BITS(vector3_2) = MEM32(eax);
-			Vector3_y_BITS(vector3_2) = MEM32(eax + 4u);
-			Vector3_z_BITS(vector3_2) = MEM32(eax + 8u);
+			Vector3_x(vector3_2) = MEMF(eax);
+			Vector3_y(vector3_2) = MEMF(eax + 4u);
+			Vector3_z(vector3_2) = MEMF(eax + 8u);
 			return;
 		case 5:
 			if (esi != GameObjectLastHandle)
@@ -61789,9 +61876,9 @@ void EntityGetPosition(uint32_t object_handle, uint32_t position)
 			else
 				eax = GameObjectLastObject;
 			vector3_2 = position;
-			Vector3_x_BITS(vector3_2) = MEM32(eax + 0xCu);
-			Vector3_y_BITS(vector3_2) = MEM32(eax + 0x10u);
-			Vector3_z_BITS(vector3_2) = MEM32(eax + 0x14u);
+			Vector3_x(vector3_2) = MEMF(eax + 0xCu);
+			Vector3_y(vector3_2) = MEMF(eax + 0x10u);
+			Vector3_z(vector3_2) = MEMF(eax + 0x14u);
 			return;
 		}
 		if (esi != GameObjectLastHandle)
@@ -62596,9 +62683,9 @@ void EntitySetMoveDestination(uint32_t ai, uint32_t position)
 			{
 				AIRequestState(eax, entity_ai, 2u);
 				vector3 = position;
-				EntityAI_move_destination_BITS(entity_ai)[0] = Vector3_x_BITS(vector3);
-				EntityAI_move_destination_BITS(entity_ai)[1] = Vector3_y_BITS(vector3);
-				EntityAI_move_destination_BITS(entity_ai)[2] = Vector3_z_BITS(vector3);
+				EntityAI_move_destination(entity_ai)[0] = Vector3_x(vector3);
+				EntityAI_move_destination(entity_ai)[1] = Vector3_y(vector3);
+				EntityAI_move_destination(entity_ai)[2] = Vector3_z(vector3);
 			}
 		}
 	}
@@ -62674,12 +62761,12 @@ void EntityRouteClear(uint32_t route)
 	uint32_t entity_route = 0;
 
 	entity_route = route;
-	EntityRoute_start_BITS(entity_route)[0] = 0u;
-	EntityRoute_start_BITS(entity_route)[1] = 0u;
-	EntityRoute_start_BITS(entity_route)[2] = 0u;
+	EntityRoute_start(entity_route)[0] = 0.0f;
+	EntityRoute_start(entity_route)[1] = 0.0f;
+	EntityRoute_start(entity_route)[2] = 0.0f;
 	x86_rep_stos32(entity_route + 0xCu, 0u, 0x64u);
 	EntityRoute_count(entity_route) = 0;
-	EntityRoute_cost_BITS(entity_route) = 0u;
+	EntityRoute_cost(entity_route) = 0.0f;
 	EntityRoute_found(entity_route) = 0u;
 	EntityRoute_index(entity_route) = 0;
 }
@@ -62692,9 +62779,9 @@ void EntityRouteCopy(uint32_t route, uint32_t source_route)
 
 	entity_route = source_route;
 	entity_route_2 = route;
-	EntityRoute_start_BITS(entity_route_2)[0] = EntityRoute_start_BITS(entity_route)[0];
-	EntityRoute_start_BITS(entity_route_2)[1] = EntityRoute_start_BITS(entity_route)[1];
-	EntityRoute_start_BITS(entity_route_2)[2] = EntityRoute_start_BITS(entity_route)[2];
+	EntityRoute_start(entity_route_2)[0] = EntityRoute_start(entity_route)[0];
+	EntityRoute_start(entity_route_2)[1] = EntityRoute_start(entity_route)[1];
+	EntityRoute_start(entity_route_2)[2] = EntityRoute_start(entity_route)[2];
 	eax = entity_route_2 + 0xCu;
 	esi = entity_route - entity_route_2;
 	edi = 0x64u;
@@ -62706,7 +62793,7 @@ void EntityRouteCopy(uint32_t route, uint32_t source_route)
 		edi = t1 - 1u;
 	} while (t1 != 1u);
 	EntityRoute_count(entity_route_2) = EntityRoute_count(entity_route);
-	EntityRoute_cost_BITS(entity_route_2) = EntityRoute_cost_BITS(entity_route);
+	EntityRoute_cost(entity_route_2) = EntityRoute_cost(entity_route);
 	EntityRoute_found(entity_route_2) = EntityRoute_found(entity_route);
 	EntityRoute_index(entity_route_2) = EntityRoute_index(entity_route);
 }
@@ -63126,9 +63213,9 @@ void AIAttackAssignedTarget(uint32_t ai, uint32_t entity)
    turn rates; true once it is there and no longer turning. */
 uint32_t EntityComputeYawTurn(uint32_t entity, uint32_t yaw, uint32_t target_yaw)
 {
-	uint32_t edx = 0, entity_2 = 0, spec = 0;
-	uint32_t stack_1FFFFC = 0, stack_200000 = 0;
-	float stack = 0, stack_8 = 0, stack_1FFFF8 = 0;
+	uint32_t entity_2 = 0, spec = 0;
+	uint32_t stack_1FFFFC = 0;
+	float stack = 0, stack_8 = 0, stack_1FFFF8 = 0, stack_200000 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, yaw_speed = 0;
 
 	entity_2 = entity;
@@ -63148,11 +63235,10 @@ uint32_t EntityComputeYawTurn(uint32_t entity, uint32_t yaw, uint32_t target_yaw
 			f0 = x87_round(f0 - 3.6e+02);
 		} while (f0 > 1.8e+02);
 	}
-	edx = 0u;
 	if (fabs((double)Entity_yaw_speed(entity_2)) < 0.0001f)
-		Entity_yaw_speed_BITS(entity_2) = edx;
+		Entity_yaw_speed(entity_2) = 0.0f;
 	yaw_speed = (double)Entity_yaw_speed(entity_2);
-	Entity_turn_BITS(entity_2) = edx;
+	Entity_turn(entity_2) = 0.0f;
 	if (yaw_speed == 0.0f)
 	{
 		f1 = fabs(f0);
@@ -63185,20 +63271,20 @@ uint32_t EntityComputeYawTurn(uint32_t entity, uint32_t yaw, uint32_t target_yaw
 		Entity_turn(entity_2) = (float)x87_round(-1.0 * x87_float(stack_1FFFFC));
 		return 0u;
 	}
-	stack_200000 = 0xBF800000u;
+	stack_200000 = -1.0;
 	if (!((double)Entity_yaw_speed(entity_2) < 0.0f))
-		stack_200000 = 0x3F800000u;
+		stack_200000 = 1.0;
 	f2 = fabs((double)Entity_yaw_speed(entity_2));
 	stack = (float)x87_round(x87_round(f2 / f1) * stack);
 	stack_8 = (float)x87_round(1.0 / f2);
-	if (x87_round(fabs(x87_round(x87_round(x87_float(stack_200000) * -1.8e+02) - f0)) * stack_8) < stack)
+	if (x87_round(fabs(x87_round(x87_round(stack_200000 * -1.8e+02) - f0)) * stack_8) < stack)
 	{
-		Entity_turn_BITS(entity_2) = stack_200000;
+		Entity_turn(entity_2) = stack_200000;
 		return 0u;
 	}
-	if (!(x87_round(x87_float(stack_200000) * f0) > 0.0f) || !(x87_round(x87_round(stack_1FFFF8 - 2.0) * stack_8) > stack))
+	if (!(x87_round(stack_200000 * f0) > 0.0f) || !(x87_round(x87_round(stack_1FFFF8 - 2.0) * stack_8) > stack))
 		return 0u;
-	Entity_turn(entity_2) = (float)x87_round(x87_float(stack_200000) * x87_float(stack_1FFFFC));
+	Entity_turn(entity_2) = (float)x87_round(stack_200000 * x87_float(stack_1FFFFC));
 	return 0u;
 }
 
@@ -63286,7 +63372,7 @@ uint32_t EntityComputePitchTurn(uint32_t entity, uint32_t pitch, uint32_t target
    speeds, mass, thrust and brake; true once it is within its radius and at rest. */
 uint32_t EntityComputeForwardDrive(uint32_t entity, uint32_t angular_velocity, uint32_t angle_error, uint32_t turn_amount)
 {
-	uint32_t ecx = 0, entity_2 = 0, mass = 0, spec = 0;
+	uint32_t entity_2 = 0, mass = 0, spec = 0;
 	float stack = 0;
 	double f0 = 0, f1 = 0;
 
@@ -63294,7 +63380,7 @@ uint32_t EntityComputeForwardDrive(uint32_t entity, uint32_t angular_velocity, u
 	spec = Entity_spec(entity_2);
 	if (FLOAT_AT(EntitySpec_radius(spec)) >= fabs(x87_float(angle_error)) && fabs(x87_float(angular_velocity)) < 0.0001f)
 	{
-		Entity_control_forward_BITS(entity_2) = 0u;
+		Entity_control_forward(entity_2) = 0.0f;
 		return 1u;
 	}
 	mass = EntitySpec_mass(spec);
@@ -63309,24 +63395,23 @@ uint32_t EntityComputeForwardDrive(uint32_t entity, uint32_t angular_velocity, u
 		f1 = -x87_round(x87_round(-x87_float(angular_velocity) * FLOAT_AT(mass)) / FLOAT_AT(EntitySpec_brake(spec)));
 	}
 	stack = (float)f1;
-	ecx = 0u;
-	Entity_control_forward_BITS(entity_2) = 0u;
+	Entity_control_forward(entity_2) = 0.0f;
 	if (!(f0 > 0.0f))
 	{
 		if (fabs(x87_float(angular_velocity)) > 0.0f && x87_round(stack + 0.033f) > x87_round(x87_float(angle_error) / x87_float(angular_velocity)))
-			Entity_control_forward_BITS(entity_2) = ecx;
+			Entity_control_forward(entity_2) = 0.0f;
 		return 0u;
 	}
 	if (!(x87_float(angle_error) > 0.0f))
 	{
 		Entity_control_forward(entity_2) = (float)-x87_float(turn_amount);
 		if (fabs(x87_float(angular_velocity)) > 0.0f && x87_round(stack + 0.033f) > x87_round(x87_float(angle_error) / x87_float(angular_velocity)))
-			Entity_control_forward_BITS(entity_2) = ecx;
+			Entity_control_forward(entity_2) = 0.0f;
 		return 0u;
 	}
 	Entity_control_forward_BITS(entity_2) = turn_amount;
 	if (fabs(x87_float(angular_velocity)) > 0.0f && x87_round(stack + 0.033f) > x87_round(x87_float(angle_error) / x87_float(angular_velocity)))
-		Entity_control_forward_BITS(entity_2) = ecx;
+		Entity_control_forward(entity_2) = 0.0f;
 	return 0u;
 }
 
@@ -63530,6 +63615,7 @@ uint32_t EntityLineOfSightCheck(uint32_t steering, uint32_t entity, uint32_t tim
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_time_ms = 0;
+	float position = 0, position_2 = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x54u;
@@ -63540,11 +63626,11 @@ uint32_t EntityLineOfSightCheck(uint32_t steering, uint32_t entity, uint32_t tim
 		g_esp = g_esp + 0x54u;
 		return MoveToPointSteering_los_blocked(steering);
 	}
-	edx = Entity_position_BITS(entity)[1];
+	position = Entity_position(entity)[1];
 	ebp = 0u;
-	MEM32(frame + 0xCu) = Entity_position_BITS(entity)[0];
-	ecx = Entity_position_BITS(entity)[2];
-	MEM32(frame + 0x10u) = edx;
+	MEMF(frame + 0xCu) = Entity_position(entity)[0];
+	position_2 = Entity_position(entity)[2];
+	MEMF(frame + 0x10u) = position;
 	MEM32(frame + 0x28u) = 0u;
 	MEM32(frame + 0x2Cu) = 0u;
 	MEM32(frame + 0x30u) = 0u;
@@ -63556,7 +63642,7 @@ uint32_t EntityLineOfSightCheck(uint32_t steering, uint32_t entity, uint32_t tim
 	MEM32(frame + 0x48u) = 0u;
 	MEM32(frame + 0x4Cu) = 0u;
 	MEM32(frame + 0x50u) = 0u;
-	MEM32(frame + 0x14u) = ecx;
+	MEMF(frame + 0x14u) = position_2;
 	ebx = steering + 0x7Cu;
 	ecx = entity + 8u;
 	eax = frame;
@@ -63737,9 +63823,9 @@ void EntityComputeFlyingAcceleration(uint32_t edx, uint32_t edi, uint32_t matrix
 	ecx = eax;
 	t3 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
 	stack_C = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-	Vector3_z_BITS(vector3_3) = 0u;
-	Vector3_y_BITS(vector3_3) = 0u;
-	Vector3_x_BITS(vector3_3) = 0u;
+	Vector3_z(vector3_3) = 0.0f;
+	Vector3_y(vector3_3) = 0.0f;
+	Vector3_x(vector3_3) = 0.0f;
 	if ((double)Entity_control_forward(edi) != 0.0f || stack_14 != 0.0f)
 	{
 		if (!((double)Entity_control_forward(edi) > 0.0f))
@@ -64004,16 +64090,16 @@ void AngularVelocityIntegrateOrientation(uint32_t eax, uint32_t arg0, uint32_t a
 		MEMF(frame + 0x30u) = (float)f2;
 		if (f2 < -89.0 || (FLOAT_AT(frame + 0x30u) > 89.0 && (double)Entity_control_boost(entity) == 0.0f))
 		{
-			Entity_control_pitch_BITS(entity) = 0u;
+			Entity_control_pitch(entity) = 0.0f;
 			MEM32(edi) = 0u;
 		}
 		if (!(FLOAT_AT(frame + 0x30u) < -89.0))
 		{
 			if (FLOAT_AT(frame + 0x30u) > 89.0)
-				MEM32(frame + 0x30u) = OrientationPitchLimits_BITS(1);
+				MEMF(frame + 0x30u) = OrientationPitchLimits(1);
 		}
 		else
-			MEM32(frame + 0x30u) = OrientationPitchLimits_BITS(0);
+			MEMF(frame + 0x30u) = OrientationPitchLimits(0);
 	}
 	else
 	{
@@ -64257,7 +64343,6 @@ uint32_t EntityMoveFlyingUpdateMotions(uint32_t esi, uint32_t arg1)
 	}
 	eax = MotionListFindFreeSlot(MEM32(esi + 0x194u));
 	motion_list_entry_2 = eax;
-	ebp = 0x3F800000u;
 	if (motion_list_entry_2 == 0u)
 	{
 		eax = MotionListCreateEntry(MEM32(esi + 0x194u), eax);
@@ -64265,7 +64350,7 @@ uint32_t EntityMoveFlyingUpdateMotions(uint32_t esi, uint32_t arg1)
 		MotionListEntry_motion(motion_list_entry_2) = edi;
 		MotionListEntry_second_motion(motion_list_entry_2) = edi;
 		MotionListEntry_flags(motion_list_entry_2) = 0x25u;
-		MotionListEntry_weight_BITS(motion_list_entry_2) = ebp;
+		MotionListEntry_weight(motion_list_entry_2) = 1.0;
 	}
 	if (!(fabs(FLOAT_AT(esi + 0x58u)) > 0.0001f))
 	{
@@ -64273,7 +64358,7 @@ uint32_t EntityMoveFlyingUpdateMotions(uint32_t esi, uint32_t arg1)
 		{
 			eax = ObjectMotionStart(MEM32(esi + 0x194u), edi, edi, 0xFAu, 0x25u, 0u);
 			motion_list_entry_2 = eax;
-			MotionListEntry_speed_BITS(motion_list_entry_2) = ebp;
+			MotionListEntry_speed(motion_list_entry_2) = 1.0;
 			MEM32(motion_list_entry_2 + 0x18u) = 0u;
 		}
 	}
@@ -64307,9 +64392,10 @@ uint32_t EntityMoveFlyingUpdateMotions(uint32_t esi, uint32_t arg1)
    orientation. */
 uint32_t EntityMoveFlying(uint32_t own_handle)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_3 = 0, entity_handle = 0, entity_handle_3 = 0, entity_spec = 0, frame = 0, ignored = 0, ignored_2 = 0, spec = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_3 = 0, entity_handle = 0, entity_handle_3 = 0, entity_spec = 0, frame = 0, ignored = 0, ignored_2 = 0, spec = 0;
 	uint32_t saved_own_handle = 0;
 	float stack_D0 = 0;
+	float roll_angle = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	g_esp = g_esp - 0xC8u;
@@ -64324,15 +64410,15 @@ uint32_t EntityMoveFlying(uint32_t own_handle)
 	else
 		entity_3 = GameObjectLastObject;
 	spec = Entity_spec(entity_3);
-	MEM32(frame + 0x5Cu) = Entity_orientation_BITS(entity_3)[0];
-	MEM32(frame + 0x60u) = Entity_orientation_BITS(entity_3)[3];
-	MEM32(frame + 0x64u) = Entity_orientation_BITS(entity_3)[6];
-	MEM32(frame + 0x68u) = Entity_orientation_BITS(entity_3)[1];
-	MEM32(frame + 0x6Cu) = Entity_orientation_BITS(entity_3)[4];
-	MEM32(frame + 0x70u) = Entity_orientation_BITS(entity_3)[7];
-	MEM32(frame + 0x74u) = Entity_orientation_BITS(entity_3)[2];
-	MEM32(frame + 0x78u) = Entity_orientation_BITS(entity_3)[5];
-	MEM32(frame + 0x7Cu) = Entity_orientation_BITS(entity_3)[8];
+	MEMF(frame + 0x5Cu) = Entity_orientation(entity_3)[0];
+	MEMF(frame + 0x60u) = Entity_orientation(entity_3)[3];
+	MEMF(frame + 0x64u) = Entity_orientation(entity_3)[6];
+	MEMF(frame + 0x68u) = Entity_orientation(entity_3)[1];
+	MEMF(frame + 0x6Cu) = Entity_orientation(entity_3)[4];
+	MEMF(frame + 0x70u) = Entity_orientation(entity_3)[7];
+	MEMF(frame + 0x74u) = Entity_orientation(entity_3)[2];
+	MEMF(frame + 0x78u) = Entity_orientation(entity_3)[5];
+	MEMF(frame + 0x7Cu) = Entity_orientation(entity_3)[8];
 	Entity_last_motion_flags(entity_3) = Entity_motion_flags(entity_3);
 	Entity_motion_flags(entity_3) = 0u;
 	MEMF(frame + 0x34u) = (float)FLOAT_AT(EntitySpec_mass(spec));
@@ -64373,26 +64459,26 @@ uint32_t EntityMoveFlying(uint32_t own_handle)
 	AngularVelocityIntegrateOrientation(entity_3, entity_handle_3, spec, frame + 0x5Cu, frame + 0x50u, MEM32(frame + 0x34u), frame + 0x80u, frame + 0xA4u, frame + 0x28u, frame + 0xCu);
 	EntityFlyingCollideWithScene(entity_handle_3, entity_3, spec, frame + 0x10u, frame + 0x1Cu);
 	f0 = FLOAT_AT(frame + 0xCu);
-	Entity_position_BITS(entity_3)[0] = MEM32(frame + 0x10u);
-	Entity_position_BITS(entity_3)[1] = MEM32(frame + 0x14u);
-	Entity_position_BITS(entity_3)[2] = MEM32(frame + 0x18u);
-	Entity_orientation_BITS(entity_3)[0] = MEM32(frame + 0x80u);
-	Entity_orientation_BITS(entity_3)[1] = MEM32(frame + 0x84u);
-	Entity_orientation_BITS(entity_3)[2] = MEM32(frame + 0x88u);
-	Entity_orientation_BITS(entity_3)[3] = MEM32(frame + 0x8Cu);
-	Entity_orientation_BITS(entity_3)[4] = MEM32(frame + 0x90u);
-	Entity_orientation_BITS(entity_3)[5] = MEM32(frame + 0x94u);
-	Entity_orientation_BITS(entity_3)[6] = MEM32(frame + 0x98u);
-	Entity_orientation_BITS(entity_3)[7] = MEM32(frame + 0x9Cu);
-	Entity_orientation_BITS(entity_3)[8] = MEM32(frame + 0xA0u);
-	Entity_velocity_BITS(entity_3)[0] = MEM32(frame + 0x1Cu);
-	Entity_velocity_BITS(entity_3)[1] = MEM32(frame + 0x20u);
-	Entity_velocity_BITS(entity_3)[2] = MEM32(frame + 0x24u);
-	Entity_pitch_speed_BITS(entity_3) = MEM32(frame + 0x28u);
-	edx = MEM32(frame + 0xCu);
-	Entity_yaw_speed_BITS(entity_3) = MEM32(frame + 0x2Cu);
-	Entity_roll_speed_BITS(entity_3) = MEM32(frame + 0x30u);
-	Entity_roll_angle_BITS(entity_3) = edx;
+	Entity_position(entity_3)[0] = MEMF(frame + 0x10u);
+	Entity_position(entity_3)[1] = MEMF(frame + 0x14u);
+	Entity_position(entity_3)[2] = MEMF(frame + 0x18u);
+	Entity_orientation(entity_3)[0] = MEMF(frame + 0x80u);
+	Entity_orientation(entity_3)[1] = MEMF(frame + 0x84u);
+	Entity_orientation(entity_3)[2] = MEMF(frame + 0x88u);
+	Entity_orientation(entity_3)[3] = MEMF(frame + 0x8Cu);
+	Entity_orientation(entity_3)[4] = MEMF(frame + 0x90u);
+	Entity_orientation(entity_3)[5] = MEMF(frame + 0x94u);
+	Entity_orientation(entity_3)[6] = MEMF(frame + 0x98u);
+	Entity_orientation(entity_3)[7] = MEMF(frame + 0x9Cu);
+	Entity_orientation(entity_3)[8] = MEMF(frame + 0xA0u);
+	Entity_velocity(entity_3)[0] = MEMF(frame + 0x1Cu);
+	Entity_velocity(entity_3)[1] = MEMF(frame + 0x20u);
+	Entity_velocity(entity_3)[2] = MEMF(frame + 0x24u);
+	Entity_pitch_speed(entity_3) = MEMF(frame + 0x28u);
+	roll_angle = MEMF(frame + 0xCu);
+	Entity_yaw_speed(entity_3) = MEMF(frame + 0x2Cu);
+	Entity_roll_speed(entity_3) = MEMF(frame + 0x30u);
+	Entity_roll_angle(entity_3) = roll_angle;
 	MatrixRotateZ(frame + 0x80u, float_to_bits((float)x87_round(f0 * 0.017453292f)));
 	eax = SceneObjectSetTransform(Entity_model(entity_3), frame + 0x80u, frame + 0x10u);
 	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(entity_3));
@@ -64431,9 +64517,9 @@ void VeritechComputeFighterAcceleration(uint32_t eax, uint32_t edi, uint32_t mat
 	ecx = eax_2;
 	t3 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
 	stack_C = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-	Vector3_z_BITS(vector3) = 0u;
-	Vector3_y_BITS(vector3) = 0u;
-	Vector3_x_BITS(vector3) = 0u;
+	Vector3_z(vector3) = 0.0f;
+	Vector3_y(vector3) = 0.0f;
+	Vector3_x(vector3) = 0.0f;
 	if ((double)Entity_control_forward(edi) != 0.0f || stack_14 != 0.0f)
 	{
 		if (!((double)Entity_control_forward(edi) > 0.0f))
@@ -64697,16 +64783,16 @@ void VeritechIntegrateOrientation(uint32_t eax, uint32_t arg0, uint32_t arg1, ui
 		MEMF(frame + 0x30u) = (float)f2;
 		if (f2 < -89.0 || (FLOAT_AT(frame + 0x30u) > 89.0 && (double)Entity_control_boost(entity) == 0.0f))
 		{
-			Entity_control_pitch_BITS(entity) = 0u;
+			Entity_control_pitch(entity) = 0.0f;
 			MEM32(edi) = 0u;
 		}
 		if (!(FLOAT_AT(frame + 0x30u) < -89.0))
 		{
 			if (FLOAT_AT(frame + 0x30u) > 89.0)
-				MEM32(frame + 0x30u) = SceneObjectPitchLimits_BITS(1);
+				MEMF(frame + 0x30u) = SceneObjectPitchLimits(1);
 		}
 		else
-			MEM32(frame + 0x30u) = SceneObjectPitchLimits_BITS(0);
+			MEMF(frame + 0x30u) = SceneObjectPitchLimits(0);
 	}
 	else
 	{
@@ -64859,7 +64945,7 @@ uint32_t VeritechMoveFighterUpdateMotions(uint32_t eax, uint32_t edi)
 		{
 			eax_2 = ObjectMotionStart(MEM32(edi + 0x194u), eax_2, eax_2, 0xFAu, 0x25u, 0u);
 			motion_list_entry_2 = eax_2;
-			MotionListEntry_speed_BITS(motion_list_entry_2) = 0x3F800000u;
+			MotionListEntry_speed(motion_list_entry_2) = 1.0;
 			MEM32(motion_list_entry_2 + 0x18u) = 0u;
 		}
 	}
@@ -64871,7 +64957,7 @@ uint32_t VeritechMoveFighterUpdateMotions(uint32_t eax, uint32_t edi)
 		MotionListEntry_motion(motion_list_entry_2) = eax_2;
 		MotionListEntry_second_motion(motion_list_entry_2) = eax_2;
 		MotionListEntry_flags(motion_list_entry_2) = 0x25u;
-		MotionListEntry_weight_BITS(motion_list_entry_2) = 0x3F800000u;
+		MotionListEntry_weight(motion_list_entry_2) = 1.0;
 	}
 	if (!(FLOAT_AT(motion_list_entry_2 + 0x18u) < 0.0f))
 	{
@@ -64898,9 +64984,10 @@ uint32_t VeritechMoveFighterUpdateMotions(uint32_t eax, uint32_t edi)
    then runs VeritechMoveFighterUpdateMotions. */
 uint32_t VeritechMoveFighter(uint32_t own_handle)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, entity = 0, entity_3 = 0, entity_handle = 0, entity_spec = 0, frame = 0, ignored = 0, ignored_2 = 0, spec = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, entity_handle = 0, entity_spec = 0, frame = 0, ignored = 0, ignored_2 = 0, spec = 0;
 	uint32_t saved_ebx = 0, saved_own_handle = 0;
 	float stack_D0 = 0;
+	float roll_angle = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	g_esp = g_esp - 0xC8u;
@@ -64915,15 +65002,15 @@ uint32_t VeritechMoveFighter(uint32_t own_handle)
 	else
 		entity_3 = GameObjectLastObject;
 	spec = Entity_spec(entity_3);
-	MEM32(frame + 0x5Cu) = Entity_orientation_BITS(entity_3)[0];
-	MEM32(frame + 0x60u) = Entity_orientation_BITS(entity_3)[3];
-	MEM32(frame + 0x64u) = Entity_orientation_BITS(entity_3)[6];
-	MEM32(frame + 0x68u) = Entity_orientation_BITS(entity_3)[1];
-	MEM32(frame + 0x6Cu) = Entity_orientation_BITS(entity_3)[4];
-	MEM32(frame + 0x70u) = Entity_orientation_BITS(entity_3)[7];
-	MEM32(frame + 0x74u) = Entity_orientation_BITS(entity_3)[2];
-	MEM32(frame + 0x78u) = Entity_orientation_BITS(entity_3)[5];
-	MEM32(frame + 0x7Cu) = Entity_orientation_BITS(entity_3)[8];
+	MEMF(frame + 0x5Cu) = Entity_orientation(entity_3)[0];
+	MEMF(frame + 0x60u) = Entity_orientation(entity_3)[3];
+	MEMF(frame + 0x64u) = Entity_orientation(entity_3)[6];
+	MEMF(frame + 0x68u) = Entity_orientation(entity_3)[1];
+	MEMF(frame + 0x6Cu) = Entity_orientation(entity_3)[4];
+	MEMF(frame + 0x70u) = Entity_orientation(entity_3)[7];
+	MEMF(frame + 0x74u) = Entity_orientation(entity_3)[2];
+	MEMF(frame + 0x78u) = Entity_orientation(entity_3)[5];
+	MEMF(frame + 0x7Cu) = Entity_orientation(entity_3)[8];
 	Entity_last_motion_flags(entity_3) = Entity_motion_flags(entity_3);
 	Entity_motion_flags(entity_3) = 0u;
 	MEMF(frame + 0x34u) = (float)FLOAT_AT(EntitySpec_mass(spec));
@@ -64965,26 +65052,26 @@ uint32_t VeritechMoveFighter(uint32_t own_handle)
 	VeritechIntegrateOrientation(entity_3, entity_handle, spec, frame + 0x5Cu, frame + 0x50u, MEM32(frame + 0x34u), frame + 0x80u, frame + 0xA4u, frame + 0x28u, frame + 0xCu);
 	EntityCollideAlongMove(entity_handle, entity_3, spec, frame + 0x10u, frame + 0x1Cu);
 	f0 = x87_round(FLOAT_AT(frame + 0xCu) * 0.017453292f);
-	Entity_position_BITS(entity_3)[0] = MEM32(frame + 0x10u);
-	Entity_position_BITS(entity_3)[1] = MEM32(frame + 0x14u);
-	Entity_position_BITS(entity_3)[2] = MEM32(frame + 0x18u);
-	Entity_orientation_BITS(entity_3)[0] = MEM32(frame + 0x80u);
-	Entity_orientation_BITS(entity_3)[1] = MEM32(frame + 0x84u);
-	Entity_orientation_BITS(entity_3)[2] = MEM32(frame + 0x88u);
-	Entity_orientation_BITS(entity_3)[3] = MEM32(frame + 0x8Cu);
-	Entity_orientation_BITS(entity_3)[4] = MEM32(frame + 0x90u);
-	Entity_orientation_BITS(entity_3)[5] = MEM32(frame + 0x94u);
-	Entity_orientation_BITS(entity_3)[6] = MEM32(frame + 0x98u);
-	Entity_orientation_BITS(entity_3)[7] = MEM32(frame + 0x9Cu);
-	Entity_orientation_BITS(entity_3)[8] = MEM32(frame + 0xA0u);
-	Entity_velocity_BITS(entity_3)[0] = MEM32(frame + 0x1Cu);
-	Entity_velocity_BITS(entity_3)[1] = MEM32(frame + 0x20u);
-	Entity_velocity_BITS(entity_3)[2] = MEM32(frame + 0x24u);
-	Entity_pitch_speed_BITS(entity_3) = MEM32(frame + 0x28u);
-	edx = MEM32(frame + 0xCu);
-	Entity_yaw_speed_BITS(entity_3) = MEM32(frame + 0x2Cu);
-	Entity_roll_speed_BITS(entity_3) = MEM32(frame + 0x30u);
-	Entity_roll_angle_BITS(entity_3) = edx;
+	Entity_position(entity_3)[0] = MEMF(frame + 0x10u);
+	Entity_position(entity_3)[1] = MEMF(frame + 0x14u);
+	Entity_position(entity_3)[2] = MEMF(frame + 0x18u);
+	Entity_orientation(entity_3)[0] = MEMF(frame + 0x80u);
+	Entity_orientation(entity_3)[1] = MEMF(frame + 0x84u);
+	Entity_orientation(entity_3)[2] = MEMF(frame + 0x88u);
+	Entity_orientation(entity_3)[3] = MEMF(frame + 0x8Cu);
+	Entity_orientation(entity_3)[4] = MEMF(frame + 0x90u);
+	Entity_orientation(entity_3)[5] = MEMF(frame + 0x94u);
+	Entity_orientation(entity_3)[6] = MEMF(frame + 0x98u);
+	Entity_orientation(entity_3)[7] = MEMF(frame + 0x9Cu);
+	Entity_orientation(entity_3)[8] = MEMF(frame + 0xA0u);
+	Entity_velocity(entity_3)[0] = MEMF(frame + 0x1Cu);
+	Entity_velocity(entity_3)[1] = MEMF(frame + 0x20u);
+	Entity_velocity(entity_3)[2] = MEMF(frame + 0x24u);
+	Entity_pitch_speed(entity_3) = MEMF(frame + 0x28u);
+	roll_angle = MEMF(frame + 0xCu);
+	Entity_yaw_speed(entity_3) = MEMF(frame + 0x2Cu);
+	Entity_roll_speed(entity_3) = MEMF(frame + 0x30u);
+	Entity_roll_angle(entity_3) = roll_angle;
 	MatrixRotateZ(frame + 0x80u, float_to_bits((float)f0));
 	eax = SceneObjectSetTransform(Entity_model(entity_3), frame + 0x80u, frame + 0x10u);
 	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(entity_3));
@@ -65008,8 +65095,8 @@ void VehicleControlForce(uint32_t eax, uint32_t edx, uint32_t arg1, uint32_t arg
 {
 	uint16_t eax_3 = 0;
 	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, frame = 0;
-	uint32_t saved_ecx = 0, stack_20 = 0, stack_1FFFFC = 0;
-	float stack = 0, stack_18 = 0, stack_1C = 0, stack_24 = 0;
+	uint32_t saved_ecx = 0, stack_20 = 0;
+	float stack = 0, stack_18 = 0, stack_1C = 0, stack_24 = 0, stack_1FFFFC = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -65195,12 +65282,12 @@ void VehicleControlForce(uint32_t eax, uint32_t edx, uint32_t arg1, uint32_t arg
 	}
 	if ((MEM8(edx + 0x88u) & 1u) == 0u && FLOAT_AT(edx + 0x2Cu) == 0.0f)
 	{
-		stack_1FFFFC = AccelerationDamping_BITS;
+		stack_1FFFFC = AccelerationDamping;
 		ebx = arg2;
 		eax_2 = arg2;
-		f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFFC));
-		t5 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1FFFFC));
-		MEMF(eax_2) = (float)x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFFC));
+		f1 = x87_round(FLOAT_AT(ebx + 4u) * stack_1FFFFC);
+		t5 = x87_round(FLOAT_AT(ebx + 8u) * stack_1FFFFC);
+		MEMF(eax_2) = (float)x87_round(FLOAT_AT(ebx) * stack_1FFFFC);
 		MEMF(eax_2 + 4u) = (float)f1;
 		MEMF(eax_2 + 8u) = (float)t5;
 	}
@@ -65214,7 +65301,7 @@ void VehicleControlForce(uint32_t eax, uint32_t edx, uint32_t arg1, uint32_t arg
 		}
 		f0 = x87_round(FLOAT_AT(MEM32(esi + 0x70u)) * FLOAT_AT(edx + 0x28u));
 		edx_2 = MEM32(edx);
-		stack_1FFFFC = float_to_bits((float)f0);
+		stack_1FFFFC = (float)f0;
 		f0 = x87_round(FLOAT_AT(MEM32(edx_2 + 0x74u)) * FLOAT_AT(MEM32(edx_2 + 0x50u)));
 		MEM32(frame + 4u) = 0u;
 		MEMF(frame) = (float)x87_round(stack_18 / f0);
@@ -65230,21 +65317,21 @@ void VehicleControlForce(uint32_t eax, uint32_t edx, uint32_t arg1, uint32_t arg
 			f0 = 0.0f;
 		eax_2 = MEM32(esi + 0x2Cu);
 		esi = MEM32(esi + 0x40u);
-		stack_1FFFFC = float_to_bits((float)x87_round(x87_round(x87_round(x87_round(f0 * x87_float(stack_1FFFFC)) - stack) * FLOAT_AT(eax_2)) * 30.30303f));
+		stack_1FFFFC = (float)x87_round(x87_round(x87_round(x87_round(f0 * stack_1FFFFC) - stack) * FLOAT_AT(eax_2)) * 30.30303f);
 		f0 = -FLOAT_AT(esi);
-		if (!(x87_float(stack_1FFFFC) < f0))
+		if (!(stack_1FFFFC < f0))
 		{
-			if (x87_float(stack_1FFFFC) > FLOAT_AT(esi))
-				stack_1FFFFC = MEM32(esi);
+			if (stack_1FFFFC > FLOAT_AT(esi))
+				stack_1FFFFC = MEMF(esi);
 		}
 		else
-			stack_1FFFFC = float_to_bits((float)f0);
+			stack_1FFFFC = (float)f0;
 		ebx = ebp;
 		ecx = arg2;
 		eax_2 = arg2;
-		t6 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFFC)) + FLOAT_AT(ecx));
-		t7 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFFC)) + FLOAT_AT(ecx + 4u));
-		MEMF(eax_2 + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1FFFFC)) + FLOAT_AT(ecx + 8u));
+		t6 = x87_round(x87_round(FLOAT_AT(ebx) * stack_1FFFFC) + FLOAT_AT(ecx));
+		t7 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * stack_1FFFFC) + FLOAT_AT(ecx + 4u));
+		MEMF(eax_2 + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * stack_1FFFFC) + FLOAT_AT(ecx + 8u));
 		MEMF(eax_2) = (float)t6;
 		MEMF(eax_2 + 4u) = (float)t7;
 		g_esp = g_esp + 0xCu;
@@ -65256,7 +65343,7 @@ void VehicleControlForce(uint32_t eax, uint32_t edx, uint32_t arg1, uint32_t arg
 		return;
 	}
 	ecx = MEM32(edx);
-	stack_1FFFFC = float_to_bits((float)x87_round(FLOAT_AT(MEM32(esi + 0x70u)) * FLOAT_AT(edx + 0x28u)));
+	stack_1FFFFC = (float)x87_round(FLOAT_AT(MEM32(esi + 0x70u)) * FLOAT_AT(edx + 0x28u));
 	f0 = x87_round(FLOAT_AT(MEM32(ecx + 0x74u)) * FLOAT_AT(MEM32(ecx + 0x50u)));
 	MEM32(frame + 4u) = 0u;
 	MEMF(frame) = (float)x87_round(stack_18 / f0);
@@ -65269,91 +65356,91 @@ void VehicleControlForce(uint32_t eax, uint32_t edx, uint32_t arg1, uint32_t arg
 	f0 = x87_round(1.0 - (float)x87_round(sqrt(x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx)))))));
 	if (0.0f > f0)
 		f0 = 0.0f;
-	stack_1FFFFC = float_to_bits((float)x87_round(x87_round(x87_round(x87_round(f0 * x87_float(stack_1FFFFC)) - stack) * FLOAT_AT(MEM32(esi + 0x2Cu))) * 30.30303f));
+	stack_1FFFFC = (float)x87_round(x87_round(x87_round(x87_round(f0 * stack_1FFFFC) - stack) * FLOAT_AT(MEM32(esi + 0x2Cu))) * 30.30303f);
 	eax_3 = (uint16_t)x87_status(FLOAT_AT(edx + 0x2Cu), 0.0f, 0u);
-	if (!(x87_round(stack * x87_float(stack_1FFFFC)) >= 0.0f))
+	if (!(x87_round((double)stack * stack_1FFFFC) >= 0.0f))
 	{
 		if (((eax_3 >> 8) & 0x41u) != 0u)
 		{
 			esi = MEM32(esi + 0x44u);
 			f0 = -FLOAT_AT(esi);
-			if (x87_float(stack_1FFFFC) < f0)
-				stack_1FFFFC = float_to_bits((float)f0);
-			else if (x87_float(stack_1FFFFC) > FLOAT_AT(esi))
-				stack_1FFFFC = MEM32(esi);
+			if (stack_1FFFFC < f0)
+				stack_1FFFFC = (float)f0;
+			else if (stack_1FFFFC > FLOAT_AT(esi))
+				stack_1FFFFC = MEMF(esi);
 		}
 		else
 		{
 			f0 = x87_round(FLOAT_AT(MEM32(esi + 0x54u)) * FLOAT_AT(MEM32(esi + 0x44u)));
 			stack_24 = (float)f0;
 			f0 = -f0;
-			if (x87_float(stack_1FFFFC) < f0)
+			if (stack_1FFFFC < f0)
 			{
-				stack_1FFFFC = float_to_bits((float)f0);
+				stack_1FFFFC = (float)f0;
 				ebx = ebp;
 				ecx = arg2;
 				eax_2 = arg2;
-				t8 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFFC)) + FLOAT_AT(ecx));
-				t9 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFFC)) + FLOAT_AT(ecx + 4u));
-				MEMF(eax_2 + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1FFFFC)) + FLOAT_AT(ecx + 8u));
+				t8 = x87_round(x87_round(FLOAT_AT(ebx) * stack_1FFFFC) + FLOAT_AT(ecx));
+				t9 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * stack_1FFFFC) + FLOAT_AT(ecx + 4u));
+				MEMF(eax_2 + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * stack_1FFFFC) + FLOAT_AT(ecx + 8u));
 				MEMF(eax_2) = (float)t8;
 				MEMF(eax_2 + 4u) = (float)t9;
 				g_esp = g_esp + 0xCu;
 				return;
 			}
-			if (x87_float(stack_1FFFFC) > stack_24)
-				stack_1FFFFC = float_to_bits(stack_24);
+			if (stack_1FFFFC > stack_24)
+				stack_1FFFFC = stack_24;
 		}
 	}
 	else if (((eax_3 >> 8) & 0x41u) != 0u)
 	{
 		esi = MEM32(esi + 0x40u);
 		f0 = -FLOAT_AT(esi);
-		if (x87_float(stack_1FFFFC) < f0)
+		if (stack_1FFFFC < f0)
 		{
-			stack_1FFFFC = float_to_bits((float)f0);
+			stack_1FFFFC = (float)f0;
 			ebx = ebp;
 			ecx = arg2;
 			eax_2 = arg2;
-			t8 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFFC)) + FLOAT_AT(ecx));
-			t9 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFFC)) + FLOAT_AT(ecx + 4u));
-			MEMF(eax_2 + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1FFFFC)) + FLOAT_AT(ecx + 8u));
+			t8 = x87_round(x87_round(FLOAT_AT(ebx) * stack_1FFFFC) + FLOAT_AT(ecx));
+			t9 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * stack_1FFFFC) + FLOAT_AT(ecx + 4u));
+			MEMF(eax_2 + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * stack_1FFFFC) + FLOAT_AT(ecx + 8u));
 			MEMF(eax_2) = (float)t8;
 			MEMF(eax_2 + 4u) = (float)t9;
 			g_esp = g_esp + 0xCu;
 			return;
 		}
-		if (x87_float(stack_1FFFFC) > FLOAT_AT(esi))
-			stack_1FFFFC = MEM32(esi);
+		if (stack_1FFFFC > FLOAT_AT(esi))
+			stack_1FFFFC = MEMF(esi);
 	}
 	else
 	{
 		f0 = x87_round(FLOAT_AT(MEM32(esi + 0x54u)) * FLOAT_AT(MEM32(esi + 0x40u)));
 		stack_24 = (float)f0;
 		f0 = -f0;
-		if (x87_float(stack_1FFFFC) < f0)
+		if (stack_1FFFFC < f0)
 		{
-			stack_1FFFFC = float_to_bits((float)f0);
+			stack_1FFFFC = (float)f0;
 			ebx = ebp;
 			ecx = arg2;
 			eax_2 = arg2;
-			t8 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFFC)) + FLOAT_AT(ecx));
-			t9 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFFC)) + FLOAT_AT(ecx + 4u));
-			MEMF(eax_2 + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1FFFFC)) + FLOAT_AT(ecx + 8u));
+			t8 = x87_round(x87_round(FLOAT_AT(ebx) * stack_1FFFFC) + FLOAT_AT(ecx));
+			t9 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * stack_1FFFFC) + FLOAT_AT(ecx + 4u));
+			MEMF(eax_2 + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * stack_1FFFFC) + FLOAT_AT(ecx + 8u));
 			MEMF(eax_2) = (float)t8;
 			MEMF(eax_2 + 4u) = (float)t9;
 			g_esp = g_esp + 0xCu;
 			return;
 		}
-		if (x87_float(stack_1FFFFC) > stack_24)
-			stack_1FFFFC = float_to_bits(stack_24);
+		if (stack_1FFFFC > stack_24)
+			stack_1FFFFC = stack_24;
 	}
 	ebx = ebp;
 	ecx = arg2;
 	eax_2 = arg2;
-	t8 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFFC)) + FLOAT_AT(ecx));
-	t9 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFFC)) + FLOAT_AT(ecx + 4u));
-	MEMF(eax_2 + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1FFFFC)) + FLOAT_AT(ecx + 8u));
+	t8 = x87_round(x87_round(FLOAT_AT(ebx) * stack_1FFFFC) + FLOAT_AT(ecx));
+	t9 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * stack_1FFFFC) + FLOAT_AT(ecx + 4u));
+	MEMF(eax_2 + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * stack_1FFFFC) + FLOAT_AT(ecx + 8u));
 	MEMF(eax_2) = (float)t8;
 	MEMF(eax_2 + 4u) = (float)t9;
 	g_esp = g_esp + 0xCu;
@@ -65365,6 +65452,7 @@ uint32_t EntityMoveVehicle(uint32_t entity_handle)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, entity_spec = 0, frame = 0, ignored = 0, ignored_2 = 0, spec = 0, vehicle = 0, vehicle_3 = 0, vehicle_handle = 0;
 	uint32_t stack_E0 = 0;
+	float roll_angle = 0, scene_transform_down_vector = 0, scene_transform_down_vector_2 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
 	g_esp = g_esp - 0xDCu;
@@ -65378,15 +65466,15 @@ uint32_t EntityMoveVehicle(uint32_t entity_handle)
 	else
 		vehicle_3 = GameObjectLastObject;
 	spec = Entity_spec(vehicle_3);
-	MEM32(frame + 0x70u) = Entity_orientation_BITS(vehicle_3)[0];
-	MEM32(frame + 0x74u) = Entity_orientation_BITS(vehicle_3)[3];
-	MEM32(frame + 0x78u) = Entity_orientation_BITS(vehicle_3)[6];
-	MEM32(frame + 0x7Cu) = Entity_orientation_BITS(vehicle_3)[1];
-	MEM32(frame + 0x80u) = Entity_orientation_BITS(vehicle_3)[4];
-	MEM32(frame + 0x84u) = Entity_orientation_BITS(vehicle_3)[7];
-	MEM32(frame + 0x88u) = Entity_orientation_BITS(vehicle_3)[2];
-	MEM32(frame + 0x8Cu) = Entity_orientation_BITS(vehicle_3)[5];
-	MEM32(frame + 0x90u) = Entity_orientation_BITS(vehicle_3)[8];
+	MEMF(frame + 0x70u) = Entity_orientation(vehicle_3)[0];
+	MEMF(frame + 0x74u) = Entity_orientation(vehicle_3)[3];
+	MEMF(frame + 0x78u) = Entity_orientation(vehicle_3)[6];
+	MEMF(frame + 0x7Cu) = Entity_orientation(vehicle_3)[1];
+	MEMF(frame + 0x80u) = Entity_orientation(vehicle_3)[4];
+	MEMF(frame + 0x84u) = Entity_orientation(vehicle_3)[7];
+	MEMF(frame + 0x88u) = Entity_orientation(vehicle_3)[2];
+	MEMF(frame + 0x8Cu) = Entity_orientation(vehicle_3)[5];
+	MEMF(frame + 0x90u) = Entity_orientation(vehicle_3)[8];
 	Entity_last_motion_flags(vehicle_3) = Entity_motion_flags(vehicle_3);
 	Entity_motion_flags(vehicle_3) = 0u;
 	MEMF(frame + 0x48u) = (float)FLOAT_AT(EntitySpec_mass(spec));
@@ -65394,11 +65482,11 @@ uint32_t EntityMoveVehicle(uint32_t entity_handle)
 	VehicleControlForce(spec, vehicle_3, frame + 0x70u, frame + 0x58u);
 	EntityComputeVehicleTurnAcceleration(frame + 0x4Cu, vehicle_3, spec, vehicle_handle, MEM32(frame + 0x48u));
 	Vector3ResolveAxisLimits(vehicle_3, spec, frame + 0x70u, frame + 0x64u);
-	eax = SceneTransformDownVector_BITS(1);
-	ecx = SceneTransformDownVector_BITS(2);
-	MEM32(frame + 0x30u) = SceneTransformDownVector_BITS(0);
-	MEM32(frame + 0x34u) = eax;
-	MEM32(frame + 0x38u) = ecx;
+	scene_transform_down_vector = SceneTransformDownVector(1);
+	scene_transform_down_vector_2 = SceneTransformDownVector(2);
+	MEMF(frame + 0x30u) = SceneTransformDownVector(0);
+	MEMF(frame + 0x34u) = scene_transform_down_vector;
+	MEMF(frame + 0x38u) = scene_transform_down_vector_2;
 	MEM32(frame + 0x24u) = frame + 0x18u;
 	ebx = frame + 0x58u;
 	ecx = frame + 0x64u;
@@ -65442,9 +65530,9 @@ uint32_t EntityMoveVehicle(uint32_t entity_handle)
 		f0 = Vector3NormalizeReturnLength(frame + 0x30u, frame);
 		if (f0 < 6.0 && FLOAT_AT(frame + 0x34u) > -0.766f)
 		{
-			MEM32(frame + 0xCu) = Entity_position_BITS(vehicle_3)[0];
-			MEM32(frame + 0x10u) = Entity_position_BITS(vehicle_3)[1];
-			MEM32(frame + 0x14u) = Entity_position_BITS(vehicle_3)[2];
+			MEMF(frame + 0xCu) = Entity_position(vehicle_3)[0];
+			MEMF(frame + 0x10u) = Entity_position(vehicle_3)[1];
+			MEMF(frame + 0x14u) = Entity_position(vehicle_3)[2];
 			MEM32(frame) = 0u;
 			MEM32(frame + 4u) = 0u;
 			MEM32(frame + 8u) = 0u;
@@ -65452,26 +65540,26 @@ uint32_t EntityMoveVehicle(uint32_t entity_handle)
 		}
 	}
 	f0_2 = FLOAT_AT(frame + 0x28u);
-	Entity_position_BITS(vehicle_3)[0] = MEM32(frame + 0xCu);
-	Entity_position_BITS(vehicle_3)[1] = MEM32(frame + 0x10u);
-	Entity_position_BITS(vehicle_3)[2] = MEM32(frame + 0x14u);
-	Entity_orientation_BITS(vehicle_3)[0] = MEM32(frame + 0x94u);
-	Entity_orientation_BITS(vehicle_3)[1] = MEM32(frame + 0x98u);
-	Entity_orientation_BITS(vehicle_3)[2] = MEM32(frame + 0x9Cu);
-	Entity_orientation_BITS(vehicle_3)[3] = MEM32(frame + 0xA0u);
-	Entity_orientation_BITS(vehicle_3)[4] = MEM32(frame + 0xA4u);
-	Entity_orientation_BITS(vehicle_3)[5] = MEM32(frame + 0xA8u);
-	Entity_orientation_BITS(vehicle_3)[6] = MEM32(frame + 0xACu);
-	Entity_orientation_BITS(vehicle_3)[7] = MEM32(frame + 0xB0u);
-	Entity_orientation_BITS(vehicle_3)[8] = MEM32(frame + 0xB4u);
-	Entity_velocity_BITS(vehicle_3)[0] = MEM32(frame);
-	Entity_velocity_BITS(vehicle_3)[1] = MEM32(frame + 4u);
-	Entity_velocity_BITS(vehicle_3)[2] = MEM32(frame + 8u);
-	Entity_pitch_speed_BITS(vehicle_3) = MEM32(frame + 0x3Cu);
-	eax = MEM32(frame + 0x28u);
-	Entity_yaw_speed_BITS(vehicle_3) = MEM32(frame + 0x40u);
-	Entity_roll_speed_BITS(vehicle_3) = MEM32(frame + 0x44u);
-	Entity_roll_angle_BITS(vehicle_3) = eax;
+	Entity_position(vehicle_3)[0] = MEMF(frame + 0xCu);
+	Entity_position(vehicle_3)[1] = MEMF(frame + 0x10u);
+	Entity_position(vehicle_3)[2] = MEMF(frame + 0x14u);
+	Entity_orientation(vehicle_3)[0] = MEMF(frame + 0x94u);
+	Entity_orientation(vehicle_3)[1] = MEMF(frame + 0x98u);
+	Entity_orientation(vehicle_3)[2] = MEMF(frame + 0x9Cu);
+	Entity_orientation(vehicle_3)[3] = MEMF(frame + 0xA0u);
+	Entity_orientation(vehicle_3)[4] = MEMF(frame + 0xA4u);
+	Entity_orientation(vehicle_3)[5] = MEMF(frame + 0xA8u);
+	Entity_orientation(vehicle_3)[6] = MEMF(frame + 0xACu);
+	Entity_orientation(vehicle_3)[7] = MEMF(frame + 0xB0u);
+	Entity_orientation(vehicle_3)[8] = MEMF(frame + 0xB4u);
+	Entity_velocity(vehicle_3)[0] = MEMF(frame);
+	Entity_velocity(vehicle_3)[1] = MEMF(frame + 4u);
+	Entity_velocity(vehicle_3)[2] = MEMF(frame + 8u);
+	Entity_pitch_speed(vehicle_3) = MEMF(frame + 0x3Cu);
+	roll_angle = MEMF(frame + 0x28u);
+	Entity_yaw_speed(vehicle_3) = MEMF(frame + 0x40u);
+	Entity_roll_speed(vehicle_3) = MEMF(frame + 0x44u);
+	Entity_roll_angle(vehicle_3) = roll_angle;
 	MatrixRotateZ(frame + 0x94u, float_to_bits((float)x87_round(f0_2 * 0.017453292f)));
 	eax = SceneObjectSetTransform(Entity_model(vehicle_3), frame + 0x94u, vehicle_3 + 8u);
 	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(vehicle_3));
@@ -65512,9 +65600,9 @@ void EntityComputeShipAcceleration(uint32_t edx, uint32_t edi, uint32_t matrix, 
 	ecx = eax;
 	t3 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
 	stack_C = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-	Vector3_z_BITS(vector3_3) = 0u;
-	Vector3_y_BITS(vector3_3) = 0u;
-	Vector3_x_BITS(vector3_3) = 0u;
+	Vector3_z(vector3_3) = 0.0f;
+	Vector3_y(vector3_3) = 0.0f;
+	Vector3_x(vector3_3) = 0.0f;
 	if ((double)Entity_control_forward(edi) != 0.0f || stack_14 != 0.0f)
 	{
 		if (!((double)Entity_control_forward(edi) > 0.0f))
@@ -65950,7 +66038,7 @@ uint32_t ShipSelectMotion(uint32_t eax, uint32_t esi, uint32_t arg1)
 		MotionListEntry_motion(motion_list_entry_2) = ebx;
 		MotionListEntry_second_motion(motion_list_entry_2) = ebx;
 		MotionListEntry_flags(motion_list_entry_2) = 0x25u;
-		MotionListEntry_weight_BITS(motion_list_entry_2) = 0x3F800000u;
+		MotionListEntry_weight(motion_list_entry_2) = 1.0;
 	}
 	if (!(FLOAT_AT(motion_list_entry_2 + 0x18u) < 0.0f))
 	{
@@ -65975,9 +66063,10 @@ uint32_t ShipSelectMotion(uint32_t eax, uint32_t esi, uint32_t arg1)
    place and its heading, then the motion that goes with its speed (ShipSelectMotion) while it is alive. */
 uint32_t EntityMoveShip(uint32_t own_handle)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_handle = 0, entity_handle_2 = 0, entity_spec = 0, frame = 0, ignored = 0, ignored_2 = 0, spec = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, entity_handle = 0, entity_handle_2 = 0, entity_spec = 0, frame = 0, ignored = 0, ignored_2 = 0, spec = 0;
 	uint32_t saved_ebx = 0, saved_own_handle = 0;
 	float stack_D0 = 0;
+	float roll_angle = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	g_esp = g_esp - 0xC8u;
@@ -65992,15 +66081,15 @@ uint32_t EntityMoveShip(uint32_t own_handle)
 	else
 		entity_2 = GameObjectLastObject;
 	spec = Entity_spec(entity_2);
-	MEM32(frame + 0x5Cu) = Entity_orientation_BITS(entity_2)[0];
-	MEM32(frame + 0x60u) = Entity_orientation_BITS(entity_2)[3];
-	MEM32(frame + 0x64u) = Entity_orientation_BITS(entity_2)[6];
-	MEM32(frame + 0x68u) = Entity_orientation_BITS(entity_2)[1];
-	MEM32(frame + 0x6Cu) = Entity_orientation_BITS(entity_2)[4];
-	MEM32(frame + 0x70u) = Entity_orientation_BITS(entity_2)[7];
-	MEM32(frame + 0x74u) = Entity_orientation_BITS(entity_2)[2];
-	MEM32(frame + 0x78u) = Entity_orientation_BITS(entity_2)[5];
-	MEM32(frame + 0x7Cu) = Entity_orientation_BITS(entity_2)[8];
+	MEMF(frame + 0x5Cu) = Entity_orientation(entity_2)[0];
+	MEMF(frame + 0x60u) = Entity_orientation(entity_2)[3];
+	MEMF(frame + 0x64u) = Entity_orientation(entity_2)[6];
+	MEMF(frame + 0x68u) = Entity_orientation(entity_2)[1];
+	MEMF(frame + 0x6Cu) = Entity_orientation(entity_2)[4];
+	MEMF(frame + 0x70u) = Entity_orientation(entity_2)[7];
+	MEMF(frame + 0x74u) = Entity_orientation(entity_2)[2];
+	MEMF(frame + 0x78u) = Entity_orientation(entity_2)[5];
+	MEMF(frame + 0x7Cu) = Entity_orientation(entity_2)[8];
 	Entity_last_motion_flags(entity_2) = Entity_motion_flags(entity_2);
 	Entity_motion_flags(entity_2) = 0u;
 	MEMF(frame + 0x34u) = (float)FLOAT_AT(EntitySpec_mass(spec));
@@ -66041,27 +66130,27 @@ uint32_t EntityMoveShip(uint32_t own_handle)
 	EntityIntegrateForce(entity_spec, entity_2, frame + 4u, frame + 0x1Cu, frame + 0x10u);
 	EntityIntegrateMotion(entity_2, saved_own_handle, spec, frame + 0x5Cu, frame + 0x50u, MEM32(frame + 0x34u), frame + 0x80u, frame + 0xA4u, frame + 0x28u, frame);
 	SceneObjectRaycastReactNearbyPlayer(saved_own_handle, entity_2, spec, frame + 0x1Cu, frame + 0x10u);
-	Entity_position_BITS(entity_2)[0] = MEM32(frame + 0x1Cu);
-	Entity_position_BITS(entity_2)[1] = MEM32(frame + 0x20u);
-	Entity_position_BITS(entity_2)[2] = MEM32(frame + 0x24u);
-	Entity_orientation_BITS(entity_2)[0] = MEM32(frame + 0x80u);
-	Entity_orientation_BITS(entity_2)[1] = MEM32(frame + 0x84u);
-	Entity_orientation_BITS(entity_2)[2] = MEM32(frame + 0x88u);
-	Entity_orientation_BITS(entity_2)[3] = MEM32(frame + 0x8Cu);
-	Entity_orientation_BITS(entity_2)[4] = MEM32(frame + 0x90u);
-	Entity_orientation_BITS(entity_2)[5] = MEM32(frame + 0x94u);
-	Entity_orientation_BITS(entity_2)[6] = MEM32(frame + 0x98u);
-	Entity_orientation_BITS(entity_2)[7] = MEM32(frame + 0x9Cu);
-	Entity_orientation_BITS(entity_2)[8] = MEM32(frame + 0xA0u);
-	Entity_velocity_BITS(entity_2)[0] = MEM32(frame + 0x10u);
-	Entity_velocity_BITS(entity_2)[1] = MEM32(frame + 0x14u);
-	Entity_velocity_BITS(entity_2)[2] = MEM32(frame + 0x18u);
-	Entity_pitch_speed_BITS(entity_2) = MEM32(frame + 0x28u);
-	edx = MEM32(frame);
-	Entity_yaw_speed_BITS(entity_2) = MEM32(frame + 0x2Cu);
-	Entity_roll_speed_BITS(entity_2) = MEM32(frame + 0x30u);
+	Entity_position(entity_2)[0] = MEMF(frame + 0x1Cu);
+	Entity_position(entity_2)[1] = MEMF(frame + 0x20u);
+	Entity_position(entity_2)[2] = MEMF(frame + 0x24u);
+	Entity_orientation(entity_2)[0] = MEMF(frame + 0x80u);
+	Entity_orientation(entity_2)[1] = MEMF(frame + 0x84u);
+	Entity_orientation(entity_2)[2] = MEMF(frame + 0x88u);
+	Entity_orientation(entity_2)[3] = MEMF(frame + 0x8Cu);
+	Entity_orientation(entity_2)[4] = MEMF(frame + 0x90u);
+	Entity_orientation(entity_2)[5] = MEMF(frame + 0x94u);
+	Entity_orientation(entity_2)[6] = MEMF(frame + 0x98u);
+	Entity_orientation(entity_2)[7] = MEMF(frame + 0x9Cu);
+	Entity_orientation(entity_2)[8] = MEMF(frame + 0xA0u);
+	Entity_velocity(entity_2)[0] = MEMF(frame + 0x10u);
+	Entity_velocity(entity_2)[1] = MEMF(frame + 0x14u);
+	Entity_velocity(entity_2)[2] = MEMF(frame + 0x18u);
+	Entity_pitch_speed(entity_2) = MEMF(frame + 0x28u);
+	roll_angle = MEMF(frame);
+	Entity_yaw_speed(entity_2) = MEMF(frame + 0x2Cu);
+	Entity_roll_speed(entity_2) = MEMF(frame + 0x30u);
 	f0 = x87_round(FLOAT_AT(frame) * 0.017453292f);
-	Entity_roll_angle_BITS(entity_2) = edx;
+	Entity_roll_angle(entity_2) = roll_angle;
 	MatrixRotateZ(frame + 0x80u, float_to_bits((float)f0));
 	eax = SceneObjectSetTransform(Entity_model(entity_2), frame + 0x80u, entity_2 + 8u);
 	eax = (eax & ~0xFFu) | MEM8(Entity_flags_VA(entity_2));

@@ -24,38 +24,38 @@ void SceneObjectGetWorldTransform(uint32_t handle, uint32_t parent_handle, uint3
 	if (parent_handle_2 == 0xFFFFFFFFu)
 	{
 		matrix3x3 = matrix;
-		Matrix3x3_xx_BITS(matrix3x3) = MEM32(eax);
-		Matrix3x3_xy_BITS(matrix3x3) = MEM32(eax + 4u);
-		Matrix3x3_xz_BITS(matrix3x3) = MEM32(eax + 8u);
-		Matrix3x3_yx_BITS(matrix3x3) = MEM32(eax + 0xCu);
-		Matrix3x3_yy_BITS(matrix3x3) = MEM32(eax + 0x10u);
-		Matrix3x3_yz_BITS(matrix3x3) = MEM32(eax + 0x14u);
-		Matrix3x3_zx_BITS(matrix3x3) = MEM32(eax + 0x18u);
-		Matrix3x3_zy_BITS(matrix3x3) = MEM32(eax + 0x1Cu);
-		Matrix3x3_zz_BITS(matrix3x3) = MEM32(eax + 0x20u);
+		Matrix3x3_xx(matrix3x3) = MEMF(eax);
+		Matrix3x3_xy(matrix3x3) = MEMF(eax + 4u);
+		Matrix3x3_xz(matrix3x3) = MEMF(eax + 8u);
+		Matrix3x3_yx(matrix3x3) = MEMF(eax + 0xCu);
+		Matrix3x3_yy(matrix3x3) = MEMF(eax + 0x10u);
+		Matrix3x3_yz(matrix3x3) = MEMF(eax + 0x14u);
+		Matrix3x3_zx(matrix3x3) = MEMF(eax + 0x18u);
+		Matrix3x3_zy(matrix3x3) = MEMF(eax + 0x1Cu);
+		Matrix3x3_zz(matrix3x3) = MEMF(eax + 0x20u);
 		vector3 = position;
-		Vector3_x_BITS(vector3) = MEM32(eax + 0x24u);
-		Vector3_y_BITS(vector3) = MEM32(eax + 0x28u);
-		Vector3_z_BITS(vector3) = MEM32(eax + 0x2Cu);
+		Vector3_x(vector3) = MEMF(eax + 0x24u);
+		Vector3_y(vector3) = MEMF(eax + 0x28u);
+		Vector3_z(vector3) = MEMF(eax + 0x2Cu);
 		return;
 	}
 	edi = MEM32(edi + 0x24u);
 	if (edi == 0u)
 	{
 		matrix3x3 = matrix;
-		Matrix3x3_xx_BITS(matrix3x3) = MEM32(eax);
-		Matrix3x3_xy_BITS(matrix3x3) = MEM32(eax + 4u);
-		Matrix3x3_xz_BITS(matrix3x3) = MEM32(eax + 8u);
-		Matrix3x3_yx_BITS(matrix3x3) = MEM32(eax + 0xCu);
-		Matrix3x3_yy_BITS(matrix3x3) = MEM32(eax + 0x10u);
-		Matrix3x3_yz_BITS(matrix3x3) = MEM32(eax + 0x14u);
-		Matrix3x3_zx_BITS(matrix3x3) = MEM32(eax + 0x18u);
-		Matrix3x3_zy_BITS(matrix3x3) = MEM32(eax + 0x1Cu);
-		Matrix3x3_zz_BITS(matrix3x3) = MEM32(eax + 0x20u);
+		Matrix3x3_xx(matrix3x3) = MEMF(eax);
+		Matrix3x3_xy(matrix3x3) = MEMF(eax + 4u);
+		Matrix3x3_xz(matrix3x3) = MEMF(eax + 8u);
+		Matrix3x3_yx(matrix3x3) = MEMF(eax + 0xCu);
+		Matrix3x3_yy(matrix3x3) = MEMF(eax + 0x10u);
+		Matrix3x3_yz(matrix3x3) = MEMF(eax + 0x14u);
+		Matrix3x3_zx(matrix3x3) = MEMF(eax + 0x18u);
+		Matrix3x3_zy(matrix3x3) = MEMF(eax + 0x1Cu);
+		Matrix3x3_zz(matrix3x3) = MEMF(eax + 0x20u);
 		vector3 = position;
-		Vector3_x_BITS(vector3) = MEM32(eax + 0x24u);
-		Vector3_y_BITS(vector3) = MEM32(eax + 0x28u);
-		Vector3_z_BITS(vector3) = MEM32(eax + 0x2Cu);
+		Vector3_x(vector3) = MEMF(eax + 0x24u);
+		Vector3_y(vector3) = MEMF(eax + 0x28u);
+		Vector3_z(vector3) = MEMF(eax + 0x2Cu);
 		return;
 	}
 	x86_icall(edi, 0x00119268u, 0x0011926Au, 4, handle_2, parent_handle_2, matrix, position);

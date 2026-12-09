@@ -131,7 +131,7 @@ uint32_t vcPhysiqueManagerQueueDraw(uint32_t edx, uint32_t handle, uint32_t came
 		if (draw_record != 0u)
 		{
 			draw_record = ArrayAppendSlot(edx, camera_2, 0u);
-			DrawRecord_depth_BITS(draw_record) = 0u;
+			DrawRecord_depth(draw_record) = 0.0f;
 			DrawRecord_draw(draw_record) = MeshDrawSkinnedVisibleObjects_VA;
 			DrawRecord_object(draw_record) = handle_2;
 			MEM32(draw_record + 0x48u) = 0u;
@@ -141,7 +141,7 @@ uint32_t vcPhysiqueManagerQueueDraw(uint32_t edx, uint32_t handle, uint32_t came
 		return draw_record;
 	}
 	draw_record = ArrayAppendSlot(edx, camera_2, 0u);
-	DrawRecord_depth_BITS(draw_record) = 0u;
+	DrawRecord_depth(draw_record) = 0.0f;
 	DrawRecord_draw(draw_record) = MeshDrawSkinnedVisibleObjects_VA;
 	DrawRecord_object(draw_record) = handle_2;
 	MEM32(draw_record + 0x48u) = 0u;

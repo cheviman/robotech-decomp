@@ -211,7 +211,8 @@ void EffectFamilyShutdown(void)
    object with it. */
 void EffectCreateInstance(uint32_t type, uint32_t parent, uint32_t node, uint32_t scale, uint32_t position, uint32_t matrix, uint32_t box, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t box_2 = 0, ecx = 0, edx = 0, frame = 0, ignored = 0, matrix3x3 = 0, type_2 = 0, vector3 = 0, x = 0, xy = 0, xz = 0, y = 0, yx = 0, yy = 0, yz = 0, z = 0, zx = 0, zy = 0, zz = 0;
+	uint32_t box_2 = 0, ecx = 0, edx = 0, frame = 0, ignored = 0, matrix3x3 = 0, type_2 = 0, vector3 = 0;
+	float x = 0, xy = 0, xz = 0, y = 0, yx = 0, yy = 0, yz = 0, z = 0, zx = 0, zy = 0, zz = 0;
 
 	g_esp = g_esp - 0x54u;
 	frame = g_esp;
@@ -228,12 +229,12 @@ void EffectCreateInstance(uint32_t type, uint32_t parent, uint32_t node, uint32_
 	}
 	else
 	{
-		x = Vector3_x_BITS(vector3);
-		y = Vector3_y_BITS(vector3);
-		z = Vector3_z_BITS(vector3);
-		MEM32(frame) = x;
-		MEM32(frame + 4u) = y;
-		MEM32(frame + 8u) = z;
+		x = Vector3_x(vector3);
+		y = Vector3_y(vector3);
+		z = Vector3_z(vector3);
+		MEMF(frame) = x;
+		MEMF(frame + 4u) = y;
+		MEMF(frame + 8u) = z;
 	}
 	matrix3x3 = matrix;
 	if (matrix3x3 == 0u)
@@ -250,23 +251,23 @@ void EffectCreateInstance(uint32_t type, uint32_t parent, uint32_t node, uint32_
 	}
 	else
 	{
-		xy = Matrix3x3_xy_BITS(matrix3x3);
-		MEM32(frame + 0xCu) = Matrix3x3_xx_BITS(matrix3x3);
-		xz = Matrix3x3_xz_BITS(matrix3x3);
-		MEM32(frame + 0x10u) = xy;
-		yx = Matrix3x3_yx_BITS(matrix3x3);
-		MEM32(frame + 0x14u) = xz;
-		yy = Matrix3x3_yy_BITS(matrix3x3);
-		MEM32(frame + 0x18u) = yx;
-		yz = Matrix3x3_yz_BITS(matrix3x3);
-		MEM32(frame + 0x1Cu) = yy;
-		zx = Matrix3x3_zx_BITS(matrix3x3);
-		MEM32(frame + 0x20u) = yz;
-		zy = Matrix3x3_zy_BITS(matrix3x3);
-		zz = Matrix3x3_zz_BITS(matrix3x3);
-		MEM32(frame + 0x24u) = zx;
-		MEM32(frame + 0x28u) = zy;
-		MEM32(frame + 0x2Cu) = zz;
+		xy = Matrix3x3_xy(matrix3x3);
+		MEMF(frame + 0xCu) = Matrix3x3_xx(matrix3x3);
+		xz = Matrix3x3_xz(matrix3x3);
+		MEMF(frame + 0x10u) = xy;
+		yx = Matrix3x3_yx(matrix3x3);
+		MEMF(frame + 0x14u) = xz;
+		yy = Matrix3x3_yy(matrix3x3);
+		MEMF(frame + 0x18u) = yx;
+		yz = Matrix3x3_yz(matrix3x3);
+		MEMF(frame + 0x1Cu) = yy;
+		zx = Matrix3x3_zx(matrix3x3);
+		MEMF(frame + 0x20u) = yz;
+		zy = Matrix3x3_zy(matrix3x3);
+		zz = Matrix3x3_zz(matrix3x3);
+		MEMF(frame + 0x24u) = zx;
+		MEMF(frame + 0x28u) = zy;
+		MEMF(frame + 0x2Cu) = zz;
 	}
 	box_2 = box;
 	if (box_2 == 0u)
@@ -611,20 +612,20 @@ void SmokeLight02EffectInitState(uint32_t data, uint32_t effect, uint32_t entry,
 {
 	uint32_t game_object_entry = 0;
 
-	Effect_position_BITS(effect)[0] = EffectStart_position_BITS(data)[0];
-	Effect_position_BITS(effect)[1] = EffectStart_position_BITS(data)[1];
-	Effect_position_BITS(effect)[2] = EffectStart_position_BITS(data)[2];
-	Effect_matrix_BITS(effect)[0] = EffectStart_matrix_BITS(data)[0];
-	Effect_matrix_BITS(effect)[1] = EffectStart_matrix_BITS(data)[1];
-	Effect_matrix_BITS(effect)[2] = EffectStart_matrix_BITS(data)[2];
-	Effect_matrix_BITS(effect)[3] = EffectStart_matrix_BITS(data)[3];
-	Effect_matrix_BITS(effect)[4] = EffectStart_matrix_BITS(data)[4];
-	Effect_matrix_BITS(effect)[5] = EffectStart_matrix_BITS(data)[5];
-	Effect_matrix_BITS(effect)[6] = EffectStart_matrix_BITS(data)[6];
-	Effect_matrix_BITS(effect)[7] = EffectStart_matrix_BITS(data)[7];
-	Effect_matrix_BITS(effect)[8] = EffectStart_matrix_BITS(data)[8];
+	Effect_position(effect)[0] = EffectStart_position(data)[0];
+	Effect_position(effect)[1] = EffectStart_position(data)[1];
+	Effect_position(effect)[2] = EffectStart_position(data)[2];
+	Effect_matrix(effect)[0] = EffectStart_matrix(data)[0];
+	Effect_matrix(effect)[1] = EffectStart_matrix(data)[1];
+	Effect_matrix(effect)[2] = EffectStart_matrix(data)[2];
+	Effect_matrix(effect)[3] = EffectStart_matrix(data)[3];
+	Effect_matrix(effect)[4] = EffectStart_matrix(data)[4];
+	Effect_matrix(effect)[5] = EffectStart_matrix(data)[5];
+	Effect_matrix(effect)[6] = EffectStart_matrix(data)[6];
+	Effect_matrix(effect)[7] = EffectStart_matrix(data)[7];
+	Effect_matrix(effect)[8] = EffectStart_matrix(data)[8];
 	game_object_entry = entry;
-	Effect_scale_BITS(effect) = EffectStart_scale_BITS(data);
+	Effect_scale(effect) = EffectStart_scale(data);
 	Effect_time(effect) = time;
 	GameObjectEntry_timer(game_object_entry) = 0x32;
 	vcParticleSystemRestart(game_object_entry, SmokeLight02Effect_particles(effect));
@@ -686,6 +687,7 @@ void SmokeLight02EffectUpdate(uint32_t time, uint32_t effect, uint32_t entry, ui
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entry_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, particles = 0, scale = 0, smoke_light02_effect = 0;
 	uint32_t stack_40 = 0;
 	float stack = 0;
+	float matrix = 0, matrix_2 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -728,12 +730,12 @@ void SmokeLight02EffectUpdate(uint32_t time, uint32_t effect, uint32_t entry, ui
 		g_esp = g_esp + 0x30u;
 		return;
 	}
-	ecx = Effect_matrix_BITS(effect)[5];
-	edx = Effect_matrix_BITS(effect)[8];
-	MEM32(frame) = Effect_matrix_BITS(effect)[2];
+	matrix = Effect_matrix(effect)[5];
+	matrix_2 = Effect_matrix(effect)[8];
+	MEMF(frame) = Effect_matrix(effect)[2];
 	scale = Effect_scale_BITS(effect);
-	MEM32(frame + 4u) = ecx;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 4u) = matrix;
+	MEMF(frame + 8u) = matrix_2;
 	stack_40 = scale;
 	ebx = frame;
 	eax = frame;
@@ -898,30 +900,30 @@ void SmokeLight02EffectCreateBurst(uint32_t count, uint32_t position)
    handed (EffectStart.parent) and the time, with a speed of 150 upwards and a timer of 20 ms. */
 void ThrownObjectEffectInit(uint32_t effect, uint32_t data, uint32_t entry, uint32_t time)
 {
-	Effect_position_BITS(effect)[0] = EffectStart_position_BITS(data)[0];
-	Effect_position_BITS(effect)[1] = EffectStart_position_BITS(data)[1];
-	Effect_position_BITS(effect)[2] = EffectStart_position_BITS(data)[2];
-	Effect_matrix_BITS(effect)[0] = EffectStart_matrix_BITS(data)[0];
-	Effect_matrix_BITS(effect)[1] = EffectStart_matrix_BITS(data)[1];
-	Effect_matrix_BITS(effect)[2] = EffectStart_matrix_BITS(data)[2];
-	Effect_matrix_BITS(effect)[3] = EffectStart_matrix_BITS(data)[3];
-	Effect_matrix_BITS(effect)[4] = EffectStart_matrix_BITS(data)[4];
-	Effect_matrix_BITS(effect)[5] = EffectStart_matrix_BITS(data)[5];
-	Effect_matrix_BITS(effect)[6] = EffectStart_matrix_BITS(data)[6];
-	Effect_matrix_BITS(effect)[7] = EffectStart_matrix_BITS(data)[7];
-	Effect_matrix_BITS(effect)[8] = EffectStart_matrix_BITS(data)[8];
+	Effect_position(effect)[0] = EffectStart_position(data)[0];
+	Effect_position(effect)[1] = EffectStart_position(data)[1];
+	Effect_position(effect)[2] = EffectStart_position(data)[2];
+	Effect_matrix(effect)[0] = EffectStart_matrix(data)[0];
+	Effect_matrix(effect)[1] = EffectStart_matrix(data)[1];
+	Effect_matrix(effect)[2] = EffectStart_matrix(data)[2];
+	Effect_matrix(effect)[3] = EffectStart_matrix(data)[3];
+	Effect_matrix(effect)[4] = EffectStart_matrix(data)[4];
+	Effect_matrix(effect)[5] = EffectStart_matrix(data)[5];
+	Effect_matrix(effect)[6] = EffectStart_matrix(data)[6];
+	Effect_matrix(effect)[7] = EffectStart_matrix(data)[7];
+	Effect_matrix(effect)[8] = EffectStart_matrix(data)[8];
 	Effect_parent(effect) = EffectStart_parent(data);
 	Effect_time(effect) = time;
-	Effect_scale_BITS(effect) = 0x43160000u;
-	ThrownObjectEffect_direction_BITS(effect)[0] = 0u;
-	ThrownObjectEffect_direction_BITS(effect)[1] = 0x3F800000u;
-	ThrownObjectEffect_direction_BITS(effect)[2] = 0u;
-	ThrownObjectEffect_angles_BITS(effect)[0] = 0u;
-	ThrownObjectEffect_angles_BITS(effect)[1] = 0u;
-	ThrownObjectEffect_angles_BITS(effect)[2] = 0x41700000u;
-	ThrownObjectEffect_gravity_direction_BITS(effect)[0] = 0u;
-	ThrownObjectEffect_gravity_direction_BITS(effect)[1] = 0xBF800000u;
-	ThrownObjectEffect_gravity_direction_BITS(effect)[2] = 0u;
+	Effect_scale(effect) = 1.5e+02;
+	ThrownObjectEffect_direction(effect)[0] = 0.0f;
+	ThrownObjectEffect_direction(effect)[1] = 1.0;
+	ThrownObjectEffect_direction(effect)[2] = 0.0f;
+	ThrownObjectEffect_angles(effect)[0] = 0.0f;
+	ThrownObjectEffect_angles(effect)[1] = 0.0f;
+	ThrownObjectEffect_angles(effect)[2] = 15.0;
+	ThrownObjectEffect_gravity_direction(effect)[0] = 0.0f;
+	ThrownObjectEffect_gravity_direction(effect)[1] = -1.0;
+	ThrownObjectEffect_gravity_direction(effect)[2] = 0.0f;
 	GameObjectEntry_timer(entry) = 0x14;
 }
 
@@ -945,8 +947,9 @@ uint32_t ThrownObjectEffect_Shutdown(void)
    angles; after 1000 ms destroys the effect. */
 void ThrownObjectEffectMove(uint32_t entry, uint32_t effect_handle, uint32_t effect, uint32_t time)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, scale = 0, thrown_object_effect = 0, thrown_object_effect_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, scale = 0, thrown_object_effect = 0, thrown_object_effect_2 = 0;
 	uint32_t stack_1FFFF8 = 0, saved_entry = 0;
+	float direction = 0, direction_2 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
 
 	g_esp = g_esp - 0x18u;
@@ -960,12 +963,12 @@ void ThrownObjectEffectMove(uint32_t entry, uint32_t effect_handle, uint32_t eff
 		g_esp = g_esp + 0x18u;
 		return;
 	}
-	eax = ThrownObjectEffect_direction_BITS(thrown_object_effect_2)[1];
-	MEM32(frame) = ThrownObjectEffect_direction_BITS(thrown_object_effect_2)[0];
-	edx = ThrownObjectEffect_direction_BITS(thrown_object_effect_2)[2];
-	MEM32(frame + 4u) = eax;
+	direction = ThrownObjectEffect_direction(thrown_object_effect_2)[1];
+	MEMF(frame) = ThrownObjectEffect_direction(thrown_object_effect_2)[0];
+	direction_2 = ThrownObjectEffect_direction(thrown_object_effect_2)[2];
+	MEMF(frame + 4u) = direction;
 	scale = Effect_scale_BITS(thrown_object_effect_2);
-	MEM32(frame + 8u) = edx;
+	MEMF(frame + 8u) = direction_2;
 	stack_1FFFF8 = scale;
 	ebx = frame;
 	eax = frame;
@@ -7852,6 +7855,7 @@ void SceneObjectAttachToSceneObject(uint32_t esi, uint32_t edi, uint32_t entry, 
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	uint32_t saved_entry_handle = 0, saved_entry = 0;
+	float last_position = 0, last_position_2 = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
@@ -7899,11 +7903,11 @@ void SceneObjectAttachToSceneObject(uint32_t esi, uint32_t edi, uint32_t entry, 
 		eax = ObjectGetAttachPointBone(MEM32(edi + 0x4Cu), MEM32(edi + 0x50u));
 		vcSceneObjectAttach(SceneAttachmentEffect_attachment(esi), MEM32(edi + 0x4Cu), eax);
 	}
-	eax = MEM32(frame + 4u);
-	ecx = MEM32(frame + 8u);
-	SceneAttachmentEffect_last_position_BITS(esi)[0] = MEM32(frame);
-	SceneAttachmentEffect_last_position_BITS(esi)[1] = eax;
-	SceneAttachmentEffect_last_position_BITS(esi)[2] = ecx;
+	last_position = MEMF(frame + 4u);
+	last_position_2 = MEMF(frame + 8u);
+	SceneAttachmentEffect_last_position(esi)[0] = MEMF(frame);
+	SceneAttachmentEffect_last_position(esi)[1] = last_position;
+	SceneAttachmentEffect_last_position(esi)[2] = last_position_2;
 	if (ebp == 0u)
 	{
 		vcSoundPlayAtPoint(ebx, frame);
@@ -8073,27 +8077,27 @@ void EffectCreateSceneObjects(uint32_t data, uint32_t effect, uint32_t handle, u
 
 	saved_handle = handle;
 	saved_time = time;
-	Effect_position_BITS(effect)[0] = EffectStart_position_BITS(data)[0];
-	Effect_position_BITS(effect)[1] = EffectStart_position_BITS(data)[1];
-	Effect_position_BITS(effect)[2] = EffectStart_position_BITS(data)[2];
-	Effect_matrix_BITS(effect)[0] = EffectStart_matrix_BITS(data)[0];
-	Effect_matrix_BITS(effect)[1] = EffectStart_matrix_BITS(data)[1];
-	Effect_matrix_BITS(effect)[2] = EffectStart_matrix_BITS(data)[2];
-	Effect_matrix_BITS(effect)[3] = EffectStart_matrix_BITS(data)[3];
-	Effect_matrix_BITS(effect)[4] = EffectStart_matrix_BITS(data)[4];
+	Effect_position(effect)[0] = EffectStart_position(data)[0];
+	Effect_position(effect)[1] = EffectStart_position(data)[1];
+	Effect_position(effect)[2] = EffectStart_position(data)[2];
+	Effect_matrix(effect)[0] = EffectStart_matrix(data)[0];
+	Effect_matrix(effect)[1] = EffectStart_matrix(data)[1];
+	Effect_matrix(effect)[2] = EffectStart_matrix(data)[2];
+	Effect_matrix(effect)[3] = EffectStart_matrix(data)[3];
+	Effect_matrix(effect)[4] = EffectStart_matrix(data)[4];
 	ebx = effect + 0xCu;
-	Effect_matrix_BITS(effect)[5] = EffectStart_matrix_BITS(data)[5];
-	Effect_matrix_BITS(effect)[6] = EffectStart_matrix_BITS(data)[6];
-	Effect_matrix_BITS(effect)[7] = EffectStart_matrix_BITS(data)[7];
-	Effect_matrix_BITS(effect)[8] = EffectStart_matrix_BITS(data)[8];
-	Effect_scale_BITS(effect) = EffectStart_scale_BITS(data);
+	Effect_matrix(effect)[5] = EffectStart_matrix(data)[5];
+	Effect_matrix(effect)[6] = EffectStart_matrix(data)[6];
+	Effect_matrix(effect)[7] = EffectStart_matrix(data)[7];
+	Effect_matrix(effect)[8] = EffectStart_matrix(data)[8];
+	Effect_scale(effect) = EffectStart_scale(data);
 	Effect_time(effect) = time;
-	Effect_box_BITS(effect)[0] = EffectStart_box_BITS(data)[0];
-	Effect_box_BITS(effect)[1] = EffectStart_box_BITS(data)[1];
-	Effect_box_BITS(effect)[2] = EffectStart_box_BITS(data)[2];
-	Effect_box_BITS(effect)[3] = EffectStart_box_BITS(data)[3];
-	Effect_box_BITS(effect)[4] = EffectStart_box_BITS(data)[4];
-	Effect_box_BITS(effect)[5] = EffectStart_box_BITS(data)[5];
+	Effect_box(effect)[0] = EffectStart_box(data)[0];
+	Effect_box(effect)[1] = EffectStart_box(data)[1];
+	Effect_box(effect)[2] = EffectStart_box(data)[2];
+	Effect_box(effect)[3] = EffectStart_box(data)[3];
+	Effect_box(effect)[4] = EffectStart_box(data)[4];
+	Effect_box(effect)[5] = EffectStart_box(data)[5];
 	parent = EffectStart_parent(data);
 	Effect_parent(effect) = parent;
 	node = EffectStart_node(data);
@@ -8436,25 +8440,25 @@ void ChunksEffectStart(uint32_t effect, uint32_t data, uint32_t entry, uint32_t 
 	Effect_parent(effect) = EffectStart_parent(data);
 	Effect_node(effect) = EffectStart_node(data);
 	Effect_time(effect) = time;
-	Effect_position_BITS(effect)[0] = EffectStart_position_BITS(data)[0];
-	Effect_position_BITS(effect)[1] = EffectStart_position_BITS(data)[1];
-	Effect_position_BITS(effect)[2] = EffectStart_position_BITS(data)[2];
-	Effect_matrix_BITS(effect)[0] = EffectStart_matrix_BITS(data)[0];
-	Effect_matrix_BITS(effect)[1] = EffectStart_matrix_BITS(data)[1];
-	Effect_matrix_BITS(effect)[2] = EffectStart_matrix_BITS(data)[2];
-	Effect_matrix_BITS(effect)[3] = EffectStart_matrix_BITS(data)[3];
-	Effect_matrix_BITS(effect)[4] = EffectStart_matrix_BITS(data)[4];
-	Effect_matrix_BITS(effect)[5] = EffectStart_matrix_BITS(data)[5];
-	Effect_matrix_BITS(effect)[6] = EffectStart_matrix_BITS(data)[6];
-	Effect_matrix_BITS(effect)[7] = EffectStart_matrix_BITS(data)[7];
-	Effect_matrix_BITS(effect)[8] = EffectStart_matrix_BITS(data)[8];
-	Effect_scale_BITS(effect) = EffectStart_scale_BITS(data);
-	Effect_box_BITS(effect)[0] = EffectStart_box_BITS(data)[0];
-	Effect_box_BITS(effect)[1] = EffectStart_box_BITS(data)[1];
-	Effect_box_BITS(effect)[2] = EffectStart_box_BITS(data)[2];
-	Effect_box_BITS(effect)[3] = EffectStart_box_BITS(data)[3];
-	Effect_box_BITS(effect)[4] = EffectStart_box_BITS(data)[4];
-	Effect_box_BITS(effect)[5] = EffectStart_box_BITS(data)[5];
+	Effect_position(effect)[0] = EffectStart_position(data)[0];
+	Effect_position(effect)[1] = EffectStart_position(data)[1];
+	Effect_position(effect)[2] = EffectStart_position(data)[2];
+	Effect_matrix(effect)[0] = EffectStart_matrix(data)[0];
+	Effect_matrix(effect)[1] = EffectStart_matrix(data)[1];
+	Effect_matrix(effect)[2] = EffectStart_matrix(data)[2];
+	Effect_matrix(effect)[3] = EffectStart_matrix(data)[3];
+	Effect_matrix(effect)[4] = EffectStart_matrix(data)[4];
+	Effect_matrix(effect)[5] = EffectStart_matrix(data)[5];
+	Effect_matrix(effect)[6] = EffectStart_matrix(data)[6];
+	Effect_matrix(effect)[7] = EffectStart_matrix(data)[7];
+	Effect_matrix(effect)[8] = EffectStart_matrix(data)[8];
+	Effect_scale(effect) = EffectStart_scale(data);
+	Effect_box(effect)[0] = EffectStart_box(data)[0];
+	Effect_box(effect)[1] = EffectStart_box(data)[1];
+	Effect_box(effect)[2] = EffectStart_box(data)[2];
+	Effect_box(effect)[3] = EffectStart_box(data)[3];
+	Effect_box(effect)[4] = EffectStart_box(data)[4];
+	Effect_box(effect)[5] = EffectStart_box(data)[5];
 	eax = GameObjectEntry_flags(entry) | 1u;
 	GameObjectEntry_next_state(entry) = 0;
 	GameObjectEntry_flags(entry) = eax;
@@ -8804,7 +8808,7 @@ void SceneObjectAttachChild(uint32_t data, uint32_t time, uint32_t ebx, uint32_t
 	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, ignored = 0, ignored_2 = 0, node = 0, parent = 0;
 	uint32_t saved_effect = 0, saved_edi = 0;
 
-	Effect_scale_BITS(effect) = EffectStart_scale_BITS(data);
+	Effect_scale(effect) = EffectStart_scale(data);
 	Effect_time(effect) = time;
 	parent = EffectStart_parent(data);
 	Effect_parent(effect) = parent;
@@ -9259,28 +9263,28 @@ void SceneAttachmentCreateFromTemplate(uint32_t data, uint32_t object, uint32_t 
 	uint32_t stack_1FFFF8 = 0, saved_entry = 0;
 
 	saved_entry = entry;
-	Effect_position_BITS(object)[0] = EffectStart_position_BITS(data)[0];
-	Effect_position_BITS(object)[1] = EffectStart_position_BITS(data)[1];
-	Effect_position_BITS(object)[2] = EffectStart_position_BITS(data)[2];
-	Effect_matrix_BITS(object)[0] = EffectStart_matrix_BITS(data)[0];
-	Effect_matrix_BITS(object)[1] = EffectStart_matrix_BITS(data)[1];
-	Effect_matrix_BITS(object)[2] = EffectStart_matrix_BITS(data)[2];
-	Effect_matrix_BITS(object)[3] = EffectStart_matrix_BITS(data)[3];
-	Effect_matrix_BITS(object)[4] = EffectStart_matrix_BITS(data)[4];
-	Effect_matrix_BITS(object)[5] = EffectStart_matrix_BITS(data)[5];
+	Effect_position(object)[0] = EffectStart_position(data)[0];
+	Effect_position(object)[1] = EffectStart_position(data)[1];
+	Effect_position(object)[2] = EffectStart_position(data)[2];
+	Effect_matrix(object)[0] = EffectStart_matrix(data)[0];
+	Effect_matrix(object)[1] = EffectStart_matrix(data)[1];
+	Effect_matrix(object)[2] = EffectStart_matrix(data)[2];
+	Effect_matrix(object)[3] = EffectStart_matrix(data)[3];
+	Effect_matrix(object)[4] = EffectStart_matrix(data)[4];
+	Effect_matrix(object)[5] = EffectStart_matrix(data)[5];
 	ebx = object + 0xCu;
-	Effect_matrix_BITS(object)[6] = EffectStart_matrix_BITS(data)[6];
-	Effect_matrix_BITS(object)[7] = EffectStart_matrix_BITS(data)[7];
-	Effect_matrix_BITS(object)[8] = EffectStart_matrix_BITS(data)[8];
-	Effect_scale_BITS(object) = EffectStart_scale_BITS(data);
+	Effect_matrix(object)[6] = EffectStart_matrix(data)[6];
+	Effect_matrix(object)[7] = EffectStart_matrix(data)[7];
+	Effect_matrix(object)[8] = EffectStart_matrix(data)[8];
+	Effect_scale(object) = EffectStart_scale(data);
 	time_2 = time;
 	Effect_time(object) = time_2;
-	Effect_box_BITS(object)[0] = EffectStart_box_BITS(data)[0];
-	Effect_box_BITS(object)[1] = EffectStart_box_BITS(data)[1];
-	Effect_box_BITS(object)[2] = EffectStart_box_BITS(data)[2];
-	Effect_box_BITS(object)[3] = EffectStart_box_BITS(data)[3];
-	Effect_box_BITS(object)[4] = EffectStart_box_BITS(data)[4];
-	Effect_box_BITS(object)[5] = EffectStart_box_BITS(data)[5];
+	Effect_box(object)[0] = EffectStart_box(data)[0];
+	Effect_box(object)[1] = EffectStart_box(data)[1];
+	Effect_box(object)[2] = EffectStart_box(data)[2];
+	Effect_box(object)[3] = EffectStart_box(data)[3];
+	Effect_box(object)[4] = EffectStart_box(data)[4];
+	Effect_box(object)[5] = EffectStart_box(data)[5];
 	template = MuzzleFlashEffect_template(object);
 	Effect_parent(object) = EffectStart_parent(data);
 	Effect_node(object) = EffectStart_node(data);
@@ -9591,20 +9595,20 @@ void BlastEffectStart(uint32_t data, uint32_t object, uint32_t object_handle, ui
 	double f0 = 0;
 
 	saved_object_handle = object_handle;
-	BlastEffect_position_BITS(object)[0] = EffectStart_position_BITS(data)[0];
-	BlastEffect_position_BITS(object)[1] = EffectStart_position_BITS(data)[1];
-	BlastEffect_position_BITS(object)[2] = EffectStart_position_BITS(data)[2];
-	BlastEffect_matrix_BITS(object)[0] = EffectStart_matrix_BITS(data)[0];
-	BlastEffect_matrix_BITS(object)[1] = EffectStart_matrix_BITS(data)[1];
-	BlastEffect_matrix_BITS(object)[2] = EffectStart_matrix_BITS(data)[2];
-	BlastEffect_matrix_BITS(object)[3] = EffectStart_matrix_BITS(data)[3];
-	BlastEffect_matrix_BITS(object)[4] = EffectStart_matrix_BITS(data)[4];
-	BlastEffect_matrix_BITS(object)[5] = EffectStart_matrix_BITS(data)[5];
-	BlastEffect_matrix_BITS(object)[6] = EffectStart_matrix_BITS(data)[6];
-	BlastEffect_matrix_BITS(object)[7] = EffectStart_matrix_BITS(data)[7];
-	BlastEffect_matrix_BITS(object)[8] = EffectStart_matrix_BITS(data)[8];
+	BlastEffect_position(object)[0] = EffectStart_position(data)[0];
+	BlastEffect_position(object)[1] = EffectStart_position(data)[1];
+	BlastEffect_position(object)[2] = EffectStart_position(data)[2];
+	BlastEffect_matrix(object)[0] = EffectStart_matrix(data)[0];
+	BlastEffect_matrix(object)[1] = EffectStart_matrix(data)[1];
+	BlastEffect_matrix(object)[2] = EffectStart_matrix(data)[2];
+	BlastEffect_matrix(object)[3] = EffectStart_matrix(data)[3];
+	BlastEffect_matrix(object)[4] = EffectStart_matrix(data)[4];
+	BlastEffect_matrix(object)[5] = EffectStart_matrix(data)[5];
+	BlastEffect_matrix(object)[6] = EffectStart_matrix(data)[6];
+	BlastEffect_matrix(object)[7] = EffectStart_matrix(data)[7];
+	BlastEffect_matrix(object)[8] = EffectStart_matrix(data)[8];
 	record = BlastEffect_record(object);
-	BlastEffect_scale_BITS(object) = EffectStart_scale_BITS(data);
+	BlastEffect_scale(object) = EffectStart_scale(data);
 	BlastEffect_time(object) = time;
 	SmokeLight02EffectCreateBurst(BlastRecord_smoke_puffs(record), object);
 	EffectCreateInstance(BlastRecord_effect(BlastEffect_record(object)), 0u, 0xFFFFFFFFu, 0u, object, object + 0xCu, 0u, &ignored, &ignored_2);

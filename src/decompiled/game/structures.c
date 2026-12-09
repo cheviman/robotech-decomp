@@ -63,18 +63,18 @@ void SceneObjectCopyTransform(uint32_t destination, uint32_t source)
 
 	building = source;
 	building_2 = destination;
-	Building_position_BITS(building_2)[0] = Building_rotation_BITS(building)[6];
-	Building_position_BITS(building_2)[1] = Building_rotation_BITS(building)[7];
-	Building_position_BITS(building_2)[2] = Building_rotation_BITS(building)[8];
-	Building_rotation_BITS(building_2)[0] = Building_position_BITS(building)[0];
-	Building_rotation_BITS(building_2)[1] = Building_position_BITS(building)[1];
-	Building_rotation_BITS(building_2)[2] = Building_position_BITS(building)[2];
-	Building_rotation_BITS(building_2)[3] = Building_rotation_BITS(building)[0];
-	Building_rotation_BITS(building_2)[4] = Building_rotation_BITS(building)[1];
-	Building_rotation_BITS(building_2)[5] = Building_rotation_BITS(building)[2];
-	Building_rotation_BITS(building_2)[6] = Building_rotation_BITS(building)[3];
-	Building_rotation_BITS(building_2)[7] = Building_rotation_BITS(building)[4];
-	Building_rotation_BITS(building_2)[8] = Building_rotation_BITS(building)[5];
+	Building_position(building_2)[0] = Building_rotation(building)[6];
+	Building_position(building_2)[1] = Building_rotation(building)[7];
+	Building_position(building_2)[2] = Building_rotation(building)[8];
+	Building_rotation(building_2)[0] = Building_position(building)[0];
+	Building_rotation(building_2)[1] = Building_position(building)[1];
+	Building_rotation(building_2)[2] = Building_position(building)[2];
+	Building_rotation(building_2)[3] = Building_rotation(building)[0];
+	Building_rotation(building_2)[4] = Building_rotation(building)[1];
+	Building_rotation(building_2)[5] = Building_rotation(building)[2];
+	Building_rotation(building_2)[6] = Building_rotation(building)[3];
+	Building_rotation(building_2)[7] = Building_rotation(building)[4];
+	Building_rotation(building_2)[8] = Building_rotation(building)[5];
 }
 
 /* Reads a structure record with FileReadTriples, FileReadMatrix and vcFileReadU32, creates its game
@@ -235,8 +235,8 @@ void NamedObjectPoolRelease(uint32_t name)
    to 1 and +0x150/+0x154 to 1000, and stores -1 in entry's +0x18. */
 void SceneObjectModelInit(uint32_t object, uint32_t data, uint32_t entry)
 {
-	ObjectSwapStructure_hit_points_BITS(object) = StructureStart_hit_points_BITS(data);
-	ObjectSwapStructure_part_hit_points_BITS(object) = StructureStart_part_hit_points_BITS(data);
+	ObjectSwapStructure_hit_points(object) = StructureStart_hit_points(data);
+	ObjectSwapStructure_part_hit_points(object) = StructureStart_part_hit_points(data);
 	MEM32(object + 0x40u) = 0u;
 	MEM8(ObjectSwapStructure_primary_model_name_VA(object)) = 0u;
 	ObjectSwapStructure_primary_model(object) = 0u;
@@ -525,40 +525,41 @@ uint32_t NamedObjectPoolFindIdle(uint32_t eax)
    ObjectSwapStructureSetSwapEffectName (+0x110), +0x154 and +0x150. */
 void ObjectSwapStructureClone(uint32_t data, uint32_t source_handle, uint32_t message_data)
 {
-	uint32_t eax = 0, ebp = 0, ecx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, object_swap_structure = 0, object_swap_structure_2 = 0, part_hit_points = 0;
+	uint32_t eax = 0, ebp = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, object_swap_structure = 0, object_swap_structure_2 = 0;
 	uint32_t saved_message_data = 0;
+	float part_hit_points = 0, position = 0, position_2 = 0, rotation = 0, rotation_2 = 0;
 
 	g_esp = g_esp - 0x38u;
 	frame = g_esp;
 	saved_message_data = message_data;
 	x86_rep_stos32(frame, 0u, 0xEu);
-	part_hit_points = ObjectSwapStructure_part_hit_points_BITS(data);
-	MEM32(frame + 0x30u) = ObjectSwapStructure_hit_points_BITS(data);
-	eax = ObjectSwapStructure_position_BITS(data)[0];
-	MEM32(frame + 0x34u) = part_hit_points;
-	ecx = ObjectSwapStructure_position_BITS(data)[1];
-	MEM32(frame) = eax;
-	eax = ObjectSwapStructure_position_BITS(data)[2];
-	MEM32(frame + 4u) = ecx;
-	ecx = ObjectSwapStructure_rotation_BITS(data)[0];
-	MEM32(frame + 8u) = eax;
-	eax = ObjectSwapStructure_rotation_BITS(data)[1];
-	MEM32(frame + 0xCu) = ecx;
-	ecx = ObjectSwapStructure_rotation_BITS(data)[2];
-	MEM32(frame + 0x10u) = eax;
-	eax = ObjectSwapStructure_rotation_BITS(data)[3];
-	MEM32(frame + 0x14u) = ecx;
-	ecx = ObjectSwapStructure_rotation_BITS(data)[4];
-	MEM32(frame + 0x18u) = eax;
-	eax = ObjectSwapStructure_rotation_BITS(data)[5];
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = ObjectSwapStructure_rotation_BITS(data)[6];
-	MEM32(frame + 0x20u) = eax;
-	eax = ObjectSwapStructure_rotation_BITS(data)[7];
-	MEM32(frame + 0x24u) = ecx;
-	ecx = ObjectSwapStructure_rotation_BITS(data)[8];
-	MEM32(frame + 0x28u) = eax;
-	MEM32(frame + 0x2Cu) = ecx;
+	part_hit_points = ObjectSwapStructure_part_hit_points(data);
+	MEMF(frame + 0x30u) = ObjectSwapStructure_hit_points(data);
+	position = ObjectSwapStructure_position(data)[0];
+	MEMF(frame + 0x34u) = part_hit_points;
+	position_2 = ObjectSwapStructure_position(data)[1];
+	MEMF(frame) = position;
+	position = ObjectSwapStructure_position(data)[2];
+	MEMF(frame + 4u) = position_2;
+	rotation = ObjectSwapStructure_rotation(data)[0];
+	MEMF(frame + 8u) = position;
+	rotation_2 = ObjectSwapStructure_rotation(data)[1];
+	MEMF(frame + 0xCu) = rotation;
+	rotation = ObjectSwapStructure_rotation(data)[2];
+	MEMF(frame + 0x10u) = rotation_2;
+	rotation_2 = ObjectSwapStructure_rotation(data)[3];
+	MEMF(frame + 0x14u) = rotation;
+	rotation = ObjectSwapStructure_rotation(data)[4];
+	MEMF(frame + 0x18u) = rotation_2;
+	rotation_2 = ObjectSwapStructure_rotation(data)[5];
+	MEMF(frame + 0x1Cu) = rotation;
+	rotation = ObjectSwapStructure_rotation(data)[6];
+	MEMF(frame + 0x20u) = rotation_2;
+	rotation_2 = ObjectSwapStructure_rotation(data)[7];
+	MEMF(frame + 0x24u) = rotation;
+	rotation = ObjectSwapStructure_rotation(data)[8];
+	MEMF(frame + 0x28u) = rotation_2;
+	MEMF(frame + 0x2Cu) = rotation;
 	GameObjectCreate(((int32_t)source_handle >> 18) & 0x1Fu, ((int32_t)source_handle >> 11) & 0x7Fu, frame, 0x38u, &eax, &ignored, &ignored_2);
 	esi = eax;
 	MEM32(saved_message_data + 4u) = esi;
@@ -917,21 +918,21 @@ uint32_t BuildingTypeFindOrAddIndex(uint32_t type_name)
    +0x48C, +0x490..+0x493) to their initial values, setting entry+0x18 to -1. */
 void BuildingInitialize(uint32_t building, uint32_t data, uint32_t entry, uint32_t time)
 {
-	Building_position_BITS(building)[0] = StructureStart_position_BITS(data)[0];
-	Building_position_BITS(building)[1] = StructureStart_position_BITS(data)[1];
-	Building_position_BITS(building)[2] = StructureStart_position_BITS(data)[2];
-	Building_rotation_BITS(building)[0] = StructureStart_rotation_BITS(data)[0];
-	Building_rotation_BITS(building)[1] = StructureStart_rotation_BITS(data)[1];
-	Building_rotation_BITS(building)[2] = StructureStart_rotation_BITS(data)[2];
-	Building_rotation_BITS(building)[3] = StructureStart_rotation_BITS(data)[3];
-	Building_rotation_BITS(building)[4] = StructureStart_rotation_BITS(data)[4];
-	Building_rotation_BITS(building)[5] = StructureStart_rotation_BITS(data)[5];
-	Building_rotation_BITS(building)[6] = StructureStart_rotation_BITS(data)[6];
-	Building_rotation_BITS(building)[7] = StructureStart_rotation_BITS(data)[7];
-	Building_rotation_BITS(building)[8] = StructureStart_rotation_BITS(data)[8];
+	Building_position(building)[0] = StructureStart_position(data)[0];
+	Building_position(building)[1] = StructureStart_position(data)[1];
+	Building_position(building)[2] = StructureStart_position(data)[2];
+	Building_rotation(building)[0] = StructureStart_rotation(data)[0];
+	Building_rotation(building)[1] = StructureStart_rotation(data)[1];
+	Building_rotation(building)[2] = StructureStart_rotation(data)[2];
+	Building_rotation(building)[3] = StructureStart_rotation(data)[3];
+	Building_rotation(building)[4] = StructureStart_rotation(data)[4];
+	Building_rotation(building)[5] = StructureStart_rotation(data)[5];
+	Building_rotation(building)[6] = StructureStart_rotation(data)[6];
+	Building_rotation(building)[7] = StructureStart_rotation(data)[7];
+	Building_rotation(building)[8] = StructureStart_rotation(data)[8];
 	Building_start_time(building) = time;
-	Building_hit_points_BITS(building) = StructureStart_hit_points_BITS(data);
-	Building_part_hit_points_BITS(building) = StructureStart_part_hit_points_BITS(data);
+	Building_hit_points(building) = StructureStart_hit_points(data);
+	Building_part_hit_points(building) = StructureStart_part_hit_points(data);
 	Building_child(building) = 0u;
 	MEM32(building + 0x44u) = 0u;
 	Building_destroy_done(building) = 0u;
@@ -1157,7 +1158,7 @@ void BuildingInitNodeTransforms(uint32_t building_handle)
 		vcMultiSubGroup_flags(kept_scene_group) &= ~0x14u;
 	MultiSubObjectUpdateBounds(Building_scene(building_2));
 	Building_destroyed(building_2) = esi;
-	Building_hit_points_BITS(building_2) = 0xBF800000u;
+	Building_hit_points(building_2) = -1.0;
 	g_esp = g_esp + 0x30u;
 }
 
@@ -1765,6 +1766,7 @@ void BuildingStateMachineInitialize(uint32_t entry, uint32_t building, uint32_t 
 	uint32_t building_2 = 0, building_3 = 0, building_4 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kept_scene_group = 0, scene = 0;
 	uint32_t stack_B4 = 0, stack_C8 = 0, stack_CC = 0, stack_D0 = 0, stack_E8 = 0, stack_EC = 0, saved_building = 0, saved_entry = 0;
 	uint32_t t3 = 0, t4 = 0, t5 = 0, t6 = 0, t9 = 0, t10 = 0;
+	float rotation = 0, rotation_2 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t7 = 0, t8 = 0;
 
 	g_esp = g_esp - 0xACu;
@@ -1855,13 +1857,13 @@ void BuildingStateMachineInitialize(uint32_t entry, uint32_t building, uint32_t 
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + (double)Building_position(building_4)[0]);
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t2;
-	eax = Building_rotation_BITS(building_2)[4];
-	ecx = Building_rotation_BITS(building_2)[7];
-	MEM32(frame) = Building_rotation_BITS(building_2)[1];
-	MEM32(frame + 4u) = eax;
+	rotation = Building_rotation(building_2)[4];
+	rotation_2 = Building_rotation(building_2)[7];
+	MEMF(frame) = Building_rotation(building_2)[1];
+	MEMF(frame + 4u) = rotation;
 	MEM32(frame + 0xA4u) = 0u;
 	MEM32(frame + 0xA8u) = 0xFFFFFFFFu;
-	MEM32(frame + 8u) = ecx;
+	MEMF(frame + 8u) = rotation_2;
 	OrthonormalBasisBuildFromDirection(frame + 0x64u, frame, &ignored, &ignored_2);
 	t3 = (int8_t)Building_variants(building_2)[0];
 	eax = t3 - 1u;
@@ -2321,6 +2323,7 @@ void BuildingBuildStagesFromModel(uint32_t handle_of_building, uint32_t building
 	uint32_t saved_building = 0, saved_handle_of_building = 0;
 	uint8_t t3 = 0, t5 = 0;
 	uint32_t t1 = 0, t2 = 0, t4 = 0, t6 = 0;
+	float kept_group_angles = 0, kept_group_angles_2 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0, f5 = 0, f6 = 0, f7 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0;
 
 	g_esp = g_esp - 0x170u;
@@ -2523,7 +2526,7 @@ void BuildingBuildStagesFromModel(uint32_t handle_of_building, uint32_t building
 	building_4 = saved_building;
 	ebx = MEM32(frame + 0x18u);
 	ecx = 0u;
-	Building_hit_points_BITS(building_4) = 0u;
+	Building_hit_points(building_4) = 0.0f;
 	MEM32(building_4 + 0x3Cu) = 0u;
 	if ((int32_t)MEM32(ebx) > 0)
 	{
@@ -2547,7 +2550,7 @@ void BuildingBuildStagesFromModel(uint32_t handle_of_building, uint32_t building
 					eax++;
 				} while ((int32_t)eax < 8);
 				MEM8(esi - 4u) = edx_2;
-				MEM32(esi) = Building_part_hit_points_BITS(building_4);
+				MEMF(esi) = Building_part_hit_points(building_4);
 				MEM8(esi - 1u) = 1u;
 				f0 = x87_round((double)Building_hit_points(building_4) + (double)Building_part_hit_points(building_4));
 				MEM32(building_4 + 0x3Cu)++;
@@ -2657,11 +2660,11 @@ void BuildingBuildStagesFromModel(uint32_t handle_of_building, uint32_t building
 		if (ebx == (uint32_t)(int8_t)MEM8(saved_building + 0x59u))
 		{
 			building_3 = saved_building;
-			edx = MEM32(frame + 0x78u);
-			Building_kept_group_angles_BITS(building_3)[0] = MEM32(frame + 0x74u);
-			ecx = MEM32(frame + 0x7Cu);
-			Building_kept_group_angles_BITS(building_3)[1] = edx;
-			Building_kept_group_angles_BITS(building_3)[2] = ecx;
+			kept_group_angles = MEMF(frame + 0x78u);
+			Building_kept_group_angles(building_3)[0] = MEMF(frame + 0x74u);
+			kept_group_angles_2 = MEMF(frame + 0x7Cu);
+			Building_kept_group_angles(building_3)[1] = kept_group_angles;
+			Building_kept_group_angles(building_3)[2] = kept_group_angles_2;
 		}
 		f0 = FLOAT_AT(ebp + 0x28u);
 		f1 = FLOAT_AT(ebp + 0x30u);
@@ -2811,38 +2814,39 @@ void BuildingCreateFromName(uint32_t building_handle, uint32_t name)
    entry indexed by the object's +0x48 field. */
 void BuildingCreateFromDescriptor(uint32_t building, uint32_t data, uint32_t building_handle)
 {
-	uint32_t building_2 = 0, eax = 0, ecx = 0, frame = 0, ignored = 0, ignored_2 = 0, part_hit_points = 0;
+	uint32_t building_2 = 0, eax = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	float part_hit_points = 0, position = 0, position_2 = 0, rotation = 0, rotation_2 = 0;
 
 	g_esp = g_esp - 0x38u;
 	frame = g_esp;
 	x86_rep_stos32(frame, 0u, 0xEu);
-	part_hit_points = Building_part_hit_points_BITS(building);
-	MEM32(frame + 0x30u) = Building_hit_points_BITS(building);
-	eax = Building_position_BITS(building)[0];
-	MEM32(frame + 0x34u) = part_hit_points;
-	ecx = Building_position_BITS(building)[1];
-	MEM32(frame) = eax;
-	eax = Building_position_BITS(building)[2];
-	MEM32(frame + 4u) = ecx;
-	ecx = Building_rotation_BITS(building)[0];
-	MEM32(frame + 8u) = eax;
-	eax = Building_rotation_BITS(building)[1];
-	MEM32(frame + 0xCu) = ecx;
-	ecx = Building_rotation_BITS(building)[2];
-	MEM32(frame + 0x10u) = eax;
-	eax = Building_rotation_BITS(building)[3];
-	MEM32(frame + 0x14u) = ecx;
-	ecx = Building_rotation_BITS(building)[4];
-	MEM32(frame + 0x18u) = eax;
-	eax = Building_rotation_BITS(building)[5];
-	MEM32(frame + 0x1Cu) = ecx;
-	ecx = Building_rotation_BITS(building)[6];
-	MEM32(frame + 0x20u) = eax;
-	eax = Building_rotation_BITS(building)[7];
-	MEM32(frame + 0x24u) = ecx;
-	ecx = Building_rotation_BITS(building)[8];
-	MEM32(frame + 0x28u) = eax;
-	MEM32(frame + 0x2Cu) = ecx;
+	part_hit_points = Building_part_hit_points(building);
+	MEMF(frame + 0x30u) = Building_hit_points(building);
+	position = Building_position(building)[0];
+	MEMF(frame + 0x34u) = part_hit_points;
+	position_2 = Building_position(building)[1];
+	MEMF(frame) = position;
+	position = Building_position(building)[2];
+	MEMF(frame + 4u) = position_2;
+	rotation = Building_rotation(building)[0];
+	MEMF(frame + 8u) = position;
+	rotation_2 = Building_rotation(building)[1];
+	MEMF(frame + 0xCu) = rotation;
+	rotation = Building_rotation(building)[2];
+	MEMF(frame + 0x10u) = rotation_2;
+	rotation_2 = Building_rotation(building)[3];
+	MEMF(frame + 0x14u) = rotation;
+	rotation = Building_rotation(building)[4];
+	MEMF(frame + 0x18u) = rotation_2;
+	rotation_2 = Building_rotation(building)[5];
+	MEMF(frame + 0x1Cu) = rotation;
+	rotation = Building_rotation(building)[6];
+	MEMF(frame + 0x20u) = rotation_2;
+	rotation_2 = Building_rotation(building)[7];
+	MEMF(frame + 0x24u) = rotation;
+	rotation = Building_rotation(building)[8];
+	MEMF(frame + 0x28u) = rotation_2;
+	MEMF(frame + 0x2Cu) = rotation;
 	GameObjectCreate(((int32_t)building_handle >> 18) & 0x1Fu, ((int32_t)building_handle >> 11) & 0x7Fu, frame, 0x38u, &eax, &ignored, &ignored_2);
 	MEM32(data + 4u) = eax;
 	if (building_handle != GameObjectLastHandle)

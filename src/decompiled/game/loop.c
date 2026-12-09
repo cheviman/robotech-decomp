@@ -2283,7 +2283,7 @@ void GameLoopRun(uint32_t update_callback, uint32_t frame_callback, uint32_t int
 				f0_2 = x87_round(x87_round(double_from_bits(stack_C) - double_from_bits(stack)) * 30.30303046723043);
 				GameLoopTickFraction = (float)f0_2;
 				if (!(f0_2 < 1.0))
-					GameLoopTickFraction_BITS = 0x3F800000u;
+					GameLoopTickFraction = 1.0;
 				x86_icall(interpolate_callback_2, 0x0010FD62u, 0x0010FD64u, 0);
 				edx = g_edx;
 			}

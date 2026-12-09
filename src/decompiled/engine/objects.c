@@ -24,10 +24,10 @@ void vcObjectCacheResolveFields(uint32_t handle, uint32_t bounds_inset_a, uint32
 		{
 			bounds_inset_a_2 = bounds_inset_a;
 			if (bounds_inset_a_2 != 0u)
-				MEM32(bounds_inset_a_2) = LevelBoundsInsetA_BITS;
+				MEMF(bounds_inset_a_2) = LevelBoundsInsetA;
 			bounds_inset_b_2 = bounds_inset_b;
 			if (bounds_inset_b_2 != 0u)
-				MEM32(bounds_inset_b_2) = LevelBoundsInsetB_BITS;
+				MEMF(bounds_inset_b_2) = LevelBoundsInsetB;
 			return;
 		}
 		vcObjectCacheHandle = handle_2;
@@ -37,10 +37,10 @@ void vcObjectCacheResolveFields(uint32_t handle, uint32_t bounds_inset_a, uint32
 		{
 			bounds_inset_a_2 = bounds_inset_a;
 			if (bounds_inset_a_2 != 0u)
-				MEM32(bounds_inset_a_2) = LevelBoundsInsetA_BITS;
+				MEMF(bounds_inset_a_2) = LevelBoundsInsetA;
 			bounds_inset_b_2 = bounds_inset_b;
 			if (bounds_inset_b_2 != 0u)
-				MEM32(bounds_inset_b_2) = LevelBoundsInsetB_BITS;
+				MEMF(bounds_inset_b_2) = LevelBoundsInsetB;
 			return;
 		}
 		bounds_inset_a_3 = bounds_inset_a;
@@ -57,10 +57,10 @@ void vcObjectCacheResolveFields(uint32_t handle, uint32_t bounds_inset_a, uint32
 	{
 		bounds_inset_a_2 = bounds_inset_a;
 		if (bounds_inset_a_2 != 0u)
-			MEM32(bounds_inset_a_2) = LevelBoundsInsetA_BITS;
+			MEMF(bounds_inset_a_2) = LevelBoundsInsetA;
 		bounds_inset_b_2 = bounds_inset_b;
 		if (bounds_inset_b_2 != 0u)
-			MEM32(bounds_inset_b_2) = LevelBoundsInsetB_BITS;
+			MEMF(bounds_inset_b_2) = LevelBoundsInsetB;
 		return;
 	}
 	bounds_inset_a_3 = bounds_inset_a;

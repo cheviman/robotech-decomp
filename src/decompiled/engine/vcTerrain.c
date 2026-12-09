@@ -421,16 +421,16 @@ uint32_t BoxBuildFromThreePoints(uint32_t esi, uint32_t vertex_a, uint32_t verte
 	vector3 = vertex_a;
 	vector3_2 = vertex_b;
 	vector3_3 = vertex_c;
-	MEM32(esi) = Vector3_x_BITS(vector3);
-	MEM32(esi + 4u) = Vector3_y_BITS(vector3);
-	MEM32(esi + 8u) = Vector3_z_BITS(vector3);
-	MEM32(esi + 0xCu) = Vector3_x_BITS(vector3_2);
-	MEM32(esi + 0x10u) = Vector3_y_BITS(vector3_2);
-	MEM32(esi + 0x14u) = Vector3_z_BITS(vector3_2);
-	MEM32(esi + 0x18u) = Vector3_x_BITS(vector3_3);
-	MEM32(esi + 0x1Cu) = Vector3_y_BITS(vector3_3);
+	MEMF(esi) = Vector3_x(vector3);
+	MEMF(esi + 4u) = Vector3_y(vector3);
+	MEMF(esi + 8u) = Vector3_z(vector3);
+	MEMF(esi + 0xCu) = Vector3_x(vector3_2);
+	MEMF(esi + 0x10u) = Vector3_y(vector3_2);
+	MEMF(esi + 0x14u) = Vector3_z(vector3_2);
+	MEMF(esi + 0x18u) = Vector3_x(vector3_3);
+	MEMF(esi + 0x1Cu) = Vector3_y(vector3_3);
 	ebp = esi + 0x64u;
-	MEM32(esi + 0x20u) = Vector3_z_BITS(vector3_3);
+	MEMF(esi + 0x20u) = Vector3_z(vector3_3);
 	vector3_4 = vertex_b;
 	vector3_2 = vertex_a;
 	eax = ebp;
@@ -1173,9 +1173,9 @@ uint32_t GridLineSweepTest(uint32_t terrain, uint32_t mesh_ray, uint32_t grid_ra
 		if (stack_58 < f0)
 		{
 			MEMF(frame + 0x18u) = (float)x87_round(stack_74 + 1.0);
-			MEM32(frame + 0xCu) = float_to_bits(stack_74);
+			MEMF(frame + 0xCu) = stack_74;
 			MEMF(frame + 0x1Cu) = (float)f0;
-			MEM32(frame + 0x14u) = float_to_bits(stack_78);
+			MEMF(frame + 0x14u) = stack_78;
 			MEMF(frame + 0x20u) = (float)x87_round(stack_78 + 1.0);
 			eax = RayIntersectsBox(grid_ray_2, frame + 0xCu);
 			if (eax != 0u)
@@ -1477,7 +1477,7 @@ uint32_t HeightmapSweepFindClosestHit(uint32_t handle, uint32_t trace)
 				MEMF(frame + 0x60u) = (float)(double)(int32_t)ecx;
 				MEMF(frame + 0x68u) = (float)f0;
 				stack_D8 = MEM8(shl32(eax, (int)(MEM32(edi + 0xD4u) & 0x1Fu)) + eax + ebp + edi + 0xE8u);
-				MEM32(frame + 0x70u) = float_to_bits(stack_D0);
+				MEMF(frame + 0x70u) = stack_D0;
 				MEMF(frame + 0x6Cu) = (float)(double)(int32_t)stack_D8;
 				f0 = x87_round(f0 + 1.0);
 				MEMF(frame + 0x74u) = (float)f0;
@@ -1486,7 +1486,7 @@ uint32_t HeightmapSweepFindClosestHit(uint32_t handle, uint32_t trace)
 				MEMF(frame + 0x78u) = (float)(double)(int32_t)stack_D8;
 				MEMF(frame + 0x80u) = (float)f0;
 				eax = MEM8(shl32(eax, (int)(MEM32(edi + 0xD4u) & 0x1Fu)) + eax + ebp + edi + 0xE9u);
-				MEM32(frame + 0x88u) = float_to_bits(stack_D0);
+				MEMF(frame + 0x88u) = stack_D0;
 				MEMF(frame + 0x84u) = (float)(double)(int32_t)eax;
 				if (FLOAT_AT(frame + 0x60u) >= FLOAT_AT(frame + 0x1Cu) || FLOAT_AT(frame + 0x6Cu) >= FLOAT_AT(frame + 0x1Cu) || FLOAT_AT(frame + 0x78u) >= FLOAT_AT(frame + 0x1Cu) || FLOAT_AT(frame + 0x84u) >= FLOAT_AT(frame + 0x1Cu))
 				{
@@ -1666,7 +1666,7 @@ uint32_t TerrainBuildRenderObjects(uint32_t handle, uint32_t view)
 							MEM32(draw_record + 0x48u) = ((uint32_t)(uint16_t)edi << 16) | (uint16_t)ebx;
 							DrawRecord_sort_order(draw_record) = 0x31;
 							DrawRecord_sort_handle(draw_record) = esi;
-							DrawRecord_depth_BITS(draw_record) = 0u;
+							DrawRecord_depth(draw_record) = 0.0f;
 							edx = vcObjectCacheHandle;
 							ecx = vcObjectCacheData;
 						}
@@ -1686,7 +1686,7 @@ uint32_t TerrainBuildRenderObjects(uint32_t handle, uint32_t view)
 							MEM32(draw_record + 0x48u) = ((uint32_t)(uint16_t)edi << 16) | (uint16_t)ebx;
 							DrawRecord_sort_order(draw_record) = 0x31;
 							DrawRecord_sort_handle(draw_record) = esi;
-							DrawRecord_depth_BITS(draw_record) = 0u;
+							DrawRecord_depth(draw_record) = 0.0f;
 							edx = vcObjectCacheHandle;
 							ecx = vcObjectCacheData;
 						}
@@ -3705,17 +3705,17 @@ void TerrainCellComputeCornerPoints(uint32_t handle, uint32_t column, uint32_t r
 	eax = TerrainGetCellValue(handle_2, column_2, edi);
 	saved_eax = (uint8_t)eax;
 	eax = float_to_bits(stack_48);
-	MEM32(frame) = float_to_bits(stack_44);
-	MEM32(frame + 4u) = float_to_bits(stack_40);
+	MEMF(frame) = stack_44;
+	MEMF(frame + 4u) = stack_40;
 	f1 = x87_round(stack_44 + 1.0);
 	MEM32(frame + 8u) = eax;
 	MEMF(frame + 0xCu) = (float)f1;
-	MEM32(frame + 0x10u) = float_to_bits(stack_3C);
+	MEMF(frame + 0x10u) = stack_3C;
 	MEMF(frame + 0x18u) = (float)f1;
 	f1 = x87_round(stack_48 + 1.0);
 	MEM32(frame + 0x14u) = eax;
-	MEM32(frame + 0x1Cu) = float_to_bits(stack);
-	MEM32(frame + 0x24u) = float_to_bits(stack_44);
+	MEMF(frame + 0x1Cu) = stack;
+	MEMF(frame + 0x24u) = stack_44;
 	MEMF(frame + 0x20u) = (float)f1;
 	edi = frame;
 	t1 = f1;

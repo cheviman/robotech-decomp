@@ -109,16 +109,16 @@ void vcParticleSystemNewParticle(uint32_t ebx, uint32_t edi, uint32_t velocity, 
 	eax = x87_ftol(x87_round(f0 * f1)) + MEM32(edi + 0x110u);
 	MEM32(esi + 0x2Cu) = eax;
 	MEM32(esi + 0x30u) = eax;
-	MEM32(esi + 4u) = Vector3_x_BITS(ebx);
-	MEM32(esi + 8u) = Vector3_y_BITS(ebx);
-	MEM32(esi + 0xCu) = Vector3_z_BITS(ebx);
-	MEM32(esi + 0x10u) = Vector3_x_BITS(ebx);
-	MEM32(esi + 0x14u) = Vector3_y_BITS(ebx);
-	MEM32(esi + 0x18u) = Vector3_z_BITS(ebx);
-	MEM32(esi + 0x1Cu) = Vector3_x_BITS(vector3);
+	MEMF(esi + 4u) = Vector3_x(ebx);
+	MEMF(esi + 8u) = Vector3_y(ebx);
+	MEMF(esi + 0xCu) = Vector3_z(ebx);
+	MEMF(esi + 0x10u) = Vector3_x(ebx);
+	MEMF(esi + 0x14u) = Vector3_y(ebx);
+	MEMF(esi + 0x18u) = Vector3_z(ebx);
+	MEMF(esi + 0x1Cu) = Vector3_x(vector3);
 	ecx_2 = Vector3_y_BITS(vector3);
 	MEM32(esi + 0x20u) = ecx_2;
-	MEM32(esi + 0x24u) = Vector3_z_BITS(vector3);
+	MEMF(esi + 0x24u) = Vector3_z(vector3);
 	if (MEM32(edi + 0x164u) == 0u)
 	{
 		f0 = vcRandomUnit();
@@ -879,14 +879,14 @@ void vcParticleSystemComputeBounds(uint32_t *p_eax, uint32_t *p_edx)
 					f6 = x87_round(f5 + FLOAT_AT(frame + 0x28u + ecx));
 					stack_90 = (float)f6;
 					if (f6 < f5)
-						MEM32(frame + 0xCu + ecx) = float_to_bits(stack_90);
+						MEMF(frame + 0xCu + ecx) = stack_90;
 					if (x87_float(stack_8C) > f4)
 						f4 = x87_float(stack_8C);
 					MEMF(frame + ecx) = (float)f4;
 					f5 = x87_round(f4 + FLOAT_AT(frame + 0x40u + ecx));
 					stack_90 = (float)f5;
 					if (f5 > f4)
-						MEM32(frame + ecx) = float_to_bits(stack_90);
+						MEMF(frame + ecx) = stack_90;
 					ecx += 4u;
 				} while ((int32_t)ecx < 0xC);
 				if (FLOAT_AT(frame + 0xCu) < x87_float(stack_88))
@@ -1410,6 +1410,7 @@ void vcBeamParticleSystemNewParticle(uint32_t edi, uint32_t velocity, uint32_t s
 	uint32_t ecx = *p_ecx;
 	uint32_t eax_2 = 0, ebx = 0, ecx_2 = 0, esi = 0, ignored = 0, ignored_2 = 0, vector3 = 0, vector3_2 = 0;
 	uint32_t stack = 0;
+	float y = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0;
 
 	stack = ecx;
@@ -1437,16 +1438,16 @@ void vcBeamParticleSystemNewParticle(uint32_t edi, uint32_t velocity, uint32_t s
 	eax_2 = x87_ftol(x87_round(f0 * f1)) + MEM32(edi + 0x110u);
 	MEM32(esi + 0x2Cu) = eax_2;
 	MEM32(esi + 0x30u) = eax_2;
-	MEM32(esi + 4u) = Vector3_x_BITS(vector3_2);
-	MEM32(esi + 8u) = Vector3_y_BITS(vector3_2);
-	MEM32(esi + 0xCu) = Vector3_z_BITS(vector3_2);
-	MEM32(esi + 0x10u) = Vector3_x_BITS(vector3_2);
-	MEM32(esi + 0x14u) = Vector3_y_BITS(vector3_2);
-	MEM32(esi + 0x18u) = Vector3_z_BITS(vector3_2);
-	MEM32(esi + 0x1Cu) = Vector3_x_BITS(vector3);
-	ecx_2 = Vector3_y_BITS(vector3);
-	MEM32(esi + 0x20u) = ecx_2;
-	MEM32(esi + 0x24u) = Vector3_z_BITS(vector3);
+	MEMF(esi + 4u) = Vector3_x(vector3_2);
+	MEMF(esi + 8u) = Vector3_y(vector3_2);
+	MEMF(esi + 0xCu) = Vector3_z(vector3_2);
+	MEMF(esi + 0x10u) = Vector3_x(vector3_2);
+	MEMF(esi + 0x14u) = Vector3_y(vector3_2);
+	MEMF(esi + 0x18u) = Vector3_z(vector3_2);
+	MEMF(esi + 0x1Cu) = Vector3_x(vector3);
+	y = Vector3_y(vector3);
+	MEMF(esi + 0x20u) = y;
+	MEMF(esi + 0x24u) = Vector3_z(vector3);
 	eax_2 = MEM32(edi + 0x134u);
 	ebx = 0u;
 	if (eax_2 != 0u)

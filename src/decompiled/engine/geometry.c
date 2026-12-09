@@ -736,7 +736,7 @@ uint32_t SphereSweepAgainstTriangles(uint32_t count, uint32_t entries, uint32_t 
 						MEM32(frame) = MEM32(frame + 0x2Cu);
 						MEM32(frame + 8u) = MEM32(frame + 0x34u);
 						MEM32(frame + 4u) = eax;
-						MEM32(frame + 0x18u) = float_to_bits(stack_9C);
+						MEMF(frame + 0x18u) = stack_9C;
 						eax = CollisionTriangleContainsPoint(edx, frame + 0x2Cu);
 						if (eax != 0u)
 						{
@@ -1329,16 +1329,16 @@ uint32_t BoundingBoxUnion(uint32_t eax, uint32_t ecx, uint32_t edx)
 		t2 = (double)LevelBox_max_z(edx);
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(max_z, t2, 0u);
 		if (max_z > t2)
-			LevelBox_max_z_BITS(edx) = LevelBox_max_z_BITS(ecx);
+			LevelBox_max_z(edx) = LevelBox_max_z(ecx);
 		return eax;
 	}
-	LevelBox_min_x_BITS(edx) = LevelBox_min_x_BITS(ecx);
-	LevelBox_min_y_BITS(edx) = LevelBox_min_y_BITS(ecx);
-	LevelBox_min_z_BITS(edx) = LevelBox_min_z_BITS(ecx);
-	LevelBox_max_x_BITS(edx) = LevelBox_max_x_BITS(ecx);
+	LevelBox_min_x(edx) = LevelBox_min_x(ecx);
+	LevelBox_min_y(edx) = LevelBox_min_y(ecx);
+	LevelBox_min_z(edx) = LevelBox_min_z(ecx);
+	LevelBox_max_x(edx) = LevelBox_max_x(ecx);
 	max_y = LevelBox_max_y_BITS(ecx);
 	LevelBox_max_y_BITS(edx) = max_y;
-	LevelBox_max_z_BITS(edx) = LevelBox_max_z_BITS(ecx);
+	LevelBox_max_z(edx) = LevelBox_max_z(ecx);
 	return max_y;
 }
 
@@ -1471,59 +1471,59 @@ void BoxAddVertices(uint32_t box, uint32_t count, uint32_t vertices, uint32_t st
 		do
 		{
 			if (FLOAT_AT(ecx) < (double)LevelBox_min_x(level_box))
-				LevelBox_min_x_BITS(level_box) = MEM32(ecx);
+				LevelBox_min_x(level_box) = MEMF(ecx);
 			if (FLOAT_AT(ecx + 4u) < (double)LevelBox_min_y(level_box))
-				LevelBox_min_y_BITS(level_box) = MEM32(ecx + 4u);
+				LevelBox_min_y(level_box) = MEMF(ecx + 4u);
 			if (FLOAT_AT(ecx + 8u) < (double)LevelBox_min_z(level_box))
-				LevelBox_min_z_BITS(level_box) = MEM32(ecx + 8u);
+				LevelBox_min_z(level_box) = MEMF(ecx + 8u);
 			if (FLOAT_AT(ecx) > (double)LevelBox_max_x(level_box))
-				LevelBox_max_x_BITS(level_box) = MEM32(ecx);
+				LevelBox_max_x(level_box) = MEMF(ecx);
 			if (FLOAT_AT(ecx + 4u) > (double)LevelBox_max_y(level_box))
-				LevelBox_max_y_BITS(level_box) = MEM32(ecx + 4u);
+				LevelBox_max_y(level_box) = MEMF(ecx + 4u);
 			if (FLOAT_AT(ecx + 8u) > (double)LevelBox_max_z(level_box))
-				LevelBox_max_z_BITS(level_box) = MEM32(ecx + 8u);
+				LevelBox_max_z(level_box) = MEMF(ecx + 8u);
 			f0 = FLOAT_AT(ecx + stride_2);
 			ecx += stride_2;
 			if (f0 < (double)LevelBox_min_x(level_box))
-				LevelBox_min_x_BITS(level_box) = MEM32(ecx);
+				LevelBox_min_x(level_box) = MEMF(ecx);
 			if (FLOAT_AT(ecx + 4u) < (double)LevelBox_min_y(level_box))
-				LevelBox_min_y_BITS(level_box) = MEM32(ecx + 4u);
+				LevelBox_min_y(level_box) = MEMF(ecx + 4u);
 			if (FLOAT_AT(ecx + 8u) < (double)LevelBox_min_z(level_box))
-				LevelBox_min_z_BITS(level_box) = MEM32(ecx + 8u);
+				LevelBox_min_z(level_box) = MEMF(ecx + 8u);
 			if (FLOAT_AT(ecx) > (double)LevelBox_max_x(level_box))
-				LevelBox_max_x_BITS(level_box) = MEM32(ecx);
+				LevelBox_max_x(level_box) = MEMF(ecx);
 			if (FLOAT_AT(ecx + 4u) > (double)LevelBox_max_y(level_box))
-				LevelBox_max_y_BITS(level_box) = MEM32(ecx + 4u);
+				LevelBox_max_y(level_box) = MEMF(ecx + 4u);
 			if (FLOAT_AT(ecx + 8u) > (double)LevelBox_max_z(level_box))
-				LevelBox_max_z_BITS(level_box) = MEM32(ecx + 8u);
+				LevelBox_max_z(level_box) = MEMF(ecx + 8u);
 			f0 = FLOAT_AT(ecx + stride_2);
 			ecx += stride_2;
 			if (f0 < (double)LevelBox_min_x(level_box))
-				LevelBox_min_x_BITS(level_box) = MEM32(ecx);
+				LevelBox_min_x(level_box) = MEMF(ecx);
 			if (FLOAT_AT(ecx + 4u) < (double)LevelBox_min_y(level_box))
-				LevelBox_min_y_BITS(level_box) = MEM32(ecx + 4u);
+				LevelBox_min_y(level_box) = MEMF(ecx + 4u);
 			if (FLOAT_AT(ecx + 8u) < (double)LevelBox_min_z(level_box))
-				LevelBox_min_z_BITS(level_box) = MEM32(ecx + 8u);
+				LevelBox_min_z(level_box) = MEMF(ecx + 8u);
 			if (FLOAT_AT(ecx) > (double)LevelBox_max_x(level_box))
-				LevelBox_max_x_BITS(level_box) = MEM32(ecx);
+				LevelBox_max_x(level_box) = MEMF(ecx);
 			if (FLOAT_AT(ecx + 4u) > (double)LevelBox_max_y(level_box))
-				LevelBox_max_y_BITS(level_box) = MEM32(ecx + 4u);
+				LevelBox_max_y(level_box) = MEMF(ecx + 4u);
 			if (FLOAT_AT(ecx + 8u) > (double)LevelBox_max_z(level_box))
-				LevelBox_max_z_BITS(level_box) = MEM32(ecx + 8u);
+				LevelBox_max_z(level_box) = MEMF(ecx + 8u);
 			f0 = FLOAT_AT(ecx + stride_2);
 			ecx += stride_2;
 			if (f0 < (double)LevelBox_min_x(level_box))
-				LevelBox_min_x_BITS(level_box) = MEM32(ecx);
+				LevelBox_min_x(level_box) = MEMF(ecx);
 			if (FLOAT_AT(ecx + 4u) < (double)LevelBox_min_y(level_box))
-				LevelBox_min_y_BITS(level_box) = MEM32(ecx + 4u);
+				LevelBox_min_y(level_box) = MEMF(ecx + 4u);
 			if (FLOAT_AT(ecx + 8u) < (double)LevelBox_min_z(level_box))
-				LevelBox_min_z_BITS(level_box) = MEM32(ecx + 8u);
+				LevelBox_min_z(level_box) = MEMF(ecx + 8u);
 			if (FLOAT_AT(ecx) > (double)LevelBox_max_x(level_box))
-				LevelBox_max_x_BITS(level_box) = MEM32(ecx);
+				LevelBox_max_x(level_box) = MEMF(ecx);
 			if (FLOAT_AT(ecx + 4u) > (double)LevelBox_max_y(level_box))
-				LevelBox_max_y_BITS(level_box) = MEM32(ecx + 4u);
+				LevelBox_max_y(level_box) = MEMF(ecx + 4u);
 			if (FLOAT_AT(ecx + 8u) > (double)LevelBox_max_z(level_box))
-				LevelBox_max_z_BITS(level_box) = MEM32(ecx + 8u);
+				LevelBox_max_z(level_box) = MEMF(ecx + 8u);
 			edi += 4u;
 			ecx += stride_2;
 			ebx += 4u;
@@ -1535,17 +1535,17 @@ void BoxAddVertices(uint32_t box, uint32_t count, uint32_t vertices, uint32_t st
 	do
 	{
 		if (FLOAT_AT(ecx) < (double)LevelBox_min_x(level_box))
-			LevelBox_min_x_BITS(level_box) = MEM32(ecx);
+			LevelBox_min_x(level_box) = MEMF(ecx);
 		if (FLOAT_AT(ecx + 4u) < (double)LevelBox_min_y(level_box))
-			LevelBox_min_y_BITS(level_box) = MEM32(ecx + 4u);
+			LevelBox_min_y(level_box) = MEMF(ecx + 4u);
 		if (FLOAT_AT(ecx + 8u) < (double)LevelBox_min_z(level_box))
-			LevelBox_min_z_BITS(level_box) = MEM32(ecx + 8u);
+			LevelBox_min_z(level_box) = MEMF(ecx + 8u);
 		if (FLOAT_AT(ecx) > (double)LevelBox_max_x(level_box))
-			LevelBox_max_x_BITS(level_box) = MEM32(ecx);
+			LevelBox_max_x(level_box) = MEMF(ecx);
 		if (FLOAT_AT(ecx + 4u) > (double)LevelBox_max_y(level_box))
-			LevelBox_max_y_BITS(level_box) = MEM32(ecx + 4u);
+			LevelBox_max_y(level_box) = MEMF(ecx + 4u);
 		if (FLOAT_AT(ecx + 8u) > (double)LevelBox_max_z(level_box))
-			LevelBox_max_z_BITS(level_box) = MEM32(ecx + 8u);
+			LevelBox_max_z(level_box) = MEMF(ecx + 8u);
 		ecx += stride_2;
 		t1 = esi;
 		esi = t1 - 1u;
@@ -1556,7 +1556,8 @@ void BoxAddVertices(uint32_t box, uint32_t count, uint32_t vertices, uint32_t st
    direction vector at arg1, putting the box minimum first where the direction component is non-negative. */
 void BoxGetCornersByDirection(uint32_t box, uint32_t direction, uint32_t corner_a, uint32_t corner_b, uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t eax = 0, level_box = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0;
+	uint32_t level_box = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0;
+	float x = 0, y = 0;
 
 	vector3 = corner_a;
 	level_box = box;
@@ -1564,37 +1565,37 @@ void BoxGetCornersByDirection(uint32_t box, uint32_t direction, uint32_t corner_
 	vector3_3 = direction;
 	if (!((double)Vector3_x(vector3_3) >= 0.0f))
 	{
-		Vector3_x_BITS(vector3) = LevelBox_max_x_BITS(level_box);
-		eax = LevelBox_min_x_BITS(level_box);
+		Vector3_x(vector3) = LevelBox_max_x(level_box);
+		x = LevelBox_min_x(level_box);
 	}
 	else
 	{
-		Vector3_x_BITS(vector3) = LevelBox_min_x_BITS(level_box);
-		eax = LevelBox_max_x_BITS(level_box);
+		Vector3_x(vector3) = LevelBox_min_x(level_box);
+		x = LevelBox_max_x(level_box);
 	}
-	Vector3_x_BITS(vector3_2) = eax;
+	Vector3_x(vector3_2) = x;
 	if (!((double)Vector3_y(vector3_3) >= 0.0f))
 	{
-		Vector3_y_BITS(vector3) = LevelBox_max_y_BITS(level_box);
-		eax = LevelBox_min_y_BITS(level_box);
+		Vector3_y(vector3) = LevelBox_max_y(level_box);
+		y = LevelBox_min_y(level_box);
 	}
 	else
 	{
-		Vector3_y_BITS(vector3) = LevelBox_min_y_BITS(level_box);
-		eax = LevelBox_max_y_BITS(level_box);
+		Vector3_y(vector3) = LevelBox_min_y(level_box);
+		y = LevelBox_max_y(level_box);
 	}
-	Vector3_y_BITS(vector3_2) = eax;
+	Vector3_y(vector3_2) = y;
 	if (!((double)Vector3_z(vector3_3) >= 0.0f))
 	{
 		*p_eax = LevelBox_max_z_BITS(level_box);
 		Vector3_z_BITS(vector3) = *p_eax;
-		Vector3_z_BITS(vector3_2) = LevelBox_min_z_BITS(level_box);
+		Vector3_z(vector3_2) = LevelBox_min_z(level_box);
 		*p_edx = vector3;
 		return;
 	}
 	*p_eax = LevelBox_min_z_BITS(level_box);
 	Vector3_z_BITS(vector3) = *p_eax;
-	Vector3_z_BITS(vector3_2) = LevelBox_max_z_BITS(level_box);
+	Vector3_z(vector3_2) = LevelBox_max_z(level_box);
 	*p_edx = vector3;
 }
 
@@ -1638,10 +1639,10 @@ void BoxClampPointToInsetBox(uint32_t box, uint32_t point, uint32_t inset, uint3
 	}
 	if (!((double)Vector3_z(vector3) > stack))
 	{
-		Vector3_z_BITS(vector3_2) = Vector3_z_BITS(vector3);
+		Vector3_z(vector3_2) = Vector3_z(vector3);
 		return;
 	}
-	Vector3_z_BITS(vector3_2) = float_to_bits(stack);
+	Vector3_z(vector3_2) = stack;
 }
 
 /* Transforms the box at arg1 by passing its minimum and maximum points (arg1 and arg1+0xC) through
@@ -1661,30 +1662,30 @@ uint32_t FileReadBox(uint32_t file, uint32_t box)
    eax. */
 void BoxGetCorners(uint32_t eax, uint32_t ecx)
 {
-	MEM32(eax) = LevelBox_min_x_BITS(ecx);
-	MEM32(eax + 4u) = LevelBox_min_y_BITS(ecx);
-	MEM32(eax + 8u) = LevelBox_min_z_BITS(ecx);
-	MEM32(eax + 0xCu) = LevelBox_min_x_BITS(ecx);
-	MEM32(eax + 0x10u) = LevelBox_min_y_BITS(ecx);
-	MEM32(eax + 0x14u) = LevelBox_max_z_BITS(ecx);
-	MEM32(eax + 0x18u) = LevelBox_min_x_BITS(ecx);
-	MEM32(eax + 0x1Cu) = LevelBox_max_y_BITS(ecx);
-	MEM32(eax + 0x20u) = LevelBox_min_z_BITS(ecx);
-	MEM32(eax + 0x24u) = LevelBox_min_x_BITS(ecx);
-	MEM32(eax + 0x28u) = LevelBox_max_y_BITS(ecx);
-	MEM32(eax + 0x2Cu) = LevelBox_max_z_BITS(ecx);
-	MEM32(eax + 0x30u) = LevelBox_max_x_BITS(ecx);
-	MEM32(eax + 0x34u) = LevelBox_min_y_BITS(ecx);
-	MEM32(eax + 0x38u) = LevelBox_min_z_BITS(ecx);
-	MEM32(eax + 0x3Cu) = LevelBox_max_x_BITS(ecx);
-	MEM32(eax + 0x40u) = LevelBox_min_y_BITS(ecx);
-	MEM32(eax + 0x44u) = LevelBox_max_z_BITS(ecx);
-	MEM32(eax + 0x48u) = LevelBox_max_x_BITS(ecx);
-	MEM32(eax + 0x4Cu) = LevelBox_max_y_BITS(ecx);
-	MEM32(eax + 0x50u) = LevelBox_min_z_BITS(ecx);
-	MEM32(eax + 0x54u) = LevelBox_max_x_BITS(ecx);
-	MEM32(eax + 0x58u) = LevelBox_max_y_BITS(ecx);
-	MEM32(eax + 0x5Cu) = LevelBox_max_z_BITS(ecx);
+	MEMF(eax) = LevelBox_min_x(ecx);
+	MEMF(eax + 4u) = LevelBox_min_y(ecx);
+	MEMF(eax + 8u) = LevelBox_min_z(ecx);
+	MEMF(eax + 0xCu) = LevelBox_min_x(ecx);
+	MEMF(eax + 0x10u) = LevelBox_min_y(ecx);
+	MEMF(eax + 0x14u) = LevelBox_max_z(ecx);
+	MEMF(eax + 0x18u) = LevelBox_min_x(ecx);
+	MEMF(eax + 0x1Cu) = LevelBox_max_y(ecx);
+	MEMF(eax + 0x20u) = LevelBox_min_z(ecx);
+	MEMF(eax + 0x24u) = LevelBox_min_x(ecx);
+	MEMF(eax + 0x28u) = LevelBox_max_y(ecx);
+	MEMF(eax + 0x2Cu) = LevelBox_max_z(ecx);
+	MEMF(eax + 0x30u) = LevelBox_max_x(ecx);
+	MEMF(eax + 0x34u) = LevelBox_min_y(ecx);
+	MEMF(eax + 0x38u) = LevelBox_min_z(ecx);
+	MEMF(eax + 0x3Cu) = LevelBox_max_x(ecx);
+	MEMF(eax + 0x40u) = LevelBox_min_y(ecx);
+	MEMF(eax + 0x44u) = LevelBox_max_z(ecx);
+	MEMF(eax + 0x48u) = LevelBox_max_x(ecx);
+	MEMF(eax + 0x4Cu) = LevelBox_max_y(ecx);
+	MEMF(eax + 0x50u) = LevelBox_min_z(ecx);
+	MEMF(eax + 0x54u) = LevelBox_max_x(ecx);
+	MEMF(eax + 0x58u) = LevelBox_max_y(ecx);
+	MEMF(eax + 0x5Cu) = LevelBox_max_z(ecx);
 }
 
 /* Slab test of a ray (origin, direction and length at +0x18) against the box in arg1: answers 1 when the
@@ -2050,7 +2051,7 @@ void BoundingSphereMerge(uint32_t sphere, uint32_t other_sphere)
 				VectorSubtract(frame, other_sphere_2, sphere_2);
 				VectorScaleAdd(sphere_2, sphere_2, frame, float_to_bits(stack));
 			}
-			MEM32(sphere_2 + 0xCu) = float_to_bits(stack_1FFFFC);
+			MEMF(sphere_2 + 0xCu) = stack_1FFFFC;
 			g_esp = g_esp + 0xCu;
 			return;
 		}
@@ -2588,7 +2589,7 @@ uint32_t BoxAddPoint(uint32_t eax, uint32_t ecx, uint32_t edx)
 	t1 = (double)LevelBox_max_z(edx);
 	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(z, t1, 0u);
 	if (z > t1)
-		LevelBox_max_z_BITS(edx) = Vector3_z_BITS(ecx);
+		LevelBox_max_z(edx) = Vector3_z(ecx);
 	return eax;
 }
 

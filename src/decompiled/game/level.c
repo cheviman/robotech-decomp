@@ -585,18 +585,18 @@ uint32_t LevelReleaseObjectTypes(uint32_t level_object, uint32_t edx)
 void LevelCreateSceneBounds(uint32_t level_object, uint32_t bounds_min, uint32_t bounds_max)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, frame = 0, handle = 0, x = 0, z = 0, z_2 = 0;
-	uint32_t saved_z = 0, saved_z_2 = 0, saved_x_2 = 0, saved_x = 0, stack_2C = 0;
-	float stack = 0, stack_34 = 0, stack_38 = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0;
+	uint32_t saved_z = 0, saved_z_2 = 0, saved_x_2 = 0, saved_x = 0;
+	float stack_2C = 0, stack = 0, stack_34 = 0, stack_38 = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0;
 	double f1 = 0, y = 0;
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
-	gcLevel_scene_bounds_min_BITS(level_object)[0] = Vector3_x_BITS(bounds_min);
-	gcLevel_scene_bounds_min_BITS(level_object)[1] = Vector3_y_BITS(bounds_min);
-	gcLevel_scene_bounds_min_BITS(level_object)[2] = Vector3_z_BITS(bounds_min);
-	gcLevel_scene_bounds_max_BITS(level_object)[0] = Vector3_x_BITS(bounds_max);
-	gcLevel_scene_bounds_max_BITS(level_object)[1] = Vector3_y_BITS(bounds_max);
-	gcLevel_scene_bounds_max_BITS(level_object)[2] = Vector3_z_BITS(bounds_max);
+	gcLevel_scene_bounds_min(level_object)[0] = Vector3_x(bounds_min);
+	gcLevel_scene_bounds_min(level_object)[1] = Vector3_y(bounds_min);
+	gcLevel_scene_bounds_min(level_object)[2] = Vector3_z(bounds_min);
+	gcLevel_scene_bounds_max(level_object)[0] = Vector3_x(bounds_max);
+	gcLevel_scene_bounds_max(level_object)[1] = Vector3_y(bounds_max);
+	gcLevel_scene_bounds_max(level_object)[2] = Vector3_z(bounds_max);
 	y = (double)Vector3_y(bounds_max);
 	x = Vector3_x_BITS(bounds_min);
 	z = Vector3_z_BITS(bounds_min);
@@ -604,63 +604,63 @@ void LevelCreateSceneBounds(uint32_t level_object, uint32_t bounds_min, uint32_t
 	f1 = x87_float(x);
 	x = Vector3_x_BITS(bounds_max);
 	f1 = x87_round(f1 - 1e+02);
-	stack_2C = Vector3_y_BITS(bounds_min);
+	stack_2C = Vector3_y(bounds_min);
 	z_2 = Vector3_z_BITS(bounds_max);
 	saved_z = z;
 	stack = (float)f1;
 	saved_x_2 = x;
 	saved_z_2 = z_2;
-	stack_40 = (float)x87_round(x87_float(stack_2C) - 1e+02);
+	stack_40 = (float)x87_round(stack_2C - 1e+02);
 	stack_3C = (float)x87_round(x87_float(z) - 1e+02);
-	MEM32(frame + 8u) = float_to_bits(stack_3C);
+	MEMF(frame + 8u) = stack_3C;
 	stack_38 = (float)x87_round(x87_float(x) + 1e+02);
-	MEM32(frame + 0xCu) = float_to_bits(stack_38);
+	MEMF(frame + 0xCu) = stack_38;
 	stack_34 = (float)x87_round(y + 1e+02);
-	MEM32(frame + 0x10u) = float_to_bits(stack_34);
+	MEMF(frame + 0x10u) = stack_34;
 	handle = LevelBoundsFaces(0);
 	stack_44 = (float)x87_round(x87_float(z_2) + 1e+02);
 	MEMF(frame) = (float)f1;
-	MEM32(frame + 0x14u) = float_to_bits(stack_44);
+	MEMF(frame + 0x14u) = stack_44;
 	MEMF(frame + 4u) = (float)y;
 	vcVolumeObjectSetHitBounds(handle, frame);
-	MEM32(frame) = float_to_bits(stack);
-	MEM32(frame + 4u) = float_to_bits(stack_40);
-	MEM32(frame + 0xCu) = float_to_bits(stack_38);
-	MEM32(frame + 0x10u) = stack_2C;
+	MEMF(frame) = stack;
+	MEMF(frame + 4u) = stack_40;
+	MEMF(frame + 0xCu) = stack_38;
+	MEMF(frame + 0x10u) = stack_2C;
 	eax = LevelBoundsFaces(1);
-	MEM32(frame + 8u) = float_to_bits(stack_3C);
-	MEM32(frame + 0x14u) = float_to_bits(stack_44);
+	MEMF(frame + 8u) = stack_3C;
+	MEMF(frame + 0x14u) = stack_44;
 	vcVolumeObjectSetHitBounds(eax, frame);
-	MEM32(frame) = float_to_bits(stack);
-	MEM32(frame + 4u) = float_to_bits(stack_40);
-	MEM32(frame + 8u) = float_to_bits(stack_3C);
+	MEMF(frame) = stack;
+	MEMF(frame + 4u) = stack_40;
+	MEMF(frame + 8u) = stack_3C;
 	MEM32(frame + 0xCu) = saved_x;
-	MEM32(frame + 0x10u) = float_to_bits(stack_34);
+	MEMF(frame + 0x10u) = stack_34;
 	handle = LevelBoundsFaces(2);
-	MEM32(frame + 0x14u) = float_to_bits(stack_44);
+	MEMF(frame + 0x14u) = stack_44;
 	vcVolumeObjectSetHitBounds(handle, frame);
 	MEM32(frame) = saved_x_2;
-	MEM32(frame + 4u) = float_to_bits(stack_40);
-	MEM32(frame + 0xCu) = float_to_bits(stack_38);
-	MEM32(frame + 0x10u) = float_to_bits(stack_34);
+	MEMF(frame + 4u) = stack_40;
+	MEMF(frame + 0xCu) = stack_38;
+	MEMF(frame + 0x10u) = stack_34;
 	ecx = LevelBoundsFaces(3);
-	MEM32(frame + 8u) = float_to_bits(stack_3C);
-	MEM32(frame + 0x14u) = float_to_bits(stack_44);
+	MEMF(frame + 8u) = stack_3C;
+	MEMF(frame + 0x14u) = stack_44;
 	vcVolumeObjectSetHitBounds(ecx, frame);
-	MEM32(frame) = float_to_bits(stack);
-	MEM32(frame + 4u) = float_to_bits(stack_40);
-	MEM32(frame + 0xCu) = float_to_bits(stack_38);
-	MEM32(frame + 0x10u) = float_to_bits(stack_34);
+	MEMF(frame) = stack;
+	MEMF(frame + 4u) = stack_40;
+	MEMF(frame + 0xCu) = stack_38;
+	MEMF(frame + 0x10u) = stack_34;
 	eax = LevelBoundsFaces(4);
 	MEM32(frame + 8u) = saved_z_2;
-	MEM32(frame + 0x14u) = float_to_bits(stack_44);
+	MEMF(frame + 0x14u) = stack_44;
 	vcVolumeObjectSetHitBounds(eax, frame);
-	MEM32(frame) = float_to_bits(stack);
-	MEM32(frame + 4u) = float_to_bits(stack_40);
-	MEM32(frame + 0xCu) = float_to_bits(stack_38);
-	MEM32(frame + 0x10u) = float_to_bits(stack_34);
+	MEMF(frame) = stack;
+	MEMF(frame + 4u) = stack_40;
+	MEMF(frame + 0xCu) = stack_38;
+	MEMF(frame + 0x10u) = stack_34;
 	edx = LevelBoundsFaces(5);
-	MEM32(frame + 8u) = float_to_bits(stack_3C);
+	MEMF(frame + 8u) = stack_3C;
 	MEM32(frame + 0x14u) = saved_z;
 	vcVolumeObjectSetHitBounds(edx, frame);
 	esi = LevelBoundsFaces_VA;
@@ -779,31 +779,31 @@ void LevelGetBounds(uint32_t level_handle, uint32_t bounds_out)
 		{
 			level_box = bounds_out;
 			LevelBox_min_x(level_box) = (float)(double)LevelFileBoundsMin(0);
-			LevelBox_min_y_BITS(level_box) = LevelFileBoundsMin_BITS(1);
-			LevelBox_min_z_BITS(level_box) = LevelFileBoundsMin_BITS(2);
-			LevelBox_max_x_BITS(level_box) = LevelFileBoundsMax_BITS(0);
-			LevelBox_max_y_BITS(level_box) = LevelFileBoundsMax_BITS(1);
-			LevelBox_max_z_BITS(level_box) = LevelFileBoundsMax_BITS(2);
+			LevelBox_min_y(level_box) = LevelFileBoundsMin(1);
+			LevelBox_min_z(level_box) = LevelFileBoundsMin(2);
+			LevelBox_max_x(level_box) = LevelFileBoundsMax(0);
+			LevelBox_max_y(level_box) = LevelFileBoundsMax(1);
+			LevelBox_max_z(level_box) = LevelFileBoundsMax(2);
 			return;
 		}
 		level_box_2 = bounds_out;
-		LevelBox_min_x_BITS(level_box_2) = MEM32(eax + 0x40u);
-		LevelBox_min_y_BITS(level_box_2) = MEM32(eax + 0x44u);
-		LevelBox_min_z_BITS(level_box_2) = MEM32(eax + 0x48u);
-		LevelBox_max_x_BITS(level_box_2) = MEM32(eax + 0x4Cu);
-		LevelBox_max_y_BITS(level_box_2) = MEM32(eax + 0x50u);
-		LevelBox_max_z_BITS(level_box_2) = MEM32(eax + 0x54u);
+		LevelBox_min_x(level_box_2) = MEMF(eax + 0x40u);
+		LevelBox_min_y(level_box_2) = MEMF(eax + 0x44u);
+		LevelBox_min_z(level_box_2) = MEMF(eax + 0x48u);
+		LevelBox_max_x(level_box_2) = MEMF(eax + 0x4Cu);
+		LevelBox_max_y(level_box_2) = MEMF(eax + 0x50u);
+		LevelBox_max_z(level_box_2) = MEMF(eax + 0x54u);
 		return;
 	}
 	if (level_handle_2 == 0u || (level_handle_2 & ~0xFFFFFFu) != 0u)
 	{
 		level_box = bounds_out;
 		LevelBox_min_x(level_box) = (float)(double)LevelFileBoundsMin(0);
-		LevelBox_min_y_BITS(level_box) = LevelFileBoundsMin_BITS(1);
-		LevelBox_min_z_BITS(level_box) = LevelFileBoundsMin_BITS(2);
-		LevelBox_max_x_BITS(level_box) = LevelFileBoundsMax_BITS(0);
-		LevelBox_max_y_BITS(level_box) = LevelFileBoundsMax_BITS(1);
-		LevelBox_max_z_BITS(level_box) = LevelFileBoundsMax_BITS(2);
+		LevelBox_min_y(level_box) = LevelFileBoundsMin(1);
+		LevelBox_min_z(level_box) = LevelFileBoundsMin(2);
+		LevelBox_max_x(level_box) = LevelFileBoundsMax(0);
+		LevelBox_max_y(level_box) = LevelFileBoundsMax(1);
+		LevelBox_max_z(level_box) = LevelFileBoundsMax(2);
 		return;
 	}
 	vcObjectCacheHandle = level_handle_2;
@@ -813,20 +813,20 @@ void LevelGetBounds(uint32_t level_handle, uint32_t bounds_out)
 	{
 		level_box = bounds_out;
 		LevelBox_min_x(level_box) = (float)(double)LevelFileBoundsMin(0);
-		LevelBox_min_y_BITS(level_box) = LevelFileBoundsMin_BITS(1);
-		LevelBox_min_z_BITS(level_box) = LevelFileBoundsMin_BITS(2);
-		LevelBox_max_x_BITS(level_box) = LevelFileBoundsMax_BITS(0);
-		LevelBox_max_y_BITS(level_box) = LevelFileBoundsMax_BITS(1);
-		LevelBox_max_z_BITS(level_box) = LevelFileBoundsMax_BITS(2);
+		LevelBox_min_y(level_box) = LevelFileBoundsMin(1);
+		LevelBox_min_z(level_box) = LevelFileBoundsMin(2);
+		LevelBox_max_x(level_box) = LevelFileBoundsMax(0);
+		LevelBox_max_y(level_box) = LevelFileBoundsMax(1);
+		LevelBox_max_z(level_box) = LevelFileBoundsMax(2);
 		return;
 	}
 	level_box_2 = bounds_out;
-	LevelBox_min_x_BITS(level_box_2) = MEM32(eax + 0x40u);
-	LevelBox_min_y_BITS(level_box_2) = MEM32(eax + 0x44u);
-	LevelBox_min_z_BITS(level_box_2) = MEM32(eax + 0x48u);
-	LevelBox_max_x_BITS(level_box_2) = MEM32(eax + 0x4Cu);
-	LevelBox_max_y_BITS(level_box_2) = MEM32(eax + 0x50u);
-	LevelBox_max_z_BITS(level_box_2) = MEM32(eax + 0x54u);
+	LevelBox_min_x(level_box_2) = MEMF(eax + 0x40u);
+	LevelBox_min_y(level_box_2) = MEMF(eax + 0x44u);
+	LevelBox_min_z(level_box_2) = MEMF(eax + 0x48u);
+	LevelBox_max_x(level_box_2) = MEMF(eax + 0x4Cu);
+	LevelBox_max_y(level_box_2) = MEMF(eax + 0x50u);
+	LevelBox_max_z(level_box_2) = MEMF(eax + 0x54u);
 }
 
 /* Stores ecx and the level file bounds (LevelFileBoundsMin_VA and LevelFileBoundsMax_VA) into the fields
@@ -834,10 +834,10 @@ void LevelGetBounds(uint32_t level_handle, uint32_t bounds_out)
 void LevelStoreFileBounds(uint32_t eax, uint32_t ecx)
 {
 	MEM32(eax + 4u) = ecx;
-	MEM32(eax + 8u) = LevelFileBoundsMin_BITS(2);
-	MEM32(eax + 0xCu) = LevelFileBoundsMax_BITS(0);
-	MEM32(eax + 0x10u) = LevelFileBoundsMax_BITS(1);
-	MEM32(eax + 0x14u) = LevelFileBoundsMax_BITS(2);
+	MEMF(eax + 8u) = LevelFileBoundsMin(2);
+	MEMF(eax + 0xCu) = LevelFileBoundsMax(0);
+	MEMF(eax + 0x10u) = LevelFileBoundsMax(1);
+	MEMF(eax + 0x14u) = LevelFileBoundsMax(2);
 }
 
 /* Applies an action code to LevelMusic: 0xFFFFFFFE calls MusicRelease, 0xFFFFFFFF resolves the
@@ -1267,12 +1267,12 @@ uint32_t LevelBoundsSet(uint32_t bounds_min, uint32_t bounds_max)
 	uint32_t vector3 = 0, z = 0;
 
 	vector3 = bounds_min;
-	LevelBoundsMin_BITS(0) = Vector3_x_BITS(vector3);
-	LevelBoundsMin_BITS(1) = Vector3_y_BITS(vector3);
-	LevelBoundsMin_BITS(2) = Vector3_z_BITS(vector3);
+	LevelBoundsMin(0) = Vector3_x(vector3);
+	LevelBoundsMin(1) = Vector3_y(vector3);
+	LevelBoundsMin(2) = Vector3_z(vector3);
 	vector3 = bounds_max;
-	LevelBoundsMax_BITS(0) = Vector3_x_BITS(vector3);
-	LevelBoundsMax_BITS(1) = Vector3_y_BITS(vector3);
+	LevelBoundsMax(0) = Vector3_x(vector3);
+	LevelBoundsMax(1) = Vector3_y(vector3);
 	z = Vector3_z_BITS(vector3);
 	LevelBoundsMax_BITS(2) = z;
 	return z;

@@ -240,9 +240,9 @@ uint32_t DecalMgrRecentAdd(uint32_t object, uint32_t position, uint32_t size, ui
 	eax = (eax * 5u) << 2;
 	MEM32(edi + eax + 0x10u) = time;
 	vector3 = position;
-	MEM32(eax + MEM32(object_2 + 0x28u)) = Vector3_x_BITS(vector3);
-	MEM32(eax + MEM32(object_2 + 0x28u) + 4u) = Vector3_y_BITS(vector3);
-	MEM32(eax + MEM32(object_2 + 0x28u) + 8u) = Vector3_z_BITS(vector3);
+	MEMF(eax + MEM32(object_2 + 0x28u)) = Vector3_x(vector3);
+	MEMF(eax + MEM32(object_2 + 0x28u) + 4u) = Vector3_y(vector3);
+	MEMF(eax + MEM32(object_2 + 0x28u) + 8u) = Vector3_z(vector3);
 	MEM32(eax + MEM32(object_2 + 0x28u) + 0xCu) = size;
 	return 1u;
 }
@@ -516,9 +516,9 @@ uint32_t DecalMgrRequestDecal(uint32_t handle, uint32_t position, uint32_t size)
 		eax = DecalMgrNoteRecentDecal(eax, vector3, size_2);
 		if (eax != 0u)
 		{
-			MEM32(MEM32(esi + 0x20u) + MEM32(esi + 0x1Cu) * 5u * 4u) = Vector3_x_BITS(vector3);
-			MEM32(MEM32(esi + 0x20u) + MEM32(esi + 0x1Cu) * 5u * 4u + 4u) = Vector3_y_BITS(vector3);
-			MEM32(MEM32(esi + 0x20u) + MEM32(esi + 0x1Cu) * 5u * 4u + 8u) = Vector3_z_BITS(vector3);
+			MEMF(MEM32(esi + 0x20u) + MEM32(esi + 0x1Cu) * 5u * 4u) = Vector3_x(vector3);
+			MEMF(MEM32(esi + 0x20u) + MEM32(esi + 0x1Cu) * 5u * 4u + 4u) = Vector3_y(vector3);
+			MEMF(MEM32(esi + 0x20u) + MEM32(esi + 0x1Cu) * 5u * 4u + 8u) = Vector3_z(vector3);
 			eax = MEM32(esi + 0x20u);
 			MEM32(eax + MEM32(esi + 0x1Cu) * 5u * 4u + 0xCu) = size_2;
 			MEM32(esi + 0x1Cu) = MEM32(esi + 0x1Cu) + 1u;
@@ -987,9 +987,9 @@ void DecalBuildTextureMatrix(uint32_t result, uint32_t position, uint32_t direct
 	MEM32(frame + 0x90u) = 0u;
 	MEM32(frame + 0x94u) = 0x3F800000u;
 	MEM32(frame + 0x98u) = 0u;
-	MEM32(frame + 0x9Cu) = float_to_bits(stack_164);
-	MEM32(frame + 0xA0u) = float_to_bits(stack);
-	MEM32(frame + 0xA4u) = float_to_bits(stack_15C);
+	MEMF(frame + 0x9Cu) = stack_164;
+	MEMF(frame + 0xA0u) = stack;
+	MEMF(frame + 0xA4u) = stack_15C;
 	MEM32(frame + 0xA8u) = 0x3F800000u;
 	eax = MEM32(frame + 0x30u);
 	ecx = MEM32(frame + 0x3Cu);

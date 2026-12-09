@@ -118,10 +118,11 @@ uint32_t gcLevel_GetSize(void)
    (GameplayLevelOn 0), sets flags of the named scene object. Hands back 1. */
 uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32_t version, uint32_t level_record)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, frame = 0, gc_level = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, root_objects = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, frame = 0, gc_level = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, root_objects = 0;
 	uint32_t stack_B4 = 0, stack_C8 = 0, stack_D0 = 0, saved_level_record = 0, saved_version = 0, saved_file = 0, saved_level_handle = 0;
 	float stack_B0 = 0;
 	uint32_t t4 = 0, t5 = 0;
+	float level = 0, level_file_bounds_max = 0, level_file_bounds_max_2 = 0, level_file_bounds_min = 0, level_file_bounds_min_2 = 0;
 	double t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0xACu;
@@ -181,17 +182,17 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 		FileReadTriples(esi, frame + 0x1Cu, 1u, &ignored, &ignored_3);
 		FileReadTriples(esi, frame + 0x10u, 1u, &ignored, &ignored_3);
 		LevelCreateSceneBoundsResolved(ebx, frame + 0x1Cu, frame + 0x10u);
-		edx_2 = MEM32(frame + 0x20u);
-		eax = MEM32(frame + 0x24u);
-		LevelFileBoundsMin_BITS(0) = MEM32(frame + 0x1Cu);
-		ecx = MEM32(frame + 0x10u);
-		LevelFileBoundsMin_BITS(1) = edx_2;
-		edx_2 = MEM32(frame + 0x14u);
-		LevelFileBoundsMin_BITS(2) = eax;
-		eax = MEM32(frame + 0x18u);
-		LevelFileBoundsMax_BITS(0) = ecx;
-		LevelFileBoundsMax_BITS(1) = edx_2;
-		LevelFileBoundsMax_BITS(2) = eax;
+		level_file_bounds_min = MEMF(frame + 0x20u);
+		level_file_bounds_min_2 = MEMF(frame + 0x24u);
+		LevelFileBoundsMin(0) = MEMF(frame + 0x1Cu);
+		level_file_bounds_max = MEMF(frame + 0x10u);
+		LevelFileBoundsMin(1) = level_file_bounds_min;
+		level = MEMF(frame + 0x14u);
+		LevelFileBoundsMin(2) = level_file_bounds_min_2;
+		level_file_bounds_max_2 = MEMF(frame + 0x18u);
+		LevelFileBoundsMax(0) = level_file_bounds_max;
+		LevelFileBoundsMax(1) = level;
+		LevelFileBoundsMax(2) = level_file_bounds_max_2;
 		ebx = frame + 0x1Cu;
 		t1 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u));
 		MEMF(frame + 0xCu) = (float)x87_round(sqrt(x87_round(t1 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))))));
@@ -254,10 +255,10 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 		vcFileReadU32(esi, ebx);
 		edi = gc_level + 0x118u;
 		vcFileReadU32(esi, edi);
-		edx_2 = MEM32(edi);
+		level = MEMF(edi);
 		edi = saved_version;
-		LevelBoundsInsetA_BITS = MEM32(ebx);
-		LevelBoundsInsetB_BITS = edx_2;
+		LevelBoundsInsetA = MEMF(ebx);
+		LevelBoundsInsetB = level;
 	}
 	if (edi >= 0xCu)
 		vcFileReadU32(esi, gc_level + 0x11Cu);
@@ -314,11 +315,11 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 	ColorSetObjectColor(gc_level + 0x68u);
 	ColorSetVertexColor(gc_level + 0x78u);
 	LevelFogOn = gcLevel_fog_on(gc_level);
-	LevelFogStart_BITS = gcLevel_fog_start_BITS(gc_level);
-	LevelFogEnd_BITS = gcLevel_fog_end_BITS(gc_level);
+	LevelFogStart = gcLevel_fog_start(gc_level);
+	LevelFogEnd = gcLevel_fog_end(gc_level);
 	LevelFogColor = gcLevel_fog_color(gc_level);
-	LevelNearPlane_BITS = gcLevel_near_plane_BITS(gc_level);
-	LevelFarPlane_BITS = gcLevel_far_plane_BITS(gc_level);
+	LevelNearPlane = gcLevel_near_plane(gc_level);
+	LevelFarPlane = gcLevel_far_plane(gc_level);
 	GameObjectLoad(esi, &eax, &ignored_3);
 	gcLevel_root_objects(gc_level) = eax;
 	if (eax != 0u)

@@ -921,8 +921,8 @@ void NoseconePickupSetOffsetFromBounds(uint32_t entry, uint32_t pickup, uint32_t
 	frame = g_esp;
 	vcSceneObjectGetBounds(Item_scene(pickup), frame);
 	Item_attach_offset(pickup)[1] = (float)x87_round(FLOAT_AT(frame + 4u) - FLOAT_AT(frame + 0x10u));
-	Item_attach_offset_BITS(pickup)[0] = 0u;
-	Item_attach_offset_BITS(pickup)[2] = 0u;
+	Item_attach_offset(pickup)[0] = 0.0f;
+	Item_attach_offset(pickup)[2] = 0.0f;
 	GameObjectCreateAttachedSceneObject(pickup, data);
 	if (MEM32(data + 8u) != 0u)
 	{

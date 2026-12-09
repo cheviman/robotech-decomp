@@ -180,7 +180,7 @@ uint32_t VersusFogSet(void)
 		ecx = VersusHighFogDistance_BITS;
 		LevelFogColor = eax;
 		LevelFogOn = 1u;
-		LevelFogStart_BITS = 0x42700000u;
+		LevelFogStart = 6e+01;
 		LevelFogEnd_BITS = ecx;
 		eax = FogParametersSet(0x42700000u, ecx, eax);
 		return eax;
@@ -189,7 +189,7 @@ uint32_t VersusFogSet(void)
 		ecx = VersusHighFogDistance_BITS;
 		LevelFogColor = eax;
 		LevelFogOn = 1u;
-		LevelFogStart_BITS = 0x42700000u;
+		LevelFogStart = 6e+01;
 		LevelFogEnd_BITS = ecx;
 		eax = FogParametersSet(0x42700000u, ecx, eax);
 		return eax;
@@ -198,7 +198,7 @@ uint32_t VersusFogSet(void)
 		ecx = VersusHighFogDistance_BITS;
 		LevelFogColor = eax;
 		LevelFogOn = 1u;
-		LevelFogStart_BITS = 0x42700000u;
+		LevelFogStart = 6e+01;
 		LevelFogEnd_BITS = ecx;
 		eax = FogParametersSet(0x42700000u, ecx, eax);
 		return eax;
@@ -207,7 +207,7 @@ uint32_t VersusFogSet(void)
 		ecx = VersusHighFogDistance_BITS;
 		LevelFogColor = eax;
 		LevelFogOn = 1u;
-		LevelFogStart_BITS = 0x42700000u;
+		LevelFogStart = 6e+01;
 		LevelFogEnd_BITS = ecx;
 		eax = FogParametersSet(0x42700000u, ecx, eax);
 		return eax;
@@ -216,7 +216,7 @@ uint32_t VersusFogSet(void)
 		ecx = VersusHighFogDistance_BITS;
 		LevelFogColor = eax;
 		LevelFogOn = 1u;
-		LevelFogStart_BITS = 0x42700000u;
+		LevelFogStart = 6e+01;
 		LevelFogEnd_BITS = ecx;
 		eax = FogParametersSet(0x42700000u, ecx, eax);
 		return eax;

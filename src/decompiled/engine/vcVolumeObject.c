@@ -221,12 +221,12 @@ uint32_t vcVolumeObjectSetHitBounds(uint32_t handle, uint32_t bounds)
 	else
 		eax = vcObjectCacheData;
 	level_box = bounds;
-	MEM32(eax + 0x78u) = LevelBox_min_x_BITS(level_box);
-	MEM32(eax + 0x7Cu) = LevelBox_min_y_BITS(level_box);
-	MEM32(eax + 0x80u) = LevelBox_min_z_BITS(level_box);
-	MEM32(eax + 0x84u) = LevelBox_max_x_BITS(level_box);
-	MEM32(eax + 0x88u) = LevelBox_max_y_BITS(level_box);
-	MEM32(eax + 0x8Cu) = LevelBox_max_z_BITS(level_box);
+	MEMF(eax + 0x78u) = LevelBox_min_x(level_box);
+	MEMF(eax + 0x7Cu) = LevelBox_min_y(level_box);
+	MEMF(eax + 0x80u) = LevelBox_min_z(level_box);
+	MEMF(eax + 0x84u) = LevelBox_max_x(level_box);
+	MEMF(eax + 0x88u) = LevelBox_max_y(level_box);
+	MEMF(eax + 0x8Cu) = LevelBox_max_z(level_box);
 	SceneObjectInsertBoundsAndHitBounds(eax, eax, eax + 0x24u, &eax, &ignored);
 	return eax;
 }
@@ -251,12 +251,12 @@ void SceneObjectGetBounds(uint32_t handle, uint32_t bounds)
 	else
 		eax = vcObjectCacheData;
 	level_box = bounds;
-	LevelBox_min_x_BITS(level_box) = MEM32(eax + 0x78u);
-	LevelBox_min_y_BITS(level_box) = MEM32(eax + 0x7Cu);
-	LevelBox_min_z_BITS(level_box) = MEM32(eax + 0x80u);
-	LevelBox_max_x_BITS(level_box) = MEM32(eax + 0x84u);
-	LevelBox_max_y_BITS(level_box) = MEM32(eax + 0x88u);
-	LevelBox_max_z_BITS(level_box) = MEM32(eax + 0x8Cu);
+	LevelBox_min_x(level_box) = MEMF(eax + 0x78u);
+	LevelBox_min_y(level_box) = MEMF(eax + 0x7Cu);
+	LevelBox_min_z(level_box) = MEMF(eax + 0x80u);
+	LevelBox_max_x(level_box) = MEMF(eax + 0x84u);
+	LevelBox_max_y(level_box) = MEMF(eax + 0x88u);
+	LevelBox_max_z(level_box) = MEMF(eax + 0x8Cu);
 }
 
 void vcVolumeObjectRayIntersect_entry(void)

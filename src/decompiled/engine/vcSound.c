@@ -1842,13 +1842,13 @@ void SoundPauseSet(uint32_t paused, uint32_t *p_eax, uint32_t *p_edx)
 void SoundMasterVolumeSet(uint32_t volume, uint32_t *p_eax, uint32_t *p_edx, double *p_f0)
 {
 	uint32_t volume_2 = 0;
-	uint32_t stack = 0;
+	float stack = 0;
 
 	volume_2 = volume;
-	stack = SoundMasterVolume_BITS;
+	stack = SoundMasterVolume;
 	SoundMasterVolume_BITS = volume_2;
 	SoundSystemApplyMasterVolume(volume_2, p_eax, p_edx);
-	*p_f0 = x87_float(stack);
+	*p_f0 = stack;
 }
 
 /* Initializes the sound system globals (0x2BF320 set to 1, lists at 0x2BF324, 0x2BF354 and 0x2BF378) by
@@ -1859,14 +1859,14 @@ uint32_t vcSoundSystemInit(void)
 
 	SoundPlayerCount = 1u;
 	Matrix3x3Identity(SoundListenerAxes_VA, &ignored, &ignored_2);
-	SoundListenerPosition_BITS(0) = 0u;
-	SoundListenerPosition_BITS(1) = 0u;
-	SoundListenerPosition_BITS(2) = 0u;
+	SoundListenerPosition(0) = 0.0f;
+	SoundListenerPosition(1) = 0.0f;
+	SoundListenerPosition(2) = 0.0f;
 	Matrix3x3Identity(SoundPlayerAxes_VA, &ignored, &ignored_2);
 	Matrix3x3Identity(SoundPlayerAxes(1), &ignored, &edx);
-	Vector3_x_BITS(SoundPlayerPositions(1)) = 0u;
-	Vector3_y_BITS(SoundPlayerPositions(1)) = 0u;
-	Vector3_z_BITS(SoundPlayerPositions(1)) = 0u;
+	Vector3_x(SoundPlayerPositions(1)) = 0.0f;
+	Vector3_y(SoundPlayerPositions(1)) = 0.0f;
+	Vector3_z(SoundPlayerPositions(1)) = 0.0f;
 	SoundAudibleCount = 0u;
 	SoundEndedCount = 0u;
 	return edx;
@@ -1919,23 +1919,24 @@ uint32_t vcSoundSetPlayerCount(uint32_t player_count)
    or less, otherwise indexing per-player arrays. */
 void vcSoundSetListener(uint32_t orientation, uint32_t position, uint32_t player, uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t eax = 0, matrix3x3 = 0, matrix3x3_2 = 0, player_2 = 0, vector3 = 0, vector3_2 = 0, z = 0, zz = 0;
+	uint32_t eax = 0, matrix3x3 = 0, matrix3x3_2 = 0, player_2 = 0, vector3 = 0, vector3_2 = 0, z = 0;
+	float zz = 0;
 
 	if (SoundPlayerCount <= 1)
 	{
 		matrix3x3 = orientation;
-		SoundListenerAxes_BITS(0) = Matrix3x3_xx_BITS(matrix3x3);
-		SoundListenerAxes_BITS(1) = Matrix3x3_xy_BITS(matrix3x3);
-		SoundListenerAxes_BITS(2) = Matrix3x3_xz_BITS(matrix3x3);
-		SoundListenerAxes_BITS(3) = Matrix3x3_yx_BITS(matrix3x3);
-		SoundListenerAxes_BITS(4) = Matrix3x3_yy_BITS(matrix3x3);
-		SoundListenerAxes_BITS(5) = Matrix3x3_yz_BITS(matrix3x3);
-		SoundListenerAxes_BITS(6) = Matrix3x3_zx_BITS(matrix3x3);
-		SoundListenerAxes_BITS(7) = Matrix3x3_zy_BITS(matrix3x3);
-		zz = Matrix3x3_zz_BITS(matrix3x3);
+		SoundListenerAxes(0) = Matrix3x3_xx(matrix3x3);
+		SoundListenerAxes(1) = Matrix3x3_xy(matrix3x3);
+		SoundListenerAxes(2) = Matrix3x3_xz(matrix3x3);
+		SoundListenerAxes(3) = Matrix3x3_yx(matrix3x3);
+		SoundListenerAxes(4) = Matrix3x3_yy(matrix3x3);
+		SoundListenerAxes(5) = Matrix3x3_yz(matrix3x3);
+		SoundListenerAxes(6) = Matrix3x3_zx(matrix3x3);
+		SoundListenerAxes(7) = Matrix3x3_zy(matrix3x3);
+		zz = Matrix3x3_zz(matrix3x3);
 		vector3 = position;
-		SoundListenerAxes_BITS(8) = zz;
-		SoundListenerPosition_BITS(0) = Vector3_x_BITS(vector3);
+		SoundListenerAxes(8) = zz;
+		SoundListenerPosition(0) = Vector3_x(vector3);
 		*p_edx = Vector3_y_BITS(vector3);
 		SoundListenerPosition_BITS(1) = *p_edx;
 		z = Vector3_z_BITS(vector3);
@@ -1946,21 +1947,21 @@ void vcSoundSetListener(uint32_t orientation, uint32_t position, uint32_t player
 	matrix3x3_2 = orientation;
 	player_2 = player;
 	eax = (player_2 * 9u) << 2;
-	MEM32(eax + SoundPlayerAxes_VA) = Matrix3x3_xx_BITS(matrix3x3_2);
-	MEM32(eax + Matrix3x3_xy_VA(SoundPlayerAxes_VA)) = Matrix3x3_xy_BITS(matrix3x3_2);
-	MEM32(eax + Matrix3x3_xz_VA(SoundPlayerAxes_VA)) = Matrix3x3_xz_BITS(matrix3x3_2);
-	MEM32(eax + Matrix3x3_yx_VA(SoundPlayerAxes_VA)) = Matrix3x3_yx_BITS(matrix3x3_2);
-	MEM32(eax + Matrix3x3_yy_VA(SoundPlayerAxes_VA)) = Matrix3x3_yy_BITS(matrix3x3_2);
-	MEM32(eax + Matrix3x3_yz_VA(SoundPlayerAxes_VA)) = Matrix3x3_yz_BITS(matrix3x3_2);
-	MEM32(eax + Matrix3x3_zx_VA(SoundPlayerAxes_VA)) = Matrix3x3_zx_BITS(matrix3x3_2);
-	MEM32(eax + Matrix3x3_zy_VA(SoundPlayerAxes_VA)) = Matrix3x3_zy_BITS(matrix3x3_2);
-	MEM32(eax + Matrix3x3_zz_VA(SoundPlayerAxes_VA)) = Matrix3x3_zz_BITS(matrix3x3_2);
+	MEMF(eax + SoundPlayerAxes_VA) = Matrix3x3_xx(matrix3x3_2);
+	MEMF(eax + Matrix3x3_xy_VA(SoundPlayerAxes_VA)) = Matrix3x3_xy(matrix3x3_2);
+	MEMF(eax + Matrix3x3_xz_VA(SoundPlayerAxes_VA)) = Matrix3x3_xz(matrix3x3_2);
+	MEMF(eax + Matrix3x3_yx_VA(SoundPlayerAxes_VA)) = Matrix3x3_yx(matrix3x3_2);
+	MEMF(eax + Matrix3x3_yy_VA(SoundPlayerAxes_VA)) = Matrix3x3_yy(matrix3x3_2);
+	MEMF(eax + Matrix3x3_yz_VA(SoundPlayerAxes_VA)) = Matrix3x3_yz(matrix3x3_2);
+	MEMF(eax + Matrix3x3_zx_VA(SoundPlayerAxes_VA)) = Matrix3x3_zx(matrix3x3_2);
+	MEMF(eax + Matrix3x3_zy_VA(SoundPlayerAxes_VA)) = Matrix3x3_zy(matrix3x3_2);
+	MEMF(eax + Matrix3x3_zz_VA(SoundPlayerAxes_VA)) = Matrix3x3_zz(matrix3x3_2);
 	vector3_2 = position;
 	eax = (player_2 * 3u) << 2;
-	MEM32(eax + SoundPlayerPositions_VA) = Vector3_x_BITS(vector3_2);
+	MEMF(eax + SoundPlayerPositions_VA) = Vector3_x(vector3_2);
 	*p_edx = Vector3_y_BITS(vector3_2);
 	MEM32(eax + Vector3_y_VA(SoundPlayerPositions_VA)) = *p_edx;
-	MEM32(eax + Vector3_z_VA(SoundPlayerPositions_VA)) = Vector3_z_BITS(vector3_2);
+	MEMF(eax + Vector3_z_VA(SoundPlayerPositions_VA)) = Vector3_z(vector3_2);
 	*p_eax = eax;
 }
 
@@ -1974,14 +1975,14 @@ uint32_t SoundSystemReset(uint32_t edx)
 	SoundSystemReleaseAllBuffers(edx);
 	SoundPlayerCount = 1u;
 	Matrix3x3Identity(SoundListenerAxes_VA, &ignored, &ignored_2);
-	SoundListenerPosition_BITS(0) = 0u;
-	SoundListenerPosition_BITS(1) = 0u;
-	SoundListenerPosition_BITS(2) = 0u;
+	SoundListenerPosition(0) = 0.0f;
+	SoundListenerPosition(1) = 0.0f;
+	SoundListenerPosition(2) = 0.0f;
 	Matrix3x3Identity(SoundPlayerAxes_VA, &ignored, &ignored_2);
 	Matrix3x3Identity(SoundPlayerAxes(1), &ignored, &ignored_2);
-	Vector3_x_BITS(SoundPlayerPositions(1)) = 0u;
-	Vector3_y_BITS(SoundPlayerPositions(1)) = 0u;
-	Vector3_z_BITS(SoundPlayerPositions(1)) = 0u;
+	Vector3_x(SoundPlayerPositions(1)) = 0.0f;
+	Vector3_y(SoundPlayerPositions(1)) = 0.0f;
+	Vector3_z(SoundPlayerPositions(1)) = 0.0f;
 	SoundAudibleCount = 0u;
 	SoundPendingCount = 0u;
 	return 0u;
@@ -2310,6 +2311,7 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 	uint32_t stack = 0, saved_eax = 0;
 	float stack_154 = 0;
 	uint32_t t1 = 0;
+	float sound_listener_position = 0, sound_listener_position_2 = 0;
 	double f0 = 0, f1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
 	g_esp = g_esp - 0x144u;
@@ -2318,20 +2320,20 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 	if (SoundPlayerCount > 1)
 	{
 		Matrix3x3Identity(SoundListenerAxes_VA, &ignored, &ignored_2);
-		SoundListenerPosition_BITS(0) = 0u;
-		SoundListenerPosition_BITS(1) = 0u;
-		SoundListenerPosition_BITS(2) = 0u;
+		SoundListenerPosition(0) = 0.0f;
+		SoundListenerPosition(1) = 0.0f;
+		SoundListenerPosition(2) = 0.0f;
 	}
-	ecx = SoundListenerPosition_BITS(1);
-	edx = SoundListenerPosition_BITS(2);
-	MEM32(frame + 0x24u) = SoundListenerPosition_BITS(0);
+	sound_listener_position = SoundListenerPosition(1);
+	sound_listener_position_2 = SoundListenerPosition(2);
+	MEMF(frame + 0x24u) = SoundListenerPosition(0);
 	MEM32(frame + 0x38u) = frame + 0x44u;
 	ebp = 0u;
 	edi = 0u;
 	t1 = SoundPlayerCount;
 	eax = SoundPendingCount;
-	MEM32(frame + 0x28u) = ecx;
-	MEM32(frame + 0x2Cu) = edx;
+	MEMF(frame + 0x28u) = sound_listener_position;
+	MEMF(frame + 0x2Cu) = sound_listener_position_2;
 	MEM32(frame + 0x30u) = 0u;
 	MEM32(frame + 0x34u) = 0x20u;
 	if ((int32_t)t1 <= (int32_t)ebx)
@@ -2873,9 +2875,9 @@ uint32_t ObjectSetPosition(uint32_t object_handle, uint32_t position)
 	{
 		vector3 = position;
 		edx = eax + 0x18u;
-		MEM32(edx) = Vector3_x_BITS(vector3);
-		MEM32(eax + 0x1Cu) = Vector3_y_BITS(vector3);
-		MEM32(eax + 0x20u) = Vector3_z_BITS(vector3);
+		MEMF(edx) = Vector3_x(vector3);
+		MEMF(eax + 0x1Cu) = Vector3_y(vector3);
+		MEMF(eax + 0x20u) = Vector3_z(vector3);
 		ecx = MEM32(eax + 0x3Cu);
 		if (ecx != 0u)
 			vcQuadtreeMove(SoundQuadtree, ecx, edx, MEM32(eax + 0x34u), &eax, &ignored);
