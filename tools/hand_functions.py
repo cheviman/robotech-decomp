@@ -48,6 +48,7 @@ PORT_FIXES = os.path.join(REPO, "src", "port_fixes.c")
 MANUAL_FOR_TOOLKIT = os.path.join(REPO, "analysis", "recomp_manual.c")
 sys.path.insert(0, os.path.join(REPO, "tools"))
 import symbols  # noqa: E402
+import decompiled_c  # noqa: E402
 
 # ENTRY_CDECL2(vcObjectFind), ENTRY_CDECL1_VOID(...), ENTRY_CDECL0_FLOAT(...), ENTRY_THISCALL0_VOID(...),
 # ENTRY_REGISTERS_VOID(vcSceneObjectUnlink, g_eax, g_esi, g_ebx)
@@ -94,7 +95,7 @@ def decompiled_functions():
     (tools/decompile.py build): NAME is a name of symbols.txt or sub_ and the address."""
     names = {name: address for address, name in symbols.load()["func"].items()}
     found = {}
-    for path in glob.glob(os.path.join(DECOMPILED_DIR, "*.c")):
+    for path in decompiled_c.paths(DECOMPILED_DIR):
         for name in re.findall(r"(?m)^void (\w+)_entry\(void\)$", open(path, encoding="utf-8").read()):
             address = names.get(name)
             if address is None and re.match(r"sub_[0-9A-F]{8}$", name):

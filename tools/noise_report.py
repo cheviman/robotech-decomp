@@ -41,6 +41,7 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "tools"))
 import coverage  # noqa: E402  (the XBE's bytes by class)
+import decompiled_c  # noqa: E402
 import faithful  # noqa: E402  (the clean lines, and more kinds of the decompiled C)
 import symbols  # noqa: E402  (the names, for the places they name)
 import hand_functions  # noqa: E402  (the functions written by hand, by their entries)
@@ -158,7 +159,7 @@ def named_places():
 def measure_decompiled():
     counts = {k: 0 for k, _, _ in DECOMPILED_KINDS}
     unnamed_fields = named_places()
-    for path in sorted(glob.glob(os.path.join(DECOMPILED, "*.c"))):
+    for path in decompiled_c.paths(DECOMPILED):
         text = open(path, encoding="utf-8", errors="replace").read()
         # the functions, but for the entries at the end
         bodies = re.split(r"(?m)^(?=\w[\w \*]*\b\w+\([^;]*\)\s*$)", text)

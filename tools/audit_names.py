@@ -9,7 +9,7 @@
                                                   longer has, rewritten with today's names (to paste)
 
 Reads symbols/symbols.txt (the names, their sections, the comments, the `type` lines), symbols/registries.json
-(whose function each register and slot is) and src/decompiled/decompiled.c (the code). The decompiled C may be
+(whose function each register and slot is) and src/decompiled/ (the code). The decompiled C may be
 older than symbols.txt (a round that names without building): build/symbols.before_types.txt, when it is
 there, is the symbols.txt the C was written from, and every name of the C is taken to today's by its address.
 The recompiled C (src/recomp/gen) gives the calls of the functions the decompiler does not write, and the XBE
@@ -43,7 +43,8 @@ KEPT = os.path.join(REPO, "symbols", "audit_kept.txt")
 SYM = os.path.join(REPO, "symbols", "symbols.txt")
 BEFORE = os.path.join(REPO, "build", "symbols.before_types.txt")
 REGISTRIES = os.path.join(REPO, "symbols", "registries.json")
-SRC = os.path.join(REPO, "src", "decompiled", "decompiled.c")
+sys.path.insert(0, os.path.join(REPO, "tools"))
+import decompiled_c  # noqa: E402
 GEN = os.path.join(REPO, "src", "recomp", "gen")
 XBE = os.path.join(REPO, "RB-XBE", "Robotech Battlecry", "default.xbe")
 
@@ -119,7 +120,7 @@ class Code:
         before = Symbols(BEFORE) if os.path.exists(BEFORE) else sym
         old_address = dict(before.address)
         self.stale = {n: a for n, a in before.address.items() if sym.func.get(a) != n}   # old name: address
-        lines = open(SRC, encoding="utf-8").read().split("\n")
+        lines = decompiled_c.text().split("\n")
         sig = re.compile(r"^([A-Za-z_][\w \*]*?)\b(\w+)\((.*)\)$")
         self.body, self.returns, self.params, self.entry_of = {}, {}, {}, {}
         named = {}                                   # the C's name: address

@@ -35,7 +35,7 @@ lines a byte the decompiled C has: an estimate.
 
     py -3 tools/faithful.py            # both rules, and what each kind costs by the port's
     py -3 tools/faithful.py --core     # what each kind costs by the core's
-    py -3 tools/faithful.py --src F    # another copy of decompiled.c
+    py -3 tools/faithful.py --src F    # another copy of the decompiled C: a file, or a folder like src/decompiled/
 
 "alone" is how many lines would come out clean with only that kind gone (a line with two kinds counts for
 neither).
@@ -51,9 +51,10 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "tools"))
+import decompiled_c  # noqa: E402  (the decompiled C's files)
 import hand_functions  # noqa: E402  (the functions written by hand)
 import symbols  # noqa: E402  (the names, for the places and the functions they name)
-SOURCE = os.path.join(REPO, "src", "decompiled", "decompiled.c")
+SOURCE = decompiled_c.FOLDER
 FUNCTIONS = os.path.join(REPO, "analysis", "disasm", "functions.json")
 DECOMPILED = os.path.join(REPO, "analysis", "decompiled_functions.json")
 
@@ -238,7 +239,7 @@ def not_in_c(sym, spans):
     def of_the_game(start):
         position = bisect.bisect_right(file_starts, start) - 1
         subject = files[position][1] if position >= 0 else ""
-        # (39 of the CRT's, XAPI's and Bink's lie in stretches of .text given to the game's files)
+        # (by the name too, should one of the CRT's, XAPI's or Bink's lie in a stretch given to a game file)
         return not subject.startswith(("xdk/", "bink/")) \
             and not sym["func"].get(start, "").startswith(("crt_", "xapi_", "Bink", "krnl_"))
 
@@ -261,7 +262,8 @@ def measure(path=SOURCE):
     sym = symbols.load()
     spans = {int(f["start"], 16): (int(f["end"], 16), f["section"])
              for f in json.load(open(FUNCTIONS, encoding="utf-8"))}
-    measured = functions(open(path, encoding="utf-8", errors="replace").read())
+    measured = functions(decompiled_c.text(path) if os.path.isdir(path)
+                         else open(path, encoding="utf-8", errors="replace").read())
     unnamed = unnamed_place(sym)
     lines = [(name, parameters, kinds_of(body, unnamed)) for name, parameters, body in measured]
     counts = counted(measured, set(spans) | set(sym["func"]))
@@ -294,7 +296,7 @@ def summary(counts, totals):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--core", action="store_true", help="what each kind costs by the core's rule")
-    ap.add_argument("--src", default=SOURCE, help="another copy of decompiled.c")
+    ap.add_argument("--src", default=SOURCE, help="another copy of the decompiled C")
     args = ap.parse_args()
     counts, lines, totals = measure(args.src)
     print("\n".join(summary(counts, totals)))

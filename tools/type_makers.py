@@ -13,7 +13,8 @@ make is made from the levels' data or from a table.
 import collections, json, os, re, struct, sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(REPO, "src", "decompiled", "decompiled.c")
+sys.path.insert(0, os.path.join(REPO, "tools"))
+import decompiled_c  # noqa: E402
 SYM = os.path.join(REPO, "symbols", "symbols.txt")
 XBE = os.path.join(REPO, "RB-XBE", "Robotech Battlecry", "default.xbe")
 
@@ -37,7 +38,7 @@ def xbe_strings():
 
 def functions():
     """[(name, parameters, body lines)] of the decompiled C."""
-    lines = open(SRC, encoding="utf-8").read().split("\n")
+    lines = decompiled_c.text().split("\n")
     sig = re.compile(r"^[A-Za-z_][\w \*]*?\b(\w+)\((.*)\)$")
     out, i = [], 0
     while i < len(lines):

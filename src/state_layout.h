@@ -108,12 +108,12 @@ VALUE(CinemaPlaying, 0x001BC760, HANDLE, 1, 0)          /* CinemaNodeBegin, Cine
 VALUE(CinemaSkipping, 0x001BC470, S32, 1, 0)            /* CinemaSkipSet, GameSessionCheckEnd */
 VALUE(HUDVisible, 0x001B09B0, S32, 1, 0)                /* GameSessionRun sets it, HUDScreenDraw reads it */
 
-VALUE(PlayerShotsFired, 0x001E6834, S32, 2, 0)          /* WeaponFire adds, VersusScoresReset clears; with one player, [1]
+VALUE(PlayerShotsFired, 0x001E6834, S32, 2, 0)          /* WeaponFire adds, PlayerShotStatsReset clears; with one player, [1]
                                                            counts all that no player controls (its 0 is Players[1]'s) */
 VALUE(PlayerShotsHit, 0x001E682C, S32, 2, 0)            /* PlayerHitsAdd (EntityTakeDamage) */
 VALUE(PlayerMissilesFired, 0x001E6824, S32, 2, 0)       /* WeaponFireMissiles */
 VALUE(PlayerMissilesHit, 0x001E681C, S32, 2, 0)         /* PlayerHitsAdd */
-VALUE(MissilesAlive, 0x001EEDB0, S32, 1, 0)             /* MemoryPoolReserve, Missile_DestroySceneObject */
+VALUE(MissilesAlive, 0x001EEDB0, S32, 1, 0)             /* MissileBudgetTake, Missile_DestroySceneObject */
 
 VALUE(MissionEndTimerOn, 0x001E62F0, S32, 1, 0)         /* MissionEndTimerStart, MissionEndTimerUpdate */
 VALUE(MissionEnding, 0x001E62F4, S32, 1, 0)             /* MissionEndStart does nothing twice by it */
@@ -128,7 +128,7 @@ VALUE(MissionTime, 0x001BC494, U32, 1, 0)               /* GameSessionRun: vcGam
 VALUE(VersusWinner, 0x001AEC8C, S32, 1, 0)              /* GameSessionRun clears it to -1, VersusCheckMatchEnd */
 VALUE(VersusKillLimit, 0x001AEC88, S32, 1, 0)           /* EntityTakeDamage, VersusCheckMatchEnd */
 VALUE(VersusDoubleDamageOn, 0x001BC6C0, S32, 1, 0)      /* EntityTakeDamage doubles the damage by it */
-VALUE(VersusSurprisePlayer, 0x001E6818, S32, 1, 0)      /* EntityTakeDamage, VersusScoresReset */
+VALUE(VersusSurprisePlayer, 0x001E6818, S32, 1, 0)      /* EntityTakeDamage, PlayerShotStatsReset */
 VALUE(ObjectiveCount, 0x001E6800, S32, 1, 0)            /* ObjectiveEntrySet adds, ObjectiveListReset clears */
 VALUE(ObjectiveTargetOn, 0x001E6804, S32, 1, 0)         /* ObjectiveSetTargetPosition */
 VALUE(ObjectiveTargetPosition, 0x001E6808, F32, 3, 0)   /* ObjectiveSetTargetPosition, ObjectiveGetTargetPosition */
@@ -174,7 +174,7 @@ FIELD(count, DIRECT, 0x08, S32, 1, ALWAYS)              /* the same; EntityTakeD
 
 /* ── The AI ────────────────────────────────────────────────── */
 
-/* EntityAIInit sets every one of its fields, EntityAICopy copies them over the free record, PoolAllocateSlot
+/* EntityAIInit sets every one of its fields, EntityAICopy copies them over the free record, EntityAIPoolAdd
    its number; EntityAIPoolReleaseCurrent frees it. */
 TABLE(EntityAI, FIXED, 0x002AEB60, 0x300, 38, NOT_FREE, 0x4C)
 FIELD(flags, DIRECT, 0x000, FLAGS, 1, ALWAYS)           /* AIUpdate, AIUpdateDistances, EntitySetAIEnabled */
@@ -187,7 +187,7 @@ FIELD(attention_radius, DIRECT, 0x024, S32, 1, ALWAYS)  /* AISetTheme, AIInitial
 FIELD(battle_range, DIRECT, 0x028, S32, 1, ALWAYS)      /* AISetTheme, AIConditionWithinBattleRange */
 FIELD(group_limit, DIRECT, 0x02C, S32, 1, ALWAYS)       /* AISetTheme, AIGroupRefreshNearby */
 FIELD(skill, DIRECT, 0x034, S32, 1, ALWAYS)             /* AIInitialize, AISetTheme, MissileUpdateWarheads */
-FIELD(skill_tier, DIRECT, 0x038, S32, 1, ALWAYS)        /* EntityAISetTypeIndex, AISetTheme */
+FIELD(skill_tier, DIRECT, 0x038, S32, 1, ALWAYS)        /* EntityAISetSkillTier, AISetTheme */
 FIELD(behaviour, DIRECT, 0x03C, S32, 1, ALWAYS)         /* AISetTheme, AIResetBehaviour */
 FIELD(kind, DIRECT, 0x040, S32, 1, ALWAYS)              /* AIInitialize: 2 takes the other functions */
 FIELD(owner, DIRECT, 0x044, HANDLE, 1, ALWAYS)          /* EntityReadFromFile, EntityAIPoolUpdate */
@@ -197,7 +197,7 @@ FIELD(destination, DIRECT, 0x058, F32, 3, ALWAYS)       /* EntityAICopy, AIUpdat
 FIELD(move_destination, DIRECT, 0x064, F32, 3, ALWAYS)  /* EntitySetMoveDestination */
 FIELD(assigned_target, DIRECT, 0x070, HANDLE, 1, ALWAYS) /* EntityReadFromFile, AIInitialize, AITakeAssignedTarget */
 FIELD(assigned_target_position, DIRECT, 0x074, F32, 3, ALWAYS) /* AIUpdateDistances */
-FIELD(assigned_target_distance, DIRECT, 0x080, F32, 1, ALWAYS) /* AIUpdateDistances, EntityApplyDamageWithCounter */
+FIELD(assigned_target_distance, DIRECT, 0x080, F32, 1, ALWAYS) /* AIUpdateDistances, AIAttackAssignedTarget */
 FIELD(target_type, DIRECT, 0x084, S32, 1, ALWAYS)       /* EntityReadFromFile, AITakeAssignedTarget */
 FIELD(push, DIRECT, 0x088, F32, 3, ALWAYS)              /* AIInitialize clears it, AIGroupSpreadMembers */
 FIELD(timers_start, DIRECT, 0x094, U32, 1, ALWAYS)      /* AIRestartTimers: vcGameTime */
@@ -208,20 +208,20 @@ FIELD(activity_radius, DIRECT, 0x0A4, F32, 1, ALWAYS)   /* AISetTheme, AIConditi
 FIELD(origin, DIRECT, 0x0A8, F32, 3, ALWAYS)            /* AIInitialize: its entity's position */
 FIELD(player_distance, DIRECT, 0x0B4, F32, 1, ALWAYS)   /* AIUpdateDistances */
 FIELD(target_distance, DIRECT, 0x0B8, F32, 1, ALWAYS)   /* AIUpdateDistances, AIConditionTargetInRange */
-FIELD(target, DIRECT, 0x0BC, HANDLE, 1, ALWAYS)         /* AIUpdateDistances, ObjectGetFallbackHandle, AIActionDropTarget */
-FIELD(facing_target, DIRECT, 0x0C0, HANDLE, 1, ALWAYS)  /* EntityAssignTarget */
+FIELD(target, DIRECT, 0x0BC, HANDLE, 1, ALWAYS)         /* AIUpdateDistances, EntityGetFallbackTarget, AIActionDropTarget */
+FIELD(facing_target, DIRECT, 0x0C0, HANDLE, 1, ALWAYS)  /* EntityFaceTarget */
 FIELD(last_hostile, DIRECT, 0x0C4, HANDLE, 1, ALWAYS)   /* EntityEngageTarget, AITakeLinkedTarget */
-FIELD(path, DIRECT, 0x0C8, HANDLE, 1, ALWAYS)           /* EntityReadFromFile: GameObjectLoad's; GameObjectSetTarget */
-FIELD(path_node, DIRECT, 0x0CC, S32, 1, ALWAYS)         /* GameObjectSetTarget, GameObjectSetAttachmentSlotIndex */
-FIELD(previous_path, DIRECT, 0x0D0, HANDLE, 1, ALWAYS)  /* GameObjectDetachAttachment */
+FIELD(path, DIRECT, 0x0C8, HANDLE, 1, ALWAYS)           /* EntityReadFromFile: GameObjectLoad's; AIAssignPath */
+FIELD(path_node, DIRECT, 0x0CC, S32, 1, ALWAYS)         /* AIAssignPath, AISetPathNode */
+FIELD(previous_path, DIRECT, 0x0D0, HANDLE, 1, ALWAYS)  /* AILeavePath */
 FIELD(left_path, DIRECT, 0x0D4, HANDLE, 1, ALWAYS)      /* AIChangeState */
-FIELD(route_nodes, DIRECT, 0x0E4, S32, 100, WITHIN(0x274)) /* GameObjectSetTarget clears the count, EntityStepAlongPath */
-FIELD(route_count, DIRECT, 0x274, S32, 1, ALWAYS)       /* GameObjectSetTarget, EntityStepAlongPath */
-FIELD(route_index, DIRECT, 0x278, S32, 1, ALWAYS)       /* GameObjectSetTarget, EntityStepAlongPath */
-FIELD(route_cost, DIRECT, 0x27C, F32, 1, ALWAYS)        /* GameObjectSetTarget, PathFindRouteCopyToEntity */
-FIELD(route_found, DIRECT, 0x280, U32, 1, ALWAYS)       /* GameObjectSetTarget, PathFindNodeRoute */
+FIELD(route_nodes, DIRECT, 0x0E4, S32, 100, WITHIN(0x274)) /* AIAssignPath clears the count, EntityStepAlongPath */
+FIELD(route_count, DIRECT, 0x274, S32, 1, ALWAYS)       /* AIAssignPath, EntityStepAlongPath */
+FIELD(route_index, DIRECT, 0x278, S32, 1, ALWAYS)       /* AIAssignPath, EntityStepAlongPath */
+FIELD(route_cost, DIRECT, 0x27C, F32, 1, ALWAYS)        /* AIAssignPath, PathFindRouteCopyToEntity */
+FIELD(route_found, DIRECT, 0x280, U32, 1, ALWAYS)       /* AIAssignPath, PathFindNodeRoute */
 FIELD(behaviour_instance, DIRECT, 0x284, S32, 1, ALWAYS) /* AIBehaviourInstanceAllocate and Release */
-FIELD(team, DIRECT, 0x298, S32, 1, ALWAYS)              /* GameObjectSetRegistryIndex: its entity's side */
+FIELD(team, DIRECT, 0x298, S32, 1, ALWAYS)              /* EntitySetAI: its entity's side */
 FIELD(transform, DIRECT, 0x29C, S32, 1, ALWAYS)         /* AIInitialize sends it */
 FIELD(start_mode, DIRECT, 0x2A0, S32, 1, ALWAYS)        /* AIInitialize sends it */
 FIELD(role, DIRECT, 0x2A8, S32, 1, ALWAYS)              /* EntityAIInit, EntityAICopy */
@@ -229,17 +229,17 @@ FIELD(group_mode, DIRECT, 0x2AC, S32, 1, ALWAYS)        /* AISetTheme, AIGroupCr
 FIELD(group_spacing, DIRECT, 0x2B0, S32, 1, ALWAYS)     /* AISetTheme, AIGroupCreate */
 FIELD(formation, DIRECT, 0x2B4, S32, 1, ALWAYS)         /* AISetTheme, AIGroupSetFormation */
 FIELD(formation_time, DIRECT, 0x2B8, U32, 1, ALWAYS)    /* EntityAIInit, EntityAICopy */
-FIELD(figure_point, DIRECT, 0x2C0, S32, 1, ALWAYS)      /* ObjectIncrementSlotCounterAndCheckValid */
+FIELD(figure_point, DIRECT, 0x2C0, S32, 1, ALWAYS)      /* MovementPatternFigureAdvancePoint */
 FIELD(figure_slot, DIRECT, 0x2C4, S32, 1, ALWAYS)       /* EntityAISetSlot */
 FIELD(figure_kind, DIRECT, 0x2C8, S32, 1, ALWAYS)       /* EntityAISetSlot */
-FIELD(detection, DIRECT, 0x2CC, S32, 1, ALWAYS)         /* EntityUpdateTargetDetection, CallbackTableInvokeNext */
+FIELD(detection, DIRECT, 0x2CC, S32, 1, ALWAYS)         /* AIUpdateWeaponChoice, AIFireStepsRunNext */
 FIELD(detection_step, DIRECT, 0x2D0, S32, 1, ALWAYS)    /* the same two */
 FIELD(theme, DIRECT, 0x2DC, S32, 1, ALWAYS)             /* EntityReadFromFile, AISetTheme */
 FIELD(group_refresh, DIRECT, 0x2E0, S32, 1, ALWAYS)     /* EntityReadFromFile, AIGroupRefresh */
 FIELD(group_id, DIRECT, 0x2E4, S32, 1, ALWAYS)          /* EntityReadFromFile, AIGroupRefreshByGroupId */
-FIELD(engage_wait, DIRECT, 0x2EC, S32, 1, ALWAYS)       /* EntityApplyDamageWithCounter */
+FIELD(engage_wait, DIRECT, 0x2EC, S32, 1, ALWAYS)       /* AIAttackAssignedTarget */
 FIELD(next_update, DIRECT, 0x2F0, U32, 1, ALWAYS)       /* EntityUpdate */
-FIELD(update_stagger, DIRECT, 0x2F4, S32, 1, ALWAYS)    /* PoolAllocateSlot, EntityUpdate */
+FIELD(update_stagger, DIRECT, 0x2F4, S32, 1, ALWAYS)    /* EntityAIPoolAdd, EntityUpdate */
 FIELD(player_radius, DIRECT, 0x2F8, S32, 1, ALWAYS)     /* AIInitialize */
 FIELD(aim_scatter, DIRECT, 0x2FC, F32, 1, ALWAYS)       /* AISetAimScatterFromSkill, WeaponComputeInterceptAimPoint */
 
@@ -255,11 +255,11 @@ FIELD(number, DIRECT, 0x10, S32, 1, ALWAYS)             /* AIBehaviourCopy (AIRe
 TABLE(TimedEvent, FIXED, 0x001D6A08, 0x20, 1900, NONZERO, 0x1C) /* TimedEventAdd, TimedEventRemove */
 FIELD(sender, DIRECT, 0x00, HANDLE, 1, ALWAYS)          /* TimedEventCopy copies all of them */
 FIELD(target, DIRECT, 0x04, HANDLE, 1, ALWAYS)          /* TimedEventsDeliverDueTo */
-FIELD(due_time, DIRECT, 0x08, U32, 1, ALWAYS)           /* SlotPoolFindReadySlot against TimedEventsTime */
+FIELD(due_time, DIRECT, 0x08, U32, 1, ALWAYS)           /* TimedEventFindFirstDue against TimedEventsTime */
 FIELD(category, DIRECT, 0x0C, U32, 1, ALWAYS)           /* TimedEventRemoveMatching */
 FIELD(delivered, DIRECT, 0x14, U32, 1, ALWAYS)          /* TimedEventDeliver */
 FIELD(row, DIRECT, 0x18, S32, 1, ALWAYS)                /* TimedEventDeliver, TimedEventDeliverNow */
-FIELD(kind, 0x10, 0x00, U32, 1, ALWAYS)                 /* its EventData, EntryPoolClearEntry clears it whole: AIOnEvent */
+FIELD(kind, 0x10, 0x00, U32, 1, ALWAYS)                 /* its EventData, EventDataClear clears it whole: AIOnEvent */
 FIELD(value, 0x10, 0x14, U32, 1, ALWAYS)                /* AIOnEvent: the state, or the noticed object's handle */
 FIELD(rule, 0x10, 0x18, S32, 1, ALWAYS)                 /* AIOnEvent: the rule's place in the state */
 
@@ -282,7 +282,7 @@ FIELD(lock_stick_time, DIRECT, 0x3A8, U32, 1, OVER(0x3A4, 0)) /* PlayerControlsR
 FIELD(no_unit_time, DIRECT, 0x3B4, U32, 1, ALWAYS)      /* PlayerIdleControls: vcGameTime */
 FIELD(respawn_flag_until, DIRECT, 0x3B8, U32, 1, ALWAYS) /* PlayerRespawnUnit, Player_Update */
 FIELD(sniper_zoom, DIRECT, 0x3BC, F32, 1, ALWAYS)       /* PlayerSniperControls */
-FIELD(sniper_pitch, DIRECT, 0x3C0, F32, 1, EQUAL(0x48, 5)) /* GunEffectsTextShow as the view starts, PlayerSniperControls */
+FIELD(sniper_pitch, DIRECT, 0x3C0, F32, 1, EQUAL(0x48, 5)) /* PlayerSniperEnter as the view starts, PlayerSniperControls */
 FIELD(sniper_zoom_speed, DIRECT, 0x3C4, F32, 1, EQUAL(0x48, 5)) /* the same two */
 FIELD(sniper_pitch_speed, DIRECT, 0x3C8, F32, 1, EQUAL(0x48, 5)) /* the same two */
 FIELD(sniper_yaw_speed, DIRECT, 0x3CC, F32, 1, EQUAL(0x48, 5)) /* the same two */
@@ -306,25 +306,25 @@ FIELD(cheat_target_time, DIRECT, 0x408, U32, 1, ALWAYS) /* Player_Update */
 OBJECTS(Entity, 2, 0x268, 0)
 TYPES(0, 64)
 FIELD(flags, DIRECT, 0x004, FLAGS, 1, ALWAYS)           /* EntityUpdate: the triggers 4 and 8, the special action 0x20 */
-FIELD(position, DIRECT, 0x008, F32, 3, ALWAYS)          /* EntityStart's; GameObjectGetTransform, AIInitialize */
+FIELD(position, DIRECT, 0x008, F32, 3, ALWAYS)          /* EntityStart's; EntityGetTransform, AIInitialize */
 FIELD(velocity, DIRECT, 0x014, F32, 3, ALWAYS)          /* EntityUpdate (launch_speed), MissileLeaveTube */
 FIELD(control_forward, DIRECT, 0x020, F32, 1, ALWAYS)   /* EntityControlForce */
 FIELD(control_sideways, DIRECT, 0x024, F32, 1, ALWAYS)  /* EntityControlForce */
 FIELD(control_jetpack, DIRECT, 0x028, F32, 1, ALWAYS)   /* EntityControlForce */
 FIELD(control_boost, DIRECT, 0x02C, F32, 1, ALWAYS)     /* EntityControlForce, EntityRecharge */
-FIELD(orientation, DIRECT, 0x030, F32, 9, ALWAYS)       /* MatrixSetEulerAngles' matrix; GameObjectCopyMatrix */
-FIELD(pitch_speed, DIRECT, 0x054, F32, 1, ALWAYS)       /* GameObjectUpdateAimTurn */
-FIELD(yaw_speed, DIRECT, 0x058, F32, 1, ALWAYS)         /* GameObjectUpdateAimTurn */
-FIELD(roll_speed, DIRECT, 0x05C, F32, 1, ALWAYS)        /* GameObjectUpdateRollTurn */
-FIELD(turn, DIRECT, 0x060, F32, 1, ALWAYS)              /* GameObjectUpdateAimTurn */
-FIELD(control_pitch, DIRECT, 0x064, F32, 1, ALWAYS)     /* GameObjectUpdateAimTurn */
-FIELD(control_roll, DIRECT, 0x068, F32, 1, ALWAYS)      /* GameObjectUpdateRollTurn */
-FIELD(roll_angle, DIRECT, 0x06C, F32, 1, ALWAYS)        /* GameObjectUpdateRollTurn */
-FIELD(roll_target, DIRECT, 0x070, F32, 1, ALWAYS)       /* GameObjectUpdateRollTurn */
+FIELD(orientation, DIRECT, 0x030, F32, 9, ALWAYS)       /* MatrixSetEulerAngles' matrix; EntityCopyOrientation */
+FIELD(pitch_speed, DIRECT, 0x054, F32, 1, ALWAYS)       /* VeritechComputeFighterTurnAcceleration */
+FIELD(yaw_speed, DIRECT, 0x058, F32, 1, ALWAYS)         /* VeritechComputeFighterTurnAcceleration */
+FIELD(roll_speed, DIRECT, 0x05C, F32, 1, ALWAYS)        /* EntityComputeRollAcceleration */
+FIELD(turn, DIRECT, 0x060, F32, 1, ALWAYS)              /* VeritechComputeFighterTurnAcceleration */
+FIELD(control_pitch, DIRECT, 0x064, F32, 1, ALWAYS)     /* VeritechComputeFighterTurnAcceleration */
+FIELD(control_roll, DIRECT, 0x068, F32, 1, ALWAYS)      /* EntityComputeRollAcceleration */
+FIELD(roll_angle, DIRECT, 0x06C, F32, 1, ALWAYS)        /* EntityComputeRollAcceleration */
+FIELD(roll_target, DIRECT, 0x070, F32, 1, ALWAYS)       /* EntityComputeRollAcceleration */
 FIELD(knock_back_count, DIRECT, 0x074, S32, 1, ALWAYS)  /* EntityUpdate counts it down */
 FIELD(knock_back, DIRECT, 0x078, F32, 3, ALWAYS)        /* EntityUpdate halves it */
 FIELD(motion_flags, DIRECT, 0x084, FLAGS, 1, ALWAYS)    /* the types' movement; VeritechEnterBattloid */
-FIELD(last_motion_flags, DIRECT, 0x088, FLAGS, 1, ALWAYS) /* GameObjectUpdateSceneTransform */
+FIELD(last_motion_flags, DIRECT, 0x088, FLAGS, 1, ALWAYS) /* EntityMoveVehicle */
 FIELD(move_steering, DIRECT, 0x0A0, HANDLE, 1, ALWAYS)  /* SteeringDestroy */
 FIELD(turn_steering, DIRECT, 0x0A4, HANDLE, 1, ALWAYS)  /* SteeringDestroy */
 FIELD(gun_ammo, DIRECT, 0x0A8, F32, 1, ALWAYS)          /* EntityRecharge, the weapons' fire through Weapon's ammo */
@@ -340,13 +340,13 @@ FIELD(carried, DIRECT, 0x190, HANDLE, 1, ALWAYS)        /* VeritechGuardianChang
 FIELD(ai, DIRECT, 0x198, S32, 1, ALWAYS)                /* EntityGetAI: its number in EntityAIs */
 FIELD(lock_on, DIRECT, 0x1A0, U32, 1, ALWAYS)           /* EntityLockOnInitialize, ObjectGetTargetHandle */
 FIELD(lock_count, DIRECT, 0x1A4, S16, 1, ALWAYS)        /* EntityLockOnInitialize, EntitySetTarget */
-FIELD(lock_targets, DIRECT, 0x1A8, HANDLE, 4, WITHIN16(0x1A4)) /* EntitySetTarget, ObjectListContainsHandle */
-FIELD(target_handle, DIRECT, 0x1CC, HANDLE, 1, ALWAYS)  /* EntitySetTimedField, ObjectGetTargetHandle */
-FIELD(target_hold_end, DIRECT, 0x1D0, U32, 1, ALWAYS)   /* EntitySetTimedField, EntityDelayTimer */
-FIELD(retarget_time, DIRECT, 0x1D4, U32, 1, ALWAYS)     /* EntitySetTimedField, EntityDelayTimer; nothing sets it at first, and both read it */
+FIELD(lock_targets, DIRECT, 0x1A8, HANDLE, 4, WITHIN16(0x1A4)) /* EntitySetTarget, EntityHasLockTarget */
+FIELD(target_handle, DIRECT, 0x1CC, HANDLE, 1, ALWAYS)  /* EntityHoldTarget, ObjectGetTargetHandle */
+FIELD(target_hold_end, DIRECT, 0x1D0, U32, 1, ALWAYS)   /* EntityHoldTarget, EntityDelayRetarget */
+FIELD(retarget_time, DIRECT, 0x1D4, U32, 1, ALWAYS)     /* EntityHoldTarget, EntityDelayRetarget; nothing sets it at first, and both read it */
 FIELD(targeted_time, DIRECT, 0x1D8, U32, 1, ALWAYS)     /* EntitySetTarget */
 FIELD(incoming_missiles, DIRECT, 0x1DC, HANDLE, 4, ALWAYS) /* Missile_DestroySceneObject, EntityAddIncomingMissile */
-FIELD(incoming_since, DIRECT, 0x1EC, U32, 4, ALWAYS)    /* the same; GameObjectResolveTarget */
+FIELD(incoming_since, DIRECT, 0x1EC, U32, 4, ALWAYS)    /* the same; FemalePowerArmorUpdateTarget */
 FIELD(launch_speed, DIRECT, 0x260, F32, 1, ALWAYS)      /* EntityUpdate */
 FIELD(missile_volley, DIRECT, 0x264, S32, 1, ALWAYS)    /* VeritechInitialize, VeritechSetPack */
 
@@ -362,7 +362,7 @@ FIELD(missile_target, DIRECT, 0x2C0, HANDLE, 1, ALWAYS) /* VeritechTrackMissile 
 FIELD(transform_wait, DIRECT, 0x2D0, U32, 1, ALWAYS)
 FIELD(reentering, DIRECT, 0x2F8, U32, 1, ALWAYS)        /* VeritechEnterBattloid */
 FIELD(fixed_specs, DIRECT, 0x2FC, U32, 1, ALWAYS)       /* VeritechEnterBattloid and the other modes */
-FIELD(force_battloid, DIRECT, 0x300, U32, 1, ALWAYS)    /* VeritechResetVelocity */
+FIELD(force_battloid, DIRECT, 0x300, U32, 1, ALWAYS)    /* VeritechAskVictory */
 FIELD(remove_time, DIRECT, 0x304, U32, 1, ALWAYS)
 
 /* FlareInitFromSpawn sets these, and not the rest of its Entity */

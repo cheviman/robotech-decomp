@@ -18,7 +18,8 @@ found, and the C written from that. It grows a step at a time, each checked agai
     py -3 tools/decompile.py write DIR  # their C, into DIR (not the build's)
     py -3 tools/decompile.py write DIR --only NAME,NAME   # only those functions decompiled (the ones
                                         # they call stay recompiled): to try a change of the tool on a few
-    py -3 tools/decompile.py build      # their C into src/decompiled/, each in its recompiled version's
+    py -3 tools/decompile.py build      # their C into src/decompiled/, a .c per source file of symbols.txt,
+                                        # each in its recompiled version's
                                         # place (analysis/decompiled_functions.json: tools/hand_functions.py
                                         # hands them to the recompiler as the ones written by hand)
     py -3 tools/decompile.py subset LOW HIGH   # only the ones from LOW up to HIGH (hexadecimal), from
@@ -66,6 +67,7 @@ from x86.driver import overlapping_slots, targets_of, typed_accesses, with_jit  
 from x86.emit import REGISTER_GLOBALS                                    # noqa: E402
 from x86.profile import ARG0, ARGUMENTS, EAX, FLOAT0, NAMES, X86         # noqa: E402
 
+import decompiled_c                                                      # noqa: E402
 import hand_functions                                                    # noqa: E402
 import symbols                                                           # noqa: E402
 
@@ -1188,12 +1190,7 @@ def write_build_files(cache, chosen):
         out.write("\n".join(cache[key]["prototype"] + ";" for key in ordered) + "\n\n")
         out.write("/* the functions they call that stay recompiled, as the recompiled code calls them (x86_call) */\n")
         out.write("\n".join("void %s(void);" % name for name in recompiled_names) + "\n\n#endif\n")
-    with open(os.path.join(BUILD_DIR, "decompiled.c"), "w", encoding="ascii", errors="replace", newline="\n") as out:
-        out.write(file_header("decompiled.c", "the game's functions the decompiler writes so far, and the entries "
-                              "the recompiled code calls them by"))
-        out.write("#include \"decompiled.h\"\n\n")
-        out.write("\n".join(cache[key]["text"] for key in ordered))
-        out.write("\n" + "\n".join(cache[key]["entry_text"] for key in ordered))
+    write_sources(BUILD_DIR, cache, ordered)
     with open(DECOMPILED_JSON, "w") as out:
         json.dump({key: cache[key]["name"] + "_entry" for key in ordered}, out, indent=1)
     with open(DECOMPILED_SIGNATURES, "w") as out:
@@ -1201,6 +1198,39 @@ def write_build_files(cache, chosen):
                          "arguments": cache[key]["arguments"], "by_pointer": cache[key]["by_pointer"],
                          "drops": cache[key]["drops"]} for key in ordered}, out, indent=1)
     return ordered
+
+
+def write_sources(folder, cache, ordered):
+    """The decompiled C under 'folder', a .c for each source file of symbols.txt its functions are in, as
+    tools/organize_gen.py lays out the recompiled C: their text in address order, then the entries the
+    recompiled code calls them by. A .c of an earlier build that no function goes into now is taken away."""
+    files = sorted(symbols.load()["files"])
+    starts = [address for address, _, _ in files]
+    notes = {}
+    for _, path, note in files:
+        if note:
+            notes.setdefault(path, note)
+    members = collections.defaultdict(list)
+    for key in ordered:
+        position = bisect.bisect_right(starts, int(key, 16)) - 1
+        members[files[position][1] if position >= 0 else "game/unsorted"].append(key)
+    written = set()
+    for path, keys in sorted(members.items()):
+        target = os.path.join(folder, *path.split("/")) + ".c"
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        with open(target, "w", encoding="ascii", errors="replace", newline="\n") as out:
+            out.write(file_header(path + ".c", notes.get(path, "the functions of " + path)))
+            out.write("#include \"decompiled.h\"\n\n")
+            out.write("\n".join(cache[key]["text"] for key in keys))
+            out.write("\n" + "\n".join(cache[key]["entry_text"] for key in keys))
+        written.add(os.path.normcase(os.path.abspath(target)))
+    for old in decompiled_c.paths(folder):
+        if os.path.normcase(os.path.abspath(old)) in written:
+            continue
+        with open(old, encoding="utf-8", errors="replace") as file:
+            ours = "Written by tools/decompile.py" in file.read(1000)
+        if ours:
+            os.remove(old)
 
 
 def subset(low, high):

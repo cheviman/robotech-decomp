@@ -90,9 +90,9 @@ xbox_libraries_out(RECOMP_GEN_SOURCES
 # recompiled version's place
 file(GLOB_RECURSE GAME_HAND_SOURCES CONFIGURE_DEPENDS "src/game/*.c")
 
-# The game's functions the decompiler writes (tools/decompile.py build), each in its recompiled version's
-# place too
-file(GLOB DECOMPILED_SOURCES CONFIGURE_DEPENDS "src/decompiled/*.c")
+# The game's functions the decompiler writes (tools/decompile.py build, a file per subject), each in its
+# recompiled version's place too
+file(GLOB_RECURSE DECOMPILED_SOURCES CONFIGURE_DEPENDS "src/decompiled/*.c")
 
 # Core game sources
 set(GAME_SOURCES

@@ -92,6 +92,7 @@ import time
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "tools"))
+import decompiled_c    # noqa: E402
 import hand_functions  # noqa: E402
 import scenario        # noqa: E402
 import symbols         # noqa: E402
@@ -367,7 +368,8 @@ def read_sources(exe):
                 path = os.path.normcase(path)
                 if path.startswith(os.path.normcase(REPO) + os.sep) and not path.startswith(output):
                     read.add(path)
-    if not any(path.endswith(os.sep + "decompiled.c") for path in read):
+    decompiled = os.path.normcase(decompiled_c.FOLDER) + os.sep
+    if not any(path.startswith(decompiled) and path.endswith(".c") for path in read):
         raise Problem("MSBuild's record of the files it read (*.read.*.tlog) is not beside the build")
     return read
 
@@ -378,7 +380,7 @@ def newer_sources(exe):
     else is in src/: a file that is in no build yet changes nothing."""
     made, read = os.path.getmtime(exe), read_sources(exe)
     whole = [os.path.join(REPO, "CMakeLists.txt")] + glob.glob(os.path.join(REPO, "src", "trace", "*"))
-    for folder, pattern in (("decompiled", "*.c"), ("game", "**/*.c"), ("recomp/gen", "**/*.c")):
+    for folder, pattern in (("decompiled", "**/*.c"), ("game", "**/*.c"), ("recomp/gen", "**/*.c")):
         whole += glob.glob(os.path.join(REPO, "src", folder, pattern), recursive=True)
     out = {shown(path) for path in whole if os.path.getmtime(path) > made}
     return sorted(out | {shown(path).lower() for path in read if not os.path.exists(path)
@@ -394,7 +396,7 @@ NOT_CODE = re.compile(r"/\*.*?\*/|//[^\n]*|\"(?:\\.|[^\"\\])*\"|'(?:\\.|[^'\\])*
 def c_functions(cache={}):
     """{name: its body} of the decompiled C and the C written by hand, without comments nor texts."""
     if not cache:
-        paths = [os.path.join(REPO, "src", "decompiled", "decompiled.c")]
+        paths = decompiled_c.paths()
         for root, _, names in os.walk(os.path.join(REPO, "src", "game")):
             paths += [os.path.join(root, name) for name in names if name.endswith(".c")]
         for path in paths:

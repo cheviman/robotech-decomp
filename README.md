@@ -396,9 +396,9 @@ tools/console/          console-decomp (a git submodule), what the consoles' gam
                         function left recompiled reads, writes and takes, read from its machine code, for
                         the decompiled C that calls it; driver.py, what tools/decompile.py uses that is no
                         game's
-src/decompiled/         the decompiled C (tools/decompile.py build), each function in its recompiled
-                        version's place, and x86.h, what it calls for the x86's own arithmetic and to call
-                        the recompiled code
+src/decompiled/         the decompiled C (tools/decompile.py build), a file per subject (game/ai.c,
+                        engine/vector.c...), each function in its recompiled version's place, and x86.h,
+                        what it calls for the x86's own arithmetic and to call the recompiled code
 tools/core/             arcade-decomp (a git submodule), the decompiler the frontend feeds
 PENDING.md              what the port waits for, what is missing and in what order
 docs/d3d.md             how the game uses Direct3D: the map for the Direct3D 11 path

@@ -1,4 +1,4 @@
-"""Splits the unnamed functions of src/decompiled/decompiled.c into naming tasks for the worker.
+"""Splits the unnamed functions of src/decompiled/ into naming tasks for the worker.
 
     py -3 tools/naming/make_name_tasks.py WAVE [MAXLINES]
 
@@ -8,13 +8,14 @@ build/cr/names/WAVE/tasks.jsonl. Functions already named in symbols.txt are left
 import json, os, re, sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SRC = os.path.join(REPO, "src", "decompiled", "decompiled.c")
+sys.path.insert(0, os.path.join(REPO, "tools"))
+import decompiled_c  # noqa: E402
 wave = sys.argv[1]
 MAXLINES = int(sys.argv[2]) if len(sys.argv) > 2 else 450
 OUT = os.path.join(REPO, "build", "cr", "names", wave)
 os.makedirs(OUT, exist_ok=True)
 
-lines = open(SRC, encoding="utf-8").read().split("\n")
+lines = decompiled_c.text().split("\n")
 sig = re.compile(r"^[A-Za-z_][\w \*]*?\b(\w+)\((.*)\)$")
 funcs = []  # (name, start, end) end inclusive
 i = 0

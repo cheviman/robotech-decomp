@@ -114,9 +114,16 @@ GAME_WORDS = [("AI", "game/ai"), ("EntityAI", "game/ai"), ("gcAIData", "game/ai"
               ("SavedGames", "game/saves"), ("Stats", "game/stats"), ("Timer", "game/timers"),
               ("Versus", "game/versus"), ("Veritech", "game/entities"), ("Menu", "game/screens"),
               ("Game", "game/loop"),
+              ("TimedEvent", "game/objects"), ("TimedEvents", "game/objects"), ("SlotPool", "game/objects"),
+              ("SlotPools", "game/objects"), ("EntryPool", "game/objects"), ("MovementPattern", "game/ai"),
+              ("SavedGame", "game/saves"), ("Cheat", "game/saves"), ("Cheats", "game/saves"),
+              ("PaintDesignEarn", "game/saves"), ("AwardRank", "game/saves"), ("MissileLauncher", "game/weapons"),
+              ("TurretCannon", "game/weapons"), ("GunPodWeapon", "game/weapons"), ("WeightedAverage", "game/steering"),
               # the engine's, by its own prefix or the models' word for it
               ("vcFile", "engine/files"), ("vcMovie", "engine/movie"), ("vcRandom", "engine/random"),
-              ("Storage", "engine/storage"), ("Vertex", "engine/render"), ("Render", "engine/render")]
+              ("Storage", "engine/storage"), ("Vertex", "engine/render"), ("Render", "engine/render"),
+              ("vcRect", "engine/rects"), ("vcFormat", "engine/format"), ("MediaStream", "engine/pad"),
+              ("SceneBoundsTree", "engine/scene"), ("SceneHitTree", "engine/scene"), ("Bink", "bink/bink")]
 # where the engine's code starts (the first run of vc names): from here a name's first word may be an
 # engine class's without its vc
 ENGINE_START = 0x10C670
@@ -160,8 +167,11 @@ HEADER = """\
 #   ADDRESS  the Xbox virtual address, 8 hexadecimal digits
 #   KIND     func = a function's entry, data = a variable or table
 #   ADDRESS  file  PATH  [# what the stretch holds]
-#            the functions from ADDRESS up to the next file line go to src/recomp/gen/PATH.c; a file may
-#            take several stretches, and the comment of its first line describes it
+#            the functions from ADDRESS up to the next file line go to PATH.c (the recompiled C under
+#            src/recomp/gen/, the decompiled under src/decompiled/); a file may take several stretches, and
+#            the comment of its first line describes it. Outside a generated section the line gives the
+#            subject of the function at ADDRESS, which wins over what `layout` would work out (its comment
+#            says what that rests on): run `tools/symbols.py layout` after adding one
 #   comment  NAME  text
 #            what the function NAME does, in the game's terms and with the C's names
 #   ADDRESS  var  NAME  TYPE [STRUCT]
@@ -301,7 +311,7 @@ def load(path=SYMBOLS):
     "locals": {(function, where, register): name} (where an address or "entry")}."""
     out = {"func": {}, "data": {}, "files": [], "comments": {}, "hand": set(), "structs": {}, "vars": {},
            "hand_comments": set(), "types": {}, "params": {}, "param_structs": {}, "param_handles": {},
-           "results": {}, "locals": {}}
+           "results": {}, "locals": {}, "hand_files": {}}
     for title, lines in parse(path):
         for e in entries(lines):
             if e["kind"] == "param":
@@ -327,7 +337,10 @@ def load(path=SYMBOLS):
             elif e["kind"] == "type":
                 out["types"][(e["family"], e["number"])] = (e["name"], e["note"])
             elif e["kind"] == "file":
-                out["files"].append((e["address"], e["name"], e["note"]))
+                if is_generated(title):
+                    out["files"].append((e["address"], e["name"], e["note"]))
+                else:
+                    out["hand_files"][e["address"]] = e["name"]
             elif e["kind"] == "struct":
                 out["structs"].setdefault(e["name"], {"fields": []}).update(size=e["size"], base=e["base"], note=e["note"])
             elif e["kind"] == "field":
@@ -343,6 +356,13 @@ def load(path=SYMBOLS):
                     table[e["address"]] = e["name"]
                 elif e["address"] not in out["hand"]:
                     table.setdefault(e["address"], e["name"])
+    # a hand file line wins over the generated one at its address (its comment says why, and describes no
+    # file: the description is on the generated line, kept when both name the same file)
+    hand_files = out["hand_files"]
+    notes = {address: (path, note) for address, path, note in out["files"] if address in hand_files}
+    out["files"] = [item for item in out["files"] if item[0] not in hand_files]
+    out["files"] += [(address, path, notes[address][1] if notes.get(address, ("", ""))[0] == path else "")
+                     for address, path in hand_files.items()]
     out["files"].sort()
     return out
 
@@ -641,6 +661,9 @@ def subjects():
         if len(who) == 1 and fn not in out:
             w = next(iter(who))
             out[fn] = w if isinstance(w, str) else w[0]
+    # A subject given by hand (a file line outside the generated sections) is its function's, whatever the
+    # rules above say.
+    out.update(sym["hand_files"])
     return out
 
 
@@ -701,6 +724,13 @@ def layout():
         "engine/movie": "the engine's movies: Bink played on the screen",
         "engine/random": "the engine's random numbers",
         "engine/storage": "the engine's storage: the hard disk and the memory units",
+        "engine/camera": "the engine's cameras: their view, projection and frustum",
+        "engine/geometry": "the engine's geometry: boxes, spheres and planes, and where rays and sweeps meet them",
+        "engine/rects": "the engine's rectangles",
+        "engine/format": "the engine's formatted strings",
+        "engine/list": "the engine's linked lists",
+        "engine/sprite": "the engine's 2D quads and the screen's elements of a texture",
+        "bink/bink": "RAD's Bink video codec (bink)",
     }
     lines = []
     seen = set()
@@ -983,7 +1013,7 @@ def text_lines():
 
     named = {}
     for words, places in by_words.items():
-        if len(places) == 1:
+        if len(places) == 1 and words + "Text" not in taken:
             named[places[0][0]] = (words + "Text", places[0][1])
             continue
         owners = {address: {owner(f) for f in using} for address, _, using in places}

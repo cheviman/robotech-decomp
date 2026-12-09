@@ -125,8 +125,8 @@ the one to hold to is for Sebas to say.
    about the assets (d).
 6. **The C clean to 99%**: direct calls, frames, arguments, types, the locals' names; the names and
    descriptions reviewed. The longest.
-7. **The closing**: the C by subject, the game apart from the port, the README, SDL 3 on Windows, and Sebas
-   playing it. Then `robotech-port` is made.
+7. **The closing**: the game apart from the port, the README, SDL 3 on Windows, and Sebas playing it (the C
+   by subject is done, 8-12-2026). Then `robotech-port` is made.
 
 Parts of 3 and 6 that do not cross can go earlier. Naming the locals alone does not bring the port nearer.
 
@@ -762,26 +762,28 @@ DirectSound and XAPI, the CRT, RAD's Bink) are no target of the decompilation; t
 
 ### (e) The closing list
 
-- **The C by subject**: `decompiled.c` is one file. By symbols.txt every function has its file already, 481
-  of the decompiled ones in `game/unsorted` before round 1 (29,741 lines; the meter counts only the
-  recompiled ones, 114 now): S-M to write them apart, M to sort those. (old 286-289)
+- **The C by subject** (8-12-2026): `src/decompiled/` is a file per subject, 71 of them (22 of the game's, 49
+  of the engine's), with the same 4,424 functions. `game/unsorted`: 610 before, 0 after (670 `file` lines by
+  hand), and no function of the libraries is left in the game's files (39 before). With no name: 9 functions,
+  the same after both batches of names, five of the libraries' and four that are no functions (0x000AEFFE,
+  0x000C1345, 0x000C135B, 0x000DC382). (old 286-289)
 - **The game apart from the port.** The other games keep in `src/` only the game; here the bridges, the
   runtime's glue and the port's fixes are in it as well, and `src/game/engine/{screen,render}.c` calls
   Direct3D by the guest's stack. L.
 - **Names and descriptions that are wrong.** A random sample of 60 decompiled functions, read once
   (30-11-2026, seed 20261130; 95% intervals): names 12% wrong (6 to 22) and 18% vague; descriptions 38%
   wrong (27 to 51; 27% without the small faults) and 17% vague; parameters 4% wrong and 29% vague. Most come
-  from the batches named by models: 2,650 functions, never sampled, where a rough estimate is some 420 wrong
-  names and 1,300 wrong descriptions. L-XL. Checked: `SavedGamesGetDeviceGameSize` hands back the free
-  room, and `EntityAssignAIDataHandlers` (0xA6E98) is no function but the inside of `AIInstallFunctions`.
+  from the batches named by models, 2,650 functions. **1,357 of them were read against their code on
+  8-12-2026** (the player's, the entities', the AI's, the effects' and the objects' and nodes'): 422 renamed,
+  1,218 descriptions written. **1,300 are not read**: `game/screens` (247), `game/screen_elements` (101),
+  `game/weapons` (95), `engine/vector` (89), `game/actions` (68), `engine/render` (61) and others. L.
   Earlier samples had 12 of 190 and 37 of 305 lines wrong, and 129 of the 370 recompiled pieces reviewed:
   only the lines looked at were mended (old 304-305).
-- 18 names or descriptions known to be wrong or not settled are still there: `PlayerListEntryEnable`,
-  `PlayerDeactivate`, `PlayerInitialize`, `PlayerEffectsCreate`, `EntityListHasEntries`, `TypeIndexGet`,
-  `InputRepeatStateClear`, `InputRepeatStateAdvance`, `InputRepeatFlagGet`, `SoundPlayTargetLost`,
-  `SoundPlayTargetAcquired`, `EntitySetTargetHandle`, `CinemaNodeInit` (its description),
-  `ReticleDrawElements`, `EntityAddHit`, `ParticleQuadBuildFromDirection`, `RingMeshBuild` and
-  `ObjectCacheAddNearbyEntry`. S-M. (old 1861-1867)
+- **Names the audit kept that read as wrong** (`symbols/audit_kept.txt`, which the lanes did not rename): some
+  70, most with a suggested name in the lanes' `left.txt` (`build/sessions18/`, not in git). Among them, their
+  descriptions right now: `EntityListHasEntries` (a group has followers), `TypeIndexGet` (the AI's skill),
+  `InputRepeatStateClear` and `InputRepeatFlagGet` (the credits'), `EntityAssignAIDataHandlers` (no function:
+  the inside of `AIInstallFunctions`). S-M. (old 1861-1867)
 - **Descriptions with offsets, addresses, registers or `sub_`**, or that hedge: 2,136 of the 4,380 from
   before round 1, by a search of the text. The ones a script can find first. L. (old 315)
 - **False functions**: pieces the disassembler took for functions, 72 of them decompiled and 302 recompiled
@@ -795,27 +797,19 @@ DirectSound and XAPI, the CRT, RAD's Bink) are no target of the decompilation; t
   30-11-2026, not only in `analysis/`: that keeps them, and the analysis leans on them as before. Without
   them 970 of the 4,424 functions in C do not come out ((f), "The C cannot be made again"). It has to find
   them by itself: M-L. (old 490-492)
-- **Names and notes round 2 found wrong, not mended yet** (an agent read them; the first three were looked at
-  again): `vcPad`'s fields for the sticks' own buttons (-1 let go, not 0); `PlayerShotsFired[1]`, which has the
-  shots of every unit no player controls while there is one player; `SoundFindNearPointOrRegister`'s "within 100
-  units", which is a time, 0x64; `PlayerFighterControls`' flip (the stick goes down);
-  `PlayerGuardianControls`' "60 seconds" (a height, 60 units); `MemoryPool*` (the missiles' budget);
-  `PlayerControlsReadButtons` (the modes and the weapons); `PadPressedLeftToStats` (22 pressed flags);
-  `VersusScoresReset` (every session's); `PlayerRequestModeChange` (leaves out the Fighter);
-  `boost_energy_refill` (10%, not a half). **To check**: whether A really spends `boost_energy`, which stays at
-  1000 in the eleven scenarios. S. (`build/ronda2/notes_combat.md`, not in git)
+- **To check**: whether A really spends `boost_energy`, which stays at 1000 in the eleven scenarios. S.
+  (`build/ronda2/notes_combat.md`, not in git)
 - Words no field names: `EntitySpec` +0x20 and +0xC8, `WeaponSpec` +4, `GunSpec` +0xC and +0x30,
   `MissileSpec` +0xC and +0x24 on, `ChunksSpec` +0x2C. 23 are written and never read, and each needs its
   reason in the README. S. (old 968-971)
 - **The lanes' notes**: 118 `left*.txt` (6,861 lines) that nobody has gone through since. They were only in
   `build/`; copies, each compared with its original, are in `local/notes/` with the sessions' other notes
-  (30-11-2026; not in git either). L to read. (old 1733-1734)
+  (30-11-2026; not in git either). Those of the ten lanes of 8-12-2026 (`build/sessions17/` and `18/` of their
+  worktree) are not copied. L to read. (old 1733-1734)
 - symbols.txt's header does not tell of `param`, `local`, `ret`, a structure's base, `@STRUCT` nor records in
   place. S. (old 2087-2088)
 - **The meter**: `noise_report.py` counts the descriptions as code (31 of its 68 raw addresses, 2,337 of its
-  register names), `game/unsorted` only over the recompiled code, and 722 functions that are not built. 39
-  functions of the libraries are in the game's files: `tools/faithful.py` leaves them out by their names,
-  but `coverage.py` does not. S.
+  register names), `game/unsorted` only over the recompiled code, and 722 functions that are not built. S.
 - `analysis/decompiled_cache.json` is old (374 functions differ), and `decompile.py subset` would write it
   over the C. S.
 - **`indirect_calls`** went from 816 to 953 in `f93a1c5`, unexplained (947 since round 1). The library
@@ -1162,6 +1156,35 @@ Found in round 2, and not decided either. All are in the decompiled C; what else
   as its stack has them (0 in the C) and the screen's address for left and right, so it asks for the cursor's
   sound and hands them all to the row's handler. Whether the game ever calls it that soon is not known.
 - A voice cut to 0.1 s is a lead, not one of these yet ("Faults that no scenario sees").
+
+Found as the names were taken by subject (8-12-2026), and not decided either. Read in the code, not seen in
+play:
+- **A Zentraedi cruiser's turret never leads its target**: the aim of `ZenCruiserTurret1`
+  (`ObjectSetNodePositionsFromRaySphereIntersect`, 0x00054E80) hands `EntityComputeLeadPoint` the target's
+  velocity as the shooter's too.
+- **`HUDScreenDestroyObjects` asks for the wrong element**: the mission boundary's is destroyed when there is
+  a mission log (it tests `mission_log` and destroys `mission_boundary`).
+- **`MenuListScreenSetSelectedUnchecked` (0x000BFC90) takes any index**: its range test is
+  `-1 < i || i < count`.
+
+Read by the lanes that checked the models' names (8-12-2026), each once and none seen in play:
+- **The AI's "target within the activity range" tests the AI itself**: `AIConditionTargetInActivityRange`
+  (0x000A7AA0) throws the target's distance away (`fstp st(0)`, 0x000A7AFE) and tests the AI's own.
+- **A move to a node in sight drives to the wrong node**: `AIMoveToNodeInSight` (0x000A8E80) takes places in
+  the neighbour list for node numbers, and drives to the node numbered by its count of tries.
+- **A battloid with no terrain never asks for fighter mode** near the level's floor:
+  `PlayerBattloidNoTerrainControls` asks only while the player's controls are 1, and there they are 7.
+- **`VeritechIsInMode` counts the wrong turning states** with each mode.
+- **The pickup's reticle takes its flag from a float**: the function at 0x0002D2F0 tests a word at +0x10 of
+  the player's entity, which is the z of its position.
+- **A building's thrown pieces spin faster and faster**, and how fast depends on the frame rate:
+  `ChunksEffectUpdate` adds spin times the seconds since the throw to the angles at every picture. Its loop
+  can also pass over a piece in the air on the picture another lands.
+- **`BurstEffectStart` changes the type's shared particle system** in a level without gravity (its vertical
+  pull set to 0), not a copy.
+- `vcWater_Copy` passes on the material and the ripples' particles, not the splash's nor the second material.
+- Two of the AI's groups (`AIGroupFindNearestMember` always answers 0; `AIGroupMemberSteerToCentre` divides
+  its sum at every call) never run: nothing sets a group's mode.
 
 From Asomodai's recomp (`robotech-battlecry-xbox-recomp`, `docs/research/AUDIO_REGION_FIX.md`, 23-11-2026; not
 checked here):
