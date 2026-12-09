@@ -965,6 +965,22 @@ place, 10 of the memory at a computed address, 2 of `g_esp` and 1 of the reads f
   and a structure handed to a callee and back: M (old 2086-2087).
 - Floats named by their depth in the x87 (f0...): 10,151. L. (old 646) Floats carried as their bits: 7,038,
   127 of them a constant stored as its bits: M (old 2111-2117).
+- **The x87 in the C as plain C** (9-12-2026; far down the order). The C's x87 registers are `double`s rounded
+  as the control word says, so what the C does is portable; what ties it to the recompiler and the host is:
+  (1) the guest's state it reads, `g_fp_control_word` and `g_fp_cc`, and `g_fp_stack`/`g_fp_top` for the float a
+  function left recompiled hands back in st(0): it goes with the recompiled code, (c); (2) the names by depth
+  (`f0`, `f1_2`: 9,177 lines, 3,177 not clean for that alone): L, above; (3) the host's libm. `x87_sin`, `x87_cos`
+  and `x87_tan` are libm's with the correction for the x87's 66-bit pi (`x87_sincos_pi66`), and `src/crt_math.c`
+  builds acos, asin and pow on `atan2` and `expm1`: two platforms' libms can differ in the last bit, so the
+  state would too, and in the 3D worlds that is precision. Taking them out means the x87's own result (the 64-bit
+  one rounded to a double) computed with no libm, with every scenario's state, pictures and sound as their
+  references; Sebas's rule: it has to come out the same. M-L.
+  **Done 9-12-2026**: the C runtime's acos, asin, fmod and pow are called with values in and out
+  (`port_crt_acos`, `port_crt_asin`, `port_crt_fmod`, `port_crt_pow`), not through the guest's stack and a
+  return address; and the x87's rounding, compare, integer store and trigonometry are written in
+  `src/decompiled/x86.h` as xboxrecomp's runtime has them (MIT; copied, not changed), so the decompiled C no
+  longer takes them from the header the recompiler writes. The C written is the same (nothing in `tools/` changed); one build, the fourteen scenarios
+  and the 53 levels, each as its reference.
 - The CPU's flags as variables, 1,472: the borrow idioms, and flags another block or a call sets. S-M.
   (old 570-571)
 - Parameters with no name: 507 of 6,280 on the stack and 1,741 of 2,773 in registers before round 1, whose
