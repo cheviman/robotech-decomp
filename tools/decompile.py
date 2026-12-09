@@ -351,9 +351,33 @@ def calls_count(program, summaries, entry, summary):
             if instruction.flow != disassembler.FLOW_CALL:
                 return None
             count = site_count(program, caller, instruction.next, summary)
+            if count is None and summary.escapes:
+                # the code frees the words later, with another call's, and does not say which are this call's:
+                # the callee's own words are the pushes right before it, where there are as many
+                count = pushed_just_before(program, caller, instruction, summary.arguments)
             if count is None:
                 return None
             words = max(words, count)
+    return words
+
+
+def pushed_just_before(program, caller, call, words):
+    """'words' when the 'words' instructions right before a call are pushes that nothing jumps in among
+    (the callee's own arguments, the words it reads itself, lie there whatever frees them later); None
+    otherwise. A caller that hands a function that counts its arguments by its callers (the messages
+    GameObjectSendMessage sends: "push 0; push 0; push esi; push ecx; push 0x3EE; call") but frees them with
+    the next call's has no count of its own to say."""
+    instructions = program.function(caller).instructions
+    before = {instruction.next: instruction for instruction in instructions.values()}
+    jumped = {target for instruction in instructions.values() if instruction.flow != disassembler.FLOW_CALL
+              for target in instruction.targets}
+    at = call
+    for n in range(words):
+        at = before.get(at.address)
+        if at is None or at.mnemonic != "push" or at.flow != disassembler.FLOW_NONE:
+            return None
+        if at.address in jumped and n < words - 1:
+            return None     # (a jump into the middle of them: another way in has other words)
     return words
 
 
