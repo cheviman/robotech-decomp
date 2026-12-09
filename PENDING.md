@@ -27,16 +27,12 @@ decide ("To decide", below).
 | | Condition | Today |
 |---|---|---|
 | a | Every scenario the same in state, picture and sound | No. **The port repeats itself exactly**: every picture, the state and the sound, in fifteen scenarios. **Against xemu**, the state is the same to the bit, in all that was compared, in seven of nine, and in the other two there are records on one side only; the pictures are within limits still provisional, but the water is different in three levels, plainly in one; the sound is not compared. They still play little: three fight, two lose a mission (by its dumped frames alone) and one wins one (m101, with the game's code DEATHGRIP; not set against xemu). The 57 levels have a reference, 50 of them of some dumped frames alone |
-| b | The structure check at 0 | **Yes** (1-12-2026): `tools/check_c_structure.py`, 0 problems in the 4,424 functions, with the final sources of round 2. What it does not see is in "(b)", below |
-<<<<<<< HEAD
-| c | Nothing read from the original's image, and the game's structures in the host's memory (decision 2) | No. `default.xbe` is loaded at the start; 66 of the game's functions by the audit's count (168 on 30-11-2026), the CRT, Bink and part of XAPI run recompiled; 30 switches go by addresses of the original's code |
-=======
-| c | Nothing read from the original's image, and the game's structures in the host's memory (decision 2) | No. `default.xbe` is loaded at the start; 168 of the game's 4,657 functions (by the audit's count), Bink and part of XAPI run recompiled, and four of the CRT's that the files hold as the game's (the rest of the CRT is out, 8-12-2026); 30 switches go by addresses of the original's code |
->>>>>>> claude/crt-standard-c-2c8931
+| b | The structure check at 0 | **Yes** (9-12-2026): `tools/check_c_structure.py`, 0 problems in the 4,572 functions, with the six branches of 8-12-2026 merged. What it does not see is in "(b)", below |
+| c | Nothing read from the original's image, and the game's structures in the host's memory (decision 2) | No. `default.xbe` is loaded at the start; 327 entries of the game's code (functions and pieces of them; 474 on 30-11-2026), 16,066 bytes (116,373), Bink and part of XAPI run recompiled, and four of the CRT's that the files hold as the game's (the rest of the CRT is out, 8-12-2026); 30 switches go by addresses of the original's code |
 | d | The assets loaded by name | No. The game loads none of the files `tools/assets` extracts |
 | e | The closing list: coverage, names and descriptions, files by subject, the README, a build from nothing | No |
 | f | An SDL build for Windows, from nothing, played by Sebas | Not started. Today's build was made from nothing once, on this machine (round 1) |
-| g | 99% of the lines clean (`tools/faithful.py`, the port's rule) | **19.4%** of the decompiled C's lines (52,086 of 268,342) and 7.1% of its functions; about 18.8% with the game's code not in C yet. By the core's own rule, 77.5% and 33.1% (8-12-2026). It was 21.0% of 240,309 lines: the C that came in for (c) is further from clean than what was there |
+| g | 99% of the lines clean (`tools/faithful.py`, the port's rule) | **19.3%** of the decompiled C's lines (52,571 of 272,861) and 7.1% of its functions (326 of 4,572); about 19.0% with the game's code not in C yet. By the core's own rule, 77.4% and 32.8% (9-12-2026). It was 21.0% of 240,309 lines: the C that came in for (c) is further from clean than what was there |
 
 **How (g) is measured.** arcade-decomp's measure, with this C's spellings and the locals' names counted too.
 Its measure does not look at those names, but the games that started with it hardly had one named after a
@@ -122,15 +118,9 @@ the one to hold to is for Sebas to say.
 
      Where each is and how to go on is in its own notes, not in git (`build/ronda2/levels/notes.md`,
      `build/ronda2/xemu/NOTES.md`).
-<<<<<<< HEAD
 3. **The rest of the game's code in C**: the `_Startup` functions, the x87's and the others. **First part done** (8-12-2026): the `_Startup` functions and the others whose cause was in the tools; what is left is in "(c)".
-4. **The libraries and the start**: Bink, the CRT, the rest of XAPI, the title's start, and a build with no
-   recompiled code in it.
-=======
-3. **The rest of the game's code in C**: the `_Startup` functions, the x87's and the others.
 4. **The libraries and the start**: Bink, the rest of XAPI, the title's start, and a build with no
    recompiled code in it. The CRT is done (8-12-2026).
->>>>>>> claude/crt-standard-c-2c8931
 5. **The data and the XBE**: starting data and tables as named assets, a start without the XBE, the choice
    about the assets (d).
 6. **The C clean to 99%**: direct calls, frames, arguments, types, the locals' names; the names and
@@ -219,7 +209,9 @@ pads (`src/input_bridge.c` has its form).
 recorded state, 1-12-2026): they press only A in play, which is the boost, and five of them said otherwise till
 then. The three of combat fire, hit and kill. The eleven last 471 seconds in all, 60 at the longest, and the
 three of combat 220. The table counts the levels' 50 references too (`tests/scenarios/levels/`), which load a level and play it for
-some seconds; the default run leaves them out, and they are run by their name.
+some seconds; the default run leaves them out, and they are run by their name. **On the merged build of 9-12-2026** the fourteen
+of the default run and the 53 levels (with `m101_won`, which wins a mission, and the two lost ones of `m301`) were each
+as their reference: every picture, and the state and the sound where the scenario records them.
 | | Reached | Not |
 |---|---|---|
 | Story levels (46) | 46 loaded, 1 won (with a code); three lost, and m301's loss has references | 45 not won, none by fighting |
@@ -534,7 +526,9 @@ some seconds; the default run leaves them out, and they are run by their name.
   checked, 0 with problems, 442,400 runs, none cut short, and the C the same. The same functions, byte for
   byte, came out of two runs on a copy of `08ff124`. Nothing was wrong in the structurer or the C.
   **Again on 8-12-2026**, with the 42 functions more of (c): 4,466 checked, 0 with problems, 446,600 runs,
-  none cut short, and the C the same.
+  none cut short, and the C the same. **And on 9-12-2026**, with the six branches of the day merged and the C
+  written again once (the analysis worked out again): 4,572 checked, 0 with problems, 457,200 runs, none cut short,
+  the C the same, byte for byte (360 s).
 - Of 25,639 faults put into copies of the trees, the walk sees 25,540; the other 99 change nothing, each for a
   reason looked at. The first version let by one that did, equal code of another block: it now asks for
   the very same statements.
@@ -553,9 +547,12 @@ some seconds; the default run leaves them out, and they are run by their name.
   to be mended in arcade-decomp, and run again in the games that rely on it. M.
 ### (c) Nothing from the original's image
 
-**The game's code that is still only recompiled** (8-12-2026). 35,929 bytes of the game's code are in no function
-of the C (`tools/faithful.py`; 116,373 on 30-11-2026), and 66 functions by the audit's count (168). The C has 4,530
-functions and pieces of them (4,424). What went in, each with the functions left after it:
+**The game's code that is still only recompiled** (9-12-2026, with round 3's two branches merged). 16,066 bytes of
+the game's code, in 327 entries (functions and pieces of them), are in no function of the C (`tools/faithful.py`;
+116,373 bytes and 474 entries on 30-11-2026). By the audit's count the functions were 168 on 30-11-2026, 66 with the
+startup branch alone and 126 with the x87 branch alone: the audit's scripts are not in `tools/`, so the count of
+both together was not made. The C has 4,572 functions and pieces of them (4,424). What went in, each with the
+functions left after it by the audit's count, on the branch that did it:
 - `SpawnStateTrigger_StateMachine`, which was in no list: `symbols/seed_functions.json` names its start and
   `tools/apply_names.py` cuts it out of the function that held it (167).
 - `TimedEventAddUndelivered` and `MusicStreamOpen`: what the C writer refuses is tried with its stack in memory
@@ -569,29 +566,39 @@ functions and pieces of them (4,424). What went in, each with the functions left
   function laid.
 - 6 with a call through a pointer whose words a later `add esp` frees (71).
 - 5 that call `_chkstk`, lifted as the move of SP it is (66).
+- The x87 branch, on its own (168 to 126): the x87's functions (a branch on the parity `fnstsw` leaves, `fptan`,
+  `_CIpow`); the ones with `repe cmpsb` and a constant count; storage's, whose calls' drop was told wrong for a
+  return only an exception's filter reaches; the 13 of the engine's that the C written by hand named (it calls
+  their entries now); and `StorageDeviceReadSaveGame` (the port's fix takes its entry's place for the decompiled
+  callers too): 42 functions. The decompiled C calls `NAME_port` for every function with a fix in
+  `src/port_fixes.c`, so a fix is on every call.
 
-Checked, on one build with all of it: `tools/check_c_structure.py` at 0 problems in the 4,530, and the fourteen
-scenarios once each, every picture, the state and the sound as their references. **Not checked**: which of the
-new functions any scenario starts; the 57 levels' references; against xemu; a build from nothing. `verify_c.py`
-can compare few of the new ones (most take a register): 2 of the last 78, with no difference.
+Checked, on one build with both and the rest of the day's branches, the C written once for all (9-12-2026):
+`tools/check_c_structure.py` at 0 problems in the 4,572; the fourteen scenarios once each, every picture, the state
+and the sound as their references; the 53 of `tests/scenarios/levels/` (`m101_won`, `m301_lost_quit` and `m301_lost_restart` among them), each as its reference; `tools/check_pads.py`, 0 of its 23 checks failed. **Not checked**: which of the new
+functions any scenario starts; against xemu; a build from nothing. `verify_c.py` can compare few of the new ones
+(most take a register).
 
-What is left, by the first thing that stops each (the decompiler's selection, which does not count quite as the
-audit does):
-- the x87, 19: 3 whose stack's depth is not known, 7 with a branch on PF, 5 with `fnstsw`, 4 with `fptan`: L
-  (old 644-646);
+What is left, as the entries are named (327, of which 84 are not a piece named `...Tail`): the start and the loops
+(`GameMain`, `GameMainInitialize`, `GameMainRunLoop`, `GameLaunch`, `GameSessionFrame` and its four runs,
+`GameLogosPlay`, `LegalScreenPlay`), `MainMenuScreenUpdate` (7,728 bytes, the biggest, with two pieces) and
+`MainMenuScreen_StateMachine`; the movies' chain (`MoviePlay`, `LevelPlayMovie`, `LevelPlayEndMovie`, `vcMovieOpen`,
+`vcMovieClose`, `vcMovieDrawFrame`); the pieces of the players' controls (`PlayerBattloidControls`,
+`PlayerSumoBattloidControls`, `PlayerGuardianControls`, `PlayerSniperControlsAim`, `PlayerFighterControlsPitch`) and
+of `VeritechInitialize`; the mission screens' pieces; and a few with no name (`sub_000AEFFE`, `sub_000C1345`,
+`sub_000C135B`, `sub_000DC382`). The causes below are round 3's, found before the x87 branch's work was in and not
+looked at again after the merge; the ones that branch did are out of them:
+- the x87, 3 whose stack's depth is not known: L (old 644-646);
 - 13 that call something whose effects are not known, the movies' chain down to Bink (`GameMain` among them):
-  they go with Bink;
-- 7 with a call whose drop is not clear: 6 of the storage devices and `vcPadInitPlatform`: M;
-- 4 with `repe cmpsb`: S;
+  they go with Bink. `LegalScreenPlay` has also a call with no arguments whose marker reads over the double its
+  function has just stored (two of its slots share bytes), and `MainMenuScreenUpdate` a `crt_sprintf` with no count
+  of its arguments and the movies' `BinkOpen`, "a pop where ESP is not known";
+- `vcPadInitPlatform`, a call whose drop is not clear: M;
 - 6 with a branch out of the function or a return with ESP moved (`GameSessionFrame` and `VersusFogSet` among
   them): S-M;
 - `GameObjectSendMessage` (one caller gives no count), `GameObjectChangeState` (`call [esi+4]`) and
   `AIAnswerStateRequest` (`jmp eax`, which needs a jump through a pointer in the C writer): S-M;
 - `ObjectHandleIsAlive` (`daa`) and one with no name (`in`), perhaps data read as code: S.
-- 13 of the engine's functions stay recompiled because the C written by hand names them: four of the
-  quadtrees', four of the scene objects', two of the renderer's start, `vcFontDrawString`,
-  `vcScreenSetGamma` and `vcQuadtreeDestroy`. `StorageDeviceReadSaveGame`, which the port wraps, too. M.
-  (old 400-417)
 - **A build with no recompiled code in it**: today's always takes `src/recomp/gen/*.c`, and the game starts
   in XAPI's recompiled code. Besides the above and the libraries it needs the calls by address dispatched in
   C (the `x86_icall` of the decompiled C and the hand-written `CALL_AT`). M.
@@ -808,8 +815,9 @@ DirectSound and XAPI, the CRT, RAD's Bink) are no target of the decompilation; t
 
 ### (e) The closing list
 
-- **The C by subject** (8-12-2026): `src/decompiled/` is a file per subject, 71 of them (22 of the game's, 49
-  of the engine's), with the same 4,424 functions. `game/unsorted`: 610 before, 0 after (670 `file` lines by
+- **The C by subject** (8-12-2026): `src/decompiled/` is a file per subject, 72 of them (22 of the game's, 50
+  of the engine's; `engine/text.c`, with `vcFontDrawString`, came in with the x87 branch's 13), with the 4,572 functions of
+  9-12-2026 (4,424 when they were laid out). `game/unsorted`: 610 before, 0 after (670 `file` lines by
   hand), and no function of the libraries is left in the game's files (39 before). With no name: 9 functions,
   the same after both batches of names, five of the libraries' and four that are no functions (0x000AEFFE,
   0x000C1345, 0x000C135B, 0x000DC382). (old 286-289)
@@ -907,24 +915,24 @@ DirectSound and XAPI, the CRT, RAD's Bink) are no target of the decompilation; t
 
 ### (g) The faithful measure
 
-`tools/faithful.py` measures it, with what each kind costs (30-11-2026). A line with two kinds
+`tools/faithful.py` measures it, with what each kind costs (30-11-2026; the table, of 9-12-2026). A line with two kinds
 comes out clean only with both gone, so the last column does not add up to the whole:
 
 | What is left | Lines with it | Clean with only that gone |
 |---|---:|---:|
-| registers | 136,724 | 88,196 |
-| the guest's stack | 35,513 | 21,201 |
-| calls the recompiled way | 19,399 | 14,764 |
-| slots and arguments | 19,284 | 8,429 |
-| x87 names | 8,478 | 3,022 |
-| control flags | 642 | 475 |
-| the CPU's flags | 1,129 | 473 |
-| places without a field | 1,080 | 377 |
-| memory at a computed address | 25,725 | 354 |
+| registers | 152,236 | 94,868 |
+| the guest's stack | 55,417 | 35,856 |
+| calls the recompiled way | 18,840 | 13,567 |
+| slots and arguments | 20,870 | 8,758 |
+| x87 names | 9,177 | 3,177 |
+| control flags | 815 | 589 |
+| the CPU's flags | 1,167 | 493 |
+| places without a field | 1,081 | 378 |
+| memory at a computed address | 28,819 | 338 |
 | switches on code addresses | 256 | 226 |
-| unreachable() | 20 | 20 |
-| copy-backs | 552 | 16 |
-| partial writes | 204 | 0 |
+| unreachable() | 19 | 19 |
+| copy-backs | 644 | 20 |
+| partial writes | 211 | 0 |
 
 Its percentage is of the C there is: the code not in C yet is (c)'s. So a function that comes in from the
 recompiled code brings its own noise, and the decompiled C's counts go up while the game's go down. Round 1's
@@ -1203,7 +1211,6 @@ Found in round 2, and not decided either. All are in the decompiled C; what else
   sound and hands them all to the row's handler. Whether the game ever calls it that soon is not known.
 - A voice cut to 0.1 s is a lead, not one of these yet ("Faults that no scenario sees").
 
-<<<<<<< HEAD
 Found as the names were taken by subject (8-12-2026), and not decided either. Read in the code, not seen in
 play:
 - **A Zentraedi cruiser's turret never leads its target**: the aim of `ZenCruiserTurret1`
@@ -1232,13 +1239,12 @@ Read by the lanes that checked the models' names (8-12-2026), each once and none
 - `vcWater_Copy` passes on the material and the ripples' particles, not the splash's nor the second material.
 - Two of the AI's groups (`AIGroupFindNearestMember` always answers 0; `AIGroupMemberSteerToCentre` divides
   its sum at every call) never run: nothing sets a group's mode.
-=======
+
 Found as the CRT went over (8-12-2026), not decided either:
 - **`vcStrLower` hands `tolower` its characters with their sign**: for a byte of 0x80 or more the runtime's
   `tolower` reads below its table, so some are changed by 0x20 and some are not, by what the XBE holds there
   (`src/crt_bridge.c` keeps it, `UPPER_BELOW_ZERO`). Whether the game lowers a string with such a byte was
   not looked at.
->>>>>>> claude/crt-standard-c-2c8931
 
 From Asomodai's recomp (`robotech-battlecry-xbox-recomp`, `docs/research/AUDIO_REGION_FIX.md`, 23-11-2026; not
 checked here):
