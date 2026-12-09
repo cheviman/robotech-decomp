@@ -197,7 +197,7 @@ FIELD(destination, DIRECT, 0x058, F32, 3, ALWAYS)       /* EntityAICopy, AIUpdat
 FIELD(move_destination, DIRECT, 0x064, F32, 3, ALWAYS)  /* EntitySetMoveDestination */
 FIELD(assigned_target, DIRECT, 0x070, HANDLE, 1, ALWAYS) /* EntityReadFromFile, AIInitialize, AITakeAssignedTarget */
 FIELD(assigned_target_position, DIRECT, 0x074, F32, 3, ALWAYS) /* AIUpdateDistances */
-FIELD(assigned_target_distance, DIRECT, 0x080, F32, 1, ALWAYS) /* AIUpdateDistances, EntityApplyDamageWithCounter */
+FIELD(assigned_target_distance, DIRECT, 0x080, F32, 1, ALWAYS) /* AIUpdateDistances, AIAttackAssignedTarget */
 FIELD(target_type, DIRECT, 0x084, S32, 1, ALWAYS)       /* EntityReadFromFile, AITakeAssignedTarget */
 FIELD(push, DIRECT, 0x088, F32, 3, ALWAYS)              /* AIInitialize clears it, AIGroupSpreadMembers */
 FIELD(timers_start, DIRECT, 0x094, U32, 1, ALWAYS)      /* AIRestartTimers: vcGameTime */
@@ -209,7 +209,7 @@ FIELD(origin, DIRECT, 0x0A8, F32, 3, ALWAYS)            /* AIInitialize: its ent
 FIELD(player_distance, DIRECT, 0x0B4, F32, 1, ALWAYS)   /* AIUpdateDistances */
 FIELD(target_distance, DIRECT, 0x0B8, F32, 1, ALWAYS)   /* AIUpdateDistances, AIConditionTargetInRange */
 FIELD(target, DIRECT, 0x0BC, HANDLE, 1, ALWAYS)         /* AIUpdateDistances, EntityGetFallbackTarget, AIActionDropTarget */
-FIELD(facing_target, DIRECT, 0x0C0, HANDLE, 1, ALWAYS)  /* EntityAssignTarget */
+FIELD(facing_target, DIRECT, 0x0C0, HANDLE, 1, ALWAYS)  /* EntityFaceTarget */
 FIELD(last_hostile, DIRECT, 0x0C4, HANDLE, 1, ALWAYS)   /* EntityEngageTarget, AITakeLinkedTarget */
 FIELD(path, DIRECT, 0x0C8, HANDLE, 1, ALWAYS)           /* EntityReadFromFile: GameObjectLoad's; AIAssignPath */
 FIELD(path_node, DIRECT, 0x0CC, S32, 1, ALWAYS)         /* AIAssignPath, AISetPathNode */
@@ -237,7 +237,7 @@ FIELD(detection_step, DIRECT, 0x2D0, S32, 1, ALWAYS)    /* the same two */
 FIELD(theme, DIRECT, 0x2DC, S32, 1, ALWAYS)             /* EntityReadFromFile, AISetTheme */
 FIELD(group_refresh, DIRECT, 0x2E0, S32, 1, ALWAYS)     /* EntityReadFromFile, AIGroupRefresh */
 FIELD(group_id, DIRECT, 0x2E4, S32, 1, ALWAYS)          /* EntityReadFromFile, AIGroupRefreshByGroupId */
-FIELD(engage_wait, DIRECT, 0x2EC, S32, 1, ALWAYS)       /* EntityApplyDamageWithCounter */
+FIELD(engage_wait, DIRECT, 0x2EC, S32, 1, ALWAYS)       /* AIAttackAssignedTarget */
 FIELD(next_update, DIRECT, 0x2F0, U32, 1, ALWAYS)       /* EntityUpdate */
 FIELD(update_stagger, DIRECT, 0x2F4, S32, 1, ALWAYS)    /* EntityAIPoolAdd, EntityUpdate */
 FIELD(player_radius, DIRECT, 0x2F8, S32, 1, ALWAYS)     /* AIInitialize */
@@ -340,10 +340,10 @@ FIELD(carried, DIRECT, 0x190, HANDLE, 1, ALWAYS)        /* VeritechGuardianChang
 FIELD(ai, DIRECT, 0x198, S32, 1, ALWAYS)                /* EntityGetAI: its number in EntityAIs */
 FIELD(lock_on, DIRECT, 0x1A0, U32, 1, ALWAYS)           /* EntityLockOnInitialize, ObjectGetTargetHandle */
 FIELD(lock_count, DIRECT, 0x1A4, S16, 1, ALWAYS)        /* EntityLockOnInitialize, EntitySetTarget */
-FIELD(lock_targets, DIRECT, 0x1A8, HANDLE, 4, WITHIN16(0x1A4)) /* EntitySetTarget, ObjectListContainsHandle */
-FIELD(target_handle, DIRECT, 0x1CC, HANDLE, 1, ALWAYS)  /* EntitySetTimedField, ObjectGetTargetHandle */
-FIELD(target_hold_end, DIRECT, 0x1D0, U32, 1, ALWAYS)   /* EntitySetTimedField, EntityDelayTimer */
-FIELD(retarget_time, DIRECT, 0x1D4, U32, 1, ALWAYS)     /* EntitySetTimedField, EntityDelayTimer; nothing sets it at first, and both read it */
+FIELD(lock_targets, DIRECT, 0x1A8, HANDLE, 4, WITHIN16(0x1A4)) /* EntitySetTarget, EntityHasLockTarget */
+FIELD(target_handle, DIRECT, 0x1CC, HANDLE, 1, ALWAYS)  /* EntityHoldTarget, ObjectGetTargetHandle */
+FIELD(target_hold_end, DIRECT, 0x1D0, U32, 1, ALWAYS)   /* EntityHoldTarget, EntityDelayRetarget */
+FIELD(retarget_time, DIRECT, 0x1D4, U32, 1, ALWAYS)     /* EntityHoldTarget, EntityDelayRetarget; nothing sets it at first, and both read it */
 FIELD(targeted_time, DIRECT, 0x1D8, U32, 1, ALWAYS)     /* EntitySetTarget */
 FIELD(incoming_missiles, DIRECT, 0x1DC, HANDLE, 4, ALWAYS) /* Missile_DestroySceneObject, EntityAddIncomingMissile */
 FIELD(incoming_since, DIRECT, 0x1EC, U32, 4, ALWAYS)    /* the same; FemalePowerArmorUpdateTarget */
