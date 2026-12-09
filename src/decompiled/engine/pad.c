@@ -826,15 +826,23 @@ uint32_t vcPadGetHandle(uint32_t port)
 	return vcPadHandles(port);
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+	uint32_t at_4;
+} vcPadUpdateDevices_Locals;
+
 /* Asks which pads were taken out and put in since the last time (XGetDeviceChanges): closes the ones
    taken out and opens the ones put in (XInputOpen), their sticks' calibration started again. */
 void vcPadUpdateDevices(void)
 {
+	vcPadUpdateDevices_Locals *local = NULL;
 	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, frame = 0;
 	uint32_t t1 = 0;
 
 	g_esp = g_esp - 8u;
 	frame = g_esp;
+	local = (vcPadUpdateDevices_Locals *)XBOX_PTR(frame);
 	esi = 0u;
 	vcPadOpened = 0u;
 	x86_call(XGetDeviceChanges, 0x00112453u, 3, 0x187114u, frame + 4u, frame);
@@ -842,7 +850,7 @@ void vcPadUpdateDevices(void)
 	do
 	{
 		ebx = shl32(1u, (int)(edi & 0x1Fu));
-		t1 = ebx & MEM32(frame);
+		t1 = ebx & local->at_0;
 		ebp = t1;
 		if (t1 == 0u)
 			edx = 0u;
@@ -852,7 +860,7 @@ void vcPadUpdateDevices(void)
 			edx = 0u;
 			vcPadHandles(edi) = 0u;
 		}
-		if ((MEM32(frame + 4u) & ebx) == 0u)
+		if ((local->at_4 & ebx) == 0u)
 		{
 			if (ebp != edx)
 				PadQueryCapabilities(edi);
@@ -1058,18 +1066,26 @@ void vcPadRead(uint32_t port, uint32_t read)
 	g_esp = g_esp + 0x18u;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+	uint32_t at_4;
+} vcPadPlaybackReadFrame_Locals;
+
 /* Reads the next frame of a port's recording: two words it drops and the 0x18-byte pad read into the
    buffer given (vcPadUpdate, in place of the real read). Hands back the last read's result. */
 uint32_t vcPadPlaybackReadFrame(uint32_t header)
 {
+	vcPadPlaybackReadFrame_Locals *local = NULL;
 	uint32_t eax = 0, frame = 0;
 	uint32_t saved_header = 0;
 
 	g_esp = g_esp - 8u;
 	frame = g_esp;
+	local = (vcPadPlaybackReadFrame_Locals *)XBOX_PTR(frame);
 	saved_header = header;
-	MEM32(frame) = 0xFFFFFFFFu;
-	MEM32(frame + 4u) = 0xFFFFFFFFu;
+	local->at_0 = 0xFFFFFFFFu;
+	local->at_4 = 0xFFFFFFFFu;
 	vcRandom();
 	vcFileReadU32(vcPadRecordingFile_VA, frame);
 	vcFileReadU32(vcPadRecordingFile_VA, frame + 4u);
@@ -1105,21 +1121,28 @@ uint32_t vcPadReadHasInput(uint32_t pad_state)
 	return 1u;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[4];
+} vcPadInitPlatform_Locals;
+
 /* The Xbox part of vcPadInit: XInitDevices, XGetDevices, then for each of the four ports resets its
    calibration (vcPadCalibrations: ranges 0x7FFF and 0x8000) and opens the controller there with
    XInputOpen into vcPadHandles, and sets the dead zones (vcPadSetDeadZones 0x1E, 0xF). */
 void vcPadInitPlatform(void)
 {
+	vcPadInitPlatform_Locals *local = NULL;
 	uint16_t ebp = 0;
 	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, frame = 0;
 	uint32_t saved_eax = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
-	MEM32(frame) = 0x187114u;
-	MEM32(frame + 4u) = 4u;
-	MEM32(frame + 8u) = 0x1871E8u;
-	MEM32(frame + 0xCu) = 8u;
+	local = (vcPadInitPlatform_Locals *)XBOX_PTR(frame);
+	local->at_0[0] = 0x187114u;
+	local->at_0[1] = 4u;
+	local->at_0[2] = 0x1871E8u;
+	local->at_0[3] = 8u;
 	x86_call(xapi_XInitDevicesThunk, 0x001129C3u, 2, 2u, frame);
 	eax = x86_call(XGetDevices, 0x001129CDu, 1, 0x187114u);
 	ebx = 0u;

@@ -158,43 +158,64 @@ uint32_t ObjectCacheGetData(uint32_t handle)
 	return eax;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[4];
+	uint16_t at_10;
+	uint8_t at_12;
+	uint8_t gap_13[21];
+	uint32_t at_28;
+	uint8_t gap_2C[4];
+	uint32_t at_30[5];
+	uint8_t gap_44[8];
+	uint32_t at_4C;
+	uint8_t gap_50[4];
+	uint32_t at_54;
+	uint8_t gap_58[12];
+	uint32_t at_64[2];
+	uint8_t gap_6C[12];
+	uint32_t at_78[2];
+} vcVolumeObject_Register_Locals;
+
 /* Registers the vcVolumeObject class (class 0x1A) with its callbacks and the scene functions of its type
    (vcVolumeObjectRayIntersect for a ray, vcVolumeObjectSweepHit for a sphere). */
 uint32_t vcVolumeObject_Register(void)
 {
+	vcVolumeObject_Register_Locals *local = NULL;
 	uint8_t ecx_2 = 0;
 	uint16_t eax_2 = 0;
 	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
+	local = (vcVolumeObject_Register_Locals *)XBOX_PTR(frame);
 	edx = MEM32(VcVolumeObjectText_VA + 0x8u);
 	x86_rep_stos32(frame, 0u, 0x17u);
 	eax = MEM32(VcVolumeObjectText_VA);
 	ecx = MEM32(VcVolumeObjectText_VA + 0x4u);
-	MEM32(frame + 0xCu) = edx;
-	MEM32(frame + 4u) = eax;
+	local->at_0[3] = edx;
+	local->at_0[1] = eax;
 	eax_2 = MEM16(VcVolumeObjectText_VA + 0xCu);
-	MEM32(frame + 8u) = ecx;
+	local->at_0[2] = ecx;
 	ecx_2 = MEM8(VcVolumeObjectText_VA + 0xEu);
 	edx = frame;
-	MEM32(frame + 0x30u) = 4u;
-	MEM32(frame + 0x3Cu) = vcDefault_ReturnArg3_VA;
-	MEM32(frame + 0x54u) = vcVolumeObject_GetSize_VA;
-	MEM32(frame + 0x34u) = vcVolumeObject_Create_VA;
-	MEM32(frame + 0x4Cu) = vcVolumeObject_Copy_VA;
-	MEM32(frame + 0x38u) = vcVolumeObject_Destroy_VA;
-	MEM32(frame + 0x40u) = vcVolumeObject_Load_VA;
-	MEM32(frame) = 0x1Au;
-	MEM16(frame + 0x10u) = eax_2;
-	MEM8(frame + 0x12u) = ecx_2;
-	MEM32(frame + 0x28u) = 1u;
+	local->at_30[0] = 4u;
+	local->at_30[3] = vcDefault_ReturnArg3_VA;
+	local->at_54 = vcVolumeObject_GetSize_VA;
+	local->at_30[1] = vcVolumeObject_Create_VA;
+	local->at_4C = vcVolumeObject_Copy_VA;
+	local->at_30[2] = vcVolumeObject_Destroy_VA;
+	local->at_30[4] = vcVolumeObject_Load_VA;
+	local->at_0[0] = 0x1Au;
+	local->at_10 = eax_2;
+	local->at_12 = ecx_2;
+	local->at_28 = 1u;
 	vcRegisterClass(edx, 0x80u);
 	x86_rep_stos32(frame + 0x5Cu, 0u, 0xAu);
-	MEM32(frame + 0x7Cu) = ObjectCacheGetData_VA;
-	MEM32(frame + 0x64u) = DoNothing_VA;
-	MEM32(frame + 0x68u) = vcVolumeObjectSweepHit_VA;
-	MEM32(frame + 0x78u) = vcVolumeObjectRayIntersect_VA;
+	local->at_78[1] = ObjectCacheGetData_VA;
+	local->at_64[0] = DoNothing_VA;
+	local->at_64[1] = vcVolumeObjectSweepHit_VA;
+	local->at_78[0] = vcVolumeObjectRayIntersect_VA;
 	vcSceneObjectRegisterType(0x1Au, frame + 0x5Cu);
 	g_esp = g_esp + 0x84u;
 	return edx;

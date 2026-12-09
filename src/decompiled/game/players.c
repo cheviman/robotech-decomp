@@ -154,11 +154,24 @@ uint32_t PlayerCreateFromFile(uint32_t file, uint32_t object_type)
 	return eax;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+	float at_4;
+	uint32_t at_8;
+	uint32_t at_C[9];
+	uint8_t gap_30[16];
+	uint32_t at_40;
+	uint8_t gap_44[4];
+	uint32_t at_48[5];
+} PlayerSetupUnit_Locals;
+
 /* Makes a player's unit at their stand-in node (the craft chosen in the menus or the level's, with its
    pack, paint, start speed and mode), gives it to the Player with the pad port, and sets up lock-on, the
    camera and the HUD. */
 uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 {
+	PlayerSetupUnit_Locals *local = NULL;
 	uint32_t zero = 0;
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_handle = 0, type = 0;
 	uint32_t stack_7C = 0, saved_esi = 0, stack = 0, saved_two_players = 0, stack_200000 = 0;
@@ -167,6 +180,7 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 
 	g_esp = g_esp - 0x68u;
 	frame = g_esp;
+	local = (PlayerSetupUnit_Locals *)XBOX_PTR(frame);
 	saved_two_players = two_players;
 	ebx = player_index;
 	eax = PlayerUnitObjects(ebx);
@@ -188,7 +202,7 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 	PlayerGetStartingUnit(eax, frame, frame + 8u);
 	eax = PlayerChosenEntityTypes(ebx);
 	if (eax != 0xFFFFFFFFu)
-		MEM32(frame) = eax;
+		local->at_0 = eax;
 	if (esi != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(esi, &eax, &ignored_2, &ignored_3);
@@ -197,48 +211,48 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 	else
 		esi = GameObjectLastObject;
 	x86_rep_stos32(frame + 0xCu, 0u, 0x17u);
-	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x48u) = Players(ebx);
+	local->at_40 = 0u;
+	local->at_48[0] = Players(ebx);
 	eax = PlayerChosenPacks(ebx);
 	stack_200000 = ebp;
-	MEM32(frame + 0x54u) = eax;
+	local->at_48[3] = eax;
 	if (eax == 2u)
-		MEM32(frame + 8u) = ebp;
+		local->at_8 = ebp;
 	edi = esi + 0xB4u;
 	ebp = esi + 0xB0u;
 	MatrixGetHeadingPitchRoll(esi + 0x88u, esi + 0xACu, ebp, edi);
-	MEM32(frame + 0x18u) = MEM32(esi + 0xACu);
-	MEM32(frame + 0x1Cu) = MEM32(ebp);
-	MEM32(frame + 0x20u) = MEM32(edi);
-	MEM32(frame + 0xCu) = MEM32(esi + 0x7Cu);
-	MEM32(frame + 0x10u) = MEM32(esi + 0x80u);
-	MEM32(frame + 0x14u) = MEM32(esi + 0x84u);
-	MEM32(frame + 0x24u) = 0u;
-	MEM32(frame + 0x28u) = 0u;
-	MEM32(frame + 0x2Cu) = 0u;
-	MEM32(frame + 0x4Cu) = 0u;
+	local->at_C[3] = MEM32(esi + 0xACu);
+	local->at_C[4] = MEM32(ebp);
+	local->at_C[5] = MEM32(edi);
+	local->at_C[0] = MEM32(esi + 0x7Cu);
+	local->at_C[1] = MEM32(esi + 0x80u);
+	local->at_C[2] = MEM32(esi + 0x84u);
+	local->at_C[6] = 0u;
+	local->at_C[7] = 0u;
+	local->at_C[8] = 0u;
+	local->at_48[1] = 0u;
 	if (saved_two_players != 0u)
 	{
-		eax = MEM32(frame);
+		eax = local->at_0;
 		if (eax <= 0x1Du)
 		{
 			jump_target = MEM32(MEM8(eax + 0x17E9Cu) * 4u + 0x17E84u);
 			switch (jump_target)
 			{
 			case 0x017C32u:
-				MEM32(frame) = 0x3Bu;
+				local->at_0 = 0x3Bu;
 				break;
 			case 0x017C3Cu:
-				MEM32(frame) = 0x3Cu;
+				local->at_0 = 0x3Cu;
 				break;
 			case 0x017C46u:
-				MEM32(frame) = 0x3Du;
+				local->at_0 = 0x3Du;
 				break;
 			case 0x017C50u:
-				MEM32(frame) = 0x3Eu;
+				local->at_0 = 0x3Eu;
 				break;
 			case 0x017C5Au:
-				MEM32(frame) = 0x3Fu;
+				local->at_0 = 0x3Fu;
 				break;
 			case 0x017C62u:
 				break;
@@ -248,7 +262,7 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 	eax = vcDefault_ReturnOne();
 	if (eax != 0u)
 	{
-		eax = MEM32(frame);
+		eax = local->at_0;
 		if (eax <= 0x3Fu)
 		{
 			jump_target_2 = MEM32(MEM8(eax + 0x17EECu) * 4u + 0x17EBCu);
@@ -315,9 +329,9 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 		}
 	}
 	zero = ebx == 0u;
-	type = MEM32(frame);
-	MEM32(frame + 0x58u) = 1u;
-	MEM32(frame + 0x50u) = zero * 2u - 1u;
+	type = local->at_0;
+	local->at_48[4] = 1u;
+	local->at_48[2] = zero * 2u - 1u;
 	GameObjectCreate(2u, type, frame + 0xCu, 0x5Cu, &eax, &ignored_2, &ignored_3);
 	esi = eax;
 	if (esi != GameObjectLastHandle)
@@ -330,7 +344,7 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 	f0 = PlayerGetStartSpeed(Players(ebx));
 	MEMF(edi + 0x260u) = (float)f0;
 	LevelTerrainGetHeight(edi + 8u, &ignored, &ebx, &esi, &f0);
-	MEMF(frame + 4u) = (float)f0;
+	local->at_4 = (float)f0;
 	if (f0 != -1.0)
 	{
 		eax = MEM32(edi);
@@ -338,8 +352,8 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 			f0_2 = 0.0f;
 		else
 			f0_2 = FLOAT_AT(MEM32(eax + 0x30u));
-		if (x87_round(FLOAT_AT(edi + 0xCu) - f0_2) < FLOAT_AT(frame + 4u))
-			MEMF(edi + 0xCu) = (float)x87_round(f0_2 + FLOAT_AT(frame + 4u));
+		if (x87_round(FLOAT_AT(edi + 0xCu) - f0_2) < (double)local->at_4)
+			MEMF(edi + 0xCu) = (float)x87_round(f0_2 + (double)local->at_4);
 	}
 	eax = GameplayLevelIsOn();
 	if (eax == 0u)
@@ -355,7 +369,7 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 		stack = Players(ebx);
 	}
 	PlayerSetUnitHandle(stack, saved_esi, stack_7C);
-	eax = MEM32(frame + 8u);
+	eax = local->at_8;
 	if ((int32_t)eax > 0)
 		EntityRequestMode(esi, eax);
 	ecx = PlayerChosenPaints(ebx);
@@ -666,10 +680,17 @@ uint32_t PlayerViewSetGunTilt(uint32_t object, uint32_t time)
 	return player_view;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[2];
+	uint32_t at_8[3];
+} CameraUpdateHistoryAndSmoothing_Locals;
+
 /* Smooths the chase camera: averages the unit's direction over the last camera_lag updates and eases
    distance, height and look-ahead toward the spec's, with double distance in split screen. */
 void CameraUpdateHistoryAndSmoothing(uint32_t view, uint32_t position)
 {
+	CameraUpdateHistoryAndSmoothing_Locals *local = NULL;
 	uint8_t eax_2 = 0;
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, position_2 = 0, position_3 = 0, view_2 = 0;
 	uint32_t stack = 0;
@@ -677,6 +698,7 @@ void CameraUpdateHistoryAndSmoothing(uint32_t view, uint32_t position)
 
 	g_esp = g_esp - 0x14u;
 	frame = g_esp;
+	local = (CameraUpdateHistoryAndSmoothing_Locals *)XBOX_PTR(frame);
 	ecx = GameObjectLastHandle;
 	position_2 = position;
 	view_2 = view;
@@ -746,19 +768,19 @@ void CameraUpdateHistoryAndSmoothing(uint32_t view, uint32_t position)
 	}
 	eax = MEM32(view_2 + 0x18u);
 	esi = 0u;
-	MEM32(frame + 8u) = 0u;
-	MEM32(frame + 0xCu) = 0u;
-	MEM32(frame + 0x10u) = 0u;
+	local->at_8[0] = 0u;
+	local->at_8[1] = 0u;
+	local->at_8[2] = 0u;
 	if ((int32_t)eax > 0)
 	{
-		MEM32(frame + 4u) = frame + 8u;
+		local->at_0[1] = frame + 8u;
 		stack = frame + 8u;
 		edi = view_2 + 0x1Cu;
 		do
 		{
-			MEM32(frame) = edi;
-			ebx = MEM32(frame + 4u);
-			ecx = MEM32(frame);
+			local->at_0[0] = edi;
+			ebx = local->at_0[1];
+			ecx = local->at_0[0];
 			eax = stack;
 			f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
 			t1 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
@@ -770,9 +792,9 @@ void CameraUpdateHistoryAndSmoothing(uint32_t view, uint32_t position)
 		} while ((int32_t)esi < (int32_t)MEM32(view_2 + 0x18u));
 	}
 	f0 = (double)(int32_t)MEM32(view_2 + 0x18u);
-	MEM32(frame + 4u) = frame + 8u;
+	local->at_0[1] = frame + 8u;
 	stack = float_to_bits((float)x87_round(1.0 / f0));
-	ebx = MEM32(frame + 4u);
+	ebx = local->at_0[1];
 	position_3 = position;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack));
 	t2 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack));
@@ -851,16 +873,27 @@ void CameraUpdateHistoryAndSmoothing(uint32_t view, uint32_t position)
 	g_esp = g_esp + 0x14u;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[4];
+	uint8_t gap_10[28];
+	uint32_t at_2C;
+	uint8_t gap_30[4];
+	uint32_t at_34;
+} PlayerCameraSetMode_Locals;
+
 /* Puts a player's view in a camera mode: sets the viewport (half the screen with two players) and the
    HUD's place, resets the projection and updates the view and the sound listener. */
 uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
 {
+	PlayerCameraSetMode_Locals *local = NULL;
 	bool L_0229C2 = false;
 	uint32_t camera = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, player = 0, player_2 = 0, player_view = 0;
 	uint32_t saved_mode = 0;
 
 	g_esp = g_esp - 0x5Cu;
 	frame = g_esp;
+	local = (PlayerCameraSetMode_Locals *)XBOX_PTR(frame);
 	saved_mode = mode;
 	player_view = view;
 	eax = PlayerView_player(player_view);
@@ -873,8 +906,8 @@ uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
 	ecx = GameObjectLastHandle;
 	if (eax != ecx)
 	{
-		MEM32(frame + 0xCu) = eax;
-		GameObjectFromHandle(MEM32(frame + 0xCu), &eax, &ignored, &ignored_2);
+		local->at_0[3] = eax;
+		GameObjectFromHandle(local->at_0[3], &eax, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		edx = GameObjectLastObject;
 	}
@@ -888,13 +921,13 @@ uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
 		player = PlayerView_player(player_view);
 		if (player != ecx)
 		{
-			MEM32(frame + 0xCu) = player;
-			GameObjectFromHandle(MEM32(frame + 0xCu), &eax, &ignored, &ignored_2);
+			local->at_0[3] = player;
+			GameObjectFromHandle(local->at_0[3], &eax, &ignored, &ignored_2);
 		}
 		else
 			eax = edx;
-		MEM32(frame + 0xCu) = MEM32(eax + 0x44u);
-		GameObjectFromHandle(MEM32(frame + 0xCu), &eax, &ignored, &ignored_2);
+		local->at_0[3] = MEM32(eax + 0x44u);
+		GameObjectFromHandle(local->at_0[3], &eax, &ignored, &ignored_2);
 	}
 	else
 		eax = edx;
@@ -905,15 +938,15 @@ uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
 	}
 	if (PlayerCount > 1)
 	{
-		MEM32(frame + 0xCu) = frame + 0x28u;
-		vcScreenGetRect(MEM32(frame + 0xCu));
+		local->at_0[3] = frame + 0x28u;
+		vcScreenGetRect(local->at_0[3]);
 		player_2 = PlayerView_player(player_view);
 		L_0229C2 = player_2 != Players(0);
 		if (!L_0229C2)
 		{
 			camera = PlayerView_camera(player_view);
 			eax = Camera_viewport(camera)[3];
-			L_0229C2 = eax != MEM32(frame + 0x34u);
+			L_0229C2 = eax != local->at_34;
 			if (!L_0229C2)
 			{
 				Camera_viewport(camera)[3] = (int32_t)(eax - ((int32_t)eax >> 31)) >> 1;
@@ -925,7 +958,7 @@ uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
 				edx = MEM32(edx + 0xCu);
 				MEM32(eax + 8u) = ecx;
 				MEM32(eax + 0xCu) = edx;
-				HUDScreenPlaceElements(MEM32(player_view + 0x34Cu), MEM32(frame), MEM32(frame + 4u), MEM32(frame + 8u), MEM32(frame + 0xCu));
+				HUDScreenPlaceElements(MEM32(player_view + 0x34Cu), local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
 			}
 		}
 		if (L_0229C2)
@@ -934,7 +967,7 @@ uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
 			{
 				camera = PlayerView_camera(player_view);
 				edi = Camera_viewport(camera)[1];
-				if (edi == MEM32(frame + 0x2Cu))
+				if (edi == local->at_2C)
 				{
 					eax = Camera_viewport(camera)[3];
 					Camera_viewport(camera)[1] = ((int32_t)(eax - ((int32_t)eax >> 31)) >> 1) + edi;
@@ -946,7 +979,7 @@ uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
 					edx = MEM32(edx + 0xCu);
 					MEM32(eax + 8u) = ecx;
 					MEM32(eax + 0xCu) = edx;
-					HUDScreenPlaceElements(MEM32(player_view + 0x34Cu), MEM32(frame), MEM32(frame + 4u), MEM32(frame + 8u), MEM32(frame + 0xCu));
+					HUDScreenPlaceElements(MEM32(player_view + 0x34Cu), local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
 				}
 			}
 		}
@@ -963,11 +996,11 @@ uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
 	PlayerView_gun_tilt_BITS(player_view) = ebx;
 	edx = LevelFarPlane_BITS;
 	eax = LevelNearPlane_BITS;
-	MEM32(frame + 0xCu) = 0x42820000u;
-	MEM32(frame + 8u) = edx;
-	MEM32(frame + 4u) = eax;
-	MEM32(frame) = camera;
-	CameraSetProjection(MEM32(frame), MEM32(frame + 4u), MEM32(frame + 8u), MEM32(frame + 0xCu));
+	local->at_0[3] = 0x42820000u;
+	local->at_0[2] = edx;
+	local->at_0[1] = eax;
+	local->at_0[0] = camera;
+	CameraSetProjection(local->at_0[0], local->at_0[1], local->at_0[2], local->at_0[3]);
 	CameraUpdateView(player_view, frame + 0x38u, frame + 0x1Cu);
 	CameraBuildViewProjectionMatrices(PlayerView_camera(player_view), frame + 0x38u, frame + 0x1Cu);
 	vcSoundSetListener(frame + 0x38u, frame + 0x1Cu, ebx, &eax, &ignored_2);
@@ -975,16 +1008,29 @@ uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
 	return eax;
 }
 
+typedef volatile struct
+{
+	uint8_t gap_0[12];
+	uint32_t at_C[9];
+	uint32_t at_30[9];
+	uint8_t gap_54[4];
+	uint32_t at_58;
+	uint8_t gap_5C[4];
+	uint32_t at_60;
+} PlayerCameraUpdate_Locals;
+
 /* Updates a player's camera each frame: moves the viewport edges for the versus wipe, works out the view
    for its mode (or from CameraNode), builds the view and projection matrices and puts the sound listener
    there. */
 uint32_t PlayerCameraUpdate(uint32_t view)
 {
+	PlayerCameraUpdate_Locals *local = NULL;
 	uint32_t camera = 0, camera_3 = 0, camera_4 = 0, eax = 0, ecx = 0, edx = 0, frame = 0, gun_tilt = 0, ignored = 0, ignored_3 = 0, mode = 0, player = 0, player_view = 0;
 	uint32_t t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x88u;
 	frame = g_esp;
+	local = (PlayerCameraUpdate_Locals *)XBOX_PTR(frame);
 	player_view = view;
 	if (PlayerCount > 1 && (uint32_t)MissionEndTimerOn != 0u && (uint32_t)VersusWinner != 0xFFFFFFFFu)
 	{
@@ -1025,7 +1071,7 @@ uint32_t PlayerCameraUpdate(uint32_t view)
 		ecx = Camera_viewport(camera_3)[1];
 		if (ecx != 0u)
 		{
-			edx = MEM32(frame + 0x58u);
+			edx = local->at_58;
 			ecx -= 7u;
 			if ((int32_t)ecx <= (int32_t)edx)
 				ecx = edx;
@@ -1035,7 +1081,7 @@ uint32_t PlayerCameraUpdate(uint32_t view)
 		}
 		else
 		{
-			edx = MEM32(frame + 0x60u);
+			edx = local->at_60;
 			ecx = Camera_viewport(camera_3)[3] + 7u;
 			if ((int32_t)edx <= (int32_t)ecx)
 				ecx = edx;
@@ -1091,23 +1137,23 @@ uint32_t PlayerCameraUpdate(uint32_t view)
 		mode = PlayerView_mode(player_view);
 		if (mode != 3u && mode != 4u && mode != 5u && (double)PlayerView_gun_tilt(player_view) != 0.0f)
 		{
-			ecx = MEM32(frame + 0x10u);
-			edx = MEM32(frame + 0x14u);
-			MEM32(frame + 0x30u) = MEM32(frame + 0xCu);
-			eax = MEM32(frame + 0x18u);
-			MEM32(frame + 0x34u) = ecx;
-			ecx = MEM32(frame + 0x1Cu);
-			MEM32(frame + 0x3Cu) = eax;
-			eax = MEM32(frame + 0x24u);
-			MEM32(frame + 0x40u) = ecx;
-			ecx = MEM32(frame + 0x28u);
-			MEM32(frame + 0x48u) = eax;
+			ecx = local->at_C[1];
+			edx = local->at_C[2];
+			local->at_30[0] = local->at_C[0];
+			eax = local->at_C[3];
+			local->at_30[1] = ecx;
+			ecx = local->at_C[4];
+			local->at_30[3] = eax;
+			eax = local->at_C[6];
+			local->at_30[4] = ecx;
+			ecx = local->at_C[7];
+			local->at_30[6] = eax;
 			gun_tilt = PlayerView_gun_tilt_BITS(player_view);
-			MEM32(frame + 0x38u) = edx;
-			edx = MEM32(frame + 0x20u);
-			MEM32(frame + 0x4Cu) = ecx;
-			MEM32(frame + 0x44u) = edx;
-			MEM32(frame + 0x50u) = MEM32(frame + 0x2Cu);
+			local->at_30[2] = edx;
+			edx = local->at_C[5];
+			local->at_30[7] = ecx;
+			local->at_30[5] = edx;
+			local->at_30[8] = local->at_C[8];
 			MatrixSetEulerAngles(frame + 0x64u, 0u, gun_tilt, 0u);
 			Matrix3x3Multiply(frame + 0xCu, frame + 0x30u, frame + 0x64u);
 		}
@@ -1129,16 +1175,29 @@ uint32_t PlayerCameraUpdate(uint32_t view)
 	return eax;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[4];
+	uint8_t gap_10[16];
+	uint32_t at_20;
+	uint8_t gap_24[4];
+	uint32_t at_28;
+	uint8_t gap_2C[24];
+	uint32_t at_44[3];
+} PlayerCameraCreate_Locals;
+
 /* Builds a player's view: the camera on the whole or half screen, the sniper screen, HUD and radar, the
    camera distances from the unit's spec, and the camera mode. */
 void PlayerCameraCreate(uint32_t edx, uint32_t player_handle, uint32_t mode)
 {
+	PlayerCameraCreate_Locals *local = NULL;
 	uint32_t camera_2 = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, entity = 0, esi = 0, frame = 0, ignored = 0, ignored_3 = 0, player = 0, player_2 = 0, player_handle_2 = 0, player_handle_3 = 0, player_handle_4 = 0, player_handle_5 = 0;
 	uint32_t saved_mode = 0, stack = 0;
 	uint32_t t1 = 0;
 
 	g_esp = g_esp - 0x50u;
 	frame = g_esp;
+	local = (PlayerCameraCreate_Locals *)XBOX_PTR(frame);
 	saved_mode = mode;
 	ecx = GameObjectLastHandle;
 	player_handle_3 = player_handle;
@@ -1211,39 +1270,39 @@ void PlayerCameraCreate(uint32_t edx, uint32_t player_handle, uint32_t mode)
 			{
 				if (player_handle_4 == player_handle_5)
 				{
-					eax = MEM32(frame + 0xCu);
-					MEM32(frame + 4u) = MEM32(frame + 4u) + ((int32_t)(eax - ((int32_t)eax >> 31)) >> 1);
+					eax = local->at_0[3];
+					local->at_0[1] = local->at_0[1] + ((int32_t)(eax - ((int32_t)eax >> 31)) >> 1);
 				}
 			}
 			else
 			{
-				eax = MEM32(frame + 0xCu);
-				MEM32(frame + 0xCu) = (int32_t)(eax - ((int32_t)eax >> 31)) >> 1;
+				eax = local->at_0[3];
+				local->at_0[3] = (int32_t)(eax - ((int32_t)eax >> 31)) >> 1;
 			}
 		}
 	}
 	CameraSetPerspective(MEM32(esi), LevelNearPlane_BITS, LevelFarPlane_BITS, 0x42820000u, frame);
 	player_2 = stack;
 	x86_rep_stos32(frame + 0x2Cu, 0u, 9u);
-	MEM32(frame + 0x48u) = 0u;
-	MEM32(frame + 0x44u) = Player_pad(player_2);
-	MEM32(frame + 0x4Cu) = player_handle_3;
+	local->at_44[1] = 0u;
+	local->at_44[0] = Player_pad(player_2);
+	local->at_44[2] = player_handle_3;
 	vcRectCopy(frame + 0x2Cu, MEM32(esi) + 0x2C0u);
 	GameObjectCreate(0xDu, 3u, frame + 0x2Cu, 0x24u, &eax, &ignored, &ignored_3);
 	MEM32(esi + 0x348u) = eax;
 	x86_rep_stos32(frame + 0x2Cu, 0u, 9u);
-	MEM32(frame + 0x48u) = 0u;
-	MEM32(frame + 0x44u) = Player_pad(player_2);
-	MEM32(frame + 0x4Cu) = player_handle_3;
+	local->at_44[1] = 0u;
+	local->at_44[0] = Player_pad(player_2);
+	local->at_44[2] = player_handle_3;
 	vcRectCopy(frame + 0x2Cu, MEM32(esi) + 0x2C0u);
 	GameObjectCreate(0xDu, 0xAu, frame + 0x2Cu, 0x24u, &eax, &ignored, &ignored_3);
 	MEM32(esi + 0x34Cu) = eax;
 	x86_rep_stos32(frame + 0x10u, 0u, 7u);
 	vcScreenGetRect(frame);
 	vcRectSet(frame + 0x10u, 0u, 0u, 0x12Cu, 0xE6u);
-	vcRectOffset(frame + 0x10u, MEM32(frame + 8u) - MEM32(frame) - 0x12Cu, 0u);
-	MEM32(frame + 0x28u) = player_handle_3;
-	MEM32(frame + 0x20u) = 0xFu;
+	vcRectOffset(frame + 0x10u, local->at_0[2] - local->at_0[0] - 0x12Cu, 0u);
+	local->at_28 = player_handle_3;
+	local->at_20 = 0xFu;
 	GameObjectCreate(0xCu, 0u, frame + 0x10u, 0x1Cu, &eax, &ignored, &ignored_3);
 	MEM32(esi + 0x344u) = eax;
 	PlayerCameraSetMode(esi, saved_mode);
@@ -1498,11 +1557,20 @@ void PlayerTimerSetVisible(uint32_t player, uint32_t visible)
 	}
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+	uint32_t at_4;
+	union { uint32_t u; float f; } at_8;
+	uint32_t at_C;
+} PlayerUpdateLockOnTarget_Locals;
+
 /* Moves a player's lock to the next enemy that is on screen and in sight (the nearest never targeted,
    else the one targeted longest ago), and drops it in cinema, with buttons off, or in versus with auto
    target off. */
 uint32_t PlayerUpdateLockOnTarget(uint32_t player, uint32_t entity)
 {
+	PlayerUpdateLockOnTarget_Locals *local = NULL;
 	uint32_t camera = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entity_2 = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player_2 = 0;
 	uint32_t stack = 0, stack_24 = 0, stack_28 = 0, stack_2C = 0, stack_30 = 0, stack_48 = 0, stack_4C = 0, stack_50 = 0, stack_54 = 0, saved_entity = 0, saved_player = 0;
 	uint32_t t1 = 0;
@@ -1510,13 +1578,14 @@ uint32_t PlayerUpdateLockOnTarget(uint32_t player, uint32_t entity)
 
 	g_esp = g_esp - 0x1Cu;
 	frame = g_esp;
+	local = (PlayerUpdateLockOnTarget_Locals *)XBOX_PTR(frame);
 	saved_player = player;
 	saved_entity = entity;
 	player_2 = player;
 	edi = 0u;
 	stack_30 = PlayerView_camera(Player_view_VA(player_2));
 	t1 = ControllerItems_white_black_right_thumb(ControllerItemsDisabled_VA);
-	MEM32(frame + 0xCu) = 0x4CBEBC20u;
+	local->at_C = 0x4CBEBC20u;
 	stack_24 = 0u;
 	stack_2C = 0xFFFFFFFFu;
 	stack = 0u;
@@ -1595,8 +1664,8 @@ uint32_t PlayerUpdateLockOnTarget(uint32_t player, uint32_t entity)
 					eax = GameplayLevelIsOn();
 					if (eax != 0u)
 					{
-						MEM32(frame) = 0xFFFFFFFFu;
-						MEM32(frame + 4u) = 0xFFFFFFFFu;
+						local->at_0 = 0xFFFFFFFFu;
+						local->at_4 = 0xFFFFFFFFu;
 						MEM32(esi + 0x1D8u) = 0u;
 					}
 					else
@@ -1604,20 +1673,20 @@ uint32_t PlayerUpdateLockOnTarget(uint32_t player, uint32_t entity)
 						eax = DemoPlaybackIsActive();
 						if (eax != 0u)
 						{
-							MEM32(frame) = 0xFFFFFFFFu;
-							MEM32(frame + 4u) = 0xFFFFFFFFu;
+							local->at_0 = 0xFFFFFFFFu;
+							local->at_4 = 0xFFFFFFFFu;
 							MEM32(esi + 0x1D8u) = 0u;
 						}
 						else
 						{
 							ebp = esi + 8u;
 							CameraProjectToScreen(stack_30, ebp, frame, frame + 4u);
-							ecx = MEM32(frame);
+							ecx = local->at_0;
 							if ((int32_t)ecx < 0)
 								MEM32(esi + 0x1D8u) = 0u;
 							else
 							{
-								eax = MEM32(frame + 4u);
+								eax = local->at_4;
 								if ((int32_t)eax < 0)
 									MEM32(esi + 0x1D8u) = 0u;
 								else
@@ -1647,15 +1716,15 @@ uint32_t PlayerUpdateLockOnTarget(uint32_t player, uint32_t entity)
 										{
 											VectorSubtract(frame + 0x10u, ebp, saved_entity + 8u);
 											f0 = Vector3DotProduct(frame + 0x10u, frame + 0x10u);
-											MEMF(frame + 8u) = (float)f0;
-											if (f0 < FLOAT_AT(frame + 0xCu))
+											local->at_8.f = (float)f0;
+											if (f0 < x87_float(local->at_C))
 											{
 												eax = ObjectPairIsVisible(saved_entity, MEM32(ebx + edi * 4u), esi, 0u);
 												if (eax == 0u)
 													MEM32(esi + 0x1D8u) = 0u;
 												else
 												{
-													MEM32(frame + 0xCu) = MEM32(frame + 8u);
+													local->at_C = local->at_8.u;
 													stack_2C = MEM32(esi + 0x1D8u);
 													stack_24 = MEM32(ebx + edi * 4u);
 													stack = esi;
@@ -1753,37 +1822,51 @@ uint32_t PlayerPadCheck(void)
 	return eax;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+} PlayerRequestModeChange_Locals;
+
 /* Sends the entity the player controls the message that asks for another mode: 0 battloid, 1 guardian, 2
    fighter, 3 sniper (VeritechBattloidChangeMode, VeritechGuardianChangeMode, VeritechFighterChangeMode
    answer it). */
 uint32_t PlayerRequestModeChange(uint32_t ecx, uint32_t esi, uint32_t mode)
 {
+	PlayerRequestModeChange_Locals *local = NULL;
 	uint32_t eax = 0, frame = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_mode = 0;
 
 	g_esp = g_esp - 4u;
 	frame = g_esp;
+	local = (PlayerRequestModeChange_Locals *)XBOX_PTR(frame);
 	saved_mode = mode;
-	MEM32(frame) = ecx;
+	local->at_0 = ecx;
 	if (esi != GameObjectLastHandle)
 		GameObjectFromHandle(esi, &eax, &ignored, &ignored_2);
 	else
 		eax = GameObjectLastObject;
-	MEM32(frame) = saved_mode;
-	GameObjectSendMessage(0x3EDu, esi, MEM32(eax + 0x44u), frame, 4u, MEM32(frame), &eax, &ignored, &ignored_2);
+	local->at_0 = saved_mode;
+	GameObjectSendMessage(0x3EDu, esi, MEM32(eax + 0x44u), frame, 4u, local->at_0, &eax, &ignored, &ignored_2);
 	g_esp = g_esp + 4u;
 	return eax;
 }
+
+typedef volatile struct
+{
+	uint32_t at_0;
+} PlayerSniperEnter_Locals;
 
 /* Sets a player's view up for sniper mode (PlayerSetControls): the zoom at 0.3, the pitch from the
    model's node named by "GunEffectsText", the camera sound. */
 void PlayerSniperEnter(uint32_t player)
 {
+	PlayerSniperEnter_Locals *local = NULL;
 	uint32_t eax = 0, edi = 0, entity = 0, entity_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, sound_handle = 0;
 	uint32_t t1 = 0;
 
 	g_esp = g_esp - 0x38u;
 	frame = g_esp;
+	local = (PlayerSniperEnter_Locals *)XBOX_PTR(frame);
 	entity = Player_entity(player);
 	if (entity != GameObjectLastHandle)
 	{
@@ -1801,19 +1884,19 @@ void PlayerSniperEnter(uint32_t player)
 	}
 	SceneObjectGetAttachedTransform(Entity_model(entity_2), PlayerView_gun_text_slot(Player_view_VA(player)), frame + 0x14u, frame + 8u, &ignored_3, &ignored);
 	MatrixGetHeadingPitch(frame + 0x14u, frame + 4u, frame);
-	if (!(FLOAT_AT(frame) < -6e+01))
+	if (!(x87_float(local->at_0) < -6e+01))
 	{
-		if (FLOAT_AT(frame) > 6e+01)
-			MEM32(frame) = 0x42700000u;
+		if (x87_float(local->at_0) > 6e+01)
+			local->at_0 = 0x42700000u;
 	}
 	else
-		MEM32(frame) = 0xC2700000u;
+		local->at_0 = 0xC2700000u;
 	sound_handle = PlayerCameraSound;
-	Player_sniper_pitch(player) = (float)x87_round(FLOAT_AT(frame) * 0.016666668f);
+	Player_sniper_pitch(player) = (float)x87_round(x87_float(local->at_0) * 0.016666668f);
 	SoundSlotPlayBuffer(sound_handle);
 	edi = player + 0x50u;
 	PlayerViewSetFieldOfView(edi, float_to_bits((float)x87_round(65.0 - x87_round((double)Player_sniper_zoom(player) * 63.0))));
-	PlayerViewSetGunTilt(edi, MEM32(frame));
+	PlayerViewSetGunTilt(edi, local->at_0);
 	Player_sniper_zoom_speed_BITS(player) = 0u;
 	Player_sniper_pitch_speed_BITS(player) = 0u;
 	Player_sniper_yaw_speed_BITS(player) = 0u;
@@ -5318,6 +5401,11 @@ uint32_t PlayerSumoBattloidNoTerrainControls(uint32_t player_handle)
 	return eax;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[3];
+} Player_Update_Locals;
+
 /* A Player's update, every frame (its GameObjectEntry's update, set by PlayerStateMachineInit): while
    its entity's flag 0x2000 is on, a sound of the set at 0x1EB398 every 165 ms; with two players, once
    its +0x3B8's time has passed, its entity's model's scene flag 0x10 off; with one player and
@@ -5326,12 +5414,14 @@ uint32_t PlayerSumoBattloidNoTerrainControls(uint32_t player_handle)
    a damage of 100000. With its entity gone, its +0x3A0 becomes PlayerIdleControls. */
 uint32_t Player_Update(uint32_t entry, uint32_t player, uint32_t time)
 {
+	Player_Update_Locals *local = NULL;
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, player_2 = 0;
 	uint32_t saved_time = 0, saved_player = 0;
 	double f0 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x28u;
 	frame = g_esp;
+	local = (Player_Update_Locals *)XBOX_PTR(frame);
 	saved_player = player;
 	saved_time = time;
 	ecx = GameObjectLastHandle;
@@ -5423,9 +5513,9 @@ uint32_t Player_Update(uint32_t entry, uint32_t player, uint32_t time)
 	}
 	x86_rep_stos32(frame, 0u, 0xAu);
 	entity = Player_entity(player_2);
-	MEM32(frame) = 1u;
-	MEM32(frame + 4u) = entity;
-	MEM32(frame + 8u) = 0x47C35000u;
+	local->at_0[0] = 1u;
+	local->at_0[1] = entity;
+	local->at_0[2] = 0x47C35000u;
 	GameObjectSendMessage(0xF001u, 0u, edx, frame, 0x28u, 0u, &eax, &ignored, &ignored_2);
 	g_esp = g_esp + 0x28u;
 	return eax;

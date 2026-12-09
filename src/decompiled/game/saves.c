@@ -336,17 +336,27 @@ void SavedGamesClearDevice(uint32_t device_index)
 	MEM32(edx + 0x3704u) = 1u;
 }
 
+typedef volatile struct
+{
+	uint8_t gap_0[128];
+	uint32_t at_80;
+	uint8_t gap_84[8];
+	uint32_t at_8C[2];
+} SavedGamesFillDeviceEntry_Locals;
+
 /* sets SavedGamesScanLeft to 0, queries the storage device with StorageDeviceGetPresent and
    StorageDeviceIsReady, fills the StorageDeviceSavedGames entry for device edi with status and copied
    name/data via StorageDeviceCopyFileEntry, crt_strncpy and StorageDeviceReadSaveGame, and returns 1 if
    SavedGamesScanLeft is positive. */
 uint32_t SavedGamesFillDeviceEntry(uint32_t device_index)
 {
+	SavedGamesFillDeviceEntry_Locals *local = NULL;
 	uint32_t eax = 0, ebp = 0, esi = 0, frame = 0;
 	uint32_t t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x98u;
 	frame = g_esp;
+	local = (SavedGamesFillDeviceEntry_Locals *)XBOX_PTR(frame);
 	SavedGamesScanLeft = 0u;
 	eax = StorageDeviceGetPresent(device_index);
 	if (eax == 0u)
@@ -391,22 +401,32 @@ uint32_t SavedGamesFillDeviceEntry(uint32_t device_index)
 	x86_call(crt_strncpy, 0x0002E975u, 3, esi + StorageDeviceSavedGames, frame, 0x80u);
 	eax = StorageDeviceSavedGames;
 	MEM8(esi + eax + 0x80u) = 0u;
-	MEM32(esi + eax + 0x82u) = MEM32(frame + 0x8Cu);
-	MEM32(esi + eax + 0x86u) = MEM32(frame + 0x90u);
-	x86_call(StorageDeviceReadSaveGame_port, 0x0002E9B6u, 4, device_index, 0u, esi + eax + 0x8Cu, MEM32(frame + 0x80u));
+	MEM32(esi + eax + 0x82u) = local->at_8C[0];
+	MEM32(esi + eax + 0x86u) = local->at_8C[1];
+	x86_call(StorageDeviceReadSaveGame_port, 0x0002E9B6u, 4, device_index, 0u, esi + eax + 0x8Cu, local->at_80);
 	g_esp = g_esp + 0x98u;
 	return 1u;
 }
+
+typedef volatile struct
+{
+	uint8_t gap_0[128];
+	uint32_t at_80;
+	uint8_t gap_84[8];
+	uint32_t at_8C[2];
+} SavedGamesReadDeviceGame_Locals;
 
 /* uses the index in StorageDeviceSavedGames[ebx]+0x3700, calls StorageDeviceCopyFileEntry, crt_strncpy
    and StorageDeviceReadSaveGame to copy the saved game name and data into the device's game slot, and
    returns 1 unless SavedGamesScanLeft is non-positive. */
 uint32_t SavedGamesReadDeviceGame(uint32_t device_index)
 {
+	SavedGamesReadDeviceGame_Locals *local = NULL;
 	uint32_t eax = 0, edi = 0, esi = 0, frame = 0;
 
 	g_esp = g_esp - 0x98u;
 	frame = g_esp;
+	local = (SavedGamesReadDeviceGame_Locals *)XBOX_PTR(frame);
 	esi = device_index * 0x370Cu;
 	edi = MEM32(esi + StorageDeviceSavedGames + 0x3700u);
 	if (SavedGamesScanLeft <= 0)
@@ -419,9 +439,9 @@ uint32_t SavedGamesReadDeviceGame(uint32_t device_index)
 	x86_call(crt_strncpy, 0x0002EA2Fu, 3, esi + StorageDeviceSavedGames, frame, 0x80u);
 	eax = StorageDeviceSavedGames;
 	MEM8(esi + eax + 0x80u) = 0u;
-	MEM32(esi + eax + 0x82u) = MEM32(frame + 0x8Cu);
-	MEM32(esi + eax + 0x86u) = MEM32(frame + 0x90u);
-	x86_call(StorageDeviceReadSaveGame_port, 0x0002EA6Fu, 4, device_index, edi, esi + eax + 0x8Cu, MEM32(frame + 0x80u));
+	MEM32(esi + eax + 0x82u) = local->at_8C[0];
+	MEM32(esi + eax + 0x86u) = local->at_8C[1];
+	x86_call(StorageDeviceReadSaveGame_port, 0x0002EA6Fu, 4, device_index, edi, esi + eax + 0x8Cu, local->at_80);
 	g_esp = g_esp + 0x98u;
 	return 1u;
 }
@@ -1225,10 +1245,18 @@ uint32_t SavedGamesCheckDeviceAndContinue(void)
 	return eax;
 }
 
+typedef volatile struct
+{
+	uint16_t at_0;
+	uint8_t gap_2[9];
+	uint8_t at_B;
+} SavedGamesScreenUpdateDeviceLabel_Locals;
+
 /* Writes the name of the screen's storage device (its drive letter's name, or the text of its number) in
    the screen's label, and the "unformatted" text when the device's status is 2. */
 void SavedGamesScreenUpdateDeviceLabel(uint32_t screen, uint32_t arg1)
 {
+	SavedGamesScreenUpdateDeviceLabel_Locals *local = NULL;
 	uint32_t zero = 0;
 	uint8_t ecx = 0;
 	uint32_t device = 0, device_2 = 0, eax = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, load_game_screen = 0, load_game_screen_2 = 0;
@@ -1237,6 +1265,7 @@ void SavedGamesScreenUpdateDeviceLabel(uint32_t screen, uint32_t arg1)
 
 	g_esp = g_esp - 0x104u;
 	frame = g_esp;
+	local = (SavedGamesScreenUpdateDeviceLabel_Locals *)XBOX_PTR(frame);
 	saved_screen = screen;
 	saved_arg1 = arg1;
 	eax = StringTableGet();
@@ -1247,7 +1276,7 @@ void SavedGamesScreenUpdateDeviceLabel(uint32_t screen, uint32_t arg1)
 		g_esp = g_esp + 0x104u;
 		return;
 	}
-	MEM16(frame) = 0u;
+	local->at_0 = 0u;
 	edi = frame + 2u;
 	x86_rep_stos32(edi, 0u, 0x3Fu);
 	device_2 = LoadGameScreen_device(load_game_screen);
@@ -1271,7 +1300,7 @@ void SavedGamesScreenUpdateDeviceLabel(uint32_t screen, uint32_t arg1)
 			} while (ecx != 0u);
 			if (eax - edx > 0xBu)
 			{
-				MEM8(frame + 0xBu) = ecx;
+				local->at_B = ecx;
 				vcStringManagerGetText(ebx, 0x4CBu, &eax, &ignored, &ignored_2);
 				edx = eax;
 				do
@@ -1374,11 +1403,17 @@ void SavedGamesScreenUpdateDeviceLabel(uint32_t screen, uint32_t arg1)
 	g_esp = g_esp + 0x104u;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[2];
+} SavedGamesListRefresh_Locals;
+
 /* Refreshes the saved games list UI by calling SavedGamesGetDeviceStatus and
    SavedGamesGetDeviceGameCount, filling entries via SavedGameGetEntry, formatting times with
    TimeFormat12HourString, and setting text with TextLabelElementSetText. */
 void SavedGamesListRefresh(uint32_t *p_ebx, uint32_t *p_load_screen)
 {
+	SavedGamesListRefresh_Locals *local = NULL;
 	uint32_t load_screen = *p_load_screen;
 	uint32_t zero = 0;
 	uint8_t ecx = 0, kind = 0;
@@ -1387,8 +1422,9 @@ void SavedGamesListRefresh(uint32_t *p_ebx, uint32_t *p_load_screen)
 
 	g_esp = g_esp - 0x204u;
 	frame = g_esp;
-	MEM32(frame + 4u) = LoadGameScreen_selection(load_screen);
-	MEM32(frame) = 0u;
+	local = (SavedGamesListRefresh_Locals *)XBOX_PTR(frame);
+	local->at_0[1] = LoadGameScreen_selection(load_screen);
+	local->at_0[0] = 0u;
 	eax = StringTableGet();
 	saved_eax = eax;
 	eax = SavedGamesGetDeviceGameCount(LoadGameScreen_device(load_screen));
@@ -1459,8 +1495,8 @@ void SavedGamesListRefresh(uint32_t *p_ebx, uint32_t *p_load_screen)
 		list = LoadGameScreen_list(load_screen);
 		LoadGameScreen_selection(load_screen) = eax;
 		MenuListScreenGetText(list, eax, frame, &ignored, &load_screen);
-		TextLabelElementSetText(MEM32(load_screen + 0x138u), MEM32(frame), 0x10u, &ignored, &ignored_3);
-		zero = MEM32(frame + 4u) - MEM32(load_screen + 0x128u) == 0u;
+		TextLabelElementSetText(MEM32(load_screen + 0x138u), local->at_0[0], 0x10u, &ignored, &ignored_3);
+		zero = local->at_0[1] - MEM32(load_screen + 0x128u) == 0u;
 		ScreenElementRefreshTextLength(MEM32(load_screen + 0x138u), zero == 0u);
 		kind = 2u;
 		MenuListScreenSetTexts(MEM32(load_screen + 0x168u), frame + 0x84u, ebp, kind, p_ebx, &ebp);

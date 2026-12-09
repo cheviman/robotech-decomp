@@ -44,20 +44,28 @@ void ItemFamilyShutdown(void)
 	DoNothing();
 }
 
+typedef volatile struct
+{
+	uint8_t gap_0[24];
+	uint32_t at_18;
+} Item_Load_Locals;
+
 /* Reads an item from a file (GameObjectLoad), for every item type but Item 4. Hands back its handle. */
 uint32_t Item_Load(uint32_t file, uint32_t type)
 {
+	Item_Load_Locals *local = NULL;
 	uint32_t eax = 0, file_2 = 0, frame = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_type = 0;
 
 	g_esp = g_esp - 0x1Cu;
 	frame = g_esp;
+	local = (Item_Load_Locals *)XBOX_PTR(frame);
 	saved_type = type;
 	file_2 = file;
 	x86_rep_stos32(frame, 0u, 7u);
 	FileReadTriples(file_2, frame, 1u, &ignored, &ignored_2);
 	FileReadTriples(file_2, frame + 0xCu, 1u, &ignored, &ignored_2);
-	MEM32(frame + 0x18u) = 0u;
+	local->at_18 = 0u;
 	eax = GameObjectCreateInFile(file_2, 6u, saved_type, frame, 0x1Cu);
 	g_esp = g_esp + 0x1Cu;
 	return eax;
@@ -910,17 +918,27 @@ void NoseconePickupUpdateState(uint32_t data, uint32_t entry, uint32_t pickup)
 	GameObjectEntry_flags(entry) = eax;
 }
 
+typedef volatile struct
+{
+	uint8_t gap_0[4];
+	float at_4;
+	uint8_t gap_8[8];
+	float at_10;
+} NoseconePickupSetOffsetFromBounds_Locals;
+
 /* Reads the scene object's bounds with vcSceneObjectGetBounds, stores the bounds' vertical size at
    esi+0x40 with zero X/Z at esi+0x3C and esi+0x44, calls GameObjectCreateAttachedSceneObject, and sets
    the flag at ebx+0xE when MEM32(edi+8) is non-zero. */
 void NoseconePickupSetOffsetFromBounds(uint32_t entry, uint32_t pickup, uint32_t data)
 {
+	NoseconePickupSetOffsetFromBounds_Locals *local = NULL;
 	uint32_t ecx = 0, frame = 0;
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
+	local = (NoseconePickupSetOffsetFromBounds_Locals *)XBOX_PTR(frame);
 	vcSceneObjectGetBounds(Item_scene(pickup), frame);
-	Item_attach_offset(pickup)[1] = (float)x87_round(FLOAT_AT(frame + 4u) - FLOAT_AT(frame + 0x10u));
+	Item_attach_offset(pickup)[1] = (float)x87_round((double)local->at_4 - (double)local->at_10);
 	Item_attach_offset_BITS(pickup)[0] = 0u;
 	Item_attach_offset_BITS(pickup)[2] = 0u;
 	GameObjectCreateAttachedSceneObject(pickup, data);

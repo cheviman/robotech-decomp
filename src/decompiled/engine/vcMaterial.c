@@ -92,11 +92,20 @@ uint32_t vcMaterial_GetSize(uint32_t object, uint32_t with_children)
 	return ebx;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[4];
+	uint8_t gap_10[4];
+	uint32_t at_14[3];
+	uint32_t at_20[4];
+} vcMaterial_Load_Locals;
+
 /* The vcMaterial class load: reads its four colours (quads before version 4, triples since), its flags
    (+0x34) and the settings each version adds, then loads its two textures (four from version 5) into its
    texture slots (+0x50). What older files lack is worked out from what they hold. Hands back 1. */
 uint32_t vcMaterial_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
+	vcMaterial_Load_Locals *local = NULL;
 	uint32_t zero = 0;
 	uint16_t eax_2 = 0;
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
@@ -104,18 +113,19 @@ uint32_t vcMaterial_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t a
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
-	MEM32(frame + 0x14u) = arg0;
-	MEM32(frame + 0x18u) = arg1;
-	MEM32(frame + 0x1Cu) = arg2;
-	MEM32(frame + 0x20u) = arg3;
-	MEM32(frame + 0x24u) = arg4;
-	MEM32(frame + 0x28u) = arg5;
-	MEM32(frame + 0x2Cu) = arg6;
-	ebx = MEM32(frame + 0x1Cu);
-	edi = MEM32(frame + 0x18u);
+	local = (vcMaterial_Load_Locals *)XBOX_PTR(frame);
+	local->at_14[0] = arg0;
+	local->at_14[1] = arg1;
+	local->at_14[2] = arg2;
+	local->at_20[0] = arg3;
+	local->at_20[1] = arg4;
+	local->at_20[2] = arg5;
+	local->at_20[3] = arg6;
+	ebx = local->at_14[2];
+	edi = local->at_14[1];
 	if (ebx >= 4u)
 	{
-		esi = MEM32(frame + 0x20u);
+		esi = local->at_20[0];
 		FileReadTriples(edi, esi, 1u, &ignored, &ignored_2);
 		FileReadTriples(edi, esi + 0xCu, 1u, &ignored, &ignored_2);
 		FileReadTriples(edi, esi + 0x18u, 1u, &ignored, &ignored_2);
@@ -125,30 +135,30 @@ uint32_t vcMaterial_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t a
 	else
 	{
 		FileReadQuads(edi, frame, 1u);
-		esi = MEM32(frame + 0x20u);
-		ecx = MEM32(frame + 4u);
-		MEMF(esi) = (float)FLOAT_AT(frame);
-		edx = MEM32(frame + 8u);
-		eax = MEM32(frame + 0xCu);
+		esi = local->at_20[0];
+		ecx = local->at_0[1];
+		MEMF(esi) = (float)x87_float(local->at_0[0]);
+		edx = local->at_0[2];
+		eax = local->at_0[3];
 		MEM32(esi + 4u) = ecx;
 		MEM32(esi + 8u) = edx;
 		MEM32(esi + 0x30u) = eax;
 		FileReadQuads(edi, frame, 1u);
-		eax = MEM32(frame + 4u);
-		ecx = MEM32(frame + 8u);
-		MEM32(esi + 0xCu) = MEM32(frame);
+		eax = local->at_0[1];
+		ecx = local->at_0[2];
+		MEM32(esi + 0xCu) = local->at_0[0];
 		MEM32(esi + 0x10u) = eax;
 		MEM32(esi + 0x14u) = ecx;
 		FileReadQuads(edi, frame, 1u);
-		ecx = MEM32(frame + 4u);
-		edx = MEM32(frame + 8u);
-		MEM32(esi + 0x18u) = MEM32(frame);
+		ecx = local->at_0[1];
+		edx = local->at_0[2];
+		MEM32(esi + 0x18u) = local->at_0[0];
 		MEM32(esi + 0x1Cu) = ecx;
 		MEM32(esi + 0x20u) = edx;
 		FileReadQuads(edi, frame, 1u);
-		edx = MEM32(frame + 4u);
-		eax = MEM32(frame + 8u);
-		MEM32(esi + 0x24u) = MEM32(frame);
+		edx = local->at_0[1];
+		eax = local->at_0[2];
+		MEM32(esi + 0x24u) = local->at_0[0];
 		MEM32(esi + 0x28u) = edx;
 		MEM32(esi + 0x2Cu) = eax;
 	}
@@ -193,7 +203,7 @@ uint32_t vcMaterial_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t a
 			ebx += 4u;
 		} while (t3 != 1u);
 	}
-	ebx = MEM32(frame + 0x1Cu);
+	ebx = local->at_14[2];
 	ebp = 1u;
 	if (ebx > 1u)
 		vcFileReadU32(edi, esi + 0x3Cu);

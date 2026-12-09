@@ -214,6 +214,33 @@ void ObjectBuildElementFreeList(uint32_t edx)
 	MEM32(edx + 0x17Cu) = edi;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[3];
+	uint8_t gap_C[12];
+	uint32_t at_18;
+	float at_1C;
+	uint32_t at_20;
+	uint32_t at_24[12];
+	union { uint32_t u; float f; } at_54;
+	uint32_t at_58;
+	uint8_t gap_5C[12];
+	union { uint32_t u; float f; } at_68;
+	uint32_t at_6C[3];
+	float at_78[3];
+	uint32_t at_84[3];
+	uint32_t at_90[3];
+	uint32_t at_9C[3];
+	union { uint32_t u; float f; } at_A8;
+	uint32_t at_AC[3];
+	union { uint32_t u; float f; } at_B8;
+	uint8_t gap_BC[36];
+	float at_E0[3];
+	float at_EC[3];
+	uint32_t at_F8[2];
+	union { uint32_t u; float f; } at_100;
+} vcParticleSystem_InUse_Locals;
+
 /* The vcParticleSystem class per-frame update (its in_use callback, given the time): spawns the
    particles that came due since the last time (the system's rate a second, for as long as it emits),
    each at a random spot of its emitter box with a random direction and speed
@@ -221,6 +248,7 @@ void ObjectBuildElementFreeList(uint32_t edx)
    alive, 0 when its life is over, or at once while it is paused. */
 uint32_t vcParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t time)
 {
+	vcParticleSystem_InUse_Locals *local = NULL;
 	uint8_t ebx_2 = 0;
 	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_2 = 0, time_2 = 0;
 	uint32_t stack_10C = 0, saved_time = 0, saved_handle = 0;
@@ -230,22 +258,23 @@ uint32_t vcParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t time)
 
 	g_esp = g_esp - 0x108u;
 	frame = g_esp;
+	local = (vcParticleSystem_InUse_Locals *)XBOX_PTR(frame);
 	saved_handle = handle;
 	saved_time = time;
 	object_2 = object;
 	t1 = MEM8(object_2 + 0xECu) & 4u;
-	MEM32(frame + 0x20u) = object_2;
+	local->at_20 = object_2;
 	if (t1 != 0u)
 	{
 		g_esp = g_esp + 0x108u;
 		return 0u;
 	}
 	ecx = MEM32(object_2 + 0x188u);
-	MEM32(frame + 0xB8u) = object_2 + 0x194u;
-	MEM32(frame + 0xA8u) = object_2 + 0x24u;
+	local->at_B8.u = object_2 + 0x194u;
+	local->at_A8.u = object_2 + 0x24u;
 	MEM32(object_2 + 0x188u) = ecx + 0x21u;
-	ebx = MEM32(frame + 0xA8u);
-	ecx = MEM32(frame + 0xB8u);
+	ebx = local->at_A8.u;
+	ecx = local->at_B8.u;
 	eax = frame + 0xD4u;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 	t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
@@ -253,20 +282,20 @@ uint32_t vcParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t time)
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t2;
 	f0 = x87_round(FLOAT_AT(object_2 + 0x130u) * 30.30303f);
-	MEM32(frame + 0xA8u) = frame + 0xD4u;
+	local->at_A8.u = frame + 0xD4u;
 	stack_1FFFFC = (float)f0;
-	MEM32(frame + 0xB8u) = frame + 0xD4u;
-	ebx = MEM32(frame + 0xA8u);
-	eax = MEM32(frame + 0xB8u);
+	local->at_B8.u = frame + 0xD4u;
+	ebx = local->at_A8.u;
+	eax = local->at_B8.u;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) * stack_1FFFFC);
 	t3 = x87_round(FLOAT_AT(ebx + 8u) * stack_1FFFFC);
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * stack_1FFFFC);
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t3;
-	MEM32(frame + 0xA8u) = object_2 + 0xBCu;
-	MEM32(frame + 0xB8u) = frame + 0xC8u;
-	ebx = MEM32(frame + 0xA8u);
-	eax = MEM32(frame + 0xB8u);
+	local->at_A8.u = object_2 + 0xBCu;
+	local->at_B8.u = frame + 0xC8u;
+	ebx = local->at_A8.u;
+	eax = local->at_B8.u;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(0x3D072B02u));
 	t4 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(0x3D072B02u));
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(0x3D072B02u));
@@ -294,29 +323,29 @@ uint32_t vcParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t time)
 			esi = x87_ftol(FLOAT_AT(object_2 + 0x104u));
 			MEM32(object_2 + 0xECu) = ebx & ~0x1000u;
 		}
-		MEM32(frame + 0xB8u) = 0u;
+		local->at_B8.u = 0u;
 		if ((int32_t)esi > 0)
 		{
 			stack_10C = object_2 + 0x24u;
-			MEM32(frame + 0x58u) = frame + 0x78u;
-			MEM32(frame + 0x54u) = frame + 0x84u;
-			MEM32(frame + 0x68u) = frame + 0xE0u;
-			MEM32(frame + 0x50u) = frame + 0xBCu;
+			local->at_58 = frame + 0x78u;
+			local->at_54.u = frame + 0x84u;
+			local->at_68.u = frame + 0xE0u;
+			local->at_24[11] = frame + 0xBCu;
 			ecx = frame + 0xBCu;
-			MEM32(frame + 0xFCu) = ecx;
-			MEM32(frame + 0x100u) = frame + 0xD4u;
-			MEM32(frame + 0xF8u) = frame + 0x5Cu;
+			local->at_F8[1] = ecx;
+			local->at_100.u = frame + 0xD4u;
+			local->at_F8[0] = frame + 0x5Cu;
 			do
 			{
 				f0_2 = vcRandomSpread();
-				MEMF(frame + 0x78u) = (float)x87_round(x87_round(f0_2 * FLOAT_AT(object_2 + 0xF4u)) * 0.5);
+				local->at_78[0] = (float)x87_round(x87_round(f0_2 * FLOAT_AT(object_2 + 0xF4u)) * 0.5);
 				f0_2 = vcRandomSpread();
-				MEMF(frame + 0x7Cu) = (float)x87_round(x87_round(f0_2 * FLOAT_AT(object_2 + 0xF8u)) * 0.5);
+				local->at_78[1] = (float)x87_round(x87_round(f0_2 * FLOAT_AT(object_2 + 0xF8u)) * 0.5);
 				f0_2 = vcRandomSpread();
-				MEMF(frame + 0x80u) = (float)x87_round(x87_round(f0_2 * FLOAT_AT(object_2 + 0xFCu)) * 0.5);
-				eax = MEM32(frame + 0x54u);
-				ebx = MEM32(frame + 0x20u);
-				ecx = MEM32(frame + 0x58u);
+				local->at_78[2] = (float)x87_round(x87_round(f0_2 * FLOAT_AT(object_2 + 0xFCu)) * 0.5);
+				eax = local->at_54.u;
+				ebx = local->at_20;
+				ecx = local->at_58;
 				edx = stack_10C;
 				f1 = x87_round(x87_round(x87_round(FLOAT_AT(ebx + 0xCu) * FLOAT_AT(ecx)) + x87_round(x87_round(FLOAT_AT(ebx + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 0x14u) * FLOAT_AT(ecx + 8u)))) + FLOAT_AT(edx + 4u));
 				t5 = x87_round(x87_round(x87_round(FLOAT_AT(ebx + 0x18u) * FLOAT_AT(ecx)) + x87_round(x87_round(FLOAT_AT(ebx + 0x1Cu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 0x20u) * FLOAT_AT(ecx + 8u)))) + FLOAT_AT(edx + 8u));
@@ -327,24 +356,24 @@ uint32_t vcParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t time)
 				stack_1FFFFC = (float)x87_round(f0_2 * 3.1415927f);
 				f0_2 = vcRandomSpread();
 				f0_2 = x87_round(x87_round(f0_2 * FLOAT_AT(object_2 + 0x12Cu)) * 0.017453292f);
-				MEMF(frame + 0xA8u) = (float)f0_2;
-				MEMF(frame + 0x1Cu) = (float)x87_sin(f0_2);
+				local->at_A8.f = (float)f0_2;
+				local->at_1C = (float)x87_sin(f0_2);
 				f0_2 = vcRandomSpread();
 				f0_2 = x87_round(x87_round(f0_2 * FLOAT_AT(object_2 + 0x124u)) + FLOAT_AT(object_2 + 0x120u));
-				MEMF(frame + 0xE0u) = (float)x87_round(x87_round(x87_cos(stack_1FFFFC) * FLOAT_AT(frame + 0x1Cu)) * f0_2);
-				MEMF(frame + 0xE4u) = (float)x87_round(x87_round(x87_sin(stack_1FFFFC) * FLOAT_AT(frame + 0x1Cu)) * f0_2);
-				MEMF(frame + 0xE8u) = (float)x87_round(x87_cos(FLOAT_AT(frame + 0xA8u)) * f0_2);
-				eax = MEM32(frame + 0x50u);
-				ebx = MEM32(frame + 0x20u);
-				ecx = MEM32(frame + 0x68u);
+				local->at_E0[0] = (float)x87_round(x87_round(x87_cos(stack_1FFFFC) * (double)local->at_1C) * f0_2);
+				local->at_E0[1] = (float)x87_round(x87_round(x87_sin(stack_1FFFFC) * (double)local->at_1C) * f0_2);
+				local->at_E0[2] = (float)x87_round(x87_cos(x87_float(local->at_A8.u)) * f0_2);
+				eax = local->at_24[11];
+				ebx = local->at_20;
+				ecx = local->at_68.u;
 				f1 = x87_round(x87_round(FLOAT_AT(ebx + 0x14u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 0xCu) * FLOAT_AT(ecx))));
 				t6 = x87_round(x87_round(FLOAT_AT(ebx + 0x20u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 0x1Cu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 0x18u) * FLOAT_AT(ecx))));
 				MEMF(eax) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t6;
-				ebx = MEM32(frame + 0x100u);
-				ecx = MEM32(frame + 0xFCu);
-				eax = MEM32(frame + 0xF8u);
+				ebx = local->at_100.u;
+				ecx = local->at_F8[1];
+				eax = local->at_F8[0];
 				f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
 				t7 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
 				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
@@ -355,8 +384,8 @@ uint32_t vcParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t time)
 				vcParticleSystemNewParticle(frame + 0x84u, object_2, frame + 0x5Cu, ecx, &eax, &ecx);
 				if (eax == 0u)
 					break;
-				eax = MEM32(frame + 0xB8u) + 1u;
-				MEM32(frame + 0xB8u) = eax;
+				eax = local->at_B8.u + 1u;
+				local->at_B8.u = eax;
 			} while ((int32_t)eax < (int32_t)esi);
 		}
 	}
@@ -364,12 +393,12 @@ uint32_t vcParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t time)
 	esi = MEM32(eax + 0x40u);
 	if ((MEM8(object_2 + 0xECu) & 1u) != 0u)
 	{
-		MEM32(frame + 0x90u) = 0x7F7FFFFFu;
-		MEM32(frame + 0x94u) = 0x7F7FFFFFu;
-		MEM32(frame + 0x98u) = 0x7F7FFFFFu;
-		MEM32(frame + 0x9Cu) = 0xFF7FFFFFu;
-		MEM32(frame + 0xA0u) = 0xFF7FFFFFu;
-		MEM32(frame + 0xA4u) = 0xFF7FFFFFu;
+		local->at_90[0] = 0x7F7FFFFFu;
+		local->at_90[1] = 0x7F7FFFFFu;
+		local->at_90[2] = 0x7F7FFFFFu;
+		local->at_9C[0] = 0xFF7FFFFFu;
+		local->at_9C[1] = 0xFF7FFFFFu;
+		local->at_9C[2] = 0xFF7FFFFFu;
 	}
 	if (esi != 0u)
 	{
@@ -379,16 +408,16 @@ uint32_t vcParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t time)
 			MEM32(esi + 0x30u) = edx;
 			if ((int32_t)edx > 0)
 			{
-				MEM32(frame + 0xACu) = MEM32(esi + 4u);
-				MEM32(frame + 0xB0u) = MEM32(esi + 8u);
-				MEM32(frame + 0xB4u) = MEM32(esi + 0xCu);
+				local->at_AC[0] = MEM32(esi + 4u);
+				local->at_AC[1] = MEM32(esi + 8u);
+				local->at_AC[2] = MEM32(esi + 0xCu);
 				edx = esi + 0x1Cu;
-				MEM32(frame + 0xFCu) = frame + 0xC8u;
-				MEM32(frame + 0xF8u) = edx;
-				MEM32(frame + 0x100u) = edx;
-				ebx = MEM32(frame + 0xF8u);
-				ecx = MEM32(frame + 0xFCu);
-				eax = MEM32(frame + 0x100u);
+				local->at_F8[1] = frame + 0xC8u;
+				local->at_F8[0] = edx;
+				local->at_100.u = edx;
+				ebx = local->at_F8[0];
+				ecx = local->at_F8[1];
+				eax = local->at_100.u;
 				f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
 				t8 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
 				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
@@ -424,34 +453,34 @@ uint32_t vcParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t time)
 					}
 					MEMF(esi + 0x24u) = (float)f0;
 				}
-				MEM32(frame + 0xF8u) = edx;
+				local->at_F8[0] = edx;
 				edx = esi + 4u;
-				MEM32(frame + 0x50u) = 0x3D072B02u;
-				MEM32(frame + 0xFCu) = edx;
-				MEM32(frame + 0x100u) = edx;
-				ebx = MEM32(frame + 0xF8u);
-				ecx = MEM32(frame + 0xFCu);
-				eax = MEM32(frame + 0x100u);
-				t9 = x87_round(x87_round(FLOAT_AT(ebx) * FLOAT_AT(frame + 0x50u)) + FLOAT_AT(ecx));
-				t10 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(frame + 0x50u)) + FLOAT_AT(ecx + 4u));
-				MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(frame + 0x50u)) + FLOAT_AT(ecx + 8u));
+				local->at_24[11] = 0x3D072B02u;
+				local->at_F8[1] = edx;
+				local->at_100.u = edx;
+				ebx = local->at_F8[0];
+				ecx = local->at_F8[1];
+				eax = local->at_100.u;
+				t9 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(local->at_24[11])) + FLOAT_AT(ecx));
+				t10 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_24[11])) + FLOAT_AT(ecx + 4u));
+				MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_24[11])) + FLOAT_AT(ecx + 8u));
 				MEMF(eax) = (float)t9;
 				MEMF(eax + 4u) = (float)t10;
 				if ((MEM8(object_2 + 0xECu) & 2u) != 0u)
 				{
-					MEM32(frame + 0xFCu) = esi + 0x10u;
-					MEM32(frame + 0xF8u) = edx;
-					MEM32(frame + 0x100u) = frame + 0x5Cu;
-					ebx = MEM32(frame + 0xF8u);
-					ecx = MEM32(frame + 0xFCu);
-					eax = MEM32(frame + 0x100u);
+					local->at_F8[1] = esi + 0x10u;
+					local->at_F8[0] = edx;
+					local->at_100.u = frame + 0x5Cu;
+					ebx = local->at_F8[0];
+					ecx = local->at_F8[1];
+					eax = local->at_100.u;
 					f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 					t11 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 					MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 					MEMF(eax + 4u) = (float)f1;
 					MEMF(eax + 8u) = (float)t11;
-					MEM32(frame + 0x100u) = frame + 0x5Cu;
-					ebx = MEM32(frame + 0x100u);
+					local->at_100.u = frame + 0x5Cu;
+					ebx = local->at_100.u;
 					f0 = x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))));
 					if (!(0.0f >= f0))
 					{
@@ -472,51 +501,51 @@ uint32_t vcParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t time)
 						f0 = FLOAT_AT(object_2 + 0x168u);
 					if (f0 > 0.0001f)
 					{
-						MEMF(frame + 0x100u) = (float)-f0;
-						MEM32(frame + 0x68u) = frame + 0x5Cu;
-						MEM32(frame + 0xF8u) = edx;
-						MEM32(frame + 0xFCu) = esi + 0x10u;
-						ebx = MEM32(frame + 0x68u);
-						ecx = MEM32(frame + 0xF8u);
-						eax = MEM32(frame + 0xFCu);
-						t14 = x87_round(x87_round(FLOAT_AT(ebx) * FLOAT_AT(frame + 0x100u)) + FLOAT_AT(ecx));
-						t15 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(frame + 0x100u)) + FLOAT_AT(ecx + 4u));
-						MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(frame + 0x100u)) + FLOAT_AT(ecx + 8u));
+						local->at_100.f = (float)-f0;
+						local->at_68.u = frame + 0x5Cu;
+						local->at_F8[0] = edx;
+						local->at_F8[1] = esi + 0x10u;
+						ebx = local->at_68.u;
+						ecx = local->at_F8[0];
+						eax = local->at_F8[1];
+						t14 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(local->at_100.u)) + FLOAT_AT(ecx));
+						t15 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_100.u)) + FLOAT_AT(ecx + 4u));
+						MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_100.u)) + FLOAT_AT(ecx + 8u));
 						MEMF(eax) = (float)t14;
 						MEMF(eax + 4u) = (float)t15;
 					}
 				}
 				if ((MEM8(esi) & 1u) != 0u)
 				{
-					ecx = MEM32(frame + 0xB0u);
-					MEM32(frame + 0x24u) = 0u;
-					MEM32(frame + 0x28u) = 0u;
-					MEM32(frame + 0x2Cu) = 0u;
-					MEM32(frame + 0x30u) = 0u;
-					MEM32(frame + 0x34u) = 0u;
-					MEM32(frame + 0x38u) = 0u;
-					MEM32(frame + 0x3Cu) = 0u;
-					MEM32(frame + 0x40u) = 0u;
-					MEM32(frame + 0x44u) = 0u;
-					MEM32(frame + 0x48u) = 0u;
-					MEM32(frame + 0x4Cu) = 0u;
-					MEM32(frame) = MEM32(frame + 0xACu);
-					eax = MEM32(frame + 0xB4u);
-					MEM32(frame + 4u) = ecx;
-					MEM32(frame + 0xF8u) = edx;
-					MEM32(frame + 8u) = eax;
-					MEM32(frame + 0xFCu) = frame + 0xACu;
-					MEM32(frame + 0x100u) = frame + 0xCu;
-					ebx = MEM32(frame + 0xF8u);
-					ecx = MEM32(frame + 0xFCu);
-					eax = MEM32(frame + 0x100u);
+					ecx = local->at_AC[1];
+					local->at_24[0] = 0u;
+					local->at_24[1] = 0u;
+					local->at_24[2] = 0u;
+					local->at_24[3] = 0u;
+					local->at_24[4] = 0u;
+					local->at_24[5] = 0u;
+					local->at_24[6] = 0u;
+					local->at_24[7] = 0u;
+					local->at_24[8] = 0u;
+					local->at_24[9] = 0u;
+					local->at_24[10] = 0u;
+					local->at_0[0] = local->at_AC[0];
+					eax = local->at_AC[2];
+					local->at_0[1] = ecx;
+					local->at_F8[0] = edx;
+					local->at_0[2] = eax;
+					local->at_F8[1] = frame + 0xACu;
+					local->at_100.u = frame + 0xCu;
+					ebx = local->at_F8[0];
+					ecx = local->at_F8[1];
+					eax = local->at_100.u;
 					f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 					t16 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 					MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 					MEMF(eax + 4u) = (float)f1;
 					MEMF(eax + 8u) = (float)t16;
-					MEM32(frame + 0x100u) = frame + 0xCu;
-					ebx = MEM32(frame + 0x100u);
+					local->at_100.u = frame + 0xCu;
+					ebx = local->at_100.u;
 					f0 = x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))));
 					if (!(0.0f >= f0))
 					{
@@ -528,93 +557,93 @@ uint32_t vcParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t time)
 						MEMF(ebx + 8u) = (float)x87_round(FLOAT_AT(ebx + 8u) * f3);
 						MEMF(ebx + 4u) = (float)t17;
 						MEMF(ebx) = (float)t18;
-						MEMF(frame + 0x54u) = (float)f0;
+						local->at_54.f = (float)f0;
 					}
 					else
-						MEMF(frame + 0x54u) = (float)f0;
+						local->at_54.f = (float)f0;
 					edx = MEM32(object_2 + 0x170u);
 					eax = MEM32(object_2 + 0x174u);
-					MEM32(frame + 0x18u) = MEM32(frame + 0x54u);
-					MEM32(frame + 0x24u) = edx;
-					MEM32(frame + 0x2Cu) = eax;
+					local->at_18 = local->at_54.u;
+					local->at_24[0] = edx;
+					local->at_24[2] = eax;
 					SceneHitTreeRaycast(frame, 0u, frame + 0x24u, &eax, &ignored);
-					if (eax != 0u && FLOAT_AT(frame + 0x34u) > 0.0001f)
+					if (eax != 0u && x87_float(local->at_24[4]) > 0.0001f)
 					{
 						ecx = MEM32(esi + 0x20u);
 						edx = MEM32(esi + 0x24u);
-						MEM32(frame + 0x6Cu) = MEM32(esi + 0x1Cu);
-						MEM32(frame + 0x70u) = ecx;
-						MEM32(frame + 0x74u) = edx;
+						local->at_6C[0] = MEM32(esi + 0x1Cu);
+						local->at_6C[1] = ecx;
+						local->at_6C[2] = edx;
 						VectorNormalize(frame + 0x6Cu, &ignored_2, &f0_2);
-						MEMF(frame + 0x68u) = (float)f0_2;
-						MEM32(frame + 0x58u) = 0xBF800000u;
-						MEM32(frame + 0xFCu) = frame + 0x6Cu;
-						MEM32(frame + 0x100u) = frame + 0x6Cu;
-						ebx = MEM32(frame + 0xFCu);
-						eax = MEM32(frame + 0x100u);
-						f1 = x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(frame + 0x58u));
-						t19 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(frame + 0x58u));
-						MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * FLOAT_AT(frame + 0x58u));
+						local->at_68.f = (float)f0_2;
+						local->at_58 = 0xBF800000u;
+						local->at_F8[1] = frame + 0x6Cu;
+						local->at_100.u = frame + 0x6Cu;
+						ebx = local->at_F8[1];
+						eax = local->at_100.u;
+						f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_58));
+						t19 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_58));
+						MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(local->at_58));
 						MEMF(eax + 4u) = (float)f1;
 						MEMF(eax + 8u) = (float)t19;
-						ecx = MEM32(frame + 0x3Cu);
-						edx = MEM32(frame + 0x40u);
-						MEM32(frame + 0x84u) = MEM32(frame + 0x38u);
-						MEM32(frame + 0x88u) = ecx;
-						MEM32(frame + 0x8Cu) = edx;
-						MEM32(frame + 0x100u) = frame + 0x84u;
-						MEM32(frame + 0xFCu) = frame + 0x6Cu;
-						ebx = MEM32(frame + 0xFCu);
-						ecx = MEM32(frame + 0x100u);
-						MEMF(frame + 0xB8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-						f0 = FLOAT_AT(frame + 0xB8u);
-						MEM32(frame + 0xF8u) = frame + 0x84u;
-						MEMF(frame + 0x100u) = (float)x87_round(f0 + f0);
-						MEM32(frame + 0xFCu) = frame + 0x78u;
-						ebx = MEM32(frame + 0xF8u);
-						eax = MEM32(frame + 0xFCu);
-						f1 = x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(frame + 0x100u));
-						t20 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(frame + 0x100u));
-						MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * FLOAT_AT(frame + 0x100u));
+						ecx = local->at_24[6];
+						edx = local->at_24[7];
+						local->at_84[0] = local->at_24[5];
+						local->at_84[1] = ecx;
+						local->at_84[2] = edx;
+						local->at_100.u = frame + 0x84u;
+						local->at_F8[1] = frame + 0x6Cu;
+						ebx = local->at_F8[1];
+						ecx = local->at_100.u;
+						local->at_B8.f = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
+						f0 = x87_float(local->at_B8.u);
+						local->at_F8[0] = frame + 0x84u;
+						local->at_100.f = (float)x87_round(f0 + f0);
+						local->at_F8[1] = frame + 0x78u;
+						ebx = local->at_F8[0];
+						eax = local->at_F8[1];
+						f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_100.u));
+						t20 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_100.u));
+						MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(local->at_100.u));
 						MEMF(eax + 4u) = (float)f1;
 						MEMF(eax + 8u) = (float)t20;
-						MEM32(frame + 0xF8u) = frame + 0x78u;
+						local->at_F8[0] = frame + 0x78u;
 						edx = esi + 0x1Cu;
-						MEM32(frame + 0xFCu) = frame + 0x6Cu;
-						MEM32(frame + 0x100u) = edx;
-						ebx = MEM32(frame + 0xF8u);
-						ecx = MEM32(frame + 0xFCu);
-						eax = MEM32(frame + 0x100u);
+						local->at_F8[1] = frame + 0x6Cu;
+						local->at_100.u = edx;
+						ebx = local->at_F8[0];
+						ecx = local->at_F8[1];
+						eax = local->at_100.u;
 						f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 						t21 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 						MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 						MEMF(eax + 4u) = (float)f1;
 						MEMF(eax + 8u) = (float)t21;
-						MEM32(frame + 0xFCu) = edx;
-						MEM32(frame + 0x100u) = edx;
-						ebx = MEM32(frame + 0xFCu);
-						eax = MEM32(frame + 0x100u);
-						f1 = x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(frame + 0x68u));
-						t22 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(frame + 0x68u));
-						MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * FLOAT_AT(frame + 0x68u));
+						local->at_F8[1] = edx;
+						local->at_100.u = edx;
+						ebx = local->at_F8[1];
+						eax = local->at_100.u;
+						f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_68.u));
+						t22 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_68.u));
+						MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(local->at_68.u));
 						MEMF(eax + 4u) = (float)f1;
 						MEMF(eax + 8u) = (float)t22;
-						edx = MEM32(frame + 0x48u);
+						edx = local->at_24[9];
 						eax = esi + 4u;
-						MEM32(eax) = MEM32(frame + 0x44u);
-						ecx = MEM32(frame + 0x4Cu);
+						MEM32(eax) = local->at_24[8];
+						ecx = local->at_24[10];
 						MEM32(esi + 8u) = edx;
-						edx = MEM32(frame + 0x44u);
+						edx = local->at_24[8];
 						MEM32(esi + 0xCu) = ecx;
-						ecx = MEM32(frame + 0x48u);
+						ecx = local->at_24[9];
 						MEM32(esi + 0x10u) = edx;
-						edx = MEM32(frame + 0x4Cu);
+						edx = local->at_24[10];
 						MEM32(esi + 0x14u) = ecx;
 						MEM32(esi + 0x18u) = edx;
 						ecx = MEM32(object_2 + 0x1A0u);
 						if (ecx != 0u)
 						{
-							eax = x86_icall(ecx, 0x00132B42u, 0x00132B44u, 6, saved_handle, frame + 0x24u, eax, frame + 0x84u, MEM32(frame + 0xB8u), MEM32(object_2 + 0x1A4u));
+							eax = x86_icall(ecx, 0x00132B42u, 0x00132B44u, 6, saved_handle, frame + 0x24u, eax, frame + 0x84u, local->at_B8.u, MEM32(object_2 + 0x1A4u));
 							if (eax == 0u)
 								MEM32(esi + 0x30u) = eax;
 						}
@@ -644,23 +673,23 @@ uint32_t vcParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t time)
 	if ((MEM8(object_2 + 0xECu) & 1u) != 0u)
 	{
 		f0 = x87_round(FLOAT_AT(object_2 + 0x10Cu) + FLOAT_AT(object_2 + 0x108u));
-		MEM32(frame + 0x100u) = frame + 0xECu;
-		MEMF(frame + 0xECu) = (float)f0;
-		MEM32(frame + 0xFCu) = frame + 0x90u;
-		MEMF(frame + 0xF0u) = (float)f0;
-		MEMF(frame + 0xF4u) = (float)f0;
-		ebx = MEM32(frame + 0xFCu);
-		ecx = MEM32(frame + 0x100u);
+		local->at_100.u = frame + 0xECu;
+		local->at_EC[0] = (float)f0;
+		local->at_F8[1] = frame + 0x90u;
+		local->at_EC[1] = (float)f0;
+		local->at_EC[2] = (float)f0;
+		ebx = local->at_F8[1];
+		ecx = local->at_100.u;
 		eax = frame + 0x90u;
 		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 		t23 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t23;
-		MEM32(frame + 0x100u) = frame + 0xECu;
-		MEM32(frame + 0xFCu) = frame + 0x9Cu;
-		ebx = MEM32(frame + 0xFCu);
-		ecx = MEM32(frame + 0x100u);
+		local->at_100.u = frame + 0xECu;
+		local->at_F8[1] = frame + 0x9Cu;
+		ebx = local->at_F8[1];
+		ecx = local->at_100.u;
 		eax = frame + 0x9Cu;
 		f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
 		t24 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
@@ -699,15 +728,23 @@ uint32_t vcParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t time)
 	return 0u;
 }
 
+typedef volatile struct
+{
+	uint8_t gap_0[36];
+	float at_24;
+} vcParticleSystemQueueDraw_Locals;
+
 /* Culls the system's box against the view and queues its draw. */
 uint32_t vcParticleSystemQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 {
+	vcParticleSystemQueueDraw_Locals *local = NULL;
 	uint32_t zero = 0;
 	uint32_t draw_record = 0, draw_record_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, view_2 = 0;
 	uint32_t saved_visible = 0;
 
 	g_esp = g_esp - 0x78u;
 	frame = g_esp;
+	local = (vcParticleSystemQueueDraw_Locals *)XBOX_PTR(frame);
 	saved_visible = visible;
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -752,7 +789,7 @@ uint32_t vcParticleSystemQueueDraw(uint32_t handle, uint32_t view, uint32_t visi
 	MEM32(draw_record_2 + 0x48u) = 0u;
 	ebx = frame + 0x18u;
 	ecx = frame;
-	DrawRecord_depth(draw_record_2) = (float)x87_round((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) - FLOAT_AT(frame + 0x24u));
+	DrawRecord_depth(draw_record_2) = (float)x87_round((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) - (double)local->at_24);
 	eax = MEM32(edi + 0xC8u);
 	vcObjectCacheResolve(&eax, &ignored_2);
 	if (eax == 0u)
@@ -1212,32 +1249,40 @@ uint32_t vcParticleSystem_Copy(uint32_t handle, uint32_t source)
 	return ebx;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[3];
+	uint32_t at_C[4];
+} vcParticleSystem_Load_Locals;
+
 /* The vcParticleSystem class load: hands back 0 for a file older than version 3; otherwise reads its
    settings (a triple at +0xBC, the object it draws its particles with at +0xC8 through vcObjectLoad, the
    particle count, then words and triples from +0xEC on, the newer ones by version), and makes room for
    that many particles (vcParticleSystemSetCount). Hands back 1. */
 uint32_t vcParticleSystem_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
+	vcParticleSystem_Load_Locals *local = NULL;
 	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
 
 	g_esp = g_esp - 0x1Cu;
 	frame = g_esp;
-	MEM32(frame) = arg0;
-	MEM32(frame + 4u) = arg1;
-	MEM32(frame + 8u) = arg2;
-	MEM32(frame + 0xCu) = arg3;
-	MEM32(frame + 0x10u) = arg4;
-	MEM32(frame + 0x14u) = arg5;
-	MEM32(frame + 0x18u) = arg6;
-	ebx = MEM32(frame + 0xCu);
+	local = (vcParticleSystem_Load_Locals *)XBOX_PTR(frame);
+	local->at_0[0] = arg0;
+	local->at_0[1] = arg1;
+	local->at_0[2] = arg2;
+	local->at_C[0] = arg3;
+	local->at_C[1] = arg4;
+	local->at_C[2] = arg5;
+	local->at_C[3] = arg6;
+	ebx = local->at_C[0];
 	ebp = ebx + 0xF4u;
 	edi = ebx + 0x108u;
-	if (MEM32(frame + 8u) < 3u)
+	if (local->at_0[2] < 3u)
 	{
 		g_esp = g_esp + 0x1Cu;
 		return 0u;
 	}
-	esi = MEM32(frame + 4u);
+	esi = local->at_0[1];
 	FileReadTriples(esi, ebx + 0xBCu, 1u, &ignored, &ignored_2);
 	eax = vcObjectLoad(esi);
 	MEM32(ebx + 0xC8u) = eax;
@@ -1262,7 +1307,7 @@ uint32_t vcParticleSystem_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint
 	vcFileReadU32(esi, edi + 0x54u);
 	vcFileReadU32(esi, edi + 0x60u);
 	edx = g_edx;
-	ebx = MEM32(frame + 8u);
+	ebx = local->at_0[2];
 	if (ebx < 4u)
 	{
 		MEM32(edi + 0x64u) = 0x3F800000u;
@@ -1289,7 +1334,7 @@ uint32_t vcParticleSystem_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint
 		vcFileReadU32(esi, edi + 0x5Cu);
 		edx = g_edx;
 	}
-	vcParticleSystemSetCount(edx, MEM32(frame), MEM32(frame + 0xCu));
+	vcParticleSystemSetCount(edx, local->at_0[0], local->at_C[0]);
 	g_esp = g_esp + 0x1Cu;
 	return 1u;
 }
@@ -1344,47 +1389,70 @@ uint32_t vcParticleSystemMoved(uint32_t handle)
 	return eax;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[5];
+	uint8_t at_14;
+	uint8_t gap_15[15];
+	uint16_t at_24;
+	uint8_t at_26;
+	uint8_t gap_27[1];
+	uint32_t at_28;
+	uint8_t gap_2C[4];
+	uint32_t at_30[6];
+	uint8_t gap_48[4];
+	uint32_t at_4C[3];
+	uint8_t gap_58[8];
+	uint32_t at_60[2];
+	uint8_t gap_68[4];
+	uint32_t at_6C;
+	uint8_t gap_70[12];
+	uint32_t at_7C;
+} vcParticleSystem_Register_Locals;
+
 /* Registers the vcParticleSystem class (type 0xB, room for 0x200 systems) with its callbacks, and its
    object type for the scene with their queue and draw functions. */
 uint32_t vcParticleSystem_Register(void)
 {
+	vcParticleSystem_Register_Locals *local = NULL;
 	uint8_t eax_2 = 0, ecx = 0;
 	uint32_t eax = 0, edx = 0, frame = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
+	local = (vcParticleSystem_Register_Locals *)XBOX_PTR(frame);
 	edx = MEM32(VcParticleSystemText_VA + 0x8u);
 	x86_rep_stos32(frame, 0u, 0x17u);
 	eax = MEM32(VcParticleSystemText_VA);
-	MEM32(frame + 8u) = MEM32(VcParticleSystemText_VA + 0x4u);
+	local->at_0[2] = MEM32(VcParticleSystemText_VA + 0x4u);
 	ecx = MEM8(VcParticleSystemText_VA + 0x10u);
-	MEM32(frame + 4u) = eax;
+	local->at_0[1] = eax;
 	eax = MEM32(VcParticleSystemText_VA + 0xCu);
-	MEM8(frame + 0x14u) = ecx;
-	MEM32(frame + 0xCu) = edx;
+	local->at_14 = ecx;
+	local->at_0[3] = edx;
 	edx = (edx & ~0xFFFFu) | MEM16(0x1A8CDCu);
-	MEM32(frame + 0x10u) = eax;
+	local->at_0[4] = eax;
 	eax_2 = MEM8(0x1A8CDEu);
-	MEM32(frame + 0x30u) = 4u;
-	MEM32(frame + 0x3Cu) = vcParticleSystem_Collect_VA;
-	MEM32(frame + 0x54u) = vcParticleSystem_GetSize_VA;
-	MEM32(frame + 0x34u) = vcParticleSystem_Create_VA;
-	MEM32(frame + 0x4Cu) = vcParticleSystem_Copy_VA;
-	MEM32(frame + 0x38u) = vcParticleSystem_Destroy_VA;
-	MEM32(frame + 0x40u) = vcParticleSystem_Load_VA;
-	MEM32(frame + 0x44u) = vcParticleSystem_Reload_VA;
-	MEM32(frame + 0x50u) = vcParticleSystem_InUse_VA;
-	MEM32(frame) = 0xBu;
-	MEM16(frame + 0x24u) = edx;
-	MEM8(frame + 0x26u) = eax_2;
-	MEM32(frame + 0x28u) = 7u;
+	local->at_30[0] = 4u;
+	local->at_30[3] = vcParticleSystem_Collect_VA;
+	local->at_4C[2] = vcParticleSystem_GetSize_VA;
+	local->at_30[1] = vcParticleSystem_Create_VA;
+	local->at_4C[0] = vcParticleSystem_Copy_VA;
+	local->at_30[2] = vcParticleSystem_Destroy_VA;
+	local->at_30[4] = vcParticleSystem_Load_VA;
+	local->at_30[5] = vcParticleSystem_Reload_VA;
+	local->at_4C[1] = vcParticleSystem_InUse_VA;
+	local->at_0[0] = 0xBu;
+	local->at_24 = edx;
+	local->at_26 = eax_2;
+	local->at_28 = 7u;
 	vcRegisterClass(frame, 0x200u);
 	edx = frame + 0x5Cu;
 	x86_rep_stos32(frame + 0x5Cu, 0u, 0xAu);
-	MEM32(frame + 0x7Cu) = ObjectCacheGetData_VA;
-	MEM32(frame + 0x64u) = vcParticleSystemQueueDraw_VA;
-	MEM32(frame + 0x60u) = vcParticleSystemMoved_VA;
-	MEM32(frame + 0x6Cu) = 0u;
+	local->at_7C = ObjectCacheGetData_VA;
+	local->at_60[1] = vcParticleSystemQueueDraw_VA;
+	local->at_60[0] = vcParticleSystemMoved_VA;
+	local->at_6C = 0u;
 	vcSceneObjectRegisterType(0xBu, edx);
 	g_esp = g_esp + 0x84u;
 	return edx;
@@ -1496,11 +1564,60 @@ void vcBeamParticleSystemNewParticle(uint32_t edi, uint32_t velocity, uint32_t s
 	*p_ecx = ecx_2;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[2];
+	union { uint32_t u; float f; } at_8[2];
+	uint32_t at_10;
+	float at_14[2];
+	uint32_t at_1C;
+	float at_20[2];
+	uint32_t at_28;
+	union { uint32_t u; float f; } at_2C[3];
+	uint8_t gap_38[12];
+	float at_44[2];
+	uint8_t gap_4C[4];
+	uint32_t at_50[3];
+	union { uint32_t u; float f; } at_5C[2];
+	uint32_t at_64;
+	union { uint32_t u; float f; } at_68;
+	uint32_t at_6C[2];
+	union { uint32_t u; float f; } at_74[2];
+	float at_7C;
+	union { uint32_t u; float f; } at_80[2];
+	uint32_t at_88[3];
+	float at_94;
+	union { uint32_t u; float f; } at_98[2];
+	uint32_t at_A0;
+	float at_A4;
+	uint32_t at_A8;
+	float at_AC;
+	union { uint32_t u; float f; } at_B0[2];
+	uint32_t at_B8;
+	union { uint32_t u; float f; } at_BC;
+	float at_C0;
+	float at_C4;
+	union { uint32_t u; float f; } at_C8[2];
+	uint32_t at_D0[2];
+	union { uint32_t u; float f; } at_D8;
+	uint8_t gap_DC[12];
+	uint32_t at_E8[3];
+	uint8_t gap_F4[12];
+	uint32_t at_100[3];
+	uint8_t gap_10C[12];
+	uint32_t at_118[3];
+	uint8_t gap_124[12];
+	uint32_t at_130[3];
+	uint8_t gap_13C[56];
+	uint32_t at_174[2];
+} vcParticleSystemDraw_Locals;
+
 /* Draws a particle system's live particles as quads facing the camera (lying flat or stretched along
    their path where the system says so), each sized and faded by its age and with its frame of the
    texture sheet. */
 uint32_t vcParticleSystemDraw(uint32_t camera, uint32_t item)
 {
+	vcParticleSystemDraw_Locals *local = NULL;
 	uint16_t eax_2 = 0;
 	uint32_t camera_2 = 0, camera_4 = 0, camera_5 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_camera = 0;
@@ -1509,87 +1626,88 @@ uint32_t vcParticleSystemDraw(uint32_t camera, uint32_t item)
 
 	g_esp = g_esp - 0x180u;
 	frame = g_esp;
+	local = (vcParticleSystemDraw_Locals *)XBOX_PTR(frame);
 	saved_camera = camera;
 	eax = MEM32(item + 0x40u);
 	if (eax != vcObjectCacheHandle)
 	{
 		ecx = 0u;
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
-			MEM32(frame + 0x50u) = ecx;
+			local->at_50[0] = ecx;
 		else
 		{
 			vcObjectCacheHandle = eax;
 			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
-			MEM32(frame + 0x50u) = eax;
+			local->at_50[0] = eax;
 		}
-		edi = MEM32(frame + 0x50u);
+		edi = local->at_50[0];
 	}
 	else
 	{
 		edi = vcObjectCacheData;
-		MEM32(frame + 0x50u) = edi;
+		local->at_50[0] = edi;
 		ecx = 0u;
 	}
 	eax = MEM32(edi + 0x180u);
 	t1 = MEM32(eax + 0x40u);
-	MEM32(frame + 0x58u) = ecx;
-	MEM32(frame + 0x64u) = ecx;
+	local->at_50[2] = ecx;
+	local->at_64 = ecx;
 	if (t1 == ecx)
 	{
 		g_esp = g_esp + 0x180u;
 		return eax;
 	}
 	eax = MEM32(edi + 0x118u);
-	MEM32(frame + 0x174u) = eax;
+	local->at_174[0] = eax;
 	if (eax == ecx)
-		MEM32(frame + 0x78u) = 0u;
+		local->at_74[1].u = 0u;
 	else
 	{
-		MEM32(frame + 0x60u) = eax;
-		f0 = (double)(int32_t)MEM32(frame + 0x60u);
+		local->at_5C[1].u = eax;
+		f0 = (double)(int32_t)local->at_5C[1].u;
 		if ((int32_t)eax < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
-		MEMF(frame + 0x78u) = (float)x87_round(255.0 / f0);
+		local->at_74[1].f = (float)x87_round(255.0 / f0);
 	}
 	eax = MEM32(edi + 0x11Cu);
-	MEM32(frame + 0x178u) = eax;
+	local->at_174[1] = eax;
 	if (eax == ecx)
-		MEM32(frame + 0x74u) = 0u;
+		local->at_74[0].u = 0u;
 	else
 	{
-		MEM32(frame + 0x60u) = eax;
-		f0 = (double)(int32_t)MEM32(frame + 0x60u);
+		local->at_5C[1].u = eax;
+		f0 = (double)(int32_t)local->at_5C[1].u;
 		if ((int32_t)eax < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
-		MEMF(frame + 0x74u) = (float)x87_round(255.0 / f0);
+		local->at_74[0].f = (float)x87_round(255.0 / f0);
 	}
 	ecx = MEM32(edi + 0x158u);
 	eax = MEM32(edi + 0x15Cu);
 	ebx = ecx * eax;
-	MEM32(frame + 0x70u) = ebx;
+	local->at_6C[1] = ebx;
 	if ((int32_t)ebx <= 1)
 	{
-		MEM32(frame + 0x68u) = 0x3F800000u;
-		MEM32(frame + 0x5Cu) = 0x3F800000u;
+		local->at_68.u = 0x3F800000u;
+		local->at_5C[0].u = 0x3F800000u;
 	}
 	else
 	{
-		MEM32(frame + 0x60u) = ecx;
-		f0 = (double)(int32_t)MEM32(frame + 0x60u);
+		local->at_5C[1].u = ecx;
+		f0 = (double)(int32_t)local->at_5C[1].u;
 		if ((int32_t)ecx < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
-		MEM32(frame + 0x60u) = eax;
-		MEMF(frame + 0x68u) = (float)x87_round(1.0 / f0);
-		f0 = (double)(int32_t)MEM32(frame + 0x60u);
+		local->at_5C[1].u = eax;
+		local->at_68.f = (float)x87_round(1.0 / f0);
+		f0 = (double)(int32_t)local->at_5C[1].u;
 		if ((int32_t)eax < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
-		MEMF(frame + 0x5Cu) = (float)x87_round(1.0 / f0);
+		local->at_5C[0].f = (float)x87_round(1.0 / f0);
 	}
 	eax = VertexBufferLockSpace(2u, MEM32(edi + 0x17Cu) << 3, frame);
-	MEM32(frame + 0x54u) = eax;
+	local->at_50[1] = eax;
 	esi = MEM32(MEM32(edi + 0x180u) + 0x40u);
-	MEM32(frame + 0x6Cu) = esi;
+	local->at_6C[0] = esi;
 	if (esi != 0u)
 	{
 		for (;;)
@@ -1597,26 +1715,26 @@ uint32_t vcParticleSystemDraw(uint32_t camera, uint32_t item)
 			f0 = FLOAT_AT(esi + 0x28u);
 			eax_2 = (uint16_t)MEM32(edi + 0xECu);
 			f1 = x87_round(1.0 - x87_round((double)(int32_t)MEM32(esi + 0x30u) / (double)(int32_t)MEM32(esi + 0x2Cu)));
-			MEMF(frame + 0xCu) = (float)x87_round(x87_round(x87_round(f1 * FLOAT_AT(edi + 0x16Cu)) * f0) + x87_round(x87_round(1.0 - f1) * f0));
+			local->at_8[1].f = (float)x87_round(x87_round(x87_round(f1 * FLOAT_AT(edi + 0x16Cu)) * f0) + x87_round(x87_round(1.0 - f1) * f0));
 			if (((eax_2 >> 8) & 1u) == 0u)
 			{
-				MEM32(frame + 0x10u) = esi + 4u;
-				MEM32(frame + 0x2Cu) = frame + 0x38u;
-				ebx = MEM32(frame + 0x10u);
+				local->at_10 = esi + 4u;
+				local->at_2C[0].u = frame + 0x38u;
+				ebx = local->at_10;
 				camera_2 = saved_camera;
-				eax = MEM32(frame + 0x2Cu);
+				eax = local->at_2C[0].u;
 				f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)Camera_position(camera_2)[1]);
 				t2 = x87_round(FLOAT_AT(ebx + 8u) - (double)Camera_position(camera_2)[2]);
 				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - (double)Camera_position(camera_2)[0]);
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t2;
 				camera_5 = saved_camera;
-				MEM32(frame + 0x2Cu) = frame + 0x38u;
-				MEM32(frame + 0x10u) = camera_5 + 0xCu;
-				MEM32(frame + 4u) = frame + 0x14u;
-				eax = MEM32(frame + 4u);
-				ebx = MEM32(frame + 0x10u);
-				ecx = MEM32(frame + 0x2Cu);
+				local->at_2C[0].u = frame + 0x38u;
+				local->at_10 = camera_5 + 0xCu;
+				local->at_0[1] = frame + 0x14u;
+				eax = local->at_0[1];
+				ebx = local->at_10;
+				ecx = local->at_2C[0].u;
 				t3 = x87_round(FLOAT_AT(ebx + 0x18u) * FLOAT_AT(ecx + 8u));
 				t4 = x87_round(FLOAT_AT(ebx + 0x1Cu) * FLOAT_AT(ecx + 8u));
 				f1 = x87_round(t4 + x87_round(x87_round(FLOAT_AT(ebx + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx))));
@@ -1625,22 +1743,22 @@ uint32_t vcParticleSystemDraw(uint32_t camera, uint32_t item)
 				MEMF(eax) = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 0xCu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t6;
-				if (FLOAT_AT(frame + 0x1Cu) < (double)Camera_near_plane(camera_5))
+				if (x87_float(local->at_1C) < (double)Camera_near_plane(camera_5))
 				{
 					esi = MEM32(esi + 0x40u);
-					MEM32(frame + 0x6Cu) = esi;
+					local->at_6C[0] = esi;
 					if (esi == 0u)
 						break;
-					esi = MEM32(frame + 0x6Cu);
-					ebx = MEM32(frame + 0x70u);
+					esi = local->at_6C[0];
+					ebx = local->at_6C[1];
 					continue;
 				}
-				ebx = MEM32(frame + 0x70u);
+				ebx = local->at_6C[1];
 			}
 			if ((int32_t)ebx <= 1)
 			{
-				MEM32(frame + 0x34u) = 0u;
-				MEM32(frame + 0x30u) = 0u;
+				local->at_2C[2].u = 0u;
+				local->at_2C[1].u = 0u;
 			}
 			else
 			{
@@ -1651,156 +1769,156 @@ uint32_t vcParticleSystemDraw(uint32_t camera, uint32_t item)
 						eax = MEM32(esi + 0x44u);
 				}
 				else
-					eax = x87_ftol(x87_round(x87_round(1.0 - x87_round((double)(int32_t)MEM32(esi + 0x30u) / (double)(int32_t)MEM32(esi + 0x2Cu))) * (double)(int32_t)MEM32(frame + 0x70u)));
+					eax = x87_ftol(x87_round(x87_round(1.0 - x87_round((double)(int32_t)MEM32(esi + 0x30u) / (double)(int32_t)MEM32(esi + 0x2Cu))) * (double)(int32_t)local->at_6C[1]));
 				if (eax == ebx)
 					eax = ebx - 1u;
 				ecx = MEM32(edi + 0x158u);
 				t7 = x86_urem64(0u, eax, ecx);
 				eax = x86_udiv64(0u, eax, ecx);
 				edx = t7;
-				MEM32(frame + 8u) = edx;
-				f0 = (double)(int32_t)MEM32(frame + 8u);
+				local->at_8[0].u = edx;
+				f0 = (double)(int32_t)local->at_8[0].u;
 				if ((int32_t)edx < 0)
 					f0 = x87_round(f0 + 4.2949673e+09f);
-				f0 = x87_round(f0 * FLOAT_AT(frame + 0x68u));
-				MEM32(frame + 8u) = eax;
-				MEMF(frame + 0x34u) = (float)f0;
-				f0 = (double)(int32_t)MEM32(frame + 8u);
+				f0 = x87_round(f0 * x87_float(local->at_68.u));
+				local->at_8[0].u = eax;
+				local->at_2C[2].f = (float)f0;
+				f0 = (double)(int32_t)local->at_8[0].u;
 				if ((int32_t)eax < 0)
 					f0 = x87_round(f0 + 4.2949673e+09f);
-				MEMF(frame + 0x30u) = (float)x87_round(f0 * FLOAT_AT(frame + 0x5Cu));
+				local->at_2C[1].f = (float)x87_round(f0 * x87_float(local->at_5C[0].u));
 			}
 			eax = MEM32(esi + 0x30u);
-			ecx = MEM32(frame + 0x174u);
+			ecx = local->at_174[0];
 			if (ecx <= eax)
 			{
 				ecx = MEM32(esi + 0x2Cu) - eax;
-				t8 = MEM32(frame + 0x178u);
-				MEM32(frame + 4u) = ecx;
+				t8 = local->at_174[1];
+				local->at_0[1] = ecx;
 				if (t8 <= ecx)
 					edx = MEM32(esi + 0x34u) | 0xFF000000u;
 				else
-					edx = (x87_ftol(x87_round((double)(int32_t)MEM32(frame + 4u) * FLOAT_AT(frame + 0x74u))) << 24) | MEM32(esi + 0x34u);
+					edx = (x87_ftol(x87_round((double)(int32_t)local->at_0[1] * x87_float(local->at_74[0].u))) << 24) | MEM32(esi + 0x34u);
 			}
 			else
 			{
 				ecx -= eax;
-				MEM32(frame + 8u) = ecx;
-				f0 = (double)(int32_t)MEM32(frame + 8u);
+				local->at_8[0].u = ecx;
+				f0 = (double)(int32_t)local->at_8[0].u;
 				if ((int32_t)ecx < 0)
 					f0 = x87_round(f0 + 4.2949673e+09f);
-				edx = (x87_ftol(x87_round(255.0 - x87_round(f0 * FLOAT_AT(frame + 0x78u)))) << 24) | MEM32(esi + 0x34u);
+				edx = (x87_ftol(x87_round(255.0 - x87_round(f0 * x87_float(local->at_74[1].u)))) << 24) | MEM32(esi + 0x34u);
 			}
 			eax_2 = (uint16_t)MEM32(edi + 0xECu);
-			MEM32(frame + 0x10u) = frame + 0x7Cu;
+			local->at_10 = frame + 0x7Cu;
 			if ((eax_2 & 2u) == 0u)
 			{
-				f0 = x87_round(FLOAT_AT(frame + 0xCu) * FLOAT_AT(esi + 0x38u));
-				ecx = MEM32(frame + 0x34u);
-				MEMF(frame + 0xCu) = (float)x87_round(FLOAT_AT(frame + 0xCu) * FLOAT_AT(esi + 0x3Cu));
+				f0 = x87_round(x87_float(local->at_8[1].u) * FLOAT_AT(esi + 0x38u));
+				ecx = local->at_2C[2].u;
+				local->at_8[1].f = (float)x87_round(x87_float(local->at_8[1].u) * FLOAT_AT(esi + 0x3Cu));
 				if (((eax_2 >> 8) & 1u) != 0u)
 				{
-					MEMF(frame + 0x7Cu) = (float)x87_round(f0 + FLOAT_AT(esi + 4u));
-					f1 = FLOAT_AT(frame + 0xCu);
-					MEM32(frame + 0x80u) = MEM32(esi + 8u);
+					local->at_7C = (float)x87_round(f0 + FLOAT_AT(esi + 4u));
+					f1 = x87_float(local->at_8[1].u);
+					local->at_80[0].u = MEM32(esi + 8u);
 					f1 = x87_round(f1 + FLOAT_AT(esi + 0xCu));
-					eax = MEM32(frame + 0x30u);
-					MEM32(frame + 0x88u) = edx;
-					MEM32(frame + 0x8Cu) = ecx;
-					MEMF(frame + 0x84u) = (float)f1;
-					MEM32(frame + 0x90u) = eax;
-					MEMF(frame + 0x94u) = (float)x87_round(FLOAT_AT(frame + 0xCu) + FLOAT_AT(esi + 4u));
-					MEM32(frame + 0x98u) = MEM32(esi + 8u);
+					eax = local->at_2C[1].u;
+					local->at_88[0] = edx;
+					local->at_88[1] = ecx;
+					local->at_80[1].f = (float)f1;
+					local->at_88[2] = eax;
+					local->at_94 = (float)x87_round(x87_float(local->at_8[1].u) + FLOAT_AT(esi + 4u));
+					local->at_98[0].u = MEM32(esi + 8u);
 					f1 = x87_round(FLOAT_AT(esi + 0xCu) - f0);
-					MEM32(frame + 0xA0u) = edx;
-					MEM32(frame + 0xA8u) = eax;
-					MEMF(frame + 0x9Cu) = (float)f1;
-					f1 = x87_round(FLOAT_AT(frame + 0x34u) + FLOAT_AT(frame + 0x68u));
-					MEMF(frame + 0xA4u) = (float)f1;
-					MEMF(frame + 0xACu) = (float)x87_round(FLOAT_AT(esi + 4u) - f0);
-					MEM32(frame + 0xB0u) = MEM32(esi + 8u);
-					f2 = x87_round(FLOAT_AT(esi + 0xCu) - FLOAT_AT(frame + 0xCu));
-					MEM32(frame + 0xB8u) = edx;
-					MEMF(frame + 0xB4u) = (float)f2;
-					MEMF(frame + 0xBCu) = (float)f1;
-					f1 = x87_round(FLOAT_AT(frame + 0x30u) + FLOAT_AT(frame + 0x5Cu));
-					MEMF(frame + 0xC0u) = (float)f1;
-					MEMF(frame + 0xC4u) = (float)x87_round(FLOAT_AT(esi + 4u) - FLOAT_AT(frame + 0xCu));
+					local->at_A0 = edx;
+					local->at_A8 = eax;
+					local->at_98[1].f = (float)f1;
+					f1 = x87_round(x87_float(local->at_2C[2].u) + x87_float(local->at_68.u));
+					local->at_A4 = (float)f1;
+					local->at_AC = (float)x87_round(FLOAT_AT(esi + 4u) - f0);
+					local->at_B0[0].u = MEM32(esi + 8u);
+					f2 = x87_round(FLOAT_AT(esi + 0xCu) - x87_float(local->at_8[1].u));
+					local->at_B8 = edx;
+					local->at_B0[1].f = (float)f2;
+					local->at_BC.f = (float)f1;
+					f1 = x87_round(x87_float(local->at_2C[1].u) + x87_float(local->at_5C[0].u));
+					local->at_C0 = (float)f1;
+					local->at_C4 = (float)x87_round(FLOAT_AT(esi + 4u) - x87_float(local->at_8[1].u));
 					t9 = f1;
 					f1 = f0;
 					f0 = t9;
-					MEM32(frame + 0xC8u) = MEM32(esi + 8u);
-					MEMF(frame + 0xCCu) = (float)x87_round(FLOAT_AT(esi + 0xCu) - -f1);
+					local->at_C8[0].u = MEM32(esi + 8u);
+					local->at_C8[1].f = (float)x87_round(FLOAT_AT(esi + 0xCu) - -f1);
 				}
 				else
 				{
-					f1 = x87_round(FLOAT_AT(frame + 0x14u) + f0);
-					MEM32(frame + 0x84u) = MEM32(frame + 0x1Cu);
-					eax = MEM32(frame + 0x30u);
-					MEM32(frame + 0x8Cu) = ecx;
-					MEMF(frame + 0x7Cu) = (float)f1;
-					ecx = MEM32(frame + 0x1Cu);
-					f1 = FLOAT_AT(frame + 0xCu);
-					MEM32(frame + 0x90u) = eax;
-					f1 = x87_round(f1 + FLOAT_AT(frame + 0x18u));
-					MEM32(frame + 0xA8u) = eax;
-					MEM32(frame + 0x88u) = edx;
-					MEMF(frame + 0x80u) = (float)f1;
-					MEM32(frame + 0x9Cu) = ecx;
-					f1 = FLOAT_AT(frame + 0xCu);
-					MEM32(frame + 0xA0u) = edx;
-					f1 = x87_round(f1 + FLOAT_AT(frame + 0x14u));
-					MEM32(frame + 0xB4u) = ecx;
-					MEM32(frame + 0xB8u) = edx;
-					MEM32(frame + 0xCCu) = ecx;
-					MEMF(frame + 0x94u) = (float)f1;
-					MEMF(frame + 0x98u) = (float)x87_round(FLOAT_AT(frame + 0x18u) - f0);
-					f1 = x87_round(FLOAT_AT(frame + 0x34u) + FLOAT_AT(frame + 0x68u));
-					MEMF(frame + 0xA4u) = (float)f1;
-					MEMF(frame + 0xACu) = (float)x87_round(FLOAT_AT(frame + 0x14u) - f0);
-					MEMF(frame + 0xB0u) = (float)x87_round(FLOAT_AT(frame + 0x18u) - FLOAT_AT(frame + 0xCu));
-					MEMF(frame + 0xBCu) = (float)f1;
-					f1 = x87_round(FLOAT_AT(frame + 0x30u) + FLOAT_AT(frame + 0x5Cu));
-					MEMF(frame + 0xC0u) = (float)f1;
-					MEMF(frame + 0xC4u) = (float)x87_round(FLOAT_AT(frame + 0x14u) - FLOAT_AT(frame + 0xCu));
+					f1 = x87_round((double)local->at_14[0] + f0);
+					local->at_80[1].u = local->at_1C;
+					eax = local->at_2C[1].u;
+					local->at_88[1] = ecx;
+					local->at_7C = (float)f1;
+					ecx = local->at_1C;
+					f1 = x87_float(local->at_8[1].u);
+					local->at_88[2] = eax;
+					f1 = x87_round(f1 + (double)local->at_14[1]);
+					local->at_A8 = eax;
+					local->at_88[0] = edx;
+					local->at_80[0].f = (float)f1;
+					local->at_98[1].u = ecx;
+					f1 = x87_float(local->at_8[1].u);
+					local->at_A0 = edx;
+					f1 = x87_round(f1 + (double)local->at_14[0]);
+					local->at_B0[1].u = ecx;
+					local->at_B8 = edx;
+					local->at_C8[1].u = ecx;
+					local->at_94 = (float)f1;
+					local->at_98[0].f = (float)x87_round((double)local->at_14[1] - f0);
+					f1 = x87_round(x87_float(local->at_2C[2].u) + x87_float(local->at_68.u));
+					local->at_A4 = (float)f1;
+					local->at_AC = (float)x87_round((double)local->at_14[0] - f0);
+					local->at_B0[0].f = (float)x87_round((double)local->at_14[1] - x87_float(local->at_8[1].u));
+					local->at_BC.f = (float)f1;
+					f1 = x87_round(x87_float(local->at_2C[1].u) + x87_float(local->at_5C[0].u));
+					local->at_C0 = (float)f1;
+					local->at_C4 = (float)x87_round((double)local->at_14[0] - x87_float(local->at_8[1].u));
 					t10 = f1;
 					f1 = f0;
 					f0 = t10;
-					MEMF(frame + 0xC8u) = (float)x87_round(FLOAT_AT(frame + 0x18u) - -f1);
+					local->at_C8[0].f = (float)x87_round((double)local->at_14[1] - -f1);
 				}
-				ecx = MEM32(frame + 0x34u);
-				MEMF(frame + 0xD8u) = (float)f0;
-				MEM32(frame + 0xD0u) = edx;
-				MEM32(frame + 0xD4u) = ecx;
-				MEM32(frame + 4u) = 0x60u;
-				MEM32(frame + 8u) = frame + 0x7Cu;
-				x86_rep_movs32(MEM32(frame + 0x54u), MEM32(frame + 8u), MEM32(frame + 4u) >> 2);
-				edi = MEM32(frame + 0x50u);
-				esi = MEM32(frame + 0x6Cu);
-				ecx = MEM32(frame + 0x58u) + 2u;
-				eax = MEM32(frame + 0x64u) + 4u;
-				MEM32(frame + 0x54u) = MEM32(frame + 0x54u) + 0x60u;
-				MEM32(frame + 0x58u) = ecx;
-				MEM32(frame + 0x64u) = eax;
+				ecx = local->at_2C[2].u;
+				local->at_D8.f = (float)f0;
+				local->at_D0[0] = edx;
+				local->at_D0[1] = ecx;
+				local->at_0[1] = 0x60u;
+				local->at_8[0].u = frame + 0x7Cu;
+				x86_rep_movs32(local->at_50[1], local->at_8[0].u, local->at_0[1] >> 2);
+				edi = local->at_50[0];
+				esi = local->at_6C[0];
+				ecx = local->at_50[2] + 2u;
+				eax = local->at_64 + 4u;
+				local->at_50[1] = local->at_50[1] + 0x60u;
+				local->at_50[2] = ecx;
+				local->at_64 = eax;
 			}
 			else
 			{
-				MEM32(frame + 0x2Cu) = esi + 0x10u;
-				MEM32(frame + 4u) = frame + 0x38u;
-				ebx = MEM32(frame + 0x2Cu);
+				local->at_2C[0].u = esi + 0x10u;
+				local->at_0[1] = frame + 0x38u;
+				ebx = local->at_2C[0].u;
 				camera_2 = saved_camera;
-				eax = MEM32(frame + 4u);
+				eax = local->at_0[1];
 				f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)Camera_position(camera_2)[1]);
 				t11 = x87_round(FLOAT_AT(ebx + 8u) - (double)Camera_position(camera_2)[2]);
 				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - (double)Camera_position(camera_2)[0]);
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t11;
-				MEM32(frame + 4u) = frame + 0x38u;
-				MEM32(frame + 0x2Cu) = saved_camera + 0xCu;
-				MEM32(frame + 8u) = frame + 0x44u;
-				eax = MEM32(frame + 8u);
-				ebx = MEM32(frame + 0x2Cu);
-				ecx = MEM32(frame + 4u);
+				local->at_0[1] = frame + 0x38u;
+				local->at_2C[0].u = saved_camera + 0xCu;
+				local->at_8[0].u = frame + 0x44u;
+				eax = local->at_8[0].u;
+				ebx = local->at_2C[0].u;
+				ecx = local->at_0[1];
 				t12 = x87_round(FLOAT_AT(ebx + 0x18u) * FLOAT_AT(ecx + 8u));
 				t13 = x87_round(FLOAT_AT(ebx + 0x1Cu) * FLOAT_AT(ecx + 8u));
 				f1 = x87_round(t13 + x87_round(x87_round(FLOAT_AT(ebx + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx))));
@@ -1809,187 +1927,187 @@ uint32_t vcParticleSystemDraw(uint32_t camera, uint32_t item)
 				MEMF(eax) = (float)x87_round(t12 + x87_round(x87_round(FLOAT_AT(ebx + 0xCu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t15;
-				f0 = x87_round(FLOAT_AT(frame + 0x18u) - FLOAT_AT(frame + 0x48u));
-				MEM32(frame + 0x28u) = 0u;
-				MEMF(frame + 0x20u) = (float)f0;
-				f0 = FLOAT_AT(frame + 0x44u);
-				MEM32(frame + 8u) = frame + 0x20u;
-				f0 = x87_round(f0 - FLOAT_AT(frame + 0x14u));
-				MEM32(frame + 4u) = frame + 0x20u;
-				MEMF(frame + 0x24u) = (float)f0;
-				ebx = MEM32(frame + 4u);
-				ecx = MEM32(frame + 8u);
+				f0 = x87_round((double)local->at_14[1] - (double)local->at_44[1]);
+				local->at_28 = 0u;
+				local->at_20[0] = (float)f0;
+				f0 = (double)local->at_44[0];
+				local->at_8[0].u = frame + 0x20u;
+				f0 = x87_round(f0 - (double)local->at_14[0]);
+				local->at_0[1] = frame + 0x20u;
+				local->at_20[1] = (float)f0;
+				ebx = local->at_0[1];
+				ecx = local->at_8[0].u;
 				t16 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-				MEMF(frame + 0x60u) = (float)x87_round(t16 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-				f0 = x87_round(sqrt(FLOAT_AT(frame + 0x60u)));
+				local->at_5C[1].f = (float)x87_round(t16 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
+				f0 = x87_round(sqrt(x87_float(local->at_5C[1].u)));
 				if (f0 < 0.0001f)
 				{
 					esi = MEM32(esi + 0x40u);
-					MEM32(frame + 0x6Cu) = esi;
+					local->at_6C[0] = esi;
 					if (esi == 0u)
 						break;
-					esi = MEM32(frame + 0x6Cu);
-					ebx = MEM32(frame + 0x70u);
+					esi = local->at_6C[0];
+					ebx = local->at_6C[1];
 					continue;
 				}
-				f1 = x87_round(FLOAT_AT(frame + 0xCu) / f0);
-				MEM32(frame + 0x2Cu) = frame + 0x20u;
-				MEM32(frame + 4u) = frame + 0x20u;
-				MEMF(frame + 8u) = (float)f1;
-				ebx = MEM32(frame + 0x2Cu);
-				eax = MEM32(frame + 4u);
-				f1 = x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(frame + 8u));
-				t17 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(frame + 8u));
-				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * FLOAT_AT(frame + 8u));
+				f1 = x87_round(x87_float(local->at_8[1].u) / f0);
+				local->at_2C[0].u = frame + 0x20u;
+				local->at_0[1] = frame + 0x20u;
+				local->at_8[0].f = (float)f1;
+				ebx = local->at_2C[0].u;
+				eax = local->at_0[1];
+				f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_8[0].u));
+				t17 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_8[0].u));
+				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(local->at_8[0].u));
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t17;
-				MEM32(frame + 8u) = frame + 0x20u;
-				MEM32(frame + 4u) = frame + 0x14u;
-				ebx = MEM32(frame + 4u);
-				ecx = MEM32(frame + 8u);
-				eax = MEM32(frame + 0x10u);
+				local->at_8[0].u = frame + 0x20u;
+				local->at_0[1] = frame + 0x14u;
+				ebx = local->at_0[1];
+				ecx = local->at_8[0].u;
+				eax = local->at_10;
 				f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
 				t18 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
 				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t18;
-				eax = MEM32(frame + 0x30u);
-				MEM32(frame + 0x8Cu) = MEM32(frame + 0x34u);
-				MEM32(frame + 0x90u) = eax;
-				MEM32(frame + 0x10u) = frame + 0x94u;
-				MEM32(frame + 0x88u) = edx;
-				MEM32(frame + 8u) = frame + 0x20u;
-				MEM32(frame + 4u) = frame + 0x44u;
-				ebx = MEM32(frame + 4u);
-				ecx = MEM32(frame + 8u);
-				eax = MEM32(frame + 0x10u);
+				eax = local->at_2C[1].u;
+				local->at_88[1] = local->at_2C[2].u;
+				local->at_88[2] = eax;
+				local->at_10 = frame + 0x94u;
+				local->at_88[0] = edx;
+				local->at_8[0].u = frame + 0x20u;
+				local->at_0[1] = frame + 0x44u;
+				ebx = local->at_0[1];
+				ecx = local->at_8[0].u;
+				eax = local->at_10;
 				f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
 				t19 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
 				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t19;
-				f0 = x87_round(FLOAT_AT(frame + 0x34u) + FLOAT_AT(frame + 0x68u));
-				MEM32(frame + 0xA8u) = MEM32(frame + 0x30u);
-				MEM32(frame + 0x10u) = frame + 0xACu;
-				MEMF(frame + 0xCu) = (float)f0;
-				MEMF(frame + 0xA4u) = (float)f0;
-				MEM32(frame + 0xA0u) = edx;
-				MEM32(frame + 8u) = frame + 0x20u;
-				MEM32(frame + 4u) = frame + 0x44u;
-				ebx = MEM32(frame + 4u);
-				ecx = MEM32(frame + 8u);
-				eax = MEM32(frame + 0x10u);
+				f0 = x87_round(x87_float(local->at_2C[2].u) + x87_float(local->at_68.u));
+				local->at_A8 = local->at_2C[1].u;
+				local->at_10 = frame + 0xACu;
+				local->at_8[1].f = (float)f0;
+				local->at_A4 = (float)f0;
+				local->at_A0 = edx;
+				local->at_8[0].u = frame + 0x20u;
+				local->at_0[1] = frame + 0x44u;
+				ebx = local->at_0[1];
+				ecx = local->at_8[0].u;
+				eax = local->at_10;
 				f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 				t20 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t20;
-				f0 = x87_round(FLOAT_AT(frame + 0x30u) + FLOAT_AT(frame + 0x5Cu));
-				MEM32(frame + 0xBCu) = MEM32(frame + 0xCu);
-				MEM32(frame + 0x10u) = frame + 0xC4u;
-				MEMF(frame + 0x2Cu) = (float)f0;
-				MEMF(frame + 0xC0u) = (float)f0;
-				MEM32(frame + 0xB8u) = edx;
-				MEM32(frame + 8u) = frame + 0x20u;
-				MEM32(frame + 4u) = frame + 0x14u;
-				ebx = MEM32(frame + 4u);
-				ecx = MEM32(frame + 8u);
-				eax = MEM32(frame + 0x10u);
+				f0 = x87_round(x87_float(local->at_2C[1].u) + x87_float(local->at_5C[0].u));
+				local->at_BC.u = local->at_8[1].u;
+				local->at_10 = frame + 0xC4u;
+				local->at_2C[0].f = (float)f0;
+				local->at_C0 = (float)f0;
+				local->at_B8 = edx;
+				local->at_8[0].u = frame + 0x20u;
+				local->at_0[1] = frame + 0x14u;
+				ebx = local->at_0[1];
+				ecx = local->at_8[0].u;
+				eax = local->at_10;
 				f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 				t21 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t21;
-				f0 = FLOAT_AT(frame + 0x24u);
-				ecx = MEM32(frame + 0x2Cu);
-				f1 = -FLOAT_AT(frame + 0x20u);
-				MEM32(frame + 0xD4u) = MEM32(frame + 0x34u);
-				MEMF(frame + 0x24u) = (float)f1;
-				MEM32(frame + 0xD8u) = ecx;
-				MEM32(frame + 0x10u) = frame + 0xDCu;
-				MEMF(frame + 0x20u) = (float)-f0;
-				MEM32(frame + 0xD0u) = edx;
-				MEM32(frame + 8u) = frame + 0x20u;
-				MEM32(frame + 4u) = frame + 0x14u;
-				ebx = MEM32(frame + 4u);
-				ecx = MEM32(frame + 8u);
-				eax = MEM32(frame + 0x10u);
+				f0 = (double)local->at_20[1];
+				ecx = local->at_2C[0].u;
+				f1 = -(double)local->at_20[0];
+				local->at_D0[1] = local->at_2C[2].u;
+				local->at_20[1] = (float)f1;
+				local->at_D8.u = ecx;
+				local->at_10 = frame + 0xDCu;
+				local->at_20[0] = (float)-f0;
+				local->at_D0[0] = edx;
+				local->at_8[0].u = frame + 0x20u;
+				local->at_0[1] = frame + 0x14u;
+				ebx = local->at_0[1];
+				ecx = local->at_8[0].u;
+				eax = local->at_10;
 				f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
 				t22 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
 				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t22;
-				eax = MEM32(frame + 0x30u);
-				MEM32(frame + 0xECu) = MEM32(frame + 0x34u);
-				MEM32(frame + 0xF0u) = eax;
-				MEM32(frame + 0xE8u) = edx;
-				MEM32(frame + 0x10u) = frame + 0xF4u;
-				MEM32(frame + 8u) = frame + 0x20u;
-				MEM32(frame + 4u) = frame + 0x44u;
-				ebx = MEM32(frame + 4u);
-				ecx = MEM32(frame + 8u);
-				eax = MEM32(frame + 0x10u);
+				eax = local->at_2C[1].u;
+				local->at_E8[1] = local->at_2C[2].u;
+				local->at_E8[2] = eax;
+				local->at_E8[0] = edx;
+				local->at_10 = frame + 0xF4u;
+				local->at_8[0].u = frame + 0x20u;
+				local->at_0[1] = frame + 0x44u;
+				ebx = local->at_0[1];
+				ecx = local->at_8[0].u;
+				eax = local->at_10;
 				f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
 				t23 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
 				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t23;
-				ecx = MEM32(frame + 0x30u);
-				MEM32(frame + 0x104u) = MEM32(frame + 0xCu);
-				MEM32(frame + 0x108u) = ecx;
-				MEM32(frame + 0x10u) = frame + 0x10Cu;
-				MEM32(frame + 0x100u) = edx;
-				MEM32(frame + 8u) = frame + 0x20u;
-				MEM32(frame + 4u) = frame + 0x44u;
-				ebx = MEM32(frame + 4u);
-				ecx = MEM32(frame + 8u);
-				eax = MEM32(frame + 0x10u);
+				ecx = local->at_2C[1].u;
+				local->at_100[1] = local->at_8[1].u;
+				local->at_100[2] = ecx;
+				local->at_10 = frame + 0x10Cu;
+				local->at_100[0] = edx;
+				local->at_8[0].u = frame + 0x20u;
+				local->at_0[1] = frame + 0x44u;
+				ebx = local->at_0[1];
+				ecx = local->at_8[0].u;
+				eax = local->at_10;
 				f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 				t24 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t24;
-				eax = MEM32(frame + 0x2Cu);
-				MEM32(frame + 0x11Cu) = MEM32(frame + 0xCu);
-				MEM32(frame + 0x120u) = eax;
-				MEM32(frame + 0x10u) = frame + 0x124u;
-				MEM32(frame + 0x118u) = edx;
-				MEM32(frame + 8u) = frame + 0x20u;
-				MEM32(frame + 4u) = frame + 0x14u;
-				ebx = MEM32(frame + 4u);
-				ecx = MEM32(frame + 8u);
-				eax = MEM32(frame + 0x10u);
+				eax = local->at_2C[0].u;
+				local->at_118[1] = local->at_8[1].u;
+				local->at_118[2] = eax;
+				local->at_10 = frame + 0x124u;
+				local->at_118[0] = edx;
+				local->at_8[0].u = frame + 0x20u;
+				local->at_0[1] = frame + 0x14u;
+				ebx = local->at_0[1];
+				ecx = local->at_8[0].u;
+				eax = local->at_10;
 				f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 				t25 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t25;
-				eax = MEM32(frame + 0x2Cu);
-				MEM32(frame + 0x130u) = edx;
-				edx = MEM32(frame + 0x34u);
-				MEM32(frame + 0x138u) = eax;
-				MEM32(frame + 0x134u) = edx;
-				MEM32(frame + 4u) = 0xC0u;
-				MEM32(frame + 8u) = frame + 0x7Cu;
-				x86_rep_movs32(MEM32(frame + 0x54u), MEM32(frame + 8u), MEM32(frame + 4u) >> 2);
-				edi = MEM32(frame + 0x50u);
-				esi = MEM32(frame + 0x6Cu);
-				ecx = MEM32(frame + 0x58u) + 4u;
-				eax = MEM32(frame + 0x64u) + 8u;
-				MEM32(frame + 0x54u) = MEM32(frame + 0x54u) + 0xC0u;
-				MEM32(frame + 0x58u) = ecx;
-				MEM32(frame + 0x64u) = eax;
+				eax = local->at_2C[0].u;
+				local->at_130[0] = edx;
+				edx = local->at_2C[2].u;
+				local->at_130[2] = eax;
+				local->at_130[1] = edx;
+				local->at_0[1] = 0xC0u;
+				local->at_8[0].u = frame + 0x7Cu;
+				x86_rep_movs32(local->at_50[1], local->at_8[0].u, local->at_0[1] >> 2);
+				edi = local->at_50[0];
+				esi = local->at_6C[0];
+				ecx = local->at_50[2] + 4u;
+				eax = local->at_64 + 8u;
+				local->at_50[1] = local->at_50[1] + 0xC0u;
+				local->at_50[2] = ecx;
+				local->at_64 = eax;
 			}
 			esi = MEM32(esi + 0x40u);
-			MEM32(frame + 0x6Cu) = esi;
+			local->at_6C[0] = esi;
 			if (esi == 0u)
 				break;
-			esi = MEM32(frame + 0x6Cu);
-			ebx = MEM32(frame + 0x70u);
+			esi = local->at_6C[0];
+			ebx = local->at_6C[1];
 		}
 	}
 	DoNothing();
-	eax = MEM32(frame + 0x58u);
+	eax = local->at_50[2];
 	if ((int32_t)eax <= 0)
 	{
 		g_esp = g_esp + 0x180u;
@@ -2007,7 +2125,7 @@ uint32_t vcParticleSystemDraw(uint32_t camera, uint32_t item)
 		vcRenderStates(147) = 0u;
 		x86_call(D3DDevice_SetRenderState_CullMode, 0x001440BFu, 1, 0u);
 	}
-	x86_call(D3DDevice_DrawVertices, 0x001440D3u, 3, 8u, MEM32(frame), MEM32(frame + 0x64u));
+	x86_call(D3DDevice_DrawVertices, 0x001440D3u, 3, 8u, local->at_0[0], local->at_64);
 	eax = 0x901u;
 	if (vcRenderStates(147) != 0x901u)
 	{

@@ -429,42 +429,63 @@ uint32_t vcSplineObject_Load(uint32_t handle, uint32_t file, uint32_t version, u
 	return 1u;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[4];
+	uint16_t at_10;
+	uint8_t at_12;
+	uint8_t gap_13[21];
+	uint32_t at_28;
+	uint8_t gap_2C[4];
+	uint32_t at_30[6];
+	uint8_t gap_48[4];
+	uint32_t at_4C;
+	uint8_t gap_50[4];
+	uint32_t at_54;
+	uint8_t gap_58[12];
+	uint32_t at_64;
+	uint8_t gap_68[20];
+	uint32_t at_7C;
+} vcSplineObject_Register_Locals;
+
 /* Registers the vcSplineObject class (type 5, room for 0x20 objects) with its callbacks, and its object
    type for the scene (vcSceneObjectRegisterType) with vcSplineObjectQueueDraw as its draw. */
 uint32_t vcSplineObject_Register(void)
 {
+	vcSplineObject_Register_Locals *local = NULL;
 	uint8_t ecx_2 = 0;
 	uint16_t eax_2 = 0;
 	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
+	local = (vcSplineObject_Register_Locals *)XBOX_PTR(frame);
 	edx = MEM32(VcSplineObjectText_VA + 0x8u);
 	x86_rep_stos32(frame, 0u, 0x17u);
 	eax = MEM32(VcSplineObjectText_VA);
 	ecx = MEM32(VcSplineObjectText_VA + 0x4u);
-	MEM32(frame + 0xCu) = edx;
-	MEM32(frame + 4u) = eax;
+	local->at_0[3] = edx;
+	local->at_0[1] = eax;
 	eax_2 = MEM16(VcSplineObjectText_VA + 0xCu);
-	MEM32(frame + 8u) = ecx;
+	local->at_0[2] = ecx;
 	ecx_2 = MEM8(VcSplineObjectText_VA + 0xEu);
 	edx = frame;
-	MEM32(frame + 0x30u) = 4u;
-	MEM32(frame + 0x3Cu) = MultiSubObjectCollectChanged_VA;
-	MEM32(frame + 0x54u) = vcSplineObject_GetSize_VA;
-	MEM32(frame + 0x34u) = vcSplineObject_Create_VA;
-	MEM32(frame + 0x4Cu) = vcSplineObject_Copy_VA;
-	MEM32(frame + 0x38u) = vcSplineObject_Destroy_VA;
-	MEM32(frame + 0x40u) = vcSplineObject_Load_VA;
-	MEM32(frame + 0x44u) = vcSplineObject_Reload_VA;
-	MEM32(frame) = 5u;
-	MEM16(frame + 0x10u) = eax_2;
-	MEM8(frame + 0x12u) = ecx_2;
-	MEM32(frame + 0x28u) = 2u;
+	local->at_30[0] = 4u;
+	local->at_30[3] = MultiSubObjectCollectChanged_VA;
+	local->at_54 = vcSplineObject_GetSize_VA;
+	local->at_30[1] = vcSplineObject_Create_VA;
+	local->at_4C = vcSplineObject_Copy_VA;
+	local->at_30[2] = vcSplineObject_Destroy_VA;
+	local->at_30[4] = vcSplineObject_Load_VA;
+	local->at_30[5] = vcSplineObject_Reload_VA;
+	local->at_0[0] = 5u;
+	local->at_10 = eax_2;
+	local->at_12 = ecx_2;
+	local->at_28 = 2u;
 	vcRegisterClass(edx, 0x20u);
 	x86_rep_stos32(frame + 0x5Cu, 0u, 0xAu);
-	MEM32(frame + 0x7Cu) = ObjectCacheGetData_VA;
-	MEM32(frame + 0x64u) = vcSplineObjectQueueDraw_VA;
+	local->at_7C = ObjectCacheGetData_VA;
+	local->at_64 = vcSplineObjectQueueDraw_VA;
 	vcSceneObjectRegisterType(5u, frame + 0x5Cu);
 	g_esp = g_esp + 0x84u;
 	return edx;

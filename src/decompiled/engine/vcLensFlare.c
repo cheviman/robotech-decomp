@@ -188,10 +188,18 @@ void LensFlareElementSetObject(uint32_t handle, uint32_t picture, uint32_t slot)
 	QuadSetOffset(ebx, float_to_bits((float)(double)(int32_t)(0u - ((int32_t)(eax - ((int32_t)eax >> 31)) >> 1))), float_to_bits((float)(double)(int32_t)stack));
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[3];
+	uint32_t at_C[4];
+	uint32_t at_1C[11];
+} SceneRaycastSegment_Locals;
+
 /* Says whether anything in the scene stands on the 50000 unit ray from a point along a direction,
    leaving out what the layers mask does: the lens flare's test that it is not hidden. */
 void SceneRaycastSegment(uint32_t layers, uint32_t *p_origin, uint32_t *p_direction)
 {
+	SceneRaycastSegment_Locals *local = NULL;
 	uint32_t origin = *p_origin;
 	uint32_t direction = *p_direction;
 	uint32_t carry = 0;
@@ -201,33 +209,34 @@ void SceneRaycastSegment(uint32_t layers, uint32_t *p_origin, uint32_t *p_direct
 
 	g_esp = g_esp - 0x48u;
 	frame = g_esp;
+	local = (SceneRaycastSegment_Locals *)XBOX_PTR(frame);
 	saved_layers = layers;
-	MEM32(frame + 0xCu) = Vector3_x_BITS(direction);
+	local->at_C[0] = Vector3_x_BITS(direction);
 	y = Vector3_y_BITS(direction);
 	z_2 = Vector3_z_BITS(direction);
-	MEM32(frame + 0x10u) = y;
+	local->at_C[1] = y;
 	x = Vector3_x_BITS(origin);
-	MEM32(frame + 0x14u) = z_2;
+	local->at_C[2] = z_2;
 	y_2 = Vector3_y_BITS(origin);
-	MEM32(frame) = x;
+	local->at_0[0] = x;
 	z = Vector3_z_BITS(origin);
-	MEM32(frame + 0x1Cu) = 0u;
-	MEM32(frame + 0x20u) = 0u;
-	MEM32(frame + 0x24u) = 0u;
-	MEM32(frame + 0x28u) = 0u;
-	MEM32(frame + 0x2Cu) = 0u;
-	MEM32(frame + 0x30u) = 0u;
-	MEM32(frame + 0x34u) = 0u;
-	MEM32(frame + 0x38u) = 0u;
-	MEM32(frame + 0x3Cu) = 0u;
-	MEM32(frame + 0x40u) = 0u;
-	MEM32(frame + 0x44u) = 0u;
-	MEM32(frame + 4u) = y_2;
-	MEM32(frame + 8u) = z;
-	MEM32(frame + 0x18u) = 0x47435000u;
+	local->at_1C[0] = 0u;
+	local->at_1C[1] = 0u;
+	local->at_1C[2] = 0u;
+	local->at_1C[3] = 0u;
+	local->at_1C[4] = 0u;
+	local->at_1C[5] = 0u;
+	local->at_1C[6] = 0u;
+	local->at_1C[7] = 0u;
+	local->at_1C[8] = 0u;
+	local->at_1C[9] = 0u;
+	local->at_1C[10] = 0u;
+	local->at_0[1] = y_2;
+	local->at_0[2] = z;
+	local->at_C[3] = 0x47435000u;
 	VectorNormalize(frame + 0xCu, &ignored, &ignored64);
-	MEM32(frame + 0x1Cu) = 0u;
-	MEM32(frame + 0x24u) = saved_layers;
+	local->at_1C[0] = 0u;
+	local->at_1C[2] = saved_layers;
 	SceneHitTreeRaycast(frame, 1u, frame + 0x1Cu, &eax, &ecx);
 	carry = eax != 0u;
 	eax = 0u - eax;
@@ -237,11 +246,33 @@ void SceneRaycastSegment(uint32_t layers, uint32_t *p_origin, uint32_t *p_direct
 	*p_direction = ecx;
 }
 
+typedef volatile struct
+{
+	union { uint32_t u; float f; } at_0;
+	uint32_t at_4;
+	uint8_t gap_8[12];
+	uint32_t at_14[2];
+	float at_1C;
+	union { uint32_t u; float f; } at_20;
+	uint32_t at_24[3];
+	float at_30;
+	float at_34[2];
+	uint32_t at_3C;
+	uint32_t at_40[3];
+	float at_4C[2];
+	uint32_t at_54;
+	float at_58[2];
+	uint8_t gap_60[20];
+	uint32_t at_74;
+	union { uint32_t u; float f; } at_78;
+} LensFlareDraw_Locals;
+
 /* Draws a lens flare in a view: when its place is ahead of the camera, on the screen and not hidden
    (SceneRaycastSegment), draws the quads of ScreenQuadList, the glow at its spot and the reflections
    along the line to the screen's middle, fainter the farther from it. */
 void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_esi)
 {
+	LensFlareDraw_Locals *local = NULL;
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
 	uint32_t stack_78 = 0;
 	float stack = 0;
@@ -249,52 +280,53 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 
 	g_esp = g_esp - 0x7Cu;
 	frame = g_esp;
-	MEM32(frame + 0x74u) = handle;
-	MEM32(frame + 0x78u) = view;
-	eax = MEM32(frame + 0x74u);
+	local = (LensFlareDraw_Locals *)XBOX_PTR(frame);
+	local->at_74 = handle;
+	local->at_78.u = view;
+	eax = local->at_74;
 	if (eax != vcObjectCacheHandle)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
-			MEM32(frame + 0x18u) = 0u;
+			local->at_14[1] = 0u;
 		else
 		{
 			vcObjectCacheHandle = eax;
 			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
-			MEM32(frame + 0x18u) = eax;
+			local->at_14[1] = eax;
 		}
-		edi = MEM32(frame + 0x18u);
+		edi = local->at_14[1];
 	}
 	else
 	{
 		edi = vcObjectCacheData;
-		MEM32(frame + 0x18u) = edi;
+		local->at_14[1] = edi;
 	}
-	ebp = MEM32(frame + 0x78u);
+	ebp = local->at_78.u;
 	eax = MEM32(ebp + 0x1B4u);
 	ecx = MEM32(ebp + 0x1B8u);
-	MEM32(frame + 0x40u) = MEM32(ebp + 0x1B0u);
-	MEM32(frame + 0x44u) = eax;
-	MEM32(frame + 0x48u) = ecx;
-	MEM32(frame + 0x20u) = frame + 0x34u;
-	ebx = MEM32(frame + 0x18u);
-	ecx = MEM32(frame + 0x78u);
-	eax = MEM32(frame + 0x20u);
+	local->at_40[0] = MEM32(ebp + 0x1B0u);
+	local->at_40[1] = eax;
+	local->at_40[2] = ecx;
+	local->at_20.u = frame + 0x34u;
+	ebx = local->at_14[1];
+	ecx = local->at_78.u;
+	eax = local->at_20.u;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 	t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	eax = frame + 0x34u;
-	MEM32(frame + 4u) = eax;
-	VectorNormalize(MEM32(frame + 4u), &eax, &ignored64);
-	MEM32(frame + 0x78u) = frame + 0x34u;
-	MEM32(frame + 0x20u) = frame + 0x40u;
-	ebx = MEM32(frame + 0x20u);
-	ecx = MEM32(frame + 0x78u);
+	local->at_4 = eax;
+	VectorNormalize(local->at_4, &eax, &ignored64);
+	local->at_78.u = frame + 0x34u;
+	local->at_20.u = frame + 0x40u;
+	ebx = local->at_20.u;
+	ecx = local->at_78.u;
 	t2 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-	MEMF(frame + 0x1Cu) = (float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-	f0 = FLOAT_AT(frame + 0x1Cu);
+	local->at_1C = (float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
+	f0 = (double)local->at_1C;
 	t3 = 0.0f;
 	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t3, 0u);
 	if (f0 < t3)
@@ -305,89 +337,89 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 		return;
 	}
 	eax = MEM32(ebp + 0x2C8u);
-	MEM32(frame + 4u) = *p_esi;
-	MEM32(frame + 0x78u) = eax - MEM32(ebp + 0x2C0u);
-	f0 = (double)(int32_t)MEM32(frame + 0x78u);
-	MEM32(frame) = frame + 0x14u;
-	MEMF(frame + 0x30u) = (float)x87_round(f0 / f0);
-	CameraProjectToScreen(ebp, edi, frame + 0x74u, MEM32(frame));
-	eax = MEM32(frame + 0x74u);
+	local->at_4 = *p_esi;
+	local->at_78.u = eax - MEM32(ebp + 0x2C0u);
+	f0 = (double)(int32_t)local->at_78.u;
+	local->at_0.u = frame + 0x14u;
+	local->at_30 = (float)x87_round(f0 / f0);
+	CameraProjectToScreen(ebp, edi, frame + 0x74u, local->at_0.u);
+	eax = local->at_74;
 	ecx = MEM32(ebp + 0x2C0u);
 	if ((int32_t)eax <= (int32_t)ecx || (int32_t)MEM32(ebp + 0x2C8u) <= (int32_t)eax)
 	{
-		*p_esi = MEM32(frame + 4u);
+		*p_esi = local->at_4;
 		g_esp = g_esp + 0x7Cu;
 		*p_eax = eax;
 		*p_ecx = ecx;
 		return;
 	}
-	eax = MEM32(frame + 0x14u);
+	eax = local->at_14[0];
 	if ((int32_t)eax <= (int32_t)MEM32(ebp + 0x2C4u) || (int32_t)MEM32(ebp + 0x2CCu) <= (int32_t)eax)
 	{
-		*p_esi = MEM32(frame + 4u);
+		*p_esi = local->at_4;
 		g_esp = g_esp + 0x7Cu;
 		*p_eax = eax;
 		*p_ecx = ecx;
 		return;
 	}
-	MEM32(frame) = MEM32(edi + 0x14Cu);
+	local->at_0.u = MEM32(edi + 0x14Cu);
 	eax = ebp;
 	ecx = edi;
-	SceneRaycastSegment(MEM32(frame), &eax, &ecx);
+	SceneRaycastSegment(local->at_0.u, &eax, &ecx);
 	if (eax != 0u)
 	{
-		*p_esi = MEM32(frame + 4u);
+		*p_esi = local->at_4;
 		g_esp = g_esp + 0x7Cu;
 		*p_eax = eax;
 		*p_ecx = ecx;
 		return;
 	}
 	ecx = MEM32(ebp + 0x2C8u);
-	f0 = (double)(int32_t)MEM32(frame + 0x74u);
+	f0 = (double)(int32_t)local->at_74;
 	edx = MEM32(ebp + 0x2CCu);
-	MEM32(frame + 0x54u) = eax;
+	local->at_54 = eax;
 	eax = MEM32(ebp + 0x2C0u);
-	MEMF(frame + 0x4Cu) = (float)f0;
+	local->at_4C[0] = (float)f0;
 	ecx = ((int32_t)(ecx - eax) >> 1) + eax;
 	eax = MEM32(ebp + 0x2C4u);
-	MEMF(frame + 0x50u) = (float)(double)(int32_t)MEM32(frame + 0x14u);
-	MEM32(frame + 0x78u) = ecx;
-	MEMF(frame + 0x34u) = (float)(double)(int32_t)MEM32(frame + 0x78u);
-	MEM32(frame + 0x78u) = ((int32_t)(edx - eax) >> 1) + eax;
-	f0 = (double)(int32_t)MEM32(frame + 0x78u);
-	MEM32(frame) = frame + 0x4Cu;
-	MEMF(frame + 0x38u) = (float)f0;
-	MEM32(frame + 0x3Cu) = 0u;
-	VectorSubtract(frame + 0x40u, frame + 0x34u, MEM32(frame));
+	local->at_4C[1] = (float)(double)(int32_t)local->at_14[0];
+	local->at_78.u = ecx;
+	local->at_34[0] = (float)(double)(int32_t)local->at_78.u;
+	local->at_78.u = ((int32_t)(edx - eax) >> 1) + eax;
+	f0 = (double)(int32_t)local->at_78.u;
+	local->at_0.u = frame + 0x4Cu;
+	local->at_34[1] = (float)f0;
+	local->at_3C = 0u;
+	VectorSubtract(frame + 0x40u, frame + 0x34u, local->at_0.u);
 	f0_2 = VectorLength(frame + 0x40u);
-	MEMF(frame + 0x1Cu) = (float)f0_2;
+	local->at_1C = (float)f0_2;
 	VectorNormalize(frame + 0x40u, &ignored, &ignored64);
-	f0 = FLOAT_AT(frame + 0x38u);
-	MEM32(frame + 0x74u) = x87_ftol(FLOAT_AT(frame + 0x34u));
+	f0 = (double)local->at_34[1];
+	local->at_74 = x87_ftol((double)local->at_34[0]);
 	edx = MEM32(ebp + 0x2C4u);
 	ebx = MEM32(ebp + 0x2C0u);
-	MEM32(frame + 0x14u) = x87_ftol(f0);
+	local->at_14[0] = x87_ftol(f0);
 	eax = MEM32(ebp + 0x2CCu) - edx;
 	ecx = eax - ((int32_t)eax >> 31);
 	eax = MEM32(ebp + 0x2C8u) - ebx;
 	eax = (int32_t)(eax - ((int32_t)eax >> 31)) >> 1;
 	ecx = (int32_t)ecx >> 1;
-	MEM32(frame + 0x78u) = eax * eax + ecx * ecx;
-	f0 = x87_round(sqrt((double)(int32_t)MEM32(frame + 0x78u)));
-	if (!(FLOAT_AT(frame + 0x1Cu) < f0))
-		MEM32(frame + 0x20u) = 0u;
+	local->at_78.u = eax * eax + ecx * ecx;
+	f0 = x87_round(sqrt((double)(int32_t)local->at_78.u));
+	if (!((double)local->at_1C < f0))
+		local->at_20.u = 0u;
 	else
-		MEMF(frame + 0x20u) = (float)x87_round(1.0 - x87_round(FLOAT_AT(frame + 0x1Cu) / f0));
-	MEM32(frame) = ebp;
-	RenderMaterialBind(0u, MEM32(frame), &ignored, &ecx);
+		local->at_20.f = (float)x87_round(1.0 - x87_round((double)local->at_1C / f0));
+	local->at_0.u = ebp;
+	RenderMaterialBind(0u, local->at_0.u, &ignored, &ecx);
 	RenderStateSetPair(1u, &ignored, &ecx);
 	eax = ScreenQuadListCount;
-	MEM32(frame + 0x78u) = 0u;
+	local->at_78.u = 0u;
 	if ((int32_t)eax <= 0)
 	{
-		MEM32(frame) = 0u;
-		RenderStateSetPair(MEM32(frame), &eax, &ecx);
-		*p_esi = MEM32(frame + 4u);
+		local->at_0.u = 0u;
+		RenderStateSetPair(local->at_0.u, &eax, &ecx);
+		*p_esi = local->at_4;
 		g_esp = g_esp + 0x7Cu;
 		*p_eax = eax;
 		*p_ecx = ecx;
@@ -396,41 +428,41 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 	esi = ScreenQuadList_VA;
 	for (;;)
 	{
-		if (FLOAT_AT(frame + 0x1Cu) > 0.0)
+		if ((double)local->at_1C > 0.0)
 		{
-			f0 = FLOAT_AT(frame + 0x1Cu);
-			MEM32(frame) = ecx;
-			MEMF(frame) = (float)x87_round(f0 * FLOAT_AT(esi + 4u));
-			VectorScale(frame + 0x64u, frame + 0x40u, MEM32(frame));
-			MEM32(frame + 0x28u) = frame + 0x64u;
-			MEM32(frame + 0x2Cu) = frame + 0x34u;
-			MEM32(frame + 0x24u) = frame + 0x58u;
-			ebx = MEM32(frame + 0x2Cu);
-			ecx = MEM32(frame + 0x28u);
-			eax = MEM32(frame + 0x24u);
+			f0 = (double)local->at_1C;
+			local->at_0.u = ecx;
+			local->at_0.f = (float)x87_round(f0 * FLOAT_AT(esi + 4u));
+			VectorScale(frame + 0x64u, frame + 0x40u, local->at_0.u);
+			local->at_24[1] = frame + 0x64u;
+			local->at_24[2] = frame + 0x34u;
+			local->at_24[0] = frame + 0x58u;
+			ebx = local->at_24[2];
+			ecx = local->at_24[1];
+			eax = local->at_24[0];
 			f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 			t4 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t4;
-			f0 = FLOAT_AT(frame + 0x5Cu);
-			MEM32(frame + 0x74u) = x87_ftol(FLOAT_AT(frame + 0x58u));
-			MEM32(frame + 0x14u) = x87_ftol(f0);
+			f0 = (double)local->at_58[1];
+			local->at_74 = x87_ftol((double)local->at_58[0]);
+			local->at_14[0] = x87_ftol(f0);
 		}
-		MEMF(MEM32(esi) * 0x3Cu + edi + 0x38u) = (float)x87_round(FLOAT_AT(frame + 0x30u) * FLOAT_AT(esi + 8u));
+		MEMF(MEM32(esi) * 0x3Cu + edi + 0x38u) = (float)x87_round((double)local->at_30 * FLOAT_AT(esi + 8u));
 		edi = MEM32(esi + 0xCu);
 		ecx = edi >> 24;
-		MEM32(frame + 0x2Cu) = ecx;
-		f0 = (double)(int32_t)MEM32(frame + 0x2Cu);
+		local->at_24[2] = ecx;
+		f0 = (double)(int32_t)local->at_24[2];
 		if ((int32_t)ecx < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
 		edx = MEM32(esi) * 0x3Cu;
-		eax = (x87_ftol(x87_round(f0 * FLOAT_AT(frame + 0x20u))) << 24) | (edi & 0xFFFFFFu);
-		edi = MEM32(frame + 0x18u);
-		MEM32(frame) = eax;
-		UiElementSetColor(edx + edi + 0x20u, MEM32(frame));
+		eax = (x87_ftol(x87_round(f0 * x87_float(local->at_20.u))) << 24) | (edi & 0xFFFFFFu);
+		edi = local->at_14[1];
+		local->at_0.u = eax;
+		UiElementSetColor(edx + edi + 0x20u, local->at_0.u);
 		ecx = ScreenQuadListCount;
-		ebx = MEM32(frame + 0x78u);
+		ebx = local->at_78.u;
 		eax = ecx - 2u;
 		if (ebx == eax || ebx == ecx - 1u)
 		{
@@ -441,71 +473,71 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 				{
 					if (ebx == eax)
 					{
-						MEM32(frame + 0x78u) = (int32_t)(MEM32(ebp + 0x2C8u) - MEM32(ebp + 0x2C0u)) >> 1;
-						f0 = (double)(int32_t)MEM32(frame + 0x78u);
-						f1 = (double)(int32_t)MEM32(frame + 0x74u);
+						local->at_78.u = (int32_t)(MEM32(ebp + 0x2C8u) - MEM32(ebp + 0x2C0u)) >> 1;
+						f0 = (double)(int32_t)local->at_78.u;
+						f1 = (double)(int32_t)local->at_74;
 						if (!(f1 <= f0))
 							MEMF(MEM32(esi) * 0x3Cu + edi + 0x38u) = (float)x87_round(x87_round(x87_round(1.0 - x87_round(x87_round(f1 - f0) / f0)) * 0.8f) + 0.7f);
 						else
 							MEMF(MEM32(esi) * 0x3Cu + edi + 0x38u) = (float)x87_round(x87_round(x87_round(f1 / f0) * 0.8f) + 0.7f);
 						ecx = MEM32(esi) * 0x3Cu;
-						MEMF(frame) = (float)(double)(int32_t)MEM32(frame + 0x14u);
-						stack = (float)(double)(int32_t)MEM32(frame + 0x74u);
+						local->at_0.f = (float)(double)(int32_t)local->at_14[0];
+						stack = (float)(double)(int32_t)local->at_74;
 						stack_78 = ecx + edi + 0x20u;
-						QuadDrawClipped(stack_78, float_to_bits(stack), MEM32(frame), &ignored, &ecx, &ignored_2);
+						QuadDrawClipped(stack_78, float_to_bits(stack), local->at_0.u, &ignored, &ecx, &ignored_2);
 					}
 				}
 				else
 				{
 					eax = MEM32(ebp + 0x2C8u) - MEM32(ebp + 0x2C0u);
-					MEMF(frame + 0x78u) = (float)(double)(int32_t)MEM32(frame + 0x74u);
-					MEM32(frame + 0x2Cu) = eax;
-					ecx = MEM32(frame + 0x78u);
+					local->at_78.f = (float)(double)(int32_t)local->at_74;
+					local->at_24[2] = eax;
+					ecx = local->at_78.u;
 					eax = MEM32(esi) * 0x3Cu + edi + 0x20u;
-					MEMF(frame) = (float)x87_round(x87_round(FLOAT_AT(frame + 0x78u) / (double)(int32_t)MEM32(frame + 0x2Cu)) * 3.6e+02);
-					QuadDrawRotated(eax, ecx, float_to_bits((float)(double)(int32_t)MEM32(frame + 0x14u)), MEM32(frame), &ignored, &ecx);
+					local->at_0.f = (float)x87_round(x87_round(x87_float(local->at_78.u) / (double)(int32_t)local->at_24[2]) * 3.6e+02);
+					QuadDrawRotated(eax, ecx, float_to_bits((float)(double)(int32_t)local->at_14[0]), local->at_0.u, &ignored, &ecx);
 				}
 			}
 			else
 			{
 				edx = MEM32(ebp + 0x2C8u) - MEM32(ebp + 0x2C0u);
-				MEMF(frame + 0x78u) = (float)(double)(int32_t)MEM32(frame + 0x74u);
-				MEM32(frame + 0x2Cu) = edx;
-				eax = MEM32(frame + 0x78u);
+				local->at_78.f = (float)(double)(int32_t)local->at_74;
+				local->at_24[2] = edx;
+				eax = local->at_78.u;
 				edx = MEM32(esi) * 0x3Cu + edi + 0x20u;
-				MEMF(frame) = (float)x87_round(x87_round(FLOAT_AT(frame + 0x78u) / (double)(int32_t)MEM32(frame + 0x2Cu)) * -1.8e+02);
-				QuadDrawRotated(edx, eax, float_to_bits((float)(double)(int32_t)MEM32(frame + 0x14u)), MEM32(frame), &ignored, &ecx);
+				local->at_0.f = (float)x87_round(x87_round(x87_float(local->at_78.u) / (double)(int32_t)local->at_24[2]) * -1.8e+02);
+				QuadDrawRotated(edx, eax, float_to_bits((float)(double)(int32_t)local->at_14[0]), local->at_0.u, &ignored, &ecx);
 			}
 		}
 		else if (esi == ScreenQuadList_VA)
 		{
 			edx = MEM32(ebp + 0x2C8u) - MEM32(ebp + 0x2C0u);
-			MEMF(frame + 0x78u) = (float)(double)(int32_t)MEM32(frame + 0x74u);
-			MEM32(frame + 0x2Cu) = edx;
-			eax = MEM32(frame + 0x78u);
+			local->at_78.f = (float)(double)(int32_t)local->at_74;
+			local->at_24[2] = edx;
+			eax = local->at_78.u;
 			edx = MEM32(esi) * 0x3Cu + edi + 0x20u;
-			MEMF(frame) = (float)x87_round(x87_round(FLOAT_AT(frame + 0x78u) / (double)(int32_t)MEM32(frame + 0x2Cu)) * -1.8e+02);
-			QuadDrawRotated(edx, eax, float_to_bits((float)(double)(int32_t)MEM32(frame + 0x14u)), MEM32(frame), &ignored, &ecx);
+			local->at_0.f = (float)x87_round(x87_round(x87_float(local->at_78.u) / (double)(int32_t)local->at_24[2]) * -1.8e+02);
+			QuadDrawRotated(edx, eax, float_to_bits((float)(double)(int32_t)local->at_14[0]), local->at_0.u, &ignored, &ecx);
 		}
 		else
 		{
 			eax = MEM32(esi) * 0x3Cu;
-			MEMF(frame) = (float)(double)(int32_t)MEM32(frame + 0x14u);
-			stack = (float)(double)(int32_t)MEM32(frame + 0x74u);
+			local->at_0.f = (float)(double)(int32_t)local->at_14[0];
+			stack = (float)(double)(int32_t)local->at_74;
 			stack_78 = eax + edi + 0x20u;
-			QuadDrawClipped(stack_78, float_to_bits(stack), MEM32(frame), &ignored, &ecx, &ignored_2);
+			QuadDrawClipped(stack_78, float_to_bits(stack), local->at_0.u, &ignored, &ecx, &ignored_2);
 		}
 		eax = ScreenQuadListCount;
 		ebx++;
 		esi += 0x10u;
-		MEM32(frame + 0x78u) = ebx;
+		local->at_78.u = ebx;
 		if ((int32_t)eax <= (int32_t)ebx)
 			break;
-		edi = MEM32(frame + 0x18u);
+		edi = local->at_14[1];
 	}
-	MEM32(frame) = 0u;
-	RenderStateSetPair(MEM32(frame), &eax, &ecx);
-	*p_esi = MEM32(frame + 4u);
+	local->at_0.u = 0u;
+	RenderStateSetPair(local->at_0.u, &eax, &ecx);
+	*p_esi = local->at_4;
 	g_esp = g_esp + 0x7Cu;
 	*p_eax = eax;
 	*p_ecx = ecx;

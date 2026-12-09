@@ -33,17 +33,24 @@ void MusicGetPartIndex(uint32_t ecx, uint32_t *p_eax, uint32_t *p_edx, uint32_t 
 	} while ((int32_t)*p_eax < 3);
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+} MusicFileCancelAndClose_Locals;
+
 /* Cancels the object's pending I/O with xapi_CancelIo, waits for it with xapi_GetOverlappedResult and
    closes the handle at field 0xA4 with xapi_CloseHandle (or closes it directly when field 0xC4 is
    clear). */
 void MusicFileCancelAndClose(uint32_t music, uint32_t *p_eax, uint32_t *p_edx)
 {
+	MusicFileCancelAndClose_Locals *local = NULL;
 	uint32_t eax = 0, edi = 0, esi = 0, frame = 0;
 
 	g_esp = g_esp - 4u;
 	frame = g_esp;
-	MEM32(frame) = music;
-	esi = MEM32(frame);
+	local = (MusicFileCancelAndClose_Locals *)XBOX_PTR(frame);
+	local->at_0 = music;
+	esi = local->at_0;
 	eax = MEM32(esi + 0xA4u);
 	if (eax == 0xFFFFFFFFu)
 	{
@@ -176,6 +183,15 @@ uint32_t CircularBufferRead(uint32_t eax, uint32_t edx, uint32_t destination, ui
 	return edx_2;
 }
 
+typedef volatile struct
+{
+	uint8_t gap_0[4];
+	uint32_t at_4;
+	uint32_t at_8;
+	uint8_t gap_C[8];
+	uint32_t at_14;
+} SoundStreamBufferUpdate_Locals;
+
 /* Services a streaming DirectSound buffer: gets its play position with
    IDirectSoundBuffer_GetCurrentPosition and status with IDirectSoundBuffer_GetStatus, refills it from
    the file read by xapi_ReadFile (opened via xapi_CreateFileA, tracked with xapi_GetOverlappedResult and
@@ -183,6 +199,7 @@ uint32_t CircularBufferRead(uint32_t eax, uint32_t edx, uint32_t destination, ui
    IDirectSoundBuffer_SetVolume and plays it with IDirectSoundBuffer_Play. */
 uint32_t SoundStreamBufferUpdate(uint32_t edx)
 {
+	SoundStreamBufferUpdate_Locals *local = NULL;
 	uint32_t carry = 0;
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, frame = 0, volume = 0;
 	uint32_t stack = 0;
@@ -190,6 +207,7 @@ uint32_t SoundStreamBufferUpdate(uint32_t edx)
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
+	local = (SoundStreamBufferUpdate_Locals *)XBOX_PTR(frame);
 	eax = MusicStream;
 	ebx = 0u;
 	if (eax == 0u || MEM32(eax + 0x7Cu) == ebx || MEM32(eax + 0x84u) != ebx)
@@ -210,10 +228,10 @@ uint32_t SoundStreamBufferUpdate(uint32_t edx)
 		x86_call(IDirectSoundBuffer_GetCurrentPosition, 0x00129795u, 3, MEM32(eax), frame + 8u, ebx);
 		eax = g_eax;
 		edx = 0xFFF0u;
-		carry = MEM32(frame + 8u) < 0xFFF0u;
+		carry = local->at_8 < 0xFFF0u;
 		esi = MusicStream;
 		t1 = eax - eax - carry;
-		MEM32(frame + 0x14u) = 0u - t1;
+		local->at_14 = 0u - t1;
 		eax = MEM32(esi + 0xBCu);
 		if (0u == t1)
 		{
@@ -243,7 +261,7 @@ uint32_t SoundStreamBufferUpdate(uint32_t edx)
 	{
 		if (MEM32(eax + 0xC4u) == ebx)
 		{
-			if (MEM32(frame + 4u) != ebx)
+			if (local->at_4 != ebx)
 			{
 				g_esp = g_esp + 0x18u;
 				return edx;
@@ -788,34 +806,45 @@ uint32_t vcMusic_Load(uint32_t handle, uint32_t file)
 	return 1u;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[3];
+	uint8_t gap_C[24];
+	uint32_t at_24[8];
+	uint8_t gap_44[4];
+	uint32_t at_48[4];
+} vcMusic_Register_Locals;
+
 /* Registers the vcMusic class (type 0x1B, file tag mus, room for 2 objects) with its callbacks and its
    chunk reader (vcMusic_LoadChunk). */
 uint32_t vcMusic_Register(void)
 {
+	vcMusic_Register_Locals *local = NULL;
 	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
 
 	g_esp = g_esp - 0x5Cu;
 	frame = g_esp;
+	local = (vcMusic_Register_Locals *)XBOX_PTR(frame);
 	x86_rep_stos32(frame, 0u, 0x17u);
 	ecx = MEM32(VcMusicText_VA + 0x4u);
-	MEM32(frame + 0x28u) = 1u;
-	MEM32(frame + 0x30u) = 1u;
+	local->at_24[1] = 1u;
+	local->at_24[3] = 1u;
 	eax = MEM32(VcMusicText_VA);
-	MEM32(frame) = 0x1Bu;
-	MEM32(frame + 0x3Cu) = vcDefault_ReturnArg3_VA;
-	MEM32(frame + 0x54u) = vcMusic_GetSize_VA;
-	MEM32(frame + 0x34u) = vcMusic_Create_VA;
-	MEM32(frame + 0x4Cu) = vcDefault_ReturnZero_VA;
-	MEM32(frame + 0x38u) = vcMusic_Destroy_VA;
-	MEM32(frame + 0x40u) = vcMusic_Load_VA;
-	MEM32(frame + 0x50u) = vcDefault_ReturnZero_VA;
-	MEM32(frame + 4u) = eax;
-	MEM32(frame + 8u) = ecx;
-	MEM32(frame + 0x24u) = 0x73756Du;
+	local->at_0[0] = 0x1Bu;
+	local->at_24[6] = vcDefault_ReturnArg3_VA;
+	local->at_48[3] = vcMusic_GetSize_VA;
+	local->at_24[4] = vcMusic_Create_VA;
+	local->at_48[1] = vcDefault_ReturnZero_VA;
+	local->at_24[5] = vcMusic_Destroy_VA;
+	local->at_24[7] = vcMusic_Load_VA;
+	local->at_48[2] = vcDefault_ReturnZero_VA;
+	local->at_0[1] = eax;
+	local->at_0[2] = ecx;
+	local->at_24[0] = 0x73756Du;
 	eax = gcComponent_GetSize();
 	edx = frame;
-	MEM32(frame + 0x2Cu) = eax;
-	MEM32(frame + 0x48u) = vcMusic_LoadChunk_VA;
+	local->at_24[2] = eax;
+	local->at_48[0] = vcMusic_LoadChunk_VA;
 	vcRegisterClass(edx, 2u);
 	g_esp = g_esp + 0x5Cu;
 	DoNothing();

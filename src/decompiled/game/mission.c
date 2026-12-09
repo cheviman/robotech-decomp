@@ -465,18 +465,28 @@ void MissionMessageShow(uint32_t text, uint32_t show_time, uint32_t urgent, uint
 	MissionMessageSoundPending = 1u;
 }
 
+typedef volatile struct
+{
+	uint8_t gap_0[20];
+	uint32_t at_14;
+	uint8_t gap_18[8];
+	uint32_t at_20;
+} MissionMessageQueueUpdate_Locals;
+
 /* Run each frame (GameUpdate): starts the sound of a message once its stream is read; and when the
    player's HUD has no message up, takes the queued message with the earlier time (the ones marked urgent
    first), shows it in the player's HUD (HUDScreenShowMessageBox, its portrait with
    HUDScreenShowMessagePortrait), plays its sound, and frees its record and its portrait. */
 void MissionMessageQueueUpdate(uint32_t *p_eax, uint32_t *p_ecx)
 {
+	MissionMessageQueueUpdate_Locals *local = NULL;
 	uint32_t zero = 0;
 	uint32_t eax = 0, ebp = 0, ebx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_handle = 0, right = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
+	local = (MissionMessageQueueUpdate_Locals *)XBOX_PTR(frame);
 	eax = MissionMessageSoundPending;
 	ebx = 0u;
 	ebp = 0xFFFFFFFFu;
@@ -528,13 +538,13 @@ void MissionMessageQueueUpdate(uint32_t *p_eax, uint32_t *p_ecx)
 	ChatterLineStop(eax, edx);
 	x86_rep_stos32(frame, 0u, 9u);
 	right = vcScreenSafeWidth;
-	MEM32(frame + 0x14u) = 5u;
+	local->at_14 = 5u;
 	vcRectSet(frame, ebx, ebx, right, 0x64u);
 	vcRectInflate(frame, 0xFFFFFFF1u, ebx);
 	vcRectOffset(frame, ebx, 0x14u);
 	ebp = ebp * 0x118u;
 	eax = Players(0);
-	MEM32(frame + 0x20u) = MEM32(ebp + MissionMessage_show_time_VA(MissionMessages_VA));
+	local->at_20 = MEM32(ebp + MissionMessage_show_time_VA(MissionMessages_VA));
 	if (eax == ebx)
 	{
 		*p_ecx = MEM32(ebp + MissionMessage_portrait_VA(MissionMessages_VA));
@@ -779,25 +789,32 @@ void MissionEndTimerUpdate(uint32_t view, uint32_t *p_eax, uint32_t *p_edx)
 	GameSetPaused(1u, PlayerPorts(0), 1u, p_eax, p_edx);
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+} MissionEndStart_Locals;
+
 /* Begins the end of a mission once: resets the players' views, sends each player's object message 1000,
    refreshes the mission flags (MissionStatusFlagsRefresh), starts the countdown (MissionEndTimerStart)
    and pauses the mission's objects (family 7). Called by the complete objective action, by
    GameSessionCheckEnd when the match is over and when a demo ends. */
 void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax, uint32_t *p_ecx)
 {
+	MissionEndStart_Locals *local = NULL;
 	uint32_t eax = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_handle = 0, player_handle_2 = 0;
 	uint32_t saved_delay_ms = 0, saved_check_failure = 0;
 
 	g_esp = g_esp - 4u;
 	frame = g_esp;
+	local = (MissionEndStart_Locals *)XBOX_PTR(frame);
 	saved_check_failure = check_failure;
 	saved_delay_ms = delay_ms;
-	MEM32(frame) = *p_ecx;
+	local->at_0 = *p_ecx;
 	eax = MissionEnding;
 	if (eax != 0u)
 	{
 		MissionEndUnused = 0u;
-		*p_ecx = MEM32(frame);
+		*p_ecx = local->at_0;
 		g_esp = g_esp + 4u;
 		*p_eax = eax;
 		return;
@@ -809,7 +826,7 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 		player = GameObjectLastObject;
 	PlayerViewResetFromSniper(player, &ignored_3, &ignored_2);
 	player_handle_2 = Players(0);
-	MEM32(frame) = 0u;
+	local->at_0 = 0u;
 	if (player_handle_2 == 0u)
 		eax = 0u;
 	else if (player_handle_2 != GameObjectLastHandle)
@@ -828,7 +845,7 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 		MissionEndTimerStart(saved_check_failure, saved_delay_ms);
 		GameObjectPauseFamily(7u, 1u, &eax, &ignored_2);
 		MissionEndUnused = 0u;
-		*p_ecx = MEM32(frame);
+		*p_ecx = local->at_0;
 		g_esp = g_esp + 4u;
 		*p_eax = eax;
 		return;
@@ -854,7 +871,7 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 	MissionEndTimerStart(saved_check_failure, saved_delay_ms);
 	GameObjectPauseFamily(7u, 1u, &eax, &ignored_2);
 	MissionEndUnused = 0u;
-	*p_ecx = MEM32(frame);
+	*p_ecx = local->at_0;
 	g_esp = g_esp + 4u;
 	*p_eax = eax;
 }
@@ -1054,16 +1071,24 @@ void ObjectiveSetTargetPosition(uint32_t objective_index, uint32_t target_positi
 	ObjectiveTargetObject = target_id;
 }
 
+typedef volatile struct
+{
+	uint8_t gap_0[36];
+	uint32_t at_24[3];
+} ObjectiveGetTargetPosition_Locals;
+
 /* Fills the output vector at p_ebx with the current objective's position from 0x1E6808, then, when the
    target at 0x1E6814 resolves through GameObjectFromHandle (or PlayerStandInEntityNodeGetObject and
    GameObjectSendMessage 0xF003), copies that object's position instead, and returns the objective id
    from 0x1E6804 through *p_eax. */
 uint32_t ObjectiveGetTargetPosition(uint32_t position, uint32_t target_handle)
 {
+	ObjectiveGetTargetPosition_Locals *local = NULL;
 	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, node = 0, node_handle = 0, position_2 = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
+	local = (ObjectiveGetTargetPosition_Locals *)XBOX_PTR(frame);
 	position_2 = position;
 	MEMF(position_2) = (float)(double)ObjectiveTargetPosition(0);
 	MEM32(position_2 + 4u) = ObjectiveTargetPosition_BITS(1);
@@ -1137,9 +1162,9 @@ uint32_t ObjectiveGetTargetPosition(uint32_t position, uint32_t target_handle)
 		g_esp = g_esp + 0x30u;
 		return ObjectiveTargetOn;
 	}
-	ecx = MEM32(frame + 0x28u);
-	edx = MEM32(frame + 0x2Cu);
-	MEM32(position_2) = MEM32(frame + 0x24u);
+	ecx = local->at_24[1];
+	edx = local->at_24[2];
+	MEM32(position_2) = local->at_24[0];
 	eax = ObjectiveTargetOn;
 	MEM32(position_2 + 4u) = ecx;
 	MEM32(position_2 + 8u) = edx;
@@ -1520,11 +1545,17 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 	}
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+} MissionSelectMenuUpdate_Locals;
+
 /* Handles mission-select input: confirms with vcPad_pressed_a/vcPad_pressed_start through LevelIsOpen
    and LevelSetCurrent, cancels on b/back, moves with the d-pad, toggles MissionMenuItemToggleSelected on
    x, and updates level visibility and selection. */
 void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 {
+	MissionSelectMenuUpdate_Locals *local = NULL;
 	bool L_0A2A9D = false, L_0A2B94 = false, L_0A2C25 = false;
 	uint32_t zero = 0;
 	uint32_t chapter_switch = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level_select_screen = 0, own_handle_2 = 0, port = 0, port_2 = 0;
@@ -1533,12 +1564,13 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 
 	g_esp = g_esp - 4u;
 	frame = g_esp;
+	local = (MissionSelectMenuUpdate_Locals *)XBOX_PTR(frame);
 	saved_own_handle = own_handle;
 	saved_arg3 = arg3;
 	own_handle_2 = own_handle;
 	level_select_screen = eax;
 	edi = arg3;
-	MEM32(frame) = Screen_port(level_select_screen);
+	local->at_0 = Screen_port(level_select_screen);
 	DoNothing();
 	if ((uint32_t)LevelSelectScreen_chapter(level_select_screen) == 7u)
 		PadCountOpenPorts();
@@ -1614,7 +1646,7 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 							g_esp = g_esp + 4u;
 							return;
 						}
-						eax_2 = MEM32(frame);
+						eax_2 = local->at_0;
 						LevelSelectScreen_confirmed(level_select_screen) = edi;
 						Screen_start_port(level_select_screen) = eax_2;
 						MenuPlayer1PadWatched = edi;
@@ -2114,15 +2146,22 @@ void MissionLogReadPad(void)
 		GameObjectSendMessage(0x32CBu, mission_log_screen_handle, mission_log_screen_handle, 0u, 0u, 0u, &ignored, &ignored_2, &ignored_3);
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[7];
+} MissionMenuScrollBarCreate_Locals;
+
 /* Initializes a screen element with ScreenInitialize, sets scrollbar flags, creates a GameObject with
    GameObjectCreate, sets its size with TextLabelElementSetSize, and inserts it into a list with
    ScreenAddElement. */
 void MissionMenuScrollBarCreate(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t screen_handle)
 {
+	MissionMenuScrollBarCreate_Locals *local = NULL;
 	uint32_t eax_2 = 0, ecx = 0, edi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, screen_handle_2 = 0;
 
 	g_esp = g_esp - 0x1Cu;
 	frame = g_esp;
+	local = (MissionMenuScrollBarCreate_Locals *)XBOX_PTR(frame);
 	screen_handle_2 = screen_handle;
 	ScreenInitialize(edx, screen_handle_2, eax);
 	x86_rep_stos32(frame, 0u, 7u);
@@ -2136,18 +2175,18 @@ void MissionMenuScrollBarCreate(uint32_t eax, uint32_t edx, uint32_t esi, uint32
 	ChapterSwitchScreen_buttons_shown(esi) = 1u;
 	ChapterSwitchScreen_left_arrow(esi) = 1u;
 	ChapterSwitchScreen_right_arrow(esi) = 1u;
-	MEM32(frame + 0x18u) = 1u;
-	MEM32(frame + 0x10u) = 0u;
-	MEM32(frame + 0x14u) = screen_handle_2;
+	local->at_0[6] = 1u;
+	local->at_0[4] = 0u;
+	local->at_0[5] = screen_handle_2;
 	vcRectCopy(edi, esi);
 	vcRectCopy(frame, edi);
-	ecx = MEM32(frame + 4u);
-	eax_2 = MEM32(frame + 8u);
-	edi = MEM32(frame + 0xCu);
-	MEM32(frame) = MEM32(frame) + 0x3Bu;
-	MEM32(frame + 4u) = ecx + 2u;
-	MEM32(frame + 8u) = eax_2 - 0x83u;
-	MEM32(frame + 0xCu) = edi + 0x10u;
+	ecx = local->at_0[1];
+	eax_2 = local->at_0[2];
+	edi = local->at_0[3];
+	local->at_0[0] = local->at_0[0] + 0x3Bu;
+	local->at_0[1] = ecx + 2u;
+	local->at_0[2] = eax_2 - 0x83u;
+	local->at_0[3] = edi + 0x10u;
 	GameObjectCreate(0xCu, 1u, frame, 0x1Cu, &eax_2, &ignored_3, &ignored_2);
 	ChapterSwitchScreen_scroll_label(esi) = eax_2;
 	if (eax_2 != 0u)

@@ -104,6 +104,14 @@ void vcSkySceneCreateDomeVertexBuffer(uint32_t edx, uint32_t scene)
 	vcSkySceneFillDomeVertexBuffer(eax);
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+	union { uint32_t u; float f; } at_4;
+	uint32_t at_8;
+	uint32_t at_C[3];
+} vcSkySceneDraw_Locals;
+
 /* Draws a node's geometry: resolves the object from vcObjectCacheHandle, builds its world transform from
    rotation or identity via Matrix3x3Identity/MatrixSetEulerAngles and
    Matrix4x4FromRotationAndTranslation, sets vertex shader 0x142 and stream source, calls
@@ -111,6 +119,7 @@ void vcSkySceneCreateDomeVertexBuffer(uint32_t edx, uint32_t scene)
    draws 5 vertices with D3DDevice_DrawVertices. */
 void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 {
+	vcSkySceneDraw_Locals *local = NULL;
 	uint32_t camera_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	uint32_t stack_AC = 0, stack_B8 = 0;
 	float stack = 0, stack_B0 = 0, stack_B4 = 0;
@@ -118,6 +127,7 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 
 	g_esp = g_esp - 0x94u;
 	frame = g_esp;
+	local = (vcSkySceneDraw_Locals *)XBOX_PTR(frame);
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
 	{
@@ -139,17 +149,17 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 	ecx = Camera_position_BITS(camera_2)[1];
 	ebx = 1u;
 	edi = MEM32(esi + 0xCu) & 1u;
-	MEM32(frame + 0x14u) = Camera_time(camera_2) - 0x3E8u;
+	local->at_C[2] = Camera_time(camera_2) - 0x3E8u;
 	edx = Camera_position_BITS(camera_2)[2];
-	MEM32(frame + 0x10u) = 0u;
-	MEM32(frame) = eax;
-	MEM32(frame + 4u) = ecx;
-	MEM32(frame + 8u) = edx;
+	local->at_C[1] = 0u;
+	local->at_0 = eax;
+	local->at_4.u = ecx;
+	local->at_8 = edx;
 	if (edi == 0u)
 		Matrix3x3Identity(frame + 0x30u, &ignored, &ignored_2);
 	else
 	{
-		MEMF(frame + 4u) = (float)x87_round(FLOAT_AT(frame + 4u) + 6.4f);
+		local->at_4.f = (float)x87_round(x87_float(local->at_4.u) + 6.4f);
 		MatrixSetEulerAngles(frame + 0x30u, 0u, 0u, 0x43340000u);
 	}
 	Matrix4x4FromRotationAndTranslation(frame + 0x54u, frame + 0x30u, frame);
@@ -168,24 +178,24 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 			ebx = eax;
 			if (ebx != 0u)
 			{
-				f0 = x87_round(FLOAT_AT(frame + 8u) * stack);
+				f0 = x87_round(x87_float(local->at_8) * stack);
 				if (edi != 0u)
 				{
 					stack_AC = float_to_bits(stack);
 					stack_B0 = (float)f0;
-					stack_B4 = (float)x87_round(1.0 - x87_round(FLOAT_AT(frame) * stack));
+					stack_B4 = (float)x87_round(1.0 - x87_round(x87_float(local->at_0) * stack));
 					stack_B8 = ebx + 0x70u;
 				}
 				else
 				{
 					stack_AC = float_to_bits(stack);
 					stack_B0 = (float)f0;
-					stack_B4 = (float)x87_round(FLOAT_AT(frame) * stack);
+					stack_B4 = (float)x87_round(x87_float(local->at_0) * stack);
 					stack_B8 = ebx + 0x70u;
 				}
 				Vector3Set(stack_B8, float_to_bits(stack_B4), float_to_bits(stack_B0), stack_AC);
 				MEM32(ebx + 0x60u) = MEM32(ebx + 0x60u) | 0x6000000u;
-				MEM32(frame + 0xCu) = MEM32(esi);
+				local->at_C[0] = MEM32(esi);
 				RenderMaterialBind(frame + 0xCu, camera_2, &ignored, &ignored_3);
 			}
 			ebx = 1u;
@@ -196,24 +206,24 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 		ebx = vcObjectCacheData;
 		if (ebx != 0u)
 		{
-			f0 = x87_round(FLOAT_AT(frame + 8u) * stack);
+			f0 = x87_round(x87_float(local->at_8) * stack);
 			if (edi != 0u)
 			{
 				stack_AC = float_to_bits(stack);
 				stack_B0 = (float)f0;
-				stack_B4 = (float)x87_round(1.0 - x87_round(FLOAT_AT(frame) * stack));
+				stack_B4 = (float)x87_round(1.0 - x87_round(x87_float(local->at_0) * stack));
 				stack_B8 = ebx + 0x70u;
 			}
 			else
 			{
 				stack_AC = float_to_bits(stack);
 				stack_B0 = (float)f0;
-				stack_B4 = (float)x87_round(FLOAT_AT(frame) * stack);
+				stack_B4 = (float)x87_round(x87_float(local->at_0) * stack);
 				stack_B8 = ebx + 0x70u;
 			}
 			Vector3Set(stack_B8, float_to_bits(stack_B4), float_to_bits(stack_B0), stack_AC);
 			MEM32(ebx + 0x60u) = MEM32(ebx + 0x60u) | 0x6000000u;
-			MEM32(frame + 0xCu) = MEM32(esi);
+			local->at_C[0] = MEM32(esi);
 			RenderMaterialBind(frame + 0xCu, camera_2, &ignored, &ignored_3);
 		}
 		ebx = 1u;
@@ -425,26 +435,36 @@ void vcSkySceneSetFollow(uint32_t handle, uint32_t follow)
 	vcObjectMarkChanged(handle_2);
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+	uint8_t gap_4[4];
+	uint32_t at_8[2];
+	uint32_t at_10[5];
+} vcSkyScene_Load_Locals;
+
 /* The vcSkyScene class load: loads the sky's object (none in a version 0 file), reads its scale, its
    follow (from version 1, 1.0 before) and its flags (from version 2), and sets them (ObjectSetReference,
    vcSkySceneSetScale, vcSkySceneSetFollow). Hands back 1. */
 uint32_t vcSkyScene_Load(uint32_t ecx, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
+	vcSkyScene_Load_Locals *local = NULL;
 	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, frame = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
-	MEM32(frame + 8u) = arg0;
-	MEM32(frame + 0xCu) = arg1;
-	MEM32(frame + 0x10u) = arg2;
-	MEM32(frame + 0x14u) = arg3;
-	MEM32(frame + 0x18u) = arg4;
-	MEM32(frame + 0x1Cu) = arg5;
-	MEM32(frame + 0x20u) = arg6;
-	MEM32(frame) = ecx;
-	ebx = MEM32(frame + 0x10u);
-	esi = MEM32(frame + 0xCu);
-	MEM32(frame) = 0x3F800000u;
+	local = (vcSkyScene_Load_Locals *)XBOX_PTR(frame);
+	local->at_8[0] = arg0;
+	local->at_8[1] = arg1;
+	local->at_10[0] = arg2;
+	local->at_10[1] = arg3;
+	local->at_10[2] = arg4;
+	local->at_10[3] = arg5;
+	local->at_10[4] = arg6;
+	local->at_0 = ecx;
+	ebx = local->at_10[0];
+	esi = local->at_8[1];
+	local->at_0 = 0x3F800000u;
 	eax = vcObjectLoad(esi);
 	if (ebx != 0u)
 		edi = eax;
@@ -456,14 +476,14 @@ uint32_t vcSkyScene_Load(uint32_t ecx, uint32_t arg0, uint32_t arg1, uint32_t ar
 	vcFileReadU32(esi, frame + 0x10u);
 	if (ebx != 0u)
 		vcFileReadU32(esi, frame);
-	eax = MEM32(frame + 0x14u) + 0xCu;
+	eax = local->at_10[1] + 0xCu;
 	MEM32(eax) = 0u;
 	if (ebx >= 2u)
 		vcFileReadU32(esi, eax);
-	esi = MEM32(frame + 8u);
+	esi = local->at_8[0];
 	ObjectSetReference(esi, edi);
-	vcSkySceneSetScale(esi, MEM32(frame + 0x10u));
-	vcSkySceneSetFollow(esi, MEM32(frame));
+	vcSkySceneSetScale(esi, local->at_10[0]);
+	vcSkySceneSetFollow(esi, local->at_0);
 	vcObjectRelease(edi);
 	g_esp = g_esp + 0x24u;
 	return 1u;

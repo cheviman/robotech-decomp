@@ -99,10 +99,17 @@ uint32_t vcWater_GetSize(uint32_t water, uint32_t what)
 	return eax;
 }
 
+typedef volatile struct
+{
+	uint8_t gap_0[36];
+	float at_24;
+} WaterQueueDraw_Locals;
+
 /* The vcWater's draw callback: culls the water against the view and queues WaterDraw for it with its
    place and material. */
 uint32_t WaterQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 {
+	WaterQueueDraw_Locals *local = NULL;
 	uint32_t zero = 0;
 	uint32_t camera_2 = 0, draw_record = 0, draw_record_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0;
 	uint32_t stack_7C = 0, stack = 0;
@@ -110,6 +117,7 @@ uint32_t WaterQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 
 	g_esp = g_esp - 0x78u;
 	frame = g_esp;
+	local = (WaterQueueDraw_Locals *)XBOX_PTR(frame);
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
 	{
@@ -172,7 +180,7 @@ uint32_t WaterQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 	MEM32(draw_record + 0x48u) = 0u;
 	DrawRecord_sort_order(draw_record) = MEM32(ebx + 0x40u);
 	f0 = Vector3Dot(frame + 0x18u, frame);
-	DrawRecord_depth(draw_record) = (float)x87_round(f0 - FLOAT_AT(frame + 0x24u));
+	DrawRecord_depth(draw_record) = (float)x87_round(f0 - (double)local->at_24);
 	Matrix4x4_xx_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(edi);
 	Matrix4x4_xy_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(edi + 0xCu);
 	Matrix4x4_xz_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(edi + 0x18u);
@@ -648,38 +656,58 @@ uint32_t vcWater_Copy(uint32_t handle, uint32_t source)
 	return ebx;
 }
 
+typedef volatile struct
+{
+	uint8_t gap_0[8];
+	uint32_t at_8[3];
+	uint8_t gap_14[8];
+	uint32_t at_1C[2];
+	uint8_t gap_24[4];
+	uint32_t at_28[3];
+	uint8_t gap_34[24];
+	uint32_t at_4C[2];
+	uint8_t gap_54[4];
+	uint32_t at_58[6];
+	uint8_t gap_70[4];
+	uint32_t at_74;
+	uint8_t gap_78[4];
+	uint32_t at_7C;
+} vcWater_Register_Locals;
+
 /* Registers the vcWater class (class 0x13) with its callbacks and the scene functions of its type (a box
    test, a sphere trace). */
 uint32_t vcWater_Register(void)
 {
+	vcWater_Register_Locals *local = NULL;
 	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
+	local = (vcWater_Register_Locals *)XBOX_PTR(frame);
 	x86_rep_stos32(frame + 0x28u, 0u, 0x17u);
 	eax = MEM32(VcWaterText_VA);
 	ecx = MEM32(VcWaterText_VA + 0x4u);
 	edx = frame + 0x28u;
-	MEM32(frame + 0x58u) = 4u;
-	MEM32(frame + 0x64u) = MultiSubObjectCollectChanged_VA;
-	MEM32(frame + 0x7Cu) = vcWater_GetSize_VA;
-	MEM32(frame + 0x5Cu) = vcWater_Create_VA;
-	MEM32(frame + 0x74u) = vcWater_Copy_VA;
-	MEM32(frame + 0x60u) = vcWater_Destroy_VA;
-	MEM32(frame + 0x68u) = vcWater_Load_VA;
-	MEM32(frame + 0x6Cu) = vcWater_Reload_VA;
-	MEM32(frame + 0x28u) = 0x13u;
-	MEM32(frame + 0x2Cu) = eax;
-	MEM32(frame + 0x30u) = ecx;
-	MEM32(frame + 0x4Cu) = 0x746177u;
-	MEM32(frame + 0x50u) = 6u;
+	local->at_58[0] = 4u;
+	local->at_58[3] = MultiSubObjectCollectChanged_VA;
+	local->at_7C = vcWater_GetSize_VA;
+	local->at_58[1] = vcWater_Create_VA;
+	local->at_74 = vcWater_Copy_VA;
+	local->at_58[2] = vcWater_Destroy_VA;
+	local->at_58[4] = vcWater_Load_VA;
+	local->at_58[5] = vcWater_Reload_VA;
+	local->at_28[0] = 0x13u;
+	local->at_28[1] = eax;
+	local->at_28[2] = ecx;
+	local->at_4C[0] = 0x746177u;
+	local->at_4C[1] = 6u;
 	vcRegisterClass(edx, 0x40u);
 	x86_rep_stos32(frame, 0u, 0xAu);
-	MEM32(frame + 0x10u) = 0u;
-	MEM32(frame + 0x20u) = ObjectCacheGetData_VA;
-	MEM32(frame + 8u) = WaterQueueDraw_VA;
-	MEM32(frame + 0xCu) = vcVolumeObjectSweepHit_VA;
-	MEM32(frame + 0x1Cu) = vcVolumeObjectRayIntersect_VA;
+	local->at_8[2] = 0u;
+	local->at_1C[1] = ObjectCacheGetData_VA;
+	local->at_8[0] = WaterQueueDraw_VA;
+	local->at_8[1] = vcVolumeObjectSweepHit_VA;
+	local->at_1C[0] = vcVolumeObjectRayIntersect_VA;
 	vcSceneObjectRegisterType(0x13u, frame);
 	g_esp = g_esp + 0x84u;
 	return edx;
@@ -854,16 +882,28 @@ void WaterComputeSlopeNormals(uint32_t amplitude)
 	} while ((int32_t)edi < GridSlopeKeyCount);
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[10];
+	uint32_t at_28[3];
+	float at_34;
+	uint32_t at_38[7];
+	float at_54;
+	uint32_t at_58[4];
+} WaterBuildMesh_Locals;
+
 /* Builds the water's vertex_buffer, a strip for each row of the grid (WaterBuildGridVertices), each
    vertex told which slope shape it has (WaterSlopeKeyFindOrAdd) so that the draw can give it its normal. */
 void WaterBuildMesh(uint32_t water)
 {
+	WaterBuildMesh_Locals *local = NULL;
 	uint32_t columns = 0, columns_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, vc_water = 0, vc_water_3 = 0;
 	uint32_t saved_water = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0x68u;
 	frame = g_esp;
+	local = (WaterBuildMesh_Locals *)XBOX_PTR(frame);
 	saved_water = water;
 	eax = ColorGetPackedVertexColor();
 	ColorAveragePacked(0xFFFFFFu, eax, &ignored, &ignored_2, &edx);
@@ -874,21 +914,21 @@ void WaterBuildMesh(uint32_t water)
 	eax = g_eax;
 	edx = g_edx;
 	edi = eax;
-	MEM32(frame) = edi;
+	local->at_0[0] = edi;
 	g_edx = edx;
 	x86_call(crt_calloc, 0x00142295u, 2, esi, 8u);
 	eax = g_eax;
 	ebx = eax;
-	MEM32(frame + 0x14u) = ebx;
+	local->at_0[5] = ebx;
 	WaterBuildGridVertices(eax, vc_water_3, edi);
 	esi = ((vcWater_columns(vc_water_3) + 1u) * (vcWater_rows(vc_water_3) + 1u)) << 1;
 	edx = esi * 4u;
-	MEM32(frame + 0x18u) = esi;
+	local->at_0[6] = esi;
 	g_edx = edx;
 	x86_call(crt_malloc, 0x001422C7u, 1, edx);
 	eax = g_eax;
 	vc_water = eax;
-	MEM32(frame + 4u) = vc_water;
+	local->at_0[1] = vc_water;
 	Vector4_x_BITS(GridSlopeNormals(0)) = 0u;
 	Vector4_y_BITS(GridSlopeNormals(0)) = 0x3F800000u;
 	Vector4_z_BITS(GridSlopeNormals(0)) = 0u;
@@ -905,110 +945,117 @@ void WaterBuildMesh(uint32_t water)
 			if (columns_2 > 1u)
 			{
 				ebx = vc_water + eax * 4u + 4u;
-				MEM32(frame + 8u) = MEM32(frame) + eax * 3u * 4u + 0x10u;
+				local->at_0[2] = local->at_0[0] + eax * 3u * 4u + 0x10u;
 				do
 				{
-					if (FLOAT_AT(MEM32(frame + 8u)) == 0.0f)
+					if (FLOAT_AT(local->at_0[2]) == 0.0f)
 					{
 						eax = edi - 1u;
-						WaterSlopeKeyFindOrAdd(vc_water_3, MEM32(frame), eax, esi, eax + 2u, esi, edi, esi - 1u, edi, esi + 1u, &eax, &edi);
+						WaterSlopeKeyFindOrAdd(vc_water_3, local->at_0[0], eax, esi, eax + 2u, esi, edi, esi - 1u, edi, esi + 1u, &eax, &edi);
 						MEM32(ebx) = eax;
 					}
 					columns = vcWater_columns(vc_water_3);
 					ebx += 4u;
-					MEM32(frame + 8u) = MEM32(frame + 8u) + 0xCu;
+					local->at_0[2] = local->at_0[2] + 0xCu;
 					edi++;
 				} while (edi < columns);
-				ebx = MEM32(frame + 0x14u);
-				vc_water = MEM32(frame + 4u);
+				ebx = local->at_0[5];
+				vc_water = local->at_0[1];
 			}
 			esi++;
 		} while (esi < (uint32_t)vcWater_rows(vc_water_3));
 	}
-	VertexBufferCreate(MEM32(frame + 0x18u), 0x20u, &eax, &ignored_2, &vc_water);
+	VertexBufferCreate(local->at_0[6], 0x20u, &eax, &ignored_2, &vc_water);
 	vcWater_vertex_buffer(vc_water_3) = eax;
 	g_edx = vc_water;
 	x86_call(D3DVertexBuffer_Lock2, 0x001423CBu, 2, eax, 0u);
 	eax = g_eax;
 	vc_water = g_edx;
-	MEM32(frame + 8u) = eax;
+	local->at_0[2] = eax;
 	esi = 0u;
 	if ((uint32_t)vcWater_rows(vc_water_3) != 0u)
 	{
 		ecx = vcWater_columns(vc_water_3);
-		MEM32(frame + 0x20u) = 0x40u;
-		MEM32(frame + 0x1Cu) = frame + 0x28u;
+		local->at_0[8] = 0x40u;
+		local->at_0[7] = frame + 0x28u;
 		do
 		{
 			edx = ecx + 1u;
 			eax = edx * esi;
 			ecx = esi + 1u;
-			MEM32(frame + 0x24u) = ecx;
+			local->at_0[9] = ecx;
 			ecx = ecx * edx;
-			MEM32(frame + 0x10u) = MEM32(frame + 4u) + ecx * 4u;
+			local->at_0[4] = local->at_0[1] + ecx * 4u;
 			ebp = ebx + ecx * 8u;
-			MEM32(frame + 0xCu) = MEM32(frame + 4u) + eax * 4u;
+			local->at_0[3] = local->at_0[1] + eax * 4u;
 			ebx += eax * 8u;
 			edx = ecx * 3u;
-			ecx = MEM32(frame);
-			MEM32(frame + 0x18u) = 0u;
+			ecx = local->at_0[0];
+			local->at_0[6] = 0u;
 			edx = ecx + edx * 4u + 8u;
 			eax = ecx + eax * 3u * 4u + 8u;
 			do
 			{
-				MEM32(frame + 0x28u) = MEM32(eax - 8u);
-				MEM32(frame + 0x2Cu) = MEM32(eax - 4u);
-				MEM32(frame + 0x30u) = MEM32(eax);
-				f0 = (double)(int32_t)MEM32(MEM32(frame + 0xCu));
-				MEM32(frame + 0x38u) = 0u;
-				MEM32(frame + 0x3Cu) = 0u;
-				MEMF(frame + 0x34u) = (float)f0;
-				MEM32(frame + 0x40u) = MEM32(ebx);
-				MEM32(frame + 0x44u) = MEM32(ebx + 4u);
-				MEM32(frame + 0x48u) = MEM32(edx - 8u);
-				MEM32(frame + 0x4Cu) = MEM32(edx - 4u);
-				MEM32(frame + 0x50u) = MEM32(edx);
-				f0 = (double)(int32_t)MEM32(MEM32(frame + 0x10u));
-				MEM32(frame + 0x58u) = 0u;
-				MEM32(frame + 0x5Cu) = 0u;
-				MEMF(frame + 0x54u) = (float)f0;
-				MEM32(frame + 0x60u) = MEM32(ebp);
-				MEM32(frame + 0x64u) = MEM32(ebp + 4u);
-				x86_rep_movs32(MEM32(frame + 8u), MEM32(frame + 0x1Cu), MEM32(frame + 0x20u) >> 2);
-				esi = MEM32(frame + 8u) + 0x40u;
-				MEM32(frame + 0xCu) = MEM32(frame + 0xCu) + 4u;
-				edi = MEM32(frame + 0x10u);
+				local->at_28[0] = MEM32(eax - 8u);
+				local->at_28[1] = MEM32(eax - 4u);
+				local->at_28[2] = MEM32(eax);
+				f0 = (double)(int32_t)MEM32(local->at_0[3]);
+				local->at_38[0] = 0u;
+				local->at_38[1] = 0u;
+				local->at_34 = (float)f0;
+				local->at_38[2] = MEM32(ebx);
+				local->at_38[3] = MEM32(ebx + 4u);
+				local->at_38[4] = MEM32(edx - 8u);
+				local->at_38[5] = MEM32(edx - 4u);
+				local->at_38[6] = MEM32(edx);
+				f0 = (double)(int32_t)MEM32(local->at_0[4]);
+				local->at_58[0] = 0u;
+				local->at_58[1] = 0u;
+				local->at_54 = (float)f0;
+				local->at_58[2] = MEM32(ebp);
+				local->at_58[3] = MEM32(ebp + 4u);
+				x86_rep_movs32(local->at_0[2], local->at_0[7], local->at_0[8] >> 2);
+				esi = local->at_0[2] + 0x40u;
+				local->at_0[3] = local->at_0[3] + 4u;
+				edi = local->at_0[4];
 				ecx = MEM32(saved_water + 0xE0u);
-				MEM32(frame + 8u) = esi;
-				esi = MEM32(frame + 0x18u) + 1u;
+				local->at_0[2] = esi;
+				esi = local->at_0[6] + 1u;
 				eax += 0xCu;
 				edx += 0xCu;
 				ebx += 8u;
 				ebp += 8u;
-				MEM32(frame + 0x18u) = esi;
-				MEM32(frame + 0x10u) = edi + 4u;
+				local->at_0[6] = esi;
+				local->at_0[4] = edi + 4u;
 			} while (esi <= ecx);
 			vc_water = saved_water;
-			esi = MEM32(frame + 0x24u);
-			ebx = MEM32(frame + 0x14u);
+			esi = local->at_0[9];
+			ebx = local->at_0[5];
 		} while (esi < (uint32_t)vcWater_rows(vc_water));
 	}
 	g_edx = vc_water;
-	x86_call(crt_free, 0x00142535u, 1, MEM32(frame));
+	x86_call(crt_free, 0x00142535u, 1, local->at_0[0]);
 	vc_water = g_edx;
 	g_edx = vc_water;
 	x86_call(crt_free, 0x0014253Bu, 1, ebx);
 	vc_water = g_edx;
 	g_edx = vc_water;
-	x86_call(crt_free, 0x00142545u, 1, MEM32(frame + 4u));
+	x86_call(crt_free, 0x00142545u, 1, local->at_0[1]);
 	g_esp = g_esp + 0x68u;
 }
+
+typedef volatile struct
+{
+	union { uint32_t u; float f; } at_0[4];
+	float at_10[2];
+} WaterDraw_Locals;
 
 /* Draws a water: loads this frame's wave (a sine of the time with a 4 second period, wave_height high)
    and its slope normals (WaterComputeSlopeNormals) into the vertex shader, binds its material and the
    second_material over it when on, and draws a strip per row. */
 uint32_t WaterDraw(uint32_t camera, uint32_t item)
 {
+	WaterDraw_Locals *local = NULL;
 	uint32_t camera_3 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item_2 = 0;
 	uint32_t saved_item = 0, saved_camera = 0;
 	float stack_9C = 0;
@@ -1017,6 +1064,7 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 
 	g_esp = g_esp - 0x98u;
 	frame = g_esp;
+	local = (WaterDraw_Locals *)XBOX_PTR(frame);
 	saved_camera = camera;
 	saved_item = item;
 	item_2 = item;
@@ -1047,12 +1095,12 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 		f0 = x87_round(f0 + 4.2949673e+09f);
 	f0 = x87_round(FLOAT_AT(edi + 0xE8u) / f0);
 	ecx = MEM32(edi + 0xE4u);
-	MEMF(frame + 0x14u) = (float)x87_round(f0 + f0);
+	local->at_10[1] = (float)x87_round(f0 + f0);
 	f0 = (double)(int32_t)MEM32(edi + 0xE4u);
 	if ((int32_t)ecx < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
 	f0 = x87_round(FLOAT_AT(edi + 0xECu) / f0);
-	MEMF(frame + 0x10u) = (float)x87_round(f0 + f0);
+	local->at_10[0] = (float)x87_round(f0 + f0);
 	stack_9C = (float)x87_round(x87_sin(x87_round(stack_9C * 1.5707964f)) * FLOAT_AT(edi + 0xF0u));
 	WaterComputeSlopeNormals(float_to_bits(stack_9C));
 	VertexShaderSelectSlot(ignored_2, 2u);
@@ -1065,10 +1113,10 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 	g_ecx = 0x6Cu;
 	g_edx = frame + 0x58u;
 	x86_call(D3DDevice_SetVertexShaderConstant4, 0x0014269Fu, 0);
-	MEM32(frame + 4u) = float_to_bits(stack_9C);
-	MEM32(frame) = 0x3F800000u;
-	MEM32(frame + 8u) = 0x3F800000u;
-	MEM32(frame + 0xCu) = 0u;
+	local->at_0[1].u = float_to_bits(stack_9C);
+	local->at_0[0].u = 0x3F800000u;
+	local->at_0[2].u = 0x3F800000u;
+	local->at_0[3].u = 0u;
 	g_ecx = 0x64u;
 	g_edx = frame;
 	x86_call(D3DDevice_SetVertexShaderConstant1, 0x001426CDu, 0);
@@ -1077,45 +1125,45 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 	if ((int32_t)edx < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
 	eax = (esi >> 8) & 0xFFu;
-	MEMF(frame) = (float)x87_round(f0 * 0.003921569f);
+	local->at_0[0].f = (float)x87_round(f0 * 0.003921569f);
 	f0 = (double)(int32_t)eax;
 	if ((int32_t)eax < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
 	ecx = esi & 0xFFu;
-	MEMF(frame + 4u) = (float)x87_round(f0 * 0.003921569f);
+	local->at_0[1].f = (float)x87_round(f0 * 0.003921569f);
 	f0 = (double)(int32_t)ecx;
 	if ((int32_t)ecx < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
 	esi = esi >> 24;
-	MEMF(frame + 8u) = (float)x87_round(f0 * 0.003921569f);
+	local->at_0[2].f = (float)x87_round(f0 * 0.003921569f);
 	f0 = (double)(int32_t)esi;
 	if ((int32_t)esi < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
-	MEMF(frame + 0xCu) = (float)x87_round(f0 * 0.003921569f);
+	local->at_0[3].f = (float)x87_round(f0 * 0.003921569f);
 	g_ecx = 0x65u;
 	g_edx = frame;
 	x86_call(D3DDevice_SetVertexShaderConstant1, 0x0014276Bu, 0);
-	MEM32(frame) = 0x41800000u;
-	MEM32(frame + 4u) = 0x3DCCCCCDu;
-	MEM32(frame + 8u) = 0x3F800000u;
-	MEM32(frame + 0xCu) = 0x3F800000u;
+	local->at_0[0].u = 0x41800000u;
+	local->at_0[1].u = 0x3DCCCCCDu;
+	local->at_0[2].u = 0x3F800000u;
+	local->at_0[3].u = 0x3F800000u;
 	g_ecx = 0x71u;
 	g_edx = frame;
 	x86_call(D3DDevice_SetVertexShaderConstant1, 0x00142799u, 0);
 	t1 = (double)Camera_position(camera_3)[2];
 	f1 = (double)Camera_position(camera_3)[0];
-	MEM32(frame + 4u) = Camera_position_BITS(camera_3)[1];
-	f1 = x87_round(f1 / FLOAT_AT(frame + 0x14u));
-	MEM32(frame + 0xCu) = 0x3F800000u;
-	MEMF(frame) = (float)-f1;
-	MEMF(frame + 8u) = (float)-x87_round(t1 / FLOAT_AT(frame + 0x10u));
+	local->at_0[1].u = Camera_position_BITS(camera_3)[1];
+	f1 = x87_round(f1 / (double)local->at_10[1]);
+	local->at_0[3].u = 0x3F800000u;
+	local->at_0[0].f = (float)-f1;
+	local->at_0[2].f = (float)-x87_round(t1 / (double)local->at_10[0]);
 	g_ecx = 0x72u;
 	g_edx = frame;
 	x86_call(D3DDevice_SetVertexShaderConstant1, 0x001427D1u, 0);
-	MEM32(frame) = 0u;
-	MEM32(frame + 4u) = 0xBF800000u;
-	MEM32(frame + 8u) = 0u;
-	MEM32(frame + 0xCu) = 0u;
+	local->at_0[0].u = 0u;
+	local->at_0[1].u = 0xBF800000u;
+	local->at_0[2].u = 0u;
+	local->at_0[3].u = 0u;
 	g_ecx = 0x73u;
 	g_edx = frame;
 	x86_call(D3DDevice_SetVertexShaderConstant1, 0x001427FFu, 0);

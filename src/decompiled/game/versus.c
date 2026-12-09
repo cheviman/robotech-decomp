@@ -311,12 +311,21 @@ void VersusSurprisePlayerSet(uint32_t player)
 	VersusSurprisePlayer = player;
 }
 
+#pragma pack(push, 1)
+typedef volatile struct
+{
+	uint16_t at_0;
+	uint32_t at_2[2];
+} VersusKillsDraw_Locals;
+#pragma pack(pop)
+
 /* Draws a numeric player stat into the element's rect: picks string id 0x41 or 0x42 for StatsAllocSlot
    (0x41 when the element's handle at +0x28 is Players(0)), converts the value at +8 with crt_itoa, sizes
    it with vcTextSetSize(32.0) and draws it black-shadowed via vcRectCopy/vcRectOffset/vcTextDrawInRect
    (probably the player's score text). */
 void VersusKillsDraw(uint32_t element_object)
 {
+	VersusKillsDraw_Locals *local = NULL;
 	uint32_t frame = 0, player = 0, stat_entry = 0, versus_kills_element = 0;
 	uint32_t stack_28 = 0;
 	float stack = 0;
@@ -325,12 +334,13 @@ void VersusKillsDraw(uint32_t element_object)
 
 	g_esp = g_esp - 0x1Cu;
 	frame = g_esp;
+	local = (VersusKillsDraw_Locals *)XBOX_PTR(frame);
 	versus_kills_element = element_object;
 	player = VersusKillsElement_player(versus_kills_element);
-	MEM32(frame + 2u) = 0u;
-	MEM32(frame + 6u) = 0u;
+	local->at_2[0] = 0u;
+	local->at_2[1] = 0u;
 	t1 = Players(0);
-	MEM16(frame) = 0x30u;
+	local->at_0 = 0x30u;
 	if (player != t1)
 		stack_28 = 0x42u;
 	else

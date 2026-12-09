@@ -78,15 +78,22 @@ uint32_t vcMotionFiles_GetSize(uint32_t motion_files)
 	return (vcMotionFiles_motion_count(motion_files) + vcMotionFiles_quad_count(motion_files) * 8u + 8u) << 2;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+} vcMotionFilesReadIndexTable_Locals;
+
 /* Fills the array at +0x18 with 0xFFFFFFFF and then, for each of the +0x14 entries, reads a u32 index
    with vcFileReadU32 and stores the entry number at that index, building the motion file's index table. */
 void vcMotionFilesReadIndexTable(uint32_t ecx, uint32_t ebx, uint32_t esi)
 {
+	vcMotionFilesReadIndexTable_Locals *local = NULL;
 	uint32_t eax = 0, edi = 0, frame = 0;
 
 	g_esp = g_esp - 4u;
 	frame = g_esp;
-	MEM32(frame) = ecx;
+	local = (vcMotionFilesReadIndexTable_Locals *)XBOX_PTR(frame);
+	local->at_0 = ecx;
 	eax = 0u;
 	if (vcMotionFiles_motion_count(esi) > 0)
 	{
@@ -102,7 +109,7 @@ void vcMotionFilesReadIndexTable(uint32_t ecx, uint32_t ebx, uint32_t esi)
 		do
 		{
 			vcFileReadU32(ebx, frame);
-			MEM32(vcMotionFiles_motion_index(esi) + MEM32(frame) * 4u) = edi;
+			MEM32(vcMotionFiles_motion_index(esi) + local->at_0 * 4u) = edi;
 			edi++;
 		} while ((int32_t)edi < (int32_t)MEM32(esi + 0x14u));
 	}

@@ -691,26 +691,37 @@ uint32_t vcGenerateUniqueRandomName(uint32_t search_handle)
 	return RandomNameBuffer_VA;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+	uint32_t at_4;
+	uint8_t gap_8[4];
+	uint32_t at_C[2];
+	uint32_t at_14[5];
+} vcStringManager_Load_Locals;
+
 /* The vcStringManager class load: a version 0 file holds the entries one by one, each with its 16-byte
    name and, when it has one, its text (ObjectAddString); a newer one holds the counts, the table of
    entries and the whole text in one block. Sizes the table first (StringManagerInit). Hands back 1. */
 uint32_t vcStringManager_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
+	vcStringManager_Load_Locals *local = NULL;
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0;
 
 	g_esp = g_esp - 0x28u;
 	frame = g_esp;
-	MEM32(frame + 0xCu) = arg0;
-	MEM32(frame + 0x10u) = arg1;
-	MEM32(frame + 0x14u) = arg2;
-	MEM32(frame + 0x18u) = arg3;
-	MEM32(frame + 0x1Cu) = arg4;
-	MEM32(frame + 0x20u) = arg5;
-	MEM32(frame + 0x24u) = arg6;
-	if (MEM32(frame + 0x14u) != 0u)
+	local = (vcStringManager_Load_Locals *)XBOX_PTR(frame);
+	local->at_C[0] = arg0;
+	local->at_C[1] = arg1;
+	local->at_14[0] = arg2;
+	local->at_14[1] = arg3;
+	local->at_14[2] = arg4;
+	local->at_14[3] = arg5;
+	local->at_14[4] = arg6;
+	if (local->at_14[0] != 0u)
 	{
-		esi = MEM32(frame + 0x18u);
-		edi = MEM32(frame + 0x10u);
+		esi = local->at_14[1];
+		edi = local->at_C[1];
 		ebp = esi + 0x10u;
 		vcFileReadU32(edi, ebp);
 		vcFileReadU32(edi, esi);
@@ -720,7 +731,7 @@ uint32_t vcStringManager_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint3
 		vcFileReadU32(edi, esi + 8u);
 		eax = MEM32(ebp);
 		ebx = 0u;
-		MEM32(frame + 0x18u) = 0u;
+		local->at_14[1] = 0u;
 		if (eax > 0u)
 		{
 			do
@@ -729,23 +740,23 @@ uint32_t vcStringManager_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint3
 				vcFileReadU32(edi, ebx + MEM32(esi + 0xCu) + 0x10u);
 				ecx = MEM32(ebp);
 				ebx += 0x14u;
-				eax = MEM32(frame + 0x18u) + 1u;
-				MEM32(frame + 0x18u) = eax;
+				eax = local->at_14[1] + 1u;
+				local->at_14[1] = eax;
 			} while (eax < ecx);
 		}
 		vcFileReadIfOpen(edi, MEM32(esi + 4u), MEM32(esi));
 		g_esp = g_esp + 0x28u;
 		return 1u;
 	}
-	ebp = MEM32(frame + 0x10u);
+	ebp = local->at_C[1];
 	vcFileReadU32(ebp, frame);
 	edx = g_edx;
-	ebx = MEM32(frame);
-	esi = MEM32(frame + 0x18u);
+	ebx = local->at_0;
+	esi = local->at_14[1];
 	StringManagerInit(edx, ebx, esi, ((ebx * 5u) << 4) + 8u);
 	eax = MEM32(esi + 0x10u);
 	ebx = 0u;
-	MEM32(frame + 0x18u) = 0u;
+	local->at_14[1] = 0u;
 	if (eax <= 0u)
 	{
 		g_esp = g_esp + 0x28u;
@@ -755,23 +766,23 @@ uint32_t vcStringManager_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint3
 	{
 		vcFileReadU32(ebp, frame + 4u);
 		vcFileReadIfOpen(ebp, MEM32(esi + 0xCu) + ebx, 0x10u);
-		if (MEM32(frame + 4u) != 0u)
+		if (local->at_4 != 0u)
 		{
 			vcFileReadU32(ebp, frame + 0x14u);
-			edx = MEM32(frame + 0x14u);
+			edx = local->at_14[0];
 			g_edx = edx;
 			x86_call(crt_malloc, 0x00112249u, 1, edx);
 			eax = g_eax;
 			edi = eax;
-			vcFileReadIfOpen(ebp, edi, MEM32(frame + 0x14u));
-			ObjectAddString(MEM32(frame + 0xCu), MEM32(esi + 0xCu) + ebx, edi, &ignored, &edx);
+			vcFileReadIfOpen(ebp, edi, local->at_14[0]);
+			ObjectAddString(local->at_C[0], MEM32(esi + 0xCu) + ebx, edi, &ignored, &edx);
 			g_edx = edx;
 			x86_call(crt_free, 0x0011226Eu, 1, edi);
 		}
 		ecx = MEM32(esi + 0x10u);
 		ebx += 0x14u;
-		eax = MEM32(frame + 0x18u) + 1u;
-		MEM32(frame + 0x18u) = eax;
+		eax = local->at_14[1] + 1u;
+		local->at_14[1] = eax;
 	} while (eax < ecx);
 	g_esp = g_esp + 0x28u;
 	return 1u;

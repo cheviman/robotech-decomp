@@ -157,10 +157,18 @@ void SpatialNodeFindLeafAtPoint(uint32_t node, uint32_t point, uint32_t margin, 
 	g_esp = g_esp + 0xCu;
 }
 
+typedef volatile struct
+{
+	float at_0;
+	uint32_t at_4;
+	float at_8[2];
+} SpatialNodeSubdivide_Locals;
+
 /* Copies the center and radius from ebx_2 into edi_2, allocates four child nodes from the pool at ebp_2,
    and recurses until the depth counter reaches the pool limit. */
 uint32_t SpatialNodeSubdivide(uint32_t pool, uint32_t depth, uint32_t sphere, uint32_t parent, uint32_t node, uint32_t next_index)
 {
+	SpatialNodeSubdivide_Locals *local = NULL;
 	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0, next_index_2 = 0, node_2 = 0, pool_2 = 0, sphere_2 = 0;
 	uint32_t saved_ecx = 0;
 	float stack_1FFFF0 = 0;
@@ -168,6 +176,7 @@ uint32_t SpatialNodeSubdivide(uint32_t pool, uint32_t depth, uint32_t sphere, ui
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
+	local = (SpatialNodeSubdivide_Locals *)XBOX_PTR(frame);
 	sphere_2 = sphere;
 	pool_2 = pool;
 	node_2 = node;
@@ -194,33 +203,39 @@ uint32_t SpatialNodeSubdivide(uint32_t pool, uint32_t depth, uint32_t sphere, ui
 		MEM32(next_index_2) = MEM32(next_index_2) + 1u;
 		f0 = x87_round(FLOAT_AT(sphere_2 + 0xCu) * 0.5);
 		node = MEM32(node_2 + 0xCu);
-		MEM32(frame + 4u) = MEM32(sphere_2 + 4u);
-		MEMF(frame + 0xCu) = (float)f0;
+		local->at_4 = MEM32(sphere_2 + 4u);
+		local->at_8[1] = (float)f0;
 		ecx++;
 		stack_1FFFF0 = (float)x87_round(f0 * 0.70710677f);
 		saved_ecx = ecx;
-		MEMF(frame + 8u) = (float)x87_round(stack_1FFFF0 + FLOAT_AT(sphere_2 + 8u));
-		MEMF(frame) = (float)x87_round(FLOAT_AT(sphere_2) - stack_1FFFF0);
+		local->at_8[0] = (float)x87_round(stack_1FFFF0 + FLOAT_AT(sphere_2 + 8u));
+		local->at_0 = (float)x87_round(FLOAT_AT(sphere_2) - stack_1FFFF0);
 		SpatialNodeSubdivide(pool_2, ecx, frame, node_2, node, next_index_2);
 		node = MEM32(node_2 + 0x10u);
-		MEMF(frame) = (float)x87_round(stack_1FFFF0 + FLOAT_AT(sphere_2));
+		local->at_0 = (float)x87_round(stack_1FFFF0 + FLOAT_AT(sphere_2));
 		SpatialNodeSubdivide(pool_2, saved_ecx, frame, node_2, node, next_index_2);
 		eax = MEM32(node_2 + 0x14u);
-		MEMF(frame + 8u) = (float)x87_round(FLOAT_AT(sphere_2 + 8u) - stack_1FFFF0);
-		MEMF(frame) = (float)x87_round(FLOAT_AT(sphere_2) - stack_1FFFF0);
+		local->at_8[0] = (float)x87_round(FLOAT_AT(sphere_2 + 8u) - stack_1FFFF0);
+		local->at_0 = (float)x87_round(FLOAT_AT(sphere_2) - stack_1FFFF0);
 		SpatialNodeSubdivide(pool_2, saved_ecx, frame, node_2, eax, next_index_2);
 		eax = MEM32(node_2 + 0x18u);
-		MEMF(frame) = (float)x87_round(stack_1FFFF0 + FLOAT_AT(sphere_2));
+		local->at_0 = (float)x87_round(stack_1FFFF0 + FLOAT_AT(sphere_2));
 		edx = SpatialNodeSubdivide(pool_2, saved_ecx, frame, node_2, eax, next_index_2);
 	}
 	g_esp = g_esp + 0x10u;
 	return edx;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+} vcQuadtreeCreate_Locals;
+
 /* Makes a quadtree of the given levels over a square (three words of its centre and one of its size),
    with room for the given number of entries. */
 void vcQuadtreeCreate(uint32_t ecx, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t *p_eax, uint32_t *p_edx)
 {
+	vcQuadtreeCreate_Locals *local = NULL;
 	uint32_t edx = *p_edx;
 	uint32_t eax = 0, ecx_2 = 0, edi = 0, edx_2 = 0, esi = 0, frame = 0;
 	uint32_t saved_arg2 = 0, saved_arg1 = 0, saved_arg0 = 0;
@@ -228,10 +243,11 @@ void vcQuadtreeCreate(uint32_t ecx, uint32_t arg0, uint32_t arg1, uint32_t arg2,
 
 	g_esp = g_esp - 4u;
 	frame = g_esp;
+	local = (vcQuadtreeCreate_Locals *)XBOX_PTR(frame);
 	saved_arg0 = arg0;
 	saved_arg1 = arg1;
 	saved_arg2 = arg2;
-	MEM32(frame) = ecx;
+	local->at_0 = ecx;
 	g_edx = edx;
 	x86_call(crt_calloc, 0x0013CA2Cu, 2, 1u, 0x14u);
 	eax = g_eax;
@@ -239,13 +255,13 @@ void vcQuadtreeCreate(uint32_t ecx, uint32_t arg0, uint32_t arg1, uint32_t arg2,
 	esi = eax;
 	edx_2 = ((uint64_t)(int64_t)(int32_t)0x55555556u * (uint64_t)(int64_t)(int32_t)shl32(1u, (int)((edi * 2u) & 0x1Fu))) >> 32;
 	edx_2 += edx_2 >> 31;
-	MEM32(frame) = edx_2;
+	local->at_0 = edx_2;
 	g_edx = edx_2;
 	x86_call(crt_calloc, 0x0013CA56u, 2, edx_2, 0x2Cu);
 	eax = g_eax;
 	MEM32(esi + 4u) = eax;
 	MEM32(esi) = edi;
-	MEM32(frame) = 1u;
+	local->at_0 = 1u;
 	edx_2 = SpatialNodeSubdivide(esi, 0u, saved_arg1, 0u, MEM32(esi + 4u), frame);
 	edi = saved_arg2;
 	MEM32(esi + 0x10u) = edi;
