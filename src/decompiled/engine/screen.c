@@ -36,11 +36,11 @@ void ScreenShow(uint32_t *p_eax, uint32_t *p_edx)
    scan and 0 for the NTSC or PAL it started from. */
 void vcScreenSetVideoMode(uint32_t video_mode)
 {
-	uint32_t eax = 0;
+	uint32_t video_mode_2 = 0;
 
-	eax = video_mode;
-	if ((uint32_t)vcVideoMode != eax)
-		vcVideoMode = eax;
+	video_mode_2 = video_mode;
+	if ((uint32_t)vcVideoMode != video_mode_2)
+		vcVideoMode = video_mode_2;
 }
 
 /* Sets the gamma ramp, red, green and blue alike: entry i is 255 x (i / 255) to the power 1 /

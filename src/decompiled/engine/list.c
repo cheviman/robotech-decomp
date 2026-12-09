@@ -68,18 +68,21 @@ void ListGetNext(uint32_t list, uint32_t *p_eax, uint32_t *p_ecx)
    head, tail, current and the count. */
 void ListAppend(uint32_t edx, uint32_t list, uint32_t value)
 {
-	uint32_t eax = 0, ecx = 0, edx_2 = 0;
-	uint32_t saved_list = 0;
+	uint32_t eax = 0, ecx = 0, edx_2 = 0, size = 0;
+	uint32_t saved_value = 0, saved_list = 0;
 
 	saved_list = list;
+	saved_value = value;
+	size = 0xCu;
 	g_edx = edx;
-	x86_call(crt_malloc, 0x00118D08u, 1, 0xCu);
+	x86_call(crt_malloc, 0x00118D08u, 1, size);
 	eax = g_eax;
+	edx = g_edx;
 	ecx = saved_list;
 	MEM32(eax) = 0u;
 	MEM32(eax + 8u) = 0u;
 	MEM32(eax + 4u) = 0u;
-	edx_2 = value;
+	edx_2 = saved_value;
 	if (MEM32(ecx) != 0u)
 	{
 		MEM32(eax) = edx_2;
@@ -101,7 +104,7 @@ void ListAppend(uint32_t edx, uint32_t list, uint32_t value)
    the entry count at offset 0xC. */
 uint32_t ListRemoveCurrent(uint32_t edx, uint32_t container)
 {
-	uint32_t container_2 = 0, count = 0, current = 0, ebx = 0, edx_2 = 0, next = 0, previous = 0;
+	uint32_t container_2 = 0, container_entry = 0, count = 0, current = 0, current_2 = 0, ebx = 0, edx_2 = 0, ignored = 0, ignored_2 = 0, next = 0, previous = 0;
 
 	container_2 = container;
 	current = Container_current(container_2);
@@ -116,8 +119,11 @@ uint32_t ListRemoveCurrent(uint32_t edx, uint32_t container)
 		{
 			ContainerEntry_next(previous) = next;
 			ContainerEntry_previous(next) = previous;
+			current_2 = Container_current(container_2);
 			g_edx = edx;
-			x86_call(crt_free, 0x00118DEDu, 1, Container_current(container_2));
+			x86_call(crt_free, 0x00118DEDu, 1, current_2);
+			ignored = g_eax;
+			ignored_2 = g_ecx;
 			edx = g_edx;
 			count = Container_count(container_2);
 			Container_current(container_2) = next;
@@ -127,8 +133,11 @@ uint32_t ListRemoveCurrent(uint32_t edx, uint32_t container)
 		Container_last(container_2) = previous;
 		ContainerEntry_next(previous) = ebx;
 		edx_2 = Container_current(container_2);
+		container_entry = edx_2;
 		g_edx = edx_2;
-		x86_call(crt_free, 0x00118DCAu, 1, edx_2);
+		x86_call(crt_free, 0x00118DCAu, 1, container_entry);
+		ignored = g_eax;
+		ignored_2 = g_ecx;
 		edx_2 = g_edx;
 		Container_current(container_2) = Container_last(container_2);
 		Container_count(container_2)--;
@@ -138,16 +147,22 @@ uint32_t ListRemoveCurrent(uint32_t edx, uint32_t container)
 	{
 		Container_first(container_2) = next;
 		ContainerEntry_previous(next) = ebx;
+		current_2 = Container_current(container_2);
 		g_edx = edx;
-		x86_call(crt_free, 0x00118DA4u, 1, Container_current(container_2));
+		x86_call(crt_free, 0x00118DA4u, 1, current_2);
+		ignored = g_eax;
+		ignored_2 = g_ecx;
 		edx = g_edx;
 		count = Container_count(container_2);
 		Container_current(container_2) = Container_first(container_2);
 		Container_count(container_2) = count - 1u;
 		return edx;
 	}
+	container_entry = current;
 	g_edx = edx;
-	x86_call(crt_free, 0x00118D80u, 1, current);
+	x86_call(crt_free, 0x00118D80u, 1, container_entry);
+	ignored = g_eax;
+	ignored_2 = g_ecx;
 	edx = g_edx;
 	count = Container_count(container_2);
 	Container_first(container_2) = ebx;
@@ -171,7 +186,8 @@ void ListClear(uint32_t edx, uint32_t container)
 	{
 		do
 		{
-			edx = ListRemoveCurrent(edx, container_2);
+			container = container_2;
+			edx = ListRemoveCurrent(edx, container);
 		} while (Container_current(container_2) != 0u);
 	}
 }

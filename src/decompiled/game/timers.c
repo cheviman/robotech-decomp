@@ -83,7 +83,7 @@ uint32_t TimerUpdateAll(void)
    0xFFFFFFFF when none is free. */
 uint32_t TimerSlotAllocate(uint32_t allocated)
 {
-	uint32_t eax = 0, edx = 0, mission_timer = 0;
+	uint32_t eax = 0, mission_timer = 0, object_group_component_handle = 0;
 
 	eax = 0x10u;
 	mission_timer = MissionTimers(16);
@@ -97,10 +97,10 @@ uint32_t TimerSlotAllocate(uint32_t allocated)
 				break;
 			continue;
 		}
-		edx = allocated;
-		if (edx == 0u)
+		object_group_component_handle = allocated;
+		if (object_group_component_handle == 0u)
 			break;
-		MEM32(mission_timer) = edx;
+		MEM32(mission_timer) = object_group_component_handle;
 		break;
 	}
 	if (eax == 0x50u)

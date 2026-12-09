@@ -14,11 +14,15 @@
    too. */
 uint32_t gcComponent_Create(uint32_t edx)
 {
-	uint32_t eax = 0;
+	uint32_t count = 0, eax = 0, ignored = 0, size = 0;
 
+	size = 4u;
+	count = 1u;
 	g_edx = edx;
-	x86_call(crt_calloc, 0x000D6F79u, 2, 1u, 4u);
+	x86_call(crt_calloc, 0x000D6F79u, 2, count, size);
 	eax = g_eax;
+	ignored = g_ecx;
+	edx = g_edx;
 	MEM32(eax) = 0u;
 	return eax;
 }
@@ -26,11 +30,16 @@ uint32_t gcComponent_Create(uint32_t edx)
 /* Frees a gcComponent. gcAIData uses it too. */
 uint32_t gcComponent_Destroy(uint32_t edx, uint32_t component)
 {
-	uint32_t eax = 0;
+	uint32_t eax = 0, ignored = 0, ptr = 0;
+	uint32_t saved_component = 0;
 
+	saved_component = component;
+	ptr = saved_component;
 	g_edx = edx;
-	x86_call(crt_free, 0x000D6F9Au, 1, component);
+	x86_call(crt_free, 0x000D6F9Au, 1, ptr);
 	eax = g_eax;
+	ignored = g_ecx;
+	edx = g_edx;
 	return eax;
 }
 
@@ -38,11 +47,15 @@ uint32_t gcComponent_Destroy(uint32_t edx, uint32_t component)
    back the changed bits it was given with its. */
 uint32_t gcComponent_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, object_handle = 0;
+	uint32_t eax = 0, list_2 = 0, object_group_component_handle = 0, object_handle = 0;
+	uint32_t saved_changed = 0;
 
+	saved_changed = changed;
 	object_handle = gcComponent_object_handle(object);
-	eax = GameObjectCollect(object_handle, list);
-	eax |= changed;
+	list_2 = list;
+	object_group_component_handle = object_handle;
+	eax = GameObjectCollect(object_group_component_handle, list_2);
+	eax |= saved_changed;
 	return eax;
 }
 
@@ -50,22 +63,30 @@ uint32_t gcComponent_Collect(uint32_t object, uint32_t changed, uint32_t list)
    when there is one, sends it message 0 down its tree (NodeSendMoved). Hands back 1. */
 uint32_t gcComponent_Load(uint32_t file, uint32_t out)
 {
-	uint32_t eax = 0, ignored = 0;
+	uint32_t eax = 0, file_2 = 0, ignored = 0, object_handle = 0;
 	uint32_t saved_out = 0;
 
 	saved_out = out;
-	GameObjectLoad(file, &eax, &ignored);
+	file_2 = file;
+	GameObjectLoad(file_2, &eax, &ignored);
 	MEM32(saved_out) = eax;
 	if (eax != 0u)
-		NodeSendMoved(eax);
-	return 1u;
+	{
+		object_handle = eax;
+		NodeSendMoved(object_handle);
+	}
+	eax = 1u;
+	return eax;
 }
 
 /* Hands back the size of a gcComponent: 4 bytes. gcAIData and vcMusic (for its chunk version) use it
    too. */
 uint32_t gcComponent_GetSize(void)
 {
-	return 4u;
+	uint32_t eax = 0;
+
+	eax = 4u;
+	return eax;
 }
 
 void gcComponent_Create_entry(void)

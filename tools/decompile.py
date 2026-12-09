@@ -739,6 +739,45 @@ def pointer_fields(sym):
     return found
 
 
+class NamedTyping(Typing):
+    """The typing that writes the C: it also keeps, from the pass that notes the accesses, what each register
+    a statement writes holds after it, a pointer into a structure or a handle of one, for the names of the
+    locals (emit.X86Writer.def_hint). It goes after the analysis (this file, down to pointer_fields, is part
+    of the analysis' key)."""
+
+    def __init__(self, *arguments, **named):
+        super().__init__(*arguments, **named)
+        self.defs = {}       # entry -> {id(statement): {register: ("pointer" or "handle", structure, offset)}}
+        self.now = None
+
+    def analyse(self, entry, record):
+        self.now = entry
+        super().analyse(entry, record)
+
+    def step(self, statement, state, zeros, record):
+        super().step(statement, state, zeros, record)
+        if record is None:
+            return
+        if isinstance(statement, ir.SetReg):
+            registers = (statement.index,)
+        elif isinstance(statement, (ir.Call, ir.Effect)):
+            registers = [variable[1] for variable in self.flow.statement_writes(statement) if variable[0] == "r"]
+        else:
+            return
+        import typed_values
+        found = {}
+        for index in registers:
+            kind = state.get(index)
+            if kind is not None and kind[0] in pointers.STRUCTS:
+                found[index] = ("pointer", kind[0], kind[1])
+            else:
+                struct = typed_values.held(state, ("handle", index))
+                if struct is not None:
+                    found[index] = ("handle", struct, 0)
+        if found:
+            self.defs.setdefault(self.now, {})[id(statement)] = found
+
+
 PARAM_FLOW = os.path.join(REPO, "analysis", "param_flow.json")
 PARAM_MARK = "param@"     # the structure the flow's typing gives a parameter symbols.txt types as none
 
@@ -953,6 +992,8 @@ TYPED_LOCALS = True     # --register-names turns it off: a local is named by the
                         # it points at (what the typing notes: tools/console/x86/emit.py, X86Writer.local_hint), not by
                         # the register it came from. The typing's accesses stay out of the core's writer (typed_accesses),
                         # which would declare C pointers from them: the core's own local_hint never sees them here.
+TYPED_DEFS = True       # --no-def-names turns it off: a local is also named by what the typing says its values point
+                        # at (a handle's object, NamedTyping) or by the variable it is a copy of (X86Writer.def_hint)
 
 
 def analysis_key(for_build, refused):
@@ -1108,8 +1149,8 @@ def write_once(out_dir, for_build, refused):
     # what a handle resolves to and what a call hands back (param, field, var ... @STRUCT; ret lines)
     import typed_values     # (here, not at the top: what this file is before NoNames is the analysis' key)
     values = typed_values.Values(sym, program, flow, built, found)
-    typing = Typing(built, flow, found, {entry: call_results(f, found, flow) for entry, f in built.items()},
-                    (), pointer_fields(sym), values.with_hints(hints), {})
+    typing = NamedTyping(built, flow, found, {entry: call_results(f, found, flow) for entry, f in built.items()},
+                         (), pointer_fields(sym), values.with_hints(hints), {})
     typing.values = values
     fields, accesses = typing.run()
     struct_hits = typed_accesses(fields)
@@ -1148,6 +1189,7 @@ def write_once(out_dir, for_build, refused):
     emitter.code_addresses = {address: "%s_VA" % name for address, name in sym["func"].items()}
     emitter.struct_hits = struct_hits
     emitter.typed_local_names = TYPED_LOCALS
+    emitter.typed_def_names, emitter.def_kinds = TYPED_DEFS, typing.defs
     if HINT_STATS:
         emitter.hint_stats = collections.Counter()
     emitter.float_returns = flow.float_returns
@@ -1496,15 +1538,18 @@ def main():
                              "as before its guest frame (to compare)")
     parser.add_argument("--register-names", action="store_true",
                         help="a local named by the register it came from, as before the typing's names (to compare)")
+    parser.add_argument("--no-def-names", action="store_true",
+                        help="a local not named by what its values point at or the variable it copies (to compare)")
     parser.add_argument("--hint-stats", action="store_true",
                         help="after the writing, how many locals each rule named and why the others were not")
     args = parser.parse_args()
-    global FRESH, ONLY, FRAMES, THREADS, TYPED_LOCALS, HINT_STATS
+    global FRESH, ONLY, FRAMES, THREADS, TYPED_LOCALS, TYPED_DEFS, HINT_STATS
     HINT_STATS = args.hint_stats
     FRESH = args.fresh
     THREADS = max(1, args.threads)
     FRAMES = not args.whole_stacks
     TYPED_LOCALS = not args.register_names
+    TYPED_DEFS = not args.no_def_names
     if args.only:
         if args.command != "write":
             parser.error("--only goes with write")
