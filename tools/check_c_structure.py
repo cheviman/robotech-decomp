@@ -2,9 +2,9 @@
 Name:        check_c_structure.py
 Description: checks that the ifs, loops, switches and control variables of the decompiled C go where the
              original's jumps go, in every function of the build
-Version:     0.1.0
+Version:     0.1.1
 Created:     30-11-2026
-Modified:    01-12-2026
+Modified:    08-12-2026
 Author:      Sebastian Toyos
 
 Decompiles the game again as `decompile.py build` does, into OUT_DIR, and compares two things in each
@@ -927,10 +927,7 @@ def choose_analysis(project):
     """Puts in OUT_DIR the analysis the check can use: one whose key is the sources' as they are now, left
     there by an earlier check or the last build's; what it says of it. With none kept_analysis, which
     asks for the key again, works it out and keeps it there."""
-    refused = frozenset()
-    if os.path.exists(decompile.REFUSED):
-        with open(decompile.REFUSED) as file:
-            refused = frozenset(int(address, 16) for address in json.load(file))
+    refused = decompile.kept_refusals()
     key = decompile.analysis_key(True, refused)
     for path, whose in ((decompile.ANALYSIS_KEPT, "an earlier check's"),
                         (project["ANALYSIS_KEPT"], "the last build's")):
@@ -999,8 +996,7 @@ def report(checker, expected, project, out_dir, hashes):
     if renamed:
         good = False
         print("  %d with another name, e.g. %s" % (len(renamed), min(renamed)))
-    with open(decompile.REFUSED) as file:
-        refused = json.load(file)
+    refused = ["0x%08X" % address for address in sorted(decompile.kept_refusals())]
     others = sorted(set(checks) - {int(address, 16) for address in expected})
     print("  the analysis has %d; structured %d: those, and %d written and left out by for_the_build%s" % (
         len(checker.before), len(checks), len(others),
