@@ -84,6 +84,7 @@ import os
 import pickle
 import shutil
 import sys
+import threading
 import time
 import types
 
@@ -621,9 +622,27 @@ class Checker:
         count."""
         self.before = {}            # entry -> the graph before split_loop_entries
         self.checks = {}
+        self.here = threading.local()   # of each thread (the functions are written on threads): made, current
+        self.lock = threading.Lock()    # what the threads add up: calls, seconds, caught
         self.made = []              # the trees of the function being structured
         self.calls = 0              # of structure()
         self.current = None         # the check of the function being written
+
+    @property
+    def made(self):
+        return self.here.__dict__.setdefault("made", [])
+
+    @made.setter
+    def made(self, value):
+        self.here.made = value
+
+    @property
+    def current(self):
+        return getattr(self.here, "current", None)
+
+    @current.setter
+    def current(self, value):
+        self.here.current = value
 
     def install(self):
         """Every call of these in the decompiler's looks the name up in the module as it is made
@@ -643,7 +662,8 @@ class Checker:
         return self.split_loop_entries(function, *arguments, **named)
 
     def structuring(self, *arguments, **named):
-        self.calls += 1
+        with self.lock:
+            self.calls += 1
         found = self.structure(*arguments, **named)
         self.made.append(found[0])
         return found
@@ -694,7 +714,8 @@ class Checker:
             check.tried_whole = check.tried_whole and (whole or difference is not None)
             if difference:
                 check.problems.append("way %d only tried: %s" % (number + 1, difference))
-        self.seconds["walks"] += time.perf_counter() - clock
+        with self.lock:
+            self.seconds["walks"] += time.perf_counter() - clock
         clock = time.perf_counter()
         graph = without_idle(graph)
         check.ended, check.cut, blocks, difference = run_both(graph, tree, self.runs)
@@ -702,11 +723,13 @@ class Checker:
             check.problems.append("the runs: " + difference)
         with_code = {label for label in reached(graph) if graph.blocks[label].statements}
         check.blocks, check.run_blocks = len(with_code), len(blocks)
-        self.seconds["runs"] += time.perf_counter() - clock
+        with self.lock:
+            self.seconds["runs"] += time.perf_counter() - clock
         if self.faults and not check.problems:
             clock = time.perf_counter()
             self.try_faults(entry, check, machine, graph, tree)
-            self.seconds["faults"] += time.perf_counter() - clock
+            with self.lock:
+                self.seconds["faults"] += time.perf_counter() - clock
 
     def indexing(self, value, keys, read32):
         """switch_index(), which says the index and the numbers to write a switch on, or None for its
@@ -739,8 +762,9 @@ class Checker:
         for kind, where, faulty in faulty_trees(tree, self.faults):
             walked = walk(machine, TreeMachine(faulty))[1] is not None
             ran = run_both(graph, faulty, self.runs)[3] is not None
-            self.caught.update({(kind, "put"): 1, (kind, "walk"): walked, (kind, "runs"): ran,
-                                (kind, "runs alone"): ran and not walked})
+            with self.lock:
+                self.caught.update({(kind, "put"): 1, (kind, "walk"): walked, (kind, "runs"): ran,
+                                    (kind, "runs alone"): ran and not walked})
             if not walked:
                 self.missed.append((kind, entry, check.name, where))
 
@@ -1076,7 +1100,7 @@ def report(checker, expected, project, out_dir, hashes):
             len(checker.missed), "" if not alone else ", and some the runs see: THERE IS A HOLE IN IT"))
         good = good and not alone
         with open(os.path.join(out_dir, "faults_missed.tsv"), "w", encoding="utf-8", newline="\n") as out:
-            for kind, entry, name, where in checker.missed:
+            for kind, entry, name, where in sorted(checker.missed, key=lambda missed: missed[1]):    # (by function: on threads they come as they finish)
                 out.write("%s\t0x%08X\t%s\t%d\n" % (kind, entry, name, where))
 
     # that it was the C there is, and that nothing else was touched
@@ -1103,6 +1127,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("out_dir", help="where all that is written goes (not one of the project's folders)")
     parser.add_argument("--runs", type=int, default=RUNS, help="runs of each function (%d)" % RUNS)
+    parser.add_argument("--threads", type=int, default=decompile.DEFAULT_THREADS, metavar="N",
+                        help="the threads the work on each function runs on (%d); 1 is one after the other" %
+                        decompile.DEFAULT_THREADS)
     parser.add_argument("--faults", type=int, default=0, metavar="N",
                         help="put up to N faults of each kind in copies of each function's tree, to see them seen")
     args = parser.parse_args()
@@ -1114,6 +1141,7 @@ def main():
            for name in ("", "analysis", "src", "tools", "symbols", "game")):
         parser.error("OUT_DIR cannot be the repository, nor in analysis, src, tools, symbols or game")
     started = time.time()
+    decompile.THREADS = max(1, args.threads)
     sys.setrecursionlimit(max(sys.getrecursionlimit(), 20000))
     os.makedirs(os.path.join(out_dir, "decompiled"), exist_ok=True)
     with open(decompile.DECOMPILED_JSON) as file:

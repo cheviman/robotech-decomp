@@ -55,7 +55,7 @@ sys.path.insert(0, os.path.join(TOOLS, "console"))    # console-decomp: its x86 
 sys.path.insert(0, TOOLS)
 
 from decompiler import cleanup, conditions, cpu, dataflow, expressions, knownbits, memory, pointers  # noqa: E402
-from decompiler import preserved, signatures, stack, structure                                      # noqa: E402
+from decompiler import preserved, scoped, signatures, stack, structure                              # noqa: E402
 from decompiler import emit as core_emit                                                            # noqa: E402
 from decompiler.gotos import GotoError                                                              # noqa: E402
 from v60 import ir                                                       # noqa: E402
@@ -634,6 +634,7 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
                                                                 target in float_returns)
                                         for target, count in outside_counts.items()})
         flow.float_returns = float_returns
+        flow.threads = THREADS      # the data flow and what goes function by function on this many threads
         flow.icalls = indirect      # a call through a pointer's target of its own -> the call's address
         flow.float_results = {entry for entry in built if builder.x87.effect(entry) == (0, 1)}
         flow.aliases = aliases
@@ -656,7 +657,8 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
         # 'preserved', which their own summary reads): the rest stands from the solve before (Flow.solve)
         flow.carry = True
         while True:
-            newly = {entry for entry, f in built.items() if preserved.analyse(f, flow.call_writes)}
+            saved = scoped.run(list(built.values()), lambda f: preserved.analyse(f, flow.call_writes), THREADS)
+            newly = {entry for entry, found in zip(built, saved) if found}
             if not newly:
                 break
             ANALYSIS_SECONDS["solves for the preserved"] += 1
@@ -664,7 +666,7 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
             flow.solve()
         flow.carry = False
         spent("the preserved registers")
-        changed = sum(conditions.recover(f, flow) for f in built.values())
+        changed = sum(scoped.run(list(built.values()), lambda f: conditions.recover(f, flow), THREADS))
         if changed:
             flow.reset()
             flow.solve()
@@ -674,8 +676,10 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
         flow.conditions_recovered = changed
         # a flag read after a call of a recompiled function, which the C does not hand back: the caller
         # stays recompiled, and the analysis goes again without it
-        flagged = {entry for entry in built for call, live in flow.live_after_calls(entry)
-                   if call.target in flow.outside and any(variable[0] == "f" for variable in live)}
+        def flag_after_call(entry):
+            return any(call.target in flow.outside and any(variable[0] == "f" for variable in live)
+                       for call, live in flow.live_after_calls(entry))
+        flagged = {entry for entry, flag in zip(built, scoped.run(list(built), flag_after_call, THREADS)) if flag}
         if not flagged:
             break
         for entry in flagged:
@@ -892,6 +896,10 @@ def write(out_dir, for_build=False):
 ANALYSIS_KEPT = os.path.join(REPO, "analysis", "decompile_analysis.pickle")
 FRESH = False   # --fresh: the analysis again, whatever is kept
 ONLY = None     # --only: the names of the only functions decompiled (write)
+# --threads: the threads the work on each function runs on, side by side (decompiler/scoped.py); with the GIL on,
+# one: the Python the work is made for has none (py -3.14t), and with it threads only slow it down
+DEFAULT_THREADS = 1 if getattr(sys, "_is_gil_enabled", lambda: True)() else min(16, os.cpu_count() or 1)
+THREADS = DEFAULT_THREADS
 
 
 def analysis_key(for_build, refused):
@@ -974,6 +982,7 @@ def write_once(out_dir, for_build, refused):
     def stage(name):
         now = time.time()
         stages.append("%s %.0f s" % (name, now - clock[0]))
+        print("  " + stages[-1], flush=True)
         clock[0] = now
     program, built, flow, found, read = kept_analysis(for_build, refused)
     stage("the analysis read from the build before" if read else
@@ -1007,8 +1016,9 @@ def write_once(out_dir, for_build, refused):
             registers.add(returned[1])
         arguments_by_value[entry] = registers
     whole = set(signatures.CONTEXT)     # global variables in C: the guest's SP, g_esp
-    live_after, live_at_start = {}, {}
-    for entry, f in built.items():
+
+    def tidied(entry):
+        f = built[entry]
         after, start = cleanup.eliminate(flow, f, found[entry].results, signatures.CONTEXT, arguments_by_value)
         expressions.tidy(f, flow, after, whole)
         results_of_calls = call_results(f, found, flow)
@@ -1022,6 +1032,9 @@ def write_once(out_dir, for_build, refused):
             expressions.tidy(f, flow, after, whole)
         knownbits.simplify(f, found[entry], signatures.CONTEXT, results_of_calls)
         expressions.simplify_function(f)
+        return after, start
+    live_after, live_at_start = {}, {}
+    for entry, (after, start) in zip(built, scoped.run(list(built), tidied, THREADS)):
         live_after[entry], live_at_start[entry] = after, start
     stage("each function tidied")
     emit.use_memory_map()
@@ -1113,18 +1126,30 @@ def write_once(out_dir, for_build, refused):
                            if where == "entry" and function in entries_by_name}
     emitter.flow = flow
     emitter.comments = dict(sym["comments"])
-    for entry, f in built.items():
-        structure.split_loop_entries(f, (live_after[entry], fields[entry]))
+    scoped.run(list(built), lambda entry: structure.split_loop_entries(built[entry], (live_after[entry], fields[entry])),
+               THREADS)
     texts, problems = {}, collections.Counter()
     examples = {}
-    for entry, f in built.items():
-        writer = emit.X86Writer(emitter, f, live_after[entry], fields[entry], live_at_start[entry])
+
+    def written(entry):
+        # (the C of a function, or why the writer refused it)
         try:
-            texts[entry] = writer.write()
+            writer = emit.X86Writer(emitter, built[entry], live_after[entry], fields[entry], live_at_start[entry])
+        finally:
+            emitter.published(entry)
+        try:
+            return writer.write(), None
         except (core_emit.EmitError, GotoError, ValueError, KeyError, AttributeError, TypeError) as problem:
-            key = "%s: %s" % (type(problem).__name__, str(problem).split(":")[-1].strip()[:60])
-            problems[key] += 1
-            examples.setdefault(key, entry)
+            return None, problem
+    if THREADS > 1:
+        emitter.in_order(built)     # (a call is written with the widths of the callee's parameters if written before)
+    for entry, (text, problem) in zip(built, scoped.run(list(built), written, THREADS)):
+        if problem is None:
+            texts[entry] = text
+            continue
+        key = "%s: %s" % (type(problem).__name__, str(problem).split(":")[-1].strip()[:60])
+        problems[key] += 1
+        examples.setdefault(key, entry)
     stage("each function written")
     print("  " + ", ".join(stages))
     if for_build and len(texts) < len(built):
@@ -1363,12 +1388,16 @@ def main():
     parser.add_argument("--fresh", action="store_true",
                         help="work the analysis out again, whatever the build before left (build, write)")
     parser.add_argument("--only", help="write: only these functions decompiled, by name (NAME,NAME...)")
+    parser.add_argument("--threads", type=int, default=DEFAULT_THREADS, metavar="N",
+                        help="the threads the work on each function runs on (%d); 1 is one after the other" %
+                        DEFAULT_THREADS)
     parser.add_argument("--whole-stacks", action="store_true",
                         help="a function that hands on the address of a local keeps all its stack in memory, "
                              "as before its guest frame (to compare)")
     args = parser.parse_args()
-    global FRESH, ONLY, FRAMES
+    global FRESH, ONLY, FRAMES, THREADS
     FRESH = args.fresh
+    THREADS = max(1, args.threads)
     FRAMES = not args.whole_stacks
     if args.only:
         if args.command != "write":
