@@ -10,10 +10,8 @@
  */
 #include "decompiled.h"
 
-/* Builds the object's transform data through Matrix3x3Identity, Vector3Set, Vector3Cross,
-   OrthonormalBasisBuildFromDirection, Vector3AddScaled, Matrix4x4FromRotationAndTranslation and
-   TransformSetOrDefault, then calls D3DDevice_DrawVertices with a vertex count of MEM32(esi_2+0x14)
-   shifted left 3, or left 2 when MEM32(esi_2) equals 2. */
+/* Draws the streaks' vertices once more, shifted by one box width (spread) along the offset handed to
+   it: one of the copies that tile the space around the camera. */
 uint32_t vcLineEffectDrawTile(uint32_t ebp, uint32_t arg0, uint32_t offset_direction, uint32_t origin, uint32_t first_vertex)
 {
 	uint32_t a = 0, arg0_2 = 0, arg1 = 0, arg2 = 0, b = 0, base = 0, direction = 0, eax = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, out = 0, rotation = 0, scale = 0, translation = 0, vector = 0, x = 0, y = 0, z = 0;
@@ -476,9 +474,8 @@ uint32_t vcLineEffect_GetSize(void)
 	return eax;
 }
 
-/* Frees the point array at field 0x40 of the vcLineEffect and allocates arg1 points of three floats,
-   each coordinate produced by vcRandomCosmeticUnit and scaled by field 0x10, recording arg1 in field
-   0x14. */
+/* Makes a line effect's random points anew (point_count, at most 500), each coordinate from 0 to its
+   spread. */
 void vcLineEffectInitRandomPoints(uint32_t edx, uint32_t handle, uint32_t count)
 {
 	uint32_t count_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, ignored = 0, ptr = 0, size = 0;
@@ -560,9 +557,8 @@ void vcLineEffectInitRandomPoints(uint32_t edx, uint32_t handle, uint32_t count)
 	}
 }
 
-/* Releases the object at field 0x3C of the vcLineEffect with vcObjectRelease and stores arg1 there after
-   vcObjectAddRef. */
-uint32_t vcLineEffectSetLinkedObject(uint32_t handle, uint32_t object_handle)
+/* Sets the material a line effect draws with (vcLineEffect.linked_object), moving the references. */
+uint32_t vcLineEffectSetMaterial(uint32_t handle, uint32_t object_handle)
 {
 	uint32_t eax = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_object_handle = 0;
@@ -600,7 +596,7 @@ uint32_t vcLineEffectSetLinkedObject(uint32_t handle, uint32_t object_handle)
 	return edx;
 }
 
-/* The vcLineEffect class load: loads the object it links to (vcLineEffectSetLinkedObject), reads its six
+/* The vcLineEffect class load: loads the object it links to (vcLineEffectSetMaterial), reads its six
    settings and the three after them, and makes its random points, as many as the sixth setting (+0x14)
    says (vcLineEffectInitRandomPoints). Hands back 1. */
 uint32_t vcLineEffect_Load(uint32_t handle, uint32_t file, uint32_t object)
@@ -649,7 +645,7 @@ uint32_t vcLineEffect_Load(uint32_t handle, uint32_t file, uint32_t object)
 	esi = saved_handle;
 	object_handle = ebx;
 	handle = esi;
-	edx = vcLineEffectSetLinkedObject(handle, object_handle);
+	edx = vcLineEffectSetMaterial(handle, object_handle);
 	handle = ebx;
 	g_edx = edx;
 	x86_call(vcObjectRelease_entry, 0x0013F3EDu, 1, handle);
@@ -756,10 +752,10 @@ void vcLineEffectInitRandomPoints_entry(void)
 	g_esp += 4u;
 }
 
-void vcLineEffectSetLinkedObject_entry(void)
+void vcLineEffectSetMaterial_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_edx = vcLineEffectSetLinkedObject(ARG32(0), ARG32(1));
+	g_edx = vcLineEffectSetMaterial(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

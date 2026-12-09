@@ -105,9 +105,9 @@ uint32_t vcParticleSystem_GetSize(uint32_t object, uint32_t what)
 	return eax;
 }
 
-/* Takes a node off the free list and fills in its position, velocity, random spread and color using
-   vcRandomSpread and vcRandomUnit. */
-void ParticleSystemSpawn(uint32_t ebx, uint32_t edi, uint32_t velocity, uint32_t size, uint32_t *p_eax, uint32_t *p_ecx)
+/* Takes a free particle of a system and sets it at a position with a velocity and a size, its life,
+   color, frame and turn from the system's settings; hands back the particle, or 0 when none is free. */
+void vcParticleSystemNewParticle(uint32_t ebx, uint32_t edi, uint32_t velocity, uint32_t size, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t ecx = *p_ecx;
 	uint32_t color_a = 0, color_b = 0, eax = 0, ebp = 0, ecx_2 = 0, esi = 0, ignored = 0;
@@ -234,9 +234,8 @@ void ParticleSystemSpawn(uint32_t ebx, uint32_t edi, uint32_t velocity, uint32_t
 	*p_ecx = ecx_2;
 }
 
-/* Builds the free list of an object's elements: takes the element array at +0x180 and the count at
-   +0x178, links each 0x48-byte element through +0x40 with its index in +0x30, and stores the first
-   element in +0x184 and 0 in +0x17C. */
+/* Links a particle system's particles into its free list, keeping the first as the head of the live
+   ones, with none alive. */
 uint32_t ObjectBuildElementFreeList(uint32_t edx)
 {
 	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0;
@@ -264,10 +263,10 @@ uint32_t ObjectBuildElementFreeList(uint32_t edx)
 }
 
 /* The vcParticleSystem class per-frame update (its in_use callback, given the time): spawns the
-   particles that came due since the last time (the rate at +0x104 per second, up to the total at
-   +0x100), each at a random spot of its emitter box with a random direction and speed
-   (ParticleSystemSpawn), then widens the system box to hold them. Hands back 1 while it is still alive,
-   0 when its life is over, or at once if it is out of the scene (flag 4). */
+   particles that came due since the last time (the system's rate a second, for as long as it emits),
+   each at a random spot of its emitter box with a random direction and speed
+   (vcParticleSystemNewParticle), then widens the system's box to hold them. Hands back 1 while it is
+   alive, 0 when its life is over, or at once while it is paused. */
 uint32_t vcParticleSystem_InUse(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t handle, uint32_t object, uint32_t time)
 {
 	uint8_t ebx_3 = 0;
@@ -443,7 +442,7 @@ uint32_t vcParticleSystem_InUse(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32
 				MEM32(g_esp) = 0u;
 				velocity = MEM32(g_esp + 4u);
 				size = MEM32(g_esp + 8u);
-				ParticleSystemSpawn(ebx_2, edi_2, velocity, size, &eax, &ecx);
+				vcParticleSystemNewParticle(ebx_2, edi_2, velocity, size, &eax, &ecx);
 				g_esp = g_esp + 0xCu;
 				if (eax == 0u)
 					break;
@@ -958,10 +957,9 @@ uint32_t vcParticleSystemQueueDraw(uint32_t handle, uint32_t view, uint32_t visi
 	return eax;
 }
 
-/* Sweeps the object's radii (0x108-0x114) and angles (0x120-0x124) over yaw/pitch to build the
-   axis-aligned bounding box (min/max fields 0x60-0x74) after calling sub_0011B90 for the transform, and
-   finishes with SceneObjectInsertBoundsAndHitBounds. */
-void EntityComputeBoundingBox(uint32_t *p_eax, uint32_t *p_edx, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p_esi)
+/* Computes the box a particle system's particles can reach, from its emitter box, cone, speeds, life,
+   acceleration and particle size, and puts it in the scene. */
+void vcParticleSystemComputeBounds(uint32_t *p_eax, uint32_t *p_edx, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p_esi)
 {
 	uint32_t eax = *p_eax;
 	uint32_t ebx = *p_ebx;
@@ -1185,10 +1183,9 @@ void EntityComputeBoundingBox(uint32_t *p_eax, uint32_t *p_edx, uint32_t *p_ebx,
 	*p_esi = esi_2;
 }
 
-/* Resolves the object from its handle through vcClassByType, then frees the array at 0x180 with crt_free
-   and reallocates it with crt_calloc as arg1+1 entries of 0x48 bytes, storing arg1 in 0x178 and the new
-   array in 0x180, calling ObjectBuildElementFreeList and clearing 0x188. */
-uint32_t EffectObjectSetElementCount(uint32_t edx, uint32_t handle, uint32_t count)
+/* Gives a particle system room for a number of particles (particle_capacity, a new array only when it
+   changes), with every particle free and its age at 0. */
+uint32_t vcParticleSystemSetCount(uint32_t edx, uint32_t handle, uint32_t count)
 {
 	uint32_t count_2 = 0, eax = 0, edi = 0, edx_2 = 0, esi = 0, ignored = 0, ignored_2 = 0, ptr = 0, size = 0;
 
@@ -1294,7 +1291,7 @@ void vcParticleSystemStartEmitting(uint32_t handle, uint32_t *p_edx, uint32_t *p
 			if (t1 == 0u)
 			{
 				eax = esi;
-				EntityComputeBoundingBox(&eax, &edx, p_ebx, p_ebp, &esi);
+				vcParticleSystemComputeBounds(&eax, &edx, p_ebx, p_ebp, &esi);
 			}
 			check = 0u;
 			handle = esi;
@@ -1314,7 +1311,7 @@ void vcParticleSystemStartEmitting(uint32_t handle, uint32_t *p_edx, uint32_t *p
 	if (t1 == 0u)
 	{
 		eax = esi;
-		EntityComputeBoundingBox(&eax, &edx, p_ebx, p_ebp, &esi);
+		vcParticleSystemComputeBounds(&eax, &edx, p_ebx, p_ebp, &esi);
 	}
 	check = 0u;
 	handle = esi;
@@ -1348,9 +1345,8 @@ uint32_t vcParticleSystemStopEmitting(uint32_t handle)
 	return eax;
 }
 
-/* Resolves the object handle through vcObjectCacheHandle/vcObjectCacheData, calls
-   EffectObjectSetElementCount with the object's own +0x178 count, then calls
-   vcParticleSystemStartEmitting on it. */
+/* Clears every particle of a system (vcParticleSystemSetCount with the same capacity) and starts it
+   emitting again. */
 uint32_t vcParticleSystemRestart(uint32_t edx, uint32_t ebx, uint32_t ebp, uint32_t handle)
 {
 	uint32_t count = 0, eax = 0, ecx = 0, esi = 0, ignored = 0;
@@ -1373,16 +1369,15 @@ uint32_t vcParticleSystemRestart(uint32_t edx, uint32_t ebx, uint32_t ebp, uint3
 		eax = vcObjectCacheData;
 	count = MEM32(eax + 0x178u);
 	handle = esi;
-	EffectObjectSetElementCount(edx, handle, count);
+	vcParticleSystemSetCount(edx, handle, count);
 	handle = esi;
 	vcParticleSystemStartEmitting(handle, &ignored, &ebx, &ebp);
 	return ebx;
 }
 
-/* Resolves the object and toggles the 0x4 flag of its 0xEC flags: when arg1 is nonzero it sets 0x4 and
-   adds vcGameTime minus 0x18C to 0x188, otherwise it clears 0x4, restarts the 0x18C/0x190 timers and
-   passes the object to vcObjectReleaseLater. */
-void ObjectSetPaused(uint32_t handle, uint32_t paused)
+/* Pauses a particle system (its update stops, its age keeping the time it had run) or lets it go on,
+   spawning from now and back in the update queue. */
+void vcParticleSystemSetPaused(uint32_t handle, uint32_t paused)
 {
 	uint32_t check = 0, eax = 0, ecx = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0;
 	uint32_t t1 = 0;
@@ -1427,9 +1422,9 @@ void ObjectSetPaused(uint32_t handle, uint32_t paused)
 	MEM32(eax + 0x188u) = MEM32(eax + 0x188u) + (ecx - esi);
 }
 
-/* Resolves the object handle through vcObjectCacheHandle/vcObjectCacheData, calls ParticleSystemSpawn
-   with the object and the given arguments, then releases the handle with vcObjectReleaseLater. */
-uint32_t ObjectSpawnParticleSystem(uint32_t handle, uint32_t position, uint32_t velocity, uint32_t size)
+/* Emits one particle of a particle system from outside, at a position with a velocity and a size
+   (vcParticleSystemNewParticle), and puts the system in the update queue. */
+uint32_t vcParticleSystemEmitParticle(uint32_t handle, uint32_t position, uint32_t velocity, uint32_t size)
 {
 	uint32_t check = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, size_2 = 0, velocity_2 = 0;
 
@@ -1451,7 +1446,7 @@ uint32_t ObjectSpawnParticleSystem(uint32_t handle, uint32_t position, uint32_t 
 	ebx = position;
 	size_2 = size;
 	velocity_2 = velocity;
-	ParticleSystemSpawn(ebx, edi, velocity_2, size_2, &eax, &ignored);
+	vcParticleSystemNewParticle(ebx, edi, velocity_2, size_2, &eax, &ignored);
 	check = 0u;
 	handle = esi;
 	g_eax = eax;
@@ -1463,7 +1458,7 @@ uint32_t ObjectSpawnParticleSystem(uint32_t handle, uint32_t position, uint32_t 
 
 /* The vcParticleSystem class copy: fills the new system from the given one (0x6A words), takes a
    reference on its object, clears its particles and counters and makes room for the same number of
-   particles (EffectObjectSetElementCount), then copies the scene object part. */
+   particles (vcParticleSystemSetCount), then copies the scene object part. */
 uint32_t vcParticleSystem_Copy(uint32_t handle, uint32_t source)
 {
 	uint32_t count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, from = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
@@ -1502,7 +1497,7 @@ uint32_t vcParticleSystem_Copy(uint32_t handle, uint32_t source)
 	edx = vcParticleSystem_particle_capacity(esi);
 	count = edx;
 	handle = ebp;
-	EffectObjectSetElementCount(edx, handle, count);
+	vcParticleSystemSetCount(edx, handle, count);
 	from = esi;
 	handle = ebp;
 	x86_call(vcSceneObjectCopy_entry, 0x0013378Fu, 2, handle, from);
@@ -1511,7 +1506,7 @@ uint32_t vcParticleSystem_Copy(uint32_t handle, uint32_t source)
 }
 
 /* The vcParticleSystem class reload: skips the 12 bytes of its own settings, reloads the object it draws
-   with (+0xC8) and sizes its particle array again (EffectObjectSetElementCount). Hands back 1. */
+   with (+0xC8) and sizes its particle array again (vcParticleSystemSetCount). Hands back 1. */
 uint32_t vcParticleSystem_Reload(uint32_t handle, uint32_t file, uint32_t object)
 {
 	uint32_t bytes = 0, count = 0, eax = 0, edi = 0, edx = 0, esi = 0, file_2 = 0, handle_2 = 0;
@@ -1530,14 +1525,14 @@ uint32_t vcParticleSystem_Reload(uint32_t handle, uint32_t file, uint32_t object
 	edx = saved_handle;
 	count = vcParticleSystem_particle_capacity(edi);
 	handle = edx;
-	EffectObjectSetElementCount(edx, handle, count);
+	vcParticleSystemSetCount(edx, handle, count);
 	eax = 1u;
 	return eax;
 }
 
-/* Resolves the object handle through vcObjectCacheHandle/vcObjectCacheData and, unless bit 0 of +0xEC is
-   already set, calls EntityComputeBoundingBox on it. */
-uint32_t EntityComputeBoundingBoxIfNeeded(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t handle)
+/* The vcParticleSystem's moved callback: computes its bounds again (vcParticleSystemComputeBounds)
+   unless it keeps a fixed box. */
+uint32_t vcParticleSystemMoved(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t handle)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, ignored = 0;
 
@@ -1547,7 +1542,7 @@ uint32_t EntityComputeBoundingBoxIfNeeded(uint32_t ebx, uint32_t ebp, uint32_t e
 		ecx = vcObjectCacheData;
 		if ((MEM8(ecx + 0xECu) & 1u) != 0u)
 			return eax;
-		EntityComputeBoundingBox(&eax, &ignored, &ebx, &ebp, &esi);
+		vcParticleSystemComputeBounds(&eax, &ignored, &ebx, &ebp, &esi);
 		return eax;
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
@@ -1555,7 +1550,7 @@ uint32_t EntityComputeBoundingBoxIfNeeded(uint32_t ebx, uint32_t ebp, uint32_t e
 		ecx = 0u;
 		if ((MEM8(ecx + 0xECu) & 1u) != 0u)
 			return eax;
-		EntityComputeBoundingBox(&eax, &ignored, &ebx, &ebp, &esi);
+		vcParticleSystemComputeBounds(&eax, &ignored, &ebx, &ebp, &esi);
 		return eax;
 	}
 	edx = vcClassByType(eax >> 16);
@@ -1564,7 +1559,7 @@ uint32_t EntityComputeBoundingBoxIfNeeded(uint32_t ebx, uint32_t ebp, uint32_t e
 	vcObjectCacheData = ecx;
 	if ((MEM8(ecx + 0xECu) & 1u) != 0u)
 		return eax;
-	EntityComputeBoundingBox(&eax, &ignored, &ebx, &ebp, &esi);
+	vcParticleSystemComputeBounds(&eax, &ignored, &ebx, &ebp, &esi);
 	return eax;
 }
 
@@ -1637,10 +1632,9 @@ uint32_t vcParticleSystem_Collect(uint32_t object, uint32_t changed, uint32_t li
 	return eax;
 }
 
-/* Takes a particle from a particle system's free list, initializes its position, color, size, and random
-   spread using vcRandomSpread and vcRandomUnit, calls ColorGetPackedVertexColor and ColorAveragePacked
-   for color, and increments the system's active count. */
-void ParticleSystemSpawnParticle(uint32_t edi, uint32_t velocity, uint32_t scale, uint32_t *p_eax, uint32_t *p_ecx)
+/* Takes a free beam of a beam particle system and sets it at a position with a velocity, its life and
+   color from the system's settings; hands back the beam, or 0 when none is free. */
+void vcBeamParticleSystemNewParticle(uint32_t edi, uint32_t velocity, uint32_t scale, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t eax = *p_eax;
 	uint32_t ecx = *p_ecx;
@@ -1747,9 +1741,9 @@ void ParticleSystemSpawnParticle(uint32_t edi, uint32_t velocity, uint32_t scale
 	*p_ecx = ecx_2;
 }
 
-/* Draws the cached object's linked list of nodes as billboard or oriented quads (per-node position,
-   color, lifetime fade and texture-atlas frame) with D3DDevice_DrawVertices, setting cull mode through
-   D3DDevice_SetRenderState_CullMode and vcRenderStates. */
+/* Draws a particle system's live particles as quads facing the camera (lying flat or stretched along
+   their path where the system says so), each sized and faded by its age and with its frame of the
+   texture sheet. */
 uint32_t vcParticleSystemDraw(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t camera, uint32_t item)
 {
 	uint16_t eax_2 = 0;
@@ -2381,12 +2375,12 @@ void vcParticleSystem_GetSize_entry(void)
 	g_esp += 4u;
 }
 
-void ParticleSystemSpawn_entry(void)
+void vcParticleSystemNewParticle_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	uint32_t eax_out = g_eax;
 	uint32_t ecx_out = g_ecx;
-	ParticleSystemSpawn(g_ebx, g_edi, ARG32(1), ARG32(2), &eax_out, &ecx_out);
+	vcParticleSystemNewParticle(g_ebx, g_edi, ARG32(1), ARG32(2), &eax_out, &ecx_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -2424,7 +2418,7 @@ void vcParticleSystemQueueDraw_entry(void)
 	g_esp += 4u;
 }
 
-void EntityComputeBoundingBox_entry(void)
+void vcParticleSystemComputeBounds_entry(void)
 {
 	uint32_t edi_kept = g_edi;
 	uint32_t eax_out = g_eax;
@@ -2432,7 +2426,7 @@ void EntityComputeBoundingBox_entry(void)
 	uint32_t ebx_out = g_ebx;
 	uint32_t ebp_out = g_ebp;
 	uint32_t esi_out = g_esi;
-	EntityComputeBoundingBox(&eax_out, &edx_out, &ebx_out, &ebp_out, &esi_out);
+	vcParticleSystemComputeBounds(&eax_out, &edx_out, &ebx_out, &ebp_out, &esi_out);
 	g_edi = edi_kept;
 	g_eax = eax_out;
 	g_edx = edx_out;
@@ -2442,10 +2436,10 @@ void EntityComputeBoundingBox_entry(void)
 	g_esp += 4u;
 }
 
-void EffectObjectSetElementCount_entry(void)
+void vcParticleSystemSetCount_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = EffectObjectSetElementCount(g_edx, ARG32(0), ARG32(1));
+	g_eax = vcParticleSystemSetCount(g_edx, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -2484,10 +2478,10 @@ void vcParticleSystemRestart_entry(void)
 	g_esp += 4u;
 }
 
-void ObjectSetPaused_entry(void)
+void vcParticleSystemSetPaused_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	ObjectSetPaused(ARG32(0), ARG32(1));
+	vcParticleSystemSetPaused(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -2495,10 +2489,10 @@ void ObjectSetPaused_entry(void)
 	g_esp += 4u;
 }
 
-void ObjectSpawnParticleSystem_entry(void)
+void vcParticleSystemEmitParticle_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ObjectSpawnParticleSystem(ARG32(0), ARG32(2), ARG32(3), ARG32(4));
+	g_eax = vcParticleSystemEmitParticle(ARG32(0), ARG32(2), ARG32(3), ARG32(4));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -2528,10 +2522,10 @@ void vcParticleSystem_Reload_entry(void)
 	g_esp += 4u;
 }
 
-void EntityComputeBoundingBoxIfNeeded_entry(void)
+void vcParticleSystemMoved_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = EntityComputeBoundingBoxIfNeeded(g_ebx, g_ebp, g_esi, ARG32(0));
+	g_eax = vcParticleSystemMoved(g_ebx, g_ebp, g_esi, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -2561,12 +2555,12 @@ void vcParticleSystem_Collect_entry(void)
 	g_esp += 4u;
 }
 
-void ParticleSystemSpawnParticle_entry(void)
+void vcBeamParticleSystemNewParticle_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	uint32_t eax_out = g_eax;
 	uint32_t ecx_out = g_ecx;
-	ParticleSystemSpawnParticle(g_edi, ARG32(1), ARG32(2), &eax_out, &ecx_out);
+	vcBeamParticleSystemNewParticle(g_edi, ARG32(1), ARG32(2), &eax_out, &ecx_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

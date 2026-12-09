@@ -46,7 +46,7 @@ uint32_t D3DEndPushBlock(uint32_t push_pointer)
 
 /* Empties the two object lists of a screen's scene before a frame is rendered: zeroes their counts
    (+0x2D0 and +0x2D4) and notes vcGameTime at +0x2B8. GameFrameProcess, GameFrameRender,
-   LoadingScreenRender and PlayerViewRender call it, then ObjectListRebuildAndSort. */
+   LoadingScreenRender and PlayerViewRender call it, then CameraSortDrawLists. */
 void ObjectListsReset(uint32_t camera)
 {
 	uint32_t eax = 0, edx = 0;
@@ -170,9 +170,9 @@ uint32_t ScreenFrameUpdate(uint32_t camera)
 }
 
 /* Only jumps to DoNothing: a second entry of it that eight places of the frame, the render, the loading
-   screen and the shutdown call (PlayerViewRender, GameFrameProcess, GameFrameRender,
-   GameObjectRenderFrame, GameShutdownSubsystems, GameSystemsShutdown, LoadingScreenRender,
-   PlayerViewRenderFrame), where the retail build left an empty call. */
+   screen and the shutdown call (PlayerViewRender, GameFrameProcess, GameFrameRender, ScreenRenderFrame,
+   GameShutdownSubsystems, GameSystemsShutdown, LoadingScreenRender, PlayerViewRenderFrame), where the
+   retail build left an empty call. */
 void DoNothingStub(void)
 {
 	DoNothing();
@@ -3458,11 +3458,9 @@ void SceneDrawIndexedGeometry(uint32_t handle)
 	g_esp = g_esp + 0x80u;
 }
 
-/* Walks the node chain at the object's offset 0x178, builds alpha-faded quad vertices (allocated by
-   VertexBufferLockSpace and transformed by VectorNormalize), and draws them with D3DDevice_DrawVertices
-   while toggling D3DDevice_SetRenderState_CullMode and render states, probably rendering a trail/ribbon
-   effect. */
-uint32_t RenderNodeGeometry(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t camera, uint32_t item)
+/* Draws a beam particle system's live beams as quads turned to the camera (stretched from tail to head
+   where the system says so), each faded by its age and with its frame of the texture sheet. */
+uint32_t vcBeamParticleSystemDraw(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t camera, uint32_t item)
 {
 	uint8_t ecx_2 = 0, edx_2 = 0;
 	uint32_t count = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, ignored = 0, lights = 0, matrix = 0, more_lights = 0, slot = 0, start_out = 0, vector = 0, vertex_count = 0;
@@ -4836,10 +4834,10 @@ void SceneDrawIndexedGeometry_entry(void)
 	g_esp += 4u;
 }
 
-void RenderNodeGeometry_entry(void)
+void vcBeamParticleSystemDraw_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = RenderNodeGeometry(g_ebx, g_ebp, g_esi, g_edi, ARG32(0), ARG32(1));
+	g_eax = vcBeamParticleSystemDraw(g_ebx, g_ebp, g_esi, g_edi, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

@@ -176,8 +176,10 @@ uint32_t VersusCheckMatchEndSinglePlayerFromHandle(uint32_t eax)
 	return eax_2;
 }
 
-/* Clears the versus score globals 0x1E681C through 0x1E6838 and sets 0x1E6818 to 0xFFFFFFFF. */
-uint32_t VersusScoresReset(void)
+/* Zeroes both players' counts of shots and missiles fired and hit (PlayerShotsFired, PlayerShotsHit,
+   PlayerMissilesFired, PlayerMissilesHit) and sets VersusSurprisePlayer to none, as every session
+   starts. */
+uint32_t PlayerShotStatsReset(void)
 {
 	uint32_t eax = 0;
 
@@ -376,9 +378,9 @@ void VersusCheckMatchEndSinglePlayerFromHandle_entry(void)
 	g_esp += 4u;
 }
 
-void VersusScoresReset_entry(void)
+void PlayerShotStatsReset_entry(void)
 {
-	g_eax = VersusScoresReset();
+	g_eax = PlayerShotStatsReset();
 	g_esp += 4u;
 }
 

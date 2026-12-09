@@ -10,8 +10,7 @@
  */
 #include "decompiled.h"
 
-/* Zeroes the PlayerFamily_VA family struct, sets its name to PlayerText_VA and type count to 1,
-   registers Player_Register, resets PlayerCount and calls GameObjectRegisterFamily. */
+/* Sets up and registers the family of the Player object type, with no players counted yet. */
 void PlayerFamilyInit(void)
 {
 	uint32_t definition = 0, family = 0, ignored = 0, ignored_2 = 0;
@@ -30,9 +29,7 @@ void PlayerFamilyInit(void)
 	GameObjectRegisterFamily(family, definition, &ignored, &ignored_2);
 }
 
-/* Stores entity_handle into the player's +0x44 handle field and port into +0x4C, then sends message
-   0x3E8 to that player object with GameObjectSendMessage; called from PlayerSetupUnit and
-   PlayerRespawnUnit. */
+/* Gives a player its unit and pad port, and tells the unit that the player is now its controller. */
 void PlayerSetUnitHandle(uint32_t player_handle, uint32_t entity_handle, uint32_t port)
 {
 	uint32_t data = 0, data_size = 0, eax = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, receiver = 0, sender = 0;
@@ -59,9 +56,8 @@ void PlayerSetUnitHandle(uint32_t player_handle, uint32_t entity_handle, uint32_
 	x86_call(GameObjectSendMessage, 0x0001779Cu, 5, message_id, sender, receiver, data, data_size);
 }
 
-/* Resolves the player handle with GameObjectFromHandle and, if the player's +0x3A0 function pointer is
-   set, calls it with the player handle as its argument. */
-uint32_t PlayerCallUpdate(uint32_t player_handle)
+/* Runs a player's read_pad function, which turns the pad into the unit's controls for this update. */
+uint32_t PlayerReadPad(uint32_t player_handle)
 {
 	uint32_t arg0 = 0, eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
 
@@ -82,8 +78,8 @@ uint32_t PlayerCallUpdate(uint32_t player_handle)
 	return eax;
 }
 
-/* Draws a player's view (PlayerViewRender). With two or more players in sniper mode (state 3) it first
-   hides the player's own unit's reticle scene object. */
+/* Draws a player's view. In split screen, while the view is the sniper view, it first hides the player's
+   own unit model. */
 uint32_t PlayerRenderView(uint32_t ebx, uint32_t ebp, uint32_t player_handle)
 {
 	uint32_t clear = 0, eax = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0, slot = 0;
@@ -161,8 +157,7 @@ uint32_t PlayerRenderView(uint32_t ebx, uint32_t ebp, uint32_t player_handle)
 	return eax;
 }
 
-/* Resolves the object from the handle with GameObjectFromHandle (or uses GameObjectLastObject when it
-   equals GameObjectLastHandle) and calls PlayerCameraUpdate on the object's slot at +0x50. */
+/* Updates the camera of the view of the player with that handle. */
 void PlayerCameraUpdateByHandle(uint32_t edi, uint32_t player_handle, uint32_t *p_eax, uint32_t *p_ebx, uint32_t *p_ebp)
 {
 	uint32_t handle = 0, ignored = 0, ignored_2 = 0, view = 0;
@@ -180,8 +175,8 @@ void PlayerCameraUpdateByHandle(uint32_t edi, uint32_t player_handle, uint32_t *
 	PlayerCameraUpdate(edi, view, p_eax, p_ebx, p_ebp);
 }
 
-/* Reads a player record with vcFileReadBytes and vcFileReadU32, creates the object with
-   GameObjectCreateInFile and increments PlayerCount. */
+/* Loads a player from the level file: reads its record, creates the Player from it and counts it in
+   PlayerCount. */
 uint32_t PlayerCreateFromFile(uint32_t file, uint32_t object_type)
 {
 	uint32_t bytes = 0, data = 0, eax = 0, esi = 0, family = 0, ignored = 0, size = 0, to = 0, type = 0;
@@ -219,8 +214,9 @@ uint32_t PlayerCreateFromFile(uint32_t file, uint32_t object_type)
 	return eax;
 }
 
-/* Creates a player's game object with GameObjectCreate, assigns it to Players and PlayerPorts, sets its
-   position and HUD text from the type code, and sends GameObjectSendMessage 0x3EE to the player. */
+/* Makes a player's unit at their stand-in node (the craft chosen in the menus or the level's, with its
+   pack, paint, start speed and mode), gives it to the Player with the pad port, and sets up lock-on, the
+   camera and the HUD. */
 uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 {
 	uint32_t zero = 0;
@@ -245,7 +241,7 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 		PlayerUnitObjects(ebx) = ebp;
 	}
 	index = ebx;
-	eax = PlayerStandInEntityNodeFindNth(index);
+	eax = PlayerStandInEntityNodeFindNthPlayer(index);
 	esi = eax;
 	if (esi == ebp)
 	{
@@ -492,7 +488,7 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 	}
 	enabled = 1u;
 	entity_2 = edi;
-	EntitySetTargetHandle(entity_2, enabled);
+	EntitySetLockOnEnabled(entity_2, enabled);
 	data_size = 0u;
 	data = 0u;
 	receiver = esi;
@@ -521,8 +517,7 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 	return eax;
 }
 
-/* Releases and clears the two global objects at 0x1BC988 and 0x1BC98C by calling vcObjectRelease on
-   each. */
+/* Releases the objects PlayerSetupUnit took for the players' craft. */
 uint32_t PlayerUnitObjectsRelease(void)
 {
 	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
@@ -566,9 +561,9 @@ void PlayerControlsOnSetReturn(void)
 {
 }
 
-/* Computes a signed wrapped offset from offset: takes its sign, subtracts dead_zone from its magnitude,
-   and returns a value scaled by (dead_zone+ramp-32.5) that wraps around 2*ramp. */
-double SignedTriangularFalloff(uint32_t dead_zone, uint32_t ramp, uint32_t offset)
+/* Gives how far the chase camera swings for a target at that angle: nothing up to a start angle, rising
+   and then falling again beyond it, with the angle's sign. */
+double CameraSwingForAngle(uint32_t dead_zone, uint32_t ramp, uint32_t offset)
 {
 	uint32_t stack = 0, stack_1FFFF0 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
@@ -606,9 +601,8 @@ double SignedTriangularFalloff(uint32_t dead_zone, uint32_t ramp, uint32_t offse
 	return f0;
 }
 
-/* For the object at view, passes its first field to CameraFree and destroys and clears the objects at
-   offsets 0x344, 0x348 and 0x34C with GameObjectDestroy. */
-void PlayerDestroyAttachedObjects(uint32_t edx, uint32_t view)
+/* Destroys what a player's view holds: its camera, radar, sniper screen and HUD. */
+void PlayerViewDestroy(uint32_t edx, uint32_t view)
 {
 	uint32_t camera = 0, eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 
@@ -642,10 +636,8 @@ void PlayerDestroyAttachedObjects(uint32_t edx, uint32_t view)
 	}
 }
 
-/* Resets a display slot's object list with ObjectListsReset and ObjectListRebuildAndSort, clears its
-   viewport with ScreenClearViewport, walks the GameObjectFamilies(11) objects with
-   GameObjectGetAttachedObject and ObjectScreenQuadListDraw, then shows and updates it with ScreenShow
-   and ScreenUpdate. */
+/* Draws one player's view: the world through its camera, then the radar, sniper screen, letterbox,
+   reticles, HUD, texts and pause or reconnect screen, and shows the frame after the last view. */
 uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t slot)
 {
 	uint8_t draw_flags = 0;
@@ -660,7 +652,7 @@ uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t slot)
 	object = MEM32(esi);
 	SceneBoundsTreeQueueDraws(object);
 	camera = MEM32(esi);
-	ObjectListRebuildAndSort(camera);
+	CameraSortDrawLists(camera);
 	if (PlayerCount <= 1)
 	{
 		stack = 0x3F800000u;
@@ -726,7 +718,7 @@ uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t slot)
 	draw_view = MEM32(esi);
 	LevelTerrainDraw(draw_view, use_flat_color, draw_flags);
 	camera = MEM32(esi);
-	GameObjectInvokeChildrenVirtual(camera, &ignored, &ignored_2);
+	CameraDrawQueued(camera, &ignored, &ignored_2);
 	ecx = MEM32(esi);
 	camera = ecx;
 	WaterNodesUpdateWithThunder(ecx, camera);
@@ -769,7 +761,7 @@ uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t slot)
 				{
 					view_2 = MEM32(esi);
 					handle = saved_eax_2;
-					ObjectScreenQuadListDraw(edi, handle, view_2, &ignored, &ecx, &ebx_2, &ebp_2, &esi);
+					LensFlareDraw(edi, handle, view_2, &ignored, &ecx, &ebx_2, &ebp_2, &esi);
 				}
 			}
 			ebp_2++;
@@ -807,7 +799,7 @@ uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t slot)
 		}
 	}
 	LetterboxDraw(&ignored, &ecx);
-	ReticleDrawElements(&ignored, &ecx);
+	CinemaNodesDraw(&ignored, &ecx);
 	eax = MEM32(esi + 0x34Cu);
 	if (eax != 0u)
 	{
@@ -879,8 +871,8 @@ uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t slot)
 	return eax;
 }
 
-/* Sets the near and far clip planes of the object whose handle is read from object by calling
-   CameraSetProjection with LevelNearPlane_VA, LevelFarPlane_VA and arg1. */
+/* Sets the field of view of a view's camera in degrees, keeping the level's near and far planes; the
+   sniper zoom uses it. */
 uint32_t PlayerViewSetFieldOfView(uint32_t object, uint32_t fov)
 {
 	uint32_t camera = 0, eax = 0, far_plane = 0, fov_degrees = 0, near_plane = 0;
@@ -893,8 +885,7 @@ uint32_t PlayerViewSetFieldOfView(uint32_t object, uint32_t fov)
 	return eax;
 }
 
-/* Stores the float in time into the field at +0x2F8 of object; PlayerSniperEnter and
-   PlayerSniperControls call it with a display time (60 * FLOAT_AT(esi+0x3C0) in the player update). */
+/* Sets the view's gun_tilt, the angle that pitches the sniper view up or down. */
 uint32_t PlayerViewSetGunTilt(uint32_t object, uint32_t time)
 {
 	uint32_t eax = 0;
@@ -904,10 +895,8 @@ uint32_t PlayerViewSetGunTilt(uint32_t object, uint32_t time)
 	return eax;
 }
 
-/* Called from CameraUpdateView: pushes the vec3 at ebx into the object's position history at +0x1C
-   (count at +0x18, capped by the class field at +0xD4 to 60), averages that history, and eases the
-   smoothed floats at +0x2EC/+0x2F0/+0x2F4 toward FLOAT_AT(obj+0xC/+0x10/+0x14) plus the class fields at
-   +0xC4/+0xCC/+0xD0 (doubled when Players(1) is set), resolving the object through GameObjectFromHandle. */
+/* Smooths the chase camera: averages the unit's direction over the last camera_lag updates and eases
+   distance, height and look-ahead toward the spec's, with double distance in split screen. */
 void CameraUpdateHistoryAndSmoothing(uint32_t view, uint32_t position)
 {
 	uint8_t eax_2 = 0;
@@ -1097,11 +1086,9 @@ void CameraUpdateHistoryAndSmoothing(uint32_t view, uint32_t position)
 	g_esp = g_esp + 0x14u;
 }
 
-/* When PlayerCount > 1 it gets the screen rect via vcScreenGetRect and splits it between Players(0) and
-   Players(1) by halving the offsets at +0x2C4/+0x2CC, then resets the player's view state and near/far
-   planes and calls CameraSetProjection, CameraUpdateView, CameraBuildViewProjectionMatrices and
-   vcSoundSetListener to set up the camera. */
-void PlayerCameraUpdateViewport(uint32_t view, uint32_t mode, uint32_t *p_eax, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p_esi, uint32_t *p_edi)
+/* Puts a player's view in a camera mode: sets the viewport (half the screen with two players) and the
+   HUD's place, resets the projection and updates the view and the sound listener. */
+void PlayerCameraSetMode(uint32_t view, uint32_t mode, uint32_t *p_eax, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p_esi, uint32_t *p_edi)
 {
 	uint32_t ebx = *p_ebx;
 	uint32_t esi = *p_esi;
@@ -1275,9 +1262,9 @@ void PlayerCameraUpdateViewport(uint32_t view, uint32_t mode, uint32_t *p_eax, u
 	*p_edi = edi_2;
 }
 
-/* Updates a player's camera each frame: in versus with a winner it moves the viewport edges, then by the
-   camera's mode (+4) works out its view (CameraUpdateView, the parent's or the object's transform, the
-   interpolated ones), builds the view and projection matrices and puts the sound listener there. */
+/* Updates a player's camera each frame: moves the viewport edges for the versus wipe, works out the view
+   for its mode (or from CameraNode), builds the view and projection matrices and puts the sound listener
+   there. */
 void PlayerCameraUpdate(uint32_t edi, uint32_t view, uint32_t *p_eax, uint32_t *p_ebx, uint32_t *p_ebp)
 {
 	uint32_t a = 0, arg1 = 0, b = 0, camera = 0, eax = 0, ecx = 0, edi_2 = 0, edx = 0, esi = 0, far_plane = 0, fov_degrees = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, near_plane = 0, object = 0, orientation = 0, orientation_2 = 0, out = 0, pitch = 0, player = 0, position = 0, position_2 = 0, rect = 0, roll = 0;
@@ -1389,29 +1376,29 @@ void PlayerCameraUpdate(uint32_t edi, uint32_t view, uint32_t *p_eax, uint32_t *
 				position_2 = g_esp;
 				matrix = g_esp + 0xCu;
 				object = esi;
-				GameObjectGetParentAttachedTransform(object, matrix, position_2);
+				PlayerViewUpdateFromNode(object, matrix, position_2);
 				break;
 			case 3:
 				position_2 = g_esp;
 				matrix = g_esp + 0xCu;
 				edi_2 = esi;
-				GameObjectUpdateWorldTransform(edi_2, matrix, position_2);
+				PlayerViewUpdateSniper(edi_2, matrix, position_2);
 				break;
 			case 4:
 				position_2 = g_esp;
 				matrix = g_esp + 0xCu;
-				EntityUpdateInterpolatedTransform(matrix, position_2, p_ebx, &esi);
+				PlayerViewUpdateIntoSniper(matrix, position_2, p_ebx, &esi);
 				break;
 			case 5:
 				position_2 = g_esp;
 				matrix = g_esp + 0xCu;
-				GameObjectInterpolatePositionByTime(matrix, position_2, p_ebx, &esi);
+				PlayerViewUpdateOutOfSniper(matrix, position_2, p_ebx, &esi);
 				break;
 			case 7:
 				position = g_esp;
 				matrix_2 = g_esp + 0xCu;
 				view = esi;
-				*p_ebp = GameObjectGetRenderTransform(*p_ebp, view, matrix_2, position);
+				*p_ebp = PlayerViewUpdateWinner(*p_ebp, view, matrix_2, position);
 				break;
 			case 2:
 			case 6:
@@ -1483,8 +1470,8 @@ void PlayerCameraUpdate(uint32_t edi, uint32_t view, uint32_t *p_eax, uint32_t *
 	*p_eax = eax;
 }
 
-/* Allocates a player camera with CameraCreate and GameObjectCreate, builds its split-screen viewport
-   from vcScreenGetRect/vcRectCopy/vcRectSet/vcRectOffset, and calls PlayerCameraUpdateViewport. */
+/* Builds a player's view: the camera on the whole or half screen, the sniper screen, HUD and radar, the
+   camera distances from the unit's spec, and the camera mode. */
 void PlayerCameraCreate(uint32_t edx, uint32_t player_handle, uint32_t mode)
 {
 	uint32_t across = 0, arg4 = 0, bottom = 0, camera = 0, down = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, family = 0, far_plane = 0, field_of_view = 0, from = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, near_plane = 0, rect = 0, right = 0, screen_rect = 0, start_data = 0, start_data_size = 0, to = 0, top = 0, type = 0, view = 0;
@@ -1646,7 +1633,7 @@ void PlayerCameraCreate(uint32_t edx, uint32_t player_handle, uint32_t mode)
 	mode = saved_mode;
 	view = esi;
 	MEM32(esi + 0x344u) = eax;
-	PlayerCameraUpdateViewport(view, mode, &ignored_2, &ebx, &ebp, &esi, &edi);
+	PlayerCameraSetMode(view, mode, &ignored_2, &ebx, &ebp, &esi, &edi);
 	eax = PlayerCameraMade;
 	PlayerCameraUnused(2) = edi;
 	PlayerCameraUnused(3) = edi;
@@ -1655,7 +1642,8 @@ void PlayerCameraCreate(uint32_t edx, uint32_t player_handle, uint32_t mode)
 	g_esp = g_esp + 0x50u;
 }
 
-/* Clears the ControllerItemsDisabled_VA array to zero with x86_rep_stos32 (0xC dwords) and returns 0. */
+/* Turns every pad item back on (clears ControllerItemsDisabled): as a level starts, and for a
+   DisableControllerItemsAction with no items. */
 uint32_t ControllerItemsDisabledClear(void)
 {
 	uint32_t eax = 0;
@@ -1718,8 +1706,7 @@ uint32_t PadGetNthOpenPort(uint32_t nth)
 	return eax;
 }
 
-/* Checks all vcPads for vcPad_pressed_start or vcPad_pressed_a and scans four player structures from
-   0x2BE1F0 with stride 0x210 for a set flag, returning 1 and the found index in arg0, or 0 if none. */
+/* Whether any of the four pads just pressed A or START; puts that pad's port in the argument. */
 uint32_t AnyPadStartOrAPressed(uint32_t found_port)
 {
 	uint32_t zero = 0;
@@ -1760,7 +1747,7 @@ uint32_t AnyPadStartOrAPressed(uint32_t found_port)
 	return eax;
 }
 
-/* Clears the first two dwords of the structure at list and returns 0. */
+/* Empties a player's two sniper model slots. */
 uint32_t SniperModelsClear(uint32_t list)
 {
 	uint32_t eax = 0, ecx = 0;
@@ -1794,7 +1781,7 @@ uint32_t SniperModelsAdd(uint32_t list, uint32_t item)
 	return eax;
 }
 
-/* Stores edx in slot eax of the array at ecx and returns 1. */
+/* The end of SniperModelsAdd. */
 uint32_t SniperModelsAddTail(uint32_t slot, uint32_t list, uint32_t item)
 {
 	MEM32(list + slot * 4u) = item;
@@ -1802,7 +1789,7 @@ uint32_t SniperModelsAddTail(uint32_t slot, uint32_t list, uint32_t item)
 	return slot;
 }
 
-/* Clears, in the two-dword array at list, any entry equal to item and returns 2. */
+/* Takes a model out of a player's sniper model slots. */
 uint32_t SniperModelsRemove(uint32_t list, uint32_t item)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0;
@@ -1960,9 +1947,9 @@ void PlayerTimerSetVisible(uint32_t player, uint32_t visible)
 	}
 }
 
-/* Checks ControllerItems_white_black_right_thumb and PlayerCount, then scans the player's candidate
-   handles via GameObjectFromHandle for an on-screen nearest target, updating the target handle and lock
-   flag and returning it. */
+/* Moves a player's lock to the next enemy that is on screen and in sight (the nearest never targeted,
+   else the one targeted longest ago), and drops it in cinema, with buttons off, or in versus with auto
+   target off. */
 uint32_t PlayerUpdateLockOnTarget(uint32_t player, uint32_t entity)
 {
 	uint32_t a = 0, a_2 = 0, b = 0, b_2 = 0, camera = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_record = 0, esi = 0, handle = 0, handle_b = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_a = 0, object_b = 0, out = 0, play_sound = 0, remaining_ms = 0, screen_x = 0, screen_y = 0, stick_down = 0, stick_left = 0, stick_right = 0, stick_up = 0, world_point = 0;
@@ -2245,8 +2232,8 @@ uint32_t PlayerUpdateLockOnTarget(uint32_t player, uint32_t entity)
 	return eax;
 }
 
-/* Checks vcPadIsOpen on PlayerPorts(0) and PlayerPorts(1) and, when a pad is not open, formats string
-   0x7EE with vcStringManagerGetText and crt_sprintf and passes it to ScreenCreateTextObject. */
+/* When the controller of a watched player (MenuPlayer1PadWatched, MenuPlayer2PadWatched) is out, shows
+   the screen that asks to reconnect it into its port and press START. */
 uint32_t PlayerPadCheck(void)
 {
 	uint32_t arg2 = 0, arg2_2 = 0, arg3 = 0, buffer = 0, eax = 0, edx = 0, esi = 0, format = 0, ignored = 0, ignored_2 = 0, manager = 0, mode = 0, number = 0, parent = 0, port = 0, port_2 = 0, seconds = 0, text = 0;
@@ -2309,9 +2296,9 @@ uint32_t PlayerPadCheck(void)
 	return eax;
 }
 
-/* Sends the entity a player controls the message that asks for another mode (0x3ED, as
-   PlayerControlsReadButtons does) with the mode's number: 0 and 1 are VeritechFighterChangeMode's
-   battloid and guardian, 3 the sniper (VeritechBattloidSpecialAction). */
+/* Sends the entity the player controls the message that asks for another mode: 0 battloid, 1 guardian, 2
+   fighter, 3 sniper (VeritechBattloidChangeMode, VeritechGuardianChangeMode, VeritechFighterChangeMode
+   answer it). */
 uint32_t PlayerRequestModeChange(uint32_t ecx, uint32_t esi, uint32_t mode)
 {
 	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, receiver = 0, sender = 0;
@@ -2397,9 +2384,9 @@ void PlayerSniperEnter(uint32_t player)
 	g_esp = g_esp + 0x38u;
 }
 
-/* Creates the gun effects text from GunEffectsText_VA if it does not exist and starts its 0x1F4 ms
-   display timer at vcGameTime. */
-void GunEffectsTextStart(uint32_t player)
+/* Starts the camera's half-second turn into or out of the sniper view: finds the unit's "gun effects"
+   node if the view has not yet and records the time and the duration. */
+void PlayerViewStartSniperTurn(uint32_t player)
 {
 	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0, name = 0;
 
@@ -2425,9 +2412,9 @@ void GunEffectsTextStart(uint32_t player)
 	MEM32(Player_view_VA(player) + 0x340u) = 0x1F4u;
 }
 
-/* Copies the pad's pressed-left values read through vcPad_pressed_left_x_VA(vcPads(arg0)) into
-   StatsSetValue slots 0x46 through 0x5B. */
-uint32_t PadPressedLeftToStats(uint32_t port)
+/* Writes the 22 just-pressed flags of a pad (vcPad.pressed_left_x to pressed_back) into stats 0x46 to
+   0x5B, counters the level's logic reads by number. */
+uint32_t StatsSetPadPresses(uint32_t port)
 {
 	uint32_t count = 0, eax = 0, edi = 0, esi = 0, stat_index = 0, sum = 0;
 
@@ -2445,9 +2432,9 @@ uint32_t PadPressedLeftToStats(uint32_t port)
 	return eax;
 }
 
-/* Updates the pad input object's smoothed float fields from its input value (the -1..1 field and the
-   field clamped to 0..0.3) and calls HUDScreenSetBoundaryWarning on the object linked through its
-   handle. */
+/* Within PlayerBoundsMargin of the level's ceiling with the nose up, or of its floor with the nose down,
+   overrides the unit's pitch control to turn it back (capping its boost near the floor) and shows the
+   HUD's boundary warning. */
 uint32_t PlayerKeepInsideHeight(uint32_t entity)
 {
 	uint32_t eax = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, index = 0, object_handle = 0, value = 0;
@@ -2599,10 +2586,9 @@ uint32_t PlayerKeepInsideHeight(uint32_t entity)
 	return eax;
 }
 
-/* Reads the pad state at arg2 (analog values at 0x8/0xC/0x10, 0x20/0x28/0x2C, 0x38/0x50/0x60), and sets
-   the left/right/up/down bits (1,2,4,8) in the object arg1's field at 0x3FC, clamping the analog at 0x60
-   to [-1,1] and 0x20/0x2C, resolving the object from the handle at 0x18C via GameObjectFromHandle when
-   the flag at +4 calls for it, and calling HUDScreenSetBoundaryWarning. */
+/* Within PlayerBoundsMargin of the sides of the level's box, turns the unit back (overriding its turn,
+   sideways and boost controls and stopping the ones that would carry it out) and shows the HUD's
+   boundary warning, keeping the edges it is near in the Player's bounds_bits. */
 uint32_t PlayerKeepInsideBounds(uint32_t player, uint32_t entity)
 {
 	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, index = 0, object_handle = 0, value = 0;
@@ -2960,8 +2946,9 @@ uint32_t PlayerKeepInsideBounds(uint32_t player, uint32_t entity)
 	return eax;
 }
 
-/* Handles the pad B button for the game object from entity_handle, setting flag bits 0x18 at +4 and a
-   0xC8 repeat delay at +0x3E8, and calling EntityAcquireTarget or EntityLockOnReset on press or hold. */
+/* Handles B in the modes that lock several targets: pressing it drops the locks, holding it adds one
+   every 200 ms (EntityAcquireTarget), and letting it go pulls the entity's second trigger, so the
+   missiles fire at them. */
 void PlayerControlsReadSecondTrigger(uint32_t entity_handle, uint32_t player, uint32_t port, uint32_t *p_eax, uint32_t *p_lock_entity)
 {
 	uint32_t lock_entity = *p_lock_entity;
@@ -3032,7 +3019,7 @@ void PlayerControlsReadSecondTrigger(uint32_t entity_handle, uint32_t player, ui
 		else
 		{
 			entity = lock_entity;
-			eax = EntityLockOnReset(entity);
+			eax = EntityLockOnKeepFirst(entity);
 			edx = saved_player;
 			Player_lock_on_time(edx) = edi + 0xC8u;
 			ecx = ControllerItems_b(ControllerItemsDisabled_VA);
@@ -3097,7 +3084,7 @@ void PlayerControlsReadSecondTrigger(uint32_t entity_handle, uint32_t player, ui
 			if (f0 != t1)
 			{
 				entity = lock_entity;
-				eax = EntityLockOnReset(entity);
+				eax = EntityLockOnKeepFirst(entity);
 			}
 			*p_eax = eax;
 			*p_lock_entity = lock_entity;
@@ -3110,15 +3097,16 @@ void PlayerControlsReadSecondTrigger(uint32_t entity_handle, uint32_t player, ui
 	if (f0 != t1)
 	{
 		entity = lock_entity;
-		eax = EntityLockOnReset(entity);
+		eax = EntityLockOnKeepFirst(entity);
 	}
 	*p_eax = eax;
 	*p_lock_entity = lock_entity;
 }
 
-/* Reads the gamepad (vcPads) for the local player and updates its aim/turn rates at 0x3BC-0x3D8 and
-   pitch/yaw/roll, fires or switches weapons via PlayerUpdateLockOnTarget and AimTargetSelectNearest, and
-   handles the start and Y buttons. */
+/* The sniper view's pad: the triggers zoom, the left stick looks up and down (ControlsInvertSniper) and
+   turns the unit, more slowly the more it is zoomed in; X or B held charges the shot and letting go
+   fires it with a random recoil; the lock-on buttons and the right stick choose a target and START
+   pauses. Y, or sinking to 60 units over the level's floor, leaves the mode. */
 uint32_t PlayerSniperControls(uint32_t player_handle)
 {
 	bool L_03E40F = false, L_03E415 = false, L_03E4B6 = false, L_03E5D0 = false;
@@ -3904,10 +3892,11 @@ double PlayerGetStartSpeed(uint32_t player_handle)
 	return f0;
 }
 
-/* Reads the pad through vcPad_* on vcPads while ControllerItemsDisabled_VA permits input, moves the menu
-   cursor by calling PlayerRequestModeChange with a 0-3 index (or PlayerUpdateLockOnTarget when a delay
-   timer at 0x1EB3F8 has elapsed), plays PlayerClickSound through SoundSlotPlayObject on a confirmed
-   press, and feeds the right stick to AimTargetSelectNearest. */
+/* Reads the buttons every mode shares for a unit that is alive: the d-pad asks for battloid, guardian or
+   fighter (with the sumo pack the request waits half a second for Y to confirm it), X and B hold the
+   entity's first and second trigger, Y asks for the special action, white, black, the right stick
+   pressed or tilted choose a locked target and START pauses; a button the level switched off plays a
+   click. It leaves the movement controls at zero for the caller to fill. */
 uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_record)
 {
 	bool L_03EEA4 = false, L_03EEAA = false, L_03EEB6 = false, L_03EFDB = false;
@@ -4487,7 +4476,7 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 	}
 	edi = saved_ecx;
 	port = edi;
-	PadPressedLeftToStats(port);
+	StatsSetPadPresses(port);
 	esi = edi * 0x210u;
 	eax = MEM32(esi + vcPad_pressed_start_VA(vcPads_VA));
 	ebp = 0u;
@@ -4712,10 +4701,10 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 	return eax;
 }
 
-/* Picks a random eligible object from GameObjectFamilies(11) weighted by its +0x48 field, creates a game
-   object with GameObjectCreate at the chosen or player object's position with random spread, sends
-   message 0x3EE to the player and sets the player's +0x3B8 cooldown from vcGameTime; probably fires a
-   player's weapon. */
+/* Gives a player without a unit a new one, of the craft, pack and paint chosen, at one of the level's
+   multiplayer spawn points (picked at random by their weights) or else at the player's stand-in node,
+   fading in with a new camera and HUD. The other player's unit gets its hit points back (not in a
+   survivor versus) and is pushed away when it is too close. */
 uint32_t PlayerRespawnUnit(uint32_t eax, uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t player)
 {
 	uint32_t zero = 0;
@@ -4749,14 +4738,14 @@ uint32_t PlayerRespawnUnit(uint32_t eax, uint32_t ebx, uint32_t ebp, uint32_t es
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = ebx_2;
 		index = MEM32(g_esp);
-		eax_2 = PlayerStandInEntityNodeFindNth(index);
+		eax_2 = PlayerStandInEntityNodeFindNthPlayer(index);
 		g_esp = g_esp + 4u;
 		if (eax_2 != GameObjectLastHandle)
 		{
 			g_esp = g_esp - 4u;
 			MEM32(g_esp) = ebx_2;
 			index = MEM32(g_esp);
-			eax_2 = PlayerStandInEntityNodeFindNth(index);
+			eax_2 = PlayerStandInEntityNodeFindNthPlayer(index);
 			g_esp = g_esp - 4u;
 			MEM32(g_esp) = eax_2;
 			handle = MEM32(g_esp);
@@ -4824,7 +4813,7 @@ uint32_t PlayerRespawnUnit(uint32_t eax, uint32_t ebx, uint32_t ebp, uint32_t es
 									g_esp = g_esp - 4u;
 									MEM32(g_esp) = esi_2;
 									object_handle = MEM32(g_esp);
-									eax_2 = GameObjectGetStateCode(object_handle);
+									eax_2 = PointNodeGetKind(object_handle);
 									g_esp = g_esp + 4u;
 									if (eax_2 == 7u)
 									{
@@ -5064,7 +5053,7 @@ uint32_t PlayerRespawnUnit(uint32_t eax, uint32_t ebx, uint32_t ebp, uint32_t es
 				MEM32(g_esp) = esi_2;
 				entity_2 = MEM32(g_esp + 4u);
 				enabled = MEM32(g_esp + 8u);
-				EntitySetTargetHandle(entity_2, enabled);
+				EntitySetLockOnEnabled(entity_2, enabled);
 				ecx = MEM32(ebp_2);
 				g_esp = g_esp - 4u;
 				MEM32(g_esp) = 0u;
@@ -5094,7 +5083,7 @@ uint32_t PlayerRespawnUnit(uint32_t eax, uint32_t ebx, uint32_t ebp, uint32_t es
 				MEM32(g_esp) = ebx_2;
 				view = MEM32(g_esp);
 				mode = MEM32(g_esp + 4u);
-				PlayerCameraUpdateViewport(view, mode, &ignored_3, &ebx_2, &ebp_2, &esi_2, &edi_2);
+				PlayerCameraSetMode(view, mode, &ignored_3, &ebx_2, &ebp_2, &esi_2, &edi_2);
 				eax_2 = MEM32(ebx_2) + 0x2C0u;
 				g_esp = g_esp + 0x20u;
 				ecx = g_esp;
@@ -5291,9 +5280,9 @@ uint32_t PlayerRespawnUnit(uint32_t eax, uint32_t ebx, uint32_t ebp, uint32_t es
 	return eax_2;
 }
 
-/* Resolves the game object from player_handle, clears the +0x2C, +0x60, +0x68 and +0x64 fields of the
-   object its +0x44 handle points at, and when that object is null and global 0x1E62F0 is zero calls
-   PlayerRespawnUnit once vcGameTime is more than 0xBB8 past the timestamp at +0x3B4. */
+/* The controls of a player in no mode (a transformation, or no unit): zeroes the unit's boost, turn,
+   pitch and roll, and when the player has been without a unit for 3 seconds of a mission not yet ending,
+   makes it a new one (PlayerRespawnUnit). */
 uint32_t PlayerIdleControls(uint32_t ebx, uint32_t ebp, uint32_t player_handle)
 {
 	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0;
@@ -5346,10 +5335,9 @@ uint32_t PlayerIdleControls(uint32_t ebx, uint32_t ebp, uint32_t player_handle)
 	return eax;
 }
 
-/* Reads the pad index from the player object's +0x4C field and the controlled entity at +0x44, then
-   writes squared vcPad_left_y and vcPad_left_x, the vcPad_right_trigger minus vcPad_left_trigger
-   difference, and vcPad_a into the entity's input fields, calling PlayerControlsReadButtons,
-   PlayerKeepInsideBounds and GameObjectSendIndexedMessage. */
+/* The battloid's pad: the left stick walks forward and back and turns, the triggers strafe and A boosts;
+   A pressed while it stands still fires the jetpack until A is let go. Keeps it inside the level's box
+   and turns it into a fighter within 60 units of the level's floor. */
 uint32_t PlayerBattloidControls(uint32_t player_handle)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_record = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, index = 0, object_handle = 0, player = 0, target_handle = 0;
@@ -5443,7 +5431,7 @@ uint32_t PlayerBattloidControls(uint32_t player_handle)
 			target_handle = 1u;
 			index = 2u;
 			object_handle = edi;
-			GameObjectSendIndexedMessage(object_handle, index, target_handle, &eax, &esi);
+			PlayerRequestModeInControls(object_handle, index, target_handle, &eax, &esi);
 			return eax;
 		}
 		if (ControllerItems_a(ControllerItemsDisabled_VA) == ebp && (double)vcPad_a(vcPads(ebx)) != 0.0f && f0 == 0.0f && x87_float(stack) == 0.0f)
@@ -5475,7 +5463,7 @@ uint32_t PlayerBattloidControls(uint32_t player_handle)
 						target_handle = 1u;
 						index = 2u;
 						object_handle = edi;
-						GameObjectSendIndexedMessage(object_handle, index, target_handle, &eax, &esi);
+						PlayerRequestModeInControls(object_handle, index, target_handle, &eax, &esi);
 					}
 					return eax;
 				}
@@ -5496,7 +5484,7 @@ uint32_t PlayerBattloidControls(uint32_t player_handle)
 				target_handle = 1u;
 				index = 2u;
 				object_handle = edi;
-				GameObjectSendIndexedMessage(object_handle, index, target_handle, &eax, &esi);
+				PlayerRequestModeInControls(object_handle, index, target_handle, &eax, &esi);
 			}
 			return eax;
 		}
@@ -5512,15 +5500,15 @@ uint32_t PlayerBattloidControls(uint32_t player_handle)
 			target_handle = 1u;
 			index = 2u;
 			object_handle = edi;
-			GameObjectSendIndexedMessage(object_handle, index, target_handle, &eax, &esi);
+			PlayerRequestModeInControls(object_handle, index, target_handle, &eax, &esi);
 		}
 		return eax;
 	}
 	return eax;
 }
 
-/* Calls PlayerControlsReadButtons, writes the pad's left/right axes and trigger values into the player's
-   input fields, and calls PlayerControlsReadSecondTrigger and PlayerKeepInsideBounds. */
+/* The pad of a battloid wearing the sumo pack: as PlayerBattloidControls, but B locks several targets
+   (PlayerControlsReadSecondTrigger) and the level's floor does not turn it into a fighter. */
 uint32_t PlayerSumoBattloidControls(uint32_t player_handle)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_handle = 0, entity_record = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, port = 0;
@@ -5666,12 +5654,10 @@ uint32_t PlayerSumoBattloidControls(uint32_t player_handle)
 	return eax;
 }
 
-/* Reads the pad of the object's controller (vcPads index from +0x4C, unless
-   ControllerItems_left_x/left_y/triggers/a disable it), calls PlayerControlsReadButtons and
-   PlayerControlsReadSecondTrigger, writes the stick and trigger values into the input object at +0x44
-   (+0x60, +0x28, +0x24), steps its +0x20 value between 0, 0.5 and 1 with the pad up/down buttons (0x3E8
-   ms repeat) and the A button, then calls PlayerKeepInsideHeight and PlayerKeepInsideBounds and sends
-   indexed message (2,3) when the object's +0xC timer has passed 60 seconds. */
+/* The guardian's pad: the d-pad's up and down raise or lower a forward speed it keeps (by half, again
+   each second held), the left stick turns and climbs or dives (ControlsInvertFlight), the triggers
+   strafe, A boosts and B locks several targets. Keeps it inside the level and turns it into a fighter
+   within 60 units of the level's floor. */
 uint32_t PlayerGuardianControls(uint32_t player_handle)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_2 = 0, entity_handle = 0, entity_record = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, object_handle = 0, player = 0, port = 0, target_handle = 0;
@@ -5821,16 +5807,15 @@ uint32_t PlayerGuardianControls(uint32_t player_handle)
 		target_handle = 3u;
 		index = 2u;
 		object_handle = edi;
-		GameObjectSendIndexedMessage(object_handle, index, target_handle, &eax, &esi);
+		PlayerRequestModeInControls(object_handle, index, target_handle, &eax, &esi);
 	}
 	return eax;
 }
 
-/* Same pad read into the input object at +0x44 (+0x60, +0x64, +0x68, +0x24, +0x20 fixed to 1.0) with
-   PlayerControlsReadButtons and PlayerControlsReadSecondTrigger, but while the object's +0x3E4 flag is
-   clear it detects stick-up plus both triggers over 0.5 and then sets +0x3E4, negates the input object's
-   +0x54 and sets flag 0x800 in its +4, skipping PlayerKeepInsideHeight and PlayerKeepInsideBounds until
-   the combo is released. */
+/* The fighter's pad: it always flies forward; the left stick turns and pitches (ControlsInvertFlight),
+   the triggers strafe and roll (a full roll while A is held), A boosts and B locks several targets. The
+   stick pulled down with both triggers makes it flip (entity flag 0x800, pitch_speed negated), during
+   which the level's limits are not enforced. */
 uint32_t PlayerFighterControls(uint32_t player_handle)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_2 = 0, entity_handle = 0, entity_record = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, port = 0;
@@ -6024,8 +6009,9 @@ uint32_t PlayerFighterControls(uint32_t player_handle)
 	return eax;
 }
 
-/* Reads the game object's pad sticks, triggers and A button through vcPad_* and ControllerItems_* into
-   its input fields, then runs PlayerKeepInsideBounds and GameObjectSendIndexedMessage. */
+/* The battloid's pad in a level without terrain: the left stick turns, and moves it up and down
+   (ControlsInvertFlight), or forward and back while A is held, when A also pushes the jetpack; the
+   triggers strafe. Keeps it inside the level's box. */
 uint32_t PlayerBattloidNoTerrainControls(uint32_t player_handle)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_record = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, index = 0, object_handle = 0, player = 0, target_handle = 0;
@@ -6131,7 +6117,7 @@ uint32_t PlayerBattloidNoTerrainControls(uint32_t player_handle)
 			target_handle = 1u;
 			index = 2u;
 			object_handle = edi;
-			GameObjectSendIndexedMessage(object_handle, index, target_handle, &eax, &esi);
+			PlayerRequestModeInControls(object_handle, index, target_handle, &eax, &esi);
 		}
 		return eax;
 	}
@@ -6164,7 +6150,7 @@ uint32_t PlayerBattloidNoTerrainControls(uint32_t player_handle)
 					target_handle = 1u;
 					index = 2u;
 					object_handle = edi;
-					GameObjectSendIndexedMessage(object_handle, index, target_handle, &eax, &esi);
+					PlayerRequestModeInControls(object_handle, index, target_handle, &eax, &esi);
 				}
 				return eax;
 			}
@@ -6185,7 +6171,7 @@ uint32_t PlayerBattloidNoTerrainControls(uint32_t player_handle)
 			target_handle = 1u;
 			index = 2u;
 			object_handle = edi;
-			GameObjectSendIndexedMessage(object_handle, index, target_handle, &eax, &esi);
+			PlayerRequestModeInControls(object_handle, index, target_handle, &eax, &esi);
 		}
 		return eax;
 	}
@@ -6201,13 +6187,13 @@ uint32_t PlayerBattloidNoTerrainControls(uint32_t player_handle)
 		target_handle = 1u;
 		index = 2u;
 		object_handle = edi;
-		GameObjectSendIndexedMessage(object_handle, index, target_handle, &eax, &esi);
+		PlayerRequestModeInControls(object_handle, index, target_handle, &eax, &esi);
 	}
 	return eax;
 }
 
-/* Same pad input update as above but also calls PlayerControlsReadSecondTrigger before
-   PlayerKeepInsideBounds. */
+/* The pad of a battloid wearing the sumo pack in a level without terrain: as
+   PlayerBattloidNoTerrainControls, with B locking several targets (PlayerControlsReadSecondTrigger). */
 uint32_t PlayerSumoBattloidNoTerrainControls(uint32_t player_handle)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_handle = 0, entity_record = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, port = 0;
@@ -6407,7 +6393,7 @@ uint32_t Player_Update(uint32_t ebp, uint32_t entry, uint32_t player, uint32_t t
 		edi = eax;
 	}
 	player_handle = esi;
-	eax = EntityUpdateLockOnTarget(ebp, player_handle);
+	eax = PlayerUpdateAiming(ebp, player_handle);
 	if (edi == 0u)
 	{
 		MEM32(saved_player + 0x3A0u) = 0x3F980u;
@@ -6493,8 +6479,8 @@ uint32_t Player_Update(uint32_t ebp, uint32_t entry, uint32_t player, uint32_t t
 	return eax;
 }
 
-/* Zeroes and sets up the player's state-machine fields, copies 0x11 words from ecx+4, and calls
-   LevelGetBounds and vcObjectCacheResolveFields for the level. */
+/* Sets up a new Player from its creation record, with no unit or controls yet, and takes the level's
+   bounds into PlayerLevelBounds. */
 void PlayerStateMachineInit(uint32_t player_object, uint32_t start, uint32_t entry, uint32_t time)
 {
 	uint32_t bounds_inset_a = 0, bounds_inset_b = 0, bounds_out = 0, ebp = 0, handle = 0, level_handle = 0;
@@ -6531,9 +6517,9 @@ void PlayerStateMachineInit(uint32_t player_object, uint32_t start, uint32_t ent
 	GameObjectEntry_timer(ebp) = -1;
 }
 
-/* Sets the player's state id (field 0x48) from the value pointed to by ebx and its state handler (field
-   0x3A0), running the state's setup through PlayerCameraUpdateViewport or resetting the object whose
-   handle is in edi via GameObjectFromHandle. */
+/* Gives a player a set of controls: stores controls and the read_pad function for it and puts the view
+   in the camera mode that goes with it; with no controls and while turning into or out of sniper it also
+   clears the unit's controls. */
 void PlayerSetControls(uint32_t player_handle, uint32_t ecx, uint32_t ebx, uint32_t ebp, uint32_t edi)
 {
 	uint32_t eax = 0, ecx_2 = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, mode = 0, view = 0;
@@ -6615,49 +6601,49 @@ void PlayerSetControls(uint32_t player_handle, uint32_t ecx, uint32_t ebx, uint3
 		mode = 0u;
 		view = esi + 0x50u;
 		Player_read_pad(esi) = 0x3FA30u;
-		PlayerCameraUpdateViewport(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
+		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
 		MEM32(esi + 0x48u) = MEM32(ebx);
 		return;
 	case 6:
 		mode = 0u;
 		view = esi + 0x50u;
 		Player_read_pad(esi) = 0x3FC80u;
-		PlayerCameraUpdateViewport(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
+		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
 		MEM32(esi + 0x48u) = MEM32(ebx);
 		return;
 	case 7:
 		mode = 0u;
 		view = esi + 0x50u;
 		Player_read_pad(esi) = 0x404D0u;
-		PlayerCameraUpdateViewport(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
+		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
 		MEM32(esi + 0x48u) = MEM32(ebx);
 		return;
 	case 8:
 		mode = 0u;
 		view = esi + 0x50u;
 		Player_read_pad(esi) = 0x40740u;
-		PlayerCameraUpdateViewport(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
+		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
 		MEM32(esi + 0x48u) = MEM32(ebx);
 		return;
 	case 3:
 		mode = 0u;
 		view = esi + 0x50u;
 		Player_read_pad(esi) = 0x3FEA0u;
-		PlayerCameraUpdateViewport(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
+		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
 		MEM32(esi + 0x48u) = MEM32(ebx);
 		return;
 	case 4:
 		mode = 0u;
 		view = esi + 0x50u;
 		Player_read_pad(esi) = 0x40190u;
-		PlayerCameraUpdateViewport(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
+		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
 		MEM32(esi + 0x48u) = MEM32(ebx);
 		return;
 	case 5:
 		mode = 3u;
 		view = esi + 0x50u;
 		Player_read_pad(esi) = 0x3DDE0u;
-		PlayerCameraUpdateViewport(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
+		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
 		PlayerSniperEnter(esi);
 		MEM32(esi + 0x48u) = MEM32(ebx);
 		return;
@@ -6707,8 +6693,8 @@ void PlayerSetControls(uint32_t player_handle, uint32_t ecx, uint32_t ebx, uint3
 		stack_C = esi + 0x50u;
 		view = stack_C;
 		mode = stack;
-		PlayerCameraUpdateViewport(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
-		GunEffectsTextStart(esi);
+		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
+		PlayerViewStartSniperTurn(esi);
 		MEM32(esi + 0x48u) = MEM32(ebx);
 		return;
 	case 10:
@@ -6757,8 +6743,8 @@ void PlayerSetControls(uint32_t player_handle, uint32_t ecx, uint32_t ebx, uint3
 		stack_C = esi + 0x50u;
 		view = stack_C;
 		mode = stack;
-		PlayerCameraUpdateViewport(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
-		GunEffectsTextStart(esi);
+		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
+		PlayerViewStartSniperTurn(esi);
 		MEM32(esi + 0x48u) = MEM32(ebx);
 		return;
 	case 2:
@@ -6803,7 +6789,7 @@ uint32_t Player_StateMachine(uint32_t ebp, uint32_t entry, uint32_t object, uint
 		if (ecx == 0xFFFEu)
 		{
 			view = object + 0x50u;
-			PlayerDestroyAttachedObjects(edx, view);
+			PlayerViewDestroy(edx, view);
 			eax = 1u;
 			return eax;
 		}
@@ -6907,10 +6893,10 @@ void PlayerSetUnitHandle_entry(void)
 	g_esp += 4u;
 }
 
-void PlayerCallUpdate_entry(void)
+void PlayerReadPad_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = PlayerCallUpdate(ARG32(0));
+	g_eax = PlayerReadPad(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -6989,16 +6975,16 @@ void PlayerControlsOnSetReturn_entry(void)
 	g_esp += 4u;
 }
 
-void SignedTriangularFalloff_entry(void)
+void CameraSwingForAngle_entry(void)
 {
-	x87_push(SignedTriangularFalloff(ARG32(0), ARG32(1), ARG32(4)));
+	x87_push(CameraSwingForAngle(ARG32(0), ARG32(1), ARG32(4)));
 	g_esp += 4u;
 }
 
-void PlayerDestroyAttachedObjects_entry(void)
+void PlayerViewDestroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	PlayerDestroyAttachedObjects(g_edx, ARG32(0));
+	PlayerViewDestroy(g_edx, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -7040,14 +7026,14 @@ void CameraUpdateHistoryAndSmoothing_entry(void)
 	g_esp += 4u;
 }
 
-void PlayerCameraUpdateViewport_entry(void)
+void PlayerCameraSetMode_entry(void)
 {
 	uint32_t eax_out = g_eax;
 	uint32_t ebx_out = g_ebx;
 	uint32_t ebp_out = g_ebp;
 	uint32_t esi_out = g_esi;
 	uint32_t edi_out = g_edi;
-	PlayerCameraUpdateViewport(ARG32(0), ARG32(1), &eax_out, &ebx_out, &ebp_out, &esi_out, &edi_out);
+	PlayerCameraSetMode(ARG32(0), ARG32(1), &eax_out, &ebx_out, &ebp_out, &esi_out, &edi_out);
 	g_eax = eax_out;
 	g_ebx = ebx_out;
 	g_ebp = ebp_out;
@@ -7207,15 +7193,15 @@ void PlayerSniperEnter_entry(void)
 	g_esp += 4u;
 }
 
-void GunEffectsTextStart_entry(void)
+void PlayerViewStartSniperTurn_entry(void)
 {
-	GunEffectsTextStart(g_esi);
+	PlayerViewStartSniperTurn(g_esi);
 	g_esp += 4u;
 }
 
-void PadPressedLeftToStats_entry(void)
+void StatsSetPadPresses_entry(void)
 {
-	g_eax = PadPressedLeftToStats(g_eax);
+	g_eax = StatsSetPadPresses(g_eax);
 	g_esp += 4u;
 }
 

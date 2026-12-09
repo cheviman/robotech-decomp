@@ -598,7 +598,7 @@ void MissionEndTimerUpdate(uint32_t view, uint32_t *p_eax, uint32_t *p_ebx, uint
 	else
 		eax = GameObjectLastObject;
 	player = eax;
-	GameObjectViewReset(player, &ignored_3, p_ebx, p_ebp);
+	PlayerViewResetFromSniper(player, &ignored_3, p_ebx, p_ebp);
 	eax = MissionEndTimerOn;
 	if (eax == esi)
 	{
@@ -696,7 +696,7 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 	else
 		eax = GameObjectLastObject;
 	player = eax;
-	GameObjectViewReset(player, &ignored_3, p_ebx, p_ebp);
+	PlayerViewResetFromSniper(player, &ignored_3, p_ebx, p_ebp);
 	ecx_2 = Players(0);
 	MEM32(g_esp) = 0u;
 	if (ecx_2 == 0u)
@@ -741,7 +741,7 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 	else
 		eax = GameObjectLastObject;
 	player = eax;
-	GameObjectViewReset(player, &ignored_3, p_ebx, p_ebp);
+	PlayerViewResetFromSniper(player, &ignored_3, p_ebx, p_ebp);
 	ecx_2 = Players(1);
 	if (ecx_2 == 0u)
 		eax = 0u;
@@ -1120,7 +1120,7 @@ uint32_t ObjectiveGetTargetPosition(uint32_t position, uint32_t target_handle)
    indexed by the group at esi+0x124 and the direction flags arg2-arg5, skips items whose LevelIsOpen is
    false unless the group is 7, sums MissionMenuItemIsSelected over the entry, sets the visibility of the
    object at esi+0x138 with ScreenElementSetVisible, and refreshes the entry through
-   GameObjectSetVisibleTime. */
+   MissionMenuElementStartPulse. */
 uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t left, uint32_t right, uint32_t up, uint32_t down)
 {
 	bool L_0A2732 = false, L_0A2757 = false;
@@ -1468,7 +1468,7 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 		if ((int32_t)edi <= -1 || edi == (uint32_t)LevelSelectScreen_selected(esi))
 		{
 			object_handle = MEM32((uint32_t)(esi + (0x59u - x87_ftol(x87_round((double)(int32_t)stack_1FFFFC * -0.5))) * 4u));
-			eax = GameObjectSetVisibleTime(object_handle);
+			eax = MissionMenuElementStartPulse(object_handle);
 			return eax;
 		}
 		index = edi;
@@ -1494,7 +1494,7 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 				visible = stack;
 				ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_2);
 				object_handle = MEM32((uint32_t)(esi + (0x59u - x87_ftol(x87_round((double)(int32_t)stack_1FFFFC * -0.5))) * 4u));
-				eax = GameObjectSetVisibleTime(object_handle);
+				eax = MissionMenuElementStartPulse(object_handle);
 				return eax;
 			}
 			stack = 1u;
@@ -1504,7 +1504,7 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 		visible = stack;
 		ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_2);
 		object_handle = MEM32((uint32_t)(esi + (0x59u - x87_ftol(x87_round((double)(int32_t)stack_1FFFFC * -0.5))) * 4u));
-		eax = GameObjectSetVisibleTime(object_handle);
+		eax = MissionMenuElementStartPulse(object_handle);
 		return eax;
 	}
 }

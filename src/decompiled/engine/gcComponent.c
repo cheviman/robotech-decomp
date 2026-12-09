@@ -60,8 +60,7 @@ uint32_t gcComponent_Collect(uint32_t object, uint32_t changed, uint32_t list)
 }
 
 /* Reads a gcComponent: makes the object it holds from the file (GameObjectLoad), keeps its handle and,
-   when there is one, sends it message 0 down its tree (GameObjectSendRecursiveMessageResult). Hands back
-   1. */
+   when there is one, sends it message 0 down its tree (NodeSendMoved). Hands back 1. */
 uint32_t gcComponent_Load(uint32_t file, uint32_t out)
 {
 	uint32_t eax = 0, file_2 = 0, ignored = 0, object_handle = 0;
@@ -74,7 +73,7 @@ uint32_t gcComponent_Load(uint32_t file, uint32_t out)
 	if (eax != 0u)
 	{
 		object_handle = eax;
-		GameObjectSendRecursiveMessageResult(object_handle);
+		NodeSendMoved(object_handle);
 	}
 	eax = 1u;
 	return eax;

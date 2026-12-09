@@ -3033,12 +3033,10 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 	*p_edx = edx;
 }
 
-/* Looks in the list of the sounds playing near a point (the cache and the spatial tree,
-   SphereIntersectClassify) for one of the same class within 100 units and returns nonzero if there is
-   one; otherwise it adds this sound to the fixed 8-entry list with its point, time and expiry from the
-   class cache and returns zero. vcSoundPlayAtPoint and vcSoundPlayAtPointHeld use it to not play a sound
-   over another. */
-uint32_t SoundFindNearPointOrRegister(uint32_t sound_handle, uint32_t sound, uint32_t position, uint32_t held)
+/* Queues a 3D sound to start at a point (SoundPendingHandles, 8 at most), unless the same sound is
+   already queued over that range or has started there this frame; QuadtreeRefreshObjects starts what is
+   queued. */
+uint32_t SoundQueueAtPoint(uint32_t sound_handle, uint32_t sound, uint32_t position, uint32_t held)
 {
 	uint32_t check = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, node = 0, query = 0, sphere_a = 0, sphere_b = 0;
 	uint32_t saved_eax = 0, saved_held = 0, saved_sound_handle = 0;
@@ -3231,8 +3229,8 @@ uint32_t SoundFindNearPointOrRegister(uint32_t sound_handle, uint32_t sound, uin
 }
 
 /* Plays a vcSound at a point: a sound that is not positional plays at once (SoundSlotPlayBuffer); a
-   positional one only if none of its class is already playing near the point
-   (SoundFindNearPointOrRegister); nothing while the sound system is off (0x23A25C). */
+   positional one only if none of its class is already playing near the point (SoundQueueAtPoint);
+   nothing while the sound system is off (0x23A25C). */
 uint32_t vcSoundPlayAtPoint(uint32_t sound_handle, uint32_t position)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, held = 0, position_2 = 0, sound = 0;
@@ -3264,7 +3262,7 @@ uint32_t vcSoundPlayAtPoint(uint32_t sound_handle, uint32_t position)
 	position_2 = position;
 	sound = ecx;
 	sound_handle = eax;
-	eax = SoundFindNearPointOrRegister(sound_handle, sound, position_2, held);
+	eax = SoundQueueAtPoint(sound_handle, sound, position_2, held);
 	return eax;
 }
 
@@ -3285,7 +3283,7 @@ uint32_t vcSoundPlayAtPointHeld(uint32_t sound_handle, uint32_t position)
 			position_2 = position;
 			sound = ecx;
 			sound_handle = eax;
-			eax = SoundFindNearPointOrRegister(sound_handle, sound, position_2, held);
+			eax = SoundQueueAtPoint(sound_handle, sound, position_2, held);
 		}
 		return eax;
 	}
@@ -3298,7 +3296,7 @@ uint32_t vcSoundPlayAtPointHeld(uint32_t sound_handle, uint32_t position)
 			position_2 = position;
 			sound = ecx;
 			sound_handle = eax;
-			eax = SoundFindNearPointOrRegister(sound_handle, sound, position_2, held);
+			eax = SoundQueueAtPoint(sound_handle, sound, position_2, held);
 		}
 		return eax;
 	}
@@ -3312,7 +3310,7 @@ uint32_t vcSoundPlayAtPointHeld(uint32_t sound_handle, uint32_t position)
 		position_2 = position;
 		sound = ecx;
 		sound_handle = eax;
-		eax = SoundFindNearPointOrRegister(sound_handle, sound, position_2, held);
+		eax = SoundQueueAtPoint(sound_handle, sound, position_2, held);
 	}
 	return eax;
 }
@@ -4200,10 +4198,10 @@ void QuadtreeRefreshObjects_entry(void)
 	g_esp += 4u;
 }
 
-void SoundFindNearPointOrRegister_entry(void)
+void SoundQueueAtPoint_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SoundFindNearPointOrRegister(ARG32(0), ARG32(1), ARG32(2), ARG32(3));
+	g_eax = SoundQueueAtPoint(ARG32(0), ARG32(1), ARG32(2), ARG32(3));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

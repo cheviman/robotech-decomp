@@ -10,7 +10,7 @@
  */
 #include "decompiled.h"
 
-/* A new camera, 0x2F0 bytes from calloc, with vcGameTime at its +0x2B8. */
+/* Allocates a zeroed Camera with an identity rotation and the time it was made. */
 uint32_t CameraCreate(uint32_t edx)
 {
 	uint32_t count = 0, eax = 0, esi = 0, ignored = 0, size = 0;
@@ -43,7 +43,7 @@ uint32_t CameraCreate(uint32_t edx)
 	return eax;
 }
 
-/* Frees a camera and its four buffers (+0x2E0 to +0x2EC). */
+/* Frees a camera and the buffers of its two draw lists. */
 void CameraFree(uint32_t camera, uint32_t *p_eax, uint32_t *p_edx)
 {
 	uint32_t edx = *p_edx;
@@ -87,8 +87,8 @@ void CameraFree(uint32_t camera, uint32_t *p_eax, uint32_t *p_edx)
 	*p_edx = edx;
 }
 
-/* Copies a camera (the first 0x30 bytes, sixteen words at +0x1D0 and the 0x60 bytes at +0x30) from arg1
-   to arg0; GameFrameRender copies the first player's camera into the view it renders from. */
+/* Copies a camera's position, rotation, projection matrix and frustum planes to another; GameFrameRender
+   copies the first player's camera into the one it renders with. */
 void CameraCopy(uint32_t camera, uint32_t source)
 {
 	uint32_t destination = 0, eax = 0, edx = 0;
@@ -113,9 +113,9 @@ void CameraCopy(uint32_t camera, uint32_t source)
 	ProjectionFrustumCopy(destination, source);
 }
 
-/* Quicksorts an array of object pointers in place, partitioning on the integer field at +0x4C and
-   breaking ties with the float at +0x50, recursing into each side. */
-uint32_t ArrayQuicksortByIntegerAndFloatFields(uint32_t array, uint32_t low, uint32_t high)
+/* Quicksorts the camera's second draw list by DrawRecord.sort_order and then by depth, the greatest
+   first. */
+uint32_t DrawListSortByDepth(uint32_t array, uint32_t low, uint32_t high)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
 	uint32_t stack = 0, stack_8 = 0, saved_high = 0, stack_1FFFFC = 0;
@@ -195,15 +195,15 @@ uint32_t ArrayQuicksortByIntegerAndFloatFields(uint32_t array, uint32_t low, uin
 		high = edx;
 		low = eax;
 		array = esi;
-		ArrayQuicksortByIntegerAndFloatFields(array, low, high);
+		DrawListSortByDepth(array, low, high);
 		eax = edi;
 		stack_1FFFFC = eax;
 	} while ((int32_t)edi < (int32_t)ebx);
 	return eax;
 }
 
-/* Fills the output camera structure from a position vector and orientation matrix and builds its view
-   and projection matrices using Matrix4x4Multiply, PlaneSetTransform and PlaneSetTransformInverse. */
+/* Puts a camera at a position with a rotation and rebuilds from them its view, world, view-projection
+   and inverse matrices, its frustum planes in the world and its forward. */
 uint32_t CameraBuildViewProjectionMatrices(uint32_t camera, uint32_t orientation, uint32_t position)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, left = 0, matrix = 0, new_planes = 0, out = 0, planes = 0, position_2 = 0, result = 0, right = 0, rotation = 0;
@@ -325,8 +325,8 @@ uint32_t CameraBuildViewProjectionMatrices(uint32_t camera, uint32_t orientation
 	return eax;
 }
 
-/* Builds a look-at orientation matrix from two vectors using VectorNormalize and cross products, then
-   passes it to CameraBuildViewProjectionMatrices. */
+/* Puts a camera at a point looking at another, with the up vector given
+   (CameraBuildViewProjectionMatrices). */
 uint32_t CameraBuildLookAt(uint32_t ebp, uint32_t camera_object, uint32_t eye, uint32_t target, uint32_t up)
 {
 	uint32_t camera = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, ignored = 0, orientation = 0, position = 0, vector = 0;
@@ -474,9 +474,9 @@ void CameraProjectToScreen(uint32_t camera, uint32_t world_point, uint32_t scree
 	*p_eax = eax;
 }
 
-/* Sorts an array of object pointers in place by recursive quicksort, comparing fields at 0x4C, 0x44 and
-   0x50 and resolving handles via vcObjectCacheHandle, vcObjectCacheData and vcClassByType. */
-void ObjectArraySort(uint32_t array, uint32_t low, uint32_t high)
+/* Quicksorts the camera's first draw list by DrawRecord.sort_order and then by the resource its
+   sort_handle names, so that records alike are drawn together. */
+void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 {
 	bool L_113BB7 = false;
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0;
@@ -629,7 +629,7 @@ void ObjectArraySort(uint32_t array, uint32_t low, uint32_t high)
 		high = ebp;
 		low = eax;
 		array = edi;
-		ObjectArraySort(array, low, high);
+		DrawListSortByState(array, low, high);
 		stack_1FFFFC = ebx;
 		if ((int32_t)saved_high <= (int32_t)ebx)
 			break;
@@ -638,9 +638,9 @@ void ObjectArraySort(uint32_t array, uint32_t low, uint32_t high)
 	}
 }
 
-/* Builds the object's identity matrix and perspective fields from the near/far and width/height
-   arguments, calls ProjectionFrustumBuild and CameraBuildViewProjectionMatrices, then copies the screen
-   rectangle with vcScreenGetRect or vcRectCopy. */
+/* Gives a camera its perspective from the near and far planes and the near plane's width and height:
+   projection matrix, field of view, frustum planes, the other matrices, and its viewport (the rectangle
+   given, or the whole screen). */
 uint32_t ProjectionSetup(uint32_t camera, uint32_t near_plane, uint32_t far_plane, uint32_t width, uint32_t height, uint32_t rect)
 {
 	uint32_t bottom = 0, eax = 0, ebp = 0, ebx = 0, edx = 0, esi = 0, far_distance = 0, from = 0, frustum = 0, ignored = 0, ignored_2 = 0, left = 0, near_distance = 0, orientation = 0, position = 0, rect_2 = 0, right = 0, to = 0, top = 0;
@@ -721,9 +721,9 @@ uint32_t ProjectionSetup(uint32_t camera, uint32_t near_plane, uint32_t far_plan
 	return eax;
 }
 
-/* Fills the arrays at 0x2E8 and 0x2EC with the pointers from 0x2E0 and 0x2E4, then sorts the first with
-   ObjectArraySort and the second with the unnamed ArrayQuicksortByIntegerAndFloatFields. */
-uint32_t ObjectListRebuildAndSort(uint32_t camera)
+/* Points a camera's two sorted arrays at the records of its draw lists and sorts them
+   (DrawListSortByState, DrawListSortByDepth). */
+uint32_t CameraSortDrawLists(uint32_t camera)
 {
 	uint32_t array = 0, eax = 0, ecx = 0, edx = 0, esi = 0, high = 0, low = 0;
 	uint32_t t1 = 0, t2 = 0;
@@ -760,11 +760,11 @@ uint32_t ObjectListRebuildAndSort(uint32_t camera)
 	high = Camera_first_list_count(esi) - 1u;
 	low = 0u;
 	array = Camera_first_list_sorted(esi);
-	ObjectArraySort(array, low, high);
+	DrawListSortByState(array, low, high);
 	high = Camera_second_list_count(esi) - 1u;
 	low = 0u;
 	array = Camera_second_list_sorted(esi);
-	eax = ArrayQuicksortByIntegerAndFloatFields(array, low, high);
+	eax = DrawListSortByDepth(array, low, high);
 	return eax;
 }
 
@@ -775,9 +775,8 @@ void ProjectionFrustumCopy(uint32_t destination, uint32_t source)
 	x86_rep_movs32(destination, source, 0x18u);
 }
 
-/* Fills a 0x60-byte matrix from its seven scalar arguments (storing 1.0f at +8 and -1.0f at +0x18 and
-   calling VectorNormalize for each row) and writes the resulting pointer out through p_edi, as called by
-   ProjectionSetup. */
+/* Builds the six planes of a view frustum from the near and far distances and the near plane's left,
+   right, top and bottom. */
 void ProjectionFrustumBuild(uint32_t ebp, uint32_t frustum, uint32_t near_distance, uint32_t far_distance, uint32_t left, uint32_t right, uint32_t top, uint32_t bottom, uint32_t *p_eax, uint32_t *p_ebx)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, ignored = 0, vector = 0;
@@ -888,9 +887,9 @@ void CameraCopy_entry(void)
 	g_esp += 4u;
 }
 
-void ArrayQuicksortByIntegerAndFloatFields_entry(void)
+void DrawListSortByDepth_entry(void)
 {
-	g_eax = ArrayQuicksortByIntegerAndFloatFields(ARG32(0), ARG32(1), ARG32(2));
+	g_eax = DrawListSortByDepth(ARG32(0), ARG32(1), ARG32(2));
 	g_esp += 4u;
 }
 
@@ -916,9 +915,9 @@ void CameraProjectToScreen_entry(void)
 	g_esp += 4u;
 }
 
-void ObjectArraySort_entry(void)
+void DrawListSortByState_entry(void)
 {
-	ObjectArraySort(ARG32(0), ARG32(1), ARG32(2));
+	DrawListSortByState(ARG32(0), ARG32(1), ARG32(2));
 	g_esp += 4u;
 }
 
@@ -933,9 +932,9 @@ void ProjectionSetup_entry(void)
 	g_esp += 4u;
 }
 
-void ObjectListRebuildAndSort_entry(void)
+void CameraSortDrawLists_entry(void)
 {
-	g_eax = ObjectListRebuildAndSort(ARG32(0));
+	g_eax = CameraSortDrawLists(ARG32(0));
 	g_esp += 4u;
 }
 

@@ -155,9 +155,8 @@ uint32_t vcLensFlare_Reload(uint32_t handle, uint32_t file)
 	return eax;
 }
 
-/* Replaces the object in slot arg2 of the object cache with arg1 (vcObjectRelease on the old,
-   vcObjectAddRef on the new), then sets that slot's size and half-size from the new object's 0x18/0x1C
-   fields via UiElementInit and QuadSetOffset. */
+/* Puts a picture in one of a lens flare's five places (vcLensFlare.pictures), moving the references, and
+   sets that place's quad to the picture's size, centred. */
 void LensFlareElementSetObject(uint32_t handle, uint32_t picture, uint32_t slot)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, element = 0, esi = 0, field = 0, height = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, offset_x = 0, offset_y = 0, width = 0;
@@ -255,8 +254,8 @@ void LensFlareElementSetObject(uint32_t handle, uint32_t picture, uint32_t slot)
 	QuadSetOffset(element, offset_x, offset_y);
 }
 
-/* Sets up a ray between the two 3-float points and calls SceneHitTreeRaycast, returning 1 when the ray
-   reports a hit. */
+/* Says whether anything in the scene stands on the 50000 unit ray from a point along a direction,
+   leaving out what the layers mask does: the lens flare's test that it is not hidden. */
 void SceneRaycastSegment(uint32_t layers, uint32_t *p_origin, uint32_t *p_direction, uint32_t *p_ebx, uint32_t *p_ebp)
 {
 	uint32_t origin = *p_origin;
@@ -307,10 +306,10 @@ void SceneRaycastSegment(uint32_t layers, uint32_t *p_origin, uint32_t *p_direct
 	*p_direction = ecx;
 }
 
-/* Projects an object's screen position with CameraProjectToScreen and, when within the screen rect and
-   not rejected by SceneRaycastSegment, draws the global quad list at 0x1BA360 using QuadDrawRotated and
-   QuadDrawClipped with alpha fading by distance from the rect center. */
-void ObjectScreenQuadListDraw(uint32_t edi, uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p_esi)
+/* Draws a lens flare in a view: when its place is ahead of the camera, on the screen and not hidden
+   (SceneRaycastSegment), draws the quads of ScreenQuadList, the glow at its spot and the reflections
+   along the line to the screen's middle, fainter the farther from it. */
+void LensFlareDraw(uint32_t edi, uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p_esi)
 {
 	uint32_t ebx = *p_ebx;
 	uint32_t ebp = *p_ebp;
@@ -907,7 +906,7 @@ void SceneRaycastSegment_entry(void)
 	g_esp += 4u;
 }
 
-void ObjectScreenQuadListDraw_entry(void)
+void LensFlareDraw_entry(void)
 {
 	uint32_t edi_kept = g_edi;
 	uint32_t eax_out = g_eax;
@@ -915,7 +914,7 @@ void ObjectScreenQuadListDraw_entry(void)
 	uint32_t ebx_out = g_ebx;
 	uint32_t ebp_out = g_ebp;
 	uint32_t esi_out = g_esi;
-	ObjectScreenQuadListDraw(g_edi, ARG32(0), ARG32(1), &eax_out, &ecx_out, &ebx_out, &ebp_out, &esi_out);
+	LensFlareDraw(g_edi, ARG32(0), ARG32(1), &eax_out, &ecx_out, &ebx_out, &ebp_out, &esi_out);
 	g_edi = edi_kept;
 	g_eax = eax_out;
 	g_ecx = ecx_out;

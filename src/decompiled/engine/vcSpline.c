@@ -14,7 +14,7 @@
    it, times the node count to find the segment: nodes of 0x2C bytes at +0x28 of the vcSpline, count at
    +4, the spline of the object handle arg0 at +0xBC): the next node minus this one, or when this node's
    kind (+0x24) is 1 the derivative of the Hermite blend of the two; normalised and turned by the matrix
-   the caller keeps in ebx. NodePathFollowUpdatePosition uses it to aim the entity along its path. */
+   the caller keeps in ebx. LinkNodeMoveAlongSpline uses it to aim the entity along its path. */
 uint32_t SplineGetDirection(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t handle, uint32_t direction, uint32_t parameter)
 {
 	uint32_t eax = 0, ebx_2 = 0, ecx = 0, edx = 0, esi_2 = 0, ignored = 0, vector = 0;

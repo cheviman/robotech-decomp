@@ -27,8 +27,9 @@ void PadRumbleSlotStart(uint32_t ecx, uint32_t edx, uint32_t esi, uint32_t edi)
 	MEM32(ecx + 8u) = eax;
 }
 
-/* Computes vibration intensities (randomized via vcRandomCosmetic), clamps them, and calls
-   XInputSetState to set the pad's vibration state. */
+/* Sends a step of a rumble effect to a port's motors: each motor's speed in the RumbleStep (a random one
+   when negative) times the intensity, never under the motor's least; while the last send is still
+   pending it only marks it to be sent again. */
 void PadSetVibration(uint32_t pad, uint32_t effect_index, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t eax = *p_eax;
@@ -118,7 +119,7 @@ uint32_t vcPadRumbleInit(void)
 	return eax;
 }
 
-/* Queries XInputGetCapabilities for the pad and sets a flag if two capability fields are nonzero. */
+/* Asks XInput what a port's pad has and sets can_rumble when it has both motors. */
 void PadQueryCapabilities(uint32_t pad_port)
 {
 	uint32_t capabilities = 0, device_handle = 0, eax = 0, esi = 0, port = 0;
@@ -244,7 +245,7 @@ void vcPadRumbleStopAll(uint32_t *p_eax, uint32_t *p_edx)
 	} while ((int32_t)esi < 4);
 }
 
-/* Returns the 0x23A478 flag that says whether pad vibration is on. */
+/* Whether pad vibration is on (PadVibrationEnabled). */
 uint32_t vcPadGetVibrationEnabled(void)
 {
 	uint32_t eax = 0;
@@ -253,8 +254,8 @@ uint32_t vcPadGetVibrationEnabled(void)
 	return eax;
 }
 
-/* Stores arg0 in the 0x23A478 flag and, when arg0 is zero, resets all four pad slots by calling
-   vcPadRumbleStop. */
+/* Turns pad vibration on or off (PadVibrationEnabled); turning it off stops the rumble of the four
+   ports. */
 void vcPadSetVibrationEnabled(uint32_t enabled, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 {
 	uint32_t esi = 0, pad = 0;

@@ -4127,8 +4127,8 @@ uint32_t ObjectCacheSetHandle(uint32_t record, uint32_t handle)
 }
 
 /* Calls MotionListUpdate with 0 and 1 and the object handle it is given and returns its result;
-   MotionStart passes the object from field +0x54 and PlayerStandInMSONodeUnloadLinkedObject calls it
-   when a linked object is unloaded. */
+   ItemStartMotion passes the object from field +0x54 and PlayerStandInMSONodeUpdate calls it when a
+   linked object is unloaded. */
 uint32_t LinkedObjectUnload(uint32_t handle)
 {
 	uint32_t eax = 0;

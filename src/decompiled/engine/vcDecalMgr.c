@@ -289,9 +289,8 @@ uint32_t vcDecalMgr_GetSize(uint32_t object, uint32_t what)
 	return eax;
 }
 
-/* Scans the array at MEM32(arg0+0x28) (count at +0x24, stride 0x14) for the first entry whose +0x10
-   field is zero and fills it with arg1's three floats, arg2 and arg3, returning 1, or 0 when no slot is
-   free. */
+/* Records a decal just asked for (its place, group and time) in a free place of the manager's recent
+   list; says whether there was one. */
 uint32_t DecalMgrRecentAdd(uint32_t object, uint32_t position, uint32_t size, uint32_t time)
 {
 	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
@@ -327,10 +326,8 @@ uint32_t DecalMgrRecentAdd(uint32_t object, uint32_t position, uint32_t size, ui
 	return eax;
 }
 
-/* Empties the vcDecalMgr of the handle arg0: zeroes its pools (+0x28, +0xC, +0x20), sets its counts and
-   cursors back (+0x10, +0x14, +0x1C, +0x18 = 0x10), and each group's entry list (0x34-byte groups at +4:
-   ring capacity 0x64 at +0x20, head and count 0), then stores the terrain handle arg1 at +0x2C.
-   TerrainDecalsReset calls it. */
+/* Empties a decal manager (its recent list, requests, triangles and every group's ring of 100 decals)
+   and sets the terrain its decals lie on (TerrainDecalsReset). */
 uint32_t DecalMgrReset(uint32_t decal_mgr, uint32_t terrain)
 {
 	uint8_t ebp_2 = 0, esi = 0;
@@ -403,8 +400,7 @@ uint32_t DecalMgrReset(uint32_t decal_mgr, uint32_t terrain)
 	return eax;
 }
 
-/* Sets the terrain the vcDecalMgr of the handle arg0 puts its decals on: stores the handle arg1 at
-   +0x2C. */
+/* Sets the terrain a decal manager puts its decals on (vcDecalMgr.terrain). */
 void DecalMgrSetTerrain(uint32_t decal_mgr, uint32_t terrain)
 {
 	uint32_t eax = 0;
@@ -426,10 +422,8 @@ void DecalMgrSetTerrain(uint32_t decal_mgr, uint32_t terrain)
 	MEM32(eax + 0x2Cu) = terrain;
 }
 
-/* Sets the decal group arg1 of the vcDecalMgr of the handle arg0 (the groups of 0x34 bytes at +4): its
-   colour (arg2, low 24 bits, +0x10), the milliseconds a decal of it lasts (arg5, +4:
-   DecalMgrRetireExpired compares the age with it), and the numbers it limits them by at +8 (arg3), +0xC
-   (arg4) and a size at +0x14 (arg6, a float). vcTerrain_Create sets its three scorch groups with it. */
+/* Sets a decal group's color, how long its decals take to fade out and in (fade_out_ms, fade_in_ms), how
+   long they last (life_ms) and their size: vcTerrain_Create sets its three scorch groups with it. */
 void DecalGroupSet(uint32_t decal_mgr, uint32_t group, uint32_t color, uint32_t arg3, uint32_t arg4, uint32_t life_ms, uint32_t size)
 {
 	uint32_t eax = 0, ecx = 0;
@@ -457,8 +451,7 @@ void DecalGroupSet(uint32_t decal_mgr, uint32_t group, uint32_t color, uint32_t 
 	MEM32(eax + 0xCu) = arg4;
 }
 
-/* Gives the decal group arg1 of the vcDecalMgr of the handle arg0 its texture: takes a reference on the
-   object arg2 (vcObjectAddRef) and stores it at the group's +0. vcTerrain_Create gives its three groups
+/* Gives a decal group its texture, taking a reference on it: vcTerrain_Create gives its three groups
    FxScorch03, FxScorch04 and FxScorch05. */
 void DecalGroupSetTexture(uint32_t decal_mgr, uint32_t group, uint32_t texture)
 {
@@ -487,8 +480,8 @@ void DecalGroupSetTexture(uint32_t decal_mgr, uint32_t group, uint32_t texture)
 	MEM32(esi) = eax;
 }
 
-/* Scans the 0x14-byte entries at offset 0x28 for a matching +0xC value, clears stale +0x10 entries older
-   than 0xFA, and returns 0 when the squared distance is below the threshold. */
+/* Says whether no decal of the group was asked for within the squared distance of the point in the last
+   250 ms, freeing the older entries of the group as it looks. */
 uint32_t DecalMgrNoRecentDecalNear(uint32_t object, uint32_t position, uint32_t size, uint32_t time, uint32_t distance_squared)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
@@ -552,8 +545,8 @@ uint32_t DecalMgrNoRecentDecalNear(uint32_t object, uint32_t position, uint32_t 
 	return eax;
 }
 
-/* computes a squared radius from the entry's size, tests DecalMgrNoRecentDecalNear at vcGameTime and,
-   when nothing is nearby, adds an entry with DecalMgrRecentAdd and reports whether it was added. */
+/* Unless a decal of the group was asked for within half its size of the point in the last 250 ms
+   (DecalMgrNoRecentDecalNear), records this one (DecalMgrRecentAdd); says whether it did. */
 uint32_t DecalMgrNoteRecentDecal(uint32_t handle, uint32_t position, uint32_t size)
 {
 	uint32_t carry = 0;
@@ -639,9 +632,8 @@ uint32_t DecalMgrRequestDecal(uint32_t handle, uint32_t position, uint32_t size)
 	return eax;
 }
 
-/* Loops over the two index ranges, calls TerrainCellComputeCornerPoints for each point, accumulates
-   normalized cross-product normals, divides by the count, and writes the normalized average normal to
-   the output vector. */
+/* Averages the normals of the two triangles of every terrain cell in a block of columns and rows: the
+   way a decal there faces. */
 void SurfaceComputeAverageNormal(uint32_t ebp, uint32_t normal, uint32_t handle, uint32_t first_column, uint32_t first_row, uint32_t last_column, uint32_t last_row, uint32_t *p_ebx, uint32_t *p_esi, uint32_t *p_edi)
 {
 	uint32_t ebx = *p_ebx;
@@ -872,9 +864,8 @@ void SurfaceComputeAverageNormal(uint32_t ebp, uint32_t normal, uint32_t handle,
 	*p_ebx = ebx_2;
 }
 
-/* Builds a particle quad's corner vertices and normals from the given direction, calling
-   OrthonormalBasisBuildFromDirection for the basis and VectorComputeCrossAndDot for each corner's
-   normal. */
+/* Makes the four planes that cut the terrain's triangles to a decal: the sides of the square of its size
+   around its place, turned to the surface's normal. */
 void DecalBuildClipPlanes(uint32_t ebp, uint32_t planes, uint32_t start, uint32_t direction, uint32_t size)
 {
 	uint32_t direction_2 = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, matrix = 0, plane = 0, point_a = 0, point_b = 0, point_c = 0;
@@ -1180,9 +1171,8 @@ void PolygonClipToPlanes(uint32_t count, uint32_t vertices, uint32_t arg2, uint3
 	*p_edi = edi_2;
 }
 
-/* Builds a particle transform matrix from the given direction, calling
-   OrthonormalBasisBuildFromDirection, MatrixRotateX by -pi/2, Matrix3x3Multiply, Matrix3x3Invert and
-   Matrix4x4Multiply. */
+/* Makes the matrix that takes a point of the ground to a decal's texture: relative to the decal's place,
+   in the frame of the surface's normal, scaled by one over its size. */
 uint32_t DecalBuildTextureMatrix(uint32_t ebp, uint32_t result, uint32_t position, uint32_t direction, uint32_t size)
 {
 	uint32_t a = 0, angle = 0, b = 0, direction_2 = 0, eax = 0, ecx = 0, edx = 0, ignored = 0, ignored_2 = 0, left = 0, matrix = 0, matrix_2 = 0, out = 0, right = 0;
@@ -1279,9 +1269,8 @@ uint32_t DecalBuildTextureMatrix(uint32_t ebp, uint32_t result, uint32_t positio
 	return ebp;
 }
 
-/* Fills each of a ring buffer's segments with three summed vertex positions and, calling
-   Matrix4x4TransformPoint per vertex, stores texture coordinates computed as half the returned value
-   plus 0.5. */
+/* Adds a clipped polygon to the manager's ring of triangles as a fan, each corner raised 1 above the
+   ground with its texture coordinates from the decal's matrix; hands back how many triangles. */
 uint32_t DecalMgrAddTriangles(uint32_t ring, uint32_t count, uint32_t points, uint32_t matrix)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, matrix_2 = 0, out = 0, point = 0;
@@ -1378,12 +1367,10 @@ uint32_t DecalMgrAddTriangles(uint32_t ring, uint32_t count, uint32_t points, ui
 	return eax;
 }
 
-/* Makes the decals the vcDecalMgr of the handle arg0 was asked for (its list of 0x14-byte requests at
-   +0x20, count at +0x1C: a position, a group number at +0xC): for each, finds the cells of the terrain
-   (+0x2C) around the point (TerrainWorldToGrid), takes the surface's average normal there
-   (SurfaceComputeAverageNormal), clips each cell's two triangles to the decal's box
-   (PolygonClipToPlanes) and fills the group's next ring entry with the time (vcGameTime), the cell and
-   the polygons (DecalMgrAddTriangles); empties the list of requests. */
+/* Makes the decals asked for (vcDecalMgr.requests): for each, takes the ground's average normal around
+   the place (SurfaceComputeAverageNormal), cuts the terrain's triangles there to the decal's square
+   (PolygonClipToPlanes) and gives the group's next decal the time, the cell and the triangles
+   (DecalMgrAddTriangles); empties the requests. */
 void DecalMgrBuildPendingDecals(uint32_t handle, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p_esi, uint32_t *p_edi)
 {
 	uint32_t ebx = *p_ebx;
@@ -1852,8 +1839,7 @@ void DecalMgrBuildPendingDecals(uint32_t handle, uint32_t *p_ebx, uint32_t *p_eb
 	*p_edi = edi_2;
 }
 
-/* For each group of the vcDecalMgr of the handle arg0, takes off the front of its ring of decals (head
-   +0x18, count +0x1C) the ones older than the group's life (+4, milliseconds against vcGameTime). */
+/* Takes off the front of each decal group's ring the decals older than the group's life_ms. */
 void DecalMgrRetireExpired(uint32_t handle)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
@@ -1918,11 +1904,9 @@ void DecalMgrRetireExpired(uint32_t handle)
 	} while ((int32_t)ecx < (int32_t)MEM32(eax));
 }
 
-/* The per-frame step of the vcDecalMgr of the handle arg0 (TerrainBuildRenderObjects calls it with the
-   terrain's decal manager): makes the decals asked for (DecalMgrBuildPendingDecals), retires the old
-   (DecalMgrRetireExpired), clears each group's list of the ones to draw (+0x28 count, +0x2C total) and
-   then lists, for each group, the decals whose terrain cell is flagged in the terrain (+0x22528) and
-   adds three times each one's size (+0xC) to its total. */
+/* The per-frame step of a terrain's decal manager (TerrainBuildRenderObjects): makes the decals asked
+   for (DecalMgrBuildPendingDecals), retires the old (DecalMgrRetireExpired) and lists in each group's
+   visible the decals whose terrain cell is in view, with their vertex count. */
 uint32_t DecalMgrBuildVisibleList(uint32_t handle)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
@@ -2025,7 +2009,8 @@ uint32_t DecalMgrBuildVisibleList(uint32_t handle)
 	return eax;
 }
 
-/* Draws each group of the decal manager's triangles, faded by their distance. */
+/* Draws each group's visible decals with its texture and color, a new one fading in over fade_in_ms and
+   an old one out over the last fade_out_ms of its life. */
 void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 {
 	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, material = 0, slot = 0, stage = 0, start_out = 0, texture = 0, vertex_count = 0;

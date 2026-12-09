@@ -500,8 +500,7 @@ void MatrixTransformPoint(uint32_t out, uint32_t point, uint32_t matrix)
 }
 
 /* Returns the length of the three floats at vector (the square root of x*x + y*y + z*z), rounded to a
-   float; GameObjectFollowLinkedObject, GameObjectFindNearestPathSegment and ObjectScreenQuadListDraw use
-   it. */
+   float; MoveToPointSteeringSeekForce, FollowPathSteeringFindNearestSegment and LensFlareDraw use it. */
 double VectorLength(uint32_t vector)
 {
 	uint32_t ebx = 0;

@@ -185,7 +185,7 @@ uint32_t TrainingBeacon_StateMachine(uint32_t entry, uint32_t object, uint32_t s
 			edi = object;
 			data_2 = data;
 			object = edi;
-			GameObjectInitTransform(object, data_2);
+			ItemInitialize(object, data_2);
 			t1 = Item_present(edi);
 			eax = GameObjectEntry_flags(esi);
 			if (t1 != 0u)
@@ -208,7 +208,7 @@ uint32_t TrainingBeacon_StateMachine(uint32_t entry, uint32_t object, uint32_t s
 				{
 					transform = data;
 					object_handle = ecx;
-					GameObjectSetTransformFrom(object_handle, transform);
+					ItemSetTransform(object_handle, transform);
 					eax = ebx;
 					return eax;
 				}
@@ -316,8 +316,7 @@ void TrainingBeacon_Register(uint32_t family)
 }
 
 /* copies Male01Pilot3Text into the object's +0x5C name buffer, points the object at the 0x2272EC text
-   table and the GameObjectPlaceOnLocalGridStartMotion callback, and sets the +0xE flag from the object's
-   +0x4C pointer. */
+   table and the PunyHumanPickupUpdate callback, and sets the +0xE flag from the object's +0x4C pointer. */
 void PunyHumanPickupInitialize(uint32_t data, uint32_t object, uint32_t entry)
 {
 	uint8_t ecx = 0;
@@ -325,7 +324,7 @@ void PunyHumanPickupInitialize(uint32_t data, uint32_t object, uint32_t entry)
 
 	data_2 = data;
 	object_2 = object;
-	GameObjectInitTransform(object_2, data_2);
+	ItemInitialize(object_2, data_2);
 	eax = Male01Pilot3Text_VA;
 	edx = object + 0x5Cu - Male01Pilot3Text_VA;
 	do
@@ -478,7 +477,7 @@ uint32_t PunyHumanPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 				{
 					transform = data;
 					object_handle = ecx;
-					GameObjectSetTransformFrom(object_handle, transform);
+					ItemSetTransform(object_handle, transform);
 					eax = ebx;
 					return eax;
 				}
@@ -757,10 +756,10 @@ uint32_t ZenCratesMunitionsPickup_Shutdown(void)
 	return eax;
 }
 
-/* Calls GameObjectInitTransform, sets the pickup's visible flag at edi+0xE and edi+0x10 from
-   MEM32(esi+0x4C), gives the scene object at esi+0x54 its user with vcSceneObjectSetUser, computes the
-   pickup node offset through SceneObjectGetAttachedTransform with ZenCratesMunitionsPickupPickupNode
-   into esi+0x3C, and installs GameObjectPlaceOnLocalGridFromRef at edi+8 as the update callback. */
+/* Calls ItemInitialize, sets the pickup's visible flag at edi+0xE and edi+0x10 from MEM32(esi+0x4C),
+   gives the scene object at esi+0x54 its user with vcSceneObjectSetUser, computes the pickup node offset
+   through SceneObjectGetAttachedTransform with ZenCratesMunitionsPickupPickupNode into esi+0x3C, and
+   installs ItemUpdate at edi+8 as the update callback. */
 void ZenCratesMunitionsPickupUpdateState(uint32_t eax, uint32_t pickup, uint32_t edx, uint32_t entry)
 {
 	uint32_t data = 0, eax_2 = 0, ebx = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, object = 0, position = 0, slot = 0, user = 0;
@@ -772,7 +771,7 @@ void ZenCratesMunitionsPickupUpdateState(uint32_t eax, uint32_t pickup, uint32_t
 	ebx = edx;
 	object = esi;
 	g_esp = g_esp - 0x30u;
-	GameObjectInitTransform(object, data);
+	ItemInitialize(object, data);
 	eax_2 = Item_present(esi);
 	Item_flags(esi) |= 4u;
 	if (eax_2 != 0u)
@@ -948,7 +947,7 @@ uint32_t ZenCratesMunitionsPickup_StateMachine(uint32_t ebp, uint32_t entry, uin
 				{
 					transform = data;
 					object_handle = edx;
-					GameObjectSetTransformFrom(object_handle, transform);
+					ItemSetTransform(object_handle, transform);
 					eax = ebx;
 					return eax;
 				}
@@ -972,7 +971,7 @@ uint32_t ZenCratesMunitionsPickup_StateMachine(uint32_t ebp, uint32_t entry, uin
 					return eax;
 				}
 				time_2 = data;
-				GameObjectTickLifetimeTimer(ebp, object, time_2, &eax, &ebx, &edi);
+				ZenCratesMunitionsPickupTakeDamage(ebp, object, time_2, &eax, &ebx, &edi);
 				if (eax == 0u)
 				{
 					eax = ebx;
@@ -1080,10 +1079,9 @@ uint32_t ZenCratesPickup_Shutdown(void)
 	return eax;
 }
 
-/* Calls GameObjectInitTransform, sets the pickup's visible flag at edi+0xE and edi+0x10 from
-   MEM32(esi+0x4C), computes the pickup node offset through SceneObjectGetAttachedTransform with the node
-   at 0x2273E0 into esi+0x3C, and installs GameObjectPlaceOnLocalGridFromRef at edi+8 as the update
-   callback. */
+/* Calls ItemInitialize, sets the pickup's visible flag at edi+0xE and edi+0x10 from MEM32(esi+0x4C),
+   computes the pickup node offset through SceneObjectGetAttachedTransform with the node at 0x2273E0 into
+   esi+0x3C, and installs ItemUpdate at edi+8 as the update callback. */
 void ZenCratesPickupUpdateState(uint32_t eax, uint32_t pickup, uint32_t entry)
 {
 	uint32_t data = 0, eax_2 = 0, ebx = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, object = 0, position = 0, slot = 0;
@@ -1094,7 +1092,7 @@ void ZenCratesPickupUpdateState(uint32_t eax, uint32_t pickup, uint32_t entry)
 	esi = pickup;
 	object = esi;
 	g_esp = g_esp - 0x30u;
-	GameObjectInitTransform(object, data);
+	ItemInitialize(object, data);
 	if (Item_present(esi) != 0u)
 	{
 		ecx = GameObjectEntry_flags(entry) | 1u;
@@ -1242,7 +1240,7 @@ uint32_t ZenCratesPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 				{
 					transform = data;
 					object_handle = ecx;
-					GameObjectSetTransformFrom(object_handle, transform);
+					ItemSetTransform(object_handle, transform);
 					eax = ebx;
 					return eax;
 				}
@@ -1315,15 +1313,15 @@ void ZenCratesPickup_Register(uint32_t family)
 	MEM32(ZenCratesPickupSpec_VA + 0x8u) = ItemConstants_unused_VA(ZenCratesPickupConstants_VA);
 }
 
-/* Calls GameObjectInitTransform, installs GameObjectPlaceOnLocalGridFromRef as the update callback at
-   esi+8, and sets the pickup's visible flag at esi+0xE and esi+0x10 from MEM32(edi+0x4C). */
+/* Calls ItemInitialize, installs ItemUpdate as the update callback at esi+8, and sets the pickup's
+   visible flag at esi+0xE and esi+0x10 from MEM32(edi+0x4C). */
 void NoseconePickupUpdateState(uint32_t data, uint32_t entry, uint32_t pickup)
 {
 	uint32_t data_2 = 0, eax = 0, ecx = 0, object = 0;
 
 	data_2 = data;
 	object = pickup;
-	GameObjectInitTransform(object, data_2);
+	ItemInitialize(object, data_2);
 	eax = Item_present(pickup);
 	GameObjectEntry_update(entry) = 0x1067C0u;
 	if (eax != 0u)
@@ -1464,7 +1462,7 @@ uint32_t NoseconePickup_StateMachine(uint32_t entry, uint32_t object, uint32_t s
 					{
 						transform = data;
 						object_handle = ecx;
-						GameObjectSetTransformFrom(object_handle, transform);
+						ItemSetTransform(object_handle, transform);
 						eax = 1u;
 						return eax;
 					}
@@ -1578,15 +1576,15 @@ void NoseconePickup_Register(uint32_t family)
 	MEM32(NoseconePickupSpec_VA + 0x8u) = ItemConstants_unused_VA(NoseconePickupConstants_VA);
 }
 
-/* Calls GameObjectInitTransform, installs GameObjectPlaceOnLocalGridFromRef as the update callback at
-   esi+8, and sets the capsule's visible flag at esi+0xE and esi+0x10 from MEM32(edi+0x4C). */
+/* Calls ItemInitialize, installs ItemUpdate as the update callback at esi+8, and sets the capsule's
+   visible flag at esi+0xE and esi+0x10 from MEM32(edi+0x4C). */
 void SpyCapsulePickupUpdateState(uint32_t data, uint32_t entry, uint32_t capsule)
 {
 	uint32_t data_2 = 0, eax = 0, ecx = 0, object = 0;
 
 	data_2 = data;
 	object = capsule;
-	GameObjectInitTransform(object, data_2);
+	ItemInitialize(object, data_2);
 	eax = Item_present(capsule);
 	GameObjectEntry_update(entry) = 0x1067C0u;
 	if (eax != 0u)
@@ -1716,7 +1714,7 @@ uint32_t SpyCapsule_StateMachine(uint32_t entry, uint32_t object, uint32_t state
 				{
 					transform = data;
 					object_handle = ecx;
-					GameObjectSetTransformFrom(object_handle, transform);
+					ItemSetTransform(object_handle, transform);
 					eax = ebx;
 					return eax;
 				}

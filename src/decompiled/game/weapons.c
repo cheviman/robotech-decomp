@@ -712,7 +712,7 @@ void WeaponFireMissiles(uint32_t weapon, uint32_t missiles, uint32_t arg2, uint3
 	if (ebp == 0u || (MEM32(ebp + 0x18Cu) & 0x7C0000u) != 0x40000u)
 	{
 		size = esi;
-		eax = MemoryPoolCheckAvailable(size);
+		eax = MissileBudgetHasRoom(size);
 		if (eax == 0u)
 		{
 			g_esp = g_esp + 0x3Cu;
@@ -753,14 +753,14 @@ void WeaponFireMissiles(uint32_t weapon, uint32_t missiles, uint32_t arg2, uint3
 	if (stack_1FFFE8 == 0u)
 	{
 		size = stack_4C;
-		MemoryPoolReserve(size);
+		MissileBudgetTake(size);
 		eax = MEM32(g_esp + 0x38u);
 		g_esp = g_esp + 0x3Cu;
 		*p_eax = eax;
 		return;
 	}
 	size = stack_4C;
-	MemoryPoolAdvance(size);
+	MissileBudgetAdd(size);
 	if (ebp == 0u)
 	{
 		eax = MEM32(g_esp + 0x38u);
@@ -822,8 +822,8 @@ uint32_t WeaponFireCheck(uint32_t weapon, uint32_t time, uint32_t ammo, uint32_t
 	return eax;
 }
 
-/* Reads the primary and secondary scene object positions with ObjectGetPrimarySceneObjectPosition and
-   ObjectGetSecondarySceneObjectPosition and then calls WaterPlayBulletHitSound for the two objects. */
+/* A shot or warhead hitting water: makes a splash and a ripple there (WaterEmitSplash, WaterEmitRipple)
+   and plays the hit's sound (WaterPlayBulletHitSound). */
 uint32_t WaterBulletHitPlaySound(uint32_t object_handle, uint32_t position)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, handle = 0, particle_velocity = 0, point = 0;
@@ -837,11 +837,11 @@ uint32_t WaterBulletHitPlaySound(uint32_t object_handle, uint32_t position)
 	MEM32(g_esp) = 0u;
 	MEM32(g_esp + 4u) = 0u;
 	MEM32(g_esp + 8u) = 0u;
-	ObjectGetSecondarySceneObjectPosition(handle, position, particle_velocity);
+	WaterEmitSplash(handle, position, particle_velocity);
 	particle_velocity = g_esp;
 	position = esi;
 	handle = edi;
-	ObjectGetPrimarySceneObjectPosition(handle, position, particle_velocity);
+	WaterEmitRipple(handle, position, particle_velocity);
 	point = esi;
 	eax = WaterPlayBulletHitSound(point);
 	g_esp = g_esp + 0xCu;
@@ -1930,7 +1930,7 @@ void MacIICannonWeapon_SetTarget(uint32_t data, uint32_t ebx, uint32_t ebp, uint
 }
 
 /* Creates the weapon's scene object with vcObjectCreate and MacIICannonWeaponSpec_VA, sets its fields,
-   and registers GameObjectSendRadialMessageAndCreateEffects as a callback via ShotSetHitCallbacks. */
+   and registers MacIICannonWeaponImpact as a callback via vcBeamParticleSystemSetHitCallback. */
 void MacIICannonWeapon_Create(uint32_t weapon, uint32_t handle)
 {
 	uint32_t callback_data = 0, clear = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, handle_2 = 0, hit_callback = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle = 0, set = 0, type = 0;
@@ -2003,7 +2003,7 @@ void MacIICannonWeapon_Create(uint32_t weapon, uint32_t handle)
 	callback_data = saved_handle;
 	hit_callback = 0xC9120u;
 	handle_2 = MacIICannonWeapon_shell_object(weapon);
-	ShotSetHitCallbacks(handle_2, hit_callback, callback_data);
+	vcBeamParticleSystemSetHitCallback(handle_2, hit_callback, callback_data);
 }
 
 /* Runs the Mac II cannon firing path: computes a scaled value from the weapon fields, tests it through
@@ -2073,7 +2073,7 @@ void MacIICannonWeapon_Fire(uint32_t weapon, uint32_t shot, uint32_t time)
 				velocity = g_esp + 0x18u;
 				position_2 = g_esp;
 				handle = MacIICannonWeapon_shell_object(weapon);
-				ObjectSpawnParticle(handle, position_2, velocity, scale_2);
+				vcBeamParticleSystemEmitParticle(handle, position_2, velocity, scale_2);
 				list = MacIICannonWeaponSounds_VA;
 				eax = vcObjectListGetNext(list);
 				position_3 = g_esp;
@@ -2710,8 +2710,7 @@ void SumoPackWeapon_Register(uint32_t family)
 	WeaponSpec_damage(SumoPackWeaponSpec_VA) = SumoPackWeaponConstants_VA;
 }
 
-/* Returns the SuperVeritechPackWeaponSpec_VA pointer that callers use as the Super Veritech pack weapon
-   spec. */
+/* Hands back SuperVeritechPackWeaponSpec, which a veritech takes as its pack's record. */
 uint32_t SuperVeritechPackWeaponGetSpec(void)
 {
 	uint32_t eax = 0;
@@ -2759,8 +2758,8 @@ uint32_t SuperVeritechPackWeapon_Shutdown(void)
 	return eax;
 }
 
-/* Loads the Super Veritech pack weapon text by calling ObjectFindEmbeddedChildIndex for each SV text
-   string and storing the results in the 0x21E354 through 0x21E8A0 globals. */
+/* Finds the model nodes of the super pack's back, leg and arm boosters and of the guardian's and
+   fighter's missile launchers. */
 uint32_t SuperVeritechPackWeaponFindModelNodes(uint32_t model)
 {
 	uint32_t eax = 0, esi = 0, handle = 0, name = 0;
@@ -3483,7 +3482,7 @@ uint32_t SumoPackWeaponFireMissiles(uint32_t weapon_handle)
 	factor = 0x3E99999Au;
 	amount = float_to_bits((float)FLOAT_AT(MEM32(MEM32(edi) + 0x28u)));
 	entity_handle = MEM32(esi + 4u);
-	EntityGetBlendedValue(entity_handle, amount, factor);
+	EntityScaleBySkill(entity_handle, amount, factor);
 	handles = g_esp + 8u;
 	count = MEM32(edi + 0x264u);
 	entity = edi;
@@ -3869,7 +3868,7 @@ uint32_t ArmourPackWeaponSetVisible(uint32_t object_handle, uint32_t visible)
 }
 
 /* Resolves a GameObject handle and marks each of its scene objects used with ObjectFadeIn when used is
-   nonzero, otherwise calls GameObjectSetTimedFlag. */
+   nonzero, otherwise calls ObjectFadeOut. */
 void ArmourPackWeaponSetPiecesUsed(uint32_t object_handle, uint32_t used, uint32_t arg2)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, value = 0;
@@ -3898,7 +3897,7 @@ void ArmourPackWeaponSetPiecesUsed(uint32_t object_handle, uint32_t used, uint32
 		{
 			handle = MEM32(esi);
 			value = saved_ebp;
-			GameObjectSetTimedFlag(handle, value);
+			ObjectFadeOut(handle, value);
 		}
 		else
 		{
@@ -3911,11 +3910,8 @@ void ArmourPackWeaponSetPiecesUsed(uint32_t object_handle, uint32_t used, uint32
 	} while ((int32_t)edi < ArmourPackRecord_piece_count(ArmourPackWeapon_pack_record(ebx)));
 }
 
-/* Resolves the handle and its +4 object through GameObjectFromHandle, requires the object type mask
-   0x6000, builds the two muzzle offset vectors (-12,5,0) and (12,5,0) with MatrixRotateZ and
-   Matrix3x3MultiplyVector using EntityGetBlendedValue, and for the incoming action index 1-5 sends
-   message 6 via WeaponFireMissiles to the slot handle while cycling the +0x2A4 index modulo 2, probably
-   the alternating left/right weapon fire. */
+/* Fires the guardian's pack volley: six missiles at each of up to five targets, its two launchers taking
+   turns. */
 uint32_t SuperVeritechPackWeaponFireGuardian(uint32_t pack_handle, uint32_t target_total, uint32_t target_list)
 {
 	uint32_t amount = 0, angle = 0, arg2 = 0, arg3 = 0, arg5 = 0, cost_scale = 0, eax = 0, ebx = 0, edi = 0, edx = 0, entity_handle = 0, esi = 0, factor = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, matrix = 0, matrix_2 = 0, missiles = 0, out = 0, target_count = 0, targets = 0, vector = 0, weapon = 0;
@@ -3960,7 +3956,7 @@ uint32_t SuperVeritechPackWeaponFireGuardian(uint32_t pack_handle, uint32_t targ
 	factor = 0x3E99999Au;
 	amount = float_to_bits((float)FLOAT_AT(MEM32(MEM32(edi) + 0x28u)));
 	entity_handle = MEM32(esi + 4u);
-	EntityGetBlendedValue(entity_handle, amount, factor);
+	EntityScaleBySkill(entity_handle, amount, factor);
 	MEM32(g_esp + 0x38u) = MEM32(edi + 0x30u);
 	MEM32(g_esp + 0x3Cu) = MEM32(edi + 0x34u);
 	MEM32(g_esp + 0x40u) = MEM32(edi + 0x38u);
@@ -4150,11 +4146,8 @@ uint32_t SuperVeritechPackWeaponFireGuardian(uint32_t pack_handle, uint32_t targ
 	unreachable();
 }
 
-/* Takes a handle whose type bits are 0x6000, gets the object and the object it references, blends a
-   value with EntityGetBlendedValue, rotates the referenced object's matrix by its Z angle with
-   MatrixRotateZ, builds two ?10 hardpoint offsets with Matrix3x3MultiplyVector, and sends message 6
-   through WeaponFireMissiles to one of the object's slot handles, alternating between two slots
-   (probably a weapon/muzzle event). */
+/* Fires the fighter's pack volley: six missiles at each of up to five targets, its two launchers taking
+   turns. */
 uint32_t SuperVeritechPackWeaponFireFighter(uint32_t owner_handle, uint32_t target_total, uint32_t target_list)
 {
 	uint32_t amount = 0, angle = 0, arg2 = 0, arg3 = 0, arg5 = 0, cost_scale = 0, eax = 0, ebx = 0, edi = 0, edx = 0, entity_handle = 0, esi = 0, factor = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, matrix = 0, matrix_2 = 0, missiles = 0, out = 0, target_count = 0, targets = 0, vector = 0, weapon = 0;
@@ -4199,7 +4192,7 @@ uint32_t SuperVeritechPackWeaponFireFighter(uint32_t owner_handle, uint32_t targ
 	factor = 0x3E99999Au;
 	amount = float_to_bits((float)FLOAT_AT(MEM32(MEM32(edi) + 0x28u)));
 	entity_handle = MEM32(esi + 4u);
-	EntityGetBlendedValue(entity_handle, amount, factor);
+	EntityScaleBySkill(entity_handle, amount, factor);
 	MEM32(g_esp + 0x38u) = MEM32(edi + 0x30u);
 	MEM32(g_esp + 0x3Cu) = MEM32(edi + 0x34u);
 	MEM32(g_esp + 0x40u) = MEM32(edi + 0x38u);
@@ -4392,8 +4385,8 @@ uint32_t SuperVeritechPackWeaponFireFighter(uint32_t owner_handle, uint32_t targ
 /* Resolves the object from the handle at its argument with GameObjectFromHandle and, when it exists,
    composes each clone's transform from vcSceneObjectGetTransform with MatrixSetEulerAngles and
    Matrix3x3Multiply to create scene objects through SceneObjectSetTransform, releases them through
-   GameObjectSetTimedFlag when the clone flag is unset, and calls GameObjectDestroy on the handle when
-   the object is gone. */
+   ObjectFadeOut when the clone flag is unset, and calls GameObjectDestroy on the handle when the object
+   is gone. */
 uint32_t ArmourPackWeaponUpdateEjected(uint32_t entry, uint32_t object, uint32_t time)
 {
 	uint32_t a = 0, b = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, out = 0, pitch = 0, position = 0, roll = 0, rotation = 0, value = 0;
@@ -4494,7 +4487,7 @@ uint32_t ArmourPackWeaponUpdateEjected(uint32_t entry, uint32_t object, uint32_t
 		{
 			value = 0x5DCu;
 			handle = MEM32(ebx);
-			GameObjectSetTimedFlag(handle, value);
+			ObjectFadeOut(handle, value);
 			eax = MEM32(MEM32(edi + 0x1Cu) + 0x1Cu);
 			esi++;
 			ebx += 4u;
@@ -4768,9 +4761,8 @@ uint32_t ArmourPackWeaponEject(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_
 	return eax;
 }
 
-/* Handles the scene object clone message given by state/message, calling ArmourPackWeaponCreatePieces,
-   ArmourPackWeaponClear, ArmourPackWeaponEject or vcObjectRelease, and on message 1/0xFFFD installs
-   ArmourPackWeaponUpdateEjected as the object's update function. */
+/* Runs the super veritech and sumo packs: makes their pieces when created, ejects them on destruction if
+   they show, flies the ejected pieces and releases the clones. */
 uint32_t ArmourPackWeaponStateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
 	uint32_t arg0 = 0, arg1 = 0, data_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_2 = 0, object_3 = 0, object_4 = 0;
@@ -5571,7 +5563,7 @@ uint32_t FPATriBarrelLaserWeapon_Shutdown(void)
 }
 
 /* Registers the FPATriBarrelLaserWeapon type (Weapon 26), its sound tri-barrellaser_m.wav: one on every
-   other female power armour (FemalePowerArmorInitWeapons): fills its GameObjectType and stores it in its
+   other female power armour (FemalePowerArmorInit): fills its GameObjectType and stores it in its
    family. */
 void FPATriBarrelLaserWeapon_Register(uint32_t family)
 {
@@ -5695,8 +5687,7 @@ uint32_t FPAAutoCannonWeapon_Shutdown(void)
 }
 
 /* Registers the FPAAutoCannonWeapon type (Weapon 25), its sound autocannonloop_m.wav: one on every other
-   female power armour (FemalePowerArmorInitWeapons): fills its GameObjectType and stores it in its
-   family. */
+   female power armour (FemalePowerArmorInit): fills its GameObjectType and stores it in its family. */
 void FPAAutoCannonWeapon_Register(uint32_t family)
 {
 	GameObjectType_size(FPAAutoCannonWeaponType_VA) = 0xA8u;
@@ -7987,8 +7978,8 @@ uint32_t FPAPairedAutoCannonWeapon_Shutdown(void)
 }
 
 /* Registers the FPAPairedAutoCannonWeapon type (Weapon 24), its sound autocannonloop_m.wav: two of it on
-   a female power armour whose start flags are 0xC000 (FemalePowerArmorInitWeapons): fills its
-   GameObjectType and stores it in its family. */
+   a female power armour whose start flags are 0xC000 (FemalePowerArmorInit): fills its GameObjectType
+   and stores it in its family. */
 void FPAPairedAutoCannonWeapon_Register(uint32_t family)
 {
 	GameObjectType_load(FPAPairedAutoCannonWeaponType_VA) = 0u;
@@ -8101,7 +8092,7 @@ uint32_t FPAPairedTriBarrelLaserWeapon_Shutdown(void)
 }
 
 /* Registers the FPAPairedTriBarrelLaserWeapon type (Weapon 23), its sound tri-barrellaser_m.wav: two of
-   it on a female power armour whose start flags are 0xC000 (FemalePowerArmorInitWeapons): fills its
+   it on a female power armour whose start flags are 0xC000 (FemalePowerArmorInit): fills its
    GameObjectType and stores it in its family. */
 void FPAPairedTriBarrelLaserWeapon_Register(uint32_t family)
 {
@@ -8680,7 +8671,7 @@ uint32_t GunHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, uin
 	position = esi;
 	source_handle = MEM32(ebp + 4u);
 	sender = edi;
-	EntityApplyRadiusEffect(sender, source_handle, position, radius);
+	AIAlertNearPoint(sender, source_handle, position, radius);
 	direction = ebx + 0x14u;
 	matrix = g_esp;
 	OrthonormalBasisBuildFromDirection(matrix, direction, &ignored_3, &ignored, &ebp);
@@ -8827,7 +8818,7 @@ uint32_t GunPodWeaponFire(uint32_t weapon_handle, uint32_t time_ms, uint32_t sho
 					velocity = g_esp + 0x18u;
 					position_2 = g_esp;
 					handle = GunPodWeapon_shots(esi);
-					ObjectSpawnParticle(handle, position_2, velocity, scale_2);
+					vcBeamParticleSystemEmitParticle(handle, position_2, velocity, scale_2);
 					ebx++;
 				} while ((int32_t)ebx < (int32_t)MEM32(edi + 4u));
 			}
@@ -9008,7 +8999,7 @@ uint32_t SniperHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, 
 	position = esi;
 	source_handle = MEM32(ebp + 4u);
 	sender = saved_weapon;
-	EntityApplyRadiusEffect(sender, source_handle, position, radius);
+	AIAlertNearPoint(sender, source_handle, position, radius);
 	x86_rep_stos32(g_esp, 0u, 9u);
 	direction = ebx + 0x14u;
 	matrix = g_esp;
@@ -9066,8 +9057,9 @@ uint32_t SniperHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, 
 
 /* Scales the scene object's float by arg2's +0x4C float and +0x4 count, calls WeaponFireCheck and, when
    it succeeds, takes the transform with SceneObjectGetAttachedTransform, creates an effect with
-   EffectCreateInstance (type 0x27) and spawns arg2's +0x4 particles with ObjectSpawnParticle along a
-   computed vector, then advances with vcObjectListGetNext and vcSoundPlayAtPoint and sets arg2+0x50. */
+   EffectCreateInstance (type 0x27) and spawns arg2's +0x4 particles with
+   vcBeamParticleSystemEmitParticle along a computed vector, then advances with vcObjectListGetNext and
+   vcSoundPlayAtPoint and sets arg2+0x50. */
 uint32_t SniperGunPodWeaponFire(uint32_t weapon_handle, uint32_t time_ms, uint32_t shot)
 {
 	uint32_t ammo = 0, box = 0, cost = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, matrix = 0, matrix_2 = 0, node = 0, parent = 0, position = 0, position_2 = 0, position_3 = 0, position_4 = 0, scale = 0, scale_2 = 0, slot = 0, sound_handle = 0, time = 0, type = 0, velocity = 0, weapon = 0;
@@ -9189,7 +9181,7 @@ uint32_t SniperGunPodWeaponFire(uint32_t weapon_handle, uint32_t time_ms, uint32
 				velocity = g_esp + 0xCu;
 				position_2 = g_esp;
 				handle = MEM32(esi + 0x24u);
-				ObjectSpawnParticle(handle, position_2, velocity, scale_2);
+				vcBeamParticleSystemEmitParticle(handle, position_2, velocity, scale_2);
 				ebx++;
 			} while ((int32_t)ebx < (int32_t)MEM32(edi + 4u));
 		}
@@ -9299,7 +9291,8 @@ void GunPodWeaponInit(uint32_t data, uint32_t ebx, uint32_t ebp, uint32_t object
 
 /* Creates a vcObject scene object for a screen element, sets its scene fields via
    SceneObjectSetRefCountedObject, vcBeamParticleSystemSetCount, SceneObjectDeactivate and
-   vcSceneObjectChangeFlags, and assigns the element's model name through ShotSetHitCallbacks. */
+   vcSceneObjectChangeFlags, and assigns the element's model name through
+   vcBeamParticleSystemSetHitCallback. */
 void GunPodWeaponCreate(uint32_t esi, uint32_t weapon_handle)
 {
 	uint32_t callback_data = 0, clear = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, handle = 0, hit_callback = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle = 0, set = 0, type = 0;
@@ -9414,14 +9407,14 @@ void GunPodWeaponCreate(uint32_t esi, uint32_t weapon_handle)
 			hit_callback = 0xD0C90u;
 			handle = GunPodWeapon_shots(esi);
 			GunPodWeapon_fire(esi) = 0xD0EB0u;
-			ShotSetHitCallbacks(handle, hit_callback, callback_data);
+			vcBeamParticleSystemSetHitCallback(handle, hit_callback, callback_data);
 			return;
 		case 0x0D1872u:
 			callback_data = ebp;
 			hit_callback = 0xD10C0u;
 			handle = GunPodWeapon_shots(esi);
 			GunPodWeapon_fire(esi) = 0xD1320u;
-			ShotSetHitCallbacks(handle, hit_callback, callback_data);
+			vcBeamParticleSystemSetHitCallback(handle, hit_callback, callback_data);
 			break;
 		case 0x0D188Bu:
 			break;
@@ -9818,9 +9811,8 @@ void MissileLauncherFireMissiles(uint32_t launcher, uint32_t object, uint32_t la
 	MEM32(ebx + 0x38u) = 1u;
 }
 
-/* Dispatches a missile launcher message on state (0x7FFF) and the code at message: 0xFFFF looks up the
-   weapon spec (MissileLauncherWeaponSpecLookup), 0xFFF9 initializes (MissileLauncherInitialize), 0x3E9
-   fires (MissileLauncherFireMissiles), returning 1 on handled and 0 otherwise. */
+/* Runs the RDF and Zentraedi light and heavy missile launchers: looks up the spec and sets the launcher
+   up when created, and fires a volley on message 0x3E9. */
 uint32_t MissileLauncherWeaponStateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
 	uint32_t eax = 0, ecx = 0, esi = 0, launcher = 0, launcher_handle = 0, object_2 = 0, object_3 = 0, spec = 0, time_ms = 0;
@@ -9978,7 +9970,7 @@ uint32_t TurretCannonWeaponShotHit(uint32_t hit, uint32_t hit_position, uint32_t
 	position = edi;
 	source_handle = Weapon_owner(esi);
 	sender = ebp;
-	EntityApplyRadiusEffect(sender, source_handle, position, radius);
+	AIAlertNearPoint(sender, source_handle, position, radius);
 	direction = ebx + 0x14u;
 	matrix = g_esp;
 	OrthonormalBasisBuildFromDirection(matrix, direction, &ignored_3, &ignored, &ebp);
@@ -10214,7 +10206,7 @@ void TurretCannonCreate(uint32_t edi, uint32_t weapon_handle)
 	MEM32(esi + 0xECu) = 0xD3u;
 	hit_callback = 0xF3D10u;
 	handle = TurretCannonWeapon_shot_object(edi);
-	ShotSetHitCallbacks(handle, hit_callback, callback_data);
+	vcBeamParticleSystemSetHitCallback(handle, hit_callback, callback_data);
 	MEM32(esi + 0xBCu) = ebx;
 	MEM32(esi + 0xC0u) = ebx;
 	MEM32(esi + 0xC4u) = ebx;
@@ -10308,7 +10300,7 @@ void TurretCannonWeaponFire(uint32_t esi, uint32_t edi, uint32_t entry, uint32_t
 				velocity = g_esp + 0x18u;
 				position_2 = g_esp;
 				handle = TurretCannonWeapon_shot_object(esi);
-				eax = ObjectSpawnParticle(handle, position_2, velocity, scale_2);
+				eax = vcBeamParticleSystemEmitParticle(handle, position_2, velocity, scale_2);
 				TurretCannonWeapon_shot_particle(esi) = eax;
 				direction = g_esp + 0xCu;
 				matrix = g_esp + 0x24u;
@@ -10606,7 +10598,7 @@ uint32_t HeavyShotWeaponShoot(uint32_t entry, uint32_t weapon)
 		position_2 = g_esp + 0x20u;
 		source_handle = Weapon_owner(esi);
 		sender = stack_EC;
-		EntityApplyRadiusEffect(sender, source_handle, position_2, radius);
+		AIAlertNearPoint(sender, source_handle, position_2, radius);
 		direction = g_esp + 0x14u;
 		matrix = g_esp + 0xC4u;
 		OrthonormalBasisBuildFromDirection(matrix, direction, &ignored_3, &ignored, &ebp);
@@ -10900,11 +10892,11 @@ uint32_t HeavyShotWeaponStateMachine(uint32_t entry, uint32_t object, uint32_t s
 }
 
 /* Resolves a projectile's impact on the game object for the handle (via GameObjectFromHandle): sends
-   message 0xF001 with the impact position through GameObjectSendMessage, applies EntityApplyRadiusEffect
-   and OrthonormalBasisBuildFromDirection, then plays WaterBulletHitPlaySound and returns 1 when the
-   surface value at offset 0xE of the hit object is 0x13, creates effects 0x36 and 0x38 with
-   EffectCreateInstance when it is 0xE, and otherwise creates the object's own effect id with
-   EffectCreateInstance, returning 0 (also 0 when the handle yields no object). */
+   message 0xF001 with the impact position through GameObjectSendMessage, applies AIAlertNearPoint and
+   OrthonormalBasisBuildFromDirection, then plays WaterBulletHitPlaySound and returns 1 when the surface
+   value at offset 0xE of the hit object is 0x13, creates effects 0x36 and 0x38 with EffectCreateInstance
+   when it is 0xE, and otherwise creates the object's own effect id with EffectCreateInstance, returning
+   0 (also 0 when the handle yields no object). */
 uint32_t DirectFireWeaponShotHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, uint32_t weapon)
 {
 	uint16_t eax_2 = 0;
@@ -10964,7 +10956,7 @@ uint32_t DirectFireWeaponShotHit(uint32_t hit, uint32_t hit_position, uint32_t h
 	position = edi;
 	source_handle = Weapon_owner(esi);
 	sender = ebp;
-	EntityApplyRadiusEffect(sender, source_handle, position, radius);
+	AIAlertNearPoint(sender, source_handle, position, radius);
 	direction = ebx + 0x14u;
 	matrix = g_esp;
 	OrthonormalBasisBuildFromDirection(matrix, direction, &ignored_3, &ignored, &ebp);
@@ -11116,7 +11108,7 @@ void DirectFireWeaponShootFromNode(uint32_t emitter, uint32_t edi)
 		velocity = g_esp + 0x18u;
 		position_2 = g_esp;
 		handle = DirectFireWeapon_shot_object(emitter);
-		ObjectSpawnParticle(handle, position_2, velocity, scale_2);
+		vcBeamParticleSystemEmitParticle(handle, position_2, velocity, scale_2);
 		vector = g_esp + 0x18u;
 		result = g_esp + 0xCu;
 		Vector3NormalizeReturnLength(result, vector);
@@ -11235,7 +11227,7 @@ void DirectFireWeaponShootMount(uint32_t emitter, uint32_t weapon)
 		velocity = g_esp + 0x24u;
 		position_2 = g_esp + 0xCu;
 		handle = DirectFireWeapon_shot_object(emitter);
-		ObjectSpawnParticle(handle, position_2, velocity, scale_2);
+		vcBeamParticleSystemEmitParticle(handle, position_2, velocity, scale_2);
 		vector = g_esp + 0x24u;
 		result = g_esp;
 		Vector3NormalizeReturnLength(result, vector);
@@ -11338,7 +11330,7 @@ void DirectFireWeaponShootNextBarrel(uint32_t emitter, uint32_t weapon)
 		velocity = g_esp + 0x18u;
 		position_2 = g_esp + 0xCu;
 		handle = DirectFireWeapon_shot_object(emitter);
-		ObjectSpawnParticle(handle, position_2, velocity, scale_2);
+		vcBeamParticleSystemEmitParticle(handle, position_2, velocity, scale_2);
 		vector = g_esp + 0x18u;
 		result = g_esp;
 		Vector3NormalizeReturnLength(result, vector);
@@ -11513,7 +11505,7 @@ void DirectFireWeaponShootAllBarrels(uint32_t emitter, uint32_t edi, uint32_t ar
 					position_2 = MEM32(g_esp + 8u);
 					velocity = MEM32(g_esp + 0xCu);
 					scale_2 = MEM32(g_esp + 0x10u);
-					ObjectSpawnParticle(handle, position_2, velocity, scale_2);
+					vcBeamParticleSystemEmitParticle(handle, position_2, velocity, scale_2);
 					ecx = g_esp + 0x5Cu;
 					g_esp = g_esp - 4u;
 					MEM32(g_esp) = ecx;
@@ -11697,7 +11689,7 @@ void DirectFireWeaponShootEachMount(uint32_t emitter, uint32_t weapon)
 			velocity = g_esp + 0x24u;
 			position_2 = g_esp;
 			handle = DirectFireWeapon_shot_object(emitter);
-			ObjectSpawnParticle(handle, position_2, velocity, scale_2);
+			vcBeamParticleSystemEmitParticle(handle, position_2, velocity, scale_2);
 			vector = g_esp + 0x24u;
 			result = g_esp + 0xCu;
 			Vector3NormalizeReturnLength(result, vector);
@@ -12093,7 +12085,7 @@ void DirectFireWeaponCreate(uint32_t edi, uint32_t type_code)
 	callback_data = saved_type_code;
 	hit_callback = 0x100B70u;
 	handle = DirectFireWeapon_shot_object(edi);
-	ShotSetHitCallbacks(handle, hit_callback, callback_data);
+	vcBeamParticleSystemSetHitCallback(handle, hit_callback, callback_data);
 }
 
 /* The state machine the sixteen direct-fire weapons share (the machine guns, pulse rifles, auto cannons

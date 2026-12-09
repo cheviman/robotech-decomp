@@ -10,9 +10,8 @@
  */
 #include "decompiled.h"
 
-/* Initializes EffectFamily_VA (name, zeroed callbacks, type_count 0x58), registers every effect type
-   through their *_Register functions, and registers the family with GameObjectRegisterFamily(4, ...),
-   returning the new family handle. */
+/* Sets up the Effect family (family 4, 88 types), registers every effect type with its _Register
+   function and then the family (GameObjectRegisterFamily). */
 uint32_t EffectFamilyRegister(void)
 {
 	uint32_t definition = 0, edx = 0, family = 0, ignored = 0;
@@ -296,9 +295,9 @@ void EffectFamilyShutdown(void)
 	DoNothing();
 }
 
-/* Packs its seven arguments into a 0x54-byte parameter block, defaulting the matrix to identity and the
-   bounding box to infinite when the optional pointers are null, and calls GameObjectCreate with the
-   effect family id 4 to spawn an effect object. */
+/* Makes an effect of an Effect type: fills an EffectStart (position, matrix, scale, box, the parent
+   scene object and the node of it; zero, identity and an empty box where none is given) and creates the
+   object with it. */
 void EffectCreateInstance(uint32_t type, uint32_t parent, uint32_t node, uint32_t scale, uint32_t position, uint32_t matrix, uint32_t box, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, family = 0, ignored = 0, start_data = 0, start_data_size = 0, type_2 = 0;
@@ -398,8 +397,7 @@ void EffectCreateInstance(uint32_t type, uint32_t parent, uint32_t node, uint32_
 	*p_ecx = ecx;
 }
 
-/* Iterates the scene object list at offset 0x58 (count at 0x68) of the effect and calls
-   vcSceneObjectAttach and vcSceneObjectChangeFlags on each. */
+/* Takes a destroyed thrust or recon light effect's scenes off their parent and hides them. */
 void EffectAttachSceneObjects(uint32_t effect)
 {
 	uint32_t clear = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, parent = 0, set = 0, slot = 0;
@@ -426,9 +424,8 @@ void EffectAttachSceneObjects(uint32_t effect)
 	} while ((int32_t)edi < ThrustEffect_scene_count(effect));
 }
 
-/* Selects a template object by the type bits of the given handle through the sub_000FDxxx family, stores
-   its handle at the effect's +0x6Cu, resolves it with vcClassByType, and clones each of its scene
-   objects (vcObjectClone, vcSceneObjectChangeFlags) into the effect's child array at +0x58. */
+/* Sets up a new thrust effect: takes where its type keeps its scene (the type's SceneGet) into
+   ThrustEffect.template and clones the scene's models into ThrustEffect.scenes, hidden. */
 void ThrustEffectSelectTemplateAndCloneSceneObjects(uint32_t eax, uint32_t edi)
 {
 	uint32_t clear = 0, eax_2 = 0, ebp = 0, ebx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0;
@@ -581,8 +578,8 @@ uint32_t ThrustEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t sta
 	return eax;
 }
 
-/* returns the static object at 0x224668 that SceneAttachmentCreate stores on the new attachment and that
-   the sibling functions clone and release. */
+/* Hands SceneAttachmentCreate BuildingDebrisEffect's list of sounds (BuildingDebrisEffectSounds, ten
+   clones of metaldebris2_m.wav). */
 uint32_t SceneAttachmentGetType(void)
 {
 	uint32_t eax = 0;
@@ -631,9 +628,9 @@ void BuildingDebrisEffect_Register(uint32_t family)
 	GameObjectFamily_types(family)[87] = BuildingDebrisEffectType_VA;
 }
 
-/* returns the address of the global SparksLoop wav object at 0x2246F8 that SparksLoopEffect_Startup
-   constructs and SparksLoopEffect_Shutdown destroys. */
-uint32_t SparksLoopWavGetInstance(void)
+/* Hands SceneAttachmentCreate SparksLoopEffect's list of sounds (SparksLoopEffectSounds, ten clones of
+   sparksloop_m.wav). */
+uint32_t SparksLoopEffectSoundsGet(void)
 {
 	uint32_t eax = 0;
 
@@ -789,9 +786,8 @@ void ReconLightEffect_Register(uint32_t family)
 	ReconLightEffectScene = 0u;
 }
 
-/* copies 13 dwords of effect state from the source into the effect, sets the effect's 0x4C and the
-   state's 0x18 to 0x32, then calls vcParticleSystemRestart and vcSceneObjectChangeFlags(..., 4) on the
-   particle object at 0x58. */
+/* Starts a smoke puff: copies its EffectStart (the scale is its speed) and time, restarts its particle
+   system, shows it and sets a 50 ms timer. */
 void SmokeLight02EffectInitState(uint32_t data, uint32_t ebx, uint32_t ebp, uint32_t effect, uint32_t entry, uint32_t time)
 {
 	uint32_t clear = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0;
@@ -851,8 +847,8 @@ uint32_t SmokeLight02Effect_Shutdown(void)
 	return eax;
 }
 
-/* clones SmokeLight02EffectParticles with vcObjectClone, stores the handle at the effect's 0x58 and sets
-   the vcObject flags 0x11. */
+/* Gives a new smoke puff its own clone of fx_smoke_light02 (SmokeLight02Effect.particles), set to keep
+   its box and to emit nothing by itself. */
 void SmokeLight02EffectCloneParticles(uint32_t effect)
 {
 	uint32_t eax = 0, handle = 0;
@@ -879,9 +875,9 @@ void SmokeLight02EffectCloneParticles(uint32_t effect)
 	MEM32(eax + 0xECu) = MEM32(eax + 0xECu) | 0x11u;
 }
 
-/* compares the elapsed time against the particle object's 0x100/0x110 lifetime range, destroying the
-   game object with GameObjectDestroy when expired, otherwise computing the particle position/velocity
-   and calling ObjectSpawnParticleSystem with a vcRandomSpread-derived count. */
+/* A smoke puff's timer, every 50 ms: while its particle system still emits, leaves one particle of a
+   random size where the puff has flown to (along its matrix at its speed, falling where the level has
+   gravity); once the last particle's life is over it destroys itself. */
 void SmokeLight02EffectUpdate(uint32_t time, uint32_t effect, uint32_t entry, uint32_t effect_handle)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, position = 0, size = 0, velocity = 0;
@@ -988,7 +984,7 @@ void SmokeLight02EffectUpdate(uint32_t time, uint32_t effect, uint32_t entry, ui
 	velocity = g_esp + 0x18u;
 	position = g_esp + 0x24u;
 	handle = SmokeLight02Effect_particles(effect);
-	ObjectSpawnParticleSystem(handle, position, velocity, size);
+	vcParticleSystemEmitParticle(handle, position, velocity, size);
 	MEM32(ebp + 0x18u) = 0x32u;
 	g_esp = g_esp + 0x30u;
 }
@@ -1079,9 +1075,8 @@ void SmokeLight02Effect_Register(uint32_t family)
 	GameObjectFamily_types(family)[6] = SmokeLight02EffectType_VA;
 }
 
-/* creates count game objects from the template at 0x54 bytes using vcRandomSpread/vcRandomUnit offsets
-   normalized and passed through OrthonormalBasisBuildFromDirection, each with a random 35-45 lifetime,
-   via GameObjectCreate. */
+/* Throws a number of smoke puffs (SmokeLight02Effect) from a point, each in a random upward direction at
+   a speed of 25 to 45. */
 void SmokeLight02EffectCreateBurst(uint32_t ebx, uint32_t ebp, uint32_t count, uint32_t position, uint32_t *p_esi, uint32_t *p_edi)
 {
 	uint32_t edi = *p_edi;
@@ -1191,9 +1186,8 @@ void SmokeLight02EffectCreateBurst(uint32_t ebx, uint32_t ebp, uint32_t count, u
 	*p_edi = edi_2;
 }
 
-/* Starts a thrown object (its state machine's answer to 0xFFF9): its place and rotation from the start
-   data, the scene object it is handed (the start data's +0x4C), the time, a speed of 150 upwards, and a
-   timer of 20 ms. */
+/* Starts a thrown object: takes its place and rotation from the EffectStart, the scene object it is
+   handed (EffectStart.parent) and the time, with a speed of 150 upwards and a timer of 20 ms. */
 void ThrownObjectEffectInit(uint32_t effect, uint32_t data, uint32_t entry, uint32_t time)
 {
 	Effect_position_BITS(effect)[0] = EffectStart_position_BITS(data)[0];
@@ -1419,7 +1413,8 @@ uint32_t CyclopsDamageChunkEffect_Shutdown(void)
 	return eax;
 }
 
-/* Returns the CyclopsDamageChunkEffectPieces_VA global pointer that the effect family hands out. */
+/* Hands ChunksEffectChildrenInit the CyclopsDamageChunkEffect's ChunksRecord: its 8 pieces, their
+   models' scene and its ChunksSpec. */
 uint32_t CyclopsDamageChunkEffectGetPieces(void)
 {
 	uint32_t eax = 0;
@@ -1572,8 +1567,8 @@ uint32_t CharacterDamageChunksLargeWEffect_Shutdown(void)
 	return eax;
 }
 
-/* Returns the CharacterDamageChunksLargeWEffectPieces_VA global pointer for the large white damage chunk
-   effect. */
+/* Hands ChunksEffectChildrenInit the CharacterDamageChunksLargeWEffect's ChunksRecord: its 16 pieces,
+   their models' scene and its ChunksSpec. */
 uint32_t CharacterDamageChunksLargeWGetEffectPieces(void)
 {
 	uint32_t eax = 0;
@@ -1723,8 +1718,8 @@ uint32_t CharacterDamageChunksMedWEffect_Shutdown(void)
 	return eax;
 }
 
-/* Returns the CharacterDamageChunksMedWEffectPieces_VA global pointer for the medium white damage chunk
-   effect. */
+/* Hands ChunksEffectChildrenInit the CharacterDamageChunksMedWEffect's ChunksRecord: its 16 pieces,
+   their models' scene and its ChunksSpec. */
 uint32_t CharacterDamageChunksMedWGetEffectPieces(void)
 {
 	uint32_t eax = 0;
@@ -1873,8 +1868,8 @@ uint32_t CharacterDamageChunksSmallWEffect_Shutdown(void)
 	return eax;
 }
 
-/* Returns the CharacterDamageChunksSmallWEffectPieces_VA global pointer for the small white damage chunk
-   effect. */
+/* Hands ChunksEffectChildrenInit the CharacterDamageChunksSmallWEffect's ChunksRecord: its 16 pieces,
+   their models' scene and its ChunksSpec. */
 uint32_t CharacterDamageChunksSmallWGetEffectPieces(void)
 {
 	uint32_t eax = 0;
@@ -2024,8 +2019,8 @@ uint32_t CharacterDamageChunksLargeGEffect_Shutdown(void)
 	return eax;
 }
 
-/* Returns the CharacterDamageChunksLargeGEffectPieces_VA global pointer for the large green damage chunk
-   effect. */
+/* Hands ChunksEffectChildrenInit the CharacterDamageChunksLargeGEffect's ChunksRecord: its 16 pieces,
+   their models' scene and its ChunksSpec. */
 uint32_t CharacterDamageChunksLargeGGetEffectPieces(void)
 {
 	uint32_t eax = 0;
@@ -2175,8 +2170,8 @@ uint32_t CharacterDamageChunksMedGEffect_Shutdown(void)
 	return eax;
 }
 
-/* Returns the CharacterDamageChunksMedGEffectPieces_VA global pointer for the medium green damage chunk
-   effect. */
+/* Hands ChunksEffectChildrenInit the CharacterDamageChunksMedGEffect's ChunksRecord: its 16 pieces,
+   their models' scene and its ChunksSpec. */
 uint32_t CharacterDamageChunksMedGGetEffectPieces(void)
 {
 	uint32_t eax = 0;
@@ -2325,8 +2320,8 @@ uint32_t CharacterDamageChunksSmallGEffect_Shutdown(void)
 	return eax;
 }
 
-/* Returns the CharacterDamageChunksSmallGEffectPieces_VA global pointer for the small green damage chunk
-   effect. */
+/* Hands ChunksEffectChildrenInit the CharacterDamageChunksSmallGEffect's ChunksRecord: its 16 pieces,
+   their models' scene and its ChunksSpec. */
 uint32_t CharacterDamageChunksSmallGGetEffectPieces(void)
 {
 	uint32_t eax = 0;
@@ -2476,8 +2471,8 @@ uint32_t CharacterDamageChunksLargeBEffect_Shutdown(void)
 	return eax;
 }
 
-/* Returns the CharacterDamageChunksLargeBEffectPieces_VA global pointer for the large blue damage chunk
-   effect. */
+/* Hands ChunksEffectChildrenInit the CharacterDamageChunksLargeBEffect's ChunksRecord: its 16 pieces,
+   their models' scene and its ChunksSpec. */
 uint32_t CharacterDamageChunksLargeBGetEffectPieces(void)
 {
 	uint32_t eax = 0;
@@ -2627,8 +2622,8 @@ uint32_t CharacterDamageChunksMedBEffect_Shutdown(void)
 	return eax;
 }
 
-/* Returns the CharacterDamageChunksMedBEffectPieces_VA global pointer for the medium blue damage chunk
-   effect. */
+/* Hands ChunksEffectChildrenInit the CharacterDamageChunksMedBEffect's ChunksRecord: its 16 pieces,
+   their models' scene and its ChunksSpec. */
 uint32_t CharacterDamageChunksMedBGetEffectPieces(void)
 {
 	uint32_t eax = 0;
@@ -2777,8 +2772,8 @@ uint32_t CharacterDamageChunksSmallBEffect_Shutdown(void)
 	return eax;
 }
 
-/* Returns the CharacterDamageChunksSmallBEffectPieces_VA global pointer for the small blue damage chunk
-   effect. */
+/* Hands ChunksEffectChildrenInit the CharacterDamageChunksSmallBEffect's ChunksRecord: its 16 pieces,
+   their models' scene and its ChunksSpec. */
 uint32_t CharacterDamageChunksSmallBGetEffectPieces(void)
 {
 	uint32_t eax = 0;
@@ -2928,8 +2923,8 @@ uint32_t CharacterDamageChunksLargeEffect_Shutdown(void)
 	return eax;
 }
 
-/* Returns the CharacterDamageChunksLargeEffectPieces_VA global pointer for the large damage chunk
-   effect. */
+/* Hands ChunksEffectChildrenInit the CharacterDamageChunksLargeEffect's ChunksRecord: its 16 pieces,
+   their models' scene and its ChunksSpec. */
 uint32_t CharacterDamageChunksLargeGetEffectPieces(void)
 {
 	uint32_t eax = 0;
@@ -3079,7 +3074,8 @@ uint32_t CharacterDamageChunksMedEffect_Shutdown(void)
 	return eax;
 }
 
-/* Returns the address of CharacterDamageChunksMedEffectPieces_VA. */
+/* Hands ChunksEffectChildrenInit the CharacterDamageChunksMedEffect's ChunksRecord: its 16 pieces, their
+   models' scene and its ChunksSpec. */
 uint32_t CharacterDamageChunksMedEffectPiecesGet(void)
 {
 	uint32_t eax = 0;
@@ -3228,7 +3224,8 @@ uint32_t CharacterDamageChunksSmallEffect_Shutdown(void)
 	return eax;
 }
 
-/* Returns the address of CharacterDamageChunksSmallEffectPieces_VA. */
+/* Hands ChunksEffectChildrenInit the CharacterDamageChunksSmallEffect's ChunksRecord: its 16 pieces,
+   their models' scene and its ChunksSpec. */
 uint32_t CharacterDamageChunksSmallEffectPiecesGet(void)
 {
 	uint32_t eax = 0;
@@ -3377,7 +3374,8 @@ uint32_t Chunk1LargeEffect_Shutdown(void)
 	return eax;
 }
 
-/* Returns the address of Chunk1LargeEffectPieces_VA. */
+/* Hands ChunksEffectChildrenInit the Chunk1LargeEffect's ChunksRecord: its 6 pieces, their models' scene
+   and its ChunksSpec. */
 uint32_t Chunk1LargeEffectPiecesGet(void)
 {
 	uint32_t eax = 0;
@@ -3525,7 +3523,8 @@ uint32_t Chunk1MediumEffect_Shutdown(void)
 	return eax;
 }
 
-/* Returns the address of Chunk1MediumEffectPieces_VA. */
+/* Hands ChunksEffectChildrenInit the Chunk1MediumEffect's ChunksRecord: its 6 pieces, their models'
+   scene and its ChunksSpec. */
 uint32_t Chunk1MediumEffectPiecesGet(void)
 {
 	uint32_t eax = 0;
@@ -3673,7 +3672,8 @@ uint32_t Chunk1SmallEffect_Shutdown(void)
 	return eax;
 }
 
-/* Returns the address of Chunk1SmallEffectPieces_VA. */
+/* Hands ChunksEffectChildrenInit the Chunk1SmallEffect's ChunksRecord: its 6 pieces, their models' scene
+   and its ChunksSpec. */
 uint32_t Chunk1SmallEffectPiecesGet(void)
 {
 	uint32_t eax = 0;
@@ -8878,7 +8878,8 @@ uint32_t PlayerThrustBlueEffect_Shutdown(void)
 	return eax;
 }
 
-/* Returns the address of the cached-object slot at 0x22656C. */
+/* Hands out where PlayerThrustBlueEffect keeps the scene its effects clone
+   (PlayerThrustBlueEffectScene). */
 uint32_t PlayerThrustBlueEffectSceneGet(void)
 {
 	uint32_t eax = 0;
@@ -9096,7 +9097,8 @@ uint32_t GuardianThrustBlueEffect_Shutdown(void)
 	return eax;
 }
 
-/* returns the address of the global slot 0x2265FC that GuardianThrustBlueEffect_Shutdown releases. */
+/* Hands out where GuardianThrustBlueEffect keeps the scene its effects clone
+   (GuardianThrustBlueEffectScene). */
 uint32_t GuardianThrustBlueEffectSceneGet(void)
 {
 	uint32_t eax = 0;
@@ -9206,7 +9208,7 @@ uint32_t ThrustBlueEffect_Shutdown(void)
 	return eax;
 }
 
-/* Returns the address 0x226644 where the scene-flag class caches its object handle. */
+/* Hands out where ThrustBlueEffect keeps the scene its effects clone (ThrustBlueEffectScene). */
 uint32_t ThrustBlueEffectSceneGet(void)
 {
 	uint32_t eax = 0;
@@ -9363,8 +9365,8 @@ void MotionTrailEffect_Register(uint32_t family)
 	TrailRecord_scene(MotionTrailEffectRecord_VA) = 0u;
 }
 
-/* Returns the address 0x2266FC of the nine-entry name table that HeavyMissileContrailEffect_Register
-   fills. */
+/* Hands TrailEffectCreateSceneObject the HeavyMissileContrailEffect's TrailRecord: where its constants
+   and its trail's material are. */
 uint32_t HeavyMissileContrailEffectRecordGet(void)
 {
 	uint32_t eax = 0;
@@ -9429,8 +9431,8 @@ void HeavyMissileContrailEffect_Register(uint32_t family)
 	TrailRecord_scene(HeavyMissileContrailEffectRecord_VA) = 0u;
 }
 
-/* Returns the address 0x22676C of the nine-entry name table that LightMissileContrailEffect_Register
-   fills. */
+/* Hands TrailEffectCreateSceneObject the LightMissileContrailEffect's TrailRecord: where its constants
+   and its trail's material are. */
 uint32_t LightMissileContrailEffectRecordGet(void)
 {
 	uint32_t eax = 0;
@@ -9495,8 +9497,8 @@ void LightMissileContrailEffect_Register(uint32_t family)
 	TrailRecord_scene(LightMissileContrailEffectRecord_VA) = 0u;
 }
 
-/* returns the address 0x2267DC of the effect variant name table that FighterContrailEffect_Register
-   fills with nine name pointers. */
+/* Hands TrailEffectCreateSceneObject the FighterContrailEffect's TrailRecord: where its constants and
+   its trail's material are. */
 uint32_t FighterContrailEffectRecordGet(void)
 {
 	uint32_t eax = 0;
@@ -9560,9 +9562,8 @@ void FighterContrailEffect_Register(uint32_t family)
 	TrailRecord_scene(FighterContrailEffectRecord_VA) = 0u;
 }
 
-/* Returns the address 0x226850 of the crate blast's record (CrateExplosionBlastEffectRecord): the effect
-   CrateExplosionEffect it makes, its smoke and the two lists of sounds BlastEffectSetRecord stores in
-   the effect. */
+/* Hands BlastEffectSetRecord the CrateExplosionBlastEffect's BlastRecord: the explosion it makes, its
+   smoke puffs and its two lists of sounds. */
 uint32_t CrateExplosionBlastEffectRecordGet(void)
 {
 	uint32_t eax = 0;
@@ -9638,8 +9639,8 @@ void CrateExplosionBlastEffect_Register(uint32_t family)
 	GameObjectFamily_types(family)[4] = CrateExplosionBlastEffectType_VA;
 }
 
-/* returns the address 0x226930 of the game object type descriptor (type 0x3E) that
-   CyclopsExplosionBlastEffect_Startup registers. */
+/* Hands BlastEffectSetRecord the CyclopsExplosionBlastEffect's BlastRecord: the explosion it makes, its
+   smoke puffs and its two lists of sounds. */
 uint32_t CyclopsExplosionBlastEffectRecordGet(void)
 {
 	uint32_t eax = 0;
@@ -9946,9 +9947,8 @@ void Explosion01BlastEffect_Register(uint32_t family)
 	GameObjectFamily_types(family)[0] = Explosion01BlastEffectType_VA;
 }
 
-/* Reads the transform of the scene object with vcSceneObjectGetTransform, compares it to the cached
-   position at +0x64..+0x6C, and when it differs calls ObjectSetPosition with the owner at +0x5C and
-   stores the new position. */
+/* The update of a held sound effect on a parent: when its volume has moved from last_position, moves the
+   sound there (ObjectSetPosition). */
 uint32_t SceneObjectSyncCachedTransform(uint32_t object)
 {
 	uint32_t eax = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, object_handle = 0, position = 0, position_2 = 0, rotation = 0;
@@ -9993,10 +9993,9 @@ uint32_t SceneObjectSyncCachedTransform(uint32_t object)
 	return eax;
 }
 
-/* Attaches the scene object held at offset 0x60 to the scene object in the descriptor's 0x4C field,
-   either from a copied transform via vcSoundPlayAtPointHeld or through vcSceneObjectGetTransform /
-   SceneObjectGetAttachedTransform and ObjectGetAttachPointBone with the 0x4C/0x50 pair, then records the
-   resulting transform at offsets 0x64-0x6C. */
+/* Starts a sound effect: puts its volume on the parent's node and plays the next of its type's sounds
+   there. With a scale other than 0 the sound is held and follows the parent
+   (SceneObjectSyncCachedTransform); with 0 it plays once and the effect destroys itself. */
 void SceneObjectAttachToSceneObject(uint32_t esi, uint32_t edi, uint32_t entry, uint32_t entry_handle)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, matrix = 0, matrix_2 = 0, parent = 0, position = 0, position_2 = 0, position_3 = 0, rotation = 0, slot = 0, slot_2 = 0, sound_handle = 0;
@@ -10081,9 +10080,9 @@ void SceneObjectAttachToSceneObject(uint32_t esi, uint32_t edi, uint32_t entry, 
 	}
 	eax = MEM32(g_esp + 4u);
 	ecx = MEM32(g_esp + 8u);
-	MEM32(esi + 0x64u) = MEM32(g_esp);
-	MEM32(esi + 0x68u) = eax;
-	MEM32(esi + 0x6Cu) = ecx;
+	SceneAttachmentEffect_last_position_BITS(esi)[0] = MEM32(g_esp);
+	SceneAttachmentEffect_last_position_BITS(esi)[1] = eax;
+	SceneAttachmentEffect_last_position_BITS(esi)[2] = ecx;
 	if (ebp == 0u)
 	{
 		position_2 = g_esp;
@@ -10112,10 +10111,8 @@ void SceneObjectAttachToSceneObject(uint32_t esi, uint32_t edi, uint32_t entry, 
 	g_esp = g_esp + 0x30u;
 }
 
-/* Creates the scene object with vcObjectCreate, sets its transform via vcVolumeObjectSetHitBounds, flags
-   via vcSceneObjectChangeFlags and vcSceneObjectSetCollisionGroups, user via vcSceneObjectSetUser,
-   stores it at offset 0x60, and stores a companion object from SceneAttachmentGetTemplate,
-   SparksLoopWavGetInstance or SceneAttachmentGetType at offset 0x58 depending on the type bits in edi. */
+/* Sets up a new sound effect: takes its type's list of sounds and makes the vcVolumeObject (box -1 to 1,
+   the effect as its user) that stands for it in the scene. */
 void SceneAttachmentCreate(uint32_t esi, uint32_t edi)
 {
 	uint32_t bounds = 0, clear = 0, eax = 0, groups = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0, type = 0, user = 0;
@@ -10135,7 +10132,7 @@ void SceneAttachmentCreate(uint32_t esi, uint32_t edi)
 		eax = t2 - 1u;
 		if (t2 == 1u)
 		{
-			eax = SparksLoopWavGetInstance();
+			eax = SparksLoopEffectSoundsGet();
 			SceneAttachmentEffect_template(esi) = eax;
 		}
 		else if (eax == 1u)
@@ -10175,10 +10172,10 @@ void SceneAttachmentCreate(uint32_t esi, uint32_t edi)
 	g_esp = g_esp + 0x18u;
 }
 
-/* Handles the 0x7FFF messages by ID: 0xFFFF creates the attachment with SceneAttachmentCreate, 0xFFF9
-   attaches it with SceneObjectAttachToSceneObject, 0xFFFA detaches it with vcSceneObjectAttach and
-   ObjectRemoveFromQuadtree, 0xFFFE releases the scene object with vcObjectRelease, returning 1 when
-   handled. */
+/* The state machine of the effects that are only a sound (SparksLoopEffect, BuildingDebrisEffect): makes
+   their point in the scene (SceneAttachmentCreate), plays on being started
+   (SceneObjectAttachToSceneObject), stops a held sound and leaves the parent when destroyed, and
+   releases the point when freed. */
 uint32_t SceneAttachmentEffectStateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, entry_handle = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_2 = 0, parent = 0, slot = 0;
@@ -10299,10 +10296,9 @@ uint32_t ThrustEffectSetBoost(uint32_t effect_handle, uint32_t boost)
 	return eax;
 }
 
-/* Copies the template object's fields into the destination, then either creates a scene object for each
-   child slot with SceneObjectSetTransform and attaches it with vcSceneObjectAttach, or sets their flags
-   and calls vcObjectSetMorphStartTime when there is no scene object template, finally applying the value
-   with ThrustEffectSetBoost. */
+/* Starts a thrust or recon light effect: copies its EffectStart and time, puts its scenes on the
+   parent's node, shows them with their morph started at that time and sets the boost to none
+   (ThrustEffectSetBoost). */
 void EffectCreateSceneObjects(uint32_t data, uint32_t effect, uint32_t handle, uint32_t time)
 {
 	uint32_t boost = 0, clear = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, effect_handle = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, parent = 0, position = 0, position_2 = 0, set = 0, slot = 0, slot_2 = 0, start_time = 0;
@@ -10421,10 +10417,8 @@ void EffectCreateSceneObjects(uint32_t data, uint32_t effect, uint32_t handle, u
 	ThrustEffectSetBoost(effect_handle, boost);
 }
 
-/* If the passed tag matches type 0x2A, stores ReconLightEffectSceneGet() at ebp+0x6C, resolves the
-   object at ebp+0x6C through vcObjectCacheHandle/vcClassByType, and clones each of its ebp+0x104 child
-   objects at ebp+0x108 with vcObjectClone into the ebp+0x58 array, clearing flag 4 on each with
-   vcSceneObjectChangeFlags. */
+/* Sets up a new ReconLightEffect: takes its scene (ReconLightEffectSceneGet) into ThrustEffect.template
+   and clones the scene's models into ThrustEffect.scenes, hidden. */
 void EffectSceneObjectsCloneFromTemplate(uint32_t handle, uint32_t effect)
 {
 	uint32_t clear = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0;
@@ -10538,10 +10532,8 @@ uint32_t ReconLightEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t
 	return eax;
 }
 
-/* For each of the ebx+0xD60 children at ebx+0x58 (stride 0x68), clears flag 4 on the child scene object
-   with vcSceneObjectChangeFlags and sets the child's 0x34 field to 1, then sets ebx+0xD58 to 0 and
-   ebx+0xD5C to the child count. */
-void EffectChildrenClearFlagsAndResetCounter(uint32_t effect)
+/* Hides every piece of a chunks effect and marks it free, with none in the air. */
+void ChunksEffectResetPieces(uint32_t effect)
 {
 	uint32_t clear = 0, eax = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0;
 
@@ -10576,9 +10568,8 @@ void EffectChildrenClearFlagsAndResetCounter(uint32_t effect)
 	ChunksEffect_pieces_free(effect) = eax;
 }
 
-/* For each of the ebx+0xD60 children at ebx+0x58 (stride 0x68), releases the child scene object with
-   vcObjectRelease and clears the pointer. */
-void EffectChildrenRelease(uint32_t effect)
+/* Releases the scene object of every piece of a freed chunks effect. */
+void ChunksEffectReleasePieces(uint32_t effect)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 
@@ -10603,10 +10594,9 @@ void EffectChildrenRelease(uint32_t effect)
 	} while ((int32_t)edi < ChunksEffect_piece_count(effect));
 }
 
-/* Updates each live entry of the chunk-effect pool at edi_2+0x8Cu by scaling and offsetting its position
-   from its source vectors, running its scene object through MatrixSetEulerAngles, Matrix3x3Multiply and
-   SceneObjectSetTransform, and when its lifetime at offset 0x64 has elapsed calls
-   vcSceneObjectChangeFlags to hide the scene object and marks the slot dead. */
+/* The update of a chunks effect with pieces in the air: moves each along its throw (and with the level's
+   gravity), turns it by its spin, and after its life hides it and frees it; takes itself off when none
+   is left. */
 uint32_t ChunksEffectUpdate(uint32_t entry, uint32_t effect, uint32_t time)
 {
 	uint32_t a = 0, b = 0, clear = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, out = 0, pitch = 0, position = 0, roll = 0, set = 0;
@@ -10761,10 +10751,9 @@ uint32_t ChunksEffectUpdate(uint32_t entry, uint32_t effect, uint32_t time)
 	return eax;
 }
 
-/* Copies the 0x4Cu bytes of the chunk-effect source ecx into eax, stores time at offset 0x4Cu and the
-   source's offsets 0x4Cu/0x50 at 0x50/0x54, and sets bit 0 of edx+0x10 while clearing edx+0xEu to mark
-   the scene object visible. */
-void ChunksEffectInitEntry(uint32_t effect, uint32_t data, uint32_t entry, uint32_t time)
+/* Starts a chunks effect: copies its EffectStart and time and asks for state 0, whose timer throws the
+   pieces. */
+void ChunksEffectStart(uint32_t effect, uint32_t data, uint32_t entry, uint32_t time)
 {
 	uint32_t eax = 0;
 
@@ -10795,10 +10784,8 @@ void ChunksEffectInitEntry(uint32_t effect, uint32_t data, uint32_t entry, uint3
 	GameObjectEntry_flags(entry) = eax;
 }
 
-/* Picks the effect-pieces array from the matching getter (Chunk1SmallEffectPiecesGet through
-   CyclopsDamageChunkEffectGetPieces) by effect subtype, stores it and its count on the effect, then
-   clones that many objects with vcObjectClone into the children array and calls
-   EffectChildrenClearFlagsAndResetCounter. */
+/* Sets up a new chunks effect: takes its type's ChunksRecord, gives each of its piece_count pieces a
+   clone of one of the scene's models picked at random, and resets them (ChunksEffectResetPieces). */
 void ChunksEffectChildrenInit(uint32_t eax, uint32_t ecx)
 {
 	uint32_t eax_2 = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, ignored = 0;
@@ -10859,12 +10846,12 @@ void ChunksEffectChildrenInit(uint32_t eax, uint32_t ecx)
 			eax_2 = CyclopsDamageChunkEffectGetPieces();
 			break;
 		}
-		MEM32(ebx + 0xD68u) = eax_2;
+		ChunksEffect_record(ebx) = eax_2;
 	}
-	eax_2 = MEM32(ebx + 0xD68u);
+	eax_2 = ChunksEffect_record(ebx);
 	ChunksEffect_spec(ebx) = eax_2 + 8u;
-	ChunksEffect_piece_count(ebx) = MEM32(eax_2);
-	eax_2 = MEM32(eax_2 + 4u);
+	ChunksEffect_piece_count(ebx) = ChunksRecord_piece_count(eax_2);
+	eax_2 = ChunksRecord_scene(eax_2);
 	if (eax_2 != vcObjectCacheHandle)
 	{
 		if (eax_2 == 0u || (eax_2 & ~0xFFFFFFu) != 0u)
@@ -10883,7 +10870,7 @@ void ChunksEffectChildrenInit(uint32_t eax, uint32_t ecx)
 	stack = MEM32(ebp + 0x104u);
 	if (ChunksEffect_piece_count(ebx) <= 0)
 	{
-		EffectChildrenClearFlagsAndResetCounter(ebx);
+		ChunksEffectResetPieces(ebx);
 		return;
 	}
 	edi = ebx + 0x58u;
@@ -10898,13 +10885,12 @@ void ChunksEffectChildrenInit(uint32_t eax, uint32_t ecx)
 		edi += 0x68u;
 		esi++;
 	} while ((int32_t)esi < ChunksEffect_piece_count(ebx));
-	EffectChildrenClearFlagsAndResetCounter(ebx);
+	ChunksEffectResetPieces(ebx);
 }
 
-/* For each piece of the stored effect, computes a random position via vcBoxCenter/vcRandomUnit or
-   SceneObjectGetAttachedTransform, builds direction and spread with OrthonormalBasisBuildFromDirection,
-   DirectionBuildRandomSpread and RandomSpreadRange, then creates the piece scene object with
-   SceneObjectSetTransform and vcSceneObjectChangeFlags. */
+/* A chunks effect's throw: until ChunksSpec's throw_time is over, throws throw_count of its free pieces
+   from the parent's node (or a random point of its box), each at a random speed and spin within
+   throw_angle of the effect's direction, and waits throw_gap; after that it asks for state 1. */
 void ChunksEffectPiecesSpawn(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t effect, uint32_t entry, uint32_t arg1, uint32_t arg2, uint32_t time)
 {
 	uint32_t center = 0, direction = 0, direction_2 = 0, duration_ms = 0, eax = 0, ebx_2 = 0, ecx = 0, edx = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, matrix_2 = 0, matrix_3 = 0, position = 0, position_2 = 0, slot = 0, spread = 0, spread_2 = 0, vector = 0;
@@ -11289,7 +11275,7 @@ uint32_t ChunksEffect_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, u
 		if (edi == 0xFFFAu)
 		{
 			effect_3 = object;
-			EffectChildrenClearFlagsAndResetCounter(effect_3);
+			ChunksEffectResetPieces(effect_3);
 			eax = 1u;
 			return eax;
 		}
@@ -11299,24 +11285,20 @@ uint32_t ChunksEffect_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, u
 			return eax;
 		}
 		effect_3 = object;
-		EffectChildrenRelease(effect_3);
+		ChunksEffectReleasePieces(effect_3);
 		eax = 1u;
 		return eax;
 	}
 	time_2 = time;
 	data_2 = data;
 	effect = saved_object;
-	ChunksEffectInitEntry(effect, data_2, edx, time_2);
+	ChunksEffectStart(effect, data_2, edx, time_2);
 	eax = 1u;
 	return eax;
 }
 
-/* Copies the source object's 0x30, 0x4C and 0x50 fields into the destination and attaches the
-   destination's scene object (0x5C) to the source's scene object using SceneObjectSetTransform with the
-   source transform, vcSceneObjectGetTransform, or
-   SceneObjectGetAttachedTransform/ObjectGetAttachPointBone plus vcSceneObjectAttach depending on the
-   transform argument, then marks it visible through vcSceneObjectChangeFlags, vcParticleSystemRestart
-   and ObjectSetPaused. */
+/* Starts an attached effect: puts its particle system on the parent's node (at the start's place when
+   there is no parent), shows it, restarts and unpauses it and asks for state 1. */
 void SceneObjectAttachChild(uint32_t data, uint32_t time, uint32_t ebx, uint32_t ebp, uint32_t effect)
 {
 	uint32_t clear = 0, eax = 0, ecx = 0, edi = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, matrix_2 = 0, parent = 0, paused = 0, position = 0, position_2 = 0, rotation = 0, set = 0, slot = 0, slot_2 = 0;
@@ -11345,7 +11327,7 @@ void SceneObjectAttachChild(uint32_t data, uint32_t time, uint32_t ebx, uint32_t
 		ebx = vcParticleSystemRestart(edx, ebx, ebp, handle);
 		paused = 0u;
 		handle = AttachedEffect_scene(effect);
-		ObjectSetPaused(handle, paused);
+		vcParticleSystemSetPaused(handle, paused);
 		ecx = MEM32(ebx + 0x10u) | 1u;
 		MEM16(ebx + 0xEu) = 1u;
 		MEM32(ebx + 0x10u) = ecx;
@@ -11381,7 +11363,7 @@ void SceneObjectAttachChild(uint32_t data, uint32_t time, uint32_t ebx, uint32_t
 		ebx = vcParticleSystemRestart(edx, ebx, ebp, handle);
 		paused = 0u;
 		handle = AttachedEffect_scene(effect);
-		ObjectSetPaused(handle, paused);
+		vcParticleSystemSetPaused(handle, paused);
 		ecx = MEM32(ebx + 0x10u) | 1u;
 		MEM16(ebx + 0xEu) = 1u;
 		MEM32(ebx + 0x10u) = ecx;
@@ -11414,15 +11396,14 @@ void SceneObjectAttachChild(uint32_t data, uint32_t time, uint32_t ebx, uint32_t
 	ebx = vcParticleSystemRestart(edx, ebx, ebp, handle);
 	paused = 0u;
 	handle = AttachedEffect_scene(effect);
-	ObjectSetPaused(handle, paused);
+	vcParticleSystemSetPaused(handle, paused);
 	ecx = MEM32(ebx + 0x10u) | 1u;
 	MEM16(ebx + 0xEu) = 1u;
 	MEM32(ebx + 0x10u) = ecx;
 }
 
-/* Dispatches on the type code in eax (bits 11-17 minus 0x42) to one of the sub_000F9xxx object
-   constructors, stores the result at offset 0x58 and a vcObjectClone of it at offset 0x5C, cloning the
-   object already at 0x58 when the type code is out of range. */
+/* Sets up a new attached effect: takes its type's AttachedRecord into AttachedEffect.template and clones
+   the record's particle system into AttachedEffect.scene. */
 void EffectCloneSceneByType(uint32_t handle, uint32_t effect)
 {
 	uint32_t eax = 0, handle_2 = 0;
@@ -11498,10 +11479,9 @@ void EffectCloneSceneByType(uint32_t handle, uint32_t effect)
 	AttachedEffect_scene(effect) = eax;
 }
 
-/* Resolves the scene object handle at the game object's +0x5C through the object cache, attaches it with
-   vcSceneObjectAttach and activates it with vcParticleSystemStopEmitting, storing the sum of the
-   object's +0x110 and +0x114 at +0x18; when the handle is invalid it sets the state at +0xE to 3 and
-   sets bit 0 of +0x10. */
+/* Winds an attached effect down: takes its particle system off the parent, stops it emitting and sets
+   the timer to the longest one of its particles lives, after which the effect goes; with no particle
+   system it goes at once. */
 void GameObjectActivateSceneObject(uint32_t entry, uint32_t object)
 {
 	uint32_t eax = 0, esi = 0, handle = 0, parent = 0, slot = 0;
@@ -11553,9 +11533,9 @@ void GameObjectActivateSceneObject(uint32_t entry, uint32_t object)
 	GameObjectEntry_timer(entry) = MEM32(esi + 0x114u) + MEM32(esi + 0x110u);
 }
 
-/* Handles a message code (0xFFFF, 0xFFFD, 0xFFFB, 0xFFFA, 0xFFF9, 0xFFFE) for message class state (1, 2,
-   3 or 0x7FFF), calling GameObjectDestroy, EffectCloneSceneByType, GameObjectActivateSceneObject,
-   SceneObjectAttachChild, vcSceneObjectChangeFlags and vcObjectRelease as the code requires. */
+/* The state machine of the attached effects (sparks, damage and building smoke, glass, explosions):
+   clones its particle system and puts it on the parent for the record's life (-1: until destroyed).
+   Destroyed or timed out, it stays until its last particles are gone (GameObjectActivateSceneObject). */
 uint32_t AttachedEffectStateMachine(uint32_t ebp, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
 	uint32_t clear = 0, data_2 = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, effect = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_2 = 0, set = 0, time_2 = 0;
@@ -11681,8 +11661,8 @@ uint32_t AttachedEffectStateMachine(uint32_t ebp, uint32_t entry, uint32_t objec
 	return eax;
 }
 
-/* By the type code of the effect (bits 11..17 less 0x34) calls its scene getter and stores the scene
-   object it makes at +0x58. */
+/* Sets up a new burst effect: takes where its type keeps its BurstRecord (particle system, sounds and
+   how many particles) into BurstEffect.template. */
 void EffectCreateSceneByType(uint32_t handle, uint32_t effect)
 {
 	uint32_t eax = 0;
@@ -11751,9 +11731,9 @@ void EffectCreateSceneByType(uint32_t handle, uint32_t effect)
 	}
 }
 
-/* Dispatches the message in state (0x7FFF) on the game object in entry: 0xFFFF calls
-   EffectCreateSceneByType, 0xFFFB calls GameObjectDestroy, 0xFFF9 calls
-   GameObjectSpawnSpreadParticlesAndDestroy, returning 1 when handled and 0 otherwise. */
+/* The state machine of the 14 burst effects (hit spots, splashes, dust, explosions): a new one takes its
+   type's record (EffectCreateSceneByType); started, it throws its particles, plays its sound and goes
+   (BurstEffectStart). */
 uint32_t BurstEffectStateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
 	uint32_t eax = 0, effect = 0, effect_2 = 0, entry_handle = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, start = 0;
@@ -11788,14 +11768,13 @@ uint32_t BurstEffectStateMachine(uint32_t entry, uint32_t object, uint32_t state
 	start = data;
 	effect_2 = object;
 	entry_handle = eax;
-	GameObjectSpawnSpreadParticlesAndDestroy(entry_handle, effect_2, start);
+	BurstEffectStart(entry_handle, effect_2, start);
 	eax = 1u;
 	return eax;
 }
 
-/* Picks a scene object template list by the index ((eax >> 11) & 0x7F) - 0x27 through a jump table of
-   unnamed sub_000F... functions, stores it at +0x58 and clones each of its +0x14 entries into the
-   object's +0x5C array with vcObjectClone. */
+/* Sets up a new muzzle flash: takes its type's MuzzleFlashRecord into MuzzleFlashEffect.template and
+   clones each of its scene objects into MuzzleFlashEffect.scenes. */
 void GameObjectCloneTemplateSceneObjects(uint32_t object_handle, uint32_t object)
 {
 	uint32_t eax = 0, ebx = 0, edi = 0, handle = 0;
@@ -11867,8 +11846,7 @@ void GameObjectCloneTemplateSceneObjects(uint32_t object_handle, uint32_t object
 	} while ((int32_t)edi < MuzzleFlashRecord_count(MuzzleFlashEffect_template(object)));
 }
 
-/* For each scene object in the object's +0x5C array, attaches it with vcSceneObjectAttach and calls
-   vcSceneObjectChangeFlags with flags 4 and mask 0. */
+/* Takes a destroyed muzzle flash's scenes off their parent and hides them. */
 void MuzzleFlashEffectDetach(uint32_t ebx)
 {
 	uint32_t clear = 0, eax = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, parent = 0, set = 0, slot = 0;
@@ -11899,10 +11877,8 @@ void MuzzleFlashEffectDetach(uint32_t ebx)
 	} while ((int32_t)edi < MuzzleFlashRecord_count(MuzzleFlashEffect_template(ebx)));
 }
 
-/* Copies the attachment definition fields from eax into esi, then for every scene object pointer at
-   esi+0x5C calls SceneObjectSetTransform, vcSceneObjectAttach, vcObjectSetMorphStartTime,
-   EffectPieceReset and vcSceneObjectChangeFlags, and finally stores MEM32(MEM32(esi+0x58)+0x18) in
-   entry+0x18 and clears entry+8. */
+/* Starts a muzzle flash: copies its EffectStart and time, puts each of its scenes on the parent's node
+   with its animation begun, shows it and sets the timer to the record's life. */
 void SceneAttachmentCreateFromTemplate(uint32_t data, uint32_t object, uint32_t entry, uint32_t time)
 {
 	uint32_t clear = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, matrix = 0, parent = 0, position = 0, set = 0, slot = 0, slot_2 = 0, start_time = 0;
@@ -12056,10 +12032,8 @@ uint32_t MuzzleFlashEffect_StateMachine(uint32_t entry, uint32_t object, uint32_
 	return eax;
 }
 
-/* Copies the source effect's fields at +0x4C and +0x50 into the trail's +0x50 and +0x54, then either
-   sets the trail scene object's transform through SceneObjectSetTransform or attaches it to the source
-   scene object with vcSceneObjectGetTransform and vcSceneObjectAttach, and finally updates it with
-   SceneObjectResetPointList and vcSceneObjectChangeFlags. */
+/* Starts a trail effect: puts its trail on the parent's node (at the start's place when there is no
+   parent), starts it empty (SceneObjectResetPointList), shows it and asks for state 1. */
 void TrailEffectAttachSceneObject(uint32_t eax, uint32_t ebx, uint32_t edi)
 {
 	uint32_t clear = 0, eax_2 = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, parent = 0, position = 0, position_2 = 0, rotation = 0, set = 0, slot = 0, slot_2 = 0;
@@ -12153,10 +12127,8 @@ void TrailEffectAttachSceneObject(uint32_t eax, uint32_t ebx, uint32_t edi)
 	g_esp = g_esp + 0x30u;
 }
 
-/* Picks the effect's sub-object (FighterContrailEffectRecordGet, LightMissileContrailEffectRecordGet,
-   MotionTrailEffectRecordGet or HeavyMissileContrailEffectRecordGet) from the packed type in eax,
-   creates a scene object with vcObjectCreate(0xD), and copies the sub-object's transform into the cached
-   object before vcSceneObjectChangeFlags and vcGeometryTrailSetPointCount. */
+/* Sets up a new trail effect: takes its type's TrailRecord and makes its vcGeometryTrail with the
+   record's material, constants and point count, hidden. */
 void TrailEffectCreateSceneObject(uint32_t eax, uint32_t esi)
 {
 	uint32_t clear = 0, count = 0, eax_2 = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle = 0, set = 0, type = 0;
@@ -12264,8 +12236,8 @@ void TrailEffectCreateSceneObject(uint32_t eax, uint32_t esi)
 	vcGeometryTrailSetPointCount(handle, count);
 }
 
-/* Copies the effect's sub-object transform values into vcObjectCacheData and applies
-   vcSceneObjectChangeFlags and vcGeometryTrailSetPointCount. */
+/* Unused: an entry in the middle of TrailEffectCreateSceneObject, from where the record's constants, the
+   flags and the point count go to the trail. */
 uint32_t TrailEffectUpdateSceneObjectTransform(uint32_t esi)
 {
 	uint32_t clear = 0, count = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0;
@@ -12403,10 +12375,9 @@ uint32_t TrailEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t stat
 	return eax;
 }
 
-/* Copies the template at eax into the effect at esi, sets its +0x4C, initializes it with
-   SmokeLight02EffectCreateBurst and EffectCreateInstance, picks one of the two sub-objects at +8 or
-   +0x50 of *(esi+0x58) at random with vcRandomUnit, then runs vcObjectListGetNext and vcSoundPlayAtPoint
-   and destroys the passed game object with GameObjectDestroy. */
+/* Starts a blast: makes its record's smoke_puffs smoke puffs (SmokeLight02EffectCreateBurst) and its
+   explosion effect, plays the next sound of one of its two explosion lists, picked at random, and
+   destroys itself. */
 void BlastEffectStart(uint32_t data, uint32_t ebx, uint32_t ebp, uint32_t object, uint32_t object_handle, uint32_t time)
 {
 	uint32_t box = 0, count = 0, eax = 0, edi = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, matrix = 0, node = 0, parent = 0, position = 0, position_2 = 0, scale = 0, sound_handle = 0, type = 0;
@@ -12459,10 +12430,7 @@ void BlastEffectStart(uint32_t data, uint32_t ebx, uint32_t ebp, uint32_t object
 	GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
 }
 
-/* Maps the packed type in eax (bits 11-17) to one of five object constructors
-   (Explosion01BlastEffectRecordGet, Explosion01MedBlastEffectRecordGet,
-   Explosion01LargeBlastEffectRecordGet, CyclopsExplosionBlastEffectRecordGet,
-   CrateExplosionBlastEffectRecordGet) and stores the result at effect+0x58. */
+/* Sets up a new blast effect: takes its type's BlastRecord into BlastEffect.record. */
 void BlastEffectSetRecord(uint32_t object_handle, uint32_t object)
 {
 	uint32_t eax = 0;
@@ -12536,8 +12504,8 @@ uint32_t BlastEffect_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, ui
 	return eax;
 }
 
-/* Returns the fixed address 0x2276B0 that SceneAttachmentCreate stores at offset 0x58 as the
-   attachment's scene object list. */
+/* Hands SceneAttachmentCreate the sound list of Effect 85, a type nothing registers: the list is never
+   filled. */
 uint32_t SceneAttachmentGetTemplate(void)
 {
 	uint32_t eax = 0;
@@ -12640,9 +12608,9 @@ void BuildingDebrisEffect_Register_entry(void)
 	g_esp += 4u;
 }
 
-void SparksLoopWavGetInstance_entry(void)
+void SparksLoopEffectSoundsGet_entry(void)
 {
-	g_eax = SparksLoopWavGetInstance();
+	g_eax = SparksLoopEffectSoundsGet();
 	g_esp += 4u;
 }
 
@@ -15720,10 +15688,10 @@ void ReconLightEffect_StateMachine_entry(void)
 	g_esp += 4u;
 }
 
-void EffectChildrenClearFlagsAndResetCounter_entry(void)
+void ChunksEffectResetPieces_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	EffectChildrenClearFlagsAndResetCounter(g_ebx);
+	ChunksEffectResetPieces(g_ebx);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -15731,10 +15699,10 @@ void EffectChildrenClearFlagsAndResetCounter_entry(void)
 	g_esp += 4u;
 }
 
-void EffectChildrenRelease_entry(void)
+void ChunksEffectReleasePieces_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	EffectChildrenRelease(g_ebx);
+	ChunksEffectReleasePieces(g_ebx);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -15753,9 +15721,9 @@ void ChunksEffectUpdate_entry(void)
 	g_esp += 4u;
 }
 
-void ChunksEffectInitEntry_entry(void)
+void ChunksEffectStart_entry(void)
 {
-	ChunksEffectInitEntry(g_eax, g_ecx, g_edx, ARG32(1));
+	ChunksEffectStart(g_eax, g_ecx, g_edx, ARG32(1));
 	g_esp += 4u;
 }
 

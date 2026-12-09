@@ -10,11 +10,10 @@
  */
 #include "decompiled.h"
 
-/* Resolves the entity and its target handle at +0x44, and when EntityLockOnIsEnabled and the cooldown at
-   +0x3B0 allow it calls EntitySetTargetOrRemoveInvalidTargets and sends message 0x3EF or 0x3EE to the
-   entity with GameObjectSendMessage, then sets the cooldown at +0x3B0 to vcGameTime + 0x19 and clears
-   +0x3B4. */
-uint32_t EntityUpdateLockOnTarget(uint32_t ebp, uint32_t player_handle)
+/* Every 25 ms while the player's unit may lock on: refreshes its targets
+   (EntitySetTargetOrRemoveInvalidTargets) and sends it message 0x3EE to start aiming once it holds one,
+   or 0x3EF to stop once it holds none. */
+uint32_t PlayerUpdateAiming(uint32_t ebp, uint32_t player_handle)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint32_t data = 0, data_size = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_handle = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, receiver = 0, sender = 0;
@@ -123,9 +122,8 @@ uint32_t EntityUpdateLockOnTarget(uint32_t ebp, uint32_t player_handle)
 	return eax;
 }
 
-/* Clears EntityFamily_VA with x86_rep_stos32, sets its name/startup/shutdown/version/type_count fields,
-   then registers every game object type of the family through the *_Register calls (FighterPod_Register
-   through ZenRetrieval_Register) and finishes with GameObjectRegisterFamily. */
+/* Registers the Entity family: fills EntityFamily, registers each of its types and hands the family to
+   GameObjectRegisterFamily. */
 void EntityFamilyRegisterAll(void)
 {
 	uint32_t definition = 0, family = 0, ignored = 0, ignored_2 = 0;
@@ -377,9 +375,9 @@ void EntityFamilyShutdown(void)
 	DoNothing();
 }
 
-/* What an entity does when it is destroyed: leaves the pair table, releases its EntityAI, destroys its
-   two steerings (+0xA0, +0xA4), clears its scene object's flags and destroys each weapon handle of its
-   per-node table at +0xD0. */
+/* What every entity does when it is destroyed: leaves the pair table, frees its AI, destroys its two
+   steerings, takes its model out of the drawn and hit trees and destroys the effects of its damage
+   stages (damage_effects). */
 uint32_t EntityDestroyed(uint32_t entity)
 {
 	uint32_t clear = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, pool = 0, set = 0, slot = 0;
@@ -470,9 +468,8 @@ uint32_t EntityDestroyed(uint32_t entity)
 	return eax;
 }
 
-/* Makes the Player of the second handle the controller (Entity +0x18C) of the entity of the first,
-   clears 0xD4 bytes at the Player's +0x50 and sends message 0x3E8 with the controls value: what every
-   entity's state machine does on message 0x3E8. */
+/* Makes the Player the entity's controller, clears the player's view and tells it which controls to use
+   (message 0x3E8): what every entity does on message 0x3E8. */
 uint32_t EntitySetController(uint32_t ebx, uint32_t esi, uint32_t edi, uint32_t entity_handle, uint32_t player_handle, uint32_t controls)
 {
 	uint32_t eax = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -536,12 +533,10 @@ uint32_t EntitySetController(uint32_t ebx, uint32_t esi, uint32_t edi, uint32_t 
 	return eax;
 }
 
-/* Brings an entity's stores back up over an update, each by a rate of its EntitySpec times 0.033 up to
-   its most: with one player its hit points (+0x174, hit_points_refill, 0 for every type); its gun ammo
-   (+0xA8, gun_ammo_refill up to gun_ammo) unless its flag 4, or its flags 8 and 2, are on, full at once
-   on an entity a player controls under SPACEFOLD's cheat (Cheats' 8); its missiles (+0xB0,
-   missiles_refill up to missiles) unless its flag 8 is on, three times as fast on an entity a player
-   controls under MARSBASE's (0x10); and its +0x178 by the words at +0x1C and +0x18 of its EntitySpec. */
+/* Brings an entity's stores back up over an update by its EntitySpec's refill rates: hit_points (one
+   player only), gun_ammo (not while it fires), missiles (not while the second trigger is held) and
+   boost_energy (not while it boosts; a tenth of the most as it climbs back above nothing). SPACEFOLD's
+   cheat fills a player's gun ammo at once and MARSBASE's brings back its missiles three times as fast. */
 uint32_t EntityRecharge(uint32_t handle)
 {
 	uint32_t ecx = 0, edi = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, mask = 0;
@@ -688,7 +683,7 @@ void EntityStartDeath(uint32_t entity_handle, uint32_t entity, uint32_t death_mo
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = eax;
 		object_handle = MEM32(g_esp);
-		GameObjectGetName(object_handle, &eax, &ignored);
+		PlayerGetPad(object_handle, &eax, &ignored);
 		g_esp = g_esp + 4u;
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = eax;
@@ -1085,10 +1080,9 @@ void EntityStartDeath(uint32_t entity_handle, uint32_t entity, uint32_t death_mo
 	*p_edi = edi_2;
 }
 
-/* Reads an entity's fields from a file via vcFileReadU32, resolves the entity handle with
-   GameObjectFromHandle, creates sub-objects with EntityPoolAllocate and EntityAIFromIndex, loads child
-   GameObjects with GameObjectLoad, and applies flags with AISetTheme, EntitySetTargetHandle, and
-   GameObjectSetRegistryIndex. */
+/* Reads the AI part of a level file's entity: when it has one, takes an EntityAI for its behaviour,
+   fills it field by field as the file's version has them (theme, side, the objects it is tied to, flags)
+   and turns the entity's lock-on on. */
 uint32_t EntityReadFromFile(uint32_t file, uint32_t entity_handle, uint32_t version)
 {
 	uint32_t ai = 0, ai_2 = 0, behaviour = 0, buffer = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, enabled = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, theme_number = 0, to = 0;
@@ -1128,7 +1122,7 @@ uint32_t EntityReadFromFile(uint32_t file, uint32_t entity_handle, uint32_t vers
 	x86_call(vcFileReadU32_entry, 0x00019278u, 2, file, to);
 	ignored_2 = g_edx;
 	behaviour = MEM32(g_esp);
-	eax = EntityPoolAllocate(behaviour);
+	eax = EntityAIAllocate(behaviour);
 	index = eax;
 	Entity_ai(ebx) = eax;
 	eax = EntityAIFromIndex(index);
@@ -1304,7 +1298,7 @@ uint32_t EntityReadFromFile(uint32_t file, uint32_t entity_handle, uint32_t vers
 		EntityAI_flags(esi) = eax | 4u;
 	enabled = 1u;
 	entity = ebx;
-	EntitySetTargetHandle(entity, enabled);
+	EntitySetLockOnEnabled(entity, enabled);
 	t1 = saved_entity_handle & 0x3F800u;
 	eax = EntityAI_flags(esi);
 	if (t1 != 0x13000u)
@@ -1314,7 +1308,7 @@ uint32_t EntityReadFromFile(uint32_t file, uint32_t entity_handle, uint32_t vers
 	ai_2 = esi;
 	entity = ebx;
 	EntityAI_flags(esi) = eax;
-	GameObjectSetRegistryIndex(entity, ai_2);
+	EntitySetAI(entity, ai_2);
 	eax = 1u;
 	g_esp = g_esp + 0x10u;
 	return eax;
@@ -1458,9 +1452,8 @@ uint32_t Entity_Collect(uint32_t entity, uint32_t collect_list)
 	return eax;
 }
 
-/* Finds the current motion with MotionListFindByMotion, sets its flags, duration and end time from
-   vcGameTime, stores the new motion in the global at 0x1BCBB0, and sets the new motion's fields through
-   MotionListCreateEntry. */
+/* Cross-fades to a motion over duration: fades out the one it started last (ObjectMotionLast, one for
+   the whole game) and starts the new one; 0 only fades out. */
 uint32_t ObjectSetMotion(uint32_t motion_list, uint32_t motion, uint32_t duration)
 {
 	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, handle = 0, motion_handle = 0, priority = 0;
@@ -1500,9 +1493,9 @@ uint32_t ObjectSetMotion(uint32_t motion_list, uint32_t motion, uint32_t duratio
 	return eax;
 }
 
-/* Picks a random entry from the object's table at offset 0x268 whose mask byte 0xD matches arg0 and
-   whose count byte 0xF is below the limit byte 0xE (fewest plays first), plays it with SpeechOpen and
-   increments its count, using vcRandom and Players(0) for the player object. */
+/* Has the entity say one line of its chatter that fits mask: among those with plays left, one of the
+   least played at random, if its chance comes up; only while the player has control and no line, HUD
+   message or cinema is on. */
 uint32_t ChatterPlayRandomLine(uint32_t speaker_handle, uint32_t speaker, uint8_t mask)
 {
 	uint8_t ecx_2 = 0, edx_2 = 0;
@@ -1704,11 +1697,9 @@ uint32_t ChatterLineStop(uint32_t eax, uint32_t edx)
 	return eax;
 }
 
-/* Initializes a game entity from the definition struct in arg0, copying its transform (fields +0..+0x14)
-   and settings (+0x34..+0x50) into the entity, building its scene object through vcSceneObjectSetUser
-   and vcSceneObjectChangeFlags, and calling MatrixSetEulerAngles, EntityLockOnInitialize,
-   EntitySetTargetHandle, SceneObjectSetTransform, vcSceneObjectSetCollisionGroups,
-   SceneObjectGetAttachedTransform and PairTableAddObject to set the entity up. */
+/* Starts the part every entity shares from its EntityStart: place and heading, side, hit points and the
+   other settings, its model placed, set to be hit and entered in the pair table, no lock-on targets and
+   no incoming missiles. */
 void EntityInitialize(uint32_t entity_handle, uint32_t entity_record, uint32_t start)
 {
 	uint32_t clear = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, enabled = 0, entity = 0, esi = 0, groups = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, object = 0, out = 0, pitch = 0, position = 0, position_2 = 0, roll = 0, set = 0, slot = 0, user = 0, value = 0;
@@ -1800,7 +1791,7 @@ void EntityInitialize(uint32_t entity_handle, uint32_t entity_record, uint32_t s
 	MEM32(esi + 0x198u) = 0xFFFFFFFFu;
 	entity = esi;
 	MEM32(esi + 0x184u) = MEM32(ebx + 0x44u);
-	EntitySetTargetHandle(entity, enabled);
+	EntitySetLockOnEnabled(entity, enabled);
 	eax = esi + 0x1ECu;
 	ecx = 4u;
 	do
@@ -1922,7 +1913,7 @@ uint32_t EntityUpdate(uint32_t ebx, uint32_t entity_handle)
 		entity_ai = edi;
 		ebp = AIUpdate(ebx, ebp, entity_ai, entity_record);
 		ai = edi;
-		eax = EntityGetStateCode(ai);
+		eax = AIGetUpdateInterval(ai);
 		EntityAI_next_update(edi) = (eax + EntityAI_update_stagger(edi)) * 0x21u + GameObjectTime;
 	}
 	if ((MEM8(esi + 4u) & 0x20u) != 0u)
@@ -2268,7 +2259,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 			{
 				damage_type = MEM32(stack_1FFFF8);
 				trigger_handle = eax;
-				EntityAccumulateDamageOfType(trigger_handle, damage_type);
+				OnWeaponHitTriggerCountHit(trigger_handle, damage_type);
 			}
 			t9 = ebx;
 			ebx = t9 - 1u;
@@ -2288,12 +2279,12 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 	else
 	{
 		TargetListRequestRebuild();
-		EntityTakeDamageBothPlayers(ebx, ebp);
+		PlayersPruneLockTargets(ebx, ebp);
 		esi = saved_handle;
 		child_handle = esi;
-		EntityRemoveFromAllChildLists(child_handle);
+		SpawnGroupForgetMember(child_handle);
 		entity_handle = esi;
-		EntityNotifyDamage(entity_handle);
+		AIGroupsForgetMember(entity_handle);
 		ebx = stack_1FFFF8;
 		eax = MEM32(ebx + 4u);
 		stack_44 = 1u;
@@ -2633,7 +2624,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 	if (ecx == 0x40000u)
 	{
 		object_handle = eax;
-		GameObjectGetName(object_handle, &eax, &ecx);
+		PlayerGetPad(object_handle, &eax, &ecx);
 		esi = eax;
 		eax_2 = (uint8_t)MEM32(ebx);
 		if ((eax_2 & 8u) == 0u)
@@ -2859,12 +2850,9 @@ void EntityBlowUp(uint32_t entity_handle, uint32_t dying_entity, uint32_t *p_eax
 	*p_eax = eax;
 }
 
-/* Walks the active entities of the 0x2AEB60 entity table (EntityAIPoolFindNextActive), and for each one
-   whose field at 0x184 matches the source entity's (SidesAreHostile) and whose Vector3DistanceSquared to
-   the source position is within a radius scaled by two floats, builds a position and calls AIGetState,
-   EntryPoolAllocInitializedEntry and TimedEventSendNow to apply an effect to that entity, taking the
-   source entity from GameObjectFromHandle and a new effect object from GameObjectAllocate. */
-uint32_t EntityApplyRadiusEffect(uint32_t sender, uint32_t source_handle, uint32_t position, uint32_t radius)
+/* Tells every AI hostile to the source and within radius of a point that something happened there (an
+   event with the place); weapons' hits call it. */
+uint32_t AIAlertNearPoint(uint32_t sender, uint32_t source_handle, uint32_t position, uint32_t radius)
 {
 	uint32_t ai = 0, arg2 = 0, arg6 = 0, data = 0, due_time = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, kind = 0, other_side = 0, point = 0, point_a = 0, point_b = 0, pool = 0, pool_entry = 0, position_2 = 0, row = 0, rule = 0, sender_2 = 0, side = 0, target = 0, value = 0;
 	uint32_t stack = 0, saved_ebx = 0, stack_40 = 0, stack_44 = 0, saved_eax = 0, saved_radius = 0, saved_position = 0, saved_source_handle = 0, saved_sender = 0;
@@ -2895,7 +2883,7 @@ uint32_t EntityApplyRadiusEffect(uint32_t sender, uint32_t source_handle, uint32
 		eax = GameObjectLastObject;
 	pool = EntityAIs_VA;
 	saved_eax = eax;
-	eax = GameObjectAllocate(pool);
+	eax = EntityAIPoolFindFirstActive(pool);
 	edi = eax;
 	if (edi == 0u)
 	{
@@ -2930,7 +2918,7 @@ uint32_t EntityApplyRadiusEffect(uint32_t sender, uint32_t source_handle, uint32
 				if (f0 <= t1)
 				{
 					pool_entry = g_esp;
-					EntryPoolClearEntry(pool_entry);
+					EventDataClear(pool_entry);
 					eax = MEM32(esi + 4u);
 					ecx = MEM32(esi + 8u);
 					ai = edi;
@@ -2964,7 +2952,7 @@ uint32_t EntityApplyRadiusEffect(uint32_t sender, uint32_t source_handle, uint32
 					arg2 = MEM32(g_esp + 0x10u);
 					position_2 = g_esp + 4u;
 					kind = MEM32(g_esp);
-					eax = EntryPoolAllocInitializedEntry(kind, position_2, arg2, value, rule, point, arg6, row);
+					eax = EventDataCreate(kind, position_2, arg2, value, rule, point, arg6, row);
 					due_time = 0u;
 					target = ebp;
 					sender_2 = saved_sender;
@@ -3216,7 +3204,7 @@ void EntityHitSceneObject(uint32_t esi, uint32_t edi, uint32_t object_handle, ui
 				object_handle = MEM32(g_esp);
 				index = MEM32(g_esp + 4u);
 				target_handle = MEM32(g_esp + 8u);
-				GameObjectSendIndexedMessage(object_handle, index, target_handle, &ignored_3, &esi_2);
+				PlayerRequestModeInControls(object_handle, index, target_handle, &ignored_3, &esi_2);
 				g_esp = g_esp + 0xCu;
 			}
 		}
@@ -3231,7 +3219,7 @@ void EntityHitSceneObject(uint32_t esi, uint32_t edi, uint32_t object_handle, ui
 			object_handle = MEM32(g_esp);
 			index = MEM32(g_esp + 4u);
 			target_handle = MEM32(g_esp + 8u);
-			GameObjectSendIndexedMessage(object_handle, index, target_handle, &ignored_3, &esi_2);
+			PlayerRequestModeInControls(object_handle, index, target_handle, &ignored_3, &esi_2);
 			g_esp = g_esp + 0xCu;
 		}
 	}
@@ -3508,9 +3496,9 @@ void EntityHitSceneObject(uint32_t esi, uint32_t edi, uint32_t object_handle, ui
 	*p_ebp = ebp_2;
 }
 
-/* Every 66 ms, for an entity that has flag 0x400 or 0x10000: over ground makes FootDustEffect
+/* Every 66 ms, for an entity with flag 0x400 or 0x10000: over ground makes FootDustEffect
    (DustFlybyEffect with kind 2, the flyers') when it moves fast and low, over water makes ripples and
-   plays a splash; kind 0 halves the height tested. It makes no shot, whatever its old name said. */
+   plays a splash; kind 0 halves the height tested. */
 uint32_t EntityUpdateDustAndSplash(uint32_t entity, uint32_t kind)
 {
 	uint32_t zero = 0;
@@ -3706,14 +3694,14 @@ uint32_t EntityUpdateDustAndSplash(uint32_t entity, uint32_t kind)
 				particle_velocity = g_esp + 0x1Cu;
 				position = g_esp + 0x40u;
 				handle = edi;
-				ObjectGetPrimarySceneObjectPosition(handle, position, particle_velocity);
+				WaterEmitRipple(handle, position, particle_velocity);
 			}
 			if (esi != 0u || ebp != 0u || FLOAT_AT(g_esp + 0xCu) > 2e+01 || x87_float(stack_BC) > 2e+01)
 			{
 				particle_velocity = g_esp + 0x1Cu;
 				position = g_esp + 0x40u;
 				handle = edi;
-				eax = ObjectGetSecondarySceneObjectPosition(handle, position, particle_velocity);
+				eax = WaterEmitSplash(handle, position, particle_velocity);
 				if (ebp != 0u)
 				{
 					point = g_esp + 0x40u;
@@ -3728,7 +3716,7 @@ uint32_t EntityUpdateDustAndSplash(uint32_t entity, uint32_t kind)
 					particle_velocity = g_esp + 0x1Cu;
 					position = g_esp + 0x40u;
 					handle = edi;
-					eax = ObjectGetSecondarySceneObjectPosition(handle, position, particle_velocity);
+					eax = WaterEmitSplash(handle, position, particle_velocity);
 					if (ebp != 0u)
 					{
 						point = g_esp + 0x40u;
@@ -3782,9 +3770,8 @@ uint32_t EntityUpdateDustAndSplash(uint32_t entity, uint32_t kind)
 	return eax;
 }
 
-/* Builds a stack-local entity with EntityAIInit and allocates it a slot from the 0x2AEB60 entity table
-   with EntityAIPoolAdd, returning the slot or 0. */
-uint32_t EntityPoolAllocate(uint32_t behaviour)
+/* Takes a new EntityAI with the given behaviour from EntityAIs; 0 when there is none left. */
+uint32_t EntityAIAllocate(uint32_t behaviour)
 {
 	uint32_t carry = 0;
 	uint32_t ai = 0, eax = 0, entity_ai = 0, pool = 0;
@@ -3805,10 +3792,8 @@ uint32_t EntityPoolAllocate(uint32_t behaviour)
 	return eax;
 }
 
-/* Resolves the handle in the object's field at 0x44 (GameObjectLastObject when it is
-   GameObjectLastHandle, otherwise GameObjectFromHandle) and calls EntitySetTargetHandle on the resolved
-   object. */
-void EntitySetTargetFromObjectHandle(uint32_t ai)
+/* Lets the AI's entity lock on targets (EntitySetLockOnEnabled). */
+void AIEnableLockOn(uint32_t ai)
 {
 	uint32_t eax = 0, enabled = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_3 = 0;
 
@@ -3820,21 +3805,18 @@ void EntitySetTargetFromObjectHandle(uint32_t ai)
 	{
 		enabled = 1u;
 		entity = GameObjectLastObject;
-		EntitySetTargetHandle(entity, enabled);
+		EntitySetLockOnEnabled(entity, enabled);
 		return;
 	}
 	handle = eax;
 	GameObjectFromHandle(handle, &eax, &ignored, &ignored_3);
 	enabled = 1u;
 	entity = eax;
-	EntitySetTargetHandle(entity, enabled);
+	EntitySetLockOnEnabled(entity, enabled);
 }
 
-/* Chooses the entity's target by collecting handles of its own family's objects that pass
-   SidesAreHostile and HandleIsValidTarget (after resolving them with GameObjectFromHandle) and writing a
-   vcRandom-picked one to the entity's +0x70, or, when the entity has flag 4, first scanning the handle
-   list (count at +0x1A4, entries at +0x1A8) of the object returned by EntitySetTarget for a matching
-   family handle. */
+/* Picks the AI's assigned_target at random among the targetable entities of its target_type: friends of
+   the entity without target_flags 4, enemies with it, then preferring one the entity has locked. */
 void EntitySelectTarget(uint32_t entity_ai, uint32_t entity_record)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_3 = 0, other_side = 0, side = 0, target_handle = 0;
@@ -3996,9 +3978,8 @@ void EntitySelectTarget(uint32_t entity_ai, uint32_t entity_record)
 	g_esp = g_esp + 0x50u;
 }
 
-/* Computes the vector between two entity positions, runs a scene query, and returns whether the only
-   scene object hit is one of the two entities, using vcSceneObjectGetUser to identify the hit object's
-   user data. */
+/* Whether nothing but the two entities themselves lies on the line between two points no longer than
+   max_distance. */
 void EntityLineOfSightClear(uint32_t from_position, uint32_t to_position, uint32_t entity_handle, uint32_t target_handle, uint32_t max_distance, uint32_t flags, uint32_t *p_eax, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p_esi)
 {
 	uint32_t ebx = *p_ebx;
@@ -4090,10 +4071,9 @@ void EntityLineOfSightClear(uint32_t from_position, uint32_t to_position, uint32
 	*p_esi = esi_2;
 }
 
-/* Applies damage to the entity with EntityApplyDamageWithCounter when its +8 flag bit is set, invokes
-   the entity's timer list through TimedEventsDeliverDueTo, and calls the entity's +0x28C callback before
-   and after when its +4 flag 0x200000 is set. */
-void EntityApplyDamageAndInvokeTimers(uint32_t ai, uint32_t entity)
+/* One turn of an AI: runs its state's rules, changes state if one is asked for, goes after its assigned
+   target when told to, delivers the events that are due and changes state again. */
+void AIThink(uint32_t ai, uint32_t entity)
 {
 	uint32_t arg0 = 0, arg1 = 0, eax = 0, edi = 0, esi = 0, object_handle = 0, row = 0, run_scheduled = 0, run_unscheduled = 0;
 
@@ -4122,7 +4102,7 @@ void EntityApplyDamageAndInvokeTimers(uint32_t ai, uint32_t entity)
 		{
 			entity = edi;
 			ai = esi;
-			EntityApplyDamageWithCounter(ai, entity);
+			AIAttackAssignedTarget(ai, entity);
 		}
 		row = EntityAI_pool_index(esi);
 		object_handle = EntityAI_owner(esi);
@@ -4140,8 +4120,8 @@ void EntityApplyDamageAndInvokeTimers(uint32_t ai, uint32_t entity)
 	}
 }
 
-/* Sets bit 0 of the object returned by EntityGetAI with FlagsSetMask, then if enabled resolves the
-   object's handle at +0x44 via GameObjectFromHandle and calls AIRefreshAndStartRules. */
+/* Switches an entity's AI on or off (EntityAI.flags 1); switching it on refreshes the AI and starts its
+   rules. */
 uint32_t EntitySetAIEnabled(uint32_t entity, uint32_t enabled)
 {
 	uint32_t eax = 0, esi = 0, flags = 0, handle = 0, ignored = 0, ignored_2 = 0, mask = 0, set = 0, target = 0, unit = 0;
@@ -4183,11 +4163,8 @@ uint32_t EntitySetAIEnabled(uint32_t entity, uint32_t enabled)
 	return eax;
 }
 
-/* Lerps the object's transform between two stored points by the fraction of vcGameTime elapsed since the
-   field at +0x33C over the duration at +0x340 (clamped to [0,1]) and applies it through
-   OrthonormalBasisBuildFromDirection after CameraUpdateView, SceneObjectGetAttachedTransform and
-   VectorNormalize. */
-void EntityUpdateInterpolatedTransform(uint32_t matrix, uint32_t position, uint32_t *p_ebx, uint32_t *p_player_view)
+/* Moves the camera from the chase view to the gun node over the time the unit takes to turn into sniper. */
+void PlayerViewUpdateIntoSniper(uint32_t matrix, uint32_t position, uint32_t *p_ebx, uint32_t *p_player_view)
 {
 	uint32_t player_view = *p_player_view;
 	uint32_t arg1 = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix_2 = 0, position_2 = 0, position_3 = 0, slot = 0, vector = 0, view = 0;
@@ -4432,8 +4409,7 @@ uint32_t SoundPlayTargetSwitch(void)
 	return eax;
 }
 
-/* Initializes the lock-on block of the entity it is given: flag at 0x1A0 to 1, word at 0x1A4 to 0, 0x1C8
-   to arg0, and 0x1CC and 0x1D0 to 0. */
+/* Starts an entity's lock-on: it may lock on, holds no target, and keeps its own handle (own_handle). */
 uint32_t EntityLockOnInitialize(uint32_t entity_handle, uint32_t entity)
 {
 	uint32_t eax = 0;
@@ -4447,9 +4423,8 @@ uint32_t EntityLockOnInitialize(uint32_t entity_handle, uint32_t entity)
 	return eax;
 }
 
-/* If the lock-on flag word at 0x1A4 is set, sets it to 1 and clears the three fields at 0x1AC, 0x1B0 and
-   0x1B4. */
-uint32_t EntityLockOnReset(uint32_t entity)
+/* Drops every locked target but the first. */
+uint32_t EntityLockOnKeepFirst(uint32_t entity)
 {
 	uint32_t eax = 0, ecx = 0;
 
@@ -4465,7 +4440,7 @@ uint32_t EntityLockOnReset(uint32_t entity)
 	return eax;
 }
 
-/* Returns the lock-on flag at 0x1A0 of the given entity. */
+/* Whether the entity may lock on targets (Entity.lock_on). */
 uint32_t EntityLockOnIsEnabled(uint32_t entity)
 {
 	uint32_t eax = 0;
@@ -4481,10 +4456,8 @@ uint32_t EntityLockOnGetEnabled(uint32_t entity)
 	return entity;
 }
 
-/* Stores enabled in the entity's 0x1A0 field and clears the 16-bit 0x1A4 field when enabled is zero,
-   probably the entity's target handle (set by PlayerRespawnUnit, PlayerSetupUnit, EntityInitialize and
-   EntityReadFromFile). */
-uint32_t EntitySetTargetHandle(uint32_t entity, uint32_t enabled)
+/* Turns an entity's lock-on on or off, forgetting its locked targets when off. */
+uint32_t EntitySetLockOnEnabled(uint32_t entity, uint32_t enabled)
 {
 	uint32_t eax = 0, ecx = 0;
 
@@ -4496,8 +4469,7 @@ uint32_t EntitySetTargetHandle(uint32_t entity, uint32_t enabled)
 	return eax;
 }
 
-/* Returns the handle at index from the object's handle array at offset 0x1AC if index is within the
-   count at offset 0x1A4, otherwise returns 0. */
+/* The index-th locked target after the first (lock_targets), or 0 past lock_count. */
 uint32_t EntityLockOnGetHandle(uint32_t entity, uint32_t index)
 {
 	uint32_t eax = 0, ecx = 0;
@@ -4513,8 +4485,8 @@ uint32_t EntityLockOnGetHandle(uint32_t entity, uint32_t index)
 	return eax;
 }
 
-/* Returns 1 if target_handle is found in the object's handle list at offset 0x1A8, otherwise returns 0. */
-uint32_t ObjectListContainsHandle(uint32_t entity, uint32_t target_handle)
+/* Whether the target is one of the lock_count targets the entity holds locked (Entity.lock_targets). */
+uint32_t EntityHasLockTarget(uint32_t entity, uint32_t target_handle)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0;
 
@@ -4542,10 +4514,9 @@ uint32_t ObjectListContainsHandle(uint32_t entity, uint32_t target_handle)
 	return eax;
 }
 
-/* If the entity's 0x1D4 next-change time has already passed, stores arg2 in the entity's 0x1CC field and
-   sets the 0x1D0 field to vcGameTime + frames*0x21, starting a timed state whose value differs from the
-   current one. */
-uint32_t EntitySetTimedField(uint32_t entity, uint32_t target_handle, uint32_t frames)
+/* Once retarget_time has passed, makes a new object the entity's target_handle and holds it for the
+   given frames (target_hold_end). */
+uint32_t EntityHoldTarget(uint32_t entity, uint32_t target_handle, uint32_t frames)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0;
 
@@ -4563,9 +4534,9 @@ uint32_t EntitySetTimedField(uint32_t entity, uint32_t target_handle, uint32_t f
 	return eax;
 }
 
-/* Unless the entity's 0x1D4 time is already more than 0x1356 beyond vcGameTime, sets 0x1D4 to the
-   remaining time to the 0x1D0 end time (or vcGameTime) plus delay_ms. */
-void EntityDelayTimer(uint32_t entity, uint32_t delay_ms)
+/* Puts off the entity's next change of target (retarget_time) until its present hold ends plus delay_ms,
+   unless it is already some five seconds off. */
+void EntityDelayRetarget(uint32_t entity, uint32_t delay_ms)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0;
 
@@ -4580,9 +4551,8 @@ void EntityDelayTimer(uint32_t entity, uint32_t delay_ms)
 	Entity_retarget_time(esi) = edx + ecx + delay_ms;
 }
 
-/* Returns 1 if the handle arg0 is a valid target: it must pass ObjectHandleIsAlive, have handle bits
-   0x80000, and either be a special 0x800 handle whose EntityGetAI flags are valid or a scene object
-   whose vcSceneObjectGetFlags does not have bit 4 and whose EntityGetAI flags are valid. */
+/* Whether the handle may be targeted: a living entity that is drawn (a BuildingTarget need not be) and
+   whose AI, if it has one, is enabled and lacks flag 0x80. */
 uint32_t HandleIsValidTarget(uint32_t target_handle)
 {
 	uint8_t eax_2 = 0;
@@ -4645,9 +4615,8 @@ uint32_t HandleIsValidTarget(uint32_t target_handle)
 	return eax;
 }
 
-/* Returns the object's handle at offset 0xBC if HandleIsValidTarget accepts it, otherwise returns the
-   handle at offset 0x1A8 if the count at offset 0x1A4 is nonzero and ObjectHandleIsAlive accepts it
-   twice, otherwise returns 0. */
+/* What an entity aims at when its target_handle is dead: its AI's target if that may be targeted, else
+   the first target it has locked, else 0. */
 uint32_t EntityGetFallbackTarget(uint32_t entity_record)
 {
 	uint32_t eax = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, target_handle = 0;
@@ -4691,8 +4660,8 @@ uint32_t EntityGetFallbackTarget(uint32_t entity_record)
 	return eax;
 }
 
-/* Returns the object's handle at offset 0x1CC if offset 0x1A0 is nonzero and ObjectHandleIsAlive accepts
-   it, otherwise returns EntityGetFallbackTarget. */
+/* What the entity is aiming at: 0 while it may not lock on (lock_on), its target_handle while that
+   object is alive, else what EntityGetFallbackTarget gives. */
 uint32_t ObjectGetTargetHandle(uint32_t entity)
 {
 	uint32_t eax = 0, entity_record = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -4718,8 +4687,8 @@ uint32_t ObjectGetTargetHandle(uint32_t entity)
 	return eax;
 }
 
-/* Computes the vector between two positions, transforms it, and returns 1 if the dot product with the
-   object's facing vector exceeds the cosine of half its view angle, otherwise 0. */
+/* Whether a point is inside the entity's view cone: the angle between its forward vector and the way to
+   the point is under half its view angle. */
 void IsPointInViewCone(uint32_t entity, uint32_t point, uint32_t *p_eax, uint32_t *p_ebp)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, esi = 0, ignored = 0, object = 0, out = 0, vector = 0;
@@ -4763,10 +4732,8 @@ void IsPointInViewCone(uint32_t entity, uint32_t point, uint32_t *p_eax, uint32_
 	*p_eax = eax;
 }
 
-/* Validates the tracked target handle at arg0+0x2Cu by resolving it and the owner with
-   GameObjectFromHandle, measuring the distance from the owner's position (owner+8) to the target's, and
-   clearing arg0+0x2Cu and arg0+0x30u when that distance exceeds the range read from the owner's +0xB4
-   and +0xAC objects. */
+/* Forgets the entity's target_handle once its hold has ended, the object is gone or it is farther than
+   the entity's guns and missiles reach. */
 void EntityDropTargetOutOfRange(uint32_t tracker)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -4858,9 +4825,7 @@ void EntityDropTargetOutOfRange(uint32_t tracker)
 	g_esp = g_esp + 0xCu;
 }
 
-/* Computes the direction from the first object's position to the second's, transforms it with
-   VectorNormalize, takes the dot product with a forward vector, and returns 1 when the dot exceeds
-   cos(60?). */
+/* Whether the target is within 60 degrees of the entity's forward vector. */
 void EntityIsTargetInViewCone(uint32_t entity, uint32_t target, uint32_t *p_eax, uint32_t *p_ebp)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, ignored = 0, vector = 0;
@@ -4908,10 +4873,9 @@ void EntityIsTargetInViewCone(uint32_t entity, uint32_t target, uint32_t *p_eax,
 	*p_eax = eax;
 }
 
-/* Scans a handle list (0x1E6BD8 or 0x1E6C58 depending on a flag at +0x184), converts handles with
-   GameObjectFromHandle, scores candidates via ObjectPairGetDistance, IsPointInViewCone and
-   ObjectPairIsVisible, and returns the best handle; when global 0x1BC760 is nonzero it clears the
-   entity's target fields at +0x1A4 and +0x1A8 and returns 0. */
+/* The nearest target for the entity on the other side's target list: alive, within its AI's
+   attention_radius (10000 without an AI), in its view cone and in sight; during a cinema none, and its
+   locks are cleared. */
 uint32_t EntityFindBestTarget(uint32_t entity_record)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, entity = 0, esi = 0, expiry_out = 0, handle = 0, handle_b = 0, ignored = 0, ignored_2 = 0, object_a = 0, object_b = 0, object_handle = 0, point = 0, remaining_ms = 0, vector = 0;
@@ -4968,7 +4932,7 @@ uint32_t EntityFindBestTarget(uint32_t entity_record)
 					ebp = GameObjectLastObject;
 				vector = g_esp;
 				object_handle = MEM32(edi + esi * 4u);
-				GameObjectGetVector(object_handle, vector);
+				ObjectHandleGetPosition(object_handle, vector);
 				expiry_out = 0u;
 				object_b = ebp;
 				handle_b = MEM32(edi + esi * 4u);
@@ -5012,8 +4976,8 @@ uint32_t EntityFindBestTarget(uint32_t entity_record)
 	return eax;
 }
 
-/* Calls EntityFindBestTarget, and if a handle is returned converts it with GameObjectFromHandle, stamps
-   the target's +0x1D8 with vcGameTime, and sets the entity's +0x1A4 to 1 and +0x1A8 to the handle. */
+/* Drops the entity's locks, locks the target EntityFindBestTarget gives and notes on that one when it
+   was taken (targeted_time). */
 uint32_t EntitySetTarget(uint32_t entity)
 {
 	uint32_t eax = 0, edi = 0, entity_record = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -5039,11 +5003,8 @@ uint32_t EntitySetTarget(uint32_t entity)
 	return eax;
 }
 
-/* Scans the objects of the global list at 0x1E6BD0/0x1E6C50 selected by the entity's field 0x184, tests
-   each candidate for range and on-screen visibility with CameraProjectToScreen,
-   EntityIsTargetInViewCone, ObjectPairIsVisible, ObjectListContainsHandle and Vector3DotProduct after
-   resolving handles through GameObjectFromHandle, and appends the nearest acceptable handle to the
-   entity's target list at 0x1A8, incrementing the count at 0x1A4 while there is room. */
+/* Adds one more target to a player's lock: the nearest of the other side that is on screen or in view,
+   in sight and not locked yet, while there is room and its missiles pay for it; plays the lock sound. */
 void EntityAcquireTarget(uint32_t player, uint32_t entity_record, uint32_t *p_eax, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p_esi, uint32_t *p_edi)
 {
 	uint32_t ebx = *p_ebx;
@@ -5353,7 +5314,7 @@ void EntityAcquireTarget(uint32_t player, uint32_t entity_record, uint32_t *p_ea
 												MEM32(g_esp) = ecx;
 												entity_2 = MEM32(g_esp + 4u);
 												target_handle = MEM32(g_esp + 8u);
-												eax = ObjectListContainsHandle(entity_2, target_handle);
+												eax = EntityHasLockTarget(entity_2, target_handle);
 												g_esp = g_esp + 0xCu;
 												if (eax == 0u)
 												{
@@ -5399,7 +5360,7 @@ void EntityAcquireTarget(uint32_t player, uint32_t entity_record, uint32_t *p_ea
 										MEM32(g_esp) = ecx;
 										entity_2 = MEM32(g_esp + 4u);
 										target_handle = MEM32(g_esp + 8u);
-										eax = ObjectListContainsHandle(entity_2, target_handle);
+										eax = EntityHasLockTarget(entity_2, target_handle);
 										g_esp = g_esp + 0xCu;
 										if (eax == 0u)
 										{
@@ -5489,10 +5450,9 @@ void EntityAcquireTarget(uint32_t player, uint32_t entity_record, uint32_t *p_ea
 	*p_edi = edi_2;
 }
 
-/* Scans a candidate game-object handle list (filtering with ObjectHandleIsAlive, ObjectPairGetDistance
-   and ObjectPairIsVisible) and stores the nearest valid object's handle in the caller object's target
-   handle at +0x1A8 with the +0x1A4 flag, stamping that object's +0x1D8 with vcGameTime and setting the
-   direction from the +0x2C8/+0x2CC bounds; probably the weapon/aim target selector. */
+/* Locks a player's entity on a target of the other side that it can see: with no lock the nearest on
+   screen, with one the next on screen the way the stick is pushed. No target during a cinema, or in
+   versus with auto targeting off. */
 void AimTargetSelectNearest(uint32_t player, uint32_t entity_record, uint32_t stick_left, uint32_t stick_right, uint32_t stick_up, uint32_t stick_down, uint32_t play_sound, uint32_t *p_eax, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p_esi, uint32_t *p_edi)
 {
 	uint32_t ebx = *p_ebx;
@@ -6010,10 +5970,8 @@ void AimTargetSelectNearest(uint32_t player, uint32_t entity_record, uint32_t st
 	*p_edi = edi_2;
 }
 
-/* Walks the entity's target list (count at +0x1A4, entries at +0x1A8), drops each entry that
-   HandleIsValidTarget rejects by moving the last entry into its slot and decrementing the count via
-   EntityAcquireTarget, and calls AimTargetSelectNearest plus SoundPlayTargetLock/ChatterPlayRandomLine
-   when the list empties. */
+/* Drops the lock_targets that are no longer valid targets; when none are left it locks the nearest one
+   anew, with the lock sound and a line of chatter. */
 void EntityRemoveInvalidTargets(uint32_t player, uint32_t entity, uint32_t *p_eax, uint32_t *p_ebx, uint32_t *p_ebp)
 {
 	uint32_t eax = *p_eax;
@@ -6107,9 +6065,8 @@ void EntityRemoveInvalidTargets(uint32_t player, uint32_t entity, uint32_t *p_ea
 	*p_eax = eax;
 }
 
-/* If the entity's target slot at +0x1A0 is set, resolves Players(0)/Players(1) through
-   GameObjectFromHandle and, when the given object is one of them, prunes the entity's targets with
-   EntityRemoveInvalidTargets, otherwise calls EntitySetTarget. */
+/* When an entity's lock-on is on: a player's prunes its lock_targets (EntityRemoveInvalidTargets), any
+   other gets EntitySetTarget. */
 void EntitySetTargetOrRemoveInvalidTargets(uint32_t entity_handle, uint32_t entity, uint32_t *p_eax, uint32_t *p_ebx, uint32_t *p_ebp)
 {
 	uint32_t eax = 0, edi = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, player = 0;
@@ -6164,8 +6121,8 @@ void EntitySetTargetOrRemoveInvalidTargets(uint32_t entity_handle, uint32_t enti
 }
 
 /* Whether two sides (an entity's +0x184, 1 and -1 the players') are enemies: 0 when they are the same,
-   or when they are 0 and 1, else 1; EntityTakeDamage, EntityApplyRadiusEffect and the scene objects that
-   react to a player use it. */
+   or when they are 0 and 1, else 1; EntityTakeDamage, AIAlertNearPoint and the scene objects that react
+   to a player use it. */
 uint32_t SidesAreHostile(uint32_t side, uint32_t other_side)
 {
 	uint32_t zero = 0;
@@ -6225,9 +6182,8 @@ void EntityClearControls(uint32_t entity)
 	}
 }
 
-/* Makes the entity move to the point: fills the data of a MoveToPointSteering from the point, the
-   entity's speed and its radius and replaces the steering at the entity's +0xA0 with it
-   (MoveToPointSteeringReplace). */
+/* Sends the entity to a point: replaces its move_steering with a MoveToPointSteering there, at the given
+   speed as its AI's skill scales it. */
 void EntityStartMoveToPoint(uint32_t entity_handle, uint32_t entity, uint32_t position, uint32_t speed, uint32_t radius_scale)
 {
 	uint32_t ai = 0, amount = 0, data = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, steering_handle = 0;
@@ -6256,7 +6212,7 @@ void EntityStartMoveToPoint(uint32_t entity_handle, uint32_t entity, uint32_t po
 	{
 		amount = saved_speed;
 		ai = esi;
-		f0 = TypeIndexScaleValue(ai, amount);
+		f0 = AIScaleBySkill(ai, amount);
 	}
 	eax = MEM32(ebx);
 	ecx = saved_position;
@@ -6287,9 +6243,9 @@ void EntityStartMoveToPoint(uint32_t entity_handle, uint32_t entity, uint32_t po
 	g_esp = g_esp + 0x44u;
 }
 
-/* If the target entity can enter state 9 (AIStartActivity) and its vtable slot +0xE8 is set, creates the
-   entity's object at +0xA0 with StrafeAttackSteeringCreateOrUpdate using the TypeIndexScaleValue scale. */
-uint32_t EntityCreateAttachedObjectIfStateAllowed(uint32_t eax, uint32_t entity_handle, uint32_t entity, uint32_t target_handle, uint32_t speed, uint32_t kind)
+/* Starts the AI's strafe attack (activity 9) on the entity: a walker gets a StrafeAttackSteering on the
+   target, its speed scaled to the AI's skill. */
+uint32_t EntityStartStrafeAttack(uint32_t eax, uint32_t entity_handle, uint32_t entity, uint32_t target_handle, uint32_t speed, uint32_t kind)
 {
 	uint32_t activity = 0, ai = 0, amount = 0, ebx = 0, edi = 0, entity_handle_2 = 0, esi = 0, kind_2 = 0, redirect = 0, steering_handle = 0, target_handle_2 = 0, turn_input = 0;
 	uint32_t saved_kind = 0, stack_1FFFF4 = 0, saved_target_handle = 0;
@@ -6309,7 +6265,7 @@ uint32_t EntityCreateAttachedObjectIfStateAllowed(uint32_t eax, uint32_t entity_
 		{
 			amount = stack_1FFFF4;
 			ai = edi;
-			f0 = TypeIndexScaleValue(ai, amount);
+			f0 = AIScaleBySkill(ai, amount);
 			stack_1FFFF4 = float_to_bits((float)f0);
 			activity = 9u;
 			ai = edi;
@@ -6330,9 +6286,9 @@ uint32_t EntityCreateAttachedObjectIfStateAllowed(uint32_t eax, uint32_t entity_
 	return eax;
 }
 
-/* Enters state 0xD on the target entity (AIStartActivity) and, when its vtable slot +0xE8 is set,
-   creates the entity's object at +0xA0 via EntityAttachedObjectEnsure and sets bit 4 of the entity. */
-uint32_t EntityCreateAttachedObjectEnteringState(uint32_t eax, uint32_t entity_handle, uint32_t entity)
+/* Starts the AI's look-around (activity 13) on the entity: a walker gets a move steering, and its AI is
+   marked while it has one (state_flags 4). */
+uint32_t EntityStartLookAround(uint32_t eax, uint32_t entity_handle, uint32_t entity)
 {
 	uint32_t activity = 0, ai = 0, attached_handle = 0, eax_2 = 0, ebx = 0, edi = 0, entity_handle_2 = 0, esi = 0, redirect = 0;
 
@@ -6355,7 +6311,7 @@ uint32_t EntityCreateAttachedObjectEnteringState(uint32_t eax, uint32_t entity_h
 				redirect = 0u;
 				entity_handle_2 = ebx;
 				attached_handle = Entity_move_steering(esi);
-				eax_2 = EntityAttachedObjectEnsure(attached_handle, entity_handle_2, redirect);
+				eax_2 = LookAroundSteeringReplace(attached_handle, entity_handle_2, redirect);
 				Entity_move_steering(esi) = eax_2;
 			}
 			eax = Entity_move_steering(esi);
@@ -6366,9 +6322,8 @@ uint32_t EntityCreateAttachedObjectEnteringState(uint32_t eax, uint32_t entity_h
 	return eax;
 }
 
-/* Marks the entity's AI as turning (bit 2 of its flags at +0x1C with no point, bit 0x10 with one) and
-   replaces the entity's steering at +0xA4 with a new TurnToTargetSteering made from the target handle
-   and, when given, the point (TurnToTargetSteeringReplace). */
+/* Gives the entity a new turn_steering, a TurnToTargetSteering on the target or the point, and marks the
+   AI's turn_flags 0x10 with a point and 2 without. */
 uint32_t EntityReplaceTurnToTargetSteering(uint32_t eax, uint32_t target_handle, uint32_t entity, uint32_t position, uint32_t use_point)
 {
 	uint32_t data = 0, eax_2 = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, steering_handle = 0;
@@ -6422,8 +6377,8 @@ uint32_t EntityReplaceTurnToTargetSteering(uint32_t eax, uint32_t target_handle,
 	return eax;
 }
 
-/* Sets bit 0x10 of the EntityAI's flags at +0x1C when asked and replaces the steering at the entity's
-   +0xA4 (its turn) with a TurnToTargetSteering that has the three floats of the point. */
+/* Gives the entity a new turn_steering, a TurnToTargetSteering with the target and the point's
+   coordinates; use_point marks the AI's turn_flags 0x10. */
 uint32_t EntityReplaceTurnSteering(uint32_t eax, uint32_t target_handle, uint32_t entity, uint32_t position, uint32_t use_point)
 {
 	uint32_t data = 0, eax_2 = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, steering_handle = 0;
@@ -6471,10 +6426,9 @@ uint32_t EntityReplaceTurnSteering(uint32_t eax, uint32_t target_handle, uint32_
 	return eax;
 }
 
-/* Takes the object from EntityGetAI, writes the given value into its +0xC0 field when its flags allow,
-   and on a change rebuilds the entity's +0xA4 with TurnToTargetSteeringReplace from a parameter block;
-   the AIActionFireOnTarget caller suggests +0xC0 is the target. */
-uint32_t EntityAssignTarget(uint32_t entity_handle, uint32_t entity, uint32_t target_handle)
+/* Turns the entity to face the target: unless its AI's state_flags forbid it, gives it a
+   TurnToTargetSteering on the handle, kept as facing_target. */
+uint32_t EntityFaceTarget(uint32_t entity_handle, uint32_t entity, uint32_t target_handle)
 {
 	uint32_t data = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, steering_handle = 0;
 	uint32_t saved_target_handle = 0;
@@ -6623,9 +6577,9 @@ void EntityRequestMode(uint32_t entity, uint32_t mode, uint32_t *p_eax, uint32_t
 	*p_esi = esi_2;
 }
 
-/* Whether the state of the object of handle entity is one of the three of mode mode: 0, 7 or 9 for mode
-   0 (a veritech's battloid), 1, 6 or 10 for 1 (guardian), 2, 5 or 8 for 2 (fighter). What states 5 to 10
-   are is not known. */
+/* Whether a veritech is in a mode: its state is the mode's own (0 battloid, 1 guardian, 2 fighter) or
+   one of two turning states counted with it (7 and 9, 6 and 10, 5 and 8), which do not match what those
+   turns lead from or to. */
 uint32_t VeritechIsInMode(uint32_t entity, uint32_t mode)
 {
 	uint32_t zero = 0;
@@ -6701,10 +6655,8 @@ uint32_t VeritechIsInMode(uint32_t entity, uint32_t mode)
 	return eax;
 }
 
-/* For player 0 and player 1, if ObjectHandleIsAlive reports the player present, resolves the object at
-   the player's offset 0x44 and applies EntitySetTargetOrRemoveInvalidTargets to it, threading ebx and
-   ebp through. */
-void EntityTakeDamageBothPlayers(uint32_t ebx, uint32_t ebp)
+/* Has both players' entities drop locked targets that are no longer valid; EntityTakeDamage calls it. */
+void PlayersPruneLockTargets(uint32_t ebx, uint32_t ebp)
 {
 	uint32_t eax = 0, entity = 0, entity_handle = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 
@@ -6767,10 +6719,9 @@ void EntityTakeDamageBothPlayers(uint32_t ebx, uint32_t ebp)
 	EntitySetTargetOrRemoveInvalidTargets(entity_handle, entity, &ignored_3, &ebx, &ebp);
 }
 
-/* Resolves the handle entity_handle and, when EntityGetAI returns a structure, returns amount scaled by
-   a blend of 1 and the structure's field at 0x34 times 0.2 by the factor factor, otherwise returns
-   amount. */
-double EntityGetBlendedValue(uint32_t entity_handle, uint32_t amount, uint32_t factor)
+/* Scales amount by the entity's AI skill: the share factor of it goes by skill x 0.2 and the rest stays;
+   unchanged without an AI. The fire functions use it on their accuracy. */
+double EntityScaleBySkill(uint32_t entity_handle, uint32_t amount, uint32_t factor)
 {
 	uint32_t eax = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_factor = 0, saved_amount = 0;
@@ -6866,9 +6817,8 @@ void EntityGetForward(uint32_t out, uint32_t object, uint32_t *p_ebx, uint32_t *
 	}
 }
 
-/* Resolves the entity's index at +0x284 into the global entity table and maps its state field to 3, 5, 8
-   or 10, defaulting to 3 when the entity or slot is invalid. */
-uint32_t EntityGetStateCode(uint32_t ai)
+/* How many frames until the AI runs again, by its behaviour's state: 3, 5, 8 or 10; 3 without one. */
+uint32_t AIGetUpdateInterval(uint32_t ai)
 {
 	uint32_t eax = 0;
 
@@ -6992,9 +6942,7 @@ uint32_t EntityGetStateCode(uint32_t ai)
 	unreachable();
 }
 
-/* For every game object named in the 0x1B10E0..0x1B118F table whose field D0 type is 0 or 0x1A..0x1D,
-   calls VeritechSetPack with ebx and VeritechRemakeThrusts, then clears the child scene object clone's
-   flags with ArmourPackWeaponSetVisible. */
+/* Gives each of the main menu's named veritechs a pack, with no thrusts and the pack's pieces hidden. */
 void VeritechSetPackAll(uint32_t pack)
 {
 	uint32_t eax = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_3 = 0, mode = 0, name = 0, node_handle = 0, object_handle = 0, pack_2 = 0, visible = 0;
@@ -7006,7 +6954,7 @@ void VeritechSetPackAll(uint32_t pack)
 		if (edi != VeritechEntityNames(5))
 		{
 			name = edi;
-			eax = GameObjectFindByName(name);
+			eax = NodeFindByName(name);
 			if (eax != 0u)
 			{
 				node_handle = eax;
@@ -7046,8 +6994,10 @@ void VeritechSetPackAll(uint32_t pack)
 	} while ((int32_t)edi < 0x1B11B2);
 }
 
-/* Checks the UiController's target vector length and offset, then uses SceneHitTreeRaycast and
-   vcSceneObjectGet to return whether the hit scene object has the 0x4002 flags. */
+/* Whether a guardian may put down what it carries now: it is slow enough
+   (VeritechPutDownMaxHorizontalSpeed, VeritechPutDownMaxVerticalSpeed) and a ray
+   VeritechPutDownRayLength down from its hand (node "Y item pickup") meets something it can be set on,
+   water counted unless the level says to ignore it. */
 uint32_t VeritechGuardianCanPutDown(uint32_t veritech)
 {
 	uint32_t carry = 0;
@@ -7159,8 +7109,7 @@ uint32_t VeritechGuardianCanPutDown(uint32_t veritech)
 	return eax;
 }
 
-/* Calls GameObjectDestroy on the handles at +0x26C, +0x278 and +0x27C, then
-   ArmourPackWeaponDestroyThrusts on the object at +0x2A4, clearing the handles. */
+/* Destroys a veritech's jetpack effect, two thrusts and pack thrusts. */
 uint32_t VeritechModeEffectsDestroy(uint32_t entity)
 {
 	uint32_t eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, object_handle = 0;
@@ -7210,7 +7159,7 @@ uint32_t VeritechGunsOut(uint32_t veritech, uint32_t entity)
 	return eax;
 }
 
-/* If bit 8 of the object's flags at +4 is clear, sets it and calls VeritechGunsOut. */
+/* Brings the battloid's guns out if they are not out yet (flag 0x100). */
 uint32_t VeritechSetGunsOut(uint32_t veritech, uint32_t entity)
 {
 	uint32_t eax = 0, ecx = 0;
@@ -7250,7 +7199,7 @@ uint32_t VeritechGunsAway(uint32_t veritech, uint32_t entity)
 	return eax;
 }
 
-/* If bit 8 of the object's flags at +4 is set, clears it and calls VeritechGunsAway. */
+/* Puts the battloid's guns away if they are out (flag 0x100). */
 uint32_t VeritechSetGunsAway(uint32_t veritech, uint32_t entity)
 {
 	uint32_t eax = 0, ecx = 0;
@@ -7264,8 +7213,8 @@ uint32_t VeritechSetGunsAway(uint32_t veritech, uint32_t entity)
 	return VeritechGunsAway(veritech, entity);
 }
 
-/* Checks whether entity+0x18C is Players(0) or Players(1) and calls GameObjectViewReset on that player
-   object. */
+/* Puts the controlling player's view back from the sniper view when the veritech is killed while
+   sniping. */
 uint32_t VeritechResetPlayerView(uint32_t ebx, uint32_t ebp, uint32_t entity)
 {
 	uint32_t eax = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0, player = 0;
@@ -7280,11 +7229,11 @@ uint32_t VeritechResetPlayerView(uint32_t ebx, uint32_t ebp, uint32_t entity)
 			handle = ecx;
 			GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
 			player = eax;
-			GameObjectViewReset(player, &eax, &ebx, &ebp);
+			PlayerViewResetFromSniper(player, &eax, &ebx, &ebp);
 			return eax;
 		}
 		player = GameObjectLastObject;
-		GameObjectViewReset(player, &eax, &ebx, &ebp);
+		PlayerViewResetFromSniper(player, &eax, &ebx, &ebp);
 		return eax;
 	}
 	ecx = Players(1);
@@ -7294,20 +7243,19 @@ uint32_t VeritechResetPlayerView(uint32_t ebx, uint32_t ebp, uint32_t entity)
 	{
 		stack = GameObjectLastObject;
 		player = stack;
-		GameObjectViewReset(player, &eax, &ebx, &ebp);
+		PlayerViewResetFromSniper(player, &eax, &ebx, &ebp);
 		return eax;
 	}
 	handle = ecx;
 	GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
 	stack = eax;
 	player = stack;
-	GameObjectViewReset(player, &eax, &ebx, &ebp);
+	PlayerViewResetFromSniper(player, &eax, &ebx, &ebp);
 	return eax;
 }
 
-/* A veritech's update in guardian mode: when bit 8 of its state flags (+0x84 against the last frame's
-   +0x88) comes up it makes the ThrustBPBlueEffect at +0x26C, when it goes down it destroys it (and the
-   referenced objects at +0x2A4), then calls EntityUpdateDustAndSplash. */
+/* The guardian's move_effects: makes the jetpack effect and the pack's thrusts when it starts boosting,
+   destroys them when it stops, and makes its dust and splashes. */
 uint32_t VeritechGuardianUpdateThrust(uint32_t entity)
 {
 	uint8_t eax_2 = 0, ecx = 0, edi = 0, edx = 0;
@@ -7392,8 +7340,7 @@ uint32_t VeritechGuardianGunsOut(uint32_t veritech, uint32_t object)
 	return eax;
 }
 
-/* If state bit 0x100 of the flags at +4 is not yet set, sets it and starts the timed effect with
-   VeritechGuardianGunsOut. */
+/* Brings the guardian's guns out if they are not out yet (flag 0x100). */
 uint32_t VeritechGuardianSetGunsOut(uint32_t veritech, uint32_t object)
 {
 	uint32_t eax = 0, ecx = 0;
@@ -7407,8 +7354,7 @@ uint32_t VeritechGuardianSetGunsOut(uint32_t veritech, uint32_t object)
 	return VeritechGuardianGunsOut(veritech, object);
 }
 
-/* Sets state bit 0x100 of the flags at +4 unconditionally and starts the timed effect with
-   VeritechGuardianGunsOut. */
+/* The part of VeritechGuardianSetGunsOut that marks the guns out and brings them out. */
 uint32_t VeritechGuardianSetGunsOutTail(uint32_t flags, uint32_t object, uint32_t veritech)
 {
 	uint32_t object_2 = 0;
@@ -7440,8 +7386,7 @@ uint32_t VeritechGuardianGunsAway(uint32_t veritech, uint32_t object)
 	return eax;
 }
 
-/* If state bit 0x100 of the flags at +4 is set, clears it and stops the timed effect with
-   VeritechGuardianGunsAway. */
+/* Puts the guardian's guns away if they are out (flag 0x100). */
 uint32_t VeritechGuardianSetGunsAway(uint32_t veritech, uint32_t object)
 {
 	uint32_t eax = 0, ecx = 0;
@@ -7478,9 +7423,8 @@ uint32_t EntityUpdateFlyerDustAndSplash(uint32_t target_handle)
 	return eax;
 }
 
-/* Destroys the GameObjects held at +0x270, +0x274, +0x278 and +0x27C with GameObjectDestroy, clears
-   those fields, and releases the object at +0x2A4 with ArmourPackWeaponDestroyThrusts. */
-uint32_t VeritechDestroyEffects(uint32_t entity)
+/* Destroys the fighter's thrusts, contrails and pack thrusts as it turns into another mode. */
+uint32_t VeritechFighterEffectsDestroy(uint32_t entity)
 {
 	uint32_t eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle = 0;
 
@@ -7507,9 +7451,8 @@ uint32_t VeritechDestroyEffects(uint32_t entity)
 	return eax;
 }
 
-/* Updates the game object fetched from the handle with GameObjectFromHandle: when its flag 0x20 is set
-   it calls WeaponFire and assigns pad slot 8 with vcPadRumbleStart, otherwise it decrements the counter
-   at 0x2BC and clears flag 0x40 when it reaches zero. */
+/* Launches a decoy flare from decoy_launcher, with rumble for a player, and counts decoy_wait down until
+   the next. */
 uint32_t VeritechFighterSpecialAction(uint32_t entity_handle, uint32_t action)
 {
 	uint32_t accuracy = 0, cost_scale = 0, damage_scale = 0, direction = 0, eax = 0, ecx = 0, edi = 0, effect = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, intensity = 0, object_handle = 0, player_trigger = 0, port = 0, shots = 0, target_count = 0, targets = 0, velocity = 0, weapon = 0;
@@ -7578,7 +7521,7 @@ uint32_t VeritechFighterSpecialAction(uint32_t entity_handle, uint32_t action)
 		return eax;
 	}
 	object_handle = eax;
-	GameObjectGetName(object_handle, &eax, &ignored);
+	PlayerGetPad(object_handle, &eax, &ignored);
 	port = eax;
 	effect = 8u;
 	intensity = 0x80u;
@@ -7633,7 +7576,7 @@ uint32_t VeritechStartTransformMotion(uint32_t edx, uint32_t esi, uint32_t arg0)
 	if ((int8_t)(eax >> 8) < 0)
 	{
 		object_handle = MEM32(esi + 0x18Cu);
-		GameObjectGetName(object_handle, &eax, &ignored);
+		PlayerGetPad(object_handle, &eax, &ignored);
 		port = eax;
 		effect = 6u;
 		intensity = 0x80u;
@@ -7643,9 +7586,8 @@ uint32_t VeritechStartTransformMotion(uint32_t edx, uint32_t esi, uint32_t arg0)
 	return eax;
 }
 
-/* Dispatches on the index in eax to one of the unnamed prototype constructors, stores the result at
-   +0x2C4, clones it with vcObjectClone into +0x194, creates +0x2E0 via LevelTerrainGetObject and
-   ShadowCreateForObject, and clears the two seven-entry arrays. */
+/* The veritech's creation message: takes its type's VeritechModel and chatter lines, clones the model's
+   object as its model, puts a shadow under it and clears its weapons and effects. */
 uint32_t VeritechCreateModel(uint32_t entity_handle, uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, radius = 0, scene_object = 0;
@@ -7763,8 +7705,7 @@ uint32_t VeritechCreateModel(uint32_t entity_handle, uint32_t entity)
 	return entity_handle;
 }
 
-/* The veritech's answer to being destroyed (0xFFFA): destroys the seven handles at +0x288, the seven at
-   +0x26C and the object at +0x2A4, takes its objects out of the quadtree and calls EntityDestroyed. */
+/* Destroys a veritech's weapons, effects and pack, stops its engine sounds and runs EntityDestroyed. */
 uint32_t VeritechDestroyChildObjects(uint32_t entity, uint32_t entry)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0;
@@ -7838,8 +7779,8 @@ uint32_t VeritechDestroyChildObjects(uint32_t entity, uint32_t entry)
 	return eax;
 }
 
-/* What a veritech does when it leaves the battloid (state 0, 0xFFFC and 0xFFFA): guns away, motion list
-   cleared, its object at +0x2E4 out of the quadtree. Releases no clone. */
+/* Leaves the battloid: puts the guns away and clears its motions (not while reentering) and stops the
+   engine sound. */
 uint32_t VeritechBattloidLeave(uint32_t entity)
 {
 	uint32_t eax = 0, entity_2 = 0, handle = 0, object = 0, veritech = 0;
@@ -7863,9 +7804,9 @@ uint32_t VeritechBattloidLeave(uint32_t entity)
 	return eax;
 }
 
-/* Reads the input value at edx and, based on the player's field 0x180, stores it in 0x2CC and sets flag
-   0x20, or triggers the motions at 0x2C4+0x15FC and 0x2C4+0x14DC through vcObjectListGetNext and
-   vcSoundPlayAtPoint, and sets 0x2F8 for the last case. */
+/* A battloid asked for another mode: starts the turn into the guardian, the fighter or the sniper pose,
+   with its sound; wearing the sumo pack it keeps the mode in mode_after_pack and asks for its special
+   action, which drops the pack first. */
 uint32_t VeritechBattloidChangeMode(uint32_t entity, uint32_t entry, uint32_t data)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, list = 0, position = 0, sound_handle = 0;
@@ -7981,8 +7922,9 @@ uint32_t VeritechFullThrustUpdate(uint32_t ebx, uint32_t entry, uint32_t entity)
 	return eax;
 }
 
-/* Enters state 16, the victory dance: sets the veritech's block and controls up; the dance starts 500 ms
-   later (VeritechVictoryDanceStart). */
+/* Starts the victory dance state, or goes back to battloid if the model has no such motion: battloid
+   spec and thrusts, ground movement, nothing to aim or fire, the controller's controls off, and the
+   dance half a second later. */
 uint32_t VeritechVictoryDanceEnter(uint32_t eax, uint32_t ecx, uint32_t edx, uint32_t entity_handle)
 {
 	uint32_t data = 0, data_size = 0, eax_2 = 0, ecx_2 = 0, edx_2 = 0, esi = 0, message_id = 0, receiver = 0, sender = 0;
@@ -8123,8 +8065,7 @@ uint32_t VeritechVictoryDanceStart(uint32_t entity)
 	return eax;
 }
 
-/* Finds the motion at 0x2C4+0xFAC with MotionListFindByMotion and flags it, then clears the motion
-   list's first priority with MotionListClearFirstPriority. */
+/* Fades the victory dance motion out and clears the first-priority motions. */
 uint32_t VeritechVictoryDanceLeave(uint32_t entity)
 {
 	uint32_t eax = 0, handle = 0, motion_handle = 0;
@@ -8148,8 +8089,8 @@ uint32_t VeritechVictoryDanceLeave(uint32_t entity)
 	return eax;
 }
 
-/* What a veritech does when it leaves the guardian (state 1): guns away, motion list cleared, +0x2DC and
-   +0x2E4 out of the quadtree. */
+/* Leaves the guardian: puts the guns away, clears its motions and stops the guardian's loop and engine
+   sounds. */
 uint32_t VeritechGuardianLeave(uint32_t entity)
 {
 	uint32_t eax = 0, handle = 0, object = 0, object_2 = 0, veritech = 0;
@@ -8177,9 +8118,8 @@ uint32_t VeritechGuardianLeave(uint32_t entity)
 	return eax;
 }
 
-/* When the player's flag 0x40 is clear, field 0x190 is zero and the float at 0x174 is positive, sets the
-   state field 0xE to 6 or 7 depending on data and sends the motion at 0x2C4+0x14DC through
-   vcObjectListGetNext and vcSoundPlayAtPoint. */
+/* A guardian asked for another mode: when it is alive, carries nothing and no special action is under
+   way, starts the turn into the battloid or the fighter, with its sound. */
 uint32_t VeritechGuardianChangeMode(uint32_t eax, uint32_t entity, uint32_t entry, uint32_t data)
 {
 	uint32_t eax_2 = 0, list = 0, position = 0, sound_handle = 0;
@@ -8232,8 +8172,7 @@ uint32_t VeritechGuardianChangeMode(uint32_t eax, uint32_t entity, uint32_t entr
 	return eax;
 }
 
-/* What a veritech does when it leaves the fighter (state 2, 0xFFFC and 0xFFFA): clears its motion list
-   and takes +0x2D8 and +0x2E4 out of the quadtree. */
+/* Leaves the fighter: clears its motions and stops the fighter's loop and engine sounds. */
 uint32_t VeritechFighterLeave(uint32_t entity)
 {
 	uint32_t eax = 0, handle = 0, object = 0;
@@ -8303,9 +8242,8 @@ uint32_t VeritechFighterChangeMode(uint32_t eax, uint32_t entry, uint32_t entity
 	return eax_2;
 }
 
-/* Sends message 0x3E8 through GameObjectSendMessage with the object at +0x18C, resets its counters at
-   +0x2A8/+0x94/+0x98, and when flag bit 15 of +4 is set binds the name of the object at +0x18C to a pad
-   slot with GameObjectGetName and vcPadRumbleStart. */
+/* Starts leaving sniper: controls 10, transform_time of half a second, no aiming, battloid fire and
+   rumble. */
 uint32_t VeritechSniperToBattloidStart(uint32_t ecx, uint32_t entity_handle, uint32_t entity)
 {
 	uint32_t data = 0, data_size = 0, eax = 0, effect = 0, ignored = 0, intensity = 0, message_id = 0, object_handle = 0, port = 0, receiver = 0, sender = 0;
@@ -8326,7 +8264,7 @@ uint32_t VeritechSniperToBattloidStart(uint32_t ecx, uint32_t entity_handle, uin
 	if ((int8_t)(eax >> 8) < 0)
 	{
 		object_handle = Entity_controller(entity);
-		GameObjectGetName(object_handle, &eax, &ignored);
+		PlayerGetPad(object_handle, &eax, &ignored);
 		port = eax;
 		effect = 6u;
 		intensity = 0x80u;
@@ -8336,12 +8274,9 @@ uint32_t VeritechSniperToBattloidStart(uint32_t ecx, uint32_t entity_handle, uin
 	return eax;
 }
 
-/* Loads what the VF-1's 13 types share, called from each one's Startup: reads the level's flags
-   (LevelObjectGetTypeFlags into VeritechLevelFlags), resets the voice table (ChatterLinesResetPlayed)
-   and, when the level's flag 8 is off or the field at esi+0xF98 is set, zeroes the MenuVeritech* motion
-   globals and fills the battloid, guardian and fighter label slots by calling vcObjectGet for each text
-   (the SX or the SM set, by the branch) and ObjectFindEmbeddedChildIndex for the target rows; it also
-   takes the effects and weapons the veritech uses (GameObjectTypeUse). */
+/* Loads what a VF-1 type's VeritechModel needs, from each of the 13 types' Startup: the motions, node
+   numbers, bone limits and sounds of its modes and the effects and weapons it uses. In a level whose
+   VeritechLevelFlags have bit 8, a model without weapons loads only the menu motions and the thrusts. */
 uint32_t VeritechModelLoad(uint32_t model)
 {
 	uint32_t arg0 = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, family = 0, handle = 0, list = 0, name = 0, nodes = 0, range_max = 0, range_min = 0, snd_name = 0, table = 0, type = 0, type_2 = 0;
@@ -8363,7 +8298,7 @@ uint32_t VeritechModelLoad(uint32_t model)
 		MenuVeritechFighterMotion = 0u;
 		MenuVeritechSumoWalkMotion = 0u;
 		MenuVeritechSuperFighterMotion = 0u;
-		GameObjectTypeUseShared();
+		DustEffectTypesUse();
 		edx = esi + 0x108u;
 		ecx = 0x55u;
 		edi = edx;
@@ -9989,7 +9924,7 @@ uint32_t VeritechModelLoad(uint32_t model)
 	return eax;
 }
 
-/* Zeroes the 11-entry skin text object cache at 0x1EB85C and the 6-entry array at 0x1EB844. */
+/* Empties the veritech skins' cache (VeritechSkinObjects) and the array nothing uses. */
 void SkinTextCacheInit(void)
 {
 	x86_rep_stos32(VeritechSkinObjects_VA, 0u, 0xBu);
@@ -10014,8 +9949,7 @@ uint32_t VeritechGetMissileTarget(uint32_t entity_handle)
 	return eax;
 }
 
-/* Releases with vcObjectRelease every object in the 0x1EB85C (11) and 0x1EB844 (6) caches and clears the
-   slots. */
+/* Releases every cached veritech skin and empties the slots. */
 uint32_t SkinTextCacheShutdown(void)
 {
 	uint32_t eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
@@ -10054,10 +9988,7 @@ uint32_t SkinTextCacheShutdown(void)
 	return eax;
 }
 
-/* Creates with vcObjectGet and stores the cached skin text object for the given index, or for all 11
-   indices when passed 0xFFFFFFFF, using the
-   SkinTrainerText/SkinGenericText/SkinJackText/SkinIzzyText/SkinRickText/SkinMaxText/SkinMiriyaText/SkinPatriotText/SkinStealthText/SkinWolfText/SkinRoyText
-   names. */
+/* Gets the skin text of the given number into the cache, or all eleven for -1. */
 uint32_t SkinTextCacheEnsure(uint32_t esi, uint32_t skin)
 {
 	uint32_t eax = 0, ecx = 0, esi_2 = 0;
@@ -10121,11 +10052,8 @@ uint32_t SkinTextCacheEnsure(uint32_t esi, uint32_t skin)
 	return esi_2;
 }
 
-/* Resolves the object from the handle in arg1, gets the cached skin text for index arg2 with
-   SkinTextCacheEnsure, dispatches on arg2 to one of five setters (VF1DSkinTexturesGet,
-   VF1ASkinTexturesGet, VF1BSkinTexturesGet, VF1JSkinTexturesGet, VF1SSkinTexturesGet), then walks the
-   object's 0xC8/0xCC records to match its six field values and calls MultiSubObjectSetElement, finishing
-   with MultiSubObjectCollectElementIds and releasing the cached objects. */
+/* Paints a veritech model with a skin: takes the textures its variant (VF-1D, A, B, J or S) has in that
+   skin and puts them in the model. */
 uint32_t SkinTextApplyToObject(uint32_t object, uint32_t type, uint32_t skin_number)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, group = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, object_handle = 0, skin = 0, skin_2 = 0, textures = 0;
@@ -10288,8 +10216,7 @@ uint32_t SkinTextApplyToObject(uint32_t object, uint32_t type, uint32_t skin_num
 	return eax;
 }
 
-/* Resolves a game object from a handle with GameObjectFromHandle and applies skin text to its object at
-   +0x194 via SkinTextApplyToObject using the index encoded in the handle. */
+/* Paints the entity's model with a skin, as its type has it (SkinTextApplyToObject). */
 uint32_t SkinTextApplyToHandle(uint32_t entity, uint32_t skin)
 {
 	uint32_t eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, object = 0, skin_number = 0, type = 0;
@@ -10314,11 +10241,9 @@ uint32_t SkinTextApplyToHandle(uint32_t entity, uint32_t skin)
 	return eax;
 }
 
-/* Puts a pack on a veritech or takes it off (0 none, 1 the super veritech pack, 2 the sumo pack):
-   destroys the pack it wears (+0x2A4), makes the new one (SuperVeritechPackWeapon or SumoPackWeapon),
-   stores its number (+0x180) and its armour (+0x17C, VeritechPackArmor), points its EntitySpec at its
-   mode's block for that pack (the mode found by which of the model's blocks it points at now), and tells
-   the player that controls it (message 0x3E8) where the sumo pack comes or goes. */
+/* Puts a pack on a veritech or takes it off (0 none, 1 super veritech, 2 sumo): replaces its
+   pack_weapon, sets pack and pack_armor, points its spec at its mode's one for that pack, and tells its
+   pilot when the sumo pack comes or goes. */
 uint32_t VeritechSetPack(uint32_t entity, uint32_t pack)
 {
 	uint32_t carry = 0;
@@ -10475,9 +10400,8 @@ uint32_t VeritechSetPack(uint32_t entity, uint32_t pack)
 	return eax;
 }
 
-/* Destroys the GameObjects held in the object's 0x26C, 0x278 and 0x27C slots and, unless
-   vcSceneObjectGetFlags on its scene object includes 4, creates two new child objects of type 0x1C (mode
-   == 1) or 0x1B (mode == 2) with EffectCreateInstance and stores them at 0x278 and 0x27C. */
+/* Destroys a veritech's jetpack effect and thrusts and, if its model shows, makes the thrusts asked for:
+   1 the guardian's, 2 the fighter's, 0 none. */
 uint32_t VeritechRemakeThrusts(uint32_t entity, uint32_t mode)
 {
 	uint32_t box = 0, eax = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, node = 0, object_handle = 0, parent = 0, position = 0, scale = 0, type = 0;
@@ -10597,13 +10521,9 @@ uint32_t VeritechAskVictory(uint32_t ecx, uint32_t entity_handle)
 	return ecx;
 }
 
-/* Reads the target handle with ObjectGetTargetHandle and the object's 0x2C0 target field, tests it with
-   VectorAngleLessThan against the range at 0x2C8, and when in range builds the direction to the target
-   with Matrix3x3MultiplyVectorTransposed, Vector3NormalizeReturnLength and
-   OrthonormalBasisBuildFromDirection before applying a clamped heading/pitch from
-   MatrixGetHeadingPitch/MatrixSetEulerAngles/Matrix3x3Multiply, then calls VectorScaleAdd and
-   ObjectSetNodePosition to move it. */
-uint32_t ObjectUpdateOrientationTowardTarget(uint32_t object_handle)
+/* The battloid's aim function: turns aim nodes 0 and 2 to where a shot would meet its target, or the
+   missile its gun pod is shooting down, while that is within the mode's aim angle, and ahead otherwise. */
+uint32_t VeritechBattloidAim(uint32_t object_handle)
 {
 	uint8_t eax_2 = 0;
 	uint32_t a = 0, aim_point = 0, angle = 0, b = 0, base = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, esi = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, node = 0, object = 0, out = 0, pitch = 0, point = 0, position = 0, result = 0, roll = 0, scale = 0, shooter = 0, speed = 0, target = 0, vector = 0, vector_2 = 0;
@@ -10813,10 +10733,8 @@ uint32_t ObjectUpdateOrientationTowardTarget(uint32_t object_handle)
 	return eax;
 }
 
-/* Gets the entity's target with ObjectGetTargetHandle, builds the aim point from the target
-   (WeaponComputeInterceptAimPoint) or 1000 units along the entity's forward vector when there is none,
-   tests it with VectorAngleLessThan, stores the heading (MatrixGetBasisHeading) in +0x2B4 and sets the
-   node at +0x194 with ObjectSetNodePosition. */
+/* Turns aim node 0 to where a shot would meet the entity's target, or straight ahead without one, and
+   keeps that heading; the veritech's aim while it changes between battloid and sniper. */
 void EntityAimNodeAtTarget(uint32_t entity, uint32_t *p_eax, uint32_t *p_ebp)
 {
 	uint32_t aim_point = 0, angle = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, node = 0, object = 0, point = 0, position = 0, shooter = 0, speed = 0, target = 0;
@@ -10912,9 +10830,8 @@ void EntityAimNodeAtTarget(uint32_t entity, uint32_t *p_eax, uint32_t *p_ebp)
 	*p_eax = eax;
 }
 
-/* What a veritech fires with in the battloid's sniper mode (state 3): its sniper gun pod
-   (GU11SniperGunPodWeapon, +0x290) along the view of the player that controls it, the shot scaled by its
-   charge (+0x188) over the weapon's cost; the charge goes back to 0. */
+/* Fires the sniper gun pod along the controlling player's view, as strong as sniper_charge makes it,
+   spends the charge and rumbles the pad; it fires only for a player's veritech. */
 uint32_t VeritechSniperFire(uint32_t ebx, uint32_t ebp, uint32_t entity)
 {
 	uint32_t accuracy = 0, cost_scale = 0, damage_scale = 0, direction = 0, eax = 0, ecx = 0, edi = 0, effect = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, intensity = 0, object_handle = 0, player_trigger = 0, port = 0, shots = 0, target_count = 0, targets = 0, vector = 0, velocity = 0, weapon = 0;
@@ -10978,7 +10895,7 @@ uint32_t VeritechSniperFire(uint32_t ebx, uint32_t ebp, uint32_t entity)
 	if ((esi & 0x7C0000u) == 0x40000u)
 	{
 		object_handle = esi;
-		GameObjectGetName(object_handle, &eax, &ignored);
+		PlayerGetPad(object_handle, &eax, &ignored);
 		port = eax;
 		effect = 0xEu;
 		intensity = 0x80u;
@@ -10988,10 +10905,9 @@ uint32_t VeritechSniperFire(uint32_t ebx, uint32_t ebp, uint32_t entity)
 	return eax;
 }
 
-/* Resolves the handle's object and its target with ObjectGetTargetHandle, builds a position with
-   WeaponComputeInterceptAimPoint and applies it with ObjectSetNodePosition, then uses
-   VectorAngleLessThan to start (VeritechGuardianGunsOut) or stop (VeritechGuardianGunsAway) the timed
-   effect flagged by bit 0 of the byte at object+0x2D4. */
+/* The guardian's aim function: turns aim node 1 to where a shot would meet its target and takes its gun
+   out (VeritechGuardianGunsOut) or puts it away (VeritechGuardianGunsAway) by whether the target is
+   within the mode's angle. */
 uint32_t ObjectUpdateTargetAngleTimedEffect(uint32_t entity)
 {
 	uint8_t eax_2 = 0;
@@ -11111,10 +11027,8 @@ uint32_t ObjectUpdateTargetAngleTimedEffect(uint32_t entity)
 	return eax;
 }
 
-/* Picks the nearest GameObject from GameObjectFamilies(2) within a cone of the object's aim direction,
-   reading the origin either from Players(0)/Players(1) or from the object's transform via
-   Matrix3x3MultiplyTransposeRight and comparing distance and dot product against the cos of the aim
-   angle, and returns the chosen handle. */
+/* Picks the enemy missile a veritech should shoot down: one within its mode's range and cone, nearer and
+   more centred ones first, looking along its player's view or along its model. */
 void VeritechFindMissile(uint32_t ebx, uint32_t ebp, uint32_t edi, uint32_t entity_handle, uint32_t entity, uint32_t use_model, uint32_t *p_eax, uint32_t *p_esi)
 {
 	uint32_t esi = *p_esi;
@@ -11344,9 +11258,8 @@ void VeritechFindMissile(uint32_t ebx, uint32_t ebp, uint32_t edi, uint32_t enti
 	*p_esi = esi_2;
 }
 
-/* Returns the target GameObject cached at offset 0x2C0, acquiring it with VeritechFindMissile when the
-   object's flag bit 8 is set and the cached handle resolves through
-   GameObjectFromHandle/GameObjectLastHandle, and clearing the cache when the flag is clear. */
+/* Keeps missile_target while the second trigger is held: picks a missile when it has none, another when
+   that one is gone, and drops it when the trigger is let go. */
 uint32_t VeritechTrackMissile(uint32_t ebx, uint32_t ebp, uint32_t edi, uint32_t entity_handle, uint32_t entity)
 {
 	uint32_t eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, use_model = 0;
@@ -11388,9 +11301,8 @@ uint32_t VeritechTrackMissile(uint32_t ebx, uint32_t ebp, uint32_t edi, uint32_t
 	return eax;
 }
 
-/* Initializes a Veritech entity by calling EntityInitialize, creating its weapon slots with
-   WeaponCreate, copying weapon data with MissileLauncherSetData, applying skin text with
-   SkinTextApplyToObject, and setting its mode with VeritechSetPack. */
+/* Sets up a new veritech from its EntityStart: the entity, the fixed specs when asked, its shadow, guns
+   and missile launchers, paint, first mode, pack and the pack's armour. */
 uint32_t VeritechInitialize(uint32_t ebx, uint32_t esi, uint32_t entry, uint32_t entity_start)
 {
 	uint32_t ammo = 0, data = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_handle = 0, entity_record = 0, handle = 0, ignored = 0, ignored_3 = 0, model = 0, node = 0, object = 0, object_handle = 0, owner = 0, pack = 0, shell_node = 0, skin_number = 0, start = 0, type = 0, type_2 = 0, visible = 0;
@@ -11998,9 +11910,9 @@ uint32_t VeritechInitialize(uint32_t ebx, uint32_t esi, uint32_t entry, uint32_t
 	return eax;
 }
 
-/* Sets the object's model vtable slots from its type at offset 0x180, creates its three effect instances
-   with EffectCreateInstance, sends message 0x3E8 through GameObjectSendMessage, and enables its player
-   list entry with VeritechGunsOut. */
+/* Enters the battloid: the spec for its pack and for a level with or without terrain, ground movement,
+   aiming, battloid fire and special action, the matching controls for its pilot, guns out again if they
+   were, and the engine sound. */
 uint32_t VeritechEnterBattloid(uint32_t ecx, uint32_t entity, uint32_t entry, uint32_t entity_handle)
 {
 	uint32_t carry = 0;
@@ -12179,10 +12091,8 @@ uint32_t VeritechEnterBattloid(uint32_t ecx, uint32_t entity, uint32_t entry, ui
 	return eax;
 }
 
-/* Resets the object's model vtable slots, sends message 0x3E8 through GameObjectSendMessage, destroys
-   its referenced objects with VeritechModeEffectsDestroy, then calls SniperModelsAdd with the field at
-   offset 0x194 and one of two globals (0x2AEB00 or 0x2AEB08) depending on whether its owner at 0x18C is
-   Players(0). */
+/* Enters sniper: the battloid spec for the pack, ground movement, sniper fire, special action and
+   update, sniper controls, and the model put in the player's sniper models. */
 uint32_t VeritechEnterSniper(uint32_t entity, uint32_t entity_handle, uint32_t entry, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, entity_2 = 0, item = 0, list = 0;
@@ -12268,10 +12178,8 @@ uint32_t VeritechEnterSniper(uint32_t entity, uint32_t entity_handle, uint32_t e
 	return eax;
 }
 
-/* Initializes the object: installs its method table (including ObjectUpdateTargetAngleTimedEffect) at
-   +0x8C..+0x9C, calls VeritechGunsAway, creates two effects with EffectCreateInstance, sends message
-   0x3E8 with GameObjectSendMessage, starts a timed effect with VeritechGuardianGunsOut, sets up a
-   vcObjectListGetNext iterator, and calls MissileLauncherResetState. */
+/* Enters the guardian: its spec, hover movement, aiming, fire and special action, thrusts, guardian
+   controls, guns out if they were, its loop and engine sounds, and the light missile launcher reset. */
 uint32_t VeritechEnterGuardian(uint32_t ecx, uint32_t entity, uint32_t entry, uint32_t entity_handle)
 {
 	uint32_t box = 0, data = 0, data_size = 0, eax = 0, ecx_2 = 0, edx = 0, entity_2 = 0, ignored = 0, list = 0, matrix = 0, message_id = 0, node = 0, object = 0, object_handle = 0, parent = 0, position = 0, position_2 = 0, receiver = 0, scale = 0, sender = 0, sound_handle = 0, type = 0, veritech = 0;
@@ -12357,10 +12265,9 @@ uint32_t VeritechEnterGuardian(uint32_t ecx, uint32_t entity, uint32_t entry, ui
 	return eax;
 }
 
-/* Initializes the game object by stopping its timed effect with VeritechGuardianGunsAway, disabling it
-   in the player list with VeritechGunsAway, installing its data and slot pointers, creating two effects
-   with EffectCreateInstance and then ArmourPackWeaponCreateThrusts, sending message 0x3E8 with
-   GameObjectSendMessage, and resetting its array with MissileLauncherResetState. */
+/* Enters the fighter: its spec, flying movement (VeritechMoveFighter for a player), fire and special
+   action, thrusts, fighter controls, the transformation, loop and engine sounds, and the heavy missile
+   launcher reset. */
 uint32_t VeritechEnterFighter(uint32_t ecx, uint32_t entity, uint32_t entry, uint32_t entity_handle)
 {
 	uint32_t box = 0, data = 0, data_size = 0, eax = 0, ecx_2 = 0, edi = 0, edx = 0, entity_2 = 0, ignored = 0, list = 0, matrix = 0, message_id = 0, node = 0, object = 0, object_handle = 0, parent = 0, position = 0, position_2 = 0, receiver = 0, scale = 0, sender = 0, sound_handle = 0, type = 0, veritech = 0;
@@ -12458,9 +12365,10 @@ uint32_t VeritechEnterFighter(uint32_t ecx, uint32_t entity, uint32_t entry, uin
 	return eax;
 }
 
-/* Checks the entity's flags and message type, calls EntityTakeDamage, and on a successful hit sets
-   hit-reaction fields and calls VeritechSetPack when health is depleted. */
-uint32_t EntityDamageHandler(uint32_t attacker_handle, uint32_t data, uint32_t entry, uint32_t victim, uint32_t entity_handle)
+/* A veritech's answer to damage: ignores the players' own missiles while its special action runs, takes
+   it (EntityTakeDamage), goes to its dying state on a fatal hit and drops the armour pack once
+   pack_armor is used up. */
+uint32_t VeritechTakeDamage(uint32_t attacker_handle, uint32_t data, uint32_t entry, uint32_t victim, uint32_t entity_handle)
 {
 	uint32_t damage = 0, entity = 0, entity_2 = 0, handle = 0, ignored = 0, pack = 0;
 	double f0 = 0, t1 = 0;
@@ -12618,7 +12526,7 @@ uint32_t VeritechBattloidToGuardianUpdate(uint32_t ebx, uint32_t arg0, uint32_t 
 	return eax;
 }
 
-/* State 6's update: counts the time down (EntityLockOnReset on the way) and, at 0, goes to state 0. */
+/* State 6's update: counts the time down (EntityLockOnKeepFirst on the way) and, at 0, goes to state 0. */
 uint32_t VeritechGuardianToBattloidUpdate(uint32_t ebx, uint32_t arg0, uint32_t arg1)
 {
 	uint32_t eax = 0, ebp = 0, ebx_2 = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_handle = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, position = 0, slot = 0;
@@ -12637,7 +12545,7 @@ uint32_t VeritechGuardianToBattloidUpdate(uint32_t ebx, uint32_t arg0, uint32_t 
 	if ((int32_t)edx > 0)
 	{
 		entity = stack;
-		EntityLockOnReset(entity);
+		EntityLockOnKeepFirst(entity);
 		if (MEM16(esi + 0x196u) == 0xCu)
 		{
 			stack = ebx;
@@ -12876,7 +12784,7 @@ uint32_t VeritechBattloidToSniperStart(uint32_t edx, uint32_t esi)
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = eax;
 		object_handle = MEM32(g_esp);
-		GameObjectGetName(object_handle, &eax, &ignored);
+		PlayerGetPad(object_handle, &eax, &ignored);
 		g_esp = g_esp + 4u;
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = eax;
@@ -12946,8 +12854,8 @@ uint32_t VeritechSniperToBattloidUpdate(uint32_t ebx, uint32_t arg0, uint32_t ar
 	return eax;
 }
 
-/* Releases vcObjects, clears arrays, calls vcObjectListRelease, GameObjectTypeReleaseShared,
-   SkinTextCacheShutdown, and GameObjectTypeRelease to shut down a VF1 entity and its shared resources. */
+/* Releases what VeritechModelLoad loaded for a VF-1 type (motions, sound lists, the effect and weapon
+   types and the skin cache), from each of the 13 types' Shutdown. */
 uint32_t VF1Shutdown(uint32_t veritech_model)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
@@ -12956,7 +12864,7 @@ uint32_t VF1Shutdown(uint32_t veritech_model)
 	esi = veritech_model;
 	if ((MEM8(VeritechLevelFlags_VA) & 8u) == 0u || VeritechModel_has_weapons(esi) != ebp)
 	{
-		GameObjectTypeReleaseShared();
+		DustEffectTypesRelease();
 		handle = VeritechModel_battloid_slide_back_motion(esi);
 		x86_call(vcObjectRelease_entry, 0x00049342u, 1, handle);
 		ignored = g_eax;
@@ -13748,10 +13656,8 @@ uint32_t VeritechChoiceIsOpen(uint32_t choice)
 	return choice;
 }
 
-/* Returns nonzero when the VeritechChoice at index edi satisfies its VeritechChoice_requires_VA and
-   VeritechChoice_requires_also_VA requirements via VeritechRequirementMet, and unless the index is 4 or
-   0xF also requires the LevelGet of LevelGetCurrent to have bit 0x40 set or the current level index to
-   be at least 0x3B. */
+/* Whether a veritech choice can be taken: its requirements are met (VeritechRequirementMet) and, for the
+   armored and super ones, the level allows them (flag 0x40) or is a versus arena. */
 uint32_t VeritechChoiceIsAvailable(uint32_t index)
 {
 	uint32_t eax = 0, esi = 0, level = 0, requirement = 0;
@@ -13844,10 +13750,9 @@ uint32_t PaintDesignIsOpen(uint32_t design)
 	return eax;
 }
 
-/* Copies the five values at +0x18C..+0x19C into the saved slots +0x1A0..+0x1B0, loads five new values
-   from the 16-entry tables at 0x1B1578, 0x1B15B8, 0x1B15F8, 0x1B1638 and 0x1B1678 indexed by the choice
-   index ecx, and resets the +0x1B4 counter to 0 (the tables' meaning is not shown by the code). */
-void VeritechChoiceSetValues(uint32_t screen, uint32_t index)
+/* Gives the choice screen the five ratings of a veritech choice (armor, speed, agility, missiles,
+   targeting), keeping the ones shown before in previous_stats and starting the bars' fade again. */
+void VeritechChoiceScreenSetRatings(uint32_t screen, uint32_t index)
 {
 	VeritechChoiceScreen_previous_stats_BITS(screen)[0] = VeritechChoiceScreen_stats_BITS(screen)[0];
 	VeritechChoiceScreen_previous_stats_BITS(screen)[1] = VeritechChoiceScreen_stats_BITS(screen)[1];
@@ -13862,10 +13767,9 @@ void VeritechChoiceSetValues(uint32_t screen, uint32_t index)
 	VeritechChoiceScreen_fade(screen) = 0;
 }
 
-/* Draws a bar at position x spanning the smaller to the larger of arg2 and arg3, using RGB ecx and alpha
-   eax (inverted when arg2 > arg3), setting up the global at 0x1EB8D4 through UiElementInit,
-   UiElementSetColor and QuadDrawClipped. */
-void DrawColorBar(uint8_t alpha, uint32_t color, uint32_t x, uint32_t y, uint32_t from_offset, uint32_t to_offset)
+/* Draws one stat bar of the veritech screen: solid up to the smaller of the two values it is given, then
+   the difference, at alpha or its opposite as the stat goes down or up. */
+void VeritechChoiceScreenDrawStatBar(uint8_t alpha, uint32_t color, uint32_t x, uint32_t y, uint32_t from_offset, uint32_t to_offset)
 {
 	uint8_t edi = 0;
 	uint32_t color_2 = 0, ebx = 0, element = 0, esi = 0, height = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, width = 0, x_2 = 0, y_2 = 0;
@@ -13934,10 +13838,9 @@ void DrawColorBar(uint8_t alpha, uint32_t color, uint32_t x, uint32_t y, uint32_
 	QuadDrawClipped(element, x_2, y_2, &ignored, &ignored_2, &ignored_3);
 }
 
-/* Advances the +0x1B4 counter of the VeritechChoice object screen by 10 up to 255, and when the object's
-   +0x12C value is 1 and PadCountOpenPorts() returns fewer than 2 while vcPadIsOpen on PlayerPorts(0) is
-   open, fetches string 0x43C with vcStringManagerGetText and calls ScreenCreateTextObject, otherwise
-   calls PlayerPadCheck. */
+/* The choice screen's update: fades the stat bars in; while the second player chooses with only the
+   first controller in, asks for another one, and otherwise watches the players' controllers
+   (PlayerPadCheck). */
 uint32_t VeritechChoiceUpdate(uint32_t screen)
 {
 	uint32_t arg2 = 0, eax = 0, ecx = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, manager = 0, mode = 0, number = 0, parent = 0, port = 0, port_2 = 0, seconds = 0, text = 0;
@@ -14010,11 +13913,9 @@ uint32_t VeritechPaintOfPlayer(uint32_t player_index)
 	return eax;
 }
 
-/* Sets the four two-entry slot tables at 0x1B13E0/0x1B13E8/0x1B13F0/0x1B13F8 to 1, 2, the value at
-   0x1B1534 and 2, clears 0x1EB94C and 0x1EB950, then selects the current slot for
-   VeritechChoice_model(VeritechChoices(1)) with SlotSelectCurrent and passes the resulting table entry
-   to SkinTextApplyToNamedObjects. */
-uint32_t SlotSelectionInitialize(void)
+/* Puts both players' choices on the veritech screen back to the defaults (choice 1, no pack, paint 2)
+   and paints that model. */
+uint32_t VeritechChoicesReset(void)
 {
 	uint32_t eax = 0, ignored = 0, index = 0, key = 0, skin_number = 0;
 
@@ -14038,12 +13939,9 @@ uint32_t SlotSelectionInitialize(void)
 	return eax;
 }
 
-/* Handles input and refreshes the veritech and paint design selection menu: resets pads via vcPadReset,
-   toggles visibility with ScreenElementSetVisible, processes cancel/confirm (asking
-   MenuCancelSoundAsked/MenuConfirmSoundAsked), moves the veritech choice through
-   VeritechChoiceIsOpen/VeritechChoiceSetValues and the paint design through
-   PaintDesignIsOpen/PaintDesignIsEarned, and rewrites labels with TextLabelElementSetText, asking
-   MenuCursorSoundAsked on cursor moves. */
+/* Runs the veritech and paint design choice screen: up and down move through the open craft or designs,
+   showing the craft's ratings, A or Start takes the one shown and B or Back goes back, with the menu
+   sounds. */
 void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t arg0, uint32_t screen_handle, uint32_t choice_screen, uint32_t arg3, uint32_t arg4, uint32_t arg5)
 {
 	bool L_04B01F = false, L_04B021 = false, L_04B0C4 = false, L_04B194 = false, L_04B24A = false, L_04B2E1 = false, L_04B3B1 = false, L_04B4D2 = false, L_04B4D4 = false, L_04B5C8 = false, L_04B70F = false, L_04B711 = false, L_04B7B5 = false, L_04B883 = false, L_04B93C = false, L_04B9C5 = false, L_04BA93 = false, L_04BC4A = false, L_04BDE0 = false, L_04BDE8 = false, L_04BE08 = false, L_04BF47 = false, L_04C094 = false, L_04C09A = false, L_04C1FE = false, L_04C2D3 = false, L_04C39F = false;
@@ -14599,7 +14497,7 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t ebx, uint32_t ebp, uint32_
 			} while (eax == 0u);
 			index_3 = MEM32(ebp_2 + 0x124u);
 			screen = ebp_2;
-			VeritechChoiceSetValues(screen, index_3);
+			VeritechChoiceScreenSetRatings(screen, index_3);
 			edx = MEM32(ebp_2 + 0x15Cu);
 			ecx_2 = VeritechChoice_name_string(VeritechChoices(MEM32(ebp_2 + 0x124u)));
 			g_esp = g_esp - 4u;
@@ -14717,7 +14615,7 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t ebx, uint32_t ebp, uint32_
 						} while (eax == 0u);
 						index_3 = MEM32(ebp_2 + 0x124u);
 						screen = ebp_2;
-						VeritechChoiceSetValues(screen, index_3);
+						VeritechChoiceScreenSetRatings(screen, index_3);
 						ecx_2 = MEM32(ebp_2 + 0x15Cu);
 						eax = VeritechChoice_name_string(VeritechChoices(MEM32(ebp_2 + 0x124u)));
 						g_esp = g_esp - 4u;
@@ -14860,7 +14758,7 @@ void VeritechPaintSelectUpdate(uint32_t ecx, uint32_t ebx, uint32_t ebp, uint32_
 					TextLabelElementSetText(element_handle, text_number, alignment, &ignored, &ignored_3);
 					index_3 = MEM32(ebp_2 + 0x124u);
 					screen = ebp_2;
-					VeritechChoiceSetValues(screen, index_3);
+					VeritechChoiceScreenSetRatings(screen, index_3);
 					eax = MEM32(ebp_2 + 0x124u) << 4;
 					edx = MEM32(eax + VeritechChoice_model_VA(VeritechChoices_VA));
 					g_esp = g_esp - 4u;
@@ -15803,7 +15701,7 @@ uint32_t EntityMoveHoverMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 	else
 	{
 		object_handle = eax;
-		GameObjectGetName(object_handle, &eax, &ignored);
+		PlayerGetPad(object_handle, &eax, &ignored);
 		ebx = eax;
 	}
 	eax = (eax & ~0xFFu) | MEM8(edi + 4u);
@@ -16155,9 +16053,9 @@ uint32_t EntityMoveHoverMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 
 /* The move function (slot +0x8C) VeritechEnterGuardian gives the veritech in guardian form and
    FemalePowerArmorInitMotionAndEffectsForState gives the female power armour: forces by
-   EntityComputeAxisAcceleration, the turn rate from GameObjectUpdateTurnRate, the place from
-   GameObjectIntegrateScenePosition, the orientation from GameObjectTurnStepBuildMatrix, the nearby
-   players' reaction from EntityCollideAlongMove, then the model's transform and its motions. */
+   EntityComputeShipAcceleration, the turn rate from EntityComputeHoverTurnAcceleration, the place from
+   EntityIntegrateForce, the orientation from GameObjectTurnStepBuildMatrix, the nearby players' reaction
+   from EntityCollideAlongMove, then the model's transform and its motions. */
 uint32_t EntityMoveHover(uint32_t handle)
 {
 	uint32_t acceleration = 0, angle = 0, arg1 = 0, arg2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_handle = 0, entity_spec = 0, esi = 0, force = 0, force_2 = 0, ignored = 0, ignored_2 = 0, mass = 0, mass_2 = 0, matrix = 0, matrix_2 = 0, matrix_3 = 0, matrix_4 = 0, maximum = 0, minimum = 0, new_orientation = 0, orientation = 0, out = 0, position = 0, position_2 = 0, result = 0, spec = 0, turn_rates = 0, vector = 0, velocity = 0, yaw = 0;
@@ -16193,12 +16091,12 @@ uint32_t EntityMoveHover(uint32_t handle)
 	edx = ebp;
 	edi = esi;
 	MEM32(g_esp) = 0u;
-	EntityComputeAxisAcceleration(edx, edi, matrix_2, acceleration);
+	EntityComputeShipAcceleration(edx, edi, matrix_2, acceleration);
 	mass = MEM32(g_esp + 0x34u);
 	handle = ebx;
 	ebx = g_esp + 0x50u;
 	edi = ebp;
-	ebp = GameObjectUpdateTurnRate(ebx, ebp, esi, edi, handle, mass);
+	ebp = EntityComputeHoverTurnAcceleration(ebx, ebp, esi, edi, handle, mass);
 	edi = saved_handle;
 	result = g_esp + 0x44u;
 	matrix_3 = g_esp + 0x5Cu;
@@ -16248,7 +16146,7 @@ uint32_t EntityMoveHover(uint32_t handle)
 	position = g_esp + 0x1Cu;
 	force = g_esp + 4u;
 	entity_spec = ebp;
-	GameObjectIntegrateScenePosition(entity_spec, esi, force, position, out);
+	EntityIntegrateForce(entity_spec, esi, force, position, out);
 	yaw = g_esp;
 	turn_rates = g_esp + 0x28u;
 	new_orientation = g_esp + 0xA4u;
@@ -16423,7 +16321,7 @@ uint32_t EntityUpdateWalkerDustAndSplashReturn(uint32_t eax)
 	return eax;
 }
 
-/* The female power armour's move_effects slot (+0x90, set by FemalePowerArmorInitMotionAndEffects):
+/* The female power armour's move_effects slot (+0x90, set by FemalePowerArmorEnterThrusterState):
    EntityUpdateDustAndSplash on the entity of the handle with kind 1. */
 uint32_t FemalePowerArmorUpdateDustAndSplash(uint32_t object_handle)
 {
@@ -17167,7 +17065,7 @@ uint32_t EntityUpdateWalkerMotions(uint32_t edi, uint32_t arg1, uint32_t arg2)
 	else
 	{
 		object_handle = ecx;
-		GameObjectGetName(object_handle, &eax, &ignored);
+		PlayerGetPad(object_handle, &eax, &ignored);
 		stack_2C = eax;
 	}
 	if (((MEM32(edi + 4u) >> 8) & 1u) != 0u)
@@ -18703,7 +18601,7 @@ uint32_t EntityMoveOnGround(uint32_t arg0)
 	mass = MEM32(g_esp + 0x48u);
 	handle = ebp;
 	ebx = g_esp + 0x64u;
-	ebp = GameObjectUpdateAimRotation(ebx, ebp, esi, edi, handle, mass);
+	ebp = EntityComputeGroundTurnAcceleration(ebx, ebp, esi, edi, handle, mass);
 	result_2 = g_esp + 0x4Cu;
 	matrix_3 = g_esp + 0x70u;
 	spec = edi;
@@ -18787,7 +18685,7 @@ uint32_t EntityMoveOnGround(uint32_t arg0)
 	position = g_esp + 0x24u;
 	force_2 = g_esp;
 	entity_spec = edi;
-	GameObjectIntegrateScenePosition(entity_spec, esi, force_2, position, out);
+	EntityIntegrateForce(entity_spec, esi, force_2, position, out);
 	yaw = g_esp + 0x30u;
 	turn_rates = g_esp + 0x3Cu;
 	new_orientation = g_esp + 0xB8u;
@@ -18804,7 +18702,7 @@ uint32_t EntityMoveOnGround(uint32_t arg0)
 	spec = edi;
 	entity = esi;
 	entity_handle = ebp;
-	GameObjectProbeNearbySceneObjects(ebx, ebp, entity_handle, entity, spec, position_2, velocity, &ignored_3, &esi, &edi);
+	EntitySweepCollisions(ebx, ebp, entity_handle, entity, spec, position_2, velocity, &ignored_3, &esi, &edi);
 	if ((MEM8(esi + 0x88u) & 1u) != 0u && fabs(FLOAT_AT(esi + 0x20u)) == 0.0f && fabs(FLOAT_AT(esi + 0x24u)) == 0.0f && fabs(FLOAT_AT(esi + 0x28u)) == 0.0f)
 	{
 		vector_2 = g_esp + 0x18u;
@@ -18876,7 +18774,7 @@ uint32_t ZenRetrieval_Startup(void)
 {
 	uint32_t clear = 0, eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, name = 0, name_2 = 0, set = 0, type = 0, type_2 = 0;
 
-	GameObjectTypeUseShared();
+	DustEffectTypesUse();
 	name = ZenRetrievalText_VA;
 	eax = vcMultiSubObjectCreateByName(name);
 	clear = 0u;
@@ -18963,7 +18861,7 @@ uint32_t ZenRetrieval_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = ZenRetrievalModel;
 	x86_call(vcObjectRelease_entry, 0x00051562u, 1, handle);
 	ignored = g_eax;
@@ -19131,7 +19029,7 @@ uint32_t Centipede_Startup(void)
 {
 	uint32_t clear = 0, eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, name = 0, name_2 = 0, set = 0, type = 0, type_2 = 0;
 
-	GameObjectTypeUseShared();
+	DustEffectTypesUse();
 	name = VehicleMilCentipedeText_VA;
 	eax = vcMultiSubObjectCreateByName(name);
 	clear = 0u;
@@ -19215,7 +19113,7 @@ uint32_t Centipede_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = CentipedeModel;
 	x86_call(vcObjectRelease_entry, 0x00051AD2u, 1, handle);
 	ignored = g_eax;
@@ -19378,7 +19276,7 @@ uint32_t MilitaryTransport_Startup(void)
 {
 	uint32_t clear = 0, eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, name = 0, name_2 = 0, set = 0, type = 0, type_2 = 0;
 
-	GameObjectTypeUseShared();
+	DustEffectTypesUse();
 	name = VehicleMilTransportText_VA;
 	eax = vcMultiSubObjectCreateByName(name);
 	clear = 0u;
@@ -19465,7 +19363,7 @@ uint32_t MilitaryTransport_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = MilitaryTransportModel;
 	x86_call(vcObjectRelease_entry, 0x00052042u, 1, handle);
 	ignored = g_eax;
@@ -19639,7 +19537,7 @@ uint32_t MechHauler_Startup(void)
 {
 	uint32_t clear = 0, eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, name = 0, name_2 = 0, set = 0, type = 0, type_2 = 0;
 
-	GameObjectTypeUseShared();
+	DustEffectTypesUse();
 	name = VehicleMilMechhaulerText_VA;
 	eax = vcMultiSubObjectCreateByName(name);
 	clear = 0u;
@@ -19723,7 +19621,7 @@ uint32_t MechHauler_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = MechHaulerModel;
 	x86_call(vcObjectRelease_entry, 0x000525B2u, 1, handle);
 	ignored = g_eax;
@@ -19871,9 +19769,9 @@ void MechHauler_Register(uint32_t family)
 	EntitySpec_death_motions(MechHaulerSpec_VA) = MechHaulerDeathRecord_VA;
 }
 
-/* Extracts bits 11-17 of the handle and returns 1 when they are 0x24, 0x21, 0x25 or 0x30, otherwise 0;
-   TargetListBuild uses the result to decide whether to add an object to the target list. */
-uint32_t TargetHandleClassIsTargetable(uint32_t target_handle)
+/* Whether the handle's entity type is one of the four vehicles (MechHauler, MilitaryTransport,
+   Centipede, ZenRetrieval); TargetListBuild lists them although they have no AI. */
+uint32_t HandleIsVehicle(uint32_t target_handle)
 {
 	uint32_t eax = 0;
 
@@ -19887,10 +19785,9 @@ uint32_t TargetHandleClassIsTargetable(uint32_t target_handle)
 	return eax;
 }
 
-/* Takes the state pointer at MEM32(esi+0x278) as the vehicle's current state (esi+0x27C), installs the
-   callbacks at esi+0x8C/0x90, copies MEM32(ebx+0x3C) into esi+0x18C, clears esi+0x94/0x98 and calls
-   EntityInitialize to start it. */
-void VehicleStateEnter(uint32_t entity_handle, uint32_t data, uint32_t entity, uint32_t entry)
+/* Starts a vehicle: its EntitySpec from its constants block, EntityInitialize, its controller and move
+   functions, no aim or fire, and state 0. */
+void VehicleInitialize(uint32_t entity_handle, uint32_t data, uint32_t entity, uint32_t entry)
 {
 	uint32_t eax = 0, ecx = 0, entity_handle_2 = 0, entity_record = 0, start = 0;
 
@@ -19914,9 +19811,8 @@ void VehicleStateEnter(uint32_t entity_handle, uint32_t data, uint32_t entity, u
 	GameObjectEntry_flags(entry) = eax;
 }
 
-/* From the vehicle's type field ((arg>>11)&0x7F, cases 0x21-0x30) it picks a state descriptor through
-   MechHaulerConstantsGet/MilitaryTransportConstantsGet/CentipedeConstantsGet/ZenRetrievalGetParameters
-   and clones it into MEM32(esi+0x194) with vcObjectClone. */
+/* Takes the constants block of the vehicle's type (MechHauler, MilitaryTransport, Centipede or
+   ZenRetrieval) and clones its model. */
 void VehicleStateSetByType(uint32_t entity_handle, uint32_t entity)
 {
 	uint32_t eax = 0, handle = 0;
@@ -19970,9 +19866,9 @@ void VehicleStateSetByType(uint32_t entity_handle, uint32_t entity)
 	Entity_model(entity) = eax;
 }
 
-/* Sets random values into fields +0x54, +0x58, +0x5C, +0x78, +0x80 and the constant 0x4756D800 into
-   +0x7C using vcRandom. */
-void VehicleRandomizeValues(uint32_t entity)
+/* Entry of a destroyed vehicle's tumble: throws it up with a small random sideways push and spins it at
+   random. */
+void VehicleStartTumble(uint32_t entity)
 {
 	uint32_t eax = 0, edx = 0, ignored = 0;
 	uint32_t saved_edx = 0;
@@ -20026,9 +19922,8 @@ void VehicleRandomizeValues(uint32_t entity)
 	Entity_roll_speed(entity) = (float)f0;
 }
 
-/* Clears fields +0x14, +0x18, +0x1C, +0x54, +0x58, +0x5C and calls EffectCreateInstance with the
-   object's +0x194, +8, +0x30. */
-void VehicleCreateEffectAndResetValues(uint32_t entity)
+/* The end of a vehicle's tumble: stops it and its spin and makes an Explosion01BlastEffect where it is. */
+void VehicleTumbleExplode(uint32_t entity)
 {
 	uint32_t box = 0, ignored = 0, ignored_2 = 0, matrix = 0, node = 0, parent = 0, position = 0, scale = 0, type = 0;
 
@@ -20126,7 +20021,7 @@ uint32_t Vehicle_StateMachine(uint32_t ebx, uint32_t entry, uint32_t object, uin
 				}
 				esi = object;
 				entity = esi;
-				VehicleCreateEffectAndResetValues(entity);
+				VehicleTumbleExplode(entity);
 				dying_entity = esi;
 				entity_handle_3 = ebp;
 				EntityBlowUp(entity_handle_3, dying_entity, &ignored, &ignored_2);
@@ -20134,7 +20029,7 @@ uint32_t Vehicle_StateMachine(uint32_t ebx, uint32_t entry, uint32_t object, uin
 				return eax;
 			}
 			entity_2 = object;
-			VehicleRandomizeValues(entity_2);
+			VehicleStartTumble(entity_2);
 			x86_call(vcRandom_entry, 0x00052DC0u, 0);
 			eax = g_eax;
 			ignored_2 = g_ecx;
@@ -20171,7 +20066,7 @@ uint32_t Vehicle_StateMachine(uint32_t ebx, uint32_t entry, uint32_t object, uin
 			if (eax == 0xF005u)
 			{
 				data_3 = data;
-				EntityApplyControlInput(object, data_3, &ignored, &ebp);
+				AIOnSteeringFinished(object, data_3, &ignored, &ebp);
 				eax = 1u;
 				return eax;
 			}
@@ -20216,7 +20111,7 @@ uint32_t Vehicle_StateMachine(uint32_t ebx, uint32_t entry, uint32_t object, uin
 			{
 				transform = data;
 				object_handle = ebp;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -20224,7 +20119,7 @@ uint32_t Vehicle_StateMachine(uint32_t ebx, uint32_t entry, uint32_t object, uin
 			{
 				transform = data;
 				object_handle = ebp;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -20250,7 +20145,7 @@ uint32_t Vehicle_StateMachine(uint32_t ebx, uint32_t entry, uint32_t object, uin
 	entity_2 = object;
 	data_2 = data;
 	entity_handle = ebp;
-	VehicleStateEnter(entity_handle, data_2, entity_2, edi);
+	VehicleInitialize(entity_handle, data_2, entity_2, edi);
 	eax = 1u;
 	return eax;
 }
@@ -20368,8 +20263,8 @@ void ZenHeavyMissileTurretSetEnabled(uint32_t eax, uint32_t ecx, uint32_t data)
 	GameObjectEntry_flags(eax) = ecx_2;
 }
 
-/* Clones ZenHeavyMissileTurretModel with vcObjectClone, stores the clone at offset 0x194, and positions
-   it with LevelTerrainGetObject and ShadowCreateForObject. */
+/* Makes the heavy missile turret's model, a clone of ZenHeavyMissileTurretModel, with a shadow on the
+   terrain. */
 void ZenHeavyMissileTurretCreateModel(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
@@ -20634,10 +20529,8 @@ uint32_t ZenHeavyMissileTurret_Shutdown(void)
 	return eax;
 }
 
-/* Resolves the game object from a handle and its target via ObjectGetTargetHandle, then orients the
-   object's model node toward the target position using ObjectGetBoneWorldTransform, VectorNormalize,
-   Matrix3x3Multiply, ObjectGetBoneTransform and ObjectSetBoneTransform, setting bit 4 of the object's
-   flags when the target is not directly behind and returning early if already within about 5 degrees. */
+/* The heavy missile turret's aim function: turns its launcher a step toward the target until it points
+   within about five degrees, and holds its fire trigger while the launcher bears on it. */
 uint32_t EntityAimModelAtTarget(uint32_t entity)
 {
 	uint32_t a = 0, b = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, node = 0, out = 0, position = 0, vector = 0;
@@ -20768,9 +20661,8 @@ uint32_t EntityAimModelAtTarget(uint32_t entity)
 	return eax;
 }
 
-/* Initializes a Zen heavy missile turret: sets its vtable to ZenHeavyMissileTurretSpec_VA, creates its
-   weapon with WeaponCreate, and sets up its model through ObjectGetBoneTransform and
-   ObjectSetBoneTransform. */
+/* The heavy missile turret's answer to the start message: its ZenHeavyMissileLauncherWeapon, the
+   launcher node set at rest, disabled, in state 0. */
 void ZenHeavyMissileTurretInit(uint32_t data, uint32_t ebx, uint32_t entity, uint32_t entry)
 {
 	uint32_t ammo = 0, data_2 = 0, eax = 0, ebp = 0, entity_handle = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, model = 0, node = 0, node_2 = 0, object_handle = 0, owner = 0, position = 0, shell_node = 0, start = 0, type = 0;
@@ -21109,7 +21001,7 @@ uint32_t ZenHeavyMissileTurret_StateMachine(uint32_t ebp, uint32_t esi, uint32_t
 		{
 			transform = data;
 			object_handle = ebx;
-			GameObjectSetTransform(object_handle, transform);
+			EntitySetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -21117,7 +21009,7 @@ uint32_t ZenHeavyMissileTurret_StateMachine(uint32_t ebp, uint32_t esi, uint32_t
 		{
 			transform = data;
 			object_handle = ebx;
-			GameObjectGetTransform(object_handle, transform);
+			EntityGetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -21231,8 +21123,8 @@ void ZenHeavyMissileTurret_Register(uint32_t family)
 	EntitySpec_death_motions(ZenHeavyMissileTurretSpec_VA) = ZenHeavyMissileTurretDeathRecord_VA;
 }
 
-/* Enables or disables a Zen light missile turret based on the passed state and the ship's field at
-   0x274, writing the flag at +0xE and the bit in +0x10. */
+/* Message 0x3ED to the light missile turret: 1 sends a turret that is off to state 0, anything else
+   sends one that is on to state 1. */
 void ZenLightMissileTurretSetEnabled(uint32_t entry, uint32_t entity, uint32_t data)
 {
 	uint32_t ecx = 0, edx = 0, esi = 0;
@@ -21256,8 +21148,8 @@ void ZenLightMissileTurretSetEnabled(uint32_t entry, uint32_t entity, uint32_t d
 	GameObjectEntry_flags(entry) = ecx;
 }
 
-/* Clones ZenLightMissileTurretModel into the turret's model slot and places it with
-   ShadowCreateForObject. */
+/* Makes the light missile turret's model, a clone of ZenLightMissileTurretModel, with a shadow on the
+   terrain. */
 void ZenLightMissileTurretCreateModel(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
@@ -21503,11 +21395,8 @@ uint32_t ZenLightMissileTurret_Shutdown(void)
 	return eax;
 }
 
-/* Resolves the object and its target (GameObjectFromHandle, ObjectGetTargetHandle) and, unless the dot
-   product of the node's world transform (ObjectGetBoneWorldTransform) with the target's position at
-   +0xB8 exceeds 0.9961f, rotates the node at +0x194 by a fixed matrix (ObjectGetBoneTransform,
-   Matrix3x3Multiply with 0x1ECEC0/0x1ECEE4, ObjectSetBoneTransform), probably turning the node to face
-   the target. */
+/* Turns the light missile turret's launcher a step toward its target until it points at it to within
+   five degrees. */
 uint32_t ObjectAimModelNodeAtTarget(uint32_t entity)
 {
 	uint32_t a = 0, b = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, node = 0, out = 0, position = 0, vector = 0;
@@ -21631,8 +21520,8 @@ uint32_t ObjectAimModelNodeAtTarget(uint32_t entity)
 	return eax;
 }
 
-/* Sets ZenLightMissileTurretSpec_VA, creates the turret's weapon with WeaponCreate, and fills in its
-   model handle, state and vtable fields. */
+/* The light missile turret's answer to the start message: its ZenLightMissileLauncherWeapon, the
+   launcher node set at rest, enabled, in state 0. */
 void ZenLightMissileTurretInit(uint32_t data, uint32_t ebx, uint32_t entity, uint32_t entry)
 {
 	uint32_t ammo = 0, data_2 = 0, eax = 0, ecx = 0, entity_handle = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, model = 0, node = 0, node_2 = 0, object_handle = 0, owner = 0, position = 0, shell_node = 0, start = 0, type = 0;
@@ -21938,7 +21827,7 @@ uint32_t ZenLightMissileTurret_StateMachine(uint32_t ebx, uint32_t entry, uint32
 				{
 					transform = data;
 					object_handle = ecx;
-					GameObjectSetTransform(object_handle, transform);
+					EntitySetTransform(object_handle, transform);
 					eax = ebp;
 					return eax;
 				}
@@ -21946,7 +21835,7 @@ uint32_t ZenLightMissileTurret_StateMachine(uint32_t ebx, uint32_t entry, uint32
 				{
 					transform = data;
 					object_handle = ecx;
-					GameObjectGetTransform(object_handle, transform);
+					EntityGetTransform(object_handle, transform);
 					eax = ebp;
 					return eax;
 				}
@@ -22065,9 +21954,8 @@ void ZenLightMissileTurret_Register(uint32_t family)
 	EntitySpec_death_motions(ZenLightMissileTurretSpec_VA) = ZenLightMissileTurretDeathRecord_VA;
 }
 
-/* Gets the object's target handle with ObjectGetTargetHandle, resolves it with GameObjectFromHandle,
-   intersects the object's transform with the target via EntityComputeLeadPoint, and then sets node
-   positions 0 and 1 with ObjectSetNodePosition from the intersection result. */
+/* The cruiser turret's aim function: turns its two barrels' aim nodes to the point where its target will
+   be (EntityComputeLeadPoint). */
 uint32_t ObjectSetNodePositionsFromRaySphereIntersect(uint32_t entity)
 {
 	uint32_t aim_point = 0, eax = 0, edi = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node = 0, position = 0, shooter_position = 0, shooter_velocity = 0, speed = 0, target = 0;
@@ -22132,9 +22020,9 @@ uint32_t ObjectSetNodePositionsFromRaySphereIntersect(uint32_t entity)
 	return eax;
 }
 
-/* Compares the turret's field at +0x278 with the state at data and sets or clears the node's visible
-   flag (MEM16 at +0xE) and dirty bit (+0x10). */
-void ZenCruiserTurret1UpdateVisibility(uint32_t entry, uint32_t entity, uint32_t data)
+/* Message 0x3ED to the cruiser turret: 1 sends a turret that is off to state 0, anything else sends one
+   that is on to state 1. */
+void ZenCruiserTurret1SetEnabled(uint32_t entry, uint32_t entity, uint32_t data)
 {
 	uint32_t ecx = 0, edx = 0, esi = 0;
 
@@ -22157,9 +22045,8 @@ void ZenCruiserTurret1UpdateVisibility(uint32_t entry, uint32_t entity, uint32_t
 	GameObjectEntry_flags(entry) = ecx;
 }
 
-/* Sets ZenCruiserTurret1Spec_VA, creates the turret's weapon at
-   ZenCruiserTurret1ZenTurretLazerNode01Node with WeaponCreate, and fills in its handle, state and vtable
-   fields. */
+/* The cruiser turret's answer to the start message: its cannon on the model's laser node,
+   TurretReloadUpdate as its update, disabled, in state 0. */
 void ZenCruiserTurret1Init(uint32_t data, uint32_t ebx, uint32_t entity, uint32_t entry)
 {
 	uint32_t ammo = 0, eax = 0, ecx = 0, entity_handle = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, model = 0, node = 0, owner = 0, shell_node = 0, start = 0, type = 0;
@@ -22197,9 +22084,8 @@ void ZenCruiserTurret1Init(uint32_t data, uint32_t ebx, uint32_t entity, uint32_
 	GameObjectEntry_flags(entry) |= 1u;
 }
 
-/* Clones ZenCruiserTurret1Model with vcObjectClone, places it at the entity's position with the given
-   offsets, and passes it to LevelTerrainGetObject and ShadowCreateForObject. */
-void ZenCruiserTurret1AttachModel(uint32_t entity)
+/* Makes the cruiser turret's model, a clone of ZenCruiserTurret1Model, with a shadow on the terrain. */
+void ZenCruiserTurret1CreateModel(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
 	uint32_t stack = 0, stack_20 = 0, saved_eax = 0;
@@ -22343,7 +22229,7 @@ uint32_t ZenCruiserTurret1_StateMachine(uint32_t esi, uint32_t entry, uint32_t o
 					return eax;
 				}
 				entity_2 = object;
-				TurretDisable(entity_2);
+				TurretStopAiming(entity_2);
 				entry = edi;
 				EntityWeaponDestroy(entity_2, entry);
 				eax = 1u;
@@ -22391,7 +22277,7 @@ uint32_t ZenCruiserTurret1_StateMachine(uint32_t esi, uint32_t entry, uint32_t o
 					return eax;
 				}
 				entity_2 = object;
-				TurretDisable(entity_2);
+				TurretStopAiming(entity_2);
 				entry = edi;
 				EntityWeaponDestroy(entity_2, entry);
 				eax = 1u;
@@ -22399,7 +22285,7 @@ uint32_t ZenCruiserTurret1_StateMachine(uint32_t esi, uint32_t entry, uint32_t o
 			}
 			esi_2 = object;
 			ZenCruiserTurret1_enabled(esi_2) = edx;
-			TurretDisable(esi_2);
+			TurretStopAiming(esi_2);
 			priority = 0u;
 			flags = 1u;
 			blend_ms = 0xFAu;
@@ -22416,7 +22302,7 @@ uint32_t ZenCruiserTurret1_StateMachine(uint32_t esi, uint32_t entry, uint32_t o
 			if (eax == 0xFFFAu)
 			{
 				entity_2 = object;
-				TurretDisable(entity_2);
+				TurretStopAiming(entity_2);
 				entry = edi;
 				EntityWeaponDestroy(entity_2, entry);
 				eax = 1u;
@@ -22453,14 +22339,14 @@ uint32_t ZenCruiserTurret1_StateMachine(uint32_t esi, uint32_t entry, uint32_t o
 				if (eax == 0x3EEu)
 				{
 					entity_2 = object;
-					TurretEnable(entity_2);
+					TurretStartAiming(entity_2);
 					eax = 1u;
 					return eax;
 				}
 				if (eax == 0x3EFu)
 				{
 					entity_2 = object;
-					TurretDisable(entity_2);
+					TurretStopAiming(entity_2);
 					eax = 1u;
 					return eax;
 				}
@@ -22495,7 +22381,7 @@ uint32_t ZenCruiserTurret1_StateMachine(uint32_t esi, uint32_t entry, uint32_t o
 		}
 		esi_2 = object;
 		ZenCruiserTurret1_enabled(esi_2) = 1;
-		TurretEnable(esi_2);
+		TurretStartAiming(esi_2);
 		priority = 0u;
 		flags = 1u;
 		blend_ms = 0xFAu;
@@ -22510,7 +22396,7 @@ uint32_t ZenCruiserTurret1_StateMachine(uint32_t esi, uint32_t entry, uint32_t o
 	if (eax == 0xFFFFu)
 	{
 		entity_2 = object;
-		ZenCruiserTurret1AttachModel(entity_2);
+		ZenCruiserTurret1CreateModel(entity_2);
 		eax = 1u;
 		return eax;
 	}
@@ -22547,7 +22433,7 @@ uint32_t ZenCruiserTurret1_StateMachine(uint32_t esi, uint32_t entry, uint32_t o
 			{
 				transform = data;
 				object_handle = ebx;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -22555,7 +22441,7 @@ uint32_t ZenCruiserTurret1_StateMachine(uint32_t esi, uint32_t entry, uint32_t o
 			{
 				transform = data;
 				object_handle = ebx;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -22571,7 +22457,7 @@ uint32_t ZenCruiserTurret1_StateMachine(uint32_t esi, uint32_t entry, uint32_t o
 		data_3 = data;
 		entity = saved_object;
 		entry_2 = edi;
-		ZenCruiserTurret1UpdateVisibility(entry_2, entity, data_3);
+		ZenCruiserTurret1SetEnabled(entry_2, entity, data_3);
 		eax = 1u;
 		return eax;
 	}
@@ -22964,8 +22850,7 @@ void ZenCruiserTurret1_Register(uint32_t family)
 	EntitySpec_death_motions(ZenCruiserTurret1Spec_VA) = ZenCruiserTurret1DeathRecord_VA;
 }
 
-/* Clones the model at 0x1ED78C with vcObjectClone, places it at the entity's position with the given
-   offsets, and passes it to LevelTerrainGetObject and ShadowCreateForObject. */
+/* Clones the VF-1S fighter model for a new AI fighter and puts a shadow under it. */
 void VF1SXFighterCreateModel(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
@@ -22998,8 +22883,8 @@ void VF1SXFighterCreateModel(uint32_t entity)
 	g_esp = g_esp + 0xCu;
 }
 
-/* Destroys the two game objects at +0x27C and the four at +0x26C with GameObjectDestroy, clears them,
-   and calls EntityDestroyed. */
+/* A destroyed fighter (the fighter pod and the two veritech fighters): destroys its four effects and two
+   weapons, EntityDestroyed, and no more updates. */
 void FighterDestroyWeapons(uint32_t entity, uint32_t entry)
 {
 	uint32_t edi = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
@@ -23034,9 +22919,7 @@ void FighterDestroyWeapons(uint32_t entity, uint32_t entry)
 	MEM32(saved_entry + 8u) = 0u;
 }
 
-/* When the mode value read from *(ebx) differs from the one cached at +0x284, sets the behavior pointer
-   at +0x98 (0x55CA0 for mode 0, 0x56DE0 for mode 1, 0 for any other) and fills +0xAC/+0xB4 from the
-   objects behind the handles at +0x27C/+0x280 (GameObjectFromHandle), then caches the mode. */
+/* Chooses what an AI VF-1S fighter fires: 0 gun and missiles, 1 gun only, anything else nothing. */
 void VF1SXFighterSetMode(uint32_t data, uint32_t entity)
 {
 	uint32_t eax = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -23098,7 +22981,7 @@ uint32_t VF1SXFighter_Startup(void)
 	uint32_t clear = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, name = 0, name_2 = 0, set = 0, type = 0, type_2 = 0;
 	uint32_t t1 = 0;
 
-	GameObjectTypeUseShared();
+	DustEffectTypesUse();
 	name = VF1SXFighterVF1SXFighterText_VA;
 	eax = vcMultiSubObjectCreateByName(name);
 	ebx = 0u;
@@ -23308,7 +23191,7 @@ uint32_t VF1SXFighter_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = VF1SXFighterModel;
 	x86_call(vcObjectRelease_entry, 0x00056402u, 1, handle);
 	ignored = g_eax;
@@ -23415,9 +23298,8 @@ uint32_t VF1SXFighter_Shutdown(void)
 	return eax;
 }
 
-/* Sets MEM32(esi) to VF1SXFighterSpec_VA, calls EntityInitialize, creates the gun and missile weapons
-   with WeaponCreate, spawns the left/right exhaust effects with EffectCreateInstance, and sets the
-   fighter's vtable slots and flags. */
+/* Sets up an AI VF-1S fighter: spec, entity, gun and missile launcher, two thrust effects, flying
+   movement, firing and its update. */
 void VF1SXFighterInit(uint32_t data, uint32_t entry, uint32_t entity, uint32_t edi)
 {
 	uint32_t ammo = 0, box = 0, data_2 = 0, eax = 0, ecx = 0, edx = 0, entity_handle = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, model = 0, node = 0, node_2 = 0, object_handle = 0, owner = 0, parent = 0, position = 0, scale = 0, shell_node = 0, start = 0, type = 0;
@@ -23613,7 +23495,7 @@ uint32_t VF1SXFighter_StateMachine(uint32_t ebp, uint32_t esi, uint32_t entry, u
 			if (ecx == 0xF005u)
 			{
 				data_4 = data;
-				EntityApplyControlInput(object, data_4, &ignored, &ebp);
+				AIOnSteeringFinished(object, data_4, &ignored, &ebp);
 				eax = 1u;
 				return eax;
 			}
@@ -23669,7 +23551,7 @@ uint32_t VF1SXFighter_StateMachine(uint32_t ebp, uint32_t esi, uint32_t entry, u
 		{
 			transform = data;
 			object_handle = edi;
-			GameObjectSetTransform(object_handle, transform);
+			EntitySetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -23677,7 +23559,7 @@ uint32_t VF1SXFighter_StateMachine(uint32_t ebp, uint32_t esi, uint32_t entry, u
 		{
 			transform = data;
 			object_handle = edi;
-			GameObjectGetTransform(object_handle, transform);
+			EntityGetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -23782,9 +23664,7 @@ void VF1SXFighter_Register(uint32_t family)
 	EntitySpec_death_motions(VF1SXFighterSpec_VA) = VF1SXFighterDeathRecord_VA;
 }
 
-/* Clones the global vcObject at 0x1EDC2C (vcObjectClone), stores the clone at the fighter's +0x194, and
-   builds its placement from the fighter's +8/+0xC/+0x10 plus the constants 67.5/45/220/12.85 through
-   LevelTerrainGetObject and ShadowCreateForObject. */
+/* Clones the VF-1A fighter model for a new AI fighter and puts a shadow under it. */
 void VF1AXFighterCreateModel(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
@@ -23817,9 +23697,7 @@ void VF1AXFighterCreateModel(uint32_t entity)
 	g_esp = g_esp + 0xCu;
 }
 
-/* Applies the mode at MEM32(ebx) to esi: when it differs from esi+0x284 it stores the new mode and sets
-   the state handler at esi+0x98 (0x55CA0 for mode 0, 0x56DE0 for mode 1, 0 otherwise), caching the
-   objects for handles esi+0x27C/esi+0x280 into esi+0xAC/esi+0xB4 through GameObjectFromHandle. */
+/* Chooses what an AI VF-1A fighter fires: 0 gun and missiles, 1 gun only, anything else nothing. */
 void VF1AXFighterSetMode(uint32_t data, uint32_t entity)
 {
 	uint32_t eax = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -23881,7 +23759,7 @@ uint32_t VF1AXFighter_Startup(void)
 	uint32_t clear = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, name = 0, name_2 = 0, set = 0, type = 0, type_2 = 0;
 	uint32_t t1 = 0;
 
-	GameObjectTypeUseShared();
+	DustEffectTypesUse();
 	name = VF1AXFighterText_VA;
 	eax = vcMultiSubObjectCreateByName(name);
 	ebx = 0u;
@@ -24091,7 +23969,7 @@ uint32_t VF1AXFighter_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = VF1AXFighterModel;
 	x86_call(vcObjectRelease_entry, 0x00057472u, 1, handle);
 	ignored = g_eax;
@@ -24198,9 +24076,8 @@ uint32_t VF1AXFighter_Shutdown(void)
 	return eax;
 }
 
-/* Sets MEM32(esi) to VF1AXFighterSpec_VA, calls EntityInitialize, creates the gun and missile weapons
-   with WeaponCreate, spawns the left/right exhaust effects with EffectCreateInstance, and sets the
-   fighter's vtable slots and flags. */
+/* Sets up an AI VF-1A fighter: spec, entity, gun and missile launcher, two thrust effects, flying
+   movement, firing and its update. */
 void VF1AXFighterInit(uint32_t data, uint32_t entry, uint32_t entity, uint32_t edi)
 {
 	uint32_t ammo = 0, box = 0, data_2 = 0, eax = 0, ecx = 0, edx = 0, entity_handle = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, model = 0, node = 0, node_2 = 0, object_handle = 0, owner = 0, parent = 0, position = 0, scale = 0, shell_node = 0, start = 0, type = 0;
@@ -24396,7 +24273,7 @@ uint32_t VF1AXFighter_StateMachine(uint32_t ebp, uint32_t esi, uint32_t entry, u
 			if (ecx == 0xF005u)
 			{
 				data_4 = data;
-				EntityApplyControlInput(object, data_4, &ignored, &ebp);
+				AIOnSteeringFinished(object, data_4, &ignored, &ebp);
 				eax = 1u;
 				return eax;
 			}
@@ -24452,7 +24329,7 @@ uint32_t VF1AXFighter_StateMachine(uint32_t ebp, uint32_t esi, uint32_t entry, u
 		{
 			transform = data;
 			object_handle = edi;
-			GameObjectSetTransform(object_handle, transform);
+			EntitySetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -24460,7 +24337,7 @@ uint32_t VF1AXFighter_StateMachine(uint32_t ebp, uint32_t esi, uint32_t entry, u
 		{
 			transform = data;
 			object_handle = edi;
-			GameObjectGetTransform(object_handle, transform);
+			EntityGetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -24878,7 +24755,7 @@ void FPAMissile_Register(uint32_t family)
 	EntitySpec_walks(FPAMissileSpec_VA) = MissileHullConstants_walks_VA(FPAMissileHull_VA);
 }
 
-/* Returns the PlayerRDFHeavyMissileMissileSpec_VA spec pointer. */
+/* Hands back the spec of a player's heavy RDF missile. */
 uint32_t PlayerRDFHeavyMissileSpecGet(void)
 {
 	uint32_t eax = 0;
@@ -25035,7 +24912,7 @@ void PlayerRDFHeavyMissile_Register(uint32_t family)
 	EntitySpec_walks(PlayerRDFHeavyMissileSpec_VA) = PlayerRDFHeavyMissileWalks_VA;
 }
 
-/* Returns the PlayerRDFLightMissileMissileSpec_VA spec pointer. */
+/* Hands back the spec of a player's light RDF missile. */
 uint32_t PlayerRDFLightMissileSpecGet(void)
 {
 	uint32_t eax = 0;
@@ -25824,9 +25701,8 @@ void RDFLightMissile_Register(uint32_t family)
 	EntitySpec_walks(RDFLightMissileSpec_VA) = RDFLightMissileWalks_VA;
 }
 
-/* For each of the eax entries at ebx+0x2D8 (stride 0x3C) whose flag at -0x18 is set, copies ebx's
-   position (0x8, 0xC, 0x10) into the entry and creates each of MEM32(ebx+0x2B0) sub-objects with
-   SceneObjectSetTransform. */
+/* Keeps the scene objects of each warhead still flying at the missile's place and facing, before it
+   lights. */
 uint32_t MissileMoveWarheadParts(uint32_t count, uint32_t missile)
 {
 	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, matrix = 0, position = 0;
@@ -25872,9 +25748,8 @@ uint32_t MissileMoveWarheadParts(uint32_t count, uint32_t missile)
 	return count;
 }
 
-/* Resolves the handle at eax+0x18C with GameObjectFromHandle (or GameObjectLastObject), and if that
-   object is null calls GameObjectDestroy on the missile handle missile_handle, otherwise sets esi+0xE to
-   1 and ors 1 into esi+0x10. */
+/* The end of a missile's launch delay: destroyed if its owner (controller) is gone, else state 1,
+   leaving the tube. */
 void MissileResolveOwnerOrDestroy(uint32_t missile, uint32_t entry, uint32_t missile_handle)
 {
 	uint32_t eax = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
@@ -25901,10 +25776,9 @@ void MissileResolveOwnerOrDestroy(uint32_t missile, uint32_t entry, uint32_t mis
 	GameObjectEntry_flags(entry) = ecx;
 }
 
-/* Initializes the missile from its launcher: resolves handles with GameObjectFromHandle, copies 8 dwords
-   with x86_rep_movs32, rolls vcRandomUnit and vcRandomSpread for spread/spin fields, calls
-   vcVolumeObjectSetHitBounds, vcSceneObjectSetCollisionGroups, vcSceneObjectGet and
-   vcSceneObjectChangeFlags on the scene object at ebx+0x194, and stores the result of RandomSpreadRange. */
+/* A missile's answer to the start message: takes its MissileSpec, side, target, warheads and
+   MissileLaunch, its hit bounds and collision groups by side and a drift time, not yet hittable; state 0
+   for its launch delay, or 1 without one. Destroyed without launch data. */
 void MissileBeginFlight(uint32_t missile, uint32_t entry, uint32_t missile_handle, uint32_t data)
 {
 	uint32_t bounds = 0, center = 0, clear = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, groups = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0, spread = 0;
@@ -26089,8 +25963,7 @@ void MissileBeginFlight(uint32_t missile, uint32_t entry, uint32_t missile_handl
 	g_esp = g_esp + 0x18u;
 }
 
-/* Releases the scene object at ebx+0x194 with vcObjectRelease and then, for each of four 0x3C-strided
-   groups, releases every one of the ebx+0x2B0 object pointers at ebx+0x2B4 with vcObjectRelease. */
+/* Releases the missile's model and the scene objects of its four warheads. */
 void MissileReleaseSceneObjects(uint32_t missile)
 {
 	uint32_t ebp = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
@@ -26129,9 +26002,8 @@ void MissileReleaseSceneObjects(uint32_t missile)
 	} while (t1 != 1u);
 }
 
-/* Returns 1 when size bytes fit between the cursor MEM32(0x1EEDB0) and the limit MEM32(0x1EEDB4), else
-   0. */
-uint32_t MemoryPoolCheckAvailable(uint32_t size)
+/* Tells whether that many more missiles in flight would still fit under MissileLimit. */
+uint32_t MissileBudgetHasRoom(uint32_t size)
 {
 	uint32_t carry = 0;
 	uint32_t eax = 0;
@@ -26142,9 +26014,8 @@ uint32_t MemoryPoolCheckAvailable(uint32_t size)
 	return eax;
 }
 
-/* Advances the cursor MEM32(0x1EEDB0) by size only when the result does not pass the limit
-   MEM32(0x1EEDB4). */
-void MemoryPoolReserve(uint32_t size)
+/* Counts that many missiles as in flight if they fit under MissileLimit, and tells whether they did. */
+void MissileBudgetTake(uint32_t size)
 {
 	uint32_t eax = 0;
 
@@ -26156,16 +26027,15 @@ void MemoryPoolReserve(uint32_t size)
 	}
 }
 
-/* Adds size to the cursor MEM32(0x1EEDB0) without checking the limit. */
-void MemoryPoolAdvance(uint32_t size)
+/* Counts that many missiles as in flight even past MissileLimit, as a player's are. */
+void MissileBudgetAdd(uint32_t size)
 {
 	MissilesAlive = MissilesAlive + size;
 }
 
-/* Scans the four slots at entity+0x1DC, clearing those whose object (via GameObjectFromHandle) is
-   missing, whose MEM32(+0x270) is not entity_handle, or whose MEM32(+0x2A0) sub-objects at +0x2C0 are
-   not all set, and returns the index of the remaining slot with the smallest value at +0x10, or
-   0xFFFFFFFF when none remains. */
+/* Hands back which of the entity's four incoming_missiles slots was filled longest ago (incoming_since),
+   or -1; it empties on the way the slots whose missile is gone, steers at another target or has no
+   warhead still flying. */
 uint32_t EntityOldestIncomingMissileSlot(uint32_t entity_handle, uint32_t entity)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -26260,8 +26130,8 @@ uint32_t EntityOldestIncomingMissileSlot(uint32_t entity_handle, uint32_t entity
 	return eax;
 }
 
-/* Returns early if missile_handle is already in one of the four slots at ebp+0x1DC, otherwise stores
-   missile_handle in the first empty/invalid slot and stamps MEM32(ebp+edi*4+0x1EC) with MEM32(0x1E5788). */
+/* Enters the missile among the entity's incoming_missiles, once, in a slot that is empty or whose
+   missile is spent, and notes when (incoming_since). */
 void EntityAddIncomingMissile(uint32_t entity_handle, uint32_t entity, uint32_t missile_handle)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -26332,13 +26202,10 @@ void EntityAddIncomingMissile(uint32_t entity_handle, uint32_t entity, uint32_t 
 	MEM32(ebp + edi * 4u + 0x1ECu) = TimedEventsTime;
 }
 
-/* The missile's steering: looks through the Entity family for the nearest entity in front of the missile
-   (the way to it points the way the missile does) and within MissileSeekRange whose +0x288 is not the
-   missile's side (+0x2AC) and, when there is one, makes it the missile's target (+0x270, leaving the old
-   target's incoming list). With no target it returns the force that pushes it straight on
-   (MissileSpec.thrust); with one, the force that takes its velocity toward the target at
-   MissileSpec.speed (times its mass), no more than MissileSpec.thrust, with a sideways swerve added when
-   it points too far off the target. Stores the distance to the target at +0x278. */
+/* A missile's seeker and steering: the nearest flare of another side in front of it within
+   MissileSeekRange takes its target away. Hands back the force that drives it straight on with no
+   target, or the one that turns its velocity toward the target, swerving when it points too far off, and
+   notes target_distance. */
 void MissileComputeSteering(uint32_t missile, uint32_t missile_handle, uint32_t arg1, uint32_t steering, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p_edi)
 {
 	uint32_t ebx = *p_ebx;
@@ -26410,7 +26277,7 @@ void MissileComputeSteering(uint32_t missile, uint32_t missile_handle, uint32_t 
 				g_esp = g_esp - 4u;
 				MEM32(g_esp) = edi_2;
 				object_handle = MEM32(g_esp);
-				eax = ObjectGetForwardObject(object_handle);
+				eax = FlareGetSide(object_handle);
 				ecx = MEM32(ebp_2 + 0x14u);
 				g_esp = g_esp + 4u;
 				if (ecx != 0u && eax != (uint32_t)Missile_side(missile))
@@ -26724,9 +26591,8 @@ void MissileComputeSteering(uint32_t missile, uint32_t missile_handle, uint32_t 
 	*p_edi = edi_2;
 }
 
-/* A missile's movement while it drifts out of its tube, before it lights: its gravity (LevelGravityGet)
-   over its mass is added to its velocity, its velocity times 0.033 to its position, and its scene object
-   and +0x28C are set to the new place. */
+/* A missile's movement while it drifts out of its tube, before it lights: gravity over its mass is added
+   to its velocity and the velocity to its position, and its model and step_position follow. */
 void MissileIntegrateDrift(uint32_t missile)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, handle = 0, matrix = 0, position = 0;
@@ -26784,12 +26650,8 @@ void MissileIntegrateDrift(uint32_t missile)
 	g_esp = g_esp + 0xCu;
 }
 
-/* Adds thrust's direction scaled by 0.033f divided by the float at the config pointer in esi+0x274 to
-   the position at esi+0x14, clamps the length with Vector3NormalizeReturnLength against the config's max
-   length, copies esi+0x290/esi+0x294 into esi+0xC/esi+0x10, normalizes the vector from esi+0x28C minus
-   esi+0x8 with VectorNormalize, builds a basis with OrthonormalBasisBuildFromDirection and calls
-   SceneObjectSetTransform with esi+0x194, storing the result in esi+0xB8 (probably a projectile or trail
-   update). */
+/* Moves a missile one step: adds the thrust over its mass to its velocity, holds the speed to its
+   MissileSpec's, advances step_position and turns the model along the way it moved. */
 void MissileAdvance(uint32_t missile, uint32_t thrust, uint32_t direction)
 {
 	uint32_t direction_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, matrix_2 = 0, position = 0, result = 0, vector = 0, vector_2 = 0;
@@ -27363,7 +27225,7 @@ uint32_t MissileUpdateWarheads(uint32_t eax, uint32_t ebx, uint32_t ebp, uint32_
 						source_handle = MEM32(g_esp + 4u);
 						position_2 = MEM32(g_esp + 8u);
 						radius = MEM32(g_esp + 0xCu);
-						EntityApplyRadiusEffect(sender, source_handle, position_2, radius);
+						AIAlertNearPoint(sender, source_handle, position_2, radius);
 						eax_2 = MissilesAlive;
 						g_esp = g_esp + 0x10u;
 						if (eax_2 <= 1u)
@@ -27442,8 +27304,8 @@ uint32_t MissileUpdateWarheads(uint32_t eax, uint32_t ebx, uint32_t ebp, uint32_
 	return eax_2;
 }
 
-/* Integrates the entity's motion with MissileIntegrateDrift using the value read from entry, then
-   creates the entity's scene objects with MissileMoveWarheadParts(4, object). */
+/* A drifting missile's update: MissileIntegrateDrift, and its warheads' pieces moved with it
+   (MissileMoveWarheadParts). */
 uint32_t MissileDriftUpdate(uint32_t object)
 {
 	uint32_t eax = 0, esi = 0, missile = 0;
@@ -27456,11 +27318,9 @@ uint32_t MissileDriftUpdate(uint32_t object)
 	return eax;
 }
 
-/* Resolves the handle at +0x270 with GameObjectFromHandle; if no object results it builds a scaled
-   vector from the object's fields at +0x38/+0x44/+0x50 and the parameter block at +0x274, otherwise,
-   while the counter at +0x29C is below the passed limit, it steers toward the forward object with
-   MissileComputeSteering and advances that counter by the period in the block at +0x274, then runs
-   MissileAdvance and MissileUpdateWarheads. */
+/* A flying missile's update: with a target it steers every steer_interval (MissileComputeSteering) and
+   without one thrusts straight on, then moves it (MissileAdvance) and its warheads
+   (MissileUpdateWarheads). */
 uint32_t MissileFlightUpdate(uint32_t ebx, uint32_t entry, uint32_t object, uint32_t time)
 {
 	uint32_t arg0 = 0, arg1 = 0, count = 0, direction = 0, eax = 0, ebp = 0, ebx_2 = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, missile_handle = 0, steering = 0, thrust = 0;
@@ -27535,9 +27395,8 @@ uint32_t MissileFlightUpdate(uint32_t ebx, uint32_t entry, uint32_t object, uint
 	return eax;
 }
 
-/* Resolves the object's handle at +0x270, calls EntityAddIncomingMissile with the target, and creates
-   the 0x19 and 0x39 effect instances with random spread before setting the object's lifetime and state
-   flags. */
+/* Lights a missile: enters it among its target's incoming missiles, gives each warhead its contrail and
+   a puff of smoke, plays the launch sound, sets when it first steers and goes to state 2, flying. */
 void MissileIgnite(uint32_t missile, uint32_t entry, uint32_t missile_handle, uint32_t time)
 {
 	uint32_t box = 0, clear = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, matrix = 0, missile_handle_2 = 0, node = 0, parent = 0, position = 0, position_2 = 0, scale = 0, set = 0, sound_handle = 0, type = 0;
@@ -27982,11 +27841,8 @@ void MissileLeaveTube(uint32_t missile, uint32_t entry, uint32_t missile_handle,
 	g_esp = g_esp + 0x4Cu;
 }
 
-/* Picks a model through the eight sub_00058xxx constructors selected by the variant field (eax >> 11 &
-   0x7F) - 0x46, creates the missile's scene object with vcObjectCreate (type 0x1A), sets its bounds with
-   vcVolumeObjectSetHitBounds, flags 6 and the user handle with
-   vcSceneObjectSetFlags/vcSceneObjectSetUser, and clones the model's child objects into the missile's
-   four part groups at +0x2B4. */
+/* Takes the MissileSpec of the missile's type, makes its scene object with its hit bounds and clones the
+   model's parts for its four warheads. */
 void Missile_CreateSceneObject(uint32_t missile_handle, uint32_t missile)
 {
 	uint32_t bounds = 0, clear = 0, eax = 0, ebp = 0, ebx = 0, esi = 0, flags = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0, type = 0, user = 0;
@@ -28099,10 +27955,8 @@ void Missile_CreateSceneObject(uint32_t missile_handle, uint32_t missile)
 	g_esp = g_esp + 0x18u;
 }
 
-/* For each of the four live part slots spawns an effect at the missile's position with
-   EffectCreateInstance (type 0, size taken from the magnitude of the vector at +0x14), and when the
-   target handle matches Players(0) calls StatsAccumulateValue(4,0,1), then destroys the missile with
-   GameObjectDestroy; probably the explosion on reaching a target. */
+/* A missile that hit or was hit: an Explosion01BlastEffect at each warhead still flying, sized by its
+   speed, one more on statistic 4 when player one's unit is what set it off, and the missile destroyed. */
 void Missile_ExplodeOnTarget(uint32_t missile, uint32_t missile_handle, uint32_t data)
 {
 	uint32_t box = 0, count = 0, eax = 0, ebp = 0, ebx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, node = 0, parent = 0, position = 0, scale = 0, stat_index = 0, sum = 0, type = 0;
@@ -28164,9 +28018,7 @@ void Missile_ExplodeOnTarget(uint32_t missile, uint32_t missile_handle, uint32_t
 	GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
 }
 
-/* For each of the four live part slots spawns an effect at the missile's position with
-   EffectCreateInstance (type 6, size taken from the magnitude of the vector at +0x14), then destroys the
-   missile with GameObjectDestroy, with no target/player check; probably the explosion at end of flight. */
+/* A missile whose life ran out: a puff of smoke at each warhead still flying, and the missile destroyed. */
 void MissileExpire(uint32_t missile, uint32_t missile_handle)
 {
 	uint32_t box = 0, ebp = 0, ebx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, node = 0, parent = 0, position = 0, scale = 0, type = 0;
@@ -28202,10 +28054,9 @@ void MissileExpire(uint32_t missile, uint32_t missile_handle)
 	GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
 }
 
-/* Removes the given scene-object handle from the missile's four-slot handle list at +0x1DC/+0x1EC,
-   clears flag 4 on every cloned part with vcSceneObjectChangeFlags, destroys each of the four part
-   groups with GameObjectDestroy, decrements the count at 0x1EEDB0, and clears flag 0x10 on the scene
-   object at +0x194. */
+/* A destroyed missile: taken off its target's incoming_missiles, each warhead still flying is hidden,
+   loses its contrail and is counted out of MissilesAlive, and the missile can no longer be hit or
+   updated. */
 void Missile_DestroySceneObject(uint32_t missile_handle, uint32_t entry, uint32_t missile)
 {
 	uint32_t clear = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0;
@@ -28434,8 +28285,8 @@ uint32_t Missile_StateMachine(uint32_t entry, uint32_t object, uint32_t state, u
 	return eax;
 }
 
-/* Sets the missile globals at 0x1EEDB4/0x1EEDB8/0x1EEDBC to 0x82/0x78/0xFA and clears the count at
-   0x1EEDB0. */
+/* Sets the most warheads that may fly (MissileLimit, 130) and the two settings nothing reads, and starts
+   MissilesAlive at 0. */
 void Missile_InitSettings(void)
 {
 	MissileSettingsUnread(1) = 0xFAu;
@@ -28512,7 +28363,7 @@ void VF1SM_Register(uint32_t family)
 	GameObjectType_flags(VF1SMType_VA) = 1u;
 	veritech_model = VF1SMVeritechModel_VA;
 	GameObjectFamily_types(eax)[63] = VF1SMType_VA;
-	VeritechConstantsInit(veritech_model);
+	VF1SModelInitSpecs(veritech_model);
 	EntitySpec_hit_points(VeritechModel_battloid_spec_VA(VF1SMVeritechModel_VA)) = VF1SMVeritechHitPoints_VA;
 	EntitySpec_hit_points(VeritechModel_battloid_no_terrain_spec_VA(VF1SMVeritechModel_VA)) = VF1SMVeritechHitPoints_VA;
 	EntitySpec_hit_points(VeritechModel_guardian_spec_VA(VF1SMVeritechModel_VA)) = VF1SMVeritechHitPoints_VA;
@@ -28588,7 +28439,7 @@ void VF1JM_Register(uint32_t family)
 	GameObjectType_flags(VF1JMType_VA) = 1u;
 	veritech_model = VF1JMVeritechModel_VA;
 	GameObjectFamily_types(eax)[62] = VF1JMType_VA;
-	VeritechFormConstantsInit(veritech_model);
+	VF1JModelInitSpecs(veritech_model);
 	EntitySpec_hit_points(VeritechModel_battloid_spec_VA(VF1JMVeritechModel_VA)) = VF1JMVeritechHitPoints_VA;
 	EntitySpec_hit_points(VeritechModel_battloid_no_terrain_spec_VA(VF1JMVeritechModel_VA)) = VF1JMVeritechHitPoints_VA;
 	EntitySpec_hit_points(VeritechModel_guardian_spec_VA(VF1JMVeritechModel_VA)) = VF1JMVeritechHitPoints_VA;
@@ -28664,7 +28515,7 @@ void VF1BM_Register(uint32_t family)
 	GameObjectType_flags(VF1BMType_VA) = 1u;
 	veritech_model = VF1BMVeritechModel_VA;
 	GameObjectFamily_types(eax)[61] = VF1BMType_VA;
-	VF1BXVeritechModesInit(veritech_model);
+	VF1BModelInitSpecs(veritech_model);
 	EntitySpec_hit_points(VeritechModel_battloid_spec_VA(VF1BMVeritechModel_VA)) = VF1BMVeritechHitPoints_VA;
 	EntitySpec_hit_points(VeritechModel_battloid_no_terrain_spec_VA(VF1BMVeritechModel_VA)) = VF1BMVeritechHitPoints_VA;
 	EntitySpec_hit_points(VeritechModel_guardian_spec_VA(VF1BMVeritechModel_VA)) = VF1BMVeritechHitPoints_VA;
@@ -28740,7 +28591,7 @@ void VF1AM_Register(uint32_t family)
 	GameObjectType_flags(VF1AMType_VA) = 1u;
 	veritech_model = VF1AMVeritechModel_VA;
 	GameObjectFamily_types(eax)[60] = VF1AMType_VA;
-	VF1AXVeritechSetModeConstants(veritech_model);
+	VF1AModelInitSpecs(veritech_model);
 	EntitySpec_hit_points(VeritechModel_battloid_spec_VA(VF1AMVeritechModel_VA)) = VF1AMVeritechHitPoints_VA;
 	EntitySpec_hit_points(VeritechModel_battloid_no_terrain_spec_VA(VF1AMVeritechModel_VA)) = VF1AMVeritechHitPoints_VA;
 	EntitySpec_hit_points(VeritechModel_guardian_spec_VA(VF1AMVeritechModel_VA)) = VF1AMVeritechHitPoints_VA;
@@ -28816,7 +28667,7 @@ void VF1DM_Register(uint32_t family)
 	GameObjectType_flags(VF1DMType_VA) = 1u;
 	veritech_model = VF1DMVeritechModel_VA;
 	GameObjectFamily_types(eax)[59] = VF1DMType_VA;
-	VF1DXVeritechModesInitialize(veritech_model);
+	VF1DModelInitSpecs(veritech_model);
 	EntitySpec_hit_points(VeritechModel_battloid_spec_VA(VF1DMVeritechModel_VA)) = VF1DMVeritechHitPoints_VA;
 	EntitySpec_hit_points(VeritechModel_battloid_no_terrain_spec_VA(VF1DMVeritechModel_VA)) = VF1DMVeritechHitPoints_VA;
 	EntitySpec_hit_points(VeritechModel_guardian_spec_VA(VF1DMVeritechModel_VA)) = VF1DMVeritechHitPoints_VA;
@@ -28904,11 +28755,10 @@ void VF1AXIzzy_Register(uint32_t family)
 	GameObjectType_flags(VF1AXIzzyType_VA) = 1u;
 	GameObjectFamily_types(family)[58] = VF1AXIzzyType_VA;
 	veritech_model = VF1AXIzzyVeritechModel_VA;
-	VF1AXVeritechSetModeConstants(veritech_model);
+	VF1AModelInitSpecs(veritech_model);
 }
 
-/* returns 0x1F7C28, the constants block that VeritechConstantsInit fills during veritech family
-   registration and that VeritechCreateModel stores as a prototype's +0x268 pointer. */
+/* Hands back the VeritechModel of Roy's VF-1S, which VeritechCreateModel gives a VF1SXRoy. */
 uint32_t VF1SXRoyConstantsGet(void)
 {
 	uint32_t eax = 0;
@@ -28968,11 +28818,10 @@ void VF1SXRoy_Register(uint32_t family)
 	GameObjectType_flags(VF1SXRoyType_VA) = 1u;
 	GameObjectFamily_types(family)[57] = VF1SXRoyType_VA;
 	veritech_model = VF1SXRoyVeritechModel_VA;
-	VeritechConstantsInit(veritech_model);
+	VF1SModelInitSpecs(veritech_model);
 }
 
-/* returns 0x1F93D8, the constants block that VeritechConstantsInit fills for the family whose instances
-   are created by VF1SXRick_Startup and call VeritechModelLoad. */
+/* Hands back the VeritechModel of Rick's VF-1S, which VeritechCreateModel gives a VF1SXRick. */
 uint32_t VF1SXRickConstantsGet(void)
 {
 	uint32_t eax = 0;
@@ -29032,7 +28881,7 @@ void VF1SXRick_Register(uint32_t family)
 	GameObjectType_flags(VF1SXRickType_VA) = 1u;
 	GameObjectFamily_types(family)[56] = VF1SXRickType_VA;
 	veritech_model = VF1SXRickVeritechModel_VA;
-	VeritechConstantsInit(veritech_model);
+	VF1SModelInitSpecs(veritech_model);
 }
 
 /* Returns the address 0x1FAB88 of the block that VF1SX's registering function fills with its model and
@@ -29080,13 +28929,9 @@ uint32_t VF1SX_Shutdown(void)
 	return eax;
 }
 
-/* Fills the Veritech setup structure at arg0 with per-mode tables, storing VeritechConstants_radius_VA,
-   VeritechConstants_thrust_VA, VeritechConstants_brake_VA, VeritechConstants_speed_forward_VA,
-   VeritechConstants_boost_VA, VeritechConstants_camera_lag_VA, VeritechConstants_explode_chance_VA,
-   VeritechConstants_death_wait_VA and VeritechConstants_fade_time_VA of the
-   VF1SXVeritechBattloid/Guardian/Fighter constants and their NoTerrain, SumoPack and SuperVeritechPack
-   variants, setting VF1SXVeritechHitPoints_VA and the count 5 at offset 0xF90. */
-void VeritechConstantsInit(uint32_t veritech_model)
+/* Fills the EntitySpecs of a VF-1S type's VeritechModel, one for each mode and pack, pointing their
+   words at the VF1SX constants of that mode; the four VF-1S types call it as they register. */
+void VF1SModelInitSpecs(uint32_t veritech_model)
 {
 	uint32_t ebx = 0, edx = 0, esi = 0;
 
@@ -29760,10 +29605,9 @@ void VeritechConstantsInit(uint32_t veritech_model)
 	VeritechModel_has_weapons(edx) = 0u;
 }
 
-/* Fills the six texture handles at arg0 for the skin arg1 (0 Trainer, 1 Generic, 2 Jack01, 3 Izzy, 4
-   Rick, 5 Max, 6 Mirya, 7 Patriot, 8 Jack02, 9 Wolf01, 10 Roy) of the VF-1S: its map1, eye, map2, head,
-   eye again and cockpit glass, each a vcObjectGet of a texture by name; SkinTextApplyToObject swaps them
-   into the model's materials. */
+/* Gets the six textures of a VF-1S skin (0 Trainer, 1 Generic, 2 Jack01, 3 Izzy, 4 Rick, 5 Max, 6 Mirya,
+   7 Patriot, 8 Jack02, 9 Wolf01, 10 Roy): map1, eye, map2, head, eye again and cockpit glass, for
+   SkinTextApplyToObject to swap into the model's materials. */
 void VF1SSkinTexturesGet(uint32_t textures, uint32_t skin)
 {
 	uint32_t eax = 0, esi = 0, name = 0, type = 0;
@@ -30092,7 +29936,7 @@ void VF1SX_Register(uint32_t family)
 	GameObjectType_flags(VF1SXType_VA) = 1u;
 	GameObjectFamily_types(family)[29] = VF1SXType_VA;
 	veritech_model = VF1SXVeritechModel_VA;
-	VeritechConstantsInit(veritech_model);
+	VF1SModelInitSpecs(veritech_model);
 }
 
 /* Returns the address 0x1FC338 of the block that VF1JX's registering function fills with its model and
@@ -30140,11 +29984,8 @@ uint32_t VF1JX_Shutdown(void)
 	return eax;
 }
 
-/* Fills the Veritech form constant tables (VF1JXVeritechBattloid/Guardian/Fighter, SumoPack,
-   SuperVeritechPack and NoTerrain variants) from the VF1JXVeritech*Constants_VA structs via
-   VeritechConstants_radius/thrust/brake/thrust_sideways/brake_sideways/thrust_vertical/brake_vertical/boost/boost_force/speed_forward/speed_backward/speed_sideways/speed_vertical/camera_lag/explode_chance/death_wait/fade_time_VA,
-   and sets each table's hit points to VF1JXVeritechHitPoints_VA. */
-void VeritechFormConstantsInit(uint32_t veritech_model)
+/* The same for the VF-1J types' VeritechModel, with the VF1JX constants. */
+void VF1JModelInitSpecs(uint32_t veritech_model)
 {
 	uint32_t ebx = 0, edx = 0, esi = 0;
 
@@ -30818,7 +30659,7 @@ void VeritechFormConstantsInit(uint32_t veritech_model)
 	VeritechModel_has_weapons(edx) = 0u;
 }
 
-/* The same for the VF-1J: the textures of the skin arg1, six handles at arg0 (SkinTextApplyToObject). */
+/* Gets the six textures of a VF-1J skin, as VF1SSkinTexturesGet does for the VF-1S. */
 void VF1JSkinTexturesGet(uint32_t textures, uint32_t skin)
 {
 	uint32_t eax = 0, esi = 0, name = 0, type = 0;
@@ -31146,7 +30987,7 @@ void VF1JX_Register(uint32_t family)
 	GameObjectType_flags(VF1JXType_VA) = 1u;
 	GameObjectFamily_types(family)[28] = VF1JXType_VA;
 	veritech_model = VF1JXVeritechModel_VA;
-	VeritechFormConstantsInit(veritech_model);
+	VF1JModelInitSpecs(veritech_model);
 }
 
 /* Returns the address 0x1FDAE8 of the block that VF1BX's registering function fills with its model and
@@ -31194,12 +31035,8 @@ uint32_t VF1BX_Shutdown(void)
 	return eax;
 }
 
-/* Fills the VF1BX Veritech modes table at arg0 with radius, thrust, brake, boost, speed and camera_lag
-   constants from VF1BXVeritechBattloid, BattloidNoTerrain, Guardian, Fighter, BattloidSumoPack,
-   BattloidNoTerrainSumoPack, BattloidSuperVeritechPack, BattloidNoTerrainSuperVeritechPack,
-   GuardianSuperVeritechPack and FighterSuperVeritechPack constants, sets VF1BXVeritechHitPoints on each
-   and stores the mode count 5 and default 4. */
-void VF1BXVeritechModesInit(uint32_t veritech_model)
+/* The same for the VF-1B types' VeritechModel, with the VF1BX constants. */
+void VF1BModelInitSpecs(uint32_t veritech_model)
 {
 	uint32_t ebx = 0, edx = 0, esi = 0;
 
@@ -31873,9 +31710,8 @@ void VF1BXVeritechModesInit(uint32_t veritech_model)
 	VeritechModel_has_weapons(edx) = 0u;
 }
 
-/* Gets the six textures of the skin arg1 of the VF-1B into the handles at arg0 (vcObjectGet; its head
-   textures are named "vf-1r_..."), as VF1SSkinTexturesGet does for the VF-1S; SkinTextApplyToObject
-   swaps them into the model's materials. */
+/* Gets the six textures of a VF-1B skin, as VF1SSkinTexturesGet does for the VF-1S; its head textures
+   are the ones named for the VF-1R. */
 void VF1BSkinTexturesGet(uint32_t textures, uint32_t skin)
 {
 	uint32_t eax = 0, esi = 0, name = 0, type = 0;
@@ -32203,7 +32039,7 @@ void VF1BX_Register(uint32_t family)
 	GameObjectType_flags(VF1BXType_VA) = 1u;
 	GameObjectFamily_types(family)[27] = VF1BXType_VA;
 	veritech_model = VF1BXVeritechModel_VA;
-	VF1BXVeritechModesInit(veritech_model);
+	VF1BModelInitSpecs(veritech_model);
 }
 
 /* Returns the address 0x1FF298 of the block that VF1AX's registering function fills with its model and
@@ -32251,14 +32087,8 @@ uint32_t VF1AX_Shutdown(void)
 	return eax;
 }
 
-/* Fills the VF1AX veritech's per-mode blocks (Battloid, BattloidNoTerrain, Guardian, Fighter,
-   BattloidSumoPack, BattloidNoTerrainSumoPack, BattloidSuperVeritechPack,
-   BattloidNoTerrainSuperVeritechPack, GuardianSuperVeritechPack, FighterSuperVeritechPack) with pointers
-   to the VF1AXVeritech*Constants_VA tables via VeritechConstants_radius_VA, thrust_VA, brake_VA,
-   speed_forward_VA, camera_lag_VA, explode_chance_VA, death_wait_VA and fade_time_VA, sets
-   VF1AXVeritechHitPoints_VA and marks each mode active, called by VF1AM_Register, VF1AXIzzy_Register and
-   VF1AX_Register. */
-void VF1AXVeritechSetModeConstants(uint32_t veritech_model)
+/* The same for the VF-1A types' VeritechModel, with the VF1AX constants. */
+void VF1AModelInitSpecs(uint32_t veritech_model)
 {
 	uint32_t ebx = 0, edx = 0, esi = 0;
 
@@ -32932,9 +32762,8 @@ void VF1AXVeritechSetModeConstants(uint32_t veritech_model)
 	VeritechModel_has_weapons(edx) = 0u;
 }
 
-/* Gets the six textures of the skin arg1 of the VF-1A (the AX, Izzy's and the AM) into the handles at
-   arg0 (vcObjectGet), as VF1SSkinTexturesGet does for the VF-1S; SkinTextApplyToObject swaps them into
-   the model's materials. */
+/* Gets the six textures of a skin of the VF-1A (the AX, Izzy's and the AM), as VF1SSkinTexturesGet does
+   for the VF-1S. */
 void VF1ASkinTexturesGet(uint32_t textures, uint32_t skin)
 {
 	uint32_t eax = 0, esi = 0, name = 0, type = 0;
@@ -33263,7 +33092,7 @@ void VF1AX_Register(uint32_t family)
 	GameObjectType_flags(VF1AXType_VA) = 1u;
 	GameObjectFamily_types(family)[26] = VF1AXType_VA;
 	veritech_model = VF1AXVeritechModel_VA;
-	VF1AXVeritechSetModeConstants(veritech_model);
+	VF1AModelInitSpecs(veritech_model);
 }
 
 /* Returns the address 0x200A48 of the block that VF1DX's registering function fills with its model and
@@ -33311,13 +33140,8 @@ uint32_t VF1DX_Shutdown(void)
 	return eax;
 }
 
-/* Fills the VF1DX veritech mode table by setting each mode's radius, thrust, brake, boost, speed,
-   camera_lag, explode_chance, death_wait and fade_time fields to the corresponding VeritechConstants_*
-   values of VF1DXVeritechBattloid, BattloidNoTerrain, Guardian, Fighter, BattloidSumoPack,
-   BattloidNoTerrainSumoPack, BattloidSuperVeritechPack, BattloidNoTerrainSuperVeritechPack,
-   GuardianSuperVeritechPack and FighterSuperVeritechPack constants, with VF1DXVeritechHitPoints_VA as
-   the hit-points entry. */
-void VF1DXVeritechModesInitialize(uint32_t veritech_model)
+/* The same for the VF-1D types' VeritechModel, with the VF1DX constants. */
+void VF1DModelInitSpecs(uint32_t veritech_model)
 {
 	uint32_t ebx = 0, edx = 0, esi = 0;
 
@@ -33991,9 +33815,8 @@ void VF1DXVeritechModesInitialize(uint32_t veritech_model)
 	VeritechModel_has_weapons(edx) = 0u;
 }
 
-/* Gets the six textures of the skin arg1 of the VF-1D (the DX and the DM) into the handles at arg0
-   (vcObjectGet), as VF1SSkinTexturesGet does for the VF-1S; SkinTextApplyToObject swaps them into the
-   model's materials. */
+/* Gets the six textures of a skin of the VF-1D (the DX and the DM), as VF1SSkinTexturesGet does for the
+   VF-1S. */
 void VF1DSkinTexturesGet(uint32_t textures, uint32_t skin)
 {
 	uint32_t eax = 0, esi = 0, name = 0, type = 0;
@@ -34321,7 +34144,7 @@ void VF1DX_Register(uint32_t family)
 	GameObjectType_flags(VF1DXType_VA) = 1u;
 	GameObjectFamily_types(family)[0] = VF1DXType_VA;
 	veritech_model = VF1DXVeritechModel_VA;
-	VF1DXVeritechModesInitialize(veritech_model);
+	VF1DModelInitSpecs(veritech_model);
 }
 
 /* Returns the address 0x2021F8 of the block that ExcaliburHiroDisabled's registering function fills with
@@ -34340,7 +34163,7 @@ uint32_t ExcaliburHiroDisabled_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = ExcaliburHiroDisabledModel;
 	x86_call(vcObjectRelease_entry, 0x000666A2u, 1, handle);
 	ignored = g_eax;
@@ -34713,7 +34536,7 @@ uint32_t ExcaliburHiroBoss_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = ExcaliburHiroBossModel;
 	x86_call(vcObjectRelease_entry, 0x000675E2u, 1, handle);
 	ignored = g_eax;
@@ -35096,7 +34919,7 @@ uint32_t ExcaliburHiro_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = ExcaliburHiroModel;
 	x86_call(vcObjectRelease_entry, 0x00068542u, 1, handle);
 	ignored = g_eax;
@@ -35468,7 +35291,7 @@ uint32_t Excalibur_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = ExcaliburModel;
 	x86_call(vcObjectRelease_entry, 0x00069482u, 1, handle);
 	ignored = g_eax;
@@ -35825,10 +35648,8 @@ void Excalibur_Register(uint32_t family)
 	EntitySpec_death_motions(ExcaliburSpec_VA) = ExcaliburDeathRecord_VA;
 }
 
-/* Allocates a motion entry with MotionListCreateEntry on the object's motion list at +0x194, sets its
-   0x38 flag to 0x2A and its 0x24 time to 0xFA, then enables slots 0, 2 and 1 of that list through
-   ObjectSetNodeEnabled. */
-uint32_t ExcaliburEnableParts(uint32_t entity, uint32_t excalibur)
+/* Fades the Excalibur's aim motion in and turns on its three aim nodes. */
+uint32_t ExcaliburStartAimMotion(uint32_t entity, uint32_t excalibur)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0, priority = 0;
 	uint32_t saved_excalibur = 0;
@@ -35855,10 +35676,8 @@ uint32_t ExcaliburEnableParts(uint32_t entity, uint32_t excalibur)
 	return eax;
 }
 
-/* Finds the motion at +0x27C (offset 0x7F0) with MotionListFindByMotion, sets its 0x38 flags |= 0x50,
-   0x28 to 0xFA and 0x2C to vcGameTime+0xFA, then disables slots 0, 2 and 1 of the +0x194 motion list
-   through ObjectSetNodeEnabled. */
-uint32_t ExcaliburDisableParts(uint32_t excalibur, uint32_t entity)
+/* Fades the Excalibur's aim motion out and turns off its three aim nodes. */
+uint32_t ExcaliburStopAimMotion(uint32_t excalibur, uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, motion_handle = 0, part = 0;
 
@@ -35886,9 +35705,9 @@ uint32_t ExcaliburDisableParts(uint32_t excalibur, uint32_t entity)
 	return eax;
 }
 
-/* Clears bit 8 of the object's state field at +4 and, when it was set, calls ExcaliburDisableParts to
-   disable the object's motions. */
-uint32_t ExcaliburDisableMotions(uint32_t entity, uint32_t arg0)
+/* The Excalibur stops aiming (message 0x3EF, and leaving its fighting state): if it was aiming,
+   ExcaliburStopAimMotion. */
+uint32_t ExcaliburStopAiming(uint32_t entity, uint32_t arg0)
 {
 	uint32_t esi = 0;
 
@@ -35898,14 +35717,13 @@ uint32_t ExcaliburDisableMotions(uint32_t entity, uint32_t arg0)
 	{
 		Entity_flags(esi) = entity & ~0x100u;
 		entity = arg0;
-		entity = ExcaliburDisableParts(entity, esi);
+		entity = ExcaliburStopAimMotion(entity, esi);
 	}
 	return entity;
 }
 
-/* Resolves the object's target through ObjectGetTargetHandle and GameObjectFromHandle, then copies the
-   source's motion data (WeaponComputeInterceptAimPoint) into slots 0, 2 and 1 of the target's +0x194
-   motion list via ObjectSetNodePosition. */
+/* The aim function of the Excalibur and the Raider X: turns aim nodes 0, 2 and 1 to where a shot would
+   meet the target. */
 uint32_t DestroidAimNodes(uint32_t entity)
 {
 	uint32_t aim_point = 0, eax = 0, ecx = 0, edi = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node = 0, position = 0, shooter = 0, speed = 0, target = 0;
@@ -35969,10 +35787,9 @@ uint32_t EntityUpdateStandard(uint32_t ebx, uint32_t entry)
 	return eax;
 }
 
-/* The Excalibur types' answer to 0xFFF9 (Excalibur, ExcaliburHiroBoss, ExcaliburHiro,
-   ExcaliburHiroDisabled): its spec is its block of constants plus 4, EntityInitialize,
-   ExcaliburMachineGunWeapon and the two RDF launchers (+0x26C to +0x274), weapon mode 0, and its slots:
-   move, ground effects, aim, fire. */
+/* An Excalibur's answer to the start message: initialises it from its model's block, gives it
+   ExcaliburMachineGunWeapon and the light and heavy RDF missile launchers in weapon mode 0, and sets its
+   move, ground-effect, aim and fire functions. */
 uint32_t ExcaliburInit(uint32_t entity_handle, uint32_t data, uint32_t entity, uint32_t entry)
 {
 	uint32_t ammo = 0, data_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, model = 0, node = 0, object_handle = 0, owner = 0, shell_node = 0, start = 0, type = 0;
@@ -36093,9 +35910,8 @@ uint32_t ExcaliburInit(uint32_t entity_handle, uint32_t data, uint32_t entity, u
 	return entity_handle;
 }
 
-/* The Excalibur types' answer to 0xFFFF: by the type's number (12, 31, 54, 64) takes its block of
-   constants (ExcaliburHiro's with its voice table at +0x268), clones its model at its place and shadows
-   it. */
+/* The Excalibur types' answer to the create-model message: takes the type's block of constants
+   (ExcaliburHiro's also its voice_table) and clones its model with a shadow. */
 uint32_t ExcaliburCreateModel(uint32_t entity_handle, uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, esi = 0, ground_object = 0, handle = 0, height_limit = 0, radius = 0, scene_object = 0;
@@ -36161,8 +35977,8 @@ uint32_t ExcaliburCreateModel(uint32_t entity_handle, uint32_t entity)
 	return eax;
 }
 
-/* Destroys the three weapon handles at +0x26C..+0x274 with GameObjectDestroy, clears each slot and calls
-   EntityDestroyed on the entity. */
+/* A destroyed Excalibur: destroys its gun and both missile launchers, EntityDestroyed, and no more
+   updates. */
 uint32_t ExcaliburDestroyWeapons(uint32_t entity, uint32_t entry)
 {
 	uint32_t eax = 0, edi = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
@@ -36187,10 +36003,9 @@ uint32_t ExcaliburDestroyWeapons(uint32_t entity, uint32_t entry)
 	return eax;
 }
 
-/* Sets the Excalibur's weapon mode (+0x278), its answer to message 0x3F1: for the mode asked (0 gun and
-   light launcher, 1 gun and heavy launcher, 2 gun alone) it takes the two weapons' records and its fire
-   slot (EntityFireGunAndMissiles, ExcaliburFireGunAndHeavyMissiles, EntityFireGun), then restarts its
-   aim motion if it is aiming (ExcaliburDisableParts, ExcaliburEnableParts). */
+/* Sets the Excalibur's weapon mode (message 0x3F1): 0 the gun and the light launcher, 1 the gun and the
+   heavy launcher, 2 the gun alone, with the fire function to match; if it is aiming its aim motion
+   starts over. */
 uint32_t ExcaliburSetWeaponMode(uint32_t entity, uint32_t data)
 {
 	uint32_t eax = 0, ecx = 0, esi = 0, excalibur = 0, excalibur_2 = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -36260,9 +36075,9 @@ uint32_t ExcaliburSetWeaponMode(uint32_t entity, uint32_t data)
 				if (((eax >> 8) & 1u) != 0u)
 				{
 					excalibur = esi;
-					ExcaliburDisableParts(excalibur, esi);
+					ExcaliburStopAimMotion(excalibur, esi);
 					excalibur_2 = esi;
-					eax = ExcaliburEnableParts(esi, excalibur_2);
+					eax = ExcaliburStartAimMotion(esi, excalibur_2);
 				}
 				return eax;
 			}
@@ -36284,16 +36099,15 @@ uint32_t ExcaliburSetWeaponMode(uint32_t entity, uint32_t data)
 	if (((eax >> 8) & 1u) != 0u)
 	{
 		excalibur = esi;
-		ExcaliburDisableParts(excalibur, esi);
+		ExcaliburStopAimMotion(excalibur, esi);
 		excalibur_2 = esi;
-		eax = ExcaliburEnableParts(esi, excalibur_2);
+		eax = ExcaliburStartAimMotion(esi, excalibur_2);
 	}
 	return eax;
 }
 
-/* Initializes a ZenReconCollision by setting its vtable to ZenReconCollisionSpec_VA, calling
-   EntityInitialize, clearing its object, handle and spec fields, and setting the state flag at edi+0xE
-   from arg ebx+0x40. */
+/* The recon ship collision hull's answer to the start message: initialises it with no weapons, functions
+   or ship, switched off (state 0) or on (state 1) as the EntityStart mode says. */
 void ZenReconCollisionInit(uint32_t eax, uint32_t data, uint32_t entity, uint32_t entry)
 {
 	uint16_t eax_2 = 0;
@@ -36328,8 +36142,8 @@ void ZenReconCollisionInit(uint32_t eax, uint32_t data, uint32_t entity, uint32_
 	GameObjectEntry_flags(entry) = ecx;
 }
 
-/* Calls EntityDestroyed, clears the field at +8 of entry, and for every handle in the +0x26C array calls
-   vcSceneObjectChangeFlags with 0x10 and 0. */
+/* A collision hull destroyed: EntityDestroyed, no update, and its scene_objects taken out of the hit
+   tree. */
 uint32_t CollisionSceneObjectsClearFlags(uint32_t entity, uint32_t entry)
 {
 	uint32_t clear = 0, eax = 0, edi = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0;
@@ -36360,8 +36174,7 @@ uint32_t CollisionSceneObjectsClearFlags(uint32_t entity, uint32_t entry)
 	return eax;
 }
 
-/* Releases the object at +0x194 with vcObjectRelease and then releases and zeroes every handle in the
-   +0x26C array up to the count at +0x274. */
+/* Releases a collision hull's model and each of the hull pieces cloned onto it. */
 void CollisionSceneObjectsRelease(uint32_t entity)
 {
 	uint32_t eax = 0, ebx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
@@ -36394,10 +36207,9 @@ void CollisionSceneObjectsRelease(uint32_t entity)
 	} while ((int32_t)ebx < CollisionHullEntity_scene_object_count(entity));
 }
 
-/* Sets the state value at eax+0xE and flag at +0x10 from the value at *ecx, and for state 1 stores
-   handle esi at edi+0x278 when GameObjectFromHandle resolves it and it matches the 0x80000 and 0xC800
-   type masks. */
-void ZenReconCollisionSetStateHandle(uint32_t entry, uint32_t data, uint32_t sender, uint32_t entity)
+/* The recon ship's collision hull's answer to the mode request (message 0x3ED): 0 switches it off and
+   forgets its ship, 1 switches it on and keeps the sender as its ship when that is a ZenReconShip. */
+void ZenReconCollisionSetShip(uint32_t entry, uint32_t data, uint32_t sender, uint32_t entity)
 {
 	uint32_t eax = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0;
 	uint32_t t1 = 0;
@@ -36430,8 +36242,8 @@ void ZenReconCollisionSetStateHandle(uint32_t entry, uint32_t data, uint32_t sen
 	CollisionHullEntity_ship(entity) = sender;
 }
 
-/* For every handle in the +0x26C array calls vcSceneObjectChangeFlags with 4 and 0x10, then sets the
-   callback at ebp+8 to 0x6C020. */
+/* The recon ship's collision hull switched on (entry of state 1): its scene_objects are made hittable
+   and left undrawn, and its update starts watching its ship. */
 void ZenReconCollisionSceneObjectsSetFlags(uint32_t entity, uint32_t entry)
 {
 	uint32_t clear = 0, ebp = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0;
@@ -36476,9 +36288,9 @@ uint32_t ZenReconCollision_Shutdown(void)
 	return eax;
 }
 
-/* Creates a vcObjectCreate object of type 0x1A at +0x194 and clones each ZenReconCollisionScene entry
-   from +0x108 into the +0x26C array, calling vcSceneObjectSetCollisionGroups, vcSceneObjectSetUser,
-   vcSceneObjectAttach and vcSceneObjectChangeFlags. */
+/* Makes the recon ship's collision hull: an empty model with a clone of each piece of
+   ZenReconCollisionScene attached, owned by the entity and neither drawn nor hit until it is switched
+   on. */
 void ZenReconCollisionCreateSceneObjects(uint32_t entity, uint32_t entity_handle)
 {
 	uint32_t clear = 0, eax = 0, ebp = 0, edi = 0, edx = 0, esi = 0, groups = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, parent = 0, set = 0, slot = 0, type = 0, user = 0;
@@ -36578,7 +36390,7 @@ uint32_t ZenReconCollision_StateMachine(uint32_t ebx, uint32_t entry, uint32_t o
 			entity_2 = object;
 			data_2 = data;
 			entry_2 = edx;
-			ZenReconCollisionSetStateHandle(entry_2, data_2, esi, entity_2);
+			ZenReconCollisionSetShip(entry_2, data_2, esi, entity_2);
 			eax = 1u;
 			return eax;
 		}
@@ -36638,7 +36450,7 @@ uint32_t ZenReconCollision_StateMachine(uint32_t ebx, uint32_t entry, uint32_t o
 				entity_2 = object;
 				data_2 = data;
 				entry_2 = edx;
-				ZenReconCollisionSetStateHandle(entry_2, data_2, esi, entity_2);
+				ZenReconCollisionSetShip(entry_2, data_2, esi, entity_2);
 				eax = 1u;
 				return eax;
 			}
@@ -36689,7 +36501,7 @@ uint32_t ZenReconCollision_StateMachine(uint32_t ebx, uint32_t entry, uint32_t o
 		{
 			transform = data;
 			object_handle = eax;
-			GameObjectSetTransform(object_handle, transform);
+			EntitySetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -36697,7 +36509,7 @@ uint32_t ZenReconCollision_StateMachine(uint32_t ebx, uint32_t entry, uint32_t o
 		{
 			transform = data;
 			object_handle = eax;
-			GameObjectGetTransform(object_handle, transform);
+			EntityGetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -36865,9 +36677,8 @@ void ZenReconCollision_Register(uint32_t family)
 	EntitySpec_ai_flags(ZenReconCollisionSpec_VA) = 1u;
 }
 
-/* Initializes a ZenShuttleCollision object by setting ZenShuttleCollisionSpec_VA, calling
-   EntityInitialize, clearing its fields and, when the parameter's field 0x40 is 0 or 1, storing that
-   value at +0xE and setting flag bit 1 at +0x10. */
+/* The shuttle collision hull's answer to the start message: initialises it with no weapons, functions or
+   ship, switched off (state 0) or on (state 1) as the EntityStart mode says. */
 void ZenShuttleCollisionInitialize(uint32_t eax, uint32_t data, uint32_t entity, uint32_t entry)
 {
 	uint16_t eax_2 = 0;
@@ -36902,10 +36713,9 @@ void ZenShuttleCollisionInitialize(uint32_t eax, uint32_t data, uint32_t entity,
 	GameObjectEntry_flags(entry) = ecx;
 }
 
-/* Sets the ZenShuttleCollision's +0xE value (0 or 1) and flag bit 1 from the passed state, and for state
-   1 with a GameObject handle matching the 0x7C0000/0x3F800 masks resolves it with GameObjectFromHandle
-   and stores it at +0x278. */
-uint32_t ZenShuttleCollisionSetState(uint32_t entry, uint32_t data, uint32_t sender, uint32_t entity)
+/* The shuttle's collision hull's answer to the mode request (message 0x3ED): 0 switches it off and
+   forgets its ship, 1 switches it on and keeps the sender as its ship when that is a ZenShuttle. */
+uint32_t ZenShuttleCollisionSetShip(uint32_t entry, uint32_t data, uint32_t sender, uint32_t entity)
 {
 	uint32_t ecx = 0, handle = 0, ignored = 0, ignored_2 = 0;
 	uint32_t t1 = 0;
@@ -36942,8 +36752,8 @@ uint32_t ZenShuttleCollisionSetState(uint32_t entry, uint32_t data, uint32_t sen
 	return entry;
 }
 
-/* Iterates over the ZenShuttle collision's child scene objects and calls vcSceneObjectChangeFlags on
-   each with flags 4 and 0x10, then sets the state return value to 0x6C020. */
+/* The shuttle's collision hull switched on (entry of state 1): its scene_objects are made hittable and
+   left undrawn, and its update starts watching its ship. */
 void ZenShuttleCollisionChangeChildFlags(uint32_t entity, uint32_t entry)
 {
 	uint32_t clear = 0, ebp = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0;
@@ -36989,9 +36799,9 @@ uint32_t ZenShuttleCollision_Shutdown(void)
 	return eax;
 }
 
-/* Creates the ZenShuttleCollision scene object with vcObjectCreate and clones every child object listed
-   by the ZenShuttleCollisionScene cache, creating them with vcSceneObjectSetCollisionGroups and
-   attaching them with vcSceneObjectAttach. */
+/* Makes the shuttle's collision hull: an empty model with a clone of each piece of
+   ZenShuttleCollisionScene attached, owned by the entity and neither drawn nor hit until it is switched
+   on. */
 void ZenShuttleCollisionSceneCreate(uint32_t entity, uint32_t entity_handle)
 {
 	uint32_t clear = 0, eax = 0, ebp = 0, edi = 0, edx = 0, esi = 0, groups = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, parent = 0, set = 0, slot = 0, type = 0, user = 0;
@@ -37091,7 +36901,7 @@ uint32_t ZenShuttleCollision_StateMachine(uint32_t ebx, uint32_t entry, uint32_t
 			entity_2 = object;
 			data_2 = data;
 			entry_2 = edx;
-			ZenShuttleCollisionSetState(entry_2, data_2, esi, entity_2);
+			ZenShuttleCollisionSetShip(entry_2, data_2, esi, entity_2);
 			eax = 1u;
 			return eax;
 		}
@@ -37151,7 +36961,7 @@ uint32_t ZenShuttleCollision_StateMachine(uint32_t ebx, uint32_t entry, uint32_t
 				entity_2 = object;
 				data_2 = data;
 				entry_2 = edx;
-				ZenShuttleCollisionSetState(entry_2, data_2, esi, entity_2);
+				ZenShuttleCollisionSetShip(entry_2, data_2, esi, entity_2);
 				eax = 1u;
 				return eax;
 			}
@@ -37202,7 +37012,7 @@ uint32_t ZenShuttleCollision_StateMachine(uint32_t ebx, uint32_t entry, uint32_t
 		{
 			transform = data;
 			object_handle = eax;
-			GameObjectSetTransform(object_handle, transform);
+			EntitySetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -37210,7 +37020,7 @@ uint32_t ZenShuttleCollision_StateMachine(uint32_t ebx, uint32_t entry, uint32_t
 		{
 			transform = data;
 			object_handle = eax;
-			GameObjectGetTransform(object_handle, transform);
+			EntityGetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -37378,9 +37188,9 @@ void ZenShuttleCollision_Register(uint32_t family)
 	EntitySpec_ai_flags(ZenShuttleCollisionSpec_VA) = 1u;
 }
 
-/* Sets the SeaSergeant collision spec, calls EntityInitialize, clears the contact handle and state
-   fields, and sets the active flag based on the value at ebx+0x40. */
-void SeaSergeantCollisionEnterState(uint32_t eax, uint32_t data, uint32_t entity, uint32_t entry)
+/* The Sea Sergeant collision hull's answer to the start message: initialises it with no weapons,
+   functions or ship, switched off (state 0) or on (state 1) as the EntityStart mode says. */
+void SeaSergeantCollisionInitialize(uint32_t eax, uint32_t data, uint32_t entity, uint32_t entry)
 {
 	uint16_t eax_2 = 0;
 	uint32_t ecx = 0, entity_handle = 0, entity_record = 0, start = 0;
@@ -37414,10 +37224,9 @@ void SeaSergeantCollisionEnterState(uint32_t eax, uint32_t data, uint32_t entity
 	GameObjectEntry_flags(entry) = ecx;
 }
 
-/* Applies the SeaSergeant collision state from the state value: state 0 clears the active flag at +0x10
-   and the stored GameObject handle, state 1 sets the flag and, for a handle whose class bits match
-   0x80000/0x5000, resolves it with GameObjectFromHandle and stores it at +0x278. */
-void SeaSergeantCollisionStateSet(uint32_t entry, uint32_t data, uint32_t sender, uint32_t entity)
+/* The Sea Sergeant's collision hull's answer to the mode request (message 0x3ED): 0 switches it off and
+   forgets its ship, 1 switches it on and keeps the sender as its ship when that is a SeaSergeant. */
+void SeaSergeantCollisionSetShip(uint32_t entry, uint32_t data, uint32_t sender, uint32_t entity)
 {
 	uint32_t eax = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0;
 	uint32_t t1 = 0;
@@ -37450,8 +37259,8 @@ void SeaSergeantCollisionStateSet(uint32_t entry, uint32_t data, uint32_t sender
 	CollisionHullEntity_ship(entity) = sender;
 }
 
-/* Iterates over the SeaSergeant collision's child scene objects and calls vcSceneObjectChangeFlags on
-   each with flags 4 and 0x10, then sets the state return value to 0x6C020. */
+/* The Sea Sergeant's collision hull switched on (entry of state 1): its scene_objects are made hittable
+   and left undrawn, and its update starts watching its ship. */
 void SeaSergeantCollisionChangeChildFlags(uint32_t entity, uint32_t entry)
 {
 	uint32_t clear = 0, ebp = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0;
@@ -37497,10 +37306,10 @@ uint32_t SeaSergeantCollision_Shutdown(void)
 	return eax;
 }
 
-/* Creates the SeaSergeant collision root object with vcObjectCreate, clones each child object from
-   SeaSergeantCollisionScene, and attaches them with vcSceneObjectSetUser, vcSceneObjectAttach and
-   vcSceneObjectChangeFlags. */
-void SeaSergeantCollisionInit(uint32_t entity, uint32_t entity_handle)
+/* Makes the Sea Sergeant's collision hull: an empty model with a clone of each piece of
+   SeaSergeantCollisionScene attached, owned by the entity and neither drawn nor hit until it is switched
+   on. */
+void SeaSergeantCollisionCreateSceneObjects(uint32_t entity, uint32_t entity_handle)
 {
 	uint32_t clear = 0, eax = 0, ebp = 0, edi = 0, edx = 0, esi = 0, groups = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, parent = 0, set = 0, slot = 0, type = 0, user = 0;
 	uint32_t saved_entity_handle = 0;
@@ -37599,7 +37408,7 @@ uint32_t SeaSergeantCollision_StateMachine(uint32_t ebx, uint32_t entry, uint32_
 			entity_2 = object;
 			data_2 = data;
 			entry_2 = edx;
-			SeaSergeantCollisionStateSet(entry_2, data_2, esi, entity_2);
+			SeaSergeantCollisionSetShip(entry_2, data_2, esi, entity_2);
 			eax = 1u;
 			return eax;
 		}
@@ -37659,7 +37468,7 @@ uint32_t SeaSergeantCollision_StateMachine(uint32_t ebx, uint32_t entry, uint32_
 				entity_2 = object;
 				data_2 = data;
 				entry_2 = edx;
-				SeaSergeantCollisionStateSet(entry_2, data_2, esi, entity_2);
+				SeaSergeantCollisionSetShip(entry_2, data_2, esi, entity_2);
 				eax = 1u;
 				return eax;
 			}
@@ -37685,7 +37494,7 @@ uint32_t SeaSergeantCollision_StateMachine(uint32_t ebx, uint32_t entry, uint32_
 	{
 		entity_3 = object;
 		entity_handle = eax;
-		SeaSergeantCollisionInit(entity_3, entity_handle);
+		SeaSergeantCollisionCreateSceneObjects(entity_3, entity_handle);
 		eax = 1u;
 		return eax;
 	}
@@ -37710,7 +37519,7 @@ uint32_t SeaSergeantCollision_StateMachine(uint32_t ebx, uint32_t entry, uint32_
 		{
 			transform = data;
 			object_handle = eax;
-			GameObjectSetTransform(object_handle, transform);
+			EntitySetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -37718,7 +37527,7 @@ uint32_t SeaSergeantCollision_StateMachine(uint32_t ebx, uint32_t entry, uint32_
 		{
 			transform = data;
 			object_handle = eax;
-			GameObjectGetTransform(object_handle, transform);
+			EntityGetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -37734,7 +37543,7 @@ uint32_t SeaSergeantCollision_StateMachine(uint32_t ebx, uint32_t entry, uint32_
 	data_3 = data;
 	entity = object;
 	entry_3 = edx;
-	SeaSergeantCollisionEnterState(eax, data_3, entity, entry_3);
+	SeaSergeantCollisionInitialize(eax, data_3, entity, entry_3);
 	eax = 1u;
 	return eax;
 }
@@ -37886,9 +37695,9 @@ void SeaSergeantCollision_Register(uint32_t family)
 	EntitySpec_ai_flags(SeaSergeantCollisionSpec_VA) = 1u;
 }
 
-/* Sets the RepCollisionHull spec, calls EntityInitialize, clears the contact handle and state fields,
-   and sets the active flag based on the value at ebx+0x40. */
-void RepCollisionHullEnterState(uint32_t eax, uint32_t data, uint32_t entity, uint32_t entry)
+/* The Rep collision hull's answer to the start message: initialises it with no weapons, functions or
+   ship, switched off (state 0) or on (state 1) as the EntityStart mode says. */
+void RepCollisionHullInitialize(uint32_t eax, uint32_t data, uint32_t entity, uint32_t entry)
 {
 	uint16_t eax_2 = 0;
 	uint32_t ecx = 0, entity_handle = 0, entity_record = 0, start = 0;
@@ -37922,10 +37731,9 @@ void RepCollisionHullEnterState(uint32_t eax, uint32_t data, uint32_t entity, ui
 	GameObjectEntry_flags(entry) = ecx;
 }
 
-/* Applies the RepCollisionHull state from the state value: state 0 clears the active flag at +0x10 and
-   the stored GameObject handle, state 1 sets the flag and, for a handle whose class bits match
-   0x80000/0x10000, resolves it with GameObjectFromHandle and stores it at +0x278. */
-uint32_t RepCollisionHullStateSet(uint32_t entry, uint32_t data, uint32_t sender, uint32_t entity)
+/* The Rep collision hull's answer to the mode request (message 0x3ED): 0 switches it off and forgets its
+   ship, 1 switches it on and keeps the sender as its ship when that is a ZenReEntryPod. */
+uint32_t RepCollisionHullSetShip(uint32_t entry, uint32_t data, uint32_t sender, uint32_t entity)
 {
 	uint32_t ecx = 0, handle = 0, ignored = 0, ignored_2 = 0;
 	uint32_t t1 = 0;
@@ -37962,9 +37770,8 @@ uint32_t RepCollisionHullStateSet(uint32_t entry, uint32_t data, uint32_t sender
 	return entry;
 }
 
-/* Sets the next-state callback at offset 8 of entry to GameObjectFromHandleField and calls
-   vcSceneObjectChangeFlags(object, 4, 0x10) on each of the scene objects in the array at ebx+0x26C,
-   counted by the value at ebx+0x274. */
+/* The Rep collision hull switched on (entry of state 1): its scene_objects are made hittable and left
+   undrawn, and its update starts watching its ship. */
 uint32_t CollisionHullSceneObjectsSetFlags(uint32_t object, uint32_t entry)
 {
 	uint32_t clear = 0, eax = 0, ebp = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0;
@@ -37995,8 +37802,8 @@ uint32_t CollisionHullSceneObjectsSetFlags(uint32_t object, uint32_t entry)
 	return eax;
 }
 
-/* Sets the callback at offset 8 of entry to 0 and calls vcSceneObjectChangeFlags(object, 0x14, 0) on
-   each of the scene objects in the array at ebx+0x26C, counted by the value at ebx+0x274. */
+/* A collision hull switched off (entry of state 0): its scene_objects are neither drawn nor hit, and it
+   has no update. */
 uint32_t CollisionHullSceneObjectsClearFlags(uint32_t object, uint32_t entry)
 {
 	uint32_t clear = 0, eax = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0;
@@ -38045,11 +37852,8 @@ uint32_t RepCollisionHull_Shutdown(void)
 	return eax;
 }
 
-/* Creates a vcObject of type 0x1A and stores it at ebx+0x194, then for each entry of the
-   RepCollisionHullScene data's scene-object array at +0x108 clones it with vcObjectClone, calls
-   vcSceneObjectSetCollisionGroups(clone, 0x1010), vcSceneObjectSetUser(clone, entity_handle),
-   vcSceneObjectAttach(clone, the type 0x1A object, -1) and vcSceneObjectChangeFlags(clone, 0x14, 0),
-   storing the clones at ebx+0x26C. */
+/* Makes the Rep collision hull: an empty model with a clone of each piece of RepCollisionHullScene
+   attached, owned by the entity and neither drawn nor hit until it is switched on. */
 void RepCollisionHullSceneObjectsCreate(uint32_t entity, uint32_t entity_handle)
 {
 	uint32_t clear = 0, eax = 0, ebp = 0, edi = 0, edx = 0, esi = 0, groups = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, parent = 0, set = 0, slot = 0, type = 0, user = 0;
@@ -38149,7 +37953,7 @@ uint32_t RepCollisionHull_StateMachine(uint32_t ebx, uint32_t entry, uint32_t ob
 			entity_2 = object;
 			data_2 = data;
 			entry_2 = edx;
-			RepCollisionHullStateSet(entry_2, data_2, esi, entity_2);
+			RepCollisionHullSetShip(entry_2, data_2, esi, entity_2);
 			eax = 1u;
 			return eax;
 		}
@@ -38209,7 +38013,7 @@ uint32_t RepCollisionHull_StateMachine(uint32_t ebx, uint32_t entry, uint32_t ob
 				entity_2 = object;
 				data_2 = data;
 				entry_2 = edx;
-				RepCollisionHullStateSet(entry_2, data_2, esi, entity_2);
+				RepCollisionHullSetShip(entry_2, data_2, esi, entity_2);
 				eax = 1u;
 				return eax;
 			}
@@ -38260,7 +38064,7 @@ uint32_t RepCollisionHull_StateMachine(uint32_t ebx, uint32_t entry, uint32_t ob
 		{
 			transform = data;
 			object_handle = eax;
-			GameObjectSetTransform(object_handle, transform);
+			EntitySetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -38268,7 +38072,7 @@ uint32_t RepCollisionHull_StateMachine(uint32_t ebx, uint32_t entry, uint32_t ob
 		{
 			transform = data;
 			object_handle = eax;
-			GameObjectGetTransform(object_handle, transform);
+			EntityGetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -38284,7 +38088,7 @@ uint32_t RepCollisionHull_StateMachine(uint32_t ebx, uint32_t entry, uint32_t ob
 	data_3 = data;
 	entity = object;
 	entry_3 = edx;
-	RepCollisionHullEnterState(eax, data_3, entity, entry_3);
+	RepCollisionHullInitialize(eax, data_3, entity, entry_3);
 	eax = 1u;
 	return eax;
 }
@@ -38452,7 +38256,7 @@ uint32_t PlayerFemalePowerArmor_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = PlayerFemalePowerArmorModel;
 	x86_call(vcObjectRelease_entry, 0x0006D322u, 1, handle);
 	ignored = g_eax;
@@ -38852,7 +38656,7 @@ uint32_t PlayerFemalePowerArmor_Shutdown(void)
 
 /* Registers the PlayerFemalePowerArmor type (Entity 24), the one a player flies (VeritechChoices' 16th):
    PlayerSetupUnit gets it the object "pfpa"; it carries Weapon 23 and 24 in pairs
-   (FemalePowerArmorInitWeapons): fills its GameObjectType and stores it in its family. */
+   (FemalePowerArmorInit): fills its GameObjectType and stores it in its family. */
 void PlayerFemalePowerArmor_Register(uint32_t family)
 {
 	GameObjectType_size(PlayerFemalePowerArmorType_VA) = 0x2B8u;
@@ -39079,7 +38883,7 @@ uint32_t FemalePowerArmor_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = FemalePowerArmorModel;
 	x86_call(vcObjectRelease_entry, 0x0006EB72u, 1, handle);
 	ignored = g_eax;
@@ -39637,9 +39441,8 @@ void FemalePowerArmor_Register(uint32_t family)
 	EntitySpec_death_motions(FemalePowerArmorState2Spec_VA) = FemalePowerArmorState2DeathRecord_VA;
 }
 
-/* Compares the armour's flag bytes at +0x84 and +0x88: when bit 8 has just been set it creates the two
-   FPAThrustersEffect instances (kept at +0x288 and +0x28C), when it has just been cleared it destroys
-   them; then calls EntityUpdateDustAndSplash on the object. */
+/* The female power armour's move effects on the ground: makes the two thruster effects when motion flag
+   8 comes on and destroys them when it goes off, then the dust and splash. */
 uint32_t FemalePowerArmorUpdateThrusterEffects(uint32_t entity)
 {
 	uint8_t eax_2 = 0, ecx = 0, edi = 0, edx = 0;
@@ -39711,8 +39514,8 @@ uint32_t FemalePowerArmorUpdateThrusterEffects(uint32_t entity)
 	return eax;
 }
 
-/* Destroys the two game objects at offsets 0x288 and 0x28C and zeroes those handles. */
-void FemalePowerArmorDestroyTwoGameObjects(uint32_t entity)
+/* Destroys the female power armour's two thruster effects. */
+void FemalePowerArmorDestroyThrusterEffects(uint32_t entity)
 {
 	uint32_t esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 
@@ -39725,8 +39528,8 @@ void FemalePowerArmorDestroyTwoGameObjects(uint32_t entity)
 	FemalePowerArmor_thruster_right_effect(esi) = 0u;
 }
 
-/* Destroys the three game objects at offsets 0x288, 0x28C and 0x290 and zeroes those handles. */
-void FemalePowerArmorDestroyThreeGameObjects(uint32_t entity)
+/* Destroys the female power armour's two thruster effects and its motion trail. */
+void FemalePowerArmorDestroyFlightEffects(uint32_t entity)
 {
 	uint32_t esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 
@@ -39742,9 +39545,9 @@ void FemalePowerArmorDestroyThreeGameObjects(uint32_t entity)
 	FemalePowerArmor_motion_trail_effect(esi) = 0u;
 }
 
-/* Creates a motion via MotionListCreateEntry using the motion id at 0x29Cu+0x8CC, sets its fields, and
-   enables motion channels 0-2 via ObjectSetNodeEnabled. */
-uint32_t FemalePowerArmorStartMotion(uint32_t owner, uint32_t entity)
+/* Plays the female power armour's aim motion and turns on the aim nodes its weapon_mode uses: all three
+   in mode 0, node 0 in mode 1. */
+uint32_t FemalePowerArmorStartAimMotion(uint32_t owner, uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0, priority = 0;
 	uint32_t t1 = 0, t2 = 0;
@@ -39784,8 +39587,8 @@ uint32_t FemalePowerArmorStartMotion(uint32_t owner, uint32_t entity)
 	return eax;
 }
 
-/* Sets bit 0x100 in the object's flags and calls FemalePowerArmorStartMotion if it was clear. */
-uint32_t FemalePowerArmorEnableMotion(uint32_t entity, uint32_t edi)
+/* Message 0x3EE: sets the aiming flag 0x100 and, if it was clear, starts the aim motion. */
+uint32_t FemalePowerArmorStartAiming(uint32_t entity, uint32_t edi)
 {
 	uint32_t eax = 0, esi = 0;
 
@@ -39794,14 +39597,13 @@ uint32_t FemalePowerArmorEnableMotion(uint32_t entity, uint32_t edi)
 	if (((eax >> 8) & 1u) == 0u)
 	{
 		Entity_flags(esi) = eax | 0x100u;
-		eax = FemalePowerArmorStartMotion(esi, edi);
+		eax = FemalePowerArmorStartAimMotion(esi, edi);
 	}
 	return eax;
 }
 
-/* Finds the motion via MotionListFindByMotion using the id at 0x29Cu+0x8CC, modifies its fields, and
-   disables motion channels 0-2 via ObjectSetNodeEnabled. */
-uint32_t FemalePowerArmorStopMotion(uint32_t armor, uint32_t entity)
+/* Fades the female power armour's aim motion out and turns its three aim nodes off. */
+uint32_t FemalePowerArmorStopAimMotion(uint32_t armor, uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, motion_handle = 0, part = 0;
 
@@ -39829,8 +39631,8 @@ uint32_t FemalePowerArmorStopMotion(uint32_t armor, uint32_t entity)
 	return eax;
 }
 
-/* Clears bit 0x100 in the object's flags and calls FemalePowerArmorStopMotion if it was set. */
-uint32_t FemalePowerArmorDisableMotion(uint32_t entity, uint32_t arg0)
+/* Message 0x3EF: clears the aiming flag 0x100 and, if it was set, stops the aim motion. */
+uint32_t FemalePowerArmorStopAiming(uint32_t entity, uint32_t arg0)
 {
 	uint32_t esi = 0;
 
@@ -39840,13 +39642,13 @@ uint32_t FemalePowerArmorDisableMotion(uint32_t entity, uint32_t arg0)
 	{
 		Entity_flags(esi) = entity & ~0x100u;
 		entity = arg0;
-		entity = FemalePowerArmorStopMotion(entity, esi);
+		entity = FemalePowerArmorStopAimMotion(entity, esi);
 	}
 	return entity;
 }
 
-/* Sends a GameObjectSendMessage, creates a motion with the id at 0x29Cu+0x8D0 via MotionListCreateEntry,
-   and sets state fields including function pointers. */
+/* Entry of state 4, a versus winner's: ground moving, no aim or special action, no controls, and the
+   victory motion; with no victory motion it goes back to state 0. */
 uint32_t FemalePowerArmorEnterVictoryState(uint32_t ecx, uint32_t entry, uint32_t entity, uint32_t entity_handle)
 {
 	uint32_t data = 0, data_size = 0, eax = 0, ecx_2 = 0, edi = 0, edx = 0, handle = 0, message_id = 0, priority = 0, receiver = 0, sender = 0;
@@ -39892,7 +39694,8 @@ uint32_t FemalePowerArmorEnterVictoryState(uint32_t ecx, uint32_t entry, uint32_
 	return eax;
 }
 
-/* Finds motion 0x8D0, modifies it, calls FemalePowerArmorStopMotion, then MotionListClearFirstPriority. */
+/* Leaving the victory state: fades the victory motion out, stops the aim motion and clears the first
+   motion priority. */
 uint32_t FemalePowerArmorStopMotionAndClearPriority(uint32_t entity)
 {
 	uint32_t armor = 0, eax = 0, esi = 0, handle = 0, motion_handle = 0;
@@ -39908,16 +39711,15 @@ uint32_t FemalePowerArmorStopMotionAndClearPriority(uint32_t entity)
 		MotionListEntry_end_time(eax) = vcGameTime + 0xFAu;
 	}
 	armor = esi;
-	FemalePowerArmorStopMotion(armor, esi);
+	FemalePowerArmorStopAimMotion(armor, esi);
 	handle = Entity_model(esi);
 	eax = MotionListClearFirstPriority(handle);
 	return eax;
 }
 
-/* Called from FemalePowerArmor_StateMachine: when the state word at edx is 1 or 2 (or eax matches
-   0xC000), destroys two game objects with FemalePowerArmorDestroyTwoGameObjects and sets the armor's
-   state word at esi+0xE to 1 or 2. */
-uint32_t FemalePowerArmorDestroyTwoObjectsSetState(uint32_t entity_handle, uint32_t entity, uint32_t data, uint32_t entry)
+/* Message 0x3ED in state 0: destroys the thruster effects and goes to state 1 or 2 as asked; the
+   player's armour goes to state 2 for either. */
+uint32_t FemalePowerArmorChangeStateFromGround(uint32_t entity_handle, uint32_t entity, uint32_t data, uint32_t entry)
 {
 	uint32_t ecx = 0, edx = 0, entity_2 = 0;
 	uint32_t t1 = 0;
@@ -39928,7 +39730,7 @@ uint32_t FemalePowerArmorDestroyTwoObjectsSetState(uint32_t entity_handle, uint3
 		if ((int32_t)edx <= 0 || (int32_t)edx > 2)
 			return entity_handle;
 		entity_2 = entity;
-		FemalePowerArmorDestroyTwoGameObjects(entity_2);
+		FemalePowerArmorDestroyThrusterEffects(entity_2);
 		entity_handle = GameObjectEntry_flags(entry) | 1u;
 		GameObjectEntry_next_state(entry) = 2;
 		GameObjectEntry_flags(entry) = entity_handle;
@@ -39939,7 +39741,7 @@ uint32_t FemalePowerArmorDestroyTwoObjectsSetState(uint32_t entity_handle, uint3
 	if (t1 == 1u)
 	{
 		entity_2 = entity;
-		FemalePowerArmorDestroyTwoGameObjects(entity_2);
+		FemalePowerArmorDestroyThrusterEffects(entity_2);
 		entity_handle = 1u;
 		ecx = GameObjectEntry_flags(entry) | 1u;
 		GameObjectEntry_next_state(entry) = 1;
@@ -39949,17 +39751,16 @@ uint32_t FemalePowerArmorDestroyTwoObjectsSetState(uint32_t entity_handle, uint3
 	if (edx != 1u)
 		return entity_handle;
 	entity_2 = entity;
-	FemalePowerArmorDestroyTwoGameObjects(entity_2);
+	FemalePowerArmorDestroyThrusterEffects(entity_2);
 	entity_handle = GameObjectEntry_flags(entry) | 1u;
 	GameObjectEntry_next_state(entry) = 2;
 	GameObjectEntry_flags(entry) = entity_handle;
 	return entity_handle;
 }
 
-/* Called from FemalePowerArmor_StateMachine: when the state word at eax is 0 or 2, destroys three game
-   objects with FemalePowerArmorDestroyThreeGameObjects and sets the armor's state word at esi+0xE to 0
-   or 2. */
-uint32_t FemalePowerArmorDestroyThreeObjectsSetState(uint32_t data, uint32_t entity, uint32_t entry)
+/* Message 0x3ED in state 1: destroys the thruster effects and the motion trail and goes to the state
+   asked for (0 or 2). */
+uint32_t FemalePowerArmorChangeStateFromThrusters(uint32_t data, uint32_t entity, uint32_t entry)
 {
 	uint32_t eax = 0, entity_2 = 0;
 	uint32_t t1 = 0, t2 = 0;
@@ -39969,7 +39770,7 @@ uint32_t FemalePowerArmorDestroyThreeObjectsSetState(uint32_t data, uint32_t ent
 	if (t1 == 0u)
 	{
 		entity_2 = entity;
-		FemalePowerArmorDestroyThreeGameObjects(entity_2);
+		FemalePowerArmorDestroyFlightEffects(entity_2);
 		data = GameObjectEntry_flags(entry) | 1u;
 		GameObjectEntry_next_state(entry) = 0;
 		GameObjectEntry_flags(entry) = data;
@@ -39980,15 +39781,15 @@ uint32_t FemalePowerArmorDestroyThreeObjectsSetState(uint32_t data, uint32_t ent
 	if (t2 != 2u)
 		return data;
 	entity_2 = entity;
-	FemalePowerArmorDestroyThreeGameObjects(entity_2);
+	FemalePowerArmorDestroyFlightEffects(entity_2);
 	data = GameObjectEntry_flags(entry) | 1u;
 	GameObjectEntry_next_state(entry) = 2;
 	GameObjectEntry_flags(entry) = data;
 	return data;
 }
 
-/* Calls FemalePowerArmorDestroyThreeGameObjects and writes sub-state +0xE (0 or 1) and flag bit +0x10
-   when the object's type code is 0x18 or the counter at edx is 0 or 1. */
+/* Message 0x3ED in state 2: destroys the thruster effects and the motion trail and goes to the state
+   asked for (0 or 1; the player's armour only back to 0). */
 uint32_t FemalePowerArmorDestroyObjectsForState(uint32_t entity_handle, uint32_t entity, uint32_t data, uint32_t entry)
 {
 	uint32_t ecx = 0, edx = 0, entity_2 = 0;
@@ -39999,7 +39800,7 @@ uint32_t FemalePowerArmorDestroyObjectsForState(uint32_t entity_handle, uint32_t
 		if (MEM32(data) == 0u)
 		{
 			entity_2 = entity;
-			FemalePowerArmorDestroyThreeGameObjects(entity_2);
+			FemalePowerArmorDestroyFlightEffects(entity_2);
 			entity_handle = GameObjectEntry_flags(entry) | 1u;
 			GameObjectEntry_next_state(entry) = 0;
 			GameObjectEntry_flags(entry) = entity_handle;
@@ -40011,7 +39812,7 @@ uint32_t FemalePowerArmorDestroyObjectsForState(uint32_t entity_handle, uint32_t
 	if (t1 == 0u)
 	{
 		entity_2 = entity;
-		FemalePowerArmorDestroyThreeGameObjects(entity_2);
+		FemalePowerArmorDestroyFlightEffects(entity_2);
 		entity_handle = GameObjectEntry_flags(entry) | 1u;
 		GameObjectEntry_next_state(entry) = 0;
 		GameObjectEntry_flags(entry) = entity_handle;
@@ -40020,7 +39821,7 @@ uint32_t FemalePowerArmorDestroyObjectsForState(uint32_t entity_handle, uint32_t
 	if (edx != 1u)
 		return entity_handle;
 	entity_2 = entity;
-	FemalePowerArmorDestroyThreeGameObjects(entity_2);
+	FemalePowerArmorDestroyFlightEffects(entity_2);
 	entity_handle = 1u;
 	ecx = GameObjectEntry_flags(entry) | 1u;
 	GameObjectEntry_next_state(entry) = 1;
@@ -40028,10 +39829,9 @@ uint32_t FemalePowerArmorDestroyObjectsForState(uint32_t entity_handle, uint32_t
 	return entity_handle;
 }
 
-/* Selects a template from the object's type code (PlayerFemalePowerArmorConstantsGet for 0x18,
-   FemalePowerArmorConstantsGet for 0x23), clones its VCObject with vcObjectClone into field +0x194 and
-   sets the clone's transform through LevelTerrainGetObject and ShadowCreateForObject. */
-void FemalePowerArmorCreateObjectClone(uint32_t entity_handle, uint32_t entity)
+/* Takes the FemalePowerArmorModel block of the player's or the other type, clones its model and gives it
+   a shadow on the terrain. */
+void FemalePowerArmorCreateModel(uint32_t entity_handle, uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, esi = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
 	uint32_t stack_1C = 0, stack = 0, saved_eax = 0;
@@ -40076,8 +39876,7 @@ void FemalePowerArmorCreateObjectClone(uint32_t entity_handle, uint32_t entity)
 	g_esp = g_esp + 0xCu;
 }
 
-/* Destroys the game objects whose handles sit in the seven slots at +0x26C and the three at +0x288 with
-   GameObjectDestroy, zeroing each handle, then calls EntityDestroyed and clears the field at entry+8. */
+/* The female power armour's end: destroys its seven weapons and its three effects, then EntityDestroyed. */
 uint32_t FemalePowerArmorDestroyObjects(uint32_t entity, uint32_t entry)
 {
 	uint32_t eax = 0, edi = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
@@ -40138,11 +39937,9 @@ uint32_t PowerArmorDeliverAIEvent(uint32_t entity, uint32_t data)
 	return eax;
 }
 
-/* When the mode read from the pointer in eax differs from the value at +0x294, it resolves the mode's
-   handles with GameObjectFromHandle, stores the object at +0xAC and +0xB4, sets the callback pointer at
-   +0x98 to 0x6FA40 or 0x6FBD0, records the mode at +0x294, and runs
-   FemalePowerArmorStopMotion/FemalePowerArmorStartMotion when the flag bit at +4 is set. */
-uint32_t FemalePowerArmorSwitchMode(uint32_t data, uint32_t entity_handle, uint32_t entity)
+/* Message 0x3F1: sets the weapon_mode asked for, taking that weapon's spec and fire function, and
+   restarts the aim motion while aiming. */
+uint32_t FemalePowerArmorSetWeaponMode(uint32_t data, uint32_t entity_handle, uint32_t entity)
 {
 	uint32_t armor = 0, eax = 0, ecx = 0, edi = 0, edx = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
@@ -40203,9 +40000,9 @@ uint32_t FemalePowerArmorSwitchMode(uint32_t data, uint32_t entity_handle, uint3
 			if (((eax >> 8) & 1u) != 0u)
 			{
 				armor = esi;
-				FemalePowerArmorStopMotion(armor, esi);
+				FemalePowerArmorStopAimMotion(armor, esi);
 				entity_2 = esi;
-				eax = FemalePowerArmorStartMotion(esi, entity_2);
+				eax = FemalePowerArmorStartAimMotion(esi, entity_2);
 			}
 			return eax;
 		}
@@ -40255,15 +40052,16 @@ uint32_t FemalePowerArmorSwitchMode(uint32_t data, uint32_t entity_handle, uint3
 	if (((eax >> 8) & 1u) != 0u)
 	{
 		armor = esi;
-		FemalePowerArmorStopMotion(armor, esi);
+		FemalePowerArmorStopAimMotion(armor, esi);
 		entity_2 = esi;
-		eax = FemalePowerArmorStartMotion(esi, entity_2);
+		eax = FemalePowerArmorStartAimMotion(esi, entity_2);
 	}
 	return eax;
 }
 
-/* Asked of the winner's female power armour when a versus match ends, if its model has a victory motion:
-   stops it and sets +0x2B4, which makes FemalePowerArmorUpdate go to state 4. */
+/* Asked of the winner's female power armour when a versus match ends, when its model has a victory
+   motion: halts it, turns the level's gravity off and sets victory_asked, which sends
+   FemalePowerArmorUpdate to state 4. */
 uint32_t FemalePowerArmorAskVictory(uint32_t ecx, uint32_t object_handle)
 {
 	uint32_t eax = 0, esi = 0, gravity = 0, handle = 0, ignored = 0;
@@ -40298,11 +40096,9 @@ uint32_t FemalePowerArmorAskVictory(uint32_t ecx, uint32_t object_handle)
 	return ecx;
 }
 
-/* Points the object's aim node 0 at its target (from ObjectGetTargetHandle or the target handle at
-   +0x298, resolved with GameObjectFromHandle) using ObjectSetNodePosition: VectorAngleLessThan with the
-   angle constant at 0x19ABCC decides between the target's position (+0xB8) and 1000.0f along the
-   object's forward vector via VectorScaleAdd, and in aim state 0 (+0x294) it also sets nodes 1 and 2
-   from WeaponComputeInterceptAimPoint. */
+/* The female power armour's aim function: turns aim node 0 to its target, or straight ahead when the
+   target is too far off its facing, and in weapon mode 0 turns nodes 1 and 2 to where a shot would meet
+   the target. */
 uint32_t ObjectAimNodeUpdate(uint32_t node_handle)
 {
 	uint32_t aim_point = 0, angle = 0, base = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, node = 0, object = 0, out = 0, point = 0, position = 0, scale = 0, shooter = 0, speed = 0, target = 0, vector = 0;
@@ -40473,13 +40269,14 @@ uint32_t ObjectAimNodeUpdate(uint32_t node_handle)
 	return eax;
 }
 
-/* The update of a female power armour (GameObjectEntry update, set by FemalePowerArmor_EnterState,
-   FemalePowerArmorInitMotionAndEffects, FemalePowerArmorInitMotionAndEffectsForState and
+/* The update of a female power armour (GameObjectEntry update, set by FemalePowerArmorEnterGroundState,
+   FemalePowerArmorEnterThrusterState, FemalePowerArmorInitMotionAndEffectsForState and
    FemalePowerArmorInitWeaponsTail): goes to state 4 once FemalePowerArmorAskVictory has set its +0x2B4
    (the end of a versus match, VersusCheckMatchEndSinglePlayerFromHandle), resolves its target
-   (GameObjectResolveTarget), sets its two thrusters' boost (ThrustEffectSetBoost on +0x288 and +0x28C)
-   to how far its speed is past speed_forward toward its boosted top speed (0 below), runs EntityUpdate
-   and points its turn steering (+0xA4) at its target while +0x2B0 is set, at none otherwise. */
+   (FemalePowerArmorUpdateTarget), sets its two thrusters' boost (ThrustEffectSetBoost on +0x288 and
+   +0x28C) to how far its speed is past speed_forward toward its boosted top speed (0 below), runs
+   EntityUpdate and points its turn steering (+0xA4) at its target while +0x2B0 is set, at none
+   otherwise. */
 uint32_t FemalePowerArmorUpdate(uint32_t ebx, uint32_t ebp, uint32_t entry, uint32_t entity)
 {
 	uint32_t boost = 0, eax = 0, ebx_2 = 0, ecx = 0, edi = 0, effect_handle = 0, enabled = 0, entity_2 = 0, entity_handle = 0, esi = 0, steering_handle = 0, target_handle = 0;
@@ -40498,7 +40295,7 @@ uint32_t FemalePowerArmorUpdate(uint32_t ebx, uint32_t ebp, uint32_t entry, uint
 		MEM32(eax + 0x10u) = ecx;
 	}
 	entity_2 = esi;
-	edi = GameObjectResolveTarget(ebx, ebp, edi, entity_2);
+	edi = FemalePowerArmorUpdateTarget(ebx, ebp, edi, entity_2);
 	stack = esi + 0x14u;
 	ebx_2 = stack;
 	t1 = x87_round(FLOAT_AT(ebx_2 + 8u) * FLOAT_AT(ebx_2 + 8u));
@@ -40556,10 +40353,9 @@ uint32_t FemalePowerArmorUpdate(uint32_t ebx, uint32_t ebp, uint32_t entry, uint
 	return eax;
 }
 
-/* Sets the FemalePowerArmor's handler pointers at 0x8C/0x90/0x94/0x9C, clears its 0x4000/0x60/8 flags
-   and sets 0x10400, sends GameObjectSendMessage 0x3E8, and calls FemalePowerArmorStartMotion when bit 8
-   of its flags is set. */
-uint32_t FemalePowerArmor_EnterState(uint32_t entity, uint32_t entry, uint32_t entity_handle)
+/* Entry of the female power armour's ground state: its ground EntitySpec, move, aim and special action
+   functions, controls 1 to its pilot, and the aim motion if it was aiming. */
+uint32_t FemalePowerArmorEnterGroundState(uint32_t entity, uint32_t entry, uint32_t entity_handle)
 {
 	uint32_t data = 0, data_size = 0, eax = 0, ecx = 0, edi = 0, entity_2 = 0, esi = 0, message_id = 0, receiver = 0, sender = 0;
 
@@ -40589,17 +40385,16 @@ uint32_t FemalePowerArmor_EnterState(uint32_t entity, uint32_t entry, uint32_t e
 	if (((eax >> 8) & 1u) != 0u)
 	{
 		entity_2 = esi;
-		eax = FemalePowerArmorStartMotion(esi, entity_2);
+		eax = FemalePowerArmorStartAimMotion(esi, entity_2);
 	}
 	MEM32(esi + 0x2B0u) = 1u;
 	g_esp = g_esp + 4u;
 	return eax;
 }
 
-/* Installs the power armor's motion handler pointers and flags, sends GameObjectSendMessage, calls
-   FemalePowerArmorStartMotion, and creates its three EffectCreateInstance effects into fields
-   0x288/0x28C/0x290 while setting field 0x2B0 to 1. */
-uint32_t FemalePowerArmorInitMotionAndEffects(uint32_t entity, uint32_t entry, uint32_t entity_handle)
+/* Entry of the female power armour's state 1: flag 0x4000, that state's EntitySpec and functions,
+   controls 7 to its pilot, and its two thruster effects and motion trail. */
+uint32_t FemalePowerArmorEnterThrusterState(uint32_t entity, uint32_t entry, uint32_t entity_handle)
 {
 	uint32_t box = 0, data = 0, data_size = 0, eax = 0, ecx = 0, edi = 0, edx = 0, entity_2 = 0, esi = 0, ignored = 0, matrix = 0, message_id = 0, node = 0, parent = 0, position = 0, receiver = 0, scale = 0, sender = 0, type = 0;
 
@@ -40628,7 +40423,7 @@ uint32_t FemalePowerArmorInitMotionAndEffects(uint32_t entity, uint32_t entry, u
 	if (((Entity_flags(esi) >> 8) & 1u) != 0u)
 	{
 		entity_2 = esi;
-		FemalePowerArmorStartMotion(esi, entity_2);
+		FemalePowerArmorStartAimMotion(esi, entity_2);
 	}
 	box = 0u;
 	matrix = 0u;
@@ -40664,9 +40459,8 @@ uint32_t FemalePowerArmorInitMotionAndEffects(uint32_t entity, uint32_t entry, u
 	return eax;
 }
 
-/* Same motion-handler and flag setup, but takes the state value in eax (passed on to
-   GameObjectSendMessage and used to choose between the two motion handlers at field 0x8C) and sets field
-   0x2B0 to 0. */
+/* Entry of the female power armour's state 2: flag 0x4000, that state's EntitySpec and functions (the
+   player's moves by EntityMoveHover), and its thruster effects and motion trail. */
 uint32_t FemalePowerArmorInitMotionAndEffectsForState(uint32_t entity_handle, uint32_t entity, uint32_t esi, uint32_t edi, uint32_t entry, uint32_t arg1, uint32_t arg2, uint32_t arg3)
 {
 	uint32_t box = 0, eax = 0, ecx = 0, edx = 0, entity_2 = 0, esi_2 = 0, ignored = 0, matrix = 0, node = 0, parent = 0, position = 0, scale = 0, type = 0;
@@ -40713,7 +40507,7 @@ uint32_t FemalePowerArmorInitMotionAndEffectsForState(uint32_t entity_handle, ui
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = edi;
 		entity_2 = esi_2;
-		FemalePowerArmorStartMotion(esi_2, entity_2);
+		FemalePowerArmorStartAimMotion(esi_2, entity_2);
 		g_esp = g_esp + 4u;
 	}
 	ecx = FemalePowerArmorNodes_thruster_left_node(FemalePowerArmorModel_nodes_VA(FemalePowerArmor_model_constants(esi_2)));
@@ -40798,12 +40592,10 @@ uint32_t FemalePowerArmorInitMotionAndEffectsForState(uint32_t entity_handle, ui
 	return eax;
 }
 
-/* Sets up the FemalePowerArmor's weapons: when the variant bits are not 0xC000 it calls WeaponCreate for
-   weapon types 0x1A/0x19 and configures both spawned objects' aim fields, otherwise it calls
-   WeaponCreate for types 0x17/0x18 in pairs; it also creates weapon type 0xB, calls
-   MissileLauncherSetData on it, installs the 0x50EF0/0x702C0/0x6FA40 callbacks, and stores the weapon
-   variant 0/1/2 from saved_arg2+0x40. */
-void FemalePowerArmorInitWeapons(uint32_t entity, uint32_t entry, uint32_t entity_handle, uint32_t data)
+/* A female power armour's answer to the start message: initialises it, gives it its weapons (the
+   player's two pairs of lasers and auto cannons, the others one of each) and its missile launcher, sets
+   its functions and goes to state 0, 1 or 2 as the EntityStart mode says. */
+void FemalePowerArmorInit(uint32_t entity, uint32_t entry, uint32_t entity_handle, uint32_t data)
 {
 	uint32_t ammo = 0, data_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, model = 0, node = 0, object_handle = 0, owner = 0, shell_node = 0, type = 0;
 	uint32_t stack = 0, saved_edi = 0, stack_18 = 0, saved_data = 0, saved_entity_handle = 0, saved_entry = 0;
@@ -41013,7 +40805,7 @@ void FemalePowerArmorInitWeapons(uint32_t entity, uint32_t entry, uint32_t entit
 		eax = GameObjectEntry_flags(ecx) | 1u;
 		GameObjectEntry_next_state(ecx) = ebx;
 		GameObjectEntry_flags(ecx) = eax;
-		MEM32(entity + 0x298u) = ebx;
+		FemalePowerArmor_target(entity) = ebx;
 		return;
 	}
 	t6 = eax;
@@ -41023,18 +40815,18 @@ void FemalePowerArmorInitWeapons(uint32_t entity, uint32_t entry, uint32_t entit
 		edx = GameObjectEntry_flags(ecx) | 1u;
 		GameObjectEntry_next_state(ecx) = 1;
 		GameObjectEntry_flags(ecx) = edx;
-		MEM32(entity + 0x298u) = ebx;
+		FemalePowerArmor_target(entity) = ebx;
 		return;
 	}
 	if (eax != 1u)
 	{
-		MEM32(entity + 0x298u) = ebx;
+		FemalePowerArmor_target(entity) = ebx;
 		return;
 	}
 	eax = GameObjectEntry_flags(ecx) | 1u;
 	GameObjectEntry_next_state(ecx) = 2;
 	GameObjectEntry_flags(ecx) = eax;
-	MEM32(entity + 0x298u) = ebx;
+	FemalePowerArmor_target(entity) = ebx;
 }
 
 /* The state machine of the two female power armour types (female_powerarmor): how their objects answer
@@ -41146,7 +40938,7 @@ uint32_t FemalePowerArmor_StateMachine(uint32_t esi, uint32_t object_entry, uint
 												{
 													eax = object;
 													edi = eax;
-													FemalePowerArmorEnableMotion(eax, edi);
+													FemalePowerArmorStartAiming(eax, edi);
 													eax = 1u;
 													return eax;
 												}
@@ -41154,14 +40946,14 @@ uint32_t FemalePowerArmor_StateMachine(uint32_t esi, uint32_t object_entry, uint
 												{
 													eax = object;
 													arg0 = eax;
-													FemalePowerArmorDisableMotion(eax, arg0);
+													FemalePowerArmorStopAiming(eax, arg0);
 													eax = 1u;
 													return eax;
 												}
 												if (eax == 0xF005u)
 												{
 													data_2 = message_data;
-													EntityApplyControlInput(object, data_2, &ignored, &ebp);
+													AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 													eax = 1u;
 													return eax;
 												}
@@ -41209,13 +41001,13 @@ uint32_t FemalePowerArmor_StateMachine(uint32_t esi, uint32_t object_entry, uint
 									data = message_data;
 									entity_6 = object;
 									entity_handle = edi;
-									FemalePowerArmorSwitchMode(data, entity_handle, entity_6);
+									FemalePowerArmorSetWeaponMode(data, entity_handle, entity_6);
 									eax = 1u;
 									return eax;
 								}
 								esi_2 = object;
 								armor = esi_2;
-								FemalePowerArmorStopMotion(armor, esi_2);
+								FemalePowerArmorStopAimMotion(armor, esi_2);
 								handle = Entity_model(esi_2);
 								MotionListClearFirstPriority(handle);
 								entry_3 = ebx;
@@ -41226,7 +41018,7 @@ uint32_t FemalePowerArmor_StateMachine(uint32_t esi, uint32_t object_entry, uint
 							}
 							esi_2 = object;
 							armor = esi_2;
-							FemalePowerArmorStopMotion(armor, esi_2);
+							FemalePowerArmorStopAimMotion(armor, esi_2);
 							handle = Entity_model(esi_2);
 							MotionListClearFirstPriority(handle);
 							eax = 1u;
@@ -41292,7 +41084,7 @@ uint32_t FemalePowerArmor_StateMachine(uint32_t esi, uint32_t object_entry, uint
 										{
 											eax = object;
 											edi = eax;
-											FemalePowerArmorEnableMotion(eax, edi);
+											FemalePowerArmorStartAiming(eax, edi);
 											eax = 1u;
 											return eax;
 										}
@@ -41300,14 +41092,14 @@ uint32_t FemalePowerArmor_StateMachine(uint32_t esi, uint32_t object_entry, uint
 										{
 											eax = object;
 											arg0 = eax;
-											FemalePowerArmorDisableMotion(eax, arg0);
+											FemalePowerArmorStopAiming(eax, arg0);
 											eax = 1u;
 											return eax;
 										}
 										if (eax == 0xF005u)
 										{
 											data_2 = message_data;
-											EntityApplyControlInput(object, data_2, &ignored, &ebp);
+											AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 											eax = 1u;
 											return eax;
 										}
@@ -41340,20 +41132,20 @@ uint32_t FemalePowerArmor_StateMachine(uint32_t esi, uint32_t object_entry, uint
 									data = message_data;
 									entity = object;
 									entry_2 = ebx;
-									FemalePowerArmorDestroyThreeObjectsSetState(data, entity, entry_2);
+									FemalePowerArmorChangeStateFromThrusters(data, entity, entry_2);
 									eax = 1u;
 									return eax;
 								}
 								data = message_data;
 								entity_6 = object;
 								entity_handle = edi;
-								FemalePowerArmorSwitchMode(data, entity_handle, entity_6);
+								FemalePowerArmorSetWeaponMode(data, entity_handle, entity_6);
 								eax = 1u;
 								return eax;
 							}
 							esi_2 = object;
 							armor = esi_2;
-							FemalePowerArmorStopMotion(armor, esi_2);
+							FemalePowerArmorStopAimMotion(armor, esi_2);
 							handle = Entity_model(esi_2);
 							MotionListClearFirstPriority(handle);
 							entry_3 = ebx;
@@ -41364,7 +41156,7 @@ uint32_t FemalePowerArmor_StateMachine(uint32_t esi, uint32_t object_entry, uint
 						}
 						esi_2 = object;
 						armor = esi_2;
-						FemalePowerArmorStopMotion(armor, esi_2);
+						FemalePowerArmorStopAimMotion(armor, esi_2);
 						handle = Entity_model(esi_2);
 						MotionListClearFirstPriority(handle);
 						eax = 1u;
@@ -41373,7 +41165,7 @@ uint32_t FemalePowerArmor_StateMachine(uint32_t esi, uint32_t object_entry, uint
 					entity_2 = object;
 					entity_handle_4 = edi;
 					entry = ebx;
-					FemalePowerArmorInitMotionAndEffects(entity_2, entry, entity_handle_4);
+					FemalePowerArmorEnterThrusterState(entity_2, entry, entity_handle_4);
 					eax = 1u;
 					return eax;
 				}
@@ -41384,7 +41176,7 @@ uint32_t FemalePowerArmor_StateMachine(uint32_t esi, uint32_t object_entry, uint
 					{
 						esi_2 = object;
 						armor = esi_2;
-						FemalePowerArmorStopMotion(armor, esi_2);
+						FemalePowerArmorStopAimMotion(armor, esi_2);
 						handle = Entity_model(esi_2);
 						MotionListClearFirstPriority(handle);
 						eax = 1u;
@@ -41394,7 +41186,7 @@ uint32_t FemalePowerArmor_StateMachine(uint32_t esi, uint32_t object_entry, uint
 					{
 						esi_2 = object;
 						armor = esi_2;
-						FemalePowerArmorStopMotion(armor, esi_2);
+						FemalePowerArmorStopAimMotion(armor, esi_2);
 						handle = Entity_model(esi_2);
 						MotionListClearFirstPriority(handle);
 						entry_3 = ebx;
@@ -41408,7 +41200,7 @@ uint32_t FemalePowerArmor_StateMachine(uint32_t esi, uint32_t object_entry, uint
 						data = message_data;
 						entity_6 = object;
 						entity_handle = edi;
-						FemalePowerArmorSwitchMode(data, entity_handle, entity_6);
+						FemalePowerArmorSetWeaponMode(data, entity_handle, entity_6);
 						eax = 1u;
 						return eax;
 					}
@@ -41431,7 +41223,7 @@ uint32_t FemalePowerArmor_StateMachine(uint32_t esi, uint32_t object_entry, uint
 						entity = object;
 						entity_handle_2 = edi;
 						entry_2 = ebx;
-						FemalePowerArmorDestroyTwoObjectsSetState(entity_handle_2, entity, data_4, entry_2);
+						FemalePowerArmorChangeStateFromGround(entity_handle_2, entity, data_4, entry_2);
 						eax = 1u;
 						return eax;
 					}
@@ -41440,7 +41232,7 @@ uint32_t FemalePowerArmor_StateMachine(uint32_t esi, uint32_t object_entry, uint
 			entity_2 = object;
 			entity_handle_4 = edi;
 			entry = ebx;
-			FemalePowerArmor_EnterState(entity_2, entry, entity_handle_4);
+			FemalePowerArmorEnterGroundState(entity_2, entry, entity_handle_4);
 			eax = 1u;
 			return eax;
 		}
@@ -41479,7 +41271,7 @@ uint32_t FemalePowerArmor_StateMachine(uint32_t esi, uint32_t object_entry, uint
 	{
 		entity = object;
 		entity_handle_2 = edi;
-		FemalePowerArmorCreateObjectClone(entity_handle_2, entity);
+		FemalePowerArmorCreateModel(entity_handle_2, entity);
 		eax = 1u;
 		return eax;
 	}
@@ -41499,7 +41291,7 @@ uint32_t FemalePowerArmor_StateMachine(uint32_t esi, uint32_t object_entry, uint
 			{
 				transform = message_data;
 				object_handle = edi;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -41507,7 +41299,7 @@ uint32_t FemalePowerArmor_StateMachine(uint32_t esi, uint32_t object_entry, uint
 			{
 				transform = message_data;
 				object_handle = edi;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -41534,7 +41326,7 @@ uint32_t FemalePowerArmor_StateMachine(uint32_t esi, uint32_t object_entry, uint
 	data_2 = message_data;
 	entity_handle_3 = edi;
 	entry_3 = ebx;
-	FemalePowerArmorInitWeapons(entity_4, entry_3, entity_handle_3, data_2);
+	FemalePowerArmorInit(entity_4, entry_3, entity_handle_3, data_2);
 	eax = 1u;
 	return eax;
 }
@@ -41556,7 +41348,7 @@ uint32_t MalePowerArmorGorian_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = MalePowerArmorGorianModel;
 	x86_call(vcObjectRelease_entry, 0x00072372u, 1, handle);
 	ignored = g_eax;
@@ -42139,7 +41931,7 @@ uint32_t MalePowerArmor_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = MalePowerArmorModel;
 	x86_call(vcObjectRelease_entry, 0x00073A02u, 1, handle);
 	ignored = g_eax;
@@ -42707,10 +42499,9 @@ void MalePowerArmor_Register(uint32_t family)
 	EntitySpec_death_motions(MalePowerArmorState2Spec_VA) = MalePowerArmorState2DeathRecord_VA;
 }
 
-/* Calls ObjectPairIsVisibleByHandle and, if it returns non-zero, copies the position from the object at
-   edi (offsets 0xB8, 0xBC, 0xC0) into the entity at esi (offsets 0x2A8, 0x2AC, 0x2B0) and stores
-   vcGameTime in the entity's timestamp field. */
-uint32_t EntityCopyPositionFromObject(uint32_t target_handle, uint32_t ecx, uint32_t ebp, uint32_t entity, uint32_t target)
+/* If the male power armour can see the target, remembers where it is and when (seen_position,
+   seen_time); hands back whether it saw it. */
+uint32_t MalePowerArmorNoteSeenTarget(uint32_t target_handle, uint32_t ecx, uint32_t ebp, uint32_t entity, uint32_t target)
 {
 	uint32_t eax = 0, handle_a = 0, handle_b = 0, object_a = 0;
 
@@ -42731,10 +42522,9 @@ uint32_t EntityCopyPositionFromObject(uint32_t target_handle, uint32_t ecx, uint
 	return target_handle;
 }
 
-/* Compares the state bytes at +0x84/+0x88: on the falling edge it destroys the nine handles at
-   +0x278..+0x298 via GameObjectDestroy, on the rising edge it creates them via EffectCreateInstance
-   using the resource ids in the table at +0x2A4, then calls EntityUpdateDustAndSplash. */
-uint32_t MalePowerArmor_UpdateSubObjects(uint32_t entity_handle)
+/* The male power armour's move effects on the ground: makes its nine thruster effects when motion flag 8
+   comes on and destroys them when it goes off, then the dust and splash. */
+uint32_t MalePowerArmorUpdateThrusterEffects(uint32_t entity_handle)
 {
 	uint8_t eax_2 = 0, ecx = 0, edi = 0, edx = 0;
 	uint32_t box = 0, eax = 0, ebx = 0, edi_2 = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, matrix = 0, node = 0, parent = 0, position = 0, scale = 0, type = 0;
@@ -42910,9 +42700,9 @@ uint32_t MalePowerArmor_UpdateSubObjects(uint32_t entity_handle)
 	return eax;
 }
 
-/* Destroys the GameObject handles in the entity's slots at offsets 0x278-0x298 with GameObjectDestroy
-   and clears each slot, leaving the handle at 0x29C untouched. */
-void EntityDestroyAttachedObjectsExceptLast(uint32_t entity)
+/* Destroys the male power armour's nine thruster effects (thrust_effects 0 to 8), leaving the tenth, its
+   motion trail. */
+void MalePowerArmorDestroyThrusterEffects(uint32_t entity)
 {
 	uint32_t esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 
@@ -42946,8 +42736,7 @@ void EntityDestroyAttachedObjectsExceptLast(uint32_t entity)
 	MalePowerArmor_thrust_effects(esi)[8] = 0u;
 }
 
-/* Destroys the GameObjects held in the entity's attachment slots (0x278 through 0x29C) and clears each
-   slot. */
+/* Destroys all ten of the male power armour's thrust_effects, the motion trail included. */
 void MalePowerArmorDestroyEffects(uint32_t entity)
 {
 	uint32_t esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
@@ -42985,10 +42774,9 @@ void MalePowerArmorDestroyEffects(uint32_t entity)
 	MalePowerArmor_thrust_effects(esi)[9] = 0u;
 }
 
-/* Creates an object with MotionListCreateEntry for the entity's owner at +0x194, stores the key from the
-   table at +0x2A4 +0x654 into it, sets its +0x38 to 0x2A and +0x24 to 0xFA, and registers it with
-   ObjectSetNodeEnabled under manager indices 0 and (when +0x2A0 is zero) 2. */
-uint32_t MalePowerArmorStartMotion(uint32_t owner, uint32_t entity)
+/* Plays the male power armour's aim motion and turns on the aim nodes its weapon_mode uses: 0 and 2 in
+   mode 0, node 0 in mode 1. */
+uint32_t MalePowerArmorStartAimMotion(uint32_t owner, uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0, priority = 0;
 	uint32_t t1 = 0, t2 = 0;
@@ -43024,9 +42812,8 @@ uint32_t MalePowerArmorStartMotion(uint32_t owner, uint32_t entity)
 	return eax;
 }
 
-/* If bit 8 of the power armour's flags is clear, sets it and starts the motion
-   (MalePowerArmorStartMotion). */
-uint32_t MalePowerArmorEnableMotion(uint32_t entity, uint32_t edi)
+/* Sets the aiming flag 0x100 and, if it was clear, starts the aim motion. */
+uint32_t MalePowerArmorStartAiming(uint32_t entity, uint32_t edi)
 {
 	uint32_t eax = 0, esi = 0;
 
@@ -43035,15 +42822,13 @@ uint32_t MalePowerArmorEnableMotion(uint32_t entity, uint32_t edi)
 	if (((eax >> 8) & 1u) == 0u)
 	{
 		Entity_flags(esi) = eax | 0x100u;
-		eax = MalePowerArmorStartMotion(esi, edi);
+		eax = MalePowerArmorStartAimMotion(esi, edi);
 	}
 	return eax;
 }
 
-/* Finds the attached object by the key at +0x2A4 +0x654 with MotionListFindByMotion, sets its +0x38 |=
-   0x50, +0x28 = 0xFA and +0x2C = vcGameTime + 0xFA, then unregisters it with ObjectSetNodeEnabled under
-   manager indices 0, 1 and 2. */
-uint32_t MalePowerArmorStopMotion(uint32_t armor, uint32_t entity)
+/* Fades the male power armour's aim motion out and turns its three aim nodes off. */
+uint32_t MalePowerArmorStopAimMotion(uint32_t armor, uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, motion_handle = 0, part = 0;
 
@@ -43071,9 +42856,8 @@ uint32_t MalePowerArmorStopMotion(uint32_t armor, uint32_t entity)
 	return eax;
 }
 
-/* If bit 8 of the power armour's flags is set, clears it, stamps the time in +0x2B4 and stops the motion
-   (MalePowerArmorStopMotion). */
-uint32_t MalePowerArmorDisableMotion(uint32_t eax, uint32_t entity)
+/* Clears the aiming flag 0x100 and, if it was set, stops the aim motion. */
+uint32_t MalePowerArmorStopAiming(uint32_t eax, uint32_t entity)
 {
 	uint32_t ecx = 0, esi = 0;
 
@@ -43083,16 +42867,15 @@ uint32_t MalePowerArmorDisableMotion(uint32_t eax, uint32_t entity)
 	{
 		Entity_flags(esi) = ecx & ~0x100u;
 		MalePowerArmor_seen_time(eax) = vcGameTime;
-		eax = MalePowerArmorStopMotion(eax, esi);
+		eax = MalePowerArmorStopAimMotion(eax, esi);
 	}
 	return eax;
 }
 
-/* Per-frame update that passes the entity's +0xA4 value through TurnToTargetSteeringSetAimTarget (using
-   ObjectGetTargetHandle when +0x2B8 is set) and, when +0x2A0 is zero and +0x2B4 is more than 0x1388
-   older than vcGameTime, calls EntityGetAI, clears the returned object's +0xBC and calls
-   EntityReplaceTurnSteering with the entity's +0x2A8. */
-uint32_t MalePowerArmorUpdateSteering(uint32_t ebx, uint32_t entry, uint32_t object)
+/* The male power armour's update: EntityUpdate, its turn steering aimed at its target while on the
+   ground, and, in weapon mode 0, five seconds after it last saw its target it drops it and turns to
+   where it was (seen_position). */
+uint32_t MalePowerArmorUpdate(uint32_t ebx, uint32_t entry, uint32_t object)
 {
 	uint32_t eax = 0, edi = 0, enabled = 0, entity = 0, entity_handle = 0, esi = 0, position = 0, steering_handle = 0, target_handle = 0, target_handle_2 = 0, use_point = 0;
 	uint32_t stack_C = 0, stack = 0, stack_14 = 0, saved_object = 0;
@@ -43157,7 +42940,7 @@ uint32_t MalePowerArmorChangeStateFromGround(uint32_t data, uint32_t ecx, uint32
 	if (t1 == 1u)
 	{
 		entity = ecx;
-		EntityDestroyAttachedObjectsExceptLast(entity);
+		MalePowerArmorDestroyThrusterEffects(entity);
 		data = 1u;
 		ecx_2 = GameObjectEntry_flags(entry) | 1u;
 		GameObjectEntry_next_state(entry) = 1;
@@ -43169,7 +42952,7 @@ uint32_t MalePowerArmorChangeStateFromGround(uint32_t data, uint32_t ecx, uint32
 	if (t2 != 1u)
 		return data;
 	entity = ecx;
-	EntityDestroyAttachedObjectsExceptLast(entity);
+	MalePowerArmorDestroyThrusterEffects(entity);
 	data = GameObjectEntry_flags(entry) | 1u;
 	GameObjectEntry_next_state(entry) = 2;
 	GameObjectEntry_flags(entry) = data;
@@ -43235,9 +43018,8 @@ uint32_t MalePowerArmorChangeStateFromSecondThrusters(uint32_t data, uint32_t ec
 	return data;
 }
 
-/* Picks a template with MalePowerArmorConstantsGet or MalePowerArmorGorianModelGet from the state id in
-   eax, clones it with vcObjectClone into field 0x194, and places it using the object's position,
-   LevelTerrainGetObject and ShadowCreateForObject. */
+/* Takes the MalePowerArmorModel block of the male power armour or of Gorian's by its type, clones its
+   model and gives it a shadow on the terrain. */
 void MalePowerArmorCreateModel(uint32_t entity_handle, uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, esi = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
@@ -43283,9 +43065,8 @@ void MalePowerArmorCreateModel(uint32_t entity_handle, uint32_t entity)
 	g_esp = g_esp + 0xCu;
 }
 
-/* The MalePowerArmor's (and the Gorian's) answer to being destroyed: destroys the three handles at
-   +0x26C and the ten at +0x278, calls EntityDestroyed and clears the callback at +8. */
-uint32_t MalePowerArmorDestroyChildHandles(uint32_t entity, uint32_t entry)
+/* The male power armour's end: destroys its three weapons and ten effects, then EntityDestroyed. */
+uint32_t MalePowerArmorDestroyObjects(uint32_t entity, uint32_t entry)
 {
 	uint32_t eax = 0, edi = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	uint32_t saved_entry = 0;
@@ -43321,11 +43102,9 @@ uint32_t MalePowerArmorDestroyChildHandles(uint32_t entity, uint32_t entry)
 	return eax;
 }
 
-/* compares the new value at *(edi) with the object's +0x2A0 state, and when it is 0 or 1 resolves the
-   target object from the handle at +0x26C or +0x274 via GameObjectFromHandle, storing it at +0xB4 and
-   setting +0x98 to 0x74BE0 or 0x74D20, then stores the state and calls
-   MalePowerArmorStopMotion/MalePowerArmorStartMotion when bit 8 of +4 is set. */
-uint32_t MalePowerArmorSetMode(uint32_t data, uint32_t entity)
+/* Sets the weapon_mode asked for, taking that weapon's spec and fire function (the long gun's or the
+   impact cannon's), and restarts the aim motion while aiming. */
+uint32_t MalePowerArmorSetWeaponMode(uint32_t data, uint32_t entity)
 {
 	uint32_t armor = 0, eax = 0, edi = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
 	uint32_t t1 = 0;
@@ -43359,9 +43138,9 @@ uint32_t MalePowerArmorSetMode(uint32_t data, uint32_t entity)
 			if (((eax >> 8) & 1u) != 0u)
 			{
 				armor = esi;
-				MalePowerArmorStopMotion(armor, esi);
+				MalePowerArmorStopAimMotion(armor, esi);
 				entity_2 = esi;
-				eax = MalePowerArmorStartMotion(esi, entity_2);
+				eax = MalePowerArmorStartAimMotion(esi, entity_2);
 			}
 			return eax;
 		}
@@ -43381,15 +43160,15 @@ uint32_t MalePowerArmorSetMode(uint32_t data, uint32_t entity)
 	if (((eax >> 8) & 1u) != 0u)
 	{
 		armor = esi;
-		MalePowerArmorStopMotion(armor, esi);
+		MalePowerArmorStopAimMotion(armor, esi);
 		entity_2 = esi;
-		eax = MalePowerArmorStartMotion(esi, entity_2);
+		eax = MalePowerArmorStartAimMotion(esi, entity_2);
 	}
 	return eax;
 }
 
-/* Initializes a game object's callback pointers and state fields, clears flag bits, and calls
-   GameObjectSendMessage with 0x3E8 and 1 before setting its 0x2B8 flag. */
+/* Entry of the male power armour's ground state: its ground EntitySpec and functions, nothing seen yet,
+   controls 1 to its pilot, and the aim motion if it was aiming. */
 void MalePowerArmorEnterGroundState(uint32_t entity, uint32_t entry, uint32_t entity_handle)
 {
 	uint32_t data = 0, data_size = 0, eax = 0, ecx = 0, edi = 0, edx = 0, entity_2 = 0, esi = 0, message_id = 0, receiver = 0, sender = 0;
@@ -43424,15 +43203,14 @@ void MalePowerArmorEnterGroundState(uint32_t entity, uint32_t entry, uint32_t en
 	if (((Entity_flags(esi) >> 8) & 1u) != 0u)
 	{
 		entity_2 = esi;
-		MalePowerArmorStartMotion(esi, entity_2);
+		MalePowerArmorStartAimMotion(esi, entity_2);
 	}
 	MEM32(esi + 0x2B8u) = 1u;
 	g_esp = g_esp + 4u;
 }
 
-/* The MalePowerArmor's start of state 1 (message 0xFFFD): sets its flag bit 0x4000, its update callbacks
-   and constants, and makes its thrust effects (ThrustRed01Effect, ZenMPABackThrustEffect,
-   ZenMPALegThrustEffect, MotionTrailEffect) into the attachment slots +0x278 to +0x29C. */
+/* Entry of the male power armour's state 1: flag 0x4000, that state's EntitySpec and functions, controls
+   7 to its pilot, and its ten thrust effects. */
 uint32_t MalePowerArmorEnterThrusterState(uint32_t eax, uint32_t ecx, uint32_t entity_handle)
 {
 	uint32_t box = 0, data = 0, data_size = 0, eax_2 = 0, ecx_2 = 0, edi = 0, edx = 0, entity = 0, esi = 0, ignored = 0, matrix = 0, message_id = 0, node = 0, parent = 0, position = 0, receiver = 0, scale = 0, sender = 0, type = 0;
@@ -43462,7 +43240,7 @@ uint32_t MalePowerArmorEnterThrusterState(uint32_t eax, uint32_t ecx, uint32_t e
 	if (((Entity_flags(esi) >> 8) & 1u) != 0u)
 	{
 		entity = esi;
-		MalePowerArmorStartMotion(esi, entity);
+		MalePowerArmorStartAimMotion(esi, entity);
 	}
 	box = 0u;
 	matrix = 0u;
@@ -43567,8 +43345,8 @@ uint32_t MalePowerArmorEnterThrusterState(uint32_t eax, uint32_t ecx, uint32_t e
 	return eax_2;
 }
 
-/* The start of the male power armour's state 2: as MalePowerArmorEnterThrusterState, with the EntitySpec
-   at +0x4A8 of its model's block and +0x2B8 at 0. */
+/* The start of the male power armour's state 2: as MalePowerArmorEnterThrusterState, with its model
+   block's state2_spec. */
 uint32_t MalePowerArmorEnterSecondThrusterState(uint32_t eax, uint32_t ecx, uint32_t entity_handle)
 {
 	uint32_t box = 0, data = 0, data_size = 0, eax_2 = 0, ecx_2 = 0, edi = 0, edx = 0, entity = 0, esi = 0, ignored = 0, matrix = 0, message_id = 0, node = 0, parent = 0, position = 0, receiver = 0, scale = 0, sender = 0, type = 0;
@@ -43598,7 +43376,7 @@ uint32_t MalePowerArmorEnterSecondThrusterState(uint32_t eax, uint32_t ecx, uint
 	if (((Entity_flags(esi) >> 8) & 1u) != 0u)
 	{
 		entity = esi;
-		MalePowerArmorStartMotion(esi, entity);
+		MalePowerArmorStartAimMotion(esi, entity);
 	}
 	box = 0u;
 	matrix = 0u;
@@ -44006,7 +43784,7 @@ uint32_t MalePowerArmor_StateMachine(uint32_t esi, uint32_t entry, uint32_t obje
 							{
 								data_2 = data;
 								entity = object;
-								MalePowerArmorSetMode(data_2, entity);
+								MalePowerArmorSetWeaponMode(data_2, entity);
 								eax = 1u;
 								return eax;
 							}
@@ -44044,7 +43822,7 @@ uint32_t MalePowerArmor_StateMachine(uint32_t esi, uint32_t entry, uint32_t obje
 									{
 										eax = object;
 										edi = eax;
-										MalePowerArmorEnableMotion(eax, edi);
+										MalePowerArmorStartAiming(eax, edi);
 										eax = 1u;
 										return eax;
 									}
@@ -44052,14 +43830,14 @@ uint32_t MalePowerArmor_StateMachine(uint32_t esi, uint32_t entry, uint32_t obje
 									{
 										eax = object;
 										entity = eax;
-										MalePowerArmorDisableMotion(eax, entity);
+										MalePowerArmorStopAiming(eax, entity);
 										eax = 1u;
 										return eax;
 									}
 									if (eax == 0xF005u)
 									{
 										data_4 = data;
-										EntityApplyControlInput(object, data_4, &ignored, &ebp);
+										AIOnSteeringFinished(object, data_4, &ignored, &ebp);
 										eax = 1u;
 										return eax;
 									}
@@ -44100,18 +43878,18 @@ uint32_t MalePowerArmor_StateMachine(uint32_t esi, uint32_t entry, uint32_t obje
 						}
 						esi_2 = object;
 						armor = esi_2;
-						MalePowerArmorStopMotion(armor, esi_2);
+						MalePowerArmorStopAimMotion(armor, esi_2);
 						handle = Entity_model(esi_2);
 						MotionListClearFirstPriority(handle);
 						entry = edi;
 						entity_3 = esi_2;
-						MalePowerArmorDestroyChildHandles(entity_3, entry);
+						MalePowerArmorDestroyObjects(entity_3, entry);
 						eax = 1u;
 						return eax;
 					}
 					esi_2 = object;
 					armor = esi_2;
-					MalePowerArmorStopMotion(armor, esi_2);
+					MalePowerArmorStopAimMotion(armor, esi_2);
 					handle = Entity_model(esi_2);
 					MotionListClearFirstPriority(handle);
 					eax = 1u;
@@ -44135,7 +43913,7 @@ uint32_t MalePowerArmor_StateMachine(uint32_t esi, uint32_t entry, uint32_t obje
 						{
 							data_2 = data;
 							entity = object;
-							MalePowerArmorSetMode(data_2, entity);
+							MalePowerArmorSetWeaponMode(data_2, entity);
 							eax = 1u;
 							return eax;
 						}
@@ -44180,7 +43958,7 @@ uint32_t MalePowerArmor_StateMachine(uint32_t esi, uint32_t entry, uint32_t obje
 							{
 								eax = object;
 								edi = eax;
-								MalePowerArmorEnableMotion(eax, edi);
+								MalePowerArmorStartAiming(eax, edi);
 								eax = 1u;
 								return eax;
 							}
@@ -44188,14 +43966,14 @@ uint32_t MalePowerArmor_StateMachine(uint32_t esi, uint32_t entry, uint32_t obje
 							{
 								eax = object;
 								entity = eax;
-								MalePowerArmorDisableMotion(eax, entity);
+								MalePowerArmorStopAiming(eax, entity);
 								eax = 1u;
 								return eax;
 							}
 							if (eax == 0xF005u)
 							{
 								data_4 = data;
-								EntityApplyControlInput(object, data_4, &ignored, &ebp);
+								AIOnSteeringFinished(object, data_4, &ignored, &ebp);
 								eax = 1u;
 								return eax;
 							}
@@ -44229,18 +44007,18 @@ uint32_t MalePowerArmor_StateMachine(uint32_t esi, uint32_t entry, uint32_t obje
 					}
 					esi_2 = object;
 					armor = esi_2;
-					MalePowerArmorStopMotion(armor, esi_2);
+					MalePowerArmorStopAimMotion(armor, esi_2);
 					handle = Entity_model(esi_2);
 					MotionListClearFirstPriority(handle);
 					entry = edi;
 					entity_3 = esi_2;
-					MalePowerArmorDestroyChildHandles(entity_3, entry);
+					MalePowerArmorDestroyObjects(entity_3, entry);
 					eax = 1u;
 					return eax;
 				}
 				esi_2 = object;
 				armor = esi_2;
-				MalePowerArmorStopMotion(armor, esi_2);
+				MalePowerArmorStopAimMotion(armor, esi_2);
 				handle = Entity_model(esi_2);
 				MotionListClearFirstPriority(handle);
 				eax = 1u;
@@ -44260,7 +44038,7 @@ uint32_t MalePowerArmor_StateMachine(uint32_t esi, uint32_t entry, uint32_t obje
 			{
 				esi_2 = object;
 				armor = esi_2;
-				MalePowerArmorStopMotion(armor, esi_2);
+				MalePowerArmorStopAimMotion(armor, esi_2);
 				handle = Entity_model(esi_2);
 				MotionListClearFirstPriority(handle);
 				eax = 1u;
@@ -44270,12 +44048,12 @@ uint32_t MalePowerArmor_StateMachine(uint32_t esi, uint32_t entry, uint32_t obje
 			{
 				esi_2 = object;
 				armor = esi_2;
-				MalePowerArmorStopMotion(armor, esi_2);
+				MalePowerArmorStopAimMotion(armor, esi_2);
 				handle = Entity_model(esi_2);
 				MotionListClearFirstPriority(handle);
 				entry = edi;
 				entity_3 = esi_2;
-				MalePowerArmorDestroyChildHandles(entity_3, entry);
+				MalePowerArmorDestroyObjects(entity_3, entry);
 				eax = 1u;
 				return eax;
 			}
@@ -44283,7 +44061,7 @@ uint32_t MalePowerArmor_StateMachine(uint32_t esi, uint32_t entry, uint32_t obje
 			{
 				data_2 = data;
 				entity = object;
-				MalePowerArmorSetMode(data_2, entity);
+				MalePowerArmorSetWeaponMode(data_2, entity);
 				eax = 1u;
 				return eax;
 			}
@@ -44305,7 +44083,7 @@ uint32_t MalePowerArmor_StateMachine(uint32_t esi, uint32_t entry, uint32_t obje
 						{
 							eax = object;
 							edi = eax;
-							MalePowerArmorEnableMotion(eax, edi);
+							MalePowerArmorStartAiming(eax, edi);
 							eax = 1u;
 							return eax;
 						}
@@ -44313,14 +44091,14 @@ uint32_t MalePowerArmor_StateMachine(uint32_t esi, uint32_t entry, uint32_t obje
 						{
 							eax = object;
 							entity = eax;
-							MalePowerArmorDisableMotion(eax, entity);
+							MalePowerArmorStopAiming(eax, entity);
 							eax = 1u;
 							return eax;
 						}
 						if (eax == 0xF005u)
 						{
 							data_4 = data;
-							EntityApplyControlInput(object, data_4, &ignored, &ebp);
+							AIOnSteeringFinished(object, data_4, &ignored, &ebp);
 							eax = 1u;
 							return eax;
 						}
@@ -44381,7 +44159,7 @@ uint32_t MalePowerArmor_StateMachine(uint32_t esi, uint32_t entry, uint32_t obje
 					}
 					target_handle = ebp;
 					ecx = ebx;
-					EntityCopyPositionFromObject(target_handle, ecx, ebp, esi_2, edi);
+					MalePowerArmorNoteSeenTarget(target_handle, ecx, ebp, esi_2, edi);
 					eax = 1u;
 					return eax;
 				}
@@ -44421,7 +44199,7 @@ uint32_t MalePowerArmor_StateMachine(uint32_t esi, uint32_t entry, uint32_t obje
 		{
 			entity_3 = saved_object;
 			entry = edi;
-			MalePowerArmorDestroyChildHandles(entity_3, entry);
+			MalePowerArmorDestroyObjects(entity_3, entry);
 			eax = 1u;
 			return eax;
 		}
@@ -44433,7 +44211,7 @@ uint32_t MalePowerArmor_StateMachine(uint32_t esi, uint32_t entry, uint32_t obje
 				{
 					transform = data;
 					object_handle = ebx;
-					GameObjectSetTransform(object_handle, transform);
+					EntitySetTransform(object_handle, transform);
 					eax = 1u;
 					return eax;
 				}
@@ -44441,7 +44219,7 @@ uint32_t MalePowerArmor_StateMachine(uint32_t esi, uint32_t entry, uint32_t obje
 				{
 					transform = data;
 					object_handle = ebx;
-					GameObjectGetTransform(object_handle, transform);
+					EntityGetTransform(object_handle, transform);
 					eax = 1u;
 					return eax;
 				}
@@ -44481,9 +44259,9 @@ uint32_t MalePowerArmor_StateMachine(uint32_t esi, uint32_t entry, uint32_t obje
 	return eax;
 }
 
-/* Depending on the mode stored at +0x28C, enables weapon slot 0 or slots 1 and 2 through
-   ObjectSetNodeEnabled. */
-uint32_t UnitApplyWeaponSlots(uint32_t entity, uint32_t esi)
+/* Turns on the aim nodes of the officer pod's sled that its weapon_mode uses: node 0 in mode 0, nodes 1
+   and 2 in mode 1. */
+uint32_t PodOfficerSledEnableAimNodes(uint32_t entity, uint32_t esi)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0;
 	uint32_t t1 = 0, t2 = 0;
@@ -44513,8 +44291,8 @@ uint32_t UnitApplyWeaponSlots(uint32_t entity, uint32_t esi)
 	return eax;
 }
 
-/* If bit 0x100 of the unit's flags is set, clears it and disables all three weapon slots with
-   ObjectSetNodeEnabled. */
+/* While the officer pod's sled is aiming (flag 0x100): clears the flag and turns its three aim nodes
+   off. */
 uint32_t UnitDisableWeaponSlots(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0;
@@ -44539,9 +44317,8 @@ uint32_t UnitDisableWeaponSlots(uint32_t entity)
 	return eax;
 }
 
-/* Resolves the given handle to a game object, then hands an aim vector computed with
-   ObjectGetTargetHandle or WeaponComputeInterceptAimPoint to weapon slot 0, or to slots 1 and 2, through
-   ObjectSetNodePosition. */
+/* The Pod Officer sled's aim function: in weapon mode 0 turns aim node 0 straight at the target, in mode
+   1 turns nodes 1 and 2 to where a shot would meet it. */
 uint32_t UnitAimWeaponsAtTarget(uint32_t entity)
 {
 	uint32_t aim_point = 0, eax = 0, ecx = 0, edi = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node = 0, position = 0, shooter = 0, speed = 0, target = 0;
@@ -44607,11 +44384,9 @@ uint32_t UnitAimWeaponsAtTarget(uint32_t entity)
 	return eax;
 }
 
-/* Initializes a PodOfficerSledSpec: stores the PodOfficerSledSpec_VA vtable, calls EntityInitialize,
-   creates the three weapons with WeaponCreate into 0x26C/0x270/0x274 and configures the game object from
-   0x270 (fields 0x3C, 0x48, 0x40, 0x44, ...), then creates five objects with EffectCreateInstance into
-   0x278-0x288 and installs the spec's function pointers at 0x8C/0x90/0x94/0x98. */
-uint32_t PodOfficerSledSpec_Init(uint32_t data, uint32_t entity_handle, uint32_t entity, uint32_t entry)
+/* The Pod Officer sled's answer to the start message: its arm cannon, heavy cannon and missile launcher,
+   the five thrust and trail effects on its model and its move, ground-effect, aim and fire functions. */
+uint32_t PodOfficerSledInit(uint32_t data, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
 	uint32_t ammo = 0, box = 0, data_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, model = 0, node = 0, node_2 = 0, object_handle = 0, owner = 0, parent = 0, position = 0, scale = 0, shell_node = 0, start = 0, type = 0;
 	uint32_t saved_entry = 0;
@@ -44788,9 +44563,9 @@ uint32_t PodOfficerSledSpec_Init(uint32_t data, uint32_t entity_handle, uint32_t
 	return data;
 }
 
-/* Destroys the PodOfficerSledSpec's three WeaponCreate handles at 0x26C and five EffectCreateInstance
-   objects at 0x278 with GameObjectDestroy, then calls EntityDestroyed and clears the field at entry+8. */
-uint32_t PodOfficerSledSpec_Destroy(uint32_t entity, uint32_t entry)
+/* A destroyed Pod Officer sled: destroys its three weapons and five effects, EntityDestroyed, and no
+   more updates. */
+uint32_t PodOfficerSledDestroy(uint32_t entity, uint32_t entry)
 {
 	uint32_t eax = 0, edi = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	uint32_t saved_entry = 0;
@@ -44826,10 +44601,9 @@ uint32_t PodOfficerSledSpec_Destroy(uint32_t entity, uint32_t entry)
 	return eax;
 }
 
-/* Sets the PodOfficerSledSpec's mode field 0x28Cu from *edi, switching the active weapon handles
-   (0x270/0x274 for mode 0, 0x26C/0x274 for mode 1) and the 0x98 update pointer, and when flag bit 8 is
-   set calls ObjectSetNodeEnabled for indices 0, 1, 2 and UnitApplyWeaponSlots. */
-uint32_t PodOfficerSledSpec_SetMode(uint32_t entity, uint32_t data)
+/* Sets the sled's weapon mode (message 0x3F1): 0 the heavy cannon with the missiles, 1 the arm cannon
+   with them; while it is aiming the aim nodes change with it (PodOfficerSledEnableAimNodes). */
+uint32_t PodOfficerSledSetWeaponMode(uint32_t entity, uint32_t data)
 {
 	uint32_t eax = 0, edx = 0, enabled = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, part = 0;
 	uint32_t t1 = 0;
@@ -44884,7 +44658,7 @@ uint32_t PodOfficerSledSpec_SetMode(uint32_t entity, uint32_t data)
 				handle = Entity_model(esi);
 				ObjectSetNodeEnabled(handle, part, enabled);
 				entity = esi;
-				entity = UnitApplyWeaponSlots(entity, esi);
+				entity = PodOfficerSledEnableAimNodes(entity, esi);
 			}
 			return entity;
 		}
@@ -44925,7 +44699,7 @@ uint32_t PodOfficerSledSpec_SetMode(uint32_t entity, uint32_t data)
 		handle = Entity_model(esi);
 		ObjectSetNodeEnabled(handle, part, enabled);
 		entity = esi;
-		entity = UnitApplyWeaponSlots(entity, esi);
+		entity = PodOfficerSledEnableAimNodes(entity, esi);
 	}
 	return entity;
 }
@@ -44935,7 +44709,7 @@ uint32_t PodOfficerSled_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = PodOfficerSledModel;
 	x86_call(vcObjectRelease_entry, 0x000775E2u, 1, handle);
 	ignored = g_eax;
@@ -45138,10 +44912,8 @@ void PodOfficerSled_Register(uint32_t family)
 	EntitySpec_death_motions(PodOfficerSledSpec_VA) = PodOfficerSledDeathRecord_VA;
 }
 
-/* Initializes the disabled PodOfficerSkarred entity: sets the PodOfficerSkarredDisabledSpec vtable,
-   creates two WeaponCreate weapons stored at +0x26C and +0x270, resolves them with GameObjectFromHandle,
-   resets their fields and state blocks, and installs the 0x50EF0/0x7A040/0x77A00 method pointers on the
-   caller's descriptor. */
+/* The disabled Skarred pod officer's answer to the start message: its arm cannon and heavy cannon and
+   its move, aim and fire functions. */
 void PodOfficerSkarredDisabledInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
 	uint32_t ammo = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, model = 0, node = 0, owner = 0, shell_node = 0, start_2 = 0, type = 0;
@@ -45256,9 +45028,9 @@ void PodOfficerSkarredDisabledInit(uint32_t start, uint32_t entity_handle, uint3
 	GameObjectEntry_flags(eax) = ecx;
 }
 
-/* Clones a vcObject from a global class pointer, positions it at the entity's coordinates offset by
-   13.716, and calls LevelTerrainGetObject and ShadowCreateForObject. */
-void PodOfficerSkarredDisabledCreateVCObjectClone(uint32_t entity)
+/* Makes the disabled Skarred pod officer's model, a clone of PodOfficerSkarredDisabledScene, with a
+   shadow on the terrain. */
+void PodOfficerSkarredDisabledCreateModel(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
 	uint32_t stack = 0, stack_20 = 0, saved_eax = 0;
@@ -45290,8 +45062,7 @@ void PodOfficerSkarredDisabledCreateVCObjectClone(uint32_t entity)
 	g_esp = g_esp + 0xCu;
 }
 
-/* Destroys the two weapon handles at +0x26C and +0x270 via GameObjectDestroy, clears them, calls
-   EntityDestroyed and zeroes the caller's +8 field. */
+/* A destroyed unit with two weapons: destroys both, EntityDestroyed, and no more updates. */
 uint32_t AttachedWeaponsDestroy(uint32_t entity, uint32_t entry)
 {
 	uint32_t eax = 0, edi = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
@@ -45414,21 +45185,21 @@ uint32_t PodOfficerSkarredDisabled_StateMachine(uint32_t esi, uint32_t entry, ui
 					if (eax == 0x3EEu)
 					{
 						entity_3 = object;
-						PodOfficerSkarredEnableWeapons(entity_3);
+						PodOfficerStartAiming(entity_3);
 						eax = 1u;
 						return eax;
 					}
 					if (eax == 0x3EFu)
 					{
 						entity_3 = object;
-						PodOfficerSkarredDisableWeapons(entity_3);
+						PodOfficerStopAiming(entity_3);
 						eax = 1u;
 						return eax;
 					}
 					if (eax == 0xF005u)
 					{
 						data_2 = data;
-						EntityApplyControlInput(object, data_2, &ignored, &ebp);
+						AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 						eax = 1u;
 						return eax;
 					}
@@ -45461,7 +45232,7 @@ uint32_t PodOfficerSkarredDisabled_StateMachine(uint32_t esi, uint32_t entry, ui
 				return eax;
 			}
 			esi_2 = object;
-			PodOfficerSkarredDisableWeapons(esi_2);
+			PodOfficerStopAiming(esi_2);
 			entry = edi;
 			entity_2 = esi_2;
 			AttachedWeaponsDestroy(entity_2, entry);
@@ -45471,7 +45242,7 @@ uint32_t PodOfficerSkarredDisabled_StateMachine(uint32_t esi, uint32_t entry, ui
 		esi_2 = object;
 		handle = Entity_model(esi_2);
 		MotionListClearFirstPriority(handle);
-		PodOfficerSkarredDisableWeapons(esi_2);
+		PodOfficerStopAiming(esi_2);
 		eax = 1u;
 		return eax;
 	}
@@ -45479,7 +45250,7 @@ uint32_t PodOfficerSkarredDisabled_StateMachine(uint32_t esi, uint32_t entry, ui
 	if (eax == 0xFFFFu)
 	{
 		entity_3 = object;
-		PodOfficerSkarredDisabledCreateVCObjectClone(entity_3);
+		PodOfficerSkarredDisabledCreateModel(entity_3);
 		eax = 1u;
 		return eax;
 	}
@@ -45499,7 +45270,7 @@ uint32_t PodOfficerSkarredDisabled_StateMachine(uint32_t esi, uint32_t entry, ui
 			{
 				transform = data;
 				object_handle = ebx;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -45507,7 +45278,7 @@ uint32_t PodOfficerSkarredDisabled_StateMachine(uint32_t esi, uint32_t entry, ui
 			{
 				transform = data;
 				object_handle = ebx;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -45545,7 +45316,7 @@ uint32_t PodOfficerSkarredDisabled_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = PodOfficerSkarredDisabledScene;
 	x86_call(vcObjectRelease_entry, 0x000787F2u, 1, handle);
 	ignored = g_eax;
@@ -45892,9 +45663,9 @@ void PodOfficerSkarredDisabled_Register(uint32_t family)
 	EntitySpec_death_motions(PodOfficerSkarredDisabledSpec_VA) = PodOfficerSkarredDisabledDeathRecord_VA;
 }
 
-/* If the +4 flag bit 0x100 is clear, sets it and calls ObjectSetNodeEnabled on the +0x194 owner for
-   components 2, 0 and 1 to enable them. */
-uint32_t PodOfficerSkarredEnableWeapons(uint32_t entity)
+/* The pod officers (Skarred ones too) start aiming: sets the aiming flag and turns their three aim nodes
+   on. */
+uint32_t PodOfficerStartAiming(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0;
 
@@ -45918,9 +45689,8 @@ uint32_t PodOfficerSkarredEnableWeapons(uint32_t entity)
 	return eax;
 }
 
-/* If the +4 flag bit 0x100 is set, clears it and calls ObjectSetNodeEnabled on the +0x194 owner for
-   components 2, 0 and 1 to disable them. */
-uint32_t PodOfficerSkarredDisableWeapons(uint32_t entity)
+/* The pod officers stop aiming: clears the aiming flag and turns their three aim nodes off. */
+uint32_t PodOfficerStopAiming(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0;
 
@@ -45944,10 +45714,8 @@ uint32_t PodOfficerSkarredDisableWeapons(uint32_t entity)
 	return eax;
 }
 
-/* Initializes the PodOfficerSkarred entity: sets the PodOfficerSkarredSpec vtable, creates two
-   WeaponCreate weapons at +0x26C/+0x270, resolves them with GameObjectFromHandle, resets their state
-   blocks, installs the 0x50EF0/0x7A040/0x77A00/0x4ED30 method pointers, sets the +4 flags, and calls
-   TargetListBuild. */
+/* The Skarred pod officer's answer to the start message: its arm cannon and heavy cannon, its move,
+   ground-effect, aim and fire functions, and a new list of targets (TargetListBuild). */
 uint32_t PodOfficerSkarredInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
 	uint32_t ammo = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model = 0, node = 0, owner = 0, shell_node = 0, start_2 = 0, type = 0;
@@ -46067,9 +45835,9 @@ uint32_t PodOfficerSkarredInit(uint32_t start, uint32_t entity_handle, uint32_t 
 	return start;
 }
 
-/* Clones a vcObject from a global class pointer, positions it at the entity's coordinates offset by
-   13.716, and calls LevelTerrainGetObject and ShadowCreateForObject. */
-void PodOfficerSkarredCreateVCObjectClone(uint32_t entity)
+/* Makes the Skarred pod officer's model, a clone of PodOfficerSkarredScene, with a shadow on the
+   terrain. */
+void PodOfficerSkarredCreateModel(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
 	uint32_t stack = 0, stack_20 = 0, saved_eax = 0;
@@ -46199,21 +45967,21 @@ uint32_t PodOfficerSkarred_StateMachine(uint32_t esi, uint32_t entry, uint32_t o
 					if (eax == 0x3EEu)
 					{
 						entity_2 = object;
-						PodOfficerSkarredEnableWeapons(entity_2);
+						PodOfficerStartAiming(entity_2);
 						eax = 1u;
 						return eax;
 					}
 					if (eax == 0x3EFu)
 					{
 						entity_2 = object;
-						PodOfficerSkarredDisableWeapons(entity_2);
+						PodOfficerStopAiming(entity_2);
 						eax = 1u;
 						return eax;
 					}
 					if (eax == 0xF005u)
 					{
 						data_2 = data;
-						EntityApplyControlInput(object, data_2, &ignored, &ebp);
+						AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 						eax = 1u;
 						return eax;
 					}
@@ -46246,7 +46014,7 @@ uint32_t PodOfficerSkarred_StateMachine(uint32_t esi, uint32_t entry, uint32_t o
 				return eax;
 			}
 			esi_2 = object;
-			PodOfficerSkarredDisableWeapons(esi_2);
+			PodOfficerStopAiming(esi_2);
 			entry = ebx;
 			entity = esi_2;
 			AttachedWeaponsDestroy(entity, entry);
@@ -46256,7 +46024,7 @@ uint32_t PodOfficerSkarred_StateMachine(uint32_t esi, uint32_t entry, uint32_t o
 		esi_2 = object;
 		handle = Entity_model(esi_2);
 		MotionListClearFirstPriority(handle);
-		PodOfficerSkarredDisableWeapons(esi_2);
+		PodOfficerStopAiming(esi_2);
 		eax = 1u;
 		return eax;
 	}
@@ -46264,7 +46032,7 @@ uint32_t PodOfficerSkarred_StateMachine(uint32_t esi, uint32_t entry, uint32_t o
 	if (eax == 0xFFFFu)
 	{
 		entity_2 = object;
-		PodOfficerSkarredCreateVCObjectClone(entity_2);
+		PodOfficerSkarredCreateModel(entity_2);
 		eax = 1u;
 		return eax;
 	}
@@ -46284,7 +46052,7 @@ uint32_t PodOfficerSkarred_StateMachine(uint32_t esi, uint32_t entry, uint32_t o
 			{
 				transform = data;
 				object_handle = edi;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -46292,7 +46060,7 @@ uint32_t PodOfficerSkarred_StateMachine(uint32_t esi, uint32_t entry, uint32_t o
 			{
 				transform = data;
 				object_handle = edi;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -46329,7 +46097,7 @@ uint32_t PodOfficerSkarred_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = PodOfficerSkarredScene;
 	x86_call(vcObjectRelease_entry, 0x00079AC2u, 1, handle);
 	ignored = g_eax;
@@ -46676,10 +46444,8 @@ void PodOfficerSkarred_Register(uint32_t family)
 	EntitySpec_death_motions(PodOfficerSkarredSpec_VA) = PodOfficerSkarredDeathRecord_VA;
 }
 
-/* Resolves the handle in entity_handle with GameObjectFromHandle, resolves its target with
-   ObjectGetTargetHandle, computes a matrix from the object and its target with
-   WeaponComputeInterceptAimPoint, and applies it to node positions 0, 1 and 2 with
-   ObjectSetNodePosition. */
+/* The pod officers' aim function: turns aim nodes 0 and 1 to where the arm cannon's shot would meet the
+   target and node 2 to where the other weapon's would. */
 uint32_t PodOfficerAimNodes(uint32_t entity_handle)
 {
 	uint32_t aim_point = 0, eax = 0, ecx = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, node = 0, position = 0, shooter = 0, speed = 0, target = 0;
@@ -46737,10 +46503,9 @@ uint32_t PodOfficerAimNodes(uint32_t entity_handle)
 	return eax;
 }
 
-/* Initializes a PodOfficerSpec object: sets PodOfficerSpec_VA as its vtable, calls EntityInitialize,
-   creates two weapons with WeaponCreate, resolves them with GameObjectFromHandle, and sets its function
-   pointers and flags. */
-void PodOfficerSpecInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
+/* The pod officer's answer to the start message: its arm cannon and heavy cannon and its move,
+   ground-effect, aim and fire functions. */
+void PodOfficerInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
 	uint32_t ammo = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, model = 0, node = 0, owner = 0, shell_node = 0, start_2 = 0, type = 0;
 	uint32_t saved_entry = 0;
@@ -47035,21 +46800,21 @@ uint32_t PodOfficer_StateMachine(uint32_t esi, uint32_t entry, uint32_t object, 
 					if (eax == 0x3EEu)
 					{
 						entity_2 = object;
-						PodOfficerSkarredEnableWeapons(entity_2);
+						PodOfficerStartAiming(entity_2);
 						eax = 1u;
 						return eax;
 					}
 					if (eax == 0x3EFu)
 					{
 						entity_2 = object;
-						PodOfficerSkarredDisableWeapons(entity_2);
+						PodOfficerStopAiming(entity_2);
 						eax = 1u;
 						return eax;
 					}
 					if (eax == 0xF005u)
 					{
 						data_2 = data;
-						EntityApplyControlInput(object, data_2, &ignored, &ebp);
+						AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 						eax = 1u;
 						return eax;
 					}
@@ -47082,7 +46847,7 @@ uint32_t PodOfficer_StateMachine(uint32_t esi, uint32_t entry, uint32_t object, 
 				return eax;
 			}
 			esi_2 = object;
-			PodOfficerSkarredDisableWeapons(esi_2);
+			PodOfficerStopAiming(esi_2);
 			entry = edi;
 			entity = esi_2;
 			AttachedWeaponsDestroy(entity, entry);
@@ -47092,7 +46857,7 @@ uint32_t PodOfficer_StateMachine(uint32_t esi, uint32_t entry, uint32_t object, 
 		esi_2 = object;
 		handle = Entity_model(esi_2);
 		MotionListClearFirstPriority(handle);
-		PodOfficerSkarredDisableWeapons(esi_2);
+		PodOfficerStopAiming(esi_2);
 		eax = 1u;
 		return eax;
 	}
@@ -47120,7 +46885,7 @@ uint32_t PodOfficer_StateMachine(uint32_t esi, uint32_t entry, uint32_t object, 
 			{
 				transform = data;
 				object_handle = ebx;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -47128,7 +46893,7 @@ uint32_t PodOfficer_StateMachine(uint32_t esi, uint32_t entry, uint32_t object, 
 			{
 				transform = data;
 				object_handle = ebx;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -47155,7 +46920,7 @@ uint32_t PodOfficer_StateMachine(uint32_t esi, uint32_t entry, uint32_t object, 
 	entity_2 = object;
 	entry = edi;
 	entity_handle = ebx;
-	PodOfficerSpecInit(start, entity_handle, entity_2, entry);
+	PodOfficerInit(start, entity_handle, entity_2, entry);
 	eax = 1u;
 	return eax;
 }
@@ -47165,7 +46930,7 @@ uint32_t PodOfficer_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = PodOfficerScene;
 	x86_call(vcObjectRelease_entry, 0x0007AEA2u, 1, handle);
 	ignored = g_eax;
@@ -47516,10 +47281,9 @@ void PodOfficer_Register(uint32_t family)
 	EntitySpec_death_motions(PodOfficerSpec_VA) = PodOfficerDeathRecord_VA;
 }
 
-/* Called by ZenReEntryPodStartCountdown and ZenReEntryPod_StateMachine, it sets the +4 flag, sends
-   message 1000 to the pod's object with GameObjectSendMessage, stores the handle from
-   ObjectCacheGetDurationMs at +0x270, and passes the vcObject at +0x194 to ObjectMotionStart. */
-uint32_t ZenReEntryPodBeginCountdown(uint32_t esi, uint32_t edi, uint32_t entity_handle, uint32_t entity, uint32_t motion)
+/* Sets the pod's flag 0x80, tells its controller (message 0x3E8, 0), starts the motion it is given and
+   keeps its length in motion_wait for the update that waits it out. */
+uint32_t ZenReEntryPodMotionWaitStart(uint32_t esi, uint32_t edi, uint32_t entity_handle, uint32_t entity, uint32_t motion)
 {
 	uint32_t arg2 = 0, blend_ms = 0, eax = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, flags = 0, handle = 0, motion_handle = 0, priority = 0;
 
@@ -47582,10 +47346,9 @@ uint32_t ZenReEntryPodBeginCountdown(uint32_t esi, uint32_t edi, uint32_t entity
 	return eax;
 }
 
-/* Called from ZenReEntryPod_StateMachine, it sends GameObjectsSendRadialMessage once (guarded by the
-   +0x290 flag) from the pod's position at +8 with the 1500/120/200 radii and returns the damage through
-   p_ebx. */
-void ZenReEntryPodSendRadialMessage(uint32_t ecx, uint32_t skip_handle, uint32_t sender_handle, uint32_t *p_eax, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p_pod, uint32_t *p_edi)
+/* The re-entry pod's blast, once: damages everything near it (1500 within 120 units, falling off by 200)
+   in the name of whoever brought it down, sparing the pod itself. */
+void ZenReEntryPodBlast(uint32_t ecx, uint32_t skip_handle, uint32_t sender_handle, uint32_t *p_eax, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p_pod, uint32_t *p_edi)
 {
 	uint32_t pod = *p_pod;
 	uint32_t attacker = 0, attacker_handle = 0, center = 0, damage = 0, edx = 0, inner_radius = 0, line_of_sight = 0, outer_radius = 0, skip_count = 0, skip_handles = 0;
@@ -47612,10 +47375,9 @@ void ZenReEntryPodSendRadialMessage(uint32_t ecx, uint32_t skip_handle, uint32_t
 	*p_pod = pod;
 }
 
-/* Picks a random subset of the four effect templates at 0x207A3C-0x207A48 and spawns each chosen one
-   with EffectCreateInstance at the scene object esi+0x194, and once the esi+0x28C counter passes 2 it
-   instead calls EntityBlowUp. */
-uint32_t ZenReEntryPod_PlayRandomEffectsThenDamage(uint32_t esi, uint32_t entity_handle, uint32_t entity)
+/* The dying pod's timer: explosions at a random choice of its feet, and on the third time it blows up
+   (EntityBlowUp). */
+uint32_t ZenReEntryPodDeathBurst(uint32_t esi, uint32_t entity_handle, uint32_t entity)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint8_t ebx = 0;
@@ -47718,10 +47480,9 @@ uint32_t ZenReEntryPod_PlayRandomEffectsThenDamage(uint32_t esi, uint32_t entity
 	return eax;
 }
 
-/* Zeroes the pod's fields at +0x8C..+0x9C and clears its flag bits at +4 and +0x84, then sends
-   GameObjectSendMessage 0x3E8 with value 3 from the pod to the given object and sets that object's +8 to
-   0x69CE0, after resolving Players(0) and Players(1) with GameObjectFromHandle. */
-void ZenReEntryPod_ResetAndSendMessage(uint32_t ecx, uint32_t entity, uint32_t object_entry, uint32_t entry)
+/* Entry of the pod's flight: no aim, fire or special action, the flying move function and the common
+   update, and message 0x3E8 (3) to its controller. */
+void ZenReEntryPodEnterFlight(uint32_t ecx, uint32_t entity, uint32_t object_entry, uint32_t entry)
 {
 	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0;
 	uint32_t saved_entry = 0, saved_object_entry = 0;
@@ -47763,11 +47524,9 @@ void ZenReEntryPod_ResetAndSendMessage(uint32_t ecx, uint32_t entity, uint32_t o
 	g_esp = g_esp + 4u;
 }
 
-/* Zeroes the pod's fields at +0x8C..+0x9C and clears its flag bits at +4 and +0x84, calls
-   ObjectMotionStart on the pod's scene object with the global at 0x207A54, sends GameObjectSendMessage
-   0x3E8 with value 3 and 0x3ED with value 1 to the given object, and changes the scene object's flags
-   with vcSceneObjectChangeFlags. */
-void ZenReEntryPod_ResetAndSendTwoMessages(uint32_t entity, uint32_t edi, uint32_t entry)
+/* Entry of the pod's landed state: no move, aim or fire, the landed idle motion, the collision hull it
+   landed on switched on (message 0x3ED, 1) and its own model taken out of the hit tree. */
+void ZenReEntryPodEnterLanded(uint32_t entity, uint32_t edi, uint32_t entry)
 {
 	uint32_t arg2 = 0, blend_ms = 0, clear = 0, data = 0, data_size = 0, eax = 0, ecx = 0, flags = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, motion_handle = 0, priority = 0, receiver = 0, sender = 0, set = 0;
 	uint32_t saved_entry = 0;
@@ -47827,10 +47586,9 @@ void ZenReEntryPod_ResetAndSendTwoMessages(uint32_t entity, uint32_t edi, uint32
 	g_esp = g_esp + 8u;
 }
 
-/* When the counter pointed to by eax is zero, sends GameObjectSendMessage 0x3ED with value 0 from the
-   pod's +0x26C to the given object, changes the pod's scene object flags with vcSceneObjectChangeFlags,
-   and sets the state struct's state at +0xE to 3 with flag bit 1 at +0x10. */
-void ZenReEntryPod_NotifyAndAdvanceState(uint32_t data, uint32_t ecx, uint32_t entry, uint32_t entity, uint32_t entity_handle)
+/* The landed pod's answer to the mode request 0 (message 0x3ED): switches its collision hull off, puts
+   its own model back in play and goes to state 3, the take-off. */
+void ZenReEntryPodStartTakeoff(uint32_t data, uint32_t ecx, uint32_t entry, uint32_t entity, uint32_t entity_handle)
 {
 	uint32_t clear = 0, data_2 = 0, data_size = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0, set = 0;
 
@@ -47859,10 +47617,9 @@ void ZenReEntryPod_NotifyAndAdvanceState(uint32_t data, uint32_t ecx, uint32_t e
 	g_esp = g_esp + 4u;
 }
 
-/* Counts the timer at object+0x270 down by 0x21, calling EntityUpdate with MEM32(entry) while it is
-   still positive, and when it reaches zero clears bit 0x80 of object+4 and sets the state context's
-   field at +0xE to 1 and its state-change flag (bit 0 of +0x10), probably enabling that state. */
-uint32_t StateTimerCountdownAndEnable(uint32_t ebx, uint32_t entry, uint32_t object)
+/* The pod's update while the landing motion lasts (motion_wait, 33 ms a step); then clears flag 0x80 and
+   goes to state 1, landed. */
+uint32_t ZenReEntryPodMotionWaitUpdateToLanded(uint32_t ebx, uint32_t entry, uint32_t object)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, entity_handle = 0, esi = 0;
 
@@ -47885,10 +47642,9 @@ uint32_t StateTimerCountdownAndEnable(uint32_t ebx, uint32_t entry, uint32_t obj
 	return eax;
 }
 
-/* Same countdown (object+0x270 minus 0x21, EntityUpdate while positive), but on expiry sets the state
-   context's field at +0xE to 0 and its state-change flag (bit 0 of +0x10), probably disabling that
-   state. */
-uint32_t StateTimerCountdownAndDisable(uint32_t ebx, uint32_t entry, uint32_t object)
+/* The pod's update while the take-off motion lasts (motion_wait, 33 ms a step); then clears flag 0x80
+   and goes to state 0, flight. */
+uint32_t ZenReEntryPodMotionWaitUpdateToFlight(uint32_t ebx, uint32_t entry, uint32_t object)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, entity_handle = 0, esi = 0;
 
@@ -47910,8 +47666,8 @@ uint32_t StateTimerCountdownAndDisable(uint32_t ebx, uint32_t entry, uint32_t ob
 	return eax;
 }
 
-/* Sets the object's vtable to ZenReEntryPodSpec_VA, runs EntityInitialize, clears the pod's fields at
-   +0xAC..+0x290 and sets the state field +0xE to 0 or 1 depending on MEM32(ebx+0x40). */
+/* Starts a ZenReEntryPod: its spec, EntityInitialize, no weapons, no aim or fire, and state 0 (flying)
+   or 1 (landed) as EntityStart.mode says. */
 void ZenReEntryPodInit(uint32_t entity_handle, uint32_t start, uint32_t entity, uint32_t entry)
 {
 	uint16_t eax = 0;
@@ -47949,9 +47705,8 @@ void ZenReEntryPodInit(uint32_t entity_handle, uint32_t start, uint32_t entity, 
 	GameObjectEntry_flags(entry) = ecx;
 }
 
-/* Clones the pod's spec with vcObjectClone, positions the clone from the pod's coordinates at
-   +8/+0xC/+0x10 and stores the resulting scene object at +0x194 through LevelTerrainGetObject,
-   ShadowCreateForObject and vcShadowSetVisible. */
+/* Makes the pod's model, a clone of ZenReEntryPodModel, and a shadow for it on the terrain, hidden at
+   first. */
 void ZenReEntryPodCreateSceneObject(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, radius = 0, scene_object = 0, visible = 0;
@@ -47987,9 +47742,9 @@ void ZenReEntryPodCreateSceneObject(uint32_t entity)
 	g_esp = g_esp + 0xCu;
 }
 
-/* When the value in eax is 0 or 1 it sets the pod's flags at +0x278/+0x274, and once both are set it
-   calls ZenReEntryPodBeginCountdown and installs 0x7B880 as the state machine's tick callback. */
-uint32_t ZenReEntryPodStartCountdown(uint32_t data, uint32_t entity, uint32_t esi, uint32_t edi, uint32_t entry, uint32_t entity_handle)
+/* A landing pod's answer to its steerings' report (message 0xF005): notes which finished (move_finished,
+   turn_finished) and, once both have, starts the landing motion and waits it out. */
+uint32_t ZenReEntryPodSteeringFinished(uint32_t data, uint32_t entity, uint32_t esi, uint32_t edi, uint32_t entry, uint32_t entity_handle)
 {
 	uint32_t edx = 0, entity_2 = 0, entity_handle_2 = 0, motion = 0;
 	uint32_t saved_entity_handle = 0, saved_entry = 0;
@@ -48012,7 +47767,7 @@ uint32_t ZenReEntryPodStartCountdown(uint32_t data, uint32_t entity, uint32_t es
 			motion = ZenReEntryPodLandMotion;
 			entity_2 = entity;
 			entity_handle_2 = saved_entity_handle;
-			data = ZenReEntryPodBeginCountdown(esi, edi, entity_handle_2, entity_2, motion);
+			data = ZenReEntryPodMotionWaitStart(esi, edi, entity_handle_2, entity_2, motion);
 			MEM32(saved_entry + 8u) = 0x7B880u;
 		}
 	}
@@ -48024,7 +47779,7 @@ uint32_t ZenReEntryPod_Startup(void)
 {
 	uint32_t clear = 0, eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, name = 0, name_2 = 0, set = 0, type = 0, type_2 = 0;
 
-	GameObjectTypeUseShared();
+	DustEffectTypesUse();
 	name = ZenReEntryPodText_VA;
 	eax = vcMultiSubObjectCreateByName(name);
 	clear = 0u;
@@ -48223,7 +47978,7 @@ uint32_t ZenReEntryPod_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = ZenReEntryPodModel;
 	x86_call(vcObjectRelease_entry, 0x0007BE22u, 1, handle);
 	ignored = g_eax;
@@ -48380,10 +48135,9 @@ uint32_t ZenReEntryPod_Shutdown(void)
 	return eax;
 }
 
-/* Scans the objects of GameObjectFamilies(2), picks the one nearest to the pod's position at +8 by
-   squared distance, stores its handle at +0x26C, and builds two attachment objects through
-   TurnToTargetSteeringReplace and LandingSteeringReplace. */
-void ZenReEntryPodSelectNearestObject(uint32_t eax, uint32_t entry, uint32_t entity_handle, uint32_t entity)
+/* The flying pod's answer to the mode request 1 (message 0x3ED): takes the nearest RepCollisionHull as
+   the place to land (mode_receiver), steers to turn and come down on it, and goes to state 2. */
+void ZenReEntryPodStartLanding(uint32_t eax, uint32_t entry, uint32_t entity_handle, uint32_t entity)
 {
 	uint32_t data = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, steering_handle = 0;
 	uint32_t saved_eax = 0, stack_5C = 0, stack = 0, stack_64 = 0, stack_68 = 0, stack_6C = 0, stack_70 = 0, stack_74 = 0, saved_entity_handle = 0, saved_entry = 0;
@@ -48571,7 +48325,7 @@ uint32_t ZenReEntryPod_StateMachine(uint32_t object_entry, uint32_t object, uint
 											esi = object;
 											entity_4 = edi;
 											entity_handle_3 = ebp;
-											ZenReEntryPod_PlayRandomEffectsThenDamage(esi, entity_handle_3, entity_4);
+											ZenReEntryPodDeathBurst(esi, entity_handle_3, entity_4);
 											eax = 1u;
 											return eax;
 										}
@@ -48588,7 +48342,7 @@ uint32_t ZenReEntryPod_StateMachine(uint32_t object_entry, uint32_t object, uint
 										esi = saved_object;
 										sender_handle = ecx;
 										skip_handle = edi;
-										ZenReEntryPodSendRadialMessage(ecx, skip_handle, sender_handle, &eax, &ebx, &ebp, &esi, &edi);
+										ZenReEntryPodBlast(ecx, skip_handle, sender_handle, &eax, &ebx, &ebp, &esi, &edi);
 										damage = ebx;
 										entity_4 = esi;
 										handle = edi;
@@ -48625,7 +48379,7 @@ uint32_t ZenReEntryPod_StateMachine(uint32_t object_entry, uint32_t object, uint
 												return eax;
 											}
 											data_2 = message_data;
-											EntityApplyControlInput(object, data_2, &ignored, &ebp);
+											AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 											eax = 1u;
 											return eax;
 										}
@@ -48653,7 +48407,7 @@ uint32_t ZenReEntryPod_StateMachine(uint32_t object_entry, uint32_t object, uint
 								stack = MEM32(ebx + 4u);
 								skip_handle = edi;
 								sender_handle = stack;
-								ZenReEntryPodSendRadialMessage(ecx, skip_handle, sender_handle, &eax, &ebx, &ebp, &esi, &edi);
+								ZenReEntryPodBlast(ecx, skip_handle, sender_handle, &eax, &ebx, &ebp, &esi, &edi);
 								MEM32(esi + 0x288u) = 0u;
 								MEM32(ebp + 0x10u) = MEM32(ebp + 0x10u) | 1u;
 								MEM16(ebp + 0xEu) = 4u;
@@ -48662,7 +48416,7 @@ uint32_t ZenReEntryPod_StateMachine(uint32_t object_entry, uint32_t object, uint
 							}
 							motion = ZenReEntryPodTakeoffMotion;
 							entity_handle_3 = edi;
-							ZenReEntryPodBeginCountdown(esi, edi, entity_handle_3, object, motion);
+							ZenReEntryPodMotionWaitStart(esi, edi, entity_handle_3, object, motion);
 							GameObjectEntry_update(ebp) = 0x7B8D0u;
 							eax = 1u;
 							return eax;
@@ -48689,12 +48443,12 @@ uint32_t ZenReEntryPod_StateMachine(uint32_t object_entry, uint32_t object, uint
 					}
 					ebx = message_data;
 					data_2 = ebx;
-					EntityApplyControlInput(object, data_2, &ignored, &ebp);
+					AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 					entity = saved_object;
 					entity_handle_2 = edi;
 					entry_4 = ebp;
 					data = ebx;
-					ZenReEntryPodStartCountdown(data, entity, esi, edi, entry_4, entity_handle_2);
+					ZenReEntryPodSteeringFinished(data, entity, esi, edi, entry_4, entity_handle_2);
 					eax = 1u;
 					return eax;
 				}
@@ -48703,7 +48457,7 @@ uint32_t ZenReEntryPod_StateMachine(uint32_t object_entry, uint32_t object, uint
 				{
 					entity_2 = object;
 					entry_4 = ebp;
-					ZenReEntryPod_ResetAndSendTwoMessages(entity_2, edi, entry_4);
+					ZenReEntryPodEnterLanded(entity_2, edi, entry_4);
 					eax = 1u;
 					return eax;
 				}
@@ -48757,7 +48511,7 @@ uint32_t ZenReEntryPod_StateMachine(uint32_t object_entry, uint32_t object, uint
 							if (eax == 0xF005u)
 							{
 								data_2 = message_data;
-								EntityApplyControlInput(object, data_2, &ignored, &ebp);
+								AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 								eax = 1u;
 								return eax;
 							}
@@ -48792,7 +48546,7 @@ uint32_t ZenReEntryPod_StateMachine(uint32_t object_entry, uint32_t object, uint
 							eax = GameObjectLastObject;
 						sender_handle = MEM32(ebx + 4u);
 						skip_handle = edi;
-						ZenReEntryPodSendRadialMessage(ecx, skip_handle, sender_handle, &eax, &ebx, &ebp, &esi, &edi);
+						ZenReEntryPodBlast(ecx, skip_handle, sender_handle, &eax, &ebx, &ebp, &esi, &edi);
 						eax = 1u;
 						MEM32(esi + 0x288u) = 1u;
 						ecx = MEM32(ebp + 0x10u) | 1u;
@@ -48811,7 +48565,7 @@ uint32_t ZenReEntryPod_StateMachine(uint32_t object_entry, uint32_t object, uint
 				entity_handle_3 = edi;
 				entity_3 = object;
 				entry = ebp;
-				ZenReEntryPod_NotifyAndAdvanceState(data, ecx, entry, entity_3, entity_handle_3);
+				ZenReEntryPodStartTakeoff(data, ecx, entry, entity_3, entity_handle_3);
 				eax = 1u;
 				return eax;
 			}
@@ -48875,7 +48629,7 @@ uint32_t ZenReEntryPod_StateMachine(uint32_t object_entry, uint32_t object, uint
 						if (eax == 0xF005u)
 						{
 							data_2 = message_data;
-							EntityApplyControlInput(object, data_2, &ignored, &ebp);
+							AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 							eax = 1u;
 							return eax;
 						}
@@ -48897,7 +48651,7 @@ uint32_t ZenReEntryPod_StateMachine(uint32_t object_entry, uint32_t object, uint
 					entity_5 = object;
 					entity_handle_2 = edi;
 					entry_4 = ebp;
-					ZenReEntryPodSelectNearestObject(eax, entry_4, entity_handle_2, entity_5);
+					ZenReEntryPodStartLanding(eax, entry_4, entity_handle_2, entity_5);
 					eax = 1u;
 					return eax;
 				}
@@ -48906,7 +48660,7 @@ uint32_t ZenReEntryPod_StateMachine(uint32_t object_entry, uint32_t object, uint
 		entity_2 = object;
 		entry_3 = edi;
 		object_entry = ebp;
-		ZenReEntryPod_ResetAndSendMessage(ecx, entity_2, object_entry, entry_3);
+		ZenReEntryPodEnterFlight(ecx, entity_2, object_entry, entry_3);
 		eax = 1u;
 		return eax;
 	}
@@ -48933,7 +48687,7 @@ uint32_t ZenReEntryPod_StateMachine(uint32_t object_entry, uint32_t object, uint
 			{
 				transform = message_data;
 				object_handle = edi;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -48941,7 +48695,7 @@ uint32_t ZenReEntryPod_StateMachine(uint32_t object_entry, uint32_t object, uint
 			{
 				transform = message_data;
 				object_handle = edi;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -48976,7 +48730,7 @@ uint32_t ZenReEntryPod_StateMachine(uint32_t object_entry, uint32_t object, uint
 				stack = ecx;
 				skip_handle = edi;
 				sender_handle = stack;
-				ZenReEntryPodSendRadialMessage(ecx, skip_handle, sender_handle, &eax, &ebx, &ebp, &esi, &edi);
+				ZenReEntryPodBlast(ecx, skip_handle, sender_handle, &eax, &ebx, &ebp, &esi, &edi);
 				MEM32(esi + 0x288u) = 0u;
 				MEM32(ebp + 0x10u) = MEM32(ebp + 0x10u) | 1u;
 				MEM16(ebp + 0xEu) = 4u;
@@ -48988,7 +48742,7 @@ uint32_t ZenReEntryPod_StateMachine(uint32_t object_entry, uint32_t object, uint
 			stack = ecx;
 			skip_handle = edi;
 			sender_handle = stack;
-			ZenReEntryPodSendRadialMessage(ecx, skip_handle, sender_handle, &eax, &ebx, &ebp, &esi, &edi);
+			ZenReEntryPodBlast(ecx, skip_handle, sender_handle, &eax, &ebx, &ebp, &esi, &edi);
 			MEM32(esi + 0x288u) = 0u;
 			MEM32(ebp + 0x10u) = MEM32(ebp + 0x10u) | 1u;
 			MEM16(ebp + 0xEu) = 4u;
@@ -49095,9 +48849,8 @@ void ZenReEntryPod_Register(uint32_t family)
 	EntitySpec_death_motions(ZenReEntryPodSpec_VA) = ZenReEntryPodDeathRecord_VA;
 }
 
-/* Sets the 0x100 bit in the entity's flags at offset 4 and calls ObjectSetNodeEnabled to enable parts 0,
-   2 and 1 of the node at offset 0x194. */
-uint32_t EntityPartsShow(uint32_t entity)
+/* Starts the Spartan's or the Raider X's aiming (flag 0x100): turns its model's aim nodes 0, 1 and 2 on. */
+uint32_t DestroidStartAiming(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0;
 
@@ -49121,9 +48874,8 @@ uint32_t EntityPartsShow(uint32_t entity)
 	return eax;
 }
 
-/* Clears the 0x100 bit in the entity's flags at offset 4 and calls ObjectSetNodeEnabled to disable parts
-   0, 2 and 1 of the node at offset 0x194. */
-uint32_t EntityPartsHide(uint32_t entity)
+/* Stops the Spartan's or the Raider X's aiming (flag 0x100): turns its model's aim nodes 0, 1 and 2 off. */
+uint32_t DestroidStopAiming(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0;
 
@@ -49147,9 +48899,7 @@ uint32_t EntityPartsHide(uint32_t entity)
 	return eax;
 }
 
-/* Resolves the entity and its target object with GameObjectFromHandle and ObjectGetTargetHandle,
-   computes a position with WeaponComputeInterceptAimPoint and applies it to the entity node's parts 0, 1
-   and 2 with ObjectSetNodePosition. */
+/* The Spartan's aim function: turns aim nodes 0, 2 and 1 to where its missiles would meet the target. */
 uint32_t EntityPartsAimAtTarget(uint32_t entity_handle)
 {
 	uint32_t aim_point = 0, eax = 0, ecx = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node = 0, position = 0, shooter = 0, speed = 0, target = 0;
@@ -49200,9 +48950,9 @@ uint32_t EntityPartsAimAtTarget(uint32_t entity_handle)
 	return eax;
 }
 
-/* Installs SpartanSpec_VA as the object's vtable, creates its weapon with WeaponCreate (family 5) into
-   +0x26C, and sets the +0x8C/+0x90/+0x94/+0x98 handlers and +4 flags. */
-void SpartanSpecInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
+/* The Spartan's answer to the start message: its light missile launcher and its move, ground-effect, aim
+   and fire functions. */
+void SpartanInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
 	uint32_t ammo = 0, data = 0, eax = 0, ecx = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, model = 0, node = 0, object_handle = 0, owner = 0, shell_node = 0, start_2 = 0, type = 0;
 
@@ -49243,9 +48993,7 @@ void SpartanSpecInit(uint32_t start, uint32_t entity_handle, uint32_t entity, ui
 	GameObjectEntry_flags(entry) = eax;
 }
 
-/* Clones the vcObject template at 0x208034, stores the clone in the object's vcObject slot (arg0+0x194)
-   and calls ShadowCreateForObject with the object's position (arg0+8, arg0+0xC minus 5.498, arg0+0x10),
-   the clone, LevelTerrainGetObject() and the constants 220.0, 45.0 and 67.5. */
+/* Clones the Spartan's model (SpartanModel) and gives it a shadow on the level's terrain. */
 void SpartanCreateModel(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
@@ -49415,21 +49163,21 @@ uint32_t Spartan_StateMachine(uint32_t esi, uint32_t entry, uint32_t object, uin
 					if (eax == 0x3EEu)
 					{
 						entity = object;
-						EntityPartsShow(entity);
+						DestroidStartAiming(entity);
 						eax = 1u;
 						return eax;
 					}
 					if (eax == 0x3EFu)
 					{
 						entity = object;
-						EntityPartsHide(entity);
+						DestroidStopAiming(entity);
 						eax = 1u;
 						return eax;
 					}
 					if (eax == 0xF005u)
 					{
 						data_2 = data;
-						EntityApplyControlInput(object, data_2, &ignored, &ebp);
+						AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 						eax = 1u;
 						return eax;
 					}
@@ -49462,7 +49210,7 @@ uint32_t Spartan_StateMachine(uint32_t esi, uint32_t entry, uint32_t object, uin
 				return eax;
 			}
 			entity = object;
-			EntityPartsHide(entity);
+			DestroidStopAiming(entity);
 			entry = edi;
 			EntityWeaponDestroy(entity, entry);
 			eax = 1u;
@@ -49471,7 +49219,7 @@ uint32_t Spartan_StateMachine(uint32_t esi, uint32_t entry, uint32_t object, uin
 		esi_2 = object;
 		handle = Entity_model(esi_2);
 		MotionListClearFirstPriority(handle);
-		EntityPartsHide(esi_2);
+		DestroidStopAiming(esi_2);
 		eax = 1u;
 		return eax;
 	}
@@ -49487,7 +49235,7 @@ uint32_t Spartan_StateMachine(uint32_t esi, uint32_t entry, uint32_t object, uin
 	{
 		start = data;
 		entity = object;
-		SpartanSpecInit(start, ebx, entity, edi);
+		SpartanInit(start, ebx, entity, edi);
 		eax = 1u;
 		return eax;
 	}
@@ -49505,7 +49253,7 @@ uint32_t Spartan_StateMachine(uint32_t esi, uint32_t entry, uint32_t object, uin
 		{
 			transform = data;
 			object_handle = ebx;
-			GameObjectSetTransform(object_handle, transform);
+			EntitySetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -49513,7 +49261,7 @@ uint32_t Spartan_StateMachine(uint32_t esi, uint32_t entry, uint32_t object, uin
 		{
 			transform = data;
 			object_handle = ebx;
-			GameObjectGetTransform(object_handle, transform);
+			EntityGetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -49542,7 +49290,7 @@ uint32_t Spartan_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = SpartanModel;
 	x86_call(vcObjectRelease_entry, 0x0007DA52u, 1, handle);
 	ignored = g_eax;
@@ -49889,9 +49637,9 @@ void Spartan_Register(uint32_t family)
 	EntitySpec_death_motions(SpartanSpec_VA) = SpartanDeathRecord_VA;
 }
 
-/* Sets the RaiderXSpec vtable and function pointers on the object and creates its weapon through
-   WeaponCreate with type 0x1E, storing the handle and initializing the object's fields. */
-void RaiderXSpecInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t entry)
+/* The Raider X's answer to the start message: its weapon and its move, ground-effect, aim and fire
+   functions. */
+void RaiderXInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t entry)
 {
 	uint32_t ammo = 0, eax = 0, ebp_2 = 0, ecx = 0, edi_2 = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, model = 0, node = 0, owner = 0, shell_node = 0, start_2 = 0, type = 0;
 	uint32_t t1 = 0, t2 = 0;
@@ -50026,7 +49774,7 @@ void RaiderXSpecInit(uint32_t start, uint32_t entity_handle, uint32_t entity, ui
 	g_esp = g_esp + 8u;
 }
 
-/* Does the same as SpartanCreateModel but clones the vcObject template at 0x20838C. */
+/* Makes the Raider X's model, a clone of RaiderXModel, with a shadow on the terrain. */
 void RaiderXCreateModel(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
@@ -50196,21 +49944,21 @@ uint32_t RaiderX_StateMachine(uint32_t esi, uint32_t entry, uint32_t object, uin
 					if (eax == 0x3EEu)
 					{
 						entity_2 = object;
-						EntityPartsShow(entity_2);
+						DestroidStartAiming(entity_2);
 						eax = 1u;
 						return eax;
 					}
 					if (eax == 0x3EFu)
 					{
 						entity_2 = object;
-						EntityPartsHide(entity_2);
+						DestroidStopAiming(entity_2);
 						eax = 1u;
 						return eax;
 					}
 					if (eax == 0xF005u)
 					{
 						data_2 = data;
-						EntityApplyControlInput(object, data_2, &ignored, &ebp);
+						AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 						eax = 1u;
 						return eax;
 					}
@@ -50243,7 +49991,7 @@ uint32_t RaiderX_StateMachine(uint32_t esi, uint32_t entry, uint32_t object, uin
 				return eax;
 			}
 			entity_2 = object;
-			EntityPartsHide(entity_2);
+			DestroidStopAiming(entity_2);
 			entry = edi;
 			EntityWeaponDestroy(entity_2, entry);
 			eax = 1u;
@@ -50252,7 +50000,7 @@ uint32_t RaiderX_StateMachine(uint32_t esi, uint32_t entry, uint32_t object, uin
 		esi_2 = object;
 		handle = Entity_model(esi_2);
 		MotionListClearFirstPriority(handle);
-		EntityPartsHide(esi_2);
+		DestroidStopAiming(esi_2);
 		eax = 1u;
 		return eax;
 	}
@@ -50280,7 +50028,7 @@ uint32_t RaiderX_StateMachine(uint32_t esi, uint32_t entry, uint32_t object, uin
 			{
 				transform = data;
 				object_handle = ebp;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -50288,7 +50036,7 @@ uint32_t RaiderX_StateMachine(uint32_t esi, uint32_t entry, uint32_t object, uin
 			{
 				transform = data;
 				object_handle = ebp;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -50315,7 +50063,7 @@ uint32_t RaiderX_StateMachine(uint32_t esi, uint32_t entry, uint32_t object, uin
 	entity = object;
 	entry = edi;
 	entity_handle = ebp;
-	RaiderXSpecInit(start, entity_handle, entity, ebp, esi, edi, entry);
+	RaiderXInit(start, entity_handle, entity, ebp, esi, edi, entry);
 	eax = 1u;
 	return eax;
 }
@@ -50325,7 +50073,7 @@ uint32_t RaiderX_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = RaiderXModel;
 	x86_call(vcObjectRelease_entry, 0x0007ED22u, 1, handle);
 	ignored = g_eax;
@@ -50667,8 +50415,8 @@ void RaiderX_Register(uint32_t family)
 	EntitySpec_death_motions(RaiderXSpec_VA) = RaiderXDeathRecord_VA;
 }
 
-/* Creates the arm-guns motion entry in the MacII's motion list (the motion at 0x208720, fields 0x38 and
-   0x24) and enables parts 0 and 1, the two arm guns, with ObjectSetNodeEnabled. */
+/* Fades in the MacII's arm-aiming motion (MacIIAimArmsMotion) and turns on aim nodes 0 and 1, its two
+   arm guns. */
 void MacIIActivateArmGuns(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0, priority = 0;
@@ -50689,9 +50437,8 @@ void MacIIActivateArmGuns(uint32_t entity)
 	ObjectSetNodeEnabled(handle, part, enabled);
 }
 
-/* Finds the motion global 0x208720 on the node with MotionListFindByMotion, sets its flags 0x50 and end
-   time vcGameTime + 0xFA, and disables parts 0 and 1 with ObjectSetNodeEnabled. */
-void EntityMotionStop(uint32_t entity)
+/* Fades the MacII's arm-aiming motion out and turns its two arm aim nodes off. */
+void MacIIDeactivateArmGuns(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, motion_handle = 0, part = 0;
 
@@ -50714,8 +50461,9 @@ void EntityMotionStop(uint32_t entity)
 	ObjectSetNodeEnabled(handle, part, enabled);
 }
 
-/* Clears the entity's 0x100 flag and stops its motion with EntityMotionStop. */
-void EntityMotionStopIfActive(uint32_t entity)
+/* While the MacII is aiming (flag 0x100): clears the flag and lets go of its arm guns
+   (MacIIDeactivateArmGuns). */
+void MacIIStopAiming(uint32_t entity)
 {
 	uint32_t eax = 0, esi = 0;
 
@@ -50724,14 +50472,13 @@ void EntityMotionStopIfActive(uint32_t entity)
 	if (((eax >> 8) & 1u) != 0u)
 	{
 		Entity_flags(esi) = eax & ~0x100u;
-		EntityMotionStop(esi);
+		MacIIDeactivateArmGuns(esi);
 	}
 }
 
-/* Fetches the entity's target with ObjectGetTargetHandle and GameObjectFromHandle and then, through the
-   weapon list at +0x194, drives the two arm weapons by calling WeaponComputeInterceptAimPoint and
-   ObjectSetNodePosition (probably fires them). */
-uint32_t MacIIFireArmGuns(uint32_t entity_handle)
+/* The MacII's aim function: turns its two arm aim nodes to where a shot at its target would meet it
+   (WeaponComputeInterceptAimPoint). */
+uint32_t MacIIAim(uint32_t entity_handle)
 {
 	uint32_t aim_point = 0, eax = 0, ecx = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node = 0, position = 0, shooter = 0, speed = 0, target = 0;
 
@@ -50795,8 +50542,9 @@ uint32_t MacIIFireArmGuns(uint32_t entity_handle)
 	return eax;
 }
 
-/* Fetches the target with ObjectGetTargetHandle, checks it with ObjectPairIsVisibleByHandle and
-   EntityGetBlendedValue, then fires the weapon at +0x27C through WeaponFire (probably). */
+/* The MacII's fire function: trigger 1 starts a volley of its cannons (fire_mode 4) and trigger 2 fires
+   its arm_weapon, with scatter by EntitySpec.accuracy_second; an AI's MacII only while it sees its
+   target. */
 uint32_t MacIIFireWeapon(uint32_t ecx, uint32_t ebp, uint32_t entity_handle)
 {
 	uint32_t accuracy = 0, amount = 0, cost_scale = 0, damage_scale = 0, direction = 0, eax = 0, edi = 0, entity = 0, esi = 0, factor = 0, handle = 0, handle_a = 0, handle_b = 0, ignored = 0, ignored_2 = 0, object_a = 0, player_trigger = 0, shots = 0, target_count = 0, targets = 0, velocity = 0, weapon = 0;
@@ -50841,7 +50589,7 @@ uint32_t MacIIFireWeapon(uint32_t ecx, uint32_t ebp, uint32_t entity_handle)
 		factor = 0x3E99999Au;
 		amount = float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_second(Entity_spec(esi))));
 		entity_handle = edi;
-		f0 = EntityGetBlendedValue(entity_handle, amount, factor);
+		f0 = EntityScaleBySkill(entity_handle, amount, factor);
 		stack = float_to_bits((float)f0);
 		accuracy = stack;
 		direction = 0u;
@@ -50892,9 +50640,9 @@ void MacIICreateModel(uint32_t entity)
 	g_esp = g_esp + 0xCu;
 }
 
-/* Destroys the five game object handles at 0x26C-0x27C with GameObjectDestroy, clears each slot, then
-   calls EntityDestroyed and zeroes the field at saved_arg0+8. */
-void EntityDestroyOwnHandles(uint32_t entity, uint32_t entry)
+/* The CatsEye's and the MacII's end: destroys the five objects each keeps (four exhausts and a trail, or
+   four cannons and the arm gun), then EntityDestroyed. */
+void EntityDestroyWithAttachments(uint32_t entity, uint32_t entry)
 {
 	uint32_t edi = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	uint32_t saved_entry = 0;
@@ -50933,7 +50681,7 @@ uint32_t MacII_Startup(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi)
 	MEM32(g_esp) = esi;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = edi;
-	GameObjectTypeUseShared();
+	DustEffectTypesUse();
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = Mak2Text_VA;
 	name = MEM32(g_esp);
@@ -51589,7 +51337,7 @@ uint32_t MacII_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = MacIIModel;
 	x86_call(vcObjectRelease_entry, 0x0007FD42u, 1, handle);
 	ignored = g_eax;
@@ -51942,7 +51690,7 @@ uint32_t MacIIUpdateFiring(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t ed
 			entity_handle = MEM32(g_esp);
 			amount = MEM32(g_esp + 4u);
 			factor = MEM32(g_esp + 8u);
-			f0_2 = EntityGetBlendedValue(entity_handle, amount, factor);
+			f0_2 = EntityScaleBySkill(entity_handle, amount, factor);
 			MEMF(g_esp + 0x24u) = (float)f0_2;
 			eax = MEM32(esi_2 + 0x280u);
 			g_esp = g_esp + 0xCu;
@@ -52263,8 +52011,8 @@ uint32_t MacIIUpdateFiring(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t ed
 	return eax;
 }
 
-/* Calls EntityInitialize, creates five weapons with WeaponCreate and installs the MacII vtable and
-   callback pointers (0x7F380, 0x7F420) on the entity. */
+/* The MacII's answer to the start message: its five weapons and its move, ground-effect, aim and fire
+   functions. */
 void MacIIInitialize(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
 	uint32_t ammo = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, model = 0, node = 0, owner = 0, shell_node = 0, start_2 = 0, type = 0;
@@ -52570,14 +52318,14 @@ uint32_t MacII_StateMachine(uint32_t ebp, uint32_t entry, uint32_t object, uint3
 					if (eax == 0x3EFu)
 					{
 						entity = object;
-						EntityMotionStopIfActive(entity);
+						MacIIStopAiming(entity);
 						eax = 1u;
 						return eax;
 					}
 					if (eax == 0xF005u)
 					{
 						data_2 = data;
-						EntityApplyControlInput(object, data_2, &ignored, &ebp);
+						AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 						eax = 1u;
 						return eax;
 					}
@@ -52611,10 +52359,10 @@ uint32_t MacII_StateMachine(uint32_t ebp, uint32_t entry, uint32_t object, uint3
 			}
 			ebp_2 = object;
 			entity = ebp_2;
-			EntityMotionStopIfActive(entity);
+			MacIIStopAiming(entity);
 			entry = esi;
 			entity_2 = ebp_2;
-			EntityDestroyOwnHandles(entity_2, entry);
+			EntityDestroyWithAttachments(entity_2, entry);
 			eax = 1u;
 			return eax;
 		}
@@ -52622,7 +52370,7 @@ uint32_t MacII_StateMachine(uint32_t ebp, uint32_t entry, uint32_t object, uint3
 		handle = Entity_model(esi);
 		MotionListClearFirstPriority(handle);
 		entity = esi;
-		EntityMotionStopIfActive(entity);
+		MacIIStopAiming(entity);
 		eax = 1u;
 		return eax;
 	}
@@ -52640,7 +52388,7 @@ uint32_t MacII_StateMachine(uint32_t ebp, uint32_t entry, uint32_t object, uint3
 		{
 			entity_2 = object;
 			entry = esi;
-			EntityDestroyOwnHandles(entity_2, entry);
+			EntityDestroyWithAttachments(entity_2, entry);
 			eax = 1u;
 			return eax;
 		}
@@ -52650,7 +52398,7 @@ uint32_t MacII_StateMachine(uint32_t ebp, uint32_t entry, uint32_t object, uint3
 			{
 				transform = data;
 				object_handle = edi;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -52658,7 +52406,7 @@ uint32_t MacII_StateMachine(uint32_t ebp, uint32_t entry, uint32_t object, uint3
 			{
 				transform = data;
 				object_handle = edi;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -52771,10 +52519,8 @@ void MacII_Register(uint32_t family)
 	EntitySpec_death_motions(MacIISpec_VA) = MacIIDeathRecord_VA;
 }
 
-/* Rolls vcRandom to pick a bitmask of eight explosion effects and creates each chosen one with
-   EffectCreateInstance at the ship's position (via SceneObjectGetAttachedTransform), calls EntityBlowUp
-   when the roll is at least 0xC0, and stores a vcRandomUnit-scaled value (times 500) in a field of the
-   object passed on the stack as the explosion timer. */
+/* The dying recon ship's timer: explosions at a random choice of its nodes, one chance in four of
+   blowing up (EntityBlowUp), and the next burst within half a second. */
 uint32_t ZenReconShipExplode(uint32_t esi, uint32_t entry, uint32_t dying_handle)
 {
 	uint32_t box = 0, dying_entity = 0, eax = 0, ebx = 0, entity_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, matrix_2 = 0, node = 0, parent = 0, position = 0, position_2 = 0, scale = 0, slot = 0, type = 0;
@@ -52931,9 +52677,8 @@ uint32_t ZenReconShipExplode(uint32_t esi, uint32_t entry, uint32_t dying_handle
 	return eax;
 }
 
-/* Sets the 0x100 bit of the flag word at offset 4 and, only when it was clear, enables the four indexed
-   parts (0, 2, 1, 3) of the object at offset 0x194 through ObjectSetNodeEnabled with value 1. */
-uint32_t EntityPartsEnable(uint32_t entity)
+/* Starts the recon ship's aiming (flag 0x100): turns its model's four aim nodes on. */
+uint32_t ZenReconShipStartAiming(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0;
 
@@ -52961,9 +52706,8 @@ uint32_t EntityPartsEnable(uint32_t entity)
 	return eax;
 }
 
-/* Clears the 0x100 bit of the flag word at offset 4 and, only when it was set, disables the four indexed
-   parts (0, 2, 1, 3) of the object at offset 0x194 through ObjectSetNodeEnabled with value 0. */
-uint32_t EntityPartsDisable(uint32_t entity)
+/* Stops the recon ship's aiming (flag 0x100): turns its model's four aim nodes off. */
+uint32_t ZenReconShipStopAiming(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0;
 
@@ -52991,9 +52735,7 @@ uint32_t EntityPartsDisable(uint32_t entity)
 	return eax;
 }
 
-/* Resolves an object and its target with GameObjectFromHandle and ObjectGetTargetHandle, then, when the
-   target exists, sets the object's four node positions (indices 0-3) on the node at +0x194 via
-   ObjectSetNodePosition from a buffer filled by the unnamed WeaponComputeInterceptAimPoint. */
+/* The recon ship's aim function: turns its four aim nodes to where a shot would meet its target. */
 uint32_t ObjectUpdateTargetNodePositions(uint32_t entity_handle)
 {
 	uint32_t aim_point = 0, eax = 0, ecx = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, node = 0, position = 0, shooter = 0, speed = 0, target = 0;
@@ -53055,10 +52797,9 @@ uint32_t ObjectUpdateTargetNodePositions(uint32_t entity_handle)
 	return eax;
 }
 
-/* Sets the 0x80 bit of the flag word at offset 4, sends GameObjectSendMessage to the object at offset
-   0x18C, turns the returned handle into a pointer with ObjectCacheGetDurationMs and stores it at offset
-   0x294, then attaches it to the model at offset 0x194 through ObjectMotionStart. */
-void ZenReconShipAttachObject(uint32_t edi, uint32_t entity_handle, uint32_t entity, uint32_t motion, uint32_t *p_eax, uint32_t *p_esi)
+/* Sets the recon ship's flag 0x80, tells its controller (message 0x3E8, 0), starts the motion it is
+   given and keeps its length in attach_wait for the update that waits it out. */
+void ZenReconShipMotionWaitStart(uint32_t edi, uint32_t entity_handle, uint32_t entity, uint32_t motion, uint32_t *p_eax, uint32_t *p_esi)
 {
 	uint32_t esi = *p_esi;
 	uint32_t arg2 = 0, blend_ms = 0, eax = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, flags = 0, handle = 0, motion_handle = 0, priority = 0;
@@ -53124,10 +52865,8 @@ void ZenReconShipAttachObject(uint32_t edi, uint32_t entity_handle, uint32_t ent
 	*p_esi = esi_2;
 }
 
-/* Reads the integer at eax; when it is 0 it removes the attachment named by the constant at 0x208C14
-   (found with MotionListFindByMotion) and creates the one named by 0x208C18 in slot 10 with
-   MotionListCreateEntry, when it is 1 it does the reverse, and in both cases marks the removed
-   attachment with flag 0x50 and a vcGameTime+0x64 timer. */
+/* The recon ship's doors (message 0x3EC): 0 closes them and 1 opens them, blending the one door motion
+   out and the other in. */
 uint32_t ZenReconShipSetAttachmentType(uint32_t data, uint32_t entity)
 {
 	uint32_t eax = 0, handle = 0, motion_handle = 0, priority = 0;
@@ -53172,8 +52911,7 @@ uint32_t ZenReconShipSetAttachmentType(uint32_t data, uint32_t entity)
 	return eax;
 }
 
-/* Creates the slot-10 attachment of the model at offset 0x194 with MotionListCreateEntry and gives it
-   the name held at 0x208C14 with flag 0xA and value 0x64. */
+/* The opening case of ZenReconShipSetAttachmentType: starts ZenReconShipOpenDoorsMotion on the model. */
 uint32_t ZenReconShipCreateAttachment(uint32_t entity)
 {
 	uint32_t eax = 0, handle = 0, priority = 0;
@@ -53187,9 +52925,9 @@ uint32_t ZenReconShipCreateAttachment(uint32_t entity)
 	return eax;
 }
 
-/* Sets the ship's +0x8C/+0x90/+0x9C fields and +0x69CE0 handler at +8, clears bits 0x60 in +4 and 8 in
-   +0x84, and sends GameObjectSendMessage 0x3E8 with value 3 to the object at +0x18C. */
-void ZenReconShip_StateEnter(uint32_t entity, uint32_t ecx, uint32_t entry, uint32_t entity_handle)
+/* Entry of the recon ship's flight: its flying move function and motions, the common update, and message
+   0x3E8 (3) to its controller. */
+void ZenReconShipEnterFlight(uint32_t entity, uint32_t ecx, uint32_t entry, uint32_t entity_handle)
 {
 	uint32_t arg5 = 0, data = 0, data_size = 0, ecx_2 = 0, edx = 0, message_id = 0, receiver = 0, sender = 0;
 
@@ -53215,10 +52953,9 @@ void ZenReconShip_StateEnter(uint32_t entity, uint32_t ecx, uint32_t entry, uint
 	g_esp = g_esp + 4u;
 }
 
-/* Clears the ship's +0x8C/+0x90/+0x9C fields and flag bits, calls ObjectMotionStart on the node at
-   +0x194, sends GameObjectSendMessage 0x3E8=3 to +0x18C and 0x3ED=1 to +0x290, and sets scene flags 0x10
-   on the node at +0x194 via vcSceneObjectChangeFlags. */
-uint32_t ZenReconShip_StateActivate(uint32_t entry, uint32_t entity, uint32_t edi)
+/* Entry of the recon ship's landed state: no move, the open idle motion, the collision hull it landed on
+   switched on (message 0x3ED, 1) and its own model taken out of the hit tree. */
+uint32_t ZenReconShipEnterLanded(uint32_t entry, uint32_t entity, uint32_t edi)
 {
 	uint32_t arg2 = 0, blend_ms = 0, clear = 0, data = 0, data_size = 0, eax = 0, ecx = 0, flags = 0, handle = 0, ignored = 0, ignored_3 = 0, message_id = 0, motion_handle = 0, priority = 0, receiver = 0, sender = 0, set = 0;
 
@@ -53263,10 +53000,9 @@ uint32_t ZenReconShip_StateActivate(uint32_t entry, uint32_t entity, uint32_t ed
 	return eax;
 }
 
-/* When *arg0 is zero, sends GameObjectSendMessage 0x3ED=0 to the object at +0x290, clears scene flags
-   0x14 on the node at +0x194 via vcSceneObjectChangeFlags, and sets the context's state field +0xE to 3
-   and bit 1 of +0x10. */
-uint32_t ZenReconShip_StateDeactivate(uint32_t data, uint32_t ecx, uint32_t entry, uint32_t entity, uint32_t entity_handle)
+/* The landed recon ship's answer to the mode request 0 (message 0x3ED): switches its collision hull off,
+   puts its own model back in play and goes to state 3, the take-off. */
+uint32_t ZenReconShipStartTakeoff(uint32_t data, uint32_t ecx, uint32_t entry, uint32_t entity, uint32_t entity_handle)
 {
 	uint32_t clear = 0, data_2 = 0, data_size = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0, set = 0;
 
@@ -53296,8 +53032,8 @@ uint32_t ZenReconShip_StateDeactivate(uint32_t data, uint32_t ecx, uint32_t entr
 	return data;
 }
 
-/* Decrements the ship's +0x294 counter by 0x21 and, while it stays positive, calls EntityUpdate;
-   otherwise clears bit 0x80 of +4 and sets the context's state field +0xE to 1. */
+/* The recon ship's update while the landing motion lasts (33 ms a step); then clears flag 0x80 and goes
+   to state 1, landed. */
 uint32_t ZenReconShip_StateCountdownToState1(uint32_t ebx, uint32_t entry, uint32_t object)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, entity_handle = 0, esi = 0;
@@ -53321,8 +53057,8 @@ uint32_t ZenReconShip_StateCountdownToState1(uint32_t ebx, uint32_t entry, uint3
 	return eax;
 }
 
-/* Decrements the ship's +0x294 counter by 0x21 and, while it stays positive, calls EntityUpdate;
-   otherwise clears bit 0x80 of +4 and sets the context's state field +0xE to 0. */
+/* The recon ship's update while the take-off motion lasts (33 ms a step); then clears flag 0x80 and goes
+   to state 0, flight. */
 uint32_t ZenReconShip_StateCountdownToState0(uint32_t ebx, uint32_t entry, uint32_t object)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, entity_handle = 0, esi = 0;
@@ -53345,9 +53081,9 @@ uint32_t ZenReconShip_StateCountdownToState0(uint32_t ebx, uint32_t entry, uint3
 	return eax;
 }
 
-/* Initializes the Zen recon ship by setting its ZenReconShipSpec_VA vtable, creating three weapons with
-   WeaponCreate and effect handles with EffectCreateInstance, installing the scene callbacks, and setting
-   the initial state. */
+/* Starts a ZenReconShip: its spec and EntityInitialize, the thrust, light and trail effects on its
+   model's nodes, its two cannons and its missile launcher, its aim and fire functions, and state 0
+   (flying) or 1 (landed) as EntityStart.mode says. */
 void ZenReconShipConstruct(uint32_t entity, uint32_t entity_handle, uint32_t entry, uint32_t start)
 {
 	uint32_t ammo = 0, box = 0, data = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, model = 0, node = 0, node_2 = 0, object_handle = 0, owner = 0, parent = 0, position = 0, scale = 0, shell_node = 0, start_2 = 0, type = 0;
@@ -53484,9 +53220,8 @@ void ZenReconShipConstruct(uint32_t entity, uint32_t entity_handle, uint32_t ent
 	GameObjectEntry_flags(ebp) = ecx;
 }
 
-/* Clones the scene object MEM32(0x208C04) with vcObjectClone, stores it at +0x194 and sets its
-   transform, calls LevelTerrainGetObject/ShadowCreateForObject, then clears the ship's five effect
-   handles at +0x26C. */
+/* Makes the recon ship's model, a clone of ZenReconShipModel, with a shadow on the terrain, and empties
+   its five effect handles. */
 void ZenReconShipCreateClone(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
@@ -53569,9 +53304,9 @@ uint32_t ZenReconShipDestroy(uint32_t entity, uint32_t entry)
 	return eax;
 }
 
-/* When the recon ship's two flags are set it calls ZenReconShipAttachObject and points the update slot
-   at ZenReconShip_StateCountdownToState1. */
-uint32_t ZenReconShipTryAttachObject(uint32_t data, uint32_t entity, uint32_t esi, uint32_t edi, uint32_t entry, uint32_t entity_handle)
+/* A landing recon ship's answer to its steerings' report (message 0xF005): notes which finished and,
+   once both have, starts the opening motion and waits it out. */
+uint32_t ZenReconShipSteeringFinished(uint32_t data, uint32_t entity, uint32_t esi, uint32_t edi, uint32_t entry, uint32_t entity_handle)
 {
 	uint32_t edx = 0, entity_2 = 0, entity_handle_2 = 0, motion = 0;
 	uint32_t saved_entity_handle = 0, saved_entry = 0;
@@ -53594,7 +53329,7 @@ uint32_t ZenReconShipTryAttachObject(uint32_t data, uint32_t entity, uint32_t es
 			motion = ZenReconShipOpenMotion;
 			entity_2 = entity;
 			entity_handle_2 = saved_entity_handle;
-			ZenReconShipAttachObject(edi, entity_handle_2, entity_2, motion, &data, &esi);
+			ZenReconShipMotionWaitStart(edi, entity_handle_2, entity_2, motion, &data, &esi);
 			MEM32(saved_entry + 8u) = 0x81520u;
 		}
 	}
@@ -53607,7 +53342,7 @@ uint32_t ZenReconShip_Shutdown(void)
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, type = 0;
 	uint32_t stack_1C = 0, stack_2C = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = ZenReconShipModel;
 	x86_call(vcObjectRelease_entry, 0x00082052u, 1, handle);
 	ignored = g_eax;
@@ -53832,11 +53567,10 @@ uint32_t ZenReconShip_Shutdown(void)
 	return eax;
 }
 
-/* Iterates GameObjectFamilies(2), resolving each handle with GameObjectFromHandle, and keeps the object
-   whose squared distance to this object's position (ebp+8) is smallest, storing its handle at 0x290 and
-   then building a scene object at that position through TurnToTargetSteeringReplace and
-   LandingSteeringReplace. */
-void ZenReconShipFindNearestObject(uint32_t eax, uint32_t entry, uint32_t entity_handle, uint32_t entity)
+/* The flying recon ship's answer to the mode request 1 (message 0x3ED): takes the nearest
+   ZenReconCollision as the place to land (mode_receiver), steers to turn and come down on it, and goes
+   to state 2. */
+void ZenReconShipStartLanding(uint32_t eax, uint32_t entry, uint32_t entity_handle, uint32_t entity)
 {
 	uint32_t data = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, steering_handle = 0;
 	uint32_t saved_eax = 0, stack_5C = 0, stack = 0, stack_64 = 0, stack_68 = 0, stack_6C = 0, stack_70 = 0, stack_74 = 0, saved_entity_handle = 0, saved_entry = 0;
@@ -54009,7 +53743,7 @@ uint32_t ZenReconShip_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t
 						}
 						esi_2 = object;
 						stack = esi_2;
-						EntityPartsDisable(esi_2);
+						ZenReconShipStopAiming(esi_2);
 						motion_count = 0u;
 						death_motion = 0u;
 						entity_6 = esi_2;
@@ -54029,14 +53763,14 @@ uint32_t ZenReconShip_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t
 							if (eax == 0x3EEu)
 							{
 								entity_5 = object;
-								EntityPartsEnable(entity_5);
+								ZenReconShipStartAiming(entity_5);
 								eax = 1u;
 								return eax;
 							}
 							if (eax == 0x3EFu)
 							{
 								entity_5 = object;
-								EntityPartsDisable(entity_5);
+								ZenReconShipStopAiming(entity_5);
 								eax = 1u;
 								return eax;
 							}
@@ -54061,7 +53795,7 @@ uint32_t ZenReconShip_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t
 							if (eax == 0xF005u)
 							{
 								data_2 = message_data;
-								EntityApplyControlInput(object, data_2, &ignored, &ebp);
+								AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 								eax = 1u;
 								return eax;
 							}
@@ -54077,7 +53811,7 @@ uint32_t ZenReconShip_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t
 							return eax;
 						}
 						esi_2 = object;
-						EntityPartsDisable(esi_2);
+						ZenReconShipStopAiming(esi_2);
 						handle = Entity_model(esi_2);
 						MotionListClearFirstPriority(handle);
 						entry_3 = ebx;
@@ -54090,7 +53824,7 @@ uint32_t ZenReconShip_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t
 					motion = ZenReconShipCloseMotion;
 					entity_6 = esi_2;
 					entity_handle_2 = edi;
-					ZenReconShipAttachObject(edi, entity_handle_2, entity_6, motion, &ignored, &esi_2);
+					ZenReconShipMotionWaitStart(edi, entity_handle_2, entity_6, motion, &ignored, &esi_2);
 					edx = MEM32(esi_2);
 					MEM32(esi_2 + 0x8Cu) = 0xF0760u;
 					MEM32(edx + 0xC0u) = ZenReconShipMotions_VA;
@@ -54106,14 +53840,14 @@ uint32_t ZenReconShip_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t
 						if (eax == 0x3EEu)
 						{
 							entity_5 = object;
-							EntityPartsEnable(entity_5);
+							ZenReconShipStartAiming(entity_5);
 							eax = 1u;
 							return eax;
 						}
 						if (eax == 0x3EFu)
 						{
 							entity_5 = object;
-							EntityPartsDisable(entity_5);
+							ZenReconShipStopAiming(entity_5);
 							eax = 1u;
 							return eax;
 						}
@@ -54150,17 +53884,17 @@ uint32_t ZenReconShip_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t
 						}
 						esi_2 = message_data;
 						data_2 = esi_2;
-						EntityApplyControlInput(object, data_2, &ignored, &ebp);
+						AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 						entity = saved_object;
 						entity_handle = edi;
 						entry_3 = ebx;
 						data = esi_2;
-						ZenReconShipTryAttachObject(data, entity, esi_2, edi, entry_3, entity_handle);
+						ZenReconShipSteeringFinished(data, entity, esi_2, edi, entry_3, entity_handle);
 						eax = 1u;
 						return eax;
 					}
 					esi_2 = object;
-					EntityPartsDisable(esi_2);
+					ZenReconShipStopAiming(esi_2);
 					handle = Entity_model(esi_2);
 					MotionListClearFirstPriority(handle);
 					entry_3 = ebx;
@@ -54181,7 +53915,7 @@ uint32_t ZenReconShip_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t
 			{
 				entity_5 = object;
 				entry = ebx;
-				ZenReconShip_StateActivate(entry, entity_5, edi);
+				ZenReconShipEnterLanded(entry, entity_5, edi);
 				eax = 1u;
 				return eax;
 			}
@@ -54236,21 +53970,21 @@ uint32_t ZenReconShip_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t
 						if (eax == 0x3EEu)
 						{
 							entity_5 = object;
-							EntityPartsEnable(entity_5);
+							ZenReconShipStartAiming(entity_5);
 							eax = 1u;
 							return eax;
 						}
 						if (eax == 0x3EFu)
 						{
 							entity_5 = object;
-							EntityPartsDisable(entity_5);
+							ZenReconShipStopAiming(entity_5);
 							eax = 1u;
 							return eax;
 						}
 						if (eax == 0xF005u)
 						{
 							data_2 = message_data;
-							EntityApplyControlInput(object, data_2, &ignored, &ebp);
+							AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 							eax = 1u;
 							return eax;
 						}
@@ -54284,12 +54018,12 @@ uint32_t ZenReconShip_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t
 				entity_handle_2 = edi;
 				entity_4 = object;
 				entry_2 = ebx;
-				ZenReconShip_StateDeactivate(data, ecx, entry_2, entity_4, entity_handle_2);
+				ZenReconShipStartTakeoff(data, ecx, entry_2, entity_4, entity_handle_2);
 				eax = 1u;
 				return eax;
 			}
 			esi_2 = object;
-			EntityPartsDisable(esi_2);
+			ZenReconShipStopAiming(esi_2);
 			handle = Entity_model(esi_2);
 			MotionListClearFirstPriority(handle);
 			entry_3 = ebx;
@@ -54311,7 +54045,7 @@ uint32_t ZenReconShip_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t
 			if (eax == 0xFFFAu)
 			{
 				esi_2 = object;
-				EntityPartsDisable(esi_2);
+				ZenReconShipStopAiming(esi_2);
 				handle = Entity_model(esi_2);
 				MotionListClearFirstPriority(handle);
 				entry_3 = ebx;
@@ -54369,21 +54103,21 @@ uint32_t ZenReconShip_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t
 				if (eax == 0x3EEu)
 				{
 					entity_5 = object;
-					EntityPartsEnable(entity_5);
+					ZenReconShipStartAiming(entity_5);
 					eax = 1u;
 					return eax;
 				}
 				if (eax == 0x3EFu)
 				{
 					entity_5 = object;
-					EntityPartsDisable(entity_5);
+					ZenReconShipStopAiming(entity_5);
 					eax = 1u;
 					return eax;
 				}
 				if (eax == 0xF005u)
 				{
 					data_2 = message_data;
-					EntityApplyControlInput(object, data_2, &ignored, &ebp);
+					AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 					eax = 1u;
 					return eax;
 				}
@@ -54409,7 +54143,7 @@ uint32_t ZenReconShip_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t
 			entity_7 = object;
 			entity_handle = edi;
 			entry_3 = ebx;
-			ZenReconShipFindNearestObject(eax, entry_3, entity_handle, entity_7);
+			ZenReconShipStartLanding(eax, entry_3, entity_handle, entity_7);
 			eax = 1u;
 			return eax;
 		}
@@ -54417,7 +54151,7 @@ uint32_t ZenReconShip_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t
 		entity_2 = object;
 		entity_handle_2 = edi;
 		entry_4 = ebx;
-		ZenReconShip_StateEnter(entity_2, ecx, entry_4, entity_handle_2);
+		ZenReconShipEnterFlight(entity_2, ecx, entry_4, entity_handle_2);
 		eax = 1u;
 		return eax;
 	}
@@ -54445,7 +54179,7 @@ uint32_t ZenReconShip_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t
 			{
 				transform = message_data;
 				object_handle = edi;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -54453,7 +54187,7 @@ uint32_t ZenReconShip_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t
 			{
 				transform = message_data;
 				object_handle = edi;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -54565,10 +54299,9 @@ void ZenReconShip_Register(uint32_t family)
 	EntitySpec_death_motions(ZenReconShipSpec_VA) = ZenReconShipDeathRecord_VA;
 }
 
-/* Copies position, rotation, scale and the owner handle (via GameObjectFromHandle) from the spawn object
-   into the flare instance, builds its transform with MatrixSetEulerAngles, rolls random spread and turn
-   values with vcRandomSpread and vcRandomUnit, and attaches it to its scene object with
-   SceneObjectSetTransform using a lifetime from RandomSpreadRange. */
+/* A flare's answer to the start message: takes its place, angles, velocity and owner's side from the
+   EntityStart, its collision groups by side, a random spin and the time it flies before it lights, and
+   goes to state 0. */
 void FlareInitFromSpawn(uint32_t start, uint32_t flare, uint32_t entry, uint32_t time)
 {
 	uint16_t edi_2 = 0;
@@ -54686,9 +54419,8 @@ void FlareInitFromSpawn(uint32_t start, uint32_t flare, uint32_t entry, uint32_t
 	GameObjectEntry_flags(eax) = ecx | 1u;
 }
 
-/* Clones FlareSceneObject and the FlareFxFlareExplosionParticles/FlareFxFlareParticles effects, creates
-   the flare's vcObject, sets scene flags and the scale transform with vcVolumeObjectSetHitBounds, and
-   stores the flare's scene object with vcSceneObjectSetUser. */
+/* Makes a flare's model with its hit bounds and the three clones it shows in turn: the flare itself and
+   its burn and explosion particles. */
 void FlareCreateSceneObjects(uint32_t flare, uint32_t flare_handle)
 {
 	uint32_t bounds = 0, eax = 0, ecx = 0, flags = 0, handle = 0, ignored = 0, ignored_2 = 0, type = 0, user = 0;
@@ -54742,9 +54474,9 @@ void FlareCreateSceneObjects(uint32_t flare, uint32_t flare_handle)
 	g_esp = g_esp + 0x18u;
 }
 
-/* Calls vcSceneObjectChangeFlags on the flare scene objects at 0x194 and 0x270/0x274/0x278, then calls
-   vcParticleSystemStopEmitting on the latter two. */
-void FlareSceneObjectsChangeFlags(uint32_t flare)
+/* A destroyed flare: takes its model out of the hit tree, hides its three clones and stops its two
+   particle systems emitting. */
+void FlareDeactivate(uint32_t flare)
 {
 	uint32_t clear = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0;
 
@@ -54865,9 +54597,9 @@ double MissileSeekRange(void)
 	return f0;
 }
 
-/* Resolves a handle with GameObjectFromHandle (or GameObjectLastObject) and returns the object's +0x288
-   field, the value MissileComputeSteering steers toward. */
-uint32_t ObjectGetForwardObject(uint32_t object_handle)
+/* Gives the side of the flare with this handle (Flare.side), 0 when it is gone; a missile's seeker
+   ignores flares of its own side. */
+uint32_t FlareGetSide(uint32_t object_handle)
 {
 	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
 
@@ -54888,8 +54620,8 @@ uint32_t ObjectGetForwardObject(uint32_t object_handle)
 	return eax;
 }
 
-/* Advances the flare age by LevelGravityGet scaled by 0.001089, rebuilds its matrix with
-   MatrixSetEulerAngles, and updates the scene objects at 0x194 and 0x270 with SceneObjectSetTransform. */
+/* A launched flare's update: gravity pulls its velocity down, it moves on and tumbles by its spin, its
+   model and first clone with it. */
 uint32_t FlareUpdate(uint32_t object)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, heading = 0, matrix = 0, out = 0, pitch = 0, position = 0, roll = 0;
@@ -54954,9 +54686,9 @@ uint32_t FlareUpdate(uint32_t object)
 	return eax;
 }
 
-/* Rebuilds the flare transform and scene objects, scales the vector at 0x14 by 0.95, and zeroes the
-   vector and age fields when its squared length falls below 1.0. */
-uint32_t FlareShrinkUpdate(uint32_t entry, uint32_t object)
+/* A burning flare's update: it drifts on, losing speed each step, with its model and particle systems;
+   once nearly at rest it stops updating. */
+uint32_t FlareBurnUpdate(uint32_t entry, uint32_t object)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, matrix = 0, position = 0;
 	uint32_t saved_edi = 0, stack = 0, stack_1FFFFC = 0, saved_entry = 0;
@@ -55032,10 +54764,9 @@ uint32_t FlareShrinkUpdate(uint32_t entry, uint32_t object)
 	return eax;
 }
 
-/* Scales the flare vector at 0x14 by 0.8, updates scene objects at 0x274/0x278 with
-   SceneObjectSetTransform and vcParticleSystemStartEmitting, changes their vcSceneObjectChangeFlags, and
-   sets the finish bits in the state object at edi+0xE and edi+0x10. */
-void FlareFinish(uint32_t flare, uint32_t entry)
+/* Lights a flare once it has flown clear: slows it, starts its two particle systems in place of its
+   first clone, makes its model hittable and goes to state 1, burning. */
+void FlareIgnite(uint32_t flare, uint32_t entry)
 {
 	uint32_t clear = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, position = 0, set = 0;
 	uint32_t saved_eax = 0, saved_eax_2 = 0;
@@ -55098,11 +54829,9 @@ void FlareFinish(uint32_t flare, uint32_t entry)
 	GameObjectEntry_flags(entry) = ecx;
 }
 
-/* Picks a random signed spread around the flare entity and, when the flare object resolves through
-   GameObjectFromHandle, fills the entity's offset vectors and calls Matrix3x3MultiplyVector,
-   SceneObjectSetTransform, vcSceneObjectChangeFlags and FlareFinish to build the effect, otherwise calls
-   GameObjectDestroy on the handle. */
-void FlareSpawnEffectWithRandomOffset(uint32_t flare, uint32_t entry, uint32_t flare_handle)
+/* Launches a flare: kicks it off to one side of its owner, shows it, plays a firing sound and sets its
+   update and the timer that lights it (at once when that is 0). Destroyed if the owner is gone. */
+void FlareLaunch(uint32_t flare, uint32_t entry, uint32_t flare_handle)
 {
 	uint32_t clear = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entry_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, matrix = 0, out = 0, position = 0, position_2 = 0, set = 0, sound_handle = 0, vector = 0;
 	uint32_t stack_1C = 0, saved_eax = 0, stack = 0, stack_28 = 0, saved_flare_handle = 0, saved_entry = 0;
@@ -55205,7 +54934,7 @@ void FlareSpawnEffectWithRandomOffset(uint32_t flare, uint32_t entry, uint32_t f
 	else
 	{
 		entry_2 = saved_entry;
-		FlareFinish(esi, entry_2);
+		FlareIgnite(esi, entry_2);
 	}
 	list = FlareFireSounds_VA;
 	eax = vcObjectListGetNext(list);
@@ -55215,10 +54944,9 @@ void FlareSpawnEffectWithRandomOffset(uint32_t flare, uint32_t entry, uint32_t f
 	g_esp = g_esp + 0x18u;
 }
 
-/* Computes the length of the vector at the object's +0x14 offset and creates effect instance 6 at the
-   object's position (eax+8, eax+0x30) with EffectCreateInstance, then destroys the handle with
-   GameObjectDestroy. */
-void FlareCreateEffectAndDestroy(uint32_t flare, uint32_t flare_handle)
+/* A flare shot out or burnt out: a puff of smoke (SmokeLight02Effect), larger the faster it still moves,
+   and the flare destroyed. */
+void FlareExplode(uint32_t flare, uint32_t flare_handle)
 {
 	uint32_t box = 0, ebx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, node = 0, parent = 0, position = 0, scale = 0, type = 0;
 	uint32_t stack = 0, stack_8 = 0, saved_flare_handle = 0;
@@ -55276,7 +55004,7 @@ uint32_t Flare_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uin
 			}
 			flare = object;
 			flare_handle = ecx;
-			FlareCreateEffectAndDestroy(flare, flare_handle);
+			FlareExplode(flare, flare_handle);
 			eax = 1u;
 			return eax;
 		}
@@ -55289,14 +55017,14 @@ uint32_t Flare_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uin
 				return eax;
 			}
 			flare_2 = object;
-			FlareFinish(flare_2, edi);
+			FlareIgnite(flare_2, edi);
 			eax = 1u;
 			return eax;
 		}
 		flare = object;
 		flare_handle = ecx;
 		entry = edi;
-		FlareSpawnEffectWithRandomOffset(flare, entry, flare_handle);
+		FlareLaunch(flare, entry, flare_handle);
 		eax = 1u;
 		return eax;
 	}
@@ -55316,7 +55044,7 @@ uint32_t Flare_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uin
 			if (eax == 0xFFFAu)
 			{
 				flare_2 = object;
-				FlareSceneObjectsChangeFlags(flare_2);
+				FlareDeactivate(flare_2);
 				eax = 1u;
 				return eax;
 			}
@@ -55340,7 +55068,7 @@ uint32_t Flare_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uin
 				return eax;
 			}
 			flare_handle = ecx;
-			FlareCreateEffectAndDestroy(eax, flare_handle);
+			FlareExplode(eax, flare_handle);
 			eax = 1u;
 			return eax;
 		}
@@ -55410,10 +55138,8 @@ void Flare_RegisterTail(void)
 	FlareConstantPointers(3) = FlareHits_VA;
 }
 
-/* Destroys the object at 0x27C and calls ObjectRemoveFromQuadtree on 0x284 when the state is 0, and for
-   state 1 creates a scout beacon with EffectCreateInstance (type 0x52,
-   PodScoutSpaceDummyScoutBeaconNode), makes a node from 0x208D18 with vcObjectListGetNext and positions
-   it with vcSoundPlayAtPointHeld. */
+/* Message 0x3EC to a space scout pod: 1 lights its scout beacon (ScoutPodRadarEffect) and plays a
+   call-strike sound held at the pod, 0 takes both away. */
 void PodScoutSpaceUpdateScoutBeacon(uint32_t data, uint32_t entity)
 {
 	uint32_t box = 0, eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, matrix = 0, node = 0, object = 0, parent = 0, position = 0, position_2 = 0, scale = 0, sound_handle = 0, type = 0;
@@ -55459,10 +55185,9 @@ void PodScoutSpaceUpdateScoutBeacon(uint32_t data, uint32_t entity)
 	vcSoundPlayAtPointHeld(sound_handle, position_2);
 }
 
-/* Sets the object's spec with EntityInitialize and creates the footjet, earjet and target nodes
-   (PodScoutSpaceFootjetL/RNode, PodScoutSpaceEarjetL/RNode, PodScoutSpaceTargetNode) with
-   EffectCreateInstance, storing them at 0x26C-0x280 and clearing its state fields. */
-void PodScoutSpaceCreateJetNodes(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
+/* The space scout pod's answer to the start message: its four jet effects and target effect, its move
+   function and the common update, in state 0. */
+void PodScoutSpaceInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
 	uint32_t box = 0, eax = 0, ecx = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, ignored = 0, matrix = 0, node = 0, parent = 0, position = 0, scale = 0, start_2 = 0, type = 0;
 
@@ -55530,9 +55255,8 @@ void PodScoutSpaceCreateJetNodes(uint32_t start, uint32_t entity_handle, uint32_
 	GameObjectEntry_flags(entry) = eax;
 }
 
-/* Calls GameObjectDestroy on the six node handles at 0x26C, clears them, calls ObjectRemoveFromQuadtree
-   on the handle at 0x284, and calls EntityDestroyed to tear the object down. */
-void PodScoutSpaceDestroyNodes(uint32_t entity, uint32_t entry)
+/* A destroyed space scout pod: destroys its effects, stops its held sound and runs EntityDestroyed. */
+void PodScoutSpaceDestroy(uint32_t entity, uint32_t entry)
 {
 	uint32_t eax = 0, edi = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0;
 	uint32_t saved_entry = 0;
@@ -55629,7 +55353,7 @@ uint32_t PodScoutSpace_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, 
 		{
 			entity_3 = object;
 			entry = edi;
-			PodScoutSpaceDestroyNodes(entity_3, entry);
+			PodScoutSpaceDestroy(entity_3, entry);
 			eax = 1u;
 			return eax;
 		}
@@ -55683,7 +55407,7 @@ uint32_t PodScoutSpace_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, 
 			if (edx == 0xF005u)
 			{
 				data_3 = data;
-				EntityApplyControlInput(object, data_3, &ignored, &ebp);
+				AIOnSteeringFinished(object, data_3, &ignored, &ebp);
 				eax = 1u;
 				return eax;
 			}
@@ -55711,7 +55435,7 @@ uint32_t PodScoutSpace_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, 
 		{
 			entity = object;
 			start = data;
-			PodScoutSpaceCreateJetNodes(start, ecx, entity, edi);
+			PodScoutSpaceInit(start, ecx, entity, edi);
 			eax = 1u;
 			return eax;
 		}
@@ -55719,7 +55443,7 @@ uint32_t PodScoutSpace_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, 
 		{
 			entity_3 = object;
 			entry = edi;
-			PodScoutSpaceDestroyNodes(entity_3, entry);
+			PodScoutSpaceDestroy(entity_3, entry);
 			eax = 1u;
 			return eax;
 		}
@@ -55729,7 +55453,7 @@ uint32_t PodScoutSpace_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, 
 			{
 				transform = data;
 				object_handle = ecx;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -55737,7 +55461,7 @@ uint32_t PodScoutSpace_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, 
 			{
 				transform = data;
 				object_handle = ecx;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -55774,7 +55498,7 @@ uint32_t PodScoutSpace_Startup(void)
 {
 	uint32_t clear = 0, count = 0, eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, name = 0, name_2 = 0, range_max = 0, range_min = 0, set = 0, snd_name = 0, type = 0, type_2 = 0;
 
-	GameObjectTypeUseShared();
+	DustEffectTypesUse();
 	name = PodScoutNameText_VA;
 	eax = vcMultiSubObjectCreateByName(name);
 	clear = 0u;
@@ -55962,7 +55686,7 @@ uint32_t PodScoutSpace_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = PodScoutSpaceScene;
 	x86_call(vcObjectRelease_entry, 0x00084332u, 1, handle);
 	ignored = g_eax;
@@ -56167,9 +55891,8 @@ void PodScoutSpace_Register(uint32_t family)
 	EntitySpec_death_motions(PodScoutSpaceSpec_VA) = PodScoutSpaceDeathRecord_VA;
 }
 
-/* If the object's bit 0x100 flag is clear, sets it and creates the motion from the global at 0x209518
-   (via MotionListCreateEntry) in the object's motion list, sets its fields to 0x2A/0xFA, and starts it
-   with ObjectSetNodeEnabled. */
+/* The Gladiator starts aiming (message 0x3EE): fades in GladiatorHatchesOpenMotion and turns on aim node
+   0. */
 void GladiatorOpenHatches(uint32_t object)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0, priority = 0;
@@ -56191,8 +55914,7 @@ void GladiatorOpenHatches(uint32_t object)
 	}
 }
 
-/* Finds the motion at the global 0x209518 with MotionListFindByMotion and sets its 0x38 bits 0x50 and
-   its times to 0xFA and vcGameTime+0xFA, then calls ObjectSetNodeEnabled. */
+/* Fades the Gladiator's open-hatches motion out and turns aim node 0 off. */
 void GladiatorStopHatchesMotion(uint32_t object)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, motion_handle = 0, part = 0;
@@ -56212,7 +55934,7 @@ void GladiatorStopHatchesMotion(uint32_t object)
 	ObjectSetNodeEnabled(handle, part, enabled);
 }
 
-/* Clears the object's bit 0x100 flag and calls GladiatorStopHatchesMotion to stop the motion. */
+/* The Gladiator stops aiming: if it was, GladiatorStopHatchesMotion. */
 void GladiatorCloseHatches(uint32_t object)
 {
 	uint32_t eax = 0, esi = 0;
@@ -56226,9 +55948,9 @@ void GladiatorCloseHatches(uint32_t object)
 	}
 }
 
-/* The end of an entity's dying state (state 2 of some 40 types): clears flag 0x10 of its model's scene
-   object, starts its fade over EntitySpec.fade_time and sets the state's timer to that plus 33 ms; the
-   state then destroys the entity. */
+/* The end of an entity's dying state: takes its model out of the hit tree, starts its fade over
+   EntitySpec.fade_time and sets the state's timer to that plus 33 ms; the state then destroys the
+   entity. */
 uint32_t EntityStartFading(uint32_t entity, uint32_t entry)
 {
 	uint32_t clear = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0, value = 0;
@@ -56244,14 +55966,14 @@ uint32_t EntityStartFading(uint32_t entity, uint32_t entry)
 	ignored_3 = g_edx;
 	value = MEM32(EntitySpec_fade_time(Entity_spec(entity)));
 	handle = Entity_model(entity);
-	GameObjectSetTimedFlag(handle, value);
+	ObjectFadeOut(handle, value);
 	eax = EntitySpec_fade_time(Entity_spec(entity));
 	MEM32(saved_entry + 0x18u) = MEM32(eax) + 0x21u;
 	return eax;
 }
 
-/* sets GladiatorSpec_VA, creates the chest and secondary weapons with WeaponCreate, and installs the
-   object's callback pointers. */
+/* The Gladiator's answer to the start message: GladiatorMachineGunWeapon, its missile launcher and its
+   move, ground-effect, aim and fire functions. */
 void GladiatorInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
 	uint32_t ammo = 0, data = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, model = 0, node = 0, object_handle = 0, owner = 0, shell_node = 0, start_2 = 0, type = 0;
@@ -56356,7 +56078,7 @@ void GladiatorInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint
 	GameObjectEntry_flags(eax) = ecx;
 }
 
-/* clones GladiatorModel with vcObjectClone into the object's scene slot and sets its position and scale. */
+/* Makes the Gladiator's model, a clone of GladiatorModel, with a shadow on the terrain. */
 void GladiatorCreateModel(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
@@ -56540,7 +56262,7 @@ uint32_t Gladiator_StateMachine(uint32_t ebp, uint32_t entry, uint32_t object, u
 					if (eax == 0xF005u)
 					{
 						data_2 = data;
-						EntityApplyControlInput(object, data_2, &ignored, &ebp);
+						AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 						eax = 1u;
 						return eax;
 					}
@@ -56613,7 +56335,7 @@ uint32_t Gladiator_StateMachine(uint32_t ebp, uint32_t entry, uint32_t object, u
 			{
 				transform = data;
 				object_handle = edi;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -56621,7 +56343,7 @@ uint32_t Gladiator_StateMachine(uint32_t ebp, uint32_t entry, uint32_t object, u
 			{
 				transform = data;
 				object_handle = edi;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -56668,7 +56390,7 @@ uint32_t Gladiator_Startup(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t ed
 	MEM32(g_esp) = esi;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = edi;
-	GameObjectTypeUseShared();
+	DustEffectTypesUse();
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = GladiatorText_VA;
 	name = MEM32(g_esp);
@@ -57255,7 +56977,7 @@ uint32_t Gladiator_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = GladiatorModel;
 	x86_call(vcObjectRelease_entry, 0x00085792u, 1, handle);
 	ignored = g_eax;
@@ -57607,7 +57329,7 @@ void Gladiator_Register(uint32_t family)
 	EntitySpec_death_motions(GladiatorSpec_VA) = GladiatorDeathRecord_VA;
 }
 
-/* gets object type 0xA, sets its flags and timer, and enables subobjects 0-2 with ObjectSetNodeEnabled. */
+/* Fades in the space heavy artillery pod's aim motion and turns on its aim nodes. */
 uint32_t PodHeavyArtillerySpaceActivate(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0, priority = 0;
@@ -57633,8 +57355,7 @@ uint32_t PodHeavyArtillerySpaceActivate(uint32_t entity)
 	return eax;
 }
 
-/* finds the object by global 0x2099D0, sets its flags and timer, and disables subobjects 0-2 with
-   ObjectSetNodeEnabled. */
+/* Fades the space heavy artillery pod's aim motion out and turns its aim nodes off. */
 uint32_t PodHeavyArtillerySpaceDeactivate(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, motion_handle = 0, part = 0;
@@ -57663,8 +57384,8 @@ uint32_t PodHeavyArtillerySpaceDeactivate(uint32_t entity)
 	return eax;
 }
 
-/* clears flag 0x100 and calls PodHeavyArtillerySpaceDeactivate. */
-uint32_t PodHeavyArtillerySpaceDeactivateOnFlag(uint32_t entity)
+/* The space heavy artillery pod stops aiming: if it was, PodHeavyArtillerySpaceDeactivate. */
+uint32_t PodHeavyArtillerySpaceStopAiming(uint32_t entity)
 {
 	uint32_t eax = 0, esi = 0;
 
@@ -57678,9 +57399,8 @@ uint32_t PodHeavyArtillerySpaceDeactivateOnFlag(uint32_t entity)
 	return eax;
 }
 
-/* Sets the PodHeavyArtillerySpaceSpec_VA vtable, calls EntityInitialize for base setup, creates the two
-   weapons with WeaponCreate, resolves them with GameObjectFromHandle, and stores the model and weapon
-   handle fields. */
+/* The space heavy artillery pod's answer to the start message: its thrust effects, its two weapons and
+   its move, aim and fire functions. */
 uint32_t PodHeavyArtillerySpaceCreate(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
 	uint32_t ammo = 0, box = 0, data = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, model = 0, node = 0, node_2 = 0, object_handle = 0, owner = 0, parent = 0, position = 0, scale = 0, shell_node = 0, start_2 = 0, type = 0;
@@ -57832,8 +57552,8 @@ uint32_t PodHeavyArtillerySpaceCreate(uint32_t start, uint32_t entity_handle, ui
 	return start;
 }
 
-/* Clones the object at 0x2099CCu via vcObjectClone into the 0x194 field and clears the 0x26C..0x284
-   weapon handle fields. */
+/* Makes the space heavy artillery pod's model (PodHeavyArtillerySpaceModel) and empties its weapon and
+   effect handles. */
 uint32_t PodHeavyArtillerySpaceCloneObject(uint32_t entity)
 {
 	uint32_t eax = 0, handle = 0;
@@ -57963,14 +57683,14 @@ uint32_t PodHeavyArtillerySpace_StateMachine(uint32_t ebp, uint32_t entry, uint3
 					if (eax == 0x3EFu)
 					{
 						entity = object;
-						PodHeavyArtillerySpaceDeactivateOnFlag(entity);
+						PodHeavyArtillerySpaceStopAiming(entity);
 						eax = 1u;
 						return eax;
 					}
 					if (eax == 0xF005u)
 					{
 						data_2 = data;
-						EntityApplyControlInput(object, data_2, &ignored, &ebp);
+						AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 						eax = 1u;
 						return eax;
 					}
@@ -57993,10 +57713,10 @@ uint32_t PodHeavyArtillerySpace_StateMachine(uint32_t ebp, uint32_t entry, uint3
 			}
 			ebp_2 = object;
 			entity = ebp_2;
-			PodHeavyArtillerySpaceDeactivateOnFlag(entity);
+			PodHeavyArtillerySpaceStopAiming(entity);
 			entry = esi;
 			entity_2 = ebp_2;
-			PodWeaponHandlesDestroy(entity_2, entry);
+			SpacePodDestroyed(entity_2, entry);
 			eax = 1u;
 			return eax;
 		}
@@ -58004,7 +57724,7 @@ uint32_t PodHeavyArtillerySpace_StateMachine(uint32_t ebp, uint32_t entry, uint3
 		handle = Entity_model(esi);
 		MotionListClearFirstPriority(handle);
 		entity = esi;
-		PodHeavyArtillerySpaceDeactivateOnFlag(entity);
+		PodHeavyArtillerySpaceStopAiming(entity);
 		eax = 1u;
 		return eax;
 	}
@@ -58022,7 +57742,7 @@ uint32_t PodHeavyArtillerySpace_StateMachine(uint32_t ebp, uint32_t entry, uint3
 		{
 			entity_2 = object;
 			entry = esi;
-			PodWeaponHandlesDestroy(entity_2, entry);
+			SpacePodDestroyed(entity_2, entry);
 			eax = 1u;
 			return eax;
 		}
@@ -58032,7 +57752,7 @@ uint32_t PodHeavyArtillerySpace_StateMachine(uint32_t ebp, uint32_t entry, uint3
 			{
 				transform = data;
 				object_handle = edi;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -58040,7 +57760,7 @@ uint32_t PodHeavyArtillerySpace_StateMachine(uint32_t ebp, uint32_t entry, uint3
 			{
 				transform = data;
 				object_handle = edi;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -58079,7 +57799,7 @@ uint32_t PodHeavyArtillerySpace_Shutdown(void)
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, type = 0;
 	uint32_t stack_2C = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = PodHeavyArtillerySpaceModel;
 	x86_call(vcObjectRelease_entry, 0x00086B22u, 1, handle);
 	ignored = g_eax;
@@ -58293,9 +58013,8 @@ void PodHeavyArtillerySpace_Register(uint32_t family)
 	EntitySpec_death_motions(PodHeavyArtillerySpaceSpec_VA) = PodHeavyArtillerySpaceDeathRecord_VA;
 }
 
-/* Takes the object from MotionListCreateEntry with index 0xA, sets its spec pointer 0x209E80u and fields
-   0x38/0x24, then enables effect slots 0, 1 and 2 through ObjectSetNodeEnabled. */
-void PodLightArtillerySpaceEnableEffects(uint32_t entity)
+/* Fades in the space light artillery pod's aim motion and turns on its aim nodes. */
+void PodLightArtillerySpaceActivate(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0, priority = 0;
 
@@ -58319,9 +58038,8 @@ void PodLightArtillerySpaceEnableEffects(uint32_t entity)
 	ObjectSetNodeEnabled(handle, part, enabled);
 }
 
-/* Finds the effect from MotionListFindByMotion for spec 0x209E80u, sets its 0x38 flag and 0x28/0x2C
-   timers to vcGameTime, then disables effect slots 0, 1 and 2 through ObjectSetNodeEnabled. */
-void PodLightArtillerySpaceDisableEffects(uint32_t entity)
+/* Fades the space light artillery pod's aim motion out and turns its aim nodes off. */
+void PodLightArtillerySpaceDeactivate(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, motion_handle = 0, part = 0;
 
@@ -58348,9 +58066,8 @@ void PodLightArtillerySpaceDisableEffects(uint32_t entity)
 	ObjectSetNodeEnabled(handle, part, enabled);
 }
 
-/* Reads field +4, and when bit 0x100 is set clears it and calls PodLightArtillerySpaceDisableEffects to
-   disable the effects. */
-void PodLightArtillerySpaceDisableIfFlagged(uint32_t entity)
+/* The space light artillery pod stops aiming: if it was, PodLightArtillerySpaceDeactivate. */
+void PodLightArtillerySpaceStopAiming(uint32_t entity)
 {
 	uint32_t eax = 0, esi = 0;
 
@@ -58359,13 +58076,12 @@ void PodLightArtillerySpaceDisableIfFlagged(uint32_t entity)
 	if (((eax >> 8) & 1u) != 0u)
 	{
 		Entity_flags(esi) = eax & ~0x100u;
-		PodLightArtillerySpaceDisableEffects(esi);
+		PodLightArtillerySpaceDeactivate(esi);
 	}
 }
 
-/* Sets the PodLightArtillerySpaceSpec_VA vtable, calls EntityInitialize for base setup, creates the two
-   weapons with WeaponCreate, resolves them with GameObjectFromHandle, and stores the model and weapon
-   handle fields. */
+/* The space light artillery pod's answer to the start message: its thrust effects, its two weapons and
+   its move, aim and fire functions. */
 void PodLightArtillerySpaceCreate(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
 	uint32_t ammo = 0, box = 0, data = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, model = 0, node = 0, node_2 = 0, object_handle = 0, owner = 0, parent = 0, position = 0, scale = 0, shell_node = 0, start_2 = 0, type = 0;
@@ -58516,8 +58232,8 @@ void PodLightArtillerySpaceCreate(uint32_t start, uint32_t entity_handle, uint32
 	GameObjectEntry_flags(eax) = ecx;
 }
 
-/* Clones the vcObject at 0x209E7C with vcObjectClone into the field at 0x194 and zeroes the seven
-   GameObject handle slots at 0x26C..0x284. */
+/* Makes the space light artillery pod's model (PodLightArtillerySpaceModel) and empties its weapon and
+   effect handles. */
 void PodLightArtillerySpaceCloneObject(uint32_t entity)
 {
 	uint32_t eax = 0, handle = 0;
@@ -58535,9 +58251,9 @@ void PodLightArtillerySpaceCloneObject(uint32_t entity)
 	MEM32(eax + 0x10u) = 0u;
 }
 
-/* Destroys the two GameObject handles at 0x280 and the five at 0x26C with GameObjectDestroy, then calls
-   EntityDestroyed and clears the field at +8 of its second argument. */
-uint32_t PodWeaponHandlesDestroy(uint32_t entity, uint32_t entry)
+/* A destroyed space pod (heavy and light artillery, standard warrior): destroys its two weapons and five
+   effects, EntityDestroyed, and no more updates. */
+uint32_t SpacePodDestroyed(uint32_t entity, uint32_t entry)
 {
 	uint32_t eax = 0, edi = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	uint32_t saved_entry = 0;
@@ -58677,21 +58393,21 @@ uint32_t PodLightArtillerySpace_StateMachine(uint32_t ebp, uint32_t entry, uint3
 							return eax;
 						}
 						Entity_flags(esi) = eax | 0x100u;
-						PodLightArtillerySpaceEnableEffects(esi);
+						PodLightArtillerySpaceActivate(esi);
 						eax = 1u;
 						return eax;
 					}
 					if (eax == 0x3EFu)
 					{
 						entity = object;
-						PodLightArtillerySpaceDisableIfFlagged(entity);
+						PodLightArtillerySpaceStopAiming(entity);
 						eax = 1u;
 						return eax;
 					}
 					if (eax == 0xF005u)
 					{
 						data_2 = data;
-						EntityApplyControlInput(object, data_2, &ignored, &ebp);
+						AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 						eax = 1u;
 						return eax;
 					}
@@ -58714,10 +58430,10 @@ uint32_t PodLightArtillerySpace_StateMachine(uint32_t ebp, uint32_t entry, uint3
 			}
 			ebp_2 = object;
 			entity = ebp_2;
-			PodLightArtillerySpaceDisableIfFlagged(entity);
+			PodLightArtillerySpaceStopAiming(entity);
 			entry = esi;
 			entity_2 = ebp_2;
-			PodWeaponHandlesDestroy(entity_2, entry);
+			SpacePodDestroyed(entity_2, entry);
 			eax = 1u;
 			return eax;
 		}
@@ -58725,7 +58441,7 @@ uint32_t PodLightArtillerySpace_StateMachine(uint32_t ebp, uint32_t entry, uint3
 		handle = Entity_model(esi);
 		MotionListClearFirstPriority(handle);
 		entity = esi;
-		PodLightArtillerySpaceDisableIfFlagged(entity);
+		PodLightArtillerySpaceStopAiming(entity);
 		eax = 1u;
 		return eax;
 	}
@@ -58743,7 +58459,7 @@ uint32_t PodLightArtillerySpace_StateMachine(uint32_t ebp, uint32_t entry, uint3
 		{
 			entity_2 = object;
 			entry = esi;
-			PodWeaponHandlesDestroy(entity_2, entry);
+			SpacePodDestroyed(entity_2, entry);
 			eax = 1u;
 			return eax;
 		}
@@ -58753,7 +58469,7 @@ uint32_t PodLightArtillerySpace_StateMachine(uint32_t ebp, uint32_t entry, uint3
 			{
 				transform = data;
 				object_handle = edi;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -58761,7 +58477,7 @@ uint32_t PodLightArtillerySpace_StateMachine(uint32_t ebp, uint32_t entry, uint3
 			{
 				transform = data;
 				object_handle = edi;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -58800,7 +58516,7 @@ uint32_t PodLightArtillerySpace_Shutdown(void)
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, type = 0;
 	uint32_t stack_2C = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = PodLightArtillerySpaceModel;
 	x86_call(vcObjectRelease_entry, 0x00087DF2u, 1, handle);
 	ignored = g_eax;
@@ -59014,8 +58730,7 @@ void PodLightArtillerySpace_Register(uint32_t family)
 	EntitySpec_death_motions(PodLightArtillerySpaceSpec_VA) = PodLightArtillerySpaceDeathRecord_VA;
 }
 
-/* If the 0x100 flag at +4 is clear, sets it and activates slot 0 of the object at 0x194 through
-   ObjectSetNodeEnabled. */
+/* The cruiser missile turret starts aiming: sets the aiming flag and turns aim node 0 on. */
 void ZenCruiserMissileTurretWeaponActivate(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0;
@@ -59031,8 +58746,7 @@ void ZenCruiserMissileTurretWeaponActivate(uint32_t entity)
 	}
 }
 
-/* If the 0x100 flag at +4 is set, clears it and deactivates slot 0 of the object at 0x194 through
-   ObjectSetNodeEnabled. */
+/* The cruiser missile turret stops aiming: clears the aiming flag and turns aim node 0 off. */
 uint32_t ZenCruiserMissileTurretWeaponDeactivate(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0;
@@ -59049,10 +58763,9 @@ uint32_t ZenCruiserMissileTurretWeaponDeactivate(uint32_t entity)
 	return eax;
 }
 
-/* Callback installed at +0x94 of the missile turret: resolves the given handle to a GameObject with
-   GameObjectFromHandle, computes an aiming solution with a 1000.0 range through
-   WeaponComputeInterceptAimPoint and hands it to ObjectSetNodePosition. */
-uint32_t ZenCruiserMissileTurretAimAtHandle(uint32_t entity_handle)
+/* The cruiser missile turret's aim function: turns its launcher's aim node to where a missile would meet
+   its target. */
+uint32_t ZenCruiserMissileTurretAim(uint32_t entity_handle)
 {
 	uint32_t aim_point = 0, eax = 0, ecx = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, node = 0, position = 0, shooter = 0, speed = 0, target = 0;
 
@@ -59101,9 +58814,8 @@ uint32_t ZenCruiserMissileTurretAimAtHandle(uint32_t entity_handle)
 	return eax;
 }
 
-/* Initializes a ZenCruiserMissileTurret: sets the ZenCruiserMissileTurretSpec_VA vtable, calls
-   EntityInitialize, creates weapon type 7 with WeaponCreate into 0x26C and installs the callbacks
-   0x88290 and 0x88330. */
+/* The cruiser missile turret's answer to the start message: its ZenLightMissileLauncherWeapon, its aim
+   and fire functions, and state 2. */
 void ZenCruiserMissileTurretInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
 	uint32_t ammo = 0, data = 0, eax = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, model = 0, node = 0, object_handle = 0, owner = 0, shell_node = 0, start_2 = 0, type = 0;
@@ -59564,7 +59276,7 @@ uint32_t ZenCruiserMissileTurret_StateMachine(uint32_t object_entry, uint32_t ob
 		{
 			transform = message_data;
 			object_handle = ebx;
-			GameObjectSetTransform(object_handle, transform);
+			EntitySetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -59572,7 +59284,7 @@ uint32_t ZenCruiserMissileTurret_StateMachine(uint32_t object_entry, uint32_t ob
 		{
 			transform = message_data;
 			object_handle = ebx;
-			GameObjectGetTransform(object_handle, transform);
+			EntityGetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -59922,8 +59634,7 @@ void ZenCruiserMissileTurret_Register(uint32_t family)
 	EntitySpec_death_motions(ZenCruiserMissileTurretSpec_VA) = ZenCruiserMissileTurretDeathRecord_VA;
 }
 
-/* Configures the object returned by MotionListCreateEntry as class 0x20A930 with its timer fields and
-   activates slots 0, 1 and 2 of the object at 0x194 through ObjectSetNodeEnabled. */
+/* Fades in the heavy artillery pod's aim motion and turns on its aim nodes. */
 void PodHeavyArtilleryActivate(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0, priority = 0;
@@ -59948,8 +59659,7 @@ void PodHeavyArtilleryActivate(uint32_t entity)
 	ObjectSetNodeEnabled(handle, part, enabled);
 }
 
-/* Finds the object of class 0x20A930 with MotionListFindByMotion, sets its flags and a vcGameTime+0xFA
-   timer, and deactivates slots 0, 1 and 2 of the object at 0x194 through ObjectSetNodeEnabled. */
+/* Fades the heavy artillery pod's aim motion out and turns its aim nodes off. */
 void PodHeavyArtilleryDeactivate(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, motion_handle = 0, part = 0;
@@ -59977,7 +59687,8 @@ void PodHeavyArtilleryDeactivate(uint32_t entity)
 	ObjectSetNodeEnabled(handle, part, enabled);
 }
 
-/* If the 0x100 flag at +4 is set, clears it and calls PodHeavyArtilleryDeactivate. */
+/* While the heavy artillery pod is aiming (flag 0x100): clears the flag and puts its guns away
+   (PodHeavyArtilleryDeactivate). */
 void TurretWeaponSlotsDeactivateIfActive(uint32_t entity)
 {
 	uint32_t eax = 0, esi = 0;
@@ -59991,10 +59702,8 @@ void TurretWeaponSlotsDeactivateIfActive(uint32_t entity)
 	}
 }
 
-/* Resolves the entity's target (ObjectGetTargetHandle) and puts the weapon node positions at its slot
-   +0x194 on the target (ObjectSetNodePosition) and on the intercept point
-   (WeaponComputeInterceptAimPoint); called when the heavy and light artillery pods start, it fires
-   nothing. */
+/* The artillery pods' aim function: turns aim node 0 straight at the target and nodes 1 and 2 to where a
+   shot would meet it. */
 uint32_t PodArtilleryAimWeaponNodesAtTarget(uint32_t entity_handle)
 {
 	uint32_t aim_point = 0, eax = 0, ecx = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, node = 0, position = 0, shooter = 0, speed = 0, target = 0;
@@ -60046,9 +59755,8 @@ uint32_t PodArtilleryAimWeaponNodesAtTarget(uint32_t entity_handle)
 	return eax;
 }
 
-/* Initializes the PodHeavyArtillerySpec_VA entity by calling EntityInitialize, creating two weapons with
-   WeaponCreate, storing them at offsets 0x26C and 0x270, setting the object's function pointers
-   including PodArtilleryAimWeaponNodesAtTarget, and calling MissileLauncherSetData. */
+/* The heavy artillery pod's answer to the start message: its two weapons and its move, ground-effect,
+   aim and fire functions. */
 void PodHeavyArtilleryInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
 	uint32_t ammo = 0, data = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, model = 0, node = 0, object_handle = 0, owner = 0, shell_node = 0, start_2 = 0, type = 0;
@@ -60155,8 +59863,8 @@ void PodHeavyArtilleryInit(uint32_t start, uint32_t entity_handle, uint32_t enti
 	GameObjectEntry_flags(eax) = ecx;
 }
 
-/* Clones the model at 0x20A92C, stores the clone at offset 0x194, positions the entity using its offsets
-   0xC, 8 and 0x10, and calls LevelTerrainGetObject and ShadowCreateForObject. */
+/* Makes the heavy artillery pod's model, a clone of PodHeavyArtilleryScene, with a shadow on the
+   terrain. */
 void PodHeavyArtilleryCreateModel(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
@@ -60354,7 +60062,7 @@ uint32_t PodHeavyArtillery_StateMachine(uint32_t ebp, uint32_t entry, uint32_t o
 					if (eax == 0xF005u)
 					{
 						data_2 = data;
-						EntityApplyControlInput(object, data_2, &ignored, &ebp);
+						AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 						eax = 1u;
 						return eax;
 					}
@@ -60427,7 +60135,7 @@ uint32_t PodHeavyArtillery_StateMachine(uint32_t ebp, uint32_t entry, uint32_t o
 			{
 				transform = data;
 				object_handle = edi;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -60435,7 +60143,7 @@ uint32_t PodHeavyArtillery_StateMachine(uint32_t ebp, uint32_t entry, uint32_t o
 			{
 				transform = data;
 				object_handle = edi;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -60472,7 +60180,7 @@ uint32_t PodHeavyArtillery_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = PodHeavyArtilleryScene;
 	x86_call(vcObjectRelease_entry, 0x0008A222u, 1, handle);
 	ignored = g_eax;
@@ -60826,8 +60534,7 @@ void PodHeavyArtillery_Register(uint32_t family)
 	EntitySpec_death_motions(PodHeavyArtillerySpec_VA) = PodHeavyArtilleryDeathRecord_VA;
 }
 
-/* Gets the object at the entity's 0x194 slot with MotionListCreateEntry(..., 0xA), sets its vtable to
-   0x20AC88 and fields 0x38 and 0x24, then calls ObjectSetNodeEnabled to attach the weapon. */
+/* Fades in the unarmoured warrior's aim motion and turns on aim nodes 0 and 1. */
 uint32_t ZenWarriorNoArmourAttachWeapon(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0, priority = 0;
@@ -60849,8 +60556,7 @@ uint32_t ZenWarriorNoArmourAttachWeapon(uint32_t entity)
 	return eax;
 }
 
-/* Finds the weapon object via MotionListFindByMotion(handle, 0x20AC88), sets its flags 0x50 and lifetime
-   fields 0x28 and 0x2C, then calls ObjectSetNodeEnabled to detach it. */
+/* Fades the unarmoured warrior's aim motion out and turns aim nodes 0 and 1 off. */
 uint32_t ZenWarriorNoArmourDetachWeapon(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, motion_handle = 0, part = 0;
@@ -60875,9 +60581,8 @@ uint32_t ZenWarriorNoArmourDetachWeapon(uint32_t entity)
 	return eax;
 }
 
-/* If bit 8 of the entity's flags at offset 4 is set, clears it and calls ZenWarriorNoArmourDetachWeapon
-   to detach the weapon. */
-uint32_t ZenWarriorNoArmourDetachWeaponIfFlagged(uint32_t entity)
+/* The unarmoured warrior stops aiming: if it was, ZenWarriorNoArmourDetachWeapon. */
+uint32_t ZenWarriorNoArmourStopAiming(uint32_t entity)
 {
 	uint32_t eax = 0, esi = 0;
 
@@ -60891,9 +60596,9 @@ uint32_t ZenWarriorNoArmourDetachWeaponIfFlagged(uint32_t entity)
 	return eax;
 }
 
-/* Clones ZenWarriorNoArmourModel, stores the clone at offset 0x194, positions the entity using its
-   offsets 0xC, 8 and 0x10, and calls LevelTerrainGetObject and ShadowCreateForObject. */
-void ZenWarriorNoArmourSpawn(uint32_t entity)
+/* Makes the unarmoured warrior's model, a clone of ZenWarriorNoArmourModel, with a shadow on the
+   terrain. */
+void ZenWarriorNoArmourCreateModel(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
 	uint32_t stack = 0, stack_20 = 0, saved_eax = 0;
@@ -60941,7 +60646,7 @@ uint32_t ZenWarriorNoArmour_Startup(uint32_t ebx, uint32_t ebp, uint32_t esi, ui
 	MEM32(g_esp) = esi;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = edi;
-	GameObjectTypeUseShared();
+	DustEffectTypesUse();
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = ZenWarriorNoarmourText_VA;
 	name = MEM32(g_esp);
@@ -61316,7 +61021,7 @@ uint32_t ZenWarriorNoArmour_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = ZenWarriorNoArmourModel;
 	x86_call(vcObjectRelease_entry, 0x0008ADD2u, 1, handle);
 	ignored = g_eax;
@@ -61586,10 +61291,8 @@ uint32_t ZenWarriorNoArmour_Shutdown(void)
 	return eax;
 }
 
-/* Resolves the object from its handle, then uses
-   WeaponComputeInterceptAimPoint/ObjectGetBoneWorldTransform/SceneObjectGetAttachedTransform on the
-   object's node (0x194) and ZenWarriorNoArmourLiteWeaponNode to compute two node positions and write
-   them with ObjectSetNodePosition(0/1). */
+/* The unarmoured warrior's aim function: turns aim nodes 0 and 1 so that the weapon on its weapon node
+   bears on the target. */
 uint32_t ZenWarriorNoArmourUpdateWeaponNodes(uint32_t entity_handle)
 {
 	uint32_t aim_point = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, node = 0, position = 0, position_2 = 0, shooter = 0, slot = 0, speed = 0, target = 0;
@@ -61687,8 +61390,8 @@ uint32_t ZenWarriorNoArmourUpdateWeaponNodes(uint32_t entity_handle)
 	return eax;
 }
 
-/* Sets ZenWarriorNoArmourSpec_VA, creates the lite weapon with WeaponCreate, resets the object's state
-   fields and installs the handler pointers 0x50EF0, 0x8B020, 0x7DFD0 and 0x4ED30. */
+/* The unarmoured warrior's answer to the start message: its pulse rifle and its move, ground-effect, aim
+   and fire functions. */
 uint32_t ZenWarriorNoArmourInit(uint32_t start, uint32_t entity_handle, uint32_t ebx, uint32_t ebp, uint32_t entity, uint32_t edi, uint32_t entry)
 {
 	uint32_t ammo = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, model = 0, node = 0, owner = 0, shell_node = 0, start_2 = 0, type = 0;
@@ -61948,14 +61651,14 @@ uint32_t ZenWarriorNoArmour_StateMachine(uint32_t ebp, uint32_t entry, uint32_t 
 					if (eax == 0x3EFu)
 					{
 						entity = object;
-						ZenWarriorNoArmourDetachWeaponIfFlagged(entity);
+						ZenWarriorNoArmourStopAiming(entity);
 						eax = 1u;
 						return eax;
 					}
 					if (eax == 0xF005u)
 					{
 						data_2 = data;
-						EntityApplyControlInput(object, data_2, &ignored, &ebp);
+						AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 						eax = 1u;
 						return eax;
 					}
@@ -61989,7 +61692,7 @@ uint32_t ZenWarriorNoArmour_StateMachine(uint32_t ebp, uint32_t entry, uint32_t 
 			}
 			ebp_2 = object;
 			entity = ebp_2;
-			ZenWarriorNoArmourDetachWeaponIfFlagged(entity);
+			ZenWarriorNoArmourStopAiming(entity);
 			entry = edi;
 			entity_2 = ebp_2;
 			EntityWeaponDestroy(entity_2, entry);
@@ -62000,7 +61703,7 @@ uint32_t ZenWarriorNoArmour_StateMachine(uint32_t ebp, uint32_t entry, uint32_t 
 		handle = Entity_model(esi);
 		MotionListClearFirstPriority(handle);
 		entity = esi;
-		ZenWarriorNoArmourDetachWeaponIfFlagged(entity);
+		ZenWarriorNoArmourStopAiming(entity);
 		eax = 1u;
 		return eax;
 	}
@@ -62008,7 +61711,7 @@ uint32_t ZenWarriorNoArmour_StateMachine(uint32_t ebp, uint32_t entry, uint32_t 
 	if (eax == 0xFFFFu)
 	{
 		entity_2 = object;
-		ZenWarriorNoArmourSpawn(entity_2);
+		ZenWarriorNoArmourCreateModel(entity_2);
 		eax = 1u;
 		return eax;
 	}
@@ -62028,7 +61731,7 @@ uint32_t ZenWarriorNoArmour_StateMachine(uint32_t ebp, uint32_t entry, uint32_t 
 			{
 				transform = data;
 				object_handle = ebx;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -62036,7 +61739,7 @@ uint32_t ZenWarriorNoArmour_StateMachine(uint32_t ebp, uint32_t entry, uint32_t 
 			{
 				transform = data;
 				object_handle = ebx;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -62149,8 +61852,7 @@ void ZenWarriorNoArmour_Register(uint32_t family)
 	EntitySpec_death_motions(ZenWarriorNoArmourSpec_VA) = ZenWarriorNoArmourDeathRecord_VA;
 }
 
-/* Creates the motion from the template at 0x20AFE0 (0xA) in the object's motion list, sets its fields to
-   0x2A/0xFA, and starts it twice with ObjectSetNodeEnabled. */
+/* Fades in the heavy warrior's aim motion and turns on aim nodes 0 and 1. */
 void ZenWarriorHeavyActivateWeapons(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0, priority = 0;
@@ -62171,8 +61873,7 @@ void ZenWarriorHeavyActivateWeapons(uint32_t entity)
 	ObjectSetNodeEnabled(handle, part, enabled);
 }
 
-/* Finds the object with MotionListFindByMotion, sets its 0x50 flag and 0xFA timers, and disables the two
-   weapon nodes (0 and 1) via ObjectSetNodeEnabled. */
+/* Fades the heavy warrior's aim motion out and turns aim nodes 0 and 1 off. */
 void ZenWarriorHeavyWeaponDeactivate(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, motion_handle = 0, part = 0;
@@ -62196,9 +61897,8 @@ void ZenWarriorHeavyWeaponDeactivate(uint32_t entity)
 	ObjectSetNodeEnabled(handle, part, enabled);
 }
 
-/* If bit 0x100 of the object's flags (field +4) is set, clears it and calls
-   ZenWarriorHeavyWeaponDeactivate to deactivate the weapons. */
-void ZenWarriorHeavyWeaponUpdate(uint32_t entity)
+/* The heavy warrior stops aiming: if it was, ZenWarriorHeavyWeaponDeactivate. */
+void ZenWarriorHeavyStopAiming(uint32_t entity)
 {
 	uint32_t eax = 0, esi = 0;
 
@@ -62211,8 +61911,7 @@ void ZenWarriorHeavyWeaponUpdate(uint32_t entity)
 	}
 }
 
-/* Clones ZenWarriorHeavyModel with vcObjectClone into the entity's 0x194 slot and sets the model's
-   position with ShadowCreateForObject using the entity's coordinates. */
+/* Makes the heavy warrior's model, a clone of ZenWarriorHeavyModel, with a shadow on the terrain. */
 void ZenWarriorHeavyCreateModel(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
@@ -62261,7 +61960,7 @@ uint32_t ZenWarriorHeavy_Startup(uint32_t ebx, uint32_t ebp, uint32_t esi, uint3
 	MEM32(g_esp) = esi;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = edi;
-	GameObjectTypeUseShared();
+	DustEffectTypesUse();
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = ZenWarriorHeavyText_VA;
 	name = MEM32(g_esp);
@@ -62636,7 +62335,7 @@ uint32_t ZenWarriorHeavy_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = ZenWarriorHeavyModel;
 	x86_call(vcObjectRelease_entry, 0x0008BFD2u, 1, handle);
 	ignored = g_eax;
@@ -62906,9 +62605,7 @@ uint32_t ZenWarriorHeavy_Shutdown(void)
 	return eax;
 }
 
-/* Resolves the entity from its handle, gets the heavy weapon node transforms with
-   ObjectGetBoneWorldTransform and SceneObjectGetAttachedTransform, computes their offset and midpoint,
-   and sets weapon nodes 0 and 1 with ObjectSetNodePosition. */
+/* The heavy warrior's aim function: turns aim nodes 0 and 1 so that its weapon bears on the target. */
 uint32_t ZenWarriorHeavy_UpdateWeaponNodes(uint32_t entity_handle)
 {
 	uint32_t aim_point = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, node = 0, position = 0, position_2 = 0, shooter = 0, slot = 0, speed = 0, target = 0;
@@ -63006,9 +62703,8 @@ uint32_t ZenWarriorHeavy_UpdateWeaponNodes(uint32_t entity_handle)
 	return eax;
 }
 
-/* Initializes a ZenWarriorHeavy by setting its vtable to ZenWarriorHeavySpec_VA, calling
-   EntityInitialize, creating its heavy weapon with WeaponCreate, and installing its callbacks at offsets
-   0x8C-0x98. */
+/* The heavy warrior's answer to the start message: its weapon and its move, ground-effect, aim and fire
+   functions. */
 void ZenWarriorHeavyInit(uint32_t start, uint32_t entity_handle, uint32_t ebx, uint32_t ebp, uint32_t entity, uint32_t edi, uint32_t entry)
 {
 	uint32_t ammo = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, model = 0, node = 0, owner = 0, shell_node = 0, start_2 = 0, type = 0;
@@ -63267,14 +62963,14 @@ uint32_t ZenWarriorHeavy_StateMachine(uint32_t ebp, uint32_t entry, uint32_t obj
 					if (eax == 0x3EFu)
 					{
 						entity = object;
-						ZenWarriorHeavyWeaponUpdate(entity);
+						ZenWarriorHeavyStopAiming(entity);
 						eax = 1u;
 						return eax;
 					}
 					if (eax == 0xF005u)
 					{
 						data_2 = data;
-						EntityApplyControlInput(object, data_2, &ignored, &ebp);
+						AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 						eax = 1u;
 						return eax;
 					}
@@ -63308,7 +63004,7 @@ uint32_t ZenWarriorHeavy_StateMachine(uint32_t ebp, uint32_t entry, uint32_t obj
 			}
 			ebp_2 = object;
 			entity = ebp_2;
-			ZenWarriorHeavyWeaponUpdate(entity);
+			ZenWarriorHeavyStopAiming(entity);
 			entry = edi;
 			entity_2 = ebp_2;
 			EntityWeaponDestroy(entity_2, entry);
@@ -63319,7 +63015,7 @@ uint32_t ZenWarriorHeavy_StateMachine(uint32_t ebp, uint32_t entry, uint32_t obj
 		handle = Entity_model(esi);
 		MotionListClearFirstPriority(handle);
 		entity = esi;
-		ZenWarriorHeavyWeaponUpdate(entity);
+		ZenWarriorHeavyStopAiming(entity);
 		eax = 1u;
 		return eax;
 	}
@@ -63347,7 +63043,7 @@ uint32_t ZenWarriorHeavy_StateMachine(uint32_t ebp, uint32_t entry, uint32_t obj
 			{
 				transform = data;
 				object_handle = ebx;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -63355,7 +63051,7 @@ uint32_t ZenWarriorHeavy_StateMachine(uint32_t ebp, uint32_t entry, uint32_t obj
 			{
 				transform = data;
 				object_handle = ebx;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -63468,8 +63164,7 @@ void ZenWarriorHeavy_Register(uint32_t family)
 	EntitySpec_death_motions(ZenWarriorHeavySpec_VA) = ZenWarriorHeavyDeathRecord_VA;
 }
 
-/* Gets the ZenWarriorLite's weapon object with MotionListCreateEntry, sets its fields, and enables
-   weapon nodes 0 and 1 with ObjectSetNodeEnabled. */
+/* Fades in the light warrior's aim motion and turns on aim nodes 0 and 1. */
 uint32_t ZenWarriorLiteActivateWeapons(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0, priority = 0;
@@ -63491,8 +63186,7 @@ uint32_t ZenWarriorLiteActivateWeapons(uint32_t entity)
 	return eax;
 }
 
-/* Finds the ZenWarriorLite's weapon object with MotionListFindByMotion, marks it with flags and timers,
-   and disables weapon nodes 0 and 1 with ObjectSetNodeEnabled. */
+/* Fades the light warrior's aim motion out and turns aim nodes 0 and 1 off. */
 uint32_t ZenWarriorLiteDeactivateWeapons(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, motion_handle = 0, part = 0;
@@ -63517,8 +63211,8 @@ uint32_t ZenWarriorLiteDeactivateWeapons(uint32_t entity)
 	return eax;
 }
 
-/* Clears the object's bit 0x100 flag and calls ZenWarriorLiteDeactivateWeapons. */
-uint32_t ZenWarriorLiteClearWeaponsActiveFlag(uint32_t entity)
+/* The light warrior stops aiming: if it was, ZenWarriorLiteDeactivateWeapons. */
+uint32_t ZenWarriorLiteStopAiming(uint32_t entity)
 {
 	uint32_t eax = 0, esi = 0;
 
@@ -63532,8 +63226,7 @@ uint32_t ZenWarriorLiteClearWeaponsActiveFlag(uint32_t entity)
 	return eax;
 }
 
-/* Clones ZenWarriorLiteModel with vcObjectClone, stores the clone at offset 0x194, and passes its
-   position and LevelTerrainGetObject's result to ShadowCreateForObject. */
+/* Makes the light warrior's model, a clone of ZenWarriorLiteModel, with a shadow on the terrain. */
 void ZenWarriorLiteCreateModel(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
@@ -63582,7 +63275,7 @@ uint32_t ZenWarriorLite_Startup(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32
 	MEM32(g_esp) = esi;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = edi;
-	GameObjectTypeUseShared();
+	DustEffectTypesUse();
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = ZenWarriorLiteText_VA;
 	name = MEM32(g_esp);
@@ -63957,7 +63650,7 @@ uint32_t ZenWarriorLite_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = ZenWarriorLiteModel;
 	x86_call(vcObjectRelease_entry, 0x0008D1D2u, 1, handle);
 	ignored = g_eax;
@@ -64227,9 +63920,7 @@ uint32_t ZenWarriorLite_Shutdown(void)
 	return eax;
 }
 
-/* Gets the object's target handle with ObjectGetTargetHandle, takes the world transform of its 0x294
-   node with ObjectGetBoneWorldTransform, and derives two points around the
-   ZenWarriorLiteMediumWeaponNode that it hands to ObjectSetNodePosition for node indices 0 and 1. */
+/* The light warrior's aim function: turns aim nodes 0 and 1 so that its weapon bears on the target. */
 uint32_t ZenWarriorLiteMediumWeaponUpdateNodes(uint32_t entity_handle)
 {
 	uint32_t aim_point = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, node = 0, position = 0, position_2 = 0, shooter = 0, slot = 0, speed = 0, target = 0;
@@ -64327,9 +64018,8 @@ uint32_t ZenWarriorLiteMediumWeaponUpdateNodes(uint32_t entity_handle)
 	return eax;
 }
 
-/* Sets the ZenWarriorLiteSpec_VA vtable, calls EntityInitialize, creates a weapon with WeaponCreate
-   stored at offset 0x26C, and installs the EntityMoveOnGround, ZenWarriorLiteMediumWeaponUpdateNodes,
-   EntityFireGun and EntityUpdateWalkerDustAndSplash slots. */
+/* The light warrior's answer to the start message: its weapon and its move, ground-effect, aim and fire
+   functions. */
 void ZenWarriorLiteInit(uint32_t start, uint32_t entity_handle, uint32_t ebx, uint32_t ebp, uint32_t entity, uint32_t edi, uint32_t entry)
 {
 	uint32_t ammo = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, model = 0, node = 0, owner = 0, shell_node = 0, start_2 = 0, type = 0;
@@ -64588,14 +64278,14 @@ uint32_t ZenWarriorLite_StateMachine(uint32_t ebp, uint32_t entry, uint32_t obje
 					if (eax == 0x3EFu)
 					{
 						entity = object;
-						ZenWarriorLiteClearWeaponsActiveFlag(entity);
+						ZenWarriorLiteStopAiming(entity);
 						eax = 1u;
 						return eax;
 					}
 					if (eax == 0xF005u)
 					{
 						data_2 = data;
-						EntityApplyControlInput(object, data_2, &ignored, &ebp);
+						AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 						eax = 1u;
 						return eax;
 					}
@@ -64629,7 +64319,7 @@ uint32_t ZenWarriorLite_StateMachine(uint32_t ebp, uint32_t entry, uint32_t obje
 			}
 			ebp_2 = object;
 			entity = ebp_2;
-			ZenWarriorLiteClearWeaponsActiveFlag(entity);
+			ZenWarriorLiteStopAiming(entity);
 			entry = edi;
 			entity_2 = ebp_2;
 			EntityWeaponDestroy(entity_2, entry);
@@ -64640,7 +64330,7 @@ uint32_t ZenWarriorLite_StateMachine(uint32_t ebp, uint32_t entry, uint32_t obje
 		handle = Entity_model(esi);
 		MotionListClearFirstPriority(handle);
 		entity = esi;
-		ZenWarriorLiteClearWeaponsActiveFlag(entity);
+		ZenWarriorLiteStopAiming(entity);
 		eax = 1u;
 		return eax;
 	}
@@ -64668,7 +64358,7 @@ uint32_t ZenWarriorLite_StateMachine(uint32_t ebp, uint32_t entry, uint32_t obje
 			{
 				transform = data;
 				object_handle = ebx;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -64676,7 +64366,7 @@ uint32_t ZenWarriorLite_StateMachine(uint32_t ebp, uint32_t entry, uint32_t obje
 			{
 				transform = data;
 				object_handle = ebx;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -64789,8 +64479,8 @@ void ZenWarriorLite_Register(uint32_t family)
 	EntitySpec_death_motions(ZenWarriorLiteSpec_VA) = ZenWarriorLiteDeathRecord_VA;
 }
 
-/* Sets the ZenScoutShipSpec_VA vtable, calls EntityInitialize, clears the 0xAC, 0xB4, 0x8C, 0x94 and
-   0x98 offsets, and installs the EntityUpdateWalkerDustAndSplash slot. */
+/* The scout ship's answer to the start message: no weapons, move, aim or fire, only the ground effects
+   and the common update, in state 0. */
 void ZenScoutShipInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
 	uint32_t eax = 0, ecx = 0, entity_handle_2 = 0, entity_record = 0, start_2 = 0;
@@ -64814,8 +64504,7 @@ void ZenScoutShipInit(uint32_t start, uint32_t entity_handle, uint32_t entity, u
 	GameObjectEntry_flags(entry) = eax;
 }
 
-/* Releases the object at 0x194 and every non-null scene object in the 0x30C-entry array at 0x26C with
-   vcObjectRelease, clearing each pointer. */
+/* Releases the scout ship's model and the pieces of its scene cloned onto it. */
 void ZenScoutShipReleaseObjects(uint32_t entity)
 {
 	uint32_t eax = 0, ebx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
@@ -64912,8 +64601,8 @@ uint32_t ZenScoutShip_Shutdown(void)
 	return eax;
 }
 
-/* Creates a vcObject with vcObjectCreate(0x1A), stores it at 0x194, then clones each ZenScoutShipScene
-   object from 0x108 into the 0x26C array, sets its user, and attaches it to the created object. */
+/* Makes the scout ship's model: an empty scene object with a clone of each piece of ZenScoutShipScene
+   attached, owned by the entity. */
 void ZenScoutShipCreateSceneObjects(uint32_t entity, uint32_t entity_handle)
 {
 	uint32_t eax = 0, ebp = 0, edi = 0, edx = 0, esi = 0, groups = 0, handle = 0, ignored = 0, parent = 0, slot = 0, type = 0, user = 0;
@@ -65125,7 +64814,7 @@ uint32_t ZenScoutShip_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, u
 	{
 		transform = data;
 		object_handle = ecx;
-		GameObjectSetTransform(object_handle, transform);
+		EntitySetTransform(object_handle, transform);
 		eax = 1u;
 		return eax;
 	}
@@ -65133,7 +64822,7 @@ uint32_t ZenScoutShip_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, u
 	{
 		transform = data;
 		object_handle = ecx;
-		GameObjectGetTransform(object_handle, transform);
+		EntityGetTransform(object_handle, transform);
 		eax = 1u;
 		return eax;
 	}
@@ -65313,9 +65002,9 @@ void ZenScoutShip_Register(uint32_t family)
 	EntitySpec_death_motions(ZenScoutShipSpec_VA) = ZenScoutShipDeathRecord_VA;
 }
 
-/* Sends GameObjectSendMessage 0x3E8, stores ObjectCacheGetDurationMs's result in 0x278 (later
-   decremented as a countdown), and calls ObjectMotionStart with the 0x194 object. */
-void ZenShuttleSetCountdown(uint32_t edi, uint32_t entity_handle, uint32_t entity, uint32_t motion, uint32_t *p_eax, uint32_t *p_esi)
+/* Sets the shuttle's flag 0x80, tells its controller (message 0x3E8, 0), starts the motion it is given
+   and keeps its length in motion_wait for the update that waits it out. */
+void ZenShuttleMotionWaitStart(uint32_t edi, uint32_t entity_handle, uint32_t entity, uint32_t motion, uint32_t *p_eax, uint32_t *p_esi)
 {
 	uint32_t esi = *p_esi;
 	uint32_t arg2 = 0, blend_ms = 0, eax = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, flags = 0, handle = 0, motion_handle = 0, priority = 0;
@@ -65381,8 +65070,8 @@ void ZenShuttleSetCountdown(uint32_t edi, uint32_t entity_handle, uint32_t entit
 	*p_esi = esi_2;
 }
 
-/* Writes constant callback pointers into the fields at 0x8C, 0xC0 and +8, clears the 0x90..0x9C fields
-   and the 0x84/4 flag bits, and sends GameObjectSendMessage 0x3E8 with 3. */
+/* Entry of the shuttle's flight: its flying move function and motions, no aim or fire, the common
+   update, and message 0x3E8 (3) to its controller. */
 void ZenShuttleSetCallbacks(uint32_t ecx, uint32_t entity, uint32_t entry, uint32_t entity_handle)
 {
 	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0;
@@ -65426,9 +65115,9 @@ void ZenShuttleSetCallbacks(uint32_t ecx, uint32_t entity, uint32_t entry, uint3
 	g_esp = g_esp + 4u;
 }
 
-/* Clears the 0x8C..0x9C callback fields and flag bits, calls ObjectMotionStart with the 0x194 object,
-   sends GameObjectSendMessage 0x3E8 with 3 and 0x3ED with 1, and changes the 0x194 scene flags. */
-uint32_t ZenShuttleClearCallbacks(uint32_t entity, uint32_t edi, uint32_t entry)
+/* Entry of the shuttle's landed state: no move, aim or fire, the landed motion, the collision hull it
+   landed on switched on (message 0x3ED, 1) and its own model taken out of the hit tree. */
+uint32_t ZenShuttleEnterLanded(uint32_t entity, uint32_t edi, uint32_t entry)
 {
 	uint32_t arg2 = 0, blend_ms = 0, clear = 0, data = 0, data_size = 0, eax = 0, ecx = 0, flags = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, motion_handle = 0, priority = 0, receiver = 0, sender = 0, set = 0;
 	uint32_t saved_entry = 0;
@@ -65489,9 +65178,9 @@ uint32_t ZenShuttleClearCallbacks(uint32_t entity, uint32_t edi, uint32_t entry)
 	return eax;
 }
 
-/* The shuttle's answer to 0x3ED: sends 0x3ED to its object, changes the flags of its scene object
-   (+0x194) and sets its state (+0xE) to 3. */
-uint32_t ZenShuttleEnterMode(uint32_t data, uint32_t ecx, uint32_t entry, uint32_t entity, uint32_t entity_handle)
+/* The landed shuttle's answer to the mode request 0 (message 0x3ED): switches off the collision hull it
+   stands in (mode_receiver), makes its own model drawn and hit again and goes to state 3, take-off. */
+uint32_t ZenShuttleStartTakeoff(uint32_t data, uint32_t ecx, uint32_t entry, uint32_t entity, uint32_t entity_handle)
 {
 	uint32_t clear = 0, data_2 = 0, data_size = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0, set = 0;
 
@@ -65521,9 +65210,9 @@ uint32_t ZenShuttleEnterMode(uint32_t data, uint32_t ecx, uint32_t entry, uint32
 	return data;
 }
 
-/* Decrements the 0x278 counter by 0x21 and, while it stays positive, calls EntityUpdate with the object
-   at ecx; otherwise clears bit 0x80 and sets the state fields at 0xE and 0x10 to 1. */
-uint32_t ZenShuttleCountdownUpdate(uint32_t ebx, uint32_t entry, uint32_t object)
+/* The shuttle's update while the landing motion lasts (motion_wait, 33 ms a step); then clears flag 0x80
+   and goes to state 1, landed. */
+uint32_t ZenShuttleMotionWaitUpdateToLanded(uint32_t ebx, uint32_t entry, uint32_t object)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, entity_handle = 0, esi = 0;
 
@@ -65546,10 +65235,9 @@ uint32_t ZenShuttleCountdownUpdate(uint32_t ebx, uint32_t entry, uint32_t object
 	return eax;
 }
 
-/* The ZenShuttle's update (the entry's, set when its state is entered): counts the countdown at +0x278
-   down 33 ms a frame (ZenShuttleSetCountdown set it) and runs the entity's update meanwhile; when it is
-   over clears bit 0x80 of the entity's flags and goes to state 0. */
-uint32_t ZenShuttleUpdate(uint32_t ebx, uint32_t entry, uint32_t object)
+/* The shuttle's update while the take-off motion lasts (motion_wait, 33 ms a step); then clears flag
+   0x80 and goes to state 0, flight. */
+uint32_t ZenShuttleMotionWaitUpdateToFlight(uint32_t ebx, uint32_t entry, uint32_t object)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, entity_handle = 0, esi = 0;
 
@@ -65571,9 +65259,8 @@ uint32_t ZenShuttleUpdate(uint32_t ebx, uint32_t entry, uint32_t object)
 	return eax;
 }
 
-/* builds a ZenShuttle object: sets ZenShuttleSpec_VA, calls EntityInitialize, EffectCreateInstance twice
-   to fill +0x26C and +0x270, sets +0x8C, the +0xC0 vtable slot and the state machine's next-state
-   pointer, then sets state 0 or 1 from the argument. */
+/* Starts a ZenShuttle: its spec and EntityInitialize, its thrust and trail effects, its flying
+   functions, and state 0 (flying) or 1 (landed) as EntityStart.mode says. */
 void ZenShuttleConstruct(uint32_t entity_handle, uint32_t entity, uint32_t entry, uint32_t start)
 {
 	uint16_t ebx = 0;
@@ -65632,9 +65319,8 @@ void ZenShuttleConstruct(uint32_t entity_handle, uint32_t entity, uint32_t entry
 	GameObjectEntry_flags(entry) = ecx;
 }
 
-/* clones the vcObjectClone class at 0x20B77C into +0x194, positions it from the shuttle's +0xC/+8/+0x10
-   through LevelTerrainGetObject, ShadowCreateForObject and vcShadowSetVisible, and clears +0x26C and
-   +0x270. */
+/* Makes the shuttle's model, a clone of ZenShuttleModel, with a shadow on the terrain, hidden at first,
+   and empties its two effect handles. */
 void ZenShuttleCloneObject(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, radius = 0, scene_object = 0, visible = 0;
@@ -65673,9 +65359,9 @@ void ZenShuttleCloneObject(uint32_t entity)
 	g_esp = g_esp + 0xCu;
 }
 
-/* sets +0x280 when the argument is 0 and +0x27C when it is 1, and when both are set calls
-   ZenShuttleSetCountdown and points the state machine's next state at 0x8E8B0. */
-uint32_t ZenShuttleCheckStateFlags(uint32_t data, uint32_t entity, uint32_t esi, uint32_t edi, uint32_t entry, uint32_t entity_handle)
+/* A landing shuttle's answer to its steerings' report (message 0xF005): notes which finished and, once
+   both have, starts the landing motion and waits it out. */
+uint32_t ZenShuttleSteeringFinished(uint32_t data, uint32_t entity, uint32_t esi, uint32_t edi, uint32_t entry, uint32_t entity_handle)
 {
 	uint32_t edx = 0, entity_2 = 0, entity_handle_2 = 0, motion = 0;
 	uint32_t saved_entity_handle = 0, saved_entry = 0;
@@ -65698,7 +65384,7 @@ uint32_t ZenShuttleCheckStateFlags(uint32_t data, uint32_t entity, uint32_t esi,
 			motion = ZenShuttleCountdownMotion;
 			entity_2 = entity;
 			entity_handle_2 = saved_entity_handle;
-			ZenShuttleSetCountdown(edi, entity_handle_2, entity_2, motion, &data, &esi);
+			ZenShuttleMotionWaitStart(edi, entity_handle_2, entity_2, motion, &data, &esi);
 			MEM32(saved_entry + 8u) = 0x8E8B0u;
 		}
 	}
@@ -65710,7 +65396,7 @@ uint32_t ZenShuttle_Startup(void)
 {
 	uint32_t clear = 0, eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, name = 0, name_2 = 0, set = 0, type = 0, type_2 = 0;
 
-	GameObjectTypeUseShared();
+	DustEffectTypesUse();
 	name = ZenShuttleText_VA;
 	eax = vcMultiSubObjectCreateByName(name);
 	clear = 0u;
@@ -65922,7 +65608,7 @@ uint32_t ZenShuttle_Shutdown(void)
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, type = 0;
 	uint32_t stack_1C = 0, stack_2C = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = ZenShuttleModel;
 	x86_call(vcObjectRelease_entry, 0x0008EEE2u, 1, handle);
 	ignored = g_eax;
@@ -66112,10 +65798,9 @@ uint32_t ZenShuttle_Shutdown(void)
 	return eax;
 }
 
-/* walks GameObjectFamilies(2) via GameObjectFromHandle, finds the object nearest to +8, stores its
-   handle at +0x274, creates the two effects through TurnToTargetSteeringReplace and
-   LandingSteeringReplace, and sets state 2. */
-uint32_t ZenShuttleSelectNearestObject(uint32_t eax, uint32_t entry, uint32_t entity_handle, uint32_t entity)
+/* The flying shuttle's answer to the mode request 1 (message 0x3ED): takes the nearest
+   ZenShuttleCollision as the place to land, steers to turn and come down on it, and goes to state 2. */
+uint32_t ZenShuttleStartLanding(uint32_t eax, uint32_t entry, uint32_t entity_handle, uint32_t entity)
 {
 	uint32_t data = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, steering_handle = 0;
 	uint32_t saved_eax = 0, stack_5C = 0, stack = 0, stack_64 = 0, stack_68 = 0, stack_6C = 0, stack_70 = 0, stack_74 = 0, saved_entity_handle = 0, saved_entry = 0;
@@ -66309,7 +65994,7 @@ uint32_t ZenShuttle_StateMachine(uint32_t ebp, uint32_t object_entry, uint32_t o
 									return eax;
 								}
 								data_2 = message_data;
-								EntityApplyControlInput(object, data_2, &ignored, &ebp);
+								AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 								eax = 1u;
 								return eax;
 							}
@@ -66342,7 +66027,7 @@ uint32_t ZenShuttle_StateMachine(uint32_t ebp, uint32_t object_entry, uint32_t o
 					motion = ZenShuttleFlightMotion;
 					entity_5 = esi;
 					entity_handle_2 = edi;
-					ZenShuttleSetCountdown(edi, entity_handle_2, entity_5, motion, &ignored, &esi);
+					ZenShuttleMotionWaitStart(edi, entity_handle_2, entity_5, motion, &ignored, &esi);
 					edx = MEM32(esi);
 					MEM32(esi + 0x8Cu) = 0xF0760u;
 					MEM32(edx + 0xC0u) = ZenShuttleMotions_VA;
@@ -66389,12 +66074,12 @@ uint32_t ZenShuttle_StateMachine(uint32_t ebp, uint32_t object_entry, uint32_t o
 					}
 					ebp_2 = message_data;
 					data_2 = ebp_2;
-					EntityApplyControlInput(object, data_2, &ignored, &ebp_2);
+					AIOnSteeringFinished(object, data_2, &ignored, &ebp_2);
 					entity = saved_object;
 					entity_handle_3 = edi;
 					entry_3 = ebx;
 					data = ebp_2;
-					ZenShuttleCheckStateFlags(data, entity, esi, edi, entry_3, entity_handle_3);
+					ZenShuttleSteeringFinished(data, entity, esi, edi, entry_3, entity_handle_3);
 					eax = 1u;
 					return eax;
 				}
@@ -66410,7 +66095,7 @@ uint32_t ZenShuttle_StateMachine(uint32_t ebp, uint32_t object_entry, uint32_t o
 			{
 				entity_3 = object;
 				entry_3 = ebx;
-				ZenShuttleClearCallbacks(entity_3, edi, entry_3);
+				ZenShuttleEnterLanded(entity_3, edi, entry_3);
 				eax = 1u;
 				return eax;
 			}
@@ -66463,7 +66148,7 @@ uint32_t ZenShuttle_StateMachine(uint32_t ebp, uint32_t object_entry, uint32_t o
 						if (eax == 0xF005u)
 						{
 							data_2 = message_data;
-							EntityApplyControlInput(object, data_2, &ignored, &ebp);
+							AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 							eax = 1u;
 							return eax;
 						}
@@ -66504,7 +66189,7 @@ uint32_t ZenShuttle_StateMachine(uint32_t ebp, uint32_t object_entry, uint32_t o
 			entity_handle_2 = edi;
 			entity_4 = object;
 			entry = ebx;
-			ZenShuttleEnterMode(data, ecx, entry, entity_4, entity_handle_2);
+			ZenShuttleStartTakeoff(data, ecx, entry, entity_4, entity_handle_2);
 			eax = 1u;
 			return eax;
 		}
@@ -66558,7 +66243,7 @@ uint32_t ZenShuttle_StateMachine(uint32_t ebp, uint32_t object_entry, uint32_t o
 						if (eax == 0xF005u)
 						{
 							data_2 = message_data;
-							EntityApplyControlInput(object, data_2, &ignored, &ebp);
+							AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 							eax = 1u;
 							return eax;
 						}
@@ -66592,7 +66277,7 @@ uint32_t ZenShuttle_StateMachine(uint32_t ebp, uint32_t object_entry, uint32_t o
 				entity_6 = object;
 				entity_handle_3 = edi;
 				entry_3 = ebx;
-				ZenShuttleSelectNearestObject(eax, entry_3, entity_handle_3, entity_6);
+				ZenShuttleStartLanding(eax, entry_3, entity_handle_3, entity_6);
 				eax = 1u;
 				return eax;
 			}
@@ -66637,7 +66322,7 @@ uint32_t ZenShuttle_StateMachine(uint32_t ebp, uint32_t object_entry, uint32_t o
 			{
 				transform = message_data;
 				object_handle = edi;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -66645,7 +66330,7 @@ uint32_t ZenShuttle_StateMachine(uint32_t ebp, uint32_t object_entry, uint32_t o
 			{
 				transform = message_data;
 				object_handle = edi;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -66758,9 +66443,9 @@ void ZenShuttle_Register(uint32_t family)
 	EntitySpec_death_motions(ZenShuttleSpec_VA) = ZenShuttleDeathRecord_VA;
 }
 
-/* when the turret's +4 bit 0x100 is clear, sets it and calls ObjectSetNodeEnabled on the object at
-   +0x194 for indices 0 and 1 with value 1. */
-uint32_t TurretEnable(uint32_t entity)
+/* The ARMD and cruiser turrets start aiming (message 0x3EE): sets the aiming flag and turns aim nodes 0
+   and 1 on. */
+uint32_t TurretStartAiming(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0;
 
@@ -66780,9 +66465,9 @@ uint32_t TurretEnable(uint32_t entity)
 	return eax;
 }
 
-/* when the turret's +4 bit 0x100 is set, clears it and calls ObjectSetNodeEnabled on the object at
-   +0x194 for indices 0 and 1 with value 0. */
-uint32_t TurretDisable(uint32_t entity)
+/* The ARMD and cruiser turrets stop aiming (message 0x3EF): clears the aiming flag and turns aim nodes 0
+   and 1 off. */
+uint32_t TurretStopAiming(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0;
 
@@ -66802,10 +66487,9 @@ uint32_t TurretDisable(uint32_t entity)
 	return eax;
 }
 
-/* Resolves the turret and its target through GameObjectFromHandle, and when the turret's field 0x274 is
-   not 1 and a target exists, calls WeaponComputeInterceptAimPoint with the turret's weapon object
-   (offset 0xAC) and plays the turret's two lazer node animations through ObjectSetNodePosition. */
-uint32_t TurretUpdate(uint32_t entity_handle)
+/* The aim function of the ARMD and cruiser turrets: unless reloading, turns the two barrels' aim nodes
+   to where a shot would meet the target. */
+uint32_t TurretAim(uint32_t entity_handle)
 {
 	uint32_t aim_point = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node = 0, position = 0, shooter = 0, speed = 0, target = 0;
 
@@ -66877,9 +66561,9 @@ uint32_t TurretUpdate(uint32_t entity_handle)
 	return eax;
 }
 
-/* Releases the object reference through EntityUpdate and clears the turret's field 0x274 when its field
-   0x270 is below time. */
-uint32_t TurretClearStateBelowThreshold(uint32_t ebx, uint32_t entry, uint32_t object, uint32_t time)
+/* The update of the ARMD and Zentraedi cruiser turrets: EntityUpdate, and the end of the reload once
+   reload_end has passed. */
+uint32_t TurretReloadUpdate(uint32_t ebx, uint32_t entry, uint32_t object, uint32_t time)
 {
 	uint32_t eax = 0, entity_handle = 0;
 	uint32_t saved_time = 0, saved_object = 0;
@@ -66894,9 +66578,8 @@ uint32_t TurretClearStateBelowThreshold(uint32_t ebx, uint32_t entry, uint32_t o
 	return eax;
 }
 
-/* Sets the object's spec to ARMDTurretSpec_VA, creates weapon 0x2D with ARMDTurretLazerNode01Node,
-   stores the weapon at 0xAC and TurretUpdate as its update callback, and installs
-   TurretClearStateBelowThreshold in the state machine slot. */
+/* The ARMD turret's answer to the start message: its cannon on the laser node, TurretAim and
+   ARMDTurretFire, TurretReloadUpdate as its update, in state 2. */
 void ARMDTurretInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
 	uint32_t ammo = 0, eax = 0, ebx = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model = 0, node = 0, owner = 0, shell_node = 0, start_2 = 0, type = 0;
@@ -67055,7 +66738,7 @@ uint32_t ARMDTurret_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t o
 							return eax;
 						}
 						entity = object;
-						TurretDisable(entity);
+						TurretStopAiming(entity);
 						entry = edi;
 						EntityWeaponDestroy(entity, entry);
 						eax = 1u;
@@ -67111,7 +66794,7 @@ uint32_t ARMDTurret_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t o
 							return eax;
 						}
 						entity = object;
-						TurretDisable(entity);
+						TurretStopAiming(entity);
 						entry = edi;
 						EntityWeaponDestroy(entity, entry);
 						eax = 1u;
@@ -67119,7 +66802,7 @@ uint32_t ARMDTurret_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t o
 					}
 					esi_2 = object;
 					ARMDTurret_enabled(esi_2) = edx;
-					TurretDisable(esi_2);
+					TurretStopAiming(esi_2);
 					priority = 0u;
 					flags = 1u;
 					blend_ms = 0xFAu;
@@ -67157,7 +66840,7 @@ uint32_t ARMDTurret_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t o
 					if (ecx == 0xFFFAu)
 					{
 						entity = object;
-						TurretDisable(entity);
+						TurretStopAiming(entity);
 						entry = edi;
 						EntityWeaponDestroy(entity, entry);
 						eax = 1u;
@@ -67207,7 +66890,7 @@ uint32_t ARMDTurret_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t o
 			{
 				esi_2 = object;
 				ARMDTurret_enabled(esi_2) = edx;
-				TurretDisable(esi_2);
+				TurretStopAiming(esi_2);
 				edx = ARMDTurretZenCruiserTurretIdleCloseMotion;
 				priority = 0u;
 				flags = 1u;
@@ -67240,7 +66923,7 @@ uint32_t ARMDTurret_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t o
 			if (ecx == 0xFFFAu)
 			{
 				entity = object;
-				TurretDisable(entity);
+				TurretStopAiming(entity);
 				entry = edi;
 				EntityWeaponDestroy(entity, entry);
 				eax = 1u;
@@ -67269,7 +66952,7 @@ uint32_t ARMDTurret_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t o
 		{
 			esi_2 = object;
 			ARMDTurret_enabled(esi_2) = 1;
-			TurretEnable(esi_2);
+			TurretStartAiming(esi_2);
 			edx = ARMDTurretIdleMotion;
 			priority = 0u;
 			flags = 1u;
@@ -67284,7 +66967,7 @@ uint32_t ARMDTurret_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t o
 		if (ecx == 0xFFFAu)
 		{
 			entity = object;
-			TurretDisable(entity);
+			TurretStopAiming(entity);
 			entry = edi;
 			EntityWeaponDestroy(entity, entry);
 			eax = 1u;
@@ -67321,14 +67004,14 @@ uint32_t ARMDTurret_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t o
 			if (ecx == 0x3EEu)
 			{
 				entity = object;
-				TurretEnable(entity);
+				TurretStartAiming(entity);
 				eax = 1u;
 				return eax;
 			}
 			if (ecx == 0x3EFu)
 			{
 				entity = object;
-				TurretDisable(entity);
+				TurretStopAiming(entity);
 				eax = 1u;
 				return eax;
 			}
@@ -67393,7 +67076,7 @@ uint32_t ARMDTurret_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t o
 			{
 				transform = message_data;
 				object_handle = ebx;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -67401,7 +67084,7 @@ uint32_t ARMDTurret_StateMachine(uint32_t esi, uint32_t object_entry, uint32_t o
 			{
 				transform = message_data;
 				object_handle = ebx;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -67797,9 +67480,8 @@ void ARMDTurret_Register(uint32_t family)
 	EntitySpec_death_motions(ARMDTurretSpec_VA) = ARMDTurretDeathRecord_VA;
 }
 
-/* Sets the object's spec to ZenCruiserTurretSpec_VA, creates weapon 0x24 with
-   ZenCruiserTurretZenTurretLazerNode01Node, stores the weapon at 0xAC and TurretUpdate as its update
-   callback, and installs TurretClearStateBelowThreshold in the state machine slot. */
+/* The cruiser turret's answer to the start message: its cannon on the laser node, TurretAim and its fire
+   function, TurretReloadUpdate as its update, in state 2. */
 void ZenCruiserTurretInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
 	uint32_t ammo = 0, eax = 0, ecx = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, model = 0, node = 0, owner = 0, shell_node = 0, start_2 = 0, type = 0;
@@ -67954,7 +67636,7 @@ uint32_t ZenCruiserTurret_StateMachine(uint32_t esi, uint32_t object_entry, uint
 							return eax;
 						}
 						entity = object;
-						TurretDisable(entity);
+						TurretStopAiming(entity);
 						entry = edi;
 						EntityWeaponDestroy(entity, entry);
 						eax = 1u;
@@ -68010,7 +67692,7 @@ uint32_t ZenCruiserTurret_StateMachine(uint32_t esi, uint32_t object_entry, uint
 							return eax;
 						}
 						entity = object;
-						TurretDisable(entity);
+						TurretStopAiming(entity);
 						entry = edi;
 						EntityWeaponDestroy(entity, entry);
 						eax = 1u;
@@ -68018,7 +67700,7 @@ uint32_t ZenCruiserTurret_StateMachine(uint32_t esi, uint32_t object_entry, uint
 					}
 					esi_2 = object;
 					ZenCruiserTurret_enabled(esi_2) = edx;
-					TurretDisable(esi_2);
+					TurretStopAiming(esi_2);
 					priority = 0u;
 					flags = 1u;
 					blend_ms = 0xFAu;
@@ -68056,7 +67738,7 @@ uint32_t ZenCruiserTurret_StateMachine(uint32_t esi, uint32_t object_entry, uint
 					if (ecx == 0xFFFAu)
 					{
 						entity = object;
-						TurretDisable(entity);
+						TurretStopAiming(entity);
 						entry = edi;
 						EntityWeaponDestroy(entity, entry);
 						eax = 1u;
@@ -68106,7 +67788,7 @@ uint32_t ZenCruiserTurret_StateMachine(uint32_t esi, uint32_t object_entry, uint
 			{
 				esi_2 = object;
 				ZenCruiserTurret_enabled(esi_2) = edx;
-				TurretDisable(esi_2);
+				TurretStopAiming(esi_2);
 				edx = ZenCruiserTurretIdleCloseMotion;
 				priority = 0u;
 				flags = 1u;
@@ -68139,7 +67821,7 @@ uint32_t ZenCruiserTurret_StateMachine(uint32_t esi, uint32_t object_entry, uint
 			if (ecx == 0xFFFAu)
 			{
 				entity = object;
-				TurretDisable(entity);
+				TurretStopAiming(entity);
 				entry = edi;
 				EntityWeaponDestroy(entity, entry);
 				eax = 1u;
@@ -68168,7 +67850,7 @@ uint32_t ZenCruiserTurret_StateMachine(uint32_t esi, uint32_t object_entry, uint
 		{
 			esi_2 = object;
 			ZenCruiserTurret_enabled(esi_2) = 1;
-			TurretEnable(esi_2);
+			TurretStartAiming(esi_2);
 			edx = ZenCruiserTurretIdleMotion;
 			priority = 0u;
 			flags = 1u;
@@ -68183,7 +67865,7 @@ uint32_t ZenCruiserTurret_StateMachine(uint32_t esi, uint32_t object_entry, uint
 		if (ecx == 0xFFFAu)
 		{
 			entity = object;
-			TurretDisable(entity);
+			TurretStopAiming(entity);
 			entry = edi;
 			EntityWeaponDestroy(entity, entry);
 			eax = 1u;
@@ -68220,14 +67902,14 @@ uint32_t ZenCruiserTurret_StateMachine(uint32_t esi, uint32_t object_entry, uint
 			if (ecx == 0x3EEu)
 			{
 				entity = object;
-				TurretEnable(entity);
+				TurretStartAiming(entity);
 				eax = 1u;
 				return eax;
 			}
 			if (ecx == 0x3EFu)
 			{
 				entity = object;
-				TurretDisable(entity);
+				TurretStopAiming(entity);
 				eax = 1u;
 				return eax;
 			}
@@ -68298,7 +67980,7 @@ uint32_t ZenCruiserTurret_StateMachine(uint32_t esi, uint32_t object_entry, uint
 		{
 			transform = message_data;
 			object_handle = ebx;
-			GameObjectSetTransform(object_handle, transform);
+			EntitySetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -68306,7 +67988,7 @@ uint32_t ZenCruiserTurret_StateMachine(uint32_t esi, uint32_t object_entry, uint
 		{
 			transform = message_data;
 			object_handle = ebx;
-			GameObjectGetTransform(object_handle, transform);
+			EntityGetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -68768,10 +68450,9 @@ void SeaSergeantMotionWaitStart(uint32_t edi, uint32_t entity_handle, uint32_t e
 	*p_esi = esi_2;
 }
 
-/* Releases the object reference through EntityUpdate and, depending on flag 4 of the scene object from
-   vcSceneObjectGetFlags, starts, continues or stops the effect at object+0x280 through
-   vcSoundPlayAtPointHeld, ObjectSetPosition or ObjectRemoveFromQuadtree, tracking it in global 0x1B1888. */
-uint32_t SeaSergeantUpdateSceneObject(uint32_t ebx, uint32_t entry, uint32_t object)
+/* The Sea Sergeant's update: EntityUpdate, and its held sound kept at its position while its model is
+   drawn and stopped while it is not. */
+uint32_t SeaSergeantUpdate(uint32_t ebx, uint32_t entry, uint32_t object)
 {
 	uint32_t eax = 0, entity_handle = 0, esi = 0, handle = 0, object_2 = 0, object_handle = 0, position = 0, sound_handle = 0;
 	uint32_t saved_object = 0;
@@ -68808,9 +68489,8 @@ uint32_t SeaSergeantUpdateSceneObject(uint32_t ebx, uint32_t entry, uint32_t obj
 	return eax;
 }
 
-/* Resolves both players, sets the object's 0x8C function pointer and the global at 0x20BF84, clears
-   flags 0x60 and 8, registers SeaSergeantUpdateSceneObject as its callback at +8, and sends message
-   0x3E8 with 3 to its scene object. */
+/* Entry of the Sea Sergeant's state 0, under way: its moving function and motions, no aim or fire, its
+   update with the engine's sound, and message 0x3E8 (3) to its controller. */
 void SeaSergeantInit(uint32_t ecx, uint32_t entity, uint32_t entry, uint32_t entity_handle)
 {
 	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0;
@@ -68854,10 +68534,9 @@ void SeaSergeantInit(uint32_t ecx, uint32_t entity, uint32_t entry, uint32_t ent
 	g_esp = g_esp + 4u;
 }
 
-/* Clears the SeaSergeant state-handler fields at +0x8C..+0x9C and flag bits, then sends messages 0x3E8
-   and 0x3ED to the weapon and model objects via GameObjectSendMessage and changes scene flags with
-   vcSceneObjectChangeFlags. */
-uint32_t SeaSergeantResetState(uint32_t entity, uint32_t edi, uint32_t entry)
+/* Entry of the Sea Sergeant's landed state: no move, aim or fire, its landed motion, the collision hull
+   it came to switched on (message 0x3ED, 1) and its own model taken out of the hit tree. */
+uint32_t SeaSergeantEnterLanded(uint32_t entity, uint32_t edi, uint32_t entry)
 {
 	uint32_t arg2 = 0, blend_ms = 0, clear = 0, data = 0, data_size = 0, eax = 0, ecx = 0, flags = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, motion_handle = 0, priority = 0, receiver = 0, sender = 0, set = 0;
 	uint32_t saved_entry = 0;
@@ -68918,11 +68597,9 @@ uint32_t SeaSergeantResetState(uint32_t entity, uint32_t edi, uint32_t entry)
 	return eax;
 }
 
-/* The Sea Sergeant's answer to the mode request (message 0x3ED) in state 1, the twin of
-   ZenShuttleEnterMode: when the request's word is 0 it forwards 0x3ED (0) to the object at +0x270,
-   changes the flags of its scene object (+0x194) and goes to state 3 (entry +0xE) setting flag bit 1 of
-   the entry. */
-uint32_t SeaSergeantEnterMode(uint32_t eax, uint32_t ecx, uint32_t esi, uint32_t edi, uint32_t entity_handle)
+/* The landed Sea Sergeant's answer to the mode request 0 (message 0x3ED): switches off the collision
+   hull it stands in, makes its own model drawn and hit again and goes to state 3, leaving. */
+uint32_t SeaSergeantStartDeparture(uint32_t eax, uint32_t ecx, uint32_t esi, uint32_t edi, uint32_t entity_handle)
 {
 	uint32_t clear = 0, data = 0, data_size = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0, set = 0;
 
@@ -68952,9 +68629,9 @@ uint32_t SeaSergeantEnterMode(uint32_t eax, uint32_t ecx, uint32_t esi, uint32_t
 	return eax;
 }
 
-/* Runs the entity's update while the motion's time at +0x274 (33 ms a step) lasts; then clears flag 0x80
-   and sends the Sea Sergeant to state 1, whose entry is SeaSergeantResetState. */
-uint32_t SeaSergeantMotionWaitUpdateToReset(uint32_t ebx, uint32_t entry, uint32_t object)
+/* Runs the Sea Sergeant's update while the motion lasts (33 ms a step); then clears flag 0x80 and goes
+   to state 1, whose entry is SeaSergeantEnterLanded. */
+uint32_t SeaSergeantMotionWaitUpdateToLanded(uint32_t ebx, uint32_t entry, uint32_t object)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, entity_handle = 0, esi = 0;
 
@@ -69001,8 +68678,8 @@ uint32_t SeaSergeantMotionWaitUpdateToInit(uint32_t ebx, uint32_t entry, uint32_
 	return eax;
 }
 
-/* Installs the SeaSergeantSpec_VA class, creates the weapon with WeaponCreate, and sets up its model
-   handlers through MissileLauncherSetData, vcObjectListGetNext and vcSoundPlayAtPointHeld. */
+/* Starts a SeaSergeant: its spec and EntityInitialize, its missile launcher, its held sound and moving
+   functions, and state 0 or 1 as EntityStart.mode says. */
 void SeaSergeantCreate(uint32_t entity, uint32_t entity_handle, uint32_t entry, uint32_t start)
 {
 	uint16_t ebx_2 = 0;
@@ -69067,8 +68744,7 @@ void SeaSergeantCreate(uint32_t entity, uint32_t entity_handle, uint32_t entry, 
 	GameObjectEntry_flags(entry) = ecx;
 }
 
-/* Clones SeaSergeantModel with vcObjectClone into the model slot and places it through
-   LevelTerrainGetObject and ShadowCreateForObject. */
+/* Makes the Sea Sergeant's model, a clone of SeaSergeantModel, with a shadow on the terrain. */
 void SeaSergeantCreateModel(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
@@ -69102,8 +68778,7 @@ void SeaSergeantCreateModel(uint32_t entity)
 	g_esp = g_esp + 0xCu;
 }
 
-/* Destroys the weapon handle with GameObjectDestroy, frees the vcObjectListGetNext object with
-   ObjectRemoveFromQuadtree and runs the base teardown EntityDestroyed. */
+/* Destroys the Sea Sergeant's missile launcher, stops its sound and runs EntityDestroyed. */
 uint32_t SeaSergeantDestroy(uint32_t entity, uint32_t entry)
 {
 	uint32_t eax = 0, entity_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0;
@@ -69123,9 +68798,9 @@ uint32_t SeaSergeantDestroy(uint32_t entity, uint32_t entry)
 	return eax;
 }
 
-/* Sets the entity's two state flags at +0x278 and +0x27Cu from the values 0 and 1 of MEM32(eax), and
-   when both are set calls SeaSergeantMotionWaitStart and writes 0x91C40 to the caller's +8u. */
-uint32_t SeaSergeantSetStateFlags(uint32_t data, uint32_t entity, uint32_t esi, uint32_t edi, uint32_t entry, uint32_t entity_handle)
+/* A landing Sea Sergeant's answer to its steerings' report (message 0xF005): notes which finished and,
+   once both have, starts the waiting motion (SeaSergeantMotionWaitStart). */
+uint32_t SeaSergeantSteeringFinished(uint32_t data, uint32_t entity, uint32_t esi, uint32_t edi, uint32_t entry, uint32_t entity_handle)
 {
 	uint32_t edx = 0, entity_2 = 0, entity_handle_2 = 0, motion = 0;
 	uint32_t saved_entity_handle = 0, saved_entry = 0;
@@ -69169,7 +68844,7 @@ uint32_t SeaSergeant_Startup(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t 
 	MEM32(g_esp) = esi;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = edi;
-	GameObjectTypeUseShared();
+	DustEffectTypesUse();
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = VehicleMilSeaSergeantText_VA;
 	name = MEM32(g_esp);
@@ -69564,7 +69239,7 @@ uint32_t SeaSergeant_Shutdown(void)
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 	uint32_t stack_1C = 0, stack_2C = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = SeaSergeantModel;
 	x86_call(vcObjectRelease_entry, 0x00092412u, 1, handle);
 	ignored = g_eax;
@@ -69751,11 +69426,9 @@ uint32_t SeaSergeant_Shutdown(void)
 	return eax;
 }
 
-/* Iterates the GameObjects of GameObjectFamilies(2), picks the one with the smallest squared distance to
-   this object's position, stores its handle in this+0x270, then creates two objects at the target's
-   position with TurnToTargetSteeringReplace and LandingSteeringReplace (stored in this+0xA4 and
-   this+0xA0) and sets flags on the component at arg. */
-void SeaSergeantFindNearestGameObject(uint32_t eax, uint32_t entry, uint32_t entity_handle, uint32_t entity)
+/* The Sea Sergeant's answer to the mode request 1 (message 0x3ED): takes the nearest
+   SeaSergeantCollision as the place to come to, steers to turn and move onto it, and goes to state 2. */
+void SeaSergeantStartLanding(uint32_t eax, uint32_t entry, uint32_t entity_handle, uint32_t entity)
 {
 	uint32_t data = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, steering_handle = 0;
 	uint32_t saved_eax = 0, stack_5C = 0, stack = 0, stack_64 = 0, stack_68 = 0, stack_6C = 0, stack_70 = 0, stack_74 = 0, saved_entity_handle = 0, saved_entry = 0;
@@ -69949,7 +69622,7 @@ uint32_t SeaSergeant_StateMachine(uint32_t ebp, uint32_t object_entry, uint32_t 
 									return eax;
 								}
 								data_2 = message_data;
-								EntityApplyControlInput(object, data_2, &ignored, &ebp);
+								AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 								eax = 1u;
 								return eax;
 							}
@@ -70029,12 +69702,12 @@ uint32_t SeaSergeant_StateMachine(uint32_t ebp, uint32_t object_entry, uint32_t 
 					}
 					ebp_2 = message_data;
 					data_2 = ebp_2;
-					EntityApplyControlInput(object, data_2, &ignored, &ebp_2);
+					AIOnSteeringFinished(object, data_2, &ignored, &ebp_2);
 					entity = saved_object;
 					entity_handle_3 = edi;
 					entry_2 = ebx;
 					data = ebp_2;
-					SeaSergeantSetStateFlags(data, entity, esi, edi, entry_2, entity_handle_3);
+					SeaSergeantSteeringFinished(data, entity, esi, edi, entry_2, entity_handle_3);
 					eax = 1u;
 					return eax;
 				}
@@ -70050,7 +69723,7 @@ uint32_t SeaSergeant_StateMachine(uint32_t ebp, uint32_t object_entry, uint32_t 
 			{
 				entity_3 = object;
 				entry_2 = ebx;
-				SeaSergeantResetState(entity_3, edi, entry_2);
+				SeaSergeantEnterLanded(entity_3, edi, entry_2);
 				eax = 1u;
 				return eax;
 			}
@@ -70103,7 +69776,7 @@ uint32_t SeaSergeant_StateMachine(uint32_t ebp, uint32_t object_entry, uint32_t 
 						if (eax == 0xF005u)
 						{
 							data_2 = message_data;
-							EntityApplyControlInput(object, data_2, &ignored, &ebp);
+							AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 							eax = 1u;
 							return eax;
 						}
@@ -70144,7 +69817,7 @@ uint32_t SeaSergeant_StateMachine(uint32_t ebp, uint32_t object_entry, uint32_t 
 			entity_handle_2 = edi;
 			edi = object;
 			esi = ebx;
-			SeaSergeantEnterMode(eax, ecx, esi, edi, entity_handle_2);
+			SeaSergeantStartDeparture(eax, ecx, esi, edi, entity_handle_2);
 			eax = 1u;
 			return eax;
 		}
@@ -70198,7 +69871,7 @@ uint32_t SeaSergeant_StateMachine(uint32_t ebp, uint32_t object_entry, uint32_t 
 						if (eax == 0xF005u)
 						{
 							data_2 = message_data;
-							EntityApplyControlInput(object, data_2, &ignored, &ebp);
+							AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 							eax = 1u;
 							return eax;
 						}
@@ -70232,7 +69905,7 @@ uint32_t SeaSergeant_StateMachine(uint32_t ebp, uint32_t object_entry, uint32_t 
 				entity_5 = object;
 				entity_handle_3 = edi;
 				entry_2 = ebx;
-				SeaSergeantFindNearestGameObject(eax, entry_2, entity_handle_3, entity_5);
+				SeaSergeantStartLanding(eax, entry_2, entity_handle_3, entity_5);
 				eax = 1u;
 				return eax;
 			}
@@ -70277,7 +69950,7 @@ uint32_t SeaSergeant_StateMachine(uint32_t ebp, uint32_t object_entry, uint32_t 
 			{
 				transform = message_data;
 				object_handle = edi;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -70285,7 +69958,7 @@ uint32_t SeaSergeant_StateMachine(uint32_t ebp, uint32_t object_entry, uint32_t 
 			{
 				transform = message_data;
 				object_handle = edi;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -70398,9 +70071,7 @@ void SeaSergeant_Register(uint32_t family)
 	EntitySpec_death_motions(SeaSergeantSpec_VA) = SeaSergeantDeathRecord_VA;
 }
 
-/* Takes this+0x194, gets a record with MotionListCreateEntry (index 0xA), sets its fields (0x20C2E8,
-   +0x38=0x2A, +0x24=0xFA), then calls ObjectSetNodeEnabled with arg2=1 for slots 0,1,2,4,3 to enable
-   them. */
+/* Fades in the space warrior pod's aim motion and turns on its five aim nodes. */
 uint32_t PodStandardWarriorSpaceEnableParts(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0, priority = 0;
@@ -70434,9 +70105,7 @@ uint32_t PodStandardWarriorSpaceEnableParts(uint32_t entity)
 	return eax;
 }
 
-/* Finds the record at this+0x194 with MotionListFindByMotion (key 0x20C2E8), sets its flags (+0x38 |=
-   0x50, +0x28=0xFA, +0x2C=vcGameTime+0xFA), then calls ObjectSetNodeEnabled with arg2=0 for slots
-   0,1,2,4,3 to disable them. */
+/* Fades the space warrior pod's aim motion out and turns its five aim nodes off. */
 uint32_t PodStandardWarriorSpaceDisableParts(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, motion_handle = 0, part = 0;
@@ -70473,9 +70142,8 @@ uint32_t PodStandardWarriorSpaceDisableParts(uint32_t entity)
 	return eax;
 }
 
-/* If bit 0x100 of this+4 is set, clears it and calls PodStandardWarriorSpaceDisableParts to disable the
-   parts. */
-uint32_t PodStandardWarriorSpaceClearActiveFlagAndDisableParts(uint32_t entity)
+/* The space warrior pod stops aiming: if it was, PodStandardWarriorSpaceDisableParts. */
+uint32_t PodStandardWarriorSpaceStopAiming(uint32_t entity)
 {
 	uint32_t eax = 0, esi = 0;
 
@@ -70489,9 +70157,8 @@ uint32_t PodStandardWarriorSpaceClearActiveFlagAndDisableParts(uint32_t entity)
 	return eax;
 }
 
-/* Sets the pod's PodStandardWarriorSpaceSpec_VA vtable, creates five objects with EffectCreateInstance
-   and two weapons with WeaponCreate, then stores their handles and the function addresses
-   0xF0760/0x98850/0x931B0 in the pod's fields. */
+/* The space warrior pod's answer to the start message: its particle cannon and auto cannon, its thrust
+   effects and its move, aim and fire functions. */
 void PodStandardWarriorSpaceInit(uint32_t start, uint32_t entity_handle, uint32_t ebx, uint32_t ebp, uint32_t entity, uint32_t edi, uint32_t entry)
 {
 	uint32_t ammo = 0, box = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, model = 0, node = 0, node_2 = 0, owner = 0, parent = 0, position = 0, scale = 0, shell_node = 0, start_2 = 0, type = 0;
@@ -70812,8 +70479,8 @@ void PodStandardWarriorSpaceInit(uint32_t start, uint32_t entity_handle, uint32_
 	g_esp = g_esp + 8u;
 }
 
-/* Clones vcObjectClone of MEM32(0x20C2E4u) into the entity's +0x194u and clears the motion fields at
-   +0x26Cu through +0x284u. */
+/* Makes the space warrior pod's model (PodStandardWarriorSpaceModel) and empties its weapon and effect
+   handles. */
 void PodStandardWarriorSpaceCloneObject(uint32_t entity)
 {
 	uint32_t eax = 0, handle = 0;
@@ -70942,14 +70609,14 @@ uint32_t PodStandardWarriorSpace_StateMachine(uint32_t ebp, uint32_t entry, uint
 					if (eax == 0x3EFu)
 					{
 						entity = object;
-						PodStandardWarriorSpaceClearActiveFlagAndDisableParts(entity);
+						PodStandardWarriorSpaceStopAiming(entity);
 						eax = 1u;
 						return eax;
 					}
 					if (eax == 0xF005u)
 					{
 						data_2 = data;
-						EntityApplyControlInput(object, data_2, &ignored, &ebp);
+						AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 						eax = 1u;
 						return eax;
 					}
@@ -70972,10 +70639,10 @@ uint32_t PodStandardWarriorSpace_StateMachine(uint32_t ebp, uint32_t entry, uint
 			}
 			ebp_2 = object;
 			entity = ebp_2;
-			PodStandardWarriorSpaceClearActiveFlagAndDisableParts(entity);
+			PodStandardWarriorSpaceStopAiming(entity);
 			entry = esi;
 			entity_2 = ebp_2;
-			PodWeaponHandlesDestroy(entity_2, entry);
+			SpacePodDestroyed(entity_2, entry);
 			eax = 1u;
 			return eax;
 		}
@@ -70983,7 +70650,7 @@ uint32_t PodStandardWarriorSpace_StateMachine(uint32_t ebp, uint32_t entry, uint
 		handle = Entity_model(esi);
 		MotionListClearFirstPriority(handle);
 		entity = esi;
-		PodStandardWarriorSpaceClearActiveFlagAndDisableParts(entity);
+		PodStandardWarriorSpaceStopAiming(entity);
 		eax = 1u;
 		return eax;
 	}
@@ -71001,7 +70668,7 @@ uint32_t PodStandardWarriorSpace_StateMachine(uint32_t ebp, uint32_t entry, uint
 		{
 			entity_2 = object;
 			entry = esi;
-			PodWeaponHandlesDestroy(entity_2, entry);
+			SpacePodDestroyed(entity_2, entry);
 			eax = 1u;
 			return eax;
 		}
@@ -71011,7 +70678,7 @@ uint32_t PodStandardWarriorSpace_StateMachine(uint32_t ebp, uint32_t entry, uint
 			{
 				transform = data;
 				object_handle = edi;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -71019,7 +70686,7 @@ uint32_t PodStandardWarriorSpace_StateMachine(uint32_t ebp, uint32_t entry, uint
 			{
 				transform = data;
 				object_handle = edi;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -71058,7 +70725,7 @@ uint32_t PodStandardWarriorSpace_Shutdown(void)
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, type = 0;
 	uint32_t stack_2C = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = PodStandardWarriorSpaceModel;
 	x86_call(vcObjectRelease_entry, 0x00093ED2u, 1, handle);
 	ignored = g_eax;
@@ -71283,9 +70950,7 @@ uint32_t PodStandardWarriorSpace_Register(uint32_t family)
 	return eax;
 }
 
-/* Takes the motion node returned by MotionListCreateEntry for the entity's motion list, sets it to
-   motion 0x20C640u with priority 0x2Au and duration 0xFAu, then enables motions 0 and 1 through
-   ObjectSetNodeEnabled. */
+/* Fades in the scavenger warrior's aim motion and turns on aim nodes 0 and 1. */
 void ZenWarriorScavengerAttackMotionsEnable(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0, priority = 0;
@@ -71306,8 +70971,7 @@ void ZenWarriorScavengerAttackMotionsEnable(uint32_t entity)
 	ObjectSetNodeEnabled(handle, part, enabled);
 }
 
-/* Finds motion 0x20C640u in the entity's motion list, ORs its flags with 0x50u and sets its duration,
-   then disables motions 0 and 1 through ObjectSetNodeEnabled. */
+/* Fades the scavenger warrior's aim motion out and turns aim nodes 0 and 1 off. */
 void ZenWarriorScavengerAttackMotionsDisable(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, motion_handle = 0, part = 0;
@@ -71331,9 +70995,8 @@ void ZenWarriorScavengerAttackMotionsDisable(uint32_t entity)
 	ObjectSetNodeEnabled(handle, part, enabled);
 }
 
-/* If the entity's flag bit 0x100u is set, clears it and calls ZenWarriorScavengerAttackMotionsDisable to
-   stop the attack motions. */
-void ZenWarriorScavengerAttackMotionsStopOnFlag(uint32_t entity)
+/* The scavenger warrior stops aiming: if it was, ZenWarriorScavengerAttackMotionsDisable. */
+void ZenWarriorScavengerStopAiming(uint32_t entity)
 {
 	uint32_t eax = 0, esi = 0;
 
@@ -71346,8 +71009,8 @@ void ZenWarriorScavengerAttackMotionsStopOnFlag(uint32_t entity)
 	}
 }
 
-/* Clones ZenWarriorScavengerModel into the object's 0x194 model field and calls ShadowCreateForObject
-   with a position built from the object's 8/0xC/0x10 fields and LevelTerrainGetObject's result. */
+/* Makes the scavenger warrior's model, a clone of ZenWarriorScavengerModel, with a shadow on the
+   terrain. */
 void ZenWarriorScavengerCloneModel(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
@@ -71396,7 +71059,7 @@ uint32_t ZenWarriorScavenger_Startup(uint32_t ebx, uint32_t ebp, uint32_t esi, u
 	MEM32(g_esp) = esi;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = edi;
-	GameObjectTypeUseShared();
+	DustEffectTypesUse();
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = ZenWarriorScavengerText_VA;
 	name = MEM32(g_esp);
@@ -71772,7 +71435,7 @@ uint32_t ZenWarriorScavenger_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = ZenWarriorScavengerModel;
 	x86_call(vcObjectRelease_entry, 0x00094922u, 1, handle);
 	ignored = g_eax;
@@ -72042,9 +71705,7 @@ uint32_t ZenWarriorScavenger_Shutdown(void)
 	return eax;
 }
 
-/* Gets the entity's target through ObjectGetTargetHandle and GameObjectFromHandle, computes the
-   ZenWarriorScavengerLiteWeaponNode world transform with ObjectGetBoneWorldTransform, derives the muzzle
-   points, and passes them to ObjectSetNodePosition for motions 0 and 1. */
+/* The scavenger warrior's aim function: turns aim nodes 0 and 1 so that its weapon bears on the target. */
 uint32_t ZenWarriorScavengerSetWeaponMotionPositions(uint32_t entity_handle)
 {
 	uint32_t aim_point = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, node = 0, position = 0, position_2 = 0, shooter = 0, slot = 0, speed = 0, target = 0;
@@ -72142,8 +71803,8 @@ uint32_t ZenWarriorScavengerSetWeaponMotionPositions(uint32_t entity_handle)
 	return eax;
 }
 
-/* Sets the object's spec to ZenWarriorScavengerSpec_VA, creates its weapon with WeaponCreate, stores the
-   handle at 0x26C, and installs the callbacks at 0x8C/0x90/0x94/0x98. */
+/* The scavenger warrior's answer to the start message: its pulse rifle and its move, ground-effect, aim
+   and fire functions. */
 void ZenWarriorScavengerInit(uint32_t start, uint32_t entity_handle, uint32_t ebx, uint32_t ebp, uint32_t entity, uint32_t edi, uint32_t entry)
 {
 	uint32_t ammo = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, model = 0, node = 0, owner = 0, shell_node = 0, start_2 = 0, type = 0;
@@ -72402,14 +72063,14 @@ uint32_t ZenWarriorScavenger_StateMachine(uint32_t ebp, uint32_t entry, uint32_t
 					if (eax == 0x3EFu)
 					{
 						entity = object;
-						ZenWarriorScavengerAttackMotionsStopOnFlag(entity);
+						ZenWarriorScavengerStopAiming(entity);
 						eax = 1u;
 						return eax;
 					}
 					if (eax == 0xF005u)
 					{
 						data_2 = data;
-						EntityApplyControlInput(object, data_2, &ignored, &ebp);
+						AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 						eax = 1u;
 						return eax;
 					}
@@ -72443,7 +72104,7 @@ uint32_t ZenWarriorScavenger_StateMachine(uint32_t ebp, uint32_t entry, uint32_t
 			}
 			ebp_2 = object;
 			entity = ebp_2;
-			ZenWarriorScavengerAttackMotionsStopOnFlag(entity);
+			ZenWarriorScavengerStopAiming(entity);
 			entry = edi;
 			entity_2 = ebp_2;
 			EntityWeaponDestroy(entity_2, entry);
@@ -72454,7 +72115,7 @@ uint32_t ZenWarriorScavenger_StateMachine(uint32_t ebp, uint32_t entry, uint32_t
 		handle = Entity_model(esi);
 		MotionListClearFirstPriority(handle);
 		entity = esi;
-		ZenWarriorScavengerAttackMotionsStopOnFlag(entity);
+		ZenWarriorScavengerStopAiming(entity);
 		eax = 1u;
 		return eax;
 	}
@@ -72482,7 +72143,7 @@ uint32_t ZenWarriorScavenger_StateMachine(uint32_t ebp, uint32_t entry, uint32_t
 			{
 				transform = data;
 				object_handle = ebx;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -72490,7 +72151,7 @@ uint32_t ZenWarriorScavenger_StateMachine(uint32_t ebp, uint32_t entry, uint32_t
 			{
 				transform = data;
 				object_handle = ebx;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -72603,8 +72264,7 @@ void ZenWarriorScavenger_Register(uint32_t family)
 	EntitySpec_death_motions(ZenWarriorScavengerSpec_VA) = ZenWarriorScavengerDeathRecord_VA;
 }
 
-/* Sets the motion node returned by MotionListCreateEntry to motion 0x20CC68u with priority 0x2Au and
-   duration 0xFAu, then enables motions 0, 1 and 2 through ObjectSetNodeEnabled. */
+/* Fades in the light artillery pod's aim motion and turns on its aim nodes. */
 uint32_t PodLightArtilleryActivate(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0, priority = 0;
@@ -72630,8 +72290,7 @@ uint32_t PodLightArtilleryActivate(uint32_t entity)
 	return eax;
 }
 
-/* Finds motion 0x20CC68u in the entity's motion list, ORs its flags with 0x50u and sets its duration,
-   then disables motions 0, 1 and 2 through ObjectSetNodeEnabled. */
+/* Fades the light artillery pod's aim motion out and turns its aim nodes off. */
 uint32_t PodLightArtilleryDeactivate(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, motion_handle = 0, part = 0;
@@ -72660,9 +72319,9 @@ uint32_t PodLightArtilleryDeactivate(uint32_t entity)
 	return eax;
 }
 
-/* If the entity's flag bit 0x100u is set, clears it and calls PodLightArtilleryDeactivate to stop the
-   motions. */
-uint32_t MotionListStopMotionOnFlag(uint32_t entity)
+/* While the pod is aiming (flag 0x100): clears the flag and puts its guns away
+   (PodLightArtilleryDeactivate). */
+uint32_t PodLightArtilleryStopAiming(uint32_t entity)
 {
 	uint32_t eax = 0, esi = 0;
 
@@ -72676,8 +72335,8 @@ uint32_t MotionListStopMotionOnFlag(uint32_t entity)
 	return eax;
 }
 
-/* Sets the object's spec to PodLightArtillerySpec_VA, calls EntityInitialize, creates the two weapons
-   via WeaponCreate at +0x26C and +0x270 and configures their fields. */
+/* The light artillery pod's answer to the start message: its two weapons and its move, ground-effect,
+   aim and fire functions. */
 void PodLightArtilleryInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
 	uint32_t ammo = 0, data = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, model = 0, node = 0, object_handle = 0, owner = 0, shell_node = 0, start_2 = 0, type = 0;
@@ -72784,8 +72443,8 @@ void PodLightArtilleryInit(uint32_t start, uint32_t entity_handle, uint32_t enti
 	GameObjectEntry_flags(eax) = ecx;
 }
 
-/* Clones the spec object through vcObjectClone into +0x194 and places the clone with
-   LevelTerrainGetObject and ShadowCreateForObject. */
+/* Makes the light artillery pod's model, a clone of PodLightArtilleryScene, with a shadow on the
+   terrain. */
 void PodLightArtilleryCreateModel(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
@@ -72976,14 +72635,14 @@ uint32_t PodLightArtillery_StateMachine(uint32_t ebp, uint32_t entry, uint32_t o
 					if (eax == 0x3EFu)
 					{
 						entity = object;
-						MotionListStopMotionOnFlag(entity);
+						PodLightArtilleryStopAiming(entity);
 						eax = 1u;
 						return eax;
 					}
 					if (eax == 0xF005u)
 					{
 						data_2 = data;
-						EntityApplyControlInput(object, data_2, &ignored, &ebp);
+						AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 						eax = 1u;
 						return eax;
 					}
@@ -73017,7 +72676,7 @@ uint32_t PodLightArtillery_StateMachine(uint32_t ebp, uint32_t entry, uint32_t o
 			}
 			ebp_2 = object;
 			entity = ebp_2;
-			MotionListStopMotionOnFlag(entity);
+			PodLightArtilleryStopAiming(entity);
 			entry = esi;
 			entity_2 = ebp_2;
 			AttachedWeaponsDestroy(entity_2, entry);
@@ -73028,7 +72687,7 @@ uint32_t PodLightArtillery_StateMachine(uint32_t ebp, uint32_t entry, uint32_t o
 		handle = Entity_model(esi);
 		MotionListClearFirstPriority(handle);
 		entity = esi;
-		MotionListStopMotionOnFlag(entity);
+		PodLightArtilleryStopAiming(entity);
 		eax = 1u;
 		return eax;
 	}
@@ -73056,7 +72715,7 @@ uint32_t PodLightArtillery_StateMachine(uint32_t ebp, uint32_t entry, uint32_t o
 			{
 				transform = data;
 				object_handle = edi;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -73064,7 +72723,7 @@ uint32_t PodLightArtillery_StateMachine(uint32_t ebp, uint32_t entry, uint32_t o
 			{
 				transform = data;
 				object_handle = edi;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -73101,7 +72760,7 @@ uint32_t PodLightArtillery_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = PodLightArtilleryScene;
 	x86_call(vcObjectRelease_entry, 0x000964B2u, 1, handle);
 	ignored = g_eax;
@@ -73455,8 +73114,8 @@ void PodLightArtillery_Register(uint32_t family)
 	EntitySpec_death_motions(PodLightArtillerySpec_VA) = PodLightArtilleryDeathRecord_VA;
 }
 
-/* Sets the object's spec to CatsEyeSpec_VA, calls EntityInitialize and creates the four exhaust nodes
-   and the target node via EffectCreateInstance. */
+/* The Cat's Eye's answer to the start message: its four exhaust effects and target effect and the common
+   update, in state 0. */
 void CatsEyeInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
 	uint32_t box = 0, eax = 0, ecx = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, ignored = 0, matrix = 0, node = 0, parent = 0, position = 0, scale = 0, start_2 = 0, type = 0;
@@ -73523,8 +73182,7 @@ void CatsEyeInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32
 	GameObjectEntry_flags(entry) = eax;
 }
 
-/* Clones the spec object through vcObjectClone into +0x194 and places the clone with
-   LevelTerrainGetObject and ShadowCreateForObject. */
+/* Makes the Cat's Eye's model, a clone of CatsEyeModel, with a shadow on the terrain. */
 void CatsEyeCloneModel(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
@@ -73623,7 +73281,7 @@ uint32_t CatsEye_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uint32
 		{
 			entity_2 = object;
 			entry = edi;
-			EntityDestroyOwnHandles(entity_2, entry);
+			EntityDestroyWithAttachments(entity_2, entry);
 			eax = 1u;
 			return eax;
 		}
@@ -73664,7 +73322,7 @@ uint32_t CatsEye_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uint32
 			if (edx == 0xF005u)
 			{
 				data_2 = data;
-				EntityApplyControlInput(object, data_2, &ignored, &ebp);
+				AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 				eax = 1u;
 				return eax;
 			}
@@ -73710,7 +73368,7 @@ uint32_t CatsEye_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uint32
 	{
 		entity_2 = object;
 		entry = edi;
-		EntityDestroyOwnHandles(entity_2, entry);
+		EntityDestroyWithAttachments(entity_2, entry);
 		eax = 1u;
 		return eax;
 	}
@@ -73720,7 +73378,7 @@ uint32_t CatsEye_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uint32
 		{
 			transform = data;
 			object_handle = ecx;
-			GameObjectSetTransform(object_handle, transform);
+			EntitySetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -73728,7 +73386,7 @@ uint32_t CatsEye_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uint32
 		{
 			transform = data;
 			object_handle = ecx;
-			GameObjectGetTransform(object_handle, transform);
+			EntityGetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -73757,7 +73415,7 @@ uint32_t CatsEye_Startup(void)
 {
 	uint32_t clear = 0, eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, name = 0, name_2 = 0, set = 0, type = 0, type_2 = 0;
 
-	GameObjectTypeUseShared();
+	DustEffectTypesUse();
 	name = VehicleMilCatsEyeText_VA;
 	eax = vcMultiSubObjectCreateByName(name);
 	clear = 0u;
@@ -73921,7 +73579,7 @@ uint32_t CatsEye_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = CatsEyeModel;
 	x86_call(vcObjectRelease_entry, 0x000971C2u, 1, handle);
 	ignored = g_eax;
@@ -74114,8 +73772,7 @@ void CatsEye_Register(uint32_t family)
 	EntitySpec_death_motions(CatsEyeSpec_VA) = CatsEyeDeathRecord_VA;
 }
 
-/* Calls EntityUpdate on MEM32(entry), and if the entity's +0x270u object exists, sets its position to
-   the entity's transform at +8u through ObjectSetPosition. */
+/* The scout pod's update: EntityUpdate, and its radar sound kept at its position. */
 uint32_t PodScoutUpdate(uint32_t ebx, uint32_t entry, uint32_t object)
 {
 	uint32_t eax = 0, ecx = 0, entity_handle = 0, object_handle = 0, position = 0;
@@ -74135,9 +73792,8 @@ uint32_t PodScoutUpdate(uint32_t ebx, uint32_t entry, uint32_t object)
 	return eax;
 }
 
-/* On state 0 destroys the +0x26C weapon and releases +0x270 with ObjectRemoveFromQuadtree; on state 1
-   destroys +0x26C, creates the node via EffectCreateInstance and the weapon via vcObjectListGetNext and
-   vcSoundPlayAtPointHeld. */
+/* Message 0x3EC to a scout pod turns its radar on (1: ScoutPodRadarEffect and a call-strike sound held
+   at the pod) or off (0). */
 void PodScoutSetActive(uint32_t data, uint32_t entity)
 {
 	uint32_t box = 0, eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, matrix = 0, node = 0, object = 0, parent = 0, position = 0, position_2 = 0, scale = 0, sound_handle = 0, type = 0;
@@ -74183,8 +73839,8 @@ void PodScoutSetActive(uint32_t data, uint32_t entity)
 	vcSoundPlayAtPointHeld(sound_handle, position_2);
 }
 
-/* Sets the object's spec to PodScoutSpec_VA, calls EntityInitialize and clears the weapon and node
-   fields. */
+/* The scout pod's answer to the start message: no weapons, its move and ground-effect functions and
+   PodScoutUpdate, in state 0. */
 void PodScoutInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
 	uint32_t eax = 0, ecx = 0, entity_handle_2 = 0, entity_record = 0, start_2 = 0;
@@ -74209,8 +73865,8 @@ void PodScoutInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint3
 	GameObjectEntry_flags(entry) = eax;
 }
 
-/* Clones the vcObject at 0x20D274 with vcObjectClone, stores it at +0x194, and passes it with a computed
-   position to ShadowCreateForObject. */
+/* Makes the scout pod's model, a clone of PodScoutScene, with a shadow on the terrain, and no radar
+   effect yet. */
 void PodScoutCreateModel(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
@@ -74427,7 +74083,7 @@ uint32_t PodScout_StateMachine(uint32_t ebp, uint32_t esi, uint32_t entry, uint3
 			if (ecx == 0xF005u)
 			{
 				data_3 = data;
-				EntityApplyControlInput(object, data_3, &ignored, &ebp);
+				AIOnSteeringFinished(object, data_3, &ignored, &ebp);
 				eax = 1u;
 				return eax;
 			}
@@ -74491,7 +74147,7 @@ uint32_t PodScout_StateMachine(uint32_t ebp, uint32_t esi, uint32_t entry, uint3
 			{
 				transform = data;
 				object_handle = ebx;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -74499,7 +74155,7 @@ uint32_t PodScout_StateMachine(uint32_t ebp, uint32_t esi, uint32_t entry, uint3
 			{
 				transform = data;
 				object_handle = ebx;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -74535,7 +74191,7 @@ uint32_t PodScout_Startup(void)
 {
 	uint32_t clear = 0, count = 0, eax = 0, ecx = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, name = 0, name_2 = 0, range_max = 0, range_min = 0, set = 0, snd_name = 0, type = 0, type_2 = 0;
 
-	GameObjectTypeUseShared();
+	DustEffectTypesUse();
 	name = PodScoutText_VA;
 	eax = vcMultiSubObjectCreateByName(name);
 	clear = 0u;
@@ -74845,7 +74501,7 @@ uint32_t PodScout_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = PodScoutScene;
 	x86_call(vcObjectRelease_entry, 0x00098182u, 1, handle);
 	ignored = g_eax;
@@ -75191,8 +74847,7 @@ void PodScout_Register(uint32_t family)
 	EntitySpec_death_motions(PodScoutSpec_VA) = PodScoutDeathRecord_VA;
 }
 
-/* Adds motion 0x0A to the list at +0x194 (flags 0x2A, 0xFA) and calls ObjectSetNodeEnabled with 1 for
-   motion indices 0,1,2,4,3, enabling those motions. */
+/* Fades in the warrior pod's aim motion and turns on its five aim nodes. */
 uint32_t PodStandardWarriorEnableParts(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, part = 0, priority = 0;
@@ -75226,8 +74881,7 @@ uint32_t PodStandardWarriorEnableParts(uint32_t entity)
 	return eax;
 }
 
-/* Finds the motion named by 0x20D628 in the list at +0x194, sets its flags |0x50 and time
-   vcGameTime+0xFA, and calls ObjectSetNodeEnabled with 0 for motion indices 0,1,2,4,3, disabling them. */
+/* Fades the warrior pod's aim motion out and turns its five aim nodes off. */
 uint32_t PodStandardWarriorDisableParts(uint32_t entity)
 {
 	uint32_t eax = 0, enabled = 0, handle = 0, motion_handle = 0, part = 0;
@@ -75264,8 +74918,8 @@ uint32_t PodStandardWarriorDisableParts(uint32_t entity)
 	return eax;
 }
 
-/* If the 0x100 flag is set in the entity's +4 flags, clears it and calls PodStandardWarriorDisableParts. */
-uint32_t PodStandardWarriorDisableMotions(uint32_t entity)
+/* The warrior pod stops aiming: if it was, PodStandardWarriorDisableParts. */
+uint32_t PodStandardWarriorStopAiming(uint32_t entity)
 {
 	uint32_t eax = 0, esi = 0;
 
@@ -75279,9 +74933,8 @@ uint32_t PodStandardWarriorDisableMotions(uint32_t entity)
 	return eax;
 }
 
-/* Resolves the object from the handle, gets its target handle with ObjectGetTargetHandle, and sets the
-   object's scene node positions 0, 1, 2, 4 and 3 from the target object's position and from vectors
-   computed by WeaponComputeInterceptAimPoint. */
+/* The warrior pods' aim function (on the ground and in space): turns their five aim nodes at the target,
+   or to where a shot would meet it. */
 uint32_t PodStandardWarriorAimNodes(uint32_t entity_handle)
 {
 	uint32_t aim_point = 0, eax = 0, ecx = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, node = 0, position = 0, shooter = 0, speed = 0, target = 0;
@@ -75341,8 +74994,8 @@ uint32_t PodStandardWarriorAimNodes(uint32_t entity_handle)
 	return eax;
 }
 
-/* Initializes a PodStandardWarrior from PodStandardWarriorSpec_VA, creates its two weapons with
-   WeaponCreate, and sets the weapons' game-object fields and the pod's function pointers. */
+/* The warrior pod's answer to the start message: its two weapons and its move, ground-effect, aim and
+   fire functions. */
 void PodStandardWarriorInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t entry)
 {
 	uint32_t ammo = 0, eax = 0, ebp_2 = 0, ecx = 0, edi_2 = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, model = 0, node = 0, owner = 0, shell_node = 0, start_2 = 0, type = 0;
@@ -75732,14 +75385,14 @@ uint32_t PodStandardWarrior_StateMachine(uint32_t ebp, uint32_t entry, uint32_t 
 					if (eax == 0x3EFu)
 					{
 						entity = object;
-						PodStandardWarriorDisableMotions(entity);
+						PodStandardWarriorStopAiming(entity);
 						eax = 1u;
 						return eax;
 					}
 					if (eax == 0xF005u)
 					{
 						data_2 = data;
-						EntityApplyControlInput(object, data_2, &ignored, &ebp);
+						AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 						eax = 1u;
 						return eax;
 					}
@@ -75773,7 +75426,7 @@ uint32_t PodStandardWarrior_StateMachine(uint32_t ebp, uint32_t entry, uint32_t 
 			}
 			ebp_2 = object;
 			entity = ebp_2;
-			PodStandardWarriorDisableMotions(entity);
+			PodStandardWarriorStopAiming(entity);
 			entry = esi;
 			entity_2 = ebp_2;
 			AttachedWeaponsDestroy(entity_2, entry);
@@ -75784,7 +75437,7 @@ uint32_t PodStandardWarrior_StateMachine(uint32_t ebp, uint32_t entry, uint32_t 
 		handle = Entity_model(esi);
 		MotionListClearFirstPriority(handle);
 		entity = esi;
-		PodStandardWarriorDisableMotions(entity);
+		PodStandardWarriorStopAiming(entity);
 		eax = 1u;
 		return eax;
 	}
@@ -75812,7 +75465,7 @@ uint32_t PodStandardWarrior_StateMachine(uint32_t ebp, uint32_t entry, uint32_t 
 			{
 				transform = data;
 				object_handle = edi;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -75820,7 +75473,7 @@ uint32_t PodStandardWarrior_StateMachine(uint32_t ebp, uint32_t entry, uint32_t 
 			{
 				transform = data;
 				object_handle = edi;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -75857,7 +75510,7 @@ uint32_t PodStandardWarrior_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = PodStandardWarriorScene;
 	x86_call(vcObjectRelease_entry, 0x000998F2u, 1, handle);
 	ignored = g_eax;
@@ -76211,7 +75864,7 @@ void PodStandardWarrior_Register(uint32_t family)
 	EntitySpec_death_motions(PodStandardWarriorSpec_VA) = PodStandardWarriorDeathRecord_VA;
 }
 
-/* The fighter pod's fire function in its second weapon mode: trigger 1 fires its gun (+0x27C), nothing
+/* The fighter pod's fire function in its second weapon mode: trigger 1 fires FighterPod.gun, nothing
    else. */
 uint32_t FighterPodFireGun(uint32_t ecx, uint32_t ebp, uint32_t entity_handle)
 {
@@ -76241,7 +75894,7 @@ uint32_t FighterPodFireGun(uint32_t ecx, uint32_t ebp, uint32_t entity_handle)
 			factor = 0x3E99999Au;
 			amount = float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(esi))));
 			entity_handle = edi;
-			f0 = EntityGetBlendedValue(entity_handle, amount, factor);
+			f0 = EntityScaleBySkill(entity_handle, amount, factor);
 			stack = float_to_bits((float)f0);
 			accuracy = stack;
 			direction = 0u;
@@ -76269,7 +75922,7 @@ uint32_t FighterPodFireGun(uint32_t ecx, uint32_t ebp, uint32_t entity_handle)
 				factor = 0x3E99999Au;
 				amount = float_to_bits((float)FLOAT_AT(EntitySpec_accuracy_first(Entity_spec(esi))));
 				entity_handle = edi;
-				f0 = EntityGetBlendedValue(entity_handle, amount, factor);
+				f0 = EntityScaleBySkill(entity_handle, amount, factor);
 				stack = float_to_bits((float)f0);
 				accuracy = stack;
 				direction = 0u;
@@ -76291,9 +75944,8 @@ uint32_t FighterPodFireGun(uint32_t ecx, uint32_t ebp, uint32_t entity_handle)
 	return eax;
 }
 
-/* Initializes a FighterPod: sets its spec vtable FighterPodSpec_VA, builds the scene object with
-   EntityInitialize, finds the thruster and target nodes with EffectCreateInstance, creates the front gun
-   and secondary weapon with WeaponCreate, and sets the state handlers at +0x8C/+0x90/+0x98. */
+/* The fighter pod's answer to the start message: its thrust effects, FighterPodGunWeapon and the heavy
+   missile launcher, and its move, aim and fire functions. */
 void FighterPodInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
 	uint32_t ammo = 0, box = 0, data = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, model = 0, node = 0, node_2 = 0, object_handle = 0, owner = 0, parent = 0, position = 0, scale = 0, shell_node = 0, start_2 = 0, type = 0;
@@ -76439,9 +76091,7 @@ void FighterPodInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uin
 	GameObjectEntry_flags(eax) = ecx;
 }
 
-/* Clones the scene object with vcObjectClone at the position from the object's +8/+0xC/+0x10 fields,
-   builds its transform with LevelTerrainGetObject and attaches it with ShadowCreateForObject, storing
-   the clone at +0x194. */
+/* Makes the fighter pod's model, a clone of FighterPodScene, with a shadow on the terrain. */
 void FighterPodCreateSceneObject(uint32_t entity)
 {
 	uint32_t arg4 = 0, arg5 = 0, arg6 = 0, eax = 0, ecx = 0, edx = 0, ground_object = 0, handle = 0, height_limit = 0, ignored = 0, radius = 0, scene_object = 0;
@@ -76474,9 +76124,8 @@ void FighterPodCreateSceneObject(uint32_t entity)
 	g_esp = g_esp + 0xCu;
 }
 
-/* Sets the FighterPod's weapon mode from the state pointed to by ebx: mode 0 restores both gun handles
-   from the gun objects via GameObjectFromHandle, mode 1 keeps only the front gun, and any other mode
-   clears the handler at +0x98. */
+/* Sets the fighter pod's weapon mode (message 0x3F1): 0 gun and missiles, 1 the gun alone, anything else
+   no fire function. */
 void FighterPodSetWeaponMode(uint32_t data, uint32_t entity)
 {
 	uint32_t eax = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -76647,7 +76296,7 @@ uint32_t FighterPod_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uin
 			if (edx == 0xF005u)
 			{
 				data_3 = data;
-				EntityApplyControlInput(object, data_3, &ignored, &ebp);
+				AIOnSteeringFinished(object, data_3, &ignored, &ebp);
 				eax = 1u;
 				return eax;
 			}
@@ -76697,7 +76346,7 @@ uint32_t FighterPod_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uin
 			{
 				transform = data;
 				object_handle = ecx;
-				GameObjectSetTransform(object_handle, transform);
+				EntitySetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -76705,7 +76354,7 @@ uint32_t FighterPod_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uin
 			{
 				transform = data;
 				object_handle = ecx;
-				GameObjectGetTransform(object_handle, transform);
+				EntityGetTransform(object_handle, transform);
 				eax = 1u;
 				return eax;
 			}
@@ -76742,7 +76391,7 @@ uint32_t FighterPod_Startup(void)
 	uint32_t clear = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, name = 0, name_2 = 0, set = 0, type = 0, type_2 = 0;
 	uint32_t t1 = 0;
 
-	GameObjectTypeUseShared();
+	DustEffectTypesUse();
 	name = ZenFighterPodText_VA;
 	eax = vcMultiSubObjectCreateByName(name);
 	ebx = 0u;
@@ -76961,7 +76610,7 @@ uint32_t FighterPod_Shutdown(void)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, type = 0;
 
-	GameObjectTypeReleaseShared();
+	DustEffectTypesRelease();
 	handle = FighterPodScene;
 	x86_call(vcObjectRelease_entry, 0x0009AAF2u, 1, handle);
 	ignored = g_eax;
@@ -77159,8 +76808,8 @@ void FighterPod_Register(uint32_t family)
 	EntitySpec_death_motions(FighterPodSpec_VA) = FighterPodDeathRecord_VA;
 }
 
-/* Starts a building's target (its state machine's answer to 0xFFF9): its EntitySpec, the entity's own
-   start (EntityInitialize), no update, its model hidden, its place kept at +0xB8, state 0. */
+/* Starts a building's target: its EntitySpec and EntityInitialize, its model neither drawn nor hit, its
+   position kept as target_point, state 0. */
 void BuildingTargetInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
 	uint32_t clear = 0, eax = 0, ecx = 0, edx = 0, entity_handle_2 = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0, start_2 = 0;
@@ -77275,7 +76924,7 @@ uint32_t BuildingTarget_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry,
 			if (eax == 0xF005u)
 			{
 				data_2 = data;
-				EntityApplyControlInput(object, data_2, &ignored, &ebp);
+				AIOnSteeringFinished(object, data_2, &ignored, &ebp);
 				eax = 1u;
 				return eax;
 			}
@@ -77324,7 +76973,7 @@ uint32_t BuildingTarget_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry,
 		{
 			transform = data;
 			object_handle = ecx;
-			GameObjectGetTransform(object_handle, transform);
+			EntityGetTransform(object_handle, transform);
 			eax = 1u;
 			return eax;
 		}
@@ -77466,8 +77115,7 @@ void BuildingTarget_Register(uint32_t family)
 	EntitySpec_death_motions(BuildingTargetSpec_VA) = BuildingTargetDeathRecord_VA;
 }
 
-/* Returns the EntityAI of an entity: EntityAIs plus its number at +0x198 times 0x300, or 0 when it has
-   none (a number outside 0 to 0x25). */
+/* Returns an entity's EntityAI (the one in EntityAIs that Entity.ai numbers), or 0 when it has none. */
 uint32_t EntityGetAI(uint32_t entity)
 {
 	uint32_t eax = 0;
@@ -77525,10 +77173,10 @@ uint32_t EntitySetOriginFromPathPoint(uint32_t entity, uint32_t data)
 	return eax;
 }
 
-/* Applies the two-field control input in data to the vehicle state record's control flags and status
-   bits, sets steering masks from its input bits, destroys steering and enters state 0 via
-   AIStartActivity. */
-void EntityApplyControlInput(uint32_t entity, uint32_t data, uint32_t *p_eax, uint32_t *p_ebp)
+/* Answers a steering's report (SteeringFinish, message 0xF005) for the entity's AI: keeps how the move
+   or turn ended; after a move goes on to the route's next node, or else carries out the arrival orders
+   (landed, moving along paths), leaves a path whose activity ended and sets activity 0. */
+void AIOnSteeringFinished(uint32_t entity, uint32_t data, uint32_t *p_eax, uint32_t *p_ebp)
 {
 	uint32_t eax = *p_eax;
 	uint32_t zero = 0;
@@ -77593,7 +77241,7 @@ void EntityApplyControlInput(uint32_t entity, uint32_t data, uint32_t *p_eax, ui
 				if (eax_3 == 6u)
 				{
 					ai_data = esi;
-					GameObjectDetachAttachment(ai_data);
+					AILeavePath(ai_data);
 				}
 			}
 			activity = 0u;
@@ -77614,7 +77262,7 @@ void EntityApplyControlInput(uint32_t entity, uint32_t data, uint32_t *p_eax, ui
 			if (eax_3 == 6u)
 			{
 				ai_data = esi;
-				GameObjectDetachAttachment(ai_data);
+				AILeavePath(ai_data);
 			}
 		}
 		activity = 0u;
@@ -77651,7 +77299,7 @@ void EntityApplyControlInput(uint32_t entity, uint32_t data, uint32_t *p_eax, ui
 		if (eax_3 == 6u)
 		{
 			ai_data = esi;
-			GameObjectDetachAttachment(ai_data);
+			AILeavePath(ai_data);
 		}
 	}
 	activity = 0u;
@@ -77821,7 +77469,7 @@ void EntityNoticeDamageDealer(uint32_t entity_handle, uint32_t message)
 	arg2 = edi;
 	position = g_esp + 4u;
 	kind = 4u;
-	eax = EntryPoolAllocInitializedEntry(kind, position, arg2, value, rule, point, arg6, row);
+	eax = EventDataCreate(kind, position, arg2, value, rule, point, arg6, row);
 	edx = GameObjectMessage_sender(ebx);
 	MEM32(g_esp + 0x10u) = eax;
 	event = g_esp;
@@ -77833,9 +77481,7 @@ void EntityNoticeDamageDealer(uint32_t entity_handle, uint32_t message)
 	g_esp = g_esp + 0x34u;
 }
 
-/* Returns nonzero when group is non-null, its fields at offsets 0 and 4 are non-null and its signed
-   field at offset 0x5C is greater than zero; AIUpdate calls it on the same object it hands to
-   AIGroupRefresh. */
+/* Whether AIUpdate has an AI group to run: the group has a mode, this AI leads it and it has members. */
 uint32_t EntityListHasEntries(uint32_t group)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0;
@@ -77857,17 +77503,15 @@ uint32_t EntityListHasEntries(uint32_t group)
 	return eax;
 }
 
-/* Walks the 0x2AEB60 entity table with EntityAIPoolFindNextActive and calls AIGroupRemoveMemberByHandle
-   with the entity handed over by EntityTakeDamage for every entry whose child list holds more than one
-   child. */
-void EntityNotifyDamage(uint32_t entity_handle)
+/* Takes an entity out of the AI groups that hold more than one member. EntityTakeDamage calls it. */
+void AIGroupsForgetMember(uint32_t entity_handle)
 {
 	uint32_t eax = 0, ecx = 0, esi = 0, group = 0, owner_handle = 0, pool = 0;
 	uint32_t saved_entity_handle = 0;
 
 	saved_entity_handle = entity_handle;
 	pool = EntityAIs_VA;
-	eax = GameObjectAllocate(pool);
+	eax = EntityAIPoolFindFirstActive(pool);
 	if (eax == 0u)
 		return;
 	esi = saved_entity_handle;
@@ -77904,9 +77548,8 @@ void EntityNotifyDamage(uint32_t entity_handle)
 	} while (eax != 0u);
 }
 
-/* Averages a per-child float (probably max health, read through the child's pointer) over the active
-   children of the entity obtained with GameObjectFromHandle, returning 1e5 when it has none; used by
-   EntityHealthTrigger_CheckCondition. */
+/* The average full hit points of a spawn group's living members, for EntityHealthTrigger; 100000 before
+   the group has made any. */
 double EntityAverageChildMaxHealth(uint32_t entity_handle)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -77969,9 +77612,8 @@ double EntityAverageChildMaxHealth(uint32_t entity_handle)
 	return f0;
 }
 
-/* Averages a per-child float (probably current health, read at the child's own health field) over the
-   active children of the entity obtained with GameObjectFromHandle, returning 1e5 when it has none; used
-   by EntityHealthTrigger_CheckCondition. */
+/* The average hit points left of a spawn group's living members, for EntityHealthTrigger; 100000 before
+   the group has made any. */
 double EntityAverageChildHealth(uint32_t entity_handle)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -78034,9 +77676,9 @@ double EntityAverageChildHealth(uint32_t entity_handle)
 	return f0;
 }
 
-/* Scans every object in the family-11 list and, for each child slot whose handle equals arg0, clears the
-   handle and its flag and decrements the owner's slot counter at 0x40C. */
-void EntityRemoveFromAllChildLists(uint32_t child_handle)
+/* Takes an entity out of every SpawnGroupNode that made it: clears it from members and alive and counts
+   it off spawned. EntityTakeDamage calls it. */
+void SpawnGroupForgetMember(uint32_t child_handle)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -78097,8 +77739,8 @@ void EntityRemoveFromAllChildLists(uint32_t child_handle)
 	} while ((int32_t)esi < (int32_t)saved_eax);
 }
 
-/* Loops over the 100 object handles at +0xE8, calls GameObjectGetTransform for each and keeps the +0x24
-   position with the smallest squared distance (probably the nearest slot object). */
+/* A spawn group's answer when asked for its transform (message 0xF003): puts in it the place of its
+   member nearest to the place asked from. */
 void EntityFindNearestObject(uint32_t esi, uint32_t node)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, object_handle = 0, transform = 0;
@@ -78126,7 +77768,7 @@ void EntityFindNearestObject(uint32_t esi, uint32_t node)
 		{
 			transform = esi;
 			object_handle = eax;
-			GameObjectGetTransform(object_handle, transform);
+			EntityGetTransform(object_handle, transform);
 			stack_2C = g_esp;
 			stack_28 = edi;
 			stack_30 = g_esp + 0xCu;
@@ -78162,10 +77804,9 @@ void EntityFindNearestObject(uint32_t esi, uint32_t node)
 	g_esp = g_esp + 0x18u;
 }
 
-/* resolves the handle to an object, maps the value at +0x44 to a damage-type mask, and when damage_type
-   matches increments the counter at +0x50, calling TriggerFlagSet once the threshold at +0x48 is
-   reached. */
-void EntityAccumulateDamageOfType(uint32_t trigger_handle, uint32_t damage_type)
+/* A hit for an OnWeaponHitTrigger: counts it when it is by the trigger's weapon_kind and fires the
+   trigger once hit_count reaches hits_needed. */
+void OnWeaponHitTriggerCountHit(uint32_t trigger_handle, uint32_t damage_type)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, trigger = 0;
 	uint32_t saved_damage_type = 0;
@@ -78215,10 +77856,9 @@ void EntityAccumulateDamageOfType(uint32_t trigger_handle, uint32_t damage_type)
 	}
 }
 
-/* Rolls vcRandom modulo 100, adds 20 when the object resolved from the handle at +0x44 has non-zero
-   velocity at +0x54/+0x58/+0x5C, and returns whether the result is below a threshold chosen by the
-   object's type field at +0x34 (0x32, 0x3A, 0x44, 0x4E, 0x58, 0x64). */
-uint32_t EntityRollRandomChance(uint32_t ai)
+/* Whether the AI is up to firing missiles this time: a roll of 0 to 99, 20 higher while its entity is
+   turning, under a limit its skill sets (58 to 100, 50 without one). */
+uint32_t AIRollMissileChance(uint32_t ai)
 {
 	uint32_t negative = 0, overflow = 0;
 	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -78284,9 +77924,9 @@ uint32_t EntityRollRandomChance(uint32_t ai)
 	unreachable();
 }
 
-/* Reads the event type at +0x10 of the event data in event and dispatches event types 2 through 8 to
-   GameObjectUpdateTarget, AIRunRule, EntityStateEnterOnEvent, EntitySetMoveDestination and
-   AIStartActivity, falling through to EntityAIReactToEventSource for any other type. */
+/* The on_event of an AI of kind 2: by the event's kind, a point to go to (2, 3), an object that made
+   itself noticed (4), kind 5, a rule's turn (6), an activity to start (7) or the check of its target
+   (8). */
 uint32_t EntityEventDispatch(uint32_t ai, uint32_t entity, uint32_t event)
 {
 	uint32_t a = 0, activity = 0, ai_data = 0, b = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, owner_entity = 0, position = 0, rule_index = 0, source_handle = 0, state = 0;
@@ -78324,7 +77964,7 @@ uint32_t EntityEventDispatch(uint32_t ai, uint32_t entity, uint32_t event)
 	case 6:
 		owner_entity = ebx;
 		ai_data = edi;
-		GameObjectUpdateTarget(ai_data, owner_entity);
+		AIUpdateTarget(ai_data, owner_entity);
 		eax = 1u;
 		return eax;
 	case 4:
@@ -78376,11 +78016,9 @@ uint32_t EntityEventDispatch(uint32_t ai, uint32_t entity, uint32_t event)
 	return eax;
 }
 
-/* For an object with an AIData index at +0x284, reads its AIGetBehaviourInstance entry and, after
-   state-specific work (GameObjectSetTarget, GameObjectSendMessage, NodeGetOwnPart,
-   GameObjectDetachAttachment, ObjectGetTargetHandle, or setting flag 0x200 on the target object), clears
-   the object's 0x2000 flag and +0x98 and attaches the state's AI with AIEnterNextState. */
-uint32_t EntityAttachAIForAIDataState(uint32_t eax, uint32_t ai, uint32_t owner_entity)
+/* The change_state of an AI of kind 2: enters the state asked for as AIChangeState does, but going Idle
+   keeps the target, and an AI that moves along paths does not leave its path to attack. */
+uint32_t AIObjectChangeState(uint32_t eax, uint32_t ai, uint32_t owner_entity)
 {
 	uint32_t ai_data = 0, attach_flags = 0, data = 0, data_size = 0, direction = 0, eax_2 = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_handle = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, node_handle = 0, owner = 0, receiver = 0, sender = 0, target_handle = 0, target_node = 0;
 	uint32_t saved_edi = 0;
@@ -78457,7 +78095,7 @@ uint32_t EntityAttachAIForAIDataState(uint32_t eax, uint32_t ai, uint32_t owner_
 					direction = 1u;
 					target_node = eax;
 					ai_data = esi;
-					eax = GameObjectSetTarget(ai_data, target_node, direction, attach_flags);
+					eax = AIAssignPath(ai_data, target_node, direction, attach_flags);
 					owner = edi;
 					ebp = EntityAI_state_flags(esi) & ~0x2000u;
 					ai = esi;
@@ -78523,13 +78161,13 @@ uint32_t EntityAttachAIForAIDataState(uint32_t eax, uint32_t ai, uint32_t owner_
 					}
 					ai_data = esi;
 					EntityAI_left_path(esi) = EntityAI_path(esi);
-					GameObjectDetachAttachment(ai_data);
+					AILeavePath(ai_data);
 					entity = edi;
 					eax_2 = ObjectGetTargetHandle(entity);
 					target_handle = eax_2;
 					entity = edi;
 					entity_handle = EntityAI_owner(esi);
-					eax = EntityAssignTarget(entity_handle, entity, target_handle);
+					eax = EntityFaceTarget(entity_handle, entity, target_handle);
 					owner = edi;
 					ebp = EntityAI_state_flags(esi) & ~0x2000u;
 					ai = esi;
@@ -78571,11 +78209,9 @@ uint32_t EntityAttachAIForAIDataState(uint32_t eax, uint32_t ai, uint32_t owner_
 	return eax;
 }
 
-/* Given an entity and a candidate target handle, resolves the handle with GameObjectFromHandle, compares
-   it with the entity's target handle at +0xBC and with the object's target from ObjectGetTargetHandle,
-   and when it is the target marks the entity's flags and calls GameObjectIsInViewCone; otherwise sets
-   the target with GameObjectSetTargetHandle, plays a random sound through
-   EntitySetTimedField/EntityDelayTimer, and puts the entity into state 2 or 3 with AIRequestState. */
+/* The AI's answer to an object that made itself noticed. Its present target only marks it alerted; a new
+   enemy is noted in last_hostile and, if the AI may take it, becomes the target (for 10 to 15 s when the
+   old one still lives), and the AI goes Alert, or Attack from Alert. */
 void EntityEngageTarget(uint32_t ebp, uint32_t ai, uint32_t owner_entity, uint32_t target_handle)
 {
 	uint16_t eax_2 = 0;
@@ -78601,7 +78237,7 @@ void EntityEngageTarget(uint32_t ebp, uint32_t ai, uint32_t owner_entity, uint32
 		target_handle = edi;
 		entity = ebx;
 		EntityAI_state_flags(esi) |= 0x4000u;
-		eax = GameObjectIsInViewCone(ebp, entity, target_handle);
+		eax = EntityViewConeContains(ebp, entity, target_handle);
 		if (eax != 0u)
 			return;
 		EntityAI_state_flags(esi) |= 0x80000u;
@@ -78614,7 +78250,7 @@ void EntityEngageTarget(uint32_t ebp, uint32_t ai, uint32_t owner_entity, uint32
 		target_handle = edi;
 		entity = ebx;
 		EntityAI_state_flags(esi) |= 0x4000u;
-		eax = GameObjectIsInViewCone(ebp, entity, target_handle);
+		eax = EntityViewConeContains(ebp, entity, target_handle);
 		if (eax == 0u)
 			EntityAI_state_flags(esi) |= 0x80000u;
 		return;
@@ -78655,19 +78291,19 @@ void EntityEngageTarget(uint32_t ebp, uint32_t ai, uint32_t owner_entity, uint32
 		frames = x86_urem64(0u, eax, 0x96u) + 0x12Cu;
 		target_handle = edi;
 		entity = ebx;
-		EntitySetTimedField(entity, target_handle, frames);
+		EntityHoldTarget(entity, target_handle, frames);
 		target_handle = edi;
 		entity = ebx;
-		eax = GameObjectIsInViewCone(ebp, entity, target_handle);
+		eax = EntityViewConeContains(ebp, entity, target_handle);
 	}
 	else
 	{
 		target_handle_2 = edi;
 		object = esi;
-		GameObjectSetTargetHandle(object, target_handle_2);
+		AISetTarget(object, target_handle_2);
 		target_handle = edi;
 		entity = ebx;
-		eax = GameObjectIsInViewCone(ebp, entity, target_handle);
+		eax = EntityViewConeContains(ebp, entity, target_handle);
 	}
 	if (eax == 0u)
 		EntityAI_state_flags(esi) |= 0x80000u;
@@ -78676,7 +78312,7 @@ void EntityEngageTarget(uint32_t ebp, uint32_t ai, uint32_t owner_entity, uint32
 	ignored = g_ecx;
 	delay_ms = x86_urem64(0u, eax, 0x3E8u) + 0x3E8u;
 	entity = ebx;
-	EntityDelayTimer(entity, delay_ms);
+	EntityDelayRetarget(entity, delay_ms);
 	ai = esi;
 	eax = AIGetState(ai);
 	if (eax == 2u)
@@ -78700,8 +78336,8 @@ void EntityEngageTarget(uint32_t ebp, uint32_t ai, uint32_t owner_entity, uint32
 	EntityAI_state_flags(esi) |= 0x4000u;
 }
 
-/* Enters state 1 with AIStartActivity for an object whose AIGetActivity is neither 5 nor 2, when
-   AIGetStateCategory is not 2, or when it is 2 and AIGetState equals the given state. */
+/* The answer to an event of kind 5, which nothing sends: starts activity 1 for an AI not moving to its
+   target or in activity 5, and one that has noticed something only in the event's state. */
 void EntityStateEnterOnEvent(uint32_t ai, uint32_t state)
 {
 	uint32_t activity = 0, eax = 0, esi = 0;
@@ -78742,10 +78378,8 @@ void EntityStateEnterOnEvent(uint32_t ai, uint32_t state)
 	}
 }
 
-/* Resolves an entity's object from the handle at +0x44, and when that object's vtable entry at +0xE8 is
-   set, the entity's 0x20000 flag is clear and ObjectHandleIsAlive rejects the handle at +0xBC, sets the
-   entity's slot to 2 with AIRequestState and copies the three floats at position into the entity's
-   +0x64/+0x68/+0x6C destination. */
+/* An AI's answer to an event that gives a point: if its entity walks, has no living target and nothing
+   noticed, and state_flags allow, it asks for state 2 and keeps the point as move_destination. */
 void EntitySetMoveDestination(uint32_t ai, uint32_t position)
 {
 	uint32_t eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, next_state = 0;
@@ -78788,8 +78422,8 @@ void EntitySetMoveDestination(uint32_t ai, uint32_t position)
 	}
 }
 
-/* Sets the same five AI handler pointers at +0x288, +0x28C, +0x294, +0x2D4 and +0x2D8 without checking
-   the entity for null. */
+/* Not a function: the body of AIInstallFunctions after its null test, which the disassembler cut off as
+   a function of its own. Nothing calls it. */
 void EntityAssignAIDataHandlers(uint32_t ai)
 {
 	EntityAI_reset_behaviour(ai) = 0xA6770u;
@@ -78799,9 +78433,8 @@ void EntityAssignAIDataHandlers(uint32_t ai)
 	EntityAI_fire_on_target(ai) = 0xA6380u;
 }
 
-/* Unless the AI's flag 0x40 is set, clears flag 0x10 of its +4, starts the entity moving to the point
-   (EntityStartMoveToPoint) and turning to it (EntityReplaceTurnSteering), and sets flag 4 when the
-   entity has a move steering. */
+/* Unless the AI's flag 0x40 is set, starts the entity moving to the point (EntityStartMoveToPoint) and
+   turning to face it, and marks it moving in state_flags. */
 uint32_t EntityMoveAndTurnToPoint(uint32_t eax, uint32_t ai, uint32_t owner_entity, uint32_t point, uint32_t speed, uint32_t radius_scale)
 {
 	uint32_t ebx = 0, edi = 0, edx = 0, entity = 0, entity_handle = 0, esi = 0, position = 0, target_handle = 0, use_point = 0;
@@ -78829,9 +78462,8 @@ uint32_t EntityMoveAndTurnToPoint(uint32_t eax, uint32_t ai, uint32_t owner_enti
 	return eax;
 }
 
-/* If arg2 is nonzero and the object's 0x40 flag is clear, sets its +0x18/+0x1C/+4 flags and calls
-   EntityReplaceTurnSteering and EntityReplaceFollowAtOffsetSteering, then clears +0x2BC and sets +4 flag
-   4 when the attached object's +0xA0 is nonzero. */
+/* Has the AI's entity follow another at an offset: a turn steering and a FollowAtOffsetSteering, marked
+   in the AI's move, turn and state flags; nothing without a handle to follow or with the AI's flag 0x40. */
 uint32_t EntityStartFollowAtOffset(uint32_t eax, uint32_t ai, uint32_t owner_entity, uint32_t followed_handle, uint32_t offset)
 {
 	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_handle = 0, entity_record = 0, esi = 0, position = 0, target_handle = 0, use_point = 0;
@@ -78869,8 +78501,7 @@ uint32_t EntityStartFollowAtOffset(uint32_t eax, uint32_t ai, uint32_t owner_ent
 	return eax;
 }
 
-/* Clears an entity's route record: its start position, the 100 node indices at +0xC and the count and
-   cost fields at +0x19C..+0x1A8. */
+/* Empties an EntityRoute: start, path nodes, count, cost, found and index. */
 void EntityRouteClear(uint32_t route)
 {
 	uint32_t edx = 0;
@@ -78886,8 +78517,7 @@ void EntityRouteClear(uint32_t route)
 	EntityRoute_index(edx) = 0;
 }
 
-/* Copies an entity's route record (start position, the 100 node indices at +0xC, the count and cost
-   fields at +0x19C..+0x1A8) from source_route to route. */
+/* Copies one EntityRoute over another. */
 void EntityRouteCopy(uint32_t route, uint32_t source_route)
 {
 	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
@@ -78914,10 +78544,9 @@ void EntityRouteCopy(uint32_t route, uint32_t source_route)
 	EntityRoute_index(ecx) = EntityRoute_index(edx);
 }
 
-/* Returns the index of the entry in the global list at 0x259A50 (count at 0x26E260) whose XZ position is
-   closest to the position at position while being no closer than min_distance on the larger axis, or -1
-   when none qualify. */
-uint32_t EntityListFindNearestOutsideMinAxisDistance(uint32_t position, uint32_t min_distance)
+/* The index of the path node nearest a position, by the larger of the x and z distances, among those at
+   least min_distance away; -1 when there is none. */
+uint32_t PathNodeFindNearestBeyond(uint32_t position, uint32_t min_distance)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
 	uint32_t stack = 0, stack_8 = 0;
@@ -78959,9 +78588,9 @@ uint32_t EntityListFindNearestOutsideMinAxisDistance(uint32_t position, uint32_t
 	return eax;
 }
 
-/* Returns the index of the entry in the global list at 0x259A50 (count at 0x26E260) whose XZ position is
-   closest to the position at position, or -1 when the list is empty. */
-uint32_t EntityListFindNearestByMaxAxisDistance(uint32_t position)
+/* The index of the path node nearest a position, by the larger of the x and z distances; -1 when there
+   are none. */
+uint32_t PathNodeFindNearest(uint32_t position)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
 	uint32_t stack = 0, stack_8 = 0;
@@ -79003,8 +78632,7 @@ uint32_t EntityListFindNearestByMaxAxisDistance(uint32_t position)
 	return eax;
 }
 
-/* Returns 1 if the global list at 0x259A40 (count at 0x26E260) has an entry whose first two fields equal
-   arg0 and arg1, else 0. */
+/* Whether PathNodes holds the point of this path handle and index. */
 uint32_t EntityListContainsPair(uint32_t object_handle, uint32_t index)
 {
 	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
@@ -79033,10 +78661,10 @@ uint32_t EntityListContainsPair(uint32_t object_handle, uint32_t index)
 	return eax;
 }
 
-/* Finds the nearest path nodes to the entity and its target with
-   EntityListFindNearestOutsideMinAxisDistance, picks a random node, checks EntityLineOfSightClear to the
-   target, and calls EntityStartMoveToPoint to attach the entity to the first visible node. */
-uint32_t EntityAttachToVisiblePathNode(uint32_t ai, uint32_t target_handle)
+/* Meant to send the AI to a neighbour of its nearest graph node that sees the node by the target, turned
+   to the target; it takes places in the neighbour list for node numbers, and drives to the one numbered
+   by its count of tries. Says whether it went. */
+uint32_t AIMoveToNodeInSight(uint32_t ai, uint32_t target_handle)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_handle = 0, entity_handle_2 = 0, esi = 0, flags = 0, from_position = 0, handle = 0, ignored = 0, ignored_2 = 0, max_distance = 0, min_distance = 0, position = 0, position_2 = 0, radius_scale = 0, speed = 0, target_handle_2 = 0, target_handle_3 = 0, to_position = 0;
 	uint32_t stack = 0, stack_8 = 0, stack_C = 0, stack_20 = 0, saved_target_handle = 0, saved_ai = 0;
@@ -79086,11 +78714,11 @@ uint32_t EntityAttachToVisiblePathNode(uint32_t ai, uint32_t target_handle)
 	}
 	position = esi + 8u;
 	min_distance = stack_20;
-	eax = EntityListFindNearestOutsideMinAxisDistance(position, min_distance);
+	eax = PathNodeFindNearestBeyond(position, min_distance);
 	min_distance = 0u;
 	position = edi + 8u;
 	stack_C = eax;
-	eax = EntityListFindNearestOutsideMinAxisDistance(position, min_distance);
+	eax = PathNodeFindNearestBeyond(position, min_distance);
 	if ((int32_t)eax < 0 || (int32_t)stack_C < 0)
 	{
 		eax = 0u;
@@ -79150,14 +78778,13 @@ uint32_t EntityAttachToVisiblePathNode(uint32_t ai, uint32_t target_handle)
 	entity = esi;
 	entity_handle = MEM32(ebp + 0x44u);
 	MEM32(ebp + 0x1Cu) = MEM32(ebp + 0x1Cu) | 1u;
-	EntityAssignTarget(entity_handle, entity, target_handle_3);
+	EntityFaceTarget(entity_handle, entity, target_handle_3);
 	eax = 1u;
 	return eax;
 }
 
-/* Moves an entity along its path toward a point: reads the point with GameObjectGetVector, tests it with
-   GameObjectIsPointFarFromPosition, recomputes with GameObjectComputePathToNearestEntity when far, then
-   NodeGetPosition and EntityMoveAndTurnToPoint to move. */
+/* Brings an entity toward another along the path nodes: finds the route again when the point has moved
+   far, and moves and turns to the next node. */
 uint32_t EntityFollowPathToPoint(uint32_t ebp, uint32_t ai_data, uint32_t entity, uint32_t followed_handle)
 {
 	uint32_t ai = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node_index = 0, object = 0, object_handle = 0, owner_entity = 0, point = 0, point_2 = 0, position = 0, radius_scale = 0, speed = 0, vector = 0;
@@ -79182,12 +78809,12 @@ uint32_t EntityFollowPathToPoint(uint32_t ebp, uint32_t ai_data, uint32_t entity
 		}
 		vector = g_esp;
 		object_handle = edi;
-		GameObjectGetVector(object_handle, vector);
+		ObjectHandleGetPosition(object_handle, vector);
 		ebx = saved_entity;
 		point_2 = g_esp;
 		entity = ebx;
 		object = esi;
-		eax = GameObjectIsPointFarFromPosition(object, entity, point_2);
+		eax = AIRouteStartIsFar(object, entity, point_2);
 		if (eax == 0u)
 		{
 			ecx = MEM32(esi + 0x274u);
@@ -79197,7 +78824,7 @@ uint32_t EntityFollowPathToPoint(uint32_t ebp, uint32_t ai_data, uint32_t entity
 			{
 				point = g_esp;
 				ai = esi;
-				GameObjectComputePathToNearestEntity(edi, ai, point, &ebx, &ebp, &esi);
+				AIFindRouteToPoint(edi, ai, point, &ebx, &ebp, &esi);
 			}
 			if ((int32_t)MEM32(esi + 0x278u) < 0)
 				MEM32(esi + 0x278u) = 0u;
@@ -79206,7 +78833,7 @@ uint32_t EntityFollowPathToPoint(uint32_t ebp, uint32_t ai_data, uint32_t entity
 		{
 			point = g_esp;
 			ai = esi;
-			GameObjectComputePathToNearestEntity(edi, ai, point, &ebx, &ebp, &esi);
+			AIFindRouteToPoint(edi, ai, point, &ebx, &ebp, &esi);
 		}
 		eax = MEM32(esi + 0x280u);
 		if (eax != 0u)
@@ -79217,7 +78844,7 @@ uint32_t EntityFollowPathToPoint(uint32_t ebp, uint32_t ai_data, uint32_t entity
 				edi = esi + 0x58u;
 				position = edi;
 				node_index = MEM32(esi + eax * 4u + 0xE4u);
-				eax = NodeGetPosition(node_index, position);
+				eax = PathGraphNodeGetPosition(node_index, position);
 				if (eax != 0u)
 				{
 					if ((int32_t)(MEM32(esi + 0x274u) - MEM32(esi + 0x278u)) > 1)
@@ -79236,9 +78863,8 @@ uint32_t EntityFollowPathToPoint(uint32_t ebp, uint32_t ai_data, uint32_t entity
 	return eax;
 }
 
-/* Steps an entity's current path node and moves it toward the target: GameObjectIsPointFarFromPosition,
-   GameObjectComputePathToNearestEntity when the point is far or the path is at its last node, then
-   NodeGetPosition and EntityMoveAndTurnToPoint. */
+/* Takes an entity one path node further toward a point, finding the route again when the point has moved
+   far or the route is used up. */
 void EntityStepAlongPath(uint32_t ai, uint32_t entity, uint32_t position, uint32_t *p_eax, uint32_t *p_ebp)
 {
 	uint32_t eax = *p_eax;
@@ -79255,12 +78881,12 @@ void EntityStepAlongPath(uint32_t ai, uint32_t entity, uint32_t position, uint32
 	point = edi;
 	entity = ebx;
 	object = esi;
-	eax_2 = GameObjectIsPointFarFromPosition(object, entity, point);
+	eax_2 = AIRouteStartIsFar(object, entity, point);
 	if (eax_2 != 0u)
 	{
 		point_2 = edi;
 		ai = esi;
-		GameObjectComputePathToNearestEntity(edi, ai, point_2, &ebx, p_ebp, &esi);
+		AIFindRouteToPoint(edi, ai, point_2, &ebx, p_ebp, &esi);
 	}
 	else
 	{
@@ -79271,7 +78897,7 @@ void EntityStepAlongPath(uint32_t ai, uint32_t entity, uint32_t position, uint32
 		{
 			point_2 = edi;
 			ai = esi;
-			GameObjectComputePathToNearestEntity(edi, ai, point_2, &ebx, p_ebp, &esi);
+			AIFindRouteToPoint(edi, ai, point_2, &ebx, p_ebp, &esi);
 		}
 		else
 		{
@@ -79292,7 +78918,7 @@ void EntityStepAlongPath(uint32_t ai, uint32_t entity, uint32_t position, uint32
 			edi = esi + 0x58u;
 			position_2 = edi;
 			node_index = MEM32(esi + eax * 4u + 0xE4u);
-			eax = NodeGetPosition(node_index, position_2);
+			eax = PathGraphNodeGetPosition(node_index, position_2);
 			if (eax != 0u)
 			{
 				if ((int32_t)(MEM32(esi + 0x274u) - MEM32(esi + 0x278u)) > 1)
@@ -79309,9 +78935,9 @@ void EntityStepAlongPath(uint32_t ai, uint32_t entity, uint32_t position, uint32
 	*p_eax = eax;
 }
 
-/* Resolves a target handle and calls EntityListFindNearestOutsideMinAxisDistance to pick the nearest
-   entity, then EntityStepAlongPath to path the entity toward it. */
-uint32_t EntityFollowPathToNearestEntity(uint32_t ebp, uint32_t ai, uint32_t min_distance, uint32_t target_handle)
+/* Sends an entity along the path nodes to the node nearest the target that is at least min_distance from
+   it. */
+uint32_t EntityFollowPathNearTarget(uint32_t ebp, uint32_t ai, uint32_t min_distance, uint32_t target_handle)
 {
 	uint32_t eax = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, position = 0, position_2 = 0;
 	uint32_t saved_min_distance = 0, saved_ai = 0;
@@ -79330,7 +78956,7 @@ uint32_t EntityFollowPathToNearestEntity(uint32_t ebp, uint32_t ai, uint32_t min
 		eax = GameObjectLastObject;
 	min_distance = saved_min_distance;
 	position = eax + 8u;
-	eax = EntityListFindNearestOutsideMinAxisDistance(position, min_distance);
+	eax = PathNodeFindNearestBeyond(position, min_distance);
 	esi = eax;
 	if ((int32_t)esi < 0 || PathNodeCount <= (int32_t)esi)
 		return eax;
@@ -79350,8 +78976,8 @@ uint32_t EntityFollowPathToNearestEntity(uint32_t ebp, uint32_t ai, uint32_t min
 	return eax;
 }
 
-/* Moves an entity toward its target, setting flag 0x400000 and calling EntityStepAlongPath when the
-   entity has flag 8, otherwise calling EntityMoveAndTurnToPoint directly. */
+/* Sends an AI that is not landed to a point: along the route when it moves along paths, else straight,
+   turned to it. */
 uint32_t EntityUpdateMovement(uint32_t ebp, uint32_t ai, uint32_t entity, uint32_t position)
 {
 	uint8_t ecx = 0;
@@ -79375,10 +79001,10 @@ uint32_t EntityUpdateMovement(uint32_t ebp, uint32_t ai, uint32_t entity, uint32
 	return ebp;
 }
 
-/* Checks the object at +0x70 through ObjectHandleIsAlive, counts up to 3 in +0x2EC, then computes a
-   damage amount (a quarter of MEM32(esi+0x28), capped by the target's float at +0xAC->+8) and passes it
-   with the pointers at +0x70 and +0x80 to AIMoveTowardTargetIfBeyond. */
-void EntityApplyDamageWithCounter(uint32_t ai, uint32_t entity)
+/* Sets an AI on its assigned_target: after engage_wait has counted three updates it starts activity 12
+   and closes in while farther than a quarter of the lesser of its battle_range and its gun's range.
+   Nothing while it must stay where it is; a dead target is forgotten. */
+void AIAttackAssignedTarget(uint32_t ai, uint32_t entity)
 {
 	uint32_t activity = 0, distance = 0, eax = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, limit = 0, object = 0, target_handle = 0;
 	uint32_t stack_C = 0, stack = 0;
@@ -79455,9 +79081,8 @@ void EntityApplyDamageWithCounter(uint32_t ai, uint32_t entity)
 	}
 }
 
-/* Wraps the yaw error (target_yaw minus yaw) into ?180 and writes the commanded yaw rate to the
-   controller's +0x60 field, using the entity's turn rates at +0x2C/+0x90, returning 1 when aligned with
-   no rate. */
+/* Sets the entity's turn control to bring its yaw to target_yaw the short way round, within its spec's
+   turn rates; true once it is there and no longer turning. */
 uint32_t EntityComputeYawTurn(uint32_t entity, uint32_t yaw, uint32_t target_yaw)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0;
@@ -79549,9 +79174,8 @@ uint32_t EntityComputeYawTurn(uint32_t entity, uint32_t yaw, uint32_t target_yaw
 	return eax;
 }
 
-/* Clamps pitch/target_pitch to ?89, takes their difference and writes the commanded pitch rate to the
-   controller's +0x64 field, using the entity's rates at +0x2C/+0x9C, returning 1 when aligned with no
-   rate. */
+/* Works out the pitch the steering asks for this step to bring pitch to target_pitch (both held within
+   89 degrees), easing off as it arrives; hands back 1 once there and still. */
 uint32_t EntityComputePitchTurn(uint32_t entity, uint32_t pitch, uint32_t target_pitch)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0;
@@ -79643,10 +79267,9 @@ uint32_t EntityComputePitchTurn(uint32_t entity, uint32_t pitch, uint32_t target
 	return eax;
 }
 
-/* Computes a turn value from the angle error (arg1/arg2) against the entity's tolerance at +0x30 and
-   rates at +0x2C/+0x38/+0x3C/+0x68/+0x6C, writing ?arg3 to the controller's +0x20 and returning 1 when
-   within tolerance. */
-uint32_t EntityComputeAngleTurn(uint32_t entity, uint32_t angular_velocity, uint32_t angle_error, uint32_t turn_amount)
+/* Sets the entity's forward control to cover the distance still to go, letting off in time by its spec's
+   speeds, mass, thrust and brake; true once it is within its radius and at rest. */
+uint32_t EntityComputeForwardDrive(uint32_t entity, uint32_t angular_velocity, uint32_t angle_error, uint32_t turn_amount)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0;
 	uint32_t stack = 0;
@@ -79697,12 +79320,8 @@ uint32_t EntityComputeAngleTurn(uint32_t entity, uint32_t angular_velocity, uint
 	return eax;
 }
 
-/* Resolves arg0's handle with GameObjectFromHandle, takes the handle in the object's first field as the
-   owning object, probes forward from that owner with SceneSweepSphere and, when the object it returns
-   (checked via vcSceneObjectGetUser and resolved with GameObjectFromHandle) lies ahead within the
-   owner's size (Vector3DotProduct, Vector3CrossProduct, Vector3NormalizeReturnLength), probably computes
-   an avoidance direction and blends it with VectorLerp into the object's vector at +0x2C, zeroing that
-   vector when nothing is in the way. */
+/* MoveToPointSteering's look for what is in the way: sweeps a sphere ahead of its entity and, when
+   something blocks it, bends the entity's way round it. */
 uint32_t EntityUpdateAvoidanceSteering(uint32_t steering_handle)
 {
 	bool L_0D3D21 = false;
@@ -79950,8 +79569,8 @@ uint32_t EntityUpdateAvoidanceSteering(uint32_t steering_handle)
 	}
 }
 
-/* Throttles a raycast from the entity's position (esi+0x7C) toward edi+8 through SceneHitTreeRaycast,
-   caching the hit result in esi+0x52C with the time bookkeeping in esi+0x51C/0x520/0x524/0x528. */
+/* MoveToPointSteering's look at its way: at most every los_interval, casts a ray from its entity to the
+   destination and says it is blocked once the ray has hit something for longer than los_hold_time. */
 uint32_t EntityLineOfSightCheck(uint32_t steering, uint32_t entity, uint32_t time_ms)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, filter = 0, hit = 0, ignored = 0, ignored_2 = 0, ray = 0, vector = 0;
@@ -80022,11 +79641,9 @@ uint32_t EntityLineOfSightCheck(uint32_t steering, uint32_t entity, uint32_t tim
 	return eax;
 }
 
-/* Resolves the game object for the handle in entity_handle and returns 0 if there is none, otherwise
-   destroys the attached object handle attached_handle and creates a replacement (GameObjectCreate type
-   0xA, subtype 6) when attached_handle's type bits are not 0x3000 or its object is gone, and otherwise
-   sends it message 0xFFF9 with GameObjectSendMessage and returns attached_handle. */
-uint32_t EntityAttachedObjectEnsure(uint32_t attached_handle, uint32_t entity_handle, uint32_t redirect)
+/* Gives an entity a LookAroundSteering: restarts the one whose handle it is given when it still is one,
+   else destroys that steering and makes one; 0 when the entity is gone. */
+uint32_t LookAroundSteeringReplace(uint32_t attached_handle, uint32_t entity_handle, uint32_t redirect)
 {
 	uint32_t data = 0, data_size = 0, eax = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0, start_data = 0, start_data_size = 0, type = 0;
 	uint32_t saved_redirect = 0, saved_attached_handle = 0;
@@ -80203,10 +79820,9 @@ uint32_t EntityHandleGetCategory(uint32_t eax)
 	unreachable();
 }
 
-/* Accumulates the three control inputs at edi+0x20/0x24/0x28, rotated by the basis at arg1 and scaled by
-   the acceleration/max constants at edx and by 30.30303 (1/0.033), into the output velocity vector arg2
-   with per-axis clamping. */
-void VelocityApplyAcceleration(uint32_t edx, uint32_t edi, uint32_t matrix, uint32_t acceleration)
+/* A flying entity's push for this update: along each of its three axes, toward the speed its controls
+   ask for, within the EntitySpec's thrust and brake limits. */
+void EntityComputeFlyingAcceleration(uint32_t edx, uint32_t edi, uint32_t matrix, uint32_t acceleration)
 {
 	uint16_t eax_2 = 0;
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx_2 = 0, esi = 0;
@@ -80948,12 +80564,12 @@ uint32_t EntityMoveFlying(uint32_t arg0)
 	edx = ebp;
 	edi = esi;
 	MEM32(g_esp + 0xCu) = 0u;
-	VelocityApplyAcceleration(edx, edi, matrix_2, acceleration);
+	EntityComputeFlyingAcceleration(edx, edi, matrix_2, acceleration);
 	mass = MEM32(g_esp + 0x34u);
 	edi = g_esp + 0x50u;
 	edx = ebp;
 	ecx = esi;
-	GameObjectComputeAimTurn(ecx, edx, edi, mass);
+	EntityComputeFlyingTurnAcceleration(ecx, edx, edi, mass);
 	result = g_esp + 0x44u;
 	matrix_3 = g_esp + 0x5Cu;
 	spec = ebp;
@@ -81003,7 +80619,7 @@ uint32_t EntityMoveFlying(uint32_t arg0)
 	position = g_esp + 0x10u;
 	force = g_esp;
 	entity_spec = ebp;
-	GameObjectIntegrateScenePosition(entity_spec, esi, force, position, out);
+	EntityIntegrateForce(entity_spec, esi, force, position, out);
 	roll = g_esp + 0xCu;
 	turn_rates = g_esp + 0x28u;
 	inverse_matrix = g_esp + 0xA4u;
@@ -81059,10 +80675,9 @@ uint32_t EntityMoveFlying(uint32_t arg0)
 	return eax;
 }
 
-/* Applies the three axis inputs of the control struct (at +0x20/+0x24/+0x28) to the entity's per-axis
-   clamps (+0x38/+0x3C, +0x48/+0x4C, +0x40/+0x44) and accumulates each basis vector of arg1 scaled by the
-   resulting delta into the output vector arg2. */
-void EntityApplyMoveInput(uint32_t eax, uint32_t edi, uint32_t matrix, uint32_t acceleration)
+/* The fighter mode's push for this update: along each of the three axes, from the controls and the speed
+   it has, within the EntitySpec's limits. */
+void VeritechComputeFighterAcceleration(uint32_t eax, uint32_t edi, uint32_t matrix, uint32_t acceleration)
 {
 	uint16_t eax_3 = 0;
 	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0;
@@ -81272,10 +80887,9 @@ void EntityApplyMoveInput(uint32_t eax, uint32_t edi, uint32_t matrix, uint32_t 
 	Vector3_y(eax_2) = (float)t13;
 }
 
-/* Applies the angular velocity vector it is given (scaled by 0.033 per frame) to the object's heading,
-   read from its matrix with MatrixGetHeadingPitch and from its stored angle, clamps pitch to ?89 degrees
-   unless the object allows full pitch, wraps heading to ?180 degrees, and writes the result back with
-   MatrixSetHeadingPitch followed by Matrix3x3Invert. */
+/* Turns the fighter by its turn speeds each update, keeping pitch within its limits and wrapping heading
+   and roll; while it boosts and keeps pitching past the upper limit it carries on over the top into a
+   loop. */
 void VeritechIntegrateOrientation(uint32_t eax, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t turn_force, uint32_t mass, uint32_t matrix, uint32_t inverse_matrix, uint32_t turn_rates, uint32_t roll, uint32_t *p_ebx, uint32_t *p_esi, uint32_t *p_edi)
 {
 	uint32_t ebx = *p_ebx;
@@ -81510,7 +81124,7 @@ uint32_t VeritechMoveFighterUpdateMotions(uint32_t eax, uint32_t edi)
 	else
 	{
 		object_handle = eax_2;
-		GameObjectGetName(object_handle, &eax_2, &ignored);
+		PlayerGetPad(object_handle, &eax_2, &ignored);
 		ebx = eax_2;
 	}
 	eax_2 = (eax_2 & ~0xFFu) | MEM8(edi + 4u);
@@ -81620,10 +81234,10 @@ uint32_t VeritechMoveFighterUpdateMotions(uint32_t eax, uint32_t edi)
 }
 
 /* The move function (slot +0x8C) VeritechEnterFighter gives the veritech in fighter form: turns it by
-   its aim (EntityApplyMoveInput, GameObjectUpdateAimTurn), resolves its velocity against its axis limits
-   (Vector3ResolveAxisLimits), adds the knock-back clamped by its limit, integrates its place
-   (GameObjectIntegrateScenePosition), sets its scene transform and rolls it with MatrixRotateZ, then
-   runs VeritechMoveFighterUpdateMotions. */
+   its aim (VeritechComputeFighterAcceleration, VeritechComputeFighterTurnAcceleration), resolves its
+   velocity against its axis limits (Vector3ResolveAxisLimits), adds the knock-back clamped by its limit,
+   integrates its place (EntityIntegrateForce), sets its scene transform and rolls it with MatrixRotateZ,
+   then runs VeritechMoveFighterUpdateMotions. */
 uint32_t VeritechMoveFighter(uint32_t arg0)
 {
 	uint32_t acceleration = 0, angle = 0, arg0_2 = 0, arg1 = 0, arg2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_handle = 0, entity_spec = 0, esi = 0, force = 0, handle = 0, ignored = 0, ignored_2 = 0, inverse_matrix = 0, mass = 0, mass_2 = 0, matrix = 0, matrix_2 = 0, matrix_3 = 0, matrix_4 = 0, maximum = 0, minimum = 0, out = 0, position = 0, position_2 = 0, result = 0, roll = 0, spec = 0, turn_force = 0, turn_rates = 0, vector = 0, velocity = 0;
@@ -81659,13 +81273,13 @@ uint32_t VeritechMoveFighter(uint32_t arg0)
 	eax = ebp;
 	edi = esi;
 	MEM32(g_esp + 0xCu) = 0u;
-	EntityApplyMoveInput(eax, edi, matrix_2, acceleration);
+	VeritechComputeFighterAcceleration(eax, edi, matrix_2, acceleration);
 	edi = saved_arg0;
 	mass = MEM32(g_esp + 0x34u);
 	ebx = g_esp + 0x50u;
 	eax = ebp;
 	ecx = edi;
-	GameObjectUpdateAimTurn(eax, ecx, ebx, esi, mass);
+	VeritechComputeFighterTurnAcceleration(eax, ecx, ebx, esi, mass);
 	result = g_esp + 0x44u;
 	matrix_3 = g_esp + 0x5Cu;
 	spec = ebp;
@@ -81714,7 +81328,7 @@ uint32_t VeritechMoveFighter(uint32_t arg0)
 	position = g_esp + 0x10u;
 	force = g_esp;
 	entity_spec = ebp;
-	GameObjectIntegrateScenePosition(entity_spec, esi, force, position, out);
+	EntityIntegrateForce(entity_spec, esi, force, position, out);
 	roll = g_esp + 0xCu;
 	turn_rates = g_esp + 0x28u;
 	inverse_matrix = g_esp + 0xA4u;
@@ -81771,9 +81385,8 @@ uint32_t VeritechMoveFighter(uint32_t arg0)
 	return eax;
 }
 
-/* Resolves the game object from arg0's handle, rebuilds its transform fields from its matrix and Z
-   rotation (MatrixRotateZ, Vector3Clamp, Vector3ResolveAxisLimits), and creates its scene object with
-   SceneObjectSetTransform, calling GameObjectGetSceneTransform when the create reports failure. */
+/* The ground vehicles' move function: drives it by its controls over gravity, handles what it runs into
+   and sets its new position and model transform. */
 uint32_t EntityMoveVehicle(uint32_t entity_handle)
 {
 	uint32_t angle = 0, arg0 = 0, arg1 = 0, arg2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_spec = 0, esi = 0, force = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, mass = 0, mass_2 = 0, matrix = 0, matrix_2 = 0, matrix_3 = 0, maximum = 0, minimum = 0, new_orientation = 0, orientation = 0, out = 0, position = 0, position_2 = 0, result = 0, result_2 = 0, roll = 0, spec = 0, transposed_matrix = 0, turn_force = 0, turn_rates = 0, vector = 0, vector_2 = 0, velocity = 0;
@@ -81815,7 +81428,7 @@ uint32_t EntityMoveVehicle(uint32_t entity_handle)
 	mass = MEM32(g_esp + 0x48u);
 	entity_handle = ebp;
 	ebx = g_esp + 0x4Cu;
-	ebp = GameObjectUpdateMovement(ebx, ebp, esi, edi, entity_handle, mass);
+	ebp = EntityComputeVehicleTurnAcceleration(ebx, ebp, esi, edi, entity_handle, mass);
 	result_2 = g_esp + 0x64u;
 	matrix_3 = g_esp + 0x70u;
 	spec = edi;
@@ -81871,7 +81484,7 @@ uint32_t EntityMoveVehicle(uint32_t entity_handle)
 	position = g_esp + 0xCu;
 	force = g_esp + 0x18u;
 	entity_spec = edi;
-	GameObjectIntegrateScenePosition(entity_spec, esi, force, position, out);
+	EntityIntegrateForce(entity_spec, esi, force, position, out);
 	roll = g_esp + 0x28u;
 	turn_rates = g_esp + 0x3Cu;
 	transposed_matrix = g_esp + 0xB8u;
@@ -81880,13 +81493,13 @@ uint32_t EntityMoveVehicle(uint32_t entity_handle)
 	turn_force = g_esp + 0x4Cu;
 	orientation = g_esp + 0x70u;
 	entity = esi;
-	GameObjectBuildRotationMatrix(entity, orientation, turn_force, mass_2, new_orientation, transposed_matrix, turn_rates, roll);
+	EntityIntegrateVehicleTurn(entity, orientation, turn_force, mass_2, new_orientation, transposed_matrix, turn_rates, roll);
 	velocity = g_esp;
 	position_2 = g_esp + 0xCu;
 	spec = edi;
 	entity = esi;
 	entity_handle = ebp;
-	GameObjectProbeNearbySceneObjects(ebx, ebp, entity_handle, entity, spec, position_2, velocity, &ignored_3, &esi, &edi);
+	EntitySweepCollisions(ebx, ebp, entity_handle, entity, spec, position_2, velocity, &ignored_3, &esi, &edi);
 	if ((MEM8(esi + 0x88u) & 1u) != 0u && fabs(FLOAT_AT(esi + 0x20u)) == 0.0f && fabs(FLOAT_AT(esi + 0x24u)) == 0.0f && fabs(FLOAT_AT(esi + 0x28u)) == 0.0f)
 	{
 		vector_2 = g_esp;
@@ -81941,12 +81554,9 @@ uint32_t EntityMoveVehicle(uint32_t entity_handle)
 	return eax;
 }
 
-/* Zeroes the output vector arg2, then for each of the three axis inputs at edi+0x20, edi+0x24 and
-   edi+0x28 computes the velocity error against the matching component of edi+0x14 (dot products with the
-   basis matrix at arg1), converts it to a per-frame acceleration using the body gain at edx+0x2C and the
-   constant 30.30303, clamps it with the body limit pairs at edx+0x38/0x3C, edx+0x40/0x44, edx+0x48/0x4C
-   and the scale at edx+0x54, and adds each axis-scaled basis vector back into arg2. */
-void EntityComputeAxisAcceleration(uint32_t edx, uint32_t edi, uint32_t matrix, uint32_t acceleration)
+/* A ship's push for this update: along each of its three axes, toward the speed its controls ask for,
+   within the EntitySpec's limits. */
+void EntityComputeShipAcceleration(uint32_t edx, uint32_t edi, uint32_t matrix, uint32_t acceleration)
 {
 	uint16_t eax_2 = 0;
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx_2 = 0, esi = 0;
@@ -82277,9 +81887,8 @@ void EntityIntegrateMotion(uint32_t ebx, uint32_t arg0, uint32_t arg1, uint32_t 
 	*p_esi = esi_2;
 }
 
-/* Casts a ray from a scene object's position along a direction, and for each of up to four hit objects
-   SceneSweepSphere reports whose vcSceneObjectGetFlags lacks flag 0x20, has it EntityHitSceneObject and
-   SceneObjectSendUserMessage, then rewrites the caller's direction vectors. */
+/* The ships' collision along their move: sweeps the way ahead and, for up to four solid objects, has the
+   ship hit them (EntityHitSceneObject) and tells them, changing its velocity to match. */
 void SceneObjectRaycastReactNearbyPlayer(uint32_t ebx, uint32_t edi, uint32_t entity_handle, uint32_t entity, uint32_t spec, uint32_t position, uint32_t velocity, uint32_t *p_ebp, uint32_t *p_esi)
 {
 	uint32_t ebp = *p_ebp;
@@ -82578,12 +82187,12 @@ uint32_t EntityMoveShip(uint32_t arg0)
 	edx = ebp;
 	edi = esi;
 	MEM32(g_esp) = 0u;
-	EntityComputeAxisAcceleration(edx, edi, matrix_2, acceleration);
+	EntityComputeShipAcceleration(edx, edi, matrix_2, acceleration);
 	mass = MEM32(g_esp + 0x34u);
 	entity_handle = ebx;
 	ebx = g_esp + 0x50u;
 	edi = ebp;
-	ebp = GameObjectUpdateTurnRates(ebx, ebp, esi, edi, entity_handle, mass);
+	ebp = EntityComputeShipTurnAcceleration(ebx, ebp, esi, edi, entity_handle, mass);
 	result = g_esp + 0x44u;
 	matrix_3 = g_esp + 0x5Cu;
 	spec = ebp;
@@ -82632,7 +82241,7 @@ uint32_t EntityMoveShip(uint32_t arg0)
 	position = g_esp + 0x1Cu;
 	force = g_esp + 4u;
 	entity_spec = ebp;
-	GameObjectIntegrateScenePosition(entity_spec, esi, force, position, out);
+	EntityIntegrateForce(entity_spec, esi, force, position, out);
 	roll = g_esp;
 	turn_rates = g_esp + 0x28u;
 	inverse_matrix = g_esp + 0xA4u;
@@ -82690,9 +82299,8 @@ uint32_t EntityMoveShip(uint32_t arg0)
 	return eax;
 }
 
-/* Resolves the eax handle to a game object and tests it against the game object arg1 with
-   ObjectPairIsVisible, or, when the handle has the group type (0x2C0000/0x7800), tests each child handle
-   of its +0x350-entry list the same way, returning 1 on the first hit and 0 otherwise. */
+/* Whether the watcher can see the object, or, when the handle is a spawn group, any of its living
+   members. */
 uint32_t EntityOrChildrenTestAgainstObject(uint32_t entity_handle, uint32_t watcher)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, handle_b = 0, ignored = 0, ignored_2 = 0, node_handle = 0, object_a = 0, object_b = 0, remaining_ms = 0;
@@ -82776,10 +82384,10 @@ uint32_t EntityOrChildrenTestAgainstObject(uint32_t entity_handle, uint32_t watc
 	return entity_handle;
 }
 
-void EntityUpdateLockOnTarget_entry(void)
+void PlayerUpdateAiming_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = EntityUpdateLockOnTarget(g_ebp, ARG32(0));
+	g_eax = PlayerUpdateAiming(g_ebp, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -82978,10 +82586,10 @@ void EntityBlowUp_entry(void)
 	g_esp += 4u;
 }
 
-void EntityApplyRadiusEffect_entry(void)
+void AIAlertNearPoint_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = EntityApplyRadiusEffect(ARG32(0), ARG32(1), ARG32(2), ARG32(3));
+	g_eax = AIAlertNearPoint(ARG32(0), ARG32(1), ARG32(2), ARG32(3));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -83013,15 +82621,15 @@ void EntityUpdateDustAndSplash_entry(void)
 	g_esp += 4u;
 }
 
-void EntityPoolAllocate_entry(void)
+void EntityAIAllocate_entry(void)
 {
-	g_eax = EntityPoolAllocate(ARG32(1));
+	g_eax = EntityAIAllocate(ARG32(1));
 	g_esp += 4u;
 }
 
-void EntitySetTargetFromObjectHandle_entry(void)
+void AIEnableLockOn_entry(void)
 {
-	EntitySetTargetFromObjectHandle(ARG32(0));
+	AIEnableLockOn(ARG32(0));
 	g_esp += 4u;
 }
 
@@ -83052,10 +82660,10 @@ void EntityLineOfSightClear_entry(void)
 	g_esp += 4u;
 }
 
-void EntityApplyDamageAndInvokeTimers_entry(void)
+void AIThink_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	EntityApplyDamageAndInvokeTimers(ARG32(0), ARG32(1));
+	AIThink(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -83074,12 +82682,12 @@ void EntitySetAIEnabled_entry(void)
 	g_esp += 4u;
 }
 
-void EntityUpdateInterpolatedTransform_entry(void)
+void PlayerViewUpdateIntoSniper_entry(void)
 {
 	uint32_t ebp_kept = g_ebp, edi_kept = g_edi;
 	uint32_t ebx_out = g_ebx;
 	uint32_t esi_out = g_esi;
-	EntityUpdateInterpolatedTransform(ARG32(0), ARG32(1), &ebx_out, &esi_out);
+	PlayerViewUpdateIntoSniper(ARG32(0), ARG32(1), &ebx_out, &esi_out);
 	g_ebp = ebp_kept;
 	g_edi = edi_kept;
 	g_ebx = ebx_out;
@@ -83121,9 +82729,9 @@ void EntityLockOnInitialize_entry(void)
 	g_esp += 4u;
 }
 
-void EntityLockOnReset_entry(void)
+void EntityLockOnKeepFirst_entry(void)
 {
-	g_eax = EntityLockOnReset(ARG32(1));
+	g_eax = EntityLockOnKeepFirst(ARG32(1));
 	g_esp += 4u;
 }
 
@@ -83139,9 +82747,9 @@ void EntityLockOnGetEnabled_entry(void)
 	g_esp += 4u;
 }
 
-void EntitySetTargetHandle_entry(void)
+void EntitySetLockOnEnabled_entry(void)
 {
-	g_eax = EntitySetTargetHandle(ARG32(1), ARG32(2));
+	g_eax = EntitySetLockOnEnabled(ARG32(1), ARG32(2));
 	g_esp += 4u;
 }
 
@@ -83151,21 +82759,21 @@ void EntityLockOnGetHandle_entry(void)
 	g_esp += 4u;
 }
 
-void ObjectListContainsHandle_entry(void)
+void EntityHasLockTarget_entry(void)
 {
-	g_eax = ObjectListContainsHandle(ARG32(1), ARG32(2));
+	g_eax = EntityHasLockTarget(ARG32(1), ARG32(2));
 	g_esp += 4u;
 }
 
-void EntitySetTimedField_entry(void)
+void EntityHoldTarget_entry(void)
 {
-	g_eax = EntitySetTimedField(ARG32(1), ARG32(2), ARG32(3));
+	g_eax = EntityHoldTarget(ARG32(1), ARG32(2), ARG32(3));
 	g_esp += 4u;
 }
 
-void EntityDelayTimer_entry(void)
+void EntityDelayRetarget_entry(void)
 {
-	EntityDelayTimer(ARG32(1), ARG32(2));
+	EntityDelayRetarget(ARG32(1), ARG32(2));
 	g_esp += 4u;
 }
 
@@ -83335,10 +82943,10 @@ void EntityStartMoveToPoint_entry(void)
 	g_esp += 4u;
 }
 
-void EntityCreateAttachedObjectIfStateAllowed_entry(void)
+void EntityStartStrafeAttack_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = EntityCreateAttachedObjectIfStateAllowed(g_eax, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
+	g_eax = EntityStartStrafeAttack(g_eax, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -83346,10 +82954,10 @@ void EntityCreateAttachedObjectIfStateAllowed_entry(void)
 	g_esp += 4u;
 }
 
-void EntityCreateAttachedObjectEnteringState_entry(void)
+void EntityStartLookAround_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = EntityCreateAttachedObjectEnteringState(g_eax, ARG32(0), ARG32(1));
+	g_eax = EntityStartLookAround(g_eax, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -83379,10 +82987,10 @@ void EntityReplaceTurnSteering_entry(void)
 	g_esp += 4u;
 }
 
-void EntityAssignTarget_entry(void)
+void EntityFaceTarget_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = EntityAssignTarget(ARG32(0), ARG32(1), ARG32(2));
+	g_eax = EntityFaceTarget(ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -83421,10 +83029,10 @@ void VeritechIsInMode_entry(void)
 	g_esp += 4u;
 }
 
-void EntityTakeDamageBothPlayers_entry(void)
+void PlayersPruneLockTargets_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	EntityTakeDamageBothPlayers(g_ebx, g_ebp);
+	PlayersPruneLockTargets(g_ebx, g_ebp);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -83432,9 +83040,9 @@ void EntityTakeDamageBothPlayers_entry(void)
 	g_esp += 4u;
 }
 
-void EntityGetBlendedValue_entry(void)
+void EntityScaleBySkill_entry(void)
 {
-	x87_push(EntityGetBlendedValue(ARG32(0), ARG32(1), ARG32(2)));
+	x87_push(EntityScaleBySkill(ARG32(0), ARG32(1), ARG32(2)));
 	g_esp += 4u;
 }
 
@@ -83458,9 +83066,9 @@ void EntityGetForward_entry(void)
 	g_esp += 4u;
 }
 
-void EntityGetStateCode_entry(void)
+void AIGetUpdateInterval_entry(void)
 {
-	g_eax = EntityGetStateCode(ARG32(0));
+	g_eax = AIGetUpdateInterval(ARG32(0));
 	g_esp += 4u;
 }
 
@@ -83609,10 +83217,10 @@ void EntityUpdateFlyerDustAndSplash_entry(void)
 	g_esp += 4u;
 }
 
-void VeritechDestroyEffects_entry(void)
+void VeritechFighterEffectsDestroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = VeritechDestroyEffects(ARG32(1));
+	g_eax = VeritechFighterEffectsDestroy(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -83880,10 +83488,10 @@ void VeritechAskVictory_entry(void)
 	g_esp += 4u;
 }
 
-void ObjectUpdateOrientationTowardTarget_entry(void)
+void VeritechBattloidAim_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ObjectUpdateOrientationTowardTarget(ARG32(0));
+	g_eax = VeritechBattloidAim(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -83998,10 +83606,10 @@ void VeritechEnterFighter_entry(void)
 	g_esp += 4u;
 }
 
-void EntityDamageHandler_entry(void)
+void VeritechTakeDamage_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = EntityDamageHandler(g_eax, g_edx, g_ebx, g_esi, g_edi);
+	g_eax = VeritechTakeDamage(g_eax, g_edx, g_ebx, g_esi, g_edi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -84104,16 +83712,16 @@ void PaintDesignIsOpen_entry(void)
 	g_esp += 4u;
 }
 
-void VeritechChoiceSetValues_entry(void)
+void VeritechChoiceScreenSetRatings_entry(void)
 {
-	VeritechChoiceSetValues(g_eax, g_ecx);
+	VeritechChoiceScreenSetRatings(g_eax, g_ecx);
 	g_esp += 4u;
 }
 
-void DrawColorBar_entry(void)
+void VeritechChoiceScreenDrawStatBar_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	DrawColorBar(g_eax, g_ecx, ARG32(0), ARG32(1), ARG32(2), ARG32(3));
+	VeritechChoiceScreenDrawStatBar(g_eax, g_ecx, ARG32(0), ARG32(1), ARG32(2), ARG32(3));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -84144,10 +83752,10 @@ void VeritechPaintOfPlayer_entry(void)
 	g_esp += 4u;
 }
 
-void SlotSelectionInitialize_entry(void)
+void VeritechChoicesReset_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SlotSelectionInitialize();
+	g_eax = VeritechChoicesReset();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -84449,16 +84057,16 @@ void MechHauler_Register_entry(void)
 	g_esp += 4u;
 }
 
-void TargetHandleClassIsTargetable_entry(void)
+void HandleIsVehicle_entry(void)
 {
-	g_eax = TargetHandleClassIsTargetable(ARG32(0));
+	g_eax = HandleIsVehicle(ARG32(0));
 	g_esp += 4u;
 }
 
-void VehicleStateEnter_entry(void)
+void VehicleInitialize_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	VehicleStateEnter(g_edx, g_ebx, g_esi, g_edi);
+	VehicleInitialize(g_edx, g_ebx, g_esi, g_edi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -84477,10 +84085,10 @@ void VehicleStateSetByType_entry(void)
 	g_esp += 4u;
 }
 
-void VehicleRandomizeValues_entry(void)
+void VehicleStartTumble_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	VehicleRandomizeValues(g_esi);
+	VehicleStartTumble(g_esi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -84488,10 +84096,10 @@ void VehicleRandomizeValues_entry(void)
 	g_esp += 4u;
 }
 
-void VehicleCreateEffectAndResetValues_entry(void)
+void VehicleTumbleExplode_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	VehicleCreateEffectAndResetValues(g_eax);
+	VehicleTumbleExplode(g_eax);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -84699,9 +84307,9 @@ void ObjectSetNodePositionsFromRaySphereIntersect_entry(void)
 	g_esp += 4u;
 }
 
-void ZenCruiserTurret1UpdateVisibility_entry(void)
+void ZenCruiserTurret1SetEnabled_entry(void)
 {
-	ZenCruiserTurret1UpdateVisibility(g_eax, g_ecx, ARG32(1));
+	ZenCruiserTurret1SetEnabled(g_eax, g_ecx, ARG32(1));
 	g_esp += 4u;
 }
 
@@ -84716,10 +84324,10 @@ void ZenCruiserTurret1Init_entry(void)
 	g_esp += 4u;
 }
 
-void ZenCruiserTurret1AttachModel_entry(void)
+void ZenCruiserTurret1CreateModel_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	ZenCruiserTurret1AttachModel(g_esi);
+	ZenCruiserTurret1CreateModel(g_esi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -85233,21 +84841,21 @@ void MissileReleaseSceneObjects_entry(void)
 	g_esp += 4u;
 }
 
-void MemoryPoolCheckAvailable_entry(void)
+void MissileBudgetHasRoom_entry(void)
 {
-	g_eax = MemoryPoolCheckAvailable(ARG32(0));
+	g_eax = MissileBudgetHasRoom(ARG32(0));
 	g_esp += 4u;
 }
 
-void MemoryPoolReserve_entry(void)
+void MissileBudgetTake_entry(void)
 {
-	MemoryPoolReserve(ARG32(0));
+	MissileBudgetTake(ARG32(0));
 	g_esp += 4u;
 }
 
-void MemoryPoolAdvance_entry(void)
+void MissileBudgetAdd_entry(void)
 {
-	MemoryPoolAdvance(ARG32(0));
+	MissileBudgetAdd(ARG32(0));
 	g_esp += 4u;
 }
 
@@ -85731,9 +85339,9 @@ void VF1SX_Shutdown_entry(void)
 	g_esp += 4u;
 }
 
-void VeritechConstantsInit_entry(void)
+void VF1SModelInitSpecs_entry(void)
 {
-	VeritechConstantsInit(ARG32(0));
+	VF1SModelInitSpecs(ARG32(0));
 	g_esp += 4u;
 }
 
@@ -85782,9 +85390,9 @@ void VF1JX_Shutdown_entry(void)
 	g_esp += 4u;
 }
 
-void VeritechFormConstantsInit_entry(void)
+void VF1JModelInitSpecs_entry(void)
 {
-	VeritechFormConstantsInit(ARG32(0));
+	VF1JModelInitSpecs(ARG32(0));
 	g_esp += 4u;
 }
 
@@ -85833,9 +85441,9 @@ void VF1BX_Shutdown_entry(void)
 	g_esp += 4u;
 }
 
-void VF1BXVeritechModesInit_entry(void)
+void VF1BModelInitSpecs_entry(void)
 {
-	VF1BXVeritechModesInit(ARG32(0));
+	VF1BModelInitSpecs(ARG32(0));
 	g_esp += 4u;
 }
 
@@ -85884,9 +85492,9 @@ void VF1AX_Shutdown_entry(void)
 	g_esp += 4u;
 }
 
-void VF1AXVeritechSetModeConstants_entry(void)
+void VF1AModelInitSpecs_entry(void)
 {
-	VF1AXVeritechSetModeConstants(ARG32(0));
+	VF1AModelInitSpecs(ARG32(0));
 	g_esp += 4u;
 }
 
@@ -85935,9 +85543,9 @@ void VF1DX_Shutdown_entry(void)
 	g_esp += 4u;
 }
 
-void VF1DXVeritechModesInitialize_entry(void)
+void VF1DModelInitSpecs_entry(void)
 {
-	VF1DXVeritechModesInitialize(ARG32(0));
+	VF1DModelInitSpecs(ARG32(0));
 	g_esp += 4u;
 }
 
@@ -86056,10 +85664,10 @@ void Excalibur_Register_entry(void)
 	g_esp += 4u;
 }
 
-void ExcaliburEnableParts_entry(void)
+void ExcaliburStartAimMotion_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ExcaliburEnableParts(g_esi, ARG32(0));
+	g_eax = ExcaliburStartAimMotion(g_esi, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -86067,15 +85675,15 @@ void ExcaliburEnableParts_entry(void)
 	g_esp += 4u;
 }
 
-void ExcaliburDisableParts_entry(void)
+void ExcaliburStopAimMotion_entry(void)
 {
-	g_eax = ExcaliburDisableParts(g_eax, g_esi);
+	g_eax = ExcaliburStopAimMotion(g_eax, g_esi);
 	g_esp += 4u;
 }
 
-void ExcaliburDisableMotions_entry(void)
+void ExcaliburStopAiming_entry(void)
 {
-	g_eax = ExcaliburDisableMotions(g_eax, ARG32(0));
+	g_eax = ExcaliburStopAiming(g_eax, ARG32(0));
 	g_esp += 4u;
 }
 
@@ -86178,9 +85786,9 @@ void CollisionSceneObjectsRelease_entry(void)
 	g_esp += 4u;
 }
 
-void ZenReconCollisionSetStateHandle_entry(void)
+void ZenReconCollisionSetShip_entry(void)
 {
-	ZenReconCollisionSetStateHandle(g_eax, g_ecx, g_esi, g_edi);
+	ZenReconCollisionSetShip(g_eax, g_ecx, g_esi, g_edi);
 	g_esp += 4u;
 }
 
@@ -86256,9 +85864,9 @@ void ZenShuttleCollisionInitialize_entry(void)
 	g_esp += 4u;
 }
 
-void ZenShuttleCollisionSetState_entry(void)
+void ZenShuttleCollisionSetShip_entry(void)
 {
-	g_eax = ZenShuttleCollisionSetState(g_eax, g_ecx, g_esi, g_edi);
+	g_eax = ZenShuttleCollisionSetShip(g_eax, g_ecx, g_esi, g_edi);
 	g_esp += 4u;
 }
 
@@ -86323,10 +85931,10 @@ void ZenShuttleCollision_Register_entry(void)
 	g_esp += 4u;
 }
 
-void SeaSergeantCollisionEnterState_entry(void)
+void SeaSergeantCollisionInitialize_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	SeaSergeantCollisionEnterState(g_eax, g_ebx, g_esi, g_edi);
+	SeaSergeantCollisionInitialize(g_eax, g_ebx, g_esi, g_edi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -86334,9 +85942,9 @@ void SeaSergeantCollisionEnterState_entry(void)
 	g_esp += 4u;
 }
 
-void SeaSergeantCollisionStateSet_entry(void)
+void SeaSergeantCollisionSetShip_entry(void)
 {
-	SeaSergeantCollisionStateSet(g_eax, g_ecx, g_esi, g_edi);
+	SeaSergeantCollisionSetShip(g_eax, g_ecx, g_esi, g_edi);
 	g_esp += 4u;
 }
 
@@ -86362,10 +85970,10 @@ void SeaSergeantCollision_Shutdown_entry(void)
 	g_esp += 4u;
 }
 
-void SeaSergeantCollisionInit_entry(void)
+void SeaSergeantCollisionCreateSceneObjects_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	SeaSergeantCollisionInit(g_ebx, ARG32(1));
+	SeaSergeantCollisionCreateSceneObjects(g_ebx, ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -86401,10 +86009,10 @@ void SeaSergeantCollision_Register_entry(void)
 	g_esp += 4u;
 }
 
-void RepCollisionHullEnterState_entry(void)
+void RepCollisionHullInitialize_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	RepCollisionHullEnterState(g_eax, g_ebx, g_esi, g_edi);
+	RepCollisionHullInitialize(g_eax, g_ebx, g_esi, g_edi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -86412,9 +86020,9 @@ void RepCollisionHullEnterState_entry(void)
 	g_esp += 4u;
 }
 
-void RepCollisionHullStateSet_entry(void)
+void RepCollisionHullSetShip_entry(void)
 {
-	g_eax = RepCollisionHullStateSet(g_eax, g_ecx, g_esi, g_edi);
+	g_eax = RepCollisionHullSetShip(g_eax, g_ecx, g_esi, g_edi);
 	g_esp += 4u;
 }
 
@@ -86547,10 +86155,10 @@ void FemalePowerArmorUpdateThrusterEffects_entry(void)
 	g_esp += 4u;
 }
 
-void FemalePowerArmorDestroyTwoGameObjects_entry(void)
+void FemalePowerArmorDestroyThrusterEffects_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	FemalePowerArmorDestroyTwoGameObjects(ARG32(1));
+	FemalePowerArmorDestroyThrusterEffects(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -86558,10 +86166,10 @@ void FemalePowerArmorDestroyTwoGameObjects_entry(void)
 	g_esp += 4u;
 }
 
-void FemalePowerArmorDestroyThreeGameObjects_entry(void)
+void FemalePowerArmorDestroyFlightEffects_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	FemalePowerArmorDestroyThreeGameObjects(ARG32(1));
+	FemalePowerArmorDestroyFlightEffects(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -86569,10 +86177,10 @@ void FemalePowerArmorDestroyThreeGameObjects_entry(void)
 	g_esp += 4u;
 }
 
-void FemalePowerArmorStartMotion_entry(void)
+void FemalePowerArmorStartAimMotion_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = FemalePowerArmorStartMotion(g_esi, g_edi);
+	g_eax = FemalePowerArmorStartAimMotion(g_esi, g_edi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -86580,10 +86188,10 @@ void FemalePowerArmorStartMotion_entry(void)
 	g_esp += 4u;
 }
 
-void FemalePowerArmorEnableMotion_entry(void)
+void FemalePowerArmorStartAiming_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = FemalePowerArmorEnableMotion(g_eax, g_edi);
+	g_eax = FemalePowerArmorStartAiming(g_eax, g_edi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -86591,15 +86199,15 @@ void FemalePowerArmorEnableMotion_entry(void)
 	g_esp += 4u;
 }
 
-void FemalePowerArmorStopMotion_entry(void)
+void FemalePowerArmorStopAimMotion_entry(void)
 {
-	g_eax = FemalePowerArmorStopMotion(g_eax, g_esi);
+	g_eax = FemalePowerArmorStopAimMotion(g_eax, g_esi);
 	g_esp += 4u;
 }
 
-void FemalePowerArmorDisableMotion_entry(void)
+void FemalePowerArmorStopAiming_entry(void)
 {
-	g_eax = FemalePowerArmorDisableMotion(g_eax, ARG32(0));
+	g_eax = FemalePowerArmorStopAiming(g_eax, ARG32(0));
 	g_esp += 4u;
 }
 
@@ -86620,10 +86228,10 @@ void FemalePowerArmorStopMotionAndClearPriority_entry(void)
 	g_esp += 4u;
 }
 
-void FemalePowerArmorDestroyTwoObjectsSetState_entry(void)
+void FemalePowerArmorChangeStateFromGround_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = FemalePowerArmorDestroyTwoObjectsSetState(g_eax, g_ecx, g_edx, g_esi);
+	g_eax = FemalePowerArmorChangeStateFromGround(g_eax, g_ecx, g_edx, g_esi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -86631,10 +86239,10 @@ void FemalePowerArmorDestroyTwoObjectsSetState_entry(void)
 	g_esp += 4u;
 }
 
-void FemalePowerArmorDestroyThreeObjectsSetState_entry(void)
+void FemalePowerArmorChangeStateFromThrusters_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = FemalePowerArmorDestroyThreeObjectsSetState(g_eax, g_ecx, g_esi);
+	g_eax = FemalePowerArmorChangeStateFromThrusters(g_eax, g_ecx, g_esi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -86653,10 +86261,10 @@ void FemalePowerArmorDestroyObjectsForState_entry(void)
 	g_esp += 4u;
 }
 
-void FemalePowerArmorCreateObjectClone_entry(void)
+void FemalePowerArmorCreateModel_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	FemalePowerArmorCreateObjectClone(g_eax, g_ecx);
+	FemalePowerArmorCreateModel(g_eax, g_ecx);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -86686,10 +86294,10 @@ void PowerArmorDeliverAIEvent_entry(void)
 	g_esp += 4u;
 }
 
-void FemalePowerArmorSwitchMode_entry(void)
+void FemalePowerArmorSetWeaponMode_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = FemalePowerArmorSwitchMode(g_eax, g_ecx, g_edx);
+	g_eax = FemalePowerArmorSetWeaponMode(g_eax, g_ecx, g_edx);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -86725,10 +86333,10 @@ void FemalePowerArmorUpdate_entry(void)
 	g_esp += 4u;
 }
 
-void FemalePowerArmor_EnterState_entry(void)
+void FemalePowerArmorEnterGroundState_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = FemalePowerArmor_EnterState(g_eax, g_ecx, ARG32(0));
+	g_eax = FemalePowerArmorEnterGroundState(g_eax, g_ecx, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -86736,10 +86344,10 @@ void FemalePowerArmor_EnterState_entry(void)
 	g_esp += 4u;
 }
 
-void FemalePowerArmorInitMotionAndEffects_entry(void)
+void FemalePowerArmorEnterThrusterState_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = FemalePowerArmorInitMotionAndEffects(g_eax, g_ecx, ARG32(0));
+	g_eax = FemalePowerArmorEnterThrusterState(g_eax, g_ecx, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -86758,10 +86366,10 @@ void FemalePowerArmorInitMotionAndEffectsForState_entry(void)
 	g_esp += 4u;
 }
 
-void FemalePowerArmorInitWeapons_entry(void)
+void FemalePowerArmorInit_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	FemalePowerArmorInitWeapons(g_esi, ARG32(0), ARG32(1), ARG32(2));
+	FemalePowerArmorInit(g_esi, ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -86826,10 +86434,10 @@ void MalePowerArmor_Register_entry(void)
 	g_esp += 4u;
 }
 
-void EntityCopyPositionFromObject_entry(void)
+void MalePowerArmorNoteSeenTarget_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = EntityCopyPositionFromObject(g_eax, g_ecx, g_ebp, g_esi, g_edi);
+	g_eax = MalePowerArmorNoteSeenTarget(g_eax, g_ecx, g_ebp, g_esi, g_edi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -86837,10 +86445,10 @@ void EntityCopyPositionFromObject_entry(void)
 	g_esp += 4u;
 }
 
-void MalePowerArmor_UpdateSubObjects_entry(void)
+void MalePowerArmorUpdateThrusterEffects_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = MalePowerArmor_UpdateSubObjects(ARG32(0));
+	g_eax = MalePowerArmorUpdateThrusterEffects(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -86848,10 +86456,10 @@ void MalePowerArmor_UpdateSubObjects_entry(void)
 	g_esp += 4u;
 }
 
-void EntityDestroyAttachedObjectsExceptLast_entry(void)
+void MalePowerArmorDestroyThrusterEffects_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	EntityDestroyAttachedObjectsExceptLast(ARG32(1));
+	MalePowerArmorDestroyThrusterEffects(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -86870,10 +86478,10 @@ void MalePowerArmorDestroyEffects_entry(void)
 	g_esp += 4u;
 }
 
-void MalePowerArmorStartMotion_entry(void)
+void MalePowerArmorStartAimMotion_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = MalePowerArmorStartMotion(g_esi, g_edi);
+	g_eax = MalePowerArmorStartAimMotion(g_esi, g_edi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -86881,10 +86489,10 @@ void MalePowerArmorStartMotion_entry(void)
 	g_esp += 4u;
 }
 
-void MalePowerArmorEnableMotion_entry(void)
+void MalePowerArmorStartAiming_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = MalePowerArmorEnableMotion(g_eax, g_edi);
+	g_eax = MalePowerArmorStartAiming(g_eax, g_edi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -86892,22 +86500,22 @@ void MalePowerArmorEnableMotion_entry(void)
 	g_esp += 4u;
 }
 
-void MalePowerArmorStopMotion_entry(void)
+void MalePowerArmorStopAimMotion_entry(void)
 {
-	g_eax = MalePowerArmorStopMotion(g_eax, g_esi);
+	g_eax = MalePowerArmorStopAimMotion(g_eax, g_esi);
 	g_esp += 4u;
 }
 
-void MalePowerArmorDisableMotion_entry(void)
+void MalePowerArmorStopAiming_entry(void)
 {
-	g_eax = MalePowerArmorDisableMotion(g_eax, g_ecx);
+	g_eax = MalePowerArmorStopAiming(g_eax, g_ecx);
 	g_esp += 4u;
 }
 
-void MalePowerArmorUpdateSteering_entry(void)
+void MalePowerArmorUpdate_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = MalePowerArmorUpdateSteering(g_ebx, ARG32(0), ARG32(1));
+	g_eax = MalePowerArmorUpdate(g_ebx, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -86959,10 +86567,10 @@ void MalePowerArmorCreateModel_entry(void)
 	g_esp += 4u;
 }
 
-void MalePowerArmorDestroyChildHandles_entry(void)
+void MalePowerArmorDestroyObjects_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = MalePowerArmorDestroyChildHandles(g_ebx, ARG32(0));
+	g_eax = MalePowerArmorDestroyObjects(g_ebx, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -86970,10 +86578,10 @@ void MalePowerArmorDestroyChildHandles_entry(void)
 	g_esp += 4u;
 }
 
-void MalePowerArmorSetMode_entry(void)
+void MalePowerArmorSetWeaponMode_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = MalePowerArmorSetMode(g_eax, g_ecx);
+	g_eax = MalePowerArmorSetWeaponMode(g_eax, g_ecx);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87036,9 +86644,9 @@ void MalePowerArmor_StateMachine_entry(void)
 	g_esp += 4u;
 }
 
-void UnitApplyWeaponSlots_entry(void)
+void PodOfficerSledEnableAimNodes_entry(void)
 {
-	g_eax = UnitApplyWeaponSlots(g_eax, g_esi);
+	g_eax = PodOfficerSledEnableAimNodes(g_eax, g_esi);
 	g_esp += 4u;
 }
 
@@ -87059,10 +86667,10 @@ void UnitAimWeaponsAtTarget_entry(void)
 	g_esp += 4u;
 }
 
-void PodOfficerSledSpec_Init_entry(void)
+void PodOfficerSledInit_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = PodOfficerSledSpec_Init(g_eax, g_ecx, g_esi, ARG32(0));
+	g_eax = PodOfficerSledInit(g_eax, g_ecx, g_esi, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87070,10 +86678,10 @@ void PodOfficerSledSpec_Init_entry(void)
 	g_esp += 4u;
 }
 
-void PodOfficerSledSpec_Destroy_entry(void)
+void PodOfficerSledDestroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = PodOfficerSledSpec_Destroy(g_ebx, ARG32(0));
+	g_eax = PodOfficerSledDestroy(g_ebx, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87081,9 +86689,9 @@ void PodOfficerSledSpec_Destroy_entry(void)
 	g_esp += 4u;
 }
 
-void PodOfficerSledSpec_SetMode_entry(void)
+void PodOfficerSledSetWeaponMode_entry(void)
 {
-	g_eax = PodOfficerSledSpec_SetMode(g_eax, g_edi);
+	g_eax = PodOfficerSledSetWeaponMode(g_eax, g_edi);
 	g_esp += 4u;
 }
 
@@ -87115,10 +86723,10 @@ void PodOfficerSkarredDisabledInit_entry(void)
 	g_esp += 4u;
 }
 
-void PodOfficerSkarredDisabledCreateVCObjectClone_entry(void)
+void PodOfficerSkarredDisabledCreateModel_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	PodOfficerSkarredDisabledCreateVCObjectClone(g_esi);
+	PodOfficerSkarredDisabledCreateModel(g_esi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87165,15 +86773,15 @@ void PodOfficerSkarredDisabled_Register_entry(void)
 	g_esp += 4u;
 }
 
-void PodOfficerSkarredEnableWeapons_entry(void)
+void PodOfficerStartAiming_entry(void)
 {
-	g_eax = PodOfficerSkarredEnableWeapons(g_esi);
+	g_eax = PodOfficerStartAiming(g_esi);
 	g_esp += 4u;
 }
 
-void PodOfficerSkarredDisableWeapons_entry(void)
+void PodOfficerStopAiming_entry(void)
 {
-	g_eax = PodOfficerSkarredDisableWeapons(g_esi);
+	g_eax = PodOfficerStopAiming(g_esi);
 	g_esp += 4u;
 }
 
@@ -87188,10 +86796,10 @@ void PodOfficerSkarredInit_entry(void)
 	g_esp += 4u;
 }
 
-void PodOfficerSkarredCreateVCObjectClone_entry(void)
+void PodOfficerSkarredCreateModel_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	PodOfficerSkarredCreateVCObjectClone(g_esi);
+	PodOfficerSkarredCreateModel(g_esi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87238,10 +86846,10 @@ void PodOfficerAimNodes_entry(void)
 	g_esp += 4u;
 }
 
-void PodOfficerSpecInit_entry(void)
+void PodOfficerInit_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	PodOfficerSpecInit(g_eax, g_ecx, g_esi, ARG32(0));
+	PodOfficerInit(g_eax, g_ecx, g_esi, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87288,10 +86896,10 @@ void PodOfficer_Register_entry(void)
 	g_esp += 4u;
 }
 
-void ZenReEntryPodBeginCountdown_entry(void)
+void ZenReEntryPodMotionWaitStart_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ZenReEntryPodBeginCountdown(g_esi, g_edi, ARG32(0), ARG32(1), ARG32(2));
+	g_eax = ZenReEntryPodMotionWaitStart(g_esi, g_edi, ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87299,14 +86907,14 @@ void ZenReEntryPodBeginCountdown_entry(void)
 	g_esp += 4u;
 }
 
-void ZenReEntryPodSendRadialMessage_entry(void)
+void ZenReEntryPodBlast_entry(void)
 {
 	uint32_t eax_out = g_eax;
 	uint32_t ebx_out = g_ebx;
 	uint32_t ebp_out = g_ebp;
 	uint32_t esi_out = g_esi;
 	uint32_t edi_out = g_edi;
-	ZenReEntryPodSendRadialMessage(g_ecx, ARG32(0), ARG32(1), &eax_out, &ebx_out, &ebp_out, &esi_out, &edi_out);
+	ZenReEntryPodBlast(g_ecx, ARG32(0), ARG32(1), &eax_out, &ebx_out, &ebp_out, &esi_out, &edi_out);
 	g_eax = eax_out;
 	g_ebx = ebx_out;
 	g_ebp = ebp_out;
@@ -87315,10 +86923,10 @@ void ZenReEntryPodSendRadialMessage_entry(void)
 	g_esp += 4u;
 }
 
-void ZenReEntryPod_PlayRandomEffectsThenDamage_entry(void)
+void ZenReEntryPodDeathBurst_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ZenReEntryPod_PlayRandomEffectsThenDamage(g_esi, ARG32(0), ARG32(1));
+	g_eax = ZenReEntryPodDeathBurst(g_esi, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87326,10 +86934,10 @@ void ZenReEntryPod_PlayRandomEffectsThenDamage_entry(void)
 	g_esp += 4u;
 }
 
-void ZenReEntryPod_ResetAndSendMessage_entry(void)
+void ZenReEntryPodEnterFlight_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	ZenReEntryPod_ResetAndSendMessage(g_ecx, g_esi, ARG32(0), ARG32(1));
+	ZenReEntryPodEnterFlight(g_ecx, g_esi, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87337,10 +86945,10 @@ void ZenReEntryPod_ResetAndSendMessage_entry(void)
 	g_esp += 4u;
 }
 
-void ZenReEntryPod_ResetAndSendTwoMessages_entry(void)
+void ZenReEntryPodEnterLanded_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	ZenReEntryPod_ResetAndSendTwoMessages(g_esi, g_edi, ARG32(0));
+	ZenReEntryPodEnterLanded(g_esi, g_edi, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87348,10 +86956,10 @@ void ZenReEntryPod_ResetAndSendTwoMessages_entry(void)
 	g_esp += 4u;
 }
 
-void ZenReEntryPod_NotifyAndAdvanceState_entry(void)
+void ZenReEntryPodStartTakeoff_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	ZenReEntryPod_NotifyAndAdvanceState(g_eax, g_ecx, g_esi, g_edi, ARG32(0));
+	ZenReEntryPodStartTakeoff(g_eax, g_ecx, g_esi, g_edi, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87359,10 +86967,10 @@ void ZenReEntryPod_NotifyAndAdvanceState_entry(void)
 	g_esp += 4u;
 }
 
-void StateTimerCountdownAndEnable_entry(void)
+void ZenReEntryPodMotionWaitUpdateToLanded_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = StateTimerCountdownAndEnable(g_ebx, ARG32(0), ARG32(1));
+	g_eax = ZenReEntryPodMotionWaitUpdateToLanded(g_ebx, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87370,10 +86978,10 @@ void StateTimerCountdownAndEnable_entry(void)
 	g_esp += 4u;
 }
 
-void StateTimerCountdownAndDisable_entry(void)
+void ZenReEntryPodMotionWaitUpdateToFlight_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = StateTimerCountdownAndDisable(g_ebx, ARG32(0), ARG32(1));
+	g_eax = ZenReEntryPodMotionWaitUpdateToFlight(g_ebx, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87403,10 +87011,10 @@ void ZenReEntryPodCreateSceneObject_entry(void)
 	g_esp += 4u;
 }
 
-void ZenReEntryPodStartCountdown_entry(void)
+void ZenReEntryPodSteeringFinished_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ZenReEntryPodStartCountdown(g_eax, g_ecx, g_esi, g_edi, ARG32(0), ARG32(1));
+	g_eax = ZenReEntryPodSteeringFinished(g_eax, g_ecx, g_esi, g_edi, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87436,10 +87044,10 @@ void ZenReEntryPod_Shutdown_entry(void)
 	g_esp += 4u;
 }
 
-void ZenReEntryPodSelectNearestObject_entry(void)
+void ZenReEntryPodStartLanding_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	ZenReEntryPodSelectNearestObject(g_eax, ARG32(0), ARG32(1), ARG32(2));
+	ZenReEntryPodStartLanding(g_eax, ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87464,15 +87072,15 @@ void ZenReEntryPod_Register_entry(void)
 	g_esp += 4u;
 }
 
-void EntityPartsShow_entry(void)
+void DestroidStartAiming_entry(void)
 {
-	g_eax = EntityPartsShow(g_esi);
+	g_eax = DestroidStartAiming(g_esi);
 	g_esp += 4u;
 }
 
-void EntityPartsHide_entry(void)
+void DestroidStopAiming_entry(void)
 {
-	g_eax = EntityPartsHide(g_esi);
+	g_eax = DestroidStopAiming(g_esi);
 	g_esp += 4u;
 }
 
@@ -87487,10 +87095,10 @@ void EntityPartsAimAtTarget_entry(void)
 	g_esp += 4u;
 }
 
-void SpartanSpecInit_entry(void)
+void SpartanInit_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	SpartanSpecInit(g_eax, g_ebx, g_esi, g_edi);
+	SpartanInit(g_eax, g_ebx, g_esi, g_edi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87537,10 +87145,10 @@ void Spartan_Register_entry(void)
 	g_esp += 4u;
 }
 
-void RaiderXSpecInit_entry(void)
+void RaiderXInit_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	RaiderXSpecInit(g_eax, g_ecx, g_ebx, g_ebp, g_esi, g_edi, ARG32(0));
+	RaiderXInit(g_eax, g_ecx, g_ebx, g_ebp, g_esi, g_edi, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87598,22 +87206,22 @@ void MacIIActivateArmGuns_entry(void)
 	g_esp += 4u;
 }
 
-void EntityMotionStop_entry(void)
+void MacIIDeactivateArmGuns_entry(void)
 {
-	EntityMotionStop(g_esi);
+	MacIIDeactivateArmGuns(g_esi);
 	g_esp += 4u;
 }
 
-void EntityMotionStopIfActive_entry(void)
+void MacIIStopAiming_entry(void)
 {
-	EntityMotionStopIfActive(g_eax);
+	MacIIStopAiming(g_eax);
 	g_esp += 4u;
 }
 
-void MacIIFireArmGuns_entry(void)
+void MacIIAim_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = MacIIFireArmGuns(ARG32(0));
+	g_eax = MacIIAim(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87643,10 +87251,10 @@ void MacIICreateModel_entry(void)
 	g_esp += 4u;
 }
 
-void EntityDestroyOwnHandles_entry(void)
+void EntityDestroyWithAttachments_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	EntityDestroyOwnHandles(g_ebx, ARG32(0));
+	EntityDestroyWithAttachments(g_ebx, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87726,15 +87334,15 @@ void ZenReconShipExplode_entry(void)
 	g_esp += 4u;
 }
 
-void EntityPartsEnable_entry(void)
+void ZenReconShipStartAiming_entry(void)
 {
-	g_eax = EntityPartsEnable(g_esi);
+	g_eax = ZenReconShipStartAiming(g_esi);
 	g_esp += 4u;
 }
 
-void EntityPartsDisable_entry(void)
+void ZenReconShipStopAiming_entry(void)
 {
-	g_eax = EntityPartsDisable(g_esi);
+	g_eax = ZenReconShipStopAiming(g_esi);
 	g_esp += 4u;
 }
 
@@ -87749,12 +87357,12 @@ void ObjectUpdateTargetNodePositions_entry(void)
 	g_esp += 4u;
 }
 
-void ZenReconShipAttachObject_entry(void)
+void ZenReconShipMotionWaitStart_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, edi_kept = g_edi;
 	uint32_t eax_out = g_eax;
 	uint32_t esi_out = g_esi;
-	ZenReconShipAttachObject(g_edi, ARG32(0), ARG32(1), ARG32(2), &eax_out, &esi_out);
+	ZenReconShipMotionWaitStart(g_edi, ARG32(0), ARG32(1), ARG32(2), &eax_out, &esi_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_edi = edi_kept;
@@ -87785,10 +87393,10 @@ void ZenReconShipCreateAttachment_entry(void)
 	g_esp += 4u;
 }
 
-void ZenReconShip_StateEnter_entry(void)
+void ZenReconShipEnterFlight_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	ZenReconShip_StateEnter(g_eax, g_ecx, g_edx, ARG32(0));
+	ZenReconShipEnterFlight(g_eax, g_ecx, g_edx, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87796,10 +87404,10 @@ void ZenReconShip_StateEnter_entry(void)
 	g_esp += 4u;
 }
 
-void ZenReconShip_StateActivate_entry(void)
+void ZenReconShipEnterLanded_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ZenReconShip_StateActivate(g_ecx, g_esi, g_edi);
+	g_eax = ZenReconShipEnterLanded(g_ecx, g_esi, g_edi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87807,10 +87415,10 @@ void ZenReconShip_StateActivate_entry(void)
 	g_esp += 4u;
 }
 
-void ZenReconShip_StateDeactivate_entry(void)
+void ZenReconShipStartTakeoff_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ZenReconShip_StateDeactivate(g_eax, g_ecx, g_esi, g_edi, ARG32(0));
+	g_eax = ZenReconShipStartTakeoff(g_eax, g_ecx, g_esi, g_edi, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87873,10 +87481,10 @@ void ZenReconShipDestroy_entry(void)
 	g_esp += 4u;
 }
 
-void ZenReconShipTryAttachObject_entry(void)
+void ZenReconShipSteeringFinished_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ZenReconShipTryAttachObject(g_eax, g_ecx, g_esi, g_edi, ARG32(0), ARG32(1));
+	g_eax = ZenReconShipSteeringFinished(g_eax, g_ecx, g_esi, g_edi, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87895,10 +87503,10 @@ void ZenReconShip_Shutdown_entry(void)
 	g_esp += 4u;
 }
 
-void ZenReconShipFindNearestObject_entry(void)
+void ZenReconShipStartLanding_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	ZenReconShipFindNearestObject(g_eax, ARG32(0), ARG32(1), ARG32(2));
+	ZenReconShipStartLanding(g_eax, ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87945,10 +87553,10 @@ void FlareCreateSceneObjects_entry(void)
 	g_esp += 4u;
 }
 
-void FlareSceneObjectsChangeFlags_entry(void)
+void FlareDeactivate_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	FlareSceneObjectsChangeFlags(g_esi);
+	FlareDeactivate(g_esi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -87984,9 +87592,9 @@ void MissileSeekRange_entry(void)
 	g_esp += 4u;
 }
 
-void ObjectGetForwardObject_entry(void)
+void FlareGetSide_entry(void)
 {
-	g_eax = ObjectGetForwardObject(ARG32(0));
+	g_eax = FlareGetSide(ARG32(0));
 	g_esp += 4u;
 }
 
@@ -88001,10 +87609,10 @@ void FlareUpdate_entry(void)
 	g_esp += 4u;
 }
 
-void FlareShrinkUpdate_entry(void)
+void FlareBurnUpdate_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = FlareShrinkUpdate(ARG32(0), ARG32(1));
+	g_eax = FlareBurnUpdate(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -88012,10 +87620,10 @@ void FlareShrinkUpdate_entry(void)
 	g_esp += 4u;
 }
 
-void FlareFinish_entry(void)
+void FlareIgnite_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	FlareFinish(g_esi, g_edi);
+	FlareIgnite(g_esi, g_edi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -88023,10 +87631,10 @@ void FlareFinish_entry(void)
 	g_esp += 4u;
 }
 
-void FlareSpawnEffectWithRandomOffset_entry(void)
+void FlareLaunch_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	FlareSpawnEffectWithRandomOffset(g_eax, ARG32(0), ARG32(1));
+	FlareLaunch(g_eax, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -88034,10 +87642,10 @@ void FlareSpawnEffectWithRandomOffset_entry(void)
 	g_esp += 4u;
 }
 
-void FlareCreateEffectAndDestroy_entry(void)
+void FlareExplode_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	FlareCreateEffectAndDestroy(g_eax, ARG32(1));
+	FlareExplode(g_eax, ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -88079,10 +87687,10 @@ void PodScoutSpaceUpdateScoutBeacon_entry(void)
 	g_esp += 4u;
 }
 
-void PodScoutSpaceCreateJetNodes_entry(void)
+void PodScoutSpaceInit_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	PodScoutSpaceCreateJetNodes(g_eax, g_ecx, g_esi, g_edi);
+	PodScoutSpaceInit(g_eax, g_ecx, g_esi, g_edi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -88090,10 +87698,10 @@ void PodScoutSpaceCreateJetNodes_entry(void)
 	g_esp += 4u;
 }
 
-void PodScoutSpaceDestroyNodes_entry(void)
+void PodScoutSpaceDestroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	PodScoutSpaceDestroyNodes(g_ebx, ARG32(0));
+	PodScoutSpaceDestroy(g_ebx, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -88252,9 +87860,9 @@ void PodHeavyArtillerySpaceDeactivate_entry(void)
 	g_esp += 4u;
 }
 
-void PodHeavyArtillerySpaceDeactivateOnFlag_entry(void)
+void PodHeavyArtillerySpaceStopAiming_entry(void)
 {
-	g_eax = PodHeavyArtillerySpaceDeactivateOnFlag(g_eax);
+	g_eax = PodHeavyArtillerySpaceStopAiming(g_eax);
 	g_esp += 4u;
 }
 
@@ -88308,10 +87916,10 @@ void PodHeavyArtillerySpace_Register_entry(void)
 	g_esp += 4u;
 }
 
-void PodLightArtillerySpaceEnableEffects_entry(void)
+void PodLightArtillerySpaceActivate_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	PodLightArtillerySpaceEnableEffects(g_esi);
+	PodLightArtillerySpaceActivate(g_esi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -88319,15 +87927,15 @@ void PodLightArtillerySpaceEnableEffects_entry(void)
 	g_esp += 4u;
 }
 
-void PodLightArtillerySpaceDisableEffects_entry(void)
+void PodLightArtillerySpaceDeactivate_entry(void)
 {
-	PodLightArtillerySpaceDisableEffects(g_esi);
+	PodLightArtillerySpaceDeactivate(g_esi);
 	g_esp += 4u;
 }
 
-void PodLightArtillerySpaceDisableIfFlagged_entry(void)
+void PodLightArtillerySpaceStopAiming_entry(void)
 {
-	PodLightArtillerySpaceDisableIfFlagged(g_eax);
+	PodLightArtillerySpaceStopAiming(g_eax);
 	g_esp += 4u;
 }
 
@@ -88353,10 +87961,10 @@ void PodLightArtillerySpaceCloneObject_entry(void)
 	g_esp += 4u;
 }
 
-void PodWeaponHandlesDestroy_entry(void)
+void SpacePodDestroyed_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = PodWeaponHandlesDestroy(g_ebx, ARG32(0));
+	g_eax = SpacePodDestroyed(g_ebx, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -88404,10 +88012,10 @@ void ZenCruiserMissileTurretWeaponDeactivate_entry(void)
 	g_esp += 4u;
 }
 
-void ZenCruiserMissileTurretAimAtHandle_entry(void)
+void ZenCruiserMissileTurretAim_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ZenCruiserMissileTurretAimAtHandle(ARG32(0));
+	g_eax = ZenCruiserMissileTurretAim(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -88577,16 +88185,16 @@ void ZenWarriorNoArmourDetachWeapon_entry(void)
 	g_esp += 4u;
 }
 
-void ZenWarriorNoArmourDetachWeaponIfFlagged_entry(void)
+void ZenWarriorNoArmourStopAiming_entry(void)
 {
-	g_eax = ZenWarriorNoArmourDetachWeaponIfFlagged(g_eax);
+	g_eax = ZenWarriorNoArmourStopAiming(g_eax);
 	g_esp += 4u;
 }
 
-void ZenWarriorNoArmourSpawn_entry(void)
+void ZenWarriorNoArmourCreateModel_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	ZenWarriorNoArmourSpawn(g_esi);
+	ZenWarriorNoArmourCreateModel(g_esi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -88672,9 +88280,9 @@ void ZenWarriorHeavyWeaponDeactivate_entry(void)
 	g_esp += 4u;
 }
 
-void ZenWarriorHeavyWeaponUpdate_entry(void)
+void ZenWarriorHeavyStopAiming_entry(void)
 {
-	ZenWarriorHeavyWeaponUpdate(g_eax);
+	ZenWarriorHeavyStopAiming(g_eax);
 	g_esp += 4u;
 }
 
@@ -88767,9 +88375,9 @@ void ZenWarriorLiteDeactivateWeapons_entry(void)
 	g_esp += 4u;
 }
 
-void ZenWarriorLiteClearWeaponsActiveFlag_entry(void)
+void ZenWarriorLiteStopAiming_entry(void)
 {
-	g_eax = ZenWarriorLiteClearWeaponsActiveFlag(g_eax);
+	g_eax = ZenWarriorLiteStopAiming(g_eax);
 	g_esp += 4u;
 }
 
@@ -88917,12 +88525,12 @@ void ZenScoutShip_Register_entry(void)
 	g_esp += 4u;
 }
 
-void ZenShuttleSetCountdown_entry(void)
+void ZenShuttleMotionWaitStart_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, edi_kept = g_edi;
 	uint32_t eax_out = g_eax;
 	uint32_t esi_out = g_esi;
-	ZenShuttleSetCountdown(g_edi, ARG32(0), ARG32(1), ARG32(2), &eax_out, &esi_out);
+	ZenShuttleMotionWaitStart(g_edi, ARG32(0), ARG32(1), ARG32(2), &eax_out, &esi_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_edi = edi_kept;
@@ -88942,10 +88550,10 @@ void ZenShuttleSetCallbacks_entry(void)
 	g_esp += 4u;
 }
 
-void ZenShuttleClearCallbacks_entry(void)
+void ZenShuttleEnterLanded_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ZenShuttleClearCallbacks(g_esi, g_edi, ARG32(0));
+	g_eax = ZenShuttleEnterLanded(g_esi, g_edi, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -88953,10 +88561,10 @@ void ZenShuttleClearCallbacks_entry(void)
 	g_esp += 4u;
 }
 
-void ZenShuttleEnterMode_entry(void)
+void ZenShuttleStartTakeoff_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ZenShuttleEnterMode(g_eax, g_ecx, g_esi, g_edi, ARG32(0));
+	g_eax = ZenShuttleStartTakeoff(g_eax, g_ecx, g_esi, g_edi, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -88964,10 +88572,10 @@ void ZenShuttleEnterMode_entry(void)
 	g_esp += 4u;
 }
 
-void ZenShuttleCountdownUpdate_entry(void)
+void ZenShuttleMotionWaitUpdateToLanded_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ZenShuttleCountdownUpdate(g_ebx, ARG32(0), ARG32(1));
+	g_eax = ZenShuttleMotionWaitUpdateToLanded(g_ebx, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -88975,10 +88583,10 @@ void ZenShuttleCountdownUpdate_entry(void)
 	g_esp += 4u;
 }
 
-void ZenShuttleUpdate_entry(void)
+void ZenShuttleMotionWaitUpdateToFlight_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ZenShuttleUpdate(g_ebx, ARG32(0), ARG32(1));
+	g_eax = ZenShuttleMotionWaitUpdateToFlight(g_ebx, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -89008,10 +88616,10 @@ void ZenShuttleCloneObject_entry(void)
 	g_esp += 4u;
 }
 
-void ZenShuttleCheckStateFlags_entry(void)
+void ZenShuttleSteeringFinished_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ZenShuttleCheckStateFlags(g_eax, g_ecx, g_esi, g_edi, ARG32(0), ARG32(1));
+	g_eax = ZenShuttleSteeringFinished(g_eax, g_ecx, g_esi, g_edi, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -89041,10 +88649,10 @@ void ZenShuttle_Shutdown_entry(void)
 	g_esp += 4u;
 }
 
-void ZenShuttleSelectNearestObject_entry(void)
+void ZenShuttleStartLanding_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ZenShuttleSelectNearestObject(g_eax, ARG32(0), ARG32(1), ARG32(2));
+	g_eax = ZenShuttleStartLanding(g_eax, ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -89069,22 +88677,22 @@ void ZenShuttle_Register_entry(void)
 	g_esp += 4u;
 }
 
-void TurretEnable_entry(void)
+void TurretStartAiming_entry(void)
 {
-	g_eax = TurretEnable(g_esi);
+	g_eax = TurretStartAiming(g_esi);
 	g_esp += 4u;
 }
 
-void TurretDisable_entry(void)
+void TurretStopAiming_entry(void)
 {
-	g_eax = TurretDisable(g_esi);
+	g_eax = TurretStopAiming(g_esi);
 	g_esp += 4u;
 }
 
-void TurretUpdate_entry(void)
+void TurretAim_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = TurretUpdate(ARG32(0));
+	g_eax = TurretAim(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -89092,10 +88700,10 @@ void TurretUpdate_entry(void)
 	g_esp += 4u;
 }
 
-void TurretClearStateBelowThreshold_entry(void)
+void TurretReloadUpdate_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = TurretClearStateBelowThreshold(g_ebx, ARG32(0), ARG32(1), ARG32(2));
+	g_eax = TurretReloadUpdate(g_ebx, ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -89228,10 +88836,10 @@ void SeaSergeantMotionWaitStart_entry(void)
 	g_esp += 4u;
 }
 
-void SeaSergeantUpdateSceneObject_entry(void)
+void SeaSergeantUpdate_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SeaSergeantUpdateSceneObject(g_ebx, ARG32(0), ARG32(1));
+	g_eax = SeaSergeantUpdate(g_ebx, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -89250,10 +88858,10 @@ void SeaSergeantInit_entry(void)
 	g_esp += 4u;
 }
 
-void SeaSergeantResetState_entry(void)
+void SeaSergeantEnterLanded_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SeaSergeantResetState(g_esi, g_edi, ARG32(0));
+	g_eax = SeaSergeantEnterLanded(g_esi, g_edi, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -89261,10 +88869,10 @@ void SeaSergeantResetState_entry(void)
 	g_esp += 4u;
 }
 
-void SeaSergeantEnterMode_entry(void)
+void SeaSergeantStartDeparture_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SeaSergeantEnterMode(g_eax, g_ecx, g_esi, g_edi, ARG32(0));
+	g_eax = SeaSergeantStartDeparture(g_eax, g_ecx, g_esi, g_edi, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -89272,10 +88880,10 @@ void SeaSergeantEnterMode_entry(void)
 	g_esp += 4u;
 }
 
-void SeaSergeantMotionWaitUpdateToReset_entry(void)
+void SeaSergeantMotionWaitUpdateToLanded_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SeaSergeantMotionWaitUpdateToReset(g_ebx, ARG32(0), ARG32(1));
+	g_eax = SeaSergeantMotionWaitUpdateToLanded(g_ebx, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -89327,10 +88935,10 @@ void SeaSergeantDestroy_entry(void)
 	g_esp += 4u;
 }
 
-void SeaSergeantSetStateFlags_entry(void)
+void SeaSergeantSteeringFinished_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SeaSergeantSetStateFlags(g_eax, g_ecx, g_esi, g_edi, ARG32(0), ARG32(1));
+	g_eax = SeaSergeantSteeringFinished(g_eax, g_ecx, g_esi, g_edi, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -89360,10 +88968,10 @@ void SeaSergeant_Shutdown_entry(void)
 	g_esp += 4u;
 }
 
-void SeaSergeantFindNearestGameObject_entry(void)
+void SeaSergeantStartLanding_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	SeaSergeantFindNearestGameObject(g_eax, ARG32(0), ARG32(1), ARG32(2));
+	SeaSergeantStartLanding(g_eax, ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -89405,9 +89013,9 @@ void PodStandardWarriorSpaceDisableParts_entry(void)
 	g_esp += 4u;
 }
 
-void PodStandardWarriorSpaceClearActiveFlagAndDisableParts_entry(void)
+void PodStandardWarriorSpaceStopAiming_entry(void)
 {
-	g_eax = PodStandardWarriorSpaceClearActiveFlagAndDisableParts(g_eax);
+	g_eax = PodStandardWarriorSpaceStopAiming(g_eax);
 	g_esp += 4u;
 }
 
@@ -89484,9 +89092,9 @@ void ZenWarriorScavengerAttackMotionsDisable_entry(void)
 	g_esp += 4u;
 }
 
-void ZenWarriorScavengerAttackMotionsStopOnFlag_entry(void)
+void ZenWarriorScavengerStopAiming_entry(void)
 {
-	ZenWarriorScavengerAttackMotionsStopOnFlag(g_eax);
+	ZenWarriorScavengerStopAiming(g_eax);
 	g_esp += 4u;
 }
 
@@ -89579,9 +89187,9 @@ void PodLightArtilleryDeactivate_entry(void)
 	g_esp += 4u;
 }
 
-void MotionListStopMotionOnFlag_entry(void)
+void PodLightArtilleryStopAiming_entry(void)
 {
-	g_eax = MotionListStopMotionOnFlag(g_eax);
+	g_eax = PodLightArtilleryStopAiming(g_eax);
 	g_esp += 4u;
 }
 
@@ -89807,9 +89415,9 @@ void PodStandardWarriorDisableParts_entry(void)
 	g_esp += 4u;
 }
 
-void PodStandardWarriorDisableMotions_entry(void)
+void PodStandardWarriorStopAiming_entry(void)
 {
-	g_eax = PodStandardWarriorDisableMotions(g_eax);
+	g_eax = PodStandardWarriorStopAiming(g_eax);
 	g_esp += 4u;
 }
 
@@ -90014,12 +89622,12 @@ void EntitySetOriginFromPathPoint_entry(void)
 	g_esp += 4u;
 }
 
-void EntityApplyControlInput_entry(void)
+void AIOnSteeringFinished_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, esi_kept = g_esi, edi_kept = g_edi;
 	uint32_t eax_out = g_eax;
 	uint32_t ebp_out = g_ebp;
-	EntityApplyControlInput(ARG32(1), ARG32(2), &eax_out, &ebp_out);
+	AIOnSteeringFinished(ARG32(1), ARG32(2), &eax_out, &ebp_out);
 	g_ebx = ebx_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
@@ -90056,9 +89664,9 @@ void EntityListHasEntries_entry(void)
 	g_esp += 4u;
 }
 
-void EntityNotifyDamage_entry(void)
+void AIGroupsForgetMember_entry(void)
 {
-	EntityNotifyDamage(ARG32(0));
+	AIGroupsForgetMember(ARG32(0));
 	g_esp += 4u;
 }
 
@@ -90074,9 +89682,9 @@ void EntityAverageChildHealth_entry(void)
 	g_esp += 4u;
 }
 
-void EntityRemoveFromAllChildLists_entry(void)
+void SpawnGroupForgetMember_entry(void)
 {
-	EntityRemoveFromAllChildLists(ARG32(0));
+	SpawnGroupForgetMember(ARG32(0));
 	g_esp += 4u;
 }
 
@@ -90086,16 +89694,16 @@ void EntityFindNearestObject_entry(void)
 	g_esp += 4u;
 }
 
-void EntityAccumulateDamageOfType_entry(void)
+void OnWeaponHitTriggerCountHit_entry(void)
 {
-	EntityAccumulateDamageOfType(ARG32(0), ARG32(1));
+	OnWeaponHitTriggerCountHit(ARG32(0), ARG32(1));
 	g_esp += 4u;
 }
 
-void EntityRollRandomChance_entry(void)
+void AIRollMissileChance_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = EntityRollRandomChance(ARG32(0));
+	g_eax = AIRollMissileChance(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -90114,10 +89722,10 @@ void EntityEventDispatch_entry(void)
 	g_esp += 4u;
 }
 
-void EntityAttachAIForAIDataState_entry(void)
+void AIObjectChangeState_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = EntityAttachAIForAIDataState(g_eax, ARG32(0), ARG32(1));
+	g_eax = AIObjectChangeState(g_eax, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -90193,15 +89801,15 @@ void EntityRouteCopy_entry(void)
 	g_esp += 4u;
 }
 
-void EntityListFindNearestOutsideMinAxisDistance_entry(void)
+void PathNodeFindNearestBeyond_entry(void)
 {
-	g_eax = EntityListFindNearestOutsideMinAxisDistance(ARG32(0), ARG32(1));
+	g_eax = PathNodeFindNearestBeyond(ARG32(0), ARG32(1));
 	g_esp += 4u;
 }
 
-void EntityListFindNearestByMaxAxisDistance_entry(void)
+void PathNodeFindNearest_entry(void)
 {
-	g_eax = EntityListFindNearestByMaxAxisDistance(ARG32(0));
+	g_eax = PathNodeFindNearest(ARG32(0));
 	g_esp += 4u;
 }
 
@@ -90211,10 +89819,10 @@ void EntityListContainsPair_entry(void)
 	g_esp += 4u;
 }
 
-void EntityAttachToVisiblePathNode_entry(void)
+void AIMoveToNodeInSight_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = EntityAttachToVisiblePathNode(ARG32(0), ARG32(1));
+	g_eax = AIMoveToNodeInSight(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -90247,10 +89855,10 @@ void EntityStepAlongPath_entry(void)
 	g_esp += 4u;
 }
 
-void EntityFollowPathToNearestEntity_entry(void)
+void EntityFollowPathNearTarget_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = EntityFollowPathToNearestEntity(g_ebp, ARG32(0), ARG32(1), ARG32(2));
+	g_eax = EntityFollowPathNearTarget(g_ebp, ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -90268,10 +89876,10 @@ void EntityUpdateMovement_entry(void)
 	g_esp += 4u;
 }
 
-void EntityApplyDamageWithCounter_entry(void)
+void AIAttackAssignedTarget_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	EntityApplyDamageWithCounter(ARG32(0), ARG32(1));
+	AIAttackAssignedTarget(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -90291,9 +89899,9 @@ void EntityComputePitchTurn_entry(void)
 	g_esp += 4u;
 }
 
-void EntityComputeAngleTurn_entry(void)
+void EntityComputeForwardDrive_entry(void)
 {
-	g_eax = EntityComputeAngleTurn(ARG32(0), ARG32(1), ARG32(2), ARG32(3));
+	g_eax = EntityComputeForwardDrive(ARG32(0), ARG32(1), ARG32(2), ARG32(3));
 	g_esp += 4u;
 }
 
@@ -90319,10 +89927,10 @@ void EntityLineOfSightCheck_entry(void)
 	g_esp += 4u;
 }
 
-void EntityAttachedObjectEnsure_entry(void)
+void LookAroundSteeringReplace_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = EntityAttachedObjectEnsure(ARG32(0), ARG32(1), ARG32(2));
+	g_eax = LookAroundSteeringReplace(ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -90336,9 +89944,9 @@ void EntityHandleGetCategory_entry(void)
 	g_esp += 4u;
 }
 
-void VelocityApplyAcceleration_entry(void)
+void EntityComputeFlyingAcceleration_entry(void)
 {
-	VelocityApplyAcceleration(g_edx, g_edi, ARG32(1), ARG32(2));
+	EntityComputeFlyingAcceleration(g_edx, g_edi, ARG32(1), ARG32(2));
 	g_esp += 4u;
 }
 
@@ -90389,9 +89997,9 @@ void EntityMoveFlying_entry(void)
 	g_esp += 4u;
 }
 
-void EntityApplyMoveInput_entry(void)
+void VeritechComputeFighterAcceleration_entry(void)
 {
-	EntityApplyMoveInput(g_eax, g_edi, ARG32(1), ARG32(2));
+	VeritechComputeFighterAcceleration(g_eax, g_edi, ARG32(1), ARG32(2));
 	g_esp += 4u;
 }
 
@@ -90440,9 +90048,9 @@ void EntityMoveVehicle_entry(void)
 	g_esp += 4u;
 }
 
-void EntityComputeAxisAcceleration_entry(void)
+void EntityComputeShipAcceleration_entry(void)
 {
-	EntityComputeAxisAcceleration(g_edx, g_edi, ARG32(1), ARG32(2));
+	EntityComputeShipAcceleration(g_edx, g_edi, ARG32(1), ARG32(2));
 	g_esp += 4u;
 }
 

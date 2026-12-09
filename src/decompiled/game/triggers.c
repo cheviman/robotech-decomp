@@ -1696,7 +1696,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t ecx, uint32_t proxim
 	if (eax == 0u)
 	{
 		esi = ebx;
-		GameObjectPairClassifyState(esi);
+		EntityToEntityProximityTriggerClassifyPair(esi);
 		EntityToEntityProximityTrigger_classified(ebx) = 1u;
 	}
 	eax = EntityToEntityProximityTrigger_pair_kind(ebx);
@@ -2176,7 +2176,7 @@ uint32_t OnAITargetTrigger_StateMachine(uint32_t entry, uint32_t object, uint32_
 		{
 			object_3 = saved_object;
 			data_2 = data;
-			AITargetTriggerUpdateTargets(object_3, data_2);
+			AITargetTriggerEvaluate(object_3, data_2);
 			eax = 1u;
 			return eax;
 		}
@@ -3294,7 +3294,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t esi, uint32_t data)
 					if (ecx != 6u)
 						return;
 					object_handle = eax;
-					eax = GameObjectIsAlive(object_handle);
+					eax = ItemIsAlive(object_handle);
 					if (eax != 0u)
 					{
 						eax = EntityHealthTrigger_watched(esi);
@@ -4425,11 +4425,11 @@ void OnTimeTrigger_Update(uint32_t data, uint32_t trigger)
 		if ((eax & 0x7C0000u) != 0x1C0000u)
 		{
 			object_handle = eax;
-			eax = GameObjectFindAncestor(object_handle);
+			eax = TriggerFindComponent(object_handle);
 			if (eax != GameObjectLastHandle)
 			{
 				object_handle = Trigger_owner(trigger);
-				eax = GameObjectFindAncestor(object_handle);
+				eax = TriggerFindComponent(object_handle);
 				handle = eax;
 				GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
 			}

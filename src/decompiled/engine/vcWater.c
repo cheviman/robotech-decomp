@@ -158,10 +158,8 @@ uint32_t vcWater_GetSize(uint32_t water, uint32_t what)
 	return eax;
 }
 
-/* Resolves the object from its handle with vcClassByType/vcObjectCacheData, classifies the box against
-   the object's planes with BoxClassifyAgainstPlanes and its corners with BoxGetCornersByDirection, and
-   appends a record holding the box's transform, normal (Vector3Dot) and distance to an array with
-   ArrayAppendSlot. */
+/* The vcWater's draw callback: culls the water against the view and queues WaterDraw for it with its
+   place and material. */
 uint32_t WaterQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 {
 	uint32_t zero = 0;
@@ -270,10 +268,8 @@ uint32_t WaterQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 	return eax;
 }
 
-/* Resolves the object handle through vcClassByType and the object cache, then releases the object held
-   at +0xBC, adds a reference to the given object with vcObjectAddRef, stores it there and calls
-   vcObjectMarkChanged. */
-void ObjectSetReferencedObject(uint32_t handle, uint32_t object_handle)
+/* Sets the material a water draws with (vcWater.material), moving the references. */
+void WaterSetMaterial(uint32_t handle, uint32_t object_handle)
 {
 	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	uint32_t saved_object_handle = 0;
@@ -309,9 +305,8 @@ void ObjectSetReferencedObject(uint32_t handle, uint32_t object_handle)
 	ignored = x86_call(vcObjectMarkChanged_entry, 0x00122372u, 1, handle);
 }
 
-/* Resolves the object handle through vcClassByType and the object cache, releases the object held at
-   +0xF8, adds a reference to the given object with vcObjectAddRef, stores it there and writes the given
-   value at +0x11C. */
+/* Gives a water its second_material and how that is blended over the first (second_material_on: 1 added,
+   2 multiplied, 3 multiplied and doubled, 0 not drawn). */
 void WaterSetSecondMaterial(uint32_t handle, uint32_t object_handle, uint32_t value)
 {
 	uint32_t eax = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
@@ -348,8 +343,8 @@ void WaterSetSecondMaterial(uint32_t handle, uint32_t object_handle, uint32_t va
 	MEM32(esi + 0x11Cu) = saved_value;
 }
 
-/* sets the water's half-extents and stored size parameters from arg1/arg2/arg3/arg4/arg5/arg6, then
-   calls WaterBuildMesh and SceneObjectInsertBoundsAndHitBounds. */
+/* Sets a water's width, depth, columns, rows, wave_height and vertex_alpha, gives it the flat box of
+   that size, builds its mesh (WaterBuildMesh) and puts it in the scene. */
 void WaterInit(uint32_t handle, uint32_t width, uint32_t depth, uint32_t columns, uint32_t rows, uint32_t height, uint32_t arg6)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, object = 0, position = 0, rotation = 0, water = 0;
@@ -408,11 +403,9 @@ void WaterInit(uint32_t handle, uint32_t width, uint32_t depth, uint32_t columns
 	SceneObjectInsertBoundsAndHitBounds(object, rotation, position, &ignored, &ignored_2);
 }
 
-/* Releases the scene object in the object's slot at 0x120 with vcObjectRelease, AddRefs arg1 with
-   vcObjectAddRef, stores it, calls vcSceneObjectChangeFlags, clears fields 0x100/0x104, sets flag 0x100
-   in 0xEC, calls EffectObjectSetElementCount with 0x1E and vcParticleSystemStartEmitting, then calls
-   vcObjectMarkChanged; probably attaches a new scene object. */
-void ObjectSetPrimarySceneObject(uint32_t handle, uint32_t object_handle, uint32_t *p_ebx, uint32_t *p_ebp)
+/* Gives a water the particle system of its ripples (vcWater.primary_scene_object): shown in the scene,
+   emitting nothing by itself, 30 particles at most, lying flat; 0 takes it away. */
+void WaterSetRippleParticles(uint32_t handle, uint32_t object_handle, uint32_t *p_ebx, uint32_t *p_ebp)
 {
 	uint32_t clear = 0, count = 0, eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0;
 	uint32_t saved_object_handle = 0;
@@ -480,17 +473,16 @@ void ObjectSetPrimarySceneObject(uint32_t handle, uint32_t object_handle, uint32
 	MEM32(eax + 0xECu) = ecx;
 	count = 0x1Eu;
 	handle = MEM32(esi + 0x120u);
-	EffectObjectSetElementCount(edx, handle, count);
+	vcParticleSystemSetCount(edx, handle, count);
 	handle = MEM32(esi + 0x120u);
 	vcParticleSystemStartEmitting(handle, &ignored_3, p_ebx, p_ebp);
 	handle = edi;
 	ignored = x86_call(vcObjectMarkChanged_entry, 0x00122627u, 1, handle);
 }
 
-/* Resolves the object and, when its slot at 0x120 holds a scene object, writes the y component from
-   FLOAT_AT(edx+0xF0)+FLOAT_AT(edx+0x28) into arg1+4 and calls ObjectSpawnParticleSystem with that scene
-   object, arg1, arg2 and MEM32(eax+0x108) to output a world position. */
-uint32_t ObjectGetPrimarySceneObjectPosition(uint32_t handle, uint32_t position, uint32_t particle_velocity)
+/* Makes a ripple on a water: puts the point's height just over the water's highest wave and emits one
+   particle of its ripple system there (vcParticleSystemEmitParticle). */
+uint32_t WaterEmitRipple(uint32_t handle, uint32_t position, uint32_t particle_velocity)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, position_2 = 0, size = 0, velocity = 0;
 
@@ -529,7 +521,7 @@ uint32_t ObjectGetPrimarySceneObjectPosition(uint32_t handle, uint32_t position,
 		velocity = particle_velocity;
 		position_2 = ecx;
 		handle = MEM32(edx + 0x120u);
-		eax = ObjectSpawnParticleSystem(handle, position_2, velocity, size);
+		eax = vcParticleSystemEmitParticle(handle, position_2, velocity, size);
 		return eax;
 	}
 	if ((ecx & ~0xFFFFFFu) != 0u)
@@ -541,7 +533,7 @@ uint32_t ObjectGetPrimarySceneObjectPosition(uint32_t handle, uint32_t position,
 		velocity = particle_velocity;
 		position_2 = ecx;
 		handle = MEM32(edx + 0x120u);
-		eax = ObjectSpawnParticleSystem(handle, position_2, velocity, size);
+		eax = vcParticleSystemEmitParticle(handle, position_2, velocity, size);
 		return eax;
 	}
 	vcObjectCacheHandle = ecx;
@@ -553,14 +545,12 @@ uint32_t ObjectGetPrimarySceneObjectPosition(uint32_t handle, uint32_t position,
 	velocity = particle_velocity;
 	position_2 = ecx;
 	handle = MEM32(edx + 0x120u);
-	eax = ObjectSpawnParticleSystem(handle, position_2, velocity, size);
+	eax = vcParticleSystemEmitParticle(handle, position_2, velocity, size);
 	return eax;
 }
 
-/* Same as ObjectSetPrimarySceneObject but for the object's slot at offset 0x124: releases the old scene
-   object with vcObjectRelease, AddRefs arg1 with vcObjectAddRef, calls vcSceneObjectChangeFlags, clears
-   fields 0x100/0x104, calls EffectObjectSetElementCount with 0x1E and vcParticleSystemStartEmitting,
-   then vcObjectMarkChanged. */
+/* Gives a water the particle system of its splashes (vcWater.secondary_scene_object): shown in the
+   scene, emitting nothing by itself, 30 particles at most; 0 takes it away. */
 void ObjectSetSecondarySceneObject(uint32_t handle, uint32_t object_handle, uint32_t *p_ebx, uint32_t *p_ebp)
 {
 	uint32_t clear = 0, count = 0, eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0;
@@ -627,17 +617,16 @@ void ObjectSetSecondarySceneObject(uint32_t handle, uint32_t object_handle, uint
 	MEM32(eax + 0x100u) = 0u;
 	count = 0x1Eu;
 	handle = MEM32(esi + 0x124u);
-	EffectObjectSetElementCount(edx, handle, count);
+	vcParticleSystemSetCount(edx, handle, count);
 	handle = MEM32(esi + 0x124u);
 	vcParticleSystemStartEmitting(handle, &ignored_3, p_ebx, p_ebp);
 	handle = edi;
 	ignored = x86_call(vcObjectMarkChanged_entry, 0x00122825u, 1, handle);
 }
 
-/* Resolves the object and, when its slot at 0x124 holds a scene object, writes the y component from
-   FLOAT_AT(eax+0x10C)+FLOAT_AT(eax+0x108)+FLOAT_AT(edx+0xF0)+FLOAT_AT(edx+0x28) into arg1+4 and calls
-   ObjectSpawnParticleSystem with that scene object, arg1, arg2 and MEM32(eax+0x108). */
-uint32_t ObjectGetSecondarySceneObjectPosition(uint32_t handle, uint32_t position, uint32_t particle_velocity)
+/* Makes a splash on a water: puts the point's height at the water's highest wave plus the particle's
+   size and emits one particle of its splash system there (vcParticleSystemEmitParticle). */
+uint32_t WaterEmitSplash(uint32_t handle, uint32_t position, uint32_t particle_velocity)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, position_2 = 0, size = 0, velocity = 0;
 
@@ -676,7 +665,7 @@ uint32_t ObjectGetSecondarySceneObjectPosition(uint32_t handle, uint32_t positio
 		velocity = particle_velocity;
 		position_2 = ecx;
 		handle = MEM32(edx + 0x124u);
-		eax = ObjectSpawnParticleSystem(handle, position_2, velocity, size);
+		eax = vcParticleSystemEmitParticle(handle, position_2, velocity, size);
 		return eax;
 	}
 	if ((ecx & ~0xFFFFFFu) != 0u)
@@ -688,7 +677,7 @@ uint32_t ObjectGetSecondarySceneObjectPosition(uint32_t handle, uint32_t positio
 		velocity = particle_velocity;
 		position_2 = ecx;
 		handle = MEM32(edx + 0x124u);
-		eax = ObjectSpawnParticleSystem(handle, position_2, velocity, size);
+		eax = vcParticleSystemEmitParticle(handle, position_2, velocity, size);
 		return eax;
 	}
 	vcObjectCacheHandle = ecx;
@@ -700,15 +689,15 @@ uint32_t ObjectGetSecondarySceneObjectPosition(uint32_t handle, uint32_t positio
 	velocity = particle_velocity;
 	position_2 = ecx;
 	handle = MEM32(edx + 0x124u);
-	eax = ObjectSpawnParticleSystem(handle, position_2, velocity, size);
+	eax = vcParticleSystemEmitParticle(handle, position_2, velocity, size);
 	return eax;
 }
 
 /* The load callback of vcWater (version 2 or later, else 0): reads the object it refers to (+0xBC), the
    five words that size its surface (+0xE0 to +0xF0) and from version 3 one more (+0xF4, 0xAA before),
    and from version 4 a second object with a value (+0x11C); then gives them to the water
-   (ObjectSetReferencedObject and WaterSetSecondMaterial, WaterInit) and marks it as read from its file.
-   Hands back 1. */
+   (WaterSetMaterial and WaterSetSecondMaterial, WaterInit) and marks it as read from its file. Hands
+   back 1. */
 uint32_t vcWater_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t water)
 {
 	uint32_t arg6 = 0, columns = 0, depth = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, file_2 = 0, height = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle = 0, rows = 0, to = 0, value = 0, width = 0;
@@ -816,7 +805,7 @@ uint32_t vcWater_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t
 	edi = saved_handle;
 	object_handle = ebp;
 	handle = edi;
-	ObjectSetReferencedObject(handle, object_handle);
+	WaterSetMaterial(handle, object_handle);
 	value = vcWater_second_material_on(esi);
 	object_handle = ebx;
 	handle = edi;
@@ -845,9 +834,9 @@ uint32_t vcWater_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t
 	return eax;
 }
 
-/* The copy callback of vcWater: shares the other's object (ObjectSetReferencedObject), sets its surface
-   up from the other's six words (WaterInit), takes its object at +0x120 as its primary scene object and
-   copies the scene object. Hands back the new record. */
+/* The copy callback of vcWater: shares the other's object (WaterSetMaterial), sets its surface up from
+   the other's six words (WaterInit), takes its object at +0x120 as its primary scene object and copies
+   the scene object. Hands back the new record. */
 uint32_t vcWater_Copy(uint32_t ebp, uint32_t handle, uint32_t source)
 {
 	uint32_t arg6 = 0, columns = 0, depth = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, from = 0, height = 0, object_handle = 0, rows = 0, width = 0;
@@ -871,7 +860,7 @@ uint32_t vcWater_Copy(uint32_t ebp, uint32_t handle, uint32_t source)
 	MEM32(ebx + 0xBCu) = 0u;
 	object_handle = vcWater_material(esi);
 	handle = edi;
-	ObjectSetReferencedObject(handle, object_handle);
+	WaterSetMaterial(handle, object_handle);
 	arg6 = vcWater_vertex_alpha(esi);
 	height = vcWater_wave_height_BITS(esi);
 	rows = vcWater_rows(esi);
@@ -892,7 +881,7 @@ uint32_t vcWater_Copy(uint32_t ebp, uint32_t handle, uint32_t source)
 	}
 	object_handle = eax;
 	handle = edi;
-	ObjectSetPrimarySceneObject(handle, object_handle, &ebx, &ebp);
+	WaterSetRippleParticles(handle, object_handle, &ebx, &ebp);
 	from = esi;
 	handle = edi;
 	x86_call(vcSceneObjectCopy_entry, 0x00122B6Au, 2, handle, from);
@@ -943,10 +932,9 @@ uint32_t vcWater_Register(void)
 	return eax;
 }
 
-/* Builds a 4-float key from arg1 at the (MEM32(arg0+0xE0)+1)-scaled indices arg2/arg3, arg4/arg5,
-   arg6/arg7 and arg8/arg9, returns the 1-based position of a matching 16-byte entry in the table at
-   0x248DDC (count at 0x2491E8) or appends the key there and returns the new index. */
-void Float4KeyFindOrAdd(uint32_t grid, uint32_t positions, uint32_t left_column, uint32_t left_row, uint32_t right_column, uint32_t right_row, uint32_t below_column, uint32_t below_row, uint32_t above_column, uint32_t above_row, uint32_t *p_eax, uint32_t *p_edi)
+/* Hands back the number, from 1, of a vertex's slope shape (its four neighbours' heights) in
+   GridSlopeKeys, adding it when new. */
+void WaterSlopeKeyFindOrAdd(uint32_t grid, uint32_t positions, uint32_t left_column, uint32_t left_row, uint32_t right_column, uint32_t right_row, uint32_t below_column, uint32_t below_row, uint32_t above_column, uint32_t above_row, uint32_t *p_eax, uint32_t *p_edi)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0;
 	uint32_t stack = 0, stack_8 = 0, stack_C = 0;
@@ -987,8 +975,8 @@ void Float4KeyFindOrAdd(uint32_t grid, uint32_t positions, uint32_t left_column,
 	*p_eax = eax;
 }
 
-/* Fills the water grid's vertex position array (x, alternating ?1.0 y, z) and its UV array from the grid
-   size and scale fields at +0xE0/+0xE4/+0xE8/+0xEC. */
+/* Lays out the water's grid of vertices flat over its width and depth with their texture coordinates,
+   and gives every other inner vertex a height of 1 or -1 in turn: the ones the wave moves. */
 void WaterBuildGridVertices(uint32_t eax, uint32_t esi, uint32_t positions)
 {
 	uint32_t zero = 0;
@@ -1076,8 +1064,7 @@ void WaterBuildGridVertices(uint32_t eax, uint32_t esi, uint32_t positions)
 	} while (ebp < (uint32_t)vcWater_rows(esi));
 }
 
-/* Releases the water's vertex buffer held at +0x128 by passing it to D3DResourceReleaseIfSet, called
-   from vcWater_Destroy. */
+/* Releases the water's vertex_buffer (vcWater_Destroy). */
 void WaterReleaseVertexBuffer(uint32_t edx, uint32_t water)
 {
 	uint32_t ignored = 0, resource = 0;
@@ -1086,10 +1073,9 @@ void WaterReleaseVertexBuffer(uint32_t edx, uint32_t water)
 	D3DResourceReleaseIfSet(resource, &ignored, &edx);
 }
 
-/* Fills the 16-byte-entry table at 0x248FE8 with coordinates computed from the float table at 0x248DD8
-   and its two arguments (second coordinate fixed at 24.0), calling Vector3Normalize for each entry, up
-   to the count at 0x2491E8. */
-void TexturedGridBuildPositions(uint32_t arg0, uint32_t amplitude, uint32_t *p_esi, uint32_t *p_edi)
+/* Works out this frame's normal of each slope shape of the water's grid from its neighbours' heights
+   times the wave's amplitude (GridSlopeNormals, after the flat one). */
+void WaterComputeSlopeNormals(uint32_t arg0, uint32_t amplitude, uint32_t *p_esi, uint32_t *p_edi)
 {
 	uint32_t edi = *p_edi;
 	uint32_t eax = 0, edi_2 = 0, esi = 0, vector = 0;
@@ -1143,9 +1129,8 @@ void TexturedGridBuildPositions(uint32_t arg0, uint32_t amplitude, uint32_t *p_e
 	*p_edi = edi_2;
 }
 
-/* Builds the water mesh: allocates the position/UV arrays, calls WaterBuildGridVertices to fill them,
-   computes indices with Float4KeyFindOrAdd, creates the vertex buffer with VertexBufferCreate (stride
-   0x20, FVF 0x112), locks it with D3DVertexBuffer_Lock2 and stores it at +0x128. */
+/* Builds the water's vertex_buffer, a strip for each row of the grid (WaterBuildGridVertices), each
+   vertex told which slope shape it has (WaterSlopeKeyFindOrAdd) so that the draw can give it its normal. */
 void WaterBuildMesh(uint32_t water)
 {
 	uint32_t above_column = 0, above_row = 0, below_column = 0, below_row = 0, color_a = 0, color_b = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, grid = 0, ignored = 0, ignored_2 = 0, left_column = 0, left_row = 0, lock_flags = 0, positions = 0, positions_2 = 0, ptr = 0, right_column = 0, right_row = 0, size = 0, size_2 = 0, stride = 0, vertex_buffer = 0, vertex_count = 0;
@@ -1223,7 +1208,7 @@ void WaterBuildMesh(uint32_t water)
 						left_column = eax;
 						positions = MEM32(g_esp);
 						grid = ebp;
-						Float4KeyFindOrAdd(grid, positions, left_column, left_row, right_column, right_row, below_column, below_row, above_column, above_row, &eax, &edi);
+						WaterSlopeKeyFindOrAdd(grid, positions, left_column, left_row, right_column, right_row, below_column, below_row, above_column, above_row, &eax, &edi);
 						MEM32(ebx) = eax;
 					}
 					eax = vcWater_columns(ebp);
@@ -1331,9 +1316,9 @@ void WaterBuildMesh(uint32_t water)
 	g_esp = g_esp + 0x68u;
 }
 
-/* Sets the vertex shader constants (grid scale, color from the object's 0xE8/0xEC/0xF0/0xF4 fields),
-   texture stage and render states, then draws the object's 0xE0-by-0xE4 grid of textured quads row by
-   row with D3DDevice_DrawVertices. */
+/* Draws a water: loads this frame's wave (a sine of the time with a 4 second period, wave_height high)
+   and its slope normals (WaterComputeSlopeNormals) into the vertex shader, binds its material and the
+   second_material over it when on, and draws a strip per row. */
 uint32_t WaterDraw(uint32_t camera, uint32_t item)
 {
 	uint32_t a = 0, amplitude = 0, arg0 = 0, arg1 = 0, arg2 = 0, b = 0, buffer = 0, camera_2 = 0, color_a = 0, color_b = 0, count = 0, cull_mode = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, out = 0, slot = 0, stage = 0, stride = 0, texture = 0;
@@ -1383,7 +1368,7 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 	stack_9C = float_to_bits((float)x87_round(x87_sin(x87_round(x87_float(stack_9C) * 1.5707964f)) * FLOAT_AT(edi + 0xF0u)));
 	amplitude = stack_9C;
 	arg0 = edi;
-	TexturedGridBuildPositions(arg0, amplitude, &esi, &edi);
+	WaterComputeSlopeNormals(arg0, amplitude, &esi, &edi);
 	slot = 2u;
 	VertexShaderSelectSlot(ignored_2, slot);
 	ebx = saved_camera;
@@ -1779,10 +1764,10 @@ void WaterQueueDraw_entry(void)
 	g_esp += 4u;
 }
 
-void ObjectSetReferencedObject_entry(void)
+void WaterSetMaterial_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	ObjectSetReferencedObject(ARG32(0), ARG32(1));
+	WaterSetMaterial(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -1812,12 +1797,12 @@ void WaterInit_entry(void)
 	g_esp += 4u;
 }
 
-void ObjectSetPrimarySceneObject_entry(void)
+void WaterSetRippleParticles_entry(void)
 {
 	uint32_t esi_kept = g_esi, edi_kept = g_edi;
 	uint32_t ebx_out = g_ebx;
 	uint32_t ebp_out = g_ebp;
-	ObjectSetPrimarySceneObject(ARG32(0), ARG32(1), &ebx_out, &ebp_out);
+	WaterSetRippleParticles(ARG32(0), ARG32(1), &ebx_out, &ebp_out);
 	g_esi = esi_kept;
 	g_edi = edi_kept;
 	g_ebx = ebx_out;
@@ -1825,10 +1810,10 @@ void ObjectSetPrimarySceneObject_entry(void)
 	g_esp += 4u;
 }
 
-void ObjectGetPrimarySceneObjectPosition_entry(void)
+void WaterEmitRipple_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ObjectGetPrimarySceneObjectPosition(ARG32(0), ARG32(1), ARG32(2));
+	g_eax = WaterEmitRipple(ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -1849,10 +1834,10 @@ void ObjectSetSecondarySceneObject_entry(void)
 	g_esp += 4u;
 }
 
-void ObjectGetSecondarySceneObjectPosition_entry(void)
+void WaterEmitSplash_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ObjectGetSecondarySceneObjectPosition(ARG32(0), ARG32(1), ARG32(2));
+	g_eax = WaterEmitSplash(ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -1893,11 +1878,11 @@ void vcWater_Register_entry(void)
 	g_esp += 4u;
 }
 
-void Float4KeyFindOrAdd_entry(void)
+void WaterSlopeKeyFindOrAdd_entry(void)
 {
 	uint32_t eax_out = g_eax;
 	uint32_t edi_out = g_edi;
-	Float4KeyFindOrAdd(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5), ARG32(6), ARG32(7), ARG32(8), ARG32(9), &eax_out, &edi_out);
+	WaterSlopeKeyFindOrAdd(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5), ARG32(6), ARG32(7), ARG32(8), ARG32(9), &eax_out, &edi_out);
 	g_eax = eax_out;
 	g_edi = edi_out;
 	g_esp += 4u;
@@ -1920,11 +1905,11 @@ void WaterReleaseVertexBuffer_entry(void)
 	g_esp += 4u;
 }
 
-void TexturedGridBuildPositions_entry(void)
+void WaterComputeSlopeNormals_entry(void)
 {
 	uint32_t esi_out = g_esi;
 	uint32_t edi_out = g_edi;
-	TexturedGridBuildPositions(ARG32(0), ARG32(1), &esi_out, &edi_out);
+	WaterComputeSlopeNormals(ARG32(0), ARG32(1), &esi_out, &edi_out);
 	g_esi = esi_out;
 	g_edi = edi_out;
 	g_esp += 4u;

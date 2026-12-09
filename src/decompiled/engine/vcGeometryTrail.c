@@ -337,9 +337,8 @@ uint32_t vcGeometryTrailQueueDraw(uint32_t edx, uint32_t handle, uint32_t camera
 	return eax;
 }
 
-/* Sets the scene object's point count, freeing the old node array and allocating a crt_calloc array of
-   count+1 0x18-byte nodes linked through their +0x10/+0x14 fields, then stores the count and resets the
-   current node. */
+/* Gives a trail room for a number of points (point_count, at most 127), a ring of them in points; with
+   the number it already has it only empties them. */
 uint32_t vcGeometryTrailSetPointCount(uint32_t handle, uint32_t count)
 {
 	uint32_t count_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ptr = 0, size = 0;
@@ -468,9 +467,8 @@ uint32_t vcGeometryTrailSetPointCount(uint32_t handle, uint32_t count)
 	return eax;
 }
 
-/* Resets the scene object's point list to its count via vcGeometryTrailSetPointCount, stamps vcGameTime
-   into +0x114/+0x124, copies the object's position at +0x24 into the first node plus the value at +0xE4,
-   and releases the object through vcObjectReleaseLater. */
+/* Starts a trail anew: empties it, lays its first point where the trail is, counts from now and puts it
+   in the update queue. A trail effect's start and a heavy shot call it. */
 void SceneObjectResetPointList(uint32_t handle)
 {
 	uint32_t check = 0, count = 0, eax = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0;
@@ -537,8 +535,7 @@ void SceneObjectResetPointList(uint32_t handle)
 	ignored_2 = g_edx;
 }
 
-/* Replaces the scene object's referenced object at +0xBC, calling vcObjectAddRef on the new object and
-   vcObjectRelease on the old one. */
+/* Sets the material a trail draws with (vcGeometryTrail.material), moving the references. */
 uint32_t vcGeometryTrailSetMaterial(uint32_t ecx, uint32_t handle, uint32_t object_handle)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0;

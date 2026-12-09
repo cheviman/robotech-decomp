@@ -847,7 +847,7 @@ void ObjectSwapStructureClone(uint32_t data, uint32_t source_handle, uint32_t me
 
 /* Finds a scene object by the name at offset 0xD0 with NamedObjectPoolFindIdle, stores its handle at
    offset 0x158, and when found marks it with vcSceneObjectChangeFlags and links it through
-   SceneObjectSetTransform, vcParticleSystemStartEmitting and EffectObjectSetElementCount. */
+   SceneObjectSetTransform, vcParticleSystemStartEmitting and vcParticleSystemSetCount. */
 void SceneObjectAttachByName(uint32_t esi, uint32_t edi, uint32_t entry)
 {
 	uint32_t clear = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, position = 0, set = 0;
@@ -881,7 +881,7 @@ void SceneObjectAttachByName(uint32_t esi, uint32_t edi, uint32_t entry)
 		edx = MEM32(ebx + 0x178u);
 		count = edx;
 		handle = esi_2;
-		EffectObjectSetElementCount(edx, handle, count);
+		vcParticleSystemSetCount(edx, handle, count);
 		MEM32(ebp + 0x18u) = MEM32(edi + 0x150u);
 		return;
 	}
@@ -904,7 +904,7 @@ void SceneObjectAttachByName(uint32_t esi, uint32_t edi, uint32_t entry)
 		edx = MEM32(ebx + 0x178u);
 		count = edx;
 		handle = esi_2;
-		EffectObjectSetElementCount(edx, handle, count);
+		vcParticleSystemSetCount(edx, handle, count);
 		MEM32(ebp + 0x18u) = MEM32(edi + 0x150u);
 		return;
 	}
@@ -928,7 +928,7 @@ void SceneObjectAttachByName(uint32_t esi, uint32_t edi, uint32_t entry)
 	edx = MEM32(ebx + 0x178u);
 	count = edx;
 	handle = esi_2;
-	EffectObjectSetElementCount(edx, handle, count);
+	vcParticleSystemSetCount(edx, handle, count);
 	MEM32(ebp + 0x18u) = MEM32(edi + 0x150u);
 }
 
@@ -1001,7 +1001,7 @@ void ObjectSwapStructureSwap(uint32_t structure, uint32_t edi, uint32_t entry)
 		vcParticleSystemStartEmitting(handle, &edx, &ebx, &ebp);
 		count = MEM32(ebx + 0x178u);
 		handle = edi_2;
-		EffectObjectSetElementCount(edx, handle, count);
+		vcParticleSystemSetCount(edx, handle, count);
 		MEM32(ebp + 0x18u) = MEM32(structure + 0x154u);
 		return;
 	}
@@ -1022,7 +1022,7 @@ void ObjectSwapStructureSwap(uint32_t structure, uint32_t edi, uint32_t entry)
 		vcParticleSystemStartEmitting(handle, &edx, &ebx, &ebp);
 		count = MEM32(ebx + 0x178u);
 		handle = edi_2;
-		EffectObjectSetElementCount(edx, handle, count);
+		vcParticleSystemSetCount(edx, handle, count);
 		MEM32(ebp + 0x18u) = MEM32(structure + 0x154u);
 		return;
 	}
@@ -1045,7 +1045,7 @@ void ObjectSwapStructureSwap(uint32_t structure, uint32_t edi, uint32_t entry)
 	vcParticleSystemStartEmitting(handle, &edx, &ebx, &ebp);
 	count = MEM32(ebx + 0x178u);
 	handle = edi_2;
-	EffectObjectSetElementCount(edx, handle, count);
+	vcParticleSystemSetCount(edx, handle, count);
 	MEM32(ebp + 0x18u) = MEM32(structure + 0x154u);
 }
 
@@ -1608,7 +1608,7 @@ uint32_t BuildingTypeTableFree(uint32_t edx)
 
 /* Stores the last word of a building's file (Building_Load: 1 for the files before version 6) at the
    building's +0x48C and in the +0x244 of the object it carries (+0x40); +0x244 is what EntityInitialize
-   copies from EntityStart.+0x50 and GameObjectDrawMarkers reads, which draws no marker on an object that
+   copies from EntityStart.+0x50 and RadarElementDrawBlips reads, which draws no marker on an object that
    has it set. */
 void BuildingSetMarkerHidden(uint32_t building_handle, uint32_t hidden)
 {
@@ -2718,7 +2718,7 @@ void BuildingStateMachineInitialize(uint32_t ebp, uint32_t entry, uint32_t build
 		box_min = stack_D0;
 		box_max = stack_CC;
 		count = stack_C8;
-		GameObjectCreateRandomInBox(box_min, box_max, count);
+		BuildingCreateBlasts(box_min, box_max, count);
 	}
 	else
 	{
@@ -2732,7 +2732,7 @@ void BuildingStateMachineInitialize(uint32_t ebp, uint32_t entry, uint32_t build
 			box_min = stack_D0;
 			box_max = stack_CC;
 			count = stack_C8;
-			GameObjectCreateRandomInBox(box_min, box_max, count);
+			BuildingCreateBlasts(box_min, box_max, count);
 		}
 		else if (eax == 1u)
 		{
@@ -2742,7 +2742,7 @@ void BuildingStateMachineInitialize(uint32_t ebp, uint32_t entry, uint32_t build
 			box_min = stack_D0;
 			box_max = stack_CC;
 			count = stack_C8;
-			GameObjectCreateRandomInBox(box_min, box_max, count);
+			BuildingCreateBlasts(box_min, box_max, count);
 		}
 	}
 	MEM32(g_esp + 0x30u) = g_esp + 0xCu;
@@ -2860,10 +2860,10 @@ void BuildingStateMachineInitialize(uint32_t ebp, uint32_t entry, uint32_t build
 }
 
 /* Walks a building's model sub-object nodes (byte counter at +0x58 compared against the node count at
-   model+0x40), and for each spawns debris with GameObjectCreateRandomInBox (3, 6 or 9 pieces from the
-   count at +0x493, with the spawned object's +0x18 set to 0xFA) around the node's transform position,
-   then marks the building dead by setting MEM16(edi+0xEu)=1 and bit 1 of MEM32(edi+0x10u) when every
-   node has been used. */
+   model+0x40), and for each spawns debris with BuildingCreateBlasts (3, 6 or 9 pieces from the count at
+   +0x493, with the spawned object's +0x18 set to 0xFA) around the node's transform position, then marks
+   the building dead by setting MEM16(edi+0xEu)=1 and bit 1 of MEM32(edi+0x10u) when every node has been
+   used. */
 void Building_SpawnModelNodeObjects(uint32_t entry, uint32_t building)
 {
 	uint32_t box_max = 0, box_min = 0, count = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0;
@@ -2945,7 +2945,7 @@ void Building_SpawnModelNodeObjects(uint32_t entry, uint32_t building)
 		box_min = stack_28;
 		box_max = stack_24;
 		count = stack_20;
-		GameObjectCreateRandomInBox(box_min, box_max, count);
+		BuildingCreateBlasts(box_min, box_max, count);
 		GameObjectEntry_timer(entry) = 0xFA;
 		g_esp = g_esp + 0xCu;
 		return;
@@ -2960,7 +2960,7 @@ void Building_SpawnModelNodeObjects(uint32_t entry, uint32_t building)
 		box_min = stack_28;
 		box_max = stack_24;
 		count = stack_20;
-		GameObjectCreateRandomInBox(box_min, box_max, count);
+		BuildingCreateBlasts(box_min, box_max, count);
 		GameObjectEntry_timer(entry) = 0xFA;
 		g_esp = g_esp + 0xCu;
 		return;
@@ -2977,7 +2977,7 @@ void Building_SpawnModelNodeObjects(uint32_t entry, uint32_t building)
 	box_min = stack_28;
 	box_max = stack_24;
 	count = stack_20;
-	GameObjectCreateRandomInBox(box_min, box_max, count);
+	BuildingCreateBlasts(box_min, box_max, count);
 	GameObjectEntry_timer(entry) = 0xFA;
 	g_esp = g_esp + 0xCu;
 }

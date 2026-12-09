@@ -10,8 +10,8 @@
  */
 #include "decompiled.h"
 
-/* Resolves two handles to objects with GameObjectFromHandle and passes them with the pair to
-   ObjectPairIsVisible, returning zero when either handle or object is null. */
+/* Whether an entity has a clear line of sight to the object of a handle (ObjectPairIsVisible): 1 for no
+   handle, 0 when the entity or the object is gone. */
 void ObjectPairIsVisibleByHandle(uint32_t handle_a, uint32_t object_a, uint32_t handle_b, uint32_t *p_eax, uint32_t *p_ebp)
 {
 	uint32_t ebx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, object_b = 0, remaining_ms = 0;
@@ -75,7 +75,7 @@ void TargetListRequestRebuild(void)
 	TargetListRebuildRequested = 1u;
 }
 
-/* Initializes the entity table at 0x2AEB60 with EntityAIPoolReset and calls DoNothing. */
+/* Empties the pool of EntityAIs. */
 uint32_t EntityAIPoolInitialize(void)
 {
 	uint32_t eax = 0, pool = 0;
@@ -97,8 +97,8 @@ uint32_t EntityAIFromIndex(uint32_t index)
 	return eax;
 }
 
-/* Resolves the object owning handle at +0x44 and the given handle to game objects and checks a flag pair
-   between them with ObjectPairIsVisible. */
+/* Whether the AI's entity sees the object of the handle within its attention_radius
+   (ObjectPairIsVisible). */
 void AICanSeeObject(uint32_t ai, uint32_t target_handle, uint32_t *p_eax, uint32_t *p_ebp)
 {
 	uint32_t eax = 0, ebx = 0, edi = 0, handle = 0, handle_b = 0, ignored = 0, ignored_2 = 0, object_a = 0, object_b = 0, remaining_ms = 0;
@@ -130,8 +130,8 @@ void AICanSeeObject(uint32_t ai, uint32_t target_handle, uint32_t *p_eax, uint32
 	ObjectPairIsVisible(object_a, handle_b, object_b, remaining_ms, p_eax, p_ebp);
 }
 
-/* Each frame: rebuilds the target list when asked and walks the 38 EntityAIs, releasing any whose entity
-   (the handle at +0x44) is gone and counting the entities whose side (+0x184) is -1. */
+/* Each frame: sets TimedEventsTime, rebuilds the target list when asked, frees the AIs whose entity is
+   gone and counts those on side -1 (AIEnemyTeamCount). */
 uint32_t EntityAIPoolUpdate(void)
 {
 	uint32_t ai_number = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pool = 0, slot = 0;
@@ -186,9 +186,7 @@ uint32_t EntityAIPoolUpdate(void)
 	return eax;
 }
 
-/* When the object's field at 0x288 is set, resolves the handle in its field at 0x44
-   (GameObjectLastObject when it is GameObjectLastHandle, otherwise GameObjectFromHandle) and calls the
-   handler at 0x288 with the object and the resolved object. */
+/* Calls an AI's reset_behaviour with its entity. */
 void AICallResetBehaviour(uint32_t ai)
 {
 	uint32_t arg0 = 0, arg1 = 0, eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -218,8 +216,7 @@ uint32_t AICallResetBehaviourReturn(uint32_t eax)
 	return eax;
 }
 
-/* When both objects are non-null and the first has a handler at 0x294, calls that handler with the first
-   object, the second object and event. */
+/* Hands an event to the AI of an entity, through its on_event. */
 uint32_t AIDeliverEvent(uint32_t eax, uint32_t ai, uint32_t entity, uint32_t event)
 {
 	uint32_t arg0 = 0, arg1 = 0, ecx = 0, edx = 0;
@@ -301,9 +298,8 @@ uint32_t AIRuleConditionsHold(uint32_t ai, uint32_t entity, uint32_t ai_rule)
 	return eax;
 }
 
-/* Queues for the AI ai's owner an event of kind 6 with the entity's position, the state state_number and
-   the rule's place rule_index, due delay_ms ms after the time at 0x1E5788 plus 100, 50 or 10 ms by the
-   AI's +0x50 (0, 1, 2): EntryPoolAllocInitializedEntry and TimedEventQueue. */
+/* Queues the AI's rule rule_index of state state_number as an event of kind 6, due delay_ms from now and
+   100, 50 or 10 ms more by detail (0, 1, 2). */
 uint32_t AIScheduleRule(uint32_t eax, uint32_t ai, uint32_t entity, uint32_t state_number, uint32_t rule_index, uint32_t delay_ms)
 {
 	uint32_t arg2 = 0, arg6 = 0, data = 0, due_time = 0, eax_2 = 0, ecx = 0, edi = 0, edx = 0, esi = 0, kind = 0, point = 0, pool_entry = 0, position = 0, row = 0, row_2 = 0, rule = 0, sender = 0, target = 0, value = 0;
@@ -323,7 +319,7 @@ uint32_t AIScheduleRule(uint32_t eax, uint32_t ai, uint32_t entity, uint32_t sta
 			return eax;
 		}
 		pool_entry = g_esp;
-		EntryPoolClearEntry(pool_entry);
+		EventDataClear(pool_entry);
 		ecx = MEM32(edi + 8u);
 		edx = MEM32(edi + 0xCu);
 		MEM32(g_esp + 0xCu) = MEM32(edi + 0x10u);
@@ -360,7 +356,7 @@ uint32_t AIScheduleRule(uint32_t eax, uint32_t ai, uint32_t entity, uint32_t sta
 				arg2 = 4u;
 				position = g_esp + 4u;
 				kind = 6u;
-				eax_2 = EntryPoolAllocInitializedEntry(kind, position, arg2, value, rule, point, arg6, row);
+				eax_2 = EventDataCreate(kind, position, arg2, value, rule, point, arg6, row);
 				ecx = MEM32(esi + 0x44u);
 				row_2 = MEM32(esi + 0x4Cu);
 				due_time = edi;
@@ -382,7 +378,7 @@ uint32_t AIScheduleRule(uint32_t eax, uint32_t ai, uint32_t entity, uint32_t sta
 		arg2 = 4u;
 		position = g_esp + 4u;
 		kind = 6u;
-		eax_2 = EntryPoolAllocInitializedEntry(kind, position, arg2, value, rule, point, arg6, row);
+		eax_2 = EventDataCreate(kind, position, arg2, value, rule, point, arg6, row);
 		ecx = MEM32(esi + 0x44u);
 		row_2 = MEM32(esi + 0x4Cu);
 		due_time = edi;
@@ -397,10 +393,8 @@ uint32_t AIScheduleRule(uint32_t eax, uint32_t ai, uint32_t entity, uint32_t sta
 	return eax;
 }
 
-/* Unless bit 8 of the AI's +0 is set, drops the owner's pending events of kind 8
-   (TimedEventRemoveMatching) and queues one with the state the AI is in (AIGetState), due delay_ms ms
-   from vcGameTime plus the same 100, 50 or 10 ms: the event AIOnEvent answers with
-   GameObjectUpdateTarget. */
+/* Unless the AI's flags 0x100 stops it, replaces its queued event of kind 8, the check of its target,
+   with one due delay_ms from now and 100, 50 or 10 ms more by detail. */
 uint32_t AIScheduleStateStart(uint32_t eax, uint32_t ai, uint32_t entity, uint32_t delay_ms)
 {
 	uint32_t arg2 = 0, arg6 = 0, data = 0, due_time = 0, eax_2 = 0, ecx = 0, edi = 0, edx = 0, esi = 0, kind = 0, kind_2 = 0, object_handle = 0, point = 0, pool_entry = 0, position = 0, row = 0, row_2 = 0, row_3 = 0, rule = 0, sender = 0, target = 0, value = 0;
@@ -421,7 +415,7 @@ uint32_t AIScheduleStateStart(uint32_t eax, uint32_t ai, uint32_t entity, uint32
 				return eax;
 			}
 			pool_entry = g_esp;
-			EntryPoolClearEntry(pool_entry);
+			EventDataClear(pool_entry);
 			edx = MEM32(edi + 0xCu);
 			eax_2 = MEM32(edi + 0x10u);
 			ai = esi;
@@ -468,7 +462,7 @@ uint32_t AIScheduleStateStart(uint32_t eax, uint32_t ai, uint32_t entity, uint32
 			arg2 = MEM32(g_esp + 0x10u);
 			position = g_esp + 4u;
 			kind = MEM32(g_esp);
-			eax_2 = EntryPoolAllocInitializedEntry(kind, position, arg2, value, rule, point, arg6, row_2);
+			eax_2 = EventDataCreate(kind, position, arg2, value, rule, point, arg6, row_2);
 			ecx = MEM32(esi + 0x44u);
 			row_3 = MEM32(esi + 0x4Cu);
 			due_time = edi;
@@ -482,15 +476,14 @@ uint32_t AIScheduleStateStart(uint32_t eax, uint32_t ai, uint32_t entity, uint32
 	return eax;
 }
 
-/* Destroys all movement pattern figure nodes by calling MovementPatternFigureNodesDestroy and returning
-   its result. */
+/* A jump to MovementPatternFigureNodesDestroy, which the game runs as it closes. */
 uint32_t MovementPatternFigureNodesDestroyAll(void)
 {
 	return MovementPatternFigureNodesDestroy();
 }
 
-/* Builds the direction vector between the two object positions at arg0 and arg1, normalizes it, calls
-   VectorNormalize and SceneHitTreeRaycast, and returns 1 when the raycast hits nothing. */
+/* Whether nothing of the level stands between two points: a ray from the first to the second hits
+   nothing. */
 void SceneRaycastIsClear(uint32_t start, uint32_t end, uint32_t *p_eax, uint32_t *p_ebp)
 {
 	uint32_t carry = 0;
@@ -548,10 +541,10 @@ void SceneRaycastIsClear(uint32_t start, uint32_t end, uint32_t *p_eax, uint32_t
 	*p_eax = eax;
 }
 
-/* Sets up the AI ai of the entity owner when the level starts: takes a behaviour instance
-   (AIBehaviourInstanceAllocate), installs its functions by its kind, sends the owner its transform
-   (EntityRequestMode) and 0x3EE, asks for Idle (AIRequestState 1) and changes to it at once, keeps the
-   entity's position as its origin, resolves its +0x70 and sends 0x3EF. */
+/* Sets up an AI as the level starts: a behaviour record, a group, the functions for its kind, the
+   behaviour reset into Idle, a weapon choice, its transform and start_mode sent to the owner, skill and
+   aim_scatter, the entity's position as origin, its assigned_target turned into an entity, and
+   player_radius. */
 void AIInitialize(uint32_t ai, uint32_t owner)
 {
 	uint32_t arg0 = 0, arg1 = 0, data = 0, data_size = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, mode = 0, next_state = 0, object_handle = 0, receiver = 0, sender = 0;
@@ -680,7 +673,7 @@ void AIInitialize(uint32_t ai, uint32_t owner)
 		if ((eax & 8u) != 0u)
 			MEM32(esi) = eax | 0x10u;
 		ai = esi;
-		EntitySetTargetFromObjectHandle(ai);
+		AIEnableLockOn(ai);
 		eax = MEM32(esi + 0x44u);
 		data_size = ebx;
 		data = ebx;
@@ -700,10 +693,9 @@ void AIInitialize(uint32_t ai, uint32_t owner)
 	}
 }
 
-/* Runs rule number rule_index of the state the AI ai of entity entity is in (its behaviour instance's
-   current): when the AI is awake (+0x50 not 0, bit 0 of +0 set, its +0x20 in the mask at 0x2B5D68),
-   calls the rule's action with its parameter if every condition holds (AIRuleConditionsHold), and queues
-   the rule again after its period, 5 at least, times 33 ms (AIScheduleRule). */
+/* Runs rule number rule_index of the state the AI is in, when the AI is on, run (detail not 0) and on a
+   live channel: calls the rule's action with its parameter if its conditions hold, and queues the rule
+   again after its period, 5 at least, times 33 ms (AIScheduleRule). */
 uint32_t AIRunRule(uint32_t eax, uint32_t ai, uint32_t entity, uint32_t rule_index)
 {
 	uint32_t ai_rule = 0, arg0 = 0, arg1 = 0, arg2 = 0, delay_ms = 0, eax_2 = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, index = 0, rule_index_2 = 0, state = 0, state_number = 0;
@@ -766,9 +758,7 @@ uint32_t AIRunRule(uint32_t eax, uint32_t ai, uint32_t entity, uint32_t rule_ind
 	return eax;
 }
 
-/* Initializes all game objects from the entity table via EntityAIPoolFindNextActive and EntityAIPoolGet,
-   calls GameObjectAllocate, GameObjectFromHandle, AIInitialize, EntitySetTargetHandle and
-   AIScheduleStateStart, and sets the level far plane from LevelFarPlane. */
+/* Unused: LevelAIInitialize without its building of the path graph, the fire steps and the figures. */
 void AIsInitialize(uint32_t *p_eax, uint32_t *p_ebx)
 {
 	uint32_t ai = 0, ai_number = 0, delay_ms = 0, eax = 0, edi = 0, enabled = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, owner = 0, pool = 0;
@@ -776,7 +766,7 @@ void AIsInitialize(uint32_t *p_eax, uint32_t *p_ebx)
 
 	TargetListBuild(&ignored, &ignored_2);
 	pool = EntityAIs_VA;
-	eax = GameObjectAllocate(pool);
+	eax = EntityAIPoolFindFirstActive(pool);
 	esi = eax;
 	if (esi != 0u)
 	{
@@ -820,7 +810,7 @@ void AIsInitialize(uint32_t *p_eax, uint32_t *p_ebx)
 					eax = GameObjectLastObject;
 				enabled = 1u;
 				entity = eax;
-				EntitySetTargetHandle(entity, enabled);
+				EntitySetLockOnEnabled(entity, enabled);
 			}
 			eax = EntityAICount;
 			edi++;
@@ -979,8 +969,7 @@ uint32_t AIStartStateRules(uint32_t eax, uint32_t ai, uint32_t owner)
 	return eax;
 }
 
-/* Does nothing unless both the entity and the game object are non-null, then calls AIRunStateRules on
-   the entity with the game object and flag 1. */
+/* Runs the rules of the AI's state that are run at once rather than queued. */
 void AIRunUnscheduledRules(uint32_t ai, uint32_t entity)
 {
 	uint32_t eax = 0, ecx = 0, run_scheduled = 0, run_unscheduled = 0;
@@ -1030,11 +1019,9 @@ uint32_t AIEnterNextState(uint32_t eax, uint32_t ai, uint32_t owner)
 	return eax;
 }
 
-/* For the AI ai of entity owner: keeps the distance to the nearer of Players(0) and Players(1) in
-   player_distance, to its target (ObjectGetTargetHandle) in target_distance, 0 and the target dropped
-   when it has no position, to destination in destination_distance and to origin in origin_distance; sets
-   detail from them (0x1E5FB8 counts the AIs at 1 to 3) and starts the state's rules (AIStartStateRules)
-   when detail was 0. */
+/* Keeps the AI's distances: to the nearer player (player_distance), to its target (target_distance,
+   dropping one with no position), to destination and to origin; sets detail from them and starts the
+   state's rules when detail was 0. */
 uint32_t AIUpdateDistances(uint32_t eax, uint32_t ai, uint32_t owner)
 {
 	uint8_t ecx_2 = 0;
@@ -1062,7 +1049,7 @@ uint32_t AIUpdateDistances(uint32_t eax, uint32_t ai, uint32_t owner)
 			edi = esi + 0x74u;
 			vector = edi;
 			object_handle = eax_2;
-			GameObjectGetVector(object_handle, vector);
+			ObjectHandleGetPosition(object_handle, vector);
 			b = saved_owner + 8u;
 			a = edi;
 			f0 = VectorDistance(a, b);
@@ -1197,7 +1184,7 @@ uint32_t AIUpdateDistances(uint32_t eax, uint32_t ai, uint32_t owner)
 		edi = eax_2;
 		vector = g_esp;
 		object_handle = edi;
-		eax_2 = GameObjectGetVector(object_handle, vector);
+		eax_2 = ObjectHandleGetPosition(object_handle, vector);
 		ebp = saved_owner;
 		if (eax_2 == 0u)
 		{
@@ -1311,7 +1298,7 @@ uint32_t AIUpdateDistances(uint32_t eax, uint32_t ai, uint32_t owner)
 	return eax;
 }
 
-/* Refreshes an AI's distances and starts the rules of its state (EntitySetAIEnabled). */
+/* Brings an AI's distances up to date and starts the rules of its state. */
 uint32_t AIRefreshAndStartRules(uint32_t eax, uint32_t unit, uint32_t target)
 {
 	uint32_t ai = 0, edi = 0, esi = 0, owner = 0;
@@ -1333,11 +1320,10 @@ uint32_t AIRefreshAndStartRules(uint32_t eax, uint32_t unit, uint32_t target)
 	return eax;
 }
 
-/* The AI's update each frame, called from the entity's own update (arg0 the AI, arg1 the entity): with
-   the AI off or its owner gone it stops (AIActionStop); otherwise counts its two timers up, clears its
-   target tracking out of range, updates its distances (AIUpdateDistances) and, while it is run at all
-   (detail not 0), refreshes and runs its group (AIGroupUpdate) or applies the damage and its timers, and
-   destroys the steering of an entity that is not attached and has a speed asked for. */
+/* The AI's update, from its entity's own. Switched off, on no live channel or at detail 0 it stops the
+   entity (AIActionStop); otherwise it counts its timers, drops locks out of range, updates its
+   distances, answers a state request and runs its group or, in none, its behaviour (AIThink), and stops
+   controls left held with no move_steering. */
 uint32_t AIUpdate(uint32_t ebx, uint32_t ebp, uint32_t entity_ai, uint32_t entity_record)
 {
 	uint32_t ai = 0, destroy_move = 0, destroy_turn = 0, eax = 0, ecx = 0, edi = 0, entity = 0, entity_handle = 0, esi = 0, group = 0, group_record = 0, handle = 0, ignored = 0, ignored_2 = 0, owner = 0, tracker = 0;
@@ -1414,7 +1400,7 @@ uint32_t AIUpdate(uint32_t ebx, uint32_t ebp, uint32_t entity_ai, uint32_t entit
 	}
 	entity = edi;
 	ai = esi;
-	EntityApplyDamageAndInvokeTimers(ai, entity);
+	AIThink(ai, entity);
 	if (MEM32(edi + 0xA0u) == 0u && (FLOAT_AT(edi + 0x20u) != 0.0f || FLOAT_AT(edi + 0x24u) != 0.0f))
 	{
 		destroy_move = 0u;
@@ -1426,8 +1412,9 @@ uint32_t AIUpdate(uint32_t ebx, uint32_t ebp, uint32_t entity_ai, uint32_t entit
 	return ebp;
 }
 
-/* Sets or clears bits of the global mask at 0x2B5D68 and refreshes matching entries in the game-object
-   list by calling AIUpdateDistances and AIStartStateRules. */
+/* The level's AI channel action: turns the channels of the mask on or off in AIChannelMask; turned on,
+   every AI of those channels measures its distances again (AIUpdateDistances) and starts its state's
+   rules (AIStartStateRules). */
 void AIChannelActionSetEnabled(uint32_t mask, uint32_t enabled)
 {
 	uint32_t ai = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, owner = 0;
@@ -1509,10 +1496,8 @@ uint32_t TargetListNegativeTeamGetCount(void)
 	return eax;
 }
 
-/* Clears the two 30-entry target handle lists at 0x1E6BD8/0x1E6C58 and their counts at
-   0x1E6BD0/0x1E6C50, then walks GameObjectFamilies(2) and, for each object whose handle passes
-   HandleIsValidTarget (resolved via GameObjectFromHandle/EntityGetAI, Players and
-   TargetHandleClassIsTargetable), adds it to the list matching its 0x184 team field (1 or -1). */
+/* Lists who may be targeted, for team 1 and for team -1, up to 30 each: the entities that pass
+   HandleIsValidTarget among those with an AI, the players' and the targetable types (HandleIsVehicle). */
 void TargetListBuild(uint32_t *p_eax, uint32_t *p_edx)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, target_handle = 0;
@@ -1589,7 +1574,7 @@ void TargetListBuild(uint32_t *p_eax, uint32_t *p_edx)
 							if (eax != 0u && MEM32(ebx + 0x18Cu) == eax)
 								edi = 1u;
 							target_handle = esi;
-							eax = TargetHandleClassIsTargetable(target_handle);
+							eax = HandleIsVehicle(target_handle);
 							if (eax != 0u || edi != 0u)
 							{
 								target_handle = esi;
@@ -1627,8 +1612,8 @@ void TargetListBuild(uint32_t *p_eax, uint32_t *p_edx)
 	*p_edx = edx;
 }
 
-/* Stores value at table+0x40+index*0x300, where index is the dword at +0x198 of the object entity and is
-   used only when it lies in 0..0x25. */
+/* Sets the kind of an entity's AI, from the level's entity or the spawn group; 2 gets the other set of
+   functions. */
 uint32_t EntityAISetKind(uint32_t eax, uint32_t table, uint32_t entity, uint32_t value)
 {
 	uint32_t ecx = 0;
@@ -1650,9 +1635,8 @@ uint32_t EntityAISetKind(uint32_t eax, uint32_t table, uint32_t entity, uint32_t
 	return eax;
 }
 
-/* Reserves a slot in the 58-entry global pair table at 0x1E6DA0, clearing the slot's row, storing value
-   in its diagonal entry and writing the slot index into the object's field at 0x21C; returns 1 when a
-   slot was found, 0 when the table is full. */
+/* Gives an entity a free row of the table of pairs (58 of them) as its pair_slot, its handle on the
+   diagonal; 0 when the table is full. */
 void PairTableAddObject(uint32_t ebx, uint32_t value, uint32_t object, uint32_t *p_eax, uint32_t *p_esi, uint32_t *p_edi)
 {
 	uint32_t esi = *p_esi;
@@ -1733,8 +1717,7 @@ void PairTableAddObject(uint32_t ebx, uint32_t value, uint32_t object, uint32_t 
 	*p_esi = esi_2;
 }
 
-/* Takes the slot index from the object's field at 0x21C, clears that row of the global pair table at
-   0x1E6DA0 and zeroes its diagonal entry, then makes that index the table's next-free hint. */
+/* Frees an entity's row of the table of pairs, which becomes the next one given. */
 void PairTableRemoveObject(uint32_t object)
 {
 	uint32_t edx = 0;
@@ -1748,8 +1731,7 @@ void PairTableRemoveObject(uint32_t object)
 	}
 }
 
-/* Returns the global pair-table entry for the two objects' 0x21C slot indices (smaller index first) with
-   the high bit masked off, or 0 when either object has no index. */
+/* The distance between two entities as the table of pairs last had it, 0 for one without a pair_slot. */
 uint32_t ObjectPairGetCachedDistance(uint32_t object, uint32_t other)
 {
 	uint32_t eax = 0, ecx = 0;
@@ -1771,9 +1753,9 @@ uint32_t ObjectPairGetCachedDistance(uint32_t object, uint32_t other)
 	return eax;
 }
 
-/* Used by the AI's CallStrike action: among the Node-family objects whose path object has 5 at +0x354
-   and which hold no children, picks the one nearest the point at object+8 and sends it message 0x2B8E. */
-uint32_t StrikeCallNearestNode(uint32_t object_handle, uint32_t object)
+/* For the AI script's CallStrike: of the spawn group nodes of kind 5 that still have something to spawn,
+   sends the one nearest the entity message 0x2B8E. */
+uint32_t AICallStrikeOnNearestSpawnGroup(uint32_t object_handle, uint32_t object)
 {
 	uint32_t data = 0, data_size = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, message_id = 0, node_handle = 0, receiver = 0, sender = 0, vector = 0;
 	uint32_t saved_eax = 0, stack = 0, stack_18 = 0, stack_1C = 0, stack_20 = 0, stack_24 = 0, saved_object = 0, saved_object_handle = 0;
@@ -1811,7 +1793,7 @@ uint32_t StrikeCallNearestNode(uint32_t object_handle, uint32_t object)
 					{
 						vector = g_esp;
 						object_handle = esi;
-						GameObjectGetVector(object_handle, vector);
+						ObjectHandleGetPosition(object_handle, vector);
 						stack_18 = g_esp;
 						stack = saved_object + 8u;
 						ebx = stack;
@@ -1845,10 +1827,8 @@ uint32_t StrikeCallNearestNode(uint32_t object_handle, uint32_t object)
 	return eax;
 }
 
-/* After ObjectHandleIsAlive accepts the first object, it takes the positions of the two objects given by
-   *p_esi and *p_edi with EntityGetForward, normalizes the offset between them with VectorNormalize, and
-   returns 1 when the dot product of that offset with the object's forward direction is greater than
-   0.35, otherwise 0. */
+/* Whether the target is ahead of the entity: the direction to it is within about 70 degrees of the
+   entity's forward (a dot product over 0.35). */
 uint32_t ObjectIsInFrontCone(uint32_t entity, uint32_t entity_handle, uint32_t target)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, out = 0, vector = 0;
@@ -1993,10 +1973,9 @@ void ObjectPairLineOfSightClear(uint32_t object_a, uint32_t handle_b, uint32_t o
 	*p_eax = eax;
 }
 
-/* Resolves a target object from an index, enters state 0xF if allowed, and either calls
-   MaintainDistSteeringSet when the target is within a scaled distance or calls ObjectIsInFrontCone
-   first. */
-uint32_t AIActionMaintainDistFaceTarget(uint32_t eax, uint32_t entity_handle, uint32_t entity, uint32_t target_handle, uint32_t turn_speed)
+/* For a walking entity, starts activity 15 and backs it away from its target (MaintainDistSteeringSet,
+   the input scaled by skill), unless the target is 3 radii away or more and ahead of it. */
+uint32_t AIStartMaintainDist(uint32_t eax, uint32_t entity_handle, uint32_t entity, uint32_t target_handle, uint32_t turn_speed)
 {
 	uint32_t a = 0, activity = 0, ai = 0, amount = 0, b = 0, eax_2 = 0, ebx = 0, edi = 0, entity_2 = 0, entity_handle_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_3 = 0, object_handle = 0, redirect = 0, steering_handle = 0, target = 0, target_handle_2 = 0, turn_speed_2 = 0, vector = 0;
 	uint32_t stack_1FFFF4 = 0, saved_target_handle = 0;
@@ -2016,7 +1995,7 @@ uint32_t AIActionMaintainDistFaceTarget(uint32_t eax, uint32_t entity_handle, ui
 		{
 			amount = stack_1FFFF4;
 			ai = edi;
-			f0 = TypeIndexScaleValue(ai, amount);
+			f0 = AIScaleBySkill(ai, amount);
 			stack_1FFFF4 = float_to_bits((float)f0);
 			eax = MEM32(MEM32(MEM32(esi) + 0xE8u));
 			if (eax != 0u)
@@ -2032,7 +2011,7 @@ uint32_t AIActionMaintainDistFaceTarget(uint32_t eax, uint32_t entity_handle, ui
 				edi = saved_target_handle;
 				vector = g_esp;
 				object_handle = edi;
-				GameObjectGetVector(object_handle, vector);
+				ObjectHandleGetPosition(object_handle, vector);
 				b = g_esp;
 				a = esi + 8u;
 				f0 = VectorDistance(a, b);
@@ -2078,9 +2057,8 @@ uint32_t AIActionMaintainDistFaceTarget(uint32_t eax, uint32_t entity_handle, ui
 	return eax;
 }
 
-/* Computes a value for a pair of objects' +0x21C indices through ObjectPairLineOfSightClear and writes
-   it into the 0x1E6DA0 pair table (with the high bit set when ObjectPairLineOfSightClear's result is
-   nonzero) beside a vcGameTime + 0x12C expiry, bumping the counter at 0x1E6D64. */
+/* Measures a pair of entities for the table: their distance and whether the line between them is clear
+   (ObjectPairLineOfSightClear), kept for 300 ms. */
 void ObjectPairMeasure(uint32_t ecx, uint32_t larger_index, uint32_t object_a, uint32_t handle_b, uint32_t object_b, uint32_t *p_eax, uint32_t *p_ebp)
 {
 	uint32_t distance_out = 0, esi = 0;
@@ -2106,8 +2084,8 @@ void ObjectPairMeasure(uint32_t ecx, uint32_t larger_index, uint32_t object_a, u
 	g_esp = g_esp + 4u;
 }
 
-/* Returns the low 31 bits of the cached 0x1E6DA0 entry for the two objects' +0x21C indices, recomputing
-   it through ObjectPairMeasure when the entry's expiry has passed vcGameTime. */
+/* The distance between two entities from the table of pairs, measuring it again (ObjectPairMeasure) when
+   there is none or it is old; 0 for one without a pair_slot. */
 uint32_t ObjectPairGetDistance(uint32_t ebp, uint32_t object_a, uint32_t handle_b, uint32_t object_b, uint32_t expiry_out)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, larger_index = 0;
@@ -2169,9 +2147,8 @@ uint32_t ObjectPairGetDistance(uint32_t ebp, uint32_t object_a, uint32_t handle_
 	return eax;
 }
 
-/* Returns whether the pair's cached 0x1E6DA0 entry is still unexpired, giving the high bit of the value
-   entry and the remaining vcGameTime in remaining_ms, and otherwise recomputes the entry through
-   ObjectPairMeasure. */
+/* Whether two entities see each other, from the table of pairs: measured again (ObjectPairMeasure) once
+   the answer is 300 ms old; also gives how long a kept answer still holds. */
 void ObjectPairIsVisible(uint32_t object_a, uint32_t handle_b, uint32_t object_b, uint32_t remaining_ms, uint32_t *p_eax, uint32_t *p_ebp)
 {
 	uint32_t carry = 0;
@@ -2226,10 +2203,8 @@ void ObjectPairIsVisible(uint32_t object_a, uint32_t handle_b, uint32_t object_b
 	ObjectPairMeasure(ecx, edi, object_a, handle_b, object_b, p_eax, p_ebp);
 }
 
-/* Clears count records of 0xB8 bytes at behaviours (zeroing the dwords at 0, 4, 8, 0xC, 0xB0 and 0xB4,
-   setting the dword at 0x10 to -1 and the byte at 0x14 to 0, and zeroing 0xE dwords at 0x78 with
-   x86_rep_stos32), then calls AIStatesClear and AIRulesClear; AIDataCreate uses it on both AIData record
-   arrays. */
+/* Empties count AIBehaviour records (no state or activity, number -1, no name, no states, not in use),
+   then the script's states and rules. */
 void AIBehavioursClear(uint32_t behaviours, uint32_t count)
 {
 	uint16_t esi = 0;
@@ -2266,15 +2241,15 @@ void AIBehavioursClear(uint32_t behaviours, uint32_t count)
 	AIRulesClear();
 }
 
-/* Calls AIStatesClear and then AIRulesClear. */
+/* Empties the script's states and rules. */
 uint32_t AIStatesAndRulesClear(void)
 {
 	AIStatesClear();
 	return AIRulesClear();
 }
 
-/* Copies one 0xB8-byte AIData record from source to destination (dwords at 0, 4, 8, 0xC, 0x10, 0xB0, the
-   string at 0x14 and 0xE dwords at 0x78), returning early when either pointer is null. */
+/* Copies a behaviour record, all but its in_use mark: how an AI gets its own copy of one of the script's
+   behaviours. */
 void AIBehaviourCopy(uint32_t destination, uint32_t source)
 {
 	uint8_t edx = 0;
@@ -2315,8 +2290,7 @@ void AIBehaviourCopy(uint32_t destination, uint32_t source)
 	}
 }
 
-/* Returns the AIData record at 0x2A87C0 + (ai's field 0x284)*0xB8 when that index is not -1 and not
-   above 0x26 and the record's 0xB4 flag is set, otherwise 0. */
+/* The AI's own behaviour record in AIBehaviourInstances, or 0 when it has none. */
 uint32_t AIGetBehaviourInstance(uint32_t ai)
 {
 	uint32_t eax = 0;
@@ -2339,8 +2313,7 @@ uint32_t AIGetBehaviourInstance(uint32_t ai)
 	return eax;
 }
 
-/* Uses the state index in the object's field at +0x284 (bounded by 0x26) to find the per-state entry in
-   the table at 0x2A87C0 and stores activity in its field at +0xC; called from AIStartActivity. */
+/* Notes in the AI's behaviour what it is now doing (activity); AIStartActivity calls it. */
 void AISetActivity(uint32_t ai, uint32_t activity)
 {
 	uint32_t eax = 0;
@@ -2362,7 +2335,7 @@ void AISetActivity(uint32_t ai, uint32_t activity)
 	}
 }
 
-/* Releases the object in the AIData global with vcObjectRelease and sets AIData to 0. */
+/* Releases the AIData resource and forgets it. */
 uint32_t AIDataRelease(void)
 {
 	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -2381,9 +2354,8 @@ uint32_t AIDataRelease(void)
 	return eax;
 }
 
-/* Creates the AIData object with vcObjectGet using AIDataText_VA, stores it in the AIData global, and
-   first clears the 0x64-record array at 0x2AA320 and the 0x26-record array at 0x2A87C0 with
-   AIBehavioursClear. */
+/* Empties the script's behaviours and the AIs' copies, then loads the AIData resource
+   (gcAIData/aidata.spt). */
 uint32_t AIDataCreate(void)
 {
 	uint32_t behaviours = 0, count = 0, eax = 0, name = 0, type = 0;
@@ -2598,8 +2570,8 @@ uint32_t AIGetPreviousState(uint32_t ai)
 	return eax;
 }
 
-/* Finds the first free record in the 0x2A87C0 table, stores its index in the object's field 0x284,
-   clears the record and marks it in use, incrementing the count at 0x1EA620. */
+/* Takes a free record of AIBehaviourInstances for the AI, empty and in use, and notes it in
+   behaviour_instance. */
 void AIBehaviourInstanceAllocate(uint32_t ai)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0;
@@ -2636,8 +2608,7 @@ void AIBehaviourInstanceAllocate(uint32_t ai)
 	AIBehaviourInstanceCount = ecx + 1u;
 }
 
-/* Clears the used flag at +0xB4 of the object's slot record, decrements the count at 0x1EA620 and sets
-   the object's +0x284 to 0xFFFFFFFF. */
+/* Gives the AI's behaviour record back and leaves it without one. */
 void AIBehaviourInstanceRelease(uint32_t ai)
 {
 	uint32_t eax = 0, ecx = 0;
@@ -2660,9 +2631,9 @@ void AIBehaviourInstanceRelease(uint32_t ai)
 	EntityAI_behaviour_instance(ecx) = -1;
 }
 
-/* Asks the AI ai for the state next_state: stores it in its behaviour instance's next_state and sets
-   state_flags 0x200000, which its change_state answers; nothing when bit 7 of state_flags is set. The Go
-   actions' and the event reactions' way into a state. */
+/* Asks the AI for the state next_state: puts it in its behaviour's next_state and marks state_flags
+   0x200000 for change_state to answer; nothing while state_flags 0x80 forbids it. The Go actions' and
+   the event reactions' way into a state. */
 uint32_t AIRequestState(uint32_t eax, uint32_t ai, uint32_t next_state)
 {
 	uint32_t ecx = 0;
@@ -2688,9 +2659,9 @@ uint32_t AIRequestState(uint32_t eax, uint32_t ai, uint32_t next_state)
 	return eax;
 }
 
-/* The kind of state the AI is in, by the table at 0x2FB10: 0 for none; 1 for Idle, Return, Pause, 10 and
-   11; 2 for Alert, Attack, Pursue and Search, the ones with something noticed; 3 for 4, 5, 6 and 12.
-   GoAlert runs from 1 alone; the event reactions ask for Alert unless it is 2. */
+/* The kind of state the AI is in: 0 for none; 2 for Alert, Attack, Pursue and Search, the ones with
+   something noticed; 3 for states 4, 5, 6 and 12; 1 for the rest (Idle, Return, Pause). GoAlert runs
+   from 1 alone, and the event reactions ask for Alert unless it is 2. */
 uint32_t AIGetStateCategory(uint32_t ai)
 {
 	uint32_t eax = 0;
@@ -2745,8 +2716,8 @@ uint32_t AIGetStateCategory(uint32_t ai)
 	unreachable();
 }
 
-/* Resolves the entity's index at +0x284 into the global entity table and returns its state field, or 0
-   when the entity or slot is invalid. */
+/* The number of the state the AI's behaviour is in (1 Idle, 2 Alert, 3 Attack, 7 Return, 8 Pursue, 9
+   Search, 13 Pause), or 0 without a behaviour. */
 uint32_t AIGetState(uint32_t ai)
 {
 	uint32_t eax = 0;
@@ -2800,10 +2771,9 @@ uint32_t AIGetActivity(uint32_t ai)
 	return eax;
 }
 
-/* Returns whether the object may enter state activity: it finds the object's state record via the index
-   at +0x284 (0xB8-byte entries in the global table at 0x2A8874/0x2A87C0), compares its current state
-   field at +0xC against activity through a switch, and also rejects when NodeGetOwnPart reports the
-   flags at +0x2C or the object's +4 flags disallow the move. */
+/* Whether the AI may drop what it is doing for activity: yes with no behaviour or nothing in hand, and
+   otherwise by a fixed table of the two. An AI held to its path leaves the path activity only for itself
+   or a look around. */
 uint32_t AICanStartActivity(uint32_t ai, uint32_t activity)
 {
 	uint32_t zero = 0;
@@ -2995,8 +2965,7 @@ uint32_t AICanStartActivity(uint32_t ai, uint32_t activity)
 	unreachable();
 }
 
-/* When AICanStartActivity allows the transition it calls AISetActivity to apply state activity to the
-   object and returns 1, otherwise it returns the check's result. */
+/* Makes activity what the AI is doing, when AICanStartActivity allows it, and says whether it did. */
 uint32_t AIStartActivity(uint32_t ai, uint32_t activity)
 {
 	uint32_t eax = 0, edi = 0, esi = 0;
@@ -3022,8 +2991,7 @@ uint32_t AIStartActivity(uint32_t ai, uint32_t activity)
 	return eax;
 }
 
-/* Zeroes the group record given in state: the 0x1E dwords from +4 and the fields at +0x7C and +0x80,
-   before gcAIDataReadBehaviours fills it in. */
+/* Empties a state: no rules, rule_count 0. */
 void AIStateClear(uint32_t state)
 {
 	uint32_t edx = 0;
@@ -3037,12 +3005,10 @@ void AIStateClear(uint32_t state)
 	}
 }
 
-/* The first part of gcAIData/aidata.spt: clears AIRules (AIRulesClear) and reads each rule, tag 0xC8,
-   into the next AIRule (its action's number and AIActionFunctions' entry for it, three words, its name,
-   its period), 0xC9 closing it with its number; each condition, tag 0xD0, into a record of its own (the
-   value asked for as over 0, its parameter, its number and AIConditionFunctions' entry), 0xD5 adding it
-   to AIConditions and to the rule (AIConditionsAdd, AIRuleAddCondition). 200 rules at most; 0xFDE8 ends
-   the part. */
+/* The first part of gcAIData/aidata.spt: clears AIRules and reads each rule into the next one (its
+   action with AIActionFunctions' entry, three words, name, period and number), 200 at most. Each of the
+   rule's conditions (the value asked for as over 0, its parameter, its number with AIConditionFunctions'
+   entry) is added to AIConditions and to the rule. */
 void gcAIDataReadRules(uint32_t file)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0;
@@ -3294,8 +3260,7 @@ void gcAIDataReadStates(uint32_t file)
 	g_esp = g_esp + 0x68u;
 }
 
-/* Returns the index of the name in name among the 0x1EA624 records at 0x2A72A4 whose name field is
-   compared with crt_stricmp, or -1 when the count is zero or no record matches. */
+/* The number in AIStates of the state called name, case aside, or -1. */
 uint32_t AIStateFindByName(uint32_t name)
 {
 	uint16_t esi = 0;
@@ -3328,8 +3293,7 @@ uint32_t AIStateFindByName(uint32_t name)
 	return eax;
 }
 
-/* Clears the 30 AI data records of 0xB8 bytes each starting at 0x2A7224, setting the first field to -1
-   and zeroing the rest. */
+/* Empties the 30 AIStates: number -1, no name, no rules. */
 void AIStatesClear(void)
 {
 	uint32_t ebx = 0, edx = 0, esi = 0;
@@ -3354,9 +3318,8 @@ void AIStatesClear(void)
 	} while (t1 != 1u);
 }
 
-/* Clears the same 30 AI data records as AIStatesClear but returns zero; still uncertain why this
-   alternate entry exists. */
-uint32_t AIDataRecordsResetReturnZero(void)
+/* Empties the 30 AIStates as the game closes, a second copy of AIStatesClear. */
+uint32_t AIStatesShutdown(void)
 {
 	uint32_t eax = 0, ebx = 0, edx = 0;
 
@@ -3385,8 +3348,7 @@ uint32_t AIDataCreateInstance(void)
 	return AIDataCreate();
 }
 
-/* Resets the pool of EntityAIs at pool: the first word (+0x4C) of each of its 0x26 entries of 0x300
-   bytes to -1 and its counters and cursor (+0x7200, +0x7204, +0x7208) to their start values. */
+/* Marks the 38 EntityAIs free and the pool empty. */
 uint32_t EntityAIPoolReset(uint32_t pool)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0;
@@ -3409,8 +3371,7 @@ uint32_t EntityAIPoolReset(uint32_t pool)
 	return eax;
 }
 
-/* Clears the entity's +0x98 and +0x9C fields, clears the 0x2 flag in its +4 flags, and stores vcGameTime
-   in +0x94; what those fields mean is not shown. */
+/* Starts the AI's timer and second_timer over; the Go actions call it as they ask for a state. */
 uint32_t AIRestartTimers(uint32_t ai)
 {
 	uint32_t eax = 0, ecx = 0;
@@ -3427,7 +3388,7 @@ uint32_t AIRestartTimers(uint32_t ai)
 	return eax;
 }
 
-/* Returns a pointer to the entity table entry at the given index if the index is in [0, 0x26). */
+/* The record of number index in the pool (0 to 37), in use or not, or 0 past them. */
 void EntityAIPoolGet(uint32_t pool, uint32_t ai_number, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t eax = 0;
@@ -3447,8 +3408,7 @@ void EntityAIPoolGet(uint32_t pool, uint32_t ai_number, uint32_t *p_eax, uint32_
 	*p_eax = eax;
 }
 
-/* Scans the entity table from the cursor at +0x7200 for the next slot whose first field equals its
-   index, returning its pointer or 0. */
+/* The next EntityAI in use after the pool's cursor, which moves to it, or 0. */
 uint32_t EntityAIPoolFindNextActive(uint32_t pool)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0;
@@ -3489,10 +3449,8 @@ uint32_t EntityAIPoolFindNextActive(uint32_t pool)
 	return eax;
 }
 
-/* Releases the object at the index stored in MEM32(pool + 0x7200), running its cleanup
-   (AIBehaviourInstanceRelease, the callback at 0x20DCE8, EntityAISetSlot, GameObjectSetTarget), marking
-   its +0x4C as 0xFFFFFFFF, decrementing the manager count at +0x7204 and calling
-   TargetListRequestRebuild. */
+/* Frees the EntityAI under the pool's cursor: gives back its behaviour record, group, figure slot and
+   path, and asks for the target list to be rebuilt. */
 void EntityAIPoolReleaseCurrent(uint32_t pool)
 {
 	uint32_t ai = 0, ai_data = 0, arg0 = 0, attach_flags = 0, direction = 0, eax = 0, edi = 0, esi = 0, new_kind = 0, new_slot = 0, old_kind = 0, old_slot = 0, target_node = 0;
@@ -3534,7 +3492,7 @@ void EntityAIPoolReleaseCurrent(uint32_t pool)
 			direction = 1u;
 			target_node = 0u;
 			ai_data = esi;
-			GameObjectSetTarget(ai_data, target_node, direction, attach_flags);
+			AIAssignPath(ai_data, target_node, direction, attach_flags);
 		}
 		MEM32(esi + 0x4Cu) = 0xFFFFFFFFu;
 		AIPool_live_count(edi)--;
@@ -3543,8 +3501,7 @@ void EntityAIPoolReleaseCurrent(uint32_t pool)
 	}
 }
 
-/* Validates slot as an index below 0x26 into the array at pool, stores it in MEM32(pool + 0x7200) and
-   calls EntityAIPoolReleaseCurrent, returning 1 on success and 0 otherwise. */
+/* Frees the EntityAI of number slot; says whether the number was one. */
 uint32_t EntityAIPoolReleaseByIndex(uint32_t pool, uint32_t slot)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0;
@@ -3566,8 +3523,7 @@ uint32_t EntityAIPoolReleaseByIndex(uint32_t pool, uint32_t slot)
 	return eax;
 }
 
-/* Zeroes one 0x2C-byte table entry by clearing 10 dwords with x86_rep_stos32 and the dword at +0x28, as
-   AIDataInitFireSteps and AIFireStepsInit do while walking their 0x2C-stride tables. */
+/* Empties one row of a fire step table. */
 void AIFireStepsRowClear(uint32_t callback)
 {
 	uint32_t edi = 0;
@@ -3580,10 +3536,9 @@ void AIFireStepsRowClear(uint32_t callback)
 	}
 }
 
-/* Resolves the object's handle at +0x44 with GameObjectFromHandle, then advances the row/column cursor
-   at +0x2CC/+0x2D0 through the callback table in table (row size 0x2C with its count at +0x28) and
-   invokes the next function pointer, calling the object's +0x2D4 callback when the row is out of range
-   or the next slot is empty. */
+/* Runs an AI's next fire step from table, the row being its weapon_choice and the place in it
+   weapon_step, and says whether a step ran. With no row chosen, or the row used up, it asks
+   choose_weapon again. */
 uint32_t AIFireStepsRunNext(uint32_t table, uint32_t count, uint32_t object)
 {
 	uint32_t arg0 = 0, arg1 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -3686,10 +3641,9 @@ uint32_t FlagsSetMask(uint32_t flags, uint32_t mask, uint32_t set)
 	return eax;
 }
 
-/* Copies the entity's type index at offset 0x34 into the field at offset 0x38 (0 through 4, doing
-   nothing when the index is 5 or greater) and is called by EntityAIInit, EntityAICopy and
-   PlayerStandInEntityNodeCreateGameObject right after the type index is set or copied. */
-void EntityAISetTypeIndex(uint32_t ai)
+/* Sets the AI's skill_tier from its skill: 0 for skill 0, 1 for 1 and 2, then 2, 3 and 4 for skills 3, 4
+   and 5; a skill over 5 leaves it as it was. */
+void EntityAISetSkillTier(uint32_t ai)
 {
 	uint32_t eax = 0, ecx = 0;
 
@@ -3718,8 +3672,8 @@ void EntityAISetTypeIndex(uint32_t ai)
 	}
 }
 
-/* Copies the fields of the entity at source into the entity at destination and re-runs
-   EntityAISetTypeIndex, EntityRouteCopy and AISetAimScatterFromSkill on the copy. */
+/* Copies an AI's settings and state over another, route included, then redoes skill_tier and
+   aim_scatter. */
 void EntityAICopy(uint32_t destination, uint32_t source)
 {
 	uint32_t ai = 0, edi = 0, esi = 0, route = 0, source_route = 0;
@@ -3752,7 +3706,7 @@ void EntityAICopy(uint32_t destination, uint32_t source)
 			EntityAI_assigned_target(esi) = EntityAI_assigned_target(edi);
 			ai = esi;
 			EntityAI_skill(esi) = EntityAI_skill(edi);
-			EntityAISetTypeIndex(ai);
+			EntityAISetSkillTier(ai);
 			MEM32(esi + 0x30u) = MEM32(edi + 0x30u);
 			EntityAI_behaviour(esi) = EntityAI_behaviour(edi);
 			EntityAI_behaviour_instance(esi) = EntityAI_behaviour_instance(edi);
@@ -3823,8 +3777,8 @@ void EntityAICopy(uint32_t destination, uint32_t source)
 	}
 }
 
-/* Initializes the entity at ai with default field values, calling EntityAISetTypeIndex to set the state
-   and EntityRouteClear and AISetAimScatterFromSkill to initialize sub-objects. */
+/* Sets an AI to its defaults: on, on channel 1, skill 3, with no target, path, route, group, behaviour
+   or theme and no place in the pool. */
 void EntityAIInit(uint32_t ai)
 {
 	uint32_t ebx = 0, edi = 0, edx = 0, esi = 0, route = 0;
@@ -3851,7 +3805,7 @@ void EntityAIInit(uint32_t ai)
 		EntityAI_attention_radius(esi) = edi;
 		EntityAI_battle_range(esi) = edi;
 		EntityAI_detail(esi) = edi;
-		EntityAISetTypeIndex(ai);
+		EntityAISetSkillTier(ai);
 		edx = EntityAI_flags(esi) & ~2u;
 		route = esi + 0xD8u;
 		EntityAI_group_limit(esi) = edi;
@@ -3931,9 +3885,8 @@ void EntityAIInit(uint32_t ai)
 	}
 }
 
-/* Allocates a free slot in the 38-entry pool at arg0+0x4C, initializes it with EntityAIInit and
-   EntityAICopy, records the slot index in arg1+0x4C and slot index modulo 25 in arg1+0x2F4, increments
-   the pool counter at arg0+0x7204, and calls TargetListRequestRebuild and TimedEventRowClear. */
+/* Copies the AI given into the first free EntityAI, with its number as pool_index and update_stagger the
+   number modulo 25, and clears that number's timed events; says whether there was room. */
 uint32_t EntityAIPoolAdd(uint32_t pool, uint32_t entity_ai)
 {
 	uint32_t ai = 0, destination = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, row = 0, source = 0;
@@ -4019,8 +3972,7 @@ uint32_t EntityAIPoolAdd(uint32_t pool, uint32_t entity_ai)
 	return eax;
 }
 
-/* Copies a null-terminated string from source to destination, copies the word at source+0x100 to
-   destination+0x100, and calls EntityAICopy to copy the data at source+0x104 to destination+0x104. */
+/* Copies a theme: its name, its number and the AI settings in it. */
 void AIThemeCopy(uint32_t destination, uint32_t source)
 {
 	uint8_t ecx = 0;
@@ -4048,9 +4000,8 @@ void AIThemeCopy(uint32_t destination, uint32_t source)
 	}
 }
 
-/* Finds a free entry in the table at 0x274FE0 (stride 0x404, sentinel 0xFFFFFFFF), copies new_theme into
-   it with AIThemeCopy, stores the entry index at the entry's first word, and increments the counter at
-   0x20DCEC. */
+/* Copies new_theme into the first free entry of AIThemes, numbers it and counts it; says whether there
+   was room. */
 void AIThemesAdd(uint32_t new_theme)
 {
 	uint32_t destination = 0, eax = 0, ecx = 0, edi = 0, esi = 0, source = 0;
@@ -4078,11 +4029,10 @@ void AIThemesAdd(uint32_t new_theme)
 	AIThemeCount = eax + 1u;
 }
 
-/* Reads one theme: its version, its name in 256 bytes, a word that says the values follow and 15 words,
-   16 from version 2, into an EntityAI set up with EntityAIInit: behaviour +0x3C, +0x38, +0x34, +0x2C,
-   attention_radius, +0x30, kind, activity_radius, +0x2AC, +0x2B0, +0x298 (2 read as -1), +0x29C, +0x2B4,
-   battle_range (1000 when 0), bit 3 of +0 and +0x2A0, in the file's order. A theme whose behaviour is -1
-   keeps its name alone. */
+/* Reads one theme: its version, its name, a word saying the values follow, and then behaviour,
+   skill_tier, skill, group_limit, attention_radius, one more value, kind, activity_radius, group_mode,
+   group_spacing, team (2 read as -1), transform, formation, battle_range (1000 when 0), whether it moves
+   along paths and, from version 2, start_mode. A theme whose behaviour is -1 keeps its name alone. */
 void AIThemeRead(uint32_t theme, uint32_t arg1, uint32_t file)
 {
 	uint8_t ecx_2 = 0;
@@ -4274,8 +4224,7 @@ void AIThemeRead(uint32_t theme, uint32_t arg1, uint32_t file)
 	g_esp = g_esp + 0x148u;
 }
 
-/* Resets every one of the 200 entries of the 0x404-byte table at 0x274EE0 through EntityAIInit and marks
-   each free by writing 0xFFFFFFFF at offset 0x100. */
+/* Empties the 200 AIThemes: no name, number -1 and a fresh AI in each. */
 void AIThemesClear(void)
 {
 	uint32_t ai = 0, esi = 0;
@@ -4294,10 +4243,9 @@ void AIThemesClear(void)
 	} while ((int32_t)esi < 0x2A7200);
 }
 
-/* Gives the AI ai the theme of number theme_number: copies the theme's behaviour, ranges and the other
-   values AIThemeRead filled (fourteen fields) into it, the owner's +0x184 from its +0x298, the number
-   into theme, and AISetAimScatterFromSkill. EntityReadFromFile calls it with the number the level keeps
-   for the entity, a spawner with its +0x498, and AISetThemeActionApply with the action's. */
+/* Gives the AI the theme of number theme_number: its behaviour, skill, radii, group settings, team
+   (which becomes the owner's side) and the rest, notes the number in theme and sets aim_scatter by the
+   skill. Used for a level's entity, a spawn group's and the AI Set Theme action. */
 uint32_t AISetTheme(uint32_t ai, uint32_t theme_number)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -4393,8 +4341,7 @@ void gcAIDataReadThemes(uint32_t file)
 	g_esp = g_esp + 0x408u;
 }
 
-/* Adds the game object member to the child list at group if the list has fewer than 20 entries, storing
-   it in the first empty slot and incrementing the count at offset 0x5C. */
+/* Puts the AI member in the group's first empty slot, twenty at most, and says whether there was room. */
 uint32_t AIGroupAddMember(uint32_t group, uint32_t member)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0;
@@ -4428,8 +4375,7 @@ uint32_t AIGroupAddMember(uint32_t group, uint32_t member)
 	return eax;
 }
 
-/* Returns the child list element at index position in the list at group, setting the list's current
-   index at offset 0x58, if the index is valid. */
+/* The member in slot position, which becomes the group's cursor. */
 uint32_t AIGroupGetMember(uint32_t group, uint32_t position)
 {
 	uint32_t eax = 0, ecx = 0;
@@ -4449,8 +4395,8 @@ uint32_t AIGroupGetMember(uint32_t group, uint32_t position)
 	return eax;
 }
 
-/* Returns the first non-null child in the list at group, setting the list's current index at offset 0x58
-   to that slot. */
+/* The member in the lowest filled slot, which every group function takes as the leader; the cursor stays
+   on it. */
 uint32_t AIGroupGetFirstMember(uint32_t group)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0;
@@ -4475,8 +4421,7 @@ uint32_t AIGroupGetFirstMember(uint32_t group)
 	return eax;
 }
 
-/* Returns the next non-null child after the list's current index at offset 0x58 in the list at group,
-   updating the current index. */
+/* The next member after the cursor, which moves to it, or 0. */
 uint32_t AIGroupGetNextMember(uint32_t group)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0;
@@ -4509,8 +4454,8 @@ uint32_t AIGroupGetNextMember(uint32_t group)
 	return eax;
 }
 
-/* Removes the game object member from the child list at group, detaching it from its parent at offset
-   0x2A4 and clearing flags at offset 4, then decrementing the list count at offset 0x5C. */
+/* Takes the AI member out of the group: its own record leads again with no parent, and it may ask for
+   states again. */
 uint32_t AIGroupRemoveMember(uint32_t group, uint32_t member)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
@@ -4547,8 +4492,7 @@ uint32_t AIGroupRemoveMember(uint32_t group, uint32_t member)
 	return eax;
 }
 
-/* Clears the child list at group by iterating all 20 slots, removing each non-null entry via
-   AIGroupRemoveMember if its handle at offset 0x44 is valid, and resets the count and current index. */
+/* Takes every member out of the group and leaves it empty, with no formation. */
 uint32_t AIGroupClear(uint32_t eax, uint32_t group)
 {
 	uint32_t ebx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, member = 0;
@@ -4601,10 +4545,9 @@ uint32_t AIGroupClear(uint32_t eax, uint32_t group)
 	return eax;
 }
 
-/* Initializes the entry allocated by PoolEntryAllocate: sets field 0 to 1, zeroes the fields at
-   0x60-0x68, 0x78, 0x9C-0xA4 and the eight dwords at 0x7C, stores 5000.0 at 0x70 and 50000.0 at 0x74,
-   sets 0xAC to 1, and clears the child list with AIGroupClear. */
-uint32_t PoolEntryInitialize(uint32_t group_entry)
+/* Sets an AIGroup record to its start: leading, no mode, parent or formation, spacing 5000, radius
+   50000, no members and not in use. */
+uint32_t AIGroupReset(uint32_t group_entry)
 {
 	uint32_t eax = 0, edx = 0, group = 0;
 
@@ -4631,10 +4574,8 @@ uint32_t PoolEntryInitialize(uint32_t group_entry)
 	return AIGroupClear(eax, group);
 }
 
-/* Finds the group's first non-empty slot entry, stores its index at +0x58, then copies that entry's flag
-   2 (FlagsSetMask) and its field 0x50 onto the given entity and, when the slot entry's AIGetState
-   differs from the entity's, clears bit 0x80, sets the state with AIRequestState and notifies
-   AIAnswerStateRequest with the game object from GameObjectFromHandle. */
+/* Makes a follower like its leader: whether a player is in sight, detail, and, when the states differ,
+   the leader's state, entered at once. */
 void AIGroupCopyLeaderState(uint32_t ai_group, uint32_t member)
 {
 	uint32_t ai = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, esi = 0, flags = 0, handle = 0, ignored = 0, ignored_3 = 0, mask = 0, next_state = 0, set = 0;
@@ -4694,10 +4635,8 @@ void AIGroupCopyLeaderState(uint32_t ai_group, uint32_t member)
 	EntityAI_state_flags(edi) |= 0x80u;
 }
 
-/* Finds the group's first non-empty slot entry, resolves its game object with GameObjectFromHandle and
-   its target handle with ObjectGetTargetHandle, then calls GameObjectSetTargetHandle on each child
-   returned by AIGroupGetNextMember, cycling through the object's handle list at offset 0x1A0 (count at
-   +4) and falling back to the single target handle when that count is zero. */
+/* Gives the followers the leader's target, or, when the leader holds locks, deals its lock_targets out
+   to them in turn. */
 void AIGroupSetMemberTargets(uint32_t group)
 {
 	uint16_t ecx_2 = 0;
@@ -4753,7 +4692,7 @@ void AIGroupSetMemberTargets(uint32_t group)
 					ecx = MEM32(esi + ebp * 4u + 8u);
 				target_handle = ecx;
 				object = eax;
-				GameObjectSetTargetHandle(object, target_handle);
+				AISetTarget(object, target_handle);
 				group = ebx;
 				eax = AIGroupGetNextMember(group);
 			} while (eax != 0u);
@@ -4761,9 +4700,8 @@ void AIGroupSetMemberTargets(uint32_t group)
 	}
 }
 
-/* Gives each entity of a group's 20 slots (the group's +8) its role at +0x2A8, which AIGroupUpdate picks
-   its handler by: a role of 2 to 7 is kept, any other becomes 0, and the entities with none then get 1
-   (the first), 3 (the next five) and 6 (the rest). */
+/* Gives the members of a group of mode 1 their roles, which AIGroupUpdate picks a handler by: a role of
+   2 to 7 is kept, the first member leads (1), and of those without one up to five get 3 and the rest 6. */
 void AIGroupAssignRoles(uint32_t group_record)
 {
 	bool L_09D754 = false, leave_loop = false;
@@ -4934,8 +4872,8 @@ void AIGroupAssignRoles(uint32_t group_record)
 	g_esp = g_esp + 0x20u;
 }
 
-/* Walks the child list at +8, counts each child's +0x2A8 index value into a local 1..7 table, clears
-   values outside 1..7, and then gives every cleared child a new index ? the first child 1, the others 7. */
+/* Gives the members of a group of mode 2 their roles: a role of 2 to 7 is kept, the first member leads
+   (1) and the others without one get 7. */
 void AIGroupAssignRolesSecondary(uint32_t group)
 {
 	bool L_09D8E5 = false, leave_loop = false;
@@ -5099,9 +5037,7 @@ void AIGroupAssignRolesSecondary(uint32_t group)
 	g_esp = g_esp + 0x20u;
 }
 
-/* resets the list's +0x58 index to 0, resolves the entity from the handle at member+0x44 with
-   GameObjectFromHandle (or GameObjectLastObject), calls AIRunUnscheduledRules, and invokes
-   TimedEventsDeliverDueTo with the list's +0x4C timer list. */
+/* The followers' role handler: runs the member's unscheduled rules and delivers its due timed events. */
 uint32_t AIGroupMemberRunRules(uint32_t group, uint32_t member)
 {
 	uint32_t ai = 0, eax = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, object_handle = 0, row = 0;
@@ -5132,9 +5068,9 @@ uint32_t AIGroupMemberRunRules(uint32_t group, uint32_t member)
 	return eax;
 }
 
-/* Finds the first free 0xB0-byte entry in the 0x2734C0 pool of 0x26 entries, stores it in the object's
-   0x2A4 field, calls PoolEntryInitialize on it and marks the entry's 0x27355C flag used. */
-void PoolEntryAllocate(uint32_t ai)
+/* Takes a free record of AIGroups for the AI, reset and in use, as its group; says whether there was
+   one. */
+void AIGroupAllocate(uint32_t ai)
 {
 	uint32_t eax = 0, ecx = 0, esi = 0, group_entry = 0;
 
@@ -5151,7 +5087,7 @@ void PoolEntryAllocate(uint32_t ai)
 			eax = esi + AIGroups_VA;
 			group_entry = eax;
 			EntityAI_group(ecx) = eax;
-			PoolEntryInitialize(group_entry);
+			AIGroupReset(group_entry);
 			MEM32(esi + AIGroup_in_use_VA(AIGroups_VA)) = 1u;
 			return;
 		}
@@ -5166,12 +5102,11 @@ void PoolEntryAllocate(uint32_t ai)
 	eax = esi + AIGroups_VA;
 	group_entry = eax;
 	EntityAI_group(ecx) = eax;
-	PoolEntryInitialize(group_entry);
+	AIGroupReset(group_entry);
 	MEM32(esi + AIGroup_in_use_VA(AIGroups_VA)) = 1u;
 }
 
-/* Returns -1, 0 or 1 by comparing the floats at the two given pointers, and 0 when either pointer is
-   null or the floats are equal. */
+/* Compares the floats at two pointers for crt_qsort: -1, 0 or 1. */
 uint32_t FloatCompare(uint32_t first, uint32_t second)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0;
@@ -5202,8 +5137,8 @@ uint32_t FloatCompare(uint32_t first, uint32_t second)
 	return eax;
 }
 
-/* Sets the child list's kind field 0xA0 and data pointer 0xA4 from the owning entity's field at 0x2B4
-   (values 1..6 map to kinds 1,2,3,4,6,0), clearing both when the value is out of range. */
+/* Sets the group's formation from the AI's: 2 wedge, 3 column, 4 block, 6 inverted wedge, each with its
+   place_function; 1 the flocking, with none; anything else none. */
 void AIGroupSetFormation(uint32_t group, uint32_t ai)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0;
@@ -5251,8 +5186,7 @@ void AIGroupSetFormation(uint32_t group, uint32_t ai)
 	}
 }
 
-/* Walks the child list's 20 slots from the index at 0x58 and removes the first child whose handle at
-   0x44 equals owner_handle by clearing its slot and decrementing the count at 0x5C. */
+/* Empties the slot of the follower whose entity is owner_handle. */
 void AIGroupRemoveMemberByHandle(uint32_t group, uint32_t owner_handle)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0;
@@ -5319,8 +5253,8 @@ void AIGroupRemoveMemberByHandle(uint32_t group, uint32_t owner_handle)
 	} while (eax != 0u);
 }
 
-/* For each child of the list at group from slot 1 up to the count at 0x5C, calls AIGroupRemoveMember and
-   re-adds it with AIGroupJoin, guarded by member being non-null. */
+/* Takes each follower of the group out and puts it back, so that they fill the lowest slots; AIGroupJoin
+   calls it before adding another. */
 void AIGroupRebuild(uint32_t member, uint32_t group)
 {
 	uint32_t ai_group = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, group_2 = 0, member_2 = 0;
@@ -5357,8 +5291,7 @@ void AIGroupRebuild(uint32_t member, uint32_t group)
 	}
 }
 
-/* Clears the child list at +0x2A4 with AIGroupClear and then releases it with PoolEntryInitialize,
-   zeroing the +0x2A4 pointer. */
+/* Empties the AI's group, gives its record back and leaves the AI without one. */
 uint32_t AIGroupDestroy(uint32_t eax, uint32_t ai)
 {
 	uint32_t esi = 0, group = 0, group_entry = 0;
@@ -5375,7 +5308,7 @@ uint32_t AIGroupDestroy(uint32_t eax, uint32_t ai)
 			if (eax != 0u)
 			{
 				group_entry = eax;
-				eax = PoolEntryInitialize(group_entry);
+				eax = AIGroupReset(group_entry);
 				EntityAI_group(esi) = 0u;
 			}
 		}
@@ -5383,8 +5316,8 @@ uint32_t AIGroupDestroy(uint32_t eax, uint32_t ai)
 	return eax;
 }
 
-/* Detaches member through AIGroupRebuild, adds it to ai_group with AIGroupAddMember, records ai_group in
-   the child list found at member+0x2A4's field 0xA8, and sets member's flag 0x80. */
+/* Puts the AI member into ai_group: its own record stops leading and takes that group as parent, and it
+   may no longer ask for states of its own. */
 void AIGroupJoin(uint32_t ai_group, uint32_t member)
 {
 	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, group = 0, group_2 = 0, member_2 = 0;
@@ -5408,13 +5341,10 @@ void AIGroupJoin(uint32_t ai_group, uint32_t member)
 	EntityAI_state_flags(esi) |= 0x80u;
 }
 
-/* Updates a group of up to 0x14 slot entities: selects a target slot entity whose AIGetStateCategory is
-   2 and assigns it with GameObjectSetTargetHandle and AIRequestState, sets the group state at +0xAC to 2
-   or 1 depending on the slot flag 0x80000, then switches on the group mode at +0xA0 to attach slots to a
-   game object with AIActionStop (or
-   EntityStartMoveToPoint/EntityReplaceTurnSteering/EntityReplaceFollowAtOffsetSteering), calling
-   AIGroupSetMemberTargets and AIGroupCopyLeaderState per slot and the per-slot handler table at +0x7C
-   indexed by the slot entity's +0x2A8. */
+/* A leader's update in place of its own: with nothing noticed, it attacks the target of the first member
+   that has one; its role handler runs, the followers get targets and its state, and every 660 ms they
+   are placed (formation 1 flocks them, the others put each at an offset from the leader) unless a member
+   has broken the group up (state 2). Then the followers' role handlers run. */
 void AIGroupUpdate(uint32_t group_record)
 {
 	uint32_t ai = 0, ai_group = 0, arg0 = 0, arg1 = 0, arg2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_handle = 0, entity_record = 0, esi = 0, followed_handle = 0, group = 0, handle = 0, ignored = 0, ignored_2 = 0, member = 0, next_state = 0, object = 0, offset = 0, position = 0, radius_scale = 0, speed = 0, target_handle = 0, target_handle_2 = 0, use_point = 0;
@@ -5472,7 +5402,7 @@ void AIGroupUpdate(uint32_t group_record)
 					target_handle_2 = esi;
 					esi = saved_eax;
 					object = esi;
-					GameObjectSetTargetHandle(object, target_handle_2);
+					AISetTarget(object, target_handle_2);
 					next_state = 3u;
 					ai = esi;
 					AIRequestState(eax, ai, next_state);
@@ -5776,9 +5706,8 @@ void AIGroupUpdate(uint32_t group_record)
 	} while ((int32_t)edi < (int32_t)MEM32(ebx + 0x5Cu));
 }
 
-/* Returns nonzero when the group at group is valid (group+4 set), its parent pointer at +0xA8 is null or
-   the parent's state at +0xAC is not 2, and its first field is zero; AIGroupRefreshNearby and
-   AIGroupRefreshByGroupId use it as a guard before acting on the group. */
+/* Whether the AI's group record shows it following another group that is still in formation, so that it
+   does not act on its own. */
 uint32_t AIIsHeldByGroup(uint32_t group)
 {
 	uint32_t zero = 0;
@@ -5799,9 +5728,8 @@ uint32_t AIIsHeldByGroup(uint32_t group)
 	return eax;
 }
 
-/* Builds a 20-entry array of each entity's distance from the position of the list's first entity
-   (positions fetched with GameObjectCopyVector and GameObjectFromHandle), sorts the array with
-   crt_qsort, and writes the reordered entity pointers back into the caller's list. */
+/* Reorders the group's slots by each member's distance from the one in the first slot, the empty ones
+   last. */
 uint32_t AIGroupSortNearestFirst(uint32_t edi, uint32_t group)
 {
 	uint32_t base = 0, compare = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi_2 = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, object = 0, out = 0, size = 0;
@@ -5845,7 +5773,7 @@ uint32_t AIGroupSortNearestFirst(uint32_t edi, uint32_t group)
 		eax = GameObjectLastObject;
 	out = g_esp + 0xCu;
 	object = eax;
-	GameObjectCopyVector(object, out);
+	EntityCopyPosition(object, out);
 	do
 	{
 		ebx = MEM32(ebp);
@@ -5862,7 +5790,7 @@ uint32_t AIGroupSortNearestFirst(uint32_t edi, uint32_t group)
 				eax = GameObjectLastObject;
 			out = g_esp;
 			object = eax;
-			GameObjectCopyVector(object, out);
+			EntityCopyPosition(object, out);
 			stack_10C = g_esp + 0xCu;
 			stack = g_esp;
 			ebx = stack;
@@ -5895,9 +5823,8 @@ uint32_t AIGroupSortNearestFirst(uint32_t edi, uint32_t group)
 	return edi;
 }
 
-/* Finds the child of the entity whose position (filled by GameObjectCopyVector) is nearest to the
-   reference position, comparing distances over the 20 child slots, and returns the nearest child's
-   index. */
+/* Meant to give the slot of the member nearest to the one in slot member; it measures that one against
+   itself every time and so always gives 0, the leader's slot. */
 uint32_t AIGroupFindNearestMember(uint32_t group, uint32_t reference_index)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, object = 0, out = 0;
@@ -5926,7 +5853,7 @@ uint32_t AIGroupFindNearestMember(uint32_t group, uint32_t reference_index)
 		eax = GameObjectLastObject;
 	out = g_esp + 0xCu;
 	object = eax;
-	GameObjectCopyVector(object, out);
+	EntityCopyPosition(object, out);
 	stack_200000 = 0u;
 	do
 	{
@@ -5946,7 +5873,7 @@ uint32_t AIGroupFindNearestMember(uint32_t group, uint32_t reference_index)
 					eax = GameObjectLastObject;
 				out = g_esp;
 				object = eax;
-				GameObjectCopyVector(object, out);
+				EntityCopyPosition(object, out);
 				stack = g_esp + 0xCu;
 				stack_1C = g_esp;
 				ebx = stack_1C;
@@ -5970,11 +5897,9 @@ uint32_t AIGroupFindNearestMember(uint32_t group, uint32_t reference_index)
 	return eax;
 }
 
-/* Maintains the object's list of up to 20 nearby entities (slots at +8, count at +0x5C, cursor at
-   +0x58), dropping entries whose ObjectHandleIsAlive is zero or whose position (read via
-   GameObjectCopyVector) is beyond the radius at +0x74, then scanning the global table at 0x2AEB60 with
-   EntityAIPoolGet for new candidates whose distance (VectorDistance) is within +0x70 and adding them
-   (AIGroupJoin) up to 10. */
+/* For a group that takes in the AIs near it: drops the members that died, are of another kind or are
+   beyond radius, takes in unheld AIs of the same side and kind within spacing, up to the leader's
+   group_limit (ten at most), and gives out roles again. */
 void AIGroupRefreshNearby(uint32_t ebx, uint32_t esi, uint32_t group, uint32_t *p_ebp, uint32_t *p_edi)
 {
 	uint32_t edi = *p_edi;
@@ -6033,7 +5958,7 @@ void AIGroupRefreshNearby(uint32_t ebx, uint32_t esi, uint32_t group, uint32_t *
 	MEM32(g_esp) = ecx;
 	object = MEM32(g_esp + 4u);
 	out = MEM32(g_esp + 8u);
-	GameObjectCopyVector(object, out);
+	EntityCopyPosition(object, out);
 	ebp = MEM32(MEM32(MEM32(esi_2) + 0xE8u));
 	ecx = MEM32(esi_2 + 0x184u);
 	g_esp = g_esp - 4u;
@@ -6093,7 +6018,7 @@ void AIGroupRefreshNearby(uint32_t ebx, uint32_t esi, uint32_t group, uint32_t *
 						MEM32(g_esp) = eax;
 						object = MEM32(g_esp + 4u);
 						out = MEM32(g_esp + 8u);
-						GameObjectCopyVector(object, out);
+						EntityCopyPosition(object, out);
 						ecx = g_esp + 0x30u;
 						edx = g_esp + 0x3Cu;
 						g_esp = g_esp + 0xCu;
@@ -6229,7 +6154,7 @@ void AIGroupRefreshNearby(uint32_t ebx, uint32_t esi, uint32_t group, uint32_t *
 									MEM32(g_esp) = EntityAI_owner(esi_2);
 									object = MEM32(g_esp + 4u);
 									out = MEM32(g_esp + 8u);
-									GameObjectCopyVector(object, out);
+									EntityCopyPosition(object, out);
 									edx = g_esp + 0x30u;
 									g_esp = g_esp - 4u;
 									MEM32(g_esp) = edx;
@@ -6281,9 +6206,8 @@ void AIGroupRefreshNearby(uint32_t ebx, uint32_t esi, uint32_t group, uint32_t *
 	*p_edi = edi_2;
 }
 
-/* Rebuilds an entity's child list: removes children whose 0x2E4 differs from the first child's via
-   AIGroupRemoveMember after testing each with ObjectHandleIsAlive, then adds entities taken from the
-   0x2AEB60 table with EntityAIPoolGet through AIGroupJoin, and finally calls the entity's 0x78 callback. */
+/* For a group made by group_id: drops the members with another one, takes in the unheld AIs of the
+   leader's side that have it, up to group_limit (ten at most), and gives out roles again. */
 void AIGroupRefreshByGroupId(uint32_t group)
 {
 	bool L_09E880 = false, leave_loop = false;
@@ -6444,8 +6368,8 @@ void AIGroupRefreshByGroupId(uint32_t group)
 	}
 }
 
-/* For an entity with children, calls AIIsHeldByGroup and then dispatches the refresh on the first
-   child's 0x2E0 mode: AIGroupRefreshNearby when it is zero and AIGroupRefreshByGroupId when it is one. */
+/* Renews a leader's members, unless held by another group: by nearness when its group_refresh is 0, by
+   group_id when 1. */
 void AIGroupRefresh(uint32_t ebx, uint32_t group, uint32_t *p_ebp, uint32_t *p_edi)
 {
 	uint32_t eax = 0, esi = 0;
@@ -6472,8 +6396,8 @@ void AIGroupRefresh(uint32_t ebx, uint32_t group, uint32_t *p_ebp, uint32_t *p_e
 	AIGroupRefreshByGroupId(group);
 }
 
-/* Initializes an entity's child-list container in mode 1, installing callbacks at 0x78/0x80/0x88/0x94,
-   marking the entity active and calling AIGroupJoin and AIGroupAssignRoles. */
+/* Sets a group up in mode 1 around the AI: handlers for roles 1, 3 and 6, the AI joined as leader and
+   free to ask for states, roles given out. */
 void AIGroupInitPrimary(uint32_t group, uint32_t member)
 {
 	uint32_t ai_group = 0, edi = 0, esi = 0, group_record = 0;
@@ -6496,9 +6420,8 @@ void AIGroupInitPrimary(uint32_t group, uint32_t member)
 	}
 }
 
-/* Initializes an entity's child-list container in mode 2, installing callbacks at 0x78/0x80/0x98,
-   marking the entity active, calling AIGroupJoin and returning the result of
-   AIGroupAssignRolesSecondary. */
+/* Sets a group up in mode 2 around the AI: handlers for roles 1 and 7, the AI joined as leader and free
+   to ask for states, roles given out. */
 void AIGroupInitSecondary(uint32_t group, uint32_t member)
 {
 	uint32_t ai_group = 0, edi = 0, esi = 0;
@@ -6520,9 +6443,8 @@ void AIGroupInitSecondary(uint32_t group, uint32_t member)
 	}
 }
 
-/* Allocates a pool entry and initializes the child list at the object's 0x2A4 with AIGroupInitPrimary or
-   AIGroupInitSecondary chosen by field 0x2AC, sets its kind with AIGroupSetFormation, and stores the
-   object's 0x2B0 value and the limit 50000.0 in the list. */
+/* Gives the AI a group record and, when its group_mode is 1 or 2, sets the group up for that mode with
+   its formation and group_spacing. */
 void AIGroupCreate(uint32_t ai)
 {
 	uint32_t ai_2 = 0, eax = 0, edi = 0, esi = 0, group = 0, member = 0;
@@ -6531,7 +6453,7 @@ void AIGroupCreate(uint32_t ai)
 
 	edi = ai;
 	ai = edi;
-	PoolEntryAllocate(ai);
+	AIGroupAllocate(ai);
 	esi = EntityAI_group(edi);
 	if (esi == 0u)
 		return;
@@ -6563,8 +6485,8 @@ void AIGroupCreate(uint32_t ai)
 	AIGroup_radius_BITS(esi) = 0x47435000u;
 }
 
-/* Returns whether a vcRandom roll of 0..99 is below a threshold that Difficulty sets to -10, 0 or 10 and
-   the value at +0x34 raises by 35, 45, 75, 85 or 100 (25 when that value is not 1..5). */
+/* Rolls whether an AI that has its target fires: a chance in 100 of 35, 45, 75, 85 or 100 at skills 1 to
+   5 (25 otherwise), 10 less on easy and 10 more on hard for an AI of team -1. */
 uint32_t AIRollSkillChance(uint32_t ai)
 {
 	uint32_t negative = 0, overflow = 0;
@@ -6643,8 +6565,8 @@ uint32_t AIRollSkillChance(uint32_t ai)
 	unreachable();
 }
 
-/* Returns a double of a vcRandom value in a range chosen by the value at +0x34 (1: 1500..2699, 2:
-   800..1599, 3: 400..799, 4: 200..399, 5: 50..149, otherwise 400..799), or 1.0 when ai is 0. */
+/* A random wait in ms by the AI's skill, shorter the higher it is: 1500 to 2699 at skill 1, 800 to 1599,
+   400 to 799, 200 to 399, 50 to 149 at skill 5, 400 to 799 otherwise; 1 without an AI. */
 double AIRandomDelayBySkill(uint32_t ai)
 {
 	uint32_t eax = 0, edx = 0, ignored = 0;
@@ -6727,9 +6649,9 @@ double AIRandomDelayBySkill(uint32_t ai)
 	unreachable();
 }
 
-/* Returns the given float scaled by 0.8, 0.85, 0.9, 0.95 or 1.0 chosen from the object's type index at
-   +0x34 (1?5), and unchanged otherwise. */
-double TypeIndexScaleValue(uint32_t ai, uint32_t amount)
+/* Scales a steering's input by the AI's skill: 0.8 at skill 1, 0.85, 0.9, 0.95, and unchanged at 5 or
+   any other; 0 without an AI. */
+double AIScaleBySkill(uint32_t ai, uint32_t amount)
 {
 	uint32_t eax = 0;
 	double f0 = 0;
@@ -6767,9 +6689,10 @@ double TypeIndexScaleValue(uint32_t ai, uint32_t amount)
 	unreachable();
 }
 
-/* Returns a value from a type-index-specific range using vcRandom (1: 3500?4999, 2: 3000?3799, 3:
-   2400?3199, 4: 1800?2599, 5: 1200?1599) selected by the object's +0x34 field. */
-double TypeIndexRandomValue(uint32_t ai)
+/* How long, in ms, a LookAroundSteering holds still before its next move, at random by the AI's skill:
+   3500 to 4999 at skill 1, 3000 to 3799, 2400 to 3199, 1800 to 2599, and 1200 to 1599 at skill 5; 0
+   without an AI or a skill of 1 to 5. */
+double AIRandomLookPauseBySkill(uint32_t ai)
 {
 	uint32_t eax = 0, edx = 0, ignored = 0;
 	uint32_t stack = 0;
@@ -6849,9 +6772,9 @@ double TypeIndexRandomValue(uint32_t ai)
 	unreachable();
 }
 
-/* Returns the constant tied to the object's type index at +0x34 (1, 4, 100000 or 2), 2 for other indices
-   and 0 for a null object. */
-uint32_t TypeIndexGetConstant(uint32_t ai)
+/* The most strikes an AI calls, by its skill: 1 at skills 1 and 2, 4 at 4, 100000 at 5, else 2; 0
+   without an AI. */
+uint32_t AIGetStrikeLimitBySkill(uint32_t ai)
 {
 	uint32_t eax = 0;
 
@@ -6883,7 +6806,7 @@ uint32_t TypeIndexGetConstant(uint32_t ai)
 	unreachable();
 }
 
-/* Returns the object's type index field at +0x34, or 0 for a null object. */
+/* The AI's skill, 0 without an AI. */
 uint32_t TypeIndexGet(uint32_t ai)
 {
 	uint32_t eax = 0;
@@ -6897,8 +6820,8 @@ uint32_t TypeIndexGet(uint32_t ai)
 	return eax;
 }
 
-/* Sets the object's +0x2FC value from a per-type-index global, then adds 15 or subtracts 10 to it
-   depending on the Difficulty global and clamps it to 0. */
+/* Sets the AI's aim_scatter from its skill (AISkillAimScatter: 40, 25, 15, 9 and 0.01 at skills 1 to 5,
+   55 otherwise); for team -1, 15 more on easy and 10 less on hard, never below 0. */
 void AISetAimScatterFromSkill(uint32_t ai)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0;
@@ -7006,8 +6929,7 @@ void AISetAimScatterFromSkill(uint32_t ai)
 		EntityAI_aim_scatter_BITS(ecx) = 0u;
 }
 
-/* Invokes AIFireStepsRunNext on the callback table at 0x273300 with the global index at 0x20F7E0 and the
-   caller's argument. */
+/* The fire_on_target of an AI of kind 2: its next step from AIFireStepRows. */
 uint32_t AIFireNextStep(uint32_t ai)
 {
 	uint32_t count = 0, eax = 0, object = 0, table = 0;
@@ -7019,11 +6941,8 @@ uint32_t AIFireNextStep(uint32_t ai)
 	return eax;
 }
 
-/* For the AI ai of entity entity, answers the object of handle source_handle that an event came from
-   (EntityEventDispatch): checks it with GameObjectIsInViewCone when it is already the target (+0xBC or
-   ObjectGetTargetHandle); otherwise, when SidesAreHostile accepts their +0x184, takes it as the target
-   (GameObjectSetTargetHandle, or EntitySetTimedField for 300 to 449 when the current one is alive),
-   waits 1 to 2 s (EntityDelayTimer) and goes to state 3 or 2 with AIRequestState. */
+/* The answer of an AI of kind 2 to an object that made itself noticed: as EntityEngageTarget, but with
+   no check of whether it may take it. */
 void EntityAIReactToEventSource(uint32_t ai, uint32_t entity, uint32_t source_handle)
 {
 	uint32_t delay_ms = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, frames = 0, handle = 0, ignored = 0, ignored_2 = 0, next_state = 0, object = 0, other_side = 0, side = 0, target_handle = 0, target_handle_2 = 0;
@@ -7049,7 +6968,7 @@ void EntityAIReactToEventSource(uint32_t ai, uint32_t entity, uint32_t source_ha
 		target_handle = edi;
 		entity = ebx;
 		EntityAI_state_flags(esi) |= 0x4000u;
-		eax = GameObjectIsInViewCone(ebp, entity, target_handle);
+		eax = EntityViewConeContains(ebp, entity, target_handle);
 		if (eax != 0u)
 			return;
 		EntityAI_state_flags(esi) |= 0x80000u;
@@ -7062,7 +6981,7 @@ void EntityAIReactToEventSource(uint32_t ai, uint32_t entity, uint32_t source_ha
 		target_handle = edi;
 		entity = ebx;
 		EntityAI_state_flags(esi) |= 0x4000u;
-		eax = GameObjectIsInViewCone(ebp, entity, target_handle);
+		eax = EntityViewConeContains(ebp, entity, target_handle);
 		if (eax == 0u)
 			EntityAI_state_flags(esi) |= 0x80000u;
 		return;
@@ -7096,19 +7015,19 @@ void EntityAIReactToEventSource(uint32_t ai, uint32_t entity, uint32_t source_ha
 		frames = x86_urem64(0u, eax, 0x96u) + 0x12Cu;
 		target_handle = edi;
 		entity = ebx;
-		EntitySetTimedField(entity, target_handle, frames);
+		EntityHoldTarget(entity, target_handle, frames);
 		target_handle = edi;
 		entity = ebx;
-		eax = GameObjectIsInViewCone(ebp, entity, target_handle);
+		eax = EntityViewConeContains(ebp, entity, target_handle);
 	}
 	else
 	{
 		target_handle_2 = edi;
 		object = esi;
-		GameObjectSetTargetHandle(object, target_handle_2);
+		AISetTarget(object, target_handle_2);
 		target_handle = edi;
 		entity = ebx;
-		eax = GameObjectIsInViewCone(ebp, entity, target_handle);
+		eax = EntityViewConeContains(ebp, entity, target_handle);
 	}
 	if (eax == 0u)
 		EntityAI_state_flags(esi) |= 0x80000u;
@@ -7117,7 +7036,7 @@ void EntityAIReactToEventSource(uint32_t ai, uint32_t entity, uint32_t source_ha
 	ignored = g_ecx;
 	delay_ms = x86_urem64(0u, eax, 0x3E8u) + 0x3E8u;
 	entity = ebx;
-	EntityDelayTimer(entity, delay_ms);
+	EntityDelayRetarget(entity, delay_ms);
 	ai = esi;
 	eax = AIGetState(ai);
 	if (eax == 2u)
@@ -7141,8 +7060,8 @@ void EntityAIReactToEventSource(uint32_t ai, uint32_t entity, uint32_t source_ha
 	EntityAI_state_flags(esi) |= 0x4000u;
 }
 
-/* Clears each 0x2C-byte entry of the callback table from 0x273300 to 0x2734B8 with AIFireStepsRowClear,
-   then installs the two callbacks 0xA68C0 and 0xA68D0 and sets the count at 0x20F7E0 to 2. */
+/* Fills AIFireStepRows, the fire steps of the AIs of kind 2: a row that pulls the gun's trigger and one
+   that pulls the missiles'. */
 void AIFireStepsInit(void)
 {
 	uint32_t callback = 0, esi = 0;
@@ -7167,9 +7086,8 @@ void AIFireStepsInitReturn(void)
 {
 }
 
-/* Installs the object's AI handler pointers at +0x288, +0x28C, +0x294, +0x2D4 and +0x2D8
-   (AIResetBehaviour, EntityAttachAIForAIDataState, EntityEventDispatch, AIUpdateWeaponChoice,
-   AIFireNextStep). */
+/* Gives an AI of kind 2 its functions: AIResetBehaviour, AIObjectChangeState, EntityEventDispatch,
+   AIUpdateWeaponChoice and AIFireNextStep. */
 void AIObjectInstallHandlers(uint32_t ai)
 {
 	uint32_t eax = 0;
@@ -7185,8 +7103,7 @@ void AIObjectInstallHandlers(uint32_t ai)
 	}
 }
 
-/* Forwards the call to the next handler of callback table 0x273140 with the global at 0x20F7E4 via
-   AIFireStepsRunNext. */
+/* The fire_on_target of an AI: its next step from AIDataFireStepRows. */
 uint32_t AIDataFireNextStep(uint32_t object)
 {
 	uint32_t count = 0, eax = 0, object_2 = 0, table = 0;
@@ -7331,13 +7248,13 @@ uint32_t AIPullMissileTrigger(uint32_t ai)
 	return eax;
 }
 
-/* Sets the entity's threshold-reached flag by calling AIPullGunTrigger. */
+/* The gun's fire step as the tables hold it: a jump to AIPullGunTrigger. */
 uint32_t AIPullGunTriggerEntry(uint32_t ai)
 {
 	return AIPullGunTrigger(ai);
 }
 
-/* Sets the entity's second threshold-reached flag by calling AIPullMissileTrigger. */
+/* The missiles' fire step as the tables hold it: a jump to AIPullMissileTrigger. */
 uint32_t AIPullMissileTriggerEntry(uint32_t ai)
 {
 	return AIPullMissileTrigger(ai);
@@ -7403,7 +7320,7 @@ uint32_t AIChooseWeapon(uint32_t ai)
 		}
 		vector = g_esp;
 		object_handle = edi;
-		eax = GameObjectGetVector(object_handle, vector);
+		eax = ObjectHandleGetPosition(object_handle, vector);
 		if (eax == 0u)
 		{
 			eax = 0xFFFFFFFFu;
@@ -7427,7 +7344,7 @@ uint32_t AIChooseWeapon(uint32_t ai)
 		if (edi == 0u)
 			stack_20 = edi;
 		ai = ebx;
-		eax = EntityRollRandomChance(ai);
+		eax = AIRollMissileChance(ai);
 		ecx = eax;
 		eax = MEM32(ebx + 0x38u) - 1u;
 		if (eax > 3u)
@@ -7505,11 +7422,9 @@ uint32_t AIChooseWeapon(uint32_t ai)
 	return eax;
 }
 
-/* Answers an event the owner got (event's +0x10 its data, whose first word is its kind): 2 and 3 a point
-   to go to (EntitySetMoveDestination), 4 an object that made itself noticed (EntityEngageTarget), 5
-   EntityStateEnterOnEvent, 6 a rule's turn: AIRunRule with the rule at +0x18 if the AI is still in the
-   state at +0x14, 7 an activity to start in that state (AIStartActivity), 8 the state's start
-   (GameObjectUpdateTarget). */
+/* The AI's on_event, by the event's kind: 2 and 3 a point to go to, 4 an object that made itself noticed
+   (EntityEngageTarget), 5 EntityStateEnterOnEvent, 6 a rule's turn and 7 an activity to start, both only
+   while still in the state they were queued in, 8 the check of its target. */
 uint32_t AIOnEvent(uint32_t ai, uint32_t entity, uint32_t event)
 {
 	uint32_t a = 0, activity = 0, ai_data = 0, b = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, owner_entity = 0, position = 0, rule_index = 0, state = 0, target_handle = 0;
@@ -7547,7 +7462,7 @@ uint32_t AIOnEvent(uint32_t ai, uint32_t entity, uint32_t event)
 	case 6:
 		owner_entity = ebx;
 		ai_data = edi;
-		GameObjectUpdateTarget(ai_data, owner_entity);
+		AIUpdateTarget(ai_data, owner_entity);
 		eax = 1u;
 		return eax;
 	case 4:
@@ -7603,7 +7518,7 @@ uint32_t AIOnEvent(uint32_t ai, uint32_t entity, uint32_t event)
    asked, when it is the one it is in or when the behaviour has no rules for it; else the state's own
    entry (Idle drops the target and takes the path it had left; Alert from Idle sends the owner 0x3F0,
    and with a target sets bit 0x200 of the owner's +4; Attack on a path leaves it, left_path keeping it,
-   and aims at the target with EntityAssignTarget; Search sets the owner's 0x200 with a target), then
+   and aims at the target with EntityFaceTarget; Search sets the owner's 0x200 with a target), then
    clears the timer and bit 0x2000 of state_flags and AIEnterNextState. */
 uint32_t AIChangeState(uint32_t eax, uint32_t ai, uint32_t entity)
 {
@@ -7683,7 +7598,7 @@ uint32_t AIChangeState(uint32_t eax, uint32_t ai, uint32_t entity)
 					direction = 1u;
 					target_node = eax;
 					ai_data = esi;
-					eax = GameObjectSetTarget(ai_data, target_node, direction, attach_flags);
+					eax = AIAssignPath(ai_data, target_node, direction, attach_flags);
 					owner = edi;
 					ebp = EntityAI_state_flags(esi) & ~0x2000u;
 					ai = esi;
@@ -7749,13 +7664,13 @@ uint32_t AIChangeState(uint32_t eax, uint32_t ai, uint32_t entity)
 					}
 					ai_data = esi;
 					EntityAI_left_path(esi) = EntityAI_path(esi);
-					GameObjectDetachAttachment(ai_data);
+					AILeavePath(ai_data);
 					entity = edi;
 					eax_2 = ObjectGetTargetHandle(entity);
 					target_handle = eax_2;
 					entity = edi;
 					entity_handle = EntityAI_owner(esi);
-					eax = EntityAssignTarget(entity_handle, entity, target_handle);
+					eax = EntityFaceTarget(entity_handle, entity, target_handle);
 					owner = edi;
 					ebp = EntityAI_state_flags(esi) & ~0x2000u;
 					ai = esi;
@@ -7797,8 +7712,8 @@ uint32_t AIChangeState(uint32_t eax, uint32_t ai, uint32_t entity)
 	return eax;
 }
 
-/* Clears the ten rows of fire steps at 0x273140 and sets the first two (the gun's pull and the
-   missiles'), with the count at 0x20F7E4. */
+/* Fills AIDataFireStepRows, the fire steps of every other AI: a row that pulls the gun's trigger and one
+   that pulls the missiles'. */
 void AIDataInitFireSteps(void)
 {
 	uint32_t callback = 0, esi = 0;
@@ -7817,8 +7732,8 @@ void AIDataInitFireSteps(void)
 	AIDataFireStepRowCount = 2u;
 }
 
-/* Chooses the weapon an AI fires at its target (AIChooseWeapon), stores it at +0x2CC with its step at 0,
-   and returns whether there is one. */
+/* The choose_weapon of an AI: with a live target, puts gun or missiles in weapon_choice
+   (AIChooseWeapon), starts that row over and says whether there is one. */
 uint32_t AIUpdateWeaponChoice(uint32_t ai, uint32_t target_handle)
 {
 	uint32_t negative = 0, overflow = 0;
@@ -7856,8 +7771,8 @@ uint32_t AIUpdateWeaponChoice(uint32_t ai, uint32_t target_handle)
 	return eax;
 }
 
-/* Sets the entity's AI handler pointers at +0x288, +0x28C, +0x294, +0x2D4 and +0x2D8 to 0xA6770,
-   0xA6C20, 0xA6AF0, 0xA6E40 and 0xA6380 when the entity is non-null. */
+/* Gives an AI its functions: AIResetBehaviour, AIChangeState, AIOnEvent, AIUpdateWeaponChoice and
+   AIDataFireNextStep. Every AI but those of kind 2. */
 void AIInstallFunctions(uint32_t ai)
 {
 	uint32_t eax = 0;
@@ -7911,8 +7826,8 @@ uint32_t AIConditionTargetAndPlayerNear(uint32_t ai)
 	return eax;
 }
 
-/* The AI script's conditions 0x03 and 0x0F (the table at 0x1B1A48), which no rule of aidata.spt uses:
-   whether the entity's attached-object field at +0xC8 is set (probably the path it follows). */
+/* The AI script's conditions 0x03 and 0x0F, which no rule of aidata.spt uses: whether the AI follows a
+   path (EntityAI.path). */
 uint32_t AIConditionHasPath(uint32_t ai)
 {
 	uint32_t zero = 0;
@@ -7963,10 +7878,8 @@ uint32_t AIConditionPlayerInSight(uint32_t ai)
 	return eax;
 }
 
-/* The AI script's condition 0x06 (aidata.spt, the table at 0x1B1A48): the MoveTowardsTarget_NotVisible
-   rules ask for it false. Gets the target handle from the object's 0x44 field with
-   ObjectGetTargetHandle, validates it with ObjectHandleIsAlive, and returns whether AICanSeeObject
-   reports a flag for the object and target. */
+/* Condition 0x06 (MoveTowardsTarget_NotVisible asks for it false): whether the target is alive and the
+   AI sees it (AICanSeeObject). */
 uint32_t AIConditionTargetVisible(uint32_t ebp, uint32_t ai, uint32_t entity)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, target_handle = 0;
@@ -8101,9 +8014,9 @@ uint32_t AIConditionTargetIsFighter(uint32_t ai, uint32_t entity)
 	return eax;
 }
 
-/* The AI script's condition 0x0A (aidata.spt, the table at 0x1B1A48): GoIdle_TimedOut, CallStrike,
-   FindOverrideTarget and Go_PreviousState_Timer_15 ask for it true. Accumulates vcGameTime deltas into
-   the timer at 0x98 and returns true once the total reaches frames*33, resetting the timer. */
+/* Condition 0x0A (GoIdle_TimedOut, CallStrike, FindOverrideTarget, Go_PreviousState_Timer_15): adds the
+   time since the AI's last update to timer and answers whether it has reached 33 times the parameter,
+   starting it over when it has. */
 uint32_t AIConditionTimerElapsed(uint32_t ai, uint32_t frames)
 {
 	uint32_t eax = 0, ecx = 0, esi = 0;
@@ -8133,9 +8046,8 @@ uint32_t AIConditionTimerElapsed(uint32_t ai, uint32_t frames)
 	return eax;
 }
 
-/* The AI script's condition 0x13 (the table at 0x1B1A48), which no rule of aidata.spt uses:
-   AIConditionTimerElapsed's twin on the AI's second_timer (+0x9C), which counts from the time kept at
-   +0x94. */
+/* Condition 0x13, in no rule of aidata.spt: as AIConditionTimerElapsed on second_timer, which also gains
+   1 each time the answer is no. */
 uint32_t AIConditionSecondTimerElapsed(uint32_t ai, uint32_t frames)
 {
 	uint32_t eax = 0, ecx = 0, esi = 0;
@@ -8166,8 +8078,8 @@ uint32_t AIConditionSecondTimerElapsed(uint32_t ai, uint32_t frames)
 	return eax;
 }
 
-/* The AI script's conditions 0x14 and 0x1E (the table at 0x1B1A48, by aidata.spt's rules):
-   MoveWithinBattleRange and MoveWithinRange_AttendActivityRad ask for it false. */
+/* Conditions 0x14 and 0x1E (MoveWithinBattleRange and MoveWithinRange_AttendActivityRad ask for it
+   false): whether target_distance is at most the lesser of battle_range and the gun's range. */
 uint32_t AIConditionWithinBattleRange(uint32_t ai, uint32_t entity)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0;
@@ -8215,8 +8127,8 @@ uint32_t AIConditionWithinBattleRange(uint32_t ai, uint32_t entity)
 	return eax;
 }
 
-/* The AI script's condition 0x0B (the table at 0x1B1A48, by aidata.spt's rules): FireOnTarget and
-   GoAttack_TargetInRange ask for it true, GoSearch_TargetOutOfRange false. */
+/* Condition 0x0B (FireOnTarget, GoAttack_TargetInRange; GoSearch_TargetOutOfRange false): whether
+   target_distance is at most the greater of battle_range and the gun's range. */
 uint32_t AIConditionTargetInRange(uint32_t ai, uint32_t entity)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0;
@@ -8264,10 +8176,8 @@ uint32_t AIConditionTargetInRange(uint32_t ai, uint32_t entity)
 	return eax;
 }
 
-/* The AI script's condition 0x15, which no rule of aidata.spt uses: AIConditionWithinBattleRange with
-   the entity's +0xB4 weapon record in place of +0xAC: target_distance at most the lesser of battle_range
-   and that record's range (+8, WeaponSpec.range). +0xAC follows the gun's ammo (+0xA8) and +0xB4 the
-   missiles' count (+0xB0), which is all that says the first is the gun's and this one the missiles'. */
+/* Condition 0x15, in no rule of aidata.spt: whether target_distance is at most the lesser of
+   battle_range and the missile launcher's range. */
 uint32_t AIConditionWithinMissileBattleRange(uint32_t ai, uint32_t entity)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0;
@@ -8356,8 +8266,8 @@ uint32_t AIConditionActivityIs(uint32_t ai, uint32_t activity)
 	return eax;
 }
 
-/* The AI script's condition 0x18 (the table at 0x1B1A48), which no rule of aidata.spt uses: with the
-   object non-null, whether VeritechIsInMode of its handle at +0x44 is the parameter mode as an integer. */
+/* Condition 0x18, in no rule of aidata.spt: whether the entity is a veritech in the mode the parameter
+   numbers (0 battloid, 1 guardian, 2 fighter). */
 uint32_t AIConditionOwnerModeIs(uint32_t ai, uint32_t mode)
 {
 	uint32_t eax = 0, entity = 0, esi = 0, mode_2 = 0;
@@ -8374,9 +8284,8 @@ uint32_t AIConditionOwnerModeIs(uint32_t ai, uint32_t mode)
 	return eax;
 }
 
-/* The AI script's condition 0x1C (aidata.spt, the table at 0x1B1A48): GoAlerted and GoAttacking ask for
-   it true, GoIdle_NoTarget and GoReturn_NoTarget false. Returns whether ObjectHandleIsAlive reports the
-   object's handle at +0xBC as valid (non-zero), 0 if the object is null. */
+/* Condition 0x1C (GoAlerted, GoAttacking; GoIdle_NoTarget and GoReturn_NoTarget false): whether the AI's
+   target is alive. */
 uint32_t AIConditionHasTarget(uint32_t ai)
 {
 	uint32_t carry = 0;
@@ -8396,9 +8305,8 @@ uint32_t AIConditionHasTarget(uint32_t ai)
 	return eax;
 }
 
-/* The AI script's condition 0x1D (aidata.spt, the table at 0x1B1A48): GoReturn_HaveGoneTooFar asks for
-   it false. Whether the float at +0xA0 less four times the one the type's record +0x30 points at is
-   under the one at +0xA4. */
+/* Condition 0x1D (GoReturn_HaveGoneTooFar asks for it false): whether the entity is within
+   activity_radius of its origin, four of its radii allowed for. */
 uint32_t AIConditionWithinOriginRange(uint32_t ai, uint32_t entity)
 {
 	uint32_t eax = 0, ecx = 0;
@@ -8429,8 +8337,8 @@ uint32_t AIConditionWithinOriginRange(uint32_t ai, uint32_t entity)
 	return eax;
 }
 
-/* The AI script's condition 0x17: GoIdle_HaveReturned asks for it true. Whether the float at ai+0xA0
-   less twice the one the type's record +0x30 points at is under distance. */
+/* Condition 0x17 (GoIdle_HaveReturned): whether the entity is within the parameter of its origin, two of
+   its radii allowed for. */
 uint32_t AIConditionHasReturned(uint32_t ai, uint32_t entity, uint32_t distance)
 {
 	uint32_t eax = 0, ecx = 0;
@@ -8464,8 +8372,7 @@ uint32_t AIConditionHasReturned(uint32_t ai, uint32_t entity, uint32_t distance)
 	return eax;
 }
 
-/* The AI script's condition 0x12, which no rule of aidata.spt uses: whether the entity's hit points (its
-   +0x174, the weapons session's Entity.hit_points) are over the parameter hit_points. */
+/* Condition 0x12, in no rule of aidata.spt: whether the entity's hit_points are over the parameter. */
 uint32_t AIConditionHitPointsOver(uint32_t ai, uint32_t entity, uint32_t hit_points)
 {
 	uint32_t eax = 0;
@@ -8483,8 +8390,7 @@ uint32_t AIConditionHitPointsOver(uint32_t ai, uint32_t entity, uint32_t hit_poi
 	return eax;
 }
 
-/* zeroes the ten-entry array at +0x18 and the count at +0x40 and current index at +0x44 of the structure
-   it is given. */
+/* Takes every condition off a rule. */
 uint32_t AIRuleClearConditions(uint32_t rule)
 {
 	uint32_t eax = 0, edx = 0;
@@ -8497,8 +8403,7 @@ uint32_t AIRuleClearConditions(uint32_t rule)
 	return eax;
 }
 
-/* copies the five dwords at offsets 0, 4, 8, 0xC and 0x10 of source into destination, which its caller
-   takes from the record table at 0x26E320. */
+/* Copies one AICondition record over another. */
 void AIConditionCopy(uint32_t destination, uint32_t source)
 {
 	uint32_t eax = 0, ecx = 0;
@@ -8538,7 +8443,7 @@ uint32_t AIConditionCopyTail(uint32_t eax, uint32_t source, uint32_t destination
 	return eax;
 }
 
-/* if the count at +0x40 is below 10, stores condition in the array at +0x18 and increments the count. */
+/* Adds condition to the rule's list, nine at most, and says whether there was room. */
 void AIRuleAddCondition(uint32_t rule, uint32_t condition)
 {
 	uint32_t eax = 0, ecx = 0;
@@ -8556,8 +8461,7 @@ void AIRuleAddCondition(uint32_t rule, uint32_t condition)
 	}
 }
 
-/* if slot is below the count at +0x40 and below 10, stores it at +0x44 and returns the array element at
-   +0x18 + slot*4. */
+/* The rule's condition in slot, or 0 past condition_count; notes the slot in condition_cursor. */
 uint32_t AIRuleGetCondition(uint32_t rule, uint32_t slot)
 {
 	uint32_t eax = 0, ecx = 0;
@@ -8577,8 +8481,7 @@ uint32_t AIRuleGetCondition(uint32_t rule, uint32_t slot)
 	return eax;
 }
 
-/* scans the 1000 records of 0x14 bytes at 0x26E320 for the first whose field at +0xC is zero and returns
-   its index, or 0xFFFFFFFF. */
+/* The first free record of AIConditions (no function), or -1 when all 1000 are taken. */
 uint32_t AIConditionsFindFree(void)
 {
 	uint16_t ecx = 0;
@@ -8598,9 +8501,8 @@ uint32_t AIConditionsFindFree(void)
 	return eax;
 }
 
-/* How many objects of the entity entity's team are within distance of it: walks TargetListBuild's list
-   of team -1 when the entity's +0x184 is -1, of team 1 otherwise, and counts the ones whose position
-   (GameObjectGetVector) is that near; the entity is not left out. arg0 is not used. */
+/* How many objects of the entity's team (the target list of side -1, or of side 1) are within distance
+   of it, itself included. */
 uint32_t TeamCountWithinRadius(uint32_t entity, uint32_t distance)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, object_handle = 0, vector = 0;
@@ -8642,7 +8544,7 @@ uint32_t TeamCountWithinRadius(uint32_t entity, uint32_t distance)
 	{
 		vector = g_esp;
 		object_handle = MEM32(ebp + esi * 4u);
-		eax = GameObjectGetVector(object_handle, vector);
+		eax = ObjectHandleGetPosition(object_handle, vector);
 		if (eax != 0u)
 		{
 			stack_18 = ebx + 8u;
@@ -8666,8 +8568,8 @@ uint32_t TeamCountWithinRadius(uint32_t entity, uint32_t distance)
 	return eax;
 }
 
-/* The AI script's condition 0x23 (the table at 0x1B1A48), which no rule of aidata.spt uses: whether
-   TeamCountWithinRadius finds nobody within the attention_radius (+0x24) of the entity. */
+/* Condition 0x23, in no rule of aidata.spt: whether TeamCountWithinRadius finds nobody within
+   attention_radius of the entity. */
 uint32_t AIConditionNoTeammateNearby(uint32_t ai, uint32_t entity)
 {
 	uint32_t carry = 0;
@@ -8748,10 +8650,8 @@ uint32_t AIConditionOutnumbered(uint32_t ai, uint32_t entity)
 	return eax;
 }
 
-/* The AI script's condition 0x22 (aidata.spt, the table at 0x1B1A48): Flee_ReversePath asks for it true.
-   With a path, takes the nearest live one of the entity's targets (the handles at its +0x1A8, +0x1A4 of
-   them) and answers whether the node of the path the AI heads to (path_node) is nearer that target than
-   the entity is: going on would bring it closer. */
+/* Condition 0x22, Flee_ReversePath's: with a path, whether the node the AI heads to is nearer to the
+   nearest live one of its entity's lock_targets than the entity is. */
 uint32_t AIConditionPathLeadsToTarget(uint32_t ai, uint32_t entity)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node_handle = 0, object_handle = 0, vector = 0;
@@ -8795,7 +8695,7 @@ uint32_t AIConditionPathLeadsToTarget(uint32_t ai, uint32_t entity)
 		{
 			vector = g_esp;
 			object_handle = MEM32(ebp);
-			GameObjectGetVector(object_handle, vector);
+			ObjectHandleGetPosition(object_handle, vector);
 			stack_14 = g_esp;
 			stack = edi + 8u;
 			ebx = stack;
@@ -8822,7 +8722,7 @@ uint32_t AIConditionPathLeadsToTarget(uint32_t ai, uint32_t entity)
 	}
 	vector = g_esp;
 	object_handle = MEM32(edi + eax * 4u + 0x1A8u);
-	GameObjectGetVector(object_handle, vector);
+	ObjectHandleGetPosition(object_handle, vector);
 	esi = stack_200000;
 	node_handle = MEM32(esi + 0xC8u);
 	eax = NodeGetOwnPart(node_handle);
@@ -8845,9 +8745,8 @@ uint32_t AIConditionPathLeadsToTarget(uint32_t ai, uint32_t entity)
 	return eax;
 }
 
-/* The AI script's condition 0x20 (the table at 0x1B1A48), which no rule of aidata.spt uses: whether the
-   object of the assigned-target handle at +0x70 is within the parameter radius of the entity's position
-   (+8), as VectorDistance gives it. */
+/* Condition 0x20, in no rule of aidata.spt: whether the assigned_target is within the parameter radius
+   of the entity. */
 uint32_t AIConditionAssignedTargetWithin(uint32_t ai, uint32_t entity, uint32_t radius)
 {
 	uint32_t a = 0, b = 0, eax = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, object_handle = 0, vector = 0;
@@ -8875,7 +8774,7 @@ uint32_t AIConditionAssignedTargetWithin(uint32_t ai, uint32_t entity, uint32_t 
 		{
 			vector = g_esp;
 			object_handle = MEM32(esi + 0x70u);
-			GameObjectGetVector(object_handle, vector);
+			ObjectHandleGetPosition(object_handle, vector);
 			b = g_esp;
 			a = edi + 8u;
 			f0 = VectorDistance(a, b);
@@ -8892,9 +8791,8 @@ uint32_t AIConditionAssignedTargetWithin(uint32_t ai, uint32_t entity, uint32_t 
 	return eax;
 }
 
-/* The AI script's condition 0x0E (the table at 0x1B1A48), which no rule of aidata.spt uses: whether the
-   distance between the point to be at (+0x58 of the AI) and the entity's position (+8) is at most the
-   parameter radius. */
+/* Condition 0x0E, in no rule of aidata.spt: whether the entity is within the parameter radius of
+   destination. */
 uint32_t AIConditionNearDestination(uint32_t ebx, uint32_t ai, uint32_t entity, uint32_t radius)
 {
 	uint32_t eax = 0, ebx_2 = 0, ecx = 0;
@@ -8947,10 +8845,8 @@ uint32_t AIConditionNearDestination(uint32_t ebx, uint32_t ai, uint32_t entity, 
 	return eax;
 }
 
-/* The AI script's condition 0x11 (aidata.spt, the table at 0x1B1A48): GoAlerted and
-   GoAttacking_TargetInAttentionRadius ask for it true, GoPursue false. Returns 1 when the distance
-   between the positions of the two game objects (ObjectGetTargetHandle, GameObjectGetVector), reduced by
-   entity's +0x30 value times 4, is not greater than ai's +0x24, else 0. */
+/* Condition 0x11 (GoAlerted, GoAttacking_TargetInAttentionRadius; GoPursue false): whether the target is
+   within attention_radius, four of the entity's radii allowed for. */
 uint32_t AIConditionTargetInAttentionRadius(uint32_t ai, uint32_t entity)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, object_handle = 0, vector = 0;
@@ -9011,7 +8907,7 @@ uint32_t AIConditionTargetInAttentionRadius(uint32_t ai, uint32_t entity)
 		vector = g_esp + 0xCu;
 		object_handle = edi;
 		MEM32(g_esp + 8u) = MEM32(eax + 0x10u);
-		GameObjectGetVector(object_handle, vector);
+		ObjectHandleGetPosition(object_handle, vector);
 		stack = g_esp + 0xCu;
 		stack_1C = g_esp;
 		ebx = stack_1C;
@@ -9040,10 +8936,9 @@ uint32_t AIConditionTargetInAttentionRadius(uint32_t ai, uint32_t entity)
 	return eax;
 }
 
-/* The AI script's condition 0x16 (aidata.spt, the table at 0x1B1A48): GoAlert_TargetWithinActivityRange
-   asks for it true, GoReturn_HaveGoneTooFar false. Returns 1 when the distance from ai's +0xA8 point to
-   the position of the object found by ObjectGetTargetHandle (ObjectHandleIsAlive, GameObjectGetVector,
-   VectorDistance), reduced by entity's +0x30 value times 4, is less than ai's +0xA4, else 0. */
+/* Condition 0x16 (GoAlert_TargetWithinActivityRange; GoReturn_HaveGoneTooFar false): meant to ask
+   whether the target is within activity_radius of the AI's origin, it throws that distance away and,
+   with a live target, answers as AIConditionWithinOriginRange does of the AI itself. */
 uint32_t AIConditionTargetInActivityRange(uint32_t ai, uint32_t entity)
 {
 	uint32_t a = 0, b = 0, eax = 0, ebx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, object_handle = 0, vector = 0;
@@ -9080,7 +8975,7 @@ uint32_t AIConditionTargetInActivityRange(uint32_t ai, uint32_t entity)
 	}
 	vector = g_esp;
 	object_handle = edi;
-	GameObjectGetVector(object_handle, vector);
+	ObjectHandleGetPosition(object_handle, vector);
 	b = esi + 0xA8u;
 	a = g_esp;
 	f0 = VectorDistance(a, b);
@@ -9098,8 +8993,7 @@ uint32_t AIConditionTargetInActivityRange(uint32_t ai, uint32_t entity)
 	return eax;
 }
 
-/* clears the four dwords of the record and sets its fifth dword to -1, as gcAIDataReadRules does before
-   filling a type entry. */
+/* Empties a condition record: nothing expected, no function, number -1. */
 void AIConditionClear(uint32_t condition)
 {
 	uint32_t eax = 0, ecx = 0;
@@ -9116,9 +9010,8 @@ void AIConditionClear(uint32_t condition)
 	}
 }
 
-/* copies a record into the global table at 0x26E320 with AIConditionCopy after AIConditionsFindFree,
-   increments the count at 0x20F7E8, and returns the index or -1 when the table already holds 1000
-   entries. */
+/* Copies condition into a free record of AIConditions and returns its index, or -1 when all 1000 are
+   taken. */
 uint32_t AIConditionsAdd(uint32_t condition)
 {
 	uint32_t destination = 0, eax = 0, edi = 0, esi = 0, source = 0;
@@ -9259,9 +9152,8 @@ uint32_t AIStartFollowPath(uint32_t ai_data, uint32_t owner_entity)
 	return eax;
 }
 
-/* Creates the MovementPatternFigure1Node, MovementPatternFigure3Node and MovementPatternFigure4Node game
-   objects once via GameObjectCreate and fills each with a set of positions through PathNodeAddPoint,
-   then marks them made. */
+/* Makes the three movement pattern figures, paths of eight points each that an AI flies round a target,
+   and empties the counts of their six slots. */
 void MovementPatternFiguresCreate(uint32_t *p_ebp, uint32_t *p_esi, uint32_t *p_edi)
 {
 	uint32_t ebp = *p_ebp;
@@ -9718,8 +9610,8 @@ void MovementPatternFiguresCreate(uint32_t *p_ebp, uint32_t *p_esi, uint32_t *p_
 	*p_esi = esi_2;
 }
 
-/* Increments the object's +0x2C0 counter (clamped at 0) and returns 1 when +0x2C4 is in [0,6), +0x2C0 in
-   [0,8) and +0x2C8 is 0, 1 or 2, else 0. */
+/* Steps the AI's figure_point and says whether its figure_slot and the point are still valid, the eight
+   not used up. */
 uint32_t MovementPatternFigureAdvancePoint(uint32_t ai)
 {
 	uint32_t eax = 0, ecx = 0;
@@ -9803,9 +9695,8 @@ uint32_t MovementPatternFigureNodesDestroy(void)
 	return eax;
 }
 
-/* Decrements the global count for the old (type, index) pair in the tables at
-   0x26E280/0x26E2C0/0x26E300, increments the count for the new pair, and stores the new index at +0x2C4
-   and type at +0x2C8. */
+/* Moves the AI's hold from one figure slot to another: takes one off the old slot's count, adds one to
+   the new one's and keeps it in figure_kind and figure_slot. */
 uint32_t EntityAISetSlot(uint32_t ai, uint32_t new_kind, uint32_t new_slot, uint32_t old_kind, uint32_t old_slot)
 {
 	uint32_t negative = 0, overflow = 0;
@@ -9966,8 +9857,8 @@ uint32_t EntityAISetSlotTail(uint32_t ecx, uint32_t ai, uint32_t new_kind, uint3
 	return eax;
 }
 
-/* Writes 1 to sign_out, or -1 when bit 9 of flags is set, as used by AIAssignPathActionAssignTarget. */
-void AIPathActionSetTargetSign(uint16_t flags, uint32_t sign_out)
+/* Gives the way an assigned path is gone along: -1, backward, when bit 9 of its flags is set, else 1. */
+void AIAssignPathActionGetDirection(uint16_t flags, uint32_t sign_out)
 {
 	uint32_t eax = 0;
 
@@ -9980,7 +9871,7 @@ void AIPathActionSetTargetSign(uint16_t flags, uint32_t sign_out)
 	}
 }
 
-/* Writes 1 to the dword at eax, or -1 when bit 9 of flags is set. */
+/* Unused: AIAssignPathActionGetDirection entered 8 bytes in, past its test of the output pointer. */
 void AIPathActionSetTargetSignFromFlags(uint32_t sign_out, uint16_t flags)
 {
 	MEM32(sign_out) = 1u;
@@ -9988,10 +9879,8 @@ void AIPathActionSetTargetSignFromFlags(uint32_t sign_out, uint16_t flags)
 		MEM32(sign_out) = 0xFFFFFFFFu;
 }
 
-/* Copies the object's offset vector out with GameObjectCopyVector, takes the target's position with
-   GameObjectGetVector, builds the direction between them and normalizes it with VectorNormalize, scales
-   it by a vcRandom distance of 600-900, stores the resulting vector at the object's +0x58, and attaches
-   the object to the target with EntityStartFollowAtOffset. */
+/* Puts in destination a point 600 to 900 past the target (900 to 1200 for one that flies), on the line
+   from the entity through it, and follows the target with it as offset. */
 uint32_t AIFollowAtRandomOffset(uint32_t eax, uint32_t ai_data, uint32_t followed_handle, uint32_t target_handle)
 {
 	uint32_t ai = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, followed_handle_2 = 0, ignored = 0, ignored_2 = 0, object = 0, object_handle = 0, offset = 0, out = 0, owner_entity = 0, vector = 0, vector_2 = 0;
@@ -10013,7 +9902,7 @@ uint32_t AIFollowAtRandomOffset(uint32_t eax, uint32_t ai_data, uint32_t followe
 		ebx = followed_handle;
 		out = g_esp + 0x18u;
 		object = ebx;
-		GameObjectCopyVector(object, out);
+		EntityCopyPosition(object, out);
 		MEM32(g_esp + 0x1Cu) = MEM32(esi + 0x5Cu);
 		x86_call(vcRandom_entry, 0x000A8FDFu, 0);
 		eax_2 = g_eax;
@@ -10026,7 +9915,7 @@ uint32_t AIFollowAtRandomOffset(uint32_t eax, uint32_t ai_data, uint32_t followe
 			stack_1FFFF8 = edi + 0x12Cu;
 		vector = g_esp + 0xCu;
 		object_handle = ebp;
-		GameObjectGetVector(object_handle, vector);
+		ObjectHandleGetPosition(object_handle, vector);
 		stack_2C = ebx + 8u;
 		stack = g_esp + 0xCu;
 		stack_30 = g_esp;
@@ -10070,9 +9959,7 @@ uint32_t AIFollowAtRandomOffset(uint32_t eax, uint32_t ai_data, uint32_t followe
 	return eax;
 }
 
-/* Resolves the object from GameObjectLastHandle with GameObjectFromHandle and its target handle with
-   ObjectGetTargetHandle, and when ObjectHandleIsAlive accepts that target, calls
-   EntityStartFollowAtOffset with the object, the target and a fixed (0, 0, 150) point plus 0.8. */
+/* Follows the AI's target, 150 ahead of it. */
 uint32_t AIFollowTargetAtOffset(uint32_t object)
 {
 	uint32_t ai = 0, eax = 0, ebx = 0, edi = 0, entity = 0, esi = 0, followed_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, offset = 0, owner_entity = 0;
@@ -10114,9 +10001,8 @@ uint32_t AIFollowTargetAtOffset(uint32_t object)
 	return eax;
 }
 
-/* When the object's +4 flag bit 4 is clear, gets its target handle with ObjectGetTargetHandle and, if
-   ObjectHandleIsAlive accepts it, calls AIFollowAtRandomOffset to compute and send a random point toward
-   the target. */
+/* Follows the AI's target at a random offset (AIFollowAtRandomOffset), unless it already has a move
+   under way. */
 uint32_t AIFollowTargetAtRandomOffset(uint32_t object)
 {
 	uint32_t ai_data = 0, eax = 0, ebx = 0, edi = 0, entity = 0, esi = 0, followed_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, target_handle = 0;
@@ -10152,9 +10038,7 @@ uint32_t AIFollowTargetAtRandomOffset(uint32_t object)
 	return eax;
 }
 
-/* Resolves the object with GameObjectFromHandle and, when ObjectHandleIsAlive accepts the handle held in
-   the object's field 0x70, calls EntityStartFollowAtOffset with that handle and a fixed (0, 0, 150)
-   point plus 0.8. */
+/* Follows the assigned_target, 150 ahead of it. */
 uint32_t AIFollowAssignedTargetAtOffset(uint32_t object)
 {
 	uint32_t ai = 0, eax = 0, edi = 0, esi = 0, followed_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, offset = 0, owner_entity = 0;
@@ -10194,8 +10078,7 @@ uint32_t AIFollowAssignedTargetAtOffset(uint32_t object)
 	return eax;
 }
 
-/* When the object's +0 flag bit 0x40 and +4 flag bit 4 are clear, calls AIFollowAtRandomOffset with the
-   handle held in the object's field 0x70 if ObjectHandleIsAlive accepts it. */
+/* Follows the assigned_target at a random offset, unless landed or already moving. */
 uint32_t AIFollowAssignedTargetAtRandomOffset(uint32_t object)
 {
 	uint32_t ai_data = 0, eax = 0, edi = 0, esi = 0, followed_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, target_handle = 0;
@@ -10228,9 +10111,9 @@ uint32_t AIFollowAssignedTargetAtRandomOffset(uint32_t object)
 	return eax;
 }
 
-/* Selects a MovementPatternFigure node (Figure1Node, Figure3Node or Figure4Node) by pattern and index,
-   gets its GameObject with GameObjectFromHandle, and transforms the point at the indexed entry of
-   NodeGetOwnPart's result with vcTransformPoint. */
+/* Gives the place of a figure's point (0 to 7) turned for a slot (0 to 5): the first figure by the
+   slot's heading and a random tilt, the other two by the slot's three angles. Says whether the numbers
+   were valid. */
 uint32_t MovementPatternFigureGetWorldPoint(uint32_t figure, uint32_t slot, uint32_t point_index, uint32_t world_point)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, node_handle = 0, out = 0, pitch = 0, point = 0, position = 0, roll = 0, rotation = 0;
@@ -10342,10 +10225,7 @@ uint32_t MovementPatternFigureGetWorldPoint(uint32_t figure, uint32_t slot, uint
 	return eax;
 }
 
-/* Picks the first of the six slots of the first movement pattern that no entity has
-   (MovementPatternFigureSlotUsers), else the one with the fewest, and gives it to the entity with
-   EntityAISetSlot; clears its +0x2C0. The first pattern's counterpart of
-   MovementPatternFigure1AssignLeastUsedSlot. */
+/* Starts the AI over on the first figure, on a slot nobody holds or the least held one. */
 uint32_t MovementPatternFigureAssignLeastUsedSlot(uint32_t ai_data)
 {
 	uint32_t ai = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, new_kind = 0, new_slot = 0, old_kind = 0, old_slot = 0;
@@ -10512,9 +10392,7 @@ uint32_t MovementPatternFigure1AssignLeastUsedSlot(uint32_t ai_data)
 	return eax;
 }
 
-/* Resets the object's field at 0x2C0 and chooses the first of the six counters at 0x26E280 that is not
-   positive, otherwise the one with the smallest value, then calls EntityAISetSlot with slot type 2, that
-   index, and the object's fields at 0x2C4 and 0x2C8. */
+/* Starts the AI over on the third figure, on a slot nobody holds or the least held one. */
 void MovementPatternFigure2AssignLeastUsedSlot(uint32_t ai_data)
 {
 	uint32_t ai = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, new_kind = 0, new_slot = 0, old_kind = 0, old_slot = 0;
@@ -10596,12 +10474,9 @@ void MovementPatternFigure2AssignLeastUsedSlot(uint32_t ai_data)
 	EntityAISetSlot(ai, new_kind, new_slot, old_kind, old_slot);
 }
 
-/* When the guard argument is nonzero, increments the object's slot counter with
-   MovementPatternFigureAdvancePoint (calling MovementPatternFigureAssignLeastUsedSlot when that check
-   fails) and, if the object's index at 0x2C4 is valid, gets the movement pattern figure's world point
-   with MovementPatternFigureGetWorldPoint and calls EntityStartFollowAtOffset to attach the entity at
-   that point. */
-uint32_t MovementPatternFigureAttachEntity(uint32_t eax, uint32_t object, uint32_t owner, uint32_t target_handle)
+/* Flies the AI to the next point of the first figure round target, taking a slot when it has none or has
+   used up its eight points, and keeps that point, two radii higher, as the offset it follows at. */
+uint32_t MovementPatternFigureWorldPointApply(uint32_t eax, uint32_t object, uint32_t owner, uint32_t target_handle)
 {
 	uint32_t ai = 0, ai_data = 0, eax_2 = 0, edi = 0, esi = 0, figure = 0, followed_handle = 0, offset = 0, owner_entity = 0, point_index = 0, slot = 0, world_point = 0;
 	uint32_t saved_owner = 0;
@@ -10644,10 +10519,7 @@ uint32_t MovementPatternFigureAttachEntity(uint32_t eax, uint32_t object, uint32
 	return eax;
 }
 
-/* Gets movement figure 1's world point for the object with MovementPatternFigureGetWorldPoint, first
-   adding the figure with MovementPatternFigure1AssignLeastUsedSlot when
-   MovementPatternFigureAdvancePoint finds the movement pattern missing, and passes that point plus a
-   scaled float to EntityStartFollowAtOffset. */
+/* MovementPatternFigureWorldPointApply for the second figure. */
 uint32_t MovementPatternFigure1WorldPointApply(uint32_t eax, uint32_t object, uint32_t owner, uint32_t target_handle)
 {
 	uint32_t ai = 0, ai_data = 0, eax_2 = 0, edi = 0, esi = 0, figure = 0, followed_handle = 0, offset = 0, owner_entity = 0, point_index = 0, slot = 0, world_point = 0;
@@ -10691,10 +10563,7 @@ uint32_t MovementPatternFigure1WorldPointApply(uint32_t eax, uint32_t object, ui
 	return eax;
 }
 
-/* Gets movement figure 2's world point for the object with MovementPatternFigureGetWorldPoint, first
-   adding the figure with MovementPatternFigure2AssignLeastUsedSlot when
-   MovementPatternFigureAdvancePoint finds the movement pattern missing, and passes that point plus a
-   scaled float to EntityStartFollowAtOffset. */
+/* MovementPatternFigureWorldPointApply for the third figure. */
 uint32_t MovementPatternFigure2WorldPointApply(uint32_t eax, uint32_t object, uint32_t owner, uint32_t target_handle)
 {
 	uint32_t ai = 0, ai_data = 0, eax_2 = 0, edi = 0, esi = 0, figure = 0, followed_handle = 0, offset = 0, owner_entity = 0, point_index = 0, slot = 0, world_point = 0;
@@ -10738,10 +10607,8 @@ uint32_t MovementPatternFigure2WorldPointApply(uint32_t eax, uint32_t object, ui
 	return eax;
 }
 
-/* Returns eax unchanged when the object at object has bit 0x40 at offset 0 or bit 4 at offset 4 set,
-   otherwise resolves its own handle at 0x44 with GameObjectFromHandle, reads its target with
-   ObjectGetTargetHandle and applies MovementPatternFigureAttachEntity to the resolved target object. */
-uint32_t ObjectApplyTargetWorldPoint(uint32_t eax, uint32_t object)
+/* Flies the first figure round the AI's target, unless it is landed or already moving. */
+uint32_t ObjectTargetMovementPatternFigureApply(uint32_t eax, uint32_t object)
 {
 	uint32_t eax_2 = 0, ebx = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, owner = 0, target_handle = 0;
 
@@ -10770,14 +10637,12 @@ uint32_t ObjectApplyTargetWorldPoint(uint32_t eax, uint32_t object)
 		target_handle = esi;
 		owner = edi;
 		object = ebx;
-		eax = MovementPatternFigureAttachEntity(eax, object, owner, target_handle);
+		eax = MovementPatternFigureWorldPointApply(eax, object, owner, target_handle);
 	}
 	return eax;
 }
 
-/* Returns early when the object is flagged (byte +0 or byte +4), else resolves its owner object from the
-   handle at +0x44, gets its target with ObjectGetTargetHandle and, when ObjectHandleIsAlive accepts that
-   target, calls MovementPatternFigure1WorldPointApply on the object, target and owner. */
+/* Flies the second figure round the AI's target, unless it is landed or already moving. */
 uint32_t ObjectTargetMovementPatternFigure1Apply(uint32_t eax, uint32_t object)
 {
 	uint32_t eax_2 = 0, ebx = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, owner = 0, target_handle = 0;
@@ -10812,9 +10677,7 @@ uint32_t ObjectTargetMovementPatternFigure1Apply(uint32_t eax, uint32_t object)
 	return eax;
 }
 
-/* Returns early when the object is flagged (byte +0 or byte +4), else resolves its owner object from the
-   handle at +0x44, gets its target with ObjectGetTargetHandle and, when ObjectHandleIsAlive accepts that
-   target, calls MovementPatternFigure2WorldPointApply on the object, target and owner. */
+/* Flies the third figure round the AI's target, unless it is landed or already moving. */
 uint32_t ObjectTargetMovementPatternFigure2Apply(uint32_t eax, uint32_t ai)
 {
 	uint32_t eax_2 = 0, ebx = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, object = 0, owner = 0, target_handle = 0;
@@ -10849,9 +10712,7 @@ uint32_t ObjectTargetMovementPatternFigure2Apply(uint32_t eax, uint32_t ai)
 	return eax;
 }
 
-/* Returns eax unchanged when the object has bit 0x40 at offset 0 or bit 4 at offset 4 set, otherwise
-   resolves its own handle at 0x44 with GameObjectFromHandle and applies
-   MovementPatternFigure1WorldPointApply to the object resolved from the handle at 0x70. */
+/* Flies the second figure round the assigned_target, unless the AI is landed or already moving. */
 uint32_t ObjectApplyMovementPatternFigure1WorldPoint(uint32_t eax, uint32_t object)
 {
 	uint32_t eax_2 = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, owner = 0, target_handle = 0;
@@ -10883,9 +10744,7 @@ uint32_t ObjectApplyMovementPatternFigure1WorldPoint(uint32_t eax, uint32_t obje
 	return eax;
 }
 
-/* Returns eax unchanged when the object has bit 0x40 at offset 0 or bit 4 at offset 4 set, otherwise
-   resolves its own handle at 0x44 with GameObjectFromHandle and applies
-   MovementPatternFigure2WorldPointApply to the object resolved from the handle at 0x70. */
+/* Flies the third figure round the assigned_target, unless the AI is landed or already moving. */
 uint32_t ObjectApplyMovementPatternFigure2WorldPoint(uint32_t eax, uint32_t object)
 {
 	uint32_t eax_2 = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, owner = 0, target_handle = 0;
@@ -10917,10 +10776,8 @@ uint32_t ObjectApplyMovementPatternFigure2WorldPoint(uint32_t eax, uint32_t obje
 	return eax;
 }
 
-/* Returns eax unchanged when the object has bit 0x40 at offset 0 or bit 4 at offset 4 set, otherwise
-   resolves its own handle at 0x44 with GameObjectFromHandle and applies
-   MovementPatternFigureAttachEntity to the object resolved from the handle at 0x70. */
-uint32_t ObjectApplyMovementPatternWorldPoint(uint32_t eax, uint32_t object)
+/* Flies the first figure round the assigned_target, unless the AI is landed or already moving. */
+uint32_t ObjectApplyMovementPatternFigureWorldPoint(uint32_t eax, uint32_t object)
 {
 	uint32_t eax_2 = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, owner = 0, target_handle = 0;
 
@@ -10946,15 +10803,14 @@ uint32_t ObjectApplyMovementPatternWorldPoint(uint32_t eax, uint32_t object)
 		target_handle = EntityAI_assigned_target(esi);
 		owner = edi;
 		object = esi;
-		eax = MovementPatternFigureAttachEntity(eax, object, owner, target_handle);
+		eax = MovementPatternFigureWorldPointApply(eax, object, owner, target_handle);
 	}
 	return eax;
 }
 
-/* Moves the object whose position is at +0x58 one step toward the target whose handle is in *p_ebx,
-   taking the direction from GameObjectGetVector and VectorNormalize and the step from VectorDistance
-   scaled by the object's vtable speed field, then calls EntityMoveAndTurnToPoint (0.8f, 0.0f); when the
-   object's flag bit 8 is set it delegates to EntityFollowPathToPoint. */
+/* Moves an AI that is not landed toward a target, to a point short of it by standoff less four radii, by
+   the path graph when it moves along paths; a point within four radii of the present destination is not
+   taken. */
 void AIMoveTowardTarget(uint32_t ai_data, uint32_t target_handle, uint32_t arg2)
 {
 	uint32_t a = 0, ai = 0, b = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, esi = 0, followed_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle = 0, owner_entity = 0, point = 0, radius_scale = 0, speed = 0, vector = 0, vector_2 = 0;
@@ -10995,7 +10851,7 @@ void AIMoveTowardTarget(uint32_t ai_data, uint32_t target_handle, uint32_t arg2)
 	{
 		vector_2 = g_esp + 0x18u;
 		object_handle = edi;
-		GameObjectGetVector(object_handle, vector_2);
+		ObjectHandleGetPosition(object_handle, vector_2);
 		edi = esi + 8u;
 		saved_edi = edi;
 		stack_2C = g_esp + 0x18u;
@@ -11054,9 +10910,7 @@ void AIMoveTowardTarget(uint32_t ai_data, uint32_t target_handle, uint32_t arg2)
 	g_esp = g_esp + 0x24u;
 }
 
-/* Resolves the object from its handle at +0x44, and when flag bit 8 is clear sets bit 1 of its +0x18
-   flags, takes the target position with GameObjectGetVector and calls EntityMoveAndTurnToPoint (0.0f,
-   1.0f), otherwise delegating to EntityFollowPathToPoint. */
+/* Sends the AI all the way to the target, turned to it, by the path graph when it moves along paths. */
 uint32_t AIApproachTarget(uint32_t ebp, uint32_t object, uint32_t target_handle)
 {
 	uint32_t ai = 0, ai_data = 0, eax = 0, ebx = 0, edi = 0, entity = 0, esi = 0, followed_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, object_handle = 0, owner_entity = 0, point = 0, radius_scale = 0, speed = 0, vector = 0;
@@ -11089,7 +10943,7 @@ uint32_t AIApproachTarget(uint32_t ebp, uint32_t object, uint32_t target_handle)
 	{
 		vector = g_esp;
 		object_handle = ebx;
-		eax = GameObjectGetVector(object_handle, vector);
+		eax = ObjectHandleGetPosition(object_handle, vector);
 		radius_scale = 0u;
 		speed = 0x3F800000u;
 		point = g_esp;
@@ -11108,9 +10962,8 @@ uint32_t AIApproachTarget(uint32_t ebp, uint32_t object, uint32_t target_handle)
 	return eax;
 }
 
-/* Resolves the handle in target_handle with ObjectHandleIsAlive and writes 0 through p_eax and returns
-   when it is null or the float distance is less than the float limit, otherwise sets bits 6 at offset
-   0x18 of object and calls AIMoveTowardTarget on the resolved object and writes 1 through p_eax. */
+/* When the target is alive and distance is limit or more, moves toward it as far as limit
+   (AIMoveTowardTarget); says whether it did. */
 uint32_t AIMoveTowardTargetIfBeyond(uint32_t object, uint32_t limit, uint32_t target_handle, uint32_t distance)
 {
 	uint32_t ai_data = 0, arg2 = 0, eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, target_handle_2 = 0;
@@ -11140,10 +10993,9 @@ uint32_t AIMoveTowardTargetIfBeyond(uint32_t object, uint32_t limit, uint32_t ta
 	return eax;
 }
 
-/* Detaches the object's attachment with GameObjectDetachAttachment, computes heading/pitch/roll with
-   MatrixGetHeadingPitchRoll and a direction with VectorSetFromHeadingPitch, and sets the object's
-   action-state field to 1 (0x41 when flag bit 1 is set, or-ed with 4 when flag bit 2 is set), bailing
-   out early when flag 0x40 is already set. */
+/* For the level's "AI Land" action: unless the AI has landed already, takes it off its path, sends it to
+   the landing node (by the path graph when it moves along paths), turned to the node's heading, and
+   leaves orders for its arrival. */
 void AIStartLanding(uint32_t ebp, uint32_t object, uint32_t owner_entity, uint32_t point)
 {
 	uint32_t ai = 0, ai_data = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, esi = 0, heading = 0, ignored = 0, matrix = 0, out = 0, pitch = 0, position = 0, radius_scale = 0, roll = 0, speed = 0, target_handle = 0, use_point = 0;
@@ -11159,7 +11011,7 @@ void AIStartLanding(uint32_t ebp, uint32_t object, uint32_t owner_entity, uint32
 		return;
 	}
 	ai_data = esi;
-	GameObjectDetachAttachment(ai_data);
+	AILeavePath(ai_data);
 	eax = MEM32(esi);
 	edi = saved_point;
 	ebx = saved_owner_entity;
@@ -11212,9 +11064,9 @@ void AIStartLanding(uint32_t ebp, uint32_t object, uint32_t owner_entity, uint32
 	g_esp = g_esp + 0x18u;
 }
 
-/* Clears flag 0x40 of the object, detaches its attachment with GameObjectDetachAttachment, aligns it
-   with MatrixGetHeadingPitchRoll and VectorSetFromHeadingPitch, and sets its action-state field to 9
-   (0x49 when flag bit 1 is set, or-ed with 4 when flag bit 2 is set). */
+/* For the level's "AI TakeOff" action: takes the AI off its path, clears its landed flag, sends it to
+   the take-off node (by the path graph when it moves along paths), turned to the node's heading, and
+   leaves orders for its arrival. */
 void AIStartTakeOff(uint32_t ebp, uint32_t object, uint32_t owner_entity, uint32_t point)
 {
 	uint32_t ai = 0, ai_data = 0, eax = 0, ebx = 0, edi = 0, edx = 0, entity = 0, esi = 0, heading = 0, ignored = 0, matrix = 0, out = 0, pitch = 0, position = 0, radius_scale = 0, roll = 0, speed = 0, target_handle = 0, use_point = 0;
@@ -11225,7 +11077,7 @@ void AIStartTakeOff(uint32_t ebp, uint32_t object, uint32_t owner_entity, uint32
 	saved_point = point;
 	esi = object;
 	ai_data = esi;
-	GameObjectDetachAttachment(ai_data);
+	AILeavePath(ai_data);
 	ebx = saved_point;
 	edi = saved_owner_entity;
 	edx = MEM32(esi) & ~0x40u;
@@ -11280,9 +11132,8 @@ void AIStartTakeOff(uint32_t ebp, uint32_t object, uint32_t owner_entity, uint32
 	g_esp = g_esp + 0x18u;
 }
 
-/* The AI script's actions 0x01 and 0x03 (the table at 0x1B1BB8), which no rule of aidata.spt uses: when
-   the object is not null and its flag bit 1 is clear, starts activity 2 (moving to its target) with
-   AIStartActivity and hands back its answer. */
+/* Actions 0x01 and 0x03, in no rule of aidata.spt: unless told to stay, starts activity 2, moving to its
+   target, and nothing more. */
 uint32_t AIActionStartMovingToTarget(uint32_t ai)
 {
 	uint32_t activity = 0, eax = 0;
@@ -11297,11 +11148,9 @@ uint32_t AIActionStartMovingToTarget(uint32_t ai)
 	return eax;
 }
 
-/* The AI script's action 0x02 (aidata.spt, the table at 0x1B1BB8), the rules MoveWithinBattleRange and
-   MoveWithinRange_AttendActivityRad. Validates the object and target, gets the target handle with
-   ObjectGetTargetHandle, enters state 2 with AIStartActivity, and calls AIMoveTowardTargetIfBeyond with
-   the object's +0x28 value clamped down to the float at the target's +0xAC limit (or unclamped when that
-   limit is absent or zero). */
+/* The MoveWithinBattleRange and MoveWithinRange_AttendActivityRad action: unless told to stay, starts
+   activity 2 and moves toward a live target while it is farther than the lesser of battle_range and the
+   gun's range. */
 uint32_t AIActionMoveWithinRange(uint32_t eax, uint32_t ai, uint32_t entity)
 {
 	uint32_t activity = 0, distance = 0, eax_2 = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, limit = 0, object = 0, target_handle = 0;
@@ -11369,11 +11218,8 @@ uint32_t AIActionMoveWithinRange(uint32_t eax, uint32_t ai, uint32_t entity)
 	return eax_2;
 }
 
-/* The AI script's action 0x2B (aidata.spt, the table at 0x1B1BB8), the rules
-   MoveTowardsTarget_NotVisible and MoveTowardTarget_NotVisible_W_ActivityRng. Unless bit 0 of +4 is set,
-   takes the target of the AI ai's object (ObjectGetTargetHandle), enters state 2 (AIStartActivity) and
-   moves toward it with AIMoveTowardTargetIfBeyond, beyond a distance from the record at entity+0xAC, or
-   twice the float the type's record +0x30 points at, or a quarter of +0x28. */
+/* The MoveTowardsTarget_NotVisible rules' action: unless told to stay, starts activity 2 and moves in
+   until as near as the gun's minimum range (at most battle_range), or, with none, two radii. */
 uint32_t AIActionMoveTowardsTarget(uint32_t eax, uint32_t ai, uint32_t entity)
 {
 	uint32_t activity = 0, distance = 0, eax_2 = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, limit = 0, object = 0, target_handle = 0;
@@ -11455,9 +11301,8 @@ uint32_t AIActionMoveTowardsTarget(uint32_t eax, uint32_t ai, uint32_t entity)
 	return eax;
 }
 
-/* The AI script's action 0x2A (aidata.spt, the table at 0x1B1BB8), the rule FindOverrideTarget. When the
-   entity is alive (int16 at +0x1A4 > 1) and its field at +0x1CC is zero, sets the timed field named by
-   +0x1AC to 0x12C plus a vcRandom value mod 0x96 with EntitySetTimedField. */
+/* The FindOverrideTarget action: with two or more lock_targets and no target held, holds the second as
+   the entity's target for 10 to 15 s. */
 uint32_t AIActionFindOverrideTarget(uint32_t eax, uint32_t ai, uint32_t entity)
 {
 	uint32_t eax_2 = 0, esi = 0, frames = 0, ignored = 0, target_handle = 0;
@@ -11476,15 +11321,14 @@ uint32_t AIActionFindOverrideTarget(uint32_t eax, uint32_t ai, uint32_t entity)
 				frames = x86_urem64(0u, eax_2, 0x96u) + 0x12Cu;
 				target_handle = Entity_lock_targets(esi)[1];
 				entity = esi;
-				eax = EntitySetTimedField(entity, target_handle, frames);
+				eax = EntityHoldTarget(entity, target_handle, frames);
 			}
 		}
 	}
 	return eax;
 }
 
-/* The AI script's action 0x29 (aidata.spt, the table at 0x1B1BB8), the rule DropTarget. Clears the
-   target at +0xBC where the entity's list at +0x1A4 holds more than one. */
+/* The DropTarget action: with two or more locks, forgets the AI's target. */
 uint32_t AIActionDropTarget(uint32_t eax, uint32_t ai, uint32_t entity)
 {
 	uint32_t ecx = 0;
@@ -11499,10 +11343,8 @@ uint32_t AIActionDropTarget(uint32_t eax, uint32_t ai, uint32_t entity)
 	return eax;
 }
 
-/* The AI script's action 0x04 (aidata.spt, the table at 0x1B1BB8), the rule FireOnTarget. Resolves the
-   target handle with ObjectGetTargetHandle, calls the entity's +0x2D4 callback, and when
-   HandleIsValidTarget and EntityAssignTarget succeed, calls the +0x2D8 callback if AIRollSkillChance
-   passes. */
+/* The FireOnTarget action: with a valid target, turns the entity to face it and, when the skill roll
+   passes (AIRollSkillChance), runs fire_on_target. */
 uint32_t AIActionFireOnTarget(uint32_t eax, uint32_t ai, uint32_t entity)
 {
 	uint32_t arg0 = 0, arg1 = 0, eax_2 = 0, ebx = 0, edi = 0, entity_handle = 0, esi = 0, target_handle = 0, target_handle_2 = 0;
@@ -11536,7 +11378,7 @@ uint32_t AIActionFireOnTarget(uint32_t eax, uint32_t ai, uint32_t entity)
 				target_handle_2 = ebx;
 				entity = edi;
 				entity_handle = EntityAI_owner(esi);
-				EntityAssignTarget(entity_handle, entity, target_handle_2);
+				EntityFaceTarget(entity_handle, entity, target_handle_2);
 				ai = esi;
 				eax = AIRollSkillChance(ai);
 				if (eax != 0u)
@@ -11550,8 +11392,7 @@ uint32_t AIActionFireOnTarget(uint32_t eax, uint32_t ai, uint32_t entity)
 	return eax;
 }
 
-/* The AI script's action 0x08 (aidata.spt, the table at 0x1B1BB8), the rule LookAround. Calls
-   EntityCreateAttachedObjectEnteringState. */
+/* The AI script's action 0x08 (rule LookAround): the entity looks about (EntityStartLookAround). */
 uint32_t AIActionLookAround(uint32_t ai, uint32_t entity)
 {
 	uint32_t eax = 0, ecx = 0, entity_handle = 0;
@@ -11565,14 +11406,13 @@ uint32_t AIActionLookAround(uint32_t ai, uint32_t entity)
 			eax = EntityAI_owner(eax);
 			entity = ecx;
 			entity_handle = eax;
-			eax = EntityCreateAttachedObjectEnteringState(eax, entity_handle, entity);
+			eax = EntityStartLookAround(eax, entity_handle, entity);
 		}
 	}
 	return eax;
 }
 
-/* The AI script's action 0x1C (aidata.spt, the table at 0x1B1BB8), the rule FollowPath. Calls
-   AIStartFollowPath for the entity only when its destroyed flag (bit 0 of +4) is clear. */
+/* The FollowPath action: starts the AI along its path (AIStartFollowPath), unless it is told to stay. */
 uint32_t AIActionFollowPath(uint32_t ai, uint32_t entity)
 {
 	uint32_t ai_data = 0, eax = 0;
@@ -11586,10 +11426,8 @@ uint32_t AIActionFollowPath(uint32_t ai, uint32_t entity)
 	return eax;
 }
 
-/* The AI script's action 0x0C (aidata.spt, the table at 0x1B1BB8), the rule ReturnToOrigin. Copies the
-   cached transform at +0xA8/+0xAC/+0xB0 back into the entity's +0x58/+0x5C/+0x60, clears flag bit 0x10,
-   calls EntityUpdateMovement with that transform, and sets bit 4 when the other object's +0xA0 is
-   non-zero. */
+/* The ReturnToOrigin action: unless told to stay, starts activity 2, makes origin the destination and
+   goes there. */
 uint32_t AIActionReturnToOrigin(uint32_t eax, uint32_t ebp, uint32_t ai, uint32_t entity)
 {
 	uint32_t activity = 0, eax_2 = 0, ecx = 0, edi = 0, edx = 0, esi = 0, position = 0;
@@ -11643,10 +11481,8 @@ uint32_t AIActionGoState11(uint32_t eax, uint32_t ai_data)
 	return eax;
 }
 
-/* The AI script's action 0x21 (the table at 0x1B1BB8), which no rule of aidata.spt uses: stops the AI
-   where it is. Destroys its steering (SteeringDestroy), makes the owner's position (+8) its point to be
-   at (+0x58), clears bits 0x40004 of state_flags and sets 0x10, starts activity 0 (AIStartActivity) and
-   sets 0x100. */
+/* Action 0x21, in no rule of aidata.spt, and what the code itself stops an AI with: ends its move
+   steering, makes where it is its destination and starts activity 0. */
 uint32_t AIActionStop(uint32_t eax, uint32_t ai)
 {
 	uint32_t activity = 0, destroy_move = 0, destroy_turn = 0, eax_2 = 0, ecx = 0, edx = 0, entity_handle = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -11707,8 +11543,8 @@ uint32_t AIActionStop(uint32_t eax, uint32_t ai)
 	return eax;
 }
 
-/* When the object has a linked object at +0x70 of the right kind, takes that object's target as its own
-   (GameObjectSetTargetHandle), or the one EntityGetAI finds for it. */
+/* When assigned_target is an entity, takes that entity's target as the AI's own, or, when it has none,
+   its AI's last_hostile. */
 void AITakeLinkedTarget(uint32_t ai, uint32_t entity)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, object = 0, target_handle = 0;
@@ -11732,7 +11568,7 @@ void AITakeLinkedTarget(uint32_t ai, uint32_t entity)
 		{
 			target_handle = eax;
 			object = edi;
-			GameObjectSetTargetHandle(object, target_handle);
+			AISetTarget(object, target_handle);
 			return;
 		}
 		eax = EntityAI_assigned_target(edi);
@@ -11760,7 +11596,7 @@ void AITakeLinkedTarget(uint32_t ai, uint32_t entity)
 				{
 					target_handle = eax;
 					object = edi;
-					GameObjectSetTargetHandle(object, target_handle);
+					AISetTarget(object, target_handle);
 					return;
 				}
 			}
@@ -11768,11 +11604,9 @@ void AITakeLinkedTarget(uint32_t ai, uint32_t entity)
 	}
 }
 
-/* Makes the AI's assigned_target its target (+0xBC): picks one first when it has none and its +0x84 is
-   not negative (EntitySelectTarget), drops it when it is dead (and bit 3 of +8 when +0x84 is negative,
-   else picks another), and with bit 3 of +8 set asks for Attack (AIRequestState 3) unless the state's
-   category is 2. From AIInitialize when bit 2 of +8 is set and from GameObjectUpdateTarget, a state's
-   start. */
+/* Makes assigned_target the AI's target: picks one first when there is none and target_type is not
+   negative, replaces a dead one the same way, and asks for Attack when the AI is to keep to it
+   (target_flags 8). */
 void AITakeAssignedTarget(uint32_t ai, uint32_t entity)
 {
 	bool L_0AB624 = false;
@@ -11831,10 +11665,9 @@ void AITakeAssignedTarget(uint32_t ai, uint32_t entity)
 	}
 }
 
-/* The AI script's action 0x24 (aidata.spt, the table at 0x1B1BB8), the rule StrafeAttack. When
-   AIUpdateAlert succeeds, either calls EntityCreateAttachedObjectIfStateAllowed with the entity's +0xBC
-   value and the controller (with a 1 or 0 last flag), or, for the +8 flag with no +0xA0 on the target,
-   calls EntityAttachToVisiblePathNode and AIActionStop. */
+/* The StrafeAttack action: for an AI that is not landed or told to stay, while it is alert
+   (AIUpdateAlert) it strafes round its target, or, moving along paths, goes to a node that sees it; no
+   longer alert, it stops the strafe. */
 uint32_t AIActionStrafeAttack(uint32_t eax, uint32_t ai, uint32_t entity)
 {
 	uint32_t zero = 0;
@@ -11861,7 +11694,7 @@ uint32_t AIActionStrafeAttack(uint32_t eax, uint32_t ai, uint32_t entity)
 				target_handle_2 = eax;
 				entity = edi;
 				entity_handle = EntityAI_owner(esi);
-				eax = EntityCreateAttachedObjectIfStateAllowed(eax, entity_handle, entity, target_handle_2, speed, kind);
+				eax = EntityStartStrafeAttack(eax, entity_handle, entity, target_handle_2, speed, kind);
 				return eax;
 			}
 			kind = 1u;
@@ -11869,7 +11702,7 @@ uint32_t AIActionStrafeAttack(uint32_t eax, uint32_t ai, uint32_t entity)
 			target_handle_2 = EntityAI_target(esi);
 			entity = edi;
 			entity_handle = EntityAI_owner(esi);
-			eax_2 = EntityCreateAttachedObjectIfStateAllowed(eax_2, entity_handle, entity, target_handle_2, speed, kind);
+			eax_2 = EntityStartStrafeAttack(eax_2, entity_handle, entity, target_handle_2, speed, kind);
 			return eax_2;
 		}
 		eax = Entity_move_steering(edi);
@@ -11877,7 +11710,7 @@ uint32_t AIActionStrafeAttack(uint32_t eax, uint32_t ai, uint32_t entity)
 			return eax;
 		target_handle = EntityAI_target(esi);
 		ai = esi;
-		eax = EntityAttachToVisiblePathNode(ai, target_handle);
+		eax = AIMoveToNodeInSight(ai, target_handle);
 		zero = eax == 0u;
 		if (zero == 0u)
 			return eax;
@@ -11919,8 +11752,8 @@ uint32_t AIActionApproachTarget(uint32_t eax, uint32_t ebp, uint32_t ai, uint32_
 	return eax;
 }
 
-/* The AI script's action 0x27 (aidata.spt, the table at 0x1B1BB8), the rule Go_PreviousState_Timer_15.
-   AIRequestState and AIRestartTimers. */
+/* The Go_PreviousState_Timer_15 action: asks for the state the behaviour was in before (previous_state)
+   and starts the timers over. */
 uint32_t AIActionGoPreviousState(uint32_t eax, uint32_t ai)
 {
 	uint32_t eax_2 = 0, esi = 0, next_state = 0;
@@ -11939,7 +11772,7 @@ uint32_t AIActionGoPreviousState(uint32_t eax, uint32_t ai)
 	return eax;
 }
 
-/* Appends rule to the array at +4 while the count at +0x80 is below 0x1E and increments that count. */
+/* Adds rule to the state's list, 30 at most, and says whether there was room. */
 void AIStateAddRule(uint32_t state, uint32_t rule)
 {
 	uint32_t eax = 0, ecx = 0;
@@ -11954,8 +11787,7 @@ void AIStateAddRule(uint32_t state, uint32_t rule)
 	}
 }
 
-/* When index is a valid index below the count at +0x80, records it at +0x7C and returns the array entry
-   at +4, otherwise returns 0. */
+/* The state's rule in slot index, or 0 past rule_count; notes the slot as the one last handed out. */
 uint32_t AIStateGetRule(uint32_t state, uint32_t index)
 {
 	uint32_t eax = 0, ecx = 0;
@@ -11975,8 +11807,7 @@ uint32_t AIStateGetRule(uint32_t state, uint32_t index)
 	return eax;
 }
 
-/* Scans the 0xB0-byte entries at 0x25110C up to the count at 0x20F804 with crt_stricmp and returns the
-   matching entry's index, or 0xFFFFFFFF when none matches. */
+/* The number in AIRules of the rule called name, case aside, or -1. */
 uint32_t AIRuleFindByName(uint32_t name)
 {
 	uint16_t esi = 0;
@@ -12009,8 +11840,7 @@ uint32_t AIRuleFindByName(uint32_t name)
 	return eax;
 }
 
-/* Re-initializes every 0xB0-byte entry from 0x2510D4 to below 0x259A54 through AIRuleClearConditions,
-   zeroes its fields and sets the count at 0x20F804 to 0. */
+/* Empties the 200 AIRules (no action, no conditions, no name) and zeroes AIRuleCount. */
 uint32_t AIRulesClear(void)
 {
 	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, rule = 0;
@@ -12040,10 +11870,8 @@ uint32_t AIRulesClear(void)
 	return eax;
 }
 
-/* The AI script's action 0x2F (aidata.spt, the table at 0x1B1BB8), the rule TurnTowardsSound. For
-   entities with +0x98 at most 0x14A it enters state 0x10 with AIStartActivity and calls
-   EntityReplaceTurnToTargetSteering, otherwise when AIGetActivity returns 0x10 it calls AIActionStop and
-   SteeringDestroy. */
+/* The TurnTowardsSound action: while timer is under 331, starts activity 16 and turns the entity to
+   move_destination, where the sound came from; after that it stops the AI and its steerings. */
 uint32_t AIActionTurnTowardsSound(uint32_t eax, uint32_t ai, uint32_t entity)
 {
 	uint32_t activity = 0, destroy_move = 0, destroy_turn = 0, eax_2 = 0, edi = 0, entity_handle = 0, esi = 0, position = 0, target_handle = 0, use_point = 0;
@@ -12086,10 +11914,8 @@ uint32_t AIActionTurnTowardsSound(uint32_t eax, uint32_t ai, uint32_t entity)
 	return eax_2;
 }
 
-/* The AI script's action 0x2E (the table at 0x1B1BB8), which no rule of aidata.spt uses: with a target
-   handle that is valid, takes of the entities of GameObjectFamilies(11) the nearest to the target that
-   the raycast sees clear (SceneRaycastIsClear, VectorDistance, a 1,000,000 limit) and stores its handle
-   at +0x48 of the object. */
+/* Action 0x2E, in no rule of aidata.spt: finds, of the level's paths, the one whose node is nearest the
+   target with a clear line to it, and keeps it where nothing reads it. */
 uint32_t AIActionFindNearestTarget(uint32_t ai, uint32_t entity)
 {
 	uint32_t a = 0, b = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, end = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node_handle = 0, object_handle = 0, start = 0, vector = 0;
@@ -12120,7 +11946,7 @@ uint32_t AIActionFindNearestTarget(uint32_t ai, uint32_t entity)
 			{
 				vector = g_esp + 0xCu;
 				object_handle = esi;
-				eax = GameObjectGetVector(object_handle, vector);
+				eax = ObjectHandleGetPosition(object_handle, vector);
 				edi = MEM32(GameObjectFamilies(11) + 0x68u);
 				ebp = MEM32(edi + 0x28u);
 				if ((int32_t)ebp <= 0)
@@ -12175,9 +12001,7 @@ uint32_t AIActionFindNearestTarget(uint32_t ai, uint32_t entity)
 	return eax;
 }
 
-/* The AI script's action 0x2D (aidata.spt, the table at 0x1B1BB8), the rule Flee_ReversePath. Attaches
-   the given target entity to the entity and sets the entity's target to the object stored at offset 0xC8
-   using GameObjectSetTarget with priority -1 or 1 based on flag bit 9. */
+/* The Flee_ReversePath action: stops the AI and puts it on its path again, running it the other way. */
 uint32_t AIActionFleeReversePath(uint32_t eax, uint32_t ai, uint32_t entity)
 {
 	uint32_t ai_data = 0, attach_flags = 0, direction = 0, eax_2 = 0, esi = 0, target_node = 0;
@@ -12199,21 +12023,20 @@ uint32_t AIActionFleeReversePath(uint32_t eax, uint32_t ai, uint32_t entity)
 		target_node = EntityAI_path(esi);
 		ai_data = esi;
 		attach_flags = saved_eax;
-		eax = GameObjectSetTarget(ai_data, target_node, direction, attach_flags);
+		eax = AIAssignPath(ai_data, target_node, direction, attach_flags);
 		return eax;
 	}
 	direction = 1u;
 	target_node = EntityAI_path(esi);
 	ai_data = esi;
 	attach_flags = saved_eax;
-	eax_2 = GameObjectSetTarget(ai_data, target_node, direction, attach_flags);
+	eax_2 = AIAssignPath(ai_data, target_node, direction, attach_flags);
 	return eax_2;
 }
 
-/* The AI script's action 0x28 (aidata.spt, the table at 0x1B1BB8), the rule MaintainDist. For a live
-   entity whose float at +0xB8 is between 0 and 50, enters state 0xF with AIStartActivity, attaches it to
-   the target's game object with AIActionStop, then calls EntityFollowPathToNearestEntity with 50.0f when
-   bit 3 of its flags is set, otherwise AIActionMaintainDistFaceTarget. */
+/* The AI script's action 0x28 (rule MaintainDist): with the target under 50 away, stops the AI and
+   starts activity 15: an AI that moves along paths goes to a path node (EntityFollowPathNearTarget), any
+   other backs off (AIStartMaintainDist). */
 uint32_t AIActionMaintainDist(uint32_t eax, uint32_t ebp, uint32_t ai, uint32_t entity)
 {
 	uint32_t activity = 0, eax_2 = 0, ebx = 0, edi = 0, entity_handle = 0, esi = 0, min_distance = 0, target_handle = 0, turn_speed = 0;
@@ -12251,20 +12074,19 @@ uint32_t AIActionMaintainDist(uint32_t eax, uint32_t ebp, uint32_t ai, uint32_t 
 		target_handle = ebx;
 		min_distance = 0x42480000u;
 		ai = esi;
-		eax_2 = EntityFollowPathToNearestEntity(ebp, ai, min_distance, target_handle);
+		eax_2 = EntityFollowPathNearTarget(ebp, ai, min_distance, target_handle);
 		return eax_2;
 	}
 	turn_speed = 0x3F4CCCCDu;
 	target_handle = ebx;
 	entity = edi;
 	entity_handle = EntityAI_owner(esi);
-	eax = AIActionMaintainDistFaceTarget(eax, entity_handle, entity, target_handle, turn_speed);
+	eax = AIStartMaintainDist(eax, entity_handle, entity, target_handle, turn_speed);
 	return eax;
 }
 
-/* The AI script's action 0x0D (aidata.spt, the table at 0x1B1BB8), the rules GoIdle_NoTarget,
-   GoIdle_TimedOut and GoIdle_HaveReturned. Enters AI state 1, Idle (AIRequestState), with the target at
-   +0xBC cleared, and AIRestartTimers. */
+/* The GoIdle_NoTarget, GoIdle_TimedOut and GoIdle_HaveReturned action: forgets the target, asks for Idle
+   and starts the timers over. */
 uint32_t AIActionGoIdle(uint32_t eax, uint32_t ai)
 {
 	uint32_t esi = 0, next_state = 0;
@@ -12304,8 +12126,7 @@ uint32_t AIActionGoAlert(uint32_t eax, uint32_t ai)
 	return eax;
 }
 
-/* The AI script's action 0x0F (aidata.spt, the table at 0x1B1BB8), the GoAttacking rules. Enters AI
-   state 3, Attack (AIRequestState), and AIRestartTimers with +0x98 kept. */
+/* The GoAttacking rules' action: asks for Attack and starts second_timer over, timer running on. */
 uint32_t AIActionGoAttack(uint32_t eax, uint32_t ai, uint32_t entity)
 {
 	uint32_t edi = 0, esi = 0, next_state = 0;
@@ -12372,9 +12193,8 @@ uint32_t AIActionGoSearch(uint32_t eax, uint32_t ai)
 	return eax;
 }
 
-/* The AI script's action 0x12 (aidata.spt, the table at 0x1B1BB8), the rules GoReturn_NoTarget and
-   GoReturn_HaveGoneTooFar. Enters AI state 7, Return (AIRequestState), with the target at +0xBC cleared,
-   and AIRestartTimers. */
+/* The GoReturn_NoTarget and GoReturn_HaveGoneTooFar action: forgets the target, asks for Return and
+   starts the timers over. */
 uint32_t AIActionGoReturn(uint32_t eax, uint32_t ai)
 {
 	uint32_t esi = 0, next_state = 0;
@@ -12520,11 +12340,8 @@ uint32_t AIActionSetTransform(uint32_t eax, uint32_t ai, uint32_t mode)
 	return eax;
 }
 
-/* The AI script's action 0x2C (the table at 0x1B1BB8), which no rule of aidata.spt uses: starts activity
-   6 (a movement pattern, AIStartActivity) and then, by the mode (the parameter arg1 as an integer),
-   follows at an offset from the stored target (1: AIFollowAssignedTargetAtOffset, 2: the same if not
-   flagged) or, for 3, picks the movement pattern to apply from the type of the handle at +0x70 and the
-   squared length of the vector at +0x14 against 22500 and 5625. */
+/* Action 0x2C, in no rule of aidata.spt: starts activity 6 on the assigned_target and, by the parameter,
+   follows it 150 ahead (1), at a random offset (2) or flies the figure its speed calls for round it (3). */
 uint32_t AIActionMovementPatternByMode(uint32_t eax, uint32_t ai, uint32_t mode)
 {
 	uint32_t a = 0, activity = 0, b = 0, eax_2 = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, object = 0;
@@ -12579,7 +12396,7 @@ uint32_t AIActionMovementPatternByMode(uint32_t eax, uint32_t ai, uint32_t mode)
 			return eax;
 		saved_esi = esi;
 		object = saved_esi;
-		eax = ObjectApplyMovementPatternWorldPoint(eax, object);
+		eax = ObjectApplyMovementPatternFigureWorldPoint(eax, object);
 		return eax;
 	}
 	if (ecx != GameObjectLastHandle)
@@ -12607,7 +12424,7 @@ uint32_t AIActionMovementPatternByMode(uint32_t eax, uint32_t ai, uint32_t mode)
 	if (!(f0 > t5))
 	{
 		object = saved_esi;
-		eax = ObjectApplyMovementPatternWorldPoint(eax, object);
+		eax = ObjectApplyMovementPatternFigureWorldPoint(eax, object);
 		return eax;
 	}
 	object = saved_esi;
@@ -12615,13 +12432,9 @@ uint32_t AIActionMovementPatternByMode(uint32_t eax, uint32_t ai, uint32_t mode)
 	return eax;
 }
 
-/* The AI script's action 0x20 (aidata.spt, the table at 0x1B1BB8), the rule FollowMovementPattern. Reads
-   the object's target handle with ObjectGetTargetHandle, bails out if the object's flags at +4 have bit
-   1 or 0x20000 set, enters state 6 with AIStartActivity, then by the integer float argument spawns at
-   the target offset (AIFollowTargetAtOffset), at a random target offset (AIFollowTargetAtRandomOffset),
-   or, for a type-2 object, applies ObjectTargetMovementPatternFigure1Apply or
-   ObjectTargetMovementPatternFigure2Apply depending on whether the object's self dot product
-   (Vector3DotProduct) is above 5625.0 or 22500.0. */
+/* The FollowMovementPattern action: starts activity 6 on the target and, by the parameter, follows it
+   150 ahead (1), at a random offset (2) or, as the file asks, flies a figure round it (3): which one by
+   the target's speed (over 150, over 75, slower or a player). */
 uint32_t AIActionFollowMovementPattern(uint32_t esi, uint32_t edi, uint32_t ai, uint32_t entity, uint32_t mode)
 {
 	uint32_t a = 0, activity = 0, b = 0, eax = 0, ecx = 0, edi_2 = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, object = 0;
@@ -12730,7 +12543,7 @@ uint32_t AIActionFollowMovementPattern(uint32_t esi, uint32_t edi, uint32_t ai, 
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = edi_2;
 		object = MEM32(g_esp);
-		eax = ObjectApplyTargetWorldPoint(eax, object);
+		eax = ObjectTargetMovementPatternFigureApply(eax, object);
 		g_esp = g_esp + 4u;
 		g_esp = g_esp + 4u;
 		g_esp = g_esp + 4u;
@@ -12767,7 +12580,7 @@ uint32_t AIActionFollowMovementPattern(uint32_t esi, uint32_t edi, uint32_t ai, 
 		if (!(f0 > t5))
 		{
 			object = MEM32(g_esp);
-			eax = ObjectApplyTargetWorldPoint(eax, object);
+			eax = ObjectTargetMovementPatternFigureApply(eax, object);
 			g_esp = g_esp + 4u;
 			g_esp = g_esp + 4u;
 			g_esp = g_esp + 4u;
@@ -12810,7 +12623,7 @@ uint32_t gcAIData_Load(uint32_t file)
 	return eax;
 }
 
-/* Shuts down the AI subsystem by returning AIDataRelease, called from LevelShutdown. */
+/* Releases the AIData resource as the level closes. */
 uint32_t AIShutdown(void)
 {
 	return AIDataRelease();
@@ -13019,11 +12832,7 @@ void FormationTemplateGet(uint32_t ai_group, uint32_t template, uint32_t formati
 	}
 }
 
-/* Takes the entity group's child at the given index with AIGroupGetMember and AIGroupGetFirstMember,
-   copies the child's fields with GameObjectCopyMatrix, builds a direction from its heading and pitch
-   with MatrixGetHeadingPitchRoll and VectorSetFromHeadingPitch, normalizes it with VectorNormalize and
-   adds it to the child's own vector field, so AIGroupSpreadMembers can spread the group's children
-   apart. */
+/* Adds the leader's heading to the push of the member in slot index: the alignment rule of the flocking. */
 void AIGroupMemberAlignWithLeader(uint32_t group, uint32_t member_index, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p_esi, uint32_t *p_edi)
 {
 	uint32_t esi = *p_esi;
@@ -13102,7 +12911,7 @@ void AIGroupMemberAlignWithLeader(uint32_t group, uint32_t member_index, uint32_
 		MEM32(g_esp) = EntityAI_owner(esi_2);
 		object = MEM32(g_esp + 4u);
 		out_2 = MEM32(g_esp + 8u);
-		GameObjectCopyMatrix(object, out_2);
+		EntityCopyOrientation(object, out_2);
 		ecx = g_esp + 0x1Cu;
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = ecx;
@@ -13163,9 +12972,8 @@ void AIGroupMemberAlignWithLeader(uint32_t group, uint32_t member_index, uint32_
 	*p_esi = esi_2;
 }
 
-/* One of the three rules of AIGroupSpreadMembers: adds to a child's steering sum (+0x88) the way to the
-   point of its nearest neighbour, scaled by the distance, so that it turns away when it is nearer than 1
-   and toward it when it is farther. */
+/* The flocking's spacing rule: adds to the member's push a unit vector toward point when distance is
+   over 1, away from it when under. */
 uint32_t AIGroupMemberKeepSpacing(uint32_t ebp, uint32_t ai_group, uint32_t member_index, uint32_t distance, uint32_t point)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, out = 0, vector = 0;
@@ -13194,7 +13002,7 @@ uint32_t AIGroupMemberKeepSpacing(uint32_t ebp, uint32_t ai_group, uint32_t memb
 		eax = GameObjectLastObject;
 	out = g_esp + 0xCu;
 	object = eax;
-	GameObjectCopyVector(object, out);
+	EntityCopyPosition(object, out);
 	stack = g_esp + 0xCu;
 	stack_200000 = g_esp;
 	ebx = saved_point;
@@ -13266,8 +13074,9 @@ uint32_t AIGroupMemberKeepSpacing(uint32_t ebp, uint32_t ai_group, uint32_t memb
 	return ebp;
 }
 
-/* One of the three rules of AIGroupSpreadMembers: divides the sum of the group's positions by its number
-   of members and adds to a child's steering sum (+0x88) the way to that centre. */
+/* The flocking's cohesion rule: divides the sum of the members' positions by their number and adds to
+   the member's push the way there. The sum passed in is divided again at each call, so later followers
+   aim nearer the origin. */
 uint32_t AIGroupMemberSteerToCentre(uint32_t ebp, uint32_t ai_group, uint32_t member_index, uint32_t centre)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, group = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, out = 0, vector = 0;
@@ -13304,7 +13113,7 @@ uint32_t AIGroupMemberSteerToCentre(uint32_t ebp, uint32_t ai_group, uint32_t me
 		eax = GameObjectLastObject;
 	out = g_esp + 0xCu;
 	object = eax;
-	GameObjectCopyVector(object, out);
+	EntityCopyPosition(object, out);
 	stack = g_esp + 0xCu;
 	stack_200000 = g_esp;
 	ebx = saved_centre;
@@ -13333,9 +13142,8 @@ uint32_t AIGroupMemberSteerToCentre(uint32_t ebp, uint32_t ai_group, uint32_t me
 	return ebp;
 }
 
-/* Places a child of a group in its formation: takes the template of the kind (FormationTemplateGet), the
-   slot's offset, scales it by twice the child's radius and stores it as the child's wanted position
-   (+0x58) in the group's frame. */
+/* Gives the member in slot its place in a formation: the template's offset for that place, scaled by
+   twice the member's radius, goes in its destination as the offset it keeps from the leader. */
 uint32_t AIGroupPlaceInFormation(uint32_t eax, uint32_t ai_group, uint32_t member_index, uint32_t slot, uint32_t formation)
 {
 	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, formation_2 = 0, group = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, out = 0, pitch = 0, roll = 0, template = 0, vector = 0;
@@ -13503,12 +13311,9 @@ uint32_t AIGroupPlaceInvertedWedge(uint32_t ai_group, uint32_t member_index, uin
 	return eax;
 }
 
-/* For the child list of the entity group it is given, sums the children's GameObjectCopyVector
-   positions, then for each child from index 1 up uses AIGroupSortNearestFirst and
-   AIGroupFindNearestMember to take the direction away from its nearest neighbour, normalises it, scales
-   it by 100.0 and writes the resulting position with AIGroupMemberKeepSpacing,
-   AIGroupMemberAlignWithLeader and AIGroupMemberSteerToCentre, clearing bit 0x10 of the child's flags;
-   called from AIGroupUpdate. */
+/* The flocking of formation 1: sorts the members by distance from the leader, then gives each follower a
+   destination 100 units from the leader, level, along the sum of three pushes: spacing, the leader's
+   heading and the group's centre. */
 uint32_t AIGroupSpreadMembers(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t group)
 {
 	uint32_t ai_group = 0, centre = 0, distance = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_3 = 0, member_index = 0, object = 0, out = 0, point = 0, position = 0, reference_index = 0;
@@ -13589,7 +13394,7 @@ uint32_t AIGroupSpreadMembers(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t
 			MEM32(g_esp) = edx;
 			object = MEM32(g_esp + 4u);
 			out = MEM32(g_esp + 8u);
-			GameObjectCopyVector(object, out);
+			EntityCopyPosition(object, out);
 			MEM32(ebp_2 - 4u) = ebp_2 - 0x38u;
 			MEM32(ebp_2 - 0xCu) = ebp_2 - 0x44u;
 			MEM32(ebp_2 - 8u) = ebp_2 - 0x44u;
@@ -13650,7 +13455,7 @@ uint32_t AIGroupSpreadMembers(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t
 			MEM32(g_esp) = edx;
 			object = MEM32(g_esp + 4u);
 			out = MEM32(g_esp + 8u);
-			GameObjectCopyVector(object, out);
+			EntityCopyPosition(object, out);
 			g_esp = g_esp - 4u;
 			MEM32(g_esp) = ebx_2;
 			g_esp = g_esp - 4u;
@@ -13700,7 +13505,7 @@ uint32_t AIGroupSpreadMembers(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t
 				MEM32(g_esp) = edx;
 				object = MEM32(g_esp + 4u);
 				out = MEM32(g_esp + 8u);
-				GameObjectCopyVector(object, out);
+				EntityCopyPosition(object, out);
 				MEM32(ebp_2 - 0xCu) = ebp_2 - 0x38u;
 				MEM32(ebp_2 - 0x10u) = ebp_2 - 0x2Cu;
 				ebx_2 = MEM32(ebp_2 - 0x10u);
@@ -13792,7 +13597,7 @@ uint32_t AIGroupSpreadMembers(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t
 			MEM32(g_esp) = edx;
 			object = MEM32(g_esp + 4u);
 			out = MEM32(g_esp + 8u);
-			GameObjectCopyVector(object, out);
+			EntityCopyPosition(object, out);
 			MEM32(ebp_2 - 0x1Cu) = 0x42C80000u;
 			MEM32(ebp_2 - 0xCu) = edi_2;
 			MEM32(ebp_2 - 0x10u) = edi_2;
@@ -13832,8 +13637,8 @@ uint32_t AIGroupSpreadMembers(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t
 	return ebx;
 }
 
-/* Replaces the target handles at offsets 0x40 and 0x44 with a new handle when they match the old handle
-   in the passed structure. */
+/* When a PlayerStandInEntityNode's entity takes its place, puts the new handle where the
+   OnAITargetTrigger held the node's, as watched or as target. */
 void AITargetTriggerReplaceTargetHandles(uint32_t object, uint32_t data)
 {
 	uint32_t eax = 0;
@@ -13851,8 +13656,8 @@ void AITargetTriggerReplaceTargetHandles(uint32_t object, uint32_t data)
 		OnAITargetTrigger_target(object) = ObjectReplacedMessage_new_node(data);
 }
 
-/* Initializes the target trigger state from globals at 0x1A8638, clears the target handles, and calls
-   TriggerInitialize. */
+/* Sets up an OnAITargetTrigger: the Trigger part, its name "On AI Target", no watched and no target,
+   target_type -1. */
 void AITargetTriggerReset(uint32_t data, uint32_t object, uint32_t entry, uint32_t trigger_handle)
 {
 	uint32_t data_2 = 0, eax = 0, ecx = 0, handle = 0, trigger = 0;
@@ -13879,8 +13684,8 @@ void AITargetTriggerReset(uint32_t data, uint32_t object, uint32_t entry, uint32
 	}
 }
 
-/* Checks whether the entity resolved from the passed handle contains the given entity or handle, using
-   EntityGetAI and NodeGetOwnPart. */
+/* Whether an entity's target (its AI's, or without an AI its first locked one) is the object given, or
+   any member of the spawn group given. */
 uint32_t AITargetTriggerContainsEntity(uint32_t target_handle, uint32_t entity)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_2 = 0, esi = 0, node_handle = 0;
@@ -13944,8 +13749,8 @@ uint32_t AITargetTriggerContainsEntity(uint32_t target_handle, uint32_t entity)
 	return eax;
 }
 
-/* Resolves the target handles at offsets 0x40 and 0x44 through PlayerStandInEntityNodeGetObject and
-   GameObjectFromHandle, storing the resolved object's field at offset 0x44. */
+/* For OnAITargetTrigger and HasLOSTrigger: turns a PlayerStandInEntityNode in either of the trigger's
+   two handles into its player's entity (0 when there is none). */
 void AITargetTriggerResolveTargetHandles(uint32_t object)
 {
 	uint32_t zero = 0;
@@ -14006,11 +13811,9 @@ void AITargetTriggerResolveTargetHandles(uint32_t object)
 	OnAITargetTrigger_target(object) = MEM32(eax + 0x44u);
 }
 
-/* Updates an AITargetTrigger: copies its flags word to the caller's out pointer, and when it has a
-   target handle, resolves it with AITargetTriggerResolveTargetHandles and checks it with
-   AITargetTriggerContainsEntity, walking NodeGetOwnPart entries and GameObjectFromHandle/EntityGetAI
-   results to decide whether to call TriggerFlagSet or TriggerFlagClear. */
-void AITargetTriggerUpdateTargets(uint32_t object, uint32_t data)
+/* Evaluates an OnAITargetTrigger: true while the watched entity, or a member of the watched spawn group,
+   targets the trigger's target or, when target_type is set, anything of that type. */
+void AITargetTriggerEvaluate(uint32_t object, uint32_t data)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_3 = 0, node_handle = 0, target_handle = 0, trigger = 0;
 	uint32_t saved_eax = 0, stack = 0;
@@ -14576,10 +14379,10 @@ void ObjectPairGetCachedDistance_entry(void)
 	g_esp += 4u;
 }
 
-void StrikeCallNearestNode_entry(void)
+void AICallStrikeOnNearestSpawnGroup_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = StrikeCallNearestNode(ARG32(0), ARG32(1));
+	g_eax = AICallStrikeOnNearestSpawnGroup(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -14612,10 +14415,10 @@ void ObjectPairLineOfSightClear_entry(void)
 	g_esp += 4u;
 }
 
-void AIActionMaintainDistFaceTarget_entry(void)
+void AIStartMaintainDist_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = AIActionMaintainDistFaceTarget(g_eax, ARG32(0), ARG32(1), ARG32(2), ARG32(3));
+	g_eax = AIStartMaintainDist(g_eax, ARG32(0), ARG32(1), ARG32(2), ARG32(3));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -14830,9 +14633,9 @@ void AIStatesClear_entry(void)
 	g_esp += 4u;
 }
 
-void AIDataRecordsResetReturnZero_entry(void)
+void AIStatesShutdown_entry(void)
 {
-	g_eax = AIDataRecordsResetReturnZero();
+	g_eax = AIStatesShutdown();
 	g_esp += 4u;
 }
 
@@ -14920,9 +14723,9 @@ void FlagsSetMask_entry(void)
 	g_esp += 4u;
 }
 
-void EntityAISetTypeIndex_entry(void)
+void EntityAISetSkillTier_entry(void)
 {
-	EntityAISetTypeIndex(ARG32(0));
+	EntityAISetSkillTier(ARG32(0));
 	g_esp += 4u;
 }
 
@@ -15031,10 +14834,10 @@ void AIGroupClear_entry(void)
 	g_esp += 4u;
 }
 
-void PoolEntryInitialize_entry(void)
+void AIGroupReset_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = PoolEntryInitialize(ARG32(0));
+	g_eax = AIGroupReset(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -15087,10 +14890,10 @@ void AIGroupMemberRunRules_entry(void)
 	g_esp += 4u;
 }
 
-void PoolEntryAllocate_entry(void)
+void AIGroupAllocate_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	PoolEntryAllocate(ARG32(0));
+	AIGroupAllocate(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -15254,16 +15057,16 @@ void AIRandomDelayBySkill_entry(void)
 	g_esp += 4u;
 }
 
-void TypeIndexScaleValue_entry(void)
+void AIScaleBySkill_entry(void)
 {
-	x87_push(TypeIndexScaleValue(ARG32(0), ARG32(1)));
+	x87_push(AIScaleBySkill(ARG32(0), ARG32(1)));
 	g_esp += 4u;
 }
 
-void TypeIndexRandomValue_entry(void)
+void AIRandomLookPauseBySkill_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	x87_push(TypeIndexRandomValue(ARG32(0)));
+	x87_push(AIRandomLookPauseBySkill(ARG32(0)));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -15271,9 +15074,9 @@ void TypeIndexRandomValue_entry(void)
 	g_esp += 4u;
 }
 
-void TypeIndexGetConstant_entry(void)
+void AIGetStrikeLimitBySkill_entry(void)
 {
-	g_eax = TypeIndexGetConstant(ARG32(0));
+	g_eax = AIGetStrikeLimitBySkill(ARG32(0));
 	g_esp += 4u;
 }
 
@@ -15777,9 +15580,9 @@ void EntityAISetSlotTail_entry(void)
 	g_esp += 4u;
 }
 
-void AIPathActionSetTargetSign_entry(void)
+void AIAssignPathActionGetDirection_entry(void)
 {
-	AIPathActionSetTargetSign(ARG32(0), ARG32(1));
+	AIAssignPathActionGetDirection(ARG32(0), ARG32(1));
 	g_esp += 4u;
 }
 
@@ -15873,10 +15676,10 @@ void MovementPatternFigure2AssignLeastUsedSlot_entry(void)
 	g_esp += 4u;
 }
 
-void MovementPatternFigureAttachEntity_entry(void)
+void MovementPatternFigureWorldPointApply_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = MovementPatternFigureAttachEntity(g_eax, ARG32(0), ARG32(1), ARG32(2));
+	g_eax = MovementPatternFigureWorldPointApply(g_eax, ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -15906,10 +15709,10 @@ void MovementPatternFigure2WorldPointApply_entry(void)
 	g_esp += 4u;
 }
 
-void ObjectApplyTargetWorldPoint_entry(void)
+void ObjectTargetMovementPatternFigureApply_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ObjectApplyTargetWorldPoint(g_eax, ARG32(0));
+	g_eax = ObjectTargetMovementPatternFigureApply(g_eax, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -15961,10 +15764,10 @@ void ObjectApplyMovementPatternFigure2WorldPoint_entry(void)
 	g_esp += 4u;
 }
 
-void ObjectApplyMovementPatternWorldPoint_entry(void)
+void ObjectApplyMovementPatternFigureWorldPoint_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ObjectApplyMovementPatternWorldPoint(g_eax, ARG32(0));
+	g_eax = ObjectApplyMovementPatternFigureWorldPoint(g_eax, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -16479,8 +16282,8 @@ void AITargetTriggerResolveTargetHandles_entry(void)
 	g_esp += 4u;
 }
 
-void AITargetTriggerUpdateTargets_entry(void)
+void AITargetTriggerEvaluate_entry(void)
 {
-	AITargetTriggerUpdateTargets(g_eax, g_ecx);
+	AITargetTriggerEvaluate(g_eax, g_ecx);
 	g_esp += 4u;
 }

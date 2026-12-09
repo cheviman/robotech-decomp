@@ -102,9 +102,8 @@ uint32_t vcBeamParticleSystem_GetSize(uint32_t object, uint32_t with_children)
 	return eax;
 }
 
-/* Links the bounds entries of a SceneObject (count at +0x170, array at +0x178) into a list through each
-   entry's +0x48 next pointer, clears +0x30 on every entry and stores the list head at +0x17C, as
-   vcBeamParticleSystemSetCount does after setting the count. */
+/* Links a beam particle system's particles into its free list, keeping the first as the head of the live
+   ones, with none alive. */
 uint32_t vcBeamParticleSystemBuildFreeList(uint32_t esi)
 {
 	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0;
@@ -307,10 +306,9 @@ uint32_t vcBeamParticleSystemAimBeams(uint32_t ebx, uint32_t ebp, uint32_t esi, 
 }
 
 /* The vcBeamParticleSystem class per-frame update (its in_use callback, given the time): spawns the
-   particles that came due since the last time (the rate at +0x104 per second, up to the total at
-   +0x100), then moves each live one, ages it and keeps its speed within its limit (+0x128), and widens
-   the system box to hold them. Hands back 1 while it is alive, 0 when its life is over, or at once if it
-   is out of the scene (flag 4). */
+   particles that came due since the last time (the system's rate a second, for as long as it emits),
+   then moves each live one, ages it and keeps its speed within its limit, and widens the system's box to
+   hold them. Hands back 1 while it is alive, 0 when its life is over, or at once while it is paused. */
 uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t time)
 {
 	uint8_t eax_2 = 0;
@@ -473,7 +471,7 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 				ecx = stack;
 				scale = ecx;
 				velocity = g_esp + 0x98u;
-				ParticleSystemSpawnParticle(edi, velocity, scale, &eax, &ecx);
+				vcBeamParticleSystemNewParticle(edi, velocity, scale, &eax, &ecx);
 				if (eax == 0u)
 					break;
 				ebp++;
@@ -792,7 +790,7 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 									scale = MEM32(esi + 0x28u);
 									velocity = ebp;
 									eax = g_esp + 0x10Cu;
-									ParticleSystemSpawnParticle(edi, velocity, scale, &eax, &ignored);
+									vcBeamParticleSystemNewParticle(edi, velocity, scale, &eax, &ignored);
 									if (eax != 0u)
 									{
 										edx = MEM32(g_esp + 0x44u);
@@ -928,11 +926,9 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 	return eax;
 }
 
-/* Resolves the object handle and, when the box data at +0x174 exists, transforms its planes with
-   PlaneSetTransformInverse, gets the box corners for a direction with BoxGetCornersByDirection, appends
-   a new instance slot with ArrayAppendSlot, and fills its identity transform, owner handle, plane
-   distance and 0x32 duration fields. */
-uint32_t EffectInstanceCreateFromBox(uint32_t handle, uint32_t camera, uint32_t skip_cull)
+/* The vcBeamParticleSystem's draw callback: when it has live beams and its box is in view, queues
+   vcBeamParticleSystemDraw for it. */
+uint32_t vcBeamParticleSystemQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 {
 	uint32_t zero = 0;
 	uint32_t arg0 = 0, box = 0, box_2 = 0, corner_a = 0, corner_b = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, list_index = 0, new_planes = 0, planes = 0, planes_2 = 0, position = 0, rotation = 0;
@@ -1033,10 +1029,9 @@ uint32_t EffectInstanceCreateFromBox(uint32_t handle, uint32_t camera, uint32_t 
 	return eax;
 }
 
-/* Recomputes the scene object's bounds and hit bounds from its radius and extent fields (0x108, 0x10C,
-   0x120, 0x124, 0x12C) with Matrix3x3MultiplyVectorTransposed and sine/cosine sweeps, writes them to
-   0x60-0x74, and passes them to SceneObjectInsertBoundsAndHitBounds. */
-void SceneObjectUpdateBounds(uint32_t *p_eax, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p_esi)
+/* Computes the box a beam particle system's beams can reach, from its emitter box, cone, speeds, life
+   and acceleration, and puts it in the scene. */
+void vcBeamParticleSystemComputeBounds(uint32_t *p_eax, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p_esi)
 {
 	uint32_t eax = *p_eax;
 	uint32_t ebx = *p_ebx;
@@ -1258,8 +1253,8 @@ void SceneObjectUpdateBounds(uint32_t *p_eax, uint32_t *p_ebx, uint32_t *p_ebp, 
 	*p_esi = esi_2;
 }
 
-/* Resolves the scene object from arg0 and stores arg1 into its 0xC8 reference slot, calling
-   vcObjectAddRef on the new object and vcObjectRelease on the old one. */
+/* Sets the object a beam particle system draws its beams with (vcBeamParticleSystem.object), moving the
+   references. */
 void SceneObjectSetRefCountedObject(uint32_t handle, uint32_t object_handle)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
@@ -1293,8 +1288,8 @@ void SceneObjectSetRefCountedObject(uint32_t handle, uint32_t object_handle)
 	MEM32(esi + 0xC8u) = edi;
 }
 
-/* Resizes the scene object's array of 0x4C-byte entries at 0x178 to arg1+1 entries with crt_free and
-   crt_calloc, records the count at 0x170, then calls vcBeamParticleSystemBuildFreeList and clears 0x180. */
+/* Gives a beam particle system room for a number of beams (particle_capacity, a new array only when it
+   changes), with every one free and its age at 0. */
 uint32_t vcBeamParticleSystemSetCount(uint32_t edx, uint32_t handle, uint32_t count)
 {
 	uint32_t count_2 = 0, eax = 0, edi = 0, edx_2 = 0, esi = 0, ignored = 0, ignored_2 = 0, ptr = 0, size = 0;
@@ -1354,9 +1349,8 @@ uint32_t vcBeamParticleSystemSetCount(uint32_t edx, uint32_t handle, uint32_t co
 	return eax;
 }
 
-/* Takes a weapon's scene object out of its active state: clears bit 0x20 of its flags at +0xEC, resets
-   its timers (+0x180 to +0x188), snapshots its position (+0x24 to +0x2C) into +0x18C to +0x194, updates
-   the bounds when bit 1 is clear and calls vcObjectReleaseLater. */
+/* Starts a beam particle system emitting again, counting and spawning from now: computes its bounds
+   unless it keeps a fixed box and puts it in the update queue. */
 void SceneObjectDeactivate(uint32_t handle, uint32_t *p_ebx, uint32_t *p_ebp)
 {
 	uint32_t check = 0, eax = 0, ecx = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0;
@@ -1401,7 +1395,7 @@ void SceneObjectDeactivate(uint32_t handle, uint32_t *p_ebx, uint32_t *p_ebp)
 			if (t1 == 0u)
 			{
 				eax = esi;
-				SceneObjectUpdateBounds(&eax, p_ebx, p_ebp, &esi);
+				vcBeamParticleSystemComputeBounds(&eax, p_ebx, p_ebp, &esi);
 			}
 			check = 0u;
 			handle = esi;
@@ -1419,7 +1413,7 @@ void SceneObjectDeactivate(uint32_t handle, uint32_t *p_ebx, uint32_t *p_ebp)
 	if (t1 == 0u)
 	{
 		eax = esi;
-		SceneObjectUpdateBounds(&eax, p_ebx, p_ebp, &esi);
+		vcBeamParticleSystemComputeBounds(&eax, p_ebx, p_ebp, &esi);
 	}
 	check = 0u;
 	handle = esi;
@@ -1428,8 +1422,7 @@ void SceneObjectDeactivate(uint32_t handle, uint32_t *p_ebx, uint32_t *p_ebp)
 	ignored_2 = g_edx;
 }
 
-/* Sets the 0x20 flag on the object's 0xEC flags, called from MacIICannonWeapon_StateMachine when the
-   state is 0xFFFA (probably marking the object as being in a state). */
+/* Stops a beam particle system from making new beams; those flying finish. */
 void vcBeamParticleSystemStop(uint32_t handle)
 {
 	uint32_t eax = 0;
@@ -1452,8 +1445,8 @@ void vcBeamParticleSystemStop(uint32_t handle)
 	MEM32(eax + 0xECu) = MEM32(eax + 0xECu) | 0x20u;
 }
 
-/* Resolves the scene object and re-runs vcBeamParticleSystemSetCount with its current entry count at
-   0x170, then calls SceneObjectDeactivate. */
+/* Restarts a beam particle system: frees every beam (vcBeamParticleSystemSetCount with the same
+   capacity) and starts it (SceneObjectDeactivate). The weapons' set-up calls it. */
 void SceneObjectRebuildBounds(uint32_t edx, uint32_t handle, uint32_t *p_ebx, uint32_t *p_ebp)
 {
 	uint32_t count = 0, eax = 0, ecx = 0, esi = 0;
@@ -1481,9 +1474,9 @@ void SceneObjectRebuildBounds(uint32_t edx, uint32_t handle, uint32_t *p_ebx, ui
 	SceneObjectDeactivate(handle, p_ebx, p_ebp);
 }
 
-/* Stores arg1 into the object's 0x198 field and arg2 into its 0x19C field, which callers fill with code
-   addresses (probably state enter/exit callbacks). */
-void ShotSetHitCallbacks(uint32_t handle, uint32_t hit_callback, uint32_t callback_data)
+/* Gives a beam particle system the function it calls where one of its beams hits the scene and the word
+   handed to it (the weapon); a beam whose call answers 0 ends. */
+void vcBeamParticleSystemSetHitCallback(uint32_t handle, uint32_t hit_callback, uint32_t callback_data)
 {
 	uint32_t eax = 0;
 
@@ -1507,9 +1500,9 @@ void ShotSetHitCallbacks(uint32_t handle, uint32_t hit_callback, uint32_t callba
 	MEM32(eax + 0x19Cu) = callback_data;
 }
 
-/* Resolves the object handle arg0 to its object and calls ParticleSystemSpawnParticle with that object,
-   arg3, arg4 and arg2, then schedules vcObjectReleaseLater on the handle and returns the object. */
-uint32_t ObjectSpawnParticle(uint32_t handle, uint32_t position, uint32_t velocity, uint32_t scale)
+/* Fires one beam of a beam particle system from outside, at a position with a velocity
+   (vcBeamParticleSystemNewParticle), and puts the system in the update queue. */
+uint32_t vcBeamParticleSystemEmitParticle(uint32_t handle, uint32_t position, uint32_t velocity, uint32_t scale)
 {
 	uint32_t check = 0, eax = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, scale_2 = 0, velocity_2 = 0;
 	uint32_t saved_position = 0;
@@ -1533,7 +1526,7 @@ uint32_t ObjectSpawnParticle(uint32_t handle, uint32_t position, uint32_t veloci
 	scale_2 = scale;
 	velocity_2 = velocity;
 	eax = saved_position;
-	ParticleSystemSpawnParticle(edi, velocity_2, scale_2, &eax, &ignored);
+	vcBeamParticleSystemNewParticle(edi, velocity_2, scale_2, &eax, &ignored);
 	check = 0u;
 	handle = esi;
 	x86_call(vcObjectReleaseLater_entry, 0x00139AB0u, 2, handle, check);
@@ -1617,9 +1610,9 @@ uint32_t vcBeamParticleSystem_Reload(uint32_t handle, uint32_t file, uint32_t ob
 	return eax;
 }
 
-/* Resolves the object handle and calls SceneObjectUpdateBounds for it unless the flag bit at +0xEC is
-   set. */
-uint32_t SceneObjectUpdateBoundsIfEnabled(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t handle)
+/* The vcBeamParticleSystem's moved callback: computes its bounds again
+   (vcBeamParticleSystemComputeBounds) unless it keeps a fixed box. */
+uint32_t vcBeamParticleSystemMoved(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t handle)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0;
 
@@ -1629,7 +1622,7 @@ uint32_t SceneObjectUpdateBoundsIfEnabled(uint32_t ebx, uint32_t ebp, uint32_t e
 		ecx = vcObjectCacheData;
 		if ((MEM8(ecx + 0xECu) & 1u) != 0u)
 			return eax;
-		SceneObjectUpdateBounds(&eax, &ebx, &ebp, &esi);
+		vcBeamParticleSystemComputeBounds(&eax, &ebx, &ebp, &esi);
 		return eax;
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
@@ -1637,7 +1630,7 @@ uint32_t SceneObjectUpdateBoundsIfEnabled(uint32_t ebx, uint32_t ebp, uint32_t e
 		ecx = 0u;
 		if ((MEM8(ecx + 0xECu) & 1u) != 0u)
 			return eax;
-		SceneObjectUpdateBounds(&eax, &ebx, &ebp, &esi);
+		vcBeamParticleSystemComputeBounds(&eax, &ebx, &ebp, &esi);
 		return eax;
 	}
 	edx = vcClassByType(eax >> 16);
@@ -1646,7 +1639,7 @@ uint32_t SceneObjectUpdateBoundsIfEnabled(uint32_t ebx, uint32_t ebp, uint32_t e
 	vcObjectCacheData = ecx;
 	if ((MEM8(ecx + 0xECu) & 1u) != 0u)
 		return eax;
-	SceneObjectUpdateBounds(&eax, &ebx, &ebp, &esi);
+	vcBeamParticleSystemComputeBounds(&eax, &ebx, &ebp, &esi);
 	return eax;
 }
 
@@ -1747,10 +1740,10 @@ void vcBeamParticleSystem_InUse_entry(void)
 	g_esp += 4u;
 }
 
-void EffectInstanceCreateFromBox_entry(void)
+void vcBeamParticleSystemQueueDraw_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = EffectInstanceCreateFromBox(ARG32(0), ARG32(1), ARG32(2));
+	g_eax = vcBeamParticleSystemQueueDraw(ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -1758,14 +1751,14 @@ void EffectInstanceCreateFromBox_entry(void)
 	g_esp += 4u;
 }
 
-void SceneObjectUpdateBounds_entry(void)
+void vcBeamParticleSystemComputeBounds_entry(void)
 {
 	uint32_t edi_kept = g_edi;
 	uint32_t eax_out = g_eax;
 	uint32_t ebx_out = g_ebx;
 	uint32_t ebp_out = g_ebp;
 	uint32_t esi_out = g_esi;
-	SceneObjectUpdateBounds(&eax_out, &ebx_out, &ebp_out, &esi_out);
+	vcBeamParticleSystemComputeBounds(&eax_out, &ebx_out, &ebp_out, &esi_out);
 	g_edi = edi_kept;
 	g_eax = eax_out;
 	g_ebx = ebx_out;
@@ -1828,16 +1821,16 @@ void SceneObjectRebuildBounds_entry(void)
 	g_esp += 4u;
 }
 
-void ShotSetHitCallbacks_entry(void)
+void vcBeamParticleSystemSetHitCallback_entry(void)
 {
-	ShotSetHitCallbacks(ARG32(0), ARG32(1), ARG32(2));
+	vcBeamParticleSystemSetHitCallback(ARG32(0), ARG32(1), ARG32(2));
 	g_esp += 4u;
 }
 
-void ObjectSpawnParticle_entry(void)
+void vcBeamParticleSystemEmitParticle_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ObjectSpawnParticle(ARG32(0), ARG32(2), ARG32(3), ARG32(4));
+	g_eax = vcBeamParticleSystemEmitParticle(ARG32(0), ARG32(2), ARG32(3), ARG32(4));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -1867,10 +1860,10 @@ void vcBeamParticleSystem_Reload_entry(void)
 	g_esp += 4u;
 }
 
-void SceneObjectUpdateBoundsIfEnabled_entry(void)
+void vcBeamParticleSystemMoved_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SceneObjectUpdateBoundsIfEnabled(g_ebx, g_ebp, g_esi, ARG32(0));
+	g_eax = vcBeamParticleSystemMoved(g_ebx, g_ebp, g_esi, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

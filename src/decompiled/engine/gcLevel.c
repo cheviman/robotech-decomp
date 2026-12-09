@@ -583,16 +583,16 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_
 	if ((uint32_t)GameplayLevelOn == 0u)
 	{
 		name = OpeningCameraName_VA;
-		eax = GameObjectFindByName(name);
+		eax = NodeFindByName(name);
 		esi = eax;
 		if (esi != 0u)
 		{
 			visible = 0u;
 			root_handle = esi;
-			SceneObjectSetVisibilityFlagsRecursive(ebp, root_handle, visible);
+			NodeSetVisible(ebp, root_handle, visible);
 			collidable = 0u;
 			root_handle = esi;
-			SceneObjectSetCollisionFlagsRecursive(root_handle, collidable, &ignored, &ignored_4);
+			NodeSetCollidable(root_handle, collidable, &ignored, &ignored_4);
 		}
 	}
 	eax = 1u;

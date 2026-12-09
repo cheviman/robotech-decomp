@@ -103,14 +103,14 @@ uint32_t TimedTextScreen_StateMachine(uint32_t esi, uint32_t edi, uint32_t entry
 		if (eax == 0x32C8u)
 		{
 			object_handle = ebx;
-			GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+			ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
 		if (eax == 0x32C9u)
 		{
 			parent = ebx;
-			GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+			ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
@@ -1842,14 +1842,14 @@ uint32_t ConfirmDialogScreen_StateMachine(uint32_t ebx, uint32_t entry, uint32_t
 		if (esi == 0x32C8u)
 		{
 			object_handle = edx;
-			GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+			ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
 		if (esi == 0x32C9u)
 		{
 			parent = edx;
-			GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+			ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
@@ -3157,14 +3157,14 @@ uint32_t MissionFailedScreen_StateMachine(uint32_t ebx, uint32_t esi, uint32_t e
 		if (eax == 0x32C8u)
 		{
 			object_handle = edi;
-			GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+			ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
 		if (eax == 0x32C9u)
 		{
 			parent = edi;
-			GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+			ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
@@ -8973,7 +8973,7 @@ void MissionCompleteScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_
 			value = ebp;
 			index = ebp;
 			object_handle = MEM32(esi + 0x134u);
-			GameObjectSetIndexedValue(object_handle, index, value, &ignored, &ebp);
+			MenuListScreenSetEntryEnabled(object_handle, index, value, &ignored, &ebp);
 			index = 2u;
 			object_handle = MEM32(esi + 0x134u);
 			MenuListScreenSetSelectedUnchecked(object_handle, index, &ignored, &ebx, &ebp);
@@ -8984,7 +8984,7 @@ void MissionCompleteScreenInit(uint32_t eax, uint32_t edx, uint32_t ebx, uint32_
 		value = ebp;
 		index = ebp;
 		object_handle = MEM32(esi + 0x134u);
-		GameObjectSetIndexedValue(object_handle, index, value, &ignored, &ebp);
+		MenuListScreenSetEntryEnabled(object_handle, index, value, &ignored, &ebp);
 		index = 2u;
 		object_handle = MEM32(esi + 0x134u);
 		MenuListScreenSetSelectedUnchecked(object_handle, index, &ignored, &ebx, &ebp);
@@ -9042,7 +9042,7 @@ uint32_t MissionCompleteScreen_StateMachine(uint32_t ebx, uint32_t esi, uint32_t
 		if (eax == 0x32C8u)
 		{
 			object_handle = edi;
-			GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+			ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 			ecx = saved_object;
 			if (MissionCompleteScreen_box_shown(ecx) == 1u)
 			{
@@ -9067,7 +9067,7 @@ uint32_t MissionCompleteScreen_StateMachine(uint32_t ebx, uint32_t esi, uint32_t
 		if (eax == 0x32C9u)
 		{
 			parent = edi;
-			GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+			ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 			ecx = saved_object;
 			if (MissionCompleteScreen_box_shown(ecx) != 1u)
 			{
@@ -9190,7 +9190,7 @@ uint32_t TextDrawInRectAdvance(uint32_t eax, uint32_t ecx, uint32_t y, uint32_t 
 	return eax_2;
 }
 
-/* Gets the loading-screen object and each frame does ObjectListsReset, ObjectListRebuildAndSort,
+/* Gets the loading-screen object and each frame does ObjectListsReset, CameraSortDrawLists,
    ScreenClearViewport (0xFF000000), sends messages 0x32C8-0x32CB, then ScreenUpdate, ScreenShow and
    GameFrameSetAfterRenderCallback. */
 uint32_t LoadingScreenRender(uint32_t screen)
@@ -9216,7 +9216,7 @@ uint32_t LoadingScreenRender(uint32_t screen)
 	object = Screen_camera(esi);
 	SceneBoundsTreeQueueDraws(object);
 	camera = Screen_camera(esi);
-	ObjectListRebuildAndSort(camera);
+	CameraSortDrawLists(camera);
 	depth = 0x3F800000u;
 	clear_depth = 1u;
 	color = 0xFF000000u;
@@ -10170,14 +10170,14 @@ uint32_t ChapterLoadingScreen_StateMachine(uint32_t esi, uint32_t edi, uint32_t 
 	if (eax == 0x32C8u)
 	{
 		object_handle = ebx;
-		GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+		ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 		eax = 1u;
 		return eax;
 	}
 	if (eax == 0x32C9u)
 	{
 		parent = ebx;
-		GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+		ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 		eax = 1u;
 		return eax;
 	}
@@ -10617,28 +10617,27 @@ uint32_t MainMenuEnterCode(uint32_t code)
 	return eax;
 }
 
-/* Fetches the GuiBkgdRdfText_VA and GuiBkgdTitleText_VA objects with GameObjectFindByName and hands the
-   caller's flag to SceneObjectSetChildrenVisibleFlag for each, probably showing or hiding the background
-   texts. */
+/* Fetches the GuiBkgdRdfText_VA and GuiBkgdTitleText_VA objects with NodeFindByName and hands the
+   caller's flag to ModelNodeSetVisible for each, probably showing or hiding the background texts. */
 uint32_t GuiBkgdTextsSetFlag(uint32_t visible)
 {
 	uint32_t eax = 0, name = 0, object_handle = 0, set_flag = 0;
 
 	name = GuiBkgdRdfText_VA;
-	eax = GameObjectFindByName(name);
+	eax = NodeFindByName(name);
 	if (eax != 0u)
 	{
 		set_flag = visible;
 		object_handle = eax;
-		SceneObjectSetChildrenVisibleFlag(object_handle, set_flag);
+		ModelNodeSetVisible(object_handle, set_flag);
 	}
 	name = GuiBkgdTitleText_VA;
-	eax = GameObjectFindByName(name);
+	eax = NodeFindByName(name);
 	if (eax != 0u)
 	{
 		set_flag = visible;
 		object_handle = eax;
-		eax = SceneObjectSetChildrenVisibleFlag(object_handle, set_flag);
+		eax = ModelNodeSetVisible(object_handle, set_flag);
 	}
 	return eax;
 }
@@ -10665,7 +10664,7 @@ uint32_t MenuVeritechVariantSet(uint32_t variant)
 		if (edi != VeritechEntityNames(5))
 		{
 			name = edi;
-			variant = GameObjectFindByName(name);
+			variant = NodeFindByName(name);
 			if (variant != 0u)
 			{
 				node_handle = variant;
@@ -10710,7 +10709,7 @@ void SkinTextApplyToHandleIfTypeAllowed(uint32_t object_handle, uint32_t skin_nu
 	}
 }
 
-/* Walks the name table at 0x1B10E0, finds each GameObjectFindByName result with
+/* Walks the name table at 0x1B10E0, finds each NodeFindByName result with
    PlayerStandInEntityNodeGetObject, and applies arg0 through SkinTextApplyToHandle when the same type
    filter passes. */
 uint32_t SkinTextApplyToNamedObjects(uint32_t eax, uint32_t skin_number)
@@ -10725,7 +10724,7 @@ uint32_t SkinTextApplyToNamedObjects(uint32_t eax, uint32_t skin_number)
 		if (esi != VeritechEntityNames(5))
 		{
 			name = esi;
-			eax = GameObjectFindByName(name);
+			eax = NodeFindByName(name);
 			if (eax != 0u)
 			{
 				node_handle = eax;
@@ -10748,9 +10747,8 @@ uint32_t SkinTextApplyToNamedObjects(uint32_t eax, uint32_t skin_number)
 	return eax;
 }
 
-/* Destroys the game object at esi+0x128, calls GameObjectSetVisibilityAndCollisionByIndex with index 0,
-   then calls SceneObjectSetChildrenVisibleFlag with 1 on the GuiBkgdRdfText and GuiBkgdTitleText game
-   objects found by name. */
+/* Destroys the game object at esi+0x128, calls MenuVeritechSetVisible with index 0, then calls
+   ModelNodeSetVisible with 1 on the GuiBkgdRdfText and GuiBkgdTitleText game objects found by name. */
 void GuiBkgdScreenReset(uint32_t esi, uint32_t *p_eax, uint32_t *p_ebp)
 {
 	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, name = 0, object_handle = 0, selected = 0, set_flag = 0;
@@ -10764,22 +10762,22 @@ void GuiBkgdScreenReset(uint32_t esi, uint32_t *p_eax, uint32_t *p_ebp)
 	}
 	index = MainMenuVeritechSlot;
 	selected = 0u;
-	GameObjectSetVisibilityAndCollisionByIndex(selected, index, &ignored, p_ebp);
+	MenuVeritechSetVisible(selected, index, &ignored, p_ebp);
 	name = GuiBkgdRdfText_VA;
-	eax = GameObjectFindByName(name);
+	eax = NodeFindByName(name);
 	if (eax != 0u)
 	{
 		set_flag = 1u;
 		object_handle = eax;
-		SceneObjectSetChildrenVisibleFlag(object_handle, set_flag);
+		ModelNodeSetVisible(object_handle, set_flag);
 	}
 	name = GuiBkgdTitleText_VA;
-	eax = GameObjectFindByName(name);
+	eax = NodeFindByName(name);
 	if (eax != 0u)
 	{
 		set_flag = 1u;
 		object_handle = eax;
-		eax = SceneObjectSetChildrenVisibleFlag(object_handle, set_flag);
+		eax = ModelNodeSetVisible(object_handle, set_flag);
 	}
 	*p_eax = eax;
 }
@@ -10827,7 +10825,7 @@ uint32_t MainMenuScreenSetup(uint32_t eax, uint32_t menu_screen, uint32_t state,
 				selected = 1u;
 			else
 				selected = 0u;
-			GameObjectSetVisibilityAndCollisionByIndex(selected, index, &ignored, &ebp);
+			MenuVeritechSetVisible(selected, index, &ignored, &ebp);
 			start_data_size = 0x24u;
 			start_data = g_esp;
 			type = 0xBu;
@@ -10851,7 +10849,7 @@ uint32_t MainMenuScreenSetup(uint32_t eax, uint32_t menu_screen, uint32_t state,
 				selected = 1u;
 			else
 				selected = 0u;
-			GameObjectSetVisibilityAndCollisionByIndex(selected, index, &ignored, &ebp);
+			MenuVeritechSetVisible(selected, index, &ignored, &ebp);
 			start_data_size = 0x24u;
 			start_data = g_esp;
 			type = 0x1Au;
@@ -10878,7 +10876,7 @@ uint32_t MainMenuScreenSetup(uint32_t eax, uint32_t menu_screen, uint32_t state,
 			index = MainMenuVeritechSlot;
 			selected = 0u;
 			MEM32(ebp + 0x128u) = eax_2;
-			GameObjectSetVisibilityAndCollisionByIndex(selected, index, &ignored, &ebp);
+			MenuVeritechSetVisible(selected, index, &ignored, &ebp);
 			visible = 0u;
 			GuiBkgdTextsSetFlag(visible);
 			stack_48 = 1u;
@@ -10900,7 +10898,7 @@ uint32_t MainMenuScreenSetup(uint32_t eax, uint32_t menu_screen, uint32_t state,
 			ScreenElementSetVisible(element_handle, visible_2, &ignored, &ignored_2);
 			edi = MainMenuVeritechSlot;
 			selected = 0u;
-			GameObjectSetVisibilityAndCollisionByIndex(selected, edi, &ignored, &ebp);
+			MenuVeritechSetVisible(selected, edi, &ignored, &ebp);
 			visible = 0u;
 			GuiBkgdTextsSetFlag(visible);
 			start_data_size = 0x24u;
@@ -10940,7 +10938,7 @@ uint32_t MainMenuScreenSetup(uint32_t eax, uint32_t menu_screen, uint32_t state,
 		case 14:
 			index = MainMenuVeritechSlot;
 			selected = 0u;
-			GameObjectSetVisibilityAndCollisionByIndex(selected, index, &ignored, &ebp);
+			MenuVeritechSetVisible(selected, index, &ignored, &ebp);
 			visible = 0u;
 			GuiBkgdTextsSetFlag(visible);
 			stack = 0x24u;
@@ -11023,7 +11021,7 @@ uint32_t MainMenuScreenSetup(uint32_t eax, uint32_t menu_screen, uint32_t state,
 			index = MainMenuVeritechSlot;
 			selected = 0u;
 			MEM32(ebp + 0x128u) = eax_2;
-			GameObjectSetVisibilityAndCollisionByIndex(selected, index, &ignored, &ebp);
+			MenuVeritechSetVisible(selected, index, &ignored, &ebp);
 			visible = 0u;
 			GuiBkgdTextsSetFlag(visible);
 			stack_48 = 1u;
@@ -11037,7 +11035,7 @@ uint32_t MainMenuScreenSetup(uint32_t eax, uint32_t menu_screen, uint32_t state,
 		case 4:
 			index = MainMenuVeritechSlot;
 			selected = 0u;
-			GameObjectSetVisibilityAndCollisionByIndex(selected, index, &ignored, &ebp);
+			MenuVeritechSetVisible(selected, index, &ignored, &ebp);
 			visible = 0u;
 			GuiBkgdTextsSetFlag(visible);
 			start_data_size = 0x24u;
@@ -11057,7 +11055,7 @@ uint32_t MainMenuScreenSetup(uint32_t eax, uint32_t menu_screen, uint32_t state,
 		case 5:
 			index = MainMenuVeritechSlot;
 			selected = 0u;
-			GameObjectSetVisibilityAndCollisionByIndex(selected, index, &ignored, &ebp);
+			MenuVeritechSetVisible(selected, index, &ignored, &ebp);
 			visible = 0u;
 			GuiBkgdTextsSetFlag(visible);
 			start_data_size = 0x24u;
@@ -11077,7 +11075,7 @@ uint32_t MainMenuScreenSetup(uint32_t eax, uint32_t menu_screen, uint32_t state,
 		case 13:
 			index = MainMenuVeritechSlot;
 			selected = 0u;
-			GameObjectSetVisibilityAndCollisionByIndex(selected, index, &ignored, &ebp);
+			MenuVeritechSetVisible(selected, index, &ignored, &ebp);
 			visible = 0u;
 			GuiBkgdTextsSetFlag(visible);
 			stack = 0x24u;
@@ -11403,9 +11401,9 @@ void SlotSelectHandleKey(uint32_t key)
 	VeritechSetPackAll(pack);
 }
 
-/* After checking the index is 0..5, deselects the old entry at 0x1EAB2C with
-   GameObjectSetVisibilityAndCollisionByIndex and re-maps its value through SlotSelectHandleKey, then
-   selects the new entry with GameObjectSetVisibilityAndCollisionByIndex and stores it at 0x1EAB2C. */
+/* After checking the index is 0..5, deselects the old entry at 0x1EAB2C with MenuVeritechSetVisible and
+   re-maps its value through SlotSelectHandleKey, then selects the new entry with MenuVeritechSetVisible
+   and stores it at 0x1EAB2C. */
 void SlotSelectCurrent(uint32_t index, uint32_t key, uint32_t *p_eax, uint32_t *p_ebp)
 {
 	uint32_t edi = 0, esi = 0, ignored = 0, index_2 = 0, key_2 = 0, selected = 0;
@@ -11421,33 +11419,32 @@ void SlotSelectCurrent(uint32_t index, uint32_t key, uint32_t *p_eax, uint32_t *
 	if ((int32_t)edi >= 0 && (int32_t)edi < 6)
 	{
 		selected = 0u;
-		GameObjectSetVisibilityAndCollisionByIndex(selected, edi, &ignored, p_ebp);
+		MenuVeritechSetVisible(selected, edi, &ignored, p_ebp);
 		key_2 = saved_key;
 		SlotSelectHandleKey(key_2);
 	}
 	selected = 1u;
 	index_2 = esi;
 	MainMenuVeritechSlot = esi;
-	GameObjectSetVisibilityAndCollisionByIndex(selected, index_2, p_eax, p_ebp);
+	MenuVeritechSetVisible(selected, index_2, p_eax, p_ebp);
 }
 
-/* Returns the entry at 0x1B10E0 + 0x1EAB2C*0x23 by passing it to GameObjectFindByName and
+/* Returns the entry at 0x1B10E0 + 0x1EAB2C*0x23 by passing it to NodeFindByName and
    PlayerStandInEntityNodeGetObject. */
 uint32_t SlotGetCurrentEntry(void)
 {
 	uint32_t eax = 0, ignored = 0, name = 0, node_handle = 0;
 
 	name = VeritechEntityNames((uint32_t)MainMenuVeritechSlot);
-	eax = GameObjectFindByName(name);
+	eax = NodeFindByName(name);
 	node_handle = eax;
 	PlayerStandInEntityNodeGetObject(node_handle, &eax, &ignored);
 	return eax;
 }
 
 /* Initializes the MainMenuScreen object, creating two text game objects with GameObjectCreate (texts
-   0x369/0x36A via ScreenElementSetOwnPair), setting up the camera text through GameObjectFindByName and
-   resetting the menu selection state through
-   SkinTextApplyToNamedObjects/GameObjectSetVisibilityAndCollisionByIndex. */
+   0x369/0x36A via ScreenElementSetOwnPair), setting up the camera text through NodeFindByName and
+   resetting the menu selection state through SkinTextApplyToNamedObjects/MenuVeritechSetVisible. */
 uint32_t MainMenuScreenInitialize(uint32_t start, uint32_t screen, uint32_t screen_handle, uint32_t entry)
 {
 	uint32_t across = 0, arg1 = 0, arg2 = 0, bottom = 0, button = 0, down = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, element = 0, element_handle = 0, esi = 0, family = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, left = 0, menu_screen = 0, name = 0, object_handle = 0, player_index = 0, rect = 0, right = 0, screen_2 = 0, selected = 0, skin_number = 0, start_2 = 0, start_data = 0, start_data_size = 0, start_word = 0, state = 0, top = 0, type = 0;
@@ -11527,7 +11524,7 @@ uint32_t MainMenuScreenInitialize(uint32_t start, uint32_t screen, uint32_t scre
 		ScreenElementSetOwnPair(element_handle, arg1, arg2);
 	}
 	name = DefaultCameraText_VA;
-	eax = GameObjectFindByName(name);
+	eax = NodeFindByName(name);
 	if (eax != ebp)
 	{
 		state = 1u;
@@ -11565,7 +11562,7 @@ uint32_t MainMenuScreenInitialize(uint32_t start, uint32_t screen, uint32_t scre
 	do
 	{
 		selected = 0u;
-		GameObjectSetVisibilityAndCollisionByIndex(selected, edi, &ignored, &ebp);
+		MenuVeritechSetVisible(selected, edi, &ignored, &ebp);
 		edi++;
 	} while ((int32_t)edi < 6);
 	player_index = ebp;
@@ -11575,15 +11572,15 @@ uint32_t MainMenuScreenInitialize(uint32_t start, uint32_t screen, uint32_t scre
 	{
 		edi = MainMenuVeritechSlot;
 		if ((int32_t)ebp <= (int32_t)edi && (int32_t)edi < 6)
-			GameObjectSetVisibilityAndCollisionByIndex(selected, edi, &ignored, &ebp);
+			MenuVeritechSetVisible(selected, edi, &ignored, &ebp);
 		selected = 1u;
 		index = esi;
 		MainMenuVeritechSlot = esi;
-		GameObjectSetVisibilityAndCollisionByIndex(selected, index, &ignored, &ebp);
+		MenuVeritechSetVisible(selected, index, &ignored, &ebp);
 	}
 	index = MainMenuVeritechSlot;
 	selected = 1u;
-	GameObjectSetVisibilityAndCollisionByIndex(selected, index, &ignored, &ebp);
+	MenuVeritechSetVisible(selected, index, &ignored, &ebp);
 	eax = 0u;
 	eax = MenuVeritechVariantSet(eax);
 	MenuPlayer1PadWatched = ebp;
@@ -11720,7 +11717,7 @@ void VeritechChoiceScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t
 	PlayerChosenPaints(MEM32(esi + 0x12Cu)) = MEM32(esi + 0x128u);
 	index_2 = MEM32(esi + 0x124u);
 	screen = esi;
-	VeritechChoiceSetValues(screen, index_2);
+	VeritechChoiceScreenSetRatings(screen, index_2);
 	eax_2 = MEM32(esi + 0x124u);
 	if ((int32_t)eax_2 >= 5)
 	{
@@ -12230,8 +12227,8 @@ void VeritechChoiceScreenInit(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t
 }
 
 /* Draws the status HUD by setting text size, getting strings with StringTableGet and
-   vcStringManagerGetText, drawing them with vcTextDraw, drawing six stat bars with DrawColorBar, and
-   sending GameObjectSendMessage to child objects. */
+   vcStringManagerGetText, drawing them with vcTextDraw, drawing six stat bars with
+   VeritechChoiceScreenDrawStatBar, and sending GameObjectSendMessage to child objects. */
 void VeritechChoiceScreenDrawStatus(uint32_t eax, uint32_t ebx, uint32_t esi)
 {
 	uint8_t alpha = 0;
@@ -12344,7 +12341,7 @@ void VeritechChoiceScreenDrawStatus(uint32_t eax, uint32_t ebx, uint32_t esi)
 		from_offset = float_to_bits((float)x87_round(FLOAT_AT(esi + 0x18Cu) * 1e+01));
 		y = 0x42FA0000u;
 		x = 0x43700000u;
-		DrawColorBar(alpha, color_3, x, y, from_offset, to_offset);
+		VeritechChoiceScreenDrawStatBar(alpha, color_3, x, y, from_offset, to_offset);
 		eax_2 = StringTableGet();
 		manager = eax_2;
 		number = 0x5F7u;
@@ -12362,7 +12359,7 @@ void VeritechChoiceScreenDrawStatus(uint32_t eax, uint32_t ebx, uint32_t esi)
 		from_offset = float_to_bits((float)x87_round(FLOAT_AT(esi + 0x190u) * 1e+01));
 		y = 0x43160000u;
 		x = 0x43700000u;
-		DrawColorBar(alpha, color_3, x, y, from_offset, to_offset);
+		VeritechChoiceScreenDrawStatBar(alpha, color_3, x, y, from_offset, to_offset);
 		eax_2 = StringTableGet();
 		manager = eax_2;
 		number = 0x5F8u;
@@ -12380,7 +12377,7 @@ void VeritechChoiceScreenDrawStatus(uint32_t eax, uint32_t ebx, uint32_t esi)
 		from_offset = float_to_bits((float)x87_round(FLOAT_AT(esi + 0x194u) * 1e+01));
 		y = 0x432F0000u;
 		x = 0x43700000u;
-		DrawColorBar(alpha, color_3, x, y, from_offset, to_offset);
+		VeritechChoiceScreenDrawStatBar(alpha, color_3, x, y, from_offset, to_offset);
 		eax_2 = StringTableGet();
 		manager = eax_2;
 		number = 0x5F9u;
@@ -12398,7 +12395,7 @@ void VeritechChoiceScreenDrawStatus(uint32_t eax, uint32_t ebx, uint32_t esi)
 		from_offset = float_to_bits((float)x87_round(FLOAT_AT(esi + 0x198u) * 1e+01));
 		y = 0x43480000u;
 		x = 0x43700000u;
-		DrawColorBar(alpha, color_3, x, y, from_offset, to_offset);
+		VeritechChoiceScreenDrawStatBar(alpha, color_3, x, y, from_offset, to_offset);
 		eax_2 = StringTableGet();
 		manager = eax_2;
 		number = 0x5FAu;
@@ -12416,7 +12413,7 @@ void VeritechChoiceScreenDrawStatus(uint32_t eax, uint32_t ebx, uint32_t esi)
 		from_offset = float_to_bits((float)x87_round(FLOAT_AT(esi + 0x19Cu) * 1e+01));
 		y = 0x43610000u;
 		x = 0x43700000u;
-		DrawColorBar(alpha, color_3, x, y, from_offset, to_offset);
+		VeritechChoiceScreenDrawStatBar(alpha, color_3, x, y, from_offset, to_offset);
 	}
 	else
 	{
@@ -12528,14 +12525,14 @@ uint32_t VeritechChoiceScreen_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t 
 		if (esi == 0x32C8u)
 		{
 			object_handle = eax;
-			GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+			ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
 		if (esi == 0x32C9u)
 		{
 			parent = eax;
-			GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+			ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
@@ -12555,7 +12552,7 @@ uint32_t VeritechChoiceScreen_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t 
 			}
 			edx = data;
 			object_2 = object;
-			GameObjectDestroyStoredObjects(eax, object_2, edx);
+			VeritechChoiceScreenDestroyWidgets(eax, object_2, edx);
 			eax = 1u;
 			return eax;
 		}
@@ -13751,14 +13748,14 @@ uint32_t LevelSelectScreen_StateMachine(uint32_t ebp, uint32_t esi, uint32_t edi
 		if (edx == 0x32C8u)
 		{
 			object_handle = ebx;
-			GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+			ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
 		if (edx == 0x32C9u)
 		{
 			parent = ebx;
-			GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+			ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
@@ -13993,14 +13990,14 @@ uint32_t MissionLogScreen_StateMachine(uint32_t ebp, uint32_t esi, uint32_t edi,
 	if (eax == 0x32C8u)
 	{
 		object_handle = ebx;
-		GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+		ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 		eax = 1u;
 		return eax;
 	}
 	if (eax == 0x32C9u)
 	{
 		parent = ebx;
-		GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+		ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 		eax = 1u;
 		return eax;
 	}
@@ -17155,7 +17152,7 @@ void SubtitlesScreenCreateElements(uint32_t edx, uint32_t esi, uint32_t screen_h
 		{
 			object_handle = eax;
 			stack_28 = 0x6EBu;
-			GameObjectGetName(object_handle, &eax, &ignored_2);
+			PlayerGetPad(object_handle, &eax, &ignored_2);
 			if (eax == MEM32(esi + 0x18u))
 				stack_28 = 0x6ECu;
 			bottom = 0x14u;
@@ -18387,7 +18384,7 @@ void SoundOptionsCreate(uint32_t edx, uint32_t esi, uint32_t screen_handle, uint
 		{
 			object_handle = eax;
 			stack_1FFFFC = 0x6EBu;
-			GameObjectGetName(object_handle, &eax, &ignored_2);
+			PlayerGetPad(object_handle, &eax, &ignored_2);
 			if (eax == MEM32(esi + 0x18u))
 				stack_1FFFFC = 0x6ECu;
 			bottom = 0x14u;
@@ -20240,7 +20237,7 @@ void ControlSetupScreenInit(uint32_t esi, uint32_t screen_handle, uint32_t scree
 		{
 			object_handle = eax;
 			ebx = 0x6EBu;
-			GameObjectGetName(object_handle, &eax, &ignored_2);
+			PlayerGetPad(object_handle, &eax, &ignored_2);
 			if (eax == MEM32(esi + 0x18u))
 				ebx = 0x6ECu;
 			bottom = 0x14u;
@@ -22510,14 +22507,14 @@ uint32_t MedalsScreen_StateMachine(uint32_t esi, uint32_t edi, uint32_t entry, u
 		if (eax == 0x32C8u)
 		{
 			object_handle = ebx;
-			GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+			ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
 		if (eax == 0x32C9u)
 		{
 			parent = ebx;
-			GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+			ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
@@ -23151,14 +23148,14 @@ uint32_t AwardsScreen_StateMachine(uint32_t ebx, uint32_t edi, uint32_t entry, u
 		if (ecx == 0x32C8u)
 		{
 			object_handle = eax;
-			GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+			ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
 		if (ecx == 0x32C9u)
 		{
 			parent = eax;
-			GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+			ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
@@ -23222,8 +23219,8 @@ void AwardsScreen_Register(uint32_t family)
 	GameObjectFamily_types(family)[29] = AwardsScreenType_VA;
 }
 
-/* Clears the 0x2103C8-0x219AC7 table (writing 0 and 5 into each 0x100-byte entry) and zeroes the
-   0x219A04 and 0x219A08 globals. */
+/* Empties the credits: every one of CreditsLines blank with style 5, no lines (CreditsLineCount) and not
+   finished (CreditsFinished). */
 void InputRepeatStateClear(void)
 {
 	uint32_t eax = 0, ecx = 0;
@@ -23240,7 +23237,8 @@ void InputRepeatStateClear(void)
 	CreditsFinished = ecx;
 }
 
-/* Returns the 0x219A08 input-repeat flag. */
+/* Whether the credits have scrolled past their last line (CreditsFinished); the main menu and the
+   options screen read it to close them. */
 uint32_t InputRepeatFlagGet(void)
 {
 	uint32_t eax = 0;
@@ -25029,14 +25027,14 @@ uint32_t CreditsScreen_StateMachine(uint32_t edx, uint32_t ebx, uint32_t entry, 
 		if (eax == 0x32C8u)
 		{
 			object_handle = esi;
-			GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+			ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
 		if (eax == 0x32C9u)
 		{
 			parent = esi;
-			GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+			ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 			CreditsScreenRender();
 			eax = 1u;
 			return eax;
@@ -25667,14 +25665,14 @@ uint32_t VideoModeDialogScreen_StateMachine(uint32_t ebx, uint32_t edi, uint32_t
 		if (eax == 0x32C8u)
 		{
 			object_handle = ecx;
-			GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+			ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
 		if (eax == 0x32C9u)
 		{
 			parent = ecx;
-			GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+			ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
@@ -26302,8 +26300,8 @@ void ChapterSwitchScreenSetScrollArrows(uint32_t screen_handle, uint32_t left, u
 
 /* Builds a UI screen's child game objects: it reads a StringTableGet text, lays out
    vcRectSet/vcRectOffset/vcRectCopy rectangles, creates the widgets with GameObjectCreate (including a
-   per-player one selected via Players(1) and GameObjectGetName), and stores them and layout state into
-   the screen struct's fields (+0x124, +0x138, +0x13C, +0x140, +0x144, +0x148, +0x14C, +0x150, +0x154). */
+   per-player one selected via Players(1) and PlayerGetPad), and stores them and layout state into the
+   screen struct's fields (+0x124, +0x138, +0x13C, +0x140, +0x144, +0x148, +0x14C, +0x150, +0x154). */
 void ScreenCreateWidgets(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t screen_start)
 {
 	uint32_t zero = 0;
@@ -26407,7 +26405,7 @@ void ScreenCreateWidgets(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t scre
 		{
 			object_handle = eax_2;
 			edi = 0x6EBu;
-			GameObjectGetName(object_handle, &eax_2, &ignored_2);
+			PlayerGetPad(object_handle, &eax_2, &ignored_2);
 			if (eax_2 == MEM32(esi + 0x18u))
 				edi = 0x6ECu;
 			bottom = 0x14u;
@@ -28248,14 +28246,14 @@ uint32_t ControllerScreen_StateMachine(uint32_t ebx, uint32_t edi, uint32_t entr
 		if (ecx == 0x32C8u)
 		{
 			object_handle = eax;
-			GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+			ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
 		if (ecx == 0x32C9u)
 		{
 			parent = eax;
-			GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+			ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
@@ -29185,14 +29183,14 @@ uint32_t LoadGameScreen_StateMachine(uint32_t ebp, uint32_t esi, uint32_t edi, u
 		if (edx == 0x32C8u)
 		{
 			object_handle = ebx;
-			GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+			ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
 		if (edx == 0x32C9u)
 		{
 			parent = ebx;
-			GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+			ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
@@ -31799,14 +31797,14 @@ uint32_t SaveGameScreen_StateMachine(uint32_t esi, uint32_t edi, uint32_t entry,
 		if (edx == 0x32C8u)
 		{
 			object_handle = ebx;
-			GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+			ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
 		if (edx == 0x32C9u)
 		{
 			parent = ebx;
-			GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+			ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
@@ -34802,14 +34800,14 @@ uint32_t TextEntryScreen_StateMachine(uint32_t ebx, uint32_t edi, uint32_t entry
 		if (esi == 0x32C8u)
 		{
 			object_handle = eax;
-			GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+			ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
 		if (esi == 0x32C9u)
 		{
 			parent = eax;
-			GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+			ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
@@ -35141,14 +35139,14 @@ uint32_t SplashScreen_StateMachine(uint32_t ebx, uint32_t esi, uint32_t entry, u
 		if (eax == 0x32C8u)
 		{
 			object_handle = edi;
-			GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+			ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
 		if (eax == 0x32C9u)
 		{
 			parent = edi;
-			GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+			ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
@@ -35370,14 +35368,14 @@ uint32_t LevelPictureScreen_StateMachine(uint32_t esi, uint32_t edi, uint32_t en
 		if (eax == 0x32C8u)
 		{
 			object_handle = ebx;
-			GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+			ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
 		if (eax == 0x32C9u)
 		{
 			parent = ebx;
-			GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+			ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
@@ -35650,7 +35648,7 @@ double LevelPictureGetWidth(void)
 }
 
 /* Sets the game object's indexed value 2 at +0x13C to 1 when PadCountOpenPorts reports at least two open
-   ports, and to 0 otherwise, using GameObjectSetIndexedValue. */
+   ports, and to 0 otherwise, using MenuListScreenSetEntryEnabled. */
 uint32_t GameModeMenuScreenSetTwoPlayerEnabled(uint32_t object)
 {
 	uint32_t eax = 0, ignored = 0, index = 0, object_handle = 0, value = 0;
@@ -35663,13 +35661,13 @@ uint32_t GameModeMenuScreenSetTwoPlayerEnabled(uint32_t object)
 		value = 1u;
 		index = 2u;
 		object_handle = MEM32(saved_object + 0x13Cu);
-		GameObjectSetIndexedValue(object_handle, index, value, &eax, &ignored);
+		MenuListScreenSetEntryEnabled(object_handle, index, value, &eax, &ignored);
 		return eax;
 	}
 	value = 0u;
 	index = 2u;
 	object_handle = MEM32(saved_object + 0x13Cu);
-	GameObjectSetIndexedValue(object_handle, index, value, &eax, &ignored);
+	MenuListScreenSetEntryEnabled(object_handle, index, value, &eax, &ignored);
 	return eax;
 }
 
@@ -35849,14 +35847,14 @@ uint32_t GameModeMenuScreen_StateMachine(uint32_t esi, uint32_t edi, uint32_t en
 		if (eax == 0x32C8u)
 		{
 			object_handle = ebx;
-			GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+			ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
 		if (eax == 0x32C9u)
 		{
 			parent = ebx;
-			GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+			ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
@@ -36179,14 +36177,14 @@ uint32_t StoryModeMenuScreen_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t e
 		if (ecx == 0x32C8u)
 		{
 			object_handle = eax;
-			GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+			ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
 		if (ecx == 0x32C9u)
 		{
 			parent = eax;
-			GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+			ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
@@ -36332,14 +36330,14 @@ uint32_t LoadingScreen_StateMachine(uint32_t ebx, uint32_t esi, uint32_t edi, ui
 		if (eax == 0x32C8u)
 		{
 			object_handle = ecx;
-			GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+			ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
 		if (eax == 0x32C9u)
 		{
 			parent = ecx;
-			GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+			ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
@@ -36678,14 +36676,14 @@ uint32_t ObjectivesScreen_StateMachine(uint32_t ebx, uint32_t esi, uint32_t entr
 		if (eax == 0x32C8u)
 		{
 			object_handle = edi;
-			GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+			ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
 		if (eax == 0x32C9u)
 		{
 			parent = edi;
-			GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+			ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
@@ -37906,14 +37904,14 @@ uint32_t PauseScreen_StateMachine(uint32_t ebx, uint32_t esi, uint32_t entry, ui
 		if (eax == 0x32C8u)
 		{
 			object_handle = edi;
-			GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+			ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
 		if (eax == 0x32C9u)
 		{
 			parent = edi;
-			GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+			ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
@@ -38542,14 +38540,14 @@ uint32_t SniperScreen_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t esi, uin
 		if (eax == 0x32C8u)
 		{
 			object_handle = ecx;
-			GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+			ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
 		if (eax == 0x32C9u)
 		{
 			parent = ecx;
-			GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+			ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 			eax = 1u;
 			return eax;
 		}
@@ -39333,14 +39331,14 @@ uint32_t OptionsScreen_StateMachine(uint32_t ebx, uint32_t esi, uint32_t entry, 
 	if (eax == 0x32C8u)
 	{
 		object_handle = edi;
-		GameObjectSendMessageToVisibleChildren(ebx, esi, object_handle, &ignored, &edi);
+		ScreenDrawElementsUnderScene(ebx, esi, object_handle, &ignored, &edi);
 		eax = 1u;
 		return eax;
 	}
 	if (eax == 0x32C9u)
 	{
 		parent = edi;
-		GameObjectBroadcastToVisibleChildren(ebx, esi, parent, &ignored, &edi);
+		ScreenDrawElementsOverScene(ebx, esi, parent, &ignored, &edi);
 		eax = saved_object;
 		if (OptionsScreen_page_shown(eax) != 0u)
 		{

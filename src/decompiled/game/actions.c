@@ -438,7 +438,7 @@ void CyclopsDoorsActionStateCheckAndNotify(uint32_t ecx, uint32_t action, uint32
 
 /* Builds the door's status string with crt_sprintf using the format at 0x1A5E34, picking OpenText_VA or
    CloseText_VA from the object's 0x50 flag and the target name from the handle at 0x48 via
-   GameObjectFormatHandleText. */
+   NodeFormatNameAndIndex. */
 void CyclopsDoorsActionFormatStatusText(uint32_t edx, uint32_t action, uint32_t text)
 {
 	uint32_t arg2 = 0, arg3 = 0, arg4 = 0, buffer = 0, eax = 0, edi = 0, format = 0, object_handle = 0;
@@ -454,7 +454,7 @@ void CyclopsDoorsActionFormatStatusText(uint32_t edx, uint32_t action, uint32_t 
 	else
 	{
 		object_handle = eax;
-		GameObjectFormatHandleText(object_handle, &eax, &edx);
+		NodeFormatNameAndIndex(object_handle, &eax, &edx);
 	}
 	arg4 = edi;
 	arg3 = eax;
@@ -2708,7 +2708,7 @@ uint32_t SetCollisionAction_StateMachine(uint32_t entry, uint32_t object, uint32
 			}
 			collidable = SetCollisionAction_collides(esi);
 			root_handle = eax;
-			SceneObjectSetCollisionFlagsRecursive(root_handle, collidable, &ignored, &ignored_2);
+			NodeSetCollidable(root_handle, collidable, &ignored, &ignored_2);
 			Action_done(esi) = 1u;
 			eax = 1u;
 			return eax;
@@ -2741,7 +2741,7 @@ uint32_t SetCollisionAction_StateMachine(uint32_t entry, uint32_t object, uint32
 	zero = SetCollisionAction_collides(esi) == 0u;
 	collidable = zero;
 	root_handle = eax;
-	SceneObjectSetCollisionFlagsRecursive(root_handle, collidable, &ignored, &ignored_2);
+	NodeSetCollidable(root_handle, collidable, &ignored, &ignored_2);
 	Action_done(esi) = 0u;
 	eax = 1u;
 	return eax;
@@ -2836,7 +2836,7 @@ uint32_t SetVisibilityAction_StateMachine(uint32_t entry, uint32_t object, uint3
 			}
 			visible = SetVisibilityAction_visible(esi);
 			root_handle = eax;
-			SceneObjectSetVisibilityFlagsRecursive(0u, root_handle, visible);
+			NodeSetVisible(0u, root_handle, visible);
 			Action_done(esi) = 1u;
 			eax = 1u;
 			return eax;
@@ -2869,7 +2869,7 @@ uint32_t SetVisibilityAction_StateMachine(uint32_t entry, uint32_t object, uint3
 	zero = SetVisibilityAction_visible(esi) == 0u;
 	visible = zero;
 	root_handle = eax;
-	SceneObjectSetVisibilityFlagsRecursive(0u, root_handle, visible);
+	NodeSetVisible(0u, root_handle, visible);
 	Action_done(esi) = 0u;
 	eax = 1u;
 	return eax;
@@ -5094,7 +5094,7 @@ void SetClearTimerActionInit(uint32_t action, uint32_t entry, uint32_t handle)
 }
 
 /* Clears the set-clear-timer action's timer slot on the resolved GameObject by writing -1 and calling
-   GameObjectTimersClearUnused, then clears field +0x64. */
+   ObjectGroupComponentReleaseUnusedTimers, then clears field +0x64. */
 void SetClearTimerActionClearTimer(uint32_t action)
 {
 	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0, object_handle = 0;
@@ -5113,7 +5113,7 @@ void SetClearTimerActionClearTimer(uint32_t action)
 	{
 		MEM32(eax + SetClearTimerAction_timer(action) * 4u + 0xA04u) = 0xFFFFFFFFu;
 		object_handle = Action_component(action);
-		GameObjectTimersClearUnused(object_handle);
+		ObjectGroupComponentReleaseUnusedTimers(object_handle);
 	}
 	SetClearTimerAction_component_timer(action) = 0u;
 }
@@ -6063,7 +6063,7 @@ uint32_t ApplyDamageAction_StateMachine(uint32_t entry, uint32_t object, uint32_
 	else
 	{
 		object_handle = eax;
-		GameObjectFormatHandleText(object_handle, &eax, &ignored);
+		NodeFormatNameAndIndex(object_handle, &eax, &ignored);
 	}
 	edx = saved_data;
 	arg4 = ApplyDamageAction_damage(esi);
@@ -6744,8 +6744,8 @@ void AIAssignPathAction_Init(uint32_t action, uint32_t entry)
 }
 
 /* Picks a weighted random entry from the action's up-to-5 target table with vcRandom and assigns the
-   corresponding game object as target via GameObjectSetTarget, detaching its attachment with
-   GameObjectDetachAttachment and entering object state 6 with AIStartActivity. */
+   corresponding game object as target via AIAssignPath, detaching its attachment with AILeavePath and
+   entering object state 6 with AIStartActivity. */
 void AIAssignPathActionAssignTarget(uint32_t esi)
 {
 	uint16_t flags = 0;
@@ -6851,7 +6851,7 @@ void AIAssignPathActionAssignTarget(uint32_t esi)
 					}
 					sign_out = g_esp;
 					flags = (uint16_t)MEM32(esi + (AIAssignPathAction_chosen(esi) + 7u) * 3u * 4u);
-					AIPathActionSetTargetSign(flags, sign_out);
+					AIAssignPathActionGetDirection(flags, sign_out);
 					eax = AIAssignPathAction_chosen(esi);
 					ecx = MEM32(esi + eax * 3u * 4u + 0x50u);
 					if ((ecx & 0x3F800u) == 0x7000u)
@@ -6860,12 +6860,12 @@ void AIAssignPathActionAssignTarget(uint32_t esi)
 						direction = MEM32(g_esp);
 						target_node = ecx;
 						ai_data = edi;
-						GameObjectSetTarget(ai_data, target_node, direction, attach_flags);
+						AIAssignPath(ai_data, target_node, direction, attach_flags);
 					}
 					if (MEM32(esi + AIAssignPathAction_chosen(esi) * 3u * 4u + 0x50u) == 0u && EntityAI_path(edi) != 0u)
 					{
 						ai_data = edi;
-						GameObjectDetachAttachment(ai_data);
+						AILeavePath(ai_data);
 					}
 					activity = 6u;
 					ai = edi;
@@ -6902,7 +6902,7 @@ void AIAssignPathActionAssignTarget(uint32_t esi)
 	}
 	sign_out = g_esp;
 	flags = (uint16_t)MEM32(esi + (AIAssignPathAction_chosen(esi) + 7u) * 3u * 4u);
-	AIPathActionSetTargetSign(flags, sign_out);
+	AIAssignPathActionGetDirection(flags, sign_out);
 	eax = AIAssignPathAction_chosen(esi);
 	ecx = MEM32(esi + eax * 3u * 4u + 0x50u);
 	if ((ecx & 0x3F800u) == 0x7000u)
@@ -6911,12 +6911,12 @@ void AIAssignPathActionAssignTarget(uint32_t esi)
 		direction = MEM32(g_esp);
 		target_node = ecx;
 		ai_data = edi;
-		GameObjectSetTarget(ai_data, target_node, direction, attach_flags);
+		AIAssignPath(ai_data, target_node, direction, attach_flags);
 	}
 	if (MEM32(esi + AIAssignPathAction_chosen(esi) * 3u * 4u + 0x50u) == ebp && EntityAI_path(edi) != ebp)
 	{
 		ai_data = edi;
-		GameObjectDetachAttachment(ai_data);
+		AILeavePath(ai_data);
 	}
 	activity = 6u;
 	ai = edi;
@@ -7407,7 +7407,7 @@ void NodeStateActionDeactivateObject(uint32_t action)
 }
 
 /* Builds a label with crt_sprintf from a mode string chosen by the node's field 0x50 (an "Off"/"?"/text
-   constant) and the object name at 0x48 fetched via GameObjectFormatHandleText or NotAssignedText_VA. */
+   constant) and the object name at 0x48 fetched via NodeFormatNameAndIndex or NotAssignedText_VA. */
 void NodeStateActionFormatText(uint32_t action, uint32_t text)
 {
 	uint8_t eax_2 = 0, edx = 0;
@@ -7454,7 +7454,7 @@ void NodeStateActionFormatText(uint32_t action, uint32_t text)
 	else
 	{
 		object_handle = eax;
-		GameObjectFormatHandleText(object_handle, &eax, &ignored);
+		NodeFormatNameAndIndex(object_handle, &eax, &ignored);
 	}
 	edx_2 = saved_text;
 	arg3 = g_esp;

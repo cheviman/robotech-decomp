@@ -16,11 +16,11 @@ uint32_t LevelHasTwoPlayerStandIns(void)
 	uint32_t eax = 0, index = 0;
 
 	index = 0u;
-	eax = PlayerStandInEntityNodeFindNth(index);
+	eax = PlayerStandInEntityNodeFindNthPlayer(index);
 	if (eax != 0u)
 	{
 		index = 1u;
-		eax = PlayerStandInEntityNodeFindNth(index);
+		eax = PlayerStandInEntityNodeFindNthPlayer(index);
 		if (eax != 0u)
 		{
 			eax = 1u;
@@ -37,9 +37,8 @@ void LevelHasTwoPlayerStandInsReturn(void)
 {
 }
 
-/* Sets the level's AI up: PathNodeGraphBuild, AIDataInitFireSteps, AIFireStepsInit,
-   MovementPatternFiguresCreate, TargetListBuild, then AIInitialize and EntitySetTargetHandle for every
-   EntityAI of the pool and AIScheduleStateStart for each. */
+/* Sets a level's AI up: the path graph, the fire steps, the movement pattern figures and the target
+   list, then every EntityAI (AIInitialize), their lock-on, and the first check of each one's target. */
 void LevelAIInitialize(uint32_t *p_eax, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p_esi, uint32_t *p_edi)
 {
 	PathNodeGraphBuild();

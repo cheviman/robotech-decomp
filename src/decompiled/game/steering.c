@@ -10,8 +10,7 @@
  */
 #include "decompiled.h"
 
-/* zeroes SteeringFamily_VA, sets its name, version and 0x11 type count, registers the family's type
-   functions, and calls GameObjectRegisterFamily with family id 0xA. */
+/* Registers the steerings, GameObject family 10, and its 17 types. */
 uint32_t SteeringFamilyRegister(void)
 {
 	uint32_t definition = 0, eax = 0, family = 0, ignored = 0;
@@ -60,9 +59,8 @@ uint32_t SteeringFamilyRegister(void)
 	return eax;
 }
 
-/* resolves the steering handle to an object, calls GameObjectDestroy on the handles at +0xA4 and +0xA0
-   when destroy_turn/destroy_move are set, and clears the fields at +0x2C, +0x20, +0x24, +0x28, +0x60,
-   +0x64 and +0x68. */
+/* Stops an entity: destroys its turn_steering when destroy_turn is set and its move_steering when
+   destroy_move is, and zeroes its controls. */
 uint32_t SteeringDestroy(uint32_t entity_handle, uint32_t destroy_turn, uint32_t destroy_move)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -111,10 +109,10 @@ uint32_t SteeringDestroy(uint32_t entity_handle, uint32_t destroy_turn, uint32_t
 	return eax;
 }
 
-/* Sends message 0xF005 (a control input, two values) to the entity the steering works on (the second
-   handle of the steering's record, else the first), first destroying the steering object when arg5 is
-   nonzero. */
-uint32_t SteeringSendControlInput(uint32_t steering_handle, uint32_t object, uint32_t kind, uint32_t arg3, uint32_t destroy)
+/* Reports that a steering is done: sends message 0xF005 (kind: 0 a move, 1 a turn; and 1 when it got
+   there, 0 when it gave up) to its redirect, or without one to its entity, destroying the steering first
+   when asked. */
+uint32_t SteeringFinish(uint32_t steering_handle, uint32_t object, uint32_t kind, uint32_t arg3, uint32_t destroy)
 {
 	uint32_t data = 0, data_size = 0, eax = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0;
 
@@ -142,8 +140,8 @@ uint32_t SteeringSendControlInput(uint32_t steering_handle, uint32_t object, uin
 	return eax;
 }
 
-/* Resolves the handle in object via GameObjectFromHandle (or GameObjectLastObject) and clears the
-   object's slot slot at +0xA0, or just clears the wrapper's +4 flag when it is set. */
+/* As a steering ends: clears its entity's move_steering (turn 0) or turn_steering (turn 1); a redirected
+   steering only drops its redirect and leaves the entity's handle alone. */
 void SteeringClearEntitySlot(uint32_t object, uint32_t slot)
 {
 	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -171,7 +169,7 @@ void SteeringClearEntitySlot(uint32_t object, uint32_t slot)
 /* The point at an offset from an object: in its own axes when the first argument is set
    (vcTransformPoint), else in the world's; when the second is set the object's position is first pulled
    inside the level's box (LevelGetBounds) less a margin. FollowAtOffsetSteering and the path moves
-   (GameObjectMoveToGridCell, GameObjectAttachmentAdvance) use it. */
+   (FollowPathSteeringMoveToPoint, FollowPathSteeringRetargetPoint) use it. */
 void ObjectPointAtOffset(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t *p_ebx, uint32_t *p_esi)
 {
 	uint32_t ebx = *p_ebx;
@@ -353,9 +351,9 @@ void ObjectPointAtOffset(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t a
 	*p_esi = esi_2;
 }
 
-/* Resolves a game object handle with GameObjectFromHandle and zeroes 0x70 bytes of that object's fields
-   starting at offset 8. */
-void MoveToPointSteeringClearInput(uint32_t steering_handle)
+/* Clears a MoveToPointSteering's four force records (each: in use, weight, force, the function that
+   works it out and its argument). */
+void MoveToPointSteeringClearForces(uint32_t steering_handle)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0;
 	uint32_t t1 = 0;
@@ -387,8 +385,7 @@ void MoveToPointSteeringClearInput(uint32_t steering_handle)
 	} while (t1 != 1u);
 }
 
-/* Returns 1 when the position at ecx lies outside the level bounds from LevelBoundsMin/LevelBoundsMax
-   shrunk by the margin margin, and 0 otherwise. */
+/* Whether a point is outside the level's box (LevelBoundsMin, LevelBoundsMax) drawn in by margin. */
 uint32_t PointIsOutsideLevelBounds(uint32_t position, uint32_t margin)
 {
 	uint32_t eax = 0;
@@ -431,9 +428,8 @@ uint32_t MoveToPointSteeringReplace(uint32_t steering_handle, uint32_t data)
 	return eax;
 }
 
-/* The speed of the MoveToPointSteering of a handle (its +0x94), 0 when the handle is gone:
-   FollowAtOffsetSteeringUpdate scales the moved object's velocity by it. */
-double MoveToPointSteeringGetSpeed(uint32_t steering_handle)
+/* The arrival radius of the MoveToPointSteering of a handle, 0 when it is gone. */
+double MoveToPointSteeringGetArrivalRadius(uint32_t steering_handle)
 {
 	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
 	double f0 = 0;
@@ -455,9 +451,10 @@ double MoveToPointSteeringGetSpeed(uint32_t steering_handle)
 	return f0;
 }
 
-/* Sets the flags (+0x78) of the MoveToPointSteering a handle names: GameObjectAttachmentAdvance gives
-   the one FollowPathSteering made for its next node the flag word of the path steering, after setting
-   its destination (GameObjectSetPosition, +0x7C) and its vector (GameObjectSetVector, +0x9C). */
+/* Sets the flags (+0x78) of the MoveToPointSteering a handle names: FollowPathSteeringRetargetPoint
+   gives the one FollowPathSteering made for its next node the flag word of the path steering, after
+   setting its destination (MoveToPointSteeringSetDestination, +0x7C) and its vector
+   (MoveToPointSteeringSetPassDirection, +0x9C). */
 void MoveToPointSteeringSetFlags(uint32_t steering_handle, uint32_t flags)
 {
 	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -622,25 +619,23 @@ void MoveToPointSteeringSetControls(uint32_t eax, uint32_t ecx, uint32_t arg0)
 	g_esp = g_esp + 0x24u;
 }
 
-/* skip: the code builds the vector from the object's +0x7C to the other object's +8, normalizes it with
-   VectorNormalize, tests its length against the radius at esi+0x94 under the flag bits at esi+0x78, and
-   calls SteeringSendControlInput when triggered, but the misaligned stack offsets (g_esp+0x34/+0x44 vs.
-   the saved arg0) and the unnamed flag semantics leave the trigger's meaning and the returned 0/1
-   uncertain. */
+/* Whether a MoveToPointSteering has arrived, reporting it once (SteeringFinish): within its arrival
+   radius of the destination (height ignored for walkers) or, with flag 0x10, past it; with flag 2 only
+   once the entity has all but stopped; with flag 1 once it is farther than the radius. */
 uint32_t MoveToPointSteeringCheckArrived(uint32_t steering, uint32_t entity, uint32_t own_handle)
 {
 	uint16_t eax_2 = 0, ecx_2 = 0;
 	uint32_t arg3 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, ignored = 0, kind = 0, object = 0, steering_handle = 0, vector = 0;
-	uint32_t stack_1C = 0, stack_20 = 0, stack_24 = 0, stack_28 = 0, saved_own_handle = 0;
+	uint32_t stack_1C = 0, stack = 0, stack_24 = 0, stack_28 = 0, saved_own_handle = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
 	g_esp = g_esp - 0x18u;
 	saved_own_handle = own_handle;
-	stack_20 = steering + 0x7Cu;
+	stack = steering + 0x7Cu;
 	ebp = entity + 8u;
 	stack_24 = ebp;
 	stack_28 = g_esp;
-	ebx = stack_20;
+	ebx = stack;
 	ecx = stack_24;
 	eax = stack_28;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
@@ -662,10 +657,10 @@ uint32_t MoveToPointSteeringCheckArrived(uint32_t steering, uint32_t entity, uin
 		{
 			stack_24 = steering + 0x7Cu;
 			stack_1C = ebp;
-			stack_20 = g_esp + 0xCu;
+			stack = g_esp + 0xCu;
 			ebx = stack_1C;
 			ecx = stack_24;
-			eax = stack_20;
+			eax = stack;
 			f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 			t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
@@ -673,8 +668,8 @@ uint32_t MoveToPointSteeringCheckArrived(uint32_t steering, uint32_t entity, uin
 			MEMF(eax + 8u) = (float)t2;
 			ebp = steering + 0x9Cu;
 			stack_1C = ebp;
-			stack_20 = g_esp + 0xCu;
-			ebx = stack_20;
+			stack = g_esp + 0xCu;
+			ebx = stack;
 			ecx = stack_1C;
 			t3 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
 			stack_24 = float_to_bits((float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
@@ -683,8 +678,8 @@ uint32_t MoveToPointSteeringCheckArrived(uint32_t steering, uint32_t entity, uin
 				stack_1C = ebp;
 				ebx = stack_1C;
 				t4 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u));
-				stack_20 = float_to_bits((float)x87_round(sqrt(x87_round(t4 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx)))))));
-				if (x87_float(stack_28) <= x87_float(stack_20))
+				stack = float_to_bits((float)x87_round(sqrt(x87_round(t4 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx)))))));
+				if (x87_float(stack_28) <= x87_float(stack))
 					edx = 1u;
 			}
 		}
@@ -706,7 +701,7 @@ uint32_t MoveToPointSteeringCheckArrived(uint32_t steering, uint32_t entity, uin
 				object = steering;
 				steering_handle = saved_own_handle;
 				MoveToPointSteering_arrival_sent(steering) = 1u;
-				SteeringSendControlInput(steering_handle, object, kind, arg3, destroy);
+				SteeringFinish(steering_handle, object, kind, arg3, destroy);
 			}
 			eax = 1u;
 			g_esp = g_esp + 0x18u;
@@ -714,8 +709,8 @@ uint32_t MoveToPointSteeringCheckArrived(uint32_t steering, uint32_t entity, uin
 		}
 		eax = entity + 0x14u;
 		stack_1C = eax;
-		stack_20 = eax;
-		ebx = stack_20;
+		stack = eax;
+		ebx = stack;
 		ecx = stack_1C;
 		t5 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
 		stack_24 = float_to_bits((float)x87_round(t5 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
@@ -738,7 +733,7 @@ uint32_t MoveToPointSteeringCheckArrived(uint32_t steering, uint32_t entity, uin
 			object = steering;
 			steering_handle = saved_own_handle;
 			MoveToPointSteering_arrival_sent(steering) = 1u;
-			SteeringSendControlInput(steering_handle, object, kind, arg3, destroy);
+			SteeringFinish(steering_handle, object, kind, arg3, destroy);
 		}
 		MEM32(steering + 0xA8u) = ebx;
 		eax = 1u;
@@ -759,7 +754,7 @@ uint32_t MoveToPointSteeringCheckArrived(uint32_t steering, uint32_t entity, uin
 		kind = 0u;
 		object = steering;
 		steering_handle = saved_own_handle;
-		SteeringSendControlInput(steering_handle, object, kind, arg3, destroy);
+		SteeringFinish(steering_handle, object, kind, arg3, destroy);
 	}
 	eax = 1u;
 	MoveToPointSteering_arrival_sent(steering) = 1u;
@@ -767,10 +762,10 @@ uint32_t MoveToPointSteeringCheckArrived(uint32_t steering, uint32_t entity, uin
 	return eax;
 }
 
-/* Updates the object referenced by the handle in its first field: blends its weighted-average positions
-   into its position, clamps its aim angle to the value at 0x98, and calls PointIsOutsideLevelBounds,
-   EntityLineOfSightCheck and SteeringSendControlInput to destroy it when it leaves the level or loses
-   line of sight. */
+/* The MoveToPointSteering's update: until it has arrived, sets the entity's controls from its forces,
+   forward limited to the steering's speed; gives up when the destination leaves the level's box or stays
+   out of sight (flag 0x800); boosts (flag 0x40) while the destination runs ahead faster than 0.9 of top
+   speed. */
 uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t time)
 {
 	bool L_0D47E1 = false;
@@ -806,7 +801,7 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
 	{
 		position = g_esp;
 		eax = ebx;
-		GameObjectBlendWeightedPositions(eax, position);
+		MoveToPointSteeringBlendForces(eax, position);
 		ecx = edi + 0x30u;
 		arg0 = g_esp;
 		eax = ebx;
@@ -829,7 +824,7 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
 		{
 			position = g_esp;
 			eax = ebx;
-			GameObjectBlendWeightedPositions(eax, position);
+			MoveToPointSteeringBlendForces(eax, position);
 			ecx = edi + 0x30u;
 			arg0 = g_esp;
 			eax = ebx;
@@ -871,7 +866,7 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
 			kind = 0u;
 			object = esi;
 			steering_handle = ebx;
-			eax = SteeringSendControlInput(steering_handle, object, kind, arg3, destroy);
+			eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 			g_esp = g_esp + 0x30u;
 			return eax;
 		}
@@ -880,7 +875,7 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
 		kind = 0u;
 		object = esi;
 		steering_handle = ebx;
-		SteeringSendControlInput(steering_handle, object, kind, arg3, destroy);
+		SteeringFinish(steering_handle, object, kind, arg3, destroy);
 	}
 	L_0D47E1 = ((MEM32(esi + 0x78u) >> 8) & 8u) == 0u;
 	if (!L_0D47E1)
@@ -898,7 +893,7 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
 				kind = 0u;
 				object = esi;
 				steering_handle = ebx;
-				eax = SteeringSendControlInput(steering_handle, object, kind, arg3, destroy);
+				eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 				g_esp = g_esp + 0x30u;
 				return eax;
 			}
@@ -908,7 +903,7 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
 			object = esi;
 			steering_handle = ebx;
 			MEM32(esi + 0x520u) = MEM32(esi + 0x51Cu) + ebp;
-			SteeringSendControlInput(steering_handle, object, kind, arg3, destroy);
+			SteeringFinish(steering_handle, object, kind, arg3, destroy);
 		}
 	}
 	MEM32(edi + 0x2Cu) = 0u;
@@ -966,9 +961,10 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
 	return eax;
 }
 
-/* Copies the source object's handle, position, flags and timer fields into a new game object and
-   installs the callbacks 0xD36E0, 0xD3A80 and GameObjectUpdate (0xD4680) plus the 250-tick lifetime
-   timer. */
+/* Sets up a MoveToPointSteering from its start: entity, flags, destination, arrival radius and speed,
+   the seek force (MoveToPointSteeringSeekForce) and, when weighted, the obstacle avoidance
+   (EntityUpdateAvoidanceSteering), a line-of-sight check every 250 ms, and installs
+   MoveToPointSteeringUpdate. */
 void MoveToPointSteeringInit(uint32_t steering_handle, uint32_t object, uint32_t data, uint32_t entry, uint32_t time)
 {
 	uint32_t eax = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, steering_handle_2 = 0;
@@ -1001,7 +997,7 @@ void MoveToPointSteeringInit(uint32_t steering_handle, uint32_t object, uint32_t
 	MoveToPointSteering_arrival_sent(object) = 0u;
 	steering_handle_2 = steering_handle;
 	MoveToPointSteering_velocity_BITS(object)[2] = ecx;
-	MoveToPointSteeringClearInput(steering_handle_2);
+	MoveToPointSteeringClearForces(steering_handle_2);
 	MoveToPointSteering_active(object) = 1u;
 	if (!(FLOAT_AT(data + 8u) > 0.0001f))
 		f0 = 0.0001f;
@@ -1095,9 +1091,10 @@ uint32_t MoveToPointSteering_StateMachine(uint32_t entry, uint32_t object, uint3
 }
 
 /* Registers the MoveToPointSteering type (Steering 10), made by MoveToPointSteeringReplace (0xD3570,
-   0x44 bytes of data): FollowPathSteering makes one for each node it heads to (GameObjectMoveToGridCell,
-   from SteeringPathFollowUpdate) and the AI's moves to a target make one (EntityStartMoveToPoint, from
-   AIMoveTowardTarget's EntityMoveAndTurnToPoint): fills its GameObjectType and stores it in its family. */
+   0x44 bytes of data): FollowPathSteering makes one for each node it heads to
+   (FollowPathSteeringMoveToPoint, from FollowPathSteeringInit) and the AI's moves to a target make one
+   (EntityStartMoveToPoint, from AIMoveTowardTarget's EntityMoveAndTurnToPoint): fills its GameObjectType
+   and stores it in its family. */
 void MoveToPointSteering_Register(uint32_t family)
 {
 	GameObjectType_startup(MoveToPointSteeringType_VA) = 0u;
@@ -1111,8 +1108,8 @@ void MoveToPointSteering_Register(uint32_t family)
 	GameObjectFamily_types(family)[10] = MoveToPointSteeringType_VA;
 }
 
-/* Picks a StrafeAttackSteering's pass pattern at random (1 to 8, or 1 to 4 when its kind at +0x10 is 1)
-   into +0x18, restarts its step (+0x14) and puts the steering in mode 2. */
+/* Gives a StrafeAttackSteering a new pattern at random (1 to 8 for kind 0, 1 to 4 for kind 1), starts it
+   at step 0 and goes to its hold state. */
 void StrafeAttackSteeringRandomizePattern(uint32_t entry, uint32_t object)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, ignored = 0;
@@ -1154,9 +1151,8 @@ void StrafeAttackSteeringRandomizePattern(uint32_t entry, uint32_t object)
 	}
 }
 
-/* Moves a StrafeAttackSteering on to the next step of its pattern (+0x18 pattern, +0x14 step): sets its
-   mode (0 to 4) and advances the step, picking a new pattern (StrafeAttackSteeringRandomizePattern) when
-   the pattern or step is out of range. */
+/* Moves a StrafeAttackSteering one step on in its pattern: sets the next state (0 or 4 strafe left, 1 or
+   3 strafe right, 2 hold) and picks a new pattern when this one has run out. */
 void StrafeAttackSteeringAdvanceStep(uint32_t steering_entry)
 {
 	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, entry = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, object = 0;
@@ -1501,10 +1497,9 @@ void StrafeAttackSteeringAdvanceStep(uint32_t steering_entry)
 	}
 }
 
-/* The StrafeAttackSteering's update in its state 4: when the target check (ObjectHandleIsAlive) accepts
-   the target, puts the message's speed times -1 in the entity's turn input (+0x24), zeroes +0x20 and
-   calls SteeringFaceTarget; otherwise gives the control back with SteeringSendControlInput. */
-uint32_t StrafeAttackSteeringUpdateTurnNegative(uint32_t ebp, uint32_t entry, uint32_t object)
+/* The StrafeAttackSteering's update in states 0 (1 s) and 4 (3 s): strafes left while it keeps facing
+   the target (SteeringFaceTarget); ends when the target is dead. */
+uint32_t StrafeAttackSteeringUpdateStrafeLeft(uint32_t ebp, uint32_t entry, uint32_t object)
 {
 	uint32_t arg3 = 0, destroy = 0, eax = 0, ebx = 0, edi = 0, entity_handle = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, kind = 0, steering_handle = 0, target_handle = 0;
 	double f0 = 0;
@@ -1542,13 +1537,12 @@ uint32_t StrafeAttackSteeringUpdateTurnNegative(uint32_t ebp, uint32_t entry, ui
 	kind = eax;
 	object = esi;
 	steering_handle = ebx;
-	eax = SteeringSendControlInput(steering_handle, object, kind, arg3, destroy);
+	eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 	return eax;
 }
 
-/* The StrafeAttackSteering's update in its states 1 and 3: when the target check (ObjectHandleIsAlive)
-   accepts the target, puts the message's speed as it is in the entity's turn input (+0x24), zeroes +0x20
-   and calls SteeringFaceTarget; otherwise gives the control back with SteeringSendControlInput. */
+/* The StrafeAttackSteering's update in states 1 (1 s) and 3 (3 s): strafes right while it keeps facing
+   the target (SteeringFaceTarget); ends when the target is dead. */
 uint32_t StrafeAttackSteeringUpdateTurnPositive(uint32_t ebp, uint32_t entry, uint32_t object)
 {
 	uint32_t arg3 = 0, destroy = 0, eax = 0, ebx = 0, edi = 0, entity_handle = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, kind = 0, steering_handle = 0, target_handle = 0;
@@ -1585,14 +1579,13 @@ uint32_t StrafeAttackSteeringUpdateTurnPositive(uint32_t ebp, uint32_t entry, ui
 	kind = eax;
 	object = esi;
 	steering_handle = ebx;
-	eax = SteeringSendControlInput(steering_handle, object, kind, arg3, destroy);
+	eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 	return eax;
 }
 
-/* The StrafeAttackSteering's update in its state 2: when the target check (ObjectHandleIsAlive) accepts
-   the target, zeroes the entity's four input words (+0x20 to +0x2C) and calls SteeringFaceTarget;
-   otherwise gives the control back with SteeringSendControlInput. */
-uint32_t StrafeAttackSteeringUpdateTurnHold(uint32_t entry, uint32_t object)
+/* The StrafeAttackSteering's update in state 2: stands still (forward, sideways, jetpack and boost 0)
+   facing the target; ends when the target is dead. */
+uint32_t StrafeAttackSteeringUpdateHold(uint32_t entry, uint32_t object)
 {
 	uint32_t arg3 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, entity_handle = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, kind = 0, steering_handle = 0, target_handle = 0;
 
@@ -1631,13 +1624,12 @@ uint32_t StrafeAttackSteeringUpdateTurnHold(uint32_t entry, uint32_t object)
 	kind = ebx;
 	object = edi;
 	steering_handle = ebp;
-	eax = SteeringSendControlInput(steering_handle, object, kind, arg3, destroy);
+	eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 	return eax;
 }
 
-/* Copies the source GameObjectRef's handle and fields into the destination (swapping the 8 and 0xC
-   slots), clears fields 0x24/0x28/0x2C on the GameObjectFromHandle of the source, and when the copied
-   slot index is 0 or 1 gives the destination a vcRandom countdown and sets bit 0 of the owner's flags. */
+/* Sets up a StrafeAttackSteering from its StrafeAttackSteeringStart, zeroes the entity's sideways,
+   jetpack and boost controls and picks its first pattern. */
 void StrafeAttackSteeringInit(uint32_t data, uint32_t entry, uint32_t object)
 {
 	uint32_t eax = 0, ecx = 0, edi = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -1886,9 +1878,8 @@ void StrafeAttackSteering_Register(uint32_t family)
 	GameObjectFamily_types(family)[5] = StrafeAttackSteeringType_VA;
 }
 
-/* Looks a game object up with GameObjectFromHandle, and unless its handle already carries type 0x2800
-   destroys it with GameObjectDestroy and makes a new one with GameObjectCreate, otherwise sending it
-   message 0xFFF9 with GameObjectSendMessage, returning the resulting handle. */
+/* Starts or restarts a StrafeAttackSteering on an entity (target, turn_input, kind): restarts the move
+   steering it has when that is one, else destroys it and makes one. Hands back its handle. */
 uint32_t StrafeAttackSteeringCreateOrUpdate(uint32_t steering_handle, uint32_t entity_handle, uint32_t redirect, uint32_t target_handle, uint32_t turn_input, uint32_t kind)
 {
 	uint32_t data = 0, data_size = 0, eax = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0, start_data = 0, start_data_size = 0, type = 0;
@@ -1966,9 +1957,9 @@ uint32_t StrafeAttackSteeringCreateOrUpdate(uint32_t steering_handle, uint32_t e
 	return eax;
 }
 
-/* Called by StateTransitionAdvance, it zeroes the transition field at edi+8 and stores a random 1..6
-   value at edi+0xC, then sets the flag bits on esi. */
-uint32_t StateTransitionSetRandomDelay(uint32_t eax, uint32_t entry, uint32_t object)
+/* Gives a LookAroundSteering a new pattern at random (1 to 6), starts it at step 0 and goes to its hold
+   state. */
+uint32_t LookAroundSteeringRandomizePattern(uint32_t eax, uint32_t entry, uint32_t object)
 {
 	uint32_t eax_2 = 0, edi = 0, esi = 0, ignored = 0;
 
@@ -1991,11 +1982,10 @@ uint32_t StateTransitionSetRandomDelay(uint32_t eax, uint32_t entry, uint32_t ob
 	return eax;
 }
 
-/* Looks up the game object behind a handle and, from its state (field 0xC, 1-6) and step (field 8, 0-7),
-   applies the matching jump-table case to set the second object's field 0xE and bit 0 of field 0x10 and
-   increments the step, falling back to StateTransitionSetRandomDelay when the state or step is out of
-   range. */
-uint32_t StateTransitionAdvance(uint32_t eax, uint32_t entry)
+/* Moves a LookAroundSteering on one step of its pattern: sets the next state (0 turn negative, 1 turn
+   positive, 2 hold) from pattern and step, and picks a new pattern (LookAroundSteeringRandomizePattern)
+   when the pattern has run out. */
+uint32_t LookAroundSteeringAdvanceStep(uint32_t eax, uint32_t entry)
 {
 	uint32_t eax_2 = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, object = 0;
 	uint32_t t1 = 0, t2 = 0;
@@ -2019,7 +2009,7 @@ uint32_t StateTransitionAdvance(uint32_t eax, uint32_t entry)
 	{
 		object = eax;
 		entry = esi;
-		eax = StateTransitionSetRandomDelay(eax, entry, object);
+		eax = LookAroundSteeringRandomizePattern(eax, entry, object);
 		return eax;
 	}
 	switch (ecx)
@@ -2030,7 +2020,7 @@ uint32_t StateTransitionAdvance(uint32_t eax, uint32_t entry)
 		{
 			object = eax;
 			entry = esi;
-			eax = StateTransitionSetRandomDelay(eax, entry, object);
+			eax = LookAroundSteeringRandomizePattern(eax, entry, object);
 			return eax;
 		}
 		switch (ecx)
@@ -2060,7 +2050,7 @@ uint32_t StateTransitionAdvance(uint32_t eax, uint32_t entry)
 		{
 			object = eax;
 			entry = esi;
-			eax = StateTransitionSetRandomDelay(eax, entry, object);
+			eax = LookAroundSteeringRandomizePattern(eax, entry, object);
 			return eax;
 		}
 		switch (ecx)
@@ -2095,7 +2085,7 @@ uint32_t StateTransitionAdvance(uint32_t eax, uint32_t entry)
 		{
 			object = eax;
 			entry = esi;
-			eax = StateTransitionSetRandomDelay(eax, entry, object);
+			eax = LookAroundSteeringRandomizePattern(eax, entry, object);
 			return eax;
 		}
 		switch (ecx)
@@ -2130,7 +2120,7 @@ uint32_t StateTransitionAdvance(uint32_t eax, uint32_t entry)
 		{
 			object = eax;
 			entry = esi;
-			eax = StateTransitionSetRandomDelay(eax, entry, object);
+			eax = LookAroundSteeringRandomizePattern(eax, entry, object);
 			return eax;
 		}
 		switch (ecx)
@@ -2184,7 +2174,7 @@ uint32_t StateTransitionAdvance(uint32_t eax, uint32_t entry)
 		}
 		object = eax;
 		entry = esi;
-		eax = StateTransitionSetRandomDelay(eax, entry, object);
+		eax = LookAroundSteeringRandomizePattern(eax, entry, object);
 		return eax;
 	case 5:
 		t2 = MEM32(eax + 8u);
@@ -2206,7 +2196,7 @@ uint32_t StateTransitionAdvance(uint32_t eax, uint32_t entry)
 		}
 		object = eax;
 		entry = esi;
-		eax = StateTransitionSetRandomDelay(eax, entry, object);
+		eax = LookAroundSteeringRandomizePattern(eax, entry, object);
 		return eax;
 	}
 	unreachable();
@@ -2275,9 +2265,8 @@ uint32_t LookAroundSteeringUpdateHold(uint32_t steering)
 	return eax;
 }
 
-/* Resolves the GameObject behind the handle in data with GameObjectFromHandle, copies that handle into
-   the steering state at esi, zeroes the object's velocity at +0x24/+0x28/+0x2C, sets a random 1-6
-   countdown at +0xC via vcRandom and sets the behavior state at ebx to 2. */
+/* Sets up a LookAroundSteering from its start: the entity and the redirect, step 0, a pattern at random
+   (1 to 6); zeroes the entity's sideways, jetpack and boost controls and starts it in its hold state. */
 void LookAroundSteeringInit(uint32_t entry, uint32_t object, uint32_t data)
 {
 	uint32_t eax = 0, ebp = 0, edi = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -2307,11 +2296,10 @@ void LookAroundSteeringInit(uint32_t entry, uint32_t object, uint32_t data)
 	GameObjectEntry_flags(entry) = eax;
 }
 
-/* Raycasts the steering object's path with SceneHitTreeRaycast (twice, second time with the direction
-   negated) and returns 0 when nothing is hit, 2 when the first ray hits, and 1 when only the second hits
-   (picking 1 or 2 at random via vcRandom when both hit); returns 0 when the object handle is null or its
-   field 0x198 is negative. */
-uint32_t SteeringBehaviorRaycastPath(uint32_t entity, uint32_t distance)
+/* Casts a ray 150 units to each side of the entity: 0 when both are clear, 2 when only the first side
+   (its orientation's x axis) is blocked, 1 when only the other is, one of the two at random when both
+   are; LookAroundSteering_StateMachine takes pattern 5 or 6 from it. */
+uint32_t LookAroundSteeringCheckSides(uint32_t entity, uint32_t distance)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, filter = 0, hit = 0, ignored = 0, ray = 0;
 	uint32_t stack_4C = 0, stack = 0, saved_distance = 0, saved_entity = 0;
@@ -2439,7 +2427,7 @@ uint32_t LookAroundSteering_StateMachine(uint32_t entry, uint32_t object, uint32
 					}
 					entry = ebx;
 					LookAroundSteeringState = 2u;
-					StateTransitionAdvance(eax, entry);
+					LookAroundSteeringAdvanceStep(eax, entry);
 					eax = 1u;
 					return eax;
 				}
@@ -2495,11 +2483,11 @@ uint32_t LookAroundSteering_StateMachine(uint32_t entry, uint32_t object, uint32
 				entity = edi;
 				eax = EntityGetAI(entity);
 				ai = eax;
-				f0 = TypeIndexRandomValue(ai);
+				f0 = AIRandomLookPauseBySkill(ai);
 				distance = 0x43160000u;
 				entity_2 = edi;
 				GameObjectEntry_timer(ebx) = x87_ftol(f0);
-				eax = SteeringBehaviorRaycastPath(entity_2, distance);
+				eax = LookAroundSteeringCheckSides(entity_2, distance);
 				if (eax == 1u)
 				{
 					LookAroundSteering_pattern(esi) = 6;
@@ -2526,7 +2514,7 @@ uint32_t LookAroundSteering_StateMachine(uint32_t entry, uint32_t object, uint32
 				}
 				entry = ebx;
 				LookAroundSteeringState = 1u;
-				StateTransitionAdvance(eax, entry);
+				LookAroundSteeringAdvanceStep(eax, entry);
 				eax = 1u;
 				return eax;
 			}
@@ -2549,7 +2537,7 @@ uint32_t LookAroundSteering_StateMachine(uint32_t entry, uint32_t object, uint32
 			}
 			entry = ebx;
 			LookAroundSteeringState = 0u;
-			StateTransitionAdvance(eax, entry);
+			LookAroundSteeringAdvanceStep(eax, entry);
 			eax = 1u;
 			return eax;
 		}
@@ -2607,9 +2595,8 @@ void LookAroundSteering_Register(uint32_t family)
 	GameObjectFamily_types(family)[6] = LookAroundSteeringType_VA;
 }
 
-/* Writes the entity's input words from the flags at +0x14: 1 forward (+1 in +0x20), 2 back (-1), 4 and 8
-   turn (+0x24), or, with no flag, from the heading of the direction vector at +8; +0x28 and +0x2C are
-   1.0. */
+/* The HoldInputSteering's update: holds the entity's controls as its buttons say (1 forward, 2 backward,
+   4 strafe right, 8 strafe left; with none, from its direction vector), jetpack and boost held full. */
 uint32_t HoldInputSteeringUpdate(uint32_t esi, uint32_t edi, uint32_t entry, uint32_t object)
 {
 	uint32_t bitangent = 0, direction = 0, eax = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, tangent = 0;
@@ -2704,8 +2691,8 @@ uint32_t HoldInputSteeringUpdate(uint32_t esi, uint32_t edi, uint32_t entry, uin
 	return eax;
 }
 
-/* Copies the six words of a HoldInputSteering's message into it, zeroes the entity's four input words
-   (+0x20 to +0x2C) and flags it to start. */
+/* Copies a HoldInputSteering's start, zeroes the entity's forward, sideways, jetpack and boost controls
+   and starts it. */
 uint32_t HoldInputSteeringInit(uint32_t entry, uint32_t data, uint32_t object)
 {
 	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -2735,8 +2722,8 @@ uint32_t HoldInputSteeringInit(uint32_t entry, uint32_t data, uint32_t object)
 }
 
 /* The HoldInputSteering type's state machine: 0xFFF9 copies its data (HoldInputSteeringInit), 0xFFFD
-   installs the input write (HoldInputSteeringUpdate) with a 100 ms wait, 0xFFFB destroys it with a
-   message, 0xFFFA clears its slot. */
+   holds the controls (HoldInputSteeringUpdate) for 100 ms, 0xFFFB, the time up, finishes it
+   (SteeringFinish), 0xFFFA clears the entity's slot. */
 uint32_t HoldInputSteering_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
 	uint32_t arg3 = 0, data_2 = 0, destroy = 0, eax = 0, ebx = 0, ecx = 0, kind = 0, object_2 = 0, slot = 0, steering_handle = 0;
@@ -2768,7 +2755,7 @@ uint32_t HoldInputSteering_StateMachine(uint32_t entry, uint32_t object, uint32_
 		arg3 = 1u;
 		kind = 0u;
 		steering_handle = ecx;
-		SteeringSendControlInput(steering_handle, object, kind, arg3, destroy);
+		SteeringFinish(steering_handle, object, kind, arg3, destroy);
 		eax = 1u;
 		return eax;
 	}
@@ -2848,7 +2835,7 @@ uint32_t TurnToTargetSteeringReplace(uint32_t steering_handle, uint32_t data)
 
 /* Of the TurnToTargetSteering of a handle: with a target and the switch set, makes the target the one it
    faces and keeps its flags (saved_flags) while it does; otherwise gives the flags back.
-   MalePowerArmorUpdateSteering and FemalePowerArmorUpdate call it for the entity's +0xA4. */
+   MalePowerArmorUpdate and FemalePowerArmorUpdate call it for the entity's +0xA4. */
 uint32_t TurnToTargetSteeringSetAimTarget(uint32_t steering_handle, uint32_t target_handle, uint32_t enabled)
 {
 	uint32_t eax = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -2982,7 +2969,7 @@ uint32_t TurnToTargetSteering_StateMachine(uint32_t entry, uint32_t object, uint
 }
 
 /* Registers the TurnToTargetSteering type (Steering 11), the entity's +0xA4, made again when its target
-   at +0xC0 changes (EntityAssignTarget): FireOnTarget's and TurnTowardsSound's: fills its GameObjectType
+   at +0xC0 changes (EntityFaceTarget): FireOnTarget's and TurnTowardsSound's: fills its GameObjectType
    and stores it in its family. */
 void TurnToTargetSteering_Register(uint32_t family)
 {
@@ -3064,7 +3051,7 @@ uint32_t FollowAtOffsetSteeringUpdate(uint32_t ebp, uint32_t entry, uint32_t ste
 		kind = 0u;
 		object = esi;
 		steering_handle = ebx;
-		eax = SteeringSendControlInput(steering_handle, object, kind, arg3, destroy);
+		eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 		g_esp = g_esp + 0x18u;
 		return eax;
 	}
@@ -3076,7 +3063,7 @@ uint32_t FollowAtOffsetSteeringUpdate(uint32_t ebp, uint32_t entry, uint32_t ste
 	ObjectPointAtOffset(arg0, arg1, arg2, arg3, arg4, &ebx, &esi);
 	position = g_esp + 0xCu;
 	object_handle = MEM32(esi + 8u);
-	eax = GameObjectSetPosition(object_handle, position);
+	eax = MoveToPointSteeringSetDestination(object_handle, position);
 	eax = (eax & ~0xFFu) | MEM8(esi + 0xCu);
 	if ((eax & 0x10u) == 0u)
 	{
@@ -3097,7 +3084,7 @@ uint32_t FollowAtOffsetSteeringUpdate(uint32_t ebp, uint32_t entry, uint32_t ste
 	vector = g_esp;
 	VectorNormalize(ecx, vector, &ignored_3, &ebx, &ebp, &ignored64);
 	steering_handle = MEM32(esi + 8u);
-	f0 = MoveToPointSteeringGetSpeed(steering_handle);
+	f0 = MoveToPointSteeringGetArrivalRadius(steering_handle);
 	stack = float_to_bits((float)x87_round(f0 * 1e+01));
 	stack_1C = g_esp;
 	stack_1FFFFC = g_esp;
@@ -3110,13 +3097,14 @@ uint32_t FollowAtOffsetSteeringUpdate(uint32_t ebp, uint32_t entry, uint32_t ste
 	MEMF(eax + 8u) = (float)t2;
 	vector_2 = g_esp;
 	object_handle = MEM32(esi + 8u);
-	eax = GameObjectSetVector(object_handle, vector_2);
+	eax = MoveToPointSteeringSetPassDirection(object_handle, vector_2);
 	g_esp = g_esp + 0x18u;
 	return eax;
 }
 
-/* Replaces a FollowAtOffsetSteering with a MoveToPointSteering (MoveToPointSteeringReplace) towards the
-   offset point, and gives the new one FollowAtOffsetSteeringUpdate as its update. */
+/* Sets up a FollowAtOffsetSteering and its MoveToPointSteering to the point at the offset from the
+   leader (ObjectPointAtOffset), with the line-of-sight check for an entity that does not walk; installs
+   FollowAtOffsetSteeringUpdate, or finishes when either object is gone. */
 void FollowAtOffsetSteeringInit(uint32_t ebx, uint32_t data, uint32_t entry, uint32_t steering_handle, uint32_t object)
 {
 	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, arg3 = 0, arg4 = 0, data_2 = 0, destroy = 0, eax = 0, ebp = 0, ebx_2 = 0, ecx = 0, edi = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, object_2 = 0, steering_handle_2 = 0, vector = 0;
@@ -3154,7 +3142,7 @@ void FollowAtOffsetSteeringInit(uint32_t ebx, uint32_t data, uint32_t entry, uin
 		kind = 0u;
 		object_2 = ebp;
 		steering_handle_2 = saved_steering_handle;
-		SteeringSendControlInput(steering_handle_2, object_2, kind, arg3, destroy);
+		SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy);
 		g_esp = g_esp + 0x5Cu;
 		return;
 	}
@@ -3280,7 +3268,7 @@ uint32_t FollowAtOffsetSteering_StateMachine(uint32_t ebx, uint32_t entry, uint3
 			arg3 = eax;
 			kind = 0u;
 			steering_handle_2 = edi;
-			SteeringSendControlInput(steering_handle_2, object, kind, arg3, destroy);
+			SteeringFinish(steering_handle_2, object, kind, arg3, destroy);
 			eax = 1u;
 			return eax;
 		}
@@ -3323,8 +3311,8 @@ void FollowAtOffsetSteering_Register(uint32_t family)
 	GameObjectFamily_types(family)[13] = FollowAtOffsetSteeringType_VA;
 }
 
-/* Copies fields from edi to esi, zeroes esi+0x10..0x1C and the object's +0x24..0x2C, and sets the flag
-   bit in ebx+0x10. */
+/* Sets up a MaintainDistSteering from its start (entity, redirect, turn_input, other), zeroes its point
+   and turn_side and the entity's sideways, jetpack and boost controls. */
 void MaintainDistSteeringInit(uint32_t entry, uint32_t object, uint32_t data)
 {
 	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -3353,10 +3341,9 @@ void MaintainDistSteeringInit(uint32_t entry, uint32_t object, uint32_t data)
 	GameObjectEntry_flags(entry) = eax;
 }
 
-/* Sets an entity's MaintainDistSteering to aim at a target: when the handle in entity_handle is not a
-   MaintainDistSteering (its type bits are not 0x4800) it destroys it and makes one with
-   GameObjectCreate, otherwise it reuses it, and sends it the target data with message 0xFFF9.
-   AIActionMaintainDistFaceTarget calls it. */
+/* Starts or restarts a MaintainDistSteering on an entity, which backs it away from the other object:
+   restarts the move steering it has when that is one, else destroys it and makes one. Hands back its
+   handle. */
 uint32_t MaintainDistSteeringSet(uint32_t steering_handle, uint32_t entity_handle, uint32_t redirect, uint32_t target_handle, uint32_t turn_speed)
 {
 	uint32_t data = 0, data_size = 0, eax = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0, start_data = 0, start_data_size = 0, type = 0;
@@ -3431,10 +3418,9 @@ uint32_t MaintainDistSteeringSet(uint32_t steering_handle, uint32_t entity_handl
 	return eax;
 }
 
-/* Checks whether the steering object edx is aligned with its target by comparing a float field against
-   distance and testing the dot product of two vectors, and if not aligned zeroes fields and calls
-   SteeringSendControlInput. */
-uint32_t MaintainDistSteeringCheckAligned(uint32_t entity, uint32_t steering_handle, uint32_t object, uint32_t distance)
+/* Ends a MaintainDistSteering when the entity is within a radius of its point and all but stopped,
+   zeroing its turn, forward, sideways and jetpack controls. */
+uint32_t MaintainDistSteeringCheckArrived(uint32_t entity, uint32_t steering_handle, uint32_t object, uint32_t distance)
 {
 	uint32_t arg3 = 0, destroy = 0, eax = 0, ebx = 0, ecx = 0, kind = 0;
 	uint32_t stack = 0, saved_eax = 0, stack_1FFFF4 = 0;
@@ -3465,14 +3451,13 @@ uint32_t MaintainDistSteeringCheckAligned(uint32_t entity, uint32_t steering_han
 	Entity_control_sideways_BITS(entity) = 0u;
 	Entity_control_jetpack_BITS(entity) = 0u;
 	kind = 0u;
-	SteeringSendControlInput(steering_handle, object, kind, arg3, destroy);
+	SteeringFinish(steering_handle, object, kind, arg3, destroy);
 	eax = 1u;
 	return eax;
 }
 
-/* The MaintainDistSteering's update: takes the vector from the other object to the entity, calls
-   MaintainDistSteeringCheckAligned, and either gives the control back with SteeringSendControlInput or
-   turns the entity with EntityComputeAngleTurn and SteeringFaceTarget. */
+/* The MaintainDistSteering's update: keeps the entity facing the other object (SteeringFaceTarget) and
+   takes it to its point by turn_side: 0 drives forward or back to it, 1 or -1 strafes; ends on arrival. */
 uint32_t MaintainDistSteeringUpdate(uint32_t entry, uint32_t object)
 {
 	uint32_t angle_error = 0, angular_velocity = 0, arg3 = 0, destroy = 0, distance = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_2 = 0, entity_handle = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, steering_handle = 0, target_handle = 0, turn_amount = 0, vector = 0;
@@ -3518,7 +3503,7 @@ uint32_t MaintainDistSteeringUpdate(uint32_t entry, uint32_t object)
 	object = edi;
 	steering_handle = ebp;
 	entity_2 = esi;
-	eax = MaintainDistSteeringCheckAligned(entity_2, steering_handle, object, distance);
+	eax = MaintainDistSteeringCheckArrived(entity_2, steering_handle, object, distance);
 	if (eax == 0u)
 	{
 		eax = MEM32(edi + 0x1Cu);
@@ -3570,7 +3555,7 @@ uint32_t MaintainDistSteeringUpdate(uint32_t entry, uint32_t object)
 		angle_error = float_to_bits((float)x87_round(x87_float(stack) * x87_float(stack_200000)));
 		angular_velocity = stack_1C;
 		entity = esi;
-		EntityComputeAngleTurn(entity, angular_velocity, angle_error, turn_amount);
+		EntityComputeForwardDrive(entity, angular_velocity, angle_error, turn_amount);
 		target_handle = MEM32(edi + 8u);
 		entity_handle = MEM32(edi);
 		eax = SteeringFaceTarget(ebp, entity_handle, target_handle);
@@ -3582,7 +3567,7 @@ uint32_t MaintainDistSteeringUpdate(uint32_t entry, uint32_t object)
 	kind = 0u;
 	object = edi;
 	steering_handle = ebp;
-	eax = SteeringSendControlInput(steering_handle, object, kind, arg3, destroy);
+	eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 	g_esp = g_esp + 0x18u;
 	return eax;
 }
@@ -3611,14 +3596,14 @@ uint32_t MaintainDistSteering_StateMachine(uint32_t entry, uint32_t object, uint
 				return eax;
 			}
 			eax = object;
-			GameObjectPairTestOverlap(eax);
+			MaintainDistSteeringPickPoint(eax);
 			GameObjectEntry_timer(ebx) = 5;
 			eax = 1u;
 			return eax;
 		}
 		GameObjectEntry_update(ebx) = 0xD6CE0u;
 		eax = object;
-		GameObjectPairTestOverlap(eax);
+		MaintainDistSteeringPickPoint(eax);
 		GameObjectEntry_timer(ebx) = 5;
 		eax = 1u;
 		return eax;
@@ -3668,9 +3653,8 @@ void MaintainDistSteering_Register(uint32_t family)
 	GameObjectFamily_types(family)[9] = MaintainDistSteeringType_VA;
 }
 
-/* Resolves the game object from the handle in the ref with GameObjectFromHandle/EntityGetAI, destroys
-   the object held in its slot with GameObjectDestroy, then clears the slot with SteeringClearEntitySlot
-   and zeroes the caller's slot. */
+/* As a FollowPathSteering ends: destroys the MoveToPointSteering it made, clears the entity's
+   move_steering and its own update. */
 void FollowPathSteeringDestroy(uint32_t object, uint32_t entry)
 {
 	uint32_t eax = 0, entity = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_2 = 0, slot = 0;
@@ -3725,11 +3709,10 @@ uint32_t FollowPathSteeringReplace(uint32_t old_handle, uint32_t data)
 	return eax;
 }
 
-/* Copies the steering command's fields into the object's steering state, computes path segment
-   directions and lengths, calls GameObjectFindNearestPathSegment to pick the current segment, advances
-   the segment index and calls GameObjectMoveToGridCell, and calls SteeringSendControlInput when the path
-   is finished or the object is gone. */
-void SteeringPathFollowUpdate(uint32_t data, uint32_t object, uint32_t steering_handle)
+/* Sets up a FollowPathSteering from its start: measures the path's segments, picks the one to begin on
+   (the nearest when -1) and how many to go, and sends the entity to its first point
+   (FollowPathSteeringMoveToPoint); gives up with no entity or path. */
+void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_handle)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint32_t arg3 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, esi = 0, follow_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, kind = 0, object_2 = 0, position = 0, steering_handle_2 = 0;
@@ -3766,7 +3749,7 @@ void SteeringPathFollowUpdate(uint32_t data, uint32_t object, uint32_t steering_
 		kind = 0u;
 		object_2 = esi;
 		steering_handle_2 = saved_steering_handle;
-		SteeringSendControlInput(steering_handle_2, object_2, kind, arg3, destroy);
+		SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy);
 		g_esp = g_esp + 0x34u;
 		return;
 	}
@@ -3778,7 +3761,7 @@ void SteeringPathFollowUpdate(uint32_t data, uint32_t object, uint32_t steering_
 		kind = 0u;
 		object_2 = esi;
 		steering_handle_2 = saved_steering_handle;
-		SteeringSendControlInput(steering_handle_2, object_2, kind, arg3, destroy);
+		SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy);
 		g_esp = g_esp + 0x34u;
 		return;
 	}
@@ -3872,7 +3855,7 @@ void SteeringPathFollowUpdate(uint32_t data, uint32_t object, uint32_t steering_
 		if ((uint32_t)FollowPathSteering_segment(esi) == 0xFFFFFFFFu)
 		{
 			position = MEM32(g_esp) + 8u;
-			GameObjectFindNearestPathSegment(position, &eax, &esi);
+			FollowPathSteeringFindNearestSegment(position, &eax, &esi);
 			MEM32(esi + 0x14u) = eax;
 		}
 		eax = MEM32(esi + 0x14u);
@@ -3884,7 +3867,7 @@ void SteeringPathFollowUpdate(uint32_t data, uint32_t object, uint32_t steering_
 			kind = 0u;
 			object_2 = esi;
 			steering_handle_2 = saved_steering_handle;
-			SteeringSendControlInput(steering_handle_2, object_2, kind, arg3, destroy);
+			SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy);
 			g_esp = g_esp + 0x34u;
 			return;
 		}
@@ -3899,7 +3882,7 @@ void SteeringPathFollowUpdate(uint32_t data, uint32_t object, uint32_t steering_
 			kind = 0u;
 			object_2 = esi;
 			steering_handle_2 = saved_steering_handle;
-			SteeringSendControlInput(steering_handle_2, object_2, kind, arg3, destroy);
+			SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy);
 			g_esp = g_esp + 0x34u;
 			return;
 		}
@@ -3956,7 +3939,7 @@ void SteeringPathFollowUpdate(uint32_t data, uint32_t object, uint32_t steering_
 			entity = eax;
 			follow_handle = saved_steering_handle;
 			eax = MEM32(esi + 0x14u);
-			GameObjectMoveToGridCell(eax, follow_handle, entity);
+			FollowPathSteeringMoveToPoint(eax, follow_handle, entity);
 			g_esp = g_esp + 0x34u;
 			return;
 		}
@@ -3973,7 +3956,7 @@ void SteeringPathFollowUpdate(uint32_t data, uint32_t object, uint32_t steering_
 		entity = ecx;
 		follow_handle = saved_steering_handle;
 		eax = MEM32(esi + 0x14u) + 1u;
-		GameObjectMoveToGridCell(eax, follow_handle, entity);
+		FollowPathSteeringMoveToPoint(eax, follow_handle, entity);
 		g_esp = g_esp + 0x34u;
 		return;
 	}
@@ -3982,7 +3965,7 @@ void SteeringPathFollowUpdate(uint32_t data, uint32_t object, uint32_t steering_
 	kind = 0u;
 	object_2 = esi;
 	steering_handle_2 = saved_steering_handle;
-	SteeringSendControlInput(steering_handle_2, object_2, kind, arg3, destroy);
+	SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy);
 	g_esp = g_esp + 0x34u;
 }
 
@@ -4036,14 +4019,14 @@ uint32_t FollowPathSteering_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t en
 		data_3 = ecx;
 		control_handle = edi;
 		arg0 = eax;
-		GameObjectAttachmentCycleCommand(ecx, ebx, ebp, esi, edi, arg0, control_handle, data_3, arg3, arg4);
+		FollowPathSteeringOnArrival(ecx, ebx, ebp, esi, edi, arg0, control_handle, data_3, arg3, arg4);
 		eax = 1u;
 		return eax;
 	}
 	object_2 = object;
 	steering_handle = edi;
 	data_2 = data;
-	SteeringPathFollowUpdate(data_2, object_2, steering_handle);
+	FollowPathSteeringInit(data_2, object_2, steering_handle);
 	eax = 1u;
 	return eax;
 }
@@ -4064,9 +4047,8 @@ void FollowPathSteering_Register(uint32_t family)
 	GameObjectFamily_types(family)[14] = FollowPathSteeringType_VA;
 }
 
-/* Looks up the GameObject for the handle in data, destroys the GameObject for steering_handle with
-   GameObjectDestroy, and creates a replacement with GameObjectCreate(0xA, 0x10, template, 0x1C),
-   returning the new handle. */
+/* Destroys an entity's move steering and makes a LandingSteering from the start given, when the entity
+   exists; hands back its handle. */
 uint32_t LandingSteeringReplace(uint32_t steering_handle, uint32_t data)
 {
 	uint32_t eax = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, start_data = 0, start_data_size = 0, type = 0;
@@ -4094,9 +4076,8 @@ uint32_t LandingSteeringReplace(uint32_t steering_handle, uint32_t data)
 	return eax;
 }
 
-/* Checks the direction from the steering target against 0.05 and the object's own velocity against 2
-   with VectorNormalize, and when the object is at its target and that slow, zeroes its velocity and
-   destroys the game object with SteeringSendControlInput, returning 1 (0 otherwise). */
+/* Whether a LandingSteering has arrived (on its point and all but stopped): stops the entity, reports it
+   once (SteeringFinish) and, without flag 8, ends the steering. */
 uint32_t LandingSteeringCheckTargetReached(uint32_t entity, uint32_t object, uint32_t steering_handle)
 {
 	uint32_t arg3 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, ignored = 0, kind = 0, object_2 = 0, vector = 0;
@@ -4151,7 +4132,7 @@ uint32_t LandingSteeringCheckTargetReached(uint32_t entity, uint32_t object, uin
 			kind = ebp;
 			object_2 = object;
 			steering_handle = saved_steering_handle;
-			SteeringSendControlInput(steering_handle, object_2, kind, arg3, destroy);
+			SteeringFinish(steering_handle, object_2, kind, arg3, destroy);
 		}
 		LandingSteering_arrive_now(object) = ebp;
 		LandingSteering_arrived(object) = 1u;
@@ -4165,9 +4146,9 @@ uint32_t LandingSteeringCheckTargetReached(uint32_t entity, uint32_t object, uin
 	return eax;
 }
 
-/* probably the per-frame callback stored at instance+8 by LandingSteeringInit: it reads the game object
-   with GameObjectFromHandle, calls LandingSteeringCheckTargetReached, then uses VectorNormalize and
-   VectorLerp to compute a direction and speed and writes the velocity fields at 0x20/0x24/0x28. */
+/* The LandingSteering's update: until it arrives, eases the entity's velocity toward the point, at speed
+   times its top vertical speed and slower as it nears, and sets its forward, sideways and jetpack
+   controls to match. */
 uint32_t LandingSteeringUpdate(uint32_t entry, uint32_t object)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, fraction = 0, from = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_2 = 0, out = 0, steering_handle = 0, to = 0, vector = 0;
@@ -4311,8 +4292,8 @@ uint32_t LandingSteeringUpdate(uint32_t entry, uint32_t object)
 	return eax;
 }
 
-/* probably creates a steering instance: it copies the fields of the source at edi into esi, zeroes
-   esi+0x1C and esi+0x20, and stores LandingSteeringUpdate as the instance's update callback at entry+8. */
+/* Sets up a LandingSteering from its LandingSteeringStart, not yet arrived, and installs
+   LandingSteeringUpdate. */
 void LandingSteeringInit(uint32_t object, uint32_t data, uint32_t entry)
 {
 	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
@@ -4438,7 +4419,7 @@ uint32_t AttachToObjectSteeringUpdate(uint32_t entry, uint32_t steering)
 		kind = 0u;
 		object = ebx;
 		steering_handle = ebp;
-		eax = SteeringSendControlInput(steering_handle, object, kind, arg3, destroy);
+		eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 		g_esp = g_esp + 0x24u;
 		return eax;
 	}
@@ -4520,7 +4501,7 @@ void AttachToObjectSteeringInit(uint32_t data, uint32_t object, uint32_t entry, 
 		kind = 0u;
 		object_2 = object;
 		steering_handle_2 = saved_steering_handle;
-		SteeringSendControlInput(steering_handle_2, object_2, kind, arg3, destroy);
+		SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy);
 		g_esp = g_esp + 0x18u;
 		return;
 	}
@@ -4623,7 +4604,7 @@ uint32_t AttachToObjectSteering_StateMachine(uint32_t entry, uint32_t object, ui
 			arg3 = edx;
 			kind = 0u;
 			steering_handle_2 = edi;
-			SteeringSendControlInput(steering_handle_2, object, kind, arg3, destroy);
+			SteeringFinish(steering_handle_2, object, kind, arg3, destroy);
 			eax = 1u;
 			return eax;
 		}
@@ -4694,8 +4675,7 @@ void FollowWithinRangeSteeringInit(uint32_t entry, uint32_t object, uint32_t dat
 }
 
 /* Every 500 ms: with the other object gone, ends itself; while it is farther than the distance, makes
-   the entity move to the point at that distance from it (SteeringObjectCheckBounds), else stops that
-   move. */
+   the entity move to the point at that distance from it (LevelBoundsSteeringSet), else stops that move. */
 void FollowWithinRangeSteeringUpdate(uint32_t object, uint32_t entry, uint32_t steering_handle)
 {
 	uint32_t arg3 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, input_scale = 0, kind = 0, object_2 = 0, point = 0, point_a = 0, point_b = 0, range_scale = 0, redirect = 0, steering_handle_2 = 0, vector = 0;
@@ -4785,7 +4765,7 @@ void FollowWithinRangeSteeringUpdate(uint32_t object, uint32_t entry, uint32_t s
 		redirect = saved_steering_handle;
 		entity_handle = Steering_entity(object);
 		steering_handle_2 = FollowWithinRangeSteering_move(object);
-		eax = SteeringObjectCheckBounds(steering_handle_2, entity_handle, redirect, point, input_scale, range_scale);
+		eax = LevelBoundsSteeringSet(steering_handle_2, entity_handle, redirect, point, input_scale, range_scale);
 		edx = MEM32(g_esp + 4u);
 		ecx = MEM32(g_esp);
 		FollowWithinRangeSteering_move(object) = eax;
@@ -4802,7 +4782,7 @@ void FollowWithinRangeSteeringUpdate(uint32_t object, uint32_t entry, uint32_t s
 	kind = eax;
 	object_2 = object;
 	steering_handle_2 = saved_steering_handle;
-	SteeringSendControlInput(steering_handle_2, object_2, kind, arg3, destroy);
+	SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy);
 	g_esp = g_esp + 0x18u;
 }
 
@@ -4922,7 +4902,7 @@ void StayAtOffsetSteeringInit(uint32_t entry, uint32_t object, uint32_t data)
 
 /* Every 500 ms: ends itself with the other object gone, else takes the point at the offset from it (in
    its frame when the flag is set) and, if it moved farther than the entity's radius from the last, makes
-   the entity move to it (SteeringObjectCheckBounds). */
+   the entity move to it (LevelBoundsSteeringSet). */
 void StayAtOffsetSteeringUpdate(uint32_t object, uint32_t entry, uint32_t steering_handle)
 {
 	uint32_t arg3 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, input_scale = 0, kind = 0, object_2 = 0, out = 0, point = 0, point_2 = 0, position = 0, range_scale = 0, redirect = 0, rotation = 0, steering_handle_2 = 0;
@@ -5005,7 +4985,7 @@ void StayAtOffsetSteeringUpdate(uint32_t object, uint32_t entry, uint32_t steeri
 			redirect = saved_steering_handle;
 			entity_handle = Steering_entity(object);
 			steering_handle_2 = StayAtOffsetSteering_move(object);
-			eax = SteeringObjectCheckBounds(steering_handle_2, entity_handle, redirect, point, input_scale, range_scale);
+			eax = LevelBoundsSteeringSet(steering_handle_2, entity_handle, redirect, point, input_scale, range_scale);
 			ecx = MEM32(g_esp);
 			edx = MEM32(g_esp + 4u);
 			StayAtOffsetSteering_move(object) = eax;
@@ -5023,7 +5003,7 @@ void StayAtOffsetSteeringUpdate(uint32_t object, uint32_t entry, uint32_t steeri
 	kind = eax;
 	object_2 = object;
 	steering_handle_2 = saved_steering_handle;
-	SteeringSendControlInput(steering_handle_2, object_2, kind, arg3, destroy);
+	SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy);
 	g_esp = g_esp + 0x18u;
 }
 
@@ -5186,7 +5166,7 @@ uint32_t SteeringFaceTarget(uint32_t ebp, uint32_t entity_handle, uint32_t targe
 		stack = float_to_bits((float)f0);
 		direction = g_esp + 0xCu;
 		object_handle = edi;
-		GameObjectHandleGetHeadingVector(object_handle, direction, &ignored_3, &ebx, &ebp);
+		ObjectHandleGetForward(object_handle, direction, &ignored_3, &ebx, &ebp);
 		b = g_esp;
 		a = g_esp + 0xCu;
 		eax = VectorDiffersBeyondTolerance(a, b);
@@ -5343,7 +5323,7 @@ uint32_t TurnToHeadingSteeringUpdate(uint32_t entry, uint32_t steering)
 	stack = float_to_bits((float)f0);
 	direction = g_esp;
 	object_handle = MEM32(esi);
-	GameObjectHandleGetHeadingVector(object_handle, direction, &ignored_3, &ebx, &ebp);
+	ObjectHandleGetForward(object_handle, direction, &ignored_3, &ebx, &ebp);
 	b = edi;
 	a = g_esp;
 	eax = VectorDiffersBeyondTolerance(a, b);
@@ -5360,7 +5340,7 @@ uint32_t TurnToHeadingSteeringUpdate(uint32_t entry, uint32_t steering)
 			kind = 1u;
 			object = esi;
 			steering_handle = ebp;
-			eax = SteeringSendControlInput(steering_handle, object, kind, arg3, destroy);
+			eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 		}
 		g_esp = g_esp + 0xCu;
 		return eax;
@@ -5370,7 +5350,7 @@ uint32_t TurnToHeadingSteeringUpdate(uint32_t entry, uint32_t steering)
 	kind = 1u;
 	object = esi;
 	steering_handle = ebp;
-	eax = SteeringSendControlInput(steering_handle, object, kind, arg3, destroy);
+	eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 	g_esp = g_esp + 0xCu;
 	return eax;
 }
@@ -5440,9 +5420,8 @@ void TurnToHeadingSteering_Register(uint32_t family)
 	GameObjectFamily_types(family)[2] = TurnToHeadingSteeringType_VA;
 }
 
-/* Resolves the game object of the handle in object and writes its +0x24 turn value from the steering
-   state at object+0x20, negating the stored angle when the state is 2. */
-uint32_t SteeringSetTurnDirection(uint32_t eax, uint32_t object)
+/* Sets the entity's control_sideways by the steering's turn_side: 0, turn_input, or turn_input negated. */
+uint32_t TurnToPointSteeringApplyStrafe(uint32_t eax, uint32_t object)
 {
 	uint32_t eax_2 = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
 	uint32_t t1 = 0, t2 = 0;
@@ -5478,9 +5457,10 @@ uint32_t SteeringSetTurnDirection(uint32_t eax, uint32_t object)
 	return eax;
 }
 
-/* Advances the steering state at object+0x20 from the angle arg2 (comparing against 0x3C, 0x21, 0x42)
-   and sets the +0x24 turn timer from vcRandom or AIRandomDelayBySkill plus delay_ms. */
-uint32_t SteeringAdvanceTurnState(uint32_t eax, uint32_t object, uint32_t delay_ms, uint32_t angle)
+/* Rolls which way a TurnToPointSteering strafes next (turn_side: 0 none, 1 positive, 2 negative) from
+   the one it has and a roll of 0 to 99, and when to roll again (next_change): after the AI's skill delay
+   (AIRandomDelayBySkill) for none, 1.5 to 1.8 s for a side. */
+uint32_t TurnToPointSteeringRollStrafe(uint32_t eax, uint32_t object, uint32_t delay_ms, uint32_t angle)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint32_t ai = 0, eax_2 = 0, ecx = 0, edx = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -5572,10 +5552,10 @@ uint32_t SteeringAdvanceTurnState(uint32_t eax, uint32_t object, uint32_t delay_
 	return eax;
 }
 
-/* Computes a duration as the larger of the entity's float at +0x68 times 0.033f and its float at +0x30,
-   and when distance is at least twice that duration clears the fields at 0x60 and 0x64, copies the dword
-   at *p_esi+0x18 into field 0x20, destroys with SteeringSendControlInput, and sets *p_eax to 1. */
-uint32_t SteeringEntityTurnTimeoutExpired(uint32_t entity_spec, uint32_t entity, uint32_t steering, uint32_t steering_handle, uint32_t distance)
+/* Whether a TurnToPointSteering has reached its point: within twice the larger of the entity's radius
+   and a frame's travel at top speed, it stops the entity's turn and pitch, sets control_forward to
+   turn_input and ends the steering (SteeringFinish). */
+uint32_t TurnToPointSteeringCheckArrived(uint32_t entity_spec, uint32_t entity, uint32_t steering, uint32_t steering_handle, uint32_t distance)
 {
 	uint32_t arg3 = 0, destroy = 0, edx = 0, kind = 0, object = 0;
 	double f0 = 0;
@@ -5596,7 +5576,7 @@ uint32_t SteeringEntityTurnTimeoutExpired(uint32_t entity_spec, uint32_t entity,
 	Entity_control_pitch_BITS(entity) = 0u;
 	object = steering;
 	Entity_control_forward_BITS(entity) = TurnToPointSteering_turn_input_BITS(steering);
-	SteeringSendControlInput(steering_handle, object, kind, arg3, destroy);
+	SteeringFinish(steering_handle, object, kind, arg3, destroy);
 	entity_spec = 1u;
 	return entity_spec;
 }
@@ -5643,10 +5623,10 @@ void TurnToPointSteeringInit(uint32_t ebx, uint32_t esi, uint32_t edi)
 	GameObjectEntry_flags(ebx) |= 1u;
 }
 
-/* resolves the target object with EntityGetAI, computes the vector and distance to it with
-   VectorNormalize, calls SteeringEntityTurnTimeoutExpired to destroy the entity on arrival, and
-   otherwise advances the turn with SteeringAdvanceTurnState and SteeringSetTurnDirection. */
-uint32_t TurnToPointSteeringAdvanceTurn(uint32_t entry, uint32_t object, uint32_t time)
+/* The TurnToPointSteering's update in state 1: flies straight on at full speed, with no turn or pitch,
+   until the point is far enough for the entity to turn back to it, then goes to state 2; ends on arrival
+   (TurnToPointSteeringCheckArrived), and an alert AI strafes meanwhile. */
+uint32_t TurnToPointSteeringUpdatePullAway(uint32_t entry, uint32_t object, uint32_t time)
 {
 	uint32_t ai = 0, angle = 0, delay_ms = 0, distance = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_2 = 0, steering_handle = 0, vector = 0;
 	uint32_t stack = 0, stack_14 = 0, stack_18 = 0, saved_time = 0, stack_1FFFFC = 0, saved_entry = 0;
@@ -5696,7 +5676,7 @@ uint32_t TurnToPointSteeringAdvanceTurn(uint32_t entry, uint32_t object, uint32_
 			steering_handle = stack;
 			eax = ebp;
 			entity = edi;
-			eax = SteeringEntityTurnTimeoutExpired(eax, entity, esi, steering_handle, distance);
+			eax = TurnToPointSteeringCheckArrived(eax, entity, esi, steering_handle, distance);
 			if (eax != 0u)
 			{
 				g_esp = g_esp + 0xCu;
@@ -5743,10 +5723,10 @@ uint32_t TurnToPointSteeringAdvanceTurn(uint32_t entry, uint32_t object, uint32_
 						angle = t3;
 						delay_ms = edi;
 						object_2 = esi;
-						eax = SteeringAdvanceTurnState(eax, object_2, delay_ms, angle);
+						eax = TurnToPointSteeringRollStrafe(eax, object_2, delay_ms, angle);
 					}
 					object_2 = esi;
-					eax = SteeringSetTurnDirection(eax, object_2);
+					eax = TurnToPointSteeringApplyStrafe(eax, object_2);
 				}
 			}
 		}
@@ -5803,9 +5783,10 @@ void TurnToPointSteeringActivate(uint32_t edi, uint32_t entry)
 	g_esp = g_esp + 0xCu;
 }
 
-/* The TurnToPointSteering type's state machine: 0xFFF9 copies its data (TurnToPointSteeringInit), 0xFFFD
-   in state 0 starts it, state 1 and 2 install their turns, 0xFFFB flags it, 0xFFFA clears its slot in
-   the entity's refs. */
+/* The TurnToPointSteering type's state machine: 0xFFF9 copies its data (TurnToPointSteeringInit); state
+   0 turns to the point (TurnToPointSteeringUpdateTurn), and 0xFFFB, its wait run out, sends it to state
+   1, which pulls away (TurnToPointSteeringUpdatePullAway); state 2 holds the course
+   (TurnToPointSteeringUpdateHold); 0xFFFA clears its slot in the entity. */
 uint32_t TurnToPointSteering_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, slot = 0;
@@ -5902,9 +5883,8 @@ void TurnToPointSteering_Register(uint32_t family)
 	GameObjectFamily_types(family)[1] = TurnToPointSteeringType_VA;
 }
 
-/* Resolves the GameObject from object's handle and sets its +0x24 value from the command's mode (zero,
-   +0x18, or negated +0x18). */
-void SteeringCommandApplyToObject(uint32_t object)
+/* Sets the entity's control_sideways by the steering's mode: 0, input_scale, or input_scale negated. */
+void LevelBoundsSteeringApplyStrafe(uint32_t object)
 {
 	uint32_t eax = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
 	uint32_t t1 = 0, t2 = 0;
@@ -5939,9 +5919,10 @@ void SteeringCommandApplyToObject(uint32_t object)
 	Entity_control_sideways(eax) = (float)x87_round((double)LevelBoundsSteering_input_scale(esi) * -1.0);
 }
 
-/* Updates the mode at +0x24 from arg2 against the 60 and 66 thresholds and sets the delay at +0x28 from
-   vcRandom or from AIRandomDelayBySkill(EntityGetAI(object)). */
-void SteeringCommandUpdateMode(uint32_t object, uint32_t delay_ms, uint32_t angle)
+/* Rolls which way a LevelBoundsSteering strafes next (mode: 0 none, 1 positive, 2 negative) from the one
+   it has and a roll of 0 to 99, and when to roll again: after the AI's skill delay for none, 100 to 499
+   ms for a side. */
+void LevelBoundsSteeringRollStrafe(uint32_t object, uint32_t delay_ms, uint32_t angle)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint32_t ai = 0, eax = 0, ecx = 0, edx = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
@@ -6029,9 +6010,9 @@ void SteeringCommandUpdateMode(uint32_t object, uint32_t delay_ms, uint32_t angl
 	LevelBoundsSteering_next_change(esi) = x87_ftol(f0) + saved_delay_ms;
 }
 
-/* Copies the steering command at esi into edi, resolves the GameObject from esi's handle, zeroes its
-   +0x24/+0x28/+0x2C, and sets ebx's flags. */
-void SteeringCommandCopyAndReset(uint32_t entry, uint32_t data, uint32_t object)
+/* Sets up a LevelBoundsSteering from its LevelBoundsSteeringStart, zeroes the entity's sideways, jetpack
+   and boost controls and starts it in state 0. */
+void LevelBoundsSteeringInit(uint32_t entry, uint32_t data, uint32_t object)
 {
 	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
 
@@ -6061,9 +6042,10 @@ void SteeringCommandCopyAndReset(uint32_t entry, uint32_t data, uint32_t object)
 	GameObjectEntry_flags(entry) = eax;
 }
 
-/* Checks a steering command's radius and vector length against distance and calls
-   SteeringSendControlInput when in range, clearing +0x20/+0x24/+0x28 for a zero vector. */
-uint32_t SteeringCommandCheckRange(uint32_t entity, uint32_t steering, uint32_t steering_handle, uint32_t distance)
+/* Ends a LevelBoundsSteering when the entity has arrived: within range_scale of its radii of the point,
+   or within 2 radii and all but stopped, in which case its turn, forward, sideways and jetpack controls
+   are zeroed. */
+uint32_t LevelBoundsSteeringCheckArrived(uint32_t entity, uint32_t steering, uint32_t steering_handle, uint32_t distance)
 {
 	uint32_t arg3 = 0, destroy = 0, eax = 0, ebx = 0, ecx = 0, kind = 0, object = 0, steering_handle_2 = 0;
 	uint32_t stack = 0, saved_eax_2 = 0, saved_eax = 0;
@@ -6082,7 +6064,7 @@ uint32_t SteeringCommandCheckRange(uint32_t entity, uint32_t steering, uint32_t 
 		kind = 0u;
 		object = steering;
 		steering_handle_2 = steering_handle;
-		SteeringSendControlInput(steering_handle_2, object, kind, arg3, destroy);
+		SteeringFinish(steering_handle_2, object, kind, arg3, destroy);
 		eax = 1u;
 		return eax;
 	}
@@ -6105,7 +6087,7 @@ uint32_t SteeringCommandCheckRange(uint32_t entity, uint32_t steering, uint32_t 
 		kind = 0u;
 		object = steering;
 		steering_handle_2 = steering_handle;
-		SteeringSendControlInput(steering_handle_2, object, kind, arg3, destroy);
+		SteeringFinish(steering_handle_2, object, kind, arg3, destroy);
 		eax = 1u;
 		return eax;
 	}
@@ -6118,16 +6100,14 @@ uint32_t SteeringCommandCheckRange(uint32_t entity, uint32_t steering, uint32_t 
 	Entity_control_forward_BITS(entity) = 0u;
 	Entity_control_sideways_BITS(entity) = 0u;
 	Entity_control_jetpack_BITS(entity) = 0u;
-	SteeringSendControlInput(steering_handle_2, object, kind, arg3, destroy);
+	SteeringFinish(steering_handle_2, object, kind, arg3, destroy);
 	eax = 1u;
 	return eax;
 }
 
-/* Resolves the handle to a game object, computes the offset vector, and when SteeringCommandCheckRange
-   and a range comparison permit, either sets the entity state to 2 or calls EntityComputeYawTurn with
-   MatrixGetForwardHeading/MatrixGetBasisHeading to face the target (VectorDiffersBeyondTolerance gates
-   the state change). */
-uint32_t SteeringCommandTurnTowardTargetInRange(uint32_t ebx, uint32_t entry, uint32_t object)
+/* The LevelBoundsSteering's update in state 0: drives on at its speed while it turns the entity to the
+   point, and goes to state 2 once it faces it. */
+uint32_t LevelBoundsSteeringUpdateTurn(uint32_t ebx, uint32_t entry, uint32_t object)
 {
 	uint32_t a = 0, b = 0, direction = 0, distance = 0, eax = 0, ebp = 0, ebx_2 = 0, ecx = 0, entity = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, object_handle = 0, steering_handle = 0, target_yaw = 0, vector = 0, yaw = 0;
 	uint32_t stack_1C = 0, stack = 0, saved_ebx = 0, stack_1FFFFC = 0, saved_entry = 0;
@@ -6168,7 +6148,7 @@ uint32_t SteeringCommandTurnTowardTargetInRange(uint32_t ebx, uint32_t entry, ui
 		stack_1FFFFC = float_to_bits((float)f0);
 		distance = stack_1FFFFC;
 		entity_2 = ebp;
-		eax = SteeringCommandCheckRange(entity_2, esi, steering_handle, distance);
+		eax = LevelBoundsSteeringCheckArrived(entity_2, esi, steering_handle, distance);
 		ebx_2 = saved_ebx;
 		if (eax == 0u)
 		{
@@ -6189,7 +6169,7 @@ uint32_t SteeringCommandTurnTowardTargetInRange(uint32_t ebx, uint32_t entry, ui
 			stack_1FFFFC = float_to_bits((float)f0);
 			direction = g_esp + 0xCu;
 			object_handle = MEM32(esi);
-			GameObjectHandleGetHeadingVector(object_handle, direction, &ignored_3, &ebx_2, &ebp);
+			ObjectHandleGetForward(object_handle, direction, &ignored_3, &ebx_2, &ebp);
 			b = g_esp;
 			a = g_esp + 0xCu;
 			eax = VectorDiffersBeyondTolerance(a, b);
@@ -6215,10 +6195,9 @@ uint32_t SteeringCommandTurnTowardTargetInRange(uint32_t ebx, uint32_t entry, ui
 	return eax;
 }
 
-/* Resolves the handle to a game object, computes the offset vector, and when SteeringCommandCheckRange
-   permits, calls EntityComputeYawTurn with MatrixGetForwardHeading/MatrixGetBasisHeading to face the
-   target and sets the entity state to 2. */
-uint32_t SteeringCommandTurnTowardTarget(uint32_t entry, uint32_t object)
+/* The LevelBoundsSteering's update in state 1: stands still and turns the entity to the point, going to
+   state 2 once it faces it. */
+uint32_t LevelBoundsSteeringUpdateTurnInPlace(uint32_t entry, uint32_t object)
 {
 	uint32_t distance = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, steering_handle = 0, target_yaw = 0, vector = 0, yaw = 0;
 	uint32_t stack = 0, stack_14 = 0, stack_1FFFFC = 0, saved_entry = 0;
@@ -6259,7 +6238,7 @@ uint32_t SteeringCommandTurnTowardTarget(uint32_t entry, uint32_t object)
 		stack_1FFFFC = float_to_bits((float)f0);
 		distance = stack_1FFFFC;
 		entity_2 = ebp;
-		eax = SteeringCommandCheckRange(entity_2, esi, steering_handle, distance);
+		eax = LevelBoundsSteeringCheckArrived(entity_2, esi, steering_handle, distance);
 		if (eax == 0u)
 		{
 			matrix = ebp + 0x30u;
@@ -6285,11 +6264,10 @@ uint32_t SteeringCommandTurnTowardTarget(uint32_t entry, uint32_t object)
 	return eax;
 }
 
-/* Resolves the command's target handle with GameObjectFromHandle and EntityGetAI, checks the range with
-   SteeringCommandCheckRange, computes the turn toward the target with EntityComputeAngleTurn,
-   MatrixGetForwardHeading, MatrixGetBasisHeading and EntityComputeYawTurn, then drives it with
-   SteeringCommandUpdateMode, SteeringCommandApplyToObject and SteeringSendControlInput. */
-uint32_t SteeringCommandUpdateFollowTarget(uint32_t entry, uint32_t object, uint32_t time)
+/* The LevelBoundsSteering's update in state 2: drives the entity to the point
+   (EntityComputeForwardDrive) while it keeps facing it, strafing at random when the AI is alert, and
+   ends once it has stopped there. */
+uint32_t LevelBoundsSteeringUpdateDrive(uint32_t entry, uint32_t object, uint32_t time)
 {
 	uint32_t ai = 0, angle = 0, angle_error = 0, angular_velocity = 0, arg3 = 0, delay_ms = 0, destroy = 0, distance = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_2 = 0, entity_3 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, matrix = 0, object_2 = 0, steering_handle = 0, target_yaw = 0, turn_amount = 0, vector = 0, yaw = 0;
 	uint32_t saved_edi = 0, stack = 0, stack_24 = 0, stack_28 = 0, saved_time = 0, stack_1FFFFC = 0, stack_200000 = 0;
@@ -6337,7 +6315,7 @@ uint32_t SteeringCommandUpdateFollowTarget(uint32_t entry, uint32_t object, uint
 			stack_200000 = float_to_bits((float)f0);
 			distance = stack_200000;
 			entity_2 = ebp;
-			eax = SteeringCommandCheckRange(entity_2, esi, edi, distance);
+			eax = LevelBoundsSteeringCheckArrived(entity_2, esi, edi, distance);
 			if (eax != 0u)
 			{
 				g_esp = g_esp + 0x18u;
@@ -6363,7 +6341,7 @@ uint32_t SteeringCommandUpdateFollowTarget(uint32_t entry, uint32_t object, uint
 			angle_error = stack_200000;
 			angular_velocity = stack;
 			entity = ebp;
-			eax = EntityComputeAngleTurn(entity, angular_velocity, angle_error, turn_amount);
+			eax = EntityComputeForwardDrive(entity, angular_velocity, angle_error, turn_amount);
 			stack = eax;
 			matrix = ebp + 0x30u;
 			f0 = MatrixGetForwardHeading(matrix);
@@ -6397,7 +6375,7 @@ uint32_t SteeringCommandUpdateFollowTarget(uint32_t entry, uint32_t object, uint
 				kind = 0u;
 				object = esi;
 				steering_handle = saved_edi;
-				eax = SteeringSendControlInput(steering_handle, object, kind, arg3, destroy);
+				eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 				g_esp = g_esp + 0x18u;
 				return eax;
 			}
@@ -6410,10 +6388,10 @@ uint32_t SteeringCommandUpdateFollowTarget(uint32_t entry, uint32_t object, uint
 				angle = x86_urem64(0u, eax, 0x64u);
 				delay_ms = ebx;
 				object_2 = esi;
-				SteeringCommandUpdateMode(object_2, delay_ms, angle);
+				LevelBoundsSteeringRollStrafe(object_2, delay_ms, angle);
 			}
 			object_2 = esi;
-			SteeringCommandApplyToObject(object_2);
+			LevelBoundsSteeringApplyStrafe(object_2);
 			eax = stack;
 			if (eax != 0u && edi != 0u)
 			{
@@ -6422,7 +6400,7 @@ uint32_t SteeringCommandUpdateFollowTarget(uint32_t entry, uint32_t object, uint
 				kind = 0u;
 				object = esi;
 				steering_handle = saved_edi;
-				eax = SteeringSendControlInput(steering_handle, object, kind, arg3, destroy);
+				eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 			}
 			g_esp = g_esp + 0x18u;
 			return eax;
@@ -6432,10 +6410,10 @@ uint32_t SteeringCommandUpdateFollowTarget(uint32_t entry, uint32_t object, uint
 	return eax;
 }
 
-/* Resolves the target handle with GameObjectFromHandle, sets the command's turn rate from the object's
-   speed (180/speed*1000) into the command's +0x18 slot, and stores the distance ratio clamped to 1 and
-   scaled by the command's maximum into the object's +0x20 speed field. */
-void SteeringCommandComputeSpeedByDistance(uint32_t object, uint32_t entry)
+/* As state 0 starts: gives the entry the time the entity takes to turn half round as its wait, and keeps
+   the entity going at the speed it already has, as a fraction of its top speed (1 at most, 0 under 0.1)
+   times input_scale. */
+void LevelBoundsSteeringActivate(uint32_t object, uint32_t entry)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
 	uint32_t stack = 0, stack_14 = 0, stack_18 = 0, saved_entry = 0;
@@ -6527,7 +6505,7 @@ uint32_t LevelBoundsSteering_StateMachine(uint32_t entry, uint32_t object, uint3
 		}
 		object_2 = object;
 		entry = ebx;
-		SteeringCommandComputeSpeedByDistance(object_2, entry);
+		LevelBoundsSteeringActivate(object_2, entry);
 		GameObjectEntry_update(ebx) = 0xFFB00u;
 		eax = 1u;
 		return eax;
@@ -6542,7 +6520,7 @@ uint32_t LevelBoundsSteering_StateMachine(uint32_t entry, uint32_t object, uint3
 	{
 		object_2 = object;
 		data_2 = data;
-		SteeringCommandCopyAndReset(ebx, data_2, object_2);
+		LevelBoundsSteeringInit(ebx, data_2, object_2);
 		eax = 1u;
 		return eax;
 	}
@@ -6562,15 +6540,10 @@ uint32_t LevelBoundsSteering_StateMachine(uint32_t entry, uint32_t object, uint3
 	return eax;
 }
 
-/* LevelBoundsSteering_StateMachine entered 4 bytes in, after it loads its state (the third argument)
-   into ecx, the message being the fourth: what the LevelBoundsSteering type does with each message in
-   each state. Entering state 0 turns toward the target in range (SteeringCommandComputeSpeedByDistance,
-   then SteeringCommandTurnTowardTargetInRange as the command's update), entering 1 turns toward the
-   target (SteeringCommandTurnTowardTarget), entering 2 follows it (SteeringCommandUpdateFollowTarget);
-   the timer message in state 0 sets bit 1 of the command's flags (+0x10) and its half-word at +0xE; in
-   any state (0x7FFF) started copies the command (SteeringCommandCopyAndReset) and destroyed clears the
-   entity's slot (SteeringClearEntitySlot). Nothing calls it, and the word 0x100044 in the data at
-   0x1AE900 is a run of counting numbers, not a table: the decompiler split it off. */
+/* LevelBoundsSteering_StateMachine entered 4 bytes in, after it loads the state: 0xFFF9 sets it up
+   (LevelBoundsSteeringInit); state 0 turns while it drives on (LevelBoundsSteeringUpdateTurn), 0xFFFB,
+   its wait run out, sends it to state 1, which turns standing (LevelBoundsSteeringUpdateTurnInPlace);
+   state 2 drives to the point (LevelBoundsSteeringUpdateDrive); 0xFFFA clears its slot. */
 uint32_t LevelBoundsSteering_StateMachineTail(uint32_t ecx, uint32_t ebx, uint32_t esi, uint32_t edi, uint32_t state_entry, uint32_t state_object, uint32_t arg2, uint32_t message, uint32_t message_data, uint32_t arg5)
 {
 	uint32_t data = 0, eax = 0, ebx_2 = 0, ecx_2 = 0, edx = 0, entry = 0, esi_2 = 0, object = 0, object_2 = 0, slot = 0;
@@ -6667,7 +6640,7 @@ uint32_t LevelBoundsSteering_StateMachineTail(uint32_t ecx, uint32_t ebx, uint32
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = ebx_2;
 		entry = MEM32(g_esp);
-		SteeringCommandComputeSpeedByDistance(object, entry);
+		LevelBoundsSteeringActivate(object, entry);
 		g_esp = g_esp + 0x14u;
 		g_esp = g_esp + 4u;
 		MEM32(ebx_2 + 8u) = 0xFFB00u;
@@ -6734,7 +6707,7 @@ uint32_t LevelBoundsSteering_StateMachineTail(uint32_t ecx, uint32_t ebx, uint32
 	MEM32(g_esp) = eax;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = edx;
-	SteeringCommandCopyAndReset(ebx_2, data, object);
+	LevelBoundsSteeringInit(ebx_2, data, object);
 	g_esp = g_esp + 0xCu;
 	g_esp = g_esp + 4u;
 	eax = 1u;
@@ -6763,10 +6736,10 @@ uint32_t LevelBoundsSteering_Register(uint32_t family)
 	return eax;
 }
 
-/* Resolves the object from its handle, clamps its point against LevelBoundsMin_VA with
-   BoxClampPointToInsetBox, and when it leaves the box destroys it and recreates it with GameObjectCreate
-   or sends 0xFFF9 via GameObjectSendMessage. */
-uint32_t SteeringObjectCheckBounds(uint32_t steering_handle, uint32_t entity_handle, uint32_t redirect, uint32_t point, uint32_t input_scale, uint32_t range_scale)
+/* Sends an entity to a point with a LevelBoundsSteering, the point clamped into the level's box less two
+   of its radii: restarts the one it has when the point moved more than a radius, else destroys the old
+   steering and makes one. Hands back its handle. */
+uint32_t LevelBoundsSteeringSet(uint32_t steering_handle, uint32_t entity_handle, uint32_t redirect, uint32_t point, uint32_t input_scale, uint32_t range_scale)
 {
 	uint32_t box = 0, data = 0, data_size = 0, eax = 0, ebx = 0, ecx = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, inset = 0, message_id = 0, point_2 = 0, receiver = 0, result = 0, sender = 0, start_data = 0, start_data_size = 0, type = 0;
 	uint32_t stack = 0, stack_3C = 0, stack_40 = 0, saved_range_scale = 0, saved_input_scale = 0, saved_point = 0, saved_redirect = 0, stack_1FFFFC = 0, saved_steering_handle = 0;
@@ -6878,10 +6851,8 @@ uint32_t SteeringObjectCheckBounds(uint32_t steering_handle, uint32_t entity_han
 	return eax;
 }
 
-/* Stores the mode, the decay weight clamped to 0..1 and the sample count, sets the ring capacity at
-   +0x10 from round(duration*33) clamped to capacity (at least 1), zeroes the counters and the mean
-   vector, and calls crt_calloc for either a float buffer at +0x2C (mode 0) or a 3-float buffer at +0x1C
-   (mode 1). */
+/* Sets up a rolling weighted average of floats (mode 0) or vectors (mode 1): its decay (0 to 1), a ring
+   of duration x 33 samples (1 at least, capacity at most) and the ring's buffer. */
 void WeightedAverageInit(uint32_t average, uint32_t mode, uint32_t decay, uint32_t duration, uint32_t capacity)
 {
 	uint32_t count = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, size = 0;
@@ -6951,7 +6922,7 @@ void WeightedAverageInit(uint32_t average, uint32_t mode, uint32_t decay, uint32
 	WeightedAverage_vector_samples(esi) = eax;
 }
 
-/* Calls crt_free on the sample buffers at +0x2C and +0x1C. */
+/* Frees a rolling average's sample buffer. */
 void WeightedAverageFree(uint32_t edx, uint32_t average)
 {
 	uint32_t eax = 0, esi = 0, ignored = 0, ignored_2 = 0, ptr = 0;
@@ -6978,8 +6949,7 @@ void WeightedAverageFree(uint32_t edx, uint32_t average)
 	edx = g_edx;
 }
 
-/* Stores the sample read from sample at the ring cursor (+0x14), wrapping it at the capacity (+0x10) and
-   raising the count (+0x18), writing one float (mode 0) or three floats (mode 1) into the buffer. */
+/* Adds a sample to a rolling average's ring, over the oldest once the ring holds its length. */
 void WeightedAveragePush(uint32_t average, uint32_t sample)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0;
@@ -7015,8 +6985,8 @@ void WeightedAveragePush(uint32_t average, uint32_t sample)
 	MEM32(WeightedAverage_vector_samples(eax) + WeightedAverage_newest(eax) * 3u * 4u + 8u) = MEM32(ecx + 8u);
 }
 
-/* Walks back from the cursor over min(+0x18,+0x10) samples of the float buffer at +0x2C, accumulating
-   them with the geometric decay at +4, and stores the weighted mean at +0x30. */
+/* Works out a float average's mean: the samples from the newest back, each weighing decay times the one
+   after it, over the sum of the weights. */
 void WeightedAverageComputeFloat(uint32_t average)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
@@ -7102,8 +7072,8 @@ void WeightedAverageComputeFloat(uint32_t average)
 	WeightedAverage_mean(ebp) = (float)x87_round(f0 / t4);
 }
 
-/* Accumulates the 3-float samples at +0x1C backwards from the cursor with the same geometric decay from
-   +4 and stores the normalized mean into the vector at +0x20..+0x28. */
+/* Works out a vector average's mean: the samples from the newest back, each weighing decay times the one
+   after it, over the sum of the weights. */
 void WeightedAverageComputeVector(uint32_t eax)
 {
 	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
@@ -7166,9 +7136,8 @@ void WeightedAverageComputeVector(uint32_t eax)
 	g_esp = g_esp + 0xCu;
 }
 
-/* Dispatches on the mode at +0: for mode 0 it computes the weighted mean with
-   WeightedAverageComputeFloat and writes the float at +0x30 to out, for mode 1 it computes the vector
-   mean with WeightedAverageComputeVector and copies +0x20..+0x28 to out. */
+/* Writes out the weighted mean of a rolling average's samples, a float (mode 0) or a vector (mode 1):
+   the newest weighs 1 and each older one decay times the one after it. */
 void WeightedAverageGet(uint32_t average, uint32_t out)
 {
 	uint32_t eax = 0, esi = 0;
@@ -7213,10 +7182,10 @@ void SteeringDestroy_entry(void)
 	g_esp += 4u;
 }
 
-void SteeringSendControlInput_entry(void)
+void SteeringFinish_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SteeringSendControlInput(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
+	g_eax = SteeringFinish(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -7243,9 +7212,9 @@ void ObjectPointAtOffset_entry(void)
 	g_esp += 4u;
 }
 
-void MoveToPointSteeringClearInput_entry(void)
+void MoveToPointSteeringClearForces_entry(void)
 {
-	MoveToPointSteeringClearInput(g_eax);
+	MoveToPointSteeringClearForces(g_eax);
 	g_esp += 4u;
 }
 
@@ -7266,9 +7235,9 @@ void MoveToPointSteeringReplace_entry(void)
 	g_esp += 4u;
 }
 
-void MoveToPointSteeringGetSpeed_entry(void)
+void MoveToPointSteeringGetArrivalRadius_entry(void)
 {
-	x87_push(MoveToPointSteeringGetSpeed(ARG32(0)));
+	x87_push(MoveToPointSteeringGetArrivalRadius(ARG32(0)));
 	g_esp += 4u;
 }
 
@@ -7351,10 +7320,10 @@ void StrafeAttackSteeringAdvanceStep_entry(void)
 	g_esp += 4u;
 }
 
-void StrafeAttackSteeringUpdateTurnNegative_entry(void)
+void StrafeAttackSteeringUpdateStrafeLeft_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = StrafeAttackSteeringUpdateTurnNegative(g_ebp, ARG32(0), ARG32(1));
+	g_eax = StrafeAttackSteeringUpdateStrafeLeft(g_ebp, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -7373,10 +7342,10 @@ void StrafeAttackSteeringUpdateTurnPositive_entry(void)
 	g_esp += 4u;
 }
 
-void StrafeAttackSteeringUpdateTurnHold_entry(void)
+void StrafeAttackSteeringUpdateHold_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = StrafeAttackSteeringUpdateTurnHold(ARG32(0), ARG32(1));
+	g_eax = StrafeAttackSteeringUpdateHold(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -7423,10 +7392,10 @@ void StrafeAttackSteeringCreateOrUpdate_entry(void)
 	g_esp += 4u;
 }
 
-void StateTransitionSetRandomDelay_entry(void)
+void LookAroundSteeringRandomizePattern_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = StateTransitionSetRandomDelay(g_eax, ARG32(0), ARG32(1));
+	g_eax = LookAroundSteeringRandomizePattern(g_eax, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -7434,10 +7403,10 @@ void StateTransitionSetRandomDelay_entry(void)
 	g_esp += 4u;
 }
 
-void StateTransitionAdvance_entry(void)
+void LookAroundSteeringAdvanceStep_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = StateTransitionAdvance(g_eax, ARG32(0));
+	g_eax = LookAroundSteeringAdvanceStep(g_eax, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -7474,10 +7443,10 @@ void LookAroundSteeringInit_entry(void)
 	g_esp += 4u;
 }
 
-void SteeringBehaviorRaycastPath_entry(void)
+void LookAroundSteeringCheckSides_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SteeringBehaviorRaycastPath(ARG32(0), ARG32(1));
+	g_eax = LookAroundSteeringCheckSides(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -7633,10 +7602,10 @@ void MaintainDistSteeringSet_entry(void)
 	g_esp += 4u;
 }
 
-void MaintainDistSteeringCheckAligned_entry(void)
+void MaintainDistSteeringCheckArrived_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = MaintainDistSteeringCheckAligned(g_edx, ARG32(0), ARG32(1), ARG32(3));
+	g_eax = MaintainDistSteeringCheckArrived(g_edx, ARG32(0), ARG32(1), ARG32(3));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -7694,10 +7663,10 @@ void FollowPathSteeringReplace_entry(void)
 	g_esp += 4u;
 }
 
-void SteeringPathFollowUpdate_entry(void)
+void FollowPathSteeringInit_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	SteeringPathFollowUpdate(g_eax, g_ecx, ARG32(1));
+	FollowPathSteeringInit(g_eax, g_ecx, ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -7949,16 +7918,16 @@ void TurnToHeadingSteering_Register_entry(void)
 	g_esp += 4u;
 }
 
-void SteeringSetTurnDirection_entry(void)
+void TurnToPointSteeringApplyStrafe_entry(void)
 {
-	g_eax = SteeringSetTurnDirection(g_eax, ARG32(0));
+	g_eax = TurnToPointSteeringApplyStrafe(g_eax, ARG32(0));
 	g_esp += 4u;
 }
 
-void SteeringAdvanceTurnState_entry(void)
+void TurnToPointSteeringRollStrafe_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SteeringAdvanceTurnState(g_eax, ARG32(0), ARG32(1), ARG32(2));
+	g_eax = TurnToPointSteeringRollStrafe(g_eax, ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -7966,10 +7935,10 @@ void SteeringAdvanceTurnState_entry(void)
 	g_esp += 4u;
 }
 
-void SteeringEntityTurnTimeoutExpired_entry(void)
+void TurnToPointSteeringCheckArrived_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SteeringEntityTurnTimeoutExpired(g_eax, g_ecx, g_esi, ARG32(0), ARG32(1));
+	g_eax = TurnToPointSteeringCheckArrived(g_eax, g_ecx, g_esi, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -7983,10 +7952,10 @@ void TurnToPointSteeringInit_entry(void)
 	g_esp += 4u;
 }
 
-void TurnToPointSteeringAdvanceTurn_entry(void)
+void TurnToPointSteeringUpdatePullAway_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = TurnToPointSteeringAdvanceTurn(ARG32(0), ARG32(1), ARG32(2));
+	g_eax = TurnToPointSteeringUpdatePullAway(ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -8012,16 +7981,16 @@ void TurnToPointSteering_Register_entry(void)
 	g_esp += 4u;
 }
 
-void SteeringCommandApplyToObject_entry(void)
+void LevelBoundsSteeringApplyStrafe_entry(void)
 {
-	SteeringCommandApplyToObject(ARG32(0));
+	LevelBoundsSteeringApplyStrafe(ARG32(0));
 	g_esp += 4u;
 }
 
-void SteeringCommandUpdateMode_entry(void)
+void LevelBoundsSteeringRollStrafe_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	SteeringCommandUpdateMode(ARG32(0), ARG32(1), ARG32(2));
+	LevelBoundsSteeringRollStrafe(ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -8029,16 +7998,16 @@ void SteeringCommandUpdateMode_entry(void)
 	g_esp += 4u;
 }
 
-void SteeringCommandCopyAndReset_entry(void)
+void LevelBoundsSteeringInit_entry(void)
 {
-	SteeringCommandCopyAndReset(g_ebx, g_esi, g_edi);
+	LevelBoundsSteeringInit(g_ebx, g_esi, g_edi);
 	g_esp += 4u;
 }
 
-void SteeringCommandCheckRange_entry(void)
+void LevelBoundsSteeringCheckArrived_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SteeringCommandCheckRange(g_edx, g_esi, g_edi, ARG32(1));
+	g_eax = LevelBoundsSteeringCheckArrived(g_edx, g_esi, g_edi, ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -8046,10 +8015,10 @@ void SteeringCommandCheckRange_entry(void)
 	g_esp += 4u;
 }
 
-void SteeringCommandTurnTowardTargetInRange_entry(void)
+void LevelBoundsSteeringUpdateTurn_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SteeringCommandTurnTowardTargetInRange(g_ebx, ARG32(0), ARG32(1));
+	g_eax = LevelBoundsSteeringUpdateTurn(g_ebx, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -8057,10 +8026,10 @@ void SteeringCommandTurnTowardTargetInRange_entry(void)
 	g_esp += 4u;
 }
 
-void SteeringCommandTurnTowardTarget_entry(void)
+void LevelBoundsSteeringUpdateTurnInPlace_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SteeringCommandTurnTowardTarget(ARG32(0), ARG32(1));
+	g_eax = LevelBoundsSteeringUpdateTurnInPlace(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -8068,10 +8037,10 @@ void SteeringCommandTurnTowardTarget_entry(void)
 	g_esp += 4u;
 }
 
-void SteeringCommandUpdateFollowTarget_entry(void)
+void LevelBoundsSteeringUpdateDrive_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SteeringCommandUpdateFollowTarget(ARG32(0), ARG32(1), ARG32(2));
+	g_eax = LevelBoundsSteeringUpdateDrive(ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -8079,9 +8048,9 @@ void SteeringCommandUpdateFollowTarget_entry(void)
 	g_esp += 4u;
 }
 
-void SteeringCommandComputeSpeedByDistance_entry(void)
+void LevelBoundsSteeringActivate_entry(void)
 {
-	SteeringCommandComputeSpeedByDistance(g_edi, ARG32(0));
+	LevelBoundsSteeringActivate(g_edi, ARG32(0));
 	g_esp += 4u;
 }
 
@@ -8103,10 +8072,10 @@ void LevelBoundsSteering_Register_entry(void)
 	g_esp += 4u;
 }
 
-void SteeringObjectCheckBounds_entry(void)
+void LevelBoundsSteeringSet_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SteeringObjectCheckBounds(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5));
+	g_eax = LevelBoundsSteeringSet(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

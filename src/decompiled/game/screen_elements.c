@@ -6769,7 +6769,7 @@ void MissileLockElementStateTrackTarget(uint32_t element_object)
 	vector = g_esp + 0x18u;
 	object_handle = eax;
 	MissileLockElement_target(element_object) = eax;
-	GameObjectGetVector(object_handle, vector);
+	ObjectHandleGetPosition(object_handle, vector);
 	screen_y = g_esp + 4u;
 	screen_x = g_esp;
 	world_point = g_esp + 0x18u;
@@ -13884,7 +13884,7 @@ void RadarElementDrawModels(uint32_t eax, uint32_t proximity)
 }
 
 /* Clears the depth buffer with vcScreenClearDepth and renders the radar element through
-   GameObjectDrawMarkers, RadarElementBuildTargetTransform, RadarElementDrawTarget and
+   RadarElementDrawBlips, RadarElementBuildTargetTransform, RadarElementDrawTarget and
    RadarElementDrawContacts, choosing ModelDrawWithStateOverride or RadarElementDrawModels from a float. */
 void RadarElementDraw(uint32_t eax, uint32_t ebp, uint32_t esi)
 {
@@ -13932,7 +13932,7 @@ void RadarElementDraw(uint32_t eax, uint32_t ebp, uint32_t esi)
 		MEM32(g_esp) = 0u;
 		MEM32(g_esp + 4u) = 0u;
 		MEM32(g_esp + 8u) = 0u;
-		GameObjectDrawMarkers(element_handle, above, proximity_2);
+		RadarElementDrawBlips(element_handle, above, proximity_2);
 		proximity_3 = edi;
 		element_handle = esi;
 		RadarElementBuildTargetTransform(ebp, element_handle, proximity_3, &ebx, &esi, &edi);
@@ -13947,7 +13947,7 @@ void RadarElementDraw(uint32_t eax, uint32_t ebp, uint32_t esi)
 			proximity_2 = edi;
 			above = 1u;
 			element_handle = esi;
-			GameObjectDrawMarkers(element_handle, above, proximity_2);
+			RadarElementDrawBlips(element_handle, above, proximity_2);
 			proximity_3 = edi;
 			element_handle = esi;
 			RadarElementDrawContacts(element_handle, proximity_3);
@@ -13975,7 +13975,7 @@ void RadarElementDraw(uint32_t eax, uint32_t ebp, uint32_t esi)
 		proximity_2 = edi;
 		above = 1u;
 		element_handle = esi;
-		GameObjectDrawMarkers(element_handle, above, proximity_2);
+		RadarElementDrawBlips(element_handle, above, proximity_2);
 		proximity_3 = edi;
 		element_handle = esi;
 		RadarElementDrawContacts(element_handle, proximity_3);
