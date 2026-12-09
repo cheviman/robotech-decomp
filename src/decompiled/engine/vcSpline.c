@@ -162,7 +162,7 @@ uint32_t SplineGetDirection(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t h
 /* The vcSpline class destroy: frees the spline node array (+0x28) and the spline. */
 uint32_t vcSpline_Destroy(uint32_t edx, uint32_t object)
 {
-	uint32_t eax = 0, ignored = 0, ignored_2 = 0, nodes = 0, ptr = 0, vc_spline = 0;
+	uint32_t eax = 0, ignored = 0, ignored_2 = 0, nodes = 0, vc_spline = 0, vc_spline_2 = 0;
 
 	vc_spline = object;
 	nodes = vcSpline_nodes(vc_spline);
@@ -171,9 +171,9 @@ uint32_t vcSpline_Destroy(uint32_t edx, uint32_t object)
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;
-	ptr = vc_spline;
+	vc_spline_2 = vc_spline;
 	g_edx = edx;
-	x86_call(crt_free, 0x0012F394u, 1, ptr);
+	x86_call(crt_free, 0x0012F394u, 1, vc_spline_2);
 	eax = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;
@@ -256,10 +256,10 @@ uint32_t vcSpline_Create(uint32_t edx)
 uint32_t vcSpline_Copy(uint32_t handle, uint32_t source)
 {
 	uint8_t eax_2 = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, nodes = 0, size = 0, vc_spline = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, handle_2 = 0, nodes = 0, size = 0, vc_spline = 0;
 
-	eax = handle;
-	if (eax == vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 == vcObjectCacheHandle)
 	{
 		ebx = vcObjectCacheData;
 		vc_spline = source;
@@ -284,7 +284,7 @@ uint32_t vcSpline_Copy(uint32_t handle, uint32_t source)
 		eax = ebx;
 		return eax;
 	}
-	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 	{
 		ebx = 0u;
 		vc_spline = source;
@@ -309,8 +309,8 @@ uint32_t vcSpline_Copy(uint32_t handle, uint32_t source)
 		eax = ebx;
 		return eax;
 	}
-	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+	vcObjectCacheHandle = handle_2;
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
 	ebx = eax;
 	vc_spline = source;
@@ -340,29 +340,29 @@ uint32_t vcSpline_Copy(uint32_t handle, uint32_t source)
    has nodes, makes their array and reads them (SplineLoadNodes). Hands back 1. */
 uint32_t vcSpline_Load(uint32_t file, uint32_t object)
 {
-	uint32_t box = 0, eax = 0, ecx = 0, edi = 0, edx = 0, file_2 = 0, ignored = 0, node_count = 0, size = 0, to = 0, vc_spline = 0;
+	uint32_t box = 0, eax = 0, ecx = 0, edx = 0, file_2 = 0, file_3 = 0, ignored = 0, node_count = 0, size = 0, to = 0, vc_spline = 0, vc_spline_2 = 0;
 
 	vc_spline = object;
-	edi = file;
-	to = vc_spline;
-	file_2 = edi;
-	x86_call(vcFileReadU32_entry, 0x0012F4F1u, 2, file_2, to);
+	file_2 = file;
+	vc_spline_2 = vc_spline;
+	file_3 = file_2;
+	x86_call(vcFileReadU32_entry, 0x0012F4F1u, 2, file_3, vc_spline_2);
 	ignored = g_edx;
 	to = vc_spline + 4u;
-	file_2 = edi;
-	x86_call(vcFileReadU32_entry, 0x0012F4FBu, 2, file_2, to);
+	file_3 = file_2;
+	x86_call(vcFileReadU32_entry, 0x0012F4FBu, 2, file_3, to);
 	ignored = g_edx;
 	to = vc_spline + 8u;
-	file_2 = edi;
-	x86_call(vcFileReadU32_entry, 0x0012F505u, 2, file_2, to);
+	file_3 = file_2;
+	x86_call(vcFileReadU32_entry, 0x0012F505u, 2, file_3, to);
 	ignored = g_edx;
 	to = vc_spline + 0xCu;
-	file_2 = edi;
-	x86_call(vcFileReadU32_entry, 0x0012F50Fu, 2, file_2, to);
+	file_3 = file_2;
+	x86_call(vcFileReadU32_entry, 0x0012F50Fu, 2, file_3, to);
 	ignored = g_edx;
 	box = vc_spline + 0x10u;
-	file_2 = edi;
-	edx = FileReadBox(file_2, box);
+	file_3 = file_2;
+	edx = FileReadBox(file_3, box);
 	node_count = vcSpline_node_count(vc_spline);
 	if ((int32_t)node_count > 0)
 	{
@@ -374,7 +374,7 @@ uint32_t vcSpline_Load(uint32_t file, uint32_t object)
 		ecx = eax;
 		node_count = vcSpline_node_count(vc_spline);
 		vcSpline_nodes(vc_spline) = ecx;
-		SplineLoadNodes(node_count, ecx, edi);
+		SplineLoadNodes(node_count, ecx, file_2);
 	}
 	eax = 1u;
 	return eax;
@@ -384,17 +384,17 @@ uint32_t vcSpline_Load(uint32_t file, uint32_t object)
    nodes, stride 0x2C, offsets 0/0xC/0x18) to it with BoxAddVertices. */
 void SplineComputeBounds(uint32_t handle)
 {
-	uint32_t box = 0, count = 0, eax = 0, edi = 0, esi = 0, stride = 0, vertices = 0;
+	uint32_t box = 0, count = 0, eax = 0, edi = 0, esi = 0, handle_2 = 0, stride = 0, vertices = 0;
 
-	eax = handle;
-	if (eax != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			edi = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			edi = eax;
 		}

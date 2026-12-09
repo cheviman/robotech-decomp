@@ -28,7 +28,7 @@ uint32_t vcPak_Create(uint32_t edx)
 /* The destroy callback of vcPak: lets go of every object it holds and frees their list and the record. */
 uint32_t vcPak_Destroy(uint32_t pak)
 {
-	uint32_t eax = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ptr = 0, vc_pak = 0;
+	uint32_t eax = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ptr = 0, vc_pak = 0, vc_pak_2 = 0;
 
 	vc_pak = pak;
 	esi = 0u;
@@ -51,9 +51,9 @@ uint32_t vcPak_Destroy(uint32_t pak)
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;
-	ptr = vc_pak;
+	vc_pak_2 = vc_pak;
 	g_edx = edx;
-	x86_call(crt_free, 0x00112B75u, 1, ptr);
+	x86_call(crt_free, 0x00112B75u, 1, vc_pak_2);
 	eax = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;
@@ -64,22 +64,22 @@ uint32_t vcPak_Destroy(uint32_t pak)
    the changed bits it was given with theirs. */
 uint32_t vcPak_Collect(uint32_t pak, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, esi = 0, handle = 0, list_2 = 0, vc_pak = 0;
+	uint32_t changed_2 = 0, eax = 0, ebx = 0, esi = 0, handle = 0, vc_collect_list = 0, vc_collect_list_2 = 0, vc_pak = 0;
 
 	vc_pak = pak;
 	esi = 0u;
 	if (vcPak_object_count(vc_pak) <= 0)
 	{
-		eax = changed;
-		return eax;
+		changed_2 = changed;
+		return changed_2;
 	}
 	ebx = changed;
-	ebp = list;
+	vc_collect_list = list;
 	do
 	{
-		list_2 = ebp;
+		vc_collect_list_2 = vc_collect_list;
 		handle = MEM32(vcPak_objects(vc_pak) + esi * 4u);
-		eax = x86_call(vcObjectCollectChanged_entry, 0x00112BA5u, 2, handle, list_2);
+		eax = x86_call(vcObjectCollectChanged_entry, 0x00112BA5u, 2, handle, vc_collect_list_2);
 		ebx |= eax;
 		esi++;
 	} while ((int32_t)esi < vcPak_object_count(vc_pak));
@@ -91,22 +91,22 @@ uint32_t vcPak_Collect(uint32_t pak, uint32_t changed, uint32_t list)
    size of each of them too. */
 uint32_t vcPak_GetSize(uint32_t pak, uint32_t what)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, esi = 0, handle = 0, object_count = 0, vc_pak = 0, what_2 = 0;
+	uint32_t eax = 0, ebx = 0, esi = 0, handle = 0, object_count = 0, vc_pak = 0, what_2 = 0, what_3 = 0;
 
-	ebp = what;
+	what_2 = what;
 	vc_pak = pak;
 	object_count = vcPak_object_count(vc_pak);
 	ebx = object_count * 4u + 0xCu;
-	if (ebp != 0u)
+	if (what_2 != 0u)
 	{
 		esi = 0u;
 		if ((int32_t)object_count > 0)
 		{
 			do
 			{
-				what_2 = ebp;
+				what_3 = what_2;
 				handle = MEM32(vcPak_objects(vc_pak) + esi * 4u);
-				eax = x86_call(vcObjectGetSize_entry, 0x00112BEDu, 2, handle, what_2);
+				eax = x86_call(vcObjectGetSize_entry, 0x00112BEDu, 2, handle, what_3);
 				ebx += eax;
 				esi++;
 			} while ((int32_t)esi < vcPak_object_count(vc_pak));
@@ -121,15 +121,15 @@ uint32_t vcPak_GetSize(uint32_t pak, uint32_t what)
    are (the loading screen's progress). Hands back 1. */
 uint32_t vcPak_Load(uint32_t file, uint32_t pak)
 {
-	uint32_t arg0 = 0, count = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, file_2 = 0, ignored = 0, object_count = 0, object_count_2 = 0, size = 0, to = 0, vc_pak = 0;
+	uint32_t arg0 = 0, count = 0, eax = 0, ebx = 0, edi = 0, edx = 0, file_2 = 0, file_3 = 0, ignored = 0, object_count = 0, object_count_2 = 0, size = 0, vc_pak = 0, vc_pak_2 = 0;
 	uint32_t t1 = 0;
 
-	ebp = file;
+	file_2 = file;
 	vc_pak = pak;
-	to = vc_pak;
-	file_2 = ebp;
+	vc_pak_2 = vc_pak;
+	file_3 = file_2;
 	ebx = 8u;
-	x86_call(vcFileReadU32_entry, 0x00112C18u, 2, file_2, to);
+	x86_call(vcFileReadU32_entry, 0x00112C18u, 2, file_3, vc_pak_2);
 	edx = g_edx;
 	object_count_2 = vcPak_object_count(vc_pak);
 	size = 4u;
@@ -149,8 +149,8 @@ uint32_t vcPak_Load(uint32_t file, uint32_t pak)
 	}
 	do
 	{
-		file_2 = ebp;
-		eax = x86_call(vcObjectLoad_entry, 0x00112C39u, 1, file_2);
+		file_3 = file_2;
+		eax = x86_call(vcObjectLoad_entry, 0x00112C39u, 1, file_3);
 		t1 = ebx;
 		ebx = t1 - 1u;
 		MEM32(vcPak_objects(vc_pak) + edi * 4u) = eax;
@@ -175,16 +175,16 @@ uint32_t vcPak_Load(uint32_t file, uint32_t pak)
    (vcObjectReload), calling the progress hook after every eighth as vcPak_Load does. Hands back 1. */
 uint32_t vcPak_Reload(uint32_t file, uint32_t pak)
 {
-	uint32_t arg0 = 0, bytes = 0, eax = 0, ebp = 0, ebx = 0, esi = 0, file_2 = 0, handle = 0, object_count = 0, vc_pak = 0;
+	uint32_t arg0 = 0, bytes = 0, eax = 0, ebx = 0, esi = 0, file_2 = 0, file_3 = 0, handle = 0, object_count = 0, vc_pak = 0;
 	uint32_t saved_pak = 0;
 	uint32_t t1 = 0;
 
 	saved_pak = pak;
-	ebp = file;
+	file_2 = file;
 	bytes = 4u;
-	file_2 = ebp;
+	file_3 = file_2;
 	ebx = 8u;
-	x86_call(vcFileSkip_entry, 0x00112C85u, 2, file_2, bytes);
+	x86_call(vcFileSkip_entry, 0x00112C85u, 2, file_3, bytes);
 	vc_pak = saved_pak;
 	esi = 0u;
 	if (vcPak_object_count(vc_pak) <= 0)
@@ -195,8 +195,8 @@ uint32_t vcPak_Reload(uint32_t file, uint32_t pak)
 	do
 	{
 		handle = MEM32(vcPak_objects(vc_pak) + esi * 4u);
-		file_2 = ebp;
-		x86_call(vcObjectReload_entry, 0x00112CA1u, 2, file_2, handle);
+		file_3 = file_2;
+		x86_call(vcObjectReload_entry, 0x00112CA1u, 2, file_3, handle);
 		t1 = ebx;
 		ebx = t1 - 1u;
 		if (t1 == 1u)
@@ -220,11 +220,11 @@ uint32_t vcPak_Reload(uint32_t file, uint32_t pak)
    number and the count: the chapter loading screen's LoadingProgressUpdate. */
 uint32_t vcPakSetProgressCallback(uint32_t callback)
 {
-	uint32_t eax = 0;
+	uint32_t callback_2 = 0;
 
-	eax = callback;
-	vcPakProgressCallback = eax;
-	return eax;
+	callback_2 = callback;
+	vcPakProgressCallback = callback_2;
+	return callback_2;
 }
 
 void vcPak_Create_entry(void)

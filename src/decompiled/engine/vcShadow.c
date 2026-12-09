@@ -40,7 +40,7 @@ uint32_t vcShadow_Create(uint32_t edx, uint32_t handle)
    out of the scene (vcSceneObjectRemove) and frees it. */
 uint32_t vcShadow_Destroy(uint32_t edx, uint32_t handle, uint32_t object)
 {
-	uint32_t eax = 0, ignored = 0, ignored_2 = 0, ptr = 0, terrain = 0, vc_shadow = 0;
+	uint32_t eax = 0, ignored = 0, ignored_2 = 0, terrain = 0, vc_shadow = 0, vc_shadow_2 = 0, vc_shadow_3 = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
@@ -51,14 +51,14 @@ uint32_t vcShadow_Destroy(uint32_t edx, uint32_t handle, uint32_t object)
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;
-	object = vc_shadow;
+	vc_shadow_3 = vc_shadow;
 	handle = saved_handle;
 	g_edx = edx;
-	x86_call(vcSceneObjectRemove_entry, 0x0012F6ECu, 2, handle, object);
+	x86_call(vcSceneObjectRemove_entry, 0x0012F6ECu, 2, handle, vc_shadow_3);
 	edx = g_edx;
-	ptr = vc_shadow;
+	vc_shadow_2 = vc_shadow;
 	g_edx = edx;
-	x86_call(crt_free, 0x0012F6F2u, 1, ptr);
+	x86_call(crt_free, 0x0012F6F2u, 1, vc_shadow_2);
 	eax = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;
@@ -81,23 +81,23 @@ uint32_t vcShadow_GetSize(void)
 uint32_t vcShadowQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 {
 	uint32_t zero = 0;
-	uint32_t arg0 = 0, box = 0, box_2 = 0, corner_a = 0, corner_b = 0, direction = 0, draw_record = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, list_index = 0, new_planes = 0, planes = 0, planes_2 = 0, position = 0, rotation = 0;
+	uint32_t arg0 = 0, box = 0, box_2 = 0, corner_a = 0, corner_b = 0, direction = 0, draw_record = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, list_index = 0, new_planes = 0, planes = 0, planes_2 = 0, position = 0, rotation = 0;
 	uint32_t stack_A4 = 0, stack_A8 = 0, stack_AC = 0, saved_visible = 0, saved_view = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0xA0u;
 	saved_view = view;
 	saved_visible = visible;
-	ebp = handle;
-	if (ebp != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (ebp == 0u || (ebp & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			esi = 0u;
 		else
 		{
-			ecx = vcClassByType(ebp >> 16);
-			vcObjectCacheHandle = ebp;
-			esi = MEM32((ebp & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			ecx = vcClassByType(handle_2 >> 16);
+			vcObjectCacheHandle = handle_2;
+			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
 			vcObjectCacheData = esi;
 		}
 	}
@@ -168,7 +168,7 @@ uint32_t vcShadowQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 	arg0 = ebx;
 	draw_record = ArrayAppendSlot(edx, arg0, list_index);
 	DrawRecord_draw(draw_record) = 0x13E6E0u;
-	DrawRecord_object(draw_record) = ebp;
+	DrawRecord_object(draw_record) = handle_2;
 	MEM32(draw_record + 0x48u) = 0u;
 	stack_A8 = g_esp + 0x10u;
 	ebx = stack_A4;
@@ -208,22 +208,22 @@ uint32_t vcShadowQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
    maximum). */
 uint32_t ShadowBoundsUpdate(uint32_t ebp, uint32_t handle, uint32_t rotation, uint32_t position)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, ignored = 0, normal = 0, point = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, handle_2 = 0, ignored = 0, normal = 0, point = 0;
 	uint32_t saved_rotation = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0;
 
 	g_esp = g_esp - 0xCu;
 	saved_rotation = rotation;
-	eax = handle;
+	handle_2 = handle;
 	edi = 0u;
-	if (eax != vcObjectCacheHandle)
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == edi || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == edi || (handle_2 & ~0xFFFFFFu) != 0u)
 			esi = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			esi = eax;
 		}
@@ -319,20 +319,20 @@ void vcShadow_Register(uint32_t edx)
    its box (+0x60 to +0x74) to the radius and puts it in the scene (SceneObjectInsertBoundsAndHitBounds). */
 void ShadowBoundsInitialize(uint32_t handle, uint32_t ground, uint32_t radius, uint32_t max_height)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, position = 0, rotation = 0;
+	uint32_t eax = 0, ecx = 0, esi = 0, ground_2 = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, position = 0, rotation = 0;
 	uint32_t saved_max_height = 0;
 	double f0 = 0;
 
 	saved_max_height = max_height;
-	eax = handle;
-	if (eax != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			esi = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			esi = eax;
 		}
@@ -340,18 +340,18 @@ void ShadowBoundsInitialize(uint32_t handle, uint32_t ground, uint32_t radius, u
 	else
 		esi = vcObjectCacheData;
 	eax = MEM32(esi + 0xD8u);
-	edi = ground;
+	ground_2 = ground;
 	MEM32(esi + 0xBCu) = radius;
 	if (eax != 0u)
 	{
-		handle = edi;
+		handle = ground_2;
 		x86_call(vcObjectRelease_entry, 0x0012FBB9u, 1, handle);
 		ignored = g_eax;
 		ignored_2 = g_ecx;
 		ignored_3 = g_edx;
 	}
-	handle = edi;
-	MEM32(esi + 0xD8u) = edi;
+	handle = ground_2;
+	MEM32(esi + 0xD8u) = ground_2;
 	x86_call(vcObjectAddRef_entry, 0x0012FBC8u, 1, handle);
 	ignored = g_eax;
 	ignored_2 = g_ecx;
@@ -377,7 +377,7 @@ void ShadowBoundsInitialize(uint32_t handle, uint32_t ground, uint32_t radius, u
    object. The models' Create functions (VF1SXFighterCreateModel, the turrets') call it. */
 uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, uint32_t radius, uint32_t height_limit, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
-	uint32_t a = 0, b = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, esi = 0, ground = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, max_height = 0, out = 0, parent = 0, position = 0, slot = 0, type = 0, vector = 0;
+	uint32_t a = 0, b = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, esi = 0, ground = 0, ground_object_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, max_height = 0, out = 0, parent = 0, position = 0, slot = 0, type = 0, vector = 0;
 	uint32_t stack_F8 = 0, saved_arg6 = 0, saved_arg5 = 0, saved_arg4 = 0, saved_height_limit = 0, saved_radius = 0, saved_scene_object = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0;
 
@@ -388,8 +388,8 @@ uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, ui
 	saved_arg4 = arg4;
 	saved_arg5 = arg5;
 	saved_arg6 = arg6;
-	esi = ground_object;
-	if (esi == 0u)
+	ground_object_2 = ground_object;
+	if (ground_object_2 == 0u)
 	{
 		eax = 0u;
 		g_esp = g_esp + 0xB8u;
@@ -416,7 +416,7 @@ uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, ui
 		ebx = vcObjectCacheData;
 	max_height = saved_height_limit;
 	radius = saved_radius;
-	ground = esi;
+	ground = ground_object_2;
 	handle = ebp;
 	ShadowBoundsInitialize(handle, ground, radius, max_height);
 	position = saved_arg4;

@@ -28,7 +28,7 @@ uint32_t vcMotionFiles_Create(uint32_t edx)
 /* The destroy callback of vcMotionFiles: frees its two tables (+0x1C and +0x18) and the record. */
 uint32_t vcMotionFiles_Destroy(uint32_t edx, uint32_t motion_files)
 {
-	uint32_t eax = 0, ignored = 0, ignored_2 = 0, motion_index = 0, ptr = 0, quads = 0, vc_motion_files = 0;
+	uint32_t eax = 0, ignored = 0, ignored_2 = 0, motion_index = 0, quads = 0, vc_motion_files = 0, vc_motion_files_2 = 0;
 
 	vc_motion_files = motion_files;
 	quads = vcMotionFiles_quads(vc_motion_files);
@@ -43,9 +43,9 @@ uint32_t vcMotionFiles_Destroy(uint32_t edx, uint32_t motion_files)
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;
-	ptr = vc_motion_files;
+	vc_motion_files_2 = vc_motion_files;
 	g_edx = edx;
-	x86_call(crt_free, 0x0011CC0Du, 1, ptr);
+	x86_call(crt_free, 0x0011CC0Du, 1, vc_motion_files_2);
 	eax = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;
@@ -196,24 +196,24 @@ void MotionFilesReadQuads(uint32_t eax, uint32_t ecx, uint32_t ebx, uint32_t edi
    the source data into the frame buffer when one is given. */
 uint32_t MotionFileSetupData(uint32_t ecx, uint32_t edx, uint32_t handle, uint32_t index_count, uint32_t stride, uint32_t file_count, uint32_t source)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx_2 = 0, esi = 0, size = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx_2 = 0, esi = 0, handle_2 = 0, size = 0;
 	uint32_t saved_source = 0, saved_file_count = 0, saved_stride = 0, saved_index_count = 0;
 
 	saved_index_count = index_count;
 	saved_stride = stride;
 	saved_file_count = file_count;
 	saved_source = source;
-	eax = handle;
-	if (eax != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			ebp = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			edx = vcClassByType(eax >> 16);
+			vcObjectCacheHandle = handle_2;
+			edx = vcClassByType(handle_2 >> 16);
 			ecx = MEM32(edx + 0x6Cu);
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + ecx);
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + ecx);
 			vcObjectCacheData = eax;
 			ebp = eax;
 		}
@@ -261,10 +261,10 @@ uint32_t MotionFileSetupData(uint32_t ecx, uint32_t edx, uint32_t handle, uint32
    MEM32(data)*1000/FLOAT_AT(data+8). */
 uint32_t ObjectCacheGetDurationMs(uint32_t handle)
 {
-	uint32_t eax = 0;
+	uint32_t eax = 0, handle_2 = 0;
 
-	eax = handle;
-	if (eax == vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 == vcObjectCacheHandle)
 	{
 		eax = vcObjectCacheData;
 		if (eax == 0u)
@@ -275,13 +275,13 @@ uint32_t ObjectCacheGetDurationMs(uint32_t handle)
 		eax = x87_ftol(x87_round(x87_round((double)(int32_t)MEM32(eax) * 1e+03) / FLOAT_AT(eax + 8u)));
 		return eax;
 	}
-	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 	{
 		eax = 0u;
 		return eax;
 	}
-	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+	vcObjectCacheHandle = handle_2;
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
 	if (eax == 0u)
 	{
@@ -297,10 +297,10 @@ uint32_t ObjectCacheGetDurationMs(uint32_t handle)
    ObjectGetAttachPointBox treats the cached value as the object.) */
 uint32_t ObjectCacheGetObject(uint32_t handle)
 {
-	uint32_t eax = 0;
+	uint32_t eax = 0, handle_2 = 0;
 
-	eax = handle;
-	if (eax == vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 == vcObjectCacheHandle)
 	{
 		eax = vcObjectCacheData;
 		if (eax == 0u)
@@ -311,13 +311,13 @@ uint32_t ObjectCacheGetObject(uint32_t handle)
 		eax = MEM32(eax);
 		return eax;
 	}
-	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 	{
 		eax = 0u;
 		return eax;
 	}
-	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+	vcObjectCacheHandle = handle_2;
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
 	if (eax == 0u)
 	{
@@ -333,26 +333,26 @@ uint32_t ObjectCacheGetObject(uint32_t handle)
    buffer. */
 void MotionFileBuildBoneMatrices(uint32_t handle, uint32_t model_handle, uint32_t matrices, uint32_t motion_number)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, left = 0, result = 0, right = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle_2 = 0, left = 0, model_handle_2 = 0, result = 0, right = 0;
 	uint32_t stack = 0, stack_88 = 0, stack_8C = 0, stack_90 = 0, saved_matrices = 0;
 
 	g_esp = g_esp - 0x80u;
 	saved_matrices = matrices;
-	eax = handle;
+	handle_2 = handle;
 	edx = vcObjectCacheHandle;
-	if (eax != edx)
+	if (handle_2 != edx)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		{
 			eax = vcObjectCacheData;
 			ebp = 0u;
 		}
 		else
 		{
-			edx = eax;
-			ecx = vcClassByType(eax >> 16);
+			edx = handle_2;
+			ecx = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = edx;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
 			vcObjectCacheData = eax;
 			ebp = eax;
 		}
@@ -362,15 +362,15 @@ void MotionFileBuildBoneMatrices(uint32_t handle, uint32_t model_handle, uint32_
 		eax = vcObjectCacheData;
 		ebp = eax;
 	}
-	ecx = model_handle;
-	if (ecx != edx)
+	model_handle_2 = model_handle;
+	if (model_handle_2 != edx)
 	{
-		if (ecx == 0u || (ecx & ~0xFFFFFFu) != 0u)
+		if (model_handle_2 == 0u || (model_handle_2 & ~0xFFFFFFu) != 0u)
 			eax = 0u;
 		else
 		{
-			vcObjectCacheHandle = ecx;
-			eax = MEM32((ecx & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
+			vcObjectCacheHandle = model_handle_2;
+			eax = MEM32((model_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(model_handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 		}
 	}
@@ -473,7 +473,7 @@ void MotionFileBuildBoneMatrices(uint32_t handle, uint32_t model_handle, uint32_
    7, vcMotionFilesReadIndexTable before) and the quads (MotionFilesReadQuads). Hands back 1. */
 uint32_t vcMotionFiles_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t motion_files)
 {
-	uint32_t count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, file_2 = 0, file_count = 0, ignored = 0, ignored_2 = 0, index_count = 0, motion_index = 0, quad_count = 0, quads = 0, source = 0, stride = 0, to = 0, vc_motion_files = 0;
+	uint32_t count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, file_2 = 0, file_3 = 0, file_4 = 0, file_count = 0, ignored = 0, ignored_2 = 0, index_count = 0, motion_index = 0, quad_count = 0, quads = 0, source = 0, stride = 0, to = 0, vc_motion_files = 0, vc_motion_files_2 = 0;
 	uint32_t saved_version = 0, saved_handle = 0;
 
 	saved_handle = handle;
@@ -484,32 +484,32 @@ uint32_t vcMotionFiles_Load(uint32_t handle, uint32_t file, uint32_t version, ui
 		return eax;
 	}
 	vc_motion_files = motion_files;
-	edi = file;
-	to = vc_motion_files;
-	file_2 = edi;
-	x86_call(vcFileReadU32_entry, 0x0011D11Du, 2, file_2, to);
+	file_2 = file;
+	vc_motion_files_2 = vc_motion_files;
+	file_3 = file_2;
+	x86_call(vcFileReadU32_entry, 0x0011D11Du, 2, file_3, vc_motion_files_2);
 	ignored = g_edx;
 	ebx = vc_motion_files + 0xCu;
 	to = ebx;
-	file_2 = edi;
-	x86_call(vcFileReadU32_entry, 0x0011D127u, 2, file_2, to);
+	file_3 = file_2;
+	x86_call(vcFileReadU32_entry, 0x0011D127u, 2, file_3, to);
 	ignored = g_edx;
 	to = vc_motion_files + 8u;
-	file_2 = edi;
-	x86_call(vcFileReadU32_entry, 0x0011D131u, 2, file_2, to);
+	file_3 = file_2;
+	x86_call(vcFileReadU32_entry, 0x0011D131u, 2, file_3, to);
 	ignored = g_edx;
 	to = vc_motion_files + 4u;
-	file_2 = edi;
-	x86_call(vcFileReadU32_entry, 0x0011D13Bu, 2, file_2, to);
+	file_3 = file_2;
+	x86_call(vcFileReadU32_entry, 0x0011D13Bu, 2, file_3, to);
 	ignored = g_edx;
 	ebp = vc_motion_files + 0x14u;
 	to = ebp;
-	file_2 = edi;
-	x86_call(vcFileReadU32_entry, 0x0011D145u, 2, file_2, to);
+	file_3 = file_2;
+	x86_call(vcFileReadU32_entry, 0x0011D145u, 2, file_3, to);
 	ignored = g_edx;
 	to = vc_motion_files + 0x10u;
-	file_2 = edi;
-	x86_call(vcFileReadU32_entry, 0x0011D14Fu, 2, file_2, to);
+	file_3 = file_2;
+	x86_call(vcFileReadU32_entry, 0x0011D14Fu, 2, file_3, to);
 	ignored = g_edx;
 	ecx = MEM32(ebx);
 	source = 0u;
@@ -524,20 +524,20 @@ uint32_t vcMotionFiles_Load(uint32_t handle, uint32_t file, uint32_t version, ui
 	{
 		count = MEM32(ebx);
 		motion_index = vcMotionFiles_motion_index(vc_motion_files);
-		file_2 = edi;
-		x86_call(vcFileReadU32s_entry, 0x0011D187u, 3, file_2, motion_index, count);
+		file_3 = file_2;
+		x86_call(vcFileReadU32s_entry, 0x0011D187u, 3, file_3, motion_index, count);
 		ignored_2 = g_eax;
 		ignored = g_edx;
 	}
 	else
 	{
-		ebx = edi;
-		vcMotionFilesReadIndexTable(ecx, ebx, vc_motion_files);
+		file_4 = file_2;
+		vcMotionFilesReadIndexTable(ecx, file_4, vc_motion_files);
 	}
 	quad_count = vcMotionFiles_quad_count(vc_motion_files);
 	quads = vcMotionFiles_quads(vc_motion_files);
 	ebx = ebp;
-	MotionFilesReadQuads(quad_count, quads, ebx, edi);
+	MotionFilesReadQuads(quad_count, quads, ebx, file_2);
 	eax = 1u;
 	return eax;
 }

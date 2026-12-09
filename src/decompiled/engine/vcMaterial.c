@@ -33,11 +33,11 @@ uint32_t vcMaterial_Create(uint32_t edx)
 /* The vcMaterial class destroy: lets go of its four textures (+0x50) and frees it. */
 uint32_t vcMaterial_Destroy(uint32_t edx, uint32_t object)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ptr = 0;
+	uint32_t eax = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, object_2 = 0, ptr = 0;
 	uint32_t t1 = 0;
 
-	ebx = object;
-	esi = ebx + 0x50u;
+	object_2 = object;
+	esi = object_2 + 0x50u;
 	edi = 4u;
 	do
 	{
@@ -51,7 +51,7 @@ uint32_t vcMaterial_Destroy(uint32_t edx, uint32_t object)
 		t1 = edi;
 		edi = t1 - 1u;
 	} while (t1 != 1u);
-	ptr = ebx;
+	ptr = object_2;
 	g_edx = edx;
 	x86_call(crt_free, 0x001400B7u, 1, ptr);
 	eax = g_eax;
@@ -63,18 +63,18 @@ uint32_t vcMaterial_Destroy(uint32_t edx, uint32_t object)
 /* The vcMaterial class collect: collects its four textures and hands back the changed bits with theirs. */
 uint32_t vcMaterial_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, list_2 = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, handle = 0, list_2 = 0, list_3 = 0;
 	uint32_t t1 = 0;
 
 	ebx = changed;
-	ebp = list;
+	list_2 = list;
 	esi = object + 0x50u;
 	edi = 4u;
 	do
 	{
-		list_2 = ebp;
+		list_3 = list_2;
 		handle = MEM32(esi);
-		eax = x86_call(vcObjectCollectChanged_entry, 0x001400E1u, 2, handle, list_2);
+		eax = x86_call(vcObjectCollectChanged_entry, 0x001400E1u, 2, handle, list_3);
 		ebx |= eax;
 		esi += 4u;
 		t1 = edi;
@@ -87,12 +87,12 @@ uint32_t vcMaterial_Collect(uint32_t object, uint32_t changed, uint32_t list)
 /* The vcMaterial size in bytes: 0xB0, plus the sizes of its four textures when asked with the children. */
 uint32_t vcMaterial_GetSize(uint32_t object, uint32_t with_children)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, what = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, handle = 0, what = 0, with_children_2 = 0;
 	uint32_t t1 = 0;
 
-	ebp = with_children;
+	with_children_2 = with_children;
 	ebx = 0xB0u;
-	if (ebp == 0u)
+	if (with_children_2 == 0u)
 	{
 		eax = 0xB0u;
 		return eax;
@@ -101,7 +101,7 @@ uint32_t vcMaterial_GetSize(uint32_t object, uint32_t with_children)
 	edi = 4u;
 	do
 	{
-		what = ebp;
+		what = with_children_2;
 		handle = MEM32(esi);
 		eax = x86_call(vcObjectGetSize_entry, 0x00140129u, 2, handle, what);
 		ebx += eax;
@@ -480,48 +480,48 @@ uint32_t vcMaterial_Load(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi,
    and, from version 5 on, reloads its four textures. Hands back 1. */
 uint32_t vcMaterial_Reload(uint32_t file, uint32_t version, uint32_t object)
 {
-	uint32_t bytes = 0, eax = 0, ebx = 0, edi = 0, esi = 0, file_2 = 0, handle = 0;
+	uint32_t bytes = 0, eax = 0, ebx = 0, edi = 0, file_2 = 0, file_3 = 0, handle = 0, version_2 = 0;
 	uint32_t stack = 0, saved_object = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
 	saved_object = object;
-	esi = file;
-	edi = version;
-	if (edi >= 4u)
+	file_2 = file;
+	version_2 = version;
+	if (version_2 >= 4u)
 		stack = 0x34u;
 	else
 		stack = 0x40u;
-	file_2 = esi;
+	file_3 = file_2;
 	bytes = stack;
-	x86_call(vcFileSkip_entry, 0x0014043Cu, 2, file_2, bytes);
+	x86_call(vcFileSkip_entry, 0x0014043Cu, 2, file_3, bytes);
 	bytes = 0x10u;
-	file_2 = esi;
-	x86_call(vcFileSkip_entry, 0x00140447u, 2, file_2, bytes);
-	if (edi > 7u)
+	file_3 = file_2;
+	x86_call(vcFileSkip_entry, 0x00140447u, 2, file_3, bytes);
+	if (version_2 > 7u)
 	{
 		bytes = 4u;
-		file_2 = esi;
-		x86_call(vcFileSkip_entry, 0x00140457u, 2, file_2, bytes);
+		file_3 = file_2;
+		x86_call(vcFileSkip_entry, 0x00140457u, 2, file_3, bytes);
 	}
-	if (edi >= 3u)
+	if (version_2 >= 3u)
 	{
 		bytes = 4u;
-		file_2 = esi;
-		x86_call(vcFileSkip_entry, 0x00140467u, 2, file_2, bytes);
+		file_3 = file_2;
+		x86_call(vcFileSkip_entry, 0x00140467u, 2, file_3, bytes);
 	}
-	if (edi < 4u)
+	if (version_2 < 4u)
 	{
 		bytes = 4u;
-		file_2 = esi;
-		x86_call(vcFileSkip_entry, 0x00140477u, 2, file_2, bytes);
+		file_3 = file_2;
+		x86_call(vcFileSkip_entry, 0x00140477u, 2, file_3, bytes);
 	}
-	if (edi < 7u)
+	if (version_2 < 7u)
 	{
 		bytes = 8u;
-		file_2 = esi;
-		x86_call(vcFileSkip_entry, 0x00140487u, 2, file_2, bytes);
+		file_3 = file_2;
+		x86_call(vcFileSkip_entry, 0x00140487u, 2, file_3, bytes);
 	}
-	t1 = edi;
+	t1 = version_2;
 	edi = saved_object;
 	if (t1 >= 5u)
 	{
@@ -530,8 +530,8 @@ uint32_t vcMaterial_Reload(uint32_t file, uint32_t version, uint32_t object)
 		do
 		{
 			handle = MEM32(edi);
-			file_2 = esi;
-			x86_call(vcObjectReload_entry, 0x001404CCu, 2, file_2, handle);
+			file_3 = file_2;
+			x86_call(vcObjectReload_entry, 0x001404CCu, 2, file_3, handle);
 			edi += 4u;
 			t2 = ebx;
 			ebx = t2 - 1u;
@@ -544,8 +544,8 @@ uint32_t vcMaterial_Reload(uint32_t file, uint32_t version, uint32_t object)
 	do
 	{
 		handle = MEM32(edi);
-		file_2 = esi;
-		x86_call(vcObjectReload_entry, 0x001404A9u, 2, file_2, handle);
+		file_3 = file_2;
+		x86_call(vcObjectReload_entry, 0x001404A9u, 2, file_3, handle);
 		edi += 4u;
 		t3 = ebx;
 		ebx = t3 - 1u;
@@ -558,11 +558,11 @@ uint32_t vcMaterial_Reload(uint32_t file, uint32_t version, uint32_t object)
    reference on each of its four textures. Hands back the new material. */
 uint32_t vcMaterial_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	uint32_t t1 = 0;
 
-	eax = handle;
-	if (eax == vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 == vcObjectCacheHandle)
 	{
 		ebx = vcObjectCacheData;
 		x86_rep_movs32(ebx, source, 0x2Cu);
@@ -582,7 +582,7 @@ uint32_t vcMaterial_Copy(uint32_t handle, uint32_t source)
 		eax = ebx;
 		return eax;
 	}
-	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 	{
 		ebx = 0u;
 		x86_rep_movs32(ebx, source, 0x2Cu);
@@ -602,8 +602,8 @@ uint32_t vcMaterial_Copy(uint32_t handle, uint32_t source)
 		eax = ebx;
 		return eax;
 	}
-	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+	vcObjectCacheHandle = handle_2;
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
 	ebx = eax;
 	x86_rep_movs32(ebx, source, 0x2Cu);
@@ -627,27 +627,27 @@ uint32_t vcMaterial_Copy(uint32_t handle, uint32_t source)
 /* Puts a texture in one of the material's slots (+0x50), taking a reference and releasing the one there. */
 uint32_t vcMaterialSetTexture(uint32_t handle, uint32_t index, uint32_t object_handle)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, ebx = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, object_handle_2 = 0;
 	uint32_t saved_index = 0;
 
 	saved_index = index;
-	eax = handle;
-	if (eax != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			esi = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			esi = eax;
 		}
 	}
 	else
 		esi = vcObjectCacheData;
-	edi = object_handle;
-	handle = edi;
+	object_handle_2 = object_handle;
+	handle = object_handle_2;
 	x86_call(vcObjectAddRef_entry, 0x00140666u, 1, handle);
 	eax = g_eax;
 	ignored = g_ecx;
@@ -659,7 +659,7 @@ uint32_t vcMaterialSetTexture(uint32_t handle, uint32_t index, uint32_t object_h
 	eax = g_eax;
 	ignored = g_ecx;
 	ignored_2 = g_edx;
-	MEM32(esi + ebx * 4u + 0x50u) = edi;
+	MEM32(esi + ebx * 4u + 0x50u) = object_handle_2;
 	return eax;
 }
 
@@ -669,20 +669,20 @@ uint32_t vcMaterialSetTexture(uint32_t handle, uint32_t index, uint32_t object_h
    before drawing it: (1 - distance / reach) * 192 / 255 times the fade of its time. */
 void vcMaterialSetOpacity(uint32_t material, uint32_t opacity)
 {
-	uint32_t eax = 0;
+	uint32_t eax = 0, material_2 = 0;
 
-	eax = material;
-	if (eax == vcObjectCacheHandle)
+	material_2 = material;
+	if (material_2 == vcObjectCacheHandle)
 	{
 		eax = vcObjectCacheData;
 		if (eax != 0u)
 			MEM32(eax + 0x30u) = opacity;
 		return;
 	}
-	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+	if (material_2 == 0u || (material_2 & ~0xFFFFFFu) != 0u)
 		return;
-	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+	vcObjectCacheHandle = material_2;
+	eax = MEM32((material_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(material_2 >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
 	if (eax != 0u)
 		MEM32(eax + 0x30u) = opacity;
@@ -691,21 +691,21 @@ void vcMaterialSetOpacity(uint32_t material, uint32_t opacity)
 /* The texture in one of the material's slots. */
 uint32_t vcMaterialGetTexture(uint32_t handle, uint32_t index)
 {
-	uint32_t eax = 0;
+	uint32_t eax = 0, handle_2 = 0;
 
-	eax = handle;
-	if (eax == vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 == vcObjectCacheHandle)
 	{
 		eax = MEM32(vcObjectCacheData + index * 4u + 0x50u);
 		return eax;
 	}
-	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 	{
 		eax = MEM32(index * 4u + 0x50u);
 		return eax;
 	}
-	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+	vcObjectCacheHandle = handle_2;
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
 	eax = MEM32(eax + index * 4u + 0x50u);
 	return eax;

@@ -17,18 +17,18 @@
 uint32_t StorageDeviceCreateSaveGame(uint32_t ebx, uint32_t device, uint32_t slot)
 {
 	uint8_t ecx = 0;
-	uint32_t arg2 = 0, buffer = 0, count = 0, data = 0, destination = 0, eax = 0, ebp = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, format = 0, ignored = 0, index = 0, name = 0, name_2 = 0, size = 0, slot_2 = 0, source = 0;
+	uint32_t arg2 = 0, buffer = 0, count = 0, data = 0, destination = 0, device_2 = 0, eax = 0, ebp = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, format = 0, ignored = 0, index = 0, name = 0, name_2 = 0, size = 0, slot_2 = 0, slot_3 = 0, source = 0;
 	uint32_t saved_device = 0;
 
 	g_esp = g_esp - 0x104u;
 	saved_device = device;
-	eax = device;
-	esi = eax * 0x370Cu;
+	device_2 = device;
+	esi = device_2 * 0x370Cu;
 	edx = MEM32(esi + StorageDeviceSavedGames + 0x3700u);
-	edi = slot;
+	slot_2 = slot;
 	ebp = 0u;
 	SavedGamesTask = 4u;
-	if ((int32_t)edx <= (int32_t)edi || (int32_t)edi < 0)
+	if ((int32_t)edx <= (int32_t)slot_2 || (int32_t)slot_2 < 0)
 	{
 		for (;;)
 		{
@@ -85,8 +85,8 @@ uint32_t StorageDeviceCreateSaveGame(uint32_t ebx, uint32_t device, uint32_t slo
 			}
 			edi = saved_device;
 			name_2 = g_esp;
-			slot_2 = edi;
-			eax = SavedGamesContainsName(slot_2, name_2);
+			slot_3 = edi;
+			eax = SavedGamesContainsName(slot_3, name_2);
 			if (eax == 0u)
 				break;
 			ebp++;
@@ -118,10 +118,10 @@ uint32_t StorageDeviceCreateSaveGame(uint32_t ebx, uint32_t device, uint32_t slo
 		g_esp = g_esp + 0x104u;
 		return ebx;
 	}
-	index = edi;
-	device = eax;
+	index = slot_2;
+	device = device_2;
 	StorageDeviceDeleteSaveGame(device, index);
-	x86_rep_stos32(edi * 0x370u + esi + StorageDeviceSavedGames, 0u, 0xDCu);
+	x86_rep_stos32(slot_2 * 0x370u + esi + StorageDeviceSavedGames, 0u, 0xDCu);
 	g_esp = g_esp + 0x104u;
 	return ebx;
 }
@@ -653,16 +653,16 @@ void StorageDeviceGetDriveLetterName(uint32_t device, uint32_t name)
    (MainMenuScreenUpdate passes the blocks they need minus what the device's game takes). */
 uint32_t SystemLaunchDashboardForBlocks(uint32_t blocks_needed)
 {
-	uint32_t arg0 = 0, arg1 = 0, eax = 0;
+	uint32_t arg0 = 0, arg1 = 0, blocks_needed_2 = 0, eax = 0;
 
-	eax = blocks_needed;
+	blocks_needed_2 = blocks_needed;
 	g_esp = g_esp - 0xC00u;
 	arg1 = g_esp;
 	arg0 = 0u;
 	MEM32(g_esp) = 2u;
 	MEM32(g_esp + 4u) = 0u;
 	MEM32(g_esp + 8u) = 0x55u;
-	MEM32(g_esp + 0xCu) = eax;
+	MEM32(g_esp + 0xCu) = blocks_needed_2;
 	eax = x86_call(XLaunchNewImageA, 0x0012E0A5u, 2, arg0, arg1);
 	g_esp = g_esp + 0xC00u;
 	return eax;
@@ -872,13 +872,13 @@ uint32_t StorageSaveGameReadFileInfo(uint32_t eax, uint32_t ecx)
    search with XFindClose, and sets vcStorageEvent to 5. */
 void StorageDeviceScanSaveGames(uint32_t device)
 {
-	uint32_t destination = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, find_data = 0, find_handle = 0, root_path = 0, source = 0;
+	uint32_t destination = 0, device_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, find_data = 0, find_handle = 0, root_path = 0, source = 0;
 	uint32_t saved_device = 0;
 
 	saved_device = device;
-	eax = device;
-	esi = eax * 0x3DC40u + vcStorageDevices;
-	vcStorageEventDevice = eax;
+	device_2 = device;
+	esi = device_2 * 0x3DC40u + vcStorageDevices;
+	vcStorageEventDevice = device_2;
 	ebx = 0u;
 	if (MEM32(esi + 0xCu) == 0u || MEM32(esi + 0x10u) == ebx)
 	{
@@ -950,7 +950,7 @@ void StorageDeviceScanSaveGames(uint32_t device)
 uint32_t StorageDeviceReadSaveGame(uint32_t device, uint32_t save_index, uint32_t buffer, uint32_t size)
 {
 	uint32_t zero = 0;
-	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, arg3 = 0, arg4 = 0, arg5 = 0, data = 0, eax = 0, ebx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, signature = 0, size_2 = 0;
+	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, arg3 = 0, arg4 = 0, arg5 = 0, data = 0, device_2 = 0, eax = 0, ebx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, signature = 0, size_2 = 0;
 	uint32_t saved_size = 0, saved_buffer = 0, saved_save_index = 0;
 	uint32_t t1 = 0;
 
@@ -958,9 +958,9 @@ uint32_t StorageDeviceReadSaveGame(uint32_t device, uint32_t save_index, uint32_
 	saved_save_index = save_index;
 	saved_buffer = buffer;
 	saved_size = size;
-	eax = device;
-	edx = eax * 0x3DC40u + vcStorageDevices;
-	vcStorageEventDevice = eax;
+	device_2 = device;
+	edx = device_2 * 0x3DC40u + vcStorageDevices;
+	vcStorageEventDevice = device_2;
 	if (MEM32(edx + 0xCu) == 0u || MEM32(edx + 0x10u) == 0u)
 	{
 		x86_call(xapi_GetLastError, 0x0012E59Bu, 0);
@@ -1407,11 +1407,11 @@ void StorageDeviceWriteSaveGame(uint32_t ebp, uint32_t esi, uint32_t device, uin
    vcStorageEvent to 8. */
 void StorageDeviceDeleteSaveGame(uint32_t device, uint32_t index)
 {
-	uint32_t eax = 0, esi = 0, root_path = 0;
+	uint32_t device_2 = 0, esi = 0, root_path = 0;
 
-	eax = device;
-	esi = eax * 0x3DC40u + vcStorageDevices;
-	vcStorageEventDevice = eax;
+	device_2 = device;
+	esi = device_2 * 0x3DC40u + vcStorageDevices;
+	vcStorageEventDevice = device_2;
 	if (MEM32(esi + 0xCu) != 0u && MEM32(esi + 0x10u) != 0u)
 	{
 		index = index * 0x344u + esi + 0x9A80u;

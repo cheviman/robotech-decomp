@@ -38,7 +38,7 @@ uint32_t vcPhysiqueManager_Create(uint32_t edx, uint32_t handle)
    of its four groups, then frees it. */
 uint32_t vcPhysiqueManager_Destroy(uint32_t object)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_2 = 0, ptr = 0, vc_physique_manager = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_2 = 0, vc_physique_manager = 0, vc_physique_manager_2 = 0;
 	uint32_t t1 = 0;
 
 	vc_physique_manager = object;
@@ -90,9 +90,9 @@ uint32_t vcPhysiqueManager_Destroy(uint32_t object)
 		t1 = ebx;
 		ebx = t1 - 1u;
 	} while (t1 != 1u);
-	ptr = vc_physique_manager;
+	vc_physique_manager_2 = vc_physique_manager;
 	g_edx = edx;
-	x86_call(crt_free, 0x00139EECu, 1, ptr);
+	x86_call(crt_free, 0x00139EECu, 1, vc_physique_manager_2);
 	eax = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;
@@ -103,46 +103,46 @@ uint32_t vcPhysiqueManager_Destroy(uint32_t object)
    and hands back the changed bits with theirs. */
 uint32_t vcPhysiqueManager_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, list_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, esi = 0, handle = 0, list_2 = 0, list_3 = 0;
 	uint32_t saved_changed = 0, stack_1FFFFC = 0;
 	uint32_t t1 = 0;
 
 	stack_1FFFFC = object;
 	saved_changed = changed;
 	ebp = stack_1FFFFC;
-	edi = list;
-	list_2 = edi;
+	list_2 = list;
+	list_3 = list_2;
 	handle = MEM32(ebp + 0xBCu);
-	eax = x86_call(vcObjectCollectChanged_entry, 0x00139F19u, 2, handle, list_2);
+	eax = x86_call(vcObjectCollectChanged_entry, 0x00139F19u, 2, handle, list_3);
 	esi = saved_changed | eax;
 	ebx = ebp + 0xF4u;
 	ebp += 0x310u;
 	stack_1FFFFC = 4u;
 	do
 	{
-		list_2 = edi;
+		list_3 = list_2;
 		handle = MEM32(ebp - 0x250u);
-		eax = x86_call(vcObjectCollectChanged_entry, 0x00139F43u, 2, handle, list_2);
-		list_2 = edi;
+		eax = x86_call(vcObjectCollectChanged_entry, 0x00139F43u, 2, handle, list_3);
+		list_3 = list_2;
 		handle = MEM32(ebp);
 		esi |= eax;
-		eax = x86_call(vcObjectCollectChanged_entry, 0x00139F4Fu, 2, handle, list_2);
+		eax = x86_call(vcObjectCollectChanged_entry, 0x00139F4Fu, 2, handle, list_3);
 		esi |= eax;
-		list_2 = edi;
+		list_3 = list_2;
 		handle = MEM32(ebx - 0x24u);
-		eax = x86_call(vcObjectCollectChanged_entry, 0x00139F5Bu, 2, handle, list_2);
-		list_2 = edi;
+		eax = x86_call(vcObjectCollectChanged_entry, 0x00139F5Bu, 2, handle, list_3);
+		list_3 = list_2;
 		handle = MEM32(ebx);
 		esi |= eax;
-		eax = x86_call(vcObjectCollectChanged_entry, 0x00139F66u, 2, handle, list_2);
-		list_2 = edi;
+		eax = x86_call(vcObjectCollectChanged_entry, 0x00139F66u, 2, handle, list_3);
+		list_3 = list_2;
 		handle = MEM32(ebx + 0x24u);
 		esi |= eax;
-		eax = x86_call(vcObjectCollectChanged_entry, 0x00139F72u, 2, handle, list_2);
+		eax = x86_call(vcObjectCollectChanged_entry, 0x00139F72u, 2, handle, list_3);
 		esi |= eax;
-		list_2 = edi;
+		list_3 = list_2;
 		handle = MEM32(ebx + 0x48u);
-		eax = x86_call(vcObjectCollectChanged_entry, 0x00139F7Eu, 2, handle, list_2);
+		eax = x86_call(vcObjectCollectChanged_entry, 0x00139F7Eu, 2, handle, list_3);
 		esi |= eax;
 		ebp += 4u;
 		ebx += 0x90u;
@@ -166,39 +166,39 @@ uint32_t vcPhysiqueManager_GetSize(void)
    fields) with ArrayAppendSlot, first checking BoxClassifyAgainstPlanes when arg2 is 0. */
 uint32_t vcPhysiqueManagerQueueDraw(uint32_t edx, uint32_t handle, uint32_t camera, uint32_t skip_cull)
 {
-	uint32_t arg0 = 0, box = 0, draw_record = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, list_index = 0, planes = 0;
+	uint32_t box = 0, camera_2 = 0, camera_3 = 0, draw_record = 0, ecx = 0, edi = 0, handle_2 = 0, list_index = 0, planes = 0;
 
-	esi = handle;
-	if (esi != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (esi == 0u || (esi & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			edi = 0u;
 		else
 		{
-			ecx = vcClassByType(esi >> 16);
-			edx = (esi & 0xFFFFu) * 0x4Cu;
-			vcObjectCacheHandle = esi;
+			ecx = vcClassByType(handle_2 >> 16);
+			edx = (handle_2 & 0xFFFFu) * 0x4Cu;
+			vcObjectCacheHandle = handle_2;
 			edi = MEM32(edx + MEM32(ecx + 0x6Cu));
 			vcObjectCacheData = edi;
 		}
 	}
 	else
 		edi = vcObjectCacheData;
-	ebx = camera;
+	camera_2 = camera;
 	if (skip_cull == 0u)
 	{
 		box = edi + 0x60u;
-		edx = ebx + 0x90u;
+		edx = camera_2 + 0x90u;
 		planes = edx;
 		BoxClassifyAgainstPlanes(planes, box, &draw_record, &edx);
 		if (draw_record != 0u)
 		{
 			list_index = 0u;
-			arg0 = ebx;
-			draw_record = ArrayAppendSlot(edx, arg0, list_index);
+			camera_3 = camera_2;
+			draw_record = ArrayAppendSlot(edx, camera_3, list_index);
 			DrawRecord_depth_BITS(draw_record) = 0u;
 			DrawRecord_draw(draw_record) = 0x145630u;
-			DrawRecord_object(draw_record) = esi;
+			DrawRecord_object(draw_record) = handle_2;
 			MEM32(draw_record + 0x48u) = 0u;
 			DrawRecord_sort_order(draw_record) = 0x32;
 			DrawRecord_sort_handle(draw_record) = MEM32(edi + 0xD0u);
@@ -206,11 +206,11 @@ uint32_t vcPhysiqueManagerQueueDraw(uint32_t edx, uint32_t handle, uint32_t came
 		return draw_record;
 	}
 	list_index = 0u;
-	arg0 = ebx;
-	draw_record = ArrayAppendSlot(edx, arg0, list_index);
+	camera_3 = camera_2;
+	draw_record = ArrayAppendSlot(edx, camera_3, list_index);
 	DrawRecord_depth_BITS(draw_record) = 0u;
 	DrawRecord_draw(draw_record) = 0x145630u;
-	DrawRecord_object(draw_record) = esi;
+	DrawRecord_object(draw_record) = handle_2;
 	MEM32(draw_record + 0x48u) = 0u;
 	DrawRecord_sort_order(draw_record) = 0x32;
 	DrawRecord_sort_handle(draw_record) = MEM32(edi + 0xD0u);
@@ -265,27 +265,27 @@ uint32_t vcPhysiqueManager_Register(void)
    arg1 there (a ref-counted indexed reference slot). */
 void ObjectSetIndexedRef(uint32_t handle, uint32_t object_handle, uint32_t index)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t eax = 0, ebx = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle_2 = 0;
 	uint32_t saved_index = 0;
 
 	saved_index = index;
-	eax = handle;
-	if (eax != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			esi = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			esi = eax;
 		}
 	}
 	else
 		esi = vcObjectCacheData;
-	edi = object_handle;
-	handle = edi;
+	object_handle_2 = object_handle;
+	handle = object_handle_2;
 	x86_call(vcObjectAddRef_entry, 0x0013A196u, 1, handle);
 	ignored = g_eax;
 	ignored_2 = g_ecx;
@@ -296,7 +296,7 @@ void ObjectSetIndexedRef(uint32_t handle, uint32_t object_handle, uint32_t index
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	ignored_3 = g_edx;
-	MEM32(esi + ebx * 4u + 0xC0u) = edi;
+	MEM32(esi + ebx * 4u + 0xC0u) = object_handle_2;
 }
 
 /* Resolves the object handle, addrefs the given object with vcObjectAddRef, releases the previous object
@@ -304,28 +304,28 @@ void ObjectSetIndexedRef(uint32_t handle, uint32_t object_handle, uint32_t index
    there. */
 void ObjectRefArraySetElement(uint32_t handle, uint32_t object_handle, uint32_t model_index, uint32_t swatch_index)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle_2 = 0;
 	uint32_t saved_swatch_index = 0, saved_model_index = 0;
 
 	saved_model_index = model_index;
 	saved_swatch_index = swatch_index;
-	eax = handle;
-	if (eax != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			esi = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			esi = eax;
 		}
 	}
 	else
 		esi = vcObjectCacheData;
-	edi = object_handle;
-	handle = edi;
+	object_handle_2 = object_handle;
+	handle = object_handle_2;
 	x86_call(vcObjectAddRef_entry, 0x0013A215u, 1, handle);
 	ignored = g_eax;
 	ignored_2 = g_ecx;
@@ -338,34 +338,34 @@ void ObjectRefArraySetElement(uint32_t handle, uint32_t object_handle, uint32_t 
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	ignored_3 = g_edx;
-	MEM32(esi) = edi;
+	MEM32(esi) = object_handle_2;
 }
 
 /* Stores the CiviliansNodeMotions object for the given index into the Civilians object's node-motion
    array at offset 0x310, releasing the previous object. */
 void CiviliansSetMotion(uint32_t handle, uint32_t motion_handle, uint32_t index)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t eax = 0, ebx = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, motion_handle_2 = 0;
 	uint32_t saved_index = 0;
 
 	saved_index = index;
-	eax = handle;
-	if (eax != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			esi = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			esi = eax;
 		}
 	}
 	else
 		esi = vcObjectCacheData;
-	edi = motion_handle;
-	handle = edi;
+	motion_handle_2 = motion_handle;
+	handle = motion_handle_2;
 	x86_call(vcObjectAddRef_entry, 0x0013A296u, 1, handle);
 	ignored = g_eax;
 	ignored_2 = g_ecx;
@@ -376,19 +376,19 @@ void CiviliansSetMotion(uint32_t handle, uint32_t motion_handle, uint32_t index)
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	ignored_3 = g_edx;
-	MEM32(esi + ebx * 4u + 0x310u) = edi;
+	MEM32(esi + ebx * 4u + 0x310u) = motion_handle_2;
 }
 
 /* Initializes the Civilians object's 128-node free list at offset 0x320 and clears the active list head
    at 0x2720. */
 void CiviliansInitUnitPool(uint32_t handle)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle_2 = 0;
 	uint32_t t1 = 0;
 
-	eax = handle;
+	handle_2 = handle;
 	edi = 0u;
-	if (eax == vcObjectCacheHandle)
+	if (handle_2 == vcObjectCacheHandle)
 	{
 		edx = vcObjectCacheData;
 		eax = edx + 0x320u;
@@ -410,7 +410,7 @@ void CiviliansInitUnitPool(uint32_t handle)
 		MEM32(edx + 0x2720u) = edi;
 		return;
 	}
-	if (eax == edi || (eax & ~0xFFFFFFu) != 0u)
+	if (handle_2 == edi || (handle_2 & ~0xFFFFFFu) != 0u)
 	{
 		edx = 0u;
 		eax = edx + 0x320u;
@@ -432,8 +432,8 @@ void CiviliansInitUnitPool(uint32_t handle)
 		MEM32(edx + 0x2720u) = edi;
 		return;
 	}
-	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+	vcObjectCacheHandle = handle_2;
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
 	edx = eax;
 	eax = edx + 0x320u;
@@ -545,17 +545,17 @@ uint32_t CiviliansUpdateBoundingBox(uint32_t handle)
    list at 0x2720, returning the node. */
 uint32_t CiviliansAllocUnit(uint32_t handle)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, handle_2 = 0;
 
-	eax = handle;
-	if (eax != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			ecx = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			ecx = eax;
 		}
@@ -582,18 +582,18 @@ uint32_t CiviliansAllocUnit(uint32_t handle)
    pushes it onto the free list at 0x2724. */
 uint32_t CiviliansFreeUnit(uint32_t handle, uint32_t node)
 {
-	uint32_t cosmetic_unit = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, next = 0, previous = 0;
+	uint32_t cosmetic_unit = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, handle_2 = 0, next = 0, previous = 0;
 
-	eax = handle;
+	handle_2 = handle;
 	ebx = 0u;
-	if (eax != vcObjectCacheHandle)
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == ebx || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == ebx || (handle_2 & ~0xFFFFFFu) != 0u)
 			ecx = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			ecx = eax;
 		}
@@ -635,44 +635,41 @@ uint32_t CiviliansFreeUnit(uint32_t handle, uint32_t node)
    count read by SceneObjectUpdateCosmeticUnits. */
 void vcPhysiqueManagerGetFirstUnit(uint32_t handle, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t eax = 0;
+	uint32_t handle_2 = 0;
 
-	eax = handle;
-	if (eax == vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 == vcObjectCacheHandle)
 	{
-		eax = MEM32(vcObjectCacheData + 0x2720u);
-		*p_eax = eax;
+		*p_eax = MEM32(vcObjectCacheData + 0x2720u);
 		return;
 	}
-	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 	{
-		eax = MEM32(0x2720u);
-		*p_eax = eax;
+		*p_eax = MEM32(0x2720u);
 		return;
 	}
-	vcObjectCacheHandle = eax;
-	*p_ecx = MEM32(vcClassByType(eax >> 16) + 0x6Cu);
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + *p_ecx);
-	vcObjectCacheData = eax;
-	eax = MEM32(eax + 0x2720u);
-	*p_eax = eax;
+	vcObjectCacheHandle = handle_2;
+	*p_ecx = MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu);
+	*p_eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + *p_ecx);
+	vcObjectCacheData = *p_eax;
+	*p_eax = MEM32(*p_eax + 0x2720u);
 }
 
 /* Resolves arg0 against vcObjectCacheHandle/vcObjectCacheData through vcClassByType and stores arg1 and
    arg2 at +0x473C and +0x4740 of the resolved object. */
 void CiviliansSetFadeDistances(uint32_t handle, uint32_t near_distance, uint32_t far_distance)
 {
-	uint32_t eax = 0;
+	uint32_t eax = 0, handle_2 = 0;
 
-	eax = handle;
-	if (eax != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			eax = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 		}
 	}

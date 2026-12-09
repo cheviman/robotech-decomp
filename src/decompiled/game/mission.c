@@ -15,13 +15,13 @@
    to MissionUnlocks. Hands back whether the award went up. */
 uint32_t AwardGrant(uint32_t award, uint32_t paint_design, uint32_t level)
 {
-	uint32_t design = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, level_index = 0;
+	uint32_t award_2 = 0, design = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, esi = 0, level_index = 0;
 	uint32_t saved_level = 0, saved_paint_design = 0;
 
 	saved_paint_design = paint_design;
 	saved_level = level;
-	ebx = award;
-	award = ebx;
+	award_2 = award;
+	award = award_2;
 	eax = AwardRankIncrement(award);
 	ebp = eax;
 	if (ebp == 0u)
@@ -52,7 +52,7 @@ uint32_t AwardGrant(uint32_t award, uint32_t paint_design, uint32_t level)
 	{
 		ecx = MissionUnlockCount;
 		eax = (ecx * 3u) << 2;
-		MEM32(eax + MissionUnlocks_VA) = ebx;
+		MEM32(eax + MissionUnlocks_VA) = award_2;
 		MEM32(eax + UnlockEntry_paint_design_VA(MissionUnlocks_VA)) = edi;
 		MEM32(eax + UnlockEntry_level_VA(MissionUnlocks_VA)) = esi;
 		MissionUnlockCount = ecx + 1u;
@@ -66,7 +66,7 @@ uint32_t AwardGrant(uint32_t award, uint32_t paint_design, uint32_t level)
 		esi = 0xFFFFFFFFu;
 		ecx = MissionUnlockCount;
 		eax = (ecx * 3u) << 2;
-		MEM32(eax + MissionUnlocks_VA) = ebx;
+		MEM32(eax + MissionUnlocks_VA) = award_2;
 		MEM32(eax + UnlockEntry_paint_design_VA(MissionUnlocks_VA)) = edi;
 		MEM32(eax + UnlockEntry_level_VA(MissionUnlocks_VA)) = esi;
 		MissionUnlockCount = ecx + 1u;
@@ -77,7 +77,7 @@ uint32_t AwardGrant(uint32_t award, uint32_t paint_design, uint32_t level)
 	LevelFinishMark(level_index);
 	ecx = MissionUnlockCount;
 	eax = (ecx * 3u) << 2;
-	MEM32(eax + MissionUnlocks_VA) = ebx;
+	MEM32(eax + MissionUnlocks_VA) = award_2;
 	MEM32(eax + UnlockEntry_paint_design_VA(MissionUnlocks_VA)) = edi;
 	MEM32(eax + UnlockEntry_level_VA(MissionUnlocks_VA)) = esi;
 	MissionUnlockCount = ecx + 1u;
@@ -471,7 +471,7 @@ void MissionMessageShow(uint32_t text, uint32_t show_time, uint32_t urgent, uint
 {
 	uint32_t zero = 0;
 	uint8_t ecx_2 = 0;
-	uint32_t always_shown = 0, delay_ms = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, hud = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, picture = 0, player = 0, sound_name_2 = 0, text_number = 0, text_number_2 = 0, time_ms = 0;
+	uint32_t always_shown = 0, delay_ms = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, hud = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, picture = 0, player = 0, player_handle = 0, player_handle_2 = 0, sound_name_2 = 0, text_number = 0, text_number_2 = 0, time_ms = 0, timed_text_screen_handle = 0, timed_text_screen_handle_2 = 0;
 	uint32_t saved_sound_name = 0, saved_portrait = 0, saved_urgent = 0, saved_show_time = 0, saved_text = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
@@ -524,14 +524,14 @@ void MissionMessageShow(uint32_t text, uint32_t show_time, uint32_t urgent, uint
 		MEM32(esi + MissionMessage_portrait_VA(MissionMessages_VA)) = eax;
 		return;
 	}
-	eax = TimedTextScreenHandle;
-	if (eax != 0u)
+	timed_text_screen_handle = TimedTextScreenHandle;
+	if (timed_text_screen_handle != 0u)
 	{
-		handle = eax;
-		GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
+		timed_text_screen_handle_2 = timed_text_screen_handle;
+		GameObjectDestroy(timed_text_screen_handle_2, &ignored, &ignored_2, &ignored_3);
 	}
-	eax = Players(0);
-	if (eax == 0u)
+	player_handle = Players(0);
+	if (player_handle == 0u)
 		return;
 	esi = ebx;
 	edx = 0u;
@@ -559,10 +559,10 @@ void MissionMessageShow(uint32_t text, uint32_t show_time, uint32_t urgent, uint
 				esi = 0u;
 		}
 	}
-	if (eax != GameObjectLastHandle)
+	if (player_handle != GameObjectLastHandle)
 	{
-		handle = eax;
-		GameObjectFromHandle(handle, &player, &ignored_2, &edx);
+		player_handle_2 = player_handle;
+		GameObjectFromHandle(player_handle_2, &player, &ignored_2, &edx);
 	}
 	else
 		player = GameObjectLastObject;
@@ -582,11 +582,11 @@ void MissionMessageShow(uint32_t text, uint32_t show_time, uint32_t urgent, uint
 		MissionMessageSoundPending = 1u;
 		return;
 	}
-	eax = Players(0);
-	if (eax != GameObjectLastHandle)
+	player_handle = Players(0);
+	if (player_handle != GameObjectLastHandle)
 	{
-		handle = eax;
-		GameObjectFromHandle(handle, &player, &ignored_2, &edx);
+		player_handle_2 = player_handle;
+		GameObjectFromHandle(player_handle_2, &player, &ignored_2, &edx);
 	}
 	else
 		player = GameObjectLastObject;
@@ -609,7 +609,7 @@ void MissionMessageQueueUpdate(uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t ecx = *p_ecx;
 	uint32_t zero = 0;
-	uint32_t across = 0, always_shown = 0, bottom = 0, delay_ms = 0, down = 0, eax = 0, ebp = 0, ebx = 0, edx = 0, esi = 0, handle = 0, hud = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, picture = 0, player = 0, rect = 0, right = 0, sound_name = 0, text_number = 0, time_ms = 0, top = 0;
+	uint32_t across = 0, always_shown = 0, bottom = 0, delay_ms = 0, down = 0, eax = 0, ebp = 0, ebx = 0, edx = 0, esi = 0, handle = 0, hud = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, picture = 0, player = 0, player_handle = 0, player_handle_2 = 0, rect = 0, right = 0, sound_name = 0, text_number = 0, time_ms = 0, top = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
 	eax = MissionMessageSoundPending;
@@ -626,11 +626,11 @@ void MissionMessageQueueUpdate(uint32_t *p_eax, uint32_t *p_ecx)
 			SpeechPlay(&ignored, &ecx);
 		}
 	}
-	eax = Players(0);
-	if (eax != GameObjectLastHandle)
+	player_handle = Players(0);
+	if (player_handle != GameObjectLastHandle)
 	{
-		handle = eax;
-		GameObjectFromHandle(handle, &player, &ecx, &ignored_2);
+		player_handle_2 = player_handle;
+		GameObjectFromHandle(player_handle_2, &player, &ecx, &ignored_2);
 	}
 	else
 		player = GameObjectLastObject;
@@ -730,8 +730,8 @@ void MissionMessageQueueUpdate(uint32_t *p_eax, uint32_t *p_ecx)
 	}
 	if (eax != GameObjectLastHandle)
 	{
-		handle = eax;
-		GameObjectFromHandle(handle, &player, &ignored_3, &ignored_2);
+		player_handle_2 = eax;
+		GameObjectFromHandle(player_handle_2, &player, &ignored_3, &ignored_2);
 	}
 	else
 		player = GameObjectLastObject;
@@ -744,11 +744,11 @@ void MissionMessageQueueUpdate(uint32_t *p_eax, uint32_t *p_ecx)
 	eax = MEM32(ebp + MissionMessage_portrait_VA(MissionMessages_VA));
 	if (eax != 0u)
 	{
-		eax = Players(0);
-		if (eax != GameObjectLastHandle)
+		player_handle = Players(0);
+		if (player_handle != GameObjectLastHandle)
 		{
-			handle = eax;
-			GameObjectFromHandle(handle, &player, &ignored_3, &ignored_2);
+			player_handle_2 = player_handle;
+			GameObjectFromHandle(player_handle_2, &player, &ignored_3, &ignored_2);
 		}
 		else
 			player = GameObjectLastObject;
@@ -795,7 +795,7 @@ void MissionEndTimerReset(void)
 uint32_t MissionEndTimerStart(uint32_t check_failure, uint32_t delay_ms)
 {
 	uint32_t negative = 0, overflow = 0;
-	uint32_t eax = 0, edx = 0;
+	uint32_t check_failure_2 = 0, eax = 0, edx = 0;
 
 	eax = delay_ms;
 	if ((int32_t)eax < 0)
@@ -806,12 +806,12 @@ uint32_t MissionEndTimerStart(uint32_t check_failure, uint32_t delay_ms)
 		eax = ((((negative ^ overflow) == 0u) - 1u) & ~0x6D5u) + 0x128Eu;
 	}
 	edx = vcGameTime + eax;
-	eax = check_failure;
+	check_failure_2 = check_failure;
 	MissionEnding = 1u;
 	MissionEndTime = edx;
-	MissionEndChecksFailure = eax;
+	MissionEndChecksFailure = check_failure_2;
 	MissionEndTimerOn = 1u;
-	return eax;
+	return check_failure_2;
 }
 
 /* Looks at the players and at the 32 objectives: MissionPlayerAlive when a player's object is there,
@@ -873,7 +873,7 @@ uint32_t MissionStatusFlagsRefresh(void)
    With two players it acts only when called for the second player's draw. */
 void MissionEndTimerUpdate(uint32_t view, uint32_t *p_eax, uint32_t *p_edx, uint32_t *p_ebx, uint32_t *p_ebp)
 {
-	uint32_t eax = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, max_players = 0, pad_port = 0, pause_flag = 0, paused = 0, player = 0;
+	uint32_t eax = 0, esi = 0, family = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, max_players = 0, pad_port = 0, pause_flag = 0, paused = 0, player = 0, player_2 = 0, player_handle = 0, player_handle_2 = 0;
 
 	eax = MissionEndTimerOn;
 	esi = 0u;
@@ -904,16 +904,16 @@ void MissionEndTimerUpdate(uint32_t view, uint32_t *p_eax, uint32_t *p_edx, uint
 		*p_eax = eax;
 		return;
 	}
-	eax = Players(0);
-	if (eax != GameObjectLastHandle)
+	player_handle = Players(0);
+	if (player_handle != GameObjectLastHandle)
 	{
-		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, p_edx);
+		player_handle_2 = player_handle;
+		GameObjectFromHandle(player_handle_2, &player, &ignored, p_edx);
 	}
 	else
-		eax = GameObjectLastObject;
-	player = eax;
-	PlayerViewResetFromSniper(player, &ignored_2, p_edx, p_ebx, p_ebp);
+		player = GameObjectLastObject;
+	player_2 = player;
+	PlayerViewResetFromSniper(player_2, &ignored_2, p_edx, p_ebx, p_ebp);
 	eax = MissionEndTimerOn;
 	if (eax == esi)
 	{
@@ -944,8 +944,8 @@ void MissionEndTimerUpdate(uint32_t view, uint32_t *p_eax, uint32_t *p_edx, uint
 		*p_eax = eax;
 		return;
 	}
-	handle = Players(0);
-	ObjectHandleIsAlive(handle, &eax, &ignored, p_edx);
+	player_handle_2 = Players(0);
+	ObjectHandleIsAlive(player_handle_2, &eax, &ignored, p_edx);
 	if (eax != 0u && (uint32_t)MissionRequiredDone != esi)
 	{
 		eax = GameIsPaused();
@@ -981,56 +981,54 @@ void MissionEndTimerUpdate(uint32_t view, uint32_t *p_eax, uint32_t *p_edx, uint
    GameSessionCheckEnd when the match is over and when a demo ends. */
 void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p_esi)
 {
-	uint32_t ecx = *p_ecx;
-	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ecx_2 = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, paused = 0, player = 0, player_2 = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, family = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, paused = 0, player = 0, player_2 = 0, player_handle = 0, player_handle_2 = 0, player_handle_3 = 0, player_handle_4 = 0, sender = 0;
 	uint32_t saved_delay_ms = 0, saved_check_failure = 0;
 
 	g_esp = g_esp - 4u;
 	saved_check_failure = check_failure;
 	saved_delay_ms = delay_ms;
-	MEM32(g_esp) = ecx;
+	MEM32(g_esp) = *p_ecx;
 	eax = MissionEnding;
 	if (eax != 0u)
 	{
 		MissionEndUnused = 0u;
-		ecx_2 = MEM32(g_esp);
+		*p_ecx = MEM32(g_esp);
 		g_esp = g_esp + 4u;
 		*p_eax = eax;
-		*p_ecx = ecx_2;
 		return;
 	}
-	eax = Players(0);
-	if (eax != GameObjectLastHandle)
+	player_handle = Players(0);
+	if (player_handle != GameObjectLastHandle)
 	{
-		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		player_handle_3 = player_handle;
+		GameObjectFromHandle(player_handle_3, &player, &ignored, &ignored_2);
 	}
 	else
-		eax = GameObjectLastObject;
-	player_2 = eax;
+		player = GameObjectLastObject;
+	player_2 = player;
 	PlayerViewResetFromSniper(player_2, &ignored_3, &ignored_2, p_ebx, p_ebp);
-	ecx_2 = Players(0);
+	player_handle_2 = Players(0);
 	MEM32(g_esp) = 0u;
-	if (ecx_2 == 0u)
+	if (player_handle_2 == 0u)
 		eax = 0u;
-	else if (ecx_2 != GameObjectLastHandle)
+	else if (player_handle_2 != GameObjectLastHandle)
 	{
-		handle = ecx_2;
-		GameObjectFromHandle(handle, &player, &ignored, &ignored_2);
-		ecx_2 = Players(0);
+		player_handle_3 = player_handle_2;
+		GameObjectFromHandle(player_handle_3, &player, &ignored, &ignored_2);
+		player_handle_2 = Players(0);
 		eax = Player_entity(player);
 	}
 	else
 		eax = Player_entity(GameObjectLastObject);
 	data_size = 4u;
 	data = g_esp;
-	receiver = ecx_2;
+	player_handle_4 = player_handle_2;
 	sender = eax;
 	message_id = 0x3E8u;
 	arg5 = 0u;
-	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, p_esi);
-	eax = Players(1);
-	if (eax == 0u)
+	GameObjectSendMessage(message_id, sender, player_handle_4, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, p_esi);
+	player_handle = Players(1);
+	if (player_handle == 0u)
 	{
 		MissionStatusFlagsRefresh();
 		delay_ms = saved_delay_ms;
@@ -1040,40 +1038,39 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 		family = 7u;
 		GameObjectPauseFamily(family, paused, &eax, &ignored_2);
 		MissionEndUnused = 0u;
-		ecx_2 = MEM32(g_esp);
+		*p_ecx = MEM32(g_esp);
 		g_esp = g_esp + 4u;
 		*p_eax = eax;
-		*p_ecx = ecx_2;
 		return;
 	}
-	if (eax != GameObjectLastHandle)
+	if (player_handle != GameObjectLastHandle)
 	{
-		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		player_handle_3 = player_handle;
+		GameObjectFromHandle(player_handle_3, &player, &ignored, &ignored_2);
 	}
 	else
-		eax = GameObjectLastObject;
-	player_2 = eax;
+		player = GameObjectLastObject;
+	player_2 = player;
 	PlayerViewResetFromSniper(player_2, &ignored_3, &ignored_2, p_ebx, p_ebp);
-	ecx_2 = Players(1);
-	if (ecx_2 == 0u)
+	player_handle_2 = Players(1);
+	if (player_handle_2 == 0u)
 		eax = 0u;
-	else if (ecx_2 != GameObjectLastHandle)
+	else if (player_handle_2 != GameObjectLastHandle)
 	{
-		handle = ecx_2;
-		GameObjectFromHandle(handle, &player, &ignored, &ignored_2);
-		ecx_2 = Players(1);
+		player_handle_3 = player_handle_2;
+		GameObjectFromHandle(player_handle_3, &player, &ignored, &ignored_2);
+		player_handle_2 = Players(1);
 		eax = Player_entity(player);
 	}
 	else
 		eax = Player_entity(GameObjectLastObject);
 	data_size = 4u;
 	data = g_esp;
-	receiver = ecx_2;
+	player_handle_4 = player_handle_2;
 	sender = eax;
 	message_id = 0x3E8u;
 	arg5 = 0u;
-	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, p_esi);
+	GameObjectSendMessage(message_id, sender, player_handle_4, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, p_esi);
 	MissionStatusFlagsRefresh();
 	delay_ms = saved_delay_ms;
 	check_failure = saved_check_failure;
@@ -1082,17 +1079,16 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 	family = 7u;
 	GameObjectPauseFamily(family, paused, &eax, &ignored_2);
 	MissionEndUnused = 0u;
-	ecx_2 = MEM32(g_esp);
+	*p_ecx = MEM32(g_esp);
 	g_esp = g_esp + 4u;
 	*p_eax = eax;
-	*p_ecx = ecx_2;
 }
 
 /* Draws a line of the level's MissionFailedVoiceSet: from the dead_lines when Players(0) is not alive,
    else from the alive_lines; 0 with no set or an empty list. */
 void MissionFailedVoicePickLine(uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, player_handle = 0;
 
 	ecx = MissionFailedVoiceSet;
 	edi = 0u;
@@ -1127,8 +1123,8 @@ void MissionFailedVoicePickLine(uint32_t *p_eax, uint32_t *p_edx)
 			} while (ecx != 0u);
 		}
 	}
-	handle = Players(0);
-	ObjectHandleIsAlive(handle, &eax, &ignored, p_edx);
+	player_handle = Players(0);
+	ObjectHandleIsAlive(player_handle, &eax, &ignored, p_edx);
 	if (eax != 0u)
 	{
 		if ((int32_t)esi <= 0)
@@ -1163,12 +1159,12 @@ void MissionFailedVoicePickLine(uint32_t *p_eax, uint32_t *p_edx)
    when loaded (1) and marks it over (-1) when it has played (2). */
 uint32_t MissionFailedVoiceUpdate(uint32_t ecx, uint32_t edx, uint32_t ebp, uint32_t object_handle)
 {
-	uint32_t eax = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, sound_name = 0;
+	uint32_t eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, object_handle_2 = 0, sound_name = 0;
 
-	edi = object_handle;
-	if (edi != GameObjectLastHandle)
+	object_handle_2 = object_handle;
+	if (object_handle_2 != GameObjectLastHandle)
 	{
-		handle = edi;
+		handle = object_handle_2;
 		GameObjectFromHandle(handle, &eax, &ecx, &edx);
 		esi = eax;
 	}
@@ -1243,7 +1239,7 @@ uint32_t ObjectiveGetEntry(uint32_t objective_index)
    calls MissionMessageShow(text_number, 0x1770, 0, arg5, arg6) when show_message is set. */
 void ObjectiveEntrySet(uint32_t objective_index, uint32_t text_number, uint32_t detail_text, uint32_t show_message, uint32_t required, uint32_t sound, uint32_t sound_name)
 {
-	uint32_t ecx = 0, edx = 0, objective = 0, portrait = 0, show_time = 0, sound_name_2 = 0, text = 0, urgent = 0;
+	uint32_t ecx = 0, edx = 0, objective = 0, portrait = 0, show_time = 0, sound_name_2 = 0, text = 0, text_number_2 = 0, urgent = 0;
 
 	objective = objective_index * 3u;
 	ecx = MEM32(objective * 8u + Objectives_VA);
@@ -1251,11 +1247,11 @@ void ObjectiveEntrySet(uint32_t objective_index, uint32_t text_number, uint32_t 
 	edx = 0u;
 	if (ecx == 0u)
 		ObjectiveCount = ObjectiveCount + 1u;
-	ecx = text_number;
+	text_number_2 = text_number;
 	MEM32(objective + 8u) = detail_text;
 	MEM32(objective + 0x14u) = required;
 	MEM32(objective) = 1u;
-	MEM32(objective + 4u) = ecx;
+	MEM32(objective + 4u) = text_number_2;
 	MEM32(objective + 0xCu) = edx;
 	MEM32(objective + 0x10u) = edx;
 	if (show_message != edx)
@@ -1264,7 +1260,7 @@ void ObjectiveEntrySet(uint32_t objective_index, uint32_t text_number, uint32_t 
 		portrait = sound;
 		urgent = edx;
 		show_time = 0x1770u;
-		text = ecx;
+		text = text_number_2;
 		MissionMessageShow(text, show_time, urgent, portrait, sound_name_2);
 	}
 }
@@ -1309,79 +1305,79 @@ void ObjectiveSetTargetPosition(uint32_t objective_index, uint32_t target_positi
    from 0x1E6804 through *p_eax. */
 uint32_t ObjectiveGetTargetPosition(uint32_t position, uint32_t target_handle)
 {
-	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, node = 0, node_handle = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ecx = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, node = 0, node_handle = 0, node_handle_2 = 0, position_2 = 0, receiver = 0, sender = 0;
 	uint32_t stack = 0, saved_esi = 0, stack_4C = 0;
 
-	ebx = position;
-	MEMF(ebx) = (float)(double)ObjectiveTargetPosition(0);
-	MEM32(ebx + 4u) = ObjectiveTargetPosition_BITS(1);
-	MEM32(ebx + 8u) = ObjectiveTargetPosition_BITS(2);
-	ecx = ObjectiveTargetObject;
-	MEM32(target_handle) = ecx;
+	position_2 = position;
+	MEMF(position_2) = (float)(double)ObjectiveTargetPosition(0);
+	MEM32(position_2 + 4u) = ObjectiveTargetPosition_BITS(1);
+	MEM32(position_2 + 8u) = ObjectiveTargetPosition_BITS(2);
+	node_handle = ObjectiveTargetObject;
+	MEM32(target_handle) = node_handle;
 	g_esp = g_esp - 0x30u;
-	if (ecx == 0u)
+	if (node_handle == 0u)
 	{
 		eax = ObjectiveTargetOn;
 		g_esp = g_esp + 0x30u;
 		return eax;
 	}
-	if (ecx != GameObjectLastHandle)
+	if (node_handle != GameObjectLastHandle)
 	{
-		handle = ecx;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		ecx = ObjectiveTargetObject;
+		node_handle_2 = node_handle;
+		GameObjectFromHandle(node_handle_2, &node, &ignored, &ignored_2);
+		node_handle = ObjectiveTargetObject;
 	}
 	else
-		eax = GameObjectLastObject;
-	if (eax == 0u)
+		node = GameObjectLastObject;
+	if (node == 0u)
 	{
 		eax = 0u;
 		g_esp = g_esp + 0x30u;
 		return eax;
 	}
-	if ((ecx & 0x3F800u) != 0x800u)
+	if ((node_handle & 0x3F800u) != 0x800u)
 	{
-		if (ecx != GameObjectLastHandle)
+		if (node_handle != GameObjectLastHandle)
 		{
-			handle = ecx;
-			GameObjectFromHandle(handle, &node, &ignored, &ignored_2);
+			node_handle_2 = node_handle;
+			GameObjectFromHandle(node_handle_2, &node, &ignored, &ignored_2);
 		}
 		else
 			node = GameObjectLastObject;
 		if (node != 0u)
 		{
-			MEM32(ebx) = Node_position_BITS(node)[0];
-			MEM32(ebx + 4u) = Node_position_BITS(node)[1];
-			MEM32(ebx + 8u) = Node_position_BITS(node)[2];
+			MEM32(position_2) = Node_position_BITS(node)[0];
+			MEM32(position_2 + 4u) = Node_position_BITS(node)[1];
+			MEM32(position_2 + 8u) = Node_position_BITS(node)[2];
 		}
 		eax = ObjectiveTargetOn;
 		g_esp = g_esp + 0x30u;
 		return eax;
 	}
-	node_handle = ecx;
-	PlayerStandInEntityNodeGetObject(node_handle, &eax, &ignored);
-	ecx = ObjectiveTargetObject;
+	node_handle_2 = node_handle;
+	PlayerStandInEntityNodeGetObject(node_handle_2, &eax, &ignored);
+	node_handle = ObjectiveTargetObject;
 	if (eax == 0u)
 	{
-		if (ecx != GameObjectLastHandle)
+		if (node_handle != GameObjectLastHandle)
 		{
-			handle = ecx;
-			GameObjectFromHandle(handle, &node, &ignored, &ignored_2);
+			node_handle_2 = node_handle;
+			GameObjectFromHandle(node_handle_2, &node, &ignored, &ignored_2);
 		}
 		else
 			node = GameObjectLastObject;
 		if (node != 0u)
 		{
-			MEM32(ebx) = Node_position_BITS(node)[0];
-			MEM32(ebx + 4u) = Node_position_BITS(node)[1];
-			MEM32(ebx + 8u) = Node_position_BITS(node)[2];
+			MEM32(position_2) = Node_position_BITS(node)[0];
+			MEM32(position_2 + 4u) = Node_position_BITS(node)[1];
+			MEM32(position_2 + 8u) = Node_position_BITS(node)[2];
 		}
 		eax = ObjectiveTargetOn;
 		g_esp = g_esp + 0x30u;
 		return eax;
 	}
-	node_handle = ecx;
-	PlayerStandInEntityNodeGetObject(node_handle, &eax, &ignored);
+	node_handle_2 = node_handle;
+	PlayerStandInEntityNodeGetObject(node_handle_2, &eax, &ignored);
 	esi = eax;
 	if (esi != GameObjectLastHandle)
 	{
@@ -1415,10 +1411,10 @@ uint32_t ObjectiveGetTargetPosition(uint32_t position, uint32_t target_handle)
 	}
 	ecx = MEM32(g_esp + 0x28u);
 	edx = MEM32(g_esp + 0x2Cu);
-	MEM32(ebx) = MEM32(g_esp + 0x24u);
+	MEM32(position_2) = MEM32(g_esp + 0x24u);
 	eax = ObjectiveTargetOn;
-	MEM32(ebx + 4u) = ecx;
-	MEM32(ebx + 8u) = edx;
+	MEM32(position_2 + 4u) = ecx;
+	MEM32(position_2 + 8u) = edx;
 	g_esp = g_esp + 0x30u;
 	return eax;
 }
@@ -1823,14 +1819,14 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 {
 	bool L_0A2A9D = false, L_0A2B94 = false, L_0A2C25 = false;
 	uint32_t zero = 0;
-	uint32_t active = 0, arg0 = 0, arg5 = 0, backward = 0, chapter_switch = 0, data = 0, data_size = 0, down = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, element_handle = 0, found_port = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, left = 0, level = 0, level_select = 0, level_select_screen = 0, list = 0, message_id = 0, opened = 0, position = 0, receiver = 0, right = 0, screen = 0, screen_2 = 0, screen_handle = 0, sender = 0, sound_handle = 0, up = 0, visible = 0;
+	uint32_t active = 0, arg0 = 0, arg5 = 0, backward = 0, chapter_switch = 0, chapter_switch_screen_handle = 0, data = 0, data_size = 0, down = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, element_handle = 0, found_port = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, left = 0, level = 0, level_select = 0, level_select_screen = 0, list = 0, message_id = 0, opened = 0, own_handle_2 = 0, position = 0, right = 0, screen = 0, screen_2 = 0, screen_handle = 0, sender = 0, sound_handle = 0, up = 0, visible = 0;
 	uint32_t saved_ebp = 0, stack_C = 0, stack = 0, stack_24 = 0, stack_28 = 0, saved_arg3 = 0, saved_own_handle = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 4u;
 	saved_own_handle = own_handle;
 	saved_arg3 = arg3;
-	ebx = own_handle;
+	own_handle_2 = own_handle;
 	level_select_screen = eax;
 	edi = arg3;
 	MEM32(g_esp) = Screen_port(level_select_screen);
@@ -1842,11 +1838,11 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 	{
 		data_size = 0u;
 		data = 0u;
-		receiver = chapter_switch;
-		sender = ebx;
+		chapter_switch_screen_handle = chapter_switch;
+		sender = own_handle_2;
 		message_id = 0x32CBu;
 		arg5 = 0u;
-		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &level_select_screen);
+		GameObjectSendMessage(message_id, sender, chapter_switch_screen_handle, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &level_select_screen);
 	}
 	ebp = MEM32(level_select_screen + 0x18u);
 	saved_ebp = ebp;
@@ -1872,7 +1868,7 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 						level = ChapterLevelRange_first_level(LevelSelectChapterRanges(MEM32(level_select_screen + 0x124u))) + MEM32(level_select_screen + 0x128u);
 						LevelSetCurrent(level);
 						active = 0u;
-						screen_2 = ebx;
+						screen_2 = own_handle_2;
 						ScreenSetActive(screen_2, active);
 						active = edi;
 						screen_2 = MEM32(level_select_screen + 0x20u);
@@ -2373,25 +2369,25 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 uint32_t MissionLogAddText(uint32_t ebp, uint32_t text_number)
 {
 	uint8_t kind = 0;
-	uint32_t count = 0, count_2 = 0, eax = 0, ecx = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, mission_log_screen = 0, texts = 0;
+	uint32_t count = 0, count_2 = 0, ecx = 0, edx = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, mission_log_screen = 0, mission_log_screen_handle = 0, mission_log_screen_handle_2 = 0, text_number_2 = 0, texts = 0;
 
-	eax = MissionLogScreenHandle;
+	mission_log_screen_handle = MissionLogScreenHandle;
 	g_esp = g_esp - 0x80u;
-	if (eax == 0u)
+	if (mission_log_screen_handle == 0u)
 	{
 		g_esp = g_esp + 0x80u;
 		return ebp;
 	}
-	esi = text_number;
-	if ((int32_t)esi < 0)
+	text_number_2 = text_number;
+	if ((int32_t)text_number_2 < 0)
 	{
 		g_esp = g_esp + 0x80u;
 		return ebp;
 	}
-	if (eax != GameObjectLastHandle)
+	if (mission_log_screen_handle != GameObjectLastHandle)
 	{
-		handle = eax;
-		GameObjectFromHandle(handle, &mission_log_screen, &ignored, &ignored_2);
+		mission_log_screen_handle_2 = mission_log_screen_handle;
+		GameObjectFromHandle(mission_log_screen_handle_2, &mission_log_screen, &ignored, &ignored_2);
 	}
 	else
 		mission_log_screen = GameObjectLastObject;
@@ -2401,7 +2397,7 @@ uint32_t MissionLogAddText(uint32_t ebp, uint32_t text_number)
 		g_esp = g_esp + 0x80u;
 		return ebp;
 	}
-	MEM32(mission_log_screen + count * 4u + 0x124u) = esi;
+	MEM32(mission_log_screen + count * 4u + 0x124u) = text_number_2;
 	MissionLogScreen_count(mission_log_screen)++;
 	ecx = 0u;
 	edx = mission_log_screen + 0x124u;
@@ -2426,18 +2422,18 @@ uint32_t MissionLogAddText(uint32_t ebp, uint32_t text_number)
 /* Sends the draw message (0x32CA) to the mission log, if there is one. */
 uint32_t MissionLogDraw(uint32_t esi)
 {
-	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, mission_log_screen_handle = 0, mission_log_screen_handle_2 = 0, mission_log_screen_handle_3 = 0;
 
-	eax = MissionLogScreenHandle;
-	if (eax != 0u)
+	mission_log_screen_handle = MissionLogScreenHandle;
+	if (mission_log_screen_handle != 0u)
 	{
 		data_size = 0u;
 		data = 0u;
-		receiver = eax;
-		sender = eax;
+		mission_log_screen_handle_2 = mission_log_screen_handle;
+		mission_log_screen_handle_3 = mission_log_screen_handle;
 		message_id = 0x32CAu;
 		arg5 = 0u;
-		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
+		GameObjectSendMessage(message_id, mission_log_screen_handle_3, mission_log_screen_handle_2, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
 	}
 	return esi;
 }
@@ -2445,18 +2441,18 @@ uint32_t MissionLogDraw(uint32_t esi)
 /* Places the mission log's list at a point, 520 x 280 (MenuListScreenSetBounds). */
 void MissionLogPlace(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t list_position, uint32_t placement)
 {
-	uint32_t eax = 0, handle = 0, height = 0, ignored = 0, ignored_2 = 0, list = 0, mission_log_screen = 0, place = 0, position = 0, text_kind = 0, text_size = 0, width = 0;
+	uint32_t height = 0, ignored = 0, ignored_2 = 0, list = 0, mission_log_screen = 0, mission_log_screen_handle = 0, mission_log_screen_handle_2 = 0, place = 0, position = 0, text_kind = 0, text_size = 0, width = 0;
 	uint32_t saved_placement = 0, saved_list_position = 0;
 
 	saved_list_position = list_position;
 	saved_placement = placement;
-	eax = MissionLogScreenHandle;
-	if (eax == 0u)
+	mission_log_screen_handle = MissionLogScreenHandle;
+	if (mission_log_screen_handle == 0u)
 		return;
-	if (eax != GameObjectLastHandle)
+	if (mission_log_screen_handle != GameObjectLastHandle)
 	{
-		handle = eax;
-		GameObjectFromHandle(handle, &mission_log_screen, &ignored, &ignored_2);
+		mission_log_screen_handle_2 = mission_log_screen_handle;
+		GameObjectFromHandle(mission_log_screen_handle_2, &mission_log_screen, &ignored, &ignored_2);
 	}
 	else
 		mission_log_screen = GameObjectLastObject;
@@ -2473,18 +2469,18 @@ void MissionLogPlace(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uin
 /* Tells the mission log to read the pad (0x32CB), if there is one. */
 uint32_t MissionLogReadPad(uint32_t esi)
 {
-	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, mission_log_screen_handle = 0, mission_log_screen_handle_2 = 0, mission_log_screen_handle_3 = 0;
 
-	eax = MissionLogScreenHandle;
-	if (eax != 0u)
+	mission_log_screen_handle = MissionLogScreenHandle;
+	if (mission_log_screen_handle != 0u)
 	{
 		data_size = 0u;
 		data = 0u;
-		receiver = eax;
-		sender = eax;
+		mission_log_screen_handle_2 = mission_log_screen_handle;
+		mission_log_screen_handle_3 = mission_log_screen_handle;
 		message_id = 0x32CBu;
 		arg5 = 0u;
-		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
+		GameObjectSendMessage(message_id, mission_log_screen_handle_3, mission_log_screen_handle_2, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
 	}
 	return esi;
 }
@@ -2494,16 +2490,16 @@ uint32_t MissionLogReadPad(uint32_t esi)
    ScreenAddElement. */
 void MissionMenuScrollBarCreate(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t screen_handle)
 {
-	uint32_t eax_2 = 0, ebp = 0, ecx = 0, edi = 0, element = 0, element_handle = 0, family = 0, from = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, screen = 0, scroll_label = 0, size = 0, start = 0, start_data = 0, start_data_size = 0, to = 0, type = 0;
+	uint32_t chapter_switch_screen = 0, eax_2 = 0, ecx = 0, edi = 0, element = 0, element_handle = 0, family = 0, from = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, screen = 0, screen_handle_2 = 0, scroll_label = 0, size = 0, start = 0, start_data = 0, start_data_size = 0, to = 0, type = 0;
 
-	ebp = screen_handle;
+	screen_handle_2 = screen_handle;
 	start = eax;
-	screen = ebp;
+	screen = screen_handle_2;
 	g_esp = g_esp - 0x1Cu;
 	ScreenInitialize(edx, screen, start);
 	x86_rep_stos32(g_esp, 0u, 7u);
 	edi = esi + 0x14Cu;
-	from = esi;
+	chapter_switch_screen = esi;
 	to = edi;
 	ChapterSwitchScreen_scroll_left(esi) = 0u;
 	ChapterSwitchScreen_scroll_right(esi) = 0u;
@@ -2516,8 +2512,8 @@ void MissionMenuScrollBarCreate(uint32_t eax, uint32_t edx, uint32_t esi, uint32
 	ChapterSwitchScreen_right_arrow(esi) = 1u;
 	MEM32(g_esp + 0x18u) = 1u;
 	MEM32(g_esp + 0x10u) = 0u;
-	MEM32(g_esp + 0x14u) = ebp;
-	x86_call(vcRectCopy_entry, 0x000B8CB4u, 2, to, from);
+	MEM32(g_esp + 0x14u) = screen_handle_2;
+	x86_call(vcRectCopy_entry, 0x000B8CB4u, 2, to, chapter_switch_screen);
 	ignored = g_eax;
 	ignored_2 = g_edx;
 	from = edi;
@@ -2544,10 +2540,10 @@ void MissionMenuScrollBarCreate(uint32_t eax, uint32_t edx, uint32_t esi, uint32
 		element_handle = eax_2;
 		TextLabelElementSetSize(element_handle, size);
 		scroll_label = ChapterSwitchScreen_scroll_label(esi);
-		screen = ebp;
+		screen = screen_handle_2;
 		ScreenAddElement(screen, scroll_label, &ignored, &ignored_3);
 		scroll_label = ChapterSwitchScreen_scroll_label(esi);
-		element = ebp;
+		element = screen_handle_2;
 		ScreenElementSendSelect(element, scroll_label, &ignored, &ignored_3, &esi);
 	}
 	g_esp = g_esp + 0x1Cu;
@@ -2668,7 +2664,7 @@ void MissionMenuItemUpdateScrollOffsets(uint32_t menu_item)
 uint32_t MissionMenuScreenElementUpdate(uint32_t object, uint32_t time)
 {
 	uint8_t eax = 0;
-	uint32_t eax_2 = 0, ebx = 0, edx = 0, first_scroll_step = 0, mission_menu_element = 0;
+	uint32_t eax_2 = 0, ebx = 0, edx = 0, first_scroll_step = 0, mission_menu_element = 0, time_2 = 0, time_3 = 0;
 	uint32_t t1 = 0, t2 = 0;
 	double f0 = 0, first_offset_x = 0, second_offset_y = 0, t3 = 0, t4 = 0, t5 = 0;
 
@@ -2679,26 +2675,26 @@ uint32_t MissionMenuScreenElementUpdate(uint32_t object, uint32_t time)
 	{
 		if (eax == ebx)
 		{
-			eax_2 = time;
-			if (MissionMenuElement_pulse_time(mission_menu_element) + 0x3E8u < eax_2)
+			time_2 = time;
+			if (MissionMenuElement_pulse_time(mission_menu_element) + 0x3E8u < time_2)
 			{
-				MissionMenuElement_pulse_time(mission_menu_element) = eax_2;
+				MissionMenuElement_pulse_time(mission_menu_element) = time_2;
 				MissionMenuElement_pulse(mission_menu_element) = 1u;
 			}
 		}
 	}
 	else
 	{
-		edx = time;
-		if (MissionMenuElement_pulse_time(mission_menu_element) + 0x32u < edx)
+		time_3 = time;
+		if (MissionMenuElement_pulse_time(mission_menu_element) + 0x32u < time_3)
 		{
 			eax++;
-			MissionMenuElement_pulse_time(mission_menu_element) = edx;
+			MissionMenuElement_pulse_time(mission_menu_element) = time_3;
 			MissionMenuElement_pulse(mission_menu_element) = eax;
 			if (eax > 6u)
 			{
 				MissionMenuElement_pulse(mission_menu_element) = ebx;
-				MissionMenuElement_pulse_time(mission_menu_element) = edx;
+				MissionMenuElement_pulse_time(mission_menu_element) = time_3;
 			}
 		}
 	}
@@ -2843,15 +2839,15 @@ uint32_t MissionMenuScreenElementUpdate(uint32_t object, uint32_t time)
    the parent's +0x18 and the passed argument, and installing the 0xE6B40 vtable pointer. */
 void MissionMenuScreenElementConstruct(uint32_t eax, uint32_t esi, uint32_t edi, uint32_t entry, uint32_t time)
 {
-	uint32_t ecx = 0, element_handle = 0, start = 0, with_camera = 0;
+	uint32_t ecx = 0, element_handle = 0, screen_element_start = 0, with_camera = 0;
 	uint32_t saved_time = 0, saved_entry = 0;
 
 	saved_entry = entry;
 	saved_time = time;
 	with_camera = 0u;
-	start = edi;
+	screen_element_start = edi;
 	element_handle = eax;
-	ScreenElementInitialize(element_handle, start, with_camera);
+	ScreenElementInitialize(element_handle, screen_element_start, with_camera);
 	MissionMenuElement_toggled(esi) = 0u;
 	MissionMenuElement_second_mark(esi) = 0u;
 	MissionMenuElement_first_mark(esi) = 0u;
@@ -3447,13 +3443,13 @@ uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t ebx, uint32_t ebp, 
 uint32_t MissionMenuItemToggleSelected(uint32_t element_handle)
 {
 	uint32_t zero = 0;
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0, mission_menu_element = 0;
+	uint32_t ignored = 0, ignored_2 = 0, mission_menu_element = 0, mission_menu_element_handle = 0, mission_menu_element_handle_2 = 0;
 
-	eax = element_handle;
-	if (eax != GameObjectLastHandle)
+	mission_menu_element_handle = element_handle;
+	if (mission_menu_element_handle != GameObjectLastHandle)
 	{
-		handle = eax;
-		GameObjectFromHandle(handle, &mission_menu_element, &ignored, &ignored_2);
+		mission_menu_element_handle_2 = mission_menu_element_handle;
+		GameObjectFromHandle(mission_menu_element_handle_2, &mission_menu_element, &ignored, &ignored_2);
 	}
 	else
 		mission_menu_element = GameObjectLastObject;
@@ -3471,18 +3467,18 @@ uint32_t MissionMenuItemToggleSelected(uint32_t element_handle)
    ScreenElementSendDeselect. */
 void MissionMenuItemReset(uint32_t element_handle)
 {
-	uint32_t element = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, mission_menu_element = 0, screen = 0;
+	uint32_t esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, mission_menu_element = 0, mission_menu_element_handle = 0, mission_menu_element_handle_2 = 0;
 
 	esi = element_handle;
 	if (esi != GameObjectLastHandle)
 	{
-		handle = esi;
-		GameObjectFromHandle(handle, &mission_menu_element, &ignored, &ignored_2);
+		mission_menu_element_handle = esi;
+		GameObjectFromHandle(mission_menu_element_handle, &mission_menu_element, &ignored, &ignored_2);
 	}
 	else
 		mission_menu_element = GameObjectLastObject;
-	screen = esi;
-	element = esi;
+	mission_menu_element_handle_2 = esi;
+	mission_menu_element_handle = esi;
 	MissionMenuElement_second_shown(mission_menu_element) = 0u;
 	MissionMenuElement_second_mark(mission_menu_element) = 0u;
 	MissionMenuElement_first_mark(mission_menu_element) = 0u;
@@ -3493,19 +3489,19 @@ void MissionMenuItemReset(uint32_t element_handle)
 	MissionMenuElement_second_offset_x_BITS(mission_menu_element) = 0u;
 	MEM32(mission_menu_element + 0x54u) = 0u;
 	MissionMenuElement_second_offset_y_BITS(mission_menu_element) = 0u;
-	ScreenElementSendDeselect(element, screen, &ignored_3, &esi);
+	ScreenElementSendDeselect(mission_menu_element_handle, mission_menu_element_handle_2, &ignored_3, &esi);
 }
 
 /* Resolves the handle or GameObjectLastObject for the sentinel and returns whether +0x34 is nonzero. */
 uint32_t MissionMenuItemIsSelected(uint32_t element_handle)
 {
 	uint32_t zero = 0;
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, element_handle_2 = 0, handle = 0, ignored = 0, ignored_2 = 0;
 
-	eax = element_handle;
-	if (eax != GameObjectLastHandle)
+	element_handle_2 = element_handle;
+	if (element_handle_2 != GameObjectLastHandle)
 	{
-		handle = eax;
+		handle = element_handle_2;
 		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
 		zero = MEM32(eax + 0x34u) == 0u;
 		eax = zero == 0u;
@@ -3521,15 +3517,15 @@ uint32_t MissionMenuItemIsSelected(uint32_t element_handle)
    open. */
 void MissionMenuItemSetColour(uint32_t element_handle, uint32_t item, uint32_t colour)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, element_handle_2 = 0, handle = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_colour = 0, saved_item = 0;
 
 	saved_item = item;
 	saved_colour = colour;
-	eax = element_handle;
-	if (eax != GameObjectLastHandle)
+	element_handle_2 = element_handle;
+	if (element_handle_2 != GameObjectLastHandle)
 	{
-		handle = eax;
+		handle = element_handle_2;
 		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
 	}
 	else
@@ -3553,15 +3549,15 @@ void MissionMenuItemSetColourTail(uint32_t eax, uint32_t colour)
    LevelSelectScreenShowLevel sets it for each level LevelIsFinished. */
 void MissionMenuItemSetFinishedMark(uint32_t element_handle, uint32_t item, uint32_t mark)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, element_handle_2 = 0, handle = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_mark = 0, saved_item = 0;
 
 	saved_item = item;
 	saved_mark = mark;
-	eax = element_handle;
-	if (eax != GameObjectLastHandle)
+	element_handle_2 = element_handle;
+	if (element_handle_2 != GameObjectLastHandle)
 	{
-		handle = eax;
+		handle = element_handle_2;
 		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
 	}
 	else
@@ -3579,14 +3575,14 @@ void MissionMenuItemSetFinishedMark(uint32_t element_handle, uint32_t item, uint
    in the item's colour) even when it has no picture (+0x2C). */
 void MissionMenuItemSetPlaceholder(uint32_t element_handle, uint32_t shown)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, element_handle_2 = 0, handle = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_shown = 0;
 
 	saved_shown = shown;
-	eax = element_handle;
-	if (eax != GameObjectLastHandle)
+	element_handle_2 = element_handle;
+	if (element_handle_2 != GameObjectLastHandle)
 	{
-		handle = eax;
+		handle = element_handle_2;
 		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
 		MEM32(eax + 0x80u) = saved_shown;
 		return;

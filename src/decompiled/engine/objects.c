@@ -15,61 +15,61 @@
    the defaults from 0x1E64B4 and 0x1E64B0 when the handle is not a valid object. */
 void vcObjectCacheResolveFields(uint32_t handle, uint32_t bounds_inset_a, uint32_t bounds_inset_b)
 {
-	uint32_t eax = 0, ecx = 0;
+	uint32_t bounds_inset_a_2 = 0, bounds_inset_a_3 = 0, bounds_inset_b_2 = 0, bounds_inset_b_3 = 0, eax = 0, handle_2 = 0;
 
-	eax = handle;
-	if (eax != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		{
-			eax = bounds_inset_a;
-			if (eax != 0u)
-				MEM32(eax) = LevelBoundsInsetA_BITS;
-			eax = bounds_inset_b;
-			if (eax != 0u)
-				MEM32(eax) = LevelBoundsInsetB_BITS;
+			bounds_inset_a_2 = bounds_inset_a;
+			if (bounds_inset_a_2 != 0u)
+				MEM32(bounds_inset_a_2) = LevelBoundsInsetA_BITS;
+			bounds_inset_b_2 = bounds_inset_b;
+			if (bounds_inset_b_2 != 0u)
+				MEM32(bounds_inset_b_2) = LevelBoundsInsetB_BITS;
 			return;
 		}
-		vcObjectCacheHandle = eax;
-		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+		vcObjectCacheHandle = handle_2;
+		eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 		vcObjectCacheData = eax;
 		if (eax == 0u)
 		{
-			eax = bounds_inset_a;
-			if (eax != 0u)
-				MEM32(eax) = LevelBoundsInsetA_BITS;
-			eax = bounds_inset_b;
-			if (eax != 0u)
-				MEM32(eax) = LevelBoundsInsetB_BITS;
+			bounds_inset_a_2 = bounds_inset_a;
+			if (bounds_inset_a_2 != 0u)
+				MEM32(bounds_inset_a_2) = LevelBoundsInsetA_BITS;
+			bounds_inset_b_2 = bounds_inset_b;
+			if (bounds_inset_b_2 != 0u)
+				MEM32(bounds_inset_b_2) = LevelBoundsInsetB_BITS;
 			return;
 		}
-		ecx = bounds_inset_a;
-		if (ecx != 0u)
-			MEM32(ecx) = MEM32(eax + 0x114u);
-		ecx = bounds_inset_b;
-		if (ecx == 0u)
+		bounds_inset_a_3 = bounds_inset_a;
+		if (bounds_inset_a_3 != 0u)
+			MEM32(bounds_inset_a_3) = MEM32(eax + 0x114u);
+		bounds_inset_b_3 = bounds_inset_b;
+		if (bounds_inset_b_3 == 0u)
 			return;
-		MEM32(ecx) = MEM32(eax + 0x118u);
+		MEM32(bounds_inset_b_3) = MEM32(eax + 0x118u);
 		return;
 	}
 	eax = vcObjectCacheData;
 	if (eax == 0u)
 	{
-		eax = bounds_inset_a;
-		if (eax != 0u)
-			MEM32(eax) = LevelBoundsInsetA_BITS;
-		eax = bounds_inset_b;
-		if (eax != 0u)
-			MEM32(eax) = LevelBoundsInsetB_BITS;
+		bounds_inset_a_2 = bounds_inset_a;
+		if (bounds_inset_a_2 != 0u)
+			MEM32(bounds_inset_a_2) = LevelBoundsInsetA_BITS;
+		bounds_inset_b_2 = bounds_inset_b;
+		if (bounds_inset_b_2 != 0u)
+			MEM32(bounds_inset_b_2) = LevelBoundsInsetB_BITS;
 		return;
 	}
-	ecx = bounds_inset_a;
-	if (ecx != 0u)
-		MEM32(ecx) = MEM32(eax + 0x114u);
-	ecx = bounds_inset_b;
-	if (ecx == 0u)
+	bounds_inset_a_3 = bounds_inset_a;
+	if (bounds_inset_a_3 != 0u)
+		MEM32(bounds_inset_a_3) = MEM32(eax + 0x114u);
+	bounds_inset_b_3 = bounds_inset_b;
+	if (bounds_inset_b_3 == 0u)
 		return;
-	MEM32(ecx) = MEM32(eax + 0x118u);
+	MEM32(bounds_inset_b_3) = MEM32(eax + 0x118u);
 }
 
 /* Resolves a vcObject reference to its data pointer using the one-entry cache
@@ -272,19 +272,19 @@ uint32_t vcObjectCacheFindNamedEntryIndex(uint32_t object_handle, uint32_t name)
 {
 	uint32_t carry = 0;
 	uint8_t ebx = 0, edx = 0;
-	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, esi = 0;
+	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, esi = 0, object_handle_2 = 0;
 	uint8_t t1 = 0, t3 = 0;
 	uint32_t t2 = 0;
 
-	eax = object_handle;
-	if (eax != vcObjectCacheHandle)
+	object_handle_2 = object_handle;
+	if (object_handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (object_handle_2 == 0u || (object_handle_2 & ~0xFFFFFFu) != 0u)
 			ecx = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = object_handle_2;
+			eax = MEM32((object_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(object_handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			ecx = eax;
 		}
@@ -358,19 +358,19 @@ uint32_t vcObjectCacheFindStringEntryIndex(uint32_t object_handle, uint32_t text
 {
 	uint32_t carry = 0;
 	uint8_t ebx = 0, edx_2 = 0;
-	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, object_handle_2 = 0;
 	uint8_t t1 = 0, t3 = 0;
 	uint32_t t2 = 0;
 
-	eax = object_handle;
-	if (eax != vcObjectCacheHandle)
+	object_handle_2 = object_handle;
+	if (object_handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (object_handle_2 == 0u || (object_handle_2 & ~0xFFFFFFu) != 0u)
 			edi = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = object_handle_2;
+			eax = MEM32((object_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(object_handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			edi = eax;
 		}
@@ -439,21 +439,21 @@ uint32_t vcObjectCacheFindStringEntryIndex(uint32_t object_handle, uint32_t text
    pointer stored at the object's offset 0x14. */
 uint32_t vcObjectHandleGetData(uint32_t handle)
 {
-	uint32_t eax = 0;
+	uint32_t eax = 0, handle_2 = 0;
 
-	eax = handle;
-	if (eax == vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 == vcObjectCacheHandle)
 	{
 		eax = MEM32(vcObjectCacheData + 0x14u);
 		return eax;
 	}
-	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 	{
 		eax = MEM32(0x14u);
 		return eax;
 	}
-	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+	vcObjectCacheHandle = handle_2;
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
 	eax = MEM32(eax + 0x14u);
 	return eax;
@@ -500,7 +500,7 @@ void vcObjectTransformPoint(uint32_t handle, uint32_t local_point, uint32_t worl
    +0x2A528 from that index up (all of them when arg1 is not positive), then calls vcObjectMarkChanged. */
 uint32_t vcObjectSetObjectCount(uint32_t handle, uint32_t count)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t count_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
@@ -519,8 +519,8 @@ uint32_t vcObjectSetObjectCount(uint32_t handle, uint32_t count)
 	}
 	else
 		esi = vcObjectCacheData;
-	ebp = count;
-	if ((int32_t)ebp <= 0)
+	count_2 = count;
+	if ((int32_t)count_2 <= 0)
 	{
 		ebx = 0u;
 		if ((int32_t)MEM32(esi + 0x2651Cu) > 0)
@@ -544,8 +544,8 @@ uint32_t vcObjectSetObjectCount(uint32_t handle, uint32_t count)
 	{
 		eax = MEM32(esi + 0x2651Cu);
 		ebx = eax;
-		if ((int32_t)ebp <= (int32_t)eax)
-			ebx = ebp;
+		if ((int32_t)count_2 <= (int32_t)eax)
+			ebx = count_2;
 		if ((int32_t)ebx < (int32_t)eax)
 		{
 			edi = esi + ebx * 4u + 0x2A528u;
@@ -562,7 +562,7 @@ uint32_t vcObjectSetObjectCount(uint32_t handle, uint32_t count)
 			} while ((int32_t)ebx < (int32_t)MEM32(esi + 0x2651Cu));
 			ecx = saved_handle;
 			handle = ecx;
-			MEM32(esi + 0x2651Cu) = ebp;
+			MEM32(esi + 0x2651Cu) = count_2;
 			x86_call(vcObjectMarkChanged_entry, 0x00125703u, 1, handle);
 			eax = g_eax;
 			ignored_3 = g_edx;
@@ -570,7 +570,7 @@ uint32_t vcObjectSetObjectCount(uint32_t handle, uint32_t count)
 		}
 	}
 	handle = ecx;
-	MEM32(esi + 0x2651Cu) = ebp;
+	MEM32(esi + 0x2651Cu) = count_2;
 	x86_call(vcObjectMarkChanged_entry, 0x00125703u, 1, handle);
 	eax = g_eax;
 	ignored_3 = g_edx;
@@ -581,12 +581,12 @@ uint32_t vcObjectSetObjectCount(uint32_t handle, uint32_t count)
    into it and stores arg1 at +0x26524. */
 uint32_t vcObjectSetEntryCount(uint32_t handle, uint32_t count)
 {
-	uint32_t count_2 = 0, eax = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ptr = 0, size = 0;
+	uint32_t count_2 = 0, eax = 0, edi = 0, edx = 0, esi = 0, handle_2 = 0, ignored = 0, ptr = 0, size = 0;
 	uint32_t saved_count = 0;
 
 	saved_count = count;
-	eax = handle;
-	if (eax == vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 == vcObjectCacheHandle)
 	{
 		esi = vcObjectCacheData;
 		edx = MEM32(esi + 0x2A7A8u);
@@ -612,7 +612,7 @@ uint32_t vcObjectSetEntryCount(uint32_t handle, uint32_t count)
 		}
 		return eax;
 	}
-	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 	{
 		esi = 0u;
 		edx = MEM32(esi + 0x2A7A8u);
@@ -638,8 +638,8 @@ uint32_t vcObjectSetEntryCount(uint32_t handle, uint32_t count)
 		}
 		return eax;
 	}
-	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+	vcObjectCacheHandle = handle_2;
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
 	esi = eax;
 	edx = MEM32(esi + 0x2A7A8u);
@@ -685,10 +685,10 @@ uint32_t vcObjectCopyConstruct(uint32_t destination, uint32_t source)
 /* Calls vcObjectRelease on the object pointer stored at arg0 and writes zero back into that field. */
 void vcObjectReleaseField(uint32_t field, uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t eax = 0, esi = 0, handle = 0, ignored = 0;
+	uint32_t eax = 0, field_2 = 0, handle = 0, ignored = 0;
 
-	esi = field;
-	eax = MEM32(esi);
+	field_2 = field;
+	eax = MEM32(field_2);
 	handle = eax;
 	g_eax = eax;
 	g_edx = *p_edx;
@@ -696,7 +696,7 @@ void vcObjectReleaseField(uint32_t field, uint32_t *p_eax, uint32_t *p_edx)
 	eax = g_eax;
 	ignored = g_ecx;
 	*p_edx = g_edx;
-	MEM32(esi) = 0u;
+	MEM32(field_2) = 0u;
 	*p_eax = eax;
 }
 
@@ -704,12 +704,12 @@ void vcObjectReleaseField(uint32_t field, uint32_t *p_eax, uint32_t *p_edx)
    vcObjectRelease, stores arg1 into *arg0 and calls vcObjectHandleGetData when it is non-null. */
 uint32_t vcObjectAssignRef(uint32_t field, uint32_t object)
 {
-	uint32_t eax = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t eax = 0, edi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_2 = 0;
 	uint32_t saved_field = 0;
 
 	saved_field = field;
-	esi = object;
-	handle = esi;
+	object_2 = object;
+	handle = object_2;
 	x86_call(vcObjectAddRef_entry, 0x00126C9Cu, 1, handle);
 	ignored = g_eax;
 	ignored_2 = g_ecx;
@@ -722,10 +722,10 @@ uint32_t vcObjectAssignRef(uint32_t field, uint32_t object)
 	eax = g_eax;
 	ignored_2 = g_ecx;
 	ignored_3 = g_edx;
-	MEM32(edi) = esi;
-	if (esi != 0u)
+	MEM32(edi) = object_2;
+	if (object_2 != 0u)
 	{
-		handle = esi;
+		handle = object_2;
 		eax = vcObjectHandleGetData(handle);
 	}
 	return eax;
@@ -736,42 +736,42 @@ uint32_t vcObjectAssignRef(uint32_t field, uint32_t object)
    with x86_rep_movs32 and calls vcObjectAddRef on each entry. */
 void vcObjectSetReferenceArray(uint32_t edx, uint32_t handle, uint32_t count, uint32_t source)
 {
-	uint32_t count_2 = 0, eax = 0, ebp = 0, ebx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, size = 0;
+	uint32_t count_2 = 0, count_3 = 0, eax = 0, ebp = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, size = 0;
 	uint32_t saved_source = 0;
 
 	saved_source = source;
-	eax = handle;
-	if (eax != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			esi = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			edx = vcClassByType(eax >> 16);
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			edx = vcClassByType(handle_2 >> 16);
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
 			vcObjectCacheData = eax;
 			esi = eax;
 		}
 	}
 	else
 		esi = vcObjectCacheData;
-	ebx = count;
+	count_2 = count;
 	size = 8u;
-	count_2 = ebx;
+	count_3 = count_2;
 	g_edx = edx;
-	x86_call(crt_calloc, 0x00133CA8u, 2, count_2, size);
+	x86_call(crt_calloc, 0x00133CA8u, 2, count_3, size);
 	eax = g_eax;
 	ignored = g_ecx;
 	edx = g_edx;
 	ebp = saved_source;
 	MEM32(esi + 0x108u) = eax;
-	MEM32(esi + 0x104u) = ebx;
+	MEM32(esi + 0x104u) = count_2;
 	if (ebp != 0u)
 	{
-		x86_rep_movs32(eax, ebp, ebx * 2u);
+		x86_rep_movs32(eax, ebp, count_2 * 2u);
 		esi = 0u;
-		if ((int32_t)ebx > 0)
+		if ((int32_t)count_2 > 0)
 		{
 			do
 			{
@@ -781,7 +781,7 @@ void vcObjectSetReferenceArray(uint32_t edx, uint32_t handle, uint32_t count, ui
 				ignored = g_ecx;
 				ignored_3 = g_edx;
 				esi++;
-			} while ((int32_t)esi < (int32_t)ebx);
+			} while ((int32_t)esi < (int32_t)count_2);
 		}
 	}
 }

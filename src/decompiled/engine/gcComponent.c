@@ -47,14 +47,14 @@ uint32_t gcComponent_Destroy(uint32_t edx, uint32_t component)
    back the changed bits it was given with its. */
 uint32_t gcComponent_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, list_2 = 0, object_handle = 0, object_handle_2 = 0;
+	uint32_t eax = 0, list_2 = 0, object_group_component_handle = 0, object_handle = 0;
 	uint32_t saved_changed = 0;
 
 	saved_changed = changed;
 	object_handle = gcComponent_object_handle(object);
 	list_2 = list;
-	object_handle_2 = object_handle;
-	eax = GameObjectCollect(object_handle_2, list_2);
+	object_group_component_handle = object_handle;
+	eax = GameObjectCollect(object_group_component_handle, list_2);
 	eax |= saved_changed;
 	return eax;
 }

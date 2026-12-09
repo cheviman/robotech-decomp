@@ -186,10 +186,10 @@ void vcPadRumbleSetIntensity(uint32_t port, uint32_t intensity, uint32_t *p_eax,
    to vcPadRumbleUpdate (PadRumbleStopPending). */
 void vcPadRumbleStop(uint32_t pad, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 {
-	uint32_t device_handle = 0, ebx = 0, edi = 0, esi = 0, feedback = 0, port = 0;
+	uint32_t device_handle = 0, edi = 0, esi = 0, feedback = 0, pad_2 = 0, port = 0;
 
-	ebx = pad;
-	esi = PadRumbleSlots(ebx);
+	pad_2 = pad;
+	esi = PadRumbleSlots(pad_2);
 	*p_eax = MEM32(esi + 0x18u);
 	edi = 0u;
 	MEM32(esi) = 0u;
@@ -203,7 +203,7 @@ void vcPadRumbleStop(uint32_t pad, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p
 	{
 		return;
 	}
-	port = ebx;
+	port = pad_2;
 	*p_eax = vcPadGetHandle(port);
 	if (*p_eax == edi)
 	{
@@ -213,7 +213,7 @@ void vcPadRumbleStop(uint32_t pad, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p
 	*p_ecx = esi + 0x20u;
 	if (*p_edx == 0x3E5u)
 	{
-		PadRumbleStopPending(ebx) = 1u;
+		PadRumbleStopPending(pad_2) = 1u;
 		return;
 	}
 	feedback = *p_ecx;
@@ -224,7 +224,7 @@ void vcPadRumbleStop(uint32_t pad, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p
 	*p_eax = g_eax;
 	*p_ecx = g_ecx;
 	*p_edx = g_edx;
-	PadRumbleStopPending(ebx) = edi;
+	PadRumbleStopPending(pad_2) = edi;
 }
 
 /* Stops the rumble of the four ports. */
@@ -443,7 +443,7 @@ uint32_t vcPadRumbleUpdate(void)
    only takes the intensity; another one is stopped first; effect 0 only stops. */
 void vcPadRumbleStart(uint32_t port, uint32_t effect, uint32_t intensity, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, effect_index = 0, esi = 0, ignored = 0, intensity_2 = 0, pad = 0;
+	uint32_t edi = 0, effect_2 = 0, effect_3 = 0, effect_index = 0, esi = 0, ignored = 0, intensity_2 = 0, pad = 0, port_2 = 0, port_3 = 0;
 	uint32_t saved_intensity = 0;
 
 	saved_intensity = intensity;
@@ -452,35 +452,35 @@ void vcPadRumbleStart(uint32_t port, uint32_t effect, uint32_t intensity, uint32
 	{
 		return;
 	}
-	ebx = effect;
-	ebp = port;
-	esi = PadRumbleSlots(ebp);
+	effect_2 = effect;
+	port_3 = port;
+	esi = PadRumbleSlots(port_3);
 	*p_eax = MEM32(esi);
-	if (*p_eax != 0u && *p_eax != ebx)
+	if (*p_eax != 0u && *p_eax != effect_2)
 	{
-		pad = ebp;
+		pad = port_3;
 		vcPadRumbleStop(pad, p_eax, p_ecx, &ignored);
 	}
-	if (ebx == 0u)
+	if (effect_2 == 0u)
 	{
 		return;
 	}
-	if (MEM32(esi) == ebx)
+	if (MEM32(esi) == effect_2)
 	{
 		intensity_2 = saved_intensity;
-		port = ebp;
+		port = port_3;
 		vcPadRumbleSetIntensity(port, intensity_2, p_eax, p_ecx);
 		return;
 	}
 	edi = saved_intensity;
 	esi = 0u;
-	edx = ebx;
-	ecx = ebp;
-	PadRumbleSlotStart(ecx, edx, esi, edi);
+	effect_3 = effect_2;
+	port_2 = port_3;
+	PadRumbleSlotStart(port_2, effect_3, esi, edi);
 	effect_index = 0u;
-	pad = ebp;
+	pad = port_3;
 	*p_ecx = edi;
-	*p_eax = ebx;
+	*p_eax = effect_2;
 	PadSetVibration(pad, effect_index, p_eax, p_ecx);
 }
 
@@ -755,15 +755,15 @@ void vcPadSetDeadZones(uint32_t stick, uint32_t button)
    arg3; recording starts only with vcPadRecordSetActive. */
 uint32_t vcPadRecordOpen(uint32_t name, uint32_t pad_count)
 {
-	uint32_t eax = 0;
+	uint32_t eax = 0, name_2 = 0;
 	uint32_t stack_C = 0;
 
 	vcPadRecordingPadCount = pad_count;
-	eax = name;
-	if (eax == 0u || MEM8(eax) == 0u)
+	name_2 = name;
+	if (name_2 == 0u || MEM8(name_2) == 0u)
 		stack_C = vcInputRecordingFileName;
 	else
-		stack_C = eax;
+		stack_C = name_2;
 	name = stack_C;
 	eax = vcFileCreateSuccess(name);
 	vcPadRecordIsOpen = eax;
@@ -791,7 +791,7 @@ uint32_t vcPadRecordClose(uint32_t edx)
    state. */
 uint32_t vcPadPlaybackOpen(uint32_t arg0, uint32_t name, uint32_t data_buffer, uint32_t buffer_size, uint32_t pad_count, uint32_t stop_on_input)
 {
-	uint32_t buffer = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, name_2 = 0, size = 0;
+	uint32_t buffer = 0, buffer_size_2 = 0, data_buffer_2 = 0, eax = 0, ebx = 0, name_2 = 0, size = 0;
 	uint32_t saved_stop_on_input = 0, saved_pad_count = 0;
 
 	saved_pad_count = pad_count;
@@ -799,17 +799,17 @@ uint32_t vcPadPlaybackOpen(uint32_t arg0, uint32_t name, uint32_t data_buffer, u
 	ebx = 0u;
 	if (arg0 != 0u)
 	{
-		edx = data_buffer;
-		if (edx != ebx)
+		data_buffer_2 = data_buffer;
+		if (data_buffer_2 != ebx)
 		{
-			ecx = buffer_size;
-			if (ecx != ebx)
+			buffer_size_2 = buffer_size;
+			if (buffer_size_2 != ebx)
 			{
 				eax = name;
 				if (eax == ebx || MEM8(eax) == ebx)
 					eax = vcInputRecordingFileName;
-				size = ecx;
-				buffer = edx;
+				size = buffer_size_2;
+				buffer = data_buffer_2;
 				name_2 = eax;
 				eax = vcFileReadCheckedBlock(name_2, buffer, size);
 				vcPadPlaybackInputTime = ebx;
@@ -1076,13 +1076,13 @@ void vcPadRead(uint32_t port, uint32_t read)
 {
 	uint8_t eax_2 = 0, ebx = 0, ecx = 0, edx = 0;
 	uint16_t eax_3 = 0, ecx_2 = 0, edx_2 = 0;
-	uint32_t arg0 = 0, arg1 = 0, eax = 0, edi = 0, esi = 0, port_2 = 0, state = 0;
+	uint32_t arg0 = 0, arg1 = 0, eax = 0, esi = 0, port_2 = 0, port_3 = 0, state = 0;
 	uint32_t saved_read = 0;
 
 	g_esp = g_esp - 0x18u;
 	saved_read = read;
-	edi = port;
-	eax = vcPadHandles(edi);
+	port_2 = port;
+	eax = vcPadHandles(port_2);
 	if (eax == 0u)
 	{
 		g_esp = g_esp + 0x18u;
@@ -1124,11 +1124,11 @@ void vcPadRead(uint32_t port, uint32_t read)
 	ebx = MEM8(g_esp + 8u);
 	MEM8(esi + 0x13u) = ecx;
 	MEM8(esi + 0x12u) = eax_2;
-	port_2 = edi;
+	port_3 = port_2;
 	state = g_esp;
 	MEM8(esi + 0xEu) = ebx;
 	MEM8(esi + 0x10u) = edx;
-	vcPadCalibrate(port_2, state);
+	vcPadCalibrate(port_3, state);
 	eax_3 = (uint16_t)MEM32(g_esp + 0x10u);
 	ecx_2 = (uint16_t)MEM32(g_esp + 0x12u);
 	MEM8(esi) = (int32_t)(MEM32(g_esp + 0xEu) + 0x8000u) >> 8;

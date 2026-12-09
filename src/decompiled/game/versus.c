@@ -17,7 +17,7 @@
 void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t ecx = *p_ecx;
-	uint32_t eax = 0, entity = 0, entity_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, object_handle = 0, player = 0, stat_index = 0;
+	uint32_t eax = 0, entity = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, object_handle = 0, player = 0, player_handle = 0, player_handle_2 = 0, stat_index = 0;
 	uint32_t saved_eax = 0;
 
 	if (PlayerCount >= 2)
@@ -36,14 +36,14 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 				*p_ecx = ecx;
 				return;
 			}
-			eax = Players(1);
+			player_handle_2 = Players(1);
 			VersusWinner = 1u;
-			if (eax == 0u)
+			if (player_handle_2 == 0u)
 				eax = 0u;
-			else if (eax != GameObjectLastHandle)
+			else if (player_handle_2 != GameObjectLastHandle)
 			{
-				handle = eax;
-				GameObjectFromHandle(handle, &player, &ecx, &ignored);
+				player_handle = player_handle_2;
+				GameObjectFromHandle(player_handle, &player, &ecx, &ignored);
 				eax = Player_entity(player);
 			}
 			else
@@ -62,14 +62,14 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 		}
 		else
 		{
-			eax = Players(0);
+			player_handle_2 = Players(0);
 			VersusWinner = 0u;
-			if (eax == 0u)
+			if (player_handle_2 == 0u)
 				eax = 0u;
-			else if (eax != GameObjectLastHandle)
+			else if (player_handle_2 != GameObjectLastHandle)
 			{
-				handle = eax;
-				GameObjectFromHandle(handle, &player, &ignored_2, &ignored);
+				player_handle = player_handle_2;
+				GameObjectFromHandle(player_handle, &player, &ignored_2, &ignored);
 				eax = Player_entity(player);
 			}
 			else
@@ -95,11 +95,11 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 		*p_ecx = ecx;
 		return;
 	}
-	eax = Players(0);
-	if (eax != GameObjectLastHandle)
+	player_handle_2 = Players(0);
+	if (player_handle_2 != GameObjectLastHandle)
 	{
-		handle = eax;
-		GameObjectFromHandle(handle, &player, &ecx, &ignored);
+		player_handle = player_handle_2;
+		GameObjectFromHandle(player_handle, &player, &ecx, &ignored);
 	}
 	else
 		player = GameObjectLastObject;
@@ -122,13 +122,13 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
    ObjectHandleIsAlive. */
 uint32_t VersusCheckMatchEndSinglePlayer(void)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0, player_handle = 0;
 
-	eax = Players(0);
-	if (eax != GameObjectLastHandle)
+	player_handle = Players(0);
+	if (player_handle != GameObjectLastHandle)
 	{
 		g_esp = g_esp - 4u;
-		MEM32(g_esp) = eax;
+		MEM32(g_esp) = player_handle;
 		handle = MEM32(g_esp);
 		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
 		g_esp = g_esp + 4u;
@@ -296,31 +296,31 @@ uint32_t PlayerShotStatsReset(void)
 uint32_t VersusResultGetScores(uint32_t shots_fired, uint32_t shots_hit, uint32_t missiles_fired, uint32_t missiles_hit)
 {
 	uint32_t negative = 0, overflow = 0;
-	uint32_t eax = 0, esi = 0, stat_index = 0;
+	uint32_t eax = 0, esi = 0, missiles_fired_2 = 0, missiles_hit_2 = 0, shots_fired_2 = 0, shots_hit_2 = 0, stat_index = 0;
 
-	eax = shots_fired;
-	if (eax != 0u)
+	shots_fired_2 = shots_fired;
+	if (shots_fired_2 != 0u)
 	{
-		MEM32(eax) = PlayerShotsFired(0);
-		MEM32(eax + 4u) = PlayerShotsFired(1);
+		MEM32(shots_fired_2) = PlayerShotsFired(0);
+		MEM32(shots_fired_2 + 4u) = PlayerShotsFired(1);
 	}
-	eax = shots_hit;
-	if (eax != 0u)
+	shots_hit_2 = shots_hit;
+	if (shots_hit_2 != 0u)
 	{
-		MEM32(eax) = PlayerShotsHit(0);
-		MEM32(eax + 4u) = PlayerShotsHit(1);
+		MEM32(shots_hit_2) = PlayerShotsHit(0);
+		MEM32(shots_hit_2 + 4u) = PlayerShotsHit(1);
 	}
-	eax = missiles_fired;
-	if (eax != 0u)
+	missiles_fired_2 = missiles_fired;
+	if (missiles_fired_2 != 0u)
 	{
-		MEM32(eax) = PlayerMissilesFired(0);
-		MEM32(eax + 4u) = PlayerMissilesFired(1);
+		MEM32(missiles_fired_2) = PlayerMissilesFired(0);
+		MEM32(missiles_fired_2 + 4u) = PlayerMissilesFired(1);
 	}
-	eax = missiles_hit;
-	if (eax != 0u)
+	missiles_hit_2 = missiles_hit;
+	if (missiles_hit_2 != 0u)
 	{
-		MEM32(eax) = PlayerMissilesHit(0);
-		MEM32(eax + 4u) = PlayerMissilesHit(1);
+		MEM32(missiles_hit_2) = PlayerMissilesHit(0);
+		MEM32(missiles_hit_2 + 4u) = PlayerMissilesHit(1);
 	}
 	eax = VersusSurprisePlayer;
 	if (eax != 0u)

@@ -39,7 +39,7 @@ uint32_t vcMultiSubObject_Create(uint32_t edx, uint32_t handle)
    lets go of its main object (+0xBC) and the objects it refers to, and frees the record. */
 uint32_t vcMultiSubObject_Destroy(uint32_t edx, uint32_t handle, uint32_t multi_sub_object)
 {
-	uint32_t bone_matrices = 0, eax = 0, ebx = 0, edi = 0, edx_2 = 0, esi = 0, groups = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, main_object = 0, object = 0, object_2 = 0, ptr = 0, vc_multi_sub_object = 0;
+	uint32_t bone_matrices = 0, eax = 0, ebx = 0, edi = 0, edx_2 = 0, esi = 0, groups = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, main_object = 0, ptr = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vc_multi_sub_object_3 = 0;
 	uint32_t stack_1FFFFC = 0, saved_handle = 0;
 
 	saved_handle = handle;
@@ -77,8 +77,8 @@ uint32_t vcMultiSubObject_Destroy(uint32_t edx, uint32_t handle, uint32_t multi_
 					ebx = stack_1FFFFC;
 				}
 				index = ebx;
-				object = vc_multi_sub_object;
-				edx = MultiSubObjectFreeEntry(object, index);
+				vc_multi_sub_object_2 = vc_multi_sub_object;
+				edx = MultiSubObjectFreeEntry(vc_multi_sub_object_2, index);
 			}
 			esi += 0x138u;
 			ebx++;
@@ -110,10 +110,10 @@ uint32_t vcMultiSubObject_Destroy(uint32_t edx, uint32_t handle, uint32_t multi_
 	ignored_2 = g_ecx;
 	ignored_3 = g_edx;
 	edx_2 = saved_handle;
-	object_2 = vc_multi_sub_object;
+	vc_multi_sub_object_3 = vc_multi_sub_object;
 	handle = edx_2;
 	g_edx = edx_2;
-	x86_call(vcSceneObjectRemove_entry, 0x0011D334u, 2, handle, object_2);
+	x86_call(vcSceneObjectRemove_entry, 0x0011D334u, 2, handle, vc_multi_sub_object_3);
 	edx_2 = g_edx;
 	esi = 0u;
 	edi = vc_multi_sub_object + 0xE4u;
@@ -147,9 +147,9 @@ uint32_t vcMultiSubObject_Destroy(uint32_t edx, uint32_t handle, uint32_t multi_
 		edi += 4u;
 		esi++;
 	} while ((int32_t)esi < 3);
-	ptr = vc_multi_sub_object;
+	vc_multi_sub_object_2 = vc_multi_sub_object;
 	g_edx = edx_2;
-	x86_call(crt_free, 0x0011D37Eu, 1, ptr);
+	x86_call(crt_free, 0x0011D37Eu, 1, vc_multi_sub_object_2);
 	eax = g_eax;
 	ignored_2 = g_ecx;
 	edx_2 = g_edx;
@@ -161,7 +161,7 @@ uint32_t vcMultiSubObject_Destroy(uint32_t edx, uint32_t handle, uint32_t multi_
    theirs. */
 uint32_t vcMultiSubObject_Collect(uint32_t multi_sub_object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, list_2 = 0, main_object = 0, vc_multi_sub_object = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, main_object = 0, vc_collect_list = 0, vc_multi_sub_object = 0;
 	uint32_t saved_list = 0, stack_1FFFF8 = 0, saved_multi_sub_object = 0;
 
 	saved_multi_sub_object = multi_sub_object;
@@ -169,9 +169,9 @@ uint32_t vcMultiSubObject_Collect(uint32_t multi_sub_object, uint32_t changed, u
 	saved_list = list;
 	vc_multi_sub_object = multi_sub_object;
 	esi = vcMultiSubObject_groups(vc_multi_sub_object);
-	list_2 = list;
+	vc_collect_list = list;
 	main_object = vcMultiSubObject_main_object(vc_multi_sub_object);
-	eax = x86_call(vcObjectCollectChanged_entry, 0x0011D3AEu, 2, main_object, list_2);
+	eax = x86_call(vcObjectCollectChanged_entry, 0x0011D3AEu, 2, main_object, vc_collect_list);
 	ebp = stack_1FFFF8 | eax;
 	stack_1FFFF8 = 0u;
 	if (vcMultiSubObject_group_count(vc_multi_sub_object) <= 0)
@@ -181,9 +181,9 @@ uint32_t vcMultiSubObject_Collect(uint32_t multi_sub_object, uint32_t changed, u
 	}
 	do
 	{
-		list_2 = saved_list;
+		vc_collect_list = saved_list;
 		handle = MEM32(esi);
-		eax = x86_call(vcObjectCollectChanged_entry, 0x0011D3DDu, 2, handle, list_2);
+		eax = x86_call(vcObjectCollectChanged_entry, 0x0011D3DDu, 2, handle, vc_collect_list);
 		ebp |= eax;
 		edi = 0u;
 		if ((int32_t)MEM32(esi + 8u) > 0)
@@ -191,9 +191,9 @@ uint32_t vcMultiSubObject_Collect(uint32_t multi_sub_object, uint32_t changed, u
 			ebx = esi + 0x10u;
 			do
 			{
-				list_2 = saved_list;
+				vc_collect_list = saved_list;
 				handle = MEM32(ebx);
-				eax = x86_call(vcObjectCollectChanged_entry, 0x0011D3FDu, 2, handle, list_2);
+				eax = x86_call(vcObjectCollectChanged_entry, 0x0011D3FDu, 2, handle, vc_collect_list);
 				ebp |= eax;
 				edi++;
 				ebx += 0x24u;
@@ -212,24 +212,24 @@ uint32_t vcMultiSubObject_Collect(uint32_t multi_sub_object, uint32_t changed, u
    before version 8) and reloads its main object (+0xBC). Hands back 1. */
 uint32_t vcMultiSubObject_Reload(uint32_t file, uint32_t version, uint32_t multi_sub_object)
 {
-	uint32_t bytes = 0, eax = 0, esi = 0, file_2 = 0, handle = 0;
+	uint32_t bytes = 0, eax = 0, file_2 = 0, file_3 = 0, handle = 0;
 	uint32_t saved_multi_sub_object = 0, saved_version = 0;
 
 	saved_version = version;
 	saved_multi_sub_object = multi_sub_object;
-	esi = file;
+	file_2 = file;
 	bytes = 0x34u;
-	file_2 = esi;
-	x86_call(vcFileSkip_entry, 0x0011D44Du, 2, file_2, bytes);
+	file_3 = file_2;
+	x86_call(vcFileSkip_entry, 0x0011D44Du, 2, file_3, bytes);
 	if (saved_version < 8u)
 	{
 		bytes = 0x18u;
-		file_2 = esi;
-		x86_call(vcFileSkip_entry, 0x0011D461u, 2, file_2, bytes);
+		file_3 = file_2;
+		x86_call(vcFileSkip_entry, 0x0011D461u, 2, file_3, bytes);
 	}
 	handle = MEM32(saved_multi_sub_object + 0xBCu);
-	file_2 = esi;
-	x86_call(vcObjectReload_entry, 0x0011D475u, 2, file_2, handle);
+	file_3 = file_2;
+	x86_call(vcObjectReload_entry, 0x0011D475u, 2, file_3, handle);
 	eax = 1u;
 	return eax;
 }
@@ -239,7 +239,7 @@ uint32_t vcMultiSubObject_Reload(uint32_t file, uint32_t version, uint32_t multi
    SceneGraphCollectObjectsWithTransform, returning the number collected. */
 uint32_t SceneGraphCollectValidObjects(uint32_t esi, uint32_t query_box, uint32_t query_sphere)
 {
-	uint32_t box = 0, capacity = 0, count = 0, count_2 = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, flagged_only = 0, handles = 0, handles_2 = 0, matrix = 0, position = 0, present_count = 0, present_handles = 0, second_capacity = 0, second_count = 0, second_handles = 0, second_present_count = 0, second_present_handles = 0, sphere = 0, sphere_2 = 0;
+	uint32_t capacity = 0, count = 0, count_2 = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, flagged_only = 0, handles = 0, handles_2 = 0, level_box = 0, position = 0, present_count = 0, present_handles = 0, second_capacity = 0, second_count = 0, second_handles = 0, second_present_count = 0, second_present_handles = 0, sphere = 0, sphere_2 = 0, vc_scene_object = 0;
 	uint32_t saved_query_sphere = 0, saved_query_box = 0;
 
 	g_esp = g_esp - 8u;
@@ -273,10 +273,10 @@ uint32_t SceneGraphCollectValidObjects(uint32_t esi, uint32_t query_box, uint32_
 		handles_2 = esi + edi * 4u + 0xD8u;
 		capacity = 3u - edi;
 		sphere_2 = saved_query_sphere;
-		box = saved_query_box;
+		level_box = saved_query_box;
 		position = esi + 0x24u;
-		matrix = esi;
-		eax = SceneGraphCollectObjectsWithTransform(matrix, position, box, sphere_2, capacity, handles_2, second_capacity, second_handles, present_count, present_handles, second_present_count, second_present_handles, flagged_only, count_2, second_count);
+		vc_scene_object = esi;
+		eax = SceneGraphCollectObjectsWithTransform(vc_scene_object, position, level_box, sphere_2, capacity, handles_2, second_capacity, second_handles, present_count, present_handles, second_present_count, second_present_handles, flagged_only, count_2, second_count);
 	}
 	g_esp = g_esp + 8u;
 	return eax;
@@ -459,23 +459,23 @@ uint32_t vcMultiSubObject_GetSize(uint32_t multi_sub_object, uint32_t what)
    the cached object's +0xD8 pointer to arg1 and returning 3. */
 uint32_t vcMultiSubObjectGetLights(uint32_t handle, uint32_t fields_out)
 {
-	uint32_t eax = 0;
+	uint32_t eax = 0, handle_2 = 0;
 
-	eax = handle;
-	if (eax == vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 == vcObjectCacheHandle)
 	{
 		MEM32(fields_out) = vcObjectCacheData + 0xD8u;
 		eax = 3u;
 		return eax;
 	}
-	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 	{
 		MEM32(fields_out) = 0xD8u;
 		eax = 3u;
 		return eax;
 	}
-	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+	vcObjectCacheHandle = handle_2;
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
 	MEM32(fields_out) = eax + 0xD8u;
 	eax = 3u;
@@ -487,23 +487,23 @@ uint32_t vcMultiSubObjectGetLights(uint32_t handle, uint32_t fields_out)
    +0xE4 via vcObjectAddRef. */
 uint32_t vcMultiSubObjectTakeLight(uint32_t handle, uint32_t reference_handle)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, reference_handle_2 = 0;
 
-	edx = reference_handle;
+	reference_handle_2 = reference_handle;
 	esi = vcObjectCacheHandle;
-	if (edx != esi)
+	if (reference_handle_2 != esi)
 	{
-		if (edx == 0u || (edx & ~0xFFFFFFu) != 0u)
+		if (reference_handle_2 == 0u || (reference_handle_2 & ~0xFFFFFFu) != 0u)
 		{
 			ecx = vcObjectCacheData;
 			edi = 0u;
 		}
 		else
 		{
-			ecx = vcClassByType(edx >> 16);
-			esi = edx;
+			ecx = vcClassByType(reference_handle_2 >> 16);
+			esi = reference_handle_2;
 			vcObjectCacheHandle = esi;
-			ecx = MEM32((edx & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			ecx = MEM32((reference_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
 			vcObjectCacheData = ecx;
 			edi = ecx;
 		}
@@ -535,7 +535,7 @@ uint32_t vcMultiSubObjectTakeLight(uint32_t handle, uint32_t reference_handle)
 	for (;;)
 	{
 		eax = MEM32(ecx);
-		if (eax == edx)
+		if (eax == reference_handle_2)
 			return eax;
 		if (eax == 0u)
 			break;
@@ -544,7 +544,7 @@ uint32_t vcMultiSubObjectTakeLight(uint32_t handle, uint32_t reference_handle)
 		if ((int32_t)esi >= 3)
 			return eax;
 	}
-	handle = edx;
+	handle = reference_handle_2;
 	x86_call(vcObjectAddRef_entry, 0x0011DA4Du, 1, handle);
 	eax = g_eax;
 	ignored = g_ecx;
@@ -789,7 +789,7 @@ uint32_t vcMultiSubObjectRayHit(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32
    value at +0xC4 is not greater than zero) or SphereSweepAgainstSphere on the object itself. */
 uint32_t vcMultiSubObjectSweepHit(uint32_t handle, uint32_t trace)
 {
-	uint32_t arg3 = 0, box = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, mover = 0, object_handle = 0, position = 0, segment = 0, sphere = 0, trace_2 = 0, trace_3 = 0, transform = 0;
+	uint32_t arg3 = 0, box = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle_2 = 0, mover = 0, object_handle = 0, position = 0, segment = 0, sphere = 0, trace_2 = 0, trace_3 = 0, transform = 0;
 	uint32_t stack = 0, stack_48 = 0, saved_trace = 0, saved_handle = 0;
 	double f0 = 0, t1 = 0;
 
@@ -797,21 +797,21 @@ uint32_t vcMultiSubObjectSweepHit(uint32_t handle, uint32_t trace)
 	saved_handle = handle;
 	saved_trace = trace;
 	edx = vcObjectCacheHandle;
-	ebx = handle;
+	handle_2 = handle;
 	edi = 0u;
-	if (ebx != edx)
+	if (handle_2 != edx)
 	{
-		if (ebx == edi || (ebx & ~0xFFFFFFu) != 0u)
+		if (handle_2 == edi || (handle_2 & ~0xFFFFFFu) != 0u)
 		{
 			ecx = vcObjectCacheData;
 			esi = 0u;
 		}
 		else
 		{
-			ecx = vcClassByType(ebx >> 16);
-			edx = ebx;
+			ecx = vcClassByType(handle_2 >> 16);
+			edx = handle_2;
 			vcObjectCacheHandle = edx;
-			ecx = MEM32((ebx & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			ecx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
 			vcObjectCacheData = ecx;
 			esi = ecx;
 		}
@@ -888,7 +888,7 @@ uint32_t vcMultiSubObjectSweepHit(uint32_t handle, uint32_t trace)
 	trace_2 = eax;
 	mover = eax;
 	MEM32(g_esp + 0xCu) = ecx;
-	object_handle = ebx;
+	object_handle = handle_2;
 	sphere = g_esp + 0xCu;
 	MEM32(g_esp + 0x10u) = edx;
 	eax = SphereSweepAgainstSphere(sphere, object_handle, mover, trace_2);
@@ -900,23 +900,23 @@ uint32_t vcMultiSubObjectSweepHit(uint32_t handle, uint32_t trace)
    the object. */
 uint32_t ObjectSetFlags(uint32_t handle)
 {
-	uint32_t eax = 0;
+	uint32_t eax = 0, handle_2 = 0;
 
-	eax = handle;
-	if (eax == vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 == vcObjectCacheHandle)
 	{
 		eax = vcObjectCacheData;
 		MEM32(eax + 0xC0u) = MEM32(eax + 0xC0u) | 4u;
 		return eax;
 	}
-	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 	{
 		eax = 0u;
 		MEM32(0xC0u) = MEM32(0xC0u) | 4u;
 		return eax;
 	}
-	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+	vcObjectCacheHandle = handle_2;
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
 	MEM32(eax + 0xC0u) = MEM32(eax + 0xC0u) | 4u;
 	return eax;
@@ -1020,7 +1020,7 @@ void MultiSubObjectCollectElementIds(uint32_t handle)
    calls MultiSubObjectFreeEntry, and sizes the element count from arg3's class via vcClassByType. */
 void MultiSubObjectSetGroup(uint32_t handle, uint32_t group, uint32_t value, uint32_t object_handle)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, object = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, object = 0, object_handle_2 = 0;
 	uint32_t saved_value = 0, saved_group = 0, stack = 0;
 
 	stack = handle;
@@ -1044,8 +1044,8 @@ void MultiSubObjectSetGroup(uint32_t handle, uint32_t group, uint32_t value, uin
 		stack = vcObjectCacheData;
 	ebp = group;
 	esi = ebp * 0x138u + MEM32(stack + 0xCCu);
-	edi = object_handle;
-	handle = edi;
+	object_handle_2 = object_handle;
+	handle = object_handle_2;
 	x86_call(vcObjectAddRef_entry, 0x0011E1CAu, 1, handle);
 	ignored = g_eax;
 	ignored_2 = g_ecx;
@@ -1057,7 +1057,7 @@ void MultiSubObjectSetGroup(uint32_t handle, uint32_t group, uint32_t value, uin
 	ignored_3 = g_edx;
 	index = ebp;
 	object = stack;
-	MEM32(esi) = edi;
+	MEM32(esi) = object_handle_2;
 	MultiSubObjectFreeEntry(object, index);
 	if ((int32_t)ebx < (int32_t)MEM32(esi + 8u))
 	{
@@ -1076,20 +1076,20 @@ void MultiSubObjectSetGroup(uint32_t handle, uint32_t group, uint32_t value, uin
 		ebx = 0u;
 	}
 	MEM32(esi + 8u) = ebx;
-	if (edi == ebx)
+	if (object_handle_2 == ebx)
 	{
 		MEM32(esi + 4u) = ebx;
 		MEM32(esi + 0xCu) = ebx;
 		return;
 	}
-	if (edi != vcObjectCacheHandle)
+	if (object_handle_2 != vcObjectCacheHandle)
 	{
-		if ((edi & ~0xFFFFFFu) != 0u)
+		if ((object_handle_2 & ~0xFFFFFFu) != 0u)
 			eax = 0u;
 		else
 		{
-			vcObjectCacheHandle = edi;
-			edi = MEM32((edi & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(edi >> 16) + 0x6Cu));
+			vcObjectCacheHandle = object_handle_2;
+			edi = MEM32((object_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(object_handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = edi;
 			eax = edi;
 		}
@@ -1114,26 +1114,26 @@ void MultiSubObjectSetGroup(uint32_t handle, uint32_t group, uint32_t value, uin
    the new object and vcObjectRelease'ing the old one. */
 void MultiSubObjectSetElement(uint32_t handle, uint32_t group, uint32_t index, uint32_t object_handle)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_2 = 0, object_handle_2 = 0;
 
-	eax = handle;
-	if (eax == vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 == vcObjectCacheHandle)
 	{
 		eax = vcObjectCacheData;
 		ecx = MEM32(eax + 0xCCu);
 		esi = group * 0x138u;
 		eax = MEM32(esi + ecx + 8u);
 		esi += ecx;
-		edi = index;
-		if ((int32_t)edi < (int32_t)eax)
+		index_2 = index;
+		if ((int32_t)index_2 < (int32_t)eax)
 		{
-			ebx = object_handle;
-			handle = ebx;
+			object_handle_2 = object_handle;
+			handle = object_handle_2;
 			x86_call(vcObjectAddRef_entry, 0x0011E311u, 1, handle);
 			ignored = g_eax;
 			ignored_2 = g_ecx;
 			ignored_3 = g_edx;
-			edx = edi * 9u;
+			edx = index_2 * 9u;
 			eax = MEM32(esi + edx * 4u + 0x10u);
 			esi = esi + edx * 4u + 0x10u;
 			handle = eax;
@@ -1141,27 +1141,27 @@ void MultiSubObjectSetElement(uint32_t handle, uint32_t group, uint32_t index, u
 			ignored = g_eax;
 			ignored_2 = g_ecx;
 			ignored_3 = g_edx;
-			MEM32(esi) = ebx;
+			MEM32(esi) = object_handle_2;
 		}
 		return;
 	}
-	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 	{
 		eax = 0u;
 		ecx = MEM32(eax + 0xCCu);
 		esi = group * 0x138u;
 		eax = MEM32(esi + ecx + 8u);
 		esi += ecx;
-		edi = index;
-		if ((int32_t)edi < (int32_t)eax)
+		index_2 = index;
+		if ((int32_t)index_2 < (int32_t)eax)
 		{
-			ebx = object_handle;
-			handle = ebx;
+			object_handle_2 = object_handle;
+			handle = object_handle_2;
 			x86_call(vcObjectAddRef_entry, 0x0011E311u, 1, handle);
 			ignored = g_eax;
 			ignored_2 = g_ecx;
 			ignored_3 = g_edx;
-			edx = edi * 9u;
+			edx = index_2 * 9u;
 			eax = MEM32(esi + edx * 4u + 0x10u);
 			esi = esi + edx * 4u + 0x10u;
 			handle = eax;
@@ -1169,27 +1169,27 @@ void MultiSubObjectSetElement(uint32_t handle, uint32_t group, uint32_t index, u
 			ignored = g_eax;
 			ignored_2 = g_ecx;
 			ignored_3 = g_edx;
-			MEM32(esi) = ebx;
+			MEM32(esi) = object_handle_2;
 		}
 		return;
 	}
-	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+	vcObjectCacheHandle = handle_2;
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
 	ecx = MEM32(eax + 0xCCu);
 	esi = group * 0x138u;
 	eax = MEM32(esi + ecx + 8u);
 	esi += ecx;
-	edi = index;
-	if ((int32_t)edi < (int32_t)eax)
+	index_2 = index;
+	if ((int32_t)index_2 < (int32_t)eax)
 	{
-		ebx = object_handle;
-		handle = ebx;
+		object_handle_2 = object_handle;
+		handle = object_handle_2;
 		x86_call(vcObjectAddRef_entry, 0x0011E311u, 1, handle);
 		ignored = g_eax;
 		ignored_2 = g_ecx;
 		ignored_3 = g_edx;
-		edx = edi * 9u;
+		edx = index_2 * 9u;
 		eax = MEM32(esi + edx * 4u + 0x10u);
 		esi = esi + edx * 4u + 0x10u;
 		handle = eax;
@@ -1197,7 +1197,7 @@ void MultiSubObjectSetElement(uint32_t handle, uint32_t group, uint32_t index, u
 		ignored = g_eax;
 		ignored_2 = g_ecx;
 		ignored_3 = g_edx;
-		MEM32(esi) = ebx;
+		MEM32(esi) = object_handle_2;
 	}
 }
 
@@ -1412,36 +1412,36 @@ uint32_t MultiSubObjectUpdateBounds(uint32_t handle)
 uint32_t ObjectSetNodeArray(uint32_t handle, uint32_t count, uint32_t nodes)
 {
 	uint8_t ebx = 0;
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t count_2 = 0, eax = 0, ecx = 0, edi = 0, handle_2 = 0, nodes_2 = 0;
 
-	eax = handle;
-	if (eax != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			eax = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 		}
 	}
 	else
 		eax = vcObjectCacheData;
-	edx = count;
-	if ((int32_t)edx <= 0)
+	count_2 = count;
+	if ((int32_t)count_2 <= 0)
 		return eax;
-	esi = nodes;
-	if (esi != 0u)
+	nodes_2 = nodes;
+	if (nodes_2 != 0u)
 	{
-		ecx = edx * 0x3Cu;
+		ecx = count_2 * 0x3Cu;
 		ebx = (uint8_t)ecx;
 		ecx = ecx >> 2;
 		edi = eax + 0x294u;
-		x86_rep_movs32(edi, esi, ecx);
-		x86_rep_movs8(edi + ecx * 4u, esi + ecx * 4u, ebx & 3u);
+		x86_rep_movs32(edi, nodes_2, ecx);
+		x86_rep_movs8(edi + ecx * 4u, nodes_2 + ecx * 4u, ebx & 3u);
 	}
-	MEM32(eax + 0x290u) = edx;
+	MEM32(eax + 0x290u) = count_2;
 	return eax;
 }
 
@@ -1450,17 +1450,17 @@ uint32_t ObjectSetNodeArray(uint32_t handle, uint32_t count, uint32_t nodes)
    ZenWarriorHeavy_UpdateWeaponNodes and UnitAimWeaponsAtTarget. */
 uint32_t ObjectSetNodePosition(uint32_t handle, uint32_t node, uint32_t position)
 {
-	uint32_t eax = 0, vector3 = 0;
+	uint32_t eax = 0, handle_2 = 0, vector3 = 0;
 
-	eax = handle;
-	if (eax != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			eax = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 		}
 	}
@@ -1479,18 +1479,18 @@ uint32_t ObjectSetNodePosition(uint32_t handle, uint32_t node, uint32_t position
    the object's matrix when enabling. */
 uint32_t ObjectSetNodeEnabled(uint32_t handle, uint32_t part, uint32_t enabled)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, heading = 0, matrix = 0, pitch = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, handle_2 = 0, heading = 0, matrix = 0, pitch = 0;
 
-	eax = handle;
+	handle_2 = handle;
 	g_esp = g_esp - 0x24u;
-	if (eax != vcObjectCacheHandle)
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			ecx = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			ecx = eax;
 		}
@@ -1548,27 +1548,27 @@ uint32_t ObjectFindChildIndex(uint32_t handle, uint32_t name)
 {
 	uint32_t carry = 0;
 	uint8_t eax_2 = 0, edx_2 = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle_2 = 0;
 	uint32_t saved_name = 0;
 	uint8_t t1 = 0, t3 = 0;
 	uint32_t t2 = 0;
 
 	saved_name = name;
-	eax = handle;
+	handle_2 = handle;
 	edx = vcObjectCacheHandle;
-	if (eax != edx)
+	if (handle_2 != edx)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		{
 			eax = vcObjectCacheData;
 			ecx = 0u;
 		}
 		else
 		{
-			edx = eax;
-			ecx = vcClassByType(eax >> 16);
+			edx = handle_2;
+			ecx = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = edx;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
 			vcObjectCacheData = eax;
 			ecx = eax;
 		}
@@ -1656,25 +1656,25 @@ uint32_t ObjectFindEmbeddedChildIndex(uint32_t handle, uint32_t name)
 {
 	uint32_t carry = 0;
 	uint8_t eax_2 = 0, edx_2 = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle_2 = 0;
 	uint8_t t1 = 0, t3 = 0;
 	uint32_t t2 = 0;
 
-	eax = handle;
+	handle_2 = handle;
 	edx = vcObjectCacheHandle;
-	if (eax != edx)
+	if (handle_2 != edx)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		{
 			eax = vcObjectCacheData;
 			ecx = 0u;
 		}
 		else
 		{
-			edx = eax;
-			ecx = vcClassByType(eax >> 16);
+			edx = handle_2;
+			ecx = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = edx;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
 			vcObjectCacheData = eax;
 			ecx = eax;
 		}
@@ -1872,22 +1872,22 @@ uint32_t ObjectFindGroupByBoneName(uint32_t handle, uint32_t name)
    MatrixMultiply4x4, and copies the resulting rotation and translation into arg3. */
 uint32_t ObjectGetBoneWorldTransform(uint32_t handle, uint32_t node, uint32_t matrix, uint32_t position)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, result = 0, right = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, handle_2 = 0, result = 0, right = 0;
 	uint32_t saved_position = 0, saved_matrix = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0x80u;
 	saved_matrix = matrix;
 	saved_position = position;
-	eax = handle;
-	if (eax != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			eax = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 		}
 	}
@@ -1946,10 +1946,10 @@ uint32_t ObjectGetBoneWorldTransform(uint32_t handle, uint32_t node, uint32_t ma
    arg3. */
 uint32_t ObjectGetBoneTransform(uint32_t handle, uint32_t node, uint32_t matrix, uint32_t position)
 {
-	uint32_t eax = 0, ecx = 0, matrix3x3 = 0, vector3 = 0;
+	uint32_t eax = 0, ecx = 0, handle_2 = 0, matrix3x3 = 0, vector3 = 0;
 
-	eax = handle;
-	if (eax == vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 == vcObjectCacheHandle)
 	{
 		ecx = vcObjectCacheData;
 		eax = node << 6;
@@ -1970,7 +1970,7 @@ uint32_t ObjectGetBoneTransform(uint32_t handle, uint32_t node, uint32_t matrix,
 		Vector3_z_BITS(vector3) = eax;
 		return eax;
 	}
-	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 	{
 		ecx = 0u;
 		eax = node << 6;
@@ -1991,8 +1991,8 @@ uint32_t ObjectGetBoneTransform(uint32_t handle, uint32_t node, uint32_t matrix,
 		Vector3_z_BITS(vector3) = eax;
 		return eax;
 	}
-	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+	vcObjectCacheHandle = handle_2;
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
 	ecx = eax;
 	eax = node << 6;
@@ -2018,18 +2018,18 @@ uint32_t ObjectGetBoneTransform(uint32_t handle, uint32_t node, uint32_t matrix,
    last row (0,0,0,1). */
 uint32_t ObjectSetBoneTransform(uint32_t handle, uint32_t node, uint32_t matrix, uint32_t position)
 {
-	uint32_t eax = 0, ecx = 0, esi = 0, matrix3x3 = 0, vector3 = 0;
+	uint32_t eax = 0, ecx = 0, esi = 0, handle_2 = 0, matrix3x3 = 0, vector3 = 0;
 
-	eax = handle;
+	handle_2 = handle;
 	esi = 0u;
-	if (eax != vcObjectCacheHandle)
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == esi || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == esi || (handle_2 & ~0xFFFFFFu) != 0u)
 			ecx = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			ecx = eax;
 		}
@@ -2063,28 +2063,28 @@ uint32_t ObjectSetBoneTransform(uint32_t handle, uint32_t node, uint32_t matrix,
    multiplying matrices with MatrixMultiply4x4 when the slot has a matrix index. */
 void SceneObjectGetAttachedTransform(uint32_t handle, uint32_t slot, uint32_t matrix, uint32_t position, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, left = 0, result = 0, right = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, handle_2 = 0, left = 0, matrix_2 = 0, position_2 = 0, result = 0, right = 0, slot_2 = 0;
 	uint32_t saved_position = 0, saved_matrix = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0x80u;
 	saved_matrix = matrix;
 	saved_position = position;
-	eax = handle;
+	handle_2 = handle;
 	esi = vcObjectCacheHandle;
-	if (eax != esi)
+	if (handle_2 != esi)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		{
 			edx = vcObjectCacheData;
 			eax = 0u;
 		}
 		else
 		{
-			esi = eax;
-			edx = vcClassByType(eax >> 16);
+			esi = handle_2;
+			edx = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = esi;
-			edx = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			edx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
 			vcObjectCacheData = edx;
 			eax = edx;
 		}
@@ -2107,10 +2107,10 @@ void SceneObjectGetAttachedTransform(uint32_t handle, uint32_t slot, uint32_t ma
 			edx = ecx;
 		}
 	}
-	ecx = slot;
-	if (ecx != 0xFFFFFFFFu && (int32_t)ecx < (int32_t)MEM32(edx + 8u))
+	slot_2 = slot;
+	if (slot_2 != 0xFFFFFFFFu && (int32_t)slot_2 < (int32_t)MEM32(edx + 8u))
 	{
-		esi = (ecx << 7) + edx + 0x18u;
+		esi = (slot_2 << 7) + edx + 0x18u;
 		ecx = MEM32(esi + 0x20u);
 		MEM32(g_esp) = MEM32(eax);
 		MEM32(g_esp + 4u) = MEM32(eax + 0xCu);
@@ -2202,24 +2202,24 @@ void SceneObjectGetAttachedTransform(uint32_t handle, uint32_t slot, uint32_t ma
 		*p_ecx = ecx;
 		return;
 	}
-	ecx = matrix;
-	MEM32(ecx) = MEM32(eax);
-	MEM32(ecx + 4u) = MEM32(eax + 4u);
-	MEM32(ecx + 8u) = MEM32(eax + 8u);
-	MEM32(ecx + 0xCu) = MEM32(eax + 0xCu);
-	MEM32(ecx + 0x10u) = MEM32(eax + 0x10u);
-	MEM32(ecx + 0x14u) = MEM32(eax + 0x14u);
-	MEM32(ecx + 0x18u) = MEM32(eax + 0x18u);
-	MEM32(ecx + 0x1Cu) = MEM32(eax + 0x1Cu);
-	MEM32(ecx + 0x20u) = MEM32(eax + 0x20u);
-	ecx = position;
-	MEM32(ecx) = MEM32(eax + 0x24u);
-	MEM32(ecx + 4u) = MEM32(eax + 0x28u);
+	matrix_2 = matrix;
+	MEM32(matrix_2) = MEM32(eax);
+	MEM32(matrix_2 + 4u) = MEM32(eax + 4u);
+	MEM32(matrix_2 + 8u) = MEM32(eax + 8u);
+	MEM32(matrix_2 + 0xCu) = MEM32(eax + 0xCu);
+	MEM32(matrix_2 + 0x10u) = MEM32(eax + 0x10u);
+	MEM32(matrix_2 + 0x14u) = MEM32(eax + 0x14u);
+	MEM32(matrix_2 + 0x18u) = MEM32(eax + 0x18u);
+	MEM32(matrix_2 + 0x1Cu) = MEM32(eax + 0x1Cu);
+	MEM32(matrix_2 + 0x20u) = MEM32(eax + 0x20u);
+	position_2 = position;
+	MEM32(position_2) = MEM32(eax + 0x24u);
+	MEM32(position_2 + 4u) = MEM32(eax + 0x28u);
 	eax = MEM32(eax + 0x2Cu);
-	MEM32(ecx + 8u) = eax;
+	MEM32(position_2 + 8u) = eax;
 	g_esp = g_esp + 0x80u;
 	*p_eax = eax;
-	*p_ecx = ecx;
+	*p_ecx = position_2;
 }
 
 /* Resolves the object from arg0 and returns a pointer to the 0x80-byte child slot at index arg1 in the
@@ -2227,23 +2227,23 @@ void SceneObjectGetAttachedTransform(uint32_t handle, uint32_t slot, uint32_t ma
    SceneObjectAttachToSceneObject to attach a child. */
 uint32_t ObjectGetAttachPointBone(uint32_t handle, uint32_t slot)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, handle_2 = 0;
 
-	eax = handle;
+	handle_2 = handle;
 	edx = vcObjectCacheHandle;
-	if (eax != edx)
+	if (handle_2 != edx)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		{
 			eax = vcObjectCacheData;
 			ecx = 0u;
 		}
 		else
 		{
-			edx = eax;
-			ecx = vcClassByType(eax >> 16);
+			edx = handle_2;
+			ecx = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = edx;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
 			vcObjectCacheData = eax;
 			ecx = eax;
 		}
@@ -2277,23 +2277,23 @@ uint32_t ObjectGetAttachPointBone(uint32_t handle, uint32_t slot)
    object whose handle is the resolved object's +0xBC field into arg2 when arg1 is below that count. */
 void ObjectGetAttachPointBox(uint32_t handle, uint32_t index, uint32_t entry)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, game_object_entry = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, game_object_entry = 0, handle_2 = 0;
 
-	eax = handle;
+	handle_2 = handle;
 	edx = vcObjectCacheHandle;
-	if (eax != edx)
+	if (handle_2 != edx)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		{
 			eax = vcObjectCacheData;
 			ecx = 0u;
 		}
 		else
 		{
-			edx = eax;
-			ecx = vcClassByType(eax >> 16);
+			edx = handle_2;
+			ecx = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = edx;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
 			vcObjectCacheData = eax;
 			ecx = eax;
 		}
@@ -2366,17 +2366,17 @@ void ObjectGetAttachPointBox(uint32_t handle, uint32_t index, uint32_t entry)
    0x478. */
 void ObjectFadeIn(uint32_t handle, uint32_t value)
 {
-	uint32_t eax = 0;
+	uint32_t eax = 0, handle_2 = 0;
 
-	eax = handle;
-	if (eax != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			eax = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 		}
 	}
@@ -2391,23 +2391,23 @@ void ObjectFadeIn(uint32_t handle, uint32_t value)
    0x8 and 0x10 of the object's field 0xC0, and returns the object. */
 uint32_t ObjectStopFade(uint32_t handle)
 {
-	uint32_t eax = 0;
+	uint32_t eax = 0, handle_2 = 0;
 
-	eax = handle;
-	if (eax == vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 == vcObjectCacheHandle)
 	{
 		eax = vcObjectCacheData;
 		MEM32(eax + 0xC0u) = MEM32(eax + 0xC0u) & ~0x18u;
 		return eax;
 	}
-	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 	{
 		eax = 0u;
 		MEM32(0xC0u) = MEM32(0xC0u) & ~0x18u;
 		return eax;
 	}
-	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+	vcObjectCacheHandle = handle_2;
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
 	MEM32(eax + 0xC0u) = MEM32(eax + 0xC0u) & ~0x18u;
 	return eax;
@@ -2512,7 +2512,7 @@ void TransformTrackSamplerInit(uint32_t eax, uint32_t ecx, uint32_t arg0, uint32
    quaternion at edx and computes the position into arg0, otherwise copies the current key. */
 void TransformTrackSample(uint32_t edx, uint32_t esi, uint32_t position)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, factor = 0, from = 0, result = 0, to = 0, vector3 = 0, vector3_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, factor = 0, from = 0, quaternion = 0, to = 0, vector3 = 0, vector3_2 = 0;
 	uint32_t stack = 0, stack_8 = 0, stack_C = 0, saved_position = 0;
 	double t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
 
@@ -2553,8 +2553,8 @@ void TransformTrackSample(uint32_t edx, uint32_t esi, uint32_t position)
 		factor = MEM32(esi + 0x1Cu);
 		to = ebx;
 		from = edi;
-		result = edx;
-		QuaternionSlerp(result, from, to, factor);
+		quaternion = edx;
+		QuaternionSlerp(quaternion, from, to, factor);
 		stack_C = MEM32(esi + 0x1Cu);
 		stack_8 = ebx + 0x10u;
 		stack = edi + 0x10u;
@@ -2587,33 +2587,33 @@ void TransformTrackSample(uint32_t edx, uint32_t esi, uint32_t position)
    writes a single sample into edi. */
 void TransformStateBlend(uint32_t eax, uint32_t edx, uint32_t edi, uint32_t weight, uint32_t position)
 {
-	uint32_t eax_2 = 0, ebx = 0, ecx = 0, edx_2 = 0, esi = 0, factor = 0, from = 0, position_2 = 0, result = 0, to = 0;
+	uint32_t eax_2 = 0, ebx = 0, ecx = 0, edx_2 = 0, esi = 0, factor = 0, from = 0, position_2 = 0, position_3 = 0, result = 0, to = 0;
 	uint32_t stack_3C = 0, stack = 0, saved_position = 0, saved_weight = 0;
 	double t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
 
 	g_esp = g_esp - 0x38u;
 	saved_weight = weight;
 	saved_position = position;
-	ecx = position;
+	position_2 = position;
 	ebx = eax;
 	esi = edx;
 	if (x87_float(weight) == 0.0f)
 	{
-		position_2 = ecx;
+		position_3 = position_2;
 		edx_2 = edi;
-		TransformTrackSample(edx_2, esi, position_2);
+		TransformTrackSample(edx_2, esi, position_3);
 		g_esp = g_esp + 0x38u;
 		return;
 	}
 	if (x87_float(weight) != 1.0)
 	{
-		position_2 = g_esp;
+		position_3 = g_esp;
 		edx_2 = g_esp + 0x28u;
-		TransformTrackSample(edx_2, esi, position_2);
-		position_2 = g_esp + 0xCu;
+		TransformTrackSample(edx_2, esi, position_3);
+		position_3 = g_esp + 0xCu;
 		edx_2 = g_esp + 0x18u;
 		esi = ebx;
-		TransformTrackSample(edx_2, esi, position_2);
+		TransformTrackSample(edx_2, esi, position_3);
 		factor = saved_weight;
 		to = g_esp + 0x18u;
 		from = g_esp + 0x28u;
@@ -2637,10 +2637,10 @@ void TransformStateBlend(uint32_t eax, uint32_t edx, uint32_t edi, uint32_t weig
 		g_esp = g_esp + 0x38u;
 		return;
 	}
-	position_2 = ecx;
+	position_3 = position_2;
 	edx_2 = edi;
 	esi = ebx;
-	TransformTrackSample(edx_2, esi, position_2);
+	TransformTrackSample(edx_2, esi, position_3);
 	g_esp = g_esp + 0x38u;
 }
 
@@ -2648,7 +2648,7 @@ void TransformStateBlend(uint32_t eax, uint32_t edx, uint32_t edi, uint32_t weig
    keyframes, or copies them when the blend factor is zero. */
 uint32_t AnimationKeyframeInterpolate(uint32_t edx, uint32_t esi, uint32_t position)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, factor = 0, fraction = 0, from = 0, out = 0, result = 0, to = 0, vector3 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, factor = 0, fraction = 0, from = 0, quaternion = 0, to = 0, vector3 = 0, vector3_2 = 0;
 	uint32_t saved_position = 0;
 
 	saved_position = position;
@@ -2684,13 +2684,13 @@ uint32_t AnimationKeyframeInterpolate(uint32_t edx, uint32_t esi, uint32_t posit
 		factor = MEM32(esi + 0x1Cu);
 		to = ebx;
 		from = edi;
-		result = edx;
-		QuaternionSlerp(result, from, to, factor);
+		quaternion = edx;
+		QuaternionSlerp(quaternion, from, to, factor);
 		fraction = MEM32(esi + 0x1Cu);
 		to = ebx + 0x10u;
 		from = edi + 0x10u;
-		out = saved_position;
-		VectorLerp(out, from, to, fraction);
+		vector3_2 = saved_position;
+		VectorLerp(vector3_2, from, to, fraction);
 		eax = 1u;
 		return eax;
 	}
@@ -3547,17 +3547,17 @@ void MultiSubObjectRebuildMatrices(uint32_t handle)
    its priority (+0x30) to arg1 and 1.0f at +0x1C and +0x40, returning the entry. */
 uint32_t MotionListCreateEntry(uint32_t handle, uint32_t priority)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, handle_2 = 0, priority_2 = 0;
 
-	eax = handle;
-	if (eax != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			ebx = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			ebx = eax;
 		}
@@ -3565,14 +3565,14 @@ uint32_t MotionListCreateEntry(uint32_t handle, uint32_t priority)
 	else
 		ebx = vcObjectCacheData;
 	eax = MEM32(ebx + 0xF4u);
-	ebp = priority;
+	priority_2 = priority;
 	esi = 0u;
 	if ((int32_t)eax > 0)
 	{
 		ecx = ebx + 0x128u;
 		do
 		{
-			if (MEM32(ecx) <= ebp)
+			if (MEM32(ecx) <= priority_2)
 				break;
 			ecx += 0x44u;
 			esi++;
@@ -3585,7 +3585,7 @@ uint32_t MotionListCreateEntry(uint32_t handle, uint32_t priority)
 	edx = esi * 0x44u + ebx + 0xF8u;
 	x86_rep_stos32(edx, 0u, 0x11u);
 	MEM32(edx + 0x20u) = vcGameTime;
-	MEM32(edx + 0x30u) = ebp;
+	MEM32(edx + 0x30u) = priority_2;
 	MEM32(edx + 0x1Cu) = 0x3F800000u;
 	MEM32(edx + 0x40u) = 0x3F800000u;
 	eax = edx;
@@ -3596,18 +3596,18 @@ uint32_t MotionListCreateEntry(uint32_t handle, uint32_t priority)
    entry (+0x128), stamping vcGameTime into +0xF0. */
 void MotionListResetState(uint32_t handle)
 {
-	uint32_t eax = 0, ecx = 0;
+	uint32_t eax = 0, ecx = 0, handle_2 = 0;
 
-	eax = handle;
+	handle_2 = handle;
 	ecx = 0u;
-	if (eax != vcObjectCacheHandle)
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == ecx || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == ecx || (handle_2 & ~0xFFFFFFu) != 0u)
 			eax = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 		}
 	}
@@ -3624,23 +3624,23 @@ void MotionListResetState(uint32_t handle)
    as start time, 1.0 speed, arg5 as priority and arg4|8 as flags. */
 uint32_t ObjectMotionStart(uint32_t handle, uint32_t motion_handle, uint32_t arg2, uint32_t blend_ms, uint32_t flags, uint32_t priority)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle_2 = 0, priority_2 = 0;
 	uint32_t saved_flags = 0, saved_blend_ms = 0, saved_arg2 = 0, saved_motion_handle = 0;
 
 	saved_motion_handle = motion_handle;
 	saved_arg2 = arg2;
 	saved_blend_ms = blend_ms;
 	saved_flags = flags;
-	eax = handle;
+	handle_2 = handle;
 	edi = 0u;
-	if (eax != vcObjectCacheHandle)
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == edi || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == edi || (handle_2 & ~0xFFFFFFu) != 0u)
 			ebx = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			ebx = eax;
 		}
@@ -3648,14 +3648,14 @@ uint32_t ObjectMotionStart(uint32_t handle, uint32_t motion_handle, uint32_t arg
 	else
 		ebx = vcObjectCacheData;
 	eax = MEM32(ebx + 0xF4u);
-	ebp = priority;
+	priority_2 = priority;
 	esi = 0u;
 	if ((int32_t)edi < (int32_t)eax)
 	{
 		ecx = ebx + 0x128u;
 		do
 		{
-			if (MEM32(ecx) <= ebp)
+			if (MEM32(ecx) <= priority_2)
 				break;
 			ecx += 0x44u;
 			esi++;
@@ -3679,7 +3679,7 @@ uint32_t ObjectMotionStart(uint32_t handle, uint32_t motion_handle, uint32_t arg
 	MEM32(eax + 0x2Cu) = edi;
 	MEM32(eax + 0x3Cu) = edi;
 	MEM32(eax + 0x24u) = saved_blend_ms;
-	MEM32(eax + 0x30u) = ebp;
+	MEM32(eax + 0x30u) = priority_2;
 	MEM32(eax + 0x38u) = saved_flags | 8u;
 	MEM32(eax + 0x40u) = 0x3F800000u;
 	return eax;
@@ -3689,21 +3689,21 @@ uint32_t ObjectMotionStart(uint32_t handle, uint32_t motion_handle, uint32_t arg
    +0x38, its end time (+0x2C) being vcGameTime plus ObjectCacheGetDurationMs(arg1). */
 uint32_t MotionListCreateEntryPlayOnce(uint32_t handle, uint32_t motion_handle, uint32_t blend_ms, uint32_t priority)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle_2 = 0, priority_2 = 0;
 	uint32_t saved_blend_ms = 0, saved_motion_handle = 0;
 
 	saved_motion_handle = motion_handle;
 	saved_blend_ms = blend_ms;
-	eax = handle;
+	handle_2 = handle;
 	edi = 0u;
-	if (eax != vcObjectCacheHandle)
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == edi || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == edi || (handle_2 & ~0xFFFFFFu) != 0u)
 			ebx = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			ebx = eax;
 		}
@@ -3711,14 +3711,14 @@ uint32_t MotionListCreateEntryPlayOnce(uint32_t handle, uint32_t motion_handle, 
 	else
 		ebx = vcObjectCacheData;
 	eax = MEM32(ebx + 0xF4u);
-	ebp = priority;
+	priority_2 = priority;
 	esi = 0u;
 	if ((int32_t)edi < (int32_t)eax)
 	{
 		ecx = ebx + 0x128u;
 		do
 		{
-			if (MEM32(ecx) <= ebp)
+			if (MEM32(ecx) <= priority_2)
 				break;
 			ecx += 0x44u;
 			esi++;
@@ -3747,7 +3747,7 @@ uint32_t MotionListCreateEntryPlayOnce(uint32_t handle, uint32_t motion_handle, 
 	ecx = MEM32(esi + 0x20u);
 	MEM32(esi + 0x3Cu) = edi;
 	eax += ecx;
-	MEM32(esi + 0x30u) = ebp;
+	MEM32(esi + 0x30u) = priority_2;
 	MEM32(esi + 0x40u) = 0x3F800000u;
 	MEM32(esi + 0x2Cu) = eax;
 	MEM32(esi + 0x38u) = 0x58u;
@@ -3758,7 +3758,7 @@ uint32_t MotionListCreateEntryPlayOnce(uint32_t handle, uint32_t motion_handle, 
    ObjectCacheGetDurationMs(arg1), arg4 in both time fields and 0x5C as flags. */
 void ObjectMotionStartPlayOnce(uint32_t handle, uint32_t motion_handle, uint32_t arg2, uint32_t arg3, uint32_t blend_ms, uint32_t priority)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, esi = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, esi = 0, handle_2 = 0;
 	uint32_t saved_priority = 0, saved_blend_ms = 0, saved_arg3 = 0, saved_arg2 = 0, saved_motion_handle = 0;
 
 	saved_motion_handle = motion_handle;
@@ -3766,16 +3766,16 @@ void ObjectMotionStartPlayOnce(uint32_t handle, uint32_t motion_handle, uint32_t
 	saved_arg3 = arg3;
 	saved_blend_ms = blend_ms;
 	saved_priority = priority;
-	eax = handle;
+	handle_2 = handle;
 	ebp = 0u;
-	if (eax != vcObjectCacheHandle)
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == ebp || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == ebp || (handle_2 & ~0xFFFFFFu) != 0u)
 			ebx = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			ebx = eax;
 		}
@@ -3828,21 +3828,21 @@ void ObjectMotionStartPlayOnce(uint32_t handle, uint32_t motion_handle, uint32_t
    from ObjectCacheGetDurationMs plus vcGameTime. */
 uint32_t MotionListAdd(uint32_t handle, uint32_t motion_handle, uint32_t blend_ms, uint32_t priority)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle_2 = 0, priority_2 = 0;
 	uint32_t saved_blend_ms = 0, saved_motion_handle = 0;
 
 	saved_motion_handle = motion_handle;
 	saved_blend_ms = blend_ms;
-	eax = handle;
+	handle_2 = handle;
 	edi = 0u;
-	if (eax != vcObjectCacheHandle)
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == edi || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == edi || (handle_2 & ~0xFFFFFFu) != 0u)
 			ebx = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			ebx = eax;
 		}
@@ -3850,14 +3850,14 @@ uint32_t MotionListAdd(uint32_t handle, uint32_t motion_handle, uint32_t blend_m
 	else
 		ebx = vcObjectCacheData;
 	eax = MEM32(ebx + 0xF4u);
-	ebp = priority;
+	priority_2 = priority;
 	esi = 0u;
 	if ((int32_t)edi < (int32_t)eax)
 	{
 		ecx = ebx + 0x128u;
 		do
 		{
-			if (MEM32(ecx) <= ebp)
+			if (MEM32(ecx) <= priority_2)
 				break;
 			ecx += 0x44u;
 			esi++;
@@ -3886,7 +3886,7 @@ uint32_t MotionListAdd(uint32_t handle, uint32_t motion_handle, uint32_t blend_m
 	ecx = MEM32(esi + 0x20u);
 	MEM32(esi + 0x3Cu) = edi;
 	eax += ecx;
-	MEM32(esi + 0x30u) = ebp;
+	MEM32(esi + 0x30u) = priority_2;
 	MEM32(esi + 0x40u) = 0x3F800000u;
 	MEM32(esi + 0x2Cu) = eax;
 	MEM32(esi + 0x38u) = 0x5Au;
@@ -3897,18 +3897,18 @@ uint32_t MotionListAdd(uint32_t handle, uint32_t motion_handle, uint32_t blend_m
    clear, or 0 if none. */
 uint32_t MotionListFindFreeSlot(uint32_t handle)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle_2 = 0;
 
-	ecx = handle;
+	handle_2 = handle;
 	eax = 0u;
-	if (ecx != vcObjectCacheHandle)
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (ecx == 0u || (ecx & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			edi = 0u;
 		else
 		{
-			vcObjectCacheHandle = ecx;
-			ecx = MEM32((ecx & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			ecx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = ecx;
 			edi = ecx;
 		}
@@ -3934,17 +3934,17 @@ uint32_t MotionListFindFreeSlot(uint32_t handle)
 /* Returns the index of the first motion entry whose flags byte at +0x38 has bit 0 set, or -1 if none. */
 uint32_t MotionListFindActiveIndex(uint32_t handle)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, handle_2 = 0;
 
-	eax = handle;
-	if (eax != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			ecx = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			ecx = eax;
 		}
@@ -3974,17 +3974,17 @@ uint32_t MotionListFindActiveIndex(uint32_t handle)
    motion pointer at +4 when the flags byte at +0x38 has bit 4 set, or 0 if none. */
 uint32_t MotionListFindByMotion(uint32_t handle, uint32_t motion_handle)
 {
-	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, esi = 0, handle_2 = 0, motion_handle_2 = 0;
 
-	eax = handle;
-	if (eax != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			edi = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			edi = eax;
 		}
@@ -3998,18 +3998,18 @@ uint32_t MotionListFindByMotion(uint32_t handle, uint32_t motion_handle)
 		eax = 0u;
 		return eax;
 	}
-	edx = motion_handle;
+	motion_handle_2 = motion_handle;
 	eax = edi + 0xF8u;
 	for (;;)
 	{
 		ebp = MEM32(eax);
 		if ((MEM8(eax + 0x38u) & 4u) != 0u)
 		{
-			if (ebp == edx)
+			if (ebp == motion_handle_2)
 				break;
 			ebp = MEM32(eax + 4u);
 		}
-		if (ebp == edx)
+		if (ebp == motion_handle_2)
 			break;
 		ecx++;
 		eax += 0x44u;
@@ -4026,24 +4026,24 @@ uint32_t MotionListFindByMotion(uint32_t handle, uint32_t motion_handle)
 /* Sets the object's motion list count at +0xF4 to 0. */
 uint32_t MotionListClear(uint32_t handle)
 {
-	uint32_t eax = 0, ecx = 0;
+	uint32_t eax = 0, ecx = 0, handle_2 = 0;
 
-	eax = handle;
-	if (eax == vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 == vcObjectCacheHandle)
 	{
 		eax = vcObjectCacheData;
 		MEM32(eax + 0xF4u) = 0u;
 		return eax;
 	}
 	ecx = 0u;
-	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 	{
 		eax = 0u;
 		MEM32(0xF4u) = ecx;
 		return eax;
 	}
-	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+	vcObjectCacheHandle = handle_2;
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
 	MEM32(eax + 0xF4u) = ecx;
 	return eax;
@@ -4052,24 +4052,24 @@ uint32_t MotionListClear(uint32_t handle)
 /* Sets the first motion entry's priority field at +0x128 to 0. */
 uint32_t MotionListClearFirstPriority(uint32_t handle)
 {
-	uint32_t eax = 0, ecx = 0;
+	uint32_t eax = 0, ecx = 0, handle_2 = 0;
 
-	eax = handle;
-	if (eax == vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 == vcObjectCacheHandle)
 	{
 		eax = vcObjectCacheData;
 		MEM32(eax + 0x128u) = 0u;
 		return eax;
 	}
 	ecx = 0u;
-	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 	{
 		eax = 0u;
 		MEM32(0x128u) = ecx;
 		return eax;
 	}
-	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+	vcObjectCacheHandle = handle_2;
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
 	MEM32(eax + 0x128u) = ecx;
 	return eax;
@@ -4081,18 +4081,18 @@ uint32_t MotionListClearFirstPriority(uint32_t handle)
    fraction. The ground movement update (0x4E2C0 and 0x4FB50) calls it when its motion changes. */
 uint32_t MotionEntrySwitchMotion(uint32_t eax, uint32_t entry, uint32_t motion_handle)
 {
-	uint32_t edi = 0, edx = 0, esi = 0, motion_entry = 0, previous_motion = 0;
+	uint32_t edi = 0, esi = 0, motion_entry = 0, motion_handle_2 = 0, previous_motion = 0;
 	double f0 = 0;
 
-	edx = motion_handle;
-	if (edx == 0u)
+	motion_handle_2 = motion_handle;
+	if (motion_handle_2 == 0u)
 		return eax;
 	motion_entry = entry;
 	MotionEntry_previous_motion(motion_entry) = MotionEntry_motion(motion_entry);
 	MEM32(motion_entry + 0x10u) = MEM32(motion_entry + 0x14u);
 	MotionEntry_previous_time_BITS(motion_entry) = MotionEntry_time_BITS(motion_entry);
 	previous_motion = MotionEntry_previous_motion(motion_entry);
-	MotionEntry_motion(motion_entry) = edx;
+	MotionEntry_motion(motion_entry) = motion_handle_2;
 	esi = vcObjectCacheHandle;
 	if (previous_motion != esi)
 	{
@@ -4116,14 +4116,14 @@ uint32_t MotionEntrySwitchMotion(uint32_t eax, uint32_t entry, uint32_t motion_h
 		eax = vcObjectCacheData;
 		edi = eax;
 	}
-	if (edx == esi)
+	if (motion_handle_2 == esi)
 	{
 		f0 = x87_round((double)MotionEntry_previous_time(motion_entry) / (double)(int32_t)MEM32(edi));
 		MotionEntry_time(motion_entry) = (float)x87_round((double)(int32_t)MEM32(eax) * f0);
 		MEMF(motion_entry + 0x14u) = (float)x87_round((double)(int32_t)MEM32(eax) * f0);
 		return eax;
 	}
-	if ((edx & ~0xFFFFFFu) != 0u)
+	if ((motion_handle_2 & ~0xFFFFFFu) != 0u)
 	{
 		eax = 0u;
 		f0 = x87_round((double)MotionEntry_previous_time(motion_entry) / (double)(int32_t)MEM32(edi));
@@ -4131,8 +4131,8 @@ uint32_t MotionEntrySwitchMotion(uint32_t eax, uint32_t entry, uint32_t motion_h
 		MEMF(motion_entry + 0x14u) = (float)x87_round((double)(int32_t)MEM32(eax) * f0);
 		return eax;
 	}
-	vcObjectCacheHandle = edx;
-	eax = MEM32((edx & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(edx >> 16) + 0x6Cu));
+	vcObjectCacheHandle = motion_handle_2;
+	eax = MEM32((motion_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(motion_handle_2 >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
 	f0 = x87_round((double)MotionEntry_previous_time(motion_entry) / (double)(int32_t)MEM32(edi));
 	MotionEntry_time(motion_entry) = (float)x87_round((double)(int32_t)MEM32(eax) * f0);
@@ -4146,18 +4146,18 @@ uint32_t MotionEntrySwitchMotion(uint32_t eax, uint32_t entry, uint32_t motion_h
    data's dimensions, returning that data pointer. */
 uint32_t ObjectCacheSetHandle(uint32_t record, uint32_t handle)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, record_2 = 0;
 	double f0 = 0;
 
 	eax = handle;
 	if (eax == 0u)
 		return eax;
-	edx = record;
-	MEM32(edx + 4u) = MEM32(edx);
-	MEM32(edx + 0x14u) = MEM32(edx + 0x10u);
-	ecx = MEM32(edx + 8u);
-	MEM32(edx) = eax;
-	MEM32(edx + 0xCu) = ecx;
+	record_2 = record;
+	MEM32(record_2 + 4u) = MEM32(record_2);
+	MEM32(record_2 + 0x14u) = MEM32(record_2 + 0x10u);
+	ecx = MEM32(record_2 + 8u);
+	MEM32(record_2) = eax;
+	MEM32(record_2 + 0xCu) = ecx;
 	esi = vcObjectCacheHandle;
 	if (eax != esi)
 	{
@@ -4181,28 +4181,28 @@ uint32_t ObjectCacheSetHandle(uint32_t record, uint32_t handle)
 		eax = vcObjectCacheData;
 		edi = eax;
 	}
-	ecx = MEM32(edx + 4u);
+	ecx = MEM32(record_2 + 4u);
 	if (ecx == esi)
 	{
-		f0 = x87_round(FLOAT_AT(edx + 0xCu) / (double)(int32_t)MEM32(eax));
-		MEMF(edx + 8u) = (float)x87_round((double)(int32_t)MEM32(edi) * f0);
-		MEMF(edx + 0x10u) = (float)x87_round((double)(int32_t)MEM32(edi) * f0);
+		f0 = x87_round(FLOAT_AT(record_2 + 0xCu) / (double)(int32_t)MEM32(eax));
+		MEMF(record_2 + 8u) = (float)x87_round((double)(int32_t)MEM32(edi) * f0);
+		MEMF(record_2 + 0x10u) = (float)x87_round((double)(int32_t)MEM32(edi) * f0);
 		return eax;
 	}
 	if (ecx == 0u || (ecx & ~0xFFFFFFu) != 0u)
 	{
 		eax = 0u;
-		f0 = x87_round(FLOAT_AT(edx + 0xCu) / (double)(int32_t)MEM32(eax));
-		MEMF(edx + 8u) = (float)x87_round((double)(int32_t)MEM32(edi) * f0);
-		MEMF(edx + 0x10u) = (float)x87_round((double)(int32_t)MEM32(edi) * f0);
+		f0 = x87_round(FLOAT_AT(record_2 + 0xCu) / (double)(int32_t)MEM32(eax));
+		MEMF(record_2 + 8u) = (float)x87_round((double)(int32_t)MEM32(edi) * f0);
+		MEMF(record_2 + 0x10u) = (float)x87_round((double)(int32_t)MEM32(edi) * f0);
 		return eax;
 	}
 	vcObjectCacheHandle = ecx;
 	eax = MEM32((ecx & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
-	f0 = x87_round(FLOAT_AT(edx + 0xCu) / (double)(int32_t)MEM32(eax));
-	MEMF(edx + 8u) = (float)x87_round((double)(int32_t)MEM32(edi) * f0);
-	MEMF(edx + 0x10u) = (float)x87_round((double)(int32_t)MEM32(edi) * f0);
+	f0 = x87_round(FLOAT_AT(record_2 + 0xCu) / (double)(int32_t)MEM32(eax));
+	MEMF(record_2 + 8u) = (float)x87_round((double)(int32_t)MEM32(edi) * f0);
+	MEMF(record_2 + 0x10u) = (float)x87_round((double)(int32_t)MEM32(edi) * f0);
 	return eax;
 }
 
@@ -4568,7 +4568,7 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 {
 	bool L_12151C = false;
 	uint32_t zero = 0;
-	uint32_t arg0 = 0, box = 0, box_2 = 0, camera_2 = 0, corner_a = 0, corner_b = 0, direction = 0, draw_record = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, group_index = 0, ignored = 0, ignored_2 = 0, level = 0, list_index = 0, mesh = 0, multi_sub = 0, new_planes = 0, planes = 0, planes_2 = 0, position = 0, query_box = 0, query_sphere = 0, rotation = 0, vector3 = 0;
+	uint32_t box = 0, box_2 = 0, camera_2 = 0, camera_3 = 0, corner_a = 0, corner_b = 0, direction = 0, draw_record = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, group_index = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, level = 0, list_index = 0, mesh = 0, multi_sub = 0, new_planes = 0, planes = 0, planes_2 = 0, position = 0, query_box = 0, rotation = 0, vector3 = 0, vector3_2 = 0;
 	uint32_t stack_A0 = 0, stack_A4 = 0, saved_point = 0, saved_skip_cull = 0, saved_camera = 0, saved_handle = 0;
 	uint32_t t3 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
@@ -4578,15 +4578,15 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 	saved_camera = camera;
 	saved_skip_cull = skip_cull;
 	saved_point = point;
-	eax = handle;
-	if (eax != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			esi = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			esi = eax;
 		}
@@ -4630,9 +4630,9 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 	eax = camera_2 + 0x290u;
 	MEM32(g_esp + 8u) = eax;
 	ebx = MEM32(g_esp + 8u);
-	vector3 = saved_point;
-	t2 = x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(vector3));
-	MEMF(g_esp) = (float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(vector3))));
+	vector3_2 = saved_point;
+	t2 = x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(vector3_2));
+	MEMF(g_esp) = (float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(vector3_2)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(vector3_2))));
 	ecx = MEM32(esi + 0xC0u);
 	MEMF(g_esp + 8u) = (float)x87_round(x87_round(FLOAT_AT(g_esp) - FLOAT_AT(eax + 0xCu)) * (double)Camera_field_of_view(camera_2));
 	if ((ecx & 8u) == 0u)
@@ -4764,9 +4764,9 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 						MEM32(ebx) = MEM32(g_esp);
 						stack_A4 = saved_camera;
 					}
-					arg0 = stack_A4;
+					camera_3 = stack_A4;
 					list_index = stack_A0;
-					draw_record = ArrayAppendSlot(edx, arg0, list_index);
+					draw_record = ArrayAppendSlot(edx, camera_3, list_index);
 					DrawRecord_depth_BITS(draw_record) = MEM32(g_esp + 8u);
 					DrawRecord_draw(draw_record) = 0x141AB0u;
 					DrawRecord_object(draw_record) = saved_handle;
@@ -4789,9 +4789,9 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 	MEM32(g_esp + 0xCu) = 0u;
 	if ((int32_t)eax <= 0)
 	{
-		query_sphere = saved_point;
+		vector3 = saved_point;
 		query_box = esi + 0x60u;
-		eax = SceneGraphCollectValidObjects(esi, query_box, query_sphere);
+		eax = SceneGraphCollectValidObjects(esi, query_box, vector3);
 		g_esp = g_esp + 0x8Cu;
 		return eax;
 	}
@@ -4871,9 +4871,9 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 		MEM32(g_esp + 4u) = edi;
 		MEM32(g_esp) = ecx;
 	} while ((int32_t)ebx < (int32_t)eax);
-	query_sphere = saved_point;
+	vector3 = saved_point;
 	query_box = esi + 0x60u;
-	eax = SceneGraphCollectValidObjects(esi, query_box, query_sphere);
+	eax = SceneGraphCollectValidObjects(esi, query_box, vector3);
 	g_esp = g_esp + 0x8Cu;
 	return eax;
 }
@@ -4884,26 +4884,26 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
    MultiSubObjectUpdateBounds. */
 void MultiSubObjectAssign(uint32_t handle, uint32_t model_handle)
 {
-	uint32_t count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, group = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, object_handle = 0, ptr = 0, size = 0, value = 0;
+	uint32_t count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, group = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, object_handle = 0, ptr = 0, size = 0, value = 0;
 	uint32_t stack_1FFFFC = 0, saved_handle = 0;
 
 	saved_handle = handle;
 	stack_1FFFFC = model_handle;
 	eax = vcObjectCacheHandle;
-	ebx = handle;
-	if (ebx != eax)
+	handle_2 = handle;
+	if (handle_2 != eax)
 	{
-		if (ebx == 0u || (ebx & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		{
 			ebp = vcObjectCacheData;
 			esi = 0u;
 		}
 		else
 		{
-			edx = vcClassByType(ebx >> 16);
-			eax = ebx;
+			edx = vcClassByType(handle_2 >> 16);
+			eax = handle_2;
 			vcObjectCacheHandle = eax;
-			ebp = MEM32((ebx & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			ebp = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
 			vcObjectCacheData = ebp;
 			esi = ebp;
 		}
@@ -4995,7 +4995,7 @@ void MultiSubObjectAssign(uint32_t handle, uint32_t model_handle)
 		MEM32(esi + 0xCCu) = eax;
 	}
 	edi = MEM32(ebp + 0x10u);
-	handle = ebx;
+	handle = handle_2;
 	MultiSubObjectRebuildMatrices(handle);
 	ebx = 0u;
 	if ((int32_t)MEM32(ebp + 4u) > 0)
@@ -5038,10 +5038,10 @@ void MultiSubObjectAssign(uint32_t handle, uint32_t model_handle)
    with a zero argument for each index, removing the sub-object's children. */
 void MultiSubObjectRemoveChildren(uint32_t handle)
 {
-	uint32_t ebx = 0, ecx = 0, edi = 0, enabled = 0, esi = 0, part = 0;
+	uint32_t ebx = 0, ecx = 0, enabled = 0, esi = 0, handle_2 = 0, part = 0;
 
-	edi = handle;
-	if (edi == vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 == vcObjectCacheHandle)
 	{
 		ebx = vcObjectCacheData;
 		esi = 0u;
@@ -5051,14 +5051,14 @@ void MultiSubObjectRemoveChildren(uint32_t handle)
 			{
 				enabled = 0u;
 				part = esi;
-				handle = edi;
+				handle = handle_2;
 				ObjectSetNodeEnabled(handle, part, enabled);
 				esi++;
 			} while ((int32_t)esi < (int32_t)MEM32(ebx + 0x290u));
 		}
 		return;
 	}
-	if (edi == 0u || (edi & ~0xFFFFFFu) != 0u)
+	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 	{
 		ebx = 0u;
 		esi = 0u;
@@ -5068,16 +5068,16 @@ void MultiSubObjectRemoveChildren(uint32_t handle)
 			{
 				enabled = 0u;
 				part = esi;
-				handle = edi;
+				handle = handle_2;
 				ObjectSetNodeEnabled(handle, part, enabled);
 				esi++;
 			} while ((int32_t)esi < (int32_t)MEM32(ebx + 0x290u));
 		}
 		return;
 	}
-	ecx = vcClassByType(edi >> 16);
-	vcObjectCacheHandle = edi;
-	ebx = MEM32((edi & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+	ecx = vcClassByType(handle_2 >> 16);
+	vcObjectCacheHandle = handle_2;
+	ebx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
 	vcObjectCacheData = ebx;
 	esi = 0u;
 	if ((int32_t)MEM32(ebx + 0x290u) > 0)
@@ -5086,7 +5086,7 @@ void MultiSubObjectRemoveChildren(uint32_t handle)
 		{
 			enabled = 0u;
 			part = esi;
-			handle = edi;
+			handle = handle_2;
 			ObjectSetNodeEnabled(handle, part, enabled);
 			esi++;
 		} while ((int32_t)esi < (int32_t)MEM32(ebx + 0x290u));
@@ -5097,18 +5097,18 @@ void MultiSubObjectRemoveChildren(uint32_t handle)
    the slot's 0xA0 flags and stores arg1-1 as its count at +0x34, otherwise clearing those flags. */
 void MotionListAllocateSlot(uint32_t handle, uint32_t play_count)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, motion_list_entry = 0;
+	uint32_t ecx = 0, edx = 0, handle_2 = 0, motion_list_entry = 0;
 	uint32_t saved_play_count = 0;
 
 	saved_play_count = play_count;
-	eax = handle;
-	if (eax != vcObjectCacheHandle && eax != 0u && (eax & ~0xFFFFFFu) == 0u)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle && handle_2 != 0u && (handle_2 & ~0xFFFFFFu) == 0u)
 	{
-		edx = vcClassByType(eax >> 16);
-		vcObjectCacheHandle = eax;
-		vcObjectCacheData = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+		edx = vcClassByType(handle_2 >> 16);
+		vcObjectCacheHandle = handle_2;
+		vcObjectCacheData = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
 	}
-	handle = eax;
+	handle = handle_2;
 	motion_list_entry = MotionListFindFreeSlot(handle);
 	ecx = saved_play_count;
 	if (ecx <= 1u)
@@ -5125,7 +5125,7 @@ void MotionListAllocateSlot(uint32_t handle, uint32_t play_count)
    references, rebuilds its matrices and copies the scene object. Hands back the new record. */
 uint32_t vcMultiSubObject_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t aim_node_count = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, from = 0, group = 0, groups = 0, index = 0, main_object = 0, nodes = 0, object_handle = 0, vc_multi_sub_object = 0;
+	uint32_t aim_node_count = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, group = 0, groups = 0, index = 0, main_object = 0, nodes = 0, object_handle = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0;
 	uint32_t stack = 0, stack_1FFFFC = 0, saved_handle = 0;
 
 	saved_handle = handle;
@@ -5203,9 +5203,9 @@ uint32_t vcMultiSubObject_Copy(uint32_t handle, uint32_t source)
 	handle = ebx;
 	MEM32(esi + 0xE0u) = 0u;
 	MultiSubObjectRebuildMatrices(handle);
-	from = vc_multi_sub_object;
+	vc_multi_sub_object_2 = vc_multi_sub_object;
 	handle = ebx;
-	x86_call(vcSceneObjectCopy_entry, 0x00121B34u, 2, handle, from);
+	x86_call(vcSceneObjectCopy_entry, 0x00121B34u, 2, handle, vc_multi_sub_object_2);
 	eax = esi;
 	return eax;
 }
@@ -5216,7 +5216,7 @@ uint32_t vcMultiSubObject_Copy(uint32_t handle, uint32_t source)
    its transform. Hands back 1. */
 uint32_t vcMultiSubObject_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t multi_sub_object)
 {
-	uint32_t box = 0, buffer = 0, count = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, file_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, model_handle = 0, position = 0, to = 0;
+	uint32_t box = 0, buffer = 0, count = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, file_2 = 0, file_3 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, model_handle = 0, position = 0, to = 0;
 	uint32_t saved_eax = 0, stack_1FFFF4 = 0, saved_version = 0, saved_handle = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -5232,27 +5232,27 @@ uint32_t vcMultiSubObject_Load(uint32_t handle, uint32_t file, uint32_t version,
 		return eax;
 	}
 	esi = stack_1FFFF4;
-	edi = file;
+	file_2 = file;
 	count = 1u;
 	ebp = esi + 0x24u;
 	buffer = ebp;
-	file_2 = edi;
-	FileReadTriples(file_2, buffer, count, &ignored, &ignored_2);
+	file_3 = file_2;
+	FileReadTriples(file_3, buffer, count, &ignored, &ignored_2);
 	buffer = esi;
-	file_2 = edi;
-	FileReadMatrix(file_2, buffer);
+	file_3 = file_2;
+	FileReadMatrix(file_3, buffer);
 	to = esi + 0xC0u;
-	file_2 = edi;
-	x86_call(vcFileReadU32_entry, 0x00121B7Fu, 2, file_2, to);
+	file_3 = file_2;
+	x86_call(vcFileReadU32_entry, 0x00121B7Fu, 2, file_3, to);
 	ignored_2 = g_edx;
 	if (ebx < 8u)
 	{
 		box = g_esp;
-		file_2 = edi;
-		FileReadBox(file_2, box);
+		file_3 = file_2;
+		FileReadBox(file_3, box);
 	}
-	file_2 = edi;
-	eax = x86_call(vcObjectLoad_entry, 0x00121B9Bu, 1, file_2);
+	file_3 = file_2;
+	eax = x86_call(vcObjectLoad_entry, 0x00121B9Bu, 1, file_3);
 	ebx = eax;
 	if (ebx == 0u)
 	{
@@ -5434,14 +5434,14 @@ uint32_t vcMultiSubObjectCreateByName(uint32_t name)
    a changed flag. */
 uint32_t MultiSubObjectCollectChanged(uint32_t multi_sub_object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, handle = 0, list_2 = 0, main_object = 0;
+	uint32_t eax = 0, main_object = 0, vc_collect_list = 0, vc_multi_sub_handle = 0;
 	uint32_t saved_changed = 0;
 
 	saved_changed = changed;
 	main_object = vcMultiSubObject_main_object(multi_sub_object);
-	list_2 = list;
-	handle = main_object;
-	eax = x86_call(vcObjectCollectChanged_entry, 0x00121FD5u, 2, handle, list_2);
+	vc_collect_list = list;
+	vc_multi_sub_handle = main_object;
+	eax = x86_call(vcObjectCollectChanged_entry, 0x00121FD5u, 2, vc_multi_sub_handle, vc_collect_list);
 	eax |= saved_changed;
 	return eax;
 }

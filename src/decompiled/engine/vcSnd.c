@@ -15,21 +15,21 @@
    format's byte rate and the size, plus 250. */
 uint32_t vcSnd_LoadChunk(uint32_t file, uint32_t snd)
 {
-	uint32_t bytes = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, file_2 = 0, ignored = 0, ignored_2 = 0, size = 0, to = 0;
+	uint32_t bytes = 0, eax = 0, edi = 0, edx = 0, esi = 0, file_2 = 0, file_3 = 0, ignored = 0, ignored_2 = 0, size = 0, snd_2 = 0, to = 0;
 
-	ebx = file;
-	ebp = snd;
+	file_2 = file;
+	snd_2 = snd;
 	bytes = 0x12u;
-	esi = ebp + 8u;
+	esi = snd_2 + 8u;
 	to = esi;
-	file_2 = ebx;
-	x86_call(vcFileReadIfOpen_entry, 0x0010CAB8u, 3, file_2, to, bytes);
+	file_3 = file_2;
+	x86_call(vcFileReadIfOpen_entry, 0x0010CAB8u, 3, file_3, to, bytes);
 	ignored = g_eax;
 	ignored_2 = g_edx;
 	edi = esi + 0x14u;
 	to = edi;
-	file_2 = ebx;
-	x86_call(vcFileReadU32_entry, 0x0010CAC2u, 2, file_2, to);
+	file_3 = file_2;
+	x86_call(vcFileReadU32_entry, 0x0010CAC2u, 2, file_3, to);
 	edx = g_edx;
 	size = MEM32(edi);
 	g_edx = edx;
@@ -38,12 +38,12 @@ uint32_t vcSnd_LoadChunk(uint32_t file, uint32_t snd)
 	edx = g_edx;
 	bytes = MEM32(edi);
 	to = eax;
-	file_2 = ebx;
+	file_3 = file_2;
 	MEM32(esi + 0x18u) = eax;
-	x86_call(vcFileReadIfOpen_entry, 0x0010CAD7u, 3, file_2, to, bytes);
+	x86_call(vcFileReadIfOpen_entry, 0x0010CAD7u, 3, file_3, to, bytes);
 	ignored = g_eax;
 	ignored_2 = g_edx;
-	MEM32(ebp + 4u) = x86_udiv64(0u, MEM32(esi + 8u) * 0x3E8u, MEM32(edi)) + 0xFAu;
+	MEM32(snd_2 + 4u) = x86_udiv64(0u, MEM32(esi + 8u) * 0x3E8u, MEM32(edi)) + 0xFAu;
 	eax = 1u;
 	return eax;
 }
@@ -82,12 +82,12 @@ uint32_t vcSnd_Create(uint32_t edx)
 /* The destroy callback of vcSnd: frees its sound channel (vcSndFreeData) and the record. */
 uint32_t vcSnd_Destroy(uint32_t edx, uint32_t snd)
 {
-	uint32_t eax = 0, esi = 0, ignored = 0, ptr = 0;
+	uint32_t eax = 0, ignored = 0, ptr = 0, snd_2 = 0;
 
-	esi = snd;
-	snd = esi;
+	snd_2 = snd;
+	snd = snd_2;
 	edx = vcSndFreeData(edx, snd);
-	ptr = esi;
+	ptr = snd_2;
 	g_edx = edx;
 	x86_call(crt_free, 0x0010DFF6u, 1, ptr);
 	eax = g_eax;
@@ -109,27 +109,27 @@ uint32_t vcSnd_GetSize(void)
    bytes before it), then its wave through the class's load_chunk callback (vcObjectLoadChunk). */
 uint32_t vcSnd_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t snd)
 {
-	uint32_t bytes = 0, eax = 0, esi = 0, file_2 = 0, handle_2 = 0, ignored = 0, to = 0;
+	uint32_t bytes = 0, eax = 0, file_2 = 0, file_3 = 0, handle_2 = 0, ignored = 0, to = 0, vc_snd = 0;
 	uint32_t saved_snd = 0, saved_handle = 0;
 
 	g_esp = g_esp - 0x40u;
 	saved_handle = handle;
 	saved_snd = snd;
-	esi = file;
+	file_2 = file;
 	if (version == 0u)
 	{
 		bytes = 0x40u;
 		to = g_esp;
-		file_2 = esi;
-		x86_call(vcFileReadBytes_entry, 0x0010E02Eu, 3, file_2, to, bytes);
+		file_3 = file_2;
+		x86_call(vcFileReadBytes_entry, 0x0010E02Eu, 3, file_3, to, bytes);
 	}
-	to = saved_snd;
-	file_2 = esi;
-	x86_call(vcFileReadU32_entry, 0x0010E03Cu, 2, file_2, to);
+	vc_snd = saved_snd;
+	file_3 = file_2;
+	x86_call(vcFileReadU32_entry, 0x0010E03Cu, 2, file_3, vc_snd);
 	ignored = g_edx;
 	handle_2 = saved_handle;
-	file_2 = esi;
-	x86_call(vcObjectLoadChunk_entry, 0x0010E047u, 2, file_2, handle_2);
+	file_3 = file_2;
+	x86_call(vcObjectLoadChunk_entry, 0x0010E047u, 2, file_3, handle_2);
 	eax = 1u;
 	g_esp = g_esp + 0x40u;
 	return eax;

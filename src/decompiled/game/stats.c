@@ -16,14 +16,14 @@
 void StatsSlotValuesRestoreOrAllocate(uint32_t allocate, uint32_t *p_eax, uint32_t *p_ebx)
 {
 	uint32_t ebx = *p_ebx;
-	uint32_t count = 0, eax = 0, edi = 0, esi = 0, stat_entry = 0, stat_index = 0, sum = 0;
+	uint32_t allocate_2 = 0, count = 0, eax = 0, esi = 0, stat_entry = 0, stat_index = 0, sum = 0;
 
-	edi = allocate;
+	allocate_2 = allocate;
 	esi = 0u;
 	do
 	{
 		eax = MEM32(esi + SavedStatIds_VA);
-		if (edi == 0u)
+		if (allocate_2 == 0u)
 		{
 			count = MEM32(esi + SavedGameStats_VA);
 			sum = 0u;
@@ -242,16 +242,16 @@ void StatsResetAllSlots(void)
    0xFFFFFFFE, and clears the 0x1EA644 index when it matched. */
 void StatsAccumulateValue(uint32_t stat_index, uint32_t sum, uint32_t count)
 {
-	uint32_t eax = 0, stat_entry = 0;
+	uint32_t stat_entry = 0, stat_index_2 = 0;
 
-	eax = stat_index;
-	if ((int32_t)eax >= 0 && (int32_t)eax < StatsCount)
+	stat_index_2 = stat_index;
+	if ((int32_t)stat_index_2 >= 0 && (int32_t)stat_index_2 < StatsCount)
 	{
-		stat_entry = Stats + eax * 3u * 4u;
+		stat_entry = Stats + stat_index_2 * 3u * 4u;
 		MEM32(stat_entry) = 0xFFFFFFFEu;
 		MEMF(stat_entry + 4u) = (float)x87_round(x87_float(sum) + FLOAT_AT(stat_entry + 4u));
 		MEM32(stat_entry + 8u) = MEM32(stat_entry + 8u) + count;
-		if (eax == (uint32_t)StatsFirstEmpty)
+		if (stat_index_2 == (uint32_t)StatsFirstEmpty)
 		{
 			StatsFirstEmpty = 0xFFFFFFFFu;
 			return;

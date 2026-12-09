@@ -32,12 +32,12 @@ uint32_t D3DBeginPushBlock(uint32_t vertex_count, uint32_t vertex_size, uint32_t
    zero, then calls D3DDevice_EndPush. */
 uint32_t D3DEndPushBlock(uint32_t push_pointer)
 {
-	uint32_t eax = 0, ignored = 0;
+	uint32_t eax = 0, ignored = 0, push_pointer_2 = 0;
 
-	eax = push_pointer;
-	MEM32(eax) = 0x417FCu;
-	MEM32(eax + 4u) = 0u;
-	push_pointer = eax + 8u;
+	push_pointer_2 = push_pointer;
+	MEM32(push_pointer_2) = 0x417FCu;
+	MEM32(push_pointer_2 + 4u) = 0u;
+	push_pointer = push_pointer_2 + 8u;
 	x86_call(D3DDevice_EndPush, 0x0010CF8Au, 1, push_pointer);
 	eax = g_eax;
 	ignored = g_ecx;
@@ -207,42 +207,40 @@ uint32_t RenderStatesGetPrevious(void)
    TransformSetOrDefault, then draws line vertices with DrawLineVertices. */
 void LineVerticesDrawTransformed(uint32_t line_start, uint32_t line_end, uint32_t line_color, uint32_t rotation, uint32_t translation, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_ebp)
 {
-	uint32_t color = 0, ecx = 0, end = 0, matrix = 0, rotation_2 = 0, start = 0, translation_2 = 0;
+	uint32_t color = 0, end = 0, matrix = 0, rotation_2 = 0, rotation_3 = 0, start = 0, translation_2 = 0, translation_3 = 0;
 	uint32_t saved_line_color = 0, saved_line_end = 0, saved_line_start = 0;
 
 	saved_line_start = line_start;
 	saved_line_end = line_end;
 	saved_line_color = line_color;
-	ecx = rotation;
-	if (ecx != 0u)
+	rotation_2 = rotation;
+	if (rotation_2 != 0u)
 	{
-		*p_eax = translation;
-		if (*p_eax == 0u)
+		translation_2 = translation;
+		if (translation_2 == 0u)
 		{
 			matrix = 0u;
 			TransformSetOrDefault(matrix);
 		}
 		else
 		{
-			translation_2 = *p_eax;
-			rotation_2 = ecx;
-			RenderDeviceSetTransformFromRotationAndTranslation(rotation_2, translation_2);
+			translation_3 = translation_2;
+			rotation_3 = rotation_2;
+			RenderDeviceSetTransformFromRotationAndTranslation(rotation_3, translation_3);
 		}
-		ecx = saved_line_end;
+		*p_ecx = saved_line_end;
 		color = saved_line_color;
-		end = ecx;
+		end = *p_ecx;
 		start = saved_line_start;
-		*p_ecx = ecx;
 		DrawLineVertices(start, end, color, p_eax, p_ecx, p_ebp);
 		return;
 	}
 	matrix = 0u;
 	TransformSetOrDefault(matrix);
-	ecx = saved_line_end;
+	*p_ecx = saved_line_end;
 	color = saved_line_color;
-	end = ecx;
+	end = *p_ecx;
 	start = saved_line_start;
-	*p_ecx = ecx;
 	DrawLineVertices(start, end, color, p_eax, p_ecx, p_ebp);
 }
 
@@ -250,26 +248,26 @@ void LineVerticesDrawTransformed(uint32_t line_start, uint32_t line_end, uint32_
    TransformSetOrDefault, then draws the line list with DrawLineList. */
 void LineListDrawTransformed(uint32_t ebp, uint32_t line_segment, uint32_t line_color, uint32_t end_color, uint32_t rotation, uint32_t translation)
 {
-	uint32_t color = 0, eax = 0, ecx = 0, end_color_2 = 0, matrix = 0, rotation_2 = 0, segment = 0, translation_2 = 0;
+	uint32_t color = 0, ecx = 0, end_color_2 = 0, matrix = 0, rotation_2 = 0, rotation_3 = 0, segment = 0, translation_2 = 0, translation_3 = 0;
 	uint32_t saved_end_color = 0, saved_line_color = 0, saved_line_segment = 0;
 
 	saved_line_segment = line_segment;
 	saved_line_color = line_color;
 	saved_end_color = end_color;
-	ecx = rotation;
-	if (ecx != 0u)
+	rotation_2 = rotation;
+	if (rotation_2 != 0u)
 	{
-		eax = translation;
-		if (eax == 0u)
+		translation_2 = translation;
+		if (translation_2 == 0u)
 		{
 			matrix = 0u;
 			TransformSetOrDefault(matrix);
 		}
 		else
 		{
-			translation_2 = eax;
-			rotation_2 = ecx;
-			RenderDeviceSetTransformFromRotationAndTranslation(rotation_2, translation_2);
+			translation_3 = translation_2;
+			rotation_3 = rotation_2;
+			RenderDeviceSetTransformFromRotationAndTranslation(rotation_3, translation_3);
 		}
 		ecx = saved_line_color;
 		end_color_2 = saved_end_color;
@@ -291,20 +289,20 @@ void LineListDrawTransformed(uint32_t ebp, uint32_t line_segment, uint32_t line_
    TransformSetOrDefault, then draws the indexed line list with DrawIndexedLineList. */
 void IndexedLineListDrawTransformed(uint32_t line_box, uint32_t line_color, uint32_t rotation, uint32_t translation, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_ebp)
 {
-	uint32_t box = 0, color = 0, matrix = 0, rotation_2 = 0, translation_2 = 0;
+	uint32_t box = 0, color = 0, matrix = 0, rotation_2 = 0, rotation_3 = 0, translation_2 = 0, translation_3 = 0;
 	uint32_t saved_line_color = 0, saved_line_box = 0;
 
 	saved_line_box = line_box;
 	saved_line_color = line_color;
-	*p_ecx = rotation;
-	if (*p_ecx != 0u)
+	rotation_2 = rotation;
+	if (rotation_2 != 0u)
 	{
-		*p_eax = translation;
-		if (*p_eax != 0u)
+		translation_3 = translation;
+		if (translation_3 != 0u)
 		{
-			translation_2 = *p_eax;
-			rotation_2 = *p_ecx;
-			RenderDeviceSetTransformFromRotationAndTranslation(rotation_2, translation_2);
+			translation_2 = translation_3;
+			rotation_3 = rotation_2;
+			RenderDeviceSetTransformFromRotationAndTranslation(rotation_3, translation_2);
 			color = saved_line_color;
 			box = saved_line_box;
 			DrawIndexedLineList(box, color, p_eax, p_ecx, p_ebp);
@@ -868,7 +866,7 @@ void TransformSet(uint32_t matrix, uint32_t transform_type)
    D3DDevice_SetVertexShaderConstant1. */
 uint32_t FogParametersSet(uint32_t fog_start, uint32_t fog_end, uint32_t color)
 {
-	uint32_t arg0 = 0, eax = 0, ecx = 0, edx = 0, out = 0, w = 0, x = 0, y = 0, z = 0;
+	uint32_t color_2 = 0, color_3 = 0, eax = 0, ecx = 0, edx = 0, out = 0, w = 0, x = 0, y = 0, z = 0;
 	uint32_t saved_fog_end = 0, stack = 0;
 	double f0 = 0;
 
@@ -880,12 +878,12 @@ uint32_t FogParametersSet(uint32_t fog_start, uint32_t fog_end, uint32_t color)
 		stack = 0x3F800000u;
 	if (x87_float(stack) > x87_float(fog_end))
 		stack = fog_end;
-	eax = color;
-	if (eax != vcRenderStates(138))
+	color_2 = color;
+	if (color_2 != vcRenderStates(138))
 	{
-		arg0 = eax;
-		vcRenderStates(138) = eax;
-		x86_call(D3DDevice_SetRenderState_FogColor, 0x00117684u, 1, arg0);
+		color_3 = color_2;
+		vcRenderStates(138) = color_2;
+		x86_call(D3DDevice_SetRenderState_FogColor, 0x00117684u, 1, color_3);
 	}
 	eax = stack;
 	ecx = 0x2000u;
@@ -1411,14 +1409,14 @@ void DrawLineList(uint32_t ecx, uint32_t ebp, uint32_t segment, uint32_t color, 
    with Vector3Copy, and calling D3DDevice_DrawVertices. */
 void DrawIndexedLineList(uint32_t box, uint32_t color, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_ebp)
 {
-	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, base_vertex_index = 0, camera = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_data = 0, material = 0, out = 0, slot = 0, stage = 0, start_out = 0, texture = 0, vector = 0, vertex_count = 0;
+	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, base_vertex_index = 0, box_2 = 0, camera = 0, eax = 0, ebx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_data = 0, material = 0, out = 0, slot = 0, stage = 0, start_out = 0, texture = 0, vector = 0, vertex_count = 0;
 	uint32_t saved_color = 0;
 
 	g_esp = g_esp - 0x64u;
 	saved_color = color;
-	ecx = box;
+	box_2 = box;
 	eax = g_esp + 4u;
-	BoxGetCorners(eax, ecx);
+	BoxGetCorners(eax, box_2);
 	stage = 0u;
 	texture = 0u;
 	TextureStageBind(0u, texture, stage);
@@ -1457,10 +1455,9 @@ void DrawIndexedLineList(uint32_t box, uint32_t color, uint32_t *p_eax, uint32_t
 	arg0 = 2u;
 	x86_call(D3DDevice_DrawVertices, 0x00117F1Du, 3, arg0, arg1, arg2);
 	eax = g_eax;
-	ecx = g_ecx;
+	*p_ecx = g_ecx;
 	g_esp = g_esp + 0x64u;
 	*p_eax = eax;
-	*p_ecx = ecx;
 }
 
 /* Reads the alpha at ecx+0x20 and the material's floats/flags at eax, packs an ARGB texture factor, and
@@ -2909,10 +2906,10 @@ void VertexShaderDeleteAll(uint32_t *p_eax, uint32_t *p_edx)
    exceed the budget, and records the slot in the loaded list. */
 uint32_t VertexShaderLoadSlot(uint32_t edx, uint32_t slot)
 {
-	uint32_t eax = 0, edi = 0, esi = 0, shader_address = 0, shader_handle = 0;
+	uint32_t eax = 0, esi = 0, shader_address = 0, shader_handle = 0, slot_2 = 0;
 
-	edi = slot;
-	esi = VertexShaderSlots(edi);
+	slot_2 = slot;
+	esi = VertexShaderSlots(slot_2);
 	if (MEM32(esi + 0xCu) != 0u)
 		return edx;
 	if (MEM32(esi + 4u) + vcVertexShaderNextAddress > 0x88u)
@@ -2925,7 +2922,7 @@ uint32_t VertexShaderLoadSlot(uint32_t edx, uint32_t slot)
 	MEM32(esi + 8u) = eax;
 	vcVertexShaderNextAddress = eax + edx;
 	eax = vcVertexShaderLoadedCount;
-	VertexShaderLoadedSlots(eax) = edi;
+	VertexShaderLoadedSlots(eax) = slot_2;
 	MEM32(esi + 0xCu) = 1u;
 	vcVertexShaderLoadedCount = eax + 1u;
 	return edx;
@@ -2935,13 +2932,13 @@ uint32_t VertexShaderLoadSlot(uint32_t edx, uint32_t slot)
    vcVertexShaderCurrent, selects it with D3DDevice_SelectVertexShader. */
 uint32_t VertexShaderSelectSlot(uint32_t edx, uint32_t slot)
 {
-	uint32_t eax = 0, esi = 0, shader_address = 0, shader_handle = 0;
+	uint32_t eax = 0, esi = 0, shader_address = 0, shader_handle = 0, slot_2 = 0;
 
-	eax = slot;
-	esi = VertexShaderSlots(eax);
+	slot_2 = slot;
+	esi = VertexShaderSlots(slot_2);
 	if (MEM32(esi + 0xCu) == 0u)
 	{
-		slot = eax;
+		slot = slot_2;
 		edx = VertexShaderLoadSlot(edx, slot);
 	}
 	eax = MEM32(esi);
@@ -2962,20 +2959,20 @@ uint32_t VertexShaderSelectSlot(uint32_t edx, uint32_t slot)
 void VertexShaderSetCurrent(uint32_t shader, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t ecx = *p_ecx;
-	uint32_t eax = 0, esi = 0, ignored = 0, shader_handle = 0;
+	uint32_t eax = 0, ignored = 0, shader_2 = 0, shader_handle = 0;
 
 	eax = vcVertexShaderCurrent;
-	esi = shader;
-	if (eax != esi)
+	shader_2 = shader;
+	if (eax != shader_2)
 	{
 		ecx = VertexShaderResetLoadedList();
-		shader_handle = esi;
+		shader_handle = shader_2;
 		g_ecx = ecx;
 		x86_call(D3DDevice_SetVertexShader, 0x00137569u, 1, shader_handle);
 		eax = g_eax;
 		ecx = g_ecx;
 		ignored = g_edx;
-		vcVertexShaderCurrent = esi;
+		vcVertexShaderCurrent = shader_2;
 	}
 	*p_eax = eax;
 	*p_ecx = ecx;
@@ -3231,22 +3228,20 @@ void VertexArrayCopyToPositionColorUv(uint32_t ebx, uint32_t ebp, uint32_t arg0,
    through p_eax. */
 void VertexBufferCreate(uint32_t vertex_count, uint32_t stride, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 {
-	uint32_t eax = 0, length = 0;
+	uint32_t length = 0, vertex_count_2 = 0;
 
-	eax = vertex_count;
-	if (eax == 0u)
+	vertex_count_2 = vertex_count;
+	if (vertex_count_2 == 0u)
 	{
-		eax = 0u;
-		*p_eax = eax;
+		*p_eax = 0u;
 		return;
 	}
-	length = eax * stride;
+	length = vertex_count_2 * stride;
 	g_edx = *p_edx;
 	x86_call(D3DDevice_CreateVertexBuffer2, 0x0013D743u, 1, length);
-	eax = g_eax;
+	*p_eax = g_eax;
 	*p_ecx = g_ecx;
 	*p_edx = g_edx;
-	*p_eax = eax;
 }
 
 /* Releases a D3D resource (D3DResource_Release) when its pointer is set (not null) and does nothing when
@@ -3272,17 +3267,17 @@ void D3DResourceReleaseIfSet(uint32_t resource, uint32_t *p_eax, uint32_t *p_edx
    at 0x248DB8 differs, then stores arg0 in 0x248DB8. */
 void VertexStreamSourceSetCached(uint32_t buffer, uint32_t stride)
 {
-	uint32_t esi = 0, ignored = 0, stream_data = 0, stream_number = 0, stride_2 = 0;
+	uint32_t buffer_2 = 0, ignored = 0, stream_data = 0, stream_number = 0, stride_2 = 0;
 
-	esi = buffer;
-	if (VertexStreamCurrent != esi)
+	buffer_2 = buffer;
+	if (VertexStreamCurrent != buffer_2)
 	{
 		stride_2 = stride;
-		stream_data = esi;
+		stream_data = buffer_2;
 		stream_number = 0u;
 		x86_call(D3DDevice_SetStreamSource, 0x0013D77Bu, 3, stream_number, stream_data, stride_2);
 		ignored = g_edx;
-		VertexStreamCurrent = esi;
+		VertexStreamCurrent = buffer_2;
 	}
 }
 
@@ -3315,18 +3310,18 @@ void VertexBufferSetStream(uint32_t slot)
    buffer. */
 uint32_t VertexBufferLockSpace(uint32_t slot, uint32_t vertex_count, uint32_t start_out)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, lock_flags = 0, vertex_buffer = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, lock_flags = 0, vertex_buffer = 0, vertex_count_2 = 0;
 	uint32_t saved_start_out = 0;
 
 	saved_start_out = start_out;
-	ebx = vertex_count;
+	vertex_count_2 = vertex_count;
 	esi = slot * 5u;
 	eax = MEM32(esi * 8u + VertexBufferSet_is_static_VA(VertexBufferSets_VA));
 	esi = esi * 8u + VertexBufferSets_VA;
 	ecx = 0u;
 	if (eax != 0u)
 	{
-		if ((int32_t)MEM32(esi + 0x1Cu) <= (int32_t)(MEM32(esi + 0x18u) + ebx))
+		if ((int32_t)MEM32(esi + 0x1Cu) <= (int32_t)(MEM32(esi + 0x18u) + vertex_count_2))
 		{
 			eax = 0u;
 			return eax;
@@ -3340,10 +3335,10 @@ uint32_t VertexBufferLockSpace(uint32_t slot, uint32_t vertex_count, uint32_t st
 		ignored_2 = g_edx;
 		MEM32(saved_start_out) = MEM32(esi + 0x18u);
 		eax += edi;
-		MEM32(esi + 0x18u) = MEM32(esi + 0x18u) + ebx;
+		MEM32(esi + 0x18u) = MEM32(esi + 0x18u) + vertex_count_2;
 		return eax;
 	}
-	if ((int32_t)(MEM32(esi + 0x18u) + ebx) < (int32_t)MEM32(esi + 0x1Cu))
+	if ((int32_t)(MEM32(esi + 0x18u) + vertex_count_2) < (int32_t)MEM32(esi + 0x1Cu))
 	{
 		ecx = 0x20u;
 		edi = MEM32(esi + 0x20u) * MEM32(esi + 0x18u);
@@ -3355,7 +3350,7 @@ uint32_t VertexBufferLockSpace(uint32_t slot, uint32_t vertex_count, uint32_t st
 		ignored_2 = g_edx;
 		MEM32(saved_start_out) = MEM32(esi + 0x18u);
 		eax += edi;
-		MEM32(esi + 0x18u) = MEM32(esi + 0x18u) + ebx;
+		MEM32(esi + 0x18u) = MEM32(esi + 0x18u) + vertex_count_2;
 		return eax;
 	}
 	edx = MEM32(esi + 0x24u) + 1u;
@@ -3372,7 +3367,7 @@ uint32_t VertexBufferLockSpace(uint32_t slot, uint32_t vertex_count, uint32_t st
 		ignored_2 = g_edx;
 		MEM32(saved_start_out) = MEM32(esi + 0x18u);
 		eax += edi;
-		MEM32(esi + 0x18u) = MEM32(esi + 0x18u) + ebx;
+		MEM32(esi + 0x18u) = MEM32(esi + 0x18u) + vertex_count_2;
 		return eax;
 	}
 	MEM32(esi + 0x24u) = ecx;
@@ -3385,7 +3380,7 @@ uint32_t VertexBufferLockSpace(uint32_t slot, uint32_t vertex_count, uint32_t st
 	ignored_2 = g_edx;
 	MEM32(saved_start_out) = MEM32(esi + 0x18u);
 	eax += edi;
-	MEM32(esi + 0x18u) = MEM32(esi + 0x18u) + ebx;
+	MEM32(esi + 0x18u) = MEM32(esi + 0x18u) + vertex_count_2;
 	return eax;
 }
 
@@ -4621,19 +4616,19 @@ uint32_t RenderCachedObjectGeometry(uint32_t ebx, uint32_t ebp, uint32_t esi, ui
 void SceneDrawIndexedGeometry(uint32_t handle)
 {
 	bool L_140FEC = false;
-	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, arg3 = 0, base_vertex_index = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_data = 0, index_data_2 = 0, left = 0, matrix = 0, normals = 0, out = 0, positions = 0, primitive_type = 0, result = 0, right = 0, rotation = 0, slot = 0, translation = 0, uvs = 0, vertex_count = 0;
+	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, arg3 = 0, base_vertex_index = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_data = 0, index_data_2 = 0, left = 0, matrix = 0, normals = 0, out = 0, positions = 0, primitive_type = 0, result = 0, right = 0, rotation = 0, slot = 0, translation = 0, uvs = 0, vertex_count = 0;
 	uint32_t stack = 0, stack_88 = 0, stack_8C = 0, stack_90 = 0, stack_94 = 0, stack_98 = 0, stack_9C = 0, stack_B0 = 0;
 
-	eax = handle;
+	handle_2 = handle;
 	g_esp = g_esp - 0x80u;
-	if (eax != vcObjectCacheHandle)
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			stack_9C = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			stack_9C = eax;
 		}

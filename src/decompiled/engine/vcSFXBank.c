@@ -13,7 +13,7 @@
 /* The vcSFXBank class destroy: frees the bank sound data (+0x104) if it has some, then the bank. */
 uint32_t vcSFXBank_Destroy(uint32_t edx, uint32_t object)
 {
-	uint32_t eax = 0, ignored = 0, ignored_2 = 0, ptr = 0, sound_data = 0, vc_sfx_bank = 0;
+	uint32_t eax = 0, ignored = 0, ignored_2 = 0, ptr = 0, sound_data = 0, vc_sfx_bank = 0, vc_sfx_bank_2 = 0;
 
 	vc_sfx_bank = object;
 	DoNothing();
@@ -27,9 +27,9 @@ uint32_t vcSFXBank_Destroy(uint32_t edx, uint32_t object)
 		ignored_2 = g_ecx;
 		edx = g_edx;
 	}
-	ptr = vc_sfx_bank;
+	vc_sfx_bank_2 = vc_sfx_bank;
 	g_edx = edx;
-	x86_call(crt_free, 0x0013CD7Cu, 1, ptr);
+	x86_call(crt_free, 0x0013CD7Cu, 1, vc_sfx_bank_2);
 	eax = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;
@@ -41,7 +41,7 @@ uint32_t vcSFXBank_Destroy(uint32_t edx, uint32_t object)
    says), then its chunk (vcObjectLoadChunk). */
 uint32_t vcSFXBank_Load(uint32_t edx, uint32_t handle, uint32_t file, uint32_t object)
 {
-	uint32_t bytes = 0, count = 0, count_2 = 0, eax = 0, ebp = 0, ebx = 0, edx_2 = 0, esi = 0, file_2 = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ptr = 0, size = 0, sound_data = 0, to = 0, vc_sfx_bank = 0;
+	uint32_t bytes = 0, count = 0, count_2 = 0, eax = 0, ebp = 0, ebx = 0, edx_2 = 0, esi = 0, file_2 = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ptr = 0, size = 0, sound_data = 0, to = 0, vc_sfx_bank = 0, vc_sfx_bank_2 = 0;
 	uint32_t stack_1FFFF4 = 0, saved_file = 0, saved_handle = 0;
 
 	saved_handle = handle;
@@ -76,9 +76,9 @@ uint32_t vcSFXBank_Load(uint32_t edx, uint32_t handle, uint32_t file, uint32_t o
 	x86_call(vcFileReadU32_entry, 0x0013CDDAu, 2, file_2, to);
 	ignored_3 = g_edx;
 	count_2 = MEM32(ebx);
-	to = vc_sfx_bank;
+	vc_sfx_bank_2 = vc_sfx_bank;
 	file_2 = esi;
-	x86_call(vcFileReadU32s_entry, 0x0013CDE4u, 3, file_2, to, count_2);
+	x86_call(vcFileReadU32s_entry, 0x0013CDE4u, 3, file_2, vc_sfx_bank_2, count_2);
 	ignored = g_eax;
 	edx_2 = g_edx;
 	size = 1u;
@@ -116,9 +116,9 @@ uint32_t vcSFXBank_GetSize(uint32_t object)
    crt_stricmp and returns its index, or -1. */
 uint32_t StringTableFindIndex(uint32_t edi, uint32_t name)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, esi = 0, first = 0, second = 0;
+	uint32_t eax = 0, ebx = 0, esi = 0, first = 0, name_2 = 0, second = 0;
 
-	ebp = name;
+	name_2 = name;
 	esi = 0u;
 	ebx = 0xFFFFFFFFu;
 	if ((int32_t)MEM32(edi + 0x100u) > 0)
@@ -128,7 +128,7 @@ uint32_t StringTableFindIndex(uint32_t edi, uint32_t name)
 			if ((int32_t)ebx >= 0)
 				break;
 			second = MEM32(edi + esi * 4u) + MEM32(edi + 0x104u);
-			first = ebp;
+			first = name_2;
 			eax = x86_call(crt_stricmp, 0x0013CE7Au, 2, first, second);
 			if (eax == 0u)
 				ebx = esi;
@@ -331,30 +331,30 @@ uint32_t vcSFXBank_Create(uint32_t edx, uint32_t handle)
    index. */
 uint32_t StringTableAddObjectName(uint32_t bank_handle, uint32_t object_handle)
 {
-	uint32_t bank_handle_2 = 0, eax = 0, ebx = 0, edx = 0, handle = 0, name = 0;
-	uint32_t saved_eax = 0;
+	uint32_t bank_handle_2 = 0, bank_handle_3 = 0, eax = 0, ebx = 0, edx = 0, handle = 0, name = 0;
+	uint32_t saved_bank_handle = 0;
 
-	eax = bank_handle;
-	if (eax != vcObjectCacheHandle)
+	bank_handle_2 = bank_handle;
+	if (bank_handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (bank_handle_2 == 0u || (bank_handle_2 & ~0xFFFFFFu) != 0u)
 			ebx = 0u;
 		else
 		{
-			edx = vcClassByType(eax >> 16);
-			vcObjectCacheHandle = eax;
-			ebx = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			edx = vcClassByType(bank_handle_2 >> 16);
+			vcObjectCacheHandle = bank_handle_2;
+			ebx = MEM32((bank_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
 			vcObjectCacheData = ebx;
 		}
 	}
 	else
 		ebx = vcObjectCacheData;
-	saved_eax = eax;
+	saved_bank_handle = bank_handle_2;
 	handle = object_handle;
 	eax = x86_call(vcObjectGetName_entry, 0x0013D1E9u, 1, handle);
 	name = eax;
-	bank_handle_2 = saved_eax;
-	eax = StringTableAddString(ebx, name, bank_handle_2);
+	bank_handle_3 = saved_bank_handle;
+	eax = StringTableAddString(ebx, name, bank_handle_3);
 	DoNothing();
 	return eax;
 }

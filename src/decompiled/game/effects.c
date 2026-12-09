@@ -516,7 +516,7 @@ void ThrustEffectSelectTemplateAndCloneSceneObjects(uint32_t eax, uint32_t edi)
    each state (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t ThrustEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t data_2 = 0, eax = 0, edi = 0, effect = 0, effect_2 = 0, esi = 0, game_object_message = 0, handle = 0, handle_2 = 0, handle_3 = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, thrust_effect = 0, time_2 = 0;
+	uint32_t data_2 = 0, eax = 0, edi = 0, esi = 0, game_object_message = 0, handle = 0, handle_2 = 0, handle_3 = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, thrust_effect = 0, thrust_effect_2 = 0, thrust_effect_3 = 0, time_2 = 0;
 
 	handle = GameObjectEntry_handle(entry);
 	game_object_message = message;
@@ -528,8 +528,8 @@ uint32_t ThrustEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t sta
 	id = GameObjectMessage_id(game_object_message);
 	if (id == 0xFFFFu)
 	{
-		edi = object;
-		ThrustEffectSelectTemplateAndCloneSceneObjects(handle, edi);
+		thrust_effect_2 = object;
+		ThrustEffectSelectTemplateAndCloneSceneObjects(handle, thrust_effect_2);
 		eax = 1u;
 		return eax;
 	}
@@ -542,19 +542,19 @@ uint32_t ThrustEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t sta
 				eax = 0u;
 				return eax;
 			}
-			effect_2 = object;
-			EffectAttachSceneObjects(effect_2);
+			thrust_effect_3 = object;
+			EffectAttachSceneObjects(thrust_effect_3);
 			eax = 1u;
 			return eax;
 		}
-		thrust_effect = object;
+		thrust_effect_3 = object;
 		edi = 0u;
-		if (ThrustEffect_scene_count(thrust_effect) <= 0)
+		if (ThrustEffect_scene_count(thrust_effect_3) <= 0)
 		{
 			eax = 1u;
 			return eax;
 		}
-		esi = thrust_effect + 0x58u;
+		esi = thrust_effect_3 + 0x58u;
 		do
 		{
 			handle_3 = MEM32(esi);
@@ -565,15 +565,15 @@ uint32_t ThrustEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t sta
 			MEM32(esi) = 0u;
 			edi++;
 			esi += 4u;
-		} while ((int32_t)edi < ThrustEffect_scene_count(thrust_effect));
+		} while ((int32_t)edi < ThrustEffect_scene_count(thrust_effect_3));
 		eax = 1u;
 		return eax;
 	}
-	effect = object;
+	thrust_effect = object;
 	time_2 = time;
 	handle_2 = handle;
 	data_2 = data;
-	EffectCreateSceneObjects(data_2, effect, handle_2, time_2);
+	EffectCreateSceneObjects(data_2, thrust_effect, handle_2, time_2);
 	eax = 1u;
 	return eax;
 }
@@ -880,11 +880,11 @@ void SmokeLight02EffectCloneParticles(uint32_t effect)
    gravity); once the last particle's life is over it destroys itself. */
 void SmokeLight02EffectUpdate(uint32_t time, uint32_t effect, uint32_t entry, uint32_t effect_handle)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, particles = 0, particles_2 = 0, position = 0, scale = 0, size = 0, smoke_light02_effect = 0, velocity = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entry_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, particles = 0, particles_2 = 0, position = 0, scale = 0, size = 0, smoke_light02_effect = 0, smoke_light02_effect_handle = 0, velocity = 0;
 	uint32_t stack = 0, stack_38 = 0, stack_3C = 0, stack_40 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
 
-	ebp = entry;
+	entry_2 = entry;
 	edi = time;
 	particles = SmokeLight02Effect_particles(effect);
 	g_esp = g_esp - 0x30u;
@@ -915,13 +915,13 @@ void SmokeLight02EffectUpdate(uint32_t time, uint32_t effect, uint32_t entry, ui
 	{
 		if (eax <= MEM32(ecx + 0x110u) + edx)
 		{
-			MEM32(ebp + 0x18u) = 0x32u;
+			MEM32(entry_2 + 0x18u) = 0x32u;
 			g_esp = g_esp + 0x30u;
 			return;
 		}
-		handle = effect_handle;
-		GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
-		MEM32(ebp + 0x18u) = 0x32u;
+		smoke_light02_effect_handle = effect_handle;
+		GameObjectDestroy(smoke_light02_effect_handle, &ignored, &ignored_2, &ignored_3);
+		MEM32(entry_2 + 0x18u) = 0x32u;
 		g_esp = g_esp + 0x30u;
 		return;
 	}
@@ -985,7 +985,7 @@ void SmokeLight02EffectUpdate(uint32_t time, uint32_t effect, uint32_t entry, ui
 	position = g_esp + 0x24u;
 	particles_2 = SmokeLight02Effect_particles(effect);
 	vcParticleSystemEmitParticle(particles_2, position, velocity, size);
-	MEM32(ebp + 0x18u) = 0x32u;
+	MEM32(entry_2 + 0x18u) = 0x32u;
 	g_esp = g_esp + 0x30u;
 }
 
@@ -993,7 +993,7 @@ void SmokeLight02EffectUpdate(uint32_t time, uint32_t effect, uint32_t entry, ui
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t SmokeLight02Effect_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t clear = 0, data_2 = 0, eax = 0, effect = 0, effect_2 = 0, effect_handle = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, particles = 0, set = 0, smoke_light02_effect = 0, time_2 = 0, time_3 = 0;
+	uint32_t clear = 0, data_2 = 0, eax = 0, effect_handle = 0, game_object_entry = 0, game_object_entry_2 = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, particles = 0, set = 0, smoke_light02_effect = 0, smoke_light02_effect_2 = 0, time_2 = 0, time_3 = 0;
 
 	game_object_entry = entry;
 	handle = GameObjectEntry_handle(game_object_entry);
@@ -1006,8 +1006,8 @@ uint32_t SmokeLight02Effect_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t en
 	id = GameObjectMessage_id(game_object_message);
 	if (id == 0xFFFFu)
 	{
-		effect_2 = object;
-		SmokeLight02EffectCloneParticles(effect_2);
+		smoke_light02_effect_2 = object;
+		SmokeLight02EffectCloneParticles(smoke_light02_effect_2);
 		eax = 1u;
 		return eax;
 	}
@@ -1030,11 +1030,11 @@ uint32_t SmokeLight02Effect_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t en
 				eax = 0u;
 				return eax;
 			}
-			effect = object;
+			smoke_light02_effect = object;
 			effect_handle = handle;
-			entry = game_object_entry;
+			game_object_entry_2 = game_object_entry;
 			time_2 = time;
-			SmokeLight02EffectUpdate(time_2, effect, entry, effect_handle);
+			SmokeLight02EffectUpdate(time_2, smoke_light02_effect, game_object_entry_2, effect_handle);
 			eax = 1u;
 			return eax;
 		}
@@ -1051,11 +1051,11 @@ uint32_t SmokeLight02Effect_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t en
 		eax = 1u;
 		return eax;
 	}
-	effect = object;
+	smoke_light02_effect = object;
 	time_3 = time;
-	entry = game_object_entry;
+	game_object_entry_2 = game_object_entry;
 	data_2 = data;
-	SmokeLight02EffectInitState(data_2, ebx, ebp, effect, entry, time_3);
+	SmokeLight02EffectInitState(data_2, ebx, ebp, smoke_light02_effect, game_object_entry_2, time_3);
 	eax = 1u;
 	return eax;
 }
@@ -1244,7 +1244,7 @@ uint32_t ThrownObjectEffect_Shutdown(void)
    angles; after 1000 ms destroys the effect. */
 void ThrownObjectEffectMove(uint32_t entry, uint32_t effect_handle, uint32_t effect, uint32_t time)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, out = 0, parent = 0, pitch = 0, position = 0, roll = 0, scale = 0, thrown_object_effect = 0, thrown_object_effect_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, out = 0, parent = 0, pitch = 0, position = 0, roll = 0, scale = 0, thrown_object_effect = 0, thrown_object_effect_2 = 0, thrown_object_effect_handle = 0;
 	uint32_t stack_1C = 0, stack = 0, stack_1FFFF4 = 0, stack_1FFFF8 = 0, saved_entry = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
 
@@ -1257,8 +1257,8 @@ void ThrownObjectEffectMove(uint32_t entry, uint32_t effect_handle, uint32_t eff
 	stack_1C = thrown_object_effect_2;
 	if (ecx - Effect_time(thrown_object_effect_2) >= 0x3E8u)
 	{
-		handle = effect_handle;
-		GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
+		thrown_object_effect_handle = effect_handle;
+		GameObjectDestroy(thrown_object_effect_handle, &ignored, &ignored_2, &ignored_3);
 		g_esp = g_esp + 0x18u;
 		return;
 	}
@@ -1333,7 +1333,7 @@ void ThrownObjectEffectMove(uint32_t entry, uint32_t effect_handle, uint32_t eff
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t ThrownObjectEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t data_2 = 0, eax = 0, effect = 0, effect_2 = 0, effect_handle = 0, game_object_entry = 0, handle = 0, id = 0, time_2 = 0, time_3 = 0;
+	uint32_t data_2 = 0, eax = 0, effect = 0, effect_2 = 0, effect_handle = 0, game_object_entry = 0, game_object_entry_2 = 0, handle = 0, id = 0, time_2 = 0, time_3 = 0;
 
 	game_object_entry = entry;
 	handle = GameObjectEntry_handle(game_object_entry);
@@ -1363,16 +1363,16 @@ uint32_t ThrownObjectEffect_StateMachine(uint32_t entry, uint32_t object, uint32
 		time_3 = time;
 		effect_2 = object;
 		effect_handle = handle;
-		entry = game_object_entry;
-		ThrownObjectEffectMove(entry, effect_handle, effect_2, time_3);
+		game_object_entry_2 = game_object_entry;
+		ThrownObjectEffectMove(game_object_entry_2, effect_handle, effect_2, time_3);
 		eax = 1u;
 		return eax;
 	}
 	time_2 = time;
 	effect = object;
-	entry = game_object_entry;
+	game_object_entry_2 = game_object_entry;
 	data_2 = data;
-	ThrownObjectEffectInit(effect, data_2, entry, time_2);
+	ThrownObjectEffectInit(effect, data_2, game_object_entry_2, time_2);
 	eax = 1u;
 	return eax;
 }
@@ -9929,44 +9929,44 @@ void Explosion01BlastEffect_Register(uint32_t family)
    sound there (ObjectSetPosition). */
 uint32_t SceneObjectSyncCachedTransform(uint32_t object)
 {
-	uint32_t eax = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, object_handle = 0, position = 0, position_2 = 0, rotation = 0;
+	uint32_t eax = 0, ecx = 0, handle = 0, ignored = 0, object_2 = 0, object_handle = 0, position = 0, position_2 = 0, rotation = 0;
 	double f0 = 0, t1 = 0;
 
-	esi = object;
+	object_2 = object;
 	g_esp = g_esp - 0x30u;
 	position = g_esp;
 	rotation = g_esp + 0xCu;
-	handle = MEM32(esi + 0x60u);
+	handle = MEM32(object_2 + 0x60u);
 	x86_call(vcSceneObjectGetTransform_entry, 0x0010A55Bu, 3, handle, rotation, position);
 	eax = g_eax;
 	ignored = g_ecx;
-	if (FLOAT_AT(esi + 0x64u) == FLOAT_AT(g_esp) && FLOAT_AT(esi + 0x68u) == FLOAT_AT(g_esp + 4u))
+	if (FLOAT_AT(object_2 + 0x64u) == FLOAT_AT(g_esp) && FLOAT_AT(object_2 + 0x68u) == FLOAT_AT(g_esp + 4u))
 	{
-		f0 = FLOAT_AT(esi + 0x6Cu);
+		f0 = FLOAT_AT(object_2 + 0x6Cu);
 		t1 = FLOAT_AT(g_esp + 8u);
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);
 		if (f0 != t1)
 		{
 			position_2 = g_esp;
-			object_handle = MEM32(esi + 0x5Cu);
+			object_handle = MEM32(object_2 + 0x5Cu);
 			ObjectSetPosition(object_handle, position_2);
 			eax = MEM32(g_esp + 4u);
 			ecx = MEM32(g_esp + 8u);
-			MEM32(esi + 0x64u) = MEM32(g_esp);
-			MEM32(esi + 0x68u) = eax;
-			MEM32(esi + 0x6Cu) = ecx;
+			MEM32(object_2 + 0x64u) = MEM32(g_esp);
+			MEM32(object_2 + 0x68u) = eax;
+			MEM32(object_2 + 0x6Cu) = ecx;
 		}
 		g_esp = g_esp + 0x30u;
 		return eax;
 	}
 	position_2 = g_esp;
-	object_handle = MEM32(esi + 0x5Cu);
+	object_handle = MEM32(object_2 + 0x5Cu);
 	ObjectSetPosition(object_handle, position_2);
 	eax = MEM32(g_esp + 4u);
 	ecx = MEM32(g_esp + 8u);
-	MEM32(esi + 0x64u) = MEM32(g_esp);
-	MEM32(esi + 0x68u) = eax;
-	MEM32(esi + 0x6Cu) = ecx;
+	MEM32(object_2 + 0x64u) = MEM32(g_esp);
+	MEM32(object_2 + 0x68u) = eax;
+	MEM32(object_2 + 0x6Cu) = ecx;
 	g_esp = g_esp + 0x30u;
 	return eax;
 }
@@ -10156,7 +10156,7 @@ void SceneAttachmentCreate(uint32_t esi, uint32_t edi)
    releases the point when freed. */
 uint32_t SceneAttachmentEffectStateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t attachment = 0, eax = 0, edi = 0, entry_handle = 0, esi = 0, game_object_entry = 0, game_object_message = 0, handle = 0, handle_2 = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_2 = 0, parent = 0, quadtree_object = 0, scene_attachment_effect = 0, slot = 0;
+	uint32_t attachment = 0, data_2 = 0, eax = 0, edi = 0, entry_handle = 0, game_object_entry = 0, game_object_entry_2 = 0, game_object_message = 0, handle = 0, handle_2 = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_2 = 0, parent = 0, quadtree_object = 0, scene_attachment_effect = 0, slot = 0;
 
 	game_object_message = message;
 	game_object_entry = entry;
@@ -10169,8 +10169,8 @@ uint32_t SceneAttachmentEffectStateMachine(uint32_t entry, uint32_t object, uint
 	id = GameObjectMessage_id(game_object_message);
 	if (id == 0xFFFFu)
 	{
-		esi = object;
-		SceneAttachmentCreate(esi, handle);
+		scene_attachment_effect = object;
+		SceneAttachmentCreate(scene_attachment_effect, handle);
 		eax = 1u;
 		return eax;
 	}
@@ -10219,11 +10219,11 @@ uint32_t SceneAttachmentEffectStateMachine(uint32_t entry, uint32_t object, uint
 		eax = 1u;
 		return eax;
 	}
-	esi = object;
+	scene_attachment_effect = object;
 	entry_handle = handle;
-	edi = data;
-	entry = game_object_entry;
-	SceneObjectAttachToSceneObject(esi, edi, entry, entry_handle);
+	data_2 = data;
+	game_object_entry_2 = game_object_entry;
+	SceneObjectAttachToSceneObject(scene_attachment_effect, data_2, game_object_entry_2, entry_handle);
 	eax = 1u;
 	return eax;
 }
@@ -10234,15 +10234,15 @@ uint32_t SceneAttachmentEffectStateMachine(uint32_t entry, uint32_t object, uint
    them at 0. */
 uint32_t ThrustEffectSetBoost(uint32_t effect_handle, uint32_t boost)
 {
-	uint32_t blend = 0, eax = 0, ebp = 0, edi = 0, esi = 0, frame_a = 0, frame_b = 0, handle = 0, ignored = 0, ignored_2 = 0, mode = 0, thrust_effect = 0;
+	uint32_t blend = 0, eax = 0, ebp = 0, edi = 0, esi = 0, frame_a = 0, frame_b = 0, handle = 0, ignored = 0, ignored_2 = 0, mode = 0, thrust_effect = 0, thrust_effect_handle = 0;
 	uint32_t saved_boost = 0;
 
 	saved_boost = boost;
 	eax = effect_handle;
 	if (eax != GameObjectLastHandle)
 	{
-		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		thrust_effect_handle = eax;
+		GameObjectFromHandle(thrust_effect_handle, &eax, &ignored, &ignored_2);
 		thrust_effect = eax;
 	}
 	else
@@ -10279,7 +10279,7 @@ uint32_t ThrustEffectSetBoost(uint32_t effect_handle, uint32_t boost)
    (ThrustEffectSetBoost). */
 void EffectCreateSceneObjects(uint32_t data, uint32_t effect, uint32_t handle, uint32_t time)
 {
-	uint32_t boost = 0, clear = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, effect_handle = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, node = 0, node_2 = 0, parent = 0, parent_2 = 0, parent_3 = 0, position = 0, position_2 = 0, set = 0, slot = 0, slot_2 = 0, start_time = 0;
+	uint32_t boost = 0, clear = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, effect_handle = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, node = 0, node_2 = 0, parent = 0, parent_2 = 0, parent_3 = 0, set = 0, slot = 0, slot_2 = 0, start_time = 0, thrust_effect = 0, thrust_effect_2 = 0, vc_scene_object_handle = 0;
 	uint32_t saved_time = 0, saved_handle = 0;
 
 	saved_handle = handle;
@@ -10311,11 +10311,11 @@ void EffectCreateSceneObjects(uint32_t data, uint32_t effect, uint32_t handle, u
 	Effect_node(effect) = node;
 	if (parent != 0u)
 	{
-		position = effect;
+		thrust_effect = effect;
 		matrix = ebx;
 		slot_2 = node;
-		handle_2 = parent;
-		SceneObjectGetAttachedTransform(handle_2, slot_2, matrix, position, &ignored, &ignored_2);
+		vc_scene_object_handle = parent;
+		SceneObjectGetAttachedTransform(vc_scene_object_handle, slot_2, matrix, thrust_effect, &ignored, &ignored_2);
 		ebp = 0u;
 		if (ThrustEffect_scene_count(effect) <= 0)
 		{
@@ -10351,10 +10351,10 @@ void EffectCreateSceneObjects(uint32_t data, uint32_t effect, uint32_t handle, u
 		edi = effect + 0x58u;
 		do
 		{
-			position_2 = effect;
+			thrust_effect_2 = effect;
 			matrix_2 = ebx;
 			handle_2 = MEM32(edi);
-			SceneObjectSetTransform(handle_2, matrix_2, position_2);
+			SceneObjectSetTransform(handle_2, matrix_2, thrust_effect_2);
 			node_2 = Effect_node(effect);
 			parent_3 = Effect_parent(effect);
 			eax = ObjectGetAttachPointBone(parent_3, node_2);
@@ -10449,7 +10449,7 @@ void EffectSceneObjectsCloneFromTemplate(uint32_t handle, uint32_t effect)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t ReconLightEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t data_2 = 0, eax = 0, edi = 0, effect = 0, effect_2 = 0, esi = 0, game_object_message = 0, handle = 0, handle_2 = 0, handle_3 = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, thrust_effect = 0, time_2 = 0;
+	uint32_t data_2 = 0, eax = 0, edi = 0, esi = 0, game_object_message = 0, handle = 0, handle_2 = 0, handle_3 = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, thrust_effect = 0, thrust_effect_2 = 0, time_2 = 0;
 
 	handle = GameObjectEntry_handle(entry);
 	game_object_message = message;
@@ -10474,19 +10474,19 @@ uint32_t ReconLightEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t
 				eax = 0u;
 				return eax;
 			}
-			effect_2 = object;
-			EffectAttachSceneObjects(effect_2);
+			thrust_effect_2 = object;
+			EffectAttachSceneObjects(thrust_effect_2);
 			eax = 1u;
 			return eax;
 		}
-		thrust_effect = object;
+		thrust_effect_2 = object;
 		edi = 0u;
-		if (ThrustEffect_scene_count(thrust_effect) <= 0)
+		if (ThrustEffect_scene_count(thrust_effect_2) <= 0)
 		{
 			eax = 1u;
 			return eax;
 		}
-		esi = thrust_effect + 0x58u;
+		esi = thrust_effect_2 + 0x58u;
 		do
 		{
 			handle_3 = MEM32(esi);
@@ -10497,15 +10497,15 @@ uint32_t ReconLightEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t
 			MEM32(esi) = 0u;
 			edi++;
 			esi += 4u;
-		} while ((int32_t)edi < ThrustEffect_scene_count(thrust_effect));
+		} while ((int32_t)edi < ThrustEffect_scene_count(thrust_effect_2));
 		eax = 1u;
 		return eax;
 	}
-	effect = object;
+	thrust_effect = object;
 	time_2 = time;
 	handle_2 = handle;
 	data_2 = data;
-	EffectCreateSceneObjects(data_2, effect, handle_2, time_2);
+	EffectCreateSceneObjects(data_2, thrust_effect, handle_2, time_2);
 	eax = 1u;
 	return eax;
 }
@@ -11166,36 +11166,36 @@ void ChunksEffectPiecesSpawn(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t 
    answered. */
 uint32_t ChunksEffect_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t arg1 = 0, arg2 = 0, data_2 = 0, eax = 0, ecx = 0, effect = 0, effect_2 = 0, effect_3 = 0, esi = 0, game_object_entry = 0, game_object_message = 0, handle = 0, handle_2 = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, time_2 = 0, time_3 = 0;
+	uint32_t chunks_effect = 0, chunks_effect_2 = 0, chunks_effect_3 = 0, chunks_effect_4 = 0, data_2 = 0, data_3 = 0, eax = 0, game_object_entry = 0, game_object_entry_2 = 0, game_object_message = 0, handle = 0, handle_2 = 0, handle_3 = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, state_2 = 0, state_3 = 0, time_2 = 0, time_3 = 0;
 	uint32_t saved_object = 0;
 
 	saved_object = object;
 	game_object_entry = entry;
 	handle = GameObjectEntry_handle(game_object_entry);
-	esi = state;
+	state_3 = state;
 	game_object_message = message;
-	if (esi != 0x7FFFu)
+	if (state_3 != 0x7FFFu)
 	{
-		if (esi != 0u)
+		if (state_3 != 0u)
 		{
-			if (esi != 1u)
+			if (state_3 != 1u)
 			{
-				if (esi != 2u || GameObjectMessage_id(game_object_message) != 0xFFFDu)
+				if (state_3 != 2u || GameObjectMessage_id(game_object_message) != 0xFFFDu)
 				{
 					eax = 0u;
 					return eax;
 				}
-				handle_2 = handle;
-				GameObjectDestroy(handle_2, &ignored, &ignored_2, &ignored_3);
+				handle_3 = handle;
+				GameObjectDestroy(handle_3, &ignored, &ignored_2, &ignored_3);
 				eax = 1u;
 				return eax;
 			}
 			id = GameObjectMessage_id(game_object_message);
 			if (id == 0xFFFDu)
 			{
-				eax = esi;
+				state_2 = state_3;
 				GameObjectEntry_timer(game_object_entry) = MEM32(ChunksSpec_end_wait(ChunksEffect_spec(object)));
-				return eax;
+				return state_2;
 			}
 			if (id == 0xFFFBu)
 			{
@@ -11231,20 +11231,20 @@ uint32_t ChunksEffect_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, u
 			eax = 1u;
 			return eax;
 		}
-		effect_2 = object;
+		chunks_effect_2 = object;
 		time_3 = time;
-		arg2 = data;
-		arg1 = handle;
-		entry = game_object_entry;
-		ChunksEffectPiecesSpawn(ebx, ebp, esi, effect_2, entry, arg1, arg2, time_3);
+		data_3 = data;
+		handle_2 = handle;
+		game_object_entry_2 = game_object_entry;
+		ChunksEffectPiecesSpawn(ebx, ebp, state_3, chunks_effect_2, game_object_entry_2, handle_2, data_3, time_3);
 		eax = 1u;
 		return eax;
 	}
 	id = GameObjectMessage_id(game_object_message);
 	if (id == 0xFFFFu)
 	{
-		ecx = object;
-		ChunksEffectChildrenInit(handle, ecx);
+		chunks_effect_3 = object;
+		ChunksEffectChildrenInit(handle, chunks_effect_3);
 		eax = 1u;
 		return eax;
 	}
@@ -11252,8 +11252,8 @@ uint32_t ChunksEffect_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, u
 	{
 		if (id == 0xFFFAu)
 		{
-			effect_3 = object;
-			ChunksEffectResetPieces(effect_3);
+			chunks_effect_4 = object;
+			ChunksEffectResetPieces(chunks_effect_4);
 			eax = 1u;
 			return eax;
 		}
@@ -11262,15 +11262,15 @@ uint32_t ChunksEffect_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, u
 			eax = 0u;
 			return eax;
 		}
-		effect_3 = object;
-		ChunksEffectReleasePieces(effect_3);
+		chunks_effect_4 = object;
+		ChunksEffectReleasePieces(chunks_effect_4);
 		eax = 1u;
 		return eax;
 	}
 	time_2 = time;
 	data_2 = data;
-	effect = saved_object;
-	ChunksEffectStart(effect, data_2, game_object_entry, time_2);
+	chunks_effect = saved_object;
+	ChunksEffectStart(chunks_effect, data_2, game_object_entry, time_2);
 	eax = 1u;
 	return eax;
 }
@@ -11279,7 +11279,7 @@ uint32_t ChunksEffect_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, u
    there is no parent), shows it, restarts and unpauses it and asks for state 1. */
 void SceneObjectAttachChild(uint32_t data, uint32_t time, uint32_t ebx, uint32_t ebp, uint32_t effect)
 {
-	uint32_t clear = 0, eax = 0, ecx = 0, edi = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, matrix_2 = 0, node = 0, node_2 = 0, parent = 0, parent_2 = 0, parent_3 = 0, paused = 0, position = 0, position_2 = 0, rotation = 0, scene = 0, set = 0, slot = 0, slot_2 = 0;
+	uint32_t attached_effect = 0, attached_effect_2 = 0, clear = 0, eax = 0, ecx = 0, edi = 0, edx = 0, effect_start = 0, ignored = 0, ignored_2 = 0, matrix = 0, matrix_2 = 0, node = 0, node_2 = 0, parent = 0, parent_2 = 0, parent_3 = 0, paused = 0, rotation = 0, scene = 0, set = 0, slot = 0, slot_2 = 0, vc_scene_object_handle = 0;
 	uint32_t saved_effect = 0, saved_edi = 0;
 
 	Effect_scale_BITS(effect) = EffectStart_scale_BITS(data);
@@ -11290,10 +11290,10 @@ void SceneObjectAttachChild(uint32_t data, uint32_t time, uint32_t ebx, uint32_t
 	Effect_node(effect) = node;
 	if (parent == 0u)
 	{
-		position = data;
+		effect_start = data;
 		matrix_2 = data + 0xCu;
 		scene = AttachedEffect_scene(effect);
-		SceneObjectSetTransform(scene, matrix_2, position);
+		SceneObjectSetTransform(scene, matrix_2, effect_start);
 		clear = 4u;
 		set = 0u;
 		scene = AttachedEffect_scene(effect);
@@ -11316,16 +11316,16 @@ void SceneObjectAttachChild(uint32_t data, uint32_t time, uint32_t ebx, uint32_t
 	saved_edi = edi;
 	if (node == 0xFFFFFFFFu)
 	{
-		handle = parent;
+		vc_scene_object_handle = parent;
 		rotation = saved_edi;
-		position = saved_effect;
-		x86_call(vcSceneObjectGetTransform_entry, 0x0010B6DCu, 3, handle, rotation, position);
+		attached_effect = saved_effect;
+		x86_call(vcSceneObjectGetTransform_entry, 0x0010B6DCu, 3, vc_scene_object_handle, rotation, attached_effect);
 		ignored = g_eax;
 		ignored_2 = g_ecx;
-		position = effect;
+		attached_effect = effect;
 		matrix_2 = edi;
 		scene = AttachedEffect_scene(effect);
-		SceneObjectSetTransform(scene, matrix_2, position);
+		SceneObjectSetTransform(scene, matrix_2, attached_effect);
 		slot = 0u;
 		parent_2 = Effect_parent(effect);
 		scene = AttachedEffect_scene(effect);
@@ -11348,14 +11348,14 @@ void SceneObjectAttachChild(uint32_t data, uint32_t time, uint32_t ebx, uint32_t
 		return;
 	}
 	slot_2 = node;
-	handle = parent;
+	vc_scene_object_handle = parent;
 	matrix = saved_edi;
-	position_2 = saved_effect;
-	SceneObjectGetAttachedTransform(handle, slot_2, matrix, position_2, &ignored, &ignored_2);
-	position = effect;
+	attached_effect_2 = saved_effect;
+	SceneObjectGetAttachedTransform(vc_scene_object_handle, slot_2, matrix, attached_effect_2, &ignored, &ignored_2);
+	attached_effect = effect;
 	matrix_2 = edi;
 	scene = AttachedEffect_scene(effect);
-	SceneObjectSetTransform(scene, matrix_2, position);
+	SceneObjectSetTransform(scene, matrix_2, attached_effect);
 	node_2 = Effect_node(effect);
 	parent_3 = Effect_parent(effect);
 	eax = ObjectGetAttachPointBone(parent_3, node_2);
@@ -11516,19 +11516,19 @@ void GameObjectActivateSceneObject(uint32_t entry, uint32_t object)
    Destroyed or timed out, it stays until its last particles are gone (GameObjectActivateSceneObject). */
 uint32_t AttachedEffectStateMachine(uint32_t ebp, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t attached_effect = 0, clear = 0, data_2 = 0, eax = 0, effect = 0, esi = 0, game_object_entry = 0, game_object_message = 0, handle = 0, handle_2 = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, life = 0, object_2 = 0, scene = 0, scene_2 = 0, set = 0, time_2 = 0;
+	uint32_t attached_effect = 0, attached_effect_2 = 0, clear = 0, data_2 = 0, eax = 0, game_object_entry = 0, game_object_message = 0, handle = 0, handle_2 = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, life = 0, scene = 0, scene_2 = 0, set = 0, state_2 = 0, state_3 = 0, time_2 = 0;
 
 	game_object_message = message;
 	game_object_entry = entry;
 	handle = GameObjectEntry_handle(game_object_entry);
-	esi = state;
-	if (esi != 0x7FFFu)
+	state_3 = state;
+	if (state_3 != 0x7FFFu)
 	{
-		if (esi != 1u)
+		if (state_3 != 1u)
 		{
-			if (esi != 2u)
+			if (state_3 != 2u)
 			{
-				if (esi != 3u || GameObjectMessage_id(game_object_message) != 0xFFFDu)
+				if (state_3 != 3u || GameObjectMessage_id(game_object_message) != 0xFFFDu)
 				{
 					eax = 0u;
 					return eax;
@@ -11541,8 +11541,8 @@ uint32_t AttachedEffectStateMachine(uint32_t ebp, uint32_t entry, uint32_t objec
 			id = GameObjectMessage_id(game_object_message);
 			if (id == 0xFFFDu)
 			{
-				object_2 = object;
-				GameObjectActivateSceneObject(game_object_entry, object_2);
+				attached_effect_2 = object;
+				GameObjectActivateSceneObject(game_object_entry, attached_effect_2);
 				eax = 1u;
 				return eax;
 			}
@@ -11572,8 +11572,8 @@ uint32_t AttachedEffectStateMachine(uint32_t ebp, uint32_t entry, uint32_t objec
 				return eax;
 			}
 			GameObjectEntry_timer(game_object_entry) = life;
-			eax = esi;
-			return eax;
+			state_2 = state_3;
+			return state_2;
 		}
 		if (id == 0xFFFBu)
 		{
@@ -11596,8 +11596,8 @@ uint32_t AttachedEffectStateMachine(uint32_t ebp, uint32_t entry, uint32_t objec
 	id = GameObjectMessage_id(game_object_message);
 	if (id == 0xFFFFu)
 	{
-		effect = object;
-		EffectCloneSceneByType(handle, effect);
+		attached_effect = object;
+		EffectCloneSceneByType(handle, attached_effect);
 		eax = 1u;
 		return eax;
 	}
@@ -11631,10 +11631,10 @@ uint32_t AttachedEffectStateMachine(uint32_t ebp, uint32_t entry, uint32_t objec
 		eax = 1u;
 		return eax;
 	}
-	effect = object;
+	attached_effect = object;
 	time_2 = time;
 	data_2 = data;
-	SceneObjectAttachChild(data_2, time_2, game_object_entry, ebp, effect);
+	SceneObjectAttachChild(data_2, time_2, game_object_entry, ebp, attached_effect);
 	eax = 1u;
 	return eax;
 }
@@ -11859,7 +11859,7 @@ void MuzzleFlashEffectDetach(uint32_t ebx)
    with its animation begun, shows it and sets the timer to the record's life. */
 void SceneAttachmentCreateFromTemplate(uint32_t data, uint32_t object, uint32_t entry, uint32_t time)
 {
-	uint32_t clear = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, matrix = 0, node = 0, parent = 0, parent_2 = 0, position = 0, set = 0, slot = 0, start_time = 0, template = 0;
+	uint32_t clear = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, game_object_entry = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, matrix = 0, muzzle_flash_effect = 0, node = 0, parent = 0, parent_2 = 0, set = 0, slot = 0, start_time = 0, template = 0;
 	uint32_t stack_1FFFF8 = 0, saved_entry = 0;
 
 	saved_entry = entry;
@@ -11903,10 +11903,10 @@ void SceneAttachmentCreateFromTemplate(uint32_t data, uint32_t object, uint32_t 
 		eax = MEM32(edi);
 		if (eax != 0u)
 		{
-			position = object;
+			muzzle_flash_effect = object;
 			matrix = ebx;
 			handle = eax;
-			SceneObjectSetTransform(handle, matrix, position);
+			SceneObjectSetTransform(handle, matrix, muzzle_flash_effect);
 			node = Effect_node(object);
 			parent_2 = Effect_parent(object);
 			eax = ObjectGetAttachPointBone(parent_2, node);
@@ -11941,7 +11941,7 @@ void SceneAttachmentCreateFromTemplate(uint32_t data, uint32_t object, uint32_t 
    in each state (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t MuzzleFlashEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t data_2 = 0, eax = 0, ebx = 0, edi = 0, esi = 0, game_object_entry = 0, game_object_message = 0, handle = 0, handle_2 = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, muzzle_flash_effect = 0, object_2 = 0, time_2 = 0;
+	uint32_t data_2 = 0, eax = 0, edi = 0, esi = 0, game_object_entry = 0, game_object_entry_2 = 0, game_object_message = 0, handle = 0, handle_2 = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, muzzle_flash_effect = 0, muzzle_flash_effect_2 = 0, time_2 = 0;
 
 	game_object_entry = entry;
 	handle = GameObjectEntry_handle(game_object_entry);
@@ -11954,8 +11954,8 @@ uint32_t MuzzleFlashEffect_StateMachine(uint32_t entry, uint32_t object, uint32_
 	id = GameObjectMessage_id(game_object_message);
 	if (id == 0xFFFFu)
 	{
-		object_2 = object;
-		GameObjectCloneTemplateSceneObjects(handle, object_2);
+		muzzle_flash_effect = object;
+		GameObjectCloneTemplateSceneObjects(handle, muzzle_flash_effect);
 		eax = 1u;
 		return eax;
 	}
@@ -11965,8 +11965,8 @@ uint32_t MuzzleFlashEffect_StateMachine(uint32_t entry, uint32_t object, uint32_
 		{
 			if (id == 0xFFFAu)
 			{
-				ebx = object;
-				MuzzleFlashEffectDetach(ebx);
+				muzzle_flash_effect_2 = object;
+				MuzzleFlashEffectDetach(muzzle_flash_effect_2);
 				eax = 1u;
 				return eax;
 			}
@@ -11980,14 +11980,14 @@ uint32_t MuzzleFlashEffect_StateMachine(uint32_t entry, uint32_t object, uint32_
 			eax = 1u;
 			return eax;
 		}
-		muzzle_flash_effect = object;
+		muzzle_flash_effect_2 = object;
 		esi = 0u;
-		if (MuzzleFlashRecord_count(MuzzleFlashEffect_template(muzzle_flash_effect)) <= 0)
+		if (MuzzleFlashRecord_count(MuzzleFlashEffect_template(muzzle_flash_effect_2)) <= 0)
 		{
 			eax = 1u;
 			return eax;
 		}
-		edi = muzzle_flash_effect + 0x5Cu;
+		edi = muzzle_flash_effect_2 + 0x5Cu;
 		do
 		{
 			handle_2 = MEM32(edi);
@@ -11997,15 +11997,15 @@ uint32_t MuzzleFlashEffect_StateMachine(uint32_t entry, uint32_t object, uint32_
 			ignored_3 = g_edx;
 			esi++;
 			edi += 4u;
-		} while ((int32_t)esi < MuzzleFlashRecord_count(MuzzleFlashEffect_template(muzzle_flash_effect)));
+		} while ((int32_t)esi < MuzzleFlashRecord_count(MuzzleFlashEffect_template(muzzle_flash_effect_2)));
 		eax = 1u;
 		return eax;
 	}
-	object_2 = object;
+	muzzle_flash_effect = object;
 	time_2 = time;
 	data_2 = data;
-	entry = game_object_entry;
-	SceneAttachmentCreateFromTemplate(data_2, object_2, entry, time_2);
+	game_object_entry_2 = game_object_entry;
+	SceneAttachmentCreateFromTemplate(data_2, muzzle_flash_effect, game_object_entry_2, time_2);
 	eax = 1u;
 	return eax;
 }
@@ -12014,7 +12014,7 @@ uint32_t MuzzleFlashEffect_StateMachine(uint32_t entry, uint32_t object, uint32_
    parent), starts it empty (SceneObjectResetPointList), shows it and asks for state 1. */
 void TrailEffectAttachSceneObject(uint32_t eax, uint32_t ebx, uint32_t edi)
 {
-	uint32_t clear = 0, eax_2 = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, parent = 0, parent_2 = 0, position = 0, position_2 = 0, rotation = 0, scene = 0, set = 0, slot = 0, slot_2 = 0, time = 0, time_2 = 0, time_3 = 0, trail_effect = 0;
+	uint32_t clear = 0, eax_2 = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, parent = 0, parent_2 = 0, position = 0, position_2 = 0, rotation = 0, scene = 0, set = 0, slot = 0, time = 0, time_2 = 0, time_3 = 0, trail_effect = 0, trail_effect_2 = 0, vc_scene_object_handle = 0;
 
 	trail_effect = eax;
 	TrailEffect_parent(edi) = TrailEffect_time(trail_effect);
@@ -12023,10 +12023,10 @@ void TrailEffectAttachSceneObject(uint32_t eax, uint32_t ebx, uint32_t edi)
 	g_esp = g_esp - 0x30u;
 	if (time == 0u)
 	{
-		position = trail_effect;
+		trail_effect_2 = trail_effect;
 		matrix_2 = trail_effect + 0xCu;
 		scene = TrailEffect_scene(edi);
-		SceneObjectSetTransform(scene, matrix_2, position);
+		SceneObjectSetTransform(scene, matrix_2, trail_effect_2);
 		scene = TrailEffect_scene(edi);
 		SceneObjectResetPointList(scene);
 		clear = 4u;
@@ -12076,9 +12076,9 @@ void TrailEffectAttachSceneObject(uint32_t eax, uint32_t ebx, uint32_t edi)
 	}
 	position_2 = g_esp;
 	matrix = g_esp + 0xCu;
-	slot_2 = parent_2;
+	vc_scene_object_handle = parent_2;
 	handle = time;
-	SceneObjectGetAttachedTransform(handle, slot_2, matrix, position_2, &ignored, &ignored_2);
+	SceneObjectGetAttachedTransform(handle, vc_scene_object_handle, matrix, position_2, &ignored, &ignored_2);
 	position = g_esp;
 	matrix_2 = g_esp + 0xCu;
 	scene = TrailEffect_scene(edi);
@@ -12247,15 +12247,15 @@ uint32_t TrailEffectUpdateSceneObjectTransform(uint32_t esi)
    whether one was answered. */
 uint32_t TrailEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t clear = 0, eax = 0, edi = 0, esi = 0, game_object_entry = 0, game_object_message = 0, handle = 0, handle_2 = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, parent = 0, scene = 0, scene_2 = 0, set = 0, slot = 0, trail_effect = 0;
+	uint32_t clear = 0, data_2 = 0, eax = 0, game_object_entry = 0, game_object_message = 0, handle = 0, handle_2 = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, parent = 0, scene = 0, scene_2 = 0, set = 0, slot = 0, state_2 = 0, state_3 = 0, trail_effect = 0, trail_effect_2 = 0;
 
 	game_object_message = message;
 	game_object_entry = entry;
 	handle = GameObjectEntry_handle(game_object_entry);
-	esi = state;
-	if (esi != 0x7FFFu)
+	state_3 = state;
+	if (state_3 != 0x7FFFu)
 	{
-		if (esi == 1u)
+		if (state_3 == 1u)
 		{
 			if (GameObjectMessage_id(game_object_message) != 0xFFFAu)
 			{
@@ -12268,14 +12268,14 @@ uint32_t TrailEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t stat
 			parent = 0u;
 			handle_2 = scene_2;
 			x86_call(vcSceneObjectAttach_entry, 0x0010C42Du, 3, handle_2, parent, slot);
-			GameObjectEntry_flags(game_object_entry) |= esi;
-			eax = esi;
+			GameObjectEntry_flags(game_object_entry) |= state_3;
+			state_2 = state_3;
 			GameObjectEntry_next_state(game_object_entry) = 2;
-			return eax;
+			return state_2;
 		}
-		if (esi != 2u)
+		if (state_3 != 2u)
 		{
-			if (esi != 3u || GameObjectMessage_id(game_object_message) != 0xFFFDu)
+			if (state_3 != 3u || GameObjectMessage_id(game_object_message) != 0xFFFDu)
 			{
 				eax = 0u;
 				return eax;
@@ -12311,16 +12311,16 @@ uint32_t TrailEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t stat
 	id = GameObjectMessage_id(game_object_message);
 	if (id == 0xFFFFu)
 	{
-		esi = object;
-		TrailEffectCreateSceneObject(handle, esi);
+		trail_effect = object;
+		TrailEffectCreateSceneObject(handle, trail_effect);
 		eax = 1u;
 		return eax;
 	}
 	if (id == 0xFFF9u)
 	{
-		edi = object;
-		eax = data;
-		TrailEffectAttachSceneObject(eax, game_object_entry, edi);
+		trail_effect_2 = object;
+		data_2 = data;
+		TrailEffectAttachSceneObject(data_2, game_object_entry, trail_effect_2);
 		eax = 1u;
 		return eax;
 	}
@@ -12358,7 +12358,7 @@ uint32_t TrailEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t stat
    destroys itself. */
 void BlastEffectStart(uint32_t data, uint32_t ebx, uint32_t ebp, uint32_t object, uint32_t object_handle, uint32_t time)
 {
-	uint32_t box = 0, eax = 0, edi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, matrix = 0, node = 0, parent = 0, position = 0, position_2 = 0, record = 0, scale = 0, smoke_puffs = 0, sound_handle = 0, type = 0;
+	uint32_t blast_effect = 0, blast_effect_handle = 0, box = 0, eax = 0, edi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, matrix = 0, node = 0, parent = 0, position = 0, position_2 = 0, record = 0, scale = 0, smoke_puffs = 0, sound_handle = 0, type = 0;
 	uint32_t stack = 0, stack_8 = 0, saved_object_handle = 0;
 	double f0 = 0;
 
@@ -12379,9 +12379,9 @@ void BlastEffectStart(uint32_t data, uint32_t ebx, uint32_t ebp, uint32_t object
 	record = BlastEffect_record(object);
 	BlastEffect_scale_BITS(object) = EffectStart_scale_BITS(data);
 	BlastEffect_time(object) = time;
-	position = object;
+	blast_effect = object;
 	smoke_puffs = BlastRecord_smoke_puffs(record);
-	SmokeLight02EffectCreateBurst(ebx, ebp, smoke_puffs, position, &object, &edi);
+	SmokeLight02EffectCreateBurst(ebx, ebp, smoke_puffs, blast_effect, &object, &edi);
 	box = 0u;
 	matrix = edi;
 	position_2 = object;
@@ -12404,8 +12404,8 @@ void BlastEffectStart(uint32_t data, uint32_t ebx, uint32_t ebp, uint32_t object
 	position = stack;
 	vcSoundPlayAtPoint(sound_handle, position);
 	stack = saved_object_handle;
-	handle = stack;
-	GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
+	blast_effect_handle = stack;
+	GameObjectDestroy(blast_effect_handle, &ignored, &ignored_2, &ignored_3);
 }
 
 /* Sets up a new blast effect: takes its type's BlastRecord into BlastEffect.record. */
@@ -12446,7 +12446,7 @@ void BlastEffectSetRecord(uint32_t object_handle, uint32_t object)
    record, its smoke puffs and one of its two sounds. */
 uint32_t BlastEffect_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t data_2 = 0, eax = 0, game_object_message = 0, handle = 0, id = 0, object_2 = 0, object_handle = 0, time_2 = 0;
+	uint32_t blast_effect = 0, data_2 = 0, eax = 0, game_object_message = 0, handle = 0, id = 0, object_handle = 0, time_2 = 0;
 
 	handle = GameObjectEntry_handle(entry);
 	game_object_message = message;
@@ -12458,8 +12458,8 @@ uint32_t BlastEffect_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, ui
 	id = GameObjectMessage_id(game_object_message);
 	if (id == 0xFFFFu)
 	{
-		object_2 = object;
-		BlastEffectSetRecord(handle, object_2);
+		blast_effect = object;
+		BlastEffectSetRecord(handle, blast_effect);
 		eax = 1u;
 		return eax;
 	}
@@ -12473,11 +12473,11 @@ uint32_t BlastEffect_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, ui
 		eax = 1u;
 		return eax;
 	}
-	object_2 = object;
+	blast_effect = object;
 	time_2 = time;
 	object_handle = handle;
 	data_2 = data;
-	BlastEffectStart(data_2, ebx, ebp, object_2, object_handle, time_2);
+	BlastEffectStart(data_2, ebx, ebp, blast_effect, object_handle, time_2);
 	eax = 1u;
 	return eax;
 }

@@ -14,77 +14,77 @@
    arg0+0x24, stores the sum at arg1, and copies arg0's first three words to arg2. */
 void MeshApplyColorScaleOffset(uint32_t material, uint32_t color, uint32_t base_color)
 {
-	uint32_t color_rgb = 0, eax = 0, ecx = 0;
+	uint32_t color_2 = 0, color_rgb = 0, material_2 = 0;
 
-	eax = material;
-	ecx = color;
-	MEMF(ecx) = (float)x87_round(x87_round((double)LevelAmbientColor(0) * FLOAT_AT(eax)) + FLOAT_AT(eax + 0x24u));
-	MEMF(ecx + 4u) = (float)x87_round(x87_round((double)LevelAmbientColor(1) * FLOAT_AT(eax + 4u)) + FLOAT_AT(eax + 0x28u));
-	MEMF(ecx + 8u) = (float)x87_round(x87_round((double)LevelAmbientColor(2) * FLOAT_AT(eax + 8u)) + FLOAT_AT(eax + 0x2Cu));
+	material_2 = material;
+	color_2 = color;
+	MEMF(color_2) = (float)x87_round(x87_round((double)LevelAmbientColor(0) * FLOAT_AT(material_2)) + FLOAT_AT(material_2 + 0x24u));
+	MEMF(color_2 + 4u) = (float)x87_round(x87_round((double)LevelAmbientColor(1) * FLOAT_AT(material_2 + 4u)) + FLOAT_AT(material_2 + 0x28u));
+	MEMF(color_2 + 8u) = (float)x87_round(x87_round((double)LevelAmbientColor(2) * FLOAT_AT(material_2 + 8u)) + FLOAT_AT(material_2 + 0x2Cu));
 	color_rgb = base_color;
-	ColorRGB_red_BITS(color_rgb) = MEM32(eax);
-	ColorRGB_green_BITS(color_rgb) = MEM32(eax + 4u);
-	ColorRGB_blue_BITS(color_rgb) = MEM32(eax + 8u);
+	ColorRGB_red_BITS(color_rgb) = MEM32(material_2);
+	ColorRGB_green_BITS(color_rgb) = MEM32(material_2 + 4u);
+	ColorRGB_blue_BITS(color_rgb) = MEM32(material_2 + 8u);
 }
 
 /* Reads arg2 mesh records of 0x94 bytes each from the file, filling each record's fields through
    vcFileReadU32, vcFileReadU32s and FileReadTriples. */
 void MeshReadData(uint32_t file, uint32_t meshes, uint32_t count)
 {
-	uint32_t buffer = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, to = 0;
+	uint32_t buffer = 0, ebp = 0, ebx = 0, esi = 0, file_2 = 0, ignored = 0, ignored_2 = 0, to = 0;
 	uint32_t t1 = 0;
 
 	ebp = count;
 	if ((int32_t)ebp <= 0)
 		return;
 	ebx = meshes;
-	edi = file;
+	file_2 = file;
 	esi = ebx + 0x40u;
 	do
 	{
 		count = 3u;
 		buffer = ebx;
-		file = edi;
+		file = file_2;
 		FileReadTriples(file, buffer, count, &ignored, &ignored_2);
 		count = 1u;
 		buffer = esi - 0x1Cu;
-		file = edi;
+		file = file_2;
 		FileReadTriples(file, buffer, count, &ignored, &ignored_2);
 		to = esi - 0x10u;
-		file = edi;
+		file = file_2;
 		x86_call(vcFileReadU32_entry, 0x0012A3EFu, 2, file, to);
 		ignored_2 = g_edx;
 		count = 1u;
 		buffer = esi - 0xCu;
-		file = edi;
+		file = file_2;
 		FileReadTriples(file, buffer, count, &ignored, &ignored_2);
 		to = esi;
-		file = edi;
+		file = file_2;
 		x86_call(vcFileReadU32_entry, 0x0012A402u, 2, file, to);
 		ignored_2 = g_edx;
 		count = 1u;
 		buffer = esi + 4u;
-		file = edi;
+		file = file_2;
 		FileReadTriples(file, buffer, count, &ignored, &ignored_2);
 		to = esi + 0x10u;
-		file = edi;
+		file = file_2;
 		x86_call(vcFileReadU32_entry, 0x0012A41Bu, 2, file, to);
 		ignored_2 = g_edx;
 		count = 1u;
 		buffer = esi + 0x14u;
-		file = edi;
+		file = file_2;
 		FileReadTriples(file, buffer, count, &ignored, &ignored_2);
 		to = esi + 0x20u;
-		file = edi;
+		file = file_2;
 		x86_call(vcFileReadU32_entry, 0x0012A431u, 2, file, to);
 		ignored_2 = g_edx;
 		count = 3u;
 		buffer = esi + 0x24u;
-		file = edi;
+		file = file_2;
 		FileReadTriples(file, buffer, count, &ignored, &ignored_2);
 		count = 3u;
 		to = esi + 0x48u;
-		file = edi;
+		file = file_2;
 		x86_call(vcFileReadU32s_entry, 0x0012A449u, 3, file, to, count);
 		ignored = g_eax;
 		ignored_2 = g_edx;
@@ -521,28 +521,28 @@ void MeshLockVertexBuffer(uint32_t handle, uint32_t *p_ebx, uint32_t *p_ebp, uin
 void MeshWriteVertexColors(uint32_t handle, uint32_t light_list, uint32_t light_count, uint32_t *p_ebx, uint32_t *p_ebp)
 {
 	uint16_t eax_2 = 0;
-	uint32_t alpha = 0, ambient = 0, base_color = 0, color = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, lights = 0, lights_end = 0, material = 0, normal = 0, out = 0, position = 0, scale = 0, slot = 0, vector = 0, vertex_index = 0;
+	uint32_t alpha = 0, ambient = 0, base_color = 0, color = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle_2 = 0, lights = 0, lights_end = 0, material = 0, normal = 0, out = 0, position = 0, scale = 0, slot = 0, vector = 0, vertex_index = 0;
 	uint32_t stack = 0, stack_84 = 0, stack_88 = 0, saved_ebx = 0, saved_ebp = 0, saved_light_count = 0, saved_light_list = 0;
 	uint32_t t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x7Cu;
 	saved_light_list = light_list;
 	saved_light_count = light_count;
-	ecx = handle;
+	handle_2 = handle;
 	edx = vcObjectCacheHandle;
-	if (ecx != edx)
+	if (handle_2 != edx)
 	{
-		if (ecx == 0u || (ecx & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		{
 			edi = vcObjectCacheData;
 			stack_84 = 0u;
 		}
 		else
 		{
-			eax = vcClassByType(ecx >> 16);
-			edx = ecx;
+			eax = vcClassByType(handle_2 >> 16);
+			edx = handle_2;
 			vcObjectCacheHandle = edx;
-			edi = MEM32((ecx & 0xFFFFu) * 0x4Cu + MEM32(eax + 0x6Cu));
+			edi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(eax + 0x6Cu));
 			vcObjectCacheData = edi;
 			stack_84 = edi;
 		}
@@ -577,7 +577,7 @@ void MeshWriteVertexColors(uint32_t handle, uint32_t light_list, uint32_t light_
 	eax = MEM32(esi + 0x13Cu);
 	if (eax == 0xFFFFFFFFu)
 	{
-		handle = ecx;
+		handle = handle_2;
 		MeshLockVertexBuffer(handle, p_ebx, p_ebp, &esi, &edi);
 		eax = MEM32(esi + 0x13Cu);
 		if (eax == 0xFFFFFFFFu)
@@ -950,11 +950,11 @@ void MeshSetTextureFactor(uint32_t eax, uint32_t alpha)
    its data records (+0x5C), then the mesh. */
 uint32_t vcMesh_Destroy(uint32_t edx, uint32_t object)
 {
-	uint32_t eax = 0, edx_2 = 0, ignored = 0, ignored_2 = 0, mesh = 0, ptr = 0, sub_objects = 0, vc_mesh = 0;
+	uint32_t eax = 0, edx_2 = 0, ignored = 0, ignored_2 = 0, ptr = 0, sub_objects = 0, vc_mesh = 0, vc_mesh_2 = 0, vc_mesh_3 = 0;
 
 	vc_mesh = object;
-	mesh = vc_mesh;
-	edx = vcMeshFreeResources(edx, mesh);
+	vc_mesh_2 = vc_mesh;
+	edx = vcMeshFreeResources(edx, vc_mesh_2);
 	sub_objects = vcMesh_sub_objects(vc_mesh);
 	g_edx = edx;
 	x86_call(crt_free, 0x0013FDB9u, 1, sub_objects);
@@ -968,9 +968,9 @@ uint32_t vcMesh_Destroy(uint32_t edx, uint32_t object)
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	edx_2 = g_edx;
-	ptr = vc_mesh;
+	vc_mesh_3 = vc_mesh;
 	g_edx = edx_2;
-	x86_call(crt_free, 0x0013FDC8u, 1, ptr);
+	x86_call(crt_free, 0x0013FDC8u, 1, vc_mesh_3);
 	eax = g_eax;
 	ignored_2 = g_ecx;
 	edx_2 = g_edx;
@@ -981,7 +981,7 @@ uint32_t vcMesh_Destroy(uint32_t edx, uint32_t object)
    and the size of the mesh data (MeshGetDataSize). */
 uint32_t vcMesh_GetSize(uint32_t object)
 {
-	uint32_t data_count = 0, eax = 0, esi = 0, mesh = 0, sub_object_count = 0, vc_mesh = 0;
+	uint32_t data_count = 0, eax = 0, esi = 0, sub_object_count = 0, vc_mesh = 0, vc_mesh_2 = 0;
 
 	vc_mesh = object;
 	sub_object_count = vcMesh_sub_object_count(vc_mesh);
@@ -991,8 +991,8 @@ uint32_t vcMesh_GetSize(uint32_t object)
 	data_count = vcMesh_data_count(vc_mesh);
 	if (data_count != 0u)
 		esi += data_count * 0x94u;
-	mesh = vc_mesh;
-	eax = MeshGetDataSize(mesh);
+	vc_mesh_2 = vc_mesh;
+	eax = MeshGetDataSize(vc_mesh_2);
 	eax += esi;
 	return eax;
 }
@@ -1001,33 +1001,33 @@ uint32_t vcMesh_GetSize(uint32_t object)
    bytes and vcFileReadU32 for two fields, then calls FileReadBox and FileReadU32Block on each record. */
 uint32_t MeshReadSubObjectList(uint32_t edx, uint32_t file, uint32_t records, uint32_t count)
 {
-	uint32_t box = 0, buffer = 0, bytes = 0, ebx = 0, edi = 0, esi = 0, ignored = 0, to = 0;
+	uint32_t box = 0, buffer = 0, bytes = 0, ebx = 0, esi = 0, file_2 = 0, ignored = 0, to = 0;
 	uint32_t t1 = 0;
 
 	ebx = count;
 	if ((int32_t)ebx <= 0)
 		return edx;
-	edi = file;
+	file_2 = file;
 	esi = records + 0x24u;
 	do
 	{
 		bytes = 0x20u;
 		to = esi - 0x24u;
-		file = edi;
+		file = file_2;
 		x86_call(vcFileReadBytes_entry, 0x0013FE42u, 3, file, to, bytes);
 		to = esi - 4u;
-		file = edi;
+		file = file_2;
 		x86_call(vcFileReadU32_entry, 0x0013FE4Cu, 2, file, to);
 		ignored = g_edx;
 		to = esi;
-		file = edi;
+		file = file_2;
 		x86_call(vcFileReadU32_entry, 0x0013FE53u, 2, file, to);
 		ignored = g_edx;
 		box = esi + 4u;
-		file = edi;
+		file = file_2;
 		FileReadBox(file, box);
 		buffer = esi + 0x1Cu;
-		file = edi;
+		file = file_2;
 		edx = FileReadU32Block(file, buffer);
 		esi += 0x80u;
 		t1 = ebx;
@@ -1041,7 +1041,7 @@ uint32_t MeshReadSubObjectList(uint32_t edx, uint32_t file, uint32_t records, ui
    (MeshReadData), then its chunk. Hands back 1. */
 uint32_t vcMesh_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t object)
 {
-	uint32_t box = 0, count = 0, count_2 = 0, eax = 0, ebp = 0, ebx = 0, edx = 0, esi = 0, file_2 = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, meshes = 0, records = 0, size = 0, to = 0, vc_mesh = 0;
+	uint32_t box = 0, count = 0, count_2 = 0, eax = 0, ebp = 0, ebx = 0, edx = 0, file_2 = 0, file_3 = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, meshes = 0, records = 0, size = 0, to = 0, vc_mesh = 0, vc_mesh_2 = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
@@ -1050,46 +1050,46 @@ uint32_t vcMesh_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t 
 		eax = 0u;
 		return eax;
 	}
-	esi = file;
+	file_2 = file;
 	vc_mesh = object;
-	to = vc_mesh;
-	file_2 = esi;
-	x86_call(vcFileReadU32_entry, 0x0013FE9Du, 2, file_2, to);
+	vc_mesh_2 = vc_mesh;
+	file_3 = file_2;
+	x86_call(vcFileReadU32_entry, 0x0013FE9Du, 2, file_3, vc_mesh_2);
 	ignored = g_edx;
 	to = vc_mesh + 4u;
-	file_2 = esi;
-	x86_call(vcFileReadU32_entry, 0x0013FEA7u, 2, file_2, to);
+	file_3 = file_2;
+	x86_call(vcFileReadU32_entry, 0x0013FEA7u, 2, file_3, to);
 	ignored = g_edx;
 	to = vc_mesh + 8u;
-	file_2 = esi;
-	x86_call(vcFileReadU32_entry, 0x0013FEB1u, 2, file_2, to);
+	file_3 = file_2;
+	x86_call(vcFileReadU32_entry, 0x0013FEB1u, 2, file_3, to);
 	ignored = g_edx;
 	to = vc_mesh + 0xCu;
-	file_2 = esi;
-	x86_call(vcFileReadU32_entry, 0x0013FEBBu, 2, file_2, to);
+	file_3 = file_2;
+	x86_call(vcFileReadU32_entry, 0x0013FEBBu, 2, file_3, to);
 	ignored = g_edx;
 	ebx = vc_mesh + 0x10u;
 	to = ebx;
-	file_2 = esi;
-	x86_call(vcFileReadU32_entry, 0x0013FEC5u, 2, file_2, to);
+	file_3 = file_2;
+	x86_call(vcFileReadU32_entry, 0x0013FEC5u, 2, file_3, to);
 	ignored = g_edx;
 	ebp = vc_mesh + 0x14u;
 	to = ebp;
-	file_2 = esi;
-	x86_call(vcFileReadU32_entry, 0x0013FECFu, 2, file_2, to);
+	file_3 = file_2;
+	x86_call(vcFileReadU32_entry, 0x0013FECFu, 2, file_3, to);
 	ignored = g_edx;
 	count_2 = 4u;
 	to = vc_mesh + 0x18u;
-	file_2 = esi;
-	x86_call(vcFileReadU32s_entry, 0x0013FEDBu, 3, file_2, to, count_2);
+	file_3 = file_2;
+	x86_call(vcFileReadU32s_entry, 0x0013FEDBu, 3, file_3, to, count_2);
 	ignored_2 = g_eax;
 	ignored = g_edx;
 	box = vc_mesh + 0x28u;
-	file_2 = esi;
-	FileReadBox(file_2, box);
+	file_3 = file_2;
+	FileReadBox(file_3, box);
 	box = vc_mesh + 0x40u;
-	file_2 = esi;
-	edx = FileReadBox(file_2, box);
+	file_3 = file_2;
+	edx = FileReadBox(file_3, box);
 	eax = MEM32(ebx);
 	if ((int32_t)eax > 0)
 	{
@@ -1102,9 +1102,9 @@ uint32_t vcMesh_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t 
 		edx = g_edx;
 		count_2 = MEM32(ebx);
 		records = eax;
-		file_2 = esi;
+		file_3 = file_2;
 		vcMesh_sub_objects(vc_mesh) = eax;
-		edx = MeshReadSubObjectList(edx, file_2, records, count_2);
+		edx = MeshReadSubObjectList(edx, file_3, records, count_2);
 	}
 	eax = MEM32(ebp);
 	if ((int32_t)eax > 0)
@@ -1118,13 +1118,13 @@ uint32_t vcMesh_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t 
 		edx = g_edx;
 		count_2 = MEM32(ebp);
 		meshes = eax;
-		file_2 = esi;
+		file_3 = file_2;
 		vcMesh_data_records(vc_mesh) = eax;
-		MeshReadData(file_2, meshes, count_2);
+		MeshReadData(file_3, meshes, count_2);
 	}
 	handle_2 = saved_handle;
-	file_2 = esi;
-	x86_call(vcObjectLoadChunk_entry, 0x0013FF44u, 2, file_2, handle_2);
+	file_3 = file_2;
+	x86_call(vcObjectLoadChunk_entry, 0x0013FF44u, 2, file_3, handle_2);
 	eax = 1u;
 	return eax;
 }
@@ -2091,7 +2091,7 @@ uint32_t MeshDrawBezierSurface(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_
    0x23D39C. */
 void MeshTransformSkinnedVertices(uint32_t ecx, uint32_t mesh, uint32_t bone_matrices, uint32_t vertices)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, vc_mesh = 0;
+	uint32_t eax = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, vc_mesh = 0, vertices_2 = 0;
 	uint32_t stack_1C = 0, stack = 0, stack_24 = 0, stack_28 = 0, saved_ecx = 0, stack_30 = 0, saved_bone_matrices = 0, stack_200000 = 0;
 	uint32_t t5 = 0, t14 = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0;
@@ -2100,7 +2100,7 @@ void MeshTransformSkinnedVertices(uint32_t ecx, uint32_t mesh, uint32_t bone_mat
 	stack_200000 = mesh;
 	saved_bone_matrices = bone_matrices;
 	vc_mesh = stack_200000;
-	ebp = vertices;
+	vertices_2 = vertices;
 	edi = (ecx << 4) + MEM32(vc_mesh + 0xA0u);
 	esi = MEM32(vc_mesh + 0xACu) + MEM32(MEM32(vc_mesh + 0x7Cu) + ecx * 3u * 8u) * 4u;
 	ecx_2 = MEM32(edi);
@@ -2130,7 +2130,7 @@ void MeshTransformSkinnedVertices(uint32_t ecx, uint32_t mesh, uint32_t bone_mat
 			{
 				do
 				{
-					eax = ebp + MEM32(esi) * 3u * 8u;
+					eax = vertices_2 + MEM32(esi) * 3u * 8u;
 					MEM32(eax) = MEM32(g_esp);
 					MEM32(eax + 4u) = MEM32(g_esp + 4u);
 					MEM32(eax + 8u) = MEM32(g_esp + 8u);
@@ -2198,7 +2198,7 @@ void MeshTransformSkinnedVertices(uint32_t ecx, uint32_t mesh, uint32_t bone_mat
 		{
 			do
 			{
-				eax = ebp + MEM32(esi) * 3u * 8u;
+				eax = vertices_2 + MEM32(esi) * 3u * 8u;
 				MEM32(eax) = MEM32(g_esp);
 				MEM32(eax + 4u) = MEM32(g_esp + 4u);
 				MEM32(eax + 8u) = MEM32(g_esp + 8u);
@@ -2739,15 +2739,15 @@ uint32_t vcMeshFreeResources(uint32_t edx, uint32_t mesh)
    SceneObjectCopyBoundsAndChildCount stores that result into the destination's 0x200 field. */
 uint32_t SceneObjectGetChildCount(uint32_t object)
 {
-	uint32_t eax = 0;
+	uint32_t eax = 0, object_2 = 0;
 
-	eax = object;
-	if ((MEM8(eax) & 2u) == 0u)
+	object_2 = object;
+	if ((MEM8(object_2) & 2u) == 0u)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = MEM32(eax + 0x80u);
+	eax = MEM32(object_2 + 0x80u);
 	return eax;
 }
 
@@ -3440,7 +3440,7 @@ uint32_t vcMeshSetShaderConstants(uint32_t object, uint32_t material)
    render state 93. */
 uint32_t MeshDrawIndexedGeometry(uint32_t edx, uint32_t object, uint32_t arg1, uint32_t material, uint32_t batch, uint32_t camera, uint32_t item)
 {
-	uint32_t a = 0, arg0 = 0, arg1_2 = 0, arg2 = 0, b = 0, base_vertex_index = 0, camera_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, first_vertex = 0, ignored = 0, ignored_2 = 0, index_data = 0, index_data_2 = 0, material_2 = 0, out = 0, primitive_type = 0, shader_handle = 0, slot = 0, time = 0, vertex_count = 0;
+	uint32_t a = 0, arg0 = 0, arg1_2 = 0, arg2 = 0, b = 0, base_vertex_index = 0, camera_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, first_vertex = 0, ignored = 0, ignored_2 = 0, index_data = 0, index_data_2 = 0, material_2 = 0, out = 0, primitive_type = 0, shader_handle = 0, slot = 0, time = 0, vc_object = 0, vc_object_2 = 0, vertex_count = 0;
 	uint32_t stack = 0, saved_item = 0, saved_camera = 0, saved_batch = 0, saved_material = 0, saved_arg1 = 0, saved_object = 0;
 	double f0 = 0;
 
@@ -3459,7 +3459,7 @@ uint32_t MeshDrawIndexedGeometry(uint32_t edx, uint32_t object, uint32_t arg1, u
 	ignored_2 = g_ecx;
 	edx = g_edx;
 	ebp = saved_material;
-	edi = saved_object;
+	vc_object_2 = saved_object;
 	ebx = saved_arg1;
 	if ((MEM8(ebp + 0x34u) & 0x40u) != 0u || (MEM8(ebx + 8u) & 4u) != 0u)
 	{
@@ -3476,18 +3476,18 @@ uint32_t MeshDrawIndexedGeometry(uint32_t edx, uint32_t object, uint32_t arg1, u
 		slot = 4u;
 		eax = VertexShaderGetHandle(slot);
 		material_2 = ebp;
-		object = edi;
+		vc_object = vc_object_2;
 		esi = eax;
-		edx = vcMeshSetShaderConstants(object, material_2);
+		edx = vcMeshSetShaderConstants(vc_object, material_2);
 	}
 	ebp = saved_batch;
 	shader_handle = esi;
 	camera_2 = saved_camera;
 	first_vertex = MEM32(ebp);
 	time = Camera_time(camera_2);
-	ecx = edi + 0x200u;
+	ecx = vc_object_2 + 0x200u;
 	ebx += 0x20u;
-	vcMeshSubmitGeometry(time, ecx, edx, ebx, edi, first_vertex, shader_handle, &ebp, &camera_2, &f0);
+	vcMeshSubmitGeometry(time, ecx, edx, ebx, vc_object_2, first_vertex, shader_handle, &ebp, &camera_2, &f0);
 	stack = float_to_bits((float)f0);
 	edi = saved_item;
 	b = camera_2 + 0x210u;

@@ -274,31 +274,31 @@ uint32_t QuadCenterOrigin(uint32_t element)
    initializes to 0xFFFFFFFF. */
 uint32_t UiElementSetColor(uint32_t element, uint32_t color)
 {
-	uint32_t eax = 0, ui_element = 0;
+	uint32_t color_2 = 0, ui_element = 0;
 
-	eax = color;
+	color_2 = color;
 	ui_element = element;
-	UiElement_colors(ui_element)[0] = eax;
-	UiElement_colors(ui_element)[1] = eax;
-	UiElement_colors(ui_element)[2] = eax;
-	UiElement_colors(ui_element)[3] = eax;
-	return eax;
+	UiElement_colors(ui_element)[0] = color_2;
+	UiElement_colors(ui_element)[1] = color_2;
+	UiElement_colors(ui_element)[2] = color_2;
+	UiElement_colors(ui_element)[3] = color_2;
+	return color_2;
 }
 
 /* Initializes a UI element from an object and an int/float argument, setting its field defaults and
    refcounting the object with vcObjectAddRef and vcObjectRelease. */
 uint32_t UiElementInit(uint32_t element, uint32_t object, uint32_t width, uint32_t height)
 {
-	uint32_t eax = 0, edi = 0, handle = 0, ignored = 0, ignored_2 = 0, object_2 = 0, ui_element = 0;
+	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0, object_2 = 0, object_3 = 0, ui_element = 0;
 
 	ui_element = element;
 	UiElement_height_BITS(ui_element) = height;
 	UiElement_width(ui_element) = (float)x87_float(width);
-	edi = object;
+	object_2 = object;
 	UiElement_scale_BITS(ui_element) = 0x3F800000u;
 	UiElement_u1_BITS(ui_element) = 0x3F800000u;
 	UiElement_v1_BITS(ui_element) = 0x3F800000u;
-	handle = edi;
+	handle = object_2;
 	UiElement_offset_x_BITS(ui_element) = 0u;
 	UiElement_offset_y_BITS(ui_element) = 0u;
 	UiElement_u0_BITS(ui_element) = 0u;
@@ -311,16 +311,16 @@ uint32_t UiElementInit(uint32_t element, uint32_t object, uint32_t width, uint32
 	eax = g_eax;
 	ignored = g_ecx;
 	ignored_2 = g_edx;
-	object_2 = UiElement_object(ui_element);
+	object_3 = UiElement_object(ui_element);
 	g_eax = eax;
-	x86_call(vcObjectRelease_entry, 0x00126D72u, 1, object_2);
+	x86_call(vcObjectRelease_entry, 0x00126D72u, 1, object_3);
 	eax = g_eax;
 	ignored = g_ecx;
 	ignored_2 = g_edx;
-	UiElement_object(ui_element) = edi;
-	if (edi != 0u)
+	UiElement_object(ui_element) = object_2;
+	if (object_2 != 0u)
 	{
-		handle = edi;
+		handle = object_2;
 		eax = vcObjectHandleGetData(handle);
 	}
 	return eax;
@@ -330,7 +330,7 @@ uint32_t UiElementInit(uint32_t element, uint32_t object, uint32_t width, uint32
    its object, then applies them with UiElementInit and Vector2Copy. */
 uint32_t UiElementSetBoundsFromObject(uint32_t eax, uint32_t element, uint32_t object, uint32_t rect, uint32_t flip_x, uint32_t flip_y)
 {
-	uint32_t eax_2 = 0, edi = 0, esi = 0, handle = 0, height = 0, out = 0, vector = 0, width = 0;
+	uint32_t eax_2 = 0, edi = 0, esi = 0, handle = 0, height = 0, out = 0, rect_2 = 0, vector = 0, width = 0;
 	uint32_t stack = 0, stack_18 = 0, saved_eax = 0, saved_flip_y = 0, saved_flip_x = 0, stack_1FFFFC = 0, saved_element = 0;
 	double f0 = 0, f1 = 0;
 
@@ -345,10 +345,10 @@ uint32_t UiElementSetBoundsFromObject(uint32_t eax, uint32_t element, uint32_t o
 		g_esp = g_esp + 0x10u;
 		return eax;
 	}
-	esi = rect;
-	stack_1FFFFC = MEM32(esi + 8u) - MEM32(esi);
+	rect_2 = rect;
+	stack_1FFFFC = MEM32(rect_2 + 8u) - MEM32(rect_2);
 	f0 = (double)(int32_t)stack_1FFFFC;
-	stack_1FFFFC = MEM32(esi + 0xCu) - MEM32(esi + 4u);
+	stack_1FFFFC = MEM32(rect_2 + 0xCu) - MEM32(rect_2 + 4u);
 	stack = float_to_bits((float)f0);
 	handle = edi;
 	stack_18 = float_to_bits((float)(double)(int32_t)stack_1FFFFC);
@@ -359,27 +359,27 @@ uint32_t UiElementSetBoundsFromObject(uint32_t eax, uint32_t element, uint32_t o
 	eax_2 = vcTextureGetHeight(handle);
 	saved_eax = eax_2;
 	f0 = x87_round(1.0 / (double)(int32_t)saved_eax);
-	f1 = x87_round((double)(int32_t)MEM32(esi) * x87_float(stack_1FFFFC));
+	f1 = x87_round((double)(int32_t)MEM32(rect_2) * x87_float(stack_1FFFFC));
 	if (saved_flip_x == 0u)
 	{
 		MEMF(g_esp) = (float)f1;
-		MEMF(g_esp + 8u) = (float)x87_round((double)(int32_t)MEM32(esi + 8u) * x87_float(stack_1FFFFC));
+		MEMF(g_esp + 8u) = (float)x87_round((double)(int32_t)MEM32(rect_2 + 8u) * x87_float(stack_1FFFFC));
 	}
 	else
 	{
 		MEMF(g_esp + 8u) = (float)f1;
-		MEMF(g_esp) = (float)x87_round((double)(int32_t)MEM32(esi + 8u) * x87_float(stack_1FFFFC));
+		MEMF(g_esp) = (float)x87_round((double)(int32_t)MEM32(rect_2 + 8u) * x87_float(stack_1FFFFC));
 	}
-	f1 = x87_round((double)(int32_t)MEM32(esi + 4u) * f0);
+	f1 = x87_round((double)(int32_t)MEM32(rect_2 + 4u) * f0);
 	if (saved_flip_y == 0u)
 	{
 		MEMF(g_esp + 4u) = (float)f1;
-		MEMF(g_esp + 0xCu) = (float)x87_round((double)(int32_t)MEM32(esi + 0xCu) * f0);
+		MEMF(g_esp + 0xCu) = (float)x87_round((double)(int32_t)MEM32(rect_2 + 0xCu) * f0);
 	}
 	else
 	{
 		MEMF(g_esp + 0xCu) = (float)f1;
-		MEMF(g_esp + 4u) = (float)x87_round((double)(int32_t)MEM32(esi + 0xCu) * f0);
+		MEMF(g_esp + 4u) = (float)x87_round((double)(int32_t)MEM32(rect_2 + 0xCu) * f0);
 	}
 	esi = saved_element;
 	height = stack_18;

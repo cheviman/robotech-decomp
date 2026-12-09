@@ -15,16 +15,16 @@
    method at +0x24), copying the resulting 3x3 matrix into arg2 and the 3-vector into arg3. */
 void SceneObjectGetWorldTransform(uint32_t handle, uint32_t parent_handle, uint32_t matrix, uint32_t position)
 {
-	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, arg3 = 0, eax = 0, ecx = 0, edi = 0, esi = 0, matrix3x3 = 0, vector3 = 0;
+	uint32_t arg1 = 0, eax = 0, ecx = 0, edi = 0, handle_2 = 0, matrix3x3 = 0, matrix3x3_2 = 0, vector3 = 0, vector3_2 = 0;
 	uint32_t saved_position = 0, saved_matrix = 0, saved_parent_handle = 0;
 
 	saved_parent_handle = parent_handle;
 	saved_matrix = matrix;
 	saved_position = position;
-	esi = handle;
-	edi = (esi >> 16) * 5u * 8u + vcSceneObjectTypes_VA;
-	arg0 = esi;
-	eax = x86_icall(MEM32(edi + 0x20u), 0x00119246u, 0x00119249u, 1, arg0);
+	handle_2 = handle;
+	edi = (handle_2 >> 16) * 5u * 8u + vcSceneObjectTypes_VA;
+	handle = handle_2;
+	eax = x86_icall(MEM32(edi + 0x20u), 0x00119246u, 0x00119249u, 1, handle);
 	ecx = saved_parent_handle;
 	if (ecx == 0xFFFFFFFFu)
 	{
@@ -63,11 +63,11 @@ void SceneObjectGetWorldTransform(uint32_t handle, uint32_t parent_handle, uint3
 		Vector3_z_BITS(vector3) = MEM32(eax + 0x2Cu);
 		return;
 	}
-	arg3 = saved_position;
-	arg2 = saved_matrix;
+	vector3_2 = saved_position;
+	matrix3x3_2 = saved_matrix;
 	arg1 = ecx;
-	arg0 = esi;
-	x86_icall(edi, 0x00119268u, 0x0011926Au, 4, arg0, arg1, arg2, arg3);
+	handle = handle_2;
+	x86_icall(edi, 0x00119268u, 0x0011926Au, 4, handle, arg1, matrix3x3_2, vector3_2);
 }
 
 /* What else a scene object leaving vcSceneBoundsTree does: unless its flag 2, lets go of every object in
@@ -217,13 +217,13 @@ uint32_t vcSceneObjectEnterBoundsTree(uint32_t arg0)
    with arg0, stores arg1 into the returned object's +0x94 field and returns it. */
 uint32_t vcSceneObjectSetCollisionGroups(uint32_t handle, uint32_t groups)
 {
-	uint32_t arg0 = 0, eax = 0, ecx = 0;
+	uint32_t eax = 0, handle_2 = 0;
 	uint32_t saved_groups = 0;
 
 	saved_groups = groups;
-	ecx = handle;
-	arg0 = ecx;
-	eax = x86_icall(MEM32((ecx >> 16) * 5u * 8u + vcSceneObjectType_get_VA(vcSceneObjectTypes_VA)), 0x0011948Du, 0x00119494u, 1, arg0);
+	handle_2 = handle;
+	handle = handle_2;
+	eax = x86_icall(MEM32((handle_2 >> 16) * 5u * 8u + vcSceneObjectType_get_VA(vcSceneObjectTypes_VA)), 0x0011948Du, 0x00119494u, 1, handle);
 	MEM32(eax + 0x94u) = saved_groups;
 	return eax;
 }
@@ -234,14 +234,14 @@ uint32_t vcSceneObjectSetCollisionGroups(uint32_t handle, uint32_t groups)
 uint32_t SceneBoundsTreeNodeQueueDraws(uint32_t node, uint32_t object, uint32_t bounds, uint32_t plane_mask)
 {
 	uint32_t zero = 0;
-	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, arg3 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, planes = 0, skip_mask = 0, sphere = 0;
+	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, arg3 = 0, bounds_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, planes = 0, skip_mask = 0, sphere = 0;
 	uint32_t stack_1FFFF4 = 0, saved_object = 0, stack = 0;
 
 	stack = node;
 	saved_object = object;
 	stack_1FFFF4 = plane_mask;
 	ebx = object;
-	ebp = bounds;
+	bounds_2 = bounds;
 	edi = stack_1FFFF4;
 	for (;;)
 	{
@@ -250,7 +250,7 @@ uint32_t SceneBoundsTreeNodeQueueDraws(uint32_t node, uint32_t object, uint32_t 
 		{
 			skip_mask = edi;
 			sphere = esi + 0x1Cu;
-			planes = ebp;
+			planes = bounds_2;
 			eax = PlaneSetClassifySphere(planes, sphere, skip_mask);
 			edi = eax;
 			if (edi == 0u)
@@ -268,7 +268,7 @@ uint32_t SceneBoundsTreeNodeQueueDraws(uint32_t node, uint32_t object, uint32_t 
 				{
 					skip_mask = edi;
 					sphere = esi;
-					planes = ebp;
+					planes = bounds_2;
 					eax = PlaneSetClassifySphere(planes, sphere, skip_mask);
 				}
 				if (eax != 0u)
@@ -292,7 +292,7 @@ uint32_t SceneBoundsTreeNodeQueueDraws(uint32_t node, uint32_t object, uint32_t 
 		if (MEM32(eax + 4u) != 0u)
 		{
 			plane_mask = edi;
-			bounds = ebp;
+			bounds = bounds_2;
 			object = ebx;
 			node = eax;
 			SceneBoundsTreeNodeQueueDraws(node, object, bounds, plane_mask);
@@ -301,7 +301,7 @@ uint32_t SceneBoundsTreeNodeQueueDraws(uint32_t node, uint32_t object, uint32_t 
 		if (MEM32(eax + 4u) != 0u)
 		{
 			plane_mask = edi;
-			bounds = ebp;
+			bounds = bounds_2;
 			object = ebx;
 			node = eax;
 			SceneBoundsTreeNodeQueueDraws(node, object, bounds, plane_mask);
@@ -310,7 +310,7 @@ uint32_t SceneBoundsTreeNodeQueueDraws(uint32_t node, uint32_t object, uint32_t 
 		if (MEM32(eax + 4u) != 0u)
 		{
 			plane_mask = edi;
-			bounds = ebp;
+			bounds = bounds_2;
 			object = ebx;
 			node = eax;
 			SceneBoundsTreeNodeQueueDraws(node, object, bounds, plane_mask);
@@ -327,14 +327,14 @@ uint32_t SceneBoundsTreeNodeQueueDraws(uint32_t node, uint32_t object, uint32_t 
    with the object, its bounds at +0x90 and the constant 0x40. */
 uint32_t SceneBoundsTreeQueueDraws(uint32_t object)
 {
-	uint32_t bounds = 0, eax = 0, node = 0, object_2 = 0, plane_mask = 0;
+	uint32_t bounds = 0, eax = 0, node = 0, object_2 = 0, object_3 = 0, plane_mask = 0;
 
-	eax = object;
+	object_2 = object;
 	plane_mask = 0x40u;
-	bounds = eax + 0x90u;
-	object_2 = eax;
+	bounds = object_2 + 0x90u;
+	object_3 = object_2;
 	node = MEM32(vcSceneBoundsTree + 4u);
-	eax = SceneBoundsTreeNodeQueueDraws(node, object_2, bounds, plane_mask);
+	eax = SceneBoundsTreeNodeQueueDraws(node, object_3, bounds, plane_mask);
 	return eax;
 }
 
@@ -548,7 +548,7 @@ void SceneBoundsTreeNodeGiveLight(uint32_t ecx, uint32_t node, uint32_t sphere, 
 uint32_t SceneHitTreeNodeFindNearestHit(uint32_t ecx, uint32_t node, uint32_t ray, uint32_t arg2, uint32_t filter, uint32_t hit_found)
 {
 	uint8_t flags = 0;
-	uint32_t arg0 = 0, arg1 = 0, arg2_2 = 0, arg3 = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, hit = 0, inside = 0, ray_2 = 0, sphere = 0;
+	uint32_t arg0 = 0, arg2_2 = 0, arg3 = 0, eax = 0, ebp = 0, edi = 0, esi = 0, hit = 0, inside = 0, node_2 = 0, ray_2 = 0, ray_3 = 0, sphere = 0;
 	uint32_t stack = 0, saved_hit_found = 0, saved_filter = 0, saved_arg2 = 0, saved_node = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
@@ -564,20 +564,20 @@ uint32_t SceneHitTreeNodeFindNearestHit(uint32_t ecx, uint32_t node, uint32_t ra
 	stack = t1;
 	if (t1 == 0u || MEM32(ebp) == 0u)
 	{
-		ebx = ray;
-		edi = node;
+		ray_2 = ray;
+		node_2 = node;
 		inside = g_esp;
 		hit = g_esp + 0x10u;
 		flags = 0u;
-		sphere = edi + 0x1Cu;
-		ray_2 = ebx;
-		RayIntersectSphere(ray_2, sphere, flags, hit, inside, &eax, &ecx);
+		sphere = node_2 + 0x1Cu;
+		ray_3 = ray_2;
+		RayIntersectSphere(ray_3, sphere, flags, hit, inside, &eax, &ecx);
 		if (eax == 0u && MEM32(g_esp) == 0u)
 		{
 			g_esp = g_esp + 0x2Cu;
 			return ecx;
 		}
-		eax = MEM32(edi);
+		eax = MEM32(node_2);
 		edi = saved_filter;
 		MEM32(g_esp + 8u) = eax;
 		if (eax != 0u)
@@ -599,8 +599,8 @@ uint32_t SceneHitTreeNodeFindNearestHit(uint32_t ecx, uint32_t node, uint32_t ra
 						hit = g_esp + 0x10u;
 						flags = 0u;
 						sphere = ecx;
-						ray_2 = ebx;
-						RayIntersectSphere(ray_2, sphere, flags, hit, inside, &eax, &ecx);
+						ray_3 = ray_2;
+						RayIntersectSphere(ray_3, sphere, flags, hit, inside, &eax, &ecx);
 						if (eax != 0u || MEM32(g_esp) != 0u)
 						{
 							eax = MEM32(ebp + 0x1Cu);
@@ -608,13 +608,13 @@ uint32_t SceneHitTreeNodeFindNearestHit(uint32_t ecx, uint32_t node, uint32_t ra
 							{
 								arg3 = edi;
 								arg2_2 = saved_arg2;
-								arg1 = ebx;
+								ray = ray_2;
 								arg0 = MEM32(esi + 0x9Cu);
-								x86_icall(eax, 0x00119872u, 0x00119874u, 4, arg0, arg1, arg2_2, arg3);
+								x86_icall(eax, 0x00119872u, 0x00119874u, 4, arg0, ray, arg2_2, arg3);
 								ecx = g_ecx;
-								if (FLOAT_AT(edi + 0x10u) < FLOAT_AT(ebx + 0x18u))
+								if (FLOAT_AT(edi + 0x10u) < FLOAT_AT(ray_2 + 0x18u))
 								{
-									MEM32(ebx + 0x18u) = MEM32(edi + 0x10u);
+									MEM32(ray_2 + 0x18u) = MEM32(edi + 0x10u);
 									eax = saved_hit_found;
 									if (eax != 0u)
 									{
@@ -653,7 +653,7 @@ uint32_t SceneHitTreeNodeFindNearestHit(uint32_t ecx, uint32_t node, uint32_t ra
 				hit_found = ebp;
 				filter = edi;
 				arg2_2 = esi;
-				ray = ebx;
+				ray = ray_2;
 				node = eax;
 				ecx = SceneHitTreeNodeFindNearestHit(ecx, node, ray, arg2_2, filter, hit_found);
 			}
@@ -669,7 +669,7 @@ uint32_t SceneHitTreeNodeFindNearestHit(uint32_t ecx, uint32_t node, uint32_t ra
 				hit_found = ebp;
 				filter = edi;
 				arg2_2 = esi;
-				ray = ebx;
+				ray = ray_2;
 				node = eax;
 				ecx = SceneHitTreeNodeFindNearestHit(ecx, node, ray, arg2_2, filter, hit_found);
 			}
@@ -685,7 +685,7 @@ uint32_t SceneHitTreeNodeFindNearestHit(uint32_t ecx, uint32_t node, uint32_t ra
 				hit_found = ebp;
 				filter = edi;
 				arg2_2 = esi;
-				ray = ebx;
+				ray = ray_2;
 				node = eax;
 				ecx = SceneHitTreeNodeFindNearestHit(ecx, node, ray, arg2_2, filter, hit_found);
 			}
@@ -698,7 +698,7 @@ uint32_t SceneHitTreeNodeFindNearestHit(uint32_t ecx, uint32_t node, uint32_t ra
 					hit_found = ebp;
 					filter = edi;
 					arg2_2 = esi;
-					ray = ebx;
+					ray = ray_2;
 					node = eax;
 					ecx = SceneHitTreeNodeFindNearestHit(ecx, node, ray, arg2_2, filter, hit_found);
 				}
@@ -912,7 +912,7 @@ void SceneHitTreeNodeSweepSphere(uint32_t node, uint32_t query, uint32_t sphere,
    when the box is empty), storing the returned handle at object+0xB4. */
 uint32_t SceneBoundsTreeInsertObjects(uint32_t edx, uint32_t node)
 {
-	uint32_t centre = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, object = 0, radius = 0, tree = 0;
+	uint32_t centre = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, object = 0, radius = 0, tree = 0, vc_quadtree_entry = 0;
 	uint32_t stack = 0, stack_8 = 0, stack_C = 0, stack_200000 = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
@@ -948,8 +948,8 @@ uint32_t SceneBoundsTreeInsertObjects(uint32_t edx, uint32_t node)
 				radius = stack_C;
 				centre = esi + 0x24u;
 				tree = edx;
-				vcQuadtreeInsert(tree, centre, radius, object, &eax, &edx);
-				MEM32(esi + 0xB4u) = eax;
+				vcQuadtreeInsert(tree, centre, radius, object, &vc_quadtree_entry, &edx);
+				MEM32(esi + 0xB4u) = vc_quadtree_entry;
 				edi = MEM32(edi + 0x14u);
 			} while (edi != ebp);
 		}
@@ -986,7 +986,7 @@ uint32_t SceneBoundsTreeInsertObjects(uint32_t edx, uint32_t node)
    when the box is empty), storing the returned handle at object+0xB8. */
 uint32_t SceneHitTreeInsertObjects(uint32_t edx, uint32_t node)
 {
-	uint32_t centre = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, object = 0, radius = 0, tree = 0;
+	uint32_t centre = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, object = 0, radius = 0, tree = 0, vc_quadtree_entry = 0;
 	uint32_t stack = 0, stack_8 = 0, stack_C = 0, stack_200000 = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
@@ -1022,8 +1022,8 @@ uint32_t SceneHitTreeInsertObjects(uint32_t edx, uint32_t node)
 				radius = stack_C;
 				centre = esi + 0x24u;
 				tree = edx;
-				vcQuadtreeInsert(tree, centre, radius, object, &eax, &edx);
-				MEM32(esi + 0xB8u) = eax;
+				vcQuadtreeInsert(tree, centre, radius, object, &vc_quadtree_entry, &edx);
+				MEM32(esi + 0xB8u) = vc_quadtree_entry;
 				edi = MEM32(edi + 0x14u);
 			} while (edi != ebp);
 		}
@@ -1060,14 +1060,14 @@ uint32_t SceneHitTreeInsertObjects(uint32_t edx, uint32_t node)
    vcQuadtreeDestroy. */
 void SceneTreesRebuild(uint32_t world_size, uint32_t bounds_levels, uint32_t hit_levels)
 {
-	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, node = 0, tree = 0;
+	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, node = 0, tree = 0, world_size_2 = 0;
 	uint32_t saved_hit_levels = 0, saved_world_size = 0;
 
 	g_esp = g_esp - 0x10u;
 	saved_world_size = world_size;
 	saved_hit_levels = hit_levels;
 	edx = bounds_levels;
-	eax = world_size;
+	world_size_2 = world_size;
 	esi = vcSceneBoundsTree;
 	edi = vcSceneHitTree;
 	arg2 = 0x800u;
@@ -1077,7 +1077,7 @@ void SceneTreesRebuild(uint32_t world_size, uint32_t bounds_levels, uint32_t hit
 	MEM32(g_esp) = 0u;
 	MEM32(g_esp + 4u) = 0u;
 	MEM32(g_esp + 8u) = 0u;
-	MEM32(g_esp + 0xCu) = eax;
+	MEM32(g_esp + 0xCu) = world_size_2;
 	vcQuadtreeCreate(ecx, arg0, arg1, arg2, &eax, &edx);
 	edx = saved_hit_levels;
 	arg2 = 0x800u;
@@ -1187,13 +1187,13 @@ uint32_t vcSceneObjectPlaceInParent(uint32_t arg0, uint32_t arg1, uint32_t arg2)
    flags at offset 0x90 disable it. */
 void ObjectUpdateWorldTransform(uint32_t object, uint32_t parent_transform, uint32_t handle)
 {
-	uint32_t a = 0, b = 0, eax = 0, edi = 0, esi = 0, handle_2 = 0, ignored = 0, matrix = 0, out = 0, parent_handle = 0, point = 0, position = 0, rotation = 0;
+	uint32_t a = 0, b = 0, eax = 0, handle_2 = 0, ignored = 0, matrix = 0, object_2 = 0, out = 0, parent_handle = 0, parent_transform_2 = 0, point = 0, position = 0, rotation = 0;
 	uint32_t saved_handle = 0;
 
 	g_esp = g_esp - 0x30u;
 	saved_handle = handle;
-	esi = object;
-	eax = MEM32(esi + 0xB0u);
+	object_2 = object;
+	eax = MEM32(object_2 + 0xB0u);
 	if (eax != 0xFFFFFFFFu)
 	{
 		position = g_esp;
@@ -1201,42 +1201,42 @@ void ObjectUpdateWorldTransform(uint32_t object, uint32_t parent_transform, uint
 		parent_handle = eax;
 		handle_2 = saved_handle;
 		SceneObjectGetWorldTransform(handle_2, parent_handle, matrix, position);
-		if (((MEM32(esi + 0x90u) >> 8) & 0x40u) == 0u)
+		if (((MEM32(object_2 + 0x90u) >> 8) & 0x40u) == 0u)
 		{
-			b = esi + 0x30u;
+			b = object_2 + 0x30u;
 			a = g_esp + 0xCu;
-			out = esi;
+			out = object_2;
 			Matrix3x3Multiply(out, a, b);
 		}
-		if ((int8_t)(MEM32(esi + 0x90u) >> 8) >= 0)
+		if ((int8_t)(MEM32(object_2 + 0x90u) >> 8) >= 0)
 		{
 			position = g_esp;
-			point = esi + 0x54u;
+			point = object_2 + 0x54u;
 			rotation = g_esp + 0xCu;
-			out = esi + 0x24u;
+			out = object_2 + 0x24u;
 			x86_call(vcTransformPoint_entry, 0x0011A1CCu, 4, out, rotation, point, position);
 			ignored = g_edx;
 		}
 		g_esp = g_esp + 0x30u;
 		return;
 	}
-	edi = parent_transform;
-	if (((MEM32(esi + 0x90u) >> 8) & 0x40u) == 0u)
+	parent_transform_2 = parent_transform;
+	if (((MEM32(object_2 + 0x90u) >> 8) & 0x40u) == 0u)
 	{
-		b = esi + 0x30u;
-		a = edi;
-		out = esi;
+		b = object_2 + 0x30u;
+		a = parent_transform_2;
+		out = object_2;
 		Matrix3x3Multiply(out, a, b);
 	}
-	if ((int8_t)(MEM32(esi + 0x90u) >> 8) < 0)
+	if ((int8_t)(MEM32(object_2 + 0x90u) >> 8) < 0)
 	{
 		g_esp = g_esp + 0x30u;
 		return;
 	}
-	position = edi + 0x24u;
-	point = esi + 0x54u;
-	rotation = edi;
-	out = esi + 0x24u;
+	position = parent_transform_2 + 0x24u;
+	point = object_2 + 0x54u;
+	rotation = parent_transform_2;
+	out = object_2 + 0x24u;
 	x86_call(vcTransformPoint_entry, 0x0011A16Du, 4, out, rotation, point, position);
 	ignored = g_edx;
 	g_esp = g_esp + 0x30u;
@@ -1246,7 +1246,7 @@ void ObjectUpdateWorldTransform(uint32_t object, uint32_t parent_transform, uint
    it has to a centre it did not work out (whatever its stack held) before letting go of it. */
 void vcSceneObjectInsertHitBounds(uint32_t esi, uint32_t arg0, uint32_t arg1, uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t box = 0, centre = 0, centre_2 = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, entry = 0, object = 0, out = 0, point = 0, position = 0, radius = 0, radius_2 = 0, rotation = 0, tree = 0;
+	uint32_t box = 0, centre = 0, centre_2 = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, entry = 0, object = 0, out = 0, point = 0, position = 0, radius = 0, radius_2 = 0, rotation = 0, tree = 0, vc_quadtree_entry = 0;
 	uint32_t stack_1C = 0, stack_20 = 0, stack_24 = 0, saved_arg1 = 0, saved_arg0 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, t1 = 0, t2 = 0;
 
@@ -1315,10 +1315,10 @@ void vcSceneObjectInsertHitBounds(uint32_t esi, uint32_t arg0, uint32_t arg1, ui
 	radius_2 = edx;
 	centre_2 = g_esp;
 	tree = vcSceneHitTree;
-	vcQuadtreeInsert(tree, centre_2, radius_2, object, &eax, &edx);
-	MEM32(esi + 0xB8u) = eax;
+	vcQuadtreeInsert(tree, centre_2, radius_2, object, &vc_quadtree_entry, &edx);
+	MEM32(esi + 0xB8u) = vc_quadtree_entry;
 	g_esp = g_esp + 0x18u;
-	*p_eax = eax;
+	*p_eax = vc_quadtree_entry;
 	*p_edx = edx;
 }
 
@@ -1328,26 +1328,26 @@ void vcSceneObjectInsertHitBounds(uint32_t esi, uint32_t arg0, uint32_t arg1, ui
 void SceneObjectInsertBoundsAndHitBounds(uint32_t object, uint32_t rotation, uint32_t position, uint32_t *p_eax, uint32_t *p_edx)
 {
 	uint8_t flags = 0;
-	uint32_t arg0 = 0, arg1 = 0, ebp = 0, edi = 0, position_2 = 0, rotation_2 = 0, vc_scene_object = 0;
+	uint32_t position_2 = 0, position_3 = 0, rotation_2 = 0, rotation_3 = 0, vc_scene_object = 0;
 
-	ebp = rotation;
+	rotation_2 = rotation;
 	vc_scene_object = object;
 	flags = (uint8_t)vcSceneObject_flags(vc_scene_object);
-	edi = position;
+	position_2 = position;
 	if ((flags & 4u) == 0u)
 	{
-		position_2 = edi;
-		rotation_2 = ebp;
+		position_3 = position_2;
+		rotation_3 = rotation_2;
 		g_esi = vc_scene_object;
-		x86_call(vcSceneObjectInsertBounds_entry, 0x0011A6D2u, 2, rotation_2, position_2);
+		x86_call(vcSceneObjectInsertBounds_entry, 0x0011A6D2u, 2, rotation_3, position_3);
 		*p_eax = g_eax;
 		*p_edx = g_edx;
 	}
 	if ((flags & 0x10u) == 0u)
 	{
-		arg1 = edi;
-		arg0 = ebp;
-		vcSceneObjectInsertHitBounds(vc_scene_object, arg0, arg1, p_eax, p_edx);
+		position_3 = position_2;
+		rotation_3 = rotation_2;
+		vcSceneObjectInsertHitBounds(vc_scene_object, rotation_3, position_3, p_eax, p_edx);
 	}
 }
 
@@ -1357,20 +1357,20 @@ void SceneObjectInsertBoundsAndHitBounds(uint32_t object, uint32_t rotation, uin
 void SceneBoundsTreeGiveLight(uint32_t handle, uint32_t *p_eax, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p_esi, uint32_t *p_edi)
 {
 	uint8_t edx_2 = 0;
-	uint32_t arg2 = 0, eax = 0, ecx = 0, edx = 0, inside = 0, node = 0, sphere = 0;
+	uint32_t ecx = 0, edx = 0, handle_2 = 0, handle_3 = 0, inside = 0, node = 0, sphere = 0;
 	uint8_t t1 = 0;
 
-	eax = handle;
+	handle_2 = handle;
 	g_esp = g_esp - 0x10u;
-	if (eax != vcObjectCacheHandle)
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			ecx = 0u;
 		else
 		{
-			edx = vcClassByType(eax >> 16);
-			vcObjectCacheHandle = eax;
-			ecx = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			edx = vcClassByType(handle_2 >> 16);
+			vcObjectCacheHandle = handle_2;
+			ecx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
 			vcObjectCacheData = ecx;
 		}
 	}
@@ -1387,21 +1387,19 @@ void SceneBoundsTreeGiveLight(uint32_t handle, uint32_t *p_eax, uint32_t *p_ebx,
 	if (t1 == 0u)
 	{
 		inside = 1u;
-		arg2 = eax;
+		handle_3 = handle_2;
 		sphere = g_esp;
 		node = edx;
-		SceneBoundsTreeNodeGiveLight(ecx, node, sphere, arg2, inside, &eax, p_ebx, p_ebp, p_esi, p_edi);
+		SceneBoundsTreeNodeGiveLight(ecx, node, sphere, handle_3, inside, p_eax, p_ebx, p_ebp, p_esi, p_edi);
 		g_esp = g_esp + 0x10u;
-		*p_eax = eax;
 		return;
 	}
 	inside = 0u;
-	arg2 = eax;
+	handle_3 = handle_2;
 	sphere = g_esp;
 	node = edx;
-	SceneBoundsTreeNodeGiveLight(ecx, node, sphere, arg2, inside, &eax, p_ebx, p_ebp, p_esi, p_edi);
+	SceneBoundsTreeNodeGiveLight(ecx, node, sphere, handle_3, inside, p_eax, p_ebx, p_ebp, p_esi, p_edi);
 	g_esp = g_esp + 0x10u;
-	*p_eax = eax;
 }
 
 /* Walks vcSceneHitTree through SceneHitTreeNodeFindNearestHit to find the nearest hit within a maximum
@@ -1409,7 +1407,7 @@ void SceneBoundsTreeGiveLight(uint32_t handle, uint32_t *p_eax, uint32_t *p_ebx,
    is not less than the limit. */
 void SceneHitTreeFindNearestHit(uint32_t ray, uint32_t filter, uint32_t hit, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t arg2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, filter_2 = 0, hit_found = 0, node = 0, ray_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, esi = 0, filter_2 = 0, filter_3 = 0, hit_found = 0, node = 0, ray_2 = 0, ray_3 = 0;
 	uint32_t stack_1FFFF8 = 0, saved_ray = 0;
 	double t1 = 0, t2 = 0, t3 = 0;
 
@@ -1417,19 +1415,19 @@ void SceneHitTreeFindNearestHit(uint32_t ray, uint32_t filter, uint32_t hit, uin
 	saved_ray = ray;
 	stack_1FFFF8 = hit;
 	esi = stack_1FFFF8;
-	edi = ray;
-	ecx = MEM32(edi + 0x18u);
+	ray_2 = ray;
+	ecx = MEM32(ray_2 + 0x18u);
 	hit_found = g_esp;
 	MEM32(g_esp) = 0u;
 	MEM32(esi + 0xCu) = 0u;
 	filter_2 = esi;
 	MEM32(g_esp + 4u) = ecx;
 	ecx = vcSceneHitTree;
-	arg2 = filter;
+	filter_3 = filter;
 	MEM32(esi + 0x10u) = 0x7F7FFFFFu;
-	ray_2 = edi;
+	ray_3 = ray_2;
 	node = MEM32(ecx + 4u);
-	ecx = SceneHitTreeNodeFindNearestHit(ecx, node, ray_2, arg2, filter_2, hit_found);
+	ecx = SceneHitTreeNodeFindNearestHit(ecx, node, ray_3, filter_3, filter_2, hit_found);
 	if (!(FLOAT_AT(esi + 0x10u) < FLOAT_AT(g_esp + 4u)))
 	{
 		eax = 0u;
@@ -1439,7 +1437,7 @@ void SceneHitTreeFindNearestHit(uint32_t ray, uint32_t filter, uint32_t hit, uin
 		return;
 	}
 	stack_1FFFF8 = MEM32(esi + 0x10u);
-	MEM32(g_esp + 8u) = edi + 0xCu;
+	MEM32(g_esp + 8u) = ray_2 + 0xCu;
 	MEM32(g_esp + 4u) = esi + 0x20u;
 	ebx = MEM32(g_esp + 8u);
 	ecx = saved_ray;
@@ -1726,55 +1724,55 @@ uint32_t SceneSweepSphere(uint32_t trace, uint32_t hit_position)
 uint32_t SceneObjectUpdateTransformAndChildren(uint32_t handle, uint32_t object, uint32_t rotation, uint32_t position, uint32_t place_in_parent)
 {
 	uint8_t eax_2 = 0;
-	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, object_2 = 0, parent_transform = 0, position_2 = 0, rotation_2 = 0;
+	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, object_2 = 0, parent_transform = 0, position_2 = 0, position_3 = 0, position_4 = 0, rotation_2 = 0, rotation_3 = 0, rotation_4 = 0;
 	uint32_t saved_place_in_parent = 0, saved_object = 0, stack = 0;
 
 	stack = handle;
 	saved_object = object;
 	saved_place_in_parent = place_in_parent;
-	ebx = position;
+	position_2 = position;
 	ebp = stack;
 	eax = MEM32((ebp >> 16) * 5u * 8u + vcSceneObjectType_moved_VA(vcSceneObjectTypes_VA));
-	edi = rotation;
+	rotation_2 = rotation;
 	if (eax != 0u)
 	{
-		arg2 = ebx;
-		arg1 = edi;
+		position_3 = position_2;
+		rotation_3 = rotation_2;
 		arg0 = ebp;
-		x86_icall(eax, 0x0011CA69u, 0x0011CA6Bu, 3, arg0, arg1, arg2);
+		x86_icall(eax, 0x0011CA69u, 0x0011CA6Bu, 3, arg0, rotation_3, position_3);
 	}
 	esi = saved_object;
 	eax_2 = (uint8_t)MEM32(esi + 0x90u);
 	stack = eax_2;
 	if ((eax_2 & 4u) == 0u)
 	{
-		position_2 = ebx;
-		rotation_2 = edi;
+		position_4 = position_2;
+		rotation_4 = rotation_2;
 		g_esi = esi;
-		x86_call(vcSceneObjectInsertBounds_entry, 0x0011CA87u, 2, rotation_2, position_2);
+		x86_call(vcSceneObjectInsertBounds_entry, 0x0011CA87u, 2, rotation_4, position_4);
 		ignored = g_eax;
 		ignored_2 = g_edx;
 		eax_2 = (uint8_t)stack;
 	}
 	if ((eax_2 & 0x10u) == 0u)
 	{
-		arg1 = ebx;
-		arg0 = edi;
-		vcSceneObjectInsertHitBounds(esi, arg0, arg1, &ignored, &ignored_2);
+		position_4 = position_2;
+		rotation_4 = rotation_2;
+		vcSceneObjectInsertHitBounds(esi, rotation_4, position_4, &ignored, &ignored_2);
 	}
-	MEM32(esi) = MEM32(edi);
-	MEM32(esi + 4u) = MEM32(edi + 4u);
-	MEM32(esi + 8u) = MEM32(edi + 8u);
-	MEM32(esi + 0xCu) = MEM32(edi + 0xCu);
-	MEM32(esi + 0x10u) = MEM32(edi + 0x10u);
-	MEM32(esi + 0x14u) = MEM32(edi + 0x14u);
-	MEM32(esi + 0x18u) = MEM32(edi + 0x18u);
-	MEM32(esi + 0x1Cu) = MEM32(edi + 0x1Cu);
-	MEM32(esi + 0x20u) = MEM32(edi + 0x20u);
-	MEM32(esi + 0x24u) = MEM32(ebx);
+	MEM32(esi) = MEM32(rotation_2);
+	MEM32(esi + 4u) = MEM32(rotation_2 + 4u);
+	MEM32(esi + 8u) = MEM32(rotation_2 + 8u);
+	MEM32(esi + 0xCu) = MEM32(rotation_2 + 0xCu);
+	MEM32(esi + 0x10u) = MEM32(rotation_2 + 0x10u);
+	MEM32(esi + 0x14u) = MEM32(rotation_2 + 0x14u);
+	MEM32(esi + 0x18u) = MEM32(rotation_2 + 0x18u);
+	MEM32(esi + 0x1Cu) = MEM32(rotation_2 + 0x1Cu);
+	MEM32(esi + 0x20u) = MEM32(rotation_2 + 0x20u);
+	MEM32(esi + 0x24u) = MEM32(position_2);
 	eax = saved_place_in_parent;
-	MEM32(esi + 0x28u) = MEM32(ebx + 4u);
-	MEM32(esi + 0x2Cu) = MEM32(ebx + 8u);
+	MEM32(esi + 0x28u) = MEM32(position_2 + 4u);
+	MEM32(esi + 0x2Cu) = MEM32(position_2 + 8u);
 	if (eax != 0u)
 	{
 		ecx = MEM32(esi + 0xA0u);
@@ -1817,14 +1815,14 @@ uint32_t SceneObjectUpdateTransformAndChildren(uint32_t handle, uint32_t object,
    vcSceneObjectPassFlags. */
 uint32_t vcSceneObjectRefresh(uint32_t handle, uint32_t initialize, uint32_t pass_flags)
 {
-	uint32_t arg0 = 0, eax = 0, edi = 0, esi = 0, object = 0, place_in_parent = 0, position = 0, rotation = 0;
+	uint32_t eax = 0, esi = 0, handle_2 = 0, object = 0, place_in_parent = 0, position = 0, rotation = 0;
 	uint32_t saved_pass_flags = 0, saved_initialize = 0;
 
 	saved_initialize = initialize;
 	saved_pass_flags = pass_flags;
-	edi = handle;
-	arg0 = edi;
-	eax = x86_icall(MEM32((edi >> 16) * 5u * 8u + vcSceneObjectType_get_VA(vcSceneObjectTypes_VA)), 0x0011CB6Fu, 0x0011CB76u, 1, arg0);
+	handle_2 = handle;
+	handle = handle_2;
+	eax = x86_icall(MEM32((handle_2 >> 16) * 5u * 8u + vcSceneObjectType_get_VA(vcSceneObjectTypes_VA)), 0x0011CB6Fu, 0x0011CB76u, 1, handle);
 	esi = eax;
 	if (saved_initialize != 0u)
 	{
@@ -1832,14 +1830,14 @@ uint32_t vcSceneObjectRefresh(uint32_t handle, uint32_t initialize, uint32_t pas
 		position = esi + 0x24u;
 		rotation = esi;
 		object = esi;
-		handle = edi;
+		handle = handle_2;
 		SceneObjectUpdateTransformAndChildren(handle, object, rotation, position, place_in_parent);
 	}
 	eax = saved_pass_flags;
 	if (eax != 0u)
 	{
 		object = esi;
-		handle = edi;
+		handle = handle_2;
 		g_eax = eax;
 		eax = x86_call(vcSceneObjectPassFlags_entry, 0x0011CBA3u, 2, handle, object);
 	}
@@ -1851,19 +1849,19 @@ uint32_t vcSceneObjectRefresh(uint32_t handle, uint32_t initialize, uint32_t pas
    children. */
 uint32_t SceneObjectSetTransform(uint32_t handle, uint32_t matrix, uint32_t position)
 {
-	uint32_t arg0 = 0, eax = 0, esi = 0, object = 0, place_in_parent = 0, position_2 = 0, rotation = 0;
+	uint32_t eax = 0, handle_2 = 0, object = 0, place_in_parent = 0, position_2 = 0, rotation = 0;
 	uint32_t saved_position = 0, saved_matrix = 0;
 
 	saved_matrix = matrix;
 	saved_position = position;
-	esi = handle;
-	arg0 = esi;
-	eax = x86_icall(MEM32((esi >> 16) * 5u * 8u + vcSceneObjectType_get_VA(vcSceneObjectTypes_VA)), 0x0011CBBEu, 0x0011CBC5u, 1, arg0);
+	handle_2 = handle;
+	handle = handle_2;
+	eax = x86_icall(MEM32((handle_2 >> 16) * 5u * 8u + vcSceneObjectType_get_VA(vcSceneObjectTypes_VA)), 0x0011CBBEu, 0x0011CBC5u, 1, handle);
 	place_in_parent = 1u;
 	position_2 = saved_position;
 	rotation = saved_matrix;
 	object = eax;
-	handle = esi;
+	handle = handle_2;
 	eax = SceneObjectUpdateTransformAndChildren(handle, object, rotation, position_2, place_in_parent);
 	return eax;
 }

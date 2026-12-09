@@ -104,7 +104,7 @@ void ListAppend(uint32_t edx, uint32_t list, uint32_t value)
    the entry count at offset 0xC. */
 uint32_t ListRemoveCurrent(uint32_t edx, uint32_t container)
 {
-	uint32_t container_2 = 0, count = 0, current = 0, current_2 = 0, ebx = 0, edx_2 = 0, ignored = 0, ignored_2 = 0, next = 0, previous = 0, ptr = 0;
+	uint32_t container_2 = 0, container_entry = 0, count = 0, current = 0, current_2 = 0, ebx = 0, edx_2 = 0, ignored = 0, ignored_2 = 0, next = 0, previous = 0;
 
 	container_2 = container;
 	current = Container_current(container_2);
@@ -133,9 +133,9 @@ uint32_t ListRemoveCurrent(uint32_t edx, uint32_t container)
 		Container_last(container_2) = previous;
 		ContainerEntry_next(previous) = ebx;
 		edx_2 = Container_current(container_2);
-		ptr = edx_2;
+		container_entry = edx_2;
 		g_edx = edx_2;
-		x86_call(crt_free, 0x00118DCAu, 1, ptr);
+		x86_call(crt_free, 0x00118DCAu, 1, container_entry);
 		ignored = g_eax;
 		ignored_2 = g_ecx;
 		edx_2 = g_edx;
@@ -158,9 +158,9 @@ uint32_t ListRemoveCurrent(uint32_t edx, uint32_t container)
 		Container_count(container_2) = count - 1u;
 		return edx;
 	}
-	ptr = current;
+	container_entry = current;
 	g_edx = edx;
-	x86_call(crt_free, 0x00118D80u, 1, ptr);
+	x86_call(crt_free, 0x00118D80u, 1, container_entry);
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;

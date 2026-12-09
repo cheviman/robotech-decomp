@@ -35,7 +35,7 @@ uint32_t vcSpaceScene_Create(uint32_t ecx, uint32_t edx)
 /* The vcSpaceScene class destroy: lets go of its material (+0), frees its vertex buffer and the record. */
 uint32_t vcSpaceScene_Destroy(uint32_t edx, uint32_t object)
 {
-	uint32_t eax = 0, ignored = 0, ignored_2 = 0, material = 0, ptr = 0, scene = 0, vc_space_scene = 0;
+	uint32_t eax = 0, ignored = 0, ignored_2 = 0, material = 0, vc_space_scene = 0, vc_space_scene_2 = 0;
 
 	vc_space_scene = object;
 	material = vcSpaceScene_material(vc_space_scene);
@@ -44,11 +44,11 @@ uint32_t vcSpaceScene_Destroy(uint32_t edx, uint32_t object)
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;
-	scene = vc_space_scene;
-	edx = SpaceSceneReleaseVertexBuffer(edx, scene);
-	ptr = vc_space_scene;
+	vc_space_scene_2 = vc_space_scene;
+	edx = SpaceSceneReleaseVertexBuffer(edx, vc_space_scene_2);
+	vc_space_scene_2 = vc_space_scene;
 	g_edx = edx;
-	x86_call(crt_free, 0x00134EF9u, 1, ptr);
+	x86_call(crt_free, 0x00134EF9u, 1, vc_space_scene_2);
 	eax = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;
@@ -68,22 +68,22 @@ uint32_t vcSpaceScene_GetSize(void)
    material (+0). Hands back 1. */
 uint32_t vcSpaceScene_Reload(uint32_t file, uint32_t version, uint32_t object)
 {
-	uint32_t bytes = 0, eax = 0, edi = 0, esi = 0, file_2 = 0, material = 0;
+	uint32_t bytes = 0, eax = 0, file_2 = 0, file_3 = 0, material = 0, version_2 = 0;
 	uint32_t saved_object = 0;
 
 	saved_object = object;
-	edi = version;
-	if (edi != 0u)
+	version_2 = version;
+	if (version_2 != 0u)
 	{
-		esi = file;
+		file_2 = file;
 		bytes = 4u;
-		file_2 = esi;
-		x86_call(vcFileSkip_entry, 0x00134F27u, 2, file_2, bytes);
-		if (edi >= 2u)
+		file_3 = file_2;
+		x86_call(vcFileSkip_entry, 0x00134F27u, 2, file_3, bytes);
+		if (version_2 >= 2u)
 		{
 			material = vcSpaceScene_material(saved_object);
-			file_2 = esi;
-			x86_call(vcObjectReload_entry, 0x00134F3Cu, 2, file_2, material);
+			file_3 = file_2;
+			x86_call(vcObjectReload_entry, 0x00134F3Cu, 2, file_3, material);
 		}
 	}
 	eax = 1u;
@@ -94,20 +94,20 @@ uint32_t vcSpaceScene_Reload(uint32_t file, uint32_t version, uint32_t object)
    in the scene's first field (+0). SkyNodeInitialize and vcSpaceScene_Load pass it StarmaterialText. */
 void vcSpaceSceneSetMaterial(uint32_t handle, uint32_t name)
 {
-	uint32_t eax = 0, esi = 0, type = 0;
+	uint32_t eax = 0, esi = 0, handle_2 = 0, type = 0;
 
-	eax = handle;
-	if (eax != vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		{
 			type = 2u;
 			eax = x86_call(vcObjectGet_entry, 0x00134FC8u, 2, type, name);
 			MEM32(0u) = eax;
 			return;
 		}
-		vcObjectCacheHandle = eax;
-		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+		vcObjectCacheHandle = handle_2;
+		eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 		type = 2u;
 		vcObjectCacheData = eax;
 		esi = eax;
@@ -126,26 +126,26 @@ void vcSpaceSceneSetMaterial(uint32_t handle, uint32_t name)
    with StarmaterialText). Hands back 1. */
 uint32_t vcSpaceScene_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t object)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, file_2 = 0, ignored = 0, name = 0, to = 0, vc_space_scene = 0;
+	uint32_t eax = 0, file_2 = 0, file_3 = 0, ignored = 0, name = 0, to = 0, vc_space_scene = 0, version_2 = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
-	ebx = version;
-	if (ebx == 0u)
+	version_2 = version;
+	if (version_2 == 0u)
 	{
 		eax = 1u;
 		return eax;
 	}
 	vc_space_scene = object;
-	edi = file;
+	file_2 = file;
 	to = vc_space_scene + 4u;
-	file_2 = edi;
-	x86_call(vcFileReadU32_entry, 0x00134FEEu, 2, file_2, to);
+	file_3 = file_2;
+	x86_call(vcFileReadU32_entry, 0x00134FEEu, 2, file_3, to);
 	ignored = g_edx;
-	if (ebx >= 2u)
+	if (version_2 >= 2u)
 	{
-		file_2 = edi;
-		eax = x86_call(vcObjectLoad_entry, 0x00134FFCu, 1, file_2);
+		file_3 = file_2;
+		eax = x86_call(vcObjectLoad_entry, 0x00134FFCu, 1, file_3);
 		vcSpaceScene_material(vc_space_scene) = eax;
 		eax = 1u;
 		return eax;
@@ -298,18 +298,18 @@ uint32_t SpaceSceneReleaseVertexBuffer(uint32_t edx, uint32_t scene)
    it with D3DDevice_DrawVertices. */
 uint32_t SpaceSceneDraw(uint32_t ebp, uint32_t handle, uint32_t camera)
 {
-	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, buffer = 0, camera_2 = 0, clear_color = 0, clear_depth = 0, color = 0, count = 0, depth = 0, eax = 0, ebx = 0, edi = 0, edx = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, out = 0, rect = 0, rotation = 0, shader = 0, stride = 0, translation = 0;
+	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, buffer = 0, camera_2 = 0, clear_color = 0, clear_depth = 0, color = 0, count = 0, depth = 0, eax = 0, ebx = 0, edi = 0, edx = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, out = 0, rect = 0, rotation = 0, shader = 0, stride = 0, translation = 0;
 
-	eax = handle;
+	handle_2 = handle;
 	g_esp = g_esp - 0x94u;
-	if (eax != vcObjectCacheHandle)
+	if (handle_2 != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			ebx = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheHandle = handle_2;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			ebx = eax;
 		}
