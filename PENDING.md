@@ -376,6 +376,10 @@ as their reference: every picture, and the state and the sound where the scenari
     back through a pointer, and three functions push its ecx to make room: `vcRandomUnit` writes over it
     before it reads it, and the other two were not looked at to their ends. So no effect is known, and for
     those ways it is not shown that there is none. S.
+  - **1 more since 9-12-2026, with the guest's stack in C locals:** `SkinTextCacheEnsure` faults with a skin of
+    0x7FFFFFFF, which is no skin. The original's read past its table lands on its saved ESI, whatever its
+    caller had there, which the C no longer keeps under the frame. Keeping the saved registers in every frame
+    read at a worked-out offset gave 164 functions register arguments back, so it was not done.
   - With no vector compared: 53 (the C stops at code outside in some), 9 (the stack, above) and 1,062 (the
     original cannot be called with any). 81 functions have vectors that stop outside. 348 vectors were left,
     after three ends of the harness in their function. Left: the 1,515 that take registers, vectors made from
