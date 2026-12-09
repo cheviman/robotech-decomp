@@ -216,11 +216,13 @@ static inline uint32_t x86_icall(uint32_t address, uint32_t site, uint32_t retur
 }
 
 /* A jump to a function that stays recompiled from one whose stack stays in memory: it runs on the
- * caller's frame as the original's jump has it, its arguments and return address where the caller's are,
- * and SP is put back after. */
-static inline uint32_t x86_jump(void (*function)(void))
+ * frame the jumping function laid out of its return address and arguments ('frame' bytes under where SP
+ * stands, 0 where it laid none), so that it finds the arguments as that function left them, and SP is put
+ * back after. */
+static inline uint32_t x86_jump(void (*function)(void), uint32_t frame)
 {
     uint32_t sp = g_esp;
+    g_esp -= frame;
     function();
     g_esp = sp;
     return g_eax;

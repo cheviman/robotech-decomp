@@ -2,7 +2,7 @@
 Name:        decompile.py
 Description: the game's functions decompiled to C by arcade-decomp's decompiler (tools/core) through the
              x86 frontend (console-decomp's, tools/console/x86)
-Version:     0.4.3
+Version:     0.4.4
 Created:     26-10-2026
 Modified:    08-12-2026
 Author:      Sebastian Toyos
@@ -226,7 +226,7 @@ def lifted(program, chosen, skip=frozenset(), subject=None, icalls=None, whole=N
                 built = whole_stack(builder, entry, why)
         # a function whose stack stays in memory goes in too: the guest's, g_esp (arguments.in_memory)
         if not getattr(built, "memory_stack", False) and overlapping_slots(built):
-            continue
+            built = whole_stack(builder, entry, "two of its slots share bytes")
         slotted[entry] = built
     return slotted
 
@@ -309,17 +309,34 @@ def escaping_calls(program, built, summaries):
     return sites
 
 
+CALLBACK_ROOM = 3    # words past the highest one a callback reads or takes the address of: a structure there
+
+
 def calls_count(program, summaries, entry, summary):
     """The most words a call of a function that counts its arguments by its callers hands it, each call's
     as site_count has it (GameObjectSendMessage's message and what goes with it): as many as its stack,
     in memory, takes; a word more is one it never looks at. None where a call does not say, a jump
-    reaches the function, or a run saw it called through a pointer (a call no count covers)."""
+    reaches the function, or it is called both directly and through a pointer (a call no count covers).
+
+    One that no code calls or jumps to is a callback, reached through pointers alone (the weapons' fire
+    functions, the state machines, the _Load ones), and takes the address of an argument of its own as the
+    compiler reuses it for a local: it takes the words it reads or takes the address of, CALLBACK_ROOM
+    more, and at least what the calls seen to reach it hand. Words past the ones its caller pushed are
+    only the caller's stack copied (arguments.in_memory)."""
     if not hasattr(calls_count, "seen"):
-        calls_count.seen = {target for targets in call_targets_seen().values() for target in targets}
-    if entry in calls_count.seen:
-        return None
+        calls_count.seen = collections.defaultdict(set)
+        for site, targets in call_targets_seen().items():
+            for target in targets:
+                calls_count.seen[target].add(site)
     callers = [caller for caller in program.callers.get(entry, ())]
-    if not callers or any(caller not in program.functions for caller in callers):
+    if not callers:
+        words = max(summary.arguments, summary.addressed) + CALLBACK_ROOM
+        for site in calls_count.seen.get(entry, ()):
+            found = summaries.icalls.get(site)
+            if found is not None:
+                words = max(words, found[2])
+        return words
+    if entry in calls_count.seen or any(caller not in program.functions for caller in callers):
         return None
     summaries.compute(callers)      # the words each call hands (Summaries.words_at)
     words = summary.arguments
@@ -503,7 +520,12 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
                              for target in tails if target not in built]
                 if not any(problems) and not memory:
                     problems.append(calls_problem(program, summaries, built[entry], entry))
-                if any(problems) and getattr(built[entry], "guest_frame", None) is not None:
+                # nor can the slots of one with no frame hand a call of its a count the code does not say:
+                # with all its stack in memory the words are where the original pushed them
+                counted = [problem for problem in problems if problem]
+                uncounted = not memory and counted and all("with no count" in problem or "words it hands not known" in problem
+                                                           for problem in counted)
+                if any(problems) and (getattr(built[entry], "guest_frame", None) is not None or uncounted):
                     # a call its slots cannot hand the arguments of (a function that counts them by its
                     # callers, with no count): its stack in memory whole, as before, where they are
                     whole[entry] = next(problem for problem in problems if problem)
