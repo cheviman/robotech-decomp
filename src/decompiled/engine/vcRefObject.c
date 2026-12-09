@@ -22,10 +22,13 @@ void RefObjectInitFields(uint32_t object)
 
 /* The vcRefObject class in_use callback: locks a vertex buffer (MeshLockVertexBuffer) and always hands
    back 0, so a vcRefObject never waits in the release queue. */
-uint32_t vcRefObject_InUse(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t handle)
+uint32_t vcRefObject_InUse(uint32_t handle)
 {
-	MeshLockVertexBuffer(handle, &ebx, &ebp, &esi, &edi);
-	return 0u;
+	uint32_t eax = 0;
+
+	MeshLockVertexBuffer(handle);
+	eax = 0u;
+	return eax;
 }
 
 /* Draws the object's meshes after the bounding sphere at offset 0x12C passes PlaneSetClassifySphere's
@@ -34,16 +37,15 @@ uint32_t vcRefObject_InUse(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t ed
    and D3DDevice_DrawIndexedVertices for each mesh. */
 void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, uint32_t position)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, vector3 = 0;
-	uint32_t stack = 0, stack_58 = 0, saved_position = 0, saved_orientation = 0, saved_camera = 0, stack_200000 = 0;
+	uint32_t base_vertex_index = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_data = 0, index_data_2 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, out = 0, planes = 0, primitive_type = 0, rotation = 0, skip_mask = 0, slot = 0, sphere = 0, translation = 0, vertex_count = 0;
+	uint32_t stack = 0, saved_orientation = 0, saved_camera = 0, stack_200000 = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x50u;
-	stack_200000 = handle;
+	frame = g_esp;
 	saved_camera = camera;
 	saved_orientation = orientation;
-	saved_position = position;
-	eax = stack_200000;
+	eax = handle;
 	edx = vcObjectCacheHandle;
 	if (eax != edx)
 	{
@@ -85,26 +87,35 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 	ebp = 0u;
 	if (stack_200000 != 0u && MEM32(edi + 0x13Cu) != 0xFFFFFFFFu)
 	{
-		MEM32(g_esp + 0xCu) = MEM32(edi + 0x138u);
-		stack = edi + 0x12Cu;
-		stack_58 = g_esp;
-		ebx = stack;
-		vector3 = position;
-		eax = stack_58;
-		f1 = x87_round(FLOAT_AT(ebx + 4u) + (double)Vector3_y(vector3));
-		t1 = x87_round(FLOAT_AT(ebx + 8u) + (double)Vector3_z(vector3));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + (double)Vector3_x(vector3));
+		MEM32(frame + 0xCu) = MEM32(edi + 0x138u);
+		ebx = edi + 0x12Cu;
+		ecx = position;
+		eax = frame;
+		f1 = x87_round(FLOAT_AT(ebx + 4u) + (double)Vector3_y(ecx));
+		t1 = x87_round(FLOAT_AT(ebx + 8u) + (double)Vector3_z(ecx));
+		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + (double)Vector3_x(ecx));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
 		ecx = camera;
-		eax = PlaneSetClassifySphere(ecx + 0x90u, g_esp, 0x40u);
+		skip_mask = 0x40u;
+		sphere = frame;
+		planes = ecx + 0x90u;
+		eax = PlaneSetClassifySphere(planes, sphere, skip_mask);
 		if (eax != 0u)
 		{
-			Matrix4x4FromRotationAndTranslation(g_esp + 0x10u, saved_orientation, saved_position);
-			TransformSetOrDefault(g_esp + 0x10u);
-			VertexBufferSetStream(MEM32(edi + 0x13Cu));
-			LightEnableFromObjectLists(ebp, ebp, ebp);
-			stack_58 = ebp;
+			translation = position;
+			rotation = saved_orientation;
+			out = frame + 0x10u;
+			Matrix4x4FromRotationAndTranslation(out, rotation, translation);
+			matrix = frame + 0x10u;
+			TransformSetOrDefault(matrix);
+			slot = MEM32(edi + 0x13Cu);
+			VertexBufferSetStream(slot);
+			count = ebp;
+			more_lights = ebp;
+			lights = ebp;
+			LightEnableFromObjectLists(lights, more_lights, count);
+			stack = ebp;
 			if ((int32_t)MEM32(edi + 4u) <= (int32_t)ebp)
 			{
 				g_esp = g_esp + 0x50u;
@@ -118,14 +129,24 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 				esi += ebp;
 				if (eax != 0u)
 				{
-					RenderMaterialBind(ebx, saved_camera, &ignored, &ignored_2, &ebx, &ebp, &esi, &edi);
-					x86_call(D3DDevice_SetIndices, 0x00136041u, 2, 0u, MEM32(edi + 0x140u) + MEM32(esi));
-					x86_call(D3DDevice_DrawIndexedVertices, 0x00136050u, 3, 5u, MEM32(esi + 0x10u), MEM32(esi + 0x14u));
+					camera = saved_camera;
+					material = ebx;
+					RenderMaterialBind(material, camera, &ignored, &ignored_2);
+					base_vertex_index = MEM32(edi + 0x140u) + MEM32(esi);
+					index_data_2 = 0u;
+					x86_call(D3DDevice_SetIndices, 0x00136041u, 2, index_data_2, base_vertex_index);
+					ignored = g_eax;
+					ignored_2 = g_ecx;
+					ignored_3 = g_edx;
+					index_data = MEM32(esi + 0x14u);
+					vertex_count = MEM32(esi + 0x10u);
+					primitive_type = 5u;
+					ignored = x86_call(D3DDevice_DrawIndexedVertices, 0x00136050u, 3, primitive_type, vertex_count, index_data);
 				}
 				ebp += 0x18u;
 				ebx += 0x24u;
-				eax = stack_58 + 1u;
-				stack_58 = eax;
+				eax = stack + 1u;
+				stack = eax;
 			} while ((int32_t)eax < (int32_t)MEM32(edi + 4u));
 		}
 	}
@@ -136,43 +157,65 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
    (RefObjectInitFields). */
 uint32_t vcRefObject_Create(uint32_t edx)
 {
-	uint32_t eax = 0, esi = 0;
+	uint32_t count = 0, eax = 0, esi = 0, ignored = 0, object = 0, size = 0;
 
+	size = 0x144u;
+	count = 1u;
 	g_edx = edx;
-	x86_call(crt_calloc, 0x0013607Du, 2, 1u, 0x144u);
+	x86_call(crt_calloc, 0x0013607Du, 2, count, size);
 	eax = g_eax;
+	ignored = g_ecx;
+	edx = g_edx;
 	esi = eax;
-	RefObjectInitFields(esi);
-	return esi;
+	object = esi;
+	RefObjectInitFields(object);
+	eax = esi;
+	return eax;
 }
 
 /* The vcRefObject class destroy: lets go of the model it refers to (+8) and of the object of each of its
    entries (the count at +4, 0x24 bytes each from +0xC), then frees it. */
 uint32_t vcRefObject_Destroy(uint32_t edx, uint32_t object)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ptr = 0;
 
 	esi = object;
 	DoNothing();
-	vcObjectRelease(MEM32(esi + 8u));
+	handle = MEM32(esi + 8u);
+	g_edx = edx;
+	x86_call(vcObjectRelease_entry, 0x001360A5u, 1, handle);
+	ignored = g_eax;
+	ignored_2 = g_ecx;
+	edx = g_edx;
 	edi = 0u;
 	if ((int32_t)MEM32(esi + 4u) <= 0)
 	{
+		ptr = esi;
 		g_edx = edx;
-		x86_call(crt_free, 0x001360D2u, 1, esi);
+		x86_call(crt_free, 0x001360D2u, 1, ptr);
 		eax = g_eax;
+		ignored_2 = g_ecx;
+		edx = g_edx;
 		return eax;
 	}
 	ebx = esi + 0xCu;
 	do
 	{
-		vcObjectRelease(MEM32(ebx));
+		handle = MEM32(ebx);
+		g_edx = edx;
+		x86_call(vcObjectRelease_entry, 0x001360BDu, 1, handle);
+		ignored = g_eax;
+		ignored_2 = g_ecx;
+		edx = g_edx;
 		edi++;
 		ebx += 0x24u;
 	} while ((int32_t)edi < (int32_t)MEM32(esi + 4u));
+	ptr = esi;
 	g_edx = edx;
-	x86_call(crt_free, 0x001360D2u, 1, esi);
+	x86_call(crt_free, 0x001360D2u, 1, ptr);
 	eax = g_eax;
+	ignored_2 = g_ecx;
+	edx = g_edx;
 	return eax;
 }
 
@@ -180,42 +223,47 @@ uint32_t vcRefObject_Destroy(uint32_t edx, uint32_t object)
    back the changed bits with theirs. */
 uint32_t vcRefObject_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0;
-	uint32_t saved_list = 0, saved_changed = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, list_2 = 0;
 
-	saved_changed = changed;
-	saved_list = list;
 	ebx = object;
-	eax = vcObjectCollectChanged(MEM32(ebx + 8u), list);
-	ebp = saved_changed | eax;
+	list_2 = list;
+	handle = MEM32(ebx + 8u);
+	eax = x86_call(vcObjectCollectChanged_entry, 0x001360F5u, 2, handle, list_2);
+	ebp = changed | eax;
 	esi = 0u;
 	if ((int32_t)MEM32(ebx + 4u) <= 0)
-		return ebp;
+	{
+		eax = ebp;
+		return eax;
+	}
 	edi = ebx + 0xCu;
 	do
 	{
-		eax = vcObjectCollectChanged(MEM32(edi), saved_list);
+		list_2 = list;
+		handle = MEM32(edi);
+		eax = x86_call(vcObjectCollectChanged_entry, 0x0013611Du, 2, handle, list_2);
 		ebp |= eax;
 		esi++;
 		edi += 0x24u;
 	} while ((int32_t)esi < (int32_t)MEM32(ebx + 4u));
-	return ebp;
+	eax = ebp;
+	return eax;
 }
 
 /* The vcRefObject size in bytes: 0x144, and, when asked with the children, the sizes of the model and of
    every entry object too. */
 uint32_t vcRefObject_GetSize(uint32_t object, uint32_t with_children)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0;
-	uint32_t saved_with_children = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle = 0, what = 0;
 
-	saved_with_children = with_children;
 	ecx = with_children;
 	eax = 0x144u;
 	if (ecx == 0u)
 		return eax;
 	ebp = object;
-	eax = vcObjectGetSize(MEM32(ebp + 8u), ecx);
+	what = ecx;
+	handle = MEM32(ebp + 8u);
+	eax = x86_call(vcObjectGetSize_entry, 0x0013615Eu, 2, handle, what);
 	esi = eax + 0x144u;
 	edi = 0u;
 	if ((int32_t)MEM32(ebp + 4u) > 0)
@@ -223,7 +271,9 @@ uint32_t vcRefObject_GetSize(uint32_t object, uint32_t with_children)
 		ebx = ebp + 0xCu;
 		do
 		{
-			eax = vcObjectGetSize(MEM32(ebx), saved_with_children);
+			what = with_children;
+			handle = MEM32(ebx);
+			eax = x86_call(vcObjectGetSize_entry, 0x00136183u, 2, handle, what);
 			esi += eax;
 			edi++;
 			ebx += 0x24u;
@@ -237,46 +287,55 @@ uint32_t vcRefObject_GetSize(uint32_t object, uint32_t with_children)
    object (vcObjectReload). Hands back 1. */
 uint32_t vcRefObject_Reload(uint32_t file, uint32_t object)
 {
-	uint32_t ebp = 0, ebx = 0, edi = 0, esi = 0;
-	uint32_t saved_object = 0;
+	uint32_t bytes = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, file_2 = 0, handle = 0;
 
-	saved_object = object;
 	ebp = file;
-	vcFileSkip(ebp, 8u);
-	ebx = saved_object;
-	vcObjectReload(ebp, MEM32(ebx + 8u));
+	bytes = 8u;
+	file_2 = ebp;
+	x86_call(vcFileSkip_entry, 0x001361AFu, 2, file_2, bytes);
+	ebx = object;
+	handle = MEM32(ebx + 8u);
+	file_2 = ebp;
+	x86_call(vcObjectReload_entry, 0x001361BDu, 2, file_2, handle);
 	esi = 0u;
 	if ((int32_t)MEM32(ebx + 4u) <= 0)
-		return 1u;
+	{
+		eax = 1u;
+		return eax;
+	}
 	edi = ebx + 0xCu;
 	do
 	{
-		vcObjectReload(ebp, MEM32(edi));
+		handle = MEM32(edi);
+		file_2 = ebp;
+		x86_call(vcObjectReload_entry, 0x001361D9u, 2, file_2, handle);
 		esi++;
 		edi += 0x24u;
 	} while ((int32_t)esi < (int32_t)MEM32(ebx + 4u));
-	return 1u;
+	eax = 1u;
+	return eax;
 }
 
 /* Calls vcBoxCenter for the box center and stores the half-diagonal distance to the corner as the sphere
    radius at offset 0xC. */
 void BoundingSphereSetFromBox(uint32_t esi, uint32_t box)
 {
-	uint32_t ebx = 0, edx = 0, level_box = 0;
-	uint32_t stack = 0, stack_8 = 0, saved_box = 0;
+	uint32_t centre = 0, ebx = 0, ecx = 0, edx = 0, ignored = 0;
+	uint32_t saved_box = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
 	saved_box = box;
 	edx = box;
-	vcBoxCenter(edx, esi);
-	stack_8 = edx + 0xCu;
-	ebx = stack_8;
-	level_box = saved_box;
-	f0 = x87_round(FLOAT_AT(ebx) - (double)LevelBox_min_x(level_box));
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)LevelBox_min_y(level_box));
-	f2 = x87_round(FLOAT_AT(ebx + 8u) - (double)LevelBox_min_z(level_box));
-	stack = float_to_bits((float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2))))));
-	Sphere_radius(esi) = (float)x87_round(x87_float(stack) * 0.5);
+	centre = esi;
+	box = edx;
+	x86_call(vcBoxCenter_entry, 0x0013620Fu, 2, box, centre);
+	ignored = g_ecx;
+	ebx = edx + 0xCu;
+	ecx = saved_box;
+	f0 = x87_round(FLOAT_AT(ebx) - (double)LevelBox_min_x(ecx));
+	f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)LevelBox_min_y(ecx));
+	f2 = x87_round(FLOAT_AT(ebx + 8u) - (double)LevelBox_min_z(ecx));
+	Sphere_radius(esi) = (float)x87_round((float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2))))) * 0.5);
 }
 
 /* Replaces the object's model reference at offset 8, releasing the old meshes and setting the mesh count
@@ -284,7 +343,7 @@ void BoundingSphereSetFromBox(uint32_t esi, uint32_t box)
    calling vcObjectReleaseLater. */
 void ModelSetReference(uint32_t handle, uint32_t model_handle)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0;
+	uint32_t box = 0, check = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 
 	ebp = handle;
 	if (ebp != vcObjectCacheHandle)
@@ -302,8 +361,16 @@ void ModelSetReference(uint32_t handle, uint32_t model_handle)
 	else
 		edi = vcObjectCacheData;
 	esi = model_handle;
-	vcObjectAddRef(esi);
-	vcObjectRelease(MEM32(edi + 8u));
+	handle = esi;
+	x86_call(vcObjectAddRef_entry, 0x001362BBu, 1, handle);
+	ignored = g_eax;
+	ignored_2 = g_ecx;
+	ignored_3 = g_edx;
+	handle = MEM32(edi + 8u);
+	x86_call(vcObjectRelease_entry, 0x001362C4u, 1, handle);
+	ignored = g_eax;
+	ignored_2 = g_ecx;
+	ignored_3 = g_edx;
 	MEM32(edi + 8u) = esi;
 	if (esi == 0u)
 	{
@@ -312,14 +379,22 @@ void ModelSetReference(uint32_t handle, uint32_t model_handle)
 			ebx = edi + 0xCu;
 			do
 			{
-				vcObjectRelease(MEM32(ebx));
+				handle = MEM32(ebx);
+				x86_call(vcObjectRelease_entry, 0x001362E8u, 1, handle);
+				ignored = g_eax;
+				ignored_2 = g_ecx;
+				ignored_3 = g_edx;
 				esi++;
 				ebx += 0x24u;
 			} while ((int32_t)esi < (int32_t)MEM32(edi + 4u));
 		}
+		check = 0u;
+		handle = ebp;
 		MEM32(edi + 4u) = 0u;
 		MEM32(edi + 0x138u) = 0xBF800000u;
-		vcObjectReleaseLater(ebp, 0u);
+		x86_call(vcObjectReleaseLater_entry, 0x00136310u, 2, handle, check);
+		ignored = g_eax;
+		ignored_3 = g_edx;
 		return;
 	}
 	if (esi == vcObjectCacheHandle)
@@ -328,9 +403,15 @@ void ModelSetReference(uint32_t handle, uint32_t model_handle)
 		ecx = MEM32(eax + 4u);
 		if ((int32_t)ecx > 8)
 			ecx = 8u;
+		box = eax + 0x28u;
+		esi = edi + 0x12Cu;
 		MEM32(edi + 4u) = ecx;
-		BoundingSphereSetFromBox(edi + 0x12Cu, eax + 0x28u);
-		vcObjectReleaseLater(ebp, 0u);
+		BoundingSphereSetFromBox(esi, box);
+		check = 0u;
+		handle = ebp;
+		x86_call(vcObjectReleaseLater_entry, 0x00136382u, 2, handle, check);
+		ignored = g_eax;
+		ignored_3 = g_edx;
 		return;
 	}
 	if ((esi & ~0xFFFFFFu) != 0u)
@@ -339,9 +420,15 @@ void ModelSetReference(uint32_t handle, uint32_t model_handle)
 		ecx = MEM32(eax + 4u);
 		if ((int32_t)ecx > 8)
 			ecx = 8u;
+		box = eax + 0x28u;
+		esi = edi + 0x12Cu;
 		MEM32(edi + 4u) = ecx;
-		BoundingSphereSetFromBox(edi + 0x12Cu, eax + 0x28u);
-		vcObjectReleaseLater(ebp, 0u);
+		BoundingSphereSetFromBox(esi, box);
+		check = 0u;
+		handle = ebp;
+		x86_call(vcObjectReleaseLater_entry, 0x00136382u, 2, handle, check);
+		ignored = g_eax;
+		ignored_3 = g_edx;
 		return;
 	}
 	vcObjectCacheHandle = esi;
@@ -350,16 +437,22 @@ void ModelSetReference(uint32_t handle, uint32_t model_handle)
 	ecx = MEM32(eax + 4u);
 	if ((int32_t)ecx > 8)
 		ecx = 8u;
+	box = eax + 0x28u;
+	esi = edi + 0x12Cu;
 	MEM32(edi + 4u) = ecx;
-	BoundingSphereSetFromBox(edi + 0x12Cu, eax + 0x28u);
-	vcObjectReleaseLater(ebp, 0u);
+	BoundingSphereSetFromBox(esi, box);
+	check = 0u;
+	handle = ebp;
+	x86_call(vcObjectReleaseLater_entry, 0x00136382u, 2, handle, check);
+	ignored = g_eax;
+	ignored_3 = g_edx;
 }
 
 /* Binds vcObjectCacheHandle/vcObjectCacheData to arg0's class and, when arg1 is within the cache count,
    AddRefs arg2, Releases the entry's previous object and stores arg2 in cache entry arg1 at offset 0xC. */
 void ObjectCacheSetEntryObject(uint32_t handle, uint32_t index, uint32_t object_handle)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 
 	eax = handle;
 	if (eax == vcObjectCacheHandle)
@@ -369,11 +462,19 @@ void ObjectCacheSetEntryObject(uint32_t handle, uint32_t index, uint32_t object_
 		if ((int32_t)edi < (int32_t)MEM32(esi + 4u))
 		{
 			ebx = object_handle;
-			vcObjectAddRef(ebx);
+			handle = ebx;
+			x86_call(vcObjectAddRef_entry, 0x001363EFu, 1, handle);
+			ignored = g_eax;
+			ignored_2 = g_ecx;
+			ignored_3 = g_edx;
 			edx = edi * 9u;
 			eax = MEM32(esi + edx * 4u + 0xCu);
 			esi = esi + edx * 4u + 0xCu;
-			vcObjectRelease(eax);
+			handle = eax;
+			x86_call(vcObjectRelease_entry, 0x00136400u, 1, handle);
+			ignored = g_eax;
+			ignored_2 = g_ecx;
+			ignored_3 = g_edx;
 			MEM32(esi) = ebx;
 		}
 		return;
@@ -385,11 +486,19 @@ void ObjectCacheSetEntryObject(uint32_t handle, uint32_t index, uint32_t object_
 		if ((int32_t)edi < (int32_t)MEM32(esi + 4u))
 		{
 			ebx = object_handle;
-			vcObjectAddRef(ebx);
+			handle = ebx;
+			x86_call(vcObjectAddRef_entry, 0x001363EFu, 1, handle);
+			ignored = g_eax;
+			ignored_2 = g_ecx;
+			ignored_3 = g_edx;
 			edx = edi * 9u;
 			eax = MEM32(esi + edx * 4u + 0xCu);
 			esi = esi + edx * 4u + 0xCu;
-			vcObjectRelease(eax);
+			handle = eax;
+			x86_call(vcObjectRelease_entry, 0x00136400u, 1, handle);
+			ignored = g_eax;
+			ignored_2 = g_ecx;
+			ignored_3 = g_edx;
 			MEM32(esi) = ebx;
 		}
 		return;
@@ -402,11 +511,19 @@ void ObjectCacheSetEntryObject(uint32_t handle, uint32_t index, uint32_t object_
 	if ((int32_t)edi < (int32_t)MEM32(esi + 4u))
 	{
 		ebx = object_handle;
-		vcObjectAddRef(ebx);
+		handle = ebx;
+		x86_call(vcObjectAddRef_entry, 0x001363EFu, 1, handle);
+		ignored = g_eax;
+		ignored_2 = g_ecx;
+		ignored_3 = g_edx;
 		edx = edi * 9u;
 		eax = MEM32(esi + edx * 4u + 0xCu);
 		esi = esi + edx * 4u + 0xCu;
-		vcObjectRelease(eax);
+		handle = eax;
+		x86_call(vcObjectRelease_entry, 0x00136400u, 1, handle);
+		ignored = g_eax;
+		ignored_2 = g_ecx;
+		ignored_3 = g_edx;
 		MEM32(esi) = ebx;
 	}
 }
@@ -416,7 +533,7 @@ void ObjectCacheSetEntryObject(uint32_t handle, uint32_t index, uint32_t object_
    back the new object. */
 uint32_t vcRefObject_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, index = 0, model_handle = 0, object_handle = 0;
 	uint32_t saved_source = 0;
 
 	saved_source = source;
@@ -437,50 +554,81 @@ uint32_t vcRefObject_Copy(uint32_t handle, uint32_t source)
 		ebx = vcObjectCacheData;
 	eax = source;
 	x86_rep_movs32(ebx, eax, 0x51u);
-	ModelSetReference(ebp, MEM32(eax + 8u));
+	model_handle = MEM32(eax + 8u);
+	handle = ebp;
+	ModelSetReference(handle, model_handle);
 	esi = 0u;
 	if ((int32_t)MEM32(ebx + 4u) <= 0)
-		return ebx;
+	{
+		eax = ebx;
+		return eax;
+	}
 	edi = saved_source + 0xCu;
 	do
 	{
-		ObjectCacheSetEntryObject(ebp, esi, MEM32(edi));
+		object_handle = MEM32(edi);
+		index = esi;
+		handle = ebp;
+		ObjectCacheSetEntryObject(handle, index, object_handle);
 		edi += 0x24u;
 		esi++;
 	} while ((int32_t)esi < (int32_t)MEM32(ebx + 4u));
-	return ebx;
+	eax = ebx;
+	return eax;
 }
 
 /* The vcRefObject class load: reads the two counts, loads the model it refers to (ModelSetReference)
    and, for each of its entries, the object it holds (ObjectCacheSetEntryObject). Hands back 1. */
 uint32_t vcRefObject_Load(uint32_t handle, uint32_t file, uint32_t object)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, file_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, model_handle = 0, object_handle = 0, to = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
 	esi = object;
 	edi = file;
-	vcFileReadU32(edi, esi);
+	to = esi;
+	file_2 = edi;
+	x86_call(vcFileReadU32_entry, 0x001364C2u, 2, file_2, to);
+	ignored = g_edx;
 	ebx = esi + 4u;
-	vcFileReadU32(edi, ebx);
-	eax = vcObjectLoad(edi);
+	to = ebx;
+	file_2 = edi;
+	x86_call(vcFileReadU32_entry, 0x001364CCu, 2, file_2, to);
+	ignored = g_edx;
+	file_2 = edi;
+	eax = x86_call(vcObjectLoad_entry, 0x001364D2u, 1, file_2);
 	esi = eax;
-	ModelSetReference(saved_handle, esi);
-	vcObjectRelease(esi);
+	model_handle = esi;
+	handle = saved_handle;
+	ModelSetReference(handle, model_handle);
+	handle = esi;
+	x86_call(vcObjectRelease_entry, 0x001364E5u, 1, handle);
+	ignored_2 = g_eax;
+	ignored_3 = g_ecx;
+	ignored = g_edx;
 	esi = 0u;
 	if ((int32_t)MEM32(ebx) > 0)
 	{
 		do
 		{
-			eax = vcObjectLoad(edi);
+			file_2 = edi;
+			eax = x86_call(vcObjectLoad_entry, 0x001364F7u, 1, file_2);
 			ebp = eax;
-			ObjectCacheSetEntryObject(saved_handle, esi, ebp);
-			vcObjectRelease(ebp);
+			object_handle = ebp;
+			index = esi;
+			handle = saved_handle;
+			ObjectCacheSetEntryObject(handle, index, object_handle);
+			handle = ebp;
+			x86_call(vcObjectRelease_entry, 0x0013650Bu, 1, handle);
+			ignored_2 = g_eax;
+			ignored_3 = g_ecx;
+			ignored = g_edx;
 			esi++;
 		} while ((int32_t)esi < (int32_t)MEM32(ebx));
 	}
-	return 1u;
+	eax = 1u;
+	return eax;
 }
 
 /* Creates a new object with vcObjectCreate, gives it arg0's name through
@@ -488,7 +636,7 @@ uint32_t vcRefObject_Load(uint32_t handle, uint32_t file, uint32_t object)
    every cached entry of the class into the new object with ObjectCacheSetEntryObject and returns it. */
 uint32_t vcRefObjectCreateFromObject(uint32_t handle)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, index = 0, model_handle = 0, name = 0, object_handle = 0, type = 0;
 
 	esi = handle;
 	if (esi != vcObjectCacheHandle)
@@ -505,22 +653,37 @@ uint32_t vcRefObjectCreateFromObject(uint32_t handle)
 	}
 	else
 		edi = vcObjectCacheData;
-	eax = vcObjectCreate(0x10u);
+	type = 0x10u;
+	x86_call(vcObjectCreate_entry, 0x00136618u, 1, type);
+	eax = g_eax;
+	ignored = g_edx;
+	handle = esi;
 	ebx = eax;
-	eax = vcObjectGetName(esi);
-	vcObjectSetName(ebx, eax);
-	ModelSetReference(ebx, MEM32(edi + 0xBCu));
+	eax = x86_call(vcObjectGetName_entry, 0x00136620u, 1, handle);
+	name = eax;
+	handle = ebx;
+	x86_call(vcObjectSetName_entry, 0x00136627u, 2, handle, name);
+	model_handle = MEM32(edi + 0xBCu);
+	handle = ebx;
+	ModelSetReference(handle, model_handle);
 	esi = 0u;
 	if ((int32_t)MEM32(edi + 0x1E4u) <= 0)
-		return ebx;
+	{
+		eax = ebx;
+		return eax;
+	}
 	ebp = edi + 0xC0u;
 	do
 	{
-		ObjectCacheSetEntryObject(ebx, esi, MEM32(ebp));
+		object_handle = MEM32(ebp);
+		index = esi;
+		handle = ebx;
+		ObjectCacheSetEntryObject(handle, index, object_handle);
 		esi++;
 		ebp += 0x24u;
 	} while ((int32_t)esi < (int32_t)MEM32(edi + 0x1E4u));
-	return ebx;
+	eax = ebx;
+	return eax;
 }
 
 void RefObjectInitFields_entry(void)
@@ -532,7 +695,7 @@ void RefObjectInitFields_entry(void)
 void vcRefObject_InUse_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcRefObject_InUse(g_ebx, g_ebp, g_esi, g_edi, ARG32(0));
+	g_eax = vcRefObject_InUse(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

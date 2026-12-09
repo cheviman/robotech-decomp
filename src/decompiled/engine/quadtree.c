@@ -14,7 +14,7 @@
 void vcQuadtreeDestroy(uint32_t tree, uint32_t *p_eax, uint32_t *p_edx)
 {
 	uint32_t edx = *p_edx;
-	uint32_t eax = 0, esi = 0;
+	uint32_t eax = 0, esi = 0, ignored = 0, ignored_2 = 0, ptr = 0;
 
 	esi = tree;
 	if (esi == 0u)
@@ -30,15 +30,23 @@ void vcQuadtreeDestroy(uint32_t tree, uint32_t *p_eax, uint32_t *p_edx)
 			eax = MEM32(eax + 0x14u);
 		} while (eax != 0u);
 	}
+	ptr = MEM32(esi + 0xCu);
 	g_edx = edx;
-	x86_call(crt_free, 0x0013C730u, 1, MEM32(esi + 0xCu));
+	x86_call(crt_free, 0x0013C730u, 1, ptr);
+	ignored = g_eax;
+	ignored_2 = g_ecx;
 	edx = g_edx;
+	ptr = MEM32(esi + 4u);
 	g_edx = edx;
-	x86_call(crt_free, 0x0013C739u, 1, MEM32(esi + 4u));
+	x86_call(crt_free, 0x0013C739u, 1, ptr);
+	ignored = g_eax;
+	ignored_2 = g_ecx;
 	edx = g_edx;
+	ptr = esi;
 	g_edx = edx;
-	x86_call(crt_free, 0x0013C73Fu, 1, esi);
+	x86_call(crt_free, 0x0013C73Fu, 1, ptr);
 	*p_eax = g_eax;
+	ignored_2 = g_ecx;
 	edx = g_edx;
 	*p_edx = edx;
 }
@@ -46,52 +54,61 @@ void vcQuadtreeDestroy(uint32_t tree, uint32_t *p_eax, uint32_t *p_edx)
 /* Takes an entry out of a quadtree and frees it. */
 void vcQuadtreeRemove(uint32_t tree, uint32_t entry, uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t next = 0, node = 0, vc_quadtree_entry = 0, vc_quadtree_node = 0;
+	uint32_t eax = *p_eax;
+	uint32_t edx = *p_edx;
+	uint32_t eax_2 = 0, ecx = 0, edx_2 = 0;
 
-	vc_quadtree_entry = entry;
-	if (vc_quadtree_entry == 0u)
+	ecx = entry;
+	if (ecx == 0u)
 	{
+		*p_eax = eax;
+		*p_edx = edx;
 		return;
 	}
-	vc_quadtree_node = vcQuadtreeEntry_node(vc_quadtree_entry);
-	if (vc_quadtree_node != 0u)
+	eax_2 = MEM32(ecx + 0x1Cu);
+	if (eax_2 != 0u)
 	{
 		do
 		{
-			vcQuadtreeNode_entry_count(vc_quadtree_node)--;
-			vc_quadtree_node = vcQuadtreeNode_parent(vc_quadtree_node);
-		} while (vc_quadtree_node != 0u);
+			MEM32(eax_2 + 4u) = MEM32(eax_2 + 4u) - 1u;
+			eax_2 = MEM32(eax_2 + 8u);
+		} while (eax_2 != 0u);
 	}
-	next = vcQuadtreeEntry_next(vc_quadtree_entry);
-	if (next != vc_quadtree_entry)
+	eax_2 = MEM32(ecx + 0x14u);
+	if (eax_2 != ecx)
 	{
-		vcQuadtreeEntry_previous(next) = vcQuadtreeEntry_previous(vc_quadtree_entry);
-		vcQuadtreeEntry_next(vcQuadtreeEntry_previous(vc_quadtree_entry)) = next;
-		node = vcQuadtreeEntry_node(vc_quadtree_entry);
-		if (vcQuadtreeNode_first_entry(node) == vc_quadtree_entry)
-			vcQuadtreeNode_first_entry(node) = next;
-		*p_eax = tree;
-		*p_edx = MEM32(*p_eax + 8u);
-		vcQuadtreeEntry_next(vc_quadtree_entry) = *p_edx;
-		MEM32(*p_eax + 8u) = vc_quadtree_entry;
+		MEM32(eax_2 + 0x18u) = MEM32(ecx + 0x18u);
+		MEM32(MEM32(ecx + 0x18u) + 0x14u) = eax_2;
+		edx_2 = MEM32(ecx + 0x1Cu);
+		if (MEM32(edx_2) == ecx)
+			MEM32(edx_2) = eax_2;
+		eax = tree;
+		edx = MEM32(eax + 8u);
+		MEM32(ecx + 0x14u) = edx;
+		MEM32(eax + 8u) = ecx;
+		*p_eax = eax;
+		*p_edx = edx;
 		return;
 	}
-	vcQuadtreeNode_first_entry(vcQuadtreeEntry_node(vc_quadtree_entry)) = 0u;
-	*p_eax = tree;
-	*p_edx = MEM32(*p_eax + 8u);
-	vcQuadtreeEntry_next(vc_quadtree_entry) = *p_edx;
-	MEM32(*p_eax + 8u) = vc_quadtree_entry;
+	MEM32(MEM32(ecx + 0x1Cu)) = 0u;
+	eax_2 = tree;
+	edx_2 = MEM32(eax_2 + 8u);
+	MEM32(ecx + 0x14u) = edx_2;
+	MEM32(eax_2 + 8u) = ecx;
+	*p_eax = eax_2;
+	*p_edx = edx_2;
 }
 
 /* Recursively descends the spatial node tree, returning the first leaf whose sphere (center at +0x1C,
    radius at +0x28) contains arg1 with margin arg2, or 0. */
 void SpatialNodeFindLeafAtPoint(uint32_t node, uint32_t point, uint32_t margin, uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0;
-	uint32_t stack = 0, stack_14 = 0, stack_18 = 0;
-	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
+	uint32_t ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, frame = 0;
+	float stack = 0;
+	double f0 = 0, f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0xCu;
+	frame = g_esp;
 	if (x87_float(margin) < 0.0001f)
 	{
 		*p_eax = 0u;
@@ -99,25 +116,20 @@ void SpatialNodeFindLeafAtPoint(uint32_t node, uint32_t point, uint32_t margin, 
 		return;
 	}
 	ebp = node;
-	stack_14 = ebp + 0x1Cu;
-	stack_18 = g_esp;
-	ebx = stack_14;
+	ebx = ebp + 0x1Cu;
 	ecx = point;
-	*p_eax = stack_18;
+	*p_eax = frame;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 	t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 	MEMF(*p_eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 	MEMF(*p_eax + 4u) = (float)f1;
 	MEMF(*p_eax + 8u) = (float)t1;
-	*p_edx = g_esp;
-	stack_14 = *p_edx;
-	stack_18 = g_esp;
-	ebx = stack_18;
-	ecx = stack_14;
-	t2 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-	stack = float_to_bits((float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
+	*p_edx = frame;
+	ebx = frame;
+	ecx = *p_edx;
+	stack = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
 	f0 = x87_round(FLOAT_AT(ebp + 0x28u) - x87_float(margin));
-	if (f0 < 0.0f || x87_float(stack) > x87_round(f0 * f0))
+	if (f0 < 0.0f || stack > x87_round(f0 * f0))
 	{
 		*p_eax = 0u;
 		g_esp = g_esp + 0xCu;
@@ -132,26 +144,38 @@ void SpatialNodeFindLeafAtPoint(uint32_t node, uint32_t point, uint32_t margin, 
 	}
 	esi = margin;
 	edi = point;
-	SpatialNodeFindLeafAtPoint(*p_eax, edi, esi, p_eax, p_edx);
+	margin = esi;
+	point = edi;
+	node = *p_eax;
+	SpatialNodeFindLeafAtPoint(node, point, margin, p_eax, p_edx);
 	if (*p_eax != 0u)
 	{
 		g_esp = g_esp + 0xCu;
 		return;
 	}
-	SpatialNodeFindLeafAtPoint(MEM32(ebp + 0x10u), edi, esi, p_eax, p_edx);
+	margin = esi;
+	point = edi;
+	node = MEM32(ebp + 0x10u);
+	SpatialNodeFindLeafAtPoint(node, point, margin, p_eax, p_edx);
 	if (*p_eax != 0u)
 	{
 		g_esp = g_esp + 0xCu;
 		return;
 	}
 	*p_edx = MEM32(ebp + 0x14u);
-	SpatialNodeFindLeafAtPoint(*p_edx, edi, esi, p_eax, p_edx);
+	margin = esi;
+	point = edi;
+	node = *p_edx;
+	SpatialNodeFindLeafAtPoint(node, point, margin, p_eax, p_edx);
 	if (*p_eax != 0u)
 	{
 		g_esp = g_esp + 0xCu;
 		return;
 	}
-	SpatialNodeFindLeafAtPoint(MEM32(ebp + 0x18u), edi, esi, p_eax, p_edx);
+	margin = esi;
+	point = edi;
+	node = MEM32(ebp + 0x18u);
+	SpatialNodeFindLeafAtPoint(node, point, margin, p_eax, p_edx);
 	if (*p_eax != 0u)
 	{
 		g_esp = g_esp + 0xCu;
@@ -165,22 +189,22 @@ void SpatialNodeFindLeafAtPoint(uint32_t node, uint32_t point, uint32_t margin, 
    and recurses until the depth counter reaches the pool limit. */
 uint32_t SpatialNodeSubdivide(uint32_t pool, uint32_t depth, uint32_t sphere, uint32_t parent, uint32_t node, uint32_t next_index)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
-	uint32_t stack_1FFFF0 = 0, stack_1FFFFC = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0;
+	uint32_t saved_ecx = 0;
+	float stack_1FFFF0 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0x10u;
-	stack_1FFFFC = depth;
-	stack_1FFFF0 = node;
+	frame = g_esp;
 	ebx = sphere;
 	ebp = pool;
-	edi = stack_1FFFF0;
+	edi = node;
 	MEM32(edi + 8u) = parent;
 	MEM32(edi + 0x1Cu) = MEM32(ebx);
 	MEM32(edi + 0x20u) = MEM32(ebx + 4u);
 	MEM32(edi + 0x24u) = MEM32(ebx + 8u);
 	MEM32(edi + 0x28u) = MEM32(ebx + 0xCu);
-	ecx = stack_1FFFFC;
+	ecx = depth;
 	edx = MEM32(ebp) - 1u;
 	if ((int32_t)ecx < (int32_t)edx)
 	{
@@ -197,25 +221,47 @@ uint32_t SpatialNodeSubdivide(uint32_t pool, uint32_t depth, uint32_t sphere, ui
 		MEM32(edi + 0x18u) = eax * 0x2Cu + MEM32(ebp + 4u);
 		MEM32(esi) = MEM32(esi) + 1u;
 		f0 = x87_round(FLOAT_AT(ebx + 0xCu) * 0.5);
+		next_index = esi;
 		node = MEM32(edi + 0xCu);
-		MEM32(g_esp + 4u) = MEM32(ebx + 4u);
-		MEMF(g_esp + 0xCu) = (float)f0;
+		MEM32(frame + 4u) = MEM32(ebx + 4u);
+		MEMF(frame + 0xCu) = (float)f0;
+		parent = edi;
 		ecx++;
-		stack_1FFFF0 = float_to_bits((float)x87_round(f0 * 0.70710677f));
-		stack_1FFFFC = ecx;
-		MEMF(g_esp + 8u) = (float)x87_round(x87_float(stack_1FFFF0) + FLOAT_AT(ebx + 8u));
-		MEMF(g_esp) = (float)x87_round(FLOAT_AT(ebx) - x87_float(stack_1FFFF0));
-		SpatialNodeSubdivide(ebp, ecx, g_esp, edi, node, esi);
+		sphere = frame;
+		stack_1FFFF0 = (float)x87_round(f0 * 0.70710677f);
+		depth = ecx;
+		pool = ebp;
+		saved_ecx = ecx;
+		MEMF(frame + 8u) = (float)x87_round(stack_1FFFF0 + FLOAT_AT(ebx + 8u));
+		MEMF(frame) = (float)x87_round(FLOAT_AT(ebx) - stack_1FFFF0);
+		SpatialNodeSubdivide(pool, depth, sphere, parent, node, next_index);
+		next_index = esi;
 		node = MEM32(edi + 0x10u);
-		MEMF(g_esp) = (float)x87_round(x87_float(stack_1FFFF0) + FLOAT_AT(ebx));
-		SpatialNodeSubdivide(ebp, stack_1FFFFC, g_esp, edi, node, esi);
+		parent = edi;
+		MEMF(frame) = (float)x87_round(stack_1FFFF0 + FLOAT_AT(ebx));
+		sphere = frame;
+		depth = saved_ecx;
+		pool = ebp;
+		SpatialNodeSubdivide(pool, depth, sphere, parent, node, next_index);
 		eax = MEM32(edi + 0x14u);
-		MEMF(g_esp + 8u) = (float)x87_round(FLOAT_AT(ebx + 8u) - x87_float(stack_1FFFF0));
-		MEMF(g_esp) = (float)x87_round(FLOAT_AT(ebx) - x87_float(stack_1FFFF0));
-		SpatialNodeSubdivide(ebp, stack_1FFFFC, g_esp, edi, eax, esi);
+		next_index = esi;
+		MEMF(frame + 8u) = (float)x87_round(FLOAT_AT(ebx + 8u) - stack_1FFFF0);
+		node = eax;
+		parent = edi;
+		sphere = frame;
+		MEMF(frame) = (float)x87_round(FLOAT_AT(ebx) - stack_1FFFF0);
+		depth = saved_ecx;
+		pool = ebp;
+		SpatialNodeSubdivide(pool, depth, sphere, parent, node, next_index);
 		eax = MEM32(edi + 0x18u);
-		MEMF(g_esp) = (float)x87_round(x87_float(stack_1FFFF0) + FLOAT_AT(ebx));
-		edx = SpatialNodeSubdivide(ebp, stack_1FFFFC, g_esp, edi, eax, esi);
+		next_index = esi;
+		MEMF(frame) = (float)x87_round(stack_1FFFF0 + FLOAT_AT(ebx));
+		node = eax;
+		parent = edi;
+		sphere = frame;
+		depth = saved_ecx;
+		pool = ebp;
+		edx = SpatialNodeSubdivide(pool, depth, sphere, parent, node, next_index);
 	}
 	g_esp = g_esp + 0x10u;
 	return edx;
@@ -226,35 +272,54 @@ uint32_t SpatialNodeSubdivide(uint32_t pool, uint32_t depth, uint32_t sphere, ui
 void vcQuadtreeCreate(uint32_t ecx, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t *p_eax, uint32_t *p_edx)
 {
 	uint32_t edx = *p_edx;
-	uint32_t eax = 0, ecx_2 = 0, edi = 0, edx_2 = 0, esi = 0;
+	uint32_t count = 0, depth = 0, eax = 0, ecx_2 = 0, edi = 0, edx_2 = 0, esi = 0, frame = 0, ignored = 0, next_index = 0, node = 0, parent = 0, pool = 0, size = 0, sphere = 0;
 	uint32_t saved_arg2 = 0, saved_arg1 = 0, saved_arg0 = 0;
 	uint32_t t1 = 0;
 
 	g_esp = g_esp - 4u;
+	frame = g_esp;
 	saved_arg0 = arg0;
 	saved_arg1 = arg1;
 	saved_arg2 = arg2;
-	MEM32(g_esp) = ecx;
+	MEM32(frame) = ecx;
+	size = 0x14u;
+	count = 1u;
 	g_edx = edx;
-	x86_call(crt_calloc, 0x0013CA2Cu, 2, 1u, 0x14u);
+	x86_call(crt_calloc, 0x0013CA2Cu, 2, count, size);
 	eax = g_eax;
+	ignored = g_ecx;
+	edx = g_edx;
 	edi = saved_arg0;
 	esi = eax;
+	size = 0x2Cu;
 	edx_2 = ((uint64_t)(int64_t)(int32_t)0x55555556u * (uint64_t)(int64_t)(int32_t)shl32(1u, (int)((edi * 2u) & 0x1Fu))) >> 32;
 	edx_2 += edx_2 >> 31;
-	MEM32(g_esp) = edx_2;
+	count = edx_2;
+	MEM32(frame) = edx_2;
 	g_edx = edx_2;
-	x86_call(crt_calloc, 0x0013CA56u, 2, edx_2, 0x2Cu);
+	x86_call(crt_calloc, 0x0013CA56u, 2, count, size);
 	eax = g_eax;
+	ignored = g_ecx;
+	edx_2 = g_edx;
 	MEM32(esi + 4u) = eax;
 	MEM32(esi) = edi;
-	MEM32(g_esp) = 1u;
-	edx_2 = SpatialNodeSubdivide(esi, 0u, saved_arg1, 0u, MEM32(esi + 4u), g_esp);
+	next_index = frame;
+	MEM32(frame) = 1u;
+	node = MEM32(esi + 4u);
+	parent = 0u;
+	sphere = saved_arg1;
+	depth = 0u;
+	pool = esi;
+	edx_2 = SpatialNodeSubdivide(pool, depth, sphere, parent, node, next_index);
 	edi = saved_arg2;
+	size = 0x20u;
+	count = edi;
 	MEM32(esi + 0x10u) = edi;
 	g_edx = edx_2;
-	x86_call(crt_calloc, 0x0013CA8Au, 2, edi, 0x20u);
+	x86_call(crt_calloc, 0x0013CA8Au, 2, count, size);
 	eax = g_eax;
+	ignored = g_ecx;
+	edx_2 = g_edx;
 	edx_2 = edi - 1u;
 	MEM32(esi + 0xCu) = eax;
 	MEM32(esi + 8u) = eax;
@@ -288,11 +353,10 @@ void vcQuadtreeCreate(uint32_t ecx, uint32_t arg0, uint32_t arg1, uint32_t arg2,
 void vcQuadtreeInsert(uint32_t tree, uint32_t centre, uint32_t radius, uint32_t object, uint32_t *p_eax, uint32_t *p_edx)
 {
 	uint32_t edx = *p_edx;
-	uint32_t eax = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, ignored = 0;
-	uint32_t saved_object = 0, saved_radius = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, ignored = 0, node = 0, point = 0;
+	uint32_t saved_radius = 0;
 
 	saved_radius = radius;
-	saved_object = object;
 	if (x87_float(radius) < 0.0001f)
 	{
 		eax = 0u;
@@ -301,7 +365,9 @@ void vcQuadtreeInsert(uint32_t tree, uint32_t centre, uint32_t radius, uint32_t 
 	}
 	esi = centre;
 	edi = tree;
-	SpatialNodeFindLeafAtPoint(MEM32(edi + 4u), esi, radius, &eax, &ignored);
+	point = esi;
+	node = MEM32(edi + 4u);
+	SpatialNodeFindLeafAtPoint(node, point, radius, &eax, &ignored);
 	ecx = eax;
 	if (ecx == 0u)
 		ecx = MEM32(edi + 4u);
@@ -310,7 +376,7 @@ void vcQuadtreeInsert(uint32_t tree, uint32_t centre, uint32_t radius, uint32_t 
 		eax = 0u;
 	else
 		MEM32(edi + 8u) = MEM32(eax + 0x14u);
-	MEM32(eax + 0x10u) = saved_object;
+	MEM32(eax + 0x10u) = object;
 	MEM32(eax) = MEM32(esi);
 	MEM32(eax + 4u) = MEM32(esi + 4u);
 	MEM32(eax + 8u) = MEM32(esi + 8u);
@@ -345,119 +411,119 @@ void vcQuadtreeInsert(uint32_t tree, uint32_t centre, uint32_t radius, uint32_t 
 void vcQuadtreeMove(uint32_t tree, uint32_t entry, uint32_t centre, uint32_t radius, uint32_t *p_eax, uint32_t *p_edx)
 {
 	bool L_13CC2C = false;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, next = 0, node = 0, vc_quadtree_entry = 0, vc_quadtree_entry_2 = 0, vc_quadtree_node = 0, vc_quadtree_node_2 = 0;
-	uint32_t stack = 0, saved_vc_quadtree_node = 0, stack_18 = 0, saved_radius = 0, saved_tree = 0;
-	double f1 = 0, radius_2 = 0, t1 = 0, t2 = 0, t3 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, margin = 0, node = 0, point = 0;
+	uint32_t saved_tree = 0;
+	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0xCu;
+	frame = g_esp;
 	saved_tree = tree;
-	saved_radius = radius;
-	stack_18 = g_esp;
-	vc_quadtree_entry = entry;
+	ebx = entry;
 	ecx = centre;
-	eax = stack_18;
-	f1 = x87_round((double)Vector3_y(vcQuadtreeEntry_centre_VA(vc_quadtree_entry)) - FLOAT_AT(ecx + 4u));
-	t1 = x87_round((double)Vector3_z(vcQuadtreeEntry_centre_VA(vc_quadtree_entry)) - FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round((double)Vector3_x(vcQuadtreeEntry_centre_VA(vc_quadtree_entry)) - FLOAT_AT(ecx));
+	eax = frame;
+	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
+	t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
+	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
-	vc_quadtree_node_2 = g_esp;
-	stack_18 = g_esp;
-	saved_vc_quadtree_node = vc_quadtree_node_2;
-	ebx = saved_vc_quadtree_node;
-	ecx = stack_18;
-	t2 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-	stack = float_to_bits((float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
-	vc_quadtree_entry_2 = entry;
-	L_13CC2C = !(x87_float(stack) <= 0.0001f);
+	edx = frame;
+	ebx = edx;
+	ecx = frame;
+	esi = entry;
+	L_13CC2C = !((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) <= 0.0001f);
 	if (!L_13CC2C)
 	{
-		radius_2 = (double)vcQuadtreeEntry_radius(vc_quadtree_entry_2);
-		t3 = x87_float(radius);
-		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(radius_2, t3, 0u);
-		L_13CC2C = radius_2 != t3;
+		f0 = FLOAT_AT(esi + 0xCu);
+		t2 = x87_float(radius);
+		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
+		L_13CC2C = f0 != t2;
 	}
 	if (L_13CC2C)
 	{
 		edi = centre;
-		Vector3_x_BITS(vcQuadtreeEntry_centre_VA(vc_quadtree_entry_2)) = MEM32(edi);
+		MEM32(esi) = MEM32(edi);
 		eax = radius;
 		ebx = eax;
-		Vector3_y_BITS(vcQuadtreeEntry_centre_VA(vc_quadtree_entry_2)) = MEM32(edi + 4u);
-		vc_quadtree_node_2 = MEM32(edi + 8u);
-		node = vcQuadtreeEntry_node(vc_quadtree_entry_2);
-		Vector3_z_BITS(vcQuadtreeEntry_centre_VA(vc_quadtree_entry_2)) = vc_quadtree_node_2;
-		vcQuadtreeEntry_radius_BITS(vc_quadtree_entry_2) = eax;
-		SpatialNodeFindLeafAtPoint(node, edi, ebx, &eax, &vc_quadtree_node_2);
+		MEM32(esi + 4u) = MEM32(edi + 4u);
+		edx = MEM32(edi + 8u);
+		margin = ebx;
+		point = edi;
+		node = MEM32(esi + 0x1Cu);
+		MEM32(esi + 8u) = edx;
+		MEM32(esi + 0xCu) = eax;
+		SpatialNodeFindLeafAtPoint(node, point, margin, &eax, &edx);
 		ecx = eax;
-		eax = vcQuadtreeEntry_node(vc_quadtree_entry_2);
+		eax = MEM32(esi + 0x1Cu);
 		if (ecx == eax)
 		{
 			g_esp = g_esp + 0xCu;
 			*p_eax = eax;
-			*p_edx = vc_quadtree_node_2;
+			*p_edx = edx;
 			return;
 		}
 		ebp = saved_tree;
 		if (ecx == 0u)
 		{
-			vc_quadtree_node_2 = MEM32(ebp + 4u);
-			SpatialNodeFindLeafAtPoint(vc_quadtree_node_2, edi, ebx, &eax, &vc_quadtree_node_2);
+			edx = MEM32(ebp + 4u);
+			margin = ebx;
+			point = edi;
+			node = edx;
+			SpatialNodeFindLeafAtPoint(node, point, margin, &eax, &edx);
 			ecx = eax;
 			if (ecx == 0u)
 				ecx = MEM32(ebp + 4u);
 		}
-		vc_quadtree_node = vcQuadtreeEntry_node(vc_quadtree_entry_2);
-		if (vc_quadtree_node != 0u)
+		eax = MEM32(esi + 0x1Cu);
+		if (eax != 0u)
 		{
 			do
 			{
-				vcQuadtreeNode_entry_count(vc_quadtree_node)--;
-				vc_quadtree_node = vcQuadtreeNode_parent(vc_quadtree_node);
-			} while (vc_quadtree_node != 0u);
+				MEM32(eax + 4u) = MEM32(eax + 4u) - 1u;
+				eax = MEM32(eax + 8u);
+			} while (eax != 0u);
 		}
-		next = vcQuadtreeEntry_next(vc_quadtree_entry_2);
-		if (next != vc_quadtree_entry_2)
+		eax = MEM32(esi + 0x14u);
+		if (eax != esi)
 		{
-			vcQuadtreeEntry_previous(next) = vcQuadtreeEntry_previous(vc_quadtree_entry_2);
-			vcQuadtreeEntry_next(vcQuadtreeEntry_previous(vc_quadtree_entry_2)) = next;
-			vc_quadtree_node_2 = vcQuadtreeEntry_node(vc_quadtree_entry_2);
-			if (vcQuadtreeNode_first_entry(vc_quadtree_node_2) == vc_quadtree_entry_2)
-				vcQuadtreeNode_first_entry(vc_quadtree_node_2) = next;
+			MEM32(eax + 0x18u) = MEM32(esi + 0x18u);
+			MEM32(MEM32(esi + 0x18u) + 0x14u) = eax;
+			edx = MEM32(esi + 0x1Cu);
+			if (MEM32(edx) == esi)
+				MEM32(edx) = eax;
 		}
 		else
-			vcQuadtreeNode_first_entry(vcQuadtreeEntry_node(vc_quadtree_entry_2)) = 0u;
-		if (x87_float(saved_radius) < 0.0001f)
+			MEM32(MEM32(esi + 0x1Cu)) = 0u;
+		if (x87_float(radius) < 0.0001f)
 		{
 			eax = MEM32(ebp + 8u);
-			vcQuadtreeEntry_next(vc_quadtree_entry_2) = eax;
-			MEM32(ebp + 8u) = vc_quadtree_entry_2;
+			MEM32(esi + 0x14u) = eax;
+			MEM32(ebp + 8u) = esi;
 			g_esp = g_esp + 0xCu;
 			*p_eax = eax;
-			*p_edx = vc_quadtree_node_2;
+			*p_edx = edx;
 			return;
 		}
-		Vector3_x_BITS(vcQuadtreeEntry_centre_VA(vc_quadtree_entry_2)) = MEM32(edi);
-		Vector3_y_BITS(vcQuadtreeEntry_centre_VA(vc_quadtree_entry_2)) = MEM32(edi + 4u);
-		Vector3_z_BITS(vcQuadtreeEntry_centre_VA(vc_quadtree_entry_2)) = MEM32(edi + 8u);
-		vcQuadtreeEntry_radius_BITS(vc_quadtree_entry_2) = saved_radius;
-		vcQuadtreeEntry_node(vc_quadtree_entry_2) = ecx;
-		vc_quadtree_node_2 = MEM32(ecx);
+		MEM32(esi) = MEM32(edi);
+		MEM32(esi + 4u) = MEM32(edi + 4u);
+		MEM32(esi + 8u) = MEM32(edi + 8u);
+		MEM32(esi + 0xCu) = radius;
+		MEM32(esi + 0x1Cu) = ecx;
+		edx = MEM32(ecx);
 		eax = ecx;
-		if (vc_quadtree_node_2 == 0u)
+		if (edx == 0u)
 		{
-			MEM32(ecx) = vc_quadtree_entry_2;
-			vcQuadtreeEntry_next(vc_quadtree_entry_2) = vc_quadtree_entry_2;
-			vcQuadtreeEntry_previous(vc_quadtree_entry_2) = vc_quadtree_entry_2;
+			MEM32(ecx) = esi;
+			MEM32(esi + 0x14u) = esi;
+			MEM32(esi + 0x18u) = esi;
 		}
 		else
 		{
-			vcQuadtreeEntry_previous(vc_quadtree_entry_2) = MEM32(vc_quadtree_node_2 + 0x18u);
-			vcQuadtreeEntry_next(vc_quadtree_entry_2) = MEM32(ecx);
-			MEM32(MEM32(MEM32(ecx) + 0x18u) + 0x14u) = vc_quadtree_entry_2;
-			vc_quadtree_node_2 = MEM32(ecx);
-			MEM32(vc_quadtree_node_2 + 0x18u) = vc_quadtree_entry_2;
-			MEM32(ecx) = vc_quadtree_entry_2;
+			MEM32(esi + 0x18u) = MEM32(edx + 0x18u);
+			MEM32(esi + 0x14u) = MEM32(ecx);
+			MEM32(MEM32(MEM32(ecx) + 0x18u) + 0x14u) = esi;
+			edx = MEM32(ecx);
+			MEM32(edx + 0x18u) = esi;
+			MEM32(ecx) = esi;
 		}
 		do
 		{
@@ -467,7 +533,7 @@ void vcQuadtreeMove(uint32_t tree, uint32_t entry, uint32_t centre, uint32_t rad
 	}
 	g_esp = g_esp + 0xCu;
 	*p_eax = eax;
-	*p_edx = vc_quadtree_node_2;
+	*p_edx = edx;
 }
 
 void vcQuadtreeDestroy_entry(void)
