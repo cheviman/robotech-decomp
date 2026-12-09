@@ -1,9 +1,9 @@
 /**
  *    Name:        decomp.h
  *    Description: what the C written by hand needs to sit among the recompiled C
- *    Version:     0.3.0
+ *    Version:     0.3.1
  *    Created:     25-10-2026
- *    Modified:    26-10-2026
+ *    Modified:    08-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The game's functions are rewritten by hand into src/game/, by subject, one at a time. A function
@@ -12,13 +12,14 @@
  *    XBOX_PTR, the same in the game and in xboxrecomp's conformance harness (tools/verify_c.py). Guest
  *    pointers stay guest addresses, uint32_t.
  *
- *    Two bridges join it to the code still recompiled, until every caller and callee is C too:
+ *    Two bridges join it to the code that is not written by hand, recompiled or decompiled:
  *      - its entry, NAME_entry, defined beside it with ENTRY_*: what the recompiled code calls in the
  *        original's place, with the original's convention (the arguments on the guest stack, the result
  *        in eax, the return address popped). tools/hand_functions.py finds the entries and hands their
  *        names to the recompiler, which generates no body for the function.
- *      - CALL and CALL_AT: how it calls a function still recompiled, by its name or by a guest address
- *        (a class's callback), pushing the arguments and a return address as the original's call did.
+ *      - CALL and CALL_AT: how it calls a function still recompiled, by its name, a decompiled one, by its
+ *        entry (NAME_entry), or one by a guest address (a class's callback), pushing the arguments and a
+ *        return address as the original's call did.
  */
 #ifndef DECOMP_H
 #define DECOMP_H

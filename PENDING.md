@@ -511,6 +511,8 @@ some seconds; the default run leaves them out, and they are run by their name.
 - **In place, with the final sources of round 2** (the analysis worked out again): 4,424 checked, 0 in part, 0 not
   checked, 0 with problems, 442,400 runs, none cut short, and the C the same. The same functions, byte for
   byte, came out of two runs on a copy of `08ff124`. Nothing was wrong in the structurer or the C.
+  **Again on 8-12-2026**, with the 42 functions more of (c): 4,466 checked, 0 with problems, 446,600 runs,
+  none cut short, and the C the same.
 - Of 25,639 faults put into copies of the trees, the walk sees 25,540; the other 99 change nothing, each for a
   reason looked at. The first version let by one that did, equal code of another block: it now asks for
   the very same statements.
@@ -1136,7 +1138,9 @@ with its setting and its scenario (`README.md`, "Changing the decompilation").
 
 None is agreed on and waiting. These have not been decided ("To decide", 10):
 - `vcSceneObjectInsertHitBounds`: with a radius under a ten-thousandth it moves the entry to a centre it
-  never worked out, whatever its stack held. Still recompiled, since C cannot hold the same. (old 434-439)
+  never worked out, whatever its stack held, and the object then forgets that entry. In the decompiled C
+  since 8-12-2026, which reads the centre from the game's stack too; what earlier code left there may not be
+  what the original's would have left. (old 434-439)
 - The two oddities of the sounds in `tools/assets/README.md`, "Found on the way, for the port": eight
   effects recorded at 44,100 Hz and played at 48,000, and a silence in stereo played as mono.
 

@@ -1,9 +1,9 @@
 /**
  *    Name:        recomp_manual.c
  *    Description: hand-written overrides of recompiled functions, and the indirect-call diagnostics
- *    Version:     0.3.0
+ *    Version:     0.4.0
  *    Created:     25-10-2026
- *    Modified:    01-12-2026
+ *    Modified:    08-12-2026
  *    Author:      Sebastian Toyos
  *
  *    Started from xboxrecomp's templates/new-game/src/recomp_manual.c (MIT, see licenses/xboxrecomp.txt).
@@ -1197,19 +1197,6 @@ void recomp_icall_not_code_log(uint32_t va)
             va, (unsigned long long)hits[i],
             (unsigned long long)g_icall_count);
     fflush(stderr);
-}
-
-/* ── The port's fixes of the game's own bugs ─────────────────────────────── */
-
-#include "port_fixes.h"
-
-/* StorageDeviceReadSaveGame (0x0012E4B0): a save's record checked as it comes
- * in, while ROBOTECH_FIX_SAVE_NAME is on (port_fixes.c says why). */
-extern void StorageDeviceReadSaveGame_gen(void);
-
-void StorageDeviceReadSaveGame(void)
-{
-    port_StorageDeviceReadSaveGame(StorageDeviceReadSaveGame_gen);
 }
 
 /* ── Untranslated instructions ───────────────────────────────────────────

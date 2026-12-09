@@ -4,9 +4,9 @@
  *                 by a count the processor masks, the flags of an addition or a subtraction, the string
  *                 instructions, the 64-bit divisions, the calls of functions that stay recompiled
  *                 and through a pointer
- *    Version:     0.3.0
+ *    Version:     0.4.0
  *    Created:     26-10-2026
- *    Modified:    05-11-2026
+ *    Modified:    08-12-2026
  *    Author:      Sebastian Toyos
  *
  *    Each does what the Pentium III does: a shift's count is taken modulo 32 (64 for a 64-bit value), a
@@ -124,6 +124,43 @@ static inline void x86_rep_movs32(uint32_t to, uint32_t from, uint32_t count)
 {
     for (uint32_t n = 0; n < count; n++)
         MEM32(to + 4u * n) = MEM32(from + 4u * n);
+}
+
+/* REPE CMPS: the pairs compared, in order, until one differs or count of them have been: how many. */
+static inline uint32_t x86_repe_cmps8(uint32_t source, uint32_t target, uint32_t count)
+{
+    uint32_t n = 0;
+
+    while (n < count) {
+        n++;
+        if (MEM8(source + n - 1u) != MEM8(target + n - 1u))
+            break;
+    }
+    return n;
+}
+
+static inline uint32_t x86_repe_cmps16(uint32_t source, uint32_t target, uint32_t count)
+{
+    uint32_t n = 0;
+
+    while (n < count) {
+        n++;
+        if (MEM16(source + 2u * (n - 1u)) != MEM16(target + 2u * (n - 1u)))
+            break;
+    }
+    return n;
+}
+
+static inline uint32_t x86_repe_cmps32(uint32_t source, uint32_t target, uint32_t count)
+{
+    uint32_t n = 0;
+
+    while (n < count) {
+        n++;
+        if (MEM32(source + 4u * (n - 1u)) != MEM32(target + 4u * (n - 1u)))
+            break;
+    }
+    return n;
 }
 
 /* ── DIV and IDIV: EDX:EAX by a 32-bit value ─────────────────────────────────────────────────────── */
@@ -284,12 +321,13 @@ static inline void x87_push(double value)
     g_fp_stack[g_fp_top] = value;
 }
 
-/* The C runtime's x87 helpers (_CIacos, _CIasin, _CIfmod: tools/x86/x87.py, CRT_HELPERS), called as the
- * recompiled code calls them: the values onto its stack, the deepest first, the helper run with the
+/* The C runtime's x87 helpers (_CIacos, _CIasin, _CIfmod, _CIpow: tools/x86/x87.py, CRT_HELPERS), called
+ * as the recompiled code calls them: the values onto its stack, the deepest first, the helper run with the
  * original's return address under it (x86_call), its result taken off. */
 void crt_CIacos(void);
 void crt_CIasin(void);
 void crt_CIfmod(void);
+void crt_CIpow(void);
 
 static inline double x87_crt1(void (*helper)(void), uint32_t return_address, double x)
 {
@@ -309,6 +347,7 @@ static inline double x87_crt2(void (*helper)(void), uint32_t return_address, dou
 #define x87_CIacos(return_address, x) x87_crt1(crt_CIacos, (return_address), (x))
 #define x87_CIasin(return_address, x) x87_crt1(crt_CIasin, (return_address), (x))
 #define x87_CIfmod(return_address, a, b) x87_crt2(crt_CIfmod, (return_address), (a), (b))
+#define x87_CIpow(return_address, a, b) x87_crt2(crt_CIpow, (return_address), (a), (b))
 
 static inline double double_from_bits(uint64_t bits)
 {
@@ -341,6 +380,25 @@ static inline double x87_sin(double value)
 static inline double x87_cos(double value)
 {
     return recomp_fp_trig_in_range(value) ? recomp_x87_cos(value) : value;
+}
+
+/* FPTAN: the tangent, and the 1 it pushes after it, a NaN for an infinite or NaN angle. */
+static inline double x87_tan(double value)
+{
+    return recomp_fp_trig_in_range(value) ? recomp_x87_tan(value) : value;
+}
+
+static inline double x87_tan_one(double angle)
+{
+    return isfinite(angle) ? 1.0 : angle - angle;
+}
+
+/* PF of a byte: set when an even number of its bits are ones (a "jp" after "test ah, mask" on the status
+ * of a compare another block made). */
+static inline uint32_t x86_parity_even(uint32_t value)
+{
+    value ^= value >> 4;
+    return (0x9669u >> (value & 0xFu)) & 1u;
 }
 
 /* FIST(P): rounded as the control word says (to nearest, the game's), the integer indefinite past range. */

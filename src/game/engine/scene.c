@@ -2,9 +2,9 @@
  *    Name:        engine/scene.c
  *    Description: the engine's scene objects, written in C: the scene's quadtrees, finding an object's
  *                 vcSceneObject, its flags, user, transform and bounds, the tree of parents and children
- *    Version:     0.1.0
+ *    Version:     0.2.0
  *    Created:     26-10-2026
- *    Modified:    26-10-2026
+ *    Modified:    08-12-2026
  *    Author:      Sebastian Toyos
  *
  *    Every object placed in the world has a vcSceneObject: where it is (its rotation and position in the
@@ -16,11 +16,10 @@
  *
  *    The tree is by handles: a parent holds a reference to each child. Three functions of it take
  *    their arguments in registers (ENTRY_REGISTERS_VOID), as the compiler passed them. A change of flags
- *    puts an object in a quadtree or takes it out, as a sphere around its box. Still recompiled: the
- *    types' functions, the quadtrees themselves, placing an object in its parent's frame, putting it in
- *    the hit tree (with a radius under a ten-thousandth the original moves its entry to a centre it
- *    never worked out, whatever its stack held, which C cannot hold the same) and what entering and
- *    leaving the bounds tree does besides.
+ *    puts an object in a quadtree or takes it out, as a sphere around its box. The quadtrees themselves,
+ *    placing an object in its parent's frame, putting it in the hit tree and what entering and leaving
+ *    the bounds tree does besides are the decompiled C's (src/decompiled/), called here by their entries;
+ *    the types' functions are called by their addresses.
  */
 #include <float.h>
 #include <math.h>
@@ -68,17 +67,17 @@ void vcSceneInit(void)
     guest_zero(vcSceneObjectTypes_VA, 64 * vcSceneObjectType_SIZE);
     centre_and_size[0] = centre_and_size[1] = centre_and_size[2] = 0.0f;
     centre_and_size[3] = WORLD_SIZE;
-    vcSceneBoundsTree = CALL(vcQuadtreeCreate, BOUNDS_TREE_LEVELS, world, TREE_ENTRIES);
+    vcSceneBoundsTree = CALL(vcQuadtreeCreate_entry, BOUNDS_TREE_LEVELS, world, TREE_ENTRIES);
     centre_and_size[3] = WORLD_SIZE;
-    vcSceneHitTree = CALL(vcQuadtreeCreate, HIT_TREE_LEVELS, world, TREE_ENTRIES);
+    vcSceneHitTree = CALL(vcQuadtreeCreate_entry, HIT_TREE_LEVELS, world, TREE_ENTRIES);
     FRAME_GIVE(WORLD_FRAME);
 }
 ENTRY_CDECL0_VOID(vcSceneInit)
 
 void vcSceneShutdown(void)
 {
-    CALL(vcQuadtreeDestroy, vcSceneBoundsTree);
-    CALL(vcQuadtreeDestroy, vcSceneHitTree);
+    CALL(vcQuadtreeDestroy_entry, vcSceneBoundsTree);
+    CALL(vcQuadtreeDestroy_entry, vcSceneHitTree);
     vcSceneBoundsTree = 0;
     vcSceneHitTree = 0;
 }
@@ -196,10 +195,10 @@ void vcSceneObjectInsertBounds(uint32_t object, uint32_t rotation, uint32_t posi
     vcTransformPoint(world_centre, rotation, centre, position);
     if (!vcSceneObject_bounds_entry(object)) {
         if (radius >= LEAST_RADIUS)
-            vcSceneObject_bounds_entry(object) = CALL(vcQuadtreeInsert, vcSceneBoundsTree, world_centre,
+            vcSceneObject_bounds_entry(object) = CALL(vcQuadtreeInsert_entry, vcSceneBoundsTree, world_centre,
                                                       float_to_bits(radius), object);
     } else {
-        CALL(vcQuadtreeMove, vcSceneBoundsTree, vcSceneObject_bounds_entry(object), world_centre,
+        CALL(vcQuadtreeMove_entry, vcSceneBoundsTree, vcSceneObject_bounds_entry(object), world_centre,
              float_to_bits(radius));
         if (radius < LEAST_RADIUS)
             vcSceneObject_bounds_entry(object) = 0;
@@ -228,23 +227,23 @@ void vcSceneObjectFlagsChanged(uint32_t object, uint32_t handle, uint32_t after,
     if ((before & OUT_OF_BOUNDS_TREE) && !(after & OUT_OF_BOUNDS_TREE)) {
         vcSceneObjectReadTransform(object, rotation, position);
         vcSceneObjectInsertBounds(object, rotation, position);
-        CALL(vcSceneObjectEnterBoundsTree, handle);
+        CALL(vcSceneObjectEnterBoundsTree_entry, handle);
         copied = 1;
     } else if (!(before & OUT_OF_BOUNDS_TREE) && (after & OUT_OF_BOUNDS_TREE)) {
         uint32_t saved = g_ebx;
 
-        CALL(vcQuadtreeRemove, vcSceneBoundsTree, vcSceneObject_bounds_entry(object));
+        CALL(vcQuadtreeRemove_entry, vcSceneBoundsTree, vcSceneObject_bounds_entry(object));
         vcSceneObject_bounds_entry(object) = 0;
         g_ebx = handle;                                 /* its argument */
-        CALL0(vcSceneObjectLeaveBoundsTree);
+        CALL0(vcSceneObjectLeaveBoundsTree_entry);
         g_ebx = saved;
     }
     if ((before & OUT_OF_HIT_TREE) && !(after & OUT_OF_HIT_TREE)) {
         if (!copied)
             vcSceneObjectReadTransform(object, rotation, position);
-        call_with_esi(vcSceneObjectInsertHitBounds, object, rotation, position);
+        call_with_esi(vcSceneObjectInsertHitBounds_entry, object, rotation, position);
     } else if (!(before & OUT_OF_HIT_TREE) && (after & OUT_OF_HIT_TREE)) {
-        CALL(vcQuadtreeRemove, vcSceneHitTree, vcSceneObject_hit_bounds_entry(object));
+        CALL(vcQuadtreeRemove_entry, vcSceneHitTree, vcSceneObject_hit_bounds_entry(object));
         vcSceneObject_hit_bounds_entry(object) = 0;
     }
     g_eax = handle;     /* what the original leaves in eax when the object has no children */
@@ -315,7 +314,7 @@ void vcSceneObjectLink(uint32_t object, uint32_t handle, uint32_t parent, uint32
     uint32_t first;
 
     vcSceneObjectInheritFlags(vcSceneObject_flags(parent_object), object, handle);
-    CALL(vcSceneObjectPlaceInParent, object, parent_object, parent);
+    CALL(vcSceneObjectPlaceInParent_entry, object, parent_object, parent);
     first = vcSceneObject_first_child(parent_object);
     if (first) {
         vcSceneObject_previous_sibling(vcSceneObjectGet(first)) = handle;
@@ -368,9 +367,9 @@ void vcSceneObjectRemove(uint32_t handle, uint32_t object)
     uint32_t bounds_entry = vcSceneObject_bounds_entry(object), hit_entry = vcSceneObject_hit_bounds_entry(object);
 
     if (bounds_entry)
-        CALL(vcQuadtreeRemove, vcSceneBoundsTree, bounds_entry);
+        CALL(vcQuadtreeRemove_entry, vcSceneBoundsTree, bounds_entry);
     if (hit_entry)
-        CALL(vcQuadtreeRemove, vcSceneHitTree, hit_entry);
+        CALL(vcQuadtreeRemove_entry, vcSceneHitTree, hit_entry);
     if (vcSceneObject_parent(object))
         vcSceneObjectUnlink(vcSceneObjectGet(vcSceneObject_parent(object)), object, handle);
     if (vcSceneObject_first_child(object))
