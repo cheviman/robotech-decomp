@@ -541,7 +541,7 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_
 				if (eax != 0u)
 				{
 					handle = eax;
-					SceneObjectInsertIntoTrees(handle);
+					SceneObjectInsertIntoTrees(handle, &ebx, &ebp);
 				}
 			}
 			edi_2++;
@@ -605,7 +605,7 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t edi, uint32_t level_handle, uint32_
    box. */
 void gcLevel_Register(void)
 {
-	uint32_t capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, type = 0;
+	uint32_t capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0, esi = 0, ignored = 0, type = 0;
 
 	g_esp = g_esp - 0x5Cu;
 	x86_rep_stos32(g_esp, 0u, 0x17u);
@@ -629,7 +629,6 @@ void gcLevel_Register(void)
 	MEM32(g_esp + 0x28u) = 0xFu;
 	g_edx = edx;
 	x86_call(vcRegisterClass_entry, 0x00027AC9u, 2, desc, capacity);
-	ignored = g_eax;
 	edx = g_edx;
 	esi = LevelBoundsFaces_VA;
 	do
@@ -637,7 +636,7 @@ void gcLevel_Register(void)
 		type = 0x1Au;
 		x86_call(vcObjectCreate_entry, 0x00027AD8u, 1, type);
 		eax = g_eax;
-		ignored_2 = g_edx;
+		ignored = g_edx;
 		MEM32(esi) = eax;
 		esi += 4u;
 	} while ((int32_t)esi < 0x1E64E8);

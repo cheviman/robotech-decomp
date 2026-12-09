@@ -251,12 +251,95 @@ uint32_t vcObject_GetSize(uint32_t object, uint32_t with_children)
 	return eax;
 }
 
+/* The vcObject class reload: skips the 0x38 bytes of its place and settings, reloads its model (+0xBC,
+   vcObjectReload), then reads the count of its children and reloads each child object (0x24 bytes apart
+   from +0xC0). Hands back 1. */
+uint32_t vcObject_Reload(uint32_t ebx, uint32_t esi, uint32_t edi, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
+{
+	uint32_t eax = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0;
+
+	g_esp = g_esp - 0x20u;
+	MEM32(g_esp + 4u) = arg0;
+	MEM32(g_esp + 8u) = arg1;
+	MEM32(g_esp + 0xCu) = arg2;
+	MEM32(g_esp + 0x10u) = arg3;
+	MEM32(g_esp + 0x14u) = arg4;
+	MEM32(g_esp + 0x18u) = arg5;
+	MEM32(g_esp + 0x1Cu) = arg6;
+	ecx = vcObjectCacheHandle;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = ebx;
+	ebx_2 = MEM32(g_esp + 0x14u);
+	eax = MEM32(ebx_2 + 0xBCu);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = edi;
+	if (eax != ecx)
+	{
+		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+			eax = 0u;
+		else
+		{
+			vcObjectCacheHandle = eax;
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheData = eax;
+		}
+	}
+	else
+		eax = vcObjectCacheData;
+	edx = MEM32(eax + 4u);
+	esi_2 = MEM32(g_esp + 0x14u);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = 0x38u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2;
+	MEM32(g_esp + 0x24u) = edx;
+	x86_call(vcFileSkip_entry, 0x0013A9F4u, 0);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = MEM32(ebx_2 + 0xBCu);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2;
+	x86_call(vcObjectReload_entry, 0x0013AA01u, 0);
+	ecx = g_esp + 0x2Cu;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = ecx;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2;
+	x86_call(vcFileReadU32_entry, 0x0013AA0Cu, 0);
+	eax = MEM32(g_esp + 0x34u);
+	g_esp = g_esp + 0x18u;
+	edi_2 = 0u;
+	if ((int32_t)eax > 0)
+	{
+		ebx_2 += 0xC0u;
+		do
+		{
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = MEM32(ebx_2);
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = esi_2;
+			x86_call(vcObjectReload_entry, 0x0013AA29u, 0);
+			eax = MEM32(g_esp + 0x24u);
+			g_esp = g_esp + 8u;
+			edi_2++;
+			ebx_2 += 0x24u;
+		} while ((int32_t)edi_2 < (int32_t)eax);
+	}
+	g_esp = g_esp + 4u;
+	eax = 1u;
+	g_esp = g_esp + 4u;
+	g_esp = g_esp + 4u;
+	g_esp = g_esp + 0x20u;
+	return eax;
+}
+
 /* Resolves an object handle through vcObjectCache, and either calls RayIntersectTriangleListNearest on
    its geometry or, when the sub-object at 0xBC has children, walks the child list transforming each via
    MatrixMultiply4x4 and calling RayIntersectTransformedBox to intersect the ray. */
 uint32_t RayIntersectObjectHierarchy(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t handle, uint32_t probe_ray, uint32_t flags, uint32_t query)
 {
-	uint32_t arg0 = 0, arg6 = 0, count = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, hit = 0, left = 0, position = 0, ray = 0, result = 0, right = 0, transform = 0, triangles = 0;
+	uint32_t arg0 = 0, arg6 = 0, box = 0, count = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, handle_2 = 0, hit = 0, hit_2 = 0, left = 0, position = 0, position_2 = 0, ray = 0, ray_2 = 0, result = 0, right = 0, rotation = 0, transform = 0, triangles = 0;
 
 	g_esp = g_esp - 0x14u;
 	MEM32(g_esp + 4u) = handle;
@@ -397,7 +480,13 @@ uint32_t RayIntersectObjectHierarchy(uint32_t ebx, uint32_t ebp, uint32_t esi, u
 				MEM32(g_esp) = eax;
 				g_esp = g_esp - 4u;
 				MEM32(g_esp) = edi_2;
-				eax = x86_call(RayIntersectTransformedBox, 0x0013AC7Bu, 0);
+				box = MEM32(g_esp);
+				rotation = MEM32(g_esp + 4u);
+				position = MEM32(g_esp + 8u);
+				handle_2 = MEM32(g_esp + 0xCu);
+				ray = MEM32(g_esp + 0x10u);
+				hit = MEM32(g_esp + 0x14u);
+				eax = RayIntersectTransformedBox(box, rotation, position, handle_2, ray, hit);
 				g_esp = g_esp + 0x24u;
 				if (eax != 0u && (MEM8(g_esp + 0xCCu) & 1u) != 0u)
 					break;
@@ -436,12 +525,12 @@ uint32_t RayIntersectObjectHierarchy(uint32_t ebx, uint32_t ebp, uint32_t esi, u
 	arg0 = MEM32(g_esp);
 	triangles = MEM32(g_esp + 4u);
 	transform = MEM32(g_esp + 8u);
-	position = MEM32(g_esp + 0xCu);
+	position_2 = MEM32(g_esp + 0xCu);
 	count = MEM32(g_esp + 0x10u);
-	ray = MEM32(g_esp + 0x14u);
+	ray_2 = MEM32(g_esp + 0x14u);
 	arg6 = MEM32(g_esp + 0x18u);
-	hit = MEM32(g_esp + 0x1Cu);
-	eax = RayIntersectTriangleListNearest(ebx, ebp_2, esi_2, edi, arg0, triangles, transform, position, count, ray, arg6, hit);
+	hit_2 = MEM32(g_esp + 0x1Cu);
+	eax = RayIntersectTriangleListNearest(ebx, ebp_2, esi_2, edi, arg0, triangles, transform, position_2, count, ray_2, arg6, hit_2);
 	g_esp = g_esp + 0x20u;
 	g_esp = g_esp + 4u;
 	g_esp = g_esp + 4u;
@@ -767,7 +856,7 @@ uint32_t EffectInstanceOrientFromPosition(uint32_t ebp, uint32_t esi, uint32_t p
 /* Copies the source scene object's bounds, hit bounds, child count and child object list into the object
    cached by vcObjectCacheHandle, releasing old children with vcObjectRelease and re-inserting bounds
    with SceneObjectInsertBoundsAndHitBounds. */
-uint32_t SceneObjectCopyBoundsAndChildCount(uint32_t handle, uint32_t model_handle)
+void SceneObjectCopyBoundsAndChildCount(uint32_t handle, uint32_t model_handle)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, position = 0, rotation = 0;
 	uint32_t stack = 0;
@@ -863,12 +952,11 @@ uint32_t SceneObjectCopyBoundsAndChildCount(uint32_t handle, uint32_t model_hand
 			eax = SceneObjectGetChildCount(object);
 			MEM32(esi + 0x200u) = eax;
 		}
-		eax = esi + 0x24u;
-		position = eax;
+		position = esi + 0x24u;
 		rotation = esi;
 		object = esi;
-		SceneObjectInsertBoundsAndHitBounds(object, rotation, position, &eax, &ignored_3);
-		return eax;
+		SceneObjectInsertBoundsAndHitBounds(object, rotation, position, &ignored, &ignored_3);
+		return;
 	}
 	edi = 0u;
 	if ((int32_t)ebp < (int32_t)MEM32(esi + 0x1E4u))
@@ -895,15 +983,13 @@ uint32_t SceneObjectCopyBoundsAndChildCount(uint32_t handle, uint32_t model_hand
 	MEM32(esi + 0x84u) = 0xFF7FFFFFu;
 	MEM32(esi + 0x88u) = 0xFF7FFFFFu;
 	MEM32(esi + 0x8Cu) = 0xFF7FFFFFu;
-	eax = esi + 0x24u;
-	position = eax;
+	position = esi + 0x24u;
 	rotation = esi;
 	object = esi;
 	MEM32(esi + 0x78u) = 0x7F7FFFFFu;
 	MEM32(esi + 0x7Cu) = 0x7F7FFFFFu;
 	MEM32(esi + 0x80u) = 0x7F7FFFFFu;
-	SceneObjectInsertBoundsAndHitBounds(object, rotation, position, &eax, &ignored_3);
-	return eax;
+	SceneObjectInsertBoundsAndHitBounds(object, rotation, position, &ignored, &ignored_3);
 }
 
 /* Stores the given object as the child at index arg1 in the cached scene object's child array, adding a
@@ -1228,6 +1314,184 @@ uint32_t vcObject_Copy(uint32_t handle, uint32_t source)
 	return eax;
 }
 
+/* The vcObject class load: hands back 0 for a file older than version 3; otherwise reads its position,
+   rotation and flags (+0x90), loads its model and takes its bounds and children from it
+   (SceneObjectCopyBoundsAndChildCount), loads each child object, skips the words older versions hold,
+   puts it where it was read (SceneObjectSetTransform) and sets its flags 4 and 0x10, out of the scene's
+   two trees (vcSceneObjectChangeFlags). Hands back 1. */
+uint32_t vcObject_Load(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
+{
+	uint32_t buffer = 0, count = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, file = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, model_handle = 0, position = 0;
+
+	g_esp = g_esp - 0x20u;
+	MEM32(g_esp + 4u) = arg0;
+	MEM32(g_esp + 8u) = arg1;
+	MEM32(g_esp + 0xCu) = arg2;
+	MEM32(g_esp + 0x10u) = arg3;
+	MEM32(g_esp + 0x14u) = arg4;
+	MEM32(g_esp + 0x18u) = arg5;
+	MEM32(g_esp + 0x1Cu) = arg6;
+	eax = MEM32(g_esp + 0xCu);
+	g_esp = g_esp - 0x10u;
+	if (eax < 3u)
+	{
+		eax = 0u;
+		g_esp = g_esp + 0x10u;
+		g_esp = g_esp + 0x20u;
+		return eax;
+	}
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = ebx;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = ebp;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi;
+	esi_2 = MEM32(g_esp + 0x24u);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = edi;
+	edi_2 = MEM32(g_esp + 0x30u);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = 1u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = edi_2 + 0x24u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2;
+	file = MEM32(g_esp);
+	buffer = MEM32(g_esp + 4u);
+	count = MEM32(g_esp + 8u);
+	FileReadTriples(file, buffer, count, &ignored, &ignored_2);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = edi_2;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2;
+	file = MEM32(g_esp);
+	buffer = MEM32(g_esp + 4u);
+	FileReadMatrix(file, buffer);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = edi_2 + 0x1E0u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2;
+	x86_call(vcFileReadU32_entry, 0x0013B8EEu, 0);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = edi_2 + 0x90u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2;
+	x86_call(vcFileReadU32_entry, 0x0013B8FBu, 0);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2;
+	eax = x86_call(vcObjectLoad_entry, 0x0013B901u, 0);
+	ebp_2 = MEM32(g_esp + 0x4Cu);
+	ebx_2 = eax;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = ebx_2;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = ebp_2;
+	handle = MEM32(g_esp);
+	model_handle = MEM32(g_esp + 4u);
+	SceneObjectCopyBoundsAndChildCount(handle, model_handle);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = ebx_2;
+	x86_call(vcObjectRelease_entry, 0x0013B914u, 0);
+	ecx = g_esp + 0x64u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = ecx;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2;
+	x86_call(vcFileReadU32_entry, 0x0013B91Fu, 0);
+	eax = MEM32(g_esp + 0x6Cu);
+	g_esp = g_esp + 0x3Cu;
+	ebx_2 = 0u;
+	if ((int32_t)eax > 0)
+	{
+		ebp_2 = edi_2 + 0xC0u;
+		do
+		{
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = esi_2;
+			eax = x86_call(vcObjectLoad_entry, 0x0013B938u, 0);
+			g_esp = g_esp + 4u;
+			MEM32(ebp_2) = eax;
+			ebx_2++;
+			ebp_2 += 0x24u;
+		} while ((int32_t)ebx_2 < (int32_t)MEM32(g_esp + 0x30u));
+		ebp_2 = MEM32(g_esp + 0x24u);
+	}
+	if (MEM32(edi_2 + 0x1E4u) == 0u)
+		MEM32(edi_2 + 0x90u) = MEM32(edi_2 + 0x90u) | 2u;
+	ebx_2 = MEM32(g_esp + 0x2Cu);
+	if (ebx_2 < 7u)
+	{
+		edx = g_esp + 0x2Cu;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edx;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2;
+		x86_call(vcFileReadU32_entry, 0x0013B973u, 0);
+		g_esp = g_esp + 8u;
+	}
+	if (ebx_2 < 5u)
+	{
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = 1u;
+		eax = g_esp + 0x14u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = eax;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2;
+		file = MEM32(g_esp);
+		buffer = MEM32(g_esp + 4u);
+		count = MEM32(g_esp + 8u);
+		FileReadQuads(file, buffer, count);
+		g_esp = g_esp + 0xCu;
+	}
+	if (ebx_2 < 6u)
+	{
+		ecx = g_esp + 0x2Cu;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = ecx;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2;
+		x86_call(vcFileReadU32_entry, 0x0013B99Bu, 0);
+		g_esp = g_esp + 8u;
+	}
+	if (ebx_2 > 7u && ebx_2 < 9u)
+	{
+		edx = g_esp + 0x2Cu;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edx;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2;
+		x86_call(vcFileReadU32_entry, 0x0013B9B3u, 0);
+		g_esp = g_esp + 8u;
+	}
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = edi_2 + 0x24u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = edi_2;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = ebp_2;
+	handle = MEM32(g_esp);
+	matrix = MEM32(g_esp + 4u);
+	position = MEM32(g_esp + 8u);
+	SceneObjectSetTransform(handle, matrix, position);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = 0u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = 0x14u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = ebp_2;
+	x86_call(vcSceneObjectChangeFlags_entry, 0x0013B9CBu, 0);
+	g_esp = g_esp + 0x18u;
+	g_esp = g_esp + 4u;
+	g_esp = g_esp + 4u;
+	eax = 1u;
+	g_esp = g_esp + 4u;
+	g_esp = g_esp + 4u;
+	g_esp = g_esp + 0x10u;
+	g_esp = g_esp + 0x20u;
+	return eax;
+}
+
 /* Spawns one effect object per entry of the emitter's entry list via ArrayAppendSlot, positioning each
    with Matrix4x4FromRotationAndTranslation and gating emission on the object's flags, vcGameTime and the
    BoxGetCornersByDirection corner test. */
@@ -1477,9 +1741,9 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 
 /* Registers the vcObject class (type 7, room for 0x400 objects) with its callbacks, and its object type
    for the scene with the functions that sweep, ray-test and make effect instances of its hierarchy. */
-uint32_t vcObject_Register(uint32_t edx)
+void vcObject_Register(uint32_t edx)
 {
-	uint32_t capacity = 0, desc = 0, eax = 0, ecx = 0, functions = 0, ignored = 0, type = 0;
+	uint32_t capacity = 0, desc = 0, ecx = 0, functions = 0, type = 0;
 
 	edx = (edx & ~0xFFu) | MEM8(VcObjectText_VA + 0x8u);
 	g_esp = g_esp - 0x84u;
@@ -1502,7 +1766,6 @@ uint32_t vcObject_Register(uint32_t edx)
 	MEM32(g_esp + 0x50u) = 9u;
 	g_edx = edx;
 	x86_call(vcRegisterClass_entry, 0x0013BE16u, 2, desc, capacity);
-	ignored = g_eax;
 	edx = g_edx;
 	x86_rep_stos32(g_esp, 0u, 0xAu);
 	functions = g_esp;
@@ -1514,9 +1777,8 @@ uint32_t vcObject_Register(uint32_t edx)
 	MEM32(g_esp + 0x10u) = 0x13AEF0u;
 	MEM32(g_esp + 0x14u) = 0x13AFD0u;
 	MEM32(g_esp + 0x18u) = 0x13B050u;
-	eax = x86_call(vcSceneObjectRegisterType_entry, 0x0013BE67u, 2, type, functions);
+	x86_call(vcSceneObjectRegisterType_entry, 0x0013BE67u, 2, type, functions);
 	g_esp = g_esp + 0x84u;
-	return eax;
 }
 
 /* Resolves the object's vcObjectCacheHandle through vcClassByType and draws its indexed geometry with
@@ -1596,7 +1858,7 @@ uint32_t ObjectDrawIndexed(uint32_t camera, uint32_t item)
 		stack = 1u;
 	camera_2 = camera;
 	material = stack_C + edx * 9u * 4u + 0xC0u;
-	x86_call(RenderMaterialBind, 0x00146512u, 2, material, camera_2);
+	RenderMaterialBind(material, camera_2, &ignored, &ignored_2, &ebx, &ebp, &esi, &edi);
 	if ((MEM8(ebx) & 2u) == 0u)
 	{
 		slot = MEM32(edi);
@@ -1699,6 +1961,17 @@ void vcObject_GetSize_entry(void)
 	g_esp += 4u;
 }
 
+void vcObject_Reload_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	g_eax = vcObject_Reload(g_ebx, g_esi, g_edi, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5), ARG32(6));
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
+	g_esi = esi_kept;
+	g_edi = edi_kept;
+	g_esp += 4u;
+}
+
 void RayIntersectObjectHierarchy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
@@ -1753,7 +2026,7 @@ void EffectInstanceOrientFromPosition_entry(void)
 void SceneObjectCopyBoundsAndChildCount_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SceneObjectCopyBoundsAndChildCount(ARG32(0), ARG32(1));
+	SceneObjectCopyBoundsAndChildCount(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -1819,6 +2092,17 @@ void vcObject_Copy_entry(void)
 	g_esp += 4u;
 }
 
+void vcObject_Load_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	g_eax = vcObject_Load(g_ebx, g_ebp, g_esi, g_edi, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5), ARG32(6));
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
+	g_esi = esi_kept;
+	g_edi = edi_kept;
+	g_esp += 4u;
+}
+
 void vcObjectQueueDraw_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
@@ -1833,7 +2117,7 @@ void vcObjectQueueDraw_entry(void)
 void vcObject_Register_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcObject_Register(g_edx);
+	vcObject_Register(g_edx);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

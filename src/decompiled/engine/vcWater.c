@@ -302,7 +302,9 @@ void WaterSetMaterial(uint32_t handle, uint32_t object_handle)
 	ignored_3 = g_edx;
 	handle = esi;
 	MEM32(edi + 0xBCu) = eax;
-	ignored = x86_call(vcObjectMarkChanged_entry, 0x00122372u, 1, handle);
+	x86_call(vcObjectMarkChanged_entry, 0x00122372u, 1, handle);
+	ignored = g_eax;
+	ignored_3 = g_edx;
 }
 
 /* Gives a water its second_material and how that is blended over the first (second_material_on: 1 added,
@@ -394,7 +396,9 @@ void WaterInit(uint32_t handle, uint32_t width, uint32_t depth, uint32_t columns
 	MEM32(esi + 0xECu) = depth;
 	MEM32(esi + 0xF0u) = height;
 	MEM32(esi + 0xF4u) = arg6;
-	ignored = x86_call(vcObjectMarkChanged_entry, 0x001224F7u, 1, handle);
+	x86_call(vcObjectMarkChanged_entry, 0x001224F7u, 1, handle);
+	ignored = g_eax;
+	ignored_2 = g_edx;
 	water = esi;
 	WaterBuildMesh(water);
 	position = esi + 0x24u;
@@ -436,7 +440,9 @@ void WaterSetRippleParticles(uint32_t handle, uint32_t object_handle, uint32_t *
 	{
 		handle = edi;
 		MEM32(esi + 0x120u) = 0u;
-		ignored = x86_call(vcObjectMarkChanged_entry, 0x0012263Du, 1, handle);
+		x86_call(vcObjectMarkChanged_entry, 0x0012263Du, 1, handle);
+		ignored = g_eax;
+		ignored_3 = g_edx;
 		return;
 	}
 	handle = eax;
@@ -477,7 +483,9 @@ void WaterSetRippleParticles(uint32_t handle, uint32_t object_handle, uint32_t *
 	handle = MEM32(esi + 0x120u);
 	vcParticleSystemStartEmitting(handle, &ignored_3, p_ebx, p_ebp);
 	handle = edi;
-	ignored = x86_call(vcObjectMarkChanged_entry, 0x00122627u, 1, handle);
+	x86_call(vcObjectMarkChanged_entry, 0x00122627u, 1, handle);
+	ignored = g_eax;
+	ignored_3 = g_edx;
 }
 
 /* Makes a ripple on a water: puts the point's height just over the water's highest wave and emits one
@@ -582,7 +590,9 @@ void ObjectSetSecondarySceneObject(uint32_t handle, uint32_t object_handle, uint
 	{
 		handle = edi;
 		MEM32(esi + 0x124u) = 0u;
-		ignored = x86_call(vcObjectMarkChanged_entry, 0x0012283Bu, 1, handle);
+		x86_call(vcObjectMarkChanged_entry, 0x0012283Bu, 1, handle);
+		ignored = g_eax;
+		ignored_3 = g_edx;
 		return;
 	}
 	handle = eax;
@@ -621,7 +631,9 @@ void ObjectSetSecondarySceneObject(uint32_t handle, uint32_t object_handle, uint
 	handle = MEM32(esi + 0x124u);
 	vcParticleSystemStartEmitting(handle, &ignored_3, p_ebx, p_ebp);
 	handle = edi;
-	ignored = x86_call(vcObjectMarkChanged_entry, 0x00122825u, 1, handle);
+	x86_call(vcObjectMarkChanged_entry, 0x00122825u, 1, handle);
+	ignored = g_eax;
+	ignored_3 = g_edx;
 }
 
 /* Makes a splash on a water: puts the point's height at the water's highest wave plus the particle's
@@ -893,7 +905,7 @@ uint32_t vcWater_Copy(uint32_t ebp, uint32_t handle, uint32_t source)
    test, a sphere trace). */
 uint32_t vcWater_Register(void)
 {
-	uint32_t capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0, functions = 0, ignored = 0, type = 0;
+	uint32_t capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0, functions = 0, type = 0;
 
 	g_esp = g_esp - 0x84u;
 	x86_rep_stos32(g_esp + 0x28u, 0u, 0x17u);
@@ -917,7 +929,6 @@ uint32_t vcWater_Register(void)
 	MEM32(g_esp + 0x50u) = 6u;
 	g_edx = edx;
 	x86_call(vcRegisterClass_entry, 0x00122C21u, 2, desc, capacity);
-	ignored = g_eax;
 	edx = g_edx;
 	x86_rep_stos32(g_esp, 0u, 0xAu);
 	MEM32(g_esp + 0x10u) = 0u;
@@ -927,9 +938,9 @@ uint32_t vcWater_Register(void)
 	MEM32(g_esp + 8u) = 0x122040u;
 	MEM32(g_esp + 0xCu) = 0x122290u;
 	MEM32(g_esp + 0x1Cu) = 0x122220u;
-	eax = x86_call(vcSceneObjectRegisterType_entry, 0x00122C5Eu, 2, type, functions);
+	x86_call(vcSceneObjectRegisterType_entry, 0x00122C5Eu, 2, type, functions);
 	g_esp = g_esp + 0x84u;
-	return eax;
+	return edx;
 }
 
 /* Hands back the number, from 1, of a vertex's slope shape (its four neighbours' heights) in
@@ -1489,7 +1500,7 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 	{
 		camera_2 = ebx;
 		material = edi + 0xBCu;
-		x86_call(RenderMaterialBind, 0x00142AAAu, 2, material, camera_2);
+		RenderMaterialBind(material, camera_2, &ignored_3, &ignored, &ebx, &ebp, &esi, &edi);
 	}
 	else
 	{
@@ -1499,10 +1510,10 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 		camera_2 = ebx;
 		material = edi + 0xBCu;
 		esi = eax;
-		x86_call(RenderMaterialBind, 0x0014286Cu, 2, material, camera_2);
+		RenderMaterialBind(material, camera_2, &ignored_3, &ignored, &ebx, &ebp, &esi, &edi);
 		stage = ebp;
 		texture = esi;
-		TextureStageBind(texture, stage, &ignored_3, &ignored_2);
+		TextureStageBind(ignored_2, texture, stage);
 		esi = 0x800u;
 		if (vcRenderTextureStageStates(14) != ebp)
 		{
@@ -1870,7 +1881,7 @@ void vcWater_Copy_entry(void)
 void vcWater_Register_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcWater_Register();
+	g_edx = vcWater_Register();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

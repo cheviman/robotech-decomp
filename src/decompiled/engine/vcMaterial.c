@@ -113,6 +113,369 @@ uint32_t vcMaterial_GetSize(uint32_t object, uint32_t with_children)
 	return eax;
 }
 
+/* The vcMaterial class load: reads its four colours (quads before version 4, triples since), its flags
+   (+0x34) and the settings each version adds, then loads its two textures (four from version 5) into its
+   texture slots (+0x50). What older files lack is worked out from what they hold. Hands back 1. */
+uint32_t vcMaterial_Load(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
+{
+	uint32_t zero = 0;
+	uint16_t eax_2 = 0;
+	uint32_t buffer = 0, count = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, file = 0, ignored = 0, ignored_2 = 0;
+	uint32_t t1 = 0, t2 = 0, t3 = 0;
+
+	g_esp = g_esp - 0x20u;
+	MEM32(g_esp + 4u) = arg0;
+	MEM32(g_esp + 8u) = arg1;
+	MEM32(g_esp + 0xCu) = arg2;
+	MEM32(g_esp + 0x10u) = arg3;
+	MEM32(g_esp + 0x14u) = arg4;
+	MEM32(g_esp + 0x18u) = arg5;
+	MEM32(g_esp + 0x1Cu) = arg6;
+	g_esp = g_esp - 0x10u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = ebx;
+	ebx_2 = MEM32(g_esp + 0x20u);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = ebp;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = edi;
+	edi_2 = MEM32(g_esp + 0x28u);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = 1u;
+	if (ebx_2 >= 4u)
+	{
+		esi_2 = MEM32(g_esp + 0x34u);
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edi_2;
+		file = MEM32(g_esp);
+		buffer = MEM32(g_esp + 4u);
+		count = MEM32(g_esp + 8u);
+		FileReadTriples(file, buffer, count, &ignored, &ignored_2);
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = 1u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2 + 0xCu;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edi_2;
+		file = MEM32(g_esp);
+		buffer = MEM32(g_esp + 4u);
+		count = MEM32(g_esp + 8u);
+		FileReadTriples(file, buffer, count, &ignored, &ignored_2);
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = 1u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2 + 0x18u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edi_2;
+		file = MEM32(g_esp);
+		buffer = MEM32(g_esp + 4u);
+		count = MEM32(g_esp + 8u);
+		FileReadTriples(file, buffer, count, &ignored, &ignored_2);
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = 1u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2 + 0x24u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edi_2;
+		file = MEM32(g_esp);
+		buffer = MEM32(g_esp + 4u);
+		count = MEM32(g_esp + 8u);
+		FileReadTriples(file, buffer, count, &ignored, &ignored_2);
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2 + 0x30u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edi_2;
+		x86_call(vcFileReadU32_entry, 0x00140238u, 0);
+		g_esp = g_esp + 0x38u;
+	}
+	else
+	{
+		eax = g_esp + 0x14u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = eax;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edi_2;
+		file = MEM32(g_esp);
+		buffer = MEM32(g_esp + 4u);
+		count = MEM32(g_esp + 8u);
+		FileReadQuads(file, buffer, count);
+		esi_2 = MEM32(g_esp + 0x3Cu);
+		ecx = MEM32(g_esp + 0x20u);
+		MEMF(esi_2) = (float)FLOAT_AT(g_esp + 0x1Cu);
+		edx = MEM32(g_esp + 0x24u);
+		eax = MEM32(g_esp + 0x28u);
+		MEM32(esi_2 + 4u) = ecx;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = 1u;
+		ecx = g_esp + 0x20u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = ecx;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edi_2;
+		MEM32(esi_2 + 8u) = edx;
+		MEM32(esi_2 + 0x30u) = eax;
+		file = MEM32(g_esp);
+		buffer = MEM32(g_esp + 4u);
+		count = MEM32(g_esp + 8u);
+		FileReadQuads(file, buffer, count);
+		eax = MEM32(g_esp + 0x2Cu);
+		ecx = MEM32(g_esp + 0x30u);
+		MEM32(esi_2 + 0xCu) = MEM32(g_esp + 0x28u);
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = 1u;
+		edx = g_esp + 0x2Cu;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edx;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edi_2;
+		MEM32(esi_2 + 0x10u) = eax;
+		MEM32(esi_2 + 0x14u) = ecx;
+		file = MEM32(g_esp);
+		buffer = MEM32(g_esp + 4u);
+		count = MEM32(g_esp + 8u);
+		FileReadQuads(file, buffer, count);
+		ecx = MEM32(g_esp + 0x38u);
+		edx = MEM32(g_esp + 0x3Cu);
+		MEM32(esi_2 + 0x18u) = MEM32(g_esp + 0x34u);
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = 1u;
+		eax = g_esp + 0x38u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = eax;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edi_2;
+		MEM32(esi_2 + 0x1Cu) = ecx;
+		MEM32(esi_2 + 0x20u) = edx;
+		file = MEM32(g_esp);
+		buffer = MEM32(g_esp + 4u);
+		count = MEM32(g_esp + 8u);
+		FileReadQuads(file, buffer, count);
+		edx = MEM32(g_esp + 0x44u);
+		eax = MEM32(g_esp + 0x48u);
+		MEM32(esi_2 + 0x24u) = MEM32(g_esp + 0x40u);
+		MEM32(esi_2 + 0x28u) = edx;
+		MEM32(esi_2 + 0x2Cu) = eax;
+		g_esp = g_esp + 0x30u;
+	}
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2 + 0x34u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = edi_2;
+	x86_call(vcFileReadU32_entry, 0x00140245u, 0);
+	g_esp = g_esp + 8u;
+	if (ebx_2 > 7u)
+	{
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2 + 0x38u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edi_2;
+		x86_call(vcFileReadU32_entry, 0x00140257u, 0);
+		g_esp = g_esp + 8u;
+	}
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2 + 0x40u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = edi_2;
+	x86_call(vcFileReadU32_entry, 0x00140264u, 0);
+	g_esp = g_esp + 8u;
+	if (ebx_2 >= 3u)
+	{
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2 + 0x44u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edi_2;
+		x86_call(vcFileReadU32_entry, 0x00140276u, 0);
+		g_esp = g_esp + 8u;
+	}
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2 + 0x48u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = edi_2;
+	x86_call(vcFileReadU32_entry, 0x00140283u, 0);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2 + 0x4Cu;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = edi_2;
+	x86_call(vcFileReadU32_entry, 0x0014028Du, 0);
+	g_esp = g_esp + 0x10u;
+	if (ebx_2 < 4u)
+	{
+		edx = g_esp + 0x30u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edx;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edi_2;
+		x86_call(vcFileReadU32_entry, 0x001402A0u, 0);
+		g_esp = g_esp + 8u;
+	}
+	if (ebx_2 < 7u)
+	{
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2 + 0x70u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edi_2;
+		x86_call(vcFileReadU32_entry, 0x001402B2u, 0);
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2 + 0x74u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edi_2;
+		x86_call(vcFileReadU32_entry, 0x001402BCu, 0);
+		g_esp = g_esp + 0x10u;
+	}
+	t1 = ebx_2;
+	ebx_2 = esi_2 + 0x50u;
+	if (t1 >= 5u)
+	{
+		ebp_2 = 4u;
+		do
+		{
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = edi_2;
+			eax = x86_call(vcObjectLoad_entry, 0x001402EEu, 0);
+			MEM32(ebx_2) = eax;
+			ebx_2 += 4u;
+			t2 = ebp_2;
+			ebp_2 = t2 - 1u;
+			g_esp = g_esp + 4u;
+		} while (t2 != 1u);
+	}
+	else
+	{
+		ebp_2 = 2u;
+		do
+		{
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = edi_2;
+			eax = x86_call(vcObjectLoad_entry, 0x001402D6u, 0);
+			MEM32(ebx_2) = eax;
+			ebx_2 += 4u;
+			t3 = ebp_2;
+			ebp_2 = t3 - 1u;
+			g_esp = g_esp + 4u;
+		} while (t3 != 1u);
+	}
+	ebx_2 = MEM32(g_esp + 0x2Cu);
+	ebp_2 = 1u;
+	if (ebx_2 > 1u)
+	{
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2 + 0x3Cu;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edi_2;
+		x86_call(vcFileReadU32_entry, 0x00140310u, 0);
+		g_esp = g_esp + 8u;
+	}
+	if (ebx_2 > 5u)
+	{
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = 4u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2 + 0x60u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edi_2;
+		x86_call(vcFileReadU32s_entry, 0x00140324u, 0);
+		g_esp = g_esp + 0xCu;
+	}
+	if (ebx_2 > 6u)
+	{
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = 4u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2 + 0x70u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edi_2;
+		file = MEM32(g_esp);
+		buffer = MEM32(g_esp + 4u);
+		count = MEM32(g_esp + 8u);
+		FileReadTriples(file, buffer, count, &ignored, &ignored_2);
+		g_esp = g_esp + 0xCu;
+	}
+	if (ebx_2 > 8u)
+	{
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = 4u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2 + 0xA0u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edi_2;
+		x86_call(vcFileReadU32s_entry, 0x0014034Fu, 0);
+		g_esp = g_esp + 0xCu;
+	}
+	if (ebx_2 < 6u)
+	{
+		zero = MEM32(esi_2 + 0x50u) == 0u;
+		MEM32(esi_2 + 0x60u) = (zero == 0u) * 2u + 1u;
+		eax_2 = (uint16_t)MEM32(esi_2 + 0x34u);
+		if (((eax_2 >> 8) & 2u) == 0u)
+		{
+			if (((eax_2 >> 8) & 4u) != 0u)
+				MEM32(esi_2 + 0x64u) = 0x80000005u;
+		}
+		else
+			MEM32(esi_2 + 0x64u) = 0x80000004u;
+	}
+	if (ebx_2 < 9u)
+	{
+		eax = MEM32(esi_2 + 8u);
+		ecx = MEM32(esi_2);
+		MEM32(esi_2 + 0x10u) = MEM32(esi_2 + 4u);
+		MEM32(esi_2 + 0x14u) = eax;
+		MEM32(esi_2 + 0xCu) = ecx;
+		edx = 0u;
+		eax = esi_2 + 0xA0u;
+		do
+		{
+			ecx = MEM32(eax - 0x40u);
+			if ((ecx & 0x8000000u) != 0u)
+				MEM32(eax) = edx;
+			if ((int32_t)ecx < 0)
+				MEM32(eax) = 0x10000u;
+			if ((ecx & 0x4000000u) != 0u)
+				MEM32(eax) = 0u;
+			eax += 4u;
+			edx++;
+		} while ((int32_t)edx < 4);
+	}
+	MEM16(esi_2 + 0xA0u) = 0u;
+	MEM16(esi_2 + 0xA4u) = ebp_2;
+	MEM16(esi_2 + 0xA8u) = 2u;
+	MEM16(esi_2 + 0xACu) = 3u;
+	if ((MEM8(esi_2 + 0x34u) & 1u) == 0u)
+	{
+		eax = ebp_2;
+		g_esp = g_esp + 4u;
+		g_esp = g_esp + 4u;
+		g_esp = g_esp + 4u;
+		g_esp = g_esp + 4u;
+		g_esp = g_esp + 0x10u;
+		g_esp = g_esp + 0x20u;
+		return eax;
+	}
+	eax = ebp_2;
+	if (!(FLOAT_AT(esi_2 + 0x30u) < 1.0))
+	{
+		g_esp = g_esp + 4u;
+		g_esp = g_esp + 4u;
+		g_esp = g_esp + 4u;
+		g_esp = g_esp + 4u;
+		g_esp = g_esp + 0x10u;
+		g_esp = g_esp + 0x20u;
+		return eax;
+	}
+	MEM32(esi_2 + 0x3Cu) = ebp_2;
+	g_esp = g_esp + 4u;
+	g_esp = g_esp + 4u;
+	g_esp = g_esp + 4u;
+	g_esp = g_esp + 4u;
+	g_esp = g_esp + 0x10u;
+	g_esp = g_esp + 0x20u;
+	return eax;
+}
+
 /* The vcMaterial class reload: skips the settings its file holds (their size depends on the version)
    and, from version 5 on, reloads its four textures. Hands back 1. */
 uint32_t vcMaterial_Reload(uint32_t file, uint32_t version, uint32_t object)
@@ -385,6 +748,17 @@ void vcMaterial_GetSize_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	g_eax = vcMaterial_GetSize(ARG32(1), ARG32(2));
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
+	g_esi = esi_kept;
+	g_edi = edi_kept;
+	g_esp += 4u;
+}
+
+void vcMaterial_Load_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	g_eax = vcMaterial_Load(g_ebx, g_ebp, g_esi, g_edi, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5), ARG32(6));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

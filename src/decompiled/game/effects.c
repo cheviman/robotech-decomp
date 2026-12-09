@@ -1235,9 +1235,7 @@ uint32_t ThrownObjectEffect_Shutdown(void)
 
 	type = 6u;
 	family = 4u;
-	x86_call(GameObjectTypeRelease, 0x000F6FA9u, 2, family, type);
-	eax = g_eax;
-	ignored = g_edx;
+	GameObjectTypeRelease(family, type, &eax, &ignored);
 	return eax;
 }
 
@@ -9612,14 +9610,10 @@ uint32_t CrateExplosionBlastEffect_Shutdown(void)
 	vcObjectListRelease(list);
 	type = 6u;
 	family = 4u;
-	x86_call(GameObjectTypeRelease, 0x000FDB5Du, 2, family, type);
-	ignored = g_eax;
-	ignored_2 = g_edx;
+	GameObjectTypeRelease(family, type, &ignored, &ignored_2);
 	type = 0x3Fu;
 	family = 4u;
-	x86_call(GameObjectTypeRelease, 0x000FDB66u, 2, family, type);
-	eax = g_eax;
-	ignored_2 = g_edx;
+	GameObjectTypeRelease(family, type, &eax, &ignored_2);
 	return eax;
 }
 
@@ -9689,14 +9683,10 @@ uint32_t CyclopsExplosionBlastEffect_Shutdown(void)
 	vcObjectListRelease(list);
 	type = 6u;
 	family = 4u;
-	x86_call(GameObjectTypeRelease, 0x000FDC5Du, 2, family, type);
-	ignored = g_eax;
-	ignored_2 = g_edx;
+	GameObjectTypeRelease(family, type, &ignored, &ignored_2);
 	type = 0x3Eu;
 	family = 4u;
-	x86_call(GameObjectTypeRelease, 0x000FDC66u, 2, family, type);
-	eax = g_eax;
-	ignored_2 = g_edx;
+	GameObjectTypeRelease(family, type, &eax, &ignored_2);
 	return eax;
 }
 
@@ -9766,14 +9756,10 @@ uint32_t Explosion01LargeBlastEffect_Shutdown(void)
 	vcObjectListRelease(list);
 	type = 6u;
 	family = 4u;
-	x86_call(GameObjectTypeRelease, 0x000FDD5Du, 2, family, type);
-	ignored = g_eax;
-	ignored_2 = g_edx;
+	GameObjectTypeRelease(family, type, &ignored, &ignored_2);
 	type = 0x3Du;
 	family = 4u;
-	x86_call(GameObjectTypeRelease, 0x000FDD66u, 2, family, type);
-	eax = g_eax;
-	ignored_2 = g_edx;
+	GameObjectTypeRelease(family, type, &eax, &ignored_2);
 	return eax;
 }
 
@@ -9843,14 +9829,10 @@ uint32_t Explosion01MedBlastEffect_Shutdown(void)
 	vcObjectListRelease(list);
 	type = 6u;
 	family = 4u;
-	x86_call(GameObjectTypeRelease, 0x000FDE5Du, 2, family, type);
-	ignored = g_eax;
-	ignored_2 = g_edx;
+	GameObjectTypeRelease(family, type, &ignored, &ignored_2);
 	type = 0x3Cu;
 	family = 4u;
-	x86_call(GameObjectTypeRelease, 0x000FDE66u, 2, family, type);
-	eax = g_eax;
-	ignored_2 = g_edx;
+	GameObjectTypeRelease(family, type, &eax, &ignored_2);
 	return eax;
 }
 
@@ -9920,14 +9902,10 @@ uint32_t Explosion01BlastEffect_Shutdown(void)
 	vcObjectListRelease(list);
 	type = 6u;
 	family = 4u;
-	x86_call(GameObjectTypeRelease, 0x000FDF5Du, 2, family, type);
-	ignored = g_eax;
-	ignored_2 = g_edx;
+	GameObjectTypeRelease(family, type, &ignored, &ignored_2);
 	type = 0x3Bu;
 	family = 4u;
-	x86_call(GameObjectTypeRelease, 0x000FDF66u, 2, family, type);
-	eax = g_eax;
-	ignored_2 = g_edx;
+	GameObjectTypeRelease(family, type, &eax, &ignored_2);
 	return eax;
 }
 

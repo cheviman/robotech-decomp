@@ -49,10 +49,7 @@ uint32_t vcLight_Destroy(uint32_t edx, uint32_t object)
 	esi = object;
 	entry = vcLight_quadtree_entry(esi);
 	tree = vcLightQuadtree;
-	g_edx = edx;
-	x86_call(vcQuadtreeRemove, 0x00128035u, 2, tree, entry);
-	ignored = g_eax;
-	edx = g_edx;
+	vcQuadtreeRemove(tree, entry, &ignored, &edx);
 	ptr = esi;
 	g_edx = edx;
 	x86_call(crt_free, 0x0012803Bu, 1, ptr);
@@ -74,12 +71,10 @@ uint32_t vcLight_GetSize(void)
 /* Destroys the world quadtree at 0x240C0C with vcQuadtreeDestroy and clears the global. */
 uint32_t LightQuadtreeDestroy(uint32_t edx)
 {
-	uint32_t tree = 0;
+	uint32_t ignored = 0, tree = 0;
 
 	tree = vcLightQuadtree;
-	g_edx = edx;
-	x86_call(vcQuadtreeDestroy, 0x0012805Bu, 1, tree);
-	edx = g_edx;
+	vcQuadtreeDestroy(tree, &ignored, &edx);
 	vcLightQuadtree = 0u;
 	return edx;
 }
@@ -111,7 +106,7 @@ uint32_t vcLight_Copy(uint32_t handle, uint32_t source)
 
 /* Sets the object's position from the given vector and its radius at offset 0x18 to 500000.0, inserts it
    into the quadtree with vcQuadtreeInsert when it has no node, and calls SceneBoundsTreeGiveLight. */
-uint32_t QuadtreeObjectInsert(uint32_t handle, uint32_t position)
+uint32_t QuadtreeObjectInsert(uint32_t ebx, uint32_t ebp, uint32_t handle, uint32_t position)
 {
 	uint32_t centre = 0, eax = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, object = 0, radius = 0, tree = 0;
 
@@ -156,13 +151,11 @@ uint32_t QuadtreeObjectInsert(uint32_t handle, uint32_t position)
 		radius = 0x48F42400u;
 		centre = g_esp;
 		tree = vcLightQuadtree;
-		x86_call(vcQuadtreeInsert, 0x0012860Fu, 4, tree, centre, radius, object);
-		eax = g_eax;
-		ignored = g_edx;
+		vcQuadtreeInsert(tree, centre, radius, object, &eax, &ignored);
 		MEM32(esi + 0x3Cu) = eax;
 	}
 	handle = edi;
-	eax = SceneBoundsTreeGiveLight(handle);
+	SceneBoundsTreeGiveLight(handle, &eax, &ebx, &ebp, &esi, &edi);
 	g_esp = g_esp + 0xCu;
 	return eax;
 }
@@ -170,7 +163,7 @@ uint32_t QuadtreeObjectInsert(uint32_t handle, uint32_t position)
 /* Moves the object in the quadtree with vcQuadtreeMove, or inserts it with vcQuadtreeInsert when it has
    no node, using the given position and radius, storing them on the object and calling
    SceneBoundsTreeGiveLight. */
-uint32_t QuadtreeObjectMove(uint32_t handle, uint32_t position, uint32_t radius)
+uint32_t QuadtreeObjectMove(uint32_t ebp, uint32_t handle, uint32_t position, uint32_t radius)
 {
 	uint32_t centre = 0, centre_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, entry = 0, esi = 0, ignored = 0, ignored_2 = 0, object = 0, radius_2 = 0, tree = 0;
 	uint32_t stack_1FFFF8 = 0;
@@ -204,35 +197,33 @@ uint32_t QuadtreeObjectMove(uint32_t handle, uint32_t position, uint32_t radius)
 		if ((MEM8(esi + 0x2Cu) & 1u) == 0u)
 		{
 			handle = ebx;
-			SceneBoundsTreeGiveLight(handle);
+			SceneBoundsTreeGiveLight(handle, &ignored_2, &ebx, &ebp, &esi, &edi);
 		}
 		radius_2 = stack_1FFFF8;
 		centre = edi;
 		entry = MEM32(esi + 0x3Cu);
 		tree = vcLightQuadtree;
-		ignored_2 = x86_call(vcQuadtreeMove, 0x00128715u, 4, tree, entry, centre, radius_2);
+		vcQuadtreeMove(tree, entry, centre, radius_2, &ignored_2, &ignored);
 		MEM32(esi + 0xCu) = MEM32(edi);
 		MEM32(esi + 0x10u) = MEM32(edi + 4u);
 		handle = ebx;
 		MEM32(esi + 0x14u) = MEM32(edi + 8u);
 		MEM32(esi + 0x18u) = stack_1FFFF8;
-		eax = SceneBoundsTreeGiveLight(handle);
+		SceneBoundsTreeGiveLight(handle, &eax, &ebx, &ebp, &esi, &edi);
 		return eax;
 	}
 	object = ebx;
 	radius = stack_1FFFF8;
 	centre_2 = edi;
 	tree = vcLightQuadtree;
-	x86_call(vcQuadtreeInsert, 0x001286C8u, 4, tree, centre_2, radius, object);
-	eax = g_eax;
-	ignored = g_edx;
+	vcQuadtreeInsert(tree, centre_2, radius, object, &eax, &ignored);
 	MEM32(esi + 0x3Cu) = eax;
 	MEM32(esi + 0xCu) = MEM32(edi);
 	MEM32(esi + 0x10u) = MEM32(edi + 4u);
 	handle = ebx;
 	MEM32(esi + 0x14u) = MEM32(edi + 8u);
 	MEM32(esi + 0x18u) = stack_1FFFF8;
-	eax = SceneBoundsTreeGiveLight(handle);
+	SceneBoundsTreeGiveLight(handle, &eax, &ebx, &ebp, &esi, &edi);
 	return eax;
 }
 
@@ -285,9 +276,7 @@ void QuadtreeObjectSetEnabled(uint32_t handle, uint32_t enabled)
 		{
 			entry = eax;
 			tree = vcLightQuadtree;
-			x86_call(vcQuadtreeRemove, 0x00128838u, 2, tree, entry);
-			ignored_2 = g_eax;
-			ignored = g_edx;
+			vcQuadtreeRemove(tree, entry, &ignored_2, &ignored);
 			MEM32(esi + 0x3Cu) = 0u;
 		}
 		MEM32(esi + 0x28u) = edi;
@@ -303,7 +292,7 @@ void QuadtreeObjectSetEnabled(uint32_t handle, uint32_t enabled)
 		centre = ecx;
 		entry = 0u;
 		tree = edx;
-		ignored_2 = x86_call(vcQuadtreeMove, 0x00128819u, 4, tree, entry, centre, radius);
+		vcQuadtreeMove(tree, entry, centre, radius, &ignored_2, &ignored);
 		MEM32(esi + 0x28u) = edi;
 		g_esp = g_esp + 0xCu;
 		return;
@@ -312,9 +301,7 @@ void QuadtreeObjectSetEnabled(uint32_t handle, uint32_t enabled)
 	radius_2 = stack;
 	centre_2 = ecx;
 	tree = edx;
-	x86_call(vcQuadtreeInsert, 0x001287FCu, 4, tree, centre_2, radius_2, object);
-	eax = g_eax;
-	ignored = g_edx;
+	vcQuadtreeInsert(tree, centre_2, radius_2, object, &eax, &ignored);
 	MEM32(esi + 0x28u) = edi;
 	MEM32(esi + 0x3Cu) = eax;
 	g_esp = g_esp + 0xCu;
@@ -322,9 +309,9 @@ void QuadtreeObjectSetEnabled(uint32_t handle, uint32_t enabled)
 
 /* Resolves the object handle arg0 through vcClassByType's object cache and, if the object's flag byte
    allows, inserts it with vcQuadtreeInsert and then with SceneBoundsTreeGiveLight. */
-void SceneObjectInsertIntoTrees(uint32_t handle)
+void SceneObjectInsertIntoTrees(uint32_t handle, uint32_t *p_ebx, uint32_t *p_ebp)
 {
-	uint32_t centre = 0, eax = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, object = 0, radius = 0, tree = 0;
+	uint32_t centre = 0, eax = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, object = 0, radius = 0, tree = 0;
 
 	edi = handle;
 	if (edi != vcObjectCacheHandle)
@@ -342,20 +329,20 @@ void SceneObjectInsertIntoTrees(uint32_t handle)
 	else
 		esi = vcObjectCacheData;
 	if (MEM32(esi + 0x28u) == 0u || (MEM8(esi + 0x2Cu) & 1u) != 0u)
+	{
 		return;
+	}
 	if (MEM32(esi + 0x3Cu) == 0u)
 	{
 		object = edi;
 		radius = MEM32(esi + 0x18u);
 		centre = esi + 0xCu;
 		tree = vcLightQuadtree;
-		x86_call(vcQuadtreeInsert, 0x001288C8u, 4, tree, centre, radius, object);
-		eax = g_eax;
-		ignored = g_edx;
+		vcQuadtreeInsert(tree, centre, radius, object, &eax, &ignored);
 		MEM32(esi + 0x3Cu) = eax;
 	}
 	handle = edi;
-	SceneBoundsTreeGiveLight(handle);
+	SceneBoundsTreeGiveLight(handle, &ignored_2, p_ebx, p_ebp, &esi, &edi);
 }
 
 /* Adds object edi to one of two lists on esi (chosen by the flags at object+0x2C), returning early if it
@@ -1003,19 +990,22 @@ uint32_t ObjectArrayFilterValidObjects(uint32_t count, uint32_t handles, uint32_
 /* The load callback of vcLight: reads its record by the version (two triples, its words and its flags at
    +0x24), then, by its flag 8, puts it in the lights' quadtree or moves its entry there
    (QuadtreeObjectInsert, QuadtreeObjectMove). Hands back 1. */
-uint32_t vcLight_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t object)
+uint32_t vcLight_Load(uint32_t ebx, uint32_t ebp, uint32_t handle, uint32_t file, uint32_t version, uint32_t object)
 {
-	uint32_t buffer = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, file_2 = 0, ignored = 0, ignored_2 = 0, position = 0, radius = 0, to = 0;
-	uint32_t stack = 0, stack_1FFFF4 = 0, stack_1FFFF8 = 0, saved_handle = 0;
+	uint32_t buffer = 0, count = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi = 0, edx = 0, esi = 0, file_2 = 0, ignored = 0, ignored_2 = 0, position = 0, radius = 0, to = 0;
+	uint32_t saved_ebx = 0, saved_ebp = 0, stack = 0, stack_1FFFF4 = 0, stack_1FFFF8 = 0, saved_handle = 0;
+	uint8_t t1 = 0;
 
 	g_esp = g_esp - 0x14u;
 	saved_handle = handle;
 	stack_1FFFF8 = version;
 	stack_1FFFF4 = object;
-	ebp = stack_1FFFF8;
+	saved_ebx = ebx;
+	saved_ebp = ebp;
+	ebp_2 = stack_1FFFF8;
 	edi = file;
 	stack = 1u;
-	if (ebp >= 2u)
+	if (ebp_2 >= 2u)
 	{
 		esi = stack_1FFFF4;
 		buffer = esi;
@@ -1048,7 +1038,7 @@ uint32_t vcLight_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t
 	stack_1FFFF4 = eax;
 	x86_call(vcFileReadU32_entry, 0x00129197u, 2, file_2, to);
 	ignored_2 = g_edx;
-	if (ebp < 3u)
+	if (ebp_2 < 3u)
 	{
 		to = g_esp;
 		file_2 = edi;
@@ -1063,8 +1053,8 @@ uint32_t vcLight_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t
 	file_2 = edi;
 	x86_call(vcFileReadU32_entry, 0x001291C1u, 2, file_2, to);
 	ignored_2 = g_edx;
-	ebx = esi + 0x24u;
-	to = ebx;
+	ebx_2 = esi + 0x24u;
+	to = ebx_2;
 	file_2 = edi;
 	x86_call(vcFileReadU32_entry, 0x001291CBu, 2, file_2, to);
 	ignored_2 = g_edx;
@@ -1076,29 +1066,32 @@ uint32_t vcLight_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t
 	file_2 = edi;
 	x86_call(vcFileReadU32_entry, 0x001291DFu, 2, file_2, to);
 	ignored_2 = g_edx;
-	if (ebp < 2u)
+	if (ebp_2 < 2u)
 	{
 		to = g_esp;
 		file_2 = edi;
 		x86_call(vcFileReadU32_entry, 0x001291F2u, 2, file_2, to);
 		ignored_2 = g_edx;
 	}
-	ebx = MEM32(ebx);
-	if (ebx == 8u)
+	ebx_2 = MEM32(ebx_2);
+	if (ebx_2 == 8u)
 		MEM32(stack_1FFFF4) = 0x48F42400u;
-	if ((ebx & 8u) == 0u)
+	ebp_2 = saved_ebp;
+	t1 = ebx_2 & 8u;
+	ebx_2 = saved_ebx;
+	if (t1 == 0u)
 	{
 		radius = 0xBF800000u;
 		position = stack_1FFFF8;
 		handle = saved_handle;
-		QuadtreeObjectMove(handle, position, radius);
+		QuadtreeObjectMove(ebp_2, handle, position, radius);
 		eax = 1u;
 		g_esp = g_esp + 0x14u;
 		return eax;
 	}
 	position = 0u;
 	handle = saved_handle;
-	QuadtreeObjectInsert(handle, position);
+	QuadtreeObjectInsert(ebx_2, ebp_2, handle, position);
 	eax = 1u;
 	g_esp = g_esp + 0x14u;
 	return eax;
@@ -1106,9 +1099,9 @@ uint32_t vcLight_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t
 
 /* Registers the vcLight class (class 3, version 3) with its callbacks and makes the quadtree the lights
    go in (0x240C0C, over a square of 500000). */
-uint32_t vcLight_Register(void)
+void vcLight_Register(void)
 {
-	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0, ignored = 0;
+	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0;
 
 	edx = MEM32(VcLightText_VA + 0x4u);
 	g_esp = g_esp - 0x6Cu;
@@ -1129,22 +1122,18 @@ uint32_t vcLight_Register(void)
 	MEM32(g_esp + 0x18u) = edx;
 	g_edx = edx;
 	x86_call(vcRegisterClass_entry, 0x001292C2u, 2, desc, capacity);
-	ignored = g_eax;
 	edx = g_edx;
 	arg2 = 0x10u;
-	arg1 = g_esp;
+	ecx = g_esp;
+	arg1 = ecx;
 	arg0 = 5u;
 	MEM32(g_esp) = 0u;
 	MEM32(g_esp + 4u) = 0u;
 	MEM32(g_esp + 8u) = 0u;
 	MEM32(g_esp + 0xCu) = 0x48F42400u;
-	g_edx = edx;
-	x86_call(vcQuadtreeCreate, 0x001292F0u, 3, arg0, arg1, arg2);
-	eax = g_eax;
-	edx = g_edx;
+	vcQuadtreeCreate(ecx, arg0, arg1, arg2, &eax, &edx);
 	vcLightQuadtree = eax;
 	g_esp = g_esp + 0x6Cu;
-	return eax;
 }
 
 /* Accumulates the RGB contribution of every entry in the [ecx,edx) list whose flags at +0x24 mark it as
@@ -1406,7 +1395,7 @@ void LightSetFromObject(uint32_t edx, uint32_t light_index)
    slot with LightSetFromObject (resolving its handle through vcClassByType and the object cache), and
    enables the slots the lists use and disables the others with D3DDevice_LightEnable. Sets render state
    102 to 1 when any light is on and to 0 when none is or the count is 0. */
-uint32_t LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t count)
+void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t count)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, enable = 0, esi = 0, light_index = 0;
 	uint32_t stack = 0, saved_count = 0;
@@ -1436,7 +1425,7 @@ uint32_t LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint3
 			D3D__RenderState(102) = eax;
 		}
 		g_esp = g_esp + 0x20u;
-		return eax;
+		return;
 	}
 	ebx = lights;
 	if (ebx != esi)
@@ -1675,7 +1664,7 @@ uint32_t LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint3
 			D3D__RenderState(102) = eax;
 		}
 		g_esp = g_esp + 0x20u;
-		return eax;
+		return;
 	}
 	eax = 1u;
 	if (vcRenderStates(102) != eax)
@@ -1686,7 +1675,6 @@ uint32_t LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint3
 		D3D__RenderState(102) = eax;
 	}
 	g_esp = g_esp + 0x20u;
-	return eax;
 }
 
 void vcLight_Create_entry(void)
@@ -1737,7 +1725,7 @@ void vcLight_Copy_entry(void)
 void QuadtreeObjectInsert_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = QuadtreeObjectInsert(ARG32(0), ARG32(1));
+	g_eax = QuadtreeObjectInsert(g_ebx, g_ebp, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -1748,7 +1736,7 @@ void QuadtreeObjectInsert_entry(void)
 void QuadtreeObjectMove_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = QuadtreeObjectMove(ARG32(0), ARG32(1), ARG32(2));
+	g_eax = QuadtreeObjectMove(g_ebp, ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -1758,23 +1746,20 @@ void QuadtreeObjectMove_entry(void)
 
 void QuadtreeObjectSetEnabled_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	QuadtreeObjectSetEnabled(ARG32(0), ARG32(1));
-	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
-	g_esi = esi_kept;
-	g_edi = edi_kept;
 	g_esp += 4u;
 }
 
 void SceneObjectInsertIntoTrees_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	SceneObjectInsertIntoTrees(ARG32(0));
-	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
+	uint32_t esi_kept = g_esi, edi_kept = g_edi;
+	uint32_t ebx_out = g_ebx;
+	uint32_t ebp_out = g_ebp;
+	SceneObjectInsertIntoTrees(ARG32(0), &ebx_out, &ebp_out);
 	g_esi = esi_kept;
 	g_edi = edi_kept;
+	g_ebx = ebx_out;
+	g_ebp = ebp_out;
 	g_esp += 4u;
 }
 
@@ -1837,7 +1822,7 @@ void ObjectArrayFilterValidObjects_entry(void)
 void vcLight_Load_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcLight_Load(ARG32(0), ARG32(1), ARG32(2), ARG32(3));
+	g_eax = vcLight_Load(g_ebx, g_ebp, ARG32(0), ARG32(1), ARG32(2), ARG32(3));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -1848,7 +1833,7 @@ void vcLight_Load_entry(void)
 void vcLight_Register_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcLight_Register();
+	vcLight_Register();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -1903,7 +1888,7 @@ void LightSetFromObject_entry(void)
 void LightEnableFromObjectLists_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = LightEnableFromObjectLists(ARG32(0), ARG32(1), ARG32(2));
+	LightEnableFromObjectLists(ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

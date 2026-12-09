@@ -59,6 +59,49 @@ void vcScreenSetVideoMode(uint32_t video_mode)
 		vcVideoMode = eax;
 }
 
+/* Sets the gamma ramp, red, green and blue alike: entry i is 255 x (i / 255) to the power 1 /
+   vcScreenGamma, at most 255. */
+uint32_t vcScreenSetGamma(uint32_t esi)
+{
+	uint8_t eax_2 = 0;
+	uint32_t eax = 0, ecx = 0, esi_2 = 0;
+	double f0 = 0;
+
+	g_esp = g_esp - 0x308u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi;
+	f0 = x87_round(1.0 / (double)vcScreenGamma);
+	eax = g_esp + 0xCu;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = eax;
+	MEMF(g_esp + 0xCu) = (float)f0;
+	x86_call(D3DDevice_GetGammaRamp, 0x00115D71u, 0);
+	esi_2 = 0u;
+	g_esp = g_esp + 4u;
+	MEM32(g_esp + 4u) = 0u;
+	do
+	{
+		eax_2 = (uint8_t)x87_ftol(x87_round(x87_CIpow(0x115D93u, x87_round((double)(int32_t)MEM32(g_esp + 4u) * 0.003921569f), FLOAT_AT(g_esp + 8u)) * 255.0));
+		if ((uint8_t)eax_2 > 0xFFu)
+			eax_2 = 0xFFu;
+		MEM8(g_esp + esi_2 + 0x20Cu) = eax_2;
+		MEM8(g_esp + esi_2 + 0x10Cu) = eax_2;
+		MEM8(g_esp + esi_2 + 0xCu) = eax_2;
+		esi_2++;
+		MEM32(g_esp + 4u) = esi_2;
+	} while ((int32_t)esi_2 < 0x100);
+	ecx = g_esp + 0xCu;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = ecx;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = 2u;
+	eax = x86_call(D3DDevice_SetGammaRamp, 0x00115DCFu, 0);
+	g_esp = g_esp + 8u;
+	g_esp = g_esp + 4u;
+	g_esp = g_esp + 0x308u;
+	return eax;
+}
+
 void ScreenClearViewport_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
@@ -84,5 +127,16 @@ void ScreenShow_entry(void)
 void vcScreenSetVideoMode_entry(void)
 {
 	vcScreenSetVideoMode(ARG32(0));
+	g_esp += 4u;
+}
+
+void vcScreenSetGamma_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	g_eax = vcScreenSetGamma(g_esi);
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
+	g_esi = esi_kept;
+	g_edi = edi_kept;
 	g_esp += 4u;
 }

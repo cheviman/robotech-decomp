@@ -563,13 +563,17 @@ uint32_t vcObjectSetObjectCount(uint32_t handle, uint32_t count)
 			ecx = saved_handle;
 			handle = ecx;
 			MEM32(esi + 0x2651Cu) = ebp;
-			eax = x86_call(vcObjectMarkChanged_entry, 0x00125703u, 1, handle);
+			x86_call(vcObjectMarkChanged_entry, 0x00125703u, 1, handle);
+			eax = g_eax;
+			ignored_3 = g_edx;
 			return eax;
 		}
 	}
 	handle = ecx;
 	MEM32(esi + 0x2651Cu) = ebp;
-	eax = x86_call(vcObjectMarkChanged_entry, 0x00125703u, 1, handle);
+	x86_call(vcObjectMarkChanged_entry, 0x00125703u, 1, handle);
+	eax = g_eax;
+	ignored_3 = g_edx;
 	return eax;
 }
 
@@ -905,7 +909,7 @@ void vcObjectDraw(uint32_t handle, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p
 	uint32_t edi = *p_edi;
 	bool L_1412E2 = false;
 	uint8_t flags = 0;
-	uint32_t eax = 0, ebp_2 = 0, ebx = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, ignored = 0, ignored_2 = 0, index = 0, index_2 = 0, left = 0, matrix = 0, out = 0, result = 0, right = 0, rotation = 0, slot = 0, stage = 0, texture = 0, time_ms = 0, translation = 0;
+	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, arg3 = 0, count = 0, eax = 0, ebp_2 = 0, ebx = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, index = 0, index_2 = 0, left = 0, matrix = 0, normals = 0, out = 0, positions = 0, result = 0, right = 0, rotation = 0, slot = 0, stage = 0, texture = 0, time_ms = 0, translation = 0, uvs = 0;
 	uint8_t t1 = 0;
 
 	g_esp = g_esp - 8u;
@@ -990,7 +994,7 @@ void vcObjectDraw(uint32_t handle, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p
 	MEM32(g_esp) = esi_2;
 	texture = MEM32(g_esp);
 	stage = MEM32(g_esp + 4u);
-	TextureStageBind(texture, stage, &ignored, &ignored_2);
+	TextureStageBind(edx, texture, stage);
 	eax = MEM32(ebp_2 + 0xC8u);
 	g_esp = g_esp + 8u;
 	MEM32(g_esp + 0x28u) = esi_2;
@@ -1123,7 +1127,7 @@ void vcObjectDraw(uint32_t handle, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p
 									MEM32(g_esp) = eax;
 									texture = MEM32(g_esp);
 									stage = MEM32(g_esp + 4u);
-									TextureStageBind(texture, stage, &ignored, &ignored_2);
+									TextureStageBind(edx, texture, stage);
 									eax = 4u;
 									g_esp = g_esp + 8u;
 									if (vcRenderTextureStageStates(16) != 4u)
@@ -1165,7 +1169,11 @@ void vcObjectDraw(uint32_t handle, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p
 									MEM32(g_esp) = ecx;
 									g_esp = g_esp - 4u;
 									MEM32(g_esp) = MEM32(esi_2 + 0xCu);
-									eax = x86_call(VertexBufferFillPositionNormalUv, 0x00141456u, 0);
+									count = MEM32(g_esp);
+									positions = MEM32(g_esp + 4u);
+									normals = MEM32(g_esp + 8u);
+									uvs = MEM32(g_esp + 0xCu);
+									VertexBufferFillPositionNormalUv(count, positions, normals, uvs, &eax, &ebx, &ebp_2, &esi_2, &edi_2);
 									edi_2 = MEM32(g_esp + 0x24u);
 									g_esp = g_esp + 0x10u;
 								}
@@ -1182,7 +1190,11 @@ void vcObjectDraw(uint32_t handle, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p
 									MEM32(g_esp) = ecx;
 									g_esp = g_esp - 4u;
 									MEM32(g_esp) = eax;
-									eax = x86_call(VertexBufferFillPositionColorUv, 0x00141434u, 0);
+									arg0 = MEM32(g_esp);
+									arg1 = MEM32(g_esp + 4u);
+									arg2 = MEM32(g_esp + 8u);
+									arg3 = MEM32(g_esp + 0xCu);
+									VertexBufferFillPositionColorUv(arg0, arg1, arg2, arg3, &eax, &ebx, &ebp_2, &esi_2, &edi_2);
 									edi_2 = MEM32(g_esp + 0x24u);
 									g_esp = g_esp + 0x10u;
 								}

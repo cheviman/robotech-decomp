@@ -202,6 +202,82 @@ uint32_t DrawListSortByDepth(uint32_t array, uint32_t low, uint32_t high)
 	return eax;
 }
 
+/* Gives the camera's projection its near and far planes and its field of view in degrees: builds the
+   projection and view-projection matrices (Matrix4x4Invert, Matrix4x4Multiply) and its frustum
+   (ProjectionFrustumBuild) from them and the camera's viewport rectangle. PlayerViewSetFieldOfView,
+   PlayerCameraUpdate and PlayerViewResetFromSniper call it. */
+void CameraSetProjection(uint32_t camera, uint32_t near_plane, uint32_t far_plane, uint32_t fov_degrees, uint32_t *p_eax, uint32_t *p_ebp)
+{
+	uint32_t bottom = 0, ebx = 0, ecx = 0, esi = 0, far_distance = 0, frustum = 0, left = 0, left_2 = 0, matrix = 0, near_distance = 0, out = 0, result = 0, right = 0, right_2 = 0, top = 0;
+	uint32_t stack = 0, stack_48 = 0, stack_1FFFF4 = 0, saved_far_plane = 0, saved_near_plane = 0, stack_200000 = 0;
+	double f0 = 0, f1 = 0, f2 = 0, t1 = 0, t2 = 0;
+
+	g_esp = g_esp - 0x40u;
+	stack_200000 = camera;
+	saved_near_plane = near_plane;
+	saved_far_plane = far_plane;
+	stack_1FFFF4 = fov_degrees;
+	esi = stack_200000;
+	ebx = esi + 0x1D0u;
+	f0 = x87_tan(x87_round(x87_round(x87_float(stack_1FFFF4) * 0.017453292f) * 0.5));
+	x86_rep_stos32(ebx, 0u, 0x10u);
+	stack_1FFFF4 = MEM32(esi + 0x2C8u) - MEM32(esi + 0x2C0u);
+	ecx = MEM32(esi + 0x2CCu) - MEM32(esi + 0x2C4u);
+	MEM32(esi + 0x2ACu) = saved_near_plane;
+	MEM32(esi + 0x2B0u) = saved_far_plane;
+	stack_200000 = float_to_bits((float)f0);
+	f1 = (double)(int32_t)stack_1FFFF4;
+	stack_1FFFF4 = ecx;
+	f0 = atan2(x87_round(x87_round(x87_round(f0 * x87_float(saved_near_plane)) / x87_round(f1 / (double)(int32_t)stack_1FFFF4)) / x87_float(saved_near_plane)), 1.0);
+	f0 = x87_round(f0 + f0);
+	f1 = x87_float(saved_near_plane);
+	f1 = x87_round(f1 + f1);
+	f2 = x87_round(x87_float(stack_200000) * f1);
+	stack_200000 = float_to_bits((float)x87_round(x87_tan(x87_round(f0 * 0.5)) * f1));
+	stack_1FFFF4 = float_to_bits((float)x87_round(x87_float(saved_far_plane) / x87_round(x87_float(saved_far_plane) - x87_float(saved_near_plane))));
+	t1 = f2;
+	f2 = f0;
+	f0 = t1;
+	MEMF(esi + 0x2B4u) = (float)f2;
+	ecx = stack_1FFFF4;
+	f2 = x87_round(0.5 * f0);
+	MEM32(esi + 0x1F8u) = ecx;
+	stack = float_to_bits((float)f2);
+	MEMF(esi + 0x2A0u) = (float)f2;
+	f2 = x87_round(x87_float(stack_200000) * 0.5);
+	stack_48 = float_to_bits((float)f2);
+	MEMF(esi + 0x2A4u) = (float)f2;
+	f0 = x87_round(1.0 / f0);
+	MEMF(esi + 0x2A8u) = (float)x87_round(x87_float(stack_200000) * f0);
+	t2 = f1;
+	f1 = f0;
+	f0 = t2;
+	MEMF(ebx) = (float)x87_round(f1 * f0);
+	MEMF(esi + 0x1E4u) = (float)x87_round(f0 / x87_float(stack_200000));
+	matrix = ebx;
+	MEMF(esi + 0x208u) = (float)-x87_round(x87_float(stack_1FFFF4) * x87_float(saved_near_plane));
+	out = g_esp;
+	MEM32(esi + 0x1FCu) = 0x3F800000u;
+	Matrix4x4Invert(ecx, out, matrix);
+	right = ebx;
+	left = esi + 0x150u;
+	result = esi + 0x210u;
+	Matrix4x4Multiply(result, left, right);
+	right = esi + 0x190u;
+	left = g_esp;
+	result = esi + 0x250u;
+	Matrix4x4Multiply(result, left, right);
+	bottom = float_to_bits((float)-x87_float(stack_48));
+	top = stack_48;
+	right_2 = stack;
+	left_2 = float_to_bits((float)-x87_float(stack));
+	far_distance = saved_far_plane;
+	near_distance = saved_near_plane;
+	frustum = esi + 0x30u;
+	ProjectionFrustumBuild(frustum, near_distance, far_distance, left_2, right_2, top, bottom, p_eax, &ebx, p_ebp);
+	g_esp = g_esp + 0x40u;
+}
+
 /* Puts a camera at a position with a rotation and rebuilds from them its view, world, view-projection
    and inverse matrices, its frustum planes in the world and its forward. */
 uint32_t CameraBuildViewProjectionMatrices(uint32_t camera, uint32_t orientation, uint32_t position)
@@ -698,7 +774,7 @@ uint32_t ProjectionSetup(uint32_t camera, uint32_t near_plane, uint32_t far_plan
 	far_distance = saved_far_plane;
 	near_distance = saved_near_plane;
 	frustum = esi + 0x30u;
-	ProjectionFrustumBuild(ebp, frustum, near_distance, far_distance, left, right, top, bottom, &ignored, &ebx);
+	ProjectionFrustumBuild(frustum, near_distance, far_distance, left, right, top, bottom, &ignored, &ebx, &ebp);
 	position = esi;
 	orientation = esi + 0xCu;
 	camera = esi;
@@ -718,6 +794,58 @@ uint32_t ProjectionSetup(uint32_t camera, uint32_t near_plane, uint32_t far_plan
 	x86_call(vcRectCopy_entry, 0x00113DD9u, 2, to, from);
 	eax = g_eax;
 	ignored_2 = g_edx;
+	return eax;
+}
+
+/* Sets a camera's rectangle on the screen (the whole screen with none) and its projection from its near
+   plane, its far plane and its field of view in degrees, the other angle from the rectangle's shape
+   (ProjectionSetup). */
+uint32_t CameraSetPerspective(uint32_t camera, uint32_t near_plane, uint32_t far_plane, uint32_t field_of_view, uint32_t screen_rect)
+{
+	uint32_t eax = 0, edi = 0, esi = 0, from = 0, height = 0, ignored = 0, ignored_2 = 0, rect = 0, rect_2 = 0, to = 0, width = 0;
+	uint32_t stack_1FFFEC = 0, saved_field_of_view = 0, saved_far_plane = 0, saved_near_plane = 0, stack = 0;
+	double f0 = 0, f1 = 0, f2 = 0;
+
+	stack = camera;
+	saved_near_plane = near_plane;
+	saved_far_plane = far_plane;
+	saved_field_of_view = field_of_view;
+	stack_1FFFEC = screen_rect;
+	DoNothing();
+	eax = stack_1FFFEC;
+	edi = stack;
+	esi = edi + 0x2C0u;
+	if (eax == 0u)
+	{
+		rect = esi;
+		ignored = x86_call(vcScreenGetRect_entry, 0x00113E34u, 1, rect);
+	}
+	else
+	{
+		from = eax;
+		to = esi;
+		x86_call(vcRectCopy_entry, 0x00113E29u, 2, to, from);
+		ignored = g_eax;
+		ignored_2 = g_edx;
+	}
+	f0 = x87_round(x87_float(saved_field_of_view) * 0.017453292f);
+	stack_1FFFEC = MEM32(esi + 8u) - MEM32(esi);
+	f1 = x87_tan(x87_round(0.5 * f0));
+	rect_2 = esi;
+	stack = float_to_bits((float)f1);
+	f2 = (double)(int32_t)stack_1FFFEC;
+	stack_1FFFEC = MEM32(esi + 0xCu) - MEM32(esi + 4u);
+	f1 = atan2(x87_round(x87_round(x87_round(f1 * x87_float(saved_near_plane)) / x87_round(f2 / (double)(int32_t)stack_1FFFEC)) / x87_float(saved_near_plane)), 1.0);
+	stack_1FFFEC = float_to_bits((float)x87_round(f1 + f1));
+	MEMF(edi + 0x2B4u) = (float)f0;
+	f0 = x87_float(saved_near_plane);
+	f0 = x87_round(f0 + f0);
+	height = float_to_bits((float)x87_round(x87_tan(x87_round(x87_float(stack_1FFFEC) * 0.5)) * f0));
+	width = float_to_bits((float)x87_round(f0 * x87_float(stack)));
+	far_plane = saved_far_plane;
+	near_plane = saved_near_plane;
+	camera = edi;
+	eax = ProjectionSetup(camera, near_plane, far_plane, width, height, rect_2);
 	return eax;
 }
 
@@ -777,7 +905,7 @@ void ProjectionFrustumCopy(uint32_t destination, uint32_t source)
 
 /* Builds the six planes of a view frustum from the near and far distances and the near plane's left,
    right, top and bottom. */
-void ProjectionFrustumBuild(uint32_t ebp, uint32_t frustum, uint32_t near_distance, uint32_t far_distance, uint32_t left, uint32_t right, uint32_t top, uint32_t bottom, uint32_t *p_eax, uint32_t *p_ebx)
+void ProjectionFrustumBuild(uint32_t frustum, uint32_t near_distance, uint32_t far_distance, uint32_t left, uint32_t right, uint32_t top, uint32_t bottom, uint32_t *p_eax, uint32_t *p_ebx, uint32_t *p_ebp)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, ignored = 0, vector = 0;
 	uint32_t saved_bottom = 0, saved_top = 0, saved_right = 0, stack_1FFFF4 = 0, saved_far_distance = 0, saved_near_distance = 0, saved_frustum = 0;
@@ -796,7 +924,7 @@ void ProjectionFrustumBuild(uint32_t ebp, uint32_t frustum, uint32_t near_distan
 	vector = ecx;
 	MEM32(g_esp) = near_distance;
 	MEM32(g_esp + 4u) = 0u;
-	VectorNormalize(ecx, vector, &ignored, p_ebx, &ebp, &ignored64);
+	VectorNormalize(ecx, vector, &ignored, p_ebx, p_ebp, &ignored64);
 	esi = saved_frustum;
 	edx = MEM32(g_esp + 4u);
 	MEMF(esi + 0x20u) = (float)FLOAT_AT(g_esp);
@@ -811,7 +939,7 @@ void ProjectionFrustumBuild(uint32_t ebp, uint32_t frustum, uint32_t near_distan
 	MEM32(esi + 0x2Cu) = 0u;
 	MEM32(g_esp + 4u) = 0u;
 	MEM32(g_esp + 8u) = ecx;
-	VectorNormalize(ecx, vector, &ignored, p_ebx, &ebp, &ignored64);
+	VectorNormalize(ecx, vector, &ignored, p_ebx, p_ebp, &ignored64);
 	eax = MEM32(g_esp);
 	ecx = MEM32(g_esp + 4u);
 	MEM32(esi + 0x38u) = MEM32(g_esp + 8u);
@@ -823,7 +951,7 @@ void ProjectionFrustumBuild(uint32_t ebp, uint32_t frustum, uint32_t near_distan
 	MEM32(g_esp) = 0u;
 	MEM32(g_esp + 4u) = stack_1FFFF4;
 	MEM32(g_esp + 8u) = ecx;
-	VectorNormalize(ecx, vector, &ignored, p_ebx, &ebp, &ignored64);
+	VectorNormalize(ecx, vector, &ignored, p_ebx, p_ebp, &ignored64);
 	ecx = MEM32(g_esp + 4u);
 	eax = MEM32(g_esp);
 	edx = MEM32(g_esp + 8u);
@@ -836,7 +964,7 @@ void ProjectionFrustumBuild(uint32_t ebp, uint32_t frustum, uint32_t near_distan
 	MEM32(esi + 0x4Cu) = 0u;
 	MEM32(g_esp) = 0u;
 	MEM32(g_esp + 4u) = saved_near_distance;
-	VectorNormalize(ecx, vector, &ignored, p_ebx, &ebp, &ignored64);
+	VectorNormalize(ecx, vector, &ignored, p_ebx, p_ebp, &ignored64);
 	eax = MEM32(g_esp + 4u);
 	ecx = MEM32(g_esp + 8u);
 	MEM32(esi + 0x50u) = MEM32(g_esp);
@@ -893,6 +1021,16 @@ void DrawListSortByDepth_entry(void)
 	g_esp += 4u;
 }
 
+void CameraSetProjection_entry(void)
+{
+	uint32_t eax_out = g_eax;
+	uint32_t ebp_out = g_ebp;
+	CameraSetProjection(ARG32(0), ARG32(1), ARG32(2), ARG32(3), &eax_out, &ebp_out);
+	g_eax = eax_out;
+	g_ebp = ebp_out;
+	g_esp += 4u;
+}
+
 void CameraBuildViewProjectionMatrices_entry(void)
 {
 	g_eax = CameraBuildViewProjectionMatrices(ARG32(0), ARG32(1), ARG32(2));
@@ -932,6 +1070,17 @@ void ProjectionSetup_entry(void)
 	g_esp += 4u;
 }
 
+void CameraSetPerspective_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	g_eax = CameraSetPerspective(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(5));
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
+	g_esi = esi_kept;
+	g_edi = edi_kept;
+	g_esp += 4u;
+}
+
 void CameraSortDrawLists_entry(void)
 {
 	g_eax = CameraSortDrawLists(ARG32(0));
@@ -948,8 +1097,10 @@ void ProjectionFrustumBuild_entry(void)
 {
 	uint32_t eax_out = g_eax;
 	uint32_t ebx_out = g_ebx;
-	ProjectionFrustumBuild(g_ebp, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5), ARG32(6), &eax_out, &ebx_out);
+	uint32_t ebp_out = g_ebp;
+	ProjectionFrustumBuild(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5), ARG32(6), &eax_out, &ebx_out, &ebp_out);
 	g_eax = eax_out;
 	g_ebx = ebx_out;
+	g_ebp = ebp_out;
 	g_esp += 4u;
 }

@@ -277,9 +277,9 @@ uint32_t ShadowBoundsUpdate(uint32_t ebp, uint32_t handle, uint32_t rotation, ui
 /* Registers the vcShadow class (type 0x14, file tag ssh, room for 0x80 shadows) with its callbacks, and
    its object type for the scene with vcShadowQueueDraw as the function that queues it (the draw it
    queues is vcShadowDraw). */
-uint32_t vcShadow_Register(uint32_t edx)
+void vcShadow_Register(uint32_t edx)
 {
-	uint32_t capacity = 0, desc = 0, eax = 0, ecx = 0, functions = 0, ignored = 0, type = 0;
+	uint32_t capacity = 0, desc = 0, ecx = 0, functions = 0, type = 0;
 
 	edx = (edx & ~0xFFu) | MEM8(VcShadowText_VA + 0x8u);
 	g_esp = g_esp - 0x84u;
@@ -302,7 +302,6 @@ uint32_t vcShadow_Register(uint32_t edx)
 	MEM32(g_esp + 0x28u) = 0u;
 	g_edx = edx;
 	x86_call(vcRegisterClass_entry, 0x0012FB00u, 2, desc, capacity);
-	ignored = g_eax;
 	edx = g_edx;
 	x86_rep_stos32(g_esp + 0x5Cu, 0u, 0xAu);
 	functions = g_esp + 0x5Cu;
@@ -311,15 +310,14 @@ uint32_t vcShadow_Register(uint32_t edx)
 	MEM32(g_esp + 0x64u) = 0x12F710u;
 	MEM32(g_esp + 0x60u) = 0x12F960u;
 	MEM32(g_esp + 0x6Cu) = 0u;
-	eax = x86_call(vcSceneObjectRegisterType_entry, 0x0012FB3Bu, 2, type, functions);
+	x86_call(vcSceneObjectRegisterType_entry, 0x0012FB3Bu, 2, type, functions);
 	g_esp = g_esp + 0x84u;
-	return eax;
 }
 
 /* Sets up the vcShadow of the handle arg0: lets go of the ground object it had (+0xD8) and takes arg1 as
    the new one (vcObjectAddRef), stores the radius arg2 (+0xBC) and the height limit arg3 (+0xCC), sizes
    its box (+0x60 to +0x74) to the radius and puts it in the scene (SceneObjectInsertBoundsAndHitBounds). */
-uint32_t ShadowBoundsInitialize(uint32_t handle, uint32_t ground, uint32_t radius, uint32_t max_height)
+void ShadowBoundsInitialize(uint32_t handle, uint32_t ground, uint32_t radius, uint32_t max_height)
 {
 	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, position = 0, rotation = 0;
 	uint32_t saved_max_height = 0;
@@ -363,15 +361,138 @@ uint32_t ShadowBoundsInitialize(uint32_t handle, uint32_t ground, uint32_t radiu
 	MEMF(esi + 0x60u) = (float)f0;
 	MEM32(esi + 0xCCu) = saved_max_height;
 	MEMF(esi + 0x68u) = (float)f0;
-	eax = esi + 0x24u;
-	position = eax;
+	position = esi + 0x24u;
 	rotation = esi;
 	object = esi;
 	MEM32(esi + 0x64u) = 0u;
 	MEM32(esi + 0x6Cu) = ecx;
 	MEM32(esi + 0x70u) = 0u;
 	MEM32(esi + 0x74u) = ecx;
-	SceneObjectInsertBoundsAndHitBounds(object, rotation, position, &eax, &ignored_3);
+	SceneObjectInsertBoundsAndHitBounds(object, rotation, position, &ignored, &ignored_3);
+}
+
+/* Makes the shadow of an object: creates a vcShadow (class 0x14), gives it its ground object, radius and
+   height limit (ShadowBoundsInitialize), sets its transform, attaches it to the scene object in arg1 and
+   builds its projection from the field of view in arg5; answers its handle, 0 when there is no ground
+   object. The models' Create functions (VF1SXFighterCreateModel, the turrets') call it. */
+uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, uint32_t radius, uint32_t height_limit, uint32_t arg4, uint32_t arg5, uint32_t arg6)
+{
+	uint32_t a = 0, b = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, esi = 0, ground = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, max_height = 0, out = 0, parent = 0, position = 0, slot = 0, type = 0, vector = 0;
+	uint32_t stack_F8 = 0, saved_arg6 = 0, saved_arg5 = 0, saved_arg4 = 0, saved_height_limit = 0, saved_radius = 0, saved_scene_object = 0;
+	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0;
+
+	g_esp = g_esp - 0xB8u;
+	saved_scene_object = scene_object;
+	saved_radius = radius;
+	saved_height_limit = height_limit;
+	saved_arg4 = arg4;
+	saved_arg5 = arg5;
+	saved_arg6 = arg6;
+	esi = ground_object;
+	if (esi == 0u)
+	{
+		eax = 0u;
+		g_esp = g_esp + 0xB8u;
+		return eax;
+	}
+	type = 0x14u;
+	x86_call(vcObjectCreate_entry, 0x0012FC36u, 1, type);
+	eax = g_eax;
+	ignored = g_edx;
+	ebp = eax;
+	if (ebp != vcObjectCacheHandle)
+	{
+		if (ebp == 0u || (ebp & ~0xFFFFFFu) != 0u)
+			ebx = 0u;
+		else
+		{
+			ecx = vcClassByType(ebp >> 16);
+			vcObjectCacheHandle = ebp;
+			ebx = MEM32((ebp & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			vcObjectCacheData = ebx;
+		}
+	}
+	else
+		ebx = vcObjectCacheData;
+	max_height = saved_height_limit;
+	radius = saved_radius;
+	ground = esi;
+	handle = ebp;
+	ShadowBoundsInitialize(handle, ground, radius, max_height);
+	position = saved_arg4;
+	matrix_2 = g_esp + 0x14u;
+	handle = ebp;
+	MEM32(g_esp + 0x14u) = 0x3F800000u;
+	MEM32(g_esp + 0x18u) = 0u;
+	MEM32(g_esp + 0x1Cu) = 0u;
+	MEM32(g_esp + 0x20u) = 0u;
+	MEM32(g_esp + 0x24u) = 0x3F800000u;
+	MEM32(g_esp + 0x28u) = 0u;
+	MEM32(g_esp + 0x2Cu) = 0u;
+	MEM32(g_esp + 0x30u) = 0u;
+	MEM32(g_esp + 0x34u) = 0x3F800000u;
+	SceneObjectSetTransform(handle, matrix_2, position);
+	esi = saved_scene_object;
+	slot = 0xFFFFFFFFu;
+	parent = esi;
+	handle = ebp;
+	x86_call(vcSceneObjectAttach_entry, 0x0012FD07u, 3, handle, parent, slot);
+	handle = ebp;
+	x86_call(vcObjectRelease_entry, 0x0012FD0Du, 1, handle);
+	ignored_2 = g_eax;
+	ignored_3 = g_ecx;
+	ignored = g_edx;
+	MEM32(ebx + 0xDCu) = esi;
+	MEM32(ebx + 0x190u) = 1u;
+	x86_rep_stos32(g_esp + 0x78u, 0u, 0x10u);
+	MEM32(g_esp + 0xA0u) = 0x3F800347u;
+	MEM32(g_esp + 0xB0u) = 0xBF800347u;
+	MEM32(g_esp + 0xA4u) = 0x3F800000u;
+	stack_F8 = g_esp + 0x38u;
+	f0 = x87_round(1.0 / x87_tan(x87_round(x87_float(saved_arg5) * 0.008726646f)));
+	MEMF(g_esp + 0x78u) = (float)f0;
+	MEMF(g_esp + 0x8Cu) = (float)f0;
+	x86_rep_movs32(ebx + 0xE0u, g_esp + 0x78u, 0x10u);
+	MEM32(g_esp + 0x3Cu) = 0u;
+	MEM32(g_esp + 0x40u) = 0u;
+	MEM32(g_esp + 0x44u) = 0u;
+	MEM32(g_esp + 0x48u) = 0u;
+	MEM32(g_esp + 0x50u) = 0u;
+	MEM32(g_esp + 0x54u) = 0u;
+	MEM32(g_esp + 0x58u) = 0u;
+	MEM32(g_esp + 0x5Cu) = 0u;
+	MEM32(g_esp + 0x64u) = 0u;
+	MEM32(g_esp + 0x70u) = 0u;
+	a = g_esp + 0x78u;
+	out = ebx + 0x120u;
+	MEM32(g_esp + 0x60u) = 0x3F800000u;
+	MEM32(g_esp + 0x74u) = 0x3F800000u;
+	MEM32(g_esp + 0x68u) = 0x3F000000u;
+	MEM32(g_esp + 0x6Cu) = 0x3F000000u;
+	MEM32(g_esp + 0x38u) = 0x3F000000u;
+	MEM32(g_esp + 0x4Cu) = 0xBF000000u;
+	b = stack_F8;
+	ecx = Matrix4x4MultiplyInto(out, a, b);
+	MEM32(ebx + 0xD0u) = saved_arg6;
+	vector = g_esp;
+	MEM32(g_esp) = 0u;
+	MEM32(g_esp + 4u) = 0xBF800000u;
+	MEM32(g_esp + 8u) = 0u;
+	VectorNormalize(ecx, vector, &ignored_2, &ebx, &ebp, &ignored64);
+	direction = g_esp;
+	matrix = ebx + 0x160u;
+	OrthonormalBasisBuildFromDirection(matrix, direction, &ignored_2, &ignored_3, &ebp);
+	MEM32(g_esp + 0xCu) = g_esp;
+	MEM32(g_esp + 0x10u) = ebx + 0x184u;
+	ebx = MEM32(g_esp + 0xCu);
+	eax = MEM32(g_esp + 0x10u);
+	f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(saved_arg6));
+	t1 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(saved_arg6));
+	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(saved_arg6));
+	MEMF(eax + 4u) = (float)f1;
+	MEMF(eax + 8u) = (float)t1;
+	eax = ebp;
+	g_esp = g_esp + 0xB8u;
 	return eax;
 }
 
@@ -547,7 +668,7 @@ uint32_t ShadowFillMaterialCreate(uint32_t edx)
    after TransformSet and LightEnableFromObjectLists. */
 uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 {
-	uint32_t box = 0, camera_2 = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, left = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, object_handle = 0, opacity = 0, result = 0, right = 0, stage = 0, tex_coord_index = 0, transform_type = 0, vector = 0, view_transform = 0, world_transform = 0;
+	uint32_t box = 0, camera_2 = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, left = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, object_handle = 0, opacity = 0, result = 0, right = 0, stage = 0, tex_coord_index = 0, transform_type = 0, vector = 0, view_transform = 0, world_transform = 0;
 	uint32_t saved_item = 0, saved_camera = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
@@ -716,7 +837,7 @@ uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 	vcMaterialSetOpacity(material, opacity);
 	camera_2 = ebp;
 	material = g_esp + 0x90u;
-	x86_call(RenderMaterialBind, 0x0013EB05u, 2, material, camera_2);
+	RenderMaterialBind(material, camera_2, &ignored, &ignored_2, &ebx, &ebp, &esi, &edi);
 	count = 0u;
 	more_lights = 0u;
 	lights = 0u;
@@ -739,7 +860,7 @@ uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 		stage = 0u;
 		vcRenderTextureStageStates(28) = eax;
 		x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x0013EB69u, 2, stage, tex_coord_index);
-		ignored = g_ecx;
+		ignored_2 = g_ecx;
 	}
 	box = g_esp + 0x38u;
 	handle = MEM32(esi + 0xD8u);
@@ -801,7 +922,7 @@ void ShadowBoundsUpdate_entry(void)
 void vcShadow_Register_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcShadow_Register(g_edx);
+	vcShadow_Register(g_edx);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -812,7 +933,18 @@ void vcShadow_Register_entry(void)
 void ShadowBoundsInitialize_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ShadowBoundsInitialize(ARG32(0), ARG32(1), ARG32(2), ARG32(3));
+	ShadowBoundsInitialize(ARG32(0), ARG32(1), ARG32(2), ARG32(3));
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
+	g_esi = esi_kept;
+	g_edi = edi_kept;
+	g_esp += 4u;
+}
+
+void ShadowCreateForObject_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	g_eax = ShadowCreateForObject(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5), ARG32(6));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

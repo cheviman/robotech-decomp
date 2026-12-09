@@ -60,7 +60,7 @@ void VectorAdd(uint32_t out, uint32_t a, uint32_t b)
 }
 
 /* Subtracts the vector at b from the vector at a componentwise into the vector at out. */
-void VectorSubtract(uint32_t out, uint32_t a, uint32_t b, uint32_t *p_eax, uint32_t *p_ecx)
+uint32_t VectorSubtract(uint32_t out, uint32_t a, uint32_t b)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0;
 	double f1 = 0, t1 = 0;
@@ -73,8 +73,7 @@ void VectorSubtract(uint32_t out, uint32_t a, uint32_t b, uint32_t *p_eax, uint3
 	Vector3_x(eax) = (float)x87_round((double)Vector3_x(ebx) - (double)Vector3_x(ecx));
 	Vector3_y(eax) = (float)f1;
 	Vector3_z(eax) = (float)t1;
-	*p_eax = eax;
-	*p_ecx = ecx;
+	return ecx;
 }
 
 /* Scales the vector at vector by the float scale into the vector at out. */
@@ -323,7 +322,7 @@ void Matrix3x3MultiplyTransposeRight(uint32_t out, uint32_t a, uint32_t b)
 }
 
 /* Multiplies the transpose of the first 3x3 matrix by the second into the result matrix, returning it. */
-uint32_t Matrix3x3MultiplyTransposeLeft(uint32_t out, uint32_t a, uint32_t b)
+void Matrix3x3MultiplyTransposeLeft(uint32_t out, uint32_t a, uint32_t b)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0;
@@ -355,11 +354,10 @@ uint32_t Matrix3x3MultiplyTransposeLeft(uint32_t out, uint32_t a, uint32_t b)
 	Matrix3x3_zx(eax) = (float)x87_round(t9 + x87_round(x87_round((double)Matrix3x3_yz(ebx) * (double)Matrix3x3_yx(ecx)) + x87_round((double)Matrix3x3_xz(ebx) * (double)Matrix3x3_xx(ecx))));
 	Matrix3x3_zy(eax) = (float)f1;
 	Matrix3x3_zz(eax) = (float)t12;
-	return eax;
 }
 
 /* Multiplies the two 4x4 matrices into the result matrix and returns it. */
-uint32_t Matrix4x4Multiply(uint32_t result, uint32_t left, uint32_t right)
+void Matrix4x4Multiply(uint32_t result, uint32_t left, uint32_t right)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0;
 	double f2 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0, t22 = 0, t23 = 0, t24 = 0, t25 = 0, t26 = 0, t27 = 0, t28 = 0, t29 = 0, t30 = 0, t31 = 0, t32 = 0, t33 = 0, t34 = 0, t35 = 0, t36 = 0, t37 = 0, t38 = 0, t39 = 0, t40 = 0;
@@ -427,7 +425,6 @@ uint32_t Matrix4x4Multiply(uint32_t result, uint32_t left, uint32_t right)
 	Matrix4x4_translation_y(eax) = (float)f2;
 	Matrix4x4_translation_z(eax) = (float)t37;
 	Matrix4x4_translation_w(eax) = (float)t40;
-	return eax;
 }
 
 /* Multiplies the 4x4 matrix at arg1 by the 4x4 matrix at arg2, writing the 16 floats to arg0 with the
@@ -737,7 +734,7 @@ uint32_t MatrixBuildOrthonormalBasis(uint32_t ebp, uint32_t out, uint32_t eye, u
 	MEM32(eax + 0x1Cu) = ecx;
 	MEM32(eax + 0x20u) = edx;
 	g_esp = g_esp + 0x30u;
-	return eax;
+	return ebp;
 }
 
 /* Resolves penetration along three axis vectors of arg3 (offsets 0, 0xC, 0x18) against a vector at
@@ -922,7 +919,7 @@ uint32_t VectorDiffersBeyondTolerance(uint32_t a, uint32_t b)
 }
 
 /* Copies a 3-float vector from arg1 to arg0 and returns the third word of the source. */
-uint32_t Vector3Copy(uint32_t out, uint32_t vector)
+void Vector3Copy(uint32_t out, uint32_t vector)
 {
 	uint32_t eax = 0, ecx = 0;
 
@@ -930,13 +927,11 @@ uint32_t Vector3Copy(uint32_t out, uint32_t vector)
 	ecx = out;
 	Vector3_x_BITS(ecx) = Vector3_x_BITS(eax);
 	Vector3_y_BITS(ecx) = Vector3_y_BITS(eax);
-	eax = Vector3_z_BITS(eax);
-	Vector3_z_BITS(ecx) = eax;
-	return eax;
+	Vector3_z_BITS(ecx) = Vector3_z_BITS(eax);
 }
 
 /* Stores a float at offset 0 and the two raw arguments at offsets 4 and 8 of a 12-byte vector. */
-uint32_t Vector3Set(uint32_t out, uint32_t x, uint32_t y, uint32_t z)
+void Vector3Set(uint32_t out, uint32_t x, uint32_t y, uint32_t z)
 {
 	uint32_t eax = 0;
 
@@ -944,7 +939,6 @@ uint32_t Vector3Set(uint32_t out, uint32_t x, uint32_t y, uint32_t z)
 	Vector3_x(eax) = (float)x87_float(x);
 	Vector3_y_BITS(eax) = y;
 	Vector3_z_BITS(eax) = z;
-	return eax;
 }
 
 /* Stores a float at offset 0 and the three raw arguments at offsets 4, 8 and 0xC of a 16-byte vector. */
@@ -1009,7 +1003,7 @@ void Vector3Add(uint32_t out, uint32_t a, uint32_t b)
 }
 
 /* Subtracts the second 3D vector from the first and stores the difference in the destination vector. */
-uint32_t Vector3Subtract(uint32_t out, uint32_t a, uint32_t b)
+void Vector3Subtract(uint32_t out, uint32_t a, uint32_t b)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0;
 
@@ -1019,11 +1013,10 @@ uint32_t Vector3Subtract(uint32_t out, uint32_t a, uint32_t b)
 	Vector3_x(edx) = (float)x87_round((double)Vector3_x(eax) - (double)Vector3_x(ecx));
 	Vector3_y(edx) = (float)x87_round((double)Vector3_y(eax) - (double)Vector3_y(ecx));
 	Vector3_z(edx) = (float)x87_round((double)Vector3_z(eax) - (double)Vector3_z(ecx));
-	return eax;
 }
 
 /* Multiplies a 3D vector by a scalar and stores the result in the destination vector. */
-uint32_t Vector3Scale(uint32_t out, uint32_t vector, uint32_t scale)
+void Vector3Scale(uint32_t out, uint32_t vector, uint32_t scale)
 {
 	uint32_t eax = 0, ecx = 0;
 
@@ -1032,11 +1025,10 @@ uint32_t Vector3Scale(uint32_t out, uint32_t vector, uint32_t scale)
 	Vector3_x(ecx) = (float)x87_round(x87_float(scale) * (double)Vector3_x(eax));
 	Vector3_y(ecx) = (float)x87_round(x87_float(scale) * (double)Vector3_y(eax));
 	Vector3_z(ecx) = (float)x87_round(x87_float(scale) * (double)Vector3_z(eax));
-	return eax;
 }
 
 /* Adds a scaled 3D vector to another 3D vector and stores the result in the destination vector. */
-uint32_t Vector3AddScaled(uint32_t out, uint32_t base, uint32_t vector, uint32_t scale)
+void Vector3AddScaled(uint32_t out, uint32_t base, uint32_t vector, uint32_t scale)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0;
 
@@ -1046,7 +1038,6 @@ uint32_t Vector3AddScaled(uint32_t out, uint32_t base, uint32_t vector, uint32_t
 	Vector3_x(edx) = (float)x87_round(x87_round(x87_float(scale) * (double)Vector3_x(eax)) + (double)Vector3_x(ecx));
 	Vector3_y(edx) = (float)x87_round(x87_round(x87_float(scale) * (double)Vector3_y(eax)) + (double)Vector3_y(ecx));
 	Vector3_z(edx) = (float)x87_round(x87_round(x87_float(scale) * (double)Vector3_z(eax)) + (double)Vector3_z(ecx));
-	return eax;
 }
 
 /* Clamps each component of the 3-float vector arg0 between the minimum arg1 and the maximum arg2. */
@@ -1120,7 +1111,7 @@ uint32_t Matrix4x4MultiplyInto(uint32_t out, uint32_t a, uint32_t b)
 	Matrix4x4_translation_y(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_x(ecx) * (double)Matrix4x4_xy(eax)) + x87_round((double)Matrix4x4_yy(eax) * (double)Matrix4x4_translation_y(ecx))) + x87_round((double)Matrix4x4_translation_y(eax) * (double)Matrix4x4_translation_w(ecx))) + x87_round((double)Matrix4x4_zy(eax) * (double)Matrix4x4_translation_z(ecx)));
 	Matrix4x4_translation_z(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_y(ecx) * (double)Matrix4x4_yz(eax)) + x87_round((double)Matrix4x4_translation_z(eax) * (double)Matrix4x4_translation_w(ecx))) + x87_round((double)Matrix4x4_zz(eax) * (double)Matrix4x4_translation_z(ecx))) + x87_round((double)Matrix4x4_translation_x(ecx) * (double)Matrix4x4_xz(eax)));
 	Matrix4x4_translation_w(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_x(ecx) * (double)Matrix4x4_xw(eax)) + x87_round((double)Matrix4x4_translation_w(ecx) * (double)Matrix4x4_translation_w(eax))) + x87_round((double)Matrix4x4_translation_z(ecx) * (double)Matrix4x4_zw(eax))) + x87_round((double)Matrix4x4_translation_y(ecx) * (double)Matrix4x4_yw(eax)));
-	return eax;
+	return ecx;
 }
 
 /* Multiplies the two affine 4x4 matrices arg1 and arg2 and writes the result into arg0 with the last
@@ -1446,7 +1437,7 @@ double Matrix4x4Determinant(uint32_t ecx, uint32_t matrix)
 
 /* Inverts a 4x4 matrix, using Matrix4x4Determinant and Matrix4x4ExtractSubmatrix to build the cofactor
    matrix scaled by 1/determinant, and writing the identity matrix when the determinant is zero. */
-uint32_t Matrix4x4Invert(uint32_t ecx, uint32_t out, uint32_t matrix)
+void Matrix4x4Invert(uint32_t ecx, uint32_t out, uint32_t matrix)
 {
 	uint32_t column = 0, eax = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, matrix_2 = 0, out_2 = 0, row = 0;
 	uint32_t saved_out = 0;
@@ -1481,8 +1472,7 @@ uint32_t Matrix4x4Invert(uint32_t ecx, uint32_t out, uint32_t matrix)
 				f1 = x87_round(x87_round(x87_round(x87_round(x87_round(FLOAT_AT(g_esp + 0x28u) * FLOAT_AT(g_esp + 0x18u)) - x87_round(FLOAT_AT(g_esp + 0x24u) * FLOAT_AT(g_esp + 0x1Cu))) * FLOAT_AT(g_esp + 8u)) - x87_round(x87_round(x87_round(FLOAT_AT(g_esp + 0x14u) * FLOAT_AT(g_esp + 0x28u)) - x87_round(FLOAT_AT(g_esp + 0x20u) * FLOAT_AT(g_esp + 0x1Cu))) * FLOAT_AT(g_esp + 0xCu))) + x87_round(x87_round(x87_round(FLOAT_AT(g_esp + 0x14u) * FLOAT_AT(g_esp + 0x24u)) - x87_round(FLOAT_AT(g_esp + 0x20u) * FLOAT_AT(g_esp + 0x18u))) * FLOAT_AT(g_esp + 0x10u)));
 				if ((int32_t)t1 < 0)
 					edx = ((edx - 1u) | 0xFFFFFFFEu) + 1u;
-				eax = 1u - (edx << 1);
-				MEM32(g_esp + 4u) = eax;
+				MEM32(g_esp + 4u) = 1u - (edx << 1);
 				ebx += 0x10u;
 				MEMF(ebx - 0x10u) = (float)x87_round(x87_round(f1 * (double)(int32_t)MEM32(g_esp + 4u)) * f0);
 				esi++;
@@ -1491,7 +1481,7 @@ uint32_t Matrix4x4Invert(uint32_t ecx, uint32_t out, uint32_t matrix)
 			edi++;
 		} while ((int32_t)edi < 4);
 		g_esp = g_esp + 0x2Cu;
-		return eax;
+		return;
 	}
 	MEM32(eax) = 0x3F800000u;
 	MEM32(eax + 4u) = 0u;
@@ -1510,7 +1500,6 @@ uint32_t Matrix4x4Invert(uint32_t ecx, uint32_t out, uint32_t matrix)
 	MEM32(eax + 0x38u) = 0u;
 	MEM32(eax + 0x3Cu) = 0x3F800000u;
 	g_esp = g_esp + 0x2Cu;
-	return eax;
 }
 
 /* Builds a 3x3 rotation matrix at arg0 from two angles in degrees using x87_sin and x87_cos. */
@@ -1824,7 +1813,7 @@ double QuaternionSlerpEase(uint32_t factor, uint32_t dot)
 
 /* Copies the first element of each 12-byte row of the matrix at arg1 (offsets 0, 0xC, 0x18) into the
    three u32 slots at arg0. */
-uint32_t MatrixGetColumnX(uint32_t vector, uint32_t matrix)
+void MatrixGetColumnX(uint32_t vector, uint32_t matrix)
 {
 	uint32_t eax = 0, ecx = 0;
 
@@ -1832,14 +1821,12 @@ uint32_t MatrixGetColumnX(uint32_t vector, uint32_t matrix)
 	ecx = vector;
 	Vector3_x_BITS(ecx) = Matrix3x3_xx_BITS(eax);
 	Vector3_y_BITS(ecx) = Matrix3x3_yx_BITS(eax);
-	eax = Matrix3x3_zx_BITS(eax);
-	Vector3_z_BITS(ecx) = eax;
-	return eax;
+	Vector3_z_BITS(ecx) = Matrix3x3_zx_BITS(eax);
 }
 
 /* Copies the second element of each 12-byte row of the matrix at arg1 (offsets 4, 0x10, 0x1C) into the
    three u32 slots at arg0. */
-void MatrixGetColumnY(uint32_t vector, uint32_t matrix, uint32_t *p_eax, uint32_t *p_ecx)
+uint32_t MatrixGetColumnY(uint32_t vector, uint32_t matrix)
 {
 	uint32_t eax = 0, ecx = 0;
 
@@ -1847,15 +1834,13 @@ void MatrixGetColumnY(uint32_t vector, uint32_t matrix, uint32_t *p_eax, uint32_
 	ecx = vector;
 	Vector3_x_BITS(ecx) = Matrix3x3_xy_BITS(eax);
 	Vector3_y_BITS(ecx) = Matrix3x3_yy_BITS(eax);
-	eax = Matrix3x3_zy_BITS(eax);
-	Vector3_z_BITS(ecx) = eax;
-	*p_eax = eax;
-	*p_ecx = ecx;
+	Vector3_z_BITS(ecx) = Matrix3x3_zy_BITS(eax);
+	return ecx;
 }
 
 /* Copies the third element of each 12-byte row of the matrix at arg1 (offsets 8, 0x14, 0x20) into the
    three u32 slots at arg0. */
-uint32_t MatrixGetColumnZ(uint32_t vector, uint32_t matrix)
+void MatrixGetColumnZ(uint32_t vector, uint32_t matrix)
 {
 	uint32_t eax = 0, ecx = 0;
 
@@ -1863,9 +1848,7 @@ uint32_t MatrixGetColumnZ(uint32_t vector, uint32_t matrix)
 	ecx = vector;
 	Vector3_x_BITS(ecx) = Matrix3x3_xz_BITS(eax);
 	Vector3_y_BITS(ecx) = Matrix3x3_yz_BITS(eax);
-	eax = Matrix3x3_zz_BITS(eax);
-	Vector3_z_BITS(ecx) = eax;
-	return eax;
+	Vector3_z_BITS(ecx) = Matrix3x3_zz_BITS(eax);
 }
 
 /* Halves arg0 (after an initial shift by one) until it reaches zero and returns the number of halvings,
@@ -1897,27 +1880,25 @@ void FileReadTriples(uint32_t file, uint32_t buffer, uint32_t count, uint32_t *p
 }
 
 /* Reads arg2 pairs of u32 values (arg2 times two) through vcFileReadU32s. */
-uint32_t FileReadPairs(uint32_t file, uint32_t buffer, uint32_t count)
+void FileReadPairs(uint32_t file, uint32_t buffer, uint32_t count)
 {
-	uint32_t eax = 0, ignored = 0;
+	uint32_t ignored = 0, ignored_2 = 0;
 
 	count = count * 2u;
 	x86_call(vcFileReadU32s_entry, 0x00000000u, 3, file, buffer, count);
-	eax = g_eax;
-	ignored = g_edx;
-	return eax;
+	ignored = g_eax;
+	ignored_2 = g_edx;
 }
 
 /* Reads arg2 groups of four u32 values through vcFileReadU32s. */
-uint32_t FileReadQuads(uint32_t file, uint32_t buffer, uint32_t count)
+void FileReadQuads(uint32_t file, uint32_t buffer, uint32_t count)
 {
-	uint32_t eax = 0, ignored = 0;
+	uint32_t ignored = 0, ignored_2 = 0;
 
 	count = count * 4u;
 	x86_call(vcFileReadU32s_entry, 0x00000000u, 3, file, buffer, count);
-	eax = g_eax;
-	ignored = g_edx;
-	return eax;
+	ignored = g_eax;
+	ignored_2 = g_edx;
 }
 
 /* Reads nine u32 values through vcFileReadU32s, enough for a 3x3 matrix. */
@@ -1989,7 +1970,7 @@ void Vector3Normalize(uint32_t vector)
 
 /* Normalizes the 3-float vector at arg1 into arg0, writing zeros when the length is zero and otherwise
    returning the length. */
-double Vector3NormalizeReturnLength(uint32_t result, uint32_t vector)
+void Vector3NormalizeReturnLength(uint32_t result, uint32_t vector, uint32_t *p_ecx, double *p_f0)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0;
 	uint32_t stack = 0, stack_8 = 0;
@@ -2012,23 +1993,27 @@ double Vector3NormalizeReturnLength(uint32_t result, uint32_t vector)
 		Vector3_y(eax) = (float)f1;
 		Vector3_z(eax) = (float)t2;
 		f0 = x87_float(stack_8);
-		return f0;
+		*p_ecx = ecx;
+		*p_f0 = f0;
+		return;
 	}
 	eax = result;
 	f0 = 0.0f;
+	ecx = 0u;
 	Vector3_x_BITS(eax) = 0u;
 	Vector3_y_BITS(eax) = 0u;
 	Vector3_z_BITS(eax) = 0u;
-	return f0;
+	*p_ecx = ecx;
+	*p_f0 = f0;
 }
 
 /* Returns the length of the difference between the two 3D vectors passed in registers; called by nobody
    in the decompiled C. */
-double Vector3Distance(uint32_t point_a, uint32_t point_b)
+void Vector3Distance(uint32_t point_a, uint32_t point_b, uint32_t *p_eax, uint32_t *p_ecx, double *p_f0)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0;
 	uint32_t stack = 0, stack_14 = 0, stack_18 = 0;
-	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
+	double f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0xCu;
 	stack_18 = g_esp;
@@ -2046,9 +2031,10 @@ double Vector3Distance(uint32_t point_a, uint32_t point_b)
 	ecx = stack_18;
 	t2 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
 	stack = float_to_bits((float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
-	f0 = x87_round(sqrt(x87_float(stack)));
+	*p_f0 = x87_round(sqrt(x87_float(stack)));
 	g_esp = g_esp + 0xCu;
-	return f0;
+	*p_eax = eax;
+	*p_ecx = ecx;
 }
 
 /* Computes the squared distance between the two 3-float vectors it is given by subtracting them and
@@ -2587,11 +2573,7 @@ void VectorAdd_entry(void)
 
 void VectorSubtract_entry(void)
 {
-	uint32_t eax_out = g_eax;
-	uint32_t ecx_out = g_ecx;
-	VectorSubtract(ARG32(0), ARG32(1), ARG32(2), &eax_out, &ecx_out);
-	g_eax = eax_out;
-	g_ecx = ecx_out;
+	g_ecx = VectorSubtract(ARG32(0), ARG32(1), ARG32(2));
 	g_esp += 4u;
 }
 
@@ -2673,13 +2655,13 @@ void Matrix3x3MultiplyTransposeRight_entry(void)
 
 void Matrix3x3MultiplyTransposeLeft_entry(void)
 {
-	g_eax = Matrix3x3MultiplyTransposeLeft(ARG32(0), ARG32(1), ARG32(2));
+	Matrix3x3MultiplyTransposeLeft(ARG32(0), ARG32(1), ARG32(2));
 	g_esp += 4u;
 }
 
 void Matrix4x4Multiply_entry(void)
 {
-	g_eax = Matrix4x4Multiply(ARG32(0), ARG32(1), ARG32(2));
+	Matrix4x4Multiply(ARG32(0), ARG32(1), ARG32(2));
 	g_esp += 4u;
 }
 
@@ -2742,7 +2724,7 @@ void VectorSquaredLengthLessThanSquaredValue_entry(void)
 
 void MatrixBuildOrthonormalBasis_entry(void)
 {
-	g_eax = MatrixBuildOrthonormalBasis(g_ebp, ARG32(0), ARG32(1), ARG32(2));
+	g_ebp = MatrixBuildOrthonormalBasis(g_ebp, ARG32(0), ARG32(1), ARG32(2));
 	g_esp += 4u;
 }
 
@@ -2766,13 +2748,13 @@ void VectorDiffersBeyondTolerance_entry(void)
 
 void Vector3Copy_entry(void)
 {
-	g_eax = Vector3Copy(ARG32(0), ARG32(1));
+	Vector3Copy(ARG32(0), ARG32(1));
 	g_esp += 4u;
 }
 
 void Vector3Set_entry(void)
 {
-	g_eax = Vector3Set(ARG32(0), ARG32(1), ARG32(2), ARG32(3));
+	Vector3Set(ARG32(0), ARG32(1), ARG32(2), ARG32(3));
 	g_esp += 4u;
 }
 
@@ -2808,19 +2790,19 @@ void Vector3Add_entry(void)
 
 void Vector3Subtract_entry(void)
 {
-	g_eax = Vector3Subtract(ARG32(0), ARG32(1), ARG32(2));
+	Vector3Subtract(ARG32(0), ARG32(1), ARG32(2));
 	g_esp += 4u;
 }
 
 void Vector3Scale_entry(void)
 {
-	g_eax = Vector3Scale(ARG32(0), ARG32(1), ARG32(2));
+	Vector3Scale(ARG32(0), ARG32(1), ARG32(2));
 	g_esp += 4u;
 }
 
 void Vector3AddScaled_entry(void)
 {
-	g_eax = Vector3AddScaled(ARG32(0), ARG32(1), ARG32(2), ARG32(3));
+	Vector3AddScaled(ARG32(0), ARG32(1), ARG32(2), ARG32(3));
 	g_esp += 4u;
 }
 
@@ -2832,7 +2814,7 @@ void Vector3Clamp_entry(void)
 
 void Matrix4x4MultiplyInto_entry(void)
 {
-	g_eax = Matrix4x4MultiplyInto(ARG32(0), ARG32(1), ARG32(2));
+	g_ecx = Matrix4x4MultiplyInto(ARG32(0), ARG32(1), ARG32(2));
 	g_esp += 4u;
 }
 
@@ -2920,7 +2902,7 @@ void Matrix4x4Determinant_entry(void)
 
 void Matrix4x4Invert_entry(void)
 {
-	g_eax = Matrix4x4Invert(g_ecx, ARG32(0), ARG32(1));
+	Matrix4x4Invert(g_ecx, ARG32(0), ARG32(1));
 	g_esp += 4u;
 }
 
@@ -3014,23 +2996,19 @@ void QuaternionSlerpEase_entry(void)
 
 void MatrixGetColumnX_entry(void)
 {
-	g_eax = MatrixGetColumnX(ARG32(0), ARG32(1));
+	MatrixGetColumnX(ARG32(0), ARG32(1));
 	g_esp += 4u;
 }
 
 void MatrixGetColumnY_entry(void)
 {
-	uint32_t eax_out = g_eax;
-	uint32_t ecx_out = g_ecx;
-	MatrixGetColumnY(ARG32(0), ARG32(1), &eax_out, &ecx_out);
-	g_eax = eax_out;
-	g_ecx = ecx_out;
+	g_ecx = MatrixGetColumnY(ARG32(0), ARG32(1));
 	g_esp += 4u;
 }
 
 void MatrixGetColumnZ_entry(void)
 {
-	g_eax = MatrixGetColumnZ(ARG32(0), ARG32(1));
+	MatrixGetColumnZ(ARG32(0), ARG32(1));
 	g_esp += 4u;
 }
 
@@ -3058,7 +3036,7 @@ void FileReadTriples_entry(void)
 void FileReadPairs_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = FileReadPairs(ARG32(0), ARG32(1), ARG32(2));
+	FileReadPairs(ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -3069,7 +3047,7 @@ void FileReadPairs_entry(void)
 void FileReadQuads_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = FileReadQuads(ARG32(0), ARG32(1), ARG32(2));
+	FileReadQuads(ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -3122,13 +3100,23 @@ void Vector3Normalize_entry(void)
 
 void Vector3NormalizeReturnLength_entry(void)
 {
-	x87_push(Vector3NormalizeReturnLength(ARG32(0), ARG32(1)));
+	uint32_t ecx_out = g_ecx;
+	double f0_out;
+	Vector3NormalizeReturnLength(ARG32(0), ARG32(1), &ecx_out, &f0_out);
+	g_ecx = ecx_out;
+	x87_push(f0_out);
 	g_esp += 4u;
 }
 
 void Vector3Distance_entry(void)
 {
-	x87_push(Vector3Distance(ARG32(0), ARG32(1)));
+	uint32_t eax_out = g_eax;
+	uint32_t ecx_out = g_ecx;
+	double f0_out;
+	Vector3Distance(ARG32(0), ARG32(1), &eax_out, &ecx_out, &f0_out);
+	g_eax = eax_out;
+	g_ecx = ecx_out;
+	x87_push(f0_out);
 	g_esp += 4u;
 }
 

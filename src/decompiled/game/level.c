@@ -712,10 +712,7 @@ uint32_t LevelReleaseObjectTypes(uint32_t level_object, uint32_t edx)
 		{
 			type = eax & 0xFFFFu;
 			family = MEM16(esi + 2u);
-			g_edx = edx;
-			x86_call(GameObjectTypeRelease, 0x00026AA6u, 2, family, type);
-			ignored = g_eax;
-			edx = g_edx;
+			GameObjectTypeRelease(family, type, &ignored, &edx);
 		}
 		esi += 4u;
 		t1 = edi;
@@ -723,46 +720,25 @@ uint32_t LevelReleaseObjectTypes(uint32_t level_object, uint32_t edx)
 	} while (t1 != 1u);
 	type = 4u;
 	family = 0xDu;
-	g_edx = edx;
-	x86_call(GameObjectTypeRelease, 0x00026AB8u, 2, family, type);
-	ignored = g_eax;
-	edx = g_edx;
+	GameObjectTypeRelease(family, type, &ignored, &edx);
 	type = 0x1Bu;
 	family = 0xDu;
-	g_edx = edx;
-	x86_call(GameObjectTypeRelease, 0x00026AC1u, 2, family, type);
-	ignored = g_eax;
-	edx = g_edx;
+	GameObjectTypeRelease(family, type, &ignored, &edx);
 	type = 0xBu;
 	family = 0xAu;
-	g_edx = edx;
-	x86_call(GameObjectTypeRelease, 0x00026ACAu, 2, family, type);
-	ignored = g_eax;
-	edx = g_edx;
+	GameObjectTypeRelease(family, type, &ignored, &edx);
 	type = 0xEu;
 	family = 0xAu;
-	g_edx = edx;
-	x86_call(GameObjectTypeRelease, 0x00026AD3u, 2, family, type);
-	ignored = g_eax;
-	edx = g_edx;
+	GameObjectTypeRelease(family, type, &ignored, &edx);
 	type = 0xAu;
 	family = 0xAu;
-	g_edx = edx;
-	x86_call(GameObjectTypeRelease, 0x00026ADCu, 2, family, type);
-	ignored = g_eax;
-	edx = g_edx;
+	GameObjectTypeRelease(family, type, &ignored, &edx);
 	type = 0x10u;
 	family = 0xAu;
-	g_edx = edx;
-	x86_call(GameObjectTypeRelease, 0x00026AE5u, 2, family, type);
-	ignored = g_eax;
-	edx = g_edx;
+	GameObjectTypeRelease(family, type, &ignored, &edx);
 	type = 0xDu;
 	family = 0xAu;
-	g_edx = edx;
-	x86_call(GameObjectTypeRelease, 0x00026AEEu, 2, family, type);
-	ignored = g_eax;
-	edx = g_edx;
+	GameObjectTypeRelease(family, type, &ignored, &edx);
 	return edx;
 }
 

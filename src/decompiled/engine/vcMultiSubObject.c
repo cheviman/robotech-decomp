@@ -284,13 +284,13 @@ uint32_t SceneGraphCollectValidObjects(uint32_t esi, uint32_t query_box, uint32_
 
 /* Removes the entry at index ecx from the motion list whose count is at esi+0xF4 and whose 0x44-byte
    entries start at esi+0xF8, memmoving the following entries down and decrementing the count. */
-uint32_t MotionListRemoveAt(uint32_t ecx, uint32_t esi)
+void MotionListRemoveAt(uint32_t ecx, uint32_t esi)
 {
 	uint32_t count = 0, destination = 0, eax = 0, source = 0;
 
 	eax = MEM32(esi + 0xF4u);
 	if ((int32_t)eax <= (int32_t)ecx)
-		return eax;
+		return;
 	eax = eax - ecx - 1u;
 	if ((int32_t)eax > 0)
 	{
@@ -298,17 +298,16 @@ uint32_t MotionListRemoveAt(uint32_t ecx, uint32_t esi)
 		count = eax * 0x44u;
 		source = ecx + 0x13Cu;
 		destination = ecx + 0xF8u;
-		eax = x86_call(crt_memmove, 0x0011D53Du, 3, destination, source, count);
+		x86_call(crt_memmove, 0x0011D53Du, 3, destination, source, count);
 	}
 	MEM32(esi + 0xF4u) = MEM32(esi + 0xF4u) - 1u;
-	return eax;
 }
 
 /* Inserts a zeroed motion entry at index eax in the motion list at ebx+0xF8 (memmoving the following
    0x44-byte entries up and incrementing the count at ebx+0xF4, capped at 6). */
 void MotionListInsertAt(uint32_t eax, uint32_t ebx)
 {
-	uint32_t count = 0, destination = 0, eax_2 = 0, ecx = 0, esi = 0, ignored = 0, source = 0;
+	uint32_t count = 0, destination = 0, eax_2 = 0, ecx = 0, esi = 0, source = 0;
 
 	esi = eax;
 	eax_2 = MEM32(ebx + 0xF4u);
@@ -321,7 +320,7 @@ void MotionListInsertAt(uint32_t eax, uint32_t ebx)
 		count = eax_2 * 0x44u;
 		source = ecx + 0xF8u;
 		destination = ecx + 0x13Cu;
-		ignored = x86_call(crt_memmove, 0x0011D588u, 3, destination, source, count);
+		x86_call(crt_memmove, 0x0011D588u, 3, destination, source, count);
 	}
 	x86_rep_stos32(esi * 0x44u + ebx + 0xF8u, 0u, 0x11u);
 	eax_2 = MEM32(ebx + 0xF4u);
@@ -659,7 +658,7 @@ uint32_t ObjectUpdateHitMatrices(uint32_t esi)
    RayIntersectTransformedBox, returning the first hit result. */
 uint32_t vcMultiSubObjectRayHit(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t handle, uint32_t ray, uint32_t arg2, uint32_t hit)
 {
-	uint32_t eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0;
+	uint32_t box = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, handle_2 = 0, hit_2 = 0, position = 0, ray_2 = 0, rotation = 0;
 	uint32_t t1 = 0;
 	double f0 = 0;
 
@@ -754,7 +753,13 @@ uint32_t vcMultiSubObjectRayHit(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32
 			MEM32(g_esp) = eax;
 			g_esp = g_esp - 4u;
 			MEM32(g_esp) = ebp_2;
-			eax = x86_call(RayIntersectTransformedBox, 0x0011DD56u, 0);
+			box = MEM32(g_esp);
+			rotation = MEM32(g_esp + 4u);
+			position = MEM32(g_esp + 8u);
+			handle_2 = MEM32(g_esp + 0xCu);
+			ray_2 = MEM32(g_esp + 0x10u);
+			hit_2 = MEM32(g_esp + 0x14u);
+			eax = RayIntersectTransformedBox(box, rotation, position, handle_2, ray_2, hit_2);
 			g_esp = g_esp + 0x18u;
 			if (eax == 0u || (MEM8(g_esp + 0x50u) & 1u) == 0u)
 			{
@@ -2408,6 +2413,100 @@ uint32_t ObjectStopFade(uint32_t handle)
 	return eax;
 }
 
+/* Sets up a sampler of a transform track (a thiscall on the sampler record) for the track handle in eax
+   and a time in frames: the whole-frame index and the part of a frame, and the addresses of the frame
+   before and the frame after (wrapping to the first frame at the end); a track of 0 clears the record.
+   MeshUpdateSkinning calls it. */
+void TransformTrackSamplerInit(uint32_t eax, uint32_t ecx, uint32_t arg0, uint32_t *p_esi, uint32_t *p_edi)
+{
+	uint32_t esi = *p_esi;
+	uint32_t edi = *p_edi;
+	uint32_t eax_2 = 0, ecx_2 = 0, edi_2 = 0, edx = 0, esi_2 = 0;
+	uint32_t t1 = 0;
+	double f0 = 0, f0_2 = 0;
+
+	g_esp = g_esp - 8u;
+	MEM32(g_esp + 4u) = arg0;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = edi;
+	edi_2 = ecx;
+	if (eax == 0u)
+	{
+		x86_rep_stos32(edi_2, eax, 8u);
+		edi_2 = MEM32(g_esp);
+		g_esp = g_esp + 4u;
+		g_esp = g_esp + 8u;
+		*p_edi = edi_2;
+		return;
+	}
+	t1 = vcObjectCacheHandle;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi;
+	if (eax != t1)
+	{
+		if ((eax & ~0xFFFFFFu) != 0u)
+			esi_2 = 0u;
+		else
+		{
+			vcObjectCacheHandle = eax;
+			ecx = MEM32(vcClassByType(eax >> 16) + 0x6Cu);
+			eax_2 = MEM32((eax & 0xFFFFu) * 0x4Cu + ecx);
+			vcObjectCacheData = eax_2;
+			esi_2 = eax_2;
+		}
+	}
+	else
+		esi_2 = vcObjectCacheData;
+	f0 = FLOAT_AT(g_esp + 0xCu);
+	MEM32(edi_2) = esi_2;
+	eax_2 = x87_ftol(f0);
+	f0 = FLOAT_AT(g_esp + 0xCu);
+	MEM32(edi_2 + 0x14u) = eax_2;
+	edx = MEM32(esi_2 + 0x1Cu);
+	MEM32(edi_2 + 4u) = edx;
+	eax_2 = MEM32(esi_2 + 0x18u);
+	g_esp = g_esp - 8u;
+	MEMD(g_esp) = f0;
+	MEM32(edi_2 + 0x10u) = eax_2;
+	g_ecx = ecx;
+	g_edx = edx;
+	x86_call(crt_floor, 0x0011F61Bu, 0);
+	f0_2 = x87_pop();
+	eax_2 = MEM32(edi_2 + 0x14u);
+	MEMF(edi_2 + 0x1Cu) = (float)x87_round(FLOAT_AT(g_esp + 0x14u) - f0_2);
+	g_esp = g_esp + 8u;
+	if (eax_2 != 0u)
+	{
+		ecx_2 = MEM32(edi_2);
+		MEM32(edi_2 + 8u) = (((eax_2 - 1u) * MEM32(ecx_2 + 0x14u) + MEM32(ecx_2 + 0xCu)) << 5) + MEM32(ecx_2 + 0x1Cu);
+	}
+	else
+		MEM32(edi_2 + 8u) = eax_2;
+	ecx_2 = MEM32(edi_2);
+	esi_2 = MEM32(g_esp);
+	g_esp = g_esp + 4u;
+	eax_2++;
+	if ((int32_t)MEM32(ecx_2) <= (int32_t)eax_2)
+		eax_2 = 0u;
+	MEM32(edi_2 + 0x18u) = eax_2;
+	if (eax_2 != 0u)
+	{
+		MEM32(edi_2 + 0xCu) = ((MEM32(ecx_2 + 0x14u) * (eax_2 - 1u) + MEM32(ecx_2 + 0xCu)) << 5) + MEM32(ecx_2 + 0x1Cu);
+		edi_2 = MEM32(g_esp);
+		g_esp = g_esp + 4u;
+		g_esp = g_esp + 8u;
+		*p_esi = esi_2;
+		*p_edi = edi_2;
+		return;
+	}
+	MEM32(edi_2 + 0xCu) = eax_2;
+	edi_2 = MEM32(g_esp);
+	g_esp = g_esp + 4u;
+	g_esp = g_esp + 8u;
+	*p_esi = esi_2;
+	*p_edi = edi_2;
+}
+
 /* Reads the two current 0x20-byte key entries of the track state at esi and, unless the fraction at
    esi+0x1C is ~0 or the key cursor is exhausted, interpolates them with QuaternionSlerp into the
    quaternion at edx and computes the position into arg0, otherwise copies the current key. */
@@ -2617,9 +2716,9 @@ uint32_t MeshUpdateSkinning(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t e
 {
 	bool L_11FD1D = false;
 	uint8_t eax_2 = 0;
-	uint32_t a = 0, b = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, factor = 0, from = 0, heading = 0, ignored = 0, ignored_2 = 0, left = 0, matrix = 0, matrix_2 = 0, out = 0, pitch = 0, position = 0, position_2 = 0, quaternion = 0, quaternion_2 = 0, result = 0, right = 0, to = 0, weight = 0;
-	uint32_t t14 = 0, t26 = 0;
-	double f0 = 0, f1 = 0, f3 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0, t22 = 0, t23 = 0, t24 = 0, t25 = 0;
+	uint32_t a = 0, arg0 = 0, b = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, factor = 0, from = 0, heading = 0, ignored = 0, ignored_2 = 0, left = 0, matrix = 0, matrix_2 = 0, out = 0, pitch = 0, position = 0, position_2 = 0, quaternion = 0, quaternion_2 = 0, result = 0, right = 0, to = 0, weight = 0;
+	uint32_t t8 = 0, t20 = 0;
+	double f0 = 0, f1 = 0, f3 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0;
 
 	g_esp = g_esp - 8u;
 	MEM32(g_esp + 4u) = model;
@@ -2656,9 +2755,10 @@ uint32_t MeshUpdateSkinning(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t e
 	if ((int32_t)eax < 1)
 	{
 		g_esp = ebp_2 + 0x74u;
+		ebp_2 = MEM32(g_esp);
 		g_esp = g_esp + 4u;
 		g_esp = g_esp + 8u;
-		return eax;
+		return ebp_2;
 	}
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = ebx;
@@ -2677,9 +2777,8 @@ uint32_t MeshUpdateSkinning(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t e
 				g_esp = g_esp - 4u;
 				MEM32(g_esp) = MEM32(esi_2 - 0x30u);
 				ecx = ebp_2 + ebx_2 - 0x220u;
-				g_eax = eax;
-				g_ecx = ecx;
-				x86_call(TransformTrackSamplerInit, 0x0011FA37u, 0);
+				arg0 = MEM32(g_esp);
+				TransformTrackSamplerInit(eax, ecx, arg0, &esi_2, &edi_2);
 				g_esp = g_esp + 4u;
 				if ((MEM8(esi_2) & 4u) != 0u)
 				{
@@ -2687,9 +2786,8 @@ uint32_t MeshUpdateSkinning(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t e
 					g_esp = g_esp - 4u;
 					MEM32(g_esp) = MEM32(esi_2 - 0x2Cu);
 					ecx = ebp_2 + ebx_2 - 0x2E0u;
-					g_eax = eax;
-					g_ecx = ecx;
-					x86_call(TransformTrackSamplerInit, 0x0011FA53u, 0);
+					arg0 = MEM32(g_esp);
+					TransformTrackSamplerInit(eax, ecx, arg0, &esi_2, &edi_2);
 					g_esp = g_esp + 4u;
 				}
 			}
@@ -2707,15 +2805,11 @@ uint32_t MeshUpdateSkinning(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t e
 		esi_2 = edi_2 + 0x134u;
 		for (;;)
 		{
-			f0 = x87_round(FLOAT_AT(esi_2 + 4u) * FLOAT_AT(esi_2));
-			t1 = 1.0;
-			eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);
-			if (f0 != t1 || (MEM8(esi_2 - 4u) & 1u) == 0u)
+			if (x87_round(FLOAT_AT(esi_2 + 4u) * FLOAT_AT(esi_2)) != 1.0 || (MEM8(esi_2 - 4u) & 1u) == 0u)
 			{
 				esi_2 += 0x44u;
-				eax = MEM32(edi_2 + 0xF4u) - 1u;
 				ecx++;
-				if ((int32_t)eax <= (int32_t)ecx)
+				if ((int32_t)(MEM32(edi_2 + 0xF4u) - 1u) <= (int32_t)ecx)
 					break;
 				continue;
 			}
@@ -2733,10 +2827,7 @@ uint32_t MeshUpdateSkinning(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t e
 			do
 			{
 				esi_2 = ebx_2;
-				f0 = x87_round(FLOAT_AT(ecx + 4u) * FLOAT_AT(ecx));
-				t2 = 0.0f;
-				eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
-				if (f0 > t2)
+				if (x87_round(FLOAT_AT(ecx + 4u) * FLOAT_AT(ecx)) > 0.0f)
 					break;
 				ecx += 0x44u;
 				ebx_2++;
@@ -2750,28 +2841,16 @@ uint32_t MeshUpdateSkinning(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t e
 		for (;;)
 		{
 			esi_2 = ebx_2;
-			f0 = x87_round(FLOAT_AT(ecx + 4u) * FLOAT_AT(ecx));
-			t3 = 0.0f;
-			eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t3, 0u);
-			if (!(f0 > t3))
+			if (!(x87_round(FLOAT_AT(ecx + 4u) * FLOAT_AT(ecx)) > 0.0f))
 			{
 				esi_2 = edi_2 - 2u;
-				f0 = x87_round(FLOAT_AT(ecx + 0x48u) * FLOAT_AT(ecx + 0x44u));
-				t4 = 0.0f;
-				eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
-				if (!(f0 > t4))
+				if (!(x87_round(FLOAT_AT(ecx + 0x48u) * FLOAT_AT(ecx + 0x44u)) > 0.0f))
 				{
 					esi_2 = edi_2 - 1u;
-					f0 = x87_round(FLOAT_AT(ecx + 0x8Cu) * FLOAT_AT(ecx + 0x88u));
-					t5 = 0.0f;
-					eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t5, 0u);
-					if (!(f0 > t5))
+					if (!(x87_round(FLOAT_AT(ecx + 0x8Cu) * FLOAT_AT(ecx + 0x88u)) > 0.0f))
 					{
 						esi_2 = edi_2;
-						f0 = x87_round(FLOAT_AT(ecx + 0xD0u) * FLOAT_AT(ecx + 0xCCu));
-						t6 = 0.0f;
-						eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t6, 0u);
-						if (!(f0 > t6))
+						if (!(x87_round(FLOAT_AT(ecx + 0xD0u) * FLOAT_AT(ecx + 0xCCu)) > 0.0f))
 						{
 							ebx_2 += 4u;
 							ecx += 0x110u;
@@ -2785,10 +2864,7 @@ uint32_t MeshUpdateSkinning(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t e
 							do
 							{
 								esi_2 = ebx_2;
-								f0 = x87_round(FLOAT_AT(ecx + 4u) * FLOAT_AT(ecx));
-								t2 = 0.0f;
-								eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
-								if (f0 > t2)
+								if (x87_round(FLOAT_AT(ecx + 4u) * FLOAT_AT(ecx)) > 0.0f)
 									break;
 								ecx += 0x44u;
 								ebx_2++;
@@ -2806,9 +2882,10 @@ uint32_t MeshUpdateSkinning(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t e
 	if ((int32_t)edx < (int32_t)esi_2)
 	{
 		g_esp = ebp_2 + 0x74u;
+		ebp_2 = MEM32(g_esp);
 		g_esp = g_esp + 4u;
 		g_esp = g_esp + 8u;
-		return eax;
+		return ebp_2;
 	}
 	eax = edx * 0x44u + edi_2 + 0x130u;
 	MEM32(ebp_2 - 0xB4u) = eax;
@@ -2819,9 +2896,10 @@ uint32_t MeshUpdateSkinning(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t e
 		if ((int32_t)ecx < (int32_t)esi_2)
 		{
 			g_esp = ebp_2 + 0x74u;
+			ebp_2 = MEM32(g_esp);
 			g_esp = g_esp + 4u;
 			g_esp = g_esp + 8u;
-			return eax;
+			return ebp_2;
 		}
 	}
 	eax = MEM32(ebp_2 - 0x5Cu);
@@ -2831,9 +2909,10 @@ uint32_t MeshUpdateSkinning(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t e
 		eax = MEM32(ebp_2 + 0x7Cu);
 		MEM32(eax + 0xC0u) = MEM32(eax + 0xC0u) | 4u;
 		g_esp = ebp_2 + 0x74u;
+		ebp_2 = MEM32(g_esp);
 		g_esp = g_esp + 4u;
 		g_esp = g_esp + 8u;
-		return eax;
+		return ebp_2;
 	}
 	ebx_2 = MEM32(ebp_2 - 0x60u) + 8u;
 	ecx = MEM32(ebp_2 + 0x18u) + 0x3Cu;
@@ -2921,16 +3000,16 @@ uint32_t MeshUpdateSkinning(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t e
 							ebx_2 = MEM32(ebp_2 + 0x70u);
 							ecx = MEM32(ebp_2 + 0x58u);
 							eax = MEM32(ebp_2 + 0x5Cu);
-							t7 = x87_round(FLOAT_AT(ecx + 8u) - FLOAT_AT(ebx_2 + 8u));
-							t8 = x87_round(x87_round(FLOAT_AT(ecx) - FLOAT_AT(ebx_2)) * FLOAT_AT(ebp_2 + 0x68u));
-							t9 = x87_round(x87_round(FLOAT_AT(ecx + 4u) - FLOAT_AT(ebx_2 + 4u)) * FLOAT_AT(ebp_2 + 0x68u));
-							t10 = x87_round(t7 * FLOAT_AT(ebp_2 + 0x68u));
-							t11 = x87_round(t8 + FLOAT_AT(ebx_2));
-							t12 = x87_round(t9 + FLOAT_AT(ebx_2 + 4u));
-							t13 = x87_round(t10 + FLOAT_AT(ebx_2 + 8u));
-							MEMF(eax) = (float)t11;
-							MEMF(eax + 4u) = (float)t12;
-							MEMF(eax + 8u) = (float)t13;
+							t1 = x87_round(FLOAT_AT(ecx + 8u) - FLOAT_AT(ebx_2 + 8u));
+							t2 = x87_round(x87_round(FLOAT_AT(ecx) - FLOAT_AT(ebx_2)) * FLOAT_AT(ebp_2 + 0x68u));
+							t3 = x87_round(x87_round(FLOAT_AT(ecx + 4u) - FLOAT_AT(ebx_2 + 4u)) * FLOAT_AT(ebp_2 + 0x68u));
+							t4 = x87_round(t1 * FLOAT_AT(ebp_2 + 0x68u));
+							t5 = x87_round(t2 + FLOAT_AT(ebx_2));
+							t6 = x87_round(t3 + FLOAT_AT(ebx_2 + 4u));
+							t7 = x87_round(t4 + FLOAT_AT(ebx_2 + 8u));
+							MEMF(eax) = (float)t5;
+							MEMF(eax + 4u) = (float)t6;
+							MEMF(eax + 8u) = (float)t7;
 							ebx_2 = MEM32(ebp_2 - 8u);
 							g_esp = g_esp + 0x10u;
 						}
@@ -3002,12 +3081,12 @@ uint32_t MeshUpdateSkinning(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t e
 				}
 			}
 			ecx = MEM32(ebp_2 + 0x60u) - 0x20u;
-			t14 = MEM32(ebp_2 + 0x1Cu);
+			t8 = MEM32(ebp_2 + 0x1Cu);
 			edi_2 -= 0x44u;
 			MEM32(ebp_2 + 0x50u) = edi_2;
 			MEM32(ebp_2 + 0x60u) = ecx;
-			MEM32(ebp_2 + 0x1Cu) = t14 - 1u;
-		} while (t14 != 1u);
+			MEM32(ebp_2 + 0x1Cu) = t8 - 1u;
+		} while (t8 != 1u);
 		esi_2 = MEM32(MEM32(ebp_2 - 0xCu));
 		ecx = ebp_2 + 0x20u;
 		if (esi_2 != 0xFFFFFFFFu)
@@ -3137,10 +3216,10 @@ uint32_t MeshUpdateSkinning(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t e
 				ecx = MEM32(ebp_2 + 0x58u);
 				edx = MEM32(ebp_2 + 0x70u);
 				f1 = x87_round(x87_round(x87_round(FLOAT_AT(ebx_2 + 0xCu) * FLOAT_AT(ecx)) + x87_round(x87_round(FLOAT_AT(ebx_2 + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx_2 + 0x14u) * FLOAT_AT(ecx + 8u)))) + FLOAT_AT(edx + 4u));
-				t15 = x87_round(x87_round(x87_round(FLOAT_AT(ebx_2 + 0x18u) * FLOAT_AT(ecx)) + x87_round(x87_round(FLOAT_AT(ebx_2 + 0x1Cu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx_2 + 0x20u) * FLOAT_AT(ecx + 8u)))) + FLOAT_AT(edx + 8u));
+				t9 = x87_round(x87_round(x87_round(FLOAT_AT(ebx_2 + 0x18u) * FLOAT_AT(ecx)) + x87_round(x87_round(FLOAT_AT(ebx_2 + 0x1Cu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx_2 + 0x20u) * FLOAT_AT(ecx + 8u)))) + FLOAT_AT(edx + 8u));
 				MEMF(eax) = (float)x87_round(x87_round(x87_round(FLOAT_AT(ebx_2) * FLOAT_AT(ecx)) + x87_round(x87_round(FLOAT_AT(ebx_2 + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx_2 + 8u) * FLOAT_AT(ecx + 8u)))) + FLOAT_AT(edx));
 				MEMF(eax + 4u) = (float)f1;
-				MEMF(eax + 8u) = (float)t15;
+				MEMF(eax + 8u) = (float)t9;
 				esi_2 = MEM32(ebp_2 + 0x4Cu);
 				MEM32(ebp_2 + 0x58u) = ebp_2 - 0x30u;
 				MEM32(ebp_2 + 0x5Cu) = esi_2 + 8u;
@@ -3149,25 +3228,25 @@ uint32_t MeshUpdateSkinning(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t e
 				ecx = MEM32(ebp_2 + 0x58u);
 				eax = MEM32(ebp_2 + 0x70u);
 				f1 = x87_round(FLOAT_AT(ebx_2 + 4u) - FLOAT_AT(ecx + 4u));
-				t16 = x87_round(FLOAT_AT(ebx_2 + 8u) - FLOAT_AT(ecx + 8u));
+				t10 = x87_round(FLOAT_AT(ebx_2 + 8u) - FLOAT_AT(ecx + 8u));
 				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx_2) - FLOAT_AT(ecx));
 				MEMF(eax + 4u) = (float)f1;
-				MEMF(eax + 8u) = (float)t16;
+				MEMF(eax + 8u) = (float)t10;
 				MEM32(ebp_2 + 0x70u) = ebp_2 - 0x18u;
 				ebx_2 = MEM32(ebp_2 + 0x70u);
-				t17 = x87_round(FLOAT_AT(ebx_2 + 8u) * FLOAT_AT(ebx_2 + 8u));
-				f0 = x87_round(t17 + x87_round(x87_round(FLOAT_AT(ebx_2 + 4u) * FLOAT_AT(ebx_2 + 4u)) + x87_round(FLOAT_AT(ebx_2) * FLOAT_AT(ebx_2))));
+				t11 = x87_round(FLOAT_AT(ebx_2 + 8u) * FLOAT_AT(ebx_2 + 8u));
+				f0 = x87_round(t11 + x87_round(x87_round(FLOAT_AT(ebx_2 + 4u) * FLOAT_AT(ebx_2 + 4u)) + x87_round(FLOAT_AT(ebx_2) * FLOAT_AT(ebx_2))));
 				if (!(0.0f >= f0))
 				{
 					f0 = x87_round(sqrt(f0));
 					f1 = x87_round(1.0 / f0);
 					f3 = f1;
-					t18 = x87_round(FLOAT_AT(ebx_2 + 8u) * f3);
-					t19 = x87_round(FLOAT_AT(ebx_2 + 4u) * f1);
-					t20 = x87_round(f3 * FLOAT_AT(ebx_2));
-					MEMF(ebx_2 + 8u) = (float)t18;
-					MEMF(ebx_2 + 4u) = (float)t19;
-					MEMF(ebx_2) = (float)t20;
+					t12 = x87_round(FLOAT_AT(ebx_2 + 8u) * f3);
+					t13 = x87_round(FLOAT_AT(ebx_2 + 4u) * f1);
+					t14 = x87_round(f3 * FLOAT_AT(ebx_2));
+					MEMF(ebx_2 + 8u) = (float)t12;
+					MEMF(ebx_2 + 4u) = (float)t13;
+					MEMF(ebx_2) = (float)t14;
 					MEMF(ebp_2 + 0x68u) = (float)f0;
 				}
 				else
@@ -3178,14 +3257,14 @@ uint32_t MeshUpdateSkinning(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t e
 				eax = MEM32(ebp_2 + 0x5Cu);
 				ebx_2 = MEM32(ebp_2 + 0x58u);
 				ecx = MEM32(ebp_2 + 0x70u);
-				t21 = x87_round(FLOAT_AT(ebx_2 + 0x18u) * FLOAT_AT(ecx + 8u));
-				t22 = x87_round(FLOAT_AT(ebx_2 + 0x1Cu) * FLOAT_AT(ecx + 8u));
-				f1 = x87_round(t22 + x87_round(x87_round(FLOAT_AT(ebx_2 + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx_2 + 4u) * FLOAT_AT(ecx))));
-				t23 = x87_round(FLOAT_AT(ebx_2 + 0x20u) * FLOAT_AT(ecx + 8u));
-				t24 = x87_round(t23 + x87_round(x87_round(FLOAT_AT(ebx_2 + 0x14u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx_2 + 8u) * FLOAT_AT(ecx))));
-				MEMF(eax) = (float)x87_round(t21 + x87_round(x87_round(FLOAT_AT(ebx_2 + 0xCu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx_2) * FLOAT_AT(ecx))));
+				t15 = x87_round(FLOAT_AT(ebx_2 + 0x18u) * FLOAT_AT(ecx + 8u));
+				t16 = x87_round(FLOAT_AT(ebx_2 + 0x1Cu) * FLOAT_AT(ecx + 8u));
+				f1 = x87_round(t16 + x87_round(x87_round(FLOAT_AT(ebx_2 + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx_2 + 4u) * FLOAT_AT(ecx))));
+				t17 = x87_round(FLOAT_AT(ebx_2 + 0x20u) * FLOAT_AT(ecx + 8u));
+				t18 = x87_round(t17 + x87_round(x87_round(FLOAT_AT(ebx_2 + 0x14u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx_2 + 8u) * FLOAT_AT(ecx))));
+				MEMF(eax) = (float)x87_round(t15 + x87_round(x87_round(FLOAT_AT(ebx_2 + 0xCu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx_2) * FLOAT_AT(ecx))));
 				MEMF(eax + 4u) = (float)f1;
-				MEMF(eax + 8u) = (float)t24;
+				MEMF(eax + 8u) = (float)t18;
 				g_esp = g_esp - 4u;
 				MEM32(g_esp) = ebp_2 + 0x64u;
 				g_esp = g_esp - 4u;
@@ -3223,9 +3302,9 @@ uint32_t MeshUpdateSkinning(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t e
 				else
 					MEM32(ebp_2 + 0x6Cu) = MEM32(esi_2 + 0x14u);
 				f0 = FLOAT_AT(ebp_2 + 0x64u);
-				t25 = FLOAT_AT(esi_2 + 0x18u);
+				t19 = FLOAT_AT(esi_2 + 0x18u);
 				MEM32(esi_2 + 0x30u) = MEM32(ebp_2 + 0x6Cu);
-				if (!(f0 < t25))
+				if (!(f0 < t19))
 				{
 					if (FLOAT_AT(ebp_2 + 0x64u) > FLOAT_AT(esi_2 + 0x20u))
 						MEM32(ebp_2 + 0x64u) = MEM32(esi_2 + 0x20u);
@@ -3357,9 +3436,9 @@ uint32_t MeshUpdateSkinning(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t e
 				MEM32(eax + 0x34u) = 0x3F800000u;
 				ebx_2 = eax;
 			}
-			t26 = MEM32(ebp_2 - 0x58u);
-			MEM32(ebp_2 - 0x58u) = t26 - 1u;
-			if (t26 == 1u)
+			t20 = MEM32(ebp_2 - 0x58u);
+			MEM32(ebp_2 - 0x58u) = t20 - 1u;
+			if (t20 == 1u)
 				MEM32(ebp_2 + 0x4Cu) = 0u;
 			else
 				MEM32(ebp_2 + 0x4Cu) = ecx + 0x3Cu;
@@ -3375,9 +3454,10 @@ uint32_t MeshUpdateSkinning(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t e
 	eax = MEM32(ebp_2 + 0x7Cu);
 	MEM32(eax + 0xC0u) = MEM32(eax + 0xC0u) | 4u;
 	g_esp = ebp_2 + 0x74u;
+	ebp_2 = MEM32(g_esp);
 	g_esp = g_esp + 4u;
 	g_esp = g_esp + 8u;
-	return eax;
+	return ebp_2;
 }
 
 /* For each source entry of the object at +0xBC, copies or builds a 0x40 matrix into the object's matrix
@@ -4126,15 +4206,352 @@ uint32_t ObjectCacheSetHandle(uint32_t record, uint32_t handle)
 	return eax;
 }
 
+/* Brings the motion list of the object handle in arg0 up to vcGameTime when it holds motions and was not
+   brought up this time (+0xF0): clears bit 1 of its +0xC0, drops the motions that have faded to nothing
+   (MotionListRemoveAt) and moves the others on by the time passed times their speed. EntityUpdate and
+   ItemStartMotion call it. */
+void MotionListUpdate(uint32_t edi, uint32_t arg0, uint32_t *p_eax, uint32_t *p_ebp)
+{
+	uint16_t eax_2 = 0;
+	uint32_t count = 0, destination = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi_2 = 0, edx = 0, esi = 0, handle = 0, ignored = 0, initialize = 0, model = 0, pass_flags = 0, source = 0;
+	uint32_t stack = 0, stack_8 = 0, stack_C = 0, stack_10 = 0, saved_ebp = 0, saved_edi = 0, saved_arg0 = 0;
+	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
+	double f0 = 0, f1 = 0;
+
+	saved_arg0 = arg0;
+	ecx = arg0;
+	if (ecx != vcObjectCacheHandle)
+	{
+		if (ecx == 0u || (ecx & ~0xFFFFFFu) != 0u)
+			stack_10 = 0u;
+		else
+		{
+			eax = vcClassByType(ecx >> 16);
+			vcObjectCacheHandle = ecx;
+			eax = MEM32((ecx & 0xFFFFu) * 0x4Cu + MEM32(eax + 0x6Cu));
+			vcObjectCacheData = eax;
+			stack_10 = eax;
+		}
+	}
+	else
+		stack_10 = vcObjectCacheData;
+	ebx = stack_10;
+	eax = MEM32(ebx + 0xF4u);
+	MEM32(ebx + 0xC0u) = MEM32(ebx + 0xC0u) & ~1u;
+	if ((int32_t)eax >= 1)
+	{
+		eax = MEM32(ebx + 0xF0u);
+		esi = vcGameTime;
+		stack = esi;
+		if (eax == esi)
+		{
+			*p_eax = eax;
+			return;
+		}
+		saved_ebp = *p_ebp;
+		saved_edi = edi;
+		handle = ecx;
+		eax = MotionListFindActiveIndex(handle);
+		ebp = eax;
+		eax = MEM32(ebx + 0xBCu);
+		vcObjectCacheResolve(&eax, &ignored);
+		eax = MEM32(ebx + 0xF4u);
+		if ((int32_t)eax > 1 && ebp != 0xFFFFFFFFu)
+		{
+			edi_2 = eax - 1u;
+			if ((int32_t)ebp < (int32_t)edi_2)
+			{
+				ebx = edi_2 * 0x44u + ebx + 0x134u;
+				do
+				{
+					if ((MEM8(ebx - 4u) & 1u) != 0u && FLOAT_AT(ebx) == 0.0f)
+					{
+						esi = stack_10;
+						ecx = edi_2;
+						MotionListRemoveAt(ecx, esi);
+						esi = stack;
+					}
+					edi_2--;
+					ebx -= 0x44u;
+				} while ((int32_t)ebp < (int32_t)edi_2);
+			}
+		}
+		ebx = stack_10;
+		t1 = MEM32(ebx + 0xF4u) - 1u;
+		ebp = t1;
+		if ((int32_t)t1 < 0)
+		{
+			ecx = MEM32(ebx + 0xC0u) | 1u;
+			edi_2 = saved_edi;
+			MEM32(ebx + 0xF0u) = esi;
+			MEM32(ebx + 0xC0u) = ecx;
+			*p_ebp = saved_ebp;
+			if ((ecx & 1u) != 0u)
+			{
+				model = ebx;
+				*p_ebp = MeshUpdateSkinning(ebx, *p_ebp, esi, edi_2, model);
+			}
+			pass_flags = 0u;
+			initialize = 1u;
+			handle = saved_arg0;
+			eax = vcSceneObjectRefresh(handle, initialize, pass_flags);
+			*p_eax = eax;
+			return;
+		}
+		edi_2 = ebp * 0x44u + ebx + 0x100u;
+		do
+		{
+			if ((MEM8(edi_2 + 0x30u) & 0x40u) == 0u || esi < MEM32(edi_2 + 0x24u))
+			{
+				edx = esi - MEM32(ebx + 0xF0u);
+				stack = edx;
+				f0 = (double)(int32_t)stack;
+				if ((int32_t)edx < 0)
+					f0 = x87_round(f0 + 4.2949673e+09f);
+				eax = MEM32(edi_2 - 8u);
+				stack = float_to_bits((float)x87_round(x87_round(f0 * FLOAT_AT(edi_2 + 0x14u)) * 0.001f));
+				if (eax != 0u)
+				{
+					if (eax != vcObjectCacheHandle)
+					{
+						if ((eax & ~0xFFFFFFu) != 0u)
+							ecx = 0u;
+						else
+						{
+							vcObjectCacheHandle = eax;
+							eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+							vcObjectCacheData = eax;
+							ecx = eax;
+						}
+					}
+					else
+						ecx = vcObjectCacheData;
+					MEM32(edi_2 + 8u) = MEM32(edi_2);
+					f0 = x87_round(x87_round(x87_float(stack) * FLOAT_AT(ecx + 8u)) + FLOAT_AT(edi_2));
+					stack_C = float_to_bits((float)f0);
+					MEMF(edi_2) = (float)f0;
+					if (!(FLOAT_AT(ecx + 8u) > 0.0f))
+					{
+						if (FLOAT_AT(ecx + 8u) < 0.0f)
+						{
+							ebx = MEM32(edi_2 + 0x30u);
+							eax_2 = (uint16_t)x87_status(x87_float(stack_C), 0.0f, 0u);
+							if ((ebx & 0x20u) == 0u)
+							{
+								if (x86_parity_even((eax_2 >> 8) & 5u) == 0u)
+									MEM32(edi_2) = 0u;
+							}
+							else if (x86_parity_even((eax_2 >> 8) & 5u) == 0u)
+							{
+								f0 = x87_float(stack_C);
+								f1 = (double)(int32_t)MEM32(ecx);
+								MEMF(edi_2) = (float)x87_CIfmod(0x121003u, f0, f1);
+								if ((int8_t)ebx < 0)
+								{
+									t2 = MEM32(edi_2 + 0x2Cu);
+									MEM32(edi_2 + 0x2Cu) = t2 - 1u;
+									if (t2 == 1u)
+										MEM32(edi_2 + 0x30u) = ebx & ~0xA0u;
+								}
+							}
+						}
+					}
+					else
+					{
+						ebx = MEM32(edi_2 + 0x30u);
+						if ((ebx & 0x20u) == 0u)
+						{
+							stack_8 = MEM32(ecx) - 1u;
+							f0 = (double)(int32_t)stack_8;
+							if (x87_float(stack_C) >= f0)
+								MEMF(edi_2) = (float)f0;
+						}
+						else
+						{
+							stack_8 = float_to_bits((float)(double)(int32_t)MEM32(ecx));
+							if (x87_float(stack_C) >= x87_float(stack_8))
+							{
+								f0 = x87_float(stack_C);
+								f1 = x87_float(stack_8);
+								MEMF(edi_2) = (float)x87_CIfmod(0x121003u, f0, f1);
+								if ((int8_t)ebx < 0)
+								{
+									t2 = MEM32(edi_2 + 0x2Cu);
+									MEM32(edi_2 + 0x2Cu) = t2 - 1u;
+									if (t2 == 1u)
+										MEM32(edi_2 + 0x30u) = ebx & ~0xA0u;
+								}
+							}
+						}
+					}
+				}
+				if ((MEM8(edi_2 + 0x30u) & 4u) != 0u)
+				{
+					eax = MEM32(edi_2 - 4u);
+					if (eax != 0u)
+					{
+						if (eax != vcObjectCacheHandle)
+						{
+							if ((eax & ~0xFFFFFFu) != 0u)
+								ecx = 0u;
+							else
+							{
+								vcObjectCacheHandle = eax;
+								eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+								vcObjectCacheData = eax;
+								ecx = eax;
+							}
+						}
+						else
+							ecx = vcObjectCacheData;
+						MEM32(edi_2 + 0xCu) = MEM32(edi_2 + 4u);
+						f0 = x87_round(x87_round(x87_float(stack) * FLOAT_AT(ecx + 8u)) + FLOAT_AT(edi_2 + 4u));
+						stack_C = float_to_bits((float)f0);
+						MEMF(edi_2 + 4u) = (float)f0;
+						if (!(FLOAT_AT(ecx + 8u) > 0.0f))
+						{
+							if (FLOAT_AT(ecx + 8u) < 0.0f)
+							{
+								ebx = MEM32(edi_2 + 0x30u);
+								eax_2 = (uint16_t)x87_status(x87_float(stack_C), 0.0f, 0u);
+								if ((ebx & 0x20u) == 0u)
+								{
+									if (x86_parity_even((eax_2 >> 8) & 5u) == 0u)
+										MEM32(edi_2 + 4u) = 0u;
+								}
+								else if (x86_parity_even((eax_2 >> 8) & 5u) == 0u)
+								{
+									MEMF(edi_2 + 4u) = (float)x87_CIfmod(0x121143u, x87_float(stack_C), (double)(int32_t)MEM32(ecx));
+									if ((int8_t)ebx < 0)
+									{
+										t3 = MEM32(edi_2 + 0x2Cu);
+										MEM32(edi_2 + 0x2Cu) = t3 - 1u;
+										if (t3 == 1u)
+											MEM32(edi_2 + 0x30u) = ebx & ~0xA0u;
+									}
+								}
+							}
+						}
+						else
+						{
+							ebx = MEM32(edi_2 + 0x30u);
+							if ((ebx & 0x20u) == 0u)
+							{
+								stack = MEM32(ecx) - 1u;
+								f0 = (double)(int32_t)stack;
+								if (x87_float(stack_C) >= f0)
+									MEMF(edi_2 + 4u) = (float)f0;
+							}
+							else
+							{
+								stack_8 = float_to_bits((float)(double)(int32_t)MEM32(ecx));
+								if (x87_float(stack_C) >= x87_float(stack_8))
+								{
+									MEMF(edi_2 + 4u) = (float)x87_CIfmod(0x1210D3u, x87_float(stack_C), x87_float(stack_8));
+									if ((int8_t)ebx < 0)
+									{
+										t4 = MEM32(edi_2 + 0x2Cu);
+										MEM32(edi_2 + 0x2Cu) = t4 - 1u;
+										if (t4 == 1u)
+											MEM32(edi_2 + 0x30u) = ebx & ~0xA0u;
+									}
+								}
+							}
+						}
+					}
+				}
+				eax = MEM32(edi_2 + 0x30u);
+				if ((eax & 8u) != 0u)
+				{
+					ecx = MEM32(edi_2 + 0x1Cu);
+					edx = MEM32(edi_2 + 0x18u);
+					if (ecx + edx <= esi)
+					{
+						eax &= ~8u;
+						MEM32(edi_2 + 0x34u) = 0x3F800000u;
+						MEM32(edi_2 + 0x30u) = eax;
+						if ((eax & 0x20u) != 0u && (eax & 1u) != 0u)
+							MEM32(stack_10 + 0xF4u) = ebp + 1u;
+					}
+					else
+					{
+						eax = esi - edx;
+						stack = eax;
+						f0 = (double)(int32_t)stack;
+						if ((int32_t)eax < 0)
+							f0 = x87_round(f0 + 4.2949673e+09f);
+						stack = ecx;
+						f1 = (double)(int32_t)stack;
+						if ((int32_t)ecx < 0)
+							f1 = x87_round(f1 + 4.2949673e+09f);
+						MEMF(edi_2 + 0x34u) = (float)x87_round(f0 / f1);
+					}
+				}
+				if ((MEM8(edi_2 + 0x30u) & 0x10u) != 0u)
+				{
+					eax = MEM32(edi_2 + 0x24u);
+					ecx = MEM32(edi_2 + 0x20u);
+					if (eax - ecx < esi)
+					{
+						eax -= esi;
+						stack = eax;
+						f0 = (double)(int32_t)stack;
+						if ((int32_t)eax < 0)
+							f0 = x87_round(f0 + 4.2949673e+09f);
+						stack = ecx;
+						f1 = (double)(int32_t)stack;
+						if ((int32_t)ecx < 0)
+							f1 = x87_round(f1 + 4.2949673e+09f);
+						MEMF(edi_2 + 0x34u) = (float)x87_round(f0 / f1);
+					}
+				}
+				ebx = stack_10;
+			}
+			else
+			{
+				eax = MEM32(ebx + 0xF4u);
+				if ((int32_t)ebp < (int32_t)eax)
+				{
+					eax = eax - ebp - 1u;
+					if ((int32_t)eax > 0)
+					{
+						count = eax * 0x44u;
+						source = edi_2 + 0x3Cu;
+						destination = edi_2 - 8u;
+						x86_call(crt_memmove, 0x00120EE1u, 3, destination, source, count);
+					}
+					MEM32(ebx + 0xF4u) = MEM32(ebx + 0xF4u) - 1u;
+				}
+			}
+			ebp--;
+			edi_2 -= 0x44u;
+		} while ((int32_t)ebp >= 0);
+		ecx = MEM32(ebx + 0xC0u) | 1u;
+		edi_2 = saved_edi;
+		MEM32(ebx + 0xF0u) = esi;
+		MEM32(ebx + 0xC0u) = ecx;
+		*p_ebp = saved_ebp;
+		if ((ecx & 1u) != 0u)
+		{
+			model = ebx;
+			*p_ebp = MeshUpdateSkinning(ebx, *p_ebp, esi, edi_2, model);
+		}
+		pass_flags = 0u;
+		initialize = 1u;
+		handle = saved_arg0;
+		eax = vcSceneObjectRefresh(handle, initialize, pass_flags);
+		*p_eax = eax;
+		return;
+	}
+	*p_eax = eax;
+}
+
 /* Calls MotionListUpdate with 0 and 1 and the object handle it is given and returns its result;
    ItemStartMotion passes the object from field +0x54 and PlayerStandInMSONodeUpdate calls it when a
    linked object is unloaded. */
-uint32_t LinkedObjectUnload(uint32_t handle)
+void LinkedObjectUnload(uint32_t edi, uint32_t handle, uint32_t *p_eax, uint32_t *p_ebp)
 {
-	uint32_t eax = 0;
-
-	eax = x86_call(MotionListUpdate, 0x00000000u, 1, handle);
-	return eax;
+	MotionListUpdate(edi, handle, p_eax, p_ebp);
 }
 
 /* Forwards its four arguments straight to ObjectGetBoneWorldTransform. */
@@ -4906,10 +5323,10 @@ uint32_t vcMultiSubObject_Load(uint32_t handle, uint32_t file, uint32_t version,
 
 /* Registers the vcMultiSubObject class (class 0xC, version 8) with its callbacks and the scene functions
    of its type (collision traces of sub-objects, the transform of a node). */
-uint32_t vcMultiSubObject_Register(void)
+void vcMultiSubObject_Register(void)
 {
 	uint8_t ecx_2 = 0;
-	uint32_t capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0, functions = 0, ignored = 0, type = 0;
+	uint32_t capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0, functions = 0, type = 0;
 
 	edx = MEM32(VcMultiSubObjectText_VA + 0x8u);
 	g_esp = g_esp - 0x84u;
@@ -4938,7 +5355,6 @@ uint32_t vcMultiSubObject_Register(void)
 	MEM32(g_esp + 0x50u) = 8u;
 	g_edx = edx;
 	x86_call(vcRegisterClass_entry, 0x00121D79u, 2, desc, capacity);
-	ignored = g_eax;
 	edx = g_edx;
 	x86_rep_stos32(g_esp, 0u, 0xAu);
 	functions = g_esp;
@@ -4952,9 +5368,8 @@ uint32_t vcMultiSubObject_Register(void)
 	MEM32(g_esp + 0xCu) = 0x11DD90u;
 	MEM32(g_esp + 0x24u) = 0x121270u;
 	MEM32(g_esp + 4u) = 0x11DFA0u;
-	eax = x86_call(vcSceneObjectRegisterType_entry, 0x00121DDAu, 2, type, functions);
+	x86_call(vcSceneObjectRegisterType_entry, 0x00121DDAu, 2, type, functions);
 	g_esp = g_esp + 0x84u;
-	return eax;
 }
 
 /* Finds the object named by arg0 with vcObjectGet(0xA), creates a 0xC object with vcObjectCreate, copies
@@ -5114,7 +5529,7 @@ void SceneGraphCollectValidObjects_entry(void)
 void MotionListRemoveAt_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = MotionListRemoveAt(g_ecx, g_esi);
+	MotionListRemoveAt(g_ecx, g_esi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -5328,6 +5743,19 @@ void ObjectStopFade_entry(void)
 	g_esp += 4u;
 }
 
+void TransformTrackSamplerInit_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp;
+	uint32_t esi_out = g_esi;
+	uint32_t edi_out = g_edi;
+	TransformTrackSamplerInit(g_eax, g_ecx, ARG32(0), &esi_out, &edi_out);
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
+	g_esi = esi_out;
+	g_edi = edi_out;
+	g_esp += 4u;
+}
+
 void TransformTrackSample_entry(void)
 {
 	TransformTrackSample(g_edx, g_esi, ARG32(0));
@@ -5348,10 +5776,9 @@ void AnimationKeyframeInterpolate_entry(void)
 
 void MeshUpdateSkinning_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = MeshUpdateSkinning(g_ebx, g_ebp, g_esi, g_edi, ARG32(0));
+	uint32_t ebx_kept = g_ebx, esi_kept = g_esi, edi_kept = g_edi;
+	g_ebp = MeshUpdateSkinning(g_ebx, g_ebp, g_esi, g_edi, ARG32(0));
 	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
 	g_esp += 4u;
@@ -5466,14 +5893,31 @@ void ObjectCacheSetHandle_entry(void)
 	g_esp += 4u;
 }
 
-void LinkedObjectUnload_entry(void)
+void MotionListUpdate_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = LinkedObjectUnload(ARG32(0));
+	uint32_t ebx_kept = g_ebx, esi_kept = g_esi, edi_kept = g_edi;
+	uint32_t eax_out = g_eax;
+	uint32_t ebp_out = g_ebp;
+	MotionListUpdate(g_edi, ARG32(0), &eax_out, &ebp_out);
 	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
+	g_eax = eax_out;
+	g_ebp = ebp_out;
+	g_esp += 4u;
+}
+
+void LinkedObjectUnload_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, esi_kept = g_esi, edi_kept = g_edi;
+	uint32_t eax_out = g_eax;
+	uint32_t ebp_out = g_ebp;
+	LinkedObjectUnload(g_edi, ARG32(0), &eax_out, &ebp_out);
+	g_ebx = ebx_kept;
+	g_esi = esi_kept;
+	g_edi = edi_kept;
+	g_eax = eax_out;
+	g_ebp = ebp_out;
 	g_esp += 4u;
 }
 
@@ -5542,7 +5986,7 @@ void vcMultiSubObject_Load_entry(void)
 void vcMultiSubObject_Register_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcMultiSubObject_Register();
+	vcMultiSubObject_Register();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

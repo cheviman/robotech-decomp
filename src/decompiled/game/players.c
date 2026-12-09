@@ -96,8 +96,9 @@ uint32_t PlayerRenderView(uint32_t ebx, uint32_t ebp, uint32_t player_handle)
 	esi = 0u;
 	if (PlayerCount <= 1 || MEM32(edi + 0x54u) != 3u)
 	{
-		slot = edi + 0x50u;
-		eax = PlayerViewRender(ebx, ebp, slot);
+		edi += 0x50u;
+		slot = edi;
+		eax = PlayerViewRender(ebx, ebp, edi, slot);
 		if (esi != 0u)
 		{
 			clear = 4u;
@@ -121,8 +122,9 @@ uint32_t PlayerRenderView(uint32_t ebx, uint32_t ebp, uint32_t player_handle)
 		esi = GameObjectLastObject;
 	if (esi == 0u)
 	{
-		slot = edi + 0x50u;
-		eax = PlayerViewRender(ebx, ebp, slot);
+		edi += 0x50u;
+		slot = edi;
+		eax = PlayerViewRender(ebx, ebp, edi, slot);
 		if (esi != 0u)
 		{
 			clear = 4u;
@@ -142,8 +144,9 @@ uint32_t PlayerRenderView(uint32_t ebx, uint32_t ebp, uint32_t player_handle)
 	ignored_3 = g_eax;
 	ignored = g_ecx;
 	ignored_2 = g_edx;
-	slot = edi + 0x50u;
-	eax = PlayerViewRender(ebx, ebp, slot);
+	edi += 0x50u;
+	slot = edi;
+	eax = PlayerViewRender(ebx, ebp, edi, slot);
 	if (esi != 0u)
 	{
 		clear = 4u;
@@ -638,10 +641,9 @@ void PlayerViewDestroy(uint32_t edx, uint32_t view)
 
 /* Draws one player's view: the world through its camera, then the radar, sniper screen, letterbox,
    reticles, HUD, texts and pause or reconnect screen, and shows the frame after the last view. */
-uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t slot)
+uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t edi, uint32_t slot)
 {
-	uint8_t draw_flags = 0;
-	uint32_t arg0 = 0, camera = 0, clear_color = 0, clear_depth = 0, color = 0, data = 0, data_size = 0, depth = 0, draw_view = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, node_handle = 0, object = 0, object_handle = 0, receiver = 0, rect = 0, sender = 0, use_flat_color = 0, view = 0, view_2 = 0;
+	uint32_t arg0 = 0, camera = 0, clear_color = 0, clear_depth = 0, color = 0, data = 0, data_size = 0, depth = 0, draw_flags = 0, draw_view = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, node_handle = 0, object = 0, object_handle = 0, receiver = 0, rect = 0, sender = 0, use_flat_color = 0, view = 0, view_2 = 0;
 	uint32_t saved_eax = 0, saved_eax_2 = 0, stack = 0, stack_24 = 0, stack_28 = 0, stack_2C = 0, stack_30 = 0;
 	uint32_t t1 = 0;
 
@@ -716,7 +718,7 @@ uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t slot)
 	draw_flags = 0u;
 	use_flat_color = 0u;
 	draw_view = MEM32(esi);
-	LevelTerrainDraw(draw_view, use_flat_color, draw_flags);
+	LevelTerrainDraw(draw_view, use_flat_color, draw_flags, &ignored, &esi, &edi);
 	camera = MEM32(esi);
 	CameraDrawQueued(camera, &ignored, &ignored_2);
 	ecx = MEM32(esi);
@@ -738,7 +740,7 @@ uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t slot)
 	camera = MEM32(esi);
 	ScreenUpdate(camera, &ignored, &ignored_2);
 	arg0 = MEM32(esi);
-	LightingRenderStatesReset(arg0, &ignored, &ignored_2);
+	LightingRenderStatesReset(arg0, &ignored, &ignored_2, &ebx, &ebp, &esi, &edi);
 	ecx = GameObjectFamilies(11);
 	ebx_2 = MEM32(ecx + 0x50u);
 	eax = MEM32(ebx_2 + 0x28u);
@@ -749,19 +751,19 @@ uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t slot)
 		do
 		{
 			ecx = MEM32(ebx_2 + 0x24u);
-			edi = MEM32((MEM32(ebx_2) + 0x1Cu) * ebp_2 + ecx);
-			if ((int32_t)(edi & 0x7F800000u) > 0)
+			edi_2 = MEM32((MEM32(ebx_2) + 0x1Cu) * ebp_2 + ecx);
+			if ((int32_t)(edi_2 & 0x7F800000u) > 0)
 			{
-				object_handle = edi;
+				object_handle = edi_2;
 				GameObjectGetAttachedObject(object_handle, &eax, &ecx);
-				node_handle = edi;
+				node_handle = edi_2;
 				saved_eax_2 = eax;
 				WaterNodeGetKind(node_handle, &eax, &ecx);
 				if (eax == 2u)
 				{
 					view_2 = MEM32(esi);
 					handle = saved_eax_2;
-					LensFlareDraw(edi, handle, view_2, &ignored, &ecx, &ebx_2, &ebp_2, &esi);
+					LensFlareDraw(edi_2, handle, view_2, &ignored, &ecx, &ebx_2, &ebp_2, &esi);
 				}
 			}
 			ebp_2++;
@@ -873,16 +875,15 @@ uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t slot)
 
 /* Sets the field of view of a view's camera in degrees, keeping the level's near and far planes; the
    sniper zoom uses it. */
-uint32_t PlayerViewSetFieldOfView(uint32_t object, uint32_t fov)
+void PlayerViewSetFieldOfView(uint32_t object, uint32_t fov, uint32_t *p_eax, uint32_t *p_ebp)
 {
-	uint32_t camera = 0, eax = 0, far_plane = 0, fov_degrees = 0, near_plane = 0;
+	uint32_t camera = 0, far_plane = 0, fov_degrees = 0, near_plane = 0;
 
 	fov_degrees = fov;
 	far_plane = LevelFarPlane_BITS;
 	near_plane = LevelNearPlane_BITS;
 	camera = PlayerView_camera(object);
-	eax = x86_call(CameraSetProjection, 0x0002137Fu, 4, camera, near_plane, far_plane, fov_degrees);
-	return eax;
+	CameraSetProjection(camera, near_plane, far_plane, fov_degrees, p_eax, p_ebp);
 }
 
 /* Sets the view's gun_tilt, the angle that pitches the sniper view up or down. */
@@ -1239,7 +1240,7 @@ void PlayerCameraSetMode(uint32_t view, uint32_t mode, uint32_t *p_eax, uint32_t
 	near_plane = MEM32(g_esp + 4u);
 	far_plane = MEM32(g_esp + 8u);
 	fov_degrees = MEM32(g_esp + 0xCu);
-	ignored_3 = x86_call(CameraSetProjection, 0x00022A62u, 4, camera, near_plane, far_plane, fov_degrees);
+	CameraSetProjection(camera, near_plane, far_plane, fov_degrees, &ignored_3, p_ebp);
 	position_2 = g_esp + 0x1Cu;
 	arg1 = g_esp + 0x38u;
 	view = esi_2;
@@ -1338,7 +1339,7 @@ void PlayerCameraUpdate(uint32_t edi, uint32_t view, uint32_t *p_eax, uint32_t *
 		far_plane = LevelFarPlane_BITS;
 		near_plane = LevelNearPlane_BITS;
 		camera = eax;
-		ignored = x86_call(CameraSetProjection, 0x00022B71u, 4, camera, near_plane, far_plane, fov_degrees);
+		CameraSetProjection(camera, near_plane, far_plane, fov_degrees, &ignored, p_ebp);
 	}
 	CameraNodesBuildWorldTransforms();
 	if ((uint32_t)CameraNodeActive == 0u)
@@ -1457,7 +1458,7 @@ void PlayerCameraUpdate(uint32_t edi, uint32_t view, uint32_t *p_eax, uint32_t *
 	far_plane = LevelFarPlane_BITS;
 	near_plane = LevelNearPlane_BITS;
 	camera = ecx;
-	ignored = x86_call(CameraSetProjection, 0x00022BA7u, 4, camera, near_plane, far_plane, fov_degrees);
+	CameraSetProjection(camera, near_plane, far_plane, fov_degrees, &ignored, p_ebp);
 	position = CameraNodeTransform_VA;
 	orientation_2 = CameraTransform_rotation_00_VA(CameraNodeTransform_VA);
 	camera = MEM32(esi);
@@ -1474,7 +1475,7 @@ void PlayerCameraUpdate(uint32_t edi, uint32_t view, uint32_t *p_eax, uint32_t *
    camera distances from the unit's spec, and the camera mode. */
 void PlayerCameraCreate(uint32_t edx, uint32_t player_handle, uint32_t mode)
 {
-	uint32_t across = 0, arg4 = 0, bottom = 0, camera = 0, down = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, family = 0, far_plane = 0, field_of_view = 0, from = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, near_plane = 0, rect = 0, right = 0, screen_rect = 0, start_data = 0, start_data_size = 0, to = 0, top = 0, type = 0, view = 0;
+	uint32_t across = 0, bottom = 0, camera = 0, down = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, family = 0, far_plane = 0, field_of_view = 0, from = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, near_plane = 0, rect = 0, right = 0, screen_rect = 0, start_data = 0, start_data_size = 0, to = 0, top = 0, type = 0, view = 0;
 	uint32_t stack = 0, saved_mode = 0, stack_200000 = 0;
 	uint32_t t1 = 0;
 
@@ -1571,12 +1572,11 @@ void PlayerCameraCreate(uint32_t edx, uint32_t player_handle, uint32_t mode)
 		}
 	}
 	screen_rect = g_esp;
-	arg4 = edi;
 	field_of_view = 0x42820000u;
 	far_plane = LevelFarPlane_BITS;
 	near_plane = LevelNearPlane_BITS;
 	camera = MEM32(esi);
-	ignored_2 = x86_call(CameraSetPerspective, 0x00022F6Fu, 6, camera, near_plane, far_plane, field_of_view, arg4, screen_rect);
+	CameraSetPerspective(camera, near_plane, far_plane, field_of_view, screen_rect);
 	ebp = stack_200000;
 	x86_rep_stos32(g_esp + 0x2Cu, 0u, 9u);
 	MEM32(g_esp + 0x48u) = 0u;
@@ -1761,7 +1761,7 @@ uint32_t SniperModelsClear(uint32_t list)
 
 /* Stores item in the first empty of the two slots at list and returns 1, or returns 0 when both slots
    are taken. */
-uint32_t SniperModelsAdd(uint32_t list, uint32_t item)
+void SniperModelsAdd(uint32_t list, uint32_t item)
 {
 	uint32_t eax = 0, ecx = 0;
 
@@ -1772,13 +1772,10 @@ uint32_t SniperModelsAdd(uint32_t list, uint32_t item)
 		if (MEM32(ecx + eax * 4u) == 0u)
 		{
 			MEM32(ecx + eax * 4u) = item;
-			eax = 1u;
-			return eax;
+			return;
 		}
 		eax++;
 	} while ((int32_t)eax < 2);
-	eax = 0u;
-	return eax;
 }
 
 /* The end of SniperModelsAdd. */
@@ -1790,7 +1787,7 @@ uint32_t SniperModelsAddTail(uint32_t slot, uint32_t list, uint32_t item)
 }
 
 /* Takes a model out of a player's sniper model slots. */
-uint32_t SniperModelsRemove(uint32_t list, uint32_t item)
+uint32_t SniperModelsRemove(uint32_t ebx, uint32_t list, uint32_t item)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0;
 
@@ -1803,7 +1800,7 @@ uint32_t SniperModelsRemove(uint32_t list, uint32_t item)
 			MEM32(ecx + eax * 4u) = 0u;
 		eax++;
 	} while ((int32_t)eax < 2);
-	return eax;
+	return ebx;
 }
 
 /* Shows (arg 1) or hides the sniper models in the two-slot list: GameSessionFrame draws each player's
@@ -2136,7 +2133,7 @@ uint32_t PlayerUpdateLockOnTarget(uint32_t player, uint32_t entity)
 											b_2 = saved_entity + 8u;
 											a_2 = ebp;
 											out = g_esp + 0x10u;
-											VectorSubtract(out, a_2, b_2, &ignored, &ignored_3);
+											VectorSubtract(out, a_2, b_2);
 											b = g_esp + 0x10u;
 											a = g_esp + 0x10u;
 											f0 = Vector3DotProduct(a, b);
@@ -2328,7 +2325,7 @@ uint32_t PlayerRequestModeChange(uint32_t ecx, uint32_t esi, uint32_t mode)
 
 /* Sets a player's view up for sniper mode (PlayerSetControls): the zoom at 0.3, the pitch from the
    model's node named by "GunEffectsText", the camera sound. */
-void PlayerSniperEnter(uint32_t player)
+void PlayerSniperEnter(uint32_t ebp, uint32_t player)
 {
 	uint32_t eax = 0, edi = 0, fov = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, name = 0, object = 0, pitch = 0, position = 0, slot = 0, sound_handle = 0, time = 0;
 	uint32_t t1 = 0;
@@ -2374,7 +2371,7 @@ void PlayerSniperEnter(uint32_t player)
 	edi = player + 0x50u;
 	fov = float_to_bits((float)x87_round(65.0 - x87_round((double)Player_sniper_zoom(player) * 63.0)));
 	object = edi;
-	PlayerViewSetFieldOfView(object, fov);
+	PlayerViewSetFieldOfView(object, fov, &ignored_3, &ebp);
 	time = MEM32(g_esp);
 	object = edi;
 	PlayerViewSetGunTilt(object, time);
@@ -3183,7 +3180,7 @@ uint32_t PlayerSniperControls(uint32_t player_handle)
 		ebx = esi + 0x50u;
 		fov = float_to_bits((float)x87_round(65.0 - x87_round(FLOAT_AT(esi + 0x3BCu) * 63.0)));
 		object = ebx;
-		PlayerViewSetFieldOfView(object, fov);
+		PlayerViewSetFieldOfView(object, fov, &ignored_3, &ebp);
 		f0 = x87_round(fabs(FLOAT_AT(ebp + vcPad_left_y_VA(vcPads_VA))) * FLOAT_AT(ebp + vcPad_left_y_VA(vcPads_VA)));
 		if ((uint32_t)ControlsInvertSniper != 0u)
 			f0 = -f0;
@@ -6644,7 +6641,7 @@ void PlayerSetControls(uint32_t player_handle, uint32_t ecx, uint32_t ebx, uint3
 		view = esi + 0x50u;
 		Player_read_pad(esi) = 0x3DDE0u;
 		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
-		PlayerSniperEnter(esi);
+		PlayerSniperEnter(ebp, esi);
 		MEM32(esi + 0x48u) = MEM32(ebx);
 		return;
 	case 9:
@@ -6995,7 +6992,7 @@ void PlayerViewDestroy_entry(void)
 void PlayerViewRender_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = PlayerViewRender(g_ebx, g_ebp, ARG32(0));
+	g_eax = PlayerViewRender(g_ebx, g_ebp, g_edi, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -7005,12 +7002,11 @@ void PlayerViewRender_entry(void)
 
 void PlayerViewSetFieldOfView_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = PlayerViewSetFieldOfView(ARG32(0), ARG32(1));
-	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
-	g_esi = esi_kept;
-	g_edi = edi_kept;
+	uint32_t eax_out = g_eax;
+	uint32_t ebp_out = g_ebp;
+	PlayerViewSetFieldOfView(ARG32(0), ARG32(1), &eax_out, &ebp_out);
+	g_eax = eax_out;
+	g_ebp = ebp_out;
 	g_esp += 4u;
 }
 
@@ -7100,7 +7096,7 @@ void SniperModelsClear_entry(void)
 
 void SniperModelsAdd_entry(void)
 {
-	g_eax = SniperModelsAdd(ARG32(0), ARG32(1));
+	SniperModelsAdd(ARG32(0), ARG32(1));
 	g_esp += 4u;
 }
 
@@ -7112,7 +7108,7 @@ void SniperModelsAddTail_entry(void)
 
 void SniperModelsRemove_entry(void)
 {
-	g_eax = SniperModelsRemove(ARG32(0), ARG32(1));
+	g_ebx = SniperModelsRemove(g_ebx, ARG32(0), ARG32(1));
 	g_esp += 4u;
 }
 
@@ -7185,7 +7181,7 @@ void PlayerRequestModeChange_entry(void)
 void PlayerSniperEnter_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	PlayerSniperEnter(g_esi);
+	PlayerSniperEnter(g_ebp, g_esi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

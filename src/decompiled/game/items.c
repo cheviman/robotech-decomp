@@ -750,9 +750,7 @@ uint32_t ZenCratesMunitionsPickup_Shutdown(void)
 	type = 4u;
 	family = 4u;
 	ZenCratesMunitionsPickupModel = 0u;
-	x86_call(GameObjectTypeRelease, 0x00105FEEu, 2, family, type);
-	eax = g_eax;
-	ignored_3 = g_edx;
+	GameObjectTypeRelease(family, type, &eax, &ignored_3);
 	return eax;
 }
 

@@ -209,7 +209,7 @@ uint32_t SpaceSceneFillVertices(uint32_t eax, uint32_t ecx, uint32_t vertex_coun
 		MatrixGetColumnX(vector_2, matrix);
 		matrix = g_esp + 0x30u;
 		vector_2 = g_esp + 0x18u;
-		MatrixGetColumnY(vector_2, matrix, &ignored, &ignored_2);
+		ignored_2 = MatrixGetColumnY(vector_2, matrix);
 		x86_call(vcRandomCosmeticSpread_entry, 0x00136C13u, 0);
 		ignored_2 = g_ecx;
 		f0 = x87_pop();
@@ -296,9 +296,9 @@ uint32_t SpaceSceneReleaseVertexBuffer(uint32_t edx, uint32_t scene)
 /* Resolves the scene object through vcObjectCacheHandle, clears with vcScreenClear, builds the vertex
    data with Matrix3x3Identity/Matrix4x4FromRotationAndTranslation/LightEnableFromObjectLists and draws
    it with D3DDevice_DrawVertices. */
-void SpaceSceneDraw(uint32_t handle, uint32_t camera)
+uint32_t SpaceSceneDraw(uint32_t ebp, uint32_t handle, uint32_t camera)
 {
-	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, buffer = 0, clear_color = 0, clear_depth = 0, color = 0, count = 0, depth = 0, eax = 0, ebx = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, out = 0, rect = 0, rotation = 0, shader = 0, stride = 0, translation = 0;
+	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, buffer = 0, clear_color = 0, clear_depth = 0, color = 0, count = 0, depth = 0, eax = 0, ebx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, out = 0, rect = 0, rotation = 0, shader = 0, stride = 0, translation = 0;
 
 	eax = handle;
 	g_esp = g_esp - 0x94u;
@@ -338,12 +338,14 @@ void SpaceSceneDraw(uint32_t handle, uint32_t camera)
 	Matrix4x4FromRotationAndTranslation(out, rotation, translation);
 	matrix = g_esp + 0x54u;
 	TransformSetOrDefault(matrix);
-	x86_rep_stos32(g_esp + 0xCu, 0u, 9u);
+	edi = g_esp + 0xCu;
+	x86_rep_stos32(edi, 0u, 9u);
 	MEM32(g_esp + 0x10u) = 0u;
 	camera = esi;
 	material = g_esp + 0xCu;
 	MEM32(g_esp + 0xCu) = MEM32(ebx);
-	x86_call(RenderMaterialBind, 0x00136E45u, 2, material, camera);
+	edi += 0x24u;
+	RenderMaterialBind(material, camera, &ignored, &ignored_3, &ebx, &ebp, &esi, &edi);
 	count = 0u;
 	more_lights = 0u;
 	lights = 0u;
@@ -360,6 +362,7 @@ void SpaceSceneDraw(uint32_t handle, uint32_t camera)
 	ignored = g_eax;
 	ignored_3 = g_ecx;
 	g_esp = g_esp + 0x94u;
+	return ebp;
 }
 
 /* Allocates a 0x1800-byte vertex buffer with VertexBufferCreate, locks it with D3DVertexBuffer_Lock2,
@@ -470,10 +473,9 @@ void SpaceSceneReleaseVertexBuffer_entry(void)
 
 void SpaceSceneDraw_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	SpaceSceneDraw(ARG32(0), ARG32(1));
+	uint32_t ebx_kept = g_ebx, esi_kept = g_esi, edi_kept = g_edi;
+	g_ebp = SpaceSceneDraw(g_ebp, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
 	g_esp += 4u;

@@ -462,6 +462,324 @@ uint32_t AwardCheckUnlocks(void)
 	return eax;
 }
 
+/* A message of the mission, by its text's number: adds the text to the mission log (MissionLogAddText);
+   then, unless the word at 0x1BC470 is set or it comes with no sound file, either keeps it in the first
+   free of the 24 records at 0x1BCC00 with vcGameTime (a third argument under 100) or destroys the timed
+   text on screen and shows it now in player 1's HUD (the message box, the speaker's piece) and plays its
+   sound. ObjectiveEntrySet and CompleteObjectiveActionFinishObjective call it. */
+void MissionMessageShow(uint32_t text, uint32_t show_time, uint32_t urgent, uint32_t portrait, uint32_t sound_name)
+{
+	uint32_t zero = 0;
+	uint8_t ecx_2 = 0;
+	uint32_t always_shown = 0, delay_ms = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle = 0, picture = 0, screen = 0, sound_name_2 = 0, text_number = 0, text_number_2 = 0, time_ms = 0;
+	uint32_t saved_sound_name = 0, saved_portrait = 0, saved_urgent = 0, saved_show_time = 0, saved_text = 0;
+	uint32_t t1 = 0, t2 = 0, t3 = 0;
+
+	saved_text = text;
+	saved_show_time = show_time;
+	saved_urgent = urgent;
+	saved_portrait = portrait;
+	saved_sound_name = sound_name;
+	eax = GameplayLevelIsOn();
+	if (eax != 0u)
+		return;
+	ebp = saved_text;
+	text_number = ebp;
+	ebp = MissionLogAddText(ebp, text_number);
+	if ((uint32_t)CinemaSkipping != 0u)
+		return;
+	ebx = saved_sound_name;
+	if (ebx == 0u || MEM8(ebx) == 0u)
+		return;
+	ecx = saved_urgent;
+	if (ecx < 0x64u)
+	{
+		esi = 0u;
+		eax = MissionMessages_VA;
+		while (MEM32(eax) != 0u)
+		{
+			esi++;
+			eax += 0x118u;
+			if ((int32_t)eax >= 0x1BE640)
+				return;
+		}
+		esi = esi * 0x118u;
+		MEM32(esi + MissionMessage_queued_at_VA(MissionMessages_VA)) = vcGameTime;
+		MEM32(esi + MissionMessage_show_time_VA(MissionMessages_VA)) = saved_show_time;
+		MEM32(esi + MissionMessage_urgent_VA(MissionMessages_VA)) = ecx;
+		MEM32(esi + MissionMessages_VA) = ebp;
+		eax = ebx;
+		edx = esi + MissionMessage_sound_VA(MissionMessages_VA) - ebx;
+		do
+		{
+			ecx_2 = MEM8(eax);
+			MEM8(edx + eax) = ecx_2;
+			eax++;
+		} while (ecx_2 != 0u);
+		handle = saved_portrait;
+		x86_call(vcObjectAddRef_entry, 0x0001C804u, 1, handle);
+		eax = g_eax;
+		ignored_2 = g_ecx;
+		ignored_3 = g_edx;
+		MEM32(esi + MissionMessage_portrait_VA(MissionMessages_VA)) = eax;
+		return;
+	}
+	eax = TimedTextScreenHandle;
+	if (eax != 0u)
+	{
+		handle = eax;
+		GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
+	}
+	eax = Players(0);
+	if (eax == 0u)
+		return;
+	esi = ebx;
+	edx = 0u;
+	t1 = x86_repe_cmps8(esi, 0x18F474u, 0x15u);
+	zero = MEM8(esi + (t1 - 1u)) == MEM8(0x18F474u + (t1 - 1u));
+	if (zero)
+		esi = 1u;
+	else
+	{
+		esi = ebx;
+		edx = 0u;
+		t2 = x86_repe_cmps8(esi, 0x18F464u, 0x10u);
+		zero = MEM8(esi + (t2 - 1u)) == MEM8(0x18F464u + (t2 - 1u));
+		if (zero)
+			esi = 1u;
+		else
+		{
+			esi = ebx;
+			edx = 0u;
+			t3 = x86_repe_cmps8(esi, 0x18F44Cu, 0x16u);
+			zero = MEM8(esi + (t3 - 1u)) == MEM8(0x18F44Cu + (t3 - 1u));
+			if (zero)
+				esi = 1u;
+			else
+				esi = 0u;
+		}
+	}
+	if (eax != GameObjectLastHandle)
+	{
+		handle = eax;
+		GameObjectFromHandle(handle, &eax, &ignored_2, &edx);
+	}
+	else
+		eax = GameObjectLastObject;
+	always_shown = esi;
+	esi = saved_show_time;
+	time_ms = esi;
+	text_number_2 = ebp;
+	object_handle = Player_hud(eax);
+	HUDScreenShowMessageBox(object_handle, text_number_2, time_ms, always_shown, &ignored, &edx, &ebx);
+	edi = saved_portrait;
+	if (edi == 0u)
+	{
+		if (MEM8(ebx) == 0u)
+			return;
+		sound_name_2 = ebx;
+		SpeechOpen(edx, sound_name_2, &ignored, &ignored_2, &ebp, &esi);
+		MissionMessageSoundPending = 1u;
+		return;
+	}
+	eax = Players(0);
+	if (eax != GameObjectLastHandle)
+	{
+		handle = eax;
+		GameObjectFromHandle(handle, &eax, &ignored_2, &edx);
+	}
+	else
+		eax = GameObjectLastObject;
+	delay_ms = esi;
+	picture = edi;
+	screen = Player_hud(eax);
+	HUDScreenShowMessagePortrait(screen, picture, delay_ms, &ignored, &edx);
+	if (MEM8(ebx) == 0u)
+		return;
+	sound_name_2 = ebx;
+	SpeechOpen(edx, sound_name_2, &ignored, &ignored_2, &ebp, &esi);
+	MissionMessageSoundPending = 1u;
+}
+
+/* Run each frame (GameUpdate): starts the sound of a message once its stream is read; and when the
+   player's HUD has no message up, takes the queued message with the earlier time (the ones marked urgent
+   first), shows it in the player's HUD (HUDScreenShowMessageBox, its portrait with
+   HUDScreenShowMessagePortrait), plays its sound, and frees its record and its portrait. */
+void MissionMessageQueueUpdate(uint32_t *p_eax, uint32_t *p_ecx)
+{
+	uint32_t ecx = *p_ecx;
+	uint32_t zero = 0;
+	uint32_t across = 0, always_shown = 0, bottom = 0, delay_ms = 0, down = 0, eax = 0, ebp = 0, ebx = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, object_handle = 0, picture = 0, rect = 0, right = 0, screen = 0, sound_name = 0, text_number = 0, time_ms = 0, top = 0;
+	uint32_t t1 = 0, t2 = 0, t3 = 0;
+
+	eax = MissionMessageSoundPending;
+	ebx = 0u;
+	ebp = 0xFFFFFFFFu;
+	esi = 0xF423Fu;
+	g_esp = g_esp - 0x24u;
+	if ((int32_t)eax > 0 && eax == 1u)
+	{
+		SpeechIsLoaded(&eax, &ecx);
+		if (eax != 0u)
+		{
+			MissionMessageSoundPending = ebx;
+			SpeechPlay(&ignored, &ecx);
+		}
+	}
+	eax = Players(0);
+	if (eax != GameObjectLastHandle)
+	{
+		handle = eax;
+		GameObjectFromHandle(handle, &eax, &ecx, &ignored_2);
+	}
+	else
+		eax = GameObjectLastObject;
+	object_handle = Player_hud(eax);
+	HUDScreenIsMessageShowing(object_handle, &eax, &ecx);
+	if (eax != 0u)
+	{
+		g_esp = g_esp + 0x24u;
+		*p_eax = eax;
+		*p_ecx = ecx;
+		return;
+	}
+	edx = 0u;
+	eax = MissionMessage_queued_at_VA(MissionMessages_VA);
+	do
+	{
+		if (MEM32(eax - 0xCu) != ebx)
+		{
+			ecx = MEM32(eax);
+			if (ecx < esi || ebx < MEM32(eax - 4u))
+			{
+				esi = ecx;
+				MEM32(eax - 4u) = ebx;
+				ebp = edx;
+			}
+		}
+		edx++;
+		eax += 0x118u;
+	} while ((int32_t)eax < 0x1BE64C);
+	if (ebp == 0xFFFFFFFFu)
+	{
+		g_esp = g_esp + 0x24u;
+		*p_eax = eax;
+		*p_ecx = ecx;
+		return;
+	}
+	ChatterLineStop(eax, edx);
+	x86_rep_stos32(g_esp, 0u, 9u);
+	bottom = 0x64u;
+	right = vcScreenSafeWidth;
+	top = ebx;
+	left = ebx;
+	rect = g_esp;
+	MEM32(g_esp + 0x14u) = 5u;
+	ignored = x86_call(vcRectSet_entry, 0x0001C8ECu, 5, rect, left, top, right, bottom);
+	down = ebx;
+	across = 0xFFFFFFF1u;
+	rect = g_esp;
+	x86_call(vcRectInflate_entry, 0x0001C8F9u, 3, rect, across, down);
+	down = 0x14u;
+	across = ebx;
+	rect = g_esp;
+	ignored = x86_call(vcRectOffset_entry, 0x0001C906u, 3, rect, across, down);
+	ebp = ebp * 0x118u;
+	eax = Players(0);
+	MEM32(g_esp + 0x20u) = MEM32(ebp + MissionMessage_show_time_VA(MissionMessages_VA));
+	if (eax == ebx)
+	{
+		ecx = MEM32(ebp + MissionMessage_portrait_VA(MissionMessages_VA));
+		handle = ecx;
+		MEM32(ebp + MissionMessages_VA) = ebx;
+		MEM8(ebp + MissionMessage_sound_VA(MissionMessages_VA)) = 0u;
+		g_eax = eax;
+		g_ecx = ecx;
+		x86_call(vcObjectRelease_entry, 0x0001CA18u, 1, handle);
+		eax = g_eax;
+		ecx = g_ecx;
+		ignored_2 = g_edx;
+		g_esp = g_esp + 0x24u;
+		*p_eax = eax;
+		*p_ecx = ecx;
+		return;
+	}
+	ebx = ebp + MissionMessage_sound_VA(MissionMessages_VA);
+	esi = ebx;
+	t1 = x86_repe_cmps8(esi, 0x18F474u, 0x15u);
+	zero = MEM8(esi + (t1 - 1u)) == MEM8(0x18F474u + (t1 - 1u));
+	if (zero)
+		esi = 1u;
+	else
+	{
+		esi = ebx;
+		t2 = x86_repe_cmps8(esi, 0x18F464u, 0x10u);
+		zero = MEM8(esi + (t2 - 1u)) == MEM8(0x18F464u + (t2 - 1u));
+		if (zero)
+			esi = 1u;
+		else
+		{
+			esi = ebx;
+			t3 = x86_repe_cmps8(esi, 0x18F44Cu, 0x16u);
+			zero = MEM8(esi + (t3 - 1u)) == MEM8(0x18F44Cu + (t3 - 1u));
+			if (zero)
+				esi = 1u;
+			else
+				esi = 0u;
+		}
+	}
+	if (eax != GameObjectLastHandle)
+	{
+		handle = eax;
+		GameObjectFromHandle(handle, &eax, &ignored_3, &ignored_2);
+	}
+	else
+		eax = GameObjectLastObject;
+	edx = MEM32(ebp + MissionMessages_VA);
+	always_shown = esi;
+	time_ms = MEM32(ebp + MissionMessage_show_time_VA(MissionMessages_VA));
+	text_number = edx;
+	object_handle = Player_hud(eax);
+	HUDScreenShowMessageBox(object_handle, text_number, time_ms, always_shown, &ignored, &edx, &ebx);
+	eax = MEM32(ebp + MissionMessage_portrait_VA(MissionMessages_VA));
+	if (eax != 0u)
+	{
+		eax = Players(0);
+		if (eax != GameObjectLastHandle)
+		{
+			handle = eax;
+			GameObjectFromHandle(handle, &eax, &ignored_3, &ignored_2);
+		}
+		else
+			eax = GameObjectLastObject;
+		edx = MEM32(ebp + MissionMessage_portrait_VA(MissionMessages_VA));
+		delay_ms = MEM32(ebp + MissionMessage_show_time_VA(MissionMessages_VA));
+		picture = edx;
+		screen = Player_hud(eax);
+		HUDScreenShowMessagePortrait(screen, picture, delay_ms, &eax, &edx);
+	}
+	if (MEM8(ebx) != 0u)
+	{
+		sound_name = ebx;
+		SpeechOpen(edx, sound_name, &eax, &ignored_3, &ebp, &esi);
+		MissionMessageSoundPending = 1u;
+	}
+	ebx = 0u;
+	ecx = MEM32(ebp + MissionMessage_portrait_VA(MissionMessages_VA));
+	handle = ecx;
+	MEM32(ebp + MissionMessages_VA) = ebx;
+	MEM8(ebp + MissionMessage_sound_VA(MissionMessages_VA)) = 0u;
+	g_eax = eax;
+	g_ecx = ecx;
+	x86_call(vcObjectRelease_entry, 0x0001CA18u, 1, handle);
+	eax = g_eax;
+	ecx = g_ecx;
+	ignored_2 = g_edx;
+	g_esp = g_esp + 0x24u;
+	*p_eax = eax;
+	*p_ecx = ecx;
+}
+
 /* Clears the mission end timer's flags (0x1E62F4 started, 0x1E62F0 running, 0x1E6310 the end screen is
    up). */
 void MissionEndTimerReset(void)
@@ -851,7 +1169,7 @@ void MissionFailedVoicePickLine(uint32_t *p_eax, uint32_t *p_edx)
 
 /* Once a frame: opens the failure line once nothing is being said (MissionFailedVoiceState 0), plays it
    when loaded (1) and marks it over (-1) when it has played (2). */
-uint32_t MissionFailedVoiceUpdate(uint32_t ecx, uint32_t edx, uint32_t object_handle)
+uint32_t MissionFailedVoiceUpdate(uint32_t ecx, uint32_t edx, uint32_t ebp, uint32_t object_handle)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, handle = 0, ignored = 0, sound_name = 0;
 
@@ -879,7 +1197,7 @@ uint32_t MissionFailedVoiceUpdate(uint32_t ecx, uint32_t edx, uint32_t object_ha
 			if (eax == 0u)
 				return eax;
 			sound_name = eax;
-			SpeechOpen(edx, sound_name, &eax, &ignored);
+			SpeechOpen(edx, sound_name, &eax, &ignored, &ebp, &esi);
 			MissionFailedVoiceState = 1u;
 			return eax;
 		}
@@ -898,7 +1216,7 @@ uint32_t MissionFailedVoiceUpdate(uint32_t ecx, uint32_t edx, uint32_t object_ha
 	SpeechIsLoaded(&eax, &ecx);
 	if (eax == 0u)
 		return eax;
-	eax = SpeechPlay();
+	SpeechPlay(&eax, &ignored);
 	MissionFailedVoiceState = 2u;
 	return eax;
 }
@@ -932,7 +1250,7 @@ uint32_t ObjectiveGetEntry(uint32_t objective_index)
 /* Stores an objective in the table at 0x1E6500 for index objective_index (active flag, text_number at
    +4, arg2 at +8, required at +0x14), increments the count at 0x1E6800 if the entry was inactive, and
    calls MissionMessageShow(text_number, 0x1770, 0, arg5, arg6) when show_message is set. */
-void ObjectiveEntrySet(uint32_t edi, uint32_t objective_index, uint32_t text_number, uint32_t detail_text, uint32_t show_message, uint32_t required, uint32_t sound, uint32_t sound_name)
+void ObjectiveEntrySet(uint32_t objective_index, uint32_t text_number, uint32_t detail_text, uint32_t show_message, uint32_t required, uint32_t sound, uint32_t sound_name)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, portrait = 0, show_time = 0, sound_name_2 = 0, text = 0, urgent = 0;
 
@@ -956,8 +1274,7 @@ void ObjectiveEntrySet(uint32_t edi, uint32_t objective_index, uint32_t text_num
 		urgent = edx;
 		show_time = 0x1770u;
 		text = ecx;
-		g_edi = edi;
-		x86_call(MissionMessageShow, 0x00027C50u, 5, text, show_time, urgent, portrait, sound_name_2);
+		MissionMessageShow(text, show_time, urgent, portrait, sound_name_2);
 	}
 }
 
@@ -2062,25 +2379,23 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 
 /* Adds a text's number to the mission log, up to 31, and hands the list again to its MenuListScreen
    (MenuListScreenSetTexts). Hands back whether it did. */
-uint32_t MissionLogAddText(uint32_t text_number)
+uint32_t MissionLogAddText(uint32_t ebp, uint32_t text_number)
 {
 	uint8_t kind = 0;
-	uint32_t count = 0, eax = 0, ecx = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, list = 0, texts = 0;
+	uint32_t count = 0, eax = 0, ecx = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, texts = 0;
 
 	eax = MissionLogScreenHandle;
 	g_esp = g_esp - 0x80u;
 	if (eax == 0u)
 	{
-		eax = 0u;
 		g_esp = g_esp + 0x80u;
-		return eax;
+		return ebp;
 	}
 	esi = text_number;
 	if ((int32_t)esi < 0)
 	{
-		eax = 0u;
 		g_esp = g_esp + 0x80u;
-		return eax;
+		return ebp;
 	}
 	if (eax != GameObjectLastHandle)
 	{
@@ -2092,9 +2407,8 @@ uint32_t MissionLogAddText(uint32_t text_number)
 	ecx = MissionLogScreen_count(eax);
 	if ((int32_t)(ecx + 1u) >= 0x20)
 	{
-		eax = 0u;
 		g_esp = g_esp + 0x80u;
-		return eax;
+		return ebp;
 	}
 	MEM32(eax + ecx * 4u + 0x124u) = esi;
 	MissionLogScreen_count(eax)++;
@@ -2113,10 +2427,9 @@ uint32_t MissionLogAddText(uint32_t text_number)
 	count = MissionLogScreen_count(eax);
 	texts = g_esp;
 	list = MissionLogScreen_list(eax);
-	MenuListScreenSetTexts(list, texts, count, kind, &ignored_3, &ignored_4);
-	eax = 1u;
+	MenuListScreenSetTexts(list, texts, count, kind, &ignored_3, &ebp);
 	g_esp = g_esp + 0x80u;
-	return eax;
+	return ebp;
 }
 
 /* Sends the draw message (0x32CA) to the mission log, if there is one. */
@@ -3298,6 +3611,32 @@ void AwardCheckUnlocks_entry(void)
 	g_esp += 4u;
 }
 
+void MissionMessageShow_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	MissionMessageShow(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
+	g_esi = esi_kept;
+	g_edi = edi_kept;
+	g_esp += 4u;
+}
+
+void MissionMessageQueueUpdate_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	uint32_t eax_out = g_eax;
+	uint32_t ecx_out = g_ecx;
+	MissionMessageQueueUpdate(&eax_out, &ecx_out);
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
+	g_esi = esi_kept;
+	g_edi = edi_kept;
+	g_eax = eax_out;
+	g_ecx = ecx_out;
+	g_esp += 4u;
+}
+
 void MissionEndTimerReset_entry(void)
 {
 	MissionEndTimerReset();
@@ -3371,7 +3710,7 @@ void MissionFailedVoicePickLine_entry(void)
 void MissionFailedVoiceUpdate_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = MissionFailedVoiceUpdate(g_ecx, g_edx, ARG32(0));
+	g_eax = MissionFailedVoiceUpdate(g_ecx, g_edx, g_ebp, ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -3394,7 +3733,7 @@ void ObjectiveGetEntry_entry(void)
 void ObjectiveEntrySet_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	ObjectiveEntrySet(g_edi, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5), ARG32(6));
+	ObjectiveEntrySet(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5), ARG32(6));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -3453,10 +3792,9 @@ void MissionSelectMenuUpdate_entry(void)
 
 void MissionLogAddText_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = MissionLogAddText(ARG32(0));
+	uint32_t ebx_kept = g_ebx, esi_kept = g_esi, edi_kept = g_edi;
+	g_ebp = MissionLogAddText(g_ebp, ARG32(0));
 	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
 	g_esp += 4u;

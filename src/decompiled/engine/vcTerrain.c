@@ -1362,7 +1362,7 @@ uint32_t GridLineSweepTest(uint32_t terrain, uint32_t mesh_ray, uint32_t grid_ra
 	box = terrain + 0x26504u;
 	ray = g_esp + 0x24u;
 	MEM32(g_esp + 0x3Cu) = MEM32(ebp + 0x18u);
-	x86_call(RayClipToBox, 0x0012408Du, 2, ray, box);
+	RayClipToBox(ray, box);
 	stack_4C = MEM32(g_esp + 0x24u);
 	stack_48 = MEM32(g_esp + 0x28u);
 	stack = MEM32(g_esp + 0x2Cu);
@@ -1457,7 +1457,7 @@ uint32_t GridLineSweepTest(uint32_t terrain, uint32_t mesh_ray, uint32_t grid_ra
 			MEMF(g_esp + 0x1Cu) = (float)f0;
 			MEM32(g_esp + 0x14u) = stack_78;
 			MEMF(g_esp + 0x20u) = (float)x87_round(x87_float(stack_78) + 1.0);
-			eax = x86_call(RayIntersectsBox, 0x0012434Fu, 2, ray, box);
+			eax = RayIntersectsBox(ray, box);
 			if (eax != 0u)
 			{
 				ray_hit_2 = saved_ray_hit;
@@ -1526,7 +1526,7 @@ uint32_t CachedObjectLineSweepTest(uint32_t handle, uint32_t ray, uint32_t ray_f
 	edi = ray;
 	box = esi + 0x78u;
 	ray_2 = edi;
-	eax = x86_call(RayIntersectsBox, 0x00124452u, 2, ray_2, box);
+	eax = RayIntersectsBox(ray_2, box);
 	if (eax != 0u)
 	{
 		stack_68 = esi + 0x264F8u;
@@ -2152,7 +2152,9 @@ uint32_t TerrainSetObjectCount(uint32_t handle, uint32_t count)
 	{
 		handle = eax;
 		MEM32(esi + 0xE4u) = ebp;
-		eax = x86_call(vcObjectMarkChanged_entry, 0x00124FEFu, 1, handle);
+		x86_call(vcObjectMarkChanged_entry, 0x00124FEFu, 1, handle);
+		eax = g_eax;
+		ignored_3 = g_edx;
 		return eax;
 	}
 	edi = ebp;
@@ -2170,7 +2172,9 @@ uint32_t TerrainSetObjectCount(uint32_t handle, uint32_t count)
 	eax = saved_handle;
 	handle = eax;
 	MEM32(esi + 0xE4u) = ebp;
-	eax = x86_call(vcObjectMarkChanged_entry, 0x00124FEFu, 1, handle);
+	x86_call(vcObjectMarkChanged_entry, 0x00124FEFu, 1, handle);
+	eax = g_eax;
+	ignored_3 = g_edx;
 	return eax;
 }
 
@@ -2858,9 +2862,9 @@ uint32_t vcTerrain_InUse(uint32_t ebx, uint32_t ebp, uint32_t edi, uint32_t obje
 
 /* Registers the vcTerrain class (class 0xE) with its callbacks and the scene functions of its type (a
    line sweep, a heightmap sweep). */
-uint32_t vcTerrain_Register(uint32_t edx)
+void vcTerrain_Register(uint32_t edx)
 {
-	uint32_t capacity = 0, desc = 0, eax = 0, ecx = 0, functions = 0, ignored = 0, type = 0;
+	uint32_t capacity = 0, desc = 0, ecx = 0, functions = 0, type = 0;
 
 	edx = (edx & ~0xFFFFu) | MEM16(VcTerrainText_VA + 0x8u);
 	g_esp = g_esp - 0x84u;
@@ -2885,7 +2889,6 @@ uint32_t vcTerrain_Register(uint32_t edx)
 	MEM32(g_esp + 0x28u) = 9u;
 	g_edx = edx;
 	x86_call(vcRegisterClass_entry, 0x00125CBFu, 2, desc, capacity);
-	ignored = g_eax;
 	edx = g_edx;
 	x86_rep_stos32(g_esp + 0x5Cu, 0u, 0xAu);
 	functions = g_esp + 0x5Cu;
@@ -2895,9 +2898,8 @@ uint32_t vcTerrain_Register(uint32_t edx)
 	MEM32(g_esp + 0x78u) = 0x1243F0u;
 	MEM32(g_esp + 0x68u) = 0x124600u;
 	MEM32(g_esp + 0x60u) = 0x123230u;
-	eax = x86_call(vcSceneObjectRegisterType_entry, 0x00125D06u, 2, type, functions);
+	x86_call(vcSceneObjectRegisterType_entry, 0x00125D06u, 2, type, functions);
 	g_esp = g_esp + 0x84u;
-	return eax;
 }
 
 /* Reads the 6-bit type of grid cell (eax, edi) from the 16-bit cell table at 0x20528, writes arg0 into
@@ -3946,11 +3948,10 @@ uint32_t TerrainBuildRenderTree(uint32_t terrain, uint32_t view)
 /* Resolves a vcObject handle, enables lights with LightEnableFromObjectLists, sets render and texture
    states, binds textures with TextureStageBind, draws the object's indexed submeshes with
    D3DDevice_DrawIndexedVertices, and draws its trail with vcDecalMgrDraw. */
-uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
+void vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint32_t flags, uint32_t *p_eax, uint32_t *p_esi)
 {
-	uint8_t ebx = 0;
-	uint32_t base_vertex_index = 0, buffer = 0, camera = 0, count = 0, eax = 0, ebp = 0, ebx_2 = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_data = 0, index_data_2 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, primitive_type = 0, shader = 0, stage = 0, stage_2 = 0, stride = 0, tex_coord_index = 0, texture = 0, transform_type = 0, value = 0, vertex_count = 0;
-	uint32_t stack = 0, stack_4C = 0, stack_50 = 0, saved_view = 0, stack_200000 = 0;
+	uint32_t base_vertex_index = 0, buffer = 0, camera = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_data = 0, index_data_2 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, primitive_type = 0, shader = 0, stage = 0, stage_2 = 0, stride = 0, tex_coord_index = 0, texture = 0, transform_type = 0, value = 0, vertex_count = 0;
+	uint32_t stack = 0, stack_4C = 0, stack_50 = 0, saved_esi = 0, saved_view = 0, stack_200000 = 0;
 	uint32_t t1 = 0;
 	double f0 = 0, f0_2 = 0;
 
@@ -3978,15 +3979,16 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 	if (TerrainCellNodeNext == TerrainCellNodePool_VA)
 	{
 		g_esp = g_esp + 0x40u;
-		return eax;
+		*p_eax = eax;
+		return;
 	}
-	ebx = (uint8_t)flags;
+	ebx = flags;
 	if ((ebx & 2u) != 0u)
 		stack_50 = edi;
 	else
 	{
 		eax = MEM32(ebp + 0x264E8u);
-		vcObjectCacheResolve(&eax, &ignored);
+		vcObjectCacheResolve(&eax, &edx);
 		stack_4C = eax;
 		if (eax == edi)
 			stack_50 = edi;
@@ -3994,11 +3996,12 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 	if ((ebx & 8u) != 0u)
 	{
 		g_esp = g_esp + 0x40u;
-		return eax;
+		*p_eax = eax;
+		return;
 	}
 	camera = saved_view;
 	material = edi;
-	x86_call(RenderMaterialBind, 0x0012CF63u, 2, material, camera);
+	RenderMaterialBind(material, camera, &ignored, &ignored_2, &ebx, &ebp, p_esi, &edi);
 	count = edi;
 	more_lights = edi;
 	lights = edi;
@@ -4010,7 +4013,7 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 		vcRenderStates(59) = edi;
 		g_ecx = ecx;
 		g_edx = edx;
-		ignored_2 = x86_call(D3DDevice_SetRenderState_Simple, 0x0012CF89u, 0);
+		ignored = x86_call(D3DDevice_SetRenderState_Simple, 0x0012CF89u, 0);
 	}
 	if (vcRenderStates(60) != edi)
 	{
@@ -4019,8 +4022,9 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 		vcRenderStates(60) = edi;
 		g_ecx = ecx;
 		g_edx = edx;
-		ignored_2 = x86_call(D3DDevice_SetRenderState_Simple, 0x0012CFA3u, 0);
+		ignored = x86_call(D3DDevice_SetRenderState_Simple, 0x0012CFA3u, 0);
 	}
+	saved_esi = *p_esi;
 	ecx = 0x2000u;
 	esi = 4u;
 	if ((MEM8(ebp + 0xBCu) & 4u) != 0u || LevelFogOn == edi)
@@ -4106,10 +4110,10 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 	}
 	if (stack_50 != 0u)
 	{
-		ebx_2 = 1u;
+		ebx = 1u;
 		stage = 1u;
 		texture = stack_4C;
-		TextureStageBind(texture, stage, &ignored_2, &ignored);
+		TextureStageBind(edx, texture, stage);
 		if (vcRenderTextureStageStates(44) != esi)
 		{
 			eax = D3D__DirtyFlags | 0x800u;
@@ -4124,13 +4128,13 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 			D3D__DirtyFlags = eax;
 			D3D__TextureState(48) = edi;
 		}
-		if (vcRenderTextureStageStates(60) != ebx_2)
+		if (vcRenderTextureStageStates(60) != ebx)
 		{
-			tex_coord_index = ebx_2;
-			stage_2 = ebx_2;
-			vcRenderTextureStageStates(60) = ebx_2;
+			tex_coord_index = ebx;
+			stage_2 = ebx;
+			vcRenderTextureStageStates(60) = ebx;
 			x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x0012D165u, 2, stage_2, tex_coord_index);
-			ignored_3 = g_ecx;
+			ignored_2 = g_ecx;
 		}
 		if ((MEM8(ebp + 0xBCu) & 1u) != 0u)
 		{
@@ -4159,7 +4163,7 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 				D3D__DirtyFlags = ecx;
 				D3D__TextureState(53) = eax;
 			}
-			transform_type = ebx_2;
+			transform_type = ebx;
 			matrix = g_esp;
 			TransformSet(matrix, transform_type);
 		}
@@ -4167,26 +4171,26 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 	matrix = 0u;
 	TransformSetOrDefault(matrix);
 	shader = 0x2C2u;
-	VertexShaderSetCurrent(shader, &ignored_2, &ignored_3);
+	VertexShaderSetCurrent(shader, &ignored, &ignored_2);
 	stride = 0x24u;
 	buffer = VertexBufferGlobal;
 	VertexStreamSourceSetCached(buffer, stride);
-	ebx_2 = 0u;
+	ebx = 0u;
 	if ((int32_t)MEM32(ebp + 0xE4u) > 0)
 	{
 		ebp = stack_200000 + 0x263E8u;
 		do
 		{
-			esi = TerrainCellLists(ebx_2);
+			esi = TerrainCellLists(ebx);
 			if (esi != 0u)
 			{
 				eax = MEM32(ebp);
 				if (eax != 0u)
 				{
-					vcObjectCacheResolve(&eax, &ignored);
+					vcObjectCacheResolve(&eax, &ignored_3);
 					stage = 0u;
 					texture = eax;
-					TextureStageBind(texture, stage, &ignored_2, &ignored);
+					TextureStageBind(ignored_3, texture, stage);
 					if (vcRenderTextureStageStates(0) != edi)
 					{
 						eax = D3D__DirtyFlags | 1u;
@@ -4221,25 +4225,25 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 						base_vertex_index = MEM32(esi);
 						index_data = 0u;
 						x86_call(D3DDevice_SetIndices, 0x0012D321u, 2, index_data, base_vertex_index);
-						ignored_2 = g_eax;
-						ignored_3 = g_ecx;
-						ignored = g_edx;
+						ignored = g_eax;
+						ignored_2 = g_ecx;
+						edx = g_edx;
 						index_data_2 = TerrainPatchStripIndices_VA;
 						vertex_count = 0x2Eu;
 						primitive_type = 6u;
-						ignored_2 = x86_call(D3DDevice_DrawIndexedVertices, 0x0012D32Fu, 3, primitive_type, vertex_count, index_data_2);
+						ignored = x86_call(D3DDevice_DrawIndexedVertices, 0x0012D32Fu, 3, primitive_type, vertex_count, index_data_2);
 						esi = MEM32(esi + 4u);
 					} while (esi != 0u);
 				}
 			}
 			ebp += 4u;
-			ebx_2++;
-		} while ((int32_t)ebx_2 < (int32_t)MEM32(stack_200000 + 0xE4u));
+			ebx++;
+		} while ((int32_t)ebx < (int32_t)MEM32(stack_200000 + 0xE4u));
 	}
 	edi = 0u;
 	stage = 0u;
 	texture = 0u;
-	TextureStageBind(texture, stage, &ignored_2, &ignored);
+	TextureStageBind(edx, texture, stage);
 	esi = 1u;
 	if (vcRenderStates(60) != 1u)
 	{
@@ -4248,7 +4252,7 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 		vcRenderStates(60) = esi;
 		g_ecx = ecx;
 		g_edx = edx;
-		ignored_2 = x86_call(D3DDevice_SetRenderState_Simple, 0x0012D378u, 0);
+		ignored = x86_call(D3DDevice_SetRenderState_Simple, 0x0012D378u, 0);
 	}
 	if (vcRenderStates(103) != edi)
 	{
@@ -4258,15 +4262,15 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 		D3D__RenderState(103) = edi;
 	}
 	if (stack == edi)
-		ebx_2 = 0x800u;
+		ebx = 0x800u;
 	else
 	{
 		eax = 4u;
 		if (vcRenderTextureStageStates(12) == 4u)
-			ebx_2 = 0x800u;
+			ebx = 0x800u;
 		else
 		{
-			ebx_2 = 0x800u;
+			ebx = 0x800u;
 			ecx = D3D__DirtyFlags | 0x800u;
 			vcRenderTextureStageStates(12) = eax;
 			D3D__DirtyFlags = ecx;
@@ -4277,17 +4281,17 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 	{
 		stage = esi;
 		texture = edi;
-		TextureStageBind(texture, stage, &ignored_2, &ignored);
+		TextureStageBind(edx, texture, stage);
 		if (vcRenderTextureStageStates(44) != esi)
 		{
-			eax = D3D__DirtyFlags | ebx_2;
+			eax = D3D__DirtyFlags | ebx;
 			vcRenderTextureStageStates(44) = esi;
 			D3D__DirtyFlags = eax;
 			D3D__TextureState(44) = esi;
 		}
 		if (vcRenderTextureStageStates(48) != esi)
 		{
-			eax = D3D__DirtyFlags | ebx_2;
+			eax = D3D__DirtyFlags | ebx;
 			vcRenderTextureStageStates(48) = esi;
 			D3D__DirtyFlags = eax;
 			D3D__TextureState(48) = esi;
@@ -4298,7 +4302,7 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 			stage_2 = esi;
 			vcRenderTextureStageStates(60) = edi;
 			x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x0012D43Eu, 2, stage_2, tex_coord_index);
-			ignored_3 = g_ecx;
+			ignored_2 = g_ecx;
 		}
 		if ((MEM8(stack_200000 + 0xBCu) & 1u) != 0u && vcRenderTextureStageStates(53) != edi)
 		{
@@ -4332,8 +4336,9 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 	}
 	camera = saved_view;
 	handle = MEM32(stack_200000 + 0x2A7ACu);
-	vcDecalMgrDraw(handle, camera);
+	vcDecalMgrDraw(ebx, esi, handle, camera);
 	eax = vcRenderStates(92);
+	*p_esi = saved_esi;
 	if (eax != edi)
 	{
 		eax = D3D__DirtyFlags | 0x2000u;
@@ -4342,17 +4347,17 @@ uint32_t vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint8_t flags)
 		D3D__RenderState(92) = edi;
 	}
 	g_esp = g_esp + 0x40u;
-	return eax;
+	*p_eax = eax;
 }
 
 /* Resolves an object handle to vcObjectCacheData, sets texture and render states with
    vcRenderTextureStageStates and vcRenderStates, binds the vertex shader and stream with
    VertexShaderSetCurrent and VertexStreamSourceSetCached, and draws each index buffer using
    D3DDevice_SetIndices and D3DDevice_DrawIndexedVertices before restoring the render states. */
-uint32_t TerrainDrawWireframe(uint32_t handle, uint32_t view, uint32_t texture_factor)
+void TerrainDrawWireframe(uint32_t esi, uint32_t handle, uint32_t view, uint32_t texture_factor, uint32_t *p_eax, uint32_t *p_edi)
 {
-	uint32_t base_vertex_index = 0, buffer = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, fill_mode = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_data = 0, index_data_2 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, primitive_type = 0, shader = 0, stage = 0, stride = 0, texture = 0, texture_factor_2 = 0, vertex_count = 0, z_bias = 0;
-	uint32_t saved_texture_factor = 0;
+	uint32_t base_vertex_index = 0, buffer = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi_2 = 0, fill_mode = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_data = 0, index_data_2 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, primitive_type = 0, shader = 0, stage = 0, stride = 0, texture = 0, texture_factor_2 = 0, vertex_count = 0, z_bias = 0;
+	uint32_t saved_edi = 0, saved_texture_factor = 0;
 
 	saved_texture_factor = texture_factor;
 	eax = handle;
@@ -4372,9 +4377,12 @@ uint32_t TerrainDrawWireframe(uint32_t handle, uint32_t view, uint32_t texture_f
 	else
 		ebx = vcObjectCacheData;
 	if (TerrainCellNodeNext == TerrainCellNodePool_VA)
-		return eax;
+	{
+		*p_eax = eax;
+		return;
+	}
 	material = ebp;
-	x86_call(RenderMaterialBind, 0x0012D58Bu, 2, material, view);
+	RenderMaterialBind(material, view, &ignored, &ignored_2, &ebx, &ebp, &esi, p_edi);
 	count = ebp;
 	more_lights = ebp;
 	lights = ebp;
@@ -4383,18 +4391,18 @@ uint32_t TerrainDrawWireframe(uint32_t handle, uint32_t view, uint32_t texture_f
 	TransformSetOrDefault(matrix);
 	stage = ebp;
 	texture = ebp;
-	TextureStageBind(texture, stage, &ignored, &ignored_2);
-	esi = 1u;
+	TextureStageBind(0u, texture, stage);
+	esi_2 = 1u;
 	stage = 1u;
 	texture = ebp;
-	TextureStageBind(texture, stage, &ignored, &ignored_2);
+	TextureStageBind(ignored_3, texture, stage);
 	ecx = 0x800u;
 	if (vcRenderTextureStageStates(14) != 1u)
 	{
 		eax = D3D__DirtyFlags | ecx;
-		vcRenderTextureStageStates(14) = esi;
+		vcRenderTextureStageStates(14) = esi_2;
 		D3D__DirtyFlags = eax;
-		D3D__TextureState(14) = esi;
+		D3D__TextureState(14) = esi_2;
 	}
 	eax = 3u;
 	if (vcRenderTextureStageStates(15) != 3u)
@@ -4416,7 +4424,9 @@ uint32_t TerrainDrawWireframe(uint32_t handle, uint32_t view, uint32_t texture_f
 	{
 		texture_factor_2 = eax;
 		vcRenderStates(148) = eax;
-		ignored = x86_call(D3DDevice_SetRenderState_TextureFactor, 0x0012D633u, 1, texture_factor_2);
+		x86_call(D3DDevice_SetRenderState_TextureFactor, 0x0012D633u, 1, texture_factor_2);
+		ignored = g_eax;
+		ignored_2 = g_ecx;
 	}
 	eax = 0x1B01u;
 	if (vcRenderStates(139) != 0x1B01u)
@@ -4434,15 +4444,16 @@ uint32_t TerrainDrawWireframe(uint32_t handle, uint32_t view, uint32_t texture_f
 		g_edx = edx;
 		ignored = x86_call(D3DDevice_SetRenderState_Simple, 0x0012D667u, 0);
 	}
-	esi = 2u;
+	esi_2 = 2u;
 	if (vcRenderStates(149) != 2u)
 	{
-		z_bias = esi;
-		vcRenderStates(149) = esi;
+		z_bias = esi_2;
+		vcRenderStates(149) = esi_2;
 		x86_call(D3DDevice_SetRenderState_ZBias, 0x0012D681u, 1, z_bias);
 	}
+	saved_edi = *p_edi;
 	shader = 0x2C2u;
-	VertexShaderSetCurrent(shader, &ignored, &ignored_3);
+	VertexShaderSetCurrent(shader, &ignored, &ignored_2);
 	stride = 0x24u;
 	buffer = VertexBufferGlobal;
 	VertexStreamSourceSetCached(buffer, stride);
@@ -4451,28 +4462,29 @@ uint32_t TerrainDrawWireframe(uint32_t handle, uint32_t view, uint32_t texture_f
 	{
 		do
 		{
-			esi = TerrainCellLists(edi);
-			if (esi != ebp)
+			esi_2 = TerrainCellLists(edi);
+			if (esi_2 != ebp)
 			{
 				do
 				{
-					base_vertex_index = MEM32(esi);
+					base_vertex_index = MEM32(esi_2);
 					index_data = ebp;
 					x86_call(D3DDevice_SetIndices, 0x0012D6C9u, 2, index_data, base_vertex_index);
 					ignored = g_eax;
-					ignored_3 = g_ecx;
-					ignored_2 = g_edx;
+					ignored_2 = g_ecx;
+					ignored_3 = g_edx;
 					index_data_2 = TerrainPatchStripIndices_VA;
 					vertex_count = 0x2Eu;
 					primitive_type = 6u;
 					ignored = x86_call(D3DDevice_DrawIndexedVertices, 0x0012D6D7u, 3, primitive_type, vertex_count, index_data_2);
-					esi = MEM32(esi + 4u);
-				} while (esi != ebp);
+					esi_2 = MEM32(esi_2 + 4u);
+				} while (esi_2 != ebp);
 			}
 			edi++;
 		} while ((int32_t)edi < (int32_t)MEM32(ebx + 0xE4u));
-		esi = 2u;
+		esi_2 = 2u;
 	}
+	*p_edi = saved_edi;
 	if (vcRenderStates(149) != ebp)
 	{
 		z_bias = ebp;
@@ -4496,12 +4508,12 @@ uint32_t TerrainDrawWireframe(uint32_t handle, uint32_t view, uint32_t texture_f
 		x86_call(D3DDevice_SetRenderState_FillMode, 0x0012D73Bu, 1, fill_mode);
 	}
 	ecx = 0x800u;
-	if (vcRenderTextureStageStates(14) != esi)
+	if (vcRenderTextureStageStates(14) != esi_2)
 	{
 		eax = D3D__DirtyFlags | ecx;
-		vcRenderTextureStageStates(14) = esi;
+		vcRenderTextureStageStates(14) = esi_2;
 		D3D__DirtyFlags = eax;
-		D3D__TextureState(14) = esi;
+		D3D__TextureState(14) = esi_2;
 	}
 	if (vcRenderTextureStageStates(15) != ebp)
 	{
@@ -4518,7 +4530,7 @@ uint32_t TerrainDrawWireframe(uint32_t handle, uint32_t view, uint32_t texture_f
 		D3D__DirtyFlags = edx;
 		D3D__TextureState(12) = eax;
 	}
-	return eax;
+	*p_eax = eax;
 }
 
 /* Converts two points to a clamped grid cell range and draws a triangle fan for each flagged cell with
@@ -4814,7 +4826,7 @@ void TerrainCellComputeCornerPoints(uint32_t handle, uint32_t column, uint32_t r
 uint32_t TerrainDrawCellObjects(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t camera, uint32_t item)
 {
 	uint32_t zero = 0;
-	uint32_t alpha = 0, count = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, ignored = 0, lights = 0, matrix = 0, more_lights = 0, slot = 0;
+	uint32_t alpha = 0, camera_2 = 0, count = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, slot = 0;
 	uint32_t t3 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
 
@@ -4940,7 +4952,9 @@ uint32_t TerrainDrawCellObjects(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32
 	MEM32(g_esp) = edi_2;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = esi_2;
-	x86_call(RenderMaterialBind, 0x00135B96u, 0);
+	material = MEM32(g_esp);
+	camera_2 = MEM32(g_esp + 4u);
+	RenderMaterialBind(material, camera_2, &ignored, &ignored_2, &ebx_2, &ebp_2, &esi_2, &edi_2);
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 0u;
 	g_esp = g_esp - 4u;
@@ -5089,7 +5103,7 @@ uint32_t TerrainDrawCellObjects(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32
 	g_esp = g_esp + 4u;
 	g_esp = g_esp + 0x88u;
 	g_esp = g_esp + 0xCu;
-	vcRenderRestoreStateStacks(&eax, &ignored);
+	vcRenderRestoreStateStacks(&eax, &ignored_2, &ignored_3);
 	return eax;
 }
 
@@ -5377,7 +5391,7 @@ void vcTerrain_InUse_entry(void)
 void vcTerrain_Register_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcTerrain_Register(g_edx);
+	vcTerrain_Register(g_edx);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -5476,23 +5490,29 @@ void TerrainBuildRenderTree_entry(void)
 
 void vcObjectDrawWithTrail_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcObjectDrawWithTrail(ARG32(0), ARG32(1), ARG32(2));
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, edi_kept = g_edi;
+	uint32_t eax_out = g_eax;
+	uint32_t esi_out = g_esi;
+	vcObjectDrawWithTrail(ARG32(0), ARG32(1), ARG32(2), &eax_out, &esi_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
-	g_esi = esi_kept;
 	g_edi = edi_kept;
+	g_eax = eax_out;
+	g_esi = esi_out;
 	g_esp += 4u;
 }
 
 void TerrainDrawWireframe_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = TerrainDrawWireframe(ARG32(0), ARG32(1), ARG32(2));
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi;
+	uint32_t eax_out = g_eax;
+	uint32_t edi_out = g_edi;
+	TerrainDrawWireframe(g_esi, ARG32(0), ARG32(1), ARG32(2), &eax_out, &edi_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
-	g_edi = edi_kept;
+	g_eax = eax_out;
+	g_edi = edi_out;
 	g_esp += 4u;
 }
 

@@ -145,7 +145,7 @@ uint32_t StringTableFindIndex(uint32_t edi, uint32_t name)
 uint32_t StringTableAddString(uint32_t ebx, uint32_t name, uint32_t bank_handle)
 {
 	uint8_t ecx = 0, edx_2 = 0;
-	uint32_t count = 0, eax = 0, ebp = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ptr = 0, size = 0;
+	uint32_t count = 0, eax = 0, ebp = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ptr = 0, size = 0;
 	uint32_t saved_eax = 0, saved_esi = 0, saved_edi = 0, stack_1C = 0, saved_bank_handle = 0, saved_name = 0;
 
 	saved_name = name;
@@ -182,7 +182,9 @@ uint32_t StringTableAddString(uint32_t ebx, uint32_t name, uint32_t bank_handle)
 		x86_rep_movs8(edi + ecx_2 * 4u, esi + ecx_2 * 4u, edx_2 & 3u);
 		handle = saved_bank_handle;
 		MEM32(ebx + 0x10Cu) = MEM32(ebx + 0x10Cu) + saved_edi;
-		ignored_2 = x86_call(vcObjectMarkChanged_entry, 0x0013CF9Eu, 1, handle);
+		x86_call(vcObjectMarkChanged_entry, 0x0013CF9Eu, 1, handle);
+		ignored_2 = g_eax;
+		ignored_3 = g_edx;
 		eax = saved_eax;
 		return eax;
 	}
@@ -224,7 +226,9 @@ uint32_t StringTableAddString(uint32_t ebx, uint32_t name, uint32_t bank_handle)
 	x86_rep_movs8(edi + ecx_2 * 4u, esi + ecx_2 * 4u, edx_2 & 3u);
 	handle = saved_bank_handle;
 	MEM32(ebx + 0x10Cu) = MEM32(ebx + 0x10Cu) + saved_edi;
-	ignored_2 = x86_call(vcObjectMarkChanged_entry, 0x0013CF9Eu, 1, handle);
+	x86_call(vcObjectMarkChanged_entry, 0x0013CF9Eu, 1, handle);
+	ignored_2 = g_eax;
+	ignored_3 = g_edx;
 	eax = saved_eax;
 	return eax;
 }

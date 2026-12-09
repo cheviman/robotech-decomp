@@ -5317,7 +5317,7 @@ void CompleteObjectiveActionInit(uint32_t action, uint32_t entry)
 /* Runs the complete-objective action: checks ObjectiveEntrySetOnce, plays CompleteObjectiveActionSound
    via SoundSlotPlayObject, calls MissionEndStart, and marks the current Level finished with
    LevelSetFinished and SavedGameSetLevelFinished. */
-void CompleteObjectiveActionFinishObjective(uint32_t ebx, uint32_t ebp, uint32_t action, uint32_t edi)
+void CompleteObjectiveActionFinishObjective(uint32_t ebx, uint32_t ebp, uint32_t action)
 {
 	uint32_t zero = 0;
 	uint32_t check_failure = 0, delay_ms = 0, eax = 0, ecx = 0, finished = 0, ignored = 0, level = 0, objective_index = 0, portrait = 0, result = 0, show_time = 0, sound_handle = 0, sound_name = 0, text = 0, urgent = 0;
@@ -5342,8 +5342,7 @@ void CompleteObjectiveActionFinishObjective(uint32_t ebx, uint32_t ebp, uint32_t
 		urgent = eax;
 		show_time = 0x2EE0u;
 		text = CompleteObjectiveAction_text(action);
-		g_edi = edi;
-		x86_call(MissionMessageShow, 0x000E2AB6u, 5, text, show_time, urgent, portrait, sound_name);
+		MissionMessageShow(text, show_time, urgent, portrait, sound_name);
 		ecx = CompleteObjectiveActionSound;
 		sound_handle = ecx;
 		SoundSlotPlayObject(sound_handle, &ignored, &ecx);
@@ -5404,7 +5403,7 @@ void CompleteObjectiveActionFormatText(uint32_t action, uint32_t text)
 
 /* The CompleteObjectiveAction type's state machine: how its objects answer each message in each state
    (GameObjectDeliver). Hands back whether one was answered. */
-uint32_t CompleteObjectiveAction_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t edi, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
+uint32_t CompleteObjectiveAction_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
 	uint32_t action = 0, action_2 = 0, eax = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, text = 0;
 
@@ -5437,7 +5436,7 @@ uint32_t CompleteObjectiveAction_StateMachine(uint32_t ebx, uint32_t ebp, uint32
 	if (eax == 0x2328u)
 	{
 		action_2 = object;
-		CompleteObjectiveActionFinishObjective(ebx, ebp, action_2, edi);
+		CompleteObjectiveActionFinishObjective(ebx, ebp, action_2);
 		eax = 1u;
 		return eax;
 	}
@@ -5561,7 +5560,7 @@ uint32_t CompleteObjectiveAction_Load(uint32_t file, uint32_t type, uint32_t ver
 				text_2 = g_esp + 0x10u;
 				name = g_esp;
 				object_handle = ebx;
-				eax = ObjectAddString(object_handle, name, text_2);
+				ObjectAddString(object_handle, name, text_2, &eax, &ignored_2);
 				ebx = saved_ebx;
 				MEM32(esi + 0x64u) = eax;
 			}
@@ -5675,7 +5674,7 @@ void PostObjectiveActionInit(uint32_t action, uint32_t entry)
 
 /* The PostObjectiveAction type's state machine: how its objects answer each message in each state
    (GameObjectDeliver). Hands back whether one was answered. */
-uint32_t PostObjectiveAction_StateMachine(uint32_t edi, uint32_t entry, uint32_t object, uint32_t state, uint32_t message)
+uint32_t PostObjectiveAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message)
 {
 	uint32_t action = 0, detail_text = 0, eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, objective_index = 0, required = 0, show_message = 0, sound = 0, sound_name = 0, text_number = 0;
 
@@ -5717,7 +5716,7 @@ uint32_t PostObjectiveAction_StateMachine(uint32_t edi, uint32_t entry, uint32_t
 		detail_text = PostObjectiveAction_detail_text(esi);
 		text_number = PostObjectiveAction_text(esi);
 		objective_index = PostObjectiveAction_objective(esi);
-		ObjectiveEntrySet(edi, objective_index, text_number, detail_text, show_message, required, sound, sound_name);
+		ObjectiveEntrySet(objective_index, text_number, detail_text, show_message, required, sound, sound_name);
 		Action_done(esi) = 1u;
 		eax = 1u;
 		return eax;
@@ -5818,7 +5817,7 @@ uint32_t PostObjectiveAction_Load(uint32_t file, uint32_t type, uint32_t version
 				text_2 = g_esp + 0x10u;
 				name = g_esp;
 				object_handle = esi;
-				eax = ObjectAddString(object_handle, name, text_2);
+				ObjectAddString(object_handle, name, text_2, &eax, &ignored_2);
 			}
 			MEM32(ebx + 0x54u) = eax;
 		}
@@ -5860,7 +5859,7 @@ uint32_t PostObjectiveAction_Load(uint32_t file, uint32_t type, uint32_t version
 					text_2 = g_esp + 0x10u;
 					name = g_esp;
 					object_handle = esi;
-					eax = ObjectAddString(object_handle, name, text_2);
+					ObjectAddString(object_handle, name, text_2, &eax, &ignored_2);
 				}
 				MEM32(ebx + 0x58u) = eax;
 			}
@@ -6502,8 +6501,7 @@ void LogTextActionApply(uint32_t esi)
 			urgent = 0u;
 			show_time = MEM32(esi + 0x15Cu);
 			text = ebx;
-			g_edi = edi;
-			x86_call(MissionMessageShow, 0x000E3BC6u, 5, text, show_time, urgent, portrait, sound_name);
+			MissionMessageShow(text, show_time, urgent, portrait, sound_name);
 		}
 	}
 }
@@ -6678,7 +6676,7 @@ uint32_t LogTextAction_Load(uint32_t file, uint32_t type, uint32_t version)
 		text_2 = g_esp + 0x10u;
 		name = g_esp;
 		object_handle = esi;
-		eax = ObjectAddString(object_handle, name, text_2);
+		ObjectAddString(object_handle, name, text_2, &eax, &ignored_2);
 		esi = saved_esi;
 		MEM32(edi + 0x50u) = eax;
 	}
@@ -8528,7 +8526,7 @@ void CompleteObjectiveActionInit_entry(void)
 void CompleteObjectiveActionFinishObjective_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	CompleteObjectiveActionFinishObjective(g_ebx, g_ebp, g_esi, g_edi);
+	CompleteObjectiveActionFinishObjective(g_ebx, g_ebp, g_esi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -8550,7 +8548,7 @@ void CompleteObjectiveActionFormatText_entry(void)
 void CompleteObjectiveAction_StateMachine_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = CompleteObjectiveAction_StateMachine(g_ebx, g_ebp, g_edi, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
+	g_eax = CompleteObjectiveAction_StateMachine(g_ebx, g_ebp, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -8606,7 +8604,7 @@ void PostObjectiveActionInit_entry(void)
 void PostObjectiveAction_StateMachine_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = PostObjectiveAction_StateMachine(g_edi, ARG32(0), ARG32(1), ARG32(2), ARG32(3));
+	g_eax = PostObjectiveAction_StateMachine(ARG32(0), ARG32(1), ARG32(2), ARG32(3));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

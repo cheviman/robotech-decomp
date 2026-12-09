@@ -134,7 +134,7 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 				{
 					camera = saved_camera;
 					material = ebx;
-					x86_call(RenderMaterialBind, 0x0013602Cu, 2, material, camera);
+					RenderMaterialBind(material, camera, &ignored, &ignored_2, &ebx, &ebp, &esi, &edi);
 					base_vertex_index = MEM32(edi + 0x140u) + MEM32(esi);
 					index_data_2 = 0u;
 					x86_call(D3DDevice_SetIndices, 0x00136041u, 2, index_data_2, base_vertex_index);

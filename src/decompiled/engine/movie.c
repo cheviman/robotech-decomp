@@ -94,7 +94,7 @@ uint32_t MovieSkipPressed(uint32_t any_button)
 
 /* Gives Bink the engine's DirectSound to play the movies' sound with (BinkSetSoundSystem,
    BinkOpenDirectSound). */
-uint32_t vcMovieSetSoundSystem(uint32_t edx)
+void vcMovieSetSoundSystem(uint32_t edx)
 {
 	uint32_t arg0 = 0, arg1 = 0, eax = 0;
 
@@ -104,9 +104,8 @@ uint32_t vcMovieSetSoundSystem(uint32_t edx)
 		arg1 = eax;
 		arg0 = 0x175370u;
 		g_edx = edx;
-		eax = x86_call(BinkSetSoundSystem, 0x00118714u, 2, arg0, arg1);
+		x86_call(BinkSetSoundSystem, 0x00118714u, 2, arg0, arg1);
 	}
-	return eax;
 }
 
 /* Whether a movie has frames left to show. */
@@ -171,7 +170,7 @@ void MovieSkipPressed_entry(void)
 void vcMovieSetSoundSystem_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcMovieSetSoundSystem(g_edx);
+	vcMovieSetSoundSystem(g_edx);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

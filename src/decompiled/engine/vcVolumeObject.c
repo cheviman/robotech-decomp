@@ -37,7 +37,7 @@ uint32_t vcVolumeObjectRayIntersect(uint32_t handle, uint32_t ray, uint32_t hit)
 	position = ecx + 0x24u;
 	rotation = ecx;
 	box = ecx + 0x78u;
-	eax = x86_call(RayIntersectTransformedBox, 0x00122284u, 6, box, rotation, position, handle_2, ray_2, hit_2);
+	eax = RayIntersectTransformedBox(box, rotation, position, handle_2, ray_2, hit_2);
 	return eax;
 }
 
@@ -216,7 +216,7 @@ uint32_t vcVolumeObject_Register(void)
 {
 	uint8_t ecx_2 = 0;
 	uint16_t eax_2 = 0;
-	uint32_t capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0, functions = 0, ignored = 0, type = 0;
+	uint32_t capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0, functions = 0, type = 0;
 
 	edx = MEM32(VcVolumeObjectText_VA + 0x8u);
 	g_esp = g_esp - 0x84u;
@@ -244,7 +244,6 @@ uint32_t vcVolumeObject_Register(void)
 	MEM32(g_esp + 0x28u) = 1u;
 	g_edx = edx;
 	x86_call(vcRegisterClass_entry, 0x00127E6Du, 2, desc, capacity);
-	ignored = g_eax;
 	edx = g_edx;
 	x86_rep_stos32(g_esp + 0x5Cu, 0u, 0xAu);
 	functions = g_esp + 0x5Cu;
@@ -253,9 +252,9 @@ uint32_t vcVolumeObject_Register(void)
 	MEM32(g_esp + 0x64u) = 0x59010u;
 	MEM32(g_esp + 0x68u) = 0x122290u;
 	MEM32(g_esp + 0x78u) = 0x122220u;
-	eax = x86_call(vcSceneObjectRegisterType_entry, 0x00127EACu, 2, type, functions);
+	x86_call(vcSceneObjectRegisterType_entry, 0x00127EACu, 2, type, functions);
 	g_esp = g_esp + 0x84u;
-	return eax;
+	return edx;
 }
 
 /* Looks up the scene object for a handle and copies the six bounds values from arg1 into its
@@ -401,7 +400,7 @@ void ObjectCacheGetData_entry(void)
 void vcVolumeObject_Register_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcVolumeObject_Register();
+	g_edx = vcVolumeObject_Register();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

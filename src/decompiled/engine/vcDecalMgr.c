@@ -2011,9 +2011,9 @@ uint32_t DecalMgrBuildVisibleList(uint32_t handle)
 
 /* Draws each group's visible decals with its texture and color, a new one fading in over fade_in_ms and
    an old one out over the last fade_out_ms of its life. */
-void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
+void vcDecalMgrDraw(uint32_t ebx, uint32_t esi, uint32_t handle, uint32_t camera)
 {
-	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, material = 0, slot = 0, stage = 0, start_out = 0, texture = 0, vertex_count = 0;
+	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, eax = 0, ebp = 0, ebx_2 = 0, ecx = 0, edi = 0, edx = 0, esi_2 = 0, ignored = 0, ignored_2 = 0, material = 0, slot = 0, stage = 0, start_out = 0, texture = 0, vertex_count = 0;
 	uint32_t stack = 0, stack_64 = 0, saved_ecx = 0, stack_6C = 0, stack_70 = 0, stack_74 = 0;
 	uint32_t t1 = 0, t2 = 0;
 
@@ -2041,7 +2041,7 @@ void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 		stack_74 = edi;
 	}
 	material = ebp;
-	x86_call(RenderMaterialBind, 0x00142C19u, 2, material, camera);
+	RenderMaterialBind(material, camera, &ignored, &ignored_2, &ebx, &ebp, &esi, &edi);
 	t1 = LevelFogOn;
 	eax = vcRenderStates(92);
 	edx = 1u;
@@ -2096,7 +2096,7 @@ void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 		ignored = x86_call(D3DDevice_SetRenderState_Simple, 0x00142CC9u, 0);
 	}
 	t2 = MEM32(edi);
-	ebx = MEM32(edi + 4u);
+	ebx_2 = MEM32(edi + 4u);
 	MEM32(g_esp + 4u) = ebp;
 	if ((int32_t)t2 <= (int32_t)ebp)
 	{
@@ -2105,44 +2105,44 @@ void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 	}
 	do
 	{
-		if (MEM32(ebx + 0x28u) != ebp)
+		if (MEM32(ebx_2 + 0x28u) != ebp)
 		{
 			start_out = g_esp;
-			vertex_count = MEM32(ebx + 0x2Cu);
+			vertex_count = MEM32(ebx_2 + 0x2Cu);
 			slot = 2u;
 			eax = VertexBufferLockSpace(slot, vertex_count, start_out);
 			stack_70 = eax;
-			esi = 0u;
+			esi_2 = 0u;
 			stack = 0u;
 			stack_64 = ebp;
-			if ((int32_t)ebp < (int32_t)MEM32(ebx + 0x28u))
+			if ((int32_t)ebp < (int32_t)MEM32(ebx_2 + 0x28u))
 			{
 				do
 				{
-					edx = MEM32(ebx + 0x24u);
-					esi = MEM32(ebx + 8u);
-					ecx = (uint32_t)MEM16(MEM32(ebx + 0x30u) + stack_64 * 2u) << 4;
+					edx = MEM32(ebx_2 + 0x24u);
+					esi_2 = MEM32(ebx_2 + 8u);
+					ecx = (uint32_t)MEM16(MEM32(ebx_2 + 0x30u) + stack_64 * 2u) << 4;
 					eax = MEM32(ecx + edx);
 					ecx += edx;
 					edx = MEM32(g_esp + 8u) - eax;
-					eax = MEM32(ebx + 4u);
+					eax = MEM32(ebx_2 + 4u);
 					saved_ecx = ecx;
-					if ((int32_t)(eax - esi) <= (int32_t)edx)
+					if ((int32_t)(eax - esi_2) <= (int32_t)edx)
 					{
 						eax -= edx;
 						eax = eax * 0xFFu;
-						ebp = x86_sdiv64((uint32_t)((int32_t)eax >> 31), eax, esi) << 24;
+						ebp = x86_sdiv64((uint32_t)((int32_t)eax >> 31), eax, esi_2) << 24;
 					}
 					else
 					{
-						esi = MEM32(ebx + 0xCu);
-						if ((int32_t)esi <= (int32_t)edx)
+						esi_2 = MEM32(ebx_2 + 0xCu);
+						if ((int32_t)esi_2 <= (int32_t)edx)
 							ebp = 0xFF000000u;
 						else
 						{
 							eax = edx;
 							eax = eax * 0xFFu;
-							ebp = x86_sdiv64((uint32_t)((int32_t)eax >> 31), eax, esi) << 24;
+							ebp = x86_sdiv64((uint32_t)((int32_t)eax >> 31), eax, esi_2) << 24;
 						}
 					}
 					stack_6C = 0u;
@@ -2160,21 +2160,21 @@ void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 							MEM32(g_esp + 0x1Cu) = MEM32(eax + 8u);
 							MEM32(g_esp + 0x24u) = MEM32(edx + 0x24u);
 							MEM32(g_esp + 0x28u) = MEM32(edx + 0x28u);
-							MEM32(g_esp + 0x20u) = MEM32(ebx + 0x10u) | ebp;
+							MEM32(g_esp + 0x20u) = MEM32(ebx_2 + 0x10u) | ebp;
 							eax = edx + 0xCu;
 							MEM32(g_esp + 0x2Cu) = MEM32(eax);
 							MEM32(g_esp + 0x30u) = MEM32(eax + 4u);
 							MEM32(g_esp + 0x34u) = MEM32(eax + 8u);
 							MEM32(g_esp + 0x3Cu) = MEM32(edx + 0x2Cu);
 							MEM32(g_esp + 0x40u) = MEM32(edx + 0x30u);
-							MEM32(g_esp + 0x38u) = MEM32(ebx + 0x10u) | ebp;
+							MEM32(g_esp + 0x38u) = MEM32(ebx_2 + 0x10u) | ebp;
 							eax = edx + 0x18u;
 							MEM32(g_esp + 0x44u) = MEM32(eax);
 							MEM32(g_esp + 0x48u) = MEM32(eax + 4u);
 							MEM32(g_esp + 0x4Cu) = MEM32(eax + 8u);
 							MEM32(g_esp + 0x54u) = MEM32(edx + 0x34u);
 							MEM32(g_esp + 0x58u) = MEM32(edx + 0x38u);
-							MEM32(g_esp + 0x50u) = MEM32(ebx + 0x10u) | ebp;
+							MEM32(g_esp + 0x50u) = MEM32(ebx_2 + 0x10u) | ebp;
 							x86_rep_movs32(stack_70, MEM32(g_esp + 0xCu), MEM32(g_esp + 0x10u) >> 2);
 							ecx = saved_ecx;
 							eax = stack_6C + 1u;
@@ -2183,14 +2183,14 @@ void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 							stack_6C = eax;
 						} while ((int32_t)eax < (int32_t)MEM32(ecx + 0xCu));
 					}
-					esi = stack + MEM32(ecx + 0xCu);
+					esi_2 = stack + MEM32(ecx + 0xCu);
 					eax = stack_64 + 1u;
-					stack = esi;
+					stack = esi_2;
 					stack_64 = eax;
-				} while ((int32_t)eax < (int32_t)MEM32(ebx + 0x28u));
+				} while ((int32_t)eax < (int32_t)MEM32(ebx_2 + 0x28u));
 				ebp = 0u;
 			}
-			eax = MEM32(ebx);
+			eax = MEM32(ebx_2);
 			if (eax != vcObjectCacheHandle)
 			{
 				if (eax == ebp || (eax & ~0xFFFFFFu) != 0u)
@@ -2206,19 +2206,19 @@ void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 				eax = vcObjectCacheData;
 			stage = ebp;
 			texture = eax;
-			TextureStageBind(texture, stage, &ignored, &ignored_2);
+			TextureStageBind(edx, texture, stage);
 			DoNothing();
 			slot = 2u;
 			VertexBufferSetStream(slot);
-			arg2 = esi * 3u;
+			arg2 = esi_2 * 3u;
 			arg1 = MEM32(g_esp);
 			arg0 = 5u;
 			x86_call(D3DDevice_DrawVertices, 0x00142EEEu, 3, arg0, arg1, arg2);
 			ignored = g_eax;
-			ignored_3 = g_ecx;
+			ignored_2 = g_ecx;
 		}
 		ecx = MEM32(edi);
-		ebx += 0x34u;
+		ebx_2 += 0x34u;
 		eax = MEM32(g_esp + 4u) + 1u;
 		MEM32(g_esp + 4u) = eax;
 	} while ((int32_t)eax < (int32_t)ecx);
@@ -2402,7 +2402,7 @@ void DecalMgrBuildVisibleList_entry(void)
 void vcDecalMgrDraw_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	vcDecalMgrDraw(ARG32(0), ARG32(1));
+	vcDecalMgrDraw(g_ebx, g_esi, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

@@ -365,7 +365,7 @@ void MeshLockVertexBuffer(uint32_t handle, uint32_t *p_ebx, uint32_t *p_ebp, uin
 {
 	uint32_t esi = *p_esi;
 	uint32_t edi = *p_edi;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, slot = 0, start_out = 0, vertex_count = 0, vertex_index = 0;
+	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, slot = 0, start_out = 0, vertex_count = 0, vertex_index = 0;
 
 	g_esp = g_esp - 8u;
 	MEM32(g_esp + 4u) = handle;
@@ -477,7 +477,10 @@ void MeshLockVertexBuffer(uint32_t handle, uint32_t *p_ebx, uint32_t *p_ebp, uin
 		MEM32(g_esp) = ebp;
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = eax;
-		x86_call(VertexArrayCopyToPositionColorUv, 0x00135202u, 0);
+		arg0 = MEM32(g_esp);
+		arg1 = MEM32(g_esp + 4u);
+		arg2 = MEM32(g_esp + 8u);
+		VertexArrayCopyToPositionColorUv(ebx, ebp, arg0, arg1, arg2, &esi_2, &edi_2);
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = MEM32(esi_2 + 0x60u);
 		DoNothing();
@@ -769,7 +772,7 @@ void MeshWriteVertexColors(uint32_t handle, uint32_t light_list, uint32_t light_
 void MeshSetTextureFactor(uint32_t eax, uint32_t alpha)
 {
 	uint16_t eax_3 = 0;
-	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, texture_factor = 0;
+	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, texture_factor = 0;
 	uint32_t t1 = 0;
 	double f0 = 0;
 
@@ -877,7 +880,9 @@ void MeshSetTextureFactor(uint32_t eax, uint32_t alpha)
 		{
 			texture_factor = eax_2;
 			vcRenderStates(148) = eax_2;
-			ignored = x86_call(D3DDevice_SetRenderState_TextureFactor, 0x00135982u, 1, texture_factor);
+			x86_call(D3DDevice_SetRenderState_TextureFactor, 0x00135982u, 1, texture_factor);
+			ignored = g_eax;
+			ignored_2 = g_ecx;
 		}
 	}
 	else
@@ -925,7 +930,9 @@ void MeshSetTextureFactor(uint32_t eax, uint32_t alpha)
 		{
 			texture_factor = eax_2;
 			vcRenderStates(148) = eax_2;
-			ignored = x86_call(D3DDevice_SetRenderState_TextureFactor, 0x001357A8u, 1, texture_factor);
+			x86_call(D3DDevice_SetRenderState_TextureFactor, 0x001357A8u, 1, texture_factor);
+			ignored = g_eax;
+			ignored_2 = g_ecx;
 		}
 		esi = 1u;
 	}
@@ -1182,10 +1189,9 @@ uint32_t vcMesh_Register(uint32_t edx)
 	MEM32(g_esp + 0x48u) = 0x145B90u;
 	g_edx = edx;
 	x86_call(vcRegisterClass_entry, 0x00140040u, 2, desc, capacity);
-	eax = g_eax;
 	edx = g_edx;
 	g_esp = g_esp + 0x5Cu;
-	return eax;
+	return edx;
 }
 
 /* Transforms a mesh's vertices by its bone matrices into two vertex buffers, blending each vertex by the
@@ -1394,7 +1400,7 @@ void SkinMeshVertices(uint32_t multi_sub, uint32_t group_index, uint32_t level, 
    D3DDevice_SetIndices and D3DDevice_DrawIndexedVertices. */
 uint32_t MeshDrawIndexed(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t camera, uint32_t item)
 {
-	uint32_t count = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, ignored = 0, left = 0, lights = 0, matrix = 0, more_lights = 0, result = 0, right = 0, slot = 0;
+	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, arg3 = 0, camera_2 = 0, count = 0, count_2 = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, normals = 0, positions = 0, result = 0, right = 0, slot = 0, uvs = 0;
 
 	g_esp = g_esp - 0xCu;
 	MEM32(g_esp + 4u) = camera;
@@ -1466,7 +1472,9 @@ uint32_t MeshDrawIndexed(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi,
 		MEM32(g_esp) = edx;
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = ebp_2 + eax * 4u + 0x47Cu;
-		x86_call(RenderMaterialBind, 0x00141BAEu, 0);
+		material = MEM32(g_esp);
+		camera_2 = MEM32(g_esp + 4u);
+		RenderMaterialBind(material, camera_2, &ignored, &ignored_2, &ebx, &ebp_2, &esi_2, &edi);
 		MEM32(g_esp + 0x3Cu) = MEM32(ebp_2);
 		MEM32(g_esp + 0x40u) = MEM32(ebp_2 + 0xCu);
 		MEM32(g_esp + 0x44u) = MEM32(ebp_2 + 0x18u);
@@ -1507,7 +1515,7 @@ uint32_t MeshDrawIndexed(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi,
 			eax = MEM32(eax);
 			if (eax != 0u && (MEM8(ebx_2 - 0x128u) & 4u) == 0u)
 			{
-				vcObjectCacheResolve(&eax, &ignored);
+				vcObjectCacheResolve(&eax, &ignored_3);
 				edi_2 = eax;
 				esi_2 = 0u;
 				ecx = 0u;
@@ -1549,8 +1557,8 @@ uint32_t MeshDrawIndexed(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi,
 					}
 					lights = MEM32(g_esp);
 					more_lights = MEM32(g_esp + 4u);
-					count = MEM32(g_esp + 8u);
-					LightEnableFromObjectLists(lights, more_lights, count);
+					count_2 = MEM32(g_esp + 8u);
+					LightEnableFromObjectLists(lights, more_lights, count_2);
 					eax = MEM32(ebx_2 - 0x12Cu);
 					g_esp = g_esp + 0xCu;
 					MEM32(g_esp + 0x2Cu) = 0u;
@@ -1595,7 +1603,11 @@ uint32_t MeshDrawIndexed(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi,
 										MEM32(g_esp) = ecx;
 										g_esp = g_esp - 4u;
 										MEM32(g_esp) = eax;
-										x86_call(VertexBufferFillPositionNormalUv, 0x00141DACu, 0);
+										count = MEM32(g_esp);
+										positions = MEM32(g_esp + 4u);
+										normals = MEM32(g_esp + 8u);
+										uvs = MEM32(g_esp + 0xCu);
+										VertexBufferFillPositionNormalUv(count, positions, normals, uvs, &ignored, &ebx_2, &ebp_2, &esi_2, &edi_2);
 										ebp_2 = MEM32(g_esp + 0x20u);
 										g_esp = g_esp + 0x10u;
 									}
@@ -1612,7 +1624,11 @@ uint32_t MeshDrawIndexed(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi,
 										MEM32(g_esp) = ecx;
 										g_esp = g_esp - 4u;
 										MEM32(g_esp) = eax;
-										x86_call(VertexBufferFillPositionColorUv, 0x00141D8Fu, 0);
+										arg0 = MEM32(g_esp);
+										arg1 = MEM32(g_esp + 4u);
+										arg2 = MEM32(g_esp + 8u);
+										arg3 = MEM32(g_esp + 0xCu);
+										VertexBufferFillPositionColorUv(arg0, arg1, arg2, arg3, &ignored, &ebx_2, &ebp_2, &esi_2, &edi_2);
 										ebp_2 = MEM32(g_esp + 0x20u);
 										g_esp = g_esp + 0x10u;
 									}
@@ -1681,7 +1697,11 @@ uint32_t MeshDrawIndexed(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi,
 										MEM32(g_esp) = ecx;
 										g_esp = g_esp - 4u;
 										MEM32(g_esp) = edx;
-										eax = x86_call(VertexBufferFillPositionNormalUv, 0x00141E62u, 0);
+										count = MEM32(g_esp);
+										positions = MEM32(g_esp + 4u);
+										normals = MEM32(g_esp + 8u);
+										uvs = MEM32(g_esp + 0xCu);
+										VertexBufferFillPositionNormalUv(count, positions, normals, uvs, &eax, &ebx_2, &ebp_2, &esi_2, &edi_2);
 										ebp_2 = MEM32(g_esp + 0x20u);
 										g_esp = g_esp + 0x10u;
 									}
@@ -1695,7 +1715,11 @@ uint32_t MeshDrawIndexed(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi,
 										MEM32(g_esp) = ecx;
 										g_esp = g_esp - 4u;
 										MEM32(g_esp) = MEM32(esi_2 + 0xCu);
-										eax = x86_call(VertexBufferFillPositionColorUv, 0x00141E41u, 0);
+										arg0 = MEM32(g_esp);
+										arg1 = MEM32(g_esp + 4u);
+										arg2 = MEM32(g_esp + 8u);
+										arg3 = MEM32(g_esp + 0xCu);
+										VertexBufferFillPositionColorUv(arg0, arg1, arg2, arg3, &eax, &ebx_2, &ebp_2, &esi_2, &edi_2);
 										ebp_2 = MEM32(g_esp + 0x20u);
 										ebx_2 = MEM32(g_esp + 0x30u);
 										g_esp = g_esp + 0x10u;
@@ -1767,7 +1791,7 @@ uint32_t MeshDrawIndexed(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi,
    0xC0..0xC8, and finishes with VertexBufferSetStream and D3DDevice_DrawVertices. */
 uint32_t MeshDrawBezierSurface(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t camera, uint32_t item)
 {
-	uint32_t count = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, ignored = 0, ignored_2 = 0, lights = 0, matrix = 0, more_lights = 0, slot = 0, stage = 0, start_out = 0, texture = 0, vertex_count = 0;
+	uint32_t count = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, lights = 0, matrix = 0, more_lights = 0, slot = 0, stage = 0, start_out = 0, texture = 0, vertex_count = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t8 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t9 = 0;
 
@@ -1842,7 +1866,7 @@ uint32_t MeshDrawBezierSurface(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_
 			MEM32(g_esp) = 0u;
 			texture = MEM32(g_esp);
 			stage = MEM32(g_esp + 4u);
-			TextureStageBind(texture, stage, &ignored, &ignored_2);
+			TextureStageBind(0u, texture, stage);
 			g_esp = g_esp + 0x14u;
 			g_esp = g_esp - 4u;
 			MEM32(g_esp) = 0u;
@@ -2065,7 +2089,7 @@ uint32_t MeshDrawBezierSurface(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_
    +0xA0/+0xA4/+0xAC, blending two transforms with the weight at +0x3C, and writes each 24-byte vertex
    (x, y, z and 0xFFFFFFFF) into the buffer at ebp_2, adding the count to the global vertex counter at
    0x23D39C. */
-uint32_t MeshTransformSkinnedVertices(uint32_t ecx, uint32_t mesh, uint32_t bone_matrices, uint32_t vertices)
+void MeshTransformSkinnedVertices(uint32_t ecx, uint32_t mesh, uint32_t bone_matrices, uint32_t vertices)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0;
 	uint32_t stack_1C = 0, stack = 0, stack_24 = 0, stack_28 = 0, saved_ecx = 0, stack_30 = 0, saved_bone_matrices = 0, stack_200000 = 0;
@@ -2130,10 +2154,9 @@ uint32_t MeshTransformSkinnedVertices(uint32_t ecx, uint32_t mesh, uint32_t bone
 	stack_24 = edx;
 	if ((int32_t)ecx_2 <= 0)
 	{
-		eax = SkinnedVertexCount + ecx_2;
-		SkinnedVertexCount = eax;
+		SkinnedVertexCount = SkinnedVertexCount + ecx_2;
 		g_esp = g_esp + 0x18u;
-		return eax;
+		return;
 	}
 	stack = g_esp;
 	stack_1C = g_esp + 0xCu;
@@ -2190,16 +2213,14 @@ uint32_t MeshTransformSkinnedVertices(uint32_t ecx, uint32_t mesh, uint32_t bone
 		stack_28 = t14 - 1u;
 	} while (t14 != 1u);
 	ecx_2 = saved_ecx;
-	eax = SkinnedVertexCount + ecx_2;
-	SkinnedVertexCount = eax;
+	SkinnedVertexCount = SkinnedVertexCount + ecx_2;
 	g_esp = g_esp + 0x18u;
-	return eax;
 }
 
 /* Uses the vcGameTime delta since the stored time at 0x4738 to advance each of four motion slots at
    0x4728, wrapping each by its frame count and calling MotionFileBuildBoneMatrices with the slot's
    object handle. */
-uint32_t MotionFileUpdateFrames(uint32_t edi)
+void MotionFileUpdateFrames(uint32_t edi)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, handle = 0, matrices = 0, model_handle = 0, motion_number = 0;
 	uint32_t stack = 0, stack_8 = 0, stack_C = 0;
@@ -2209,7 +2230,7 @@ uint32_t MotionFileUpdateFrames(uint32_t edi)
 	eax = vcGameTime;
 	ecx = MEM32(edi + 0x4738u);
 	if (eax <= ecx)
-		return eax;
+		return;
 	edx = eax - ecx;
 	stack = edx;
 	f0 = (double)(int32_t)stack;
@@ -2249,27 +2270,26 @@ uint32_t MotionFileUpdateFrames(uint32_t edi)
 			matrices = ebx;
 			model_handle = vcPhysiqueManager_object(edi);
 			handle = MEM32(esi - 0x4418u);
-			eax = MotionFileBuildBoneMatrices(handle, model_handle, matrices, motion_number);
+			MotionFileBuildBoneMatrices(handle, model_handle, matrices, motion_number);
 		}
 		esi += 4u;
 		ebx += 0x800u;
 		t1 = ebp;
 		ebp = t1 - 1u;
 	} while (t1 != 1u);
-	return eax;
 }
 
 /* Clears the per-layer buckets at 0x2B5E70, sets up the view with BoxTestPlanes, then walks the object
    list at +0x2720 and, for each node PlaneSetClassifySphere reports visible whose three lookup indices
    at +0x38/+0x39/+0x3A exist, appends it to the bucket at 0x2B5EE0 and sets its +0x3C alpha from the
    near/far distances at +0x473C/+0x4740. */
-uint32_t SceneBuildVisibleObjectLists(uint32_t manager, uint32_t camera)
+void SceneBuildVisibleObjectLists(uint32_t manager, uint32_t camera)
 {
 	uint8_t eax_2 = 0;
 	uint32_t box = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, planes = 0, skip_mask = 0, sphere = 0;
 	uint32_t stack_1FFFFC = 0, stack = 0;
 	uint32_t t1 = 0;
-	double f0 = 0, t2 = 0, t3 = 0;
+	double f0 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x1Cu;
 	stack = manager;
@@ -2308,31 +2328,49 @@ uint32_t SceneBuildVisibleObjectLists(uint32_t manager, uint32_t camera)
 	if (esi == 0u)
 	{
 		g_esp = g_esp + 0x1Cu;
-		return eax;
+		return;
 	}
 	do
 	{
 		eax = CosmeticUnit_model_index(esi);
-		if (MEM32(edi + eax * 4u + 0xC0u) != 0u)
+		if (MEM32(edi + eax * 4u + 0xC0u) != 0u && MEM32(edi + (CosmeticUnit_swatch_index(esi) + eax * 4u) * 9u * 4u + 0xD0u) != 0u && MEM32(edi + CosmeticUnit_state(esi) * 4u + 0x310u) != 0u)
 		{
-			eax = MEM32(edi + (CosmeticUnit_swatch_index(esi) + eax * 4u) * 9u * 4u + 0xD0u);
+			ebx = esi + 0x24u;
+			MEM32(g_esp + 0xCu) = CosmeticUnit_position_BITS(esi)[0];
+			MEM32(g_esp + 0x10u) = CosmeticUnit_position_BITS(esi)[1];
+			skip_mask = stack;
+			MEM32(g_esp + 0x14u) = CosmeticUnit_position_BITS(esi)[2];
+			sphere = g_esp + 0xCu;
+			planes = ebp + 0x90u;
+			eax = PlaneSetClassifySphere(planes, sphere, skip_mask);
 			if (eax != 0u)
 			{
-				eax = CosmeticUnit_state(esi);
-				if (MEM32(edi + eax * 4u + 0x310u) != 0u)
+				CosmeticUnit_alpha_BITS(esi) = 0xFFFFFFFFu;
+				if (!((double)vcPhysiqueManager_fade_far(edi) > 0.0f))
 				{
-					ebx = esi + 0x24u;
-					MEM32(g_esp + 0xCu) = CosmeticUnit_position_BITS(esi)[0];
-					MEM32(g_esp + 0x10u) = CosmeticUnit_position_BITS(esi)[1];
-					skip_mask = stack;
-					MEM32(g_esp + 0x14u) = CosmeticUnit_position_BITS(esi)[2];
-					sphere = g_esp + 0xCu;
-					planes = ebp + 0x90u;
-					eax = PlaneSetClassifySphere(planes, sphere, skip_mask);
-					if (eax != 0u)
+					ecx = CosmeticUnit_swatch_index(esi) + (CosmeticUnit_model_index(esi) + CosmeticUnit_state(esi) * 4u) * 4u + SceneVisibleCountByMaterial_VA;
+					eax_2 = MEM8(ecx);
+					MEM8(ecx) = eax_2 + 1u;
+					SceneVisibleObjects(((CosmeticUnit_swatch_index(esi) + (CosmeticUnit_model_index(esi) + CosmeticUnit_state(esi) * 4u) * 4u) << 7) + eax_2) = esi;
+					eax = CosmeticUnit_model_index(esi) + CosmeticUnit_state(esi) * 4u + SceneVisibleCountByMesh_VA;
+					MEM8(eax) = MEM8(eax) + 1u;
+					eax = CosmeticUnit_state(esi);
+					SceneVisibleCountByLayer(eax) = SceneVisibleCountByLayer(eax) + 1u;
+				}
+				else
+				{
+					eax = ebp + 0x290u;
+					stack_1FFFFC = ebx;
+					MEM32(g_esp) = eax;
+					ebx = MEM32(g_esp);
+					ecx = stack_1FFFFC;
+					t2 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
+					MEMF(g_esp + 4u) = (float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
+					f0 = x87_round(x87_round(FLOAT_AT(g_esp + 4u) - FLOAT_AT(eax + 0xCu)) * (double)Camera_field_of_view(ebp));
+					stack_1FFFFC = float_to_bits((float)f0);
+					if (!(f0 > (double)vcPhysiqueManager_fade_far(edi)))
 					{
-						CosmeticUnit_alpha_BITS(esi) = 0xFFFFFFFFu;
-						if (!((double)vcPhysiqueManager_fade_far(edi) > 0.0f))
+						if (!(x87_float(stack_1FFFFC) > (double)vcPhysiqueManager_fade_near(edi)))
 						{
 							ecx = CosmeticUnit_swatch_index(esi) + (CosmeticUnit_model_index(esi) + CosmeticUnit_state(esi) * 4u) * 4u + SceneVisibleCountByMaterial_VA;
 							eax_2 = MEM8(ecx);
@@ -2345,51 +2383,253 @@ uint32_t SceneBuildVisibleObjectLists(uint32_t manager, uint32_t camera)
 						}
 						else
 						{
-							eax = ebp + 0x290u;
-							stack_1FFFFC = ebx;
-							MEM32(g_esp) = eax;
-							ebx = MEM32(g_esp);
-							ecx = stack_1FFFFC;
-							t2 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-							MEMF(g_esp + 4u) = (float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-							f0 = x87_round(x87_round(FLOAT_AT(g_esp + 4u) - FLOAT_AT(eax + 0xCu)) * (double)Camera_field_of_view(ebp));
-							stack_1FFFFC = float_to_bits((float)f0);
-							t3 = (double)vcPhysiqueManager_fade_far(edi);
-							eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t3, 0u);
-							if (!(f0 > t3))
-							{
-								if (!(x87_float(stack_1FFFFC) > (double)vcPhysiqueManager_fade_near(edi)))
-								{
-									ecx = CosmeticUnit_swatch_index(esi) + (CosmeticUnit_model_index(esi) + CosmeticUnit_state(esi) * 4u) * 4u + SceneVisibleCountByMaterial_VA;
-									eax_2 = MEM8(ecx);
-									MEM8(ecx) = eax_2 + 1u;
-									SceneVisibleObjects(((CosmeticUnit_swatch_index(esi) + (CosmeticUnit_model_index(esi) + CosmeticUnit_state(esi) * 4u) * 4u) << 7) + eax_2) = esi;
-									eax = CosmeticUnit_model_index(esi) + CosmeticUnit_state(esi) * 4u + SceneVisibleCountByMesh_VA;
-									MEM8(eax) = MEM8(eax) + 1u;
-									eax = CosmeticUnit_state(esi);
-									SceneVisibleCountByLayer(eax) = SceneVisibleCountByLayer(eax) + 1u;
-								}
-								else
-								{
-									CosmeticUnit_alpha_BITS(esi) = (x87_ftol(x87_round(x87_round(1.0 - x87_round(x87_round(x87_float(stack_1FFFFC) - (double)vcPhysiqueManager_fade_near(edi)) * FLOAT_AT(g_esp + 8u))) * 255.0)) << 24) | 0xFFFFFFu;
-									ecx = CosmeticUnit_swatch_index(esi) + (CosmeticUnit_model_index(esi) + CosmeticUnit_state(esi) * 4u) * 4u + SceneVisibleCountByMaterial_VA;
-									eax_2 = MEM8(ecx);
-									MEM8(ecx) = eax_2 + 1u;
-									SceneVisibleObjects(((CosmeticUnit_swatch_index(esi) + (CosmeticUnit_model_index(esi) + CosmeticUnit_state(esi) * 4u) * 4u) << 7) + eax_2) = esi;
-									eax = CosmeticUnit_model_index(esi) + CosmeticUnit_state(esi) * 4u + SceneVisibleCountByMesh_VA;
-									MEM8(eax) = MEM8(eax) + 1u;
-									eax = CosmeticUnit_state(esi);
-									SceneVisibleCountByLayer(eax) = SceneVisibleCountByLayer(eax) + 1u;
-								}
-							}
+							CosmeticUnit_alpha_BITS(esi) = (x87_ftol(x87_round(x87_round(1.0 - x87_round(x87_round(x87_float(stack_1FFFFC) - (double)vcPhysiqueManager_fade_near(edi)) * FLOAT_AT(g_esp + 8u))) * 255.0)) << 24) | 0xFFFFFFu;
+							ecx = CosmeticUnit_swatch_index(esi) + (CosmeticUnit_model_index(esi) + CosmeticUnit_state(esi) * 4u) * 4u + SceneVisibleCountByMaterial_VA;
+							eax_2 = MEM8(ecx);
+							MEM8(ecx) = eax_2 + 1u;
+							SceneVisibleObjects(((CosmeticUnit_swatch_index(esi) + (CosmeticUnit_model_index(esi) + CosmeticUnit_state(esi) * 4u) * 4u) << 7) + eax_2) = esi;
+							eax = CosmeticUnit_model_index(esi) + CosmeticUnit_state(esi) * 4u + SceneVisibleCountByMesh_VA;
+							MEM8(eax) = MEM8(eax) + 1u;
+							eax = CosmeticUnit_state(esi);
+							SceneVisibleCountByLayer(eax) = SceneVisibleCountByLayer(eax) + 1u;
 						}
 					}
-					esi = CosmeticUnit_next(esi);
 				}
 			}
+			esi = CosmeticUnit_next(esi);
 		}
 	} while (esi != 0u);
 	g_esp = g_esp + 0x1Cu;
+}
+
+/* Draws a mesh object's visible parts: builds the visible lists (SceneBuildVisibleObjectLists), updates
+   its motion frames (MotionFileUpdateFrames), and for each layer and mesh in the lists skins its
+   vertices (MeshTransformSkinnedVertices) into the vertex buffer set 2 and draws each material's part
+   after RenderMaterialBind. */
+uint32_t MeshDrawSkinnedVisibleObjects(uint32_t arg0, uint32_t arg1)
+{
+	uint8_t eax_2 = 0;
+	uint32_t base_vertex_index = 0, bone_matrices = 0, camera = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_data = 0, index_data_2 = 0, lights = 0, manager = 0, material = 0, matrix = 0, mesh = 0, more_lights = 0, primitive_type = 0, slot = 0, start_out = 0, texture_factor = 0, transform_state = 0, vertex_count = 0, vertices = 0;
+	uint32_t stack = 0, saved_arg0 = 0;
+	uint32_t t1 = 0, t2 = 0;
+
+	g_esp = g_esp - 0x1874u;
+	saved_arg0 = arg0;
+	eax = MEM32(arg1 + 0x40u);
+	if (eax != vcObjectCacheHandle)
+	{
+		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+			stack = 0u;
+		else
+		{
+			vcObjectCacheHandle = eax;
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheData = eax;
+			stack = eax;
+		}
+	}
+	else
+		stack = vcObjectCacheData;
+	edi = stack;
+	camera = arg0;
+	manager = edi;
+	SceneBuildVisibleObjectLists(manager, camera);
+	MotionFileUpdateFrames(edi);
+	count = 0u;
+	more_lights = 0u;
+	lights = 0u;
+	LightEnableFromObjectLists(lights, more_lights, count);
+	eax = SceneVisibleCountByMesh_VA;
+	MEM32(g_esp + 0x1Cu) = 0u;
+	MEM32(g_esp + 4u) = SceneVisibleObjects_VA;
+	MEM32(g_esp) = SceneVisibleCountByMaterial_VA;
+	MEM32(g_esp + 0x2Cu) = SceneVisibleCountByMesh_VA;
+	MEM32(g_esp + 8u) = edi + 0x2728u;
+	do
+	{
+		if (SceneVisibleCountByLayer(MEM32(g_esp + 0x1Cu)) != 0u)
+		{
+			ecx = MEM32(g_esp + 4u);
+			MEM32(g_esp + 0x18u) = eax;
+			eax = MEM32(g_esp);
+			MEM32(g_esp + 0xCu) = 0u;
+			MEM32(g_esp + 0x14u) = eax;
+			MEM32(g_esp + 0x10u) = ecx;
+			MEM32(g_esp + 0x20u) = edi + 0xC0u;
+			do
+			{
+				if (MEM8(MEM32(g_esp + 0x18u)) != 0u)
+				{
+					eax = MEM32(MEM32(g_esp + 0x20u));
+					if (eax != vcObjectCacheHandle)
+					{
+						if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+							esi = 0u;
+						else
+						{
+							vcObjectCacheHandle = eax;
+							eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+							vcObjectCacheData = eax;
+							esi = eax;
+						}
+					}
+					else
+						esi = vcObjectCacheData;
+					ebx = MEM32(esi + 0x7Cu);
+					vertices = g_esp + 0x74u;
+					bone_matrices = MEM32(g_esp + 8u);
+					mesh = esi;
+					ecx = 0u;
+					MeshTransformSkinnedVertices(ecx, mesh, bone_matrices, vertices);
+					eax = MEM32(esi + 0xB0u);
+					if (eax != 0u)
+					{
+						edx = MEM32(ebx + 0xCu);
+						if ((int32_t)edx > 0)
+						{
+							ecx = g_esp + 0x88u;
+							do
+							{
+								MEM32(ecx - 4u) = MEM32(eax);
+								MEM32(ecx) = MEM32(eax + 4u);
+								eax += 8u;
+								t1 = edx;
+								edx = t1 - 1u;
+								ecx += 0x18u;
+							} while (t1 != 1u);
+						}
+					}
+					start_out = g_esp + 0x30u;
+					vertex_count = MEM32(ebx + 0xCu);
+					slot = 2u;
+					eax = VertexBufferLockSpace(slot, vertex_count, start_out);
+					ecx = (MEM32(ebx + 0xCu) * 3u) << 3;
+					edi = eax;
+					eax_2 = (uint8_t)ecx;
+					ecx = ecx >> 2;
+					esi = g_esp + 0x74u;
+					x86_rep_movs32(edi, esi, ecx);
+					x86_rep_movs8(edi + ecx * 4u, esi + ecx * 4u, 0u);
+					DoNothing();
+					slot = 2u;
+					VertexBufferSetStream(slot);
+					base_vertex_index = MEM32(g_esp + 0x30u);
+					index_data = 0u;
+					x86_call(D3DDevice_SetIndices, 0x00145820u, 2, index_data, base_vertex_index);
+					ignored = g_eax;
+					ignored_2 = g_ecx;
+					ignored_3 = g_edx;
+					edi = MEM32(g_esp + 0x10u);
+					esi = 0u;
+					MEM32(g_esp + 0x24u) = 0u;
+					MEM32(g_esp + 0x28u) = edi;
+					do
+					{
+						ebp = MEM8(MEM32(g_esp + 0x14u) + esi);
+						if (ebp != 0u)
+						{
+							camera = saved_arg0;
+							material = stack + (MEM32(g_esp + 0xCu) + esi) * 9u * 4u + 0xD0u;
+							RenderMaterialBind(material, camera, &ignored, &ignored_2, &ebx, &ebp, &esi, &edi);
+							eax = 3u;
+							if (vcRenderTextureStageStates(19) != 3u)
+							{
+								ecx = D3D__DirtyFlags | 0x800u;
+								vcRenderTextureStageStates(19) = eax;
+								D3D__DirtyFlags = ecx;
+								D3D__TextureState(19) = eax;
+							}
+							eax = 4u;
+							if (vcRenderTextureStageStates(16) != 4u)
+							{
+								ecx = D3D__DirtyFlags | 0x800u;
+								vcRenderTextureStageStates(16) = eax;
+								D3D__DirtyFlags = ecx;
+								D3D__TextureState(16) = eax;
+							}
+							edx = 1u;
+							if (vcRenderStates(59) != 1u)
+							{
+								ecx = 0x40304u;
+								vcRenderStates(59) = edx;
+								g_ecx = ecx;
+								g_edx = edx;
+								ignored = x86_call(D3DDevice_SetRenderState_Simple, 0x001458DAu, 0);
+							}
+							if ((int32_t)ebp > 0)
+							{
+								do
+								{
+									esi = MEM32(edi);
+									MEM32(g_esp + 0x34u) = MEM32(esi);
+									MEM32(g_esp + 0x38u) = MEM32(esi + 0xCu);
+									MEM32(g_esp + 0x3Cu) = MEM32(esi + 0x18u);
+									MEM32(g_esp + 0x40u) = 0u;
+									MEM32(g_esp + 0x44u) = MEM32(esi + 4u);
+									MEM32(g_esp + 0x48u) = MEM32(esi + 0x10u);
+									MEM32(g_esp + 0x4Cu) = MEM32(esi + 0x1Cu);
+									MEM32(g_esp + 0x50u) = 0u;
+									MEM32(g_esp + 0x54u) = MEM32(esi + 8u);
+									MEM32(g_esp + 0x58u) = MEM32(esi + 0x14u);
+									MEM32(g_esp + 0x5Cu) = MEM32(esi + 0x20u);
+									MEM32(g_esp + 0x60u) = 0u;
+									MEM32(g_esp + 0x64u) = MEM32(esi + 0x24u);
+									MEM32(g_esp + 0x68u) = MEM32(esi + 0x28u);
+									matrix = g_esp + 0x34u;
+									transform_state = 6u;
+									MEM32(g_esp + 0x6Cu) = MEM32(esi + 0x2Cu);
+									MEM32(g_esp + 0x70u) = 0x3F800000u;
+									ignored = x86_call(D3DDevice_SetTransform, 0x00145969u, 2, transform_state, matrix);
+									esi = MEM32(esi + 0x3Cu);
+									if (esi != vcRenderStates(148))
+									{
+										texture_factor = esi;
+										vcRenderStates(148) = esi;
+										x86_call(D3DDevice_SetRenderState_TextureFactor, 0x00145980u, 1, texture_factor);
+										ignored = g_eax;
+										ignored_2 = g_ecx;
+									}
+									index_data_2 = MEM32(ebx + 0x14u);
+									vertex_count = MEM32(ebx + 0x10u);
+									primitive_type = 5u;
+									ignored = x86_call(D3DDevice_DrawIndexedVertices, 0x0014598Fu, 3, primitive_type, vertex_count, index_data_2);
+									t2 = ebp;
+									ebp = t2 - 1u;
+									edi += 4u;
+								} while (t2 != 1u);
+								esi = MEM32(g_esp + 0x24u);
+							}
+						}
+						edi = MEM32(g_esp + 0x28u) + 0x200u;
+						esi++;
+						MEM32(g_esp + 0x24u) = esi;
+						MEM32(g_esp + 0x28u) = edi;
+					} while ((int32_t)esi < 4);
+				}
+				eax = MEM32(g_esp + 0xCu) + 4u;
+				ebx = MEM32(g_esp + 0x18u) + 1u;
+				esi = MEM32(g_esp + 0x20u) + 4u;
+				edx = MEM32(g_esp + 0x14u) + 4u;
+				MEM32(g_esp + 0x10u) = MEM32(g_esp + 0x10u) + 0x800u;
+				MEM32(g_esp + 0x18u) = ebx;
+				MEM32(g_esp + 0xCu) = eax;
+				MEM32(g_esp + 0x20u) = esi;
+				MEM32(g_esp + 0x14u) = edx;
+			} while ((int32_t)eax < 0x10);
+			edi = stack;
+			eax = MEM32(g_esp + 0x2Cu);
+		}
+		ebx = MEM32(g_esp) + 0x10u;
+		esi = MEM32(g_esp + 4u) + 0x2000u;
+		edx = MEM32(g_esp + 8u) + 0x800u;
+		MEM32(g_esp + 0x1Cu) = MEM32(g_esp + 0x1Cu) + 1u;
+		eax += 4u;
+		MEM32(g_esp + 0x2Cu) = eax;
+		MEM32(g_esp) = ebx;
+		MEM32(g_esp + 4u) = esi;
+		MEM32(g_esp + 8u) = edx;
+	} while ((int32_t)eax < 0x2B5E80);
+	g_esp = g_esp + 0x1874u;
 	return eax;
 }
 
@@ -2508,6 +2748,437 @@ uint32_t SceneObjectGetChildCount(uint32_t object)
 		return eax;
 	}
 	eax = MEM32(eax + 0x80u);
+	return eax;
+}
+
+/* The vcMesh class's chunk load (vcMesh_GetChunkVersion's chunk): reads the mesh's vertex count (+0x6C),
+   its triangles' indices (+0x78) and one index range for each of its sub-objects (+0x7C), then by its
+   flags the tables of bit 1, the two vertex buffers of bit 2 it makes and fills (VertexBufferCreate), or
+   else its vertices into the shared vertex space (VertexBufferLockSpace). Hands back 1. */
+uint32_t vcMesh_LoadChunk(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
+{
+	uint32_t buffer = 0, count = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, file = 0, ignored = 0, slot = 0, start_out = 0, stride = 0, vertex_count = 0, vertex_count_2 = 0;
+
+	g_esp = g_esp - 0x20u;
+	MEM32(g_esp + 4u) = arg0;
+	MEM32(g_esp + 8u) = arg1;
+	MEM32(g_esp + 0xCu) = arg2;
+	MEM32(g_esp + 0x10u) = arg3;
+	MEM32(g_esp + 0x14u) = arg4;
+	MEM32(g_esp + 0x18u) = arg5;
+	MEM32(g_esp + 0x1Cu) = arg6;
+	g_esp = g_esp - 8u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = ebx;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = ebp;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi;
+	esi_2 = MEM32(g_esp + 0x1Cu);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = edi;
+	edi_2 = MEM32(g_esp + 0x28u);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = edi_2 + 0x68u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2;
+	x86_call(vcFileReadU32_entry, 0x00145BA9u, 0);
+	ebp_2 = edi_2 + 0x6Cu;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = ebp_2;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2;
+	x86_call(vcFileReadU32_entry, 0x00145BB3u, 0);
+	ebx_2 = edi_2 + 0x70u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = ebx_2;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2;
+	x86_call(vcFileReadU32_entry, 0x00145BBDu, 0);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = edi_2 + 0x74u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2;
+	x86_call(vcFileReadU32_entry, 0x00145BC7u, 0);
+	edx = g_edx;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = (MEM32(ebx_2) * 3u) << 1;
+	g_edx = edx;
+	eax = x86_call(crt_malloc, 0x00145BD4u, 0);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = MEM32(ebx_2) * 3u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = eax;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2;
+	MEM32(edi_2 + 0x78u) = eax;
+	x86_call(vcFileReadU16s_entry, 0x00145BE4u, 0);
+	edx = g_edx;
+	eax = MEM32(edi_2 + 0xCu);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = 0x18u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = eax;
+	g_edx = edx;
+	eax = x86_call(crt_calloc, 0x00145BEFu, 0);
+	MEM32(edi_2 + 0x7Cu) = eax;
+	eax = MEM32(edi_2 + 0xCu);
+	ebx_2 = 0u;
+	g_esp = g_esp + 0x38u;
+	MEM32(g_esp + 0x10u) = 0u;
+	if ((int32_t)eax > 0)
+	{
+		do
+		{
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = MEM32(edi_2 + 0x7Cu) + ebx_2;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = esi_2;
+			x86_call(vcFileReadU32_entry, 0x00145C0Eu, 0);
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = MEM32(edi_2 + 0x7Cu) + ebx_2 + 4u;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = esi_2;
+			x86_call(vcFileReadU32_entry, 0x00145C1Cu, 0);
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = MEM32(edi_2 + 0x7Cu) + ebx_2 + 0xCu;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = esi_2;
+			x86_call(vcFileReadU32_entry, 0x00145C2Au, 0);
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = MEM32(edi_2 + 0x7Cu) + ebx_2 + 8u;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = esi_2;
+			x86_call(vcFileReadU32_entry, 0x00145C38u, 0);
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = MEM32(edi_2 + 0x7Cu) + ebx_2 + 0x10u;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = esi_2;
+			x86_call(vcFileReadU32_entry, 0x00145C46u, 0);
+			edx = MEM32(edi_2 + 0x7Cu);
+			MEM32(edx + ebx_2 + 0x14u) = MEM32(edi_2 + 0x78u) + MEM32(edx + ebx_2 + 4u) * 2u;
+			ecx = MEM32(edi_2 + 0xCu);
+			eax = MEM32(g_esp + 0x38u) + 1u;
+			ebx_2 += 0x18u;
+			g_esp = g_esp + 0x28u;
+			MEM32(g_esp + 0x10u) = eax;
+		} while ((int32_t)eax < (int32_t)ecx);
+	}
+	if ((MEM8(edi_2) & 1u) != 0u)
+	{
+		ebx_2 = edi_2 + 0x98u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = ebx_2;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2;
+		x86_call(vcFileReadU32_entry, 0x00145C85u, 0);
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = ebx_2 + 4u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2;
+		x86_call(vcFileReadU32_entry, 0x00145C8Fu, 0);
+		edx = MEM32(edi_2 + 0xCu);
+		MEM32(g_esp + 0x24u) = MEM32(ebp_2);
+		eax = MEM32(ebx_2);
+		g_esp = g_esp + 0x10u;
+		MEM32(g_esp + 0x10u) = edx;
+		if (eax == 0u)
+			MEM32(ebx_2 + 0xCu) = 0u;
+		else
+		{
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = 0x20u;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = eax;
+			g_edx = edx;
+			x86_call(crt_calloc, 0x00145CAEu, 0);
+			eax = g_eax;
+			edx = g_edx;
+			MEM32(ebx_2 + 0xCu) = eax;
+			g_esp = g_esp + 8u;
+		}
+		eax = MEM32(ebx_2 + 4u);
+		if (eax == 0u)
+			MEM32(ebx_2 + 0x10u) = 0u;
+		else
+		{
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = 0x40u;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = eax;
+			g_edx = edx;
+			x86_call(crt_calloc, 0x00145CCCu, 0);
+			eax = g_eax;
+			edx = g_edx;
+			MEM32(ebx_2 + 0x10u) = eax;
+			g_esp = g_esp + 8u;
+		}
+		ecx = MEM32(g_esp + 0x10u);
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = 0x10u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = ecx;
+		g_edx = edx;
+		eax = x86_call(crt_calloc, 0x00145CE7u, 0);
+		edx = MEM32(g_esp + 0x1Cu);
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = 4u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edx;
+		MEM32(ebx_2 + 8u) = eax;
+		g_edx = edx;
+		eax = x86_call(crt_calloc, 0x00145CF6u, 0);
+		ecx = MEM32(ebx_2 + 8u);
+		MEM32(ebx_2 + 0x14u) = eax;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = MEM32(edi_2 + 0xCu) << 4;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = ecx;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2;
+		x86_call(vcFileReadIfOpen_entry, 0x00145D0Au, 0);
+		eax = MEM32(ebx_2 + 0x14u);
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = MEM32(ebp_2);
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = eax;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2;
+		x86_call(vcFileReadU32s_entry, 0x00145D18u, 0);
+		edx = MEM32(ebx_2 + 0xCu);
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = MEM32(ebx_2) << 5;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edx;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2;
+		x86_call(vcFileReadIfOpen_entry, 0x00145D28u, 0);
+		ecx = MEM32(ebx_2 + 0x10u);
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = MEM32(ebx_2 + 4u) << 6;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = ecx;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2;
+		x86_call(vcFileReadIfOpen_entry, 0x00145D39u, 0);
+		g_esp = g_esp + 0x40u;
+		if ((MEM8(edi_2 + 0x68u) & 8u) != 0u)
+		{
+			edx = (MEM32(ebp_2) * MEM32(edi_2 + 0x74u)) << 3;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = edx;
+			g_edx = edx;
+			eax = x86_call(crt_malloc, 0x00145D53u, 0);
+			MEM32(ebx_2 + 0x18u) = eax;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = MEM32(ebp_2) * MEM32(edi_2 + 0x74u);
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = eax;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = esi_2;
+			file = MEM32(g_esp);
+			buffer = MEM32(g_esp + 4u);
+			count = MEM32(g_esp + 8u);
+			FileReadPairs(file, buffer, count);
+			g_esp = g_esp + 0x10u;
+		}
+		if ((MEM8(edi_2 + 0x68u) & 4u) != 0u)
+		{
+			edx = MEM32(ebp_2) << 2;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = edx;
+			g_edx = edx;
+			eax = x86_call(crt_malloc, 0x00145D7Au, 0);
+			MEM32(ebx_2 + 0x1Cu) = eax;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = MEM32(ebp_2);
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = eax;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = esi_2;
+			x86_call(vcFileReadU32s_entry, 0x00145D88u, 0);
+			g_esp = g_esp + 0x10u;
+		}
+	}
+	if ((MEM8(edi_2) & 2u) != 0u)
+	{
+		ebx_2 = edi_2 + 0x80u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = ebx_2;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2;
+		x86_call(vcFileReadU32_entry, 0x00145DA1u, 0);
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = ebx_2 + 4u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2;
+		x86_call(vcFileReadU32_entry, 0x00145DABu, 0);
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = ebx_2 + 8u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2;
+		x86_call(vcFileReadU32_entry, 0x00145DB5u, 0);
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = ebx_2 + 0xCu;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2;
+		x86_call(vcFileReadU32_entry, 0x00145DBFu, 0);
+		edx = g_edx;
+		eax = MEM32(ebx_2 + 4u) * MEM32(ebp_2);
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = 1u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = 0x12u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = 0x18u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = eax;
+		MEM32(g_esp + 0x44u) = eax;
+		vertex_count = MEM32(g_esp);
+		stride = MEM32(g_esp + 4u);
+		VertexBufferCreate(vertex_count, stride, &eax, &ignored, &edx);
+		g_esp = g_esp + 0x30u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = 0u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = eax;
+		MEM32(ebx_2 + 0x10u) = eax;
+		g_edx = edx;
+		x86_call(D3DVertexBuffer_Lock2, 0x00145DE4u, 0);
+		eax = g_eax;
+		edx = g_edx;
+		g_esp = g_esp + 8u;
+		ecx = (MEM32(g_esp + 0x14u) * 3u) << 3;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = ecx;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = eax;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2;
+		g_edx = edx;
+		x86_call(vcFileReadIfOpen_entry, 0x00145DF6u, 0);
+		edx = g_edx;
+		eax = MEM32(ebp_2);
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = 1u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = 0x140u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = 0xCu;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = eax;
+		MEM32(g_esp + 0x30u) = eax;
+		vertex_count = MEM32(g_esp);
+		stride = MEM32(g_esp + 4u);
+		VertexBufferCreate(vertex_count, stride, &eax, &ignored, &edx);
+		g_esp = g_esp + 0x1Cu;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = 0u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = eax;
+		MEM32(ebx_2 + 0x14u) = eax;
+		eax = x86_call(D3DVertexBuffer_Lock2, 0x00145E1Au, 0);
+		g_esp = g_esp + 8u;
+		edx = (MEM32(g_esp + 0x14u) * 3u) << 2;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = edx;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = eax;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2;
+		x86_call(vcFileReadIfOpen_entry, 0x00145E2Cu, 0);
+		g_esp = g_esp + 0xCu;
+	}
+	if ((MEM8(edi_2) & 7u) == 0u)
+	{
+		if ((MEM8(edi_2 + 0x68u) & 4u) == 0u)
+		{
+			eax = MEM32(ebp_2);
+			edx = g_esp + 0x28u;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = edx;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = eax;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = 4u;
+			slot = MEM32(g_esp);
+			vertex_count_2 = MEM32(g_esp + 4u);
+			start_out = MEM32(g_esp + 8u);
+			eax = VertexBufferLockSpace(slot, vertex_count_2, start_out);
+			ecx = MEM32(g_esp + 0x34u);
+			edx = g_esp + 0x20u;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = edx;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = esi_2;
+			ebx_2 = eax;
+			MEM32(edi_2 + 0x60u) = 4u;
+			MEM32(edi_2 + 0x64u) = ecx;
+			x86_call(vcFileReadU32_entry, 0x00145EBEu, 0);
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = MEM32(ebp_2) << 5;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = ebx_2;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = esi_2;
+			x86_call(vcFileReadIfOpen_entry, 0x00145ECCu, 0);
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = 4u;
+		}
+		else
+		{
+			ecx = MEM32(ebp_2);
+			eax = g_esp + 0x28u;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = eax;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = ecx;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = 3u;
+			slot = MEM32(g_esp);
+			vertex_count_2 = MEM32(g_esp + 4u);
+			start_out = MEM32(g_esp + 8u);
+			eax = VertexBufferLockSpace(slot, vertex_count_2, start_out);
+			edx = MEM32(g_esp + 0x34u);
+			ebx_2 = eax;
+			eax = g_esp + 0x20u;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = eax;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = esi_2;
+			MEM32(edi_2 + 0x60u) = 3u;
+			MEM32(edi_2 + 0x64u) = edx;
+			x86_call(vcFileReadU32_entry, 0x00145E7Du, 0);
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = (MEM32(ebp_2) * 3u) << 3;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = ebx_2;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = esi_2;
+			x86_call(vcFileReadIfOpen_entry, 0x00145E8Fu, 0);
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = 3u;
+		}
+		DoNothing();
+		g_esp = g_esp + 0x24u;
+		g_esp = g_esp + 4u;
+		eax = 1u;
+		g_esp = g_esp + 4u;
+		g_esp = g_esp + 4u;
+		g_esp = g_esp + 4u;
+		g_esp = g_esp + 8u;
+		g_esp = g_esp + 0x20u;
+		return eax;
+	}
+	MEM32(edi_2 + 0x64u) = 0xFFFFFFFFu;
+	MEM32(edi_2 + 0x60u) = 0xFFFFFFFFu;
+	g_esp = g_esp + 4u;
+	eax = 1u;
+	g_esp = g_esp + 4u;
+	g_esp = g_esp + 4u;
+	g_esp = g_esp + 4u;
+	g_esp = g_esp + 8u;
+	g_esp = g_esp + 0x20u;
 	return eax;
 }
 
@@ -2993,7 +3664,7 @@ void vcMesh_Create_entry(void)
 void vcMesh_Register_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcMesh_Register(g_edx);
+	g_edx = vcMesh_Register(g_edx);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -3031,19 +3702,30 @@ void MeshDrawBezierSurface_entry(void)
 
 void MeshTransformSkinnedVertices_entry(void)
 {
-	g_eax = MeshTransformSkinnedVertices(g_ecx, ARG32(0), ARG32(1), ARG32(2));
+	MeshTransformSkinnedVertices(g_ecx, ARG32(0), ARG32(1), ARG32(2));
 	g_esp += 4u;
 }
 
 void MotionFileUpdateFrames_entry(void)
 {
-	g_eax = MotionFileUpdateFrames(g_edi);
+	MotionFileUpdateFrames(g_edi);
 	g_esp += 4u;
 }
 
 void SceneBuildVisibleObjectLists_entry(void)
 {
-	g_eax = SceneBuildVisibleObjectLists(ARG32(0), ARG32(1));
+	SceneBuildVisibleObjectLists(ARG32(0), ARG32(1));
+	g_esp += 4u;
+}
+
+void MeshDrawSkinnedVisibleObjects_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	g_eax = MeshDrawSkinnedVisibleObjects(ARG32(0), ARG32(1));
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
+	g_esi = esi_kept;
+	g_edi = edi_kept;
 	g_esp += 4u;
 }
 
@@ -3073,6 +3755,17 @@ void vcMeshFreeResources_entry(void)
 void SceneObjectGetChildCount_entry(void)
 {
 	g_eax = SceneObjectGetChildCount(ARG32(0));
+	g_esp += 4u;
+}
+
+void vcMesh_LoadChunk_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	g_eax = vcMesh_LoadChunk(g_ebx, g_ebp, g_esi, g_edi, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5), ARG32(6));
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
+	g_esi = esi_kept;
+	g_edi = edi_kept;
 	g_esp += 4u;
 }
 

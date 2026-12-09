@@ -547,14 +547,17 @@ uint32_t SpeechStreamIsPlaying(void)
 
 /* With a line open, ducks the other voices (SoundVoicesDuck) and plays its buffer, looped while there
    are bytes left to read. */
-uint32_t SpeechStreamPlay(void)
+void SpeechStreamPlay(uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t eax = 0, esi = 0, ignored = 0, ignored_2 = 0, play_flags = 0, reserved = 0, reserved_2 = 0, sound_buffer = 0;
+	uint32_t eax = 0, esi = 0, ignored = 0, play_flags = 0, reserved = 0, reserved_2 = 0, sound_buffer = 0;
 
 	eax = SpeechStreamFile;
 	esi = 0u;
 	if (eax == 0xFFFFFFFFu)
-		return eax;
+	{
+		*p_eax = eax;
+		return;
+	}
 	eax = SpeechStreamBytesLeft;
 	SpeechStreamPlaying = 1u;
 	if ((int32_t)eax > 0)
@@ -566,9 +569,9 @@ uint32_t SpeechStreamPlay(void)
 	sound_buffer = SpeechStreamBuffer;
 	x86_call(IDirectSoundBuffer_Play, 0x0010CCDAu, 4, sound_buffer, reserved, reserved_2, play_flags);
 	eax = g_eax;
-	ignored_2 = g_ecx;
+	*p_ecx = g_ecx;
 	ignored = g_edx;
-	return eax;
+	*p_eax = eax;
 }
 
 /* Stops the speech's buffer and closes its file, and starts the 15 steps that bring the other voices
@@ -1879,11 +1882,136 @@ void SoundPlayPositional(uint32_t sound_handle, uint32_t position)
 	}
 }
 
+/* Opens D:\media\Sounds\xbox\NAME.vo, a spoken line, for SpeechOpen: closes the one open, reads its
+   first 0x12000 bytes (or all of a smaller one) into SpeechStreamData, sets the play region of
+   SpeechStreamBuffer and leaves the rest to SpeechStreamBytesLeft for SpeechStreamRefill. */
+void SpeechStreamOpen(uint32_t edx, uint32_t name, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_ebp, uint32_t *p_esi)
+{
+	uint32_t ebp = *p_ebp;
+	uint32_t esi = *p_esi;
+	uint32_t eax = 0, ebp_2 = 0, ecx = 0, edx_2 = 0, esi_2 = 0, ignored = 0;
+
+	g_esp = g_esp - 8u;
+	MEM32(g_esp + 4u) = name;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = ebp;
+	ebp_2 = g_esp;
+	if (SpeechStreamFile != 0xFFFFFFFFu)
+		SpeechStreamClose(&ignored, &edx);
+	eax = SpeechStreamPlaying;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi;
+	esi_2 = 0u;
+	SpeechOverlapped_offset(SpeechStreamOverlapped_VA) = 0u;
+	SpeechOverlapped_offset_high(SpeechStreamOverlapped_VA) = 0u;
+	SpeechStreamFileOffset = 0x12000u;
+	if (eax != 0u)
+		SpeechStreamClose(&ignored, &edx);
+	eax = MEM32(ebp_2 + 8u);
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = 0x60000000u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = 3u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = esi_2;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = 1u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = 0x80000000u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = eax;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = 0x1A8A54u;
+	eax = x86_call(vcFormat_entry, 0x0010DC96u, 0);
+	g_esp = g_esp + 8u;
+	g_esp = g_esp - 4u;
+	MEM32(g_esp) = eax;
+	x86_call(xapi_CreateFileA, 0x0010DC9Fu, 0);
+	eax = g_eax;
+	ecx = g_ecx;
+	SpeechStreamFile = eax;
+	g_esp = g_esp + 0x1Cu;
+	if (eax != 0xFFFFFFFFu)
+	{
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = eax;
+		eax = x86_call(xapi_GetFileSize, 0x0010DCB4u, 0);
+		ecx = SpeechStreamFile;
+		g_esp = g_esp + 8u;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = SpeechStreamOverlapped_VA;
+		SpeechStreamBytesLeft = eax;
+		SpeechStreamPlaying = esi_2;
+		SpeechStreamRefillToggle = 1u;
+		SpeechStreamPaused = esi_2;
+		g_esp = g_esp - 4u;
+		MEM32(g_esp) = esi_2;
+		if ((int32_t)eax > 0x12000)
+		{
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = 0x12000u;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = SpeechStreamData_VA;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = ecx;
+			eax = x86_call(xapi_ReadFile, 0x0010DD1Du, 0);
+			SpeechStreamFirstReadDone = eax;
+			g_esp = g_esp + 0x14u;
+			if (eax == esi_2)
+				x86_call(xapi_GetLastError, 0x0010DD2Bu, 0);
+			edx_2 = SpeechStreamBuffer;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = 0x12000u;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = esi_2;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = edx_2;
+		}
+		else
+		{
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = (eax + 0x7FFu) & ~0x7FFu;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = SpeechStreamData_VA;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = ecx;
+			eax = x86_call(xapi_ReadFile, 0x0010DCF8u, 0);
+			g_esp = g_esp + 0x14u;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = SpeechStreamBytesLeft;
+			SpeechStreamFirstReadDone = eax;
+			eax = SpeechStreamBuffer;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = esi_2;
+			g_esp = g_esp - 4u;
+			MEM32(g_esp) = eax;
+		}
+		x86_call(IDirectSoundBuffer_SetPlayRegion, 0x0010DD3Du, 0);
+		eax = g_eax;
+		ecx = g_ecx;
+		SpeechStreamBytesLeft = SpeechStreamBytesLeft - 0x12000u;
+		g_esp = g_esp + 0xCu;
+	}
+	esi_2 = MEM32(g_esp);
+	g_esp = g_esp + 4u;
+	ebp_2 = MEM32(g_esp);
+	g_esp = g_esp + 4u;
+	g_esp = g_esp + 8u;
+	*p_eax = eax;
+	*p_ecx = ecx;
+	*p_ebp = ebp_2;
+	*p_esi = esi_2;
+}
+
 /* Initializes the audio system with DirectSoundCreate and DirectSoundUseLightHRTF, creates the voice
    buffers with DirectSoundCreateBuffer (and DirectSoundCreatePositionalBuffer for the streaming voices),
    zeroes the voice tables, creates the mixing event with xapi_CreateEventA and sets the buffer volume
    with IDirectSoundBuffer_SetVolume. */
-uint32_t SoundSystemInit(void)
+void SoundSystemInit(void)
 {
 	uint16_t channels = 0;
 	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, arg3 = 0, buffer_bytes = 0, buffer_data = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, positional = 0, sample_rate = 0, sound_buffer = 0, volume = 0, volume_2 = 0;
@@ -1896,7 +2024,7 @@ uint32_t SoundSystemInit(void)
 	if (eax != 0u)
 	{
 		g_esp = g_esp + 0x30u;
-		return eax;
+		return;
 	}
 	DirectSoundLoadEffectsImageFile();
 	x86_call(DirectSoundUseLightHRTF, 0x0010DD76u, 0);
@@ -2019,10 +2147,9 @@ uint32_t SoundSystemInit(void)
 	volume = ebx;
 	sound_buffer = SpeechStreamBuffer;
 	x86_call(IDirectSoundBuffer_SetVolume, 0x0010DFBAu, 2, sound_buffer, volume);
-	eax = g_eax;
+	ignored = g_eax;
 	ignored_3 = g_edx;
 	g_esp = g_esp + 0x30u;
-	return eax;
 }
 
 /* The create callback of vcSound: allocates its 0x48 bytes, zeroed. */
@@ -2055,10 +2182,7 @@ uint32_t vcSound_Destroy(uint32_t sound)
 	edx = SoundQuadtree;
 	entry = vcSound_quadtree_entry(esi);
 	tree = edx;
-	g_edx = edx;
-	x86_call(vcQuadtreeRemove, 0x0010E14Du, 2, tree, entry);
-	ignored = g_eax;
-	edx = g_edx;
+	vcQuadtreeRemove(tree, entry, &ignored, &edx);
 	ptr = esi;
 	g_edx = edx;
 	x86_call(crt_free, 0x0010E153u, 1, ptr);
@@ -2107,9 +2231,7 @@ uint32_t vcSound_InUse(uint32_t sound, uint32_t time)
 		{
 			entry = eax;
 			tree = SoundQuadtree;
-			x86_call(vcQuadtreeRemove, 0x0010E1BCu, 2, tree, entry);
-			ignored = g_eax;
-			ignored_2 = g_edx;
+			vcQuadtreeRemove(tree, entry, &ignored, &ignored_2);
 			vcSound_quadtree_entry(esi) = 0u;
 			eax = 0u;
 			return eax;
@@ -2126,9 +2248,7 @@ uint32_t SoundSystemShutdown(uint32_t edx)
 	uint32_t handle = 0, ignored = 0, ignored_2 = 0, tree = 0;
 
 	tree = SoundQuadtree;
-	g_edx = edx;
-	x86_call(vcQuadtreeDestroy, 0x0010E1EBu, 1, tree);
-	edx = g_edx;
+	vcQuadtreeDestroy(tree, &ignored, &edx);
 	handle = SoundNameTable;
 	SoundQuadtree = 0u;
 	g_edx = edx;
@@ -2347,17 +2467,14 @@ uint32_t SoundSystemReset(uint32_t edx)
 }
 
 /* Opens a spoken line by name (SpeechStreamOpen); nothing while sound is paused. */
-void SpeechOpen(uint32_t edx, uint32_t sound_name, uint32_t *p_eax, uint32_t *p_ecx)
+void SpeechOpen(uint32_t edx, uint32_t sound_name, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_ebp, uint32_t *p_esi)
 {
 	*p_eax = SoundPaused;
 	if (*p_eax != 0u)
 	{
 		return;
 	}
-	g_edx = edx;
-	x86_call(SpeechStreamOpen, 0x00000000u, 1, sound_name);
-	*p_eax = g_eax;
-	*p_ecx = g_ecx;
+	SpeechStreamOpen(edx, sound_name, p_eax, p_ecx, p_ebp, p_esi);
 }
 
 /* Whether the line asked for can be played (SpeechStreamIsLoaded); 1 while sound is paused. */
@@ -2372,14 +2489,14 @@ void SpeechIsLoaded(uint32_t *p_eax, uint32_t *p_ecx)
 }
 
 /* Plays the line opened (SpeechStreamPlay); nothing while sound is paused. */
-uint32_t SpeechPlay(void)
+void SpeechPlay(uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t eax = 0;
-
-	eax = SoundPaused;
-	if (eax != 0u)
-		return eax;
-	return SpeechStreamPlay();
+	*p_eax = SoundPaused;
+	if (*p_eax != 0u)
+	{
+		return;
+	}
+	SpeechStreamPlay(p_eax, p_ecx);
 }
 
 /* Whether a line is playing (SpeechStreamIsPlaying); 0 while sound is paused. */
@@ -2791,7 +2908,7 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 						centre_2 = esi + 0x18u;
 						entry = MEM32(esi + 0x3Cu);
 						tree = SoundQuadtree;
-						ignored = x86_call(vcQuadtreeMove, 0x0010EDB1u, 4, tree, entry, centre_2, radius_2);
+						vcQuadtreeMove(tree, entry, centre_2, radius_2, &ignored, &ignored_2);
 					}
 					else
 					{
@@ -2799,9 +2916,7 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 						centre = esi + 0x18u;
 						tree = SoundQuadtree;
 						object = saved_eax;
-						x86_call(vcQuadtreeInsert, 0x0010ED8Du, 4, tree, centre, radius, object);
-						eax = g_eax;
-						ignored_2 = g_edx;
+						vcQuadtreeInsert(tree, centre, radius, object, &eax, &ignored_2);
 						MEM32(esi + 0x3Cu) = eax;
 					}
 				}
@@ -3344,10 +3459,7 @@ uint32_t ObjectRemoveFromQuadtree(uint32_t object)
 	{
 		entry = eax;
 		tree = SoundQuadtree;
-		g_eax = eax;
-		x86_call(vcQuadtreeRemove, 0x0010F309u, 2, tree, entry);
-		eax = g_eax;
-		ignored = g_edx;
+		vcQuadtreeRemove(tree, entry, &eax, &ignored);
 		MEM32(esi + 0x3Cu) = edi;
 	}
 	MEM32(esi + 0x14u) = edi;
@@ -3360,7 +3472,7 @@ uint32_t ObjectRemoveFromQuadtree(uint32_t object)
    vcQuadtreeMove to update its quadtree node. */
 uint32_t ObjectSetPosition(uint32_t object_handle, uint32_t position)
 {
-	uint32_t centre = 0, eax = 0, ecx = 0, edx = 0, entry = 0, radius = 0, tree = 0;
+	uint32_t centre = 0, eax = 0, ecx = 0, edx = 0, entry = 0, ignored = 0, radius = 0, tree = 0;
 
 	eax = object_handle;
 	if (eax != vcObjectCacheHandle)
@@ -3390,7 +3502,7 @@ uint32_t ObjectSetPosition(uint32_t object_handle, uint32_t position)
 			centre = edx;
 			entry = ecx;
 			tree = SoundQuadtree;
-			eax = x86_call(vcQuadtreeMove, 0x0010F39Eu, 4, tree, entry, centre, radius);
+			vcQuadtreeMove(tree, entry, centre, radius, &eax, &ignored);
 		}
 	}
 	return eax;
@@ -3400,7 +3512,7 @@ uint32_t ObjectSetPosition(uint32_t object_handle, uint32_t position)
    vcQuadtreeMove to update its quadtree node. */
 void SoundObjectSetRange(uint32_t sound, uint32_t min_range, uint32_t max_range)
 {
-	uint32_t centre = 0, eax = 0, ecx = 0, entry = 0, ignored = 0, radius = 0, tree = 0;
+	uint32_t centre = 0, eax = 0, ecx = 0, entry = 0, ignored = 0, ignored_2 = 0, radius = 0, tree = 0;
 
 	eax = sound;
 	if (eax != vcObjectCacheHandle)
@@ -3428,7 +3540,7 @@ void SoundObjectSetRange(uint32_t sound, uint32_t min_range, uint32_t max_range)
 			centre = eax + 0x18u;
 			entry = ecx;
 			tree = SoundQuadtree;
-			ignored = x86_call(vcQuadtreeMove, 0x0010F437u, 4, tree, entry, centre, radius);
+			vcQuadtreeMove(tree, entry, centre, radius, &ignored, &ignored_2);
 		}
 	}
 }
@@ -3540,7 +3652,7 @@ uint32_t vcSound_Load(uint32_t handle, uint32_t sound_file, uint32_t sound)
 
 /* Registers the vcSound class (class 0x1D) with its callbacks, after vcSnd's; makes the quadtree the
    placed sounds go in (0x23A254, over a square of 16000) and starts the sound system (SoundSystemInit). */
-uint32_t vcSound_Register(void)
+void vcSound_Register(void)
 {
 	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0;
 
@@ -3569,20 +3681,15 @@ uint32_t vcSound_Register(void)
 	MEM32(g_esp + 4u) = 0u;
 	MEM32(g_esp + 8u) = 0u;
 	MEM32(g_esp + 0xCu) = 0x467A0000u;
-	g_edx = edx;
-	x86_call(vcQuadtreeCreate, 0x0010F642u, 3, arg0, arg1, arg2);
-	eax = g_eax;
-	edx = g_edx;
+	vcQuadtreeCreate(ecx, arg0, arg1, arg2, &eax, &edx);
 	SoundQuadtree = eax;
 	edx = vcSoundSystemInit();
 	capacity = 0x200u;
 	desc = g_esp + 0x10u;
 	g_edx = edx;
 	x86_call(vcRegisterClass_entry, 0x0010F65Bu, 2, desc, capacity);
-	eax = g_eax;
 	edx = g_edx;
 	g_esp = g_esp + 0x6Cu;
-	return eax;
 }
 
 /* Runs DirectSoundDoWork and then SoundStreamBufferUpdate and SpeechStreamRefill for the frame. */
@@ -3748,11 +3855,15 @@ void SpeechStreamIsPlaying_entry(void)
 void SpeechStreamPlay_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SpeechStreamPlay();
+	uint32_t eax_out = g_eax;
+	uint32_t ecx_out = g_ecx;
+	SpeechStreamPlay(&eax_out, &ecx_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
+	g_eax = eax_out;
+	g_ecx = ecx_out;
 	g_esp += 4u;
 }
 
@@ -3921,10 +4032,27 @@ void SoundPlayPositional_entry(void)
 	g_esp += 4u;
 }
 
+void SpeechStreamOpen_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, edi_kept = g_edi;
+	uint32_t eax_out = g_eax;
+	uint32_t ecx_out = g_ecx;
+	uint32_t ebp_out = g_ebp;
+	uint32_t esi_out = g_esi;
+	SpeechStreamOpen(g_edx, ARG32(0), &eax_out, &ecx_out, &ebp_out, &esi_out);
+	g_ebx = ebx_kept;
+	g_edi = edi_kept;
+	g_eax = eax_out;
+	g_ecx = ecx_out;
+	g_ebp = ebp_out;
+	g_esi = esi_out;
+	g_esp += 4u;
+}
+
 void SoundSystemInit_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SoundSystemInit();
+	SoundSystemInit();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -3967,12 +4095,7 @@ void vcSound_GetSize_entry(void)
 
 void vcSound_InUse_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	g_eax = vcSound_InUse(ARG32(1), ARG32(2));
-	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
-	g_esi = esi_kept;
-	g_edi = edi_kept;
 	g_esp += 4u;
 }
 
@@ -4062,16 +4185,18 @@ void SoundSystemReset_entry(void)
 
 void SpeechOpen_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	uint32_t ebx_kept = g_ebx, edi_kept = g_edi;
 	uint32_t eax_out = g_eax;
 	uint32_t ecx_out = g_ecx;
-	SpeechOpen(g_edx, ARG32(0), &eax_out, &ecx_out);
+	uint32_t ebp_out = g_ebp;
+	uint32_t esi_out = g_esi;
+	SpeechOpen(g_edx, ARG32(0), &eax_out, &ecx_out, &ebp_out, &esi_out);
 	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
-	g_esi = esi_kept;
 	g_edi = edi_kept;
 	g_eax = eax_out;
 	g_ecx = ecx_out;
+	g_ebp = ebp_out;
+	g_esi = esi_out;
 	g_esp += 4u;
 }
 
@@ -4093,11 +4218,15 @@ void SpeechIsLoaded_entry(void)
 void SpeechPlay_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SpeechPlay();
+	uint32_t eax_out = g_eax;
+	uint32_t ecx_out = g_ecx;
+	SpeechPlay(&eax_out, &ecx_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
+	g_eax = eax_out;
+	g_ecx = ecx_out;
 	g_esp += 4u;
 }
 
@@ -4233,34 +4362,19 @@ void vcSoundPlayAtPointHeld_entry(void)
 
 void ObjectRemoveFromQuadtree_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	g_eax = ObjectRemoveFromQuadtree(ARG32(0));
-	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
-	g_esi = esi_kept;
-	g_edi = edi_kept;
 	g_esp += 4u;
 }
 
 void ObjectSetPosition_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	g_eax = ObjectSetPosition(ARG32(0), ARG32(1));
-	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
-	g_esi = esi_kept;
-	g_edi = edi_kept;
 	g_esp += 4u;
 }
 
 void SoundObjectSetRange_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	SoundObjectSetRange(ARG32(0), ARG32(1), ARG32(2));
-	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
-	g_esi = esi_kept;
-	g_edi = edi_kept;
 	g_esp += 4u;
 }
 
@@ -4295,7 +4409,7 @@ void vcSound_Load_entry(void)
 void vcSound_Register_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcSound_Register();
+	vcSound_Register();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

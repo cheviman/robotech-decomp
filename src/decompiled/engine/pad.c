@@ -109,14 +109,10 @@ void PadSetVibration(uint32_t pad, uint32_t effect_index, uint32_t *p_eax, uint3
 }
 
 /* Clears the four ports' rumble slots and turns vibration on. */
-uint32_t vcPadRumbleInit(void)
+void vcPadRumbleInit(void)
 {
-	uint32_t eax = 0;
-
-	eax = 0u;
 	x86_rep_stos32(PadRumbleSlots_VA, 0u, 0x80u);
 	PadVibrationEnabled = 1u;
-	return eax;
 }
 
 /* Asks XInput what a port's pad has and sets can_rumble when it has both motors. */
@@ -489,15 +485,11 @@ void vcPadRumbleStart(uint32_t port, uint32_t effect, uint32_t intensity, uint32
 }
 
 /* Starts the pads: their platform's part, then the eight pads' records and vcPadSeen cleared. */
-uint32_t vcPadInit(void)
+void vcPadInit(void)
 {
-	uint32_t eax = 0;
-
 	x86_call(vcPadInitPlatform, 0x00111306u, 0);
-	eax = 0u;
 	x86_rep_stos32(vcPads_VA, 0u, 0x420u);
 	x86_rep_stos32(vcPadSeen_VA, 0u, 8u);
-	return eax;
 }
 
 /* Closes every port's pad (vcPadCloseAll). */
@@ -1277,7 +1269,7 @@ void PadSetVibration_entry(void)
 
 void vcPadRumbleInit_entry(void)
 {
-	g_eax = vcPadRumbleInit();
+	vcPadRumbleInit();
 	g_esp += 4u;
 }
 
@@ -1421,7 +1413,7 @@ void vcPadRumbleStart_entry(void)
 void vcPadInit_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcPadInit();
+	vcPadInit();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

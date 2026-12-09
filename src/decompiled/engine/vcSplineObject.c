@@ -567,7 +567,7 @@ uint32_t vcSplineObject_Register(void)
 {
 	uint8_t ecx_2 = 0;
 	uint16_t eax_2 = 0;
-	uint32_t capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0, functions = 0, ignored = 0, type = 0;
+	uint32_t capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0, functions = 0, type = 0;
 
 	edx = MEM32(VcSplineObjectText_VA + 0x8u);
 	g_esp = g_esp - 0x84u;
@@ -596,16 +596,15 @@ uint32_t vcSplineObject_Register(void)
 	MEM32(g_esp + 0x28u) = 2u;
 	g_edx = edx;
 	x86_call(vcRegisterClass_entry, 0x0012F342u, 2, desc, capacity);
-	ignored = g_eax;
 	edx = g_edx;
 	x86_rep_stos32(g_esp + 0x5Cu, 0u, 0xAu);
 	functions = g_esp + 0x5Cu;
 	type = 5u;
 	MEM32(g_esp + 0x7Cu) = 0x127D80u;
 	MEM32(g_esp + 0x64u) = 0x12EAC0u;
-	eax = x86_call(vcSceneObjectRegisterType_entry, 0x0012F36Eu, 2, type, functions);
+	x86_call(vcSceneObjectRegisterType_entry, 0x0012F36Eu, 2, type, functions);
 	g_esp = g_esp + 0x84u;
-	return eax;
+	return edx;
 }
 
 void vcSplineObject_Create_entry(void)
@@ -725,7 +724,7 @@ void vcSplineObject_Load_entry(void)
 void vcSplineObject_Register_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcSplineObject_Register();
+	g_edx = vcSplineObject_Register();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

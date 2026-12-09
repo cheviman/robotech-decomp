@@ -1172,10 +1172,9 @@ void TerrainNode_Register(uint32_t family)
 }
 
 /* Draws the level's terrain (LevelTerrainNode), as a wireframe when asked. */
-uint32_t LevelTerrainDraw(uint32_t draw_view, uint32_t use_flat_color, uint8_t draw_flags)
+void LevelTerrainDraw(uint32_t draw_view, uint32_t use_flat_color, uint32_t draw_flags, uint32_t *p_eax, uint32_t *p_esi, uint32_t *p_edi)
 {
-	uint8_t flags = 0;
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0, texture_factor = 0, view = 0;
+	uint32_t eax = 0, flags = 0, handle = 0, ignored = 0, ignored_2 = 0, texture_factor = 0, view = 0;
 	uint32_t saved_draw_flags = 0, saved_use_flat_color = 0, saved_draw_view = 0;
 
 	saved_draw_view = draw_view;
@@ -1183,7 +1182,10 @@ uint32_t LevelTerrainDraw(uint32_t draw_view, uint32_t use_flat_color, uint8_t d
 	saved_draw_flags = draw_flags;
 	eax = LevelTerrainNode;
 	if (eax == 0u)
-		return eax;
+	{
+		*p_eax = eax;
+		return;
+	}
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
@@ -1193,18 +1195,24 @@ uint32_t LevelTerrainDraw(uint32_t draw_view, uint32_t use_flat_color, uint8_t d
 		eax = GameObjectLastObject;
 	eax = TerrainNode_terrain(eax);
 	if (eax == 0u)
-		return eax;
+	{
+		*p_eax = eax;
+		return;
+	}
 	if (saved_use_flat_color != 0u)
 	{
 		texture_factor = 0xFFF5F5F5u;
 		view = saved_draw_view;
 		handle = eax;
-		return TerrainDrawWireframe(handle, view, texture_factor);
+		*p_eax = eax;
+		TerrainDrawWireframe(*p_esi, handle, view, texture_factor, p_eax, p_edi);
+		return;
 	}
 	view = saved_draw_view;
 	handle = eax;
-	flags = (uint8_t)saved_draw_flags;
-	return vcObjectDrawWithTrail(handle, view, flags);
+	flags = saved_draw_flags;
+	*p_eax = eax;
+	vcObjectDrawWithTrail(handle, view, flags, p_eax, p_esi);
 }
 
 /* The height of the level's terrain under a point; the no-height value without a terrain. */
@@ -2862,7 +2870,7 @@ void SplineNodeSpawn(uint32_t handle, uint32_t ebp, uint32_t node, uint32_t data
 }
 
 /* Draws a spline node in the editor: what is under it, its box in red and its curve. */
-void SplineNodeDraw(uint32_t node, uint32_t data, uint32_t handle)
+void SplineNodeDraw(uint32_t node, uint32_t data, uint32_t ebp, uint32_t handle)
 {
 	uint32_t corners = 0, data_2 = 0, eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, line_box = 0, line_color = 0, rotation = 0, translation = 0;
 
@@ -2901,7 +2909,7 @@ void SplineNodeDraw(uint32_t node, uint32_t data, uint32_t handle)
 	rotation = edi + 0x88u;
 	line_color = 0xFFFF0000u;
 	line_box = g_esp;
-	IndexedLineListDrawTransformed(line_box, line_color, rotation, translation, &ignored, &ignored_2);
+	IndexedLineListDrawTransformed(line_box, line_color, rotation, translation, &ignored, &ignored_2, &ebp);
 	MEM32(esi + 0xC0u) = 0u;
 	MEM32(esi + 0xC4u) = 0u;
 	MEM32(esi + 0xC8u) = 0x3F800000u;
@@ -2995,7 +3003,7 @@ uint32_t SplineNode_StateMachine(uint32_t ebp, uint32_t entry, uint32_t object, 
 		node = object;
 		handle_2 = ebx;
 		data_2 = data;
-		SplineNodeDraw(node, data_2, handle_2);
+		SplineNodeDraw(node, data_2, ebp, handle_2);
 		eax = 1u;
 		return eax;
 	}
@@ -3980,11 +3988,12 @@ uint32_t PathInitialize(uint32_t node, uint32_t handle, uint32_t data, uint32_t 
    line half its width to each side. */
 uint32_t PathNodeDraw(uint32_t eax, uint32_t node, uint32_t draw_data)
 {
-	uint32_t bitangent = 0, data = 0, direction = 0, eax_2 = 0, ebx = 0, ecx = 0, edi = 0, ignored = 0, ignored_2 = 0, line_color = 0, line_end = 0, line_start = 0, object_handle = 0, rotation = 0, tangent = 0, translation = 0;
+	uint32_t bitangent = 0, data = 0, direction = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, ignored = 0, ignored_2 = 0, line_color = 0, line_end = 0, line_start = 0, object_handle = 0, rotation = 0, tangent = 0, translation = 0;
 	uint32_t stack = 0, stack_44 = 0, stack_48 = 0, stack_4C = 0, stack_50 = 0, stack_54 = 0, stack_58 = 0, stack_5C = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0;
 
-	data = draw_data;
+	ebp = draw_data;
+	data = ebp;
 	object_handle = eax;
 	g_esp = g_esp - 0x3Cu;
 	MEM32(g_esp + 0x24u) = 0u;
@@ -4010,7 +4019,7 @@ uint32_t PathNodeDraw(uint32_t eax, uint32_t node, uint32_t draw_data)
 			line_color = 0xFF00B400u;
 			line_end = eax_2 + 0x20u;
 			line_start = eax_2;
-			LineVerticesDrawTransformed(line_start, line_end, line_color, rotation, translation, &ignored_2, &ignored);
+			LineVerticesDrawTransformed(line_start, line_end, line_color, rotation, translation, &ignored_2, &ignored, &ebp);
 			if (x87_float(stack_5C) > 0.0f)
 			{
 				eax_2 = PathNode_points(node) + edi;
@@ -4069,7 +4078,7 @@ uint32_t PathNodeDraw(uint32_t eax, uint32_t node, uint32_t draw_data)
 				line_color = 0xFF00B400u;
 				line_end = g_esp;
 				line_start = g_esp + 0xCu;
-				LineVerticesDrawTransformed(line_start, line_end, line_color, rotation, translation, &ignored_2, &ignored);
+				LineVerticesDrawTransformed(line_start, line_end, line_color, rotation, translation, &ignored_2, &ignored, &ebp);
 				eax_2 = PathNode_points(node);
 				f0 = -x87_float(stack_5C);
 				ecx = MEM32(eax_2 + edi);
@@ -4114,7 +4123,7 @@ uint32_t PathNodeDraw(uint32_t eax, uint32_t node, uint32_t draw_data)
 				line_color = 0xFF00B400u;
 				line_end = g_esp;
 				line_start = g_esp + 0xCu;
-				LineVerticesDrawTransformed(line_start, line_end, line_color, rotation, translation, &ignored_2, &ignored);
+				LineVerticesDrawTransformed(line_start, line_end, line_color, rotation, translation, &ignored_2, &ignored, &ebp);
 			}
 			edi += 0x20u;
 			eax_2 = stack_58 + 1u;
@@ -5504,7 +5513,7 @@ void PlayerStandInEntityNodeDrawMarker(uint32_t eax, uint32_t ecx, uint32_t esi,
 			color = edi + 0x7Cu;
 			box = edi + 0x88u;
 			object = esi;
-			ecx = IndexedLineListDrawScaled(object, box, color, percent);
+			IndexedLineListDrawScaled(object, box, color, percent, &ecx, &ebp);
 		}
 		eax_2 = PlayerStandInEntityNode_object(edi);
 		if ((eax_2 & 0x7C0000u) == 0x40000u && (eax_2 & 0x3F800u) == 0u)
@@ -5520,7 +5529,7 @@ void PlayerStandInEntityNodeDrawMarker(uint32_t eax, uint32_t ecx, uint32_t esi,
 			MEM32(g_esp + 0x3Cu) = 0x40200000u;
 			MEM32(g_esp + 0x40u) = 0x41400000u;
 			MEM32(g_esp + 0x44u) = 0x40200000u;
-			IndexedLineListDrawTransformed(line_box, line_color, rotation_2, translation, &ignored, &ignored_2);
+			IndexedLineListDrawTransformed(line_box, line_color, rotation_2, translation, &ignored, &ignored_2, &ebp);
 			color_3 = 0xFF00B400u;
 			bounds = g_esp + 0x30u;
 			object_handle_2 = ebx;
@@ -5574,7 +5583,7 @@ void PlayerStandInEntityNodeDrawMarker(uint32_t eax, uint32_t ecx, uint32_t esi,
 				rotation_2 = g_esp + 0x48u;
 				line_color = 0xFFFF0000u;
 				line_box = g_esp + 0x30u;
-				IndexedLineListDrawTransformed(line_box, line_color, rotation_2, translation, &ignored, &ignored_2);
+				IndexedLineListDrawTransformed(line_box, line_color, rotation_2, translation, &ignored, &ignored_2, &ebp);
 			}
 			g_esp = g_esp + 0x6Cu;
 			return;
@@ -5720,7 +5729,7 @@ void PlayerStandInEntityNodeDrawMarker(uint32_t eax, uint32_t ecx, uint32_t esi,
 								rotation_2 = g_esp + 0x48u;
 								line_color = 0xFFFF0000u;
 								line_box = g_esp + 0x30u;
-								IndexedLineListDrawTransformed(line_box, line_color, rotation_2, translation, &ignored, &ignored_2);
+								IndexedLineListDrawTransformed(line_box, line_color, rotation_2, translation, &ignored, &ignored_2, &ebp);
 							}
 							g_esp = g_esp + 0x6Cu;
 							return;
@@ -5751,7 +5760,7 @@ void PlayerStandInEntityNodeDrawMarker(uint32_t eax, uint32_t ecx, uint32_t esi,
 			line_color = 0xFF00B400u;
 			line_box = g_esp + 0x30u;
 			MEM32(g_esp + 0x34u) = 0u;
-			IndexedLineListDrawTransformed(line_box, line_color, rotation_2, translation, &ignored, &ignored_2);
+			IndexedLineListDrawTransformed(line_box, line_color, rotation_2, translation, &ignored, &ignored_2, &ebp);
 			color_3 = 0xFF0000B4u;
 			bounds = g_esp + 0x30u;
 			object_handle_2 = ebx;
@@ -5801,7 +5810,7 @@ void PlayerStandInEntityNodeDrawMarker(uint32_t eax, uint32_t ecx, uint32_t esi,
 				rotation_2 = g_esp + 0x48u;
 				line_color = 0xFFFF0000u;
 				line_box = g_esp + 0x30u;
-				IndexedLineListDrawTransformed(line_box, line_color, rotation_2, translation, &ignored, &ignored_2);
+				IndexedLineListDrawTransformed(line_box, line_color, rotation_2, translation, &ignored, &ignored_2, &ebp);
 			}
 			g_esp = g_esp + 0x6Cu;
 			return;
@@ -5819,7 +5828,7 @@ void PlayerStandInEntityNodeDrawMarker(uint32_t eax, uint32_t ecx, uint32_t esi,
 	MEM32(g_esp + 0x24u) = 0x40400000u;
 	MEM32(g_esp + 0x28u) = 0x40C00000u;
 	MEM32(g_esp + 0x2Cu) = 0x40400000u;
-	IndexedLineListDrawTransformed(line_box, line_color, rotation_2, translation, &ignored, &ignored_2);
+	IndexedLineListDrawTransformed(line_box, line_color, rotation_2, translation, &ignored, &ignored_2, &ebp);
 	MEM32(g_esp + 4u) = 0x3F000000u;
 	MEM32(g_esp + 8u) = g_esp + 0x18u;
 	MEM32(g_esp) = g_esp + 0x18u;
@@ -5846,7 +5855,7 @@ void PlayerStandInEntityNodeDrawMarker(uint32_t eax, uint32_t ecx, uint32_t esi,
 	MEMF(g_esp + 0x28u) = (float)x87_round(FLOAT_AT(g_esp + 0x28u) + 6.0);
 	line_box = g_esp + 0x18u;
 	MEM32(g_esp + 0x1Cu) = 0x40C00000u;
-	IndexedLineListDrawTransformed(line_box, line_color, rotation_2, translation, &ignored, &ignored_2);
+	IndexedLineListDrawTransformed(line_box, line_color, rotation_2, translation, &ignored, &ignored_2, &ebp);
 	translation = ebp;
 	rotation_2 = edi;
 	line_color = 0xFFFF0000u;
@@ -5861,7 +5870,7 @@ void PlayerStandInEntityNodeDrawMarker(uint32_t eax, uint32_t ecx, uint32_t esi,
 	f0 = x87_round(FLOAT_AT(g_esp) + 0.25);
 	MEMF(g_esp + 4u) = (float)f0;
 	MEMF(g_esp + 0x28u) = (float)x87_round(f0 - 0.75);
-	IndexedLineListDrawTransformed(line_box, line_color, rotation_2, translation, &ignored, &ignored_2);
+	IndexedLineListDrawTransformed(line_box, line_color, rotation_2, translation, &ignored, &ignored_2, &ebp);
 	ecx_2 = MEM32(g_esp);
 	edx = MEM32(g_esp + 4u);
 	translation = ebp;
@@ -5874,7 +5883,7 @@ void PlayerStandInEntityNodeDrawMarker(uint32_t eax, uint32_t ecx, uint32_t esi,
 	MEM32(g_esp + 0x28u) = edx;
 	MEM32(g_esp + 0x2Cu) = 0x3FE00000u;
 	line_box = g_esp + 0x18u;
-	IndexedLineListDrawTransformed(line_box, line_color, rotation_2, translation, &ignored, &ignored_2);
+	IndexedLineListDrawTransformed(line_box, line_color, rotation_2, translation, &ignored, &ignored_2, &ebp);
 	eax_2 = MEM32(g_esp + 4u);
 	translation = ebp;
 	rotation_2 = edi;
@@ -5886,7 +5895,7 @@ void PlayerStandInEntityNodeDrawMarker(uint32_t eax, uint32_t ecx, uint32_t esi,
 	MEM32(g_esp + 0x24u) = 0x3F900000u;
 	MEM32(g_esp + 0x28u) = eax_2;
 	MEM32(g_esp + 0x2Cu) = 0x3FE00000u;
-	IndexedLineListDrawTransformed(line_box, line_color, rotation_2, translation, &ignored, &ignored_2);
+	IndexedLineListDrawTransformed(line_box, line_color, rotation_2, translation, &ignored, &ignored_2, &ebp);
 	g_esp = g_esp + 0x6Cu;
 }
 
@@ -6798,7 +6807,7 @@ uint32_t SpawnGroupNodeUpdate(uint32_t group_handle)
 			a_2 = edi + 8u;
 			out = g_esp + 0x9Cu;
 			MEM32(g_esp + 4u) = MEM32(MEM32(MEM32(eax) + 0x30u));
-			VectorSubtract(out, a_2, b, &ignored_3, &ignored);
+			VectorSubtract(out, a_2, b);
 			b_2 = g_esp + 0x9Cu;
 			eax = g_esp + 0x9Cu;
 			a = eax;
@@ -7851,7 +7860,7 @@ uint32_t WaterPlayBulletHitSound(uint32_t point)
    editor, rolls thunder from a random place high above. */
 uint32_t WaterNodesUpdateWithThunder(uint32_t ecx, uint32_t camera)
 {
-	uint32_t arg0 = 0, arg1 = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_3 = 0, position = 0, sound_handle = 0;
+	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, arg3 = 0, arg4 = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_3 = 0, position = 0, sound_handle = 0;
 	uint32_t saved_eax = 0;
 	double f0 = 0;
 
@@ -7921,8 +7930,10 @@ uint32_t WaterNodesUpdateWithThunder(uint32_t ecx, uint32_t camera)
 				}
 				arg1 = ebp;
 				arg0 = MEM32(esi + 0xD4u);
-				x86_call(vcLineEffectDraw, 0x000A3A2Au, 2, arg0, arg1);
-				ecx = g_ecx;
+				arg2 = 0u;
+				arg3 = 0u;
+				arg4 = 0u;
+				vcLineEffectDraw(esi, arg0, arg1, arg2, arg3, arg4, &ecx, &ebx, &ebp, &edi);
 			}
 		}
 		eax = saved_eax;
@@ -9704,7 +9715,7 @@ void SkyNodeRender(uint32_t ebx, uint32_t node_handle, uint32_t camera, uint32_t
 		{
 			camera = edi;
 			handle = SkyNode_object(esi);
-			SpaceSceneDraw(handle, camera);
+			*p_ebp = SpaceSceneDraw(*p_ebp, handle, camera);
 			eax = SkyNode_clear_depth(esi);
 			if (eax != 0u)
 			{
@@ -10141,7 +10152,7 @@ uint32_t NodeLoadVcObject(uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t fil
 
 /* A LightNode was moved: moves its light in the lights' quadtree, an omni light to the node's position,
    a directional one (flag 8) with the node's offset from its parent turned by its matrix. */
-void LightNodeUpdateQuadtree(uint32_t node)
+void LightNodeUpdateQuadtree(uint32_t ebx, uint32_t ebp, uint32_t node)
 {
 	uint32_t eax = 0, handle = 0, matrix = 0, out = 0, position = 0, radius = 0, vector = 0;
 
@@ -10158,14 +10169,14 @@ void LightNodeUpdateQuadtree(uint32_t node)
 			Matrix3x3MultiplyVector(out, matrix, vector);
 			position = g_esp;
 			handle = LightNode_light(node);
-			QuadtreeObjectInsert(handle, position);
+			QuadtreeObjectInsert(ebx, ebp, handle, position);
 			g_esp = g_esp + 0xCu;
 			return;
 		}
 		radius = 0xBF800000u;
 		position = node + 0x7Cu;
 		handle = LightNode_light(node);
-		QuadtreeObjectMove(handle, position, radius);
+		QuadtreeObjectMove(ebp, handle, position, radius);
 		g_esp = g_esp + 0xCu;
 		return;
 	}
@@ -10180,14 +10191,14 @@ void LightNodeUpdateQuadtree(uint32_t node)
 			Matrix3x3MultiplyVector(out, matrix, vector);
 			position = g_esp;
 			handle = LightNode_light(node);
-			QuadtreeObjectInsert(handle, position);
+			QuadtreeObjectInsert(ebx, ebp, handle, position);
 			g_esp = g_esp + 0xCu;
 			return;
 		}
 		radius = 0xBF800000u;
 		position = node + 0x7Cu;
 		handle = LightNode_light(node);
-		QuadtreeObjectMove(handle, position, radius);
+		QuadtreeObjectMove(ebp, handle, position, radius);
 		g_esp = g_esp + 0xCu;
 		return;
 	}
@@ -10202,14 +10213,14 @@ void LightNodeUpdateQuadtree(uint32_t node)
 		Matrix3x3MultiplyVector(out, matrix, vector);
 		position = g_esp;
 		handle = LightNode_light(node);
-		QuadtreeObjectInsert(handle, position);
+		QuadtreeObjectInsert(ebx, ebp, handle, position);
 		g_esp = g_esp + 0xCu;
 		return;
 	}
 	radius = 0xBF800000u;
 	position = node + 0x7Cu;
 	handle = LightNode_light(node);
-	QuadtreeObjectMove(handle, position, radius);
+	QuadtreeObjectMove(ebp, handle, position, radius);
 	g_esp = g_esp + 0xCu;
 }
 
@@ -10254,7 +10265,7 @@ uint32_t LightNode_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t edi, uint32
 		if (edx == 0x2AF9u)
 		{
 			node = object;
-			LightNodeUpdateQuadtree(node);
+			LightNodeUpdateQuadtree(ebx, ebp, node);
 			eax = 1u;
 			return eax;
 		}
@@ -10563,7 +10574,7 @@ void ModelNodeCreateSceneNodes(uint32_t ebp, uint32_t edi, uint32_t node_handle,
 							g_esp = g_esp - 4u;
 							MEM32(g_esp) = esi_2;
 							handle = MEM32(g_esp);
-							SceneObjectInsertIntoTrees(handle);
+							SceneObjectInsertIntoTrees(handle, &ebx_2, &ebp_2);
 							g_esp = g_esp + 0x20u;
 						}
 					}
@@ -13313,7 +13324,7 @@ void NodeClassRegister(uint32_t family)
 
 /* The CollisionVolumeNode type's state machine: how its objects answer each message in each state
    (GameObjectDeliver). Hands back whether one was answered. */
-uint32_t CollisionVolumeNode_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
+uint32_t CollisionVolumeNode_StateMachine(uint32_t ebp, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
 	uint32_t clear = 0, eax = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, node_handle = 0, object_2 = 0, position = 0, set = 0, type = 0;
 	uint32_t saved_object = 0;
@@ -13371,7 +13382,7 @@ uint32_t CollisionVolumeNode_StateMachine(uint32_t entry, uint32_t object, uint3
 	if (eax == 0x2AF8u)
 	{
 		object_2 = object;
-		CollisionVolumeNodeDraw(object_2);
+		CollisionVolumeNodeDraw(object_2, ebp);
 		eax = 1u;
 		return eax;
 	}
@@ -13721,7 +13732,7 @@ void BoxVolumeNodeDraw(uint32_t node, uint32_t data, uint32_t node_handle)
 	rotation = esi + 0x88u;
 	line_color = 0xFFFF0000u;
 	line_box = saved_eax;
-	IndexedLineListDrawTransformed(line_box, line_color, rotation, translation, &ignored, &ignored_2);
+	IndexedLineListDrawTransformed(line_box, line_color, rotation, translation, &ignored, &ignored_2, &ebp);
 	g_esp = g_esp + 0xCu;
 }
 
@@ -13948,7 +13959,7 @@ void SoundNodeDrawRangeOutline(uint32_t node, uint32_t data, uint32_t node_handl
 	MEM32(g_esp + 0x20u) = 0x40400000u;
 	MEM32(g_esp + 0x24u) = 0x40400000u;
 	MEM32(g_esp + 0x28u) = 0x40400000u;
-	IndexedLineListDrawTransformed(line_box, line_color, rotation, translation, &ignored, &ignored_2);
+	IndexedLineListDrawTransformed(line_box, line_color, rotation, translation, &ignored, &ignored_2, &ebp);
 	eax = SoundNode_sound(node);
 	if (eax == 0u)
 	{
@@ -14636,7 +14647,7 @@ void PointNode_Register(uint32_t family)
 }
 
 /* Draws a scene object node in the editor: what is under it and its object's box. */
-void SceneObjectNodeDrawBounds(uint32_t eax, uint32_t node, uint32_t data)
+void SceneObjectNodeDrawBounds(uint32_t eax, uint32_t node, uint32_t ebp, uint32_t data)
 {
 	uint32_t corners = 0, data_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, line_box = 0, line_color = 0, object_handle = 0, rotation = 0, translation = 0;
 
@@ -14652,13 +14663,13 @@ void SceneObjectNodeDrawBounds(uint32_t eax, uint32_t node, uint32_t data)
 	rotation = esi + 0x88u;
 	line_color = 0xFFFF0000u;
 	line_box = g_esp;
-	IndexedLineListDrawTransformed(line_box, line_color, rotation, translation, &ignored, &ignored_2);
+	IndexedLineListDrawTransformed(line_box, line_color, rotation, translation, &ignored, &ignored_2, &ebp);
 	g_esp = g_esp + 0x18u;
 }
 
 /* The SceneObjectNode type's state machine: how its objects answer each message in each state
    (GameObjectDeliver). Hands back whether one was answered. */
-uint32_t SceneObjectNode_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
+uint32_t SceneObjectNode_StateMachine(uint32_t ebp, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
 	uint32_t data_2 = 0, data_3 = 0, eax = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, node = 0, node_handle = 0, object_handle = 0, position = 0, template = 0;
 	uint32_t saved_object = 0;
@@ -14707,7 +14718,7 @@ uint32_t SceneObjectNode_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 	{
 		data_3 = data;
 		node = object;
-		SceneObjectNodeDrawBounds(eax, node, data_3);
+		SceneObjectNodeDrawBounds(eax, node, ebp, data_3);
 		eax = 1u;
 		return eax;
 	}
@@ -14972,7 +14983,7 @@ void AnimationNode_Register(uint32_t family)
 }
 
 /* A HelperNode's draw: its children, then the box of the model part it stands for, in green. */
-void HelperNodeDraw(uint32_t eax, uint32_t node, uint32_t data)
+void HelperNodeDraw(uint32_t eax, uint32_t node, uint32_t ebp, uint32_t data)
 {
 	uint32_t data_2 = 0, eax_2 = 0, ecx = 0, entry = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, index = 0, line_box = 0, line_color = 0, object_handle = 0, rotation = 0, translation = 0;
 
@@ -14995,7 +15006,7 @@ void HelperNodeDraw(uint32_t eax, uint32_t node, uint32_t data)
 			rotation = esi + 0x88u;
 			line_color = 0xFF00B400u;
 			line_box = g_esp;
-			IndexedLineListDrawTransformed(line_box, line_color, rotation, translation, &ignored, &ignored_2);
+			IndexedLineListDrawTransformed(line_box, line_color, rotation, translation, &ignored, &ignored_2, &ebp);
 		}
 	}
 	g_esp = g_esp + 0x18u;
@@ -15053,7 +15064,7 @@ void HelperNodeFollowPart(uint32_t node)
 
 /* The HelperNode type's state machine: how its objects answer each message in each state
    (GameObjectDeliver). Hands back whether one was answered. */
-uint32_t HelperNode_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
+uint32_t HelperNode_StateMachine(uint32_t ebp, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
 	uint32_t data_2 = 0, data_3 = 0, eax = 0, ecx = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, node = 0, node_2 = 0, node_handle = 0, object_handle = 0, template = 0;
 	uint32_t saved_object = 0;
@@ -15083,7 +15094,7 @@ uint32_t HelperNode_StateMachine(uint32_t entry, uint32_t object, uint32_t state
 		{
 			data_3 = data;
 			node = object;
-			HelperNodeDraw(eax, node, data_3);
+			HelperNodeDraw(eax, node, ebp, data_3);
 			eax = 1u;
 			return eax;
 		}
@@ -15270,9 +15281,9 @@ uint32_t HelperNodeGetPart(uint32_t node_handle, uint32_t entry_index)
 /* A MSO stand-in's update: with no model yet, while on and with a source, turns itself on again; with
    one, runs its motions (MotionListUpdate) and, while playing an animation, has its HelperNodes follow
    their parts. */
-uint32_t PlayerStandInMSONodeUpdate(uint32_t entry, uint32_t object)
+uint32_t PlayerStandInMSONodeUpdate(uint32_t ebp, uint32_t edi, uint32_t entry, uint32_t object)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_3 = 0, object_handle = 0, state = 0;
+	uint32_t eax = 0, ecx = 0, edi_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle = 0, state = 0;
 
 	ecx = GameObjectEntry_handle(entry);
 	esi = object;
@@ -15292,7 +15303,7 @@ uint32_t PlayerStandInMSONodeUpdate(uint32_t entry, uint32_t object)
 		return eax;
 	}
 	handle = eax;
-	LinkedObjectUnload(handle);
+	LinkedObjectUnload(edi, handle, &ignored, &ebp);
 	eax = PlayerStandInMSONode_object(esi);
 	if (eax == 0u)
 		return eax;
@@ -15304,17 +15315,17 @@ uint32_t PlayerStandInMSONodeUpdate(uint32_t entry, uint32_t object)
 		if (esi != GameObjectLastHandle)
 		{
 			handle = esi;
-			GameObjectFromHandle(handle, &eax, &ignored, &ignored_3);
-			edi = eax;
+			GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
+			edi_2 = eax;
 		}
 		else
-			edi = GameObjectLastObject;
+			edi_2 = GameObjectLastObject;
 		if ((esi & 0x3F800u) == 0x2000u)
 		{
 			object_handle = esi;
 			eax = NodeSendMoved(object_handle);
 		}
-		esi = MEM32(edi + 0xC0u);
+		esi = MEM32(edi_2 + 0xC0u);
 	} while (esi != 0u);
 	return eax;
 }
@@ -15735,9 +15746,9 @@ void PlayerStandInMSONodeInitialize(uint32_t data, uint32_t node, uint32_t ebp, 
 
 /* A MSO stand-in's draw: its children, then its model's bounds, or with no model a figure of coloured
    boxes. */
-void PlayerStandInMSONodeDrawMarker(uint32_t eax, uint32_t node, uint32_t data)
+void PlayerStandInMSONodeDrawMarker(uint32_t eax, uint32_t node, uint32_t ebp, uint32_t data)
 {
-	uint32_t corners = 0, data_2 = 0, eax_2 = 0, ebp = 0, ebx = 0, edi = 0, handle = 0, ignored = 0, ignored_2 = 0, line_box = 0, line_color = 0, object_handle = 0, rotation = 0, translation = 0;
+	uint32_t corners = 0, data_2 = 0, eax_2 = 0, ebp_2 = 0, ebx = 0, edi = 0, handle = 0, ignored = 0, ignored_2 = 0, line_box = 0, line_color = 0, object_handle = 0, rotation = 0, translation = 0;
 	uint32_t stack = 0, stack_38 = 0, stack_3C = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
 
@@ -15756,14 +15767,14 @@ void PlayerStandInMSONodeDrawMarker(uint32_t eax, uint32_t node, uint32_t data)
 		rotation = ebx + 0x88u;
 		line_color = 0xFFFF0000u;
 		line_box = g_esp + 0x18u;
-		IndexedLineListDrawTransformed(line_box, line_color, rotation, translation, &ignored, &ignored_2);
+		IndexedLineListDrawTransformed(line_box, line_color, rotation, translation, &ignored, &ignored_2, &ebp);
 		g_esp = g_esp + 0x30u;
 		return;
 	}
 	edi = ebx + 0x7Cu;
 	translation = edi;
-	ebp = ebx + 0x88u;
-	rotation = ebp;
+	ebp_2 = ebx + 0x88u;
+	rotation = ebp_2;
 	line_color = 0xFFFF8040u;
 	MEM32(g_esp + 4u) = eax_2;
 	line_box = g_esp;
@@ -15772,7 +15783,7 @@ void PlayerStandInMSONodeDrawMarker(uint32_t eax, uint32_t node, uint32_t data)
 	MEM32(g_esp + 0xCu) = 0x40400000u;
 	MEM32(g_esp + 0x10u) = 0x40C00000u;
 	MEM32(g_esp + 0x14u) = 0x40400000u;
-	IndexedLineListDrawTransformed(line_box, line_color, rotation, translation, &ignored, &ignored_2);
+	IndexedLineListDrawTransformed(line_box, line_color, rotation, translation, &ignored, &ignored_2, &ebp_2);
 	stack = g_esp;
 	stack_3C = g_esp;
 	ebx = stack;
@@ -15792,14 +15803,14 @@ void PlayerStandInMSONodeDrawMarker(uint32_t eax, uint32_t node, uint32_t data)
 	MEMF(eax_2 + 4u) = (float)f1;
 	MEMF(eax_2 + 8u) = (float)t2;
 	translation = edi;
-	rotation = ebp;
+	rotation = ebp_2;
 	line_color = 0xFFFF8080u;
 	MEMF(g_esp + 0x10u) = (float)x87_round(FLOAT_AT(g_esp + 0x10u) + 6.0);
 	line_box = g_esp;
 	MEM32(g_esp + 4u) = 0x40C00000u;
-	IndexedLineListDrawTransformed(line_box, line_color, rotation, translation, &ignored, &ignored_2);
+	IndexedLineListDrawTransformed(line_box, line_color, rotation, translation, &ignored, &ignored_2, &ebp_2);
 	translation = edi;
-	rotation = ebp;
+	rotation = ebp_2;
 	line_color = 0xFFFF0000u;
 	line_box = g_esp;
 	stack_3C = float_to_bits((float)x87_round(x87_round(x87_round(FLOAT_AT(g_esp + 0x10u) - FLOAT_AT(g_esp + 4u)) * 0.65f) + FLOAT_AT(g_esp + 4u)));
@@ -15811,9 +15822,9 @@ void PlayerStandInMSONodeDrawMarker(uint32_t eax, uint32_t node, uint32_t data)
 	f0 = x87_round(x87_float(stack_3C) + 0.25);
 	stack_38 = float_to_bits((float)f0);
 	MEMF(g_esp + 0x10u) = (float)x87_round(f0 - 0.75);
-	IndexedLineListDrawTransformed(line_box, line_color, rotation, translation, &ignored, &ignored_2);
+	IndexedLineListDrawTransformed(line_box, line_color, rotation, translation, &ignored, &ignored_2, &ebp_2);
 	translation = edi;
-	rotation = ebp;
+	rotation = ebp_2;
 	MEM32(g_esp) = 0xBF900000u;
 	MEM32(g_esp + 4u) = stack_3C;
 	MEM32(g_esp + 8u) = 0x3FC00000u;
@@ -15822,9 +15833,9 @@ void PlayerStandInMSONodeDrawMarker(uint32_t eax, uint32_t node, uint32_t data)
 	MEM32(g_esp + 0x14u) = 0x3FE00000u;
 	line_color = 0xFF00FF40u;
 	line_box = g_esp;
-	IndexedLineListDrawTransformed(line_box, line_color, rotation, translation, &ignored, &ignored_2);
+	IndexedLineListDrawTransformed(line_box, line_color, rotation, translation, &ignored, &ignored_2, &ebp_2);
 	translation = edi;
-	rotation = ebp;
+	rotation = ebp_2;
 	line_color = 0xFF00FF40u;
 	MEM32(g_esp + 4u) = stack_3C;
 	line_box = g_esp;
@@ -15833,7 +15844,7 @@ void PlayerStandInMSONodeDrawMarker(uint32_t eax, uint32_t node, uint32_t data)
 	MEM32(g_esp + 0xCu) = 0x3F900000u;
 	MEM32(g_esp + 0x10u) = stack_38;
 	MEM32(g_esp + 0x14u) = 0x3FE00000u;
-	IndexedLineListDrawTransformed(line_box, line_color, rotation, translation, &ignored, &ignored_2);
+	IndexedLineListDrawTransformed(line_box, line_color, rotation, translation, &ignored, &ignored_2, &ebp_2);
 	g_esp = g_esp + 0x30u;
 }
 
@@ -16291,7 +16302,7 @@ uint32_t PlayerStandInMSONode_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t 
 		{
 			node = object;
 			data_2 = data;
-			PlayerStandInMSONodeDrawMarker(eax, node, data_2);
+			PlayerStandInMSONodeDrawMarker(eax, node, ebp, data_2);
 			eax = 1u;
 			return eax;
 		}
@@ -16921,12 +16932,16 @@ void TerrainNode_Register_entry(void)
 
 void LevelTerrainDraw_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = LevelTerrainDraw(ARG32(0), ARG32(1), ARG32(2));
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp;
+	uint32_t eax_out = g_eax;
+	uint32_t esi_out = g_esi;
+	uint32_t edi_out = g_edi;
+	LevelTerrainDraw(ARG32(0), ARG32(1), ARG32(2), &eax_out, &esi_out, &edi_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
-	g_esi = esi_kept;
-	g_edi = edi_kept;
+	g_eax = eax_out;
+	g_esi = esi_out;
+	g_edi = edi_out;
 	g_esp += 4u;
 }
 
@@ -17195,7 +17210,7 @@ void SplineNodeSpawn_entry(void)
 void SplineNodeDraw_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	SplineNodeDraw(g_eax, g_ebx, ARG32(1));
+	SplineNodeDraw(g_eax, g_ebx, g_ebp, ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -18083,7 +18098,7 @@ void NodeLoadVcObject_entry(void)
 void LightNodeUpdateQuadtree_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	LightNodeUpdateQuadtree(g_esi);
+	LightNodeUpdateQuadtree(g_ebx, g_ebp, g_esi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -18488,7 +18503,7 @@ void NodeClassRegister_entry(void)
 void CollisionVolumeNode_StateMachine_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = CollisionVolumeNode_StateMachine(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
+	g_eax = CollisionVolumeNode_StateMachine(g_ebp, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -18713,7 +18728,7 @@ void PointNode_Register_entry(void)
 void SceneObjectNodeDrawBounds_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	SceneObjectNodeDrawBounds(g_eax, g_edx, g_edi);
+	SceneObjectNodeDrawBounds(g_eax, g_edx, g_ebp, g_edi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -18724,7 +18739,7 @@ void SceneObjectNodeDrawBounds_entry(void)
 void SceneObjectNode_StateMachine_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SceneObjectNode_StateMachine(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
+	g_eax = SceneObjectNode_StateMachine(g_ebp, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -18791,7 +18806,7 @@ void AnimationNode_Register_entry(void)
 void HelperNodeDraw_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	HelperNodeDraw(g_eax, g_edx, g_edi);
+	HelperNodeDraw(g_eax, g_edx, g_ebp, g_edi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -18813,7 +18828,7 @@ void HelperNodeFollowPart_entry(void)
 void HelperNode_StateMachine_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = HelperNode_StateMachine(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
+	g_eax = HelperNode_StateMachine(g_ebp, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -18869,7 +18884,7 @@ void HelperNodeGetPart_entry(void)
 void PlayerStandInMSONodeUpdate_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = PlayerStandInMSONodeUpdate(ARG32(0), ARG32(1));
+	g_eax = PlayerStandInMSONodeUpdate(g_ebp, g_edi, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -18935,7 +18950,7 @@ void PlayerStandInMSONodeInitialize_entry(void)
 void PlayerStandInMSONodeDrawMarker_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	PlayerStandInMSONodeDrawMarker(g_eax, g_edx, g_esi);
+	PlayerStandInMSONodeDrawMarker(g_eax, g_edx, g_ebp, g_esi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

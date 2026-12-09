@@ -64,7 +64,7 @@ void QuadDrawClipped(uint32_t element, uint32_t x, uint32_t y, uint32_t *p_eax, 
 					stack_18 = edi;
 				texture = stack_18;
 				stage = stack_14;
-				TextureStageBind(texture, stage, &ignored_2, &ignored);
+				TextureStageBind(ignored, texture, stage);
 				shader = 0x144u;
 				VertexShaderSetCurrent(shader, &ignored_2, &ignored_3);
 				primitive_type = 8u;
@@ -120,7 +120,7 @@ void QuadDrawClipped(uint32_t element, uint32_t x, uint32_t y, uint32_t *p_eax, 
    TextureStageBind/VertexShaderSetCurrent and the vcObjectCacheHandle lookup. */
 void QuadDrawRotated(uint32_t element, uint32_t x, uint32_t y, uint32_t degrees, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t dword_count = 0, eax = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, push_pointer = 0, shader = 0, stage = 0, texture = 0;
+	uint32_t dword_count = 0, eax = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_3 = 0, push_pointer = 0, shader = 0, stage = 0, texture = 0;
 	uint32_t stack_C = 0, stack = 0, stack_1C = 0, stack_20 = 0, stack_2C = 0, stack_30 = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0, stack_48 = 0, stack_4C = 0, saved_edi = 0, stack_60 = 0, stack_1FFFF4 = 0, stack_1FFFFC = 0, stack_200000 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, t1 = 0, t2 = 0;
 
@@ -198,7 +198,7 @@ void QuadDrawRotated(uint32_t element, uint32_t x, uint32_t y, uint32_t degrees,
 	}
 	texture = stack_60;
 	stage = saved_edi;
-	TextureStageBind(texture, stage, &ignored, &ignored_2);
+	TextureStageBind(0u, texture, stage);
 	shader = 0x144u;
 	VertexShaderSetCurrent(shader, &ignored, &ignored_3);
 	dword_count = 0x21u;

@@ -331,7 +331,7 @@ uint32_t ObjectCacheGetObject(uint32_t handle)
 /* Walks the frame/index buffers of the object set up by MotionFileSetupData, calling QuaternionToMatrix
    (and MatrixMultiply4x4 to combine two blocks) to emit 0x40-byte entries into the caller's output
    buffer. */
-uint32_t MotionFileBuildBoneMatrices(uint32_t handle, uint32_t model_handle, uint32_t matrices, uint32_t motion_number)
+void MotionFileBuildBoneMatrices(uint32_t handle, uint32_t model_handle, uint32_t matrices, uint32_t motion_number)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, left = 0, result = 0, right = 0;
 	uint32_t stack = 0, stack_88 = 0, stack_8C = 0, stack_90 = 0, saved_matrices = 0;
@@ -380,12 +380,11 @@ uint32_t MotionFileBuildBoneMatrices(uint32_t handle, uint32_t model_handle, uin
 	edi = matrices;
 	if (eax == 0u || MEM32(ebp) == 0u)
 	{
-		eax = MEM32(ebp + 0xCu);
 		stack_8C = 0u;
-		if ((int32_t)eax <= 0)
+		if ((int32_t)MEM32(ebp + 0xCu) <= 0)
 		{
 			g_esp = g_esp + 0x80u;
-			return eax;
+			return;
 		}
 		ebx = esi + 0x10u;
 		stack_90 = edx + 0x3Cu;
@@ -418,7 +417,7 @@ uint32_t MotionFileBuildBoneMatrices(uint32_t handle, uint32_t model_handle, uin
 			stack_90 = stack_90 + 0x80u;
 		} while ((int32_t)eax < (int32_t)MEM32(ebp + 0xCu));
 		g_esp = g_esp + 0x80u;
-		return eax;
+		return;
 	}
 	stack_90 = MEM32(ebp + 0x18u);
 	ecx = MEM32(ebp + 0xCu);
@@ -428,7 +427,7 @@ uint32_t MotionFileBuildBoneMatrices(uint32_t handle, uint32_t model_handle, uin
 	if ((int32_t)ecx <= 0)
 	{
 		g_esp = g_esp + 0x80u;
-		return eax;
+		return;
 	}
 	stack = edx + 0x3Cu;
 	for (;;)
@@ -467,7 +466,6 @@ uint32_t MotionFileBuildBoneMatrices(uint32_t handle, uint32_t model_handle, uin
 		eax = stack_88;
 	}
 	g_esp = g_esp + 0x80u;
-	return eax;
 }
 
 /* The load callback of vcMotionFiles (version 5 or later, else 0): reads its six words, sets up its
@@ -630,7 +628,7 @@ void ObjectCacheGetObject_entry(void)
 
 void MotionFileBuildBoneMatrices_entry(void)
 {
-	g_eax = MotionFileBuildBoneMatrices(ARG32(0), ARG32(1), ARG32(2), ARG32(3));
+	MotionFileBuildBoneMatrices(ARG32(0), ARG32(1), ARG32(2), ARG32(3));
 	g_esp += 4u;
 }
 

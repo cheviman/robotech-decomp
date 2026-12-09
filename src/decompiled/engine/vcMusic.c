@@ -1063,11 +1063,10 @@ uint32_t vcMusic_Register(void)
 	MEM32(g_esp + 0x48u) = 0x129C20u;
 	g_edx = edx;
 	x86_call(vcRegisterClass_entry, 0x0013ED86u, 2, desc, capacity);
-	eax = g_eax;
 	edx = g_edx;
 	g_esp = g_esp + 0x5Cu;
 	DoNothing();
-	return eax;
+	return edx;
 }
 
 void MusicGetPartIndex_entry(void)
@@ -1244,7 +1243,7 @@ void vcMusic_Load_entry(void)
 void vcMusic_Register_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcMusic_Register();
+	g_edx = vcMusic_Register();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

@@ -313,7 +313,7 @@ void LensFlareDraw(uint32_t edi, uint32_t handle, uint32_t view, uint32_t *p_eax
 {
 	uint32_t ebx = *p_ebx;
 	uint32_t ebp = *p_ebp;
-	uint32_t a = 0, additive = 0, b = 0, camera = 0, color = 0, degrees = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, element = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, layers = 0, out = 0, scale = 0, screen_x = 0, screen_y = 0, vector = 0, vector_2 = 0, world_point = 0, x = 0, y = 0;
+	uint32_t a = 0, additive = 0, b = 0, camera = 0, camera_2 = 0, color = 0, degrees = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, element = 0, esi = 0, ignored = 0, ignored_3 = 0, layers = 0, material = 0, out = 0, scale = 0, screen_x = 0, screen_y = 0, vector = 0, vector_2 = 0, world_point = 0, x = 0, y = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -504,7 +504,7 @@ void LensFlareDraw(uint32_t edi, uint32_t handle, uint32_t view, uint32_t *p_eax
 	out = MEM32(g_esp);
 	a = MEM32(g_esp + 4u);
 	b = MEM32(g_esp + 8u);
-	VectorSubtract(out, a, b, &ignored, &ignored_2);
+	VectorSubtract(out, a, b);
 	eax = g_esp + 0x48u;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = eax;
@@ -539,8 +539,9 @@ void LensFlareDraw(uint32_t edi, uint32_t handle, uint32_t view, uint32_t *p_eax
 	MEM32(g_esp) = ebp_2;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 0u;
-	x86_call(RenderMaterialBind, 0x001264B4u, 0);
-	ecx = g_ecx;
+	material = MEM32(g_esp);
+	camera_2 = MEM32(g_esp + 4u);
+	RenderMaterialBind(material, camera_2, &ignored, &ecx, &ebx_2, &ebp_2, p_esi, &edi_2);
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 1u;
 	additive = MEM32(g_esp);

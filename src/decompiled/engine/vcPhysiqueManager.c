@@ -222,7 +222,7 @@ uint32_t vcPhysiqueManagerQueueDraw(uint32_t edx, uint32_t handle, uint32_t came
 uint32_t vcPhysiqueManager_Register(void)
 {
 	uint16_t ecx_2 = 0;
-	uint32_t capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0, functions = 0, ignored = 0, type = 0;
+	uint32_t capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0, functions = 0, type = 0;
 
 	edx = MEM32(VcPhysiqueManagerText_VA + 0x8u);
 	g_esp = g_esp - 0x84u;
@@ -250,16 +250,15 @@ uint32_t vcPhysiqueManager_Register(void)
 	MEM32(g_esp + 0x28u) = 1u;
 	g_edx = edx;
 	x86_call(vcRegisterClass_entry, 0x0013A0FAu, 2, desc, capacity);
-	ignored = g_eax;
 	edx = g_edx;
 	x86_rep_stos32(g_esp + 0x5Cu, 0u, 0xAu);
 	functions = g_esp + 0x5Cu;
 	type = 0x30u;
 	MEM32(g_esp + 0x7Cu) = 0x127D80u;
 	MEM32(g_esp + 0x64u) = 0x139FB0u;
-	eax = x86_call(vcSceneObjectRegisterType_entry, 0x0013A126u, 2, type, functions);
+	x86_call(vcSceneObjectRegisterType_entry, 0x0013A126u, 2, type, functions);
 	g_esp = g_esp + 0x84u;
-	return eax;
+	return edx;
 }
 
 /* Calls vcObjectAddRef on arg1, vcObjectRelease on the object's existing 0xC0+arg2*4 slot, and stores
@@ -736,7 +735,7 @@ void vcPhysiqueManagerQueueDraw_entry(void)
 void vcPhysiqueManager_Register_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcPhysiqueManager_Register();
+	g_edx = vcPhysiqueManager_Register();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
