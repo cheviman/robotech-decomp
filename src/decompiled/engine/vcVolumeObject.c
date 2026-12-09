@@ -159,7 +159,6 @@ uint32_t vcVolumeObject_Load(uint32_t handle, uint32_t file, uint32_t object)
 uint32_t vcVolumeObject_Copy(uint32_t handle, uint32_t source)
 {
 	uint32_t eax = 0, ebx = 0, edx = 0, from = 0;
-	uint32_t saved_edx = 0, saved_eax = 0;
 
 	eax = handle;
 	if (eax != vcObjectCacheHandle)
@@ -177,11 +176,9 @@ uint32_t vcVolumeObject_Copy(uint32_t handle, uint32_t source)
 	else
 		ebx = vcObjectCacheData;
 	edx = source;
-	saved_edx = edx;
-	saved_eax = eax;
 	x86_rep_movs32(ebx, edx, 0x2Fu);
-	handle = saved_eax;
-	from = saved_edx;
+	handle = eax;
+	from = edx;
 	x86_call(vcSceneObjectCopy_entry, 0x00127D74u, 2, handle, from);
 	eax = ebx;
 	return eax;
@@ -216,42 +213,43 @@ uint32_t vcVolumeObject_Register(void)
 {
 	uint8_t ecx_2 = 0;
 	uint16_t eax_2 = 0;
-	uint32_t capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0, functions = 0, type = 0;
+	uint32_t capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0, frame = 0, functions = 0, type = 0;
 
-	edx = MEM32(VcVolumeObjectText_VA + 0x8u);
 	g_esp = g_esp - 0x84u;
-	x86_rep_stos32(g_esp, 0u, 0x17u);
+	frame = g_esp;
+	edx = MEM32(VcVolumeObjectText_VA + 0x8u);
+	x86_rep_stos32(frame, 0u, 0x17u);
 	eax = MEM32(VcVolumeObjectText_VA);
 	ecx = MEM32(VcVolumeObjectText_VA + 0x4u);
-	MEM32(g_esp + 0xCu) = edx;
-	MEM32(g_esp + 4u) = eax;
+	MEM32(frame + 0xCu) = edx;
+	MEM32(frame + 4u) = eax;
 	eax_2 = MEM16(VcVolumeObjectText_VA + 0xCu);
-	MEM32(g_esp + 8u) = ecx;
+	MEM32(frame + 8u) = ecx;
 	ecx_2 = MEM8(VcVolumeObjectText_VA + 0xEu);
-	edx = g_esp;
+	edx = frame;
 	capacity = 0x80u;
 	desc = edx;
-	MEM32(g_esp + 0x30u) = 4u;
-	MEM32(g_esp + 0x3Cu) = 0x13FDD0u;
-	MEM32(g_esp + 0x54u) = 0x127CC0u;
-	MEM32(g_esp + 0x34u) = 0x127C70u;
-	MEM32(g_esp + 0x4Cu) = 0x127D10u;
-	MEM32(g_esp + 0x38u) = 0x127CA0u;
-	MEM32(g_esp + 0x40u) = 0x127CD0u;
-	MEM32(g_esp) = 0x1Au;
-	MEM16(g_esp + 0x10u) = eax_2;
-	MEM8(g_esp + 0x12u) = ecx_2;
-	MEM32(g_esp + 0x28u) = 1u;
+	MEM32(frame + 0x30u) = 4u;
+	MEM32(frame + 0x3Cu) = 0x13FDD0u;
+	MEM32(frame + 0x54u) = 0x127CC0u;
+	MEM32(frame + 0x34u) = 0x127C70u;
+	MEM32(frame + 0x4Cu) = 0x127D10u;
+	MEM32(frame + 0x38u) = 0x127CA0u;
+	MEM32(frame + 0x40u) = 0x127CD0u;
+	MEM32(frame) = 0x1Au;
+	MEM16(frame + 0x10u) = eax_2;
+	MEM8(frame + 0x12u) = ecx_2;
+	MEM32(frame + 0x28u) = 1u;
 	g_edx = edx;
 	x86_call(vcRegisterClass_entry, 0x00127E6Du, 2, desc, capacity);
 	edx = g_edx;
-	x86_rep_stos32(g_esp + 0x5Cu, 0u, 0xAu);
-	functions = g_esp + 0x5Cu;
+	x86_rep_stos32(frame + 0x5Cu, 0u, 0xAu);
+	functions = frame + 0x5Cu;
 	type = 0x1Au;
-	MEM32(g_esp + 0x7Cu) = 0x127D80u;
-	MEM32(g_esp + 0x64u) = 0x59010u;
-	MEM32(g_esp + 0x68u) = 0x122290u;
-	MEM32(g_esp + 0x78u) = 0x122220u;
+	MEM32(frame + 0x7Cu) = 0x127D80u;
+	MEM32(frame + 0x64u) = 0x59010u;
+	MEM32(frame + 0x68u) = 0x122290u;
+	MEM32(frame + 0x78u) = 0x122220u;
 	x86_call(vcSceneObjectRegisterType_entry, 0x00127EACu, 2, type, functions);
 	g_esp = g_esp + 0x84u;
 	return edx;

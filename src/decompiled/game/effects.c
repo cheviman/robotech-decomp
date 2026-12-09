@@ -300,96 +300,90 @@ void EffectFamilyShutdown(void)
    object with it. */
 void EffectCreateInstance(uint32_t type, uint32_t parent, uint32_t node, uint32_t scale, uint32_t position, uint32_t matrix, uint32_t box, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, family = 0, ignored = 0, start_data = 0, start_data_size = 0, type_2 = 0;
-	uint32_t saved_box = 0, saved_matrix = 0, saved_position = 0, saved_node = 0, saved_parent = 0, saved_type = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, family = 0, frame = 0, ignored = 0, start_data = 0, start_data_size = 0, type_2 = 0;
 
 	g_esp = g_esp - 0x54u;
-	saved_type = type;
-	saved_parent = parent;
-	saved_node = node;
-	saved_position = position;
-	saved_matrix = matrix;
-	saved_box = box;
-	x86_rep_stos32(g_esp, 0u, 0x15u);
-	MEM32(g_esp + 0x4Cu) = saved_parent;
-	eax = saved_position;
-	MEM32(g_esp + 0x50u) = saved_node;
-	MEM32(g_esp + 0x30u) = scale;
+	frame = g_esp;
+	x86_rep_stos32(frame, 0u, 0x15u);
+	MEM32(frame + 0x4Cu) = parent;
+	eax = position;
+	MEM32(frame + 0x50u) = node;
+	MEM32(frame + 0x30u) = scale;
 	if (eax == 0u)
 	{
-		MEM32(g_esp) = 0u;
-		MEM32(g_esp + 4u) = 0u;
-		MEM32(g_esp + 8u) = 0u;
+		MEM32(frame) = 0u;
+		MEM32(frame + 4u) = 0u;
+		MEM32(frame + 8u) = 0u;
 	}
 	else
 	{
 		ecx = MEM32(eax);
 		edx = MEM32(eax + 4u);
 		eax = MEM32(eax + 8u);
-		MEM32(g_esp) = ecx;
-		MEM32(g_esp + 4u) = edx;
-		MEM32(g_esp + 8u) = eax;
+		MEM32(frame) = ecx;
+		MEM32(frame + 4u) = edx;
+		MEM32(frame + 8u) = eax;
 	}
-	eax = saved_matrix;
+	eax = matrix;
 	if (eax == 0u)
 	{
-		MEM32(g_esp + 0xCu) = 0x3F800000u;
-		MEM32(g_esp + 0x10u) = 0u;
-		MEM32(g_esp + 0x14u) = 0u;
-		MEM32(g_esp + 0x18u) = 0u;
-		MEM32(g_esp + 0x1Cu) = 0x3F800000u;
-		MEM32(g_esp + 0x20u) = 0u;
-		MEM32(g_esp + 0x24u) = 0u;
-		MEM32(g_esp + 0x28u) = 0u;
-		MEM32(g_esp + 0x2Cu) = 0x3F800000u;
+		MEM32(frame + 0xCu) = 0x3F800000u;
+		MEM32(frame + 0x10u) = 0u;
+		MEM32(frame + 0x14u) = 0u;
+		MEM32(frame + 0x18u) = 0u;
+		MEM32(frame + 0x1Cu) = 0x3F800000u;
+		MEM32(frame + 0x20u) = 0u;
+		MEM32(frame + 0x24u) = 0u;
+		MEM32(frame + 0x28u) = 0u;
+		MEM32(frame + 0x2Cu) = 0x3F800000u;
 	}
 	else
 	{
 		edx = MEM32(eax + 4u);
-		MEM32(g_esp + 0xCu) = MEM32(eax);
+		MEM32(frame + 0xCu) = MEM32(eax);
 		ecx = MEM32(eax + 8u);
-		MEM32(g_esp + 0x10u) = edx;
+		MEM32(frame + 0x10u) = edx;
 		edx = MEM32(eax + 0xCu);
-		MEM32(g_esp + 0x14u) = ecx;
+		MEM32(frame + 0x14u) = ecx;
 		ecx = MEM32(eax + 0x10u);
-		MEM32(g_esp + 0x18u) = edx;
+		MEM32(frame + 0x18u) = edx;
 		edx = MEM32(eax + 0x14u);
-		MEM32(g_esp + 0x1Cu) = ecx;
+		MEM32(frame + 0x1Cu) = ecx;
 		ecx = MEM32(eax + 0x18u);
-		MEM32(g_esp + 0x20u) = edx;
+		MEM32(frame + 0x20u) = edx;
 		edx = MEM32(eax + 0x1Cu);
 		eax = MEM32(eax + 0x20u);
-		MEM32(g_esp + 0x24u) = ecx;
-		MEM32(g_esp + 0x28u) = edx;
-		MEM32(g_esp + 0x2Cu) = eax;
+		MEM32(frame + 0x24u) = ecx;
+		MEM32(frame + 0x28u) = edx;
+		MEM32(frame + 0x2Cu) = eax;
 	}
-	eax = saved_box;
+	eax = box;
 	if (eax == 0u)
 	{
-		MEM32(g_esp + 0x34u) = 0x7F7FFFFFu;
-		MEM32(g_esp + 0x38u) = 0x7F7FFFFFu;
-		MEM32(g_esp + 0x3Cu) = 0x7F7FFFFFu;
-		MEM32(g_esp + 0x40u) = 0xFF7FFFFFu;
-		MEM32(g_esp + 0x44u) = 0xFF7FFFFFu;
-		MEM32(g_esp + 0x48u) = 0xFF7FFFFFu;
+		MEM32(frame + 0x34u) = 0x7F7FFFFFu;
+		MEM32(frame + 0x38u) = 0x7F7FFFFFu;
+		MEM32(frame + 0x3Cu) = 0x7F7FFFFFu;
+		MEM32(frame + 0x40u) = 0xFF7FFFFFu;
+		MEM32(frame + 0x44u) = 0xFF7FFFFFu;
+		MEM32(frame + 0x48u) = 0xFF7FFFFFu;
 	}
 	else
 	{
 		edx = MEM32(eax + 4u);
-		MEM32(g_esp + 0x34u) = MEM32(eax);
+		MEM32(frame + 0x34u) = MEM32(eax);
 		ecx = MEM32(eax + 8u);
-		MEM32(g_esp + 0x38u) = edx;
+		MEM32(frame + 0x38u) = edx;
 		edx = MEM32(eax + 0xCu);
-		MEM32(g_esp + 0x3Cu) = ecx;
+		MEM32(frame + 0x3Cu) = ecx;
 		ecx = MEM32(eax + 0x10u);
-		MEM32(g_esp + 0x40u) = edx;
+		MEM32(frame + 0x40u) = edx;
 		edx = MEM32(eax + 0x14u);
-		MEM32(g_esp + 0x44u) = ecx;
-		MEM32(g_esp + 0x48u) = edx;
+		MEM32(frame + 0x44u) = ecx;
+		MEM32(frame + 0x48u) = edx;
 	}
 	start_data_size = 0x54u;
-	start_data = g_esp;
-	type_2 = saved_type;
+	start_data = frame;
+	type_2 = type;
 	family = 4u;
 	GameObjectCreate(family, type_2, start_data, start_data_size, &eax, &ecx, &ignored);
 	g_esp = g_esp + 0x54u;
@@ -788,7 +782,7 @@ void ReconLightEffect_Register(uint32_t family)
 
 /* Starts a smoke puff: copies its EffectStart (the scale is its speed) and time, restarts its particle
    system, shows it and sets a 50 ms timer. */
-void SmokeLight02EffectInitState(uint32_t data, uint32_t ebx, uint32_t ebp, uint32_t effect, uint32_t entry, uint32_t time)
+void SmokeLight02EffectInitState(uint32_t data, uint32_t effect, uint32_t entry, uint32_t time)
 {
 	uint32_t clear = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0;
 
@@ -809,7 +803,7 @@ void SmokeLight02EffectInitState(uint32_t data, uint32_t ebx, uint32_t ebp, uint
 	Effect_time(effect) = time;
 	GameObjectEntry_timer(edx) = 0x32;
 	handle = SmokeLight02Effect_particles(effect);
-	vcParticleSystemRestart(edx, ebx, ebp, handle);
+	vcParticleSystemRestart(edx, handle);
 	clear = 4u;
 	set = 0u;
 	handle = SmokeLight02Effect_particles(effect);
@@ -852,12 +846,10 @@ uint32_t SmokeLight02Effect_Shutdown(void)
 void SmokeLight02EffectCloneParticles(uint32_t effect)
 {
 	uint32_t eax = 0, handle = 0;
-	uint32_t saved_effect = 0;
 
-	saved_effect = effect;
 	handle = SmokeLight02EffectParticles;
 	eax = x86_call(vcObjectClone_entry, 0x000F6A3Bu, 1, handle);
-	MEM32(saved_effect + 0x58u) = eax;
+	SmokeLight02Effect_particles(effect) = eax;
 	if (eax == vcObjectCacheHandle)
 	{
 		eax = vcObjectCacheData;
@@ -880,15 +872,16 @@ void SmokeLight02EffectCloneParticles(uint32_t effect)
    gravity); once the last particle's life is over it destroys itself. */
 void SmokeLight02EffectUpdate(uint32_t time, uint32_t effect, uint32_t entry, uint32_t effect_handle)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, position = 0, size = 0, velocity = 0;
-	uint32_t stack = 0, stack_38 = 0, stack_3C = 0, stack_40 = 0;
-	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, position = 0, size = 0, velocity = 0;
+	uint32_t stack_40 = 0;
+	float stack = 0;
+	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
+	g_esp = g_esp - 0x30u;
+	frame = g_esp;
 	ebp = entry;
 	edi = time;
 	eax = SmokeLight02Effect_particles(effect);
-	g_esp = g_esp - 0x30u;
-	stack = effect;
 	if (eax != vcObjectCacheHandle)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
@@ -904,12 +897,12 @@ void SmokeLight02EffectUpdate(uint32_t time, uint32_t effect, uint32_t entry, ui
 	else
 		ecx = vcObjectCacheData;
 	eax = edi - Effect_time(effect);
-	MEM32(g_esp + 0xCu) = 0u;
-	MEM32(g_esp + 0x10u) = 0xC0F00000u;
-	MEM32(g_esp + 0x14u) = 0u;
-	MEM32(g_esp + 0x18u) = 0u;
-	MEM32(g_esp + 0x1Cu) = 0u;
-	MEM32(g_esp + 0x20u) = 0u;
+	MEM32(frame + 0xCu) = 0u;
+	MEM32(frame + 0x10u) = 0xC0F00000u;
+	MEM32(frame + 0x14u) = 0u;
+	MEM32(frame + 0x18u) = 0u;
+	MEM32(frame + 0x1Cu) = 0u;
+	MEM32(frame + 0x20u) = 0u;
 	edx = MEM32(ecx + 0x100u);
 	if (edx <= eax)
 	{
@@ -927,62 +920,50 @@ void SmokeLight02EffectUpdate(uint32_t time, uint32_t effect, uint32_t entry, ui
 	}
 	ecx = Effect_matrix_BITS(effect)[5];
 	edx = Effect_matrix_BITS(effect)[8];
-	MEM32(g_esp) = Effect_matrix_BITS(effect)[2];
+	MEM32(frame) = Effect_matrix_BITS(effect)[2];
 	eax = Effect_scale_BITS(effect);
-	MEM32(g_esp + 4u) = ecx;
-	MEM32(g_esp + 8u) = edx;
+	MEM32(frame + 4u) = ecx;
+	MEM32(frame + 8u) = edx;
 	stack_40 = eax;
-	stack_38 = g_esp;
-	stack_3C = g_esp;
-	ebx = stack_38;
-	eax = stack_3C;
+	ebx = frame;
+	eax = frame;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_40));
 	t1 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_40));
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(stack_40));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	edi -= Effect_time(effect);
-	stack_38 = edi;
-	f0 = (double)(int32_t)stack_38;
+	f0 = (double)(int32_t)edi;
 	if ((int32_t)edi < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
-	stack_3C = g_esp;
 	stack_40 = float_to_bits((float)x87_round(f0 * 0.001f));
-	stack_38 = g_esp + 0x24u;
-	ebx = stack_3C;
-	ecx = stack;
-	eax = stack_38;
-	t2 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_40));
-	t3 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_40)) + (double)Effect_position(ecx)[0]);
-	t4 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_40)) + (double)Effect_position(ecx)[1]);
-	MEMF(eax + 8u) = (float)x87_round(t2 + (double)Effect_position(ecx)[2]);
-	MEMF(eax) = (float)t3;
-	MEMF(eax + 4u) = (float)t4;
+	ebx = frame;
+	ecx = effect;
+	eax = frame + 0x24u;
+	t2 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_40)) + (double)Effect_position(ecx)[0]);
+	t3 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_40)) + (double)Effect_position(ecx)[1]);
+	MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_40)) + (double)Effect_position(ecx)[2]);
+	MEMF(eax) = (float)t2;
+	MEMF(eax + 4u) = (float)t3;
 	f0_2 = LevelGravityGet();
 	if (f0_2 != 0.0f)
 	{
-		f0 = x87_round(x87_float(stack_40) * x87_float(stack_40));
-		stack_40 = g_esp + 0xCu;
-		stack = float_to_bits((float)f0);
-		stack_3C = g_esp + 0x24u;
-		stack_38 = g_esp + 0x24u;
-		ebx = stack_40;
-		ecx = stack_3C;
-		eax = stack_38;
-		t5 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack));
-		t6 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack)) + FLOAT_AT(ecx));
-		t7 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack)) + FLOAT_AT(ecx + 4u));
-		MEMF(eax + 8u) = (float)x87_round(t5 + FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)t6;
-		MEMF(eax + 4u) = (float)t7;
+		stack = (float)x87_round(x87_float(stack_40) * x87_float(stack_40));
+		ebx = frame + 0xCu;
+		ecx = frame + 0x24u;
+		eax = frame + 0x24u;
+		t4 = x87_round(x87_round(FLOAT_AT(ebx) * stack) + FLOAT_AT(ecx));
+		t5 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * stack) + FLOAT_AT(ecx + 4u));
+		MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * stack) + FLOAT_AT(ecx + 8u));
+		MEMF(eax) = (float)t4;
+		MEMF(eax + 4u) = (float)t5;
 	}
 	x86_call(vcRandomSpread_entry, 0x000F6C8Du, 0);
 	ecx = g_ecx;
 	f0_2 = x87_pop();
-	stack = float_to_bits((float)x87_round(x87_round(x87_round(f0_2 * 0.1f) + 1.0) * 4.0));
-	size = stack;
-	velocity = g_esp + 0x18u;
-	position = g_esp + 0x24u;
+	size = float_to_bits((float)x87_round(x87_round(x87_round(f0_2 * 0.1f) + 1.0) * 4.0));
+	velocity = frame + 0x18u;
+	position = frame + 0x24u;
 	handle = SmokeLight02Effect_particles(effect);
 	vcParticleSystemEmitParticle(handle, position, velocity, size);
 	MEM32(ebp + 0x18u) = 0x32u;
@@ -991,7 +972,7 @@ void SmokeLight02EffectUpdate(uint32_t time, uint32_t effect, uint32_t entry, ui
 
 /* The SmokeLight02Effect type's state machine: how its objects answer each message in each state
    (GameObjectDeliver). Hands back whether one was answered. */
-uint32_t SmokeLight02Effect_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
+uint32_t SmokeLight02Effect_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
 	uint32_t clear = 0, data_2 = 0, eax = 0, ecx = 0, effect = 0, effect_2 = 0, effect_handle = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0, time_2 = 0, time_3 = 0;
 
@@ -1055,7 +1036,7 @@ uint32_t SmokeLight02Effect_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t en
 	time_3 = time;
 	entry = eax;
 	data_2 = data;
-	SmokeLight02EffectInitState(data_2, ebx, ebp, effect, entry, time_3);
+	SmokeLight02EffectInitState(data_2, effect, entry, time_3);
 	eax = 1u;
 	return eax;
 }
@@ -1077,113 +1058,80 @@ void SmokeLight02Effect_Register(uint32_t family)
 
 /* Throws a number of smoke puffs (SmokeLight02Effect) from a point, each in a random upward direction at
    a speed of 25 to 45. */
-void SmokeLight02EffectCreateBurst(uint32_t ebx, uint32_t ebp, uint32_t count, uint32_t position, uint32_t *p_esi, uint32_t *p_edi)
+void SmokeLight02EffectCreateBurst(uint32_t count, uint32_t position)
 {
-	uint32_t edi = *p_edi;
-	uint32_t direction = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi = 0, family = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, start_data = 0, start_data_size = 0, type = 0;
+	uint32_t direction = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, family = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, start_data = 0, start_data_size = 0, type = 0;
+	uint32_t stack = 0;
 	uint32_t t5 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, f3 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
-	g_esp = g_esp - 0xCu;
-	MEM32(g_esp + 4u) = count;
-	MEM32(g_esp + 8u) = position;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebp;
-	ebp_2 = g_esp;
-	g_esp = g_esp - 0x64u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	x86_rep_stos32(ebp_2 - 0x64u, 0u, 0x15u);
-	edi_2 = MEM32(ebp_2 + 8u);
-	if ((int32_t)edi_2 <= 0)
+	g_esp = g_esp - 0x68u;
+	frame = g_esp;
+	x86_rep_stos32(frame, 0u, 0x15u);
+	edi = count;
+	if ((int32_t)edi <= 0)
 	{
-		edi_2 = MEM32(g_esp);
-		g_esp = ebp_2;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 0xCu;
-		*p_edi = edi_2;
+		g_esp = g_esp + 0x68u;
 		return;
 	}
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebx;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = *p_esi;
-	esi = MEM32(ebp_2 + 0xCu);
-	MEM32(ebp_2 + 8u) = ebp_2 - 0x10u;
+	esi = position;
+	stack = frame + 0x54u;
 	do
 	{
 		ecx = MEM32(esi);
 		edx = MEM32(esi + 4u);
 		eax = MEM32(esi + 8u);
-		MEM32(ebp_2 - 0x64u) = ecx;
-		MEM32(ebp_2 - 0x60u) = edx;
-		MEM32(ebp_2 - 0x5Cu) = eax;
+		MEM32(frame) = ecx;
+		MEM32(frame + 4u) = edx;
+		MEM32(frame + 8u) = eax;
 		g_ecx = ecx;
 		x86_call(vcRandomSpread_entry, 0x000F6E56u, 0);
 		ecx = g_ecx;
 		f0 = x87_pop();
-		MEMF(ebp_2 - 0x10u) = (float)f0;
+		MEMF(frame + 0x54u) = (float)f0;
 		g_ecx = ecx;
 		x86_call(vcRandomUnit_entry, 0x000F6E5Eu, 0);
 		ecx = g_ecx;
 		f0 = x87_pop();
-		MEMF(ebp_2 - 0xCu) = (float)x87_round(f0 + f0);
+		MEMF(frame + 0x58u) = (float)x87_round(f0 + f0);
 		x86_call(vcRandomSpread_entry, 0x000F6E68u, 0);
+		ecx = g_ecx;
 		f0 = x87_pop();
-		MEMF(ebp_2 - 8u) = (float)f0;
-		ebx_2 = MEM32(ebp_2 + 8u);
-		t1 = x87_round(FLOAT_AT(ebx_2 + 8u) * FLOAT_AT(ebx_2 + 8u));
-		f0_2 = x87_round(t1 + x87_round(x87_round(FLOAT_AT(ebx_2 + 4u) * FLOAT_AT(ebx_2 + 4u)) + x87_round(FLOAT_AT(ebx_2) * FLOAT_AT(ebx_2))));
+		MEMF(frame + 0x5Cu) = (float)f0;
+		ebx = stack;
+		t1 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u));
+		f0_2 = x87_round(t1 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))));
 		if (!(0.0f >= f0_2))
 		{
 			f0_2 = x87_round(sqrt(f0_2));
 			f1 = x87_round(1.0 / f0_2);
 			f3 = f1;
-			t2 = x87_round(FLOAT_AT(ebx_2 + 8u) * f3);
-			t3 = x87_round(FLOAT_AT(ebx_2 + 4u) * f1);
-			t4 = x87_round(f3 * FLOAT_AT(ebx_2));
-			MEMF(ebx_2 + 8u) = (float)t2;
-			MEMF(ebx_2 + 4u) = (float)t3;
-			MEMF(ebx_2) = (float)t4;
-			MEMF(ebp_2 - 4u) = (float)f0_2;
+			t2 = x87_round(FLOAT_AT(ebx + 8u) * f3);
+			t3 = x87_round(FLOAT_AT(ebx + 4u) * f1);
+			t4 = x87_round(f3 * FLOAT_AT(ebx));
+			MEMF(ebx + 8u) = (float)t2;
+			MEMF(ebx + 4u) = (float)t3;
+			MEMF(ebx) = (float)t4;
+			MEMF(frame + 0x60u) = (float)f0_2;
 		}
 		else
-			MEMF(ebp_2 - 4u) = (float)f0_2;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = ebp_2 - 0x10u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = ebp_2 - 0x58u;
-		matrix = MEM32(g_esp);
-		direction = MEM32(g_esp + 4u);
-		OrthonormalBasisBuildFromDirection(matrix, direction, &ignored, &ignored_2, &ebp_2);
+			MEMF(frame + 0x60u) = (float)f0_2;
+		direction = frame + 0x54u;
+		matrix = frame + 0xCu;
+		OrthonormalBasisBuildFromDirection(matrix, direction, &ignored, &ignored_2);
 		x86_call(vcRandomSpread_entry, 0x000F6ED1u, 0);
+		ignored_2 = g_ecx;
 		f0 = x87_pop();
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = 0x54u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = ebp_2 - 0x64u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = 6u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = 4u;
-		MEMF(ebp_2 - 0x34u) = (float)x87_round(x87_round(f0 * 1e+01) + 35.0);
-		family = MEM32(g_esp);
-		type = MEM32(g_esp + 4u);
-		start_data = MEM32(g_esp + 8u);
-		start_data_size = MEM32(g_esp + 0xCu);
+		start_data_size = 0x54u;
+		start_data = frame;
+		type = 6u;
+		family = 4u;
+		MEMF(frame + 0x30u) = (float)x87_round(x87_round(f0 * 1e+01) + 35.0);
 		GameObjectCreate(family, type, start_data, start_data_size, &ignored, &ignored_2, &ignored_3);
-		t5 = edi_2;
-		edi_2 = t5 - 1u;
-		g_esp = g_esp + 0x18u;
+		t5 = edi;
+		edi = t5 - 1u;
 	} while (t5 != 1u);
-	*p_esi = MEM32(g_esp);
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
-	edi_2 = MEM32(g_esp);
-	g_esp = ebp_2;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 0xCu;
-	*p_edi = edi_2;
+	g_esp = g_esp + 0x68u;
 }
 
 /* Starts a thrown object: takes its place and rotation from the EffectStart, the scene object it is
@@ -1244,17 +1192,15 @@ uint32_t ThrownObjectEffect_Shutdown(void)
    angles; after 1000 ms destroys the effect. */
 void ThrownObjectEffectMove(uint32_t entry, uint32_t effect_handle, uint32_t effect, uint32_t time)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, out = 0, pitch = 0, position = 0, roll = 0;
-	uint32_t stack_1C = 0, stack = 0, stack_1FFFF4 = 0, stack_1FFFF8 = 0, saved_entry = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, out = 0, pitch = 0, position = 0, roll = 0;
+	uint32_t stack_1FFFF8 = 0, saved_entry = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
 
 	g_esp = g_esp - 0x18u;
+	frame = g_esp;
 	saved_entry = entry;
-	stack_1FFFF8 = effect;
-	stack_1FFFF4 = time;
-	ecx = stack_1FFFF4;
-	esi = stack_1FFFF8;
-	stack_1C = esi;
+	ecx = time;
+	esi = effect;
 	if (ecx - MEM32(esi + 0x4Cu) >= 0x3E8u)
 	{
 		handle = effect_handle;
@@ -1263,32 +1209,27 @@ void ThrownObjectEffectMove(uint32_t entry, uint32_t effect_handle, uint32_t eff
 		return;
 	}
 	eax = MEM32(esi + 0x5Cu);
-	MEM32(g_esp) = MEM32(esi + 0x58u);
+	MEM32(frame) = MEM32(esi + 0x58u);
 	edx = MEM32(esi + 0x60u);
-	MEM32(g_esp + 4u) = eax;
+	MEM32(frame + 4u) = eax;
 	eax = MEM32(esi + 0x30u);
-	MEM32(g_esp + 8u) = edx;
+	MEM32(frame + 8u) = edx;
 	stack_1FFFF8 = eax;
-	stack = g_esp;
-	stack_1FFFF4 = g_esp;
-	ebx = stack;
-	eax = stack_1FFFF4;
+	ebx = frame;
+	eax = frame;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFF8));
 	t1 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1FFFF8));
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFF8));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	ecx -= MEM32(esi + 0x4Cu);
-	stack_1FFFF8 = ecx;
-	f0 = (double)(int32_t)stack_1FFFF8;
+	f0 = (double)(int32_t)ecx;
 	if ((int32_t)ecx < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
-	stack = g_esp;
 	stack_1FFFF8 = float_to_bits((float)x87_round(f0 * 0.001f));
-	stack_1FFFF4 = g_esp + 0xCu;
-	ebx = stack;
-	ecx = stack_1C;
-	eax = stack_1FFFF4;
+	ebx = frame;
+	ecx = esi;
+	eax = frame + 0xCu;
 	t2 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1FFFF8));
 	t3 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFF8)) + FLOAT_AT(ecx));
 	t4 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFF8)) + FLOAT_AT(ecx + 4u));
@@ -1298,13 +1239,10 @@ void ThrownObjectEffectMove(uint32_t entry, uint32_t effect_handle, uint32_t eff
 	f0_2 = LevelGravityGet();
 	if (f0_2 != 0.0f)
 	{
-		stack = esi + 0x70u;
 		stack_1FFFF8 = float_to_bits((float)x87_round(x87_float(stack_1FFFF8) * x87_float(stack_1FFFF8)));
-		stack_1C = g_esp + 0xCu;
-		stack_1FFFF4 = g_esp + 0xCu;
-		ebx = stack;
-		ecx = stack_1C;
-		eax = stack_1FFFF4;
+		ebx = esi + 0x70u;
+		ecx = frame + 0xCu;
+		eax = frame + 0xCu;
 		t5 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1FFFF8));
 		t6 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFF8)) + FLOAT_AT(ecx));
 		t7 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFF8)) + FLOAT_AT(ecx + 4u));
@@ -1320,7 +1258,7 @@ void ThrownObjectEffectMove(uint32_t entry, uint32_t effect_handle, uint32_t eff
 		edi = esi + 0xCu;
 		out = edi;
 		MatrixSetEulerAngles(out, heading, pitch, roll);
-		position = g_esp + 0xCu;
+		position = frame + 0xCu;
 		matrix = edi;
 		handle = MEM32(esi + 0x50u);
 		SceneObjectSetTransform(handle, matrix, position);
@@ -1422,95 +1360,70 @@ uint32_t CyclopsDamageChunkEffectGetPieces(void)
 }
 
 /* The CyclopsDamageChunkEffect type's first use (GameObjectTypeUse): gets what its objects share. */
-uint32_t CyclopsDamageChunkEffect_Startup(uint32_t esi, uint32_t edi)
+uint32_t CyclopsDamageChunkEffect_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi_2 = 0, esi_2 = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, flags = 0, handle = 0, ignored = 0, name = 0, type = 0;
 
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = CyclopsDamageChunkEffectAssetText_VA;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = 8u;
+	name = CyclopsDamageChunkEffectAssetText_VA;
+	type = 8u;
 	CyclopsDamageChunkEffectPieces = 8u;
-	eax = x86_call(vcObjectGet_entry, 0x000F7268u, 0);
+	eax = x86_call(vcObjectGet_entry, 0x000F7268u, 2, type, name);
 	ecx = vcObjectCacheHandle;
-	g_esp = g_esp + 8u;
 	CyclopsDamageChunkEffectScene = eax;
 	if (eax == ecx)
 	{
-		edi_2 = vcObjectCacheData;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = vcObjectCacheData;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F72E4u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F72E4u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 	{
-		edi_2 = 0u;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = 0u;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F72E4u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F72E4u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	ecx = CyclopsDamageChunkEffectScene;
 	vcObjectCacheHandle = eax;
 	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
-	edi_2 = eax;
-	eax = MEM32(edi_2 + 0x104u);
-	esi_2 = 0u;
+	edi = eax;
+	eax = MEM32(edi + 0x104u);
+	esi = 0u;
 	if ((int32_t)eax > 0)
 	{
 		do
 		{
-			eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = 0x10016u;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax;
-			x86_call(vcSceneObjectSetFlags_entry, 0x000F72E4u, 0);
-			eax = MEM32(edi_2 + 0x104u);
-			g_esp = g_esp + 8u;
-			esi_2++;
-		} while ((int32_t)esi_2 < (int32_t)eax);
+			flags = 0x10016u;
+			handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+			ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F72E4u, 2, handle, flags);
+			eax = MEM32(edi + 0x104u);
+			esi++;
+		} while ((int32_t)esi < (int32_t)eax);
 	}
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
 	return eax;
 }
 
@@ -1577,95 +1490,70 @@ uint32_t CharacterDamageChunksLargeWGetEffectPieces(void)
 
 /* The CharacterDamageChunksLargeWEffect type's first use (GameObjectTypeUse): gets what its objects
    share. */
-uint32_t CharacterDamageChunksLargeWEffect_Startup(uint32_t esi, uint32_t edi)
+uint32_t CharacterDamageChunksLargeWEffect_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi_2 = 0, esi_2 = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, flags = 0, handle = 0, ignored = 0, name = 0, type = 0;
 
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = CharacterDamageChunksLargeWEffectAssetText_VA;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = 8u;
+	name = CharacterDamageChunksLargeWEffectAssetText_VA;
+	type = 8u;
 	CharacterDamageChunksLargeWEffectPieces = 0x10u;
-	eax = x86_call(vcObjectGet_entry, 0x000F7438u, 0);
+	eax = x86_call(vcObjectGet_entry, 0x000F7438u, 2, type, name);
 	ecx = vcObjectCacheHandle;
-	g_esp = g_esp + 8u;
 	CharacterDamageChunksLargeWEffectScene = eax;
 	if (eax == ecx)
 	{
-		edi_2 = vcObjectCacheData;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = vcObjectCacheData;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F74B4u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F74B4u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 	{
-		edi_2 = 0u;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = 0u;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F74B4u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F74B4u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	ecx = CharacterDamageChunksLargeWEffectScene;
 	vcObjectCacheHandle = eax;
 	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
-	edi_2 = eax;
-	eax = MEM32(edi_2 + 0x104u);
-	esi_2 = 0u;
+	edi = eax;
+	eax = MEM32(edi + 0x104u);
+	esi = 0u;
 	if ((int32_t)eax > 0)
 	{
 		do
 		{
-			eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = 0x10016u;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax;
-			x86_call(vcSceneObjectSetFlags_entry, 0x000F74B4u, 0);
-			eax = MEM32(edi_2 + 0x104u);
-			g_esp = g_esp + 8u;
-			esi_2++;
-		} while ((int32_t)esi_2 < (int32_t)eax);
+			flags = 0x10016u;
+			handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+			ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F74B4u, 2, handle, flags);
+			eax = MEM32(edi + 0x104u);
+			esi++;
+		} while ((int32_t)esi < (int32_t)eax);
 	}
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
 	return eax;
 }
 
@@ -1727,95 +1615,70 @@ uint32_t CharacterDamageChunksMedWGetEffectPieces(void)
 }
 
 /* The CharacterDamageChunksMedWEffect type's first use (GameObjectTypeUse): gets what its objects share. */
-uint32_t CharacterDamageChunksMedWEffect_Startup(uint32_t esi, uint32_t edi)
+uint32_t CharacterDamageChunksMedWEffect_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi_2 = 0, esi_2 = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, flags = 0, handle = 0, ignored = 0, name = 0, type = 0;
 
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = CharacterDamageChunksMedWEffectAssetText_VA;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = 8u;
+	name = CharacterDamageChunksMedWEffectAssetText_VA;
+	type = 8u;
 	CharacterDamageChunksMedWEffectPieces = 0x10u;
-	eax = x86_call(vcObjectGet_entry, 0x000F7608u, 0);
+	eax = x86_call(vcObjectGet_entry, 0x000F7608u, 2, type, name);
 	ecx = vcObjectCacheHandle;
-	g_esp = g_esp + 8u;
 	CharacterDamageChunksMedWEffectScene = eax;
 	if (eax == ecx)
 	{
-		edi_2 = vcObjectCacheData;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = vcObjectCacheData;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F7684u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F7684u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 	{
-		edi_2 = 0u;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = 0u;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F7684u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F7684u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	ecx = CharacterDamageChunksMedWEffectScene;
 	vcObjectCacheHandle = eax;
 	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
-	edi_2 = eax;
-	eax = MEM32(edi_2 + 0x104u);
-	esi_2 = 0u;
+	edi = eax;
+	eax = MEM32(edi + 0x104u);
+	esi = 0u;
 	if ((int32_t)eax > 0)
 	{
 		do
 		{
-			eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = 0x10016u;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax;
-			x86_call(vcSceneObjectSetFlags_entry, 0x000F7684u, 0);
-			eax = MEM32(edi_2 + 0x104u);
-			g_esp = g_esp + 8u;
-			esi_2++;
-		} while ((int32_t)esi_2 < (int32_t)eax);
+			flags = 0x10016u;
+			handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+			ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F7684u, 2, handle, flags);
+			eax = MEM32(edi + 0x104u);
+			esi++;
+		} while ((int32_t)esi < (int32_t)eax);
 	}
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
 	return eax;
 }
 
@@ -1878,95 +1741,70 @@ uint32_t CharacterDamageChunksSmallWGetEffectPieces(void)
 
 /* The CharacterDamageChunksSmallWEffect type's first use (GameObjectTypeUse): gets what its objects
    share. */
-uint32_t CharacterDamageChunksSmallWEffect_Startup(uint32_t esi, uint32_t edi)
+uint32_t CharacterDamageChunksSmallWEffect_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi_2 = 0, esi_2 = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, flags = 0, handle = 0, ignored = 0, name = 0, type = 0;
 
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = CharacterDamageChunksSmallWEffectAssetText_VA;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = 8u;
+	name = CharacterDamageChunksSmallWEffectAssetText_VA;
+	type = 8u;
 	CharacterDamageChunksSmallWEffectPieces = 0x10u;
-	eax = x86_call(vcObjectGet_entry, 0x000F77D8u, 0);
+	eax = x86_call(vcObjectGet_entry, 0x000F77D8u, 2, type, name);
 	ecx = vcObjectCacheHandle;
-	g_esp = g_esp + 8u;
 	CharacterDamageChunksSmallWEffectScene = eax;
 	if (eax == ecx)
 	{
-		edi_2 = vcObjectCacheData;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = vcObjectCacheData;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F7854u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F7854u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 	{
-		edi_2 = 0u;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = 0u;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F7854u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F7854u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	ecx = CharacterDamageChunksSmallWEffectScene;
 	vcObjectCacheHandle = eax;
 	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
-	edi_2 = eax;
-	eax = MEM32(edi_2 + 0x104u);
-	esi_2 = 0u;
+	edi = eax;
+	eax = MEM32(edi + 0x104u);
+	esi = 0u;
 	if ((int32_t)eax > 0)
 	{
 		do
 		{
-			eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = 0x10016u;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax;
-			x86_call(vcSceneObjectSetFlags_entry, 0x000F7854u, 0);
-			eax = MEM32(edi_2 + 0x104u);
-			g_esp = g_esp + 8u;
-			esi_2++;
-		} while ((int32_t)esi_2 < (int32_t)eax);
+			flags = 0x10016u;
+			handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+			ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F7854u, 2, handle, flags);
+			eax = MEM32(edi + 0x104u);
+			esi++;
+		} while ((int32_t)esi < (int32_t)eax);
 	}
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
 	return eax;
 }
 
@@ -2029,95 +1867,70 @@ uint32_t CharacterDamageChunksLargeGGetEffectPieces(void)
 
 /* The CharacterDamageChunksLargeGEffect type's first use (GameObjectTypeUse): gets what its objects
    share. */
-uint32_t CharacterDamageChunksLargeGEffect_Startup(uint32_t esi, uint32_t edi)
+uint32_t CharacterDamageChunksLargeGEffect_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi_2 = 0, esi_2 = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, flags = 0, handle = 0, ignored = 0, name = 0, type = 0;
 
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = CharacterDamageChunksLargeGEffectAssetText_VA;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = 8u;
+	name = CharacterDamageChunksLargeGEffectAssetText_VA;
+	type = 8u;
 	CharacterDamageChunksLargeGEffectPieces = 0x10u;
-	eax = x86_call(vcObjectGet_entry, 0x000F79A8u, 0);
+	eax = x86_call(vcObjectGet_entry, 0x000F79A8u, 2, type, name);
 	ecx = vcObjectCacheHandle;
-	g_esp = g_esp + 8u;
 	CharacterDamageChunksLargeGEffectScene = eax;
 	if (eax == ecx)
 	{
-		edi_2 = vcObjectCacheData;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = vcObjectCacheData;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F7A24u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F7A24u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 	{
-		edi_2 = 0u;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = 0u;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F7A24u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F7A24u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	ecx = CharacterDamageChunksLargeGEffectScene;
 	vcObjectCacheHandle = eax;
 	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
-	edi_2 = eax;
-	eax = MEM32(edi_2 + 0x104u);
-	esi_2 = 0u;
+	edi = eax;
+	eax = MEM32(edi + 0x104u);
+	esi = 0u;
 	if ((int32_t)eax > 0)
 	{
 		do
 		{
-			eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = 0x10016u;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax;
-			x86_call(vcSceneObjectSetFlags_entry, 0x000F7A24u, 0);
-			eax = MEM32(edi_2 + 0x104u);
-			g_esp = g_esp + 8u;
-			esi_2++;
-		} while ((int32_t)esi_2 < (int32_t)eax);
+			flags = 0x10016u;
+			handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+			ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F7A24u, 2, handle, flags);
+			eax = MEM32(edi + 0x104u);
+			esi++;
+		} while ((int32_t)esi < (int32_t)eax);
 	}
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
 	return eax;
 }
 
@@ -2179,95 +1992,70 @@ uint32_t CharacterDamageChunksMedGGetEffectPieces(void)
 }
 
 /* The CharacterDamageChunksMedGEffect type's first use (GameObjectTypeUse): gets what its objects share. */
-uint32_t CharacterDamageChunksMedGEffect_Startup(uint32_t esi, uint32_t edi)
+uint32_t CharacterDamageChunksMedGEffect_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi_2 = 0, esi_2 = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, flags = 0, handle = 0, ignored = 0, name = 0, type = 0;
 
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = CharacterDamageChunksMedGEffectAssetText_VA;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = 8u;
+	name = CharacterDamageChunksMedGEffectAssetText_VA;
+	type = 8u;
 	CharacterDamageChunksMedGEffectPieces = 0x10u;
-	eax = x86_call(vcObjectGet_entry, 0x000F7B78u, 0);
+	eax = x86_call(vcObjectGet_entry, 0x000F7B78u, 2, type, name);
 	ecx = vcObjectCacheHandle;
-	g_esp = g_esp + 8u;
 	CharacterDamageChunksMedGEffectScene = eax;
 	if (eax == ecx)
 	{
-		edi_2 = vcObjectCacheData;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = vcObjectCacheData;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F7BF4u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F7BF4u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 	{
-		edi_2 = 0u;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = 0u;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F7BF4u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F7BF4u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	ecx = CharacterDamageChunksMedGEffectScene;
 	vcObjectCacheHandle = eax;
 	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
-	edi_2 = eax;
-	eax = MEM32(edi_2 + 0x104u);
-	esi_2 = 0u;
+	edi = eax;
+	eax = MEM32(edi + 0x104u);
+	esi = 0u;
 	if ((int32_t)eax > 0)
 	{
 		do
 		{
-			eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = 0x10016u;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax;
-			x86_call(vcSceneObjectSetFlags_entry, 0x000F7BF4u, 0);
-			eax = MEM32(edi_2 + 0x104u);
-			g_esp = g_esp + 8u;
-			esi_2++;
-		} while ((int32_t)esi_2 < (int32_t)eax);
+			flags = 0x10016u;
+			handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+			ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F7BF4u, 2, handle, flags);
+			eax = MEM32(edi + 0x104u);
+			esi++;
+		} while ((int32_t)esi < (int32_t)eax);
 	}
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
 	return eax;
 }
 
@@ -2330,95 +2118,70 @@ uint32_t CharacterDamageChunksSmallGGetEffectPieces(void)
 
 /* The CharacterDamageChunksSmallGEffect type's first use (GameObjectTypeUse): gets what its objects
    share. */
-uint32_t CharacterDamageChunksSmallGEffect_Startup(uint32_t esi, uint32_t edi)
+uint32_t CharacterDamageChunksSmallGEffect_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi_2 = 0, esi_2 = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, flags = 0, handle = 0, ignored = 0, name = 0, type = 0;
 
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = CharacterDamageChunksSmallGEffectAssetText_VA;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = 8u;
+	name = CharacterDamageChunksSmallGEffectAssetText_VA;
+	type = 8u;
 	CharacterDamageChunksSmallGEffectPieces = 0x10u;
-	eax = x86_call(vcObjectGet_entry, 0x000F7D48u, 0);
+	eax = x86_call(vcObjectGet_entry, 0x000F7D48u, 2, type, name);
 	ecx = vcObjectCacheHandle;
-	g_esp = g_esp + 8u;
 	CharacterDamageChunksSmallGEffectScene = eax;
 	if (eax == ecx)
 	{
-		edi_2 = vcObjectCacheData;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = vcObjectCacheData;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F7DC4u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F7DC4u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 	{
-		edi_2 = 0u;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = 0u;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F7DC4u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F7DC4u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	ecx = CharacterDamageChunksSmallGEffectScene;
 	vcObjectCacheHandle = eax;
 	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
-	edi_2 = eax;
-	eax = MEM32(edi_2 + 0x104u);
-	esi_2 = 0u;
+	edi = eax;
+	eax = MEM32(edi + 0x104u);
+	esi = 0u;
 	if ((int32_t)eax > 0)
 	{
 		do
 		{
-			eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = 0x10016u;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax;
-			x86_call(vcSceneObjectSetFlags_entry, 0x000F7DC4u, 0);
-			eax = MEM32(edi_2 + 0x104u);
-			g_esp = g_esp + 8u;
-			esi_2++;
-		} while ((int32_t)esi_2 < (int32_t)eax);
+			flags = 0x10016u;
+			handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+			ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F7DC4u, 2, handle, flags);
+			eax = MEM32(edi + 0x104u);
+			esi++;
+		} while ((int32_t)esi < (int32_t)eax);
 	}
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
 	return eax;
 }
 
@@ -2481,95 +2244,70 @@ uint32_t CharacterDamageChunksLargeBGetEffectPieces(void)
 
 /* The CharacterDamageChunksLargeBEffect type's first use (GameObjectTypeUse): gets what its objects
    share. */
-uint32_t CharacterDamageChunksLargeBEffect_Startup(uint32_t esi, uint32_t edi)
+uint32_t CharacterDamageChunksLargeBEffect_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi_2 = 0, esi_2 = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, flags = 0, handle = 0, ignored = 0, name = 0, type = 0;
 
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = CharacterDamageChunksLargeBEffectAssetText_VA;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = 8u;
+	name = CharacterDamageChunksLargeBEffectAssetText_VA;
+	type = 8u;
 	CharacterDamageChunksLargeBEffectPieces = 0x10u;
-	eax = x86_call(vcObjectGet_entry, 0x000F7F18u, 0);
+	eax = x86_call(vcObjectGet_entry, 0x000F7F18u, 2, type, name);
 	ecx = vcObjectCacheHandle;
-	g_esp = g_esp + 8u;
 	CharacterDamageChunksLargeBEffectScene = eax;
 	if (eax == ecx)
 	{
-		edi_2 = vcObjectCacheData;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = vcObjectCacheData;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F7F94u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F7F94u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 	{
-		edi_2 = 0u;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = 0u;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F7F94u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F7F94u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	ecx = CharacterDamageChunksLargeBEffectScene;
 	vcObjectCacheHandle = eax;
 	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
-	edi_2 = eax;
-	eax = MEM32(edi_2 + 0x104u);
-	esi_2 = 0u;
+	edi = eax;
+	eax = MEM32(edi + 0x104u);
+	esi = 0u;
 	if ((int32_t)eax > 0)
 	{
 		do
 		{
-			eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = 0x10016u;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax;
-			x86_call(vcSceneObjectSetFlags_entry, 0x000F7F94u, 0);
-			eax = MEM32(edi_2 + 0x104u);
-			g_esp = g_esp + 8u;
-			esi_2++;
-		} while ((int32_t)esi_2 < (int32_t)eax);
+			flags = 0x10016u;
+			handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+			ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F7F94u, 2, handle, flags);
+			eax = MEM32(edi + 0x104u);
+			esi++;
+		} while ((int32_t)esi < (int32_t)eax);
 	}
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
 	return eax;
 }
 
@@ -2631,95 +2369,70 @@ uint32_t CharacterDamageChunksMedBGetEffectPieces(void)
 }
 
 /* The CharacterDamageChunksMedBEffect type's first use (GameObjectTypeUse): gets what its objects share. */
-uint32_t CharacterDamageChunksMedBEffect_Startup(uint32_t esi, uint32_t edi)
+uint32_t CharacterDamageChunksMedBEffect_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi_2 = 0, esi_2 = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, flags = 0, handle = 0, ignored = 0, name = 0, type = 0;
 
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = CharacterDamageChunksMedBEffectAssetText_VA;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = 8u;
+	name = CharacterDamageChunksMedBEffectAssetText_VA;
+	type = 8u;
 	CharacterDamageChunksMedBEffectPieces = 0x10u;
-	eax = x86_call(vcObjectGet_entry, 0x000F80E8u, 0);
+	eax = x86_call(vcObjectGet_entry, 0x000F80E8u, 2, type, name);
 	ecx = vcObjectCacheHandle;
-	g_esp = g_esp + 8u;
 	CharacterDamageChunksMedBEffectScene = eax;
 	if (eax == ecx)
 	{
-		edi_2 = vcObjectCacheData;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = vcObjectCacheData;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F8164u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F8164u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 	{
-		edi_2 = 0u;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = 0u;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F8164u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F8164u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	ecx = CharacterDamageChunksMedBEffectScene;
 	vcObjectCacheHandle = eax;
 	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
-	edi_2 = eax;
-	eax = MEM32(edi_2 + 0x104u);
-	esi_2 = 0u;
+	edi = eax;
+	eax = MEM32(edi + 0x104u);
+	esi = 0u;
 	if ((int32_t)eax > 0)
 	{
 		do
 		{
-			eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = 0x10016u;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax;
-			x86_call(vcSceneObjectSetFlags_entry, 0x000F8164u, 0);
-			eax = MEM32(edi_2 + 0x104u);
-			g_esp = g_esp + 8u;
-			esi_2++;
-		} while ((int32_t)esi_2 < (int32_t)eax);
+			flags = 0x10016u;
+			handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+			ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F8164u, 2, handle, flags);
+			eax = MEM32(edi + 0x104u);
+			esi++;
+		} while ((int32_t)esi < (int32_t)eax);
 	}
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
 	return eax;
 }
 
@@ -2782,95 +2495,70 @@ uint32_t CharacterDamageChunksSmallBGetEffectPieces(void)
 
 /* The CharacterDamageChunksSmallBEffect type's first use (GameObjectTypeUse): gets what its objects
    share. */
-uint32_t CharacterDamageChunksSmallBEffect_Startup(uint32_t esi, uint32_t edi)
+uint32_t CharacterDamageChunksSmallBEffect_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi_2 = 0, esi_2 = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, flags = 0, handle = 0, ignored = 0, name = 0, type = 0;
 
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = CharacterDamageChunksSmallBEffectAssetText_VA;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = 8u;
+	name = CharacterDamageChunksSmallBEffectAssetText_VA;
+	type = 8u;
 	CharacterDamageChunksSmallBEffectPieces = 0x10u;
-	eax = x86_call(vcObjectGet_entry, 0x000F82B8u, 0);
+	eax = x86_call(vcObjectGet_entry, 0x000F82B8u, 2, type, name);
 	ecx = vcObjectCacheHandle;
-	g_esp = g_esp + 8u;
 	CharacterDamageChunksSmallBEffectScene = eax;
 	if (eax == ecx)
 	{
-		edi_2 = vcObjectCacheData;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = vcObjectCacheData;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F8334u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F8334u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 	{
-		edi_2 = 0u;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = 0u;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F8334u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F8334u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	ecx = CharacterDamageChunksSmallBEffectScene;
 	vcObjectCacheHandle = eax;
 	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
-	edi_2 = eax;
-	eax = MEM32(edi_2 + 0x104u);
-	esi_2 = 0u;
+	edi = eax;
+	eax = MEM32(edi + 0x104u);
+	esi = 0u;
 	if ((int32_t)eax > 0)
 	{
 		do
 		{
-			eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = 0x10016u;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax;
-			x86_call(vcSceneObjectSetFlags_entry, 0x000F8334u, 0);
-			eax = MEM32(edi_2 + 0x104u);
-			g_esp = g_esp + 8u;
-			esi_2++;
-		} while ((int32_t)esi_2 < (int32_t)eax);
+			flags = 0x10016u;
+			handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+			ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F8334u, 2, handle, flags);
+			eax = MEM32(edi + 0x104u);
+			esi++;
+		} while ((int32_t)esi < (int32_t)eax);
 	}
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
 	return eax;
 }
 
@@ -2933,95 +2621,70 @@ uint32_t CharacterDamageChunksLargeGetEffectPieces(void)
 
 /* The CharacterDamageChunksLargeEffect type's first use (GameObjectTypeUse): gets what its objects
    share. */
-uint32_t CharacterDamageChunksLargeEffect_Startup(uint32_t esi, uint32_t edi)
+uint32_t CharacterDamageChunksLargeEffect_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi_2 = 0, esi_2 = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, flags = 0, handle = 0, ignored = 0, name = 0, type = 0;
 
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = CharacterDamageChunksLargeEffectAssetText_VA;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = 8u;
+	name = CharacterDamageChunksLargeEffectAssetText_VA;
+	type = 8u;
 	CharacterDamageChunksLargeEffectPieces = 0x10u;
-	eax = x86_call(vcObjectGet_entry, 0x000F8488u, 0);
+	eax = x86_call(vcObjectGet_entry, 0x000F8488u, 2, type, name);
 	ecx = vcObjectCacheHandle;
-	g_esp = g_esp + 8u;
 	CharacterDamageChunksLargeEffectScene = eax;
 	if (eax == ecx)
 	{
-		edi_2 = vcObjectCacheData;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = vcObjectCacheData;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F8504u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F8504u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 	{
-		edi_2 = 0u;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = 0u;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F8504u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F8504u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	ecx = CharacterDamageChunksLargeEffectScene;
 	vcObjectCacheHandle = eax;
 	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
-	edi_2 = eax;
-	eax = MEM32(edi_2 + 0x104u);
-	esi_2 = 0u;
+	edi = eax;
+	eax = MEM32(edi + 0x104u);
+	esi = 0u;
 	if ((int32_t)eax > 0)
 	{
 		do
 		{
-			eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = 0x10016u;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax;
-			x86_call(vcSceneObjectSetFlags_entry, 0x000F8504u, 0);
-			eax = MEM32(edi_2 + 0x104u);
-			g_esp = g_esp + 8u;
-			esi_2++;
-		} while ((int32_t)esi_2 < (int32_t)eax);
+			flags = 0x10016u;
+			handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+			ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F8504u, 2, handle, flags);
+			eax = MEM32(edi + 0x104u);
+			esi++;
+		} while ((int32_t)esi < (int32_t)eax);
 	}
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
 	return eax;
 }
 
@@ -3083,95 +2746,70 @@ uint32_t CharacterDamageChunksMedEffectPiecesGet(void)
 }
 
 /* The CharacterDamageChunksMedEffect type's first use (GameObjectTypeUse): gets what its objects share. */
-uint32_t CharacterDamageChunksMedEffect_Startup(uint32_t esi, uint32_t edi)
+uint32_t CharacterDamageChunksMedEffect_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi_2 = 0, esi_2 = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, flags = 0, handle = 0, ignored = 0, name = 0, type = 0;
 
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = CharacterDamageChunksMedEffectAssetText_VA;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = 8u;
+	name = CharacterDamageChunksMedEffectAssetText_VA;
+	type = 8u;
 	CharacterDamageChunksMedEffectPieces = 0x10u;
-	eax = x86_call(vcObjectGet_entry, 0x000F8658u, 0);
+	eax = x86_call(vcObjectGet_entry, 0x000F8658u, 2, type, name);
 	ecx = vcObjectCacheHandle;
-	g_esp = g_esp + 8u;
 	CharacterDamageChunksMedEffectScene = eax;
 	if (eax == ecx)
 	{
-		edi_2 = vcObjectCacheData;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = vcObjectCacheData;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F86D4u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F86D4u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 	{
-		edi_2 = 0u;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = 0u;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F86D4u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F86D4u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	ecx = CharacterDamageChunksMedEffectScene;
 	vcObjectCacheHandle = eax;
 	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
-	edi_2 = eax;
-	eax = MEM32(edi_2 + 0x104u);
-	esi_2 = 0u;
+	edi = eax;
+	eax = MEM32(edi + 0x104u);
+	esi = 0u;
 	if ((int32_t)eax > 0)
 	{
 		do
 		{
-			eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = 0x10016u;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax;
-			x86_call(vcSceneObjectSetFlags_entry, 0x000F86D4u, 0);
-			eax = MEM32(edi_2 + 0x104u);
-			g_esp = g_esp + 8u;
-			esi_2++;
-		} while ((int32_t)esi_2 < (int32_t)eax);
+			flags = 0x10016u;
+			handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+			ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F86D4u, 2, handle, flags);
+			eax = MEM32(edi + 0x104u);
+			esi++;
+		} while ((int32_t)esi < (int32_t)eax);
 	}
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
 	return eax;
 }
 
@@ -3234,95 +2872,70 @@ uint32_t CharacterDamageChunksSmallEffectPiecesGet(void)
 
 /* The CharacterDamageChunksSmallEffect type's first use (GameObjectTypeUse): gets what its objects
    share. */
-uint32_t CharacterDamageChunksSmallEffect_Startup(uint32_t esi, uint32_t edi)
+uint32_t CharacterDamageChunksSmallEffect_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi_2 = 0, esi_2 = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, flags = 0, handle = 0, ignored = 0, name = 0, type = 0;
 
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = CharacterDamageChunksSmallEffectAssetText_VA;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = 8u;
+	name = CharacterDamageChunksSmallEffectAssetText_VA;
+	type = 8u;
 	CharacterDamageChunksSmallEffectPieces = 0x10u;
-	eax = x86_call(vcObjectGet_entry, 0x000F8828u, 0);
+	eax = x86_call(vcObjectGet_entry, 0x000F8828u, 2, type, name);
 	ecx = vcObjectCacheHandle;
-	g_esp = g_esp + 8u;
 	CharacterDamageChunksSmallEffectScene = eax;
 	if (eax == ecx)
 	{
-		edi_2 = vcObjectCacheData;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = vcObjectCacheData;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F88A4u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F88A4u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 	{
-		edi_2 = 0u;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = 0u;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F88A4u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F88A4u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	ecx = CharacterDamageChunksSmallEffectScene;
 	vcObjectCacheHandle = eax;
 	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
-	edi_2 = eax;
-	eax = MEM32(edi_2 + 0x104u);
-	esi_2 = 0u;
+	edi = eax;
+	eax = MEM32(edi + 0x104u);
+	esi = 0u;
 	if ((int32_t)eax > 0)
 	{
 		do
 		{
-			eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = 0x10016u;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax;
-			x86_call(vcSceneObjectSetFlags_entry, 0x000F88A4u, 0);
-			eax = MEM32(edi_2 + 0x104u);
-			g_esp = g_esp + 8u;
-			esi_2++;
-		} while ((int32_t)esi_2 < (int32_t)eax);
+			flags = 0x10016u;
+			handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+			ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F88A4u, 2, handle, flags);
+			eax = MEM32(edi + 0x104u);
+			esi++;
+		} while ((int32_t)esi < (int32_t)eax);
 	}
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
 	return eax;
 }
 
@@ -3383,95 +2996,70 @@ uint32_t Chunk1LargeEffectPiecesGet(void)
 }
 
 /* The Chunk1LargeEffect type's first use (GameObjectTypeUse): gets what its objects share. */
-uint32_t Chunk1LargeEffect_Startup(uint32_t esi, uint32_t edi)
+uint32_t Chunk1LargeEffect_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi_2 = 0, esi_2 = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, flags = 0, handle = 0, ignored = 0, name = 0, type = 0;
 
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = Chunk1LargeEffectAssetText_VA;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = 8u;
+	name = Chunk1LargeEffectAssetText_VA;
+	type = 8u;
 	Chunk1LargeEffectPieces = 6u;
-	eax = x86_call(vcObjectGet_entry, 0x000F89F8u, 0);
+	eax = x86_call(vcObjectGet_entry, 0x000F89F8u, 2, type, name);
 	ecx = vcObjectCacheHandle;
-	g_esp = g_esp + 8u;
 	Chunk1LargeEffectScene = eax;
 	if (eax == ecx)
 	{
-		edi_2 = vcObjectCacheData;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = vcObjectCacheData;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F8A74u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F8A74u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 	{
-		edi_2 = 0u;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = 0u;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F8A74u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F8A74u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	ecx = Chunk1LargeEffectScene;
 	vcObjectCacheHandle = eax;
 	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
-	edi_2 = eax;
-	eax = MEM32(edi_2 + 0x104u);
-	esi_2 = 0u;
+	edi = eax;
+	eax = MEM32(edi + 0x104u);
+	esi = 0u;
 	if ((int32_t)eax > 0)
 	{
 		do
 		{
-			eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = 0x10016u;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax;
-			x86_call(vcSceneObjectSetFlags_entry, 0x000F8A74u, 0);
-			eax = MEM32(edi_2 + 0x104u);
-			g_esp = g_esp + 8u;
-			esi_2++;
-		} while ((int32_t)esi_2 < (int32_t)eax);
+			flags = 0x10016u;
+			handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+			ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F8A74u, 2, handle, flags);
+			eax = MEM32(edi + 0x104u);
+			esi++;
+		} while ((int32_t)esi < (int32_t)eax);
 	}
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
 	return eax;
 }
 
@@ -3532,95 +3120,70 @@ uint32_t Chunk1MediumEffectPiecesGet(void)
 }
 
 /* The Chunk1MediumEffect type's first use (GameObjectTypeUse): gets what its objects share. */
-uint32_t Chunk1MediumEffect_Startup(uint32_t esi, uint32_t edi)
+uint32_t Chunk1MediumEffect_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi_2 = 0, esi_2 = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, flags = 0, handle = 0, ignored = 0, name = 0, type = 0;
 
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = Chunk1MediumEffectAssetText_VA;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = 8u;
+	name = Chunk1MediumEffectAssetText_VA;
+	type = 8u;
 	Chunk1MediumEffectPieces = 6u;
-	eax = x86_call(vcObjectGet_entry, 0x000F8BC8u, 0);
+	eax = x86_call(vcObjectGet_entry, 0x000F8BC8u, 2, type, name);
 	ecx = vcObjectCacheHandle;
-	g_esp = g_esp + 8u;
 	Chunk1MediumEffectScene = eax;
 	if (eax == ecx)
 	{
-		edi_2 = vcObjectCacheData;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = vcObjectCacheData;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F8C44u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F8C44u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 	{
-		edi_2 = 0u;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = 0u;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F8C44u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F8C44u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	ecx = Chunk1MediumEffectScene;
 	vcObjectCacheHandle = eax;
 	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
-	edi_2 = eax;
-	eax = MEM32(edi_2 + 0x104u);
-	esi_2 = 0u;
+	edi = eax;
+	eax = MEM32(edi + 0x104u);
+	esi = 0u;
 	if ((int32_t)eax > 0)
 	{
 		do
 		{
-			eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = 0x10016u;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax;
-			x86_call(vcSceneObjectSetFlags_entry, 0x000F8C44u, 0);
-			eax = MEM32(edi_2 + 0x104u);
-			g_esp = g_esp + 8u;
-			esi_2++;
-		} while ((int32_t)esi_2 < (int32_t)eax);
+			flags = 0x10016u;
+			handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+			ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F8C44u, 2, handle, flags);
+			eax = MEM32(edi + 0x104u);
+			esi++;
+		} while ((int32_t)esi < (int32_t)eax);
 	}
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
 	return eax;
 }
 
@@ -3681,95 +3244,70 @@ uint32_t Chunk1SmallEffectPiecesGet(void)
 }
 
 /* The Chunk1SmallEffect type's first use (GameObjectTypeUse): gets what its objects share. */
-uint32_t Chunk1SmallEffect_Startup(uint32_t esi, uint32_t edi)
+uint32_t Chunk1SmallEffect_Startup(void)
 {
-	uint32_t eax = 0, ecx = 0, edi_2 = 0, esi_2 = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, flags = 0, handle = 0, ignored = 0, name = 0, type = 0;
 
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = Chunk1SmallEffectAssetText_VA;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = 8u;
+	name = Chunk1SmallEffectAssetText_VA;
+	type = 8u;
 	Chunk1SmallEffectPieces = 6u;
-	eax = x86_call(vcObjectGet_entry, 0x000F8D98u, 0);
+	eax = x86_call(vcObjectGet_entry, 0x000F8D98u, 2, type, name);
 	ecx = vcObjectCacheHandle;
-	g_esp = g_esp + 8u;
 	Chunk1SmallEffectScene = eax;
 	if (eax == ecx)
 	{
-		edi_2 = vcObjectCacheData;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = vcObjectCacheData;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F8E14u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F8E14u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 	{
-		edi_2 = 0u;
-		eax = MEM32(edi_2 + 0x104u);
-		esi_2 = 0u;
+		edi = 0u;
+		eax = MEM32(edi + 0x104u);
+		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0x10016u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(vcSceneObjectSetFlags_entry, 0x000F8E14u, 0);
-				eax = MEM32(edi_2 + 0x104u);
-				g_esp = g_esp + 8u;
-				esi_2++;
-			} while ((int32_t)esi_2 < (int32_t)eax);
+				flags = 0x10016u;
+				handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+				ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F8E14u, 2, handle, flags);
+				eax = MEM32(edi + 0x104u);
+				esi++;
+			} while ((int32_t)esi < (int32_t)eax);
 		}
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
 		return eax;
 	}
 	ecx = Chunk1SmallEffectScene;
 	vcObjectCacheHandle = eax;
 	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
-	edi_2 = eax;
-	eax = MEM32(edi_2 + 0x104u);
-	esi_2 = 0u;
+	edi = eax;
+	eax = MEM32(edi + 0x104u);
+	esi = 0u;
 	if ((int32_t)eax > 0)
 	{
 		do
 		{
-			eax = MEM32(MEM32(edi_2 + 0x108u) + esi_2 * 8u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = 0x10016u;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax;
-			x86_call(vcSceneObjectSetFlags_entry, 0x000F8E14u, 0);
-			eax = MEM32(edi_2 + 0x104u);
-			g_esp = g_esp + 8u;
-			esi_2++;
-		} while ((int32_t)esi_2 < (int32_t)eax);
+			flags = 0x10016u;
+			handle = MEM32(MEM32(edi + 0x108u) + esi * 8u);
+			ignored = x86_call(vcSceneObjectSetFlags_entry, 0x000F8E14u, 2, handle, flags);
+			eax = MEM32(edi + 0x104u);
+			esi++;
+		} while ((int32_t)esi < (int32_t)eax);
 	}
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
 	return eax;
 }
 
@@ -9929,42 +9467,43 @@ void Explosion01BlastEffect_Register(uint32_t family)
    sound there (ObjectSetPosition). */
 uint32_t SceneObjectSyncCachedTransform(uint32_t object)
 {
-	uint32_t eax = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, object_handle = 0, position = 0, position_2 = 0, rotation = 0;
+	uint32_t eax = 0, ecx = 0, esi = 0, frame = 0, handle = 0, ignored = 0, object_handle = 0, position = 0, position_2 = 0, rotation = 0;
 	double f0 = 0, t1 = 0;
 
-	esi = object;
 	g_esp = g_esp - 0x30u;
-	position = g_esp;
-	rotation = g_esp + 0xCu;
+	frame = g_esp;
+	esi = object;
+	position = frame;
+	rotation = frame + 0xCu;
 	handle = MEM32(esi + 0x60u);
 	x86_call(vcSceneObjectGetTransform_entry, 0x0010A55Bu, 3, handle, rotation, position);
 	eax = g_eax;
 	ignored = g_ecx;
-	if (FLOAT_AT(esi + 0x64u) == FLOAT_AT(g_esp) && FLOAT_AT(esi + 0x68u) == FLOAT_AT(g_esp + 4u))
+	if (FLOAT_AT(esi + 0x64u) == FLOAT_AT(frame) && FLOAT_AT(esi + 0x68u) == FLOAT_AT(frame + 4u))
 	{
 		f0 = FLOAT_AT(esi + 0x6Cu);
-		t1 = FLOAT_AT(g_esp + 8u);
+		t1 = FLOAT_AT(frame + 8u);
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);
 		if (f0 != t1)
 		{
-			position_2 = g_esp;
+			position_2 = frame;
 			object_handle = MEM32(esi + 0x5Cu);
 			ObjectSetPosition(object_handle, position_2);
-			eax = MEM32(g_esp + 4u);
-			ecx = MEM32(g_esp + 8u);
-			MEM32(esi + 0x64u) = MEM32(g_esp);
+			eax = MEM32(frame + 4u);
+			ecx = MEM32(frame + 8u);
+			MEM32(esi + 0x64u) = MEM32(frame);
 			MEM32(esi + 0x68u) = eax;
 			MEM32(esi + 0x6Cu) = ecx;
 		}
 		g_esp = g_esp + 0x30u;
 		return eax;
 	}
-	position_2 = g_esp;
+	position_2 = frame;
 	object_handle = MEM32(esi + 0x5Cu);
 	ObjectSetPosition(object_handle, position_2);
-	eax = MEM32(g_esp + 4u);
-	ecx = MEM32(g_esp + 8u);
-	MEM32(esi + 0x64u) = MEM32(g_esp);
+	eax = MEM32(frame + 4u);
+	ecx = MEM32(frame + 8u);
+	MEM32(esi + 0x64u) = MEM32(frame);
 	MEM32(esi + 0x68u) = eax;
 	MEM32(esi + 0x6Cu) = ecx;
 	g_esp = g_esp + 0x30u;
@@ -9976,10 +9515,11 @@ uint32_t SceneObjectSyncCachedTransform(uint32_t object)
    (SceneObjectSyncCachedTransform); with 0 it plays once and the effect destroys itself. */
 void SceneObjectAttachToSceneObject(uint32_t esi, uint32_t edi, uint32_t entry, uint32_t entry_handle)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, matrix = 0, matrix_2 = 0, parent = 0, position = 0, position_2 = 0, position_3 = 0, rotation = 0, slot = 0, slot_2 = 0, sound_handle = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, matrix = 0, matrix_2 = 0, parent = 0, position = 0, position_2 = 0, position_3 = 0, rotation = 0, slot = 0, slot_2 = 0, sound_handle = 0;
 	uint32_t saved_entry_handle = 0, saved_entry = 0;
 
 	g_esp = g_esp - 0x30u;
+	frame = g_esp;
 	saved_entry = entry;
 	saved_entry_handle = entry_handle;
 	if (FLOAT_AT(edi + 0x30u) == 0.0f)
@@ -9999,12 +9539,12 @@ void SceneObjectAttachToSceneObject(uint32_t esi, uint32_t edi, uint32_t entry, 
 	{
 		ecx = MEM32(edi + 4u);
 		edx = MEM32(edi + 8u);
-		MEM32(g_esp) = MEM32(edi);
-		MEM32(g_esp + 4u) = ecx;
-		MEM32(g_esp + 8u) = edx;
+		MEM32(frame) = MEM32(edi);
+		MEM32(frame + 4u) = ecx;
+		MEM32(frame + 8u) = edx;
 		if (ebp == 0u)
 		{
-			position_2 = g_esp;
+			position_2 = frame;
 			sound_handle = ebx;
 			vcSoundPlayAtPoint(sound_handle, position_2);
 			handle = saved_entry_handle;
@@ -10012,7 +9552,7 @@ void SceneObjectAttachToSceneObject(uint32_t esi, uint32_t edi, uint32_t entry, 
 			g_esp = g_esp + 0x30u;
 			return;
 		}
-		position_2 = g_esp;
+		position_2 = frame;
 		sound_handle = ebx;
 		vcSoundPlayAtPointHeld(sound_handle, position_2);
 		SceneAttachmentEffect_quadtree_object(esi) = ebx;
@@ -10022,14 +9562,14 @@ void SceneObjectAttachToSceneObject(uint32_t esi, uint32_t edi, uint32_t entry, 
 	ecx = MEM32(edi + 0x50u);
 	if (ecx == 0xFFFFFFFFu)
 	{
-		position = g_esp;
-		rotation = g_esp + 0xCu;
+		position = frame;
+		rotation = frame + 0xCu;
 		handle = eax;
 		x86_call(vcSceneObjectGetTransform_entry, 0x0010A66Au, 3, handle, rotation, position);
 		ignored = g_eax;
 		ignored_2 = g_ecx;
-		position = g_esp;
-		matrix_2 = g_esp + 0xCu;
+		position = frame;
+		matrix_2 = frame + 0xCu;
 		handle = SceneAttachmentEffect_attachment(esi);
 		SceneObjectSetTransform(handle, matrix_2, position);
 		slot = 0u;
@@ -10039,13 +9579,13 @@ void SceneObjectAttachToSceneObject(uint32_t esi, uint32_t edi, uint32_t entry, 
 	}
 	else
 	{
-		position_3 = g_esp;
-		matrix = g_esp + 0xCu;
+		position_3 = frame;
+		matrix = frame + 0xCu;
 		slot_2 = ecx;
 		handle = eax;
 		SceneObjectGetAttachedTransform(handle, slot_2, matrix, position_3, &ignored, &ignored_2);
-		position = g_esp;
-		matrix_2 = g_esp + 0xCu;
+		position = frame;
+		matrix_2 = frame + 0xCu;
 		handle = SceneAttachmentEffect_attachment(esi);
 		SceneObjectSetTransform(handle, matrix_2, position);
 		slot_2 = MEM32(edi + 0x50u);
@@ -10056,14 +9596,14 @@ void SceneObjectAttachToSceneObject(uint32_t esi, uint32_t edi, uint32_t entry, 
 		handle = SceneAttachmentEffect_attachment(esi);
 		x86_call(vcSceneObjectAttach_entry, 0x0010A655u, 3, handle, parent, slot);
 	}
-	eax = MEM32(g_esp + 4u);
-	ecx = MEM32(g_esp + 8u);
-	SceneAttachmentEffect_last_position_BITS(esi)[0] = MEM32(g_esp);
+	eax = MEM32(frame + 4u);
+	ecx = MEM32(frame + 8u);
+	SceneAttachmentEffect_last_position_BITS(esi)[0] = MEM32(frame);
 	SceneAttachmentEffect_last_position_BITS(esi)[1] = eax;
 	SceneAttachmentEffect_last_position_BITS(esi)[2] = ecx;
 	if (ebp == 0u)
 	{
-		position_2 = g_esp;
+		position_2 = frame;
 		sound_handle = ebx;
 		vcSoundPlayAtPoint(sound_handle, position_2);
 		handle = saved_entry_handle;
@@ -10074,7 +9614,7 @@ void SceneObjectAttachToSceneObject(uint32_t esi, uint32_t edi, uint32_t entry, 
 	MEM32(saved_entry + 8u) = 0x10A540u;
 	if (ebp == 0u)
 	{
-		position_2 = g_esp;
+		position_2 = frame;
 		sound_handle = ebx;
 		vcSoundPlayAtPoint(sound_handle, position_2);
 		handle = saved_entry_handle;
@@ -10082,7 +9622,7 @@ void SceneObjectAttachToSceneObject(uint32_t esi, uint32_t edi, uint32_t entry, 
 		g_esp = g_esp + 0x30u;
 		return;
 	}
-	position_2 = g_esp;
+	position_2 = frame;
 	sound_handle = ebx;
 	vcSoundPlayAtPointHeld(sound_handle, position_2);
 	SceneAttachmentEffect_quadtree_object(esi) = ebx;
@@ -10093,12 +9633,13 @@ void SceneObjectAttachToSceneObject(uint32_t esi, uint32_t edi, uint32_t entry, 
    the effect as its user) that stands for it in the scene. */
 void SceneAttachmentCreate(uint32_t esi, uint32_t edi)
 {
-	uint32_t bounds = 0, clear = 0, eax = 0, groups = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0, type = 0, user = 0;
+	uint32_t bounds = 0, clear = 0, eax = 0, frame = 0, groups = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0, type = 0, user = 0;
 	uint32_t t1 = 0, t2 = 0;
 
+	g_esp = g_esp - 0x18u;
+	frame = g_esp;
 	t1 = ((int32_t)edi >> 11) & 0x7Fu;
 	eax = t1 - 0x55u;
-	g_esp = g_esp - 0x18u;
 	if (t1 == 0x55u)
 	{
 		eax = SceneAttachmentGetTemplate();
@@ -10123,15 +9664,15 @@ void SceneAttachmentCreate(uint32_t esi, uint32_t edi)
 	x86_call(vcObjectCreate_entry, 0x0010A743u, 1, type);
 	eax = g_eax;
 	ignored = g_edx;
-	bounds = g_esp;
+	bounds = frame;
 	handle = eax;
 	SceneAttachmentEffect_attachment(esi) = eax;
-	MEM32(g_esp) = 0xBF800000u;
-	MEM32(g_esp + 4u) = 0xBF800000u;
-	MEM32(g_esp + 8u) = 0xBF800000u;
-	MEM32(g_esp + 0xCu) = 0x3F800000u;
-	MEM32(g_esp + 0x10u) = 0x3F800000u;
-	MEM32(g_esp + 0x14u) = 0x3F800000u;
+	MEM32(frame) = 0xBF800000u;
+	MEM32(frame + 4u) = 0xBF800000u;
+	MEM32(frame + 8u) = 0xBF800000u;
+	MEM32(frame + 0xCu) = 0x3F800000u;
+	MEM32(frame + 0x10u) = 0x3F800000u;
+	MEM32(frame + 0x14u) = 0x3F800000u;
 	vcVolumeObjectSetHitBounds(handle, bounds);
 	clear = 0u;
 	set = 0x1F016u;
@@ -10235,9 +9776,7 @@ uint32_t SceneAttachmentEffectStateMachine(uint32_t entry, uint32_t object, uint
 uint32_t ThrustEffectSetBoost(uint32_t effect_handle, uint32_t boost)
 {
 	uint32_t blend = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, frame_a = 0, frame_b = 0, handle = 0, ignored = 0, ignored_2 = 0, mode = 0;
-	uint32_t saved_boost = 0;
 
-	saved_boost = boost;
 	eax = effect_handle;
 	if (eax != GameObjectLastHandle)
 	{
@@ -10253,7 +9792,7 @@ uint32_t ThrustEffectSetBoost(uint32_t effect_handle, uint32_t boost)
 		edi = 0u;
 		if ((int32_t)eax > 0)
 		{
-			ebp = saved_boost;
+			ebp = boost;
 			esi = ebx + 0x58u;
 			do
 			{
@@ -10577,17 +10116,19 @@ void ChunksEffectReleasePieces(uint32_t effect)
    is left. */
 uint32_t ChunksEffectUpdate(uint32_t entry, uint32_t effect, uint32_t time)
 {
-	uint32_t a = 0, b = 0, clear = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, out = 0, pitch = 0, position = 0, roll = 0, set = 0;
-	uint32_t stack = 0, stack_8C = 0, saved_time = 0, saved_entry = 0;
+	uint32_t a = 0, b = 0, clear = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, out = 0, pitch = 0, position = 0, roll = 0, set = 0;
+	uint32_t saved_ebx = 0, saved_time = 0, saved_entry = 0;
+	float stack_8C = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
 
 	g_esp = g_esp - 0x84u;
+	frame = g_esp;
 	saved_entry = entry;
 	saved_time = time;
 	edi = effect;
 	ecx = MEM32(edi + 0xD58u);
 	eax = 0u;
-	MEM32(g_esp + 0x24u) = 0u;
+	MEM32(frame + 0x24u) = 0u;
 	if ((int32_t)ecx <= 0)
 	{
 		eax = MEM32(edi + 0xD58u);
@@ -10596,10 +10137,10 @@ uint32_t ChunksEffectUpdate(uint32_t entry, uint32_t effect, uint32_t time)
 		g_esp = g_esp + 0x84u;
 		return eax;
 	}
-	MEM32(g_esp + 0x30u) = g_esp;
-	MEM32(g_esp + 0x2Cu) = g_esp;
-	MEM32(g_esp + 0x28u) = g_esp;
-	MEM32(g_esp + 0x38u) = g_esp + 0x18u;
+	MEM32(frame + 0x30u) = frame;
+	MEM32(frame + 0x2Cu) = frame;
+	MEM32(frame + 0x28u) = frame;
+	MEM32(frame + 0x38u) = frame + 0x18u;
 	do
 	{
 		ecx = eax;
@@ -10626,46 +10167,44 @@ uint32_t ChunksEffectUpdate(uint32_t entry, uint32_t effect, uint32_t time)
 		}
 		eax = ebp * 0x68u;
 		esi = eax + edi + 0x58u;
-		MEM32(g_esp) = MEM32(eax + edi + 0x70u);
-		MEM32(g_esp + 4u) = MEM32(esi + 0x24u);
-		MEM32(g_esp + 8u) = MEM32(esi + 0x30u);
-		MEM32(g_esp + 0x34u) = MEM32(esi + 0x5Cu);
-		ebx = MEM32(g_esp + 0x30u);
-		eax = MEM32(g_esp + 0x2Cu);
-		f1 = x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(g_esp + 0x34u));
-		t1 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(g_esp + 0x34u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * FLOAT_AT(g_esp + 0x34u));
+		MEM32(frame) = MEM32(eax + edi + 0x70u);
+		MEM32(frame + 4u) = MEM32(esi + 0x24u);
+		MEM32(frame + 8u) = MEM32(esi + 0x30u);
+		MEM32(frame + 0x34u) = MEM32(esi + 0x5Cu);
+		ebx = MEM32(frame + 0x30u);
+		eax = MEM32(frame + 0x2Cu);
+		f1 = x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(frame + 0x34u));
+		t1 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(frame + 0x34u));
+		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * FLOAT_AT(frame + 0x34u));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
 		edx = saved_time - MEM32(esi + 0x60u);
-		stack = edx;
-		f0 = (double)(int32_t)stack;
+		f0 = (double)(int32_t)edx;
 		if ((int32_t)edx < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
-		MEM32(g_esp + 0x14u) = esi + 4u;
-		stack_8C = float_to_bits((float)x87_round(f0 * 0.001f));
-		ebx = MEM32(g_esp + 0x28u);
-		ecx = MEM32(g_esp + 0x14u);
-		eax = MEM32(g_esp + 0x38u);
-		t2 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_8C));
-		t3 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_8C)) + FLOAT_AT(ecx));
-		t4 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_8C)) + FLOAT_AT(ecx + 4u));
+		MEM32(frame + 0x14u) = esi + 4u;
+		stack_8C = (float)x87_round(f0 * 0.001f);
+		ebx = MEM32(frame + 0x28u);
+		ecx = MEM32(frame + 0x14u);
+		eax = MEM32(frame + 0x38u);
+		t2 = x87_round(FLOAT_AT(ebx + 8u) * stack_8C);
+		t3 = x87_round(x87_round(FLOAT_AT(ebx) * stack_8C) + FLOAT_AT(ecx));
+		t4 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * stack_8C) + FLOAT_AT(ecx + 4u));
 		MEMF(eax + 8u) = (float)x87_round(t2 + FLOAT_AT(ecx + 8u));
 		MEMF(eax) = (float)t3;
 		MEMF(eax + 4u) = (float)t4;
 		f0_2 = LevelGravityGet();
 		if (f0_2 != 0.0f)
 		{
-			stack = esi + 0x50u;
-			MEMF(g_esp + 0x14u) = (float)x87_round(x87_float(stack_8C) * x87_float(stack_8C));
-			MEM32(g_esp + 0x10u) = g_esp + 0x18u;
-			MEM32(g_esp + 0xCu) = g_esp + 0x18u;
-			ebx = stack;
-			ecx = MEM32(g_esp + 0x10u);
-			eax = MEM32(g_esp + 0xCu);
-			t5 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(g_esp + 0x14u));
-			t6 = x87_round(x87_round(FLOAT_AT(ebx) * FLOAT_AT(g_esp + 0x14u)) + FLOAT_AT(ecx));
-			t7 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(g_esp + 0x14u)) + FLOAT_AT(ecx + 4u));
+			MEMF(frame + 0x14u) = (float)x87_round((double)stack_8C * stack_8C);
+			MEM32(frame + 0x10u) = frame + 0x18u;
+			MEM32(frame + 0xCu) = frame + 0x18u;
+			ebx = esi + 0x50u;
+			ecx = MEM32(frame + 0x10u);
+			eax = MEM32(frame + 0xCu);
+			t5 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(frame + 0x14u));
+			t6 = x87_round(x87_round(FLOAT_AT(ebx) * FLOAT_AT(frame + 0x14u)) + FLOAT_AT(ecx));
+			t7 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(frame + 0x14u)) + FLOAT_AT(ecx + 4u));
 			MEMF(eax + 8u) = (float)x87_round(t5 + FLOAT_AT(ecx + 8u));
 			MEMF(eax) = (float)t6;
 			MEMF(eax + 4u) = (float)t7;
@@ -10676,25 +10215,25 @@ uint32_t ChunksEffectUpdate(uint32_t entry, uint32_t effect, uint32_t time)
 			ebx = esi + 0x38u;
 			pitch = MEM32(esi + 0x3Cu);
 			heading = MEM32(esi + 0x38u);
-			out = g_esp + 0x3Cu;
+			out = frame + 0x3Cu;
 			MatrixSetEulerAngles(out, heading, pitch, roll);
 			b = esi + 0x10u;
-			a = g_esp + 0x3Cu;
-			out = g_esp + 0x60u;
+			a = frame + 0x3Cu;
+			out = frame + 0x60u;
 			Matrix3x3Multiply(out, a, b);
-			position = g_esp + 0x18u;
-			matrix = g_esp + 0x60u;
+			position = frame + 0x18u;
+			matrix = frame + 0x60u;
 			handle = MEM32(esi);
 			SceneObjectSetTransform(handle, matrix, position);
-			MEM32(g_esp + 0xCu) = esi + 0x44u;
-			MEM32(g_esp + 0x10u) = ebx;
-			stack = ebx;
-			ebx = MEM32(g_esp + 0xCu);
-			ecx = MEM32(g_esp + 0x10u);
-			eax = stack;
-			t8 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_8C));
-			t9 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_8C)) + FLOAT_AT(ecx));
-			t10 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_8C)) + FLOAT_AT(ecx + 4u));
+			MEM32(frame + 0xCu) = esi + 0x44u;
+			MEM32(frame + 0x10u) = ebx;
+			saved_ebx = ebx;
+			ebx = MEM32(frame + 0xCu);
+			ecx = MEM32(frame + 0x10u);
+			eax = saved_ebx;
+			t8 = x87_round(FLOAT_AT(ebx + 8u) * stack_8C);
+			t9 = x87_round(x87_round(FLOAT_AT(ebx) * stack_8C) + FLOAT_AT(ecx));
+			t10 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * stack_8C) + FLOAT_AT(ecx + 4u));
 			MEMF(eax + 8u) = (float)x87_round(t8 + FLOAT_AT(ecx + 8u));
 			MEMF(eax) = (float)t9;
 			MEMF(eax + 4u) = (float)t10;
@@ -10719,8 +10258,8 @@ uint32_t ChunksEffectUpdate(uint32_t entry, uint32_t effect, uint32_t time)
 		}
 		edx = MEM32(edi + 0xD58u);
 		eax = ebp + 1u;
-		ecx = MEM32(g_esp + 0x24u) + 1u;
-		MEM32(g_esp + 0x24u) = ecx;
+		ecx = MEM32(frame + 0x24u) + 1u;
+		MEM32(frame + 0x24u) = ecx;
 	} while ((int32_t)ecx < (int32_t)edx);
 	eax = MEM32(edi + 0xD58u);
 	if (eax == 0u)
@@ -10869,54 +10408,41 @@ void ChunksEffectChildrenInit(uint32_t eax, uint32_t ecx)
 /* A chunks effect's throw: until ChunksSpec's throw_time is over, throws throw_count of its free pieces
    from the parent's node (or a random point of its box), each at a random speed and spin within
    throw_angle of the effect's direction, and waits throw_gap; after that it asks for state 1. */
-void ChunksEffectPiecesSpawn(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t effect, uint32_t entry, uint32_t arg1, uint32_t arg2, uint32_t time)
+void ChunksEffectPiecesSpawn(uint32_t effect, uint32_t entry, uint32_t time)
 {
-	uint32_t center = 0, direction = 0, direction_2 = 0, duration_ms = 0, eax = 0, ebx_2 = 0, ecx = 0, edx = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, matrix_2 = 0, matrix_3 = 0, position = 0, position_2 = 0, slot = 0, spread = 0, spread_2 = 0, vector = 0;
+	uint32_t box = 0, center = 0, centre = 0, clear = 0, direction = 0, direction_2 = 0, duration_ms = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, matrix_3 = 0, position = 0, position_2 = 0, set = 0, slot = 0, spread = 0, spread_2 = 0, vector = 0;
+	uint32_t stack_A4 = 0, saved_time = 0, saved_entry = 0;
 	uint32_t t1 = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t2 = 0, t3 = 0;
 
-	g_esp = g_esp - 0x14u;
-	MEM32(g_esp + 4u) = entry;
-	MEM32(g_esp + 8u) = arg1;
-	MEM32(g_esp + 0xCu) = arg2;
-	MEM32(g_esp + 0x10u) = time;
+	g_esp = g_esp - 0x9Cu;
+	frame = g_esp;
+	saved_entry = entry;
+	saved_time = time;
 	eax = ChunksEffect_spec(effect);
-	ecx = MEM32(g_esp + 0x10u);
-	edx = ChunksSpec_throw_time(eax);
-	g_esp = g_esp - 0xA4u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebx;
-	ebx_2 = Effect_time(effect);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	if (ecx - ebx_2 <= MEM32(edx))
+	if (time - Effect_time(effect) <= MEM32(ChunksSpec_throw_time(eax)))
 	{
 		ecx = ChunksSpec_spin(eax);
-		MEM32(g_esp + 0x50u) = MEM32(ecx);
+		MEM32(frame + 0x40u) = MEM32(ecx);
 		edx = MEM32(ecx + 4u);
-		MEM32(g_esp + 0x58u) = MEM32(ecx + 8u);
+		MEM32(frame + 0x48u) = MEM32(ecx + 8u);
 		ecx = ChunksSpec_spin_random(eax);
-		MEM32(g_esp + 0x54u) = edx;
-		MEM32(g_esp + 0x44u) = MEM32(ecx);
+		MEM32(frame + 0x44u) = edx;
+		MEM32(frame + 0x34u) = MEM32(ecx);
 		edx = MEM32(ecx + 4u);
 		ecx = MEM32(ecx + 8u);
-		MEM32(g_esp + 0x48u) = edx;
+		MEM32(frame + 0x38u) = edx;
 		t1 = MEM32(ChunksSpec_throw_count(eax));
-		MEM32(g_esp + 0x4Cu) = ecx;
-		MEM32(g_esp + 0x28u) = 0u;
+		MEM32(frame + 0x3Cu) = ecx;
+		MEM32(frame + 0x18u) = 0u;
 		if (t1 <= 0u)
 		{
 			if (ChunksEffect_pieces_thrown(effect) > 0)
-				MEM32(MEM32(g_esp + 0xB0u) + 8u) = 0x10AC80u;
-			MEM32(MEM32(g_esp + 0xB0u) + 0x18u) = MEM32(ChunksSpec_throw_gap(ChunksEffect_spec(effect)));
-			g_esp = g_esp + 4u;
-			g_esp = g_esp + 4u;
-			g_esp = g_esp + 0xA4u;
-			g_esp = g_esp + 0x14u;
+				MEM32(saved_entry + 8u) = 0x10AC80u;
+			MEM32(saved_entry + 0x18u) = MEM32(ChunksSpec_throw_gap(ChunksEffect_spec(effect)));
+			g_esp = g_esp + 0x9Cu;
 			return;
 		}
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = ebp;
 		do
 		{
 			if (ChunksEffect_pieces_free(effect) > 0)
@@ -10925,70 +10451,51 @@ void ChunksEffectPiecesSpawn(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t 
 				if (eax == 0u)
 				{
 					edx = effect + 0x34u;
-					MEM32(g_esp + 0x10u) = edx;
-					MEM32(g_esp + 0xCu) = effect + 0x40u;
-					MEM32(g_esp + 0x64u) = g_esp + 0x20u;
-					ebx_2 = MEM32(g_esp + 0xCu);
-					ecx = MEM32(g_esp + 0x10u);
-					eax = MEM32(g_esp + 0x64u);
-					f1 = x87_round(FLOAT_AT(ebx_2 + 4u) - FLOAT_AT(ecx + 4u));
-					t2 = x87_round(FLOAT_AT(ebx_2 + 8u) - FLOAT_AT(ecx + 8u));
-					MEMF(eax) = (float)x87_round(FLOAT_AT(ebx_2) - FLOAT_AT(ecx));
+					MEM32(frame + 0x50u) = frame + 0xCu;
+					ebx = effect + 0x40u;
+					ecx = edx;
+					eax = MEM32(frame + 0x50u);
+					f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
+					t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
+					MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 					MEMF(eax + 4u) = (float)f1;
 					MEMF(eax + 8u) = (float)t2;
-					ecx = g_esp + 0x20u;
-					MEM32(g_esp + 0x60u) = 0x3F000000u;
-					MEM32(g_esp + 0x10u) = g_esp + 0x20u;
-					MEM32(g_esp + 0xCu) = ecx;
-					ebx_2 = MEM32(g_esp + 0x10u);
-					eax = MEM32(g_esp + 0xCu);
-					f1 = x87_round(FLOAT_AT(ebx_2 + 4u) * FLOAT_AT(g_esp + 0x60u));
-					t3 = x87_round(FLOAT_AT(ebx_2 + 8u) * FLOAT_AT(g_esp + 0x60u));
-					MEMF(eax) = (float)x87_round(FLOAT_AT(ebx_2) * FLOAT_AT(g_esp + 0x60u));
+					ecx = frame + 0xCu;
+					MEM32(frame + 0x4Cu) = 0x3F000000u;
+					ebx = frame + 0xCu;
+					eax = ecx;
+					f1 = x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(frame + 0x4Cu));
+					t3 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(frame + 0x4Cu));
+					MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * FLOAT_AT(frame + 0x4Cu));
 					MEMF(eax + 4u) = (float)f1;
 					MEMF(eax + 8u) = (float)t3;
-					eax = g_esp + 0x30u;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = eax;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = edx;
+					centre = frame + 0x1Cu;
+					box = edx;
 					g_ecx = ecx;
-					x86_call(vcBoxCenter_entry, 0x0010B2A9u, 0);
+					x86_call(vcBoxCenter_entry, 0x0010B2A9u, 2, box, centre);
 					ecx = g_ecx;
-					g_esp = g_esp + 8u;
 					g_ecx = ecx;
 					x86_call(vcRandomUnit_entry, 0x0010B2B1u, 0);
 					ecx = g_ecx;
 					f0 = x87_pop();
-					MEMF(g_esp + 0x14u) = (float)x87_round(x87_round(f0 * FLOAT_AT(g_esp + 0x20u)) + FLOAT_AT(g_esp + 0x30u));
+					MEMF(frame) = (float)x87_round(x87_round(f0 * FLOAT_AT(frame + 0xCu)) + FLOAT_AT(frame + 0x1Cu));
 					g_ecx = ecx;
 					x86_call(vcRandomUnit_entry, 0x0010B2C2u, 0);
 					ecx = g_ecx;
 					f0 = x87_pop();
-					MEMF(g_esp + 0x18u) = (float)x87_round(x87_round(f0 * FLOAT_AT(g_esp + 0x24u)) + FLOAT_AT(g_esp + 0x34u));
+					MEMF(frame + 4u) = (float)x87_round(x87_round(f0 * FLOAT_AT(frame + 0x10u)) + FLOAT_AT(frame + 0x20u));
 					x86_call(vcRandomUnit_entry, 0x0010B2D3u, 0);
+					ecx = g_ecx;
 					f0 = x87_pop();
-					MEMF(g_esp + 0x1Cu) = (float)x87_round(x87_round(f0 * FLOAT_AT(g_esp + 0x28u)) + FLOAT_AT(g_esp + 0x38u));
+					MEMF(frame + 8u) = (float)x87_round(x87_round(f0 * FLOAT_AT(frame + 0x14u)) + FLOAT_AT(frame + 0x24u));
 				}
 				else
 				{
-					ecx = g_esp + 0x14u;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = ecx;
-					ecx = Effect_node(effect);
-					edx = g_esp + 0x90u;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = edx;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = ecx;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = eax;
-					handle = MEM32(g_esp);
-					slot = MEM32(g_esp + 4u);
-					matrix_3 = MEM32(g_esp + 8u);
-					position_2 = MEM32(g_esp + 0xCu);
-					SceneObjectGetAttachedTransform(handle, slot, matrix_3, position_2, &ignored, &ignored_2);
-					g_esp = g_esp + 0x10u;
+					position = frame;
+					matrix_3 = frame + 0x78u;
+					slot = Effect_node(effect);
+					handle = eax;
+					SceneObjectGetAttachedTransform(handle, slot, matrix_3, position, &ignored, &ignored_2);
 				}
 				eax = 0u;
 				if (ChunksEffect_piece_count(effect) <= 0)
@@ -11007,166 +10514,105 @@ void ChunksEffectPiecesSpawn(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t 
 						}
 					}
 				}
-				esi_2 = eax * 0x68u + effect + 0x58u;
-				if (MEM32(esi_2) != 0u)
+				esi = eax * 0x68u + effect + 0x58u;
+				if (MEM32(esi) != 0u)
 				{
-					MEM32(esi_2 + 4u) = MEM32(g_esp + 0x14u);
-					ebx_2 = esi_2 + 4u;
-					MEM32(esi_2 + 8u) = MEM32(g_esp + 0x18u);
-					eax = MEM32(g_esp + 0x1Cu);
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = effect + 0x18u;
-					edx = g_esp + 0x6Cu;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = edx;
-					MEM32(esi_2 + 0xCu) = eax;
-					matrix = MEM32(g_esp);
-					direction_2 = MEM32(g_esp + 4u);
-					OrthonormalBasisBuildFromDirection(matrix, direction_2, &ignored, &ignored_2, &ebp);
+					MEM32(esi + 4u) = MEM32(frame);
+					ebx = esi + 4u;
+					MEM32(esi + 8u) = MEM32(frame + 4u);
+					direction = effect + 0x18u;
+					matrix_2 = frame + 0x54u;
+					MEM32(esi + 0xCu) = MEM32(frame + 8u);
+					OrthonormalBasisBuildFromDirection(matrix_2, direction, &ignored, &ignored_2);
 					ecx = ChunksSpec_throw_angle(ChunksEffect_spec(effect));
-					g_esp = g_esp + 4u;
-					edx = g_esp + 0x6Cu;
-					MEMF(g_esp) = (float)FLOAT_AT(ecx);
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = edx;
-					eax = g_esp + 0x44u;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = eax;
-					direction = MEM32(g_esp);
-					matrix_2 = MEM32(g_esp + 4u);
-					spread_2 = MEM32(g_esp + 8u);
-					ebp = DirectionBuildRandomSpread(ecx, ebp, direction, matrix_2, spread_2);
-					ecx = g_esp + 0x48u;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = ecx;
-					vector = MEM32(g_esp);
-					VectorNormalize(ecx, vector, &ignored, &ebx_2, &ebp, &ignored64);
-					edx = g_esp + 0x4Cu;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = edx;
-					ebp = esi_2 + 0x10u;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = ebp;
-					matrix = MEM32(g_esp);
-					direction_2 = MEM32(g_esp + 4u);
-					OrthonormalBasisBuildFromDirection(matrix, direction_2, &ignored, &ignored_2, &ebp);
-					g_esp = g_esp + 0x18u;
-					MEM32(g_esp + 0xCu) = ChunksEffect_spec(effect);
+					spread_2 = float_to_bits((float)FLOAT_AT(ecx));
+					matrix = frame + 0x54u;
+					direction_2 = frame + 0x28u;
+					DirectionBuildRandomSpread(ecx, direction_2, matrix, spread_2);
+					vector = frame + 0x28u;
+					VectorNormalize(vector, &ignored, &ignored64);
+					direction = frame + 0x28u;
+					ebp = esi + 0x10u;
+					matrix_2 = ebp;
+					OrthonormalBasisBuildFromDirection(matrix_2, direction, &ignored, &ignored_2);
+					stack_A4 = ChunksEffect_spec(effect);
 					x86_call(vcRandomSpread_entry, 0x0010B389u, 0);
+					ignored_2 = g_ecx;
 					f0 = x87_pop();
-					eax = MEM32(g_esp + 0xCu);
-					f0 = x87_round(x87_round(f0 * FLOAT_AT(MEM32(eax + 0x28u))) + FLOAT_AT(MEM32(eax + 0x24u)));
-					MEM32(esi_2 + 0x60u) = MEM32(g_esp + 0xC0u);
-					MEMF(esi_2 + 0x5Cu) = (float)f0;
-					MEM32(esi_2 + 0x64u) = MEM32(ChunksSpec_life(ChunksEffect_spec(effect)));
+					eax = stack_A4;
+					f0 = x87_round(x87_round(f0 * FLOAT_AT(ChunksSpec_speed_random(eax))) + FLOAT_AT(ChunksSpec_speed(eax)));
+					MEM32(esi + 0x60u) = saved_time;
+					MEMF(esi + 0x5Cu) = (float)f0;
+					MEM32(esi + 0x64u) = MEM32(ChunksSpec_life(ChunksEffect_spec(effect)));
 					f0 = LevelGravityGet();
 					if (f0 != 0.0f)
 					{
-						MEM32(esi_2 + 0x50u) = MEM32(ChunksSpec_gravity(ChunksEffect_spec(effect)));
-						MEM32(esi_2 + 0x54u) = MEM32(ChunksSpec_gravity(ChunksEffect_spec(effect)) + 4u);
-						MEM32(esi_2 + 0x58u) = MEM32(ChunksSpec_gravity(ChunksEffect_spec(effect)) + 8u);
+						MEM32(esi + 0x50u) = MEM32(ChunksSpec_gravity(ChunksEffect_spec(effect)));
+						MEM32(esi + 0x54u) = MEM32(ChunksSpec_gravity(ChunksEffect_spec(effect)) + 4u);
+						MEM32(esi + 0x58u) = MEM32(ChunksSpec_gravity(ChunksEffect_spec(effect)) + 8u);
 					}
-					ecx = MEM32(g_esp + 0x48u);
-					edx = MEM32(g_esp + 0x54u);
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = ecx;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = edx;
-					MEM32(esi_2 + 0x38u) = 0u;
-					MEM32(esi_2 + 0x3Cu) = 0u;
-					MEM32(esi_2 + 0x40u) = 0u;
-					center = MEM32(g_esp);
-					spread = MEM32(g_esp + 4u);
+					ecx = MEM32(frame + 0x34u);
+					spread = ecx;
+					center = MEM32(frame + 0x40u);
+					MEM32(esi + 0x38u) = 0u;
+					MEM32(esi + 0x3Cu) = 0u;
+					MEM32(esi + 0x40u) = 0u;
 					RandomSpreadRange(center, spread, &ecx, &f0);
-					MEMF(esi_2 + 0x44u) = (float)f0;
-					eax = MEM32(g_esp + 0x54u);
-					ecx = MEM32(g_esp + 0x60u);
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = eax;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = ecx;
-					center = MEM32(g_esp);
-					spread = MEM32(g_esp + 4u);
+					MEMF(esi + 0x44u) = (float)f0;
+					ecx = MEM32(frame + 0x44u);
+					spread = MEM32(frame + 0x38u);
+					center = ecx;
 					RandomSpreadRange(center, spread, &ecx, &f0);
-					MEMF(esi_2 + 0x48u) = (float)f0;
-					edx = MEM32(g_esp + 0x60u);
-					eax = MEM32(g_esp + 0x6Cu);
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = edx;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = eax;
-					center = MEM32(g_esp);
-					spread = MEM32(g_esp + 4u);
+					MEMF(esi + 0x48u) = (float)f0;
+					spread = MEM32(frame + 0x3Cu);
+					center = MEM32(frame + 0x48u);
 					RandomSpreadRange(center, spread, &ecx, &f0);
-					MEMF(esi_2 + 0x4Cu) = (float)f0;
-					ecx = MEM32(esi_2);
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = ebx_2;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = ebp;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = ecx;
-					handle = MEM32(g_esp);
-					matrix_2 = MEM32(g_esp + 4u);
-					position = MEM32(g_esp + 8u);
-					SceneObjectSetTransform(handle, matrix_2, position);
-					edx = MEM32(esi_2);
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = 4u;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = 0u;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = edx;
-					x86_call(vcSceneObjectChangeFlags_entry, 0x0010B447u, 0);
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = MEM32(esi_2);
-					handle = MEM32(g_esp);
+					MEMF(esi + 0x4Cu) = (float)f0;
+					position_2 = ebx;
+					matrix = ebp;
+					handle = MEM32(esi);
+					SceneObjectSetTransform(handle, matrix, position_2);
+					clear = 4u;
+					set = 0u;
+					handle = MEM32(esi);
+					x86_call(vcSceneObjectChangeFlags_entry, 0x0010B447u, 3, handle, set, clear);
+					ignored = g_eax;
+					ignored_2 = g_ecx;
+					ignored_3 = g_edx;
+					handle = MEM32(esi);
 					EffectPiecesDeactivate(handle);
-					ecx = MEM32(esi_2);
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = MEM32(ChunksSpec_life(ChunksEffect_spec(effect)));
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = ecx;
-					handle = MEM32(g_esp);
-					duration_ms = MEM32(g_esp + 4u);
+					duration_ms = MEM32(ChunksSpec_life(ChunksEffect_spec(effect)));
+					handle = MEM32(esi);
 					EffectPiecesActivate(handle, duration_ms);
-					MEM32(esi_2 + 0x34u) = 0u;
+					MEM32(esi + 0x34u) = 0u;
 					eax = ChunksEffect_pieces_thrown(effect) + 1u;
 					ChunksEffect_pieces_free(effect)--;
 					ChunksEffect_pieces_thrown(effect) = eax;
-					g_esp = g_esp + 0x3Cu;
 				}
 			}
 			edx = MEM32(ChunksSpec_throw_count(ChunksEffect_spec(effect)));
-			eax = MEM32(g_esp + 0x2Cu) + 1u;
-			MEM32(g_esp + 0x2Cu) = eax;
+			eax = MEM32(frame + 0x18u) + 1u;
+			MEM32(frame + 0x18u) = eax;
 		} while (eax < edx);
-		g_esp = g_esp + 4u;
 		if (ChunksEffect_pieces_thrown(effect) > 0)
-			MEM32(MEM32(g_esp + 0xB0u) + 8u) = 0x10AC80u;
-		MEM32(MEM32(g_esp + 0xB0u) + 0x18u) = MEM32(ChunksSpec_throw_gap(ChunksEffect_spec(effect)));
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 0xA4u;
-		g_esp = g_esp + 0x14u;
+			MEM32(saved_entry + 8u) = 0x10AC80u;
+		MEM32(saved_entry + 0x18u) = MEM32(ChunksSpec_throw_gap(ChunksEffect_spec(effect)));
+		g_esp = g_esp + 0x9Cu;
 		return;
 	}
-	eax = MEM32(g_esp + 0xB0u);
+	eax = entry;
 	edx = MEM32(eax + 0x10u) | 1u;
 	MEM16(eax + 0xEu) = 1u;
 	MEM32(eax + 0x10u) = edx;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 0xA4u;
-	g_esp = g_esp + 0x14u;
+	g_esp = g_esp + 0x9Cu;
 }
 
 /* The state machine of the chunk effects (Effect 7 to 22, the chunks and the character damage chunks):
    how their objects answer each message in each state (GameObjectDeliver). Hands back whether one was
    answered. */
-uint32_t ChunksEffect_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
+uint32_t ChunksEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t arg1 = 0, arg2 = 0, data_2 = 0, eax = 0, ecx = 0, edi = 0, edx = 0, effect = 0, effect_2 = 0, effect_3 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, time_2 = 0, time_3 = 0;
+	uint32_t data_2 = 0, eax = 0, ecx = 0, edi = 0, edx = 0, effect = 0, effect_2 = 0, effect_3 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, time_2 = 0, time_3 = 0;
 	uint32_t saved_object = 0;
 
 	saved_object = object;
@@ -11233,10 +10679,8 @@ uint32_t ChunksEffect_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, u
 		}
 		effect_2 = object;
 		time_3 = time;
-		arg2 = data;
-		arg1 = eax;
 		entry = edx;
-		ChunksEffectPiecesSpawn(ebx, ebp, esi, effect_2, entry, arg1, arg2, time_3);
+		ChunksEffectPiecesSpawn(effect_2, entry, time_3);
 		eax = 1u;
 		return eax;
 	}
@@ -11277,7 +10721,7 @@ uint32_t ChunksEffect_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, u
 
 /* Starts an attached effect: puts its particle system on the parent's node (at the start's place when
    there is no parent), shows it, restarts and unpauses it and asks for state 1. */
-void SceneObjectAttachChild(uint32_t data, uint32_t time, uint32_t ebx, uint32_t ebp, uint32_t effect)
+void SceneObjectAttachChild(uint32_t data, uint32_t time, uint32_t ebx, uint32_t effect)
 {
 	uint32_t clear = 0, eax = 0, ecx = 0, edi = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, matrix = 0, matrix_2 = 0, parent = 0, paused = 0, position = 0, position_2 = 0, rotation = 0, set = 0, slot = 0, slot_2 = 0;
 	uint32_t saved_effect = 0, saved_edi = 0;
@@ -11302,7 +10746,7 @@ void SceneObjectAttachChild(uint32_t data, uint32_t time, uint32_t ebx, uint32_t
 		ignored_2 = g_ecx;
 		edx = g_edx;
 		handle = AttachedEffect_scene(effect);
-		ebx = vcParticleSystemRestart(edx, ebx, ebp, handle);
+		vcParticleSystemRestart(edx, handle);
 		paused = 0u;
 		handle = AttachedEffect_scene(effect);
 		vcParticleSystemSetPaused(handle, paused);
@@ -11338,7 +10782,7 @@ void SceneObjectAttachChild(uint32_t data, uint32_t time, uint32_t ebx, uint32_t
 		ignored_2 = g_ecx;
 		edx = g_edx;
 		handle = AttachedEffect_scene(effect);
-		ebx = vcParticleSystemRestart(edx, ebx, ebp, handle);
+		vcParticleSystemRestart(edx, handle);
 		paused = 0u;
 		handle = AttachedEffect_scene(effect);
 		vcParticleSystemSetPaused(handle, paused);
@@ -11371,7 +10815,7 @@ void SceneObjectAttachChild(uint32_t data, uint32_t time, uint32_t ebx, uint32_t
 	ignored_2 = g_ecx;
 	edx = g_edx;
 	handle = AttachedEffect_scene(effect);
-	ebx = vcParticleSystemRestart(edx, ebx, ebp, handle);
+	vcParticleSystemRestart(edx, handle);
 	paused = 0u;
 	handle = AttachedEffect_scene(effect);
 	vcParticleSystemSetPaused(handle, paused);
@@ -11514,7 +10958,7 @@ void GameObjectActivateSceneObject(uint32_t entry, uint32_t object)
 /* The state machine of the attached effects (sparks, damage and building smoke, glass, explosions):
    clones its particle system and puts it on the parent for the record's life (-1: until destroyed).
    Destroyed or timed out, it stays until its last particles are gone (GameObjectActivateSceneObject). */
-uint32_t AttachedEffectStateMachine(uint32_t ebp, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
+uint32_t AttachedEffectStateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
 	uint32_t clear = 0, data_2 = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, effect = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_2 = 0, set = 0, time_2 = 0;
 
@@ -11634,7 +11078,7 @@ uint32_t AttachedEffectStateMachine(uint32_t ebp, uint32_t entry, uint32_t objec
 	effect = object;
 	time_2 = time;
 	data_2 = data;
-	SceneObjectAttachChild(data_2, time_2, ebx, ebp, effect);
+	SceneObjectAttachChild(data_2, time_2, ebx, effect);
 	eax = 1u;
 	return eax;
 }
@@ -11863,7 +11307,6 @@ void SceneAttachmentCreateFromTemplate(uint32_t data, uint32_t object, uint32_t 
 	uint32_t stack_1FFFF8 = 0, saved_entry = 0;
 
 	saved_entry = entry;
-	stack_1FFFF8 = time;
 	Effect_position_BITS(object)[0] = EffectStart_position_BITS(data)[0];
 	Effect_position_BITS(object)[1] = EffectStart_position_BITS(data)[1];
 	Effect_position_BITS(object)[2] = EffectStart_position_BITS(data)[2];
@@ -11878,7 +11321,7 @@ void SceneAttachmentCreateFromTemplate(uint32_t data, uint32_t object, uint32_t 
 	Effect_matrix_BITS(object)[7] = EffectStart_matrix_BITS(data)[7];
 	Effect_matrix_BITS(object)[8] = EffectStart_matrix_BITS(data)[8];
 	Effect_scale_BITS(object) = EffectStart_scale_BITS(data);
-	ebp = stack_1FFFF8;
+	ebp = time;
 	Effect_time(object) = ebp;
 	Effect_box_BITS(object)[0] = EffectStart_box_BITS(data)[0];
 	Effect_box_BITS(object)[1] = EffectStart_box_BITS(data)[1];
@@ -12014,13 +11457,14 @@ uint32_t MuzzleFlashEffect_StateMachine(uint32_t entry, uint32_t object, uint32_
    parent), starts it empty (SceneObjectResetPointList), shows it and asks for state 1. */
 void TrailEffectAttachSceneObject(uint32_t eax, uint32_t ebx, uint32_t edi)
 {
-	uint32_t clear = 0, eax_2 = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, parent = 0, position = 0, position_2 = 0, rotation = 0, set = 0, slot = 0, slot_2 = 0;
+	uint32_t clear = 0, eax_2 = 0, ecx = 0, esi = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, parent = 0, position = 0, position_2 = 0, rotation = 0, set = 0, slot = 0, slot_2 = 0;
 
+	g_esp = g_esp - 0x30u;
+	frame = g_esp;
 	esi = eax;
 	TrailEffect_parent(edi) = TrailEffect_time(esi);
 	TrailEffect_node(edi) = TrailEffect_parent(esi);
 	eax_2 = TrailEffect_time(esi);
-	g_esp = g_esp - 0x30u;
 	if (eax_2 == 0u)
 	{
 		position = esi;
@@ -12045,14 +11489,14 @@ void TrailEffectAttachSceneObject(uint32_t eax, uint32_t ebx, uint32_t edi)
 	ecx = TrailEffect_parent(esi);
 	if (ecx == 0xFFFFFFFFu)
 	{
-		position = g_esp;
-		rotation = g_esp + 0xCu;
+		position = frame;
+		rotation = frame + 0xCu;
 		handle = eax_2;
 		x86_call(vcSceneObjectGetTransform_entry, 0x0010C199u, 3, handle, rotation, position);
 		ignored = g_eax;
 		ignored_2 = g_ecx;
-		position = g_esp;
-		matrix_2 = g_esp + 0xCu;
+		position = frame;
+		matrix_2 = frame + 0xCu;
 		handle = TrailEffect_scene(edi);
 		SceneObjectSetTransform(handle, matrix_2, position);
 		slot = 0u;
@@ -12074,13 +11518,13 @@ void TrailEffectAttachSceneObject(uint32_t eax, uint32_t ebx, uint32_t edi)
 		g_esp = g_esp + 0x30u;
 		return;
 	}
-	position_2 = g_esp;
-	matrix = g_esp + 0xCu;
+	position_2 = frame;
+	matrix = frame + 0xCu;
 	slot_2 = ecx;
 	handle = eax_2;
 	SceneObjectGetAttachedTransform(handle, slot_2, matrix, position_2, &ignored, &ignored_2);
-	position = g_esp;
-	matrix_2 = g_esp + 0xCu;
+	position = frame;
+	matrix_2 = frame + 0xCu;
 	handle = TrailEffect_scene(edi);
 	SceneObjectSetTransform(handle, matrix_2, position);
 	slot_2 = TrailEffect_parent(esi);
@@ -12356,10 +11800,10 @@ uint32_t TrailEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t stat
 /* Starts a blast: makes its record's smoke_puffs smoke puffs (SmokeLight02EffectCreateBurst) and its
    explosion effect, plays the next sound of one of its two explosion lists, picked at random, and
    destroys itself. */
-void BlastEffectStart(uint32_t data, uint32_t ebx, uint32_t ebp, uint32_t object, uint32_t object_handle, uint32_t time)
+void BlastEffectStart(uint32_t data, uint32_t object, uint32_t object_handle, uint32_t time)
 {
-	uint32_t box = 0, count = 0, eax = 0, edi = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, matrix = 0, node = 0, parent = 0, position = 0, position_2 = 0, scale = 0, sound_handle = 0, type = 0;
-	uint32_t stack = 0, stack_8 = 0, saved_object_handle = 0;
+	uint32_t box = 0, count = 0, eax = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, matrix = 0, node = 0, parent = 0, position = 0, position_2 = 0, scale = 0, sound_handle = 0, type = 0;
+	uint32_t saved_object = 0, stack = 0, saved_object_handle = 0;
 	double f0 = 0;
 
 	saved_object_handle = object_handle;
@@ -12369,7 +11813,6 @@ void BlastEffectStart(uint32_t data, uint32_t ebx, uint32_t ebp, uint32_t object
 	BlastEffect_matrix_BITS(object)[0] = EffectStart_matrix_BITS(data)[0];
 	BlastEffect_matrix_BITS(object)[1] = EffectStart_matrix_BITS(data)[1];
 	BlastEffect_matrix_BITS(object)[2] = EffectStart_matrix_BITS(data)[2];
-	edi = object + 0xCu;
 	BlastEffect_matrix_BITS(object)[3] = EffectStart_matrix_BITS(data)[3];
 	BlastEffect_matrix_BITS(object)[4] = EffectStart_matrix_BITS(data)[4];
 	BlastEffect_matrix_BITS(object)[5] = EffectStart_matrix_BITS(data)[5];
@@ -12381,30 +11824,29 @@ void BlastEffectStart(uint32_t data, uint32_t ebx, uint32_t ebp, uint32_t object
 	BlastEffect_time(object) = time;
 	position = object;
 	count = BlastRecord_smoke_puffs(edx);
-	SmokeLight02EffectCreateBurst(ebx, ebp, count, position, &object, &edi);
+	SmokeLight02EffectCreateBurst(count, position);
 	box = 0u;
-	matrix = edi;
+	matrix = object + 0xCu;
 	position_2 = object;
 	scale = 0u;
 	node = 0xFFFFFFFFu;
 	parent = 0u;
-	type = MEM32(MEM32(object + 0x58u));
+	type = BlastRecord_effect(BlastEffect_record(object));
 	EffectCreateInstance(type, parent, node, scale, position_2, matrix, box, &ignored, &ignored_2);
 	x86_call(vcRandomUnit_entry, 0x0010C541u, 0);
 	ignored_2 = g_ecx;
 	f0 = x87_pop();
-	stack = object;
+	saved_object = object;
 	if (!(f0 < 0.5))
-		stack_8 = MEM32(object + 0x58u) + 0x50u;
+		stack = BlastEffect_record(object) + 0x50u;
 	else
-		stack_8 = MEM32(object + 0x58u) + 8u;
-	list = stack_8;
+		stack = BlastEffect_record(object) + 8u;
+	list = stack;
 	eax = vcObjectListGetNext(list);
 	sound_handle = eax;
-	position = stack;
+	position = saved_object;
 	vcSoundPlayAtPoint(sound_handle, position);
-	stack = saved_object_handle;
-	handle = stack;
+	handle = saved_object_handle;
 	GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
 }
 
@@ -12444,7 +11886,7 @@ void BlastEffectSetRecord(uint32_t object_handle, uint32_t object)
 /* The blast effects' state machine (Effect 0 to 4): on 0xFFFF picks its type's record
    (BlastEffectSetRecord), on 0xFFF9 starts the blast (BlastEffectStart): the explosion effect of the
    record, its smoke puffs and one of its two sounds. */
-uint32_t BlastEffect_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
+uint32_t BlastEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
 	uint32_t data_2 = 0, eax = 0, esi = 0, object_2 = 0, object_handle = 0, time_2 = 0;
 
@@ -12477,7 +11919,7 @@ uint32_t BlastEffect_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, ui
 	time_2 = time;
 	object_handle = eax;
 	data_2 = data;
-	BlastEffectStart(data_2, ebx, ebp, object_2, object_handle, time_2);
+	BlastEffectStart(data_2, object_2, object_handle, time_2);
 	eax = 1u;
 	return eax;
 }
@@ -12657,7 +12099,7 @@ void ReconLightEffect_Register_entry(void)
 void SmokeLight02EffectInitState_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	SmokeLight02EffectInitState(g_eax, g_ebx, g_ebp, g_esi, ARG32(0), ARG32(2));
+	SmokeLight02EffectInitState(g_eax, g_esi, ARG32(0), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -12712,7 +12154,7 @@ void SmokeLight02EffectUpdate_entry(void)
 void SmokeLight02Effect_StateMachine_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SmokeLight02Effect_StateMachine(g_ebx, g_ebp, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5));
+	g_eax = SmokeLight02Effect_StateMachine(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -12728,14 +12170,12 @@ void SmokeLight02Effect_Register_entry(void)
 
 void SmokeLight02EffectCreateBurst_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp;
-	uint32_t esi_out = g_esi;
-	uint32_t edi_out = g_edi;
-	SmokeLight02EffectCreateBurst(g_ebx, g_ebp, ARG32(0), ARG32(1), &esi_out, &edi_out);
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	SmokeLight02EffectCreateBurst(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
-	g_esi = esi_out;
-	g_edi = edi_out;
+	g_esi = esi_kept;
+	g_edi = edi_kept;
 	g_esp += 4u;
 }
 
@@ -12815,7 +12255,7 @@ void CyclopsDamageChunkEffectGetPieces_entry(void)
 void CyclopsDamageChunkEffect_Startup_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = CyclopsDamageChunkEffect_Startup(g_esi, g_edi);
+	g_eax = CyclopsDamageChunkEffect_Startup();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -12849,7 +12289,7 @@ void CharacterDamageChunksLargeWGetEffectPieces_entry(void)
 void CharacterDamageChunksLargeWEffect_Startup_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = CharacterDamageChunksLargeWEffect_Startup(g_esi, g_edi);
+	g_eax = CharacterDamageChunksLargeWEffect_Startup();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -12883,7 +12323,7 @@ void CharacterDamageChunksMedWGetEffectPieces_entry(void)
 void CharacterDamageChunksMedWEffect_Startup_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = CharacterDamageChunksMedWEffect_Startup(g_esi, g_edi);
+	g_eax = CharacterDamageChunksMedWEffect_Startup();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -12917,7 +12357,7 @@ void CharacterDamageChunksSmallWGetEffectPieces_entry(void)
 void CharacterDamageChunksSmallWEffect_Startup_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = CharacterDamageChunksSmallWEffect_Startup(g_esi, g_edi);
+	g_eax = CharacterDamageChunksSmallWEffect_Startup();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -12951,7 +12391,7 @@ void CharacterDamageChunksLargeGGetEffectPieces_entry(void)
 void CharacterDamageChunksLargeGEffect_Startup_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = CharacterDamageChunksLargeGEffect_Startup(g_esi, g_edi);
+	g_eax = CharacterDamageChunksLargeGEffect_Startup();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -12985,7 +12425,7 @@ void CharacterDamageChunksMedGGetEffectPieces_entry(void)
 void CharacterDamageChunksMedGEffect_Startup_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = CharacterDamageChunksMedGEffect_Startup(g_esi, g_edi);
+	g_eax = CharacterDamageChunksMedGEffect_Startup();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -13019,7 +12459,7 @@ void CharacterDamageChunksSmallGGetEffectPieces_entry(void)
 void CharacterDamageChunksSmallGEffect_Startup_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = CharacterDamageChunksSmallGEffect_Startup(g_esi, g_edi);
+	g_eax = CharacterDamageChunksSmallGEffect_Startup();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -13053,7 +12493,7 @@ void CharacterDamageChunksLargeBGetEffectPieces_entry(void)
 void CharacterDamageChunksLargeBEffect_Startup_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = CharacterDamageChunksLargeBEffect_Startup(g_esi, g_edi);
+	g_eax = CharacterDamageChunksLargeBEffect_Startup();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -13087,7 +12527,7 @@ void CharacterDamageChunksMedBGetEffectPieces_entry(void)
 void CharacterDamageChunksMedBEffect_Startup_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = CharacterDamageChunksMedBEffect_Startup(g_esi, g_edi);
+	g_eax = CharacterDamageChunksMedBEffect_Startup();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -13121,7 +12561,7 @@ void CharacterDamageChunksSmallBGetEffectPieces_entry(void)
 void CharacterDamageChunksSmallBEffect_Startup_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = CharacterDamageChunksSmallBEffect_Startup(g_esi, g_edi);
+	g_eax = CharacterDamageChunksSmallBEffect_Startup();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -13155,7 +12595,7 @@ void CharacterDamageChunksLargeGetEffectPieces_entry(void)
 void CharacterDamageChunksLargeEffect_Startup_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = CharacterDamageChunksLargeEffect_Startup(g_esi, g_edi);
+	g_eax = CharacterDamageChunksLargeEffect_Startup();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -13189,7 +12629,7 @@ void CharacterDamageChunksMedEffectPiecesGet_entry(void)
 void CharacterDamageChunksMedEffect_Startup_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = CharacterDamageChunksMedEffect_Startup(g_esi, g_edi);
+	g_eax = CharacterDamageChunksMedEffect_Startup();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -13223,7 +12663,7 @@ void CharacterDamageChunksSmallEffectPiecesGet_entry(void)
 void CharacterDamageChunksSmallEffect_Startup_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = CharacterDamageChunksSmallEffect_Startup(g_esi, g_edi);
+	g_eax = CharacterDamageChunksSmallEffect_Startup();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -13257,7 +12697,7 @@ void Chunk1LargeEffectPiecesGet_entry(void)
 void Chunk1LargeEffect_Startup_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = Chunk1LargeEffect_Startup(g_esi, g_edi);
+	g_eax = Chunk1LargeEffect_Startup();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -13291,7 +12731,7 @@ void Chunk1MediumEffectPiecesGet_entry(void)
 void Chunk1MediumEffect_Startup_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = Chunk1MediumEffect_Startup(g_esi, g_edi);
+	g_eax = Chunk1MediumEffect_Startup();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -13325,7 +12765,7 @@ void Chunk1SmallEffectPiecesGet_entry(void)
 void Chunk1SmallEffect_Startup_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = Chunk1SmallEffect_Startup(g_esi, g_edi);
+	g_eax = Chunk1SmallEffect_Startup();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -15719,7 +15159,7 @@ void ChunksEffectChildrenInit_entry(void)
 void ChunksEffectPiecesSpawn_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	ChunksEffectPiecesSpawn(g_ebx, g_ebp, g_esi, g_edi, ARG32(0), ARG32(1), ARG32(2), ARG32(3));
+	ChunksEffectPiecesSpawn(g_edi, ARG32(0), ARG32(3));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -15730,7 +15170,7 @@ void ChunksEffectPiecesSpawn_entry(void)
 void ChunksEffect_StateMachine_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ChunksEffect_StateMachine(g_ebx, g_ebp, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5));
+	g_eax = ChunksEffect_StateMachine(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -15741,7 +15181,7 @@ void ChunksEffect_StateMachine_entry(void)
 void SceneObjectAttachChild_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	SceneObjectAttachChild(g_eax, g_edx, g_ebx, g_ebp, g_esi);
+	SceneObjectAttachChild(g_eax, g_edx, g_ebx, g_esi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -15774,7 +15214,7 @@ void GameObjectActivateSceneObject_entry(void)
 void AttachedEffectStateMachine_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = AttachedEffectStateMachine(g_ebp, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5));
+	g_eax = AttachedEffectStateMachine(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -15890,7 +15330,7 @@ void TrailEffect_StateMachine_entry(void)
 void BlastEffectStart_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	BlastEffectStart(g_eax, g_ebx, g_ebp, g_esi, ARG32(1), ARG32(2));
+	BlastEffectStart(g_eax, g_esi, ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -15907,7 +15347,7 @@ void BlastEffectSetRecord_entry(void)
 void BlastEffect_StateMachine_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = BlastEffect_StateMachine(g_ebx, g_ebp, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5));
+	g_eax = BlastEffect_StateMachine(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

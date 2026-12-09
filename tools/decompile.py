@@ -65,7 +65,7 @@ from x86.driver import Analysis, Flow, NoNames, call_results, called_from_outsid
 from x86.driver import deep, describe, entry_text, outside_signatures, outside_summary               # noqa: E402
 from x86.driver import overlapping_slots, targets_of, typed_accesses, with_jit                       # noqa: E402
 from x86.emit import REGISTER_GLOBALS                                    # noqa: E402
-from x86.profile import ARG0, ARGUMENTS, EAX, FLOAT0, NAMES, X86         # noqa: E402
+from x86.profile import ARG0, ARGUMENTS, EAX, FLOAT0, FRAME, NAMES, X86         # noqa: E402
 
 import decompiled_c                                                      # noqa: E402
 import hand_functions                                                    # noqa: E402
@@ -184,7 +184,7 @@ FRAMES = True          # --whole-stacks: a function that hands on the address of
                        # memory, as before 29-11-2026 (arguments.guest_frame)
 
 
-def no_slots(function, taken=None):
+def no_slots(function, taken=None, frame_registers=None):
     raise stack.StackError("%s: its stack stays in memory" % function.name)
 
 
@@ -229,12 +229,16 @@ def lifted(program, chosen, skip=frozenset(), subject=None, icalls=None, whole=N
         elif getattr(built, "frame_addresses", None):
             why = whole.get(entry) or arguments.guest_frame(built)
             if why is None and overlapping_slots(built):
-                why = "two of its slots share bytes"
+                why = arguments.overlap_frame(built)
             if why is not None:
                 built = whole_stack(builder, entry, why)
         # a function whose stack stays in memory goes in too: the guest's, g_esp (arguments.in_memory)
         if not getattr(built, "memory_stack", False) and overlapping_slots(built):
-            built = whole_stack(builder, entry, "two of its slots share bytes")
+            # the stretch of its stack where slots share bytes is kept in memory (arguments.overlap_frame), or
+            # all of it where that cannot be
+            why = arguments.overlap_frame(built)
+            if why is not None:
+                built = whole_stack(builder, entry, why)
         slotted[entry] = built
     return slotted
 
@@ -551,7 +555,7 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
                     own.drops != builder.drops(entry) else []
                 # one whose stack stays in memory takes as many arguments as its machine code reads; one
                 # that counts them by its callers, as many as the most a call of it hands it
-                if getattr(built[entry], "memory_stack", False) and own is not None and own.known:
+                if (memory or getattr(built[entry], "guest_args", False)) and own is not None and own.known:
                     words = calls_count(program, summaries, entry, own) if own.escapes else own.arguments
                     if words is None or words > ARGUMENTS:
                         problems.append("counts its arguments by its callers, its stack in memory")
@@ -621,7 +625,7 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
                     else:
                         outside_counts[block.end.target] = summaries.found[block.end.target].arguments
         in_memory = {entry: taken.get(entry, summaries.found[entry].arguments) for entry, f in built.items()
-                     if getattr(f, "memory_stack", False)}
+                     if getattr(f, "memory_stack", False) or getattr(f, "guest_args", False)}
         counts = arguments.counts(built, outside_counts, in_memory)
         try:
             arguments.rewrite(built, {**outside_counts, **counts}, escaping_calls(program, built, summaries))
@@ -649,6 +653,11 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
         for entry, f in built.items():
             if getattr(f, "memory_stack", False) or getattr(f, "guest_frame", None) is not None:
                 flow.declared.setdefault(entry, set()).add(stack.MEMORY_SP)
+        # a guest frame's base is a local of its function, as a C local is: no call of another function changes it
+        # for its caller
+        for f in built.values():
+            if getattr(f, "guest_frame", None) is not None:
+                f.preserved = getattr(f, "preserved", set()) | {FRAME}
         spent("the flow set up")
         flow.solve()
         spent("the data flow, first")
@@ -1008,7 +1017,12 @@ def write_once(out_dir, for_build, refused):
         arguments_by_value[entry] = registers
     whole = set(signatures.CONTEXT)     # global variables in C: the guest's SP, g_esp
     live_after, live_at_start = {}, {}
+    slot_values = cpu.current.slot_values
     for entry, f in built.items():
+        if slot_values:
+            # a stack slot that holds a copy of a register reads as the register (a copy of a copy: again)
+            while expressions.forward_slot_copies(f, flow, signatures.CONTEXT):
+                pass
         after, start = cleanup.eliminate(flow, f, found[entry].results, signatures.CONTEXT, arguments_by_value)
         expressions.tidy(f, flow, after, whole)
         results_of_calls = call_results(f, found, flow)
@@ -1017,6 +1031,10 @@ def write_once(out_dir, for_build, refused):
             expressions.tidy(f, flow, after, whole)
         if expressions.inline_registers(f, flow, after, whole):
             expressions.simplify_function(f)
+        if slot_values and expressions.inline_slots(f, flow, after):
+            expressions.simplify_function(f)
+            after, start = cleanup.eliminate(flow, f, found[entry].results, signatures.CONTEXT, arguments_by_value)
+            expressions.tidy(f, flow, after, whole)
         if expressions.switch_values(f, flow):
             after, start = cleanup.eliminate(flow, f, found[entry].results, signatures.CONTEXT, arguments_by_value)
             expressions.tidy(f, flow, after, whole)
@@ -1126,6 +1144,13 @@ def write_once(out_dir, for_build, refused):
             problems[key] += 1
             examples.setdefault(key, entry)
     stage("each function written")
+    if for_build:
+        # a function whose entry (entry_text: how the recompiled code calls it) cannot be made is left out of the
+        # build, and so are the ones that call it: which ones, for the cause to be seen
+        unmade = [entry for entry in texts if entry_text(emitter, entry, built[entry].drops or 0, True) is None]
+        if unmade:
+            print("  %d functions whose entry cannot be made: %s" % (
+                len(unmade), ", ".join(emitter.names[entry] for entry in unmade[:12])))
     print("  " + ", ".join(stages))
     if for_build and len(texts) < len(built):
         for key, count in problems.most_common(15):

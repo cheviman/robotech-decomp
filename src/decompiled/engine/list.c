@@ -69,10 +69,9 @@ void ListGetNext(uint32_t list, uint32_t *p_eax, uint32_t *p_ecx)
 void ListAppend(uint32_t edx, uint32_t list, uint32_t value)
 {
 	uint32_t eax = 0, ecx = 0, edx_2 = 0, size = 0;
-	uint32_t saved_value = 0, saved_list = 0;
+	uint32_t saved_list = 0;
 
 	saved_list = list;
-	saved_value = value;
 	size = 0xCu;
 	g_edx = edx;
 	x86_call(crt_malloc, 0x00118D08u, 1, size);
@@ -82,7 +81,7 @@ void ListAppend(uint32_t edx, uint32_t list, uint32_t value)
 	MEM32(eax) = 0u;
 	MEM32(eax + 8u) = 0u;
 	MEM32(eax + 4u) = 0u;
-	edx_2 = saved_value;
+	edx_2 = value;
 	if (MEM32(ecx) != 0u)
 	{
 		MEM32(eax) = edx_2;

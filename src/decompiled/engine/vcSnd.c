@@ -109,21 +109,21 @@ uint32_t vcSnd_GetSize(void)
    bytes before it), then its wave through the class's load_chunk callback (vcObjectLoadChunk). */
 uint32_t vcSnd_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t snd)
 {
-	uint32_t bytes = 0, eax = 0, esi = 0, file_2 = 0, handle_2 = 0, ignored = 0, to = 0;
-	uint32_t saved_snd = 0, saved_handle = 0;
+	uint32_t bytes = 0, eax = 0, esi = 0, file_2 = 0, frame = 0, handle_2 = 0, ignored = 0, to = 0;
+	uint32_t saved_handle = 0;
 
 	g_esp = g_esp - 0x40u;
+	frame = g_esp;
 	saved_handle = handle;
-	saved_snd = snd;
 	esi = file;
 	if (version == 0u)
 	{
 		bytes = 0x40u;
-		to = g_esp;
+		to = frame;
 		file_2 = esi;
 		x86_call(vcFileReadBytes_entry, 0x0010E02Eu, 3, file_2, to, bytes);
 	}
-	to = saved_snd;
+	to = snd;
 	file_2 = esi;
 	x86_call(vcFileReadU32_entry, 0x0010E03Cu, 2, file_2, to);
 	ignored = g_edx;

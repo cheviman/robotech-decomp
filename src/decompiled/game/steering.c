@@ -64,9 +64,8 @@ uint32_t SteeringFamilyRegister(void)
 uint32_t SteeringDestroy(uint32_t entity_handle, uint32_t destroy_turn, uint32_t destroy_move)
 {
 	uint32_t eax = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
-	uint32_t saved_destroy_move = 0, saved_destroy_turn = 0;
+	uint32_t saved_destroy_move = 0;
 
-	saved_destroy_turn = destroy_turn;
 	saved_destroy_move = destroy_move;
 	eax = entity_handle;
 	if (eax != GameObjectLastHandle)
@@ -77,7 +76,7 @@ uint32_t SteeringDestroy(uint32_t entity_handle, uint32_t destroy_turn, uint32_t
 	}
 	else
 		esi = GameObjectLastObject;
-	eax = saved_destroy_turn;
+	eax = destroy_turn;
 	edi = 0u;
 	if (eax != 0u)
 	{
@@ -112,35 +111,34 @@ uint32_t SteeringDestroy(uint32_t entity_handle, uint32_t destroy_turn, uint32_t
 /* Reports that a steering is done: sends message 0xF005 (kind: 0 a move, 1 a turn; and 1 when it got
    there, 0 when it gave up) to its redirect, or without one to its entity, destroying the steering first
    when asked. */
-void SteeringFinish(uint32_t steering_handle, uint32_t object, uint32_t kind, uint32_t arg3, uint32_t destroy, uint32_t *p_eax, uint32_t *p_ecx)
+uint32_t SteeringFinish(uint32_t steering_handle, uint32_t object, uint32_t kind, uint32_t arg3, uint32_t destroy)
 {
-	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ecx = 0, edi = 0, esi = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0;
 
+	g_esp = g_esp - 8u;
+	frame = g_esp;
 	ecx = object;
 	eax = MEM32(ecx + 4u);
 	esi = eax;
-	g_esp = g_esp - 8u;
 	if (eax == 0u)
 		esi = MEM32(ecx);
-	ecx = kind;
 	edi = steering_handle;
-	MEM32(g_esp + 4u) = arg3;
-	MEM32(g_esp) = ecx;
+	MEM32(frame + 4u) = arg3;
+	MEM32(frame) = kind;
 	if (destroy != 0u)
 	{
 		handle = edi;
-		GameObjectDestroy(handle, &ignored, &ecx, &ignored_2);
+		GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
 	}
 	data_size = 8u;
-	data = g_esp;
+	data = frame;
 	receiver = esi;
 	sender = edi;
 	message_id = 0xF005u;
 	arg5 = 0u;
-	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &eax, &ecx, &ignored_2, &esi);
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &eax, &ignored_2, &ignored_3);
 	g_esp = g_esp + 8u;
-	*p_eax = eax;
-	*p_ecx = ecx;
+	return eax;
 }
 
 /* As a steering ends: clears its entity's move_steering (turn 0) or turn_steering (turn 1); a redirected
@@ -148,9 +146,7 @@ void SteeringFinish(uint32_t steering_handle, uint32_t object, uint32_t kind, ui
 void SteeringClearEntitySlot(uint32_t object, uint32_t slot)
 {
 	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
-	uint32_t saved_slot = 0;
 
-	saved_slot = slot;
 	eax = object;
 	if (Steering_redirect(eax) != 0u)
 	{
@@ -166,192 +162,154 @@ void SteeringClearEntitySlot(uint32_t object, uint32_t slot)
 	else
 		eax = GameObjectLastObject;
 	if (eax != 0u)
-		MEM32(eax + saved_slot * 4u + 0xA0u) = 0u;
+		MEM32(eax + slot * 4u + 0xA0u) = 0u;
 }
 
 /* The point at an offset from an object: in its own axes when the first argument is set
    (vcTransformPoint), else in the world's; when the second is set the object's position is first pulled
    inside the level's box (LevelGetBounds) less a margin. FollowAtOffsetSteering and the path moves
    (FollowPathSteeringMoveToPoint, FollowPathSteeringRetargetPoint) use it. */
-void ObjectPointAtOffset(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t *p_ebx, uint32_t *p_esi)
+void ObjectPointAtOffset(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4)
 {
-	uint32_t ebx = *p_ebx;
-	uint32_t esi = *p_esi;
-	uint32_t bounds_inset_a = 0, bounds_inset_b = 0, bounds_out = 0, eax = 0, ebx_2 = 0, ecx = 0, edx = 0, esi_2 = 0, handle = 0, level_handle = 0;
+	uint32_t bounds_inset_a = 0, bounds_inset_b = 0, bounds_out = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, handle = 0, ignored = 0, level_handle = 0, out = 0, point = 0, position = 0, rotation = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
-	g_esp = g_esp - 0x18u;
-	MEM32(g_esp + 4u) = arg0;
-	MEM32(g_esp + 8u) = arg1;
-	MEM32(g_esp + 0xCu) = arg2;
-	MEM32(g_esp + 0x10u) = arg3;
-	MEM32(g_esp + 0x14u) = arg4;
-	g_esp = g_esp - 0x54u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebx;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	esi_2 = MEM32(g_esp + 0x68u);
-	ecx = MEM32(esi_2 + 0xCu);
-	edx = MEM32(esi_2 + 0x10u);
-	MEM32(g_esp + 0x2Cu) = MEM32(esi_2 + 8u);
-	eax = MEM32(g_esp + 0x64u);
-	MEM32(g_esp + 0x30u) = ecx;
-	MEM32(g_esp + 0x34u) = edx;
-	if (eax != 0u)
+	g_esp = g_esp - 0x60u;
+	frame = g_esp;
+	MEM32(frame + 0x4Cu) = arg0;
+	MEM32(frame + 0x50u) = arg1;
+	MEM32(frame + 0x54u) = arg2;
+	MEM32(frame + 0x58u) = arg3;
+	MEM32(frame + 0x5Cu) = arg4;
+	esi = MEM32(frame + 0x54u);
+	ecx = MEM32(esi + 0xCu);
+	edx = MEM32(esi + 0x10u);
+	MEM32(frame + 0x18u) = MEM32(esi + 8u);
+	eax = MEM32(frame + 0x50u);
+	MEM32(frame + 0x1Cu) = ecx;
+	MEM32(frame + 0x20u) = edx;
+	if (eax == 0u)
 	{
-		ecx = LevelInPlay;
-		eax = g_esp + 0x44u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = eax;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = ecx;
-		level_handle = MEM32(g_esp);
-		bounds_out = MEM32(g_esp + 4u);
-		LevelGetBounds(level_handle, bounds_out);
-		ecx = LevelInPlay;
-		edx = g_esp + 0x70u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = edx;
-		eax = g_esp + 0x70u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = eax;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = ecx;
-		handle = MEM32(g_esp);
-		bounds_inset_a = MEM32(g_esp + 4u);
-		bounds_inset_b = MEM32(g_esp + 8u);
-		vcObjectCacheResolveFields(handle, bounds_inset_a, bounds_inset_b);
-		edx = g_esp + 0x58u;
-		eax = g_esp + 0x64u;
-		ecx = g_esp + 0x28u;
-		g_esp = g_esp + 0x14u;
-		MEM32(g_esp + 0xCu) = edx;
-		MEM32(g_esp + 0x10u) = eax;
-		MEM32(g_esp + 8u) = ecx;
-		ebx_2 = MEM32(g_esp + 0x10u);
-		ecx = MEM32(g_esp + 0xCu);
-		eax = MEM32(g_esp + 8u);
-		f1 = x87_round(FLOAT_AT(ebx_2 + 4u) - FLOAT_AT(ecx + 4u));
-		t1 = x87_round(FLOAT_AT(ebx_2 + 8u) - FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx_2) - FLOAT_AT(ecx));
-		MEMF(eax + 4u) = (float)f1;
-		MEMF(eax + 8u) = (float)t1;
-		MEM32(g_esp + 0x10u) = 0x3F000000u;
-		MEM32(g_esp + 8u) = g_esp + 0x14u;
-		MEM32(g_esp + 0xCu) = g_esp + 0x14u;
-		ebx_2 = MEM32(g_esp + 8u);
-		eax = MEM32(g_esp + 0xCu);
-		f1 = x87_round(FLOAT_AT(ebx_2 + 4u) * FLOAT_AT(g_esp + 0x10u));
-		t2 = x87_round(FLOAT_AT(ebx_2 + 8u) * FLOAT_AT(g_esp + 0x10u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx_2) * FLOAT_AT(g_esp + 0x10u));
-		MEMF(eax + 4u) = (float)f1;
-		MEMF(eax + 8u) = (float)t2;
-		MEM32(g_esp + 0xCu) = g_esp + 0x14u;
-		MEM32(g_esp + 8u) = g_esp + 0x44u;
-		MEM32(g_esp + 0x10u) = g_esp + 0x38u;
-		ebx_2 = MEM32(g_esp + 8u);
-		ecx = MEM32(g_esp + 0xCu);
-		eax = MEM32(g_esp + 0x10u);
-		f1 = x87_round(FLOAT_AT(ebx_2 + 4u) + FLOAT_AT(ecx + 4u));
-		t3 = x87_round(FLOAT_AT(ebx_2 + 8u) + FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx_2) + FLOAT_AT(ecx));
-		MEMF(eax + 4u) = (float)f1;
-		MEMF(eax + 8u) = (float)t3;
-		f0 = x87_round(FLOAT_AT(g_esp + 0x64u) + FLOAT_AT(g_esp + 0x68u));
-		f1 = x87_round(FLOAT_AT(g_esp + 0x14u) - f0);
-		MEM32(g_esp + 0xCu) = g_esp + 0x38u;
-		MEM32(g_esp + 8u) = g_esp + 0x2Cu;
-		MEM32(g_esp + 0x10u) = g_esp + 0x20u;
-		MEMF(g_esp + 0x14u) = (float)f1;
-		MEMF(g_esp + 0x18u) = (float)x87_round(FLOAT_AT(g_esp + 0x18u) - f0);
-		MEMF(g_esp + 0x1Cu) = (float)x87_round(FLOAT_AT(g_esp + 0x1Cu) - f0);
-		ebx_2 = MEM32(g_esp + 8u);
-		ecx = MEM32(g_esp + 0xCu);
-		eax = MEM32(g_esp + 0x10u);
-		f1 = x87_round(FLOAT_AT(ebx_2 + 4u) - FLOAT_AT(ecx + 4u));
-		t4 = x87_round(FLOAT_AT(ebx_2 + 8u) - FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx_2) - FLOAT_AT(ecx));
-		MEMF(eax + 4u) = (float)f1;
-		MEMF(eax + 8u) = (float)t4;
-		f0 = -FLOAT_AT(g_esp + 0x14u);
-		if (!(FLOAT_AT(g_esp + 0x20u) < f0))
+		ecx = frame + 0x18u;
+		if (MEM32(frame + 0x4Cu) == 0u)
 		{
-			if (FLOAT_AT(g_esp + 0x20u) > FLOAT_AT(g_esp + 0x14u))
-				MEM32(g_esp + 0x20u) = MEM32(g_esp + 0x14u);
+			MEM32(frame + 0x4Cu) = ecx;
+			ebx = MEM32(frame + 0x4Cu);
+			ecx = MEM32(frame + 0x58u);
+			eax = MEM32(frame + 0x5Cu);
+			f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
+			t1 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
+			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
+			MEMF(eax + 4u) = (float)f1;
+			MEMF(eax + 8u) = (float)t1;
+			g_esp = g_esp + 0x60u;
+			return;
 		}
-		else
-			MEMF(g_esp + 0x20u) = (float)f0;
-		f0 = -FLOAT_AT(g_esp + 0x18u);
-		if (!(FLOAT_AT(g_esp + 0x24u) < f0))
-		{
-			if (FLOAT_AT(g_esp + 0x24u) > FLOAT_AT(g_esp + 0x18u))
-				MEM32(g_esp + 0x24u) = MEM32(g_esp + 0x18u);
-		}
-		else
-			MEMF(g_esp + 0x24u) = (float)f0;
-		f0 = -FLOAT_AT(g_esp + 0x1Cu);
-		if (!(FLOAT_AT(g_esp + 0x28u) < f0))
-		{
-			if (FLOAT_AT(g_esp + 0x28u) > FLOAT_AT(g_esp + 0x1Cu))
-				MEM32(g_esp + 0x28u) = MEM32(g_esp + 0x1Cu);
-		}
-		else
-			MEMF(g_esp + 0x28u) = (float)f0;
-		MEM32(g_esp + 0xCu) = g_esp + 0x20u;
-		MEM32(g_esp + 8u) = g_esp + 0x38u;
-		MEM32(g_esp + 0x10u) = g_esp + 0x2Cu;
-		ebx_2 = MEM32(g_esp + 8u);
-		ecx = MEM32(g_esp + 0xCu);
-		eax = MEM32(g_esp + 0x10u);
-		f1 = x87_round(FLOAT_AT(ebx_2 + 4u) + FLOAT_AT(ecx + 4u));
-		t5 = x87_round(FLOAT_AT(ebx_2 + 8u) + FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx_2) + FLOAT_AT(ecx));
-		MEMF(eax + 4u) = (float)f1;
-		MEMF(eax + 8u) = (float)t5;
-	}
-	ecx = g_esp + 0x2Cu;
-	if (MEM32(g_esp + 0x60u) == 0u)
-	{
-		MEM32(g_esp + 0x60u) = ecx;
-		ebx_2 = MEM32(g_esp + 0x60u);
-		ecx = MEM32(g_esp + 0x6Cu);
-		eax = MEM32(g_esp + 0x70u);
-		f1 = x87_round(FLOAT_AT(ebx_2 + 4u) + FLOAT_AT(ecx + 4u));
-		t6 = x87_round(FLOAT_AT(ebx_2 + 8u) + FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx_2) + FLOAT_AT(ecx));
-		MEMF(eax + 4u) = (float)f1;
-		MEMF(eax + 8u) = (float)t6;
-		esi_2 = MEM32(g_esp);
-		g_esp = g_esp + 4u;
-		ebx_2 = MEM32(g_esp);
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 0x54u;
-		g_esp = g_esp + 0x18u;
-		*p_ebx = ebx_2;
-		*p_esi = esi_2;
+		position = ecx;
+		point = MEM32(frame + 0x58u);
+		rotation = esi + 0x30u;
+		out = MEM32(frame + 0x5Cu);
+		x86_call(vcTransformPoint_entry, 0x000AC938u, 4, out, rotation, point, position);
+		ignored = g_edx;
+		g_esp = g_esp + 0x60u;
 		return;
 	}
-	edx = MEM32(g_esp + 0x6Cu);
-	eax = MEM32(g_esp + 0x70u);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ecx;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edx;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi_2 + 0x30u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
-	x86_call(vcTransformPoint_entry, 0x000AC938u, 0);
-	g_esp = g_esp + 0x10u;
-	esi_2 = MEM32(g_esp);
-	g_esp = g_esp + 4u;
-	ebx_2 = MEM32(g_esp);
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 0x54u;
-	g_esp = g_esp + 0x18u;
-	*p_ebx = ebx_2;
-	*p_esi = esi_2;
+	bounds_out = frame + 0x30u;
+	level_handle = LevelInPlay;
+	LevelGetBounds(level_handle, bounds_out);
+	bounds_inset_b = frame + 0x54u;
+	bounds_inset_a = frame + 0x50u;
+	handle = LevelInPlay;
+	vcObjectCacheResolveFields(handle, bounds_inset_a, bounds_inset_b);
+	ebx = frame + 0x3Cu;
+	ecx = frame + 0x30u;
+	eax = frame;
+	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
+	t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
+	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+	MEMF(eax + 4u) = (float)f1;
+	MEMF(eax + 8u) = (float)t2;
+	ebx = frame;
+	eax = frame;
+	f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(0x3F000000u));
+	t3 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(0x3F000000u));
+	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(0x3F000000u));
+	MEMF(eax + 4u) = (float)f1;
+	MEMF(eax + 8u) = (float)t3;
+	ebx = frame + 0x30u;
+	ecx = frame;
+	eax = frame + 0x24u;
+	f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
+	t4 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
+	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
+	MEMF(eax + 4u) = (float)f1;
+	MEMF(eax + 8u) = (float)t4;
+	f0 = x87_round(FLOAT_AT(frame + 0x50u) + FLOAT_AT(frame + 0x54u));
+	MEMF(frame) = (float)x87_round(FLOAT_AT(frame) - f0);
+	MEMF(frame + 4u) = (float)x87_round(FLOAT_AT(frame + 4u) - f0);
+	MEMF(frame + 8u) = (float)x87_round(FLOAT_AT(frame + 8u) - f0);
+	ebx = frame + 0x18u;
+	ecx = frame + 0x24u;
+	eax = frame + 0xCu;
+	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
+	t5 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
+	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+	MEMF(eax + 4u) = (float)f1;
+	MEMF(eax + 8u) = (float)t5;
+	f0 = -FLOAT_AT(frame);
+	if (!(FLOAT_AT(frame + 0xCu) < f0))
+	{
+		if (FLOAT_AT(frame + 0xCu) > FLOAT_AT(frame))
+			MEM32(frame + 0xCu) = MEM32(frame);
+	}
+	else
+		MEMF(frame + 0xCu) = (float)f0;
+	f0 = -FLOAT_AT(frame + 4u);
+	if (!(FLOAT_AT(frame + 0x10u) < f0))
+	{
+		if (FLOAT_AT(frame + 0x10u) > FLOAT_AT(frame + 4u))
+			MEM32(frame + 0x10u) = MEM32(frame + 4u);
+	}
+	else
+		MEMF(frame + 0x10u) = (float)f0;
+	f0 = -FLOAT_AT(frame + 8u);
+	if (!(FLOAT_AT(frame + 0x14u) < f0))
+	{
+		if (FLOAT_AT(frame + 0x14u) > FLOAT_AT(frame + 8u))
+			MEM32(frame + 0x14u) = MEM32(frame + 8u);
+	}
+	else
+		MEMF(frame + 0x14u) = (float)f0;
+	ebx = frame + 0x24u;
+	ecx = frame + 0xCu;
+	eax = frame + 0x18u;
+	f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
+	t6 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
+	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
+	MEMF(eax + 4u) = (float)f1;
+	MEMF(eax + 8u) = (float)t6;
+	ecx = frame + 0x18u;
+	if (MEM32(frame + 0x4Cu) == 0u)
+	{
+		MEM32(frame + 0x4Cu) = ecx;
+		ebx = MEM32(frame + 0x4Cu);
+		ecx = MEM32(frame + 0x58u);
+		eax = MEM32(frame + 0x5Cu);
+		f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
+		t1 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
+		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
+		MEMF(eax + 4u) = (float)f1;
+		MEMF(eax + 8u) = (float)t1;
+		g_esp = g_esp + 0x60u;
+		return;
+	}
+	position = ecx;
+	point = MEM32(frame + 0x58u);
+	rotation = esi + 0x30u;
+	out = MEM32(frame + 0x5Cu);
+	x86_call(vcTransformPoint_entry, 0x000AC938u, 4, out, rotation, point, position);
+	ignored = g_edx;
+	g_esp = g_esp + 0x60u;
 }
 
 /* Clears a MoveToPointSteering's four force records (each: in use, weight, force, the function that
@@ -461,9 +419,7 @@ double MoveToPointSteeringGetArrivalRadius(uint32_t steering_handle)
 void MoveToPointSteeringSetFlags(uint32_t steering_handle, uint32_t flags)
 {
 	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
-	uint32_t saved_flags = 0;
 
-	saved_flags = flags;
 	eax = steering_handle;
 	if (eax != GameObjectLastHandle)
 	{
@@ -473,18 +429,20 @@ void MoveToPointSteeringSetFlags(uint32_t steering_handle, uint32_t flags)
 	else
 		eax = GameObjectLastObject;
 	if (eax != 0u)
-		MEM32(eax + 0x78u) = saved_flags;
+		MEM32(eax + 0x78u) = flags;
 }
 
 /* Sets an entity's controls (+0x20 forward, +0x24 sideways, +0x28 jetpack) from where the move-to-point
    steering wants to go, each clamped to -1..1. */
 void MoveToPointSteeringSetControls(uint32_t eax, uint32_t ecx, uint32_t arg0)
 {
-	uint32_t eax_2 = 0, ebx = 0, ecx_2 = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
-	uint32_t stack = 0, stack_2C = 0, stack_30 = 0, stack_34 = 0, stack_38 = 0, saved_arg0 = 0;
-	double f0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
+	uint32_t eax_2 = 0, ebx = 0, ecx_2 = 0, edx = 0, esi = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t stack_34 = 0, stack_38 = 0, saved_arg0 = 0;
+	float stack = 0, stack_2C = 0, stack_30 = 0;
+	double f0 = 0;
 
 	g_esp = g_esp - 0x24u;
+	frame = g_esp;
 	saved_arg0 = arg0;
 	esi = ecx;
 	if (eax != GameObjectLastHandle)
@@ -514,70 +472,51 @@ void MoveToPointSteeringSetControls(uint32_t eax, uint32_t ecx, uint32_t arg0)
 		return;
 	}
 	ecx_2 = MEM32(esi + 0x14u);
-	MEM32(g_esp + 0x18u) = MEM32(esi + 8u);
+	MEM32(frame + 0x18u) = MEM32(esi + 8u);
 	eax_2 = MEM32(esi + 0x20u);
-	MEM32(g_esp + 0x1Cu) = ecx_2;
+	MEM32(frame + 0x1Cu) = ecx_2;
 	ecx_2 = MEM32(esi);
-	MEM32(g_esp + 0x20u) = eax_2;
+	MEM32(frame + 0x20u) = eax_2;
 	eax_2 = MEM32(esi + 0xCu);
-	MEM32(g_esp + 0xCu) = ecx_2;
+	MEM32(frame + 0xCu) = ecx_2;
 	ecx_2 = MEM32(esi + 0x18u);
-	MEM32(g_esp + 0x10u) = eax_2;
+	MEM32(frame + 0x10u) = eax_2;
 	eax_2 = MEM32(esi + 4u);
-	MEM32(g_esp + 0x14u) = ecx_2;
+	MEM32(frame + 0x14u) = ecx_2;
 	ecx_2 = MEM32(esi + 0x10u);
-	MEM32(g_esp) = eax_2;
+	MEM32(frame) = eax_2;
 	eax_2 = MEM32(esi + 0x1Cu);
-	MEM32(g_esp + 4u) = ecx_2;
-	MEM32(g_esp + 8u) = eax_2;
+	MEM32(frame + 4u) = ecx_2;
+	MEM32(frame + 8u) = eax_2;
 	eax_2 = edx + 0x14u;
-	stack_30 = eax_2;
-	stack_34 = g_esp + 0x18u;
-	ebx = stack_34;
-	ecx_2 = stack_30;
-	t1 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx_2 + 8u));
-	stack_38 = float_to_bits((float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx_2 + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx_2)))));
-	stack_30 = eax_2;
-	stack_34 = g_esp + 0xCu;
-	ebx = stack_34;
-	ecx_2 = stack_30;
-	t2 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx_2 + 8u));
-	stack_2C = float_to_bits((float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx_2 + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx_2)))));
-	stack_30 = eax_2;
-	stack_34 = g_esp;
-	ebx = stack_34;
-	ecx_2 = stack_30;
-	t3 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx_2 + 8u));
-	stack = float_to_bits((float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx_2 + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx_2)))));
-	stack_30 = g_esp + 0x18u;
-	ebx = stack_30;
+	ebx = frame + 0x18u;
+	ecx_2 = eax_2;
+	stack_38 = float_to_bits((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx_2 + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx_2 + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx_2)))));
+	ebx = frame + 0xCu;
+	ecx_2 = eax_2;
+	stack_2C = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx_2 + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx_2 + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx_2))));
+	ebx = frame;
+	ecx_2 = eax_2;
+	stack = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx_2 + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx_2 + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx_2))));
+	ebx = frame + 0x18u;
 	ecx_2 = saved_arg0;
-	t4 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx_2 + 8u));
-	stack_34 = float_to_bits((float)x87_round(t4 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx_2 + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx_2)))));
-	f0 = x87_round(x87_float(stack_34) + x87_float(stack_38));
-	stack_34 = g_esp + 0xCu;
-	stack_30 = float_to_bits((float)f0);
-	ebx = stack_34;
+	stack_30 = (float)x87_round((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx_2 + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx_2 + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx_2)))) + x87_float(stack_38));
+	ebx = frame + 0xCu;
 	ecx_2 = saved_arg0;
-	t5 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx_2 + 8u));
-	stack_38 = float_to_bits((float)x87_round(t5 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx_2 + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx_2)))));
-	f0 = x87_round(x87_float(stack_38) + x87_float(stack_2C));
-	stack_2C = g_esp;
-	stack_38 = float_to_bits((float)f0);
-	ebx = stack_2C;
+	stack_38 = float_to_bits((float)x87_round((double)(float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx_2 + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx_2 + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx_2)))) + stack_2C));
+	ebx = frame;
 	ecx_2 = saved_arg0;
-	t6 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx_2 + 8u));
-	stack_34 = float_to_bits((float)x87_round(t6 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx_2 + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx_2)))));
+	stack_34 = float_to_bits((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx_2 + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx_2 + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx_2)))));
 	ecx_2 = MEM32(edx);
-	stack_34 = float_to_bits((float)x87_round(x87_float(stack_34) + x87_float(stack)));
-	if (!(x87_float(stack_30) >= 0.0f))
+	stack_34 = float_to_bits((float)x87_round(x87_float(stack_34) + stack));
+	if (!(stack_30 >= 0.0f))
 		esi = MEM32(ecx_2 + 0x6Cu);
 	else
 		esi = MEM32(ecx_2 + 0x68u);
 	if (!(FLOAT_AT(esi) > 0.0f))
 		f0 = 0.0f;
 	else
-		f0 = x87_round(x87_float(stack_30) / FLOAT_AT(esi));
+		f0 = x87_round(stack_30 / FLOAT_AT(esi));
 	esi = MEM32(ecx_2 + 0x74u);
 	if (!(FLOAT_AT(esi) > 0.0f))
 		stack_38 = 0u;
@@ -627,73 +566,61 @@ void MoveToPointSteeringSetControls(uint32_t eax, uint32_t ecx, uint32_t arg0)
    once the entity has all but stopped; with flag 1 once it is farther than the radius. */
 uint32_t MoveToPointSteeringCheckArrived(uint32_t steering, uint32_t entity, uint32_t own_handle)
 {
-	uint16_t eax_2 = 0, ecx_2 = 0;
-	uint32_t arg3 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, ignored = 0, ignored_2 = 0, kind = 0, object = 0, steering_handle = 0, vector = 0;
-	uint32_t stack_1C = 0, stack = 0, stack_24 = 0, stack_28 = 0, saved_own_handle = 0;
-	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
+	uint8_t eax_2 = 0, ecx_2 = 0;
+	uint32_t arg3 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, ignored = 0, kind = 0, object = 0, steering_handle = 0, vector = 0;
+	uint32_t saved_own_handle = 0;
+	float stack = 0;
+	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x18u;
+	frame = g_esp;
 	saved_own_handle = own_handle;
-	stack = steering + 0x7Cu;
 	ebp = entity + 8u;
-	stack_24 = ebp;
-	stack_28 = g_esp;
-	ebx = stack;
-	ecx = stack_24;
-	eax = stack_28;
+	ebx = steering + 0x7Cu;
+	ecx = ebp;
+	eax = frame;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 	t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
-	ecx = Entity_spec(entity);
-	if (MEM32(EntitySpec_walks(ecx)) != 0u)
-		MEM32(g_esp + 4u) = 0u;
-	vector = g_esp;
-	VectorNormalize(ecx, vector, &ignored, &ebx, &ebp, &f0);
-	stack_28 = float_to_bits((float)f0);
-	ecx_2 = (uint16_t)MoveToPointSteering_flags(steering);
+	if (MEM32(EntitySpec_walks(Entity_spec(entity))) != 0u)
+		MEM32(frame + 4u) = 0u;
+	vector = frame;
+	VectorNormalize(vector, &ignored, &f0);
+	stack = (float)f0;
+	ecx_2 = (uint8_t)MoveToPointSteering_flags(steering);
 	if ((ecx_2 & 1u) == 0u)
 	{
 		edx = 0u;
 		if ((ecx_2 & 0x10u) != 0u)
 		{
-			stack_24 = steering + 0x7Cu;
-			stack_1C = ebp;
-			stack = g_esp + 0xCu;
-			ebx = stack_1C;
-			ecx = stack_24;
-			eax = stack;
+			ebx = ebp;
+			ecx = steering + 0x7Cu;
+			eax = frame + 0xCu;
 			f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 			t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t2;
 			ebp = steering + 0x9Cu;
-			stack_1C = ebp;
-			stack = g_esp + 0xCu;
-			ebx = stack;
-			ecx = stack_1C;
-			t3 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-			stack_24 = float_to_bits((float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
-			if (x87_float(stack_24) > 0.0f)
+			ebx = frame + 0xCu;
+			ecx = ebp;
+			if ((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) > 0.0f)
 			{
-				stack_1C = ebp;
-				ebx = stack_1C;
-				t4 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u));
-				stack = float_to_bits((float)x87_round(sqrt(x87_round(t4 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx)))))));
-				if (x87_float(stack_28) <= x87_float(stack))
+				ebx = ebp;
+				if (stack <= (float)x87_round(sqrt(x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx)))))))
 					edx = 1u;
 			}
 		}
-		if (!(x87_float(stack_28) < (double)MoveToPointSteering_speed(steering)) && MEM32(steering + 0xA8u) == 0u && edx == 0u)
+		if (!(stack < (double)MoveToPointSteering_speed(steering)) && MEM32(steering + 0xA8u) == 0u && edx == 0u)
 		{
 			MoveToPointSteering_arrival_sent(steering) = 0u;
 			eax = 0u;
 			g_esp = g_esp + 0x18u;
 			return eax;
 		}
-		eax_2 = (uint16_t)MoveToPointSteering_flags(steering);
+		eax_2 = (uint8_t)MoveToPointSteering_flags(steering);
 		if ((eax_2 & 2u) == 0u)
 		{
 			if (MoveToPointSteering_arrival_sent(steering) == 0u)
@@ -704,20 +631,16 @@ uint32_t MoveToPointSteeringCheckArrived(uint32_t steering, uint32_t entity, uin
 				object = steering;
 				steering_handle = saved_own_handle;
 				MoveToPointSteering_arrival_sent(steering) = 1u;
-				SteeringFinish(steering_handle, object, kind, arg3, destroy, &ignored, &ignored_2);
+				SteeringFinish(steering_handle, object, kind, arg3, destroy);
 			}
 			eax = 1u;
 			g_esp = g_esp + 0x18u;
 			return eax;
 		}
 		eax = entity + 0x14u;
-		stack_1C = eax;
-		stack = eax;
-		ebx = stack;
-		ecx = stack_1C;
-		t5 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-		stack_24 = float_to_bits((float)x87_round(t5 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
-		if (!(x87_float(stack_24) < 4.0))
+		ebx = eax;
+		ecx = eax;
+		if (!((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) < 4.0))
 		{
 			MoveToPointSteering_arrival_sent(steering) = 0u;
 			eax = 0u;
@@ -736,14 +659,14 @@ uint32_t MoveToPointSteeringCheckArrived(uint32_t steering, uint32_t entity, uin
 			object = steering;
 			steering_handle = saved_own_handle;
 			MoveToPointSteering_arrival_sent(steering) = 1u;
-			SteeringFinish(steering_handle, object, kind, arg3, destroy, &ignored, &ignored_2);
+			SteeringFinish(steering_handle, object, kind, arg3, destroy);
 		}
 		MEM32(steering + 0xA8u) = ebx;
 		eax = 1u;
 		g_esp = g_esp + 0x18u;
 		return eax;
 	}
-	if (!(x87_float(stack_28) > (double)MoveToPointSteering_speed(steering)))
+	if (!(stack > (double)MoveToPointSteering_speed(steering)))
 	{
 		MoveToPointSteering_arrival_sent(steering) = 0u;
 		eax = 0u;
@@ -757,7 +680,7 @@ uint32_t MoveToPointSteeringCheckArrived(uint32_t steering, uint32_t entity, uin
 		kind = 0u;
 		object = steering;
 		steering_handle = saved_own_handle;
-		SteeringFinish(steering_handle, object, kind, arg3, destroy, &ignored, &ignored_2);
+		SteeringFinish(steering_handle, object, kind, arg3, destroy);
 	}
 	eax = 1u;
 	MoveToPointSteering_arrival_sent(steering) = 1u;
@@ -773,16 +696,16 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
 {
 	bool L_0D47E1 = false;
 	uint8_t edx = 0;
-	uint32_t a = 0, a_2 = 0, arg0 = 0, arg3 = 0, average = 0, b = 0, b_2 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, margin = 0, out = 0, out_2 = 0, own_handle = 0, position = 0, position_2 = 0, result = 0, sample = 0, steering_handle = 0, time_ms = 0, vector = 0, vector_2 = 0;
-	uint32_t stack = 0, stack_38 = 0, saved_time = 0, stack_1FFFFC = 0, stack_200000 = 0;
-	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0;
+	uint32_t a = 0, a_2 = 0, arg0 = 0, arg3 = 0, average = 0, b = 0, b_2 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, margin = 0, out = 0, out_2 = 0, own_handle = 0, position = 0, position_2 = 0, result = 0, sample = 0, steering_handle = 0, time_ms = 0, vector = 0, vector_2 = 0;
+	uint32_t saved_time = 0, stack_200000 = 0;
+	float stack = 0;
+	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x30u;
-	stack_200000 = entry;
-	stack_1FFFFC = object;
+	frame = g_esp;
 	saved_time = time;
-	ebx = MEM32(stack_200000);
-	esi = stack_1FFFFC;
+	ebx = MEM32(entry);
+	esi = object;
 	eax = MEM32(esi);
 	if (eax != GameObjectLastHandle)
 	{
@@ -792,9 +715,9 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
 	}
 	else
 		edi = GameObjectLastObject;
-	MEM32(g_esp) = 0u;
-	MEM32(g_esp + 4u) = 0u;
-	MEM32(g_esp + 8u) = 0u;
+	MEM32(frame) = 0u;
+	MEM32(frame + 4u) = 0u;
+	MEM32(frame + 8u) = 0u;
 	if (edi == 0u)
 	{
 		g_esp = g_esp + 0x30u;
@@ -802,11 +725,11 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
 	}
 	if (((MEM32(esi + 0x78u) >> 8) & 1u) != 0u)
 	{
-		position = g_esp;
+		position = frame;
 		eax = ebx;
 		MoveToPointSteeringBlendForces(eax, position);
 		ecx = edi + 0x30u;
-		arg0 = g_esp;
+		arg0 = frame;
 		eax = ebx;
 		MoveToPointSteeringSetControls(eax, ecx, arg0);
 		f0 = -FLOAT_AT(esi + 0x98u);
@@ -825,11 +748,11 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
 		eax = MoveToPointSteeringCheckArrived(esi, edi, own_handle);
 		if (eax == 0u)
 		{
-			position = g_esp;
+			position = frame;
 			eax = ebx;
 			MoveToPointSteeringBlendForces(eax, position);
 			ecx = edi + 0x30u;
-			arg0 = g_esp;
+			arg0 = frame;
 			eax = ebx;
 			MoveToPointSteeringSetControls(eax, ecx, arg0);
 			f0 = -FLOAT_AT(esi + 0x98u);
@@ -869,7 +792,7 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
 			kind = 0u;
 			object = esi;
 			steering_handle = ebx;
-			SteeringFinish(steering_handle, object, kind, arg3, destroy, &eax, &ignored);
+			eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 			g_esp = g_esp + 0x30u;
 			return eax;
 		}
@@ -878,7 +801,7 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
 		kind = 0u;
 		object = esi;
 		steering_handle = ebx;
-		SteeringFinish(steering_handle, object, kind, arg3, destroy, &ignored_3, &ignored);
+		SteeringFinish(steering_handle, object, kind, arg3, destroy);
 	}
 	L_0D47E1 = ((MEM32(esi + 0x78u) >> 8) & 8u) == 0u;
 	if (!L_0D47E1)
@@ -896,7 +819,7 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
 				kind = 0u;
 				object = esi;
 				steering_handle = ebx;
-				SteeringFinish(steering_handle, object, kind, arg3, destroy, &eax, &ignored);
+				eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 				g_esp = g_esp + 0x30u;
 				return eax;
 			}
@@ -906,51 +829,43 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
 			object = esi;
 			steering_handle = ebx;
 			MEM32(esi + 0x520u) = MEM32(esi + 0x51Cu) + ebp;
-			SteeringFinish(steering_handle, object, kind, arg3, destroy, &ignored_3, &ignored);
+			SteeringFinish(steering_handle, object, kind, arg3, destroy);
 		}
 	}
 	MEM32(edi + 0x2Cu) = 0u;
 	if ((MEM8(esi + 0x78u) & 0x40u) != 0u && FLOAT_AT(edi + 0x20u) > 0.0f)
 	{
-		MEM32(g_esp + 0x18u) = MEM32(edi + 0x38u);
-		MEM32(g_esp + 0x1Cu) = MEM32(edi + 0x44u);
+		MEM32(frame + 0x18u) = MEM32(edi + 0x38u);
+		MEM32(frame + 0x1Cu) = MEM32(edi + 0x44u);
 		ebp = esi + 0x7Cu;
-		MEM32(g_esp + 0x20u) = MEM32(edi + 0x50u);
-		stack_1FFFFC = edi + 8u;
-		stack_38 = ebp;
-		stack_200000 = g_esp + 0x24u;
-		ebx = stack_38;
-		ecx = stack_1FFFFC;
-		eax = stack_200000;
+		MEM32(frame + 0x20u) = MEM32(edi + 0x50u);
+		ebx = ebp;
+		ecx = edi + 8u;
+		eax = frame + 0x24u;
 		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 		t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
-		vector_2 = g_esp + 0x24u;
-		result = g_esp + 0xCu;
-		Vector3NormalizeReturnLength(result, vector_2, &ignored, &f0_2);
-		stack = float_to_bits((float)f0_2);
-		stack_200000 = g_esp + 0xCu;
-		stack_1FFFFC = g_esp + 0x18u;
-		ebx = stack_1FFFFC;
-		ecx = stack_200000;
-		t2 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-		stack_38 = float_to_bits((float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
-		if (x87_float(stack_38) > 0.5)
+		vector_2 = frame + 0x24u;
+		result = frame + 0xCu;
+		f0_2 = Vector3NormalizeReturnLength(result, vector_2);
+		stack = (float)f0_2;
+		ebx = frame + 0x18u;
+		ecx = frame + 0xCu;
+		if ((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) > 0.5)
 		{
 			b_2 = esi + 0x88u;
 			a_2 = ebp;
-			out = g_esp + 0xCu;
+			out = frame + 0xCu;
 			VectorSubtract(out, a_2, b_2);
-			ecx = g_esp + 0xCu;
-			vector = ecx;
-			VectorNormalize(ecx, vector, &ignored_3, &ebx, &ebp, &f0_2);
-			b = g_esp + 0xCu;
+			vector = frame + 0xCu;
+			VectorNormalize(vector, &ignored_3, &f0_2);
+			b = frame + 0xCu;
 			stack_200000 = float_to_bits((float)x87_round(f0_2 * 33.0));
-			a = g_esp + 0x18u;
+			a = frame + 0x18u;
 			f0_2 = Vector3DotProduct(a, b);
-			if (f0_2 > 0.707f && x87_round(FLOAT_AT(MEM32(MEM32(edi) + 0x68u)) * 0.9f) < x87_float(stack_200000) && x87_float(stack) > FLOAT_AT(esi + 0x94u))
+			if (f0_2 > 0.707f && x87_round(FLOAT_AT(MEM32(MEM32(edi) + 0x68u)) * 0.9f) < x87_float(stack_200000) && stack > FLOAT_AT(esi + 0x94u))
 				MEM32(edi + 0x2Cu) = 0x3F800000u;
 		}
 	}
@@ -971,11 +886,10 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
 void MoveToPointSteeringInit(uint32_t steering_handle, uint32_t object, uint32_t data, uint32_t entry, uint32_t time)
 {
 	uint32_t eax = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, steering_handle_2 = 0;
-	uint32_t saved_time = 0, saved_entry = 0;
+	uint32_t saved_entry = 0;
 	double f0 = 0;
 
 	saved_entry = entry;
-	saved_time = time;
 	eax = Steering_entity(data);
 	if (eax != GameObjectLastHandle)
 	{
@@ -1027,7 +941,7 @@ void MoveToPointSteeringInit(uint32_t steering_handle, uint32_t object, uint32_t
 	else
 		eax = 1u;
 	MEM32(object + 0xC0u) = eax;
-	eax = saved_time;
+	eax = time;
 	MoveToPointSteering_los_clear_time(object) = eax;
 	MoveToPointSteering_los_interval(object) = 0xFAu;
 	MoveToPointSteering_los_next_time(object) = eax + 0xFAu;
@@ -1502,7 +1416,7 @@ void StrafeAttackSteeringAdvanceStep(uint32_t steering_entry)
 
 /* The StrafeAttackSteering's update in states 0 (1 s) and 4 (3 s): strafes left while it keeps facing
    the target (SteeringFaceTarget); ends when the target is dead. */
-uint32_t StrafeAttackSteeringUpdateStrafeLeft(uint32_t ebp, uint32_t entry, uint32_t object)
+uint32_t StrafeAttackSteeringUpdateStrafeLeft(uint32_t entry, uint32_t object)
 {
 	uint32_t arg3 = 0, destroy = 0, eax = 0, ebx = 0, edi = 0, entity_handle = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, kind = 0, steering_handle = 0, target_handle = 0;
 	double f0 = 0;
@@ -1529,7 +1443,7 @@ uint32_t StrafeAttackSteeringUpdateStrafeLeft(uint32_t ebp, uint32_t entry, uint
 		Entity_control_sideways(edi) = (float)x87_round(f0 * -1.0);
 		target_handle = StrafeAttackSteering_target(esi);
 		entity_handle = Steering_entity(esi);
-		eax = SteeringFaceTarget(ebp, entity_handle, target_handle);
+		eax = SteeringFaceTarget(entity_handle, target_handle);
 		return eax;
 	}
 	destroy = 1u;
@@ -1537,13 +1451,13 @@ uint32_t StrafeAttackSteeringUpdateStrafeLeft(uint32_t ebp, uint32_t entry, uint
 	kind = eax;
 	object = esi;
 	steering_handle = ebx;
-	SteeringFinish(steering_handle, object, kind, arg3, destroy, &eax, &ignored);
+	eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 	return eax;
 }
 
 /* The StrafeAttackSteering's update in states 1 (1 s) and 3 (3 s): strafes right while it keeps facing
    the target (SteeringFaceTarget); ends when the target is dead. */
-uint32_t StrafeAttackSteeringUpdateTurnPositive(uint32_t ebp, uint32_t entry, uint32_t object)
+uint32_t StrafeAttackSteeringUpdateTurnPositive(uint32_t entry, uint32_t object)
 {
 	uint32_t arg3 = 0, destroy = 0, eax = 0, ebx = 0, edi = 0, entity_handle = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, kind = 0, steering_handle = 0, target_handle = 0;
 
@@ -1568,7 +1482,7 @@ uint32_t StrafeAttackSteeringUpdateTurnPositive(uint32_t ebp, uint32_t entry, ui
 		Entity_control_forward_BITS(edi) = 0u;
 		target_handle = StrafeAttackSteering_target(esi);
 		entity_handle = Steering_entity(esi);
-		eax = SteeringFaceTarget(ebp, entity_handle, target_handle);
+		eax = SteeringFaceTarget(entity_handle, target_handle);
 		return eax;
 	}
 	destroy = 1u;
@@ -1576,7 +1490,7 @@ uint32_t StrafeAttackSteeringUpdateTurnPositive(uint32_t ebp, uint32_t entry, ui
 	kind = eax;
 	object = esi;
 	steering_handle = ebx;
-	SteeringFinish(steering_handle, object, kind, arg3, destroy, &eax, &ignored);
+	eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 	return eax;
 }
 
@@ -1610,7 +1524,7 @@ uint32_t StrafeAttackSteeringUpdateHold(uint32_t entry, uint32_t object)
 		Entity_control_boost_BITS(esi) = ebx;
 		target_handle = StrafeAttackSteering_target(edi);
 		entity_handle = Steering_entity(edi);
-		eax = SteeringFaceTarget(ebp, entity_handle, target_handle);
+		eax = SteeringFaceTarget(entity_handle, target_handle);
 		return eax;
 	}
 	destroy = 1u;
@@ -1618,7 +1532,7 @@ uint32_t StrafeAttackSteeringUpdateHold(uint32_t entry, uint32_t object)
 	kind = ebx;
 	object = edi;
 	steering_handle = ebp;
-	SteeringFinish(steering_handle, object, kind, arg3, destroy, &eax, &ignored);
+	eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 	return eax;
 }
 
@@ -1876,15 +1790,12 @@ void StrafeAttackSteering_Register(uint32_t family)
    steering it has when that is one, else destroys it and makes one. Hands back its handle. */
 uint32_t StrafeAttackSteeringCreateOrUpdate(uint32_t steering_handle, uint32_t entity_handle, uint32_t redirect, uint32_t target_handle, uint32_t turn_input, uint32_t kind)
 {
-	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0, start_data = 0, start_data_size = 0, type = 0;
-	uint32_t saved_kind = 0, saved_turn_input = 0, saved_target_handle = 0, saved_redirect = 0, saved_steering_handle = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, esi = 0, family = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0, start_data = 0, start_data_size = 0, type = 0;
+	uint32_t saved_steering_handle = 0;
 
 	g_esp = g_esp - 0x14u;
+	frame = g_esp;
 	saved_steering_handle = steering_handle;
-	saved_redirect = redirect;
-	saved_target_handle = target_handle;
-	saved_turn_input = turn_input;
-	saved_kind = kind;
 	esi = entity_handle;
 	if (esi != GameObjectLastHandle)
 	{
@@ -1898,23 +1809,23 @@ uint32_t StrafeAttackSteeringCreateOrUpdate(uint32_t steering_handle, uint32_t e
 		g_esp = g_esp + 0x14u;
 		return eax;
 	}
-	MEM32(g_esp) = 0u;
-	MEM32(g_esp + 4u) = 0u;
-	MEM32(g_esp + 8u) = 0u;
-	MEM32(g_esp + 0xCu) = 0u;
-	MEM32(g_esp) = esi;
+	MEM32(frame) = 0u;
+	MEM32(frame + 4u) = 0u;
+	MEM32(frame + 8u) = 0u;
+	MEM32(frame + 0xCu) = 0u;
+	MEM32(frame) = esi;
 	esi = saved_steering_handle;
-	MEM32(g_esp + 0xCu) = saved_turn_input;
-	MEM32(g_esp + 0x10u) = 0u;
-	MEM32(g_esp + 4u) = saved_redirect;
-	MEM32(g_esp + 8u) = saved_target_handle;
-	MEM32(g_esp + 0x10u) = saved_kind;
+	MEM32(frame + 0xCu) = turn_input;
+	MEM32(frame + 0x10u) = 0u;
+	MEM32(frame + 4u) = redirect;
+	MEM32(frame + 8u) = target_handle;
+	MEM32(frame + 0x10u) = kind;
 	if ((esi & 0x3F800u) != 0x2800u)
 	{
 		handle = esi;
 		GameObjectDestroy(handle, &ignored_3, &ignored, &ignored_2);
 		start_data_size = 0x14u;
-		start_data = g_esp;
+		start_data = frame;
 		type = 5u;
 		family = 0xAu;
 		GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored, &ignored_2);
@@ -1933,7 +1844,7 @@ uint32_t StrafeAttackSteeringCreateOrUpdate(uint32_t steering_handle, uint32_t e
 		handle = esi;
 		GameObjectDestroy(handle, &ignored_3, &ignored, &ignored_2);
 		start_data_size = 0x14u;
-		start_data = g_esp;
+		start_data = frame;
 		type = 5u;
 		family = 0xAu;
 		GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored, &ignored_2);
@@ -1941,12 +1852,12 @@ uint32_t StrafeAttackSteeringCreateOrUpdate(uint32_t steering_handle, uint32_t e
 		return eax;
 	}
 	data_size = 0x14u;
-	data = g_esp;
+	data = frame;
 	receiver = esi;
 	sender = 0u;
 	message_id = 0xFFF9u;
 	arg5 = 0u;
-	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &esi);
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2);
 	eax = esi;
 	g_esp = g_esp + 0x14u;
 	return eax;
@@ -2296,14 +2207,14 @@ void LookAroundSteeringInit(uint32_t entry, uint32_t object, uint32_t data)
    are; LookAroundSteering_StateMachine takes pattern 5 or 6 from it. */
 uint32_t LookAroundSteeringCheckSides(uint32_t entity, uint32_t distance)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, filter = 0, hit = 0, ignored = 0, ray = 0;
-	uint32_t stack_4C = 0, stack = 0, saved_distance = 0, saved_entity = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, filter = 0, frame = 0, hit = 0, ignored = 0, ray = 0;
+	uint32_t saved_distance = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x48u;
-	saved_entity = entity;
+	frame = g_esp;
 	saved_distance = distance;
-	esi = saved_entity;
+	esi = entity;
 	edi = 0u;
 	ebp = 0u;
 	if (esi == 0u || (int32_t)MEM32(esi + 0x198u) < (int32_t)edi)
@@ -2314,60 +2225,58 @@ uint32_t LookAroundSteeringCheckSides(uint32_t entity, uint32_t distance)
 	}
 	edx = MEM32(esi + 0x48u);
 	ecx = MEM32(esi + 0x3Cu);
-	MEM32(g_esp + 0xCu) = MEM32(esi + 0x30u);
+	MEM32(frame + 0xCu) = MEM32(esi + 0x30u);
 	eax = MEM32(esi + 8u);
-	MEM32(g_esp + 0x14u) = edx;
+	MEM32(frame + 0x14u) = edx;
 	edx = MEM32(esi + 0x10u);
-	MEM32(g_esp) = eax;
-	MEM32(g_esp + 8u) = edx;
-	MEM32(g_esp + 0x10u) = ecx;
+	MEM32(frame) = eax;
+	MEM32(frame + 8u) = edx;
+	MEM32(frame + 0x10u) = ecx;
 	ecx = MEM32(esi + 0xCu);
-	hit = g_esp + 0x1Cu;
-	MEM32(g_esp + 0x18u) = distance;
-	MEM32(g_esp + 4u) = ecx;
+	hit = frame + 0x1Cu;
+	MEM32(frame + 0x18u) = distance;
+	MEM32(frame + 4u) = ecx;
 	ecx = MEM32(esi + 0x194u);
 	filter = 1u;
 	ebx = 0x9BF0u;
-	ray = g_esp;
-	MEM32(g_esp + 0x20u) = edi;
-	MEM32(g_esp + 0x28u) = edi;
-	MEM32(g_esp + 0x2Cu) = ebp;
-	MEM32(g_esp + 0x30u) = ebp;
-	MEM32(g_esp + 0x34u) = ebp;
-	MEM32(g_esp + 0x38u) = ebp;
-	MEM32(g_esp + 0x3Cu) = ebp;
-	MEM32(g_esp + 0x40u) = ebp;
-	MEM32(g_esp + 0x44u) = ebp;
-	MEM32(g_esp + 0x1Cu) = ecx;
-	MEM32(g_esp + 0x24u) = 0x9BF0u;
+	ray = frame;
+	MEM32(frame + 0x20u) = edi;
+	MEM32(frame + 0x28u) = edi;
+	MEM32(frame + 0x2Cu) = ebp;
+	MEM32(frame + 0x30u) = ebp;
+	MEM32(frame + 0x34u) = ebp;
+	MEM32(frame + 0x38u) = ebp;
+	MEM32(frame + 0x3Cu) = ebp;
+	MEM32(frame + 0x40u) = ebp;
+	MEM32(frame + 0x44u) = ebp;
+	MEM32(frame + 0x1Cu) = ecx;
+	MEM32(frame + 0x24u) = 0x9BF0u;
 	SceneHitTreeRaycast(ray, filter, hit, &eax, &ignored);
 	if (eax != 0u)
 		ebp = 2u;
 	ecx = MEM32(esi + 0x194u);
-	MEM32(g_esp + 0x20u) = edi;
-	MEM32(g_esp + 0x28u) = edi;
-	MEM32(g_esp + 0x2Cu) = 0u;
-	MEM32(g_esp + 0x30u) = 0u;
-	MEM32(g_esp + 0x34u) = 0u;
-	MEM32(g_esp + 0x38u) = 0u;
-	MEM32(g_esp + 0x3Cu) = 0u;
-	MEM32(g_esp + 0x40u) = 0u;
-	MEM32(g_esp + 0x44u) = 0u;
-	MEM32(g_esp + 0x1Cu) = ecx;
-	MEM32(g_esp + 0x24u) = ebx;
-	stack_4C = g_esp + 0xCu;
-	stack = g_esp + 0xCu;
-	ebx = stack_4C;
-	eax = stack;
+	MEM32(frame + 0x20u) = edi;
+	MEM32(frame + 0x28u) = edi;
+	MEM32(frame + 0x2Cu) = 0u;
+	MEM32(frame + 0x30u) = 0u;
+	MEM32(frame + 0x34u) = 0u;
+	MEM32(frame + 0x38u) = 0u;
+	MEM32(frame + 0x3Cu) = 0u;
+	MEM32(frame + 0x40u) = 0u;
+	MEM32(frame + 0x44u) = 0u;
+	MEM32(frame + 0x1Cu) = ecx;
+	MEM32(frame + 0x24u) = ebx;
+	ebx = frame + 0xCu;
+	eax = frame + 0xCu;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(0xBF800000u));
 	t1 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(0xBF800000u));
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(0xBF800000u));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
-	hit = g_esp + 0x1Cu;
+	hit = frame + 0x1Cu;
 	filter = 1u;
-	ray = g_esp;
-	MEM32(g_esp + 0x18u) = saved_distance;
+	ray = frame;
+	MEM32(frame + 0x18u) = saved_distance;
 	SceneHitTreeRaycast(ray, filter, hit, &eax, &ignored);
 	if (eax == 0u)
 	{
@@ -2721,7 +2630,7 @@ uint32_t HoldInputSteeringInit(uint32_t entry, uint32_t data, uint32_t object)
    (SteeringFinish), 0xFFFA clears the entity's slot. */
 uint32_t HoldInputSteering_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t arg3 = 0, data_2 = 0, destroy = 0, eax = 0, ebx = 0, ecx = 0, ignored = 0, ignored_2 = 0, kind = 0, object_2 = 0, slot = 0, steering_handle = 0;
+	uint32_t arg3 = 0, data_2 = 0, destroy = 0, eax = 0, ebx = 0, ecx = 0, kind = 0, object_2 = 0, slot = 0, steering_handle = 0;
 
 	eax = state;
 	ebx = entry;
@@ -2750,7 +2659,7 @@ uint32_t HoldInputSteering_StateMachine(uint32_t entry, uint32_t object, uint32_
 		arg3 = 1u;
 		kind = 0u;
 		steering_handle = ecx;
-		SteeringFinish(steering_handle, object, kind, arg3, destroy, &ignored, &ignored_2);
+		SteeringFinish(steering_handle, object, kind, arg3, destroy);
 		eax = 1u;
 		return eax;
 	}
@@ -2834,10 +2743,7 @@ uint32_t TurnToTargetSteeringReplace(uint32_t steering_handle, uint32_t data)
 uint32_t TurnToTargetSteeringSetAimTarget(uint32_t steering_handle, uint32_t target_handle, uint32_t enabled)
 {
 	uint32_t eax = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0;
-	uint32_t saved_enabled = 0, saved_target_handle = 0;
 
-	saved_target_handle = target_handle;
-	saved_enabled = enabled;
 	eax = steering_handle;
 	if (eax != GameObjectLastHandle)
 	{
@@ -2848,8 +2754,8 @@ uint32_t TurnToTargetSteeringSetAimTarget(uint32_t steering_handle, uint32_t tar
 		eax = GameObjectLastObject;
 	if (eax == 0u)
 		return eax;
-	ecx = saved_target_handle;
-	if (ecx == 0u || saved_enabled == 0u)
+	ecx = target_handle;
+	if (ecx == 0u || enabled == 0u)
 	{
 		TurnToTargetSteering_flags(eax) = TurnToTargetSteering_saved_flags(eax);
 		return eax;
@@ -2865,350 +2771,228 @@ uint32_t TurnToTargetSteeringSetAimTarget(uint32_t steering_handle, uint32_t tar
 
 /* The update of a TurnToTargetSteering with no timeout: works out the direction to face (flags) and
    turns the entity's yaw and pitch to it (EntityComputeYawTurn, EntityComputePitchTurn). */
-uint32_t TurnToTargetSteeringUpdate(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4)
+uint32_t TurnToTargetSteeringUpdate(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4)
 {
-	bool L_0D60E6 = false;
 	uint32_t zero = 0;
-	uint8_t ecx_2 = 0;
-	uint32_t a = 0, arg3_2 = 0, b = 0, destroy = 0, direction = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, entity = 0, esi_2 = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, matrix = 0, object = 0, object_handle = 0, out = 0, pitch = 0, pitch_2 = 0, result = 0, steering_handle = 0, target_pitch = 0, target_yaw = 0, vector = 0, vector_2 = 0, yaw = 0;
-	uint8_t t1 = 0;
-	double f0 = 0, f1 = 0, ignored64 = 0, t2 = 0, t3 = 0;
+	uint8_t ecx = 0;
+	uint32_t a = 0, arg3_2 = 0, b = 0, destroy = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, entity = 0, esi = 0, frame = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, matrix = 0, object = 0, object_handle = 0, out = 0, pitch = 0, pitch_2 = 0, result = 0, steering_handle = 0, target_pitch = 0, target_yaw = 0, vector = 0, vector_2 = 0, yaw = 0;
+	uint32_t stack_3C = 0, stack = 0;
+	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0;
 
-	g_esp = g_esp - 0x18u;
-	MEM32(g_esp + 4u) = arg0;
-	MEM32(g_esp + 8u) = arg1;
-	MEM32(g_esp + 0xCu) = arg2;
-	MEM32(g_esp + 0x10u) = arg3;
-	MEM32(g_esp + 0x14u) = arg4;
-	eax = MEM32(g_esp + 4u);
-	ecx = GameObjectLastHandle;
-	g_esp = g_esp - 0x2Cu;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebp;
-	ebp_2 = MEM32(eax);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	edi_2 = MEM32(g_esp + 0x40u);
-	eax = MEM32(edi_2);
-	if (eax != ecx)
+	g_esp = g_esp - 0x44u;
+	frame = g_esp;
+	MEM32(frame + 0x30u) = arg0;
+	MEM32(frame + 0x34u) = arg1;
+	MEM32(frame + 0x38u) = arg2;
+	MEM32(frame + 0x3Cu) = arg3;
+	MEM32(frame + 0x40u) = arg4;
+	ebp = MEM32(MEM32(frame + 0x30u));
+	edi = MEM32(frame + 0x34u);
+	eax = MEM32(edi);
+	if (eax != GameObjectLastHandle)
 	{
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = eax;
-		handle = MEM32(g_esp);
+		handle = eax;
 		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		esi_2 = eax;
-		g_esp = g_esp + 4u;
+		esi = eax;
 	}
 	else
-		esi_2 = GameObjectLastObject;
-	MEM32(g_esp + 0x20u) = 0u;
-	MEM32(g_esp + 0x24u) = 0u;
-	MEM32(g_esp + 0x28u) = 0u;
-	if (esi_2 == 0u)
+		esi = GameObjectLastObject;
+	MEM32(frame + 0x14u) = 0u;
+	MEM32(frame + 0x18u) = 0u;
+	MEM32(frame + 0x1Cu) = 0u;
+	if (esi == 0u)
 	{
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 0x2Cu;
-		g_esp = g_esp + 0x18u;
+		g_esp = g_esp + 0x44u;
 		return eax;
 	}
-	ecx_2 = (uint8_t)MEM32(edi_2 + 8u);
-	if ((ecx_2 & 0x10u) == 0u)
+	ecx = (uint8_t)MEM32(edi + 8u);
+	if ((ecx & 0x10u) == 0u)
 	{
-		if ((ecx_2 & 0x20u) == 0u)
+		if ((ecx & 0x20u) == 0u)
 		{
-			eax = MEM32(edi_2 + 0x14u);
+			eax = MEM32(edi + 0x14u);
 			if (eax == 0u)
 			{
-				if ((ecx_2 & 2u) == 0u)
+				if ((ecx & 2u) == 0u)
 				{
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = esi_2 + 8u;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = edi_2 + 0x18u;
-					edx = g_esp + 0x28u;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = edx;
-					out = MEM32(g_esp);
-					a = MEM32(g_esp + 4u);
-					b = MEM32(g_esp + 8u);
-					ecx = VectorSubtract(out, a, b);
-					g_esp = g_esp + 0xCu;
+					stack_3C = esi + 8u;
+					stack = edi + 0x18u;
+					out = frame + 0x14u;
+					a = stack;
+					b = stack_3C;
+					VectorSubtract(out, a, b);
 				}
 				else
 				{
-					ecx = MEM32(edi_2 + 0x28u);
-					edx = MEM32(edi_2 + 0x2Cu);
-					MEM32(g_esp + 0x20u) = MEM32(edi_2 + 0x24u);
-					MEM32(g_esp + 0x24u) = ecx;
-					MEM32(g_esp + 0x28u) = edx;
+					ecx_2 = MEM32(edi + 0x28u);
+					edx = MEM32(edi + 0x2Cu);
+					MEM32(frame + 0x14u) = MEM32(edi + 0x24u);
+					MEM32(frame + 0x18u) = ecx_2;
+					MEM32(frame + 0x1Cu) = edx;
 				}
 			}
 			else
 			{
 				if (eax != GameObjectLastHandle)
 				{
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = eax;
-					handle = MEM32(g_esp);
+					handle = eax;
 					GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-					g_esp = g_esp + 4u;
 				}
 				else
 					eax = GameObjectLastObject;
 				if (eax == 0u)
 				{
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = 1u;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = 0u;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = 1u;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = edi_2;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = ebp_2;
-					steering_handle = MEM32(g_esp);
-					object = MEM32(g_esp + 4u);
-					kind = MEM32(g_esp + 8u);
-					arg3_2 = MEM32(g_esp + 0xCu);
-					destroy = MEM32(g_esp + 0x10u);
-					SteeringFinish(steering_handle, object, kind, arg3_2, destroy, &ignored_3, &ecx);
-					g_esp = g_esp + 0x14u;
+					destroy = 1u;
+					arg3_2 = 0u;
+					kind = 1u;
+					object = edi;
+					steering_handle = ebp;
+					SteeringFinish(steering_handle, object, kind, arg3_2, destroy);
 				}
-				else if ((MEM8(edi_2 + 8u) & 4u) == 0u)
+				else if ((MEM8(edi + 8u) & 4u) == 0u)
 				{
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = esi_2 + 8u;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = eax + 8u;
-					edx = g_esp + 0x28u;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = edx;
-					out = MEM32(g_esp);
-					a = MEM32(g_esp + 4u);
-					b = MEM32(g_esp + 8u);
-					ecx = VectorSubtract(out, a, b);
-					g_esp = g_esp + 0xCu;
+					stack_3C = esi + 8u;
+					stack = eax + 8u;
+					out = frame + 0x14u;
+					a = stack;
+					b = stack_3C;
+					VectorSubtract(out, a, b);
 				}
 				else
 				{
-					ecx = MEM32(eax + 0x38u);
-					MEM32(g_esp + 0x20u) = ecx;
-					MEM32(g_esp + 0x24u) = MEM32(eax + 0x44u);
-					MEM32(g_esp + 0x28u) = MEM32(eax + 0x50u);
+					MEM32(frame + 0x14u) = MEM32(eax + 0x38u);
+					MEM32(frame + 0x18u) = MEM32(eax + 0x44u);
+					MEM32(frame + 0x1Cu) = MEM32(eax + 0x50u);
 				}
 			}
 		}
 		else
 		{
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = esi_2 + 0x14u;
-			edx = g_esp + 0x24u;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = edx;
-			result = MEM32(g_esp);
-			vector_2 = MEM32(g_esp + 4u);
-			Vector3NormalizeReturnLength(result, vector_2, &ecx, &ignored64);
-			g_esp = g_esp + 8u;
+			vector_2 = esi + 0x14u;
+			result = frame + 0x14u;
+			Vector3NormalizeReturnLength(result, vector_2);
 		}
 	}
 	else
 	{
-		ecx = MEM32(esi_2 + 0x20Cu);
-		MEM32(g_esp + 0x20u) = ecx;
-		MEM32(g_esp + 0x24u) = MEM32(esi_2 + 0x210u);
-		MEM32(g_esp + 0x28u) = MEM32(esi_2 + 0x214u);
+		MEM32(frame + 0x14u) = MEM32(esi + 0x20Cu);
+		MEM32(frame + 0x18u) = MEM32(esi + 0x210u);
+		MEM32(frame + 0x1Cu) = MEM32(esi + 0x214u);
 	}
-	t1 = MEM8(edi_2 + 8u) & 8u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebx;
-	if (t1 != 0u)
+	if ((MEM8(edi + 8u) & 8u) != 0u)
 	{
-		ecx = g_esp + 0x24u;
-		MEM32(g_esp + 0x18u) = 0xBF800000u;
-		MEM32(g_esp + 0x20u) = g_esp + 0x24u;
-		MEM32(g_esp + 0x1Cu) = ecx;
-		ebx = MEM32(g_esp + 0x20u);
-		eax = MEM32(g_esp + 0x1Cu);
-		f1 = x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(g_esp + 0x18u));
-		t2 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(g_esp + 0x18u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * FLOAT_AT(g_esp + 0x18u));
+		MEM32(frame + 8u) = 0xBF800000u;
+		MEM32(frame + 0x10u) = frame + 0x14u;
+		MEM32(frame + 0xCu) = frame + 0x14u;
+		ebx = MEM32(frame + 0x10u);
+		eax = MEM32(frame + 0xCu);
+		f1 = x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(frame + 8u));
+		t1 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(frame + 8u));
+		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * FLOAT_AT(frame + 8u));
 		MEMF(eax + 4u) = (float)f1;
-		MEMF(eax + 8u) = (float)t2;
+		MEMF(eax + 8u) = (float)t1;
 	}
-	edx = g_esp + 0x24u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edx;
-	vector = MEM32(g_esp);
-	VectorNormalize(ecx, vector, &ignored_3, &ebx, &ebp_2, &ignored64);
-	ecx = MEM32(edi_2);
-	eax = g_esp + 0x34u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ecx;
-	object_handle = MEM32(g_esp);
-	direction = MEM32(g_esp + 4u);
-	ObjectHandleGetForward(object_handle, direction, &ebx, &ebp_2);
-	f0 = fabs(x87_round(FLOAT_AT(g_esp + 0x3Cu) - FLOAT_AT(g_esp + 0x30u)));
-	g_esp = g_esp + 0xCu;
-	if (f0 > 0.03f || fabs(x87_round(FLOAT_AT(g_esp + 0x34u) - FLOAT_AT(g_esp + 0x28u))) > 0.03f || fabs(x87_round(FLOAT_AT(g_esp + 0x38u) - FLOAT_AT(g_esp + 0x2Cu))) > 0.03f)
+	vector = frame + 0x14u;
+	VectorNormalize(vector, &ignored_3, &ignored64);
+	direction = frame + 0x20u;
+	object_handle = MEM32(edi);
+	ObjectHandleGetForward(object_handle, direction);
+	if (fabs(x87_round(FLOAT_AT(frame + 0x20u) - FLOAT_AT(frame + 0x14u))) > 0.03f || fabs(x87_round(FLOAT_AT(frame + 0x24u) - FLOAT_AT(frame + 0x18u))) > 0.03f || fabs(x87_round(FLOAT_AT(frame + 0x28u) - FLOAT_AT(frame + 0x1Cu))) > 0.03f)
 		eax = 1u;
 	else
 		eax = 0u;
 	zero = eax == 0u;
-	ecx = zero;
-	L_0D60E6 = ecx == 0u || fabs(FLOAT_AT(esi_2 + 0x54u)) > 0.0001f;
-	if (!L_0D60E6)
+	ecx_2 = zero;
+	if (ecx_2 != 0u && !(fabs(FLOAT_AT(esi + 0x54u)) > 0.0001f))
 	{
-		f0 = fabs(FLOAT_AT(esi_2 + 0x58u));
-		t3 = 0.0001f;
-		eax = (uint16_t)x87_status(f0, t3, 0u);
-		L_0D60E6 = f0 > t3;
-		if (!L_0D60E6)
+		f0 = fabs(FLOAT_AT(esi + 0x58u));
+		t2 = 0.0001f;
+		eax = (uint16_t)x87_status(f0, t2, 0u);
+		if (!(f0 > t2))
 		{
-			if (ecx == 0u)
+			if (ecx_2 == 0u)
 			{
-				MEM32(edi_2 + 0x10u) = 0u;
-				g_esp = g_esp + 4u;
-				g_esp = g_esp + 4u;
-				g_esp = g_esp + 4u;
-				g_esp = g_esp + 4u;
-				g_esp = g_esp + 0x2Cu;
-				g_esp = g_esp + 0x18u;
+				MEM32(edi + 0x10u) = 0u;
+				g_esp = g_esp + 0x44u;
 				return eax;
 			}
+			eax = MEM32(edi + 0x10u);
+			if (eax == 0u)
+			{
+				destroy = ~MEM32(edi + 8u) & 1u;
+				arg3_2 = 1u;
+				kind = 1u;
+				object = edi;
+				steering_handle = ebp;
+				eax = SteeringFinish(steering_handle, object, kind, arg3_2, destroy);
+			}
+			MEM32(edi + 0x10u) = 1u;
+			g_esp = g_esp + 0x44u;
+			return eax;
 		}
 	}
-	if (L_0D60E6)
+	pitch_2 = frame + 4u;
+	heading = frame + 0x34u;
+	matrix = esi + 0x30u;
+	MatrixGetHeadingPitch(matrix, heading, pitch_2);
+	pitch_2 = frame;
+	heading = frame + 0x30u;
+	matrix = frame + 0x14u;
+	MatrixGetPitchHeading(matrix, heading, pitch_2);
+	if (MEM32(MEM32(MEM32(esi) + 0xE8u)) != 0u || (MEM32(edi) & 0x3F800u) == 0x10000u)
 	{
-		edx = g_esp + 0x14u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = edx;
-		eax = g_esp + 0x48u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = eax;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = esi_2 + 0x30u;
-		matrix = MEM32(g_esp);
-		heading = MEM32(g_esp + 4u);
-		pitch_2 = MEM32(g_esp + 8u);
-		MatrixGetHeadingPitch(matrix, heading, pitch_2);
-		edx = g_esp + 0x1Cu;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = edx;
-		eax = g_esp + 0x50u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = eax;
-		ecx = g_esp + 0x38u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = ecx;
-		matrix = MEM32(g_esp);
-		heading = MEM32(g_esp + 4u);
-		pitch_2 = MEM32(g_esp + 8u);
-		MatrixGetPitchHeading(matrix, heading, pitch_2);
-		g_esp = g_esp + 0x18u;
-		if (MEM32(MEM32(MEM32(esi_2) + 0xE8u)) != 0u || (MEM32(edi_2) & 0x3F800u) == 0x10000u)
+		target_yaw = MEM32(frame + 0x30u);
+		yaw = MEM32(frame + 0x34u);
+		entity = esi;
+		eax = EntityComputeYawTurn(entity, yaw, target_yaw);
+		ecx_2 = eax;
+		if (ecx_2 == 0u)
 		{
-			eax = MEM32(g_esp + 0x40u);
-			ecx = MEM32(g_esp + 0x44u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = ecx;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = esi_2;
-			entity = MEM32(g_esp);
-			yaw = MEM32(g_esp + 4u);
-			target_yaw = MEM32(g_esp + 8u);
-			eax = EntityComputeYawTurn(entity, yaw, target_yaw);
-			ecx = eax;
-			g_esp = g_esp + 0xCu;
-			if (ecx == 0u)
-			{
-				MEM32(edi_2 + 0x10u) = 0u;
-				g_esp = g_esp + 4u;
-				g_esp = g_esp + 4u;
-				g_esp = g_esp + 4u;
-				g_esp = g_esp + 4u;
-				g_esp = g_esp + 0x2Cu;
-				g_esp = g_esp + 0x18u;
-				return eax;
-			}
+			MEM32(edi + 0x10u) = 0u;
+			g_esp = g_esp + 0x44u;
+			return eax;
 		}
-		else
+		eax = MEM32(edi + 0x10u);
+		if (eax == 0u)
 		{
-			edx = MEM32(g_esp + 0x40u);
-			eax = MEM32(g_esp + 0x44u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = edx;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = esi_2;
-			entity = MEM32(g_esp);
-			yaw = MEM32(g_esp + 4u);
-			target_yaw = MEM32(g_esp + 8u);
-			eax = EntityComputeYawTurn(entity, yaw, target_yaw);
-			ecx = MEM32(g_esp + 0x1Cu);
-			edx = MEM32(g_esp + 0x20u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = ecx;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = edx;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = esi_2;
-			ebx_2 = eax;
-			entity = MEM32(g_esp);
-			pitch = MEM32(g_esp + 4u);
-			target_pitch = MEM32(g_esp + 8u);
-			eax = EntityComputePitchTurn(entity, pitch, target_pitch);
-			g_esp = g_esp + 0x18u;
-			if (ebx_2 == 0u || eax == 0u)
-			{
-				MEM32(edi_2 + 0x10u) = 0u;
-				g_esp = g_esp + 4u;
-				g_esp = g_esp + 4u;
-				g_esp = g_esp + 4u;
-				g_esp = g_esp + 4u;
-				g_esp = g_esp + 0x2Cu;
-				g_esp = g_esp + 0x18u;
-				return eax;
-			}
+			destroy = ~MEM32(edi + 8u) & 1u;
+			arg3_2 = 1u;
+			kind = 1u;
+			object = edi;
+			steering_handle = ebp;
+			eax = SteeringFinish(steering_handle, object, kind, arg3_2, destroy);
 		}
+		MEM32(edi + 0x10u) = 1u;
+		g_esp = g_esp + 0x44u;
+		return eax;
 	}
-	eax = MEM32(edi_2 + 0x10u);
+	target_yaw = MEM32(frame + 0x30u);
+	yaw = MEM32(frame + 0x34u);
+	entity = esi;
+	eax = EntityComputeYawTurn(entity, yaw, target_yaw);
+	target_pitch = MEM32(frame);
+	pitch = MEM32(frame + 4u);
+	entity = esi;
+	ebx = eax;
+	eax = EntityComputePitchTurn(entity, pitch, target_pitch);
+	if (ebx == 0u || eax == 0u)
+	{
+		MEM32(edi + 0x10u) = 0u;
+		g_esp = g_esp + 0x44u;
+		return eax;
+	}
+	eax = MEM32(edi + 0x10u);
 	if (eax == 0u)
 	{
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = ~MEM32(edi_2 + 8u) & 1u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = 1u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = 1u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = edi_2;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = ebp_2;
-		steering_handle = MEM32(g_esp);
-		object = MEM32(g_esp + 4u);
-		kind = MEM32(g_esp + 8u);
-		arg3_2 = MEM32(g_esp + 0xCu);
-		destroy = MEM32(g_esp + 0x10u);
-		SteeringFinish(steering_handle, object, kind, arg3_2, destroy, &eax, &ignored);
-		g_esp = g_esp + 0x14u;
+		destroy = ~MEM32(edi + 8u) & 1u;
+		arg3_2 = 1u;
+		kind = 1u;
+		object = edi;
+		steering_handle = ebp;
+		eax = SteeringFinish(steering_handle, object, kind, arg3_2, destroy);
 	}
-	MEM32(edi_2 + 0x10u) = 1u;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 0x2Cu;
-	g_esp = g_esp + 0x18u;
+	MEM32(edi + 0x10u) = 1u;
+	g_esp = g_esp + 0x44u;
 	return eax;
 }
 
@@ -3360,17 +3144,16 @@ uint32_t FollowAtOffsetSteeringReplace(uint32_t steering_handle, uint32_t data)
 /* The FollowAtOffsetSteering's update, installed by FollowAtOffsetSteeringInit: destroys the steering
    when the object it follows or the one it moves is gone; otherwise puts the moved object at the offset
    from the followed one and, with flag 0x10, gives it a velocity toward that point. */
-uint32_t FollowAtOffsetSteeringUpdate(uint32_t ebp, uint32_t entry, uint32_t steering)
+uint32_t FollowAtOffsetSteeringUpdate(uint32_t entry, uint32_t steering)
 {
-	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, arg3 = 0, arg4 = 0, destroy = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, object = 0, object_handle = 0, position = 0, steering_handle = 0, vector = 0, vector_2 = 0;
-	uint32_t stack_1C = 0, stack_1FFFFC = 0, stack = 0;
+	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, arg3 = 0, arg4 = 0, destroy = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, object = 0, object_handle = 0, position = 0, steering_handle = 0, vector = 0, vector_2 = 0;
+	float stack = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x18u;
-	stack = entry;
-	stack_1FFFFC = steering;
-	ebx = MEM32(stack);
-	esi = stack_1FFFFC;
+	frame = g_esp;
+	ebx = MEM32(entry);
+	esi = steering;
 	eax = MEM32(esi);
 	if (eax != GameObjectLastHandle)
 	{
@@ -3395,17 +3178,17 @@ uint32_t FollowAtOffsetSteeringUpdate(uint32_t ebp, uint32_t entry, uint32_t ste
 		kind = 0u;
 		object = esi;
 		steering_handle = ebx;
-		SteeringFinish(steering_handle, object, kind, arg3, destroy, &eax, &ignored);
+		eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 		g_esp = g_esp + 0x18u;
 		return eax;
 	}
-	arg4 = g_esp + 0xCu;
+	arg4 = frame + 0xCu;
 	arg3 = esi + 0x14u;
 	arg2 = eax;
 	arg1 = 1u;
 	arg0 = MEM32(esi + 0xCu) & 0x1000u;
-	ObjectPointAtOffset(arg0, arg1, arg2, arg3, arg4, &ebx, &esi);
-	position = g_esp + 0xCu;
+	ObjectPointAtOffset(arg0, arg1, arg2, arg3, arg4);
+	position = frame + 0xCu;
 	object_handle = MEM32(esi + 8u);
 	eax = MoveToPointSteeringSetDestination(object_handle, position);
 	eax = (eax & ~0xFFu) | MEM8(esi + 0xCu);
@@ -3414,32 +3197,27 @@ uint32_t FollowAtOffsetSteeringUpdate(uint32_t ebp, uint32_t entry, uint32_t ste
 		g_esp = g_esp + 0x18u;
 		return eax;
 	}
-	stack_1FFFFC = edi + 8u;
-	stack_1C = g_esp + 0xCu;
-	stack = g_esp;
-	ebx = stack_1C;
-	ecx = stack_1FFFFC;
-	eax = stack;
+	ebx = frame + 0xCu;
+	ecx = edi + 8u;
+	eax = frame;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 	t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
-	vector = g_esp;
-	VectorNormalize(ecx, vector, &ignored_3, &ebx, &ebp, &ignored64);
+	vector = frame;
+	VectorNormalize(vector, &ignored_3, &ignored64);
 	steering_handle = MEM32(esi + 8u);
 	f0 = MoveToPointSteeringGetArrivalRadius(steering_handle);
-	stack = float_to_bits((float)x87_round(f0 * 1e+01));
-	stack_1C = g_esp;
-	stack_1FFFFC = g_esp;
-	ebx = stack_1C;
-	eax = stack_1FFFFC;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack));
-	t2 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(stack));
+	stack = (float)x87_round(f0 * 1e+01);
+	ebx = frame;
+	eax = frame;
+	f1 = x87_round(FLOAT_AT(ebx + 4u) * stack);
+	t2 = x87_round(FLOAT_AT(ebx + 8u) * stack);
+	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * stack);
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t2;
-	vector_2 = g_esp;
+	vector_2 = frame;
 	object_handle = MEM32(esi + 8u);
 	eax = MoveToPointSteeringSetPassDirection(object_handle, vector_2);
 	g_esp = g_esp + 0x18u;
@@ -3449,13 +3227,15 @@ uint32_t FollowAtOffsetSteeringUpdate(uint32_t ebp, uint32_t entry, uint32_t ste
 /* Sets up a FollowAtOffsetSteering and its MoveToPointSteering to the point at the offset from the
    leader (ObjectPointAtOffset), with the line-of-sight check for an entity that does not walk; installs
    FollowAtOffsetSteeringUpdate, or finishes when either object is gone. */
-void FollowAtOffsetSteeringInit(uint32_t ebx, uint32_t data, uint32_t entry, uint32_t steering_handle, uint32_t object)
+void FollowAtOffsetSteeringInit(uint32_t data, uint32_t entry, uint32_t steering_handle, uint32_t object)
 {
-	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, arg3 = 0, arg4 = 0, data_2 = 0, destroy = 0, eax = 0, ebp = 0, ebx_2 = 0, ecx = 0, edi = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, object_2 = 0, steering_handle_2 = 0, vector = 0;
-	uint32_t stack = 0, stack_64 = 0, stack_68 = 0, saved_steering_handle = 0, saved_entry = 0;
+	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, arg3 = 0, arg4 = 0, data_2 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, object_2 = 0, steering_handle_2 = 0, vector = 0;
+	uint32_t saved_steering_handle = 0, saved_entry = 0;
+	float stack = 0;
 	double f1 = 0, ignored64 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x5Cu;
+	frame = g_esp;
 	saved_entry = entry;
 	saved_steering_handle = steering_handle;
 	eax = Steering_entity(data);
@@ -3476,17 +3256,18 @@ void FollowAtOffsetSteeringInit(uint32_t ebx, uint32_t data, uint32_t entry, uin
 	}
 	else
 		eax = GameObjectLastObject;
-	MEM32(g_esp) = 0u;
-	MEM32(g_esp + 4u) = 0u;
-	MEM32(g_esp + 8u) = 0u;
+	MEM32(frame) = 0u;
+	MEM32(frame + 4u) = 0u;
+	MEM32(frame + 8u) = 0u;
 	if (edi == 0u || eax == 0u)
 	{
+		edx = steering_handle;
 		destroy = 1u;
 		arg3 = 0u;
 		kind = 0u;
 		object_2 = ebp;
-		steering_handle_2 = saved_steering_handle;
-		SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy, &ignored_3, &ignored);
+		steering_handle_2 = edx;
+		SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy);
 		g_esp = g_esp + 0x5Cu;
 		return;
 	}
@@ -3501,73 +3282,68 @@ void FollowAtOffsetSteeringInit(uint32_t ebx, uint32_t data, uint32_t entry, uin
 	MEM32(ecx) = FollowAtOffsetSteeringStart_offset_BITS(data)[0];
 	MEM32(ebp + 0x18u) = FollowAtOffsetSteeringStart_offset_BITS(data)[1];
 	MEM32(ebp + 0x1Cu) = FollowAtOffsetSteeringStart_offset_BITS(data)[2];
-	arg4 = g_esp + 0xCu;
+	arg4 = frame + 0xCu;
 	arg3 = ecx;
 	arg2 = eax;
 	arg1 = 1u;
 	arg0 = MEM32(ebp + 0xCu) & 0x1000u;
-	ObjectPointAtOffset(arg0, arg1, arg2, arg3, arg4, &ebx, &data);
+	ObjectPointAtOffset(arg0, arg1, arg2, arg3, arg4);
 	if ((MEM8(ebp + 0xCu) & 0x10u) != 0u)
 	{
-		stack_64 = edi + 8u;
-		stack = g_esp + 0xCu;
-		stack_68 = g_esp;
-		ebx_2 = stack;
-		ecx = stack_64;
-		eax = stack_68;
-		f1 = x87_round(FLOAT_AT(ebx_2 + 4u) - FLOAT_AT(ecx + 4u));
-		t1 = x87_round(FLOAT_AT(ebx_2 + 8u) - FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx_2) - FLOAT_AT(ecx));
+		ebx = frame + 0xCu;
+		ecx = edi + 8u;
+		eax = frame;
+		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
+		t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
+		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
-		vector = g_esp;
-		VectorNormalize(ecx, vector, &ignored_3, &ebx_2, &ebp, &ignored64);
-		stack_68 = g_esp;
-		stack = float_to_bits((float)x87_round(FLOAT_AT(data + 0x2Cu) * 1e+01));
-		stack_64 = g_esp;
-		ebx_2 = stack_68;
-		eax = stack_64;
-		f1 = x87_round(FLOAT_AT(ebx_2 + 4u) * x87_float(stack));
-		t2 = x87_round(FLOAT_AT(ebx_2 + 8u) * x87_float(stack));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx_2) * x87_float(stack));
+		vector = frame;
+		VectorNormalize(vector, &ignored_3, &ignored64);
+		stack = (float)x87_round((double)FollowAtOffsetSteeringStart_speed(data) * 1e+01);
+		ebx = frame;
+		eax = frame;
+		f1 = x87_round(FLOAT_AT(ebx + 4u) * stack);
+		t2 = x87_round(FLOAT_AT(ebx + 8u) * stack);
+		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * stack);
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t2;
 	}
 	edx = MEM32(ebp + 0xCu);
-	x86_rep_stos32(g_esp + 0x18u, 0u, 0x11u);
-	MEM32(g_esp + 0x18u) = MEM32(data);
-	eax = MEM32(g_esp + 0xCu);
-	MEM32(g_esp + 0x30u) = edx;
-	edx = MEM32(g_esp + 0x14u);
-	MEM32(g_esp + 0x34u) = eax;
-	eax = MEM32(g_esp);
-	MEM32(g_esp + 0x1Cu) = saved_steering_handle;
-	ecx = MEM32(g_esp + 0x10u);
-	MEM32(g_esp + 0x3Cu) = edx;
-	edx = MEM32(g_esp + 8u);
-	MEM32(g_esp + 0x48u) = eax;
+	x86_rep_stos32(frame + 0x18u, 0u, 0x11u);
+	MEM32(frame + 0x18u) = Steering_entity(data);
+	eax = MEM32(frame + 0xCu);
+	MEM32(frame + 0x30u) = edx;
+	edx = MEM32(frame + 0x14u);
+	MEM32(frame + 0x34u) = eax;
+	eax = MEM32(frame);
+	MEM32(frame + 0x1Cu) = saved_steering_handle;
+	ecx = MEM32(frame + 0x10u);
+	MEM32(frame + 0x3Cu) = edx;
+	edx = MEM32(frame + 8u);
+	MEM32(frame + 0x48u) = eax;
 	eax = MEM32(data + 0x30u);
-	MEM32(g_esp + 0x38u) = ecx;
-	ecx = MEM32(g_esp + 4u);
-	MEM32(g_esp + 0x50u) = edx;
+	MEM32(frame + 0x38u) = ecx;
+	ecx = MEM32(frame + 4u);
+	MEM32(frame + 0x50u) = edx;
 	edx = MEM32(data + 0x38u);
-	MEM32(g_esp + 0x44u) = eax;
+	MEM32(frame + 0x44u) = eax;
 	eax = MEM32(data + 0x34u);
-	MEM32(g_esp + 0x4Cu) = ecx;
-	ecx = MEM32(data + 0x2Cu);
-	MEM32(g_esp + 0x58u) = edx;
+	MEM32(frame + 0x4Cu) = ecx;
+	ecx = FollowAtOffsetSteeringStart_speed_BITS(data);
+	MEM32(frame + 0x58u) = edx;
 	edx = MEM32(data + 0xCu);
-	MEM32(g_esp + 0x54u) = eax;
+	MEM32(frame + 0x54u) = eax;
 	eax = MEM32(data + 0x10u);
-	MEM32(g_esp + 0x40u) = ecx;
-	ecx = MEM32(data + 8u);
-	MEM32(g_esp + 0x24u) = edx;
-	MEM32(g_esp + 0x28u) = eax;
+	MEM32(frame + 0x40u) = ecx;
+	ecx = MEM32(data + 0x8u);
+	MEM32(frame + 0x24u) = edx;
+	MEM32(frame + 0x28u) = eax;
 	eax = MEM32(ebp + 8u);
-	MEM32(g_esp + 0x20u) = ecx;
-	data_2 = g_esp + 0x18u;
+	MEM32(frame + 0x20u) = ecx;
+	data_2 = frame + 0x18u;
 	steering_handle_2 = eax;
-	MEM32(g_esp + 0x2Cu) = MEM32(data + 0x14u);
+	MEM32(frame + 0x2Cu) = MEM32(data + 0x14u);
 	eax = MoveToPointSteeringReplace(steering_handle_2, data_2);
 	MEM32(ebp + 8u) = eax;
 	MEM32(saved_entry + 8u) = 0xD6380u;
@@ -3576,7 +3352,7 @@ void FollowAtOffsetSteeringInit(uint32_t ebx, uint32_t data, uint32_t entry, uin
 
 /* The FollowAtOffsetSteering type's state machine: how its objects answer each message in each state
    (GameObjectDeliver). Hands back whether one was answered. */
-uint32_t FollowAtOffsetSteering_StateMachine(uint32_t ebx, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
+uint32_t FollowAtOffsetSteering_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
 	uint32_t arg3 = 0, data_2 = 0, destroy = 0, eax = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, object_2 = 0, slot = 0, steering_handle = 0, steering_handle_2 = 0;
 
@@ -3612,7 +3388,7 @@ uint32_t FollowAtOffsetSteering_StateMachine(uint32_t ebx, uint32_t entry, uint3
 			arg3 = eax;
 			kind = 0u;
 			steering_handle_2 = edi;
-			SteeringFinish(steering_handle_2, object, kind, arg3, destroy, &ignored, &ignored_2);
+			SteeringFinish(steering_handle_2, object, kind, arg3, destroy);
 			eax = 1u;
 			return eax;
 		}
@@ -3631,7 +3407,7 @@ uint32_t FollowAtOffsetSteering_StateMachine(uint32_t ebx, uint32_t entry, uint3
 	object_2 = object;
 	steering_handle = edi;
 	entry = ecx;
-	FollowAtOffsetSteeringInit(ebx, data_2, entry, steering_handle, object_2);
+	FollowAtOffsetSteeringInit(data_2, entry, steering_handle, object_2);
 	eax = 1u;
 	return eax;
 }
@@ -3690,14 +3466,12 @@ void MaintainDistSteeringInit(uint32_t entry, uint32_t object, uint32_t data)
    handle. */
 uint32_t MaintainDistSteeringSet(uint32_t steering_handle, uint32_t entity_handle, uint32_t redirect, uint32_t target_handle, uint32_t turn_speed)
 {
-	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0, start_data = 0, start_data_size = 0, type = 0;
-	uint32_t saved_turn_speed = 0, saved_target_handle = 0, saved_redirect = 0, saved_steering_handle = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, esi = 0, family = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0, start_data = 0, start_data_size = 0, type = 0;
+	uint32_t saved_steering_handle = 0;
 
 	g_esp = g_esp - 0x10u;
+	frame = g_esp;
 	saved_steering_handle = steering_handle;
-	saved_redirect = redirect;
-	saved_target_handle = target_handle;
-	saved_turn_speed = turn_speed;
 	esi = entity_handle;
 	if (esi != GameObjectLastHandle)
 	{
@@ -3711,21 +3485,21 @@ uint32_t MaintainDistSteeringSet(uint32_t steering_handle, uint32_t entity_handl
 		g_esp = g_esp + 0x10u;
 		return eax;
 	}
-	MEM32(g_esp) = 0u;
-	MEM32(g_esp + 4u) = 0u;
-	MEM32(g_esp) = esi;
+	MEM32(frame) = 0u;
+	MEM32(frame + 4u) = 0u;
+	MEM32(frame) = esi;
 	esi = saved_steering_handle;
-	MEM32(g_esp + 8u) = 0u;
-	MEM32(g_esp + 4u) = saved_redirect;
-	MEM32(g_esp + 0xCu) = 0u;
-	MEM32(g_esp + 8u) = saved_turn_speed;
-	MEM32(g_esp + 0xCu) = saved_target_handle;
+	MEM32(frame + 8u) = 0u;
+	MEM32(frame + 4u) = redirect;
+	MEM32(frame + 0xCu) = 0u;
+	MEM32(frame + 8u) = turn_speed;
+	MEM32(frame + 0xCu) = target_handle;
 	if ((esi & 0x3F800u) != 0x4800u)
 	{
 		handle = esi;
 		GameObjectDestroy(handle, &ignored_3, &ignored, &ignored_2);
 		start_data_size = 0x10u;
-		start_data = g_esp;
+		start_data = frame;
 		type = 9u;
 		family = 0xAu;
 		GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored, &ignored_2);
@@ -3744,7 +3518,7 @@ uint32_t MaintainDistSteeringSet(uint32_t steering_handle, uint32_t entity_handl
 		handle = esi;
 		GameObjectDestroy(handle, &ignored_3, &ignored, &ignored_2);
 		start_data_size = 0x10u;
-		start_data = g_esp;
+		start_data = frame;
 		type = 9u;
 		family = 0xAu;
 		GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored, &ignored_2);
@@ -3752,12 +3526,12 @@ uint32_t MaintainDistSteeringSet(uint32_t steering_handle, uint32_t entity_handl
 		return eax;
 	}
 	data_size = 0x10u;
-	data = g_esp;
+	data = frame;
 	receiver = esi;
 	sender = 0u;
 	message_id = 0xFFF9u;
 	arg5 = 0u;
-	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &esi);
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2);
 	eax = esi;
 	g_esp = g_esp + 0x10u;
 	return eax;
@@ -3767,37 +3541,30 @@ uint32_t MaintainDistSteeringSet(uint32_t steering_handle, uint32_t entity_handl
    zeroing its turn, forward, sideways and jetpack controls. */
 uint32_t MaintainDistSteeringCheckArrived(uint32_t entity, uint32_t steering_handle, uint32_t object, uint32_t distance)
 {
-	uint32_t arg3 = 0, destroy = 0, eax = 0, ebx = 0, ecx = 0, ignored = 0, ignored_2 = 0, kind = 0;
-	uint32_t stack = 0, saved_eax = 0, stack_1FFFF4 = 0;
-	double t1 = 0;
+	uint32_t arg3 = 0, destroy = 0, eax = 0, ebx = 0, ecx = 0, kind = 0;
 
-	stack_1FFFF4 = distance;
-	if (!(FLOAT_AT(EntitySpec_radius(Entity_spec(entity))) > x87_float(stack_1FFFF4)))
+	if (FLOAT_AT(EntitySpec_radius(Entity_spec(entity))) > x87_float(distance))
 	{
-		eax = 0u;
+		eax = entity + 0x14u;
+		ebx = eax;
+		ecx = eax;
+		if (!((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) < 0.001f))
+		{
+			eax = 0u;
+			return eax;
+		}
+		destroy = 1u;
+		arg3 = 1u;
+		Entity_turn_BITS(entity) = 0u;
+		Entity_control_forward_BITS(entity) = 0u;
+		Entity_control_sideways_BITS(entity) = 0u;
+		Entity_control_jetpack_BITS(entity) = 0u;
+		kind = 0u;
+		SteeringFinish(steering_handle, object, kind, arg3, destroy);
+		eax = 1u;
 		return eax;
 	}
-	eax = entity + 0x14u;
-	stack_1FFFF4 = eax;
-	saved_eax = eax;
-	ebx = saved_eax;
-	ecx = stack_1FFFF4;
-	t1 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-	stack = float_to_bits((float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
-	if (!(x87_float(stack) < 0.001f))
-	{
-		eax = 0u;
-		return eax;
-	}
-	destroy = 1u;
-	arg3 = 1u;
-	Entity_turn_BITS(entity) = 0u;
-	Entity_control_forward_BITS(entity) = 0u;
-	Entity_control_sideways_BITS(entity) = 0u;
-	Entity_control_jetpack_BITS(entity) = 0u;
-	kind = 0u;
-	SteeringFinish(steering_handle, object, kind, arg3, destroy, &ignored, &ignored_2);
-	eax = 1u;
+	eax = 0u;
 	return eax;
 }
 
@@ -3805,15 +3572,14 @@ uint32_t MaintainDistSteeringCheckArrived(uint32_t entity, uint32_t steering_han
    takes it to its point by turn_side: 0 drives forward or back to it, 1 or -1 strafes; ends on arrival. */
 uint32_t MaintainDistSteeringUpdate(uint32_t entry, uint32_t object)
 {
-	uint32_t angle_error = 0, angular_velocity = 0, arg3 = 0, destroy = 0, distance = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_2 = 0, entity_handle = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, steering_handle = 0, target_handle = 0, turn_amount = 0, vector = 0;
-	uint32_t stack_1C = 0, stack = 0, stack_24 = 0, stack_1FFFFC = 0, stack_200000 = 0;
-	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0;
+	uint32_t angle_error = 0, angular_velocity = 0, arg3 = 0, destroy = 0, distance = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_2 = 0, entity_handle = 0, esi = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, steering_handle = 0, target_handle = 0, turn_amount = 0, vector = 0;
+	float stack_1C = 0, stack = 0;
+	double f0 = 0, f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x18u;
-	stack_200000 = entry;
-	stack_1FFFFC = object;
-	ebp = MEM32(stack_200000);
-	edi = stack_1FFFFC;
+	frame = g_esp;
+	ebp = MEM32(entry);
+	edi = object;
 	eax = MEM32(edi);
 	if (eax != GameObjectLastHandle)
 	{
@@ -3828,23 +3594,19 @@ uint32_t MaintainDistSteeringUpdate(uint32_t entry, uint32_t object)
 		g_esp = g_esp + 0x18u;
 		return eax;
 	}
-	stack_1FFFFC = esi + 8u;
-	stack_24 = edi + 0x10u;
-	stack_200000 = g_esp + 0xCu;
-	ebx = stack_24;
-	ecx = stack_1FFFFC;
-	eax = stack_200000;
+	ebx = edi + 0x10u;
+	ecx = esi + 8u;
+	eax = frame + 0xCu;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 	t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
-	ecx = g_esp + 0xCu;
-	vector = ecx;
-	MEM32(g_esp + 0x10u) = 0u;
-	VectorNormalize(ecx, vector, &ignored_3, &ebx, &ebp, &f0);
-	stack_200000 = float_to_bits((float)f0);
-	distance = stack_200000;
+	vector = frame + 0xCu;
+	MEM32(frame + 0x10u) = 0u;
+	VectorNormalize(vector, &ignored_3, &f0);
+	stack = (float)f0;
+	distance = float_to_bits(stack);
 	object = edi;
 	steering_handle = ebp;
 	entity_2 = esi;
@@ -3852,58 +3614,51 @@ uint32_t MaintainDistSteeringUpdate(uint32_t entry, uint32_t object)
 	if (eax == 0u)
 	{
 		eax = MEM32(edi + 0x1Cu);
-		if (eax != 0u)
+		if (eax == 0u)
 		{
-			if (eax == 1u)
-			{
-				MEM32(esi + 0x24u) = MEM32(edi + 0xCu);
-				MEM32(esi + 0x20u) = 0u;
-				target_handle = MEM32(edi + 8u);
-				entity_handle = MEM32(edi);
-				eax = SteeringFaceTarget(ebp, entity_handle, target_handle);
-				g_esp = g_esp + 0x18u;
-				return eax;
-			}
-			if (eax != 0xFFFFFFFFu)
-			{
-				MEM32(esi + 0x20u) = 0u;
-				target_handle = MEM32(edi + 8u);
-				entity_handle = MEM32(edi);
-				eax = SteeringFaceTarget(ebp, entity_handle, target_handle);
-				g_esp = g_esp + 0x18u;
-				return eax;
-			}
-			MEMF(esi + 0x24u) = (float)x87_round(FLOAT_AT(edi + 0xCu) * -1.0);
-			MEM32(esi + 0x20u) = 0u;
+			MEM32(frame) = MEM32(esi + 0x38u);
+			MEM32(frame + 4u) = MEM32(esi + 0x44u);
+			MEM32(frame + 8u) = MEM32(esi + 0x50u);
+			ebx = frame;
+			ecx = esi + 0x14u;
+			stack_1C = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
+			ebx = frame;
+			ecx = frame + 0xCu;
+			turn_amount = MEM32(edi + 0xCu);
+			angle_error = float_to_bits((float)x87_round((double)(float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) * stack));
+			angular_velocity = float_to_bits(stack_1C);
+			entity = esi;
+			EntityComputeForwardDrive(entity, angular_velocity, angle_error, turn_amount);
 			target_handle = MEM32(edi + 8u);
 			entity_handle = MEM32(edi);
-			eax = SteeringFaceTarget(ebp, entity_handle, target_handle);
+			eax = SteeringFaceTarget(entity_handle, target_handle);
 			g_esp = g_esp + 0x18u;
 			return eax;
 		}
-		MEM32(g_esp) = MEM32(esi + 0x38u);
-		MEM32(g_esp + 4u) = MEM32(esi + 0x44u);
-		MEM32(g_esp + 8u) = MEM32(esi + 0x50u);
-		stack_1FFFFC = esi + 0x14u;
-		stack_24 = g_esp;
-		ebx = stack_24;
-		ecx = stack_1FFFFC;
-		t2 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-		stack_1C = float_to_bits((float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
-		stack_1FFFFC = g_esp + 0xCu;
-		stack_24 = g_esp;
-		ebx = stack_24;
-		ecx = stack_1FFFFC;
-		t3 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-		stack = float_to_bits((float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
-		turn_amount = MEM32(edi + 0xCu);
-		angle_error = float_to_bits((float)x87_round(x87_float(stack) * x87_float(stack_200000)));
-		angular_velocity = stack_1C;
-		entity = esi;
-		EntityComputeForwardDrive(entity, angular_velocity, angle_error, turn_amount);
+		if (eax == 1u)
+		{
+			MEM32(esi + 0x24u) = MEM32(edi + 0xCu);
+			MEM32(esi + 0x20u) = 0u;
+			target_handle = MEM32(edi + 8u);
+			entity_handle = MEM32(edi);
+			eax = SteeringFaceTarget(entity_handle, target_handle);
+			g_esp = g_esp + 0x18u;
+			return eax;
+		}
+		if (eax != 0xFFFFFFFFu)
+		{
+			MEM32(esi + 0x20u) = 0u;
+			target_handle = MEM32(edi + 8u);
+			entity_handle = MEM32(edi);
+			eax = SteeringFaceTarget(entity_handle, target_handle);
+			g_esp = g_esp + 0x18u;
+			return eax;
+		}
+		MEMF(esi + 0x24u) = (float)x87_round(FLOAT_AT(edi + 0xCu) * -1.0);
+		MEM32(esi + 0x20u) = 0u;
 		target_handle = MEM32(edi + 8u);
 		entity_handle = MEM32(edi);
-		eax = SteeringFaceTarget(ebp, entity_handle, target_handle);
+		eax = SteeringFaceTarget(entity_handle, target_handle);
 		g_esp = g_esp + 0x18u;
 		return eax;
 	}
@@ -3912,7 +3667,7 @@ uint32_t MaintainDistSteeringUpdate(uint32_t entry, uint32_t object)
 	kind = 0u;
 	object = edi;
 	steering_handle = ebp;
-	SteeringFinish(steering_handle, object, kind, arg3, destroy, &eax, &ignored);
+	eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 	g_esp = g_esp + 0x18u;
 	return eax;
 }
@@ -4060,12 +3815,13 @@ uint32_t FollowPathSteeringReplace(uint32_t old_handle, uint32_t data)
 void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_handle)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint32_t arg3 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, esi = 0, follow_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, object_2 = 0, position = 0, steering_handle_2 = 0;
+	uint32_t arg3 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, esi = 0, follow_handle = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, kind = 0, object_2 = 0, position = 0, steering_handle_2 = 0;
 	uint32_t saved_steering_handle = 0;
 	uint32_t t1 = 0, t4 = 0, t7 = 0, t8 = 0;
 	double f1 = 0, t2 = 0, t3 = 0, t5 = 0, t6 = 0;
 
 	g_esp = g_esp - 0x34u;
+	frame = g_esp;
 	saved_steering_handle = steering_handle;
 	edi = data;
 	eax = Steering_entity(edi);
@@ -4078,7 +3834,7 @@ void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_ha
 	else
 		eax = GameObjectLastObject;
 	ecx = GameObjectLastHandle;
-	MEM32(g_esp) = eax;
+	MEM32(frame) = eax;
 	eax = FollowPathSteeringStart_linked_object(edi);
 	if (eax != ecx)
 	{
@@ -4087,26 +3843,28 @@ void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_ha
 	}
 	else
 		eax = GameObjectLastObject;
-	if (MEM32(g_esp) == 0u)
+	if (MEM32(frame) == 0u)
 	{
+		edx = steering_handle;
 		destroy = 1u;
 		arg3 = 0u;
 		kind = 0u;
 		object_2 = esi;
-		steering_handle_2 = saved_steering_handle;
-		SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy, &ignored_3, &ignored);
+		steering_handle_2 = edx;
+		SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy);
 		g_esp = g_esp + 0x34u;
 		return;
 	}
 	ecx = FollowPathSteeringStart_path(edi);
 	if (ecx == 0u || PathPointList_points(ecx) == 0u)
 	{
+		edx = steering_handle;
 		destroy = 1u;
 		arg3 = 0u;
 		kind = 0u;
 		object_2 = esi;
-		steering_handle_2 = saved_steering_handle;
-		SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy, &ignored_3, &ignored);
+		steering_handle_2 = edx;
+		SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy);
 		g_esp = g_esp + 0x34u;
 		return;
 	}
@@ -4127,69 +3885,69 @@ void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_ha
 		MEM32(esi + 0x4Cu) = MEM32(edi + 0x30u);
 		MEM32(esi + 0x48u) = MEM32(edi + 0x2Cu);
 		if (((FollowPathSteering_flags(esi) >> 8) & 0x40u) == 0u)
-			MEM32(g_esp + 0x10u) = 0u;
+			MEM32(frame + 0x10u) = 0u;
 		else
 		{
 			t1 = FollowPathSteering_steps(esi);
-			MEM32(g_esp + 0x10u) = 1u;
+			MEM32(frame + 0x10u) = 1u;
 			if (t1 != 0xFFFFFFFFu)
-				MEM32(g_esp + 0x10u) = 0u;
+				MEM32(frame + 0x10u) = 0u;
 		}
 		eax = FollowPathSteering_path(esi);
 		ebp = PathPointList_point_count(eax);
 		edx = PathPointList_points(eax);
 		ebx = ebp - 1u;
-		MEM32(g_esp + 8u) = edx;
-		MEM32(g_esp + 0xCu) = ebx;
+		MEM32(frame + 8u) = edx;
+		MEM32(frame + 0xCu) = ebx;
 		if ((int32_t)ebx > 0)
 		{
-			MEM32(g_esp + 0x14u) = g_esp + 0x28u;
-			MEM32(g_esp + 0x20u) = g_esp + 0x28u;
-			MEM32(g_esp + 4u) = ebx;
+			MEM32(frame + 0x14u) = frame + 0x28u;
+			MEM32(frame + 0x20u) = frame + 0x28u;
+			MEM32(frame + 4u) = ebx;
 			edx += 0x1Cu;
 			do
 			{
-				MEM32(g_esp + 0x18u) = edx - 0x1Cu;
-				MEM32(g_esp + 0x1Cu) = edx + 4u;
-				ebx = MEM32(g_esp + 0x1Cu);
-				ecx = MEM32(g_esp + 0x18u);
-				eax = MEM32(g_esp + 0x14u);
+				MEM32(frame + 0x18u) = edx - 0x1Cu;
+				MEM32(frame + 0x1Cu) = edx + 4u;
+				ebx = MEM32(frame + 0x1Cu);
+				ecx = MEM32(frame + 0x18u);
+				eax = MEM32(frame + 0x14u);
 				f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 				t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t2;
-				ebx = MEM32(g_esp + 0x20u);
+				ebx = MEM32(frame + 0x20u);
 				t3 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u));
-				MEMF(g_esp + 0x24u) = (float)x87_round(sqrt(x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))))));
-				eax = MEM32(g_esp + 4u);
-				MEM32(edx) = MEM32(g_esp + 0x24u);
+				MEMF(frame + 0x24u) = (float)x87_round(sqrt(x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))))));
+				eax = MEM32(frame + 4u);
+				MEM32(edx) = MEM32(frame + 0x24u);
 				t4 = eax;
-				MEM32(g_esp + 4u) = t4 - 1u;
+				MEM32(frame + 4u) = t4 - 1u;
 				edx += 0x20u;
 			} while (t4 != 1u);
-			ebx = MEM32(g_esp + 0xCu);
-			edx = MEM32(g_esp + 8u);
+			ebx = MEM32(frame + 0xCu);
+			edx = MEM32(frame + 8u);
 		}
 		if (((FollowPathSteering_flags(esi) >> 8) & 0x20u) != 0u)
 		{
 			edx += ebp << 5;
-			MEM32(g_esp + 0x20u) = edx - 0x20u;
-			MEM32(g_esp + 0x24u) = g_esp + 0x28u;
-			ebx = MEM32(g_esp + 8u);
-			ecx = MEM32(g_esp + 0x20u);
-			eax = MEM32(g_esp + 0x24u);
+			MEM32(frame + 0x20u) = edx - 0x20u;
+			MEM32(frame + 0x24u) = frame + 0x28u;
+			ebx = MEM32(frame + 8u);
+			ecx = MEM32(frame + 0x20u);
+			eax = MEM32(frame + 0x24u);
 			f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 			t5 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t5;
-			MEM32(g_esp + 0x24u) = g_esp + 0x28u;
-			ebx = MEM32(g_esp + 0x24u);
+			MEM32(frame + 0x24u) = frame + 0x28u;
+			ebx = MEM32(frame + 0x24u);
 			t6 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u));
-			MEMF(g_esp + 0x20u) = (float)x87_round(sqrt(x87_round(t6 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))))));
-			ebx = MEM32(g_esp + 0xCu);
-			MEM32(edx - 4u) = MEM32(g_esp + 0x20u);
+			MEMF(frame + 0x20u) = (float)x87_round(sqrt(x87_round(t6 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))))));
+			ebx = MEM32(frame + 0xCu);
+			MEM32(edx - 4u) = MEM32(frame + 0x20u);
 		}
 		eax = FollowPathSteering_flags(esi);
 		FollowPathSteering_flag_2(esi) = eax & 2u;
@@ -4199,12 +3957,12 @@ void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_ha
 			FollowPathSteering_segment(esi) = 0;
 		if ((uint32_t)FollowPathSteering_segment(esi) == 0xFFFFFFFFu)
 		{
-			position = MEM32(g_esp) + 8u;
-			FollowPathSteeringFindNearestSegment(position, &eax, &esi);
-			MEM32(esi + 0x14u) = eax;
+			position = MEM32(frame) + 8u;
+			eax = FollowPathSteeringFindNearestSegment(esi, position);
+			FollowPathSteering_segment(esi) = eax;
 		}
-		eax = MEM32(esi + 0x14u);
-		MEM32(esi + 0x2Cu) = eax;
+		eax = FollowPathSteering_segment(esi);
+		FollowPathSteering_next_segment(esi) = eax;
 		if ((int32_t)eax < 0)
 		{
 			destroy = 1u;
@@ -4212,7 +3970,7 @@ void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_ha
 			kind = 0u;
 			object_2 = esi;
 			steering_handle_2 = saved_steering_handle;
-			SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy, &ignored_3, &ignored);
+			SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy);
 			g_esp = g_esp + 0x34u;
 			return;
 		}
@@ -4220,58 +3978,58 @@ void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_ha
 		overflow = x86_overflow_sub32(eax, ebx, 0u);
 		zero = t7 == 0u;
 		negative = t7 >> 31;
-		if (((negative ^ overflow) | zero) == 0u || MEM32(esi + 0x10u) == 0u)
+		if (((negative ^ overflow) | zero) == 0u || FollowPathSteering_path(esi) == 0u)
 		{
 			destroy = 1u;
 			arg3 = 0u;
 			kind = 0u;
 			object_2 = esi;
 			steering_handle_2 = saved_steering_handle;
-			SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy, &ignored_3, &ignored);
+			SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy);
 			g_esp = g_esp + 0x34u;
 			return;
 		}
-		t8 = MEM32(esi + 0xCu) & 0x2000u;
-		MEM32(g_esp + 0x24u) = t8;
+		t8 = FollowPathSteering_flags(esi) & 0x2000u;
+		MEM32(frame + 0x24u) = t8;
 		if (t8 == 0u)
 		{
-			ecx = MEM32(esi + 0x1Cu);
+			ecx = FollowPathSteering_steps(esi);
 			if (ecx != 0xFFFFFFFFu)
 			{
-				ecx = MEM32(esi + 0x20u) * ecx + eax;
+				ecx = FollowPathSteering_direction(esi) * ecx + eax;
 				if ((int32_t)ecx <= (int32_t)ebx)
 				{
 					if ((int32_t)ecx < 0)
-						MEM32(esi + 0x1Cu) = eax;
+						FollowPathSteering_steps(esi) = eax;
 				}
 				else
-					MEM32(esi + 0x1Cu) = ebp - eax - 1u;
+					FollowPathSteering_steps(esi) = ebp - eax - 1u;
 			}
 			else
 			{
-				ecx = MEM32(esi + 0x20u);
+				ecx = FollowPathSteering_direction(esi);
 				if ((int32_t)ecx <= 0)
 				{
 					overflow = 0u;
 					negative = ecx >> 31;
-					MEM32(esi + 0x1Cu) = (((negative ^ overflow) == 0u) - 1u) & eax;
+					FollowPathSteering_steps(esi) = (((negative ^ overflow) == 0u) - 1u) & eax;
 				}
 				else
-					MEM32(esi + 0x1Cu) = ebp - eax - 1u;
+					FollowPathSteering_steps(esi) = ebp - eax - 1u;
 			}
 		}
-		if (MEM32(g_esp + 0x10u) == 0u)
-			MEM32(esi + 0x18u) = MEM32(esi + 0x1Cu);
+		if (MEM32(frame + 0x10u) == 0u)
+			FollowPathSteering_last_segment(esi) = FollowPathSteering_steps(esi);
 		else
-			MEM32(esi + 0x18u) = ebx;
-		if (MEM32(esi + 0x18u) == 0u)
-			MEM32(esi + 0x20u) = 0u;
-		if (MEM32(g_esp + 0x24u) != 0u || ((MEM32(esi + 0xCu) >> 8) & 0x40u) != 0u)
+			FollowPathSteering_last_segment(esi) = ebx;
+		if ((uint32_t)FollowPathSteering_last_segment(esi) == 0u)
+			FollowPathSteering_direction(esi) = 0;
+		if (MEM32(frame + 0x24u) != 0u || ((FollowPathSteering_flags(esi) >> 8) & 0x40u) != 0u)
 			ecx = 1u;
 		else
 			ecx = 0u;
-		MEM32(esi + 0x30u) = ecx;
-		if ((int32_t)MEM32(esi + 0x20u) >= 0)
+		FollowPathSteering_looping(esi) = ecx;
+		if (FollowPathSteering_direction(esi) >= 0)
 		{
 			edi = Steering_entity(edi);
 			if (edi != GameObjectLastHandle)
@@ -4283,12 +4041,12 @@ void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_ha
 				eax = GameObjectLastObject;
 			entity = eax;
 			follow_handle = saved_steering_handle;
-			eax = MEM32(esi + 0x14u);
+			eax = FollowPathSteering_segment(esi);
 			FollowPathSteeringMoveToPoint(eax, follow_handle, entity);
 			g_esp = g_esp + 0x34u;
 			return;
 		}
-		MEM32(esi + 0x2Cu) = eax + 1u;
+		FollowPathSteering_next_segment(esi) = eax + 1u;
 		edi = Steering_entity(edi);
 		if (edi != GameObjectLastHandle)
 		{
@@ -4300,7 +4058,7 @@ void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_ha
 			ecx = GameObjectLastObject;
 		entity = ecx;
 		follow_handle = saved_steering_handle;
-		eax = MEM32(esi + 0x14u) + 1u;
+		eax = FollowPathSteering_segment(esi) + 1u;
 		FollowPathSteeringMoveToPoint(eax, follow_handle, entity);
 		g_esp = g_esp + 0x34u;
 		return;
@@ -4310,13 +4068,13 @@ void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_ha
 	kind = 0u;
 	object_2 = esi;
 	steering_handle_2 = saved_steering_handle;
-	SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy, &ignored_3, &ignored);
+	SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy);
 	g_esp = g_esp + 0x34u;
 }
 
 /* The FollowPathSteering type's state machine: how its objects answer each message in each state
    (GameObjectDeliver). Hands back whether one was answered. */
-uint32_t FollowPathSteering_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
+uint32_t FollowPathSteering_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
 	uint32_t arg0 = 0, arg3 = 0, arg4 = 0, control_handle = 0, data_2 = 0, data_3 = 0, eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, object_2 = 0, object_3 = 0, steering_handle = 0;
 	uint32_t saved_data = 0;
@@ -4359,12 +4117,11 @@ uint32_t FollowPathSteering_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t en
 		}
 		esi = object;
 		arg4 = ecx;
-		ecx = saved_data;
 		arg3 = time;
-		data_3 = ecx;
+		data_3 = saved_data;
 		control_handle = edi;
 		arg0 = eax;
-		FollowPathSteeringOnArrival(ecx, ebx, ebp, esi, edi, arg0, control_handle, data_3, arg3, arg4);
+		FollowPathSteeringOnArrival(esi, arg0, control_handle, data_3, arg3, arg4);
 		eax = 1u;
 		return eax;
 	}
@@ -4425,39 +4182,32 @@ uint32_t LandingSteeringReplace(uint32_t steering_handle, uint32_t data)
    once (SteeringFinish) and, without flag 8, ends the steering. */
 uint32_t LandingSteeringCheckTargetReached(uint32_t entity, uint32_t object, uint32_t steering_handle)
 {
-	uint32_t arg3 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, ignored = 0, ignored_2 = 0, kind = 0, object_2 = 0, vector = 0;
-	uint32_t stack = 0, stack_14 = 0, stack_18 = 0, saved_steering_handle = 0;
-	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
+	uint32_t arg3 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, ignored = 0, kind = 0, object_2 = 0, vector = 0;
+	uint32_t saved_steering_handle = 0;
+	double f0 = 0, f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0xCu;
+	frame = g_esp;
 	saved_steering_handle = steering_handle;
-	stack_14 = entity + 8u;
-	stack = object + 0xCu;
-	stack_18 = g_esp;
-	ebx = stack;
-	ecx = stack_14;
-	eax = stack_18;
+	ebx = object + 0xCu;
+	ecx = entity + 8u;
+	eax = frame;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 	t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
-	ecx = EntitySpec_walks(Entity_spec(entity));
 	ebp = 0u;
-	if (MEM32(ecx) != 0u)
-		MEM32(g_esp + 4u) = ebp;
-	vector = g_esp;
-	VectorNormalize(ecx, vector, &ignored, &ebx, &ebp, &f0);
+	if (MEM32(EntitySpec_walks(Entity_spec(entity))) != 0u)
+		MEM32(frame + 4u) = ebp;
+	vector = frame;
+	VectorNormalize(vector, &ignored, &f0);
 	if (f0 < 0.05f || LandingSteering_arrive_now(object) != ebp)
 	{
 		edx = entity + 0x14u;
-		stack = edx;
-		stack_14 = edx;
-		ebx = stack_14;
-		ecx = stack;
-		t2 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-		stack_18 = float_to_bits((float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
-		if (!(x87_float(stack_18) < 4.0))
+		ebx = edx;
+		ecx = edx;
+		if (!((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) < 4.0))
 		{
 			LandingSteering_arrived(object) = ebp;
 			eax = 0u;
@@ -4477,7 +4227,7 @@ uint32_t LandingSteeringCheckTargetReached(uint32_t entity, uint32_t object, uin
 			kind = ebp;
 			object_2 = object;
 			steering_handle = saved_steering_handle;
-			SteeringFinish(steering_handle, object_2, kind, arg3, destroy, &ignored, &ignored_2);
+			SteeringFinish(steering_handle, object_2, kind, arg3, destroy);
 		}
 		LandingSteering_arrive_now(object) = ebp;
 		LandingSteering_arrived(object) = 1u;
@@ -4496,15 +4246,14 @@ uint32_t LandingSteeringCheckTargetReached(uint32_t entity, uint32_t object, uin
    controls to match. */
 uint32_t LandingSteeringUpdate(uint32_t entry, uint32_t object)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, fraction = 0, from = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_2 = 0, out = 0, steering_handle = 0, to = 0, vector = 0;
-	uint32_t stack = 0, stack_44 = 0, stack_48 = 0, stack_1FFFFC = 0, stack_200000 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, fraction = 0, frame = 0, from = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_2 = 0, out = 0, steering_handle = 0, to = 0, vector = 0;
+	float stack = 0, stack_44 = 0, stack_48 = 0, stack_1FFFFC = 0, stack_200000 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
 	g_esp = g_esp - 0x3Cu;
-	stack_200000 = entry;
-	stack_1FFFFC = object;
-	ebp = stack_1FFFFC;
-	edi = MEM32(stack_200000);
+	frame = g_esp;
+	ebp = object;
+	edi = MEM32(entry);
 	eax = MEM32(ebp);
 	if (eax != GameObjectLastHandle)
 	{
@@ -4524,95 +4273,82 @@ uint32_t LandingSteeringUpdate(uint32_t entry, uint32_t object)
 			g_esp = g_esp + 0x3Cu;
 			return eax;
 		}
-		stack_1FFFFC = esi + 8u;
-		stack_48 = ebp + 0xCu;
-		stack_200000 = g_esp + 0xCu;
-		ebx = stack_48;
-		ecx = stack_1FFFFC;
-		eax = stack_200000;
+		ebx = ebp + 0xCu;
+		ecx = esi + 8u;
+		eax = frame + 0xCu;
 		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 		t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
-		ecx = g_esp + 0xCu;
-		vector = ecx;
-		VectorNormalize(ecx, vector, &ignored_3, &ebx, &ebp, &f0);
-		stack_200000 = float_to_bits((float)f0);
+		vector = frame + 0xCu;
+		VectorNormalize(vector, &ignored_3, &f0);
+		stack_200000 = (float)f0;
 		f0 = x87_round(f0 * 0.025f);
 		if (f0 > FLOAT_AT(ebp + 0x18u))
 			f0 = FLOAT_AT(ebp + 0x18u);
-		stack_44 = g_esp + 0xCu;
-		stack_1FFFFC = float_to_bits((float)x87_round(FLOAT_AT(MEM32(MEM32(esi) + 0x70u)) * f0));
-		stack_48 = g_esp;
-		ebx = stack_44;
-		eax = stack_48;
-		f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFFC));
-		t2 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1FFFFC));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFFC));
+		stack_1FFFFC = (float)x87_round(FLOAT_AT(MEM32(MEM32(esi) + 0x70u)) * f0);
+		ebx = frame + 0xCu;
+		eax = frame;
+		f1 = x87_round(FLOAT_AT(ebx + 4u) * stack_1FFFFC);
+		t2 = x87_round(FLOAT_AT(ebx + 8u) * stack_1FFFFC);
+		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * stack_1FFFFC);
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t2;
 		edi = esi + 0x14u;
-		stack_1FFFFC = edi;
-		ebx = stack_1FFFFC;
+		ebx = edi;
 		t3 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u));
-		stack_44 = float_to_bits((float)x87_round(sqrt(x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx)))))));
-		if (x87_float(stack_200000) < 4e+01 || fabs(x87_round(x87_float(stack_44) - x87_round(FLOAT_AT(MEM32(MEM32(esi) + 0x70u)) * FLOAT_AT(ebp + 0x18u)))) < 0.02f)
+		stack_44 = (float)x87_round(sqrt(x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))))));
+		if (stack_200000 < 4e+01 || fabs(x87_round(stack_44 - x87_round(FLOAT_AT(MEM32(MEM32(esi) + 0x70u)) * FLOAT_AT(ebp + 0x18u)))) < 0.02f)
 		{
-			MEM32(edi) = MEM32(g_esp);
-			MEM32(esi + 0x18u) = MEM32(g_esp + 4u);
-			MEM32(esi + 0x1Cu) = MEM32(g_esp + 8u);
+			MEM32(edi) = MEM32(frame);
+			MEM32(esi + 0x18u) = MEM32(frame + 4u);
+			MEM32(esi + 0x1Cu) = MEM32(frame + 8u);
 		}
 		else
 		{
 			fraction = 0x3D99999Au;
-			to = g_esp;
+			to = frame;
 			from = edi;
 			out = edi;
 			VectorLerp(out, from, to, fraction);
 		}
-		MEM32(g_esp + 0x18u) = MEM32(esi + 0x30u);
-		MEM32(g_esp + 0x1Cu) = MEM32(esi + 0x3Cu);
-		MEM32(g_esp + 0x20u) = MEM32(esi + 0x48u);
-		MEM32(g_esp + 0x24u) = MEM32(esi + 0x34u);
-		MEM32(g_esp + 0x28u) = MEM32(esi + 0x40u);
-		MEM32(g_esp + 0x2Cu) = MEM32(esi + 0x4Cu);
-		MEM32(g_esp + 0x30u) = MEM32(esi + 0x38u);
-		MEM32(g_esp + 0x34u) = MEM32(esi + 0x44u);
-		MEM32(g_esp + 0x38u) = MEM32(esi + 0x50u);
-		stack_1FFFFC = edi;
-		stack_44 = g_esp + 0x30u;
-		ebx = stack_44;
-		ecx = stack_1FFFFC;
+		MEM32(frame + 0x18u) = MEM32(esi + 0x30u);
+		MEM32(frame + 0x1Cu) = MEM32(esi + 0x3Cu);
+		MEM32(frame + 0x20u) = MEM32(esi + 0x48u);
+		MEM32(frame + 0x24u) = MEM32(esi + 0x34u);
+		MEM32(frame + 0x28u) = MEM32(esi + 0x40u);
+		MEM32(frame + 0x2Cu) = MEM32(esi + 0x4Cu);
+		MEM32(frame + 0x30u) = MEM32(esi + 0x38u);
+		MEM32(frame + 0x34u) = MEM32(esi + 0x44u);
+		MEM32(frame + 0x38u) = MEM32(esi + 0x50u);
+		ebx = frame + 0x30u;
+		ecx = edi;
 		t4 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-		stack_200000 = float_to_bits((float)x87_round(t4 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
-		stack_1FFFFC = edi;
-		stack_44 = g_esp + 0x18u;
-		ebx = stack_44;
-		ecx = stack_1FFFFC;
+		stack_200000 = (float)x87_round(t4 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
+		ebx = frame + 0x18u;
+		ecx = edi;
 		t5 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-		stack_48 = float_to_bits((float)x87_round(t5 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
-		stack_1FFFFC = edi;
-		stack_44 = g_esp + 0x24u;
-		ebx = stack_44;
-		ecx = stack_1FFFFC;
+		stack_48 = (float)x87_round(t5 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
+		ebx = frame + 0x24u;
+		ecx = edi;
 		t6 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-		stack = float_to_bits((float)x87_round(t6 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
-		if (x87_float(stack_200000) > 0.0f)
+		stack = (float)x87_round(t6 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
+		if (stack_200000 > 0.0f)
 		{
-			MEMF(esi + 0x20u) = (float)x87_round(x87_float(stack_200000) / FLOAT_AT(MEM32(MEM32(esi) + 0x68u)));
+			MEMF(esi + 0x20u) = (float)x87_round(stack_200000 / FLOAT_AT(MEM32(MEM32(esi) + 0x68u)));
 			eax = MEM32(esi);
-			MEMF(esi + 0x24u) = (float)x87_round(x87_float(stack_48) / FLOAT_AT(MEM32(eax + 0x74u)));
-			MEMF(esi + 0x28u) = (float)x87_round(x87_float(stack) / FLOAT_AT(MEM32(eax + 0x70u)));
+			MEMF(esi + 0x24u) = (float)x87_round(stack_48 / FLOAT_AT(MEM32(eax + 0x74u)));
+			MEMF(esi + 0x28u) = (float)x87_round(stack / FLOAT_AT(MEM32(eax + 0x70u)));
 			g_esp = g_esp + 0x3Cu;
 			return eax;
 		}
-		if (!(x87_float(stack_200000) < 0.0f))
+		if (!(stack_200000 < 0.0f))
 		{
 			MEM32(esi + 0x20u) = 0u;
 			eax = MEM32(esi);
-			MEMF(esi + 0x24u) = (float)x87_round(x87_float(stack_48) / FLOAT_AT(MEM32(eax + 0x74u)));
-			MEMF(esi + 0x28u) = (float)x87_round(x87_float(stack) / FLOAT_AT(MEM32(eax + 0x70u)));
+			MEMF(esi + 0x24u) = (float)x87_round(stack_48 / FLOAT_AT(MEM32(eax + 0x74u)));
+			MEMF(esi + 0x28u) = (float)x87_round(stack / FLOAT_AT(MEM32(eax + 0x70u)));
 			g_esp = g_esp + 0x3Cu;
 			return eax;
 		}
@@ -4621,15 +4357,15 @@ uint32_t LandingSteeringUpdate(uint32_t entry, uint32_t object)
 		{
 			MEM32(esi + 0x20u) = 0u;
 			eax = MEM32(esi);
-			MEMF(esi + 0x24u) = (float)x87_round(x87_float(stack_48) / FLOAT_AT(MEM32(eax + 0x74u)));
-			MEMF(esi + 0x28u) = (float)x87_round(x87_float(stack) / FLOAT_AT(MEM32(eax + 0x70u)));
+			MEMF(esi + 0x24u) = (float)x87_round(stack_48 / FLOAT_AT(MEM32(eax + 0x74u)));
+			MEMF(esi + 0x28u) = (float)x87_round(stack / FLOAT_AT(MEM32(eax + 0x70u)));
 			g_esp = g_esp + 0x3Cu;
 			return eax;
 		}
-		MEMF(esi + 0x20u) = (float)x87_round(x87_float(stack_200000) / FLOAT_AT(ecx));
+		MEMF(esi + 0x20u) = (float)x87_round(stack_200000 / FLOAT_AT(ecx));
 		eax = MEM32(esi);
-		MEMF(esi + 0x24u) = (float)x87_round(x87_float(stack_48) / FLOAT_AT(MEM32(eax + 0x74u)));
-		MEMF(esi + 0x28u) = (float)x87_round(x87_float(stack) / FLOAT_AT(MEM32(eax + 0x70u)));
+		MEMF(esi + 0x24u) = (float)x87_round(stack_48 / FLOAT_AT(MEM32(eax + 0x74u)));
+		MEMF(esi + 0x28u) = (float)x87_round(stack / FLOAT_AT(MEM32(eax + 0x70u)));
 		g_esp = g_esp + 0x3Cu;
 		return eax;
 	}
@@ -4730,15 +4466,13 @@ void LandingSteering_Register(uint32_t family)
    other object in one frame (30.30303 a second), or ends itself with a message when either is gone. */
 uint32_t AttachToObjectSteeringUpdate(uint32_t entry, uint32_t steering)
 {
-	uint32_t arg3 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, kind = 0, matrix = 0, object = 0, out = 0, steering_handle = 0, vector = 0;
-	uint32_t stack = 0, stack_1FFFFC = 0, stack_200000 = 0;
+	uint32_t arg3 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, kind = 0, matrix = 0, object = 0, out = 0, steering_handle = 0, vector = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x24u;
-	stack_200000 = entry;
-	stack_1FFFFC = steering;
-	ebx = stack_1FFFFC;
-	ebp = MEM32(stack_200000);
+	frame = g_esp;
+	ebx = steering;
+	ebp = MEM32(entry);
 	eax = MEM32(ebx);
 	if (eax != GameObjectLastHandle)
 	{
@@ -4764,40 +4498,32 @@ uint32_t AttachToObjectSteeringUpdate(uint32_t entry, uint32_t steering)
 		kind = 0u;
 		object = ebx;
 		steering_handle = ebp;
-		SteeringFinish(steering_handle, object, kind, arg3, destroy, &eax, &ignored);
+		eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 		g_esp = g_esp + 0x24u;
 		return eax;
 	}
 	vector = ebx + 0x14u;
 	matrix = esi + 0x30u;
-	out = g_esp + 0x18u;
+	out = frame + 0x18u;
 	Matrix3x3MultiplyVector(out, matrix, vector);
-	stack_1FFFFC = g_esp + 0x18u;
-	stack = esi + 8u;
-	stack_200000 = g_esp;
-	ebx = stack;
-	ecx = stack_1FFFFC;
-	eax = stack_200000;
+	ebx = esi + 8u;
+	ecx = frame + 0x18u;
+	eax = frame;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
 	t1 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
-	stack_1FFFFC = edi + 8u;
-	stack = g_esp;
-	stack_200000 = g_esp + 0xCu;
-	ebx = stack;
-	ecx = stack_1FFFFC;
-	eax = stack_200000;
+	ebx = frame;
+	ecx = edi + 8u;
+	eax = frame + 0xCu;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 	t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t2;
-	stack = g_esp + 0xCu;
-	stack_1FFFFC = edi + 0x14u;
-	ebx = stack;
-	eax = stack_1FFFFC;
+	ebx = frame + 0xCu;
+	eax = edi + 0x14u;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(0x41F26C9Bu));
 	t3 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(0x41F26C9Bu));
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(0x41F26C9Bu));
@@ -4811,13 +4537,14 @@ uint32_t AttachToObjectSteeringUpdate(uint32_t entry, uint32_t steering)
    and installs the update that keeps it there; ends itself when either is gone. */
 void AttachToObjectSteeringInit(uint32_t data, uint32_t object, uint32_t entry, uint32_t steering_handle)
 {
-	uint32_t arg3 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, matrix = 0, object_2 = 0, out = 0, steering_handle_2 = 0, vector = 0, vector_2 = 0;
-	uint32_t stack_1C = 0, stack = 0, stack_24 = 0, saved_steering_handle = 0, saved_entry = 0;
+	uint32_t arg3 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, matrix = 0, object_2 = 0, out = 0, steering_handle_2 = 0, vector = 0, vector_2 = 0;
+	uint32_t saved_entry = 0;
+	float stack_1C = 0;
 	double f1 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x18u;
+	frame = g_esp;
 	saved_entry = entry;
-	saved_steering_handle = steering_handle;
 	eax = Steering_entity(data);
 	if (eax != GameObjectLastHandle)
 	{
@@ -4836,17 +4563,18 @@ void AttachToObjectSteeringInit(uint32_t data, uint32_t object, uint32_t entry, 
 	}
 	else
 		ebx = GameObjectLastObject;
-	MEM32(g_esp) = 0u;
-	MEM32(g_esp + 4u) = 0u;
-	MEM32(g_esp + 8u) = 0u;
+	MEM32(frame) = 0u;
+	MEM32(frame + 4u) = 0u;
+	MEM32(frame + 8u) = 0u;
 	if (ebp == 0u || ebx == 0u)
 	{
+		edx = steering_handle;
 		destroy = 1u;
 		arg3 = 0u;
 		kind = 0u;
 		object_2 = object;
-		steering_handle_2 = saved_steering_handle;
-		SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy, &ignored_3, &ignored);
+		steering_handle_2 = edx;
+		SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy);
 		g_esp = g_esp + 0x18u;
 		return;
 	}
@@ -4859,48 +4587,39 @@ void AttachToObjectSteeringInit(uint32_t data, uint32_t object, uint32_t entry, 
 	AttachToObjectSteering_offset_BITS(object)[1] = AttachToObjectSteeringStart_offset_BITS(data)[1];
 	vector_2 = eax;
 	matrix = ebx + 0x30u;
-	out = g_esp + 0xCu;
+	out = frame + 0xCu;
 	AttachToObjectSteering_offset_BITS(object)[2] = AttachToObjectSteeringStart_offset_BITS(data)[2];
 	Matrix3x3MultiplyVector(out, matrix, vector_2);
-	stack = g_esp + 0xCu;
-	stack_1C = ebx + 8u;
-	stack_24 = g_esp + 0xCu;
-	ebx = stack_1C;
-	ecx = stack;
-	eax = stack_24;
+	ecx = frame + 0xCu;
+	eax = frame + 0xCu;
+	ebx += 8u;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
 	t1 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	eax = ebp + 8u;
-	MEM32(eax) = MEM32(g_esp + 0xCu);
-	Entity_position_BITS(ebp)[1] = MEM32(g_esp + 0x10u);
-	Entity_position_BITS(ebp)[2] = MEM32(g_esp + 0x14u);
+	MEM32(eax) = MEM32(frame + 0xCu);
+	Entity_position_BITS(ebp)[1] = MEM32(frame + 0x10u);
+	Entity_position_BITS(ebp)[2] = MEM32(frame + 0x14u);
 	if ((MEM8(AttachToObjectSteering_flags_VA(object)) & 0x10u) != 0u)
 	{
-		stack = eax;
-		stack_24 = g_esp + 0xCu;
-		stack_1C = g_esp;
-		ebx = stack_24;
-		ecx = stack;
-		eax = stack_1C;
+		ebx = frame + 0xCu;
+		ecx = eax;
+		eax = frame;
 		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 		t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t2;
-		ecx = g_esp;
-		vector = ecx;
-		VectorNormalize(ecx, vector, &ignored_3, &ebx, &ebp, &ignored64);
-		stack_24 = g_esp;
-		stack_1C = float_to_bits((float)x87_round(FLOAT_AT(data + 0x2Cu) * 1e+01));
-		stack = g_esp;
-		ebx = stack_24;
-		eax = stack;
-		f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1C));
-		t3 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1C));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(stack_1C));
+		vector = frame;
+		VectorNormalize(vector, &ignored_3, &ignored64);
+		stack_1C = (float)x87_round(FLOAT_AT(data + 0x2Cu) * 1e+01);
+		ebx = frame;
+		eax = frame;
+		f1 = x87_round(FLOAT_AT(ebx + 4u) * stack_1C);
+		t3 = x87_round(FLOAT_AT(ebx + 8u) * stack_1C);
+		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * stack_1C);
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t3;
 	}
@@ -4949,7 +4668,7 @@ uint32_t AttachToObjectSteering_StateMachine(uint32_t entry, uint32_t object, ui
 			arg3 = edx;
 			kind = 0u;
 			steering_handle_2 = edi;
-			SteeringFinish(steering_handle_2, object, kind, arg3, destroy, &ignored, &ignored_2);
+			SteeringFinish(steering_handle_2, object, kind, arg3, destroy);
 			eax = 1u;
 			return eax;
 		}
@@ -5023,11 +4742,13 @@ void FollowWithinRangeSteeringInit(uint32_t entry, uint32_t object, uint32_t dat
    the entity move to the point at that distance from it (LevelBoundsSteeringSet), else stops that move. */
 void FollowWithinRangeSteeringUpdate(uint32_t object, uint32_t entry, uint32_t steering_handle)
 {
-	uint32_t arg3 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, input_scale = 0, kind = 0, object_2 = 0, point = 0, point_a = 0, point_b = 0, range_scale = 0, redirect = 0, steering_handle_2 = 0, vector = 0;
-	uint32_t stack_1C = 0, stack = 0, stack_24 = 0, stack_28 = 0, stack_2C = 0, saved_steering_handle = 0, saved_entry = 0;
+	uint32_t arg3 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, input_scale = 0, kind = 0, object_2 = 0, point = 0, point_a = 0, point_b = 0, range_scale = 0, redirect = 0, steering_handle_2 = 0, vector = 0;
+	uint32_t saved_steering_handle = 0, saved_entry = 0;
+	float stack_1C = 0, stack = 0, stack_2C = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	g_esp = g_esp - 0x18u;
+	frame = g_esp;
 	saved_entry = entry;
 	saved_steering_handle = steering_handle;
 	eax = Steering_entity(object);
@@ -5055,45 +4776,39 @@ void FollowWithinRangeSteeringUpdate(uint32_t object, uint32_t entry, uint32_t s
 	if (eax != 0u)
 	{
 		ebp = eax + 8u;
-		stack_28 = edi + 8u;
-		stack_24 = ebp;
-		stack_2C = g_esp + 0xCu;
-		ebx = stack_24;
-		ecx = stack_28;
-		eax = stack_2C;
+		ebx = ebp;
+		ecx = edi + 8u;
+		eax = frame + 0xCu;
 		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 		t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
-		vector = g_esp + 0xCu;
-		VectorNormalize(ecx, vector, &ignored_3, &ebx, &ebp, &f0);
-		stack_1C = float_to_bits((float)f0);
-		stack_24 = float_to_bits((float)-(double)FollowWithinRangeSteering_distance(object));
-		stack = g_esp + 0xCu;
-		stack_2C = ebp;
-		stack_28 = g_esp;
-		ebx = stack;
-		ecx = stack_2C;
-		eax = stack_28;
-		t2 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_24));
-		t3 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_24)) + FLOAT_AT(ecx));
-		t4 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_24)) + FLOAT_AT(ecx + 4u));
+		vector = frame + 0xCu;
+		VectorNormalize(vector, &ignored_3, &f0);
+		stack_1C = (float)f0;
+		stack = (float)-(double)FollowWithinRangeSteering_distance(object);
+		ebx = frame + 0xCu;
+		ecx = ebp;
+		eax = frame;
+		t2 = x87_round(FLOAT_AT(ebx + 8u) * stack);
+		t3 = x87_round(x87_round(FLOAT_AT(ebx) * stack) + FLOAT_AT(ecx));
+		t4 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * stack) + FLOAT_AT(ecx + 4u));
 		MEMF(eax + 8u) = (float)x87_round(t2 + FLOAT_AT(ecx + 8u));
 		MEMF(eax) = (float)t3;
 		MEMF(eax + 4u) = (float)t4;
 		ebx = object + 0x10u;
 		point_b = ebx;
-		stack_2C = float_to_bits((float)FLOAT_AT(EntitySpec_radius(Entity_spec(edi))));
-		point_a = g_esp;
+		stack_2C = (float)FLOAT_AT(EntitySpec_radius(Entity_spec(edi)));
+		point_a = frame;
 		f0 = Vector3DistanceSquared(point_a, point_b);
-		if (!(x87_round(x87_float(stack_2C) * x87_float(stack_2C)) < f0))
+		if (!(x87_round((double)stack_2C * stack_2C) < f0))
 		{
 			MEM32(saved_entry + 0x18u) = 0x1F4u;
 			g_esp = g_esp + 0x18u;
 			return;
 		}
-		if (!(x87_float(stack_1C) > (double)FollowWithinRangeSteering_distance(object)))
+		if (!(stack_1C > (double)FollowWithinRangeSteering_distance(object)))
 		{
 			handle = FollowWithinRangeSteering_move(object);
 			GameObjectDestroy(handle, &ignored_3, &ignored, &ignored_2);
@@ -5106,15 +4821,15 @@ void FollowWithinRangeSteeringUpdate(uint32_t object, uint32_t entry, uint32_t s
 		}
 		range_scale = 0u;
 		input_scale = 0x3F800000u;
-		point = g_esp;
+		point = frame;
 		redirect = saved_steering_handle;
 		entity_handle = Steering_entity(object);
 		steering_handle_2 = FollowWithinRangeSteering_move(object);
 		eax = LevelBoundsSteeringSet(steering_handle_2, entity_handle, redirect, point, input_scale, range_scale);
-		edx = MEM32(g_esp + 4u);
-		ecx = MEM32(g_esp);
+		edx = MEM32(frame + 4u);
+		ecx = MEM32(frame);
 		FollowWithinRangeSteering_move(object) = eax;
-		eax = MEM32(g_esp + 8u);
+		eax = MEM32(frame + 8u);
 		MEM32(ebx) = ecx;
 		FollowWithinRangeSteering_last_point_BITS(object)[1] = edx;
 		FollowWithinRangeSteering_last_point_BITS(object)[2] = eax;
@@ -5125,9 +4840,10 @@ void FollowWithinRangeSteeringUpdate(uint32_t object, uint32_t entry, uint32_t s
 	destroy = 1u;
 	arg3 = 1u;
 	kind = eax;
+	eax = steering_handle;
 	object_2 = object;
-	steering_handle_2 = saved_steering_handle;
-	SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy, &ignored_3, &ignored);
+	steering_handle_2 = eax;
+	SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy);
 	g_esp = g_esp + 0x18u;
 }
 
@@ -5250,11 +4966,13 @@ void StayAtOffsetSteeringInit(uint32_t entry, uint32_t object, uint32_t data)
    the entity move to it (LevelBoundsSteeringSet). */
 void StayAtOffsetSteeringUpdate(uint32_t object, uint32_t entry, uint32_t steering_handle)
 {
-	uint32_t arg3 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, input_scale = 0, kind = 0, object_2 = 0, out = 0, point = 0, point_2 = 0, position = 0, range_scale = 0, redirect = 0, rotation = 0, steering_handle_2 = 0;
-	uint32_t stack_1C = 0, stack = 0, stack_24 = 0, stack_28 = 0, saved_steering_handle = 0, saved_entry = 0;
-	double f1 = 0, t1 = 0, t2 = 0, t3 = 0;
+	uint32_t arg3 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, input_scale = 0, kind = 0, object_2 = 0, out = 0, point = 0, point_2 = 0, position = 0, range_scale = 0, redirect = 0, rotation = 0, steering_handle_2 = 0;
+	uint32_t saved_steering_handle = 0, saved_entry = 0;
+	float stack = 0;
+	double f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x18u;
+	frame = g_esp;
 	saved_entry = entry;
 	saved_steering_handle = steering_handle;
 	eax = Steering_entity(object);
@@ -5283,12 +5001,9 @@ void StayAtOffsetSteeringUpdate(uint32_t object, uint32_t entry, uint32_t steeri
 	{
 		if (StayAtOffsetSteering_own_frame(object) == 0u)
 		{
-			stack_24 = object + 0xCu;
-			stack = eax + 8u;
-			stack_28 = g_esp;
-			ebx = stack;
-			ecx = stack_24;
-			eax = stack_28;
+			ebx = eax + 8u;
+			ecx = object + 0xCu;
+			eax = frame;
 			f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
 			t1 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
 			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
@@ -5300,42 +5015,35 @@ void StayAtOffsetSteeringUpdate(uint32_t object, uint32_t entry, uint32_t steeri
 			position = eax + 8u;
 			point_2 = object + 0xCu;
 			rotation = eax + 0x30u;
-			out = g_esp;
+			out = frame;
 			x86_call(vcTransformPoint_entry, 0x000FE8D1u, 4, out, rotation, point_2, position);
 			ignored_2 = g_edx;
 		}
 		edi = object + 0x1Cu;
-		stack_24 = edi;
-		stack_28 = g_esp;
-		stack = g_esp + 0xCu;
-		ebx = stack_28;
-		ecx = stack_24;
-		eax = stack;
+		ebx = frame;
+		ecx = edi;
+		eax = frame + 0xCu;
 		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 		t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t2;
-		stack_28 = float_to_bits((float)FLOAT_AT(EntitySpec_radius(Entity_spec(ebp))));
-		stack = g_esp + 0xCu;
-		stack_24 = g_esp + 0xCu;
-		ebx = stack_24;
-		ecx = stack;
-		t3 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-		stack_1C = float_to_bits((float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
-		if (x87_round(x87_float(stack_28) * x87_float(stack_28)) < x87_float(stack_1C))
+		stack = (float)FLOAT_AT(EntitySpec_radius(Entity_spec(ebp)));
+		ebx = frame + 0xCu;
+		ecx = frame + 0xCu;
+		if (x87_round((double)stack * stack) < (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))))
 		{
 			range_scale = 0u;
 			input_scale = 0x3F800000u;
-			point = g_esp;
+			point = frame;
 			redirect = saved_steering_handle;
 			entity_handle = Steering_entity(object);
 			steering_handle_2 = StayAtOffsetSteering_move(object);
 			eax = LevelBoundsSteeringSet(steering_handle_2, entity_handle, redirect, point, input_scale, range_scale);
-			ecx = MEM32(g_esp);
-			edx = MEM32(g_esp + 4u);
+			ecx = MEM32(frame);
+			edx = MEM32(frame + 4u);
 			StayAtOffsetSteering_move(object) = eax;
-			eax = MEM32(g_esp + 8u);
+			eax = MEM32(frame + 8u);
 			MEM32(edi) = ecx;
 			StayAtOffsetSteering_last_point_BITS(object)[1] = edx;
 			StayAtOffsetSteering_last_point_BITS(object)[2] = eax;
@@ -5347,9 +5055,10 @@ void StayAtOffsetSteeringUpdate(uint32_t object, uint32_t entry, uint32_t steeri
 	destroy = 1u;
 	arg3 = 1u;
 	kind = eax;
+	eax = steering_handle;
 	object_2 = object;
-	steering_handle_2 = saved_steering_handle;
-	SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy, &ignored_3, &ignored);
+	steering_handle_2 = eax;
+	SteeringFinish(steering_handle_2, object_2, kind, arg3, destroy);
 	g_esp = g_esp + 0x18u;
 }
 
@@ -5462,16 +5171,15 @@ void FaceObjectSteeringInit(uint32_t ebx, uint32_t esi, uint32_t edi)
 /* Turns the first object towards the second: the vector between their positions as headings, and, when
    it differs beyond the tolerance, EntityComputeYawTurn. FaceObjectSteering, MaintainDistSteering and
    StrafeAttackSteering use it. */
-uint32_t SteeringFaceTarget(uint32_t ebp, uint32_t entity_handle, uint32_t target_handle)
+uint32_t SteeringFaceTarget(uint32_t entity_handle, uint32_t target_handle)
 {
-	uint32_t a = 0, b = 0, direction = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, object_handle = 0, target_yaw = 0, vector = 0, yaw = 0;
-	uint32_t stack_1C = 0, stack_1FFFFC = 0, stack = 0;
+	uint32_t a = 0, b = 0, direction = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, esi = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, object_handle = 0, target_yaw = 0, vector = 0, yaw = 0;
+	float stack_1FFFFC = 0, stack = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x18u;
-	stack = entity_handle;
-	stack_1FFFFC = target_handle;
-	edi = stack;
+	frame = g_esp;
+	edi = entity_handle;
 	if (edi != GameObjectLastHandle)
 	{
 		handle = edi;
@@ -5480,7 +5188,7 @@ uint32_t SteeringFaceTarget(uint32_t ebp, uint32_t entity_handle, uint32_t targe
 	}
 	else
 		esi = GameObjectLastObject;
-	eax = stack_1FFFFC;
+	eax = target_handle;
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
@@ -5490,36 +5198,33 @@ uint32_t SteeringFaceTarget(uint32_t ebp, uint32_t entity_handle, uint32_t targe
 		eax = GameObjectLastObject;
 	if (esi != 0u && eax != 0u)
 	{
-		stack_1FFFFC = esi + 8u;
-		stack_1C = eax + 8u;
-		stack = g_esp;
-		ebx = stack_1C;
-		ecx = stack_1FFFFC;
-		eax = stack;
+		ebx = eax + 8u;
+		ecx = esi + 8u;
+		eax = frame;
 		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 		t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
-		vector = g_esp;
-		MEM32(g_esp + 4u) = 0u;
-		VectorNormalize(ecx, vector, &ignored_3, &ebx, &ebp, &ignored64);
+		vector = frame;
+		MEM32(frame + 4u) = 0u;
+		VectorNormalize(vector, &ignored_3, &ignored64);
 		matrix = esi + 0x30u;
 		f0 = MatrixGetForwardHeading(matrix);
-		stack_1FFFFC = float_to_bits((float)f0);
-		matrix = g_esp;
+		stack_1FFFFC = (float)f0;
+		matrix = frame;
 		f0 = MatrixGetBasisHeading(matrix);
-		stack = float_to_bits((float)f0);
-		direction = g_esp + 0xCu;
+		stack = (float)f0;
+		direction = frame + 0xCu;
 		object_handle = edi;
-		ObjectHandleGetForward(object_handle, direction, &ebx, &ebp);
-		b = g_esp;
-		a = g_esp + 0xCu;
+		ObjectHandleGetForward(object_handle, direction);
+		b = frame;
+		a = frame + 0xCu;
 		eax = VectorDiffersBeyondTolerance(a, b);
 		if (eax != 0u)
 		{
-			target_yaw = stack;
-			yaw = stack_1FFFFC;
+			target_yaw = float_to_bits(stack);
+			yaw = float_to_bits(stack_1FFFFC);
 			entity = esi;
 			eax = EntityComputeYawTurn(entity, yaw, target_yaw);
 		}
@@ -5529,14 +5234,14 @@ uint32_t SteeringFaceTarget(uint32_t ebp, uint32_t entity_handle, uint32_t targe
 }
 
 /* Turns the entity's yaw to face the other object, with the steering's two handles (SteeringFaceTarget). */
-uint32_t FaceObjectSteeringUpdate(uint32_t ebp, uint32_t object)
+uint32_t FaceObjectSteeringUpdate(uint32_t object)
 {
 	uint32_t eax = 0, entity_handle = 0, target_handle = 0;
 
 	eax = object;
 	target_handle = MEM32(eax + 8u);
 	entity_handle = Steering_entity(eax);
-	eax = SteeringFaceTarget(ebp, entity_handle, target_handle);
+	eax = SteeringFaceTarget(entity_handle, target_handle);
 	return eax;
 }
 
@@ -5637,15 +5342,14 @@ void TurnToHeadingSteeringInit(uint32_t entry, uint32_t data, uint32_t object)
    differs beyond the tolerance, and ends itself with a message once it faces it. */
 uint32_t TurnToHeadingSteeringUpdate(uint32_t entry, uint32_t steering)
 {
-	uint32_t a = 0, arg3 = 0, b = 0, destroy = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, kind = 0, matrix = 0, object = 0, object_handle = 0, steering_handle = 0, target_yaw = 0, yaw = 0;
-	uint32_t stack_1FFFFC = 0, stack = 0;
+	uint32_t a = 0, arg3 = 0, b = 0, destroy = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, entity = 0, esi = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, kind = 0, matrix = 0, object = 0, object_handle = 0, steering_handle = 0, target_yaw = 0, yaw = 0;
+	float stack_1FFFFC = 0, stack = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
-	stack = entry;
-	stack_1FFFFC = steering;
-	ebp = MEM32(stack);
-	esi = stack_1FFFFC;
+	frame = g_esp;
+	ebp = MEM32(entry);
+	esi = steering;
 	eax = MEM32(esi);
 	if (eax != GameObjectLastHandle)
 	{
@@ -5662,21 +5366,21 @@ uint32_t TurnToHeadingSteeringUpdate(uint32_t entry, uint32_t steering)
 	}
 	matrix = ebx + 0x30u;
 	f0 = MatrixGetForwardHeading(matrix);
-	stack_1FFFFC = float_to_bits((float)f0);
+	stack_1FFFFC = (float)f0;
 	edi = esi + 8u;
 	matrix = edi;
 	f0 = MatrixGetBasisHeading(matrix);
-	stack = float_to_bits((float)f0);
-	direction = g_esp;
+	stack = (float)f0;
+	direction = frame;
 	object_handle = MEM32(esi);
-	ObjectHandleGetForward(object_handle, direction, &ebx, &ebp);
+	ObjectHandleGetForward(object_handle, direction);
 	b = edi;
-	a = g_esp;
+	a = frame;
 	eax = VectorDiffersBeyondTolerance(a, b);
 	if (eax != 0u)
 	{
-		target_yaw = stack;
-		yaw = stack_1FFFFC;
+		target_yaw = float_to_bits(stack);
+		yaw = float_to_bits(stack_1FFFFC);
 		entity = ebx;
 		eax = EntityComputeYawTurn(entity, yaw, target_yaw);
 		if (eax != 0u)
@@ -5686,7 +5390,7 @@ uint32_t TurnToHeadingSteeringUpdate(uint32_t entry, uint32_t steering)
 			kind = 1u;
 			object = esi;
 			steering_handle = ebp;
-			SteeringFinish(steering_handle, object, kind, arg3, destroy, &eax, &ignored);
+			eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 		}
 		g_esp = g_esp + 0xCu;
 		return eax;
@@ -5696,7 +5400,7 @@ uint32_t TurnToHeadingSteeringUpdate(uint32_t entry, uint32_t steering)
 	kind = 1u;
 	object = esi;
 	steering_handle = ebp;
-	SteeringFinish(steering_handle, object, kind, arg3, destroy, &eax, &ignored);
+	eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 	g_esp = g_esp + 0xCu;
 	return eax;
 }
@@ -5877,7 +5581,7 @@ uint32_t TurnToPointSteeringRollStrafe(uint32_t eax, uint32_t object, uint32_t d
 		eax_2 = g_eax;
 		ignored = g_ecx;
 		edx = x86_urem64(0u, eax_2, 0x12Cu);
-		eax_2 = saved_delay_ms;
+		eax_2 = delay_ms;
 		TurnToPointSteering_next_change(esi) = edx + eax_2 + 0x5DCu;
 		return eax_2;
 	}
@@ -5903,7 +5607,7 @@ uint32_t TurnToPointSteeringRollStrafe(uint32_t eax, uint32_t object, uint32_t d
    turn_input and ends the steering (SteeringFinish). */
 uint32_t TurnToPointSteeringCheckArrived(uint32_t entity_spec, uint32_t entity, uint32_t steering, uint32_t steering_handle, uint32_t distance)
 {
-	uint32_t arg3 = 0, destroy = 0, edx = 0, ignored = 0, ignored_2 = 0, kind = 0, object = 0;
+	uint32_t arg3 = 0, destroy = 0, edx = 0, kind = 0, object = 0;
 	double f0 = 0;
 
 	edx = EntitySpec_radius(entity_spec);
@@ -5922,7 +5626,7 @@ uint32_t TurnToPointSteeringCheckArrived(uint32_t entity_spec, uint32_t entity, 
 	Entity_control_pitch_BITS(entity) = 0u;
 	object = steering;
 	Entity_control_forward_BITS(entity) = TurnToPointSteering_turn_input_BITS(steering);
-	SteeringFinish(steering_handle, object, kind, arg3, destroy, &ignored, &ignored_2);
+	SteeringFinish(steering_handle, object, kind, arg3, destroy);
 	entity_spec = 1u;
 	return entity_spec;
 }
@@ -5971,237 +5675,129 @@ void TurnToPointSteeringInit(uint32_t ebx, uint32_t esi, uint32_t edi)
 
 /* Update of state 0 of a TurnToPointSteering: turns the entity's yaw and pitch to the point and, when
    both are done, goes to state 2. */
-uint32_t TurnToPointSteeringUpdateTurn(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5)
+uint32_t TurnToPointSteeringUpdateTurn(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5)
 {
-	uint32_t ai = 0, angle = 0, delay_ms = 0, distance = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, esi_2 = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, object = 0, pitch = 0, pitch_2 = 0, steering_handle = 0, target_pitch = 0, target_yaw = 0, vector = 0, yaw = 0;
-	uint32_t t1 = 0, t4 = 0;
-	double f0 = 0, f0_2 = 0, f1 = 0, t2 = 0, t3 = 0;
+	uint32_t ai = 0, angle = 0, delay_ms = 0, distance = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_2 = 0, entity_3 = 0, esi = 0, frame = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, object = 0, pitch = 0, pitch_2 = 0, steering_handle = 0, target_pitch = 0, target_yaw = 0, vector = 0, yaw = 0;
+	uint32_t t3 = 0;
+	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0;
 
-	g_esp = g_esp - 0x1Cu;
-	MEM32(g_esp + 4u) = arg0;
-	MEM32(g_esp + 8u) = arg1;
-	MEM32(g_esp + 0xCu) = arg2;
-	MEM32(g_esp + 0x10u) = arg3;
-	MEM32(g_esp + 0x14u) = arg4;
-	MEM32(g_esp + 0x18u) = arg5;
-	g_esp = g_esp - 0x28u;
-	ecx = MEM32(MEM32(g_esp + 0x2Cu));
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	esi_2 = MEM32(g_esp + 0x34u);
-	eax = MEM32(esi_2);
-	MEM32(g_esp + 0x1Cu) = ecx;
-	t1 = GameObjectLastHandle;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	if (eax != t1)
+	g_esp = g_esp - 0x44u;
+	frame = g_esp;
+	MEM32(frame + 0x2Cu) = arg0;
+	MEM32(frame + 0x30u) = arg1;
+	MEM32(frame + 0x34u) = arg2;
+	MEM32(frame + 0x38u) = arg3;
+	MEM32(frame + 0x3Cu) = arg4;
+	MEM32(frame + 0x40u) = arg5;
+	esi = MEM32(frame + 0x30u);
+	eax = MEM32(esi);
+	MEM32(frame + 0x18u) = MEM32(MEM32(frame + 0x2Cu));
+	if (eax != GameObjectLastHandle)
 	{
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = eax;
-		handle = MEM32(g_esp);
+		handle = eax;
 		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		edi_2 = eax;
-		g_esp = g_esp + 4u;
+		edi = eax;
 	}
 	else
-		edi_2 = GameObjectLastObject;
-	if (edi_2 == 0u)
+		edi = GameObjectLastObject;
+	if (edi == 0u)
 	{
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 0x28u;
-		g_esp = g_esp + 0x1Cu;
+		g_esp = g_esp + 0x44u;
 		return eax;
 	}
-	edx = MEM32(esi_2);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebx;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebp;
-	ebp_2 = MEM32(edi_2);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi_2;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edx;
-	entity_3 = MEM32(g_esp + 4u);
+	ebp = MEM32(edi);
+	entity_3 = edi;
 	eax = EntityGetAI(entity_3);
-	g_esp = g_esp + 8u;
 	if (eax == 0u)
 	{
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 0x28u;
-		g_esp = g_esp + 0x1Cu;
+		g_esp = g_esp + 0x44u;
 		return eax;
 	}
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
-	ai = MEM32(g_esp);
+	ai = eax;
 	eax = AIUpdateAlert(ai);
-	MEM32(esi_2 + 0x1Cu) = eax;
-	edx = g_esp + 0x30u;
-	g_esp = g_esp + 4u;
-	MEM32(g_esp + 0x20u) = edi_2 + 8u;
-	MEM32(g_esp + 0x24u) = esi_2 + 0xCu;
-	MEM32(g_esp + 0x1Cu) = edx;
-	ebx_2 = MEM32(g_esp + 0x24u);
-	ecx = MEM32(g_esp + 0x20u);
-	eax = MEM32(g_esp + 0x1Cu);
-	f1 = x87_round(FLOAT_AT(ebx_2 + 4u) - FLOAT_AT(ecx + 4u));
-	t2 = x87_round(FLOAT_AT(ebx_2 + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx_2) - FLOAT_AT(ecx));
+	MEM32(esi + 0x1Cu) = eax;
+	MEM32(frame + 0x10u) = edi + 8u;
+	MEM32(frame + 0x14u) = esi + 0xCu;
+	MEM32(frame + 0xCu) = frame + 0x1Cu;
+	ebx = MEM32(frame + 0x14u);
+	ecx = MEM32(frame + 0x10u);
+	eax = MEM32(frame + 0xCu);
+	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
+	t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
+	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t2;
-	eax = g_esp + 0x2Cu;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
-	vector = MEM32(g_esp);
-	VectorNormalize(ecx, vector, &ignored_3, &ebx_2, &ebp_2, &f0);
-	MEMF(g_esp + 0x20u) = (float)f0;
-	ecx = MEM32(g_esp + 0x20u);
-	edx = MEM32(g_esp + 0x2Cu);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ecx;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edx;
-	eax = ebp_2;
-	entity = edi_2;
-	steering_handle = MEM32(g_esp);
-	distance = MEM32(g_esp + 4u);
-	eax = TurnToPointSteeringCheckArrived(eax, entity, esi_2, steering_handle, distance);
-	g_esp = g_esp + 0xCu;
+	MEMF(eax + 8u) = (float)t1;
+	vector = frame + 0x1Cu;
+	VectorNormalize(vector, &ignored_3, &f0);
+	MEMF(frame + 0xCu) = (float)f0;
+	distance = MEM32(frame + 0xCu);
+	steering_handle = MEM32(frame + 0x18u);
+	eax = ebp;
+	entity_2 = edi;
+	eax = TurnToPointSteeringCheckArrived(eax, entity_2, esi, steering_handle, distance);
 	if (eax != 0u)
 	{
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 0x28u;
-		g_esp = g_esp + 0x1Cu;
+		g_esp = g_esp + 0x44u;
 		return eax;
 	}
-	eax = g_esp + 0x18u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
-	ecx = g_esp + 0x14u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ecx;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi_2 + 0x30u;
-	matrix = MEM32(g_esp);
-	heading = MEM32(g_esp + 4u);
-	pitch_2 = MEM32(g_esp + 8u);
+	pitch_2 = frame + 8u;
+	heading = frame;
+	matrix = edi + 0x30u;
 	MatrixGetHeadingPitch(matrix, heading, pitch_2);
-	eax = g_esp + 0x20u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
-	ecx = g_esp + 0x50u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ecx;
-	edx = g_esp + 0x40u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edx;
-	matrix = MEM32(g_esp);
-	heading = MEM32(g_esp + 4u);
-	pitch_2 = MEM32(g_esp + 8u);
+	pitch_2 = frame + 4u;
+	heading = frame + 0x30u;
+	matrix = frame + 0x1Cu;
 	MatrixGetPitchHeading(matrix, heading, pitch_2);
-	eax = MEM32(g_esp + 0x58u);
-	ecx = MEM32(g_esp + 0x28u);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ecx;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi_2;
-	entity_2 = MEM32(g_esp);
-	yaw = MEM32(g_esp + 4u);
-	target_yaw = MEM32(g_esp + 8u);
-	eax = EntityComputeYawTurn(entity_2, yaw, target_yaw);
-	edx = MEM32(g_esp + 0x38u);
-	ebx_2 = eax;
-	eax = MEM32(g_esp + 0x3Cu);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edx;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi_2;
-	entity_2 = MEM32(g_esp);
-	pitch = MEM32(g_esp + 4u);
-	target_pitch = MEM32(g_esp + 8u);
-	eax = EntityComputePitchTurn(entity_2, pitch, target_pitch);
-	g_esp = g_esp + 0x30u;
-	if (ebx_2 == 0u || eax == 0u)
+	target_yaw = MEM32(frame + 0x30u);
+	yaw = MEM32(frame);
+	entity = edi;
+	eax = EntityComputeYawTurn(entity, yaw, target_yaw);
+	ebx = eax;
+	target_pitch = MEM32(frame + 4u);
+	pitch = MEM32(frame + 8u);
+	entity = edi;
+	eax = EntityComputePitchTurn(entity, pitch, target_pitch);
+	if (ebx == 0u || eax == 0u)
 	{
-		MEMF(edi_2 + 0x20u) = (float)x87_round(FLOAT_AT(MEM32(ebp_2 + 0x78u)) / FLOAT_AT(MEM32(ebp_2 + 0x68u)));
-		eax = MEM32(esi_2 + 0x1Cu);
+		MEMF(edi + 0x20u) = (float)x87_round(FLOAT_AT(MEM32(ebp + 0x78u)) / FLOAT_AT(MEM32(ebp + 0x68u)));
+		eax = MEM32(esi + 0x1Cu);
 		if (eax == 0u)
 		{
-			g_esp = g_esp + 4u;
-			g_esp = g_esp + 4u;
-			g_esp = g_esp + 4u;
-			g_esp = g_esp + 4u;
-			g_esp = g_esp + 0x28u;
-			g_esp = g_esp + 0x1Cu;
+			g_esp = g_esp + 0x44u;
 			return eax;
 		}
-		f0_2 = FLOAT_AT(g_esp + 0x1Cu);
-		t3 = 15.0;
-		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0_2, t3, 0u);
-		if (!(f0_2 > t3))
+		f0_2 = FLOAT_AT(frame + 0xCu);
+		t2 = 15.0;
+		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0_2, t2, 0u);
+		if (!(f0_2 > t2))
 		{
-			g_esp = g_esp + 4u;
-			g_esp = g_esp + 4u;
-			g_esp = g_esp + 4u;
-			g_esp = g_esp + 4u;
-			g_esp = g_esp + 0x28u;
-			g_esp = g_esp + 0x1Cu;
+			g_esp = g_esp + 0x44u;
 			return eax;
 		}
-		edi_2 = MEM32(g_esp + 0x44u);
-		if (MEM32(esi_2 + 0x24u) < edi_2)
+		edi = MEM32(frame + 0x34u);
+		if (MEM32(esi + 0x24u) < edi)
 		{
-			eax = x86_call(vcRandom_entry, 0x000FF31Cu, 0);
-			t4 = x86_urem64(0u, eax, 0x64u);
+			x86_call(vcRandom_entry, 0x000FF31Cu, 0);
+			eax = g_eax;
+			ignored = g_ecx;
+			t3 = x86_urem64(0u, eax, 0x64u);
 			eax = x86_udiv64(0u, eax, 0x64u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = t4;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = edi_2;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = esi_2;
-			object = MEM32(g_esp);
-			delay_ms = MEM32(g_esp + 4u);
-			angle = MEM32(g_esp + 8u);
+			angle = t3;
+			delay_ms = edi;
+			object = esi;
 			eax = TurnToPointSteeringRollStrafe(eax, object, delay_ms, angle);
-			g_esp = g_esp + 0xCu;
 		}
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = esi_2;
-		object = MEM32(g_esp);
+		object = esi;
 		eax = TurnToPointSteeringApplyStrafe(eax, object);
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 0x28u;
-		g_esp = g_esp + 0x1Cu;
+		g_esp = g_esp + 0x44u;
 		return eax;
 	}
-	eax = MEM32(g_esp + 0x3Cu);
-	MEM32(edi_2 + 0x20u) = MEM32(esi_2 + 0x18u);
+	eax = MEM32(frame + 0x2Cu);
+	MEM32(edi + 0x20u) = MEM32(esi + 0x18u);
 	ecx = MEM32(eax + 0x10u) | 1u;
-	g_esp = g_esp + 4u;
 	MEM16(eax + 0xEu) = 2u;
 	MEM32(eax + 0x10u) = ecx;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 0x28u;
-	g_esp = g_esp + 0x1Cu;
+	g_esp = g_esp + 0x44u;
 	return eax;
 }
 
@@ -6210,16 +5806,17 @@ uint32_t TurnToPointSteeringUpdateTurn(uint32_t ebx, uint32_t ebp, uint32_t esi,
    (TurnToPointSteeringCheckArrived), and an alert AI strafes meanwhile. */
 uint32_t TurnToPointSteeringUpdatePullAway(uint32_t entry, uint32_t object, uint32_t time)
 {
-	uint32_t ai = 0, angle = 0, delay_ms = 0, distance = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_2 = 0, steering_handle = 0, vector = 0;
-	uint32_t stack = 0, stack_14 = 0, stack_18 = 0, saved_time = 0, stack_1FFFFC = 0, saved_entry = 0;
+	uint32_t ai = 0, angle = 0, delay_ms = 0, distance = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_2 = 0, esi = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_2 = 0, steering_handle = 0, vector = 0;
+	uint32_t stack = 0, saved_time = 0, saved_entry = 0;
+	float stack_1FFFFC = 0;
 	uint32_t t3 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0xCu;
+	frame = g_esp;
 	saved_entry = entry;
-	stack_1FFFFC = object;
 	saved_time = time;
-	esi = stack_1FFFFC;
+	esi = object;
 	eax = MEM32(esi);
 	stack = MEM32(entry);
 	if (eax != GameObjectLastHandle)
@@ -6240,21 +5837,18 @@ uint32_t TurnToPointSteeringUpdatePullAway(uint32_t entry, uint32_t object, uint
 			ai = eax;
 			eax = AIUpdateAlert(ai);
 			MEM32(esi + 0x1Cu) = eax;
-			stack_18 = edi + 8u;
-			stack_14 = esi + 0xCu;
-			stack_1FFFFC = g_esp;
-			ebx = stack_14;
-			ecx = stack_18;
-			eax = stack_1FFFFC;
+			ebx = esi + 0xCu;
+			ecx = edi + 8u;
+			eax = frame;
 			f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 			t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t1;
-			vector = g_esp;
-			VectorNormalize(ecx, vector, &ignored_3, &ebx, &ebp, &f0);
-			stack_1FFFFC = float_to_bits((float)f0);
-			distance = stack_1FFFFC;
+			vector = frame;
+			VectorNormalize(vector, &ignored_3, &f0);
+			stack_1FFFFC = (float)f0;
+			distance = float_to_bits(stack_1FFFFC);
 			steering_handle = stack;
 			eax = ebp;
 			entity = edi;
@@ -6271,7 +5865,7 @@ uint32_t TurnToPointSteeringUpdatePullAway(uint32_t entry, uint32_t object, uint
 				f0_2 = FLOAT_AT(ebx);
 			else
 				f0_2 = FLOAT_AT(edx);
-			if (!(x87_float(stack_1FFFFC) < x87_round(FLOAT_AT(MEM32(ecx + 0x78u)) * x87_round(3.6e+02 / f0_2))))
+			if (!(stack_1FFFFC < x87_round(FLOAT_AT(MEM32(ecx + 0x78u)) * x87_round(3.6e+02 / f0_2))))
 			{
 				eax = saved_entry;
 				ecx = MEM32(eax + 0x10u) | 1u;
@@ -6289,7 +5883,7 @@ uint32_t TurnToPointSteeringUpdatePullAway(uint32_t entry, uint32_t object, uint
 			}
 			if (MEM32(esi + 0x1Cu) != eax)
 			{
-				f0_2 = x87_float(stack_1FFFFC);
+				f0_2 = stack_1FFFFC;
 				t2 = 15.0;
 				eax = (uint16_t)x87_status(f0_2, t2, 0u);
 				if (f0_2 > t2)
@@ -6319,211 +5913,114 @@ uint32_t TurnToPointSteeringUpdatePullAway(uint32_t entry, uint32_t object, uint
 
 /* Update of state 2 of a TurnToPointSteering: keeps turning to the point; with both turns done the
    entity's +0x20 input is the steering's turn_input. */
-uint32_t TurnToPointSteeringUpdateHold(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5)
+uint32_t TurnToPointSteeringUpdateHold(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5)
 {
-	uint32_t ai = 0, angle = 0, delay_ms = 0, distance = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, esi_2 = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, object = 0, pitch = 0, pitch_2 = 0, steering_handle = 0, target_pitch = 0, target_yaw = 0, vector = 0, yaw = 0;
-	uint32_t t1 = 0, t4 = 0;
-	double f0 = 0, f0_2 = 0, f1 = 0, t2 = 0, t3 = 0;
+	uint32_t ai = 0, angle = 0, delay_ms = 0, distance = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_2 = 0, entity_3 = 0, esi = 0, frame = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, object = 0, pitch = 0, pitch_2 = 0, steering_handle = 0, target_pitch = 0, target_yaw = 0, vector = 0, yaw = 0;
+	uint32_t t3 = 0;
+	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0;
 
-	g_esp = g_esp - 0x1Cu;
-	MEM32(g_esp + 4u) = arg0;
-	MEM32(g_esp + 8u) = arg1;
-	MEM32(g_esp + 0xCu) = arg2;
-	MEM32(g_esp + 0x10u) = arg3;
-	MEM32(g_esp + 0x14u) = arg4;
-	MEM32(g_esp + 0x18u) = arg5;
-	g_esp = g_esp - 0x24u;
-	ecx = MEM32(MEM32(g_esp + 0x28u));
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	esi_2 = MEM32(g_esp + 0x30u);
-	eax = MEM32(esi_2);
-	MEM32(g_esp + 0x18u) = ecx;
-	t1 = GameObjectLastHandle;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	if (eax != t1)
+	g_esp = g_esp - 0x40u;
+	frame = g_esp;
+	MEM32(frame + 0x28u) = arg0;
+	MEM32(frame + 0x2Cu) = arg1;
+	MEM32(frame + 0x30u) = arg2;
+	MEM32(frame + 0x34u) = arg3;
+	MEM32(frame + 0x38u) = arg4;
+	MEM32(frame + 0x3Cu) = arg5;
+	esi = MEM32(frame + 0x2Cu);
+	eax = MEM32(esi);
+	MEM32(frame + 0x14u) = MEM32(MEM32(frame + 0x28u));
+	if (eax != GameObjectLastHandle)
 	{
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = eax;
-		handle = MEM32(g_esp);
+		handle = eax;
 		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		edi_2 = eax;
-		g_esp = g_esp + 4u;
+		edi = eax;
 	}
 	else
-		edi_2 = GameObjectLastObject;
-	if (edi_2 == 0u)
+		edi = GameObjectLastObject;
+	if (edi != 0u)
 	{
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 0x24u;
-		g_esp = g_esp + 0x1Cu;
-		return eax;
-	}
-	edx = MEM32(esi_2);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebx;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebp;
-	ebp_2 = MEM32(edi_2);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi_2;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edx;
-	entity_3 = MEM32(g_esp + 4u);
-	eax = EntityGetAI(entity_3);
-	g_esp = g_esp + 8u;
-	if (eax != 0u)
-	{
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = eax;
-		ai = MEM32(g_esp);
-		eax = AIUpdateAlert(ai);
-		MEM32(esi_2 + 0x1Cu) = eax;
-		edx = g_esp + 0x2Cu;
-		g_esp = g_esp + 4u;
-		MEM32(g_esp + 0x1Cu) = edi_2 + 8u;
-		MEM32(g_esp + 0x20u) = esi_2 + 0xCu;
-		MEM32(g_esp + 0x18u) = edx;
-		ebx_2 = MEM32(g_esp + 0x20u);
-		ecx = MEM32(g_esp + 0x1Cu);
-		eax = MEM32(g_esp + 0x18u);
-		f1 = x87_round(FLOAT_AT(ebx_2 + 4u) - FLOAT_AT(ecx + 4u));
-		t2 = x87_round(FLOAT_AT(ebx_2 + 8u) - FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx_2) - FLOAT_AT(ecx));
-		MEMF(eax + 4u) = (float)f1;
-		MEMF(eax + 8u) = (float)t2;
-		eax = g_esp + 0x28u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = eax;
-		vector = MEM32(g_esp);
-		VectorNormalize(ecx, vector, &ignored_3, &ebx_2, &ebp_2, &f0);
-		MEMF(g_esp + 0x1Cu) = (float)f0;
-		ecx = MEM32(g_esp + 0x1Cu);
-		edx = MEM32(g_esp + 0x28u);
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = ecx;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = edx;
-		eax = ebp_2;
-		entity = edi_2;
-		steering_handle = MEM32(g_esp);
-		distance = MEM32(g_esp + 4u);
-		eax = TurnToPointSteeringCheckArrived(eax, entity, esi_2, steering_handle, distance);
-		g_esp = g_esp + 0xCu;
+		ebp = MEM32(edi);
+		entity_3 = edi;
+		eax = EntityGetAI(entity_3);
 		if (eax != 0u)
 		{
-			g_esp = g_esp + 4u;
-			g_esp = g_esp + 4u;
-			g_esp = g_esp + 4u;
-			g_esp = g_esp + 4u;
-			g_esp = g_esp + 0x24u;
-			g_esp = g_esp + 0x1Cu;
-			return eax;
-		}
-		eax = g_esp + 0x14u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = eax;
-		ecx = g_esp + 0x40u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = ecx;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = edi_2 + 0x30u;
-		matrix = MEM32(g_esp);
-		heading = MEM32(g_esp + 4u);
-		pitch_2 = MEM32(g_esp + 8u);
-		MatrixGetHeadingPitch(matrix, heading, pitch_2);
-		eax = g_esp + 0x1Cu;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = eax;
-		ecx = g_esp + 0x48u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = ecx;
-		edx = g_esp + 0x3Cu;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = edx;
-		matrix = MEM32(g_esp);
-		heading = MEM32(g_esp + 4u);
-		pitch_2 = MEM32(g_esp + 8u);
-		MatrixGetPitchHeading(matrix, heading, pitch_2);
-		eax = MEM32(g_esp + 0x50u);
-		ecx = MEM32(g_esp + 0x54u);
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = eax;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = ecx;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = edi_2;
-		entity_2 = MEM32(g_esp);
-		yaw = MEM32(g_esp + 4u);
-		target_yaw = MEM32(g_esp + 8u);
-		eax = EntityComputeYawTurn(entity_2, yaw, target_yaw);
-		edx = MEM32(g_esp + 0x34u);
-		ebx_2 = eax;
-		eax = MEM32(g_esp + 0x38u);
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = edx;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = eax;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = edi_2;
-		entity_2 = MEM32(g_esp);
-		pitch = MEM32(g_esp + 4u);
-		target_pitch = MEM32(g_esp + 8u);
-		eax = EntityComputePitchTurn(entity_2, pitch, target_pitch);
-		g_esp = g_esp + 0x30u;
-		if (ebx_2 == 0u || eax == 0u)
-			MEMF(edi_2 + 0x20u) = (float)x87_round(FLOAT_AT(MEM32(ebp_2 + 0x78u)) / FLOAT_AT(MEM32(ebp_2 + 0x68u)));
-		else
-			MEM32(edi_2 + 0x20u) = MEM32(esi_2 + 0x18u);
-		eax = MEM32(esi_2 + 0x1Cu);
-		if (eax != 0u)
-		{
-			f0_2 = FLOAT_AT(g_esp + 0x18u);
-			t3 = 15.0;
-			eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0_2, t3, 0u);
-			if (!(f0_2 > t3))
+			ai = eax;
+			eax = AIUpdateAlert(ai);
+			MEM32(esi + 0x1Cu) = eax;
+			MEM32(frame + 0xCu) = edi + 8u;
+			MEM32(frame + 0x10u) = esi + 0xCu;
+			MEM32(frame + 8u) = frame + 0x18u;
+			ebx = MEM32(frame + 0x10u);
+			ecx = MEM32(frame + 0xCu);
+			eax = MEM32(frame + 8u);
+			f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
+			t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
+			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+			MEMF(eax + 4u) = (float)f1;
+			MEMF(eax + 8u) = (float)t1;
+			vector = frame + 0x18u;
+			VectorNormalize(vector, &ignored_3, &f0);
+			MEMF(frame + 8u) = (float)f0;
+			distance = MEM32(frame + 8u);
+			steering_handle = MEM32(frame + 0x14u);
+			eax = ebp;
+			entity_2 = edi;
+			eax = TurnToPointSteeringCheckArrived(eax, entity_2, esi, steering_handle, distance);
+			if (eax != 0u)
 			{
-				g_esp = g_esp + 4u;
-				g_esp = g_esp + 4u;
-				g_esp = g_esp + 4u;
-				g_esp = g_esp + 4u;
-				g_esp = g_esp + 0x24u;
-				g_esp = g_esp + 0x1Cu;
+				g_esp = g_esp + 0x40u;
 				return eax;
 			}
-			edi_2 = MEM32(g_esp + 0x40u);
-			if (MEM32(esi_2 + 0x24u) < edi_2)
+			pitch_2 = frame + 4u;
+			heading = frame + 0x2Cu;
+			matrix = edi + 0x30u;
+			MatrixGetHeadingPitch(matrix, heading, pitch_2);
+			pitch_2 = frame;
+			heading = frame + 0x28u;
+			matrix = frame + 0x18u;
+			MatrixGetPitchHeading(matrix, heading, pitch_2);
+			target_yaw = MEM32(frame + 0x28u);
+			yaw = MEM32(frame + 0x2Cu);
+			entity = edi;
+			eax = EntityComputeYawTurn(entity, yaw, target_yaw);
+			ebx = eax;
+			target_pitch = MEM32(frame);
+			pitch = MEM32(frame + 4u);
+			entity = edi;
+			eax = EntityComputePitchTurn(entity, pitch, target_pitch);
+			if (ebx == 0u || eax == 0u)
+				MEMF(edi + 0x20u) = (float)x87_round(FLOAT_AT(MEM32(ebp + 0x78u)) / FLOAT_AT(MEM32(ebp + 0x68u)));
+			else
+				MEM32(edi + 0x20u) = MEM32(esi + 0x18u);
+			eax = MEM32(esi + 0x1Cu);
+			if (eax != 0u)
 			{
-				eax = x86_call(vcRandom_entry, 0x000FF623u, 0);
-				t4 = x86_urem64(0u, eax, 0x64u);
-				eax = x86_udiv64(0u, eax, 0x64u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = t4;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = edi_2;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = esi_2;
-				object = MEM32(g_esp);
-				delay_ms = MEM32(g_esp + 4u);
-				angle = MEM32(g_esp + 8u);
-				eax = TurnToPointSteeringRollStrafe(eax, object, delay_ms, angle);
-				g_esp = g_esp + 0xCu;
+				f0_2 = FLOAT_AT(frame + 8u);
+				t2 = 15.0;
+				eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0_2, t2, 0u);
+				if (f0_2 > t2)
+				{
+					edi = MEM32(frame + 0x30u);
+					if (MEM32(esi + 0x24u) < edi)
+					{
+						x86_call(vcRandom_entry, 0x000FF623u, 0);
+						eax = g_eax;
+						ignored = g_ecx;
+						t3 = x86_urem64(0u, eax, 0x64u);
+						eax = x86_udiv64(0u, eax, 0x64u);
+						angle = t3;
+						delay_ms = edi;
+						object = esi;
+						eax = TurnToPointSteeringRollStrafe(eax, object, delay_ms, angle);
+					}
+					object = esi;
+					eax = TurnToPointSteeringApplyStrafe(eax, object);
+				}
 			}
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = esi_2;
-			object = MEM32(g_esp);
-			eax = TurnToPointSteeringApplyStrafe(eax, object);
-			g_esp = g_esp + 4u;
 		}
 	}
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 0x24u;
-	g_esp = g_esp + 0x1Cu;
+	g_esp = g_esp + 0x40u;
 	return eax;
 }
 
@@ -6532,11 +6029,12 @@ uint32_t TurnToPointSteeringUpdateHold(uint32_t ebx, uint32_t ebp, uint32_t esi,
    rate. */
 void TurnToPointSteeringActivate(uint32_t edi, uint32_t entry)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
-	uint32_t stack = 0, stack_14 = 0, stack_18 = 0, saved_entry = 0;
-	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t saved_entry = 0;
+	double f0 = 0, f1 = 0;
 
 	g_esp = g_esp - 0xCu;
+	frame = g_esp;
 	saved_entry = entry;
 	eax = Steering_entity(edi);
 	if (eax != GameObjectLastHandle)
@@ -6560,18 +6058,13 @@ void TurnToPointSteeringActivate(uint32_t edi, uint32_t entry)
 		f1 = FLOAT_AT(edx);
 	else
 		f1 = FLOAT_AT(ecx);
-	t1 = x87_round(45.0 / f1);
-	MEM32(saved_entry + 0x18u) = x87_ftol(x87_round(x87_round(t1 + x87_round(f0 + f0)) * 1e+03));
-	MEM32(g_esp) = Entity_orientation_BITS(esi)[2];
-	MEM32(g_esp + 4u) = Entity_orientation_BITS(esi)[5];
-	MEM32(g_esp + 8u) = Entity_orientation_BITS(esi)[8];
-	stack_18 = esi + 0x14u;
-	stack_14 = g_esp;
-	ebx = stack_14;
-	ecx = stack_18;
-	t2 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-	stack = float_to_bits((float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
-	MEMF(edi + 8u) = (float)x87_round(fabs(x87_round(x87_float(stack) / FLOAT_AT(EntitySpec_speed_forward(Entity_spec(esi))))) * (double)TurnToPointSteering_turn_input(edi));
+	MEM32(saved_entry + 0x18u) = x87_ftol(x87_round(x87_round(x87_round(45.0 / f1) + x87_round(f0 + f0)) * 1e+03));
+	MEM32(frame) = Entity_orientation_BITS(esi)[2];
+	MEM32(frame + 4u) = Entity_orientation_BITS(esi)[5];
+	MEM32(frame + 8u) = Entity_orientation_BITS(esi)[8];
+	ebx = frame;
+	ecx = esi + 0x14u;
+	MEMF(edi + 8u) = (float)x87_round(fabs(x87_round((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) / FLOAT_AT(EntitySpec_speed_forward(Entity_spec(esi))))) * (double)TurnToPointSteering_turn_input(edi));
 	g_esp = g_esp + 0xCu;
 }
 
@@ -6784,7 +6277,7 @@ void LevelBoundsSteeringRollStrafe(uint32_t object, uint32_t delay_ms, uint32_t 
 		x86_call(vcRandom_entry, 0x000FF974u, 0);
 		eax = g_eax;
 		ignored = g_ecx;
-		LevelBoundsSteering_next_change(esi) = x86_urem64(0u, eax, 0x190u) + saved_delay_ms + 0x64u;
+		LevelBoundsSteering_next_change(esi) = x86_urem64(0u, eax, 0x190u) + delay_ms + 0x64u;
 		return;
 	}
 	eax = Steering_entity(esi);
@@ -6839,9 +6332,8 @@ void LevelBoundsSteeringInit(uint32_t entry, uint32_t data, uint32_t object)
    are zeroed. */
 uint32_t LevelBoundsSteeringCheckArrived(uint32_t entity, uint32_t steering, uint32_t steering_handle, uint32_t distance)
 {
-	uint32_t arg3 = 0, destroy = 0, eax = 0, ebx = 0, ecx = 0, ignored = 0, ignored_2 = 0, kind = 0, object = 0, steering_handle_2 = 0;
-	uint32_t stack = 0, saved_eax_2 = 0, saved_eax = 0;
-	double f0 = 0, t1 = 0;
+	uint32_t arg3 = 0, destroy = 0, eax = 0, ebx = 0, ecx = 0, kind = 0, object = 0, steering_handle_2 = 0;
+	double f0 = 0;
 
 	f0 = FLOAT_AT(EntitySpec_radius(Entity_spec(entity)));
 	if (!(x87_round(f0 + f0) > x87_float(distance)))
@@ -6856,18 +6348,14 @@ uint32_t LevelBoundsSteeringCheckArrived(uint32_t entity, uint32_t steering, uin
 		kind = 0u;
 		object = steering;
 		steering_handle_2 = steering_handle;
-		SteeringFinish(steering_handle_2, object, kind, arg3, destroy, &ignored, &ignored_2);
+		SteeringFinish(steering_handle_2, object, kind, arg3, destroy);
 		eax = 1u;
 		return eax;
 	}
 	eax = entity + 0x14u;
-	saved_eax = eax;
-	saved_eax_2 = eax;
-	ebx = saved_eax_2;
-	ecx = saved_eax;
-	t1 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-	stack = float_to_bits((float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
-	if (!(x87_float(stack) < 0.001f))
+	ebx = eax;
+	ecx = eax;
+	if (!((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) < 0.001f))
 	{
 		if (!(x87_round(FLOAT_AT(EntitySpec_radius(Entity_spec(entity))) * (double)LevelBoundsSteering_range_scale(steering)) > x87_float(distance)))
 		{
@@ -6879,7 +6367,7 @@ uint32_t LevelBoundsSteeringCheckArrived(uint32_t entity, uint32_t steering, uin
 		kind = 0u;
 		object = steering;
 		steering_handle_2 = steering_handle;
-		SteeringFinish(steering_handle_2, object, kind, arg3, destroy, &ignored, &ignored_2);
+		SteeringFinish(steering_handle_2, object, kind, arg3, destroy);
 		eax = 1u;
 		return eax;
 	}
@@ -6892,23 +6380,24 @@ uint32_t LevelBoundsSteeringCheckArrived(uint32_t entity, uint32_t steering, uin
 	Entity_control_forward_BITS(entity) = 0u;
 	Entity_control_sideways_BITS(entity) = 0u;
 	Entity_control_jetpack_BITS(entity) = 0u;
-	SteeringFinish(steering_handle_2, object, kind, arg3, destroy, &ignored, &ignored_2);
+	SteeringFinish(steering_handle_2, object, kind, arg3, destroy);
 	eax = 1u;
 	return eax;
 }
 
 /* The LevelBoundsSteering's update in state 0: drives on at its speed while it turns the entity to the
    point, and goes to state 2 once it faces it. */
-uint32_t LevelBoundsSteeringUpdateTurn(uint32_t ebx, uint32_t entry, uint32_t object)
+uint32_t LevelBoundsSteeringUpdateTurn(uint32_t entry, uint32_t object)
 {
-	uint32_t a = 0, b = 0, direction = 0, distance = 0, eax = 0, ebp = 0, ebx_2 = 0, ecx = 0, entity = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, object_handle = 0, steering_handle = 0, target_yaw = 0, vector = 0, yaw = 0;
-	uint32_t stack_1C = 0, stack = 0, saved_ebx = 0, stack_1FFFFC = 0, saved_entry = 0;
+	uint32_t a = 0, b = 0, direction = 0, distance = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, esi = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, object_handle = 0, steering_handle = 0, target_yaw = 0, vector = 0, yaw = 0;
+	uint32_t saved_entry = 0;
+	float stack_1C = 0, stack_1FFFFC = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x18u;
+	frame = g_esp;
 	saved_entry = entry;
-	stack_1FFFFC = object;
-	esi = stack_1FFFFC;
+	esi = object;
 	steering_handle = MEM32(entry);
 	eax = MEM32(esi);
 	if (eax != GameObjectLastHandle)
@@ -6922,31 +6411,26 @@ uint32_t LevelBoundsSteeringUpdateTurn(uint32_t ebx, uint32_t entry, uint32_t ob
 	if (ebp != 0u)
 	{
 		MEM32(ebp + 0x20u) = MEM32(esi + 8u);
-		saved_ebx = ebx;
-		stack = ebp + 8u;
-		stack_1C = esi + 0xCu;
-		stack_1FFFFC = g_esp;
-		ebx_2 = stack_1C;
-		ecx = stack;
-		eax = stack_1FFFFC;
-		f1 = x87_round(FLOAT_AT(ebx_2 + 4u) - FLOAT_AT(ecx + 4u));
-		t1 = x87_round(FLOAT_AT(ebx_2 + 8u) - FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx_2) - FLOAT_AT(ecx));
+		ebx = esi + 0xCu;
+		ecx = ebp + 8u;
+		eax = frame;
+		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
+		t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
+		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
-		vector = g_esp;
-		MEM32(g_esp + 4u) = 0u;
-		VectorNormalize(ecx, vector, &ignored_3, &ebx_2, &ebp, &f0);
-		stack_1FFFFC = float_to_bits((float)f0);
-		distance = stack_1FFFFC;
+		vector = frame;
+		MEM32(frame + 4u) = 0u;
+		VectorNormalize(vector, &ignored_3, &f0);
+		stack_1FFFFC = (float)f0;
+		distance = float_to_bits(stack_1FFFFC);
 		entity_2 = ebp;
 		eax = LevelBoundsSteeringCheckArrived(entity_2, esi, steering_handle, distance);
-		ebx_2 = saved_ebx;
 		if (eax == 0u)
 		{
 			eax = MEM32(MEM32(ebp) + 0x30u);
 			f0_2 = FLOAT_AT(eax);
-			t2 = x87_float(stack_1FFFFC);
+			t2 = stack_1FFFFC;
 			eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0_2, t2, 0u);
 			if (!(f0_2 < t2))
 			{
@@ -6955,20 +6439,20 @@ uint32_t LevelBoundsSteeringUpdateTurn(uint32_t ebx, uint32_t entry, uint32_t ob
 			}
 			matrix = ebp + 0x30u;
 			f0 = MatrixGetForwardHeading(matrix);
-			stack_1C = float_to_bits((float)f0);
-			matrix = g_esp;
+			stack_1C = (float)f0;
+			matrix = frame;
 			f0 = MatrixGetBasisHeading(matrix);
-			stack_1FFFFC = float_to_bits((float)f0);
-			direction = g_esp + 0xCu;
+			stack_1FFFFC = (float)f0;
+			direction = frame + 0xCu;
 			object_handle = MEM32(esi);
-			ObjectHandleGetForward(object_handle, direction, &ebx_2, &ebp);
-			b = g_esp;
-			a = g_esp + 0xCu;
+			ObjectHandleGetForward(object_handle, direction);
+			b = frame;
+			a = frame + 0xCu;
 			eax = VectorDiffersBeyondTolerance(a, b);
 			if (eax != 0u)
 			{
-				target_yaw = stack_1FFFFC;
-				yaw = stack_1C;
+				target_yaw = float_to_bits(stack_1FFFFC);
+				yaw = float_to_bits(stack_1C);
 				entity = ebp;
 				eax = EntityComputeYawTurn(entity, yaw, target_yaw);
 				if (eax == 0u)
@@ -6991,14 +6475,15 @@ uint32_t LevelBoundsSteeringUpdateTurn(uint32_t ebx, uint32_t entry, uint32_t ob
    state 2 once it faces it. */
 uint32_t LevelBoundsSteeringUpdateTurnInPlace(uint32_t entry, uint32_t object)
 {
-	uint32_t distance = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, steering_handle = 0, target_yaw = 0, vector = 0, yaw = 0;
-	uint32_t stack = 0, stack_14 = 0, stack_1FFFFC = 0, saved_entry = 0;
+	uint32_t distance = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, esi = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, steering_handle = 0, target_yaw = 0, vector = 0, yaw = 0;
+	uint32_t saved_entry = 0;
+	float stack = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0xCu;
+	frame = g_esp;
 	saved_entry = entry;
-	stack_1FFFFC = object;
-	esi = stack_1FFFFC;
+	esi = object;
 	steering_handle = MEM32(entry);
 	eax = MEM32(esi);
 	if (eax != GameObjectLastHandle)
@@ -7012,35 +6497,29 @@ uint32_t LevelBoundsSteeringUpdateTurnInPlace(uint32_t entry, uint32_t object)
 	if (ebp != 0u)
 	{
 		MEM32(ebp + 0x20u) = 0u;
-		stack_14 = ebp + 8u;
-		stack = esi + 0xCu;
-		stack_1FFFFC = g_esp;
-		ebx = stack;
-		ecx = stack_14;
-		eax = stack_1FFFFC;
+		ebx = esi + 0xCu;
+		ecx = ebp + 8u;
+		eax = frame;
 		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 		t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
-		ecx = g_esp;
-		vector = ecx;
-		MEM32(g_esp + 4u) = 0u;
-		VectorNormalize(ecx, vector, &ignored_3, &ebx, &ebp, &f0);
-		stack_1FFFFC = float_to_bits((float)f0);
-		distance = stack_1FFFFC;
+		vector = frame;
+		MEM32(frame + 4u) = 0u;
+		VectorNormalize(vector, &ignored_3, &f0);
+		distance = float_to_bits((float)f0);
 		entity_2 = ebp;
 		eax = LevelBoundsSteeringCheckArrived(entity_2, esi, steering_handle, distance);
 		if (eax == 0u)
 		{
 			matrix = ebp + 0x30u;
 			f0 = MatrixGetForwardHeading(matrix);
-			stack = float_to_bits((float)f0);
-			matrix = g_esp;
+			stack = (float)f0;
+			matrix = frame;
 			f0 = MatrixGetBasisHeading(matrix);
-			stack_1FFFFC = float_to_bits((float)f0);
-			target_yaw = stack_1FFFFC;
-			yaw = stack;
+			target_yaw = float_to_bits((float)f0);
+			yaw = float_to_bits(stack);
 			entity = ebp;
 			eax = EntityComputeYawTurn(entity, yaw, target_yaw);
 			if (eax != 0u)
@@ -7061,16 +6540,16 @@ uint32_t LevelBoundsSteeringUpdateTurnInPlace(uint32_t entry, uint32_t object)
    ends once it has stopped there. */
 uint32_t LevelBoundsSteeringUpdateDrive(uint32_t entry, uint32_t object, uint32_t time)
 {
-	uint32_t ai = 0, angle = 0, angle_error = 0, angular_velocity = 0, arg3 = 0, delay_ms = 0, destroy = 0, distance = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_2 = 0, entity_3 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, matrix = 0, object_2 = 0, steering_handle = 0, target_yaw = 0, turn_amount = 0, vector = 0, yaw = 0;
-	uint32_t saved_edi = 0, stack = 0, stack_24 = 0, stack_28 = 0, saved_time = 0, stack_1FFFFC = 0, stack_200000 = 0;
-	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0;
+	uint32_t ai = 0, angle = 0, angle_error = 0, angular_velocity = 0, arg3 = 0, delay_ms = 0, destroy = 0, distance = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_2 = 0, entity_3 = 0, esi = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, matrix = 0, object_2 = 0, steering_handle = 0, target_yaw = 0, turn_amount = 0, vector = 0, yaw = 0;
+	uint32_t saved_edi = 0, stack = 0, saved_time = 0;
+	float stack_1FFFFC = 0, stack_200000 = 0;
+	double f0 = 0, f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x18u;
-	stack_200000 = entry;
-	stack_1FFFFC = object;
+	frame = g_esp;
 	saved_time = time;
-	esi = stack_1FFFFC;
-	edi = MEM32(stack_200000);
+	esi = object;
+	edi = MEM32(entry);
 	eax = MEM32(esi);
 	saved_edi = edi;
 	if (eax != GameObjectLastHandle)
@@ -7090,22 +6569,19 @@ uint32_t LevelBoundsSteeringUpdateDrive(uint32_t entry, uint32_t object, uint32_
 			ai = eax;
 			eax = AIUpdateAlert(ai);
 			MEM32(esi + 0x20u) = eax;
-			stack_1FFFFC = ebp + 8u;
-			stack_28 = esi + 0xCu;
-			stack_200000 = g_esp + 0xCu;
-			ebx = stack_28;
-			ecx = stack_1FFFFC;
-			eax = stack_200000;
+			ebx = esi + 0xCu;
+			ecx = ebp + 8u;
+			eax = frame + 0xCu;
 			f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 			t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t1;
-			vector = g_esp + 0xCu;
-			MEM32(g_esp + 0x10u) = 0u;
-			VectorNormalize(ecx, vector, &ignored_3, &ebx, &ebp, &f0);
-			stack_200000 = float_to_bits((float)f0);
-			distance = stack_200000;
+			vector = frame + 0xCu;
+			MEM32(frame + 0x10u) = 0u;
+			VectorNormalize(vector, &ignored_3, &f0);
+			stack_200000 = (float)f0;
+			distance = float_to_bits(stack_200000);
 			entity_2 = ebp;
 			eax = LevelBoundsSteeringCheckArrived(entity_2, esi, edi, distance);
 			if (eax != 0u)
@@ -7113,38 +6589,30 @@ uint32_t LevelBoundsSteeringUpdateDrive(uint32_t entry, uint32_t object, uint32_
 				g_esp = g_esp + 0x18u;
 				return eax;
 			}
-			MEM32(g_esp) = MEM32(ebp + 0x38u);
-			MEM32(g_esp + 4u) = MEM32(ebp + 0x44u);
-			MEM32(g_esp + 8u) = MEM32(ebp + 0x50u);
-			stack_1FFFFC = ebp + 0x14u;
-			stack_28 = g_esp;
-			ebx = stack_28;
-			ecx = stack_1FFFFC;
-			t2 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-			stack = float_to_bits((float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
-			stack_1FFFFC = g_esp + 0xCu;
-			stack_28 = g_esp;
-			ebx = stack_28;
-			ecx = stack_1FFFFC;
-			t3 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-			stack_24 = float_to_bits((float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
+			MEM32(frame) = MEM32(ebp + 0x38u);
+			MEM32(frame + 4u) = MEM32(ebp + 0x44u);
+			MEM32(frame + 8u) = MEM32(ebp + 0x50u);
+			ebx = frame;
+			ecx = ebp + 0x14u;
+			stack = float_to_bits((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
+			ebx = frame;
+			ecx = frame + 0xCu;
 			turn_amount = MEM32(esi + 0x18u);
-			stack_200000 = float_to_bits((float)x87_round(x87_float(stack_24) * x87_float(stack_200000)));
-			angle_error = stack_200000;
+			stack_200000 = (float)x87_round((double)(float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) * stack_200000);
+			angle_error = float_to_bits(stack_200000);
 			angular_velocity = stack;
 			entity = ebp;
 			eax = EntityComputeForwardDrive(entity, angular_velocity, angle_error, turn_amount);
 			stack = eax;
 			matrix = ebp + 0x30u;
 			f0 = MatrixGetForwardHeading(matrix);
-			stack_1FFFFC = float_to_bits((float)f0);
-			if (!(FLOAT_AT(MEM32(MEM32(ebp) + 0x30u)) > x87_float(stack_200000)))
+			stack_1FFFFC = (float)f0;
+			if (!(FLOAT_AT(MEM32(MEM32(ebp) + 0x30u)) > stack_200000))
 			{
-				matrix = g_esp + 0xCu;
+				matrix = frame + 0xCu;
 				f0 = MatrixGetBasisHeading(matrix);
-				stack_200000 = float_to_bits((float)f0);
-				target_yaw = stack_200000;
-				yaw = stack_1FFFFC;
+				target_yaw = float_to_bits((float)f0);
+				yaw = float_to_bits(stack_1FFFFC);
 				entity = ebp;
 				eax = EntityComputeYawTurn(entity, yaw, target_yaw);
 				edi = eax;
@@ -7167,7 +6635,7 @@ uint32_t LevelBoundsSteeringUpdateDrive(uint32_t entry, uint32_t object, uint32_
 				kind = 0u;
 				object = esi;
 				steering_handle = saved_edi;
-				SteeringFinish(steering_handle, object, kind, arg3, destroy, &eax, &ignored);
+				eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 				g_esp = g_esp + 0x18u;
 				return eax;
 			}
@@ -7192,7 +6660,7 @@ uint32_t LevelBoundsSteeringUpdateDrive(uint32_t entry, uint32_t object, uint32_
 				kind = 0u;
 				object = esi;
 				steering_handle = saved_edi;
-				SteeringFinish(steering_handle, object, kind, arg3, destroy, &eax, &ignored);
+				eax = SteeringFinish(steering_handle, object, kind, arg3, destroy);
 			}
 			g_esp = g_esp + 0x18u;
 			return eax;
@@ -7207,11 +6675,12 @@ uint32_t LevelBoundsSteeringUpdateDrive(uint32_t entry, uint32_t object, uint32_
    times input_scale. */
 void LevelBoundsSteeringActivate(uint32_t object, uint32_t entry)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0;
-	uint32_t stack = 0, stack_14 = 0, stack_18 = 0, saved_entry = 0;
-	double f0 = 0, t1 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, esi = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t saved_entry = 0;
+	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
+	frame = g_esp;
 	saved_entry = entry;
 	eax = Steering_entity(object);
 	if (eax != GameObjectLastHandle)
@@ -7228,16 +6697,12 @@ void LevelBoundsSteeringActivate(uint32_t object, uint32_t entry)
 		return;
 	}
 	MEM32(saved_entry + 0x18u) = x87_ftol(x87_round(x87_round(1.8e+02 / FLOAT_AT(EntitySpec_yaw_rate(Entity_spec(esi)))) * 1e+03));
-	MEM32(g_esp) = Entity_orientation_BITS(esi)[2];
-	MEM32(g_esp + 4u) = Entity_orientation_BITS(esi)[5];
-	MEM32(g_esp + 8u) = Entity_orientation_BITS(esi)[8];
-	stack_18 = esi + 0x14u;
-	stack_14 = g_esp;
-	ebx = stack_14;
-	ecx = stack_18;
-	t1 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-	stack = float_to_bits((float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
-	f0 = fabs(x87_round(x87_float(stack) / FLOAT_AT(EntitySpec_speed_forward(Entity_spec(esi)))));
+	MEM32(frame) = Entity_orientation_BITS(esi)[2];
+	MEM32(frame + 4u) = Entity_orientation_BITS(esi)[5];
+	MEM32(frame + 8u) = Entity_orientation_BITS(esi)[8];
+	ebx = frame;
+	ecx = esi + 0x14u;
+	f0 = fabs(x87_round((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) / FLOAT_AT(EntitySpec_speed_forward(Entity_spec(esi)))));
 	LevelBoundsSteering_speed(object) = (float)f0;
 	if (1.0 < f0)
 		f0 = 1.0;
@@ -7533,18 +6998,16 @@ uint32_t LevelBoundsSteering_Register(uint32_t family)
    steering and makes one. Hands back its handle. */
 uint32_t LevelBoundsSteeringSet(uint32_t steering_handle, uint32_t entity_handle, uint32_t redirect, uint32_t point, uint32_t input_scale, uint32_t range_scale)
 {
-	uint32_t arg5 = 0, box = 0, data = 0, data_size = 0, eax = 0, ebx = 0, ecx = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, inset = 0, message_id = 0, point_2 = 0, receiver = 0, result = 0, sender = 0, start_data = 0, start_data_size = 0, type = 0;
-	uint32_t stack = 0, stack_3C = 0, stack_40 = 0, saved_range_scale = 0, saved_input_scale = 0, saved_point = 0, saved_redirect = 0, stack_1FFFFC = 0, saved_steering_handle = 0;
-	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
+	uint32_t arg5 = 0, box = 0, data = 0, data_size = 0, eax = 0, ebx = 0, ecx = 0, esi = 0, family = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, inset = 0, message_id = 0, point_2 = 0, receiver = 0, result = 0, sender = 0, start_data = 0, start_data_size = 0, type = 0;
+	uint32_t saved_point = 0, saved_steering_handle = 0;
+	float stack_1FFFFC = 0;
+	double f0 = 0, f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x34u;
+	frame = g_esp;
 	saved_steering_handle = steering_handle;
-	stack_1FFFFC = entity_handle;
-	saved_redirect = redirect;
 	saved_point = point;
-	saved_input_scale = input_scale;
-	saved_range_scale = range_scale;
-	esi = stack_1FFFFC;
+	esi = entity_handle;
 	if (esi != GameObjectLastHandle)
 	{
 		handle = esi;
@@ -7559,19 +7022,19 @@ uint32_t LevelBoundsSteeringSet(uint32_t steering_handle, uint32_t entity_handle
 		g_esp = g_esp + 0x34u;
 		return eax;
 	}
-	x86_rep_stos32(g_esp + 0xCu, eax, 0xAu);
-	MEM32(g_esp + 0x10u) = saved_redirect;
-	MEM32(g_esp + 0xCu) = esi;
-	MEM32(g_esp + 0x20u) = saved_input_scale;
-	if (!(2.0 > x87_float(saved_range_scale)))
-		MEM32(g_esp + 0x24u) = saved_range_scale;
+	x86_rep_stos32(frame + 0xCu, eax, 0xAu);
+	MEM32(frame + 0x10u) = redirect;
+	MEM32(frame + 0xCu) = esi;
+	MEM32(frame + 0x20u) = input_scale;
+	if (!(2.0 > x87_float(range_scale)))
+		MEM32(frame + 0x24u) = range_scale;
 	else
-		MEM32(g_esp + 0x24u) = 0x40000000u;
-	MEM32(g_esp + 0x28u) = 0u;
-	MEM32(g_esp + 0x2Cu) = 0xFFFFFFFFu;
-	MEM32(g_esp + 0x30u) = 0u;
+		MEM32(frame + 0x24u) = 0x40000000u;
+	MEM32(frame + 0x28u) = 0u;
+	MEM32(frame + 0x2Cu) = 0xFFFFFFFFu;
+	MEM32(frame + 0x30u) = 0u;
 	f0 = FLOAT_AT(EntitySpec_radius(Entity_spec(ebx)));
-	result = g_esp + 0x14u;
+	result = frame + 0x14u;
 	inset = float_to_bits((float)x87_round(f0 + f0));
 	point_2 = saved_point;
 	box = LevelBoundsMin_VA;
@@ -7582,7 +7045,7 @@ uint32_t LevelBoundsSteeringSet(uint32_t steering_handle, uint32_t entity_handle
 		handle = esi;
 		GameObjectDestroy(handle, &ignored_3, &ignored, &ignored_2);
 		start_data_size = 0x28u;
-		start_data = g_esp + 0xCu;
+		start_data = frame + 0xCu;
 		type = 0u;
 		family = 0xAu;
 		GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored, &ignored_2);
@@ -7601,7 +7064,7 @@ uint32_t LevelBoundsSteeringSet(uint32_t steering_handle, uint32_t entity_handle
 		handle = esi;
 		GameObjectDestroy(handle, &ignored_3, &ignored, &ignored_2);
 		start_data_size = 0x28u;
-		start_data = g_esp + 0xCu;
+		start_data = frame + 0xCu;
 		type = 0u;
 		family = 0xAu;
 		GameObjectCreate(family, type, start_data, start_data_size, &eax, &ignored, &ignored_2);
@@ -7609,35 +7072,29 @@ uint32_t LevelBoundsSteeringSet(uint32_t steering_handle, uint32_t entity_handle
 		return eax;
 	}
 	f0 = FLOAT_AT(EntitySpec_radius(Entity_spec(ebx)));
-	MEM32(g_esp + 0x28u) = LevelBoundsSteering_alert(eax);
-	MEM32(g_esp + 0x2Cu) = LevelBoundsSteering_mode(eax);
-	stack_1FFFFC = float_to_bits((float)f0);
-	MEM32(g_esp + 0x30u) = LevelBoundsSteering_next_change(eax);
-	stack_3C = eax + 0xCu;
-	stack_40 = g_esp;
-	ebx = stack_3C;
+	MEM32(frame + 0x28u) = LevelBoundsSteering_alert(eax);
+	MEM32(frame + 0x2Cu) = LevelBoundsSteering_mode(eax);
+	stack_1FFFFC = (float)f0;
+	MEM32(frame + 0x30u) = LevelBoundsSteering_next_change(eax);
+	ebx = eax + 0xCu;
 	ecx = saved_point;
-	eax = stack_40;
+	eax = frame;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 	t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
-	stack_3C = g_esp;
-	stack_40 = g_esp;
-	ebx = stack_40;
-	ecx = stack_3C;
-	t2 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-	stack = float_to_bits((float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
-	if (x87_round(x87_float(stack_1FFFFC) * x87_float(stack_1FFFFC)) < x87_float(stack))
+	ebx = frame;
+	ecx = frame;
+	if (x87_round((double)stack_1FFFFC * stack_1FFFFC) < (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))))
 	{
 		data_size = 0x28u;
-		data = g_esp + 0xCu;
+		data = frame + 0xCu;
 		receiver = esi;
 		sender = 0u;
 		message_id = 0xFFF9u;
 		arg5 = 0u;
-		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &esi);
+		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2);
 	}
 	eax = esi;
 	g_esp = g_esp + 0x34u;
@@ -7783,28 +7240,28 @@ void WeightedAveragePush(uint32_t average, uint32_t sample)
 void WeightedAverageComputeFloat(uint32_t average)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
-	uint32_t stack = 0, stack_8 = 0, stack_200000 = 0;
+	uint32_t stack_8 = 0;
+	float stack = 0, stack_200000 = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t5 = 0;
 	double f0 = 0, f1 = 0, t4 = 0;
 
-	stack_200000 = average;
-	ebp = stack_200000;
+	ebp = average;
 	eax = WeightedAverage_count(ebp);
 	f0 = (double)WeightedAverage_decay(ebp);
 	edx = WeightedAverage_length(ebp);
-	stack_200000 = float_to_bits((float)f0);
+	stack_200000 = (float)f0;
 	stack_8 = 0x3F800000u;
 	if (eax < edx)
 		edx = eax;
 	eax = WeightedAverage_newest(ebp);
-	stack = float_to_bits((float)f0);
+	stack = (float)f0;
 	ecx = WeightedAverage_float_samples(ebp);
 	f0 = FLOAT_AT(ecx + eax * 4u);
 	esi = edx - 1u;
 	eax--;
 	ebx = 1u;
 	if ((int32_t)esi < 4)
-		f1 = x87_float(stack_8);
+		f1 = x87_float(0x3F800000u);
 	else
 	{
 		edi = 4u;
@@ -7814,33 +7271,33 @@ void WeightedAverageComputeFloat(uint32_t average)
 				eax = esi;
 			t1 = eax - 1u;
 			eax = t1;
-			f0 = x87_round(f0 + x87_round(x87_float(stack_200000) * FLOAT_AT(ecx + eax * 4u + 4u)));
-			stack_8 = float_to_bits((float)x87_round(x87_float(stack_8) + x87_float(stack_200000)));
-			stack_200000 = float_to_bits((float)x87_round(x87_float(stack) * x87_float(stack_200000)));
+			f0 = x87_round(f0 + x87_round(stack_200000 * FLOAT_AT(ecx + eax * 4u + 4u)));
+			stack_8 = float_to_bits((float)x87_round(x87_float(stack_8) + stack_200000));
+			stack_200000 = (float)x87_round((double)stack * stack_200000);
 			if ((int32_t)t1 < 0)
 				eax = esi;
 			t2 = eax - 1u;
 			eax = t2;
-			f0 = x87_round(f0 + x87_round(x87_float(stack_200000) * FLOAT_AT(ecx + eax * 4u + 4u)));
-			stack_8 = float_to_bits((float)x87_round(x87_float(stack_8) + x87_float(stack_200000)));
-			stack_200000 = float_to_bits((float)x87_round(x87_float(stack) * x87_float(stack_200000)));
+			f0 = x87_round(f0 + x87_round(stack_200000 * FLOAT_AT(ecx + eax * 4u + 4u)));
+			stack_8 = float_to_bits((float)x87_round(x87_float(stack_8) + stack_200000));
+			stack_200000 = (float)x87_round((double)stack * stack_200000);
 			if ((int32_t)t2 < 0)
 				eax = esi;
 			t3 = eax - 1u;
 			eax = t3;
-			f0 = x87_round(f0 + x87_round(x87_float(stack_200000) * FLOAT_AT(ecx + eax * 4u + 4u)));
-			stack_8 = float_to_bits((float)x87_round(x87_float(stack_8) + x87_float(stack_200000)));
-			stack_200000 = float_to_bits((float)x87_round(x87_float(stack) * x87_float(stack_200000)));
+			f0 = x87_round(f0 + x87_round(stack_200000 * FLOAT_AT(ecx + eax * 4u + 4u)));
+			stack_8 = float_to_bits((float)x87_round(x87_float(stack_8) + stack_200000));
+			stack_200000 = (float)x87_round((double)stack * stack_200000);
 			if ((int32_t)t3 < 0)
 				eax = esi;
 			edi += 4u;
-			f1 = x87_round(x87_float(stack_200000) * FLOAT_AT(ecx + eax * 4u));
+			f1 = x87_round(stack_200000 * FLOAT_AT(ecx + eax * 4u));
 			eax--;
 			ebx += 4u;
 			f0 = x87_round(f0 + f1);
-			f1 = x87_round(x87_float(stack_8) + x87_float(stack_200000));
+			f1 = x87_round(x87_float(stack_8) + stack_200000);
 			stack_8 = float_to_bits((float)f1);
-			stack_200000 = float_to_bits((float)x87_round(x87_float(stack) * x87_float(stack_200000)));
+			stack_200000 = (float)x87_round((double)stack * stack_200000);
 		} while ((int32_t)edi < (int32_t)edx);
 	}
 	if ((int32_t)edx <= (int32_t)ebx)
@@ -7857,9 +7314,9 @@ void WeightedAverageComputeFloat(uint32_t average)
 		eax--;
 		t5 = edx;
 		edx = t5 - 1u;
-		f0 = x87_round(f0 + x87_round(x87_float(stack_200000) * FLOAT_AT(ecx + eax * 4u + 4u)));
-		f1 = x87_round(f1 + x87_float(stack_200000));
-		stack_200000 = float_to_bits((float)x87_round(x87_float(stack) * x87_float(stack_200000)));
+		f0 = x87_round(f0 + x87_round(stack_200000 * FLOAT_AT(ecx + eax * 4u + 4u)));
+		f1 = x87_round(f1 + stack_200000);
+		stack_200000 = (float)x87_round((double)stack * stack_200000);
 	} while (t5 != 1u);
 	t4 = f1;
 	WeightedAverage_mean(ebp) = (float)x87_round(f0 / t4);
@@ -7869,61 +7326,60 @@ void WeightedAverageComputeFloat(uint32_t average)
    after it, over the sum of the weights. */
 void WeightedAverageComputeVector(uint32_t eax)
 {
-	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
-	uint32_t stack = 0, stack_14 = 0, stack_18 = 0, stack_1C = 0, stack_20 = 0, stack_24 = 0;
+	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0;
+	uint32_t stack_18 = 0, stack_1C = 0, stack_20 = 0;
+	float stack = 0, stack_24 = 0;
 	uint32_t t4 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t5 = 0;
 
+	g_esp = g_esp - 0xCu;
+	frame = g_esp;
 	esi = eax;
 	eax_2 = WeightedAverage_count(esi);
 	f0 = (double)WeightedAverage_decay(esi);
-	g_esp = g_esp - 0xCu;
-	stack_24 = float_to_bits((float)f0);
+	stack_24 = (float)f0;
 	edi = WeightedAverage_length(esi);
 	stack_20 = 0x3F800000u;
 	if (eax_2 < edi)
 		edi = eax_2;
-	stack = float_to_bits((float)f0);
+	stack = (float)f0;
 	eax_2 = WeightedAverage_newest(esi);
 	ecx = WeightedAverage_vector_samples(esi) + eax_2 * 3u * 4u;
-	MEM32(g_esp) = MEM32(ecx);
-	MEM32(g_esp + 4u) = MEM32(ecx + 4u);
-	MEM32(g_esp + 8u) = MEM32(ecx + 8u);
+	MEM32(frame) = MEM32(ecx);
+	MEM32(frame + 4u) = MEM32(ecx + 4u);
+	MEM32(frame + 8u) = MEM32(ecx + 8u);
 	edx = eax_2 - 1u;
 	if ((int32_t)edi > 1)
 	{
-		stack_18 = g_esp;
-		stack_1C = g_esp;
+		stack_18 = frame;
+		stack_1C = frame;
 		ebp = edi - 1u;
 		do
 		{
 			if ((int32_t)edx < 0)
 				edx = edi - 1u;
-			stack_14 = WeightedAverage_vector_samples(esi) + edx * 3u * 4u;
-			ebx = stack_14;
+			ebx = WeightedAverage_vector_samples(esi) + edx * 3u * 4u;
 			ecx = stack_18;
 			eax_2 = stack_1C;
-			t1 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_24));
-			t2 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_24)) + FLOAT_AT(ecx));
-			t3 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_24)) + FLOAT_AT(ecx + 4u));
+			t1 = x87_round(FLOAT_AT(ebx + 8u) * stack_24);
+			t2 = x87_round(x87_round(FLOAT_AT(ebx) * stack_24) + FLOAT_AT(ecx));
+			t3 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * stack_24) + FLOAT_AT(ecx + 4u));
 			MEMF(eax_2 + 8u) = (float)x87_round(t1 + FLOAT_AT(ecx + 8u));
 			MEMF(eax_2) = (float)t2;
 			MEMF(eax_2 + 4u) = (float)t3;
 			edx--;
 			t4 = ebp;
 			ebp = t4 - 1u;
-			stack_20 = float_to_bits((float)x87_round(x87_float(stack_20) + x87_float(stack_24)));
-			stack_24 = float_to_bits((float)x87_round(x87_float(stack) * x87_float(stack_24)));
+			stack_20 = float_to_bits((float)x87_round(x87_float(stack_20) + stack_24));
+			stack_24 = (float)x87_round((double)stack * stack_24);
 		} while (t4 != 1u);
 	}
-	stack_18 = g_esp;
-	stack_14 = esi + 0x20u;
-	stack = float_to_bits((float)x87_round(1.0 / x87_float(stack_20)));
-	ebx = stack_18;
-	eax_2 = stack_14;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack));
-	t5 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack));
-	MEMF(eax_2) = (float)x87_round(FLOAT_AT(ebx) * x87_float(stack));
+	stack = (float)x87_round(1.0 / x87_float(stack_20));
+	ebx = frame;
+	eax_2 = esi + 0x20u;
+	f1 = x87_round(FLOAT_AT(ebx + 4u) * stack);
+	t5 = x87_round(FLOAT_AT(ebx + 8u) * stack);
+	MEMF(eax_2) = (float)x87_round(FLOAT_AT(ebx) * stack);
 	MEMF(eax_2 + 4u) = (float)f1;
 	MEMF(eax_2 + 8u) = (float)t5;
 	g_esp = g_esp + 0xCu;
@@ -7934,10 +7390,8 @@ void WeightedAverageComputeVector(uint32_t eax)
 void WeightedAverageGet(uint32_t average, uint32_t out)
 {
 	uint32_t eax = 0, esi = 0;
-	uint32_t saved_out = 0;
 	uint32_t t1 = 0;
 
-	saved_out = out;
 	esi = average;
 	t1 = WeightedAverage_mode(esi);
 	eax = t1;
@@ -7945,14 +7399,14 @@ void WeightedAverageGet(uint32_t average, uint32_t out)
 	{
 		average = esi;
 		WeightedAverageComputeFloat(average);
-		MEM32(saved_out) = WeightedAverage_mean_BITS(esi);
+		MEM32(out) = WeightedAverage_mean_BITS(esi);
 		return;
 	}
 	if (eax != 1u)
 		return;
 	eax = esi;
 	WeightedAverageComputeVector(eax);
-	eax = saved_out;
+	eax = out;
 	MEM32(eax) = WeightedAverage_mean_vector_BITS(esi)[0];
 	MEM32(eax + 4u) = WeightedAverage_mean_vector_BITS(esi)[1];
 	MEM32(eax + 8u) = WeightedAverage_mean_vector_BITS(esi)[2];
@@ -7978,15 +7432,11 @@ void SteeringDestroy_entry(void)
 void SteeringFinish_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	uint32_t eax_out = g_eax;
-	uint32_t ecx_out = g_ecx;
-	SteeringFinish(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), &eax_out, &ecx_out);
+	g_eax = SteeringFinish(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
-	g_eax = eax_out;
-	g_ecx = ecx_out;
 	g_esp += 4u;
 }
 
@@ -7998,14 +7448,12 @@ void SteeringClearEntitySlot_entry(void)
 
 void ObjectPointAtOffset_entry(void)
 {
-	uint32_t ebp_kept = g_ebp, edi_kept = g_edi;
-	uint32_t ebx_out = g_ebx;
-	uint32_t esi_out = g_esi;
-	ObjectPointAtOffset(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), &ebx_out, &esi_out);
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	ObjectPointAtOffset(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
+	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
+	g_esi = esi_kept;
 	g_edi = edi_kept;
-	g_ebx = ebx_out;
-	g_esi = esi_out;
 	g_esp += 4u;
 }
 
@@ -8120,7 +7568,7 @@ void StrafeAttackSteeringAdvanceStep_entry(void)
 void StrafeAttackSteeringUpdateStrafeLeft_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = StrafeAttackSteeringUpdateStrafeLeft(g_ebp, ARG32(0), ARG32(1));
+	g_eax = StrafeAttackSteeringUpdateStrafeLeft(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -8131,7 +7579,7 @@ void StrafeAttackSteeringUpdateStrafeLeft_entry(void)
 void StrafeAttackSteeringUpdateTurnPositive_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = StrafeAttackSteeringUpdateTurnPositive(g_ebp, ARG32(0), ARG32(1));
+	g_eax = StrafeAttackSteeringUpdateTurnPositive(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -8317,7 +7765,7 @@ void TurnToTargetSteeringSetAimTarget_entry(void)
 void TurnToTargetSteeringUpdate_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = TurnToTargetSteeringUpdate(g_ebx, g_ebp, g_esi, g_edi, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
+	g_eax = TurnToTargetSteeringUpdate(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -8357,7 +7805,7 @@ void FollowAtOffsetSteeringReplace_entry(void)
 void FollowAtOffsetSteeringUpdate_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = FollowAtOffsetSteeringUpdate(g_ebp, ARG32(0), ARG32(1));
+	g_eax = FollowAtOffsetSteeringUpdate(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -8368,7 +7816,7 @@ void FollowAtOffsetSteeringUpdate_entry(void)
 void FollowAtOffsetSteeringInit_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	FollowAtOffsetSteeringInit(g_ebx, g_esi, ARG32(0), ARG32(1), ARG32(2));
+	FollowAtOffsetSteeringInit(g_esi, ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -8379,7 +7827,7 @@ void FollowAtOffsetSteeringInit_entry(void)
 void FollowAtOffsetSteering_StateMachine_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = FollowAtOffsetSteering_StateMachine(g_ebx, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
+	g_eax = FollowAtOffsetSteering_StateMachine(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -8485,7 +7933,7 @@ void FollowPathSteeringInit_entry(void)
 void FollowPathSteering_StateMachine_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = FollowPathSteering_StateMachine(g_ebx, g_ebp, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5));
+	g_eax = FollowPathSteering_StateMachine(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -8665,13 +8113,13 @@ void FaceObjectSteeringInit_entry(void)
 
 void SteeringFaceTarget_entry(void)
 {
-	g_eax = SteeringFaceTarget(g_ebp, ARG32(0), ARG32(1));
+	g_eax = SteeringFaceTarget(ARG32(0), ARG32(1));
 	g_esp += 4u;
 }
 
 void FaceObjectSteeringUpdate_entry(void)
 {
-	g_eax = FaceObjectSteeringUpdate(g_ebp, ARG32(1));
+	g_eax = FaceObjectSteeringUpdate(ARG32(1));
 	g_esp += 4u;
 }
 
@@ -8753,7 +8201,7 @@ void TurnToPointSteeringInit_entry(void)
 void TurnToPointSteeringUpdateTurn_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = TurnToPointSteeringUpdateTurn(g_ebx, g_ebp, g_esi, g_edi, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5));
+	g_eax = TurnToPointSteeringUpdateTurn(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -8775,7 +8223,7 @@ void TurnToPointSteeringUpdatePullAway_entry(void)
 void TurnToPointSteeringUpdateHold_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = TurnToPointSteeringUpdateHold(g_ebx, g_ebp, g_esi, g_edi, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5));
+	g_eax = TurnToPointSteeringUpdateHold(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -8838,7 +8286,7 @@ void LevelBoundsSteeringCheckArrived_entry(void)
 void LevelBoundsSteeringUpdateTurn_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = LevelBoundsSteeringUpdateTurn(g_ebx, ARG32(0), ARG32(1));
+	g_eax = LevelBoundsSteeringUpdateTurn(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

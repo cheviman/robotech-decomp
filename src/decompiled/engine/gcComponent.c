@@ -31,10 +31,8 @@ uint32_t gcComponent_Create(uint32_t edx)
 uint32_t gcComponent_Destroy(uint32_t edx, uint32_t component)
 {
 	uint32_t eax = 0, ignored = 0, ptr = 0;
-	uint32_t saved_component = 0;
 
-	saved_component = component;
-	ptr = saved_component;
+	ptr = component;
 	g_edx = edx;
 	x86_call(crt_free, 0x000D6F9Au, 1, ptr);
 	eax = g_eax;
@@ -48,14 +46,12 @@ uint32_t gcComponent_Destroy(uint32_t edx, uint32_t component)
 uint32_t gcComponent_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
 	uint32_t eax = 0, edx = 0, list_2 = 0, object_handle = 0;
-	uint32_t saved_changed = 0;
 
-	saved_changed = changed;
 	edx = gcComponent_object_handle(object);
 	list_2 = list;
 	object_handle = edx;
 	eax = GameObjectCollect(object_handle, list_2);
-	eax |= saved_changed;
+	eax |= changed;
 	return eax;
 }
 

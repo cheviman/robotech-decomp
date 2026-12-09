@@ -18,15 +18,14 @@ uint32_t MovieSkipPressed(uint32_t any_button)
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, port = 0;
 	uint32_t stack = 0;
 
-	stack = any_button;
 	edx = vcPad_pressed_start(vcPads(3));
-	if (stack == 0u)
+	if (any_button == 0u)
 	{
 		esi = vcPad_pressed_a(vcPads(3));
 		edi = vcPad_pressed_start(vcPads(2));
+		ebx = vcPad_pressed_a(vcPads(2));
 		ecx = 0u;
 		eax = vcPad_pressed_start_VA(vcPads_VA);
-		ebx = vcPad_pressed_a(vcPads(2));
 		for (;;)
 		{
 			if ((int32_t)eax < 0x2BE1F0)
@@ -52,7 +51,7 @@ uint32_t MovieSkipPressed(uint32_t any_button)
 			}
 		}
 		port = ecx;
-		vcPadClearPresses(port, &ignored, &ignored_2, &esi, &ignored_3);
+		vcPadClearPresses(port, &ignored, &ignored_2, &ignored_3);
 		eax = 1u;
 		return eax;
 	}
@@ -87,7 +86,7 @@ uint32_t MovieSkipPressed(uint32_t any_button)
 		}
 	}
 	port = stack;
-	vcPadClearPresses(port, &ignored, &ignored_2, &esi, &ignored_3);
+	vcPadClearPresses(port, &ignored, &ignored_2, &ignored_3);
 	eax = 1u;
 	return eax;
 }
@@ -130,14 +129,13 @@ uint32_t vcMoviePath(uint32_t edx, uint32_t buffer, uint32_t name)
 {
 	uint8_t ecx = 0;
 	uint32_t arg2 = 0, arg3 = 0, arg4 = 0, eax = 0, edx_2 = 0, format = 0;
-	uint32_t saved_eax = 0, saved_eax_2 = 0, saved_buffer = 0;
+	uint32_t saved_eax = 0, saved_eax_2 = 0;
 
-	saved_buffer = buffer;
 	eax = name;
 	if (eax == 0u)
 	{
 		eax = x86_call(vcGetDataDir_entry, 0x0014075Du, 0);
-		edx_2 = saved_buffer;
+		edx_2 = buffer;
 		do
 		{
 			ecx = MEM8(eax);
@@ -153,7 +151,6 @@ uint32_t vcMoviePath(uint32_t edx, uint32_t buffer, uint32_t name)
 	eax = x86_call(vcGetDataDir_entry, 0x00140744u, 0);
 	arg2 = eax;
 	format = FormatMoviePath_VA;
-	buffer = saved_buffer;
 	arg3 = saved_eax_2;
 	arg4 = saved_eax;
 	g_edx = edx;

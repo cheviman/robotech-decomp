@@ -15,19 +15,19 @@
    +4, the spline of the object handle arg0 at +0xBC): the next node minus this one, or when this node's
    kind (+0x24) is 1 the derivative of the Hermite blend of the two; normalised and turned by the matrix
    the caller keeps in ebx. LinkNodeMoveAlongSpline uses it to aim the entity along its path. */
-uint32_t SplineGetDirection(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t handle, uint32_t direction, uint32_t parameter)
+void SplineGetDirection(uint32_t ebx, uint32_t esi, uint32_t handle, uint32_t direction, uint32_t parameter)
 {
-	uint32_t eax = 0, ebx_2 = 0, ecx = 0, edx = 0, esi_2 = 0, ignored = 0, vector = 0;
-	uint32_t t1 = 0, t2 = 0;
-	double f0 = 0, f0_2 = 0, f1 = 0, f2 = 0, ignored64 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0;
+	uint32_t arg1 = 0, arg2 = 0, eax = 0, ebx_2 = 0, ecx = 0, edx = 0, esi_2 = 0, frame = 0, ignored = 0, vector = 0, x = 0;
+	uint32_t stack_1FFFF8 = 0, saved_direction = 0;
+	float stack = 0;
+	uint32_t t1 = 0;
+	double f0 = 0, f0_2 = 0, f1 = 0, f2 = 0, ignored64 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0;
 
-	g_esp = g_esp - 0x10u;
-	MEM32(g_esp + 4u) = handle;
-	MEM32(g_esp + 8u) = direction;
-	MEM32(g_esp + 0xCu) = parameter;
-	eax = MEM32(g_esp + 4u);
+	g_esp = g_esp - 0x24u;
+	frame = g_esp;
+	saved_direction = direction;
+	eax = handle;
 	edx = vcObjectCacheHandle;
-	g_esp = g_esp - 0x14u;
 	if (eax != edx)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
@@ -50,12 +50,10 @@ uint32_t SplineGetDirection(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t h
 		eax = vcObjectCacheData;
 		ecx = eax;
 	}
-	MEM32(g_esp + 4u) = ecx;
+	MEM32(frame + 0x14u) = ecx;
 	ecx = MEM32(ecx + 0xBCu);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebx;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
+	MEM32(frame + 0xCu) = ebx;
+	MEM32(frame + 8u) = esi;
 	if (ecx != edx)
 	{
 		if (ecx == 0u || (ecx & ~0xFFFFFFu) != 0u)
@@ -71,28 +69,34 @@ uint32_t SplineGetDirection(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t h
 	}
 	else
 		esi_2 = eax;
-	g_esp = g_esp - 8u;
-	f0 = x87_round((double)(int32_t)MEM32(esi_2 + 4u) * FLOAT_AT(g_esp + 0x30u));
-	MEMF(g_esp + 0x30u) = (float)f0;
-	MEMD(g_esp) = f0;
+	f0 = x87_round((double)(int32_t)MEM32(esi_2 + 4u) * x87_float(parameter));
+	stack_1FFFF8 = float_to_bits((float)f0);
+	MEMD(frame) = f0;
+	x = MEM32(frame);
+	arg1 = MEM32(frame + 4u);
+	arg2 = MEM32(frame + 8u);
 	g_ecx = ecx;
 	g_edx = edx;
-	x86_call(crt_floor, 0x0012F06Au, 0);
+	x86_call(crt_floor, 0x0012F06Au, 3, x, arg1, arg2);
 	ecx = g_ecx;
 	edx = g_edx;
 	f0_2 = x87_pop();
-	MEMF(g_esp + 0x28u) = (float)x87_round(FLOAT_AT(g_esp + 0x30u) - f0_2);
-	MEMD(g_esp) = FLOAT_AT(g_esp + 0x30u);
+	stack = (float)x87_round(x87_float(stack_1FFFF8) - f0_2);
+	MEMD(frame) = x87_float(stack_1FFFF8);
+	x = MEM32(frame);
+	arg1 = MEM32(frame + 4u);
+	arg2 = MEM32(frame + 8u);
 	g_ecx = ecx;
 	g_edx = edx;
-	x86_call(crt_floor, 0x0012F07Eu, 0);
+	x86_call(crt_floor, 0x0012F07Eu, 3, x, arg1, arg2);
+	ecx = g_ecx;
+	edx = g_edx;
 	f0_2 = x87_pop();
-	g_esp = g_esp + 8u;
 	eax = x87_ftol(f0_2);
 	edx = MEM32(esi_2 + 0x28u);
 	ebx_2 = MEM32(esi_2 + 8u);
 	ecx = eax * 0x2Cu + edx;
-	MEM32(g_esp + 8u) = ecx;
+	MEM32(frame + 0x10u) = ecx;
 	if (ebx_2 == 0u)
 		eax = ecx + 0x2Cu;
 	else
@@ -102,61 +106,50 @@ uint32_t SplineGetDirection(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t h
 		if (t1 != MEM32(esi_2 + 4u) - 1u)
 			eax = ecx + 0x2Cu;
 	}
-	t2 = MEM32(ecx + 0x24u);
-	MEM32(g_esp + 0x28u) = eax;
-	if (t2 != 1u)
+	stack_1FFFF8 = eax;
+	if (MEM32(ecx + 0x24u) != 1u)
 	{
-		MEM32(g_esp + 0x20u) = g_esp + 0x10u;
-		ebx_2 = MEM32(g_esp + 0x28u);
-		ecx = MEM32(g_esp + 8u);
-		eax = MEM32(g_esp + 0x20u);
+		ebx_2 = stack_1FFFF8;
+		ecx = MEM32(frame + 0x10u);
+		eax = frame + 0x18u;
 		f1 = x87_round(FLOAT_AT(ebx_2 + 4u) - FLOAT_AT(ecx + 4u));
-		t3 = x87_round(FLOAT_AT(ebx_2 + 8u) - FLOAT_AT(ecx + 8u));
+		t2 = x87_round(FLOAT_AT(ebx_2 + 8u) - FLOAT_AT(ecx + 8u));
 		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx_2) - FLOAT_AT(ecx));
 		MEMF(eax + 4u) = (float)f1;
-		MEMF(eax + 8u) = (float)t3;
+		MEMF(eax + 8u) = (float)t2;
 	}
 	else
 	{
-		f0 = FLOAT_AT(g_esp + 0x20u);
-		MEMF(g_esp + 8u) = (float)x87_round(f0 + f0);
-		f0 = x87_round(FLOAT_AT(g_esp + 0x20u) * FLOAT_AT(g_esp + 0x20u));
-		MEMF(g_esp + 0x28u) = (float)x87_round(x87_round(x87_round(FLOAT_AT(g_esp + 8u) - 1.0) - f0) * 3.0);
+		f0 = stack;
+		MEMF(frame + 0x10u) = (float)x87_round(f0 + f0);
+		f0 = x87_round((double)stack * stack);
+		stack_1FFFF8 = float_to_bits((float)x87_round(x87_round(x87_round(FLOAT_AT(frame + 0x10u) - 1.0) - f0) * 3.0));
 		f0 = x87_round(f0 * 3.0);
-		f1 = x87_round(x87_round(x87_round(1.0 - x87_round(FLOAT_AT(g_esp + 0x20u) * 4.0)) + f0) * 3.0);
-		f2 = x87_round(x87_round(FLOAT_AT(g_esp + 8u) - f0) * 3.0);
-		MEMF(g_esp + 0x10u) = (float)x87_round(x87_round(x87_round(x87_round(f2 * FLOAT_AT(eax + 0xCu)) + x87_round(f1 * FLOAT_AT(ecx + 0x18u))) + x87_round(f0 * FLOAT_AT(eax))) + x87_round(FLOAT_AT(g_esp + 0x28u) * FLOAT_AT(ecx)));
-		t4 = f2;
+		f1 = x87_round(x87_round(x87_round(1.0 - x87_round(stack * 4.0)) + f0) * 3.0);
+		f2 = x87_round(x87_round(FLOAT_AT(frame + 0x10u) - f0) * 3.0);
+		MEMF(frame + 0x18u) = (float)x87_round(x87_round(x87_round(x87_round(f2 * FLOAT_AT(eax + 0xCu)) + x87_round(f1 * FLOAT_AT(ecx + 0x18u))) + x87_round(f0 * FLOAT_AT(eax))) + x87_round(x87_float(stack_1FFFF8) * FLOAT_AT(ecx)));
+		t3 = f2;
 		f2 = f0;
-		f0 = t4;
-		MEMF(g_esp + 0x14u) = (float)x87_round(x87_round(x87_round(x87_round(f2 * FLOAT_AT(eax + 4u)) + x87_round(f0 * FLOAT_AT(eax + 0x10u))) + x87_round(f1 * FLOAT_AT(ecx + 0x1Cu))) + x87_round(FLOAT_AT(g_esp + 0x28u) * FLOAT_AT(ecx + 4u)));
-		t5 = x87_round(f2 * FLOAT_AT(eax + 8u));
-		MEMF(g_esp + 0x18u) = (float)x87_round(x87_round(x87_round(t5 + x87_round(f0 * FLOAT_AT(eax + 0x14u))) + x87_round(f1 * FLOAT_AT(ecx + 0x20u))) + x87_round(FLOAT_AT(g_esp + 0x28u) * FLOAT_AT(ecx + 8u)));
+		f0 = t3;
+		MEMF(frame + 0x1Cu) = (float)x87_round(x87_round(x87_round(x87_round(f2 * FLOAT_AT(eax + 4u)) + x87_round(f0 * FLOAT_AT(eax + 0x10u))) + x87_round(f1 * FLOAT_AT(ecx + 0x1Cu))) + x87_round(x87_float(stack_1FFFF8) * FLOAT_AT(ecx + 4u)));
+		t4 = x87_round(f2 * FLOAT_AT(eax + 8u));
+		MEMF(frame + 0x20u) = (float)x87_round(x87_round(x87_round(t4 + x87_round(f0 * FLOAT_AT(eax + 0x14u))) + x87_round(f1 * FLOAT_AT(ecx + 0x20u))) + x87_round(x87_float(stack_1FFFF8) * FLOAT_AT(ecx + 8u)));
 	}
-	ecx = g_esp + 0x10u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ecx;
-	vector = MEM32(g_esp);
-	VectorNormalize(ecx, vector, &ignored, &ebx_2, &ebp, &ignored64);
-	edx = g_esp + 0x14u;
-	g_esp = g_esp + 4u;
-	MEM32(g_esp + 0x20u) = edx;
-	eax = MEM32(g_esp + 0x24u);
-	ebx_2 = MEM32(g_esp + 0xCu);
-	ecx = MEM32(g_esp + 0x20u);
-	t6 = x87_round(FLOAT_AT(ebx_2 + 8u) * FLOAT_AT(ecx + 8u));
-	t7 = x87_round(FLOAT_AT(ebx_2 + 0x14u) * FLOAT_AT(ecx + 8u));
-	f1 = x87_round(t7 + x87_round(x87_round(FLOAT_AT(ebx_2 + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx_2 + 0xCu) * FLOAT_AT(ecx))));
-	t8 = x87_round(FLOAT_AT(ebx_2 + 0x20u) * FLOAT_AT(ecx + 8u));
-	t9 = x87_round(t8 + x87_round(x87_round(FLOAT_AT(ebx_2 + 0x1Cu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx_2 + 0x18u) * FLOAT_AT(ecx))));
-	MEMF(eax) = (float)x87_round(t6 + x87_round(x87_round(FLOAT_AT(ebx_2 + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx_2) * FLOAT_AT(ecx))));
+	MEM32(frame + 4u) = frame + 0x18u;
+	vector = MEM32(frame + 4u);
+	VectorNormalize(vector, &ignored, &ignored64);
+	eax = saved_direction;
+	ebx_2 = MEM32(frame + 0x14u);
+	ecx = frame + 0x18u;
+	t5 = x87_round(FLOAT_AT(ebx_2 + 8u) * FLOAT_AT(ecx + 8u));
+	t6 = x87_round(FLOAT_AT(ebx_2 + 0x14u) * FLOAT_AT(ecx + 8u));
+	f1 = x87_round(t6 + x87_round(x87_round(FLOAT_AT(ebx_2 + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx_2 + 0xCu) * FLOAT_AT(ecx))));
+	t7 = x87_round(FLOAT_AT(ebx_2 + 0x20u) * FLOAT_AT(ecx + 8u));
+	t8 = x87_round(t7 + x87_round(x87_round(FLOAT_AT(ebx_2 + 0x1Cu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx_2 + 0x18u) * FLOAT_AT(ecx))));
+	MEMF(eax) = (float)x87_round(t5 + x87_round(x87_round(FLOAT_AT(ebx_2 + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx_2) * FLOAT_AT(ecx))));
 	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t9;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 0x14u;
-	g_esp = g_esp + 0x10u;
-	return ebp;
+	MEMF(eax + 8u) = (float)t8;
+	g_esp = g_esp + 0x24u;
 }
 
 /* The vcSpline class destroy: frees the spline node array (+0x28) and the spline. */
@@ -199,34 +192,35 @@ void SplineLoadNodes(uint32_t eax, uint32_t ecx, uint32_t edi)
 
 	ebx = eax;
 	esi = ecx;
-	if ((int32_t)ebx <= 0)
-		return;
-	do
+	if ((int32_t)ebx > 0)
 	{
-		count = 1u;
-		buffer = esi;
-		file = edi;
-		FileReadTriples(file, buffer, count, &ignored, &ignored_2);
-		count = 1u;
-		buffer = esi + 0xCu;
-		file = edi;
-		FileReadTriples(file, buffer, count, &ignored, &ignored_2);
-		count = 1u;
-		buffer = esi + 0x18u;
-		file = edi;
-		FileReadTriples(file, buffer, count, &ignored, &ignored_2);
-		to = esi + 0x24u;
-		file = edi;
-		x86_call(vcFileReadU32_entry, 0x0012F3EBu, 2, file, to);
-		ignored_2 = g_edx;
-		to = esi + 0x28u;
-		file = edi;
-		x86_call(vcFileReadU32_entry, 0x0012F3F5u, 2, file, to);
-		ignored_2 = g_edx;
-		esi += 0x2Cu;
-		t1 = ebx;
-		ebx = t1 - 1u;
-	} while (t1 != 1u);
+		do
+		{
+			count = 1u;
+			buffer = esi;
+			file = edi;
+			FileReadTriples(file, buffer, count, &ignored, &ignored_2);
+			count = 1u;
+			buffer = esi + 0xCu;
+			file = edi;
+			FileReadTriples(file, buffer, count, &ignored, &ignored_2);
+			count = 1u;
+			buffer = esi + 0x18u;
+			file = edi;
+			FileReadTriples(file, buffer, count, &ignored, &ignored_2);
+			to = esi + 0x24u;
+			file = edi;
+			x86_call(vcFileReadU32_entry, 0x0012F3EBu, 2, file, to);
+			ignored_2 = g_edx;
+			to = esi + 0x28u;
+			file = edi;
+			x86_call(vcFileReadU32_entry, 0x0012F3F5u, 2, file, to);
+			ignored_2 = g_edx;
+			esi += 0x2Cu;
+			t1 = ebx;
+			ebx = t1 - 1u;
+		} while (t1 != 1u);
+	}
 }
 
 /* The vcSpline class create: a spline with no nodes whose box (+0x10 to +0x24) is empty (FLT_MAX for the
@@ -427,9 +421,10 @@ void SplineComputeBounds(uint32_t handle)
 
 void SplineGetDirection_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, esi_kept = g_esi, edi_kept = g_edi;
-	g_ebp = SplineGetDirection(g_ebx, g_ebp, g_esi, ARG32(0), ARG32(1), ARG32(2));
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	SplineGetDirection(g_ebx, g_esi, ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
 	g_esp += 4u;

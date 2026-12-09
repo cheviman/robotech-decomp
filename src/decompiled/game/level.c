@@ -39,23 +39,20 @@ void LevelHasTwoPlayerStandInsReturn(void)
 
 /* Sets a level's AI up: the path graph, the fire steps, the movement pattern figures and the target
    list, then every EntityAI (AIInitialize), their lock-on, and the first check of each one's target. */
-void LevelAIInitialize(uint32_t *p_eax, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p_esi, uint32_t *p_edi)
+uint32_t LevelAIInitialize(void)
 {
 	PathNodeGraphBuild();
 	AIDataInitFireSteps();
 	AIFireStepsInit();
-	MovementPatternFiguresCreate(p_ebp, p_esi, p_edi);
-	AIsInitialize(p_eax, p_ebx);
+	MovementPatternFiguresCreate();
+	return AIsInitialize();
 }
 
 /* The last call of LevelAIInitialize (entered 0x14 bytes in): AIsInitialize with dummy output pointers,
    returning its eax. */
 uint32_t LevelAIInitializeTail(void)
 {
-	uint32_t eax = 0, ignored = 0;
-
-	AIsInitialize(&eax, &ignored);
-	return eax;
+	return AIsInitialize();
 }
 
 /* The number of levels in Levels: the entries before the one whose flags are -1. */
@@ -563,10 +560,8 @@ uint32_t LevelRequirementsMet(uint32_t level)
 uint32_t LevelNext(uint32_t level)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, mask = 0;
-	uint32_t saved_level = 0;
 
-	saved_level = level;
-	ebx = saved_level;
+	ebx = level;
 	if ((int32_t)ebx >= 0x32)
 	{
 		if ((int32_t)ebx >= 0x3B)
@@ -748,10 +743,13 @@ uint32_t LevelReleaseObjectTypes(uint32_t level_object, uint32_t edx)
    edi); called from gcLevel_Create. */
 void LevelCreateSceneBounds(uint32_t level_object, uint32_t bounds_min, uint32_t bounds_max)
 {
-	uint32_t bounds = 0, bounds_max_2 = 0, bounds_min_2 = 0, clear = 0, eax = 0, ecx = 0, edx = 0, esi = 0, groups = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0;
-	uint32_t stack_1C = 0, stack = 0, stack_24 = 0, stack_28 = 0, stack_2C = 0, stack_30 = 0, stack_34 = 0, stack_38 = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0;
+	uint32_t bounds = 0, bounds_max_2 = 0, bounds_min_2 = 0, clear = 0, eax = 0, ecx = 0, edx = 0, esi = 0, frame = 0, groups = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0;
+	uint32_t saved_edx = 0, saved_ecx = 0, saved_eax_2 = 0, saved_eax = 0, stack_2C = 0;
+	float stack = 0, stack_34 = 0, stack_38 = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0;
 	double f0 = 0, f1 = 0;
 
+	g_esp = g_esp - 0x18u;
+	frame = g_esp;
 	gcLevel_scene_bounds_min_BITS(level_object)[0] = Vector3_x_BITS(bounds_min);
 	gcLevel_scene_bounds_min_BITS(level_object)[1] = Vector3_y_BITS(bounds_min);
 	gcLevel_scene_bounds_min_BITS(level_object)[2] = Vector3_z_BITS(bounds_min);
@@ -759,76 +757,80 @@ void LevelCreateSceneBounds(uint32_t level_object, uint32_t bounds_min, uint32_t
 	gcLevel_scene_bounds_max_BITS(level_object)[1] = Vector3_y_BITS(bounds_max);
 	gcLevel_scene_bounds_max_BITS(level_object)[2] = Vector3_z_BITS(bounds_max);
 	f0 = (double)Vector3_y(bounds_max);
-	g_esp = g_esp - 0x18u;
-	stack_28 = Vector3_x_BITS(bounds_min);
-	f1 = x87_round(x87_float(stack_28) - 1e+02);
+	eax = Vector3_x_BITS(bounds_min);
+	edx = Vector3_z_BITS(bounds_min);
+	saved_eax = eax;
+	f1 = x87_float(eax);
+	eax = Vector3_x_BITS(bounds_max);
+	f1 = x87_round(f1 - 1e+02);
 	stack_2C = Vector3_y_BITS(bounds_min);
-	stack_1C = Vector3_z_BITS(bounds_min);
-	stack_30 = float_to_bits((float)f1);
-	stack_24 = Vector3_x_BITS(bounds_max);
-	stack = Vector3_z_BITS(bounds_max);
-	stack_40 = float_to_bits((float)x87_round(x87_float(stack_2C) - 1e+02));
-	stack_3C = float_to_bits((float)x87_round(x87_float(stack_1C) - 1e+02));
-	MEM32(g_esp + 8u) = stack_3C;
-	stack_38 = float_to_bits((float)x87_round(x87_float(stack_24) + 1e+02));
-	MEM32(g_esp + 0xCu) = stack_38;
-	bounds = g_esp;
-	stack_34 = float_to_bits((float)x87_round(f0 + 1e+02));
-	MEM32(g_esp + 0x10u) = stack_34;
+	ecx = Vector3_z_BITS(bounds_max);
+	saved_edx = edx;
+	stack = (float)f1;
+	saved_eax_2 = eax;
+	saved_ecx = ecx;
+	stack_40 = (float)x87_round(x87_float(stack_2C) - 1e+02);
+	stack_3C = (float)x87_round(x87_float(edx) - 1e+02);
+	MEM32(frame + 8u) = float_to_bits(stack_3C);
+	stack_38 = (float)x87_round(x87_float(eax) + 1e+02);
+	MEM32(frame + 0xCu) = float_to_bits(stack_38);
+	bounds = frame;
+	stack_34 = (float)x87_round(f0 + 1e+02);
+	MEM32(frame + 0x10u) = float_to_bits(stack_34);
 	handle = LevelBoundsFaces(0);
-	stack_44 = float_to_bits((float)x87_round(x87_float(stack) + 1e+02));
-	MEMF(g_esp) = (float)f1;
-	MEM32(g_esp + 0x14u) = stack_44;
-	MEMF(g_esp + 4u) = (float)f0;
+	stack_44 = (float)x87_round(x87_float(ecx) + 1e+02);
+	MEMF(frame) = (float)f1;
+	MEM32(frame + 0x14u) = float_to_bits(stack_44);
+	MEMF(frame + 4u) = (float)f0;
 	vcVolumeObjectSetHitBounds(handle, bounds);
-	MEM32(g_esp) = stack_30;
-	MEM32(g_esp + 4u) = stack_40;
-	MEM32(g_esp + 0xCu) = stack_38;
-	MEM32(g_esp + 0x10u) = stack_2C;
+	MEM32(frame) = float_to_bits(stack);
+	MEM32(frame + 4u) = float_to_bits(stack_40);
+	MEM32(frame + 0xCu) = float_to_bits(stack_38);
+	MEM32(frame + 0x10u) = stack_2C;
 	eax = LevelBoundsFaces(1);
-	MEM32(g_esp + 8u) = stack_3C;
-	bounds = g_esp;
+	MEM32(frame + 8u) = float_to_bits(stack_3C);
+	bounds = frame;
 	handle = eax;
-	MEM32(g_esp + 0x14u) = stack_44;
+	MEM32(frame + 0x14u) = float_to_bits(stack_44);
 	vcVolumeObjectSetHitBounds(handle, bounds);
-	MEM32(g_esp) = stack_30;
-	MEM32(g_esp + 4u) = stack_40;
-	MEM32(g_esp + 8u) = stack_3C;
-	MEM32(g_esp + 0xCu) = stack_28;
-	MEM32(g_esp + 0x10u) = stack_34;
-	bounds = g_esp;
+	MEM32(frame) = float_to_bits(stack);
+	MEM32(frame + 4u) = float_to_bits(stack_40);
+	MEM32(frame + 8u) = float_to_bits(stack_3C);
+	MEM32(frame + 0xCu) = saved_eax;
+	MEM32(frame + 0x10u) = float_to_bits(stack_34);
+	bounds = frame;
 	handle = LevelBoundsFaces(2);
-	MEM32(g_esp + 0x14u) = stack_44;
+	MEM32(frame + 0x14u) = float_to_bits(stack_44);
 	vcVolumeObjectSetHitBounds(handle, bounds);
-	MEM32(g_esp) = stack_24;
-	MEM32(g_esp + 4u) = stack_40;
-	MEM32(g_esp + 0xCu) = stack_38;
-	MEM32(g_esp + 0x10u) = stack_34;
+	MEM32(frame) = saved_eax_2;
+	MEM32(frame + 4u) = float_to_bits(stack_40);
+	MEM32(frame + 0xCu) = float_to_bits(stack_38);
+	MEM32(frame + 0x10u) = float_to_bits(stack_34);
 	ecx = LevelBoundsFaces(3);
-	MEM32(g_esp + 8u) = stack_3C;
-	bounds = g_esp;
+	MEM32(frame + 8u) = float_to_bits(stack_3C);
+	bounds = frame;
 	handle = ecx;
-	MEM32(g_esp + 0x14u) = stack_44;
+	MEM32(frame + 0x14u) = float_to_bits(stack_44);
 	vcVolumeObjectSetHitBounds(handle, bounds);
-	MEM32(g_esp) = stack_30;
-	MEM32(g_esp + 4u) = stack_40;
-	MEM32(g_esp + 0xCu) = stack_38;
-	MEM32(g_esp + 0x10u) = stack_34;
+	MEM32(frame) = float_to_bits(stack);
+	MEM32(frame + 4u) = float_to_bits(stack_40);
+	MEM32(frame + 0xCu) = float_to_bits(stack_38);
+	MEM32(frame + 0x10u) = float_to_bits(stack_34);
 	eax = LevelBoundsFaces(4);
-	MEM32(g_esp + 8u) = stack;
-	bounds = g_esp;
+	MEM32(frame + 8u) = saved_ecx;
+	bounds = frame;
 	handle = eax;
-	MEM32(g_esp + 0x14u) = stack_44;
+	MEM32(frame + 0x14u) = float_to_bits(stack_44);
 	vcVolumeObjectSetHitBounds(handle, bounds);
-	MEM32(g_esp) = stack_30;
-	MEM32(g_esp + 4u) = stack_40;
-	MEM32(g_esp + 0xCu) = stack_38;
-	MEM32(g_esp + 0x10u) = stack_34;
+	MEM32(frame) = float_to_bits(stack);
+	MEM32(frame + 4u) = float_to_bits(stack_40);
+	MEM32(frame + 0xCu) = float_to_bits(stack_38);
+	MEM32(frame + 0x10u) = float_to_bits(stack_34);
 	edx = LevelBoundsFaces(5);
-	MEM32(g_esp + 8u) = stack_3C;
-	bounds = g_esp;
+	MEM32(frame + 8u) = float_to_bits(stack_3C);
+	bounds = frame;
 	handle = edx;
-	MEM32(g_esp + 0x14u) = stack_1C;
+	MEM32(frame + 0x14u) = saved_edx;
 	vcVolumeObjectSetHitBounds(handle, bounds);
 	esi = LevelBoundsFaces_VA;
 	do
@@ -853,7 +855,7 @@ void LevelCreateSceneBounds(uint32_t level_object, uint32_t bounds_min, uint32_t
 
 /* Releases LevelMusic with MusicRelease then vcObjectRelease and clears it, then releases each object in
    the table at 0x1E64D0..0x1E64E8 and zeroes the slots. */
-void LevelReleaseMusicAndObjects(uint32_t edx, uint32_t edi)
+void LevelReleaseMusicAndObjects(uint32_t edx)
 {
 	uint32_t eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 
@@ -861,7 +863,7 @@ void LevelReleaseMusicAndObjects(uint32_t edx, uint32_t edi)
 	if (eax != 0u)
 	{
 		handle = eax;
-		MusicRelease(handle, &ignored, &edx, &edi);
+		MusicRelease(handle, &ignored, &edx);
 		handle = LevelMusic;
 		x86_call(vcObjectRelease_entry, 0x00026F1Au, 1, handle);
 		ignored = g_eax;
@@ -886,13 +888,11 @@ void LevelReleaseMusicAndObjects(uint32_t edx, uint32_t edi)
 uint32_t LevelMusicPause(uint32_t edx)
 {
 	uint32_t eax = 0, handle = 0;
-	uint32_t saved_eax = 0;
 
 	eax = LevelMusic;
 	if (eax != 0u)
 	{
-		saved_eax = eax;
-		handle = saved_eax;
+		handle = eax;
 		eax = MusicPause(edx, handle);
 	}
 	return eax;
@@ -902,13 +902,11 @@ uint32_t LevelMusicPause(uint32_t edx)
 uint32_t LevelMusicResume(void)
 {
 	uint32_t eax = 0, handle = 0;
-	uint32_t saved_eax = 0;
 
 	eax = LevelMusic;
 	if (eax != 0u)
 	{
-		saved_eax = eax;
-		handle = saved_eax;
+		handle = eax;
 		eax = MusicResume(handle);
 	}
 	return eax;
@@ -918,12 +916,10 @@ uint32_t LevelMusicResume(void)
 uint32_t MusicResumeObject(uint32_t eax)
 {
 	uint32_t handle = 0;
-	uint32_t saved_eax = 0;
 
 	if (eax != 0u)
 	{
-		saved_eax = eax;
-		handle = saved_eax;
+		handle = eax;
 		eax = MusicResume(handle);
 	}
 	return eax;
@@ -1055,7 +1051,7 @@ void LevelStoreFileBounds(uint32_t eax, uint32_t ecx)
 /* Applies an action code to LevelMusic: 0xFFFFFFFE calls MusicRelease, 0xFFFFFFFF resolves the
    level_handle handle with vcObjectCacheResolve and calls MusicPlayPart with the part at +0x110, and any
    other code is passed to MusicPlayPart as the part index. */
-void LevelMusicPlayAction(uint32_t level_handle, uint32_t action, uint32_t *p_eax, uint32_t *p_edx, uint32_t *p_edi)
+void LevelMusicPlayAction(uint32_t level_handle, uint32_t action, uint32_t *p_eax, uint32_t *p_edx)
 {
 	uint32_t esi = 0, handle = 0, part = 0;
 
@@ -1068,7 +1064,7 @@ void LevelMusicPlayAction(uint32_t level_handle, uint32_t action, uint32_t *p_ea
 	if (*p_eax == 0xFFFFFFFEu)
 	{
 		handle = esi;
-		MusicRelease(handle, p_eax, p_edx, p_edi);
+		MusicRelease(handle, p_eax, p_edx);
 		return;
 	}
 	if (*p_eax != 0xFFFFFFFFu)
@@ -1094,11 +1090,12 @@ void LevelMusicPlayAction(uint32_t level_handle, uint32_t action, uint32_t *p_ea
    object's +0x88 field is set, and bit 0 when LevelTerrainGetObject returns non-zero. */
 uint32_t LevelObjectGetTypeFlags(void)
 {
-	uint32_t count = 0, destination = 0, eax = 0, edi = 0, edx = 0, esi = 0, handle = 0, source = 0, string = 0, substring = 0;
+	uint32_t count = 0, destination = 0, eax = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0, source = 0, string = 0, substring = 0;
 
+	g_esp = g_esp - 0x18u;
+	frame = g_esp;
 	eax = gcLevelObject;
 	edi = 0u;
-	g_esp = g_esp - 0x18u;
 	if (eax == 0u)
 	{
 		eax = LevelTypeFlags;
@@ -1122,19 +1119,19 @@ uint32_t LevelObjectGetTypeFlags(void)
 	handle = eax;
 	eax = x86_call(vcObjectGetName_entry, 0x00027237u, 1, handle);
 	source = eax;
-	destination = g_esp;
+	destination = frame;
 	count = 0x14u;
 	x86_call(crt_strncpy, 0x00027245u, 3, destination, source, count);
 	edx = g_edx;
-	string = g_esp;
+	string = frame;
 	x86_call(crt_strlwr, 0x0002724Fu, 1, string);
 	substring = MenuText_VA;
-	string = g_esp;
+	string = frame;
 	eax = x86_call(crt_strstr, 0x0002725Eu, 2, string, substring);
 	if (eax != 0u)
 		edi = 8u;
 	substring = M2402Text_VA;
-	string = g_esp;
+	string = frame;
 	eax = x86_call(crt_strstr, 0x00027279u, 2, string, substring);
 	if (eax != 0u)
 	{
@@ -1145,7 +1142,7 @@ uint32_t LevelObjectGetTypeFlags(void)
 		return eax;
 	}
 	substring = V2402Text_VA;
-	string = g_esp;
+	string = frame;
 	eax = x86_call(crt_strstr, 0x0002728Fu, 2, string, substring);
 	if (eax != 0u)
 	{
@@ -1289,9 +1286,9 @@ uint32_t LevelGroupCompletedCountMinimum(void)
 }
 
 /* Releases the level with LevelReleaseMusicAndObjects, calls DoNothing and then AIShutdown. */
-uint32_t LevelShutdown(uint32_t edx, uint32_t edi)
+uint32_t LevelShutdown(uint32_t edx)
 {
-	LevelReleaseMusicAndObjects(edx, edi);
+	LevelReleaseMusicAndObjects(edx);
 	DoNothing();
 	return AIShutdown();
 }
@@ -1421,7 +1418,7 @@ void LevelSelectDestroy(uint32_t eax, uint32_t edx, uint32_t screen_handle)
 uint32_t LevelCycleUntilOpen(uint32_t screen_handle, uint32_t screen, uint32_t backward, uint32_t opened)
 {
 	uint32_t negative = 0, overflow = 0;
-	uint32_t arg0 = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, level = 0, level_index = 0;
+	uint32_t arg0 = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, ignored = 0, level = 0, level_index = 0;
 	uint32_t saved_screen_handle = 0;
 
 	saved_screen_handle = screen_handle;
@@ -1465,7 +1462,7 @@ uint32_t LevelCycleUntilOpen(uint32_t screen_handle, uint32_t screen, uint32_t b
 			level_index = ChapterLevelRange_first_level(LevelSelectChapterRanges(eax));
 			arg0 = saved_screen_handle;
 			eax = esi;
-			LevelSelectScreenShowLevel(ebx, esi, edi, arg0, level_index, &eax, &ebp);
+			LevelSelectScreenShowLevel(arg0, level_index, &eax, &ignored);
 		}
 		return eax;
 	}
@@ -1485,20 +1482,17 @@ uint32_t LevelCycleUntilOpen(uint32_t screen_handle, uint32_t screen, uint32_t b
 	level_index = ChapterLevelRange_first_level(LevelSelectChapterRanges(eax));
 	arg0 = saved_screen_handle;
 	eax = esi;
-	LevelSelectScreenShowLevel(ebx, esi, edi, arg0, level_index, &eax, &ebp);
+	LevelSelectScreenShowLevel(arg0, level_index, &eax, &ignored);
 	return eax;
 }
 
 /* Stores first_level and last_level into the level-range globals 0x1B1A38 and 0x1B1A3C, clamps the game
    object's level index at 0x124 into that range (using LevelFindFirstOpenUnfinished and LevelGet when
    the range lies within 0..4), and calls LevelSelectScreenShowLevel with the resulting level. */
-void LevelRangeSet(uint32_t edi, uint32_t screen_handle, uint32_t first_level, uint32_t last_level, uint32_t *p_eax, uint32_t *p_ebp)
+void LevelRangeSet(uint32_t screen_handle, uint32_t first_level, uint32_t last_level, uint32_t *p_eax, uint32_t *p_ebp)
 {
-	uint32_t arg0 = 0, eax = 0, ebx = 0, ecx = 0, edi_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, level = 0, level_index = 0;
-	uint32_t saved_last_level = 0, saved_first_level = 0;
+	uint32_t arg0 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, level = 0, level_index = 0;
 
-	saved_first_level = first_level;
-	saved_last_level = last_level;
 	ebx = screen_handle;
 	if (ebx != GameObjectLastHandle)
 	{
@@ -1508,8 +1502,8 @@ void LevelRangeSet(uint32_t edi, uint32_t screen_handle, uint32_t first_level, u
 	}
 	else
 		esi = GameObjectLastObject;
-	eax = saved_first_level;
-	ecx = saved_last_level;
+	eax = first_level;
+	ecx = last_level;
 	LevelSelectFirstEntry = eax;
 	LevelSelectLastEntry = ecx;
 	if ((int32_t)eax < 0 || (int32_t)ecx > 4)
@@ -1522,12 +1516,12 @@ void LevelRangeSet(uint32_t edi, uint32_t screen_handle, uint32_t first_level, u
 		arg0 = ebx;
 		eax = esi;
 		*p_eax = eax;
-		LevelSelectScreenShowLevel(ebx, esi, edi, arg0, level_index, p_eax, p_ebp);
+		LevelSelectScreenShowLevel(arg0, level_index, p_eax, p_ebp);
 		return;
 	}
 	eax = LevelFindFirstOpenUnfinished();
-	edi_2 = eax;
-	level = edi_2;
+	edi = eax;
+	level = edi;
 	eax = LevelGet(level);
 	if (eax == 0u)
 		eax = 0xFFFFFFFFu;
@@ -1536,11 +1530,11 @@ void LevelRangeSet(uint32_t edi, uint32_t screen_handle, uint32_t first_level, u
 	LevelSelectScreen_chapter(esi) = eax;
 	if ((int32_t)eax > 4)
 		LevelSelectScreen_chapter(esi) = 0;
-	level_index = edi_2;
+	level_index = edi;
 	arg0 = ebx;
 	eax = esi;
 	*p_eax = eax;
-	LevelSelectScreenShowLevel(ebx, esi, edi_2, arg0, level_index, p_eax, p_ebp);
+	LevelSelectScreenShowLevel(arg0, level_index, p_eax, p_ebp);
 }
 
 /* Copies the three components of bounds_min and bounds_max into LevelBoundsMin_VA and LevelBoundsMax_VA. */
@@ -1581,14 +1575,13 @@ double LevelGravityGet(void)
    scaled by the 0.033 constant. */
 uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t next_position)
 {
-	uint32_t base = 0, bounds_out = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, level_handle = 0, out = 0, scale = 0, vector = 0;
-	uint32_t stack = 0, stack_2C = 0, saved_next_position = 0, stack_200000 = 0;
+	uint32_t base = 0, bounds_out = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, level_handle = 0, out = 0, scale = 0, vector = 0;
+	float stack = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
 
 	g_esp = g_esp - 0x24u;
-	stack_200000 = entity;
-	saved_next_position = next_position;
-	esi = stack_200000;
+	frame = g_esp;
+	esi = entity;
 	ecx = 0u;
 	if (esi != 0u || MEM32(esi) != ecx)
 	{
@@ -1596,12 +1589,11 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 		ecx = MEM32(ebp + 4u);
 		edx = MEM32(ebp + 8u);
 		edi = esi + 8u;
-		MEM32(g_esp) = MEM32(ebp);
-		MEM32(g_esp + 4u) = ecx;
-		MEM32(g_esp + 8u) = edx;
-		stack_2C = edi;
+		MEM32(frame) = MEM32(ebp);
+		MEM32(frame + 4u) = ecx;
+		MEM32(frame + 8u) = edx;
 		ebx = velocity;
-		ecx = stack_2C;
+		ecx = edi;
 		eax = next_position;
 		t1 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(0x3D072B02u));
 		t2 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(0x3D072B02u)) + FLOAT_AT(ecx));
@@ -1609,19 +1601,19 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 		MEMF(eax + 8u) = (float)x87_round(t1 + FLOAT_AT(ecx + 8u));
 		MEMF(eax) = (float)t2;
 		MEMF(eax + 4u) = (float)t3;
-		bounds_out = g_esp + 0xCu;
+		bounds_out = frame + 0xCu;
 		level_handle = LevelInPlay;
 		LevelGetBounds(level_handle, bounds_out);
 		eax = MEM32(MEM32(esi) + 0x30u);
 		f0 = x87_round(FLOAT_AT(eax) + 0.0001f);
-		MEMF(g_esp + 0xCu) = (float)x87_round(FLOAT_AT(g_esp + 0xCu) + f0);
-		MEMF(g_esp + 0x10u) = (float)x87_round(FLOAT_AT(g_esp + 0x10u) + f0);
-		MEMF(g_esp + 0x14u) = (float)x87_round(FLOAT_AT(g_esp + 0x14u) + f0);
-		MEMF(g_esp + 0x18u) = (float)x87_round(FLOAT_AT(g_esp + 0x18u) - f0);
-		MEMF(g_esp + 0x1Cu) = (float)x87_round(FLOAT_AT(g_esp + 0x1Cu) - f0);
-		MEMF(g_esp + 0x20u) = (float)x87_round(FLOAT_AT(g_esp + 0x20u) - f0);
+		MEMF(frame + 0xCu) = (float)x87_round(FLOAT_AT(frame + 0xCu) + f0);
+		MEMF(frame + 0x10u) = (float)x87_round(FLOAT_AT(frame + 0x10u) + f0);
+		MEMF(frame + 0x14u) = (float)x87_round(FLOAT_AT(frame + 0x14u) + f0);
+		MEMF(frame + 0x18u) = (float)x87_round(FLOAT_AT(frame + 0x18u) - f0);
+		MEMF(frame + 0x1Cu) = (float)x87_round(FLOAT_AT(frame + 0x1Cu) - f0);
+		MEMF(frame + 0x20u) = (float)x87_round(FLOAT_AT(frame + 0x20u) - f0);
 		f0 = FLOAT_AT(edi);
-		t4 = FLOAT_AT(g_esp + 0xCu);
+		t4 = FLOAT_AT(frame + 0xCu);
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
 		if (f0 < t4)
 		{
@@ -1629,7 +1621,7 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 			return eax;
 		}
 		f0 = FLOAT_AT(esi + 0xCu);
-		t5 = FLOAT_AT(g_esp + 0x10u);
+		t5 = FLOAT_AT(frame + 0x10u);
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t5, 0u);
 		if (f0 < t5)
 		{
@@ -1637,7 +1629,7 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 			return eax;
 		}
 		f0 = FLOAT_AT(esi + 0x10u);
-		t6 = FLOAT_AT(g_esp + 0x14u);
+		t6 = FLOAT_AT(frame + 0x14u);
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t6, 0u);
 		if (f0 < t6)
 		{
@@ -1645,7 +1637,7 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 			return eax;
 		}
 		f0 = FLOAT_AT(edi);
-		t7 = FLOAT_AT(g_esp + 0x18u);
+		t7 = FLOAT_AT(frame + 0x18u);
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t7, 0u);
 		if (f0 > t7)
 		{
@@ -1653,7 +1645,7 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 			return eax;
 		}
 		f0 = FLOAT_AT(esi + 0xCu);
-		t8 = FLOAT_AT(g_esp + 0x1Cu);
+		t8 = FLOAT_AT(frame + 0x1Cu);
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t8, 0u);
 		if (f0 > t8)
 		{
@@ -1661,79 +1653,77 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 			return eax;
 		}
 		f0 = FLOAT_AT(esi + 0x10u);
-		t9 = FLOAT_AT(g_esp + 0x20u);
+		t9 = FLOAT_AT(frame + 0x20u);
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t9, 0u);
 		if (f0 > t9)
 		{
 			g_esp = g_esp + 0x24u;
 			return eax;
 		}
-		esi = saved_next_position;
+		esi = next_position;
 		for (;;)
 		{
-			if (!(FLOAT_AT(esi) < FLOAT_AT(g_esp + 0xCu)))
+			if (!(FLOAT_AT(esi) < FLOAT_AT(frame + 0xCu)))
 			{
-				if (!(FLOAT_AT(esi + 4u) < FLOAT_AT(g_esp + 0x10u)))
+				if (!(FLOAT_AT(esi + 4u) < FLOAT_AT(frame + 0x10u)))
 				{
-					if (!(FLOAT_AT(esi + 8u) < FLOAT_AT(g_esp + 0x14u)))
+					if (!(FLOAT_AT(esi + 8u) < FLOAT_AT(frame + 0x14u)))
 					{
-						if (!(FLOAT_AT(esi) > FLOAT_AT(g_esp + 0x18u)))
+						if (!(FLOAT_AT(esi) > FLOAT_AT(frame + 0x18u)))
 						{
-							if (!(FLOAT_AT(esi + 4u) > FLOAT_AT(g_esp + 0x1Cu)))
+							if (!(FLOAT_AT(esi + 4u) > FLOAT_AT(frame + 0x1Cu)))
 							{
-								if (!(FLOAT_AT(esi + 8u) > FLOAT_AT(g_esp + 0x20u)))
+								if (!(FLOAT_AT(esi + 8u) > FLOAT_AT(frame + 0x20u)))
 									break;
-								f0 = x87_round(FLOAT_AT(esi + 8u) - FLOAT_AT(g_esp + 0x20u));
-								f1 = FLOAT_AT(g_esp + 8u);
+								f0 = x87_round(FLOAT_AT(esi + 8u) - FLOAT_AT(frame + 0x20u));
+								f1 = FLOAT_AT(frame + 8u);
 							}
 							else
 							{
-								f0 = x87_round(FLOAT_AT(esi + 4u) - FLOAT_AT(g_esp + 0x1Cu));
-								f1 = FLOAT_AT(g_esp + 4u);
+								f0 = x87_round(FLOAT_AT(esi + 4u) - FLOAT_AT(frame + 0x1Cu));
+								f1 = FLOAT_AT(frame + 4u);
 							}
 						}
 						else
 						{
-							f0 = x87_round(FLOAT_AT(esi) - FLOAT_AT(g_esp + 0x18u));
-							f1 = FLOAT_AT(g_esp);
+							f0 = x87_round(FLOAT_AT(esi) - FLOAT_AT(frame + 0x18u));
+							f1 = FLOAT_AT(frame);
 						}
 					}
 					else
 					{
-						f0 = x87_round(FLOAT_AT(esi + 8u) - FLOAT_AT(g_esp + 0x14u));
-						f1 = FLOAT_AT(g_esp + 8u);
+						f0 = x87_round(FLOAT_AT(esi + 8u) - FLOAT_AT(frame + 0x14u));
+						f1 = FLOAT_AT(frame + 8u);
 					}
 				}
 				else
 				{
-					f0 = x87_round(FLOAT_AT(esi + 4u) - FLOAT_AT(g_esp + 0x10u));
-					f1 = FLOAT_AT(g_esp + 4u);
+					f0 = x87_round(FLOAT_AT(esi + 4u) - FLOAT_AT(frame + 0x10u));
+					f1 = FLOAT_AT(frame + 4u);
 				}
 			}
 			else
 			{
-				f0 = x87_round(FLOAT_AT(esi) - FLOAT_AT(g_esp + 0xCu));
-				f1 = FLOAT_AT(g_esp);
+				f0 = x87_round(FLOAT_AT(esi) - FLOAT_AT(frame + 0xCu));
+				f1 = FLOAT_AT(frame);
 			}
-			stack = g_esp;
-			stack_2C = g_esp;
-			stack_200000 = float_to_bits((float)x87_round(1.0 - x87_round(f0 / x87_round(f1 * 0.033f))));
-			ebx = stack;
-			eax = stack_2C;
-			f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_200000));
-			t10 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_200000));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(stack_200000));
+			stack = (float)x87_round(1.0 - x87_round(f0 / x87_round(f1 * 0.033f)));
+			ebx = frame;
+			eax = frame;
+			f1 = x87_round(FLOAT_AT(ebx + 4u) * stack);
+			t10 = x87_round(FLOAT_AT(ebx + 8u) * stack);
+			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * stack);
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t10;
 			scale = 0x3D072B02u;
-			vector = g_esp;
+			vector = frame;
 			base = edi;
 			out = esi;
-			VectorScaleAdd(out, base, vector, scale, &ignored, &ignored_2);
+			VectorScaleAdd(out, base, vector, scale);
 		}
-		edx = MEM32(g_esp + 4u);
-		eax = MEM32(g_esp + 8u);
-		MEM32(ebp) = MEM32(g_esp);
+		edx = MEM32(frame + 4u);
+		eax = MEM32(frame + 8u);
+		MEM32(ebp) = MEM32(frame);
 		MEM32(ebp + 4u) = edx;
 		MEM32(ebp + 8u) = eax;
 		g_esp = g_esp + 0x24u;
@@ -1761,17 +1751,12 @@ void LevelHasTwoPlayerStandInsReturn_entry(void)
 
 void LevelAIInitialize_entry(void)
 {
-	uint32_t eax_out = g_eax;
-	uint32_t ebx_out = g_ebx;
-	uint32_t ebp_out = g_ebp;
-	uint32_t esi_out = g_esi;
-	uint32_t edi_out = g_edi;
-	LevelAIInitialize(&eax_out, &ebx_out, &ebp_out, &esi_out, &edi_out);
-	g_eax = eax_out;
-	g_ebx = ebx_out;
-	g_ebp = ebp_out;
-	g_esi = esi_out;
-	g_edi = edi_out;
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	g_eax = LevelAIInitialize();
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
+	g_esi = esi_kept;
+	g_edi = edi_kept;
 	g_esp += 4u;
 }
 
@@ -1953,7 +1938,7 @@ void LevelCreateSceneBounds_entry(void)
 void LevelReleaseMusicAndObjects_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	LevelReleaseMusicAndObjects(g_edx, g_edi);
+	LevelReleaseMusicAndObjects(g_edx);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -2030,17 +2015,16 @@ void LevelStoreFileBounds_entry(void)
 
 void LevelMusicPlayAction_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi;
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	uint32_t eax_out = g_eax;
 	uint32_t edx_out = g_edx;
-	uint32_t edi_out = g_edi;
-	LevelMusicPlayAction(ARG32(0), ARG32(1), &eax_out, &edx_out, &edi_out);
+	LevelMusicPlayAction(ARG32(0), ARG32(1), &eax_out, &edx_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
+	g_edi = edi_kept;
 	g_eax = eax_out;
 	g_edx = edx_out;
-	g_edi = edi_out;
 	g_esp += 4u;
 }
 
@@ -2088,7 +2072,7 @@ void LevelGroupCompletedCountMinimum_entry(void)
 void LevelShutdown_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = LevelShutdown(g_edx, g_edi);
+	g_eax = LevelShutdown(g_edx);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -2135,7 +2119,7 @@ void LevelRangeSet_entry(void)
 	uint32_t ebx_kept = g_ebx, esi_kept = g_esi, edi_kept = g_edi;
 	uint32_t eax_out = g_eax;
 	uint32_t ebp_out = g_ebp;
-	LevelRangeSet(g_edi, ARG32(0), ARG32(1), ARG32(2), &eax_out, &ebp_out);
+	LevelRangeSet(ARG32(0), ARG32(1), ARG32(2), &eax_out, &ebp_out);
 	g_ebx = ebx_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;

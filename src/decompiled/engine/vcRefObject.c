@@ -22,11 +22,11 @@ void RefObjectInitFields(uint32_t object)
 
 /* The vcRefObject class in_use callback: locks a vertex buffer (MeshLockVertexBuffer) and always hands
    back 0, so a vcRefObject never waits in the release queue. */
-uint32_t vcRefObject_InUse(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t handle)
+uint32_t vcRefObject_InUse(uint32_t handle)
 {
 	uint32_t eax = 0;
 
-	MeshLockVertexBuffer(handle, &ebx, &ebp, &esi, &edi);
+	MeshLockVertexBuffer(handle);
 	eax = 0u;
 	return eax;
 }
@@ -37,16 +37,15 @@ uint32_t vcRefObject_InUse(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t ed
    and D3DDevice_DrawIndexedVertices for each mesh. */
 void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, uint32_t position)
 {
-	uint32_t base_vertex_index = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_data = 0, index_data_2 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, out = 0, planes = 0, primitive_type = 0, rotation = 0, skip_mask = 0, slot = 0, sphere = 0, translation = 0, vertex_count = 0;
-	uint32_t stack = 0, stack_58 = 0, saved_position = 0, saved_orientation = 0, saved_camera = 0, stack_200000 = 0;
+	uint32_t base_vertex_index = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_data = 0, index_data_2 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, out = 0, planes = 0, primitive_type = 0, rotation = 0, skip_mask = 0, slot = 0, sphere = 0, translation = 0, vertex_count = 0;
+	uint32_t stack = 0, saved_orientation = 0, saved_camera = 0, stack_200000 = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x50u;
-	stack_200000 = handle;
+	frame = g_esp;
 	saved_camera = camera;
 	saved_orientation = orientation;
-	saved_position = position;
-	eax = stack_200000;
+	eax = handle;
 	edx = vcObjectCacheHandle;
 	if (eax != edx)
 	{
@@ -88,12 +87,10 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 	ebp = 0u;
 	if (stack_200000 != 0u && MEM32(edi + 0x13Cu) != 0xFFFFFFFFu)
 	{
-		MEM32(g_esp + 0xCu) = MEM32(edi + 0x138u);
-		stack = edi + 0x12Cu;
-		stack_58 = g_esp;
-		ebx = stack;
+		MEM32(frame + 0xCu) = MEM32(edi + 0x138u);
+		ebx = edi + 0x12Cu;
 		ecx = position;
-		eax = stack_58;
+		eax = frame;
 		f1 = x87_round(FLOAT_AT(ebx + 4u) + (double)Vector3_y(ecx));
 		t1 = x87_round(FLOAT_AT(ebx + 8u) + (double)Vector3_z(ecx));
 		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + (double)Vector3_x(ecx));
@@ -101,16 +98,16 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 		MEMF(eax + 8u) = (float)t1;
 		ecx = camera;
 		skip_mask = 0x40u;
-		sphere = g_esp;
+		sphere = frame;
 		planes = ecx + 0x90u;
 		eax = PlaneSetClassifySphere(planes, sphere, skip_mask);
 		if (eax != 0u)
 		{
-			translation = saved_position;
+			translation = position;
 			rotation = saved_orientation;
-			out = g_esp + 0x10u;
+			out = frame + 0x10u;
 			Matrix4x4FromRotationAndTranslation(out, rotation, translation);
-			matrix = g_esp + 0x10u;
+			matrix = frame + 0x10u;
 			TransformSetOrDefault(matrix);
 			slot = MEM32(edi + 0x13Cu);
 			VertexBufferSetStream(slot);
@@ -118,7 +115,7 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 			more_lights = ebp;
 			lights = ebp;
 			LightEnableFromObjectLists(lights, more_lights, count);
-			stack_58 = ebp;
+			stack = ebp;
 			if ((int32_t)MEM32(edi + 4u) <= (int32_t)ebp)
 			{
 				g_esp = g_esp + 0x50u;
@@ -134,7 +131,7 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 				{
 					camera = saved_camera;
 					material = ebx;
-					RenderMaterialBind(material, camera, &ignored, &ignored_2, &ebx, &ebp, &esi, &edi);
+					RenderMaterialBind(material, camera, &ignored, &ignored_2);
 					base_vertex_index = MEM32(edi + 0x140u) + MEM32(esi);
 					index_data_2 = 0u;
 					x86_call(D3DDevice_SetIndices, 0x00136041u, 2, index_data_2, base_vertex_index);
@@ -148,8 +145,8 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 				}
 				ebp += 0x18u;
 				ebx += 0x24u;
-				eax = stack_58 + 1u;
-				stack_58 = eax;
+				eax = stack + 1u;
+				stack = eax;
 			} while ((int32_t)eax < (int32_t)MEM32(edi + 4u));
 		}
 	}
@@ -227,15 +224,12 @@ uint32_t vcRefObject_Destroy(uint32_t edx, uint32_t object)
 uint32_t vcRefObject_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, list_2 = 0;
-	uint32_t saved_list = 0, saved_changed = 0;
 
-	saved_changed = changed;
-	saved_list = list;
 	ebx = object;
 	list_2 = list;
 	handle = MEM32(ebx + 8u);
 	eax = x86_call(vcObjectCollectChanged_entry, 0x001360F5u, 2, handle, list_2);
-	ebp = saved_changed | eax;
+	ebp = changed | eax;
 	esi = 0u;
 	if ((int32_t)MEM32(ebx + 4u) <= 0)
 	{
@@ -245,7 +239,7 @@ uint32_t vcRefObject_Collect(uint32_t object, uint32_t changed, uint32_t list)
 	edi = ebx + 0xCu;
 	do
 	{
-		list_2 = saved_list;
+		list_2 = list;
 		handle = MEM32(edi);
 		eax = x86_call(vcObjectCollectChanged_entry, 0x0013611Du, 2, handle, list_2);
 		ebp |= eax;
@@ -261,9 +255,7 @@ uint32_t vcRefObject_Collect(uint32_t object, uint32_t changed, uint32_t list)
 uint32_t vcRefObject_GetSize(uint32_t object, uint32_t with_children)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle = 0, what = 0;
-	uint32_t saved_with_children = 0;
 
-	saved_with_children = with_children;
 	ecx = with_children;
 	eax = 0x144u;
 	if (ecx == 0u)
@@ -279,7 +271,7 @@ uint32_t vcRefObject_GetSize(uint32_t object, uint32_t with_children)
 		ebx = ebp + 0xCu;
 		do
 		{
-			what = saved_with_children;
+			what = with_children;
 			handle = MEM32(ebx);
 			eax = x86_call(vcObjectGetSize_entry, 0x00136183u, 2, handle, what);
 			esi += eax;
@@ -296,14 +288,12 @@ uint32_t vcRefObject_GetSize(uint32_t object, uint32_t with_children)
 uint32_t vcRefObject_Reload(uint32_t file, uint32_t object)
 {
 	uint32_t bytes = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, file_2 = 0, handle = 0;
-	uint32_t saved_object = 0;
 
-	saved_object = object;
 	ebp = file;
 	bytes = 8u;
 	file_2 = ebp;
 	x86_call(vcFileSkip_entry, 0x001361AFu, 2, file_2, bytes);
-	ebx = saved_object;
+	ebx = object;
 	handle = MEM32(ebx + 8u);
 	file_2 = ebp;
 	x86_call(vcObjectReload_entry, 0x001361BDu, 2, file_2, handle);
@@ -330,8 +320,8 @@ uint32_t vcRefObject_Reload(uint32_t file, uint32_t object)
    radius at offset 0xC. */
 void BoundingSphereSetFromBox(uint32_t esi, uint32_t box)
 {
-	uint32_t centre = 0, ebx = 0, ecx = 0, edx = 0;
-	uint32_t stack = 0, stack_8 = 0, saved_box = 0;
+	uint32_t centre = 0, ebx = 0, ecx = 0, edx = 0, ignored = 0;
+	uint32_t saved_box = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
 	saved_box = box;
@@ -339,14 +329,13 @@ void BoundingSphereSetFromBox(uint32_t esi, uint32_t box)
 	centre = esi;
 	box = edx;
 	x86_call(vcBoxCenter_entry, 0x0013620Fu, 2, box, centre);
-	stack_8 = edx + 0xCu;
-	ebx = stack_8;
+	ignored = g_ecx;
+	ebx = edx + 0xCu;
 	ecx = saved_box;
 	f0 = x87_round(FLOAT_AT(ebx) - (double)LevelBox_min_x(ecx));
 	f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)LevelBox_min_y(ecx));
 	f2 = x87_round(FLOAT_AT(ebx + 8u) - (double)LevelBox_min_z(ecx));
-	stack = float_to_bits((float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2))))));
-	Sphere_radius(esi) = (float)x87_round(x87_float(stack) * 0.5);
+	Sphere_radius(esi) = (float)x87_round((float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2))))) * 0.5);
 }
 
 /* Replaces the object's model reference at offset 8, releasing the old meshes and setting the mesh count
@@ -706,7 +695,7 @@ void RefObjectInitFields_entry(void)
 void vcRefObject_InUse_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcRefObject_InUse(g_ebx, g_ebp, g_esi, g_edi, ARG32(0));
+	g_eax = vcRefObject_InUse(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

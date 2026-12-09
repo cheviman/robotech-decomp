@@ -16,36 +16,34 @@
 uint32_t vcSkySceneBuildDomeVertex(uint32_t esi, uint32_t grid_x, uint32_t grid_y)
 {
 	uint32_t eax = 0, out = 0, x = 0, y = 0, z = 0;
-	uint32_t stack = 0, stack_8 = 0, stack_C = 0, stack_1FFFFC = 0, stack_200000 = 0;
+	float stack = 0, stack_8 = 0, stack_C = 0, stack_1FFFFC = 0, stack_200000 = 0;
 	double f0 = 0;
 
-	stack_200000 = grid_x;
-	stack_1FFFFC = grid_y;
-	f0 = (double)(int32_t)stack_1FFFFC;
-	stack_C = float_to_bits((float)x87_round(x87_round(5e+01 * f0) - 225.0));
-	stack = float_to_bits((float)x87_round(f0 * 0.11111111f));
-	f0 = (double)(int32_t)stack_200000;
-	stack_200000 = float_to_bits((float)x87_round(x87_round(5e+01 * f0) - 225.0));
-	stack_8 = float_to_bits((float)x87_round(f0 * 0.11111111f));
-	f0 = x87_round(sqrt(x87_round(x87_round(x87_float(stack_200000) * x87_float(stack_200000)) + x87_round(x87_float(stack_C) * x87_float(stack_C)))));
-	stack_1FFFFC = float_to_bits((float)f0);
+	f0 = (double)(int32_t)grid_y;
+	stack_C = (float)x87_round(x87_round(5e+01 * f0) - 225.0);
+	stack = (float)x87_round(f0 * 0.11111111f);
+	f0 = (double)(int32_t)grid_x;
+	stack_200000 = (float)x87_round(x87_round(5e+01 * f0) - 225.0);
+	stack_8 = (float)x87_round(f0 * 0.11111111f);
+	f0 = x87_round(sqrt(x87_round(x87_round((double)stack_200000 * stack_200000) + x87_round((double)stack_C * stack_C))));
+	stack_1FFFFC = (float)f0;
 	if (!(f0 > 225.0))
 	{
-		if (!(x87_float(stack_1FFFFC) < 112.5))
-			f0 = x87_round(1.0 - x87_round(x87_round(x87_float(stack_1FFFFC) - 112.5) * 0.008888889f));
+		if (!(stack_1FFFFC < 112.5))
+			f0 = x87_round(1.0 - x87_round(x87_round(stack_1FFFFC - 112.5) * 0.008888889f));
 		else
 			f0 = 1.0;
 	}
 	else
 		f0 = 0.0f;
 	MEM32(esi + 0xCu) = (x87_ftol(x87_round(f0 * 255.0)) << 24) | 0xFFFFFFu;
-	z = stack_C;
+	z = float_to_bits(stack_C);
 	y = 0xC14B3333u;
-	x = stack_200000;
+	x = float_to_bits(stack_200000);
 	out = esi;
 	Vector3Set(out, x, y, z);
-	eax = stack;
-	MEM32(esi + 0x10u) = stack_8;
+	eax = float_to_bits(stack);
+	MEM32(esi + 0x10u) = float_to_bits(stack_8);
 	MEM32(esi + 0x14u) = eax;
 	return eax;
 }
@@ -136,12 +134,14 @@ void vcSkySceneCreateDomeVertexBuffer(uint32_t edx, uint32_t scene)
    draws 5 vertices with D3DDevice_DrawVertices. */
 void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 {
-	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, buffer = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, out = 0, pitch = 0, roll = 0, rotation = 0, scale = 0, shader = 0, stride = 0, transform_type = 0, translation = 0, vector = 0, x = 0, y = 0, z = 0;
-	uint32_t stack = 0, stack_AC = 0, stack_B0 = 0, stack_B4 = 0, stack_B8 = 0;
+	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, buffer = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, out = 0, pitch = 0, roll = 0, rotation = 0, scale = 0, shader = 0, stride = 0, transform_type = 0, translation = 0, vector = 0, x = 0, y = 0, z = 0;
+	uint32_t stack_AC = 0, stack_B8 = 0;
+	float stack = 0, stack_B0 = 0, stack_B4 = 0;
 	double f0 = 0;
 
-	eax = handle;
 	g_esp = g_esp - 0x94u;
+	frame = g_esp;
+	eax = handle;
 	if (eax != vcObjectCacheHandle)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
@@ -158,19 +158,19 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 		esi = vcObjectCacheData;
 	ebp = camera;
 	eax = Camera_position_BITS(ebp)[0];
-	stack = float_to_bits((float)(double)(int32_t)MEM32(esi + 4u));
+	stack = (float)(double)(int32_t)MEM32(esi + 4u);
 	ecx = Camera_position_BITS(ebp)[1];
 	ebx = 1u;
 	edi = MEM32(esi + 0xCu) & 1u;
-	MEM32(g_esp + 0x14u) = Camera_time(ebp) - 0x3E8u;
+	MEM32(frame + 0x14u) = Camera_time(ebp) - 0x3E8u;
 	edx = Camera_position_BITS(ebp)[2];
-	MEM32(g_esp + 0x10u) = 0u;
-	MEM32(g_esp) = eax;
-	MEM32(g_esp + 4u) = ecx;
-	MEM32(g_esp + 8u) = edx;
+	MEM32(frame + 0x10u) = 0u;
+	MEM32(frame) = eax;
+	MEM32(frame + 4u) = ecx;
+	MEM32(frame + 8u) = edx;
 	if (edi == 0u)
 	{
-		matrix = g_esp + 0x30u;
+		matrix = frame + 0x30u;
 		Matrix3x3Identity(matrix, &ignored, &ignored_2);
 	}
 	else
@@ -178,19 +178,19 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 		roll = 0x43340000u;
 		pitch = 0u;
 		heading = 0u;
-		out = g_esp + 0x30u;
-		MEMF(g_esp + 4u) = (float)x87_round(FLOAT_AT(g_esp + 4u) + 6.4f);
+		out = frame + 0x30u;
+		MEMF(frame + 4u) = (float)x87_round(FLOAT_AT(frame + 4u) + 6.4f);
 		MatrixSetEulerAngles(out, heading, pitch, roll);
 	}
-	translation = g_esp;
-	rotation = g_esp + 0x30u;
-	out = g_esp + 0x54u;
+	translation = frame;
+	rotation = frame + 0x30u;
+	out = frame + 0x54u;
 	Matrix4x4FromRotationAndTranslation(out, rotation, translation);
-	matrix = g_esp + 0x54u;
+	matrix = frame + 0x54u;
 	TransformSetOrDefault(matrix);
 	scale = float_to_bits((float)x87_round(FLOAT_AT(esi + 8u) * 1e-05f));
-	vector = g_esp;
-	out = g_esp;
+	vector = frame;
+	out = frame;
 	Vector3Scale(out, vector, scale);
 	shader = 0x142u;
 	VertexShaderSetCurrent(shader, &ignored, &ignored_3);
@@ -208,32 +208,31 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 			ebx = eax;
 			if (ebx != 0u)
 			{
-				f0 = x87_round(FLOAT_AT(g_esp + 8u) * x87_float(stack));
+				f0 = x87_round(FLOAT_AT(frame + 8u) * stack);
 				if (edi != 0u)
 				{
-					stack_AC = stack;
-					stack_B0 = float_to_bits((float)f0);
-					stack_B4 = float_to_bits((float)x87_round(1.0 - x87_round(FLOAT_AT(g_esp) * x87_float(stack))));
+					stack_AC = float_to_bits(stack);
+					stack_B0 = (float)f0;
+					stack_B4 = (float)x87_round(1.0 - x87_round(FLOAT_AT(frame) * stack));
 					stack_B8 = ebx + 0x70u;
 				}
 				else
 				{
-					stack_AC = stack;
-					stack_B0 = float_to_bits((float)f0);
-					stack_B4 = float_to_bits((float)x87_round(FLOAT_AT(g_esp) * x87_float(stack)));
+					stack_AC = float_to_bits(stack);
+					stack_B0 = (float)f0;
+					stack_B4 = (float)x87_round(FLOAT_AT(frame) * stack);
 					stack_B8 = ebx + 0x70u;
 				}
 				out = stack_B8;
-				x = stack_B4;
-				y = stack_B0;
+				x = float_to_bits(stack_B4);
+				y = float_to_bits(stack_B0);
 				z = stack_AC;
 				Vector3Set(out, x, y, z);
-				edi = MEM32(ebx + 0x60u) | 0x6000000u;
-				MEM32(ebx + 0x60u) = edi;
+				MEM32(ebx + 0x60u) = MEM32(ebx + 0x60u) | 0x6000000u;
 				camera = ebp;
-				material = g_esp + 0xCu;
-				MEM32(g_esp + 0xCu) = MEM32(esi);
-				RenderMaterialBind(material, camera, &ignored, &ignored_3, &ebx, &ebp, &esi, &edi);
+				material = frame + 0xCu;
+				MEM32(frame + 0xCu) = MEM32(esi);
+				RenderMaterialBind(material, camera, &ignored, &ignored_3);
 			}
 			ebx = 1u;
 		}
@@ -243,32 +242,31 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 		ebx = vcObjectCacheData;
 		if (ebx != 0u)
 		{
-			f0 = x87_round(FLOAT_AT(g_esp + 8u) * x87_float(stack));
+			f0 = x87_round(FLOAT_AT(frame + 8u) * stack);
 			if (edi != 0u)
 			{
-				stack_AC = stack;
-				stack_B0 = float_to_bits((float)f0);
-				stack_B4 = float_to_bits((float)x87_round(1.0 - x87_round(FLOAT_AT(g_esp) * x87_float(stack))));
+				stack_AC = float_to_bits(stack);
+				stack_B0 = (float)f0;
+				stack_B4 = (float)x87_round(1.0 - x87_round(FLOAT_AT(frame) * stack));
 				stack_B8 = ebx + 0x70u;
 			}
 			else
 			{
-				stack_AC = stack;
-				stack_B0 = float_to_bits((float)f0);
-				stack_B4 = float_to_bits((float)x87_round(FLOAT_AT(g_esp) * x87_float(stack)));
+				stack_AC = float_to_bits(stack);
+				stack_B0 = (float)f0;
+				stack_B4 = (float)x87_round(FLOAT_AT(frame) * stack);
 				stack_B8 = ebx + 0x70u;
 			}
 			out = stack_B8;
-			x = stack_B4;
-			y = stack_B0;
+			x = float_to_bits(stack_B4);
+			y = float_to_bits(stack_B0);
 			z = stack_AC;
 			Vector3Set(out, x, y, z);
-			edi = MEM32(ebx + 0x60u) | 0x6000000u;
-			MEM32(ebx + 0x60u) = edi;
+			MEM32(ebx + 0x60u) = MEM32(ebx + 0x60u) | 0x6000000u;
 			camera = ebp;
-			material = g_esp + 0xCu;
-			MEM32(g_esp + 0xCu) = MEM32(esi);
-			RenderMaterialBind(material, camera, &ignored, &ignored_3, &ebx, &ebp, &esi, &edi);
+			material = frame + 0xCu;
+			MEM32(frame + 0xCu) = MEM32(esi);
+			RenderMaterialBind(material, camera, &ignored, &ignored_3);
 		}
 		ebx = 1u;
 	}
@@ -416,9 +414,7 @@ uint32_t vcSkyScene_Reload(uint32_t file, uint32_t version, uint32_t object)
 void ObjectSetReference(uint32_t handle, uint32_t object_handle)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
-	uint32_t saved_object_handle = 0;
 
-	saved_object_handle = object_handle;
 	edi = handle;
 	if (edi != vcObjectCacheHandle)
 	{
@@ -439,7 +435,7 @@ void ObjectSetReference(uint32_t handle, uint32_t object_handle)
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	ignored_3 = g_edx;
-	esi = saved_object_handle;
+	esi = object_handle;
 	handle = esi;
 	x86_call(vcObjectAddRef_entry, 0x0013EED3u, 1, handle);
 	eax = g_eax;
@@ -481,14 +477,12 @@ void ObjectSetReference(uint32_t handle, uint32_t object_handle)
 void vcSkySceneSetScale(uint32_t handle, uint32_t scale)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, ignored = 0, ignored_2 = 0;
-	uint32_t saved_eax = 0;
 
 	eax = handle;
 	if (eax == vcObjectCacheHandle)
 	{
-		saved_eax = eax;
 		MEM32(vcObjectCacheData + 4u) = scale;
-		handle = saved_eax;
+		handle = eax;
 		x86_call(vcObjectMarkChanged_entry, 0x0013EF5Fu, 1, handle);
 		ignored = g_eax;
 		ignored_2 = g_edx;
@@ -496,9 +490,8 @@ void vcSkySceneSetScale(uint32_t handle, uint32_t scale)
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 	{
-		saved_eax = eax;
 		MEM32(4u) = scale;
-		handle = saved_eax;
+		handle = eax;
 		x86_call(vcObjectMarkChanged_entry, 0x0013EFB2u, 1, handle);
 		ignored = g_eax;
 		ignored_2 = g_edx;
@@ -508,9 +501,8 @@ void vcSkySceneSetScale(uint32_t handle, uint32_t scale)
 	vcObjectCacheHandle = eax;
 	ecx = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
 	vcObjectCacheData = ecx;
-	saved_eax = eax;
 	MEM32(ecx + 4u) = scale;
-	handle = saved_eax;
+	handle = eax;
 	x86_call(vcObjectMarkChanged_entry, 0x0013EFA1u, 1, handle);
 	ignored = g_eax;
 	ignored_2 = g_edx;
@@ -522,14 +514,12 @@ void vcSkySceneSetScale(uint32_t handle, uint32_t scale)
 void vcSkySceneSetFollow(uint32_t handle, uint32_t follow)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, ignored = 0, ignored_2 = 0;
-	uint32_t saved_eax = 0;
 
 	eax = handle;
 	if (eax == vcObjectCacheHandle)
 	{
-		saved_eax = eax;
 		MEM32(vcObjectCacheData + 8u) = follow;
-		handle = saved_eax;
+		handle = eax;
 		x86_call(vcObjectMarkChanged_entry, 0x0013EFDFu, 1, handle);
 		ignored = g_eax;
 		ignored_2 = g_edx;
@@ -537,9 +527,8 @@ void vcSkySceneSetFollow(uint32_t handle, uint32_t follow)
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 	{
-		saved_eax = eax;
 		MEM32(8u) = follow;
-		handle = saved_eax;
+		handle = eax;
 		x86_call(vcObjectMarkChanged_entry, 0x0013F032u, 1, handle);
 		ignored = g_eax;
 		ignored_2 = g_edx;
@@ -549,9 +538,8 @@ void vcSkySceneSetFollow(uint32_t handle, uint32_t follow)
 	vcObjectCacheHandle = eax;
 	ecx = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
 	vcObjectCacheData = ecx;
-	saved_eax = eax;
 	MEM32(ecx + 8u) = follow;
-	handle = saved_eax;
+	handle = eax;
 	x86_call(vcObjectMarkChanged_entry, 0x0013F021u, 1, handle);
 	ignored = g_eax;
 	ignored_2 = g_edx;
@@ -560,107 +548,73 @@ void vcSkySceneSetFollow(uint32_t handle, uint32_t follow)
 /* The vcSkyScene class load: loads the sky's object (none in a version 0 file), reads its scale, its
    follow (from version 1, 1.0 before) and its flags (from version 2), and sets them (ObjectSetReference,
    vcSkySceneSetScale, vcSkySceneSetFollow). Hands back 1. */
-uint32_t vcSkyScene_Load(uint32_t ecx, uint32_t ebx, uint32_t esi, uint32_t edi, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
+uint32_t vcSkyScene_Load(uint32_t ecx, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
-	uint32_t eax = 0, ebx_2 = 0, ecx_2 = 0, edi_2 = 0, edx = 0, esi_2 = 0, follow = 0, handle = 0, object_handle = 0, scale = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, file = 0, follow = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle = 0, scale = 0, to = 0;
 
-	g_esp = g_esp - 0x20u;
-	MEM32(g_esp + 4u) = arg0;
-	MEM32(g_esp + 8u) = arg1;
-	MEM32(g_esp + 0xCu) = arg2;
-	MEM32(g_esp + 0x10u) = arg3;
-	MEM32(g_esp + 0x14u) = arg4;
-	MEM32(g_esp + 0x18u) = arg5;
-	MEM32(g_esp + 0x1Cu) = arg6;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ecx;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebx;
-	ebx_2 = MEM32(g_esp + 0x14u);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	esi_2 = MEM32(g_esp + 0x14u);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi_2;
-	MEM32(g_esp + 0x10u) = 0x3F800000u;
-	eax = x86_call(vcObjectLoad_entry, 0x0013F05Au, 0);
-	if (ebx_2 != 0u)
-	{
-		g_esp = g_esp + 4u;
-		edi_2 = eax;
-	}
+	g_esp = g_esp - 0x24u;
+	frame = g_esp;
+	MEM32(frame + 8u) = arg0;
+	MEM32(frame + 0xCu) = arg1;
+	MEM32(frame + 0x10u) = arg2;
+	MEM32(frame + 0x14u) = arg3;
+	MEM32(frame + 0x18u) = arg4;
+	MEM32(frame + 0x1Cu) = arg5;
+	MEM32(frame + 0x20u) = arg6;
+	MEM32(frame) = ecx;
+	ebx = MEM32(frame + 0x10u);
+	esi = MEM32(frame + 0xCu);
+	file = esi;
+	MEM32(frame) = 0x3F800000u;
+	eax = x86_call(vcObjectLoad_entry, 0x0013F05Au, 1, file);
+	if (ebx != 0u)
+		edi = eax;
 	else
 	{
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = eax;
-		x86_call(vcObjectRelease_entry, 0x0013F065u, 0);
-		g_esp = g_esp + 8u;
-		edi_2 = 0u;
+		handle = eax;
+		x86_call(vcObjectRelease_entry, 0x0013F065u, 1, handle);
+		ignored = g_eax;
+		ignored_2 = g_ecx;
+		ignored_3 = g_edx;
+		edi = 0u;
 	}
-	eax = g_esp + 0x1Cu;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi_2;
-	x86_call(vcFileReadU32_entry, 0x0013F07Cu, 0);
-	g_esp = g_esp + 8u;
-	if (ebx_2 != 0u)
+	to = frame + 0x10u;
+	file = esi;
+	x86_call(vcFileReadU32_entry, 0x0013F07Cu, 2, file, to);
+	ignored_3 = g_edx;
+	if (ebx != 0u)
 	{
-		ecx_2 = g_esp + 0xCu;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = ecx_2;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = esi_2;
-		x86_call(vcFileReadU32_entry, 0x0013F08Fu, 0);
-		g_esp = g_esp + 8u;
+		to = frame;
+		file = esi;
+		x86_call(vcFileReadU32_entry, 0x0013F08Fu, 2, file, to);
+		ignored_3 = g_edx;
 	}
-	eax = MEM32(g_esp + 0x20u) + 0xCu;
+	eax = MEM32(frame + 0x14u) + 0xCu;
 	MEM32(eax) = 0u;
-	if (ebx_2 >= 2u)
+	if (ebx >= 2u)
 	{
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = eax;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = esi_2;
-		x86_call(vcFileReadU32_entry, 0x0013F0ABu, 0);
-		g_esp = g_esp + 8u;
+		to = eax;
+		file = esi;
+		x86_call(vcFileReadU32_entry, 0x0013F0ABu, 2, file, to);
+		ignored_3 = g_edx;
 	}
-	esi_2 = MEM32(g_esp + 0x14u);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi_2;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi_2;
-	handle = MEM32(g_esp);
-	object_handle = MEM32(g_esp + 4u);
+	esi = MEM32(frame + 8u);
+	object_handle = edi;
+	handle = esi;
 	ObjectSetReference(handle, object_handle);
-	edx = MEM32(g_esp + 0x24u);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edx;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi_2;
-	handle = MEM32(g_esp);
-	scale = MEM32(g_esp + 4u);
+	scale = MEM32(frame + 0x10u);
+	handle = esi;
 	vcSkySceneSetScale(handle, scale);
-	eax = MEM32(g_esp + 0x1Cu);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi_2;
-	handle = MEM32(g_esp);
-	follow = MEM32(g_esp + 4u);
+	follow = MEM32(frame);
+	handle = esi;
 	vcSkySceneSetFollow(handle, follow);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi_2;
-	x86_call(vcObjectRelease_entry, 0x0013F0D5u, 0);
-	g_esp = g_esp + 0x1Cu;
-	g_esp = g_esp + 4u;
+	handle = edi;
+	x86_call(vcObjectRelease_entry, 0x0013F0D5u, 1, handle);
+	ignored = g_eax;
+	ignored_2 = g_ecx;
+	ignored_3 = g_edx;
 	eax = 1u;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 0x20u;
+	g_esp = g_esp + 0x24u;
 	return eax;
 }
 
@@ -784,7 +738,7 @@ void vcSkySceneSetFollow_entry(void)
 void vcSkyScene_Load_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcSkyScene_Load(g_ecx, g_ebx, g_esi, g_edi, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5), ARG32(6));
+	g_eax = vcSkyScene_Load(g_ecx, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5), ARG32(6));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

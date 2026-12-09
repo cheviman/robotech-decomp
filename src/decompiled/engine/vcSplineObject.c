@@ -95,14 +95,12 @@ uint32_t vcSplineObject_GetSize(uint32_t object, uint32_t what)
 uint32_t vcSplineObject_Reload(uint32_t file, uint32_t object)
 {
 	uint32_t bytes = 0, eax = 0, esi = 0, file_2 = 0, handle = 0;
-	uint32_t saved_object = 0;
 
-	saved_object = object;
 	esi = file;
 	bytes = 0x44u;
 	file_2 = esi;
 	x86_call(vcFileSkip_entry, 0x0012EA0Du, 2, file_2, bytes);
-	handle = MEM32(saved_object + 0xBCu);
+	handle = vcSplineObject_spline(object);
 	file_2 = esi;
 	x86_call(vcObjectReload_entry, 0x0012EA1Eu, 2, file_2, handle);
 	eax = 1u;
@@ -124,10 +122,8 @@ uint32_t vcSplineObjectGetSubdivisions(void)
    new object. */
 uint32_t vcSplineObject_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, from = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
-	uint32_t saved_source = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 
-	saved_source = source;
 	ebp = handle;
 	if (ebp != vcObjectCacheHandle)
 	{
@@ -149,9 +145,8 @@ uint32_t vcSplineObject_Copy(uint32_t handle, uint32_t source)
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	ignored_3 = g_edx;
-	from = saved_source;
 	handle = ebp;
-	x86_call(vcSceneObjectCopy_entry, 0x0012EAB6u, 2, handle, from);
+	x86_call(vcSceneObjectCopy_entry, 0x0012EAB6u, 2, handle, source);
 	eax = ebx;
 	return eax;
 }
@@ -162,10 +157,11 @@ uint32_t vcSplineObject_Copy(uint32_t handle, uint32_t source)
 uint32_t vcSplineObjectQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 {
 	uint32_t zero = 0;
-	uint32_t arg0 = 0, box = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, list_index = 0, new_planes = 0, planes = 0, position = 0, rotation = 0;
+	uint32_t arg0 = 0, box = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, list_index = 0, new_planes = 0, planes = 0, position = 0, rotation = 0;
 	uint32_t saved_view = 0;
 
 	g_esp = g_esp - 0x60u;
+	frame = g_esp;
 	saved_view = view;
 	edi = handle;
 	ebx = 0u;
@@ -189,10 +185,10 @@ uint32_t vcSplineObjectQueueDraw(uint32_t handle, uint32_t view, uint32_t visibl
 		position = esi + 0x24u;
 		rotation = esi;
 		view += 0x90u;
-		new_planes = g_esp;
+		new_planes = frame;
 		PlaneSetTransformInverse(new_planes, view, rotation, position);
 		box = esi + 0x60u;
-		planes = g_esp;
+		planes = frame;
 		BoxClassifyAgainstPlanes(planes, box, &eax, &ignored);
 		if (eax == ebx)
 		{
@@ -340,31 +336,27 @@ uint32_t SplineObjectGetSpline(uint32_t handle)
    the spline's points (stride 0x2C, count-1 at +4, closed flag at +8, points array at +0x28), using the
    cubic branch when the point's 0x24 flag is 1, and transforms the result by the object's 0x24 transform
    via vcTransformPoint when requested; crt_floor is called for the parameter rounding. */
-void SplineObjectEvaluatePoint(uint32_t handle, uint32_t position, uint32_t parameter, uint32_t to_world, uint32_t *p_ebx, uint32_t *p_esi, uint32_t *p_edi)
+void SplineObjectEvaluatePoint(uint32_t handle, uint32_t position, uint32_t parameter, uint32_t to_world, uint32_t *p_ebx, uint32_t *p_esi)
 {
 	uint32_t ebx = *p_ebx;
 	uint32_t esi = *p_esi;
-	uint32_t edi = *p_edi;
-	uint32_t eax = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0;
-	uint32_t t1 = 0, t2 = 0, t12 = 0;
-	double f0 = 0, f0_2 = 0, f1 = 0, f2 = 0, f3 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0;
+	uint32_t arg1 = 0, arg2 = 0, eax = 0, ebx_2 = 0, ecx = 0, edi = 0, edx = 0, esi_2 = 0, frame = 0, ignored = 0, out = 0, point = 0, position_2 = 0, rotation = 0, x = 0;
+	uint32_t stack_1FFFF8 = 0, saved_position = 0;
+	float stack = 0;
+	uint32_t t1 = 0, t11 = 0;
+	double f0 = 0, f0_2 = 0, f1 = 0, f2 = 0, f3 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
 
-	g_esp = g_esp - 0x14u;
-	MEM32(g_esp + 4u) = handle;
-	MEM32(g_esp + 8u) = position;
-	MEM32(g_esp + 0xCu) = parameter;
-	MEM32(g_esp + 0x10u) = to_world;
-	eax = MEM32(g_esp + 4u);
+	g_esp = g_esp - 0x28u;
+	frame = g_esp;
+	saved_position = position;
+	eax = handle;
 	edx = vcObjectCacheHandle;
-	g_esp = g_esp - 0x14u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
 	if (eax != edx)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 		{
 			eax = vcObjectCacheData;
-			edi_2 = 0u;
+			edi = 0u;
 		}
 		else
 		{
@@ -373,19 +365,17 @@ void SplineObjectEvaluatePoint(uint32_t handle, uint32_t position, uint32_t para
 			vcObjectCacheHandle = edx;
 			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
 			vcObjectCacheData = eax;
-			edi_2 = eax;
+			edi = eax;
 		}
 	}
 	else
 	{
 		eax = vcObjectCacheData;
-		edi_2 = eax;
+		edi = eax;
 	}
-	ecx = MEM32(edi_2 + 0xBCu);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebx;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
+	ecx = MEM32(edi + 0xBCu);
+	MEM32(frame + 0xCu) = ebx;
+	MEM32(frame + 8u) = esi;
 	if (ecx != edx)
 	{
 		if (ecx == 0u || (ecx & ~0xFFFFFFu) != 0u)
@@ -401,28 +391,34 @@ void SplineObjectEvaluatePoint(uint32_t handle, uint32_t position, uint32_t para
 	}
 	else
 		esi_2 = eax;
-	g_esp = g_esp - 8u;
-	f0 = x87_round((double)(int32_t)MEM32(esi_2 + 4u) * FLOAT_AT(g_esp + 0x34u));
-	MEMF(g_esp + 0x34u) = (float)f0;
-	MEMD(g_esp) = f0;
+	f0 = x87_round((double)(int32_t)MEM32(esi_2 + 4u) * x87_float(parameter));
+	stack_1FFFF8 = float_to_bits((float)f0);
+	MEMD(frame) = f0;
+	x = MEM32(frame);
+	arg1 = MEM32(frame + 4u);
+	arg2 = MEM32(frame + 8u);
 	g_ecx = ecx;
 	g_edx = edx;
-	x86_call(crt_floor, 0x0012EE37u, 0);
+	x86_call(crt_floor, 0x0012EE37u, 3, x, arg1, arg2);
 	ecx = g_ecx;
 	edx = g_edx;
 	f0_2 = x87_pop();
-	MEMF(g_esp + 0x2Cu) = (float)x87_round(FLOAT_AT(g_esp + 0x34u) - f0_2);
-	MEMD(g_esp) = FLOAT_AT(g_esp + 0x34u);
+	stack = (float)x87_round(x87_float(stack_1FFFF8) - f0_2);
+	MEMD(frame) = x87_float(stack_1FFFF8);
+	x = MEM32(frame);
+	arg1 = MEM32(frame + 4u);
+	arg2 = MEM32(frame + 8u);
 	g_ecx = ecx;
 	g_edx = edx;
-	x86_call(crt_floor, 0x0012EE4Bu, 0);
+	x86_call(crt_floor, 0x0012EE4Bu, 3, x, arg1, arg2);
+	ecx = g_ecx;
+	edx = g_edx;
 	f0_2 = x87_pop();
-	g_esp = g_esp + 8u;
 	eax = x87_ftol(f0_2);
 	edx = MEM32(esi_2 + 0x28u);
 	ebx_2 = MEM32(esi_2 + 8u);
 	ecx = eax * 0x2Cu + edx;
-	MEM32(g_esp + 0x10u) = ecx;
+	MEM32(frame + 0x18u) = ecx;
 	if (ebx_2 == 0u)
 		eax = ecx + 0x2Cu;
 	else
@@ -432,79 +428,67 @@ void SplineObjectEvaluatePoint(uint32_t handle, uint32_t position, uint32_t para
 		if (t1 != MEM32(esi_2 + 4u) - 1u)
 			eax = ecx + 0x2Cu;
 	}
-	t2 = MEM32(ecx + 0x24u);
-	MEM32(g_esp + 0x2Cu) = eax;
-	if (t2 != 1u)
+	stack_1FFFF8 = eax;
+	if (MEM32(ecx + 0x24u) != 1u)
 	{
-		MEM32(g_esp + 0xCu) = g_esp + 0x14u;
-		ebx_2 = MEM32(g_esp + 0x10u);
-		ecx = MEM32(g_esp + 0x2Cu);
-		eax = MEM32(g_esp + 0xCu);
-		t3 = x87_round(FLOAT_AT(ecx + 8u) - FLOAT_AT(ebx_2 + 8u));
-		t4 = x87_round(x87_round(FLOAT_AT(ecx) - FLOAT_AT(ebx_2)) * FLOAT_AT(g_esp + 0x24u));
-		t5 = x87_round(x87_round(FLOAT_AT(ecx + 4u) - FLOAT_AT(ebx_2 + 4u)) * FLOAT_AT(g_esp + 0x24u));
-		t6 = x87_round(t3 * FLOAT_AT(g_esp + 0x24u));
-		t7 = x87_round(t4 + FLOAT_AT(ebx_2));
-		t8 = x87_round(t5 + FLOAT_AT(ebx_2 + 4u));
-		t9 = x87_round(t6 + FLOAT_AT(ebx_2 + 8u));
-		MEMF(eax) = (float)t7;
-		MEMF(eax + 4u) = (float)t8;
-		MEMF(eax + 8u) = (float)t9;
+		MEM32(frame + 0x14u) = frame + 0x1Cu;
+		ebx_2 = MEM32(frame + 0x18u);
+		ecx = stack_1FFFF8;
+		eax = MEM32(frame + 0x14u);
+		t2 = x87_round(FLOAT_AT(ecx + 8u) - FLOAT_AT(ebx_2 + 8u));
+		t3 = x87_round(x87_round(FLOAT_AT(ecx) - FLOAT_AT(ebx_2)) * stack);
+		t4 = x87_round(x87_round(FLOAT_AT(ecx + 4u) - FLOAT_AT(ebx_2 + 4u)) * stack);
+		t5 = x87_round(t2 * stack);
+		t6 = x87_round(t3 + FLOAT_AT(ebx_2));
+		t7 = x87_round(t4 + FLOAT_AT(ebx_2 + 4u));
+		t8 = x87_round(t5 + FLOAT_AT(ebx_2 + 8u));
+		MEMF(eax) = (float)t6;
+		MEMF(eax + 4u) = (float)t7;
+		MEMF(eax + 8u) = (float)t8;
 	}
 	else
 	{
-		f0 = x87_round(1.0 - FLOAT_AT(g_esp + 0x24u));
+		f0 = x87_round(1.0 - stack);
 		f1 = x87_round(x87_round(f0 * f0) * f0);
-		f2 = x87_round(x87_round(x87_round(FLOAT_AT(g_esp + 0x24u) * 3.0) * f0) * f0);
-		f3 = x87_round(FLOAT_AT(g_esp + 0x24u) * FLOAT_AT(g_esp + 0x24u));
-		MEMF(g_esp + 0x2Cu) = (float)x87_round(x87_round(3.0 * f3) * f0);
-		f3 = x87_round(f3 * FLOAT_AT(g_esp + 0x24u));
-		MEMF(g_esp + 0x14u) = (float)x87_round(x87_round(x87_round(x87_round(FLOAT_AT(g_esp + 0x2Cu) * FLOAT_AT(eax + 0xCu)) + x87_round(f2 * FLOAT_AT(ecx + 0x18u))) + x87_round(f3 * FLOAT_AT(eax))) + x87_round(f1 * FLOAT_AT(ecx)));
-		MEMF(g_esp + 0x18u) = (float)x87_round(x87_round(x87_round(x87_round(f3 * FLOAT_AT(eax + 4u)) + x87_round(FLOAT_AT(g_esp + 0x2Cu) * FLOAT_AT(eax + 0x10u))) + x87_round(f2 * FLOAT_AT(ecx + 0x1Cu))) + x87_round(f1 * FLOAT_AT(ecx + 4u)));
-		t10 = x87_round(x87_round(f3 * FLOAT_AT(eax + 8u)) + x87_round(FLOAT_AT(g_esp + 0x2Cu) * FLOAT_AT(eax + 0x14u)));
-		t11 = x87_round(t10 + x87_round(f2 * FLOAT_AT(ecx + 0x20u)));
-		MEMF(g_esp + 0x1Cu) = (float)x87_round(t11 + x87_round(f1 * FLOAT_AT(ecx + 8u)));
+		f2 = x87_round(x87_round(x87_round(stack * 3.0) * f0) * f0);
+		f3 = x87_round((double)stack * stack);
+		stack_1FFFF8 = float_to_bits((float)x87_round(x87_round(3.0 * f3) * f0));
+		f3 = x87_round(f3 * stack);
+		MEMF(frame + 0x1Cu) = (float)x87_round(x87_round(x87_round(x87_round(x87_float(stack_1FFFF8) * FLOAT_AT(eax + 0xCu)) + x87_round(f2 * FLOAT_AT(ecx + 0x18u))) + x87_round(f3 * FLOAT_AT(eax))) + x87_round(f1 * FLOAT_AT(ecx)));
+		MEMF(frame + 0x20u) = (float)x87_round(x87_round(x87_round(x87_round(f3 * FLOAT_AT(eax + 4u)) + x87_round(x87_float(stack_1FFFF8) * FLOAT_AT(eax + 0x10u))) + x87_round(f2 * FLOAT_AT(ecx + 0x1Cu))) + x87_round(f1 * FLOAT_AT(ecx + 4u)));
+		t9 = x87_round(x87_round(f3 * FLOAT_AT(eax + 8u)) + x87_round(x87_float(stack_1FFFF8) * FLOAT_AT(eax + 0x14u)));
+		t10 = x87_round(t9 + x87_round(f2 * FLOAT_AT(ecx + 0x20u)));
+		MEMF(frame + 0x24u) = (float)x87_round(t10 + x87_round(f1 * FLOAT_AT(ecx + 8u)));
 	}
-	esi_2 = MEM32(g_esp);
-	t12 = MEM32(g_esp + 0x30u);
-	g_esp = g_esp + 4u;
-	eax = MEM32(g_esp + 0x24u);
-	ebx_2 = MEM32(g_esp);
-	g_esp = g_esp + 4u;
-	if (t12 == 0u)
+	esi_2 = MEM32(frame + 8u);
+	t11 = to_world;
+	eax = saved_position;
+	ebx_2 = MEM32(frame + 0xCu);
+	if (t11 == 0u)
 	{
-		ecx = MEM32(g_esp + 0x10u);
-		edx = MEM32(g_esp + 0x14u);
-		MEMF(eax) = (float)FLOAT_AT(g_esp + 0xCu);
+		ecx = MEM32(frame + 0x20u);
+		edx = MEM32(frame + 0x24u);
+		MEMF(eax) = (float)FLOAT_AT(frame + 0x1Cu);
 		MEM32(eax + 4u) = ecx;
 		MEM32(eax + 8u) = edx;
-		edi_2 = MEM32(g_esp);
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 0x14u;
-		g_esp = g_esp + 0x14u;
+		g_esp = g_esp + 0x28u;
 		*p_ebx = ebx_2;
 		*p_esi = esi_2;
-		*p_edi = edi_2;
 		return;
 	}
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi_2 + 0x24u;
-	edx = g_esp + 0x10u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edx;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi_2;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
-	x86_call(vcTransformPoint_entry, 0x0012EF87u, 0);
-	g_esp = g_esp + 0x10u;
-	edi_2 = MEM32(g_esp);
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 0x14u;
-	g_esp = g_esp + 0x14u;
+	MEM32(frame + 0xCu) = edi + 0x24u;
+	MEM32(frame + 8u) = frame + 0x1Cu;
+	MEM32(frame + 4u) = edi;
+	MEM32(frame) = eax;
+	out = MEM32(frame);
+	rotation = MEM32(frame + 4u);
+	point = MEM32(frame + 8u);
+	position_2 = MEM32(frame + 0xCu);
+	x86_call(vcTransformPoint_entry, 0x0012EF87u, 4, out, rotation, point, position_2);
+	ignored = g_edx;
+	g_esp = g_esp + 0x28u;
 	*p_ebx = ebx_2;
 	*p_esi = esi_2;
-	*p_edi = edi_2;
 }
 
 /* The vcSplineObject class load: reads its position, its rotation matrix, one quad of numbers (+0xC0)
@@ -567,41 +551,42 @@ uint32_t vcSplineObject_Register(void)
 {
 	uint8_t ecx_2 = 0;
 	uint16_t eax_2 = 0;
-	uint32_t capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0, functions = 0, type = 0;
+	uint32_t capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0, frame = 0, functions = 0, type = 0;
 
-	edx = MEM32(VcSplineObjectText_VA + 0x8u);
 	g_esp = g_esp - 0x84u;
-	x86_rep_stos32(g_esp, 0u, 0x17u);
+	frame = g_esp;
+	edx = MEM32(VcSplineObjectText_VA + 0x8u);
+	x86_rep_stos32(frame, 0u, 0x17u);
 	eax = MEM32(VcSplineObjectText_VA);
 	ecx = MEM32(VcSplineObjectText_VA + 0x4u);
-	MEM32(g_esp + 0xCu) = edx;
-	MEM32(g_esp + 4u) = eax;
+	MEM32(frame + 0xCu) = edx;
+	MEM32(frame + 4u) = eax;
 	eax_2 = MEM16(VcSplineObjectText_VA + 0xCu);
-	MEM32(g_esp + 8u) = ecx;
+	MEM32(frame + 8u) = ecx;
 	ecx_2 = MEM8(VcSplineObjectText_VA + 0xEu);
-	edx = g_esp;
+	edx = frame;
 	capacity = 0x20u;
 	desc = edx;
-	MEM32(g_esp + 0x30u) = 4u;
-	MEM32(g_esp + 0x3Cu) = 0x121FC0u;
-	MEM32(g_esp + 0x54u) = 0x12E9D0u;
-	MEM32(g_esp + 0x34u) = 0x12E950u;
-	MEM32(g_esp + 0x4Cu) = 0x12EA40u;
-	MEM32(g_esp + 0x38u) = 0x12E9A0u;
-	MEM32(g_esp + 0x40u) = 0x12F210u;
-	MEM32(g_esp + 0x44u) = 0x12EA00u;
-	MEM32(g_esp) = 5u;
-	MEM16(g_esp + 0x10u) = eax_2;
-	MEM8(g_esp + 0x12u) = ecx_2;
-	MEM32(g_esp + 0x28u) = 2u;
+	MEM32(frame + 0x30u) = 4u;
+	MEM32(frame + 0x3Cu) = 0x121FC0u;
+	MEM32(frame + 0x54u) = 0x12E9D0u;
+	MEM32(frame + 0x34u) = 0x12E950u;
+	MEM32(frame + 0x4Cu) = 0x12EA40u;
+	MEM32(frame + 0x38u) = 0x12E9A0u;
+	MEM32(frame + 0x40u) = 0x12F210u;
+	MEM32(frame + 0x44u) = 0x12EA00u;
+	MEM32(frame) = 5u;
+	MEM16(frame + 0x10u) = eax_2;
+	MEM8(frame + 0x12u) = ecx_2;
+	MEM32(frame + 0x28u) = 2u;
 	g_edx = edx;
 	x86_call(vcRegisterClass_entry, 0x0012F342u, 2, desc, capacity);
 	edx = g_edx;
-	x86_rep_stos32(g_esp + 0x5Cu, 0u, 0xAu);
-	functions = g_esp + 0x5Cu;
+	x86_rep_stos32(frame + 0x5Cu, 0u, 0xAu);
+	functions = frame + 0x5Cu;
 	type = 5u;
-	MEM32(g_esp + 0x7Cu) = 0x127D80u;
-	MEM32(g_esp + 0x64u) = 0x12EAC0u;
+	MEM32(frame + 0x7Cu) = 0x127D80u;
+	MEM32(frame + 0x64u) = 0x12EAC0u;
 	x86_call(vcSceneObjectRegisterType_entry, 0x0012F36Eu, 2, type, functions);
 	g_esp = g_esp + 0x84u;
 	return edx;
@@ -698,15 +683,14 @@ void SplineObjectGetSpline_entry(void)
 
 void SplineObjectEvaluatePoint_entry(void)
 {
-	uint32_t ebp_kept = g_ebp;
+	uint32_t ebp_kept = g_ebp, edi_kept = g_edi;
 	uint32_t ebx_out = g_ebx;
 	uint32_t esi_out = g_esi;
-	uint32_t edi_out = g_edi;
-	SplineObjectEvaluatePoint(ARG32(0), ARG32(1), ARG32(2), ARG32(3), &ebx_out, &esi_out, &edi_out);
+	SplineObjectEvaluatePoint(ARG32(0), ARG32(1), ARG32(2), ARG32(3), &ebx_out, &esi_out);
 	g_ebp = ebp_kept;
+	g_edi = edi_kept;
 	g_ebx = ebx_out;
 	g_esi = esi_out;
-	g_edi = edi_out;
 	g_esp += 4u;
 }
 

@@ -67,9 +67,7 @@ uint32_t vcSceneExport_Destroy(uint32_t object)
 uint32_t vcSceneExport_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, list_2 = 0;
-	uint32_t saved_list = 0;
 
-	saved_list = list;
 	ebx = object;
 	esi = 0u;
 	edi = vcSceneExport_objects(ebx);
@@ -81,7 +79,7 @@ uint32_t vcSceneExport_Collect(uint32_t object, uint32_t changed, uint32_t list)
 	ebp = changed;
 	do
 	{
-		list_2 = saved_list;
+		list_2 = list;
 		handle = MEM32(edi);
 		eax = x86_call(vcObjectCollectChanged_entry, 0x00133B7Du, 2, handle, list_2);
 		ebp |= eax;
@@ -126,14 +124,12 @@ uint32_t vcSceneExport_GetSize(uint32_t object, uint32_t what)
 uint32_t vcSceneExport_Reload(uint32_t file, uint32_t object)
 {
 	uint32_t bytes = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, file_2 = 0, handle = 0;
-	uint32_t saved_object = 0;
 
-	saved_object = object;
 	ebx = file;
 	bytes = 0x108u;
 	file_2 = ebx;
 	x86_call(vcFileSkip_entry, 0x00133C03u, 2, file_2, bytes);
-	ebp = saved_object;
+	ebp = object;
 	edi = vcSceneExport_objects(ebp);
 	esi = 0u;
 	if (vcSceneExport_object_count(ebp) > 0)
@@ -162,8 +158,7 @@ uint32_t vcSceneExport_Copy(uint32_t handle, uint32_t source)
 	uint32_t count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, name = 0, source_2 = 0;
 	uint32_t stack = 0;
 
-	stack = handle;
-	eax = stack;
+	eax = handle;
 	if (eax != vcObjectCacheHandle)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)

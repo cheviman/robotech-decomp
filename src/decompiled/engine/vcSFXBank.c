@@ -42,12 +42,10 @@ uint32_t vcSFXBank_Destroy(uint32_t edx, uint32_t object)
 uint32_t vcSFXBank_Load(uint32_t edx, uint32_t handle, uint32_t file, uint32_t object)
 {
 	uint32_t bytes = 0, count = 0, count_2 = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, edx_2 = 0, esi = 0, file_2 = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ptr = 0, size = 0, to = 0;
-	uint32_t stack_1FFFF4 = 0, saved_file = 0, saved_handle = 0;
+	uint32_t saved_eax = 0, saved_handle = 0;
 
 	saved_handle = handle;
-	saved_file = file;
-	stack_1FFFF4 = object;
-	edi = stack_1FFFF4;
+	edi = object;
 	eax = vcSFXBank_sound_data(edi);
 	if (eax != 0u)
 	{
@@ -58,7 +56,7 @@ uint32_t vcSFXBank_Load(uint32_t edx, uint32_t handle, uint32_t file, uint32_t o
 		ignored_2 = g_ecx;
 		edx = g_edx;
 	}
-	esi = saved_file;
+	esi = file;
 	ebx = edi + 0x100u;
 	to = ebx;
 	file_2 = esi;
@@ -72,7 +70,7 @@ uint32_t vcSFXBank_Load(uint32_t edx, uint32_t handle, uint32_t file, uint32_t o
 	eax = edi + 0x10Cu;
 	to = eax;
 	file_2 = esi;
-	stack_1FFFF4 = eax;
+	saved_eax = eax;
 	x86_call(vcFileReadU32_entry, 0x0013CDDAu, 2, file_2, to);
 	ignored_3 = g_edx;
 	count_2 = MEM32(ebx);
@@ -88,7 +86,7 @@ uint32_t vcSFXBank_Load(uint32_t edx, uint32_t handle, uint32_t file, uint32_t o
 	eax = g_eax;
 	ignored_2 = g_ecx;
 	edx_2 = g_edx;
-	bytes = MEM32(stack_1FFFF4);
+	bytes = MEM32(saved_eax);
 	to = eax;
 	file_2 = esi;
 	vcSFXBank_sound_data(edi) = eax;
@@ -146,7 +144,7 @@ uint32_t StringTableAddString(uint32_t ebx, uint32_t name, uint32_t bank_handle)
 {
 	uint8_t ecx = 0, edx_2 = 0;
 	uint32_t count = 0, eax = 0, ebp = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ptr = 0, size = 0;
-	uint32_t saved_eax = 0, saved_esi = 0, saved_edi = 0, stack_1C = 0, saved_bank_handle = 0, saved_name = 0;
+	uint32_t saved_eax = 0, saved_edi = 0, saved_bank_handle = 0, saved_name = 0;
 
 	saved_name = name;
 	saved_bank_handle = bank_handle;
@@ -192,7 +190,6 @@ uint32_t StringTableAddString(uint32_t ebx, uint32_t name, uint32_t bank_handle)
 	ebp = (uint32_t)((int32_t)(edi + 0x7Fu) >> 7) << 7;
 	size = 1u;
 	count = eax + ebp;
-	saved_esi = esi;
 	g_edx = edx;
 	x86_call(crt_calloc, 0x0013CF1Du, 2, count, size);
 	eax = g_eax;
@@ -206,9 +203,8 @@ uint32_t StringTableAddString(uint32_t ebx, uint32_t name, uint32_t bank_handle)
 		ecx_2 = ecx_2 >> 2;
 		edi = eax;
 		x86_rep_movs32(edi, esi, ecx_2);
-		stack_1C = saved_esi;
 		x86_rep_movs8(edi + ecx_2 * 4u, esi + ecx_2 * 4u, edx & 3u);
-		ptr = stack_1C;
+		ptr = esi;
 		g_edx = edx;
 		x86_call(crt_free, 0x0013CF4Au, 1, ptr);
 		ignored_2 = g_eax;

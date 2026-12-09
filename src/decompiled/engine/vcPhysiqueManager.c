@@ -104,17 +104,15 @@ uint32_t vcPhysiqueManager_Destroy(uint32_t object)
 uint32_t vcPhysiqueManager_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, list_2 = 0;
-	uint32_t saved_changed = 0, stack_1FFFFC = 0;
+	uint32_t stack_1FFFFC = 0;
 	uint32_t t1 = 0;
 
-	stack_1FFFFC = object;
-	saved_changed = changed;
-	ebp = stack_1FFFFC;
+	ebp = object;
 	edi = list;
 	list_2 = edi;
 	handle = MEM32(ebp + 0xBCu);
 	eax = x86_call(vcObjectCollectChanged_entry, 0x00139F19u, 2, handle, list_2);
-	esi = saved_changed | eax;
+	esi = changed | eax;
 	ebx = ebp + 0xF4u;
 	ebp += 0x310u;
 	stack_1FFFFC = 4u;
@@ -222,40 +220,41 @@ uint32_t vcPhysiqueManagerQueueDraw(uint32_t edx, uint32_t handle, uint32_t came
 uint32_t vcPhysiqueManager_Register(void)
 {
 	uint16_t ecx_2 = 0;
-	uint32_t capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0, functions = 0, type = 0;
+	uint32_t capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0, frame = 0, functions = 0, type = 0;
 
-	edx = MEM32(VcPhysiqueManagerText_VA + 0x8u);
 	g_esp = g_esp - 0x84u;
-	x86_rep_stos32(g_esp, 0u, 0x17u);
+	frame = g_esp;
+	edx = MEM32(VcPhysiqueManagerText_VA + 0x8u);
+	x86_rep_stos32(frame, 0u, 0x17u);
 	eax = MEM32(VcPhysiqueManagerText_VA);
 	ecx = MEM32(VcPhysiqueManagerText_VA + 0x4u);
-	MEM32(g_esp + 0xCu) = edx;
-	MEM32(g_esp + 4u) = eax;
+	MEM32(frame + 0xCu) = edx;
+	MEM32(frame + 4u) = eax;
 	eax = MEM32(VcPhysiqueManagerText_VA + 0xCu);
-	MEM32(g_esp + 8u) = ecx;
+	MEM32(frame + 8u) = ecx;
 	ecx_2 = MEM16(VcPhysiqueManagerText_VA + 0x10u);
-	edx = g_esp;
+	edx = frame;
 	capacity = 8u;
 	desc = edx;
-	MEM32(g_esp + 0x30u) = 4u;
-	MEM32(g_esp + 0x3Cu) = 0x139F00u;
-	MEM32(g_esp + 0x54u) = 0x139FA0u;
-	MEM32(g_esp + 0x34u) = 0x139E40u;
-	MEM32(g_esp + 0x4Cu) = 0x147480u;
-	MEM32(g_esp + 0x38u) = 0x139E70u;
-	MEM32(g_esp + 0x40u) = 0x147490u;
-	MEM32(g_esp) = 0x30u;
-	MEM32(g_esp + 0x10u) = eax;
-	MEM16(g_esp + 0x14u) = ecx_2;
-	MEM32(g_esp + 0x28u) = 1u;
+	MEM32(frame + 0x30u) = 4u;
+	MEM32(frame + 0x3Cu) = 0x139F00u;
+	MEM32(frame + 0x54u) = 0x139FA0u;
+	MEM32(frame + 0x34u) = 0x139E40u;
+	MEM32(frame + 0x4Cu) = 0x147480u;
+	MEM32(frame + 0x38u) = 0x139E70u;
+	MEM32(frame + 0x40u) = 0x147490u;
+	MEM32(frame) = 0x30u;
+	MEM32(frame + 0x10u) = eax;
+	MEM16(frame + 0x14u) = ecx_2;
+	MEM32(frame + 0x28u) = 1u;
 	g_edx = edx;
 	x86_call(vcRegisterClass_entry, 0x0013A0FAu, 2, desc, capacity);
 	edx = g_edx;
-	x86_rep_stos32(g_esp + 0x5Cu, 0u, 0xAu);
-	functions = g_esp + 0x5Cu;
+	x86_rep_stos32(frame + 0x5Cu, 0u, 0xAu);
+	functions = frame + 0x5Cu;
 	type = 0x30u;
-	MEM32(g_esp + 0x7Cu) = 0x127D80u;
-	MEM32(g_esp + 0x64u) = 0x139FB0u;
+	MEM32(frame + 0x7Cu) = 0x127D80u;
+	MEM32(frame + 0x64u) = 0x139FB0u;
 	x86_call(vcSceneObjectRegisterType_entry, 0x0013A126u, 2, type, functions);
 	g_esp = g_esp + 0x84u;
 	return edx;
@@ -266,9 +265,7 @@ uint32_t vcPhysiqueManager_Register(void)
 void ObjectSetIndexedRef(uint32_t handle, uint32_t object_handle, uint32_t index)
 {
 	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
-	uint32_t saved_index = 0;
 
-	saved_index = index;
 	eax = handle;
 	if (eax != vcObjectCacheHandle)
 	{
@@ -290,7 +287,7 @@ void ObjectSetIndexedRef(uint32_t handle, uint32_t object_handle, uint32_t index
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	ignored_3 = g_edx;
-	ebx = saved_index;
+	ebx = index;
 	handle = MEM32(esi + ebx * 4u + 0xC0u);
 	x86_call(vcObjectRelease_entry, 0x0013A1A7u, 1, handle);
 	ignored = g_eax;
@@ -305,10 +302,7 @@ void ObjectSetIndexedRef(uint32_t handle, uint32_t object_handle, uint32_t index
 void ObjectRefArraySetElement(uint32_t handle, uint32_t object_handle, uint32_t model_index, uint32_t swatch_index)
 {
 	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
-	uint32_t saved_swatch_index = 0, saved_model_index = 0;
 
-	saved_model_index = model_index;
-	saved_swatch_index = swatch_index;
 	eax = handle;
 	if (eax != vcObjectCacheHandle)
 	{
@@ -330,7 +324,7 @@ void ObjectRefArraySetElement(uint32_t handle, uint32_t object_handle, uint32_t 
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	ignored_3 = g_edx;
-	ecx = (saved_swatch_index + saved_model_index * 4u) * 9u;
+	ecx = (swatch_index + model_index * 4u) * 9u;
 	edx = MEM32(esi + ecx * 4u + 0xD0u);
 	esi = esi + ecx * 4u + 0xD0u;
 	handle = edx;
@@ -346,9 +340,7 @@ void ObjectRefArraySetElement(uint32_t handle, uint32_t object_handle, uint32_t 
 void CiviliansSetMotion(uint32_t handle, uint32_t motion_handle, uint32_t index)
 {
 	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
-	uint32_t saved_index = 0;
 
-	saved_index = index;
 	eax = handle;
 	if (eax != vcObjectCacheHandle)
 	{
@@ -370,7 +362,7 @@ void CiviliansSetMotion(uint32_t handle, uint32_t motion_handle, uint32_t index)
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	ignored_3 = g_edx;
-	ebx = saved_index;
+	ebx = index;
 	handle = MEM32(esi + ebx * 4u + 0x310u);
 	x86_call(vcObjectRelease_entry, 0x0013A2A7u, 1, handle);
 	ignored = g_eax;
@@ -459,13 +451,12 @@ void CiviliansInitUnitPool(uint32_t handle)
    calls SceneObjectInsertBoundsAndHitBounds with the object and bounds. */
 uint32_t CiviliansUpdateBoundingBox(uint32_t handle)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, ignored = 0, object = 0, position = 0, rotation = 0;
-	uint32_t stack = 0, stack_14 = 0, stack_200000 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, object = 0, position = 0, rotation = 0;
 	double f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0xCu;
-	stack_200000 = handle;
-	eax = stack_200000;
+	frame = g_esp;
+	eax = handle;
 	if (eax != vcObjectCacheHandle)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
@@ -480,9 +471,9 @@ uint32_t CiviliansUpdateBoundingBox(uint32_t handle)
 	}
 	else
 		esi = vcObjectCacheData;
-	MEM32(g_esp) = 0x40A00000u;
-	MEM32(g_esp + 4u) = 0x40A00000u;
-	MEM32(g_esp + 8u) = 0x40A00000u;
+	MEM32(frame) = 0x40A00000u;
+	MEM32(frame + 4u) = 0x40A00000u;
+	MEM32(frame + 8u) = 0x40A00000u;
 	edx = esi + 0x60u;
 	MEM32(edx) = 0x7F7FFFFFu;
 	MEM32(edx + 4u) = 0x7F7FFFFFu;
@@ -511,23 +502,16 @@ uint32_t CiviliansUpdateBoundingBox(uint32_t handle)
 		} while (ecx != 0u);
 	}
 	eax = esi + 0x6Cu;
-	stack_14 = g_esp;
-	stack = eax;
-	stack_200000 = eax;
-	ebx = stack;
-	ecx = stack_14;
-	eax = stack_200000;
+	ebx = eax;
+	ecx = frame;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
 	t1 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
-	stack = g_esp;
-	stack_14 = edx;
-	stack_200000 = edx;
-	ebx = stack_14;
-	ecx = stack;
-	eax = stack_200000;
+	ebx = edx;
+	ecx = frame;
+	eax = edx;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 	t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));

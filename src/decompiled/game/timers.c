@@ -40,17 +40,14 @@ uint32_t TimerGet(uint32_t timer_slot)
 /* Advances a timer slot by the vcGameTime elapsed since its last update times its rate, and when its
    display flag is set formats minutes:seconds with vcFormatAppend/vcFormatLast and draws it through
    PlayerTimerSetText. */
-void TimerUpdate(uint32_t timer_slot, uint32_t *p_eax, uint32_t *p_ebx)
+uint32_t TimerUpdate(uint32_t timer_slot)
 {
 	uint32_t arg1 = 0, arg2 = 0, colour = 0, eax = 0, ecx = 0, edx = 0, format = 0, ignored = 0, player_index = 0, size = 0, text = 0, visible = 0;
 	uint32_t t1 = 0, t2 = 0;
 
 	eax = timer_slot * 3u * 8u + MissionTimers_VA;
 	if (eax == 0u || MEM32(eax + 4u) == 0u)
-	{
-		*p_eax = eax;
-		return;
-	}
+		return eax;
 	ecx = vcGameTime;
 	t1 = MEM32(eax + 0xCu) + (ecx - MEM32(eax + 8u)) * MEM32(eax + 0x10u);
 	MEM32(eax + 0xCu) = t1;
@@ -74,15 +71,15 @@ void TimerUpdate(uint32_t timer_slot, uint32_t *p_eax, uint32_t *p_ebx)
 		colour = 0xFFFFFFFFu;
 		size = 0x41A00000u;
 		visible = 1u;
-		PlayerTimerSetText(player_index, text, colour, size, visible, &eax, p_ebx);
+		eax = PlayerTimerSetText(player_index, text, colour, size, visible);
 	}
-	*p_eax = eax;
+	return eax;
 }
 
 /* Calls PlayerTimerSetVisible and then TimerUpdate for each of the 0x50 timer slots. */
-void TimerUpdateAll(uint32_t *p_eax, uint32_t *p_ebx)
+uint32_t TimerUpdateAll(void)
 {
-	uint32_t esi = 0, player = 0, timer_slot = 0, visible = 0;
+	uint32_t eax = 0, esi = 0, player = 0, timer_slot = 0, visible = 0;
 
 	visible = 0u;
 	player = 0u;
@@ -91,14 +88,15 @@ void TimerUpdateAll(uint32_t *p_eax, uint32_t *p_ebx)
 	do
 	{
 		timer_slot = esi;
-		TimerUpdate(timer_slot, p_eax, p_ebx);
+		eax = TimerUpdate(timer_slot);
 		esi++;
 	} while ((int32_t)esi < 0x50);
+	return eax;
 }
 
 /* Finds a free timer slot from index 0x10 on and stores arg0 in it, returning the slot index or
    0xFFFFFFFF when none is free. */
-void TimerSlotAllocate(uint32_t allocated, uint32_t *p_eax, uint32_t *p_ebx)
+uint32_t TimerSlotAllocate(uint32_t allocated)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0;
 
@@ -122,7 +120,7 @@ void TimerSlotAllocate(uint32_t allocated, uint32_t *p_eax, uint32_t *p_ebx)
 	}
 	if (eax == 0x50u)
 		eax = 0xFFFFFFFFu;
-	*p_eax = eax;
+	return eax;
 }
 
 /* Activates the timer slot, storing vcGameTime, the remaining time, the rate and the display flag. */
@@ -165,39 +163,29 @@ void TimerGet_entry(void)
 
 void TimerUpdate_entry(void)
 {
-	uint32_t ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	uint32_t eax_out = g_eax;
-	uint32_t ebx_out = g_ebx;
-	TimerUpdate(ARG32(0), &eax_out, &ebx_out);
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	g_eax = TimerUpdate(ARG32(0));
+	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
-	g_eax = eax_out;
-	g_ebx = ebx_out;
 	g_esp += 4u;
 }
 
 void TimerUpdateAll_entry(void)
 {
-	uint32_t ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	uint32_t eax_out = g_eax;
-	uint32_t ebx_out = g_ebx;
-	TimerUpdateAll(&eax_out, &ebx_out);
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	g_eax = TimerUpdateAll();
+	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
-	g_eax = eax_out;
-	g_ebx = ebx_out;
 	g_esp += 4u;
 }
 
 void TimerSlotAllocate_entry(void)
 {
-	uint32_t eax_out = g_eax;
-	uint32_t ebx_out = g_ebx;
-	TimerSlotAllocate(ARG32(0), &eax_out, &ebx_out);
-	g_eax = eax_out;
-	g_ebx = ebx_out;
+	g_eax = TimerSlotAllocate(ARG32(0));
 	g_esp += 4u;
 }
 

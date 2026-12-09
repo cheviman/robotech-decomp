@@ -372,18 +372,20 @@ void VersusSurprisePlayerSet(uint32_t player)
    (probably the player's score text). */
 void VersusKillsDraw(uint32_t element_object)
 {
-	uint32_t across = 0, buffer = 0, color = 0, down = 0, eax = 0, ecx = 0, esi = 0, flags = 0, from = 0, ignored = 0, ignored_2 = 0, indent_bits = 0, radix = 0, rect = 0, size = 0, stat_index = 0, text = 0, to = 0, value = 0;
-	uint32_t stack = 0, stack_28 = 0;
+	uint32_t across = 0, buffer = 0, color = 0, down = 0, eax = 0, ecx = 0, esi = 0, flags = 0, frame = 0, from = 0, ignored = 0, ignored_2 = 0, indent_bits = 0, radix = 0, rect = 0, size = 0, stat_index = 0, text = 0, to = 0, value = 0;
+	uint32_t stack_28 = 0;
+	float stack = 0;
 	uint32_t t1 = 0;
-	double f0 = 0;
+	double f0 = 0, ignored64 = 0;
 
+	g_esp = g_esp - 0x1Cu;
+	frame = g_esp;
 	esi = element_object;
 	ecx = VersusKillsElement_player(esi);
-	g_esp = g_esp - 0x1Cu;
-	MEM32(g_esp + 2u) = 0u;
-	MEM32(g_esp + 6u) = 0u;
+	MEM32(frame + 2u) = 0u;
+	MEM32(frame + 6u) = 0u;
 	t1 = Players(0);
-	MEM16(g_esp) = 0x30u;
+	MEM16(frame) = 0x30u;
 	if (ecx != t1)
 		stack_28 = 0x42u;
 	else
@@ -391,47 +393,49 @@ void VersusKillsDraw(uint32_t element_object)
 	stat_index = stack_28;
 	eax = StatsAllocSlot(stat_index);
 	radix = 0xAu;
-	buffer = g_esp;
+	buffer = frame;
 	value = StatEntry_count(eax);
 	x86_call(crt_itoa, 0x000E80B0u, 3, value, buffer, radix);
 	x86_call(vcTextGetSize_entry, 0x000E80B5u, 0);
 	f0 = x87_pop();
-	stack = float_to_bits((float)f0);
+	stack = (float)f0;
 	size = 0x41800000u;
-	eax = x86_call(vcTextSetSize_entry, 0x000E80C3u, 1, size);
-	x87_pop();
+	x86_call(vcTextSetSize_entry, 0x000E80C3u, 1, size);
+	ignored = g_eax;
+	ignored64 = x87_pop();
 	from = esi + 4u;
-	to = g_esp + 0xCu;
+	to = frame + 0xCu;
 	x86_call(vcRectCopy_entry, 0x000E80D3u, 2, to, from);
 	ignored = g_eax;
 	ignored_2 = g_edx;
 	down = 2u;
 	across = 0u;
-	rect = g_esp + 0xCu;
+	rect = frame + 0xCu;
 	ignored = x86_call(vcRectOffset_entry, 0x000E80E1u, 3, rect, across, down);
 	down = 2u;
 	across = 2u;
-	rect = g_esp + 0xCu;
+	rect = frame + 0xCu;
 	ignored = x86_call(vcRectOffset_entry, 0x000E80EFu, 3, rect, across, down);
 	indent_bits = 0u;
 	flags = 3u;
-	text = g_esp;
+	text = frame;
 	color = 0xFF000000u;
-	rect = g_esp + 0xCu;
+	rect = frame + 0xCu;
 	ignored = x86_call(vcTextDrawInRect_entry, 0x000E8107u, 5, rect, color, text, flags, indent_bits);
 	down = 0xFFFFFFFEu;
 	across = 0xFFFFFFFEu;
-	rect = g_esp + 0xCu;
+	rect = frame + 0xCu;
 	ignored = x86_call(vcRectOffset_entry, 0x000E8118u, 3, rect, across, down);
 	indent_bits = 0u;
 	flags = 3u;
-	text = g_esp;
+	text = frame;
 	color = 0xFFFF0000u;
-	rect = g_esp + 0xCu;
+	rect = frame + 0xCu;
 	ignored = x86_call(vcTextDrawInRect_entry, 0x000E8130u, 5, rect, color, text, flags, indent_bits);
-	size = stack;
-	ignored = x86_call(vcTextSetSize_entry, 0x000E813Au, 1, size);
-	x87_pop();
+	size = float_to_bits(stack);
+	x86_call(vcTextSetSize_entry, 0x000E813Au, 1, size);
+	ignored = g_eax;
+	ignored64 = x87_pop();
 	g_esp = g_esp + 0x1Cu;
 }
 

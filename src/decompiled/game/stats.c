@@ -13,9 +13,8 @@
 /* Walks the stat ids in the table at 0x1B09C8, restoring each saved value at 0x1EA46C with StatsSetValue
    when allocate is 0, or allocating a fresh slot with StatsAllocSlot and storing its value when allocate
    is not 0. */
-void StatsSlotValuesRestoreOrAllocate(uint32_t allocate, uint32_t *p_eax, uint32_t *p_ebx)
+uint32_t StatsSlotValuesRestoreOrAllocate(uint32_t allocate)
 {
-	uint32_t ebx = *p_ebx;
 	uint32_t count = 0, eax = 0, edi = 0, esi = 0, stat_index = 0, sum = 0;
 
 	edi = allocate;
@@ -39,7 +38,7 @@ void StatsSlotValuesRestoreOrAllocate(uint32_t allocate, uint32_t *p_eax, uint32
 		}
 		esi += 4u;
 	} while ((int32_t)esi < 0x74);
-	*p_eax = eax;
+	return eax;
 }
 
 /* returns its argument plus 0x60, converting an object handle into a Stats array index (the caller
@@ -283,11 +282,7 @@ uint32_t StatsSetValue(uint32_t stat_index, uint32_t sum, uint32_t count)
 
 void StatsSlotValuesRestoreOrAllocate_entry(void)
 {
-	uint32_t eax_out = g_eax;
-	uint32_t ebx_out = g_ebx;
-	StatsSlotValuesRestoreOrAllocate(ARG32(0), &eax_out, &ebx_out);
-	g_eax = eax_out;
-	g_ebx = ebx_out;
+	g_eax = StatsSlotValuesRestoreOrAllocate(ARG32(0));
 	g_esp += 4u;
 }
 

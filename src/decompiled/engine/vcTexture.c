@@ -259,9 +259,7 @@ uint32_t vcTexture_GetSize(uint32_t texture)
 uint32_t vcTexture_Reload(uint32_t file, uint32_t version, uint32_t texture)
 {
 	uint32_t bytes = 0, eax = 0, ebx = 0, edi = 0, esi = 0, file_2 = 0, handle = 0;
-	uint32_t saved_texture = 0;
 
-	saved_texture = texture;
 	ebx = file;
 	esi = version;
 	if (esi < 7u)
@@ -279,7 +277,7 @@ uint32_t vcTexture_Reload(uint32_t file, uint32_t version, uint32_t texture)
 		file_2 = ebx;
 		x86_call(vcFileSkip_entry, 0x00118043u, 2, file_2, bytes);
 	}
-	edi = saved_texture;
+	edi = texture;
 	esi = 0u;
 	if (vcTexture_object_count(edi) > 0)
 	{
@@ -391,9 +389,7 @@ void vcTextureGetRect(uint32_t handle, uint32_t rect)
 void vcTextureSetFrameCount(uint32_t edx, uint32_t handle, uint32_t count)
 {
 	uint32_t count_2 = 0, eax = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ptr = 0, size = 0;
-	uint32_t saved_count = 0;
 
-	saved_count = count;
 	eax = handle;
 	if (eax != vcObjectCacheHandle)
 	{
@@ -412,7 +408,7 @@ void vcTextureSetFrameCount(uint32_t edx, uint32_t handle, uint32_t count)
 		esi = vcObjectCacheData;
 	if (MEM32(esi + 0x10u) == 0u)
 	{
-		edi = saved_count;
+		edi = count;
 		if (edi != 0u)
 		{
 			size = 4u;
@@ -449,7 +445,7 @@ void vcTextureSetFrameCount(uint32_t edx, uint32_t handle, uint32_t count)
 	ignored_2 = g_ecx;
 	edx = g_edx;
 	MEM32(esi + 0x10u) = 0u;
-	edi = saved_count;
+	edi = count;
 	if (edi != 0u)
 	{
 		size = 4u;
@@ -521,131 +517,86 @@ uint32_t vcTextureGetFrame(uint32_t handle, uint32_t time_ms, uint32_t index, ui
    settings and the count of its objects (sizing its list with vcTextureSetFrameCount), loads each object
    of the list, then reads its pixels (vcObjectLoadChunk) and adds its memory_size to TextureMemoryUsed.
    Hands back 1, 0 when the pixels are not there. */
-uint32_t vcTexture_Load(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
+uint32_t vcTexture_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
-	uint32_t count = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, handle = 0;
+	uint32_t bytes = 0, count = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, file = 0, frame = 0, handle = 0, handle_2 = 0, ignored = 0, to = 0;
 
-	g_esp = g_esp - 0x20u;
-	MEM32(g_esp + 4u) = arg0;
-	MEM32(g_esp + 8u) = arg1;
-	MEM32(g_esp + 0xCu) = arg2;
-	MEM32(g_esp + 0x10u) = arg3;
-	MEM32(g_esp + 0x14u) = arg4;
-	MEM32(g_esp + 0x18u) = arg5;
-	MEM32(g_esp + 0x1Cu) = arg6;
-	g_esp = g_esp - 0x40u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebp;
-	ebp_2 = MEM32(g_esp + 0x50u);
-	if (ebp_2 < 4u)
+	g_esp = g_esp - 0x60u;
+	frame = g_esp;
+	MEM32(frame + 0x44u) = arg0;
+	MEM32(frame + 0x48u) = arg1;
+	MEM32(frame + 0x4Cu) = arg2;
+	MEM32(frame + 0x50u) = arg3;
+	MEM32(frame + 0x54u) = arg4;
+	MEM32(frame + 0x58u) = arg5;
+	MEM32(frame + 0x5Cu) = arg6;
+	ebp = MEM32(frame + 0x4Cu);
+	if (ebp < 4u)
 	{
 		eax = 0u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 0x40u;
-		g_esp = g_esp + 0x20u;
+		g_esp = g_esp + 0x60u;
 		return eax;
 	}
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	edi_2 = MEM32(g_esp + 0x54u);
-	if (ebp_2 < 7u)
+	edi = MEM32(frame + 0x48u);
+	if (ebp < 7u)
 	{
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = 0x40u;
-		eax = g_esp + 0x10u;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = eax;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = edi_2;
-		x86_call(vcFileReadBytes_entry, 0x0011838Cu, 0);
-		g_esp = g_esp + 0xCu;
+		bytes = 0x40u;
+		to = frame;
+		file = edi;
+		x86_call(vcFileReadBytes_entry, 0x0011838Cu, 3, file, to, bytes);
 	}
-	esi_2 = MEM32(g_esp + 0x5Cu);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi_2;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi_2;
-	x86_call(vcFileReadU32_entry, 0x0011839Au, 0);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi_2 + 4u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi_2;
-	x86_call(vcFileReadU32_entry, 0x001183A4u, 0);
-	edx = g_esp + 0x68u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edx;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi_2;
-	x86_call(vcFileReadU32_entry, 0x001183AFu, 0);
+	esi = MEM32(frame + 0x50u);
+	to = esi;
+	file = edi;
+	x86_call(vcFileReadU32_entry, 0x0011839Au, 2, file, to);
+	ignored = g_edx;
+	to = esi + 4u;
+	file = edi;
+	x86_call(vcFileReadU32_entry, 0x001183A4u, 2, file, to);
+	ignored = g_edx;
+	to = frame + 0x4Cu;
+	file = edi;
+	x86_call(vcFileReadU32_entry, 0x001183AFu, 2, file, to);
 	edx = g_edx;
-	eax = MEM32(g_esp + 0x70u);
-	ecx = MEM32(g_esp + 0x68u);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ecx;
-	handle = MEM32(g_esp);
-	count = MEM32(g_esp + 4u);
-	vcTextureSetFrameCount(edx, handle, count);
-	g_esp = g_esp + 0x20u;
-	if (ebp_2 >= 6u)
+	count = MEM32(frame + 0x4Cu);
+	handle_2 = MEM32(frame + 0x44u);
+	vcTextureSetFrameCount(edx, handle_2, count);
+	if (ebp >= 6u)
 	{
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = esi_2 + 0xCu;
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = edi_2;
-		x86_call(vcFileReadU32_entry, 0x001183D0u, 0);
-		g_esp = g_esp + 8u;
+		to = esi + 0xCu;
+		file = edi;
+		x86_call(vcFileReadU32_entry, 0x001183D0u, 2, file, to);
+		ignored = g_edx;
 	}
-	eax = MEM32(esi_2 + 8u);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebx;
-	ebx_2 = 0u;
-	if ((int32_t)eax > 0)
+	ebx = 0u;
+	if ((int32_t)MEM32(esi + 8u) > 0)
 	{
 		do
 		{
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = edi_2;
-			eax = x86_call(vcObjectLoad_entry, 0x001183E6u, 0);
-			g_esp = g_esp + 4u;
-			MEM32(MEM32(esi_2 + 0x10u) + ebx_2 * 4u) = eax;
-			ebx_2++;
-		} while ((int32_t)ebx_2 < (int32_t)MEM32(esi_2 + 8u));
+			file = edi;
+			eax = x86_call(vcObjectLoad_entry, 0x001183E6u, 1, file);
+			MEM32(MEM32(esi + 0x10u) + ebx * 4u) = eax;
+			ebx++;
+		} while ((int32_t)ebx < (int32_t)MEM32(esi + 8u));
 	}
-	g_esp = g_esp + 4u;
-	if (ebp_2 < 6u)
+	if (ebp < 6u)
 	{
-		eax = MEM32(esi_2 + 8u);
-		MEM32(esi_2 + 0xCu) = 0x3F800000u;
+		eax = MEM32(esi + 8u);
+		MEM32(esi + 0xCu) = 0x3F800000u;
 		if (eax != 0u)
-			MEM32(esi_2) = MEM32(esi_2) | 0x10u;
+			MEM32(esi) = MEM32(esi) | 0x10u;
 	}
-	edx = MEM32(g_esp + 0x50u);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edx;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi_2;
-	eax = x86_call(vcObjectLoadChunk_entry, 0x00118419u, 0);
-	g_esp = g_esp + 8u;
+	handle = MEM32(frame + 0x44u);
+	file = edi;
+	eax = x86_call(vcObjectLoadChunk_entry, 0x00118419u, 2, file, handle);
 	if (eax != 0u)
 	{
-		g_esp = g_esp + 4u;
-		TextureMemoryUsed = TextureMemoryUsed + MEM32(esi_2 + 0x20u);
+		TextureMemoryUsed = TextureMemoryUsed + MEM32(esi + 0x20u);
 		eax = 1u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 0x40u;
-		g_esp = g_esp + 0x20u;
+		g_esp = g_esp + 0x60u;
 		return eax;
 	}
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 0x40u;
-	g_esp = g_esp + 0x20u;
+	g_esp = g_esp + 0x60u;
 	return eax;
 }
 
@@ -677,24 +628,25 @@ uint32_t vcTextureGetFrameData(uint32_t handle, uint32_t time_ms, uint32_t index
    given matrix with Matrix4MultiplyAffine, and sets the two 0.5 scale fields at +0x30/+0x34. */
 void TextureStageTransformSet(uint32_t esi, uint32_t matrix)
 {
-	uint32_t a = 0, b = 0, out = 0, rotation = 0, translation = 0;
+	uint32_t a = 0, b = 0, frame = 0, out = 0, rotation = 0, translation = 0;
 	uint32_t saved_matrix = 0;
 
 	g_esp = g_esp - 0x8Cu;
+	frame = g_esp;
 	saved_matrix = matrix;
-	matrix = g_esp + 0xCu;
+	matrix = frame + 0xCu;
 	Matrix4x4Identity(matrix);
-	translation = g_esp;
+	translation = frame;
 	rotation = saved_matrix;
-	out = g_esp + 0x4Cu;
-	MEM32(g_esp + 8u) = 0u;
-	MEM32(g_esp + 4u) = 0u;
-	MEM32(g_esp) = 0u;
-	MEM32(g_esp + 0xCu) = 0x3F000000u;
-	MEM32(g_esp + 0x20u) = 0xBF000000u;
+	out = frame + 0x4Cu;
+	MEM32(frame + 8u) = 0u;
+	MEM32(frame + 4u) = 0u;
+	MEM32(frame) = 0u;
+	MEM32(frame + 0xCu) = 0x3F000000u;
+	MEM32(frame + 0x20u) = 0xBF000000u;
 	Matrix4x4FromRotationAndTranslation(out, rotation, translation);
-	b = g_esp + 0xCu;
-	a = g_esp + 0x4Cu;
+	b = frame + 0xCu;
+	a = frame + 0x4Cu;
 	out = esi;
 	Matrix4MultiplyAffine(out, a, b);
 	MEM32(esi + 0x30u) = 0x3F000000u;
@@ -706,145 +658,96 @@ void TextureStageTransformSet(uint32_t esi, uint32_t matrix)
    height, mip level count and format, makes the device texture (D3DDevice_CreateTexture2) and reads each
    level's bytes into it, adding them up into memory_size; keeps the texture in resource. Hands back 0
    when the device does not make it. */
-uint32_t vcTexture_LoadChunk(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
+uint32_t vcTexture_LoadChunk(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
-	uint32_t eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0;
+	uint32_t arg0_2 = 0, arg1_2 = 0, arg2_2 = 0, arg3_2 = 0, arg4_2 = 0, bytes = 0, depth = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, file = 0, format = 0, frame = 0, height = 0, ignored = 0, ignored_2 = 0, levels = 0, texture = 0, to = 0, usage = 0, width = 0;
+	uint32_t saved_eax = 0;
 	uint32_t t1 = 0, t2 = 0;
 
-	g_esp = g_esp - 0x20u;
-	MEM32(g_esp + 4u) = arg0;
-	MEM32(g_esp + 8u) = arg1;
-	MEM32(g_esp + 0xCu) = arg2;
-	MEM32(g_esp + 0x10u) = arg3;
-	MEM32(g_esp + 0x14u) = arg4;
-	MEM32(g_esp + 0x18u) = arg5;
-	MEM32(g_esp + 0x1Cu) = arg6;
-	g_esp = g_esp - 0x10u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	edi_2 = MEM32(g_esp + 0x24u);
-	if (MEM32(edi_2 + 8u) != 0u)
+	g_esp = g_esp - 0x2Cu;
+	frame = g_esp;
+	MEM32(frame + 0x10u) = arg0;
+	MEM32(frame + 0x14u) = arg1;
+	MEM32(frame + 0x18u) = arg2;
+	MEM32(frame + 0x1Cu) = arg3;
+	MEM32(frame + 0x20u) = arg4;
+	MEM32(frame + 0x24u) = arg5;
+	MEM32(frame + 0x28u) = arg6;
+	edi = MEM32(frame + 0x1Cu);
+	if (MEM32(edi + 8u) != 0u)
 	{
 		eax = 1u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 0x10u;
-		g_esp = g_esp + 0x20u;
+		g_esp = g_esp + 0x2Cu;
 		return eax;
 	}
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebx;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebp;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi;
-	esi_2 = MEM32(g_esp + 0x28u);
-	ebp_2 = edi_2 + 0x18u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebp_2;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi_2;
-	x86_call(vcFileReadU32_entry, 0x0013EBBAu, 0);
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi_2 + 0x1Cu;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi_2;
-	x86_call(vcFileReadU32_entry, 0x0013EBC4u, 0);
-	ebx_2 = edi_2 + 0x14u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebx_2;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi_2;
-	x86_call(vcFileReadU32_entry, 0x0013EBCEu, 0);
-	eax = g_esp + 0x2Cu;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = esi_2;
-	x86_call(vcFileReadU32_entry, 0x0013EBD9u, 0);
-	edx = MEM32(g_esp + 0x34u);
-	eax = MEM32(ebx_2);
-	ecx = MEM32(edi_2 + 0x1Cu);
-	ebp_2 = MEM32(ebp_2);
-	g_esp = g_esp + 0x20u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = 3u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edx;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = 0u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = eax;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = 1u;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ecx;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebp_2;
+	esi = MEM32(frame + 0x14u);
+	ebp = edi + 0x18u;
+	to = ebp;
+	file = esi;
+	x86_call(vcFileReadU32_entry, 0x0013EBBAu, 2, file, to);
+	ignored = g_edx;
+	to = edi + 0x1Cu;
+	file = esi;
+	x86_call(vcFileReadU32_entry, 0x0013EBC4u, 2, file, to);
+	ignored = g_edx;
+	ebx = edi + 0x14u;
+	to = ebx;
+	file = esi;
+	x86_call(vcFileReadU32_entry, 0x0013EBCEu, 2, file, to);
+	ignored = g_edx;
+	to = frame;
+	file = esi;
+	x86_call(vcFileReadU32_entry, 0x0013EBD9u, 2, file, to);
+	ignored = g_edx;
+	edx = MEM32(frame);
+	texture = 3u;
+	format = edx;
+	usage = 0u;
+	levels = MEM32(ebx);
+	depth = 1u;
+	height = MEM32(edi + 0x1Cu);
+	width = MEM32(ebp);
 	g_edx = edx;
-	eax = x86_call(D3DDevice_CreateTexture2, 0x0013EBF7u, 0);
-	ebp_2 = 0u;
-	g_esp = g_esp + 0x1Cu;
-	MEM32(g_esp + 0x10u) = eax;
-	if (eax != 0u)
+	eax = x86_call(D3DDevice_CreateTexture2, 0x0013EBF7u, 7, width, height, depth, levels, usage, format, texture);
+	ebp = 0u;
+	saved_eax = eax;
+	if (eax == 0u)
 	{
-		t1 = MEM32(ebx_2);
-		MEM32(edi_2 + 0x20u) = ebp_2;
-		if ((int32_t)t1 > 0)
-		{
-			do
-			{
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0u;
-				ecx = g_esp + 0x20u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = ecx;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = ebp_2;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				x86_call(D3DTexture_LockRect, 0x0013EC23u, 0);
-				g_esp = g_esp + 0x14u;
-				edx = g_esp + 0x30u;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = edx;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = esi_2;
-				x86_call(vcFileReadU32_entry, 0x0013EC2Eu, 0);
-				eax = MEM32(g_esp + 0x38u);
-				ecx = MEM32(g_esp + 0x24u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = ecx;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = esi_2;
-				x86_call(vcFileReadIfOpen_entry, 0x0013EC3Eu, 0);
-				MEM32(edi_2 + 0x20u) = MEM32(edi_2 + 0x20u) + MEM32(g_esp + 0x44u);
-				ebp_2++;
-				t2 = MEM32(ebx_2);
-				g_esp = g_esp + 0x14u;
-				eax = MEM32(g_esp + 0x10u);
-			} while ((int32_t)ebp_2 < (int32_t)t2);
-		}
-		MEM32(edi_2 + 0x24u) = eax;
-		g_esp = g_esp + 4u;
-		eax = 1u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 4u;
-		g_esp = g_esp + 0x10u;
-		g_esp = g_esp + 0x20u;
+		eax = 0u;
+		g_esp = g_esp + 0x2Cu;
 		return eax;
 	}
-	g_esp = g_esp + 4u;
-	eax = 0u;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 4u;
-	g_esp = g_esp + 0x10u;
-	g_esp = g_esp + 0x20u;
+	t1 = MEM32(ebx);
+	MEM32(edi + 0x20u) = ebp;
+	if ((int32_t)t1 > 0)
+	{
+		do
+		{
+			arg4_2 = 0u;
+			arg3_2 = 0u;
+			arg2_2 = frame + 4u;
+			arg1_2 = ebp;
+			arg0_2 = eax;
+			x86_call(D3DTexture_LockRect, 0x0013EC23u, 5, arg0_2, arg1_2, arg2_2, arg3_2, arg4_2);
+			to = frame + 0x1Cu;
+			file = esi;
+			x86_call(vcFileReadU32_entry, 0x0013EC2Eu, 2, file, to);
+			ignored = g_edx;
+			bytes = MEM32(frame + 0x1Cu);
+			to = MEM32(frame + 8u);
+			file = esi;
+			x86_call(vcFileReadIfOpen_entry, 0x0013EC3Eu, 3, file, to, bytes);
+			ignored_2 = g_eax;
+			ignored = g_edx;
+			MEM32(edi + 0x20u) = MEM32(edi + 0x20u) + MEM32(frame + 0x1Cu);
+			t2 = MEM32(ebx);
+			eax = saved_eax;
+			ebp++;
+		} while ((int32_t)ebp < (int32_t)t2);
+	}
+	MEM32(edi + 0x24u) = eax;
+	eax = 1u;
+	g_esp = g_esp + 0x2Cu;
 	return eax;
 }
 
@@ -989,7 +892,7 @@ void vcTextureGetFrame_entry(void)
 void vcTexture_Load_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcTexture_Load(g_ebx, g_ebp, g_esi, g_edi, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5), ARG32(6));
+	g_eax = vcTexture_Load(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5), ARG32(6));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -1012,7 +915,7 @@ void TextureStageTransformSet_entry(void)
 void vcTexture_LoadChunk_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcTexture_LoadChunk(g_ebx, g_ebp, g_esi, g_edi, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5), ARG32(6));
+	g_eax = vcTexture_LoadChunk(ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5), ARG32(6));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

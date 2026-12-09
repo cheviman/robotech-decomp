@@ -16,10 +16,7 @@
 uint32_t AwardGrant(uint32_t award, uint32_t paint_design, uint32_t level)
 {
 	uint32_t design = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, level_index = 0;
-	uint32_t saved_level = 0, saved_paint_design = 0;
 
-	saved_paint_design = paint_design;
-	saved_level = level;
 	ebx = award;
 	award = ebx;
 	eax = AwardRankIncrement(award);
@@ -34,7 +31,7 @@ uint32_t AwardGrant(uint32_t award, uint32_t paint_design, uint32_t level)
 		eax = 0u;
 		return eax;
 	}
-	edi = saved_paint_design;
+	edi = paint_design;
 	if (edi != 0xFFFFFFFFu)
 	{
 		design = edi;
@@ -47,7 +44,7 @@ uint32_t AwardGrant(uint32_t award, uint32_t paint_design, uint32_t level)
 			PaintDesignEarn(design);
 		}
 	}
-	esi = saved_level;
+	esi = level;
 	if (esi == 0xFFFFFFFFu)
 	{
 		ecx = MissionUnlockCount;
@@ -472,10 +469,9 @@ void MissionMessageShow(uint32_t text, uint32_t show_time, uint32_t urgent, uint
 	uint32_t zero = 0;
 	uint8_t ecx_2 = 0;
 	uint32_t always_shown = 0, delay_ms = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle = 0, picture = 0, screen = 0, sound_name_2 = 0, text_number = 0, text_number_2 = 0, time_ms = 0;
-	uint32_t saved_sound_name = 0, saved_portrait = 0, saved_urgent = 0, saved_show_time = 0, saved_text = 0;
+	uint32_t saved_sound_name = 0, saved_portrait = 0, saved_urgent = 0, saved_show_time = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
-	saved_text = text;
 	saved_show_time = show_time;
 	saved_urgent = urgent;
 	saved_portrait = portrait;
@@ -483,7 +479,7 @@ void MissionMessageShow(uint32_t text, uint32_t show_time, uint32_t urgent, uint
 	eax = GameplayLevelIsOn();
 	if (eax != 0u)
 		return;
-	ebp = saved_text;
+	ebp = text;
 	text_number = ebp;
 	ebp = MissionLogAddText(ebp, text_number);
 	if ((uint32_t)CinemaSkipping != 0u)
@@ -571,7 +567,7 @@ void MissionMessageShow(uint32_t text, uint32_t show_time, uint32_t urgent, uint
 	time_ms = esi;
 	text_number_2 = ebp;
 	object_handle = Player_hud(eax);
-	HUDScreenShowMessageBox(object_handle, text_number_2, time_ms, always_shown, &ignored, &edx, &ebx);
+	HUDScreenShowMessageBox(object_handle, text_number_2, time_ms, always_shown, &ignored, &edx);
 	edi = saved_portrait;
 	if (edi == 0u)
 	{
@@ -609,14 +605,15 @@ void MissionMessageQueueUpdate(uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t ecx = *p_ecx;
 	uint32_t zero = 0;
-	uint32_t across = 0, always_shown = 0, bottom = 0, delay_ms = 0, down = 0, eax = 0, ebp = 0, ebx = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, object_handle = 0, picture = 0, rect = 0, right = 0, screen = 0, sound_name = 0, text_number = 0, time_ms = 0, top = 0;
+	uint32_t across = 0, always_shown = 0, bottom = 0, delay_ms = 0, down = 0, eax = 0, ebp = 0, ebx = 0, edx = 0, esi = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, left = 0, object_handle = 0, picture = 0, rect = 0, right = 0, screen = 0, sound_name = 0, text_number = 0, time_ms = 0, top = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
+	g_esp = g_esp - 0x24u;
+	frame = g_esp;
 	eax = MissionMessageSoundPending;
 	ebx = 0u;
 	ebp = 0xFFFFFFFFu;
 	esi = 0xF423Fu;
-	g_esp = g_esp - 0x24u;
 	if ((int32_t)eax > 0 && eax == 1u)
 	{
 		SpeechIsLoaded(&eax, &ecx);
@@ -668,25 +665,25 @@ void MissionMessageQueueUpdate(uint32_t *p_eax, uint32_t *p_ecx)
 		return;
 	}
 	ChatterLineStop(eax, edx);
-	x86_rep_stos32(g_esp, 0u, 9u);
+	x86_rep_stos32(frame, 0u, 9u);
 	bottom = 0x64u;
 	right = vcScreenSafeWidth;
 	top = ebx;
 	left = ebx;
-	rect = g_esp;
-	MEM32(g_esp + 0x14u) = 5u;
+	rect = frame;
+	MEM32(frame + 0x14u) = 5u;
 	ignored = x86_call(vcRectSet_entry, 0x0001C8ECu, 5, rect, left, top, right, bottom);
 	down = ebx;
 	across = 0xFFFFFFF1u;
-	rect = g_esp;
+	rect = frame;
 	x86_call(vcRectInflate_entry, 0x0001C8F9u, 3, rect, across, down);
 	down = 0x14u;
 	across = ebx;
-	rect = g_esp;
+	rect = frame;
 	ignored = x86_call(vcRectOffset_entry, 0x0001C906u, 3, rect, across, down);
 	ebp = ebp * 0x118u;
 	eax = Players(0);
-	MEM32(g_esp + 0x20u) = MEM32(ebp + MissionMessage_show_time_VA(MissionMessages_VA));
+	MEM32(frame + 0x20u) = MEM32(ebp + MissionMessage_show_time_VA(MissionMessages_VA));
 	if (eax == ebx)
 	{
 		ecx = MEM32(ebp + MissionMessage_portrait_VA(MissionMessages_VA));
@@ -740,7 +737,7 @@ void MissionMessageQueueUpdate(uint32_t *p_eax, uint32_t *p_ecx)
 	time_ms = MEM32(ebp + MissionMessage_show_time_VA(MissionMessages_VA));
 	text_number = edx;
 	object_handle = Player_hud(eax);
-	HUDScreenShowMessageBox(object_handle, text_number, time_ms, always_shown, &ignored, &edx, &ebx);
+	HUDScreenShowMessageBox(object_handle, text_number, time_ms, always_shown, &ignored, &edx);
 	eax = MEM32(ebp + MissionMessage_portrait_VA(MissionMessages_VA));
 	if (eax != 0u)
 	{
@@ -871,7 +868,7 @@ uint32_t MissionStatusFlagsRefresh(void)
    with the end screen (a failure to check for, and a player dead or a required objective with no result:
    MissionEndScreenUp) or ends the session (the loop's stop flag) and unpauses the mission's objects.
    With two players it acts only when called for the second player's draw. */
-void MissionEndTimerUpdate(uint32_t view, uint32_t *p_eax, uint32_t *p_edx, uint32_t *p_ebx, uint32_t *p_ebp)
+void MissionEndTimerUpdate(uint32_t view, uint32_t *p_eax, uint32_t *p_edx)
 {
 	uint32_t eax = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, max_players = 0, pad_port = 0, pause_flag = 0, paused = 0, player = 0;
 
@@ -913,7 +910,7 @@ void MissionEndTimerUpdate(uint32_t view, uint32_t *p_eax, uint32_t *p_edx, uint
 	else
 		eax = GameObjectLastObject;
 	player = eax;
-	PlayerViewResetFromSniper(player, &ignored_2, p_edx, p_ebx, p_ebp);
+	PlayerViewResetFromSniper(player, &ignored_2, p_edx);
 	eax = MissionEndTimerOn;
 	if (eax == esi)
 	{
@@ -979,21 +976,22 @@ void MissionEndTimerUpdate(uint32_t view, uint32_t *p_eax, uint32_t *p_edx, uint
    refreshes the mission flags (MissionStatusFlagsRefresh), starts the countdown (MissionEndTimerStart)
    and pauses the mission's objects (family 7). Called by the complete objective action, by
    GameSessionCheckEnd when the match is over and when a demo ends. */
-void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p_esi)
+void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t ecx = *p_ecx;
-	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ecx_2 = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, paused = 0, player = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ecx_2 = 0, family = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, paused = 0, player = 0, receiver = 0, sender = 0;
 	uint32_t saved_delay_ms = 0, saved_check_failure = 0;
 
 	g_esp = g_esp - 4u;
+	frame = g_esp;
 	saved_check_failure = check_failure;
 	saved_delay_ms = delay_ms;
-	MEM32(g_esp) = ecx;
+	MEM32(frame) = ecx;
 	eax = MissionEnding;
 	if (eax != 0u)
 	{
 		MissionEndUnused = 0u;
-		ecx_2 = MEM32(g_esp);
+		ecx_2 = MEM32(frame);
 		g_esp = g_esp + 4u;
 		*p_eax = eax;
 		*p_ecx = ecx_2;
@@ -1008,9 +1006,9 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 	else
 		eax = GameObjectLastObject;
 	player = eax;
-	PlayerViewResetFromSniper(player, &ignored_3, &ignored_2, p_ebx, p_ebp);
+	PlayerViewResetFromSniper(player, &ignored_3, &ignored_2);
 	ecx_2 = Players(0);
-	MEM32(g_esp) = 0u;
+	MEM32(frame) = 0u;
 	if (ecx_2 == 0u)
 		eax = 0u;
 	else if (ecx_2 != GameObjectLastHandle)
@@ -1023,12 +1021,12 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 	else
 		eax = Player_entity(GameObjectLastObject);
 	data_size = 4u;
-	data = g_esp;
+	data = frame;
 	receiver = ecx_2;
 	sender = eax;
 	message_id = 0x3E8u;
 	arg5 = 0u;
-	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, p_esi);
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2);
 	eax = Players(1);
 	if (eax == 0u)
 	{
@@ -1040,7 +1038,7 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 		family = 7u;
 		GameObjectPauseFamily(family, paused, &eax, &ignored_2);
 		MissionEndUnused = 0u;
-		ecx_2 = MEM32(g_esp);
+		ecx_2 = MEM32(frame);
 		g_esp = g_esp + 4u;
 		*p_eax = eax;
 		*p_ecx = ecx_2;
@@ -1054,7 +1052,7 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 	else
 		eax = GameObjectLastObject;
 	player = eax;
-	PlayerViewResetFromSniper(player, &ignored_3, &ignored_2, p_ebx, p_ebp);
+	PlayerViewResetFromSniper(player, &ignored_3, &ignored_2);
 	ecx_2 = Players(1);
 	if (ecx_2 == 0u)
 		eax = 0u;
@@ -1068,12 +1066,12 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 	else
 		eax = Player_entity(GameObjectLastObject);
 	data_size = 4u;
-	data = g_esp;
+	data = frame;
 	receiver = ecx_2;
 	sender = eax;
 	message_id = 0x3E8u;
 	arg5 = 0u;
-	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, p_esi);
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2);
 	MissionStatusFlagsRefresh();
 	delay_ms = saved_delay_ms;
 	check_failure = saved_check_failure;
@@ -1082,7 +1080,7 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 	family = 7u;
 	GameObjectPauseFamily(family, paused, &eax, &ignored_2);
 	MissionEndUnused = 0u;
-	ecx_2 = MEM32(g_esp);
+	ecx_2 = MEM32(frame);
 	g_esp = g_esp + 4u;
 	*p_eax = eax;
 	*p_ecx = ecx_2;
@@ -1311,16 +1309,16 @@ void ObjectiveSetTargetPosition(uint32_t objective_index, uint32_t target_positi
    from 0x1E6804 through *p_eax. */
 uint32_t ObjectiveGetTargetPosition(uint32_t position, uint32_t target_handle)
 {
-	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, node_handle = 0, receiver = 0, sender = 0;
-	uint32_t stack = 0, saved_esi = 0, stack_4C = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, node_handle = 0, receiver = 0, sender = 0;
 
+	g_esp = g_esp - 0x30u;
+	frame = g_esp;
 	ebx = position;
 	MEMF(ebx) = (float)(double)ObjectiveTargetPosition(0);
 	MEM32(ebx + 4u) = ObjectiveTargetPosition_BITS(1);
 	MEM32(ebx + 8u) = ObjectiveTargetPosition_BITS(2);
 	ecx = ObjectiveTargetObject;
 	MEM32(target_handle) = ecx;
-	g_esp = g_esp - 0x30u;
 	if (ecx == 0u)
 	{
 		eax = ObjectiveTargetOn;
@@ -1398,26 +1396,23 @@ uint32_t ObjectiveGetTargetPosition(uint32_t position, uint32_t target_handle)
 		g_esp = g_esp + 0x30u;
 		return eax;
 	}
-	stack = g_esp;
-	saved_esi = esi;
-	stack_4C = 0u;
-	x86_rep_stos32(g_esp, 0u, 0xCu);
+	x86_rep_stos32(frame, 0u, 0xCu);
 	message_id = 0xF003u;
-	sender = stack_4C;
-	receiver = saved_esi;
-	data = stack;
+	sender = 0u;
+	receiver = esi;
+	data = frame;
 	data_size = 0x30u;
 	arg5 = 0u;
-	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &eax, &ignored, &ignored_2, &esi);
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &eax, &ignored, &ignored_2);
 	if (eax == 0u)
 	{
 		eax = ObjectiveTargetOn;
 		g_esp = g_esp + 0x30u;
 		return eax;
 	}
-	ecx = MEM32(g_esp + 0x28u);
-	edx = MEM32(g_esp + 0x2Cu);
-	MEM32(ebx) = MEM32(g_esp + 0x24u);
+	ecx = MEM32(frame + 0x28u);
+	edx = MEM32(frame + 0x2Cu);
+	MEM32(ebx) = MEM32(frame + 0x24u);
 	eax = ObjectiveTargetOn;
 	MEM32(ebx + 4u) = ecx;
 	MEM32(ebx + 8u) = edx;
@@ -1434,15 +1429,10 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 {
 	bool L_0A2732 = false, L_0A2757 = false;
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, element_handle = 0, esi = 0, ignored = 0, ignored_2 = 0, index = 0, level = 0, object_handle = 0, visible = 0;
-	uint32_t stack = 0, stack_18 = 0, saved_down = 0, saved_up = 0, saved_right = 0, saved_left = 0, stack_1FFFFC = 0, saved_arg0 = 0;
+	uint32_t stack = 0, stack_18 = 0, saved_edi = 0, saved_arg0 = 0;
 
 	saved_arg0 = arg0;
-	stack_1FFFFC = level_select;
-	saved_left = left;
-	saved_right = right;
-	saved_up = up;
-	saved_down = down;
-	esi = stack_1FFFFC;
+	esi = level_select;
 	eax = x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(esi) * 0.5));
 	if (right == 0u)
 	{
@@ -1479,7 +1469,7 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 	edi = eax + ebx * 2u;
 	eax = (uint32_t)LevelSelectScreen_chapter(esi) << 3;
 	ebp = MEM32(eax + LevelSelectChapterRanges_VA) + edi;
-	stack_1FFFFC = edi;
+	saved_edi = edi;
 	if ((int32_t)edi < (int32_t)MEM32(eax + ChapterLevelRange_level_count_VA(LevelSelectChapterRanges_VA)))
 	{
 		level = ebp;
@@ -1492,15 +1482,15 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 			L_0A2757 = true;
 		else
 		{
-			eax = x87_ftol(x87_round((double)(int32_t)stack_1FFFFC * 0.5));
-			ebp = saved_right;
+			eax = x87_ftol(x87_round((double)(int32_t)edi * 0.5));
+			ebp = right;
 			if (ebp == 0u)
 			{
-				if (saved_left == 0u)
+				if (left == 0u)
 				{
-					if (saved_up == 0u)
+					if (up == 0u)
 					{
-						if (saved_down != 0u)
+						if (down != 0u)
 						{
 							eax = LevelSelectCellNeighbours_down(MissionMenuCursorNeighbours(eax));
 							if (eax != edi)
@@ -1512,7 +1502,7 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 						ecx = LevelSelectCellNeighbours_up(MissionMenuCursorNeighbours(eax));
 						if (ecx == edi)
 						{
-							if (saved_down != 0u)
+							if (down != 0u)
 							{
 								eax = LevelSelectCellNeighbours_down(MissionMenuCursorNeighbours(eax));
 								if (eax != edi)
@@ -1528,9 +1518,9 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 					ecx = LevelSelectCellNeighbours_left(MissionMenuCursorNeighbours(eax));
 					if (ecx == edi)
 					{
-						if (saved_up == 0u)
+						if (up == 0u)
 						{
-							if (saved_down != 0u)
+							if (down != 0u)
 							{
 								eax = LevelSelectCellNeighbours_down(MissionMenuCursorNeighbours(eax));
 								if (eax != edi)
@@ -1542,7 +1532,7 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 							ecx = LevelSelectCellNeighbours_up(MissionMenuCursorNeighbours(eax));
 							if (ecx == edi)
 							{
-								if (saved_down != 0u)
+								if (down != 0u)
 								{
 									eax = LevelSelectCellNeighbours_down(MissionMenuCursorNeighbours(eax));
 									if (eax != edi)
@@ -1562,11 +1552,11 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 				ecx = LevelSelectCellNeighbours_right(MissionMenuCursorNeighbours(eax));
 				if (ecx == edi)
 				{
-					if (saved_left == 0u)
+					if (left == 0u)
 					{
-						if (saved_up == 0u)
+						if (up == 0u)
 						{
-							if (saved_down != 0u)
+							if (down != 0u)
 							{
 								eax = LevelSelectCellNeighbours_down(MissionMenuCursorNeighbours(eax));
 								if (eax != edi)
@@ -1578,7 +1568,7 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 							ecx = LevelSelectCellNeighbours_up(MissionMenuCursorNeighbours(eax));
 							if (ecx == edi)
 							{
-								if (saved_down != 0u)
+								if (down != 0u)
 								{
 									eax = LevelSelectCellNeighbours_down(MissionMenuCursorNeighbours(eax));
 									if (eax != edi)
@@ -1594,9 +1584,9 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 						ecx = LevelSelectCellNeighbours_left(MissionMenuCursorNeighbours(eax));
 						if (ecx == edi)
 						{
-							if (saved_up == 0u)
+							if (up == 0u)
 							{
-								if (saved_down != 0u)
+								if (down != 0u)
 								{
 									eax = LevelSelectCellNeighbours_down(MissionMenuCursorNeighbours(eax));
 									if (eax != edi)
@@ -1608,7 +1598,7 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 								ecx = LevelSelectCellNeighbours_up(MissionMenuCursorNeighbours(eax));
 								if (ecx == edi)
 								{
-									if (saved_down != 0u)
+									if (down != 0u)
 									{
 										eax = LevelSelectCellNeighbours_down(MissionMenuCursorNeighbours(eax));
 										if (eax != edi)
@@ -1639,11 +1629,11 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 			{
 				if (ebp == 0u)
 				{
-					if (saved_left == 0u)
+					if (left == 0u)
 					{
-						if (saved_up == 0u)
+						if (up == 0u)
 						{
-							if (saved_down != 0u)
+							if (down != 0u)
 							{
 								eax = LevelSelectCellNeighbours_down(MissionMenuCursorNeighbours(ebx));
 								if (eax != edi)
@@ -1655,7 +1645,7 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 							eax = LevelSelectCellNeighbours_up(MissionMenuCursorNeighbours(ebx));
 							if (eax != edi)
 								ebx = eax;
-							else if (saved_down != 0u)
+							else if (down != 0u)
 							{
 								eax = LevelSelectCellNeighbours_down(MissionMenuCursorNeighbours(ebx));
 								if (eax != edi)
@@ -1668,9 +1658,9 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 						eax = LevelSelectCellNeighbours_left(MissionMenuCursorNeighbours(ebx));
 						if (eax != edi)
 							ebx = eax;
-						else if (saved_up == 0u)
+						else if (up == 0u)
 						{
-							if (saved_down != 0u)
+							if (down != 0u)
 							{
 								eax = LevelSelectCellNeighbours_down(MissionMenuCursorNeighbours(ebx));
 								if (eax != edi)
@@ -1682,7 +1672,7 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 							eax = LevelSelectCellNeighbours_up(MissionMenuCursorNeighbours(ebx));
 							if (eax != edi)
 								ebx = eax;
-							else if (saved_down != 0u)
+							else if (down != 0u)
 							{
 								eax = LevelSelectCellNeighbours_down(MissionMenuCursorNeighbours(ebx));
 								if (eax != edi)
@@ -1696,11 +1686,11 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 					eax = LevelSelectCellNeighbours_right(MissionMenuCursorNeighbours(ebx));
 					if (eax != edi)
 						ebx = eax;
-					else if (saved_left == 0u)
+					else if (left == 0u)
 					{
-						if (saved_up == 0u)
+						if (up == 0u)
 						{
-							if (saved_down != 0u)
+							if (down != 0u)
 							{
 								eax = LevelSelectCellNeighbours_down(MissionMenuCursorNeighbours(ebx));
 								if (eax != edi)
@@ -1712,7 +1702,7 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 							eax = LevelSelectCellNeighbours_up(MissionMenuCursorNeighbours(ebx));
 							if (eax != edi)
 								ebx = eax;
-							else if (saved_down != 0u)
+							else if (down != 0u)
 							{
 								eax = LevelSelectCellNeighbours_down(MissionMenuCursorNeighbours(ebx));
 								if (eax != edi)
@@ -1725,9 +1715,9 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 						eax = LevelSelectCellNeighbours_left(MissionMenuCursorNeighbours(ebx));
 						if (eax != edi)
 							ebx = eax;
-						else if (saved_up == 0u)
+						else if (up == 0u)
 						{
-							if (saved_down != 0u)
+							if (down != 0u)
 							{
 								eax = LevelSelectCellNeighbours_down(MissionMenuCursorNeighbours(ebx));
 								if (eax != edi)
@@ -1739,7 +1729,7 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 							eax = LevelSelectCellNeighbours_up(MissionMenuCursorNeighbours(ebx));
 							if (eax != edi)
 								ebx = eax;
-							else if (saved_down != 0u)
+							else if (down != 0u)
 							{
 								eax = LevelSelectCellNeighbours_down(MissionMenuCursorNeighbours(ebx));
 								if (eax != edi)
@@ -1764,7 +1754,7 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 				element_handle = MEM32(esi + ebx * 4u + 0x164u);
 				eax = MissionMenuItemIsSelected(element_handle);
 				edi += eax;
-				stack_1FFFFC = edi;
+				saved_edi = edi;
 				ebp = ChapterLevelRange_first_level(LevelSelectChapterRanges((uint32_t)LevelSelectScreen_chapter(esi))) + edi;
 				L_0A2757 = true;
 			}
@@ -1776,20 +1766,20 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 	{
 		if ((int32_t)edi <= -1 || edi == (uint32_t)LevelSelectScreen_selected(esi))
 		{
-			object_handle = MEM32((uint32_t)(esi + (0x59u - x87_ftol(x87_round((double)(int32_t)stack_1FFFFC * -0.5))) * 4u));
+			object_handle = MEM32((uint32_t)(esi + (0x59u - x87_ftol(x87_round((double)(int32_t)saved_edi * -0.5))) * 4u));
 			eax = MissionMenuElementStartPulse(object_handle);
 			return eax;
 		}
 		index = edi;
 		edi = saved_arg0;
-		MenuListSetSelectedIndex(edi, index, &ignored, &esi);
+		MenuListSetSelectedIndex(esi, edi, index);
 		ebp &= ~1u;
 		level = ebp;
 		eax = LevelIsOpen(level);
 		if (eax == 0u)
 		{
 			stack = 0u;
-			stack_18 = MEM32(esi + 0x138u);
+			stack_18 = LevelSelectScreen_select_prompt(esi);
 		}
 		else
 		{
@@ -1798,21 +1788,21 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 			if (eax == 0u)
 			{
 				stack = 0u;
-				stack_18 = MEM32(esi + 0x138u);
+				stack_18 = LevelSelectScreen_select_prompt(esi);
 				element_handle = stack_18;
 				visible = stack;
 				ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_2);
-				object_handle = MEM32((uint32_t)(esi + (0x59u - x87_ftol(x87_round((double)(int32_t)stack_1FFFFC * -0.5))) * 4u));
+				object_handle = MEM32((uint32_t)(esi + (0x59u - x87_ftol(x87_round((double)(int32_t)saved_edi * -0.5))) * 4u));
 				eax = MissionMenuElementStartPulse(object_handle);
 				return eax;
 			}
 			stack = 1u;
-			stack_18 = MEM32(esi + 0x138u);
+			stack_18 = LevelSelectScreen_select_prompt(esi);
 		}
 		element_handle = stack_18;
 		visible = stack;
 		ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_2);
-		object_handle = MEM32((uint32_t)(esi + (0x59u - x87_ftol(x87_round((double)(int32_t)stack_1FFFFC * -0.5))) * 4u));
+		object_handle = MEM32((uint32_t)(esi + (0x59u - x87_ftol(x87_round((double)(int32_t)saved_edi * -0.5))) * 4u));
 		eax = MissionMenuElementStartPulse(object_handle);
 		return eax;
 	}
@@ -1825,17 +1815,18 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 {
 	bool L_0A2A9D = false, L_0A2B94 = false, L_0A2C25 = false;
 	uint32_t zero = 0;
-	uint32_t active = 0, arg0 = 0, arg5 = 0, backward = 0, data = 0, data_size = 0, down = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, element_handle = 0, esi = 0, found_port = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, left = 0, level = 0, level_select = 0, list = 0, message_id = 0, opened = 0, position = 0, receiver = 0, right = 0, screen = 0, screen_2 = 0, screen_handle = 0, sender = 0, sound_handle = 0, up = 0, visible = 0;
+	uint32_t active = 0, arg0 = 0, arg5 = 0, backward = 0, data = 0, data_size = 0, down = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, element_handle = 0, esi = 0, found_port = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, left = 0, level = 0, level_select = 0, list = 0, message_id = 0, opened = 0, position = 0, receiver = 0, right = 0, screen = 0, screen_2 = 0, screen_handle = 0, sender = 0, sound_handle = 0, up = 0, visible = 0;
 	uint32_t saved_ebp = 0, stack_C = 0, stack = 0, stack_24 = 0, stack_28 = 0, saved_arg3 = 0, saved_own_handle = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 4u;
+	frame = g_esp;
 	saved_own_handle = own_handle;
 	saved_arg3 = arg3;
 	ebx = own_handle;
 	esi = eax;
 	edi = arg3;
-	MEM32(g_esp) = Screen_port(esi);
+	MEM32(frame) = Screen_port(esi);
 	DoNothing();
 	if ((uint32_t)LevelSelectScreen_chapter(esi) == 7u)
 		PadCountOpenPorts();
@@ -1848,9 +1839,9 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 		sender = ebx;
 		message_id = 0x32CBu;
 		arg5 = 0u;
-		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
+		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3);
 	}
-	ebp = MEM32(esi + 0x18u);
+	ebp = Screen_port(esi);
 	saved_ebp = ebp;
 	do
 	{
@@ -1864,32 +1855,32 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 					{
 						edi = 1u;
 						MenuConfirmSoundAsked = 1u;
-						level = ChapterLevelRange_first_level(LevelSelectChapterRanges(MEM32(esi + 0x124u))) + MEM32(esi + 0x128u);
+						level = (uint32_t)ChapterLevelRange_first_level(LevelSelectChapterRanges((uint32_t)LevelSelectScreen_chapter(esi))) + LevelSelectScreen_selected(esi);
 						eax_2 = LevelIsOpen(level);
 						if (eax_2 == 0u)
 						{
 							g_esp = g_esp + 4u;
 							return;
 						}
-						level = ChapterLevelRange_first_level(LevelSelectChapterRanges(MEM32(esi + 0x124u))) + MEM32(esi + 0x128u);
+						level = (uint32_t)ChapterLevelRange_first_level(LevelSelectChapterRanges((uint32_t)LevelSelectScreen_chapter(esi))) + LevelSelectScreen_selected(esi);
 						LevelSetCurrent(level);
 						active = 0u;
 						screen_2 = ebx;
 						ScreenSetActive(screen_2, active);
 						active = edi;
-						screen_2 = MEM32(esi + 0x20u);
+						screen_2 = Screen_parent(esi);
 						ScreenSetActive(screen_2, active);
-						found_port = g_esp;
+						found_port = frame;
 						eax_2 = AnyPadStartOrAPressed(found_port);
 						if (eax_2 == 0u)
 						{
-							eax_2 = MEM32(esi + 0x18u);
+							eax_2 = Screen_port(esi);
 							if ((int32_t)eax_2 >= 0)
 							{
 								eax_2 = eax_2 * 0x210u;
 								if (MEM32(eax_2 + vcPad_pressed_b_VA(vcPads_VA)) != 0u)
 								{
-									MEM32(esi + 0x224u) = edi;
+									LevelSelectScreen_cancelled(esi) = edi;
 									MenuCancelSoundAsked = edi;
 									MenuPlayer1PadWatched = 0u;
 									g_esp = g_esp + 4u;
@@ -1898,7 +1889,7 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 								zero = MEM32(eax_2 + vcPad_pressed_back_VA(vcPads_VA)) == 0u;
 								if (zero == 0u)
 								{
-									MEM32(esi + 0x224u) = edi;
+									LevelSelectScreen_cancelled(esi) = edi;
 									MenuCancelSoundAsked = edi;
 									MenuPlayer1PadWatched = 0u;
 								}
@@ -1907,7 +1898,7 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 							}
 							if (vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u)
 							{
-								MEM32(esi + 0x224u) = edi;
+								LevelSelectScreen_cancelled(esi) = edi;
 								MenuCancelSoundAsked = edi;
 								MenuPlayer1PadWatched = 0u;
 							}
@@ -1916,7 +1907,7 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 								zero = vcPad_pressed_back(vcPads(3)) == 0u;
 								if (zero == 0u)
 								{
-									MEM32(esi + 0x224u) = edi;
+									LevelSelectScreen_cancelled(esi) = edi;
 									MenuCancelSoundAsked = edi;
 									MenuPlayer1PadWatched = 0u;
 									g_esp = g_esp + 4u;
@@ -1926,9 +1917,9 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 							g_esp = g_esp + 4u;
 							return;
 						}
-						eax_2 = MEM32(g_esp);
-						MEM32(esi + 0x220u) = edi;
-						MEM32(esi + 0x1Cu) = eax_2;
+						eax_2 = MEM32(frame);
+						LevelSelectScreen_confirmed(esi) = edi;
+						Screen_start_port(esi) = eax_2;
 						MenuPlayer1PadWatched = edi;
 						PlayerPorts(0) = eax_2;
 						g_esp = g_esp + 4u;
@@ -1966,12 +1957,12 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 					{
 						if (L_0A2C25)
 						{
-							if (edi <= MEM32(esi + 0x21Cu))
+							if (edi <= LevelSelectScreen_step_time(esi))
 							{
 								g_esp = g_esp + 4u;
 								return;
 							}
-							MEM32(esi + 0x21Cu) = edi + 0x18u;
+							LevelSelectScreen_step_time(esi) = edi + 0x18u;
 							edi = vcPad_pressed_left_y(vcPads(3));
 							ebx = vcPad_pressed_left_y(vcPads(2));
 							edx = vcPad_pressed_left_y(vcPads(1));
@@ -2107,8 +2098,8 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 							}
 							eax_2 = stack_C;
 							if (eax_2 != 0u || stack != 0u || ebp != 0u || ebx != 0u)
-								MEM32(esi + 0x218u) = saved_arg3 + 0x1EFu;
-							if (saved_arg3 <= MEM32(esi + 0x218u))
+								LevelSelectScreen_hold_time(esi) = saved_arg3 + 0x1EFu;
+							if (saved_arg3 <= LevelSelectScreen_hold_time(esi))
 							{
 								if (eax_2 != 0u || stack != 0u)
 									MenuCursorSoundAsked = 1u;
@@ -2229,20 +2220,20 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 											ebx = 1u;
 									}
 								}
-								MEM32(esi + 0x218u) = saved_arg3 + 0x1EFu;
+								LevelSelectScreen_hold_time(esi) = saved_arg3 + 0x1EFu;
 								eax_2 = stack_C;
 								if (eax_2 != 0u || stack != 0u)
 									MenuCursorSoundAsked = 1u;
 								else if (ebx != 0u || ebp != 0u)
 									MenuCursorSoundAsked = 1u;
 							}
-							eax_2 = MEM32(esi + 0x140u);
+							eax_2 = LevelSelectScreen_chapter_switch(esi);
 							if (eax_2 != 0u)
 							{
 								screen_2 = eax_2;
 								eax_2 = ChapterSwitchScreenGetRightTrigger(screen_2);
 								stack_24 = eax_2;
-								screen_2 = MEM32(esi + 0x140u);
+								screen_2 = LevelSelectScreen_chapter_switch(esi);
 								eax_2 = ScreenGetOpenedFlag(screen_2);
 								backward = eax_2;
 								screen = esi;
@@ -2257,13 +2248,13 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 							level_select = esi;
 							arg0 = saved_own_handle;
 							MissionMenuCursorMove(arg0, level_select, left, right, up, down);
-							ebx = (ChapterLevelRange_first_level(LevelSelectChapterRanges(MEM32(esi + 0x124u))) + MEM32(esi + 0x128u)) & ~1u;
+							ebx = ((uint32_t)ChapterLevelRange_first_level(LevelSelectChapterRanges((uint32_t)LevelSelectScreen_chapter(esi))) + LevelSelectScreen_selected(esi)) & ~1u;
 							level = ebx;
 							eax_2 = LevelIsOpen(level);
 							if (eax_2 == 0u)
 							{
 								stack_24 = 0u;
-								stack_28 = MEM32(esi + 0x138u);
+								stack_28 = LevelSelectScreen_select_prompt(esi);
 							}
 							else
 							{
@@ -2272,30 +2263,30 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 								if (eax_2 == 0u)
 								{
 									stack_24 = 0u;
-									stack_28 = MEM32(esi + 0x138u);
+									stack_28 = LevelSelectScreen_select_prompt(esi);
 								}
 								else
 								{
 									stack_24 = 1u;
-									stack_28 = MEM32(esi + 0x138u);
+									stack_28 = LevelSelectScreen_select_prompt(esi);
 								}
 							}
 							element_handle = stack_28;
 							visible = stack_24;
 							ScreenElementSetVisible(element_handle, visible, &ignored, &ignored_3);
-							eax_2 = MEM32(esi + 0x18u);
+							eax_2 = Screen_port(esi);
 							if ((int32_t)eax_2 < 0)
 							{
 								if (vcPad_pressed_x(vcPads(0)) != 0u || vcPad_pressed_x(vcPads(1)) != 0u || vcPad_pressed_x(vcPads(2)) != 0u)
 								{
-									element_handle = MEM32((uint32_t)(esi + (0x59u - x87_ftol(x87_round((double)(int32_t)MEM32(esi + 0x128u) * -0.5))) * 4u));
+									element_handle = MEM32((uint32_t)(esi + (0x59u - x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(esi) * -0.5))) * 4u));
 									MissionMenuItemToggleSelected(element_handle);
-									element_handle = MEM32((uint32_t)(esi + (0x59u - x87_ftol(x87_round((double)(int32_t)MEM32(esi + 0x128u) * -0.5))) * 4u));
+									element_handle = MEM32((uint32_t)(esi + (0x59u - x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(esi) * -0.5))) * 4u));
 									eax_2 = MissionMenuItemIsSelected(element_handle);
-									index = eax_2 - (x87_ftol(x87_round((double)(int32_t)MEM32(esi + 0x128u) * -0.5)) << 1);
+									index = eax_2 - (x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(esi) * -0.5)) << 1);
 									edi = saved_own_handle;
-									MenuListSetSelectedIndex(edi, index, &ignored, &esi);
-									stack_24 = MEM32(esi + 0x10u);
+									MenuListSetSelectedIndex(esi, edi, index);
+									stack_24 = Screen_camera(esi);
 									list = LevelSelectScreenToggleSounds_VA;
 									eax_2 = vcObjectListGetNext(list);
 									sound_handle = eax_2;
@@ -2314,15 +2305,15 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 								{
 									if (vcPad_pressed_y(vcPads(0)) != 0u || vcPad_pressed_y(vcPads(1)) != 0u || vcPad_pressed_y(vcPads(2)) != 0u)
 									{
-										if (MEM32(esi + 0x13Cu) == 0u)
+										if (LevelSelectScreen_awards_prompt(esi) == 0u)
 										{
 											g_esp = g_esp + 4u;
 											return;
 										}
 										MenuCursorSoundAsked = 1u;
-										level = ChapterLevelRange_first_level(LevelSelectChapterRanges(MEM32(esi + 0x124u))) + MEM32(esi + 0x128u);
+										level = (uint32_t)ChapterLevelRange_first_level(LevelSelectChapterRanges((uint32_t)LevelSelectScreen_chapter(esi))) + LevelSelectScreen_selected(esi);
 										LevelSetCurrent(level);
-										MEM32(esi + 0x228u) = 1u;
+										LevelSelectScreen_awards_asked(esi) = 1u;
 										g_esp = g_esp + 4u;
 										return;
 									}
@@ -2335,26 +2326,26 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 									g_esp = g_esp + 4u;
 									return;
 								}
-								if (MEM32(esi + 0x13Cu) == 0u)
+								if (LevelSelectScreen_awards_prompt(esi) == 0u)
 								{
 									g_esp = g_esp + 4u;
 									return;
 								}
 								MenuCursorSoundAsked = 1u;
-								level = ChapterLevelRange_first_level(LevelSelectChapterRanges(MEM32(esi + 0x124u))) + MEM32(esi + 0x128u);
+								level = (uint32_t)ChapterLevelRange_first_level(LevelSelectChapterRanges((uint32_t)LevelSelectScreen_chapter(esi))) + LevelSelectScreen_selected(esi);
 								LevelSetCurrent(level);
-								MEM32(esi + 0x228u) = 1u;
+								LevelSelectScreen_awards_asked(esi) = 1u;
 								g_esp = g_esp + 4u;
 								return;
 							}
-							element_handle = MEM32((uint32_t)(esi + (0x59u - x87_ftol(x87_round((double)(int32_t)MEM32(esi + 0x128u) * -0.5))) * 4u));
+							element_handle = MEM32((uint32_t)(esi + (0x59u - x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(esi) * -0.5))) * 4u));
 							MissionMenuItemToggleSelected(element_handle);
-							element_handle = MEM32((uint32_t)(esi + (0x59u - x87_ftol(x87_round((double)(int32_t)MEM32(esi + 0x128u) * -0.5))) * 4u));
+							element_handle = MEM32((uint32_t)(esi + (0x59u - x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(esi) * -0.5))) * 4u));
 							eax_2 = MissionMenuItemIsSelected(element_handle);
-							index = eax_2 - (x87_ftol(x87_round((double)(int32_t)MEM32(esi + 0x128u) * -0.5)) << 1);
+							index = eax_2 - (x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(esi) * -0.5)) << 1);
 							edi = saved_own_handle;
-							MenuListSetSelectedIndex(edi, index, &ignored, &esi);
-							stack_24 = MEM32(esi + 0x10u);
+							MenuListSetSelectedIndex(esi, edi, index);
+							stack_24 = Screen_camera(esi);
 							list = LevelSelectScreenToggleSounds_VA;
 							eax_2 = vcObjectListGetNext(list);
 							sound_handle = eax_2;
@@ -2375,10 +2366,11 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 uint32_t MissionLogAddText(uint32_t ebp, uint32_t text_number)
 {
 	uint8_t kind = 0;
-	uint32_t count = 0, eax = 0, ecx = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, texts = 0;
+	uint32_t count = 0, eax = 0, ecx = 0, edx = 0, esi = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, texts = 0;
 
-	eax = MissionLogScreenHandle;
 	g_esp = g_esp - 0x80u;
+	frame = g_esp;
+	eax = MissionLogScreenHandle;
 	if (eax == 0u)
 	{
 		g_esp = g_esp + 0x80u;
@@ -2410,15 +2402,15 @@ uint32_t MissionLogAddText(uint32_t ebp, uint32_t text_number)
 	do
 	{
 		if (MissionLogScreen_count(eax) <= (int32_t)ecx)
-			MEM32(g_esp + ecx * 4u) = 0u;
+			MEM32(frame + ecx * 4u) = 0u;
 		else
-			MEM32(g_esp + ecx * 4u) = MEM32(edx);
+			MEM32(frame + ecx * 4u) = MEM32(edx);
 		ecx++;
 		edx += 4u;
 	} while ((int32_t)ecx < 0x20);
 	kind = 2u;
 	count = MissionLogScreen_count(eax);
-	texts = g_esp;
+	texts = frame;
 	list = MissionLogScreen_list(eax);
 	MenuListScreenSetTexts(list, texts, count, kind, &ignored_3, &ebp);
 	g_esp = g_esp + 0x80u;
@@ -2426,7 +2418,7 @@ uint32_t MissionLogAddText(uint32_t ebp, uint32_t text_number)
 }
 
 /* Sends the draw message (0x32CA) to the mission log, if there is one. */
-uint32_t MissionLogDraw(uint32_t esi)
+void MissionLogDraw(void)
 {
 	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0;
 
@@ -2439,19 +2431,17 @@ uint32_t MissionLogDraw(uint32_t esi)
 		sender = eax;
 		message_id = 0x32CAu;
 		arg5 = 0u;
-		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
+		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3);
 	}
-	return esi;
 }
 
 /* Places the mission log's list at a point, 520 x 280 (MenuListScreenSetBounds). */
-void MissionLogPlace(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t list_position, uint32_t placement)
+void MissionLogPlace(uint32_t edi, uint32_t list_position, uint32_t placement)
 {
 	uint32_t eax = 0, handle = 0, height = 0, ignored = 0, ignored_2 = 0, list = 0, place = 0, position = 0, text_kind = 0, text_size = 0, width = 0;
-	uint32_t saved_placement = 0, saved_list_position = 0;
+	uint32_t saved_list_position = 0;
 
 	saved_list_position = list_position;
-	saved_placement = placement;
 	eax = MissionLogScreenHandle;
 	if (eax == 0u)
 		return;
@@ -2466,14 +2456,14 @@ void MissionLogPlace(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uin
 	text_size = 0x10u;
 	height = 0x118u;
 	width = 0x208u;
-	place = saved_placement;
+	place = placement;
 	position = saved_list_position;
 	list = MissionLogScreen_list(eax);
-	MenuListScreenSetBounds(list, position, place, width, height, text_size, text_kind, &ebx, &ebp, &esi, &edi);
+	MenuListScreenSetBounds(edi, list, position, place, width, height, text_size, text_kind);
 }
 
 /* Tells the mission log to read the pad (0x32CB), if there is one. */
-uint32_t MissionLogReadPad(uint32_t esi)
+void MissionLogReadPad(void)
 {
 	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0;
 
@@ -2486,9 +2476,8 @@ uint32_t MissionLogReadPad(uint32_t esi)
 		sender = eax;
 		message_id = 0x32CBu;
 		arg5 = 0u;
-		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
+		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3);
 	}
-	return esi;
 }
 
 /* Initializes a screen element with ScreenInitialize, sets scrollbar flags, creates a GameObject with
@@ -2496,14 +2485,15 @@ uint32_t MissionLogReadPad(uint32_t esi)
    ScreenAddElement. */
 void MissionMenuScrollBarCreate(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t screen_handle)
 {
-	uint32_t eax_2 = 0, ebp = 0, ecx = 0, edi = 0, element = 0, element_2 = 0, element_handle = 0, family = 0, from = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, screen = 0, screen_2 = 0, size = 0, start = 0, start_data = 0, start_data_size = 0, to = 0, type = 0;
+	uint32_t eax_2 = 0, ebp = 0, ecx = 0, edi = 0, element = 0, element_2 = 0, element_handle = 0, family = 0, frame = 0, from = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, screen = 0, screen_2 = 0, size = 0, start = 0, start_data = 0, start_data_size = 0, to = 0, type = 0;
 
+	g_esp = g_esp - 0x1Cu;
+	frame = g_esp;
 	ebp = screen_handle;
 	start = eax;
 	screen_2 = ebp;
-	g_esp = g_esp - 0x1Cu;
 	ScreenInitialize(edx, screen_2, start);
-	x86_rep_stos32(g_esp, 0u, 7u);
+	x86_rep_stos32(frame, 0u, 7u);
 	edi = esi + 0x14Cu;
 	from = esi;
 	to = edi;
@@ -2516,28 +2506,28 @@ void MissionMenuScrollBarCreate(uint32_t eax, uint32_t edx, uint32_t esi, uint32
 	MEM32(esi + 0x134u) = 1u;
 	MEM32(esi + 0x124u) = 1u;
 	MEM32(esi + 0x128u) = 1u;
-	MEM32(g_esp + 0x18u) = 1u;
-	MEM32(g_esp + 0x10u) = 0u;
-	MEM32(g_esp + 0x14u) = ebp;
+	MEM32(frame + 0x18u) = 1u;
+	MEM32(frame + 0x10u) = 0u;
+	MEM32(frame + 0x14u) = ebp;
 	x86_call(vcRectCopy_entry, 0x000B8CB4u, 2, to, from);
 	ignored = g_eax;
 	ignored_2 = g_edx;
 	from = edi;
-	to = g_esp;
+	to = frame;
 	x86_call(vcRectCopy_entry, 0x000B8CBFu, 2, to, from);
 	ignored = g_eax;
 	ignored_2 = g_edx;
-	ecx = MEM32(g_esp + 4u);
-	eax_2 = MEM32(g_esp + 8u);
-	edi = MEM32(g_esp + 0xCu);
-	MEM32(g_esp) = MEM32(g_esp) + 0x3Bu;
+	ecx = MEM32(frame + 4u);
+	eax_2 = MEM32(frame + 8u);
+	edi = MEM32(frame + 0xCu);
+	MEM32(frame) = MEM32(frame) + 0x3Bu;
 	start_data_size = 0x1Cu;
-	start_data = g_esp;
+	start_data = frame;
 	type = 1u;
 	family = 0xCu;
-	MEM32(g_esp + 4u) = ecx + 2u;
-	MEM32(g_esp + 8u) = eax_2 - 0x83u;
-	MEM32(g_esp + 0xCu) = edi + 0x10u;
+	MEM32(frame + 4u) = ecx + 2u;
+	MEM32(frame + 8u) = eax_2 - 0x83u;
+	MEM32(frame + 0xCu) = edi + 0x10u;
 	GameObjectCreate(family, type, start_data, start_data_size, &eax_2, &ignored_3, &ignored_2);
 	MEM32(esi + 0x148u) = eax_2;
 	if (eax_2 != 0u)
@@ -2550,25 +2540,27 @@ void MissionMenuScrollBarCreate(uint32_t eax, uint32_t edx, uint32_t esi, uint32
 		ScreenAddElement(screen_2, element, &ignored, &ignored_3);
 		screen = MEM32(esi + 0x148u);
 		element_2 = ebp;
-		ScreenElementSendSelect(element_2, screen, &ignored, &ignored_3, &esi);
+		ScreenElementSendSelect(element_2, screen, &ignored, &ignored_3);
 	}
 	g_esp = g_esp + 0x1Cu;
 }
 
 /* Draws the mission menu scrollbar arrows and track by calling QuadDrawClipped with various static
    rectangles, and calls ScreenDrawElements at the end. */
-void MissionMenuScrollBarDraw(uint32_t ebx, uint32_t esi, uint32_t edi, uint32_t screen_handle)
+void MissionMenuScrollBarDraw(uint32_t esi, uint32_t screen_handle)
 {
-	uint32_t arg1 = 0, element = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, screen = 0, size = 0, x = 0, y = 0;
-	uint32_t stack = 0, saved_screen_handle = 0;
+	uint32_t arg1 = 0, eax = 0, element = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, screen = 0, size = 0, x = 0, y = 0;
+	uint32_t saved_eax = 0, saved_screen_handle = 0;
+	double ignored64 = 0;
 
 	saved_screen_handle = screen_handle;
 	StringTableGet();
 	vcSprite_width_BITS(ChapterSwitchScreenHeaderLeftSprite_VA) = 0x43220000u;
 	vcSprite_width_BITS(ChapterSwitchScreenHeaderRightSprite_VA) = 0x43222666u;
 	y = float_to_bits((float)(double)(int32_t)ChapterSwitchScreen_bar_y(esi));
-	stack = ChapterSwitchScreen_bar_x(esi) + 0x10u;
-	x = float_to_bits((float)x87_round((double)(int32_t)stack - 1.15f));
+	eax = ChapterSwitchScreen_bar_x(esi) + 0x10u;
+	saved_eax = eax;
+	x = float_to_bits((float)x87_round((double)(int32_t)eax - 1.15f));
 	element = ChapterSwitchScreenHeaderLeftSprite_VA;
 	QuadDrawClipped(element, x, y, &ignored, &ignored_2, &ignored_3);
 	y = float_to_bits((float)(double)(int32_t)ChapterSwitchScreen_bar_y(esi));
@@ -2590,11 +2582,13 @@ void MissionMenuScrollBarDraw(uint32_t ebx, uint32_t esi, uint32_t edi, uint32_t
 		QuadDrawClipped(element, x, y, &ignored, &ignored_2, &ignored_3);
 	}
 	size = 0x41800000u;
-	ignored = x86_call(vcTextSetSize_entry, 0x000B8E42u, 1, size);
-	x87_pop();
+	x86_call(vcTextSetSize_entry, 0x000B8E42u, 1, size);
+	ignored = g_eax;
+	ignored64 = x87_pop();
 	size = 0x41600000u;
-	ignored = x86_call(vcTextSetSize_entry, 0x000B8E4Eu, 1, size);
-	x87_pop();
+	x86_call(vcTextSetSize_entry, 0x000B8E4Eu, 1, size);
+	ignored = g_eax;
+	ignored64 = x87_pop();
 	if (ChapterSwitchScreen_buttons_shown(esi) != 0u)
 	{
 		y = float_to_bits((float)x87_round((double)(int32_t)ChapterSwitchScreen_bar_y(esi) - 2.0));
@@ -2621,8 +2615,8 @@ void MissionMenuScrollBarDraw(uint32_t ebx, uint32_t esi, uint32_t edi, uint32_t
 		QuadDrawClipped(element, x, y, &ignored, &ignored_2, &ignored_3);
 	}
 	screen = saved_screen_handle;
-	arg1 = stack;
-	ScreenDrawElements(screen, arg1, &ignored, &ebx, &esi, &edi);
+	arg1 = saved_eax;
+	ScreenDrawElements(screen, arg1);
 }
 
 /* It updates the scroll offsets at +0x78 and +0x7C of a mission menu item based on the item's flag at
@@ -2882,37 +2876,27 @@ void MissionMenuScreenElementConstruct(uint32_t eax, uint32_t esi, uint32_t edi,
 
 /* Draws a MissionMenuScreenElement by calling QuadDrawClipped for its quads and UiElementSetColor for
    its draw state, using the element's position, size and color fields. */
-uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi)
+uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t esi, uint32_t edi)
 {
 	bool L_0E6F04 = false, L_0E713A = false, L_0E7144 = false, L_0E7148 = false, L_0E71C4 = false, L_0E7240 = false, L_0E74F0 = false;
-	uint32_t color = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, element = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, x = 0, y = 0;
+	uint32_t arg1 = 0, arg2 = 0, color = 0, eax = 0, ebx = 0, ecx = 0, edi_2 = 0, element = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, x = 0, x_2 = 0, y = 0;
+	uint32_t stack_20 = 0, stack_2C = 0, saved_edi = 0;
+	float stack = 0, stack_10 = 0, stack_14 = 0, stack_1C = 0, stack_24 = 0, stack_28 = 0;
 	uint64_t t1 = 0, t2 = 0;
-	double f0 = 0, f0_2 = 0, f1 = 0;
+	double f0 = 0, f0_2 = 0;
 
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebp;
-	ebp_2 = g_esp;
-	g_esp = g_esp & ~7u;
-	g_esp = g_esp - 0x28u;
+	g_esp = g_esp - 8u;
+	frame = g_esp;
 	eax = ScreenElement_rect(esi)[0];
 	ecx = ScreenElement_rect(esi)[1];
-	MEM32(g_esp + 0xCu) = eax;
-	f0 = (double)(int32_t)MEM32(g_esp + 0xCu);
-	MEM32(g_esp + 0xCu) = ecx;
-	f0 = x87_round(f0 + (double)MissionMenuElement_first_offset_x(esi));
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = ebx;
-	g_esp = g_esp - 4u;
-	MEM32(g_esp) = edi;
-	MEMF(g_esp + 0x18u) = (float)f0;
-	f0 = (double)(int32_t)MEM32(g_esp + 0x14u);
-	MEM32(g_esp + 0x14u) = eax + 8u;
+	saved_edi = edi;
+	stack_1C = (float)x87_round((double)(int32_t)eax + (double)MissionMenuElement_first_offset_x(esi));
+	f0 = (double)(int32_t)ecx;
+	stack_20 = eax + 8u;
 	eax = MissionMenuElement_selected(esi);
-	MEMF(g_esp + 0x20u) = (float)x87_round(f0 + (double)MissionMenuElement_first_offset_y(esi));
-	f0 = (double)(int32_t)MEM32(g_esp + 0x14u);
-	MEM32(g_esp + 0x14u) = ecx + 8u;
-	MEMF(g_esp + 0x24u) = (float)x87_round(f0 + (double)MissionMenuElement_second_offset_x(esi));
-	MEMF(g_esp + 0x2Cu) = (float)x87_round((double)(int32_t)MEM32(g_esp + 0x14u) + (double)MissionMenuElement_second_offset_y(esi));
+	stack_14 = (float)x87_round(f0 + (double)MissionMenuElement_first_offset_y(esi));
+	stack_10 = (float)x87_round((double)(int32_t)stack_20 + (double)MissionMenuElement_second_offset_x(esi));
+	stack = (float)x87_round((double)(int32_t)(ecx + 8u) + (double)MissionMenuElement_second_offset_y(esi));
 	if (eax == 0u)
 	{
 		L_0E6F04 = MissionMenuElement_toggled(esi) == 0u;
@@ -2924,76 +2908,47 @@ uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t ebx, uint32_t ebp, 
 		eax = MissionMenuElement_first_picture(esi);
 		if (eax != 0u)
 		{
-			edi_2 = MEM32(g_esp + 0x20u);
-			ebx_2 = MEM32(g_esp + 0x18u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = edi_2;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = ebx_2;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax;
-			element = MEM32(g_esp);
-			x = MEM32(g_esp + 4u);
-			y = MEM32(g_esp + 8u);
-			QuadDrawClipped(element, x, y, &ignored, &ignored_2, &edx);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = MissionMenuElement_first_colour(esi);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = MissionMenuElementGUIMissionMenuSprite_VA;
-			element = MEM32(g_esp);
-			color = MEM32(g_esp + 4u);
+			edi_2 = float_to_bits(stack_14);
+			ebx = float_to_bits(stack_1C);
+			MEM32(frame + 4u) = edi_2;
+			MEM32(frame) = ebx;
+			element = eax;
+			x_2 = MEM32(frame);
+			y = MEM32(frame + 4u);
+			QuadDrawClipped(element, x_2, y, &ignored, &ignored_2, &edx);
+			color = MissionMenuElement_first_colour(esi);
+			element = MissionMenuElementGUIMissionMenuSprite_VA;
 			UiElementSetColor(element, color);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = edi_2;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = ebx_2;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = MissionMenuElementGUIMissionMenuSprite_VA;
-			element = MEM32(g_esp);
-			x = MEM32(g_esp + 4u);
-			y = MEM32(g_esp + 8u);
-			QuadDrawClipped(element, x, y, &ignored, &ignored_2, &edx);
-			g_esp = g_esp + 0x20u;
+			y = edi_2;
+			x_2 = ebx;
+			element = MissionMenuElementGUIMissionMenuSprite_VA;
+			QuadDrawClipped(element, x_2, y, &ignored, &ignored_2, &edx);
 			if (MissionMenuElement_second_shown(esi) != 0u || (MEM8(ScreenElement_flags_VA(esi)) & 1u) == 0u || (uint32_t)MenuHighlightOn == 0u)
 			{
 				edx = MissionMenuElementColourBlue & 0xFFu;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = ((((((uint32_t)MissionMenuElement_first_scroll(esi) << 8) | (MissionMenuElementColourRed & 0xFFu)) << 8) | (MissionMenuElementColourGreen & 0xFFu)) << 8) | edx;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = MissionMenuElementGUIMainMenuSprite_VA;
-				element = MEM32(g_esp);
-				color = MEM32(g_esp + 4u);
+				MEM32(frame + 4u) = ((((((uint32_t)MissionMenuElement_first_scroll(esi) << 8) | (MissionMenuElementColourRed & 0xFFu)) << 8) | (MissionMenuElementColourGreen & 0xFFu)) << 8) | edx;
+				MEM32(frame) = MissionMenuElementGUIMainMenuSprite_VA;
+				element = MEM32(frame);
+				color = MEM32(frame + 4u);
 				UiElementSetColor(element, color);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = edi_2;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = ebx_2;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = MissionMenuElementGUIMainMenuSprite_VA;
-				element = MEM32(g_esp);
-				x = MEM32(g_esp + 4u);
-				y = MEM32(g_esp + 8u);
-				QuadDrawClipped(element, x, y, &ignored, &ignored_2, &edx);
-				g_esp = g_esp + 0x14u;
+				y = edi_2;
+				x_2 = ebx;
+				element = MissionMenuElementGUIMainMenuSprite_VA;
+				QuadDrawClipped(element, x_2, y, &ignored, &ignored_2, &edx);
 			}
 			if (MissionMenuElement_first_mark(esi) != 0u)
 			{
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0xFFFFFFFFu;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = MissionMenuElementPictureSprite_VA;
-				element = MEM32(g_esp);
-				color = MEM32(g_esp + 4u);
+				MEM32(frame + 4u) = 0xFFFFFFFFu;
+				MEM32(frame) = MissionMenuElementPictureSprite_VA;
+				element = MEM32(frame);
+				color = MEM32(frame + 4u);
 				UiElementSetColor(element, color);
-				MEMF(g_esp + 4u) = (float)x87_round(FLOAT_AT(g_esp + 0x28u) + 3.0);
-				MEMF(g_esp) = (float)x87_round(FLOAT_AT(g_esp + 0x20u) + 3.0);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = MissionMenuElementPictureSprite_VA;
-				element = MEM32(g_esp);
-				x = MEM32(g_esp + 4u);
-				y = MEM32(g_esp + 8u);
-				QuadDrawClipped(element, x, y, &ignored, &ignored_2, &edx);
-				g_esp = g_esp + 0xCu;
+				MEMF(frame + 4u) = (float)x87_round(stack_14 + 3.0);
+				MEMF(frame) = (float)x87_round(stack_1C + 3.0);
+				element = MissionMenuElementPictureSprite_VA;
+				x_2 = MEM32(frame);
+				y = MEM32(frame + 4u);
+				QuadDrawClipped(element, x_2, y, &ignored, &ignored_2, &edx);
 			}
 		}
 		eax = MissionMenuElement_second_shown(esi);
@@ -3002,119 +2957,88 @@ uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t ebx, uint32_t ebp, 
 			eax = MissionMenuElement_second_picture(esi);
 			if (eax == 0u)
 			{
-				g_esp = ebp_2;
-				g_esp = g_esp + 4u;
+				g_esp = g_esp + 8u;
 				return eax;
 			}
-			edi_2 = MEM32(g_esp + 0x2Cu);
-			ebx_2 = MEM32(g_esp + 0x24u);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = edi_2;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = ebx_2;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax;
-			element = MEM32(g_esp);
-			x = MEM32(g_esp + 4u);
-			y = MEM32(g_esp + 8u);
-			QuadDrawClipped(element, x, y, &ignored, &ignored_2, &edx);
-			g_esp = g_esp + 0xCu;
+			edi_2 = float_to_bits(stack);
+			ebx = float_to_bits(stack_10);
+			MEM32(frame + 4u) = edi_2;
+			MEM32(frame) = ebx;
+			element = eax;
+			x_2 = MEM32(frame);
+			y = MEM32(frame + 4u);
+			QuadDrawClipped(element, x_2, y, &ignored, &ignored_2, &edx);
 			if ((uint32_t)MenuHighlightOn == 0u || (MEM8(ScreenElement_flags_VA(esi)) & 1u) == 0u)
-			{
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = MissionMenuElement_second_colour(esi);
-			}
+				MEM32(frame + 4u) = MissionMenuElement_second_colour(esi);
 			else
 			{
-				MEM32(g_esp + 0x14u) = MissionMenuElement_pulse(esi);
-				f0 = (double)(int32_t)MEM32(g_esp + 0x14u);
-				MEMF(g_esp + 0x10u) = (float)x87_round(f0 - 4.0);
-				MEMF(g_esp + 0x14u) = (float)f0;
-				f1 = FLOAT_AT(g_esp + 0x10u);
-				ecx = MEM32(g_esp + 0x14u);
-				MEM32(g_esp + 8u) = ecx;
-				if (f1 < f0)
+				f0 = (double)(int32_t)MissionMenuElement_pulse(esi);
+				stack_24 = (float)x87_round(f0 - 4.0);
+				stack_20 = float_to_bits((float)f0);
+				ecx = stack_20;
+				stack_2C = ecx;
+				if (stack_24 < f0)
 				{
 					do
 					{
-						if (FLOAT_AT(g_esp + 8u) > 0.0f && FLOAT_AT(g_esp + 8u) <= 4.0)
+						if (x87_float(stack_2C) > 0.0f && x87_float(stack_2C) <= 4.0)
 						{
-							f0 = FLOAT_AT(g_esp + 8u);
-							g_esp = g_esp - 8u;
+							f0 = x87_float(stack_2C);
 							f0 = x87_round(f0 + f0);
-							MEMF(g_esp + 0x14u) = (float)f0;
+							stack_28 = (float)f0;
 							vcSprite_width(MissionMenuElementGUIMissionMenuSprite_VA) = (float)x87_round(f0 + (double)vcSprite_width(MissionMenuElementGUIMissionMenuSprite_VA));
-							vcSprite_height(MissionMenuElementGUIMissionMenuSprite_VA) = (float)x87_round(FLOAT_AT(g_esp + 0x14u) + (double)vcSprite_height(MissionMenuElementGUIMissionMenuSprite_VA));
-							MEMD(g_esp) = x87_round(x87_round(x87_round(FLOAT_AT(g_esp + 0x10u) - FLOAT_AT(g_esp + 0x18u)) / x87_round(FLOAT_AT(g_esp + 0x1Cu) - FLOAT_AT(g_esp + 0x18u))) * 255.0);
+							vcSprite_height(MissionMenuElementGUIMissionMenuSprite_VA) = (float)x87_round(stack_28 + (double)vcSprite_height(MissionMenuElementGUIMissionMenuSprite_VA));
+							MEMD(frame) = x87_round(x87_round(x87_round(x87_float(stack_2C) - stack_24) / x87_round(x87_float(stack_20) - stack_24)) * 255.0);
+							x = MEM32(frame);
+							arg1 = MEM32(frame + 4u);
+							arg2 = saved_edi;
 							g_ecx = ecx;
 							g_edx = edx;
-							x86_call(crt_floor, 0x000E7403u, 0);
+							x86_call(crt_floor, 0x000E7403u, 3, x, arg1, arg2);
+							ecx = g_ecx;
+							edx = g_edx;
 							f0_2 = x87_pop();
 							t1 = x87_ftol(f0_2);
 							edx = t1 >> 32;
-							g_esp = g_esp - 4u;
-							MEM32(g_esp) = (t1 << 24) | 0x4FBEF2u;
-							g_esp = g_esp - 4u;
-							MEM32(g_esp) = MissionMenuElementGUIMissionMenuSprite_VA;
-							element = MEM32(g_esp);
-							color = MEM32(g_esp + 4u);
+							color = (t1 << 24) | 0x4FBEF2u;
+							element = MissionMenuElementGUIMissionMenuSprite_VA;
 							UiElementSetColor(element, color);
-							f0 = x87_round(FLOAT_AT(g_esp + 0x3Cu) - FLOAT_AT(g_esp + 0x18u));
-							g_esp = g_esp + 8u;
-							MEMF(g_esp + 4u) = (float)f0;
-							MEMF(g_esp) = (float)x87_round(FLOAT_AT(g_esp + 0x2Cu) - FLOAT_AT(g_esp + 0x10u));
-							g_esp = g_esp - 4u;
-							MEM32(g_esp) = MissionMenuElementGUIMissionMenuSprite_VA;
-							element = MEM32(g_esp);
-							x = MEM32(g_esp + 4u);
-							y = MEM32(g_esp + 8u);
-							QuadDrawClipped(element, x, y, &ignored, &ecx, &edx);
-							f0 = x87_round((double)vcSprite_width(MissionMenuElementGUIMissionMenuSprite_VA) - FLOAT_AT(g_esp + 0x18u));
-							g_esp = g_esp + 0xCu;
-							vcSprite_width(MissionMenuElementGUIMissionMenuSprite_VA) = (float)f0;
-							vcSprite_height(MissionMenuElementGUIMissionMenuSprite_VA) = (float)x87_round((double)vcSprite_height(MissionMenuElementGUIMissionMenuSprite_VA) - FLOAT_AT(g_esp + 0xCu));
+							MEMF(frame + 4u) = (float)x87_round(stack - x87_float(stack_2C));
+							MEMF(frame) = (float)x87_round(stack_10 - x87_float(stack_2C));
+							element = MissionMenuElementGUIMissionMenuSprite_VA;
+							x_2 = MEM32(frame);
+							y = MEM32(frame + 4u);
+							QuadDrawClipped(element, x_2, y, &ignored, &ecx, &edx);
+							vcSprite_width(MissionMenuElementGUIMissionMenuSprite_VA) = (float)x87_round((double)vcSprite_width(MissionMenuElementGUIMissionMenuSprite_VA) - stack_28);
+							vcSprite_height(MissionMenuElementGUIMissionMenuSprite_VA) = (float)x87_round((double)vcSprite_height(MissionMenuElementGUIMissionMenuSprite_VA) - stack_28);
 						}
-						f0 = x87_round(FLOAT_AT(g_esp + 8u) - 1.0);
-						MEMF(g_esp + 8u) = (float)f0;
-					} while (f0 > FLOAT_AT(g_esp + 0x10u));
+						f0 = x87_round(x87_float(stack_2C) - 1.0);
+						stack_2C = float_to_bits((float)f0);
+					} while (f0 > stack_24);
 				}
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = MissionMenuElement_second_colour(esi);
+				MEM32(frame + 4u) = MissionMenuElement_second_colour(esi);
 			}
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = MissionMenuElementGUIMissionMenuSprite_VA;
-			element = MEM32(g_esp);
-			color = MEM32(g_esp + 4u);
+			MEM32(frame) = MissionMenuElementGUIMissionMenuSprite_VA;
+			element = MEM32(frame);
+			color = MEM32(frame + 4u);
 			UiElementSetColor(element, color);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = edi_2;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = ebx_2;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = MissionMenuElementGUIMissionMenuSprite_VA;
-			element = MEM32(g_esp);
-			x = MEM32(g_esp + 4u);
-			y = MEM32(g_esp + 8u);
-			QuadDrawClipped(element, x, y, &ignored, &ignored_2, &ignored_3);
-			g_esp = g_esp + 0x14u;
+			y = edi_2;
+			x_2 = ebx;
+			element = MissionMenuElementGUIMissionMenuSprite_VA;
+			QuadDrawClipped(element, x_2, y, &ignored, &ignored_2, &ignored_3);
 			if (MissionMenuElement_second_mark(esi) != 0u)
 			{
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0xFFFFFFFFu;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = MissionMenuElementPictureSprite_VA;
-				element = MEM32(g_esp);
-				color = MEM32(g_esp + 4u);
+				MEM32(frame + 4u) = 0xFFFFFFFFu;
+				MEM32(frame) = MissionMenuElementPictureSprite_VA;
+				element = MEM32(frame);
+				color = MEM32(frame + 4u);
 				UiElementSetColor(element, color);
-				MEMF(g_esp + 4u) = (float)x87_round(FLOAT_AT(g_esp + 0x34u) + 3.0);
-				MEMF(g_esp) = (float)x87_round(FLOAT_AT(g_esp + 0x2Cu) + 3.0);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = MissionMenuElementPictureSprite_VA;
-				element = MEM32(g_esp);
-				x = MEM32(g_esp + 4u);
-				y = MEM32(g_esp + 8u);
-				QuadDrawClipped(element, x, y, &ignored, &ignored_2, &ignored_3);
-				g_esp = g_esp + 0xCu;
+				MEMF(frame + 4u) = (float)x87_round(stack + 3.0);
+				MEMF(frame) = (float)x87_round(stack_10 + 3.0);
+				element = MissionMenuElementPictureSprite_VA;
+				x_2 = MEM32(frame);
+				y = MEM32(frame + 4u);
+				QuadDrawClipped(element, x_2, y, &ignored, &ignored_2, &ignored_3);
 			}
 			L_0E74F0 = (MEM8(ScreenElement_flags_VA(esi)) & 1u) == 0u;
 			if (!L_0E74F0)
@@ -3124,47 +3048,31 @@ uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t ebx, uint32_t ebp, 
 			}
 			if (L_0E74F0)
 			{
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = ((((((uint32_t)MissionMenuElement_second_scroll(esi) << 8) | (MissionMenuElementColourRed & 0xFFu)) << 8) | (MissionMenuElementColourGreen & 0xFFu)) << 8) | (MissionMenuElementColourBlue & 0xFFu);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = MissionMenuElementGUIMainMenuSprite_VA;
-				element = MEM32(g_esp);
-				color = MEM32(g_esp + 4u);
+				MEM32(frame + 4u) = ((((((uint32_t)MissionMenuElement_second_scroll(esi) << 8) | (MissionMenuElementColourRed & 0xFFu)) << 8) | (MissionMenuElementColourGreen & 0xFFu)) << 8) | (MissionMenuElementColourBlue & 0xFFu);
+				MEM32(frame) = MissionMenuElementGUIMainMenuSprite_VA;
+				element = MEM32(frame);
+				color = MEM32(frame + 4u);
 				UiElementSetColor(element, color);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = edi_2;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = ebx_2;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = MissionMenuElementGUIMainMenuSprite_VA;
-				element = MEM32(g_esp);
-				x = MEM32(g_esp + 4u);
-				y = MEM32(g_esp + 8u);
-				QuadDrawClipped(element, x, y, &ignored, &ignored_2, &ignored_3);
+				y = edi_2;
+				x_2 = ebx;
+				element = MissionMenuElementGUIMainMenuSprite_VA;
+				QuadDrawClipped(element, x_2, y, &ignored, &ignored_2, &ignored_3);
 				eax = MissionMenuElement_second_mark(esi);
-				g_esp = g_esp + 0x14u;
-				if (eax == 0u)
+				if (eax != 0u)
 				{
-					g_esp = ebp_2;
-					g_esp = g_esp + 4u;
-					return eax;
+					MEM32(frame + 4u) = 0xFFFFFFFFu;
+					MEM32(frame) = MissionMenuElementPictureSprite_VA;
+					element = MEM32(frame);
+					color = MEM32(frame + 4u);
+					eax = UiElementSetColor(element, color);
+					MEMF(frame + 4u) = (float)x87_round(stack + 3.0);
+					f0 = stack_10;
+					MEMF(frame) = (float)x87_round(f0 + 3.0);
+					element = MissionMenuElementPictureSprite_VA;
+					x_2 = MEM32(frame);
+					y = MEM32(frame + 4u);
+					QuadDrawClipped(element, x_2, y, &eax, &ignored_2, &ignored_3);
 				}
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0xFFFFFFFFu;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = MissionMenuElementPictureSprite_VA;
-				element = MEM32(g_esp);
-				color = MEM32(g_esp + 4u);
-				eax = UiElementSetColor(element, color);
-				MEMF(g_esp + 4u) = (float)x87_round(FLOAT_AT(g_esp + 0x34u) + 3.0);
-				f0 = FLOAT_AT(g_esp + 0x2Cu);
-				MEMF(g_esp) = (float)x87_round(f0 + 3.0);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = MissionMenuElementPictureSprite_VA;
-				element = MEM32(g_esp);
-				x = MEM32(g_esp + 4u);
-				y = MEM32(g_esp + 8u);
-				QuadDrawClipped(element, x, y, &eax, &ignored_2, &ignored_3);
 			}
 		}
 	}
@@ -3175,91 +3083,56 @@ uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t ebx, uint32_t ebp, 
 			eax = MissionMenuElement_second_picture(esi);
 			if (eax != 0u)
 			{
-				edi_2 = MEM32(g_esp + 0x2Cu);
-				ebx_2 = MEM32(g_esp + 0x24u);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = edi_2;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = ebx_2;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = eax;
-				element = MEM32(g_esp);
-				x = MEM32(g_esp + 4u);
-				y = MEM32(g_esp + 8u);
-				QuadDrawClipped(element, x, y, &ignored, &ignored_2, &ignored_3);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = MissionMenuElement_second_colour(esi);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = MissionMenuElementGUIMissionMenuSprite_VA;
-				element = MEM32(g_esp);
-				color = MEM32(g_esp + 4u);
+				edi_2 = float_to_bits(stack);
+				ebx = float_to_bits(stack_10);
+				MEM32(frame + 4u) = edi_2;
+				MEM32(frame) = ebx;
+				element = eax;
+				x_2 = MEM32(frame);
+				y = MEM32(frame + 4u);
+				QuadDrawClipped(element, x_2, y, &ignored, &ignored_2, &ignored_3);
+				color = MissionMenuElement_second_colour(esi);
+				element = MissionMenuElementGUIMissionMenuSprite_VA;
 				UiElementSetColor(element, color);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = edi_2;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = ebx_2;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = MissionMenuElementGUIMissionMenuSprite_VA;
-				element = MEM32(g_esp);
-				x = MEM32(g_esp + 4u);
-				y = MEM32(g_esp + 8u);
-				QuadDrawClipped(element, x, y, &ignored, &ignored_2, &ignored_3);
+				y = edi_2;
+				x_2 = ebx;
+				element = MissionMenuElementGUIMissionMenuSprite_VA;
+				QuadDrawClipped(element, x_2, y, &ignored, &ignored_2, &ignored_3);
 				edx = MissionMenuElementColourBlue & 0xFFu;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = ((((((uint32_t)MissionMenuElement_second_scroll(esi) << 8) | (MissionMenuElementColourRed & 0xFFu)) << 8) | (MissionMenuElementColourGreen & 0xFFu)) << 8) | edx;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = MissionMenuElementGUIMainMenuSprite_VA;
-				element = MEM32(g_esp);
-				color = MEM32(g_esp + 4u);
+				color = ((((((uint32_t)MissionMenuElement_second_scroll(esi) << 8) | (MissionMenuElementColourRed & 0xFFu)) << 8) | (MissionMenuElementColourGreen & 0xFFu)) << 8) | edx;
+				element = MissionMenuElementGUIMainMenuSprite_VA;
 				UiElementSetColor(element, color);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = edi_2;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = ebx_2;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = MissionMenuElementGUIMainMenuSprite_VA;
-				element = MEM32(g_esp);
-				x = MEM32(g_esp + 4u);
-				y = MEM32(g_esp + 8u);
-				QuadDrawClipped(element, x, y, &ignored, &ignored_2, &edx);
-				g_esp = g_esp + 0x34u;
+				y = edi_2;
+				x_2 = ebx;
+				element = MissionMenuElementGUIMainMenuSprite_VA;
+				QuadDrawClipped(element, x_2, y, &ignored, &ignored_2, &edx);
 				if (MissionMenuElement_second_mark(esi) != 0u)
 				{
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = 0xFFFFFFFFu;
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = MissionMenuElementPictureSprite_VA;
-					element = MEM32(g_esp);
-					color = MEM32(g_esp + 4u);
+					MEM32(frame + 4u) = 0xFFFFFFFFu;
+					MEM32(frame) = MissionMenuElementPictureSprite_VA;
+					element = MEM32(frame);
+					color = MEM32(frame + 4u);
 					UiElementSetColor(element, color);
-					MEMF(g_esp + 4u) = (float)x87_round(FLOAT_AT(g_esp + 0x34u) + 3.0);
-					MEMF(g_esp) = (float)x87_round(FLOAT_AT(g_esp + 0x2Cu) + 3.0);
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = MissionMenuElementPictureSprite_VA;
-					element = MEM32(g_esp);
-					x = MEM32(g_esp + 4u);
-					y = MEM32(g_esp + 8u);
-					QuadDrawClipped(element, x, y, &ignored, &ignored_2, &edx);
-					g_esp = g_esp + 0xCu;
+					MEMF(frame + 4u) = (float)x87_round(stack + 3.0);
+					MEMF(frame) = (float)x87_round(stack_10 + 3.0);
+					element = MissionMenuElementPictureSprite_VA;
+					x_2 = MEM32(frame);
+					y = MEM32(frame + 4u);
+					QuadDrawClipped(element, x_2, y, &ignored, &ignored_2, &edx);
 				}
 			}
 		}
 		eax = MissionMenuElement_first_picture(esi);
-		edi_2 = MEM32(g_esp + 0x18u);
-		ebx_2 = MEM32(g_esp + 0x20u);
+		edi_2 = float_to_bits(stack_1C);
+		ebx = float_to_bits(stack_14);
 		if (eax != 0u)
 		{
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = ebx_2;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = edi_2;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = eax;
-			element = MEM32(g_esp);
-			x = MEM32(g_esp + 4u);
-			y = MEM32(g_esp + 8u);
-			QuadDrawClipped(element, x, y, &ignored, &ignored_2, &edx);
-			g_esp = g_esp + 0xCu;
+			MEM32(frame + 4u) = ebx;
+			MEM32(frame) = edi_2;
+			element = eax;
+			x_2 = MEM32(frame);
+			y = MEM32(frame + 4u);
+			QuadDrawClipped(element, x_2, y, &ignored, &ignored_2, &edx);
 		}
 		eax = MissionMenuElement_first_picture(esi);
 		if (eax != 0u)
@@ -3274,60 +3147,51 @@ uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t ebx, uint32_t ebp, 
 			{
 				if (!L_0E713A)
 				{
-					MEM32(g_esp + 0x14u) = MissionMenuElement_pulse(esi);
-					f0 = (double)(int32_t)MEM32(g_esp + 0x14u);
-					MEMF(g_esp + 0x10u) = (float)x87_round(f0 - 4.0);
-					MEMF(g_esp + 0x14u) = (float)f0;
-					f1 = FLOAT_AT(g_esp + 0x10u);
-					ecx = MEM32(g_esp + 0x14u);
-					MEM32(g_esp + 8u) = ecx;
-					if (f1 < f0)
+					f0 = (double)(int32_t)MissionMenuElement_pulse(esi);
+					stack_24 = (float)x87_round(f0 - 4.0);
+					stack_20 = float_to_bits((float)f0);
+					ecx = stack_20;
+					stack_2C = ecx;
+					if (stack_24 < f0)
 					{
 						do
 						{
-							if (FLOAT_AT(g_esp + 8u) > 0.0f && FLOAT_AT(g_esp + 8u) <= 4.0)
+							if (x87_float(stack_2C) > 0.0f && x87_float(stack_2C) <= 4.0)
 							{
-								f0 = FLOAT_AT(g_esp + 8u);
-								g_esp = g_esp - 8u;
+								f0 = x87_float(stack_2C);
 								f0 = x87_round(f0 + f0);
-								MEMF(g_esp + 0x14u) = (float)f0;
+								stack_28 = (float)f0;
 								vcSprite_width(MissionMenuElementGUIMissionMenuSprite_VA) = (float)x87_round(f0 + (double)vcSprite_width(MissionMenuElementGUIMissionMenuSprite_VA));
-								vcSprite_height(MissionMenuElementGUIMissionMenuSprite_VA) = (float)x87_round(FLOAT_AT(g_esp + 0x14u) + (double)vcSprite_height(MissionMenuElementGUIMissionMenuSprite_VA));
-								MEMD(g_esp) = x87_round(x87_round(x87_round(FLOAT_AT(g_esp + 0x10u) - FLOAT_AT(g_esp + 0x18u)) / x87_round(FLOAT_AT(g_esp + 0x1Cu) - FLOAT_AT(g_esp + 0x18u))) * 255.0);
+								vcSprite_height(MissionMenuElementGUIMissionMenuSprite_VA) = (float)x87_round(stack_28 + (double)vcSprite_height(MissionMenuElementGUIMissionMenuSprite_VA));
+								MEMD(frame) = x87_round(x87_round(x87_round(x87_float(stack_2C) - stack_24) / x87_round(x87_float(stack_20) - stack_24)) * 255.0);
+								x = MEM32(frame);
+								arg1 = MEM32(frame + 4u);
+								arg2 = saved_edi;
 								g_ecx = ecx;
 								g_edx = edx;
-								x86_call(crt_floor, 0x000E70B4u, 0);
+								x86_call(crt_floor, 0x000E70B4u, 3, x, arg1, arg2);
+								ecx = g_ecx;
+								edx = g_edx;
 								f0_2 = x87_pop();
 								t2 = x87_ftol(f0_2);
 								edx = t2 >> 32;
-								g_esp = g_esp - 4u;
-								MEM32(g_esp) = (t2 << 24) | 0x4FBEF2u;
-								g_esp = g_esp - 4u;
-								MEM32(g_esp) = MissionMenuElementGUIMissionMenuSprite_VA;
-								element = MEM32(g_esp);
-								color = MEM32(g_esp + 4u);
+								color = (t2 << 24) | 0x4FBEF2u;
+								element = MissionMenuElementGUIMissionMenuSprite_VA;
 								UiElementSetColor(element, color);
-								f0 = x87_round(FLOAT_AT(g_esp + 0x30u) - FLOAT_AT(g_esp + 0x18u));
-								g_esp = g_esp + 8u;
-								MEMF(g_esp + 4u) = (float)f0;
-								MEMF(g_esp) = (float)x87_round(FLOAT_AT(g_esp + 0x20u) - FLOAT_AT(g_esp + 0x10u));
-								g_esp = g_esp - 4u;
-								MEM32(g_esp) = MissionMenuElementGUIMissionMenuSprite_VA;
-								element = MEM32(g_esp);
-								x = MEM32(g_esp + 4u);
-								y = MEM32(g_esp + 8u);
-								QuadDrawClipped(element, x, y, &ignored, &ecx, &edx);
-								f0 = x87_round((double)vcSprite_width(MissionMenuElementGUIMissionMenuSprite_VA) - FLOAT_AT(g_esp + 0x18u));
-								g_esp = g_esp + 0xCu;
-								vcSprite_width(MissionMenuElementGUIMissionMenuSprite_VA) = (float)f0;
-								vcSprite_height(MissionMenuElementGUIMissionMenuSprite_VA) = (float)x87_round((double)vcSprite_height(MissionMenuElementGUIMissionMenuSprite_VA) - FLOAT_AT(g_esp + 0xCu));
+								MEMF(frame + 4u) = (float)x87_round(stack_14 - x87_float(stack_2C));
+								MEMF(frame) = (float)x87_round(stack_1C - x87_float(stack_2C));
+								element = MissionMenuElementGUIMissionMenuSprite_VA;
+								x_2 = MEM32(frame);
+								y = MEM32(frame + 4u);
+								QuadDrawClipped(element, x_2, y, &ignored, &ecx, &edx);
+								vcSprite_width(MissionMenuElementGUIMissionMenuSprite_VA) = (float)x87_round((double)vcSprite_width(MissionMenuElementGUIMissionMenuSprite_VA) - stack_28);
+								vcSprite_height(MissionMenuElementGUIMissionMenuSprite_VA) = (float)x87_round((double)vcSprite_height(MissionMenuElementGUIMissionMenuSprite_VA) - stack_28);
 							}
-							f0 = x87_round(FLOAT_AT(g_esp + 8u) - 1.0);
-							MEMF(g_esp + 8u) = (float)f0;
-						} while (f0 > FLOAT_AT(g_esp + 0x10u));
+							f0 = x87_round(x87_float(stack_2C) - 1.0);
+							stack_2C = float_to_bits((float)f0);
+						} while (f0 > stack_24);
 					}
-					g_esp = g_esp - 4u;
-					MEM32(g_esp) = MissionMenuElement_first_colour(esi);
+					MEM32(frame + 4u) = MissionMenuElement_first_colour(esi);
 					L_0E7148 = true;
 				}
 			}
@@ -3335,44 +3199,28 @@ uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t ebx, uint32_t ebp, 
 		if (L_0E7144 || L_0E7148 || MissionMenuElement_blank_quad(esi) != 0u)
 		{
 			if (L_0E7144 || !L_0E7148)
-			{
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = MissionMenuElement_first_colour(esi);
-			}
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = MissionMenuElementGUIMissionMenuSprite_VA;
-			element = MEM32(g_esp);
-			color = MEM32(g_esp + 4u);
+				MEM32(frame + 4u) = MissionMenuElement_first_colour(esi);
+			MEM32(frame) = MissionMenuElementGUIMissionMenuSprite_VA;
+			element = MEM32(frame);
+			color = MEM32(frame + 4u);
 			UiElementSetColor(element, color);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = ebx_2;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = edi_2;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = MissionMenuElementGUIMissionMenuSprite_VA;
-			element = MEM32(g_esp);
-			x = MEM32(g_esp + 4u);
-			y = MEM32(g_esp + 8u);
-			QuadDrawClipped(element, x, y, &ignored, &ignored_2, &ignored_3);
-			g_esp = g_esp + 0x14u;
+			y = ebx;
+			x_2 = edi_2;
+			element = MissionMenuElementGUIMissionMenuSprite_VA;
+			QuadDrawClipped(element, x_2, y, &ignored, &ignored_2, &ignored_3);
 			if (MissionMenuElement_first_mark(esi) != 0u)
 			{
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = 0xFFFFFFFFu;
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = MissionMenuElementPictureSprite_VA;
-				element = MEM32(g_esp);
-				color = MEM32(g_esp + 4u);
+				MEM32(frame + 4u) = 0xFFFFFFFFu;
+				MEM32(frame) = MissionMenuElementPictureSprite_VA;
+				element = MEM32(frame);
+				color = MEM32(frame + 4u);
 				UiElementSetColor(element, color);
-				MEMF(g_esp + 4u) = (float)x87_round(FLOAT_AT(g_esp + 0x28u) + 3.0);
-				MEMF(g_esp) = (float)x87_round(FLOAT_AT(g_esp + 0x20u) + 3.0);
-				g_esp = g_esp - 4u;
-				MEM32(g_esp) = MissionMenuElementPictureSprite_VA;
-				element = MEM32(g_esp);
-				x = MEM32(g_esp + 4u);
-				y = MEM32(g_esp + 8u);
-				QuadDrawClipped(element, x, y, &ignored, &ignored_2, &ignored_3);
-				g_esp = g_esp + 0xCu;
+				MEMF(frame + 4u) = (float)x87_round(stack_14 + 3.0);
+				MEMF(frame) = (float)x87_round(stack_1C + 3.0);
+				element = MissionMenuElementPictureSprite_VA;
+				x_2 = MEM32(frame);
+				y = MEM32(frame + 4u);
+				QuadDrawClipped(element, x_2, y, &ignored, &ignored_2, &ignored_3);
 			}
 		}
 		if ((MEM8(ScreenElement_flags_VA(esi)) & 1u) != 0u)
@@ -3380,8 +3228,7 @@ uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t ebx, uint32_t ebp, 
 			eax = MenuHighlightOn;
 			if (eax != 0u)
 			{
-				g_esp = ebp_2;
-				g_esp = g_esp + 4u;
+				g_esp = g_esp + 8u;
 				return eax;
 			}
 		}
@@ -3393,54 +3240,36 @@ uint32_t MissionMenuScreenElementDraw(uint32_t edx, uint32_t ebx, uint32_t ebp, 
 		}
 		if (L_0E71C4)
 		{
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = ((((((uint32_t)MissionMenuElement_first_scroll(esi) << 8) | (MissionMenuElementColourRed & 0xFFu)) << 8) | (MissionMenuElementColourGreen & 0xFFu)) << 8) | (MissionMenuElementColourBlue & 0xFFu);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = MissionMenuElementGUIMainMenuSprite_VA;
-			element = MEM32(g_esp);
-			color = MEM32(g_esp + 4u);
+			MEM32(frame + 4u) = ((((((uint32_t)MissionMenuElement_first_scroll(esi) << 8) | (MissionMenuElementColourRed & 0xFFu)) << 8) | (MissionMenuElementColourGreen & 0xFFu)) << 8) | (MissionMenuElementColourBlue & 0xFFu);
+			MEM32(frame) = MissionMenuElementGUIMainMenuSprite_VA;
+			element = MEM32(frame);
+			color = MEM32(frame + 4u);
 			UiElementSetColor(element, color);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = ebx_2;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = edi_2;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = MissionMenuElementGUIMainMenuSprite_VA;
-			element = MEM32(g_esp);
-			x = MEM32(g_esp + 4u);
-			y = MEM32(g_esp + 8u);
-			QuadDrawClipped(element, x, y, &ignored, &ignored_2, &ignored_3);
+			y = ebx;
+			x_2 = edi_2;
+			element = MissionMenuElementGUIMainMenuSprite_VA;
+			QuadDrawClipped(element, x_2, y, &ignored, &ignored_2, &ignored_3);
 			eax = MissionMenuElement_first_mark(esi);
-			g_esp = g_esp + 0x14u;
-			if (eax == 0u)
+			if (eax != 0u)
 			{
-				g_esp = ebp_2;
-				g_esp = g_esp + 4u;
+				MEM32(frame + 4u) = 0xFFFFFFFFu;
+				MEM32(frame) = MissionMenuElementPictureSprite_VA;
+				element = MEM32(frame);
+				color = MEM32(frame + 4u);
+				eax = UiElementSetColor(element, color);
+				MEMF(frame + 4u) = (float)x87_round(stack_14 + 3.0);
+				f0 = stack_1C;
+				MEMF(frame) = (float)x87_round(f0 + 3.0);
+				element = MissionMenuElementPictureSprite_VA;
+				x_2 = MEM32(frame);
+				y = MEM32(frame + 4u);
+				QuadDrawClipped(element, x_2, y, &eax, &ignored_2, &ignored_3);
+				g_esp = g_esp + 8u;
 				return eax;
 			}
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = 0xFFFFFFFFu;
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = MissionMenuElementPictureSprite_VA;
-			element = MEM32(g_esp);
-			color = MEM32(g_esp + 4u);
-			eax = UiElementSetColor(element, color);
-			MEMF(g_esp + 4u) = (float)x87_round(FLOAT_AT(g_esp + 0x28u) + 3.0);
-			f0 = FLOAT_AT(g_esp + 0x20u);
-			MEMF(g_esp) = (float)x87_round(f0 + 3.0);
-			g_esp = g_esp - 4u;
-			MEM32(g_esp) = MissionMenuElementPictureSprite_VA;
-			element = MEM32(g_esp);
-			x = MEM32(g_esp + 4u);
-			y = MEM32(g_esp + 8u);
-			QuadDrawClipped(element, x, y, &eax, &ignored_2, &ignored_3);
-			g_esp = ebp_2;
-			g_esp = g_esp + 4u;
-			return eax;
 		}
 	}
-	g_esp = ebp_2;
-	g_esp = g_esp + 4u;
+	g_esp = g_esp + 8u;
 	return eax;
 }
 
@@ -3473,7 +3302,7 @@ uint32_t MissionMenuItemToggleSelected(uint32_t element_handle)
    ScreenElementSendDeselect. */
 void MissionMenuItemReset(uint32_t element_handle)
 {
-	uint32_t eax = 0, element = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, screen = 0;
+	uint32_t eax = 0, element = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, screen = 0;
 
 	esi = element_handle;
 	if (esi != GameObjectLastHandle)
@@ -3495,7 +3324,7 @@ void MissionMenuItemReset(uint32_t element_handle)
 	MissionMenuElement_second_offset_x_BITS(eax) = 0u;
 	MEM32(eax + 0x54u) = 0u;
 	MissionMenuElement_second_offset_y_BITS(eax) = 0u;
-	ScreenElementSendDeselect(element, screen, &ignored_3, &esi);
+	ScreenElementSendDeselect(element, screen);
 }
 
 /* Resolves the handle or GameObjectLastObject for the sentinel and returns whether +0x34 is nonzero. */
@@ -3524,10 +3353,7 @@ uint32_t MissionMenuItemIsSelected(uint32_t element_handle)
 void MissionMenuItemSetColour(uint32_t element_handle, uint32_t item, uint32_t colour)
 {
 	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
-	uint32_t saved_colour = 0, saved_item = 0;
 
-	saved_item = item;
-	saved_colour = colour;
 	eax = element_handle;
 	if (eax != GameObjectLastHandle)
 	{
@@ -3536,12 +3362,12 @@ void MissionMenuItemSetColour(uint32_t element_handle, uint32_t item, uint32_t c
 	}
 	else
 		eax = GameObjectLastObject;
-	if (saved_item == 0u)
+	if (item == 0u)
 	{
-		MEM32(eax + 0x40u) = saved_colour;
+		MEM32(eax + 0x40u) = colour;
 		return;
 	}
-	MEM32(eax + 0x3Cu) = saved_colour;
+	MEM32(eax + 0x3Cu) = colour;
 }
 
 /* The tail of MissionMenuItemSetColour for the second tile: stores the colour in the item's +0x40. */
@@ -3556,10 +3382,7 @@ void MissionMenuItemSetColourTail(uint32_t eax, uint32_t colour)
 void MissionMenuItemSetFinishedMark(uint32_t element_handle, uint32_t item, uint32_t mark)
 {
 	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
-	uint32_t saved_mark = 0, saved_item = 0;
 
-	saved_item = item;
-	saved_mark = mark;
 	eax = element_handle;
 	if (eax != GameObjectLastHandle)
 	{
@@ -3568,12 +3391,12 @@ void MissionMenuItemSetFinishedMark(uint32_t element_handle, uint32_t item, uint
 	}
 	else
 		eax = GameObjectLastObject;
-	if (saved_item != 0u)
+	if (item != 0u)
 	{
-		MEM32(eax + 0x64u) = saved_mark;
+		MEM32(eax + 0x64u) = mark;
 		return;
 	}
-	MEM32(eax + 0x60u) = saved_mark;
+	MEM32(eax + 0x60u) = mark;
 }
 
 /* Sets the word at +0x80 of a MissionMenuElement: LevelSelectScreenShowLevel sets it to 1 for a closed
@@ -3582,15 +3405,13 @@ void MissionMenuItemSetFinishedMark(uint32_t element_handle, uint32_t item, uint
 void MissionMenuItemSetPlaceholder(uint32_t element_handle, uint32_t shown)
 {
 	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
-	uint32_t saved_shown = 0;
 
-	saved_shown = shown;
 	eax = element_handle;
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
 		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		MEM32(eax + 0x80u) = saved_shown;
+		MEM32(eax + 0x80u) = shown;
 		return;
 	}
 	MEM32(GameObjectLastObject + 0x80u) = shown;
@@ -3654,36 +3475,31 @@ void MissionStatusFlagsRefresh_entry(void)
 
 void MissionEndTimerUpdate_entry(void)
 {
-	uint32_t esi_kept = g_esi, edi_kept = g_edi;
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	uint32_t eax_out = g_eax;
 	uint32_t edx_out = g_edx;
-	uint32_t ebx_out = g_ebx;
-	uint32_t ebp_out = g_ebp;
-	MissionEndTimerUpdate(ARG32(0), &eax_out, &edx_out, &ebx_out, &ebp_out);
+	MissionEndTimerUpdate(ARG32(0), &eax_out, &edx_out);
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
 	g_eax = eax_out;
 	g_edx = edx_out;
-	g_ebx = ebx_out;
-	g_ebp = ebp_out;
 	g_esp += 4u;
 }
 
 void MissionEndStart_entry(void)
 {
-	uint32_t edi_kept = g_edi;
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	uint32_t eax_out = g_eax;
 	uint32_t ecx_out = g_ecx;
-	uint32_t ebx_out = g_ebx;
-	uint32_t ebp_out = g_ebp;
-	uint32_t esi_out = g_esi;
-	MissionEndStart(ARG32(0), ARG32(1), &eax_out, &ecx_out, &ebx_out, &ebp_out, &esi_out);
+	MissionEndStart(ARG32(0), ARG32(1), &eax_out, &ecx_out);
+	g_ebx = ebx_kept;
+	g_ebp = ebp_kept;
+	g_esi = esi_kept;
 	g_edi = edi_kept;
 	g_eax = eax_out;
 	g_ecx = ecx_out;
-	g_ebx = ebx_out;
-	g_ebp = ebp_out;
-	g_esi = esi_out;
 	g_esp += 4u;
 }
 
@@ -3796,10 +3612,11 @@ void MissionLogAddText_entry(void)
 
 void MissionLogDraw_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, edi_kept = g_edi;
-	g_esi = MissionLogDraw(g_esi);
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	MissionLogDraw();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
+	g_esi = esi_kept;
 	g_edi = edi_kept;
 	g_esp += 4u;
 }
@@ -3807,7 +3624,7 @@ void MissionLogDraw_entry(void)
 void MissionLogPlace_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	MissionLogPlace(g_ebx, g_ebp, g_esi, g_edi, ARG32(0), ARG32(1));
+	MissionLogPlace(g_edi, ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -3817,10 +3634,11 @@ void MissionLogPlace_entry(void)
 
 void MissionLogReadPad_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, edi_kept = g_edi;
-	g_esi = MissionLogReadPad(g_esi);
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	MissionLogReadPad();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
+	g_esi = esi_kept;
 	g_edi = edi_kept;
 	g_esp += 4u;
 }
@@ -3839,7 +3657,7 @@ void MissionMenuScrollBarCreate_entry(void)
 void MissionMenuScrollBarDraw_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	MissionMenuScrollBarDraw(g_ebx, g_esi, g_edi, ARG32(1));
+	MissionMenuScrollBarDraw(g_esi, ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -3873,7 +3691,7 @@ void MissionMenuScreenElementConstruct_entry(void)
 void MissionMenuScreenElementDraw_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = MissionMenuScreenElementDraw(g_edx, g_ebx, g_ebp, g_esi, g_edi);
+	g_eax = MissionMenuScreenElementDraw(g_edx, g_esi, g_edi);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

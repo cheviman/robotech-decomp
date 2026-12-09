@@ -68,9 +68,7 @@ uint32_t vcSkybox_Destroy(uint32_t edx, uint32_t object)
 uint32_t vcSkybox_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, list_2 = 0;
-	uint32_t saved_list = 0;
 
-	saved_list = list;
 	ebx = object;
 	esi = 0u;
 	if (vcSkybox_object_count(ebx) <= 0)
@@ -82,7 +80,7 @@ uint32_t vcSkybox_Collect(uint32_t object, uint32_t changed, uint32_t list)
 	edi = ebx + 8u;
 	do
 	{
-		list_2 = saved_list;
+		list_2 = list;
 		handle = MEM32(edi);
 		eax = x86_call(vcObjectCollectChanged_entry, 0x001366F5u, 2, handle, list_2);
 		ebp |= eax;
@@ -97,9 +95,7 @@ uint32_t vcSkybox_Collect(uint32_t object, uint32_t changed, uint32_t list)
 uint32_t vcSkybox_GetSize(uint32_t object, uint32_t with_children)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, what = 0;
-	uint32_t saved_with_children = 0;
 
-	saved_with_children = with_children;
 	ebp = 0x80u;
 	if (with_children == 0u)
 	{
@@ -116,7 +112,7 @@ uint32_t vcSkybox_GetSize(uint32_t object, uint32_t with_children)
 	edi = ebx + 8u;
 	do
 	{
-		what = saved_with_children;
+		what = with_children;
 		handle = MEM32(edi);
 		eax = x86_call(vcObjectGetSize_entry, 0x0013674Eu, 2, handle, what);
 		ebp += eax;
@@ -132,14 +128,12 @@ uint32_t vcSkybox_GetSize(uint32_t object, uint32_t with_children)
 uint32_t vcSkybox_Reload(uint32_t file, uint32_t object)
 {
 	uint32_t bytes = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, file_2 = 0, handle = 0;
-	uint32_t saved_object = 0;
 
-	saved_object = object;
 	ebp = file;
 	bytes = 8u;
 	file_2 = ebp;
 	x86_call(vcFileSkip_entry, 0x0013677Fu, 2, file_2, bytes);
-	ebx = saved_object;
+	ebx = object;
 	esi = 0u;
 	if (vcSkybox_object_count(ebx) <= 0)
 	{
@@ -164,10 +158,7 @@ uint32_t vcSkybox_Reload(uint32_t file, uint32_t object)
 void SkyboxSetObjects(uint32_t handle, uint32_t count, uint32_t object_handles)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
-	uint32_t saved_object_handles = 0, saved_count = 0;
 
-	saved_count = count;
-	saved_object_handles = object_handles;
 	eax = handle;
 	if (eax != vcObjectCacheHandle)
 	{
@@ -202,13 +193,13 @@ void SkyboxSetObjects(uint32_t handle, uint32_t count, uint32_t object_handles)
 			} while ((int32_t)esi < (int32_t)MEM32(edi + 4u));
 		}
 	}
-	eax = saved_count;
+	eax = count;
 	if ((int32_t)eax > 0x1E)
 		eax = 0x1Eu;
 	MEM32(edi + 4u) = eax;
 	if ((int32_t)eax > 0)
 	{
-		ebp = saved_object_handles;
+		ebp = object_handles;
 		if (ebp != 0u)
 		{
 			esi = 0u;
@@ -305,10 +296,11 @@ void SkyboxSetObject(uint32_t handle, uint32_t index, uint32_t object_handle)
    identity matrix. */
 void SkyNodeDrawModels(uint32_t handle, uint32_t camera, uint32_t position)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, orientation = 0, position_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, frame = 0, orientation = 0, position_2 = 0;
 	uint32_t saved_camera = 0;
 
 	g_esp = g_esp - 0x24u;
+	frame = g_esp;
 	saved_camera = camera;
 	eax = handle;
 	if (eax != vcObjectCacheHandle)
@@ -327,15 +319,15 @@ void SkyNodeDrawModels(uint32_t handle, uint32_t camera, uint32_t position)
 		ebx = vcObjectCacheData;
 	if (ebx != 0u)
 	{
-		MEM32(g_esp) = 0x3F800000u;
-		MEM32(g_esp + 4u) = 0u;
-		MEM32(g_esp + 8u) = 0u;
-		MEM32(g_esp + 0xCu) = 0u;
-		MEM32(g_esp + 0x10u) = 0x3F800000u;
-		MEM32(g_esp + 0x14u) = 0u;
-		MEM32(g_esp + 0x18u) = 0u;
-		MEM32(g_esp + 0x1Cu) = 0u;
-		MEM32(g_esp + 0x20u) = 0x3F800000u;
+		MEM32(frame) = 0x3F800000u;
+		MEM32(frame + 4u) = 0u;
+		MEM32(frame + 8u) = 0u;
+		MEM32(frame + 0xCu) = 0u;
+		MEM32(frame + 0x10u) = 0x3F800000u;
+		MEM32(frame + 0x14u) = 0u;
+		MEM32(frame + 0x18u) = 0u;
+		MEM32(frame + 0x1Cu) = 0u;
+		MEM32(frame + 0x20u) = 0x3F800000u;
 		esi = 0u;
 		if ((int32_t)MEM32(ebx + 4u) > 0)
 		{
@@ -344,7 +336,7 @@ void SkyNodeDrawModels(uint32_t handle, uint32_t camera, uint32_t position)
 			do
 			{
 				position_2 = ebp;
-				orientation = g_esp;
+				orientation = frame;
 				camera = saved_camera;
 				handle = MEM32(edi);
 				ModelDrawIndexed(handle, camera, orientation, position_2);

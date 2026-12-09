@@ -176,16 +176,14 @@ uint32_t vcPak_Load(uint32_t file, uint32_t pak)
 uint32_t vcPak_Reload(uint32_t file, uint32_t pak)
 {
 	uint32_t arg0 = 0, arg1 = 0, bytes = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, file_2 = 0, handle = 0;
-	uint32_t saved_pak = 0;
 	uint32_t t1 = 0;
 
-	saved_pak = pak;
 	ebp = file;
 	bytes = 4u;
 	file_2 = ebp;
 	ebx = 8u;
 	x86_call(vcFileSkip_entry, 0x00112C85u, 2, file_2, bytes);
-	edi = saved_pak;
+	edi = pak;
 	esi = 0u;
 	if (vcPak_object_count(edi) <= 0)
 	{
