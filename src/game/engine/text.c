@@ -2,12 +2,12 @@
  *    Name:        engine/text.c
  *    Description: the engine's text, written in C: its fonts, the characters' height and width, measuring a
  *                 string, and drawing one at a point, aligned and shadowed, or laid out in lines in a rectangle
- *    Version:     0.1.0
+ *    Version:     0.2.0
  *    Created:     26-10-2026
- *    Modified:    26-10-2026
+ *    Modified:    08-12-2026
  *    Author:      Sebastian Toyos
  *
- *    A font is a texture of 16 x 16 characters; vcFontDrawString, still recompiled, draws a string with
+ *    A font is a texture of 16 x 16 characters; vcFontDrawString, the decompiled C's, draws a string with
  *    one. The default font, read from defaultfont.tga, is the only one whose characters have widths of
  *    their own (vcDefaultFontWidths, in 16ths of the height); in any other a character is as wide as the
  *    height times the scale.
@@ -150,7 +150,7 @@ ENTRY_CDECL1_FLOAT(vcTextWidth)
 /* vcFontDrawString with the font, height and scale set. */
 static void draw_string(uint32_t x, uint32_t y, uint32_t color, uint32_t text)
 {
-    CALL(vcFontDrawString, x, y, color, text, vcFonts(vcTextFont), float_to_bits(vcTextSize),
+    CALL(vcFontDrawString_entry, x, y, color, text, vcFonts(vcTextFont), float_to_bits(vcTextSize),
          float_to_bits(vcTextScale), vcTextFont == vcTextDefaultFont);
 }
 

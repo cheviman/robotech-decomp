@@ -2,9 +2,9 @@
 Name:        decompile.py
 Description: the game's functions decompiled to C by arcade-decomp's decompiler (tools/core) through the
              x86 frontend (console-decomp's, tools/console/x86)
-Version:     0.4.2
+Version:     0.4.3
 Created:     26-10-2026
-Modified:    30-11-2026
+Modified:    08-12-2026
 Author:      Sebastian Toyos
 
 The recompiled C (xboxrecomp) runs the game an instruction at a time; this is its way to C a person reads:
@@ -436,6 +436,10 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
     program = disassembler.Program(names)
     alone, of_subject = left_alone(sym)
     skip, subject = (alone | refused, of_subject) if for_build else (frozenset(), None)
+    # the ones with a fix in the port (src/port_fixes.c): the C calls each as the recompiled code does, by
+    # NAME_port, so that the fix is on every call of it
+    fixed = set(hand_functions.port_fix_names()) if for_build else set()
+    ported = {entry for entry, name in names.items() if name in fixed}
     summaries = recompiled.Summaries(program, call_targets_seen(),
                                      lambda entry: of_subject(entry).startswith(("xdk/d3d8", "xdk/dsound")))
     SCANNED[0] = summaries
@@ -486,9 +490,9 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
                     else:
                         taken[entry] = words
                 problems += [outside_problem(program, builder, entry, target, address, summaries.found.get(target), False, memory)
-                             for target, address in found if target not in built]
+                             for target, address in found if target not in built or target in ported]
                 problems += [outside_problem(program, builder, entry, target, None, summaries.found.get(target), True, memory)
-                             for target in tails if target not in built]
+                             for target in tails if target not in built or target in ported]
                 if not any(problems) and not memory:
                     problems.append(calls_problem(program, summaries, built[entry], entry))
                 if any(problems) and getattr(built[entry], "guest_frame", None) is not None:
@@ -518,7 +522,7 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
                                                                     drops)
                         outside_counts[alias] = 0 if memory else words
                         statement.target = alias
-                    elif isinstance(statement, ir.Call) and statement.target not in built:
+                    elif isinstance(statement, ir.Call) and (statement.target not in built or statement.target in ported):
                         summary = summaries.found[statement.target]
                         if memory:
                             # from a function whose stack stays in memory: its arguments are there already
@@ -526,19 +530,19 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
                             aliases[alias] = statement.target
                             outside_counts[alias] = 0
                             statement.target = alias
-                        elif summary.escapes:
+                        elif summary.escapes or statement.target in ported:
                             alias = SITES + len(aliases) + len(indirect)
                             aliases[alias] = statement.target
-                            outside_counts[alias] = max(summary.arguments,
-                                                        site_count(program, entry, statement.return_address, summary))
+                            outside_counts[alias] = summary.arguments if not summary.escapes else max(
+                                summary.arguments, site_count(program, entry, statement.return_address, summary))
                             statement.target = alias
                         else:
                             outside_counts[statement.target] = summary.arguments
-                if isinstance(block.end, ir.TailCall) and block.end.target not in built:
-                    if memory:
+                if isinstance(block.end, ir.TailCall) and (block.end.target not in built or block.end.target in ported):
+                    if memory or block.end.target in ported:
                         alias = SITES + len(aliases) + len(indirect)
                         aliases[alias] = block.end.target
-                        outside_counts[alias] = 0
+                        outside_counts[alias] = 0 if memory else summaries.found[block.end.target].arguments
                         block.end.target = alias
                     else:
                         outside_counts[block.end.target] = summaries.found[block.end.target].arguments
@@ -564,7 +568,7 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
         # the original leaves it for the recompiled callers; one that hands back a float, that float alone:
         # of the 1008 calls of those in the game, none reads EAX after it before writing it (one of the C
         # runtime's, crt_fload_withFB, which hands back EAX too, past the game's code)
-        signatures.OPEN = {entry for entry in built if called_from_outside(program, entry, built)}
+        signatures.OPEN = {entry for entry in built if called_from_outside(program, entry, built) or entry in ported}
         flow.declared = {entry: {FLOAT0} if entry in flow.float_results else {EAX} for entry in signatures.OPEN}
         # one whose stack stays in memory leaves the guest's SP where it found it, which every caller
         # counts on whether it reads it or not: its pops and the putting back of its frame stay
@@ -903,7 +907,10 @@ def write_once(out_dir, for_build, refused):
             names[target] = "x86_icall"     # a call through a pointer (emit.py)
             continue
         real = flow.aliases.get(target, target)
-        names[target] = hand[real][0] if real in hand and real not in built else program.functions[real][1]
+        if real in built:       # one with a fix in the port (analyse)
+            names[target] = program.functions[real][1] + "_port"
+        else:
+            names[target] = hand[real][0] if real in hand else program.functions[real][1]
     arguments_by_value = {}
     for entry, signature in found.items():
         registers = {value[1] for value in signature.params - signature.results if value[0] == "r"}
@@ -1064,7 +1071,7 @@ def write_once(out_dir, for_build, refused):
                 in_memory |= targets_of(f)
         taken = {}
         for target in flow.outside:
-            if target in flow.icalls or target in in_memory:
+            if target in flow.icalls or target in in_memory or flow.aliases.get(target, target) in built:
                 continue
             values = emitter.by_value(target)
             known = taken.setdefault(program.functions[flow.aliases.get(target, target)][1],

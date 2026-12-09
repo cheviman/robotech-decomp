@@ -2,9 +2,9 @@
  *    Name:        port_fixes.h
  *    Description: the port's fixes of the game's own bugs, each behind a setting that is on by default
  *                 (port_fixes.c)
- *    Version:     0.1.0
+ *    Version:     0.2.0
  *    Created:     29-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    08-12-2026
  *    Author:      Sebastian Toyos
  */
 #ifndef PORT_FIXES_H
@@ -20,9 +20,5 @@ enum port_fix {
 };
 
 int port_FixOn(enum port_fix fix);
-
-/* StorageDeviceReadSaveGame (0x0012E4B0) with its record checked, for recomp_manual.c's wrapper: 'read'
- * is the game's own function. */
-void port_StorageDeviceReadSaveGame(void (*read)(void));
 
 #endif

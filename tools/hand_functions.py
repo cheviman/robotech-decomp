@@ -1,9 +1,9 @@
 """
 Name:        hand_functions.py
 Description: lists the functions written by hand, for the recompiler to leave them out
-Version:     0.5.0
+Version:     0.6.0
 Created:     25-10-2026
-Modified:    29-11-2026
+Modified:    08-12-2026
 Author:      Sebastian Toyos
 
     py -3 tools/hand_functions.py
@@ -20,8 +20,9 @@ there.
 
 src/port_fixes.c, the port's fixes of the game's own bugs, defines NAME_port
 for a function the decompiler writes: the recompiler gets it in NAME_entry's
-place, and the fix calls NAME_entry itself, so src/decompiled/ keeps the
-function as the game has it.
+place, the decompiled C calls it for NAME (tools/decompile.py), and the fix
+calls NAME_entry itself, so src/decompiled/ keeps the function as the game
+has it.
 
 src/recomp_manual.c wraps others, or replaces them: it defines NAME and calls
 the generated body, NAME_gen. The recompiler knows a function by its address
@@ -104,14 +105,19 @@ def decompiled_functions():
     return found
 
 
+def port_fix_names():
+    """The functions src/port_fixes.c has a fix for: each `void NAME_port(void)` of it."""
+    if not os.path.exists(PORT_FIXES):
+        return []
+    return re.findall(r"(?m)^void (\w+)_port\(void\)$", open(PORT_FIXES, encoding="utf-8").read())
+
+
 def port_fixes(decompiled):
-    """{address: NAME_port} of the decompiled functions src/port_fixes.c has a fix for: its
-    `void NAME_port(void)`, called in NAME_entry's place."""
+    """{address: NAME_port} of the decompiled functions src/port_fixes.c has a fix for, called in
+    NAME_entry's place."""
     names = {name: address for address, name in symbols.load()["func"].items()}
     found = {}
-    if not os.path.exists(PORT_FIXES):
-        return found
-    for name in re.findall(r"(?m)^void (\w+)_port\(void\)$", open(PORT_FIXES, encoding="utf-8").read()):
+    for name in port_fix_names():
         if names.get(name) not in decompiled:
             sys.exit("src/port_fixes.c: %s_port, of no function src/decompiled/ defines" % name)
         found[names[name]] = name + "_port"

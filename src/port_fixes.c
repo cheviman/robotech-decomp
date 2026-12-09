@@ -1,17 +1,17 @@
 /**
  *    Name:        port_fixes.c
  *    Description: the port's fixes of the game's own bugs, each behind a setting that is on by default
- *    Version:     0.1.0
+ *    Version:     0.2.0
  *    Created:     29-11-2026
- *    Modified:    29-11-2026
+ *    Modified:    08-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The decompiled C keeps the game's bugs as the game has them: with the fixes off it gives the
  *    original's frames. A fix lives here, in the port's own C, and takes one of two places:
  *      - NAME_port, the entry of a decompiled function: tools/hand_functions.py hands it to the recompiler
  *        in NAME_entry's place, so what calls the function by its address (the recompiled code, a
- *        callback) comes here first. A decompiled function that calls NAME in C does not: a fix that
- *        needs those calls too is not for this way.
+ *        callback) comes here first, and tools/decompile.py has the decompiled C call it for NAME. C
+ *        written by hand has to call NAME_port itself.
  *      - a wrapper of a function still recompiled, in recomp_manual.c, which calls here.
  */
 #include <stdlib.h>
@@ -101,12 +101,12 @@ static uint32_t save_read_failed(uint32_t device)
     return 0u;
 }
 
-void port_StorageDeviceReadSaveGame(void (*read)(void))
+void StorageDeviceReadSaveGame_port(void)
 {
     uint32_t device = ARG32(0), record = ARG32(2), size = ARG32(3);
 
     if (!port_FixOn(PORT_FIX_SAVE_NAME)) {
-        read();
+        StorageDeviceReadSaveGame_entry();
         return;
     }
     if (size > SavedGame_SIZE) {
@@ -114,7 +114,7 @@ void port_StorageDeviceReadSaveGame(void (*read)(void))
         g_esp += 4u;                    /* the return address, as the game's function pops it */
         return;
     }
-    read();
+    StorageDeviceReadSaveGame_entry();
     if (g_eax != 0u && !memchr((const void *)XBOX_PTR(SavedGame_name_VA(record)), 0, SAVED_GAME_NAME_BYTES))
         g_eax = save_read_failed(device);
 }

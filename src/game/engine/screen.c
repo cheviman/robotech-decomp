@@ -2,9 +2,9 @@
  *    Name:        engine/screen.c
  *    Description: the engine's screen, written in C: the Direct3D device, 640 x 480, its title-safe part, the
  *                 viewport, and what clears the screen and shows it
- *    Version:     0.1.0
+ *    Version:     0.2.0
  *    Created:     26-10-2026
- *    Modified:    26-10-2026
+ *    Modified:    08-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The device is the XDK's (Direct3DCreate8, Direct3D_CreateDevice, D3DDevice_*), still recompiled; the
@@ -92,7 +92,7 @@ void vcScreenInit(void)
     CALL(Direct3D_CreateDevice, ADAPTER_DEFAULT, DEVICE_HAL, 0, CREATE_FLAGS, params, vcDevice_VA);
     if (!vcDirect3D)                    /* as the original: Direct3D again, not the device */
         return;
-    CALL0(vcScreenSetGamma);
+    CALL0(vcScreenSetGamma_entry);
     clear_all();
     CALL(D3DDevice_Swap, 0);
     clear_all();
@@ -119,8 +119,8 @@ ENTRY_CDECL0_VOID(vcScreenShutdown)
 
 void vcScreenOpen(uint32_t width, uint32_t height, uint32_t bits, uint32_t flag)
 {
-    CALL0(vcRenderInit);
-    CALL0(vcRenderBuffersInit);
+    CALL0(vcRenderInit_entry);
+    CALL0(vcRenderBuffersInit_entry);
     clear_all();
     CALL(D3DDevice_Swap, 0);
 }
