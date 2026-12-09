@@ -27,12 +27,12 @@ decide ("To decide", below).
 | | Condition | Today |
 |---|---|---|
 | a | Every scenario the same in state, picture and sound | No. **The port repeats itself exactly**: every picture, the state and the sound, in fifteen scenarios. **Against xemu**, the state is the same to the bit, in all that was compared, in seven of nine, and in the other two there are records on one side only; the pictures are within limits still provisional, but the water is different in three levels, plainly in one; the sound is not compared. They still play little: three fight, two lose a mission (by its dumped frames alone) and one wins one (m101, with the game's code DEATHGRIP; not set against xemu). The 57 levels have a reference, 50 of them of some dumped frames alone |
-| b | The structure check at 0 | **Yes** (9-12-2026): `tools/check_c_structure.py`, 0 problems in the 4,572 functions, with the six branches of 8-12-2026 merged. What it does not see is in "(b)", below |
-| c | Nothing read from the original's image, and the game's structures in the host's memory (decision 2) | No. `default.xbe` is loaded at the start; 327 entries of the game's code (functions and pieces of them; 474 on 30-11-2026), 16,066 bytes (116,373), Bink and part of XAPI run recompiled, and four of the CRT's that the files hold as the game's (the rest of the CRT is out, 8-12-2026); 30 switches go by addresses of the original's code |
+| b | The structure check at 0 | **Yes** (9-12-2026): `tools/check_c_structure.py`, 0 problems in the 4,579 functions, with the four lanes of (g) of 9-12-2026 merged. What it does not see is in "(b)", below |
+| c | Nothing read from the original's image, and the game's structures in the host's memory (decision 2) | No. `default.xbe` is loaded at the start; 18 entries of the game's code, 12,845 bytes (116,373 on 30-11-2026), are in no function of the C, all waiting for Bink, and Bink and part of XAPI run recompiled, and four of the CRT's that the files hold as the game's (the rest of the CRT is out, 8-12-2026); 30 switches go by addresses of the original's code |
 | d | The assets loaded by name | No. The game loads none of the files `tools/assets` extracts |
 | e | The closing list: coverage, names and descriptions, files by subject, the README, a build from nothing | No |
 | f | An SDL build for Windows, from nothing, played by Sebas | Not started. Today's build was made from nothing once, on this machine (round 1) |
-| g | 99% of the lines clean (`tools/faithful.py`, the port's rule) | **19.3%** of the decompiled C's lines (52,571 of 272,861) and 7.1% of its functions (326 of 4,572); about 19.0% with the game's code not in C yet. By the core's own rule, 77.4% and 32.8% (9-12-2026). It was 21.0% of 240,309 lines: the C that came in for (c) is further from clean than what was there |
+| g | 99% of the lines clean (`tools/faithful.py`, the port's rule) | **34.5%** of the decompiled C's lines (62,132 of 180,062) and 20.2% of its functions (926 of 4,579); about 34.1% with the game's code not in C yet. By the core's own rule, 77.8% and 36.9% (9-12-2026). Before the four lanes of that day it was 19.1% of 273,385 lines and 327 functions |
 
 **How (g) is measured.** arcade-decomp's measure, with this C's spellings and the locals' names counted too.
 Its measure does not look at those names, but the games that started with it hardly had one named after a
@@ -209,9 +209,16 @@ pads (`src/input_bridge.c` has its form).
 recorded state, 1-12-2026): they press only A in play, which is the boost, and five of them said otherwise till
 then. The three of combat fire, hit and kill. The eleven last 471 seconds in all, 60 at the longest, and the
 three of combat 220. The table counts the levels' 50 references too (`tests/scenarios/levels/`), which load a level and play it for
-some seconds; the default run leaves them out, and they are run by their name. **On the merged build of 9-12-2026** the fourteen
-of the default run and the 53 levels (with `m101_won`, which wins a mission, and the two lost ones of `m301`) were each
-as their reference: every picture, and the state and the sound where the scenario records them.
+some seconds; the default run leaves them out, and they are run by their name. **On the four lanes' merged build
+(9-12-2026, evening)** the fourteen of the default run and 50 of the 53 levels (with `m101_won`, which wins a mission,
+and the two lost ones of `m301`) were each as their reference: every picture, and the state and the sound where the
+scenario records them. **`levels/m202`, `levels/v1302` and `levels/v202` were not run to their end**: the run's
+wall-clock watchdog stopped them (exit code 3; 35 of 39, 25 of 31 and 45 of 48 dumps taken, none of them other than
+its reference), with the machine at 100% CPU from other work. The same three took 45, 47 and 67 s on the morning's
+build and 185, 160 and 210 s here, and other levels of this run took from 1.1 to 3.4 times the morning's time, so
+the load is the likely cause and a slower build is not ruled out: **run the three again on a free machine**
+(`py -u tools/scenario.py levels/m202 levels/v1302 levels/v202`). The morning's merged build ran all 53 as their
+reference. `tools/check_pads.py` on the same build: 0 of 23 checks failed.
 | | Reached | Not |
 |---|---|---|
 | Story levels (46) | 46 loaded, 1 won (with a code); three lost, and m301's loss has references | 45 not won, none by fighting |
@@ -532,7 +539,9 @@ as their reference: every picture, and the state and the sound where the scenari
   **Again on 8-12-2026**, with the 42 functions more of (c): 4,466 checked, 0 with problems, 446,600 runs,
   none cut short, and the C the same. **And on 9-12-2026**, with the six branches of the day merged and the C
   written again once (the analysis worked out again): 4,572 checked, 0 with problems, 457,200 runs, none cut short,
-  the C the same, byte for byte (360 s).
+  the C the same, byte for byte (360 s). **Again on 9-12-2026**, with the four lanes of (g) merged: 4,579 checked,
+  0 with problems, 249,547 states in the walk, none cut short, and the C that one thread writes is the same byte
+  for byte as the C that sixteen write (`--threads`, 16 on the free-threaded Python).
 - Of 25,639 faults put into copies of the trees, the walk sees 25,540; the other 99 change nothing, each for a
   reason looked at. The first version let by one that did, equal code of another block: it now asks for
   the very same statements.
@@ -551,61 +560,18 @@ as their reference: every picture, and the state and the sound where the scenari
   to be mended in arcade-decomp, and run again in the games that rely on it. M.
 ### (c) Nothing from the original's image
 
-**The game's code that is still only recompiled** (9-12-2026, with round 3's two branches merged). 16,066 bytes of
-the game's code, in 327 entries (functions and pieces of them), are in no function of the C (`tools/faithful.py`;
-116,373 bytes and 474 entries on 30-11-2026). By the audit's count the functions were 168 on 30-11-2026, 66 with the
-startup branch alone and 126 with the x87 branch alone: the audit's scripts are not in `tools/`, so the count of
-both together was not made. The C has 4,572 functions and pieces of them (4,424). What went in, each with the
-functions left after it by the audit's count, on the branch that did it:
-- `SpawnStateTrigger_StateMachine`, which was in no list: `symbols/seed_functions.json` names its start and
-  `tools/apply_names.py` cuts it out of the function that held it (167).
-- `TimedEventAddUndelivered` and `MusicStreamOpen`: what the C writer refuses is tried with its stack in memory
-  whole (165).
-- The 21 `_Startup` functions, and 3 pieces that call them: the scan follows the frame through `push ebp` and
-  `pop ebp` (144).
-- 67 that lifted and stayed out: the arguments of a callback with no caller to count them, and the stack in
-  memory where two slots share bytes or a call has no count (77). It showed a fault of the C writer that nothing
-  had run: `MainMenuScreenDraw` writes over its own arguments and jumps to a function still recompiled, which got
-  the old ones, and the `menu` scenario differed from its 13th picture. `x86_jump` now runs on the frame the
-  function laid.
-- 6 with a call through a pointer whose words a later `add esp` frees (71).
-- 5 that call `_chkstk`, lifted as the move of SP it is (66).
-- The x87 branch, on its own (168 to 126): the x87's functions (a branch on the parity `fnstsw` leaves, `fptan`,
-  `_CIpow`); the ones with `repe cmpsb` and a constant count; storage's, whose calls' drop was told wrong for a
-  return only an exception's filter reaches; the 13 of the engine's that the C written by hand named (it calls
-  their entries now); and `StorageDeviceReadSaveGame` (the port's fix takes its entry's place for the decompiled
-  callers too): 42 functions. The decompiled C calls `NAME_port` for every function with a fix in
-  `src/port_fixes.c`, so a fix is on every call.
-  By that branch's own check, before the merge, the fourteen scenarios start 37 of the 42 (by round 2's lists) and
-  `levels/m1001` runs `VehicleControlForce`; run by none of those: `AIConditionAssignedTargetInBattleRange`,
-  `StorageDeviceMount`, `StorageDevicesApplyChanges` and `VF1SXFighterUpdate`. Not counted again with the 53 levels.
-
-Checked, on one build with both and the rest of the day's branches, the C written once for all (9-12-2026):
-`tools/check_c_structure.py` at 0 problems in the 4,572; the fourteen scenarios once each, every picture, the state
-and the sound as their references; the 53 of `tests/scenarios/levels/` (`m101_won`, `m301_lost_quit` and `m301_lost_restart` among them), each as its reference; `tools/check_pads.py`, 0 of its 23 checks failed. **Not checked**: which of the new
-functions any scenario starts; against xemu; a build from nothing. `verify_c.py` can compare few of the new ones
-(most take a register).
-
-What is left, as the entries are named (327, of which 84 are not a piece named `...Tail`): the start and the loops
-(`GameMain`, `GameMainInitialize`, `GameMainRunLoop`, `GameLaunch`, `GameSessionFrame` and its four runs,
-`GameLogosPlay`, `LegalScreenPlay`), `MainMenuScreenUpdate` (7,728 bytes, the biggest, with two pieces) and
-`MainMenuScreen_StateMachine`; the movies' chain (`MoviePlay`, `LevelPlayMovie`, `LevelPlayEndMovie`, `vcMovieOpen`,
-`vcMovieClose`, `vcMovieDrawFrame`); the pieces of the players' controls (`PlayerBattloidControls`,
-`PlayerSumoBattloidControls`, `PlayerGuardianControls`, `PlayerSniperControlsAim`, `PlayerFighterControlsPitch`) and
-of `VeritechInitialize`; the mission screens' pieces; and a few with no name (`sub_000AEFFE`, `sub_000C1345`,
-`sub_000C135B`, `sub_000DC382`). The causes below are round 3's, found before the x87 branch's work was in and not
-looked at again after the merge; the ones that branch did are out of them:
-- the x87, 3 whose stack's depth is not known: L (old 644-646);
-- 13 that call something whose effects are not known, the movies' chain down to Bink (`GameMain` among them):
-  they go with Bink. `LegalScreenPlay` has also a call with no arguments whose marker reads over the double its
-  function has just stored (two of its slots share bytes), and `MainMenuScreenUpdate` a `crt_sprintf` with no count
-  of its arguments and the movies' `BinkOpen`, "a pop where ESP is not known";
-- `vcPadInitPlatform`, a call whose drop is not clear: M;
-- 6 with a branch out of the function or a return with ESP moved (`GameSessionFrame` and `VersusFogSet` among
-  them): S-M;
-- `GameObjectSendMessage` (one caller gives no count), `GameObjectChangeState` (`call [esi+4]`) and
-  `AIAnswerStateRequest` (`jmp eax`, which needs a jump through a pointer in the C writer): S-M;
-- `ObjectHandleIsAlive` (`daa`) and one with no name (`in`), perhaps data read as code: S.
+**The game's code that is still only recompiled** (9-12-2026). 18 entries have code of their own in no function of
+the C, 12,845 bytes (`py -u tools/code_left.py` lists them with their bytes; `tools/faithful.py`, which counts by the
+ranges of `functions.json`, says 315 entries and 14,256 bytes; 116,373 bytes and 474 entries on 30-11-2026). All of
+them wait for Bink: the movies' chain, the main menu and the game's start (`GameMain...`, `GameLogosPlay`,
+`LegalScreenPlay`, `MainMenuScreenUpdate...`, `MoviePlay`, `LevelPlayMovie`, `vcMovie...`). The C has 4,579
+functions and pieces of them. Of the causes that kept them out, two are known to be waiting besides Bink:
+`LegalScreenPlay` has a call with no arguments whose marker reads over the double its function has just stored (two of
+its slots share bytes), and `MainMenuScreenUpdate` a `crt_sprintf` with no count of its arguments and the movies'
+`BinkOpen`, "a pop where ESP is not known".
+- Of the x87 branch's 42 functions of 9-12-2026, none of the fourteen scenarios nor `levels/m1001` runs
+  `AIConditionAssignedTargetInBattleRange`, `StorageDeviceMount`, `StorageDevicesApplyChanges` and
+  `VF1SXFighterUpdate`.
 - **A build with no recompiled code in it**: today's always takes `src/recomp/gen/*.c`, and the game starts
   in XAPI's recompiled code. Besides the above and the libraries it needs the calls by address dispatched in
   C (the `x86_icall` of the decompiled C and the hand-written `CALL_AT`). M.
@@ -620,8 +586,6 @@ looked at again after the merge; the ones that branch did are out of them:
 - **Starting data**: 157,512 bytes the game's `.rdata` and `.data` start with. 2,821 names have to become
   tables of the C or assets (356 records, 2,175 texts, 82 arrays, 208 values). L-XL. 24,113 of the bytes
   have no name or no type: M.
-- Some 2,000 functions are written as their address, a number (2,051 by `tools/faithful.py`). By
-  name: M.
 - 75 reads at a raw address by the meter, 31 of them in comments, and 124 addresses of data as numbers; 17
   reads or writes are at addresses under 0x200, and the one that was read is a null object's field. S-M.
   (old 2196-2197) The port's own code has fixed addresses as well (`src/d3d11_bridge.c`,
@@ -927,53 +891,61 @@ comes out clean only with both gone, so the last column does not add up to the w
 
 | What is left | Lines with it | Clean with only that gone |
 |---|---:|---:|
-| registers | 152,236 | 94,868 |
-| the guest's stack | 55,417 | 35,856 |
-| calls the recompiled way | 18,840 | 13,567 |
-| slots and arguments | 20,870 | 8,758 |
-| x87 names | 9,177 | 3,177 |
-| control flags | 815 | 589 |
-| the CPU's flags | 1,167 | 493 |
-| places without a field | 1,081 | 378 |
-| memory at a computed address | 28,819 | 338 |
-| switches on code addresses | 256 | 226 |
-| unreachable() | 19 | 19 |
-| copy-backs | 644 | 20 |
-| partial writes | 211 | 0 |
+| registers | 90,781 | 55,629 |
+| memory at a computed address | 37,090 | 6,567 |
+| slots and arguments | 12,478 | 5,700 |
+| x87 names | 8,634 | 3,414 |
+| the guest's stack | 5,593 | 5,238 |
+| calls the recompiled way | 2,650 | 560 |
+| the CPU's flags | 1,162 | 579 |
+| places without a field | 1,132 | 780 |
+| control flags | 613 | 479 |
+| switches on code addresses | 274 | 242 |
+| copy-backs | 263 | 6 |
+| partial writes | 211 | 3 |
+| unreachable() | 20 | 20 |
 
-Its percentage is of the C there is: the code not in C yet is (c)'s. So a function that comes in from the
-recompiled code brings its own noise, and the decompiled C's counts go up while the game's go down. Round 1's
-44 (8,518 of the lines counted) are behind nearly all of what went up; in the 4,380 that were there, 1,122
-fewer lines are not clean by the port's rule, and only four counts rose: 75 of the arguments named by their
-place, 10 of the memory at a computed address, 2 of `g_esp` and 1 of the reads for nothing.
+Its percentage is of the C there is: the code not in C yet is (c)'s. The four lanes of 9-12-2026 (threads, calls,
+locals' names, the guest's stack) against the C before them (`a8eabcd`): 273,385 lines to 180,062, clean functions
+327 to 926, registers 152,869 to 90,781, the guest's stack 55,626 to 5,593, calls the recompiled way 18,110 to 2,650,
+slots and arguments 21,536 to 12,478, x87 names 9,181 to 8,634, floats carried as bits 7,022 to 6,385. One count
+rose: memory at a computed address, 29,586 to 37,090, because the guest's frame is now read and written as
+`MEM32(frame + n)`, which no longer counts as `g_esp` (some 17,900 lines).
 
-- **The locals' names**: 185,858 mentions of registers by the meter, and not one `local` line in symbols.txt
-  (checked). XL (old 560). To begin with: the core names a local by the structure read through it, or by the
-  field its values come from (`local_hint`), but not here, since `decompile.py` empties `pointers.STRUCTS`
-  before it writes (checked). At most 46,961 mentions, by the text alone: 32,973 of one structure, 3,622 of
-  one field, and 10,366 copies of one named variable, which would need a rule of its own.
-- **The guest's stack**: 717 functions with a frame in it and 190 with all their stack there, 45 of those
-  for want of a frame. L. (old 619-623) One of those saves and puts back the registers its callers keep,
-  but in memory, so it is taken to change them: `EntityStartDeath` hands back ebx, ebp, esi and edi, its 86
-  callers lose the types of theirs, and it takes five words where it reads four (the 75 arguments above).
-  Its machine code says what it keeps (`recompiled.py`). M.
-- **Calls the recompiled way**: 6,052 of the 7,963 `x86_call` are to functions written by hand, which could
-  be called as they are (M), 1,110 to the game's recompiled code and 801 to libraries. The
-  `ignored = g_ecx` reads are for nothing (8,884): S.
-- **A call's arguments as variables set before it**, not written in the call: some 36,000 lines do nothing
-  else (by the text; a few cannot move). M-L in the core, as an option: other games share it. (old 579-583)
-- Stack slots named by their place or the register they save: 20,036. L. (old 2225)
-- **Memory at a computed address**: 54,395. L-XL (old 2159-2168). The memory report's #5 and #6 (a
-  table's field at a computed record; typed tables and strides): S-M (old 846-848). Its #3, #8 and #10 to
-  #13, and `infer_param_structs` again now that the stack is lifted: L (old 2159-2163). `local ... STRUCT`,
-  and a structure handed to a callee and back: M (old 2086-2087).
-- Floats named by their depth in the x87 (f0...): 10,151. L. (old 646) Floats carried as their bits: 7,038,
-  127 of them a constant stored as its bits: M (old 2111-2117).
+- **The locals' names**: `decompile.py` names a local by what it holds (the field it is read from, the structure
+  read through it, the handle or object the typing says, or the variable it copies; `--register-names` and
+  `--no-def-names` compare, `--hint-stats` says what named each). Left: 90,781 lines with a register's name, of the
+  values the typing says nothing of. Not merged yet: 7060e91 on `claude/g-local-names-4e7c04`, the handles named for
+  a structure as `NAME_handle` (symbol names only). XL (old 560).
+- **The guest's stack**: 952 functions have a frame of locals in C and 31 keep all their stack in memory, where
+  `g_esp` is still read: callees that count their arguments by their callers with no count
+  (`PlayerRespawnUnit`, `MissionCompleteScreenDrawText`, `SniperScreen_Startup`, `SpeechStreamOpen`,
+  `AIAnswerStateRequest`, `TimedEventAddUndelivered`), tail calls' frames (`AIConditionNearDestination`,
+  `AIActionFollowMovementPattern`, `LevelBoundsSteering_StateMachineTail`, `HoldInputSteeringUpdate`), ESP moved by
+  a variable amount (`VersusCheckMatchEndSinglePlayer`, `MissionCompleteScreenSetHeldTail`) and a stack load used
+  as an address (`EntityAISetSlotTail`). The frame's accesses stay in the guest's memory (an address of a local
+  escapes as a guest address, which a host local cannot be on x64). M. (old 619-623)
+- **Calls the recompiled way**: the functions written by hand are called by name. Left: `x86_call` to the libraries
+  (D3D, XAPI, CRT) and to functions whose C hands back nothing though their callers read EAX
+  (`vcSceneObjectChangeFlags`, `vcSceneObjectSetFlags`), a float nobody reads (`vcTextSetSize`), varargs
+  (`vcFormat`) and a `g_eax` read as the caller's (`vcObjectRelease`); the 88 `x86_icall` through a pointer of the
+  guest's. The `&ignored` outputs between decompiled functions are the signatures' dead results. M.
+- **A call's arguments set before it**: a value set once and read once goes into its call or return. Left where the
+  variable has other definitions (1,114), something in between writes what it reads (859), its reader is in another
+  block (737) or the return hands back another register (123) (build output). S-M.
+- **Stack slots named by their place or the register they save**, with the arguments named by their place: 12,478
+  lines. L. (old 2225)
+- **Memory at a computed address**: 37,090 lines, of which the frame's accesses are the larger part. L-XL (old
+  2159-2168). The memory report's #5 and #6 (a table's field at a computed record; typed tables and strides): S-M
+  (old 846-848). Its #3, #8 and #10 to #13, and `infer_param_structs` again now that the stack is lifted: L (old
+  2159-2163). `local ... STRUCT`, and a structure handed to a callee and back: M (old 2086-2087).
+- Floats named by their depth in the x87 (f0...): 8,634 lines. L. (old 646) Floats carried as their bits: 6,385,
+  some of them a constant stored as its bits: M (old 2111-2117).
 - **The x87 in the C as plain C** (9-12-2026; far down the order). The C's x87 registers are `double`s rounded
   as the control word says, so what the C does is portable; what ties it to the recompiler and the host is:
   (1) the guest's state it reads, `g_fp_control_word` and `g_fp_cc`, and `g_fp_stack`/`g_fp_top` for the float a
   function left recompiled hands back in st(0): it goes with the recompiled code, (c); (2) the names by depth
-  (`f0`, `f1_2`: 9,177 lines, 3,177 not clean for that alone): L, above; (3) the host's libm. `x87_sin`, `x87_cos`
+  (`f0`, `f1_2`: 8,634 lines, 3,414 not clean for that alone): L, above; (3) the host's libm. `x87_sin`, `x87_cos`
   and `x87_tan` are libm's with the correction for the x87's 66-bit pi (`x87_sincos_pi66`), and `src/crt_math.c`
   builds acos, asin and pow on `atan2` and `expm1`: two platforms' libms can differ in the last bit, so the
   state would too, and in the 3D worlds that is precision. Taking them out means the x87's own result (the 64-bit
@@ -985,7 +957,7 @@ place, 10 of the memory at a computed address, 2 of `g_esp` and 1 of the reads f
   `src/decompiled/x86.h` as xboxrecomp's runtime has them (MIT; copied, not changed), so the decompiled C no
   longer takes them from the header the recompiler writes. The C written is the same (nothing in `tools/` changed); one build, the fourteen scenarios
   and the 53 levels, each as its reference.
-- The CPU's flags as variables, 1,472: the borrow idioms, and flags another block or a call sets. S-M.
+- The CPU's flags as variables, 1,162 lines: the borrow idioms, and flags another block or a call sets. S-M.
   (old 570-571)
 - Parameters with no name: 507 of 6,280 on the stack and 1,741 of 2,773 in registers before round 1, whose
   44 functions bring more (its ten state machines have theirs named): L (old 1938-1945).
