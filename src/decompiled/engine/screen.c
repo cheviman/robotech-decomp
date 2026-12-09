@@ -14,7 +14,7 @@
    vcScreenClear. */
 void ScreenClearViewport(uint32_t camera, uint32_t clear_color, uint32_t color, uint32_t clear_depth, uint32_t depth, uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t esi = 0, ignored = 0, rect = 0;
+	uint32_t esi = 0;
 	uint32_t saved_depth = 0, saved_clear_depth = 0, saved_color = 0, saved_clear_color = 0;
 
 	saved_clear_color = clear_color;
@@ -22,15 +22,8 @@ void ScreenClearViewport(uint32_t camera, uint32_t clear_color, uint32_t color, 
 	saved_clear_depth = clear_depth;
 	saved_depth = depth;
 	esi = camera + 0x2C0u;
-	rect = esi;
-	x86_call(vcScreenSetViewport_entry, 0x00113001u, 1, rect);
-	ignored = g_edx;
-	depth = saved_depth;
-	clear_depth = saved_clear_depth;
-	color = saved_color;
-	clear_color = saved_clear_color;
-	rect = esi;
-	x86_call(vcScreenClear_entry, 0x0011301Bu, 5, rect, clear_color, color, clear_depth, depth);
+	vcScreenSetViewport(esi);
+	x86_call(vcScreenClear_entry, 0x0011301Bu, 5, esi, saved_clear_color, saved_color, saved_clear_depth, saved_depth);
 	*p_eax = g_eax;
 	*p_edx = g_edx;
 }

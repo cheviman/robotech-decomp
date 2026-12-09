@@ -850,6 +850,45 @@ def file_header(name, description):
             % (name, description))
 
 
+def hand_headers():
+    """{the name of a function written by hand: its header, as the C includes it (engine/objects.h)}: the
+    headers of src/game/ that declare it. A function with no prototype in one cannot be called as C."""
+    found = {}
+    folder = os.path.join(REPO, "src", "game")
+    for path in sorted(glob.glob(os.path.join(folder, "**", "*.h"), recursive=True)):
+        if os.path.basename(path) == "decomp.h":
+            continue
+        text = open(path, encoding="utf-8").read()
+        for name in re.findall(r"(?m)^(?!static|typedef|#)[A-Za-z_][\w \*]*?\b(\w+)\([^;{]*\);", text):
+            found.setdefault(name, os.path.relpath(path, folder).replace("\\", "/"))
+    return found
+
+
+def direct_calls(flow, built, hand):
+    """{call target: (NAME, its arguments, what it returns)} of the functions written by hand the C calls as C:
+    cdecl (their arguments on the stack, their value in eax or st(0)), with a prototype in a header of
+    src/game/. The ones that take registers or a va_list go through their entry (x86_call)."""
+    headers = hand_headers()
+    found = {}
+    for target in flow.outside:
+        if target in flow.icalls:
+            continue
+        real = flow.aliases.get(target, target)
+        if real in built or real not in hand:
+            continue
+        entry, _, convention, arguments, result = hand[real]
+        name = entry[:-len("_entry")]
+        if convention == "CDECL" and name in headers:
+            found[target] = (name, arguments, result)
+    return found
+
+
+def hand_includes(names):
+    """The #include lines of the headers of src/game/ that declare the functions written by hand 'names'."""
+    headers = hand_headers()
+    return "".join("#include \"%s\"\n" % path for path in sorted({headers[name] for name in names}))
+
+
 def kept_refusals():
     """The functions the C writer refused in an earlier build: the ones left recompiled, handed back, and the
     ones it takes with their stack in memory whole, into MEMORY_REFUSED (analysis/refused_functions.json;
@@ -970,6 +1009,7 @@ def kept_analysis(for_build, refused):
     return program, built, flow, found, False
 
 
+INLINE_RETRIED = []     # the functions written again without their values put into the calls (write_once)
 ANALYSIS_SECONDS = collections.Counter()    # what each part of analyse took the last time, and its rounds
 def write_once(out_dir, for_build, refused):
     """write's round: the functions the C writer refused, for the build, before anything is written;
@@ -1078,6 +1118,11 @@ def write_once(out_dir, for_build, refused):
     emitter.writes = {entry: set(summary.writes)
                       for entry, summary in list(flow.summaries.items()) + list(flow.outside.items())}
     emitter.recompiled = set(flow.outside)
+    emitter.direct = direct_calls(flow, built, hand)
+    # the address of a function symbols.txt names, where the C holds it as a value (a callback, a method
+    # table's entry), by its name: NAME_VA (symbols.h), the guest address the recompiled code's calls through
+    # a pointer find it by. (Not &NAME: what the guest's memory holds are its 32-bit addresses.)
+    emitter.code_addresses = {address: "%s_VA" % name for address, name in sym["func"].items()}
     emitter.struct_hits = struct_hits
     emitter.float_returns = flow.float_returns
     emitter.icalls = flow.icalls
@@ -1138,9 +1183,18 @@ def write_once(out_dir, for_build, refused):
         finally:
             emitter.published(entry)
         try:
-            return writer.write(), None
+            text = writer.write()
+            if writer.unused_inlines():
+                # (a value held back for a call that did not take it: the function again, each in its place)
+                writer = emit.X86Writer(emitter, built[entry], live_after[entry], fields[entry], live_at_start[entry],
+                                        inline=False)
+                text = writer.write()
+                INLINE_RETRIED.append(entry)
+            return text, None
         except (core_emit.EmitError, GotoError, ValueError, KeyError, AttributeError, TypeError) as problem:
             return None, problem
+    # a register set once and read by the call or the return after it goes into it (the core's option)
+    core_emit.INLINE_SINGLE_USE = True
     if THREADS > 1:
         emitter.in_order(built)     # (a call is written with the widths of the callee's parameters if written before)
     for entry, (text, problem) in zip(built, scoped.run(list(built), written, THREADS)):
@@ -1151,6 +1205,10 @@ def write_once(out_dir, for_build, refused):
         problems[key] += 1
         examples.setdefault(key, entry)
     stage("each function written")
+    if INLINE_RETRIED:
+        print("  %d functions written again without their values put into the calls" % len(INLINE_RETRIED))
+    print("  values put into their use or not (plan_inlines): " + "; ".join(
+        "%s %d" % item for item in sorted(core_emit.INLINE_WHY.items(), key=lambda item: -item[1])))
     print("  " + ", ".join(stages))
     if for_build and len(texts) < len(built):
         for key, count in problems.most_common(15):
@@ -1168,6 +1226,7 @@ def write_once(out_dir, for_build, refused):
                 "entry_text": entries.get(entry),
                 "calls": ["0x%08X" % c for c in sorted(targets & set(built))],
                 "recompiled": sorted({emitter.names[c] for c in targets if c in flow.outside and c not in flow.icalls}),
+                "hands": sorted(emitter.direct_used.get(entry, ())),
                 "registers": [REGISTER_GLOBALS[value[1]] for value in by_value if value[1] in REGISTER_GLOBALS],
                 "arguments": sum(1 for value in by_value if ARG0 <= value[1] < ARG0 + ARGUMENTS),
                 "by_pointer": len(emitter.by_pointer(entry)), "drops": f.drops or 0}
@@ -1204,7 +1263,8 @@ def write_once(out_dir, for_build, refused):
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "decompiled.h"), "w", encoding="ascii", newline="\n") as out:
         out.write(file_header("decompiled.h", "the game's functions the decompiler writes, by their prototypes"))
-        out.write("#ifndef DECOMPILED_H\n#define DECOMPILED_H\n\n#include \"decomp.h\"\n#include \"x86.h\"\n\n")
+        out.write("#ifndef DECOMPILED_H\n#define DECOMPILED_H\n\n#include \"decomp.h\"\n#include \"x86.h\"\n")
+        out.write(hand_includes({name for names in emitter.direct_used.values() for name in names}) + "\n")
         out.write("\n".join(emitter.prototype(entry) + ";" for entry in texts) + "\n\n#endif\n")
     with open(os.path.join(out_dir, "decompiled.c"), "w", encoding="ascii", errors="replace", newline="\n") as out:
         out.write(file_header("decompiled.c", "the game's functions the decompiler writes so far, and the entries "
@@ -1251,7 +1311,8 @@ def write_build_files(cache, chosen):
     with open(os.path.join(BUILD_DIR, "decompiled.h"), "w", encoding="ascii", newline="\n") as out:
         out.write(file_header("decompiled.h", "the game's functions the decompiler writes, by their prototypes, "
                               "and the recompiled ones they call"))
-        out.write("#ifndef DECOMPILED_H\n#define DECOMPILED_H\n\n#include \"decomp.h\"\n#include \"x86.h\"\n\n")
+        out.write("#ifndef DECOMPILED_H\n#define DECOMPILED_H\n\n#include \"decomp.h\"\n#include \"x86.h\"\n")
+        out.write(hand_includes({name for key in ordered for name in cache[key].get("hands", ())}) + "\n")
         out.write("\n".join(cache[key]["prototype"] + ";" for key in ordered) + "\n\n")
         out.write("/* the functions they call that stay recompiled, as the recompiled code calls them (x86_call) */\n")
         out.write("\n".join("void %s(void);" % name for name in recompiled_names) + "\n\n#endif\n")

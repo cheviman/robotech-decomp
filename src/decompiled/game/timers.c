@@ -24,17 +24,13 @@ uint32_t TimerTableReset(void)
 		MEM32(eax) = 0u;
 		eax += 0x18u;
 	} while ((int32_t)eax < 0x1E5FB8);
-	eax = 1u;
-	return eax;
+	return 1u;
 }
 
 /* Returns the timer slot for an index (index * 0x18 + 0x1E5838). */
 uint32_t TimerGet(uint32_t timer_slot)
 {
-	uint32_t eax = 0;
-
-	eax = timer_slot * 3u * 8u + MissionTimers_VA;
-	return eax;
+	return timer_slot * 3u * 8u + MissionTimers_VA;
 }
 
 /* Advances a timer slot by the vcGameTime elapsed since its last update times its rate, and when its
@@ -42,7 +38,7 @@ uint32_t TimerGet(uint32_t timer_slot)
    PlayerTimerSetText. */
 void TimerUpdate(uint32_t timer_slot, uint32_t *p_eax, uint32_t *p_ebx)
 {
-	uint32_t arg1 = 0, arg2 = 0, colour = 0, eax = 0, ecx = 0, edx = 0, format = 0, ignored = 0, player_index = 0, size = 0, text = 0, visible = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0;
 	uint32_t t1 = 0, t2 = 0;
 
 	eax = timer_slot * 3u * 8u + MissionTimers_VA;
@@ -60,21 +56,13 @@ void TimerUpdate(uint32_t timer_slot, uint32_t *p_eax, uint32_t *p_ebx)
 	if (MEM32(eax + 0x14u) != 0u)
 	{
 		edx = (int32_t)(((uint64_t)(int64_t)(int32_t)0x10624DD3u * (uint64_t)(int64_t)(int32_t)MEM32(eax + 0xCu)) >> 32) >> 6;
-		ignored = x86_call(vcFormatClear_entry, 0x0001E78Cu, 0);
+		vcFormatClear();
 		eax = edx + (edx >> 31);
 		edx = (int32_t)eax >> 31;
 		t2 = x86_srem64(edx, eax, 0x3Cu);
-		arg2 = t2;
-		arg1 = x86_sdiv64(edx, eax, 0x3Cu);
-		format = ClockFormat_VA;
-		x86_call(vcFormatAppend_entry, 0x0001E7A2u, 3, format, arg1, arg2);
-		eax = x86_call(vcFormatLast_entry, 0x0001E7B3u, 0);
-		text = eax;
-		player_index = 0u;
-		colour = 0xFFFFFFFFu;
-		size = 0x41A00000u;
-		visible = 1u;
-		PlayerTimerSetText(player_index, text, colour, size, visible, &eax, p_ebx);
+		x86_call(vcFormatAppend_entry, 0x0001E7A2u, 3, ClockFormat_VA, x86_sdiv64(edx, eax, 0x3Cu), t2);
+		eax = vcFormatLast();
+		PlayerTimerSetText(0u, eax, 0xFFFFFFFFu, 0x41A00000u, 1u, &eax, p_ebx);
 	}
 	*p_eax = eax;
 }
@@ -82,16 +70,13 @@ void TimerUpdate(uint32_t timer_slot, uint32_t *p_eax, uint32_t *p_ebx)
 /* Calls PlayerTimerSetVisible and then TimerUpdate for each of the 0x50 timer slots. */
 void TimerUpdateAll(uint32_t *p_eax, uint32_t *p_ebx)
 {
-	uint32_t esi = 0, player = 0, timer_slot = 0, visible = 0;
+	uint32_t esi = 0;
 
-	visible = 0u;
-	player = 0u;
-	PlayerTimerSetVisible(player, visible);
+	PlayerTimerSetVisible(0u, 0u);
 	esi = 0u;
 	do
 	{
-		timer_slot = esi;
-		TimerUpdate(timer_slot, p_eax, p_ebx);
+		TimerUpdate(esi, p_eax, p_ebx);
 		esi++;
 	} while ((int32_t)esi < 0x50);
 }

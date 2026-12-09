@@ -16,8 +16,7 @@ void vcRandomAdvance(void)
 {
 	uint32_t ignored = 0, ignored_2 = 0;
 
-	x86_call(vcRandom_entry, 0x00000000u, 0);
-	ignored = g_eax;
+	ignored = vcRandom();
 	ignored_2 = g_ecx;
 }
 
