@@ -745,17 +745,44 @@ class NamedTyping(Typing):
     locals (emit.X86Writer.def_hint). It goes after the analysis (this file, down to pointer_fields, is part
     of the analysis' key)."""
 
-    def __init__(self, *arguments, **named):
+    def __init__(self, *arguments, indexed=False, **named):
         super().__init__(*arguments, **named)
         self.defs = {}       # entry -> {id(statement): {register: ("pointer" or "handle", structure, offset)}}
+        self.indexed = indexed      # TYPED_INDEXED
+        self.elements = {}   # entry -> {id(access): typed_values.indexed_hit()'s answer}, for the writer
         self.now = None
 
     def analyse(self, entry, record):
         self.now = entry
         super().analyse(entry, record)
 
+    def note(self, statement, state, record, zeros=None):
+        super().note(statement, state, record, zeros)
+        if not self.indexed or statement is None:
+            return
+        import typed_values
+        accesses = [(id(statement), statement.address)] if isinstance(statement, ir.Store) else []
+        accesses += [(id(node), node.address) for expression in ir.statement_expressions(statement)
+                     for node in ir.walk(expression) if isinstance(node, ir.Load)]
+        for key, address in accesses:
+            hit = typed_values.indexed_hit(address, state)
+            if hit is not None and record[0].get(key) is None:
+                self.elements.setdefault(self.now, {})[key] = hit
+
     def step(self, statement, state, zeros, record):
+        pointed = None
+        if self.indexed and isinstance(statement, ir.SetReg) and isinstance(statement.value, ir.Load) \
+                and statement.value.bits == 32:
+            # an element of an array of pointers, by its number: it points where the field's elements do
+            import typed_values
+            hit = typed_values.indexed_hit(statement.value.address, state)
+            place = typed_values.element_place(self.values.arrays, hit) if hit is not None and hit[4] == 4 else None
+            if place is not None:
+                target = pointers.TARGETS.get(place)
+                pointed = target[0] if target is not None and target[1] == 32 else None
         super().step(statement, state, zeros, record)
+        if pointed in pointers.STRUCTS:
+            state[statement.index] = (pointed, 0)
         if record is None:
             return
         if isinstance(statement, ir.SetReg):
@@ -994,6 +1021,8 @@ TYPED_LOCALS = True     # --register-names turns it off: a local is named by the
                         # which would declare C pointers from them: the core's own local_hint never sees them here.
 TYPED_DEFS = True       # --no-def-names turns it off: a local is also named by what the typing says its values point
                         # at (a handle's object, NamedTyping) or by the variable it is a copy of (X86Writer.def_hint)
+TYPED_INDEXED = True    # --no-indexed turns it off: "record + index * size" into an array field of a typed record is
+                        # its element, STRUCT_field(record)[index] (typed_values.indexed_hit, X86Writer.indexed_element)
 
 
 def analysis_key(for_build, refused):
@@ -1149,8 +1178,9 @@ def write_once(out_dir, for_build, refused):
     # what a handle resolves to and what a call hands back (param, field, var ... @STRUCT; ret lines)
     import typed_values     # (here, not at the top: what this file is before NoNames is the analysis' key)
     values = typed_values.Values(sym, program, flow, built, found)
+    values.indexed = TYPED_INDEXED
     typing = NamedTyping(built, flow, found, {entry: call_results(f, found, flow) for entry, f in built.items()},
-                         (), pointer_fields(sym), values.with_hints(hints), {})
+                         (), pointer_fields(sym), values.with_hints(hints), {}, indexed=TYPED_INDEXED)
     typing.values = values
     fields, accesses = typing.run()
     struct_hits = typed_accesses(fields)
@@ -1190,6 +1220,7 @@ def write_once(out_dir, for_build, refused):
     emitter.struct_hits = struct_hits
     emitter.typed_local_names = TYPED_LOCALS
     emitter.typed_def_names, emitter.def_kinds = TYPED_DEFS, typing.defs
+    emitter.typed_indexed, emitter.indexed_hits = TYPED_INDEXED, typing.elements
     if HINT_STATS:
         emitter.hint_stats = collections.Counter()
     emitter.float_returns = flow.float_returns
@@ -1277,6 +1308,8 @@ def write_once(out_dir, for_build, refused):
         print("  %d functions written again without their values put into the calls" % len(INLINE_RETRIED))
     print("  values put into their use or not (plan_inlines): " + "; ".join(
         "%s %d" % item for item in sorted(core_emit.INLINE_WHY.items(), key=lambda item: -item[1])))
+    print("  indexed accesses through a typed record: %d, %d of them written as an array's element" % (
+        sum(len(found_) for found_ in typing.elements.values()), len(emitter.indexed_printed)))
     if for_build:
         # a function whose entry (entry_text: how the recompiled code calls it) cannot be made is left out of the
         # build, and so are the ones that call it: which ones, for the cause to be seen
@@ -1540,16 +1573,19 @@ def main():
                         help="a local named by the register it came from, as before the typing's names (to compare)")
     parser.add_argument("--no-def-names", action="store_true",
                         help="a local not named by what its values point at or the variable it copies (to compare)")
+    parser.add_argument("--no-indexed", action="store_true",
+                        help="an indexed access into a typed record's array left by its address (to compare)")
     parser.add_argument("--hint-stats", action="store_true",
                         help="after the writing, how many locals each rule named and why the others were not")
     args = parser.parse_args()
-    global FRESH, ONLY, FRAMES, THREADS, TYPED_LOCALS, TYPED_DEFS, HINT_STATS
+    global FRESH, ONLY, FRAMES, THREADS, TYPED_LOCALS, TYPED_DEFS, TYPED_INDEXED, HINT_STATS
     HINT_STATS = args.hint_stats
     FRESH = args.fresh
     THREADS = max(1, args.threads)
     FRAMES = not args.whole_stacks
     TYPED_LOCALS = not args.register_names
     TYPED_DEFS = not args.no_def_names
+    TYPED_INDEXED = not args.no_indexed
     if args.only:
         if args.command != "write":
             parser.error("--only goes with write")

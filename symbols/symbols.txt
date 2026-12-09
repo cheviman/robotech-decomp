@@ -10089,7 +10089,7 @@ param  TimedTextScreen_StateMachine                 arg4  data   # passed on to 
 param  TimedTextScreen_Register  arg0  family  GameObjectFamily   # the type is stored at +0x28 of it
 param  ScreenDestroyElements  arg0  screen_handle  @Screen  # GameObjectFromHandle, then its port, camera and 64 elements; +0x18 port, +0x10 camera, the two +0 reads walk elements[64] from +0x24: 4 of 4 named; 36 Screen types' destroys (shared code of the family)
 param  ScreenDrawElements                           arg0  screen   # GameObjectFromHandle, then its 64 elements
-param  ScreenAddElement  arg0  screen_handle  # its element slots at +0x24
+param  ScreenAddElement  arg0  screen_handle  @Screen  # its element slots at +0x24
 param  ScreenAddElement  arg1  element  @ScreenElement  # stored in the first free slot; the element's +0x20 next and +0x24 previous (ScreenElement); the row's +0 is ScreenElement.camera's place, no read of it in the C: all on named fields; 42 callers add every kind of element (shared code of the family)
 param  ScreenSetActive  arg0  screen_handle  @Screen  # GameObjectFromHandle, flags at +0x14; +0x14 flags: 3 of 3 named; 11 callers of many Screen types (AwardsScreen, MainMenuScreen, MissionCompleteScreen, LevelSelectScreen...)
 param  ScreenSetActive                              arg1  active   # nonzero sets flag 2, zero clears it
@@ -10419,12 +10419,12 @@ param  ControllerScreenAddMiddleTextRow  arg0  screen_handle  @ControllerScreen 
 param  ControllerScreenAddMiddleTextRow  arg1  screen  ControllerScreen   # its rect at +0x12C and its labels at +0x150
 param  TextLabelCreateFromTable                     eax   slot   # the first slot of the row, at +0x150 + slot*4
 param  TextLabelCreateFromTable                     ebx   rect   # the scratch rect set and offset for each label
-param  TextLabelCreateFromTable                     arg0  screen_handle   # given to ScreenAddElement
+param  TextLabelCreateFromTable                     arg0  screen_handle  @ControllerScreen  # given to ScreenAddElement
 param  TextLabelCreateFromTable  arg1  screen  ControllerScreen   # its rect at +0x12C and its labels at +0x150
 param  TextLabelCreateFromId                        ebx   slot   # the label goes in the slot at +0x150 + slot*4
 param  TextLabelCreateFromId  esi  screen  ControllerScreen   # its rect at +0x12C and its labels at +0x150
 param  TextLabelCreateFromId                        edi   rect   # the scratch rect set and offset for the label
-param  TextLabelCreateFromId                        arg0  screen_handle   # given to ScreenAddElement
+param  TextLabelCreateFromId                        arg0  screen_handle  @ControllerScreen  # given to ScreenAddElement
 param  ControllerScreenInit                         eax   start   # ScreenInitialize start
 param  ControllerScreenInit  ecx  screen  ControllerScreen   # its rect at +0x12C, its elements at +0x124..+0x14C
 param  ControllerScreenInit  arg1  screen_handle  @ControllerScreen  # ScreenInitialize screen; its own handle (the screen it works on); symbols.txt said: ScreenInitialize screen; +12C, +130, +134, +138 ... read are named fields of ControllerScreen
@@ -11432,7 +11432,7 @@ param  AIGroupSortNearestFirst                      arg0  group   # member list 
 param  AIGroupFindNearestMember                     arg0  group   # member list at +8
 param  AIGroupFindNearestMember                     arg1  reference_index   # slot whose position the others are measured from
 param  AIGroupRefreshNearby  arg0  group  AIGroup  # member list, count +0x5C, radii +0x70 and +0x74; call sites only (nothing is read through it): 1 call sites (AIGroupRefresh)
-param  AIGroupRefreshByGroupId  arg0  group  EntityAI   # member list at +8, cursor +0x58, callback +0x78
+param  AIGroupRefreshByGroupId  arg0  group  AIGroup   # member list at +8, cursor +0x58, callback +0x78
 param  AIGroupRefresh  arg0  group  AIGroup   # first member's +0x2E0 mode picks the refresh
 param  AIGroupInitPrimary  arg0  group  AIGroup   # gets mode 1 and its callbacks
 param  AIGroupInitPrimary  arg1  member  EntityAI  # the AI joined to it, +4 flag 0x80 cleared; inferred: 1 call sites (AIGroupCreate); handed on to AIGroupJoin EntityAI, 2 of 2 reads named

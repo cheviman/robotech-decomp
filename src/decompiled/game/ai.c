@@ -2071,7 +2071,7 @@ uint32_t AIBehaviourEnterNextState(uint32_t behaviour)
 		next_state = AIBehaviour_next_state(ai_behaviour);
 		if ((int32_t)next_state >= 0 && (int32_t)next_state < 0xE)
 		{
-			edx = MEM32(ai_behaviour + next_state * 4u + 0x78u);
+			edx = AIBehaviour_states(ai_behaviour)[(int32_t)next_state];
 			if (edx != 0u)
 				AIBehaviour_current(ai_behaviour) = edx;
 			AIBehaviour_previous_state(ai_behaviour) = AIBehaviour_state(ai_behaviour);
@@ -2890,13 +2890,13 @@ uint32_t AIFireStepsRunNext(uint32_t table, uint32_t count, uint32_t object)
 	ai_fire_step_row = saved_table;
 	if ((int32_t)MEM32(weapon_choice * 0x2Cu + ai_fire_step_row + 0x28u) <= (int32_t)weapon_step)
 		return 0u;
-	eax = MEM32(ai_fire_step_row + (weapon_choice * 0xBu + weapon_step) * 4u);
+	eax = AIFireStepRow_callbacks(ai_fire_step_row)[(int32_t)(weapon_choice * 0xBu + weapon_step)];
 	if (eax != 0u)
 	{
 		EntityAI_weapon_step(entity_ai) = weapon_step + 1u;
 		x86_icall(eax, 0x0009B807u, 0x0009B809u, 1, entity_ai);
 	}
-	if (MEM32(ai_fire_step_row + (EntityAI_weapon_choice(entity_ai) * 0xBu + EntityAI_weapon_step(entity_ai)) * 4u) == 0u)
+	if (AIFireStepRow_callbacks(ai_fire_step_row)[(int32_t)(EntityAI_weapon_choice(entity_ai) * 0xBu + EntityAI_weapon_step(entity_ai))] == 0u)
 	{
 		choose_weapon = EntityAI_choose_weapon(entity_ai);
 		if (choose_weapon != 0u)
@@ -3519,7 +3519,7 @@ uint32_t AIGroupAddMember(uint32_t group, uint32_t member)
 	}
 	if (eax != 0xFFFFFFFFu)
 	{
-		MEM32(ai_group + eax * 4u + 8u) = member;
+		AIGroup_members(ai_group)[(int32_t)eax] = member;
 		AIGroup_count(ai_group)++;
 		return 1u;
 	}
@@ -3538,7 +3538,7 @@ uint32_t AIGroupGetMember(uint32_t group, uint32_t position)
 		if ((int32_t)position_2 >= 0 && (int32_t)position_2 < 0x14)
 		{
 			AIGroup_cursor(ai_group) = position_2;
-			return MEM32(ai_group + position_2 * 4u + 8u);
+			return AIGroup_members(ai_group)[(int32_t)position_2];
 		}
 	}
 	return 0u;
@@ -3560,7 +3560,7 @@ uint32_t AIGroupGetFirstMember(uint32_t group)
 		if (MEM32(ecx) != 0u)
 		{
 			AIGroup_cursor(ai_group) = eax;
-			return MEM32(ai_group + eax * 4u + 8u);
+			return AIGroup_members(ai_group)[(int32_t)eax];
 		}
 		eax++;
 		ecx += 4u;
@@ -3589,7 +3589,7 @@ uint32_t AIGroupGetNextMember(uint32_t group)
 			return 0u;
 	}
 	AIGroup_cursor(ai_group) = eax;
-	return MEM32(ai_group + eax * 4u + 8u);
+	return AIGroup_members(ai_group)[(int32_t)eax];
 }
 
 /* Takes the AI member out of the group: its own record leads again with no parent, and it may ask for
@@ -3623,7 +3623,7 @@ uint32_t AIGroupRemoveMember(uint32_t group, uint32_t member)
 	EntityAI_state_flags(entity_ai) &= ~0x81u;
 	if ((int32_t)eax <= (int32_t)ecx && (int32_t)ecx < 0x14)
 	{
-		MEM32(ai_group + ecx * 4u + 8u) = eax;
+		AIGroup_members(ai_group)[(int32_t)ecx] = eax;
 		AIGroup_count(ai_group)--;
 	}
 	eax = 1u;
@@ -3725,7 +3725,7 @@ void AIGroupCopyLeaderState(uint32_t ai_group, uint32_t member)
 			return;
 	}
 	AIGroup_cursor(ai_group_2) = eax;
-	esi = MEM32(ai_group_2 + eax * 4u + 8u);
+	esi = AIGroup_members(ai_group_2)[(int32_t)eax];
 	if (esi == 0u)
 		return;
 	FlagsSetMask(entity_ai, 2u, MEM32(esi) & 2u);
@@ -3771,7 +3771,7 @@ void AIGroupSetMemberTargets(uint32_t group)
 			return;
 	}
 	AIGroup_cursor(ai_group) = eax;
-	edi = MEM32(ai_group + eax * 4u + 8u);
+	edi = AIGroup_members(ai_group)[(int32_t)eax];
 	if (edi == 0u)
 		return;
 	eax = MEM32(edi + 0x44u);
@@ -3833,7 +3833,7 @@ void AIGroupAssignRoles(uint32_t group_record)
 		if (MEM32(ecx) != 0u)
 		{
 			AIGroup_cursor(ai_group) = eax;
-			esi = MEM32(ai_group + eax * 4u + 8u);
+			esi = AIGroup_members(ai_group)[(int32_t)eax];
 			break;
 		}
 		ecx += 4u;
@@ -3853,7 +3853,7 @@ void AIGroupAssignRoles(uint32_t group_record)
 			if (MEM32(ecx) != 0u)
 			{
 				AIGroup_cursor(ai_group) = eax;
-				eax = MEM32(ai_group + eax * 4u + 8u);
+				eax = AIGroup_members(ai_group)[(int32_t)eax];
 				if (eax == 0u)
 					break;
 				for (;;)
@@ -3882,7 +3882,7 @@ void AIGroupAssignRoles(uint32_t group_record)
 							if (MEM32(ecx) != 0u)
 							{
 								AIGroup_cursor(ai_group) = eax;
-								eax = MEM32(ai_group + eax * 4u + 8u);
+								eax = AIGroup_members(ai_group)[(int32_t)eax];
 								if (eax == 0u)
 									break;
 								L_09D754 = true;
@@ -3935,7 +3935,7 @@ void AIGroupAssignRoles(uint32_t group_record)
 		}
 	}
 	AIGroup_cursor(ai_group) = eax;
-	eax = MEM32(ai_group + eax * 4u + 8u);
+	eax = AIGroup_members(ai_group)[(int32_t)eax];
 	if (eax == 0u)
 	{
 		g_esp = g_esp + 0x20u;
@@ -3977,7 +3977,7 @@ void AIGroupAssignRoles(uint32_t group_record)
 			}
 		}
 		AIGroup_cursor(ai_group) = eax;
-		eax = MEM32(ai_group + eax * 4u + 8u);
+		eax = AIGroup_members(ai_group)[(int32_t)eax];
 	} while (eax != 0u);
 	g_esp = g_esp + 0x20u;
 }
@@ -4006,7 +4006,7 @@ void AIGroupAssignRolesSecondary(uint32_t group)
 		if (MEM32(ecx) != 0u)
 		{
 			AIGroup_cursor(ai_group) = eax;
-			esi = MEM32(ai_group + eax * 4u + 8u);
+			esi = AIGroup_members(ai_group)[(int32_t)eax];
 			break;
 		}
 		ecx += 4u;
@@ -4026,7 +4026,7 @@ void AIGroupAssignRolesSecondary(uint32_t group)
 			if (MEM32(ecx) != 0u)
 			{
 				AIGroup_cursor(ai_group) = eax;
-				eax = MEM32(ai_group + eax * 4u + 8u);
+				eax = AIGroup_members(ai_group)[(int32_t)eax];
 				if (eax == 0u)
 					break;
 				for (;;)
@@ -4055,7 +4055,7 @@ void AIGroupAssignRolesSecondary(uint32_t group)
 							if (MEM32(ecx) != 0u)
 							{
 								AIGroup_cursor(ai_group) = eax;
-								eax = MEM32(ai_group + eax * 4u + 8u);
+								eax = AIGroup_members(ai_group)[(int32_t)eax];
 								if (eax == 0u)
 									break;
 								L_09D8E5 = true;
@@ -4109,7 +4109,7 @@ void AIGroupAssignRolesSecondary(uint32_t group)
 		}
 	}
 	AIGroup_cursor(ai_group) = eax;
-	eax = MEM32(ai_group + eax * 4u + 8u);
+	eax = AIGroup_members(ai_group)[(int32_t)eax];
 	if (eax == 0u)
 	{
 		g_esp = g_esp + 0x20u;
@@ -4143,7 +4143,7 @@ void AIGroupAssignRolesSecondary(uint32_t group)
 			}
 		}
 		AIGroup_cursor(ai_group) = eax;
-		eax = MEM32(ai_group + eax * 4u + 8u);
+		eax = AIGroup_members(ai_group)[(int32_t)eax];
 	} while (eax != 0u);
 	g_esp = g_esp + 0x20u;
 }
@@ -4308,7 +4308,7 @@ void AIGroupRemoveMemberByHandle(uint32_t group, uint32_t owner_handle)
 			return;
 	}
 	AIGroup_cursor(ai_group) = eax;
-	eax = MEM32(ai_group + eax * 4u + 8u);
+	eax = AIGroup_members(ai_group)[(int32_t)eax];
 	if (eax == 0u)
 		return;
 	owner_handle_2 = owner_handle;
@@ -4322,7 +4322,7 @@ void AIGroupRemoveMemberByHandle(uint32_t group, uint32_t owner_handle)
 			ebx = 1u;
 			if ((int32_t)cursor >= 0 && (int32_t)cursor < 0x14)
 			{
-				MEM32(ai_group + cursor * 4u + 8u) = 0u;
+				AIGroup_members(ai_group)[(int32_t)cursor] = 0u;
 				AIGroup_count(ai_group)--;
 			}
 		}
@@ -4338,7 +4338,7 @@ void AIGroupRemoveMemberByHandle(uint32_t group, uint32_t owner_handle)
 				return;
 		}
 		AIGroup_cursor(ai_group) = eax;
-		eax = MEM32(ai_group + eax * 4u + 8u);
+		eax = AIGroup_members(ai_group)[(int32_t)eax];
 	} while (eax != 0u);
 }
 
@@ -4441,7 +4441,7 @@ void AIGroupUpdate(uint32_t group_record)
 		if (MEM32(ecx) != 0u)
 		{
 			AIGroup_cursor(ai_group) = eax;
-			eax = MEM32(ai_group + eax * 4u + 8u);
+			eax = AIGroup_members(ai_group)[(int32_t)eax];
 			break;
 		}
 		ecx += 4u;
@@ -4508,7 +4508,7 @@ void AIGroupUpdate(uint32_t group_record)
 		eax = MEM32(ebp + 0x2A8u);
 		if ((int32_t)eax > 0 && (int32_t)eax < 8)
 		{
-			eax = MEM32(ai_group + eax * 4u + 0x7Cu);
+			eax = AIGroup_role_handlers(ai_group)[(int32_t)eax];
 			if (eax != 0u)
 			{
 				x86_icall(eax, 0x0009DE54u, 0x0009DE56u, 2, ai_group, ebp);
@@ -4707,7 +4707,7 @@ void AIGroupUpdate(uint32_t group_record)
 				eax = MEM32(esi + 0x2A8u);
 				if ((int32_t)eax > 0 && (int32_t)eax < 8)
 				{
-					eax = MEM32(ai_group + eax * 4u + 0x7Cu);
+					eax = AIGroup_role_handlers(ai_group)[(int32_t)eax];
 					if (eax != 0u)
 					{
 						x86_icall(eax, 0x0009E138u, 0x0009E13Au, 2, ai_group, esi);
@@ -4961,7 +4961,7 @@ void AIGroupRefreshNearby(uint32_t group)
 					cursor = AIGroup_cursor(ai_group);
 					if ((int32_t)cursor >= 0 && (int32_t)cursor < 0x14)
 					{
-						MEM32(ai_group + cursor * 4u + 8u) = 0u;
+						AIGroup_members(ai_group)[(int32_t)cursor] = 0u;
 						AIGroup_count(ai_group)--;
 					}
 				}
@@ -4977,7 +4977,7 @@ void AIGroupRefreshNearby(uint32_t group)
 					if (MEM32(ecx) != 0u)
 					{
 						AIGroup_cursor(ai_group) = eax;
-						esi = MEM32(ai_group + eax * 4u + 8u);
+						esi = AIGroup_members(ai_group)[(int32_t)eax];
 						if (esi == 0u)
 							break;
 						L_09E5C2 = true;
@@ -5064,24 +5064,24 @@ void AIGroupRefreshNearby(uint32_t group)
 void AIGroupRefreshByGroupId(uint32_t group)
 {
 	bool L_09E880 = false, leave_loop = false;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_ai = 0, entity_ai_3 = 0, entity_ai_4 = 0, entity_ai_5 = 0, esi = 0, group_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, owner = 0;
+	uint32_t ai_group = 0, assign_roles = 0, count = 0, cursor = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_ai = 0, entity_ai_2 = 0, entity_ai_3 = 0, esi = 0, group_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, owner = 0;
 	uint32_t stack = 0, stack_8 = 0, saved_entity_ai = 0;
 
-	entity_ai = group;
+	ai_group = group;
 	ebp = 0u;
-	if (entity_ai == 0u || EntityAI_state_flags(entity_ai) == ebp || (int32_t)EntityAI_destination_BITS(entity_ai)[1] <= (int32_t)ebp)
+	if (ai_group == 0u || (uint32_t)AIGroup_mode(ai_group) == ebp || AIGroup_count(ai_group) <= (int32_t)ebp)
 		return;
-	entity_ai_3 = AIGroupGetFirstMember(entity_ai);
-	entity_ai_4 = entity_ai_3;
-	owner = EntityAI_owner(entity_ai_4);
-	saved_entity_ai = entity_ai_4;
+	entity_ai = AIGroupGetFirstMember(ai_group);
+	entity_ai_2 = entity_ai;
+	owner = EntityAI_owner(entity_ai_2);
+	saved_entity_ai = entity_ai_2;
 	if (owner != GameObjectLastHandle)
 		GameObjectFromHandle(owner, &entity_2, &ignored, &ignored_2);
 	else
 		entity_2 = GameObjectLastObject;
 	stack = Entity_side(entity_2);
-	entity_ai_3 = AIGroupGetNextMember(entity_ai);
-	esi = entity_ai_3;
+	entity_ai = AIGroupGetNextMember(ai_group);
+	esi = entity_ai;
 	if (esi != ebp)
 	{
 		for (;;)
@@ -5096,28 +5096,28 @@ void AIGroupRefreshByGroupId(uint32_t group)
 				ObjectHandleIsAlive(MEM32(esi + 0x44u), &eax, &ignored, &ignored_2);
 				if (eax == 0u)
 				{
-					eax = EntityAI_destination_BITS(entity_ai)[0];
-					if ((int32_t)ebp <= (int32_t)eax && (int32_t)eax < 0x14)
+					cursor = AIGroup_cursor(ai_group);
+					if ((int32_t)ebp <= (int32_t)cursor && (int32_t)cursor < 0x14)
 					{
-						MEM32(entity_ai + eax * 4u + 8u) = ebp;
-						EntityAI_destination_BITS(entity_ai)[1]--;
+						AIGroup_members(ai_group)[(int32_t)cursor] = ebp;
+						AIGroup_count(ai_group)--;
 					}
 				}
-				if (MEM32(esi + 0x2E4u) != (uint32_t)EntityAI_group_id(entity_ai_4))
-					AIGroupRemoveMember(entity_ai, esi);
-				eax = EntityAI_destination_BITS(entity_ai)[0] + 1u;
+				if (MEM32(esi + 0x2E4u) != (uint32_t)EntityAI_group_id(entity_ai_2))
+					AIGroupRemoveMember(ai_group, esi);
+				eax = AIGroup_cursor(ai_group) + 1u;
 				if ((int32_t)eax >= 0x14)
 				{
 					leave_loop = true;
 					break;
 				}
-				ecx = entity_ai + eax * 4u + 8u;
+				ecx = ai_group + eax * 4u + 8u;
 				do
 				{
 					if (MEM32(ecx) != ebp)
 					{
-						EntityAI_destination_BITS(entity_ai)[0] = eax;
-						esi = MEM32(entity_ai + eax * 4u + 8u);
+						AIGroup_cursor(ai_group) = eax;
+						esi = AIGroup_members(ai_group)[(int32_t)eax];
 						if (esi == ebp)
 							break;
 						L_09E880 = true;
@@ -5139,19 +5139,19 @@ void AIGroupRefreshByGroupId(uint32_t group)
 	{
 		if (EntityAICount <= (int32_t)edx)
 			break;
-		ecx = EntityAI_destination_BITS(entity_ai)[1];
-		if ((int32_t)ecx >= 0xA)
+		count = AIGroup_count(ai_group);
+		if ((int32_t)count >= 0xA)
 			break;
-		eax = EntityAI_group_limit(entity_ai_4);
+		eax = EntityAI_group_limit(entity_ai_2);
 		if ((int32_t)eax >= 0xA)
 			eax = 0xAu;
-		if ((int32_t)eax <= (int32_t)ecx)
+		if ((int32_t)eax <= (int32_t)count)
 			break;
-		EntityAIPoolGet(EntityAIs_VA, edx, &entity_ai_3, &ignored);
-		entity_ai_5 = entity_ai_3;
-		if (entity_ai_5 != 0u)
+		EntityAIPoolGet(EntityAIs_VA, edx, &entity_ai, &ignored);
+		entity_ai_3 = entity_ai;
+		if (entity_ai_3 != 0u)
 		{
-			owner = EntityAI_owner(entity_ai_5);
+			owner = EntityAI_owner(entity_ai_3);
 			if (owner != GameObjectLastHandle)
 			{
 				GameObjectFromHandle(owner, &entity_2, &ignored, &ignored_2);
@@ -5161,32 +5161,32 @@ void AIGroupRefreshByGroupId(uint32_t group)
 				entity = GameObjectLastObject;
 			if (entity != 0u)
 			{
-				ObjectHandleIsAlive(EntityAI_owner(entity_ai_5), &eax, &ignored, &ignored_2);
-				if (eax != 0u && (uint32_t)EntityAI_pool_index(entity_ai_5) != (uint32_t)EntityAI_pool_index(entity_ai_4))
+				ObjectHandleIsAlive(EntityAI_owner(entity_ai_3), &eax, &ignored, &ignored_2);
+				if (eax != 0u && (uint32_t)EntityAI_pool_index(entity_ai_3) != (uint32_t)EntityAI_pool_index(entity_ai_2))
 				{
-					ebx = EntityAI_group_limit(entity_ai_4);
-					if (EntityAI_group_limit(entity_ai_5) < (int32_t)ebx && stack == (uint32_t)Entity_side(entity))
+					ebx = EntityAI_group_limit(entity_ai_2);
+					if (EntityAI_group_limit(entity_ai_3) < (int32_t)ebx && stack == (uint32_t)Entity_side(entity))
 					{
-						group_2 = EntityAI_group(entity_ai_5);
+						group_2 = EntityAI_group(entity_ai_3);
 						eax = AIIsHeldByGroup(group_2);
 						if (eax == 0u)
 						{
 							if ((int32_t)ebx >= 0xA)
 								ebx = 0xAu;
-							if ((int32_t)(AIGroup_count(group_2) + EntityAI_destination_BITS(entity_ai)[1]) <= (int32_t)ebx && (uint32_t)EntityAI_group_id(entity_ai_5) == MEM32(saved_entity_ai + 0x2E4u))
-								AIGroupJoin(entity_ai, entity_ai_5);
+							if ((int32_t)((uint32_t)AIGroup_count(group_2) + AIGroup_count(ai_group)) <= (int32_t)ebx && (uint32_t)EntityAI_group_id(entity_ai_3) == MEM32(saved_entity_ai + 0x2E4u))
+								AIGroupJoin(ai_group, entity_ai_3);
 						}
 					}
-					entity_ai_4 = saved_entity_ai;
+					entity_ai_2 = saved_entity_ai;
 				}
 			}
 		}
 		edx = stack_8 + 1u;
 		stack_8 = edx;
 	} while ((int32_t)edx < 0x14);
-	eax = EntityAI_assigned_target_position_BITS(entity_ai)[1];
-	if (eax != 0u)
-		x86_icall(eax, 0x0009E9F6u, 0x0009E9F8u, 1, entity_ai);
+	assign_roles = AIGroup_assign_roles(ai_group);
+	if (assign_roles != 0u)
+		x86_icall(assign_roles, 0x0009E9F6u, 0x0009E9F8u, 1, ai_group);
 }
 
 /* Renews a leader's members, unless held by another group: by nearness when its group_refresh is 0, by
@@ -6285,7 +6285,7 @@ uint32_t AIChangeState(uint32_t eax, uint32_t ai, uint32_t entity)
 				AIBehaviour_next_state(eax) = 0;
 				return eax;
 			}
-			eax = MEM32(eax + next_state * 4u + 0x78u);
+			eax = AIBehaviour_states(eax)[(int32_t)next_state];
 			if (eax == 0u || (int32_t)MEM32(eax + 0x80u) <= 0)
 				return eax;
 			if (next_state > 9u)
@@ -6971,7 +6971,7 @@ void AIRuleAddCondition(uint32_t rule, uint32_t condition)
 		condition_count = AIRule_condition_count(ai_rule);
 		if ((int32_t)(condition_count + 1u) < 0xA)
 		{
-			MEM32(ai_rule + condition_count * 4u + 0x18u) = condition;
+			AIRule_conditions(ai_rule)[(int32_t)condition_count] = condition;
 			AIRule_condition_count(ai_rule)++;
 			return;
 		}
@@ -6990,7 +6990,7 @@ uint32_t AIRuleGetCondition(uint32_t rule, uint32_t slot)
 		if ((int32_t)slot_2 < AIRule_condition_count(ai_rule) && (int32_t)slot_2 < 0xA)
 		{
 			AIRule_condition_cursor(ai_rule) = slot_2;
-			return MEM32(ai_rule + slot_2 * 4u + 0x18u);
+			return AIRule_conditions(ai_rule)[(int32_t)slot_2];
 		}
 	}
 	return 0u;
@@ -7178,7 +7178,7 @@ uint32_t AIConditionPathLeadsToTarget(uint32_t ai, uint32_t entity)
 			eax = stack;
 			if (eax != 0xFFFFFFFFu)
 			{
-				ObjectHandleGetPosition(MEM32(entity_2 + eax * 4u + 0x1A8u), frame);
+				ObjectHandleGetPosition(Entity_lock_targets(entity_2)[(int32_t)eax], frame);
 				entity_ai_2 = saved_ai;
 				eax = NodeGetOwnPart(EntityAI_path(entity_ai_2));
 				ebx = ((uint32_t)EntityAI_path_node(entity_ai_2) << 5) + MEM32(eax + 8u);
@@ -9561,7 +9561,7 @@ void AIStateAddRule(uint32_t state, uint32_t rule)
 	rule_count = AIState_rule_count(ai_state);
 	if ((int32_t)rule_count < 0x1E)
 	{
-		MEM32(ai_state + rule_count * 4u + 4u) = rule;
+		AIState_rules(ai_state)[(int32_t)rule_count] = rule;
 		AIState_rule_count(ai_state)++;
 		return;
 	}
@@ -9579,7 +9579,7 @@ uint32_t AIStateGetRule(uint32_t state, uint32_t index)
 		if ((int32_t)index_2 >= 0 && (int32_t)index_2 < 0x1E && (int32_t)index_2 < AIState_rule_count(ai_state))
 		{
 			AIState_rule_cursor(ai_state) = index_2;
-			return MEM32(ai_state + index_2 * 4u + 4u);
+			return AIState_rules(ai_state)[(int32_t)index_2];
 		}
 	}
 	return 0u;

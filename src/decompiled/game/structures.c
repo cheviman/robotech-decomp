@@ -1200,7 +1200,7 @@ void BuildingClearNodeFlags(uint32_t eax)
 	{
 		do
 		{
-			MEM8(((uint32_t)(int8_t)MEM8(building + ecx + 0x68u) << 5) + building + 0x73u) = 0u;
+			BuildingStage_current(Building_stages(building, (int32_t)((uint32_t)Building_group_nodes(building)[(int32_t)ecx]))) = 0u;
 			ecx++;
 		} while ((int32_t)ecx < (int32_t)MEM32(edx + 0x40u));
 	}
@@ -1558,7 +1558,7 @@ void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
 	MEM8(ecx + 2u) = 1u;
 	MEM8(eax_2 + 3u) = 1u;
 	MEM8(eax_2 + 2u) = 0u;
-	MEM8(MEM8(ecx + 1u) + building_2 + 0x68u) = edx;
+	Building_group_nodes(building_2)[MEM8(ecx + 1u)] = edx;
 	if (MEM8(eax_2) == 0xFFu)
 		MEM8(eax_2 + 3u) = 0u;
 	esi = saved_data;
@@ -1826,8 +1826,8 @@ void BuildingStateMachineInitialize(uint32_t entry, uint32_t building, uint32_t 
 			MEMF(ecx + building_2 + 0x88u) = (float)x87_round(f0 * 0.15f);
 			f0 = vcRandomSpread();
 			MEMF(((uint32_t)(int8_t)MEM8(edi) << 5) + building_2 + 0x8Cu) = (float)x87_round(f0 * 0.25);
-			MEM32(((uint32_t)(int8_t)MEM8(edi) << 5) + building_2 + 0x78u) = 0u;
-			MEM32(((uint32_t)(int8_t)MEM8(edi) << 5) + building_2 + 0x7Cu) = 0u;
+			MEM32(Building_stages(building_2, (int32_t)((uint32_t)(int8_t)MEM8(edi))) + 0x8u) = 0u;
+			MEM32(Building_stages(building_2, (int32_t)((uint32_t)(int8_t)MEM8(edi))) + 0xCu) = 0u;
 			ecx = ((int8_t)MEM8(edi) + 4u) << 5;
 			MEM32(ecx + building_2) = 0u;
 			edi++;
@@ -2039,7 +2039,7 @@ void Building_SpawnModelNodeObjects(uint32_t entry, uint32_t building)
 	ecx = (uint8_t)(Building_groups_spawned(building_2) + 1u);
 	Building_groups_spawned(building_2) = ecx;
 	ecx = (int8_t)ecx;
-	esi = (int8_t)MEM8(ecx + building_2 + 0x68u);
+	esi = Building_group_nodes(building_2)[(int32_t)ecx];
 	ecx = ecx + building_2 + 0x68u;
 	MEMF(frame) = (float)FLOAT_AT((esi << 7) + MEM32(eax + 0x14u) + 0x70u);
 	MEMF(frame + 4u) = (float)FLOAT_AT(((uint32_t)(int8_t)MEM8(ecx) << 7) + MEM32(eax + 0x14u) + 0x74u);
@@ -2479,7 +2479,7 @@ void BuildingBuildStagesFromModel(uint32_t handle_of_building, uint32_t building
 						MEM8(edx + 1u) = 0u;
 						eax = MEM32(eax + 0xCCu) + esi + 0xCu;
 						MEM32(eax) = MEM32(eax) & ~0x14u;
-						MEM8(saved_building + 0x68u + ebx) = ecx_2;
+						Building_group_nodes(saved_building)[(int32_t)ebx] = ecx_2;
 						MEM8(edx) = ebx;
 					}
 					else
@@ -2589,7 +2589,7 @@ void BuildingBuildStagesFromModel(uint32_t handle_of_building, uint32_t building
 					eax = MEM8(edx + ecx);
 					MEMF(edi + eax * 0xD4u + 0x44u) = (float)f0;
 					building_4 = saved_building;
-					if (MEM8((eax << 5) + building_4 + 0x70u) == ebx_2)
+					if (BuildingStage_next(Building_stages(building_4, (int32_t)eax)) == ebx_2)
 						ecx = 4u;
 					ecx++;
 				} while ((int32_t)ecx < 4);

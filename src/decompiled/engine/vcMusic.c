@@ -19,7 +19,7 @@ void MusicGetPartIndex(uint32_t ecx, uint32_t *p_eax, uint32_t *p_edx, uint32_t 
 	*p_eax = 0u;
 	if (*p_edx != 0u)
 	{
-		*p_eax = MEM32(ecx + vcMusic_current_part(ecx) * 4u + 0x8Cu);
+		*p_eax = vcMusic_next_chunk(ecx)[(int32_t)((uint32_t)vcMusic_current_part(ecx))];
 		return;
 	}
 	*p_edx = vcMusic_ring_offset(ecx);

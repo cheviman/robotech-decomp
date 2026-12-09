@@ -57,6 +57,70 @@ def handle_key(node):
     return None
 
 
+def indexed_parts(address):
+    """(the two terms, the constant) of an address "term + term [+ constant]", or None."""
+    terms, constant = [], [0]
+
+    def gather(node, sign):
+        if isinstance(node, ir.Const):
+            constant[0] += sign * node.value
+        elif isinstance(node, ir.Op) and node.name == "add" and node.bits == 32:
+            gather(node.args[0], sign)
+            gather(node.args[1], sign)
+        elif isinstance(node, ir.Op) and node.name == "sub" and node.bits == 32 and isinstance(node.args[1], ir.Const):
+            gather(node.args[0], sign)
+            constant[0] -= sign * node.args[1].value
+        else:
+            terms.append(node)
+    gather(address, 1)
+    if len(terms) != 2:
+        return None
+    return terms, ((constant[0] & 0xFFFFFFFF) ^ 0x80000000) - 0x80000000
+
+
+def scaled(node):
+    """(what is scaled, by how much): i of i * k and of i << n; the term itself, by 1."""
+    if isinstance(node, ir.Op) and node.name in ("mul", "shl") and len(node.args) == 2 \
+            and isinstance(node.args[1], ir.Const):
+        return node.args[0], node.args[1].value if node.name == "mul" else 1 << node.args[1].value
+    return node, 1
+
+
+def indexed_hit(address, state):
+    """(structure, offset in its record, the base's node, the index's node, the bytes one of the index counts)
+    of an access "base + index * size [+ offset]" whose base points at a record of that structure, else None.
+    The offset is where element 0 would be: the writer looks there for an array of elements that size."""
+    parts = indexed_parts(address)
+    if parts is None:
+        return None
+    terms, constant = parts
+    found = []
+    for base, other in (terms, terms[::-1]):
+        key = base.index if isinstance(base, ir.Reg) else ("temp", base.name) if isinstance(base, ir.Temp) \
+            else ("stack", base.offset) if isinstance(base, ir.Stack) else None
+        kind = state.get(key) if key is not None else None
+        if kind is not None and kind[0] in pointers.STRUCTS:
+            found.append((kind, base, other))
+    if len(found) != 1:
+        return None
+    kind, base, other = found[0]
+    # (the writer spells the field from the record's start: a pointer into a record is left as it is)
+    if kind[1] or not 0 <= constant < pointers.STRUCTS[kind[0]]:
+        return None
+    index, size = scaled(other)
+    return kind[0], constant, base, index, size
+
+
+def element_place(arrays, hit):
+    """(structure, offset) of the element of an array of 4-byte values an indexed_hit() counts from: where the
+    access's constant lies, or one element on where that is the first of the next array (elements[i - 1], as
+    X86Writer.indexed_element takes it); None where there is no such array."""
+    here, after = arrays.get((hit[0], hit[1])), arrays.get((hit[0], hit[1] + 4))
+    if after is not None and after != here:
+        return hit[0], hit[1] + 4
+    return (hit[0], hit[1]) if here is not None else None
+
+
 def held(state, key):
     """The structure the handle under 'key' resolves to, or None. (A handle's kind in the state is
     ("@", STRUCT): a tuple as the core's kinds, whose first word no structure has.)"""
@@ -171,6 +235,17 @@ class Values:
         self.resolve = {entry for entry in by_name.get(RESOLVE, ()) if entry in found}
         self.flow, self.functions = flow, built
         self.marks, self.marked = {}, set()
+        # an element of an array field by its number (record + index * size) is followed too (decompile.py),
+        # in the fields that are arrays of 4-byte values: {(struct, offset of each element): which field}
+        self.indexed = False
+
+        def four(field):
+            if field.get("embed") is not None:
+                return None
+            import symbols
+            kind, count = symbols.field_shape(field)
+            return (field["name"], field["offset"]) if count and count > 0 and symbols.WIDTHS.get(kind) == 4 else None
+        self.arrays = field_walk(sym, four)
 
     def with_hints(self, hints):
         """The typing's hints with the handle parameters' added."""
@@ -225,6 +300,12 @@ class Values:
         hit = pointers.access(node.address, state, zeros)
         if hit is not None and hit[0] in pointers.STRUCTS:
             return self.fields.get((hit[0], hit[1]))
+        if self.indexed:
+            # an element of an array of handles by its number: what the field's elements are handles of
+            hit = indexed_hit(node.address, state)
+            place = element_place(self.arrays, hit) if hit is not None and hit[4] == 4 else None
+            if place is not None:
+                return self.fields.get(place)
         return None
 
     def before(self, statement, state, zeros):

@@ -7543,13 +7543,13 @@ void MenuListScreenSetEntryEnabled(uint32_t object_handle, uint32_t index, uint3
 	if ((int32_t)index_2 >= 0 || (int32_t)index_2 < MenuListScreen_count(menu_list_screen))
 	{
 		eax = value;
-		if (MEM32(menu_list_screen + index_2 * 4u + 0x2C0u) == eax)
+		if (MenuListScreen_enabled(menu_list_screen)[(int32_t)index_2] == eax)
 		{
 			*p_eax = eax;
 			return;
 		}
-		MEM32(menu_list_screen + index_2 * 4u + 0x2C0u) = eax;
-		TextLabelElementSetEnabled(MEM32(menu_list_screen + index_2 * 4u + 0x374u), eax);
+		MenuListScreen_enabled(menu_list_screen)[(int32_t)index_2] = eax;
+		TextLabelElementSetEnabled(MenuListScreen_labels(menu_list_screen)[(int32_t)index_2], eax);
 		eax = MenuListScreen_selected(menu_list_screen);
 		if (eax != index_2)
 		{

@@ -1754,7 +1754,7 @@ void SceneBuildVisibleObjectLists(uint32_t manager, uint32_t camera)
 	do
 	{
 		model_index = CosmeticUnit_model_index(cosmetic_unit);
-		if (MEM32(vc_physique_manager + model_index * 4u + 0xC0u) != 0u && MEM32(vc_physique_manager + (CosmeticUnit_swatch_index(cosmetic_unit) + model_index * 4u) * 9u * 4u + 0xD0u) != 0u && MEM32(vc_physique_manager + CosmeticUnit_state(cosmetic_unit) * 4u + 0x310u) != 0u)
+		if (vcPhysiqueManager_models(vc_physique_manager)[(int32_t)model_index] != 0u && MEM32(vc_physique_manager + (CosmeticUnit_swatch_index(cosmetic_unit) + model_index * 4u) * 9u * 4u + 0xD0u) != 0u && vcPhysiqueManager_motions(vc_physique_manager)[CosmeticUnit_state(cosmetic_unit)] != 0u)
 		{
 			ebx = cosmetic_unit + 0x24u;
 			MEM32(frame + 0xCu) = CosmeticUnit_position_BITS(cosmetic_unit)[0];

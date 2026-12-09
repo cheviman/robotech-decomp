@@ -2726,7 +2726,7 @@ void EntitySelectTarget(uint32_t entity_ai, uint32_t entity_record)
 				eax = SidesAreHostile(EntityAI_team(entity_ai_2), MEM32(eax + 0x184u));
 				if (eax != 0u)
 				{
-					EntityAI_assigned_target(entity_ai_2) = MEM32(entity + esi * 4u + 0x1A8u);
+					EntityAI_assigned_target(entity_ai_2) = Entity_lock_targets(entity)[(int32_t)esi];
 					g_esp = g_esp + 0x50u;
 					return;
 				}
@@ -3159,7 +3159,7 @@ uint32_t EntityLockOnGetHandle(uint32_t entity, uint32_t index)
 	entity_2 = entity;
 	index_2 = index;
 	if ((int32_t)(index_2 + 1u) < (int32_t)Entity_lock_count(entity_2))
-		return MEM32(entity_2 + index_2 * 4u + 0x1ACu);
+		return Entity_lock_targets(entity_2)[(int32_t)(index_2 + 1)];
 	return 0u;
 }
 
@@ -4178,7 +4178,7 @@ uint32_t AimTargetSelectNearest(uint32_t player, uint32_t entity_record, uint32_
 uint32_t EntityRemoveInvalidTargets(uint32_t eax, uint32_t player, uint32_t entity)
 {
 	uint8_t mask = 0;
-	uint32_t eax_2 = 0, edi = 0, entity_2 = 0, player_2 = 0, player_3 = 0;
+	uint32_t edi = 0, entity_2 = 0, entity_handle = 0, player_2 = 0, player_3 = 0;
 
 	entity_2 = entity;
 	eax = (eax & ~0xFFFFu) | (uint16_t)Entity_lock_count(entity_2);
@@ -4199,10 +4199,10 @@ uint32_t EntityRemoveInvalidTargets(uint32_t eax, uint32_t player, uint32_t enti
 	player_3 = player;
 	for (;;)
 	{
-		eax_2 = MEM32(entity_2 + edi * 4u + 0x1A8u);
-		if (eax_2 != 0u)
+		entity_handle = Entity_lock_targets(entity_2)[(int32_t)edi];
+		if (entity_handle != 0u)
 		{
-			eax = HandleIsValidTarget(eax_2);
+			eax = HandleIsValidTarget(entity_handle);
 			if (eax != 0u)
 			{
 				edi++;
@@ -4213,7 +4213,7 @@ uint32_t EntityRemoveInvalidTargets(uint32_t eax, uint32_t player, uint32_t enti
 		}
 		if (edi != 0u)
 		{
-			MEM32(entity_2 + edi * 4u + 0x1A8u) = MEM32(entity_2 + Entity_lock_count(entity_2) * 4u + 0x1A4u);
+			Entity_lock_targets(entity_2)[(int32_t)edi] = Entity_lock_targets(entity_2)[(int32_t)(((uint32_t)Entity_lock_count(entity_2)) - 1)];
 			Entity_lock_count(entity_2)--;
 			eax = EntityAcquireTarget(player_3, entity_2);
 		}
@@ -21046,8 +21046,8 @@ void MissileComputeSteering(uint32_t missile, uint32_t missile_handle, uint32_t 
 				{
 					if (MEM32(edx) == MEM32(frame + 0x90u))
 					{
-						MEM32(entity + ecx * 4u + 0x1DCu) = edi;
-						MEM32(entity + ecx * 4u + 0x1ECu) = edi;
+						Entity_incoming_missiles(entity)[(int32_t)ecx] = edi;
+						Entity_incoming_since(entity)[(int32_t)ecx] = edi;
 						break;
 					}
 					ecx++;
@@ -21943,19 +21943,19 @@ void MissileLeaveTube(uint32_t missile, uint32_t entry, uint32_t missile_handle,
 		return;
 	}
 	eax = MissileLaunch_tube(Missile_launch_VA(missile_2));
-	ecx = MEM32(missile_launcher_2 + eax * 4u + 0x2Cu);
+	ecx = MissileLauncher_tube_models(missile_launcher_2)[(int32_t)eax];
 	if (ecx != 0u)
 	{
 		stack = frame + 0x1Cu;
 		stack_64 = missile_2 + 0x30u;
-		stack_68 = MEM32(missile_launcher_2 + eax * 4u + 0x3Cu);
+		stack_68 = MissileLauncher_tube_nodes(missile_launcher_2)[(int32_t)eax];
 	}
 	else
 	{
 		stack = frame + 0x1Cu;
 		stack_64 = missile_2 + 0x30u;
 		ecx = MEM32(Player_view_VA(player_2) + 0x144u);
-		stack_68 = MEM32(missile_launcher_2 + eax * 4u + 0x3Cu);
+		stack_68 = MissileLauncher_tube_nodes(missile_launcher_2)[(int32_t)eax];
 	}
 	SceneObjectGetAttachedTransform(ecx, stack_68, stack_64, stack, &ignored_3, &ignored);
 	ebp = missile_2 + 0x30u;
@@ -22313,8 +22313,8 @@ void Missile_DestroySceneObject(uint32_t missile_handle, uint32_t entry, uint32_
 		{
 			if (MEM32(edx) == missile_handle_2)
 			{
-				MEM32(entity + ecx * 4u + 0x1DCu) = edi;
-				MEM32(entity + ecx * 4u + 0x1ECu) = edi;
+				Entity_incoming_missiles(entity)[(int32_t)ecx] = edi;
+				Entity_incoming_since(entity)[(int32_t)ecx] = edi;
 				break;
 			}
 			edx += 4u;
@@ -62338,7 +62338,7 @@ uint32_t AIObjectChangeState(uint32_t eax, uint32_t ai, uint32_t owner_entity)
 				AIBehaviour_next_state(eax) = 0;
 				return eax;
 			}
-			eax = MEM32(eax + next_state * 4u + 0x78u);
+			eax = AIBehaviour_states(eax)[(int32_t)next_state];
 			if (eax == 0u || (int32_t)MEM32(eax + 0x80u) <= 0)
 				return eax;
 			if (next_state > 9u)
@@ -62943,7 +62943,7 @@ uint32_t EntityFollowPathToPoint(uint32_t ai_data, uint32_t entity, uint32_t fol
 			if ((int32_t)eax < EntityAI_route_count(entity_ai))
 			{
 				edi = entity_ai + 0x58u;
-				eax = PathGraphNodeGetPosition(MEM32(entity_ai + eax * 4u + 0xE4u), edi);
+				eax = PathGraphNodeGetPosition(EntityAI_route_nodes(entity_ai)[(int32_t)eax], edi);
 				if (eax != 0u)
 				{
 					if ((int32_t)((uint32_t)EntityAI_route_count(entity_ai) - EntityAI_route_index(entity_ai)) > 1)
@@ -62995,7 +62995,7 @@ uint32_t EntityStepAlongPath(uint32_t eax, uint32_t ai, uint32_t entity, uint32_
 		if ((int32_t)eax < EntityAI_route_count(entity_ai))
 		{
 			edi = entity_ai + 0x58u;
-			eax = PathGraphNodeGetPosition(MEM32(entity_ai + eax * 4u + 0xE4u), edi);
+			eax = PathGraphNodeGetPosition(EntityAI_route_nodes(entity_ai)[(int32_t)eax], edi);
 			if (eax != 0u)
 			{
 				if ((int32_t)((uint32_t)EntityAI_route_count(entity_ai) - EntityAI_route_index(entity_ai)) > 1)

@@ -6054,15 +6054,15 @@ uint32_t PathRouteAddNode(uint32_t path, uint32_t node_index)
 	if ((int32_t)count >= 0x64)
 		return 0u;
 	node_index_2 = node_index;
-	MEM32(path_route + count * 4u + 0xCu) = node_index_2;
+	PathRoute_nodes(path_route)[(int32_t)count] = node_index_2;
 	count_2 = PathRoute_count(path_route);
 	if ((int32_t)count_2 <= 0)
 	{
-		PathRoute_cost_BITS(path_route) = PathGraphNode_distance_from_start_BITS(PathNodes(MEM32(path_route + count_2 * 4u + 0xCu)));
+		PathRoute_cost_BITS(path_route) = PathGraphNode_distance_from_start_BITS(PathNodes((uint32_t)PathRoute_nodes(path_route)[(int32_t)count_2]));
 		PathRoute_count(path_route) = count_2 + 1u;
 		return 1u;
 	}
-	f0 = PathGraphNodeDistance(node_index_2, PathGraphNode_position_VA(PathNodes(MEM32(path_route + count_2 * 4u + 8u))));
+	f0 = PathGraphNodeDistance(node_index_2, PathGraphNode_position_VA(PathNodes((uint32_t)PathRoute_nodes(path_route)[(int32_t)(count_2 - 1)])));
 	f0 = x87_round(f0 + (double)PathRoute_cost(path_route));
 	PathRoute_count(path_route) = count_2 + 1u;
 	PathRoute_cost(path_route) = (float)f0;
@@ -6413,7 +6413,7 @@ uint32_t PathRouteFindFirstNeighbourOf(uint32_t route, uint32_t handle, uint32_t
 				do
 				{
 					if (MEM32(eax) == handle_2)
-						return MEM32(route + esi * 4u + 0xCu);
+						return PathRoute_nodes(route)[(int32_t)esi];
 					ecx++;
 					eax += 4u;
 				} while ((int32_t)ecx < (int32_t)edx);
@@ -6438,7 +6438,7 @@ void PathRouteShorten(uint32_t route)
 		return;
 	do
 	{
-		eax = PathRouteFindFirstNeighbourOf(path_route, MEM32(path_route + esi * 4u + 0xCu), esi - 1u);
+		eax = PathRouteFindFirstNeighbourOf(path_route, PathRoute_nodes(path_route)[(int32_t)esi], esi - 1u);
 		if (eax != 0xFFFFFFFFu && (int32_t)eax < PathNodeCount)
 		{
 			PathRouteCutAfterNode(path_route, esi, eax);
@@ -6535,20 +6535,20 @@ uint32_t PathFindNodeRoute(uint32_t route_list, uint32_t start_node, uint32_t go
 							edx = PathNodeCount;
 						} while ((int32_t)edx < (int32_t)count);
 					} while (L_0AA2B2);
-					if (MEM32(path_route_4 + count * 4u + 8u) == goal_node_2)
+					if ((uint32_t)PathRoute_nodes(path_route_4)[(int32_t)(count - 1)] == goal_node_2)
 					{
 						PathRouteShorten(path_route_4);
 						return 1u;
 					}
 					do
 					{
-						esi = PathNodes(MEM32(path_route_4 + count * 4u + 8u));
+						esi = PathNodes((uint32_t)PathRoute_nodes(path_route_4)[(int32_t)(count - 1)]);
 						eax = PathGraphNodeIsDeadEnd(esi);
 						MEM32(esi + 0x48u) = eax;
 						if (eax != ebx)
 						{
 							MEM32(esi + 0x44u) = ebx;
-							MEM32(path_route_4 + PathRoute_count(path_route_4) * 4u + 8u) = ebx;
+							PathRoute_nodes(path_route_4)[(int32_t)(((uint32_t)PathRoute_count(path_route_4)) - 1)] = ebx;
 							PathRoute_count(path_route_4)--;
 						}
 						if (MEM32(esi + 0x48u) == ebx)

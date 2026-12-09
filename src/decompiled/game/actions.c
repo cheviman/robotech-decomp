@@ -3981,7 +3981,7 @@ void SetClearTimerActionClearTimer(uint32_t action)
 		object_group_component = GameObjectLastObject;
 	if (object_group_component != 0u)
 	{
-		MEM32(object_group_component + SetClearTimerAction_timer(action) * 4u + 0xA04u) = 0xFFFFFFFFu;
+		ObjectGroupComponent_timers(object_group_component)[(int32_t)((uint32_t)SetClearTimerAction_timer(action))] = -1;
 		ObjectGroupComponentReleaseUnusedTimers(Action_component(action));
 	}
 	SetClearTimerAction_component_timer(action) = 0u;
@@ -4009,7 +4009,7 @@ void SetClearTimerActionApplyTimer(uint32_t ecx, uint32_t action)
 		if (object_group_component == 0u)
 			eax = saved_ecx;
 		else
-			eax = MEM32(object_group_component + SetClearTimerAction_timer(action) * 4u + 0xA04u);
+			eax = ObjectGroupComponent_timers(object_group_component)[(int32_t)((uint32_t)SetClearTimerAction_timer(action))];
 	}
 	if (SetClearTimerAction_start(action) == 0u)
 	{

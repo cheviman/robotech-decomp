@@ -636,7 +636,7 @@ void TerrainGridSampleHeightAndNormal(uint32_t ecx, uint32_t edx, uint32_t esi, 
 		eax = shl32(edx_2, (int)(width_log2 & 0x1Fu)) + edx_2;
 		edx_2 = MEM32(frame + 0x10u);
 		eax += ebx_2;
-		MEM32(frame + 0x14u) = MEM8(eax + edi + 0xE8u);
+		MEM32(frame + 0x14u) = vcTerrain_heights(edi)[(int32_t)eax];
 		MEM32(frame + 0x50u) = edx_2;
 		MEMF(frame + 0x4Cu) = (float)x87_round(x87_round((double)(int32_t)MEM32(frame + 0x14u) * (double)TerrainGridCellSize(1)) + (double)vcTerrain_origin(edi)[1]);
 	}
@@ -788,7 +788,7 @@ uint32_t TerrainBuildMinMaxHeightGrid(uint32_t ecx, uint32_t esi, uint32_t first
 						stack_18 = ecx_2;
 						do
 						{
-							eax = MEM32(esi + MEM32(ebp + 8u) * 4u + 0x2A528u);
+							eax = vcTerrain_meshes(esi)[(int32_t)(MEM32(ebp + 8u))];
 							if (eax != vcObjectCacheHandle)
 							{
 								if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
@@ -805,7 +805,7 @@ uint32_t TerrainBuildMinMaxHeightGrid(uint32_t ecx, uint32_t esi, uint32_t first
 								eax = edi;
 							if (stack_2D <= (uint8_t)x87_ftol(x87_round(x87_round(x87_round(x87_round(FLOAT_AT(eax + 0x138u) + FLOAT_AT(eax + 0x130u)) + FLOAT_AT(ebp)) - (double)vcTerrain_origin(esi)[1]) * (double)TerrainGridWorldToCell(1))))
 							{
-								eax = MEM32(esi + MEM32(ebp + 8u) * 4u + 0x2A528u);
+								eax = vcTerrain_meshes(esi)[(int32_t)(MEM32(ebp + 8u))];
 								if (eax != vcObjectCacheHandle)
 								{
 									if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
@@ -876,13 +876,13 @@ uint32_t TerrainBuildMinMaxHeightGrid(uint32_t ecx, uint32_t esi, uint32_t first
 					edx = shl32(edx * 2u, (int)(ebp & 0x1Fu));
 					eax = stack_28 * 2u;
 					ecx_2 = TerrainGridLevelStarts(ebp) + edx + eax;
-					ebx = MEM8(esi + ecx_2 * 2u + 0x23528u);
+					ebx = vcTerrainHeightRange_min_height(vcTerrain_height_ranges(esi, (int32_t)ecx_2));
 					edi = stack_10;
-					MEM8(frame + 1u) = MEM8(esi + ecx_2 * 2u + 0x23529u);
+					MEM8(frame + 1u) = vcTerrainHeightRange_max_height(vcTerrain_height_ranges(esi, (int32_t)ecx_2));
 					ecx_2 = TerrainGridLevelStarts(ebp) + edx + eax;
-					MEM8(frame + 2u) = MEM8(esi + ecx_2 * 2u + 0x2352Au);
+					MEM8(frame + 2u) = vcTerrainHeightRange_min_height(vcTerrain_height_ranges(esi, (int32_t)(ecx_2 + 1)));
 					edx = esi + (TerrainGridLevelStarts(ebp) + edi + eax) * 2u + 0x23528u;
-					MEM8(frame + 3u) = MEM8(esi + ecx_2 * 2u + 0x2352Bu);
+					MEM8(frame + 3u) = vcTerrainHeightRange_max_height(vcTerrain_height_ranges(esi, (int32_t)(ecx_2 + 1)));
 					ecx_3 = MEM8(edx);
 					stack_3 = MEM8(edx + 1u);
 					eax = esi + (MEM32(stack_1FFFFC + 4u) + edi + eax) * 2u + 0x2352Au;
@@ -931,8 +931,8 @@ uint32_t TerrainBuildMinMaxHeightGrid(uint32_t ecx, uint32_t esi, uint32_t first
 					}
 					edi = stack_28;
 					edx = stack_1C + edi + MEM32(stack_1FFFFC);
-					MEM8(esi + edx * 2u + 0x23528u) = ebx;
-					MEM8(esi + edx * 2u + 0x23529u) = ecx_3;
+					vcTerrainHeightRange_min_height(vcTerrain_height_ranges(esi, (int32_t)edx)) = ebx;
+					vcTerrainHeightRange_max_height(vcTerrain_height_ranges(esi, (int32_t)edx)) = ecx_3;
 					edi++;
 					stack_28 = edi;
 					if ((int32_t)stack_20 <= (int32_t)edi)
