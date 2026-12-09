@@ -178,6 +178,8 @@ def left_alone(sym):
 
 
 MEMORY_REFUSED = set()  # the ones whose C the writer refused as lifted: all their stack in memory (write)
+WHY = {}               # why a function is not in the C, by entry: what the analysis said last (the `left` command)
+BAD_CALLS = collections.defaultdict(set)    # a function that stays out: the (target, why not) of its calls
 FRAMES = True          # --whole-stacks: a function that hands on the address of a local keeps all its stack in
                        # memory, as before 29-11-2026 (arguments.guest_frame)
 
@@ -218,7 +220,8 @@ def lifted(program, chosen, skip=frozenset(), subject=None, icalls=None, whole=N
             continue
         try:
             built = builder.build(entry)
-        except lift.Unsupported:
+        except lift.Unsupported as problem:
+            WHY[entry] = "does not lift: " + str(problem)
             continue
         stack.analyse(built, addresses=FRAMES)
         if entry in MEMORY_REFUSED:
@@ -385,6 +388,13 @@ def pushed_just_before(program, caller, call, words):
 def outside_problem(program, builder, caller, target, return_address, summary, tail, memory=False):
     """Why the decompiled C cannot call 'target', a function left recompiled, from 'caller'; None if it can.
     'memory': the caller's stack stays in memory, where the arguments are already (no count needed)."""
+    why = outside_why(program, builder, caller, target, return_address, summary, tail, memory)
+    if why is not None:
+        BAD_CALLS[caller].add((target, why))
+    return why
+
+
+def outside_why(program, builder, caller, target, return_address, summary, tail, memory):
     if summary is None or not summary.known:
         return "calls a function whose effects are not known"
     if builder.drops(target) != summary.drops:
@@ -565,6 +575,7 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
                     built[entry] = whole_stack(frame_builder, entry, whole[entry])
                     changed = True
                 elif any(problems):
+                    WHY[entry] = "; ".join(counted)
                     del built[entry]
                     changed = True
         spent("the calls' summaries")
@@ -667,6 +678,8 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
                    if call.target in flow.outside and any(variable[0] == "f" for variable in live)}
         if not flagged:
             break
+        for entry in flagged:
+            WHY[entry] = "a flag is read after a call of a recompiled function"
         chosen = set(built) - flagged
     outside_signatures(flow, built, found)
     ANALYSIS_SECONDS["functions gone through"] = flow.gone_through
@@ -1307,10 +1320,44 @@ def for_the_build(program, built, emitter, texts, flow):
             {entry: entries[entry] for entry in sorted(keep) if entry in entries})
 
 
+def left():
+    """The game's entries (functions and pieces of them) that are in no function of the C, as the analysis of
+    the build leaves them, and why each is out (WHY: what does not lift, or what its calls say; BAD_CALLS: the
+    calls that say it, with the reason the function called is out too). A piece named NAME...Tail comes in
+    with its owner. The C writer's refusals are not here: they only show in a build."""
+    import faithful
+    refused = kept_refusals()
+    program, built, flow, found = analyse(quiet=True, for_build=True, refused=refused)
+    sym = symbols.load()
+    spans = {int(f["start"], 16): (int(f["end"], 16), f["section"]) for f in
+             json.load(open(faithful.FUNCTIONS, encoding="utf-8"))}
+    game, entries, _ = faithful.left_entries(sym, spans, set(built))
+    names = sym["func"]
+
+    def name_of(entry):
+        return names.get(entry) or "sub_%08X" % entry
+
+    out = []
+    for entry in sorted(entries):
+        why = WHY.get(entry, "(no reason kept: " + ("refused" if entry in refused else "not tried") + ")")
+        calls = sorted((name_of(target), problem) for target, problem in BAD_CALLS.get(entry, ()))
+        out.append((entry, game[entry] - entry, name_of(entry), why, calls))
+    print("%d entries, %d bytes in them, out of the C by the analysis of the build" % (
+        len(out), sum(size for _, size, _, _, _ in out)))
+    byname = {name_of(entry): entry for entry in game}
+    for entry, size, name, why, calls in out:
+        print("%08X %5d  %s" % (entry, size, name))
+        print("          %s" % why)
+        for target_name, problem in calls:
+            target = byname.get(target_name)
+            print("          . %s: %s%s" % (target_name, problem.replace("calls a function ", ""),
+                                            "   (it is out too: %s)" % WHY[target][:90] if target in WHY else ""))
+
+
 def main():
     with_jit()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["check", "analyse", "write", "build", "subset"])
+    parser.add_argument("command", choices=["check", "analyse", "write", "build", "subset", "left"])
     parser.add_argument("out_dir", nargs="?")
     parser.add_argument("high", nargs="?")
     parser.add_argument("--fresh", action="store_true",
@@ -1331,6 +1378,8 @@ def main():
         check()
     elif args.command == "analyse":
         analyse()
+    elif args.command == "left":
+        left()
     elif args.command == "build":
         write(BUILD_DIR, for_build=True)
     elif args.command == "subset":
