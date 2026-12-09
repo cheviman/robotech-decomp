@@ -38,17 +38,17 @@ uint32_t vcPhysiqueManager_Create(uint32_t edx, uint32_t handle)
    of its four groups, then frees it. */
 uint32_t vcPhysiqueManager_Destroy(uint32_t object)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ptr = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_2 = 0, ptr = 0, vc_physique_manager = 0;
 	uint32_t t1 = 0;
 
-	ebp = object;
-	handle = vcPhysiqueManager_object(ebp);
-	x86_call(vcObjectRelease_entry, 0x00139E84u, 1, handle);
+	vc_physique_manager = object;
+	object_2 = vcPhysiqueManager_object(vc_physique_manager);
+	x86_call(vcObjectRelease_entry, 0x00139E84u, 1, object_2);
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	ignored_3 = g_edx;
-	esi = ebp + 0xF4u;
-	edi = ebp + 0x310u;
+	esi = vc_physique_manager + 0xF4u;
+	edi = vc_physique_manager + 0x310u;
 	ebx = 4u;
 	do
 	{
@@ -90,7 +90,7 @@ uint32_t vcPhysiqueManager_Destroy(uint32_t object)
 		t1 = ebx;
 		ebx = t1 - 1u;
 	} while (t1 != 1u);
-	ptr = ebp;
+	ptr = vc_physique_manager;
 	g_edx = edx;
 	x86_call(crt_free, 0x00139EECu, 1, ptr);
 	eax = g_eax;
@@ -166,7 +166,7 @@ uint32_t vcPhysiqueManager_GetSize(void)
    fields) with ArrayAppendSlot, first checking BoxClassifyAgainstPlanes when arg2 is 0. */
 uint32_t vcPhysiqueManagerQueueDraw(uint32_t edx, uint32_t handle, uint32_t camera, uint32_t skip_cull)
 {
-	uint32_t arg0 = 0, box = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, list_index = 0, planes = 0;
+	uint32_t arg0 = 0, box = 0, draw_record = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, list_index = 0, planes = 0;
 
 	esi = handle;
 	if (esi != vcObjectCacheHandle)
@@ -190,31 +190,31 @@ uint32_t vcPhysiqueManagerQueueDraw(uint32_t edx, uint32_t handle, uint32_t came
 		box = edi + 0x60u;
 		edx = ebx + 0x90u;
 		planes = edx;
-		BoxClassifyAgainstPlanes(planes, box, &eax, &edx);
-		if (eax != 0u)
+		BoxClassifyAgainstPlanes(planes, box, &draw_record, &edx);
+		if (draw_record != 0u)
 		{
 			list_index = 0u;
 			arg0 = ebx;
-			eax = ArrayAppendSlot(edx, arg0, list_index);
-			DrawRecord_depth_BITS(eax) = 0u;
-			DrawRecord_draw(eax) = 0x145630u;
-			DrawRecord_object(eax) = esi;
-			MEM32(eax + 0x48u) = 0u;
-			DrawRecord_sort_order(eax) = 0x32;
-			DrawRecord_sort_handle(eax) = MEM32(edi + 0xD0u);
+			draw_record = ArrayAppendSlot(edx, arg0, list_index);
+			DrawRecord_depth_BITS(draw_record) = 0u;
+			DrawRecord_draw(draw_record) = 0x145630u;
+			DrawRecord_object(draw_record) = esi;
+			MEM32(draw_record + 0x48u) = 0u;
+			DrawRecord_sort_order(draw_record) = 0x32;
+			DrawRecord_sort_handle(draw_record) = MEM32(edi + 0xD0u);
 		}
-		return eax;
+		return draw_record;
 	}
 	list_index = 0u;
 	arg0 = ebx;
-	eax = ArrayAppendSlot(edx, arg0, list_index);
-	DrawRecord_depth_BITS(eax) = 0u;
-	DrawRecord_draw(eax) = 0x145630u;
-	DrawRecord_object(eax) = esi;
-	MEM32(eax + 0x48u) = 0u;
-	DrawRecord_sort_order(eax) = 0x32;
-	DrawRecord_sort_handle(eax) = MEM32(edi + 0xD0u);
-	return eax;
+	draw_record = ArrayAppendSlot(edx, arg0, list_index);
+	DrawRecord_depth_BITS(draw_record) = 0u;
+	DrawRecord_draw(draw_record) = 0x145630u;
+	DrawRecord_object(draw_record) = esi;
+	MEM32(draw_record + 0x48u) = 0u;
+	DrawRecord_sort_order(draw_record) = 0x32;
+	DrawRecord_sort_handle(draw_record) = MEM32(edi + 0xD0u);
+	return draw_record;
 }
 
 /* Registers the vcPhysiqueManager class (type 0x30, room for 8) with its callbacks, and its object type
@@ -582,7 +582,7 @@ uint32_t CiviliansAllocUnit(uint32_t handle)
    pushes it onto the free list at 0x2724. */
 uint32_t CiviliansFreeUnit(uint32_t handle, uint32_t node)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0;
+	uint32_t cosmetic_unit = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, next = 0, previous = 0;
 
 	eax = handle;
 	ebx = 0u;
@@ -600,34 +600,34 @@ uint32_t CiviliansFreeUnit(uint32_t handle, uint32_t node)
 	}
 	else
 		ecx = vcObjectCacheData;
-	eax = node;
-	if (eax == ebx || ecx == ebx)
+	cosmetic_unit = node;
+	if (cosmetic_unit == ebx || ecx == ebx)
 		return ecx;
-	CosmeticUnit_model_index(eax) = ebx;
-	CosmeticUnit_state(eax) = ebx;
-	CosmeticUnit_swatch_index(eax) = ebx;
-	CosmeticUnit_state_time(eax) = ebx;
-	CosmeticUnit_lane_speed(eax) = ebx;
-	if (MEM32(ecx + 0x2720u) == eax)
-		MEM32(ecx + 0x2720u) = CosmeticUnit_next(eax);
-	edx = CosmeticUnit_previous(eax);
-	if (edx != ebx)
-		CosmeticUnit_next(edx) = CosmeticUnit_next(eax);
-	edx = CosmeticUnit_next(eax);
-	if (edx != ebx)
-		CosmeticUnit_previous(edx) = CosmeticUnit_previous(eax);
+	CosmeticUnit_model_index(cosmetic_unit) = ebx;
+	CosmeticUnit_state(cosmetic_unit) = ebx;
+	CosmeticUnit_swatch_index(cosmetic_unit) = ebx;
+	CosmeticUnit_state_time(cosmetic_unit) = ebx;
+	CosmeticUnit_lane_speed(cosmetic_unit) = ebx;
+	if (MEM32(ecx + 0x2720u) == cosmetic_unit)
+		MEM32(ecx + 0x2720u) = CosmeticUnit_next(cosmetic_unit);
+	previous = CosmeticUnit_previous(cosmetic_unit);
+	if (previous != ebx)
+		CosmeticUnit_next(previous) = CosmeticUnit_next(cosmetic_unit);
+	next = CosmeticUnit_next(cosmetic_unit);
+	if (next != ebx)
+		CosmeticUnit_previous(next) = CosmeticUnit_previous(cosmetic_unit);
 	edx = MEM32(ecx + 0x2724u);
 	if (edx != ebx)
 	{
-		MEM32(edx + 0x40u) = eax;
-		CosmeticUnit_next(eax) = MEM32(ecx + 0x2724u);
-		MEM32(ecx + 0x2724u) = eax;
-		CosmeticUnit_previous(eax) = ebx;
+		MEM32(edx + 0x40u) = cosmetic_unit;
+		CosmeticUnit_next(cosmetic_unit) = MEM32(ecx + 0x2724u);
+		MEM32(ecx + 0x2724u) = cosmetic_unit;
+		CosmeticUnit_previous(cosmetic_unit) = ebx;
 		return ecx;
 	}
-	MEM32(ecx + 0x2724u) = eax;
-	CosmeticUnit_next(eax) = ebx;
-	CosmeticUnit_previous(eax) = ebx;
+	MEM32(ecx + 0x2724u) = cosmetic_unit;
+	CosmeticUnit_next(cosmetic_unit) = ebx;
+	CosmeticUnit_previous(cosmetic_unit) = ebx;
 	return ecx;
 }
 

@@ -44,23 +44,23 @@ uint32_t vcSplineObject_Create(uint32_t edx, uint32_t handle)
    the scene and frees it. */
 uint32_t vcSplineObject_Destroy(uint32_t edx, uint32_t handle, uint32_t object)
 {
-	uint32_t eax = 0, esi = 0, ignored = 0, ignored_2 = 0, ptr = 0;
+	uint32_t eax = 0, ignored = 0, ignored_2 = 0, ptr = 0, spline = 0, vc_spline_object = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
-	esi = object;
-	handle = vcSplineObject_spline(esi);
+	vc_spline_object = object;
+	spline = vcSplineObject_spline(vc_spline_object);
 	g_edx = edx;
-	x86_call(vcObjectRelease_entry, 0x0012E9B1u, 1, handle);
+	x86_call(vcObjectRelease_entry, 0x0012E9B1u, 1, spline);
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;
-	object = esi;
+	object = vc_spline_object;
 	handle = saved_handle;
 	g_edx = edx;
 	x86_call(vcSceneObjectRemove_entry, 0x0012E9BCu, 2, handle, object);
 	edx = g_edx;
-	ptr = esi;
+	ptr = vc_spline_object;
 	g_edx = edx;
 	x86_call(crt_free, 0x0012E9C2u, 1, ptr);
 	eax = g_eax;
@@ -162,7 +162,7 @@ uint32_t vcSplineObject_Copy(uint32_t handle, uint32_t source)
 uint32_t vcSplineObjectQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 {
 	uint32_t zero = 0;
-	uint32_t arg0 = 0, box = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, list_index = 0, new_planes = 0, planes = 0, position = 0, rotation = 0;
+	uint32_t arg0 = 0, box = 0, draw_record = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, list_index = 0, new_planes = 0, planes = 0, position = 0, rotation = 0;
 	uint32_t saved_view = 0;
 
 	g_esp = g_esp - 0x60u;
@@ -193,43 +193,43 @@ uint32_t vcSplineObjectQueueDraw(uint32_t handle, uint32_t view, uint32_t visibl
 		PlaneSetTransformInverse(new_planes, view, rotation, position);
 		box = esi + 0x60u;
 		planes = g_esp;
-		BoxClassifyAgainstPlanes(planes, box, &eax, &ignored);
-		if (eax == ebx)
+		BoxClassifyAgainstPlanes(planes, box, &draw_record, &ignored);
+		if (draw_record == ebx)
 		{
 			g_esp = g_esp + 0x60u;
-			return eax;
+			return draw_record;
 		}
-		zero = eax - 2u == 0u;
+		zero = draw_record - 2u == 0u;
 		ebp = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
 	}
 	edx = saved_view;
 	list_index = ebx;
 	arg0 = edx;
-	eax = ArrayAppendSlot(edx, arg0, list_index);
-	DrawRecord_draw(eax) = 0x142F10u;
-	DrawRecord_object(eax) = edi;
-	MEM32(eax + 0x48u) = ebx;
-	DrawRecord_sort_order(eax) = 0x64;
-	DrawRecord_sort_handle(eax) = ebx;
-	MEM32(eax + 0x54u) = ebp;
-	Matrix4x4_xx_BITS(DrawRecord_transform_VA(eax)) = MEM32(esi);
-	Matrix4x4_xy_BITS(DrawRecord_transform_VA(eax)) = MEM32(esi + 0xCu);
-	Matrix4x4_xz_BITS(DrawRecord_transform_VA(eax)) = MEM32(esi + 0x18u);
-	Matrix4x4_xw_BITS(DrawRecord_transform_VA(eax)) = ebx;
-	Matrix4x4_yx_BITS(DrawRecord_transform_VA(eax)) = MEM32(esi + 4u);
-	Matrix4x4_yy_BITS(DrawRecord_transform_VA(eax)) = MEM32(esi + 0x10u);
-	Matrix4x4_yz_BITS(DrawRecord_transform_VA(eax)) = MEM32(esi + 0x1Cu);
-	Matrix4x4_yw_BITS(DrawRecord_transform_VA(eax)) = ebx;
-	Matrix4x4_zx_BITS(DrawRecord_transform_VA(eax)) = MEM32(esi + 8u);
-	Matrix4x4_zy_BITS(DrawRecord_transform_VA(eax)) = MEM32(esi + 0x14u);
-	Matrix4x4_zz_BITS(DrawRecord_transform_VA(eax)) = MEM32(esi + 0x20u);
-	Matrix4x4_zw_BITS(DrawRecord_transform_VA(eax)) = ebx;
-	Matrix4x4_translation_x_BITS(DrawRecord_transform_VA(eax)) = MEM32(esi + 0x24u);
-	Matrix4x4_translation_y_BITS(DrawRecord_transform_VA(eax)) = MEM32(esi + 0x28u);
-	Matrix4x4_translation_z_BITS(DrawRecord_transform_VA(eax)) = MEM32(esi + 0x2Cu);
-	Matrix4x4_translation_w_BITS(DrawRecord_transform_VA(eax)) = 0x3F800000u;
+	draw_record = ArrayAppendSlot(edx, arg0, list_index);
+	DrawRecord_draw(draw_record) = 0x142F10u;
+	DrawRecord_object(draw_record) = edi;
+	MEM32(draw_record + 0x48u) = ebx;
+	DrawRecord_sort_order(draw_record) = 0x64;
+	DrawRecord_sort_handle(draw_record) = ebx;
+	MEM32(draw_record + 0x54u) = ebp;
+	Matrix4x4_xx_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(esi);
+	Matrix4x4_xy_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(esi + 0xCu);
+	Matrix4x4_xz_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(esi + 0x18u);
+	Matrix4x4_xw_BITS(DrawRecord_transform_VA(draw_record)) = ebx;
+	Matrix4x4_yx_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(esi + 4u);
+	Matrix4x4_yy_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(esi + 0x10u);
+	Matrix4x4_yz_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(esi + 0x1Cu);
+	Matrix4x4_yw_BITS(DrawRecord_transform_VA(draw_record)) = ebx;
+	Matrix4x4_zx_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(esi + 8u);
+	Matrix4x4_zy_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(esi + 0x14u);
+	Matrix4x4_zz_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(esi + 0x20u);
+	Matrix4x4_zw_BITS(DrawRecord_transform_VA(draw_record)) = ebx;
+	Matrix4x4_translation_x_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(esi + 0x24u);
+	Matrix4x4_translation_y_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(esi + 0x28u);
+	Matrix4x4_translation_z_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(esi + 0x2Cu);
+	Matrix4x4_translation_w_BITS(DrawRecord_transform_VA(draw_record)) = 0x3F800000u;
 	g_esp = g_esp + 0x60u;
-	return eax;
+	return draw_record;
 }
 
 /* Sets the object's referenced spline at 0xBC, using vcObjectAddRef and vcObjectRelease on the old and

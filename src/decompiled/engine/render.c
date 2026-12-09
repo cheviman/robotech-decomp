@@ -49,13 +49,13 @@ uint32_t D3DEndPushBlock(uint32_t push_pointer)
    LoadingScreenRender and PlayerViewRender call it, then CameraSortDrawLists. */
 void ObjectListsReset(uint32_t camera)
 {
-	uint32_t eax = 0, edx = 0;
+	uint32_t camera_2 = 0, edx = 0;
 
-	eax = camera;
-	edx = eax + 0x2D0u;
+	camera_2 = camera;
+	edx = camera_2 + 0x2D0u;
 	MEM32(edx) = 0u;
 	MEM32(edx + 4u) = 0u;
-	Camera_time(eax) = vcGameTime;
+	Camera_time(camera_2) = vcGameTime;
 }
 
 /* grows the per-index array at arg0+arg1*4 (count at 0x2D0, capacity at 0x2D8, data at 0x2E0, pointer
@@ -140,31 +140,31 @@ uint32_t ArrayAppendSlot(uint32_t edx, uint32_t arg0, uint32_t list_index)
    and WorldTransformSet, and returns the fields at +0x2AC and +0x2A4. */
 void ScreenUpdate(uint32_t camera, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t esi = 0, ignored = 0, matrix = 0, rect = 0;
+	uint32_t camera_2 = 0, ignored = 0, matrix = 0, rect = 0;
 
-	esi = camera;
-	rect = esi + 0x2C0u;
-	Camera_time(esi) = vcGameTime;
+	camera_2 = camera;
+	rect = camera_2 + 0x2C0u;
+	Camera_time(camera_2) = vcGameTime;
 	x86_call(vcScreenSetViewport_entry, 0x0011303Cu, 1, rect);
 	ignored = g_edx;
-	matrix = esi + 0x1D0u;
+	matrix = camera_2 + 0x1D0u;
 	ViewTransformSet(matrix);
 	DoNothing();
-	matrix = esi + 0x150u;
+	matrix = camera_2 + 0x150u;
 	WorldTransformSet(matrix);
-	*p_eax = Camera_near_plane_BITS(esi);
-	*p_ecx = Camera_half_height_BITS(esi);
+	*p_eax = Camera_near_plane_BITS(camera_2);
+	*p_ecx = Camera_half_height_BITS(camera_2);
 	DoNothing();
 }
 
 /* stores vcGameTime into arg0+0x2B8, calls ScreenUpdate, and returns RenderStatesApplyCached. */
 uint32_t ScreenFrameUpdate(uint32_t camera)
 {
-	uint32_t eax = 0, ignored = 0, ignored_2 = 0;
+	uint32_t camera_2 = 0, ignored = 0, ignored_2 = 0;
 
-	eax = camera;
-	camera = eax;
-	Camera_time(eax) = vcGameTime;
+	camera_2 = camera;
+	camera = camera_2;
+	Camera_time(camera_2) = vcGameTime;
 	ScreenUpdate(camera, &ignored, &ignored_2);
 	return RenderStatesApplyCached();
 }
@@ -2570,14 +2570,14 @@ void RenderStateSetPair(uint32_t additive, uint32_t *p_eax, uint32_t *p_ecx)
    with ColorSetRenderState. */
 void LevelAmbientColorSet(uint32_t color)
 {
-	uint32_t eax = 0;
+	uint32_t color_rgb = 0;
 	double f0 = 0;
 
-	eax = color;
-	LevelAmbientColor_BITS(0) = ColorRGB_red_BITS(eax);
+	color_rgb = color;
+	LevelAmbientColor_BITS(0) = ColorRGB_red_BITS(color_rgb);
 	f0 = (double)LevelAmbientColor(0);
-	LevelAmbientColor_BITS(1) = ColorRGB_green_BITS(eax);
-	LevelAmbientColor_BITS(2) = ColorRGB_blue_BITS(eax);
+	LevelAmbientColor_BITS(1) = ColorRGB_green_BITS(color_rgb);
+	LevelAmbientColor_BITS(2) = ColorRGB_blue_BITS(color_rgb);
 	if (!(f0 < 0.0f))
 	{
 		if ((double)LevelAmbientColor(0) > 1.0)
@@ -2608,27 +2608,27 @@ void LevelAmbientColorSet(uint32_t color)
 /* Copies the global color at 0x240C10 into the three floats at arg0. */
 void LevelAmbientColorGet(uint32_t color, uint32_t *p_ecx, uint32_t *p_edx)
 {
-	uint32_t eax = 0;
+	uint32_t color_rgb = 0;
 
-	eax = color;
-	ColorRGB_red(eax) = (float)(double)LevelAmbientColor(0);
+	color_rgb = color;
+	ColorRGB_red(color_rgb) = (float)(double)LevelAmbientColor(0);
 	*p_ecx = LevelAmbientColor_BITS(1);
-	ColorRGB_green_BITS(eax) = *p_ecx;
+	ColorRGB_green_BITS(color_rgb) = *p_ecx;
 	*p_edx = LevelAmbientColor_BITS(2);
-	ColorRGB_blue_BITS(eax) = *p_edx;
+	ColorRGB_blue_BITS(color_rgb) = *p_edx;
 }
 
 /* Copies the three floats at arg0 into the global color at 0x1BA440, clamping each to 0..1. */
 void ColorSetObjectColor(uint32_t color)
 {
-	uint32_t eax = 0;
+	uint32_t color_rgb = 0;
 	double f0 = 0;
 
-	eax = color;
-	ObjectColor_BITS(0) = ColorRGB_red_BITS(eax);
+	color_rgb = color;
+	ObjectColor_BITS(0) = ColorRGB_red_BITS(color_rgb);
 	f0 = (double)ObjectColor(0);
-	ObjectColor_BITS(1) = ColorRGB_green_BITS(eax);
-	ObjectColor_BITS(2) = ColorRGB_blue_BITS(eax);
+	ObjectColor_BITS(1) = ColorRGB_green_BITS(color_rgb);
+	ObjectColor_BITS(2) = ColorRGB_blue_BITS(color_rgb);
 	if (!(f0 < 0.0f))
 	{
 		if ((double)ObjectColor(0) > 1.0)
@@ -2655,25 +2655,25 @@ void ColorSetObjectColor(uint32_t color)
 /* Copies the global color at 0x1BA440 into the three floats at arg0. */
 void ColorGetObjectColor(uint32_t color)
 {
-	uint32_t eax = 0;
+	uint32_t color_rgb = 0;
 
-	eax = color;
-	ColorRGB_red(eax) = (float)(double)ObjectColor(0);
-	ColorRGB_green_BITS(eax) = ObjectColor_BITS(1);
-	ColorRGB_blue_BITS(eax) = ObjectColor_BITS(2);
+	color_rgb = color;
+	ColorRGB_red(color_rgb) = (float)(double)ObjectColor(0);
+	ColorRGB_green_BITS(color_rgb) = ObjectColor_BITS(1);
+	ColorRGB_blue_BITS(color_rgb) = ObjectColor_BITS(2);
 }
 
 /* Copies the three floats at arg0 into the global color at 0x1BA44C, clamping each to 0..1. */
 void ColorSetVertexColor(uint32_t color)
 {
-	uint32_t eax = 0;
+	uint32_t color_rgb = 0;
 	double f0 = 0;
 
-	eax = color;
-	VertexColor_BITS(0) = ColorRGB_red_BITS(eax);
+	color_rgb = color;
+	VertexColor_BITS(0) = ColorRGB_red_BITS(color_rgb);
 	f0 = (double)VertexColor(0);
-	VertexColor_BITS(1) = ColorRGB_green_BITS(eax);
-	VertexColor_BITS(2) = ColorRGB_blue_BITS(eax);
+	VertexColor_BITS(1) = ColorRGB_green_BITS(color_rgb);
+	VertexColor_BITS(2) = ColorRGB_blue_BITS(color_rgb);
 	if (!(f0 < 0.0f))
 	{
 		if ((double)VertexColor(0) > 1.0)

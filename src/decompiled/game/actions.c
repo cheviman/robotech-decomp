@@ -245,31 +245,31 @@ uint32_t Action_Collect(uint32_t action_handle, uint32_t changed)
    0x4C and flags field 0x40. */
 void ActionClear(uint32_t action_handle)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t action = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
 
 	eax = action_handle;
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		Action_component(eax) = 0u;
-		Action_target(eax) = 0u;
-		Action_second_target(eax) = 0u;
-		Action_done(eax) = 0u;
+		GameObjectFromHandle(handle, &action, &ignored, &ignored_2);
+		Action_component(action) = 0u;
+		Action_target(action) = 0u;
+		Action_second_target(action) = 0u;
+		Action_done(action) = 0u;
 		return;
 	}
-	eax = GameObjectLastObject;
-	Action_component(eax) = 0u;
-	Action_target(eax) = 0u;
-	Action_second_target(eax) = 0u;
-	Action_done(eax) = 0u;
+	action = GameObjectLastObject;
+	Action_component(action) = 0u;
+	Action_target(action) = 0u;
+	Action_second_target(action) = 0u;
+	Action_done(action) = 0u;
 }
 
 /* Resolves the handle with GameObjectFromHandle and unlinks the action node node from the object's
    action-list fields 0x48 and 0x4C. */
 uint32_t ActionRetarget(uint32_t action_handle, uint32_t node)
 {
-	uint32_t eax = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t action = 0, eax = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_node = 0;
 
 	saved_node = node;
@@ -277,35 +277,35 @@ uint32_t ActionRetarget(uint32_t action_handle, uint32_t node)
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(handle, &action, &ignored, &ignored_2);
 	}
 	else
-		eax = GameObjectLastObject;
-	if (eax != 0u)
+		action = GameObjectLastObject;
+	if (action != 0u)
 	{
 		ecx = saved_node;
-		if (Action_target(eax) == MEM32(ecx + 8u))
+		if (Action_target(action) == MEM32(ecx + 8u))
 		{
-			Action_target(eax) = MEM32(ecx + 0xCu);
-			if (Action_second_target(eax) == MEM32(ecx))
-				Action_second_target(eax) = MEM32(ecx + 4u);
+			Action_target(action) = MEM32(ecx + 0xCu);
+			if (Action_second_target(action) == MEM32(ecx))
+				Action_second_target(action) = MEM32(ecx + 4u);
 		}
 	}
-	return eax;
+	return action;
 }
 
 /* Unlinks the action node action from the object's action-list fields 0x48 and 0x4C, taking the object
    pointer directly instead of a handle. */
 void ObjectRemoveAction(uint32_t object, uint32_t action)
 {
-	uint32_t ecx = 0;
+	uint32_t action_2 = 0;
 
-	ecx = action;
-	if (MEM32(object + 0x48u) == MEM32(Action_name_VA(ecx) + 0x8u))
+	action_2 = action;
+	if (MEM32(object + 0x48u) == MEM32(Action_name_VA(action_2) + 0x8u))
 	{
-		MEM32(object + 0x48u) = MEM32(Action_name_VA(ecx) + 0xCu);
-		if (MEM32(object + 0x4Cu) == MEM32(Action_name_VA(ecx)))
-			MEM32(object + 0x4Cu) = MEM32(Action_name_VA(ecx) + 0x4u);
+		MEM32(object + 0x48u) = MEM32(Action_name_VA(action_2) + 0xCu);
+		if (MEM32(object + 0x4Cu) == MEM32(Action_name_VA(action_2)))
+			MEM32(object + 0x4Cu) = MEM32(Action_name_VA(action_2) + 0x4u);
 	}
 }
 
@@ -386,13 +386,13 @@ void OrientSpawnActionOffsetSpawnPositions(uint32_t node_handle, uint32_t points
    entry+0x18 to -1. */
 void CyclopsDoorsActionStateReset(uint32_t action, uint32_t entry)
 {
-	uint32_t ecx = 0;
+	uint32_t cyclops_doors_action = 0;
 
-	ecx = action;
-	MEM32(Action_name_VA(ecx)) = MEM32(CyclopsDoorsActionNameText_VA);
-	MEM32(Action_name_VA(ecx) + 0x4u) = MEM32(CyclopsDoorsActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(ecx) + 0x8u) = MEM32(CyclopsDoorsActionNameText_VA + 0x8u);
-	MEM16(Action_name_VA(ecx) + 0xCu) = MEM16(CyclopsDoorsActionNameText_VA + 0xCu);
+	cyclops_doors_action = action;
+	MEM32(Action_name_VA(cyclops_doors_action)) = MEM32(CyclopsDoorsActionNameText_VA);
+	MEM32(Action_name_VA(cyclops_doors_action) + 0x4u) = MEM32(CyclopsDoorsActionNameText_VA + 0x4u);
+	MEM32(Action_name_VA(cyclops_doors_action) + 0x8u) = MEM32(CyclopsDoorsActionNameText_VA + 0x8u);
+	MEM16(Action_name_VA(cyclops_doors_action) + 0xCu) = MEM16(CyclopsDoorsActionNameText_VA + 0xCu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -406,7 +406,7 @@ void CyclopsDoorsActionStateReset(uint32_t action, uint32_t entry)
 void CyclopsDoorsActionStateCheckAndNotify(uint32_t ecx, uint32_t action, uint32_t handle)
 {
 	uint32_t zero = 0;
-	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, node_handle = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, node_handle = 0, receiver = 0, sender = 0, target = 0;
 	uint32_t saved_handle = 0;
 
 	g_esp = g_esp - 4u;
@@ -414,10 +414,10 @@ void CyclopsDoorsActionStateCheckAndNotify(uint32_t ecx, uint32_t action, uint32
 	MEM32(g_esp) = ecx;
 	if (Action_done(action) == 0u)
 	{
-		eax = Action_target(action);
-		if (eax != 0u)
+		target = Action_target(action);
+		if (target != 0u)
 		{
-			node_handle = eax;
+			node_handle = target;
 			PlayerStandInEntityNodeGetObject(node_handle, &eax, &ignored);
 			if ((eax & 0x7C0000u) == 0x80000u && (eax & 0x3F800u) == 0xC800u)
 			{
@@ -442,19 +442,19 @@ void CyclopsDoorsActionStateCheckAndNotify(uint32_t ecx, uint32_t action, uint32
    NodeFormatNameAndIndex. */
 void CyclopsDoorsActionFormatStatusText(uint32_t edx, uint32_t action, uint32_t text)
 {
-	uint32_t arg2 = 0, arg3 = 0, arg4 = 0, buffer = 0, eax = 0, edi = 0, format = 0, object_handle = 0;
+	uint32_t arg2 = 0, arg3 = 0, arg4 = 0, buffer = 0, eax = 0, edi = 0, format = 0, object_handle = 0, target = 0;
 	uint32_t saved_text = 0;
 
 	saved_text = text;
 	edi = OpenText_VA;
 	if (CyclopsDoorsAction_open(action) == 0u)
 		edi = CloseText_VA;
-	eax = Action_target(action);
-	if (eax == 0u)
+	target = Action_target(action);
+	if (target == 0u)
 		eax = NotAssignedText_VA;
 	else
 	{
-		object_handle = eax;
+		object_handle = target;
 		NodeFormatNameAndIndex(object_handle, &eax, &edx);
 	}
 	arg4 = edi;
@@ -470,65 +470,65 @@ void CyclopsDoorsActionFormatStatusText(uint32_t edx, uint32_t action, uint32_t 
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t CyclopsDoorsAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action = 0, action_2 = 0, action_handle = 0, eax = 0, ecx = 0, edx = 0, handle = 0, node = 0, text = 0;
+	uint32_t action = 0, action_2 = 0, action_handle = 0, eax = 0, game_object_entry = 0, game_object_message = 0, handle = 0, handle_2 = 0, id = 0, node = 0, text = 0;
 
-	edx = entry;
-	eax = message;
-	ecx = GameObjectEntry_handle(edx);
+	game_object_entry = entry;
+	game_object_message = message;
+	handle = GameObjectEntry_handle(game_object_entry);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFF9u)
+	if (id == 0xFFF9u)
 	{
 		action = object;
-		entry = edx;
+		entry = game_object_entry;
 		CyclopsDoorsActionStateReset(action, entry);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFFEu)
+	if (id == 0xFFFEu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xF009u)
+	if (id == 0xF009u)
 	{
 		node = data;
-		action_handle = ecx;
+		action_handle = handle;
 		ActionRetarget(action_handle, node);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2328u)
+	if (id == 0x2328u)
 	{
 		action_2 = object;
-		handle = ecx;
-		CyclopsDoorsActionStateCheckAndNotify(ecx, action_2, handle);
+		handle_2 = handle;
+		CyclopsDoorsActionStateCheckAndNotify(handle, action_2, handle_2);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2329u)
+	if (id == 0x2329u)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x232Au)
+	if (id == 0x232Au)
 	{
 		action_2 = object;
 		text = data;
-		CyclopsDoorsActionFormatStatusText(edx, action_2, text);
+		CyclopsDoorsActionFormatStatusText(game_object_entry, action_2, text);
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0xFFFAu)
+	if (id != 0xFFFAu)
 	{
 		eax = 0u;
 		return eax;
@@ -558,20 +558,20 @@ void CyclopsDoorsAction_Register(uint32_t family)
 void ControllerItemsDisableFromMask(uint32_t esi)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint32_t eax = 0, ecx = 0, edx = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, items = 0;
 	uint8_t t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
 	uint32_t t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0;
 
 	if (Action_done(esi) != 0u)
 		return;
-	eax = DisableControllerItemsAction_items(esi);
-	if (eax == 0u)
+	items = DisableControllerItemsAction_items(esi);
+	if (items == 0u)
 	{
 		ControllerItemsDisabledClear();
 		Action_done(esi) = 1u;
 		return;
 	}
-	t1 = eax & 1u;
+	t1 = items & 1u;
 	overflow = 0u;
 	zero = t1 == 0u;
 	negative = t1 >> 7;
@@ -649,45 +649,45 @@ void ControllerItemsDisableFromMask(uint32_t esi)
    state (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t DisableControllerItemsAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action_handle = 0, eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, node = 0;
+	uint32_t action_handle = 0, disable_controller_items_action = 0, disable_controller_items_action_2 = 0, eax = 0, esi = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, node = 0;
 
-	edx = entry;
-	eax = message;
-	ecx = GameObjectEntry_handle(edx);
+	game_object_entry = entry;
+	game_object_message = message;
+	handle = GameObjectEntry_handle(game_object_entry);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0xFFF9u)
+	if (id != 0xFFF9u)
 	{
-		if (eax == 0xFFFEu)
+		if (id == 0xFFFEu)
 		{
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0x2328u)
+		if (id == 0x2328u)
 		{
 			esi = object;
 			ControllerItemsDisableFromMask(esi);
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0xF009u)
+		if (id == 0xF009u)
 		{
 			node = data;
-			action_handle = ecx;
+			action_handle = handle;
 			ActionRetarget(action_handle, node);
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0x2329u || eax == 0xFFFAu)
+		if (id == 0x2329u || id == 0xFFFAu)
 		{
 			eax = 1u;
 			return eax;
@@ -695,15 +695,15 @@ uint32_t DisableControllerItemsAction_StateMachine(uint32_t entry, uint32_t obje
 		eax = 0u;
 		return eax;
 	}
-	eax = object;
-	edi = eax;
-	x86_rep_movs32(edi, DisableControllerItemsText_VA, 6u);
-	MEM8(Action_name_VA(edi) + 0x18u) = MEM8(DisableControllerItemsText_VA + 0x18u);
-	Action_target(eax) = 0u;
-	Action_second_target(eax) = 0u;
-	Action_done(eax) = 0u;
-	DisableControllerItemsAction_items(eax) = 0u;
-	GameObjectEntry_timer(edx) = -1;
+	disable_controller_items_action = object;
+	disable_controller_items_action_2 = disable_controller_items_action;
+	x86_rep_movs32(disable_controller_items_action_2, DisableControllerItemsText_VA, 6u);
+	MEM8(Action_name_VA(disable_controller_items_action_2) + 0x18u) = MEM8(DisableControllerItemsText_VA + 0x18u);
+	Action_target(disable_controller_items_action) = 0u;
+	Action_second_target(disable_controller_items_action) = 0u;
+	Action_done(disable_controller_items_action) = 0u;
+	DisableControllerItemsAction_items(disable_controller_items_action) = 0u;
+	GameObjectEntry_timer(game_object_entry) = -1;
 	eax = 1u;
 	return eax;
 }
@@ -728,7 +728,7 @@ void DisableControllerItemsAction_Register(uint32_t family)
    motors when esi+0x5C is -1. */
 void RumbleActionApplyVibration(uint32_t action)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, effect = 0, enabled = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, intensity = 0, port = 0;
+	uint32_t edi = 0, effect = 0, effect_2 = 0, enabled = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pad = 0, port = 0, strength = 0;
 
 	if (Action_done(action) != 0u)
 		return;
@@ -742,25 +742,25 @@ void RumbleActionApplyVibration(uint32_t action)
 		return;
 	enabled = 1u;
 	vcPadSetVibrationEnabled(enabled, &ignored, &ignored_2, &ignored_3);
-	eax = RumbleAction_effect(action);
-	if (eax == 0u)
+	effect = RumbleAction_effect(action);
+	if (effect == 0u)
 		return;
-	ecx = RumbleAction_pad(action);
-	if (ecx != 0xFFFFFFFFu)
+	pad = RumbleAction_pad(action);
+	if (pad != 0xFFFFFFFFu)
 	{
-		intensity = RumbleAction_strength(action);
-		effect = eax;
-		port = ecx;
-		vcPadRumbleStart(port, effect, intensity, &ignored, &ignored_2);
+		strength = RumbleAction_strength(action);
+		effect_2 = effect;
+		port = pad;
+		vcPadRumbleStart(port, effect_2, strength, &ignored, &ignored_2);
 		return;
 	}
 	edi = 0u;
 	do
 	{
-		intensity = RumbleAction_strength(action);
-		effect = RumbleAction_effect(action);
+		strength = RumbleAction_strength(action);
+		effect_2 = RumbleAction_effect(action);
 		port = edi;
-		vcPadRumbleStart(port, effect, intensity, &ignored, &ignored_2);
+		vcPadRumbleStart(port, effect_2, strength, &ignored, &ignored_2);
 		edi++;
 	} while ((int32_t)edi < 4);
 }
@@ -769,18 +769,18 @@ void RumbleActionApplyVibration(uint32_t action)
    the default description string from 0x1A5EA0 when eax+0x50 is zero. */
 uint32_t RumbleActionFormatDescription(uint32_t action, uint32_t text)
 {
-	uint32_t arg2 = 0, arg3 = 0, arg4 = 0, buffer = 0, eax = 0, edx = 0, format = 0;
+	uint32_t arg3 = 0, buffer = 0, eax = 0, effect = 0, format = 0, pad = 0, strength = 0;
 
 	if (RumbleAction_enable(action) != 0u)
 	{
-		arg4 = RumbleAction_strength(action);
-		edx = RumbleAction_pad(action);
-		arg3 = edx;
-		arg2 = RumbleAction_effect(action);
+		strength = RumbleAction_strength(action);
+		pad = RumbleAction_pad(action);
+		arg3 = pad;
+		effect = RumbleAction_effect(action);
 		format = RumbleActionDescriptionFormat_VA;
 		buffer = text;
-		g_edx = edx;
-		eax = x86_call(crt_sprintf, 0x000DED68u, 5, buffer, format, arg2, arg3, arg4);
+		g_edx = pad;
+		eax = x86_call(crt_sprintf, 0x000DED68u, 5, buffer, format, effect, arg3, strength);
 		return eax;
 	}
 	MEM32(text) = MEM32(DisableRumbleText_VA);
@@ -797,36 +797,36 @@ uint32_t RumbleActionFormatDescription(uint32_t action, uint32_t text)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t RumbleAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action = 0, action_2 = 0, eax = 0, ecx = 0, text = 0;
+	uint32_t action = 0, action_2 = 0, eax = 0, game_object_entry = 0, game_object_message = 0, id = 0, rumble_action = 0, text = 0;
 
-	ecx = entry;
-	eax = message;
+	game_object_entry = entry;
+	game_object_message = message;
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0xFFF9u)
+	if (id != 0xFFF9u)
 	{
-		if (eax == 0xFFFEu)
+		if (id == 0xFFFEu)
 		{
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0x2328u)
+		if (id == 0x2328u)
 		{
 			action_2 = object;
 			RumbleActionApplyVibration(action_2);
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0x232Au)
+		if (id == 0x232Au)
 		{
 			action = object;
 			text = data;
@@ -834,7 +834,7 @@ uint32_t RumbleAction_StateMachine(uint32_t entry, uint32_t object, uint32_t sta
 			eax = 1u;
 			return eax;
 		}
-		if (eax != 0xFFFAu)
+		if (id != 0xFFFAu)
 		{
 			eax = 0u;
 			return eax;
@@ -842,14 +842,14 @@ uint32_t RumbleAction_StateMachine(uint32_t entry, uint32_t object, uint32_t sta
 		eax = 1u;
 		return eax;
 	}
-	eax = object;
-	MEM32(Action_name_VA(eax)) = MEM32(RumbleActionNameText_VA);
-	MEM32(Action_name_VA(eax) + 0x4u) = MEM32(RumbleActionNameText_VA + 0x4u);
-	RumbleAction_effect(eax) = 0;
-	RumbleAction_strength(eax) = 0;
-	RumbleAction_enable(eax) = 1u;
-	RumbleAction_pad(eax) = 0;
-	GameObjectEntry_timer(ecx) = -1;
+	rumble_action = object;
+	MEM32(Action_name_VA(rumble_action)) = MEM32(RumbleActionNameText_VA);
+	MEM32(Action_name_VA(rumble_action) + 0x4u) = MEM32(RumbleActionNameText_VA + 0x4u);
+	RumbleAction_effect(rumble_action) = 0;
+	RumbleAction_strength(rumble_action) = 0;
+	RumbleAction_enable(rumble_action) = 1u;
+	RumbleAction_pad(rumble_action) = 0;
+	GameObjectEntry_timer(game_object_entry) = -1;
 	eax = 1u;
 	return eax;
 }
@@ -912,7 +912,7 @@ void RumbleAction_Register(uint32_t family)
 void MovePlayerActionMovePlayerToTarget(uint32_t edi)
 {
 	bool L_0DEF79 = false, L_0DEF84 = false;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, node_handle = 0, out = 0, pitch = 0, position = 0, rotation = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, node_handle = 0, out = 0, pitch = 0, player = 0, position = 0, rotation = 0, target = 0;
 
 	ebx = 0u;
 	g_esp = g_esp - 0x30u;
@@ -928,7 +928,7 @@ void MovePlayerActionMovePlayerToTarget(uint32_t edi)
 		if (ecx != edx)
 		{
 			handle = ecx;
-			GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+			GameObjectFromHandle(handle, &player, &ignored, &ignored_2);
 			ecx = Players(0);
 			edx = GameObjectLastHandle;
 			esi = GameObjectLastObject;
@@ -936,34 +936,34 @@ void MovePlayerActionMovePlayerToTarget(uint32_t edi)
 		else
 		{
 			esi = GameObjectLastObject;
-			eax = esi;
+			player = esi;
 		}
-		L_0DEF84 = Player_entity(eax) == edx;
+		L_0DEF84 = Player_entity(player) == edx;
 		if (!L_0DEF84)
 		{
 			if (ecx != edx)
 			{
 				handle = ecx;
-				GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+				GameObjectFromHandle(handle, &player, &ignored, &ignored_2);
 			}
 			else
-				eax = esi;
-			eax = Player_entity(eax);
+				player = esi;
+			eax = Player_entity(player);
 			L_0DEF79 = true;
 		}
 	}
 	if (!L_0DEF84)
 	{
 		if (!L_0DEF79)
-			eax = Action_target(edi);
+			target = Action_target(edi);
 	}
-	if (L_0DEF84 || L_0DEF79 || (eax & 0x3F800u) == 0x800u)
+	if (L_0DEF84 || L_0DEF79 || (target & 0x3F800u) == 0x800u)
 	{
 		if (!L_0DEF84)
 		{
 			if (!L_0DEF79)
 			{
-				node_handle = eax;
+				node_handle = target;
 				PlayerStandInEntityNodeGetObject(node_handle, &eax, &ignored);
 				if ((eax & 0x7C0000u) != 0x80000u)
 				{
@@ -1032,45 +1032,45 @@ void MovePlayerActionMovePlayerToTarget(uint32_t edi)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t MovePlayerAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action_handle = 0, eax = 0, ecx = 0, edi = 0, edx = 0, node = 0;
+	uint32_t action_handle = 0, eax = 0, edi = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, move_player_action = 0, move_player_action_2 = 0, node = 0;
 
-	edx = entry;
-	eax = message;
-	ecx = GameObjectEntry_handle(edx);
+	game_object_entry = entry;
+	game_object_message = message;
+	handle = GameObjectEntry_handle(game_object_entry);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0xFFF9u)
+	if (id != 0xFFF9u)
 	{
-		if (eax == 0xFFFEu)
+		if (id == 0xFFFEu)
 		{
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0xF009u)
+		if (id == 0xF009u)
 		{
 			node = data;
-			action_handle = ecx;
+			action_handle = handle;
 			ActionRetarget(action_handle, node);
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0x2328u)
+		if (id == 0x2328u)
 		{
 			edi = object;
 			MovePlayerActionMovePlayerToTarget(edi);
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0x2329u || eax == 0xFFFAu)
+		if (id == 0x2329u || id == 0xFFFAu)
 		{
 			eax = 1u;
 			return eax;
@@ -1078,19 +1078,19 @@ uint32_t MovePlayerAction_StateMachine(uint32_t entry, uint32_t object, uint32_t
 		eax = 0u;
 		return eax;
 	}
-	eax = object;
-	ecx = eax;
-	MEM32(Action_name_VA(ecx)) = MEM32(MovePlayerActionNameText_VA);
-	MEM32(Action_name_VA(ecx) + 0x4u) = MEM32(MovePlayerActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(ecx) + 0x8u) = MEM32(MovePlayerActionNameText_VA + 0x8u);
-	Action_target(eax) = 0u;
-	Action_second_target(eax) = 0u;
-	Action_done(eax) = 0u;
-	MovePlayerAction_point_BITS(eax)[0] = 0u;
-	MovePlayerAction_point_BITS(eax)[1] = 0u;
-	MovePlayerAction_point_BITS(eax)[2] = 0u;
-	MovePlayerAction_heading_BITS(eax) = 0u;
-	GameObjectEntry_timer(edx) = -1;
+	move_player_action = object;
+	move_player_action_2 = move_player_action;
+	MEM32(Action_name_VA(move_player_action_2)) = MEM32(MovePlayerActionNameText_VA);
+	MEM32(Action_name_VA(move_player_action_2) + 0x4u) = MEM32(MovePlayerActionNameText_VA + 0x4u);
+	MEM32(Action_name_VA(move_player_action_2) + 0x8u) = MEM32(MovePlayerActionNameText_VA + 0x8u);
+	Action_target(move_player_action) = 0u;
+	Action_second_target(move_player_action) = 0u;
+	Action_done(move_player_action) = 0u;
+	MovePlayerAction_point_BITS(move_player_action)[0] = 0u;
+	MovePlayerAction_point_BITS(move_player_action)[1] = 0u;
+	MovePlayerAction_point_BITS(move_player_action)[2] = 0u;
+	MovePlayerAction_heading_BITS(move_player_action) = 0u;
+	GameObjectEntry_timer(game_object_entry) = -1;
 	eax = 1u;
 	return eax;
 }
@@ -1151,17 +1151,17 @@ void MovePlayerAction_Register(uint32_t family)
    sets the target at entry+0x18 to -1. */
 void SetHealthActionInit(uint32_t handle, uint32_t action, uint32_t entry)
 {
-	uint32_t action_handle = 0, edx = 0;
+	uint32_t action_handle = 0, set_health_action = 0;
 	uint32_t saved_entry = 0;
 
 	saved_entry = entry;
 	action_handle = handle;
 	ActionClear(action_handle);
-	edx = action;
-	MEM32(Action_name_VA(edx)) = MEM32(SetHealthActionNameText_VA);
-	MEM32(Action_name_VA(edx) + 0x4u) = MEM32(SetHealthActionNameText_VA + 0x4u);
-	MEM16(Action_name_VA(edx) + 0x8u) = MEM16(SetHealthActionNameText_VA + 0x8u);
-	MEM8(Action_name_VA(edx) + 0xAu) = MEM8(SetHealthActionNameText_VA + 0xAu);
+	set_health_action = action;
+	MEM32(Action_name_VA(set_health_action)) = MEM32(SetHealthActionNameText_VA);
+	MEM32(Action_name_VA(set_health_action) + 0x4u) = MEM32(SetHealthActionNameText_VA + 0x4u);
+	MEM16(Action_name_VA(set_health_action) + 0x8u) = MEM16(SetHealthActionNameText_VA + 0x8u);
+	MEM8(Action_name_VA(set_health_action) + 0xAu) = MEM8(SetHealthActionNameText_VA + 0xAu);
 	Action_second_target(action) = 0u;
 	SetHealthAction_hit_points_BITS(action) = 0u;
 	MEM32(saved_entry + 0x18u) = 0xFFFFFFFFu;
@@ -1173,22 +1173,22 @@ void SetHealthActionInit(uint32_t handle, uint32_t action, uint32_t entry)
    at +0x50 into it, then sets the done flag at +0x40. */
 void SetHealthAction_Apply(uint32_t ebx)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node_handle = 0;
+	uint32_t eax = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node_handle = 0, second_target = 0, target = 0;
 	uint32_t t1 = 0;
 
 	if (Action_done(ebx) != 0u)
 		return;
-	ecx = Action_second_target(ebx);
-	eax = ((int32_t)ecx >> 18) & 0x1Fu;
+	second_target = Action_second_target(ebx);
+	eax = ((int32_t)second_target >> 18) & 0x1Fu;
 	if (eax != 2u)
 	{
 		if (eax != 1u)
 		{
 			if (eax == 5u)
 			{
-				if (ecx != GameObjectLastHandle)
+				if (second_target != GameObjectLastHandle)
 				{
-					handle = ecx;
+					handle = second_target;
 					GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
 					MEM32(eax + 0x34u) = SetHealthAction_hit_points_BITS(ebx);
 					Action_done(ebx) = 1u;
@@ -1198,27 +1198,27 @@ void SetHealthAction_Apply(uint32_t ebx)
 				Action_done(ebx) = 1u;
 				return;
 			}
-			edx = Action_target(ebx);
-			if ((edx & 0x7C0000u) != 0x2C0000u || (edx & 0x3F800u) != 0x7800u)
+			target = Action_target(ebx);
+			if ((target & 0x7C0000u) != 0x2C0000u || (target & 0x3F800u) != 0x7800u)
 			{
 				if (eax != 6u)
 				{
 					Action_done(ebx) = 1u;
 					return;
 				}
-				if (ecx == GameObjectLastHandle)
+				if (second_target == GameObjectLastHandle)
 				{
 					MEM32(GameObjectLastObject + 0x48u) = SetHealthAction_hit_points_BITS(ebx);
 					Action_done(ebx) = 1u;
 					return;
 				}
-				handle = ecx;
+				handle = second_target;
 				GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
 				MEM32(eax + 0x48u) = SetHealthAction_hit_points_BITS(ebx);
 				Action_done(ebx) = 1u;
 				return;
 			}
-			node_handle = edx;
+			node_handle = target;
 			eax = NodeGetOwnPart(node_handle);
 			esi = eax + 0x18u;
 			edi = 0x64u;
@@ -1244,9 +1244,9 @@ void SetHealthAction_Apply(uint32_t ebx)
 			Action_done(ebx) = 1u;
 			return;
 		}
-		if (ecx != GameObjectLastHandle)
+		if (second_target != GameObjectLastHandle)
 		{
-			handle = ecx;
+			handle = second_target;
 			GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
 		}
 		else
@@ -1273,9 +1273,9 @@ void SetHealthAction_Apply(uint32_t ebx)
 		Action_done(ebx) = 1u;
 		return;
 	}
-	if (ecx != GameObjectLastHandle)
+	if (second_target != GameObjectLastHandle)
 	{
-		handle = ecx;
+		handle = second_target;
 		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
 	}
 	else
@@ -1293,51 +1293,51 @@ void SetHealthAction_Apply(uint32_t ebx)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t SetHealthAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action = 0, action_handle = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, node = 0;
+	uint32_t action = 0, action_handle = 0, eax = 0, ebx = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, node = 0;
 
-	edx = entry;
-	eax = message;
-	ecx = GameObjectEntry_handle(edx);
+	game_object_entry = entry;
+	game_object_message = message;
+	handle = GameObjectEntry_handle(game_object_entry);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFF9u)
+	if (id == 0xFFF9u)
 	{
 		action = object;
-		entry = edx;
-		SetHealthActionInit(ecx, action, entry);
+		entry = game_object_entry;
+		SetHealthActionInit(handle, action, entry);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFFEu)
+	if (id == 0xFFFEu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xF009u)
+	if (id == 0xF009u)
 	{
 		node = data;
-		action_handle = ecx;
+		action_handle = handle;
 		ActionRetarget(action_handle, node);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2328u)
+	if (id == 0x2328u)
 	{
 		ebx = object;
 		SetHealthAction_Apply(ebx);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2329u || eax == 0xFFFAu)
+	if (id == 0x2329u || id == 0xFFFAu)
 	{
 		eax = 1u;
 		return eax;
@@ -1400,7 +1400,7 @@ void SetHealthAction_Register(uint32_t family)
    of its +4 flags), sends message 0x3F1 with the action's +0x50 value, then sets the done flag at +0x40. */
 void AIActivateWeaponSetAction_Apply(uint32_t ecx, uint32_t esi, uint32_t action)
 {
-	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, node_handle = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, node_handle = 0, receiver = 0, sender = 0, target = 0;
 
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = ecx;
@@ -1409,12 +1409,12 @@ void AIActivateWeaponSetAction_Apply(uint32_t ecx, uint32_t esi, uint32_t action
 		g_esp = g_esp + 4u;
 		return;
 	}
-	eax = Action_target(action);
-	if ((eax & 0x7C0000u) != 0x2C0000u || (eax & 0x3F800u) != 0x7800u)
+	target = Action_target(action);
+	if ((target & 0x7C0000u) != 0x2C0000u || (target & 0x3F800u) != 0x7800u)
 	{
-		if ((eax & 0x3F800u) == 0x800u)
+		if ((target & 0x3F800u) == 0x800u)
 		{
-			node_handle = eax;
+			node_handle = target;
 			PlayerStandInEntityNodeGetObject(node_handle, &eax, &ignored_2);
 			esi_2 = eax;
 			if ((esi_2 & 0x7C0000u) != 0x80000u || AIActivateWeaponSetAction_weapon_set(action) < 0)
@@ -1448,8 +1448,8 @@ void AIActivateWeaponSetAction_Apply(uint32_t ecx, uint32_t esi, uint32_t action
 	}
 	data_size = 4u;
 	data = g_esp;
-	receiver = eax;
-	sender = eax;
+	receiver = target;
+	sender = target;
 	message_id = 0x3F1u;
 	MEM32(g_esp) = AIActivateWeaponSetAction_weapon_set(action);
 	arg5 = 0u;
@@ -1462,46 +1462,46 @@ void AIActivateWeaponSetAction_Apply(uint32_t ecx, uint32_t esi, uint32_t action
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t AIActivateWeaponSetAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action = 0, action_handle = 0, eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, node = 0;
+	uint32_t action = 0, action_handle = 0, ai_activate_weapon_set_action = 0, eax = 0, edi = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, node = 0, sender = 0;
 
-	edx = entry;
-	eax = message;
-	ecx = GameObjectEntry_handle(edx);
-	esi = GameObjectMessage_sender(eax);
+	game_object_entry = entry;
+	game_object_message = message;
+	handle = GameObjectEntry_handle(game_object_entry);
+	sender = GameObjectMessage_sender(game_object_message);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0xFFF9u)
+	if (id != 0xFFF9u)
 	{
-		if (eax == 0xFFFEu)
+		if (id == 0xFFFEu)
 		{
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0x2328u)
+		if (id == 0x2328u)
 		{
 			action = object;
-			AIActivateWeaponSetAction_Apply(ecx, esi, action);
+			AIActivateWeaponSetAction_Apply(handle, sender, action);
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0xF009u)
+		if (id == 0xF009u)
 		{
 			node = data;
-			action_handle = ecx;
+			action_handle = handle;
 			ActionRetarget(action_handle, node);
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0x2329u || eax == 0xFFFAu)
+		if (id == 0x2329u || id == 0xFFFAu)
 		{
 			eax = 1u;
 			return eax;
@@ -1509,17 +1509,17 @@ uint32_t AIActivateWeaponSetAction_StateMachine(uint32_t entry, uint32_t object,
 		eax = 0u;
 		return eax;
 	}
-	eax = object;
-	edi = eax;
+	ai_activate_weapon_set_action = object;
+	edi = ai_activate_weapon_set_action;
 	x86_rep_movs32(edi, AIActivateWeaponSetText_VA, 5u);
 	edi += 0x14u;
 	MEM16(edi) = MEM16(AIActivateWeaponSetText_VA + 0x14u);
 	MEM8(edi + 2u) = MEM8(AIActivateWeaponSetText_VA + 0x16u);
-	Action_target(eax) = 0u;
-	Action_second_target(eax) = 0u;
-	Action_done(eax) = 0u;
-	AIActivateWeaponSetAction_weapon_set(eax) = 0;
-	GameObjectEntry_timer(edx) = -1;
+	Action_target(ai_activate_weapon_set_action) = 0u;
+	Action_second_target(ai_activate_weapon_set_action) = 0u;
+	Action_done(ai_activate_weapon_set_action) = 0u;
+	AIActivateWeaponSetAction_weapon_set(ai_activate_weapon_set_action) = 0;
+	GameObjectEntry_timer(game_object_entry) = -1;
 	eax = 1u;
 	return eax;
 }
@@ -1543,14 +1543,14 @@ void AIActivateWeaponSetAction_Register(uint32_t family)
    +0x40/+0x48/+0x4C/+0x50 fields, setting the context's +0x18 to -1. */
 void AISetHUDVisibleAction_Init(uint32_t action, uint32_t entry)
 {
-	uint32_t ecx = 0;
+	uint32_t ai_set_hud_visible_action = 0;
 
-	ecx = action;
-	MEM32(Action_name_VA(ecx)) = MEM32(AISetHUDVisibleActionNameText_VA);
-	MEM32(Action_name_VA(ecx) + 0x4u) = MEM32(AISetHUDVisibleActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(ecx) + 0x8u) = MEM32(AISetHUDVisibleActionNameText_VA + 0x8u);
-	MEM32(Action_name_VA(ecx) + 0xCu) = MEM32(AISetHUDVisibleActionNameText_VA + 0xCu);
-	MEM16(Action_name_VA(ecx) + 0x10u) = MEM16(AISetHUDVisibleActionNameText_VA + 0x10u);
+	ai_set_hud_visible_action = action;
+	MEM32(Action_name_VA(ai_set_hud_visible_action)) = MEM32(AISetHUDVisibleActionNameText_VA);
+	MEM32(Action_name_VA(ai_set_hud_visible_action) + 0x4u) = MEM32(AISetHUDVisibleActionNameText_VA + 0x4u);
+	MEM32(Action_name_VA(ai_set_hud_visible_action) + 0x8u) = MEM32(AISetHUDVisibleActionNameText_VA + 0x8u);
+	MEM32(Action_name_VA(ai_set_hud_visible_action) + 0xCu) = MEM32(AISetHUDVisibleActionNameText_VA + 0xCu);
+	MEM16(Action_name_VA(ai_set_hud_visible_action) + 0x10u) = MEM16(AISetHUDVisibleActionNameText_VA + 0x10u);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -1563,46 +1563,46 @@ void AISetHUDVisibleAction_Init(uint32_t action, uint32_t entry)
 uint32_t AISetHUDVisibleAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message)
 {
 	uint32_t zero = 0;
-	uint32_t action = 0, eax = 0;
+	uint32_t action = 0, ai_set_hud_visible_action = 0, eax = 0, id = 0;
 
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(message);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFF9u)
+	if (id == 0xFFF9u)
 	{
 		action = object;
 		AISetHUDVisibleAction_Init(action, entry);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFFEu)
+	if (id == 0xFFFEu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2328u)
+	if (id == 0x2328u)
 	{
-		eax = object;
-		if (Action_done(eax) != 0u)
+		ai_set_hud_visible_action = object;
+		if (Action_done(ai_set_hud_visible_action) != 0u)
 		{
 			eax = 1u;
 			return eax;
 		}
-		HUDVisible = AISetHUDVisibleAction_visible(eax);
+		HUDVisible = AISetHUDVisibleAction_visible(ai_set_hud_visible_action);
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0x2329u)
+	if (id != 0x2329u)
 	{
-		if (eax != 0xFFFAu)
+		if (id != 0xFFFAu)
 		{
 			eax = 0u;
 			return eax;
@@ -1611,13 +1611,13 @@ uint32_t AISetHUDVisibleAction_StateMachine(uint32_t entry, uint32_t object, uin
 		eax = 1u;
 		return eax;
 	}
-	eax = object;
-	if (Action_done(eax) == 0u)
+	ai_set_hud_visible_action = object;
+	if (Action_done(ai_set_hud_visible_action) == 0u)
 	{
 		eax = 1u;
 		return eax;
 	}
-	zero = AISetHUDVisibleAction_visible(eax) == 0u;
+	zero = AISetHUDVisibleAction_visible(ai_set_hud_visible_action) == 0u;
 	eax = 1u;
 	HUDVisible = zero;
 	return eax;
@@ -1642,29 +1642,29 @@ void AISetHUDVisibleAction_Register(uint32_t family)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t QueueIMusicAction_StateMachine(uint32_t edi, uint32_t entry, uint32_t object, uint32_t state, uint32_t message)
 {
-	uint32_t action = 0, eax = 0, ecx = 0, edx = 0, esi = 0, ignored = 0, level_handle = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, id = 0, ignored = 0, level_handle = 0, music = 0, queue_i_music_action = 0, queue_i_music_action_2 = 0, queue_i_music_action_3 = 0;
 
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(message);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0xFFF9u)
+	if (id != 0xFFF9u)
 	{
-		if (eax == 0xFFFEu)
+		if (id == 0xFFFEu)
 		{
 			eax = 1u;
 			return eax;
 		}
-		if (eax != 0x2328u)
+		if (id != 0x2328u)
 		{
-			if (eax == 0x2329u || eax == 0xFFFAu)
+			if (id == 0x2329u || id == 0xFFFAu)
 			{
 				eax = 1u;
 				return eax;
@@ -1672,30 +1672,30 @@ uint32_t QueueIMusicAction_StateMachine(uint32_t edi, uint32_t entry, uint32_t o
 			eax = 0u;
 			return eax;
 		}
-		esi = object;
+		queue_i_music_action_3 = object;
 		ecx = 0u;
-		if (Action_done(esi) != 0u || (uint32_t)LevelUsesAltMusic != ecx)
+		if (Action_done(queue_i_music_action_3) != 0u || (uint32_t)LevelUsesAltMusic != ecx)
 		{
 			eax = 1u;
 			return eax;
 		}
 		edx = LevelInPlay;
-		action = QueueIMusicAction_music(esi);
+		music = QueueIMusicAction_music(queue_i_music_action_3);
 		level_handle = edx;
-		LevelMusicPlayAction(level_handle, action, &ignored, &edx, &edi);
-		Action_done(esi) = 1u;
+		LevelMusicPlayAction(level_handle, music, &ignored, &edx, &edi);
+		Action_done(queue_i_music_action_3) = 1u;
 		eax = 1u;
 		return eax;
 	}
-	eax = object;
-	ecx = eax;
-	MEM32(Action_name_VA(ecx)) = MEM32(QueueIMusicActionNameText_VA);
-	MEM32(Action_name_VA(ecx) + 0x4u) = MEM32(QueueIMusicActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(ecx) + 0x8u) = MEM32(QueueIMusicActionNameText_VA + 0x8u);
-	MEM16(Action_name_VA(ecx) + 0xCu) = MEM16(QueueIMusicActionNameText_VA + 0xCu);
-	Action_target(eax) = 0u;
-	Action_second_target(eax) = 0u;
-	Action_done(eax) = 0u;
+	queue_i_music_action = object;
+	queue_i_music_action_2 = queue_i_music_action;
+	MEM32(Action_name_VA(queue_i_music_action_2)) = MEM32(QueueIMusicActionNameText_VA);
+	MEM32(Action_name_VA(queue_i_music_action_2) + 0x4u) = MEM32(QueueIMusicActionNameText_VA + 0x4u);
+	MEM32(Action_name_VA(queue_i_music_action_2) + 0x8u) = MEM32(QueueIMusicActionNameText_VA + 0x8u);
+	MEM16(Action_name_VA(queue_i_music_action_2) + 0xCu) = MEM16(QueueIMusicActionNameText_VA + 0xCu);
+	Action_target(queue_i_music_action) = 0u;
+	Action_second_target(queue_i_music_action) = 0u;
+	Action_done(queue_i_music_action) = 0u;
 	GameObjectEntry_timer(entry) = -1;
 	eax = 1u;
 	return eax;
@@ -1752,13 +1752,13 @@ void QueueIMusicAction_Register(uint32_t family)
    fields, sets +0x6C to 1, and sets the context's +0x18 to -1. */
 void SetKeyValAction_Init(uint32_t action, uint32_t entry)
 {
-	uint32_t ecx = 0;
+	uint32_t set_key_val_action = 0;
 
-	ecx = action;
-	MEM32(Action_name_VA(ecx)) = MEM32(SetKeyValActionNameText_VA);
-	MEM32(Action_name_VA(ecx) + 0x4u) = MEM32(SetKeyValActionNameText_VA + 0x4u);
-	MEM16(Action_name_VA(ecx) + 0x8u) = MEM16(SetKeyValActionNameText_VA + 0x8u);
-	MEM8(Action_name_VA(ecx) + 0xAu) = MEM8(SetKeyValActionNameText_VA + 0xAu);
+	set_key_val_action = action;
+	MEM32(Action_name_VA(set_key_val_action)) = MEM32(SetKeyValActionNameText_VA);
+	MEM32(Action_name_VA(set_key_val_action) + 0x4u) = MEM32(SetKeyValActionNameText_VA + 0x4u);
+	MEM16(Action_name_VA(set_key_val_action) + 0x8u) = MEM16(SetKeyValActionNameText_VA + 0x8u);
+	MEM8(Action_name_VA(set_key_val_action) + 0xAu) = MEM8(SetKeyValActionNameText_VA + 0xAu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -1779,7 +1779,7 @@ void SetKeyValAction_Init(uint32_t action, uint32_t entry)
    the done flag at +0x40. */
 void SetKeyValAction_Apply(uint32_t esi)
 {
-	uint32_t count = 0, eax = 0, edi = 0, edx = 0, handle = 0, ignored = 0, stat_index = 0, sum = 0;
+	uint32_t count = 0, counter = 0, eax = 0, edi = 0, edx = 0, ignored = 0, stat_entry = 0, stat_index = 0, sum = 0, value_float = 0, value_int = 0;
 	uint32_t stack = 0, stack_C = 0;
 	double f0 = 0;
 
@@ -1789,18 +1789,18 @@ void SetKeyValAction_Apply(uint32_t esi)
 		edi = SetKeyValAction_counter(esi);
 	else
 	{
-		handle = SetKeyValAction_counter(esi);
-		eax = StatsIndexFromHandle(handle);
+		counter = SetKeyValAction_counter(esi);
+		eax = StatsIndexFromHandle(counter);
 		edi = eax;
 	}
 	stat_index = edi;
-	eax = StatsGetSlot(stat_index);
+	stat_entry = StatsGetSlot(stat_index);
 	if (SetKeyValAction_set(esi) == 0u)
 	{
-		if (eax != 0u)
+		if (stat_entry != 0u)
 		{
-			f0 = x87_round((double)StatEntry_sum(eax) + (double)SetKeyValAction_add_float(esi));
-			stack_C = (uint32_t)StatEntry_count(eax) + SetKeyValAction_add_int(esi);
+			f0 = x87_round((double)StatEntry_sum(stat_entry) + (double)SetKeyValAction_add_float(esi));
+			stack_C = (uint32_t)StatEntry_count(stat_entry) + SetKeyValAction_add_int(esi);
 			sum = float_to_bits((float)f0);
 			stat_index = edi;
 			count = stack_C;
@@ -1811,10 +1811,10 @@ void SetKeyValAction_Apply(uint32_t esi)
 	}
 	if (SetKeyValAction_random(esi) == 0u)
 	{
-		count = SetKeyValAction_value_int(esi);
-		sum = SetKeyValAction_value_float_BITS(esi);
+		value_int = SetKeyValAction_value_int(esi);
+		value_float = SetKeyValAction_value_float_BITS(esi);
 		stat_index = edi;
-		StatsSetValue(stat_index, sum, count);
+		StatsSetValue(stat_index, value_float, value_int);
 		Action_done(esi) = 1u;
 		return;
 	}
@@ -1841,11 +1841,11 @@ void SetKeyValAction_Apply(uint32_t esi)
    0x1A5F14 with +0x50, the UserValText_VA or GlobalValText_VA base chosen by +0x6C, +0x54 and +0x5C. */
 void SetKeyValAction_FormatText(uint32_t action, uint32_t edx, uint32_t text)
 {
-	uint32_t arg2 = 0, arg3 = 0, arg4 = 0, arg5 = 0, arg6 = 0, buffer = 0, ecx = 0, edx_2 = 0, format = 0;
+	uint32_t add_int = 0, arg2 = 0, arg3 = 0, arg4 = 0, buffer = 0, counter = 0, edx_2 = 0, format = 0, value_int = 0;
 	uint32_t t1 = 0;
 
-	ecx = SetKeyValAction_counter(action);
-	if (ecx == 0xFFFFFFFFu)
+	counter = SetKeyValAction_counter(action);
+	if (counter == 0xFFFFFFFFu)
 	{
 		arg2 = action;
 		format = 0x1A5F48u;
@@ -1858,71 +1858,71 @@ void SetKeyValAction_FormatText(uint32_t action, uint32_t edx, uint32_t text)
 	edx_2 = UserValText_VA;
 	if (t1 == 0u)
 		edx_2 = GlobalValText_VA;
-	arg6 = SetKeyValAction_add_int(action);
-	arg5 = SetKeyValAction_value_int(action);
+	add_int = SetKeyValAction_add_int(action);
+	value_int = SetKeyValAction_value_int(action);
 	arg4 = edx_2;
-	arg3 = ecx;
+	arg3 = counter;
 	arg2 = action;
 	format = SetKeyValActionFormat_VA;
 	buffer = text;
 	g_edx = edx_2;
-	x86_call(crt_sprintf, 0x000DFC10u, 7, buffer, format, arg2, arg3, arg4, arg5, arg6);
+	x86_call(crt_sprintf, 0x000DFC10u, 7, buffer, format, arg2, arg3, arg4, value_int, add_int);
 }
 
 /* The SetKeyValAction type's state machine: how its objects answer each message in each state
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t SetKeyValAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action = 0, eax = 0, ecx = 0, edx = 0, esi = 0, text = 0;
+	uint32_t action = 0, eax = 0, esi = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, text = 0;
 
-	ecx = entry;
-	eax = message;
-	edx = GameObjectEntry_handle(ecx);
+	game_object_entry = entry;
+	game_object_message = message;
+	handle = GameObjectEntry_handle(game_object_entry);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFF9u)
+	if (id == 0xFFF9u)
 	{
 		action = object;
-		entry = ecx;
+		entry = game_object_entry;
 		SetKeyValAction_Init(action, entry);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFFEu)
+	if (id == 0xFFFEu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2328u)
+	if (id == 0x2328u)
 	{
 		esi = object;
 		SetKeyValAction_Apply(esi);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2329u)
+	if (id == 0x2329u)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x232Au)
+	if (id == 0x232Au)
 	{
 		text = data;
 		action = object;
-		SetKeyValAction_FormatText(action, edx, text);
+		SetKeyValAction_FormatText(action, handle, text);
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0xFFFAu)
+	if (id != 0xFFFAu)
 	{
 		eax = 0u;
 		return eax;
@@ -2014,13 +2014,13 @@ void SetKeyValAction_Register(uint32_t family)
    +0x40/+0x48/+0x4C/+0x50 fields, setting the context's +0x18 to -1. */
 void AITakeOffAction_Init(uint32_t action, uint32_t entry)
 {
-	uint32_t ecx = 0;
+	uint32_t ai_take_off_action = 0;
 
-	ecx = action;
-	MEM32(Action_name_VA(ecx)) = MEM32(AITakeOffActionNameText_VA);
-	MEM32(Action_name_VA(ecx) + 0x4u) = MEM32(AITakeOffActionNameText_VA + 0x4u);
-	MEM16(Action_name_VA(ecx) + 0x8u) = MEM16(AITakeOffActionNameText_VA + 0x8u);
-	MEM8(Action_name_VA(ecx) + 0xAu) = MEM8(AITakeOffActionNameText_VA + 0xAu);
+	ai_take_off_action = action;
+	MEM32(Action_name_VA(ai_take_off_action)) = MEM32(AITakeOffActionNameText_VA);
+	MEM32(Action_name_VA(ai_take_off_action) + 0x4u) = MEM32(AITakeOffActionNameText_VA + 0x4u);
+	MEM16(Action_name_VA(ai_take_off_action) + 0x8u) = MEM16(AITakeOffActionNameText_VA + 0x8u);
+	MEM8(Action_name_VA(ai_take_off_action) + 0xAu) = MEM8(AITakeOffActionNameText_VA + 0xAu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -2034,7 +2034,7 @@ void AITakeOffAction_Init(uint32_t action, uint32_t entry)
    marks the action's 0x40 done flag. */
 void AITakeOffAction_StartTakeOff(uint32_t action, uint32_t ebp)
 {
-	uint32_t eax = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node_handle = 0, object = 0, owner_entity = 0, point = 0;
+	uint32_t eax = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node_handle = 0, object = 0, owner_entity = 0, place = 0, point = 0;
 
 	if (Action_done(action) != 0u)
 		return;
@@ -2064,8 +2064,8 @@ void AITakeOffAction_StartTakeOff(uint32_t action, uint32_t ebp)
 		esi = eax;
 		if (esi != 0u)
 		{
-			node_handle = AITakeOffAction_place(action);
-			eax = NodeGetOwnPart(node_handle);
+			place = AITakeOffAction_place(action);
+			eax = NodeGetOwnPart(place);
 			point = eax;
 			owner_entity = edi;
 			object = esi;
@@ -2080,51 +2080,51 @@ void AITakeOffAction_StartTakeOff(uint32_t action, uint32_t ebp)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t AITakeOffAction_StateMachine(uint32_t ebp, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action = 0, action_2 = 0, action_handle = 0, eax = 0, ecx = 0, edx = 0, node = 0;
+	uint32_t action = 0, action_2 = 0, action_handle = 0, eax = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, node = 0;
 
-	edx = entry;
-	eax = message;
-	ecx = GameObjectEntry_handle(edx);
+	game_object_entry = entry;
+	game_object_message = message;
+	handle = GameObjectEntry_handle(game_object_entry);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFF9u)
+	if (id == 0xFFF9u)
 	{
 		action = object;
-		entry = edx;
+		entry = game_object_entry;
 		AITakeOffAction_Init(action, entry);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFFEu)
+	if (id == 0xFFFEu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xF009u)
+	if (id == 0xF009u)
 	{
 		node = data;
-		action_handle = ecx;
+		action_handle = handle;
 		ActionRetarget(action_handle, node);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2328u)
+	if (id == 0x2328u)
 	{
 		action_2 = object;
 		AITakeOffAction_StartTakeOff(action_2, ebp);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2329u || eax == 0xFFFAu)
+	if (id == 0x2329u || id == 0xFFFAu)
 	{
 		eax = 1u;
 		return eax;
@@ -2185,16 +2185,16 @@ void AITakeOffAction_Register(uint32_t family)
    0x1AC onward, then sets the action's 0x40 done flag. */
 void ResetSpawnAction_ResetEntity(uint32_t action)
 {
-	uint32_t eax = 0, ecx = 0, esi = 0, node_handle = 0;
+	uint32_t eax = 0, ecx = 0, esi = 0, node_handle = 0, target = 0;
 	uint32_t t1 = 0;
 
 	esi = 0u;
 	if (Action_done(action) == 0u)
 	{
-		eax = Action_target(action);
-		if (eax != esi && (eax & 0x3F800u) == 0x7800u)
+		target = Action_target(action);
+		if (target != esi && (target & 0x3F800u) == 0x7800u)
 		{
-			node_handle = eax;
+			node_handle = target;
 			eax = NodeGetOwnPart(node_handle);
 			if (eax != esi)
 			{
@@ -2221,36 +2221,36 @@ void ResetSpawnAction_ResetEntity(uint32_t action)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t ResetSpawnAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message)
 {
-	uint32_t action = 0, eax = 0, ecx = 0, edx = 0;
+	uint32_t action = 0, action_2 = 0, action_3 = 0, eax = 0, game_object_entry = 0, game_object_message = 0, id = 0;
 
-	ecx = entry;
-	eax = message;
+	game_object_entry = entry;
+	game_object_message = message;
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0xFFF9u)
+	if (id != 0xFFF9u)
 	{
-		if (eax == 0xFFFEu)
+		if (id == 0xFFFEu)
 		{
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0x2328u)
+		if (id == 0x2328u)
 		{
-			action = object;
-			ResetSpawnAction_ResetEntity(action);
+			action_3 = object;
+			ResetSpawnAction_ResetEntity(action_3);
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0x2329u || eax == 0xFFFAu)
+		if (id == 0x2329u || id == 0xFFFAu)
 		{
 			eax = 1u;
 			return eax;
@@ -2258,15 +2258,15 @@ uint32_t ResetSpawnAction_StateMachine(uint32_t entry, uint32_t object, uint32_t
 		eax = 0u;
 		return eax;
 	}
-	eax = object;
-	edx = eax;
-	MEM32(Action_name_VA(edx)) = MEM32(ResetSpawnActionNameText_VA);
-	MEM32(Action_name_VA(edx) + 0x4u) = MEM32(ResetSpawnActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(edx) + 0x8u) = MEM32(ResetSpawnActionNameText_VA + 0x8u);
-	Action_target(eax) = 0u;
-	Action_second_target(eax) = 0u;
-	Action_done(eax) = 0u;
-	GameObjectEntry_timer(ecx) = -1;
+	action = object;
+	action_2 = action;
+	MEM32(Action_name_VA(action_2)) = MEM32(ResetSpawnActionNameText_VA);
+	MEM32(Action_name_VA(action_2) + 0x4u) = MEM32(ResetSpawnActionNameText_VA + 0x4u);
+	MEM32(Action_name_VA(action_2) + 0x8u) = MEM32(ResetSpawnActionNameText_VA + 0x8u);
+	Action_target(action) = 0u;
+	Action_second_target(action) = 0u;
+	Action_done(action) = 0u;
+	GameObjectEntry_timer(game_object_entry) = -1;
 	eax = 1u;
 	return eax;
 }
@@ -2298,7 +2298,7 @@ void ResetSpawnAction_Register(uint32_t family)
    marks the action's 0x40 done flag. */
 void AILandAction_StartLand(uint32_t action, uint32_t ebp)
 {
-	uint32_t eax = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node_handle = 0, object = 0, owner_entity = 0, point = 0;
+	uint32_t eax = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node_handle = 0, object = 0, owner_entity = 0, place = 0, point = 0;
 
 	if (Action_done(action) != 0u)
 		return;
@@ -2328,8 +2328,8 @@ void AILandAction_StartLand(uint32_t action, uint32_t ebp)
 		esi = eax;
 		if (esi != 0u)
 		{
-			node_handle = AILandAction_place(action);
-			eax = NodeGetOwnPart(node_handle);
+			place = AILandAction_place(action);
+			eax = NodeGetOwnPart(place);
 			point = eax;
 			owner_entity = edi;
 			object = esi;
@@ -2344,45 +2344,45 @@ void AILandAction_StartLand(uint32_t action, uint32_t ebp)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t AILandAction_StateMachine(uint32_t ebp, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action = 0, action_handle = 0, eax = 0, ecx = 0, edx = 0, node = 0;
+	uint32_t action = 0, action_handle = 0, ai_land_action = 0, eax = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, node = 0;
 
-	ecx = entry;
-	eax = message;
-	edx = GameObjectEntry_handle(ecx);
+	game_object_entry = entry;
+	game_object_message = message;
+	handle = GameObjectEntry_handle(game_object_entry);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0xFFF9u)
+	if (id != 0xFFF9u)
 	{
-		if (eax == 0xFFFEu)
+		if (id == 0xFFFEu)
 		{
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0xF009u)
+		if (id == 0xF009u)
 		{
 			node = data;
-			action_handle = edx;
+			action_handle = handle;
 			ActionRetarget(action_handle, node);
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0x2328u)
+		if (id == 0x2328u)
 		{
 			action = object;
 			AILandAction_StartLand(action, ebp);
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0x2329u || eax == 0xFFFAu)
+		if (id == 0x2329u || id == 0xFFFAu)
 		{
 			eax = 1u;
 			return eax;
@@ -2390,14 +2390,14 @@ uint32_t AILandAction_StateMachine(uint32_t ebp, uint32_t entry, uint32_t object
 		eax = 0u;
 		return eax;
 	}
-	eax = object;
-	MEM32(Action_name_VA(eax)) = MEM32(AILandActionNameText_VA);
-	MEM32(Action_name_VA(eax) + 0x4u) = MEM32(AILandActionNameText_VA + 0x4u);
-	Action_target(eax) = 0u;
-	Action_second_target(eax) = 0u;
-	Action_done(eax) = 0u;
-	AILandAction_place(eax) = 0u;
-	GameObjectEntry_timer(ecx) = -1;
+	ai_land_action = object;
+	MEM32(Action_name_VA(ai_land_action)) = MEM32(AILandActionNameText_VA);
+	MEM32(Action_name_VA(ai_land_action) + 0x4u) = MEM32(AILandActionNameText_VA + 0x4u);
+	Action_target(ai_land_action) = 0u;
+	Action_second_target(ai_land_action) = 0u;
+	Action_done(ai_land_action) = 0u;
+	AILandAction_place(ai_land_action) = 0u;
+	GameObjectEntry_timer(game_object_entry) = -1;
 	eax = 1u;
 	return eax;
 }
@@ -2422,14 +2422,14 @@ void AILandAction_Register(uint32_t family)
    to -1. */
 void AISetTransformAction_Init(uint32_t action, uint32_t entry)
 {
-	uint32_t ecx = 0;
+	uint32_t ai_set_transform_action = 0;
 
-	ecx = action;
-	MEM32(Action_name_VA(ecx)) = MEM32(AISetTransformActionNameText_VA);
-	MEM32(Action_name_VA(ecx) + 0x4u) = MEM32(AISetTransformActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(ecx) + 0x8u) = MEM32(AISetTransformActionNameText_VA + 0x8u);
-	MEM32(Action_name_VA(ecx) + 0xCu) = MEM32(AISetTransformActionNameText_VA + 0xCu);
-	MEM8(Action_name_VA(ecx) + 0x10u) = MEM8(AISetTransformActionNameText_VA + 0x10u);
+	ai_set_transform_action = action;
+	MEM32(Action_name_VA(ai_set_transform_action)) = MEM32(AISetTransformActionNameText_VA);
+	MEM32(Action_name_VA(ai_set_transform_action) + 0x4u) = MEM32(AISetTransformActionNameText_VA + 0x4u);
+	MEM32(Action_name_VA(ai_set_transform_action) + 0x8u) = MEM32(AISetTransformActionNameText_VA + 0x8u);
+	MEM32(Action_name_VA(ai_set_transform_action) + 0xCu) = MEM32(AISetTransformActionNameText_VA + 0xCu);
+	MEM8(Action_name_VA(ai_set_transform_action) + 0x10u) = MEM8(AISetTransformActionNameText_VA + 0x10u);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -2442,7 +2442,7 @@ void AISetTransformAction_Init(uint32_t action, uint32_t entry)
    then sets the action's 0x40 done flag. */
 void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t esi, uint32_t action)
 {
-	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, node_handle = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, node_handle = 0, receiver = 0, sender = 0, target = 0;
 	uint32_t stack_C = 0, stack = 0, stack_14 = 0, stack_18 = 0;
 
 	g_esp = g_esp - 4u;
@@ -2452,15 +2452,15 @@ void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t esi, uint32_t act
 		g_esp = g_esp + 4u;
 		return;
 	}
-	eax = Action_target(action);
-	if ((eax & 0x7C0000u) != 0x2C0000u || (eax & 0x3F800u) != 0x7800u)
+	target = Action_target(action);
+	if ((target & 0x7C0000u) != 0x2C0000u || (target & 0x3F800u) != 0x7800u)
 	{
-		if ((eax & 0x3F800u) != 0x800u)
+		if ((target & 0x3F800u) != 0x800u)
 		{
 			g_esp = g_esp + 4u;
 			return;
 		}
-		node_handle = eax;
+		node_handle = target;
 		PlayerStandInEntityNodeGetObject(node_handle, &eax, &ignored_2);
 		esi_2 = eax;
 		eax = ((int32_t)eax >> 18) & 0x1Fu;
@@ -2560,8 +2560,8 @@ void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t esi, uint32_t act
 	}
 	data_size = 4u;
 	data = g_esp;
-	receiver = eax;
-	sender = eax;
+	receiver = target;
+	sender = target;
 	message_id = 0x3EDu;
 	MEM32(g_esp) = AISetTransformAction_mode(action);
 	arg5 = 0u;
@@ -2574,52 +2574,52 @@ void AISetTransformAction_SendTransform(uint32_t ecx, uint32_t esi, uint32_t act
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t AISetTransformAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action = 0, action_2 = 0, action_handle = 0, eax = 0, ecx = 0, edx = 0, esi = 0, node = 0;
+	uint32_t action = 0, action_2 = 0, action_handle = 0, eax = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, node = 0, sender = 0;
 
-	edx = entry;
-	eax = message;
-	ecx = GameObjectEntry_handle(edx);
-	esi = GameObjectMessage_sender(eax);
+	game_object_entry = entry;
+	game_object_message = message;
+	handle = GameObjectEntry_handle(game_object_entry);
+	sender = GameObjectMessage_sender(game_object_message);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFF9u)
+	if (id == 0xFFF9u)
 	{
 		action = object;
-		entry = edx;
+		entry = game_object_entry;
 		AISetTransformAction_Init(action, entry);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFFEu)
+	if (id == 0xFFFEu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xF009u)
+	if (id == 0xF009u)
 	{
 		node = data;
-		action_handle = ecx;
+		action_handle = handle;
 		ActionRetarget(action_handle, node);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2328u)
+	if (id == 0x2328u)
 	{
 		action_2 = object;
-		AISetTransformAction_SendTransform(ecx, esi, action_2);
+		AISetTransformAction_SendTransform(handle, sender, action_2);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2329u || eax == 0xFFFAu)
+	if (id == 0x2329u || id == 0xFFFAu)
 	{
 		eax = 1u;
 		return eax;
@@ -2648,13 +2648,13 @@ void AISetTransformAction_Register(uint32_t family)
    to -1. */
 void SetCollisionAction_Init(uint32_t action, uint32_t entry)
 {
-	uint32_t ecx = 0;
+	uint32_t set_collision_action = 0;
 
-	ecx = action;
-	MEM32(Action_name_VA(ecx)) = MEM32(SetCollisionActionNameText_VA);
-	MEM32(Action_name_VA(ecx) + 0x4u) = MEM32(SetCollisionActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(ecx) + 0x8u) = MEM32(SetCollisionActionNameText_VA + 0x8u);
-	MEM16(Action_name_VA(ecx) + 0xCu) = MEM16(SetCollisionActionNameText_VA + 0xCu);
+	set_collision_action = action;
+	MEM32(Action_name_VA(set_collision_action)) = MEM32(SetCollisionActionNameText_VA);
+	MEM32(Action_name_VA(set_collision_action) + 0x4u) = MEM32(SetCollisionActionNameText_VA + 0x4u);
+	MEM32(Action_name_VA(set_collision_action) + 0x8u) = MEM32(SetCollisionActionNameText_VA + 0x8u);
+	MEM16(Action_name_VA(set_collision_action) + 0xCu) = MEM16(SetCollisionActionNameText_VA + 0xCu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -2667,66 +2667,66 @@ void SetCollisionAction_Init(uint32_t action, uint32_t entry)
 uint32_t SetCollisionAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
 	uint32_t zero = 0;
-	uint32_t action = 0, action_handle = 0, collidable = 0, eax = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, node = 0, root_handle = 0;
+	uint32_t action = 0, action_handle = 0, collidable = 0, collides = 0, eax = 0, game_object_entry = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, node = 0, root_handle = 0, set_collision_action = 0, target = 0;
 
-	edx = entry;
-	esi = GameObjectEntry_handle(edx);
+	game_object_entry = entry;
+	handle = GameObjectEntry_handle(game_object_entry);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(message);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFF9u)
+	if (id == 0xFFF9u)
 	{
 		action = object;
-		entry = edx;
+		entry = game_object_entry;
 		SetCollisionAction_Init(action, entry);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFFEu)
+	if (id == 0xFFFEu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xF009u)
+	if (id == 0xF009u)
 	{
 		node = data;
-		action_handle = esi;
+		action_handle = handle;
 		ActionRetarget(action_handle, node);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2328u)
+	if (id == 0x2328u)
 	{
-		esi = object;
-		if (Action_done(esi) == 0u)
+		set_collision_action = object;
+		if (Action_done(set_collision_action) == 0u)
 		{
-			eax = Action_target(esi);
-			if (eax == 0u)
+			target = Action_target(set_collision_action);
+			if (target == 0u)
 			{
 				eax = 1u;
 				return eax;
 			}
-			collidable = SetCollisionAction_collides(esi);
-			root_handle = eax;
-			NodeSetCollidable(root_handle, collidable, &ignored, &ignored_2);
-			Action_done(esi) = 1u;
+			collides = SetCollisionAction_collides(set_collision_action);
+			root_handle = target;
+			NodeSetCollidable(root_handle, collides, &ignored, &ignored_2);
+			Action_done(set_collision_action) = 1u;
 			eax = 1u;
 			return eax;
 		}
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0x2329u)
+	if (id != 0x2329u)
 	{
-		if (eax != 0xFFFAu)
+		if (id != 0xFFFAu)
 		{
 			eax = 0u;
 			return eax;
@@ -2734,23 +2734,23 @@ uint32_t SetCollisionAction_StateMachine(uint32_t entry, uint32_t object, uint32
 		eax = 1u;
 		return eax;
 	}
-	esi = object;
-	if (Action_done(esi) == 0u)
+	set_collision_action = object;
+	if (Action_done(set_collision_action) == 0u)
 	{
 		eax = 1u;
 		return eax;
 	}
-	eax = Action_target(esi);
-	if (eax == 0u)
+	target = Action_target(set_collision_action);
+	if (target == 0u)
 	{
 		eax = 1u;
 		return eax;
 	}
-	zero = SetCollisionAction_collides(esi) == 0u;
+	zero = SetCollisionAction_collides(set_collision_action) == 0u;
 	collidable = zero;
-	root_handle = eax;
+	root_handle = target;
 	NodeSetCollidable(root_handle, collidable, &ignored, &ignored_2);
-	Action_done(esi) = 0u;
+	Action_done(set_collision_action) = 0u;
 	eax = 1u;
 	return eax;
 }
@@ -2775,14 +2775,14 @@ void SetCollisionAction_Register(uint32_t family)
    to -1. */
 void SetVisibilityAction_Init(uint32_t action, uint32_t entry)
 {
-	uint32_t ecx = 0;
+	uint32_t set_visibility_action = 0;
 
-	ecx = action;
-	MEM32(Action_name_VA(ecx)) = MEM32(SetVisibilityActionNameText_VA);
-	MEM32(Action_name_VA(ecx) + 0x4u) = MEM32(SetVisibilityActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(ecx) + 0x8u) = MEM32(SetVisibilityActionNameText_VA + 0x8u);
-	MEM16(Action_name_VA(ecx) + 0xCu) = MEM16(SetVisibilityActionNameText_VA + 0xCu);
-	MEM8(Action_name_VA(ecx) + 0xEu) = MEM8(SetVisibilityActionNameText_VA + 0xEu);
+	set_visibility_action = action;
+	MEM32(Action_name_VA(set_visibility_action)) = MEM32(SetVisibilityActionNameText_VA);
+	MEM32(Action_name_VA(set_visibility_action) + 0x4u) = MEM32(SetVisibilityActionNameText_VA + 0x4u);
+	MEM32(Action_name_VA(set_visibility_action) + 0x8u) = MEM32(SetVisibilityActionNameText_VA + 0x8u);
+	MEM16(Action_name_VA(set_visibility_action) + 0xCu) = MEM16(SetVisibilityActionNameText_VA + 0xCu);
+	MEM8(Action_name_VA(set_visibility_action) + 0xEu) = MEM8(SetVisibilityActionNameText_VA + 0xEu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -2795,66 +2795,66 @@ void SetVisibilityAction_Init(uint32_t action, uint32_t entry)
 uint32_t SetVisibilityAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
 	uint32_t zero = 0;
-	uint32_t action = 0, action_handle = 0, eax = 0, edx = 0, esi = 0, node = 0, root_handle = 0, visible = 0;
+	uint32_t action = 0, action_handle = 0, eax = 0, game_object_entry = 0, handle = 0, id = 0, node = 0, root_handle = 0, set_visibility_action = 0, target = 0, visible = 0;
 
-	edx = entry;
-	esi = GameObjectEntry_handle(edx);
+	game_object_entry = entry;
+	handle = GameObjectEntry_handle(game_object_entry);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(message);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFF9u)
+	if (id == 0xFFF9u)
 	{
 		action = object;
-		entry = edx;
+		entry = game_object_entry;
 		SetVisibilityAction_Init(action, entry);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFFEu)
+	if (id == 0xFFFEu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xF009u)
+	if (id == 0xF009u)
 	{
 		node = data;
-		action_handle = esi;
+		action_handle = handle;
 		ActionRetarget(action_handle, node);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2328u)
+	if (id == 0x2328u)
 	{
-		esi = object;
-		if (Action_done(esi) == 0u)
+		set_visibility_action = object;
+		if (Action_done(set_visibility_action) == 0u)
 		{
-			eax = Action_target(esi);
-			if (eax == 0u)
+			target = Action_target(set_visibility_action);
+			if (target == 0u)
 			{
 				eax = 1u;
 				return eax;
 			}
-			visible = SetVisibilityAction_visible(esi);
-			root_handle = eax;
+			visible = SetVisibilityAction_visible(set_visibility_action);
+			root_handle = target;
 			NodeSetVisible(0u, root_handle, visible);
-			Action_done(esi) = 1u;
+			Action_done(set_visibility_action) = 1u;
 			eax = 1u;
 			return eax;
 		}
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0x2329u)
+	if (id != 0x2329u)
 	{
-		if (eax != 0xFFFAu)
+		if (id != 0xFFFAu)
 		{
 			eax = 0u;
 			return eax;
@@ -2862,23 +2862,23 @@ uint32_t SetVisibilityAction_StateMachine(uint32_t entry, uint32_t object, uint3
 		eax = 1u;
 		return eax;
 	}
-	esi = object;
-	if (Action_done(esi) == 0u)
+	set_visibility_action = object;
+	if (Action_done(set_visibility_action) == 0u)
 	{
 		eax = 1u;
 		return eax;
 	}
-	eax = Action_target(esi);
-	if (eax == 0u)
+	target = Action_target(set_visibility_action);
+	if (target == 0u)
 	{
 		eax = 1u;
 		return eax;
 	}
-	zero = SetVisibilityAction_visible(esi) == 0u;
+	zero = SetVisibilityAction_visible(set_visibility_action) == 0u;
 	visible = zero;
-	root_handle = eax;
+	root_handle = target;
 	NodeSetVisible(0u, root_handle, visible);
-	Action_done(esi) = 0u;
+	Action_done(set_visibility_action) = 0u;
 	eax = 1u;
 	return eax;
 }
@@ -2903,7 +2903,7 @@ void SetVisibilityAction_Register(uint32_t family)
    handle points to a group, then TargetListRequestRebuild), and marks ebx+0x40 done. */
 void AISetThemeActionApply(uint32_t ebx)
 {
-	uint32_t ai = 0, eax = 0, ecx = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node_handle = 0, theme_number = 0;
+	uint32_t ai = 0, eax = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node_handle = 0, target = 0, theme = 0, theme_number = 0;
 
 	if (Action_done(ebx) != 0u)
 		return;
@@ -2916,10 +2916,10 @@ void AISetThemeActionApply(uint32_t ebx)
 	}
 	if ((esi & 0x7C0000u) != 0x80000u)
 	{
-		eax = Action_target(ebx);
-		if ((eax & 0x7C0000u) != 0x2C0000u || (eax & 0x3F800u) != 0x7800u)
+		target = Action_target(ebx);
+		if ((target & 0x7C0000u) != 0x2C0000u || (target & 0x3F800u) != 0x7800u)
 			return;
-		node_handle = eax;
+		node_handle = target;
 		eax = NodeGetOwnPart(node_handle);
 		if (eax == 0u)
 		{
@@ -2946,10 +2946,10 @@ void AISetThemeActionApply(uint32_t ebx)
 					eax = EntityGetAI(entity);
 					if (eax == 0u)
 						return;
-					ecx = AISetThemeAction_theme(ebx);
-					if ((int32_t)ecx >= 0)
+					theme = AISetThemeAction_theme(ebx);
+					if ((int32_t)theme >= 0)
 					{
-						theme_number = ecx;
+						theme_number = theme;
 						ai = eax;
 						AISetTheme(ai, theme_number);
 					}
@@ -2978,13 +2978,13 @@ void AISetThemeActionApply(uint32_t ebx)
 	eax = EntityGetAI(entity);
 	if (eax == 0u)
 		return;
-	ecx = AISetThemeAction_theme(ebx);
-	if ((int32_t)ecx < 0)
+	theme = AISetThemeAction_theme(ebx);
+	if ((int32_t)theme < 0)
 	{
 		Action_done(ebx) = 1u;
 		return;
 	}
-	theme_number = ecx;
+	theme_number = theme;
 	ai = eax;
 	AISetTheme(ai, theme_number);
 	TargetListRequestRebuild();
@@ -2996,7 +2996,7 @@ void AISetThemeActionApply(uint32_t ebx)
    group) but returns the last call's result. */
 uint32_t AISetThemeActionApplyReturn(uint32_t eax, uint32_t action)
 {
-	uint32_t ai = 0, eax_2 = 0, ecx = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node_handle = 0, theme_number = 0;
+	uint32_t ai = 0, eax_2 = 0, edi = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node_handle = 0, theme = 0, theme_number = 0;
 
 	if (eax != 0u)
 		return eax;
@@ -3040,10 +3040,10 @@ uint32_t AISetThemeActionApplyReturn(uint32_t eax, uint32_t action)
 					eax = EntityGetAI(entity);
 					if (eax == 0u)
 						return eax;
-					ecx = AISetThemeAction_theme(action);
-					if ((int32_t)ecx >= 0)
+					theme = AISetThemeAction_theme(action);
+					if ((int32_t)theme >= 0)
 					{
-						theme_number = ecx;
+						theme_number = theme;
 						ai = eax;
 						eax = AISetTheme(ai, theme_number);
 					}
@@ -3072,13 +3072,13 @@ uint32_t AISetThemeActionApplyReturn(uint32_t eax, uint32_t action)
 	eax = EntityGetAI(entity);
 	if (eax == 0u)
 		return eax;
-	ecx = AISetThemeAction_theme(action);
-	if ((int32_t)ecx < 0)
+	theme = AISetThemeAction_theme(action);
+	if ((int32_t)theme < 0)
 	{
 		Action_done(action) = 1u;
 		return eax;
 	}
-	theme_number = ecx;
+	theme_number = theme;
 	ai = eax;
 	eax_2 = AISetTheme(ai, theme_number);
 	TargetListRequestRebuild();
@@ -3090,45 +3090,45 @@ uint32_t AISetThemeActionApplyReturn(uint32_t eax, uint32_t action)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t AISetThemeAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action_handle = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, node = 0;
+	uint32_t action_handle = 0, ai_set_theme_action = 0, ai_set_theme_action_2 = 0, eax = 0, ebx = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, node = 0;
 
-	ecx = entry;
-	eax = message;
-	edx = GameObjectEntry_handle(ecx);
+	game_object_entry = entry;
+	game_object_message = message;
+	handle = GameObjectEntry_handle(game_object_entry);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0xFFF9u)
+	if (id != 0xFFF9u)
 	{
-		if (eax == 0xFFFEu)
+		if (id == 0xFFFEu)
 		{
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0xF009u)
+		if (id == 0xF009u)
 		{
 			node = data;
-			action_handle = edx;
+			action_handle = handle;
 			ActionRetarget(action_handle, node);
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0x2328u)
+		if (id == 0x2328u)
 		{
 			ebx = object;
 			AISetThemeActionApply(ebx);
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0x2329u || eax == 0xFFFAu)
+		if (id == 0x2329u || id == 0xFFFAu)
 		{
 			eax = 1u;
 			return eax;
@@ -3136,17 +3136,17 @@ uint32_t AISetThemeAction_StateMachine(uint32_t entry, uint32_t object, uint32_t
 		eax = 0u;
 		return eax;
 	}
-	eax = object;
-	edx = eax;
-	MEM32(Action_name_VA(edx)) = MEM32(AISetThemeActionNameText_VA);
-	MEM32(Action_name_VA(edx) + 0x4u) = MEM32(AISetThemeActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(edx) + 0x8u) = MEM32(AISetThemeActionNameText_VA + 0x8u);
-	MEM8(Action_name_VA(edx) + 0xCu) = MEM8(AISetThemeActionNameText_VA + 0xCu);
-	Action_target(eax) = 0u;
-	Action_second_target(eax) = 0u;
-	Action_done(eax) = 0u;
-	AISetThemeAction_theme(eax) = -1;
-	GameObjectEntry_timer(ecx) = -1;
+	ai_set_theme_action = object;
+	ai_set_theme_action_2 = ai_set_theme_action;
+	MEM32(Action_name_VA(ai_set_theme_action_2)) = MEM32(AISetThemeActionNameText_VA);
+	MEM32(Action_name_VA(ai_set_theme_action_2) + 0x4u) = MEM32(AISetThemeActionNameText_VA + 0x4u);
+	MEM32(Action_name_VA(ai_set_theme_action_2) + 0x8u) = MEM32(AISetThemeActionNameText_VA + 0x8u);
+	MEM8(Action_name_VA(ai_set_theme_action_2) + 0xCu) = MEM8(AISetThemeActionNameText_VA + 0xCu);
+	Action_target(ai_set_theme_action) = 0u;
+	Action_second_target(ai_set_theme_action) = 0u;
+	Action_done(ai_set_theme_action) = 0u;
+	AISetThemeAction_theme(ai_set_theme_action) = -1;
+	GameObjectEntry_timer(game_object_entry) = -1;
 	eax = 1u;
 	return eax;
 }
@@ -3171,7 +3171,7 @@ void AISetThemeAction_Register(uint32_t family)
    100 slots when the handle points to a group), then marks ebx+0x40 done. */
 void AISetImmobileActionApply(uint32_t ebx)
 {
-	uint32_t eax = 0, edi = 0, entity = 0, esi = 0, flags = 0, handle = 0, ignored = 0, ignored_2 = 0, mask = 0, node_handle = 0, set = 0;
+	uint32_t eax = 0, edi = 0, entity = 0, esi = 0, flags = 0, handle = 0, ignored = 0, ignored_2 = 0, immobile = 0, mask = 0, node_handle = 0, target = 0;
 
 	if (Action_done(ebx) != 0u)
 		return;
@@ -3184,10 +3184,10 @@ void AISetImmobileActionApply(uint32_t ebx)
 	}
 	if ((esi & 0x7C0000u) != 0x80000u)
 	{
-		eax = Action_target(ebx);
-		if ((eax & 0x7C0000u) != 0x2C0000u || (eax & 0x3F800u) != 0x7800u)
+		target = Action_target(ebx);
+		if ((target & 0x7C0000u) != 0x2C0000u || (target & 0x3F800u) != 0x7800u)
 			return;
-		node_handle = eax;
+		node_handle = target;
 		eax = NodeGetOwnPart(node_handle);
 		if (eax == 0u)
 		{
@@ -3214,10 +3214,10 @@ void AISetImmobileActionApply(uint32_t ebx)
 					eax = EntityGetAI(entity);
 					if (eax == 0u)
 						return;
-					set = AISetImmobileAction_immobile(ebx);
+					immobile = AISetImmobileAction_immobile(ebx);
 					mask = 0x40u;
 					flags = eax;
-					FlagsSetMask(flags, mask, set);
+					FlagsSetMask(flags, mask, immobile);
 				}
 			}
 			edi++;
@@ -3242,10 +3242,10 @@ void AISetImmobileActionApply(uint32_t ebx)
 	eax = EntityGetAI(entity);
 	if (eax == 0u)
 		return;
-	set = AISetImmobileAction_immobile(ebx);
+	immobile = AISetImmobileAction_immobile(ebx);
 	mask = 0x40u;
 	flags = eax;
-	FlagsSetMask(flags, mask, set);
+	FlagsSetMask(flags, mask, immobile);
 	Action_done(ebx) = 1u;
 }
 
@@ -3253,45 +3253,45 @@ void AISetImmobileActionApply(uint32_t ebx)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t AISetImmobileAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action_handle = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, node = 0;
+	uint32_t action_handle = 0, ai_set_immobile_action = 0, ai_set_immobile_action_2 = 0, eax = 0, ebx = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, node = 0;
 
-	ecx = entry;
-	eax = message;
-	edx = GameObjectEntry_handle(ecx);
+	game_object_entry = entry;
+	game_object_message = message;
+	handle = GameObjectEntry_handle(game_object_entry);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0xFFF9u)
+	if (id != 0xFFF9u)
 	{
-		if (eax == 0xFFFEu)
+		if (id == 0xFFFEu)
 		{
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0xF009u)
+		if (id == 0xF009u)
 		{
 			node = data;
-			action_handle = edx;
+			action_handle = handle;
 			ActionRetarget(action_handle, node);
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0x2328u)
+		if (id == 0x2328u)
 		{
 			ebx = object;
 			AISetImmobileActionApply(ebx);
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0x2329u || eax == 0xFFFAu)
+		if (id == 0x2329u || id == 0xFFFAu)
 		{
 			eax = 1u;
 			return eax;
@@ -3299,17 +3299,17 @@ uint32_t AISetImmobileAction_StateMachine(uint32_t entry, uint32_t object, uint3
 		eax = 0u;
 		return eax;
 	}
-	eax = object;
-	edx = eax;
-	MEM32(Action_name_VA(edx)) = MEM32(AISetImmobileActionNameText_VA);
-	MEM32(Action_name_VA(edx) + 0x4u) = MEM32(AISetImmobileActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(edx) + 0x8u) = MEM32(AISetImmobileActionNameText_VA + 0x8u);
-	MEM32(Action_name_VA(edx) + 0xCu) = MEM32(AISetImmobileActionNameText_VA + 0xCu);
-	Action_target(eax) = 0u;
-	Action_second_target(eax) = 0u;
-	Action_done(eax) = 0u;
-	AISetImmobileAction_immobile(eax) = 0u;
-	GameObjectEntry_timer(ecx) = -1;
+	ai_set_immobile_action = object;
+	ai_set_immobile_action_2 = ai_set_immobile_action;
+	MEM32(Action_name_VA(ai_set_immobile_action_2)) = MEM32(AISetImmobileActionNameText_VA);
+	MEM32(Action_name_VA(ai_set_immobile_action_2) + 0x4u) = MEM32(AISetImmobileActionNameText_VA + 0x4u);
+	MEM32(Action_name_VA(ai_set_immobile_action_2) + 0x8u) = MEM32(AISetImmobileActionNameText_VA + 0x8u);
+	MEM32(Action_name_VA(ai_set_immobile_action_2) + 0xCu) = MEM32(AISetImmobileActionNameText_VA + 0xCu);
+	Action_target(ai_set_immobile_action) = 0u;
+	Action_second_target(ai_set_immobile_action) = 0u;
+	Action_done(ai_set_immobile_action) = 0u;
+	AISetImmobileAction_immobile(ai_set_immobile_action) = 0u;
+	GameObjectEntry_timer(game_object_entry) = -1;
 	eax = 1u;
 	return eax;
 }
@@ -3369,22 +3369,22 @@ void AISetImmobileAction_Register(uint32_t family)
    then clears the mark and sets the done flag. */
 void SpawnActionApply(uint32_t action)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, group_handle = 0, ignored = 0, node_handle = 0, object_handle = 0, state = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, group_handle = 0, ignored = 0, object_handle = 0, state = 0, target = 0;
 
 	if (Action_done(action) != 0u)
 		return;
-	node_handle = Action_target(action);
-	eax = NodeGetOwnPart(node_handle);
+	target = Action_target(action);
+	eax = NodeGetOwnPart(target);
 	ebx = eax;
 	MEM32(ebx + 0x3CCu) = 1u;
-	node_handle = Action_target(action);
-	eax = NodeGetState(node_handle);
+	target = Action_target(action);
+	eax = NodeGetState(target);
 	edi = eax;
 	if (edi != 0u)
 	{
 		state = 1u;
-		object_handle = Action_target(action);
-		GameObjectSendSetOrToggleState(object_handle, state, &ignored, &action);
+		target = Action_target(action);
+		GameObjectSendSetOrToggleState(target, state, &ignored, &action);
 	}
 	group_handle = MEM32(action + 0x48u);
 	SpawnGroupNodeUpdate(group_handle);
@@ -3402,36 +3402,36 @@ void SpawnActionApply(uint32_t action)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t SpawnAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message)
 {
-	uint32_t action = 0, eax = 0, ecx = 0, edx = 0;
+	uint32_t action = 0, action_2 = 0, action_3 = 0, eax = 0, game_object_entry = 0, game_object_message = 0, id = 0;
 
-	ecx = entry;
-	eax = message;
+	game_object_entry = entry;
+	game_object_message = message;
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0xFFF9u)
+	if (id != 0xFFF9u)
 	{
-		if (eax == 0xFFFEu)
+		if (id == 0xFFFEu)
 		{
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0x2328u)
+		if (id == 0x2328u)
 		{
-			action = object;
-			SpawnActionApply(action);
+			action_3 = object;
+			SpawnActionApply(action_3);
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0x2329u || eax == 0xFFFAu)
+		if (id == 0x2329u || id == 0xFFFAu)
 		{
 			eax = 1u;
 			return eax;
@@ -3439,14 +3439,14 @@ uint32_t SpawnAction_StateMachine(uint32_t entry, uint32_t object, uint32_t stat
 		eax = 0u;
 		return eax;
 	}
-	eax = object;
-	edx = eax;
-	MEM32(Action_name_VA(edx)) = MEM32(SpawnActionNameText_VA);
-	MEM16(Action_name_VA(edx) + 0x4u) = MEM16(SpawnActionNameText_VA + 0x4u);
-	Action_target(eax) = 0u;
-	Action_second_target(eax) = 0u;
-	Action_done(eax) = 0u;
-	GameObjectEntry_timer(ecx) = -1;
+	action = object;
+	action_2 = action;
+	MEM32(Action_name_VA(action_2)) = MEM32(SpawnActionNameText_VA);
+	MEM16(Action_name_VA(action_2) + 0x4u) = MEM16(SpawnActionNameText_VA + 0x4u);
+	Action_target(action) = 0u;
+	Action_second_target(action) = 0u;
+	Action_done(action) = 0u;
+	GameObjectEntry_timer(game_object_entry) = -1;
 	eax = 1u;
 	return eax;
 }
@@ -3490,14 +3490,14 @@ void SpawnAction_Register(uint32_t family)
    at eax, clears the state fields at +0x40..+0x50, and sets entry+0x18 to -1. */
 void AISetGridNavActionReset(uint32_t action, uint32_t entry)
 {
-	uint32_t ecx = 0;
+	uint32_t ai_set_grid_nav_action = 0;
 
-	ecx = action;
-	MEM32(Action_name_VA(ecx)) = MEM32(AISetGridNavActionNameText_VA);
-	MEM32(Action_name_VA(ecx) + 0x4u) = MEM32(AISetGridNavActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(ecx) + 0x8u) = MEM32(AISetGridNavActionNameText_VA + 0x8u);
-	MEM16(Action_name_VA(ecx) + 0xCu) = MEM16(AISetGridNavActionNameText_VA + 0xCu);
-	MEM8(Action_name_VA(ecx) + 0xEu) = MEM8(AISetGridNavActionNameText_VA + 0xEu);
+	ai_set_grid_nav_action = action;
+	MEM32(Action_name_VA(ai_set_grid_nav_action)) = MEM32(AISetGridNavActionNameText_VA);
+	MEM32(Action_name_VA(ai_set_grid_nav_action) + 0x4u) = MEM32(AISetGridNavActionNameText_VA + 0x4u);
+	MEM32(Action_name_VA(ai_set_grid_nav_action) + 0x8u) = MEM32(AISetGridNavActionNameText_VA + 0x8u);
+	MEM16(Action_name_VA(ai_set_grid_nav_action) + 0xCu) = MEM16(AISetGridNavActionNameText_VA + 0xCu);
+	MEM8(Action_name_VA(ai_set_grid_nav_action) + 0xEu) = MEM8(AISetGridNavActionNameText_VA + 0xEu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -3511,7 +3511,7 @@ void AISetGridNavActionReset(uint32_t action, uint32_t entry)
    +0x40 done. */
 void AISetGridNavActionApply(uint32_t ebx)
 {
-	uint32_t eax = 0, edi = 0, entity = 0, esi = 0, flags = 0, handle = 0, ignored = 0, ignored_2 = 0, mask = 0, node_handle = 0, set = 0;
+	uint32_t eax = 0, edi = 0, enable = 0, entity = 0, esi = 0, flags = 0, handle = 0, ignored = 0, ignored_2 = 0, mask = 0, node_handle = 0, target = 0;
 
 	if (Action_done(ebx) != 0u)
 		return;
@@ -3524,10 +3524,10 @@ void AISetGridNavActionApply(uint32_t ebx)
 	}
 	if ((esi & 0x7C0000u) != 0x80000u)
 	{
-		eax = Action_target(ebx);
-		if ((eax & 0x7C0000u) != 0x2C0000u || (eax & 0x3F800u) != 0x7800u)
+		target = Action_target(ebx);
+		if ((target & 0x7C0000u) != 0x2C0000u || (target & 0x3F800u) != 0x7800u)
 			return;
-		node_handle = eax;
+		node_handle = target;
 		eax = NodeGetOwnPart(node_handle);
 		if (eax == 0u)
 		{
@@ -3554,10 +3554,10 @@ void AISetGridNavActionApply(uint32_t ebx)
 					eax = EntityGetAI(entity);
 					if (eax == 0u)
 						return;
-					set = AISetGridNavAction_enable(ebx);
+					enable = AISetGridNavAction_enable(ebx);
 					mask = 8u;
 					flags = eax;
-					FlagsSetMask(flags, mask, set);
+					FlagsSetMask(flags, mask, enable);
 				}
 			}
 			edi++;
@@ -3582,10 +3582,10 @@ void AISetGridNavActionApply(uint32_t ebx)
 	eax = EntityGetAI(entity);
 	if (eax == 0u)
 		return;
-	set = AISetGridNavAction_enable(ebx);
+	enable = AISetGridNavAction_enable(ebx);
 	mask = 8u;
 	flags = eax;
-	FlagsSetMask(flags, mask, set);
+	FlagsSetMask(flags, mask, enable);
 	Action_done(ebx) = 1u;
 }
 
@@ -3593,51 +3593,51 @@ void AISetGridNavActionApply(uint32_t ebx)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t AISetGridNavAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action = 0, action_handle = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, node = 0;
+	uint32_t action = 0, action_handle = 0, eax = 0, ebx = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, node = 0;
 
-	edx = entry;
-	eax = message;
-	ecx = GameObjectEntry_handle(edx);
+	game_object_entry = entry;
+	game_object_message = message;
+	handle = GameObjectEntry_handle(game_object_entry);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFF9u)
+	if (id == 0xFFF9u)
 	{
 		action = object;
-		entry = edx;
+		entry = game_object_entry;
 		AISetGridNavActionReset(action, entry);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFFEu)
+	if (id == 0xFFFEu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2328u)
+	if (id == 0x2328u)
 	{
 		ebx = object;
 		AISetGridNavActionApply(ebx);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xF009u)
+	if (id == 0xF009u)
 	{
 		node = data;
-		action_handle = ecx;
+		action_handle = handle;
 		ActionRetarget(action_handle, node);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2329u || eax == 0xFFFAu)
+	if (id == 0x2329u || id == 0xFFFAu)
 	{
 		eax = 1u;
 		return eax;
@@ -3665,13 +3665,13 @@ void AISetGridNavAction_Register(uint32_t family)
    +0x4C, +0x50 and +0x54, and sets the BFO index at +0x58 and the state machine's +0x18 to -1. */
 void AIAssignBFOActionInit(uint32_t action, uint32_t entry)
 {
-	uint32_t ecx = 0;
+	uint32_t ai_assign_bfo_action = 0;
 
-	ecx = action;
-	MEM32(Action_name_VA(ecx)) = MEM32(AIAssignBFOActionNameText_VA);
-	MEM32(Action_name_VA(ecx) + 0x4u) = MEM32(AIAssignBFOActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(ecx) + 0x8u) = MEM32(AIAssignBFOActionNameText_VA + 0x8u);
-	MEM16(Action_name_VA(ecx) + 0xCu) = MEM16(AIAssignBFOActionNameText_VA + 0xCu);
+	ai_assign_bfo_action = action;
+	MEM32(Action_name_VA(ai_assign_bfo_action)) = MEM32(AIAssignBFOActionNameText_VA);
+	MEM32(Action_name_VA(ai_assign_bfo_action) + 0x4u) = MEM32(AIAssignBFOActionNameText_VA + 0x4u);
+	MEM32(Action_name_VA(ai_assign_bfo_action) + 0x8u) = MEM32(AIAssignBFOActionNameText_VA + 0x8u);
+	MEM16(Action_name_VA(ai_assign_bfo_action) + 0xCu) = MEM16(AIAssignBFOActionNameText_VA + 0xCu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -3687,29 +3687,29 @@ void AIAssignBFOActionInit(uint32_t action, uint32_t entry)
    GameObjectFromHandle. */
 void AIAssignBFOActionApply(uint32_t edi)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node_handle = 0;
-	uint32_t stack = 0, saved_eax = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, entity = 0, entity_ai = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node_handle = 0, object = 0, object_2 = 0, target = 0;
+	uint32_t stack = 0, stack_8 = 0;
 
 	ebp = 0u;
 	if (Action_done(edi) != 0u)
 		return;
-	eax = Action_target(edi);
-	if (eax == ebp)
+	target = Action_target(edi);
+	if (target == ebp)
 		return;
-	saved_eax = eax;
-	if ((eax & 0x3F800u) == 0x800u)
+	stack_8 = target;
+	if ((target & 0x3F800u) == 0x800u)
 	{
-		node_handle = eax;
+		node_handle = target;
 		PlayerStandInEntityNodeGetObject(node_handle, &eax, &ignored);
-		saved_eax = eax;
+		stack_8 = eax;
 	}
-	esi = saved_eax;
+	esi = stack_8;
 	if ((esi & 0x7C0000u) != 0x80000u)
 	{
-		eax = Action_target(edi);
-		if ((eax & 0x7C0000u) != 0x2C0000u || (eax & 0x3F800u) != 0x7800u)
+		target = Action_target(edi);
+		if ((target & 0x7C0000u) != 0x2C0000u || (target & 0x3F800u) != 0x7800u)
 			return;
-		node_handle = eax;
+		node_handle = target;
 		eax = NodeGetOwnPart(node_handle);
 		if (eax == ebp)
 		{
@@ -3734,55 +3734,55 @@ void AIAssignBFOActionApply(uint32_t edi)
 				{
 					entity = eax;
 					eax = EntityGetAI(entity);
-					esi = eax;
-					if (esi == ebp)
+					entity_ai = eax;
+					if (entity_ai == ebp)
 						return;
-					handle = AIAssignBFOAction_object(edi);
-					ObjectHandleIsAlive(handle, &eax, &ignored, &ignored_2);
+					object = AIAssignBFOAction_object(edi);
+					ObjectHandleIsAlive(object, &eax, &ignored, &ignored_2);
 					if (eax == 0u)
 					{
 						if ((int32_t)MEM32(edi + 0x58u) < (int32_t)ebp)
 						{
-							EntityAI_assigned_target(esi) = AIAssignBFOAction_object(edi);
-							EntityAI_target_flags(esi) = ebp;
-							EntityAI_target_type(esi) = MEM32(edi + 0x58u);
+							EntityAI_assigned_target(entity_ai) = AIAssignBFOAction_object(edi);
+							EntityAI_target_flags(entity_ai) = ebp;
+							EntityAI_target_type(entity_ai) = MEM32(edi + 0x58u);
 						}
 						else
 						{
-							EntityAI_target_flags(esi) = AIAssignBFOAction_flags(edi);
-							EntityAI_target_type(esi) = MEM32(edi + 0x58u);
-							EntityAI_assigned_target(esi) = ebp;
+							EntityAI_target_flags(entity_ai) = AIAssignBFOAction_flags(edi);
+							EntityAI_target_type(entity_ai) = MEM32(edi + 0x58u);
+							EntityAI_assigned_target(entity_ai) = ebp;
 						}
 					}
 					else
 					{
-						ecx = AIAssignBFOAction_object(edi);
-						EntityAI_assigned_target(esi) = ecx;
-						EntityAI_target_type(esi) = MEM32(edi + 0x58u);
-						EntityAI_target_flags(esi) = AIAssignBFOAction_flags(edi);
-						eax = ((int32_t)ecx >> 18) & 0x1Fu;
+						object_2 = AIAssignBFOAction_object(edi);
+						EntityAI_assigned_target(entity_ai) = object_2;
+						EntityAI_target_type(entity_ai) = MEM32(edi + 0x58u);
+						EntityAI_target_flags(entity_ai) = AIAssignBFOAction_flags(edi);
+						eax = ((int32_t)object_2 >> 18) & 0x1Fu;
 						if (eax != 1u)
 						{
 							if (eax == 5u)
 							{
-								if (ecx != GameObjectLastHandle)
+								if (object_2 != GameObjectLastHandle)
 								{
-									handle = ecx;
+									handle = object_2;
 									GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-									EntityAI_assigned_target(esi) = MEM32(eax + 0x40u);
+									EntityAI_assigned_target(entity_ai) = MEM32(eax + 0x40u);
 								}
 								else
-									EntityAI_assigned_target(esi) = MEM32(GameObjectLastObject + 0x40u);
+									EntityAI_assigned_target(entity_ai) = MEM32(GameObjectLastObject + 0x40u);
 							}
 						}
-						else if (ecx != GameObjectLastHandle)
+						else if (object_2 != GameObjectLastHandle)
 						{
-							handle = ecx;
+							handle = object_2;
 							GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-							EntityAI_assigned_target(esi) = MEM32(eax + 0x44u);
+							EntityAI_assigned_target(entity_ai) = MEM32(eax + 0x44u);
 						}
 						else
-							EntityAI_assigned_target(esi) = MEM32(GameObjectLastObject + 0x44u);
+							EntityAI_assigned_target(entity_ai) = MEM32(GameObjectLastObject + 0x44u);
 					}
 				}
 			}
@@ -3809,47 +3809,47 @@ void AIAssignBFOActionApply(uint32_t edi)
 	}
 	entity = eax;
 	eax = EntityGetAI(entity);
-	esi = eax;
-	if (esi == ebp)
+	entity_ai = eax;
+	if (entity_ai == ebp)
 		return;
 	if ((MEM8(AIAssignBFOAction_flags_VA(edi)) & 0x10u) == 0u)
 	{
-		handle = AIAssignBFOAction_object(edi);
-		ObjectHandleIsAlive(handle, &eax, &ignored, &ignored_2);
+		object = AIAssignBFOAction_object(edi);
+		ObjectHandleIsAlive(object, &eax, &ignored, &ignored_2);
 		if (eax == 0u)
 		{
 			if ((int32_t)MEM32(edi + 0x58u) < (int32_t)ebp)
 			{
-				EntityAI_assigned_target(esi) = AIAssignBFOAction_object(edi);
+				EntityAI_assigned_target(entity_ai) = AIAssignBFOAction_object(edi);
 				eax = MEM32(edi + 0x58u);
-				EntityAI_target_flags(esi) = ebp;
-				EntityAI_target_type(esi) = eax;
+				EntityAI_target_flags(entity_ai) = ebp;
+				EntityAI_target_type(entity_ai) = eax;
 				Action_done(edi) = 1u;
 				return;
 			}
-			EntityAI_target_flags(esi) = AIAssignBFOAction_flags(edi);
+			EntityAI_target_flags(entity_ai) = AIAssignBFOAction_flags(edi);
 			ecx = MEM32(edi + 0x58u);
-			EntityAI_assigned_target(esi) = ebp;
-			EntityAI_target_type(esi) = ecx;
+			EntityAI_assigned_target(entity_ai) = ebp;
+			EntityAI_target_type(entity_ai) = ecx;
 			Action_done(edi) = 1u;
 			return;
 		}
-		ecx = AIAssignBFOAction_object(edi);
-		EntityAI_assigned_target(esi) = ecx;
-		EntityAI_target_flags(esi) = AIAssignBFOAction_flags(edi);
-		EntityAI_target_type(esi) = MEM32(edi + 0x58u);
-		eax = ((int32_t)ecx >> 18) & 0x1Fu;
+		object_2 = AIAssignBFOAction_object(edi);
+		EntityAI_assigned_target(entity_ai) = object_2;
+		EntityAI_target_flags(entity_ai) = AIAssignBFOAction_flags(edi);
+		EntityAI_target_type(entity_ai) = MEM32(edi + 0x58u);
+		eax = ((int32_t)object_2 >> 18) & 0x1Fu;
 		if (eax == 1u)
 		{
-			if (ecx != GameObjectLastHandle)
+			if (object_2 != GameObjectLastHandle)
 			{
-				handle = ecx;
+				handle = object_2;
 				GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-				EntityAI_assigned_target(esi) = MEM32(eax + 0x44u);
+				EntityAI_assigned_target(entity_ai) = MEM32(eax + 0x44u);
 				Action_done(edi) = 1u;
 				return;
 			}
-			EntityAI_assigned_target(esi) = MEM32(GameObjectLastObject + 0x44u);
+			EntityAI_assigned_target(entity_ai) = MEM32(GameObjectLastObject + 0x44u);
 			Action_done(edi) = 1u;
 			return;
 		}
@@ -3858,22 +3858,22 @@ void AIAssignBFOActionApply(uint32_t edi)
 			Action_done(edi) = 1u;
 			return;
 		}
-		if (ecx != GameObjectLastHandle)
+		if (object_2 != GameObjectLastHandle)
 		{
-			handle = ecx;
+			handle = object_2;
 			GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-			EntityAI_assigned_target(esi) = MEM32(eax + 0x40u);
+			EntityAI_assigned_target(entity_ai) = MEM32(eax + 0x40u);
 			Action_done(edi) = 1u;
 			return;
 		}
-		EntityAI_assigned_target(esi) = MEM32(GameObjectLastObject + 0x40u);
+		EntityAI_assigned_target(entity_ai) = MEM32(GameObjectLastObject + 0x40u);
 		Action_done(edi) = 1u;
 		return;
 	}
-	EntityAI_target(esi) = ebp;
-	EntityAI_assigned_target(esi) = ebp;
-	EntityAI_target_flags(esi) = ebp;
-	EntityAI_target_type(esi) = ebp;
+	EntityAI_target(entity_ai) = ebp;
+	EntityAI_assigned_target(entity_ai) = ebp;
+	EntityAI_target_flags(entity_ai) = ebp;
+	EntityAI_target_type(entity_ai) = ebp;
 	Action_done(edi) = 1u;
 }
 
@@ -3881,56 +3881,56 @@ void AIAssignBFOActionApply(uint32_t edi)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t AIAssignBFOAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action = 0, action_handle = 0, eax = 0, ecx = 0, edi = 0, edx = 0, node = 0;
+	uint32_t action = 0, action_handle = 0, eax = 0, edi = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, node = 0;
 
-	ecx = entry;
-	eax = message;
-	edx = GameObjectEntry_handle(ecx);
+	game_object_entry = entry;
+	game_object_message = message;
+	handle = GameObjectEntry_handle(game_object_entry);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFF9u)
+	if (id == 0xFFF9u)
 	{
 		action = object;
-		entry = ecx;
+		entry = game_object_entry;
 		AIAssignBFOActionInit(action, entry);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFFEu)
+	if (id == 0xFFFEu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2328u)
+	if (id == 0x2328u)
 	{
 		edi = object;
 		AIAssignBFOActionApply(edi);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2329u)
+	if (id == 0x2329u)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xF009u)
+	if (id == 0xF009u)
 	{
 		node = data;
-		action_handle = edx;
+		action_handle = handle;
 		ActionRetarget(action_handle, node);
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0xFFFAu)
+	if (id != 0xFFFAu)
 	{
 		eax = 0u;
 		return eax;
@@ -3998,17 +3998,17 @@ void AIAssignBFOAction_Register(uint32_t family)
    sets the state machine's +0x18 to -1. */
 void KillAIChannelActionInit(uint32_t handle, uint32_t action, uint32_t entry)
 {
-	uint32_t action_handle = 0, edx = 0;
+	uint32_t action_handle = 0, kill_ai_channel_action = 0;
 	uint32_t saved_entry = 0;
 
 	saved_entry = entry;
 	action_handle = handle;
 	ActionClear(action_handle);
-	edx = action;
-	MEM32(Action_name_VA(edx)) = MEM32(KillAIChannelActionNameText_VA);
-	MEM32(Action_name_VA(edx) + 0x4u) = MEM32(KillAIChannelActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(edx) + 0x8u) = MEM32(KillAIChannelActionNameText_VA + 0x8u);
-	MEM32(Action_name_VA(edx) + 0xCu) = MEM32(KillAIChannelActionNameText_VA + 0xCu);
+	kill_ai_channel_action = action;
+	MEM32(Action_name_VA(kill_ai_channel_action)) = MEM32(KillAIChannelActionNameText_VA);
+	MEM32(Action_name_VA(kill_ai_channel_action) + 0x4u) = MEM32(KillAIChannelActionNameText_VA + 0x4u);
+	MEM32(Action_name_VA(kill_ai_channel_action) + 0x8u) = MEM32(KillAIChannelActionNameText_VA + 0x8u);
+	MEM32(Action_name_VA(kill_ai_channel_action) + 0xCu) = MEM32(KillAIChannelActionNameText_VA + 0xCu);
 	KillAIChannelAction_channels(action) = 0u;
 	MEM32(saved_entry + 0x18u) = 0xFFFFFFFFu;
 }
@@ -4065,51 +4065,51 @@ void KillAIChannelActionApply(uint32_t action)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t KillAIChannelAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action = 0, action_2 = 0, action_handle = 0, eax = 0, ecx = 0, edx = 0, node = 0;
+	uint32_t action = 0, action_2 = 0, action_handle = 0, eax = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, node = 0;
 
-	edx = entry;
-	eax = message;
-	ecx = GameObjectEntry_handle(edx);
+	game_object_entry = entry;
+	game_object_message = message;
+	handle = GameObjectEntry_handle(game_object_entry);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFF9u)
+	if (id == 0xFFF9u)
 	{
 		action = object;
-		entry = edx;
-		KillAIChannelActionInit(ecx, action, entry);
+		entry = game_object_entry;
+		KillAIChannelActionInit(handle, action, entry);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFFEu)
+	if (id == 0xFFFEu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xF009u)
+	if (id == 0xF009u)
 	{
 		node = data;
-		action_handle = ecx;
+		action_handle = handle;
 		ActionRetarget(action_handle, node);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2328u)
+	if (id == 0x2328u)
 	{
 		action_2 = object;
 		KillAIChannelActionApply(action_2);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2329u || eax == 0xFFFAu)
+	if (id == 0x2329u || id == 0xFFFAu)
 	{
 		eax = 1u;
 		return eax;
@@ -4137,18 +4137,18 @@ void KillAIChannelAction_Register(uint32_t family)
    and +0x54 to 1, and sets the state machine's +0x18 to -1. */
 void EnableAIChannelActionInit(uint32_t handle, uint32_t action, uint32_t entry)
 {
-	uint32_t action_handle = 0, edx = 0;
+	uint32_t action_handle = 0, enable_ai_channel_action = 0;
 	uint32_t saved_entry = 0;
 
 	saved_entry = entry;
 	action_handle = handle;
 	ActionClear(action_handle);
-	edx = action;
-	MEM32(Action_name_VA(edx)) = MEM32(EnableAIChannelActionNameText_VA);
-	MEM32(Action_name_VA(edx) + 0x4u) = MEM32(EnableAIChannelActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(edx) + 0x8u) = MEM32(EnableAIChannelActionNameText_VA + 0x8u);
-	MEM32(Action_name_VA(edx) + 0xCu) = MEM32(EnableAIChannelActionNameText_VA + 0xCu);
-	MEM16(Action_name_VA(edx) + 0x10u) = MEM16(EnableAIChannelActionNameText_VA + 0x10u);
+	enable_ai_channel_action = action;
+	MEM32(Action_name_VA(enable_ai_channel_action)) = MEM32(EnableAIChannelActionNameText_VA);
+	MEM32(Action_name_VA(enable_ai_channel_action) + 0x4u) = MEM32(EnableAIChannelActionNameText_VA + 0x4u);
+	MEM32(Action_name_VA(enable_ai_channel_action) + 0x8u) = MEM32(EnableAIChannelActionNameText_VA + 0x8u);
+	MEM32(Action_name_VA(enable_ai_channel_action) + 0xCu) = MEM32(EnableAIChannelActionNameText_VA + 0xCu);
+	MEM16(Action_name_VA(enable_ai_channel_action) + 0x10u) = MEM16(EnableAIChannelActionNameText_VA + 0x10u);
 	EnableAIChannelAction_channels(action) = 0u;
 	EnableAIChannelAction_enable(action) = 1u;
 	MEM32(saved_entry + 0x18u) = 0xFFFFFFFFu;
@@ -4158,45 +4158,45 @@ void EnableAIChannelActionInit(uint32_t handle, uint32_t action, uint32_t entry)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t EnableAIChannelAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action = 0, action_handle = 0, eax = 0, ecx = 0, enabled = 0, esi = 0, mask = 0, node = 0;
+	uint32_t action = 0, action_handle = 0, channels = 0, eax = 0, enable = 0, enable_ai_channel_action = 0, game_object_entry = 0, handle = 0, id = 0, node = 0;
 
-	esi = entry;
-	ecx = GameObjectEntry_handle(esi);
+	game_object_entry = entry;
+	handle = GameObjectEntry_handle(game_object_entry);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(message);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFF9u)
+	if (id == 0xFFF9u)
 	{
-		entry = esi;
+		entry = game_object_entry;
 		action = object;
-		EnableAIChannelActionInit(ecx, action, entry);
+		EnableAIChannelActionInit(handle, action, entry);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFFEu)
+	if (id == 0xFFFEu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xF009u)
+	if (id == 0xF009u)
 	{
 		node = data;
-		action_handle = ecx;
+		action_handle = handle;
 		ActionRetarget(action_handle, node);
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0x2328u)
+	if (id != 0x2328u)
 	{
-		if (eax == 0x2329u || eax == 0xFFFAu)
+		if (id == 0x2329u || id == 0xFFFAu)
 		{
 			eax = 1u;
 			return eax;
@@ -4204,16 +4204,16 @@ uint32_t EnableAIChannelAction_StateMachine(uint32_t entry, uint32_t object, uin
 		eax = 0u;
 		return eax;
 	}
-	esi = object;
-	if (Action_done(esi) != 0u)
+	enable_ai_channel_action = object;
+	if (Action_done(enable_ai_channel_action) != 0u)
 	{
 		eax = 1u;
 		return eax;
 	}
-	enabled = EnableAIChannelAction_enable(esi);
-	mask = EnableAIChannelAction_channels(esi);
-	AIChannelActionSetEnabled(mask, enabled);
-	Action_done(esi) = 1u;
+	enable = EnableAIChannelAction_enable(enable_ai_channel_action);
+	channels = EnableAIChannelAction_channels(enable_ai_channel_action);
+	AIChannelActionSetEnabled(channels, enable);
+	Action_done(enable_ai_channel_action) = 1u;
 	eax = 1u;
 	return eax;
 }
@@ -4278,18 +4278,18 @@ void EnableAIChannelAction_Register(uint32_t family)
    and sets the caller's +0x18 to -1. */
 void SetObjectivePosActionInit(uint32_t handle, uint32_t action, uint32_t entry)
 {
-	uint32_t action_handle = 0, edx = 0;
+	uint32_t action_handle = 0, set_objective_pos_action = 0;
 	uint32_t saved_entry = 0;
 
 	saved_entry = entry;
 	action_handle = handle;
 	ActionClear(action_handle);
-	edx = action;
-	MEM32(Action_name_VA(edx)) = MEM32(SetObjectivePosActionNameText_VA);
-	MEM32(Action_name_VA(edx) + 0x4u) = MEM32(SetObjectivePosActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(edx) + 0x8u) = MEM32(SetObjectivePosActionNameText_VA + 0x8u);
-	MEM32(Action_name_VA(edx) + 0xCu) = MEM32(SetObjectivePosActionNameText_VA + 0xCu);
-	MEM16(Action_name_VA(edx) + 0x10u) = MEM16(SetObjectivePosActionNameText_VA + 0x10u);
+	set_objective_pos_action = action;
+	MEM32(Action_name_VA(set_objective_pos_action)) = MEM32(SetObjectivePosActionNameText_VA);
+	MEM32(Action_name_VA(set_objective_pos_action) + 0x4u) = MEM32(SetObjectivePosActionNameText_VA + 0x4u);
+	MEM32(Action_name_VA(set_objective_pos_action) + 0x8u) = MEM32(SetObjectivePosActionNameText_VA + 0x8u);
+	MEM32(Action_name_VA(set_objective_pos_action) + 0xCu) = MEM32(SetObjectivePosActionNameText_VA + 0xCu);
+	MEM16(Action_name_VA(set_objective_pos_action) + 0x10u) = MEM16(SetObjectivePosActionNameText_VA + 0x10u);
 	SetObjectivePosAction_objective(action) = 1;
 	SetObjectivePosAction_point_BITS(action)[0] = 0u;
 	SetObjectivePosAction_point_BITS(action)[1] = 0u;
@@ -4301,29 +4301,29 @@ void SetObjectivePosActionInit(uint32_t handle, uint32_t action, uint32_t entry)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t SetObjectivePosAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message)
 {
-	uint32_t action = 0, eax = 0, ecx = 0, esi = 0, handle = 0, objective_index = 0, target_id = 0, target_position = 0;
+	uint32_t action = 0, eax = 0, game_object_entry = 0, handle = 0, id = 0, objective = 0, set_objective_pos_action = 0, target = 0, target_position = 0;
 
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(message);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0xFFF9u)
+	if (id != 0xFFF9u)
 	{
-		if (eax == 0xFFFEu)
+		if (id == 0xFFFEu)
 		{
 			eax = 1u;
 			return eax;
 		}
-		if (eax != 0x2328u)
+		if (id != 0x2328u)
 		{
-			if (eax == 0x2329u || eax == 0xFFFAu)
+			if (id == 0x2329u || id == 0xFFFAu)
 			{
 				eax = 1u;
 				return eax;
@@ -4331,24 +4331,24 @@ uint32_t SetObjectivePosAction_StateMachine(uint32_t entry, uint32_t object, uin
 			eax = 0u;
 			return eax;
 		}
-		esi = object;
-		if (Action_done(esi) != 0u)
+		set_objective_pos_action = object;
+		if (Action_done(set_objective_pos_action) != 0u)
 		{
 			eax = 1u;
 			return eax;
 		}
-		target_id = Action_target(esi);
-		target_position = esi + 0x54u;
-		objective_index = SetObjectivePosAction_objective(esi);
-		ObjectiveSetTargetPosition(objective_index, target_position, target_id);
-		Action_done(esi) = 1u;
+		target = Action_target(set_objective_pos_action);
+		target_position = set_objective_pos_action + 0x54u;
+		objective = SetObjectivePosAction_objective(set_objective_pos_action);
+		ObjectiveSetTargetPosition(objective, target_position, target);
+		Action_done(set_objective_pos_action) = 1u;
 		eax = 1u;
 		return eax;
 	}
 	action = object;
-	ecx = entry;
-	entry = ecx;
-	handle = GameObjectEntry_handle(ecx);
+	game_object_entry = entry;
+	entry = game_object_entry;
+	handle = GameObjectEntry_handle(game_object_entry);
 	SetObjectivePosActionInit(handle, action, entry);
 	eax = 1u;
 	return eax;
@@ -4424,15 +4424,15 @@ void PlayerActionInit(uint32_t handle, uint32_t action, uint32_t entry)
    the action done at +0x40. */
 void PlayerActionSetTargetFlag(uint32_t edi)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node_handle = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node_handle = 0, player = 0, second_target = 0, target = 0, target_2 = 0;
 
 	if (Action_done(edi) != 0u)
 		return;
-	eax = Action_second_target(edi);
-	if (eax == 0u)
+	second_target = Action_second_target(edi);
+	if (second_target == 0u)
 	{
-		eax = Action_target(edi);
-		if (eax == 0u)
+		target = Action_target(edi);
+		if (target == 0u)
 		{
 			ecx = Players(0);
 			if (ecx == 0u)
@@ -4444,7 +4444,7 @@ void PlayerActionSetTargetFlag(uint32_t edi)
 			if (ecx != edx)
 			{
 				handle = ecx;
-				GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+				GameObjectFromHandle(handle, &player, &ignored, &ignored_2);
 				edx = GameObjectLastHandle;
 				esi = GameObjectLastObject;
 				ecx = Players(0);
@@ -4452,19 +4452,19 @@ void PlayerActionSetTargetFlag(uint32_t edi)
 			else
 			{
 				esi = GameObjectLastObject;
-				eax = esi;
+				player = esi;
 			}
-			if (Player_entity(eax) != edx)
+			if (Player_entity(player) != edx)
 			{
 				if (ecx != edx)
 				{
 					handle = ecx;
-					GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+					GameObjectFromHandle(handle, &player, &ignored, &ignored_2);
 				}
 				else
-					eax = esi;
-				handle = Player_entity(eax);
-				GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+					player = esi;
+				entity = Player_entity(player);
+				GameObjectFromHandle(entity, &eax, &ignored, &ignored_2);
 				edx = GameObjectLastHandle;
 				esi = GameObjectLastObject;
 				ecx = Players(0);
@@ -4509,17 +4509,17 @@ void PlayerActionSetTargetFlag(uint32_t edi)
 			Action_done(edi) = 1u;
 			return;
 		}
-		if ((eax & 0x7C0000u) != 0x40000u)
+		if ((target & 0x7C0000u) != 0x40000u)
 		{
 			Action_done(edi) = 1u;
 			return;
 		}
-		node_handle = eax;
+		node_handle = target;
 		PlayerStandInEntityNodeGetObject(node_handle, &eax, &ignored);
 		if (eax != GameObjectLastHandle)
 		{
-			node_handle = Action_target(edi);
-			PlayerStandInEntityNodeGetObject(node_handle, &eax, &ignored);
+			target_2 = Action_target(edi);
+			PlayerStandInEntityNodeGetObject(target_2, &eax, &ignored);
 			handle = eax;
 			GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
 		}
@@ -4534,9 +4534,9 @@ void PlayerActionSetTargetFlag(uint32_t edi)
 		Action_done(edi) = 1u;
 		return;
 	}
-	if (eax != GameObjectLastHandle)
+	if (second_target != GameObjectLastHandle)
 	{
-		handle = eax;
+		handle = second_target;
 		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
 		if (eax != 0u)
 		{
@@ -4561,51 +4561,51 @@ void PlayerActionSetTargetFlag(uint32_t edi)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t PlayerAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action = 0, action_handle = 0, eax = 0, ecx = 0, edi = 0, edx = 0, node = 0;
+	uint32_t action = 0, action_handle = 0, eax = 0, edi = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, node = 0;
 
-	edx = entry;
-	eax = message;
-	ecx = GameObjectEntry_handle(edx);
+	game_object_entry = entry;
+	game_object_message = message;
+	handle = GameObjectEntry_handle(game_object_entry);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFF9u)
+	if (id == 0xFFF9u)
 	{
 		action = object;
-		entry = edx;
-		PlayerActionInit(ecx, action, entry);
+		entry = game_object_entry;
+		PlayerActionInit(handle, action, entry);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFFEu)
+	if (id == 0xFFFEu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xF009u)
+	if (id == 0xF009u)
 	{
 		node = data;
-		action_handle = ecx;
+		action_handle = handle;
 		ActionRetarget(action_handle, node);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2328u)
+	if (id == 0x2328u)
 	{
 		edi = object;
 		PlayerActionSetTargetFlag(edi);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2329u || eax == 0xFFFAu)
+	if (id == 0x2329u || id == 0xFFFAu)
 	{
 		eax = 1u;
 		return eax;
@@ -4633,14 +4633,14 @@ void PlayerAction_Register(uint32_t family)
    handle, and clears esi+0x50 and the caller's +0x18. */
 void LoadMapActionInit(uint32_t action, uint32_t entry, uint32_t handle)
 {
-	uint32_t action_handle = 0, eax = 0;
+	uint32_t action_handle = 0, load_map_action = 0;
 	uint32_t saved_entry = 0;
 
 	saved_entry = entry;
-	eax = action;
-	MEM32(Action_name_VA(eax)) = MEM32(LoadMapActionNameText_VA);
-	MEM32(Action_name_VA(eax) + 0x4u) = MEM32(LoadMapActionNameText_VA + 0x4u);
-	MEM8(Action_name_VA(eax) + 0x8u) = MEM8(LoadMapActionNameText_VA + 0x8u);
+	load_map_action = action;
+	MEM32(Action_name_VA(load_map_action)) = MEM32(LoadMapActionNameText_VA);
+	MEM32(Action_name_VA(load_map_action) + 0x4u) = MEM32(LoadMapActionNameText_VA + 0x4u);
+	MEM8(Action_name_VA(load_map_action) + 0x8u) = MEM8(LoadMapActionNameText_VA + 0x8u);
 	action_handle = handle;
 	ActionClear(action_handle);
 	MEM8(LoadMapAction_map_VA(action)) = 0u;
@@ -4651,30 +4651,30 @@ void LoadMapActionInit(uint32_t action, uint32_t entry, uint32_t handle)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t LoadMapAction_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uint32_t object, uint32_t state, uint32_t message)
 {
-	uint32_t action = 0, check_failure = 0, delay_ms = 0, eax = 0, ecx = 0, esi = 0, handle = 0, ignored = 0;
+	uint32_t action = 0, check_failure = 0, delay_ms = 0, eax = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0;
 
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	ecx = message;
-	eax = GameObjectMessage_id(ecx);
-	if (eax == 0xFFFFu)
+	game_object_message = message;
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0xFFF9u)
+	if (id != 0xFFF9u)
 	{
-		if (eax == 0xFFFEu)
+		if (id == 0xFFFEu)
 		{
 			eax = 1u;
 			return eax;
 		}
-		if (eax != 0x2328u)
+		if (id != 0x2328u)
 		{
-			if (eax == 0x2329u || eax == 0xFFFAu)
+			if (id == 0x2329u || id == 0xFFFAu)
 			{
 				eax = 1u;
 				return eax;
@@ -4682,23 +4682,23 @@ uint32_t LoadMapAction_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, 
 			eax = 0u;
 			return eax;
 		}
-		esi = object;
-		if (Action_done(esi) != 0u)
+		action = object;
+		if (Action_done(action) != 0u)
 		{
 			eax = 1u;
 			return eax;
 		}
 		delay_ms = 0xFFFFFFFFu;
 		check_failure = 0u;
-		MissionEndStart(check_failure, delay_ms, &ignored, &ecx, &ebx, &ebp, &esi);
-		MEM32(esi + 0x40u) = 1u;
+		MissionEndStart(check_failure, delay_ms, &ignored, &game_object_message, &ebx, &ebp, &action);
+		MEM32(action + 0x40u) = 1u;
 		eax = 1u;
 		return eax;
 	}
 	action = object;
-	eax = entry;
-	handle = GameObjectEntry_handle(eax);
-	entry = eax;
+	game_object_entry = entry;
+	handle = GameObjectEntry_handle(game_object_entry);
+	entry = game_object_entry;
 	LoadMapActionInit(action, entry, handle);
 	eax = 1u;
 	return eax;
@@ -4754,13 +4754,13 @@ void LoadMapAction_Register(uint32_t family)
    +0x48 and +0x4C, sets +0x50 to 1, and sets the caller's +0x18 to -1. */
 void FreezePlayerActionInit(uint32_t action, uint32_t entry)
 {
-	uint32_t ecx = 0;
+	uint32_t freeze_player_action = 0;
 
-	ecx = action;
-	MEM32(Action_name_VA(ecx)) = MEM32(FreezePlayerActionNameText_VA);
-	MEM32(Action_name_VA(ecx) + 0x4u) = MEM32(FreezePlayerActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(ecx) + 0x8u) = MEM32(FreezePlayerActionNameText_VA + 0x8u);
-	MEM16(Action_name_VA(ecx) + 0xCu) = MEM16(FreezePlayerActionNameText_VA + 0xCu);
+	freeze_player_action = action;
+	MEM32(Action_name_VA(freeze_player_action)) = MEM32(FreezePlayerActionNameText_VA);
+	MEM32(Action_name_VA(freeze_player_action) + 0x4u) = MEM32(FreezePlayerActionNameText_VA + 0x4u);
+	MEM32(Action_name_VA(freeze_player_action) + 0x8u) = MEM32(FreezePlayerActionNameText_VA + 0x8u);
+	MEM16(Action_name_VA(freeze_player_action) + 0xCu) = MEM16(FreezePlayerActionNameText_VA + 0xCu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -4772,16 +4772,16 @@ void FreezePlayerActionInit(uint32_t action, uint32_t entry)
    GameObject flag 2 and sending GameObjectSendMessage 0x3F3, then marks the action done. */
 void FreezePlayerActionApplyFreeze(uint32_t ebx, uint32_t esi)
 {
-	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, edi = 0, esi_2 = 0, flags = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, node_handle = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, edi = 0, entity = 0, entity_2 = 0, esi_2 = 0, flags = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, node_handle = 0, player = 0, receiver = 0, second_target = 0, sender = 0, target = 0;
 	uint32_t stack = 0, stack_8 = 0, stack_C = 0;
 
 	if (Action_done(ebx) != 0u)
 		return;
-	eax = Action_second_target(ebx);
-	if (eax == 0u || (eax & 0x7C0000u) != 0x80000u)
+	second_target = Action_second_target(ebx);
+	if (second_target == 0u || (second_target & 0x7C0000u) != 0x80000u)
 	{
-		eax = Action_target(ebx);
-		if (eax == 0u || (eax & 0x7C0000u) != 0x2C0000u || (eax & 0x3F800u) != 0x800u)
+		target = Action_target(ebx);
+		if (target == 0u || (target & 0x7C0000u) != 0x2C0000u || (target & 0x3F800u) != 0x800u)
 		{
 			edi = Players_VA;
 			do
@@ -4838,7 +4838,7 @@ void FreezePlayerActionApplyFreeze(uint32_t ebx, uint32_t esi)
 			Action_done(ebx) = 1u;
 			return;
 		}
-		node_handle = eax;
+		node_handle = target;
 		PlayerStandInEntityNodeGetObject(node_handle, &eax, &ignored_2);
 		esi_2 = eax;
 		if (esi_2 == 0u)
@@ -4899,19 +4899,19 @@ void FreezePlayerActionApplyFreeze(uint32_t ebx, uint32_t esi)
 		{
 			handle = eax;
 			GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
-			esi_2 = eax;
+			player = eax;
 		}
 		else
-			esi_2 = GameObjectLastObject;
-		if (esi_2 == 0u)
+			player = GameObjectLastObject;
+		if (player == 0u)
 		{
 			Action_done(ebx) = 1u;
 			return;
 		}
-		eax = Player_entity(esi_2);
-		if (eax != GameObjectLastHandle)
+		entity = Player_entity(player);
+		if (entity != GameObjectLastHandle)
 		{
-			handle = eax;
+			handle = entity;
 			GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
 		}
 		else
@@ -4924,17 +4924,17 @@ void FreezePlayerActionApplyFreeze(uint32_t ebx, uint32_t esi)
 		stack_8 = 2u;
 		if (FreezePlayerAction_freeze(ebx) == 0u)
 		{
-			stack_C = Player_entity(esi_2);
+			stack_C = Player_entity(player);
 			handle = stack_C;
 			flags = stack_8;
 			GameObjectClearFlags(handle, flags);
 			Action_done(ebx) = 1u;
 			return;
 		}
-		handle = Player_entity(esi_2);
+		entity_2 = Player_entity(player);
 		flags = stack_8;
-		GameObjectSetFlags(handle, flags);
-		esi_2 = Player_entity(esi_2);
+		GameObjectSetFlags(entity_2, flags);
+		esi_2 = Player_entity(player);
 		data_size = 0u;
 		data = 0u;
 		receiver = esi_2;
@@ -4946,7 +4946,7 @@ void FreezePlayerActionApplyFreeze(uint32_t ebx, uint32_t esi)
 		return;
 	}
 	stack = 2u;
-	stack_8 = eax;
+	stack_8 = second_target;
 	if (FreezePlayerAction_freeze(ebx) == 0u)
 	{
 		handle = stack_8;
@@ -4958,11 +4958,11 @@ void FreezePlayerActionApplyFreeze(uint32_t ebx, uint32_t esi)
 	handle = stack_8;
 	flags = stack;
 	GameObjectSetFlags(handle, flags);
-	eax = Action_second_target(ebx);
+	second_target = Action_second_target(ebx);
 	data_size = 0u;
 	data = 0u;
-	receiver = eax;
-	sender = eax;
+	receiver = second_target;
+	sender = second_target;
 	message_id = 0x3F3u;
 	arg5 = 0u;
 	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
@@ -4973,52 +4973,52 @@ void FreezePlayerActionApplyFreeze(uint32_t ebx, uint32_t esi)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t FreezePlayerAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action = 0, action_handle = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, node = 0;
+	uint32_t action = 0, action_handle = 0, eax = 0, ebx = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, node = 0, sender = 0;
 
-	edx = entry;
-	eax = message;
-	ecx = GameObjectEntry_handle(edx);
-	esi = GameObjectMessage_sender(eax);
+	game_object_entry = entry;
+	game_object_message = message;
+	handle = GameObjectEntry_handle(game_object_entry);
+	sender = GameObjectMessage_sender(game_object_message);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFF9u)
+	if (id == 0xFFF9u)
 	{
 		action = object;
-		entry = edx;
+		entry = game_object_entry;
 		FreezePlayerActionInit(action, entry);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFFEu)
+	if (id == 0xFFFEu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xF009u)
+	if (id == 0xF009u)
 	{
 		node = data;
-		action_handle = ecx;
+		action_handle = handle;
 		ActionRetarget(action_handle, node);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2328u)
+	if (id == 0x2328u)
 	{
 		ebx = object;
-		FreezePlayerActionApplyFreeze(ebx, esi);
+		FreezePlayerActionApplyFreeze(ebx, sender);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2329u || eax == 0xFFFAu)
+	if (id == 0x2329u || id == 0xFFFAu)
 	{
 		eax = 1u;
 		return eax;
@@ -5077,15 +5077,15 @@ void FreezePlayerAction_Register(uint32_t family)
 /* Initializes the set-clear-timer action fields and calls ActionClear on the given argument. */
 void SetClearTimerActionInit(uint32_t action, uint32_t entry, uint32_t handle)
 {
-	uint32_t action_handle = 0, eax = 0;
+	uint32_t action_handle = 0, set_clear_timer_action = 0;
 	uint32_t saved_entry = 0;
 
 	saved_entry = entry;
-	eax = action;
-	MEM32(Action_name_VA(eax)) = MEM32(SetClearTimerActionNameText_VA);
-	MEM32(Action_name_VA(eax) + 0x4u) = MEM32(SetClearTimerActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(eax) + 0x8u) = MEM32(SetClearTimerActionNameText_VA + 0x8u);
-	MEM32(Action_name_VA(eax) + 0xCu) = MEM32(SetClearTimerActionNameText_VA + 0xCu);
+	set_clear_timer_action = action;
+	MEM32(Action_name_VA(set_clear_timer_action)) = MEM32(SetClearTimerActionNameText_VA);
+	MEM32(Action_name_VA(set_clear_timer_action) + 0x4u) = MEM32(SetClearTimerActionNameText_VA + 0x4u);
+	MEM32(Action_name_VA(set_clear_timer_action) + 0x8u) = MEM32(SetClearTimerActionNameText_VA + 0x8u);
+	MEM32(Action_name_VA(set_clear_timer_action) + 0xCu) = MEM32(SetClearTimerActionNameText_VA + 0xCu);
 	action_handle = handle;
 	ActionClear(action_handle);
 	SetClearTimerAction_timer(action) = 0;
@@ -5101,14 +5101,14 @@ void SetClearTimerActionInit(uint32_t action, uint32_t entry, uint32_t handle)
    ObjectGroupComponentReleaseUnusedTimers, then clears field +0x64. */
 void SetClearTimerActionClearTimer(uint32_t action)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0, object_handle = 0;
+	uint32_t component = 0, component_2 = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
 
 	if (SetClearTimerAction_component_timer(action) == 0u)
 		return;
-	eax = Action_component(action);
-	if (eax != GameObjectLastHandle)
+	component = Action_component(action);
+	if (component != GameObjectLastHandle)
 	{
-		handle = eax;
+		handle = component;
 		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
 	}
 	else
@@ -5116,8 +5116,8 @@ void SetClearTimerActionClearTimer(uint32_t action)
 	if (eax != 0u)
 	{
 		MEM32(eax + SetClearTimerAction_timer(action) * 4u + 0xA04u) = 0xFFFFFFFFu;
-		object_handle = Action_component(action);
-		ObjectGroupComponentReleaseUnusedTimers(object_handle);
+		component_2 = Action_component(action);
+		ObjectGroupComponentReleaseUnusedTimers(component_2);
 	}
 	SetClearTimerAction_component_timer(action) = 0u;
 }
@@ -5126,7 +5126,7 @@ void SetClearTimerActionClearTimer(uint32_t action)
    TimerStop when +0x60 is zero, then marks the action done. */
 void SetClearTimerActionApplyTimer(uint32_t ecx, uint32_t action)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0, rate = 0, shown = 0, time_ms = 0, timer = 0, timer_slot = 0;
+	uint32_t component = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0, rate = 0, shown = 0, timer = 0, timer_slot = 0, value = 0;
 	uint32_t saved_ecx = 0;
 
 	saved_ecx = ecx;
@@ -5136,10 +5136,10 @@ void SetClearTimerActionApplyTimer(uint32_t ecx, uint32_t action)
 		eax = SetClearTimerAction_timer(action);
 	else
 	{
-		eax = Action_component(action);
-		if (eax != GameObjectLastHandle)
+		component = Action_component(action);
+		if (component != GameObjectLastHandle)
 		{
-			handle = eax;
+			handle = component;
 			GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
 		}
 		else
@@ -5158,9 +5158,9 @@ void SetClearTimerActionApplyTimer(uint32_t ecx, uint32_t action)
 	}
 	shown = SetClearTimerAction_shown(action);
 	rate = SetClearTimerAction_rate(action);
-	time_ms = SetClearTimerAction_value(action);
+	value = SetClearTimerAction_value(action);
 	timer_slot = eax;
-	TimerStart(timer_slot, time_ms, rate, shown);
+	TimerStart(timer_slot, value, rate, shown);
 	Action_done(action) = 1u;
 }
 
@@ -5168,42 +5168,42 @@ void SetClearTimerActionApplyTimer(uint32_t ecx, uint32_t action)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t SetClearTimerAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message)
 {
-	uint32_t action = 0, eax = 0, ecx = 0, esi = 0, handle = 0;
+	uint32_t action = 0, eax = 0, game_object_entry = 0, game_object_message = 0, handle = 0, handle_2 = 0, id = 0;
 
-	eax = entry;
-	ecx = GameObjectEntry_handle(eax);
-	esi = message;
+	game_object_entry = entry;
+	handle = GameObjectEntry_handle(game_object_entry);
+	game_object_message = message;
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	esi = GameObjectMessage_id(esi);
-	if (esi == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (esi != 0xFFF9u)
+	if (id != 0xFFF9u)
 	{
-		if (esi == 0xFFFEu)
+		if (id == 0xFFFEu)
 		{
 			eax = 1u;
 			return eax;
 		}
-		if (esi == 0x2328u)
+		if (id == 0x2328u)
 		{
 			action = object;
-			SetClearTimerActionApplyTimer(ecx, action);
+			SetClearTimerActionApplyTimer(handle, action);
 			eax = 1u;
 			return eax;
 		}
-		if (esi == 0x2329u)
+		if (id == 0x2329u)
 		{
 			eax = 1u;
 			return eax;
 		}
-		if (esi != 0xFFFAu)
+		if (id != 0xFFFAu)
 		{
 			eax = 0u;
 			return eax;
@@ -5214,9 +5214,9 @@ uint32_t SetClearTimerAction_StateMachine(uint32_t entry, uint32_t object, uint3
 		return eax;
 	}
 	action = object;
-	handle = ecx;
-	entry = eax;
-	SetClearTimerActionInit(action, entry, handle);
+	handle_2 = handle;
+	entry = game_object_entry;
+	SetClearTimerActionInit(action, entry, handle_2);
 	eax = 1u;
 	return eax;
 }
@@ -5296,15 +5296,15 @@ void SetClearTimerAction_Register(uint32_t family)
    +0x68/+0x16C/+0x170 slots. */
 void CompleteObjectiveActionInit(uint32_t action, uint32_t entry)
 {
-	uint32_t ecx = 0;
+	uint32_t complete_objective_action = 0;
 
-	ecx = action;
-	MEM32(Action_name_VA(ecx)) = MEM32(CompleteObjectiveActionNameText_VA);
-	MEM32(Action_name_VA(ecx) + 0x4u) = MEM32(CompleteObjectiveActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(ecx) + 0x8u) = MEM32(CompleteObjectiveActionNameText_VA + 0x8u);
-	MEM32(Action_name_VA(ecx) + 0xCu) = MEM32(CompleteObjectiveActionNameText_VA + 0xCu);
-	MEM16(Action_name_VA(ecx) + 0x10u) = MEM16(CompleteObjectiveActionNameText_VA + 0x10u);
-	MEM8(Action_name_VA(ecx) + 0x12u) = MEM8(CompleteObjectiveActionNameText_VA + 0x12u);
+	complete_objective_action = action;
+	MEM32(Action_name_VA(complete_objective_action)) = MEM32(CompleteObjectiveActionNameText_VA);
+	MEM32(Action_name_VA(complete_objective_action) + 0x4u) = MEM32(CompleteObjectiveActionNameText_VA + 0x4u);
+	MEM32(Action_name_VA(complete_objective_action) + 0x8u) = MEM32(CompleteObjectiveActionNameText_VA + 0x8u);
+	MEM32(Action_name_VA(complete_objective_action) + 0xCu) = MEM32(CompleteObjectiveActionNameText_VA + 0xCu);
+	MEM16(Action_name_VA(complete_objective_action) + 0x10u) = MEM16(CompleteObjectiveActionNameText_VA + 0x10u);
+	MEM8(Action_name_VA(complete_objective_action) + 0x12u) = MEM8(CompleteObjectiveActionNameText_VA + 0x12u);
 	CompleteObjectiveAction_succeeded(action) = 1u;
 	CompleteObjectiveAction_failed(action) = 1u;
 	Action_target(action) = 0u;
@@ -5324,13 +5324,13 @@ void CompleteObjectiveActionInit(uint32_t action, uint32_t entry)
 void CompleteObjectiveActionFinishObjective(uint32_t ebx, uint32_t ebp, uint32_t action)
 {
 	uint32_t zero = 0;
-	uint32_t check_failure = 0, delay_ms = 0, eax = 0, ecx = 0, finished = 0, ignored = 0, level = 0, objective_index = 0, portrait = 0, result = 0, show_time = 0, sound_handle = 0, sound_name = 0, text = 0, urgent = 0;
+	uint32_t check_failure = 0, delay_ms = 0, eax = 0, ecx = 0, finished = 0, ignored = 0, level = 0, objective = 0, portrait = 0, show_time = 0, sound_handle = 0, sound_name = 0, succeeded = 0, text = 0, urgent = 0;
 
 	if (Action_done(action) != 0u)
 		return;
-	result = CompleteObjectiveAction_succeeded(action);
-	objective_index = CompleteObjectiveAction_objective(action);
-	ObjectiveEntrySetOnce(objective_index, result, &eax, &ecx);
+	succeeded = CompleteObjectiveAction_succeeded(action);
+	objective = CompleteObjectiveAction_objective(action);
+	ObjectiveEntrySetOnce(objective, succeeded, &eax, &ecx);
 	if (eax == 0u)
 	{
 		MEM32(action + 0x40u) = 1u;
@@ -5382,7 +5382,7 @@ void CompleteObjectiveActionFinishObjective(uint32_t ebx, uint32_t ebp, uint32_t
    and crt_sprintf's it with the value at esi+0x50 into text. */
 void CompleteObjectiveActionFormatText(uint32_t action, uint32_t text)
 {
-	uint32_t arg2 = 0, arg3 = 0, arg4 = 0, arg5 = 0, buffer = 0, eax = 0, edi = 0, edx = 0, format = 0, ignored = 0, ignored_2 = 0, manager = 0, number = 0;
+	uint32_t arg2 = 0, arg4 = 0, arg5 = 0, buffer = 0, eax = 0, edi = 0, edx = 0, format = 0, ignored = 0, ignored_2 = 0, manager = 0, number = 0, objective = 0;
 	uint32_t stack = 0, saved_text = 0;
 
 	saved_text = text;
@@ -5397,34 +5397,34 @@ void CompleteObjectiveActionFormatText(uint32_t action, uint32_t text)
 	edx = saved_text;
 	arg5 = eax;
 	arg4 = edi;
-	arg3 = CompleteObjectiveAction_objective(action);
+	objective = CompleteObjectiveAction_objective(action);
 	arg2 = action;
 	format = CompleteObjectiveActionFormat_VA;
 	buffer = edx;
 	g_edx = edx;
-	x86_call(crt_sprintf, 0x000E2B57u, 6, buffer, format, arg2, arg3, arg4, arg5);
+	x86_call(crt_sprintf, 0x000E2B57u, 6, buffer, format, arg2, objective, arg4, arg5);
 }
 
 /* The CompleteObjectiveAction type's state machine: how its objects answer each message in each state
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t CompleteObjectiveAction_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action = 0, action_2 = 0, eax = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, text = 0;
+	uint32_t action = 0, action_2 = 0, eax = 0, ecx = 0, game_object_message = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, portrait = 0, text = 0;
 
 	ecx = entry;
-	eax = message;
+	game_object_message = message;
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFF9u)
+	if (id == 0xFFF9u)
 	{
 		action = object;
 		entry = ecx;
@@ -5432,24 +5432,24 @@ uint32_t CompleteObjectiveAction_StateMachine(uint32_t ebx, uint32_t ebp, uint32
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFFEu)
+	if (id == 0xFFFEu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2328u)
+	if (id == 0x2328u)
 	{
 		action_2 = object;
 		CompleteObjectiveActionFinishObjective(ebx, ebp, action_2);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2329u)
+	if (id == 0x2329u)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x232Au)
+	if (id == 0x232Au)
 	{
 		action_2 = object;
 		text = data;
@@ -5457,13 +5457,13 @@ uint32_t CompleteObjectiveAction_StateMachine(uint32_t ebx, uint32_t ebp, uint32
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0xFFFAu)
+	if (id != 0xFFFAu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	handle = CompleteObjectiveAction_portrait(object);
-	x86_call(vcObjectRelease_entry, 0x000E2C23u, 1, handle);
+	portrait = CompleteObjectiveAction_portrait(object);
+	x86_call(vcObjectRelease_entry, 0x000E2C23u, 1, portrait);
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	ignored_3 = g_edx;
@@ -5654,14 +5654,14 @@ void CompleteObjectiveAction_Register(uint32_t family)
    entry+0x18 to -1. */
 void PostObjectiveActionInit(uint32_t action, uint32_t entry)
 {
-	uint32_t ecx = 0;
+	uint32_t post_objective_action = 0;
 
-	ecx = action;
-	MEM32(Action_name_VA(ecx)) = MEM32(PostObjectiveActionNameText_VA);
-	MEM32(Action_name_VA(ecx) + 0x4u) = MEM32(PostObjectiveActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(ecx) + 0x8u) = MEM32(PostObjectiveActionNameText_VA + 0x8u);
-	MEM16(Action_name_VA(ecx) + 0xCu) = MEM16(PostObjectiveActionNameText_VA + 0xCu);
-	MEM8(Action_name_VA(ecx) + 0xEu) = MEM8(PostObjectiveActionNameText_VA + 0xEu);
+	post_objective_action = action;
+	MEM32(Action_name_VA(post_objective_action)) = MEM32(PostObjectiveActionNameText_VA);
+	MEM32(Action_name_VA(post_objective_action) + 0x4u) = MEM32(PostObjectiveActionNameText_VA + 0x4u);
+	MEM32(Action_name_VA(post_objective_action) + 0x8u) = MEM32(PostObjectiveActionNameText_VA + 0x8u);
+	MEM16(Action_name_VA(post_objective_action) + 0xCu) = MEM16(PostObjectiveActionNameText_VA + 0xCu);
+	MEM8(Action_name_VA(post_objective_action) + 0xEu) = MEM8(PostObjectiveActionNameText_VA + 0xEu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -5680,63 +5680,63 @@ void PostObjectiveActionInit(uint32_t action, uint32_t entry)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t PostObjectiveAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message)
 {
-	uint32_t action = 0, detail_text = 0, eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, objective_index = 0, required = 0, show_message = 0, sound = 0, sound_name = 0, text_number = 0;
+	uint32_t action = 0, announce = 0, detail_text = 0, eax = 0, flag = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, objective = 0, portrait = 0, portrait_2 = 0, post_objective_action = 0, sound_name = 0, text = 0;
 
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(message);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFF9u)
+	if (id == 0xFFF9u)
 	{
 		action = object;
 		PostObjectiveActionInit(action, entry);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFFEu)
+	if (id == 0xFFFEu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2328u)
+	if (id == 0x2328u)
 	{
-		esi = object;
-		if (Action_done(esi) != 0u)
+		post_objective_action = object;
+		if (Action_done(post_objective_action) != 0u)
 		{
 			eax = 1u;
 			return eax;
 		}
-		sound_name = esi + 0x64u;
-		sound = PostObjectiveAction_portrait(esi);
-		required = PostObjectiveAction_flag(esi);
-		show_message = PostObjectiveAction_announce(esi);
-		detail_text = PostObjectiveAction_detail_text(esi);
-		text_number = PostObjectiveAction_text(esi);
-		objective_index = PostObjectiveAction_objective(esi);
-		ObjectiveEntrySet(objective_index, text_number, detail_text, show_message, required, sound, sound_name);
-		Action_done(esi) = 1u;
+		sound_name = post_objective_action + 0x64u;
+		portrait_2 = PostObjectiveAction_portrait(post_objective_action);
+		flag = PostObjectiveAction_flag(post_objective_action);
+		announce = PostObjectiveAction_announce(post_objective_action);
+		detail_text = PostObjectiveAction_detail_text(post_objective_action);
+		text = PostObjectiveAction_text(post_objective_action);
+		objective = PostObjectiveAction_objective(post_objective_action);
+		ObjectiveEntrySet(objective, text, detail_text, announce, flag, portrait_2, sound_name);
+		Action_done(post_objective_action) = 1u;
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2329u)
+	if (id == 0x2329u)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0xFFFAu)
+	if (id != 0xFFFAu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	handle = PostObjectiveAction_portrait(object);
-	x86_call(vcObjectRelease_entry, 0x000E2F9Cu, 1, handle);
+	portrait = PostObjectiveAction_portrait(object);
+	x86_call(vcObjectRelease_entry, 0x000E2F9Cu, 1, portrait);
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	ignored_3 = g_edx;
@@ -5929,13 +5929,13 @@ void PostObjectiveAction_Register(uint32_t family)
    amount at +0x50 to 0x3E8, and sets entry+0x18 to -1. */
 void ApplyDamageActionInit(uint32_t action, uint32_t entry)
 {
-	uint32_t ecx = 0;
+	uint32_t apply_damage_action = 0;
 
-	ecx = action;
-	MEM32(Action_name_VA(ecx)) = MEM32(ApplyDamageActionNameText_VA);
-	MEM32(Action_name_VA(ecx) + 0x4u) = MEM32(ApplyDamageActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(ecx) + 0x8u) = MEM32(ApplyDamageActionNameText_VA + 0x8u);
-	MEM8(Action_name_VA(ecx) + 0xCu) = MEM8(ApplyDamageActionNameText_VA + 0xCu);
+	apply_damage_action = action;
+	MEM32(Action_name_VA(apply_damage_action)) = MEM32(ApplyDamageActionNameText_VA);
+	MEM32(Action_name_VA(apply_damage_action) + 0x4u) = MEM32(ApplyDamageActionNameText_VA + 0x4u);
+	MEM32(Action_name_VA(apply_damage_action) + 0x8u) = MEM32(ApplyDamageActionNameText_VA + 0x8u);
+	MEM8(Action_name_VA(apply_damage_action) + 0xCu) = MEM8(ApplyDamageActionNameText_VA + 0xCu);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -5947,7 +5947,7 @@ void ApplyDamageActionInit(uint32_t action, uint32_t entry)
    object's position via GameObjectSendMessage. */
 void ApplyDamageActionSendDamage(uint32_t action, uint32_t action_handle)
 {
-	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ecx = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, node = 0, receiver = 0, sender = 0, target = 0, target_2 = 0;
 	uint32_t saved_action_handle = 0;
 	double f0 = 0;
 
@@ -5955,21 +5955,21 @@ void ApplyDamageActionSendDamage(uint32_t action, uint32_t action_handle)
 	saved_action_handle = action_handle;
 	if (Action_done(action) == 0u)
 	{
-		eax = Action_target(action);
-		if (eax == 0u)
+		target = Action_target(action);
+		if (target == 0u)
 		{
 			g_esp = g_esp + 0x28u;
 			return;
 		}
-		if (eax != GameObjectLastHandle)
+		if (target != GameObjectLastHandle)
 		{
-			handle = eax;
+			handle = target;
 			GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-			edx = eax;
+			node = eax;
 		}
 		else
-			edx = GameObjectLastObject;
-		if (edx != 0u)
+			node = GameObjectLastObject;
+		if (node != 0u)
 		{
 			f0 = (double)(int32_t)ApplyDamageAction_damage(action);
 			x86_rep_stos32(g_esp, 0u, 0xAu);
@@ -5977,13 +5977,13 @@ void ApplyDamageActionSendDamage(uint32_t action, uint32_t action_handle)
 			MEM32(g_esp) = 0u;
 			MEM32(g_esp + 4u) = 0u;
 			MEM32(g_esp + 0xCu) = 0u;
-			MEM32(g_esp + 0x10u) = Node_position_BITS(edx)[0];
+			MEM32(g_esp + 0x10u) = Node_position_BITS(node)[0];
 			data_size = 0x28u;
-			MEM32(g_esp + 0x14u) = Node_position_BITS(edx)[1];
-			ecx = Action_target(action);
+			MEM32(g_esp + 0x14u) = Node_position_BITS(node)[1];
+			target_2 = Action_target(action);
 			data = g_esp;
-			MEM32(g_esp + 0x18u) = Node_position_BITS(edx)[2];
-			receiver = ecx;
+			MEM32(g_esp + 0x18u) = Node_position_BITS(node)[2];
+			receiver = target_2;
 			sender = saved_action_handle;
 			message_id = 0xF001u;
 			arg5 = 0u;
@@ -5998,61 +5998,61 @@ void ApplyDamageActionSendDamage(uint32_t action, uint32_t action_handle)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t ApplyDamageAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action = 0, action_2 = 0, action_handle = 0, action_handle_2 = 0, arg2 = 0, arg3 = 0, arg4 = 0, buffer = 0, eax = 0, ecx = 0, edx = 0, esi = 0, format = 0, ignored = 0, node = 0, object_handle = 0;
+	uint32_t action = 0, action_2 = 0, action_handle = 0, action_handle_2 = 0, apply_damage_action = 0, arg2 = 0, arg3 = 0, buffer = 0, damage = 0, eax = 0, edx = 0, format = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, node = 0, object_handle = 0, target = 0;
 	uint32_t saved_data = 0;
 
 	saved_data = data;
-	edx = entry;
-	eax = message;
-	ecx = GameObjectEntry_handle(edx);
+	game_object_entry = entry;
+	game_object_message = message;
+	handle = GameObjectEntry_handle(game_object_entry);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFF9u)
+	if (id == 0xFFF9u)
 	{
 		action = object;
-		entry = edx;
+		entry = game_object_entry;
 		ApplyDamageActionInit(action, entry);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFFEu)
+	if (id == 0xFFFEu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xF009u)
+	if (id == 0xF009u)
 	{
 		node = data;
-		action_handle = ecx;
+		action_handle = handle;
 		ActionRetarget(action_handle, node);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2328u)
+	if (id == 0x2328u)
 	{
 		action_2 = object;
-		action_handle_2 = ecx;
+		action_handle_2 = handle;
 		ApplyDamageActionSendDamage(action_2, action_handle_2);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2329u)
+	if (id == 0x2329u)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0x232Au)
+	if (id != 0x232Au)
 	{
-		if (eax != 0xFFFAu)
+		if (id != 0xFFFAu)
 		{
 			eax = 0u;
 			return eax;
@@ -6060,23 +6060,23 @@ uint32_t ApplyDamageAction_StateMachine(uint32_t entry, uint32_t object, uint32_
 		eax = 1u;
 		return eax;
 	}
-	esi = object;
-	eax = Action_target(esi);
-	if (eax == 0u)
+	apply_damage_action = object;
+	target = Action_target(apply_damage_action);
+	if (target == 0u)
 		eax = NotAssignedText_VA;
 	else
 	{
-		object_handle = eax;
+		object_handle = target;
 		NodeFormatNameAndIndex(object_handle, &eax, &ignored);
 	}
 	edx = saved_data;
-	arg4 = ApplyDamageAction_damage(esi);
+	damage = ApplyDamageAction_damage(apply_damage_action);
 	arg3 = eax;
-	arg2 = esi;
+	arg2 = apply_damage_action;
 	format = ApplyDamageActionFormat_VA;
 	buffer = edx;
 	g_edx = edx;
-	x86_call(crt_sprintf, 0x000E33ECu, 5, buffer, format, arg2, arg3, arg4);
+	x86_call(crt_sprintf, 0x000E33ECu, 5, buffer, format, arg2, arg3, damage);
 	eax = 1u;
 	return eax;
 }
@@ -6198,7 +6198,7 @@ uint32_t OrientSpawnAction_Load(uint32_t file, uint32_t type, uint32_t version)
    edi+0x50 and clamped to LevelBoundsMax/LevelBoundsMin, then marks edi+0x40 done. */
 void OrientSpawnActionSpawn(uint32_t ebx, uint32_t edi)
 {
-	uint32_t eax = 0, ebp = 0, ebx_2 = 0, ecx = 0, esi = 0, group_handle = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, new_position = 0, node_handle = 0, object_handle = 0, out = 0, pitch = 0, points = 0, roll = 0, state = 0, vector = 0;
+	uint32_t eax = 0, ebp = 0, ebx_2 = 0, ecx = 0, entity = 0, entity_2 = 0, esi = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, new_position = 0, out = 0, pitch = 0, player = 0, points = 0, roll = 0, state = 0, target = 0, vector = 0;
 	uint32_t stack_4C = 0, stack = 0, stack_54 = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0;
 
@@ -6212,32 +6212,32 @@ void OrientSpawnActionSpawn(uint32_t ebx, uint32_t edi)
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(handle, &player, &ignored, &ignored_2);
 	}
 	else
-		eax = GameObjectLastObject;
-	eax = Player_entity(eax);
-	if (eax != GameObjectLastHandle)
+		player = GameObjectLastObject;
+	entity = Player_entity(player);
+	if (entity != GameObjectLastHandle)
 	{
-		handle = eax;
+		handle = entity;
 		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		esi = eax;
+		entity_2 = eax;
 	}
 	else
-		esi = GameObjectLastObject;
-	node_handle = Action_target(edi);
-	eax = NodeGetOwnPart(node_handle);
-	MEM32(g_esp + 0x24u) = Entity_orientation_BITS(esi)[0];
-	MEM32(g_esp + 0x28u) = Entity_orientation_BITS(esi)[1];
+		entity_2 = GameObjectLastObject;
+	target = Action_target(edi);
+	eax = NodeGetOwnPart(target);
+	MEM32(g_esp + 0x24u) = Entity_orientation_BITS(entity_2)[0];
+	MEM32(g_esp + 0x28u) = Entity_orientation_BITS(entity_2)[1];
 	ebp = eax;
-	MEM32(g_esp + 0x2Cu) = Entity_orientation_BITS(esi)[2];
-	MEM32(g_esp + 0x30u) = Entity_orientation_BITS(esi)[3];
-	MEM32(g_esp + 0x34u) = Entity_orientation_BITS(esi)[4];
-	MEM32(g_esp + 0x38u) = Entity_orientation_BITS(esi)[5];
-	MEM32(g_esp + 0x3Cu) = Entity_orientation_BITS(esi)[6];
-	MEM32(g_esp + 0x40u) = Entity_orientation_BITS(esi)[7];
+	MEM32(g_esp + 0x2Cu) = Entity_orientation_BITS(entity_2)[2];
+	MEM32(g_esp + 0x30u) = Entity_orientation_BITS(entity_2)[3];
+	MEM32(g_esp + 0x34u) = Entity_orientation_BITS(entity_2)[4];
+	MEM32(g_esp + 0x38u) = Entity_orientation_BITS(entity_2)[5];
+	MEM32(g_esp + 0x3Cu) = Entity_orientation_BITS(entity_2)[6];
+	MEM32(g_esp + 0x40u) = Entity_orientation_BITS(entity_2)[7];
 	roll = g_esp + 0x20u;
-	MEM32(g_esp + 0x44u) = Entity_orientation_BITS(esi)[8];
+	MEM32(g_esp + 0x44u) = Entity_orientation_BITS(entity_2)[8];
 	pitch = g_esp + 0x1Cu;
 	heading = g_esp + 0x18u;
 	matrix = g_esp + 0x24u;
@@ -6265,7 +6265,7 @@ void OrientSpawnActionSpawn(uint32_t ebx, uint32_t edi)
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	stack = g_esp + 0xCu;
-	stack_54 = esi + 8u;
+	stack_54 = entity_2 + 8u;
 	stack_4C = g_esp;
 	ebx_2 = stack_54;
 	ecx = stack;
@@ -6295,26 +6295,26 @@ void OrientSpawnActionSpawn(uint32_t ebx, uint32_t edi)
 		MEMF(g_esp + 8u) = (float)f0;
 	new_position = g_esp;
 	points = ebp;
-	node_handle = Action_target(edi);
-	OrientSpawnActionOffsetSpawnPositions(node_handle, points, new_position);
+	target = Action_target(edi);
+	OrientSpawnActionOffsetSpawnPositions(target, points, new_position);
 	ebx_2 = 1u;
 	MEM32(ebp + 0x3CCu) = 1u;
-	node_handle = Action_target(edi);
-	eax = NodeGetState(node_handle);
+	target = Action_target(edi);
+	eax = NodeGetState(target);
 	esi = eax;
 	if (esi != 0u)
 	{
 		state = ebx_2;
-		object_handle = Action_target(edi);
-		GameObjectSendSetOrToggleState(object_handle, state, &ignored_3, &esi);
+		target = Action_target(edi);
+		GameObjectSendSetOrToggleState(target, state, &ignored_3, &esi);
 	}
-	group_handle = Action_target(edi);
-	SpawnGroupNodeUpdate(group_handle);
+	target = Action_target(edi);
+	SpawnGroupNodeUpdate(target);
 	if (esi != 0u)
 	{
 		state = 2u;
-		object_handle = Action_target(edi);
-		GameObjectSendSetOrToggleState(object_handle, state, &ignored_3, &esi);
+		target = Action_target(edi);
+		GameObjectSendSetOrToggleState(target, state, &ignored_3, &esi);
 	}
 	MEM32(ebp + 0x3CCu) = 0u;
 	Action_done(edi) = ebx_2;
@@ -6325,22 +6325,22 @@ void OrientSpawnActionSpawn(uint32_t ebx, uint32_t edi)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t OrientSpawnAction_StateMachine(uint32_t ebx, uint32_t entry, uint32_t object, uint32_t state, uint32_t message)
 {
-	uint32_t action = 0, eax = 0, ecx = 0, edi = 0;
+	uint32_t action = 0, eax = 0, ecx = 0, edi = 0, game_object_message = 0, id = 0;
 
 	ecx = entry;
-	eax = message;
+	game_object_message = message;
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFF9u)
+	if (id == 0xFFF9u)
 	{
 		action = object;
 		entry = ecx;
@@ -6348,19 +6348,19 @@ uint32_t OrientSpawnAction_StateMachine(uint32_t ebx, uint32_t entry, uint32_t o
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFFEu)
+	if (id == 0xFFFEu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2328u)
+	if (id == 0x2328u)
 	{
 		edi = object;
 		OrientSpawnActionSpawn(ebx, edi);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2329u || eax == 0xFFFAu)
+	if (id == 0x2329u || id == 0xFFFAu)
 	{
 		eax = 1u;
 		return eax;
@@ -6388,12 +6388,12 @@ void OrientSpawnAction_Register(uint32_t family)
    -1 and +0x54 to 0, and sets entry+0x18 to -1. */
 void LogTextActionInit(uint32_t action, uint32_t entry)
 {
-	uint32_t ecx = 0;
+	uint32_t log_text_action = 0;
 
-	ecx = action;
-	MEM32(Action_name_VA(ecx)) = MEM32(LogTextActionNameText_VA);
-	MEM32(Action_name_VA(ecx) + 0x4u) = MEM32(LogTextActionNameText_VA + 0x4u);
-	MEM8(Action_name_VA(ecx) + 0x8u) = MEM8(LogTextActionNameText_VA + 0x8u);
+	log_text_action = action;
+	MEM32(Action_name_VA(log_text_action)) = MEM32(LogTextActionNameText_VA);
+	MEM32(Action_name_VA(log_text_action) + 0x4u) = MEM32(LogTextActionNameText_VA + 0x4u);
+	MEM8(Action_name_VA(log_text_action) + 0x8u) = MEM8(LogTextActionNameText_VA + 0x8u);
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
@@ -6515,22 +6515,22 @@ void LogTextActionApply(uint32_t esi)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t LogTextAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message)
 {
-	uint32_t action = 0, eax = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t action = 0, eax = 0, ecx = 0, esi = 0, game_object_message = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, log_text_action = 0, portrait = 0;
 
 	ecx = entry;
-	eax = message;
+	game_object_message = message;
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFF9u)
+	if (id == 0xFFF9u)
 	{
 		action = object;
 		entry = ecx;
@@ -6538,35 +6538,35 @@ uint32_t LogTextAction_StateMachine(uint32_t entry, uint32_t object, uint32_t st
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFFEu)
+	if (id == 0xFFFEu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2328u)
+	if (id == 0x2328u)
 	{
 		esi = object;
 		LogTextActionApply(esi);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2329u)
+	if (id == 0x2329u)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0xFFFAu)
+	if (id != 0xFFFAu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	esi = object;
-	handle = LogTextAction_portrait(esi);
-	x86_call(vcObjectRelease_entry, 0x000E3C6Cu, 1, handle);
+	log_text_action = object;
+	portrait = LogTextAction_portrait(log_text_action);
+	x86_call(vcObjectRelease_entry, 0x000E3C6Cu, 1, portrait);
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	ignored_3 = g_edx;
-	LogTextAction_portrait(esi) = 0u;
+	LogTextAction_portrait(log_text_action) = 0u;
 	eax = 1u;
 	return eax;
 }
@@ -6717,15 +6717,15 @@ void LogTextAction_Register(uint32_t family)
    argument's field 0x18. */
 void AIAssignPathAction_Init(uint32_t action, uint32_t entry)
 {
-	uint32_t eax = 0, edx = 0, esi = 0;
+	uint32_t ai_assign_path_action = 0, eax = 0, edx = 0, esi = 0;
 	uint32_t t1 = 0;
 
-	eax = action;
-	MEM32(Action_name_VA(eax)) = MEM32(AIAssignPathActionNameText_VA);
-	MEM32(Action_name_VA(eax) + 0x4u) = MEM32(AIAssignPathActionNameText_VA + 0x4u);
-	MEM32(Action_name_VA(eax) + 0x8u) = MEM32(AIAssignPathActionNameText_VA + 0x8u);
-	MEM16(Action_name_VA(eax) + 0xCu) = MEM16(AIAssignPathActionNameText_VA + 0xCu);
-	MEM8(Action_name_VA(eax) + 0xEu) = MEM8(AIAssignPathActionNameText_VA + 0xEu);
+	ai_assign_path_action = action;
+	MEM32(Action_name_VA(ai_assign_path_action)) = MEM32(AIAssignPathActionNameText_VA);
+	MEM32(Action_name_VA(ai_assign_path_action) + 0x4u) = MEM32(AIAssignPathActionNameText_VA + 0x4u);
+	MEM32(Action_name_VA(ai_assign_path_action) + 0x8u) = MEM32(AIAssignPathActionNameText_VA + 0x8u);
+	MEM16(Action_name_VA(ai_assign_path_action) + 0xCu) = MEM16(AIAssignPathActionNameText_VA + 0xCu);
+	MEM8(Action_name_VA(ai_assign_path_action) + 0xEu) = MEM8(AIAssignPathActionNameText_VA + 0xEu);
 	edx = 0u;
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
@@ -6752,13 +6752,13 @@ void AIAssignPathAction_Init(uint32_t action, uint32_t entry)
 void AIAssignPathActionAssignTarget(uint32_t esi)
 {
 	uint16_t flags = 0;
-	uint32_t activity = 0, ai = 0, ai_data = 0, attach_flags = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, handle = 0, ignored = 0, ignored_2 = 0, node_handle = 0, sign_out = 0, target_node = 0;
+	uint32_t activity = 0, ai = 0, ai_data = 0, attach_flags = 0, chosen = 0, direction = 0, done = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_ai = 0, handle = 0, ignored = 0, ignored_2 = 0, node_handle = 0, sign_out = 0, target = 0, target_node = 0;
 
-	eax = Action_done(esi);
+	done = Action_done(esi);
 	ebp = 0u;
 	g_esp = g_esp - 0x18u;
 	MEM32(g_esp) = 1u;
-	if (eax != 0u || Action_target(esi) == ebp)
+	if (done != 0u || Action_target(esi) == ebp)
 	{
 		g_esp = g_esp + 0x18u;
 		return;
@@ -6815,13 +6815,13 @@ void AIAssignPathActionAssignTarget(uint32_t esi)
 	}
 	if ((edi & 0x7C0000u) != 0x80000u)
 	{
-		eax = Action_target(esi);
-		if ((eax & 0x7C0000u) != 0x2C0000u || (eax & 0x3F800u) != 0x7800u)
+		target = Action_target(esi);
+		if ((target & 0x7C0000u) != 0x2C0000u || (target & 0x3F800u) != 0x7800u)
 		{
 			g_esp = g_esp + 0x18u;
 			return;
 		}
-		node_handle = eax;
+		node_handle = target;
 		eax = NodeGetOwnPart(node_handle);
 		if (eax == ebp)
 		{
@@ -6846,8 +6846,8 @@ void AIAssignPathActionAssignTarget(uint32_t esi)
 				{
 					entity = eax;
 					eax = EntityGetAI(entity);
-					edi = eax;
-					if (edi == 0u)
+					entity_ai = eax;
+					if (entity_ai == 0u)
 					{
 						g_esp = g_esp + 0x18u;
 						return;
@@ -6855,23 +6855,23 @@ void AIAssignPathActionAssignTarget(uint32_t esi)
 					sign_out = g_esp;
 					flags = (uint16_t)MEM32(esi + (AIAssignPathAction_chosen(esi) + 7u) * 3u * 4u);
 					AIAssignPathActionGetDirection(flags, sign_out);
-					eax = AIAssignPathAction_chosen(esi);
-					ecx = MEM32(esi + eax * 3u * 4u + 0x50u);
+					chosen = AIAssignPathAction_chosen(esi);
+					ecx = MEM32(esi + chosen * 3u * 4u + 0x50u);
 					if ((ecx & 0x3F800u) == 0x7000u)
 					{
-						attach_flags = MEM32(esi + (eax * 3u + 0x15u) * 4u);
+						attach_flags = MEM32(esi + (chosen * 3u + 0x15u) * 4u);
 						direction = MEM32(g_esp);
 						target_node = ecx;
-						ai_data = edi;
+						ai_data = entity_ai;
 						AIAssignPath(ai_data, target_node, direction, attach_flags);
 					}
-					if (MEM32(esi + AIAssignPathAction_chosen(esi) * 3u * 4u + 0x50u) == 0u && EntityAI_path(edi) != 0u)
+					if (MEM32(esi + AIAssignPathAction_chosen(esi) * 3u * 4u + 0x50u) == 0u && EntityAI_path(entity_ai) != 0u)
 					{
-						ai_data = edi;
+						ai_data = entity_ai;
 						AILeavePath(ai_data);
 					}
 					activity = 6u;
-					ai = edi;
+					ai = entity_ai;
 					AIStartActivity(ai, activity);
 				}
 			}
@@ -6897,8 +6897,8 @@ void AIAssignPathActionAssignTarget(uint32_t esi)
 	}
 	entity = eax;
 	eax = EntityGetAI(entity);
-	edi = eax;
-	if (edi == ebp)
+	entity_ai = eax;
+	if (entity_ai == ebp)
 	{
 		g_esp = g_esp + 0x18u;
 		return;
@@ -6906,23 +6906,23 @@ void AIAssignPathActionAssignTarget(uint32_t esi)
 	sign_out = g_esp;
 	flags = (uint16_t)MEM32(esi + (AIAssignPathAction_chosen(esi) + 7u) * 3u * 4u);
 	AIAssignPathActionGetDirection(flags, sign_out);
-	eax = AIAssignPathAction_chosen(esi);
-	ecx = MEM32(esi + eax * 3u * 4u + 0x50u);
+	chosen = AIAssignPathAction_chosen(esi);
+	ecx = MEM32(esi + chosen * 3u * 4u + 0x50u);
 	if ((ecx & 0x3F800u) == 0x7000u)
 	{
-		attach_flags = MEM32(esi + (eax * 3u + 0x15u) * 4u);
+		attach_flags = MEM32(esi + (chosen * 3u + 0x15u) * 4u);
 		direction = MEM32(g_esp);
 		target_node = ecx;
-		ai_data = edi;
+		ai_data = entity_ai;
 		AIAssignPath(ai_data, target_node, direction, attach_flags);
 	}
-	if (MEM32(esi + AIAssignPathAction_chosen(esi) * 3u * 4u + 0x50u) == ebp && EntityAI_path(edi) != ebp)
+	if (MEM32(esi + AIAssignPathAction_chosen(esi) * 3u * 4u + 0x50u) == ebp && EntityAI_path(entity_ai) != ebp)
 	{
-		ai_data = edi;
+		ai_data = entity_ai;
 		AILeavePath(ai_data);
 	}
 	activity = 6u;
-	ai = edi;
+	ai = entity_ai;
 	AIStartActivity(ai, activity);
 	Action_done(esi) = 1u;
 	g_esp = g_esp + 0x18u;
@@ -6932,51 +6932,51 @@ void AIAssignPathActionAssignTarget(uint32_t esi)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t AIAssignPathAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action = 0, action_handle = 0, eax = 0, ecx = 0, edx = 0, esi = 0, node = 0;
+	uint32_t action = 0, action_handle = 0, eax = 0, esi = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, node = 0;
 
-	edx = entry;
-	eax = message;
-	ecx = GameObjectEntry_handle(edx);
+	game_object_entry = entry;
+	game_object_message = message;
+	handle = GameObjectEntry_handle(game_object_entry);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFF9u)
+	if (id == 0xFFF9u)
 	{
 		action = object;
-		entry = edx;
+		entry = game_object_entry;
 		AIAssignPathAction_Init(action, entry);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xFFFEu)
+	if (id == 0xFFFEu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2328u)
+	if (id == 0x2328u)
 	{
 		esi = object;
 		AIAssignPathActionAssignTarget(esi);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0xF009u)
+	if (id == 0xF009u)
 	{
 		node = data;
-		action_handle = ecx;
+		action_handle = handle;
 		ActionRetarget(action_handle, node);
 		eax = 1u;
 		return eax;
 	}
-	if (eax == 0x2329u || eax == 0xFFFAu)
+	if (id == 0x2329u || id == 0xFFFAu)
 	{
 		eax = 1u;
 		return eax;
@@ -7105,77 +7105,77 @@ void AIAssignPathAction_Register(uint32_t family)
    up-to-100 objects with EntitySetAIEnabled. */
 uint32_t AIEnabledActionToggleObjectsEnabled(uint32_t action)
 {
-	uint32_t eax = 0, ebp = 0, edi = 0, enabled = 0, entity = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node_handle = 0;
+	uint32_t eax = 0, ebp = 0, edi = 0, enabled = 0, entity = 0, entity_ai = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, node_handle = 0;
 
-	eax = Action_done(action);
-	if (eax != 0u)
-		return eax;
-	eax = Action_second_target(action);
-	if (eax == 0u)
-		return eax;
-	if ((eax & 0x7C0000u) != 0x80000u)
+	entity_ai = Action_done(action);
+	if (entity_ai != 0u)
+		return entity_ai;
+	entity_ai = Action_second_target(action);
+	if (entity_ai == 0u)
+		return entity_ai;
+	if ((entity_ai & 0x7C0000u) != 0x80000u)
 	{
-		eax = Action_target(action);
-		if ((eax & 0x7C0000u) != 0x2C0000u || (eax & 0x3F800u) != 0x7800u)
-			return eax;
-		node_handle = eax;
-		eax = NodeGetOwnPart(node_handle);
-		if (eax == 0u)
+		entity_ai = Action_target(action);
+		if ((entity_ai & 0x7C0000u) != 0x2C0000u || (entity_ai & 0x3F800u) != 0x7800u)
+			return entity_ai;
+		node_handle = entity_ai;
+		entity_ai = NodeGetOwnPart(node_handle);
+		if (entity_ai == 0u)
 		{
 			Action_done(action) = 1u;
-			return eax;
+			return entity_ai;
 		}
 		ebp = 0u;
-		edi = eax + 0x18u;
+		edi = entity_ai + 0x18u;
 		do
 		{
-			eax = MEM32(edi + 0x194u);
-			if (eax != 0u)
+			entity_ai = MEM32(edi + 0x194u);
+			if (entity_ai != 0u)
 			{
-				eax = MEM32(edi);
-				if (eax != GameObjectLastHandle)
+				entity_ai = MEM32(edi);
+				if (entity_ai != GameObjectLastHandle)
 				{
-					handle = eax;
-					GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-					esi = eax;
+					handle = entity_ai;
+					GameObjectFromHandle(handle, &entity_ai, &ignored, &ignored_2);
+					esi = entity_ai;
 				}
 				else
 					esi = GameObjectLastObject;
 				if (esi != 0u)
 				{
 					entity = esi;
-					eax = EntityGetAI(entity);
-					if (eax == 0u)
-						return eax;
-					enabled = ~EntityAI_flags(eax) & 1u;
+					entity_ai = EntityGetAI(entity);
+					if (entity_ai == 0u)
+						return entity_ai;
+					enabled = ~EntityAI_flags(entity_ai) & 1u;
 					entity = esi;
-					eax = EntitySetAIEnabled(entity, enabled);
+					entity_ai = EntitySetAIEnabled(entity, enabled);
 				}
 			}
 			ebp++;
 			edi += 4u;
 		} while ((int32_t)ebp < 0x64);
 		Action_done(action) = 1u;
-		return eax;
+		return entity_ai;
 	}
-	if (eax != GameObjectLastHandle)
+	if (entity_ai != GameObjectLastHandle)
 	{
-		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		esi = eax;
+		handle = entity_ai;
+		GameObjectFromHandle(handle, &entity_ai, &ignored, &ignored_2);
+		esi = entity_ai;
 	}
 	else
 		esi = GameObjectLastObject;
 	if (esi == 0u)
 	{
 		Action_done(action) = 1u;
-		return eax;
+		return entity_ai;
 	}
 	entity = esi;
-	eax = EntityGetAI(entity);
-	if (eax == 0u)
-		return eax;
-	enabled = ~EntityAI_flags(eax) & 1u;
+	entity_ai = EntityGetAI(entity);
+	if (entity_ai == 0u)
+		return entity_ai;
+	enabled = ~EntityAI_flags(entity_ai) & 1u;
 	entity = esi;
 	eax = EntitySetAIEnabled(entity, enabled);
 	Action_done(action) = 1u;
@@ -7186,78 +7186,78 @@ uint32_t AIEnabledActionToggleObjectsEnabled(uint32_t action)
    and calls EntitySetAIEnabled with the inverse of its enabled bit, then clears +0x40. */
 uint32_t AIEnabledActionToggleObjectEnabled(uint32_t action)
 {
-	uint32_t eax = 0, enabled = 0, entity = 0;
+	uint32_t enabled = 0, entity = 0, entity_ai = 0;
 
-	eax = Action_done(action);
-	if (eax != 0u)
+	entity_ai = Action_done(action);
+	if (entity_ai != 0u)
 	{
-		eax = Action_target(action);
-		if (eax != 0u)
+		entity_ai = Action_target(action);
+		if (entity_ai != 0u)
 		{
 			entity = 0u;
-			eax = EntityGetAI(entity);
-			if (eax != 0u)
+			entity_ai = EntityGetAI(entity);
+			if (entity_ai != 0u)
 			{
-				enabled = ~EntityAI_flags(eax) & 1u;
+				enabled = ~EntityAI_flags(entity_ai) & 1u;
 				entity = 0u;
-				eax = EntitySetAIEnabled(entity, enabled);
+				entity_ai = EntitySetAIEnabled(entity, enabled);
 				Action_done(action) = 0u;
 			}
 		}
 	}
-	return eax;
+	return entity_ai;
 }
 
 /* The AIEnabledAction type's state machine: how its objects answer each message in each state
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t AIEnabledAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action = 0, action_2 = 0, action_handle = 0, eax = 0, ecx = 0, edx = 0, node = 0;
+	uint32_t action = 0, action_2 = 0, action_3 = 0, action_4 = 0, action_handle = 0, eax = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, node = 0;
 
-	ecx = entry;
-	eax = message;
-	edx = GameObjectEntry_handle(ecx);
+	game_object_entry = entry;
+	game_object_message = message;
+	handle = GameObjectEntry_handle(game_object_entry);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	eax = GameObjectMessage_id(eax);
-	if (eax == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (eax != 0xFFF9u)
+	if (id != 0xFFF9u)
 	{
-		if (eax == 0xFFFEu)
+		if (id == 0xFFFEu)
 		{
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0xF009u)
+		if (id == 0xF009u)
 		{
 			node = data;
-			action_handle = edx;
+			action_handle = handle;
 			ActionRetarget(action_handle, node);
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0x2328u)
+		if (id == 0x2328u)
 		{
-			action = object;
-			AIEnabledActionToggleObjectsEnabled(action);
+			action_3 = object;
+			AIEnabledActionToggleObjectsEnabled(action_3);
 			eax = 1u;
 			return eax;
 		}
-		if (eax == 0x2329u)
+		if (id == 0x2329u)
 		{
-			action_2 = object;
-			AIEnabledActionToggleObjectEnabled(action_2);
+			action_4 = object;
+			AIEnabledActionToggleObjectEnabled(action_4);
 			eax = 1u;
 			return eax;
 		}
-		if (eax != 0xFFFAu)
+		if (id != 0xFFFAu)
 		{
 			eax = 0u;
 			return eax;
@@ -7265,16 +7265,16 @@ uint32_t AIEnabledAction_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 		eax = 1u;
 		return eax;
 	}
-	eax = object;
-	edx = eax;
-	MEM32(Action_name_VA(edx)) = MEM32(AIEnabledActionNameText_VA);
-	MEM32(Action_name_VA(edx) + 0x4u) = MEM32(AIEnabledActionNameText_VA + 0x4u);
-	MEM16(Action_name_VA(edx) + 0x8u) = MEM16(AIEnabledActionNameText_VA + 0x8u);
-	MEM8(Action_name_VA(edx) + 0xAu) = MEM8(AIEnabledActionNameText_VA + 0xAu);
-	Action_target(eax) = 0u;
-	Action_second_target(eax) = 0u;
-	Action_done(eax) = 0u;
-	GameObjectEntry_timer(ecx) = -1;
+	action = object;
+	action_2 = action;
+	MEM32(Action_name_VA(action_2)) = MEM32(AIEnabledActionNameText_VA);
+	MEM32(Action_name_VA(action_2) + 0x4u) = MEM32(AIEnabledActionNameText_VA + 0x4u);
+	MEM16(Action_name_VA(action_2) + 0x8u) = MEM16(AIEnabledActionNameText_VA + 0x8u);
+	MEM8(Action_name_VA(action_2) + 0xAu) = MEM8(AIEnabledActionNameText_VA + 0xAu);
+	Action_target(action) = 0u;
+	Action_second_target(action) = 0u;
+	Action_done(action) = 0u;
+	GameObjectEntry_timer(game_object_entry) = -1;
 	eax = 1u;
 	return eax;
 }
@@ -7298,17 +7298,17 @@ void AIEnabledAction_Register(uint32_t family)
    0x1A6128-0x1A6132) into the state, zeroing field 0x50 and setting the caller's field 0x18 to -1. */
 void NodeStateActionResetNode(uint32_t handle, uint32_t action, uint32_t entry)
 {
-	uint32_t action_handle = 0, edx = 0;
+	uint32_t action_handle = 0, node_state_action = 0;
 	uint32_t saved_entry = 0;
 
 	saved_entry = entry;
 	action_handle = handle;
 	ActionClear(action_handle);
-	edx = action;
-	MEM32(Action_name_VA(edx)) = MEM32(NodeStateActionNameText_VA);
-	MEM32(Action_name_VA(edx) + 0x4u) = MEM32(NodeStateActionNameText_VA + 0x4u);
-	MEM16(Action_name_VA(edx) + 0x8u) = MEM16(NodeStateActionNameText_VA + 0x8u);
-	MEM8(Action_name_VA(edx) + 0xAu) = MEM8(NodeStateActionNameText_VA + 0xAu);
+	node_state_action = action;
+	MEM32(Action_name_VA(node_state_action)) = MEM32(NodeStateActionNameText_VA);
+	MEM32(Action_name_VA(node_state_action) + 0x4u) = MEM32(NodeStateActionNameText_VA + 0x4u);
+	MEM16(Action_name_VA(node_state_action) + 0x8u) = MEM16(NodeStateActionNameText_VA + 0x8u);
+	MEM8(Action_name_VA(node_state_action) + 0xAu) = MEM8(NodeStateActionNameText_VA + 0xAu);
 	NodeStateAction_state(action) = 0;
 	MEM32(saved_entry + 0x18u) = 0xFFFFFFFFu;
 }
@@ -7318,54 +7318,54 @@ void NodeStateActionResetNode(uint32_t handle, uint32_t action, uint32_t entry)
    mode field 0x50, or inverted from the object's field 0xC8 when the mode is 0), then sets the flag. */
 void NodeStateActionActivateObject(uint32_t esi)
 {
-	uint32_t eax = 0, ecx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle = 0, state = 0;
+	uint32_t handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, node = 0, state = 0, state_2 = 0, state_3 = 0, target = 0, target_2 = 0;
 
 	if (Action_done(esi) != 0u)
 		return;
-	eax = Action_target(esi);
-	if (eax == 0u)
+	target = Action_target(esi);
+	if (target == 0u)
 		return;
-	if (eax != GameObjectLastHandle)
+	if (target != GameObjectLastHandle)
 	{
-		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		handle = target;
+		GameObjectFromHandle(handle, &node, &ignored, &ignored_2);
 	}
 	else
-		eax = GameObjectLastObject;
-	ecx = NodeStateAction_state(esi);
-	if (ecx != 0u)
+		node = GameObjectLastObject;
+	state_2 = NodeStateAction_state(esi);
+	if (state_2 != 0u)
 	{
-		if (ecx == 1u)
+		if (state_2 == 1u)
 		{
-			state = ecx;
-			object_handle = Action_target(esi);
-			GameObjectSendSetOrToggleState(object_handle, state, &ignored_3, &esi);
+			state_3 = state_2;
+			target_2 = Action_target(esi);
+			GameObjectSendSetOrToggleState(target_2, state_3, &ignored_3, &esi);
 			MEM32(esi + 0x40u) = 1u;
 			return;
 		}
-		if (ecx == 2u)
+		if (state_2 == 2u)
 		{
-			state = ecx;
-			object_handle = Action_target(esi);
-			GameObjectSendSetOrToggleState(object_handle, state, &ignored_3, &esi);
+			state_3 = state_2;
+			target_2 = Action_target(esi);
+			GameObjectSendSetOrToggleState(target_2, state_3, &ignored_3, &esi);
 		}
 		MEM32(esi + 0x40u) = 1u;
 		return;
 	}
-	eax = Node_state(eax);
-	if (eax == 2u)
+	state = Node_state(node);
+	if (state == 2u)
 	{
-		state = 1u;
-		object_handle = Action_target(esi);
-		GameObjectSendSetOrToggleState(object_handle, state, &ignored_3, &esi);
+		state_3 = 1u;
+		target_2 = Action_target(esi);
+		GameObjectSendSetOrToggleState(target_2, state_3, &ignored_3, &esi);
 		MEM32(esi + 0x40u) = 1u;
 		return;
 	}
-	if (eax == 1u)
+	if (state == 1u)
 	{
-		state = 2u;
-		object_handle = Action_target(esi);
-		GameObjectSendSetOrToggleState(object_handle, state, &ignored_3, &esi);
+		state_3 = 2u;
+		target_2 = Action_target(esi);
+		GameObjectSendSetOrToggleState(target_2, state_3, &ignored_3, &esi);
 		MEM32(esi + 0x40u) = 1u;
 		return;
 	}
@@ -7377,34 +7377,34 @@ void NodeStateActionActivateObject(uint32_t esi)
    object's field 0xC8 is 2, else 2), then clears the flag. */
 void NodeStateActionDeactivateObject(uint32_t action)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle = 0, state = 0;
+	uint32_t handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, node = 0, state = 0, state_2 = 0, target = 0, target_2 = 0;
 
 	if (Action_done(action) == 0u)
 		return;
-	eax = Action_target(action);
-	if (eax == 0u)
+	target = Action_target(action);
+	if (target == 0u)
 		return;
-	if (eax != GameObjectLastHandle)
+	if (target != GameObjectLastHandle)
 	{
-		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		handle = target;
+		GameObjectFromHandle(handle, &node, &ignored, &ignored_2);
 	}
 	else
-		eax = GameObjectLastObject;
-	eax = Node_state(eax);
-	if (eax == 2u)
+		node = GameObjectLastObject;
+	state = Node_state(node);
+	if (state == 2u)
 	{
-		state = 1u;
-		object_handle = Action_target(action);
-		GameObjectSendSetOrToggleState(object_handle, state, &ignored_3, &action);
+		state_2 = 1u;
+		target_2 = Action_target(action);
+		GameObjectSendSetOrToggleState(target_2, state_2, &ignored_3, &action);
 		MEM32(action + 0x40u) = 0u;
 		return;
 	}
-	if (eax == 1u)
+	if (state == 1u)
 	{
-		state = 2u;
-		object_handle = Action_target(action);
-		GameObjectSendSetOrToggleState(object_handle, state, &ignored_3, &action);
+		state_2 = 2u;
+		target_2 = Action_target(action);
+		GameObjectSendSetOrToggleState(target_2, state_2, &ignored_3, &action);
 	}
 	MEM32(action + 0x40u) = 0u;
 }
@@ -7415,7 +7415,7 @@ void NodeStateActionFormatText(uint32_t action, uint32_t text)
 {
 	uint8_t eax_2 = 0, edx = 0;
 	uint16_t eax_3 = 0;
-	uint32_t arg2 = 0, arg3 = 0, buffer = 0, eax = 0, edx_2 = 0, format = 0, ignored = 0, object_handle = 0;
+	uint32_t arg2 = 0, arg3 = 0, buffer = 0, eax = 0, edx_2 = 0, format = 0, ignored = 0, object_handle = 0, target = 0;
 	uint32_t saved_text = 0;
 	uint32_t t1 = 0, t2 = 0;
 
@@ -7451,12 +7451,12 @@ void NodeStateActionFormatText(uint32_t action, uint32_t text)
 		else
 			MEM16(g_esp) = 0x3Fu;
 	}
-	eax = Action_target(action);
-	if (eax == 0u)
+	target = Action_target(action);
+	if (target == 0u)
 		eax = NotAssignedText_VA;
 	else
 	{
-		object_handle = eax;
+		object_handle = target;
 		NodeFormatNameAndIndex(object_handle, &eax, &ignored);
 	}
 	edx_2 = saved_text;
@@ -7473,60 +7473,60 @@ void NodeStateActionFormatText(uint32_t action, uint32_t text)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t NodeStateAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t action = 0, action_2 = 0, action_handle = 0, eax = 0, ecx = 0, esi = 0, node = 0, text = 0;
+	uint32_t action = 0, action_2 = 0, action_handle = 0, eax = 0, esi = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, node = 0, text = 0;
 	uint32_t saved_object = 0;
 
 	saved_object = object;
-	eax = entry;
-	ecx = GameObjectEntry_handle(eax);
-	esi = message;
+	game_object_entry = entry;
+	handle = GameObjectEntry_handle(game_object_entry);
+	game_object_message = message;
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	esi = GameObjectMessage_id(esi);
-	if (esi == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (esi == 0xFFF9u)
+	if (id == 0xFFF9u)
 	{
 		action_2 = object;
-		entry = eax;
-		NodeStateActionResetNode(ecx, action_2, entry);
+		entry = game_object_entry;
+		NodeStateActionResetNode(handle, action_2, entry);
 		eax = 1u;
 		return eax;
 	}
-	if (esi == 0xFFFEu)
+	if (id == 0xFFFEu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (esi == 0xF009u)
+	if (id == 0xF009u)
 	{
 		node = data;
-		action_handle = ecx;
+		action_handle = handle;
 		ActionRetarget(action_handle, node);
 		eax = 1u;
 		return eax;
 	}
-	if (esi == 0x2328u)
+	if (id == 0x2328u)
 	{
 		esi = object;
 		NodeStateActionActivateObject(esi);
 		eax = 1u;
 		return eax;
 	}
-	if (esi == 0x2329u)
+	if (id == 0x2329u)
 	{
 		action_2 = object;
 		NodeStateActionDeactivateObject(action_2);
 		eax = 1u;
 		return eax;
 	}
-	if (esi == 0x232Au)
+	if (id == 0x232Au)
 	{
 		text = data;
 		action = saved_object;
@@ -7534,7 +7534,7 @@ uint32_t NodeStateAction_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 		eax = 1u;
 		return eax;
 	}
-	if (esi != 0xFFFAu)
+	if (id != 0xFFFAu)
 	{
 		eax = 0u;
 		return eax;

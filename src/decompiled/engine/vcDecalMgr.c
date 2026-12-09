@@ -139,16 +139,16 @@ uint32_t vcDecalMgr_Create(uint32_t edx)
    pools, then the manager. */
 uint32_t vcDecalMgr_Destroy(uint32_t object)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ptr = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, edx = 0, groups = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ptr = 0, requests = 0, vc_decal_mgr = 0;
 
-	esi = object;
+	vc_decal_mgr = object;
 	ebx = 0u;
-	if (vcDecalMgr_group_count(esi) > 0)
+	if (vcDecalMgr_group_count(vc_decal_mgr) > 0)
 	{
 		edi = 0u;
 		do
 		{
-			eax = MEM32(edi + vcDecalMgr_groups(esi));
+			eax = MEM32(edi + vcDecalMgr_groups(vc_decal_mgr));
 			if (eax != 0u)
 			{
 				handle = eax;
@@ -157,14 +157,14 @@ uint32_t vcDecalMgr_Destroy(uint32_t object)
 				ignored_2 = g_ecx;
 				ignored_3 = g_edx;
 			}
-			edx = MEM32(vcDecalMgr_groups(esi) + edi + 0x30u);
+			edx = MEM32(vcDecalMgr_groups(vc_decal_mgr) + edi + 0x30u);
 			ptr = edx;
 			g_edx = edx;
 			x86_call(crt_free, 0x001300F1u, 1, ptr);
 			ignored = g_eax;
 			ignored_2 = g_ecx;
 			edx = g_edx;
-			ptr = MEM32(vcDecalMgr_groups(esi) + edi + 0x24u);
+			ptr = MEM32(vcDecalMgr_groups(vc_decal_mgr) + edi + 0x24u);
 			g_edx = edx;
 			x86_call(crt_free, 0x001300FEu, 1, ptr);
 			ignored = g_eax;
@@ -172,35 +172,35 @@ uint32_t vcDecalMgr_Destroy(uint32_t object)
 			edx = g_edx;
 			ebx++;
 			edi += 0x34u;
-		} while ((int32_t)ebx < vcDecalMgr_group_count(esi));
+		} while ((int32_t)ebx < vcDecalMgr_group_count(vc_decal_mgr));
 	}
-	edx = vcDecalMgr_triangles(esi);
+	edx = vcDecalMgr_triangles(vc_decal_mgr);
 	ptr = edx;
 	g_edx = edx;
 	x86_call(crt_free, 0x00130115u, 1, ptr);
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;
-	ptr = vcDecalMgr_groups(esi);
+	groups = vcDecalMgr_groups(vc_decal_mgr);
 	g_edx = edx;
-	x86_call(crt_free, 0x0013011Eu, 1, ptr);
+	x86_call(crt_free, 0x0013011Eu, 1, groups);
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;
-	ptr = vcDecalMgr_requests(esi);
+	requests = vcDecalMgr_requests(vc_decal_mgr);
 	g_edx = edx;
-	x86_call(crt_free, 0x00130127u, 1, ptr);
+	x86_call(crt_free, 0x00130127u, 1, requests);
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;
-	edx = vcDecalMgr_recent(esi);
+	edx = vcDecalMgr_recent(vc_decal_mgr);
 	ptr = edx;
 	g_edx = edx;
 	x86_call(crt_free, 0x00130130u, 1, ptr);
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;
-	ptr = esi;
+	ptr = vc_decal_mgr;
 	g_edx = edx;
 	x86_call(crt_free, 0x00130136u, 1, ptr);
 	eax = g_eax;
@@ -213,18 +213,18 @@ uint32_t vcDecalMgr_Destroy(uint32_t object)
    (vcObjectCollectChanged), and hands back the changed bits with theirs. */
 uint32_t vcDecalMgr_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, list_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, handle = 0, list_2 = 0, terrain = 0, vc_decal_mgr = 0;
 	uint32_t saved_list = 0, saved_changed = 0;
 
 	saved_changed = changed;
 	saved_list = list;
-	esi = object;
+	vc_decal_mgr = object;
 	list_2 = list;
-	handle = vcDecalMgr_terrain(esi);
-	eax = x86_call(vcObjectCollectChanged_entry, 0x00130155u, 2, handle, list_2);
+	terrain = vcDecalMgr_terrain(vc_decal_mgr);
+	eax = x86_call(vcObjectCollectChanged_entry, 0x00130155u, 2, terrain, list_2);
 	ebp = saved_changed | eax;
 	edi = 0u;
-	if (vcDecalMgr_group_count(esi) <= 0)
+	if (vcDecalMgr_group_count(vc_decal_mgr) <= 0)
 	{
 		eax = ebp;
 		return eax;
@@ -233,12 +233,12 @@ uint32_t vcDecalMgr_Collect(uint32_t object, uint32_t changed, uint32_t list)
 	do
 	{
 		list_2 = saved_list;
-		handle = MEM32(vcDecalMgr_groups(esi) + ebx);
+		handle = MEM32(vcDecalMgr_groups(vc_decal_mgr) + ebx);
 		eax = x86_call(vcObjectCollectChanged_entry, 0x00130181u, 2, handle, list_2);
 		ebp |= eax;
 		edi++;
 		ebx += 0x34u;
-	} while ((int32_t)edi < vcDecalMgr_group_count(esi));
+	} while ((int32_t)edi < vcDecalMgr_group_count(vc_decal_mgr));
 	eax = ebp;
 	return eax;
 }
@@ -247,18 +247,18 @@ uint32_t vcDecalMgr_Collect(uint32_t object, uint32_t changed, uint32_t list)
    the group objects when asked with the children. */
 uint32_t vcDecalMgr_GetSize(uint32_t object, uint32_t what)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, what_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, group_count = 0, handle = 0, vc_decal_mgr = 0, what_2 = 0;
 	uint32_t saved_what = 0;
 	uint32_t t1 = 0;
 
 	saved_what = what;
-	esi = object;
-	edx = vcDecalMgr_group_count(esi);
-	edi = edx * 0x34u + (vcDecalMgr_triangle_capacity(esi) * 3u + vcDecalMgr_recent_capacity(esi) + vcDecalMgr_request_capacity(esi)) * 5u * 4u + 0x30u;
-	if ((int32_t)edx > 0)
+	vc_decal_mgr = object;
+	group_count = vcDecalMgr_group_count(vc_decal_mgr);
+	edi = group_count * 0x34u + (vcDecalMgr_triangle_capacity(vc_decal_mgr) * 3u + vcDecalMgr_recent_capacity(vc_decal_mgr) + vcDecalMgr_request_capacity(vc_decal_mgr)) * 5u * 4u + 0x30u;
+	if ((int32_t)group_count > 0)
 	{
-		eax = vcDecalMgr_groups(esi) + 0x20u;
-		ebx = edx;
+		eax = vcDecalMgr_groups(vc_decal_mgr) + 0x20u;
+		ebx = group_count;
 		do
 		{
 			ecx = MEM32(eax) * 9u;
@@ -271,18 +271,18 @@ uint32_t vcDecalMgr_GetSize(uint32_t object, uint32_t what)
 	if (what != 0u)
 	{
 		ebx = 0u;
-		if ((int32_t)edx > 0)
+		if ((int32_t)group_count > 0)
 		{
 			ebp = 0u;
 			do
 			{
 				what_2 = saved_what;
-				handle = MEM32(vcDecalMgr_groups(esi) + ebp);
+				handle = MEM32(vcDecalMgr_groups(vc_decal_mgr) + ebp);
 				eax = x86_call(vcObjectGetSize_entry, 0x00130201u, 2, handle, what_2);
 				edi += eax;
 				ebx++;
 				ebp += 0x34u;
-			} while ((int32_t)ebx < vcDecalMgr_group_count(esi));
+			} while ((int32_t)ebx < vcDecalMgr_group_count(vc_decal_mgr));
 		}
 	}
 	eax = edi;
@@ -293,7 +293,7 @@ uint32_t vcDecalMgr_GetSize(uint32_t object, uint32_t what)
    list; says whether there was one. */
 uint32_t DecalMgrRecentAdd(uint32_t object, uint32_t position, uint32_t size, uint32_t time)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, vector3 = 0;
 
 	ecx = object;
 	esi = MEM32(ecx + 0x24u);
@@ -317,10 +317,10 @@ uint32_t DecalMgrRecentAdd(uint32_t object, uint32_t position, uint32_t size, ui
 	}
 	eax = (eax * 5u) << 2;
 	MEM32(edi + eax + 0x10u) = time;
-	edx = position;
-	MEM32(eax + MEM32(ecx + 0x28u)) = Vector3_x_BITS(edx);
-	MEM32(eax + MEM32(ecx + 0x28u) + 4u) = Vector3_y_BITS(edx);
-	MEM32(eax + MEM32(ecx + 0x28u) + 8u) = Vector3_z_BITS(edx);
+	vector3 = position;
+	MEM32(eax + MEM32(ecx + 0x28u)) = Vector3_x_BITS(vector3);
+	MEM32(eax + MEM32(ecx + 0x28u) + 4u) = Vector3_y_BITS(vector3);
+	MEM32(eax + MEM32(ecx + 0x28u) + 8u) = Vector3_z_BITS(vector3);
 	MEM32(eax + MEM32(ecx + 0x28u) + 0xCu) = size;
 	eax = 1u;
 	return eax;
@@ -594,7 +594,7 @@ uint32_t DecalMgrNoteRecentDecal(uint32_t handle, uint32_t position, uint32_t si
    just now or the queue is full. */
 uint32_t DecalMgrRequestDecal(uint32_t handle, uint32_t position, uint32_t size)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebx = 0, edx = 0, esi = 0, vector3 = 0;
 
 	eax = handle;
 	if (eax != vcObjectCacheHandle)
@@ -614,16 +614,16 @@ uint32_t DecalMgrRequestDecal(uint32_t handle, uint32_t position, uint32_t size)
 	if (MEM32(esi + 0x1Cu) != MEM32(esi + 0x18u))
 	{
 		ebx = size;
-		edi = position;
+		vector3 = position;
 		size = ebx;
-		position = edi;
+		position = vector3;
 		handle = eax;
 		eax = DecalMgrNoteRecentDecal(handle, position, size);
 		if (eax != 0u)
 		{
-			MEM32(MEM32(esi + 0x20u) + MEM32(esi + 0x1Cu) * 5u * 4u) = Vector3_x_BITS(edi);
-			MEM32(MEM32(esi + 0x20u) + MEM32(esi + 0x1Cu) * 5u * 4u + 4u) = Vector3_y_BITS(edi);
-			MEM32(MEM32(esi + 0x20u) + MEM32(esi + 0x1Cu) * 5u * 4u + 8u) = Vector3_z_BITS(edi);
+			MEM32(MEM32(esi + 0x20u) + MEM32(esi + 0x1Cu) * 5u * 4u) = Vector3_x_BITS(vector3);
+			MEM32(MEM32(esi + 0x20u) + MEM32(esi + 0x1Cu) * 5u * 4u + 4u) = Vector3_y_BITS(vector3);
+			MEM32(MEM32(esi + 0x20u) + MEM32(esi + 0x1Cu) * 5u * 4u + 8u) = Vector3_z_BITS(vector3);
 			eax = MEM32(esi + 0x20u);
 			MEM32(eax + MEM32(esi + 0x1Cu) * 5u * 4u + 0xCu) = ebx;
 			MEM32(esi + 0x1Cu) = MEM32(esi + 0x1Cu) + 1u;

@@ -51,16 +51,16 @@ uint32_t vcSnd_LoadChunk(uint32_t file, uint32_t snd)
 /* Frees a vcSnd's data and clears its fields from +8 on. */
 uint32_t vcSndFreeData(uint32_t edx, uint32_t snd)
 {
-	uint32_t edi = 0, ignored = 0, ignored_2 = 0, ptr = 0;
+	uint32_t data = 0, ignored = 0, ignored_2 = 0, vc_snd = 0;
 
-	edi = snd;
-	ptr = vcSnd_data(edi);
+	vc_snd = snd;
+	data = vcSnd_data(vc_snd);
 	g_edx = edx;
-	x86_call(crt_free, 0x0010CB11u, 1, ptr);
+	x86_call(crt_free, 0x0010CB11u, 1, data);
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;
-	x86_rep_stos32(edi + 8u, 0u, 7u);
+	x86_rep_stos32(vc_snd + 8u, 0u, 7u);
 	return edx;
 }
 

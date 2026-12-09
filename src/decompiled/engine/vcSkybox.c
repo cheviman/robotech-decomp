@@ -29,13 +29,13 @@ uint32_t vcSkybox_Create(uint32_t edx)
 /* The vcSkybox class destroy: lets go of each of its objects (the count at +4) and frees it. */
 uint32_t vcSkybox_Destroy(uint32_t edx, uint32_t object)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ptr = 0;
+	uint32_t eax = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ptr = 0, vc_skybox = 0;
 
-	ebx = object;
+	vc_skybox = object;
 	esi = 0u;
-	if (vcSkybox_object_count(ebx) <= 0)
+	if (vcSkybox_object_count(vc_skybox) <= 0)
 	{
-		ptr = ebx;
+		ptr = vc_skybox;
 		g_edx = edx;
 		x86_call(crt_free, 0x001366C0u, 1, ptr);
 		eax = g_eax;
@@ -43,7 +43,7 @@ uint32_t vcSkybox_Destroy(uint32_t edx, uint32_t object)
 		edx = g_edx;
 		return eax;
 	}
-	edi = ebx + 8u;
+	edi = vc_skybox + 8u;
 	do
 	{
 		handle = MEM32(edi);
@@ -54,8 +54,8 @@ uint32_t vcSkybox_Destroy(uint32_t edx, uint32_t object)
 		edx = g_edx;
 		esi++;
 		edi += 4u;
-	} while ((int32_t)esi < vcSkybox_object_count(ebx));
-	ptr = ebx;
+	} while ((int32_t)esi < vcSkybox_object_count(vc_skybox));
+	ptr = vc_skybox;
 	g_edx = edx;
 	x86_call(crt_free, 0x001366C0u, 1, ptr);
 	eax = g_eax;
@@ -67,19 +67,19 @@ uint32_t vcSkybox_Destroy(uint32_t edx, uint32_t object)
 /* The vcSkybox class collect: collects each of its objects and hands back the changed bits with theirs. */
 uint32_t vcSkybox_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, list_2 = 0;
+	uint32_t eax = 0, ebp = 0, edi = 0, esi = 0, handle = 0, list_2 = 0, vc_skybox = 0;
 	uint32_t saved_list = 0;
 
 	saved_list = list;
-	ebx = object;
+	vc_skybox = object;
 	esi = 0u;
-	if (vcSkybox_object_count(ebx) <= 0)
+	if (vcSkybox_object_count(vc_skybox) <= 0)
 	{
 		eax = changed;
 		return eax;
 	}
 	ebp = changed;
-	edi = ebx + 8u;
+	edi = vc_skybox + 8u;
 	do
 	{
 		list_2 = saved_list;
@@ -88,7 +88,7 @@ uint32_t vcSkybox_Collect(uint32_t object, uint32_t changed, uint32_t list)
 		ebp |= eax;
 		esi++;
 		edi += 4u;
-	} while ((int32_t)esi < vcSkybox_object_count(ebx));
+	} while ((int32_t)esi < vcSkybox_object_count(vc_skybox));
 	eax = ebp;
 	return eax;
 }
@@ -96,7 +96,7 @@ uint32_t vcSkybox_Collect(uint32_t object, uint32_t changed, uint32_t list)
 /* The vcSkybox size in bytes: 0x80, plus the sizes of its objects when asked with the children. */
 uint32_t vcSkybox_GetSize(uint32_t object, uint32_t with_children)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, what = 0;
+	uint32_t eax = 0, ebp = 0, edi = 0, esi = 0, handle = 0, vc_skybox = 0, what = 0;
 	uint32_t saved_with_children = 0;
 
 	saved_with_children = with_children;
@@ -106,14 +106,14 @@ uint32_t vcSkybox_GetSize(uint32_t object, uint32_t with_children)
 		eax = 0x80u;
 		return eax;
 	}
-	ebx = object;
+	vc_skybox = object;
 	esi = 0u;
-	if (vcSkybox_object_count(ebx) <= 0)
+	if (vcSkybox_object_count(vc_skybox) <= 0)
 	{
 		eax = ebp;
 		return eax;
 	}
-	edi = ebx + 8u;
+	edi = vc_skybox + 8u;
 	do
 	{
 		what = saved_with_children;
@@ -122,7 +122,7 @@ uint32_t vcSkybox_GetSize(uint32_t object, uint32_t with_children)
 		ebp += eax;
 		esi++;
 		edi += 4u;
-	} while ((int32_t)esi < vcSkybox_object_count(ebx));
+	} while ((int32_t)esi < vcSkybox_object_count(vc_skybox));
 	eax = ebp;
 	return eax;
 }
@@ -131,7 +131,7 @@ uint32_t vcSkybox_GetSize(uint32_t object, uint32_t with_children)
    (vcObjectReload). Hands back 1. */
 uint32_t vcSkybox_Reload(uint32_t file, uint32_t object)
 {
-	uint32_t bytes = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, file_2 = 0, handle = 0;
+	uint32_t bytes = 0, eax = 0, ebp = 0, edi = 0, esi = 0, file_2 = 0, handle = 0, vc_skybox = 0;
 	uint32_t saved_object = 0;
 
 	saved_object = object;
@@ -139,14 +139,14 @@ uint32_t vcSkybox_Reload(uint32_t file, uint32_t object)
 	bytes = 8u;
 	file_2 = ebp;
 	x86_call(vcFileSkip_entry, 0x0013677Fu, 2, file_2, bytes);
-	ebx = saved_object;
+	vc_skybox = saved_object;
 	esi = 0u;
-	if (vcSkybox_object_count(ebx) <= 0)
+	if (vcSkybox_object_count(vc_skybox) <= 0)
 	{
 		eax = 1u;
 		return eax;
 	}
-	edi = ebx + 8u;
+	edi = vc_skybox + 8u;
 	do
 	{
 		handle = MEM32(edi);
@@ -154,7 +154,7 @@ uint32_t vcSkybox_Reload(uint32_t file, uint32_t object)
 		x86_call(vcObjectReload_entry, 0x0013679Cu, 2, file_2, handle);
 		esi++;
 		edi += 4u;
-	} while ((int32_t)esi < vcSkybox_object_count(ebx));
+	} while ((int32_t)esi < vcSkybox_object_count(vc_skybox));
 	eax = 1u;
 	return eax;
 }
@@ -360,7 +360,7 @@ void SkyNodeDrawModels(uint32_t handle, uint32_t camera, uint32_t position)
    objects (SkyboxSetObjects). Hands back the new skybox. */
 uint32_t vcSkybox_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t count = 0, eax = 0, ebx = 0, edx = 0, object_handles = 0;
+	uint32_t eax = 0, ebx = 0, edx = 0, object_count = 0, object_handles = 0, vc_skybox = 0;
 
 	eax = handle;
 	if (eax != vcObjectCacheHandle)
@@ -377,12 +377,12 @@ uint32_t vcSkybox_Copy(uint32_t handle, uint32_t source)
 	}
 	else
 		ebx = vcObjectCacheData;
-	edx = source;
-	x86_rep_movs32(ebx, edx, 0x20u);
-	object_handles = edx + 8u;
-	count = vcSkybox_object_count(edx);
+	vc_skybox = source;
+	x86_rep_movs32(ebx, vc_skybox, 0x20u);
+	object_handles = vc_skybox + 8u;
+	object_count = vcSkybox_object_count(vc_skybox);
 	handle = eax;
-	SkyboxSetObjects(handle, count, object_handles);
+	SkyboxSetObjects(handle, object_count, object_handles);
 	eax = ebx;
 	return eax;
 }

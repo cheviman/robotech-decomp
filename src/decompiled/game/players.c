@@ -226,7 +226,7 @@ uint32_t PlayerCreateFromFile(uint32_t file, uint32_t object_type)
 uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 {
 	uint32_t zero = 0;
-	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, enabled = 0, entity = 0, entity_2 = 0, entity_handle = 0, esi = 0, family = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, matrix = 0, message_id = 0, mode = 0, mode_2 = 0, name = 0, node_handle = 0, object_handle = 0, pitch = 0, player_handle = 0, point = 0, port = 0, receiver = 0, roll = 0, sender = 0, skin = 0, start_data = 0, start_data_size = 0, type = 0, type_2 = 0, unit_type = 0, visible = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, enabled = 0, entity = 0, entity_2 = 0, entity_handle = 0, esi = 0, family = 0, handle = 0, heading = 0, hud = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, matrix = 0, message_id = 0, mode = 0, mode_2 = 0, name = 0, node_handle = 0, pitch = 0, player = 0, player_handle = 0, point = 0, port = 0, receiver = 0, roll = 0, sender = 0, skin = 0, start_data = 0, start_data_size = 0, type = 0, type_2 = 0, unit_type = 0, visible = 0;
 	uint32_t stack_7C = 0, saved_esi = 0, stack = 0, saved_two_players = 0, stack_200000 = 0;
 	uint32_t jump_target = 0, jump_target_2 = 0, jump_target_3 = 0;
 	double f0 = 0, f0_2 = 0;
@@ -513,13 +513,13 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 	if (ebx != GameObjectLastHandle)
 	{
 		handle = ebx;
-		GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
+		GameObjectFromHandle(handle, &player, &ignored_2, &ignored_3);
 	}
 	else
-		eax = GameObjectLastObject;
+		player = GameObjectLastObject;
 	visible = 1u;
-	object_handle = Player_hud(eax);
-	eax = HUDScreenSetEnemyTargetVisible(object_handle, visible);
+	hud = Player_hud(player);
+	eax = HUDScreenSetEnemyTargetVisible(hud, visible);
 	g_esp = g_esp + 0x68u;
 	return eax;
 }
@@ -611,35 +611,35 @@ double CameraSwingForAngle(uint32_t dead_zone, uint32_t ramp, uint32_t offset)
 /* Destroys what a player's view holds: its camera, radar, sniper screen and HUD. */
 void PlayerViewDestroy(uint32_t edx, uint32_t view)
 {
-	uint32_t camera = 0, eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t camera = 0, camera_2 = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player_view = 0, radar = 0, sniper_screen = 0;
 
-	esi = view;
-	eax = PlayerView_camera(esi);
-	if (eax != 0u)
+	player_view = view;
+	camera = PlayerView_camera(player_view);
+	if (camera != 0u)
 	{
-		camera = eax;
-		CameraFree(camera, &ignored, &edx);
+		camera_2 = camera;
+		CameraFree(camera_2, &ignored, &edx);
 	}
-	eax = PlayerView_radar(esi);
+	radar = PlayerView_radar(player_view);
+	if (radar != 0u)
+	{
+		handle = radar;
+		GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
+		PlayerView_radar(player_view) = 0u;
+	}
+	sniper_screen = PlayerView_sniper_screen(player_view);
+	if (sniper_screen != 0u)
+	{
+		handle = sniper_screen;
+		GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
+		PlayerView_sniper_screen(player_view) = 0u;
+	}
+	eax = MEM32(player_view + 0x34Cu);
 	if (eax != 0u)
 	{
 		handle = eax;
 		GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
-		PlayerView_radar(esi) = 0u;
-	}
-	eax = PlayerView_sniper_screen(esi);
-	if (eax != 0u)
-	{
-		handle = eax;
-		GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
-		PlayerView_sniper_screen(esi) = 0u;
-	}
-	eax = MEM32(esi + 0x34Cu);
-	if (eax != 0u)
-	{
-		handle = eax;
-		GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
-		MEM32(esi + 0x34Cu) = 0u;
+		MEM32(player_view + 0x34Cu) = 0u;
 	}
 }
 
@@ -896,11 +896,11 @@ void PlayerViewSetFieldOfView(uint32_t object, uint32_t fov, uint32_t *p_eax, ui
 /* Sets the view's gun_tilt, the angle that pitches the sniper view up or down. */
 uint32_t PlayerViewSetGunTilt(uint32_t object, uint32_t time)
 {
-	uint32_t eax = 0;
+	uint32_t player_view = 0;
 
-	eax = object;
-	PlayerView_gun_tilt(eax) = (float)x87_float(time);
-	return eax;
+	player_view = object;
+	PlayerView_gun_tilt(player_view) = (float)x87_float(time);
+	return player_view;
 }
 
 /* Smooths the chase camera: averages the unit's direction over the last camera_lag updates and eases
@@ -1869,7 +1869,7 @@ void PlayerHitsAdd(uint32_t player_index, uint32_t shots_hit, uint32_t missiles)
 /* Sets the text, the colour and the size of a player's HUD timer and whether it shows. */
 void PlayerTimerSetText(uint32_t player_index, uint32_t text, uint32_t colour, uint32_t size, uint32_t visible, uint32_t *p_eax, uint32_t *p_ebx)
 {
-	uint32_t eax = 0, element_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, text_buffer = 0;
+	uint32_t eax = 0, element_handle = 0, handle = 0, hud = 0, hud_screen = 0, ignored = 0, ignored_2 = 0, player = 0, text_buffer = 0;
 	uint32_t saved_visible = 0, saved_size = 0, saved_colour = 0, saved_text = 0;
 
 	saved_text = text;
@@ -1880,27 +1880,27 @@ void PlayerTimerSetText(uint32_t player_index, uint32_t text, uint32_t colour, u
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(handle, &player, &ignored, &ignored_2);
 	}
 	else
-		eax = GameObjectLastObject;
-	eax = Player_hud(eax);
-	if (eax != GameObjectLastHandle)
+		player = GameObjectLastObject;
+	hud = Player_hud(player);
+	if (hud != GameObjectLastHandle)
 	{
-		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		handle = hud;
+		GameObjectFromHandle(handle, &hud_screen, &ignored, &ignored_2);
 	}
 	else
-		eax = GameObjectLastObject;
-	if (eax != 0u)
+		hud_screen = GameObjectLastObject;
+	if (hud_screen != 0u)
 	{
-		eax = HUDScreen_timer(eax);
-		if (eax == 0u)
+		hud_screen = HUDScreen_timer(hud_screen);
+		if (hud_screen == 0u)
 		{
-			*p_eax = eax;
+			*p_eax = hud_screen;
 			return;
 		}
-		element_handle = eax;
+		element_handle = hud_screen;
 		text_buffer = saved_text;
 		colour = saved_colour;
 		size = saved_size;
@@ -1909,13 +1909,13 @@ void PlayerTimerSetText(uint32_t player_index, uint32_t text, uint32_t colour, u
 		TimerElementSetText(element_handle, text_buffer, colour, size, visible, p_eax, p_ebx);
 		return;
 	}
-	*p_eax = eax;
+	*p_eax = hud_screen;
 }
 
 /* Shows or hides a player's HUD timer. */
 void PlayerTimerSetVisible(uint32_t player, uint32_t visible)
 {
-	uint32_t eax = 0, element_handle = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, element_handle = 0, handle = 0, hud = 0, hud_screen = 0, ignored = 0, ignored_2 = 0, player_2 = 0, timer = 0;
 	uint32_t saved_visible = 0;
 
 	saved_visible = visible;
@@ -1923,24 +1923,24 @@ void PlayerTimerSetVisible(uint32_t player, uint32_t visible)
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(handle, &player_2, &ignored, &ignored_2);
 	}
 	else
-		eax = GameObjectLastObject;
-	eax = Player_hud(eax);
-	if (eax != GameObjectLastHandle)
+		player_2 = GameObjectLastObject;
+	hud = Player_hud(player_2);
+	if (hud != GameObjectLastHandle)
 	{
-		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		handle = hud;
+		GameObjectFromHandle(handle, &hud_screen, &ignored, &ignored_2);
 	}
 	else
-		eax = GameObjectLastObject;
-	if (eax != 0u)
+		hud_screen = GameObjectLastObject;
+	if (hud_screen != 0u)
 	{
-		eax = HUDScreen_timer(eax);
-		if (eax != 0u)
+		timer = HUDScreen_timer(hud_screen);
+		if (timer != 0u)
 		{
-			element_handle = eax;
+			element_handle = timer;
 			visible = saved_visible;
 			TimerElementSetVisible(element_handle, visible);
 			return;
@@ -2332,33 +2332,33 @@ void PlayerRequestModeChange(uint32_t ecx, uint32_t mode, uint32_t *p_eax, uint3
    model's node named by "GunEffectsText", the camera sound. */
 void PlayerSniperEnter(uint32_t ebp, uint32_t player)
 {
-	uint32_t eax = 0, edi = 0, fov = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, name = 0, object = 0, pitch = 0, position = 0, slot = 0, sound_handle = 0, time = 0;
+	uint32_t eax = 0, edi = 0, entity = 0, entity_2 = 0, fov = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, model = 0, name = 0, object = 0, pitch = 0, position = 0, slot = 0, sound_handle = 0, time = 0;
 	uint32_t t1 = 0;
 
-	eax = Player_entity(player);
+	entity = Player_entity(player);
 	g_esp = g_esp - 0x38u;
-	if (eax != GameObjectLastHandle)
+	if (entity != GameObjectLastHandle)
 	{
-		handle = eax;
+		handle = entity;
 		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		edi = eax;
+		entity_2 = eax;
 	}
 	else
-		edi = GameObjectLastObject;
+		entity_2 = GameObjectLastObject;
 	t1 = PlayerView_gun_text_slot(Player_view_VA(player));
 	Player_sniper_zoom_BITS(player) = 0x3E99999Au;
 	if (t1 == 0xFFFFFFFFu)
 	{
 		name = GunEffectsText_VA;
-		handle = Entity_model(edi);
-		eax = ObjectFindEmbeddedChildIndex(handle, name);
+		model = Entity_model(entity_2);
+		eax = ObjectFindEmbeddedChildIndex(model, name);
 		PlayerView_gun_text_slot(Player_view_VA(player)) = eax;
 	}
 	position = g_esp + 8u;
 	matrix_2 = g_esp + 0x14u;
 	slot = PlayerView_gun_text_slot(Player_view_VA(player));
-	handle = Entity_model(edi);
-	SceneObjectGetAttachedTransform(handle, slot, matrix_2, position, &ignored_3, &ignored);
+	model = Entity_model(entity_2);
+	SceneObjectGetAttachedTransform(model, slot, matrix_2, position, &ignored_3, &ignored);
 	pitch = g_esp;
 	heading = g_esp + 4u;
 	matrix = g_esp + 0x14u;
@@ -2390,16 +2390,16 @@ void PlayerSniperEnter(uint32_t ebp, uint32_t player)
    node if the view has not yet and records the time and the duration. */
 void PlayerViewStartSniperTurn(uint32_t player)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0, name = 0;
+	uint32_t eax = 0, entity = 0, handle = 0, ignored = 0, ignored_2 = 0, model = 0, name = 0;
 
-	eax = Player_entity(player);
-	if (eax != GameObjectLastHandle)
+	entity = Player_entity(player);
+	if (entity != GameObjectLastHandle)
 	{
-		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		handle = entity;
+		GameObjectFromHandle(handle, &entity, &ignored, &ignored_2);
 	}
 	else
-		eax = GameObjectLastObject;
+		entity = GameObjectLastObject;
 	if ((uint32_t)PlayerView_gun_text_slot(Player_view_VA(player)) != 0xFFFFFFFFu)
 	{
 		MEM32(Player_view_VA(player) + 0x33Cu) = vcGameTime;
@@ -2407,8 +2407,8 @@ void PlayerViewStartSniperTurn(uint32_t player)
 		return;
 	}
 	name = GunEffectsText_VA;
-	handle = Entity_model(eax);
-	eax = ObjectFindEmbeddedChildIndex(handle, name);
+	model = Entity_model(entity);
+	eax = ObjectFindEmbeddedChildIndex(model, name);
 	PlayerView_gun_text_slot(Player_view_VA(player)) = eax;
 	MEM32(Player_view_VA(player) + 0x33Cu) = vcGameTime;
 	MEM32(Player_view_VA(player) + 0x340u) = 0x1F4u;
@@ -2439,19 +2439,19 @@ uint32_t StatsSetPadPresses(uint32_t port)
    HUD's boundary warning. */
 uint32_t PlayerKeepInsideHeight(uint32_t entity)
 {
-	uint32_t eax = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, index = 0, object_handle = 0, value = 0;
-	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0;
+	uint32_t controller = 0, eax = 0, ecx = 0, entity_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, index = 0, object_handle = 0, value = 0;
+	double control_boost = 0, control_pitch = 0, f0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0;
 
-	esi = entity;
-	eax = Entity_flags(esi);
+	entity_2 = entity;
+	eax = Entity_flags(entity_2);
 	if ((int8_t)(eax >> 8) >= 0)
 		ecx = entity;
 	else
 	{
-		eax = Entity_controller(esi);
-		if (eax != GameObjectLastHandle)
+		controller = Entity_controller(entity_2);
+		if (controller != GameObjectLastHandle)
 		{
-			handle = eax;
+			handle = controller;
 			GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
 			ecx = MEM32(eax + 0x39Cu);
 		}
@@ -2466,9 +2466,9 @@ uint32_t PlayerKeepInsideHeight(uint32_t entity)
 	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);
 	if (f0 <= t1)
 		return eax;
-	if (!((double)Entity_orientation(esi)[5] > -0.1f) || !(x87_round((double)LevelBox_max_y(PlayerLevelBounds_VA) - (double)PlayerBoundsMargin) <= (double)Entity_position(esi)[1]))
+	if (!((double)Entity_orientation(entity_2)[5] > -0.1f) || !(x87_round((double)LevelBox_max_y(PlayerLevelBounds_VA) - (double)PlayerBoundsMargin) <= (double)Entity_position(entity_2)[1]))
 	{
-		f0 = (double)Entity_orientation(esi)[5];
+		f0 = (double)Entity_orientation(entity_2)[5];
 		t2 = 0.0f;
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
 		if (!(f0 < t2))
@@ -2483,7 +2483,7 @@ uint32_t PlayerKeepInsideHeight(uint32_t entity)
 			return eax;
 		}
 		f0 = x87_round((double)LevelBox_min_y(PlayerLevelBounds_VA) + (double)PlayerBoundsMargin);
-		t3 = (double)Entity_position(esi)[1];
+		t3 = (double)Entity_position(entity_2)[1];
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t3, 0u);
 		if (!(f0 >= t3))
 		{
@@ -2496,27 +2496,27 @@ uint32_t PlayerKeepInsideHeight(uint32_t entity)
 			}
 			return eax;
 		}
-		if (!((double)Entity_position(esi)[1] <= (double)LevelBox_min_y(PlayerLevelBounds_VA)))
+		if (!((double)Entity_position(entity_2)[1] <= (double)LevelBox_min_y(PlayerLevelBounds_VA)))
 		{
-			f0 = x87_round(x87_round(1.0 - x87_round(x87_round((double)Entity_position(esi)[1] - (double)LevelBox_min_y(PlayerLevelBounds_VA)) / (double)PlayerBoundsMargin)) * 5.0);
-			if (!(f0 > (double)Entity_control_pitch(esi)))
+			f0 = x87_round(x87_round(1.0 - x87_round(x87_round((double)Entity_position(entity_2)[1] - (double)LevelBox_min_y(PlayerLevelBounds_VA)) / (double)PlayerBoundsMargin)) * 5.0);
+			if (!(f0 > (double)Entity_control_pitch(entity_2)))
 			{
-				if (!((double)Entity_control_pitch(esi) > 1.0))
-					f0 = (double)Entity_control_pitch(esi);
+				if (!((double)Entity_control_pitch(entity_2) > 1.0))
+					f0 = (double)Entity_control_pitch(entity_2);
 				else
 					f0 = 1.0;
 			}
-			Entity_control_pitch(esi) = (float)f0;
+			Entity_control_pitch(entity_2) = (float)f0;
 		}
 		else
-			Entity_control_pitch_BITS(esi) = 0x3F800000u;
-		f0 = (double)Entity_control_boost(esi);
+			Entity_control_pitch_BITS(entity_2) = 0x3F800000u;
+		control_boost = (double)Entity_control_boost(entity_2);
 		t4 = 0.0f;
-		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
-		if (f0 < t4)
+		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(control_boost, t4, 0u);
+		if (control_boost < t4)
 		{
 			f0 = 0.0f;
-			Entity_control_boost(esi) = (float)f0;
+			Entity_control_boost(entity_2) = (float)f0;
 			if (ecx == 0u)
 				return eax;
 			value = 1u;
@@ -2525,13 +2525,13 @@ uint32_t PlayerKeepInsideHeight(uint32_t entity)
 			eax = HUDScreenSetBoundaryWarning(object_handle, index, value);
 			return eax;
 		}
-		f0 = (double)Entity_control_boost(esi);
+		control_boost = (double)Entity_control_boost(entity_2);
 		t5 = 0.3f;
-		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t5, 0u);
-		if (!(f0 > t5))
+		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(control_boost, t5, 0u);
+		if (!(control_boost > t5))
 		{
-			f0 = (double)Entity_control_boost(esi);
-			Entity_control_boost(esi) = (float)f0;
+			f0 = (double)Entity_control_boost(entity_2);
+			Entity_control_boost(entity_2) = (float)f0;
 			if (ecx == 0u)
 				return eax;
 			value = 1u;
@@ -2541,7 +2541,7 @@ uint32_t PlayerKeepInsideHeight(uint32_t entity)
 			return eax;
 		}
 		f0 = 0.3f;
-		Entity_control_boost(esi) = (float)f0;
+		Entity_control_boost(entity_2) = (float)f0;
 		if (ecx == 0u)
 			return eax;
 		value = 1u;
@@ -2550,12 +2550,12 @@ uint32_t PlayerKeepInsideHeight(uint32_t entity)
 		eax = HUDScreenSetBoundaryWarning(object_handle, index, value);
 		return eax;
 	}
-	f0 = (double)Entity_position(esi)[1];
+	f0 = (double)Entity_position(entity_2)[1];
 	t6 = (double)LevelBox_max_y(PlayerLevelBounds_VA);
 	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t6, 0u);
 	if (f0 >= t6)
 	{
-		Entity_control_pitch_BITS(esi) = 0xBF800000u;
+		Entity_control_pitch_BITS(entity_2) = 0xBF800000u;
 		if (ecx == 0u)
 			return eax;
 		value = 1u;
@@ -2564,21 +2564,21 @@ uint32_t PlayerKeepInsideHeight(uint32_t entity)
 		eax = HUDScreenSetBoundaryWarning(object_handle, index, value);
 		return eax;
 	}
-	f0 = x87_round(1.0 - x87_round(x87_round((double)LevelBox_max_y(PlayerLevelBounds_VA) - (double)Entity_position(esi)[1]) / (double)PlayerBoundsMargin));
-	f1 = (double)Entity_control_pitch(esi);
+	f0 = x87_round(1.0 - x87_round(x87_round((double)LevelBox_max_y(PlayerLevelBounds_VA) - (double)Entity_position(entity_2)[1]) / (double)PlayerBoundsMargin));
+	control_pitch = (double)Entity_control_pitch(entity_2);
 	t7 = -1.0;
-	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f1, t7, 1u);
-	if (!(f1 < t7))
+	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(control_pitch, t7, 1u);
+	if (!(control_pitch < t7))
 	{
 		f0 = x87_round(f0 * -5.0);
-		t8 = (double)Entity_control_pitch(esi);
+		t8 = (double)Entity_control_pitch(entity_2);
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t8, 1u);
 		if (!(f0 < t8))
-			f0 = (double)Entity_control_pitch(esi);
+			f0 = (double)Entity_control_pitch(entity_2);
 	}
 	else
 		f0 = -1.0;
-	Entity_control_pitch(esi) = (float)f0;
+	Entity_control_pitch(entity_2) = (float)f0;
 	if (ecx == 0u)
 		return eax;
 	value = 1u;
@@ -2593,23 +2593,23 @@ uint32_t PlayerKeepInsideHeight(uint32_t entity)
    boundary warning, keeping the edges it is near in the Player's bounds_bits. */
 uint32_t PlayerKeepInsideBounds(uint32_t player, uint32_t entity)
 {
-	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, index = 0, object_handle = 0, value = 0;
+	uint32_t controller = 0, eax = 0, ebp = 0, edi = 0, edx = 0, entity_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, index = 0, object_handle = 0, player_2 = 0, value = 0;
 	uint32_t stack = 0, stack_1FFFF8 = 0, saved_player = 0;
-	double f0 = 0, t1 = 0;
+	double control_forward = 0, f0 = 0, t1 = 0;
 
 	saved_player = player;
 	stack_1FFFF8 = entity;
-	esi = stack_1FFFF8;
-	eax = Entity_flags(esi);
+	entity_2 = stack_1FFFF8;
+	eax = Entity_flags(entity_2);
 	ebp = 0u;
 	edi = 0u;
 	stack = 0x3F800000u;
 	if ((int8_t)(eax >> 8) < 0)
 	{
-		eax = Entity_controller(esi);
-		if (eax != GameObjectLastHandle)
+		controller = Entity_controller(entity_2);
+		if (controller != GameObjectLastHandle)
 		{
-			handle = eax;
+			handle = controller;
 			GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
 		}
 		else
@@ -2622,16 +2622,16 @@ uint32_t PlayerKeepInsideBounds(uint32_t player, uint32_t entity)
 	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);
 	if (f0 <= t1)
 		return eax;
-	ecx = saved_player;
-	if (!((double)Entity_orientation(esi)[2] > -0.1f) || !(x87_round((double)LevelBox_max_x(PlayerLevelBounds_VA) - (double)PlayerBoundsMargin) <= (double)Entity_position(esi)[0]))
+	player_2 = saved_player;
+	if (!((double)Entity_orientation(entity_2)[2] > -0.1f) || !(x87_round((double)LevelBox_max_x(PlayerLevelBounds_VA) - (double)PlayerBoundsMargin) <= (double)Entity_position(entity_2)[0]))
 	{
-		eax = Player_bounds_bits(ecx);
+		eax = Player_bounds_bits(player_2);
 		if ((eax & 2u) == 0u)
 			eax &= ~2u;
 		else
 		{
-			eax = Player_bounds_bits(ecx);
-			if ((double)Entity_orientation(esi)[2] < -0.9f)
+			eax = Player_bounds_bits(player_2);
+			if ((double)Entity_orientation(entity_2)[2] < -0.9f)
 				eax &= ~2u;
 			else
 				eax |= 2u;
@@ -2639,22 +2639,22 @@ uint32_t PlayerKeepInsideBounds(uint32_t player, uint32_t entity)
 	}
 	else
 	{
-		eax = Player_bounds_bits(ecx);
-		if ((double)Entity_orientation(esi)[2] < -0.9f)
+		eax = Player_bounds_bits(player_2);
+		if ((double)Entity_orientation(entity_2)[2] < -0.9f)
 			eax &= ~2u;
 		else
 			eax |= 2u;
 	}
-	Player_bounds_bits(ecx) = eax;
-	if (!((double)Entity_orientation(esi)[2] < 0.1f) || !(x87_round((double)LevelBox_min_x(PlayerLevelBounds_VA) + (double)PlayerBoundsMargin) >= (double)Entity_position(esi)[0]))
+	Player_bounds_bits(player_2) = eax;
+	if (!((double)Entity_orientation(entity_2)[2] < 0.1f) || !(x87_round((double)LevelBox_min_x(PlayerLevelBounds_VA) + (double)PlayerBoundsMargin) >= (double)Entity_position(entity_2)[0]))
 	{
-		eax = Player_bounds_bits(ecx);
+		eax = Player_bounds_bits(player_2);
 		if ((eax & 1u) == 0u)
 			eax &= ~1u;
 		else
 		{
-			eax = Player_bounds_bits(ecx);
-			if ((double)Entity_orientation(esi)[2] > 0.9f)
+			eax = Player_bounds_bits(player_2);
+			if ((double)Entity_orientation(entity_2)[2] > 0.9f)
 				eax &= ~1u;
 			else
 				eax |= 1u;
@@ -2662,49 +2662,49 @@ uint32_t PlayerKeepInsideBounds(uint32_t player, uint32_t entity)
 	}
 	else
 	{
-		eax = Player_bounds_bits(ecx);
-		if ((double)Entity_orientation(esi)[2] > 0.9f)
+		eax = Player_bounds_bits(player_2);
+		if ((double)Entity_orientation(entity_2)[2] > 0.9f)
 			eax &= ~1u;
 		else
 			eax |= 1u;
 	}
-	Player_bounds_bits(ecx) = eax;
-	if ((double)Entity_control_forward(esi) < -0.0001f)
+	Player_bounds_bits(player_2) = eax;
+	if ((double)Entity_control_forward(entity_2) < -0.0001f)
 	{
-		if ((x87_round((double)LevelBox_min_z(PlayerLevelBounds_VA) + (double)PlayerBoundsMargin) >= (double)Entity_position(esi)[2] && (double)Entity_orientation(esi)[8] > 0.0f) || (x87_round((double)LevelBox_max_z(PlayerLevelBounds_VA) - (double)PlayerBoundsMargin) <= (double)Entity_position(esi)[2] && (double)Entity_orientation(esi)[8] < 0.0f))
+		if ((x87_round((double)LevelBox_min_z(PlayerLevelBounds_VA) + (double)PlayerBoundsMargin) >= (double)Entity_position(entity_2)[2] && (double)Entity_orientation(entity_2)[8] > 0.0f) || (x87_round((double)LevelBox_max_z(PlayerLevelBounds_VA) - (double)PlayerBoundsMargin) <= (double)Entity_position(entity_2)[2] && (double)Entity_orientation(entity_2)[8] < 0.0f))
 		{
-			Entity_control_forward_BITS(esi) = ebp;
+			Entity_control_forward_BITS(entity_2) = ebp;
 			edi = 1u;
 		}
-		if ((x87_round((double)LevelBox_min_x(PlayerLevelBounds_VA) + (double)PlayerBoundsMargin) >= (double)Entity_position(esi)[0] && (double)Entity_orientation(esi)[2] > 0.0f) || (x87_round((double)LevelBox_max_x(PlayerLevelBounds_VA) - (double)PlayerBoundsMargin) <= (double)Entity_position(esi)[0] && (double)Entity_orientation(esi)[2] < 0.0f))
+		if ((x87_round((double)LevelBox_min_x(PlayerLevelBounds_VA) + (double)PlayerBoundsMargin) >= (double)Entity_position(entity_2)[0] && (double)Entity_orientation(entity_2)[2] > 0.0f) || (x87_round((double)LevelBox_max_x(PlayerLevelBounds_VA) - (double)PlayerBoundsMargin) <= (double)Entity_position(entity_2)[0] && (double)Entity_orientation(entity_2)[2] < 0.0f))
 		{
-			Entity_control_forward_BITS(esi) = ebp;
-			edi = 1u;
-		}
-	}
-	if (!((double)Entity_control_jetpack(esi) < -0.0001f))
-	{
-		if ((double)Entity_control_jetpack(esi) > 0.0001f && x87_round((double)LevelBox_max_y(PlayerLevelBounds_VA) - (double)PlayerBoundsMargin) <= (double)Entity_position(esi)[1])
-		{
-			Entity_control_jetpack_BITS(esi) = ebp;
+			Entity_control_forward_BITS(entity_2) = ebp;
 			edi = 1u;
 		}
 	}
-	else if (x87_round((double)LevelBox_min_y(PlayerLevelBounds_VA) + (double)PlayerBoundsMargin) >= (double)Entity_position(esi)[1])
+	if (!((double)Entity_control_jetpack(entity_2) < -0.0001f))
 	{
-		Entity_control_jetpack_BITS(esi) = ebp;
+		if ((double)Entity_control_jetpack(entity_2) > 0.0001f && x87_round((double)LevelBox_max_y(PlayerLevelBounds_VA) - (double)PlayerBoundsMargin) <= (double)Entity_position(entity_2)[1])
+		{
+			Entity_control_jetpack_BITS(entity_2) = ebp;
+			edi = 1u;
+		}
+	}
+	else if (x87_round((double)LevelBox_min_y(PlayerLevelBounds_VA) + (double)PlayerBoundsMargin) >= (double)Entity_position(entity_2)[1])
+	{
+		Entity_control_jetpack_BITS(entity_2) = ebp;
 		edi = 1u;
 	}
 	edx = 4u;
-	if (!((double)Entity_orientation(esi)[8] < 0.1f) || !(x87_round((double)LevelBox_min_z(PlayerLevelBounds_VA) + (double)PlayerBoundsMargin) >= (double)Entity_position(esi)[2]))
+	if (!((double)Entity_orientation(entity_2)[8] < 0.1f) || !(x87_round((double)LevelBox_min_z(PlayerLevelBounds_VA) + (double)PlayerBoundsMargin) >= (double)Entity_position(entity_2)[2]))
 	{
-		eax = Player_bounds_bits(ecx);
+		eax = Player_bounds_bits(player_2);
 		if ((edx & eax) == 0u)
 			eax &= ~4u;
 		else
 		{
-			eax = Player_bounds_bits(ecx);
-			if ((double)Entity_orientation(esi)[8] > 0.9f)
+			eax = Player_bounds_bits(player_2);
+			if ((double)Entity_orientation(entity_2)[8] > 0.9f)
 				eax &= ~4u;
 			else
 				eax |= edx;
@@ -2712,22 +2712,22 @@ uint32_t PlayerKeepInsideBounds(uint32_t player, uint32_t entity)
 	}
 	else
 	{
-		eax = Player_bounds_bits(ecx);
-		if ((double)Entity_orientation(esi)[8] > 0.9f)
+		eax = Player_bounds_bits(player_2);
+		if ((double)Entity_orientation(entity_2)[8] > 0.9f)
 			eax &= ~4u;
 		else
 			eax |= edx;
 	}
-	Player_bounds_bits(ecx) = eax;
-	if (!((double)Entity_orientation(esi)[8] > -0.1f) || !(x87_round((double)LevelBox_max_z(PlayerLevelBounds_VA) - (double)PlayerBoundsMargin) <= (double)Entity_position(esi)[2]))
+	Player_bounds_bits(player_2) = eax;
+	if (!((double)Entity_orientation(entity_2)[8] > -0.1f) || !(x87_round((double)LevelBox_max_z(PlayerLevelBounds_VA) - (double)PlayerBoundsMargin) <= (double)Entity_position(entity_2)[2]))
 	{
-		eax = Player_bounds_bits(ecx);
+		eax = Player_bounds_bits(player_2);
 		if ((eax & 8u) == 0u)
 			eax &= ~8u;
 		else
 		{
-			eax = Player_bounds_bits(ecx);
-			if ((double)Entity_orientation(esi)[8] < -0.9f)
+			eax = Player_bounds_bits(player_2);
+			if ((double)Entity_orientation(entity_2)[8] < -0.9f)
 				eax &= ~8u;
 			else
 				eax |= 8u;
@@ -2735,27 +2735,27 @@ uint32_t PlayerKeepInsideBounds(uint32_t player, uint32_t entity)
 	}
 	else
 	{
-		eax = Player_bounds_bits(ecx);
-		if ((double)Entity_orientation(esi)[8] < -0.9f)
+		eax = Player_bounds_bits(player_2);
+		if ((double)Entity_orientation(entity_2)[8] < -0.9f)
 			eax &= ~8u;
 		else
 			eax |= 8u;
 	}
-	Player_bounds_bits(ecx) = eax;
+	Player_bounds_bits(player_2) = eax;
 	if ((eax & 2u) != 0u)
 	{
-		if ((double)Entity_orientation(esi)[8] > 0.0f)
+		if ((double)Entity_orientation(entity_2)[8] > 0.0f)
 			stack = 0xBF800000u;
-		if (!((double)Entity_position(esi)[0] >= (double)LevelBox_max_x(PlayerLevelBounds_VA)))
+		if (!((double)Entity_position(entity_2)[0] >= (double)LevelBox_max_x(PlayerLevelBounds_VA)))
 		{
-			f0 = x87_round(1.0 - x87_round(x87_round((double)LevelBox_max_x(PlayerLevelBounds_VA) - (double)Entity_position(esi)[0]) / (double)PlayerBoundsMargin));
+			f0 = x87_round(1.0 - x87_round(x87_round((double)LevelBox_max_x(PlayerLevelBounds_VA) - (double)Entity_position(entity_2)[0]) / (double)PlayerBoundsMargin));
 			if (!(x87_float(stack) > 0.0f))
 			{
-				if (!((double)Entity_turn(esi) < -1.0))
+				if (!((double)Entity_turn(entity_2) < -1.0))
 				{
 					f0 = x87_round(f0 * -5.0);
-					if (!(f0 < (double)Entity_turn(esi)))
-						f0 = (double)Entity_turn(esi);
+					if (!(f0 < (double)Entity_turn(entity_2)))
+						f0 = (double)Entity_turn(entity_2);
 				}
 				else
 					f0 = -1.0;
@@ -2763,10 +2763,10 @@ uint32_t PlayerKeepInsideBounds(uint32_t player, uint32_t entity)
 			else
 			{
 				f0 = x87_round(f0 * 5.0);
-				if (!(f0 > (double)Entity_turn(esi)))
+				if (!(f0 > (double)Entity_turn(entity_2)))
 				{
-					if (!((double)Entity_turn(esi) > 1.0))
-						f0 = (double)Entity_turn(esi);
+					if (!((double)Entity_turn(entity_2) > 1.0))
+						f0 = (double)Entity_turn(entity_2);
 					else
 						f0 = 1.0;
 				}
@@ -2774,23 +2774,23 @@ uint32_t PlayerKeepInsideBounds(uint32_t player, uint32_t entity)
 		}
 		else
 			f0 = x87_round(x87_float(stack) * 5.0);
-		Entity_turn(esi) = (float)f0;
+		Entity_turn(entity_2) = (float)f0;
 		edi = 1u;
 	}
-	if ((MEM8(Player_bounds_bits_VA(ecx)) & 1u) != 0u)
+	if ((MEM8(Player_bounds_bits_VA(player_2)) & 1u) != 0u)
 	{
-		if ((double)Entity_orientation(esi)[8] < 0.0f)
+		if ((double)Entity_orientation(entity_2)[8] < 0.0f)
 			stack = 0xBF800000u;
-		if (!((double)Entity_position(esi)[0] <= (double)LevelBox_min_x(PlayerLevelBounds_VA)))
+		if (!((double)Entity_position(entity_2)[0] <= (double)LevelBox_min_x(PlayerLevelBounds_VA)))
 		{
-			f0 = x87_round(1.0 - x87_round(x87_round((double)Entity_position(esi)[0] - (double)LevelBox_min_x(PlayerLevelBounds_VA)) / (double)PlayerBoundsMargin));
+			f0 = x87_round(1.0 - x87_round(x87_round((double)Entity_position(entity_2)[0] - (double)LevelBox_min_x(PlayerLevelBounds_VA)) / (double)PlayerBoundsMargin));
 			if (!(x87_float(stack) > 0.0f))
 			{
-				if (!((double)Entity_turn(esi) < -1.0))
+				if (!((double)Entity_turn(entity_2) < -1.0))
 				{
 					f0 = x87_round(f0 * -5.0);
-					if (!(f0 < (double)Entity_turn(esi)))
-						f0 = (double)Entity_turn(esi);
+					if (!(f0 < (double)Entity_turn(entity_2)))
+						f0 = (double)Entity_turn(entity_2);
 				}
 				else
 					f0 = -1.0;
@@ -2798,10 +2798,10 @@ uint32_t PlayerKeepInsideBounds(uint32_t player, uint32_t entity)
 			else
 			{
 				f0 = x87_round(f0 * 5.0);
-				if (!(f0 > (double)Entity_turn(esi)))
+				if (!(f0 > (double)Entity_turn(entity_2)))
 				{
-					if (!((double)Entity_turn(esi) > 1.0))
-						f0 = (double)Entity_turn(esi);
+					if (!((double)Entity_turn(entity_2) > 1.0))
+						f0 = (double)Entity_turn(entity_2);
 					else
 						f0 = 1.0;
 				}
@@ -2809,23 +2809,23 @@ uint32_t PlayerKeepInsideBounds(uint32_t player, uint32_t entity)
 		}
 		else
 			f0 = x87_round(x87_float(stack) * 5.0);
-		Entity_turn(esi) = (float)f0;
+		Entity_turn(entity_2) = (float)f0;
 		edi = 1u;
 	}
-	if ((MEM8(Player_bounds_bits_VA(ecx)) & edx) != 0u)
+	if ((MEM8(Player_bounds_bits_VA(player_2)) & edx) != 0u)
 	{
-		if ((double)Entity_orientation(esi)[2] > 0.0f)
+		if ((double)Entity_orientation(entity_2)[2] > 0.0f)
 			stack = 0xBF800000u;
-		if (!((double)Entity_position(esi)[2] <= (double)LevelBox_min_z(PlayerLevelBounds_VA)))
+		if (!((double)Entity_position(entity_2)[2] <= (double)LevelBox_min_z(PlayerLevelBounds_VA)))
 		{
-			f0 = x87_round(1.0 - x87_round(x87_round((double)Entity_position(esi)[2] - (double)LevelBox_min_z(PlayerLevelBounds_VA)) / (double)PlayerBoundsMargin));
+			f0 = x87_round(1.0 - x87_round(x87_round((double)Entity_position(entity_2)[2] - (double)LevelBox_min_z(PlayerLevelBounds_VA)) / (double)PlayerBoundsMargin));
 			if (!(x87_float(stack) > 0.0f))
 			{
-				if (!((double)Entity_turn(esi) < -1.0))
+				if (!((double)Entity_turn(entity_2) < -1.0))
 				{
 					f0 = x87_round(f0 * -5.0);
-					if (!(f0 < (double)Entity_turn(esi)))
-						f0 = (double)Entity_turn(esi);
+					if (!(f0 < (double)Entity_turn(entity_2)))
+						f0 = (double)Entity_turn(entity_2);
 				}
 				else
 					f0 = -1.0;
@@ -2833,10 +2833,10 @@ uint32_t PlayerKeepInsideBounds(uint32_t player, uint32_t entity)
 			else
 			{
 				f0 = x87_round(f0 * 5.0);
-				if (!(f0 > (double)Entity_turn(esi)))
+				if (!(f0 > (double)Entity_turn(entity_2)))
 				{
-					if (!((double)Entity_turn(esi) > 1.0))
-						f0 = (double)Entity_turn(esi);
+					if (!((double)Entity_turn(entity_2) > 1.0))
+						f0 = (double)Entity_turn(entity_2);
 					else
 						f0 = 1.0;
 				}
@@ -2844,10 +2844,10 @@ uint32_t PlayerKeepInsideBounds(uint32_t player, uint32_t entity)
 		}
 		else
 			f0 = x87_round(x87_float(stack) * 5.0);
-		Entity_turn(esi) = (float)f0;
+		Entity_turn(entity_2) = (float)f0;
 		edi = 1u;
 	}
-	if ((MEM8(Player_bounds_bits_VA(ecx)) & 8u) == 0u)
+	if ((MEM8(Player_bounds_bits_VA(player_2)) & 8u) == 0u)
 	{
 		if (edi == ebp)
 		{
@@ -2864,57 +2864,57 @@ uint32_t PlayerKeepInsideBounds(uint32_t player, uint32_t entity)
 	}
 	else
 	{
-		if ((double)Entity_orientation(esi)[2] < 0.0f)
+		if ((double)Entity_orientation(entity_2)[2] < 0.0f)
 			stack = 0xBF800000u;
-		if (!((double)Entity_position(esi)[2] >= (double)LevelBox_max_z(PlayerLevelBounds_VA)))
+		if (!((double)Entity_position(entity_2)[2] >= (double)LevelBox_max_z(PlayerLevelBounds_VA)))
 		{
-			f0 = x87_round(1.0 - x87_round(x87_round((double)LevelBox_max_z(PlayerLevelBounds_VA) - (double)Entity_position(esi)[2]) / (double)PlayerBoundsMargin));
+			f0 = x87_round(1.0 - x87_round(x87_round((double)LevelBox_max_z(PlayerLevelBounds_VA) - (double)Entity_position(entity_2)[2]) / (double)PlayerBoundsMargin));
 			if (!(x87_float(stack) > 0.0f))
 			{
-				if (!((double)Entity_turn(esi) < -1.0))
+				if (!((double)Entity_turn(entity_2) < -1.0))
 				{
 					f0 = x87_round(f0 * -5.0);
-					if (!(f0 < (double)Entity_turn(esi)))
-						f0 = (double)Entity_turn(esi);
-					Entity_turn(esi) = (float)f0;
+					if (!(f0 < (double)Entity_turn(entity_2)))
+						f0 = (double)Entity_turn(entity_2);
+					Entity_turn(entity_2) = (float)f0;
 				}
 				else
-					Entity_turn(esi) = (float)-1.0;
+					Entity_turn(entity_2) = (float)-1.0;
 			}
 			else
 			{
 				f0 = x87_round(f0 * 5.0);
-				if (f0 > (double)Entity_turn(esi))
-					Entity_turn(esi) = (float)f0;
-				else if (!((double)Entity_turn(esi) > 1.0))
+				if (f0 > (double)Entity_turn(entity_2))
+					Entity_turn(entity_2) = (float)f0;
+				else if (!((double)Entity_turn(entity_2) > 1.0))
 				{
-					f0 = (double)Entity_turn(esi);
-					Entity_turn(esi) = (float)f0;
+					f0 = (double)Entity_turn(entity_2);
+					Entity_turn(entity_2) = (float)f0;
 				}
 				else
-					Entity_turn(esi) = (float)1.0;
+					Entity_turn(entity_2) = (float)1.0;
 			}
 		}
 		else
-			Entity_turn(esi) = (float)x87_round(x87_float(stack) * 5.0);
+			Entity_turn(entity_2) = (float)x87_round(x87_float(stack) * 5.0);
 	}
-	f0 = (double)Entity_control_forward(esi);
-	Entity_control_sideways_BITS(esi) = ebp;
-	if (!(f0 < 0.0f))
+	control_forward = (double)Entity_control_forward(entity_2);
+	Entity_control_sideways_BITS(entity_2) = ebp;
+	if (!(control_forward < 0.0f))
 	{
-		if (!((double)Entity_control_forward(esi) > 1.0))
-			f0 = (double)Entity_control_forward(esi);
+		if (!((double)Entity_control_forward(entity_2) > 1.0))
+			f0 = (double)Entity_control_forward(entity_2);
 		else
 			f0 = 1.0;
 	}
 	else
 		f0 = 0.0f;
-	Entity_control_forward(esi) = (float)f0;
-	if ((double)Entity_control_boost(esi) < 0.0f)
+	Entity_control_forward(entity_2) = (float)f0;
+	if ((double)Entity_control_boost(entity_2) < 0.0f)
 	{
 		f0 = 0.0f;
 		eax = stack_1FFFF8;
-		Entity_control_boost(esi) = (float)f0;
+		Entity_control_boost(entity_2) = (float)f0;
 		if (eax == ebp)
 			return eax;
 		value = 1u;
@@ -2923,11 +2923,11 @@ uint32_t PlayerKeepInsideBounds(uint32_t player, uint32_t entity)
 		eax = HUDScreenSetBoundaryWarning(object_handle, index, value);
 		return eax;
 	}
-	if (!((double)Entity_control_boost(esi) > 0.3f))
+	if (!((double)Entity_control_boost(entity_2) > 0.3f))
 	{
-		f0 = (double)Entity_control_boost(esi);
+		f0 = (double)Entity_control_boost(entity_2);
 		eax = stack_1FFFF8;
-		Entity_control_boost(esi) = (float)f0;
+		Entity_control_boost(entity_2) = (float)f0;
 		if (eax == ebp)
 			return eax;
 		value = 1u;
@@ -2938,7 +2938,7 @@ uint32_t PlayerKeepInsideBounds(uint32_t player, uint32_t entity)
 	}
 	f0 = 0.3f;
 	eax = stack_1FFFF8;
-	Entity_control_boost(esi) = (float)f0;
+	Entity_control_boost(entity_2) = (float)f0;
 	if (eax == ebp)
 		return eax;
 	value = 1u;
@@ -2954,7 +2954,7 @@ uint32_t PlayerKeepInsideBounds(uint32_t player, uint32_t entity)
 void PlayerControlsReadSecondTrigger(uint32_t entity_handle, uint32_t player, uint32_t port, uint32_t *p_eax, uint32_t *p_lock_entity)
 {
 	uint32_t lock_entity = *p_lock_entity;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, player_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_record = 0, handle = 0, ignored = 0, ignored_2 = 0, player_2 = 0, player_3 = 0;
 	uint32_t stack = 0, saved_port = 0, saved_player = 0, stack_200000 = 0;
 	double f0 = 0, t1 = 0;
 
@@ -2983,8 +2983,8 @@ void PlayerControlsReadSecondTrigger(uint32_t entity_handle, uint32_t player, ui
 		ebx = saved_port * 0x210u;
 		if (MEM32(ebx + vcPad_pressed_b_VA(vcPads_VA)) == 0u)
 		{
-			edx = saved_player;
-			if (FLOAT_AT(ebx + vcPad_b_VA(vcPads_VA)) == 0.0f || edi < Player_lock_on_time(edx))
+			player_3 = saved_player;
+			if (FLOAT_AT(ebx + vcPad_b_VA(vcPads_VA)) == 0.0f || edi < Player_lock_on_time(player_3))
 			{
 				eax = MEM32(ebx + vcPad_released_b_VA(vcPads_VA));
 				if (eax != 0u)
@@ -2999,7 +2999,7 @@ void PlayerControlsReadSecondTrigger(uint32_t entity_handle, uint32_t player, ui
 			else
 			{
 				edi += 0xC8u;
-				Player_lock_on_time(edx) = edi;
+				Player_lock_on_time(player_3) = edi;
 				entity_record = lock_entity;
 				player_2 = stack_200000;
 				EntityAcquireTarget(player_2, entity_record, &eax, &ebx, &ebp, &lock_entity, &edi);
@@ -3022,12 +3022,12 @@ void PlayerControlsReadSecondTrigger(uint32_t entity_handle, uint32_t player, ui
 		{
 			entity = lock_entity;
 			eax = EntityLockOnKeepFirst(entity);
-			edx = saved_player;
-			Player_lock_on_time(edx) = edi + 0xC8u;
+			player_3 = saved_player;
+			Player_lock_on_time(player_3) = edi + 0xC8u;
 			ecx = ControllerItems_b(ControllerItemsDisabled_VA);
 			if (ecx == 0u)
 			{
-				if (FLOAT_AT(ebx + vcPad_b_VA(vcPads_VA)) == 0.0f || edi < Player_lock_on_time(edx))
+				if (FLOAT_AT(ebx + vcPad_b_VA(vcPads_VA)) == 0.0f || edi < Player_lock_on_time(player_3))
 				{
 					eax = MEM32(ebx + vcPad_released_b_VA(vcPads_VA));
 					if (eax != 0u)
@@ -3042,7 +3042,7 @@ void PlayerControlsReadSecondTrigger(uint32_t entity_handle, uint32_t player, ui
 				else
 				{
 					edi += 0xC8u;
-					Player_lock_on_time(edx) = edi;
+					Player_lock_on_time(player_3) = edi;
 					entity_record = lock_entity;
 					player_2 = stack_200000;
 					EntityAcquireTarget(player_2, entity_record, &eax, &ebx, &ebp, &lock_entity, &edi);
@@ -3902,25 +3902,25 @@ double PlayerGetStartSpeed(uint32_t player_handle)
 uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_record)
 {
 	bool L_03EEA4 = false, L_03EEAA = false, L_03EEB6 = false, L_03EFDB = false;
-	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, entity = 0, entity_record_2 = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, max_players = 0, mode = 0, pad_port = 0, pause_flag = 0, play_sound = 0, player = 0, port = 0, position = 0, sound_handle = 0, stick_down = 0, stick_left = 0, stick_right = 0, stick_up = 0, veritech = 0;
+	uint32_t controls = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, entity = 0, entity_2 = 0, entity_record_2 = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, max_players = 0, mode = 0, pad_port = 0, pause_flag = 0, play_sound = 0, player = 0, player_2 = 0, port = 0, position = 0, sound_handle = 0, stick_down = 0, stick_left = 0, stick_right = 0, stick_up = 0, veritech = 0;
 	uint32_t stack = 0, saved_edx = 0, saved_ecx = 0, stack_20 = 0, saved_entity_record = 0;
-	double f0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
+	double f0 = 0, hit_points = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
 	saved_entity_record = entity_record;
 	edx = vcGameTime;
-	ebx = entity_record;
-	f0 = (double)Entity_hit_points(ebx);
+	entity = entity_record;
+	hit_points = (double)Entity_hit_points(entity);
 	t1 = 0.0f;
-	edi = eax;
+	player = eax;
 	esi = ecx;
-	ecx_2 = Player_pad(edi);
-	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);
+	ecx_2 = Player_pad(player);
+	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(hit_points, t1, 0u);
 	saved_ecx = ecx_2;
 	saved_edx = edx;
-	if (f0 <= t1)
+	if (hit_points <= t1)
 		return eax;
-	eax_2 = Player_controls(edi);
-	if (eax_2 == 6u || eax_2 == 8u)
+	controls = Player_controls(player);
+	if (controls == 6u || controls == 8u)
 	{
 		ebp = 0u;
 		if ((uint32_t)PlayerModeRequestPending != 0u)
@@ -3976,7 +3976,7 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 						PlayerModeRequestPending = 1u;
 						PlayerModeRequestTime = edx + 0x1F4u;
 						PlayerModeRequestMode = 1u;
-						Entity_control_forward_BITS(ebx) = ebp;
+						Entity_control_forward_BITS(entity) = ebp;
 					}
 				}
 				else
@@ -3984,7 +3984,7 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 					PlayerModeRequestPending = 1u;
 					PlayerModeRequestTime = edx + 0x1F4u;
 					PlayerModeRequestMode = 1u;
-					Entity_control_forward_BITS(ebx) = 0x3F800000u;
+					Entity_control_forward_BITS(entity) = 0x3F800000u;
 				}
 			}
 		}
@@ -4027,7 +4027,7 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 					}
 					else
 					{
-						Entity_control_forward_BITS(ebx) = ebp;
+						Entity_control_forward_BITS(entity) = ebp;
 						stack_20 = 1u;
 						mode = stack_20;
 						PlayerRequestModeChange(ecx_2, mode, &ignored, &esi);
@@ -4036,7 +4036,7 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 				}
 				else
 				{
-					Entity_control_forward_BITS(ebx) = 0x3F800000u;
+					Entity_control_forward_BITS(entity) = 0x3F800000u;
 					stack_20 = 1u;
 					mode = stack_20;
 					PlayerRequestModeChange(ecx_2, mode, &ignored, &esi);
@@ -4053,9 +4053,9 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 		}
 	}
 	if (ControllerItems_x(ControllerItemsDisabled_VA) == ebp && (double)vcPad_x(vcPads(ecx_2)) > 0.0f)
-		Entity_flags(ebx) |= 0x14u;
+		Entity_flags(entity) |= 0x14u;
 	if (ControllerItems_b(ControllerItemsDisabled_VA) == ebp && (double)vcPad_b(vcPads(ecx_2)) > 0.0f)
-		Entity_flags(ebx) |= 0x18u;
+		Entity_flags(entity) |= 0x18u;
 	if (ControllerItems_y(ControllerItemsDisabled_VA) != ebp)
 		stack = ebp;
 	else
@@ -4066,8 +4066,8 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 	}
 	if ((double)(int32_t)stack > 0.0f)
 	{
-		eax_2 = Player_controls(edi);
-		if (eax_2 == 6u || eax_2 == 8u)
+		controls = Player_controls(player);
+		if (controls == 6u || controls == 8u)
 		{
 			if ((uint32_t)PlayerModeRequestPending == ebp)
 			{
@@ -4076,18 +4076,18 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 				ecx_2 = saved_ecx;
 			}
 		}
-		else if (Entity_carried(ebx) == ebp)
+		else if (Entity_carried(entity) == ebp)
 		{
-			Entity_flags(ebx) |= 0x20u;
+			Entity_flags(entity) |= 0x20u;
 			ecx_2 = saved_ecx;
 		}
 		else
 		{
-			veritech = ebx;
+			veritech = entity;
 			eax_2 = VeritechGuardianCanPutDown(veritech);
 			if (eax_2 != 0u)
 			{
-				Entity_flags(ebx) |= 0x20u;
+				Entity_flags(entity) |= 0x20u;
 				ecx_2 = saved_ecx;
 			}
 			else
@@ -4115,9 +4115,9 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 			L_03EEB6 = saved_edx - PlayerLockOnButtonTime <= 0xC8u;
 			if (!L_03EEB6)
 			{
-				entity = ebx;
-				player = edi;
-				PlayerUpdateLockOnTarget(player, entity);
+				entity_2 = entity;
+				player_2 = player;
+				PlayerUpdateLockOnTarget(player_2, entity_2);
 				PlayerLockOnButtonTime = saved_edx;
 				L_03EEAA = true;
 			}
@@ -4129,17 +4129,17 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 			PlayerLockOnButtonTime = ebp;
 	}
 	if (!L_03EEB6 && ControllerItems_white_black_right_thumb(ControllerItemsDisabled_VA) != ebp)
-		Player_lock_stick_held(edi) = 0u;
+		Player_lock_stick_held(player) = 0u;
 	else
 	{
 		ebp = saved_ecx * 0x210u;
 		if (fabs(FLOAT_AT(ebp + vcPad_right_x_VA(vcPads_VA))) > 0.5 || fabs(FLOAT_AT(ebp + vcPad_right_y_VA(vcPads_VA))) > 0.5)
 		{
-			L_03EFDB = Player_lock_stick_held(edi) != 0u;
+			L_03EFDB = Player_lock_stick_held(player) != 0u;
 			if (!L_03EFDB)
 			{
-				entity = ebx;
-				eax_2 = EntityLockOnIsEnabled(entity);
+				entity_2 = entity;
+				eax_2 = EntityLockOnIsEnabled(entity_2);
 				if (eax_2 != 0u)
 				{
 					esi = ControllerItems_right_stick(ControllerItemsDisabled_VA);
@@ -4297,18 +4297,18 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 					stick_right = ecx_2;
 					stick_left = eax_2;
 					entity_record_2 = saved_entity_record;
-					player = edi;
-					AimTargetSelectNearest(player, entity_record_2, stick_left, stick_right, stick_up, stick_down, play_sound, &ignored, &ebx, &ebp, &esi, &edi);
-					ebx = saved_entity_record;
-					MEM32(edi + 0x3A4u) = 1u;
-					MEM32(edi + 0x3A8u) = saved_edx;
-					MEM32(edi + 0x3ACu) = 0x1F4u;
+					player_2 = player;
+					AimTargetSelectNearest(player_2, entity_record_2, stick_left, stick_right, stick_up, stick_down, play_sound, &ignored, &ebx, &ebp, &esi, &player);
+					entity = saved_entity_record;
+					MEM32(player + 0x3A4u) = 1u;
+					MEM32(player + 0x3A8u) = saved_edx;
+					MEM32(player + 0x3ACu) = 0x1F4u;
 				}
-				L_03EFDB = MEM32(edi + 0x3A4u) != 0u;
+				L_03EFDB = MEM32(player + 0x3A4u) != 0u;
 			}
 			if (L_03EFDB)
 			{
-				if (MEM32(edi + 0x3ACu) < saved_edx - MEM32(edi + 0x3A8u))
+				if (MEM32(player + 0x3ACu) < saved_edx - MEM32(player + 0x3A8u))
 				{
 					esi = ControllerItems_right_stick(ControllerItemsDisabled_VA);
 					if (esi != 0u || !(FLOAT_AT(ebp + vcPad_right_y_VA(vcPads_VA)) < 0.0f))
@@ -4465,16 +4465,16 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 					stick_right = ecx_2;
 					stick_left = eax_2;
 					entity_record_2 = saved_entity_record;
-					player = edi;
-					AimTargetSelectNearest(player, entity_record_2, stick_left, stick_right, stick_up, stick_down, play_sound, &ignored, &ebx, &ebp, &esi, &edi);
-					ebx = saved_entity_record;
-					MEM32(edi + 0x3A8u) = saved_edx;
-					MEM32(edi + 0x3ACu) = 0x1F4u;
+					player_2 = player;
+					AimTargetSelectNearest(player_2, entity_record_2, stick_left, stick_right, stick_up, stick_down, play_sound, &ignored, &ebx, &ebp, &esi, &player);
+					entity = saved_entity_record;
+					MEM32(player + 0x3A8u) = saved_edx;
+					MEM32(player + 0x3ACu) = 0x1F4u;
 				}
 			}
 		}
 		else
-			Player_lock_stick_held(edi) = 0u;
+			Player_lock_stick_held(player) = 0u;
 	}
 	edi = saved_ecx;
 	port = edi;
@@ -4494,26 +4494,26 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 				pad_port = edi;
 				pause_flag = 1u;
 				GameSetPaused(pause_flag, pad_port, max_players, &eax_2, &ignored_3);
-				Entity_control_forward_BITS(ebx) = ebp;
-				Entity_control_sideways_BITS(ebx) = ebp;
-				Entity_control_jetpack_BITS(ebx) = ebp;
-				Entity_control_boost_BITS(ebx) = ebp;
+				Entity_control_forward_BITS(entity) = ebp;
+				Entity_control_sideways_BITS(entity) = ebp;
+				Entity_control_jetpack_BITS(entity) = ebp;
+				Entity_control_boost_BITS(entity) = ebp;
 				return eax_2;
 			}
 		}
 	}
 	if ((ControllerItems_dpad_left(ControllerItemsDisabled_VA) != ebp && MEM32(esi + vcPad_pressed_left_VA(vcPads_VA)) != ebp) || (ControllerItems_dpad_up_down(ControllerItemsDisabled_VA) != ebp && MEM32(esi + vcPad_pressed_up_VA(vcPads_VA)) != ebp) || (ControllerItems_dpad_right(ControllerItemsDisabled_VA) != ebp && MEM32(esi + vcPad_pressed_right_VA(vcPads_VA)) != ebp))
 	{
-		stack_20 = ebx + 8u;
+		stack_20 = entity + 8u;
 		list = PlayerDisabledControlSounds_VA;
 		eax_2 = vcObjectListGetNext(list);
 		sound_handle = eax_2;
 		position = stack_20;
 		eax = vcSoundPlayAtPoint(sound_handle, position);
-		Entity_control_forward_BITS(ebx) = ebp;
-		Entity_control_sideways_BITS(ebx) = ebp;
-		Entity_control_jetpack_BITS(ebx) = ebp;
-		Entity_control_boost_BITS(ebx) = ebp;
+		Entity_control_forward_BITS(entity) = ebp;
+		Entity_control_sideways_BITS(entity) = ebp;
+		Entity_control_jetpack_BITS(entity) = ebp;
+		Entity_control_boost_BITS(entity) = ebp;
 		return eax;
 	}
 	if (ControllerItems_x(ControllerItemsDisabled_VA) != ebp)
@@ -4523,16 +4523,16 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
 		if (f0 > t2)
 		{
-			stack_20 = ebx + 8u;
+			stack_20 = entity + 8u;
 			list = PlayerDisabledControlSounds_VA;
 			eax_2 = vcObjectListGetNext(list);
 			sound_handle = eax_2;
 			position = stack_20;
 			eax = vcSoundPlayAtPoint(sound_handle, position);
-			Entity_control_forward_BITS(ebx) = ebp;
-			Entity_control_sideways_BITS(ebx) = ebp;
-			Entity_control_jetpack_BITS(ebx) = ebp;
-			Entity_control_boost_BITS(ebx) = ebp;
+			Entity_control_forward_BITS(entity) = ebp;
+			Entity_control_sideways_BITS(entity) = ebp;
+			Entity_control_jetpack_BITS(entity) = ebp;
+			Entity_control_boost_BITS(entity) = ebp;
 			return eax;
 		}
 	}
@@ -4543,31 +4543,31 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t3, 0u);
 		if (f0 > t3)
 		{
-			stack_20 = ebx + 8u;
+			stack_20 = entity + 8u;
 			list = PlayerDisabledControlSounds_VA;
 			eax_2 = vcObjectListGetNext(list);
 			sound_handle = eax_2;
 			position = stack_20;
 			eax = vcSoundPlayAtPoint(sound_handle, position);
-			Entity_control_forward_BITS(ebx) = ebp;
-			Entity_control_sideways_BITS(ebx) = ebp;
-			Entity_control_jetpack_BITS(ebx) = ebp;
-			Entity_control_boost_BITS(ebx) = ebp;
+			Entity_control_forward_BITS(entity) = ebp;
+			Entity_control_sideways_BITS(entity) = ebp;
+			Entity_control_jetpack_BITS(entity) = ebp;
+			Entity_control_boost_BITS(entity) = ebp;
 			return eax;
 		}
 	}
 	if (ControllerItems_y(ControllerItemsDisabled_VA) != ebp && MEM32(esi + vcPad_pressed_y_VA(vcPads_VA)) != ebp)
 	{
-		stack_20 = ebx + 8u;
+		stack_20 = entity + 8u;
 		list = PlayerDisabledControlSounds_VA;
 		eax_2 = vcObjectListGetNext(list);
 		sound_handle = eax_2;
 		position = stack_20;
 		eax = vcSoundPlayAtPoint(sound_handle, position);
-		Entity_control_forward_BITS(ebx) = ebp;
-		Entity_control_sideways_BITS(ebx) = ebp;
-		Entity_control_jetpack_BITS(ebx) = ebp;
-		Entity_control_boost_BITS(ebx) = ebp;
+		Entity_control_forward_BITS(entity) = ebp;
+		Entity_control_sideways_BITS(entity) = ebp;
+		Entity_control_jetpack_BITS(entity) = ebp;
+		Entity_control_boost_BITS(entity) = ebp;
 		return eax;
 	}
 	if (ControllerItems_a(ControllerItemsDisabled_VA) != ebp)
@@ -4577,16 +4577,16 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
 		if (f0 > t4)
 		{
-			stack_20 = ebx + 8u;
+			stack_20 = entity + 8u;
 			list = PlayerDisabledControlSounds_VA;
 			eax_2 = vcObjectListGetNext(list);
 			sound_handle = eax_2;
 			position = stack_20;
 			eax = vcSoundPlayAtPoint(sound_handle, position);
-			Entity_control_forward_BITS(ebx) = ebp;
-			Entity_control_sideways_BITS(ebx) = ebp;
-			Entity_control_jetpack_BITS(ebx) = ebp;
-			Entity_control_boost_BITS(ebx) = ebp;
+			Entity_control_forward_BITS(entity) = ebp;
+			Entity_control_sideways_BITS(entity) = ebp;
+			Entity_control_jetpack_BITS(entity) = ebp;
+			Entity_control_boost_BITS(entity) = ebp;
 			return eax;
 		}
 	}
@@ -4594,24 +4594,24 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 	{
 		if (ControllerItems_right_stick(ControllerItemsDisabled_VA) == ebp)
 		{
-			Entity_control_forward_BITS(ebx) = ebp;
-			Entity_control_sideways_BITS(ebx) = ebp;
-			Entity_control_jetpack_BITS(ebx) = ebp;
-			Entity_control_boost_BITS(ebx) = ebp;
+			Entity_control_forward_BITS(entity) = ebp;
+			Entity_control_sideways_BITS(entity) = ebp;
+			Entity_control_jetpack_BITS(entity) = ebp;
+			Entity_control_boost_BITS(entity) = ebp;
 			return eax;
 		}
 		if (FLOAT_AT(esi + vcPad_right_x_VA(vcPads_VA)) < 0.0f || FLOAT_AT(esi + vcPad_right_x_VA(vcPads_VA)) > 0.0f || FLOAT_AT(esi + vcPad_right_y_VA(vcPads_VA)) < 0.0f)
 		{
-			stack_20 = ebx + 8u;
+			stack_20 = entity + 8u;
 			list = PlayerDisabledControlSounds_VA;
 			eax_2 = vcObjectListGetNext(list);
 			sound_handle = eax_2;
 			position = stack_20;
 			eax = vcSoundPlayAtPoint(sound_handle, position);
-			Entity_control_forward_BITS(ebx) = ebp;
-			Entity_control_sideways_BITS(ebx) = ebp;
-			Entity_control_jetpack_BITS(ebx) = ebp;
-			Entity_control_boost_BITS(ebx) = ebp;
+			Entity_control_forward_BITS(entity) = ebp;
+			Entity_control_sideways_BITS(entity) = ebp;
+			Entity_control_jetpack_BITS(entity) = ebp;
+			Entity_control_boost_BITS(entity) = ebp;
 			return eax;
 		}
 		f0 = FLOAT_AT(esi + vcPad_right_y_VA(vcPads_VA));
@@ -4619,36 +4619,36 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t5, 0u);
 		if (!(f0 > t5))
 		{
-			Entity_control_forward_BITS(ebx) = ebp;
-			Entity_control_sideways_BITS(ebx) = ebp;
-			Entity_control_jetpack_BITS(ebx) = ebp;
-			Entity_control_boost_BITS(ebx) = ebp;
+			Entity_control_forward_BITS(entity) = ebp;
+			Entity_control_sideways_BITS(entity) = ebp;
+			Entity_control_jetpack_BITS(entity) = ebp;
+			Entity_control_boost_BITS(entity) = ebp;
 			return eax;
 		}
-		stack_20 = ebx + 8u;
+		stack_20 = entity + 8u;
 		list = PlayerDisabledControlSounds_VA;
 		eax_2 = vcObjectListGetNext(list);
 		sound_handle = eax_2;
 		position = stack_20;
 		eax = vcSoundPlayAtPoint(sound_handle, position);
-		Entity_control_forward_BITS(ebx) = ebp;
-		Entity_control_sideways_BITS(ebx) = ebp;
-		Entity_control_jetpack_BITS(ebx) = ebp;
-		Entity_control_boost_BITS(ebx) = ebp;
+		Entity_control_forward_BITS(entity) = ebp;
+		Entity_control_sideways_BITS(entity) = ebp;
+		Entity_control_jetpack_BITS(entity) = ebp;
+		Entity_control_boost_BITS(entity) = ebp;
 		return eax;
 	}
 	if (fabs(FLOAT_AT(esi + vcPad_right_x_VA(vcPads_VA))) > 0.5)
 	{
-		stack_20 = ebx + 8u;
+		stack_20 = entity + 8u;
 		list = PlayerDisabledControlSounds_VA;
 		eax_2 = vcObjectListGetNext(list);
 		sound_handle = eax_2;
 		position = stack_20;
 		eax = vcSoundPlayAtPoint(sound_handle, position);
-		Entity_control_forward_BITS(ebx) = ebp;
-		Entity_control_sideways_BITS(ebx) = ebp;
-		Entity_control_jetpack_BITS(ebx) = ebp;
-		Entity_control_boost_BITS(ebx) = ebp;
+		Entity_control_forward_BITS(entity) = ebp;
+		Entity_control_sideways_BITS(entity) = ebp;
+		Entity_control_jetpack_BITS(entity) = ebp;
+		Entity_control_boost_BITS(entity) = ebp;
 		return eax;
 	}
 	f0 = fabs(FLOAT_AT(esi + vcPad_right_y_VA(vcPads_VA)));
@@ -4656,24 +4656,24 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t6, 0u);
 	if (f0 > t6)
 	{
-		stack_20 = ebx + 8u;
+		stack_20 = entity + 8u;
 		list = PlayerDisabledControlSounds_VA;
 		eax_2 = vcObjectListGetNext(list);
 		sound_handle = eax_2;
 		position = stack_20;
 		eax = vcSoundPlayAtPoint(sound_handle, position);
-		Entity_control_forward_BITS(ebx) = ebp;
-		Entity_control_sideways_BITS(ebx) = ebp;
-		Entity_control_jetpack_BITS(ebx) = ebp;
-		Entity_control_boost_BITS(ebx) = ebp;
+		Entity_control_forward_BITS(entity) = ebp;
+		Entity_control_sideways_BITS(entity) = ebp;
+		Entity_control_jetpack_BITS(entity) = ebp;
+		Entity_control_boost_BITS(entity) = ebp;
 		return eax;
 	}
 	if (ControllerItems_right_stick(ControllerItemsDisabled_VA) == ebp)
 	{
-		Entity_control_forward_BITS(ebx) = ebp;
-		Entity_control_sideways_BITS(ebx) = ebp;
-		Entity_control_jetpack_BITS(ebx) = ebp;
-		Entity_control_boost_BITS(ebx) = ebp;
+		Entity_control_forward_BITS(entity) = ebp;
+		Entity_control_sideways_BITS(entity) = ebp;
+		Entity_control_jetpack_BITS(entity) = ebp;
+		Entity_control_boost_BITS(entity) = ebp;
 		return eax;
 	}
 	if (!(FLOAT_AT(esi + vcPad_right_x_VA(vcPads_VA)) < 0.0f) && !(FLOAT_AT(esi + vcPad_right_x_VA(vcPads_VA)) > 0.0f) && !(FLOAT_AT(esi + vcPad_right_y_VA(vcPads_VA)) < 0.0f))
@@ -4683,23 +4683,23 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t5, 0u);
 		if (!(f0 > t5))
 		{
-			Entity_control_forward_BITS(ebx) = ebp;
-			Entity_control_sideways_BITS(ebx) = ebp;
-			Entity_control_jetpack_BITS(ebx) = ebp;
-			Entity_control_boost_BITS(ebx) = ebp;
+			Entity_control_forward_BITS(entity) = ebp;
+			Entity_control_sideways_BITS(entity) = ebp;
+			Entity_control_jetpack_BITS(entity) = ebp;
+			Entity_control_boost_BITS(entity) = ebp;
 			return eax;
 		}
 	}
-	stack_20 = ebx + 8u;
+	stack_20 = entity + 8u;
 	list = PlayerDisabledControlSounds_VA;
 	eax_2 = vcObjectListGetNext(list);
 	sound_handle = eax_2;
 	position = stack_20;
 	eax = vcSoundPlayAtPoint(sound_handle, position);
-	Entity_control_forward_BITS(ebx) = ebp;
-	Entity_control_sideways_BITS(ebx) = ebp;
-	Entity_control_jetpack_BITS(ebx) = ebp;
-	Entity_control_boost_BITS(ebx) = ebp;
+	Entity_control_forward_BITS(entity) = ebp;
+	Entity_control_sideways_BITS(entity) = ebp;
+	Entity_control_jetpack_BITS(entity) = ebp;
+	Entity_control_boost_BITS(entity) = ebp;
 	return eax;
 }
 
@@ -6496,11 +6496,11 @@ uint32_t Player_Update(uint32_t ebp, uint32_t entry, uint32_t player, uint32_t t
    bounds into PlayerLevelBounds. */
 void PlayerStateMachineInit(uint32_t player_object, uint32_t start, uint32_t entry, uint32_t time)
 {
-	uint32_t bounds_inset_a = 0, bounds_inset_b = 0, bounds_out = 0, ebp = 0, handle = 0, level_handle = 0;
+	uint32_t bounds_inset_a = 0, bounds_inset_b = 0, bounds_out = 0, game_object_entry = 0, handle = 0, level_handle = 0;
 	uint32_t saved_time = 0;
 
 	saved_time = time;
-	ebp = entry;
+	game_object_entry = entry;
 	Player_read_pad(player_object) = 0u;
 	Player_entity(player_object) = 0u;
 	Player_controls(player_object) = 0u;
@@ -6526,8 +6526,8 @@ void PlayerStateMachineInit(uint32_t player_object, uint32_t start, uint32_t ent
 	bounds_inset_a = PlayerBoundsMargin_VA;
 	handle = LevelInPlay;
 	vcObjectCacheResolveFields(handle, bounds_inset_a, bounds_inset_b);
-	GameObjectEntry_update(ebp) = 0x409A0u;
-	GameObjectEntry_timer(ebp) = -1;
+	GameObjectEntry_update(game_object_entry) = 0x409A0u;
+	GameObjectEntry_timer(game_object_entry) = -1;
 }
 
 /* Gives a player a set of controls: stores controls and the read_pad function for it and puts the view
@@ -6535,10 +6535,10 @@ void PlayerStateMachineInit(uint32_t player_object, uint32_t start, uint32_t ent
    clears the unit's controls. */
 void PlayerSetControls(uint32_t player_handle, uint32_t ecx, uint32_t ebx, uint32_t ebp, uint32_t edi)
 {
-	uint32_t eax = 0, ecx_2 = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, mode = 0, view = 0;
+	uint32_t eax = 0, ecx_2 = 0, edx = 0, entity = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, mode = 0, player = 0, player_2 = 0, view = 0;
 	uint32_t stack = 0, stack_C = 0;
 
-	esi = ecx;
+	player = ecx;
 	if (player_handle != GameObjectLastHandle)
 	{
 		handle = player_handle;
@@ -6547,33 +6547,33 @@ void PlayerSetControls(uint32_t player_handle, uint32_t ecx, uint32_t ebx, uint3
 	eax = MEM32(ebx);
 	if (eax > 0xAu)
 	{
-		MEM32(esi + 0x48u) = MEM32(ebx);
+		MEM32(player + 0x48u) = MEM32(ebx);
 		return;
 	}
 	switch (eax)
 	{
 	case 0:
-		Player_read_pad(esi) = 0x3F980u;
+		Player_read_pad(player) = 0x3F980u;
 		ecx_2 = GameObjectLastHandle;
 		if (edi != ecx_2)
 		{
 			handle = edi;
-			GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
+			GameObjectFromHandle(handle, &player_2, &ignored_2, &ignored_3);
 			ecx_2 = GameObjectLastHandle;
 			edx = GameObjectLastObject;
 		}
 		else
 		{
 			edx = GameObjectLastObject;
-			eax = edx;
+			player_2 = edx;
 		}
-		if (Player_entity(eax) == ecx_2)
+		if (Player_entity(player_2) == ecx_2)
 		{
 			eax = edx;
 			ecx_2 = 0u;
 			if (eax == 0u)
 			{
-				MEM32(esi + 0x48u) = MEM32(ebx);
+				MEM32(player + 0x48u) = MEM32(ebx);
 				return;
 			}
 			MEM32(eax + 0x28u) = ecx_2;
@@ -6583,22 +6583,22 @@ void PlayerSetControls(uint32_t player_handle, uint32_t ecx, uint32_t ebx, uint3
 			MEM32(eax + 0x60u) = ecx_2;
 			MEM32(eax + 0x68u) = ecx_2;
 			MEM32(eax + 0x64u) = ecx_2;
-			Player_controls(esi) = MEM32(ebx);
+			Player_controls(player) = MEM32(ebx);
 			return;
 		}
 		if (edi != ecx_2)
 		{
 			handle = edi;
-			GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
+			GameObjectFromHandle(handle, &player_2, &ignored_2, &ignored_3);
 		}
 		else
-			eax = edx;
-		handle = Player_entity(eax);
-		GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
+			player_2 = edx;
+		entity = Player_entity(player_2);
+		GameObjectFromHandle(entity, &eax, &ignored_2, &ignored_3);
 		ecx_2 = 0u;
 		if (eax == 0u)
 		{
-			MEM32(esi + 0x48u) = MEM32(ebx);
+			MEM32(player + 0x48u) = MEM32(ebx);
 			return;
 		}
 		MEM32(eax + 0x28u) = ecx_2;
@@ -6608,91 +6608,91 @@ void PlayerSetControls(uint32_t player_handle, uint32_t ecx, uint32_t ebx, uint3
 		MEM32(eax + 0x60u) = ecx_2;
 		MEM32(eax + 0x68u) = ecx_2;
 		MEM32(eax + 0x64u) = ecx_2;
-		Player_controls(esi) = MEM32(ebx);
+		Player_controls(player) = MEM32(ebx);
 		return;
 	case 1:
 		mode = 0u;
-		view = esi + 0x50u;
-		Player_read_pad(esi) = 0x3FA30u;
-		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
-		MEM32(esi + 0x48u) = MEM32(ebx);
+		view = player + 0x50u;
+		Player_read_pad(player) = 0x3FA30u;
+		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &player, &edi);
+		MEM32(player + 0x48u) = MEM32(ebx);
 		return;
 	case 6:
 		mode = 0u;
-		view = esi + 0x50u;
-		Player_read_pad(esi) = 0x3FC80u;
-		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
-		MEM32(esi + 0x48u) = MEM32(ebx);
+		view = player + 0x50u;
+		Player_read_pad(player) = 0x3FC80u;
+		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &player, &edi);
+		MEM32(player + 0x48u) = MEM32(ebx);
 		return;
 	case 7:
 		mode = 0u;
-		view = esi + 0x50u;
-		Player_read_pad(esi) = 0x404D0u;
-		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
-		MEM32(esi + 0x48u) = MEM32(ebx);
+		view = player + 0x50u;
+		Player_read_pad(player) = 0x404D0u;
+		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &player, &edi);
+		MEM32(player + 0x48u) = MEM32(ebx);
 		return;
 	case 8:
 		mode = 0u;
-		view = esi + 0x50u;
-		Player_read_pad(esi) = 0x40740u;
-		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
-		MEM32(esi + 0x48u) = MEM32(ebx);
+		view = player + 0x50u;
+		Player_read_pad(player) = 0x40740u;
+		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &player, &edi);
+		MEM32(player + 0x48u) = MEM32(ebx);
 		return;
 	case 3:
 		mode = 0u;
-		view = esi + 0x50u;
-		Player_read_pad(esi) = 0x3FEA0u;
-		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
-		MEM32(esi + 0x48u) = MEM32(ebx);
+		view = player + 0x50u;
+		Player_read_pad(player) = 0x3FEA0u;
+		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &player, &edi);
+		MEM32(player + 0x48u) = MEM32(ebx);
 		return;
 	case 4:
 		mode = 0u;
-		view = esi + 0x50u;
-		Player_read_pad(esi) = 0x40190u;
-		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
-		MEM32(esi + 0x48u) = MEM32(ebx);
+		view = player + 0x50u;
+		Player_read_pad(player) = 0x40190u;
+		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &player, &edi);
+		MEM32(player + 0x48u) = MEM32(ebx);
 		return;
 	case 5:
 		mode = 3u;
-		view = esi + 0x50u;
-		Player_read_pad(esi) = 0x3DDE0u;
-		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
-		PlayerSniperEnter(ebp, esi);
-		MEM32(esi + 0x48u) = MEM32(ebx);
+		view = player + 0x50u;
+		Player_read_pad(player) = 0x3DDE0u;
+		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &player, &edi);
+		PlayerSniperEnter(ebp, player);
+		MEM32(player + 0x48u) = MEM32(ebx);
 		return;
 	case 9:
-		Player_read_pad(esi) = 0x3F980u;
+		Player_read_pad(player) = 0x3F980u;
 		ecx_2 = GameObjectLastHandle;
 		if (edi != ecx_2)
 		{
 			handle = edi;
-			GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
+			GameObjectFromHandle(handle, &player_2, &ignored_2, &ignored_3);
 			ecx_2 = GameObjectLastHandle;
 			edx = GameObjectLastObject;
 		}
 		else
 		{
 			edx = GameObjectLastObject;
-			eax = edx;
+			player_2 = edx;
 		}
-		if (Player_entity(eax) != ecx_2)
+		if (Player_entity(player_2) != ecx_2)
 		{
 			if (edi != ecx_2)
 			{
 				handle = edi;
-				GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
+				GameObjectFromHandle(handle, &player_2, &ignored_2, &ignored_3);
 			}
 			else
-				eax = edx;
-			handle = Player_entity(eax);
-			GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
+				player_2 = edx;
+			entity = Player_entity(player_2);
+			GameObjectFromHandle(entity, &eax, &ignored_2, &ignored_3);
 		}
 		else
 			eax = edx;
 		ecx_2 = 0u;
 		if (eax == 0u)
 		{
-			MEM32(esi + 0x48u) = MEM32(ebx);
+			MEM32(player + 0x48u) = MEM32(ebx);
 			return;
 		}
 		MEM32(eax + 0x28u) = ecx_2;
@@ -6703,46 +6703,46 @@ void PlayerSetControls(uint32_t player_handle, uint32_t ecx, uint32_t ebx, uint3
 		MEM32(eax + 0x68u) = ecx_2;
 		MEM32(eax + 0x64u) = ecx_2;
 		stack = 4u;
-		stack_C = esi + 0x50u;
+		stack_C = player + 0x50u;
 		view = stack_C;
 		mode = stack;
-		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
-		PlayerViewStartSniperTurn(esi);
-		MEM32(esi + 0x48u) = MEM32(ebx);
+		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &player, &edi);
+		PlayerViewStartSniperTurn(player);
+		MEM32(player + 0x48u) = MEM32(ebx);
 		return;
 	case 10:
-		Player_read_pad(esi) = 0x3F980u;
+		Player_read_pad(player) = 0x3F980u;
 		ecx_2 = GameObjectLastHandle;
 		if (edi != ecx_2)
 		{
 			handle = edi;
-			GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
+			GameObjectFromHandle(handle, &player_2, &ignored_2, &ignored_3);
 			ecx_2 = GameObjectLastHandle;
 			edx = GameObjectLastObject;
 		}
 		else
 		{
 			edx = GameObjectLastObject;
-			eax = edx;
+			player_2 = edx;
 		}
-		if (Player_entity(eax) != ecx_2)
+		if (Player_entity(player_2) != ecx_2)
 		{
 			if (edi != ecx_2)
 			{
 				handle = edi;
-				GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
+				GameObjectFromHandle(handle, &player_2, &ignored_2, &ignored_3);
 			}
 			else
-				eax = edx;
-			handle = Player_entity(eax);
-			GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
+				player_2 = edx;
+			entity = Player_entity(player_2);
+			GameObjectFromHandle(entity, &eax, &ignored_2, &ignored_3);
 		}
 		else
 			eax = edx;
 		ecx_2 = 0u;
 		if (eax == 0u)
 		{
-			MEM32(esi + 0x48u) = MEM32(ebx);
+			MEM32(player + 0x48u) = MEM32(ebx);
 			return;
 		}
 		stack = 5u;
@@ -6753,15 +6753,15 @@ void PlayerSetControls(uint32_t player_handle, uint32_t ecx, uint32_t ebx, uint3
 		MEM32(eax + 0x60u) = ecx_2;
 		MEM32(eax + 0x68u) = ecx_2;
 		MEM32(eax + 0x64u) = ecx_2;
-		stack_C = esi + 0x50u;
+		stack_C = player + 0x50u;
 		view = stack_C;
 		mode = stack;
-		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &esi, &edi);
-		PlayerViewStartSniperTurn(esi);
-		MEM32(esi + 0x48u) = MEM32(ebx);
+		PlayerCameraSetMode(view, mode, &ignored, &ebx, &ebp, &player, &edi);
+		PlayerViewStartSniperTurn(player);
+		MEM32(player + 0x48u) = MEM32(ebx);
 		return;
 	case 2:
-		MEM32(esi + 0x48u) = MEM32(ebx);
+		MEM32(player + 0x48u) = MEM32(ebx);
 		return;
 	}
 }
@@ -6770,54 +6770,54 @@ void PlayerSetControls(uint32_t player_handle, uint32_t ecx, uint32_t ebx, uint3
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t Player_StateMachine(uint32_t ebp, uint32_t esi, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t arg5 = 0, data_2 = 0, data_size = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, player_handle = 0, player_object = 0, receiver = 0, sender = 0, start = 0, time_2 = 0, view = 0;
+	uint32_t arg5 = 0, data_2 = 0, data_size = 0, eax = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, game_object_entry = 0, game_object_message = 0, handle = 0, handle_2 = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, player_object = 0, receiver = 0, sender = 0, sender_2 = 0, start = 0, time_2 = 0, view = 0;
 	uint32_t saved_data = 0;
 
 	saved_data = data;
-	edx = entry;
-	ecx = message;
-	player_handle = GameObjectMessage_sender(ecx);
-	edi = GameObjectEntry_handle(edx);
+	game_object_entry = entry;
+	game_object_message = message;
+	sender = GameObjectMessage_sender(game_object_message);
+	handle = GameObjectEntry_handle(game_object_entry);
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	ecx = GameObjectMessage_id(ecx);
-	if (ecx == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (ecx != 0xFFF9u)
+	if (id != 0xFFF9u)
 	{
-		if (ecx == 0xFFFAu)
+		if (id == 0xFFFAu)
 		{
-			handle = Player_entity(object);
-			GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
+			entity_2 = Player_entity(object);
+			GameObjectDestroy(entity_2, &ignored, &ignored_2, &ignored_3);
 			TargetListRequestRebuild();
 			eax = 1u;
 			return eax;
 		}
-		if (ecx == 0xFFFEu)
+		if (id == 0xFFFEu)
 		{
 			view = object + 0x50u;
-			PlayerViewDestroy(edx, view);
+			PlayerViewDestroy(game_object_entry, view);
 			eax = 1u;
 			return eax;
 		}
-		if (ecx == 0x3E8u)
+		if (id == 0x3E8u)
 		{
 			ebx = data;
 			ecx = object;
-			PlayerSetControls(player_handle, ecx, ebx, ebp, edi);
+			PlayerSetControls(sender, ecx, ebx, ebp, handle);
 			eax = 1u;
 			return eax;
 		}
-		if (ecx == 0xF003u)
+		if (id == 0xF003u)
 		{
-			eax = Player_entity(object);
-			if (eax == 0u)
+			entity = Player_entity(object);
+			if (entity == 0u)
 			{
 				eax = 1u;
 				return eax;
@@ -6825,36 +6825,36 @@ uint32_t Player_StateMachine(uint32_t ebp, uint32_t esi, uint32_t entry, uint32_
 			ecx = data;
 			data_size = 0x30u;
 			data_2 = ecx;
-			receiver = eax;
-			sender = edi;
+			receiver = entity;
+			sender_2 = handle;
 			message_id = 0xF003u;
 			arg5 = 0u;
-			GameObjectSendMessage(message_id, sender, receiver, data_2, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
+			GameObjectSendMessage(message_id, sender_2, receiver, data_2, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
 			eax = 1u;
 			return eax;
 		}
-		if (ecx != 0xF006u)
+		if (id != 0xF006u)
 		{
 			eax = 0u;
 			return eax;
 		}
-		eax = Player_entity(object);
-		if (eax != GameObjectLastHandle)
+		entity = Player_entity(object);
+		if (entity != GameObjectLastHandle)
 		{
-			handle = eax;
-			GameObjectFromHandle(handle, &eax, &ignored_2, &ignored_3);
+			handle_2 = entity;
+			GameObjectFromHandle(handle_2, &entity, &ignored_2, &ignored_3);
 		}
 		else
-			eax = GameObjectLastObject;
-		if (eax != 0u)
-			MEM32(saved_data) = Entity_model(eax);
+			entity = GameObjectLastObject;
+		if (entity != 0u)
+			MEM32(saved_data) = Entity_model(entity);
 		eax = 1u;
 		return eax;
 	}
 	start = data;
 	time_2 = time;
 	player_object = object;
-	entry = edx;
+	entry = game_object_entry;
 	PlayerStateMachineInit(player_object, start, entry, time_2);
 	eax = 1u;
 	return eax;

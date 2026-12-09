@@ -101,10 +101,10 @@ uint32_t vcSkySceneFillDomeVertexBuffer(uint32_t eax)
    D3DResourceReleaseIfSet. */
 uint32_t vcSkySceneReleaseVertexBuffer(uint32_t edx, uint32_t scene)
 {
-	uint32_t ignored = 0, resource = 0;
+	uint32_t ignored = 0, vertex_buffer = 0;
 
-	resource = vcSkyScene_vertex_buffer(scene);
-	D3DResourceReleaseIfSet(resource, &ignored, &edx);
+	vertex_buffer = vcSkyScene_vertex_buffer(scene);
+	D3DResourceReleaseIfSet(vertex_buffer, &ignored, &edx);
 	return edx;
 }
 
@@ -136,7 +136,7 @@ void vcSkySceneCreateDomeVertexBuffer(uint32_t edx, uint32_t scene)
    draws 5 vertices with D3DDevice_DrawVertices. */
 void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 {
-	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, buffer = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, out = 0, pitch = 0, roll = 0, rotation = 0, scale = 0, shader = 0, stride = 0, transform_type = 0, translation = 0, vector = 0, x = 0, y = 0, z = 0;
+	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, buffer = 0, camera_2 = 0, count = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, out = 0, pitch = 0, roll = 0, rotation = 0, scale = 0, shader = 0, stride = 0, transform_type = 0, translation = 0, vector = 0, x = 0, y = 0, z = 0;
 	uint32_t stack = 0, stack_AC = 0, stack_B0 = 0, stack_B4 = 0, stack_B8 = 0;
 	double f0 = 0;
 
@@ -156,14 +156,14 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 	}
 	else
 		esi = vcObjectCacheData;
-	ebp = camera;
-	eax = Camera_position_BITS(ebp)[0];
+	camera_2 = camera;
+	eax = Camera_position_BITS(camera_2)[0];
 	stack = float_to_bits((float)(double)(int32_t)MEM32(esi + 4u));
-	ecx = Camera_position_BITS(ebp)[1];
+	ecx = Camera_position_BITS(camera_2)[1];
 	ebx = 1u;
 	edi = MEM32(esi + 0xCu) & 1u;
-	MEM32(g_esp + 0x14u) = Camera_time(ebp) - 0x3E8u;
-	edx = Camera_position_BITS(ebp)[2];
+	MEM32(g_esp + 0x14u) = Camera_time(camera_2) - 0x3E8u;
+	edx = Camera_position_BITS(camera_2)[2];
 	MEM32(g_esp + 0x10u) = 0u;
 	MEM32(g_esp) = eax;
 	MEM32(g_esp + 4u) = ecx;
@@ -230,10 +230,10 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 				Vector3Set(out, x, y, z);
 				edi = MEM32(ebx + 0x60u) | 0x6000000u;
 				MEM32(ebx + 0x60u) = edi;
-				camera = ebp;
+				camera = camera_2;
 				material = g_esp + 0xCu;
 				MEM32(g_esp + 0xCu) = MEM32(esi);
-				RenderMaterialBind(material, camera, &ignored, &ignored_3, &ebx, &ebp, &esi, &edi);
+				RenderMaterialBind(material, camera, &ignored, &ignored_3, &ebx, &camera_2, &esi, &edi);
 			}
 			ebx = 1u;
 		}
@@ -265,10 +265,10 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 			Vector3Set(out, x, y, z);
 			edi = MEM32(ebx + 0x60u) | 0x6000000u;
 			MEM32(ebx + 0x60u) = edi;
-			camera = ebp;
+			camera = camera_2;
 			material = g_esp + 0xCu;
 			MEM32(g_esp + 0xCu) = MEM32(esi);
-			RenderMaterialBind(material, camera, &ignored, &ignored_3, &ebx, &ebp, &esi, &edi);
+			RenderMaterialBind(material, camera, &ignored, &ignored_3, &ebx, &camera_2, &esi, &edi);
 		}
 		ebx = 1u;
 	}
@@ -361,18 +361,18 @@ uint32_t vcSkyScene_Create(uint32_t edx)
    record. */
 uint32_t vcSkyScene_Destroy(uint32_t edx, uint32_t object)
 {
-	uint32_t eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ptr = 0, scene = 0;
+	uint32_t eax = 0, ignored = 0, ignored_2 = 0, object_2 = 0, ptr = 0, scene = 0, vc_sky_scene = 0;
 
-	esi = object;
-	scene = esi;
+	vc_sky_scene = object;
+	scene = vc_sky_scene;
 	edx = vcSkySceneReleaseVertexBuffer(edx, scene);
-	handle = vcSkyScene_object(esi);
+	object_2 = vcSkyScene_object(vc_sky_scene);
 	g_edx = edx;
-	x86_call(vcObjectRelease_entry, 0x0013EDF3u, 1, handle);
+	x86_call(vcObjectRelease_entry, 0x0013EDF3u, 1, object_2);
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;
-	ptr = esi;
+	ptr = vc_sky_scene;
 	g_edx = edx;
 	x86_call(crt_free, 0x0013EDF9u, 1, ptr);
 	eax = g_eax;
@@ -393,14 +393,14 @@ uint32_t vcSkyScene_GetSize(void)
 /* The vcSkyScene class reload: reloads its object (+0). Hands back 1. */
 uint32_t vcSkyScene_Reload(uint32_t file, uint32_t version, uint32_t object)
 {
-	uint32_t eax = 0, file_2 = 0, handle = 0;
+	uint32_t eax = 0, file_2 = 0, handle = 0, object_2 = 0;
 
 	eax = file;
 	if (version != 0u)
 	{
-		handle = vcSkyScene_object(object);
+		object_2 = vcSkyScene_object(object);
 		file_2 = eax;
-		x86_call(vcObjectReload_entry, 0x0013EE59u, 2, file_2, handle);
+		x86_call(vcObjectReload_entry, 0x0013EE59u, 2, file_2, object_2);
 		eax = 1u;
 		return eax;
 	}

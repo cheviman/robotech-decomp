@@ -13,14 +13,14 @@
 /* Returns the dot product of the two 3-float vectors at a and b (x*x + y*y + z*z). */
 double Vector3DotProduct(uint32_t a, uint32_t b)
 {
-	uint32_t ebx = 0, ecx = 0;
+	uint32_t vector3 = 0, vector3_2 = 0;
 	uint32_t stack = 0;
 	double f0 = 0, t1 = 0;
 
-	ebx = a;
-	ecx = b;
-	t1 = x87_round((double)Vector3_z(ebx) * (double)Vector3_z(ecx));
-	stack = float_to_bits((float)x87_round(t1 + x87_round(x87_round((double)Vector3_y(ebx) * (double)Vector3_y(ecx)) + x87_round((double)Vector3_x(ebx) * (double)Vector3_x(ecx)))));
+	vector3 = a;
+	vector3_2 = b;
+	t1 = x87_round((double)Vector3_z(vector3) * (double)Vector3_z(vector3_2));
+	stack = float_to_bits((float)x87_round(t1 + x87_round(x87_round((double)Vector3_y(vector3) * (double)Vector3_y(vector3_2)) + x87_round((double)Vector3_x(vector3) * (double)Vector3_x(vector3_2)))));
 	f0 = x87_float(stack);
 	return f0;
 }
@@ -28,68 +28,68 @@ double Vector3DotProduct(uint32_t a, uint32_t b)
 /* Writes the cross product of the vectors at a and b into the vector at out. */
 void Vector3CrossProduct(uint32_t out, uint32_t a, uint32_t b, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0;
+	uint32_t vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 	double f0 = 0, f1 = 0;
 
-	ebx = a;
-	ecx = b;
-	eax = out;
-	f0 = x87_round(x87_round((double)Vector3_y(ebx) * (double)Vector3_z(ecx)) - x87_round((double)Vector3_z(ebx) * (double)Vector3_y(ecx)));
-	f1 = x87_round(x87_round((double)Vector3_z(ebx) * (double)Vector3_x(ecx)) - x87_round((double)Vector3_x(ebx) * (double)Vector3_z(ecx)));
-	Vector3_z(eax) = (float)x87_round(x87_round((double)Vector3_x(ebx) * (double)Vector3_y(ecx)) - x87_round((double)Vector3_y(ebx) * (double)Vector3_x(ecx)));
-	Vector3_y(eax) = (float)f1;
-	Vector3_x(eax) = (float)f0;
-	*p_eax = eax;
-	*p_ecx = ecx;
+	vector3 = a;
+	vector3_2 = b;
+	vector3_3 = out;
+	f0 = x87_round(x87_round((double)Vector3_y(vector3) * (double)Vector3_z(vector3_2)) - x87_round((double)Vector3_z(vector3) * (double)Vector3_y(vector3_2)));
+	f1 = x87_round(x87_round((double)Vector3_z(vector3) * (double)Vector3_x(vector3_2)) - x87_round((double)Vector3_x(vector3) * (double)Vector3_z(vector3_2)));
+	Vector3_z(vector3_3) = (float)x87_round(x87_round((double)Vector3_x(vector3) * (double)Vector3_y(vector3_2)) - x87_round((double)Vector3_y(vector3) * (double)Vector3_x(vector3_2)));
+	Vector3_y(vector3_3) = (float)f1;
+	Vector3_x(vector3_3) = (float)f0;
+	*p_eax = vector3_3;
+	*p_ecx = vector3_2;
 }
 
 /* Adds the vectors at a and b componentwise into the vector at out. */
 void VectorAdd(uint32_t out, uint32_t a, uint32_t b)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0;
+	uint32_t vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 	double f1 = 0, t1 = 0;
 
-	ebx = a;
-	ecx = b;
-	eax = out;
-	f1 = x87_round((double)Vector3_y(ebx) + (double)Vector3_y(ecx));
-	t1 = x87_round((double)Vector3_z(ebx) + (double)Vector3_z(ecx));
-	Vector3_x(eax) = (float)x87_round((double)Vector3_x(ebx) + (double)Vector3_x(ecx));
-	Vector3_y(eax) = (float)f1;
-	Vector3_z(eax) = (float)t1;
+	vector3 = a;
+	vector3_2 = b;
+	vector3_3 = out;
+	f1 = x87_round((double)Vector3_y(vector3) + (double)Vector3_y(vector3_2));
+	t1 = x87_round((double)Vector3_z(vector3) + (double)Vector3_z(vector3_2));
+	Vector3_x(vector3_3) = (float)x87_round((double)Vector3_x(vector3) + (double)Vector3_x(vector3_2));
+	Vector3_y(vector3_3) = (float)f1;
+	Vector3_z(vector3_3) = (float)t1;
 }
 
 /* Subtracts the vector at b from the vector at a componentwise into the vector at out. */
 uint32_t VectorSubtract(uint32_t out, uint32_t a, uint32_t b)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0;
+	uint32_t vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 	double f1 = 0, t1 = 0;
 
-	ebx = a;
-	ecx = b;
-	eax = out;
-	f1 = x87_round((double)Vector3_y(ebx) - (double)Vector3_y(ecx));
-	t1 = x87_round((double)Vector3_z(ebx) - (double)Vector3_z(ecx));
-	Vector3_x(eax) = (float)x87_round((double)Vector3_x(ebx) - (double)Vector3_x(ecx));
-	Vector3_y(eax) = (float)f1;
-	Vector3_z(eax) = (float)t1;
-	return ecx;
+	vector3 = a;
+	vector3_2 = b;
+	vector3_3 = out;
+	f1 = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(vector3_2));
+	t1 = x87_round((double)Vector3_z(vector3) - (double)Vector3_z(vector3_2));
+	Vector3_x(vector3_3) = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(vector3_2));
+	Vector3_y(vector3_3) = (float)f1;
+	Vector3_z(vector3_3) = (float)t1;
+	return vector3_2;
 }
 
 /* Scales the vector at vector by the float scale into the vector at out. */
 uint32_t VectorScale(uint32_t out, uint32_t vector, uint32_t scale)
 {
-	uint32_t eax = 0, ebx = 0;
+	uint32_t vector3 = 0, vector3_2 = 0;
 	double f1 = 0, t1 = 0;
 
-	ebx = vector;
-	eax = out;
-	f1 = x87_round((double)Vector3_y(ebx) * x87_float(scale));
-	t1 = x87_round((double)Vector3_z(ebx) * x87_float(scale));
-	Vector3_x(eax) = (float)x87_round((double)Vector3_x(ebx) * x87_float(scale));
-	Vector3_y(eax) = (float)f1;
-	Vector3_z(eax) = (float)t1;
-	return eax;
+	vector3 = vector;
+	vector3_2 = out;
+	f1 = x87_round((double)Vector3_y(vector3) * x87_float(scale));
+	t1 = x87_round((double)Vector3_z(vector3) * x87_float(scale));
+	Vector3_x(vector3_2) = (float)x87_round((double)Vector3_x(vector3) * x87_float(scale));
+	Vector3_y(vector3_2) = (float)f1;
+	Vector3_z(vector3_2) = (float)t1;
+	return vector3_2;
 }
 
 /* Not a function: the return of VectorScale, which the disassembler cut off as a function of its own: a
@@ -101,42 +101,42 @@ void VectorScaleReturn(void)
 /* Scales the vector at vector by the float scale and adds the vector at base into the vector at out. */
 void VectorScaleAdd(uint32_t out, uint32_t base, uint32_t vector, uint32_t scale, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0;
+	uint32_t vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 	double t1 = 0, t2 = 0, t3 = 0;
 
-	ebx = vector;
-	ecx = base;
-	eax = out;
-	t1 = x87_round((double)Vector3_z(ebx) * x87_float(scale));
-	t2 = x87_round(x87_round((double)Vector3_x(ebx) * x87_float(scale)) + (double)Vector3_x(ecx));
-	t3 = x87_round(x87_round((double)Vector3_y(ebx) * x87_float(scale)) + (double)Vector3_y(ecx));
-	Vector3_z(eax) = (float)x87_round(t1 + (double)Vector3_z(ecx));
-	Vector3_x(eax) = (float)t2;
-	Vector3_y(eax) = (float)t3;
-	*p_eax = eax;
-	*p_ecx = ecx;
+	vector3 = vector;
+	vector3_2 = base;
+	vector3_3 = out;
+	t1 = x87_round((double)Vector3_z(vector3) * x87_float(scale));
+	t2 = x87_round(x87_round((double)Vector3_x(vector3) * x87_float(scale)) + (double)Vector3_x(vector3_2));
+	t3 = x87_round(x87_round((double)Vector3_y(vector3) * x87_float(scale)) + (double)Vector3_y(vector3_2));
+	Vector3_z(vector3_3) = (float)x87_round(t1 + (double)Vector3_z(vector3_2));
+	Vector3_x(vector3_3) = (float)t2;
+	Vector3_y(vector3_3) = (float)t3;
+	*p_eax = vector3_3;
+	*p_ecx = vector3_2;
 }
 
 /* Interpolates between the vectors at from and to by the float fraction into the vector at out. */
 uint32_t VectorLerp(uint32_t out, uint32_t from, uint32_t to, uint32_t fraction)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0;
+	uint32_t vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 	double t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
 
-	ebx = from;
-	ecx = to;
-	eax = out;
-	t1 = x87_round((double)Vector3_z(ecx) - (double)Vector3_z(ebx));
-	t2 = x87_round(x87_round((double)Vector3_x(ecx) - (double)Vector3_x(ebx)) * x87_float(fraction));
-	t3 = x87_round(x87_round((double)Vector3_y(ecx) - (double)Vector3_y(ebx)) * x87_float(fraction));
+	vector3 = from;
+	vector3_2 = to;
+	vector3_3 = out;
+	t1 = x87_round((double)Vector3_z(vector3_2) - (double)Vector3_z(vector3));
+	t2 = x87_round(x87_round((double)Vector3_x(vector3_2) - (double)Vector3_x(vector3)) * x87_float(fraction));
+	t3 = x87_round(x87_round((double)Vector3_y(vector3_2) - (double)Vector3_y(vector3)) * x87_float(fraction));
 	t4 = x87_round(t1 * x87_float(fraction));
-	t5 = x87_round(t2 + (double)Vector3_x(ebx));
-	t6 = x87_round(t3 + (double)Vector3_y(ebx));
-	t7 = x87_round(t4 + (double)Vector3_z(ebx));
-	Vector3_x(eax) = (float)t5;
-	Vector3_y(eax) = (float)t6;
-	Vector3_z(eax) = (float)t7;
-	return eax;
+	t5 = x87_round(t2 + (double)Vector3_x(vector3));
+	t6 = x87_round(t3 + (double)Vector3_y(vector3));
+	t7 = x87_round(t4 + (double)Vector3_z(vector3));
+	Vector3_x(vector3_3) = (float)t5;
+	Vector3_y(vector3_3) = (float)t6;
+	Vector3_z(vector3_3) = (float)t7;
+	return vector3_3;
 }
 
 /* Normalizes the vector in place at the passed pointer, dividing by its length and returning that
@@ -194,15 +194,15 @@ void VectorNormalize(uint32_t ecx, uint32_t vector, uint32_t *p_eax, uint32_t *p
    component differences. */
 double VectorDistance(uint32_t a, uint32_t b)
 {
-	uint32_t ebx = 0, ecx = 0;
+	uint32_t vector3 = 0, vector3_2 = 0;
 	uint32_t stack = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
-	ebx = a;
-	ecx = b;
-	f0 = x87_round((double)Vector3_x(ebx) - (double)Vector3_x(ecx));
-	f1 = x87_round((double)Vector3_y(ebx) - (double)Vector3_y(ecx));
-	f2 = x87_round((double)Vector3_z(ebx) - (double)Vector3_z(ecx));
+	vector3 = a;
+	vector3_2 = b;
+	f0 = x87_round((double)Vector3_x(vector3) - (double)Vector3_x(vector3_2));
+	f1 = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(vector3_2));
+	f2 = x87_round((double)Vector3_z(vector3) - (double)Vector3_z(vector3_2));
 	stack = float_to_bits((float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2))))));
 	f0 = x87_float(stack);
 	return f0;
@@ -211,302 +211,302 @@ double VectorDistance(uint32_t a, uint32_t b)
 /* Multiplies the 3x3 matrix by the 3-float vector and writes the 3-float result, returning it. */
 uint32_t Matrix3x3MultiplyVector(uint32_t out, uint32_t matrix, uint32_t vector)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0;
+	uint32_t matrix3x3 = 0, vector3 = 0, vector3_2 = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
-	eax = out;
-	ebx = matrix;
-	ecx = vector;
-	t1 = x87_round((double)Matrix3x3_xz(ebx) * (double)Vector3_z(ecx));
-	t2 = x87_round((double)Matrix3x3_yz(ebx) * (double)Vector3_z(ecx));
-	f1 = x87_round(t2 + x87_round(x87_round((double)Matrix3x3_yy(ebx) * (double)Vector3_y(ecx)) + x87_round((double)Matrix3x3_yx(ebx) * (double)Vector3_x(ecx))));
-	t3 = x87_round((double)Matrix3x3_zz(ebx) * (double)Vector3_z(ecx));
-	t4 = x87_round(t3 + x87_round(x87_round((double)Matrix3x3_zy(ebx) * (double)Vector3_y(ecx)) + x87_round((double)Matrix3x3_zx(ebx) * (double)Vector3_x(ecx))));
-	Vector3_x(eax) = (float)x87_round(t1 + x87_round(x87_round((double)Matrix3x3_xy(ebx) * (double)Vector3_y(ecx)) + x87_round((double)Matrix3x3_xx(ebx) * (double)Vector3_x(ecx))));
-	Vector3_y(eax) = (float)f1;
-	Vector3_z(eax) = (float)t4;
-	return eax;
+	vector3 = out;
+	matrix3x3 = matrix;
+	vector3_2 = vector;
+	t1 = x87_round((double)Matrix3x3_xz(matrix3x3) * (double)Vector3_z(vector3_2));
+	t2 = x87_round((double)Matrix3x3_yz(matrix3x3) * (double)Vector3_z(vector3_2));
+	f1 = x87_round(t2 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3) * (double)Vector3_y(vector3_2)) + x87_round((double)Matrix3x3_yx(matrix3x3) * (double)Vector3_x(vector3_2))));
+	t3 = x87_round((double)Matrix3x3_zz(matrix3x3) * (double)Vector3_z(vector3_2));
+	t4 = x87_round(t3 + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3) * (double)Vector3_y(vector3_2)) + x87_round((double)Matrix3x3_zx(matrix3x3) * (double)Vector3_x(vector3_2))));
+	Vector3_x(vector3) = (float)x87_round(t1 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3) * (double)Vector3_y(vector3_2)) + x87_round((double)Matrix3x3_xx(matrix3x3) * (double)Vector3_x(vector3_2))));
+	Vector3_y(vector3) = (float)f1;
+	Vector3_z(vector3) = (float)t4;
+	return vector3;
 }
 
 /* Multiplies the transpose of the 3x3 matrix by the 3-float vector and writes the 3-float result,
    returning it. */
 void Matrix3x3MultiplyVectorTransposed(uint32_t out, uint32_t matrix, uint32_t vector, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0;
+	uint32_t matrix3x3 = 0, vector3 = 0, vector3_2 = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
-	eax = out;
-	ebx = matrix;
-	ecx = vector;
-	t1 = x87_round((double)Matrix3x3_zx(ebx) * (double)Vector3_z(ecx));
-	t2 = x87_round((double)Matrix3x3_zy(ebx) * (double)Vector3_z(ecx));
-	f1 = x87_round(t2 + x87_round(x87_round((double)Matrix3x3_yy(ebx) * (double)Vector3_y(ecx)) + x87_round((double)Matrix3x3_xy(ebx) * (double)Vector3_x(ecx))));
-	t3 = x87_round((double)Matrix3x3_zz(ebx) * (double)Vector3_z(ecx));
-	t4 = x87_round(t3 + x87_round(x87_round((double)Matrix3x3_yz(ebx) * (double)Vector3_y(ecx)) + x87_round((double)Matrix3x3_xz(ebx) * (double)Vector3_x(ecx))));
-	Vector3_x(eax) = (float)x87_round(t1 + x87_round(x87_round((double)Matrix3x3_yx(ebx) * (double)Vector3_y(ecx)) + x87_round((double)Matrix3x3_xx(ebx) * (double)Vector3_x(ecx))));
-	Vector3_y(eax) = (float)f1;
-	Vector3_z(eax) = (float)t4;
-	*p_eax = eax;
-	*p_ecx = ecx;
+	vector3 = out;
+	matrix3x3 = matrix;
+	vector3_2 = vector;
+	t1 = x87_round((double)Matrix3x3_zx(matrix3x3) * (double)Vector3_z(vector3_2));
+	t2 = x87_round((double)Matrix3x3_zy(matrix3x3) * (double)Vector3_z(vector3_2));
+	f1 = x87_round(t2 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3) * (double)Vector3_y(vector3_2)) + x87_round((double)Matrix3x3_xy(matrix3x3) * (double)Vector3_x(vector3_2))));
+	t3 = x87_round((double)Matrix3x3_zz(matrix3x3) * (double)Vector3_z(vector3_2));
+	t4 = x87_round(t3 + x87_round(x87_round((double)Matrix3x3_yz(matrix3x3) * (double)Vector3_y(vector3_2)) + x87_round((double)Matrix3x3_xz(matrix3x3) * (double)Vector3_x(vector3_2))));
+	Vector3_x(vector3) = (float)x87_round(t1 + x87_round(x87_round((double)Matrix3x3_yx(matrix3x3) * (double)Vector3_y(vector3_2)) + x87_round((double)Matrix3x3_xx(matrix3x3) * (double)Vector3_x(vector3_2))));
+	Vector3_y(vector3) = (float)f1;
+	Vector3_z(vector3) = (float)t4;
+	*p_eax = vector3;
+	*p_ecx = vector3_2;
 }
 
 /* Multiplies the two 3x3 matrices into the result matrix and returns it. */
 uint32_t Matrix3x3Multiply(uint32_t out, uint32_t a, uint32_t b)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0;
+	uint32_t matrix3x3 = 0, matrix3x3_2 = 0, matrix3x3_3 = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0;
 
-	eax = out;
-	ebx = a;
-	ecx = b;
-	t1 = x87_round((double)Matrix3x3_xz(ebx) * (double)Matrix3x3_zx(ecx));
-	t2 = x87_round((double)Matrix3x3_xz(ebx) * (double)Matrix3x3_zy(ecx));
-	f1 = x87_round(t2 + x87_round(x87_round((double)Matrix3x3_xy(ebx) * (double)Matrix3x3_yy(ecx)) + x87_round((double)Matrix3x3_xx(ebx) * (double)Matrix3x3_xy(ecx))));
-	t3 = x87_round((double)Matrix3x3_xz(ebx) * (double)Matrix3x3_zz(ecx));
-	t4 = x87_round(t3 + x87_round(x87_round((double)Matrix3x3_xy(ebx) * (double)Matrix3x3_yz(ecx)) + x87_round((double)Matrix3x3_xx(ebx) * (double)Matrix3x3_xz(ecx))));
-	Matrix3x3_xx(eax) = (float)x87_round(t1 + x87_round(x87_round((double)Matrix3x3_xy(ebx) * (double)Matrix3x3_yx(ecx)) + x87_round((double)Matrix3x3_xx(ebx) * (double)Matrix3x3_xx(ecx))));
-	Matrix3x3_xy(eax) = (float)f1;
-	Matrix3x3_xz(eax) = (float)t4;
-	t5 = x87_round((double)Matrix3x3_yz(ebx) * (double)Matrix3x3_zx(ecx));
-	t6 = x87_round((double)Matrix3x3_yz(ebx) * (double)Matrix3x3_zy(ecx));
-	f1 = x87_round(t6 + x87_round(x87_round((double)Matrix3x3_yy(ebx) * (double)Matrix3x3_yy(ecx)) + x87_round((double)Matrix3x3_yx(ebx) * (double)Matrix3x3_xy(ecx))));
-	t7 = x87_round((double)Matrix3x3_yz(ebx) * (double)Matrix3x3_zz(ecx));
-	t8 = x87_round(t7 + x87_round(x87_round((double)Matrix3x3_yy(ebx) * (double)Matrix3x3_yz(ecx)) + x87_round((double)Matrix3x3_yx(ebx) * (double)Matrix3x3_xz(ecx))));
-	Matrix3x3_yx(eax) = (float)x87_round(t5 + x87_round(x87_round((double)Matrix3x3_yy(ebx) * (double)Matrix3x3_yx(ecx)) + x87_round((double)Matrix3x3_yx(ebx) * (double)Matrix3x3_xx(ecx))));
-	Matrix3x3_yy(eax) = (float)f1;
-	Matrix3x3_yz(eax) = (float)t8;
-	t9 = x87_round((double)Matrix3x3_zz(ebx) * (double)Matrix3x3_zx(ecx));
-	t10 = x87_round((double)Matrix3x3_zz(ebx) * (double)Matrix3x3_zy(ecx));
-	f1 = x87_round(t10 + x87_round(x87_round((double)Matrix3x3_zy(ebx) * (double)Matrix3x3_yy(ecx)) + x87_round((double)Matrix3x3_zx(ebx) * (double)Matrix3x3_xy(ecx))));
-	t11 = x87_round((double)Matrix3x3_zz(ebx) * (double)Matrix3x3_zz(ecx));
-	t12 = x87_round(t11 + x87_round(x87_round((double)Matrix3x3_zy(ebx) * (double)Matrix3x3_yz(ecx)) + x87_round((double)Matrix3x3_zx(ebx) * (double)Matrix3x3_xz(ecx))));
-	Matrix3x3_zx(eax) = (float)x87_round(t9 + x87_round(x87_round((double)Matrix3x3_zy(ebx) * (double)Matrix3x3_yx(ecx)) + x87_round((double)Matrix3x3_zx(ebx) * (double)Matrix3x3_xx(ecx))));
-	Matrix3x3_zy(eax) = (float)f1;
-	Matrix3x3_zz(eax) = (float)t12;
-	return eax;
+	matrix3x3 = out;
+	matrix3x3_2 = a;
+	matrix3x3_3 = b;
+	t1 = x87_round((double)Matrix3x3_xz(matrix3x3_2) * (double)Matrix3x3_zx(matrix3x3_3));
+	t2 = x87_round((double)Matrix3x3_xz(matrix3x3_2) * (double)Matrix3x3_zy(matrix3x3_3));
+	f1 = x87_round(t2 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3))));
+	t3 = x87_round((double)Matrix3x3_xz(matrix3x3_2) * (double)Matrix3x3_zz(matrix3x3_3));
+	t4 = x87_round(t3 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3_2) * (double)Matrix3x3_yz(matrix3x3_3)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * (double)Matrix3x3_xz(matrix3x3_3))));
+	Matrix3x3_xx(matrix3x3) = (float)x87_round(t1 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3_2) * (double)Matrix3x3_yx(matrix3x3_3)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * (double)Matrix3x3_xx(matrix3x3_3))));
+	Matrix3x3_xy(matrix3x3) = (float)f1;
+	Matrix3x3_xz(matrix3x3) = (float)t4;
+	t5 = x87_round((double)Matrix3x3_yz(matrix3x3_2) * (double)Matrix3x3_zx(matrix3x3_3));
+	t6 = x87_round((double)Matrix3x3_yz(matrix3x3_2) * (double)Matrix3x3_zy(matrix3x3_3));
+	f1 = x87_round(t6 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_yx(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3))));
+	t7 = x87_round((double)Matrix3x3_yz(matrix3x3_2) * (double)Matrix3x3_zz(matrix3x3_3));
+	t8 = x87_round(t7 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * (double)Matrix3x3_yz(matrix3x3_3)) + x87_round((double)Matrix3x3_yx(matrix3x3_2) * (double)Matrix3x3_xz(matrix3x3_3))));
+	Matrix3x3_yx(matrix3x3) = (float)x87_round(t5 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * (double)Matrix3x3_yx(matrix3x3_3)) + x87_round((double)Matrix3x3_yx(matrix3x3_2) * (double)Matrix3x3_xx(matrix3x3_3))));
+	Matrix3x3_yy(matrix3x3) = (float)f1;
+	Matrix3x3_yz(matrix3x3) = (float)t8;
+	t9 = x87_round((double)Matrix3x3_zz(matrix3x3_2) * (double)Matrix3x3_zx(matrix3x3_3));
+	t10 = x87_round((double)Matrix3x3_zz(matrix3x3_2) * (double)Matrix3x3_zy(matrix3x3_3));
+	f1 = x87_round(t10 + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_zx(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3))));
+	t11 = x87_round((double)Matrix3x3_zz(matrix3x3_2) * (double)Matrix3x3_zz(matrix3x3_3));
+	t12 = x87_round(t11 + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3_2) * (double)Matrix3x3_yz(matrix3x3_3)) + x87_round((double)Matrix3x3_zx(matrix3x3_2) * (double)Matrix3x3_xz(matrix3x3_3))));
+	Matrix3x3_zx(matrix3x3) = (float)x87_round(t9 + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3_2) * (double)Matrix3x3_yx(matrix3x3_3)) + x87_round((double)Matrix3x3_zx(matrix3x3_2) * (double)Matrix3x3_xx(matrix3x3_3))));
+	Matrix3x3_zy(matrix3x3) = (float)f1;
+	Matrix3x3_zz(matrix3x3) = (float)t12;
+	return matrix3x3;
 }
 
 /* Multiplies the first 3x3 matrix by the transpose of the second into the result matrix. */
 void Matrix3x3MultiplyTransposeRight(uint32_t out, uint32_t a, uint32_t b)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0;
+	uint32_t matrix3x3 = 0, matrix3x3_2 = 0, matrix3x3_3 = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0;
 
-	eax = out;
-	ebx = a;
-	ecx = b;
-	t1 = x87_round((double)Matrix3x3_xz(ebx) * (double)Matrix3x3_xz(ecx));
-	t2 = x87_round((double)Matrix3x3_xz(ebx) * (double)Matrix3x3_yz(ecx));
-	f1 = x87_round(t2 + x87_round(x87_round((double)Matrix3x3_xy(ebx) * (double)Matrix3x3_yy(ecx)) + x87_round((double)Matrix3x3_xx(ebx) * (double)Matrix3x3_yx(ecx))));
-	t3 = x87_round((double)Matrix3x3_xz(ebx) * (double)Matrix3x3_zz(ecx));
-	t4 = x87_round(t3 + x87_round(x87_round((double)Matrix3x3_xy(ebx) * (double)Matrix3x3_zy(ecx)) + x87_round((double)Matrix3x3_xx(ebx) * (double)Matrix3x3_zx(ecx))));
-	Matrix3x3_xx(eax) = (float)x87_round(t1 + x87_round(x87_round((double)Matrix3x3_xy(ebx) * (double)Matrix3x3_xy(ecx)) + x87_round((double)Matrix3x3_xx(ebx) * (double)Matrix3x3_xx(ecx))));
-	Matrix3x3_xy(eax) = (float)f1;
-	Matrix3x3_xz(eax) = (float)t4;
-	t5 = x87_round((double)Matrix3x3_yz(ebx) * (double)Matrix3x3_xz(ecx));
-	t6 = x87_round((double)Matrix3x3_yz(ebx) * (double)Matrix3x3_yz(ecx));
-	f1 = x87_round(t6 + x87_round(x87_round((double)Matrix3x3_yy(ebx) * (double)Matrix3x3_yy(ecx)) + x87_round((double)Matrix3x3_yx(ebx) * (double)Matrix3x3_yx(ecx))));
-	t7 = x87_round((double)Matrix3x3_yz(ebx) * (double)Matrix3x3_zz(ecx));
-	t8 = x87_round(t7 + x87_round(x87_round((double)Matrix3x3_yy(ebx) * (double)Matrix3x3_zy(ecx)) + x87_round((double)Matrix3x3_yx(ebx) * (double)Matrix3x3_zx(ecx))));
-	Matrix3x3_yx(eax) = (float)x87_round(t5 + x87_round(x87_round((double)Matrix3x3_yy(ebx) * (double)Matrix3x3_xy(ecx)) + x87_round((double)Matrix3x3_yx(ebx) * (double)Matrix3x3_xx(ecx))));
-	Matrix3x3_yy(eax) = (float)f1;
-	Matrix3x3_yz(eax) = (float)t8;
-	t9 = x87_round((double)Matrix3x3_zz(ebx) * (double)Matrix3x3_xz(ecx));
-	t10 = x87_round((double)Matrix3x3_zz(ebx) * (double)Matrix3x3_yz(ecx));
-	f1 = x87_round(t10 + x87_round(x87_round((double)Matrix3x3_zy(ebx) * (double)Matrix3x3_yy(ecx)) + x87_round((double)Matrix3x3_zx(ebx) * (double)Matrix3x3_yx(ecx))));
-	t11 = x87_round((double)Matrix3x3_zz(ebx) * (double)Matrix3x3_zz(ecx));
-	t12 = x87_round(t11 + x87_round(x87_round((double)Matrix3x3_zy(ebx) * (double)Matrix3x3_zy(ecx)) + x87_round((double)Matrix3x3_zx(ebx) * (double)Matrix3x3_zx(ecx))));
-	Matrix3x3_zx(eax) = (float)x87_round(t9 + x87_round(x87_round((double)Matrix3x3_zy(ebx) * (double)Matrix3x3_xy(ecx)) + x87_round((double)Matrix3x3_zx(ebx) * (double)Matrix3x3_xx(ecx))));
-	Matrix3x3_zy(eax) = (float)f1;
-	Matrix3x3_zz(eax) = (float)t12;
+	matrix3x3 = out;
+	matrix3x3_2 = a;
+	matrix3x3_3 = b;
+	t1 = x87_round((double)Matrix3x3_xz(matrix3x3_2) * (double)Matrix3x3_xz(matrix3x3_3));
+	t2 = x87_round((double)Matrix3x3_xz(matrix3x3_2) * (double)Matrix3x3_yz(matrix3x3_3));
+	f1 = x87_round(t2 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * (double)Matrix3x3_yx(matrix3x3_3))));
+	t3 = x87_round((double)Matrix3x3_xz(matrix3x3_2) * (double)Matrix3x3_zz(matrix3x3_3));
+	t4 = x87_round(t3 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3_2) * (double)Matrix3x3_zy(matrix3x3_3)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * (double)Matrix3x3_zx(matrix3x3_3))));
+	Matrix3x3_xx(matrix3x3) = (float)x87_round(t1 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * (double)Matrix3x3_xx(matrix3x3_3))));
+	Matrix3x3_xy(matrix3x3) = (float)f1;
+	Matrix3x3_xz(matrix3x3) = (float)t4;
+	t5 = x87_round((double)Matrix3x3_yz(matrix3x3_2) * (double)Matrix3x3_xz(matrix3x3_3));
+	t6 = x87_round((double)Matrix3x3_yz(matrix3x3_2) * (double)Matrix3x3_yz(matrix3x3_3));
+	f1 = x87_round(t6 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_yx(matrix3x3_2) * (double)Matrix3x3_yx(matrix3x3_3))));
+	t7 = x87_round((double)Matrix3x3_yz(matrix3x3_2) * (double)Matrix3x3_zz(matrix3x3_3));
+	t8 = x87_round(t7 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * (double)Matrix3x3_zy(matrix3x3_3)) + x87_round((double)Matrix3x3_yx(matrix3x3_2) * (double)Matrix3x3_zx(matrix3x3_3))));
+	Matrix3x3_yx(matrix3x3) = (float)x87_round(t5 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3)) + x87_round((double)Matrix3x3_yx(matrix3x3_2) * (double)Matrix3x3_xx(matrix3x3_3))));
+	Matrix3x3_yy(matrix3x3) = (float)f1;
+	Matrix3x3_yz(matrix3x3) = (float)t8;
+	t9 = x87_round((double)Matrix3x3_zz(matrix3x3_2) * (double)Matrix3x3_xz(matrix3x3_3));
+	t10 = x87_round((double)Matrix3x3_zz(matrix3x3_2) * (double)Matrix3x3_yz(matrix3x3_3));
+	f1 = x87_round(t10 + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_zx(matrix3x3_2) * (double)Matrix3x3_yx(matrix3x3_3))));
+	t11 = x87_round((double)Matrix3x3_zz(matrix3x3_2) * (double)Matrix3x3_zz(matrix3x3_3));
+	t12 = x87_round(t11 + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3_2) * (double)Matrix3x3_zy(matrix3x3_3)) + x87_round((double)Matrix3x3_zx(matrix3x3_2) * (double)Matrix3x3_zx(matrix3x3_3))));
+	Matrix3x3_zx(matrix3x3) = (float)x87_round(t9 + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3)) + x87_round((double)Matrix3x3_zx(matrix3x3_2) * (double)Matrix3x3_xx(matrix3x3_3))));
+	Matrix3x3_zy(matrix3x3) = (float)f1;
+	Matrix3x3_zz(matrix3x3) = (float)t12;
 }
 
 /* Multiplies the transpose of the first 3x3 matrix by the second into the result matrix, returning it. */
 void Matrix3x3MultiplyTransposeLeft(uint32_t out, uint32_t a, uint32_t b)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0;
+	uint32_t matrix3x3 = 0, matrix3x3_2 = 0, matrix3x3_3 = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0;
 
-	eax = out;
-	ebx = a;
-	ecx = b;
-	t1 = x87_round((double)Matrix3x3_zx(ebx) * (double)Matrix3x3_zx(ecx));
-	t2 = x87_round((double)Matrix3x3_zx(ebx) * (double)Matrix3x3_zy(ecx));
-	f1 = x87_round(t2 + x87_round(x87_round((double)Matrix3x3_yx(ebx) * (double)Matrix3x3_yy(ecx)) + x87_round((double)Matrix3x3_xx(ebx) * (double)Matrix3x3_xy(ecx))));
-	t3 = x87_round((double)Matrix3x3_zx(ebx) * (double)Matrix3x3_zz(ecx));
-	t4 = x87_round(t3 + x87_round(x87_round((double)Matrix3x3_yx(ebx) * (double)Matrix3x3_yz(ecx)) + x87_round((double)Matrix3x3_xx(ebx) * (double)Matrix3x3_xz(ecx))));
-	Matrix3x3_xx(eax) = (float)x87_round(t1 + x87_round(x87_round((double)Matrix3x3_yx(ebx) * (double)Matrix3x3_yx(ecx)) + x87_round((double)Matrix3x3_xx(ebx) * (double)Matrix3x3_xx(ecx))));
-	Matrix3x3_xy(eax) = (float)f1;
-	Matrix3x3_xz(eax) = (float)t4;
-	t5 = x87_round((double)Matrix3x3_zy(ebx) * (double)Matrix3x3_zx(ecx));
-	t6 = x87_round((double)Matrix3x3_zy(ebx) * (double)Matrix3x3_zy(ecx));
-	f1 = x87_round(t6 + x87_round(x87_round((double)Matrix3x3_yy(ebx) * (double)Matrix3x3_yy(ecx)) + x87_round((double)Matrix3x3_xy(ebx) * (double)Matrix3x3_xy(ecx))));
-	t7 = x87_round((double)Matrix3x3_zy(ebx) * (double)Matrix3x3_zz(ecx));
-	t8 = x87_round(t7 + x87_round(x87_round((double)Matrix3x3_yy(ebx) * (double)Matrix3x3_yz(ecx)) + x87_round((double)Matrix3x3_xy(ebx) * (double)Matrix3x3_xz(ecx))));
-	Matrix3x3_yx(eax) = (float)x87_round(t5 + x87_round(x87_round((double)Matrix3x3_yy(ebx) * (double)Matrix3x3_yx(ecx)) + x87_round((double)Matrix3x3_xy(ebx) * (double)Matrix3x3_xx(ecx))));
-	Matrix3x3_yy(eax) = (float)f1;
-	Matrix3x3_yz(eax) = (float)t8;
-	t9 = x87_round((double)Matrix3x3_zz(ebx) * (double)Matrix3x3_zx(ecx));
-	t10 = x87_round((double)Matrix3x3_zz(ebx) * (double)Matrix3x3_zy(ecx));
-	f1 = x87_round(t10 + x87_round(x87_round((double)Matrix3x3_yz(ebx) * (double)Matrix3x3_yy(ecx)) + x87_round((double)Matrix3x3_xz(ebx) * (double)Matrix3x3_xy(ecx))));
-	t11 = x87_round((double)Matrix3x3_zz(ebx) * (double)Matrix3x3_zz(ecx));
-	t12 = x87_round(t11 + x87_round(x87_round((double)Matrix3x3_yz(ebx) * (double)Matrix3x3_yz(ecx)) + x87_round((double)Matrix3x3_xz(ebx) * (double)Matrix3x3_xz(ecx))));
-	Matrix3x3_zx(eax) = (float)x87_round(t9 + x87_round(x87_round((double)Matrix3x3_yz(ebx) * (double)Matrix3x3_yx(ecx)) + x87_round((double)Matrix3x3_xz(ebx) * (double)Matrix3x3_xx(ecx))));
-	Matrix3x3_zy(eax) = (float)f1;
-	Matrix3x3_zz(eax) = (float)t12;
+	matrix3x3 = out;
+	matrix3x3_2 = a;
+	matrix3x3_3 = b;
+	t1 = x87_round((double)Matrix3x3_zx(matrix3x3_2) * (double)Matrix3x3_zx(matrix3x3_3));
+	t2 = x87_round((double)Matrix3x3_zx(matrix3x3_2) * (double)Matrix3x3_zy(matrix3x3_3));
+	f1 = x87_round(t2 + x87_round(x87_round((double)Matrix3x3_yx(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3))));
+	t3 = x87_round((double)Matrix3x3_zx(matrix3x3_2) * (double)Matrix3x3_zz(matrix3x3_3));
+	t4 = x87_round(t3 + x87_round(x87_round((double)Matrix3x3_yx(matrix3x3_2) * (double)Matrix3x3_yz(matrix3x3_3)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * (double)Matrix3x3_xz(matrix3x3_3))));
+	Matrix3x3_xx(matrix3x3) = (float)x87_round(t1 + x87_round(x87_round((double)Matrix3x3_yx(matrix3x3_2) * (double)Matrix3x3_yx(matrix3x3_3)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * (double)Matrix3x3_xx(matrix3x3_3))));
+	Matrix3x3_xy(matrix3x3) = (float)f1;
+	Matrix3x3_xz(matrix3x3) = (float)t4;
+	t5 = x87_round((double)Matrix3x3_zy(matrix3x3_2) * (double)Matrix3x3_zx(matrix3x3_3));
+	t6 = x87_round((double)Matrix3x3_zy(matrix3x3_2) * (double)Matrix3x3_zy(matrix3x3_3));
+	f1 = x87_round(t6 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_xy(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3))));
+	t7 = x87_round((double)Matrix3x3_zy(matrix3x3_2) * (double)Matrix3x3_zz(matrix3x3_3));
+	t8 = x87_round(t7 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * (double)Matrix3x3_yz(matrix3x3_3)) + x87_round((double)Matrix3x3_xy(matrix3x3_2) * (double)Matrix3x3_xz(matrix3x3_3))));
+	Matrix3x3_yx(matrix3x3) = (float)x87_round(t5 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * (double)Matrix3x3_yx(matrix3x3_3)) + x87_round((double)Matrix3x3_xy(matrix3x3_2) * (double)Matrix3x3_xx(matrix3x3_3))));
+	Matrix3x3_yy(matrix3x3) = (float)f1;
+	Matrix3x3_yz(matrix3x3) = (float)t8;
+	t9 = x87_round((double)Matrix3x3_zz(matrix3x3_2) * (double)Matrix3x3_zx(matrix3x3_3));
+	t10 = x87_round((double)Matrix3x3_zz(matrix3x3_2) * (double)Matrix3x3_zy(matrix3x3_3));
+	f1 = x87_round(t10 + x87_round(x87_round((double)Matrix3x3_yz(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_xz(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3))));
+	t11 = x87_round((double)Matrix3x3_zz(matrix3x3_2) * (double)Matrix3x3_zz(matrix3x3_3));
+	t12 = x87_round(t11 + x87_round(x87_round((double)Matrix3x3_yz(matrix3x3_2) * (double)Matrix3x3_yz(matrix3x3_3)) + x87_round((double)Matrix3x3_xz(matrix3x3_2) * (double)Matrix3x3_xz(matrix3x3_3))));
+	Matrix3x3_zx(matrix3x3) = (float)x87_round(t9 + x87_round(x87_round((double)Matrix3x3_yz(matrix3x3_2) * (double)Matrix3x3_yx(matrix3x3_3)) + x87_round((double)Matrix3x3_xz(matrix3x3_2) * (double)Matrix3x3_xx(matrix3x3_3))));
+	Matrix3x3_zy(matrix3x3) = (float)f1;
+	Matrix3x3_zz(matrix3x3) = (float)t12;
 }
 
 /* Multiplies the two 4x4 matrices into the result matrix and returns it. */
 void Matrix4x4Multiply(uint32_t result, uint32_t left, uint32_t right)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0;
+	uint32_t matrix4x4 = 0, matrix4x4_2 = 0, matrix4x4_3 = 0;
 	double f2 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0, t22 = 0, t23 = 0, t24 = 0, t25 = 0, t26 = 0, t27 = 0, t28 = 0, t29 = 0, t30 = 0, t31 = 0, t32 = 0, t33 = 0, t34 = 0, t35 = 0, t36 = 0, t37 = 0, t38 = 0, t39 = 0, t40 = 0;
 
-	eax = result;
-	ebx = left;
-	ecx = right;
-	t1 = x87_round((double)Matrix4x4_xz(ebx) * (double)Matrix4x4_zx(ecx));
-	t2 = x87_round((double)Matrix4x4_xw(ebx) * (double)Matrix4x4_translation_x(ecx));
-	t3 = x87_round((double)Matrix4x4_xz(ebx) * (double)Matrix4x4_zy(ecx));
-	t4 = x87_round((double)Matrix4x4_xw(ebx) * (double)Matrix4x4_translation_y(ecx));
-	t5 = x87_round((double)Matrix4x4_xz(ebx) * (double)Matrix4x4_zz(ecx));
-	t6 = x87_round((double)Matrix4x4_xw(ebx) * (double)Matrix4x4_translation_z(ecx));
-	t7 = x87_round(t5 + x87_round(t6 + x87_round(x87_round((double)Matrix4x4_xx(ebx) * (double)Matrix4x4_xz(ecx)) + x87_round((double)Matrix4x4_xy(ebx) * (double)Matrix4x4_yz(ecx)))));
-	f2 = x87_round(t3 + x87_round(t4 + x87_round(x87_round((double)Matrix4x4_xx(ebx) * (double)Matrix4x4_xy(ecx)) + x87_round((double)Matrix4x4_xy(ebx) * (double)Matrix4x4_yy(ecx)))));
-	t8 = x87_round((double)Matrix4x4_xz(ebx) * (double)Matrix4x4_zw(ecx));
-	t9 = x87_round((double)Matrix4x4_xw(ebx) * (double)Matrix4x4_translation_w(ecx));
-	t10 = x87_round(t8 + x87_round(t9 + x87_round(x87_round((double)Matrix4x4_xx(ebx) * (double)Matrix4x4_xw(ecx)) + x87_round((double)Matrix4x4_xy(ebx) * (double)Matrix4x4_yw(ecx)))));
-	Matrix4x4_xx(eax) = (float)x87_round(t1 + x87_round(t2 + x87_round(x87_round((double)Matrix4x4_xx(ebx) * (double)Matrix4x4_xx(ecx)) + x87_round((double)Matrix4x4_xy(ebx) * (double)Matrix4x4_yx(ecx)))));
-	Matrix4x4_xy(eax) = (float)f2;
-	Matrix4x4_xz(eax) = (float)t7;
-	Matrix4x4_xw(eax) = (float)t10;
-	t11 = x87_round((double)Matrix4x4_yz(ebx) * (double)Matrix4x4_zx(ecx));
-	t12 = x87_round((double)Matrix4x4_yw(ebx) * (double)Matrix4x4_translation_x(ecx));
-	t13 = x87_round((double)Matrix4x4_yz(ebx) * (double)Matrix4x4_zy(ecx));
-	t14 = x87_round((double)Matrix4x4_yw(ebx) * (double)Matrix4x4_translation_y(ecx));
-	t15 = x87_round((double)Matrix4x4_yz(ebx) * (double)Matrix4x4_zz(ecx));
-	t16 = x87_round((double)Matrix4x4_yw(ebx) * (double)Matrix4x4_translation_z(ecx));
-	t17 = x87_round(t15 + x87_round(t16 + x87_round(x87_round((double)Matrix4x4_yx(ebx) * (double)Matrix4x4_xz(ecx)) + x87_round((double)Matrix4x4_yy(ebx) * (double)Matrix4x4_yz(ecx)))));
-	f2 = x87_round(t13 + x87_round(t14 + x87_round(x87_round((double)Matrix4x4_yx(ebx) * (double)Matrix4x4_xy(ecx)) + x87_round((double)Matrix4x4_yy(ebx) * (double)Matrix4x4_yy(ecx)))));
-	t18 = x87_round((double)Matrix4x4_yz(ebx) * (double)Matrix4x4_zw(ecx));
-	t19 = x87_round((double)Matrix4x4_yw(ebx) * (double)Matrix4x4_translation_w(ecx));
-	t20 = x87_round(t18 + x87_round(t19 + x87_round(x87_round((double)Matrix4x4_yx(ebx) * (double)Matrix4x4_xw(ecx)) + x87_round((double)Matrix4x4_yy(ebx) * (double)Matrix4x4_yw(ecx)))));
-	Matrix4x4_yx(eax) = (float)x87_round(t11 + x87_round(t12 + x87_round(x87_round((double)Matrix4x4_yx(ebx) * (double)Matrix4x4_xx(ecx)) + x87_round((double)Matrix4x4_yy(ebx) * (double)Matrix4x4_yx(ecx)))));
-	Matrix4x4_yy(eax) = (float)f2;
-	Matrix4x4_yz(eax) = (float)t17;
-	Matrix4x4_yw(eax) = (float)t20;
-	t21 = x87_round((double)Matrix4x4_zz(ebx) * (double)Matrix4x4_zx(ecx));
-	t22 = x87_round((double)Matrix4x4_zw(ebx) * (double)Matrix4x4_translation_x(ecx));
-	t23 = x87_round((double)Matrix4x4_zz(ebx) * (double)Matrix4x4_zy(ecx));
-	t24 = x87_round((double)Matrix4x4_zw(ebx) * (double)Matrix4x4_translation_y(ecx));
-	t25 = x87_round((double)Matrix4x4_zz(ebx) * (double)Matrix4x4_zz(ecx));
-	t26 = x87_round((double)Matrix4x4_zw(ebx) * (double)Matrix4x4_translation_z(ecx));
-	t27 = x87_round(t25 + x87_round(t26 + x87_round(x87_round((double)Matrix4x4_zx(ebx) * (double)Matrix4x4_xz(ecx)) + x87_round((double)Matrix4x4_zy(ebx) * (double)Matrix4x4_yz(ecx)))));
-	f2 = x87_round(t23 + x87_round(t24 + x87_round(x87_round((double)Matrix4x4_zx(ebx) * (double)Matrix4x4_xy(ecx)) + x87_round((double)Matrix4x4_zy(ebx) * (double)Matrix4x4_yy(ecx)))));
-	t28 = x87_round((double)Matrix4x4_zz(ebx) * (double)Matrix4x4_zw(ecx));
-	t29 = x87_round((double)Matrix4x4_zw(ebx) * (double)Matrix4x4_translation_w(ecx));
-	t30 = x87_round(t28 + x87_round(t29 + x87_round(x87_round((double)Matrix4x4_zx(ebx) * (double)Matrix4x4_xw(ecx)) + x87_round((double)Matrix4x4_zy(ebx) * (double)Matrix4x4_yw(ecx)))));
-	Matrix4x4_zx(eax) = (float)x87_round(t21 + x87_round(t22 + x87_round(x87_round((double)Matrix4x4_zx(ebx) * (double)Matrix4x4_xx(ecx)) + x87_round((double)Matrix4x4_zy(ebx) * (double)Matrix4x4_yx(ecx)))));
-	Matrix4x4_zy(eax) = (float)f2;
-	Matrix4x4_zz(eax) = (float)t27;
-	Matrix4x4_zw(eax) = (float)t30;
-	t31 = x87_round((double)Matrix4x4_translation_z(ebx) * (double)Matrix4x4_zx(ecx));
-	t32 = x87_round((double)Matrix4x4_translation_w(ebx) * (double)Matrix4x4_translation_x(ecx));
-	t33 = x87_round((double)Matrix4x4_translation_z(ebx) * (double)Matrix4x4_zy(ecx));
-	t34 = x87_round((double)Matrix4x4_translation_w(ebx) * (double)Matrix4x4_translation_y(ecx));
-	t35 = x87_round((double)Matrix4x4_translation_z(ebx) * (double)Matrix4x4_zz(ecx));
-	t36 = x87_round((double)Matrix4x4_translation_w(ebx) * (double)Matrix4x4_translation_z(ecx));
-	t37 = x87_round(t35 + x87_round(t36 + x87_round(x87_round((double)Matrix4x4_translation_x(ebx) * (double)Matrix4x4_xz(ecx)) + x87_round((double)Matrix4x4_translation_y(ebx) * (double)Matrix4x4_yz(ecx)))));
-	f2 = x87_round(t33 + x87_round(t34 + x87_round(x87_round((double)Matrix4x4_translation_x(ebx) * (double)Matrix4x4_xy(ecx)) + x87_round((double)Matrix4x4_translation_y(ebx) * (double)Matrix4x4_yy(ecx)))));
-	t38 = x87_round((double)Matrix4x4_translation_z(ebx) * (double)Matrix4x4_zw(ecx));
-	t39 = x87_round((double)Matrix4x4_translation_w(ebx) * (double)Matrix4x4_translation_w(ecx));
-	t40 = x87_round(t38 + x87_round(t39 + x87_round(x87_round((double)Matrix4x4_translation_x(ebx) * (double)Matrix4x4_xw(ecx)) + x87_round((double)Matrix4x4_translation_y(ebx) * (double)Matrix4x4_yw(ecx)))));
-	Matrix4x4_translation_x(eax) = (float)x87_round(t31 + x87_round(t32 + x87_round(x87_round((double)Matrix4x4_translation_x(ebx) * (double)Matrix4x4_xx(ecx)) + x87_round((double)Matrix4x4_translation_y(ebx) * (double)Matrix4x4_yx(ecx)))));
-	Matrix4x4_translation_y(eax) = (float)f2;
-	Matrix4x4_translation_z(eax) = (float)t37;
-	Matrix4x4_translation_w(eax) = (float)t40;
+	matrix4x4 = result;
+	matrix4x4_2 = left;
+	matrix4x4_3 = right;
+	t1 = x87_round((double)Matrix4x4_xz(matrix4x4_2) * (double)Matrix4x4_zx(matrix4x4_3));
+	t2 = x87_round((double)Matrix4x4_xw(matrix4x4_2) * (double)Matrix4x4_translation_x(matrix4x4_3));
+	t3 = x87_round((double)Matrix4x4_xz(matrix4x4_2) * (double)Matrix4x4_zy(matrix4x4_3));
+	t4 = x87_round((double)Matrix4x4_xw(matrix4x4_2) * (double)Matrix4x4_translation_y(matrix4x4_3));
+	t5 = x87_round((double)Matrix4x4_xz(matrix4x4_2) * (double)Matrix4x4_zz(matrix4x4_3));
+	t6 = x87_round((double)Matrix4x4_xw(matrix4x4_2) * (double)Matrix4x4_translation_z(matrix4x4_3));
+	t7 = x87_round(t5 + x87_round(t6 + x87_round(x87_round((double)Matrix4x4_xx(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4_3)) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4_3)))));
+	f2 = x87_round(t3 + x87_round(t4 + x87_round(x87_round((double)Matrix4x4_xx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3)) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)))));
+	t8 = x87_round((double)Matrix4x4_xz(matrix4x4_2) * (double)Matrix4x4_zw(matrix4x4_3));
+	t9 = x87_round((double)Matrix4x4_xw(matrix4x4_2) * (double)Matrix4x4_translation_w(matrix4x4_3));
+	t10 = x87_round(t8 + x87_round(t9 + x87_round(x87_round((double)Matrix4x4_xx(matrix4x4_2) * (double)Matrix4x4_xw(matrix4x4_3)) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yw(matrix4x4_3)))));
+	Matrix4x4_xx(matrix4x4) = (float)x87_round(t1 + x87_round(t2 + x87_round(x87_round((double)Matrix4x4_xx(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4_3)) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4_3)))));
+	Matrix4x4_xy(matrix4x4) = (float)f2;
+	Matrix4x4_xz(matrix4x4) = (float)t7;
+	Matrix4x4_xw(matrix4x4) = (float)t10;
+	t11 = x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_zx(matrix4x4_3));
+	t12 = x87_round((double)Matrix4x4_yw(matrix4x4_2) * (double)Matrix4x4_translation_x(matrix4x4_3));
+	t13 = x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_zy(matrix4x4_3));
+	t14 = x87_round((double)Matrix4x4_yw(matrix4x4_2) * (double)Matrix4x4_translation_y(matrix4x4_3));
+	t15 = x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_zz(matrix4x4_3));
+	t16 = x87_round((double)Matrix4x4_yw(matrix4x4_2) * (double)Matrix4x4_translation_z(matrix4x4_3));
+	t17 = x87_round(t15 + x87_round(t16 + x87_round(x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4_3)) + x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4_3)))));
+	f2 = x87_round(t13 + x87_round(t14 + x87_round(x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3)) + x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)))));
+	t18 = x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_zw(matrix4x4_3));
+	t19 = x87_round((double)Matrix4x4_yw(matrix4x4_2) * (double)Matrix4x4_translation_w(matrix4x4_3));
+	t20 = x87_round(t18 + x87_round(t19 + x87_round(x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xw(matrix4x4_3)) + x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yw(matrix4x4_3)))));
+	Matrix4x4_yx(matrix4x4) = (float)x87_round(t11 + x87_round(t12 + x87_round(x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4_3)) + x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4_3)))));
+	Matrix4x4_yy(matrix4x4) = (float)f2;
+	Matrix4x4_yz(matrix4x4) = (float)t17;
+	Matrix4x4_yw(matrix4x4) = (float)t20;
+	t21 = x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_zx(matrix4x4_3));
+	t22 = x87_round((double)Matrix4x4_zw(matrix4x4_2) * (double)Matrix4x4_translation_x(matrix4x4_3));
+	t23 = x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_zy(matrix4x4_3));
+	t24 = x87_round((double)Matrix4x4_zw(matrix4x4_2) * (double)Matrix4x4_translation_y(matrix4x4_3));
+	t25 = x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_zz(matrix4x4_3));
+	t26 = x87_round((double)Matrix4x4_zw(matrix4x4_2) * (double)Matrix4x4_translation_z(matrix4x4_3));
+	t27 = x87_round(t25 + x87_round(t26 + x87_round(x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4_3)) + x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4_3)))));
+	f2 = x87_round(t23 + x87_round(t24 + x87_round(x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3)) + x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)))));
+	t28 = x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_zw(matrix4x4_3));
+	t29 = x87_round((double)Matrix4x4_zw(matrix4x4_2) * (double)Matrix4x4_translation_w(matrix4x4_3));
+	t30 = x87_round(t28 + x87_round(t29 + x87_round(x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xw(matrix4x4_3)) + x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yw(matrix4x4_3)))));
+	Matrix4x4_zx(matrix4x4) = (float)x87_round(t21 + x87_round(t22 + x87_round(x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4_3)) + x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4_3)))));
+	Matrix4x4_zy(matrix4x4) = (float)f2;
+	Matrix4x4_zz(matrix4x4) = (float)t27;
+	Matrix4x4_zw(matrix4x4) = (float)t30;
+	t31 = x87_round((double)Matrix4x4_translation_z(matrix4x4_2) * (double)Matrix4x4_zx(matrix4x4_3));
+	t32 = x87_round((double)Matrix4x4_translation_w(matrix4x4_2) * (double)Matrix4x4_translation_x(matrix4x4_3));
+	t33 = x87_round((double)Matrix4x4_translation_z(matrix4x4_2) * (double)Matrix4x4_zy(matrix4x4_3));
+	t34 = x87_round((double)Matrix4x4_translation_w(matrix4x4_2) * (double)Matrix4x4_translation_y(matrix4x4_3));
+	t35 = x87_round((double)Matrix4x4_translation_z(matrix4x4_2) * (double)Matrix4x4_zz(matrix4x4_3));
+	t36 = x87_round((double)Matrix4x4_translation_w(matrix4x4_2) * (double)Matrix4x4_translation_z(matrix4x4_3));
+	t37 = x87_round(t35 + x87_round(t36 + x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4_3)) + x87_round((double)Matrix4x4_translation_y(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4_3)))));
+	f2 = x87_round(t33 + x87_round(t34 + x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3)) + x87_round((double)Matrix4x4_translation_y(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)))));
+	t38 = x87_round((double)Matrix4x4_translation_z(matrix4x4_2) * (double)Matrix4x4_zw(matrix4x4_3));
+	t39 = x87_round((double)Matrix4x4_translation_w(matrix4x4_2) * (double)Matrix4x4_translation_w(matrix4x4_3));
+	t40 = x87_round(t38 + x87_round(t39 + x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xw(matrix4x4_3)) + x87_round((double)Matrix4x4_translation_y(matrix4x4_2) * (double)Matrix4x4_yw(matrix4x4_3)))));
+	Matrix4x4_translation_x(matrix4x4) = (float)x87_round(t31 + x87_round(t32 + x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4_3)) + x87_round((double)Matrix4x4_translation_y(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4_3)))));
+	Matrix4x4_translation_y(matrix4x4) = (float)f2;
+	Matrix4x4_translation_z(matrix4x4) = (float)t37;
+	Matrix4x4_translation_w(matrix4x4) = (float)t40;
 }
 
 /* Multiplies the 4x4 matrix at arg1 by the 4x4 matrix at arg2, writing the 16 floats to arg0 with the
    last column forced to 0,0,0,1. */
 void MatrixMultiply4x4(uint32_t result, uint32_t left, uint32_t right)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0;
+	uint32_t matrix4x4 = 0, matrix4x4_2 = 0, matrix4x4_3 = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0;
 
-	eax = result;
-	ebx = left;
-	ecx = right;
-	t1 = x87_round((double)Matrix4x4_xz(ebx) * (double)Matrix4x4_zx(ecx));
-	t2 = x87_round((double)Matrix4x4_xz(ebx) * (double)Matrix4x4_zy(ecx));
-	f1 = x87_round(t2 + x87_round(x87_round((double)Matrix4x4_xy(ebx) * (double)Matrix4x4_yy(ecx)) + x87_round((double)Matrix4x4_xx(ebx) * (double)Matrix4x4_xy(ecx))));
-	t3 = x87_round((double)Matrix4x4_xz(ebx) * (double)Matrix4x4_zz(ecx));
-	t4 = x87_round(t3 + x87_round(x87_round((double)Matrix4x4_xy(ebx) * (double)Matrix4x4_yz(ecx)) + x87_round((double)Matrix4x4_xx(ebx) * (double)Matrix4x4_xz(ecx))));
-	Matrix4x4_xx(eax) = (float)x87_round(t1 + x87_round(x87_round((double)Matrix4x4_xy(ebx) * (double)Matrix4x4_yx(ecx)) + x87_round((double)Matrix4x4_xx(ebx) * (double)Matrix4x4_xx(ecx))));
-	Matrix4x4_xy(eax) = (float)f1;
-	Matrix4x4_xz(eax) = (float)t4;
-	t5 = x87_round((double)Matrix4x4_yz(ebx) * (double)Matrix4x4_zx(ecx));
-	t6 = x87_round((double)Matrix4x4_yz(ebx) * (double)Matrix4x4_zy(ecx));
-	f1 = x87_round(t6 + x87_round(x87_round((double)Matrix4x4_yy(ebx) * (double)Matrix4x4_yy(ecx)) + x87_round((double)Matrix4x4_yx(ebx) * (double)Matrix4x4_xy(ecx))));
-	t7 = x87_round((double)Matrix4x4_yz(ebx) * (double)Matrix4x4_zz(ecx));
-	t8 = x87_round(t7 + x87_round(x87_round((double)Matrix4x4_yy(ebx) * (double)Matrix4x4_yz(ecx)) + x87_round((double)Matrix4x4_yx(ebx) * (double)Matrix4x4_xz(ecx))));
-	Matrix4x4_yx(eax) = (float)x87_round(t5 + x87_round(x87_round((double)Matrix4x4_yy(ebx) * (double)Matrix4x4_yx(ecx)) + x87_round((double)Matrix4x4_yx(ebx) * (double)Matrix4x4_xx(ecx))));
-	Matrix4x4_yy(eax) = (float)f1;
-	Matrix4x4_yz(eax) = (float)t8;
-	t9 = x87_round((double)Matrix4x4_zz(ebx) * (double)Matrix4x4_zx(ecx));
-	t10 = x87_round((double)Matrix4x4_zz(ebx) * (double)Matrix4x4_zy(ecx));
-	f1 = x87_round(t10 + x87_round(x87_round((double)Matrix4x4_zy(ebx) * (double)Matrix4x4_yy(ecx)) + x87_round((double)Matrix4x4_zx(ebx) * (double)Matrix4x4_xy(ecx))));
-	t11 = x87_round((double)Matrix4x4_zz(ebx) * (double)Matrix4x4_zz(ecx));
-	t12 = x87_round(t11 + x87_round(x87_round((double)Matrix4x4_zy(ebx) * (double)Matrix4x4_yz(ecx)) + x87_round((double)Matrix4x4_zx(ebx) * (double)Matrix4x4_xz(ecx))));
-	Matrix4x4_zx(eax) = (float)x87_round(t9 + x87_round(x87_round((double)Matrix4x4_zy(ebx) * (double)Matrix4x4_yx(ecx)) + x87_round((double)Matrix4x4_zx(ebx) * (double)Matrix4x4_xx(ecx))));
-	Matrix4x4_zy(eax) = (float)f1;
-	Matrix4x4_zz(eax) = (float)t12;
-	t13 = x87_round((double)Matrix4x4_translation_z(ebx) * (double)Matrix4x4_zx(ecx));
-	t14 = x87_round((double)Matrix4x4_translation_z(ebx) * (double)Matrix4x4_zy(ecx));
-	f1 = x87_round(t14 + x87_round(x87_round((double)Matrix4x4_translation_y(ebx) * (double)Matrix4x4_yy(ecx)) + x87_round(x87_round((double)Matrix4x4_translation_x(ebx) * (double)Matrix4x4_xy(ecx)) + (double)Matrix4x4_translation_y(ecx))));
-	t15 = x87_round((double)Matrix4x4_translation_z(ebx) * (double)Matrix4x4_zz(ecx));
-	t16 = x87_round(t15 + x87_round(x87_round((double)Matrix4x4_translation_y(ebx) * (double)Matrix4x4_yz(ecx)) + x87_round(x87_round((double)Matrix4x4_translation_x(ebx) * (double)Matrix4x4_xz(ecx)) + (double)Matrix4x4_translation_z(ecx))));
-	Matrix4x4_translation_x(eax) = (float)x87_round(t13 + x87_round(x87_round((double)Matrix4x4_translation_y(ebx) * (double)Matrix4x4_yx(ecx)) + x87_round(x87_round((double)Matrix4x4_translation_x(ebx) * (double)Matrix4x4_xx(ecx)) + (double)Matrix4x4_translation_x(ecx))));
-	Matrix4x4_translation_y(eax) = (float)f1;
-	Matrix4x4_translation_z(eax) = (float)t16;
-	eax = result;
-	Matrix4x4_xw_BITS(eax) = 0u;
-	Matrix4x4_yw_BITS(eax) = 0u;
-	Matrix4x4_zw_BITS(eax) = 0u;
-	Matrix4x4_translation_w_BITS(eax) = 0x3F800000u;
+	matrix4x4 = result;
+	matrix4x4_2 = left;
+	matrix4x4_3 = right;
+	t1 = x87_round((double)Matrix4x4_xz(matrix4x4_2) * (double)Matrix4x4_zx(matrix4x4_3));
+	t2 = x87_round((double)Matrix4x4_xz(matrix4x4_2) * (double)Matrix4x4_zy(matrix4x4_3));
+	f1 = x87_round(t2 + x87_round(x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)) + x87_round((double)Matrix4x4_xx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3))));
+	t3 = x87_round((double)Matrix4x4_xz(matrix4x4_2) * (double)Matrix4x4_zz(matrix4x4_3));
+	t4 = x87_round(t3 + x87_round(x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4_3)) + x87_round((double)Matrix4x4_xx(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4_3))));
+	Matrix4x4_xx(matrix4x4) = (float)x87_round(t1 + x87_round(x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4_3)) + x87_round((double)Matrix4x4_xx(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4_3))));
+	Matrix4x4_xy(matrix4x4) = (float)f1;
+	Matrix4x4_xz(matrix4x4) = (float)t4;
+	t5 = x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_zx(matrix4x4_3));
+	t6 = x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_zy(matrix4x4_3));
+	f1 = x87_round(t6 + x87_round(x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)) + x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3))));
+	t7 = x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_zz(matrix4x4_3));
+	t8 = x87_round(t7 + x87_round(x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4_3)) + x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4_3))));
+	Matrix4x4_yx(matrix4x4) = (float)x87_round(t5 + x87_round(x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4_3)) + x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4_3))));
+	Matrix4x4_yy(matrix4x4) = (float)f1;
+	Matrix4x4_yz(matrix4x4) = (float)t8;
+	t9 = x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_zx(matrix4x4_3));
+	t10 = x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_zy(matrix4x4_3));
+	f1 = x87_round(t10 + x87_round(x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)) + x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3))));
+	t11 = x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_zz(matrix4x4_3));
+	t12 = x87_round(t11 + x87_round(x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4_3)) + x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4_3))));
+	Matrix4x4_zx(matrix4x4) = (float)x87_round(t9 + x87_round(x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4_3)) + x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4_3))));
+	Matrix4x4_zy(matrix4x4) = (float)f1;
+	Matrix4x4_zz(matrix4x4) = (float)t12;
+	t13 = x87_round((double)Matrix4x4_translation_z(matrix4x4_2) * (double)Matrix4x4_zx(matrix4x4_3));
+	t14 = x87_round((double)Matrix4x4_translation_z(matrix4x4_2) * (double)Matrix4x4_zy(matrix4x4_3));
+	f1 = x87_round(t14 + x87_round(x87_round((double)Matrix4x4_translation_y(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)) + x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3)) + (double)Matrix4x4_translation_y(matrix4x4_3))));
+	t15 = x87_round((double)Matrix4x4_translation_z(matrix4x4_2) * (double)Matrix4x4_zz(matrix4x4_3));
+	t16 = x87_round(t15 + x87_round(x87_round((double)Matrix4x4_translation_y(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4_3)) + x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4_3)) + (double)Matrix4x4_translation_z(matrix4x4_3))));
+	Matrix4x4_translation_x(matrix4x4) = (float)x87_round(t13 + x87_round(x87_round((double)Matrix4x4_translation_y(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4_3)) + x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4_3)) + (double)Matrix4x4_translation_x(matrix4x4_3))));
+	Matrix4x4_translation_y(matrix4x4) = (float)f1;
+	Matrix4x4_translation_z(matrix4x4) = (float)t16;
+	matrix4x4 = result;
+	Matrix4x4_xw_BITS(matrix4x4) = 0u;
+	Matrix4x4_yw_BITS(matrix4x4) = 0u;
+	Matrix4x4_zw_BITS(matrix4x4) = 0u;
+	Matrix4x4_translation_w_BITS(matrix4x4) = 0x3F800000u;
 }
 
 /* Transforms the 3D point at point by the matrix at matrix (including its translation at 0x30-0x38) and
    writes the three resulting floats to out. */
 void MatrixTransformPoint(uint32_t out, uint32_t point, uint32_t matrix)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0;
+	uint32_t matrix4x4 = 0, vector3 = 0, vector3_2 = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
-	eax = out;
-	ebx = matrix;
-	ecx = point;
-	t1 = x87_round((double)Vector3_z(ecx) * (double)Matrix4x4_zx(ebx));
-	t2 = x87_round((double)Vector3_z(ecx) * (double)Matrix4x4_zy(ebx));
-	f1 = x87_round(t2 + x87_round(x87_round((double)Vector3_y(ecx) * (double)Matrix4x4_yy(ebx)) + x87_round(x87_round((double)Vector3_x(ecx) * (double)Matrix4x4_xy(ebx)) + (double)Matrix4x4_translation_y(ebx))));
-	t3 = x87_round((double)Vector3_z(ecx) * (double)Matrix4x4_zz(ebx));
-	t4 = x87_round(t3 + x87_round(x87_round((double)Vector3_y(ecx) * (double)Matrix4x4_yz(ebx)) + x87_round(x87_round((double)Vector3_x(ecx) * (double)Matrix4x4_xz(ebx)) + (double)Matrix4x4_translation_z(ebx))));
-	Vector3_x(eax) = (float)x87_round(t1 + x87_round(x87_round((double)Vector3_y(ecx) * (double)Matrix4x4_yx(ebx)) + x87_round(x87_round((double)Vector3_x(ecx) * (double)Matrix4x4_xx(ebx)) + (double)Matrix4x4_translation_x(ebx))));
-	Vector3_y(eax) = (float)f1;
-	Vector3_z(eax) = (float)t4;
+	vector3 = out;
+	matrix4x4 = matrix;
+	vector3_2 = point;
+	t1 = x87_round((double)Vector3_z(vector3_2) * (double)Matrix4x4_zx(matrix4x4));
+	t2 = x87_round((double)Vector3_z(vector3_2) * (double)Matrix4x4_zy(matrix4x4));
+	f1 = x87_round(t2 + x87_round(x87_round((double)Vector3_y(vector3_2) * (double)Matrix4x4_yy(matrix4x4)) + x87_round(x87_round((double)Vector3_x(vector3_2) * (double)Matrix4x4_xy(matrix4x4)) + (double)Matrix4x4_translation_y(matrix4x4))));
+	t3 = x87_round((double)Vector3_z(vector3_2) * (double)Matrix4x4_zz(matrix4x4));
+	t4 = x87_round(t3 + x87_round(x87_round((double)Vector3_y(vector3_2) * (double)Matrix4x4_yz(matrix4x4)) + x87_round(x87_round((double)Vector3_x(vector3_2) * (double)Matrix4x4_xz(matrix4x4)) + (double)Matrix4x4_translation_z(matrix4x4))));
+	Vector3_x(vector3) = (float)x87_round(t1 + x87_round(x87_round((double)Vector3_y(vector3_2) * (double)Matrix4x4_yx(matrix4x4)) + x87_round(x87_round((double)Vector3_x(vector3_2) * (double)Matrix4x4_xx(matrix4x4)) + (double)Matrix4x4_translation_x(matrix4x4))));
+	Vector3_y(vector3) = (float)f1;
+	Vector3_z(vector3) = (float)t4;
 }
 
 /* Returns the length of the three floats at vector (the square root of x*x + y*y + z*z), rounded to a
    float; MoveToPointSteeringSeekForce, FollowPathSteeringFindNearestSegment and LensFlareDraw use it. */
 double VectorLength(uint32_t vector)
 {
-	uint32_t ebx = 0;
+	uint32_t vector3 = 0;
 	uint32_t stack = 0;
 	double f0 = 0, t1 = 0;
 
-	ebx = vector;
-	t1 = x87_round((double)Vector3_z(ebx) * (double)Vector3_z(ebx));
-	stack = float_to_bits((float)x87_round(sqrt(x87_round(t1 + x87_round(x87_round((double)Vector3_y(ebx) * (double)Vector3_y(ebx)) + x87_round((double)Vector3_x(ebx) * (double)Vector3_x(ebx)))))));
+	vector3 = vector;
+	t1 = x87_round((double)Vector3_z(vector3) * (double)Vector3_z(vector3));
+	stack = float_to_bits((float)x87_round(sqrt(x87_round(t1 + x87_round(x87_round((double)Vector3_y(vector3) * (double)Vector3_y(vector3)) + x87_round((double)Vector3_x(vector3) * (double)Vector3_x(vector3)))))));
 	f0 = x87_float(stack);
 	return f0;
 }
@@ -646,14 +646,14 @@ void VectorListAddAverage(uint32_t eax, uint32_t esi)
    else 0. */
 uint32_t VectorSquaredLengthLessThanSquaredValue(uint32_t vector, uint32_t limit)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0;
+	uint32_t eax = 0, vector3 = 0, vector3_2 = 0;
 	uint32_t stack = 0;
 	double t1 = 0;
 
-	ebx = vector;
-	ecx = vector;
-	t1 = x87_round((double)Vector3_z(ebx) * (double)Vector3_z(ecx));
-	stack = float_to_bits((float)x87_round(t1 + x87_round(x87_round((double)Vector3_y(ebx) * (double)Vector3_y(ecx)) + x87_round((double)Vector3_x(ebx) * (double)Vector3_x(ecx)))));
+	vector3 = vector;
+	vector3_2 = vector;
+	t1 = x87_round((double)Vector3_z(vector3) * (double)Vector3_z(vector3_2));
+	stack = float_to_bits((float)x87_round(t1 + x87_round(x87_round((double)Vector3_y(vector3) * (double)Vector3_y(vector3_2)) + x87_round((double)Vector3_x(vector3) * (double)Vector3_x(vector3_2)))));
 	if (!(x87_round(x87_float(limit) * x87_float(limit)) > x87_float(stack)))
 	{
 		eax = 0u;
@@ -743,7 +743,7 @@ uint32_t MatrixBuildOrthonormalBasis(uint32_t ebp, uint32_t out, uint32_t eye, u
    summed correction to the vec3 at arg4. */
 void Vector3ResolveAxisLimits(uint32_t entity, uint32_t spec, uint32_t matrix, uint32_t result)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_spec = 0, esi = 0, speed_limit_forward = 0, speed_limit_sideways = 0, speed_limit_vertical = 0, vector3 = 0, vector3_2 = 0;
 	uint32_t stack = 0, stack_8 = 0, stack_C = 0, stack_10 = 0, stack_14 = 0, stack_18 = 0, stack_1FFFF4 = 0, stack_1FFFF8 = 0, stack_1FFFFC = 0;
 	double f0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0;
 
@@ -773,19 +773,19 @@ void Vector3ResolveAxisLimits(uint32_t entity, uint32_t spec, uint32_t matrix, u
 	ecx = stack_C;
 	t3 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
 	stack_8 = float_to_bits((float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
-	edx = stack_1FFFF8;
+	entity_spec = stack_1FFFF8;
 	stack_C = float_to_bits((float)fabs(x87_float(stack_8)));
-	eax = result;
-	f0 = x87_round(FLOAT_AT(EntitySpec_mass(edx)) * 30.30303f);
-	Vector3_x_BITS(eax) = 0u;
-	Vector3_y_BITS(eax) = 0u;
-	Vector3_z_BITS(eax) = 0u;
+	vector3 = result;
+	f0 = x87_round(FLOAT_AT(EntitySpec_mass(entity_spec)) * 30.30303f);
+	Vector3_x_BITS(vector3) = 0u;
+	Vector3_y_BITS(vector3) = 0u;
+	Vector3_z_BITS(vector3) = 0u;
 	stack_1FFFF8 = float_to_bits((float)f0);
-	ecx = EntitySpec_speed_limit_forward(edx);
-	if (x87_float(stack_1FFFFC) > FLOAT_AT(ecx))
+	speed_limit_forward = EntitySpec_speed_limit_forward(entity_spec);
+	if (x87_float(stack_1FFFFC) > FLOAT_AT(speed_limit_forward))
 	{
-		stack_1FFFFC = float_to_bits((float)x87_round(x87_round(FLOAT_AT(ecx) - x87_float(stack_1FFFFC)) * x87_float(stack_1FFFF8)));
-		f0 = -FLOAT_AT(EntitySpec_limit_force_forward(edx));
+		stack_1FFFFC = float_to_bits((float)x87_round(x87_round(FLOAT_AT(speed_limit_forward) - x87_float(stack_1FFFFC)) * x87_float(stack_1FFFF8)));
+		f0 = -FLOAT_AT(EntitySpec_limit_force_forward(entity_spec));
 		if (x87_float(stack_1FFFFC) < f0)
 			stack_1FFFFC = float_to_bits((float)f0);
 		stack = esi;
@@ -793,66 +793,66 @@ void Vector3ResolveAxisLimits(uint32_t entity, uint32_t spec, uint32_t matrix, u
 		{
 			stack_1FFFFC = float_to_bits((float)-x87_float(stack_1FFFFC));
 			ebx = stack;
-			ecx = result;
-			eax = result;
+			vector3_2 = result;
+			vector3 = result;
 			t4 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1FFFFC));
-			t5 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFFC)) + (double)Vector3_x(ecx));
-			t6 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFFC)) + (double)Vector3_y(ecx));
-			Vector3_z(eax) = (float)x87_round(t4 + (double)Vector3_z(ecx));
-			Vector3_x(eax) = (float)t5;
-			Vector3_y(eax) = (float)t6;
+			t5 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFFC)) + (double)Vector3_x(vector3_2));
+			t6 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFFC)) + (double)Vector3_y(vector3_2));
+			Vector3_z(vector3) = (float)x87_round(t4 + (double)Vector3_z(vector3_2));
+			Vector3_x(vector3) = (float)t5;
+			Vector3_y(vector3) = (float)t6;
 		}
 		else
 		{
 			ebx = stack;
-			ecx = result;
-			eax = result;
+			vector3_2 = result;
+			vector3 = result;
 			t7 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1FFFFC));
-			t8 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFFC)) + (double)Vector3_x(ecx));
-			t9 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFFC)) + (double)Vector3_y(ecx));
-			Vector3_z(eax) = (float)x87_round(t7 + (double)Vector3_z(ecx));
-			Vector3_x(eax) = (float)t8;
-			Vector3_y(eax) = (float)t9;
+			t8 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFFC)) + (double)Vector3_x(vector3_2));
+			t9 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFFC)) + (double)Vector3_y(vector3_2));
+			Vector3_z(vector3) = (float)x87_round(t7 + (double)Vector3_z(vector3_2));
+			Vector3_x(vector3) = (float)t8;
+			Vector3_y(vector3) = (float)t9;
 		}
 	}
-	ecx = EntitySpec_speed_limit_sideways(edx);
-	if (x87_float(stack_14) > FLOAT_AT(ecx))
+	speed_limit_sideways = EntitySpec_speed_limit_sideways(entity_spec);
+	if (x87_float(stack_14) > FLOAT_AT(speed_limit_sideways))
 	{
-		stack_1FFFFC = float_to_bits((float)x87_round(x87_round(FLOAT_AT(ecx) - x87_float(stack_14)) * x87_float(stack_1FFFF8)));
-		f0 = -FLOAT_AT(EntitySpec_limit_force_sideways(edx));
+		stack_1FFFFC = float_to_bits((float)x87_round(x87_round(FLOAT_AT(speed_limit_sideways) - x87_float(stack_14)) * x87_float(stack_1FFFF8)));
+		f0 = -FLOAT_AT(EntitySpec_limit_force_sideways(entity_spec));
 		if (x87_float(stack_1FFFFC) < f0)
 			stack_1FFFFC = float_to_bits((float)f0);
 		if (!(x87_float(stack_10) >= 0.0f))
 		{
 			stack_1FFFFC = float_to_bits((float)-x87_float(stack_1FFFFC));
 			ebx = stack_1FFFF4;
-			ecx = result;
-			eax = result;
+			vector3_2 = result;
+			vector3 = result;
 			t10 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1FFFFC));
-			t11 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFFC)) + (double)Vector3_x(ecx));
-			t12 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFFC)) + (double)Vector3_y(ecx));
-			Vector3_z(eax) = (float)x87_round(t10 + (double)Vector3_z(ecx));
-			Vector3_x(eax) = (float)t11;
-			Vector3_y(eax) = (float)t12;
+			t11 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFFC)) + (double)Vector3_x(vector3_2));
+			t12 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFFC)) + (double)Vector3_y(vector3_2));
+			Vector3_z(vector3) = (float)x87_round(t10 + (double)Vector3_z(vector3_2));
+			Vector3_x(vector3) = (float)t11;
+			Vector3_y(vector3) = (float)t12;
 		}
 		else
 		{
 			ebx = stack_1FFFF4;
-			ecx = result;
-			eax = result;
+			vector3_2 = result;
+			vector3 = result;
 			t13 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1FFFFC));
-			t14 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFFC)) + (double)Vector3_x(ecx));
-			t15 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFFC)) + (double)Vector3_y(ecx));
-			Vector3_z(eax) = (float)x87_round(t13 + (double)Vector3_z(ecx));
-			Vector3_x(eax) = (float)t14;
-			Vector3_y(eax) = (float)t15;
+			t14 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFFC)) + (double)Vector3_x(vector3_2));
+			t15 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFFC)) + (double)Vector3_y(vector3_2));
+			Vector3_z(vector3) = (float)x87_round(t13 + (double)Vector3_z(vector3_2));
+			Vector3_x(vector3) = (float)t14;
+			Vector3_y(vector3) = (float)t15;
 		}
 	}
-	ecx = EntitySpec_speed_limit_vertical(edx);
-	if (!(x87_float(stack_C) > FLOAT_AT(ecx)))
+	speed_limit_vertical = EntitySpec_speed_limit_vertical(entity_spec);
+	if (!(x87_float(stack_C) > FLOAT_AT(speed_limit_vertical)))
 		return;
-	stack_1FFFFC = float_to_bits((float)x87_round(x87_round(FLOAT_AT(ecx) - x87_float(stack_C)) * x87_float(stack_1FFFF8)));
-	f0 = -FLOAT_AT(EntitySpec_limit_force_vertical(edx));
+	stack_1FFFFC = float_to_bits((float)x87_round(x87_round(FLOAT_AT(speed_limit_vertical) - x87_float(stack_C)) * x87_float(stack_1FFFF8)));
+	f0 = -FLOAT_AT(EntitySpec_limit_force_vertical(entity_spec));
 	if (x87_float(stack_1FFFFC) < f0)
 		stack_1FFFFC = float_to_bits((float)f0);
 	if (!(x87_float(stack_8) >= 0.0f))
@@ -861,41 +861,41 @@ void Vector3ResolveAxisLimits(uint32_t entity, uint32_t spec, uint32_t matrix, u
 		stack_1FFFFC = edi;
 		stack_1FFFF4 = float_to_bits((float)-f0);
 		ebx = stack_1FFFFC;
-		ecx = result;
-		eax = result;
+		vector3_2 = result;
+		vector3 = result;
 		t16 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1FFFF4));
-		t17 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFF4)) + (double)Vector3_x(ecx));
-		t18 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFF4)) + (double)Vector3_y(ecx));
-		Vector3_z(eax) = (float)x87_round(t16 + (double)Vector3_z(ecx));
-		Vector3_x(eax) = (float)t17;
-		Vector3_y(eax) = (float)t18;
+		t17 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFF4)) + (double)Vector3_x(vector3_2));
+		t18 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFF4)) + (double)Vector3_y(vector3_2));
+		Vector3_z(vector3) = (float)x87_round(t16 + (double)Vector3_z(vector3_2));
+		Vector3_x(vector3) = (float)t17;
+		Vector3_y(vector3) = (float)t18;
 		return;
 	}
 	stack_1FFFF4 = edi;
 	ebx = stack_1FFFF4;
-	ecx = result;
-	eax = result;
+	vector3_2 = result;
+	vector3 = result;
 	t19 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1FFFFC));
-	t20 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFFC)) + (double)Vector3_x(ecx));
-	t21 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFFC)) + (double)Vector3_y(ecx));
-	Vector3_z(eax) = (float)x87_round(t19 + (double)Vector3_z(ecx));
-	Vector3_x(eax) = (float)t20;
-	Vector3_y(eax) = (float)t21;
+	t20 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFFC)) + (double)Vector3_x(vector3_2));
+	t21 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFFC)) + (double)Vector3_y(vector3_2));
+	Vector3_z(vector3) = (float)x87_round(t19 + (double)Vector3_z(vector3_2));
+	Vector3_x(vector3) = (float)t20;
+	Vector3_y(vector3) = (float)t21;
 }
 
 /* Returns half the distance between the two 3D points at points and points+0xC. */
 double VectorHalfDistance(uint32_t points)
 {
-	uint32_t ebx = 0, ecx = 0;
+	uint32_t ebx = 0, vector3 = 0;
 	uint32_t stack = 0, stack_8 = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
 	stack_8 = points + 0xCu;
 	ebx = stack_8;
-	ecx = points;
-	f0 = x87_round(FLOAT_AT(ebx) - (double)Vector3_x(ecx));
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)Vector3_y(ecx));
-	f2 = x87_round(FLOAT_AT(ebx + 8u) - (double)Vector3_z(ecx));
+	vector3 = points;
+	f0 = x87_round(FLOAT_AT(ebx) - (double)Vector3_x(vector3));
+	f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)Vector3_y(vector3));
+	f2 = x87_round(FLOAT_AT(ebx + 8u) - (double)Vector3_z(vector3));
 	stack = float_to_bits((float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2))))));
 	f0 = x87_round(x87_float(stack) * 0.5);
 	return f0;
@@ -905,11 +905,11 @@ double VectorHalfDistance(uint32_t points)
    else 0. */
 uint32_t VectorDiffersBeyondTolerance(uint32_t a, uint32_t b)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0;
+	uint32_t eax = 0, vector3 = 0, vector3_2 = 0;
 
-	ecx = a;
-	edx = b;
-	if (fabs(x87_round((double)Vector3_x(ecx) - (double)Vector3_x(edx))) > 0.04f || fabs(x87_round((double)Vector3_y(ecx) - (double)Vector3_y(edx))) > 0.04f || fabs(x87_round((double)Vector3_z(ecx) - (double)Vector3_z(edx))) > 0.04f)
+	vector3 = a;
+	vector3_2 = b;
+	if (fabs(x87_round((double)Vector3_x(vector3) - (double)Vector3_x(vector3_2))) > 0.04f || fabs(x87_round((double)Vector3_y(vector3) - (double)Vector3_y(vector3_2))) > 0.04f || fabs(x87_round((double)Vector3_z(vector3) - (double)Vector3_z(vector3_2))) > 0.04f)
 	{
 		eax = 1u;
 		return eax;
@@ -921,50 +921,50 @@ uint32_t VectorDiffersBeyondTolerance(uint32_t a, uint32_t b)
 /* Copies a 3-float vector from arg1 to arg0 and returns the third word of the source. */
 void Vector3Copy(uint32_t out, uint32_t vector)
 {
-	uint32_t eax = 0, ecx = 0;
+	uint32_t vector3 = 0, vector3_2 = 0;
 
-	eax = vector;
-	ecx = out;
-	Vector3_x_BITS(ecx) = Vector3_x_BITS(eax);
-	Vector3_y_BITS(ecx) = Vector3_y_BITS(eax);
-	Vector3_z_BITS(ecx) = Vector3_z_BITS(eax);
+	vector3 = vector;
+	vector3_2 = out;
+	Vector3_x_BITS(vector3_2) = Vector3_x_BITS(vector3);
+	Vector3_y_BITS(vector3_2) = Vector3_y_BITS(vector3);
+	Vector3_z_BITS(vector3_2) = Vector3_z_BITS(vector3);
 }
 
 /* Stores a float at offset 0 and the two raw arguments at offsets 4 and 8 of a 12-byte vector. */
 void Vector3Set(uint32_t out, uint32_t x, uint32_t y, uint32_t z)
 {
-	uint32_t eax = 0;
+	uint32_t vector3 = 0;
 
-	eax = out;
-	Vector3_x(eax) = (float)x87_float(x);
-	Vector3_y_BITS(eax) = y;
-	Vector3_z_BITS(eax) = z;
+	vector3 = out;
+	Vector3_x(vector3) = (float)x87_float(x);
+	Vector3_y_BITS(vector3) = y;
+	Vector3_z_BITS(vector3) = z;
 }
 
 /* Stores a float at offset 0 and the three raw arguments at offsets 4, 8 and 0xC of a 16-byte vector. */
 void Vector4Set(uint32_t out, uint32_t x, uint32_t y, uint32_t z, uint32_t w)
 {
-	uint32_t eax = 0;
+	uint32_t vector4 = 0;
 
-	eax = out;
-	Vector4_x(eax) = (float)x87_float(x);
-	Vector4_y_BITS(eax) = y;
-	Vector4_z_BITS(eax) = z;
-	Vector4_w_BITS(eax) = w;
+	vector4 = out;
+	Vector4_x(vector4) = (float)x87_float(x);
+	Vector4_y_BITS(vector4) = y;
+	Vector4_z_BITS(vector4) = z;
+	Vector4_w_BITS(vector4) = w;
 }
 
 /* Copies two words from arg1 to arg0 and returns the second word and the destination through the output
    pointers. */
 uint32_t Vector2Copy(uint32_t out, uint32_t vector)
 {
-	uint32_t eax = 0, ecx = 0;
+	uint32_t vector2 = 0, vector2_2 = 0, y = 0;
 
-	eax = vector;
-	ecx = out;
-	Vector2_x_BITS(ecx) = Vector2_x_BITS(eax);
-	eax = Vector2_y_BITS(eax);
-	Vector2_y_BITS(ecx) = eax;
-	return eax;
+	vector2 = vector;
+	vector2_2 = out;
+	Vector2_x_BITS(vector2_2) = Vector2_x_BITS(vector2);
+	y = Vector2_y_BITS(vector2);
+	Vector2_y_BITS(vector2_2) = y;
+	return y;
 }
 
 /* Returns the dot product of the 3-float vectors at arg0 and arg1. */
@@ -979,110 +979,110 @@ double Vector3Dot(uint32_t a, uint32_t b)
 /* Writes the cross product of the 3-float vectors arg1 and arg2 into arg0. */
 void Vector3Cross(uint32_t out, uint32_t a, uint32_t b)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0;
+	uint32_t vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 
-	ecx = b;
-	eax = a;
-	edx = out;
-	Vector3_x(edx) = (float)x87_round(x87_round((double)Vector3_z(ecx) * (double)Vector3_y(eax)) - x87_round((double)Vector3_z(eax) * (double)Vector3_y(ecx)));
-	Vector3_y(edx) = (float)x87_round(x87_round((double)Vector3_z(eax) * (double)Vector3_x(ecx)) - x87_round((double)Vector3_z(ecx) * (double)Vector3_x(eax)));
-	Vector3_z(edx) = (float)x87_round(x87_round((double)Vector3_x(eax) * (double)Vector3_y(ecx)) - x87_round((double)Vector3_x(ecx) * (double)Vector3_y(eax)));
+	vector3 = b;
+	vector3_2 = a;
+	vector3_3 = out;
+	Vector3_x(vector3_3) = (float)x87_round(x87_round((double)Vector3_z(vector3) * (double)Vector3_y(vector3_2)) - x87_round((double)Vector3_z(vector3_2) * (double)Vector3_y(vector3)));
+	Vector3_y(vector3_3) = (float)x87_round(x87_round((double)Vector3_z(vector3_2) * (double)Vector3_x(vector3)) - x87_round((double)Vector3_z(vector3) * (double)Vector3_x(vector3_2)));
+	Vector3_z(vector3_3) = (float)x87_round(x87_round((double)Vector3_x(vector3_2) * (double)Vector3_y(vector3)) - x87_round((double)Vector3_x(vector3) * (double)Vector3_y(vector3_2)));
 }
 
 /* Adds two 3D vectors and stores the sum in the destination vector. */
 void Vector3Add(uint32_t out, uint32_t a, uint32_t b)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0;
+	uint32_t vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 
-	eax = a;
-	ecx = b;
-	edx = out;
-	Vector3_x(edx) = (float)x87_round((double)Vector3_x(eax) + (double)Vector3_x(ecx));
-	Vector3_y(edx) = (float)x87_round((double)Vector3_y(eax) + (double)Vector3_y(ecx));
-	Vector3_z(edx) = (float)x87_round((double)Vector3_z(eax) + (double)Vector3_z(ecx));
+	vector3 = a;
+	vector3_2 = b;
+	vector3_3 = out;
+	Vector3_x(vector3_3) = (float)x87_round((double)Vector3_x(vector3) + (double)Vector3_x(vector3_2));
+	Vector3_y(vector3_3) = (float)x87_round((double)Vector3_y(vector3) + (double)Vector3_y(vector3_2));
+	Vector3_z(vector3_3) = (float)x87_round((double)Vector3_z(vector3) + (double)Vector3_z(vector3_2));
 }
 
 /* Subtracts the second 3D vector from the first and stores the difference in the destination vector. */
 void Vector3Subtract(uint32_t out, uint32_t a, uint32_t b)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0;
+	uint32_t vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 
-	eax = a;
-	ecx = b;
-	edx = out;
-	Vector3_x(edx) = (float)x87_round((double)Vector3_x(eax) - (double)Vector3_x(ecx));
-	Vector3_y(edx) = (float)x87_round((double)Vector3_y(eax) - (double)Vector3_y(ecx));
-	Vector3_z(edx) = (float)x87_round((double)Vector3_z(eax) - (double)Vector3_z(ecx));
+	vector3 = a;
+	vector3_2 = b;
+	vector3_3 = out;
+	Vector3_x(vector3_3) = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(vector3_2));
+	Vector3_y(vector3_3) = (float)x87_round((double)Vector3_y(vector3) - (double)Vector3_y(vector3_2));
+	Vector3_z(vector3_3) = (float)x87_round((double)Vector3_z(vector3) - (double)Vector3_z(vector3_2));
 }
 
 /* Multiplies a 3D vector by a scalar and stores the result in the destination vector. */
 void Vector3Scale(uint32_t out, uint32_t vector, uint32_t scale)
 {
-	uint32_t eax = 0, ecx = 0;
+	uint32_t vector3 = 0, vector3_2 = 0;
 
-	eax = vector;
-	ecx = out;
-	Vector3_x(ecx) = (float)x87_round(x87_float(scale) * (double)Vector3_x(eax));
-	Vector3_y(ecx) = (float)x87_round(x87_float(scale) * (double)Vector3_y(eax));
-	Vector3_z(ecx) = (float)x87_round(x87_float(scale) * (double)Vector3_z(eax));
+	vector3 = vector;
+	vector3_2 = out;
+	Vector3_x(vector3_2) = (float)x87_round(x87_float(scale) * (double)Vector3_x(vector3));
+	Vector3_y(vector3_2) = (float)x87_round(x87_float(scale) * (double)Vector3_y(vector3));
+	Vector3_z(vector3_2) = (float)x87_round(x87_float(scale) * (double)Vector3_z(vector3));
 }
 
 /* Adds a scaled 3D vector to another 3D vector and stores the result in the destination vector. */
 void Vector3AddScaled(uint32_t out, uint32_t base, uint32_t vector, uint32_t scale)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0;
+	uint32_t vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 
-	eax = vector;
-	ecx = base;
-	edx = out;
-	Vector3_x(edx) = (float)x87_round(x87_round(x87_float(scale) * (double)Vector3_x(eax)) + (double)Vector3_x(ecx));
-	Vector3_y(edx) = (float)x87_round(x87_round(x87_float(scale) * (double)Vector3_y(eax)) + (double)Vector3_y(ecx));
-	Vector3_z(edx) = (float)x87_round(x87_round(x87_float(scale) * (double)Vector3_z(eax)) + (double)Vector3_z(ecx));
+	vector3 = vector;
+	vector3_2 = base;
+	vector3_3 = out;
+	Vector3_x(vector3_3) = (float)x87_round(x87_round(x87_float(scale) * (double)Vector3_x(vector3)) + (double)Vector3_x(vector3_2));
+	Vector3_y(vector3_3) = (float)x87_round(x87_round(x87_float(scale) * (double)Vector3_y(vector3)) + (double)Vector3_y(vector3_2));
+	Vector3_z(vector3_3) = (float)x87_round(x87_round(x87_float(scale) * (double)Vector3_z(vector3)) + (double)Vector3_z(vector3_2));
 }
 
 /* Clamps each component of the 3-float vector arg0 between the minimum arg1 and the maximum arg2. */
 uint32_t Vector3Clamp(uint32_t eax, uint32_t vector, uint32_t minimum, uint32_t maximum)
 {
-	uint32_t eax_2 = 0, ecx = 0;
-	double f0 = 0, t1 = 0;
+	uint32_t eax_2 = 0, vector3 = 0, z_2 = 0;
+	double f0 = 0, z = 0, t1 = 0;
 
-	ecx = vector;
-	if (!((double)Vector3_x(ecx) < x87_float(minimum)))
+	vector3 = vector;
+	if (!((double)Vector3_x(vector3) < x87_float(minimum)))
 	{
-		if (!((double)Vector3_x(ecx) > x87_float(maximum)))
-			f0 = (double)Vector3_x(ecx);
+		if (!((double)Vector3_x(vector3) > x87_float(maximum)))
+			f0 = (double)Vector3_x(vector3);
 		else
 			f0 = x87_float(maximum);
 	}
 	else
 		f0 = x87_float(minimum);
-	Vector3_x(ecx) = (float)f0;
-	if (!((double)Vector3_y(ecx) < x87_float(minimum)))
+	Vector3_x(vector3) = (float)f0;
+	if (!((double)Vector3_y(vector3) < x87_float(minimum)))
 	{
-		if (!((double)Vector3_y(ecx) > x87_float(maximum)))
-			f0 = (double)Vector3_y(ecx);
+		if (!((double)Vector3_y(vector3) > x87_float(maximum)))
+			f0 = (double)Vector3_y(vector3);
 		else
 			f0 = x87_float(maximum);
 	}
 	else
 		f0 = x87_float(minimum);
-	Vector3_y(ecx) = (float)f0;
-	if ((double)Vector3_z(ecx) < x87_float(minimum))
+	Vector3_y(vector3) = (float)f0;
+	if ((double)Vector3_z(vector3) < x87_float(minimum))
 	{
 		eax_2 = minimum;
-		Vector3_z_BITS(ecx) = eax_2;
+		Vector3_z_BITS(vector3) = eax_2;
 		return eax_2;
 	}
-	f0 = (double)Vector3_z(ecx);
+	z = (double)Vector3_z(vector3);
 	t1 = x87_float(maximum);
-	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);
-	if (!(f0 > t1))
+	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(z, t1, 0u);
+	if (!(z > t1))
 	{
-		eax_2 = Vector3_z_BITS(ecx);
-		Vector3_z_BITS(ecx) = eax_2;
-		return eax_2;
+		z_2 = Vector3_z_BITS(vector3);
+		Vector3_z_BITS(vector3) = z_2;
+		return z_2;
 	}
-	Vector3_z_BITS(ecx) = maximum;
+	Vector3_z_BITS(vector3) = maximum;
 	return eax;
 }
 
@@ -1090,209 +1090,209 @@ uint32_t Vector3Clamp(uint32_t eax, uint32_t vector, uint32_t minimum, uint32_t 
    elements being the sum of four products of their terms. */
 uint32_t Matrix4x4MultiplyInto(uint32_t out, uint32_t a, uint32_t b)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0;
+	uint32_t matrix4x4 = 0, matrix4x4_2 = 0, matrix4x4_3 = 0;
 
-	eax = b;
-	ecx = a;
-	edx = out;
-	Matrix4x4_xx(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zx(eax) * (double)Matrix4x4_xz(ecx)) + x87_round((double)Matrix4x4_xy(ecx) * (double)Matrix4x4_yx(eax))) + x87_round((double)Matrix4x4_xx(ecx) * (double)Matrix4x4_xx(eax))) + x87_round((double)Matrix4x4_xw(ecx) * (double)Matrix4x4_translation_x(eax)));
-	Matrix4x4_xy(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zy(eax) * (double)Matrix4x4_xz(ecx)) + x87_round((double)Matrix4x4_xx(ecx) * (double)Matrix4x4_xy(eax))) + x87_round((double)Matrix4x4_xy(ecx) * (double)Matrix4x4_yy(eax))) + x87_round((double)Matrix4x4_translation_y(eax) * (double)Matrix4x4_xw(ecx)));
-	Matrix4x4_xz(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zz(eax) * (double)Matrix4x4_xz(ecx)) + x87_round((double)Matrix4x4_xz(eax) * (double)Matrix4x4_xx(ecx))) + x87_round((double)Matrix4x4_xy(ecx) * (double)Matrix4x4_yz(eax))) + x87_round((double)Matrix4x4_translation_z(eax) * (double)Matrix4x4_xw(ecx)));
-	Matrix4x4_xw(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_xy(ecx) * (double)Matrix4x4_yw(eax)) + x87_round((double)Matrix4x4_xw(ecx) * (double)Matrix4x4_translation_w(eax))) + x87_round((double)Matrix4x4_zw(eax) * (double)Matrix4x4_xz(ecx))) + x87_round((double)Matrix4x4_xw(eax) * (double)Matrix4x4_xx(ecx)));
-	Matrix4x4_yx(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_yy(ecx) * (double)Matrix4x4_yx(eax)) + x87_round((double)Matrix4x4_zx(eax) * (double)Matrix4x4_yz(ecx))) + x87_round((double)Matrix4x4_yw(ecx) * (double)Matrix4x4_translation_x(eax))) + x87_round((double)Matrix4x4_yx(ecx) * (double)Matrix4x4_xx(eax)));
-	Matrix4x4_yy(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_yx(ecx) * (double)Matrix4x4_xy(eax)) + x87_round((double)Matrix4x4_yy(eax) * (double)Matrix4x4_yy(ecx))) + x87_round((double)Matrix4x4_zy(eax) * (double)Matrix4x4_yz(ecx))) + x87_round((double)Matrix4x4_translation_y(eax) * (double)Matrix4x4_yw(ecx)));
-	Matrix4x4_yz(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_yy(ecx) * (double)Matrix4x4_yz(eax)) + x87_round((double)Matrix4x4_zz(eax) * (double)Matrix4x4_yz(ecx))) + x87_round((double)Matrix4x4_translation_z(eax) * (double)Matrix4x4_yw(ecx))) + x87_round((double)Matrix4x4_yx(ecx) * (double)Matrix4x4_xz(eax)));
-	Matrix4x4_yw(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_yx(ecx) * (double)Matrix4x4_xw(eax)) + x87_round((double)Matrix4x4_yw(ecx) * (double)Matrix4x4_translation_w(eax))) + x87_round((double)Matrix4x4_yz(ecx) * (double)Matrix4x4_zw(eax))) + x87_round((double)Matrix4x4_yy(ecx) * (double)Matrix4x4_yw(eax)));
-	Matrix4x4_zx(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zy(ecx) * (double)Matrix4x4_yx(eax)) + x87_round((double)Matrix4x4_zx(eax) * (double)Matrix4x4_zz(ecx))) + x87_round((double)Matrix4x4_zw(ecx) * (double)Matrix4x4_translation_x(eax))) + x87_round((double)Matrix4x4_zx(ecx) * (double)Matrix4x4_xx(eax)));
-	Matrix4x4_zy(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zx(ecx) * (double)Matrix4x4_xy(eax)) + x87_round((double)Matrix4x4_yy(eax) * (double)Matrix4x4_zy(ecx))) + x87_round((double)Matrix4x4_translation_y(eax) * (double)Matrix4x4_zw(ecx))) + x87_round((double)Matrix4x4_zy(eax) * (double)Matrix4x4_zz(ecx)));
-	Matrix4x4_zz(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zy(ecx) * (double)Matrix4x4_yz(eax)) + x87_round((double)Matrix4x4_translation_z(eax) * (double)Matrix4x4_zw(ecx))) + x87_round((double)Matrix4x4_zz(eax) * (double)Matrix4x4_zz(ecx))) + x87_round((double)Matrix4x4_zx(ecx) * (double)Matrix4x4_xz(eax)));
-	Matrix4x4_zw(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zx(ecx) * (double)Matrix4x4_xw(eax)) + x87_round((double)Matrix4x4_zw(ecx) * (double)Matrix4x4_translation_w(eax))) + x87_round((double)Matrix4x4_zz(ecx) * (double)Matrix4x4_zw(eax))) + x87_round((double)Matrix4x4_zy(ecx) * (double)Matrix4x4_yw(eax)));
-	Matrix4x4_translation_x(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_y(ecx) * (double)Matrix4x4_yx(eax)) + x87_round((double)Matrix4x4_zx(eax) * (double)Matrix4x4_translation_z(ecx))) + x87_round((double)Matrix4x4_translation_w(ecx) * (double)Matrix4x4_translation_x(eax))) + x87_round((double)Matrix4x4_translation_x(ecx) * (double)Matrix4x4_xx(eax)));
-	Matrix4x4_translation_y(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_x(ecx) * (double)Matrix4x4_xy(eax)) + x87_round((double)Matrix4x4_yy(eax) * (double)Matrix4x4_translation_y(ecx))) + x87_round((double)Matrix4x4_translation_y(eax) * (double)Matrix4x4_translation_w(ecx))) + x87_round((double)Matrix4x4_zy(eax) * (double)Matrix4x4_translation_z(ecx)));
-	Matrix4x4_translation_z(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_y(ecx) * (double)Matrix4x4_yz(eax)) + x87_round((double)Matrix4x4_translation_z(eax) * (double)Matrix4x4_translation_w(ecx))) + x87_round((double)Matrix4x4_zz(eax) * (double)Matrix4x4_translation_z(ecx))) + x87_round((double)Matrix4x4_translation_x(ecx) * (double)Matrix4x4_xz(eax)));
-	Matrix4x4_translation_w(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_x(ecx) * (double)Matrix4x4_xw(eax)) + x87_round((double)Matrix4x4_translation_w(ecx) * (double)Matrix4x4_translation_w(eax))) + x87_round((double)Matrix4x4_translation_z(ecx) * (double)Matrix4x4_zw(eax))) + x87_round((double)Matrix4x4_translation_y(ecx) * (double)Matrix4x4_yw(eax)));
-	return ecx;
+	matrix4x4 = b;
+	matrix4x4_2 = a;
+	matrix4x4_3 = out;
+	Matrix4x4_xx(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zx(matrix4x4) * (double)Matrix4x4_xz(matrix4x4_2)) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4))) + x87_round((double)Matrix4x4_xx(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4))) + x87_round((double)Matrix4x4_xw(matrix4x4_2) * (double)Matrix4x4_translation_x(matrix4x4)));
+	Matrix4x4_xy(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zy(matrix4x4) * (double)Matrix4x4_xz(matrix4x4_2)) + x87_round((double)Matrix4x4_xx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4))) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4))) + x87_round((double)Matrix4x4_translation_y(matrix4x4) * (double)Matrix4x4_xw(matrix4x4_2)));
+	Matrix4x4_xz(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zz(matrix4x4) * (double)Matrix4x4_xz(matrix4x4_2)) + x87_round((double)Matrix4x4_xz(matrix4x4) * (double)Matrix4x4_xx(matrix4x4_2))) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4))) + x87_round((double)Matrix4x4_translation_z(matrix4x4) * (double)Matrix4x4_xw(matrix4x4_2)));
+	Matrix4x4_xw(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yw(matrix4x4)) + x87_round((double)Matrix4x4_xw(matrix4x4_2) * (double)Matrix4x4_translation_w(matrix4x4))) + x87_round((double)Matrix4x4_zw(matrix4x4) * (double)Matrix4x4_xz(matrix4x4_2))) + x87_round((double)Matrix4x4_xw(matrix4x4) * (double)Matrix4x4_xx(matrix4x4_2)));
+	Matrix4x4_yx(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4)) + x87_round((double)Matrix4x4_zx(matrix4x4) * (double)Matrix4x4_yz(matrix4x4_2))) + x87_round((double)Matrix4x4_yw(matrix4x4_2) * (double)Matrix4x4_translation_x(matrix4x4))) + x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4)));
+	Matrix4x4_yy(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4)) + x87_round((double)Matrix4x4_yy(matrix4x4) * (double)Matrix4x4_yy(matrix4x4_2))) + x87_round((double)Matrix4x4_zy(matrix4x4) * (double)Matrix4x4_yz(matrix4x4_2))) + x87_round((double)Matrix4x4_translation_y(matrix4x4) * (double)Matrix4x4_yw(matrix4x4_2)));
+	Matrix4x4_yz(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4)) + x87_round((double)Matrix4x4_zz(matrix4x4) * (double)Matrix4x4_yz(matrix4x4_2))) + x87_round((double)Matrix4x4_translation_z(matrix4x4) * (double)Matrix4x4_yw(matrix4x4_2))) + x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4)));
+	Matrix4x4_yw(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xw(matrix4x4)) + x87_round((double)Matrix4x4_yw(matrix4x4_2) * (double)Matrix4x4_translation_w(matrix4x4))) + x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_zw(matrix4x4))) + x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yw(matrix4x4)));
+	Matrix4x4_zx(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4)) + x87_round((double)Matrix4x4_zx(matrix4x4) * (double)Matrix4x4_zz(matrix4x4_2))) + x87_round((double)Matrix4x4_zw(matrix4x4_2) * (double)Matrix4x4_translation_x(matrix4x4))) + x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4)));
+	Matrix4x4_zy(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4)) + x87_round((double)Matrix4x4_yy(matrix4x4) * (double)Matrix4x4_zy(matrix4x4_2))) + x87_round((double)Matrix4x4_translation_y(matrix4x4) * (double)Matrix4x4_zw(matrix4x4_2))) + x87_round((double)Matrix4x4_zy(matrix4x4) * (double)Matrix4x4_zz(matrix4x4_2)));
+	Matrix4x4_zz(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4)) + x87_round((double)Matrix4x4_translation_z(matrix4x4) * (double)Matrix4x4_zw(matrix4x4_2))) + x87_round((double)Matrix4x4_zz(matrix4x4) * (double)Matrix4x4_zz(matrix4x4_2))) + x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4)));
+	Matrix4x4_zw(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xw(matrix4x4)) + x87_round((double)Matrix4x4_zw(matrix4x4_2) * (double)Matrix4x4_translation_w(matrix4x4))) + x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_zw(matrix4x4))) + x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yw(matrix4x4)));
+	Matrix4x4_translation_x(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_y(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4)) + x87_round((double)Matrix4x4_zx(matrix4x4) * (double)Matrix4x4_translation_z(matrix4x4_2))) + x87_round((double)Matrix4x4_translation_w(matrix4x4_2) * (double)Matrix4x4_translation_x(matrix4x4))) + x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4)));
+	Matrix4x4_translation_y(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4)) + x87_round((double)Matrix4x4_yy(matrix4x4) * (double)Matrix4x4_translation_y(matrix4x4_2))) + x87_round((double)Matrix4x4_translation_y(matrix4x4) * (double)Matrix4x4_translation_w(matrix4x4_2))) + x87_round((double)Matrix4x4_zy(matrix4x4) * (double)Matrix4x4_translation_z(matrix4x4_2)));
+	Matrix4x4_translation_z(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_y(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4)) + x87_round((double)Matrix4x4_translation_z(matrix4x4) * (double)Matrix4x4_translation_w(matrix4x4_2))) + x87_round((double)Matrix4x4_zz(matrix4x4) * (double)Matrix4x4_translation_z(matrix4x4_2))) + x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4)));
+	Matrix4x4_translation_w(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xw(matrix4x4)) + x87_round((double)Matrix4x4_translation_w(matrix4x4_2) * (double)Matrix4x4_translation_w(matrix4x4))) + x87_round((double)Matrix4x4_translation_z(matrix4x4_2) * (double)Matrix4x4_zw(matrix4x4))) + x87_round((double)Matrix4x4_translation_y(matrix4x4_2) * (double)Matrix4x4_yw(matrix4x4)));
+	return matrix4x4_2;
 }
 
 /* Multiplies the two affine 4x4 matrices arg1 and arg2 and writes the result into arg0 with the last
    column set to (0,0,0,1). */
 void Matrix4MultiplyAffine(uint32_t out, uint32_t a, uint32_t b)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0;
+	uint32_t matrix4x4 = 0, matrix4x4_2 = 0, matrix4x4_3 = 0;
 	double f0 = 0, f1 = 0;
 
-	ecx = a;
-	eax = b;
-	edx = out;
-	Matrix4x4_xx(edx) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_xy(ecx) * (double)Matrix4x4_yx(eax)) + x87_round((double)Matrix4x4_xx(ecx) * (double)Matrix4x4_xx(eax))) + x87_round((double)Matrix4x4_xz(ecx) * (double)Matrix4x4_zx(eax)));
-	Matrix4x4_xy(edx) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_xy(ecx) * (double)Matrix4x4_yy(eax)) + x87_round((double)Matrix4x4_xy(eax) * (double)Matrix4x4_xx(ecx))) + x87_round((double)Matrix4x4_zy(eax) * (double)Matrix4x4_xz(ecx)));
-	f0 = x87_round(x87_round((double)Matrix4x4_xy(ecx) * (double)Matrix4x4_yz(eax)) + x87_round((double)Matrix4x4_xz(eax) * (double)Matrix4x4_xx(ecx)));
-	f1 = x87_round((double)Matrix4x4_zz(eax) * (double)Matrix4x4_xz(ecx));
-	Matrix4x4_xw_BITS(edx) = 0u;
-	Matrix4x4_xz(edx) = (float)x87_round(f0 + f1);
-	Matrix4x4_yx(edx) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_yx(ecx) * (double)Matrix4x4_xx(eax)) + x87_round((double)Matrix4x4_yz(ecx) * (double)Matrix4x4_zx(eax))) + x87_round((double)Matrix4x4_yy(ecx) * (double)Matrix4x4_yx(eax)));
-	Matrix4x4_yy(edx) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_zy(eax) * (double)Matrix4x4_yz(ecx)) + x87_round((double)Matrix4x4_yy(eax) * (double)Matrix4x4_yy(ecx))) + x87_round((double)Matrix4x4_xy(eax) * (double)Matrix4x4_yx(ecx)));
-	f0 = x87_round(x87_round((double)Matrix4x4_zz(eax) * (double)Matrix4x4_yz(ecx)) + x87_round((double)Matrix4x4_yz(eax) * (double)Matrix4x4_yy(ecx)));
-	f1 = x87_round((double)Matrix4x4_xz(eax) * (double)Matrix4x4_yx(ecx));
-	Matrix4x4_yw_BITS(edx) = 0u;
-	Matrix4x4_yz(edx) = (float)x87_round(f0 + f1);
-	Matrix4x4_zx(edx) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_zx(ecx) * (double)Matrix4x4_xx(eax)) + x87_round((double)Matrix4x4_zz(ecx) * (double)Matrix4x4_zx(eax))) + x87_round((double)Matrix4x4_zy(ecx) * (double)Matrix4x4_yx(eax)));
-	Matrix4x4_zy(edx) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_zy(eax) * (double)Matrix4x4_zz(ecx)) + x87_round((double)Matrix4x4_yy(eax) * (double)Matrix4x4_zy(ecx))) + x87_round((double)Matrix4x4_xy(eax) * (double)Matrix4x4_zx(ecx)));
-	f0 = x87_round(x87_round((double)Matrix4x4_zz(eax) * (double)Matrix4x4_zz(ecx)) + x87_round((double)Matrix4x4_yz(eax) * (double)Matrix4x4_zy(ecx)));
-	f1 = x87_round((double)Matrix4x4_xz(eax) * (double)Matrix4x4_zx(ecx));
-	Matrix4x4_zw_BITS(edx) = 0u;
-	Matrix4x4_zz(edx) = (float)x87_round(f0 + f1);
-	Matrix4x4_translation_x(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_x(ecx) * (double)Matrix4x4_xx(eax)) + x87_round((double)Matrix4x4_translation_z(ecx) * (double)Matrix4x4_zx(eax))) + x87_round((double)Matrix4x4_translation_y(ecx) * (double)Matrix4x4_yx(eax))) + (double)Matrix4x4_translation_x(eax));
-	Matrix4x4_translation_y(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zy(eax) * (double)Matrix4x4_translation_z(ecx)) + x87_round((double)Matrix4x4_yy(eax) * (double)Matrix4x4_translation_y(ecx))) + x87_round((double)Matrix4x4_xy(eax) * (double)Matrix4x4_translation_x(ecx))) + (double)Matrix4x4_translation_y(eax));
-	f0 = x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zz(eax) * (double)Matrix4x4_translation_z(ecx)) + x87_round((double)Matrix4x4_yz(eax) * (double)Matrix4x4_translation_y(ecx))) + x87_round((double)Matrix4x4_xz(eax) * (double)Matrix4x4_translation_x(ecx))) + (double)Matrix4x4_translation_z(eax));
-	Matrix4x4_translation_w_BITS(edx) = 0x3F800000u;
-	Matrix4x4_translation_z(edx) = (float)f0;
+	matrix4x4 = a;
+	matrix4x4_2 = b;
+	matrix4x4_3 = out;
+	Matrix4x4_xx(matrix4x4_3) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_xy(matrix4x4) * (double)Matrix4x4_yx(matrix4x4_2)) + x87_round((double)Matrix4x4_xx(matrix4x4) * (double)Matrix4x4_xx(matrix4x4_2))) + x87_round((double)Matrix4x4_xz(matrix4x4) * (double)Matrix4x4_zx(matrix4x4_2)));
+	Matrix4x4_xy(matrix4x4_3) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_xy(matrix4x4) * (double)Matrix4x4_yy(matrix4x4_2)) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4))) + x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4)));
+	f0 = x87_round(x87_round((double)Matrix4x4_xy(matrix4x4) * (double)Matrix4x4_yz(matrix4x4_2)) + x87_round((double)Matrix4x4_xz(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4)));
+	f1 = x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4));
+	Matrix4x4_xw_BITS(matrix4x4_3) = 0u;
+	Matrix4x4_xz(matrix4x4_3) = (float)x87_round(f0 + f1);
+	Matrix4x4_yx(matrix4x4_3) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_yx(matrix4x4) * (double)Matrix4x4_xx(matrix4x4_2)) + x87_round((double)Matrix4x4_yz(matrix4x4) * (double)Matrix4x4_zx(matrix4x4_2))) + x87_round((double)Matrix4x4_yy(matrix4x4) * (double)Matrix4x4_yx(matrix4x4_2)));
+	Matrix4x4_yy(matrix4x4_3) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4)) + x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4))) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4)));
+	f0 = x87_round(x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4)) + x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4)));
+	f1 = x87_round((double)Matrix4x4_xz(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4));
+	Matrix4x4_yw_BITS(matrix4x4_3) = 0u;
+	Matrix4x4_yz(matrix4x4_3) = (float)x87_round(f0 + f1);
+	Matrix4x4_zx(matrix4x4_3) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_zx(matrix4x4) * (double)Matrix4x4_xx(matrix4x4_2)) + x87_round((double)Matrix4x4_zz(matrix4x4) * (double)Matrix4x4_zx(matrix4x4_2))) + x87_round((double)Matrix4x4_zy(matrix4x4) * (double)Matrix4x4_yx(matrix4x4_2)));
+	Matrix4x4_zy(matrix4x4_3) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_zz(matrix4x4)) + x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_zy(matrix4x4))) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_zx(matrix4x4)));
+	f0 = x87_round(x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_zz(matrix4x4)) + x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_zy(matrix4x4)));
+	f1 = x87_round((double)Matrix4x4_xz(matrix4x4_2) * (double)Matrix4x4_zx(matrix4x4));
+	Matrix4x4_zw_BITS(matrix4x4_3) = 0u;
+	Matrix4x4_zz(matrix4x4_3) = (float)x87_round(f0 + f1);
+	Matrix4x4_translation_x(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4) * (double)Matrix4x4_xx(matrix4x4_2)) + x87_round((double)Matrix4x4_translation_z(matrix4x4) * (double)Matrix4x4_zx(matrix4x4_2))) + x87_round((double)Matrix4x4_translation_y(matrix4x4) * (double)Matrix4x4_yx(matrix4x4_2))) + (double)Matrix4x4_translation_x(matrix4x4_2));
+	Matrix4x4_translation_y(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_translation_z(matrix4x4)) + x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_translation_y(matrix4x4))) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_translation_x(matrix4x4))) + (double)Matrix4x4_translation_y(matrix4x4_2));
+	f0 = x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_translation_z(matrix4x4)) + x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_translation_y(matrix4x4))) + x87_round((double)Matrix4x4_xz(matrix4x4_2) * (double)Matrix4x4_translation_x(matrix4x4))) + (double)Matrix4x4_translation_z(matrix4x4_2));
+	Matrix4x4_translation_w_BITS(matrix4x4_3) = 0x3F800000u;
+	Matrix4x4_translation_z(matrix4x4_3) = (float)f0;
 }
 
 /* Computes the same 4x4 matrix product as Matrix4x4MultiplyInto but stores the result transposed; called
    by RenderCachedObjectGeometry and WaterDraw. */
 void Matrix4x4MultiplyTransposed(uint32_t out, uint32_t a, uint32_t b)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0;
+	uint32_t matrix4x4 = 0, matrix4x4_2 = 0, matrix4x4_3 = 0;
 
-	eax = b;
-	ecx = a;
-	edx = out;
-	Matrix4x4_xx(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zx(eax) * (double)Matrix4x4_xz(ecx)) + x87_round((double)Matrix4x4_xy(ecx) * (double)Matrix4x4_yx(eax))) + x87_round((double)Matrix4x4_xx(ecx) * (double)Matrix4x4_xx(eax))) + x87_round((double)Matrix4x4_xw(ecx) * (double)Matrix4x4_translation_x(eax)));
-	Matrix4x4_yx(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zy(eax) * (double)Matrix4x4_xz(ecx)) + x87_round((double)Matrix4x4_xx(ecx) * (double)Matrix4x4_xy(eax))) + x87_round((double)Matrix4x4_xy(ecx) * (double)Matrix4x4_yy(eax))) + x87_round((double)Matrix4x4_translation_y(eax) * (double)Matrix4x4_xw(ecx)));
-	Matrix4x4_zx(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zz(eax) * (double)Matrix4x4_xz(ecx)) + x87_round((double)Matrix4x4_xz(eax) * (double)Matrix4x4_xx(ecx))) + x87_round((double)Matrix4x4_xy(ecx) * (double)Matrix4x4_yz(eax))) + x87_round((double)Matrix4x4_translation_z(eax) * (double)Matrix4x4_xw(ecx)));
-	Matrix4x4_translation_x(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_xy(ecx) * (double)Matrix4x4_yw(eax)) + x87_round((double)Matrix4x4_xw(ecx) * (double)Matrix4x4_translation_w(eax))) + x87_round((double)Matrix4x4_zw(eax) * (double)Matrix4x4_xz(ecx))) + x87_round((double)Matrix4x4_xw(eax) * (double)Matrix4x4_xx(ecx)));
-	Matrix4x4_xy(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_yy(ecx) * (double)Matrix4x4_yx(eax)) + x87_round((double)Matrix4x4_zx(eax) * (double)Matrix4x4_yz(ecx))) + x87_round((double)Matrix4x4_yw(ecx) * (double)Matrix4x4_translation_x(eax))) + x87_round((double)Matrix4x4_yx(ecx) * (double)Matrix4x4_xx(eax)));
-	Matrix4x4_yy(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_yx(ecx) * (double)Matrix4x4_xy(eax)) + x87_round((double)Matrix4x4_yy(eax) * (double)Matrix4x4_yy(ecx))) + x87_round((double)Matrix4x4_zy(eax) * (double)Matrix4x4_yz(ecx))) + x87_round((double)Matrix4x4_translation_y(eax) * (double)Matrix4x4_yw(ecx)));
-	Matrix4x4_zy(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_yy(ecx) * (double)Matrix4x4_yz(eax)) + x87_round((double)Matrix4x4_zz(eax) * (double)Matrix4x4_yz(ecx))) + x87_round((double)Matrix4x4_translation_z(eax) * (double)Matrix4x4_yw(ecx))) + x87_round((double)Matrix4x4_yx(ecx) * (double)Matrix4x4_xz(eax)));
-	Matrix4x4_translation_y(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_yx(ecx) * (double)Matrix4x4_xw(eax)) + x87_round((double)Matrix4x4_yw(ecx) * (double)Matrix4x4_translation_w(eax))) + x87_round((double)Matrix4x4_yz(ecx) * (double)Matrix4x4_zw(eax))) + x87_round((double)Matrix4x4_yy(ecx) * (double)Matrix4x4_yw(eax)));
-	Matrix4x4_xz(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zy(ecx) * (double)Matrix4x4_yx(eax)) + x87_round((double)Matrix4x4_zx(eax) * (double)Matrix4x4_zz(ecx))) + x87_round((double)Matrix4x4_zw(ecx) * (double)Matrix4x4_translation_x(eax))) + x87_round((double)Matrix4x4_zx(ecx) * (double)Matrix4x4_xx(eax)));
-	Matrix4x4_yz(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zx(ecx) * (double)Matrix4x4_xy(eax)) + x87_round((double)Matrix4x4_yy(eax) * (double)Matrix4x4_zy(ecx))) + x87_round((double)Matrix4x4_translation_y(eax) * (double)Matrix4x4_zw(ecx))) + x87_round((double)Matrix4x4_zy(eax) * (double)Matrix4x4_zz(ecx)));
-	Matrix4x4_zz(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zy(ecx) * (double)Matrix4x4_yz(eax)) + x87_round((double)Matrix4x4_translation_z(eax) * (double)Matrix4x4_zw(ecx))) + x87_round((double)Matrix4x4_zz(eax) * (double)Matrix4x4_zz(ecx))) + x87_round((double)Matrix4x4_zx(ecx) * (double)Matrix4x4_xz(eax)));
-	Matrix4x4_translation_z(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zx(ecx) * (double)Matrix4x4_xw(eax)) + x87_round((double)Matrix4x4_zw(ecx) * (double)Matrix4x4_translation_w(eax))) + x87_round((double)Matrix4x4_zz(ecx) * (double)Matrix4x4_zw(eax))) + x87_round((double)Matrix4x4_zy(ecx) * (double)Matrix4x4_yw(eax)));
-	Matrix4x4_xw(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_y(ecx) * (double)Matrix4x4_yx(eax)) + x87_round((double)Matrix4x4_zx(eax) * (double)Matrix4x4_translation_z(ecx))) + x87_round((double)Matrix4x4_translation_w(ecx) * (double)Matrix4x4_translation_x(eax))) + x87_round((double)Matrix4x4_translation_x(ecx) * (double)Matrix4x4_xx(eax)));
-	Matrix4x4_yw(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_x(ecx) * (double)Matrix4x4_xy(eax)) + x87_round((double)Matrix4x4_yy(eax) * (double)Matrix4x4_translation_y(ecx))) + x87_round((double)Matrix4x4_translation_y(eax) * (double)Matrix4x4_translation_w(ecx))) + x87_round((double)Matrix4x4_zy(eax) * (double)Matrix4x4_translation_z(ecx)));
-	Matrix4x4_zw(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_y(ecx) * (double)Matrix4x4_yz(eax)) + x87_round((double)Matrix4x4_translation_z(eax) * (double)Matrix4x4_translation_w(ecx))) + x87_round((double)Matrix4x4_zz(eax) * (double)Matrix4x4_translation_z(ecx))) + x87_round((double)Matrix4x4_translation_x(ecx) * (double)Matrix4x4_xz(eax)));
-	Matrix4x4_translation_w(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_x(ecx) * (double)Matrix4x4_xw(eax)) + x87_round((double)Matrix4x4_translation_w(ecx) * (double)Matrix4x4_translation_w(eax))) + x87_round((double)Matrix4x4_translation_z(ecx) * (double)Matrix4x4_zw(eax))) + x87_round((double)Matrix4x4_translation_y(ecx) * (double)Matrix4x4_yw(eax)));
+	matrix4x4 = b;
+	matrix4x4_2 = a;
+	matrix4x4_3 = out;
+	Matrix4x4_xx(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zx(matrix4x4) * (double)Matrix4x4_xz(matrix4x4_2)) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4))) + x87_round((double)Matrix4x4_xx(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4))) + x87_round((double)Matrix4x4_xw(matrix4x4_2) * (double)Matrix4x4_translation_x(matrix4x4)));
+	Matrix4x4_yx(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zy(matrix4x4) * (double)Matrix4x4_xz(matrix4x4_2)) + x87_round((double)Matrix4x4_xx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4))) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4))) + x87_round((double)Matrix4x4_translation_y(matrix4x4) * (double)Matrix4x4_xw(matrix4x4_2)));
+	Matrix4x4_zx(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zz(matrix4x4) * (double)Matrix4x4_xz(matrix4x4_2)) + x87_round((double)Matrix4x4_xz(matrix4x4) * (double)Matrix4x4_xx(matrix4x4_2))) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4))) + x87_round((double)Matrix4x4_translation_z(matrix4x4) * (double)Matrix4x4_xw(matrix4x4_2)));
+	Matrix4x4_translation_x(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yw(matrix4x4)) + x87_round((double)Matrix4x4_xw(matrix4x4_2) * (double)Matrix4x4_translation_w(matrix4x4))) + x87_round((double)Matrix4x4_zw(matrix4x4) * (double)Matrix4x4_xz(matrix4x4_2))) + x87_round((double)Matrix4x4_xw(matrix4x4) * (double)Matrix4x4_xx(matrix4x4_2)));
+	Matrix4x4_xy(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4)) + x87_round((double)Matrix4x4_zx(matrix4x4) * (double)Matrix4x4_yz(matrix4x4_2))) + x87_round((double)Matrix4x4_yw(matrix4x4_2) * (double)Matrix4x4_translation_x(matrix4x4))) + x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4)));
+	Matrix4x4_yy(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4)) + x87_round((double)Matrix4x4_yy(matrix4x4) * (double)Matrix4x4_yy(matrix4x4_2))) + x87_round((double)Matrix4x4_zy(matrix4x4) * (double)Matrix4x4_yz(matrix4x4_2))) + x87_round((double)Matrix4x4_translation_y(matrix4x4) * (double)Matrix4x4_yw(matrix4x4_2)));
+	Matrix4x4_zy(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4)) + x87_round((double)Matrix4x4_zz(matrix4x4) * (double)Matrix4x4_yz(matrix4x4_2))) + x87_round((double)Matrix4x4_translation_z(matrix4x4) * (double)Matrix4x4_yw(matrix4x4_2))) + x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4)));
+	Matrix4x4_translation_y(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xw(matrix4x4)) + x87_round((double)Matrix4x4_yw(matrix4x4_2) * (double)Matrix4x4_translation_w(matrix4x4))) + x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_zw(matrix4x4))) + x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yw(matrix4x4)));
+	Matrix4x4_xz(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4)) + x87_round((double)Matrix4x4_zx(matrix4x4) * (double)Matrix4x4_zz(matrix4x4_2))) + x87_round((double)Matrix4x4_zw(matrix4x4_2) * (double)Matrix4x4_translation_x(matrix4x4))) + x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4)));
+	Matrix4x4_yz(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4)) + x87_round((double)Matrix4x4_yy(matrix4x4) * (double)Matrix4x4_zy(matrix4x4_2))) + x87_round((double)Matrix4x4_translation_y(matrix4x4) * (double)Matrix4x4_zw(matrix4x4_2))) + x87_round((double)Matrix4x4_zy(matrix4x4) * (double)Matrix4x4_zz(matrix4x4_2)));
+	Matrix4x4_zz(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4)) + x87_round((double)Matrix4x4_translation_z(matrix4x4) * (double)Matrix4x4_zw(matrix4x4_2))) + x87_round((double)Matrix4x4_zz(matrix4x4) * (double)Matrix4x4_zz(matrix4x4_2))) + x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4)));
+	Matrix4x4_translation_z(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xw(matrix4x4)) + x87_round((double)Matrix4x4_zw(matrix4x4_2) * (double)Matrix4x4_translation_w(matrix4x4))) + x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_zw(matrix4x4))) + x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yw(matrix4x4)));
+	Matrix4x4_xw(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_y(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4)) + x87_round((double)Matrix4x4_zx(matrix4x4) * (double)Matrix4x4_translation_z(matrix4x4_2))) + x87_round((double)Matrix4x4_translation_w(matrix4x4_2) * (double)Matrix4x4_translation_x(matrix4x4))) + x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4)));
+	Matrix4x4_yw(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4)) + x87_round((double)Matrix4x4_yy(matrix4x4) * (double)Matrix4x4_translation_y(matrix4x4_2))) + x87_round((double)Matrix4x4_translation_y(matrix4x4) * (double)Matrix4x4_translation_w(matrix4x4_2))) + x87_round((double)Matrix4x4_zy(matrix4x4) * (double)Matrix4x4_translation_z(matrix4x4_2)));
+	Matrix4x4_zw(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_y(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4)) + x87_round((double)Matrix4x4_translation_z(matrix4x4) * (double)Matrix4x4_translation_w(matrix4x4_2))) + x87_round((double)Matrix4x4_zz(matrix4x4) * (double)Matrix4x4_translation_z(matrix4x4_2))) + x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4)));
+	Matrix4x4_translation_w(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xw(matrix4x4)) + x87_round((double)Matrix4x4_translation_w(matrix4x4_2) * (double)Matrix4x4_translation_w(matrix4x4))) + x87_round((double)Matrix4x4_translation_z(matrix4x4_2) * (double)Matrix4x4_zw(matrix4x4))) + x87_round((double)Matrix4x4_translation_y(matrix4x4_2) * (double)Matrix4x4_yw(matrix4x4)));
 }
 
 /* Transforms a 3D point by a 4x4 matrix and divides the result by the computed w component. */
 void Matrix4x4TransformPointProjective(uint32_t out, uint32_t point, uint32_t matrix)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0;
+	uint32_t matrix4x4 = 0, vector3 = 0, vector3_2 = 0;
 	double f0 = 0;
 
-	eax = matrix;
-	ecx = point;
-	edx = out;
-	Vector3_x(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zx(eax) * (double)Vector3_z(ecx)) + x87_round((double)Matrix4x4_yx(eax) * (double)Vector3_y(ecx))) + x87_round((double)Vector3_x(ecx) * (double)Matrix4x4_xx(eax))) + (double)Matrix4x4_translation_x(eax));
-	Vector3_y(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zy(eax) * (double)Vector3_z(ecx)) + x87_round((double)Matrix4x4_yy(eax) * (double)Vector3_y(ecx))) + x87_round((double)Matrix4x4_xy(eax) * (double)Vector3_x(ecx))) + (double)Matrix4x4_translation_y(eax));
-	Vector3_z(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zz(eax) * (double)Vector3_z(ecx)) + x87_round((double)Matrix4x4_yz(eax) * (double)Vector3_y(ecx))) + x87_round((double)Matrix4x4_xz(eax) * (double)Vector3_x(ecx))) + (double)Matrix4x4_translation_z(eax));
-	f0 = x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zw(eax) * (double)Vector3_z(ecx)) + x87_round((double)Matrix4x4_yw(eax) * (double)Vector3_y(ecx))) + x87_round((double)Matrix4x4_xw(eax) * (double)Vector3_x(ecx))) + (double)Matrix4x4_translation_w(eax));
+	matrix4x4 = matrix;
+	vector3 = point;
+	vector3_2 = out;
+	Vector3_x(vector3_2) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zx(matrix4x4) * (double)Vector3_z(vector3)) + x87_round((double)Matrix4x4_yx(matrix4x4) * (double)Vector3_y(vector3))) + x87_round((double)Vector3_x(vector3) * (double)Matrix4x4_xx(matrix4x4))) + (double)Matrix4x4_translation_x(matrix4x4));
+	Vector3_y(vector3_2) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zy(matrix4x4) * (double)Vector3_z(vector3)) + x87_round((double)Matrix4x4_yy(matrix4x4) * (double)Vector3_y(vector3))) + x87_round((double)Matrix4x4_xy(matrix4x4) * (double)Vector3_x(vector3))) + (double)Matrix4x4_translation_y(matrix4x4));
+	Vector3_z(vector3_2) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zz(matrix4x4) * (double)Vector3_z(vector3)) + x87_round((double)Matrix4x4_yz(matrix4x4) * (double)Vector3_y(vector3))) + x87_round((double)Matrix4x4_xz(matrix4x4) * (double)Vector3_x(vector3))) + (double)Matrix4x4_translation_z(matrix4x4));
+	f0 = x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zw(matrix4x4) * (double)Vector3_z(vector3)) + x87_round((double)Matrix4x4_yw(matrix4x4) * (double)Vector3_y(vector3))) + x87_round((double)Matrix4x4_xw(matrix4x4) * (double)Vector3_x(vector3))) + (double)Matrix4x4_translation_w(matrix4x4));
 	if (f0 != 0.0f)
 	{
 		f0 = x87_round(1.0 / f0);
-		Vector3_x(edx) = (float)x87_round(f0 * (double)Vector3_x(edx));
-		Vector3_y(edx) = (float)x87_round(f0 * (double)Vector3_y(edx));
-		Vector3_z(edx) = (float)x87_round(f0 * (double)Vector3_z(edx));
+		Vector3_x(vector3_2) = (float)x87_round(f0 * (double)Vector3_x(vector3_2));
+		Vector3_y(vector3_2) = (float)x87_round(f0 * (double)Vector3_y(vector3_2));
+		Vector3_z(vector3_2) = (float)x87_round(f0 * (double)Vector3_z(vector3_2));
 	}
 }
 
 /* Transforms a point (point) by a 4x4 matrix (matrix), its translation included, and writes it to out. */
 void Matrix4x4TransformPoint(uint32_t out, uint32_t point, uint32_t matrix)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0;
+	uint32_t matrix4x4 = 0, vector3 = 0, vector3_2 = 0;
 
-	eax = matrix;
-	ecx = point;
-	edx = out;
-	Vector3_x(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zx(eax) * (double)Vector3_z(ecx)) + x87_round((double)Matrix4x4_yx(eax) * (double)Vector3_y(ecx))) + x87_round((double)Vector3_x(ecx) * (double)Matrix4x4_xx(eax))) + (double)Matrix4x4_translation_x(eax));
-	Vector3_y(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zy(eax) * (double)Vector3_z(ecx)) + x87_round((double)Matrix4x4_yy(eax) * (double)Vector3_y(ecx))) + x87_round((double)Matrix4x4_xy(eax) * (double)Vector3_x(ecx))) + (double)Matrix4x4_translation_y(eax));
-	Vector3_z(edx) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zz(eax) * (double)Vector3_z(ecx)) + x87_round((double)Matrix4x4_yz(eax) * (double)Vector3_y(ecx))) + x87_round((double)Matrix4x4_xz(eax) * (double)Vector3_x(ecx))) + (double)Matrix4x4_translation_z(eax));
+	matrix4x4 = matrix;
+	vector3 = point;
+	vector3_2 = out;
+	Vector3_x(vector3_2) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zx(matrix4x4) * (double)Vector3_z(vector3)) + x87_round((double)Matrix4x4_yx(matrix4x4) * (double)Vector3_y(vector3))) + x87_round((double)Vector3_x(vector3) * (double)Matrix4x4_xx(matrix4x4))) + (double)Matrix4x4_translation_x(matrix4x4));
+	Vector3_y(vector3_2) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zy(matrix4x4) * (double)Vector3_z(vector3)) + x87_round((double)Matrix4x4_yy(matrix4x4) * (double)Vector3_y(vector3))) + x87_round((double)Matrix4x4_xy(matrix4x4) * (double)Vector3_x(vector3))) + (double)Matrix4x4_translation_y(matrix4x4));
+	Vector3_z(vector3_2) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zz(matrix4x4) * (double)Vector3_z(vector3)) + x87_round((double)Matrix4x4_yz(matrix4x4) * (double)Vector3_y(vector3))) + x87_round((double)Matrix4x4_xz(matrix4x4) * (double)Vector3_x(vector3))) + (double)Matrix4x4_translation_z(matrix4x4));
 }
 
 /* Transforms a 3D direction vector by the 3x3 rotation part of a 4x4 matrix. */
 void Matrix4x4TransformVector(uint32_t out, uint32_t vector, uint32_t matrix)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0;
+	uint32_t matrix4x4 = 0, vector3 = 0, vector3_2 = 0;
 
-	ecx = matrix;
-	eax = vector;
-	edx = out;
-	Vector3_x(edx) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_xy(ecx) * (double)Vector3_y(eax)) + x87_round((double)Matrix4x4_xz(ecx) * (double)Vector3_z(eax))) + x87_round((double)Vector3_x(eax) * (double)Matrix4x4_xx(ecx)));
-	Vector3_y(edx) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_yy(ecx) * (double)Vector3_y(eax)) + x87_round((double)Matrix4x4_yx(ecx) * (double)Vector3_x(eax))) + x87_round((double)Matrix4x4_yz(ecx) * (double)Vector3_z(eax)));
-	Vector3_z(edx) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_zy(ecx) * (double)Vector3_y(eax)) + x87_round((double)Matrix4x4_zx(ecx) * (double)Vector3_x(eax))) + x87_round((double)Matrix4x4_zz(ecx) * (double)Vector3_z(eax)));
+	matrix4x4 = matrix;
+	vector3 = vector;
+	vector3_2 = out;
+	Vector3_x(vector3_2) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_xy(matrix4x4) * (double)Vector3_y(vector3)) + x87_round((double)Matrix4x4_xz(matrix4x4) * (double)Vector3_z(vector3))) + x87_round((double)Vector3_x(vector3) * (double)Matrix4x4_xx(matrix4x4)));
+	Vector3_y(vector3_2) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_yy(matrix4x4) * (double)Vector3_y(vector3)) + x87_round((double)Matrix4x4_yx(matrix4x4) * (double)Vector3_x(vector3))) + x87_round((double)Matrix4x4_yz(matrix4x4) * (double)Vector3_z(vector3)));
+	Vector3_z(vector3_2) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_zy(matrix4x4) * (double)Vector3_y(vector3)) + x87_round((double)Matrix4x4_zx(matrix4x4) * (double)Vector3_x(vector3))) + x87_round((double)Matrix4x4_zz(matrix4x4) * (double)Vector3_z(vector3)));
 }
 
 /* Initializes a 3x3 matrix to identity and sets the associated w component to 1.0. */
 void Matrix3x3Identity(uint32_t matrix, uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t eax = 0;
+	uint32_t matrix3x3 = 0;
 
-	eax = matrix;
+	matrix3x3 = matrix;
 	*p_edx = 0x3F800000u;
-	Matrix3x3_xx_BITS(eax) = 0x3F800000u;
-	Matrix3x3_xy_BITS(eax) = 0u;
-	Matrix3x3_xz_BITS(eax) = 0u;
-	Matrix3x3_yx_BITS(eax) = 0u;
-	Matrix3x3_yy_BITS(eax) = 0x3F800000u;
-	Matrix3x3_yz_BITS(eax) = 0u;
-	Matrix3x3_zx_BITS(eax) = 0u;
-	Matrix3x3_zy_BITS(eax) = 0u;
-	Matrix3x3_zz_BITS(eax) = 0x3F800000u;
-	*p_eax = eax;
+	Matrix3x3_xx_BITS(matrix3x3) = 0x3F800000u;
+	Matrix3x3_xy_BITS(matrix3x3) = 0u;
+	Matrix3x3_xz_BITS(matrix3x3) = 0u;
+	Matrix3x3_yx_BITS(matrix3x3) = 0u;
+	Matrix3x3_yy_BITS(matrix3x3) = 0x3F800000u;
+	Matrix3x3_yz_BITS(matrix3x3) = 0u;
+	Matrix3x3_zx_BITS(matrix3x3) = 0u;
+	Matrix3x3_zy_BITS(matrix3x3) = 0u;
+	Matrix3x3_zz_BITS(matrix3x3) = 0x3F800000u;
+	*p_eax = matrix3x3;
 }
 
 /* Initializes a 4x4 matrix to identity. */
 uint32_t Matrix4x4Identity(uint32_t matrix)
 {
-	uint32_t eax = 0, ecx = 0;
+	uint32_t ecx = 0, matrix4x4 = 0;
 
-	eax = matrix;
+	matrix4x4 = matrix;
 	ecx = 0u;
-	Matrix4x4_xx_BITS(eax) = 0x3F800000u;
-	Matrix4x4_xy_BITS(eax) = 0u;
-	Matrix4x4_xz_BITS(eax) = 0u;
-	Matrix4x4_xw_BITS(eax) = 0u;
-	Matrix4x4_yx_BITS(eax) = 0u;
-	Matrix4x4_yy_BITS(eax) = 0x3F800000u;
-	Matrix4x4_yz_BITS(eax) = 0u;
-	Matrix4x4_yw_BITS(eax) = 0u;
-	Matrix4x4_zx_BITS(eax) = 0u;
-	Matrix4x4_zy_BITS(eax) = 0u;
-	Matrix4x4_zz_BITS(eax) = 0x3F800000u;
-	Matrix4x4_zw_BITS(eax) = 0u;
-	Matrix4x4_translation_x_BITS(eax) = 0u;
-	Matrix4x4_translation_y_BITS(eax) = 0u;
-	Matrix4x4_translation_z_BITS(eax) = 0u;
-	Matrix4x4_translation_w_BITS(eax) = 0x3F800000u;
+	Matrix4x4_xx_BITS(matrix4x4) = 0x3F800000u;
+	Matrix4x4_xy_BITS(matrix4x4) = 0u;
+	Matrix4x4_xz_BITS(matrix4x4) = 0u;
+	Matrix4x4_xw_BITS(matrix4x4) = 0u;
+	Matrix4x4_yx_BITS(matrix4x4) = 0u;
+	Matrix4x4_yy_BITS(matrix4x4) = 0x3F800000u;
+	Matrix4x4_yz_BITS(matrix4x4) = 0u;
+	Matrix4x4_yw_BITS(matrix4x4) = 0u;
+	Matrix4x4_zx_BITS(matrix4x4) = 0u;
+	Matrix4x4_zy_BITS(matrix4x4) = 0u;
+	Matrix4x4_zz_BITS(matrix4x4) = 0x3F800000u;
+	Matrix4x4_zw_BITS(matrix4x4) = 0u;
+	Matrix4x4_translation_x_BITS(matrix4x4) = 0u;
+	Matrix4x4_translation_y_BITS(matrix4x4) = 0u;
+	Matrix4x4_translation_z_BITS(matrix4x4) = 0u;
+	Matrix4x4_translation_w_BITS(matrix4x4) = 0x3F800000u;
 	return ecx;
 }
 
 /* Builds a 4x4 matrix from a transposed 3x3 rotation matrix and a 3D translation vector. */
 void Matrix4x4FromRotationAndTranslation(uint32_t out, uint32_t rotation, uint32_t translation)
 {
-	uint32_t eax = 0, ecx = 0;
+	uint32_t matrix3x3 = 0, matrix4x4 = 0, vector3 = 0;
 
-	eax = out;
-	ecx = rotation;
-	Matrix4x4_xx_BITS(eax) = Matrix3x3_xx_BITS(ecx);
-	Matrix4x4_xy_BITS(eax) = Matrix3x3_yx_BITS(ecx);
-	Matrix4x4_xz_BITS(eax) = Matrix3x3_zx_BITS(ecx);
-	Matrix4x4_xw_BITS(eax) = 0u;
-	Matrix4x4_yx_BITS(eax) = Matrix3x3_xy_BITS(ecx);
-	Matrix4x4_yy_BITS(eax) = Matrix3x3_yy_BITS(ecx);
-	Matrix4x4_yz_BITS(eax) = Matrix3x3_zy_BITS(ecx);
-	Matrix4x4_yw_BITS(eax) = 0u;
-	Matrix4x4_zx_BITS(eax) = Matrix3x3_xz_BITS(ecx);
-	Matrix4x4_zy_BITS(eax) = Matrix3x3_yz_BITS(ecx);
-	Matrix4x4_zz_BITS(eax) = Matrix3x3_zz_BITS(ecx);
-	ecx = translation;
-	Matrix4x4_zw_BITS(eax) = 0u;
-	Matrix4x4_translation_x_BITS(eax) = Vector3_x_BITS(ecx);
-	Matrix4x4_translation_y_BITS(eax) = Vector3_y_BITS(ecx);
-	Matrix4x4_translation_z_BITS(eax) = Vector3_z_BITS(ecx);
-	Matrix4x4_translation_w_BITS(eax) = 0x3F800000u;
+	matrix4x4 = out;
+	matrix3x3 = rotation;
+	Matrix4x4_xx_BITS(matrix4x4) = Matrix3x3_xx_BITS(matrix3x3);
+	Matrix4x4_xy_BITS(matrix4x4) = Matrix3x3_yx_BITS(matrix3x3);
+	Matrix4x4_xz_BITS(matrix4x4) = Matrix3x3_zx_BITS(matrix3x3);
+	Matrix4x4_xw_BITS(matrix4x4) = 0u;
+	Matrix4x4_yx_BITS(matrix4x4) = Matrix3x3_xy_BITS(matrix3x3);
+	Matrix4x4_yy_BITS(matrix4x4) = Matrix3x3_yy_BITS(matrix3x3);
+	Matrix4x4_yz_BITS(matrix4x4) = Matrix3x3_zy_BITS(matrix3x3);
+	Matrix4x4_yw_BITS(matrix4x4) = 0u;
+	Matrix4x4_zx_BITS(matrix4x4) = Matrix3x3_xz_BITS(matrix3x3);
+	Matrix4x4_zy_BITS(matrix4x4) = Matrix3x3_yz_BITS(matrix3x3);
+	Matrix4x4_zz_BITS(matrix4x4) = Matrix3x3_zz_BITS(matrix3x3);
+	vector3 = translation;
+	Matrix4x4_zw_BITS(matrix4x4) = 0u;
+	Matrix4x4_translation_x_BITS(matrix4x4) = Vector3_x_BITS(vector3);
+	Matrix4x4_translation_y_BITS(matrix4x4) = Vector3_y_BITS(vector3);
+	Matrix4x4_translation_z_BITS(matrix4x4) = Vector3_z_BITS(vector3);
+	Matrix4x4_translation_w_BITS(matrix4x4) = 0x3F800000u;
 }
 
 /* Copies 16 dwords (64 bytes) from one 4x4 matrix to another. */
@@ -1304,56 +1304,56 @@ void Matrix4x4Copy(uint32_t out, uint32_t matrix)
 /* Transposes a 3x3 matrix in place by swapping rows and columns. */
 void Matrix3x3Transpose(uint32_t out, uint32_t matrix)
 {
-	uint32_t eax = 0, ecx = 0;
+	uint32_t matrix3x3 = 0, matrix3x3_2 = 0;
 
-	eax = matrix;
-	ecx = out;
-	Matrix3x3_xx_BITS(ecx) = Matrix3x3_xx_BITS(eax);
-	Matrix3x3_xy_BITS(ecx) = Matrix3x3_yx_BITS(eax);
-	Matrix3x3_xz_BITS(ecx) = Matrix3x3_zx_BITS(eax);
-	Matrix3x3_yx_BITS(ecx) = Matrix3x3_xy_BITS(eax);
-	Matrix3x3_yy_BITS(ecx) = Matrix3x3_yy_BITS(eax);
-	Matrix3x3_yz_BITS(ecx) = Matrix3x3_zy_BITS(eax);
-	Matrix3x3_zx_BITS(ecx) = Matrix3x3_xz_BITS(eax);
-	Matrix3x3_zy_BITS(ecx) = Matrix3x3_yz_BITS(eax);
-	Matrix3x3_zz_BITS(ecx) = Matrix3x3_zz_BITS(eax);
+	matrix3x3 = matrix;
+	matrix3x3_2 = out;
+	Matrix3x3_xx_BITS(matrix3x3_2) = Matrix3x3_xx_BITS(matrix3x3);
+	Matrix3x3_xy_BITS(matrix3x3_2) = Matrix3x3_yx_BITS(matrix3x3);
+	Matrix3x3_xz_BITS(matrix3x3_2) = Matrix3x3_zx_BITS(matrix3x3);
+	Matrix3x3_yx_BITS(matrix3x3_2) = Matrix3x3_xy_BITS(matrix3x3);
+	Matrix3x3_yy_BITS(matrix3x3_2) = Matrix3x3_yy_BITS(matrix3x3);
+	Matrix3x3_yz_BITS(matrix3x3_2) = Matrix3x3_zy_BITS(matrix3x3);
+	Matrix3x3_zx_BITS(matrix3x3_2) = Matrix3x3_xz_BITS(matrix3x3);
+	Matrix3x3_zy_BITS(matrix3x3_2) = Matrix3x3_yz_BITS(matrix3x3);
+	Matrix3x3_zz_BITS(matrix3x3_2) = Matrix3x3_zz_BITS(matrix3x3);
 }
 
 /* Computes the inverse of a 3x3 matrix, falling back to identity if the determinant is near zero. */
 void Matrix3x3Invert(uint32_t out, uint32_t matrix)
 {
-	uint32_t eax = 0, ecx = 0;
+	uint32_t matrix3x3 = 0, matrix3x3_2 = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
 
-	ecx = matrix;
-	f0 = x87_round(x87_round((double)Matrix3x3_yy(ecx) * (double)Matrix3x3_zz(ecx)) - x87_round((double)Matrix3x3_zy(ecx) * (double)Matrix3x3_yz(ecx)));
-	f1 = x87_round(x87_round(x87_round(f0 * (double)Matrix3x3_xx(ecx)) - x87_round(x87_round(x87_round((double)Matrix3x3_yx(ecx) * (double)Matrix3x3_zz(ecx)) - x87_round((double)Matrix3x3_zx(ecx) * (double)Matrix3x3_yz(ecx))) * (double)Matrix3x3_xy(ecx))) + x87_round(x87_round(x87_round((double)Matrix3x3_zy(ecx) * (double)Matrix3x3_yx(ecx)) - x87_round((double)Matrix3x3_zx(ecx) * (double)Matrix3x3_yy(ecx))) * (double)Matrix3x3_xz(ecx)));
-	eax = out;
+	matrix3x3 = matrix;
+	f0 = x87_round(x87_round((double)Matrix3x3_yy(matrix3x3) * (double)Matrix3x3_zz(matrix3x3)) - x87_round((double)Matrix3x3_zy(matrix3x3) * (double)Matrix3x3_yz(matrix3x3)));
+	f1 = x87_round(x87_round(x87_round(f0 * (double)Matrix3x3_xx(matrix3x3)) - x87_round(x87_round(x87_round((double)Matrix3x3_yx(matrix3x3) * (double)Matrix3x3_zz(matrix3x3)) - x87_round((double)Matrix3x3_zx(matrix3x3) * (double)Matrix3x3_yz(matrix3x3))) * (double)Matrix3x3_xy(matrix3x3))) + x87_round(x87_round(x87_round((double)Matrix3x3_zy(matrix3x3) * (double)Matrix3x3_yx(matrix3x3)) - x87_round((double)Matrix3x3_zx(matrix3x3) * (double)Matrix3x3_yy(matrix3x3))) * (double)Matrix3x3_xz(matrix3x3)));
+	matrix3x3_2 = out;
 	if (!(fabs(f1) < 0.001f))
 	{
 		t1 = x87_round(1.0 / f1);
 		f1 = f0;
 		f0 = t1;
-		Matrix3x3_xx(eax) = (float)x87_round(f1 * f0);
-		Matrix3x3_xy(eax) = (float)-x87_round(x87_round(x87_round((double)Matrix3x3_xy(ecx) * (double)Matrix3x3_zz(ecx)) - x87_round((double)Matrix3x3_zy(ecx) * (double)Matrix3x3_xz(ecx))) * f0);
-		Matrix3x3_xz(eax) = (float)x87_round(x87_round(x87_round((double)Matrix3x3_xy(ecx) * (double)Matrix3x3_yz(ecx)) - x87_round((double)Matrix3x3_xz(ecx) * (double)Matrix3x3_yy(ecx))) * f0);
-		Matrix3x3_yx(eax) = (float)-x87_round(x87_round(x87_round((double)Matrix3x3_yx(ecx) * (double)Matrix3x3_zz(ecx)) - x87_round((double)Matrix3x3_zx(ecx) * (double)Matrix3x3_yz(ecx))) * f0);
-		Matrix3x3_yy(eax) = (float)x87_round(x87_round(x87_round((double)Matrix3x3_xx(ecx) * (double)Matrix3x3_zz(ecx)) - x87_round((double)Matrix3x3_zx(ecx) * (double)Matrix3x3_xz(ecx))) * f0);
-		Matrix3x3_yz(eax) = (float)-x87_round(x87_round(x87_round((double)Matrix3x3_xx(ecx) * (double)Matrix3x3_yz(ecx)) - x87_round((double)Matrix3x3_yx(ecx) * (double)Matrix3x3_xz(ecx))) * f0);
-		Matrix3x3_zx(eax) = (float)x87_round(x87_round(x87_round((double)Matrix3x3_zy(ecx) * (double)Matrix3x3_yx(ecx)) - x87_round((double)Matrix3x3_zx(ecx) * (double)Matrix3x3_yy(ecx))) * f0);
-		Matrix3x3_zy(eax) = (float)-x87_round(x87_round(x87_round((double)Matrix3x3_zy(ecx) * (double)Matrix3x3_xx(ecx)) - x87_round((double)Matrix3x3_zx(ecx) * (double)Matrix3x3_xy(ecx))) * f0);
-		Matrix3x3_zz(eax) = (float)x87_round(x87_round(x87_round((double)Matrix3x3_yy(ecx) * (double)Matrix3x3_xx(ecx)) - x87_round((double)Matrix3x3_yx(ecx) * (double)Matrix3x3_xy(ecx))) * f0);
+		Matrix3x3_xx(matrix3x3_2) = (float)x87_round(f1 * f0);
+		Matrix3x3_xy(matrix3x3_2) = (float)-x87_round(x87_round(x87_round((double)Matrix3x3_xy(matrix3x3) * (double)Matrix3x3_zz(matrix3x3)) - x87_round((double)Matrix3x3_zy(matrix3x3) * (double)Matrix3x3_xz(matrix3x3))) * f0);
+		Matrix3x3_xz(matrix3x3_2) = (float)x87_round(x87_round(x87_round((double)Matrix3x3_xy(matrix3x3) * (double)Matrix3x3_yz(matrix3x3)) - x87_round((double)Matrix3x3_xz(matrix3x3) * (double)Matrix3x3_yy(matrix3x3))) * f0);
+		Matrix3x3_yx(matrix3x3_2) = (float)-x87_round(x87_round(x87_round((double)Matrix3x3_yx(matrix3x3) * (double)Matrix3x3_zz(matrix3x3)) - x87_round((double)Matrix3x3_zx(matrix3x3) * (double)Matrix3x3_yz(matrix3x3))) * f0);
+		Matrix3x3_yy(matrix3x3_2) = (float)x87_round(x87_round(x87_round((double)Matrix3x3_xx(matrix3x3) * (double)Matrix3x3_zz(matrix3x3)) - x87_round((double)Matrix3x3_zx(matrix3x3) * (double)Matrix3x3_xz(matrix3x3))) * f0);
+		Matrix3x3_yz(matrix3x3_2) = (float)-x87_round(x87_round(x87_round((double)Matrix3x3_xx(matrix3x3) * (double)Matrix3x3_yz(matrix3x3)) - x87_round((double)Matrix3x3_yx(matrix3x3) * (double)Matrix3x3_xz(matrix3x3))) * f0);
+		Matrix3x3_zx(matrix3x3_2) = (float)x87_round(x87_round(x87_round((double)Matrix3x3_zy(matrix3x3) * (double)Matrix3x3_yx(matrix3x3)) - x87_round((double)Matrix3x3_zx(matrix3x3) * (double)Matrix3x3_yy(matrix3x3))) * f0);
+		Matrix3x3_zy(matrix3x3_2) = (float)-x87_round(x87_round(x87_round((double)Matrix3x3_zy(matrix3x3) * (double)Matrix3x3_xx(matrix3x3)) - x87_round((double)Matrix3x3_zx(matrix3x3) * (double)Matrix3x3_xy(matrix3x3))) * f0);
+		Matrix3x3_zz(matrix3x3_2) = (float)x87_round(x87_round(x87_round((double)Matrix3x3_yy(matrix3x3) * (double)Matrix3x3_xx(matrix3x3)) - x87_round((double)Matrix3x3_yx(matrix3x3) * (double)Matrix3x3_xy(matrix3x3))) * f0);
 		return;
 	}
-	Matrix3x3_xx_BITS(eax) = 0x3F800000u;
-	Matrix3x3_xy_BITS(eax) = 0u;
-	Matrix3x3_xz_BITS(eax) = 0u;
-	Matrix3x3_yx_BITS(eax) = 0u;
-	Matrix3x3_yy_BITS(eax) = 0x3F800000u;
-	Matrix3x3_yz_BITS(eax) = 0u;
-	Matrix3x3_zx_BITS(eax) = 0u;
-	Matrix3x3_zy_BITS(eax) = 0u;
-	Matrix3x3_zz_BITS(eax) = 0x3F800000u;
+	Matrix3x3_xx_BITS(matrix3x3_2) = 0x3F800000u;
+	Matrix3x3_xy_BITS(matrix3x3_2) = 0u;
+	Matrix3x3_xz_BITS(matrix3x3_2) = 0u;
+	Matrix3x3_yx_BITS(matrix3x3_2) = 0u;
+	Matrix3x3_yy_BITS(matrix3x3_2) = 0x3F800000u;
+	Matrix3x3_yz_BITS(matrix3x3_2) = 0u;
+	Matrix3x3_zx_BITS(matrix3x3_2) = 0u;
+	Matrix3x3_zy_BITS(matrix3x3_2) = 0u;
+	Matrix3x3_zz_BITS(matrix3x3_2) = 0x3F800000u;
 }
 
 /* Copies the elements of a 4x4 matrix into a 3x3 array, skipping row arg2 and column arg3, for use by
@@ -1505,15 +1505,15 @@ void Matrix4x4Invert(uint32_t ecx, uint32_t out, uint32_t matrix)
 /* Builds a 3x3 rotation matrix at arg0 from two angles in degrees using x87_sin and x87_cos. */
 void MatrixSetHeadingPitch(uint32_t out, uint32_t heading, uint32_t pitch, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t eax = 0;
+	uint32_t matrix3x3 = 0;
 	uint32_t stack = 0, stack_1FFFF8 = 0, stack_1FFFFC = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
 
 	stack_1FFFFC = heading;
 	stack_1FFFF8 = pitch;
-	eax = out;
+	matrix3x3 = out;
 	f0 = x87_round(x87_float(stack_1FFFFC) * 0.017453292f);
-	Matrix3x3_yx_BITS(eax) = 0u;
+	Matrix3x3_yx_BITS(matrix3x3) = 0u;
 	stack = float_to_bits((float)x87_cos(f0));
 	t1 = x87_round(x87_float(stack_1FFFF8) * 0.017453292f);
 	f1 = f0;
@@ -1521,29 +1521,29 @@ void MatrixSetHeadingPitch(uint32_t out, uint32_t heading, uint32_t pitch, uint3
 	stack_1FFFFC = float_to_bits((float)x87_sin(f1));
 	stack_1FFFF8 = float_to_bits((float)x87_cos(f0));
 	f0 = x87_sin(f0);
-	Matrix3x3_yy_BITS(eax) = stack_1FFFF8;
-	Matrix3x3_xx(eax) = (float)x87_float(stack);
-	Matrix3x3_xy(eax) = (float)-x87_round(x87_float(stack_1FFFFC) * f0);
-	Matrix3x3_xz(eax) = (float)x87_round(x87_float(stack_1FFFF8) * x87_float(stack_1FFFFC));
-	Matrix3x3_yz(eax) = (float)f0;
-	Matrix3x3_zx(eax) = (float)-x87_float(stack_1FFFFC);
-	Matrix3x3_zy(eax) = (float)-x87_round(f0 * x87_float(stack));
-	Matrix3x3_zz(eax) = (float)x87_round(x87_float(stack_1FFFF8) * x87_float(stack));
+	Matrix3x3_yy_BITS(matrix3x3) = stack_1FFFF8;
+	Matrix3x3_xx(matrix3x3) = (float)x87_float(stack);
+	Matrix3x3_xy(matrix3x3) = (float)-x87_round(x87_float(stack_1FFFFC) * f0);
+	Matrix3x3_xz(matrix3x3) = (float)x87_round(x87_float(stack_1FFFF8) * x87_float(stack_1FFFFC));
+	Matrix3x3_yz(matrix3x3) = (float)f0;
+	Matrix3x3_zx(matrix3x3) = (float)-x87_float(stack_1FFFFC);
+	Matrix3x3_zy(matrix3x3) = (float)-x87_round(f0 * x87_float(stack));
+	Matrix3x3_zz(matrix3x3) = (float)x87_round(x87_float(stack_1FFFF8) * x87_float(stack));
 	*p_ecx = stack;
-	*p_eax = eax;
+	*p_eax = matrix3x3;
 }
 
 /* Builds a 3x3 rotation matrix at arg0 from three angles in degrees using x87_sin and x87_cos. */
 uint32_t MatrixSetEulerAngles(uint32_t out, uint32_t heading, uint32_t pitch, uint32_t roll)
 {
-	uint32_t eax = 0;
+	uint32_t matrix3x3 = 0;
 	uint32_t stack_1FFFF4 = 0, stack_1FFFF8 = 0, stack_1FFFFC = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	stack_1FFFFC = heading;
 	stack_1FFFF8 = pitch;
 	stack_1FFFF4 = roll;
-	eax = out;
+	matrix3x3 = out;
 	f0 = x87_round(x87_float(stack_1FFFFC) * 0.017453292f);
 	stack_1FFFF8 = float_to_bits((float)x87_round(x87_float(stack_1FFFF8) * 0.017453292f));
 	stack_1FFFF4 = float_to_bits((float)x87_round(x87_float(stack_1FFFF4) * 0.017453292f));
@@ -1555,20 +1555,20 @@ uint32_t MatrixSetEulerAngles(uint32_t out, uint32_t heading, uint32_t pitch, ui
 	f4 = x87_sin(x87_float(stack_1FFFF4));
 	stack_1FFFF8 = float_to_bits((float)f4);
 	f4 = x87_round(f4 * f2);
-	Matrix3x3_xx(eax) = (float)x87_round(x87_round(f4 * f0) + x87_round(f3 * x87_float(stack_1FFFFC)));
+	Matrix3x3_xx(matrix3x3) = (float)x87_round(x87_round(f4 * f0) + x87_round(f3 * x87_float(stack_1FFFFC)));
 	stack_1FFFF4 = float_to_bits((float)x87_round(f3 * f2));
-	Matrix3x3_xy(eax) = (float)x87_round(x87_round(x87_float(stack_1FFFF8) * x87_float(stack_1FFFFC)) - x87_round(x87_float(stack_1FFFF4) * f0));
-	Matrix3x3_xz(eax) = (float)x87_round(f1 * f0);
-	Matrix3x3_yx(eax) = (float)-x87_round(x87_float(stack_1FFFF8) * f1);
-	Matrix3x3_yy(eax) = (float)x87_round(f3 * f1);
+	Matrix3x3_xy(matrix3x3) = (float)x87_round(x87_round(x87_float(stack_1FFFF8) * x87_float(stack_1FFFFC)) - x87_round(x87_float(stack_1FFFF4) * f0));
+	Matrix3x3_xz(matrix3x3) = (float)x87_round(f1 * f0);
+	Matrix3x3_yx(matrix3x3) = (float)-x87_round(x87_float(stack_1FFFF8) * f1);
+	Matrix3x3_yy(matrix3x3) = (float)x87_round(f3 * f1);
 	t1 = f4;
-	Matrix3x3_yz(eax) = (float)f2;
+	Matrix3x3_yz(matrix3x3) = (float)f2;
 	t2 = f3;
 	t3 = x87_round(t1 * x87_float(stack_1FFFFC));
-	Matrix3x3_zx(eax) = (float)x87_round(t3 - x87_round(t2 * f0));
-	Matrix3x3_zy(eax) = (float)x87_round(-x87_round(x87_float(stack_1FFFF8) * f0) - x87_round(x87_float(stack_1FFFF4) * x87_float(stack_1FFFFC)));
-	Matrix3x3_zz(eax) = (float)x87_round(f1 * x87_float(stack_1FFFFC));
-	return eax;
+	Matrix3x3_zx(matrix3x3) = (float)x87_round(t3 - x87_round(t2 * f0));
+	Matrix3x3_zy(matrix3x3) = (float)x87_round(-x87_round(x87_float(stack_1FFFF8) * f0) - x87_round(x87_float(stack_1FFFF4) * x87_float(stack_1FFFFC)));
+	Matrix3x3_zz(matrix3x3) = (float)x87_round(f1 * x87_float(stack_1FFFFC));
+	return matrix3x3;
 }
 
 /* Returns the heading angle in degrees of a matrix, computed as atan2 of the x and z components of one
@@ -1585,25 +1585,25 @@ double MatrixGetForwardHeading(uint32_t matrix)
    x87_CIasin. */
 uint32_t MatrixGetHeadingPitch(uint32_t matrix, uint32_t heading, uint32_t pitch)
 {
-	uint32_t eax = 0;
+	uint32_t matrix3x3 = 0;
 
-	eax = matrix;
-	MEMF(heading) = (float)x87_round(atan2((double)Matrix3x3_xz(eax), (double)Matrix3x3_zz(eax)) * 57.29578f);
-	MEMF(pitch) = (float)x87_round(x87_CIasin(0x114EC0u, (double)Matrix3x3_yz(eax)) * 57.29578f);
-	return eax;
+	matrix3x3 = matrix;
+	MEMF(heading) = (float)x87_round(atan2((double)Matrix3x3_xz(matrix3x3), (double)Matrix3x3_zz(matrix3x3)) * 57.29578f);
+	MEMF(pitch) = (float)x87_round(x87_CIasin(0x114EC0u, (double)Matrix3x3_yz(matrix3x3)) * 57.29578f);
+	return matrix3x3;
 }
 
 /* Writes the heading, pitch and roll angles in degrees of a matrix into arg1, arg2 and arg3 using atan2
    and x87_CIasin. */
 uint32_t MatrixGetHeadingPitchRoll(uint32_t matrix, uint32_t heading, uint32_t pitch, uint32_t roll)
 {
-	uint32_t eax = 0, esi = 0;
+	uint32_t eax = 0, matrix3x3 = 0;
 
-	esi = matrix;
+	matrix3x3 = matrix;
 	eax = heading;
-	MEMF(eax) = (float)x87_round(atan2((double)Matrix3x3_xz(esi), (double)Matrix3x3_zz(esi)) * 57.29578f);
-	MEMF(pitch) = (float)x87_round(x87_CIasin(0x114EF1u, (double)Matrix3x3_yz(esi)) * 57.29578f);
-	MEMF(roll) = (float)x87_round(atan2(-(double)Matrix3x3_yx(esi), (double)Matrix3x3_yy(esi)) * 57.29578f);
+	MEMF(eax) = (float)x87_round(atan2((double)Matrix3x3_xz(matrix3x3), (double)Matrix3x3_zz(matrix3x3)) * 57.29578f);
+	MEMF(pitch) = (float)x87_round(x87_CIasin(0x114EF1u, (double)Matrix3x3_yz(matrix3x3)) * 57.29578f);
+	MEMF(roll) = (float)x87_round(atan2(-(double)Matrix3x3_yx(matrix3x3), (double)Matrix3x3_yy(matrix3x3)) * 57.29578f);
 	return eax;
 }
 
@@ -1611,31 +1611,31 @@ uint32_t MatrixGetHeadingPitchRoll(uint32_t matrix, uint32_t heading, uint32_t p
    x87_cos. */
 uint32_t VectorSetFromHeadingPitch(uint32_t out, uint32_t heading, uint32_t pitch)
 {
-	uint32_t eax = 0;
+	uint32_t vector3 = 0;
 	uint32_t stack_1FFFFC = 0;
 	double f0 = 0, f1 = 0;
 
 	stack_1FFFFC = heading;
-	eax = out;
+	vector3 = out;
 	f0 = x87_round(x87_float(stack_1FFFFC) * 0.017453292f);
 	f1 = x87_round(x87_float(pitch) * 0.017453292f);
 	stack_1FFFFC = float_to_bits((float)x87_cos(f1));
-	Vector3_x(eax) = (float)x87_round(x87_sin(f0) * x87_float(stack_1FFFFC));
-	Vector3_y(eax) = (float)x87_sin(f1);
-	Vector3_z(eax) = (float)x87_round(x87_cos(f0) * x87_float(stack_1FFFFC));
-	return eax;
+	Vector3_x(vector3) = (float)x87_round(x87_sin(f0) * x87_float(stack_1FFFFC));
+	Vector3_y(vector3) = (float)x87_sin(f1);
+	Vector3_z(vector3) = (float)x87_round(x87_cos(f0) * x87_float(stack_1FFFFC));
+	return vector3;
 }
 
 /* Writes the pitch angle in degrees from the y component of a matrix's basis vector into arg2 via
    x87_CIasin and the heading from its x and z components into arg1 via atan2. */
 uint32_t MatrixGetPitchHeading(uint32_t matrix, uint32_t heading, uint32_t pitch)
 {
-	uint32_t eax = 0, esi = 0;
+	uint32_t eax = 0, matrix3x3 = 0;
 
-	esi = matrix;
+	matrix3x3 = matrix;
 	eax = pitch;
-	MEMF(eax) = (float)x87_round(x87_CIasin(0x114F6Du, (double)Matrix3x3_xy(esi)) * 57.29578f);
-	MEMF(heading) = (float)x87_round(atan2((double)Matrix3x3_xx(esi), (double)Matrix3x3_xz(esi)) * 57.29578f);
+	MEMF(eax) = (float)x87_round(x87_CIasin(0x114F6Du, (double)Matrix3x3_xy(matrix3x3)) * 57.29578f);
+	MEMF(heading) = (float)x87_round(atan2((double)Matrix3x3_xx(matrix3x3), (double)Matrix3x3_xz(matrix3x3)) * 57.29578f);
 	return eax;
 }
 
@@ -1653,150 +1653,150 @@ double MatrixGetBasisHeading(uint32_t matrix)
    angle in arg1 using x87_sin and x87_cos. */
 uint32_t MatrixRotateX(uint32_t matrix, uint32_t angle)
 {
-	uint32_t eax = 0;
+	uint32_t matrix3x3 = 0;
 	uint32_t stack_1FFFFC = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
 
 	stack_1FFFFC = angle;
 	f0 = x87_float(stack_1FFFFC);
-	eax = matrix;
+	matrix3x3 = matrix;
 	stack_1FFFFC = float_to_bits((float)x87_sin(f0));
 	f0 = x87_cos(f0);
-	f1 = x87_round(x87_round(f0 * (double)Matrix3x3_xy(eax)) - x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_xz(eax)));
-	Matrix3x3_xz(eax) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_xz(eax)) + x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_xy(eax)));
-	Matrix3x3_xy(eax) = (float)f1;
-	f1 = x87_round(x87_round(f0 * (double)Matrix3x3_yy(eax)) - x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_yz(eax)));
-	Matrix3x3_yz(eax) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_yz(eax)) + x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_yy(eax)));
-	Matrix3x3_yy(eax) = (float)f1;
-	t1 = x87_round(x87_round(f0 * (double)Matrix3x3_zy(eax)) - x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_zz(eax)));
-	Matrix3x3_zz(eax) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_zz(eax)) + x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_zy(eax)));
-	Matrix3x3_zy(eax) = (float)t1;
-	return eax;
+	f1 = x87_round(x87_round(f0 * (double)Matrix3x3_xy(matrix3x3)) - x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_xz(matrix3x3)));
+	Matrix3x3_xz(matrix3x3) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_xz(matrix3x3)) + x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_xy(matrix3x3)));
+	Matrix3x3_xy(matrix3x3) = (float)f1;
+	f1 = x87_round(x87_round(f0 * (double)Matrix3x3_yy(matrix3x3)) - x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_yz(matrix3x3)));
+	Matrix3x3_yz(matrix3x3) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_yz(matrix3x3)) + x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_yy(matrix3x3)));
+	Matrix3x3_yy(matrix3x3) = (float)f1;
+	t1 = x87_round(x87_round(f0 * (double)Matrix3x3_zy(matrix3x3)) - x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_zz(matrix3x3)));
+	Matrix3x3_zz(matrix3x3) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_zz(matrix3x3)) + x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_zy(matrix3x3)));
+	Matrix3x3_zy(matrix3x3) = (float)t1;
+	return matrix3x3;
 }
 
 /* Rotates the x/z pairs at +0/+8, +0xC/+0x14 and +0x18/+0x20 of the 3x3 matrix at arg0 by the angle in
    arg1 using x87_sin and x87_cos. */
 void MatrixRotateY(uint32_t matrix, uint32_t angle)
 {
-	uint32_t eax = 0;
+	uint32_t matrix3x3 = 0;
 	uint32_t stack_1FFFFC = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
 
 	stack_1FFFFC = angle;
 	f0 = x87_float(stack_1FFFFC);
-	eax = matrix;
+	matrix3x3 = matrix;
 	stack_1FFFFC = float_to_bits((float)x87_sin(f0));
 	f0 = x87_cos(f0);
-	f1 = x87_round(x87_round(f0 * (double)Matrix3x3_xz(eax)) - x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_xx(eax)));
-	Matrix3x3_xx(eax) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_xx(eax)) + x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_xz(eax)));
-	Matrix3x3_xz(eax) = (float)f1;
-	f1 = x87_round(x87_round(f0 * (double)Matrix3x3_yz(eax)) - x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_yx(eax)));
-	Matrix3x3_yx(eax) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_yx(eax)) + x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_yz(eax)));
-	Matrix3x3_yz(eax) = (float)f1;
-	t1 = x87_round(x87_round(f0 * (double)Matrix3x3_zz(eax)) - x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_zx(eax)));
-	Matrix3x3_zx(eax) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_zx(eax)) + x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_zz(eax)));
-	Matrix3x3_zz(eax) = (float)t1;
+	f1 = x87_round(x87_round(f0 * (double)Matrix3x3_xz(matrix3x3)) - x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_xx(matrix3x3)));
+	Matrix3x3_xx(matrix3x3) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_xx(matrix3x3)) + x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_xz(matrix3x3)));
+	Matrix3x3_xz(matrix3x3) = (float)f1;
+	f1 = x87_round(x87_round(f0 * (double)Matrix3x3_yz(matrix3x3)) - x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_yx(matrix3x3)));
+	Matrix3x3_yx(matrix3x3) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_yx(matrix3x3)) + x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_yz(matrix3x3)));
+	Matrix3x3_yz(matrix3x3) = (float)f1;
+	t1 = x87_round(x87_round(f0 * (double)Matrix3x3_zz(matrix3x3)) - x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_zx(matrix3x3)));
+	Matrix3x3_zx(matrix3x3) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_zx(matrix3x3)) + x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_zz(matrix3x3)));
+	Matrix3x3_zz(matrix3x3) = (float)t1;
 }
 
 /* Rotates the x/y pairs at +0/+4, +0xC/+0x10 and +0x18/+0x1C of the 3x3 matrix at arg0 by the angle in
    arg1 using x87_sin and x87_cos, and returns arg0. */
 uint32_t MatrixRotateZ(uint32_t matrix, uint32_t angle)
 {
-	uint32_t eax = 0;
+	uint32_t matrix3x3 = 0;
 	uint32_t stack_1FFFFC = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
 
 	stack_1FFFFC = angle;
 	f0 = x87_float(stack_1FFFFC);
-	eax = matrix;
+	matrix3x3 = matrix;
 	stack_1FFFFC = float_to_bits((float)x87_sin(f0));
 	f0 = x87_cos(f0);
-	f1 = x87_round(x87_round(f0 * (double)Matrix3x3_xx(eax)) - x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_xy(eax)));
-	Matrix3x3_xy(eax) = (float)x87_round(x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_xx(eax)) + x87_round(f0 * (double)Matrix3x3_xy(eax)));
-	Matrix3x3_xx(eax) = (float)f1;
-	f1 = x87_round(x87_round(f0 * (double)Matrix3x3_yx(eax)) - x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_yy(eax)));
-	Matrix3x3_yy(eax) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_yy(eax)) + x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_yx(eax)));
-	Matrix3x3_yx(eax) = (float)f1;
-	t1 = x87_round(x87_round(f0 * (double)Matrix3x3_zx(eax)) - x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_zy(eax)));
-	Matrix3x3_zy(eax) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_zy(eax)) + x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_zx(eax)));
-	Matrix3x3_zx(eax) = (float)t1;
-	return eax;
+	f1 = x87_round(x87_round(f0 * (double)Matrix3x3_xx(matrix3x3)) - x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_xy(matrix3x3)));
+	Matrix3x3_xy(matrix3x3) = (float)x87_round(x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_xx(matrix3x3)) + x87_round(f0 * (double)Matrix3x3_xy(matrix3x3)));
+	Matrix3x3_xx(matrix3x3) = (float)f1;
+	f1 = x87_round(x87_round(f0 * (double)Matrix3x3_yx(matrix3x3)) - x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_yy(matrix3x3)));
+	Matrix3x3_yy(matrix3x3) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_yy(matrix3x3)) + x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_yx(matrix3x3)));
+	Matrix3x3_yx(matrix3x3) = (float)f1;
+	t1 = x87_round(x87_round(f0 * (double)Matrix3x3_zx(matrix3x3)) - x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_zy(matrix3x3)));
+	Matrix3x3_zy(matrix3x3) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_zy(matrix3x3)) + x87_round(x87_float(stack_1FFFFC) * (double)Matrix3x3_zx(matrix3x3)));
+	Matrix3x3_zx(matrix3x3) = (float)t1;
+	return matrix3x3;
 }
 
 /* Builds a 3x3 rotation matrix from the quaternion (x,y,z,w) at arg1; called by MeshUpdateSkinning. */
 void QuaternionToMatrix3x3(uint32_t matrix, uint32_t quaternion)
 {
-	uint32_t eax = 0;
+	uint32_t matrix3x3 = 0, quaternion_2 = 0;
 	uint32_t stack = 0, stack_8 = 0, stack_C = 0, stack_10 = 0, stack_14 = 0, stack_18 = 0, stack_1C = 0, stack_1FFFFC = 0;
-	double f0 = 0, f1 = 0, f2 = 0, t1 = 0;
+	double f0 = 0, f1 = 0, z = 0, t1 = 0;
 
 	stack_1FFFFC = quaternion;
-	eax = stack_1FFFFC;
-	f0 = (double)Quaternion_x(eax);
+	quaternion_2 = stack_1FFFFC;
+	f0 = (double)Quaternion_x(quaternion_2);
 	f0 = x87_round(f0 + f0);
-	f1 = (double)Quaternion_y(eax);
+	f1 = (double)Quaternion_y(quaternion_2);
 	f1 = x87_round(f1 + f1);
-	f2 = (double)Quaternion_z(eax);
-	stack_1FFFFC = float_to_bits((float)x87_round(f2 + f2));
-	stack = float_to_bits((float)x87_round(f0 * (double)Quaternion_x(eax)));
-	stack_8 = float_to_bits((float)x87_round(f1 * (double)Quaternion_y(eax)));
-	stack_18 = float_to_bits((float)x87_round(x87_float(stack_1FFFFC) * (double)Quaternion_z(eax)));
-	stack_1C = float_to_bits((float)x87_round(f1 * (double)Quaternion_x(eax)));
-	stack_14 = float_to_bits((float)x87_round(x87_float(stack_1FFFFC) * (double)Quaternion_x(eax)));
-	stack_C = float_to_bits((float)x87_round(x87_float(stack_1FFFFC) * (double)Quaternion_y(eax)));
+	z = (double)Quaternion_z(quaternion_2);
+	stack_1FFFFC = float_to_bits((float)x87_round(z + z));
+	stack = float_to_bits((float)x87_round(f0 * (double)Quaternion_x(quaternion_2)));
+	stack_8 = float_to_bits((float)x87_round(f1 * (double)Quaternion_y(quaternion_2)));
+	stack_18 = float_to_bits((float)x87_round(x87_float(stack_1FFFFC) * (double)Quaternion_z(quaternion_2)));
+	stack_1C = float_to_bits((float)x87_round(f1 * (double)Quaternion_x(quaternion_2)));
+	stack_14 = float_to_bits((float)x87_round(x87_float(stack_1FFFFC) * (double)Quaternion_x(quaternion_2)));
+	stack_C = float_to_bits((float)x87_round(x87_float(stack_1FFFFC) * (double)Quaternion_y(quaternion_2)));
 	t1 = f1;
-	stack_10 = float_to_bits((float)x87_round(f0 * (double)Quaternion_w(eax)));
-	f0 = x87_round(t1 * (double)Quaternion_w(eax));
-	f1 = x87_round(x87_float(stack_1FFFFC) * (double)Quaternion_w(eax));
-	eax = matrix;
-	Matrix3x3_xx(eax) = (float)x87_round(1.0 - x87_round(x87_float(stack_18) + x87_float(stack_8)));
-	Matrix3x3_xy(eax) = (float)x87_round(x87_float(stack_1C) - f1);
-	Matrix3x3_xz(eax) = (float)x87_round(f0 + x87_float(stack_14));
-	Matrix3x3_yx(eax) = (float)x87_round(f1 + x87_float(stack_1C));
-	Matrix3x3_yy(eax) = (float)x87_round(1.0 - x87_round(x87_float(stack_18) + x87_float(stack)));
-	Matrix3x3_yz(eax) = (float)x87_round(x87_float(stack_C) - x87_float(stack_10));
-	Matrix3x3_zx(eax) = (float)x87_round(x87_float(stack_14) - f0);
-	Matrix3x3_zy(eax) = (float)x87_round(x87_float(stack_10) + x87_float(stack_C));
-	Matrix3x3_zz(eax) = (float)x87_round(1.0 - x87_round(x87_float(stack_8) + x87_float(stack)));
+	stack_10 = float_to_bits((float)x87_round(f0 * (double)Quaternion_w(quaternion_2)));
+	f0 = x87_round(t1 * (double)Quaternion_w(quaternion_2));
+	f1 = x87_round(x87_float(stack_1FFFFC) * (double)Quaternion_w(quaternion_2));
+	matrix3x3 = matrix;
+	Matrix3x3_xx(matrix3x3) = (float)x87_round(1.0 - x87_round(x87_float(stack_18) + x87_float(stack_8)));
+	Matrix3x3_xy(matrix3x3) = (float)x87_round(x87_float(stack_1C) - f1);
+	Matrix3x3_xz(matrix3x3) = (float)x87_round(f0 + x87_float(stack_14));
+	Matrix3x3_yx(matrix3x3) = (float)x87_round(f1 + x87_float(stack_1C));
+	Matrix3x3_yy(matrix3x3) = (float)x87_round(1.0 - x87_round(x87_float(stack_18) + x87_float(stack)));
+	Matrix3x3_yz(matrix3x3) = (float)x87_round(x87_float(stack_C) - x87_float(stack_10));
+	Matrix3x3_zx(matrix3x3) = (float)x87_round(x87_float(stack_14) - f0);
+	Matrix3x3_zy(matrix3x3) = (float)x87_round(x87_float(stack_10) + x87_float(stack_C));
+	Matrix3x3_zz(matrix3x3) = (float)x87_round(1.0 - x87_round(x87_float(stack_8) + x87_float(stack)));
 }
 
 /* Converts the 4x4 matrix at arg1 into the quaternion at arg0, taking the trace branch when the diagonal
    sum is positive and otherwise the largest-diagonal branch. */
 void MatrixToQuaternion(uint32_t quaternion, uint32_t matrix)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t edi = 0, edx = 0, esi = 0, matrix3x3 = 0, quaternion_2 = 0, quaternion_3 = 0;
 	double f0 = 0;
 
-	ecx = matrix;
-	f0 = x87_round(x87_round((double)Matrix3x3_yy(ecx) + (double)Matrix3x3_xx(ecx)) + (double)Matrix3x3_zz(ecx));
+	matrix3x3 = matrix;
+	f0 = x87_round(x87_round((double)Matrix3x3_yy(matrix3x3) + (double)Matrix3x3_xx(matrix3x3)) + (double)Matrix3x3_zz(matrix3x3));
 	if (!(f0 > 0.0f))
 	{
 		esi = 0u;
-		if ((double)Matrix3x3_yy(ecx) > (double)Matrix3x3_xx(ecx))
+		if ((double)Matrix3x3_yy(matrix3x3) > (double)Matrix3x3_xx(matrix3x3))
 			esi = 1u;
-		if ((double)Matrix3x3_zz(ecx) > FLOAT_AT((esi << 4) + ecx))
+		if ((double)Matrix3x3_zz(matrix3x3) > FLOAT_AT((esi << 4) + matrix3x3))
 			esi = 2u;
 		edx = MatrixToQuaternionNextAxis(esi);
 		edi = MatrixToQuaternionNextAxis(edx);
-		ebx = quaternion;
-		f0 = x87_round(sqrt(x87_round(x87_round(FLOAT_AT((esi << 4) + ecx) - x87_round(FLOAT_AT((edi << 4) + ecx) + FLOAT_AT(ecx + (edx << 4)))) + 1.0)));
-		MEMF(ebx + esi * 4u) = (float)x87_round(0.5 * f0);
+		quaternion_3 = quaternion;
+		f0 = x87_round(sqrt(x87_round(x87_round(FLOAT_AT((esi << 4) + matrix3x3) - x87_round(FLOAT_AT((edi << 4) + matrix3x3) + FLOAT_AT(matrix3x3 + (edx << 4)))) + 1.0)));
+		MEMF(quaternion_3 + esi * 4u) = (float)x87_round(0.5 * f0);
 		if (!(-0.0001f < f0) || !(f0 < 0.0001f))
 			f0 = x87_round(0.5 / f0);
 		else
 			f0 = 0.0f;
-		Quaternion_w(ebx) = (float)x87_round(x87_round(FLOAT_AT(ecx + (edi * 3u + edx) * 4u) - FLOAT_AT(ecx + (edx * 3u + edi) * 4u)) * f0);
-		MEMF(ebx + edx * 4u) = (float)x87_round(x87_round(FLOAT_AT(ecx + (esi * 3u + edx) * 4u) + FLOAT_AT(ecx + (edx * 3u + esi) * 4u)) * f0);
-		MEMF(ebx + edi * 4u) = (float)x87_round(x87_round(FLOAT_AT(ecx + (esi * 3u + edi) * 4u) + FLOAT_AT(ecx + (edi * 3u + esi) * 4u)) * f0);
+		Quaternion_w(quaternion_3) = (float)x87_round(x87_round(FLOAT_AT(matrix3x3 + (edi * 3u + edx) * 4u) - FLOAT_AT(matrix3x3 + (edx * 3u + edi) * 4u)) * f0);
+		MEMF(quaternion_3 + edx * 4u) = (float)x87_round(x87_round(FLOAT_AT(matrix3x3 + (esi * 3u + edx) * 4u) + FLOAT_AT(matrix3x3 + (edx * 3u + esi) * 4u)) * f0);
+		MEMF(quaternion_3 + edi * 4u) = (float)x87_round(x87_round(FLOAT_AT(matrix3x3 + (esi * 3u + edi) * 4u) + FLOAT_AT(matrix3x3 + (edi * 3u + esi) * 4u)) * f0);
 		return;
 	}
-	eax = quaternion;
+	quaternion_2 = quaternion;
 	f0 = x87_round(sqrt(x87_round(f0 + 1.0)));
-	Quaternion_w(eax) = (float)x87_round(0.5 * f0);
+	Quaternion_w(quaternion_2) = (float)x87_round(0.5 * f0);
 	f0 = x87_round(0.5 / f0);
-	Quaternion_x(eax) = (float)x87_round(x87_round((double)Matrix3x3_zy(ecx) - (double)Matrix3x3_yz(ecx)) * f0);
-	Quaternion_y(eax) = (float)x87_round(x87_round((double)Matrix3x3_xz(ecx) - (double)Matrix3x3_zx(ecx)) * f0);
-	Quaternion_z(eax) = (float)x87_round(x87_round((double)Matrix3x3_yx(ecx) - (double)Matrix3x3_xy(ecx)) * f0);
+	Quaternion_x(quaternion_2) = (float)x87_round(x87_round((double)Matrix3x3_zy(matrix3x3) - (double)Matrix3x3_yz(matrix3x3)) * f0);
+	Quaternion_y(quaternion_2) = (float)x87_round(x87_round((double)Matrix3x3_xz(matrix3x3) - (double)Matrix3x3_zx(matrix3x3)) * f0);
+	Quaternion_z(quaternion_2) = (float)x87_round(x87_round((double)Matrix3x3_yx(matrix3x3) - (double)Matrix3x3_xy(matrix3x3)) * f0);
 }
 
 /* Evaluates the blend curve QuaternionSlerp uses for its interpolation factor, from the parameter arg0
@@ -1815,40 +1815,40 @@ double QuaternionSlerpEase(uint32_t factor, uint32_t dot)
    three u32 slots at arg0. */
 void MatrixGetColumnX(uint32_t vector, uint32_t matrix)
 {
-	uint32_t eax = 0, ecx = 0;
+	uint32_t matrix3x3 = 0, vector3 = 0;
 
-	eax = matrix;
-	ecx = vector;
-	Vector3_x_BITS(ecx) = Matrix3x3_xx_BITS(eax);
-	Vector3_y_BITS(ecx) = Matrix3x3_yx_BITS(eax);
-	Vector3_z_BITS(ecx) = Matrix3x3_zx_BITS(eax);
+	matrix3x3 = matrix;
+	vector3 = vector;
+	Vector3_x_BITS(vector3) = Matrix3x3_xx_BITS(matrix3x3);
+	Vector3_y_BITS(vector3) = Matrix3x3_yx_BITS(matrix3x3);
+	Vector3_z_BITS(vector3) = Matrix3x3_zx_BITS(matrix3x3);
 }
 
 /* Copies the second element of each 12-byte row of the matrix at arg1 (offsets 4, 0x10, 0x1C) into the
    three u32 slots at arg0. */
 uint32_t MatrixGetColumnY(uint32_t vector, uint32_t matrix)
 {
-	uint32_t eax = 0, ecx = 0;
+	uint32_t matrix3x3 = 0, vector3 = 0;
 
-	eax = matrix;
-	ecx = vector;
-	Vector3_x_BITS(ecx) = Matrix3x3_xy_BITS(eax);
-	Vector3_y_BITS(ecx) = Matrix3x3_yy_BITS(eax);
-	Vector3_z_BITS(ecx) = Matrix3x3_zy_BITS(eax);
-	return ecx;
+	matrix3x3 = matrix;
+	vector3 = vector;
+	Vector3_x_BITS(vector3) = Matrix3x3_xy_BITS(matrix3x3);
+	Vector3_y_BITS(vector3) = Matrix3x3_yy_BITS(matrix3x3);
+	Vector3_z_BITS(vector3) = Matrix3x3_zy_BITS(matrix3x3);
+	return vector3;
 }
 
 /* Copies the third element of each 12-byte row of the matrix at arg1 (offsets 8, 0x14, 0x20) into the
    three u32 slots at arg0. */
 void MatrixGetColumnZ(uint32_t vector, uint32_t matrix)
 {
-	uint32_t eax = 0, ecx = 0;
+	uint32_t matrix3x3 = 0, vector3 = 0;
 
-	eax = matrix;
-	ecx = vector;
-	Vector3_x_BITS(ecx) = Matrix3x3_xz_BITS(eax);
-	Vector3_y_BITS(ecx) = Matrix3x3_yz_BITS(eax);
-	Vector3_z_BITS(ecx) = Matrix3x3_zz_BITS(eax);
+	matrix3x3 = matrix;
+	vector3 = vector;
+	Vector3_x_BITS(vector3) = Matrix3x3_xz_BITS(matrix3x3);
+	Vector3_y_BITS(vector3) = Matrix3x3_yz_BITS(matrix3x3);
+	Vector3_z_BITS(vector3) = Matrix3x3_zz_BITS(matrix3x3);
 }
 
 /* Halves arg0 (after an initial shift by one) until it reaches zero and returns the number of halvings,
@@ -1946,63 +1946,63 @@ void RandomSpreadRange(uint32_t center, uint32_t spread, uint32_t *p_ecx, double
 /* Normalizes the 3D vector at arg0 in place, returning early when its length is below 0.0001. */
 void Vector3Normalize(uint32_t vector)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0;
+	uint32_t vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 	uint32_t stack = 0, stack_8 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
 
-	ebx = vector;
-	ecx = vector;
-	t1 = x87_round((double)Vector3_z(ebx) * (double)Vector3_z(ecx));
-	stack_8 = float_to_bits((float)x87_round(t1 + x87_round(x87_round((double)Vector3_y(ebx) * (double)Vector3_y(ecx)) + x87_round((double)Vector3_x(ebx) * (double)Vector3_x(ecx)))));
+	vector3 = vector;
+	vector3_2 = vector;
+	t1 = x87_round((double)Vector3_z(vector3) * (double)Vector3_z(vector3_2));
+	stack_8 = float_to_bits((float)x87_round(t1 + x87_round(x87_round((double)Vector3_y(vector3) * (double)Vector3_y(vector3_2)) + x87_round((double)Vector3_x(vector3) * (double)Vector3_x(vector3_2)))));
 	f0 = x87_round(sqrt(x87_float(stack_8)));
 	stack_8 = float_to_bits((float)f0);
 	if (f0 < 0.0001f)
 		return;
 	stack = float_to_bits((float)x87_round(1.0 / x87_float(stack_8)));
-	ebx = vector;
-	eax = vector;
-	f1 = x87_round((double)Vector3_y(ebx) * x87_float(stack));
-	t2 = x87_round((double)Vector3_z(ebx) * x87_float(stack));
-	Vector3_x(eax) = (float)x87_round((double)Vector3_x(ebx) * x87_float(stack));
-	Vector3_y(eax) = (float)f1;
-	Vector3_z(eax) = (float)t2;
+	vector3 = vector;
+	vector3_3 = vector;
+	f1 = x87_round((double)Vector3_y(vector3) * x87_float(stack));
+	t2 = x87_round((double)Vector3_z(vector3) * x87_float(stack));
+	Vector3_x(vector3_3) = (float)x87_round((double)Vector3_x(vector3) * x87_float(stack));
+	Vector3_y(vector3_3) = (float)f1;
+	Vector3_z(vector3_3) = (float)t2;
 }
 
 /* Normalizes the 3-float vector at arg1 into arg0, writing zeros when the length is zero and otherwise
    returning the length. */
 void Vector3NormalizeReturnLength(uint32_t result, uint32_t vector, uint32_t *p_ecx, double *p_f0)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0;
+	uint32_t ecx = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 	uint32_t stack = 0, stack_8 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
 
-	ebx = vector;
-	ecx = vector;
-	t1 = x87_round((double)Vector3_z(ebx) * (double)Vector3_z(ecx));
-	stack_8 = float_to_bits((float)x87_round(t1 + x87_round(x87_round((double)Vector3_y(ebx) * (double)Vector3_y(ecx)) + x87_round((double)Vector3_x(ebx) * (double)Vector3_x(ecx)))));
+	vector3 = vector;
+	vector3_2 = vector;
+	t1 = x87_round((double)Vector3_z(vector3) * (double)Vector3_z(vector3_2));
+	stack_8 = float_to_bits((float)x87_round(t1 + x87_round(x87_round((double)Vector3_y(vector3) * (double)Vector3_y(vector3_2)) + x87_round((double)Vector3_x(vector3) * (double)Vector3_x(vector3_2)))));
 	f0 = x87_round(sqrt(x87_float(stack_8)));
 	stack_8 = float_to_bits((float)f0);
 	if (f0 != 0.0f)
 	{
 		stack = float_to_bits((float)x87_round(1.0 / x87_float(stack_8)));
-		ebx = vector;
-		eax = result;
-		f1 = x87_round((double)Vector3_y(ebx) * x87_float(stack));
-		t2 = x87_round((double)Vector3_z(ebx) * x87_float(stack));
-		Vector3_x(eax) = (float)x87_round((double)Vector3_x(ebx) * x87_float(stack));
-		Vector3_y(eax) = (float)f1;
-		Vector3_z(eax) = (float)t2;
+		vector3 = vector;
+		vector3_3 = result;
+		f1 = x87_round((double)Vector3_y(vector3) * x87_float(stack));
+		t2 = x87_round((double)Vector3_z(vector3) * x87_float(stack));
+		Vector3_x(vector3_3) = (float)x87_round((double)Vector3_x(vector3) * x87_float(stack));
+		Vector3_y(vector3_3) = (float)f1;
+		Vector3_z(vector3_3) = (float)t2;
 		f0 = x87_float(stack_8);
-		*p_ecx = ecx;
+		*p_ecx = vector3_2;
 		*p_f0 = f0;
 		return;
 	}
-	eax = result;
+	vector3_3 = result;
 	f0 = 0.0f;
 	ecx = 0u;
-	Vector3_x_BITS(eax) = 0u;
-	Vector3_y_BITS(eax) = 0u;
-	Vector3_z_BITS(eax) = 0u;
+	Vector3_x_BITS(vector3_3) = 0u;
+	Vector3_y_BITS(vector3_3) = 0u;
+	Vector3_z_BITS(vector3_3) = 0u;
 	*p_ecx = ecx;
 	*p_f0 = f0;
 }
@@ -2070,14 +2070,14 @@ double Vector3DistanceSquared(uint32_t point_a, uint32_t point_b)
    first; vcShadowDraw uses it. */
 double Vector3Length(uint32_t vector)
 {
-	uint32_t ebx = 0, ecx = 0;
+	uint32_t vector3 = 0, vector3_2 = 0;
 	uint32_t stack = 0;
 	double f0 = 0, t1 = 0;
 
-	ebx = vector;
-	ecx = vector;
-	t1 = x87_round((double)Vector3_z(ebx) * (double)Vector3_z(ecx));
-	stack = float_to_bits((float)x87_round(t1 + x87_round(x87_round((double)Vector3_y(ebx) * (double)Vector3_y(ecx)) + x87_round((double)Vector3_x(ebx) * (double)Vector3_x(ecx)))));
+	vector3 = vector;
+	vector3_2 = vector;
+	t1 = x87_round((double)Vector3_z(vector3) * (double)Vector3_z(vector3_2));
+	stack = float_to_bits((float)x87_round(t1 + x87_round(x87_round((double)Vector3_y(vector3) * (double)Vector3_y(vector3_2)) + x87_round((double)Vector3_x(vector3) * (double)Vector3_x(vector3_2)))));
 	f0 = x87_round(sqrt(x87_float(stack)));
 	return f0;
 }
@@ -2086,65 +2086,65 @@ double Vector3Length(uint32_t vector)
    with an axis chosen from the sign of its Y component and normalizing with Vector3Normalize. */
 void Vector3BuildBasis(uint32_t direction, uint32_t tangent, uint32_t bitangent)
 {
-	uint32_t edi = 0, edx = 0, esi = 0, vector = 0;
-	double f0 = 0;
+	uint32_t vector = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0;
+	double y = 0;
 
-	esi = direction;
-	if (0.9999f < (double)Vector3_y(esi) && (double)Vector3_y(esi) < 1.0001f)
+	vector3 = direction;
+	if (0.9999f < (double)Vector3_y(vector3) && (double)Vector3_y(vector3) < 1.0001f)
 	{
-		edx = tangent;
-		Vector3_y_BITS(edx) = 0u;
-		Vector3_z_BITS(edx) = 0xBF800000u;
-		f0 = (double)Vector3_y(edx);
-		edi = bitangent;
-		Vector3_x_BITS(edx) = 0u;
-		vector = edi;
-		Vector3_x(edi) = (float)x87_round(x87_round(f0 * (double)Vector3_z(esi)) - x87_round((double)Vector3_z(edx) * (double)Vector3_y(esi)));
-		Vector3_y(edi) = (float)x87_round(x87_round((double)Vector3_x(esi) * (double)Vector3_z(edx)) - x87_round((double)Vector3_z(esi) * (double)Vector3_x(edx)));
-		Vector3_z(edi) = (float)x87_round(x87_round((double)Vector3_x(edx) * (double)Vector3_y(esi)) - x87_round((double)Vector3_y(edx) * (double)Vector3_x(esi)));
+		vector3_2 = tangent;
+		Vector3_y_BITS(vector3_2) = 0u;
+		Vector3_z_BITS(vector3_2) = 0xBF800000u;
+		y = (double)Vector3_y(vector3_2);
+		vector3_3 = bitangent;
+		Vector3_x_BITS(vector3_2) = 0u;
+		vector = vector3_3;
+		Vector3_x(vector3_3) = (float)x87_round(x87_round(y * (double)Vector3_z(vector3)) - x87_round((double)Vector3_z(vector3_2) * (double)Vector3_y(vector3)));
+		Vector3_y(vector3_3) = (float)x87_round(x87_round((double)Vector3_x(vector3) * (double)Vector3_z(vector3_2)) - x87_round((double)Vector3_z(vector3) * (double)Vector3_x(vector3_2)));
+		Vector3_z(vector3_3) = (float)x87_round(x87_round((double)Vector3_x(vector3_2) * (double)Vector3_y(vector3)) - x87_round((double)Vector3_y(vector3_2) * (double)Vector3_x(vector3)));
 		Vector3Normalize(vector);
-		vector = edx;
-		Vector3_x(edx) = (float)x87_round(x87_round((double)Vector3_z(edi) * (double)Vector3_y(esi)) - x87_round((double)Vector3_z(esi) * (double)Vector3_y(edi)));
-		Vector3_y(edx) = (float)x87_round(x87_round((double)Vector3_z(esi) * (double)Vector3_x(edi)) - x87_round((double)Vector3_x(esi) * (double)Vector3_z(edi)));
-		Vector3_z(edx) = (float)x87_round(x87_round((double)Vector3_x(esi) * (double)Vector3_y(edi)) - x87_round((double)Vector3_x(edi) * (double)Vector3_y(esi)));
+		vector = vector3_2;
+		Vector3_x(vector3_2) = (float)x87_round(x87_round((double)Vector3_z(vector3_3) * (double)Vector3_y(vector3)) - x87_round((double)Vector3_z(vector3) * (double)Vector3_y(vector3_3)));
+		Vector3_y(vector3_2) = (float)x87_round(x87_round((double)Vector3_z(vector3) * (double)Vector3_x(vector3_3)) - x87_round((double)Vector3_x(vector3) * (double)Vector3_z(vector3_3)));
+		Vector3_z(vector3_2) = (float)x87_round(x87_round((double)Vector3_x(vector3) * (double)Vector3_y(vector3_3)) - x87_round((double)Vector3_x(vector3_3) * (double)Vector3_y(vector3)));
 		Vector3Normalize(vector);
 		return;
 	}
-	if (!(-1.0001f < (double)Vector3_y(esi)) || !((double)Vector3_y(esi) < -0.9999f))
+	if (!(-1.0001f < (double)Vector3_y(vector3)) || !((double)Vector3_y(vector3) < -0.9999f))
 	{
-		edx = tangent;
-		Vector3_y_BITS(edx) = 0x3F800000u;
-		Vector3_z_BITS(edx) = 0u;
-		f0 = (double)Vector3_y(edx);
-		edi = bitangent;
-		Vector3_x_BITS(edx) = 0u;
-		vector = edi;
-		Vector3_x(edi) = (float)x87_round(x87_round(f0 * (double)Vector3_z(esi)) - x87_round((double)Vector3_z(edx) * (double)Vector3_y(esi)));
-		Vector3_y(edi) = (float)x87_round(x87_round((double)Vector3_x(esi) * (double)Vector3_z(edx)) - x87_round((double)Vector3_z(esi) * (double)Vector3_x(edx)));
-		Vector3_z(edi) = (float)x87_round(x87_round((double)Vector3_x(edx) * (double)Vector3_y(esi)) - x87_round((double)Vector3_y(edx) * (double)Vector3_x(esi)));
+		vector3_2 = tangent;
+		Vector3_y_BITS(vector3_2) = 0x3F800000u;
+		Vector3_z_BITS(vector3_2) = 0u;
+		y = (double)Vector3_y(vector3_2);
+		vector3_3 = bitangent;
+		Vector3_x_BITS(vector3_2) = 0u;
+		vector = vector3_3;
+		Vector3_x(vector3_3) = (float)x87_round(x87_round(y * (double)Vector3_z(vector3)) - x87_round((double)Vector3_z(vector3_2) * (double)Vector3_y(vector3)));
+		Vector3_y(vector3_3) = (float)x87_round(x87_round((double)Vector3_x(vector3) * (double)Vector3_z(vector3_2)) - x87_round((double)Vector3_z(vector3) * (double)Vector3_x(vector3_2)));
+		Vector3_z(vector3_3) = (float)x87_round(x87_round((double)Vector3_x(vector3_2) * (double)Vector3_y(vector3)) - x87_round((double)Vector3_y(vector3_2) * (double)Vector3_x(vector3)));
 		Vector3Normalize(vector);
-		vector = edx;
-		Vector3_x(edx) = (float)x87_round(x87_round((double)Vector3_z(edi) * (double)Vector3_y(esi)) - x87_round((double)Vector3_z(esi) * (double)Vector3_y(edi)));
-		Vector3_y(edx) = (float)x87_round(x87_round((double)Vector3_z(esi) * (double)Vector3_x(edi)) - x87_round((double)Vector3_x(esi) * (double)Vector3_z(edi)));
-		Vector3_z(edx) = (float)x87_round(x87_round((double)Vector3_x(esi) * (double)Vector3_y(edi)) - x87_round((double)Vector3_x(edi) * (double)Vector3_y(esi)));
+		vector = vector3_2;
+		Vector3_x(vector3_2) = (float)x87_round(x87_round((double)Vector3_z(vector3_3) * (double)Vector3_y(vector3)) - x87_round((double)Vector3_z(vector3) * (double)Vector3_y(vector3_3)));
+		Vector3_y(vector3_2) = (float)x87_round(x87_round((double)Vector3_z(vector3) * (double)Vector3_x(vector3_3)) - x87_round((double)Vector3_x(vector3) * (double)Vector3_z(vector3_3)));
+		Vector3_z(vector3_2) = (float)x87_round(x87_round((double)Vector3_x(vector3) * (double)Vector3_y(vector3_3)) - x87_round((double)Vector3_x(vector3_3) * (double)Vector3_y(vector3)));
 		Vector3Normalize(vector);
 		return;
 	}
-	edx = tangent;
-	Vector3_y_BITS(edx) = 0u;
-	Vector3_z_BITS(edx) = 0x3F800000u;
-	f0 = (double)Vector3_y(edx);
-	edi = bitangent;
-	Vector3_x_BITS(edx) = 0u;
-	vector = edi;
-	Vector3_x(edi) = (float)x87_round(x87_round(f0 * (double)Vector3_z(esi)) - x87_round((double)Vector3_z(edx) * (double)Vector3_y(esi)));
-	Vector3_y(edi) = (float)x87_round(x87_round((double)Vector3_x(esi) * (double)Vector3_z(edx)) - x87_round((double)Vector3_z(esi) * (double)Vector3_x(edx)));
-	Vector3_z(edi) = (float)x87_round(x87_round((double)Vector3_x(edx) * (double)Vector3_y(esi)) - x87_round((double)Vector3_y(edx) * (double)Vector3_x(esi)));
+	vector3_2 = tangent;
+	Vector3_y_BITS(vector3_2) = 0u;
+	Vector3_z_BITS(vector3_2) = 0x3F800000u;
+	y = (double)Vector3_y(vector3_2);
+	vector3_3 = bitangent;
+	Vector3_x_BITS(vector3_2) = 0u;
+	vector = vector3_3;
+	Vector3_x(vector3_3) = (float)x87_round(x87_round(y * (double)Vector3_z(vector3)) - x87_round((double)Vector3_z(vector3_2) * (double)Vector3_y(vector3)));
+	Vector3_y(vector3_3) = (float)x87_round(x87_round((double)Vector3_x(vector3) * (double)Vector3_z(vector3_2)) - x87_round((double)Vector3_z(vector3) * (double)Vector3_x(vector3_2)));
+	Vector3_z(vector3_3) = (float)x87_round(x87_round((double)Vector3_x(vector3_2) * (double)Vector3_y(vector3)) - x87_round((double)Vector3_y(vector3_2) * (double)Vector3_x(vector3)));
 	Vector3Normalize(vector);
-	vector = edx;
-	Vector3_x(edx) = (float)x87_round(x87_round((double)Vector3_z(edi) * (double)Vector3_y(esi)) - x87_round((double)Vector3_z(esi) * (double)Vector3_y(edi)));
-	Vector3_y(edx) = (float)x87_round(x87_round((double)Vector3_z(esi) * (double)Vector3_x(edi)) - x87_round((double)Vector3_x(esi) * (double)Vector3_z(edi)));
-	Vector3_z(edx) = (float)x87_round(x87_round((double)Vector3_x(esi) * (double)Vector3_y(edi)) - x87_round((double)Vector3_x(edi) * (double)Vector3_y(esi)));
+	vector = vector3_2;
+	Vector3_x(vector3_2) = (float)x87_round(x87_round((double)Vector3_z(vector3_3) * (double)Vector3_y(vector3)) - x87_round((double)Vector3_z(vector3) * (double)Vector3_y(vector3_3)));
+	Vector3_y(vector3_2) = (float)x87_round(x87_round((double)Vector3_z(vector3) * (double)Vector3_x(vector3_3)) - x87_round((double)Vector3_x(vector3) * (double)Vector3_z(vector3_3)));
+	Vector3_z(vector3_2) = (float)x87_round(x87_round((double)Vector3_x(vector3) * (double)Vector3_y(vector3_3)) - x87_round((double)Vector3_x(vector3_3) * (double)Vector3_y(vector3)));
 	Vector3Normalize(vector);
 }
 
@@ -2230,37 +2230,37 @@ void OrthonormalBasisBuildFromDirection(uint32_t matrix, uint32_t direction, uin
    opposite. */
 void QuaternionSlerp(uint32_t result, uint32_t from, uint32_t to, uint32_t factor)
 {
-	uint32_t dot = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, factor_2 = 0;
+	uint32_t dot = 0, factor_2 = 0, quaternion = 0, quaternion_2 = 0, quaternion_3 = 0, quaternion_4 = 0;
 	uint32_t stack = 0, stack_8 = 0, stack_C = 0, stack_10 = 0, stack_14 = 0, stack_18 = 0, saved_to = 0, saved_from = 0, saved_result = 0;
-	double f0 = 0, f0_2 = 0, f1 = 0, f2 = 0, f3 = 0, t1 = 0, t2 = 0, t3 = 0;
+	double f0 = 0, f0_2 = 0, f1 = 0, x = 0, y = 0, z = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	saved_result = result;
 	saved_from = from;
 	saved_to = to;
-	ebx = from;
-	ecx = to;
-	t1 = x87_round((double)Quaternion_w(ebx) * (double)Quaternion_w(ecx));
-	stack_18 = float_to_bits((float)x87_round(x87_round((double)Quaternion_x(ebx) * (double)Quaternion_x(ecx)) + x87_round(t1 + x87_round(x87_round((double)Quaternion_z(ebx) * (double)Quaternion_z(ecx)) + x87_round((double)Quaternion_y(ebx) * (double)Quaternion_y(ecx))))));
+	quaternion = from;
+	quaternion_2 = to;
+	t1 = x87_round((double)Quaternion_w(quaternion) * (double)Quaternion_w(quaternion_2));
+	stack_18 = float_to_bits((float)x87_round(x87_round((double)Quaternion_x(quaternion) * (double)Quaternion_x(quaternion_2)) + x87_round(t1 + x87_round(x87_round((double)Quaternion_z(quaternion) * (double)Quaternion_z(quaternion_2)) + x87_round((double)Quaternion_y(quaternion) * (double)Quaternion_y(quaternion_2))))));
 	stack_14 = stack_18;
 	if (!(x87_float(stack_18) >= 1.0))
 	{
 		if (!(x87_float(stack_18) >= 0.70710677f))
 		{
-			eax = to;
+			quaternion_3 = to;
 			if (!(x87_float(stack_18) < 0.0f))
 			{
-				stack_10 = Quaternion_x_BITS(eax);
-				stack_C = Quaternion_y_BITS(eax);
-				stack_8 = Quaternion_z_BITS(eax);
-				stack = Quaternion_w_BITS(eax);
+				stack_10 = Quaternion_x_BITS(quaternion_3);
+				stack_C = Quaternion_y_BITS(quaternion_3);
+				stack_8 = Quaternion_z_BITS(quaternion_3);
+				stack = Quaternion_w_BITS(quaternion_3);
 			}
 			else
 			{
 				stack_14 = float_to_bits((float)-x87_float(stack_18));
-				stack_10 = float_to_bits((float)-(double)Quaternion_x(eax));
-				stack_C = float_to_bits((float)-(double)Quaternion_y(eax));
-				stack_8 = float_to_bits((float)-(double)Quaternion_z(eax));
-				stack = float_to_bits((float)-(double)Quaternion_w(eax));
+				stack_10 = float_to_bits((float)-(double)Quaternion_x(quaternion_3));
+				stack_C = float_to_bits((float)-(double)Quaternion_y(quaternion_3));
+				stack_8 = float_to_bits((float)-(double)Quaternion_z(quaternion_3));
+				stack = float_to_bits((float)-(double)Quaternion_w(quaternion_3));
 			}
 			if (!(x87_round(1.0 - x87_float(stack_14)) > 0.001f))
 			{
@@ -2275,13 +2275,13 @@ void QuaternionSlerp(uint32_t result, uint32_t from, uint32_t to, uint32_t facto
 				f0_2 = x87_round(x87_sin(x87_round(x87_round(1.0 - x87_float(factor)) * x87_float(stack_14))) * x87_float(stack_18));
 				f1 = x87_round(x87_sin(x87_round(x87_float(stack_14) * x87_float(factor))) * x87_float(stack_18));
 			}
-			eax = from;
-			ecx = result;
-			Quaternion_x(ecx) = (float)x87_round(x87_round(f0_2 * (double)Quaternion_x(eax)) + x87_round(x87_float(stack_10) * f1));
-			Quaternion_y(ecx) = (float)x87_round(x87_round(f0_2 * (double)Quaternion_y(eax)) + x87_round(x87_float(stack_C) * f1));
-			Quaternion_z(ecx) = (float)x87_round(x87_round(f0_2 * (double)Quaternion_z(eax)) + x87_round(x87_float(stack_8) * f1));
+			quaternion_3 = from;
+			quaternion_2 = result;
+			Quaternion_x(quaternion_2) = (float)x87_round(x87_round(f0_2 * (double)Quaternion_x(quaternion_3)) + x87_round(x87_float(stack_10) * f1));
+			Quaternion_y(quaternion_2) = (float)x87_round(x87_round(f0_2 * (double)Quaternion_y(quaternion_3)) + x87_round(x87_float(stack_C) * f1));
+			Quaternion_z(quaternion_2) = (float)x87_round(x87_round(f0_2 * (double)Quaternion_z(quaternion_3)) + x87_round(x87_float(stack_8) * f1));
 			t2 = f1;
-			Quaternion_w(ecx) = (float)x87_round(x87_round(f0_2 * (double)Quaternion_w(eax)) + x87_round(x87_float(stack) * t2));
+			Quaternion_w(quaternion_2) = (float)x87_round(x87_round(f0_2 * (double)Quaternion_w(quaternion_3)) + x87_round(x87_float(stack) * t2));
 			return;
 		}
 		if (!(x87_float(factor) < 0.5))
@@ -2297,32 +2297,32 @@ void QuaternionSlerp(uint32_t result, uint32_t from, uint32_t to, uint32_t facto
 			factor_2 = factor;
 			f0 = QuaternionSlerpEase(factor_2, dot);
 		}
-		ecx = saved_from;
+		quaternion_2 = saved_from;
 		f1 = x87_round(1.0 - f0);
-		eax = saved_result;
-		edx = saved_to;
-		Quaternion_x(eax) = (float)x87_round(x87_round(f1 * (double)Quaternion_x(ecx)) + x87_round(f0 * (double)Quaternion_x(edx)));
-		Quaternion_y(eax) = (float)x87_round(x87_round(f1 * (double)Quaternion_y(ecx)) + x87_round(f0 * (double)Quaternion_y(edx)));
-		Quaternion_z(eax) = (float)x87_round(x87_round(f1 * (double)Quaternion_z(ecx)) + x87_round(f0 * (double)Quaternion_z(edx)));
-		t3 = x87_round(f1 * (double)Quaternion_w(ecx));
-		f0 = x87_round(t3 + x87_round(f0 * (double)Quaternion_w(edx)));
-		Quaternion_w(eax) = (float)f0;
-		f1 = (double)Quaternion_z(eax);
-		f2 = (double)Quaternion_y(eax);
-		f3 = (double)Quaternion_x(eax);
-		f0 = x87_round(1.0 / x87_round(sqrt(x87_round(x87_round(x87_round(x87_round(f1 * f1) + x87_round(f0 * f0)) + x87_round(f3 * f3)) + x87_round(f2 * f2)))));
-		Quaternion_x(eax) = (float)x87_round(f0 * (double)Quaternion_x(eax));
-		Quaternion_y(eax) = (float)x87_round(f0 * (double)Quaternion_y(eax));
-		Quaternion_z(eax) = (float)x87_round(f0 * (double)Quaternion_z(eax));
-		Quaternion_w(eax) = (float)x87_round(f0 * (double)Quaternion_w(eax));
+		quaternion_3 = saved_result;
+		quaternion_4 = saved_to;
+		Quaternion_x(quaternion_3) = (float)x87_round(x87_round(f1 * (double)Quaternion_x(quaternion_2)) + x87_round(f0 * (double)Quaternion_x(quaternion_4)));
+		Quaternion_y(quaternion_3) = (float)x87_round(x87_round(f1 * (double)Quaternion_y(quaternion_2)) + x87_round(f0 * (double)Quaternion_y(quaternion_4)));
+		Quaternion_z(quaternion_3) = (float)x87_round(x87_round(f1 * (double)Quaternion_z(quaternion_2)) + x87_round(f0 * (double)Quaternion_z(quaternion_4)));
+		t3 = x87_round(f1 * (double)Quaternion_w(quaternion_2));
+		f0 = x87_round(t3 + x87_round(f0 * (double)Quaternion_w(quaternion_4)));
+		Quaternion_w(quaternion_3) = (float)f0;
+		z = (double)Quaternion_z(quaternion_3);
+		y = (double)Quaternion_y(quaternion_3);
+		x = (double)Quaternion_x(quaternion_3);
+		f0 = x87_round(1.0 / x87_round(sqrt(x87_round(x87_round(x87_round(x87_round(z * z) + x87_round(f0 * f0)) + x87_round(x * x)) + x87_round(y * y)))));
+		Quaternion_x(quaternion_3) = (float)x87_round(f0 * (double)Quaternion_x(quaternion_3));
+		Quaternion_y(quaternion_3) = (float)x87_round(f0 * (double)Quaternion_y(quaternion_3));
+		Quaternion_z(quaternion_3) = (float)x87_round(f0 * (double)Quaternion_z(quaternion_3));
+		Quaternion_w(quaternion_3) = (float)x87_round(f0 * (double)Quaternion_w(quaternion_3));
 		return;
 	}
-	eax = to;
-	ecx = result;
-	Quaternion_x_BITS(ecx) = Quaternion_x_BITS(eax);
-	Quaternion_y_BITS(ecx) = Quaternion_y_BITS(eax);
-	Quaternion_z_BITS(ecx) = Quaternion_z_BITS(eax);
-	Quaternion_w_BITS(ecx) = Quaternion_w_BITS(eax);
+	quaternion_3 = to;
+	quaternion_2 = result;
+	Quaternion_x_BITS(quaternion_2) = Quaternion_x_BITS(quaternion_3);
+	Quaternion_y_BITS(quaternion_2) = Quaternion_y_BITS(quaternion_3);
+	Quaternion_z_BITS(quaternion_2) = Quaternion_z_BITS(quaternion_3);
+	Quaternion_w_BITS(quaternion_2) = Quaternion_w_BITS(quaternion_3);
 }
 
 /* Builds a spread direction from vcRandomSpread and vcRandomUnit angles and transforms it by the given
@@ -2485,17 +2485,17 @@ void VectorClosestPointOnSegment(uint32_t point, uint32_t start, uint32_t end, u
 /* Sets the 3x3 matrix at arg1 to identity with Matrix3x3Identity and zeroes the three floats at arg2. */
 uint32_t Matrix3x3IdentityAndZeroVector(uint32_t matrix, uint32_t vector)
 {
-	uint32_t eax = 0, ignored = 0, ignored_2 = 0, matrix_2 = 0;
+	uint32_t ignored = 0, ignored_2 = 0, matrix_2 = 0, vector3 = 0;
 	uint32_t saved_vector = 0;
 
 	saved_vector = vector;
 	matrix_2 = matrix;
 	Matrix3x3Identity(matrix_2, &ignored, &ignored_2);
-	eax = saved_vector;
-	Vector3_x_BITS(eax) = 0u;
-	Vector3_y_BITS(eax) = 0u;
-	Vector3_z_BITS(eax) = 0u;
-	return eax;
+	vector3 = saved_vector;
+	Vector3_x_BITS(vector3) = 0u;
+	Vector3_y_BITS(vector3) = 0u;
+	Vector3_z_BITS(vector3) = 0u;
+	return vector3;
 }
 
 /* Computes two vector differences, their cross product, calls VectorNormalize, and stores the dot

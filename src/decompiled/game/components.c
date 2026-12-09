@@ -380,23 +380,23 @@ uint32_t ObjectGroupComponent_Collect(uint32_t component_handle, uint32_t change
    0x22724C counter (incremented mod 0x1F4) into the message's +0x18. */
 void ObjectGroupComponentInitialize(uint32_t data, uint32_t component, uint32_t entry)
 {
-	uint8_t ecx_2 = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0;
+	uint8_t ecx = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, node = 0;
 	uint32_t saved_entry = 0;
 	uint32_t t1 = 0;
 
 	saved_entry = entry;
-	ecx = ObjectGroupComponentStart_node(data);
+	node = ObjectGroupComponentStart_node(data);
 	data += 4u;
-	ObjectGroupComponent_node(component) = ecx;
+	ObjectGroupComponent_node(component) = node;
 	ebx = 0u;
 	edx = component - data + 4u;
 	do
 	{
-		ecx_2 = MEM8(data);
-		MEM8(edx + data) = ecx_2;
+		ecx = MEM8(data);
+		MEM8(edx + data) = ecx;
 		data++;
-	} while (ecx_2 != ebx);
+	} while (ecx != ebx);
 	edx = component + 0x8Cu;
 	ebp = 0x10u;
 	do
@@ -423,7 +423,7 @@ void ObjectGroupComponentInitialize(uint32_t data, uint32_t component, uint32_t 
    +0xA44 flag. */
 void ObjectGroupComponentDestroyEntries(uint32_t component)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, timer_slot = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, mission_timer = 0, timer_slot = 0;
 	uint32_t saved_component = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -472,9 +472,9 @@ void ObjectGroupComponentDestroyEntries(uint32_t component)
 		if (eax != 0xFFFFFFFFu)
 		{
 			timer_slot = eax;
-			eax = TimerGet(timer_slot);
-			if (eax != 0u)
-				MissionTimer_allocated(eax) = 0u;
+			mission_timer = TimerGet(timer_slot);
+			if (mission_timer != 0u)
+				MissionTimer_allocated(mission_timer) = 0u;
 		}
 		MEM32(esi) = 0xFFFFFFFFu;
 		esi += 4u;
@@ -615,37 +615,37 @@ void ObjectGroupComponentRunRules(uint32_t component, uint32_t entry, uint32_t c
 void ObjectGroupComponentSetEnabled(uint32_t component, uint32_t data, uint32_t entry, uint32_t component_handle)
 {
 	uint32_t zero = 0;
-	uint32_t arg5 = 0, data_2 = 0, data_size = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data_2 = 0, data_size = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, node = 0, node_2 = 0, object_group_component = 0, receiver = 0, sender = 0;
 	uint32_t saved_entry = 0;
 
 	saved_entry = entry;
 	ebp = component_handle;
-	esi = component;
-	eax = ObjectGroupComponent_node(esi);
-	if (eax != GameObjectLastHandle)
+	object_group_component = component;
+	node = ObjectGroupComponent_node(object_group_component);
+	if (node != GameObjectLastHandle)
 	{
-		handle = eax;
+		handle = node;
 		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		edi = eax;
+		node_2 = eax;
 	}
 	else
-		edi = GameObjectLastObject;
+		node_2 = GameObjectLastObject;
 	ecx = MEM32(data);
 	if (ecx != 0u)
 	{
 		zero = ecx - 1u == 0u;
-		ObjectGroupComponent_enabled(esi) = zero;
+		ObjectGroupComponent_enabled(object_group_component) = zero;
 	}
 	else
 	{
-		zero = ObjectGroupComponent_enabled(esi) == 0u;
-		ObjectGroupComponent_enabled(esi) = zero;
+		zero = ObjectGroupComponent_enabled(object_group_component) == 0u;
+		ObjectGroupComponent_enabled(object_group_component) = zero;
 	}
-	if (ObjectGroupComponent_enabled(esi) != 0u)
+	if (ObjectGroupComponent_enabled(object_group_component) != 0u)
 		MEM32(saved_entry + 0x18u) = 0xFAu;
-	if (edi != 0u)
+	if (node_2 != 0u)
 	{
-		esi = Node_first_child(edi);
+		esi = Node_first_child(node_2);
 		if (esi == 0u)
 			return;
 		do
@@ -738,38 +738,38 @@ void ObjectGroupComponentForwardMessage(uint32_t component, uint32_t data, uint3
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t ObjectGroupComponent_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t component = 0, component_2 = 0, component_3 = 0, component_4 = 0, component_handle = 0, data_2 = 0, data_3 = 0, eax = 0, ecx = 0, esi = 0, handle = 0;
+	uint32_t component = 0, component_2 = 0, component_3 = 0, component_4 = 0, component_handle = 0, data_2 = 0, data_3 = 0, eax = 0, game_object_entry = 0, game_object_message = 0, handle = 0, handle_2 = 0, id = 0;
 	uint32_t saved_object = 0;
 
 	saved_object = object;
-	eax = entry;
-	ecx = GameObjectEntry_handle(eax);
-	esi = message;
+	game_object_entry = entry;
+	handle = GameObjectEntry_handle(game_object_entry);
+	game_object_message = message;
 	if (state != 0x7FFFu)
 	{
 		eax = 0u;
 		return eax;
 	}
-	esi = GameObjectMessage_id(esi);
-	if (esi == 0xFFFFu)
+	id = GameObjectMessage_id(game_object_message);
+	if (id == 0xFFFFu)
 	{
 		eax = 1u;
 		return eax;
 	}
-	if (esi != 0xFFF9u)
+	if (id != 0xFFF9u)
 	{
-		if (esi == 0xFFFEu)
+		if (id == 0xFFFEu)
 		{
 			eax = 1u;
 			return eax;
 		}
-		if (esi != 0x2AFAu)
+		if (id != 0x2AFAu)
 		{
-			if (esi != 0xF009u)
+			if (id != 0xF009u)
 			{
-				if (esi != 0xFFFBu)
+				if (id != 0xFFFBu)
 				{
-					if (esi != 0xFFFAu)
+					if (id != 0xFFFAu)
 					{
 						eax = 0u;
 						return eax;
@@ -779,30 +779,30 @@ uint32_t ObjectGroupComponent_StateMachine(uint32_t entry, uint32_t object, uint
 					eax = 1u;
 					return eax;
 				}
-				component_handle = ecx;
-				entry = eax;
+				component_handle = handle;
+				entry = game_object_entry;
 				component = saved_object;
 				ObjectGroupComponentRunRules(component, entry, component_handle);
 				eax = 1u;
 				return eax;
 			}
 			data_3 = data;
-			handle = ecx;
+			handle_2 = handle;
 			component_2 = saved_object;
-			ObjectGroupComponentForwardMessage(component_2, data_3, handle);
+			ObjectGroupComponentForwardMessage(component_2, data_3, handle_2);
 			eax = 1u;
 			return eax;
 		}
 		data_3 = data;
-		component_handle = ecx;
-		entry = eax;
+		component_handle = handle;
+		entry = game_object_entry;
 		component = saved_object;
 		ObjectGroupComponentSetEnabled(component, data_3, entry, component_handle);
 		eax = 1u;
 		return eax;
 	}
 	component_3 = object;
-	entry = eax;
+	entry = game_object_entry;
 	data_2 = data;
 	ObjectGroupComponentInitialize(data_2, component_3, entry);
 	eax = 1u;

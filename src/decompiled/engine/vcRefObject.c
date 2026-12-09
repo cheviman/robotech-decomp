@@ -37,7 +37,7 @@ uint32_t vcRefObject_InUse(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t ed
    and D3DDevice_DrawIndexedVertices for each mesh. */
 void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, uint32_t position)
 {
-	uint32_t base_vertex_index = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_data = 0, index_data_2 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, out = 0, planes = 0, primitive_type = 0, rotation = 0, skip_mask = 0, slot = 0, sphere = 0, translation = 0, vertex_count = 0;
+	uint32_t base_vertex_index = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_data = 0, index_data_2 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, out = 0, planes = 0, primitive_type = 0, rotation = 0, skip_mask = 0, slot = 0, sphere = 0, translation = 0, vector3 = 0, vertex_count = 0;
 	uint32_t stack = 0, stack_58 = 0, saved_position = 0, saved_orientation = 0, saved_camera = 0, stack_200000 = 0;
 	double f1 = 0, t1 = 0;
 
@@ -92,11 +92,11 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 		stack = edi + 0x12Cu;
 		stack_58 = g_esp;
 		ebx = stack;
-		ecx = position;
+		vector3 = position;
 		eax = stack_58;
-		f1 = x87_round(FLOAT_AT(ebx + 4u) + (double)Vector3_y(ecx));
-		t1 = x87_round(FLOAT_AT(ebx + 8u) + (double)Vector3_z(ecx));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + (double)Vector3_x(ecx));
+		f1 = x87_round(FLOAT_AT(ebx + 4u) + (double)Vector3_y(vector3));
+		t1 = x87_round(FLOAT_AT(ebx + 8u) + (double)Vector3_z(vector3));
+		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + (double)Vector3_x(vector3));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
 		ecx = camera;
@@ -330,7 +330,7 @@ uint32_t vcRefObject_Reload(uint32_t file, uint32_t object)
    radius at offset 0xC. */
 void BoundingSphereSetFromBox(uint32_t esi, uint32_t box)
 {
-	uint32_t centre = 0, ebx = 0, ecx = 0, edx = 0;
+	uint32_t centre = 0, ebx = 0, edx = 0, level_box = 0;
 	uint32_t stack = 0, stack_8 = 0, saved_box = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
@@ -341,10 +341,10 @@ void BoundingSphereSetFromBox(uint32_t esi, uint32_t box)
 	x86_call(vcBoxCenter_entry, 0x0013620Fu, 2, box, centre);
 	stack_8 = edx + 0xCu;
 	ebx = stack_8;
-	ecx = saved_box;
-	f0 = x87_round(FLOAT_AT(ebx) - (double)LevelBox_min_x(ecx));
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)LevelBox_min_y(ecx));
-	f2 = x87_round(FLOAT_AT(ebx + 8u) - (double)LevelBox_min_z(ecx));
+	level_box = saved_box;
+	f0 = x87_round(FLOAT_AT(ebx) - (double)LevelBox_min_x(level_box));
+	f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)LevelBox_min_y(level_box));
+	f2 = x87_round(FLOAT_AT(ebx + 8u) - (double)LevelBox_min_z(level_box));
 	stack = float_to_bits((float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2))))));
 	Sphere_radius(esi) = (float)x87_round(x87_float(stack) * 0.5);
 }

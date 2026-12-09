@@ -39,20 +39,20 @@ uint32_t vcObject_Create(uint32_t edx, uint32_t handle)
    lists of three (+0x1E8, +0x1F4) and frees it. */
 uint32_t vcObject_Destroy(uint32_t handle, uint32_t object)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ptr = 0;
+	uint32_t eax = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model = 0, ptr = 0, vc_object = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
-	ebx = object;
-	handle = vcObject_model(ebx);
-	x86_call(vcObjectRelease_entry, 0x0013A753u, 1, handle);
+	vc_object = object;
+	model = vcObject_model(vc_object);
+	x86_call(vcObjectRelease_entry, 0x0013A753u, 1, model);
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	ignored_3 = g_edx;
 	esi = 0u;
-	if (vcObject_child_count(ebx) > 0)
+	if (vcObject_child_count(vc_object) > 0)
 	{
-		edi = ebx + 0xC0u;
+		edi = vc_object + 0xC0u;
 		do
 		{
 			handle = MEM32(edi);
@@ -62,16 +62,16 @@ uint32_t vcObject_Destroy(uint32_t handle, uint32_t object)
 			ignored_3 = g_edx;
 			esi++;
 			edi += 0x24u;
-		} while ((int32_t)esi < vcObject_child_count(ebx));
+		} while ((int32_t)esi < vcObject_child_count(vc_object));
 	}
 	edx = saved_handle;
-	object = ebx;
+	object = vc_object;
 	handle = edx;
 	g_edx = edx;
 	x86_call(vcSceneObjectRemove_entry, 0x0013A78Cu, 2, handle, object);
 	edx = g_edx;
 	esi = 0u;
-	edi = ebx + 0x1E8u;
+	edi = vc_object + 0x1E8u;
 	do
 	{
 		eax = MEM32(edi);
@@ -87,7 +87,7 @@ uint32_t vcObject_Destroy(uint32_t handle, uint32_t object)
 		edi += 4u;
 	} while ((int32_t)esi < 3);
 	esi = 0u;
-	edi = ebx + 0x1F4u;
+	edi = vc_object + 0x1F4u;
 	do
 	{
 		eax = MEM32(edi);
@@ -102,7 +102,7 @@ uint32_t vcObject_Destroy(uint32_t handle, uint32_t object)
 		esi++;
 		edi += 4u;
 	} while ((int32_t)esi < 3);
-	ptr = ebx;
+	ptr = vc_object;
 	g_edx = edx;
 	x86_call(crt_free, 0x0013A7D5u, 1, ptr);
 	eax = g_eax;
@@ -115,23 +115,23 @@ uint32_t vcObject_Destroy(uint32_t handle, uint32_t object)
    with theirs. */
 uint32_t vcObject_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, list_2 = 0;
+	uint32_t eax = 0, ebp = 0, edi = 0, esi = 0, handle = 0, list_2 = 0, model = 0, vc_object = 0;
 	uint32_t saved_list = 0, saved_changed = 0;
 
 	saved_changed = changed;
 	saved_list = list;
-	ebx = object;
+	vc_object = object;
 	list_2 = list;
-	handle = vcObject_model(ebx);
-	eax = x86_call(vcObjectCollectChanged_entry, 0x0013A7F8u, 2, handle, list_2);
+	model = vcObject_model(vc_object);
+	eax = x86_call(vcObjectCollectChanged_entry, 0x0013A7F8u, 2, model, list_2);
 	ebp = saved_changed | eax;
 	esi = 0u;
-	if (vcObject_child_count(ebx) <= 0)
+	if (vcObject_child_count(vc_object) <= 0)
 	{
 		eax = ebp;
 		return eax;
 	}
-	edi = ebx + 0xC0u;
+	edi = vc_object + 0xC0u;
 	do
 	{
 		list_2 = saved_list;
@@ -140,7 +140,7 @@ uint32_t vcObject_Collect(uint32_t object, uint32_t changed, uint32_t list)
 		ebp |= eax;
 		esi++;
 		edi += 0x24u;
-	} while ((int32_t)esi < vcObject_child_count(ebx));
+	} while ((int32_t)esi < vcObject_child_count(vc_object));
 	eax = ebp;
 	return eax;
 }
@@ -197,21 +197,21 @@ uint32_t EffectSpawnInstancesFromBoxFiltered(uint32_t esi, uint32_t query_box, u
    the children; 0 if it has no model. */
 uint32_t vcObject_GetSize(uint32_t object, uint32_t with_children)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, what = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, handle = 0, model = 0, model_2 = 0, vc_object = 0, what = 0;
 	uint32_t saved_with_children = 0;
 
 	saved_with_children = with_children;
-	ebp = object;
-	eax = vcObject_model(ebp);
-	if (eax != vcObjectCacheHandle)
+	vc_object = object;
+	model = vcObject_model(vc_object);
+	if (model != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (model == 0u || (model & ~0xFFFFFFu) != 0u)
 		{
 			eax = 0u;
 			return eax;
 		}
-		vcObjectCacheHandle = eax;
-		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+		vcObjectCacheHandle = model;
+		eax = MEM32((model & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(model >> 16) + 0x6Cu));
 		vcObjectCacheData = eax;
 	}
 	else
@@ -228,16 +228,16 @@ uint32_t vcObject_GetSize(uint32_t object, uint32_t with_children)
 		return eax;
 	}
 	what = eax;
-	handle = vcObject_model(ebp);
-	eax = x86_call(vcObjectGetSize_entry, 0x0013A93Au, 2, handle, what);
+	model_2 = vcObject_model(vc_object);
+	eax = x86_call(vcObjectGetSize_entry, 0x0013A93Au, 2, model_2, what);
 	edi = eax + 0x21Cu;
 	esi = 0u;
-	if (vcObject_child_count(ebp) <= 0)
+	if (vcObject_child_count(vc_object) <= 0)
 	{
 		eax = edi;
 		return eax;
 	}
-	ebx = ebp + 0xC0u;
+	ebx = vc_object + 0xC0u;
 	do
 	{
 		what = saved_with_children;
@@ -246,7 +246,7 @@ uint32_t vcObject_GetSize(uint32_t object, uint32_t with_children)
 		edi += eax;
 		esi++;
 		ebx += 0x24u;
-	} while ((int32_t)esi < vcObject_child_count(ebp));
+	} while ((int32_t)esi < vcObject_child_count(vc_object));
 	eax = edi;
 	return eax;
 }
@@ -1250,7 +1250,7 @@ void EffectPiecesDeactivate(uint32_t handle)
    scene object part and clears its two lists of effects. Hands back the new object. */
 uint32_t vcObject_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t child_handle = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, from = 0, index = 0, model_handle = 0;
+	uint32_t child_handle = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, from = 0, index = 0, model = 0, vc_object = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
@@ -1269,12 +1269,12 @@ uint32_t vcObject_Copy(uint32_t handle, uint32_t source)
 	}
 	else
 		ebx = vcObjectCacheData;
-	ebp = source;
+	vc_object = source;
 	eax = 0u;
-	x86_rep_movs32(ebx, ebp, 0x87u);
+	x86_rep_movs32(ebx, vc_object, 0x87u);
 	MEM32(ebx + 0xBCu) = 0u;
 	MEM32(ebx + 0x1E4u) = 0u;
-	if (vcObject_child_count(ebp) > 0)
+	if (vcObject_child_count(vc_object) > 0)
 	{
 		ecx = ebx + 0xC0u;
 		do
@@ -1282,15 +1282,15 @@ uint32_t vcObject_Copy(uint32_t handle, uint32_t source)
 			MEM32(ecx) = 0u;
 			ecx += 0x24u;
 			eax++;
-		} while ((int32_t)eax < vcObject_child_count(ebp));
+		} while ((int32_t)eax < vcObject_child_count(vc_object));
 	}
-	model_handle = vcObject_model(ebp);
+	model = vcObject_model(vc_object);
 	handle = edx;
-	SceneObjectCopyBoundsAndChildCount(handle, model_handle);
+	SceneObjectCopyBoundsAndChildCount(handle, model);
 	esi = 0u;
 	if ((int32_t)MEM32(ebx + 0x1E4u) > 0)
 	{
-		edi = ebp + 0xC0u;
+		edi = vc_object + 0xC0u;
 		do
 		{
 			child_handle = MEM32(edi);
@@ -1301,7 +1301,7 @@ uint32_t vcObject_Copy(uint32_t handle, uint32_t source)
 			esi++;
 		} while ((int32_t)esi < (int32_t)MEM32(ebx + 0x1E4u));
 	}
-	from = ebp;
+	from = vc_object;
 	handle = saved_handle;
 	x86_call(vcSceneObjectCopy_entry, 0x0013B870u, 2, handle, from);
 	MEM32(ebx + 0x1E8u) = 0u;
@@ -1499,7 +1499,7 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 {
 	uint32_t zero = 0;
 	uint8_t eax_2 = 0;
-	uint32_t arg0 = 0, box = 0, box_2 = 0, corner_a = 0, corner_b = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, list_index = 0, new_planes = 0, out = 0, planes = 0, planes_2 = 0, position = 0, position_2 = 0, query_box = 0, query_sphere = 0, rotation = 0, rotation_2 = 0, translation = 0;
+	uint32_t arg0 = 0, box = 0, box_2 = 0, camera_2 = 0, corner_a = 0, corner_b = 0, direction = 0, draw_record = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, list_index = 0, new_planes = 0, out = 0, planes = 0, planes_2 = 0, position = 0, position_2 = 0, query_box = 0, query_sphere = 0, rotation = 0, rotation_2 = 0, translation = 0;
 	uint32_t stack_A4 = 0, stack_A8 = 0, saved_sphere = 0, saved_skip_cull = 0, saved_camera = 0, saved_handle = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -1523,14 +1523,14 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 	else
 		esi = vcObjectCacheData;
 	eax_2 = MEM8(esi + 0x1E0u);
-	edi = camera;
+	camera_2 = camera;
 	ebp = 0u;
 	MEM32(g_esp + 0xCu) = 0u;
 	MEM32(g_esp + 0x10u) = 0u;
 	MEM32(g_esp + 0x14u) = 0x7Fu;
 	if ((eax_2 & 4u) != 0u)
 	{
-		position = edi;
+		position = camera_2;
 		ebp = EffectInstanceOrientFromPosition(ebp, esi, position);
 	}
 	eax = MEM32(esi + 0xBCu);
@@ -1546,7 +1546,7 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 	}
 	else
 		ebp = vcObjectCacheData;
-	eax = edi + 0x290u;
+	eax = camera_2 + 0x290u;
 	MEM32(g_esp + 4u) = eax;
 	ebx = MEM32(g_esp + 4u);
 	ecx = saved_sphere;
@@ -1554,7 +1554,7 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 	MEMF(g_esp) = (float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
 	edx = MEM32(ebp + 8u);
 	ecx = 0u;
-	MEMF(g_esp) = (float)x87_round(x87_round(FLOAT_AT(g_esp) - FLOAT_AT(eax + 0xCu)) * (double)Camera_field_of_view(edi));
+	MEMF(g_esp) = (float)x87_round(x87_round(FLOAT_AT(g_esp) - FLOAT_AT(eax + 0xCu)) * (double)Camera_field_of_view(camera_2));
 	if ((int32_t)edx > 0)
 	{
 		edi = ebp + 0x18u;
@@ -1575,7 +1575,7 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 			MEM32(g_esp + 0xCu) = MEM32(g_esp + 0xCu) + eax;
 			ecx++;
 		} while ((int32_t)ecx < (int32_t)edx);
-		edi = saved_camera;
+		camera_2 = saved_camera;
 	}
 	if ((int32_t)MEM32(ebp + 0xCu) <= (int32_t)MEM32(g_esp + 0xCu))
 	{
@@ -1584,7 +1584,7 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 	}
 	position_2 = esi + 0x24u;
 	rotation = esi;
-	planes_2 = edi + 0x90u;
+	planes_2 = camera_2 + 0x90u;
 	new_planes = g_esp + 0x30u;
 	PlaneSetTransformInverse(new_planes, planes_2, rotation, position_2);
 	if (saved_skip_cull == 0u)
@@ -1708,19 +1708,19 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 		}
 		arg0 = stack_A8;
 		list_index = stack_A4;
-		eax = ArrayAppendSlot(edx, arg0, list_index);
-		DrawRecord_depth_BITS(eax) = MEM32(g_esp);
+		draw_record = ArrayAppendSlot(edx, arg0, list_index);
+		DrawRecord_depth_BITS(draw_record) = MEM32(g_esp);
 		ecx = MEM32(g_esp + 0xCu);
-		DrawRecord_object(eax) = saved_handle;
-		DrawRecord_draw(eax) = 0x1463B0u;
-		MEM32(eax + 0x48u) = ecx + ebp;
-		DrawRecord_sort_order(eax) = MEM32(edi + 0x40u);
+		DrawRecord_object(draw_record) = saved_handle;
+		DrawRecord_draw(draw_record) = 0x1463B0u;
+		MEM32(draw_record + 0x48u) = ecx + ebp;
+		DrawRecord_sort_order(draw_record) = MEM32(edi + 0x40u);
 		edx = MEM32(ebx - 0x20u);
-		MEM32(eax + 0x54u) = MEM32(g_esp + 0x14u);
+		MEM32(draw_record + 0x54u) = MEM32(g_esp + 0x14u);
 		translation = esi + 0x24u;
 		rotation_2 = esi;
-		out = eax;
-		DrawRecord_sort_handle(eax) = edx;
+		out = draw_record;
+		DrawRecord_sort_handle(draw_record) = edx;
 		Matrix4x4FromRotationAndTranslation(out, rotation_2, translation);
 		ecx = MEM32(g_esp + 8u);
 		eax = MEM32(esi + 0x1E4u);

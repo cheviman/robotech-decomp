@@ -1028,26 +1028,26 @@ uint32_t vcLineEffect_Create(uint32_t edx)
    (+0x40) and the record. */
 uint32_t vcLineEffect_Destroy(uint32_t edx, uint32_t object)
 {
-	uint32_t eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ptr = 0;
+	uint32_t eax = 0, ignored = 0, ignored_2 = 0, linked_object = 0, points = 0, ptr = 0, vc_line_effect = 0;
 
-	esi = object;
-	handle = vcLineEffect_linked_object(esi);
+	vc_line_effect = object;
+	linked_object = vcLineEffect_linked_object(vc_line_effect);
 	g_edx = edx;
-	x86_call(vcObjectRelease_entry, 0x0013F1EEu, 1, handle);
+	x86_call(vcObjectRelease_entry, 0x0013F1EEu, 1, linked_object);
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;
-	eax = vcLineEffect_points(esi);
-	if (eax != 0u)
+	points = vcLineEffect_points(vc_line_effect);
+	if (points != 0u)
 	{
-		ptr = eax;
+		ptr = points;
 		g_edx = edx;
 		x86_call(crt_free, 0x0013F1FEu, 1, ptr);
 		ignored = g_eax;
 		ignored_2 = g_ecx;
 		edx = g_edx;
 	}
-	ptr = esi;
+	ptr = vc_line_effect;
 	g_edx = edx;
 	x86_call(crt_free, 0x0013F207u, 1, ptr);
 	eax = g_eax;
@@ -1060,13 +1060,13 @@ uint32_t vcLineEffect_Destroy(uint32_t edx, uint32_t object)
    with its. */
 uint32_t vcLineEffect_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, edx = 0, handle = 0, list_2 = 0;
+	uint32_t eax = 0, handle = 0, linked_object = 0, list_2 = 0;
 	uint32_t saved_changed = 0;
 
 	saved_changed = changed;
-	edx = vcLineEffect_linked_object(object);
+	linked_object = vcLineEffect_linked_object(object);
 	list_2 = list;
-	handle = edx;
+	handle = linked_object;
 	eax = x86_call(vcObjectCollectChanged_entry, 0x0013F222u, 2, handle, list_2);
 	eax |= saved_changed;
 	return eax;
@@ -1270,19 +1270,19 @@ uint32_t vcLineEffect_Load(uint32_t handle, uint32_t file, uint32_t object)
    Hands back 1. */
 uint32_t vcLineEffect_Reload(uint32_t handle, uint32_t file, uint32_t object)
 {
-	uint32_t count = 0, eax = 0, ecx = 0, edx = 0, esi = 0, file_2 = 0, handle_2 = 0;
+	uint32_t count = 0, eax = 0, ecx = 0, file_2 = 0, linked_object = 0, point_count = 0, vc_line_effect = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
 	ecx = file;
-	esi = object;
-	handle_2 = vcLineEffect_linked_object(esi);
+	vc_line_effect = object;
+	linked_object = vcLineEffect_linked_object(vc_line_effect);
 	file_2 = ecx;
-	x86_call(vcObjectReload_entry, 0x0013F423u, 2, file_2, handle_2);
-	edx = vcLineEffect_point_count(esi);
-	count = edx;
+	x86_call(vcObjectReload_entry, 0x0013F423u, 2, file_2, linked_object);
+	point_count = vcLineEffect_point_count(vc_line_effect);
+	count = point_count;
 	handle = saved_handle;
-	vcLineEffectInitRandomPoints(edx, handle, count);
+	vcLineEffectInitRandomPoints(point_count, handle, count);
 	eax = 1u;
 	return eax;
 }

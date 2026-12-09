@@ -1001,7 +1001,7 @@ void vcPadUpdateDevices(void)
    within its dead zone: 10000 of 32767 until the stick has reached both ends of both axes, 4096 after. */
 void vcPadCalibrate(uint32_t port, uint32_t state)
 {
-	uint16_t eax = 0, ebx = 0, edi = 0, edx = 0, esi = 0;
+	uint16_t ebx = 0, edi = 0, esi = 0, thumb_left_x = 0, thumb_left_y = 0, thumb_right_x = 0, thumb_right_x_2 = 0, thumb_right_y = 0, thumb_right_y_2 = 0;
 	uint32_t ebp = 0;
 
 	port = vcPadCalibrations(port);
@@ -1010,28 +1010,28 @@ void vcPadCalibrate(uint32_t port, uint32_t state)
 	edi = 0x7FFFu;
 	if (MEM32(port + 4u) == 0u)
 	{
-		edx = (uint16_t)XINPUT_STATE_thumb_left_x(state);
+		thumb_left_x = (uint16_t)XINPUT_STATE_thumb_left_x(state);
 		esi = 0x2710u;
-		if ((int16_t)MEM16(port + 0xAu) < (int16_t)edx)
-			MEM16(port + 0xAu) = edx;
-		edx = (uint16_t)XINPUT_STATE_thumb_left_x(state);
-		if ((int16_t)edx < (int16_t)MEM16(port + 8u))
-			MEM16(port + 8u) = edx;
-		edx = (uint16_t)XINPUT_STATE_thumb_left_y(state);
-		if ((int16_t)MEM16(port + 0xEu) < (int16_t)edx)
-			MEM16(port + 0xEu) = edx;
-		edx = (uint16_t)XINPUT_STATE_thumb_left_y(state);
-		if ((int16_t)edx < (int16_t)MEM16(port + 0xCu))
-			MEM16(port + 0xCu) = edx;
+		if ((int16_t)MEM16(port + 0xAu) < (int16_t)thumb_left_x)
+			MEM16(port + 0xAu) = thumb_left_x;
+		thumb_left_x = (uint16_t)XINPUT_STATE_thumb_left_x(state);
+		if ((int16_t)thumb_left_x < (int16_t)MEM16(port + 8u))
+			MEM16(port + 8u) = thumb_left_x;
+		thumb_left_y = (uint16_t)XINPUT_STATE_thumb_left_y(state);
+		if ((int16_t)MEM16(port + 0xEu) < (int16_t)thumb_left_y)
+			MEM16(port + 0xEu) = thumb_left_y;
+		thumb_left_y = (uint16_t)XINPUT_STATE_thumb_left_y(state);
+		if ((int16_t)thumb_left_y < (int16_t)MEM16(port + 0xCu))
+			MEM16(port + 0xCu) = thumb_left_y;
 		if (MEM16(port + 0xAu) == edi && MEM16(port + 8u) == (uint16_t)ebx && MEM16(port + 0xEu) == edi && MEM16(port + 0xCu) == (uint16_t)ebx)
 			MEM32(port + 4u) = 1u;
 	}
 	else
 		esi = 0x1000u;
-	edx = (uint16_t)XINPUT_STATE_thumb_left_x(state);
-	if ((int16_t)edx < (int16_t)esi)
+	thumb_left_x = (uint16_t)XINPUT_STATE_thumb_left_x(state);
+	if ((int16_t)thumb_left_x < (int16_t)esi)
 	{
-		if ((int32_t)(int16_t)edx <= (int32_t)(0u - (int16_t)esi))
+		if ((int32_t)(int16_t)thumb_left_x <= (int32_t)(0u - (int16_t)esi))
 			ebp = 0u;
 		else
 		{
@@ -1039,34 +1039,34 @@ void vcPadCalibrate(uint32_t port, uint32_t state)
 			XINPUT_STATE_thumb_left_x(state) = 0;
 		}
 	}
-	edx = (uint16_t)XINPUT_STATE_thumb_left_y(state);
-	if ((int16_t)edx < (int16_t)esi && (int32_t)(0u - (int16_t)esi) < (int32_t)(int16_t)edx)
+	thumb_left_y = (uint16_t)XINPUT_STATE_thumb_left_y(state);
+	if ((int16_t)thumb_left_y < (int16_t)esi && (int32_t)(0u - (int16_t)esi) < (int32_t)(int16_t)thumb_left_y)
 		XINPUT_STATE_thumb_left_y(state) = ebp;
 	if (MEM32(port + 0x10u) == ebp)
 	{
-		edx = (uint16_t)XINPUT_STATE_thumb_right_x(state);
+		thumb_right_x_2 = (uint16_t)XINPUT_STATE_thumb_right_x(state);
 		esi = 0x2710u;
-		if ((int16_t)MEM16(port + 0x16u) < (int16_t)edx)
-			MEM16(port + 0x16u) = edx;
-		edx = (uint16_t)XINPUT_STATE_thumb_right_x(state);
-		if ((int16_t)edx < (int16_t)MEM16(port + 0x14u))
-			MEM16(port + 0x14u) = edx;
-		edx = (uint16_t)XINPUT_STATE_thumb_right_y(state);
-		if ((int16_t)MEM16(port + 0x1Au) < (int16_t)edx)
-			MEM16(port + 0x1Au) = edx;
-		edx = (uint16_t)XINPUT_STATE_thumb_right_y(state);
-		if ((int16_t)edx < (int16_t)MEM16(port + 0x18u))
-			MEM16(port + 0x18u) = edx;
+		if ((int16_t)MEM16(port + 0x16u) < (int16_t)thumb_right_x_2)
+			MEM16(port + 0x16u) = thumb_right_x_2;
+		thumb_right_x_2 = (uint16_t)XINPUT_STATE_thumb_right_x(state);
+		if ((int16_t)thumb_right_x_2 < (int16_t)MEM16(port + 0x14u))
+			MEM16(port + 0x14u) = thumb_right_x_2;
+		thumb_right_y_2 = (uint16_t)XINPUT_STATE_thumb_right_y(state);
+		if ((int16_t)MEM16(port + 0x1Au) < (int16_t)thumb_right_y_2)
+			MEM16(port + 0x1Au) = thumb_right_y_2;
+		thumb_right_y_2 = (uint16_t)XINPUT_STATE_thumb_right_y(state);
+		if ((int16_t)thumb_right_y_2 < (int16_t)MEM16(port + 0x18u))
+			MEM16(port + 0x18u) = thumb_right_y_2;
 		if (MEM16(port + 0x16u) == edi && MEM16(port + 0x14u) == (uint16_t)ebx && MEM16(port + 0x1Au) == edi && MEM16(port + 0x18u) == (uint16_t)ebx)
 			MEM32(port + 0x10u) = 1u;
 	}
 	else
 		esi = 0x1000u;
-	eax = (uint16_t)XINPUT_STATE_thumb_right_x(state);
-	if ((int16_t)eax < (int16_t)esi && (int32_t)(0u - (int16_t)esi) < (int32_t)(int16_t)eax)
+	thumb_right_x = (uint16_t)XINPUT_STATE_thumb_right_x(state);
+	if ((int16_t)thumb_right_x < (int16_t)esi && (int32_t)(0u - (int16_t)esi) < (int32_t)(int16_t)thumb_right_x)
 		XINPUT_STATE_thumb_right_x(state) = ebp;
-	eax = (uint16_t)XINPUT_STATE_thumb_right_y(state);
-	if ((int16_t)eax < (int16_t)esi && (int32_t)(0u - (int16_t)esi) < (int32_t)(int16_t)eax)
+	thumb_right_y = (uint16_t)XINPUT_STATE_thumb_right_y(state);
+	if ((int16_t)thumb_right_y < (int16_t)esi && (int32_t)(0u - (int16_t)esi) < (int32_t)(int16_t)thumb_right_y)
 		XINPUT_STATE_thumb_right_y(state) = ebp;
 }
 

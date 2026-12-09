@@ -47,37 +47,37 @@ uint32_t CameraCreate(uint32_t edx)
 void CameraFree(uint32_t camera, uint32_t *p_eax, uint32_t *p_edx)
 {
 	uint32_t edx = *p_edx;
-	uint32_t esi = 0, ignored = 0, ignored_2 = 0, ptr = 0;
+	uint32_t camera_2 = 0, first_list_records = 0, ignored = 0, ignored_2 = 0, ptr = 0, second_list_records = 0, second_list_sorted = 0;
 
-	esi = camera;
-	if (esi != 0u)
+	camera_2 = camera;
+	if (camera_2 != 0u)
 	{
-		ptr = Camera_first_list_records(esi);
+		first_list_records = Camera_first_list_records(camera_2);
 		g_edx = edx;
-		x86_call(crt_free, 0x00112E35u, 1, ptr);
+		x86_call(crt_free, 0x00112E35u, 1, first_list_records);
 		ignored = g_eax;
 		ignored_2 = g_ecx;
 		edx = g_edx;
-		ptr = Camera_second_list_records(esi);
+		second_list_records = Camera_second_list_records(camera_2);
 		g_edx = edx;
-		x86_call(crt_free, 0x00112E41u, 1, ptr);
+		x86_call(crt_free, 0x00112E41u, 1, second_list_records);
 		ignored = g_eax;
 		ignored_2 = g_ecx;
 		edx = g_edx;
-		edx = Camera_first_list_sorted(esi);
+		edx = Camera_first_list_sorted(camera_2);
 		ptr = edx;
 		g_edx = edx;
 		x86_call(crt_free, 0x00112E4Du, 1, ptr);
 		ignored = g_eax;
 		ignored_2 = g_ecx;
 		edx = g_edx;
-		ptr = Camera_second_list_sorted(esi);
+		second_list_sorted = Camera_second_list_sorted(camera_2);
 		g_edx = edx;
-		x86_call(crt_free, 0x00112E59u, 1, ptr);
+		x86_call(crt_free, 0x00112E59u, 1, second_list_sorted);
 		ignored = g_eax;
 		ignored_2 = g_ecx;
 		edx = g_edx;
-		ptr = esi;
+		ptr = camera_2;
 		g_edx = edx;
 		x86_call(crt_free, 0x00112E5Fu, 1, ptr);
 		*p_eax = g_eax;
@@ -91,25 +91,25 @@ void CameraFree(uint32_t camera, uint32_t *p_eax, uint32_t *p_edx)
    copies the first player's camera into the one it renders with. */
 void CameraCopy(uint32_t camera, uint32_t source)
 {
-	uint32_t destination = 0, eax = 0, edx = 0;
+	uint32_t camera_2 = 0, camera_3 = 0, destination = 0;
 
-	eax = source;
-	edx = camera;
-	Camera_position_BITS(edx)[0] = Camera_position_BITS(eax)[0];
-	Camera_position_BITS(edx)[1] = Camera_position_BITS(eax)[1];
-	Camera_position_BITS(edx)[2] = Camera_position_BITS(eax)[2];
-	Camera_rotation_BITS(edx)[0] = Camera_rotation_BITS(eax)[0];
-	Camera_rotation_BITS(edx)[1] = Camera_rotation_BITS(eax)[1];
-	Camera_rotation_BITS(edx)[2] = Camera_rotation_BITS(eax)[2];
-	Camera_rotation_BITS(edx)[3] = Camera_rotation_BITS(eax)[3];
-	Camera_rotation_BITS(edx)[4] = Camera_rotation_BITS(eax)[4];
-	Camera_rotation_BITS(edx)[5] = Camera_rotation_BITS(eax)[5];
-	Camera_rotation_BITS(edx)[6] = Camera_rotation_BITS(eax)[6];
-	Camera_rotation_BITS(edx)[7] = Camera_rotation_BITS(eax)[7];
-	Camera_rotation_BITS(edx)[8] = Camera_rotation_BITS(eax)[8];
-	x86_rep_movs32(edx + 0x1D0u, eax + 0x1D0u, 0x10u);
-	source = eax + 0x30u;
-	destination = edx + 0x30u;
+	camera_2 = source;
+	camera_3 = camera;
+	Camera_position_BITS(camera_3)[0] = Camera_position_BITS(camera_2)[0];
+	Camera_position_BITS(camera_3)[1] = Camera_position_BITS(camera_2)[1];
+	Camera_position_BITS(camera_3)[2] = Camera_position_BITS(camera_2)[2];
+	Camera_rotation_BITS(camera_3)[0] = Camera_rotation_BITS(camera_2)[0];
+	Camera_rotation_BITS(camera_3)[1] = Camera_rotation_BITS(camera_2)[1];
+	Camera_rotation_BITS(camera_3)[2] = Camera_rotation_BITS(camera_2)[2];
+	Camera_rotation_BITS(camera_3)[3] = Camera_rotation_BITS(camera_2)[3];
+	Camera_rotation_BITS(camera_3)[4] = Camera_rotation_BITS(camera_2)[4];
+	Camera_rotation_BITS(camera_3)[5] = Camera_rotation_BITS(camera_2)[5];
+	Camera_rotation_BITS(camera_3)[6] = Camera_rotation_BITS(camera_2)[6];
+	Camera_rotation_BITS(camera_3)[7] = Camera_rotation_BITS(camera_2)[7];
+	Camera_rotation_BITS(camera_3)[8] = Camera_rotation_BITS(camera_2)[8];
+	x86_rep_movs32(camera_3 + 0x1D0u, camera_2 + 0x1D0u, 0x10u);
+	source = camera_2 + 0x30u;
+	destination = camera_3 + 0x30u;
 	ProjectionFrustumCopy(destination, source);
 }
 
@@ -853,13 +853,13 @@ uint32_t CameraSetPerspective(uint32_t camera, uint32_t near_plane, uint32_t far
    (DrawListSortByState, DrawListSortByDepth). */
 uint32_t CameraSortDrawLists(uint32_t camera)
 {
-	uint32_t array = 0, eax = 0, ecx = 0, edx = 0, esi = 0, high = 0, low = 0;
+	uint32_t camera_2 = 0, eax = 0, ecx = 0, edx = 0, first_list_sorted = 0, high = 0, low = 0, second_list_sorted = 0;
 	uint32_t t1 = 0, t2 = 0;
 
-	esi = camera;
-	edx = Camera_first_list_count(esi);
-	ecx = Camera_first_list_sorted(esi);
-	eax = Camera_first_list_records(esi);
+	camera_2 = camera;
+	edx = Camera_first_list_count(camera_2);
+	ecx = Camera_first_list_sorted(camera_2);
+	eax = Camera_first_list_records(camera_2);
 	if ((int32_t)edx > 0)
 	{
 		do
@@ -871,9 +871,9 @@ uint32_t CameraSortDrawLists(uint32_t camera)
 			edx = t1 - 1u;
 		} while (t1 != 1u);
 	}
-	edx = Camera_second_list_count(esi);
-	ecx = Camera_second_list_sorted(esi);
-	eax = Camera_second_list_records(esi);
+	edx = Camera_second_list_count(camera_2);
+	ecx = Camera_second_list_sorted(camera_2);
+	eax = Camera_second_list_records(camera_2);
 	if ((int32_t)edx > 0)
 	{
 		do
@@ -885,14 +885,14 @@ uint32_t CameraSortDrawLists(uint32_t camera)
 			edx = t2 - 1u;
 		} while (t2 != 1u);
 	}
-	high = Camera_first_list_count(esi) - 1u;
+	high = Camera_first_list_count(camera_2) - 1u;
 	low = 0u;
-	array = Camera_first_list_sorted(esi);
-	DrawListSortByState(array, low, high);
-	high = Camera_second_list_count(esi) - 1u;
+	first_list_sorted = Camera_first_list_sorted(camera_2);
+	DrawListSortByState(first_list_sorted, low, high);
+	high = Camera_second_list_count(camera_2) - 1u;
 	low = 0u;
-	array = Camera_second_list_sorted(esi);
-	eax = DrawListSortByDepth(array, low, high);
+	second_list_sorted = Camera_second_list_sorted(camera_2);
+	eax = DrawListSortByDepth(second_list_sorted, low, high);
 	return eax;
 }
 

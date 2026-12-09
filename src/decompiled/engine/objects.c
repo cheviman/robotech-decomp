@@ -171,24 +171,24 @@ void vcObjectGetOrCreateByName(uint32_t name)
    first 16 dwords of the list. */
 uint32_t vcObjectListRelease(uint32_t list)
 {
-	uint32_t eax = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, vc_object_list = 0;
 
-	edi = list;
+	vc_object_list = list;
 	esi = 0u;
-	if (vcObjectList_count(edi) > 0)
+	if (vcObjectList_count(vc_object_list) > 0)
 	{
 		do
 		{
-			handle = MEM32(edi + esi * 4u);
+			handle = MEM32(vc_object_list + esi * 4u);
 			x86_call(vcObjectRelease_entry, 0x0010E359u, 1, handle);
 			ignored = g_eax;
 			ignored_2 = g_ecx;
 			ignored_3 = g_edx;
 			esi++;
-		} while ((int32_t)esi < vcObjectList_count(edi));
+		} while ((int32_t)esi < vcObjectList_count(vc_object_list));
 	}
 	eax = 0u;
-	x86_rep_stos32(edi, 0u, 0x10u);
+	x86_rep_stos32(vc_object_list, 0u, 0x10u);
 	return eax;
 }
 
@@ -196,13 +196,13 @@ uint32_t vcObjectListRelease(uint32_t list)
    advances the index with wrap-around. */
 uint32_t vcObjectListGetNext(uint32_t list)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, edx = 0, next = 0, vc_object_list = 0;
 
-	ecx = list;
-	esi = vcObjectList_next(ecx);
-	edx = x86_srem64((uint32_t)((int32_t)esi >> 31), esi, (uint32_t)vcObjectList_count(ecx));
-	vcObjectList_next(ecx) = esi + 1u;
-	eax = MEM32(ecx + edx * 4u);
+	vc_object_list = list;
+	next = vcObjectList_next(vc_object_list);
+	edx = x86_srem64((uint32_t)((int32_t)next >> 31), next, (uint32_t)vcObjectList_count(vc_object_list));
+	vcObjectList_next(vc_object_list) = next + 1u;
+	eax = MEM32(vc_object_list + edx * 4u);
 	return eax;
 }
 
@@ -210,7 +210,7 @@ uint32_t vcObjectListGetNext(uint32_t list)
    into the array at arg0 via vcObjectClone. */
 uint32_t vcObjectListCreate(uint32_t list, uint32_t count, uint32_t snd_name, uint32_t range_min, uint32_t range_max)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, max_range = 0, min_range = 0, name = 0, snd_handle = 0, sound = 0, sound_handle = 0, type = 0;
+	uint32_t eax = 0, ebx = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, max_range = 0, min_range = 0, name = 0, snd_handle = 0, sound = 0, sound_handle = 0, type = 0, vc_object_list = 0;
 	uint32_t saved_range_max = 0, saved_range_min = 0, saved_snd_name = 0, saved_count = 0, saved_list = 0;
 
 	saved_list = list;
@@ -239,25 +239,25 @@ uint32_t vcObjectListCreate(uint32_t list, uint32_t count, uint32_t snd_name, ui
 	ignored_2 = g_eax;
 	ignored_3 = g_ecx;
 	ignored = g_edx;
-	ebp = saved_list;
+	vc_object_list = saved_list;
 	edx = saved_count;
 	eax = 0u;
 	esi = 0u;
-	vcObjectList_count(ebp) = edx;
-	x86_rep_stos32(ebp, 0u, 0x10u);
+	vcObjectList_count(vc_object_list) = edx;
+	x86_rep_stos32(vc_object_list, 0u, 0x10u);
 	if ((int32_t)edx > 0)
 	{
 		do
 		{
 			handle = ebx;
 			eax = x86_call(vcObjectClone_entry, 0x0010F6CDu, 1, handle);
-			MEM32(ebp + esi * 4u) = eax;
+			MEM32(vc_object_list + esi * 4u) = eax;
 			eax = saved_count;
 			esi++;
 		} while ((int32_t)esi < (int32_t)eax);
 	}
 	handle = ebx;
-	vcObjectList_next(ebp) = 0;
+	vcObjectList_next(vc_object_list) = 0;
 	g_eax = eax;
 	x86_call(vcObjectRelease_entry, 0x0010F6EAu, 1, handle);
 	eax = g_eax;
@@ -464,7 +464,7 @@ uint32_t vcObjectHandleGetData(uint32_t handle)
    arg1/arg2 with a 0xC stride, so it transforms a series of points. */
 void vcObjectTransformPoint(uint32_t handle, uint32_t local_point, uint32_t world_point)
 {
-	uint32_t eax = 0, ebx = 0, edx = 0;
+	uint32_t eax = 0, edx = 0, vector3 = 0, vector3_2 = 0;
 	uint32_t stack = 0;
 	double t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -484,16 +484,16 @@ void vcObjectTransformPoint(uint32_t handle, uint32_t local_point, uint32_t worl
 	else
 		eax = vcObjectCacheData;
 	stack = eax + 0x264F8u;
-	ebx = local_point;
+	vector3_2 = local_point;
 	edx = stack;
-	eax = world_point;
-	t1 = x87_round((double)Vector3_z(ebx) * (double)TerrainGridCellSize(2));
-	t2 = x87_round(x87_round((double)Vector3_x(ebx) * (double)TerrainGridCellSize(0)) + FLOAT_AT(edx));
-	t3 = x87_round(x87_round((double)Vector3_y(ebx) * (double)TerrainGridCellSize(1)) + FLOAT_AT(edx + 4u));
+	vector3 = world_point;
+	t1 = x87_round((double)Vector3_z(vector3_2) * (double)TerrainGridCellSize(2));
+	t2 = x87_round(x87_round((double)Vector3_x(vector3_2) * (double)TerrainGridCellSize(0)) + FLOAT_AT(edx));
+	t3 = x87_round(x87_round((double)Vector3_y(vector3_2) * (double)TerrainGridCellSize(1)) + FLOAT_AT(edx + 4u));
 	t4 = x87_round(t1 + FLOAT_AT(edx + 8u));
-	Vector3_x(eax) = (float)t2;
-	Vector3_z(eax) = (float)t4;
-	Vector3_y(eax) = (float)t3;
+	Vector3_x(vector3) = (float)t2;
+	Vector3_z(vector3) = (float)t4;
+	Vector3_y(vector3) = (float)t3;
 }
 
 /* Sets the count at +0x2651C to arg1, releasing with vcObjectRelease every object handle in the array at
@@ -670,12 +670,12 @@ uint32_t vcObjectSetEntryCount(uint32_t handle, uint32_t count)
    pointer held at offset 0. */
 uint32_t vcObjectCopyConstruct(uint32_t destination, uint32_t source)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, ignored = 0, ignored_2 = 0, object = 0, ui_element = 0;
 
-	eax = destination;
-	x86_rep_movs32(eax, source, 0xFu);
-	handle = UiElement_object(eax);
-	x86_call(vcObjectAddRef_entry, 0x00126C5Bu, 1, handle);
+	ui_element = destination;
+	x86_rep_movs32(ui_element, source, 0xFu);
+	object = UiElement_object(ui_element);
+	x86_call(vcObjectAddRef_entry, 0x00126C5Bu, 1, object);
 	eax = g_eax;
 	ignored = g_ecx;
 	ignored_2 = g_edx;
@@ -1255,13 +1255,13 @@ void vcObjectDraw(uint32_t handle, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p
    allocates each as a crt_calloc array of 0xC-byte elements sized by MEM32(object+0x6Cu). */
 void vcObjectEntryAllocBuffers(uint32_t object, uint32_t index)
 {
-	uint32_t count = 0, eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, size = 0;
+	uint32_t count = 0, eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, groups = 0, ignored = 0, size = 0;
 
 	edx = vcObjectCacheHandle;
 	esi = index * 0x138u;
-	edi = vcMultiSubObject_groups(object);
-	eax = MEM32(esi + edi);
-	esi += edi;
+	groups = vcMultiSubObject_groups(object);
+	eax = MEM32(esi + groups);
+	esi += groups;
 	ecx = 0u;
 	if (eax == edx)
 	{

@@ -82,24 +82,24 @@ uint32_t gcLevel_Create(uint32_t edx, uint32_t level_handle)
    it used (LevelReleaseObjectTypes) and of its file_object, clears gcLevelObject and frees the record. */
 uint32_t gcLevel_Destroy(uint32_t edx, uint32_t level_object)
 {
-	uint32_t eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, level_object_2 = 0, ptr = 0;
+	uint32_t eax = 0, file_object = 0, gc_level = 0, handle = 0, ignored = 0, ignored_2 = 0, level_object_2 = 0, ptr = 0, root_objects = 0;
 
-	esi = level_object;
-	eax = gcLevel_root_objects(esi);
-	if (eax != 0u)
+	gc_level = level_object;
+	root_objects = gcLevel_root_objects(gc_level);
+	if (root_objects != 0u)
 	{
-		handle = eax;
+		handle = root_objects;
 		GameObjectDestroy(handle, &ignored, &ignored_2, &edx);
 	}
-	level_object_2 = esi;
+	level_object_2 = gc_level;
 	edx = LevelReleaseObjectTypes(level_object_2, edx);
-	handle = gcLevel_file_object(esi);
+	file_object = gcLevel_file_object(gc_level);
 	g_edx = edx;
-	x86_call(vcObjectRelease_entry, 0x00026EA4u, 1, handle);
+	x86_call(vcObjectRelease_entry, 0x00026EA4u, 1, file_object);
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;
-	ptr = esi;
+	ptr = gc_level;
 	gcLevelObject = 0u;
 	g_edx = edx;
 	x86_call(crt_free, 0x00026EB4u, 1, ptr);
@@ -113,19 +113,19 @@ uint32_t gcLevel_Destroy(uint32_t edx, uint32_t level_object)
    GameObjectCollect) and its file_object, and hands back the changed bits it was given with theirs. */
 uint32_t gcLevel_Collect(uint32_t level_object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, handle = 0, list_2 = 0, object_handle = 0;
+	uint32_t eax = 0, ebx = 0, esi = 0, file_object = 0, gc_level = 0, list_2 = 0, root_objects = 0;
 	uint32_t saved_changed = 0;
 
 	saved_changed = changed;
 	esi = list;
-	edi = level_object;
+	gc_level = level_object;
 	list_2 = esi;
-	object_handle = gcLevel_root_objects(edi);
-	eax = GameObjectCollect(object_handle, list_2);
+	root_objects = gcLevel_root_objects(gc_level);
+	eax = GameObjectCollect(root_objects, list_2);
 	list_2 = esi;
-	handle = gcLevel_file_object(edi);
+	file_object = gcLevel_file_object(gc_level);
 	ebx = saved_changed | eax;
-	eax = x86_call(vcObjectCollectChanged_entry, 0x00026EE4u, 2, handle, list_2);
+	eax = x86_call(vcObjectCollectChanged_entry, 0x00026EE4u, 2, file_object, list_2);
 	eax |= ebx;
 	return eax;
 }

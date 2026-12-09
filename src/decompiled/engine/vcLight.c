@@ -44,13 +44,13 @@ uint32_t vcLight_Create(uint32_t edx)
 /* The destroy callback of vcLight: takes its entry (+0x3C) out of the lights' quadtree and frees it. */
 uint32_t vcLight_Destroy(uint32_t edx, uint32_t object)
 {
-	uint32_t eax = 0, entry = 0, esi = 0, ignored = 0, ignored_2 = 0, ptr = 0, tree = 0;
+	uint32_t eax = 0, ignored = 0, ignored_2 = 0, ptr = 0, quadtree_entry = 0, tree = 0, vc_light = 0;
 
-	esi = object;
-	entry = vcLight_quadtree_entry(esi);
+	vc_light = object;
+	quadtree_entry = vcLight_quadtree_entry(vc_light);
 	tree = vcLightQuadtree;
-	vcQuadtreeRemove(tree, entry, &ignored, &edx);
-	ptr = esi;
+	vcQuadtreeRemove(tree, quadtree_entry, &ignored, &edx);
+	ptr = vc_light;
 	g_edx = edx;
 	x86_call(crt_free, 0x0012803Bu, 1, ptr);
 	eax = g_eax;

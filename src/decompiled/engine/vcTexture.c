@@ -83,17 +83,17 @@ void TextureStageStateSet(uint32_t stage, uint32_t state)
    the stage color and alpha ops in vcRenderTextureStageStates from the texture's flag bits. */
 uint32_t TextureStageBind(uint32_t edx, uint32_t texture, uint32_t stage)
 {
-	uint16_t eax_2 = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, stage_2 = 0, texture_2 = 0;
+	uint16_t flags = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, stage_2 = 0, texture_2 = 0, vc_texture = 0;
 	uint32_t saved_texture = 0;
 
 	saved_texture = texture;
-	eax = texture;
+	vc_texture = texture;
 	ebp = 0u;
 	edi = 1u;
 	ebx = 2u;
-	if (eax != 0u)
-		ebp = vcTexture_resource(eax);
+	if (vc_texture != 0u)
+		ebp = vcTexture_resource(vc_texture);
 	esi = stage;
 	if (TextureStageBound(esi) == ebp)
 		return edx;
@@ -102,14 +102,14 @@ uint32_t TextureStageBind(uint32_t edx, uint32_t texture, uint32_t stage)
 	TextureBindCount = TextureBindCount + 1u;
 	x86_call(D3DDevice_SetTexture, 0x00117890u, 2, stage_2, texture_2);
 	edx = g_edx;
-	eax = saved_texture;
+	vc_texture = saved_texture;
 	TextureStageBound(esi) = ebp;
-	if (eax != 0u)
+	if (vc_texture != 0u)
 	{
-		eax_2 = (uint16_t)vcTexture_flags(eax);
-		if (((eax_2 >> 8) & 2u) != 0u)
+		flags = (uint16_t)vcTexture_flags(vc_texture);
+		if (((flags >> 8) & 2u) != 0u)
 			edi = 3u;
-		if (((eax_2 >> 8) & 8u) != 0u)
+		if (((flags >> 8) & 8u) != 0u)
 			ebx = 1u;
 	}
 	eax = esi << 5;
@@ -169,22 +169,22 @@ uint32_t vcTexture_Create(uint32_t edx)
    at +8) and frees the list and the record. */
 uint32_t vcTexture_Destroy(uint32_t edx, uint32_t texture)
 {
-	uint32_t eax = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, object = 0, ptr = 0;
+	uint32_t eax = 0, edi = 0, handle = 0, ignored = 0, ignored_2 = 0, object = 0, objects = 0, ptr = 0, vc_texture = 0;
 
-	esi = texture;
-	TextureMemoryUsed = (uint32_t)TextureMemoryUsed - vcTexture_memory_size(esi);
-	object = esi;
+	vc_texture = texture;
+	TextureMemoryUsed = (uint32_t)TextureMemoryUsed - vcTexture_memory_size(vc_texture);
+	object = vc_texture;
 	edx = TextureReleaseResource(edx, object);
 	edi = 0u;
-	if (vcTexture_object_count(esi) <= 0)
+	if (vcTexture_object_count(vc_texture) <= 0)
 	{
-		ptr = vcTexture_objects(esi);
+		objects = vcTexture_objects(vc_texture);
 		g_edx = edx;
-		x86_call(crt_free, 0x00117FA0u, 1, ptr);
+		x86_call(crt_free, 0x00117FA0u, 1, objects);
 		ignored = g_eax;
 		ignored_2 = g_ecx;
 		edx = g_edx;
-		ptr = esi;
+		ptr = vc_texture;
 		g_edx = edx;
 		x86_call(crt_free, 0x00117FA6u, 1, ptr);
 		eax = g_eax;
@@ -194,7 +194,7 @@ uint32_t vcTexture_Destroy(uint32_t edx, uint32_t texture)
 	}
 	do
 	{
-		edx = vcTexture_objects(esi);
+		edx = vcTexture_objects(vc_texture);
 		handle = MEM32(edx + edi * 4u);
 		g_edx = edx;
 		x86_call(vcObjectRelease_entry, 0x00117F8Cu, 1, handle);
@@ -202,14 +202,14 @@ uint32_t vcTexture_Destroy(uint32_t edx, uint32_t texture)
 		ignored_2 = g_ecx;
 		edx = g_edx;
 		edi++;
-	} while ((int32_t)edi < vcTexture_object_count(esi));
-	ptr = vcTexture_objects(esi);
+	} while ((int32_t)edi < vcTexture_object_count(vc_texture));
+	objects = vcTexture_objects(vc_texture);
 	g_edx = edx;
-	x86_call(crt_free, 0x00117FA0u, 1, ptr);
+	x86_call(crt_free, 0x00117FA0u, 1, objects);
 	ignored = g_eax;
 	ignored_2 = g_ecx;
 	edx = g_edx;
-	ptr = esi;
+	ptr = vc_texture;
 	g_edx = edx;
 	x86_call(crt_free, 0x00117FA6u, 1, ptr);
 	eax = g_eax;
@@ -222,11 +222,11 @@ uint32_t vcTexture_Destroy(uint32_t edx, uint32_t texture)
    hands back the changed bits it was given with theirs. */
 uint32_t vcTexture_Collect(uint32_t texture, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, list_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, esi = 0, handle = 0, list_2 = 0, vc_texture = 0;
 
-	edi = texture;
+	vc_texture = texture;
 	esi = 0u;
-	if (vcTexture_object_count(edi) <= 0)
+	if (vcTexture_object_count(vc_texture) <= 0)
 	{
 		eax = changed;
 		return eax;
@@ -236,11 +236,11 @@ uint32_t vcTexture_Collect(uint32_t texture, uint32_t changed, uint32_t list)
 	do
 	{
 		list_2 = ebp;
-		handle = MEM32(vcTexture_objects(edi) + esi * 4u);
+		handle = MEM32(vcTexture_objects(vc_texture) + esi * 4u);
 		eax = x86_call(vcObjectCollectChanged_entry, 0x00117FDDu, 2, handle, list_2);
 		ebx |= eax;
 		esi++;
-	} while ((int32_t)esi < vcTexture_object_count(edi));
+	} while ((int32_t)esi < vcTexture_object_count(vc_texture));
 	eax = ebx;
 	return eax;
 }
@@ -258,7 +258,7 @@ uint32_t vcTexture_GetSize(uint32_t texture)
    0xC, and 4 from version 6) and reloads each object in its list. Hands back 1. */
 uint32_t vcTexture_Reload(uint32_t file, uint32_t version, uint32_t texture)
 {
-	uint32_t bytes = 0, eax = 0, ebx = 0, edi = 0, esi = 0, file_2 = 0, handle = 0;
+	uint32_t bytes = 0, eax = 0, ebx = 0, esi = 0, file_2 = 0, handle = 0, vc_texture = 0;
 	uint32_t saved_texture = 0;
 
 	saved_texture = texture;
@@ -279,17 +279,17 @@ uint32_t vcTexture_Reload(uint32_t file, uint32_t version, uint32_t texture)
 		file_2 = ebx;
 		x86_call(vcFileSkip_entry, 0x00118043u, 2, file_2, bytes);
 	}
-	edi = saved_texture;
+	vc_texture = saved_texture;
 	esi = 0u;
-	if (vcTexture_object_count(edi) > 0)
+	if (vcTexture_object_count(vc_texture) > 0)
 	{
 		do
 		{
-			handle = MEM32(vcTexture_objects(edi) + esi * 4u);
+			handle = MEM32(vcTexture_objects(vc_texture) + esi * 4u);
 			file_2 = ebx;
 			x86_call(vcObjectReload_entry, 0x00118060u, 2, file_2, handle);
 			esi++;
-		} while ((int32_t)esi < vcTexture_object_count(edi));
+		} while ((int32_t)esi < vcTexture_object_count(vc_texture));
 	}
 	eax = 1u;
 	return eax;
@@ -852,19 +852,19 @@ uint32_t vcTexture_LoadChunk(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t 
    that field to zero. */
 uint32_t TextureReleaseResource(uint32_t edx, uint32_t object)
 {
-	uint32_t eax = 0, esi = 0, ignored = 0, resource = 0;
+	uint32_t ignored = 0, resource = 0, resource_2 = 0, vc_texture = 0;
 
-	esi = object;
-	eax = vcTexture_resource(esi);
-	if (eax != 0u)
+	vc_texture = object;
+	resource = vcTexture_resource(vc_texture);
+	if (resource != 0u)
 	{
-		resource = eax;
+		resource_2 = resource;
 		g_edx = edx;
-		x86_call(D3DResource_Release, 0x0013EC82u, 1, resource);
+		x86_call(D3DResource_Release, 0x0013EC82u, 1, resource_2);
 		ignored = g_eax;
 		edx = g_edx;
 	}
-	vcTexture_resource(esi) = 0u;
+	vcTexture_resource(vc_texture) = 0u;
 	return edx;
 }
 

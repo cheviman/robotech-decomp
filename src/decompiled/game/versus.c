@@ -17,7 +17,7 @@
 void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t ecx = *p_ecx;
-	uint32_t eax = 0, entity_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, object_handle = 0, stat_index = 0;
+	uint32_t eax = 0, entity = 0, entity_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, object_handle = 0, player = 0, stat_index = 0;
 	uint32_t saved_eax = 0;
 
 	if (PlayerCount >= 2)
@@ -43,8 +43,8 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 			else if (eax != GameObjectLastHandle)
 			{
 				handle = eax;
-				GameObjectFromHandle(handle, &eax, &ecx, &ignored);
-				eax = Player_entity(eax);
+				GameObjectFromHandle(handle, &player, &ecx, &ignored);
+				eax = Player_entity(player);
 			}
 			else
 				eax = Player_entity(GameObjectLastObject);
@@ -69,8 +69,8 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 			else if (eax != GameObjectLastHandle)
 			{
 				handle = eax;
-				GameObjectFromHandle(handle, &eax, &ignored_2, &ignored);
-				eax = Player_entity(eax);
+				GameObjectFromHandle(handle, &player, &ignored_2, &ignored);
+				eax = Player_entity(player);
 			}
 			else
 				eax = Player_entity(GameObjectLastObject);
@@ -99,12 +99,12 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ecx, &ignored);
+		GameObjectFromHandle(handle, &player, &ecx, &ignored);
 	}
 	else
-		eax = GameObjectLastObject;
-	handle = Player_entity(eax);
-	ObjectHandleIsAlive(handle, &eax, &ecx, &ignored);
+		player = GameObjectLastObject;
+	entity = Player_entity(player);
+	ObjectHandleIsAlive(entity, &eax, &ecx, &ignored);
 	if (eax != 0u)
 	{
 		eax = 0u;
@@ -372,35 +372,35 @@ void VersusSurprisePlayerSet(uint32_t player)
    (probably the player's score text). */
 void VersusKillsDraw(uint32_t element_object)
 {
-	uint32_t across = 0, buffer = 0, color = 0, down = 0, eax = 0, ecx = 0, esi = 0, flags = 0, from = 0, ignored = 0, ignored_2 = 0, indent_bits = 0, radix = 0, rect = 0, size = 0, stat_index = 0, text = 0, to = 0, value = 0;
+	uint32_t across = 0, buffer = 0, color = 0, count = 0, down = 0, flags = 0, from = 0, ignored = 0, ignored_2 = 0, indent_bits = 0, player = 0, radix = 0, rect = 0, size = 0, stat_entry = 0, stat_index = 0, text = 0, to = 0, versus_kills_element = 0;
 	uint32_t stack = 0, stack_28 = 0;
 	uint32_t t1 = 0;
 	double f0 = 0;
 
-	esi = element_object;
-	ecx = VersusKillsElement_player(esi);
+	versus_kills_element = element_object;
+	player = VersusKillsElement_player(versus_kills_element);
 	g_esp = g_esp - 0x1Cu;
 	MEM32(g_esp + 2u) = 0u;
 	MEM32(g_esp + 6u) = 0u;
 	t1 = Players(0);
 	MEM16(g_esp) = 0x30u;
-	if (ecx != t1)
+	if (player != t1)
 		stack_28 = 0x42u;
 	else
 		stack_28 = 0x41u;
 	stat_index = stack_28;
-	eax = StatsAllocSlot(stat_index);
+	stat_entry = StatsAllocSlot(stat_index);
 	radix = 0xAu;
 	buffer = g_esp;
-	value = StatEntry_count(eax);
-	x86_call(crt_itoa, 0x000E80B0u, 3, value, buffer, radix);
+	count = StatEntry_count(stat_entry);
+	x86_call(crt_itoa, 0x000E80B0u, 3, count, buffer, radix);
 	x86_call(vcTextGetSize_entry, 0x000E80B5u, 0);
 	f0 = x87_pop();
 	stack = float_to_bits((float)f0);
 	size = 0x41800000u;
-	eax = x86_call(vcTextSetSize_entry, 0x000E80C3u, 1, size);
+	stat_entry = x86_call(vcTextSetSize_entry, 0x000E80C3u, 1, size);
 	x87_pop();
-	from = esi + 4u;
+	from = versus_kills_element + 4u;
 	to = g_esp + 0xCu;
 	x86_call(vcRectCopy_entry, 0x000E80D3u, 2, to, from);
 	ignored = g_eax;

@@ -750,7 +750,7 @@ void LevelCreateSceneBounds(uint32_t level_object, uint32_t bounds_min, uint32_t
 {
 	uint32_t bounds = 0, bounds_max_2 = 0, bounds_min_2 = 0, clear = 0, eax = 0, ecx = 0, edx = 0, esi = 0, groups = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0;
 	uint32_t stack_1C = 0, stack = 0, stack_24 = 0, stack_28 = 0, stack_2C = 0, stack_30 = 0, stack_34 = 0, stack_38 = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0;
-	double f0 = 0, f1 = 0;
+	double f1 = 0, y = 0;
 
 	gcLevel_scene_bounds_min_BITS(level_object)[0] = Vector3_x_BITS(bounds_min);
 	gcLevel_scene_bounds_min_BITS(level_object)[1] = Vector3_y_BITS(bounds_min);
@@ -758,7 +758,7 @@ void LevelCreateSceneBounds(uint32_t level_object, uint32_t bounds_min, uint32_t
 	gcLevel_scene_bounds_max_BITS(level_object)[0] = Vector3_x_BITS(bounds_max);
 	gcLevel_scene_bounds_max_BITS(level_object)[1] = Vector3_y_BITS(bounds_max);
 	gcLevel_scene_bounds_max_BITS(level_object)[2] = Vector3_z_BITS(bounds_max);
-	f0 = (double)Vector3_y(bounds_max);
+	y = (double)Vector3_y(bounds_max);
 	g_esp = g_esp - 0x18u;
 	stack_28 = Vector3_x_BITS(bounds_min);
 	f1 = x87_round(x87_float(stack_28) - 1e+02);
@@ -773,13 +773,13 @@ void LevelCreateSceneBounds(uint32_t level_object, uint32_t bounds_min, uint32_t
 	stack_38 = float_to_bits((float)x87_round(x87_float(stack_24) + 1e+02));
 	MEM32(g_esp + 0xCu) = stack_38;
 	bounds = g_esp;
-	stack_34 = float_to_bits((float)x87_round(f0 + 1e+02));
+	stack_34 = float_to_bits((float)x87_round(y + 1e+02));
 	MEM32(g_esp + 0x10u) = stack_34;
 	handle = LevelBoundsFaces(0);
 	stack_44 = float_to_bits((float)x87_round(x87_float(stack) + 1e+02));
 	MEMF(g_esp) = (float)f1;
 	MEM32(g_esp + 0x14u) = stack_44;
-	MEMF(g_esp + 4u) = (float)f0;
+	MEMF(g_esp + 4u) = (float)y;
 	vcVolumeObjectSetHitBounds(handle, bounds);
 	MEM32(g_esp) = stack_30;
 	MEM32(g_esp + 4u) = stack_40;
@@ -981,7 +981,7 @@ void LevelCreateSceneBoundsResolved(uint32_t level_handle, uint32_t bounds_min, 
    caller's buffer, falling back to LevelFileBoundsMin/LevelFileBoundsMax when there is no object. */
 void LevelGetBounds(uint32_t level_handle, uint32_t bounds_out)
 {
-	uint32_t eax = 0, ecx = 0;
+	uint32_t eax = 0, level_box = 0, level_box_2 = 0;
 
 	eax = level_handle;
 	if (eax == vcObjectCacheHandle)
@@ -989,33 +989,33 @@ void LevelGetBounds(uint32_t level_handle, uint32_t bounds_out)
 		eax = vcObjectCacheData;
 		if (eax == 0u)
 		{
-			eax = bounds_out;
-			LevelBox_min_x(eax) = (float)(double)LevelFileBoundsMin(0);
-			LevelBox_min_y_BITS(eax) = LevelFileBoundsMin_BITS(1);
-			LevelBox_min_z_BITS(eax) = LevelFileBoundsMin_BITS(2);
-			LevelBox_max_x_BITS(eax) = LevelFileBoundsMax_BITS(0);
-			LevelBox_max_y_BITS(eax) = LevelFileBoundsMax_BITS(1);
-			LevelBox_max_z_BITS(eax) = LevelFileBoundsMax_BITS(2);
+			level_box = bounds_out;
+			LevelBox_min_x(level_box) = (float)(double)LevelFileBoundsMin(0);
+			LevelBox_min_y_BITS(level_box) = LevelFileBoundsMin_BITS(1);
+			LevelBox_min_z_BITS(level_box) = LevelFileBoundsMin_BITS(2);
+			LevelBox_max_x_BITS(level_box) = LevelFileBoundsMax_BITS(0);
+			LevelBox_max_y_BITS(level_box) = LevelFileBoundsMax_BITS(1);
+			LevelBox_max_z_BITS(level_box) = LevelFileBoundsMax_BITS(2);
 			return;
 		}
-		ecx = bounds_out;
-		LevelBox_min_x_BITS(ecx) = MEM32(eax + 0x40u);
-		LevelBox_min_y_BITS(ecx) = MEM32(eax + 0x44u);
-		LevelBox_min_z_BITS(ecx) = MEM32(eax + 0x48u);
-		LevelBox_max_x_BITS(ecx) = MEM32(eax + 0x4Cu);
-		LevelBox_max_y_BITS(ecx) = MEM32(eax + 0x50u);
-		LevelBox_max_z_BITS(ecx) = MEM32(eax + 0x54u);
+		level_box_2 = bounds_out;
+		LevelBox_min_x_BITS(level_box_2) = MEM32(eax + 0x40u);
+		LevelBox_min_y_BITS(level_box_2) = MEM32(eax + 0x44u);
+		LevelBox_min_z_BITS(level_box_2) = MEM32(eax + 0x48u);
+		LevelBox_max_x_BITS(level_box_2) = MEM32(eax + 0x4Cu);
+		LevelBox_max_y_BITS(level_box_2) = MEM32(eax + 0x50u);
+		LevelBox_max_z_BITS(level_box_2) = MEM32(eax + 0x54u);
 		return;
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 	{
-		eax = bounds_out;
-		LevelBox_min_x(eax) = (float)(double)LevelFileBoundsMin(0);
-		LevelBox_min_y_BITS(eax) = LevelFileBoundsMin_BITS(1);
-		LevelBox_min_z_BITS(eax) = LevelFileBoundsMin_BITS(2);
-		LevelBox_max_x_BITS(eax) = LevelFileBoundsMax_BITS(0);
-		LevelBox_max_y_BITS(eax) = LevelFileBoundsMax_BITS(1);
-		LevelBox_max_z_BITS(eax) = LevelFileBoundsMax_BITS(2);
+		level_box = bounds_out;
+		LevelBox_min_x(level_box) = (float)(double)LevelFileBoundsMin(0);
+		LevelBox_min_y_BITS(level_box) = LevelFileBoundsMin_BITS(1);
+		LevelBox_min_z_BITS(level_box) = LevelFileBoundsMin_BITS(2);
+		LevelBox_max_x_BITS(level_box) = LevelFileBoundsMax_BITS(0);
+		LevelBox_max_y_BITS(level_box) = LevelFileBoundsMax_BITS(1);
+		LevelBox_max_z_BITS(level_box) = LevelFileBoundsMax_BITS(2);
 		return;
 	}
 	vcObjectCacheHandle = eax;
@@ -1023,22 +1023,22 @@ void LevelGetBounds(uint32_t level_handle, uint32_t bounds_out)
 	vcObjectCacheData = eax;
 	if (eax == 0u)
 	{
-		eax = bounds_out;
-		LevelBox_min_x(eax) = (float)(double)LevelFileBoundsMin(0);
-		LevelBox_min_y_BITS(eax) = LevelFileBoundsMin_BITS(1);
-		LevelBox_min_z_BITS(eax) = LevelFileBoundsMin_BITS(2);
-		LevelBox_max_x_BITS(eax) = LevelFileBoundsMax_BITS(0);
-		LevelBox_max_y_BITS(eax) = LevelFileBoundsMax_BITS(1);
-		LevelBox_max_z_BITS(eax) = LevelFileBoundsMax_BITS(2);
+		level_box = bounds_out;
+		LevelBox_min_x(level_box) = (float)(double)LevelFileBoundsMin(0);
+		LevelBox_min_y_BITS(level_box) = LevelFileBoundsMin_BITS(1);
+		LevelBox_min_z_BITS(level_box) = LevelFileBoundsMin_BITS(2);
+		LevelBox_max_x_BITS(level_box) = LevelFileBoundsMax_BITS(0);
+		LevelBox_max_y_BITS(level_box) = LevelFileBoundsMax_BITS(1);
+		LevelBox_max_z_BITS(level_box) = LevelFileBoundsMax_BITS(2);
 		return;
 	}
-	ecx = bounds_out;
-	LevelBox_min_x_BITS(ecx) = MEM32(eax + 0x40u);
-	LevelBox_min_y_BITS(ecx) = MEM32(eax + 0x44u);
-	LevelBox_min_z_BITS(ecx) = MEM32(eax + 0x48u);
-	LevelBox_max_x_BITS(ecx) = MEM32(eax + 0x4Cu);
-	LevelBox_max_y_BITS(ecx) = MEM32(eax + 0x50u);
-	LevelBox_max_z_BITS(ecx) = MEM32(eax + 0x54u);
+	level_box_2 = bounds_out;
+	LevelBox_min_x_BITS(level_box_2) = MEM32(eax + 0x40u);
+	LevelBox_min_y_BITS(level_box_2) = MEM32(eax + 0x44u);
+	LevelBox_min_z_BITS(level_box_2) = MEM32(eax + 0x48u);
+	LevelBox_max_x_BITS(level_box_2) = MEM32(eax + 0x4Cu);
+	LevelBox_max_y_BITS(level_box_2) = MEM32(eax + 0x50u);
+	LevelBox_max_z_BITS(level_box_2) = MEM32(eax + 0x54u);
 }
 
 /* Stores ecx and the level file bounds (LevelFileBoundsMin_VA and LevelFileBoundsMax_VA) into the fields
@@ -1358,15 +1358,15 @@ uint32_t LevelFindFirstOpenUnfinished(void)
    object at 0x20DFE4 with vcObjectReleaseField. */
 void LevelSelectDestroy(uint32_t eax, uint32_t edx, uint32_t screen_handle)
 {
-	uint32_t eax_2 = 0, ebx = 0, edi = 0, esi = 0, field = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, screen = 0;
+	uint32_t chapter_switch = 0, eax_2 = 0, ebx = 0, esi = 0, field = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, info_box = 0, level_picture = 0, level_select_screen = 0, list_box = 0, screen = 0, select_prompt = 0;
 	uint32_t t1 = 0;
 
-	edi = eax;
+	level_select_screen = eax;
 	LevelSelectFirstEntry = 0xFFFFFFFFu;
 	LevelSelectLastEntry = 0xFFFFFFFFu;
 	screen = screen_handle;
 	ScreenDestroyElements(screen, &ignored, &edx);
-	esi = edi + 0x164u;
+	esi = level_select_screen + 0x164u;
 	ebx = 9u;
 	do
 	{
@@ -1381,34 +1381,34 @@ void LevelSelectDestroy(uint32_t eax, uint32_t edx, uint32_t screen_handle)
 		ebx = t1 - 1u;
 		esi += 4u;
 	} while (t1 != 1u);
-	eax_2 = LevelSelectScreen_level_picture(edi);
-	if (eax_2 != 0u)
+	level_picture = LevelSelectScreen_level_picture(level_select_screen);
+	if (level_picture != 0u)
 	{
-		handle = eax_2;
+		handle = level_picture;
 		GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
 	}
-	eax_2 = LevelSelectScreen_select_prompt(edi);
-	if (eax_2 != 0u)
+	select_prompt = LevelSelectScreen_select_prompt(level_select_screen);
+	if (select_prompt != 0u)
 	{
-		handle = eax_2;
+		handle = select_prompt;
 		GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
 	}
-	eax_2 = LevelSelectScreen_info_box(edi);
-	if (eax_2 != 0u)
+	info_box = LevelSelectScreen_info_box(level_select_screen);
+	if (info_box != 0u)
 	{
-		handle = eax_2;
+		handle = info_box;
 		GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
 	}
-	eax_2 = LevelSelectScreen_list_box(edi);
-	if (eax_2 != 0u)
+	list_box = LevelSelectScreen_list_box(level_select_screen);
+	if (list_box != 0u)
 	{
-		handle = eax_2;
+		handle = list_box;
 		GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
 	}
-	edi = LevelSelectScreen_chapter_switch(edi);
-	if (edi != 0u)
+	chapter_switch = LevelSelectScreen_chapter_switch(level_select_screen);
+	if (chapter_switch != 0u)
 	{
-		handle = edi;
+		handle = chapter_switch;
 		GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
 	}
 	field = LevelSelectScreenHeadingSprite_VA;
@@ -1421,13 +1421,13 @@ void LevelSelectDestroy(uint32_t eax, uint32_t edx, uint32_t screen_handle)
 uint32_t LevelCycleUntilOpen(uint32_t screen_handle, uint32_t screen, uint32_t backward, uint32_t opened)
 {
 	uint32_t negative = 0, overflow = 0;
-	uint32_t arg0 = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, level = 0, level_index = 0;
+	uint32_t arg0 = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, level = 0, level_index = 0, level_select_screen = 0;
 	uint32_t saved_screen_handle = 0;
 
 	saved_screen_handle = screen_handle;
 	eax = LevelSelectFirstEntry;
-	esi = screen;
-	ebp = LevelSelectScreen_chapter(esi);
+	level_select_screen = screen;
+	ebp = LevelSelectScreen_chapter(level_select_screen);
 	ebx = 0u;
 	edi = 7u;
 	if (eax != 0xFFFFFFFFu)
@@ -1451,41 +1451,41 @@ uint32_t LevelCycleUntilOpen(uint32_t screen_handle, uint32_t screen, uint32_t b
 			return eax;
 		do
 		{
-			eax = LevelSelectScreen_chapter(esi) + 1u;
+			eax = LevelSelectScreen_chapter(level_select_screen) + 1u;
 			if ((int32_t)edi < (int32_t)eax)
-				LevelSelectScreen_chapter(esi) = ebx;
+				LevelSelectScreen_chapter(level_select_screen) = ebx;
 			else
-				LevelSelectScreen_chapter(esi) = eax;
-			level = ChapterLevelRange_first_level(LevelSelectChapterRanges((uint32_t)LevelSelectScreen_chapter(esi)));
+				LevelSelectScreen_chapter(level_select_screen) = eax;
+			level = ChapterLevelRange_first_level(LevelSelectChapterRanges((uint32_t)LevelSelectScreen_chapter(level_select_screen)));
 			eax = LevelIsOpen(level);
 		} while (eax == 0u);
-		eax = LevelSelectScreen_chapter(esi);
+		eax = LevelSelectScreen_chapter(level_select_screen);
 		if (ebp != eax)
 		{
 			level_index = ChapterLevelRange_first_level(LevelSelectChapterRanges(eax));
 			arg0 = saved_screen_handle;
-			eax = esi;
-			LevelSelectScreenShowLevel(ebx, esi, edi, arg0, level_index, &eax, &ebp);
+			eax = level_select_screen;
+			LevelSelectScreenShowLevel(ebx, level_select_screen, edi, arg0, level_index, &eax, &ebp);
 		}
 		return eax;
 	}
 	do
 	{
-		eax = LevelSelectScreen_chapter(esi) - 1u;
+		eax = LevelSelectScreen_chapter(level_select_screen) - 1u;
 		if ((int32_t)ebx <= (int32_t)eax)
-			LevelSelectScreen_chapter(esi) = eax;
+			LevelSelectScreen_chapter(level_select_screen) = eax;
 		else
-			LevelSelectScreen_chapter(esi) = edi;
-		level = ChapterLevelRange_first_level(LevelSelectChapterRanges((uint32_t)LevelSelectScreen_chapter(esi)));
+			LevelSelectScreen_chapter(level_select_screen) = edi;
+		level = ChapterLevelRange_first_level(LevelSelectChapterRanges((uint32_t)LevelSelectScreen_chapter(level_select_screen)));
 		eax = LevelIsOpen(level);
 	} while (eax == 0u);
-	eax = LevelSelectScreen_chapter(esi);
+	eax = LevelSelectScreen_chapter(level_select_screen);
 	if (ebp == eax)
 		return eax;
 	level_index = ChapterLevelRange_first_level(LevelSelectChapterRanges(eax));
 	arg0 = saved_screen_handle;
-	eax = esi;
-	LevelSelectScreenShowLevel(ebx, esi, edi, arg0, level_index, &eax, &ebp);
+	eax = level_select_screen;
+	LevelSelectScreenShowLevel(ebx, level_select_screen, edi, arg0, level_index, &eax, &ebp);
 	return eax;
 }
 
@@ -1494,7 +1494,7 @@ uint32_t LevelCycleUntilOpen(uint32_t screen_handle, uint32_t screen, uint32_t b
    the range lies within 0..4), and calls LevelSelectScreenShowLevel with the resulting level. */
 void LevelRangeSet(uint32_t edi, uint32_t screen_handle, uint32_t first_level, uint32_t last_level, uint32_t *p_eax, uint32_t *p_ebp)
 {
-	uint32_t arg0 = 0, eax = 0, ebx = 0, ecx = 0, edi_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, level = 0, level_index = 0;
+	uint32_t arg0 = 0, eax = 0, ebx = 0, ecx = 0, edi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, level = 0, level_2 = 0, level_index = 0, level_select_screen = 0;
 	uint32_t saved_last_level = 0, saved_first_level = 0;
 
 	saved_first_level = first_level;
@@ -1504,60 +1504,60 @@ void LevelRangeSet(uint32_t edi, uint32_t screen_handle, uint32_t first_level, u
 	{
 		handle = ebx;
 		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		esi = eax;
+		level_select_screen = eax;
 	}
 	else
-		esi = GameObjectLastObject;
+		level_select_screen = GameObjectLastObject;
 	eax = saved_first_level;
 	ecx = saved_last_level;
 	LevelSelectFirstEntry = eax;
 	LevelSelectLastEntry = ecx;
 	if ((int32_t)eax < 0 || (int32_t)ecx > 4)
 	{
-		if (LevelSelectScreen_chapter(esi) < (int32_t)eax)
-			LevelSelectScreen_chapter(esi) = eax;
-		if ((int32_t)ecx < LevelSelectScreen_chapter(esi))
-			LevelSelectScreen_chapter(esi) = ecx;
-		level_index = ChapterLevelRange_first_level(LevelSelectChapterRanges((uint32_t)LevelSelectScreen_chapter(esi)));
+		if (LevelSelectScreen_chapter(level_select_screen) < (int32_t)eax)
+			LevelSelectScreen_chapter(level_select_screen) = eax;
+		if ((int32_t)ecx < LevelSelectScreen_chapter(level_select_screen))
+			LevelSelectScreen_chapter(level_select_screen) = ecx;
+		level_index = ChapterLevelRange_first_level(LevelSelectChapterRanges((uint32_t)LevelSelectScreen_chapter(level_select_screen)));
 		arg0 = ebx;
-		eax = esi;
+		eax = level_select_screen;
 		*p_eax = eax;
-		LevelSelectScreenShowLevel(ebx, esi, edi, arg0, level_index, p_eax, p_ebp);
+		LevelSelectScreenShowLevel(ebx, level_select_screen, edi, arg0, level_index, p_eax, p_ebp);
 		return;
 	}
 	eax = LevelFindFirstOpenUnfinished();
 	edi_2 = eax;
 	level = edi_2;
-	eax = LevelGet(level);
-	if (eax == 0u)
+	level_2 = LevelGet(level);
+	if (level_2 == 0u)
 		eax = 0xFFFFFFFFu;
 	else
-		eax = Level_chapter(eax);
-	LevelSelectScreen_chapter(esi) = eax;
+		eax = Level_chapter(level_2);
+	LevelSelectScreen_chapter(level_select_screen) = eax;
 	if ((int32_t)eax > 4)
-		LevelSelectScreen_chapter(esi) = 0;
+		LevelSelectScreen_chapter(level_select_screen) = 0;
 	level_index = edi_2;
 	arg0 = ebx;
-	eax = esi;
+	eax = level_select_screen;
 	*p_eax = eax;
-	LevelSelectScreenShowLevel(ebx, esi, edi_2, arg0, level_index, p_eax, p_ebp);
+	LevelSelectScreenShowLevel(ebx, level_select_screen, edi_2, arg0, level_index, p_eax, p_ebp);
 }
 
 /* Copies the three components of bounds_min and bounds_max into LevelBoundsMin_VA and LevelBoundsMax_VA. */
 uint32_t LevelBoundsSet(uint32_t bounds_min, uint32_t bounds_max)
 {
-	uint32_t eax = 0;
+	uint32_t vector3 = 0, z = 0;
 
-	eax = bounds_min;
-	LevelBoundsMin_BITS(0) = Vector3_x_BITS(eax);
-	LevelBoundsMin_BITS(1) = Vector3_y_BITS(eax);
-	LevelBoundsMin_BITS(2) = Vector3_z_BITS(eax);
-	eax = bounds_max;
-	LevelBoundsMax_BITS(0) = Vector3_x_BITS(eax);
-	LevelBoundsMax_BITS(1) = Vector3_y_BITS(eax);
-	eax = Vector3_z_BITS(eax);
-	LevelBoundsMax_BITS(2) = eax;
-	return eax;
+	vector3 = bounds_min;
+	LevelBoundsMin_BITS(0) = Vector3_x_BITS(vector3);
+	LevelBoundsMin_BITS(1) = Vector3_y_BITS(vector3);
+	LevelBoundsMin_BITS(2) = Vector3_z_BITS(vector3);
+	vector3 = bounds_max;
+	LevelBoundsMax_BITS(0) = Vector3_x_BITS(vector3);
+	LevelBoundsMax_BITS(1) = Vector3_y_BITS(vector3);
+	z = Vector3_z_BITS(vector3);
+	LevelBoundsMax_BITS(2) = z;
+	return z;
 }
 
 /* Stores gravity into the global float read by LevelGravityGet, which gcLevel_Load resets to 0. */

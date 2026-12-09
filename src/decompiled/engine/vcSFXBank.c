@@ -13,21 +13,21 @@
 /* The vcSFXBank class destroy: frees the bank sound data (+0x104) if it has some, then the bank. */
 uint32_t vcSFXBank_Destroy(uint32_t edx, uint32_t object)
 {
-	uint32_t eax = 0, esi = 0, ignored = 0, ignored_2 = 0, ptr = 0;
+	uint32_t eax = 0, ignored = 0, ignored_2 = 0, ptr = 0, sound_data = 0, vc_sfx_bank = 0;
 
-	esi = object;
+	vc_sfx_bank = object;
 	DoNothing();
-	eax = vcSFXBank_sound_data(esi);
-	if (eax != 0u)
+	sound_data = vcSFXBank_sound_data(vc_sfx_bank);
+	if (sound_data != 0u)
 	{
-		ptr = eax;
+		ptr = sound_data;
 		g_edx = edx;
 		x86_call(crt_free, 0x0013CD73u, 1, ptr);
 		ignored = g_eax;
 		ignored_2 = g_ecx;
 		edx = g_edx;
 	}
-	ptr = esi;
+	ptr = vc_sfx_bank;
 	g_edx = edx;
 	x86_call(crt_free, 0x0013CD7Cu, 1, ptr);
 	eax = g_eax;
@@ -41,17 +41,17 @@ uint32_t vcSFXBank_Destroy(uint32_t edx, uint32_t object)
    says), then its chunk (vcObjectLoadChunk). */
 uint32_t vcSFXBank_Load(uint32_t edx, uint32_t handle, uint32_t file, uint32_t object)
 {
-	uint32_t bytes = 0, count = 0, count_2 = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, edx_2 = 0, esi = 0, file_2 = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ptr = 0, size = 0, to = 0;
+	uint32_t bytes = 0, count = 0, count_2 = 0, eax = 0, ebp = 0, ebx = 0, edx_2 = 0, esi = 0, file_2 = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ptr = 0, size = 0, sound_data = 0, to = 0, vc_sfx_bank = 0;
 	uint32_t stack_1FFFF4 = 0, saved_file = 0, saved_handle = 0;
 
 	saved_handle = handle;
 	saved_file = file;
 	stack_1FFFF4 = object;
-	edi = stack_1FFFF4;
-	eax = vcSFXBank_sound_data(edi);
-	if (eax != 0u)
+	vc_sfx_bank = stack_1FFFF4;
+	sound_data = vcSFXBank_sound_data(vc_sfx_bank);
+	if (sound_data != 0u)
 	{
-		ptr = eax;
+		ptr = sound_data;
 		g_edx = edx;
 		x86_call(crt_free, 0x0013CDA8u, 1, ptr);
 		ignored = g_eax;
@@ -59,24 +59,24 @@ uint32_t vcSFXBank_Load(uint32_t edx, uint32_t handle, uint32_t file, uint32_t o
 		edx = g_edx;
 	}
 	esi = saved_file;
-	ebx = edi + 0x100u;
+	ebx = vc_sfx_bank + 0x100u;
 	to = ebx;
 	file_2 = esi;
 	x86_call(vcFileReadU32_entry, 0x0013CDBCu, 2, file_2, to);
 	ignored_3 = g_edx;
-	ebp = edi + 0x108u;
+	ebp = vc_sfx_bank + 0x108u;
 	to = ebp;
 	file_2 = esi;
 	x86_call(vcFileReadU32_entry, 0x0013CDC9u, 2, file_2, to);
 	ignored_3 = g_edx;
-	eax = edi + 0x10Cu;
+	eax = vc_sfx_bank + 0x10Cu;
 	to = eax;
 	file_2 = esi;
 	stack_1FFFF4 = eax;
 	x86_call(vcFileReadU32_entry, 0x0013CDDAu, 2, file_2, to);
 	ignored_3 = g_edx;
 	count_2 = MEM32(ebx);
-	to = edi;
+	to = vc_sfx_bank;
 	file_2 = esi;
 	x86_call(vcFileReadU32s_entry, 0x0013CDE4u, 3, file_2, to, count_2);
 	ignored = g_eax;
@@ -91,7 +91,7 @@ uint32_t vcSFXBank_Load(uint32_t edx, uint32_t handle, uint32_t file, uint32_t o
 	bytes = MEM32(stack_1FFFF4);
 	to = eax;
 	file_2 = esi;
-	vcSFXBank_sound_data(edi) = eax;
+	vcSFXBank_sound_data(vc_sfx_bank) = eax;
 	x86_call(vcFileReadIfOpen_entry, 0x0013CE03u, 3, file_2, to, bytes);
 	ignored = g_eax;
 	ignored_3 = g_edx;

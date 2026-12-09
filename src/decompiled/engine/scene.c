@@ -15,7 +15,7 @@
    method at +0x24), copying the resulting 3x3 matrix into arg2 and the 3-vector into arg3. */
 void SceneObjectGetWorldTransform(uint32_t handle, uint32_t parent_handle, uint32_t matrix, uint32_t position)
 {
-	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, arg3 = 0, eax = 0, ecx = 0, edi = 0, esi = 0;
+	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, arg3 = 0, eax = 0, ecx = 0, edi = 0, esi = 0, matrix3x3 = 0, vector3 = 0;
 	uint32_t saved_position = 0, saved_matrix = 0, saved_parent_handle = 0;
 
 	saved_parent_handle = parent_handle;
@@ -28,39 +28,39 @@ void SceneObjectGetWorldTransform(uint32_t handle, uint32_t parent_handle, uint3
 	ecx = saved_parent_handle;
 	if (ecx == 0xFFFFFFFFu)
 	{
-		ecx = saved_matrix;
-		Matrix3x3_xx_BITS(ecx) = MEM32(eax);
-		Matrix3x3_xy_BITS(ecx) = MEM32(eax + 4u);
-		Matrix3x3_xz_BITS(ecx) = MEM32(eax + 8u);
-		Matrix3x3_yx_BITS(ecx) = MEM32(eax + 0xCu);
-		Matrix3x3_yy_BITS(ecx) = MEM32(eax + 0x10u);
-		Matrix3x3_yz_BITS(ecx) = MEM32(eax + 0x14u);
-		Matrix3x3_zx_BITS(ecx) = MEM32(eax + 0x18u);
-		Matrix3x3_zy_BITS(ecx) = MEM32(eax + 0x1Cu);
-		Matrix3x3_zz_BITS(ecx) = MEM32(eax + 0x20u);
-		ecx = saved_position;
-		Vector3_x_BITS(ecx) = MEM32(eax + 0x24u);
-		Vector3_y_BITS(ecx) = MEM32(eax + 0x28u);
-		Vector3_z_BITS(ecx) = MEM32(eax + 0x2Cu);
+		matrix3x3 = saved_matrix;
+		Matrix3x3_xx_BITS(matrix3x3) = MEM32(eax);
+		Matrix3x3_xy_BITS(matrix3x3) = MEM32(eax + 4u);
+		Matrix3x3_xz_BITS(matrix3x3) = MEM32(eax + 8u);
+		Matrix3x3_yx_BITS(matrix3x3) = MEM32(eax + 0xCu);
+		Matrix3x3_yy_BITS(matrix3x3) = MEM32(eax + 0x10u);
+		Matrix3x3_yz_BITS(matrix3x3) = MEM32(eax + 0x14u);
+		Matrix3x3_zx_BITS(matrix3x3) = MEM32(eax + 0x18u);
+		Matrix3x3_zy_BITS(matrix3x3) = MEM32(eax + 0x1Cu);
+		Matrix3x3_zz_BITS(matrix3x3) = MEM32(eax + 0x20u);
+		vector3 = saved_position;
+		Vector3_x_BITS(vector3) = MEM32(eax + 0x24u);
+		Vector3_y_BITS(vector3) = MEM32(eax + 0x28u);
+		Vector3_z_BITS(vector3) = MEM32(eax + 0x2Cu);
 		return;
 	}
 	edi = MEM32(edi + 0x24u);
 	if (edi == 0u)
 	{
-		ecx = saved_matrix;
-		Matrix3x3_xx_BITS(ecx) = MEM32(eax);
-		Matrix3x3_xy_BITS(ecx) = MEM32(eax + 4u);
-		Matrix3x3_xz_BITS(ecx) = MEM32(eax + 8u);
-		Matrix3x3_yx_BITS(ecx) = MEM32(eax + 0xCu);
-		Matrix3x3_yy_BITS(ecx) = MEM32(eax + 0x10u);
-		Matrix3x3_yz_BITS(ecx) = MEM32(eax + 0x14u);
-		Matrix3x3_zx_BITS(ecx) = MEM32(eax + 0x18u);
-		Matrix3x3_zy_BITS(ecx) = MEM32(eax + 0x1Cu);
-		Matrix3x3_zz_BITS(ecx) = MEM32(eax + 0x20u);
-		ecx = saved_position;
-		Vector3_x_BITS(ecx) = MEM32(eax + 0x24u);
-		Vector3_y_BITS(ecx) = MEM32(eax + 0x28u);
-		Vector3_z_BITS(ecx) = MEM32(eax + 0x2Cu);
+		matrix3x3 = saved_matrix;
+		Matrix3x3_xx_BITS(matrix3x3) = MEM32(eax);
+		Matrix3x3_xy_BITS(matrix3x3) = MEM32(eax + 4u);
+		Matrix3x3_xz_BITS(matrix3x3) = MEM32(eax + 8u);
+		Matrix3x3_yx_BITS(matrix3x3) = MEM32(eax + 0xCu);
+		Matrix3x3_yy_BITS(matrix3x3) = MEM32(eax + 0x10u);
+		Matrix3x3_yz_BITS(matrix3x3) = MEM32(eax + 0x14u);
+		Matrix3x3_zx_BITS(matrix3x3) = MEM32(eax + 0x18u);
+		Matrix3x3_zy_BITS(matrix3x3) = MEM32(eax + 0x1Cu);
+		Matrix3x3_zz_BITS(matrix3x3) = MEM32(eax + 0x20u);
+		vector3 = saved_position;
+		Vector3_x_BITS(vector3) = MEM32(eax + 0x24u);
+		Vector3_y_BITS(vector3) = MEM32(eax + 0x28u);
+		Vector3_z_BITS(vector3) = MEM32(eax + 0x2Cu);
 		return;
 	}
 	arg3 = saved_position;
@@ -1327,27 +1327,27 @@ void vcSceneObjectInsertHitBounds(uint32_t esi, uint32_t arg0, uint32_t arg1, ui
    4 set. */
 void SceneObjectInsertBoundsAndHitBounds(uint32_t object, uint32_t rotation, uint32_t position, uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint8_t ebx = 0;
-	uint32_t arg0 = 0, arg1 = 0, ebp = 0, edi = 0, esi = 0, position_2 = 0, rotation_2 = 0;
+	uint8_t flags = 0;
+	uint32_t arg0 = 0, arg1 = 0, ebp = 0, edi = 0, position_2 = 0, rotation_2 = 0, vc_scene_object = 0;
 
 	ebp = rotation;
-	esi = object;
-	ebx = (uint8_t)vcSceneObject_flags(esi);
+	vc_scene_object = object;
+	flags = (uint8_t)vcSceneObject_flags(vc_scene_object);
 	edi = position;
-	if ((ebx & 4u) == 0u)
+	if ((flags & 4u) == 0u)
 	{
 		position_2 = edi;
 		rotation_2 = ebp;
-		g_esi = esi;
+		g_esi = vc_scene_object;
 		x86_call(vcSceneObjectInsertBounds_entry, 0x0011A6D2u, 2, rotation_2, position_2);
 		*p_eax = g_eax;
 		*p_edx = g_edx;
 	}
-	if ((ebx & 0x10u) == 0u)
+	if ((flags & 0x10u) == 0u)
 	{
 		arg1 = edi;
 		arg0 = ebp;
-		vcSceneObjectInsertHitBounds(esi, arg0, arg1, p_eax, p_edx);
+		vcSceneObjectInsertHitBounds(vc_scene_object, arg0, arg1, p_eax, p_edx);
 	}
 }
 

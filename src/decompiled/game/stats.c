@@ -16,7 +16,7 @@
 void StatsSlotValuesRestoreOrAllocate(uint32_t allocate, uint32_t *p_eax, uint32_t *p_ebx)
 {
 	uint32_t ebx = *p_ebx;
-	uint32_t count = 0, eax = 0, edi = 0, esi = 0, stat_index = 0, sum = 0;
+	uint32_t count = 0, eax = 0, edi = 0, esi = 0, stat_entry = 0, stat_index = 0, sum = 0;
 
 	edi = allocate;
 	esi = 0u;
@@ -28,18 +28,18 @@ void StatsSlotValuesRestoreOrAllocate(uint32_t allocate, uint32_t *p_eax, uint32
 			count = MEM32(esi + SavedGameStats_VA);
 			sum = 0u;
 			stat_index = eax;
-			eax = StatsSetValue(stat_index, sum, count);
+			stat_entry = StatsSetValue(stat_index, sum, count);
 		}
 		else
 		{
 			stat_index = eax;
-			eax = StatsAllocSlot(stat_index);
-			if (eax != 0u)
-				MEM32(esi + SavedGameStats_VA) = StatEntry_count(eax);
+			stat_entry = StatsAllocSlot(stat_index);
+			if (stat_entry != 0u)
+				MEM32(esi + SavedGameStats_VA) = StatEntry_count(stat_entry);
 		}
 		esi += 4u;
 	} while ((int32_t)esi < 0x74);
-	*p_eax = eax;
+	*p_eax = stat_entry;
 }
 
 /* returns its argument plus 0x60, converting an object handle into a Stats array index (the caller
