@@ -108,6 +108,8 @@ set(GAME_SOURCES
     src/input_bridge.c
     src/dsound_bridge.c
     src/sound_mixer.c
+    # keeps xboxrecomp's emulated APU (xemu's, LGPL) out of the link: nothing starts it
+    src/apu_out.c
     src/clock_bridge.c
     # the C runtime at its API: the maths, the printf family, and the heap, strings, compiler's helpers
     src/crt_math.c
