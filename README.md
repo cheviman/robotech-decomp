@@ -47,12 +47,12 @@ and it is committed), and the names of `symbols/symbols.txt`.
       (fonts, measuring and laying out strings), the render state setters, 19 classes'
       registrations and the scene objects' tree, 134 functions, every name real; the menu, the first mission and a save as the recompiled ones played them, frame for frame
 - [x] The structured decompiler: arcade-decomp's (SegaSonic's), with an x86 frontend written here and kept in
-      console-decomp since 30-11-2026 (`tools/console/x86`); 4,424 of the game's functions in its C (`src/decompiled/`), with no goto, in the
+      console-decomp since 30-11-2026 (`tools/console/x86`); 4,466 of the game's functions in its C (`src/decompiled/`), with no goto, in the
       recompiled ones' place, calling the ones still recompiled and through a pointer as the
       recompiled code does, their
       x87 floating point as C doubles rounded as the x87 rounds them, a float handed back a double
       returned; every function goes where the original's jumps go (`tools/check_c_structure.py`, 0
-      problems in the 4,424); the scenarios frame for frame as before
+      problems in the 4,466); the scenarios frame for frame as before
 - [x] Every byte of the XBE classified (`tools/coverage.py`, `analysis/coverage.txt`): code, data whose
       layout is known, data the code reaches, fill, unknown. Of the game's own (its and the engine's code,
       and the data its code reaches in `.rdata` and `.data`), 1,237,883 bytes of code with none unknown;
@@ -214,15 +214,16 @@ hand.
   it, its arguments on the guest stack (or in the registers the compiler used,
   `ENTRY_REGISTERS_VOID(vcSceneObjectUnlink, g_eax, g_esi, g_ebx)`) and its result in eax; the pipeline's `hand` step hands the
   entries to the recompiler, which generates no body for them and calls the entries instead. It calls
-  the functions still recompiled with `CALL(vcFileReadU32, file, at)` and a callback with
-  `CALL_AT(address, ...)`, and one written by hand directly (the build takes C4113 as an error, so a
-  `CALL` left on a function that has become C fails); a local it hands them by address lives in the
-  guest's stack.
+  the functions still recompiled with `CALL(vcFileReadU32, file, at)`, the decompiled ones by their
+  entries (`CALL(vcFontDrawString_entry, ...)`), a callback with `CALL_AT(address, ...)`, and one written
+  by hand directly (the build takes C4113 as an error, so a `CALL` left on a function that has become
+  hand-written C fails); a local it hands them by address lives in the guest's stack.
 - **A bug of the game's own** stays in the C as the game has it, and the port fixes it in
   `src/port_fixes.c` behind a setting that is on by default (`ROBOTECH_FIX_LOADING_PROGRESS`,
   `ROBOTECH_FIX_SAVE_NAME`; `=0` turns one off, `ROBOTECH_FIXES=0` all of them): `NAME_port` there is
-  called in the place of the decompiled `NAME`'s entry (`tools/hand_functions.py`) and calls it in turn,
-  and a function still recompiled is wrapped in `src/recomp_manual.c`. The scenarios run with the fixes
+  called in the place of the decompiled `NAME`'s entry (`tools/hand_functions.py`), and by the decompiled
+  C for `NAME` (`tools/decompile.py`), and calls the entry in turn; a function still recompiled is wrapped
+  in `src/recomp_manual.c`. The scenarios run with the fixes
   off, as the original, but for the one of each fix (its `fixes on` line), which has to fail with
   `tools/scenario.py --fixes off`.
 - **Checking that nothing changed**, after every change:

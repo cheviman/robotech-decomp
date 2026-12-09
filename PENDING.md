@@ -27,12 +27,12 @@ decide ("To decide", below).
 | | Condition | Today |
 |---|---|---|
 | a | Every scenario the same in state, picture and sound | No. **The port repeats itself exactly**: every picture, the state and the sound, in fourteen scenarios. **Against xemu**, the state is the same to the bit, in all that was compared, in seven of nine, and in the other two there are records on one side only; the pictures are within limits still provisional, but the water is different in three levels, plainly in one; the sound is not compared. They still play little: three fight, two lose a mission (by its dumped frames alone) and none wins one. The 57 levels have a reference, 50 of them of some dumped frames alone |
-| b | The structure check at 0 | **Yes** (1-12-2026): `tools/check_c_structure.py`, 0 problems in the 4,424 functions, with the final sources of round 2. What it does not see is in "(b)", below |
-| c | Nothing read from the original's image, and the game's structures in the host's memory (decision 2) | No. `default.xbe` is loaded at the start; 168 of the game's 4,657 functions (by the audit's count), the CRT, Bink and part of XAPI run recompiled; 30 switches go by addresses of the original's code |
+| b | The structure check at 0 | **Yes** (8-12-2026): `tools/check_c_structure.py`, 0 problems in the 4,466 functions. What it does not see is in "(b)", below |
+| c | Nothing read from the original's image, and the game's structures in the host's memory (decision 2) | No. `default.xbe` is loaded at the start; 126 of the game's 4,657 functions (by the audit's count; 168 before 8-12-2026), the CRT, Bink and part of XAPI run recompiled; 30 switches go by addresses of the original's code |
 | d | The assets loaded by name | No. The game loads none of the files `tools/assets` extracts |
 | e | The closing list: coverage, names and descriptions, files by subject, the README, a build from nothing | No |
 | f | An SDL build for Windows, from nothing, played by Sebas | Not started. Today's build was made from nothing once, on this machine (round 1) |
-| g | 99% of the lines clean (`tools/faithful.py`, the port's rule) | **21.0%** of the decompiled C's lines (50,346 of 240,309) and 7.3% of its functions; about 18.9% with the game's code not in C yet. By the core's own rule, 80.4% and 34.1% (30-11-2026) |
+| g | 99% of the lines clean (`tools/faithful.py`, the port's rule) | **20.7%** of the decompiled C's lines (50,801 of 244,844) and 7.3% of its functions; about 19.1% with the game's code not in C yet. By the core's own rule, 80.2% and 33.7% (8-12-2026). Before the 42 functions of that day: 21.0%, 18.9%, 80.4% and 34.1%: the new ones are less clean, and the ones already in C have 86 lines fewer that are not |
 
 **How (g) is measured.** arcade-decomp's measure, with this C's spellings and the locals' names counted too.
 Its measure does not look at those names, but the games that started with it hardly had one named after a
@@ -511,6 +511,8 @@ some seconds; the default run leaves them out, and they are run by their name.
 - **In place, with the final sources of round 2** (the analysis worked out again): 4,424 checked, 0 in part, 0 not
   checked, 0 with problems, 442,400 runs, none cut short, and the C the same. The same functions, byte for
   byte, came out of two runs on a copy of `08ff124`. Nothing was wrong in the structurer or the C.
+  **Again on 8-12-2026**, with the 42 functions more of (c): 4,466 checked, 0 with problems, 446,600 runs,
+  none cut short, and the C the same.
 - Of 25,639 faults put into copies of the trees, the walk sees 25,540; the other 99 change nothing, each for a
   reason looked at. The first version let by one that did, equal code of another block: it now asks for
   the very same statements.
@@ -530,31 +532,36 @@ some seconds; the default run leaves them out, and they are run by their name.
 ### (c) Nothing from the original's image
 
 **The game's code that is still only recompiled.** By the disassembler's ranges there
-are 474 entries (functions, and pieces of them) with 116,373 bytes that are in no function of the C
-(`tools/faithful.py`). Told without the pieces the disassembler takes for functions, by following the jumps
-from each entry (the audit's scripts): 4,657 functions, of them 4,355 decompiled, 134 by hand and **168
-recompiled** (114,603 bytes); 96.4% are in C, with some 90.6% of the bytes. They are of the game's heart
-(`GameMain`, `MainMenuScreenUpdate` and `Veritech_StateMachine` among them). (old 607-610)
+are 432 entries (functions, and pieces of them) with 96,510 bytes that are in no function of the C
+(`tools/faithful.py`; 474 and 116,373 before 8-12-2026). Told without the pieces the disassembler takes for
+functions, by following the jumps from each entry (the audit's scripts): 4,657 functions, of them 4,397
+decompiled, 134 by hand and **126 recompiled** (some 94,700 bytes); 97.3% are in C, with some 92% of the
+bytes. They are of the game's heart (`GameMain`, `MainMenuScreenUpdate` and `Veritech_StateMachine` among
+them). (old 607-610)
 - **A function of the game's is in no list**: 0x00104510 (`SpawnStateTrigger_StateMachine`, 148 bytes). The
   recompiler has it (`game/unsorted.c`), and seven of the eleven scenarios run it, but `disasm/functions.json`
   does not: it is in neither the 4,657 nor the 5,032, and the decompiler does not see it. S.
 - **21 `_Startup` functions** (44,747 bytes) whose stack the scan loses at "mov esp, ebp". One pattern; no
   fix tried. M.
-- With it, about 147 functions would be left (69,856 bytes, some 6% of the bytes):
-  - the x87: 13 of the 57 whose depth was not known are still out now that `memmove`'s is (3 for the same
-    reason, the others by what they call or a branch on PF), and the ones with `fnstsw` and `fptan`: L
-    (old 644-646);
+- With it, about 105 functions would be left (some 50,000 bytes, some 4% of the bytes):
+  - `LegalScreenPlay` and `MainMenuScreenUpdate`, the last two of the x87's that are not pieces, for other
+    reasons: a call with no arguments reads over the double the first one has just stored for it ("two of its
+    slots share bytes"), and the second calls the movie's, whose `BinkOpen` has "a pop where ESP is not
+    known", and `crt_sprintf` with no count of its arguments: S-M;
   - the ones whose effects `recompiled.py` cannot tell, 41 without the pieces: M (old 715-716);
   - 68 that lift, have known effects and still stay out, 30 of them the fire functions, with
     `GameObjectSendMessage` and the engine's `_Load` ones. "Not looked into yet": M-L (old 686-687);
   - 7 calls and a jump through a pointer (`AIAnswerStateRequest`): M (old 684-685);
-  - `repe cmpsb` (4), `jp`/`jnp` (3), calls with an unclear drop (6), a branch out (3), and a `daa`, a
-    `popal` and an `in` each once, perhaps data read as code: M (old 511);
+  - a branch out (3), and a `daa`, a `popal` and an `in` each once, perhaps data read as code: M (old 511);
   - the two the C writer refuses, `TimedEventAddUndelivered` and `MusicStreamOpen`: S (old 658-663).
-- 13 of the engine's functions stay recompiled because the C written by hand names them: four of the
-  quadtrees', four of the scene objects', two of the renderer's start, `vcFontDrawString`,
-  `vcScreenSetGamma` and `vcQuadtreeDestroy`. `StorageDeviceReadSaveGame`, which the port wraps, too. M.
-  (old 400-417)
+- **In C since 8-12-2026, 42 functions**: the x87's (a branch on the parity `fnstsw` leaves, `fptan`,
+  `_CIpow`); the ones with `repe cmpsb` and a constant count; storage's, whose calls' drop was told wrong
+  for a return only an exception's filter reaches; the 13 of the engine's that the C written by hand named
+  (it calls their entries now); and `StorageDeviceReadSaveGame` (the port's fix takes its entry's place for
+  the decompiled callers too). The 14 scenarios, all as their references with them, start 37, by round 2's
+  lists; `levels/m1001`, as its reference too, runs `VehicleControlForce`. Run by none of those:
+  `AIConditionAssignedTargetInBattleRange`, `StorageDeviceMount`, `StorageDevicesApplyChanges` and
+  `VF1SXFighterUpdate`. The other levels were not run, nor `tools/check_pads.py`.
 - **A build with no recompiled code in it**: today's always takes `src/recomp/gen/*.c`, and the game starts
   in XAPI's recompiled code. Besides the above and the libraries it needs the calls by address dispatched in
   C (61 `x86_icall`, 14 `CALL_AT`). M.
@@ -1123,7 +1130,9 @@ with its setting and its scenario (`README.md`, "Changing the decompilation").
 
 None is agreed on and waiting. These have not been decided ("To decide", 10):
 - `vcSceneObjectInsertHitBounds`: with a radius under a ten-thousandth it moves the entry to a centre it
-  never worked out, whatever its stack held. Still recompiled, since C cannot hold the same. (old 434-439)
+  never worked out, whatever its stack held, and the object then forgets that entry. In the decompiled C
+  since 8-12-2026, which reads the centre from the game's stack too; what earlier code left there may not be
+  what the original's would have left. (old 434-439)
 - The two oddities of the sounds in `tools/assets/README.md`, "Found on the way, for the port": eight
   effects recorded at 44,100 Hz and played at 48,000, and a silence in stereo played as mono.
 
