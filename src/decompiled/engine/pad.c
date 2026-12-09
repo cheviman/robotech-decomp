@@ -35,7 +35,7 @@ void PadSetVibration(uint32_t pad, uint32_t effect_index, uint32_t *p_eax, uint3
 	uint32_t eax = *p_eax;
 	uint32_t ecx = *p_ecx;
 	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint32_t device_handle = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, feedback = 0, ignored = 0, ignored_2 = 0, port = 0;
+	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0;
 	uint32_t saved_pad = 0;
 
 	saved_pad = pad;
@@ -53,9 +53,7 @@ void PadSetVibration(uint32_t pad, uint32_t effect_index, uint32_t *p_eax, uint3
 		eax_2 = 0u - eax_2;
 		edi = eax_2 & 0xFFu;
 		ebx = (uint8_t)(eax_2 >> 8);
-		x86_call(vcRandomCosmetic_entry, 0x0010F7A2u, 0);
-		eax_2 = g_eax;
-		ignored = g_ecx;
+		eax_2 = vcRandomCosmetic();
 		ecx_2 = MEM16(esi + 4u);
 		ebx = ecx_2 * (x86_urem64(0u, eax_2, ebx - edi) + edi);
 	}
@@ -72,8 +70,7 @@ void PadSetVibration(uint32_t pad, uint32_t effect_index, uint32_t *p_eax, uint3
 		eax_2 = 0u - eax_2;
 		edi = eax_2 & 0xFFu;
 		ebp = (uint8_t)(eax_2 >> 8);
-		x86_call(vcRandomCosmetic_entry, 0x0010F7E8u, 0);
-		eax_2 = g_eax;
+		eax_2 = vcRandomCosmetic();
 		ecx_2 = g_ecx;
 		edi = (uint16_t)((uint64_t)(int64_t)(int16_t)MEM16(esi + 4u) * (uint64_t)(int64_t)(int16_t)(x86_urem64(0u, eax_2, ebp - edi) + edi));
 	}
@@ -84,8 +81,7 @@ void PadSetVibration(uint32_t pad, uint32_t effect_index, uint32_t *p_eax, uint3
 	eax_2 = MEM32(esi + 0x18u);
 	if (eax_2 != 0u)
 	{
-		port = saved_pad;
-		eax_2 = vcPadGetHandle(port);
+		eax_2 = vcPadGetHandle(saved_pad);
 		ecx_2 = esi + 0x20u;
 		ebp = eax_2;
 		MEM16(ecx_2 + 0x42u) = ebx;
@@ -96,12 +92,9 @@ void PadSetVibration(uint32_t pad, uint32_t effect_index, uint32_t *p_eax, uint3
 		MEM32(esi + 0x1Cu) = eax_2;
 		if (ebp != 0u && edx != 0x3E5u)
 		{
-			feedback = ecx_2;
-			device_handle = ebp;
-			x86_call(xapi_XInputSetState, 0x0010F84Du, 2, device_handle, feedback);
+			x86_call(xapi_XInputSetState, 0x0010F84Du, 2, ebp, ecx_2);
 			eax_2 = g_eax;
 			ecx_2 = g_ecx;
-			ignored_2 = g_edx;
 		}
 	}
 	*p_eax = eax_2;
@@ -118,17 +111,14 @@ void vcPadRumbleInit(void)
 /* Asks XInput what a port's pad has and sets can_rumble when it has both motors. */
 void PadQueryCapabilities(uint32_t pad_port)
 {
-	uint32_t capabilities = 0, device_handle = 0, eax = 0, esi = 0, port = 0;
+	uint32_t eax = 0, esi = 0;
 
 	esi = pad_port;
-	port = esi;
-	eax = vcPadGetHandle(port);
+	eax = vcPadGetHandle(esi);
 	if (eax == 0u)
 		return;
 	esi = esi << 7;
-	capabilities = esi + PadRumbleSlot_capabilities_subtype_VA(PadRumbleSlots_VA);
-	device_handle = eax;
-	x86_call(xapi_XInputGetCapabilities, 0x0010F8A2u, 2, device_handle, capabilities);
+	x86_call(xapi_XInputGetCapabilities, 0x0010F8A2u, 2, eax, esi + PadRumbleSlot_capabilities_subtype_VA(PadRumbleSlots_VA));
 	if (MEM16(esi + PadRumbleSlot_capabilities_left_motor_VA(PadRumbleSlots_VA)) > 0u && MEM16(esi + PadRumbleSlot_capabilities_right_motor_VA(PadRumbleSlots_VA)) > 0u)
 	{
 		MEM32(esi + PadRumbleSlot_can_rumble_VA(PadRumbleSlots_VA)) = 1u;
@@ -141,23 +131,20 @@ void PadQueryCapabilities(uint32_t pad_port)
 uint32_t vcPadRumbleIsOn(uint32_t port)
 {
 	uint32_t zero = 0;
-	uint32_t eax = 0;
 
 	if ((uint32_t)PadVibrationEnabled != 0u)
 	{
 		zero = PadRumbleSlot_effect(PadRumbleSlots(port)) == 0u;
-		eax = zero == 0u;
-		return eax;
+		return zero == 0u;
 	}
-	eax = 0u;
-	return eax;
+	return 0u;
 }
 
 /* With vibration on and an effect playing on the port, sends its step again at the intensity given. */
 void vcPadRumbleSetIntensity(uint32_t port, uint32_t intensity, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t ecx = *p_ecx;
-	uint32_t eax = 0, edx = 0, effect_index = 0, pad = 0;
+	uint32_t eax = 0, edx = 0, pad = 0;
 	uint32_t saved_intensity = 0;
 
 	saved_intensity = intensity;
@@ -172,10 +159,9 @@ void vcPadRumbleSetIntensity(uint32_t port, uint32_t intensity, uint32_t *p_eax,
 		{
 			edx = MEM32(eax + 0x14u);
 			eax = MEM32(eax);
-			effect_index = edx;
 			pad = ecx;
 			ecx = saved_intensity;
-			PadSetVibration(pad, effect_index, &eax, &ecx);
+			PadSetVibration(pad, edx, &eax, &ecx);
 		}
 	}
 	*p_eax = eax;
@@ -186,7 +172,7 @@ void vcPadRumbleSetIntensity(uint32_t port, uint32_t intensity, uint32_t *p_eax,
    to vcPadRumbleUpdate (PadRumbleStopPending). */
 void vcPadRumbleStop(uint32_t pad, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 {
-	uint32_t device_handle = 0, ebx = 0, edi = 0, esi = 0, feedback = 0, port = 0;
+	uint32_t ebx = 0, edi = 0, esi = 0;
 
 	ebx = pad;
 	esi = PadRumbleSlots(ebx);
@@ -203,8 +189,7 @@ void vcPadRumbleStop(uint32_t pad, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p
 	{
 		return;
 	}
-	port = ebx;
-	*p_eax = vcPadGetHandle(port);
+	*p_eax = vcPadGetHandle(ebx);
 	if (*p_eax == edi)
 	{
 		return;
@@ -216,11 +201,9 @@ void vcPadRumbleStop(uint32_t pad, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p
 		PadRumbleStopPending(ebx) = 1u;
 		return;
 	}
-	feedback = *p_ecx;
-	device_handle = *p_eax;
 	MEM16(esi + 0x62u) = edi;
 	MEM16(esi + 0x64u) = edi;
-	x86_call(xapi_XInputSetState, 0x0010F99Du, 2, device_handle, feedback);
+	x86_call(xapi_XInputSetState, 0x0010F99Du, 2, *p_eax, *p_ecx);
 	*p_eax = g_eax;
 	*p_ecx = g_ecx;
 	*p_edx = g_edx;
@@ -230,13 +213,12 @@ void vcPadRumbleStop(uint32_t pad, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p
 /* Stops the rumble of the four ports. */
 void vcPadRumbleStopAll(uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t esi = 0, ignored = 0, pad = 0;
+	uint32_t esi = 0, ignored = 0;
 
 	esi = 0u;
 	do
 	{
-		pad = esi;
-		vcPadRumbleStop(pad, p_eax, &ignored, p_edx);
+		vcPadRumbleStop(esi, p_eax, &ignored, p_edx);
 		esi++;
 	} while ((int32_t)esi < 4);
 }
@@ -244,17 +226,14 @@ void vcPadRumbleStopAll(uint32_t *p_eax, uint32_t *p_edx)
 /* Whether pad vibration is on (PadVibrationEnabled). */
 uint32_t vcPadGetVibrationEnabled(void)
 {
-	uint32_t eax = 0;
-
-	eax = PadVibrationEnabled;
-	return eax;
+	return PadVibrationEnabled;
 }
 
 /* Turns pad vibration on or off (PadVibrationEnabled); turning it off stops the rumble of the four
    ports. */
 void vcPadSetVibrationEnabled(uint32_t enabled, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 {
-	uint32_t esi = 0, pad = 0;
+	uint32_t esi = 0;
 
 	*p_eax = enabled;
 	PadVibrationEnabled = *p_eax;
@@ -265,8 +244,7 @@ void vcPadSetVibrationEnabled(uint32_t enabled, uint32_t *p_eax, uint32_t *p_ecx
 	esi = 0u;
 	do
 	{
-		pad = esi;
-		vcPadRumbleStop(pad, p_eax, p_ecx, p_edx);
+		vcPadRumbleStop(esi, p_eax, p_ecx, p_edx);
 		esi++;
 	} while ((int32_t)esi < 4);
 }
@@ -274,15 +252,9 @@ void vcPadSetVibrationEnabled(uint32_t enabled, uint32_t *p_eax, uint32_t *p_ecx
 /* The effect playing on a port; 0 for none or with vibration off. */
 uint32_t vcPadRumbleGetEffect(uint32_t port)
 {
-	uint32_t eax = 0;
-
 	if ((uint32_t)PadVibrationEnabled != 0u)
-	{
-		eax = PadRumbleSlot_effect(PadRumbleSlots(port));
-		return eax;
-	}
-	eax = 0u;
-	return eax;
+		return PadRumbleSlot_effect(PadRumbleSlots(port));
+	return 0u;
 }
 
 /* Whether the vibration effect a pad is playing (vcPadRumbleGetEffect) is one of the movement's: 1 for
@@ -300,32 +272,24 @@ uint32_t PadRumbleEffectIsMovement(uint32_t effect)
 		switch (jump_target)
 		{
 		case 0x10FA58u:
-			eax = 1u;
-			return eax;
+			return 1u;
 		case 0x10FA5Eu:
 			break;
 		}
 	}
-	eax = 0u;
-	return eax;
+	return 0u;
 }
 
 /* The case of PadRumbleEffectIsMovement's switch for the effects 1, 5, 10 and 11: hands back 1. */
 uint32_t PadRumbleEffectIsMovementYes(void)
 {
-	uint32_t eax = 0;
-
-	eax = 1u;
-	return eax;
+	return 1u;
 }
 
 /* The case of PadRumbleEffectIsMovement's switch for every other effect: hands back 0. */
 uint32_t PadRumbleEffectIsMovementNo(void)
 {
-	uint32_t eax = 0;
-
-	eax = 0u;
-	return eax;
+	return 0u;
 }
 
 /* From vcPadUpdate, for the four ports: stops again the ones left pending (PadRumbleStopPending), counts
@@ -333,7 +297,7 @@ uint32_t PadRumbleEffectIsMovementNo(void)
    changed to the motors. */
 uint32_t vcPadRumbleUpdate(void)
 {
-	uint32_t device_handle = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, effect_index = 0, esi = 0, feedback = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pad = 0, port = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	uint32_t stack = 0, stack_8 = 0;
 
 	ebx = 0u;
@@ -370,8 +334,7 @@ uint32_t vcPadRumbleUpdate(void)
 				}
 				else if (eax == 0xFFFFFFFEu)
 				{
-					pad = stack_8;
-					vcPadRumbleStop(pad, &ignored, &ignored_2, &ignored_3);
+					vcPadRumbleStop(stack_8, &ignored, &ignored_2, &ignored_3);
 					stack = ebx;
 				}
 				else if (eax == 0xFFFFFFFFu)
@@ -390,14 +353,8 @@ uint32_t vcPadRumbleUpdate(void)
 					ebx = esi + 0xCu;
 					if (MEM32(esi + 0xCu) != 0x3E5u)
 					{
-						port = stack_8;
-						eax = vcPadGetHandle(port);
-						feedback = ebx;
-						device_handle = eax;
-						x86_call(xapi_XInputSetState, 0x0010FB3Fu, 2, device_handle, feedback);
-						ignored = g_eax;
-						ignored_2 = g_ecx;
-						ignored_3 = g_edx;
+						eax = vcPadGetHandle(stack_8);
+						x86_call(xapi_XInputSetState, 0x0010FB3Fu, 2, eax, ebx);
 						MEM32(esi + 8u) = 0u;
 					}
 					ebx = 0u;
@@ -419,19 +376,14 @@ uint32_t vcPadRumbleUpdate(void)
 					{
 						ecx = MEM32(esi - 0x10u);
 						eax = MEM32(esi - 0x14u);
-						effect_index = edi;
-						pad = stack_8;
-						PadSetVibration(pad, effect_index, &eax, &ecx);
+						PadSetVibration(stack_8, edi, &eax, &ecx);
 						break;
 					}
 				}
 			} while (stack != ebx);
 		}
 		else if (PadRumbleStopPending(eax) != ebx)
-		{
-			pad = eax;
-			vcPadRumbleStop(pad, &ignored, &ignored_2, &ignored_3);
-		}
+			vcPadRumbleStop(eax, &ignored, &ignored_2, &ignored_3);
 		esi += 0x80u;
 		eax = stack_8 + 1u;
 		stack_8 = eax;
@@ -443,7 +395,7 @@ uint32_t vcPadRumbleUpdate(void)
    only takes the intensity; another one is stopped first; effect 0 only stops. */
 void vcPadRumbleStart(uint32_t port, uint32_t effect, uint32_t intensity, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, effect_index = 0, esi = 0, ignored = 0, intensity_2 = 0, pad = 0;
+	uint32_t ebp = 0, ebx = 0, edi = 0, esi = 0, ignored = 0;
 	uint32_t saved_intensity = 0;
 
 	saved_intensity = intensity;
@@ -457,31 +409,21 @@ void vcPadRumbleStart(uint32_t port, uint32_t effect, uint32_t intensity, uint32
 	esi = PadRumbleSlots(ebp);
 	*p_eax = MEM32(esi);
 	if (*p_eax != 0u && *p_eax != ebx)
-	{
-		pad = ebp;
-		vcPadRumbleStop(pad, p_eax, p_ecx, &ignored);
-	}
+		vcPadRumbleStop(ebp, p_eax, p_ecx, &ignored);
 	if (ebx == 0u)
 	{
 		return;
 	}
 	if (MEM32(esi) == ebx)
 	{
-		intensity_2 = saved_intensity;
-		port = ebp;
-		vcPadRumbleSetIntensity(port, intensity_2, p_eax, p_ecx);
+		vcPadRumbleSetIntensity(ebp, saved_intensity, p_eax, p_ecx);
 		return;
 	}
 	edi = saved_intensity;
-	esi = 0u;
-	edx = ebx;
-	ecx = ebp;
-	PadRumbleSlotStart(ecx, edx, esi, edi);
-	effect_index = 0u;
-	pad = ebp;
+	PadRumbleSlotStart(ebp, ebx, 0u, edi);
 	*p_ecx = edi;
 	*p_eax = ebx;
-	PadSetVibration(pad, effect_index, p_eax, p_ecx);
+	PadSetVibration(ebp, 0u, p_eax, p_ecx);
 }
 
 /* Starts the pads: their platform's part, then the eight pads' records and vcPadSeen cleared. */
@@ -587,7 +529,7 @@ void vcPadClearPresses(uint32_t port, uint32_t *p_eax, uint32_t *p_edx, uint32_t
    then is no press. What fills the four pads after the ports' is not read yet. */
 uint32_t vcPadUpdate(void)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, header = 0, pad_state = 0, port = 0, read = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
 	uint32_t stack = 0, stack_8 = 0, stack_C = 0, stack_10 = 0, stack_14 = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 	double f0 = 0;
@@ -610,9 +552,7 @@ uint32_t vcPadUpdate(void)
 		MEM8(ebp + 0x1Bu) = 0x80u;
 		if (stack_C < 0x840u)
 		{
-			read = ebx;
-			port = edx;
-			vcPadRead(port, read);
+			vcPadRead(edx, ebx);
 			edx = stack_14;
 		}
 		if ((uint32_t)vcPadPlaybackIsOpen == 0u || (uint32_t)vcPadPlaybackActive == 0u)
@@ -627,16 +567,14 @@ uint32_t vcPadUpdate(void)
 		{
 			if ((uint32_t)vcPadPlaybackStopOnInput != 0u)
 			{
-				pad_state = ebx;
-				eax = vcPadReadHasInput(pad_state);
+				eax = vcPadReadHasInput(ebx);
 				edx = stack_14;
 				if (eax != 0u)
 					vcPadPlaybackInputTime = vcGameTime;
 			}
 			if (esi <= stack_C && edx - 4u < (uint32_t)vcPadRecordingPadCount)
 			{
-				header = ebx;
-				eax = vcPadPlaybackReadFrame(header);
+				eax = vcPadPlaybackReadFrame(ebx);
 				edx = stack_14;
 				vcPadPlaybackIsOpen = eax;
 			}
@@ -764,8 +702,7 @@ uint32_t vcPadRecordOpen(uint32_t name, uint32_t pad_count)
 		stack_C = vcInputRecordingFileName;
 	else
 		stack_C = eax;
-	name = stack_C;
-	eax = vcFileCreateSuccess(name);
+	eax = vcFileCreateSuccess(stack_C);
 	vcPadRecordIsOpen = eax;
 	vcPadRecordActive = 0u;
 	return eax;
@@ -791,7 +728,7 @@ uint32_t vcPadRecordClose(uint32_t edx)
    state. */
 uint32_t vcPadPlaybackOpen(uint32_t arg0, uint32_t name, uint32_t data_buffer, uint32_t buffer_size, uint32_t pad_count, uint32_t stop_on_input)
 {
-	uint32_t buffer = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, name_2 = 0, size = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0;
 	uint32_t saved_stop_on_input = 0, saved_pad_count = 0;
 
 	saved_pad_count = pad_count;
@@ -808,10 +745,7 @@ uint32_t vcPadPlaybackOpen(uint32_t arg0, uint32_t name, uint32_t data_buffer, u
 				eax = name;
 				if (eax == ebx || MEM8(eax) == ebx)
 					eax = vcInputRecordingFileName;
-				size = ecx;
-				buffer = edx;
-				name_2 = eax;
-				eax = vcFileReadCheckedBlock(name_2, buffer, size);
+				eax = vcFileReadCheckedBlock(eax, edx, ecx);
 				vcPadPlaybackInputTime = ebx;
 				vcPadPlaybackActive = ebx;
 				vcPadRecordingPadCount = saved_pad_count;
@@ -821,13 +755,12 @@ uint32_t vcPadPlaybackOpen(uint32_t arg0, uint32_t name, uint32_t data_buffer, u
 			}
 		}
 	}
-	eax = 0u;
 	vcPadPlaybackStopOnInput = ebx;
 	vcPadRecordingPadCount = ebx;
 	vcPadPlaybackInputTime = ebx;
 	vcPadPlaybackActive = ebx;
 	vcPadPlaybackIsOpen = 0u;
-	return eax;
+	return 0u;
 }
 
 /* Sets the flag (0x23D260) that tells vcPadUpdate to read the pads from the stream it was given
@@ -860,10 +793,7 @@ void vcPadPlaybackClose(uint32_t *p_eax, uint32_t *p_edx)
    the stream ended; 0 while neither has happened. */
 uint32_t vcPadPlaybackGetInputTime(void)
 {
-	uint32_t eax = 0;
-
-	eax = vcPadPlaybackInputTime;
-	return eax;
+	return vcPadPlaybackInputTime;
 }
 
 /* Sets the flag (0x23D264) that tells vcPadUpdate to write the pads to the stream it was opened on
@@ -884,7 +814,7 @@ uint32_t vcPadRecordSetActive(uint32_t active)
 /* Closes each port's open pad (XInputClose). */
 void vcPadCloseAll(uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t device_handle = 0, eax = 0, esi = 0;
+	uint32_t eax = 0, esi = 0;
 
 	esi = 0u;
 	do
@@ -892,8 +822,7 @@ void vcPadCloseAll(uint32_t *p_eax, uint32_t *p_edx)
 		eax = MEM32(esi + vcPadHandles_VA);
 		if (eax != 0u)
 		{
-			device_handle = eax;
-			x86_call(XInputClose, 0x001123F3u, 1, device_handle);
+			x86_call(XInputClose, 0x001123F3u, 1, eax);
 			eax = g_eax;
 			*p_edx = g_edx;
 		}
@@ -915,26 +844,20 @@ void vcPadIsOpen(uint32_t port, uint32_t *p_eax, uint32_t *p_edx)
 /* A port's pad's handle, 0 with none open. */
 uint32_t vcPadGetHandle(uint32_t port)
 {
-	uint32_t eax = 0;
-
-	eax = vcPadHandles(port);
-	return eax;
+	return vcPadHandles(port);
 }
 
 /* Asks which pads were taken out and put in since the last time (XGetDeviceChanges): closes the ones
    taken out and opens the ones put in (XInputOpen), their sticks' calibration started again. */
 void vcPadUpdateDevices(void)
 {
-	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, arg3 = 0, device_handle = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, pad_port = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0;
 	uint32_t t1 = 0;
 
 	g_esp = g_esp - 8u;
-	arg2 = g_esp;
-	arg1 = g_esp + 4u;
 	esi = 0u;
-	arg0 = 0x187114u;
 	vcPadOpened = 0u;
-	x86_call(XGetDeviceChanges, 0x00112453u, 3, arg0, arg1, arg2);
+	x86_call(XGetDeviceChanges, 0x00112453u, 3, 0x187114u, g_esp + 4u, g_esp);
 	edi = 0u;
 	do
 	{
@@ -945,27 +868,17 @@ void vcPadUpdateDevices(void)
 			edx = 0u;
 		else
 		{
-			device_handle = vcPadHandles(edi);
-			x86_call(XInputClose, 0x00112475u, 1, device_handle);
-			ignored = g_eax;
-			ignored_2 = g_edx;
+			x86_call(XInputClose, 0x00112475u, 1, vcPadHandles(edi));
 			edx = 0u;
 			vcPadHandles(edi) = 0u;
 		}
 		if ((MEM32(g_esp + 4u) & ebx) == 0u)
 		{
 			if (ebp != edx)
-			{
-				pad_port = edi;
-				PadQueryCapabilities(pad_port);
-			}
+				PadQueryCapabilities(edi);
 		}
 		else
 		{
-			arg3 = edx;
-			arg2 = edx;
-			arg1 = edi;
-			arg0 = 0x187114u;
 			MEM32(esi + vcPadCalibrations_VA) = edx;
 			MEM32(esi + vcPadCalibration_left_full_VA(vcPadCalibrations_VA)) = edx;
 			MEM16(esi + vcPadCalibration_left_x_min_VA(vcPadCalibrations_VA)) = 0x7FFFu;
@@ -977,18 +890,14 @@ void vcPadUpdateDevices(void)
 			MEM16(esi + vcPadCalibration_right_x_max_VA(vcPadCalibrations_VA)) = 0x8000u;
 			MEM16(esi + vcPadCalibration_right_y_min_VA(vcPadCalibrations_VA)) = 0x7FFFu;
 			MEM16(esi + vcPadCalibration_right_y_max_VA(vcPadCalibrations_VA)) = 0x8000u;
-			eax = x86_call(XInputOpen, 0x001124E9u, 4, arg0, arg1, arg2, arg3);
+			eax = x86_call(XInputOpen, 0x001124E9u, 4, 0x187114u, edi, edx, edx);
 			vcPadHandles(edi) = eax;
 			if (eax == 0u)
-			{
-				pad_port = edi;
-				PadQueryCapabilities(pad_port);
-			}
+				PadQueryCapabilities(edi);
 			else
 			{
 				vcPadOpened = 1u;
-				pad_port = edi;
-				PadQueryCapabilities(pad_port);
+				PadQueryCapabilities(edi);
 			}
 		}
 		edi++;
@@ -1076,7 +985,7 @@ void vcPadRead(uint32_t port, uint32_t read)
 {
 	uint8_t eax_2 = 0, ebx = 0, ecx = 0, edx = 0;
 	uint16_t eax_3 = 0, ecx_2 = 0, edx_2 = 0;
-	uint32_t arg0 = 0, arg1 = 0, eax = 0, edi = 0, esi = 0, port_2 = 0, state = 0;
+	uint32_t eax = 0, edi = 0, esi = 0;
 	uint32_t saved_read = 0;
 
 	g_esp = g_esp - 0x18u;
@@ -1088,9 +997,7 @@ void vcPadRead(uint32_t port, uint32_t read)
 		g_esp = g_esp + 0x18u;
 		return;
 	}
-	arg1 = g_esp;
-	arg0 = eax;
-	x86_call(xapi_XInputGetState, 0x001126B2u, 2, arg0, arg1);
+	x86_call(xapi_XInputGetState, 0x001126B2u, 2, eax, g_esp);
 	if (MEM8(g_esp + 6u) < 0x1Eu)
 		MEM8(g_esp + 6u) = 0u;
 	ebx = MEM8(g_esp + 7u);
@@ -1124,11 +1031,9 @@ void vcPadRead(uint32_t port, uint32_t read)
 	ebx = MEM8(g_esp + 8u);
 	MEM8(esi + 0x13u) = ecx;
 	MEM8(esi + 0x12u) = eax_2;
-	port_2 = edi;
-	state = g_esp;
 	MEM8(esi + 0xEu) = ebx;
 	MEM8(esi + 0x10u) = edx;
-	vcPadCalibrate(port_2, state);
+	vcPadCalibrate(edi, g_esp);
 	eax_3 = (uint16_t)MEM32(g_esp + 0x10u);
 	ecx_2 = (uint16_t)MEM32(g_esp + 0x12u);
 	MEM8(esi) = (int32_t)(MEM32(g_esp + 0xEu) + 0x8000u) >> 8;
@@ -1176,30 +1081,17 @@ void vcPadRead(uint32_t port, uint32_t read)
    buffer given (vcPadUpdate, in place of the real read). Hands back the last read's result. */
 uint32_t vcPadPlaybackReadFrame(uint32_t header)
 {
-	uint32_t bytes = 0, eax = 0, file = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, to = 0;
+	uint32_t eax = 0;
 	uint32_t saved_header = 0;
 
 	g_esp = g_esp - 8u;
 	saved_header = header;
 	MEM32(g_esp) = 0xFFFFFFFFu;
 	MEM32(g_esp + 4u) = 0xFFFFFFFFu;
-	x86_call(vcRandom_entry, 0x001128C3u, 0);
-	ignored = g_eax;
-	ignored_2 = g_ecx;
-	to = g_esp;
-	file = vcPadRecordingFile_VA;
-	x86_call(vcFileReadU32_entry, 0x001128D2u, 2, file, to);
-	ignored_3 = g_edx;
-	to = g_esp + 4u;
-	file = vcPadRecordingFile_VA;
-	x86_call(vcFileReadU32_entry, 0x001128E1u, 2, file, to);
-	ignored_3 = g_edx;
-	bytes = 0x18u;
-	to = saved_header;
-	file = vcPadRecordingFile_VA;
-	x86_call(vcFileReadIfOpen_entry, 0x001128F2u, 3, file, to, bytes);
-	eax = g_eax;
-	ignored_3 = g_edx;
+	vcRandom();
+	vcFileReadU32(vcPadRecordingFile_VA, g_esp);
+	vcFileReadU32(vcPadRecordingFile_VA, g_esp + 4u);
+	eax = vcFileReadIfOpen(vcPadRecordingFile_VA, saved_header, 0x18u);
 	g_esp = g_esp + 8u;
 	return eax;
 }
@@ -1207,13 +1099,7 @@ uint32_t vcPadPlaybackReadFrame(uint32_t header)
 /* Closes vcPadRecordingFile. */
 void vcPadRecordingFileClose(uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t file = 0;
-
-	file = vcPadRecordingFile_VA;
-	g_edx = *p_edx;
-	x86_call(vcFileClose_entry, 0x0011290Au, 1, file);
-	*p_eax = g_eax;
-	*p_edx = g_edx;
+	*p_eax = vcFileClose(vcPadRecordingFile_VA);
 }
 
 /* Whether a real pad's read has a button down, or a pad or memory unit was put in or taken out (what
@@ -1231,14 +1117,10 @@ uint32_t vcPadReadHasInput(uint32_t pad_state)
 		{
 			eax = saved_pad_state;
 			if (MEM8(eax + 0xEu) == 0u && MEM8(eax + 0xFu) == 0u && MEM8(eax + 0x10u) == 0u && MEM8(eax + 0x11u) == 0u && MEM8(eax + 0x12u) == 0u && MEM8(eax + 0x13u) == 0u && MEM8(eax + 4u) == 0u && MEM8(eax + 5u) == 0u && MEM8(eax + 0xAu) == 0u && MEM8(eax + 0xCu) == 0u && MEM8(eax + 0x14u) == 0u && MEM8(eax + 0x15u) == 0u)
-			{
-				eax = 0u;
-				return eax;
-			}
+				return 0u;
 		}
 	}
-	eax = 1u;
-	return eax;
+	return 1u;
 }
 
 /* The Xbox part of vcPadInit: XInitDevices, XGetDevices, then for each of the four ports resets its
@@ -1247,19 +1129,16 @@ uint32_t vcPadReadHasInput(uint32_t pad_state)
 void vcPadInitPlatform(void)
 {
 	uint16_t ebp = 0;
-	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, arg3 = 0, button = 0, device_type = 0, eax = 0, ebx = 0, edi = 0, esi = 0, stick = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0;
 	uint32_t saved_eax = 0;
 
 	g_esp = g_esp - 0x10u;
-	arg1 = g_esp;
-	arg0 = 2u;
 	MEM32(g_esp) = 0x187114u;
 	MEM32(g_esp + 4u) = 4u;
 	MEM32(g_esp + 8u) = 0x1871E8u;
 	MEM32(g_esp + 0xCu) = 8u;
-	x86_call(xapi_XInitDevicesThunk, 0x001129C3u, 2, arg0, arg1);
-	device_type = 0x187114u;
-	eax = x86_call(XGetDevices, 0x001129CDu, 1, device_type);
+	x86_call(xapi_XInitDevicesThunk, 0x001129C3u, 2, 2u, g_esp);
+	eax = x86_call(XGetDevices, 0x001129CDu, 1, 0x187114u);
 	ebx = 0u;
 	edi = 0u;
 	saved_eax = eax;
@@ -1281,19 +1160,13 @@ void vcPadInitPlatform(void)
 		MEM16(esi + vcPadCalibration_right_y_max_VA(vcPadCalibrations_VA)) = ebp;
 		if ((saved_eax & shl32(1u, (int)(edi & 0x1Fu))) != 0u)
 		{
-			arg3 = ebx;
-			arg2 = ebx;
-			arg1 = edi;
-			arg0 = 0x187114u;
-			eax = x86_call(XInputOpen, 0x00112A54u, 4, arg0, arg1, arg2, arg3);
+			eax = x86_call(XInputOpen, 0x00112A54u, 4, 0x187114u, edi, ebx, ebx);
 			vcPadHandles(edi) = eax;
 		}
 		edi++;
 		esi += 0x1Cu;
 	} while (esi < 0x70u);
-	button = 0xFu;
-	stick = 0x1Eu;
-	vcPadSetDeadZones(stick, button);
+	vcPadSetDeadZones(0x1Eu, 0xFu);
 	g_esp = g_esp + 0x10u;
 }
 

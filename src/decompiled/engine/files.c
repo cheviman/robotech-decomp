@@ -15,11 +15,10 @@
 uint32_t vcFileCreateSuccess(uint32_t name)
 {
 	uint32_t carry = 0;
-	uint32_t eax = 0, file = 0, name_2 = 0;
+	uint32_t eax = 0, name_2 = 0;
 
 	name_2 = name;
-	file = vcPadRecordingFile_VA;
-	eax = x86_call(vcFileCreate_entry, 0x001127FFu, 2, file, name_2);
+	eax = vcFileCreate(vcPadRecordingFile_VA, name_2);
 	carry = eax != 0u;
 	eax = 0u - eax;
 	eax = 0u - (eax - eax - carry);
@@ -33,7 +32,7 @@ uint32_t vcFileCreateSuccess(uint32_t name)
    size (vcPadPlaybackOpen's input file). */
 uint32_t vcFileReadCheckedBlock(uint32_t name, uint32_t buffer, uint32_t size)
 {
-	uint32_t bytes = 0, eax = 0, esi = 0, file = 0, ignored = 0, ignored_2 = 0, name_2 = 0, to = 0;
+	uint32_t eax = 0, esi = 0, name_2 = 0;
 	uint32_t saved_size = 0, saved_buffer = 0;
 
 	g_esp = g_esp - 8u;
@@ -42,46 +41,30 @@ uint32_t vcFileReadCheckedBlock(uint32_t name, uint32_t buffer, uint32_t size)
 	MEM32(g_esp + 4u) = 0u;
 	MEM32(g_esp) = 0u;
 	name_2 = name;
-	file = vcPadRecordingFile_VA;
-	eax = x86_call(vcFileOpen_entry, 0x0011283Cu, 2, file, name_2);
+	eax = vcFileOpen(vcPadRecordingFile_VA, name_2);
 	if (eax == 0u)
 	{
-		eax = 0u;
 		g_esp = g_esp + 8u;
-		return eax;
+		return 0u;
 	}
-	to = g_esp + 4u;
-	file = vcPadRecordingFile_VA;
-	x86_call(vcFileReadU32_entry, 0x00112852u, 2, file, to);
-	ignored = g_edx;
+	vcFileReadU32(vcPadRecordingFile_VA, g_esp + 4u);
 	if (MEM32(g_esp + 4u) != 1u)
 	{
-		eax = 0u;
 		g_esp = g_esp + 8u;
-		return eax;
+		return 0u;
 	}
-	to = g_esp;
-	file = vcPadRecordingFile_VA;
-	x86_call(vcFileReadU32_entry, 0x00112874u, 2, file, to);
-	ignored = g_edx;
+	vcFileReadU32(vcPadRecordingFile_VA, g_esp);
 	esi = saved_size;
 	eax = MEM32(g_esp);
 	if (MEM32(esi) < eax)
 	{
-		eax = 0u;
 		g_esp = g_esp + 8u;
-		return eax;
+		return 0u;
 	}
-	bytes = eax;
-	to = saved_buffer;
-	file = vcPadRecordingFile_VA;
-	x86_call(vcFileReadIfOpen_entry, 0x0011289Cu, 3, file, to, bytes);
-	ignored_2 = g_eax;
-	ignored = g_edx;
+	vcFileReadIfOpen(vcPadRecordingFile_VA, saved_buffer, eax);
 	MEM32(esi) = MEM32(g_esp);
-	eax = 1u;
 	g_esp = g_esp + 8u;
-	return eax;
+	return 1u;
 }
 
 void vcFileCreateSuccess_entry(void)

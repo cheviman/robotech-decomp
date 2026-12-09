@@ -15,7 +15,7 @@
 uint32_t MovieSkipPressed(uint32_t any_button)
 {
 	uint32_t zero = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, port = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	uint32_t stack = 0;
 
 	stack = any_button;
@@ -46,15 +46,10 @@ uint32_t MovieSkipPressed(uint32_t any_button)
 			eax += 0x210u;
 			ecx++;
 			if ((int32_t)eax >= 0x2BEA30)
-			{
-				eax = 0u;
-				return eax;
-			}
+				return 0u;
 		}
-		port = ecx;
-		vcPadClearPresses(port, &ignored, &ignored_2, &esi, &ignored_3);
-		eax = 1u;
-		return eax;
+		vcPadClearPresses(ecx, &ignored, &ignored_2, &esi, &ignored_3);
+		return 1u;
 	}
 	ecx = vcPad_pressed_back(vcPads(3));
 	esi = vcPad_pressed_right_thumb(vcPads(3));
@@ -81,30 +76,23 @@ uint32_t MovieSkipPressed(uint32_t any_button)
 		eax += 0x210u;
 		stack = stack + 1u;
 		if ((int32_t)eax >= 0x2BEA1C)
-		{
-			eax = 0u;
-			return eax;
-		}
+			return 0u;
 	}
-	port = stack;
-	vcPadClearPresses(port, &ignored, &ignored_2, &esi, &ignored_3);
-	eax = 1u;
-	return eax;
+	vcPadClearPresses(stack, &ignored, &ignored_2, &esi, &ignored_3);
+	return 1u;
 }
 
 /* Gives Bink the engine's DirectSound to play the movies' sound with (BinkSetSoundSystem,
    BinkOpenDirectSound). */
 void vcMovieSetSoundSystem(uint32_t edx)
 {
-	uint32_t arg0 = 0, arg1 = 0, eax = 0;
+	uint32_t eax = 0;
 
 	eax = DirectSound;
 	if (eax != 0u)
 	{
-		arg1 = eax;
-		arg0 = 0x175370u;
 		g_edx = edx;
-		x86_call(BinkSetSoundSystem, 0x00118714u, 2, arg0, arg1);
+		x86_call(BinkSetSoundSystem, 0x00118714u, 2, BinkOpenDirectSound_VA, eax);
 	}
 }
 
@@ -116,10 +104,7 @@ uint32_t vcMovieIsPlaying(uint32_t movie)
 
 	eax = MEM32(movie);
 	if (eax == 0u)
-	{
-		eax = 0u;
-		return eax;
-	}
+		return 0u;
 	carry = MEM32(eax + 0xCu) < MEM32(eax + 8u);
 	eax = 0u - (eax - eax - carry);
 	return eax;
@@ -129,14 +114,14 @@ uint32_t vcMovieIsPlaying(uint32_t movie)
 uint32_t vcMoviePath(uint32_t edx, uint32_t buffer, uint32_t name)
 {
 	uint8_t ecx = 0;
-	uint32_t arg2 = 0, arg3 = 0, arg4 = 0, eax = 0, edx_2 = 0, format = 0;
+	uint32_t eax = 0, edx_2 = 0;
 	uint32_t saved_eax = 0, saved_eax_2 = 0, saved_buffer = 0;
 
 	saved_buffer = buffer;
 	eax = name;
 	if (eax == 0u)
 	{
-		eax = x86_call(vcGetDataDir_entry, 0x0014075Du, 0);
+		eax = vcGetDataDir();
 		edx_2 = saved_buffer;
 		do
 		{
@@ -148,16 +133,11 @@ uint32_t vcMoviePath(uint32_t edx, uint32_t buffer, uint32_t name)
 		return eax;
 	}
 	saved_eax = eax;
-	eax = x86_call(vcGetPlatformName_entry, 0x0014073Eu, 0);
+	eax = vcGetPlatformName();
 	saved_eax_2 = eax;
-	eax = x86_call(vcGetDataDir_entry, 0x00140744u, 0);
-	arg2 = eax;
-	format = FormatMoviePath_VA;
-	buffer = saved_buffer;
-	arg3 = saved_eax_2;
-	arg4 = saved_eax;
+	eax = vcGetDataDir();
 	g_edx = edx;
-	eax = x86_call(crt_sprintf, 0x00140754u, 5, buffer, format, arg2, arg3, arg4);
+	eax = x86_call(crt_sprintf, 0x00140754u, 5, saved_buffer, FormatMoviePath_VA, eax, saved_eax_2, saved_eax);
 	return eax;
 }
 

@@ -13,6 +13,17 @@
 
 #include "decomp.h"
 #include "x86.h"
+#include "engine/classes.h"
+#include "engine/files.h"
+#include "engine/format.h"
+#include "engine/objects.h"
+#include "engine/random.h"
+#include "engine/rects.h"
+#include "engine/render.h"
+#include "engine/scene.h"
+#include "engine/screen.h"
+#include "engine/text.h"
+#include "engine/vector.h"
 
 uint32_t CinemaSkipSet(uint32_t skipping);
 uint32_t GameUpdate(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi);
