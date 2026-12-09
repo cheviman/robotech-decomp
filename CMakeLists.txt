@@ -76,9 +76,9 @@ file(GLOB_RECURSE RECOMP_GEN_SOURCES CONFIGURE_DEPENDS "src/recomp/gen/*.c")
 # The XDK's libraries the port answers whole at their API (PENDING, "The libraries"): their recompiled C
 # leaves the build, and a file of traps takes its place (console-decomp's xbox_libraries_out,
 # tools/console/xbox/docs/libraries.md), so that one of their functions reached stops the game and says
-# which. The names are the files of src/recomp/gen/xdk/ (out: dsound, xapi_usb, d3d8; still in: xapi,
-# crt). A function of a library out that src/*.c writes gets no trap, so the traps follow those files.
-set(ROBOTECH_XDK_OUT dsound xapi_usb d3d8)
+# which. The names are the files of src/recomp/gen/xdk/ (out: dsound, xapi_usb, d3d8, crt; still in:
+# xapi). A function of a library out that src/*.c writes gets no trap, so the traps follow those files.
+set(ROBOTECH_XDK_OUT dsound xapi_usb d3d8 crt)
 include(tools/console/xbox/cmake/libraries_out.cmake)
 file(GLOB XDK_HAND_SOURCES CONFIGURE_DEPENDS "src/*.c")
 xbox_libraries_out(RECOMP_GEN_SOURCES
@@ -109,7 +109,10 @@ set(GAME_SOURCES
     src/dsound_bridge.c
     src/sound_mixer.c
     src/clock_bridge.c
+    # the C runtime at its API: the maths, the printf family, and the heap, strings, compiler's helpers
     src/crt_math.c
+    src/crt_format.c
+    src/crt_bridge.c
     # the port's fixes of the game's own bugs, each behind a setting
     src/port_fixes.c
     # what two runs are compared by: each picture's hash, and the game's state with it
@@ -206,6 +209,29 @@ set_target_properties(xinput_stand_in test_video PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "$<1:${ROBOTECH_TESTS_DIR}>"
     LIBRARY_OUTPUT_DIRECTORY "$<1:${ROBOTECH_TESTS_DIR}>"
     ARCHIVE_OUTPUT_DIRECTORY "$<1:${ROBOTECH_TESTS_DIR}>")
+
+# The C runtime written by hand against its recompiled originals (tests/crt/test_crt.c): built only when
+# asked for (--target test_crt), as it takes the recompiled crt.c, which the game no longer does.
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+    set(CRT_ORIGINALS "${ROBOTECH_TESTS_DIR}/crt_originals.c")
+    add_custom_command(OUTPUT "${CRT_ORIGINALS}"
+        COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tests/crt/originals.py"
+                "${CMAKE_CURRENT_SOURCE_DIR}/src/recomp/gen/xdk/crt.c" "${CRT_ORIGINALS}"
+        DEPENDS tests/crt/originals.py src/recomp/gen/xdk/crt.c
+        VERBATIM)
+    add_executable(test_crt EXCLUDE_FROM_ALL tests/crt/test_crt.c src/crt_math.c src/crt_format.c
+        src/crt_bridge.c "${CRT_ORIGINALS}")
+    target_include_directories(test_crt PRIVATE
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/recomp
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/recomp/gen
+        ${CMAKE_CURRENT_SOURCE_DIR}/src/game
+        ${XBOXRECOMP_DIR}/include)
+    target_link_libraries(test_crt PRIVATE xboxrecomp d3d11 dxgi dxguid winmm dbghelp
+        $<IF:$<BOOL:${MINGW}>,xinput1_4,xinput>)
+    set_target_properties(test_crt PROPERTIES RUNTIME_OUTPUT_DIRECTORY "$<1:${ROBOTECH_TESTS_DIR}>")
+endif()
 
 # ── Game-specific additions ─────────────────────────────────────
 #

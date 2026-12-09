@@ -27,9 +27,7 @@
 
 #include <stdio.h>
 #include <stdint.h>
-#include <stddef.h>   /* ptrdiff_t */
-
-#include "crt_math.h"
+#include <stddef.h>   /* ptrdiff_t, NULL */
 
 /* ── ICALL trace ring buffer ───────────────────────────────── */
 
@@ -103,9 +101,7 @@ recomp_func_t recomp_lookup_manual(uint32_t xbox_va)
      * if (xbox_va == 0x00067890) return stub_00067890;
      * if (xbox_va == 0x000ABCDE) return fixed_sub_000ABCDE;
      */
-
-    /* the entries of the C runtime's math tables with no function of their own */
-    return crt_math_At(xbox_va);
+    return NULL;
 }
 
 /* ── Direct3D ──────────────────────────────────────────────── */

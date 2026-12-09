@@ -1,62 +1,290 @@
 /**
  *    Name:        crt_math.c
- *    Description: the entries of the C runtime's math tables that the recompiler has no function at
- *    Version:     0.1.0
+ *    Description: the entries of the XDK's C runtime that compute with the x87, in C
+ *    Version:     0.2.0
  *    Created:     01-12-2026
- *    Modified:    01-12-2026
+ *    Modified:    08-12-2026
  *    Author:      Sebastian Toyos
  *
- *    The C runtime's two-argument functions classify their arguments (a number, 0, infinite or not a
- *    number), take one of 16 addresses from a table of their own by the two classes, and jump there. Two
- *    addresses of fmod's table (0x001BB448) are in the middle of code where the disassembler found no
- *    function to start, and nothing else goes to them: 0x0014ABC8 (1 of the 16) and 0x0014AC6A (7). A jump
- *    to one was told and skipped, so both arguments stayed on the x87's stack, with one of them as
- *    the result. The other tables of these dispatchers have none missing (1-12-2026).
+ *    The game's maths from the C runtime: floor, modf, acos, asin, fmod, pow and the conversion of a float
+ *    to an integer (_ftol2). Their results go into the game's state, so they are the original's bits, not
+ *    the host library's: each rounds to the precision the caller's control word asks for after the same
+ *    operations as the original, which for acos, asin and pow are not the host's functions at all (acos is
+ *    atan2 of sqrt((1+x)(1-x)); pow is 2^(y log2 x), its fraction through expm1). The special cases give
+ *    what the original gives. tests/crt/test_crt.c compares them with the recompiled CRT.
  *
- *    Each takes both arguments off the stack and leaves its result there, as the machine code does, and
- *    the return address off the guest's. They work in the dispatcher's frame, in EBP.
+ *    The control words the original switches to meanwhile are left out: it computes pow in the caller's
+ *    precision, rounding to nearest, and fmod exactly, and puts the caller's back, so the emulated one is
+ *    never changed here. Neither is errno set: nothing reads it.
+ *
+ *    The compiler's own helpers (the _CI forms, _ftol2) take their arguments on the x87's stack.
  */
-#include <stddef.h>
+#include <float.h>
+#include <math.h>
+#include <stdint.h>
+#include <string.h>
 
-#include "recomp_types.h"
+#include "game/decomp.h"
 
-#include "crt_math.h"
+/* ── The x87's stack ─────────────────────────────────────────────────────────────────────────────── */
 
-#define INDEFINITE      0x001BB6FCu     /* the x87's indefinite value, 80 bits */
-#define ERROR_KIND(ebp) MEM8((ebp) - 0x90u)     /* in the dispatcher's frame: 0 none, 1 a domain error */
-
-/* The two arguments off the x87's stack, and the result on it. */
-static void result_of_two(double result)
+static double pop(void)
 {
+    double value = g_fp_stack[g_fp_top];
+
     g_fp_top = (g_fp_top + 1) & 7;
-    g_fp_stack[g_fp_top] = result;
+    return value;
 }
 
-/* 0x0014ABC8: the result is 0. */
-static void leave_zero(void)
+static uint64_t bits_of(double x)
 {
-    result_of_two(0.0);
+    uint64_t bits;
+
+    memcpy(&bits, &x, 8);
+    return bits;
+}
+
+/* The value the x87 gives for an operation with no result: the runtime loads it from its data. */
+static double indefinite(void)
+{
+    return recomp_f80_load(0xC000000000000000ull, 0xFFFFu);
+}
+
+static int signalling(double x)
+{
+    return x != x && !(bits_of(x) & 0x0008000000000000ull);
+}
+
+/* A NaN as an operation passes it on. With two of them, which one comes out was the host compiler's
+ * order of a sum in the recompiled runtime: here it is y's. */
+static double quieted(double x)
+{
+    uint64_t bits = bits_of(x) | 0x0008000000000000ull;
+
+    memcpy(&x, &bits, 8);
+    return x;
+}
+
+/* The value after the runtime's store and load of it in 80 bits, which it does with a NaN before it
+ * returns it: the emulated x87 keeps its sign and not its payload. */
+static double reloaded(double x)
+{
+    uint64_t mantissa;
+    uint16_t exponent = recomp_f80_store(x, &mantissa);
+
+    return recomp_f80_load(mantissa, exponent);
+}
+
+/* ── floor, modf, _ftol2 ─────────────────────────────────────────────────────────────────────────── */
+
+/* floor(x), the result in st(0) */
+void crt_floor(void)
+{
+    double x = MEMD(g_esp + 4u);
+
+    decomp_FpPush(x != x ? x + 1.0 : floor(x));
     g_esp += 4u;
 }
 
-/* 0x0014AC6A: the result is the indefinite value, and a domain error when none was told yet. */
-static void leave_indefinite(void)
+/* modf(x, &whole), the fraction in st(0), with x's sign */
+void crt_modf(void)
 {
-    uint32_t ebp = g_seh_ebp;
+    double x = MEMD(g_esp + 4u), whole, fraction;
 
-    result_of_two(recomp_f80_load(((uint64_t)MEM32(INDEFINITE + 4u) << 32) | MEM32(INDEFINITE),
-                                  MEM16(INDEFINITE + 8u)));
-    if ((int8_t)ERROR_KIND(ebp) <= 0)
-        ERROR_KIND(ebp) = 1u;
-    g_ebp = g_seh_ebp = ebp;
-    g_esp += 4u;
-}
-
-void (*crt_math_At(uint32_t address))(void)
-{
-    switch (address) {
-    case 0x0014ABC8u: return leave_zero;
-    case 0x0014AC6Au: return leave_indefinite;
-    default:          return NULL;
+    if (x != x) {
+        whole = fraction = x + 1.0;
+    } else {
+        whole = trunc(x);
+        fraction = copysign(isinf(x) ? 0.0 : x - whole, x);
     }
+    MEMD(MEM32(g_esp + 12u)) = whole;
+    decomp_FpPush(fraction);
+    g_esp += 4u;
+}
+
+/* _ftol2: st(0) off the stack, truncated, in edx:eax. The original rounds to the nearest and then
+ * steps back by the sign of what that left over (the decompiled C has the same inline, x86.h). */
+void crt_ftol2(void)
+{
+    double value = pop();
+    int64_t n = recomp_fist(value, g_fp_control_word, 64);
+
+    if ((uint32_t)n != 0u || ((uint64_t)n >> 32 & 0x7FFFFFFFu) != 0u) {
+        uint32_t left_over = float_to_bits((float)RECOMP_FP_PC(value - (double)n));
+
+        if (!(float_to_bits((float)value) & 0x80000000u)) {
+            if (left_over > 0x80000000u)
+                n -= 1;
+        } else if ((left_over ^ 0x80000000u) > 0x80000000u) {
+            n += 1;
+        }
+    }
+    g_eax = (uint32_t)n;
+    g_edx = (uint32_t)((uint64_t)n >> 32);
+    g_esp += 4u;
+}
+
+/* ── acos, asin ──────────────────────────────────────────────────────────────────────────────────── */
+
+/* The sine or cosine that goes with x, sqrt((1+x)(1-x)), for |x| < 1. */
+static double other_leg(double x)
+{
+    double above = RECOMP_FP_PC(1.0 + x), below = RECOMP_FP_PC(1.0 - x);
+    double product = RECOMP_FP_PC(above * below);
+
+    return RECOMP_FP_PC(sqrt(product));
+}
+
+static double arc(double x, int cosine)
+{
+    double magnitude = fabs(x);
+
+    if (x != x)
+        return signalling(x) ? RECOMP_FP_PC(x + 1.0) : x;
+    if (magnitude < 1.0)
+        return cosine ? atan2(other_leg(x), x) : atan2(x, other_leg(x));
+    if (magnitude > 1.0)
+        return indefinite();
+    if (cosine)
+        return x < 0.0 ? 3.14159265358979323846 : 0.0;
+    magnitude = recomp_f80_load(0xC90FDAA22168C235ull, 0x3FFFu);        /* pi / 2 */
+    return x < 0.0 ? -magnitude : magnitude;
+}
+
+void crt_CIacos(void)
+{
+    decomp_FpPush(arc(pop(), 1));
+    g_esp += 4u;
+}
+
+void crt_CIasin(void)
+{
+    decomp_FpPush(arc(pop(), 0));
+    g_esp += 4u;
+}
+
+/* ── fmod ────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* The runtime sorts each argument into a number, zero, infinite or not a number, and has an entry of a
+ * table for each pair. Not C's rules: an infinite y gives no result, and a zero x gives +0. */
+static double remainder_of(double x, double y)
+{
+    if (x != x)
+        return y != y ? quieted(y) : reloaded(x);
+    if (y != y)
+        return reloaded(y);
+    if (isinf(x) || isinf(y) || y == 0.0)
+        return indefinite();
+    if (x == 0.0)
+        return 0.0;
+    do                                  /* fprem takes off up to 63 bits of the quotient at a time */
+        x = recomp_fprem(x, y, 0);
+    while (g_fp_cc & 0x0400u);
+    return x;
+}
+
+/* _CIfmod: x in st(1) and y in st(0), the remainder of x / y with x's sign in their place */
+void crt_CIfmod(void)
+{
+    double y = pop(), x = pop();
+
+    decomp_FpPush(remainder_of(x, y));
+    g_esp += 4u;
+}
+
+/* ── pow ─────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* 0: y is not a whole number; 1: an odd one; 2: an even one. The half is rounded to the caller's
+ * precision, except in _powhlp, which computes with all 64 bits. */
+static int whole_kind(double y, int exact)
+{
+    double half;
+
+    if (recomp_frndint(y, 0) != y)
+        return 0;
+    half = exact ? y * 0.5 : RECOMP_FP_PC(y * 0.5);
+    return recomp_frndint(half, 0) == half ? 2 : 1;
+}
+
+/* 2^(y log2 x) for x > 0, as the original takes it apart: into the nearest whole number, which scales,
+ * and the rest, through expm1. */
+static double positive_power(double x, double y)
+{
+    double t = y * log2(x);
+    double whole = recomp_frndint(t, 0);
+    double below = RECOMP_FP_PC(whole - t);
+    double part = expm1(-below * 0.69314718055994530942);
+
+    return recomp_fscale(RECOMP_FP_PC(part + 1.0), whole);
+}
+
+/* One of the two infinite (the runtime's _powhlp). */
+static double pow_of_infinite(double x, double y)
+{
+    double magnitude = x < 0.0 ? -x : x;
+    int kind;
+
+    if (isinf(y)) {
+        if (magnitude == 1.0)
+            return indefinite();
+        return (magnitude > 1.0) == (y > 0.0) ? (double)INFINITY : 0.0;
+    }
+    if (x > 0.0)
+        return y > 0.0 ? (double)INFINITY : y < 0.0 ? 0.0 : 1.0;
+    kind = whole_kind(y, 1);
+    if (y > 0.0)
+        return kind == 1 ? -(double)INFINITY : (double)INFINITY;
+    if (y < 0.0)
+        return kind == 1 ? -0.0 : 0.0;
+    return 1.0;
+}
+
+/* A result that is not a finite number goes to the runtime's error handling as one too large, which
+ * hands back what the caller's rounding gives for it: infinite, or the largest number when that rounding
+ * goes towards zero. One that is not a number (y log2 x infinite) is taken as below zero. */
+static double in_range(double result)
+{
+    int rounding = g_fp_control_word >> 10 & 3;          /* 0 nearest, 1 down, 2 up, 3 towards zero */
+    int above = result > 0.0;
+    double largest;
+
+    if (isfinite(result))
+        return result;
+    largest = rounding == 3 || rounding == (above ? 1 : 2) ? DBL_MAX : (double)INFINITY;
+    return above ? largest : -largest;
+}
+
+static double power(double x, double y)
+{
+    int kind;
+    double result;
+
+    if (y != y)
+        return RECOMP_FP_PC(quieted(y));
+    if (x != x)
+        return RECOMP_FP_PC(reloaded(x));
+    if (isinf(x) || isinf(y))
+        return pow_of_infinite(x, y);
+    if (x == 0.0) {
+        if (y == 0.0)
+            return 1.0;
+        result = y > 0.0 ? 0.0 : (double)INFINITY;
+        return signbit(x) && whole_kind(y, 0) == 1 ? -result : result;
+    }
+    if (x > 0.0)
+        return in_range(positive_power(x, y));
+    kind = whole_kind(y, 0);
+    if (!kind)
+        return indefinite();
+    result = positive_power(-x, y);
+    return in_range(kind == 1 ? -result : result);
+}
+
+/* _CIpow: x in st(1) and y in st(0), x^y in their place */
+void crt_CIpow(void)
+{
+    double y = pop(), x = pop();
+
+    decomp_FpPush(power(x, y));
+    g_esp += 4u;
 }

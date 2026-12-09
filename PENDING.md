@@ -28,7 +28,11 @@ decide ("To decide", below).
 |---|---|---|
 | a | Every scenario the same in state, picture and sound | No. **The port repeats itself exactly**: every picture, the state and the sound, in fourteen scenarios. **Against xemu**, the state is the same to the bit, in all that was compared, in seven of nine, and in the other two there are records on one side only; the pictures are within limits still provisional, but the water is different in three levels, plainly in one; the sound is not compared. They still play little: three fight, two lose a mission (by its dumped frames alone) and none wins one. The 57 levels have a reference, 50 of them of some dumped frames alone |
 | b | The structure check at 0 | **Yes** (1-12-2026): `tools/check_c_structure.py`, 0 problems in the 4,424 functions, with the final sources of round 2. What it does not see is in "(b)", below |
+<<<<<<< HEAD
 | c | Nothing read from the original's image, and the game's structures in the host's memory (decision 2) | No. `default.xbe` is loaded at the start; 66 of the game's functions by the audit's count (168 on 30-11-2026), the CRT, Bink and part of XAPI run recompiled; 30 switches go by addresses of the original's code |
+=======
+| c | Nothing read from the original's image, and the game's structures in the host's memory (decision 2) | No. `default.xbe` is loaded at the start; 168 of the game's 4,657 functions (by the audit's count), Bink and part of XAPI run recompiled, and four of the CRT's that the files hold as the game's (the rest of the CRT is out, 8-12-2026); 30 switches go by addresses of the original's code |
+>>>>>>> claude/crt-standard-c-2c8931
 | d | The assets loaded by name | No. The game loads none of the files `tools/assets` extracts |
 | e | The closing list: coverage, names and descriptions, files by subject, the README, a build from nothing | No |
 | f | An SDL build for Windows, from nothing, played by Sebas | Not started. Today's build was made from nothing once, on this machine (round 1) |
@@ -118,9 +122,15 @@ the one to hold to is for Sebas to say.
 
      Where each is and how to go on is in its own notes, not in git (`build/ronda2/levels/notes.md`,
      `build/ronda2/xemu/NOTES.md`).
+<<<<<<< HEAD
 3. **The rest of the game's code in C**: the `_Startup` functions, the x87's and the others. **First part done** (8-12-2026): the `_Startup` functions and the others whose cause was in the tools; what is left is in "(c)".
 4. **The libraries and the start**: Bink, the CRT, the rest of XAPI, the title's start, and a build with no
    recompiled code in it.
+=======
+3. **The rest of the game's code in C**: the `_Startup` functions, the x87's and the others.
+4. **The libraries and the start**: Bink, the rest of XAPI, the title's start, and a build with no
+   recompiled code in it. The CRT is done (8-12-2026).
+>>>>>>> claude/crt-standard-c-2c8931
 5. **The data and the XBE**: starting data and tables as named assets, a start without the XBE, the choice
    about the assets (d).
 6. **The C clean to 99%**: direct calls, frames, arguments, types, the locals' names; the names and
@@ -169,7 +179,9 @@ Answered: 1 to 7 (8-12-2026 the last four). The other proposals are only that.
    Windows (the same day), and against the other systems. Proposed: standard C, and the interface for what
    is the system's. **Answered (Sebas, 8-12-2026): as proposed**, with the port in mind: what is plain C
    (`memcpy`, `sprintf`, the maths, `malloc`) to standard C, and what is the system's (files, time,
-   threads) through the port's interfaces.
+   threads) through the port's interfaces. **Done** (8-12-2026; "The libraries", below). Two things are not
+   the host's: `printf` and the maths keep the original's algorithms in C, since the host's give other
+   bits, and `malloc` stays on XAPI's heap until the structures move to the host's memory (2).
 7. **Bink**: a free decoder while playing, or the movies turned into an open format as the assets are
    extracted. By licences, size and what is lost. **Answered (Sebas, 8-12-2026): Bink out, free formats,
    behind an interface**: the movies turned into an open format as the assets are extracted, and the game's
@@ -431,7 +443,8 @@ some seconds; the default run leaves them out, and they are run by their name.
     disassembler has no function: 0x0014ABC8 (one entry: both arguments off, and 0) and 0x0014AC6A (seven: both
     off, the indefinite value and a domain error). The port skipped the jump, so both arguments stayed
     on the x87's stack, with one of them as the result. No other table of those dispatchers has one missing.
-    Both are written in `src/crt_math.c`, which `recomp_lookup_manual` finds. **Done** (1-12-2026, build
+    Both were written in `src/crt_math.c`, which `recomp_lookup_manual` found (since 8-12-2026 `fmod` is C
+    there, whole, with the same table of cases). **Done** (1-12-2026, build
     a4d29324, no compiler warnings): none of the three levels skips a call (449, 419 and 1,018 were in one run
     of each before), and the fourteen scenarios are as their references in every picture, the state and the
     sound. Each level ran twice with the same frames. What changed in the dumped frames: 6 of m902's 41 (dark
@@ -597,7 +610,7 @@ audit does):
 
 **The libraries** still in: Bink (9 entries used once the 39 functions the files misplace are told apart;
 `lib_boundary.py` counts 11, with the two only Bink calls; 11 of the 212 functions wait for it): L
-(old 242-244). The CRT (42 told so, 69 by `lib_boundary.py`, of which the game calls 27): L (old 245-249).
+(old 242-244).
 XAPI's 38 entries left, the game calling 11, and 6 wrapped: L (old 157-168), its saves, byte for byte, M
 (old 195-196), and the title's start and heap, M (old 164-167). The section below has what is known of each.
 
@@ -641,7 +654,7 @@ DirectSound and XAPI, the CRT, RAD's Bink) are no target of the decompilation; t
   trap in place of each of its functions, which stops the game and names the function if one is reached.
   The scenarios passing with the library out is the proof. They compare frames and saves, not sound.
   The frontier today: D3D8 77 entries (all by hand), XAPI 66 (22 by hand, 6 wrapped, 38 left), the CRT 69
-  (all left), Bink 11 (all left).
+  (45 by hand, 24 left to the traps), Bink 11 (all left).
 - **DirectSound**: out of the build (29-11-2026): its 29 entries and its four static constructors answered
   by hand (`src/dsound_bridge.c`, mixed to XAudio2), 327 functions trapped, none reached in the nine
   scenarios. The switch to the XDK's own on the emulated APU (`RECOMP_AC97_READY`) went with it. Left,
@@ -738,11 +751,35 @@ DirectSound and XAPI, the CRT, RAD's Bink) are no target of the decompilation; t
 - **Bink**: replaced outright, no RAD code in the port: the movies decoded by a free decoder (or turned into
   an open format when the assets are extracted), the engine's movie player (`0x00118740`, `0x00118980`,
   `0x00118940`) fed from it.
-- **The CRT** (LIBCMT, about 180 functions: memory, strings, `sprintf`, maths, `qsort`, `rand`, files, the
-  start-up): each one to its Windows equivalent (Sebas, 29-11-2026: "hay que convertirlas al equivalente de
-  win y listo"). Where the scenarios show a frame differ (`rand`'s sequence, `sprintf`'s rounding of a
-  float, the x87 maths), that one is made to match the original (Sebas, 29-11-2026: "lo que vos decis que
-  cambian el sentido del juego hay que acomodarlo").
+- **The CRT** (LIBCMT): out of the build (8-12-2026, decision 6): `crt` in `ROBOTECH_XDK_OUT`, 201 of its
+  246 functions in `xdk/crt.c` traps and the 45 that something outside it calls written by hand. Sebas,
+  29-11-2026: "lo que vos decis que cambian el sentido del juego hay que acomodarlo".
+  - `src/crt_math.c`: `floor`, `modf`, `_ftol2`, `_CIacos`, `_CIasin`, `_CIfmod`, `_CIpow`, by the
+    original's operations: the host's functions give other bits, and `fmod`'s special cases are not C's.
+  - `src/crt_format.c`: `sprintf`, `vsprintf`, `_snprintf`, `_snwprintf`, `vswprintf`, MSVC 7.1's own, its
+    conversion of a float included: the host's rounds a tie to even and gives every digit, where the
+    original rounds it up and writes zeros past the 17th. The game has one format of a float,
+    `%s: %2.1f%%`.
+  - `src/crt_bridge.c`: `malloc`, `calloc`, `free` (over XAPI's heap, as the runtime's); the strings and
+    `qsort` (the original's, which leaves equal items in an order of its own); the compiler's helpers
+    (`_chkstk`, `__SEH_prolog` and `__SEH_epilog`, the 64-bit ones); `time`, through the clock and
+    `sys.h`; `srand`, which does nothing since the XBE has no `rand`; the start-up's four, which have
+    nothing to do; `_amsg_exit`.
+  - **The 24 entries left to the traps**: the exception handlers (xboxrecomp raises none through the guest's
+    chain), the insides of the x87 maths that their tables point at, the float formats `_cfltcvt_init`
+    stores and `printf` no longer calls, `_vsnprintf` and `__allshr` (only D3D8 and the USB stack called
+    them), `_exit` and the end of stdio.
+  - **Checked** (8-12-2026): `tests/crt/test_crt.c` (`--target test_crt`) runs 35 of the 45 and
+    their recompiled originals over the same arguments, some 3.3 million cases, and they leave the same: the
+    maths under seven control words (with two NaNs, only that a NaN comes out), `printf` with random
+    formats, the strings, `qsort`, the helpers. With the library out, the fourteen scenarios are as their
+    references in every picture, the state and the sound, with no trap reached, and the 23 checks of
+    `tools/check_pads.py` are as they have to be.
+  - **Not run**: the levels' scenarios (`tests/scenarios/levels/`) with the library out. S.
+  - **Not compared**: the other ten, the heap, the date and the start-up, which are the system's. `errno`
+    is no longer set: nothing outside the runtime read it.
+  - **Left**: `crt_fpclear`, `crt_cfltcvt_init`, `crt_fpmath` and `crt_purecall` are still recompiled, in
+    `game/unsorted.c`: `symbols/symbols.txt` has them out of the CRT's file. S.
 - DirectSound: `lib_boundary.py` finds 33 of its 34 entries by hand. The other,
   `DirectSound_CMcpxAPU_DeletingDtor` (0x16A70E), is a trap that a jump in XAPI's stretch reaches; whether
   anything gets there, and to the 3 functions that only return, has not been read. S. (old 149-151)
@@ -1157,6 +1194,7 @@ Found in round 2, and not decided either. All are in the decompiled C; what else
   sound and hands them all to the row's handler. Whether the game ever calls it that soon is not known.
 - A voice cut to 0.1 s is a lead, not one of these yet ("Faults that no scenario sees").
 
+<<<<<<< HEAD
 Found as the names were taken by subject (8-12-2026), and not decided either. Read in the code, not seen in
 play:
 - **A Zentraedi cruiser's turret never leads its target**: the aim of `ZenCruiserTurret1`
@@ -1185,6 +1223,13 @@ Read by the lanes that checked the models' names (8-12-2026), each once and none
 - `vcWater_Copy` passes on the material and the ripples' particles, not the splash's nor the second material.
 - Two of the AI's groups (`AIGroupFindNearestMember` always answers 0; `AIGroupMemberSteerToCentre` divides
   its sum at every call) never run: nothing sets a group's mode.
+=======
+Found as the CRT went over (8-12-2026), not decided either:
+- **`vcStrLower` hands `tolower` its characters with their sign**: for a byte of 0x80 or more the runtime's
+  `tolower` reads below its table, so some are changed by 0x20 and some are not, by what the XBE holds there
+  (`src/crt_bridge.c` keeps it, `UPPER_BELOW_ZERO`). Whether the game lowers a string with such a byte was
+  not looked at.
+>>>>>>> claude/crt-standard-c-2c8931
 
 From Asomodai's recomp (`robotech-battlecry-xbox-recomp`, `docs/research/AUDIO_REGION_FIX.md`, 23-11-2026; not
 checked here):

@@ -335,7 +335,10 @@ src/sound_mixer.c       mixes the game's sounds from its memory (PCM, Xbox ADPCM
 src/state_record.c      records each picture's hash and the game's state with it (off by default)
 src/state_layout.h      what is recorded of the state, with the functions that show what each thing is
 src/trace/              what records the functions that run, for a build of its own (off by default)
-src/crt_math.c          two entries of the C runtime's fmod table that the recompiler has no function at
+src/crt_math.c          the C runtime's maths as the game calls them, with the original's bits
+src/crt_format.c        the C runtime's printf family, its conversion of a float included
+src/crt_bridge.c        the rest of what is called of the C runtime: the heap, strings, qsort, the compiler's
+                        helpers, the date
 src/clock_bridge.c      the clock tied to the frames, for runs compared frame for frame
 src/port_fixes.c        the port's fixes of the game's own bugs, each behind a setting that is on by default
 tests/scenarios/        the scripted scenarios and their references (tools/scenario.py): the dumped frames and,
@@ -345,6 +348,8 @@ tests/scenarios/levels/ a short scenario for each other level, with its dumped f
                         LEVELS.md has which one covers each level
 tests/pads/             the stand-in for Windows' XInput whose pads tools/check_pads.py scripts
 tests/video/            the checks of the video interface (build/tests/test_video.exe)
+tests/crt/              the C runtime's functions written by hand against their recompiled originals
+                        (--target test_crt; build/tests/test_crt.exe)
 xboxrecomp.txt          the version of xboxrecomp this project is built with
 cmake/                  the check of that version, as the build is configured and each time it is built
 src/recomp/gen/         the recompiled C, laid out by subject: xdk/, bink/, engine/, game/ (ignored by git;
@@ -413,8 +418,8 @@ licenses/               licenses of the code this project starts from
 - **Game code.** xboxrecomp lifts the XBE's x86 code into C, a function per function, with the CPU's
   registers and flags as variables and the Xbox's memory at the addresses the game expects; the C is
   compiled into a native executable. A function that is decompiled takes its recompiled version's place.
-  Of the libraries the game linked statically, Direct3D, DirectSound and XAPI's USB side are not run: the
-  port answers what the game calls of them. Bink, the C runtime and the rest of XAPI run as recompiled
+  Of the libraries the game linked statically, Direct3D, DirectSound, XAPI's USB side and the C runtime
+  are not run: the port answers what the game calls of them. Bink and the rest of XAPI run as recompiled
   code too.
 - **Kernel.** The Xbox kernel calls the game imports are answered by the runtime with the host's
   operating system: files from `game/`, threads, events, memory.
