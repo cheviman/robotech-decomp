@@ -1747,8 +1747,8 @@ field    vcPad  000  left_x                     f32   # the left stick's x: its 
 field    vcPad  004  right_x                    f32   # the right stick's x
 field    vcPad  008  left_y                     f32   # the left stick's y, up positive
 field    vcPad  00C  right_y                    f32   # the right stick's y, up positive
-field    vcPad  010  left_thumb                 f32   # the left stick pressed in
-field    vcPad  014  right_thumb                f32   # the right stick pressed in
+field    vcPad  010  left_thumb                 f32   # the left stick pressed in: -1 when let go, not 0 (vcPadUpdate)
+field    vcPad  014  right_thumb                f32   # the right stick pressed in: -1 when let go, not 0 (vcPadUpdate)
 field    vcPad  018  up                         f32   # the d-pad's up
 field    vcPad  01C  down                       f32   # the d-pad's down
 field    vcPad  020  left                       f32   # the d-pad's left
@@ -1921,7 +1921,7 @@ param   Player_Update     arg2  time
 param   GunHit            arg5  weapon
 param   SniperHit         arg5  weapon
 comment EntityTakeDamage An entity's answer to the damage message (0xF001; the message's third word the amount, its second who dealt it): takes the amount off its +0x17C while that is above 0 and the rest off its hit points (+0x174). On an entity a player controls, with one player, the amount is 0 under SUPERMECH's invincibility (Cheats' 1) or while the count of Stats' tally 1 is above 0, and in the play mode 2 (GameModeGet) it is scaled by Difficulty, 0.7 on 0 and 1.1 on 2. Then the effects of its record of damage by how much of its hit points is left.
-comment EntityRecharge Brings an entity's stores back up over an update, each by a rate of its EntitySpec times 0.033 up to its most: with one player its hit points (+0x174, hit_points_refill, 0 for every type); its gun ammo (+0xA8, gun_ammo_refill up to gun_ammo) unless its flag 4, or its flags 8 and 2, are on, full at once on an entity a player controls under SPACEFOLD's cheat (Cheats' 8); its missiles (+0xB0, missiles_refill up to missiles) unless its flag 8 is on, three times as fast on an entity a player controls under MARSBASE's (0x10); and its +0x178 by the words at +0x1C and +0x18 of its EntitySpec.
+comment EntityRecharge Brings an entity's stores back up over an update by its EntitySpec's refill rates: hit_points (one player only), gun_ammo (not while it fires), missiles (not while the second trigger is held) and boost_energy (not while it boosts; a tenth of the most as it climbs back above nothing). SPACEFOLD's cheat fills a player's gun ammo at once and MARSBASE's brings back its missiles three times as fast.
 comment Player_Update A Player's update, every frame (its GameObjectEntry's update, set by PlayerStateMachineInit): while its entity's flag 0x2000 is on, a sound of the set at 0x1EB398 every 165 ms; with two players, once its +0x3B8's time has passed, its entity's model's scene flag 0x10 off; with one player and DEATHGRIP's cheat (Cheats' 0x4000), once its entity's first target locked on (the entity's +0x1A8) has stayed the same for 250 ms, X on its pad (unless ControllerItemsDisabled has it off) sends that target a damage of 100000. With its entity gone, its +0x3A0 becomes PlayerIdleControls.
 comment GunHit What a shot of a gun (Weapon 0, 1, 23, 24 and 34: GunPodWeaponCreate sets it on the shot's scene object) does to what it hits: sends it the damage (0xF001) of the weapon's WeaponSpec, 100000 under BACKSTABBER's cheat (Cheats' 0x400) when an entity a player controls fired it; then the hit's effects.
 comment SniperHit What a shot of Weapon 2 does to what it hits, the one SNIPER's cheat is read for (its text: one shot sniper kills): sends it the damage (0xF001), the weapon's +0x2C (a fixed one past twice its WeaponSpec's damage with two players and the flag at 0x1BC6B4; times the factor at 0x1A5BE4 on Entity 41 and 55), 100000 under BACKSTABBER's (0x400) or SNIPER's (0x800) when an entity a player controls fired it; then the hit's effects.
@@ -2772,7 +2772,7 @@ field   ChunksConstants  048  throw_angle   f32
 # type's objects share, and a veritech's first word points at the one of its mode and its pack: the battloid
 # on a level with a terrain, the battloid on one without, the guardian and the fighter, with no pack and with
 # the super veritech pack, and the two battloids with the sumo pack (VeritechSetPack picks it from a table of
-# mode and pack). One function a model fills the ten (VeritechConstantsInit the VF-1SX's), and each record's
+# mode and pack). One function a model fills the ten (VF1SModelInitSpecs the VF-1SX's), and each record's
 # constants are 0xF4 bytes from its mass, laid out as EntityConstants but for the hit points: the ten
 # records' hit_points point at one constant, the first of the model's, 8 bytes after its name.
 struct  VeritechConstants  F4                       # the constants of a veritech model in one mode with one pack: what that EntitySpec's words point at
@@ -3268,7 +3268,7 @@ field   WeaponShot  38  direction     f32[3]         # where the sniper's shot g
 field   WeaponShot  48  damage_scale  f32            # what the sniper's shot multiplies its damage by: its charge over its cost (VeritechSniperFire); 1 from the other three fire functions
 field   WeaponShot  4C  cost_scale    f32            # what the cost is multiplied by: 1 from the veritech's fire functions but the sniper's (the charge over the cost again); 0.5 from the female power armour's for its paired guns (FemalePowerArmorFireAutoCannonsAndMissiles)
 field   WeaponShot  50  fired         u32            # set to 1 by the weapon's fire function when it fired
-001E6834  var   PlayerShotsFired     u32[2]          # the shots each player's entity has fired: WeaponFire adds WeaponShot.shots for Players[0] and Players[1]
+001E6834  var   PlayerShotsFired     u32[2]          # the shots each player's entity has fired (WeaponFire adds WeaponShot.shots); with one player, [1] gets those of every unit no player controls
 001E6824  var   PlayerMissilesFired  u32[2]          # the missiles each player's entity has launched (WeaponFireMissiles)
 struct  Player  40C                                  # a player's object (its type registers 0x40C bytes)
 field  Player  044  entity  u32  @Entity # the handle of the entity it controls; 0 once that is destroyed (VeritechUpdate). The HUD's gauges draw this entity's
@@ -3564,7 +3564,7 @@ comment ActionTypesShutdown What GameSystemsShutdown calls for the Action types:
 0003CCB0  func  ScreenElementIsSelected
 comment ScreenElementIsSelected Whether a screen element is chosen (its flag 1, the one ScreenElementSelect sets and ScreenElementDeselect clears): VersusSetupScreenReadPad reads the menu's options with it.
 0003D190  func  PlayerRequestModeChange
-comment PlayerRequestModeChange Sends the entity a player controls the message that asks for another mode (0x3ED, as PlayerControlsReadButtons does) with the mode's number: 0 and 1 are VeritechFighterChangeMode's battloid and guardian, 3 the sniper (VeritechBattloidSpecialAction).
+comment PlayerRequestModeChange Sends the entity the player controls the message that asks for another mode: 0 battloid, 1 guardian, 2 fighter, 3 sniper (VeritechBattloidChangeMode, VeritechGuardianChangeMode, VeritechFighterChangeMode answer it).
 0003E870  func  PlayerGetStartingUnit
 comment PlayerGetStartingUnit What a player's object has from its level: the number of the Entity type it starts as (+0x3EC) and the mode it asks for (+0x3F0) PlayerSetupUnit makes it with and PlayerRespawnUnit reads; with a demo playing or GameplayLevelIsOn set it is the VF-1J (0x1C).
 000513B0  func  ZenRetrievalGetParameters
@@ -4250,10 +4250,10 @@ field   FemalePowerArmor  294  weapon_mode  s32       # the weapon mode it is in
 
 # ======== the game by subject, player (build/sessions5/player/: read by a Claude Sonnet agent 26-11-2026, crossed and reviewed) ========
 struct  PlayerView  34C                                # a player's camera: the record embedded in the Player at +0x50 (the Player's +0x39C, its HUD, comes right after it)
-field   PlayerView  000  camera      u32               # the camera it renders with; that camera's +0x2C0 to +0x2CC are the viewport's x, y, width and height (PlayerCameraUpdateViewport halves them in two-player play; PlayerCameraUpdate shrinks the loser's and widens the winner's in a versus)
+field   PlayerView  000  camera      u32               # the camera it renders with; that camera's +0x2C0 to +0x2CC are the viewport's x, y, width and height (PlayerCameraSetMode halves them in two-player play; PlayerCameraUpdate shrinks the loser's and widens the winner's in a versus)
 field   PlayerView  004  mode        s32               # how it looks: 0 follows the entity (CameraUpdateView), 1 from a node of the entity, 3 the sniper's view, 4 the turn into it, 5 the turn out of it (PlayerSetControls 9 and 10 ask for 4 and 5, 5 for 3), 6 a versus's loser, 7 its winner (PlayerCameraUpdate's switch)
 field  PlayerView  008  player  u32  @Player # the handle of the Player it is for (PlayerCameraUpdate compares it with Players[0] and Players[1])
-struct  VeritechModel  1768                            # a VF-1 type's block in .data (13 of them, 0x17B0 apart from 0x1EEE08): its model, the EntitySpec of each mode and pack, the mode records, its nodes' numbers; what a veritech's +0x2C4 points at (VeritechModelLoad and VeritechConstantsInit fill it) (0x1768 long: the 0x48 bytes of the next type's GameObjectType record follow it, which makes the 0x17B0)
+struct  VeritechModel  1768                            # a VF-1 type's block in .data (13 of them, 0x17B0 apart from 0x1EEE08): its model, the EntitySpec of each mode and pack, the mode records, its nodes' numbers; what a veritech's +0x2C4 points at (VeritechModelLoad and VF1SModelInitSpecs fill it) (0x1768 long: the 0x48 bytes of the next type's GameObjectType record follow it, which makes the 0x17B0)
 field   VeritechModel  000  model                u32   # the model the type's _Startup clones from its name (VF1SX_Startup); the entity's +0x194 is a clone of it
 field   VeritechModel  1B4  to_battloid_motion   u32   # the motion the turn into a battloid plays: VeritechStartTransformMotion gets it in states 6 and 8 (inside the Battloid block's motions)
 field   VeritechModel  65C  to_guardian_motion   u32   # the same for the turn into a guardian (states 5 and 9): the word after the Guardian block's EntitySpec
@@ -4282,13 +4282,13 @@ field   VeritechModel  FE0  item_pickup_node     u32   # the number of the node 
 field   VeritechModel  FE4  item_pickup_arm_node u32   # the number of the node "item pickup arm"
 field   VeritechModel  FE8  target_node          u32   # the number of the node "target": what EntitySpec.target_node points at
 field   EntitySpec  018  boost_energy         u32       # points at the most boost energy it holds (the entity's +0x178)
-field   EntitySpec  01C  boost_energy_refill  u32       # points at the boost energy it gets back an update, times 0.033, while it is not boosting or is empty (EntityRecharge); once it is above 0 again from below it comes back at half the most
+field   EntitySpec  01C  boost_energy_refill  u32       # points at the boost energy it gets back an update, times 0.033, while it is not boosting or is empty (EntityRecharge); once it is above 0 again from below it comes back at a tenth of the most
 field   Entity  028  control_jetpack f32              # the jetpack's push: the battloid's A once it was pressed standing still (until it is let go), the guardian's and the no-terrain battloid's left stick forward (PlayerBattloidControls, PlayerGuardianControls, PlayerBattloidNoTerrainControls)
 field   Entity  030  orientation     f32[9]           # its 3x3 matrix, made from EntityStart.angles; its forward vector is +0x38, +0x44, +0x50 (EntityUpdate scales it by the launch speed, PlayerKeepInsideBounds reads +0x38 and +0x50)
 field   Entity  060  turn            f32              # the left stick's x, squared, signed: every pad function writes it; PlayerSniperControls adds the aim's yaw to it
 field   Entity  178  boost_energy    f32              # what its A button spends and EntityRecharge gives back (EntitySpec.boost_energy and boost_energy_refill); with 0 or less the pad functions do not let A through
-field   Entity  1A0  lock_on         u32              # 1: it may lock on targets (EntityInitialize through EntitySetTargetHandle, which sets it to its argument)
-field   Entity  1A4  lock_count      s16              # how many targets it holds locked: EntitySetTargetHandle clears it with 0; PlayerControlsReadSecondTrigger lets go of them when B is pressed with more than 1
+field   Entity  1A0  lock_on         u32              # 1: it may lock on targets (EntityInitialize through EntitySetLockOnEnabled, which sets it to its argument)
+field   Entity  1A4  lock_count      s16              # how many targets it holds locked: EntitySetLockOnEnabled clears it with 0; PlayerControlsReadSecondTrigger lets go of them when B is pressed with more than 1
 field   Entity  1A8  lock_targets     u32[4]   # the targets it holds locked, up to four (lock_count of them): Player_Update's DEATHGRIP cheat reads the first; EntityLockOnReset clears them; AIActionFindOverrideTarget hands the second (EntityLockOnReset clears it; AIActionFindOverrideTarget hands it to EntitySetTimedField)
 field   Entity  260  launch_speed    f32              # a fraction of its top speed it starts moving at: PlayerSetupUnit stores the Player's +0x3F8 here, EntityUpdate turns it into the velocity once and clears it
 field   EntityStart  54  fixed_specs    u32            # not 0: VeritechInitialize fills four shared EntitySpec blocks (VeritechFixedBattloidSpec...) from the model's constants and the entity uses those instead of the model's (the entity's +0x2FC)
@@ -4322,7 +4322,7 @@ field   Player  3D0  sniper_recoil_pitch f32           # a kick the shot gives t
 field   Player  3D4  sniper_recoil_yaw   f32           # the same for the yaw
 field   Player  3D8  sniper_recoil_decay f32           # the factor the kicks die down by (more when it is zoomed in)
 field   Player  3DC  jetpack_latch    u32              # the battloid's: 1 when A was pressed with the stick and the triggers still, until A is let go (the jetpack hop); the no-terrain battloid's: which of its two ways of flying
-field   Player  3E4  flip_latch       u32              # the fighter's: 1 after the stick up with both triggers (the flip: entity flag 0x800 and its +0x54 negated), until they are let go (PlayerFighterControls)
+field   Player  3E4  flip_latch       u32              # the fighter's: 1 after the stick down with both triggers (the flip: entity flag 0x800 and its pitch_speed negated), until they are let go (PlayerFighterControls)
 field   Player  3E8  lock_on_time     u32              # the time the B button may acquire its next target: 200 ms after the last (PlayerControlsReadSecondTrigger)
 field   Player  3EC  start_unit       u32              # the entity type it starts with (the level's file, PlayerGetStartingUnit; the choice screen's PlayerChosenEntityTypes wins)
 field   Player  3F0  start_mode       u32              # the mode it starts in, 0 to 2: PlayerSetupUnit asks for it with EntityRequestMode when it is more than 0 (and not with the sumo pack)
@@ -7537,7 +7537,7 @@ field   MechMotionsConstants  08  blend_rate        f32   # MechMotions' +0x08: 
 param  PlayerSetUnitHandle                          arg0  player_handle   # the Player's handle (message 0x3E8 goes to it)
 param  PlayerSetUnitHandle                          arg1  entity_handle   # stored in Player +0x44, the entity it controls
 param  PlayerSetUnitHandle                          arg2  port   # stored in Player +0x4C, its pad's port
-param  PlayerCallUpdate                             arg0  player_handle   # resolved with GameObjectFromHandle, passed to read_pad
+param  PlayerReadPad                             arg0  player_handle   # resolved with GameObjectFromHandle, passed to read_pad
 param  PlayerRenderView                          arg0  player_handle   # resolved with GameObjectFromHandle
 param  PlayerCameraUpdateByHandle                   arg0  player_handle   # resolved; its +0x50 view is updated
 param  TimerGet                                     arg0  timer_slot   # slot index * 0x18 + table
@@ -7548,7 +7548,7 @@ param  TimerStart                                   arg1  time_ms   # the remain
 param  TimerStart                                   arg2  rate   # multiplies the elapsed time in TimerUpdate (+0x10)
 param  TimerStart                                   arg3  shown   # the display flag (+0x14)
 param  GameFrameUpdateStateFlagAndNotify  arg0  view  PlayerView   # a PlayerView: +4 mode 3 is the sniper's
-param  PlayerDestroyAttachedObjects  arg0  view  PlayerView   # a PlayerView: +0x344.. objects destroyed
+param  PlayerViewDestroy  arg0  view  PlayerView   # a PlayerView: +0x344.. objects destroyed
 param  GameSetPaused                                arg0  pause_flag   # the pause flag stored at 0x1E628C
 param  GameSetPaused                                arg1  pad_port   # the pad port tested with vcPadIsOpen
 param  GameSetPaused                                arg2  max_players   # stored at 0x1E6290 when 4 or less
@@ -7647,7 +7647,7 @@ param  ScreenFadeElementSet  arg0  element  @ScreenFadeElement  # resolved by ha
 param  ScreenFadeElementSet                         arg1  mode   # ScreenFadeElement +0x28
 param  ScreenFadeElementSet                         arg2  colour   # +0x2C
 param  ScreenFadeElementSet                         arg3  time_ms   # +0x30, how long it takes
-param  PadPressedLeftToStats                        eax   port   # vcPads(port)
+param  StatsSetPadPresses                        eax   port   # vcPads(port)
 param  PlayerControlsReadSecondTrigger              arg0  entity_handle   # resolved; passed to EntityAcquireTarget
 param  PlayerControlsReadSecondTrigger  arg1  player  Player   # its +0x3E8 repeat time
 param  PlayerControlsReadSecondTrigger              arg2  port   # times 0x210 indexes vcPads
@@ -7710,7 +7710,7 @@ param  RadarElementMaxProximityOfType               arg1  start   # the largest 
 param  RadarElementMaxProximityOfType               arg2  near_radius   # 1 inside it
 param  RadarElementMaxProximityOfType               arg3  far_radius   # 0 beyond it
 param  PlayerSniperEnter  esi  player  Player   # +0x44 its entity, +0x34C the text, +0x3BC.. its state
-param  GunEffectsTextStart  esi  player  Player   # +0x44 its entity, +0x34C the text
+param  PlayerViewStartSniperTurn  esi  player  Player   # +0x44 its entity, +0x34C the text
 param  VeritechSniperLeave  esi  entity  Veritech   # +0x2C4 its type's data, +0x194 its model, +0x18C its player
 param  VeritechVictoryDanceStart  esi  entity  Veritech   # +0x194 its model, +0x278 +0x27C effects made
 param  VeritechVictoryDanceLeave  esi  entity  Veritech   # +0x194 its model's motion list
@@ -8603,9 +8603,9 @@ param  MatrixTransformPoint  arg2  matrix  Matrix4x4   # sixteen floats by rows 
 param  FloatFractionalPart                          arg0  value   # crt_modf of the float
 param  GameObjectSetPausedFlag  arg0  object_handle  @CinemaNode  # GameObjectFromHandle; C has a local handle; CinemaSkipSet hands CinemaPlaying (the cinema node being played); +0xF4 flags: 3 of 3 named
 param  GameObjectSetPausedFlag                      arg1  paused   # sets or clears bit 2 of +0xF4
-param  GameObjectSendIndexedMessage                 arg0  object_handle
-param  GameObjectSendIndexedMessage                 arg1  index   # range 0..3 checked, sent as message data
-param  GameObjectSendIndexedMessage                 arg2  target_handle   # zero or equal to object field 0x48
+param  PlayerRequestModeInControls                 arg0  object_handle
+param  PlayerRequestModeInControls                 arg1  index   # range 0..3 checked, sent as message data
+param  PlayerRequestModeInControls                 arg2  target_handle   # zero or equal to object field 0x48
 param  AwardGrant                          arg0  award   # AwardRankIncrement(arg0)
 param  AwardGrant                          arg1  paint_design   # PaintDesignIsEarned / PaintDesignEarn
 param  AwardGrant                          arg2  level   # LevelIsUnlocked / LevelFinishMark
@@ -8665,10 +8665,10 @@ param  GameObjectCreateInFile                       arg3  data
 param  AIRefreshAndStartRules                              arg0  unit
 param  AIRefreshAndStartRules                              arg1  target
 param  GameObjectSendMessageToVisibleChildren       arg0  object_handle   # its child handle array at +0x24 is walked
-param  SignedTriangularFalloff                      arg0  dead_zone   # subtracted from the magnitude of arg4
-param  SignedTriangularFalloff                      arg1  ramp   # width of the rising and falling slopes (period 2*arg1)
-param  SignedTriangularFalloff                      arg4  offset   # the signed input
-param  GameObjectGetParentAttachedTransform  edi  object  PlayerView   # +8 its handle, +0x2FC the attachment index
+param  CameraSwingForAngle                      arg0  dead_zone   # subtracted from the magnitude of arg4
+param  CameraSwingForAngle                      arg1  ramp   # width of the rising and falling slopes (period 2*arg1)
+param  CameraSwingForAngle                      arg4  offset   # the signed input
+param  PlayerViewUpdateFromNode  edi  object  PlayerView   # +8 its handle, +0x2FC the attachment index
 param  PlayerViewSetFieldOfView  arg0  object  PlayerView   # MEM32(arg0) is the first argument of the plane call
 param  PlayerViewSetGunTilt  arg0  object  PlayerView   # +0x2F8 gets the time
 param  PlayerViewSetGunTilt                        arg1  time
@@ -9168,8 +9168,8 @@ param  EntityLockOnInitialize  arg1  entity  Entity   # +0x1A0, +0x1A4 written
 param  EntityLockOnReset  arg1  entity  Entity   # +0x1A4, +0x1AC written
 param  EntityLockOnIsEnabled  arg1  entity  Entity   # +0x1A0 read
 param  EntityLockOnGetEnabled  eax  entity  Entity   # +0x1A0 read
-param  EntitySetTargetHandle  arg1  entity  Entity   # +0x1A0 written
-param  EntitySetTargetHandle                        arg2  enabled   # stored in lock_on, 0 clears the count
+param  EntitySetLockOnEnabled  arg1  entity  Entity   # +0x1A0 written
+param  EntitySetLockOnEnabled                        arg2  enabled   # stored in lock_on, 0 clears the count
 param  EntityLockOnGetHandle  arg1  entity  Entity   # lock_target list at +0x1AC
 param  EntityLockOnGetHandle                        arg2  index   # compared with lock_count
 param  ObjectListContainsHandle  arg1  entity  Entity   # list at +0x1A8
@@ -9217,7 +9217,7 @@ param  EntityGetBlendedValue                        arg2  factor   # blend of 1 
 param  EntityGetStateCode  arg0  ai  EntityAI   # its +0x284 index into the behaviours
 param  VeritechSetPackAll                           ebx   pack   # VeritechSetPack's pack number for every veritech
 param  VeritechGuardianUpdateThrust  arg0  entity  @Veritech  # GameObjectFromHandle, its +0x84 flags and +0x26C thrust; only VeritechEnterGuardian of the 13 Veritech types; 9/9 named: +0x84/+0x88 motion flags, +0x194 model, +0x26C jetpack_effect, +0x2A4 pack_weapon, +0x2C4 model_constants
-param  VeritechDestroyEffects  arg1  entity  Veritech   # +0x270..+0x27C handles destroyed
+param  VeritechFighterEffectsDestroy  arg1  entity  Veritech   # +0x270..+0x27C handles destroyed
 param  VeritechFighterSpecialAction  arg0  entity_handle  @Veritech  # a handle: handed to GameObjectFromHandle (it was typed Veritech); param line arg0 entity_handle; VeritechEnterFighter of the 13 Veritech types; 21/21 named: +4 flags, +0x18C controller, +0x2A0 decoy_launcher, +0x2BC decoy_wait
 param  VeritechFighterSpecialAction                 arg1  action   # only action 1 fires
 param  VeritechCreateModel                           eax   entity_handle   # its type (handle >> 11) selects the constants
@@ -9268,8 +9268,8 @@ param  EntityDamageHandler  ebx  entry  GameObjectEntry   # next_state (+0xE) an
 param  EntityDamageHandler  esi  victim  Entity   # +4 flags, +0x17C pack armor, +0x180 pack
 param  EntityDamageHandler                          edi   entity_handle   # EntityTakeDamage's handle, VeritechSetPack's
 param  VeritechChoiceIsAvailable                    edi   index   # VeritechChoices[index]
-param  VeritechChoiceSetValues  eax  screen  VeritechChoiceScreen   # +0x18C.. saved to +0x1A0.., +0x1B4 counter cleared
-param  VeritechChoiceSetValues                      ecx   index   # indexes the five 16-entry tables
+param  VeritechChoiceScreenSetRatings  eax  screen  VeritechChoiceScreen   # +0x18C.. saved to +0x1A0.., +0x1B4 counter cleared
+param  VeritechChoiceScreenSetRatings                      ecx   index   # indexes the five 16-entry tables
 param  DrawColorBar                                 eax   alpha   # (-1 - alpha) or alpha shifted into the colour's top byte
 param  DrawColorBar                                 ecx   color   # RGB set on the bar's sprite
 param  DrawColorBar                                 arg0  x   # QuadDrawClipped's x
@@ -9411,9 +9411,9 @@ param  MissileBeginFlight                           arg0  entry   # next_state (
 param  MissileBeginFlight                           arg1  missile_handle   # destroyed when the launcher is gone, its type tested
 param  MissileBeginFlight                           arg2  data   # the start data: +0x3C owner, +0x58 launcher record
 param  MissileReleaseSceneObjects  ebx  missile  Missile   # +0x194, +0x2B4 scene objects released
-param  MemoryPoolCheckAvailable                     arg0  size   # bytes asked against the cursor and the limit
-param  MemoryPoolReserve                            arg0  size   # bytes the cursor advances by
-param  MemoryPoolAdvance                            arg0  size   # bytes the cursor advances by
+param  MissileBudgetHasRoom                     arg0  size   # bytes asked against the cursor and the limit
+param  MissileBudgetTake                            arg0  size   # bytes the cursor advances by
+param  MissileBudgetAdd                            arg0  size   # bytes the cursor advances by
 param  EntityOldestIncomingMissileSlot              arg0  entity_handle   # compared with each missile's +0x270 target
 param  EntityOldestIncomingMissileSlot  arg1  entity  Entity   # incoming_missiles at +0x1DC, 0 resolves arg0
 param  EntityAddIncomingMissile                     arg0  entity_handle   # GameObjectFromHandle when the entity is 0
@@ -12249,8 +12249,8 @@ comment vcSplineObject_GetSize Hands back the size of a vcSplineObject: 0xD4 byt
 comment vcSplineObject_Reload The reload callback of vcSplineObject: skips the 0x44 bytes the file holds of its own and reloads the spline it refers to (+0xBC). Hands back 1.
 
 # ======== The game's variables at the addresses the C read raw (sessions9 low, 28-11-2026) ========
-001EEDB0  var   MissilesAlive                          s32          # the missiles in flight, a budget MemoryPoolCheckAvailable/Reserve/Advance test against MissileLimit; the missile's release and MissileUpdateWarheads take one off when it is gone (never below 0); Missile_InitSettings and Missile_ResetCounter clear it
-001EEDB4  var   MissileLimit                           s32          # 130 (0x82): the most missiles that may be in flight (Missile_InitSettings): MemoryPoolCheckAvailable and MemoryPoolReserve test MissilesAlive + size against it
+001EEDB0  var   MissilesAlive                          s32          # the missiles in flight, a budget MissileBudgetHasRoom/Reserve/Advance test against MissileLimit; the missile's release and MissileUpdateWarheads take one off when it is gone (never below 0); Missile_InitSettings and Missile_ResetCounter clear it
+001EEDB4  var   MissileLimit                           s32          # 130 (0x82): the most missiles that may be in flight (Missile_InitSettings): MissileBudgetHasRoom and MissileBudgetTake test MissilesAlive + size against it
 001BA310  var   TerrainGridCellSize                    f32[3]       # 37.5, 5, 37.5: the world size of one cell of a terrain's grid in x, the height of one step of its height bytes in y and the size in z: TerrainCellToWorld and TerrainGridSampleHeightAndNormal multiply a cell by it and add the grid's origin (+0x264F8)
 001BA31C  var   TerrainGridWorldToCell                 f32[3]       # 1/37.5, 1/5, 1/37.5: TerrainGridCellSize's inverses: a world offset from the grid's origin times them is its cell (TerrainBoxCoversDrawnTile, TerrainGetHeightAtPoint, TerrainWorldToGrid, CachedObjectLineSweepTest)
 001BA328  var   TerrainGridLevelStarts                 u32[12]      # 0, 1, 5, 21, 85 ... 1398101: where each level of the grid's min/max pyramid starts, each 4 times the one before (TerrainBuildMinMaxHeightGrid, HeightmapSweepFindClosestHit: the words at +0x23528)
@@ -12649,29 +12649,29 @@ param  GameObjectBroadcastToVisibleChildren  arg0  parent  # the handle whose ch
 param  GameRun  arg0  screen  # kept as GameRootScreen, resolved with GameObjectFromHandle
 param  ScreenIsActive  arg0  screen  # resolved with GameObjectFromHandle, Screen.flags tested
 param  ScreenGetStartPort  arg0  screen  # resolved with GameObjectFromHandle, Screen.start_port read
-param  GameObjectGetParentAttachedTransform  arg0  matrix  # out: the 9 floats SceneObjectGetAttachedTransform writes first
-param  GameObjectGetParentAttachedTransform  arg1  position  # out: the 3 floats it writes second
+param  PlayerViewUpdateFromNode  arg0  matrix  # out: the 9 floats SceneObjectGetAttachedTransform writes first
+param  PlayerViewUpdateFromNode  arg1  position  # out: the 3 floats it writes second
 param  PlayerViewRender  arg0  slot  # its first word is the handle given to ObjectListsReset, +4 a mode tested against 6 and 7
 param  PlayerViewSetFieldOfView  arg1  fov  # the field of view in degrees: FUN_00113310 takes tan(fov * pi/360)
 param  CameraUpdateHistoryAndSmoothing  arg0  view  # a PlayerView: +8 the player's handle, position history from +0x1C
 param  CameraUpdateHistoryAndSmoothing  arg1  position  # the vec3 pushed into the history
 param  CameraUpdateView  arg0  view  # a PlayerView (its +4 mode, camera at +0)
 param  CameraUpdateView  arg2  position  # out: the 3 floats of the view's position
-param  GameObjectGetAimOrientationTowardTarget  arg0  direction  # in: the basis is built from it, out: replaced by the turned direction
-param  GameObjectGetRenderTransform  arg0  view  # a PlayerView: +0 camera, +8 the player's handle
-param  GameObjectGetRenderTransform  arg1  matrix  # out: the 3x3 matrix copied
-param  GameObjectGetRenderTransform  arg2  position  # out: the camera's eye, 30.0 along the entity's forward (+0x38, +0x44, +0x50) from its position (+8), looking back at it (CameraBuildLookAt); the 5.0 the code first adds to its y is overwritten
-param  GameObjectUpdateWorldTransform  arg0  matrix  # out: 9 floats copied from the camera's +0xC
-param  GameObjectUpdateWorldTransform  arg1  position  # out of SceneObjectGetAttachedTransform, then moved back by 9 along the direction
-param  EntityUpdateInterpolatedTransform  arg0  matrix  # built by OrthonormalBasisBuildFromDirection
-param  EntityUpdateInterpolatedTransform  arg1  position  # the interpolated point written
-param  GameObjectInterpolatePositionByTime  arg0  matrix  # built by OrthonormalBasisBuildFromDirection
-param  GameObjectInterpolatePositionByTime  arg1  position  # the interpolated point written
-param  PlayerCameraUpdateViewport  arg0  view  # a PlayerView: +0 camera, +8 player handle compared with Players[0]/[1]
-param  PlayerCameraUpdateViewport  arg1  mode  # stored in the view's +4 (PlayerView.mode)
+param  CameraSwingTowardTarget  arg0  direction  # in: the basis is built from it, out: replaced by the turned direction
+param  PlayerViewUpdateWinner  arg0  view  # a PlayerView: +0 camera, +8 the player's handle
+param  PlayerViewUpdateWinner  arg1  matrix  # out: the 3x3 matrix copied
+param  PlayerViewUpdateWinner  arg2  position  # out: the camera's eye, 30.0 along the entity's forward (+0x38, +0x44, +0x50) from its position (+8), looking back at it (CameraBuildLookAt); the 5.0 the code first adds to its y is overwritten
+param  PlayerViewUpdateSniper  arg0  matrix  # out: 9 floats copied from the camera's +0xC
+param  PlayerViewUpdateSniper  arg1  position  # out of SceneObjectGetAttachedTransform, then moved back by 9 along the direction
+param  PlayerViewUpdateIntoSniper  arg0  matrix  # built by OrthonormalBasisBuildFromDirection
+param  PlayerViewUpdateIntoSniper  arg1  position  # the interpolated point written
+param  PlayerViewUpdateOutOfSniper  arg0  matrix  # built by OrthonormalBasisBuildFromDirection
+param  PlayerViewUpdateOutOfSniper  arg1  position  # the interpolated point written
+param  PlayerCameraSetMode  arg0  view  # a PlayerView: +0 camera, +8 player handle compared with Players[0]/[1]
+param  PlayerCameraSetMode  arg1  mode  # stored in the view's +4 (PlayerView.mode)
 param  PlayerCameraUpdate  arg0  view  # a PlayerView: +4 mode, +8 player handle, +0 camera
 param  PlayerCameraCreate  arg0  player_handle  # stored in the new view's +8 (PlayerView.player)
-param  PlayerCameraCreate  arg1  mode  # handed to PlayerCameraUpdateViewport, which stores it as the view's mode
+param  PlayerCameraCreate  arg1  mode  # handed to PlayerCameraSetMode, which stores it as the view's mode
 param  ConfirmDialogScreenInit  arg0  entry  # its +0xE state and +0x10 flags set, like MedalsScreenInit's entry
 param  ConfirmDialogScreenInit  arg1  screen_handle  # given to ScreenInitialize
 param  GameObjectSetTextAndLayout  arg0  screen  @ConfirmDialogScreen  # handle resolved with GameObjectFromHandle: its text +0x154, rect +0x140; ScreenCreateTextObject(FromEntity) hand the screen they just made with GameObjectCreate(0xD, 0x10) = Screen 16 ConfirmDialogScreen; 12/12 named: +0x124 box, +0x128..+0x134 box_rect, +0x138 confirm_prompt, +0x154 text
@@ -12685,7 +12685,7 @@ param  GameFrameSetAfterPresentCallback  arg0  callback  # stored in GameAfterPr
 param  ScreenSetModalResult  arg0  screen  # resolved with GameObjectFromHandle
 param  ScreenSetModalResult  arg1  result  # stored at the screen's +0x164
 param  AnyPadStartOrAPressed  arg0  found_port  # out: the index of the pad that was pressed
-param  GameObjectViewReset  arg0  player  # a Player: +0x48 type, +0x50 its PlayerView, +0x398 the object destroyed
+param  PlayerViewResetFromSniper  arg0  player  # a Player: +0x48 type, +0x50 its PlayerView, +0x398 the object destroyed
 param  GameplayLevelSetOn  arg0  on  # stored in GameplayLevelOn
 param  DemoPlaybackSetActive  arg0  active  # stored in DemoPlaybackActive
 param  gcLevel_Create  arg0  level_handle  # kept as gcLevelObject
@@ -12708,7 +12708,7 @@ param  VersusResultGetScores  arg1  shots_hit  # out pair: PlayerShotsHit
 param  VersusResultGetScores  arg2  missiles_fired  # out pair: PlayerMissilesFired
 param  VersusResultGetScores  arg3  missiles_hit  # out pair: PlayerMissilesHit
 param  HUDScreen_CreateWidgets  arg1  screen_handle  # given to ScreenInitialize and every ScreenAddElement
-param  HUDScreenPlaceElements  arg0  widget  @HUDScreen  # handle resolved with GameObjectFromHandle; PlayerRespawnUnit and PlayerCameraUpdateViewport hand Player.hud (+0x39C); 6/6 named: +0..+0xC Screen.rect, +0x170 sniper_charge_gauge, +0x17C player (compared with Players[0]); also reads +0x124 missile_count
+param  HUDScreenPlaceElements  arg0  widget  @HUDScreen  # handle resolved with GameObjectFromHandle; PlayerRespawnUnit and PlayerCameraSetMode hand Player.hud (+0x39C); 6/6 named: +0..+0xC Screen.rect, +0x170 sniper_charge_gauge, +0x17C player (compared with Players[0]); also reads +0x124 missile_count
 param  HUDScreenPlaceElements  arg1  rect_left  # a vcRect passed by value: vcRectCopy'd from the stack
 param  HUDScreenPlaceElements  arg2  rect_top  # vcRect.top
 param  HUDScreenPlaceElements  arg3  rect_right  # vcRect.right
@@ -12984,11 +12984,11 @@ param  VF1ASkinTexturesGet  arg0  textures   # the six texture handles filled
 param  VF1ASkinTexturesGet  arg1  skin   # switch picks the skin
 param  VF1DSkinTexturesGet  arg0  textures   # the six texture handles filled
 param  VF1DSkinTexturesGet  arg1  skin   # switch picks the skin
-param  VeritechConstantsInit  arg0  veritech_model  VeritechModel   # the VeritechModel block whose mode records it fills
-param  VeritechFormConstantsInit  arg0  veritech_model  VeritechModel   # the VeritechModel block whose form constants it fills
-param  VF1BXVeritechModesInit  arg0  veritech_model  VeritechModel   # the VeritechModel block whose modes table it fills
-param  VF1AXVeritechSetModeConstants  arg0  veritech_model  VeritechModel   # the VeritechModel block whose per-mode blocks it fills
-param  VF1DXVeritechModesInitialize  arg0  veritech_model  VeritechModel   # the VeritechModel block whose modes it fills
+param  VF1SModelInitSpecs  arg0  veritech_model  VeritechModel   # the VeritechModel block whose mode records it fills
+param  VF1JModelInitSpecs  arg0  veritech_model  VeritechModel   # the VeritechModel block whose form constants it fills
+param  VF1BModelInitSpecs  arg0  veritech_model  VeritechModel   # the VeritechModel block whose modes table it fills
+param  VF1AModelInitSpecs  arg0  veritech_model  VeritechModel   # the VeritechModel block whose per-mode blocks it fills
+param  VF1DModelInitSpecs  arg0  veritech_model  VeritechModel   # the VeritechModel block whose modes it fills
 param  VF1Shutdown  arg0  veritech_model  VeritechModel   # its +0x160.. vcObjects are released and +0xF98 tested
 param  ZenHeavyMissileTurretSetEnabled  arg1  data   # its first word 1 sets, else toggles (message 0x2AFA)
 param  EntityUpdateStandard  arg0  entry  GameObjectEntry   # its first word, the handle, is given to EntityUpdate
@@ -13711,7 +13711,7 @@ param  ScreenClearViewport  arg0  camera  # viewport rect at +0x2C0 of the camer
 param  ScreenUpdate  arg0  camera  Camera   # sets its viewport and transforms
 param  ScreenFrameUpdate  arg0  camera  Camera   # vcGameTime stored at +0x2B8, then ScreenUpdate
 param  GameObjectInvokeChildrenVirtual  arg0  camera  Camera   # its object lists at +0x2E8/+0x2EC
-param  ObjectListRebuildAndSort  arg0  camera  Camera   # arrays at +0x2E0/+0x2E4/+0x2E8/+0x2EC
+param  CameraSortDrawLists  arg0  camera  Camera   # arrays at +0x2E0/+0x2E4/+0x2E8/+0x2EC
 param  ProjectionSetup  arg0  camera  Camera   # identity matrix, fields +0x2A0..+0x2B4 and rect +0x2C0 filled in
 param  ProjectionSetup  arg1  near_plane  # stored at +0x2AC, divides width for the field of view
 param  ProjectionSetup  arg2  far_plane  # stored at +0x2B0, far-near scales the depth
@@ -13740,8 +13740,8 @@ param  LineListDrawTransformed  arg4  rotation  # first argument of RenderDevice
 param  LineListDrawTransformed  arg5  translation  # second argument of the same call
 param  IndexedLineListDrawTransformed  arg3  rotation  # first argument of RenderDeviceSetTransformFromRotationAndTranslation
 param  IndexedLineListDrawTransformed  arg4  translation  # second argument of the same call
-param  ArrayQuicksortByIntegerAndFloatFields  arg0  array  # array of object pointers sorted in place
-param  ObjectArraySort  arg0  array  # array of object pointers sorted in place
+param  DrawListSortByDepth  arg0  array  # array of object pointers sorted in place
+param  DrawListSortByState  arg0  array  # array of object pointers sorted in place
 param  Vector3Dot  arg0  a  Vector3   # dot of the two vectors, as Vector3DotProduct
 param  Vector3Dot  arg1  b  Vector3   # dot of the two vectors
 param  Vector3Cross  arg0  out  Vector3   # result written there
@@ -15135,11 +15135,11 @@ field   Camera  2B0  far_plane  f32   # the far plane's distance (ProjectionSetu
 field   Camera  2B4  field_of_view  f32   # the angle across its width in radians: twice atan(width over twice the near plane) (ProjectionSetup)
 field   Camera  2B8  time  u32   # vcGameTime when it was made, reset and updated (CameraCreate, ObjectListsReset, ScreenUpdate, ScreenFrameUpdate)
 field   Camera  2C0  viewport  s32[4]   # its rectangle on the screen, a vcRect's four words (ProjectionSetup copies the whole screen's or the one it is given; ScreenUpdate's vcScreenSetViewport takes it; the Player's views halve it in two-player play)
-field   Camera  2D0  first_list_count  s32   # how many records the first list of what it draws holds (ObjectListsReset sets it to 0; ObjectListRebuildAndSort and GameObjectInvokeChildrenVirtual read it)
-field   Camera  2D4  second_list_count  s32   # how many the second list holds (the one ObjectListRebuildAndSort sorts by an integer and a float field)
+field   Camera  2D0  first_list_count  s32   # how many records the first list of what it draws holds (ObjectListsReset sets it to 0; CameraSortDrawLists and GameObjectInvokeChildrenVirtual read it)
+field   Camera  2D4  second_list_count  s32   # how many the second list holds (the one CameraSortDrawLists sorts by an integer and a float field)
 field   Camera  2E0  first_list_records  u32   # the first list's records, 0x5C bytes each, in a buffer CameraFree frees
 field   Camera  2E4  second_list_records  u32   # the second list's records, 0x5C bytes each, in a buffer CameraFree frees
-field   Camera  2E8  first_list_sorted  u32   # an array of pointers at the first list's records ObjectListRebuildAndSort fills and sorts (ObjectArraySort); GameObjectInvokeChildrenVirtual calls each one's +0x58 in turn
+field   Camera  2E8  first_list_sorted  u32   # an array of pointers at the first list's records CameraSortDrawLists fills and sorts (DrawListSortByState); GameObjectInvokeChildrenVirtual calls each one's +0x58 in turn
 field   Camera  2EC  second_list_sorted  u32   # the same for the second list
 field   PlayerView  344  radar         u32   # the handle of its RadarElement (PlayerCameraCreate: GameObjectCreate of ScreenElement type 0 with a 0x1C-byte start)
 field   PlayerView  348  sniper_screen u32   # the handle of its SniperScreen (PlayerCameraCreate: GameObjectCreate of Screen type 3 with a ScreenStart); GameFrameUpdateStateFlagAndNotify sends it the draw message (0x32CA) while its mode is 3
@@ -15463,8 +15463,8 @@ field   MessageBoxElement  38  text_width     s32       # how wide its wrapped t
 field   MessageBoxElement  48  duration       u32       # the time in ms the message stays, as MessageBoxElementInitialize was given it
 field   MessageBoxElement  54  always_shown   u32       # nonzero: drawn even when SubtitlesOn is 0
 field   VeritechChoiceScreen  140  widgets         u32[14]   # 14 widget handles (the arrows, labels and prompts) destroyed with the screen (GameObjectDestroyStoredObjects)
-field   VeritechChoiceScreen  18C  stats           f32[5]    # the five values the choice's bars show (fld at 0x4AB3D, times 10 for DrawColorBar), from the float tables VeritechChoiceSetValues reads
-field   VeritechChoiceScreen  1A0  previous_stats  f32[5]    # the values the bars showed before the choice changed (VeritechChoiceSetValues copies stats here)
+field   VeritechChoiceScreen  18C  stats           f32[5]    # the five values the choice's bars show (fld at 0x4AB3D, times 10 for DrawColorBar), from the float tables VeritechChoiceScreenSetRatings reads
+field   VeritechChoiceScreen  1A0  previous_stats  f32[5]    # the values the bars showed before the choice changed (VeritechChoiceScreenSetRatings copies stats here)
 field   VeritechChoiceScreen  1B4  fade            s32       # 0 to 255, ten more a VeritechChoiceUpdate: the alpha of the bars
 field   SubtitlesScreen  124  title          u32      # a TextLabelElement: the screen's title
 field   SubtitlesScreen  128  player_label   u32      # a TextLabelElement "Player 1" or "Player 2" (0x6EB, 0x6EC); 0 for none
@@ -15807,8 +15807,8 @@ struct  PunyHumanPickup  9C  Item   # Item 4, the levels' Item.PunyHuman, a pilo
 field   PunyHumanPickup  5C  model_name  char[64]   # the name of the object it shows (Male01Pilot3Text at first): PilotTextSetText makes that object its scene at +0x54
 
 # ======== The registers a function reads as it starts and hands back, named and typed (sessions10 fields_9) ========
-param  EntityUpdateInterpolatedTransform  esi  player_view  PlayerView  # +8 the player's handle, +0x33C start time and +0x340 duration; PlayerCameraUpdate hands it its view; CameraUpdateView takes it as its view
-param  GameObjectInterpolatePositionByTime  esi  player_view  PlayerView  # the same view as EntityUpdateInterpolatedTransform: +8 player handle, +0x33C start time, +0x340 duration
+param  PlayerViewUpdateIntoSniper  esi  player_view  PlayerView  # +8 the player's handle, +0x33C start time and +0x340 duration; PlayerCameraUpdate hands it its view; CameraUpdateView takes it as its view
+param  PlayerViewUpdateOutOfSniper  esi  player_view  PlayerView  # the same view as PlayerViewUpdateIntoSniper: +8 player handle, +0x33C start time, +0x340 duration
 param  PathRefreshNodeObjects  edi  path_node  PathNode  # +0xD0 point_count is the loop's bound, and it is the node handed to PathNodeCreateObject
 param  PlayerControlsReadSecondTrigger  esi  lock_entity  Entity  # +4 flags (0x18 set and cleared) and +0x1A4 lock_count; EntityAcquireTarget and EntityLockOnReset take it as the entity
 param  VeritechGuardianCanPutDown  esi  veritech  Veritech  # +0x14 velocity, +0x194 model (the node "item pickup" is looked up in it)
@@ -15840,7 +15840,7 @@ field   ObjectReplacedMessage  8   old_node    u32   # the handle of the stand-i
 field   ObjectReplacedMessage  C   new_node    u32   # the handle of the node that takes its place (stored as the watched handle when the old node matched)
 field   NodeStart  78  object  u32   # a second word some nodes read: the vcObject handle a SkyNode of kind 2 (a dome) takes, and the object a WaterNode AddRefs (+0x74 is their kind)
 field   PlayerView  2F8  gun_tilt       f32   # 60 times the Player's sniper_pitch (PlayerViewSetGunTilt stores it); PlayerCameraUpdate turns the camera with it (MatrixSetEulerAngles) in the modes other than 3, 4 and 5
-field   PlayerView  2FC  gun_text_slot  s32   # the index of the entity's embedded child "GunEffectsText" in its scene object (ObjectFindEmbeddedChildIndex, -1 until found): GameObjectGetParentAttachedTransform reads that transform with it
+field   PlayerView  2FC  gun_text_slot  s32   # the index of the entity's embedded child "GunEffectsText" in its scene object (ObjectFindEmbeddedChildIndex, -1 until found): PlayerViewUpdateFromNode reads that transform with it
 
 # ======== The structures the parameters point at (sessions10 fields_11, 29-11-2026) ========
 struct  StrafeAttackSteeringStart  14  Steering   # what StrafeAttackSteeringInit is handed: entity, redirect, then the target, the turn input and the kind (the object stores them in another order: its +0xC is the target)
@@ -16319,10 +16319,10 @@ param  LineListDrawTransformed  arg2  line_color  # DrawLineList's color: the fi
 param  LineListDrawTransformed  arg3  end_color  # DrawLineList's third word: the second vertex's colour
 param  IndexedLineListDrawTransformed  arg1  line_box  # DrawIndexedLineList's box
 param  IndexedLineListDrawTransformed  arg2  line_color  # DrawIndexedLineList's color
-param  ArrayQuicksortByIntegerAndFloatFields  arg1  low  # the first index of the range sorted
-param  ArrayQuicksortByIntegerAndFloatFields  arg2  high  # the last index of the range sorted
-param  ObjectArraySort  arg1  low  # the first index of the range sorted
-param  ObjectArraySort  arg2  high  # the last index of the range sorted
+param  DrawListSortByDepth  arg1  low  # the first index of the range sorted
+param  DrawListSortByDepth  arg2  high  # the last index of the range sorted
+param  DrawListSortByState  arg1  low  # the first index of the range sorted
+param  DrawListSortByState  arg2  high  # the last index of the range sorted
 param  CameraBuildLookAt  arg0  camera_object  # CameraBuildViewProjectionMatrices' first word
 param  CameraBuildLookAt  arg1  eye  # the point looked from: the forward vector is target - eye, and CameraBuildViewProjectionMatrices' position
 param  CameraBuildLookAt  arg2  target  # the point looked at
@@ -16653,9 +16653,9 @@ param  TargetMarkerElementStart  edi  edi  ScreenElementStart  # inferred: hande
 
 # ======== The recompiled game functions named (sessions13 recomp_1, 29-11-2026) ========
 00011097  func  GameUpdateDestroyPauseScreen
-comment GameUpdateDestroyPauseScreen The piece of GameUpdate that destroys the pause screen object (GamePauseScreen) and then runs the whole frame: vcPadUpdate, the pad-reconnect texts for Players(0) and Players(1), the cinema skip, PlayerCallUpdate, EntityAIPoolUpdate, TimerUpdateAll and GameObjectsUpdate.
+comment GameUpdateDestroyPauseScreen The piece of GameUpdate that destroys the pause screen object (GamePauseScreen) and then runs the whole frame: vcPadUpdate, the pad-reconnect texts for Players(0) and Players(1), the cinema skip, PlayerReadPad, EntityAIPoolUpdate, TimerUpdateAll and GameObjectsUpdate.
 00011774  func  GameSessionRunTwoPlayers
-comment GameSessionRunTwoPlayers The piece of GameSessionRun that sets up a two-player match: PlayerCameraUpdateViewport on the second player's view (+0x50), both players' HUD screens (Player.hud, +0x39C) made visible with HUDScreenSetEnemyTargetVisible (the second's in GameSessionRunSecondPlayerVisible), vcSoundSetPlayerCount(2), then on the path the one-player match shares: LevelAIInitialize, the versus fog and scores, and the game loop.
+comment GameSessionRunTwoPlayers The piece of GameSessionRun that sets up a two-player match: PlayerCameraSetMode on the second player's view (+0x50), both players' HUD screens (Player.hud, +0x39C) made visible with HUDScreenSetEnemyTargetVisible (the second's in GameSessionRunSecondPlayerVisible), vcSoundSetPlayerCount(2), then on the path the one-player match shares: LevelAIInitialize, the versus fog and scores, and the game loop.
 000117D8  func  GameSessionRunSecondPlayerVisible
 comment GameSessionRunSecondPlayerVisible The piece of GameSessionRun from the second player's HUDScreenSetEnemyTargetVisible: vcSoundSetPlayerCount(2), LevelAIInitialize, the versus fog and scores, the level music and the game loop.
 000117EB  func  GameSessionRunOnePlayer
@@ -16669,7 +16669,7 @@ comment GameMainInitialize The start of GameMain after its prologue: SavedGamesI
 0001270E  func  GameMainRunLoop
 comment GameMainRunLoop The part of GameMain from the camera's view and projection matrices: GameSystemsInit, the objective and timer tables, StatsInit, then the loop until the quit flag that runs the main menu (GameRun), the levels and the saved games task.
 00016EF6  func  CinemaNodeBeginTail
-comment CinemaNodeBeginTail The piece of CinemaNodeBegin that resolves the node's object, finds its longest event (+0xE8, the largest of the events' +0x24) and resets the flag word of its kind-4 events (GameObjectResetFlagWord), clears its time words, marks it playing (+0xEC), keeps its handle in CinemaPlaying, stops every pad's rumble, turns the vibration off and, when player 0's camera is in mode 3, 4 or 5 (its view's +4), puts it back in mode 0 (PlayerCameraUpdateViewport).
+comment CinemaNodeBeginTail The piece of CinemaNodeBegin that resolves the node's object, finds its longest event (+0xE8, the largest of the events' +0x24) and resets the flag word of its kind-4 events (GameObjectResetFlagWord), clears its time words, marks it playing (+0xEC), keeps its handle in CinemaPlaying, stops every pad's rumble, turns the vibration off and, when player 0's camera is in mode 3, 4 or 5 (its view's +4), puts it back in mode 0 (PlayerCameraSetMode).
 0001778A  func  PlayerSetUnitHandleTail
 comment PlayerSetUnitHandleTail The piece of PlayerSetUnitHandle that stores the unit's handle at +0x44 and the pad port at +0x4C, then sends the unit message 1000 from the player (GameObjectSendMessage: the player is the sender, the unit the receiver).
 000190BE  func  GameObjectSetTransformTail
@@ -16685,7 +16685,7 @@ comment ObjectPairIsVisibleByHandleCall The piece of ObjectPairIsVisibleByHandle
 0001988F  func  ChatterPlayRandomLinePick
 comment ChatterPlayRandomLinePick The piece of ChatterPlayRandomLine from the test of Players(0)'s HUD: does nothing while its message piece is up (HUDScreenIsMessageShowing); else collects the entries of the speaker's sound table (+0x268) whose mask byte (+0xD) has every bit asked for and whose count (+0xF) is below its limit (+0xE), keeps the least played, picks one with vcRandom and, only when the roll made at the start (vcRandom modulo 100) is not above that entry's chance byte (+0x10), plays it with SpeechOpen, adds one to its count and marks the chatter line loading (ChatterLineState 0).
 00019A84  func  EntityInitializeTail
-comment EntityInitializeTail The last piece of EntityInitialize: when the model's handle word (+0x196) is 0xC and the spec's +0x30 value is above 0, puts that value in the model's +0xC4 and clears its motions (MotionListClear, ObjectStopFade); clears the entity's motion and state words, sets its control_forward (+0x20, the spec's +0x78 over its +0x68) and its hit points and settings from the start data (+0x34 to +0x50), calls EntityLockOnInitialize and EntitySetTargetHandle, clears the incoming missiles; then places the model (MatrixSetEulerAngles, SceneObjectSetTransform), sets its flags and creates its scene object (vcSceneObjectSetCollisionGroups, flags 0x3010 or 0x1010 by the entity's type), adds the entity to the pair table (PairTableAddObject), makes it the model's user (vcSceneObjectSetUser) and clears its last fields.
+comment EntityInitializeTail The last piece of EntityInitialize: when the model's handle word (+0x196) is 0xC and the spec's +0x30 value is above 0, puts that value in the model's +0xC4 and clears its motions (MotionListClear, ObjectStopFade); clears the entity's motion and state words, sets its control_forward (+0x20, the spec's +0x78 over its +0x68) and its hit points and settings from the start data (+0x34 to +0x50), calls EntityLockOnInitialize and EntitySetLockOnEnabled, clears the incoming missiles; then places the model (MatrixSetEulerAngles, SceneObjectSetTransform), sets its flags and creates its scene object (vcSceneObjectSetCollisionGroups, flags 0x3010 or 0x1010 by the entity's type), adds the entity to the pair table (PairTableAddObject), makes it the model's user (vcSceneObjectSetUser) and clears its last fields.
 0001B272  func  EntityApplyRadiusEffectLoop
 comment EntityApplyRadiusEffectLoop The loop of EntityApplyRadiusEffect over the active entities of EntityAIs: for each that SidesAreHostile and lies within the radius (Vector3DistanceSquared), builds the entry with the direction and the distance and sends it now with TimedEventSendNow.
 0001B85E  func  EntityHitSceneObjectMeasure
@@ -16693,7 +16693,7 @@ comment EntityHitSceneObjectMeasure The piece of EntityHitSceneObject that measu
 0001B8F2  func  EntityHitSceneObjectFacing
 comment EntityHitSceneObjectFacing The piece of EntityHitSceneObject that, when the entity's spec has its +0xE8 value, takes the dot of the second column of the entity's orientation (+0x34, +0x40, +0x4C) with the direction of the motion (the ray record's +0x30, normalized by SceneSweepSphere); fills a ten-word record with 0x20, the entity's handle and the hit point; then normalizes the direction from the entity's place (the record's +0) to the hit point (its +0x44) with VectorNormalize, takes its dot with the direction of the motion and turns it into a factor: 1 within 30 degrees, falling to 0 at 90.
 0001BA55  func  EntityHitSceneObjectImpact
-comment EntityHitSceneObjectImpact The piece of EntityHitSceneObject from the factor's store to its end: for an entity a player controls (flag 0x8000) notes whether the hit scene object's user is an entity (family 2) of a hostile side (SidesAreHostile); when it is not, has its player send the unit message 0x3ED (GameObjectSendIndexedMessage with 4 for the player's controls, index 0 or 1 by the angle against 80 and 70 degrees); above a speed of 75, while its +0x74 is 0, sets its +0x78 to a push along the direction to the hit (Vector3Clamp) and its +0x74 to 3; then, above a speed of 55, creates the impact effects (EffectCreateInstance), sends message 0xF001 with the impact's strength to the user and to the entity, and plays a random sound for a player's entity (ChatterPlayRandomLine).
+comment EntityHitSceneObjectImpact The piece of EntityHitSceneObject from the factor's store to its end: for an entity a player controls (flag 0x8000) notes whether the hit scene object's user is an entity (family 2) of a hostile side (SidesAreHostile); when it is not, has its player send the unit message 0x3ED (PlayerRequestModeInControls with 4 for the player's controls, index 0 or 1 by the angle against 80 and 70 degrees); above a speed of 75, while its +0x74 is 0, sets its +0x78 to a push along the direction to the hit (Vector3Clamp) and its +0x74 to 3; then, above a speed of 55, creates the impact effects (EffectCreateInstance), sends message 0xF001 with the impact's strength to the user and to the entity, and plays a random sound for a player's entity (ChatterPlayRandomLine).
 0001C551  func  TimedTextScreen_StateMachineStart
 comment TimedTextScreen_StateMachineStart The answer of TimedTextScreen_StateMachine to the start message: calls TimedTextScreenStart and reports it answered.
 0001C73E  func  MissionMessageShowBox
@@ -16715,11 +16715,11 @@ comment ScreenDrawCenteredMessageText The piece of ScreenDrawCenteredMessage tha
 00020CDD  func  ScreenInitializeCamera
 comment ScreenInitializeCamera The piece of ScreenInitialize that resolves the screen and gives it a camera of its own (CameraCreate, CameraSetPerspective), its rectangle (the whole screen with the start's flag 1, else the one given, placed), flags 4, port, parent, makes it active with ScreenSetActive only when it has no parent (inactive otherwise), and clears its 64 element slots (+0x24).
 00021090  func  PlayerViewRenderFrame
-comment PlayerViewRenderFrame The piece of PlayerViewRender after ObjectListsReset, to its end: updates the camera in the bounds tree (SceneBoundsTreeQueueDraws), rebuilds the object list (ObjectListRebuildAndSort) and clears the viewport (ScreenClearViewport, always black: the depth always, the colour too in a two-player match when the slot's mode is 6 or 7 or the mission end timer is on). With two players and the end timer on it stops there: it shows the screen and runs MissionEndTimerUpdate (the second player's slot only). Otherwise it renders the sky (SkyNodesRender), the objects, the water (WaterNodesUpdateWithThunder) and the lighting, draws the quads of the GameObjectFamilies(11) objects whose node kind is 2, sends message 0x32CA to the root, to the HUD pieces at +0x348 (mode 3) and +0x34C and to the pad reconnect text or the pause screen, draws the letterbox, the reticles and the timed texts, and shows the screen (in a two-player match from the second player's slot).
+comment PlayerViewRenderFrame The piece of PlayerViewRender after ObjectListsReset, to its end: updates the camera in the bounds tree (SceneBoundsTreeQueueDraws), rebuilds the object list (CameraSortDrawLists) and clears the viewport (ScreenClearViewport, always black: the depth always, the colour too in a two-player match when the slot's mode is 6 or 7 or the mission end timer is on). With two players and the end timer on it stops there: it shows the screen and runs MissionEndTimerUpdate (the second player's slot only). Otherwise it renders the sky (SkyNodesRender), the objects, the water (WaterNodesUpdateWithThunder) and the lighting, draws the quads of the GameObjectFamilies(11) objects whose node kind is 2, sends message 0x32CA to the root, to the HUD pieces at +0x348 (mode 3) and +0x34C and to the pad reconnect text or the pause screen, draws the letterbox, the reticles and the timed texts, and shows the screen (in a two-player match from the second player's slot).
 0002463C  func  GameSetPausedTail
 comment GameSetPausedTail The piece of GameSetPaused that hands the pause flag to the families 9, 10 and 11 (GameObjectPauseFamily); pausing, stops the voices and pauses the level music; unpausing, unless GameLoopExit, restarts the sound buffers and resumes the music; sets the loop's ticks per frame by the flag (GameLoopSetMaxTicksPerFrame); and, only when pausing with the port's pad open, creates the pause screen (GamePauseScreen: type 0x17 with two players, else 4, or 0x1B with the third argument).
 00024F08  func  MissionEndStartTail
-comment MissionEndStartTail The piece of MissionEndStart that sends message 1000 to each player's object, resets the second player's view (GameObjectViewReset), refreshes the mission flags (MissionStatusFlagsRefresh), starts the end timer and pauses the family 7.
+comment MissionEndStartTail The piece of MissionEndStart that sends message 1000 to each player's object, resets the second player's view (PlayerViewResetFromSniper), refreshes the mission flags (MissionStatusFlagsRefresh), starts the end timer and pauses the family 7.
 00025A21  func  MissionFailedScreenInitCreateElements
 comment MissionFailedScreenInitCreateElements The piece of MissionFailedScreenInit from the vibration off (the old setting kept at +0x138): places the menu's rectangle (+0x13C), creates the two button prompts (CONFIRM 0x36A, BACK 0x369), the two choice boxes (ScrolledTextElements) and the two text labels (texts 0x349 and 0x34B), selects the box and the label of the current choice, resets the widgets (ScreenWidgetsReset, mode 4), stops every pad's rumble and, when the level has a mission-failed voice set and MissionFailedVoicePickLine finds a line, closes the speech and asks for the voice line (MissionFailedVoiceState 0).
 00025B5C  func  MissionFailedScreenInitCreateLabels
@@ -16821,7 +16821,7 @@ comment PlayerSniperControlsAimLimit The piece of PlayerSniperControls where the
 0003DFF8  func  PlayerSniperControlsAimClamp
 comment PlayerSniperControlsAimClamp The rest of PlayerSniperControls from the pitch's recoil (+0x3D0): the pitch (+0x3C0) clamped to -1 to 1, the recoil and the pitch speed damped, the pitch handed to PlayerViewSetGunTilt; the yaw speed (+0x3CC) from the left stick's x, clamped, added with the yaw recoil (+0x3D4) to the entity's turn (+0x60), which is clamped to -1 to 1 and damped; then X or B held charges the shot (+0x188, up to +0xA8) and, let go with a charge, fires it (entity flags 0x14) with random recoils by the zoom; the lock-on (PlayerUpdateLockOnTarget, 200 ms apart), the right stick's target choice (AimTargetSelectNearest, 500 ms apart), START's pause (GameSetPaused) and Y's flag 0x20.
 0003ECFA  func  PlayerControlsReadButtonsTail
-comment PlayerControlsReadButtonsTail The piece of PlayerControlsReadButtons from a pending mode request: Y while one is pending asks for it again (PlayerRequestModeChange with PlayerModeRequestMode); then the pad's X, B and Y set the controlled entity's flags (+4: 0x14, 0x18, 0x20), Y in modes 6 and 8 requesting mode 3 instead and playing PlayerClickSound when the guardian cannot put down (VeritechGuardianCanPutDown); the lock-on target with PlayerUpdateLockOnTarget or AimTargetSelectNearest, PadPressedLeftToStats, and START's pause (GameSetPaused), which clears the entity's +0x20 to +0x2C.
+comment PlayerControlsReadButtonsTail The piece of PlayerControlsReadButtons from a pending mode request: Y while one is pending asks for it again (PlayerRequestModeChange with PlayerModeRequestMode); then the pad's X, B and Y set the controlled entity's flags (+4: 0x14, 0x18, 0x20), Y in modes 6 and 8 requesting mode 3 instead and playing PlayerClickSound when the guardian cannot put down (VeritechGuardianCanPutDown); the lock-on target with PlayerUpdateLockOnTarget or AimTargetSelectNearest, StatsSetPadPresses, and START's pause (GameSetPaused), which clears the entity's +0x20 to +0x2C.
 0003FA6C  func  PlayerBattloidControlsTail
 comment PlayerBattloidControlsTail The piece of PlayerBattloidControls that, with the controlled entity alive, reads the buttons (PlayerControlsReadButtons), writes the squared left stick, the trigger difference and button A into the entity's input fields, keeps the player inside the bounds (PlayerKeepInsideBounds) and sends the indexed message.
 
@@ -17243,7 +17243,7 @@ comment vcPadInitPlatform The Xbox part of vcPadInit: XInitDevices, XGetDevices,
 00112A80  func  GameInitializePlatform
 comment GameInitializePlatform The platform part of GameInitializeSubsystems: reads the performance counter's frequency into PerformanceSecondsPerTick, sets the file cache size, then starts the screen (vcScreenInit), sound (SoundSystemInit) and pads (vcPadInit) and gives the C runtime's random generator the time.
 00113310  func  CameraSetProjection
-comment CameraSetProjection Gives the camera's projection its near and far planes and its field of view in degrees: builds the projection and view-projection matrices (Matrix4x4Invert, Matrix4x4Multiply) and its frustum (ProjectionFrustumBuild) from them and the camera's viewport rectangle. PlayerViewSetFieldOfView, PlayerCameraUpdate and GameObjectViewReset call it.
+comment CameraSetProjection Gives the camera's projection its near and far planes and its field of view in degrees: builds the projection and view-projection matrices (Matrix4x4Invert, Matrix4x4Multiply) and its frustum (ProjectionFrustumBuild) from them and the camera's viewport rectangle. PlayerViewSetFieldOfView, PlayerCameraUpdate and PlayerViewResetFromSniper call it.
 00118560  func  GameInitializeSubsystems
 comment GameInitializeSubsystems Starts the game's subsystems, the counterpart of GameShutdownSubsystems: GameInitializePlatform, the screen rectangle, the object system and scene, then registers every engine class (vcTexture to vcPhysiqueManager and vcSFXBank), starts the storage devices (StorageDevicesInit) and the pads (vcPadRumbleInit); answers 1.
 00119620  func  SceneBoundsTreeNodeGiveLight
@@ -19911,12 +19911,12 @@ field   TransformTrackSampler  10  key_map         u32   # a word per node, a wo
 field   TransformTrackSampler  14  frame           s32   # the whole frame of the time
 field   TransformTrackSampler  18  next_frame      s32   # frame + 1, 0 past the last
 field   TransformTrackSampler  1C  fraction        f32   # the part of a frame: the slerp and lerp factor (near 0: the key is copied)
-struct  DrawRecord  5C   # a record of one of a Camera's two draw lists (Camera.first_list_records / second_list_records, 0x5C each): ArrayAppendSlot hands out a new one, GameObjectInvokeChildrenVirtual calls its draw function, ObjectArraySort orders them
+struct  DrawRecord  5C   # a record of one of a Camera's two draw lists (Camera.first_list_records / second_list_records, 0x5C each): ArrayAppendSlot hands out a new one, GameObjectInvokeChildrenVirtual calls its draw function, DrawListSortByState orders them
 field   DrawRecord  00  transform    Matrix4x4   # WaterQueueDraw copies the object's 3x3 rows transposed and its position, 0 in the fourth column and 1.0 at +0x3C
 field   DrawRecord  40  object       u32         # the handle the draw functions resolve (param item of MeshDrawIndexed, ObjectDrawIndexed...: "its +0x40 handle is resolved")
-field   DrawRecord  44  sort_handle  u32         # a second handle (the object's +0xBC in WaterQueueDraw, +0xD0 in vcPhysiqueManagerQueueDraw): ObjectArraySort compares it after sort_order
-field   DrawRecord  4C  sort_order   s32         # ObjectArraySort's first key (0x32 in vcPhysiqueManagerQueueDraw)
-field   DrawRecord  50  depth        f32         # a Vector3Dot of the box's corner less a stack float (WaterQueueDraw), 0 in vcPhysiqueManagerQueueDraw: ObjectArraySort's last key
+field   DrawRecord  44  sort_handle  u32         # a second handle (the object's +0xBC in WaterQueueDraw, +0xD0 in vcPhysiqueManagerQueueDraw): DrawListSortByState compares it after sort_order
+field   DrawRecord  4C  sort_order   s32         # DrawListSortByState's first key (0x32 in vcPhysiqueManagerQueueDraw)
+field   DrawRecord  50  depth        f32         # a Vector3Dot of the box's corner less a stack float (WaterQueueDraw), 0 in vcPhysiqueManagerQueueDraw: DrawListSortByState's last key
 field   DrawRecord  58  draw         u32         # the function GameObjectInvokeChildrenVirtual calls with the camera and the record (0x142550, 0x145630)
 field  LevelPictureScreen  164  box  u32  @ScrolledTextElement # a ScrolledTextElement the size of the picture (+28 high), added to the screen hidden (LevelPictureScreenStart); LevelPictureScreenSetPosition moves it to the picture's place, 17 lower
 field  LevelPictureScreen  174  position  f32[3]  # where the picture is drawn: x at +0x174, y at +0x17C (+0x178 is 0 at the start); LevelPictureScreenStart sets it, LevelPictureScreenSetPosition copies a point there clamped into the screen, LevelPictureScreenDraw draws at it
@@ -20110,8 +20110,8 @@ field   EntityConstants  0D8  camera_swing_pitch_start  f32  # EntitySpec.camera
 field   EntityConstants  0DC  camera_swing_pitch_width  f32  # EntitySpec.camera_swing_pitch_width points here (45 in 39, 25 the player's power armour)
 field   EntityConstants  0E0  view_angle            f32   # EntitySpec.view_angle points here: the width, in degrees, of the cone ahead of it that it sees in (160 in 30, 90 to 180 others)
 field   EntityConstants  0E4  walks                 s32   # EntitySpec.walks points here: 1 for what walks on the ground (33, the collision hulls too), 0 for the two VF-1 fighters, the sled, the space pods, ZenScoutShip, CatsEye, FighterPod and the power armours' State1/State2
-field   VeritechConstants  008  hit_points          f32   # EntitySpec.hit_points points here only in the four VeritechFixed* registers; 0 in all 54: the VF-1 models' specs point at VF1SXVeritechHitPoints and its likes instead (VeritechConstantsInit)
-field   VeritechConstants  028  unused_after_boost  f32   # unused: 250 in all 54; the registers and VeritechConstantsInit store its address in EntitySpec +0x20, which nothing reads (decompiled C, recompiled C, Ghidra; the gaps lane's left.txt)
+field   VeritechConstants  008  hit_points          f32   # EntitySpec.hit_points points here only in the four VeritechFixed* registers; 0 in all 54: the VF-1 models' specs point at VF1SXVeritechHitPoints and its likes instead (VF1SModelInitSpecs)
+field   VeritechConstants  028  unused_after_boost  f32   # unused: 250 in all 54; the registers and VF1SModelInitSpecs store its address in EntitySpec +0x20, which nothing reads (decompiled C, recompiled C, Ghidra; the gaps lane's left.txt)
 field   VeritechConstants  0C0  unused_after_camera_back  u32  # unused: 0 in all 54; its address goes to EntitySpec +0xC8, which nothing reads (the camera reads camera_back, camera_height, camera_look_ahead)
 field   ShipConstants  030  unused_after_boost    f32   # unused: 250 in the four; its address goes to EntitySpec +0x20, which nothing reads
 field   ShipConstants  054  limit_force_forward   f32   # EntitySpec.limit_force_forward points here (1250 in the four)
@@ -20220,7 +20220,7 @@ field   vcSprite  04  unused               u32     # unused: no reader or writer
 field   UiElement  04  unused         u32         # unused: as vcSprite's +4 (the same record): nothing reads or writes it but vcObjectCopyConstruct's whole copy; FolderNodeLabelBox is zero-filled data, so 0
 field    vcPad  02C  unused_after_left_trigger           f32   # unused: control 11 of the 24, which vcPadRead never fills (its read byte stays 0): vcPadUpdate makes it 0; no reader in the decompiled C, the recompiled C or Ghidra
 field    vcPad  034  unused_after_right_trigger          f32   # unused: control 13, the same
-field    vcPad  058  unused_after_back                   f32[2]# unused: controls 22 and 23, the same (PadPressedLeftToStats copies controls 0 to 21 only)
+field    vcPad  058  unused_after_back                   f32[2]# unused: controls 22 and 23, the same (StatsSetPadPresses copies controls 0 to 21 only)
 field    vcPad  08C  pressed_unused_after_left_trigger   u32   # unused: control 11's pressed flag: always 0 (its read byte never changes); no reader
 field    vcPad  094  pressed_unused_after_right_trigger  u32   # unused: control 13's, the same
 field    vcPad  0B8  pressed_unused_after_back           u32[2]# unused: controls 22 and 23's, the same
@@ -20405,7 +20405,7 @@ field   CollisionBoxFace  08  axis_b  s32            # the second
 001BB3D8  var   RenderCacheResetMark                     s32                 # -1 at the start and after RenderStateCacheReset, which also clears the used word of each live VertexBufferSet; nothing reads it in the C
 001BC4A8  var   CommandLineLevelName                     char[512]           # the name of the level "cmdline" (Levels' 56th, number 0x38): GameMain loads it (vcObjectGet class 0x20) and opens its demo (Media\Demos\%s.rec) in place of LevelBuildFilePath's; all zeros, nothing writes it
 001BACA8  var   RibbonTrailCubeDirections                Vector3[27]         # the 27 points of a cube of -1, 0 and 1 (x fastest): vcLineEffectDrawStreaks normalizes each and draws the trail again offset that way when it faces the camera (vcLineEffectDrawTile)
-001B1578  var   VeritechChoiceArmorRatings               f32[16]             # by VeritechChoices' entry: the bar "Armor" (IDS_ARMOR) VeritechChoiceSetValues loads into VeritechChoiceScreen.stats[0]: 6, 5, 4, 3, 2 plain, 10 to 6 armored, 8 to 4 super, 4 the power armour
+001B1578  var   VeritechChoiceArmorRatings               f32[16]             # by VeritechChoices' entry: the bar "Armor" (IDS_ARMOR) VeritechChoiceScreenSetRatings loads into VeritechChoiceScreen.stats[0]: 6, 5, 4, 3, 2 plain, 10 to 6 armored, 8 to 4 super, 4 the power armour
 001B15B8  var   VeritechChoiceSpeedRatings               f32[16]             # the bar "Speed" (stats[1]): 3 to 6, 2 to 5, 6 to 9, 10
 001B15F8  var   VeritechChoiceAgilityRatings             f32[16]             # the bar "Agility" (stats[2])
 001B1638  var   VeritechChoiceMissilesRatings            f32[16]             # the bar "Missiles" (stats[3])
@@ -20583,7 +20583,7 @@ field   CollisionBoxFace  08  axis_b  s32            # the second
 001BC478  var   GameMainCamera                           u32                 # the camera GameMain makes (CameraCreate, near 30, far 400000, 65 degrees); nothing reads it back
 
 # ======== Tables, data and records (sessions15 vehicles) ========
-field   VeritechModel  108  battloid_walk_speed                u32      # MechMotions.walk_speed: points at VF1SXBattloidMotionConstants.walk_speed (the motions record of battloid_spec, sumo_battloid_spec and super_battloid_spec: EntitySpec.motions, VeritechConstantsInit; filled by VeritechModelLoad, whose branch for a model with has_weapons loads the VF-1SM constants and motions in place of the VF-1SX ones named here)
+field   VeritechModel  108  battloid_walk_speed                u32      # MechMotions.walk_speed: points at VF1SXBattloidMotionConstants.walk_speed (the motions record of battloid_spec, sumo_battloid_spec and super_battloid_spec: EntitySpec.motions, VF1SModelInitSpecs; filled by VeritechModelLoad, whose branch for a model with has_weapons loads the VF-1SM constants and motions in place of the VF-1SX ones named here)
 field   VeritechModel  10C  battloid_run_speed                 u32      # MechMotions.run_speed: points at VF1SXBattloidMotionConstants.run_speed
 field   VeritechModel  110  battloid_blend_rate                u32      # MechMotions.blend_rate: points at VF1SXBattloidMotionConstants.blend_rate
 field   VeritechModel  114  battloid_run_back_speed            u32      # MechMotions.run_back_speed: points at VF1SXBattloidMotionConstants.run_back_speed
@@ -20631,13 +20631,13 @@ field   VeritechModel  234  battloid_footstep_sound_next       u32      # MechMo
 field   VeritechModel  238  battloid_footsteps                 u32      # MechMotions.footsteps: 1: MechMotionsInitFootsteps, which VeritechModelLoad calls with battloid_spec, sets it (VeritechModelLoad clears it first)
 field   VeritechModel  23C  battloid_footstep_phases           f32[5]   # MechMotions.footstep_phases: half the length of the walk, run back, run, strafe left and strafe right motions (MechMotionsInitFootsteps on battloid_spec's record)
 field   VeritechModel  250  battloid_motions_unused            u32[3]   # unused: MechMotions +0x148..+0x154, no field there: 0 (VeritechModelLoad clears the 0x55 words and writes none of these) and nothing reads them (EntityPlayFootstep indexes footstep_phases by MechMotionsFootstepIndex, 0 to 4; checked the decompiled C and Ghidra for +0x148, +0x14C, +0x150)
-field   VeritechModel  25C  battloid_death_stage_count         s32      # EntityDeathRecord.stage_count of every battloid spec (EntitySpec.death_motions, VeritechConstantsInit): 3 (VeritechModelLoad)
+field   VeritechModel  25C  battloid_death_stage_count         s32      # EntityDeathRecord.stage_count of every battloid spec (EntitySpec.death_motions, VF1SModelInitSpecs): 3 (VeritechModelLoad)
 field   VeritechModel  260  battloid_death_ground_count        s32      # EntityDeathRecord.ground_count: 2, "VF-1SX battloid death" and "VF-1SX battloid death2", once each
 field   VeritechModel  264  battloid_death_air_count           s32      # EntityDeathRecord.air_count: 1, "VF-1SX battloid death zero g"
 field   VeritechModel  268  battloid_death_stages              u32[30]  # EntityDeathRecord.stages, ten EntityDeathStage of 3 words (f32 fraction, s16 effect, s16 count, s16 node): at 0 two Explosion01BlastEffect, at -0.5 four more and one CharacterDamageChunksSmallEffect, all on the node "target"
 field   VeritechModel  2E0  battloid_death_ground_motions      u32[4]   # EntityDeathRecord.ground_motions: (motion, times it plays) pairs
 field   VeritechModel  2F0  battloid_death_air_motions         u32[4]   # EntityDeathRecord.air_motions: (motion, times it plays) pairs
-field   VeritechModel  404  battloid_no_terrain_walk_speed     u32      # MechMotions.walk_speed: points at VF1SXBattloidNoTerrainMotionConstants.walk_speed (the motions record of battloid_no_terrain_spec and its sumo and super packs': EntitySpec.motions, VeritechConstantsInit; filled by VeritechModelLoad, whose branch for a model with has_weapons loads the VF-1SM constants and motions in place of the VF-1SX ones named here)
+field   VeritechModel  404  battloid_no_terrain_walk_speed     u32      # MechMotions.walk_speed: points at VF1SXBattloidNoTerrainMotionConstants.walk_speed (the motions record of battloid_no_terrain_spec and its sumo and super packs': EntitySpec.motions, VF1SModelInitSpecs; filled by VeritechModelLoad, whose branch for a model with has_weapons loads the VF-1SM constants and motions in place of the VF-1SX ones named here)
 field   VeritechModel  408  battloid_no_terrain_run_speed      u32      # MechMotions.run_speed: points at VF1SXBattloidNoTerrainMotionConstants.run_speed
 field   VeritechModel  40C  battloid_no_terrain_blend_rate     u32      # MechMotions.blend_rate: points at VF1SXBattloidNoTerrainMotionConstants.blend_rate
 field   VeritechModel  410  battloid_no_terrain_run_back_speed u32      # MechMotions.run_back_speed: points at VF1SXBattloidNoTerrainMotionConstants.run_back_speed
@@ -21640,7 +21640,7 @@ field   SetKeyValAction  68  random       u32               # with set: a random
 000C75B0  file  game/objects  # SceneObjectSendUserMessage: a message to the game object that is the scene object's user
 000C91EF  file  game/objects  # piece of GameObjectSendRadialMessageAndCreateEffects
 000D3A07  file  game/objects  # piece of GameObjectFollowLinkedObject
-00020EB0  file  game/players   # SignedTriangularFalloff: the curve of the player camera's turning (GameObjectGetAimOrientationTowardTarget, CameraUpdateView's)
+00020EB0  file  game/players   # CameraSwingForAngle: the curve of the player camera's turning (CameraSwingTowardTarget, CameraUpdateView's)
 0004DD70  file  game/entities  # GameObjectTurnStepBuildMatrix: EntityMoveHover's
 00105AC0  file  game/items     # PunyHumanPickup_StateMachine's initialize (GameObjectInitTransform), not a pilot's text
 00016B80  file  game/nodes     # CinemaNode_StateMachine's: destroys the node's events' subtrees and frees its list
@@ -21987,7 +21987,7 @@ field   VeritechChoiceScreen  1B8  choice_group  s32   # choice / 5, kept while 
 00011000  func  CinemaSkipSet
 comment CinemaSkipSet Sets or clears CinemaSkipping. Setting it (A or START more than 0.5 s into a cinema): marks the cinema paused, gives GameLoopSetPendingTicks the ticks the cinema has left so the loop runs them at once, mutes the sound (keeping its volume to restore) and the pad vibration, and closes the music. Clearing it restores them.
 00011080  func  GameUpdate
-comment GameUpdate Per-frame update that destroys the object at 0x1E61EC, calls vcPadUpdate, builds a start-button prompt per player port with vcStringManagerGetText and crt_sprintf, tests vcPad_pressed_a/vcPad_pressed_start on vcPads to toggle the pause through CinemaSkipSet, and runs GameObjectsUpdate and the per-player PlayerCallUpdate/PlayerCameraUpdateByHandle updates.
+comment GameUpdate Per-frame update that destroys the object at 0x1E61EC, calls vcPadUpdate, builds a start-button prompt per player port with vcStringManagerGetText and crt_sprintf, tests vcPad_pressed_a/vcPad_pressed_start on vcPads to toggle the pause through CinemaSkipSet, and runs GameObjectsUpdate and the per-player PlayerReadPad/PlayerCameraUpdateByHandle updates.
 000118F0  func  Vector3DotProduct
 comment Vector3DotProduct Returns the dot product of the two 3-float vectors at a and b (x*x + y*y + z*z).
 00011920  func  Vector3CrossProduct
@@ -22013,13 +22013,13 @@ comment CinemaNodeDestroy Walks the container at arg1+0xD0 with ListGetFirst/Lis
 000172C0  func  CinemaNodeUpdate
 comment CinemaNodeUpdate A cinema's update: its time (+0xE0) goes on 33 a call up to its length (+0xE8), and each event of its list (+0xD0) whose stretch the time enters or leaves does its kind's part: 1 tells an object 1 on entering and 2 on leaving; 3 makes a ScreenFadeElement with the event's mode and colour for the stretch's length and destroys it on leaving; 5 the same with a LetterboxElement; 4 sends 9000 to an object once. Past its length it ends (CinemaNodeEnd).
 00017700  func  PlayerFamilyInit
-comment PlayerFamilyInit Zeroes the PlayerFamily_VA family struct, sets its name to PlayerText_VA and type count to 1, registers Player_Register, resets PlayerCount and calls GameObjectRegisterFamily.
+comment PlayerFamilyInit Sets up and registers the family of the Player object type, with no players counted yet.
 000179E0  func  PlayerCreateFromFile
-comment PlayerCreateFromFile Reads a player record with vcFileReadBytes and vcFileReadU32, creates the object with GameObjectCreateInFile and increments PlayerCount.
+comment PlayerCreateFromFile Loads a player from the level file: reads its record, creates the Player from it and counts it in PlayerCount.
 00017AE0  func  PlayerSetupUnit
-comment PlayerSetupUnit Creates a player's game object with GameObjectCreate, assigns it to Players and PlayerPorts, sets its position and HUD text from the type code, and sends GameObjectSendMessage 0x3EE to the player.
+comment PlayerSetupUnit Makes a player's unit at their stand-in node (the craft chosen in the menus or the level's, with its pack, paint, start speed and mode), gives it to the Player with the pad port, and sets up lock-on, the camera and the HUD.
 00017F80  func  PlayerUnitObjectsRelease
-comment PlayerUnitObjectsRelease Releases and clears the two global objects at 0x1BC988 and 0x1BC98C by calling vcObjectRelease on each.
+comment PlayerUnitObjectsRelease Releases the objects PlayerSetupUnit took for the players' craft.
 00017FC0  func  AwardGrant
 comment AwardGrant Raises an award one rank (AwardRankIncrement) and, when it went up and MissionUnlocks has room, earns the paint design and opens the versus arena given (-1 for none, or one already had) and adds the line to MissionUnlocks. Hands back whether the award went up.
 00018060  func  AwardCheckUnlocks
@@ -22037,11 +22037,11 @@ comment GameObjectSetTransform Copies position (+8/+0xC/+0x10) and the 3x3 orien
 000191B0  func  GameObjectGetTransform
 comment GameObjectGetTransform Writes the object's position (+8/+0xC/+0x10) and orientation (+0x30..+0x50) back into the caller's struct at transform (position at +0x24, matrix at +0).
 00019220  func  EntityReadFromFile
-comment EntityReadFromFile Reads an entity's fields from a file via vcFileReadU32, resolves the entity handle with GameObjectFromHandle, creates sub-objects with EntityPoolAllocate and EntityAIFromIndex, loads child GameObjects with GameObjectLoad, and applies flags with AISetTheme, EntitySetTargetHandle, and GameObjectSetRegistryIndex.
+comment EntityReadFromFile Reads an entity's fields from a file via vcFileReadU32, resolves the entity handle with GameObjectFromHandle, creates sub-objects with EntityPoolAllocate and EntityAIFromIndex, loads child GameObjects with GameObjectLoad, and applies flags with AISetTheme, EntitySetLockOnEnabled, and GameObjectSetRegistryIndex.
 000199A0  func  ChatterLinesResetPlayed
 comment ChatterLinesResetPlayed Zeroes played in every entry of a chatter table, up to the one with an empty file.
 00019A30  func  EntityInitialize
-comment EntityInitialize Initializes a game entity from the definition struct in arg0, copying its transform (fields +0..+0x14) and settings (+0x34..+0x50) into the entity, building its scene object through vcSceneObjectSetUser and vcSceneObjectChangeFlags, and calling MatrixSetEulerAngles, EntityLockOnInitialize, EntitySetTargetHandle, SceneObjectSetTransform, vcSceneObjectSetCollisionGroups, SceneObjectGetAttachedTransform and PairTableAddObject to set the entity up.
+comment EntityInitialize Initializes a game entity from the definition struct in arg0, copying its transform (fields +0..+0x14) and settings (+0x34..+0x50) into the entity, building its scene object through vcSceneObjectSetUser and vcSceneObjectChangeFlags, and calling MatrixSetEulerAngles, EntityLockOnInitialize, EntitySetLockOnEnabled, SceneObjectSetTransform, vcSceneObjectSetCollisionGroups, SceneObjectGetAttachedTransform and PairTableAddObject to set the entity up.
 0001B1F0  func  EntityBlowUp
 comment EntityBlowUp Gives the entity 100 times its hit points as damage so every stage of its death record fires and it is destroyed: how a dying pod blows up (the dying state's timer, with the chance EntitySpec.explode_chance).
 0001B3E0  func  GameObjectsSendRadialMessage
@@ -22134,18 +22134,18 @@ comment ScreenDrawCenteredMessage Sets up two screen objects' rects via vcObject
 comment ScreenInitialize Starts a screen from its ScreenStart: a camera of its own, its rectangle (the whole screen with the start's flag 1, else the one given, placed), flags 4, its port, its parent and no elements; active at once when it has no parent (ScreenSetActive).
 00020DF0  func  VectorListAddAverage
 comment VectorListAddAverage Adds the vector at esi to the array of vectors at eax and writes the average of all the array's vectors back to esi.
-00021010  func  PlayerDestroyAttachedObjects
-comment PlayerDestroyAttachedObjects For the object at view, passes its first field to CameraFree and destroys and clears the objects at offsets 0x344, 0x348 and 0x34C with GameObjectDestroy.
+00021010  func  PlayerViewDestroy
+comment PlayerViewDestroy Destroys what a player's view holds: its camera, radar, sniper screen and HUD.
 00021360  func  PlayerViewSetFieldOfView
-comment PlayerViewSetFieldOfView Sets the near and far clip planes of the object whose handle is read from object by calling CameraSetProjection with LevelNearPlane_VA, LevelFarPlane_VA and arg1.
-000223D0  func  EntityUpdateInterpolatedTransform
-comment EntityUpdateInterpolatedTransform Lerps the object's transform between two stored points by the fraction of vcGameTime elapsed since the field at +0x33C over the duration at +0x340 (clamped to [0,1]) and applies it through OrthonormalBasisBuildFromDirection after CameraUpdateView, SceneObjectGetAttachedTransform and VectorNormalize.
-00022670  func  GameObjectInterpolatePositionByTime
-comment GameObjectInterpolatePositionByTime Reads the object's start time (+0x33C) and duration (+0x340), computes the elapsed fraction of vcGameTime over that duration clamped to 0..1, interpolates two stored positions by it, and passes the result to VectorNormalize and OrthonormalBasisBuildFromDirection.
-00022910  func  PlayerCameraUpdateViewport
-comment PlayerCameraUpdateViewport When PlayerCount > 1 it gets the screen rect via vcScreenGetRect and splits it between Players(0) and Players(1) by halving the offsets at +0x2C4/+0x2CC, then resets the player's view state and near/far planes and calls CameraSetProjection, CameraUpdateView, CameraBuildViewProjectionMatrices and vcSoundSetListener to set up the camera.
+comment PlayerViewSetFieldOfView Sets the field of view of a view's camera in degrees, keeping the level's near and far planes; the sniper zoom uses it.
+000223D0  func  PlayerViewUpdateIntoSniper
+comment PlayerViewUpdateIntoSniper Moves the camera from the chase view to the gun node over the time the unit takes to turn into sniper.
+00022670  func  PlayerViewUpdateOutOfSniper
+comment PlayerViewUpdateOutOfSniper Moves the camera from the gun node back to the chase view over the time the unit takes to leave sniper.
+00022910  func  PlayerCameraSetMode
+comment PlayerCameraSetMode Puts a player's view in a camera mode: sets the viewport (half the screen with two players) and the HUD's place, resets the projection and updates the view and the sound listener.
 00022AA0  func  PlayerCameraUpdate
-comment PlayerCameraUpdate Updates a player's camera each frame: in versus with a winner it moves the viewport edges, then by the camera's mode (+4) works out its view (CameraUpdateView, the parent's or the object's transform, the interpolated ones), builds the view and projection matrices and puts the sound listener there.
+comment PlayerCameraUpdate Updates a player's camera each frame: moves the viewport edges for the versus wipe, works out the view for its mode (or from CameraNode), builds the view and projection matrices and puts the sound listener there.
 000230B0  func  ConfirmDialogScreenDrawText
 comment ConfirmDialogScreenDrawText Draws the string at offset 0x154 in the HUD object twice using vcTextDrawInRect, first with a black shadow offset by (1,1) and then with the main color at the original position, within the rect at offset 0x140.
 00023110  func  ConfirmDialogScreenInit
@@ -22165,7 +22165,7 @@ comment GameObjectLastSetTimer Sets the timer field at offset 0x158 of GameObjec
 00024720  func  StringTableFormatEntry
 comment StringTableFormatEntry Formats a string into the global buffer 0x1E6298 with crt_sprintf, choosing one of six format strings by MEM32(0x1E62D8), and returns that buffer; called from StringTableInit.
 000248C0  func  ControllerItemsDisabledClear
-comment ControllerItemsDisabledClear Clears the ControllerItemsDisabled_VA array to zero with x86_rep_stos32 (0xC dwords) and returns 0.
+comment ControllerItemsDisabledClear Turns every pad item back on (clears ControllerItemsDisabled): as a level starts, and for a DisableControllerItemsAction with no items.
 000248E0  func  PadCountOpenPorts
 comment PadCountOpenPorts Counts and returns how many of the four pad ports give a nonzero result from vcPadIsOpen.
 00024900  func  PadGetNthOpenPort
@@ -22176,8 +22176,8 @@ comment PadOpenStateChangeNotify For each of the four ports compares vcPadIsOpen
 comment PadOpenStateReset Stores vcPadIsOpen for each of the four ports into the pad-open table and clears ControllerItemsDisabled.
 00024AB0  func  MissionEndTimerStart
 comment MissionEndTimerStart Starts the countdown to the end of the mission: records the time it ends at (vcGameTime plus the delay: 4750 ms alone, 3000 ms for two players when it is negative) and whether to check for a failure (check_failure).
-00024B00  func  GameObjectViewReset
-comment GameObjectViewReset For a game object whose type at +0x48 is 5, 10 or 9 (probably a player), destroys the object at +0x348, clears its fields and re-initializes its view with LevelNearPlane, LevelFarPlane, 65.0f, CameraUpdateView, CameraBuildViewProjectionMatrices and vcSoundSetListener.
+00024B00  func  PlayerViewResetFromSniper
+comment PlayerViewResetFromSniper Takes a player's view out of the sniper view: destroys the sniper screen and goes back to the chase camera.
 00024BB0  func  VersusCheckMatchEnd
 comment VersusCheckMatchEnd In a two-player game compares each player's kill count from StatsGetValue against VersusKillLimit, sets VersusWinner to the player who reached the limit and clears the flag at 0x1B09B0, returning 1 when the match is decided and 0 while both players are below the limit; with fewer than two players it returns 1 when ObjectHandleIsAlive on player 0's field at 0x44 returns 0.
 00025030  func  LevelBuildFilePath
@@ -22213,7 +22213,7 @@ comment LevelGetBounds Reads the level object from the object cache and copies i
 000271D0  func  LevelObjectGetTypeFlags
 comment LevelObjectGetTypeFlags Lower-cases gcLevelObject's name from vcObjectGetName and sets the flag word at 0x1E64F4: bit 3 when the name contains MenuText_VA, bit 2 when it contains M2402Text_VA or V2402Text_VA, bit 1 when the object's +0x88 field is set, and bit 0 when LevelTerrainGetObject returns non-zero.
 00027B30  func  SniperModelsRemove
-comment SniperModelsRemove Clears, in the two-dword array at list, any entry equal to item and returns 2.
+comment SniperModelsRemove Takes a model out of a player's sniper model slots.
 00027B60  func  SniperModelsSetVisible
 comment SniperModelsSetVisible Shows (arg 1) or hides the sniper models in the two-slot list: GameSessionFrame draws each player's view with that player's own sniper model hidden (scene flag 4).
 00027BA0  func  ObjectiveListReset
@@ -22263,7 +22263,7 @@ comment EntitySetTarget Calls EntityFindBestTarget, and if a handle is returned 
 0002B240  func  AimTargetSelectNearest
 comment AimTargetSelectNearest Scans a candidate game-object handle list (filtering with ObjectHandleIsAlive, ObjectPairGetDistance and ObjectPairIsVisible) and stores the nearest valid object's handle in the caller object's target handle at +0x1A8 with the +0x1A4 flag, stamping that object's +0x1D8 with vcGameTime and setting the direction from the +0x2C8/+0x2CC bounds; probably the weapon/aim target selector.
 0002B900  func  PlayerUpdateLockOnTarget
-comment PlayerUpdateLockOnTarget Checks ControllerItems_white_black_right_thumb and PlayerCount, then scans the player's candidate handles via GameObjectFromHandle for an on-screen nearest target, updating the target handle and lock flag and returning it.
+comment PlayerUpdateLockOnTarget Moves a player's lock to the next enemy that is on screen and in sight (the nearest never targeted, else the one targeted longest ago), and drops it in cinema, with buttons off, or in versus with auto target off.
 0002BCF0  func  PlayerProximityTriggerInit
 comment PlayerProximityTriggerInit Initializes a PlayerProximityTrigger by calling TriggerInitialize, copying globals 0x18F8F0–0x18F900 into the object, and setting its position, radius (125.0), angle (-1.0), flags and bounding-box fields.
 0002BDA0  func  PlayerProximityTriggerUpdate
@@ -22275,7 +22275,7 @@ comment VectorSquaredLengthLessThanSquaredValue Returns 1 when the squared lengt
 0002C400  func  EntityProximityTrigger_Init
 comment EntityProximityTrigger_Init Initializes the proximity trigger by calling TriggerInitialize, copying defaults from 0x18F904, and setting its transform, bounding-box, and state fields.
 0002D260  func  VeritechIsInMode
-comment VeritechIsInMode Whether the state of the object of handle entity is one of the three of mode mode: 0, 7 or 9 for mode 0 (a veritech's battloid), 1, 6 or 10 for 1 (guardian), 2, 5 or 8 for 2 (fighter). What states 5 to 10 are is not known.
+comment VeritechIsInMode Whether a veritech is in a mode: its state is the mode's own (0 battloid, 1 guardian, 2 fighter) or one of two turning states counted with it (7 and 9, 6 and 10, 5 and 8), which do not match what those turns lead from or to.
 0002D2F0  func  GameObjectGetFlagState
 comment GameObjectGetFlagState Resolves the handle object_handle with GameObjectFromHandle and returns 1 if bit 0 of the object's field at offset 0x10 is set, 2 if only bit 1 is set, otherwise 0.
 0002D380  func  EntityTakeDamageBothPlayers
@@ -22479,7 +22479,7 @@ comment SlotSelectCurrent After checking the index is 0..5, deselects the old en
 00035850  func  SlotGetCurrentEntry
 comment SlotGetCurrentEntry Returns the entry at 0x1B10E0 + 0x1EAB2C*0x23 by passing it to GameObjectFindByName and PlayerStandInEntityNodeGetObject.
 000358A0  func  PlayerPadCheck
-comment PlayerPadCheck Checks vcPadIsOpen on PlayerPorts(0) and PlayerPorts(1) and, when a pad is not open, formats string 0x7EE with vcStringManagerGetText and crt_sprintf and passes it to ScreenCreateTextObject.
+comment PlayerPadCheck When the controller of a watched player (MenuPlayer1PadWatched, MenuPlayer2PadWatched) is out, shows the screen that asks to reconnect it into its port and press START.
 00035950  func  MainMenuScreenInitialize
 comment MainMenuScreenInitialize Initializes the MainMenuScreen object, creating two text game objects with GameObjectCreate (texts 0x369/0x36A via ScreenElementSetOwnPair), setting up the camera text through GameObjectFindByName and resetting the menu selection state through SkinTextApplyToNamedObjects/GameObjectSetVisibilityAndCollisionByIndex.
 00037BF2  func  MainMenuScreenTypeRegister
@@ -22570,58 +22570,58 @@ comment ScreenFadeElementDraw Draws ScreenFadeSprite over the whole viewport (vc
 comment ScreenFadeSpriteRelease Lets go of ScreenFadeSprite, at the family's shutdown.
 0003D1D0  func  PlayerSniperEnter
 comment PlayerSniperEnter Sets a player's view up for sniper mode (PlayerSetControls): the zoom at 0.3, the pitch from the model's node named by "GunEffectsText", the camera sound.
-0003D2F0  func  GunEffectsTextStart
-comment GunEffectsTextStart Creates the gun effects text from GunEffectsText_VA if it does not exist and starts its 0x1F4 ms display timer at vcGameTime.
+0003D2F0  func  PlayerViewStartSniperTurn
+comment PlayerViewStartSniperTurn Starts the camera's half-second turn into or out of the sniper view: finds the unit's "gun effects" node if the view has not yet and records the time and the duration.
 0003D570  func  PlayerKeepInsideBounds
-comment PlayerKeepInsideBounds Reads the pad state at arg2 (analog values at 0x8/0xC/0x10, 0x20/0x28/0x2C, 0x38/0x50/0x60), and sets the left/right/up/down bits (1,2,4,8) in the object arg1's field at 0x3FC, clamping the analog at 0x60 to [-1,1] and 0x20/0x2C, resolving the object from the handle at 0x18C via GameObjectFromHandle when the flag at +4 calls for it, and calling HUDScreenSetBoundaryWarning.
+comment PlayerKeepInsideBounds Within PlayerBoundsMargin of the sides of the level's box, turns the unit back (overriding its turn, sideways and boost controls and stopping the ones that would carry it out) and shows the HUD's boundary warning, keeping the edges it is near in the Player's bounds_bits.
 0003DC00  func  PlayerControlsReadSecondTrigger
-comment PlayerControlsReadSecondTrigger Handles the pad B button for the game object from entity_handle, setting flag bits 0x18 at +4 and a 0xC8 repeat delay at +0x3E8, and calling EntityAcquireTarget or EntityLockOnReset on press or hold.
+comment PlayerControlsReadSecondTrigger Handles B in the modes that lock several targets: pressing it drops the locks, holding it adds one every 200 ms (EntityAcquireTarget), and letting it go pulls the entity's second trigger, so the missiles fire at them.
 0003DD60  func  PlayerStandInEntityNodeFindNth
 comment PlayerStandInEntityNodeFindNth Walks the objects of GameObjectFamilies(11), tests each handle's type field through PlayerStandInEntityNodeGetObject for value 0x40000, and returns the index-th such object (0 when none).
 0003DDE0  func  PlayerSniperControls
-comment PlayerSniperControls Reads the gamepad (vcPads) for the local player and updates its aim/turn rates at 0x3BC-0x3D8 and pitch/yaw/roll, fires or switches weapons via PlayerUpdateLockOnTarget and AimTargetSelectNearest, and handles the start and Y buttons.
+comment PlayerSniperControls The sniper view's pad: the triggers zoom, the left stick looks up and down (ControlsInvertSniper) and turns the unit, more slowly the more it is zoomed in; X or B held charges the shot and letting go fires it with a random recoil; the lock-on buttons and the right stick choose a target and START pauses. Y, or sinking to 60 units over the level's floor, leaves the mode.
 0003EB30  func  PlayerControlsReadButtons
-comment PlayerControlsReadButtons Reads the pad through vcPad_* on vcPads while ControllerItemsDisabled_VA permits input, moves the menu cursor by calling PlayerRequestModeChange with a 0-3 index (or PlayerUpdateLockOnTarget when a delay timer at 0x1EB3F8 has elapsed), plays PlayerClickSound through SoundSlotPlayObject on a confirmed press, and feeds the right stick to AimTargetSelectNearest.
+comment PlayerControlsReadButtons Reads the buttons every mode shares for a unit that is alive: the d-pad asks for battloid, guardian or fighter (with the sumo pack the request waits half a second for Y to confirm it), X and B hold the entity's first and second trigger, Y asks for the special action, white, black, the right stick pressed or tilted choose a locked target and START pauses; a button the level switched off plays a click. It leaves the movement controls at zero for the caller to fill.
 0003F270  func  PlayerRespawnUnit
-comment PlayerRespawnUnit Picks a random eligible object from GameObjectFamilies(11) weighted by its +0x48 field, creates a game object with GameObjectCreate at the chosen or player object's position with random spread, sends message 0x3EE to the player and sets the player's +0x3B8 cooldown from vcGameTime; probably fires a player's weapon.
+comment PlayerRespawnUnit Gives a player without a unit a new one, of the craft, pack and paint chosen, at one of the level's multiplayer spawn points (picked at random by their weights) or else at the player's stand-in node, fading in with a new camera and HUD. The other player's unit gets its hit points back (not in a survivor versus) and is pushed away when it is too close.
 0003FA30  func  PlayerBattloidControls
-comment PlayerBattloidControls Reads the pad index from the player object's +0x4C field and the controlled entity at +0x44, then writes squared vcPad_left_y and vcPad_left_x, the vcPad_right_trigger minus vcPad_left_trigger difference, and vcPad_a into the entity's input fields, calling PlayerControlsReadButtons, PlayerKeepInsideBounds and GameObjectSendIndexedMessage.
+comment PlayerBattloidControls The battloid's pad: the left stick walks forward and back and turns, the triggers strafe and A boosts; A pressed while it stands still fires the jetpack until A is let go. Keeps it inside the level's box and turns it into a fighter within 60 units of the level's floor.
 00040C20  func  PlayerSetControls
-comment PlayerSetControls Sets the player's state id (field 0x48) from the value pointed to by ebx and its state handler (field 0x3A0), running the state's setup through PlayerCameraUpdateViewport or resetting the object whose handle is in edi via GameObjectFromHandle.
+comment PlayerSetControls Gives a player a set of controls: stores controls and the read_pad function for it and puts the view in the camera mode that goes with it; with no controls and while turning into or out of sniper it also clears the unit's controls.
 00041024  func  Player_RegisterTail
 comment Player_RegisterTail The tail of Player_Register, entered at its second instruction (0x41024, after the load of the family from the stack): fills the Player type's GameObjectType and hangs it in the family's table. Nothing calls it: a data word that happens to hold its address is all that mentions it.
 00041210  func  VeritechModeEffectsDestroy
-comment VeritechModeEffectsDestroy Calls GameObjectDestroy on the handles at +0x26C, +0x278 and +0x27C, then ArmourPackWeaponDestroyThrusts on the object at +0x2A4, clearing the handles.
+comment VeritechModeEffectsDestroy Destroys a veritech's jetpack effect, two thrusts and pack thrusts.
 00041270  func  VeritechGunsOut
 comment VeritechGunsOut Plays the veritech's guns_motion and enables its gun parts (0 and 2).
 000412D0  func  VeritechSetGunsOut
-comment VeritechSetGunsOut If bit 8 of the object's flags at +4 is clear, sets it and calls VeritechGunsOut.
+comment VeritechSetGunsOut Brings the battloid's guns out if they are not out yet (flag 0x100).
 000412F0  func  VeritechGunsAway
 comment VeritechGunsAway Fades the veritech's guns_motion out and disables its gun parts (0 and 2).
 00041360  func  VeritechSetGunsAway
-comment VeritechSetGunsAway If bit 8 of the object's flags at +4 is set, clears it and calls VeritechGunsAway.
+comment VeritechSetGunsAway Puts the battloid's guns away if they are out (flag 0x100).
 00041630  func  VeritechGuardianUpdateThrust
-comment VeritechGuardianUpdateThrust A veritech's update in guardian mode: when bit 8 of its state flags (+0x84 against the last frame's +0x88) comes up it makes the ThrustBPBlueEffect at +0x26C, when it goes down it destroys it (and the referenced objects at +0x2A4), then calls EntityUpdateDustAndSplash.
+comment VeritechGuardianUpdateThrust The guardian's move_effects: makes the jetpack effect and the pack's thrusts when it starts boosting, destroys them when it stops, and makes its dust and splashes.
 00041700  func  VeritechGuardianGunsOut
 comment VeritechGuardianGunsOut Plays the guardian's aiming motion (guardian_aim_motion) and enables part 1.
 00041750  func  VeritechGuardianSetGunsOut
-comment VeritechGuardianSetGunsOut If state bit 0x100 of the flags at +4 is not yet set, sets it and starts the timed effect with VeritechGuardianGunsOut.
+comment VeritechGuardianSetGunsOut Brings the guardian's guns out if they are not out yet (flag 0x100).
 0004175C  func  VeritechGuardianSetGunsOutTail
-comment VeritechGuardianSetGunsOutTail Sets state bit 0x100 of the flags at +4 unconditionally and starts the timed effect with VeritechGuardianGunsOut.
+comment VeritechGuardianSetGunsOutTail The part of VeritechGuardianSetGunsOut that marks the guns out and brings them out.
 00041770  func  VeritechGuardianGunsAway
 comment VeritechGuardianGunsAway Fades the guardian's aiming motion out and disables part 1.
 000417D0  func  VeritechGuardianSetGunsAway
-comment VeritechGuardianSetGunsAway If state bit 0x100 of the flags at +4 is set, clears it and stops the timed effect with VeritechGuardianGunsAway.
-00041A20  func  VeritechDestroyEffects
-comment VeritechDestroyEffects Destroys the GameObjects held at +0x270, +0x274, +0x278 and +0x27C with GameObjectDestroy, clears those fields, and releases the object at +0x2A4 with ArmourPackWeaponDestroyThrusts.
+comment VeritechGuardianSetGunsAway Puts the guardian's guns away if they are out (flag 0x100).
+00041A20  func  VeritechFighterEffectsDestroy
+comment VeritechFighterEffectsDestroy Destroys the fighter's thrusts, contrails and pack thrusts as it turns into another mode.
 00041C60  func  VeritechCreateModel
-comment VeritechCreateModel Dispatches on the index in eax to one of the unnamed prototype constructors, stores the result at +0x2C4, clones it with vcObjectClone into +0x194, creates +0x2E0 via LevelTerrainGetObject and ShadowCreateForObject, and clears the two seven-entry arrays.
+comment VeritechCreateModel The veritech's creation message: takes its type's VeritechModel and chatter lines, clones the model's object as its model, puts a shadow under it and clears its weapons and effects.
 00041E50  func  VeritechDestroyChildObjects
-comment VeritechDestroyChildObjects The veritech's answer to being destroyed (0xFFFA): destroys the seven handles at +0x288, the seven at +0x26C and the object at +0x2A4, takes its objects out of the quadtree and calls EntityDestroyed.
+comment VeritechDestroyChildObjects Destroys a veritech's weapons, effects and pack, stops its engine sounds and runs EntityDestroyed.
 00041F20  func  VeritechBattloidLeave
-comment VeritechBattloidLeave What a veritech does when it leaves the battloid (state 0, 0xFFFC and 0xFFFA): guns away, motion list cleared, its object at +0x2E4 out of the quadtree. Releases no clone.
+comment VeritechBattloidLeave Leaves the battloid: puts the guns away and clears its motions (not while reentering) and stops the engine sound.
 000424C0  func  VeritechModelLoad
-comment VeritechModelLoad Loads what the VF-1's 13 types share, called from each one's Startup: reads the level's flags (LevelObjectGetTypeFlags into VeritechLevelFlags), resets the voice table (ChatterLinesResetPlayed) and, when the level's flag 8 is off or the field at esi+0xF98 is set, zeroes the MenuVeritech* motion globals and fills the battloid, guardian and fighter label slots by calling vcObjectGet for each text (the SX or the SM set, by the branch) and ObjectFindEmbeddedChildIndex for the target rows; it also takes the effects and weapons the veritech uses (GameObjectTypeUse).
+comment VeritechModelLoad Loads what a VF-1 type's VeritechModel needs, from each of the 13 types' Startup: the motions, node numbers, bone limits and sounds of its modes and the effects and weapons it uses. In a level whose VeritechLevelFlags have bit 8, a model without weapons loads only the menu motions and the thrusts.
 00044480  func  SkinTextCacheInit
 comment SkinTextCacheInit Zeroes the 11-entry skin text object cache at 0x1EB85C and the 6-entry array at 0x1EB844.
 000444D0  func  SkinTextCacheShutdown
@@ -22631,27 +22631,27 @@ comment SkinTextCacheEnsure Creates with vcObjectGet and stores the cached skin 
 00044600  func  SkinTextApplyToObject
 comment SkinTextApplyToObject Resolves the object from the handle in arg1, gets the cached skin text for index arg2 with SkinTextCacheEnsure, dispatches on arg2 to one of five setters (VF1DSkinTexturesGet, VF1ASkinTexturesGet, VF1BSkinTexturesGet, VF1JSkinTexturesGet, VF1SSkinTexturesGet), then walks the object's 0xC8/0xCC records to match its six field values and calls MultiSubObjectSetElement, finishing with MultiSubObjectCollectElementIds and releasing the cached objects.
 00044880  func  VeritechSetPack
-comment VeritechSetPack Puts a pack on a veritech or takes it off (0 none, 1 the super veritech pack, 2 the sumo pack): destroys the pack it wears (+0x2A4), makes the new one (SuperVeritechPackWeapon or SumoPackWeapon), stores its number (+0x180) and its armour (+0x17C, VeritechPackArmor), points its EntitySpec at its mode's block for that pack (the mode found by which of the model's blocks it points at now), and tells the player that controls it (message 0x3E8) where the sumo pack comes or goes.
+comment VeritechSetPack Puts a pack on a veritech or takes it off (0 none, 1 super veritech, 2 sumo): replaces its pack_weapon, sets pack and pack_armor, points its spec at its mode's one for that pack, and tells its pilot when the sumo pack comes or goes.
 00044AE0  func  MenuVeritechSetMotion
 comment MenuVeritechSetMotion Resolves entity as a game object handle, chooses a motion from MenuVeritechSumoWalkMotion/MenuVeritechBattloidWalkMotion, MenuVeritechGuardianHoverMotion or MenuVeritechFighterMotion/MenuVeritechSuperFighterMotion based on variant and the weapon type at +0x2A4, and hands it to ObjectSetMotion along with the object's +0x194 subsystem.
 00044B70  func  VeritechRemakeThrusts
-comment VeritechRemakeThrusts Destroys the GameObjects held in the object's 0x26C, 0x278 and 0x27C slots and, unless vcSceneObjectGetFlags on its scene object includes 4, creates two new child objects of type 0x1C (mode == 1) or 0x1B (mode == 2) with EffectCreateInstance and stores them at 0x278 and 0x27C.
+comment VeritechRemakeThrusts Destroys a veritech's jetpack effect and thrusts and, if its model shows, makes the thrusts asked for: 1 the guardian's, 2 the fighter's, 0 none.
 00045A50  func  VeritechFindMissile
-comment VeritechFindMissile Picks the nearest GameObject from GameObjectFamilies(2) within a cone of the object's aim direction, reading the origin either from Players(0)/Players(1) or from the object's transform via Matrix3x3MultiplyTransposeRight and comparing distance and dot product against the cos of the aim angle, and returns the chosen handle.
+comment VeritechFindMissile Picks the enemy missile a veritech should shoot down: one within its mode's range and cone, nearer and more centred ones first, looking along its player's view or along its model.
 00045E10  func  VeritechTrackMissile
-comment VeritechTrackMissile Returns the target GameObject cached at offset 0x2C0, acquiring it with VeritechFindMissile when the object's flag bit 8 is set and the cached handle resolves through GameObjectFromHandle/GameObjectLastHandle, and clearing the cache when the flag is clear.
+comment VeritechTrackMissile Keeps missile_target while the second trigger is held: picks a missile when it has none, another when that one is gone, and drops it when the trigger is let go.
 000479C0  func  EntityDamageHandler
 comment EntityDamageHandler Checks the entity's flags and message type, calls EntityTakeDamage, and on a successful hit sets hit-reaction fields and calls VeritechSetPack when health is depleted.
 000492C0  func  VF1Shutdown
-comment VF1Shutdown Releases vcObjects, clears arrays, calls vcObjectListRelease, GameObjectTypeReleaseShared, SkinTextCacheShutdown, and GameObjectTypeRelease to shut down a VF1 entity and its shared resources.
+comment VF1Shutdown Releases what VeritechModelLoad loaded for a VF-1 type (motions, sound lists, the effect and weapon types and the skin cache), from each of the 13 types' Shutdown.
 00049AF0  func  VeritechChoiceIsAvailable
-comment VeritechChoiceIsAvailable Returns nonzero when the VeritechChoice at index edi satisfies its VeritechChoice_requires_VA and VeritechChoice_requires_also_VA requirements via VeritechRequirementMet, and unless the index is 4 or 0xF also requires the LevelGet of LevelGetCurrent to have bit 0x40 set or the current level index to be at least 0x3B.
-00049BC0  func  VeritechChoiceSetValues
-comment VeritechChoiceSetValues Copies the five values at +0x18C..+0x19C into the saved slots +0x1A0..+0x1B0, loads five new values from the 16-entry tables at 0x1B1578, 0x1B15B8, 0x1B15F8, 0x1B1638 and 0x1B1678 indexed by the choice index ecx, and resets the +0x1B4 counter to 0 (the tables' meaning is not shown by the code).
+comment VeritechChoiceIsAvailable Whether a veritech choice can be taken: its requirements are met (VeritechRequirementMet) and, for the armored and super ones, the level allows them (flag 0x40) or is a versus arena.
+00049BC0  func  VeritechChoiceScreenSetRatings
+comment VeritechChoiceScreenSetRatings Gives the choice screen the five ratings of a veritech choice (armor, speed, agility, missiles, targeting), keeping the ones shown before in previous_stats and starting the bars' fade again.
 00049C50  func  DrawColorBar
 comment DrawColorBar Draws a bar at position x spanning the smaller to the larger of arg2 and arg3, using RGB ecx and alpha eax (inverted when arg2 > arg3), setting up the global at 0x1EB8D4 through UiElementInit, UiElementSetColor and QuadDrawClipped.
 00049D70  func  VeritechChoiceUpdate
-comment VeritechChoiceUpdate Advances the +0x1B4 counter of the VeritechChoice object screen by 10 up to 255, and when the object's +0x12C value is 1 and PadCountOpenPorts() returns fewer than 2 while vcPadIsOpen on PlayerPorts(0) is open, fetches string 0x43C with vcStringManagerGetText and calls ScreenCreateTextObject, otherwise calls PlayerPadCheck.
+comment VeritechChoiceUpdate The choice screen's update: fades the stat bars in; while the second player chooses with only the first controller in, asks for another one, and otherwise watches the players' controllers (PlayerPadCheck).
 00049DF0  func  VeritechChoiceScreenInit
 comment VeritechChoiceScreenInit Initializes the Veritech choice screen by calling LevelGetCurrent, LevelGet, VeritechChoiceIsOpen, VeritechChoices, PaintDesignNames and GameObjectCreate to build the choice and paint-design UI objects.
 0004A960  func  VeritechChoiceScreenDrawStatus
@@ -22701,21 +22701,21 @@ comment ZenCruiserTurret1Init Sets ZenCruiserTurret1Spec_VA, creates the turret'
 000550F0  func  ZenCruiserTurret1AttachModel
 comment ZenCruiserTurret1AttachModel Clones ZenCruiserTurret1Model with vcObjectClone, places it at the entity's position with the given offsets, and passes it to LevelTerrainGetObject and ShadowCreateForObject.
 00055DB0  func  VF1SXFighterCreateModel
-comment VF1SXFighterCreateModel Clones the model at 0x1ED78C with vcObjectClone, places it at the entity's position with the given offsets, and passes it to LevelTerrainGetObject and ShadowCreateForObject.
+comment VF1SXFighterCreateModel Clones the VF-1S fighter model for a new AI fighter and puts a shadow under it.
 00055E20  func  FighterDestroyWeapons
 comment FighterDestroyWeapons Destroys the two game objects at +0x27C and the four at +0x26C with GameObjectDestroy, clears them, and calls EntityDestroyed.
 00056670  func  VF1SXFighterInit
-comment VF1SXFighterInit Sets MEM32(esi) to VF1SXFighterSpec_VA, calls EntityInitialize, creates the gun and missile weapons with WeaponCreate, spawns the left/right exhaust effects with EffectCreateInstance, and sets the fighter's vtable slots and flags.
+comment VF1SXFighterInit Sets up an AI VF-1S fighter: spec, entity, gun and missile launcher, two thrust effects, flying movement, firing and its update.
 000576E0  func  VF1AXFighterInit
-comment VF1AXFighterInit Sets MEM32(esi) to VF1AXFighterSpec_VA, calls EntityInitialize, creates the gun and missile weapons with WeaponCreate, spawns the left/right exhaust effects with EffectCreateInstance, and sets the fighter's vtable slots and flags.
+comment VF1AXFighterInit Sets up an AI VF-1A fighter: spec, entity, gun and missile launcher, two thrust effects, flying movement, firing and its update.
 00057E50  func  PodOfficerSledMissileSpecGet
 comment PodOfficerSledMissileSpecGet Returns the PodOfficerSledMissileMissileSpec_VA spec pointer.
 00058130  func  FPAMissileSpecGet
 comment FPAMissileSpecGet Returns the FPAMissileMissileSpec_VA spec pointer.
 00058410  func  PlayerRDFHeavyMissileSpecGet
-comment PlayerRDFHeavyMissileSpecGet Returns the PlayerRDFHeavyMissileMissileSpec_VA spec pointer.
+comment PlayerRDFHeavyMissileSpecGet Hands back the spec of a player's heavy RDF missile.
 000586F0  func  PlayerRDFLightMissileSpecGet
-comment PlayerRDFLightMissileSpecGet Returns the PlayerRDFLightMissileMissileSpec_VA spec pointer.
+comment PlayerRDFLightMissileSpecGet Hands back the spec of a player's light RDF missile.
 000589D0  func  ZenHeavyMissileSpecGet
 comment ZenHeavyMissileSpecGet Returns the ZenHeavyMissileMissileSpec_VA spec pointer.
 00058CB0  func  ZenLightMissileSpecGet
@@ -22746,26 +22746,26 @@ comment Missile_DestroySceneObject Removes the given scene-object handle from th
 comment Missile_InitSettings Sets the missile globals at 0x1EEDB4/0x1EEDB8/0x1EEDBC to 0x82/0x78/0xFA and clears the count at 0x1EEDB0.
 0005BAAE  func  Missile_ResetCounter
 comment Missile_ResetCounter Clears the count at 0x1EEDB0.
-0005C300  func  VeritechConstantsInit
-comment VeritechConstantsInit Fills the Veritech setup structure at arg0 with per-mode tables, storing VeritechConstants_radius_VA, VeritechConstants_thrust_VA, VeritechConstants_brake_VA, VeritechConstants_speed_forward_VA, VeritechConstants_boost_VA, VeritechConstants_camera_lag_VA, VeritechConstants_explode_chance_VA, VeritechConstants_death_wait_VA and VeritechConstants_fade_time_VA of the VF1SXVeritechBattloid/Guardian/Fighter constants and their NoTerrain, SumoPack and SuperVeritechPack variants, setting VF1SXVeritechHitPoints_VA and the count 5 at offset 0xF90.
+0005C300  func  VF1SModelInitSpecs
+comment VF1SModelInitSpecs Fills the EntitySpecs of a VF-1S type's VeritechModel, one for each mode and pack, pointing their words at the VF1SX constants of that mode; the four VF-1S types call it as they register.
 0005DC90  func  VF1SSkinTexturesGet
-comment VF1SSkinTexturesGet Fills the six texture handles at arg0 for the skin arg1 (0 Trainer, 1 Generic, 2 Jack01, 3 Izzy, 4 Rick, 5 Max, 6 Mirya, 7 Patriot, 8 Jack02, 9 Wolf01, 10 Roy) of the VF-1S: its map1, eye, map2, head, eye again and cockpit glass, each a vcObjectGet of a texture by name; SkinTextApplyToObject swaps them into the model's materials.
-0005E1E0  func  VeritechFormConstantsInit
-comment VeritechFormConstantsInit Fills the Veritech form constant tables (VF1JXVeritechBattloid/Guardian/Fighter, SumoPack, SuperVeritechPack and NoTerrain variants) from the VF1JXVeritech*Constants_VA structs via VeritechConstants_radius/thrust/brake/thrust_sideways/brake_sideways/thrust_vertical/brake_vertical/boost/boost_force/speed_forward/speed_backward/speed_sideways/speed_vertical/camera_lag/explode_chance/death_wait/fade_time_VA, and sets each table's hit points to VF1JXVeritechHitPoints_VA.
+comment VF1SSkinTexturesGet Gets the six textures of a VF-1S skin (0 Trainer, 1 Generic, 2 Jack01, 3 Izzy, 4 Rick, 5 Max, 6 Mirya, 7 Patriot, 8 Jack02, 9 Wolf01, 10 Roy): map1, eye, map2, head, eye again and cockpit glass, for SkinTextApplyToObject to swap into the model's materials.
+0005E1E0  func  VF1JModelInitSpecs
+comment VF1JModelInitSpecs The same for the VF-1J types' VeritechModel, with the VF1JX constants.
 0005FB70  func  VF1JSkinTexturesGet
-comment VF1JSkinTexturesGet The same for the VF-1J: the textures of the skin arg1, six handles at arg0 (SkinTextApplyToObject).
-000600C0  func  VF1BXVeritechModesInit
-comment VF1BXVeritechModesInit Fills the VF1BX Veritech modes table at arg0 with radius, thrust, brake, boost, speed and camera_lag constants from VF1BXVeritechBattloid, BattloidNoTerrain, Guardian, Fighter, BattloidSumoPack, BattloidNoTerrainSumoPack, BattloidSuperVeritechPack, BattloidNoTerrainSuperVeritechPack, GuardianSuperVeritechPack and FighterSuperVeritechPack constants, sets VF1BXVeritechHitPoints on each and stores the mode count 5 and default 4.
+comment VF1JSkinTexturesGet Gets the six textures of a VF-1J skin, as VF1SSkinTexturesGet does for the VF-1S.
+000600C0  func  VF1BModelInitSpecs
+comment VF1BModelInitSpecs The same for the VF-1B types' VeritechModel, with the VF1BX constants.
 00061A50  func  VF1BSkinTexturesGet
-comment VF1BSkinTexturesGet Gets the six textures of the skin arg1 of the VF-1B into the handles at arg0 (vcObjectGet; its head textures are named "vf-1r_..."), as VF1SSkinTexturesGet does for the VF-1S; SkinTextApplyToObject swaps them into the model's materials.
-00061FA0  func  VF1AXVeritechSetModeConstants
-comment VF1AXVeritechSetModeConstants Fills the VF1AX veritech's per-mode blocks (Battloid, BattloidNoTerrain, Guardian, Fighter, BattloidSumoPack, BattloidNoTerrainSumoPack, BattloidSuperVeritechPack, BattloidNoTerrainSuperVeritechPack, GuardianSuperVeritechPack, FighterSuperVeritechPack) with pointers to the VF1AXVeritech*Constants_VA tables via VeritechConstants_radius_VA, thrust_VA, brake_VA, speed_forward_VA, camera_lag_VA, explode_chance_VA, death_wait_VA and fade_time_VA, sets VF1AXVeritechHitPoints_VA and marks each mode active, called by VF1AM_Register, VF1AXIzzy_Register and VF1AX_Register.
+comment VF1BSkinTexturesGet Gets the six textures of a VF-1B skin, as VF1SSkinTexturesGet does for the VF-1S; its head textures are the ones named for the VF-1R.
+00061FA0  func  VF1AModelInitSpecs
+comment VF1AModelInitSpecs The same for the VF-1A types' VeritechModel, with the VF1AX constants.
 00063930  func  VF1ASkinTexturesGet
-comment VF1ASkinTexturesGet Gets the six textures of the skin arg1 of the VF-1A (the AX, Izzy's and the AM) into the handles at arg0 (vcObjectGet), as VF1SSkinTexturesGet does for the VF-1S; SkinTextApplyToObject swaps them into the model's materials.
-00063E80  func  VF1DXVeritechModesInitialize
-comment VF1DXVeritechModesInitialize Fills the VF1DX veritech mode table by setting each mode's radius, thrust, brake, boost, speed, camera_lag, explode_chance, death_wait and fade_time fields to the corresponding VeritechConstants_* values of VF1DXVeritechBattloid, BattloidNoTerrain, Guardian, Fighter, BattloidSumoPack, BattloidNoTerrainSumoPack, BattloidSuperVeritechPack, BattloidNoTerrainSuperVeritechPack, GuardianSuperVeritechPack and FighterSuperVeritechPack constants, with VF1DXVeritechHitPoints_VA as the hit-points entry.
+comment VF1ASkinTexturesGet Gets the six textures of a skin of the VF-1A (the AX, Izzy's and the AM), as VF1SSkinTexturesGet does for the VF-1S.
+00063E80  func  VF1DModelInitSpecs
+comment VF1DModelInitSpecs The same for the VF-1D types' VeritechModel, with the VF1DX constants.
 00065810  func  VF1DSkinTexturesGet
-comment VF1DSkinTexturesGet Gets the six textures of the skin arg1 of the VF-1D (the DX and the DM) into the handles at arg0 (vcObjectGet), as VF1SSkinTexturesGet does for the VF-1S; SkinTextApplyToObject swaps them into the model's materials.
+comment VF1DSkinTexturesGet Gets the six textures of a skin of the VF-1D (the DX and the DM), as VF1SSkinTexturesGet does for the VF-1S.
 00069CF0  func  ExcaliburInit
 comment ExcaliburInit The Excalibur types' answer to 0xFFF9 (Excalibur, ExcaliburHiroBoss, ExcaliburHiro, ExcaliburHiroDisabled): its spec is its block of constants plus 4, EntityInitialize, ExcaliburMachineGunWeapon and the two RDF launchers (+0x26C to +0x274), weapon mode 0, and its slots: move, ground effects, aim, fire.
 00069FF0  func  ExcaliburDestroyWeapons
@@ -23541,9 +23541,9 @@ comment SumoPackWeaponGetSpec Returns the SumoPackWeaponSpec_VA pointer that cal
 000C9940  func  SumoPackWeaponFindModelNodes
 comment SumoPackWeaponFindModelNodes Loads the Sumo pack weapon text by calling ObjectFindEmbeddedChildIndex for each 0x1A42xx string and storing the results in the 0x21D854 through 0x21D88C globals.
 000CA530  func  SuperVeritechPackWeaponGetSpec
-comment SuperVeritechPackWeaponGetSpec Returns the SuperVeritechPackWeaponSpec_VA pointer that callers use as the Super Veritech pack weapon spec.
+comment SuperVeritechPackWeaponGetSpec Hands back SuperVeritechPackWeaponSpec, which a veritech takes as its pack's record.
 000CA590  func  SuperVeritechPackWeaponFindModelNodes
-comment SuperVeritechPackWeaponFindModelNodes Loads the Super Veritech pack weapon text by calling ObjectFindEmbeddedChildIndex for each SV text string and storing the results in the 0x21E354 through 0x21E8A0 globals.
+comment SuperVeritechPackWeaponFindModelNodes Finds the model nodes of the super pack's back, leg and arm boosters and of the guardian's and fighter's missile launchers.
 000CB200  func  ArmourPackWeaponDestroyThrusts
 comment ArmourPackWeaponDestroyThrusts Resolves the object from its handle with GameObjectFromHandle (using GameObjectLastObject when the handle is GameObjectLastHandle) and, when it exists, calls GameObjectDestroy on the game objects held in the object's 0x20 and 0x24 fields and clears both fields to 0.
 000CBB10  func  ArmourPackWeaponCreatePieces
@@ -24339,11 +24339,11 @@ comment vcObjectListCreate Creates a vcObject, calls SoundSlotSetObject and Soun
 0010F700  func  PadRumbleSlotStart
 comment PadRumbleSlotStart Puts an effect in a port's rumble slot, from the step given at the intensity given, with that step's frames to count down.
 0010F740  func  PadSetVibration
-comment PadSetVibration Computes vibration intensities (randomized via vcRandomCosmetic), clamps them, and calls XInputSetState to set the pad's vibration state.
+comment PadSetVibration Sends a step of a rumble effect to a port's motors: each motor's speed in the RumbleStep (a random one when negative) times the intensity, never under the motor's least; while the last send is still pending it only marks it to be sent again.
 0010F860  func  vcPadRumbleInit
 comment vcPadRumbleInit Clears the four ports' rumble slots and turns vibration on.
 0010F880  func  PadQueryCapabilities
-comment PadQueryCapabilities Queries XInputGetCapabilities for the pad and sets a flag if two capability fields are nonzero.
+comment PadQueryCapabilities Asks XInput what a port's pad has and sets can_rumble when it has both motors.
 0010F8D0  func  vcPadRumbleIsOn
 comment vcPadRumbleIsOn Whether vibration is on and the port is playing an effect.
 0010F900  func  vcPadRumbleSetIntensity
@@ -24353,9 +24353,9 @@ comment vcPadRumbleStop Clears the port's rumble slot and sends both motors 0 (X
 0010F9C0  func  vcPadRumbleStopAll
 comment vcPadRumbleStopAll Stops the rumble of the four ports.
 0010F9E0  func  vcPadGetVibrationEnabled
-comment vcPadGetVibrationEnabled Returns the 0x23A478 flag that says whether pad vibration is on.
+comment vcPadGetVibrationEnabled Whether pad vibration is on (PadVibrationEnabled).
 0010F9F0  func  vcPadSetVibrationEnabled
-comment vcPadSetVibrationEnabled Stores arg0 in the 0x23A478 flag and, when arg0 is zero, resets all four pad slots by calling vcPadRumbleStop.
+comment vcPadSetVibrationEnabled Turns pad vibration on or off (PadVibrationEnabled); turning it off stops the rumble of the four ports.
 0010FA20  func  vcPadRumbleGetEffect
 comment vcPadRumbleGetEffect The effect playing on a port; 0 for none or with vibration off.
 0010FA80  func  vcPadRumbleUpdate
@@ -24403,29 +24403,29 @@ comment GameShutdownPlatform Shuts the input and display systems down by calling
 00112B20  func  SoundUpdate
 comment SoundUpdate Runs DirectSoundDoWork and then SoundStreamBufferUpdate and SpeechStreamRefill for the frame.
 00112DB0  func  CameraCreate
-comment CameraCreate A new camera, 0x2F0 bytes from calloc, with vcGameTime at its +0x2B8.
+comment CameraCreate Allocates a zeroed Camera with an identity rotation and the time it was made.
 00112E20  func  CameraFree
-comment CameraFree Frees a camera and its four buffers (+0x2E0 to +0x2EC).
+comment CameraFree Frees a camera and the buffers of its two draw lists.
 00112E70  func  CameraCopy
-comment CameraCopy Copies a camera (the first 0x30 bytes, sixteen words at +0x1D0 and the 0x60 bytes at +0x30) from arg1 to arg0; GameFrameRender copies the first player's camera into the view it renders from.
+comment CameraCopy Copies a camera's position, rotation, projection matrix and frustum planes to another; GameFrameRender copies the first player's camera into the one it renders with.
 00112EF0  func  ObjectListsReset
-comment ObjectListsReset Empties the two object lists of a screen's scene before a frame is rendered: zeroes their counts (+0x2D0 and +0x2D4) and notes vcGameTime at +0x2B8. GameFrameProcess, GameFrameRender, LoadingScreenRender and PlayerViewRender call it, then ObjectListRebuildAndSort.
+comment ObjectListsReset Empties the two object lists of a screen's scene before a frame is rendered: zeroes their counts (+0x2D0 and +0x2D4) and notes vcGameTime at +0x2B8. GameFrameProcess, GameFrameRender, LoadingScreenRender and PlayerViewRender call it, then CameraSortDrawLists.
 00112FF0  func  ScreenClearViewport
 comment ScreenClearViewport Sets the screen viewport from the object's field at +0x2C0 with vcScreenSetViewport and clears it with vcScreenClear.
 00113020  func  ScreenUpdate
 comment ScreenUpdate Sets the screen time to vcGameTime, sets the viewport with vcScreenSetViewport, calls ViewTransformSet and WorldTransformSet, and returns the fields at +0x2AC and +0x2A4.
 00113150  func  ScreenShow
 comment ScreenShow Calls vcScreenShow to show the screen.
-00113240  func  ArrayQuicksortByIntegerAndFloatFields
-comment ArrayQuicksortByIntegerAndFloatFields Quicksorts an array of object pointers in place, partitioning on the integer field at +0x4C and breaking ties with the float at +0x50, recursing into each side.
+00113240  func  DrawListSortByDepth
+comment DrawListSortByDepth Quicksorts the camera's second draw list by DrawRecord.sort_order and then by depth, the greatest first.
 00113980  func  CameraProjectToScreen
 comment CameraProjectToScreen Where a world point falls in the camera's viewport: x and y, or -1 and -1 when it is behind the camera.
-00113B00  func  ObjectArraySort
-comment ObjectArraySort Sorts an array of object pointers in place by recursive quicksort, comparing fields at 0x4C, 0x44 and 0x50 and resolving handles via vcObjectCacheHandle, vcObjectCacheData and vcClassByType.
+00113B00  func  DrawListSortByState
+comment DrawListSortByState Quicksorts the camera's first draw list by DrawRecord.sort_order and then by the resource its sort_handle names, so that records alike are drawn together.
 00113C50  func  ProjectionSetup
-comment ProjectionSetup Builds the object's identity matrix and perspective fields from the near/far and width/height arguments, calls ProjectionFrustumBuild and CameraBuildViewProjectionMatrices, then copies the screen rectangle with vcScreenGetRect or vcRectCopy.
-00113ED0  func  ObjectListRebuildAndSort
-comment ObjectListRebuildAndSort Fills the arrays at 0x2E8 and 0x2EC with the pointers from 0x2E0 and 0x2E4, then sorts the first with ObjectArraySort and the second with the unnamed ArrayQuicksortByIntegerAndFloatFields.
+comment ProjectionSetup Gives a camera its perspective from the near and far planes and the near plane's width and height: projection matrix, field of view, frustum planes, the other matrices, and its viewport (the rectangle given, or the whole screen).
+00113ED0  func  CameraSortDrawLists
+comment CameraSortDrawLists Points a camera's two sorted arrays at the records of its draw lists and sorts them (DrawListSortByState, DrawListSortByDepth).
 00113F50  func  Vector3Copy
 comment Vector3Copy Copies a 3-float vector from arg1 to arg0 and returns the third word of the source.
 00113F70  func  Vector3Set
@@ -25077,15 +25077,15 @@ comment ReticleDrawElements Walks every Reticle object of GameObjectFamilies(11)
 00017540  func  CinemaNodeInit
 comment CinemaNodeInit Initializes a Reticle object: GameObjectCopyFromTemplate for the base, ListInit on the element list at +0xD0, clears +0xE0/+0xE8/+0xEC/+0xF4, sets +0xE4 to -1, installs the class descriptor at +8 and sets flag 0x100 in +0x40.
 00017760  func  PlayerSetUnitHandle
-comment PlayerSetUnitHandle Stores entity_handle into the player's +0x44 handle field and port into +0x4C, then sends message 0x3E8 to that player object with GameObjectSendMessage; called from PlayerSetupUnit and PlayerRespawnUnit.
-000177B0  func  PlayerCallUpdate
-comment PlayerCallUpdate Resolves the player handle with GameObjectFromHandle and, if the player's +0x3A0 function pointer is set, calls it with the player handle as its argument.
+comment PlayerSetUnitHandle Gives a player its unit and pad port, and tells the unit that the player is now its controller.
+000177B0  func  PlayerReadPad
+comment PlayerReadPad Runs a player's read_pad function, which turns the pad into the unit's controls for this update.
 000177E0  func  PlayerRenderView
-comment PlayerRenderView Draws a player's view (PlayerViewRender). With two or more players in sniper mode (state 3) it first hides the player's own unit's reticle scene object.
+comment PlayerRenderView Draws a player's view. In split screen, while the view is the sniper view, it first hides the player's own unit model.
 00017870  func  PlayerCameraUpdateByHandle
-comment PlayerCameraUpdateByHandle Resolves the object from the handle with GameObjectFromHandle (or uses GameObjectLastObject when it equals GameObjectLastHandle) and calls PlayerCameraUpdate on the object's slot at +0x50.
-00017A50  func  GameObjectSendIndexedMessage
-comment GameObjectSendIndexedMessage Resolves the object from the handle and, when the given index is 0-3 and the target handle is zero or matches the object's field 0x48, sends message 0x3ED with GameObjectSendMessage.
+comment PlayerCameraUpdateByHandle Updates the camera of the view of the player with that handle.
+00017A50  func  PlayerRequestModeInControls
+comment PlayerRequestModeInControls Asks the entity of a player for a mode (0 to 3, as PlayerRequestModeChange) only while the player's controls are the number given, or whatever they are when it is 0; the pads' functions use it to force the fighter near the level's floor.
 00017AB0  func  LevelHasTwoPlayerStandIns
 comment LevelHasTwoPlayerStandIns Whether the level has two PlayerStandInEntityNodes (the first two found), as a two player level has.
 00018B90  func  EntitySetController
@@ -25141,9 +25141,9 @@ comment AIInitialize Sets up the AI ai of the entity owner when the level starts
 0001F410  func  AIRunRule
 comment AIRunRule Runs rule number rule_index of the state the AI ai of entity entity is in (its behaviour instance's current): when the AI is awake (+0x50 not 0, bit 0 of +0 set, its +0x20 in the mask at 0x2B5D68), calls the rule's action with its parameter if every condition holds (AIRuleConditionsHold), and queues the rule again after its period, 5 at least, times 33 ms (AIScheduleRule).
 0001F4C0  func  AIsInitialize
-comment AIsInitialize Initializes all game objects from the entity table via EntityAIPoolFindNextActive and EntityAIPoolGet, calls GameObjectAllocate, GameObjectFromHandle, AIInitialize, EntitySetTargetHandle and AIScheduleStateStart, and sets the level far plane from LevelFarPlane.
+comment AIsInitialize Initializes all game objects from the entity table via EntityAIPoolFindNextActive and EntityAIPoolGet, calls GameObjectAllocate, GameObjectFromHandle, AIInitialize, EntitySetLockOnEnabled and AIScheduleStateStart, and sets the level far plane from LevelFarPlane.
 0001F6E0  func  LevelAIInitialize
-comment LevelAIInitialize Sets the level's AI up: PathNodeGraphBuild, AIDataInitFireSteps, AIFireStepsInit, MovementPatternFiguresCreate, TargetListBuild, then AIInitialize and EntitySetTargetHandle for every EntityAI of the pool and AIScheduleStateStart for each.
+comment LevelAIInitialize Sets the level's AI up: PathNodeGraphBuild, AIDataInitFireSteps, AIFireStepsInit, MovementPatternFiguresCreate, TargetListBuild, then AIInitialize and EntitySetLockOnEnabled for every EntityAI of the pool and AIScheduleStateStart for each.
 0001F6F4  func  LevelAIInitializeTail
 comment LevelAIInitializeTail The last call of LevelAIInitialize (entered 0x14 bytes in): AIsInitialize with dummy output pointers, returning its eax.
 0001F770  func  AIStartStateRules
@@ -25168,20 +25168,20 @@ comment ScreenDrawElements Sends the draw message (0x2EE2) to each of a screen's
 comment GameRun Runs the game on the root screen it is given: keeps its handle in GameRootScreen, clears GameRunResult and OpeningCameraNode, starts a session with GameStart when GameplayLevelIsOn, runs GameLoopRun on the tables at 0x1FF70, 0x20110 and 0x20120, shuts the session down with GameSessionShutdown when a level is on, clears GameRootScreen and returns GameRunResult.
 00020C20  func  ScreenShowCenteredMessage
 comment ScreenShowCenteredMessage Clears and shows the screen with vcScreenClear/vcScreenShow after vcScreenGetRect, draws the given message with ScreenDrawCenteredMessage under RenderStatesApplyCached/RenderStatesSetDefault, and repeats the clear/show/draw pair.
-00020EB0  func  SignedTriangularFalloff
-comment SignedTriangularFalloff Computes a signed wrapped offset from offset: takes its sign, subtracts dead_zone from its magnitude, and returns a value scaled by (dead_zone+ramp-32.5) that wraps around 2*ramp.
+00020EB0  func  CameraSwingForAngle
+comment CameraSwingForAngle Gives how far the chase camera swings for a target at that angle: nothing up to a start angle, rising and then falling again beyond it, with the angle's sign.
 00021080  func  PlayerViewRender
-comment PlayerViewRender Resets a display slot's object list with ObjectListsReset and ObjectListRebuildAndSort, clears its viewport with ScreenClearViewport, walks the GameObjectFamilies(11) objects with GameObjectGetAttachedObject and ObjectScreenQuadListDraw, then shows and updates it with ScreenShow and ScreenUpdate.
-00021700  func  GameObjectGetAimOrientationTowardTarget
-comment GameObjectGetAimOrientationTowardTarget Resolves an object and its target with ObjectGetTargetHandle, gets both positions with GameObjectGetVector, builds a basis from their direction with OrthonormalBasisBuildFromDirection, converts it to pitch/heading with MatrixGetPitchHeading, and writes the resulting orientation through MatrixSetEulerAngles and Matrix3x3Multiply.
-000218F0  func  GameObjectGetRenderTransform
-comment GameObjectGetRenderTransform Resolves the object from its handle, adds 5.0 to a caller-supplied float, scales the object position by 30.0, calls CameraBuildLookAt to fill a matrix, and copies the resulting 3x3 matrix to the output.
+comment PlayerViewRender Draws one player's view: the world through its camera, then the radar, sniper screen, letterbox, reticles, HUD, texts and pause or reconnect screen, and shows the frame after the last view.
+00021700  func  CameraSwingTowardTarget
+comment CameraSwingTowardTarget Works out how the chase camera swings toward the unit's locked target.
+000218F0  func  PlayerViewUpdateWinner
+comment PlayerViewUpdateWinner Places the camera for the versus winner: ahead of the unit, looking back at it.
 00021A30  func  CameraUpdateView
-comment CameraUpdateView Updates an entity's camera view: resolves the camera object from the entity's handles, reads pad state with vcPad_twice_black/vcPads, raycasts the scene with SceneHitTreeRaycast, and builds the view orientation through MatrixRotateY, MatrixRotateX and OrthonormalBasisBuildFromDirection.
-000221B0  func  GameObjectUpdateWorldTransform
-comment GameObjectUpdateWorldTransform Resolves the object's parent via GameObjectFromHandle and, when the parent exists without the flag at offset 0xA4, composes the object's transform using MatrixGetForwardHeading, MatrixSetEulerAngles, VectorListAddAverage and CameraBuildLookAt, then writes the result out through the out-parameters.
+comment CameraUpdateView Works out the chase view behind the unit: swings toward a locked target, smooths the motion and pulls in front of scenery; a double press of black resets it.
+000221B0  func  PlayerViewUpdateSniper
+comment PlayerViewUpdateSniper Places the camera for the sniper view: just behind the gun node, pitched by gun_tilt and smoothed.
 00022E00  func  PlayerCameraCreate
-comment PlayerCameraCreate Allocates a player camera with CameraCreate and GameObjectCreate, builds its split-screen viewport from vcScreenGetRect/vcRectCopy/vcRectSet/vcRectOffset, and calls PlayerCameraUpdateViewport.
+comment PlayerCameraCreate Builds a player's view: the camera on the whole or half screen, the sniper screen, HUD and radar, the camera distances from the unit's spec, and the camera mode.
 00023620  func  ConfirmDialogScreenDestroy
 comment ConfirmDialogScreenDestroy A ConfirmDialogScreen's end: clears the global that holds its handle (by its kind at +0x168: 0x1E6284, 0x1E6288 with 0x1E6278, or 0x1E627C), resets the kind and destroys its elements (ScreenDestroyElements).
 00023680  func  ConfirmDialogScreenDrawBothPrompts
@@ -25191,7 +25191,7 @@ comment ConfirmDialogScreenDraw The ConfirmDialogScreen's answer to the draw mes
 00023790  func  ConfirmDialogScreenDrawBoxOnly
 comment ConfirmDialogScreenDrawBoxOnly The ConfirmDialogScreen's answer to the draw message (0x32CA) in its state 3: the draw goes to the box (+0x124, a ScrolledTextElement) alone, the result becomes 3 if the deadline (+0x158) has passed the time given, and the box's chosen word is read into +0x150 at each call (ScrolledTextElementIsChosen); the text is drawn (ConfirmDialogScreenDrawText) once it is chosen.
 00024060  func  GameFrameRender
-comment GameFrameRender Renders the game frame by clearing the viewport with ScreenClearViewport, rebuilding the object list with ObjectListRebuildAndSort, sending messages 0x32C8-0x32CB via GameObjectSendMessage, updating the screen with ScreenUpdate, and showing it with ScreenShow, then returns 1.
+comment GameFrameRender Renders the game frame by clearing the viewport with ScreenClearViewport, rebuilding the object list with CameraSortDrawLists, sending messages 0x32C8-0x32CB via GameObjectSendMessage, updating the screen with ScreenUpdate, and showing it with ScreenShow, then returns 1.
 000242B0  func  GameFrameLoopRun
 comment GameFrameLoopRun Runs the game frame loop while the object's field 0x164 is zero, calling vcPadUpdate and GameFrameRender each iteration and accumulating time in field 0x15C, then calls ScreenClose, decrements field 0x168, and returns field 0x164.
 00024360  func  ScreenCreateTextObject
@@ -25203,7 +25203,7 @@ comment GameSetPaused Sets the pause flag at 0x1E628C and the max players at 0x1
 00024710  func  GameIsPaused
 comment GameIsPaused Returns the pause flag at 0x1E628C.
 000249C0  func  AnyPadStartOrAPressed
-comment AnyPadStartOrAPressed Checks all vcPads for vcPad_pressed_start or vcPad_pressed_a and scans four player structures from 0x2BE1F0 with stride 0x210 for a set flag, returning 1 and the found index in arg0, or 0 if none.
+comment AnyPadStartOrAPressed Whether any of the four pads just pressed A or START; puts that pad's port in the argument.
 00024A90  func  MissionEndTimerReset
 comment MissionEndTimerReset Clears the mission end timer's flags (0x1E62F4 started, 0x1E62F0 running, 0x1E6310 the end screen is up).
 00024CD0  func  MissionStatusFlagsRefresh
@@ -25227,11 +25227,11 @@ comment LevelCreateSceneBoundsResolved Resolves the object given by arg0 through
 000270B0  func  LevelStoreFileBounds
 comment LevelStoreFileBounds Stores ecx and the level file bounds (LevelFileBoundsMin_VA and LevelFileBoundsMax_VA) into the fields at +4 through +0x14 of the object at eax.
 00027AF0  func  SniperModelsClear
-comment SniperModelsClear Clears the first two dwords of the structure at list and returns 0.
+comment SniperModelsClear Empties a player's two sniper model slots.
 00027B00  func  SniperModelsAdd
 comment SniperModelsAdd Stores item in the first empty of the two slots at list and returns 1, or returns 0 when both slots are taken.
 00027B19  func  SniperModelsAddTail
-comment SniperModelsAddTail Stores edx in slot eax of the array at ecx and returns 1.
+comment SniperModelsAddTail The end of SniperModelsAdd.
 00028930  func  HUDScreenPlaceFrame
 comment HUDScreenPlaceFrame Places the four pieces of the HUD's frame (HUD_pieces.tga) from a point on the screen: 3, 7, 80 and 83 to its right, 143 and 139 above it.
 00029A20  func  PlayerTimerSetText
@@ -25264,8 +25264,8 @@ comment EntityLockOnReset If the lock-on flag word at 0x1A4 is set, sets it to 1
 comment EntityLockOnIsEnabled Returns the lock-on flag at 0x1A0 of the given entity.
 0002A484  func  EntityLockOnGetEnabled
 comment EntityLockOnGetEnabled Returns the lock-on flag at 0x1A0 of the given entity.
-0002A490  func  EntitySetTargetHandle
-comment EntitySetTargetHandle Stores enabled in the entity's 0x1A0 field and clears the 16-bit 0x1A4 field when enabled is zero, probably the entity's target handle (set by PlayerRespawnUnit, PlayerSetupUnit, EntityInitialize and EntityReadFromFile).
+0002A490  func  EntitySetLockOnEnabled
+comment EntitySetLockOnEnabled Turns an entity's lock-on on or off, forgetting its locked targets when off.
 0002A520  func  EntitySetTimedField
 comment EntitySetTimedField If the entity's 0x1D4 next-change time has already passed, stores arg2 in the entity's 0x1CC field and sets the 0x1D0 field to vcGameTime + frames*0x21, starting a timed state whose value differs from the current one.
 0002A560  func  EntityDelayTimer
@@ -25337,7 +25337,7 @@ comment MissionCompleteScreenDraw Draws the mission complete screen: it draws th
 00032B50  func  MissionCompleteScreenUpdate
 comment MissionCompleteScreenUpdate Runs the MissionCompleteScreen's input and state: it plays MissionCompleteScreenCancelBackSSound via SoundSlotPlayBuffer and MissionCompleteScreenCursorSound via SoundSlotPlayObject, reads vcPad_pressed_a/vcPad_pressed_start on vcPads, switches on the state at offset 0x140, and uses MenuListScreenGetSelected, ScreenElementSetVisible, GameObjectCreate, GameObjectSendMessage and GameObjectDestroy to show, create and destroy the screen's objects.
 00033700  func  LoadingScreenRender
-comment LoadingScreenRender Gets the loading-screen object and each frame does ObjectListsReset, ObjectListRebuildAndSort, ScreenClearViewport (0xFF000000), sends messages 0x32C8-0x32CB, then ScreenUpdate, ScreenShow and GameFrameSetAfterRenderCallback.
+comment LoadingScreenRender Gets the loading-screen object and each frame does ObjectListsReset, CameraSortDrawLists, ScreenClearViewport (0xFF000000), sends messages 0x32C8-0x32CB, then ScreenUpdate, ScreenShow and GameFrameSetAfterRenderCallback.
 00034000  func  LoadingScreenSetVisible
 comment LoadingScreenSetVisible Takes the object at 0x1EA854 and calls ScreenElementSetVisible on its 0x154 child with visible, also storing visible in 0x1EA9C4.
 000340F0  func  LoadingScreenGetTitleTexture
@@ -25345,7 +25345,7 @@ comment LoadingScreenGetTitleTexture Maps the mission's loading-title kind (20-b
 00034DF0  func  MenuVeritechVariantSet
 comment MenuVeritechVariantSet Sets or cycles the menu veritech variant (global 0x1EAB38, -1 advances it mod 3) and, for each object named in the 0x1B10E0 list whose field D0 type is 0 or 0x1A-0x1D, calls MenuVeritechSetMotion and VeritechRemakeThrusts.
 00034F00  func  VeritechSetPackAll
-comment VeritechSetPackAll For every game object named in the 0x1B10E0..0x1B118F table whose field D0 type is 0 or 0x1A..0x1D, calls VeritechSetPack with ebx and VeritechRemakeThrusts, then clears the child scene object clone's flags with ArmourPackWeaponSetVisible.
+comment VeritechSetPackAll Gives each of the main menu's named veritechs a pack, with no thrusts and the pack's pieces hidden.
 00034F90  func  GameObjectSetVisibilityAndCollisionByIndex
 comment GameObjectSetVisibilityAndCollisionByIndex Finds the game object named for index edi in the 0x1B10E0 table, calls SceneObjectSetVisibilityFlagsRecursive and SceneObjectSetCollisionFlagsRecursive with ebx, and unless the index is 5 clears the child scene object clone's flags with ArmourPackWeaponSetVisible, returning the object's field D0 type.
 00035020  func  GuiBkgdScreenReset
@@ -25390,58 +25390,58 @@ comment GameObjectWrapOffsetInRange Resolves the GameObject handle and adds the 
 comment PathNodeFormatMessage Formats a message with vcFormat from one of three format strings (0x18FEB0, 0x18FE9C, 0x18FE80) selected by index (<9, <0x63, else) using index+1 and handle, then passes the result with edx to GameObjectSetString; returns edx unchanged when handle is null, index is negative, or MEM32(0x1BC474) is zero.
 0003BE40  func  PathNodeBuildSegments
 comment PathNodeBuildSegments Sends the incoming message to children with GameObjectSendMessageToChildren, then for each of the esi+0xD0 entries (0x20 bytes each at esi+0xD8) builds a basis with Vector3BuildBasis and transforms segment endpoints, calling LineVerticesDrawTransformed with the 0xFF00B400 mask.
-0003D360  func  PadPressedLeftToStats
-comment PadPressedLeftToStats Copies the pad's pressed-left values read through vcPad_pressed_left_x_VA(vcPads(arg0)) into StatsSetValue slots 0x46 through 0x5B.
+0003D360  func  StatsSetPadPresses
+comment StatsSetPadPresses Writes the 22 just-pressed flags of a pad (vcPad.pressed_left_x to pressed_back) into stats 0x46 to 0x5B, counters the level's logic reads by number.
 0003E8F0  func  GameObjectGetName
 comment GameObjectGetName Reads the game object's field 0x4C through GameObjectFromHandle and returns it to the caller, which the text-label and widget creators use as the object's text.
 0003E8FC  func  GameObjectLastGetName
 comment GameObjectLastGetName Returns field 0x4C of GameObjectLastObject, the same field GameObjectGetName reads for a handle.
 0003E920  func  VeritechGuardianCanPutDown
-comment VeritechGuardianCanPutDown Checks the UiController's target vector length and offset, then uses SceneHitTreeRaycast and vcSceneObjectGet to return whether the hit scene object has the 0x4002 flags.
+comment VeritechGuardianCanPutDown Whether a guardian may put down what it carries now: it is slow enough (VeritechPutDownMaxHorizontalSpeed, VeritechPutDownMaxVerticalSpeed) and a ray VeritechPutDownRayLength down from its hand (node "Y item pickup") meets something it can be set on, water counted unless the level says to ignore it.
 0003FC80  func  PlayerSumoBattloidControls
-comment PlayerSumoBattloidControls Calls PlayerControlsReadButtons, writes the pad's left/right axes and trigger values into the player's input fields, and calls PlayerControlsReadSecondTrigger and PlayerKeepInsideBounds.
+comment PlayerSumoBattloidControls The pad of a battloid wearing the sumo pack: as PlayerBattloidControls, but B locks several targets (PlayerControlsReadSecondTrigger) and the level's floor does not turn it into a fighter.
 000404D0  func  PlayerBattloidNoTerrainControls
-comment PlayerBattloidNoTerrainControls Reads the game object's pad sticks, triggers and A button through vcPad_* and ControllerItems_* into its input fields, then runs PlayerKeepInsideBounds and GameObjectSendIndexedMessage.
+comment PlayerBattloidNoTerrainControls The battloid's pad in a level without terrain: the left stick turns, and moves it up and down (ControlsInvertFlight), or forward and back while A is held, when A also pushes the jetpack; the triggers strafe. Keeps it inside the level's box.
 00040740  func  PlayerSumoBattloidNoTerrainControls
-comment PlayerSumoBattloidNoTerrainControls Same pad input update as above but also calls PlayerControlsReadSecondTrigger before PlayerKeepInsideBounds.
+comment PlayerSumoBattloidNoTerrainControls The pad of a battloid wearing the sumo pack in a level without terrain: as PlayerBattloidNoTerrainControls, with B locking several targets (PlayerControlsReadSecondTrigger).
 00040B60  func  PlayerStateMachineInit
-comment PlayerStateMachineInit Zeroes and sets up the player's state-machine fields, copies 0x11 words from ecx+4, and calls LevelGetBounds and vcObjectCacheResolveFields for the level.
+comment PlayerStateMachineInit Sets up a new Player from its creation record, with no unit or controls yet, and takes the level's bounds into PlayerLevelBounds.
 000415C0  func  VeritechResetPlayerView
-comment VeritechResetPlayerView Checks whether entity+0x18C is Players(0) or Players(1) and calls GameObjectViewReset on that player object.
+comment VeritechResetPlayerView Puts the controlling player's view back from the sniper view when the veritech is killed while sniping.
 000419E0  func  EntityUpdateFlyerDustAndSplash
 comment EntityUpdateFlyerDustAndSplash The flyers' move_effects slot (+0x90 of the veritech fighters, the fighter pod and the female power armour in its states): EntityUpdateDustAndSplash on the entity of the handle with kind 2, the dust a flyer raises over the ground. The walkers' is EntityUpdateWalkerDustAndSplash.
 00041A90  func  VeritechFighterSpecialAction
-comment VeritechFighterSpecialAction Updates the game object fetched from the handle with GameObjectFromHandle: when its flag 0x20 is set it calls WeaponFire and assigns pad slot 8 with vcPadRumbleStart, otherwise it decrements the counter at 0x2BC and clears flag 0x40 when it reaches zero.
+comment VeritechFighterSpecialAction Launches a decoy flare from decoy_launcher, with rumble for a player, and counts decoy_wait down until the next.
 00041F70  func  VeritechBattloidChangeMode
-comment VeritechBattloidChangeMode Reads the input value at edx and, based on the player's field 0x180, stores it in 0x2CC and sets flag 0x20, or triggers the motions at 0x2C4+0x15FC and 0x2C4+0x14DC through vcObjectListGetNext and vcSoundPlayAtPoint, and sets 0x2F8 for the last case.
+comment VeritechBattloidChangeMode A battloid asked for another mode: starts the turn into the guardian, the fighter or the sniper pose, with its sound; wearing the sumo pack it keeps the mode in mode_after_pack and asks for its special action, which drops the pack first.
 00042020  func  VeritechSniperLeave
 comment VeritechSniperLeave What a veritech does when it leaves the sniper mode: fades the sniper motion, guns away, takes its model out of the sniper models.
 000420F0  func  VeritechVictoryDanceEnter
-comment VeritechVictoryDanceEnter Enters state 16, the victory dance: sets the veritech's block and controls up; the dance starts 500 ms later (VeritechVictoryDanceStart).
+comment VeritechVictoryDanceEnter Starts the victory dance state, or goes back to battloid if the model has no such motion: battloid spec and thrusts, ground movement, nothing to aim or fire, the controller's controls off, and the dance half a second later.
 000421B0  func  VeritechVictoryDanceStart
 comment VeritechVictoryDanceStart Plays victory_dance_motion ("vf-1sm battloid vicotry dance") and makes the two thrust effects.
 00042250  func  VeritechVictoryDanceLeave
-comment VeritechVictoryDanceLeave Finds the motion at 0x2C4+0xFAC with MotionListFindByMotion and flags it, then clears the motion list's first priority with MotionListClearFirstPriority.
+comment VeritechVictoryDanceLeave Fades the victory dance motion out and clears the first-priority motions.
 000422A0  func  VeritechGuardianLeave
-comment VeritechGuardianLeave What a veritech does when it leaves the guardian (state 1): guns away, motion list cleared, +0x2DC and +0x2E4 out of the quadtree.
+comment VeritechGuardianLeave Leaves the guardian: puts the guns away, clears its motions and stops the guardian's loop and engine sounds.
 00042300  func  VeritechGuardianChangeMode
-comment VeritechGuardianChangeMode When the player's flag 0x40 is clear, field 0x190 is zero and the float at 0x174 is positive, sets the state field 0xE to 6 or 7 depending on data and sends the motion at 0x2C4+0x14DC through vcObjectListGetNext and vcSoundPlayAtPoint.
+comment VeritechGuardianChangeMode A guardian asked for another mode: when it is alive, carries nothing and no special action is under way, starts the turn into the battloid or the fighter, with its sound.
 00044840  func  SkinTextApplyToHandle
 comment SkinTextApplyToHandle Resolves a game object from a handle with GameObjectFromHandle and applies skin text to its object at +0x194 via SkinTextApplyToObject using the index encoded in the handle.
 00044D10  func  ObjectUpdateOrientationTowardTarget
 comment ObjectUpdateOrientationTowardTarget Reads the target handle with ObjectGetTargetHandle and the object's 0x2C0 target field, tests it with VectorAngleLessThan against the range at 0x2C8, and when in range builds the direction to the target with Matrix3x3MultiplyVectorTransposed, Vector3NormalizeReturnLength and OrthonormalBasisBuildFromDirection before applying a clamped heading/pitch from MatrixGetHeadingPitch/MatrixSetEulerAngles/Matrix3x3Multiply, then calls VectorScaleAdd and ObjectSetNodePosition to move it.
 00046280  func  VeritechInitialize
-comment VeritechInitialize Initializes a Veritech entity by calling EntityInitialize, creating its weapon slots with WeaponCreate, copying weapon data with MissileLauncherSetData, applying skin text with SkinTextApplyToObject, and setting its mode with VeritechSetPack.
+comment VeritechInitialize Sets up a new veritech from its EntityStart: the entity, the fixed specs when asked, its shadow, guns and missile launchers, paint, first mode, pack and the pack's armour.
 00047160  func  VeritechEnterBattloid
-comment VeritechEnterBattloid Sets the object's model vtable slots from its type at offset 0x180, creates its three effect instances with EffectCreateInstance, sends message 0x3E8 through GameObjectSendMessage, and enables its player list entry with VeritechGunsOut.
+comment VeritechEnterBattloid Enters the battloid: the spec for its pack and for a level with or without terrain, ground movement, aiming, battloid fire and special action, the matching controls for its pilot, guns out again if they were, and the engine sound.
 00047550  func  VeritechEnterSniper
-comment VeritechEnterSniper Resets the object's model vtable slots, sends message 0x3E8 through GameObjectSendMessage, destroys its referenced objects with VeritechModeEffectsDestroy, then calls SniperModelsAdd with the field at offset 0x194 and one of two globals (0x2AEB00 or 0x2AEB08) depending on whether its owner at 0x18C is Players(0).
+comment VeritechEnterSniper Enters sniper: the battloid spec for the pack, ground movement, sniper fire, special action and update, sniper controls, and the model put in the player's sniper models.
 0004A840  func  GameObjectDestroyStoredObjects
 comment GameObjectDestroyStoredObjects clears the pad and destroys the children of arg0 with ScreenDestroyElements, then destroys each game object held in the object's fields with GameObjectDestroy.
 0004AE00  func  SlotSelectionInitialize
 comment SlotSelectionInitialize Sets the four two-entry slot tables at 0x1B13E0/0x1B13E8/0x1B13F0/0x1B13F8 to 1, 2, the value at 0x1B1534 and 2, clears 0x1EB94C and 0x1EB950, then selects the current slot for VeritechChoice_model(VeritechChoices(1)) with SlotSelectCurrent and passes the resulting table entry to SkinTextApplyToNamedObjects.
 0004AE70  func  VeritechPaintSelectUpdate
-comment VeritechPaintSelectUpdate Handles input and refreshes the veritech and paint design selection menu: resets pads via vcPadReset, toggles visibility with ScreenElementSetVisible, processes cancel/confirm (asking MenuCancelSoundAsked/MenuConfirmSoundAsked), moves the veritech choice through VeritechChoiceIsOpen/VeritechChoiceSetValues and the paint design through PaintDesignIsOpen/PaintDesignIsEarned, and rewrites labels with TextLabelElementSetText, asking MenuCursorSoundAsked on cursor moves.
+comment VeritechPaintSelectUpdate Runs the veritech and paint design choice screen: up and down move through the open craft or designs, showing the craft's ratings, A or Start takes the one shown and B or Back goes back, with the menu sounds.
 0004C580  func  GameObjectCreateAtSourceTransform
 comment GameObjectCreateAtSourceTransform Resolves the source game object by handle and copies its transform fields 0x7C-0xA8 into a parameter block for GameObjectCreate, creating a game object of type 5 with size 0x38 and two 100.0 float fields, and writes the new handle back through p_eax.
 0004C650  func  GameObjectCreatePlacedAtSourceTransform
@@ -25465,19 +25465,19 @@ comment EntityAimModelAtTarget Resolves the game object from a handle and its ta
 00054490  func  ObjectAimModelNodeAtTarget
 comment ObjectAimModelNodeAtTarget Resolves the object and its target (GameObjectFromHandle, ObjectGetTargetHandle) and, unless the dot product of the node's world transform (ObjectGetBoneWorldTransform) with the target's position at +0xB8 exceeds 0.9961f, rotates the node at +0x194 by a fixed matrix (ObjectGetBoneTransform, Matrix3x3Multiply with 0x1ECEC0/0x1ECEE4, ObjectSetBoneTransform), probably turning the node to face the target.
 00055E90  func  VF1SXFighterSetMode
-comment VF1SXFighterSetMode When the mode value read from *(ebx) differs from the one cached at +0x284, sets the behavior pointer at +0x98 (0x55CA0 for mode 0, 0x56DE0 for mode 1, 0 for any other) and fills +0xAC/+0xB4 from the objects behind the handles at +0x27C/+0x280 (GameObjectFromHandle), then caches the mode.
+comment VF1SXFighterSetMode Chooses what an AI VF-1S fighter fires: 0 gun and missiles, 1 gun only, anything else nothing.
 00056E90  func  VF1AXFighterCreateModel
-comment VF1AXFighterCreateModel Clones the global vcObject at 0x1EDC2C (vcObjectClone), stores the clone at the fighter's +0x194, and builds its placement from the fighter's +8/+0xC/+0x10 plus the constants 67.5/45/220/12.85 through LevelTerrainGetObject and ShadowCreateForObject.
+comment VF1AXFighterCreateModel Clones the VF-1A fighter model for a new AI fighter and puts a shadow under it.
 00056F00  func  VF1AXFighterSetMode
-comment VF1AXFighterSetMode Applies the mode at MEM32(ebx) to esi: when it differs from esi+0x284 it stores the new mode and sets the state handler at esi+0x98 (0x55CA0 for mode 0, 0x56DE0 for mode 1, 0 otherwise), caching the objects for handles esi+0x27C/esi+0x280 into esi+0xAC/esi+0xB4 through GameObjectFromHandle.
+comment VF1AXFighterSetMode Chooses what an AI VF-1A fighter fires: 0 gun and missiles, 1 gun only, anything else nothing.
 00059560  func  MissileMoveWarheadParts
 comment MissileMoveWarheadParts For each of the eax entries at ebx+0x2D8 (stride 0x3C) whose flag at -0x18 is set, copies ebx's position (0x8, 0xC, 0x10) into the entry and creates each of MEM32(ebx+0x2B0) sub-objects with SceneObjectSetTransform.
-00059960  func  MemoryPoolCheckAvailable
-comment MemoryPoolCheckAvailable Returns 1 when size bytes fit between the cursor MEM32(0x1EEDB0) and the limit MEM32(0x1EEDB4), else 0.
-00059980  func  MemoryPoolReserve
-comment MemoryPoolReserve Advances the cursor MEM32(0x1EEDB0) by size only when the result does not pass the limit MEM32(0x1EEDB4).
-000599B0  func  MemoryPoolAdvance
-comment MemoryPoolAdvance Adds size to the cursor MEM32(0x1EEDB0) without checking the limit.
+00059960  func  MissileBudgetHasRoom
+comment MissileBudgetHasRoom Tells whether that many more missiles in flight would still fit under MissileLimit.
+00059980  func  MissileBudgetTake
+comment MissileBudgetTake Counts that many missiles as in flight if they fit under MissileLimit, and tells whether they did.
+000599B0  func  MissileBudgetAdd
+comment MissileBudgetAdd Counts that many missiles as in flight even past MissileLimit, as a player's are.
 000599D0  func  EntityOldestIncomingMissileSlot
 comment EntityOldestIncomingMissileSlot Scans the four slots at entity+0x1DC, clearing those whose object (via GameObjectFromHandle) is missing, whose MEM32(+0x270) is not entity_handle, or whose MEM32(+0x2A0) sub-objects at +0x2C0 are not all set, and returns the index of the remaining slot with the smallest value at +0x10, or 0xFFFFFFFF when none remains.
 00059A90  func  EntityAddIncomingMissile
@@ -25487,9 +25487,9 @@ comment MissileIgnite Resolves the object's handle at +0x270, calls EntityAddInc
 0005AFB0  func  MissileLeaveTube
 comment MissileLeaveTube The missile leaves its launcher's tube: it takes the tube's node of its launcher (MissileLaunch.tube) and puts itself there with the tube's offset, with its owner's velocity (and what the owner's turn adds at that distance from it), makes each warhead's swing from MissileSpec (swing, swing_time, turn_time, a random start angle) and plays its release sound. A drift time of 0 lights it at once; otherwise it drifts (MissileIntegrateDrift) for it first.
 0005C100  func  VF1SXRoyConstantsGet
-comment VF1SXRoyConstantsGet returns 0x1F7C28, the constants block that VeritechConstantsInit fills during veritech family registration and that VeritechCreateModel stores as a prototype's +0x268 pointer.
+comment VF1SXRoyConstantsGet Hands back the VeritechModel of Roy's VF-1S, which VeritechCreateModel gives a VF1SXRoy.
 0005C1D0  func  VF1SXRickConstantsGet
-comment VF1SXRickConstantsGet returns 0x1F93D8, the constants block that VeritechConstantsInit fills for the family whose instances are created by VF1SXRick_Startup and call VeritechModelLoad.
+comment VF1SXRickConstantsGet Hands back the VeritechModel of Rick's VF-1S, which VeritechCreateModel gives a VF1SXRick.
 00069A20  func  ExcaliburEnableParts
 comment ExcaliburEnableParts Allocates a motion entry with MotionListCreateEntry on the object's motion list at +0x194, sets its 0x38 flag to 0x2A and its 0x24 time to 0xFA, then enables slots 0, 2 and 1 of that list through ObjectSetNodeEnabled.
 00069A90  func  ExcaliburDisableParts
@@ -25887,7 +25887,7 @@ comment ArmourPackWeaponSetPiecesUsed Resolves a GameObject handle and marks eac
 000CC430  func  ArmourPackWeaponUpdateEjected
 comment ArmourPackWeaponUpdateEjected Resolves the object from the handle at its argument with GameObjectFromHandle and, when it exists, composes each clone's transform from vcSceneObjectGetTransform with MatrixSetEulerAngles and Matrix3x3Multiply to create scene objects through SceneObjectSetTransform, releases them through GameObjectSetTimedFlag when the clone flag is unset, and calls GameObjectDestroy on the handle when the object is gone.
 000CC970  func  ArmourPackWeaponStateMachine
-comment ArmourPackWeaponStateMachine Handles the scene object clone message given by state/message, calling ArmourPackWeaponCreatePieces, ArmourPackWeaponClear, ArmourPackWeaponEject or vcObjectRelease, and on message 1/0xFFFD installs ArmourPackWeaponUpdateEjected as the object's update function.
+comment ArmourPackWeaponStateMachine Runs the super veritech and sumo packs: makes their pieces when created, ejects them on destruction if they show, flies the ejected pieces and releases the clones.
 000CD6A0  func  FPATriBarrelLaserWeaponSpecGet
 comment FPATriBarrelLaserWeaponSpecGet Returns the address of the scene object type data at 0x21F2E0, which DirectFireWeaponCreate stores as the created object's type.
 000D1580  func  GunPodWeaponInit
@@ -26011,7 +26011,7 @@ comment MissileLauncherInitialize Copies the spec fields at eax into the launche
 000EF640  func  MissileLauncherWeaponSpecLookup
 comment MissileLauncherWeaponSpecLookup Maps a weapon id (bits 11..17 minus 5) through a switch to the matching ...MissileLauncherWeaponSpecGet and stores it at the launcher's +0x1C and +0.
 000EF760  func  MissileLauncherWeaponStateMachine
-comment MissileLauncherWeaponStateMachine Dispatches a missile launcher message on state (0x7FFF) and the code at message: 0xFFFF looks up the weapon spec (MissileLauncherWeaponSpecLookup), 0xFFF9 initializes (MissileLauncherInitialize), 0x3E9 fires (MissileLauncherFireMissiles), returning 1 on handled and 0 otherwise.
+comment MissileLauncherWeaponStateMachine Runs the RDF and Zentraedi light and heavy missile launchers: looks up the spec and sets the launcher up when created, and fires a volley on message 0x3E9.
 000EF880  func  GameObjectComputeAimTurn
 comment GameObjectComputeAimTurn Computes the per-frame yaw and pitch turn amounts of a GameObject toward its target from the object's 0x54/0x58/0x60/0x64 fields, clamped by the turn rates at edx+0xB0/0x88/0x90 and the pitch limits at edx+0x98/0x9C, scaled by the delta time in arg2, and writes the three rotation components to edi.
 000F0AC0  func  GameObjectUpdateAimTurn
@@ -26199,9 +26199,9 @@ comment LineListDrawTransformed Sets the transform from arg4/arg5 with RenderDev
 001131F0  func  IndexedLineListDrawTransformed
 comment IndexedLineListDrawTransformed Sets the transform from arg3/arg4 with RenderDeviceSetTransformFromRotationAndTranslation or TransformSetOrDefault, then draws the indexed line list with DrawIndexedLineList.
 001134B0  func  CameraBuildViewProjectionMatrices
-comment CameraBuildViewProjectionMatrices Fills the output camera structure from a position vector and orientation matrix and builds its view and projection matrices using Matrix4x4Multiply, PlaneSetTransform and PlaneSetTransformInverse.
+comment CameraBuildViewProjectionMatrices Puts a camera at a position with a rotation and rebuilds from them its view, world, view-projection and inverse matrices, its frustum planes in the world and its forward.
 00113820  func  CameraBuildLookAt
-comment CameraBuildLookAt Builds a look-at orientation matrix from two vectors using VectorNormalize and cross products, then passes it to CameraBuildViewProjectionMatrices.
+comment CameraBuildLookAt Puts a camera at a point looking at another, with the up vector given (CameraBuildViewProjectionMatrices).
 00114030  func  Vector3Add
 comment Vector3Add Adds two 3D vectors and stores the sum in the destination vector.
 00114060  func  Vector3Subtract
@@ -26363,7 +26363,7 @@ comment MusicSetBufferVolumes Converts arg1 to a DirectSound volume, stores it a
 0012A8D0  func  MeshRayIntersect
 comment MeshRayIntersect Walks a mesh's triangle index list (MEM16 vertex indices), computes edge vectors and their dot/cross products against a ray, tests the intersection parameters against 0 and 1, and on a hit writes the distance, barycentric coordinates and a Vector3CrossProduct normal into the caller's output, using VectorScaleAdd.
 0012B670  func  ProjectionFrustumBuild
-comment ProjectionFrustumBuild Fills a 0x60-byte matrix from its seven scalar arguments (storing 1.0f at +8 and -1.0f at +0x18 and calling VectorNormalize for each row) and writes the resulting pointer out through p_edi, as called by ProjectionSetup.
+comment ProjectionFrustumBuild Builds the six planes of a view frustum from the near and far distances and the near plane's left, right, top and bottom.
 0012B7A0  func  PlaneSetTransform
 comment PlaneSetTransform For each of six 16-byte plane equations it transforms the normal with Matrix3x3MultiplyVector and sets the new distance to the dot product of the transformed normal with arg3 plus the source plane's distance.
 0012B950  func  PlaneSetTransformInverse
@@ -26505,7 +26505,7 @@ comment SpeechIsLoadedThunk Passes its two pointer arguments straight to SpeechI
 0001CA60  func  SpeechIsPlayingThunk
 comment SpeechIsPlayingThunk Returns the result of SpeechIsPlaying.
 0001EA30  func  EntitySetTargetFromObjectHandle
-comment EntitySetTargetFromObjectHandle Resolves the handle in the object's field at 0x44 (GameObjectLastObject when it is GameObjectLastHandle, otherwise GameObjectFromHandle) and calls EntitySetTargetHandle on the resolved object.
+comment EntitySetTargetFromObjectHandle Resolves the handle in the object's field at 0x44 (GameObjectLastObject when it is GameObjectLastHandle, otherwise GameObjectFromHandle) and calls EntitySetLockOnEnabled on the resolved object.
 0001EA80  func  AICallResetBehaviour
 comment AICallResetBehaviour When the object's field at 0x288 is set, resolves the handle in its field at 0x44 (GameObjectLastObject when it is GameObjectLastHandle, otherwise GameObjectFromHandle) and calls the handler at 0x288 with the object and the resolved object.
 0001EB00  func  AIDeliverEvent
@@ -26518,12 +26518,12 @@ comment EntityApplyDamageAndInvokeTimers Applies damage to the entity with Entit
 comment AIRefreshAndStartRules Refreshes an AI's distances and starts the rules of its state (EntitySetAIEnabled).
 00020DA0  func  GameFrameUpdateStateFlagAndNotify
 comment GameFrameUpdateStateFlagAndNotify Sets the global at 0x1B09B4 to whether the passed object's +4 word equals 3 and, when it does, sends message 0x32CA to the object at +0x348 with GameObjectSendMessage.
-00020F90  func  GameObjectGetParentAttachedTransform
-comment GameObjectGetParentAttachedTransform Resolves the object from the handle at +8 (or GameObjectLastObject), follows its parent handle at +0x44 through GameObjectFromHandle, and calls SceneObjectGetAttachedTransform on the parent's scene object at +0x194 with the index at +0x2FC, returning the transform.
+00020F90  func  PlayerViewUpdateFromNode
+comment PlayerViewUpdateFromNode Places the camera at the node the view follows.
 00021390  func  PlayerViewSetGunTilt
-comment PlayerViewSetGunTilt Stores the float in time into the field at +0x2F8 of object; PlayerSniperEnter and PlayerSniperControls call it with a display time (60 * FLOAT_AT(esi+0x3C0) in the player update).
+comment PlayerViewSetGunTilt Sets the view's gun_tilt, the angle that pitches the sniper view up or down.
 000213A0  func  CameraUpdateHistoryAndSmoothing
-comment CameraUpdateHistoryAndSmoothing Called from CameraUpdateView: pushes the vec3 at ebx into the object's position history at +0x1C (count at +0x18, capped by the class field at +0xD4 to 60), averages that history, and eases the smoothed floats at +0x2EC/+0x2F0/+0x2F4 toward FLOAT_AT(obj+0xC/+0x10/+0x14) plus the class fields at +0xC4/+0xCC/+0xD0 (doubled when Players(1) is set), resolving the object through GameObjectFromHandle.
+comment CameraUpdateHistoryAndSmoothing Smooths the chase camera: averages the unit's direction over the last camera_lag updates and eases distance, height and look-ahead toward the spec's, with double distance in split screen.
 000245B0  func  ConfirmDialogScreenGetOpenHandle
 comment ConfirmDialogScreenGetOpenHandle Hands back the handle of the confirm dialog that is open (the first non-zero of 0x1E6288, 0x1E6284 and 0x1E627C), or 0.
 000257D0  func  MissionFailedVoiceUpdate
@@ -26544,8 +26544,8 @@ comment WeaponFireMissiles Resolves the game object from weapon's handle, sends 
 comment WeaponFireCheck Whether a weapon can fire now: its reload time (WeaponSpec.reload) has passed since its last shot (the weapon's +0x10) and the ammo it is handed covers the cost. With the time passed and the ammo short it sets its owner's flag 0x2000 and says no.
 00028380  func  WaterBulletHitPlaySound
 comment WaterBulletHitPlaySound Reads the primary and secondary scene object positions with ObjectGetPrimarySceneObjectPosition and ObjectGetSecondarySceneObjectPosition and then calls WaterPlayBulletHitSound for the two objects.
-000283D0  func  VersusScoresReset
-comment VersusScoresReset Clears the versus score globals 0x1E681C through 0x1E6838 and sets 0x1E6818 to 0xFFFFFFFF.
+000283D0  func  PlayerShotStatsReset
+comment PlayerShotStatsReset Zeroes both players' counts of shots and missiles fired and hit (PlayerShotsFired, PlayerShotsHit, PlayerMissilesFired, PlayerMissilesHit) and sets VersusSurprisePlayer to none, as every session starts.
 00028410  func  VersusResultGetScores
 comment VersusResultGetScores Copies the versus score pairs 0x1E6834/0x1E6838, 0x1E682C/0x1E6830, 0x1E6824/0x1E6828 and 0x1E681C/0x1E6820 into the four caller-provided pairs and returns the comparison of StatsGetValue(0x42) with StatsGetValue(0x41), reversed when 0x1E6818 is 1.
 000284D0  func  VersusSurprisePlayerSet
@@ -26605,23 +26605,23 @@ comment ScreenElementSendDeselect Tells an element it is no longer the one chose
 0003CEB0  func  ScreenFadeElementUpdate
 comment ScreenFadeElementUpdate Moves a fade's alpha by its direction and its time: at 255 going up it stops, or turns back with mode 2; at 0 going down it stops.
 0003FEA0  func  PlayerGuardianControls
-comment PlayerGuardianControls Reads the pad of the object's controller (vcPads index from +0x4C, unless ControllerItems_left_x/left_y/triggers/a disable it), calls PlayerControlsReadButtons and PlayerControlsReadSecondTrigger, writes the stick and trigger values into the input object at +0x44 (+0x60, +0x28, +0x24), steps its +0x20 value between 0, 0.5 and 1 with the pad up/down buttons (0x3E8 ms repeat) and the A button, then calls PlayerKeepInsideHeight and PlayerKeepInsideBounds and sends indexed message (2,3) when the object's +0xC timer has passed 60 seconds.
+comment PlayerGuardianControls The guardian's pad: the d-pad's up and down raise or lower a forward speed it keeps (by half, again each second held), the left stick turns and climbs or dives (ControlsInvertFlight), the triggers strafe, A boosts and B locks several targets. Keeps it inside the level and turns it into a fighter within 60 units of the level's floor.
 00040190  func  PlayerFighterControls
-comment PlayerFighterControls Same pad read into the input object at +0x44 (+0x60, +0x64, +0x68, +0x24, +0x20 fixed to 1.0) with PlayerControlsReadButtons and PlayerControlsReadSecondTrigger, but while the object's +0x3E4 flag is clear it detects stick-up plus both triggers over 0.5 and then sets +0x3E4, negates the input object's +0x54 and sets flag 0x800 in its +4, skipping PlayerKeepInsideHeight and PlayerKeepInsideBounds until the combo is released.
+comment PlayerFighterControls The fighter's pad: it always flies forward; the left stick turns and pitches (ControlsInvertFlight), the triggers strafe and roll (a full roll while A is held), A boosts and B locks several targets. The stick pulled down with both triggers makes it flip (entity flag 0x800, pitch_speed negated), during which the level's limits are not enforced.
 00042370  func  VeritechFighterLeave
-comment VeritechFighterLeave What a veritech does when it leaves the fighter (state 2, 0xFFFC and 0xFFFA): clears its motion list and takes +0x2D8 and +0x2E4 out of the quadtree.
+comment VeritechFighterLeave Leaves the fighter: clears its motions and stops the fighter's loop and engine sounds.
 00042450  func  VeritechSniperToBattloidStart
-comment VeritechSniperToBattloidStart Sends message 0x3E8 through GameObjectSendMessage with the object at +0x18C, resets its counters at +0x2A8/+0x94/+0x98, and when flag bit 15 of +4 is set binds the name of the object at +0x18C to a pad slot with GameObjectGetName and vcPadRumbleStart.
+comment VeritechSniperToBattloidStart Starts leaving sniper: controls 10, transform_time of half a second, no aiming, battloid fire and rumble.
 000451A0  func  EntityAimNodeAtTarget
 comment EntityAimNodeAtTarget Gets the entity's target with ObjectGetTargetHandle, builds the aim point from the target (WeaponComputeInterceptAimPoint) or 1000 units along the entity's forward vector when there is none, tests it with VectorAngleLessThan, stores the heading (MatrixGetBasisHeading) in +0x2B4 and sets the node at +0x194 with ObjectSetNodePosition.
 00045370  func  VeritechSniperFire
-comment VeritechSniperFire What a veritech fires with in the battloid's sniper mode (state 3): its sniper gun pod (GU11SniperGunPodWeapon, +0x290) along the view of the player that controls it, the shot scaled by its charge (+0x188) over the weapon's cost; the charge goes back to 0.
+comment VeritechSniperFire Fires the sniper gun pod along the controlling player's view, as strong as sniper_charge makes it, spends the charge and rumbles the pad; it fires only for a player's veritech.
 000454A0  func  ObjectUpdateTargetAngleTimedEffect
 comment ObjectUpdateTargetAngleTimedEffect Resolves the handle's object and its target with ObjectGetTargetHandle, builds a position with WeaponComputeInterceptAimPoint and applies it with ObjectSetNodePosition, then uses VectorAngleLessThan to start (VeritechGuardianGunsOut) or stop (VeritechGuardianGunsAway) the timed effect flagged by bit 0 of the byte at object+0x2D4.
 00047660  func  VeritechEnterGuardian
-comment VeritechEnterGuardian Initializes the object: installs its method table (including ObjectUpdateTargetAngleTimedEffect) at +0x8C..+0x9C, calls VeritechGunsAway, creates two effects with EffectCreateInstance, sends message 0x3E8 with GameObjectSendMessage, starts a timed effect with VeritechGuardianGunsOut, sets up a vcObjectListGetNext iterator, and calls MissileLauncherResetState.
+comment VeritechEnterGuardian Enters the guardian: its spec, hover movement, aiming, fire and special action, thrusts, guardian controls, guns out if they were, its loop and engine sounds, and the light missile launcher reset.
 000477F0  func  VeritechEnterFighter
-comment VeritechEnterFighter Initializes the game object by stopping its timed effect with VeritechGuardianGunsAway, disabling it in the player list with VeritechGunsAway, installing its data and slot pointers, creating two effects with EffectCreateInstance and then ArmourPackWeaponCreateThrusts, sending message 0x3E8 with GameObjectSendMessage, and resetting its array with MissileLauncherResetState.
+comment VeritechEnterFighter Enters the fighter: its spec, flying movement (VeritechMoveFighter for a player), fire and special action, thrusts, fighter controls, the transformation, loop and engine sounds, and the heavy missile launcher reset.
 0004CCB0  func  PlayerStandInEntityNodeCreateGameObject
 comment PlayerStandInEntityNodeCreateGameObject Allocates an entity from the node's pool with EntityPoolAllocate, fills it in via EntityAIFromIndex, AISetAimScatterFromSkill and EntityAISetTypeIndex, and initializes its game object with AIInitialize, storing the handle at the node's 0x198.
 0004ED30  func  EntityUpdateWalkerDustAndSplash
@@ -26927,7 +26927,7 @@ comment ModelDrawWithStateOverride Resolves the model and render-object handles 
 000EF6E0  func  MissileLauncherFireMissiles
 comment MissileLauncherFireMissiles Computes the salvo spread from the launcher's field 0x34, its missile count at 0xC and a float read from the object at esi, calls WeaponFireCheck, then fires each missile through MissileLauncherCreateMissiles, setting the target at 0x10 and the fired flag at 0x38.
 000F11E0  func  VeritechIntegrateOrientation
-comment VeritechIntegrateOrientation Applies the angular velocity vector it is given (scaled by 0.033 per frame) to the object's heading, read from its matrix with MatrixGetHeadingPitch and from its stored angle, clamps pitch to ±89 degrees unless the object allows full pitch, wraps heading to ±180 degrees, and writes the result back with MatrixSetHeadingPitch followed by Matrix3x3Invert.
+comment VeritechIntegrateOrientation Turns the fighter by its turn speeds each update, keeping pitch within its limits and wrapping heading and roll; while it boosts and keeps pitching past the upper limit it carries on over the top into a loop.
 000F3290  func  GameObjectMoveToGridCell
 comment GameObjectMoveToGridCell Takes a game object handle and a grid index, resolves the object with GameObjectFromHandle, clamps or wraps the index against the 32-byte grid cells (clamped unless the object's flag 0x20 is set, then wrapped modulo the grid width), calls ObjectPointAtOffset with the object, cell and flags, and when the object's flag 0x10 is set builds a direction between the old and new cell with VectorSubtract, VectorNormalize and VectorScale, then re-creates the object from its copied state with MoveToPointSteeringReplace and stores the new handle in the object.
 000F3870  func  SteeringPathFollowUpdate
@@ -27067,9 +27067,9 @@ comment NodePathComputeTransform Computes the entity's path-follow transform: re
 0003CBF0  func  ScreenElementFreeCamera
 comment ScreenElementFreeCamera Frees a screen element's camera, if it has one.
 0003D390  func  PlayerKeepInsideHeight
-comment PlayerKeepInsideHeight Updates the pad input object's smoothed float fields from its input value (the -1..1 field and the field clamped to 0..0.3) and calls HUDScreenSetBoundaryWarning on the object linked through its handle.
+comment PlayerKeepInsideHeight Within PlayerBoundsMargin of the level's ceiling with the nose up, or of its floor with the nose down, overrides the unit's pitch control to turn it back (capping its boost near the floor) and shows the HUD's boundary warning.
 0003F980  func  PlayerIdleControls
-comment PlayerIdleControls Resolves the game object from player_handle, clears the +0x2C, +0x60, +0x68 and +0x64 fields of the object its +0x44 handle points at, and when that object is null and global 0x1E62F0 is zero calls PlayerRespawnUnit once vcGameTime is more than 0xBB8 past the timestamp at +0x3B4.
+comment PlayerIdleControls The controls of a player in no mode (a transformation, or no unit): zeroes the unit's boost, turn, pitch and roll, and when the player has been without a unit for 3 seconds of a mission not yet ending, makes it a new one (PlayerRespawnUnit).
 0004E070  func  EntityCollideAlongMove
 comment EntityCollideAlongMove Casts a ray along an entity's move and, for up to four solid hits (scene flag 0x20 clear), calls EntityHitSceneObject and tells the object (SceneObjectSendUserMessage).
 0004ED70  func  FemalePowerArmorUpdateDustAndSplash
@@ -27161,9 +27161,9 @@ comment LevelGravityGet Returns the global float at 0x1B7708 that LevelGravitySe
 000CB2A0  func  SumoPackWeaponFireMissiles
 comment SumoPackWeaponFireMissiles The sumo pack's missile volley: at the owner's targets from one of two launchers in turn, with the owner's accuracy.
 000CBD10  func  SuperVeritechPackWeaponFireGuardian
-comment SuperVeritechPackWeaponFireGuardian Resolves the handle and its +4 object through GameObjectFromHandle, requires the object type mask 0x6000, builds the two muzzle offset vectors (-12,5,0) and (12,5,0) with MatrixRotateZ and Matrix3x3MultiplyVector using EntityGetBlendedValue, and for the incoming action index 1-5 sends message 6 via WeaponFireMissiles to the slot handle while cycling the +0x2A4 index modulo 2, probably the alternating left/right weapon fire.
+comment SuperVeritechPackWeaponFireGuardian Fires the guardian's pack volley: six missiles at each of up to five targets, its two launchers taking turns.
 000CC0A0  func  SuperVeritechPackWeaponFireFighter
-comment SuperVeritechPackWeaponFireFighter Takes a handle whose type bits are 0x6000, gets the object and the object it references, blends a value with EntityGetBlendedValue, rotates the referenced object's matrix by its Z angle with MatrixRotateZ, builds two ±10 hardpoint offsets with Matrix3x3MultiplyVector, and sends message 6 through WeaponFireMissiles to one of the object's slot handles, alternating between two slots (probably a weapon/muzzle event).
+comment SuperVeritechPackWeaponFireFighter Fires the fighter's pack volley: six missiles at each of up to five targets, its two launchers taking turns.
 000D24F0  func  MessageBoxElementUpdate
 comment MessageBoxElementUpdate Advances a sound stream's fade against vcGameTime: ramps the volume at +0x38 up to 0x14A while the stream plays, calling SpeechIsLoadedThunk and SpeechIsPlayingThunk to start and end it, and ramps it back down to 0 when playback is off.
 000D4F40  func  StrafeAttackSteeringUpdateTurnPositive

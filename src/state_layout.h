@@ -108,12 +108,12 @@ VALUE(CinemaPlaying, 0x001BC760, HANDLE, 1, 0)          /* CinemaNodeBegin, Cine
 VALUE(CinemaSkipping, 0x001BC470, S32, 1, 0)            /* CinemaSkipSet, GameSessionCheckEnd */
 VALUE(HUDVisible, 0x001B09B0, S32, 1, 0)                /* GameSessionRun sets it, HUDScreenDraw reads it */
 
-VALUE(PlayerShotsFired, 0x001E6834, S32, 2, 0)          /* WeaponFire adds, VersusScoresReset clears; with one player, [1]
+VALUE(PlayerShotsFired, 0x001E6834, S32, 2, 0)          /* WeaponFire adds, PlayerShotStatsReset clears; with one player, [1]
                                                            counts all that no player controls (its 0 is Players[1]'s) */
 VALUE(PlayerShotsHit, 0x001E682C, S32, 2, 0)            /* PlayerHitsAdd (EntityTakeDamage) */
 VALUE(PlayerMissilesFired, 0x001E6824, S32, 2, 0)       /* WeaponFireMissiles */
 VALUE(PlayerMissilesHit, 0x001E681C, S32, 2, 0)         /* PlayerHitsAdd */
-VALUE(MissilesAlive, 0x001EEDB0, S32, 1, 0)             /* MemoryPoolReserve, Missile_DestroySceneObject */
+VALUE(MissilesAlive, 0x001EEDB0, S32, 1, 0)             /* MissileBudgetTake, Missile_DestroySceneObject */
 
 VALUE(MissionEndTimerOn, 0x001E62F0, S32, 1, 0)         /* MissionEndTimerStart, MissionEndTimerUpdate */
 VALUE(MissionEnding, 0x001E62F4, S32, 1, 0)             /* MissionEndStart does nothing twice by it */
@@ -128,7 +128,7 @@ VALUE(MissionTime, 0x001BC494, U32, 1, 0)               /* GameSessionRun: vcGam
 VALUE(VersusWinner, 0x001AEC8C, S32, 1, 0)              /* GameSessionRun clears it to -1, VersusCheckMatchEnd */
 VALUE(VersusKillLimit, 0x001AEC88, S32, 1, 0)           /* EntityTakeDamage, VersusCheckMatchEnd */
 VALUE(VersusDoubleDamageOn, 0x001BC6C0, S32, 1, 0)      /* EntityTakeDamage doubles the damage by it */
-VALUE(VersusSurprisePlayer, 0x001E6818, S32, 1, 0)      /* EntityTakeDamage, VersusScoresReset */
+VALUE(VersusSurprisePlayer, 0x001E6818, S32, 1, 0)      /* EntityTakeDamage, PlayerShotStatsReset */
 VALUE(ObjectiveCount, 0x001E6800, S32, 1, 0)            /* ObjectiveEntrySet adds, ObjectiveListReset clears */
 VALUE(ObjectiveTargetOn, 0x001E6804, S32, 1, 0)         /* ObjectiveSetTargetPosition */
 VALUE(ObjectiveTargetPosition, 0x001E6808, F32, 3, 0)   /* ObjectiveSetTargetPosition, ObjectiveGetTargetPosition */
