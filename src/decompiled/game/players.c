@@ -32,7 +32,7 @@ void PlayerFamilyInit(void)
 /* Gives a player its unit and pad port, and tells the unit that the player is now its controller. */
 void PlayerSetUnitHandle(uint32_t player_handle, uint32_t entity_handle, uint32_t port)
 {
-	uint32_t data = 0, data_size = 0, eax = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0;
 	uint32_t saved_port = 0, saved_entity_handle = 0;
 
 	saved_entity_handle = entity_handle;
@@ -53,7 +53,8 @@ void PlayerSetUnitHandle(uint32_t player_handle, uint32_t entity_handle, uint32_
 	message_id = 0x3E8u;
 	MEM32(eax + 0x44u) = ecx;
 	MEM32(eax + 0x4Cu) = saved_port;
-	x86_call(GameObjectSendMessage, 0x0001779Cu, 5, message_id, sender, receiver, data, data_size);
+	arg5 = 0u;
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &esi);
 }
 
 /* Runs a player's read_pad function, which turns the pad into the unit's controls for this update. */
@@ -80,7 +81,7 @@ uint32_t PlayerReadPad(uint32_t player_handle)
 
 /* Draws a player's view. In split screen, while the view is the sniper view, it first hides the player's
    own unit model. */
-uint32_t PlayerRenderView(uint32_t ebx, uint32_t ebp, uint32_t player_handle)
+void PlayerRenderView(uint32_t player_handle, uint32_t *p_eax, uint32_t *p_edx, uint32_t *p_ebx, uint32_t *p_ebp)
 {
 	uint32_t clear = 0, eax = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, set = 0, slot = 0;
 
@@ -98,7 +99,7 @@ uint32_t PlayerRenderView(uint32_t ebx, uint32_t ebp, uint32_t player_handle)
 	{
 		edi += 0x50u;
 		slot = edi;
-		eax = PlayerViewRender(ebx, ebp, edi, slot);
+		PlayerViewRender(edi, slot, &eax, p_edx, p_ebx, p_ebp);
 		if (esi != 0u)
 		{
 			clear = 4u;
@@ -107,9 +108,10 @@ uint32_t PlayerRenderView(uint32_t ebx, uint32_t ebp, uint32_t player_handle)
 			x86_call(vcSceneObjectChangeFlags_entry, 0x00017868u, 3, handle, set, clear);
 			eax = g_eax;
 			ignored = g_ecx;
-			ignored_2 = g_edx;
+			*p_edx = g_edx;
 		}
-		return eax;
+		*p_eax = eax;
+		return;
 	}
 	eax = MEM32(edi + 0x44u);
 	if (eax != GameObjectLastHandle)
@@ -124,7 +126,7 @@ uint32_t PlayerRenderView(uint32_t ebx, uint32_t ebp, uint32_t player_handle)
 	{
 		edi += 0x50u;
 		slot = edi;
-		eax = PlayerViewRender(ebx, ebp, edi, slot);
+		PlayerViewRender(edi, slot, &eax, p_edx, p_ebx, p_ebp);
 		if (esi != 0u)
 		{
 			clear = 4u;
@@ -133,9 +135,10 @@ uint32_t PlayerRenderView(uint32_t ebx, uint32_t ebp, uint32_t player_handle)
 			x86_call(vcSceneObjectChangeFlags_entry, 0x00017868u, 3, handle, set, clear);
 			eax = g_eax;
 			ignored = g_ecx;
-			ignored_2 = g_edx;
+			*p_edx = g_edx;
 		}
-		return eax;
+		*p_eax = eax;
+		return;
 	}
 	clear = 0u;
 	set = 4u;
@@ -146,7 +149,7 @@ uint32_t PlayerRenderView(uint32_t ebx, uint32_t ebp, uint32_t player_handle)
 	ignored_2 = g_edx;
 	edi += 0x50u;
 	slot = edi;
-	eax = PlayerViewRender(ebx, ebp, edi, slot);
+	PlayerViewRender(edi, slot, &eax, p_edx, p_ebx, p_ebp);
 	if (esi != 0u)
 	{
 		clear = 4u;
@@ -155,9 +158,9 @@ uint32_t PlayerRenderView(uint32_t ebx, uint32_t ebp, uint32_t player_handle)
 		x86_call(vcSceneObjectChangeFlags_entry, 0x00017868u, 3, handle, set, clear);
 		eax = g_eax;
 		ignored = g_ecx;
-		ignored_2 = g_edx;
+		*p_edx = g_edx;
 	}
-	return eax;
+	*p_eax = eax;
 }
 
 /* Updates the camera of the view of the player with that handle. */
@@ -223,7 +226,7 @@ uint32_t PlayerCreateFromFile(uint32_t file, uint32_t object_type)
 uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 {
 	uint32_t zero = 0;
-	uint32_t data = 0, data_size = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, enabled = 0, entity = 0, entity_2 = 0, entity_handle = 0, esi = 0, family = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, matrix = 0, message_id = 0, mode = 0, mode_2 = 0, name = 0, node_handle = 0, object_handle = 0, pitch = 0, player_handle = 0, point = 0, port = 0, receiver = 0, roll = 0, sender = 0, skin = 0, start_data = 0, start_data_size = 0, type = 0, type_2 = 0, unit_type = 0, visible = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, enabled = 0, entity = 0, entity_2 = 0, entity_handle = 0, esi = 0, family = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, matrix = 0, message_id = 0, mode = 0, mode_2 = 0, name = 0, node_handle = 0, object_handle = 0, pitch = 0, player_handle = 0, point = 0, port = 0, receiver = 0, roll = 0, sender = 0, skin = 0, start_data = 0, start_data_size = 0, type = 0, type_2 = 0, unit_type = 0, visible = 0;
 	uint32_t stack_7C = 0, saved_esi = 0, stack = 0, saved_two_players = 0, stack_200000 = 0;
 	uint32_t jump_target = 0, jump_target_2 = 0, jump_target_3 = 0;
 	double f0 = 0, f0_2 = 0;
@@ -497,7 +500,8 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 	receiver = esi;
 	sender = Players(ebx);
 	message_id = 0x3EEu;
-	x86_call(GameObjectSendMessage, 0x00017E1Fu, 5, message_id, sender, receiver, data, data_size);
+	arg5 = 0u;
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
 	TargetListBuild(&ignored, &edx);
 	eax = stack_200000;
 	if (eax != 0u)
@@ -641,9 +645,9 @@ void PlayerViewDestroy(uint32_t edx, uint32_t view)
 
 /* Draws one player's view: the world through its camera, then the radar, sniper screen, letterbox,
    reticles, HUD, texts and pause or reconnect screen, and shows the frame after the last view. */
-uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t edi, uint32_t slot)
+void PlayerViewRender(uint32_t edi, uint32_t slot, uint32_t *p_eax, uint32_t *p_edx, uint32_t *p_ebx, uint32_t *p_ebp)
 {
-	uint32_t arg0 = 0, camera = 0, clear_color = 0, clear_depth = 0, color = 0, data = 0, data_size = 0, depth = 0, draw_flags = 0, draw_view = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, node_handle = 0, object = 0, object_handle = 0, receiver = 0, rect = 0, sender = 0, use_flat_color = 0, view = 0, view_2 = 0;
+	uint32_t arg0 = 0, arg5 = 0, camera = 0, clear_color = 0, clear_depth = 0, color = 0, data = 0, data_size = 0, depth = 0, draw_flags = 0, draw_view = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi_2 = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, node_handle = 0, object = 0, object_handle = 0, receiver = 0, rect = 0, sender = 0, use_flat_color = 0, view = 0, view_2 = 0;
 	uint32_t saved_eax = 0, saved_eax_2 = 0, stack = 0, stack_24 = 0, stack_28 = 0, stack_2C = 0, stack_30 = 0;
 	uint32_t t1 = 0;
 
@@ -688,18 +692,21 @@ uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t edi, uint32_t slo
 				color = stack_28;
 				clear_depth = stack_24;
 				depth = stack;
-				ScreenClearViewport(camera, clear_color, color, clear_depth, depth);
+				ScreenClearViewport(camera, clear_color, color, clear_depth, depth, &ignored, p_edx);
 				eax = Players(1);
 				if (MEM32(esi + 8u) != eax)
 				{
 					g_esp = g_esp + 0x10u;
-					return eax;
+					*p_eax = eax;
+					return;
 				}
-				ScreenShow();
+				*p_edx = MEM32(esi);
+				ScreenShow(&ignored, p_edx);
 				view = esi;
-				MissionEndTimerUpdate(view, &eax, &ebx, &ebp);
+				MissionEndTimerUpdate(view, &eax, p_edx, p_ebx, p_ebp);
 				g_esp = g_esp + 0x10u;
-				return eax;
+				*p_eax = eax;
+				return;
 			}
 			stack_2C = 0u;
 			stack_30 = eax;
@@ -710,7 +717,7 @@ uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t edi, uint32_t slo
 	color = stack_28;
 	clear_depth = stack_24;
 	depth = stack;
-	ScreenClearViewport(camera, clear_color, color, clear_depth, depth);
+	ScreenClearViewport(camera, clear_color, color, clear_depth, depth, &ignored, &ignored_2);
 	camera = MEM32(esi);
 	ScreenFrameUpdate(camera);
 	camera = MEM32(esi);
@@ -720,7 +727,7 @@ uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t edi, uint32_t slo
 	draw_view = MEM32(esi);
 	LevelTerrainDraw(draw_view, use_flat_color, draw_flags, &ignored, &esi, &edi);
 	camera = MEM32(esi);
-	CameraDrawQueued(camera, &ignored, &ignored_2);
+	CameraDrawQueued(camera, &ignored, &ignored_3);
 	ecx = MEM32(esi);
 	camera = ecx;
 	WaterNodesUpdateWithThunder(ecx, camera);
@@ -734,24 +741,27 @@ uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t edi, uint32_t slo
 			receiver = eax;
 			sender = 0u;
 			message_id = 0x2EE1u;
-			x86_call(GameObjectSendMessage, 0x00021193u, 5, message_id, sender, receiver, data, data_size);
+			arg5 = 0u;
+			GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_3, &ignored_2, &esi);
 		}
 	}
+	stack = *p_ebx;
+	stack_24 = *p_ebp;
 	camera = MEM32(esi);
-	ScreenUpdate(camera, &ignored, &ignored_2);
+	ScreenUpdate(camera, &ignored, &ignored_3);
 	arg0 = MEM32(esi);
-	LightingRenderStatesReset(arg0, &ignored, &ignored_2, &ebx, &ebp, &esi, &edi);
+	LightingRenderStatesReset(arg0, &ignored, &ignored_3, p_ebx, p_ebp, &esi, &edi);
 	ecx = GameObjectFamilies(11);
-	ebx_2 = MEM32(ecx + 0x50u);
-	eax = MEM32(ebx_2 + 0x28u);
-	ebp_2 = 0u;
+	ebx = MEM32(ecx + 0x50u);
+	eax = MEM32(ebx + 0x28u);
+	ebp = 0u;
 	saved_eax = eax;
 	if ((int32_t)eax > 0)
 	{
 		do
 		{
-			ecx = MEM32(ebx_2 + 0x24u);
-			edi_2 = MEM32((MEM32(ebx_2) + 0x1Cu) * ebp_2 + ecx);
+			ecx = MEM32(ebx + 0x24u);
+			edi_2 = MEM32((MEM32(ebx) + 0x1Cu) * ebp + ecx);
 			if ((int32_t)(edi_2 & 0x7F800000u) > 0)
 			{
 				object_handle = edi_2;
@@ -763,13 +773,15 @@ uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t edi, uint32_t slo
 				{
 					view_2 = MEM32(esi);
 					handle = saved_eax_2;
-					LensFlareDraw(edi_2, handle, view_2, &ignored, &ecx, &ebx_2, &ebp_2, &esi);
+					LensFlareDraw(edi_2, handle, view_2, &ignored, &ecx, &ebx, &ebp, &esi);
 				}
 			}
-			ebp_2++;
-		} while ((int32_t)ebp_2 < (int32_t)saved_eax);
+			ebp++;
+		} while ((int32_t)ebp < (int32_t)saved_eax);
 	}
 	eax = GameRootHandleGet();
+	*p_ebp = stack_24;
+	*p_ebx = stack;
 	if (eax != 0u)
 	{
 		eax = GameRootHandleGet();
@@ -778,9 +790,8 @@ uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t edi, uint32_t slo
 		message_id = 0x32CAu;
 		data = 0u;
 		data_size = 0u;
-		g_ecx = ecx;
-		x86_call(GameObjectSendMessage, 0x0002122Du, 5, message_id, sender, receiver, data, data_size);
-		ecx = g_ecx;
+		arg5 = 0u;
+		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ecx, &ignored_2, &esi);
 	}
 	if (MEM32(esi + 4u) != 3u)
 		HudPlainGunAmmoGauge = 1u;
@@ -795,12 +806,11 @@ uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t edi, uint32_t slo
 			receiver = eax;
 			sender = 0u;
 			message_id = 0x32CAu;
-			g_ecx = ecx;
-			x86_call(GameObjectSendMessage, 0x0002125Bu, 5, message_id, sender, receiver, data, data_size);
-			ecx = g_ecx;
+			arg5 = 0u;
+			GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ecx, &ignored_2, &esi);
 		}
 	}
-	LetterboxDraw(&ignored, &ecx);
+	LetterboxDraw(&ignored, &ecx, &esi);
 	CinemaNodesDraw(&ignored, &ecx);
 	eax = MEM32(esi + 0x34Cu);
 	if (eax != 0u)
@@ -810,9 +820,8 @@ uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t edi, uint32_t slo
 		receiver = eax;
 		sender = 0u;
 		message_id = 0x32CAu;
-		g_ecx = ecx;
-		x86_call(GameObjectSendMessage, 0x0002128Fu, 5, message_id, sender, receiver, data, data_size);
-		ecx = g_ecx;
+		arg5 = 0u;
+		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ecx, &ignored_2, &esi);
 	}
 	eax = PadReconnectText;
 	if (eax == 0u)
@@ -826,13 +835,14 @@ uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t edi, uint32_t slo
 				ignored = x86_call(vcScreenGetRect_entry, 0x000212E9u, 1, rect);
 				rect = g_esp;
 				x86_call(vcScreenSetViewport_entry, 0x000212F3u, 1, rect);
-				ignored_3 = g_edx;
+				ignored_2 = g_edx;
 				data_size = 0u;
 				data = 0u;
 				receiver = GamePauseScreen;
 				sender = 0u;
 				message_id = 0x32CAu;
-				x86_call(GameObjectSendMessage, 0x0002130Au, 5, message_id, sender, receiver, data, data_size);
+				arg5 = 0u;
+				GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_3, &ignored_2, &esi);
 				camera = MEM32(esi);
 				ScreenUpdate(camera, &ignored, &ecx);
 			}
@@ -845,32 +855,29 @@ uint32_t PlayerViewRender(uint32_t ebx, uint32_t ebp, uint32_t edi, uint32_t slo
 		receiver = eax;
 		sender = 0u;
 		message_id = 0x32CAu;
-		x86_call(GameObjectSendMessage, 0x000212ACu, 5, message_id, sender, receiver, data, data_size);
+		arg5 = 0u;
+		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ignored_3, &ignored_2, &esi);
 		ecx = PadReconnectText;
 		data_size = 0u;
 		data = 0u;
 		receiver = ecx;
 		sender = 0u;
 		message_id = 0x32CBu;
-		g_ecx = ecx;
-		x86_call(GameObjectSendMessage, 0x000212C3u, 5, message_id, sender, receiver, data, data_size);
-		ecx = g_ecx;
+		arg5 = 0u;
+		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored, &ecx, &ignored_2, &esi);
 	}
 	eax = GameIsPaused();
 	if (eax == 0u)
-		TimedTextDraw(&eax, &ecx);
+		TimedTextDraw(&eax, &ecx, &esi);
 	TextObjectDrawPendingAligned(eax, ecx);
 	RenderStatesGetPrevious();
+	*p_edx = MEM32(esi);
 	DoNothingStub();
 	eax = Players(1);
 	if (eax == 0u || MEM32(esi + 8u) == eax)
-	{
-		eax = ScreenShow();
-		g_esp = g_esp + 0x10u;
-		return eax;
-	}
+		ScreenShow(&eax, p_edx);
 	g_esp = g_esp + 0x10u;
-	return eax;
+	*p_eax = eax;
 }
 
 /* Sets the field of view of a view's camera in degrees, keeping the level's near and far planes; the
@@ -1252,7 +1259,7 @@ void PlayerCameraSetMode(uint32_t view, uint32_t mode, uint32_t *p_eax, uint32_t
 	player = ebx_2;
 	position = g_esp + 0x1Cu;
 	orientation = g_esp + 0x38u;
-	eax = vcSoundSetListener(orientation, position, player);
+	vcSoundSetListener(orientation, position, player, &eax, &ignored_2);
 	edi_2 = MEM32(g_esp + 0x10u);
 	esi_2 = MEM32(g_esp + 0x14u);
 	ebx_2 = MEM32(g_esp + 0x18u);
@@ -1352,10 +1359,7 @@ void PlayerCameraUpdate(uint32_t edi, uint32_t view, uint32_t *p_eax, uint32_t *
 			return;
 		}
 		handle = eax;
-		x86_call(ObjectHandleIsAlive, 0x00022C48u, 1, handle);
-		eax = g_eax;
-		ignored_2 = g_ecx;
-		ignored_3 = g_edx;
+		ObjectHandleIsAlive(handle, &eax, &ignored_3, &ignored_2);
 		if (eax == 0u)
 		{
 			g_esp = g_esp + 0x88u;
@@ -1447,7 +1451,7 @@ void PlayerCameraUpdate(uint32_t edi, uint32_t view, uint32_t *p_eax, uint32_t *
 		player = eax;
 		position_2 = g_esp;
 		orientation = g_esp + 0xCu;
-		eax = vcSoundSetListener(orientation, position_2, player);
+		vcSoundSetListener(orientation, position_2, player, &eax, &ignored_2);
 		g_esp = g_esp + 0x88u;
 		*p_eax = eax;
 		return;
@@ -1466,7 +1470,7 @@ void PlayerCameraUpdate(uint32_t edi, uint32_t view, uint32_t *p_eax, uint32_t *
 	player = 0u;
 	position_2 = CameraNodeTransform_VA;
 	orientation = CameraTransform_rotation_00_VA(CameraNodeTransform_VA);
-	eax = vcSoundSetListener(orientation, position_2, player);
+	vcSoundSetListener(orientation, position_2, player, &eax, &ignored_2);
 	g_esp = g_esp + 0x88u;
 	*p_eax = eax;
 }
@@ -1656,14 +1660,14 @@ uint32_t ControllerItemsDisabledClear(void)
 /* Counts and returns how many of the four pad ports give a nonzero result from vcPadIsOpen. */
 uint32_t PadCountOpenPorts(void)
 {
-	uint32_t eax = 0, edi = 0, esi = 0, port = 0;
+	uint32_t eax = 0, edi = 0, esi = 0, ignored = 0, port = 0;
 
 	edi = 0u;
 	esi = 0u;
 	do
 	{
 		port = esi;
-		eax = vcPadIsOpen(port);
+		vcPadIsOpen(port, &eax, &ignored);
 		if (eax != 0u)
 			edi++;
 		esi++;
@@ -1676,7 +1680,7 @@ uint32_t PadCountOpenPorts(void)
    vcPadIsOpen ports are open. */
 uint32_t PadGetNthOpenPort(uint32_t nth)
 {
-	uint32_t eax = 0, edi = 0, esi = 0, port = 0;
+	uint32_t eax = 0, edi = 0, esi = 0, ignored = 0, port = 0;
 
 	edi = nth;
 	if ((int32_t)edi >= 4)
@@ -1688,7 +1692,7 @@ uint32_t PadGetNthOpenPort(uint32_t nth)
 	for (;;)
 	{
 		port = esi;
-		eax = vcPadIsOpen(port);
+		vcPadIsOpen(port, &eax, &ignored);
 		if (eax != 0u)
 		{
 			edi--;
@@ -1805,9 +1809,9 @@ uint32_t SniperModelsRemove(uint32_t ebx, uint32_t list, uint32_t item)
 
 /* Shows (arg 1) or hides the sniper models in the two-slot list: GameSessionFrame draws each player's
    view with that player's own sniper model hidden (scene flag 4). */
-uint32_t SniperModelsSetVisible(uint32_t list, uint32_t visible)
+void SniperModelsSetVisible(uint32_t list, uint32_t visible, uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t clear = 0, eax = 0, ebx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, set = 0;
+	uint32_t clear = 0, eax = 0, ebx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, set = 0;
 	uint32_t stack = 0, stack_14 = 0;
 
 	ebx = list;
@@ -1830,7 +1834,7 @@ uint32_t SniperModelsSetVisible(uint32_t list, uint32_t visible)
 					x86_call(vcSceneObjectChangeFlags_entry, 0x00027B8Fu, 3, handle, set, clear);
 					eax = g_eax;
 					ignored = g_ecx;
-					ignored_2 = g_edx;
+					*p_edx = g_edx;
 				}
 			}
 			else
@@ -1843,12 +1847,12 @@ uint32_t SniperModelsSetVisible(uint32_t list, uint32_t visible)
 				x86_call(vcSceneObjectChangeFlags_entry, 0x00027B8Fu, 3, handle, set, clear);
 				eax = g_eax;
 				ignored = g_ecx;
-				ignored_2 = g_edx;
+				*p_edx = g_edx;
 			}
 		}
 		esi++;
 	} while ((int32_t)esi < 2);
-	return eax;
+	*p_eax = eax;
 }
 
 /* Adds hits to a player's count: shots_hit shots, missiles missiles. */
@@ -2241,13 +2245,13 @@ uint32_t PlayerPadCheck(void)
 	if ((uint32_t)MenuPlayer1PadWatched != 0u)
 	{
 		port = PlayerPorts(0);
-		eax = vcPadIsOpen(port);
+		vcPadIsOpen(port, &eax, &ignored);
 		if (eax == 0u)
 		{
 			stack = PlayerPorts(0) + 1u;
 			number = 0x7EEu;
 			manager = esi;
-			vcStringManagerGetText(manager, number, &eax, &ignored, &edx);
+			vcStringManagerGetText(manager, number, &eax, &ignored_2, &edx);
 			format = eax;
 			buffer = PlayerPadReconnectMessage_VA;
 			arg2 = 1u;
@@ -2261,7 +2265,7 @@ uint32_t PlayerPadCheck(void)
 			arg2_2 = 3u;
 			text = PlayerPadReconnectMessage_VA;
 			parent = 0u;
-			ScreenCreateTextObject(parent, text, arg2_2, seconds, mode, port_2, &eax, &ignored_2);
+			ScreenCreateTextObject(parent, text, arg2_2, seconds, mode, port_2, &eax, &ignored);
 			return eax;
 		}
 	}
@@ -2269,13 +2273,13 @@ uint32_t PlayerPadCheck(void)
 	if (eax == 0u)
 		return eax;
 	port = PlayerPorts(1);
-	eax = vcPadIsOpen(port);
+	vcPadIsOpen(port, &eax, &ignored);
 	if (eax != 0u)
 		return eax;
 	stack = PlayerPorts(1) + 1u;
 	number = 0x7EEu;
 	manager = esi;
-	vcStringManagerGetText(manager, number, &eax, &ignored, &edx);
+	vcStringManagerGetText(manager, number, &eax, &ignored_2, &edx);
 	format = eax;
 	buffer = PlayerPadReconnectMessage_VA;
 	arg2 = 2u;
@@ -2289,16 +2293,17 @@ uint32_t PlayerPadCheck(void)
 	arg2_2 = 3u;
 	text = PlayerPadReconnectMessage_VA;
 	parent = 0u;
-	ScreenCreateTextObject(parent, text, arg2_2, seconds, mode, port_2, &eax, &ignored_2);
+	ScreenCreateTextObject(parent, text, arg2_2, seconds, mode, port_2, &eax, &ignored);
 	return eax;
 }
 
 /* Sends the entity the player controls the message that asks for another mode: 0 battloid, 1 guardian, 2
    fighter, 3 sniper (VeritechBattloidChangeMode, VeritechGuardianChangeMode, VeritechFighterChangeMode
    answer it). */
-uint32_t PlayerRequestModeChange(uint32_t ecx, uint32_t esi, uint32_t mode)
+void PlayerRequestModeChange(uint32_t ecx, uint32_t mode, uint32_t *p_eax, uint32_t *p_esi)
 {
-	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, receiver = 0, sender = 0;
+	uint32_t esi = *p_esi;
+	uint32_t arg5 = 0, data = 0, data_size = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, receiver = 0, sender = 0;
 	uint32_t saved_mode = 0;
 
 	g_esp = g_esp - 4u;
@@ -2307,20 +2312,20 @@ uint32_t PlayerRequestModeChange(uint32_t ecx, uint32_t esi, uint32_t mode)
 	if (esi != GameObjectLastHandle)
 	{
 		handle = esi;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(handle, p_eax, &ignored, &ignored_2);
 	}
 	else
-		eax = GameObjectLastObject;
+		*p_eax = GameObjectLastObject;
 	data_size = 4u;
 	data = g_esp;
 	MEM32(g_esp) = saved_mode;
-	receiver = MEM32(eax + 0x44u);
+	receiver = MEM32(*p_eax + 0x44u);
 	sender = esi;
 	message_id = 0x3EDu;
 	arg5 = MEM32(g_esp);
-	eax = x86_call(GameObjectSendMessage, 0x0003D1C7u, 6, message_id, sender, receiver, data, data_size, arg5);
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, p_eax, &ignored, &ignored_2, &esi);
 	g_esp = g_esp + 4u;
-	return eax;
+	*p_esi = esi;
 }
 
 /* Sets a player's view up for sniper mode (PlayerSetControls): the zoom at 0.3, the pitch from the
@@ -3674,7 +3679,7 @@ uint32_t PlayerSniperControls(uint32_t player_handle)
 					max_players = eax;
 					pad_port = saved_ebp;
 					pause_flag = 1u;
-					GameSetPaused(pause_flag, pad_port, max_players);
+					GameSetPaused(pause_flag, pad_port, max_players, &ignored_3, &ignored_2);
 				}
 			}
 		}
@@ -3897,7 +3902,7 @@ double PlayerGetStartSpeed(uint32_t player_handle)
 uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_record)
 {
 	bool L_03EEA4 = false, L_03EEAA = false, L_03EEB6 = false, L_03EFDB = false;
-	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, entity = 0, entity_record_2 = 0, esi = 0, ignored = 0, ignored_2 = 0, list = 0, max_players = 0, mode = 0, pad_port = 0, pause_flag = 0, play_sound = 0, player = 0, port = 0, position = 0, sound_handle = 0, stick_down = 0, stick_left = 0, stick_right = 0, stick_up = 0, veritech = 0;
+	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, entity = 0, entity_record_2 = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, max_players = 0, mode = 0, pad_port = 0, pause_flag = 0, play_sound = 0, player = 0, port = 0, position = 0, sound_handle = 0, stick_down = 0, stick_left = 0, stick_right = 0, stick_up = 0, veritech = 0;
 	uint32_t stack = 0, saved_edx = 0, saved_ecx = 0, stack_20 = 0, saved_entity_record = 0;
 	double f0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
@@ -3934,7 +3939,7 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 				{
 					stack_20 = PlayerModeRequestMode;
 					mode = stack_20;
-					PlayerRequestModeChange(ecx_2, esi, mode);
+					PlayerRequestModeChange(ecx_2, mode, &ignored, &esi);
 					ecx_2 = saved_ecx;
 				}
 			}
@@ -4001,7 +4006,7 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 				{
 					stack_20 = 2u;
 					mode = stack_20;
-					PlayerRequestModeChange(ecx_2, esi, mode);
+					PlayerRequestModeChange(ecx_2, mode, &ignored, &esi);
 					ecx_2 = saved_ecx;
 				}
 			}
@@ -4016,7 +4021,7 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 						{
 							stack_20 = 2u;
 							mode = stack_20;
-							PlayerRequestModeChange(ecx_2, esi, mode);
+							PlayerRequestModeChange(ecx_2, mode, &ignored, &esi);
 							ecx_2 = saved_ecx;
 						}
 					}
@@ -4025,7 +4030,7 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 						Entity_control_forward_BITS(ebx) = ebp;
 						stack_20 = 1u;
 						mode = stack_20;
-						PlayerRequestModeChange(ecx_2, esi, mode);
+						PlayerRequestModeChange(ecx_2, mode, &ignored, &esi);
 						ecx_2 = saved_ecx;
 					}
 				}
@@ -4034,7 +4039,7 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 					Entity_control_forward_BITS(ebx) = 0x3F800000u;
 					stack_20 = 1u;
 					mode = stack_20;
-					PlayerRequestModeChange(ecx_2, esi, mode);
+					PlayerRequestModeChange(ecx_2, mode, &ignored, &esi);
 					ecx_2 = saved_ecx;
 				}
 			}
@@ -4043,7 +4048,7 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 		{
 			stack_20 = ebp;
 			mode = stack_20;
-			PlayerRequestModeChange(ecx_2, esi, mode);
+			PlayerRequestModeChange(ecx_2, mode, &ignored, &esi);
 			ecx_2 = saved_ecx;
 		}
 	}
@@ -4067,7 +4072,7 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 			if ((uint32_t)PlayerModeRequestPending == ebp)
 			{
 				mode = 3u;
-				PlayerRequestModeChange(ecx_2, esi, mode);
+				PlayerRequestModeChange(ecx_2, mode, &ignored, &esi);
 				ecx_2 = saved_ecx;
 			}
 		}
@@ -4488,7 +4493,7 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 				max_players = ebp;
 				pad_port = edi;
 				pause_flag = 1u;
-				eax_2 = GameSetPaused(pause_flag, pad_port, max_players);
+				GameSetPaused(pause_flag, pad_port, max_players, &eax_2, &ignored_3);
 				Entity_control_forward_BITS(ebx) = ebp;
 				Entity_control_sideways_BITS(ebx) = ebp;
 				Entity_control_jetpack_BITS(ebx) = ebp;
@@ -4705,7 +4710,7 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 uint32_t PlayerRespawnUnit(uint32_t eax, uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t player)
 {
 	uint32_t zero = 0;
-	uint32_t arg2 = 0, eax_2 = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, enabled = 0, entity = 0, entity_2 = 0, entity_handle = 0, esi_2 = 0, family = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, matrix = 0, mode = 0, mode_2 = 0, object_handle = 0, out = 0, pitch = 0, player_handle = 0, point = 0, port = 0, rect_bottom = 0, rect_left = 0, rect_right = 0, rect_top = 0, roll = 0, scale = 0, skin = 0, start_data = 0, start_data_size = 0, type = 0, unit_type = 0, used = 0, value = 0, vector = 0, vector_2 = 0, view = 0, visible = 0, widget = 0;
+	uint32_t arg2 = 0, arg5 = 0, data = 0, data_size = 0, eax_2 = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, enabled = 0, entity = 0, entity_2 = 0, entity_handle = 0, esi_2 = 0, family = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, matrix = 0, message_id = 0, mode = 0, mode_2 = 0, object_handle = 0, out = 0, pitch = 0, player_handle = 0, point = 0, port = 0, receiver = 0, rect_bottom = 0, rect_left = 0, rect_right = 0, rect_top = 0, roll = 0, scale = 0, sender = 0, skin = 0, start_data = 0, start_data_size = 0, type = 0, unit_type = 0, used = 0, value = 0, vector = 0, vector_2 = 0, view = 0, visible = 0, widget = 0;
 	uint32_t jump_target = 0, jump_target_2 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0;
 
@@ -5062,7 +5067,13 @@ uint32_t PlayerRespawnUnit(uint32_t eax, uint32_t ebx, uint32_t ebp, uint32_t es
 				MEM32(g_esp) = ecx;
 				g_esp = g_esp - 4u;
 				MEM32(g_esp) = 0x3EEu;
-				x86_call(GameObjectSendMessage, 0x0003F6A3u, 0);
+				message_id = MEM32(g_esp);
+				sender = MEM32(g_esp + 4u);
+				receiver = MEM32(g_esp + 8u);
+				data = MEM32(g_esp + 0xCu);
+				data_size = MEM32(g_esp + 0x10u);
+				arg5 = MEM32(g_esp + 0x14u);
+				GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &esi_2);
 				TargetListBuild(&ignored_3, &ignored_2);
 				edx = MEM32(ebp_2);
 				g_esp = g_esp - 4u;
@@ -6355,7 +6366,7 @@ uint32_t PlayerSumoBattloidNoTerrainControls(uint32_t player_handle)
    a damage of 100000. With its entity gone, its +0x3A0 becomes PlayerIdleControls. */
 uint32_t Player_Update(uint32_t ebp, uint32_t entry, uint32_t player, uint32_t time)
 {
-	uint32_t clear = 0, data = 0, data_size = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, list = 0, mask = 0, message_id = 0, player_handle = 0, position = 0, receiver = 0, sender = 0, set = 0, sound_handle = 0;
+	uint32_t arg5 = 0, clear = 0, data = 0, data_size = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, list = 0, mask = 0, message_id = 0, player_handle = 0, position = 0, receiver = 0, sender = 0, set = 0, sound_handle = 0;
 	uint32_t stack = 0, saved_time = 0, saved_player = 0;
 	double f0 = 0, t1 = 0;
 
@@ -6425,53 +6436,58 @@ uint32_t Player_Update(uint32_t ebp, uint32_t entry, uint32_t player, uint32_t t
 			MEM32(esi + 0x3B8u) = 0u;
 		}
 	}
-	if (PlayerCount < 2)
+	if (PlayerCount >= 2)
 	{
-		mask = 0x4000u;
-		eax = CheatIsOn(mask);
-		if (eax == 0u)
-		{
-			g_esp = g_esp + 0x28u;
-			return eax;
-		}
-		edx = MEM32(edi + 0x1A8u);
-		if (edx == 0u || edx != MEM32(esi + 0x404u))
-		{
-			MEM32(esi + 0x404u) = edx;
-			MEM32(esi + 0x408u) = ebx + 0xFAu;
-			g_esp = g_esp + 0x28u;
-			return eax;
-		}
-		if (MEM32(esi + 0x408u) < ebx)
-		{
-			eax = ControllerItems_x(ControllerItemsDisabled_VA);
-			if (eax == 0u)
-			{
-				eax = MEM32(esi + 0x4Cu) * 0x210u;
-				f0 = FLOAT_AT(eax + vcPad_x_VA(vcPads_VA));
-				t1 = 0.0f;
-				eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);
-				if (f0 == t1)
-				{
-					g_esp = g_esp + 0x28u;
-					return eax;
-				}
-				x86_rep_stos32(g_esp, 0u, 0xAu);
-				ecx = MEM32(esi + 0x44u);
-				data_size = 0x28u;
-				data = g_esp;
-				receiver = edx;
-				sender = 0u;
-				message_id = 0xF001u;
-				MEM32(g_esp) = 1u;
-				MEM32(g_esp + 4u) = ecx;
-				MEM32(g_esp + 8u) = 0x47C35000u;
-				eax = x86_call(GameObjectSendMessage, 0x00040B27u, 5, message_id, sender, receiver, data, data_size);
-				g_esp = g_esp + 0x28u;
-				return eax;
-			}
-		}
+		g_esp = g_esp + 0x28u;
+		return eax;
 	}
+	mask = 0x4000u;
+	eax = CheatIsOn(mask);
+	if (eax == 0u)
+	{
+		g_esp = g_esp + 0x28u;
+		return eax;
+	}
+	edx = MEM32(edi + 0x1A8u);
+	if (edx == 0u || edx != MEM32(esi + 0x404u))
+	{
+		MEM32(esi + 0x404u) = edx;
+		MEM32(esi + 0x408u) = ebx + 0xFAu;
+		g_esp = g_esp + 0x28u;
+		return eax;
+	}
+	if (ebx <= MEM32(esi + 0x408u))
+	{
+		g_esp = g_esp + 0x28u;
+		return eax;
+	}
+	eax = ControllerItems_x(ControllerItemsDisabled_VA);
+	if (eax != 0u)
+	{
+		g_esp = g_esp + 0x28u;
+		return eax;
+	}
+	eax = MEM32(esi + 0x4Cu) * 0x210u;
+	f0 = FLOAT_AT(eax + vcPad_x_VA(vcPads_VA));
+	t1 = 0.0f;
+	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);
+	if (f0 == t1)
+	{
+		g_esp = g_esp + 0x28u;
+		return eax;
+	}
+	x86_rep_stos32(g_esp, 0u, 0xAu);
+	ecx = MEM32(esi + 0x44u);
+	data_size = 0x28u;
+	data = g_esp;
+	receiver = edx;
+	sender = 0u;
+	message_id = 0xF001u;
+	MEM32(g_esp) = 1u;
+	MEM32(g_esp + 4u) = ecx;
+	MEM32(g_esp + 8u) = 0x47C35000u;
+	arg5 = 0u;
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &eax, &ignored, &ignored_2, &esi);
 	g_esp = g_esp + 0x28u;
 	return eax;
 }
@@ -6752,9 +6768,9 @@ void PlayerSetControls(uint32_t player_handle, uint32_t ecx, uint32_t ebx, uint3
 
 /* The Player type's state machine: how its objects answer each message in each state
    (GameObjectDeliver). Hands back whether one was answered. */
-uint32_t Player_StateMachine(uint32_t ebp, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
+uint32_t Player_StateMachine(uint32_t ebp, uint32_t esi, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t data_2 = 0, data_size = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, player_handle = 0, player_object = 0, receiver = 0, sender = 0, start = 0, time_2 = 0, view = 0;
+	uint32_t arg5 = 0, data_2 = 0, data_size = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, player_handle = 0, player_object = 0, receiver = 0, sender = 0, start = 0, time_2 = 0, view = 0;
 	uint32_t saved_data = 0;
 
 	saved_data = data;
@@ -6812,7 +6828,8 @@ uint32_t Player_StateMachine(uint32_t ebp, uint32_t entry, uint32_t object, uint
 			receiver = eax;
 			sender = edi;
 			message_id = 0xF003u;
-			x86_call(GameObjectSendMessage, 0x00040FC4u, 5, message_id, sender, receiver, data_2, data_size);
+			arg5 = 0u;
+			GameObjectSendMessage(message_id, sender, receiver, data_2, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
 			eax = 1u;
 			return eax;
 		}
@@ -6903,12 +6920,18 @@ void PlayerReadPad_entry(void)
 
 void PlayerRenderView_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = PlayerRenderView(g_ebx, g_ebp, ARG32(0));
-	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
+	uint32_t esi_kept = g_esi, edi_kept = g_edi;
+	uint32_t eax_out = g_eax;
+	uint32_t edx_out = g_edx;
+	uint32_t ebx_out = g_ebx;
+	uint32_t ebp_out = g_ebp;
+	PlayerRenderView(ARG32(0), &eax_out, &edx_out, &ebx_out, &ebp_out);
 	g_esi = esi_kept;
 	g_edi = edi_kept;
+	g_eax = eax_out;
+	g_edx = edx_out;
+	g_ebx = ebx_out;
+	g_ebp = ebp_out;
 	g_esp += 4u;
 }
 
@@ -6991,12 +7014,18 @@ void PlayerViewDestroy_entry(void)
 
 void PlayerViewRender_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = PlayerViewRender(g_ebx, g_ebp, g_edi, ARG32(0));
-	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
+	uint32_t esi_kept = g_esi, edi_kept = g_edi;
+	uint32_t eax_out = g_eax;
+	uint32_t edx_out = g_edx;
+	uint32_t ebx_out = g_ebx;
+	uint32_t ebp_out = g_ebp;
+	PlayerViewRender(g_edi, ARG32(0), &eax_out, &edx_out, &ebx_out, &ebp_out);
 	g_esi = esi_kept;
 	g_edi = edi_kept;
+	g_eax = eax_out;
+	g_edx = edx_out;
+	g_ebx = ebx_out;
+	g_ebp = ebp_out;
 	g_esp += 4u;
 }
 
@@ -7115,11 +7144,15 @@ void SniperModelsRemove_entry(void)
 void SniperModelsSetVisible_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = SniperModelsSetVisible(ARG32(0), ARG32(1));
+	uint32_t eax_out = g_eax;
+	uint32_t edx_out = g_edx;
+	SniperModelsSetVisible(ARG32(0), ARG32(1), &eax_out, &edx_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
+	g_eax = eax_out;
+	g_edx = edx_out;
 	g_esp += 4u;
 }
 
@@ -7169,12 +7202,15 @@ void PlayerPadCheck_entry(void)
 
 void PlayerRequestModeChange_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = PlayerRequestModeChange(g_ecx, g_esi, ARG32(0));
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, edi_kept = g_edi;
+	uint32_t eax_out = g_eax;
+	uint32_t esi_out = g_esi;
+	PlayerRequestModeChange(g_ecx, ARG32(0), &eax_out, &esi_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
-	g_esi = esi_kept;
 	g_edi = edi_kept;
+	g_eax = eax_out;
+	g_esi = esi_out;
 	g_esp += 4u;
 }
 
@@ -7419,7 +7455,7 @@ void PlayerSetControls_entry(void)
 void Player_StateMachine_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = Player_StateMachine(g_ebp, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5));
+	g_eax = Player_StateMachine(g_ebp, g_esi, ARG32(0), ARG32(1), ARG32(2), ARG32(3), ARG32(4), ARG32(5));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

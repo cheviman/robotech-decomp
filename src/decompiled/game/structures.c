@@ -42,25 +42,26 @@ uint32_t BuildingTypeTableShutdown(uint32_t edx)
 
 /* Whether a structure's hit points (+0x34) are over 0: ObjectHandleIsAlive's answer for a handle of the
    Structure family. */
-uint32_t StructureIsAlive(uint32_t structure_handle)
+void StructureIsAlive(uint32_t structure_handle, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, handle = 0;
 
 	eax = structure_handle;
 	if (eax != GameObjectLastHandle)
 	{
 		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(handle, &eax, p_ecx, p_edx);
 	}
 	else
 		eax = GameObjectLastObject;
 	if (eax == 0u || FLOAT_AT(eax + 0x34u) <= 0.0f)
 	{
 		eax = 0u;
-		return eax;
+		*p_eax = eax;
+		return;
 	}
 	eax = 1u;
-	return eax;
+	*p_eax = eax;
 }
 
 /* Copies twelve words from the source object's +0x24..+0x2C and +0..+0x20 fields into the destination
@@ -2956,7 +2957,7 @@ void Building_SpawnModelNodeObjects(uint32_t entry, uint32_t building)
 void BuildingLoadFinalize(uint32_t building_handle)
 {
 	uint8_t ecx_2 = 0;
-	uint32_t building_handle_2 = 0, data = 0, data_size = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, position = 0, receiver = 0, rotation = 0, sender = 0;
+	uint32_t arg5 = 0, building_handle_2 = 0, data = 0, data_size = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, position = 0, receiver = 0, rotation = 0, sender = 0;
 	uint32_t saved_building_handle = 0;
 
 	g_esp = g_esp - 0x40u;
@@ -3027,7 +3028,8 @@ void BuildingLoadFinalize(uint32_t building_handle)
 			MEMF(g_esp + 0x38u) = (float)x87_round(FLOAT_AT(g_esp + 0x38u) + 1e+03);
 			sender = ebx;
 			message_id = 0xF000u;
-			x86_call(GameObjectSendMessage, 0x00109508u, 5, message_id, sender, receiver, data, data_size);
+			arg5 = 0u;
+			GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &esi);
 		}
 		if ((int32_t)MEM32(esi + 0x40u) <= 0)
 		{
@@ -3120,7 +3122,8 @@ void BuildingLoadFinalize(uint32_t building_handle)
 	receiver = ebx;
 	sender = ebx;
 	message_id = 0xF000u;
-	x86_call(GameObjectSendMessage, 0x001094BBu, 5, message_id, sender, receiver, data, data_size);
+	arg5 = 0u;
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &esi);
 	g_esp = g_esp + 0x40u;
 }
 
@@ -4174,7 +4177,13 @@ void BuildingTypeTableShutdown_entry(void)
 
 void StructureIsAlive_entry(void)
 {
-	g_eax = StructureIsAlive(ARG32(0));
+	uint32_t eax_out = g_eax;
+	uint32_t ecx_out = g_ecx;
+	uint32_t edx_out = g_edx;
+	StructureIsAlive(ARG32(0), &eax_out, &ecx_out, &edx_out);
+	g_eax = eax_out;
+	g_ecx = ecx_out;
+	g_edx = edx_out;
 	g_esp += 4u;
 }
 

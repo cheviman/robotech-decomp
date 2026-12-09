@@ -171,7 +171,7 @@ uint32_t ScreenElementInitialize(uint32_t element_handle, uint32_t start, uint32
 /* Sets an element's chosen flag (1) and tells its owner (0x32CC). */
 uint32_t ScreenElementSelect(uint32_t element_handle)
 {
-	uint32_t data = 0, data_size = 0, eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, receiver = 0, sender = 0;
 
 	esi = element_handle;
 	if (esi != GameObjectLastHandle)
@@ -190,7 +190,8 @@ uint32_t ScreenElementSelect(uint32_t element_handle)
 		receiver = eax;
 		sender = esi;
 		message_id = 0x32CCu;
-		eax = x86_call(GameObjectSendMessage, 0x0003CB99u, 5, message_id, sender, receiver, data, data_size);
+		arg5 = 0u;
+		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &eax, &ignored, &ignored_2, &esi);
 	}
 	return eax;
 }
@@ -198,7 +199,7 @@ uint32_t ScreenElementSelect(uint32_t element_handle)
 /* Clears an element's chosen flag if set and tells its owner (0x32CD). */
 uint32_t ScreenElementDeselect(uint32_t element_handle)
 {
-	uint32_t data = 0, data_size = 0, eax = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, receiver = 0, sender = 0;
 
 	esi = element_handle;
 	if (esi != GameObjectLastHandle)
@@ -220,7 +221,8 @@ uint32_t ScreenElementDeselect(uint32_t element_handle)
 			receiver = eax;
 			sender = esi;
 			message_id = 0x32CDu;
-			eax = x86_call(GameObjectSendMessage, 0x0003CBE3u, 5, message_id, sender, receiver, data, data_size);
+			arg5 = 0u;
+			GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &eax, &ignored, &ignored_2, &esi);
 		}
 	}
 	return eax;
@@ -294,21 +296,18 @@ uint32_t ScreenElementIsVisible(uint32_t element_handle)
 }
 
 /* Tells an element it is the one chosen (0x2EE3), from its screen. */
-void ScreenElementSendSelect(uint32_t element, uint32_t screen, uint32_t *p_eax, uint32_t *p_ecx)
+void ScreenElementSendSelect(uint32_t element, uint32_t screen, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_esi)
 {
-	uint32_t data = 0, data_size = 0, ecx = 0, message_id = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, ignored = 0, message_id = 0, receiver = 0, sender = 0;
 
-	ecx = element;
+	*p_ecx = element;
 	data_size = 0u;
 	data = 0u;
 	receiver = screen;
-	sender = ecx;
+	sender = *p_ecx;
 	message_id = 0x2EE3u;
-	g_ecx = ecx;
-	x86_call(GameObjectSendMessage, 0x0003CCA8u, 5, message_id, sender, receiver, data, data_size);
-	*p_eax = g_eax;
-	ecx = g_ecx;
-	*p_ecx = ecx;
+	arg5 = 0u;
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, p_eax, p_ecx, &ignored, p_esi);
 }
 
 /* Whether a screen element is chosen (its flag 1, the one ScreenElementSelect sets and
@@ -337,30 +336,30 @@ uint32_t ScreenElementIsSelected(uint32_t element)
 }
 
 /* Tells an element it is no longer the one chosen (0x2EE4), from its screen. */
-uint32_t ScreenElementSendDeselect(uint32_t element, uint32_t screen)
+void ScreenElementSendDeselect(uint32_t element, uint32_t screen, uint32_t *p_eax, uint32_t *p_esi)
 {
-	uint32_t data = 0, data_size = 0, eax = 0, message_id = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, ignored = 0, ignored_2 = 0, message_id = 0, receiver = 0, sender = 0;
 
 	data_size = 0u;
 	data = 0u;
 	receiver = screen;
 	sender = element;
 	message_id = 0x2EE4u;
-	eax = x86_call(GameObjectSendMessage, 0x0003CD08u, 5, message_id, sender, receiver, data, data_size);
-	return eax;
+	arg5 = 0u;
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, p_eax, &ignored, &ignored_2, p_esi);
 }
 
 /* Sends the draw message (0x2EE2) to a screen element: the pair of ScreenElementSendSelect and
    ScreenElementSendDeselect. */
-uint32_t ScreenElementSendDraw(uint32_t element, uint32_t screen)
+void ScreenElementSendDraw(uint32_t element, uint32_t screen, uint32_t *p_eax, uint32_t *p_esi)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, ecx = 0, edx = 0, ignored = 0, ignored_2 = 0, message_id = 0, receiver = 0, sender = 0;
 
 	g_esp = g_esp - 0xCu;
 	MEM32(g_esp + 4u) = element;
 	MEM32(g_esp + 8u) = screen;
 	edx = MEM32(g_esp + 4u);
-	eax = MEM32(g_esp + 8u);
+	*p_eax = MEM32(g_esp + 8u);
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 4u;
 	ecx = g_esp + 0xCu;
@@ -372,11 +371,16 @@ uint32_t ScreenElementSendDraw(uint32_t element, uint32_t screen)
 	MEM32(g_esp) = 0u;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 0x2EE2u;
-	MEM32(g_esp + 0x1Cu) = eax;
-	eax = x86_call(GameObjectSendMessage, 0x0003CD30u, 0);
+	MEM32(g_esp + 0x1Cu) = *p_eax;
+	message_id = MEM32(g_esp);
+	sender = MEM32(g_esp + 4u);
+	receiver = MEM32(g_esp + 8u);
+	data = MEM32(g_esp + 0xCu);
+	data_size = MEM32(g_esp + 0x10u);
+	arg5 = 0u;
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, p_eax, &ignored, &ignored_2, p_esi);
 	g_esp = g_esp + 0x14u;
 	g_esp = g_esp + 0xCu;
-	return eax;
 }
 
 /* Moves a fade's alpha by its direction and its time: at 255 going up it stops, or turns back with mode
@@ -1761,9 +1765,9 @@ uint32_t LetterboxSpriteRelease(uint32_t edx)
 }
 
 /* Sends the draw message to the camera's letterbox, if there is one. */
-void LetterboxDraw(uint32_t *p_eax, uint32_t *p_ecx)
+void LetterboxDraw(uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_esi)
 {
-	uint32_t data = 0, data_size = 0, eax = 0, message_id = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ignored = 0, message_id = 0, receiver = 0, sender = 0;
 
 	eax = LetterboxElementHandle;
 	if (eax != 0u)
@@ -1773,10 +1777,8 @@ void LetterboxDraw(uint32_t *p_eax, uint32_t *p_ecx)
 		receiver = eax;
 		sender = 0u;
 		message_id = 0x2EE2u;
-		g_ecx = *p_ecx;
-		x86_call(GameObjectSendMessage, 0x000C63EAu, 5, message_id, sender, receiver, data, data_size);
-		eax = g_eax;
-		*p_ecx = g_ecx;
+		arg5 = 0u;
+		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &eax, p_ecx, &ignored, p_esi);
 	}
 	*p_eax = eax;
 }
@@ -2356,31 +2358,24 @@ void ButtonPromptElement_Register(uint32_t family)
 uint32_t ButtonPromptElementSetButton(uint32_t element_handle, uint32_t button)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t saved_button = 0;
 
-	g_esp = g_esp - 0xCu;
-	MEM32(g_esp + 4u) = element_handle;
-	MEM32(g_esp + 8u) = button;
-	eax = MEM32(g_esp + 4u);
+	saved_button = button;
+	eax = element_handle;
 	if (eax != GameObjectLastHandle)
 	{
-		g_esp = g_esp - 4u;
-		MEM32(g_esp) = eax;
-		handle = MEM32(g_esp);
+		handle = eax;
 		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
-		g_esp = g_esp + 4u;
 	}
 	else
 		eax = GameObjectLastObject;
-	ecx = MEM32(g_esp + 8u);
+	ecx = saved_button;
 	if ((int32_t)ecx < 0 || (int32_t)ecx >= 0xC)
-	{
-		g_esp = g_esp + 0xCu;
 		return eax;
-	}
-	MEM32(eax + 0x2Cu) = ecx;
+	ButtonPromptElement_button(eax) = ecx;
 	edx = ButtonPromptSprites(ecx);
 	ecx -= 4u;
-	MEM32(eax + 0x30u) = edx;
+	ButtonPromptElement_sprite(eax) = edx;
 	if (ecx <= 5u)
 	{
 		switch (ecx)
@@ -2394,14 +2389,13 @@ uint32_t ButtonPromptElementSetButton(uint32_t element_handle, uint32_t button)
 			break;
 		}
 	}
-	MEM32(eax + 0x4Cu) = 0xFFFFFFFFu;
-	g_esp = g_esp + 0xCu;
+	ButtonPromptElement_caption(eax) = -1;
 	return eax;
 }
 
 /* Sets a button prompt's layout (+0x3C): 0 draws its text to the right of the button, 2 to the left of
    it (the controller diagram's two corners), anything else the two texts around it. */
-uint32_t ButtonPromptElementSetLayout(uint32_t element_handle, uint32_t layout)
+void ButtonPromptElementSetLayout(uint32_t element_handle, uint32_t layout)
 {
 	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_layout = 0;
@@ -2413,11 +2407,9 @@ uint32_t ButtonPromptElementSetLayout(uint32_t element_handle, uint32_t layout)
 		handle = eax;
 		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
 		MEM32(eax + 0x3Cu) = saved_layout;
-		return eax;
+		return;
 	}
-	eax = GameObjectLastObject;
-	MEM32(eax + 0x3Cu) = layout;
-	return eax;
+	MEM32(GameObjectLastObject + 0x3Cu) = layout;
 }
 
 /* Initializes a screen element with ScreenElementInitialize, sets its fields, and sets a flag on the
@@ -6018,10 +6010,7 @@ void FriendlyReticleElementUpdateTargetSlot(uint32_t eax, uint32_t edi, uint32_t
 		MEMF(esi + 0x38u) = (float)(double)(int32_t)MEM32(g_esp + 8u);
 	}
 	handle = ebp;
-	x86_call(ObjectHandleIsAlive, 0x000E5F2Cu, 1, handle);
-	eax_2 = g_eax;
-	ignored = g_ecx;
-	ignored_2 = g_edx;
+	ObjectHandleIsAlive(handle, &eax_2, &ignored, &ignored_2);
 	if (eax_2 == 0u)
 	{
 		g_esp = g_esp + 0x24u;
@@ -9584,10 +9573,7 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t eax, uint32_t time)
 	ebx = 0u;
 	handle = PickupReticleElement_player(esi);
 	MEM32(g_esp + 0x1Cu) = 0u;
-	x86_call(ObjectHandleIsAlive, 0x000E9CE6u, 1, handle);
-	eax_2 = g_eax;
-	ignored = g_ecx;
-	ignored_2 = g_edx;
+	ObjectHandleIsAlive(handle, &eax_2, &ignored, &ignored_2);
 	if (eax_2 == 0u)
 	{
 		g_esp = g_esp + 0x4Cu;
@@ -13790,7 +13776,7 @@ void RadarElementBuildTargetTransform(uint32_t ebp, uint32_t element_handle, uin
    OrthonormalBasisBuildFromDirection, and hands the result to ModelDrawWithStateOverride to draw. */
 void RadarElementDrawTarget(uint32_t element_handle, uint32_t proximity)
 {
-	uint32_t alpha = 0, data = 0, data_size = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_handle = 0, esi = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, message_id = 0, out = 0, pitch = 0, position = 0, receiver = 0, roll = 0, sender = 0, vector = 0, vector_2 = 0;
+	uint32_t alpha = 0, arg5 = 0, data = 0, data_size = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_handle = 0, esi = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, message_id = 0, out = 0, pitch = 0, position = 0, receiver = 0, roll = 0, sender = 0, vector = 0, vector_2 = 0;
 	uint32_t stack = 0, stack_9C = 0, saved_proximity = 0, saved_element_handle = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, ignored64 = 0, t1 = 0;
 
@@ -13878,7 +13864,8 @@ void RadarElementDrawTarget(uint32_t element_handle, uint32_t proximity)
 		message_id = 0xF003u;
 		data = stack_9C;
 		data_size = 0x30u;
-		eax = x86_call(GameObjectSendMessage, 0x000EE848u, 5, message_id, sender, receiver, data, data_size);
+		arg5 = 0u;
+		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &eax, &ignored, &ignored_2, &esi);
 		if (eax == 0u)
 			f0 = FLOAT_AT(g_esp + 0x28u);
 		else
@@ -14164,10 +14151,7 @@ void RadarElementDraw(uint32_t eax, uint32_t ebp, uint32_t esi)
 	if ((uint32_t)HUDVisible != 0u)
 	{
 		handle = RadarElement_player(ebx);
-		x86_call(ObjectHandleIsAlive, 0x000EED0Cu, 1, handle);
-		eax_2 = g_eax;
-		ignored = g_ecx;
-		ignored_2 = g_edx;
+		ObjectHandleIsAlive(handle, &eax_2, &ignored, &ignored_2);
 		if (eax_2 == 0u)
 		{
 			g_esp = g_esp + 0x30u;
@@ -14533,16 +14517,17 @@ void ScreenElementIsVisible_entry(void)
 
 void ScreenElementSendSelect_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, edi_kept = g_edi;
 	uint32_t eax_out = g_eax;
 	uint32_t ecx_out = g_ecx;
-	ScreenElementSendSelect(ARG32(0), ARG32(1), &eax_out, &ecx_out);
+	uint32_t esi_out = g_esi;
+	ScreenElementSendSelect(ARG32(0), ARG32(1), &eax_out, &ecx_out, &esi_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
-	g_esi = esi_kept;
 	g_edi = edi_kept;
 	g_eax = eax_out;
 	g_ecx = ecx_out;
+	g_esi = esi_out;
 	g_esp += 4u;
 }
 
@@ -14554,23 +14539,29 @@ void ScreenElementIsSelected_entry(void)
 
 void ScreenElementSendDeselect_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ScreenElementSendDeselect(ARG32(0), ARG32(1));
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, edi_kept = g_edi;
+	uint32_t eax_out = g_eax;
+	uint32_t esi_out = g_esi;
+	ScreenElementSendDeselect(ARG32(0), ARG32(1), &eax_out, &esi_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
-	g_esi = esi_kept;
 	g_edi = edi_kept;
+	g_eax = eax_out;
+	g_esi = esi_out;
 	g_esp += 4u;
 }
 
 void ScreenElementSendDraw_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ScreenElementSendDraw(ARG32(0), ARG32(1));
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, edi_kept = g_edi;
+	uint32_t eax_out = g_eax;
+	uint32_t esi_out = g_esi;
+	ScreenElementSendDraw(ARG32(0), ARG32(1), &eax_out, &esi_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
-	g_esi = esi_kept;
 	g_edi = edi_kept;
+	g_eax = eax_out;
+	g_esi = esi_out;
 	g_esp += 4u;
 }
 
@@ -14830,16 +14821,17 @@ void LetterboxSpriteRelease_entry(void)
 
 void LetterboxDraw_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, edi_kept = g_edi;
 	uint32_t eax_out = g_eax;
 	uint32_t ecx_out = g_ecx;
-	LetterboxDraw(&eax_out, &ecx_out);
+	uint32_t esi_out = g_esi;
+	LetterboxDraw(&eax_out, &ecx_out, &esi_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
-	g_esi = esi_kept;
 	g_edi = edi_kept;
 	g_eax = eax_out;
 	g_ecx = ecx_out;
+	g_esi = esi_out;
 	g_esp += 4u;
 }
 
@@ -14934,7 +14926,7 @@ void ButtonPromptElementSetButton_entry(void)
 
 void ButtonPromptElementSetLayout_entry(void)
 {
-	g_eax = ButtonPromptElementSetLayout(ARG32(0), ARG32(1));
+	ButtonPromptElementSetLayout(ARG32(0), ARG32(1));
 	g_esp += 4u;
 }
 

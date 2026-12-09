@@ -72,7 +72,7 @@ import hand_functions                                                    # noqa:
 import symbols                                                           # noqa: E402
 
 GAME_CODE_END = 0x00147000    # the game's and the engine's code; past it the C runtime and XAPI
-NOT_FUNCTIONS = frozenset({0x000A85C3, 0x000C1C85})  # tail_jump_alias entries inside EntityAISetSlot and TextEntryScreen_StateMachine: no function
+NOT_FUNCTIONS = hand_functions.NOT_FUNCTIONS    # entries that are no function (tools/hand_functions.py)
 REPO = os.path.dirname(TOOLS)
 BUILD_DIR = os.path.join(REPO, "src", "decompiled")
 DECOMPILED_JSON = os.path.join(REPO, "analysis", "decompiled_functions.json")
@@ -128,9 +128,11 @@ def check():
 def certain_icalls(program, summaries):
     """The calls through a pointer of the game's code whose drop is certain, from the summaries of the
     functions that make them (recompiled.py): {the call's address: (what it drops, the registers it reads,
-    the words it is handed)}."""
+    the words it is handed)}. A jump through a pointer that is no table's counts as a call (function.py,
+    lift_ijump)."""
     summaries.compute([entry for entry in game_entries(program)
-                       if any(instruction.flow == disassembler.FLOW_CALL and not instruction.targets
+                       if any((instruction.flow == disassembler.FLOW_CALL and not instruction.targets)
+                              or (instruction.flow == disassembler.FLOW_COMPUTED and instruction.table is None)
                               for instruction in program.function(entry).instructions.values())])
     return {address: site for address, site in summaries.icalls.items() if site is not None}
 
@@ -167,6 +169,7 @@ def left_alone(sym):
         if name in names:
             found.add(names[name])
     found |= NOT_FUNCTIONS
+    found |= set(hand_functions.joined_pieces())    # (read as part of their owners: disassembler.Program.join)
 
     def subject(address):
         position = bisect.bisect_right(starts, address) - 1
@@ -175,6 +178,8 @@ def left_alone(sym):
 
 
 MEMORY_REFUSED = set()  # the ones whose C the writer refused as lifted: all their stack in memory (write)
+WHY = {}               # why a function is not in the C, by entry: what the analysis said last (the `left` command)
+BAD_CALLS = collections.defaultdict(set)    # a function that stays out: the (target, why not) of its calls
 FRAMES = True          # --whole-stacks: a function that hands on the address of a local keeps all its stack in
                        # memory, as before 29-11-2026 (arguments.guest_frame)
 
@@ -215,7 +220,8 @@ def lifted(program, chosen, skip=frozenset(), subject=None, icalls=None, whole=N
             continue
         try:
             built = builder.build(entry)
-        except lift.Unsupported:
+        except lift.Unsupported as problem:
+            WHY[entry] = "does not lift: " + str(problem)
             continue
         stack.analyse(built, addresses=FRAMES)
         if entry in MEMORY_REFUSED:
@@ -349,15 +355,46 @@ def calls_count(program, summaries, entry, summary):
             if instruction.flow != disassembler.FLOW_CALL:
                 return None
             count = site_count(program, caller, instruction.next, summary)
+            if count is None and summary.escapes:
+                # the code frees the words later, with another call's, and does not say which are this call's:
+                # the callee's own words are the pushes right before it, where there are as many
+                count = pushed_just_before(program, caller, instruction, summary.arguments)
             if count is None:
                 return None
             words = max(words, count)
     return words
 
 
+def pushed_just_before(program, caller, call, words):
+    """'words' when the 'words' instructions right before a call are pushes that nothing jumps in among
+    (the callee's own arguments, the words it reads itself, lie there whatever frees them later); None
+    otherwise. A caller that hands a function that counts its arguments by its callers (the messages
+    GameObjectSendMessage sends: "push 0; push 0; push esi; push ecx; push 0x3EE; call") but frees them with
+    the next call's has no count of its own to say."""
+    instructions = program.function(caller).instructions
+    before = {instruction.next: instruction for instruction in instructions.values()}
+    jumped = {target for instruction in instructions.values() if instruction.flow != disassembler.FLOW_CALL
+              for target in instruction.targets}
+    at = call
+    for n in range(words):
+        at = before.get(at.address)
+        if at is None or at.mnemonic != "push" or at.flow != disassembler.FLOW_NONE:
+            return None
+        if at.address in jumped and n < words - 1:
+            return None     # (a jump into the middle of them: another way in has other words)
+    return words
+
+
 def outside_problem(program, builder, caller, target, return_address, summary, tail, memory=False):
     """Why the decompiled C cannot call 'target', a function left recompiled, from 'caller'; None if it can.
     'memory': the caller's stack stays in memory, where the arguments are already (no count needed)."""
+    why = outside_why(program, builder, caller, target, return_address, summary, tail, memory)
+    if why is not None:
+        BAD_CALLS[caller].add((target, why))
+    return why
+
+
+def outside_why(program, builder, caller, target, return_address, summary, tail, memory):
     if summary is None or not summary.known:
         return "calls a function whose effects are not known"
     if builder.drops(target) != summary.drops:
@@ -538,6 +575,7 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
                     built[entry] = whole_stack(frame_builder, entry, whole[entry])
                     changed = True
                 elif any(problems):
+                    WHY[entry] = "; ".join(counted)
                     del built[entry]
                     changed = True
         spent("the calls' summaries")
@@ -640,6 +678,8 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
                    if call.target in flow.outside and any(variable[0] == "f" for variable in live)}
         if not flagged:
             break
+        for entry in flagged:
+            WHY[entry] = "a flag is read after a call of a recompiled function"
         chosen = set(built) - flagged
     outside_signatures(flow, built, found)
     ANALYSIS_SECONDS["functions gone through"] = flow.gone_through
@@ -871,7 +911,7 @@ def analysis_key(for_build, refused):
     for folder in (("console", "x86"), ("core", "decompiler"), ("core", "v60")):
         paths += sorted(glob.glob(os.path.join(tools, *folder, "*.py")))
     paths += [disassembler.XBE, disassembler.ANALYSIS_JSON, disassembler.FUNCTIONS, ICALL_SITES, MANUAL,
-              recompiled.KERNEL_BRIDGE]
+              recompiled.KERNEL_BRIDGE, hand_functions.JOINED]
     paths += sorted(glob.glob(os.path.join(REPO, "src", "game", "**", "*.c"), recursive=True))
     paths += sorted(glob.glob(os.path.join(REPO, "src", "*.c")))
     for path in paths:
@@ -1280,10 +1320,44 @@ def for_the_build(program, built, emitter, texts, flow):
             {entry: entries[entry] for entry in sorted(keep) if entry in entries})
 
 
+def left():
+    """The game's entries (functions and pieces of them) that are in no function of the C, as the analysis of
+    the build leaves them, and why each is out (WHY: what does not lift, or what its calls say; BAD_CALLS: the
+    calls that say it, with the reason the function called is out too). A piece named NAME...Tail comes in
+    with its owner. The C writer's refusals are not here: they only show in a build."""
+    import faithful
+    refused = kept_refusals()
+    program, built, flow, found = analyse(quiet=True, for_build=True, refused=refused)
+    sym = symbols.load()
+    spans = {int(f["start"], 16): (int(f["end"], 16), f["section"]) for f in
+             json.load(open(faithful.FUNCTIONS, encoding="utf-8"))}
+    game, entries, _ = faithful.left_entries(sym, spans, set(built))
+    names = sym["func"]
+
+    def name_of(entry):
+        return names.get(entry) or "sub_%08X" % entry
+
+    out = []
+    for entry in sorted(entries):
+        why = WHY.get(entry, "(no reason kept: " + ("refused" if entry in refused else "not tried") + ")")
+        calls = sorted((name_of(target), problem) for target, problem in BAD_CALLS.get(entry, ()))
+        out.append((entry, game[entry] - entry, name_of(entry), why, calls))
+    print("%d entries, %d bytes in them, out of the C by the analysis of the build" % (
+        len(out), sum(size for _, size, _, _, _ in out)))
+    byname = {name_of(entry): entry for entry in game}
+    for entry, size, name, why, calls in out:
+        print("%08X %5d  %s" % (entry, size, name))
+        print("          %s" % why)
+        for target_name, problem in calls:
+            target = byname.get(target_name)
+            print("          . %s: %s%s" % (target_name, problem.replace("calls a function ", ""),
+                                            "   (it is out too: %s)" % WHY[target][:90] if target in WHY else ""))
+
+
 def main():
     with_jit()
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=["check", "analyse", "write", "build", "subset"])
+    parser.add_argument("command", choices=["check", "analyse", "write", "build", "subset", "left"])
     parser.add_argument("out_dir", nargs="?")
     parser.add_argument("high", nargs="?")
     parser.add_argument("--fresh", action="store_true",
@@ -1304,6 +1378,8 @@ def main():
         check()
     elif args.command == "analyse":
         analyse()
+    elif args.command == "left":
+        left()
     elif args.command == "build":
         write(BUILD_DIR, for_build=True)
     elif args.command == "subset":

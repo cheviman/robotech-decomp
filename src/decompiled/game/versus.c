@@ -104,11 +104,7 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 	else
 		eax = GameObjectLastObject;
 	handle = Player_entity(eax);
-	g_ecx = ecx;
-	x86_call(ObjectHandleIsAlive, 0x00024BDFu, 1, handle);
-	eax = g_eax;
-	ecx = g_ecx;
-	ignored = g_edx;
+	ObjectHandleIsAlive(handle, &eax, &ecx, &ignored);
 	if (eax != 0u)
 	{
 		eax = 0u;
@@ -141,7 +137,8 @@ uint32_t VersusCheckMatchEndSinglePlayer(void)
 		eax = GameObjectLastObject;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = MEM32(eax + 0x44u);
-	eax = x86_call(ObjectHandleIsAlive, 0x00024BDFu, 0);
+	handle = MEM32(g_esp);
+	ObjectHandleIsAlive(handle, &eax, &ignored, &ignored_2);
 	g_esp = g_esp + 4u;
 	if (eax != 0u)
 	{
@@ -165,7 +162,8 @@ uint32_t VersusCheckMatchEndSinglePlayerFromHandle(uint32_t eax)
 	g_esp = g_esp + 4u;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = MEM32(eax_2 + 0x44u);
-	eax_2 = x86_call(ObjectHandleIsAlive, 0x00024BDFu, 0);
+	handle = MEM32(g_esp);
+	ObjectHandleIsAlive(handle, &eax_2, &ignored, &ignored_2);
 	g_esp = g_esp + 4u;
 	if (eax_2 != 0u)
 	{
@@ -174,6 +172,102 @@ uint32_t VersusCheckMatchEndSinglePlayerFromHandle(uint32_t eax)
 	}
 	eax_2 = 1u;
 	return eax_2;
+}
+
+/* Sets the fog of a two-player match when its Reduced Visibility option is on (VersusHighFogDistance
+   above 0): a colour by LevelCurrent (levels 0x3B, 0x3D, 0x41, 0x43, 0x45), starting at 60 and ending at
+   that distance (FogParametersSet); in other levels, the fog off. With one player, no level object or
+   the option off it leaves the fog as it is. */
+uint32_t VersusFogSet(void)
+{
+	uint32_t color = 0, eax = 0, ecx = 0, fog_end = 0, fog_start = 0, ignored = 0;
+	uint32_t jump_target = 0;
+	double f0 = 0, t1 = 0;
+
+	eax = gcLevelObject;
+	if (eax == 0u || PlayerCount < 2)
+		return eax;
+	vcObjectCacheResolve(&eax, &ignored);
+	f0 = (double)VersusHighFogDistance;
+	t1 = 0.0f;
+	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);
+	if (!(f0 > t1))
+		return eax;
+	eax = LevelCurrent - 0x3Bu;
+	if (eax > 0xAu)
+	{
+		LevelFogOn = 0u;
+		return eax;
+	}
+	eax = MEM8(eax + 0x273A0u);
+	jump_target = MEM32(eax * 4u + 0x27388u);
+	switch (jump_target)
+	{
+	case 0x027325u:
+		eax = 0xFFC8D1F2u;
+		ecx = VersusHighFogDistance_BITS;
+		color = eax;
+		fog_end = ecx;
+		fog_start = 0x42700000u;
+		LevelFogColor = eax;
+		LevelFogOn = 1u;
+		LevelFogStart_BITS = 0x42700000u;
+		LevelFogEnd_BITS = ecx;
+		eax = FogParametersSet(fog_start, fog_end, color);
+		return eax;
+	case 0x027361u:
+		eax = 0xFF625762u;
+		ecx = VersusHighFogDistance_BITS;
+		color = eax;
+		fog_end = ecx;
+		fog_start = 0x42700000u;
+		LevelFogColor = eax;
+		LevelFogOn = 1u;
+		LevelFogStart_BITS = 0x42700000u;
+		LevelFogEnd_BITS = ecx;
+		eax = FogParametersSet(fog_start, fog_end, color);
+		return eax;
+	case 0x027368u:
+		eax = 0xFF3A254Bu;
+		ecx = VersusHighFogDistance_BITS;
+		color = eax;
+		fog_end = ecx;
+		fog_start = 0x42700000u;
+		LevelFogColor = eax;
+		LevelFogOn = 1u;
+		LevelFogStart_BITS = 0x42700000u;
+		LevelFogEnd_BITS = ecx;
+		eax = FogParametersSet(fog_start, fog_end, color);
+		return eax;
+	case 0x02736Fu:
+		eax = 0xFFDC7927u;
+		ecx = VersusHighFogDistance_BITS;
+		color = eax;
+		fog_end = ecx;
+		fog_start = 0x42700000u;
+		LevelFogColor = eax;
+		LevelFogOn = 1u;
+		LevelFogStart_BITS = 0x42700000u;
+		LevelFogEnd_BITS = ecx;
+		eax = FogParametersSet(fog_start, fog_end, color);
+		return eax;
+	case 0x027376u:
+		eax = 0xFF8C1808u;
+		ecx = VersusHighFogDistance_BITS;
+		color = eax;
+		fog_end = ecx;
+		fog_start = 0x42700000u;
+		LevelFogColor = eax;
+		LevelFogOn = 1u;
+		LevelFogStart_BITS = 0x42700000u;
+		LevelFogEnd_BITS = ecx;
+		eax = FogParametersSet(fog_start, fog_end, color);
+		return eax;
+	case 0x02737Du:
+		LevelFogOn = 0u;
+		return eax;
+	}
+	unreachable();
 }
 
 /* Zeroes both players' counts of shots and missiles fired and hit (PlayerShotsFired, PlayerShotsHit,
@@ -343,14 +437,9 @@ void VersusKillsDraw(uint32_t element_object)
 
 void VersusCheckMatchEnd_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	uint32_t eax_out = g_eax;
 	uint32_t ecx_out = g_ecx;
 	VersusCheckMatchEnd(&eax_out, &ecx_out);
-	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
-	g_esi = esi_kept;
-	g_edi = edi_kept;
 	g_eax = eax_out;
 	g_ecx = ecx_out;
 	g_esp += 4u;
@@ -358,19 +447,20 @@ void VersusCheckMatchEnd_entry(void)
 
 void VersusCheckMatchEndSinglePlayer_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	g_eax = VersusCheckMatchEndSinglePlayer();
-	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
-	g_esi = esi_kept;
-	g_edi = edi_kept;
 	g_esp += 4u;
 }
 
 void VersusCheckMatchEndSinglePlayerFromHandle_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	g_eax = VersusCheckMatchEndSinglePlayerFromHandle(g_eax);
+	g_esp += 4u;
+}
+
+void VersusFogSet_entry(void)
+{
+	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
+	g_eax = VersusFogSet();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

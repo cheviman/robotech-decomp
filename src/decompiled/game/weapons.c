@@ -669,7 +669,7 @@ uint32_t WeaponCreate(uint32_t type, uint32_t owner, uint32_t model, uint32_t no
    Players(0) or Players(1). */
 void WeaponFireMissiles(uint32_t weapon, uint32_t missiles, uint32_t arg2, uint32_t arg3, uint32_t cost_scale, uint32_t arg5, uint32_t target_count, uint32_t targets, uint32_t *p_eax, uint32_t *p_edi)
 {
-	uint32_t data = 0, data_size = 0, eax = 0, ebp = 0, ebx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, receiver = 0, sender = 0, size = 0;
+	uint32_t arg5_2 = 0, data = 0, data_size = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0, size = 0;
 	uint32_t stack_4C = 0, saved_targets = 0, stack_1FFFE8 = 0, saved_arg5 = 0, saved_cost_scale = 0, saved_arg3 = 0, saved_arg2 = 0, saved_missiles = 0, saved_weapon = 0;
 
 	g_esp = g_esp - 0x3Cu;
@@ -728,7 +728,10 @@ void WeaponFireMissiles(uint32_t weapon, uint32_t missiles, uint32_t arg2, uint3
 	MEM32(g_esp + 0xCu) = ebx;
 	if ((int32_t)ebx >= 8)
 		MEM32(g_esp + 0xCu) = 8u;
-	x86_rep_movs32(g_esp + 0x10u, saved_targets, ebx);
+	esi = saved_targets;
+	ecx = ebx;
+	x86_rep_movs32(g_esp + 0x10u, esi, ecx);
+	esi += ecx * 4u;
 	data_size = 0x3Cu;
 	data = g_esp;
 	MEM32(g_esp + 4u) = saved_missiles;
@@ -737,7 +740,8 @@ void WeaponFireMissiles(uint32_t weapon, uint32_t missiles, uint32_t arg2, uint3
 	message_id = 0x3E9u;
 	MEM32(g_esp + 8u) = saved_arg2;
 	MEM32(g_esp + 0x38u) = 0u;
-	x86_call(GameObjectSendMessage, 0x00028278u, 5, message_id, sender, receiver, data, data_size);
+	arg5_2 = 0u;
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5_2, &ignored_3, &ignored, &ignored_2, &esi);
 	*p_edi = stack_4C;
 	if (MEM32(g_esp + 0x38u) == 0u)
 	{
@@ -853,7 +857,7 @@ uint32_t WaterBulletHitPlaySound(uint32_t object_handle, uint32_t position)
    shots to the count of the player that controls its owner (PlayerShotsFired). */
 void WeaponFire(uint32_t weapon, uint32_t shots, uint32_t player_trigger, uint32_t cost_scale, uint32_t damage_scale, uint32_t target_count, uint32_t targets, uint32_t velocity, uint32_t direction, uint32_t accuracy, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t box = 0, data = 0, data_size = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, message_id = 0, node = 0, parent = 0, position = 0, position_2 = 0, receiver = 0, scale = 0, sender = 0, slot = 0, type = 0;
+	uint32_t arg5 = 0, box = 0, data = 0, data_size = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, message_id = 0, node = 0, parent = 0, position = 0, position_2 = 0, receiver = 0, scale = 0, sender = 0, slot = 0, type = 0;
 	uint32_t saved_accuracy = 0, saved_direction = 0, saved_velocity = 0, saved_targets = 0, saved_target_count = 0, saved_damage_scale = 0, saved_cost_scale = 0, saved_player_trigger = 0, saved_shots = 0;
 
 	g_esp = g_esp - 0x84u;
@@ -909,7 +913,8 @@ void WeaponFire(uint32_t weapon, uint32_t shots, uint32_t player_trigger, uint32
 	message_id = 0x3E8u;
 	MEM32(g_esp + 0x44u) = saved_accuracy;
 	MEM32(g_esp + 0x50u) = 0u;
-	x86_call(GameObjectSendMessage, 0x000285FCu, 5, message_id, sender, receiver, data, data_size);
+	arg5 = 0u;
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &esi);
 	ecx = MEM32(ebx + 0x18u);
 	if (ecx != 0xFFFFFFFFu)
 	{
@@ -9116,7 +9121,7 @@ void GU11GunPodWeapon_Register(uint32_t family)
 uint32_t GunHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, uint32_t weapon)
 {
 	uint16_t eax_2 = 0;
-	uint32_t box = 0, data = 0, data_size = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, mask = 0, matrix = 0, matrix_2 = 0, message_id = 0, node = 0, object_handle = 0, parent = 0, position = 0, position_2 = 0, position_3 = 0, radius = 0, receiver = 0, scale = 0, sender = 0, sender_2 = 0, size = 0, source_handle = 0, type = 0;
+	uint32_t arg5 = 0, box = 0, data = 0, data_size = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, mask = 0, matrix = 0, matrix_2 = 0, message_id = 0, node = 0, object_handle = 0, parent = 0, position = 0, position_2 = 0, position_3 = 0, radius = 0, receiver = 0, scale = 0, sender = 0, sender_2 = 0, size = 0, source_handle = 0, type = 0;
 	uint32_t saved_eax = 0, saved_weapon = 0, saved_hit_direction = 0, saved_hit_position = 0, saved_hit = 0;
 	double f0 = 0;
 
@@ -9190,7 +9195,8 @@ uint32_t GunHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, uin
 		receiver = esi;
 		sender_2 = 0u;
 		message_id = 0xF001u;
-		x86_call(GameObjectSendMessage, 0x000D0DADu, 5, message_id, sender_2, receiver, data, data_size);
+		arg5 = 0u;
+		GameObjectSendMessage(message_id, sender_2, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &esi);
 	}
 	edi = saved_weapon;
 	esi = ebx + 0x20u;
@@ -9417,7 +9423,7 @@ uint32_t GunPodWeaponFire(uint32_t weapon_handle, uint32_t time_ms, uint32_t sho
 uint32_t SniperHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, uint32_t weapon)
 {
 	uint16_t eax_2 = 0;
-	uint32_t box = 0, data = 0, data_size = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, mask = 0, matrix = 0, matrix_2 = 0, message_id = 0, node = 0, object_handle = 0, parent = 0, position = 0, position_2 = 0, position_3 = 0, radius = 0, receiver = 0, scale = 0, sender = 0, sender_2 = 0, size = 0, source_handle = 0, type = 0;
+	uint32_t arg5 = 0, box = 0, data = 0, data_size = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, mask = 0, matrix = 0, matrix_2 = 0, message_id = 0, node = 0, object_handle = 0, parent = 0, position = 0, position_2 = 0, position_3 = 0, radius = 0, receiver = 0, scale = 0, sender = 0, sender_2 = 0, size = 0, source_handle = 0, type = 0;
 	uint32_t saved_eax = 0, saved_weapon = 0, saved_hit_direction = 0, saved_hit_position = 0, saved_hit = 0;
 	double f0 = 0;
 
@@ -9519,7 +9525,8 @@ uint32_t SniperHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, 
 		receiver = esi;
 		sender_2 = 0u;
 		message_id = 0xF001u;
-		x86_call(GameObjectSendMessage, 0x000D1243u, 5, message_id, sender_2, receiver, data, data_size);
+		arg5 = 0u;
+		GameObjectSendMessage(message_id, sender_2, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &esi);
 	}
 	esi = ebx + 0x20u;
 	radius = float_to_bits((float)FLOAT_AT(MEM32(MEM32(ebp) + 0x18u)));
@@ -10436,7 +10443,7 @@ uint32_t MissileLauncherResetState(uint32_t object_handle)
 uint32_t TurretCannonWeaponShotHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, uint32_t weapon)
 {
 	uint16_t ebx_2 = 0;
-	uint32_t box = 0, data = 0, data_size = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, message_id = 0, node = 0, parent = 0, position = 0, position_2 = 0, radius = 0, receiver = 0, scale = 0, sender = 0, sender_2 = 0, source_handle = 0, type = 0;
+	uint32_t arg5 = 0, box = 0, data = 0, data_size = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, message_id = 0, node = 0, parent = 0, position = 0, position_2 = 0, radius = 0, receiver = 0, scale = 0, sender = 0, sender_2 = 0, source_handle = 0, type = 0;
 	uint32_t saved_hit_direction = 0, saved_hit_position = 0, saved_hit = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
@@ -10490,12 +10497,13 @@ uint32_t TurretCannonWeaponShotHit(uint32_t hit, uint32_t hit_position, uint32_t
 		MEMF(g_esp + 0x40u) = (float)-FLOAT_AT(eax);
 		MEMF(g_esp + 0x44u) = (float)-FLOAT_AT(eax + 4u);
 		MEMF(g_esp + 0x48u) = (float)-FLOAT_AT(eax + 8u);
-		x86_call(GameObjectSendMessage, 0x000F3DEFu, 5, message_id, sender_2, receiver, data, data_size);
+		arg5 = 0u;
+		GameObjectSendMessage(message_id, sender_2, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &esi);
 	}
 	edi = ebx + 0x20u;
-	radius = float_to_bits((float)FLOAT_AT(WeaponSpec_alert_radius(Weapon_weapon_spec(esi))));
+	radius = float_to_bits((float)FLOAT_AT(MEM32(MEM32(esi) + 0x18u)));
 	position = edi;
-	source_handle = Weapon_owner(esi);
+	source_handle = MEM32(esi + 4u);
 	sender = ebp;
 	AIAlertNearPoint(sender, source_handle, position, radius);
 	direction = ebx + 0x14u;
@@ -10512,7 +10520,7 @@ uint32_t TurretCannonWeaponShotHit(uint32_t hit, uint32_t hit_position, uint32_t
 			scale = 0u;
 			node = 0xFFFFFFFFu;
 			parent = 0u;
-			type = MEM32(TurretCannonWeapon_type_record(esi) + 0xA0u);
+			type = MEM32(MEM32(esi + 0x1Cu) + 0xA0u);
 			EffectCreateInstance(type, parent, node, scale, position_2, matrix_2, box, &ignored_3, &ignored);
 		}
 		eax = 1u;
@@ -10559,10 +10567,7 @@ uint32_t TurretCannonWeaponAimShot(uint32_t ebx, uint32_t ebp, uint32_t edi, uin
 	handle = MEM32(esi + 8u);
 	SceneObjectGetAttachedTransform(handle, slot, matrix, position, &ignored, &ignored_2);
 	handle = MEM32(esi + 0x28u);
-	x86_call(ObjectHandleIsAlive, 0x000F3ED3u, 1, handle);
-	eax = g_eax;
-	ignored_2 = g_ecx;
-	ignored_3 = g_edx;
+	ObjectHandleIsAlive(handle, &eax, &ignored_2, &ignored_3);
 	if (eax == 0u)
 	{
 		direction = 0u;
@@ -11120,11 +11125,12 @@ uint32_t HeavyShotWeaponShoot(uint32_t entry, uint32_t weapon)
 			message_id = 0xF001u;
 			MEMF(g_esp + 0x80u) = (float)f0;
 			MEM32(g_esp + 0x90u) = eax;
-			x86_call(GameObjectSendMessage, 0x00100678u, 5, message_id, sender_2, receiver, data, data_size);
+			arg5 = 0u;
+			GameObjectSendMessage(message_id, sender_2, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &esi);
 		}
-		radius = float_to_bits((float)FLOAT_AT(WeaponSpec_alert_radius(Weapon_weapon_spec(esi))));
+		radius = float_to_bits((float)FLOAT_AT(MEM32(MEM32(esi) + 0x18u)));
 		position_2 = g_esp + 0x20u;
-		source_handle = Weapon_owner(esi);
+		source_handle = MEM32(esi + 4u);
 		sender = stack_EC;
 		AIAlertNearPoint(sender, source_handle, position_2, radius);
 		direction = g_esp + 0x14u;
@@ -11428,7 +11434,7 @@ uint32_t HeavyShotWeaponStateMachine(uint32_t entry, uint32_t object, uint32_t s
 uint32_t DirectFireWeaponShotHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, uint32_t weapon)
 {
 	uint16_t eax_2 = 0;
-	uint32_t box = 0, data = 0, data_size = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, message_id = 0, node = 0, object_handle = 0, parent = 0, position = 0, position_2 = 0, position_3 = 0, radius = 0, receiver = 0, scale = 0, sender = 0, sender_2 = 0, source_handle = 0, type = 0;
+	uint32_t arg5 = 0, box = 0, data = 0, data_size = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, matrix_2 = 0, message_id = 0, node = 0, object_handle = 0, parent = 0, position = 0, position_2 = 0, position_3 = 0, radius = 0, receiver = 0, scale = 0, sender = 0, sender_2 = 0, source_handle = 0, type = 0;
 	uint32_t saved_hit_direction = 0, saved_hit_position = 0, saved_hit = 0;
 	double f0 = 0;
 
@@ -11477,12 +11483,13 @@ uint32_t DirectFireWeaponShotHit(uint32_t hit, uint32_t hit_position, uint32_t h
 		message_id = 0xF001u;
 		MEMF(g_esp + 0x44u) = (float)-FLOAT_AT(eax + 4u);
 		MEMF(g_esp + 0x48u) = (float)-FLOAT_AT(eax + 8u);
-		x86_call(GameObjectSendMessage, 0x00100C29u, 5, message_id, sender_2, receiver, data, data_size);
+		arg5 = 0u;
+		GameObjectSendMessage(message_id, sender_2, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &esi);
 	}
 	edi = ebx + 0x20u;
-	radius = float_to_bits((float)FLOAT_AT(WeaponSpec_alert_radius(Weapon_weapon_spec(esi))));
+	radius = float_to_bits((float)FLOAT_AT(MEM32(MEM32(esi) + 0x18u)));
 	position = edi;
-	source_handle = Weapon_owner(esi);
+	source_handle = MEM32(esi + 4u);
 	sender = ebp;
 	AIAlertNearPoint(sender, source_handle, position, radius);
 	direction = ebx + 0x14u;
@@ -11499,7 +11506,7 @@ uint32_t DirectFireWeaponShotHit(uint32_t hit, uint32_t hit_position, uint32_t h
 			scale = 0u;
 			node = 0xFFFFFFFFu;
 			parent = 0u;
-			type = MEM32(DirectFireWeapon_type_record(esi) + 0xB8u);
+			type = MEM32(MEM32(esi + 0x1Cu) + 0xB8u);
 			EffectCreateInstance(type, parent, node, scale, position_3, matrix_2, box, &ignored_3, &ignored);
 			eax = 0u;
 			g_esp = g_esp + 0x4Cu;

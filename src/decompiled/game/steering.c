@@ -114,7 +114,7 @@ uint32_t SteeringDestroy(uint32_t entity_handle, uint32_t destroy_turn, uint32_t
    when asked. */
 void SteeringFinish(uint32_t steering_handle, uint32_t object, uint32_t kind, uint32_t arg3, uint32_t destroy, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t data = 0, data_size = 0, eax = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, receiver = 0, sender = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, ecx = 0, edi = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, message_id = 0, receiver = 0, sender = 0;
 
 	ecx = object;
 	eax = MEM32(ecx + 4u);
@@ -136,10 +136,8 @@ void SteeringFinish(uint32_t steering_handle, uint32_t object, uint32_t kind, ui
 	receiver = esi;
 	sender = edi;
 	message_id = 0xF005u;
-	g_ecx = ecx;
-	x86_call(GameObjectSendMessage, 0x000AC66Cu, 5, message_id, sender, receiver, data, data_size);
-	eax = g_eax;
-	ecx = g_ecx;
+	arg5 = 0u;
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &eax, &ecx, &ignored_2, &esi);
 	g_esp = g_esp + 8u;
 	*p_eax = eax;
 	*p_ecx = ecx;
@@ -1523,10 +1521,7 @@ uint32_t StrafeAttackSteeringUpdateStrafeLeft(uint32_t ebp, uint32_t entry, uint
 	if (edi == 0u)
 		return eax;
 	handle = StrafeAttackSteering_target(esi);
-	x86_call(ObjectHandleIsAlive, 0x000D4EF9u, 1, handle);
-	eax = g_eax;
-	ignored = g_ecx;
-	ignored_2 = g_edx;
+	ObjectHandleIsAlive(handle, &eax, &ignored, &ignored_2);
 	if (eax != 0u)
 	{
 		f0 = (double)StrafeAttackSteering_turn_input(esi);
@@ -1566,10 +1561,7 @@ uint32_t StrafeAttackSteeringUpdateTurnPositive(uint32_t ebp, uint32_t entry, ui
 	if (edi == 0u)
 		return eax;
 	handle = StrafeAttackSteering_target(esi);
-	x86_call(ObjectHandleIsAlive, 0x000D4F79u, 1, handle);
-	eax = g_eax;
-	ignored = g_ecx;
-	ignored_2 = g_edx;
+	ObjectHandleIsAlive(handle, &eax, &ignored, &ignored_2);
 	if (eax != 0u)
 	{
 		Entity_control_sideways_BITS(edi) = StrafeAttackSteering_turn_input_BITS(esi);
@@ -1609,10 +1601,7 @@ uint32_t StrafeAttackSteeringUpdateHold(uint32_t entry, uint32_t object)
 	if (esi == 0u)
 		return eax;
 	handle = StrafeAttackSteering_target(edi);
-	x86_call(ObjectHandleIsAlive, 0x000D4FFCu, 1, handle);
-	eax = g_eax;
-	ignored = g_ecx;
-	ignored_2 = g_edx;
+	ObjectHandleIsAlive(handle, &eax, &ignored, &ignored_2);
 	if (eax != 0u)
 	{
 		Entity_control_sideways_BITS(esi) = ebx;
@@ -1887,7 +1876,7 @@ void StrafeAttackSteering_Register(uint32_t family)
    steering it has when that is one, else destroys it and makes one. Hands back its handle. */
 uint32_t StrafeAttackSteeringCreateOrUpdate(uint32_t steering_handle, uint32_t entity_handle, uint32_t redirect, uint32_t target_handle, uint32_t turn_input, uint32_t kind)
 {
-	uint32_t data = 0, data_size = 0, eax = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0, start_data = 0, start_data_size = 0, type = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0, start_data = 0, start_data_size = 0, type = 0;
 	uint32_t saved_kind = 0, saved_turn_input = 0, saved_target_handle = 0, saved_redirect = 0, saved_steering_handle = 0;
 
 	g_esp = g_esp - 0x14u;
@@ -1956,7 +1945,8 @@ uint32_t StrafeAttackSteeringCreateOrUpdate(uint32_t steering_handle, uint32_t e
 	receiver = esi;
 	sender = 0u;
 	message_id = 0xFFF9u;
-	x86_call(GameObjectSendMessage, 0x000D5418u, 5, message_id, sender, receiver, data, data_size);
+	arg5 = 0u;
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &esi);
 	eax = esi;
 	g_esp = g_esp + 0x14u;
 	return eax;
@@ -3700,7 +3690,7 @@ void MaintainDistSteeringInit(uint32_t entry, uint32_t object, uint32_t data)
    handle. */
 uint32_t MaintainDistSteeringSet(uint32_t steering_handle, uint32_t entity_handle, uint32_t redirect, uint32_t target_handle, uint32_t turn_speed)
 {
-	uint32_t data = 0, data_size = 0, eax = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0, start_data = 0, start_data_size = 0, type = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, eax = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, receiver = 0, sender = 0, start_data = 0, start_data_size = 0, type = 0;
 	uint32_t saved_turn_speed = 0, saved_target_handle = 0, saved_redirect = 0, saved_steering_handle = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -3766,7 +3756,8 @@ uint32_t MaintainDistSteeringSet(uint32_t steering_handle, uint32_t entity_handl
 	receiver = esi;
 	sender = 0u;
 	message_id = 0xFFF9u;
-	x86_call(GameObjectSendMessage, 0x000D697Cu, 5, message_id, sender, receiver, data, data_size);
+	arg5 = 0u;
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &esi);
 	eax = esi;
 	g_esp = g_esp + 0x10u;
 	return eax;
@@ -7542,7 +7533,7 @@ uint32_t LevelBoundsSteering_Register(uint32_t family)
    steering and makes one. Hands back its handle. */
 uint32_t LevelBoundsSteeringSet(uint32_t steering_handle, uint32_t entity_handle, uint32_t redirect, uint32_t point, uint32_t input_scale, uint32_t range_scale)
 {
-	uint32_t box = 0, data = 0, data_size = 0, eax = 0, ebx = 0, ecx = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, inset = 0, message_id = 0, point_2 = 0, receiver = 0, result = 0, sender = 0, start_data = 0, start_data_size = 0, type = 0;
+	uint32_t arg5 = 0, box = 0, data = 0, data_size = 0, eax = 0, ebx = 0, ecx = 0, esi = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, inset = 0, message_id = 0, point_2 = 0, receiver = 0, result = 0, sender = 0, start_data = 0, start_data_size = 0, type = 0;
 	uint32_t stack = 0, stack_3C = 0, stack_40 = 0, saved_range_scale = 0, saved_input_scale = 0, saved_point = 0, saved_redirect = 0, stack_1FFFFC = 0, saved_steering_handle = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
 
@@ -7645,7 +7636,8 @@ uint32_t LevelBoundsSteeringSet(uint32_t steering_handle, uint32_t entity_handle
 		receiver = esi;
 		sender = 0u;
 		message_id = 0xFFF9u;
-		x86_call(GameObjectSendMessage, 0x0010032Du, 5, message_id, sender, receiver, data, data_size);
+		arg5 = 0u;
+		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &esi);
 	}
 	eax = esi;
 	g_esp = g_esp + 0x34u;
@@ -8673,23 +8665,13 @@ void FaceObjectSteeringInit_entry(void)
 
 void SteeringFaceTarget_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	g_eax = SteeringFaceTarget(g_ebp, ARG32(0), ARG32(1));
-	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
-	g_esi = esi_kept;
-	g_edi = edi_kept;
 	g_esp += 4u;
 }
 
 void FaceObjectSteeringUpdate_entry(void)
 {
-	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	g_eax = FaceObjectSteeringUpdate(g_ebp, ARG32(1));
-	g_ebx = ebx_kept;
-	g_ebp = ebp_kept;
-	g_esi = esi_kept;
-	g_edi = edi_kept;
 	g_esp += 4u;
 }
 
