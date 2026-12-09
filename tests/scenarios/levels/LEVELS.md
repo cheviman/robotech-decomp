@@ -7,7 +7,7 @@ file of its own on the disc: four name m501 or m502, which are not there, three 
 A level's scenario here loads it and starts its play, for some seconds: none of them plays a mission. Its
 reference is the port's own and says that nothing changed, not that it is as the original. The ones of
 `tests/scenarios/` are from before, and are the default run's; run one of these by its name
-(`py -3.14 tools/scenario.py levels/m102`). Two more, after the table, lose a mission.
+(`py -3.14 tools/scenario.py levels/m102`). Three more, after the table, end a mission: two lose one, one wins one.
 
 In the menu: the chapter (R goes on to the next), the presses to its picture, and X for the second of a
 picture's two missions. With the code WEWILLWIN every story level can be chosen from the start; without
@@ -97,3 +97,10 @@ the sound.
 |---|---|---|
 | `levels/m301_lost_restart` | RESTART MISSION: the same level is loaded again, and played for some seconds | 162 frames |
 | `levels/m301_lost_quit` | QUIT: the game goes back to the Story Mode's choice of missions | 156 frames |
+
+## A mission won
+
+`levels/m101_won` plays m101 (Boobytrap) to Mission Complete and takes CONTINUE into m102. It is won **with
+the game's code DEATHGRIP**: X held, and the player's target takes a damage of 100000. Its reference is the
+port's own, of every picture, the state and the sound (185 dumped frames, build ac6b5fa3), the same in two
+runs; without X it fails. Some eleven minutes a run, so it is not in the default run either.

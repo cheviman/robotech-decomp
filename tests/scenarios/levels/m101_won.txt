@@ -1,0 +1,47 @@
+# The first mission (m101, Boobytrap) won: New Game, the game's own code DEATHGRIP (X sends what the player
+# is locked on to a damage of 100000, Player_Update), Story Mode, and A through the briefing and the opening
+# scene; play starts at f2102. From f2200 X is held and the left stick a little right (lx=45), so that the
+# Fighter circles: flown straight it reaches the mission's boundary with enemies of the first wave left.
+# The first wave comes back for three minutes (timer 10) and has to be cleared, and the second for one more
+# (timer 11); with both its groups dead the objectives 1 and 3 are given their result and the level is won
+# (f20263). The closing scene, then Mission Complete, which has Countdown as the mission unlocked, and A takes
+# CONTINUE: the game goes on to m102, its level 1.
+# **It is won with the code**: what it says is that the mission's logic, its end and the screen after it do
+# not change, not that the mission can be won by fighting (combat_fighter fights its start). The player's
+# part in the kills is the code's and the gun's; the others kill too, and the last enemy dies after X is let go.
+# The reference is the port's own, of build ac6b5fa3, the same in two runs: not set against the original.
+# Some eleven minutes a run, so it is not in the default one: py -3.14 tools/scenario.py levels/m101_won
+code    f480 DEATHGRIP
+script  f360:a,f1380:a,f1560:a,f1740:a,f1920:a,f2100:a,f2200:x:18000,f2200:lx=45:18000,f21700:a
+frames  22200
+dump    120
+movies  no
+# The code was taken (Cheats' 0x4000).
+expect  f480-f1370 Cheats becomes 0x4000
+# Nothing of the player's before X; then the gun and the FighterPods (type 3) that the player's entity gave
+# the last blow.
+expect  f2102-f2199 Stats>A4 stays
+expect  f2102-f2199 PlayerShotsFired stays
+expect  f2200-f2500 PlayerShotsFired rises 30
+expect  f2200-f20200 Stats>A4 rises 40
+# The first wave: its three minutes' timer stops, and the second's starts, once both its groups are dead.
+expect  f14400-f14600 MissionTimers+F4 becomes 0
+expect  f14400-f14600 MissionTimers+10C becomes 1
+# Not won before the second wave is dead; then both objectives (slots 1 and 3) are given a result (+C of
+# each), done (+10), and no enemy is left.
+expect  f2102-f20199 MissionCompleted stays
+expect  f20200-f20350 MissionCompleted becomes 1
+expect  f20200-f20350 Objectives+24 becomes 1
+expect  f20200-f20350 Objectives+28 becomes 1
+expect  f20200-f20350 Objectives+54 becomes 1
+expect  f20200-f20350 Objectives+58 becomes 1
+expect  f20200-f20350 AIEnemyTeamCount becomes 0
+# The end: the failure screen never up, the level let go of, and the Mission Complete screen with one
+# mission unlocked (its section 0), on the same level until A takes CONTINUE.
+expect  f2102-f22199 MissionEndScreenUp stays
+expect  f21000-f21200 MissionEnding becomes 1
+expect  f21200-f21400 LevelInPlay becomes 0
+expect  f20300-f21650 MissionCompleteScreenSectionCounts becomes 1
+expect  f2102-f21699 LevelCurrent stays
+expect  f21700-f22000 LevelCurrent becomes 1
+records yes
