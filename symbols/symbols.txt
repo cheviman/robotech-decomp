@@ -5422,9 +5422,9 @@ field   vcObjectList  00  handles       u32[16]     # vcObjectListCreate: one vc
 field   vcObjectList  40  count         s32         # vcObjectListCreate stores its second argument (1, 2, 4 or 10); 0 where the list was never made (vcObjectListGetNext takes the next one modulo it)
 field   vcObjectList  44  next          s32         # vcObjectListGetNext: the one it hands back is handles[next mod count], then next goes up
 struct  BurstRecord  50                            # a burst effect type's record: its particle system, its sound and how many bursts it spawns
-field   BurstRecord  00  scene         u32         # the particle system (vcObject class 0xB) its Startup gets by name: GameObjectSpawnSpreadParticlesAndDestroy spawns it (ObjectSpawnParticleSystem)
+field   BurstRecord  00  scene         u32         # the particle system (vcObject class 0xB) its Startup gets by name: BurstEffectStart spawns it (vcParticleSystemEmitParticle)
 field   BurstRecord  04  sounds        u32[16]     # the sound clones (an vcObjectList: vcObjectListCreate with 4 of laserhit.wav or explosion4.wav); none in FootDust, SmokeLight, VeritechBullets, DustFlyby
-field   BurstRecord  44  sound_count   s32         # the list's count: GameObjectSpawnSpreadParticlesAndDestroy plays one (vcObjectListGetNext) when it is above 0; stays 0 where the type has no sound
+field   BurstRecord  44  sound_count   s32         # the list's count: BurstEffectStart plays one (vcObjectListGetNext) when it is above 0; stays 0 where the type has no sound
 field   BurstRecord  48  sound_next    s32         # the list's next
 field   BurstRecord  4C  burst_count   s32         # how many times it spawns the particle system: the scene's +0x104 (a float) as a whole number, at least 1; the Startup then zeroes that field
 struct  AttachedRecord  8                          # an attached effect type's record: its particle scene and how long it lasts
@@ -5539,7 +5539,7 @@ field   UiElement  2C  colors         u32[4]      # the four corners' colours, -
 001A8440  var   Explosion01LargeBlastEffectConstants           BlastConstants # its two sounds and their ranges: Explosion01LargeBlastEffect_Startup passes them to vcObjectListCreate
 001A84D8  var   Explosion01MedBlastEffectConstants             BlastConstants # its two sounds and their ranges: Explosion01MedBlastEffect_Startup passes them to vcObjectListCreate
 001A8570  var   Explosion01BlastEffectConstants                BlastConstants # its two sounds and their ranges: Explosion01BlastEffect_Startup passes them to vcObjectListCreate
-002246F8  var   SparksLoopEffectSounds                         vcObjectList     # ten clones of sparksloop_m.wav: SparksLoopEffect_Startup makes them, SparksLoopWavGetInstance hands the list back
+002246F8  var   SparksLoopEffectSounds                         vcObjectList     # ten clones of sparksloop_m.wav: SparksLoopEffect_Startup makes them, SparksLoopEffectSoundsGet hands the list back
 00224668  var   BuildingDebrisEffectSounds                     vcObjectList     # ten clones of metaldebris2_m.wav: BuildingDebrisEffect_Startup makes them
 001A687C  var   SparksLoopEffectSoundRange     SoundRange   # 100 and 500
 001A682C  var   BuildingDebrisEffectSoundRange SoundRange   # 200 and 1000
@@ -5552,7 +5552,7 @@ field   UiElement  2C  colors         u32[4]      # the four corners' colours, -
 00221864  var   CiviliansNodeOutlineTick                       u32            # counts the frames of the editor's outline drawing: CiviliansNodeDrawOutlines goes up one a frame while the node is on and sweeps its first outline with it, modulo 200
 0020F248  var   WaterBulletHitSounds                           vcObjectList     # two clones of the sound BulletHitsWaterMWavText names: WaterPlayBulletHitSound plays one; WaterNodeInitSounds makes them
 0020F290  var   WaterSplashSounds                              vcObjectList[3]  # one clone each of the sounds Splash1MWavText, Splash2MWavText and Splash3MWavText name, 0x48 apart: WaterPlayRandomSplash plays a random one
-0020F368  var   WaterPrimaryScene                              u32            # the scene "water ripple particles2", shared by the water nodes of mode 0 (WaterObjectsRebuild makes it, ObjectSetPrimarySceneObject hands it out)
+0020F368  var   WaterPrimaryScene                              u32            # the scene "water ripple particles2", shared by the water nodes of mode 0 (WaterObjectsRebuild makes it, WaterSetRippleParticles hands it out)
 0020F36C  var   WaterSecondaryScene                            u32            # the scene "fx_water_splash01", shared the same way (ObjectSetSecondarySceneObject)
 0020F370  var   WaterSoundsMade                                s32            # 1 once WaterNodeInitSounds has made the sound lists; WaterNode_Shutdown lets them go and clears it
 0020F374  var   WaterThunderSound                              u32            # the vcSound of RollingThunderLoop_M.wav, made by WaterNode_Load for a level of flag 1 and played by WaterNodesUpdateWithThunder
@@ -8079,7 +8079,7 @@ param  OnWeaponHitTrigger_StateMachine              arg4  data   # message data
 param  OnWeaponHitTrigger_Load                      arg0  file   # load shape
 param  OnWeaponHitTrigger_Load                      arg1  type   # load shape; to BooleanTrigger_Load
 param  OnWeaponHitTrigger_Register  arg0  family  GameObjectFamily   # arg0+0x40 gets the type
-param  WaterObjectsRebuild                          arg0  primary_name   # its name makes the object kept in 0x20F368, the one ObjectSetPrimarySceneObject gets
+param  WaterObjectsRebuild                          arg0  primary_name   # its name makes the object kept in 0x20F368, the one WaterSetRippleParticles gets
 param  WaterObjectsRebuild                          arg1  secondary_name   # its name makes 0x20F36C, the one ObjectSetSecondarySceneObject gets
 param  WaterObjectsRebuild                          arg2  reregister   # when set, the water nodes' objects are unregistered first and registered again with the new ones
 param  WaterNodeSetSharedObjects  esi  node  WaterNode   # the water node's own record (+0xD4 object)
@@ -8928,7 +8928,7 @@ param  TextLabelElementSetString                            arg1  text   # inter
 param  SceneObjectSendUserMessage                   arg2  scene_object   # vcSceneObjectGetUser(arg2) is the receiver
 param  GameObjectInitModel  edi  object  LightNode   # +0xD0 vcObject and +0x40 flags are set
 param  GameObjectInitModel  esi  template  NodeStart   # its vcObject at +0x74
-param  GameObjectSendRadialMessageAndCreateEffects  arg5  object_handle  @MacIICannonWeapon  # the last argument names the object; +0 weapon_spec (+0x10, +0x18), +4 owner: 4 of 4 named; only MacIICannonWeapon_Create registers it (ShotSetHitCallbacks)
+param  GameObjectSendRadialMessageAndCreateEffects  arg5  object_handle  @MacIICannonWeapon  # the last argument names the object; +0 weapon_spec (+0x10, +0x18), +4 owner: 4 of 4 named; only MacIICannonWeapon_Create registers it (vcBeamParticleSystemSetHitCallback)
 param  ArmourPackWeaponDestroyThrusts  arg0  object_handle  @ArmourPackWeapon  # all five callers hand Veritech.pack_weapon (+0x2A4: SuperVeritechPackWeapon or SumoPackWeapon, Weapon 12/13); destroys and clears +0x20/+0x24, named in the block below (the two thrusts ArmourPackWeaponSetThrustBoost boosts): 4 of 4 with it, 0 before
 param  ArmourPackWeaponAttachSceneObject  esi  object  ArmourPackWeapon   # scene objects at +0x44, its record at +0x1C
 param  ArmourPackWeaponAttachSceneObject            edi   slot   # +0x44 + 4 per slot
@@ -11110,7 +11110,7 @@ param  MacIICannonWeapon_SetTarget  ecx  data  WeaponStart   # start data of mes
 param  MacIICannonWeapon_SetTarget  esi  weapon  MacIICannonWeapon   # its object: fields written
 param  MacIICannonWeapon_SetTarget                  arg1  weapon_handle   # stored in the scene object +0x19C
 param  MacIICannonWeapon_Create  edi  weapon  MacIICannonWeapon   # its object: +0x1C scene object made
-param  MacIICannonWeapon_Create                     arg1  handle   # given to ShotSetHitCallbacks
+param  MacIICannonWeapon_Create                     arg1  handle   # given to vcBeamParticleSystemSetHitCallback
 param  MacIICannonWeapon_Fire  esi  weapon  MacIICannonWeapon   # its object
 param  MacIICannonWeapon_Fire  edi  shot  WeaponShot   # the WeaponShot of message 0x3E8
 param  MacIICannonWeapon_Fire                       arg2  time   # stored as last_shot
@@ -11274,15 +11274,15 @@ param  EffectCreateSceneObjects                     arg1  handle   # ThrustEffec
 param  EffectCreateSceneObjects                     arg2  time   # stored at +0x4C
 param  EffectSceneObjectsCloneFromTemplate          eax   handle   # its type bits select the template
 param  EffectSceneObjectsCloneFromTemplate  arg1  effect  ThrustEffect   # its object: +0x6C, +0x58
-param  EffectChildrenClearFlagsAndResetCounter  ebx  effect  ChunksEffect   # children at +0x58
-param  EffectChildrenRelease  ebx  effect  ChunksEffect   # children at +0x58
+param  ChunksEffectResetPieces  ebx  effect  ChunksEffect   # children at +0x58
+param  ChunksEffectReleasePieces  ebx  effect  ChunksEffect   # children at +0x58
 param  ChunksEffectUpdate                           arg0  entry   # entry +8 (update) cleared
 param  ChunksEffectUpdate                           arg1  effect   # its object: +0xD58 live pieces
 param  ChunksEffectUpdate                           arg2  time   # minus each piece start
-param  ChunksEffectInitEntry  eax  effect  ChunksEffect   # its object
-param  ChunksEffectInitEntry  ecx  data  EffectStart   # start data, 0x4C bytes copied
-param  ChunksEffectInitEntry  edx  entry  GameObjectEntry   # entry +0xE and +0x10 set
-param  ChunksEffectInitEntry                        arg1  time   # stored at +0x4C
+param  ChunksEffectStart  eax  effect  ChunksEffect   # its object
+param  ChunksEffectStart  ecx  data  EffectStart   # start data, 0x4C bytes copied
+param  ChunksEffectStart  edx  entry  GameObjectEntry   # entry +0xE and +0x10 set
+param  ChunksEffectStart                        arg1  time   # stored at +0x4C
 param  ChunksEffectPiecesSpawn  edi  effect  ChunksEffect   # its object: +0x4C start, +0xD64 record
 param  ChunksEffectPiecesSpawn                      arg0  entry   # entry +8 and +0x18 set
 param  ChunksEffectPiecesSpawn                      arg3  time   # minus the start at +0x4C
@@ -12056,9 +12056,9 @@ comment vcDecalMgr_GetSize The vcDecalMgr size in bytes: its groups, the shared 
 comment vcParticleSystem_Create The vcParticleSystem class create: a scene object of 0x1A8 bytes with its particle settings at their starts (+0x168 0.05, +0x16C 1.0, +0x178 the 0x32 particles it has room for) and its object (+0xC8) empty.
 comment vcParticleSystem_Destroy The vcParticleSystem class destroy: lets go of the object it draws with (+0xC8), frees its particle array (+0x180), takes it out of the scene and frees it.
 comment vcParticleSystem_GetSize The vcParticleSystem size in bytes: 0x1F0 and 72 for each of its particles (the room it has, +0x178), plus its object size when asked with the children.
-comment vcParticleSystem_InUse The vcParticleSystem class per-frame update (its in_use callback, given the time): spawns the particles that came due since the last time (the rate at +0x104 per second, up to the total at +0x100), each at a random spot of its emitter box with a random direction and speed (ParticleSystemSpawn), then widens the system box to hold them. Hands back 1 while it is still alive, 0 when its life is over, or at once if it is out of the scene (flag 4).
-comment vcParticleSystem_Copy The vcParticleSystem class copy: fills the new system from the given one (0x6A words), takes a reference on its object, clears its particles and counters and makes room for the same number of particles (EffectObjectSetElementCount), then copies the scene object part.
-comment vcParticleSystem_Reload The vcParticleSystem class reload: skips the 12 bytes of its own settings, reloads the object it draws with (+0xC8) and sizes its particle array again (EffectObjectSetElementCount). Hands back 1.
+comment vcParticleSystem_InUse The vcParticleSystem class per-frame update (its in_use callback, given the time): spawns the particles that came due since the last time (the system's rate a second, for as long as it emits), each at a random spot of its emitter box with a random direction and speed (vcParticleSystemNewParticle), then widens the system's box to hold them. Hands back 1 while it is alive, 0 when its life is over, or at once while it is paused.
+comment vcParticleSystem_Copy The vcParticleSystem class copy: fills the new system from the given one (0x6A words), takes a reference on its object, clears its particles and counters and makes room for the same number of particles (vcParticleSystemSetCount), then copies the scene object part.
+comment vcParticleSystem_Reload The vcParticleSystem class reload: skips the 12 bytes of its own settings, reloads the object it draws with (+0xC8) and sizes its particle array again (vcParticleSystemSetCount). Hands back 1.
 comment vcParticleSystem_Register Registers the vcParticleSystem class (type 0xB, room for 0x200 systems) with its callbacks, and its object type for the scene with their queue and draw functions.
 comment vcSceneExport_Create The vcSceneExport class create: a zeroed record of 0x10C bytes: a header block, a count (+0x104) and the array of its objects (+0x108).
 comment vcSceneExport_Destroy The vcSceneExport class destroy: lets go of each object in its list (+0x108, count at +0x104), frees the list and the record.
@@ -12091,7 +12091,7 @@ comment vcBeamParticleSystem_Create The vcBeamParticleSystem class create: a sce
 comment vcBeamParticleSystem_Destroy The vcBeamParticleSystem class destroy: lets go of the object it draws with (+0xC8), frees its particle array (+0x178), takes it out of the scene and frees it.
 comment vcParticleSystem_Collect The collect of vcParticleSystem and vcBeamParticleSystem: collects the one object they draw with (+0xC8) and hands back the changed bits with its.
 comment vcBeamParticleSystem_GetSize The vcBeamParticleSystem size in bytes: 0x1EC and 0x4C for each of its particles (the room it has, +0x170), plus its object size when asked with the children.
-comment vcBeamParticleSystem_InUse The vcBeamParticleSystem class per-frame update (its in_use callback, given the time): spawns the particles that came due since the last time (the rate at +0x104 per second, up to the total at +0x100), then moves each live one, ages it and keeps its speed within its limit (+0x128), and widens the system box to hold them. Hands back 1 while it is alive, 0 when its life is over, or at once if it is out of the scene (flag 4).
+comment vcBeamParticleSystem_InUse The vcBeamParticleSystem class per-frame update (its in_use callback, given the time): spawns the particles that came due since the last time (the system's rate a second, for as long as it emits), then moves each live one, ages it and keeps its speed within its limit, and widens the system's box to hold them. Hands back 1 while it is alive, 0 when its life is over, or at once while it is paused.
 comment vcBeamParticleSystem_Copy The vcBeamParticleSystem class copy: fills the new system from the given one (0x68 words), takes a reference on its object, clears its particles and counters and makes room for the same number (vcBeamParticleSystemSetCount), then copies the scene object part.
 comment vcBeamParticleSystem_Reload The vcBeamParticleSystem class reload: skips the 12 bytes of its own settings, reloads the object it draws with (+0xC8) and sizes its particle array again. Hands back 1.
 comment vcBeamParticleSystem_Register Registers the vcBeamParticleSystem class (type 0x1E, file tag bps, room for 0x80 systems) with its callbacks, and its object type for the scene.
@@ -12129,7 +12129,7 @@ comment vcLineEffect_Create The vcLineEffect class create: a record of 0x44 byte
 comment vcLineEffect_Destroy The vcLineEffect class destroy: lets go of the object it is linked to (+0x3C), frees its random points (+0x40) and the record.
 comment vcLineEffect_Collect The vcLineEffect class collect: collects the object it is linked to and hands back the changed bits with its.
 comment vcLineEffect_GetSize The vcLineEffect size in bytes: 0x44, always.
-comment vcLineEffect_Load The vcLineEffect class load: loads the object it links to (vcLineEffectSetLinkedObject), reads its six settings and the three after them, and makes its random points, as many as the sixth setting (+0x14) says (vcLineEffectInitRandomPoints). Hands back 1.
+comment vcLineEffect_Load The vcLineEffect class load: loads the object it links to (vcLineEffectSetMaterial), reads its six settings and the three after them, and makes its random points, as many as the sixth setting (+0x14) says (vcLineEffectInitRandomPoints). Hands back 1.
 comment vcLineEffect_Reload The vcLineEffect class reload: reloads the object it is linked to and makes its random points again. Hands back 1.
 comment vcMultiSub_Create The vcMultiSub class create: a zeroed record of 0x3018 bytes.
 comment vcMultiSub_Destroy The vcMultiSub class destroy: lets go of each entry object and of the objects in its list, frees the two arrays (+0x10, +0x14) and the record.
@@ -12213,8 +12213,8 @@ comment vcWater_Create The create callback of vcWater: allocates its 0x12C bytes
 comment vcWater_Destroy The destroy callback of vcWater: releases its vertex buffer (WaterReleaseVertexBuffer), takes it out of the scene, lets go of its four objects (+0xBC, +0xF8, +0x120, +0x124) and frees the record.
 comment vcWater_Reload The reload callback of vcWater: reloads the object it refers to (+0xBC) and, from version 4, the one at +0xF8, skipping the words of the water's own in the file between them (by the version). Hands back 1.
 comment vcWater_GetSize Hands back the size of a vcWater: a size worked out from its two counts (+0xE0 and +0xE4) and, with a what to count, the sizes of the objects at +0xF8 and +0xBC.
-comment vcWater_Load The load callback of vcWater (version 2 or later, else 0): reads the object it refers to (+0xBC), the five words that size its surface (+0xE0 to +0xF0) and from version 3 one more (+0xF4, 0xAA before), and from version 4 a second object with a value (+0x11C); then gives them to the water (ObjectSetReferencedObject and WaterSetSecondMaterial, WaterInit) and marks it as read from its file. Hands back 1.
-comment vcWater_Copy The copy callback of vcWater: shares the other's object (ObjectSetReferencedObject), sets its surface up from the other's six words (WaterInit), takes its object at +0x120 as its primary scene object and copies the scene object. Hands back the new record.
+comment vcWater_Load The load callback of vcWater (version 2 or later, else 0): reads the object it refers to (+0xBC), the five words that size its surface (+0xE0 to +0xF0) and from version 3 one more (+0xF4, 0xAA before), and from version 4 a second object with a value (+0x11C); then gives them to the water (WaterSetMaterial and WaterSetSecondMaterial, WaterInit) and marks it as read from its file. Hands back 1.
+comment vcWater_Copy The copy callback of vcWater: shares the other's object (WaterSetMaterial), sets its surface up from the other's six words (WaterInit), takes its object at +0x120 as its primary scene object and copies the scene object. Hands back the new record.
 comment vcWater_Register Registers the vcWater class (class 0x13) with its callbacks and the scene functions of its type (a box test, a sphere trace).
 comment vcTerrain_Create The create callback of vcTerrain: allocates its 0x2A7B0 bytes, zeroed, starts its scene object (vcSceneObjectInit, flags 0x14) and gives it a decal manager (+0x2A7AC, a vcObject of class 0x1F) with three groups of scorch decals, whose textures are FxScorch03, FxScorch04 and FxScorch05 (DecalGroupSet, DecalGroupSetTexture).
 comment vcTerrain_Destroy The destroy callback of vcTerrain: lets go of its decal manager (+0x2A7AC), the objects it holds (count at +0xE4, list at +0x263E8) and its other objects, takes it out of the scene and frees the record.
@@ -12261,10 +12261,10 @@ comment vcSplineObject_Reload The reload callback of vcSplineObject: skips the 0
 struct  ScreenQuadListEntry  10
 field   ScreenQuadListEntry  0  quad            u32   # the number of the quad (0x3C bytes each in the quad buffer) this entry fills: entry 0 is the spot itself, the first one drawn
 field   ScreenQuadListEntry  4  line_position   f32   # where along the line from the object's screen spot to the middle of the rect it sits, times the distance between them (1 at the spot, 0.8 down to -1 for the others)
-field   ScreenQuadListEntry  8  size            f32   # the quad's size, stored as it is (ObjectScreenQuadListDraw multiplies it by the rect's width over itself, 1.0)
+field   ScreenQuadListEntry  8  size            f32   # the quad's size, stored as it is (LensFlareDraw multiplies it by the rect's width over itself, 1.0)
 field   ScreenQuadListEntry  C  color           u32   # its colour with the alpha in the top byte (0x20FFFFFF: white at an eighth of the alpha); the alpha fades with the distance from the rect's centre
 001BA358  var   ScreenQuadListCount                    u32          # 14: the entries of ScreenQuadList
-001BA360  var   ScreenQuadList                         ScreenQuadListEntry[14] # the quads ObjectScreenQuadListDraw draws for an object whose screen spot is in the rect and not hidden (SceneRaycastSegment): the spot, then its reflections
+001BA360  var   ScreenQuadList                         ScreenQuadListEntry[14] # the quads LensFlareDraw draws for an object whose screen spot is in the rect and not hidden (SceneRaycastSegment): the spot, then its reflections
 001BA440  var   ObjectColor                            f32[3]       # the red, green and blue ColorSetObjectColor sets (each clamped to 0..1) and ColorGetObjectColor hands back; white at the start
 001BA44C  var   VertexColor                            f32[3]       # the same for the vertex colour: ColorSetVertexColor sets it, ColorGetPackedVertexColor packs it to 0xRRGGBB
 001BA458  var   MusicBufferVolume                      f32          # the volume (0 to 1, 1 at the start) MusicSetBufferVolumes gave the music buffer last; vcMusic_LoadChunk hands it to the next chunk
@@ -12543,8 +12543,8 @@ field   VertexBufferSet  24  current   s32         # which of the four buffers i
 00248D40  var  TerrainViewPlanes    u32            # the camera's frustum planes (the camera record +0xF0) the tiles are tested against with BoxTestPlanes
 00240C28  var  TerrainCellLists     u32[64]        # one list head by cell type of the cells to draw: TerrainQueueTile pushes a node, TerrainBuildRenderTree clears the heads; the draws walk each list with that type's texture
 00240D28  var  TerrainCellNodePool  u32[8192]      # the nodes of those lists, 8 bytes each: the cell's index * 0x19 and the next node; handed out from the front (the pointer at 0x1BAC44 starts here) and reused each frame. Room for the 4096 cells of the 64 x 64 grid
-00248DD8  var  GridSlopeKeys        GridSlopeKey[32]     # up to 32 keys, 4 floats each: the heights at the four neighbours of a vertex (column -1/+1, row -1/+1); Float4KeyFindOrAdd gives the same shape the same key
-00248FD8  var  GridSlopeNormals     Vector4[33]          # the normal of each key's slope, 4 floats: entry 0 is straight up (0, 1, 0), entry key+1 is the slope's, (dx, 24, dz) normalised, w 0, set by TexturedGridBuildPositions; handed whole as vertex shader constants from 0x74
+00248DD8  var  GridSlopeKeys        GridSlopeKey[32]     # up to 32 keys, 4 floats each: the heights at the four neighbours of a vertex (column -1/+1, row -1/+1); WaterSlopeKeyFindOrAdd gives the same shape the same key
+00248FD8  var  GridSlopeNormals     Vector4[33]          # the normal of each key's slope, 4 floats: entry 0 is straight up (0, 1, 0), entry key+1 is the slope's, (dx, 24, dz) normalised, w 0, set by WaterComputeSlopeNormals; handed whole as vertex shader constants from 0x74
 002491E8  var  GridSlopeKeyCount    s32            # the keys in GridSlopeKeys
 00248DBC  var  ShadowRenderTexture  u32            # the 512 x 512 D3D texture the shadows are drawn into (D3DDevice_CreateTexture2 in ShadowFillMaterialCreate; RenderToTexture sets its surface as the render target)
 00248DC4  var  ShadowMaterialsMade  u32            # 1 when ShadowFillMaterialCreate made the texture and its three objects; RenderToTexture and ShadowFillMaterialRelease do nothing without it
@@ -13284,7 +13284,7 @@ param  SniperHit  arg1  hit  # +0xC the scene object it hit, +0x14 the normal, +
 param  SniperGunPodWeaponFire  arg0  weapon_handle  # GameObjectFromHandle gives the Weapon
 param  SniperGunPodWeaponFire  arg1  time_ms  # WeaponFireCheck's time; stored in the Weapon's last_shot (+0x10)
 param  SniperGunPodWeaponFire  arg2  shot  # a WeaponShot: +4 shots, +0x38 direction, +0x48 damage_scale, +0x50 fired
-param  GunPodWeaponCreate  arg1  weapon_handle  # bits 11..17 pick the type's spec; given to ShotSetHitCallbacks, GunHit's last argument
+param  GunPodWeaponCreate  arg1  weapon_handle  # bits 11..17 pick the type's spec; given to vcBeamParticleSystemSetHitCallback, GunHit's last argument
 param  MessagePortraitUpdate  arg1  object  MessagePortraitElement   # update shape (MessagePortraitInit stores it in the entry's update): the portrait element's record
 param  MessagePortraitUpdate  arg2  time  # update shape: compared with the timers at +0xD0, +0x88
 param  MessagePortraitShow  arg1  picture  # 0 for the default, else the texture UiElementSetBoundsFromObject takes; HUDScreenShowMessagePortrait's picture
@@ -14161,22 +14161,22 @@ param  vcWater_GetSize  arg1  water  vcWater   # counts at +0xE0 and +0xE4
 param  vcVolumeObjectRayIntersect  arg0  handle  # resolved, its box at +0x78 tested
 param  vcVolumeObjectSweepHit  arg0  handle  # resolved, its box +0x78 and position +0x24 passed on
 param  vcVolumeObjectSweepHit  arg1  trace  # passed as both segment and trace record to SphereSweepAgainstBox
-param  ObjectSetReferencedObject  arg0  handle  # resolved through the object cache
-param  ObjectSetReferencedObject  arg1  object_handle  # reference added, stored at +0xBC
+param  WaterSetMaterial  arg0  handle  # resolved through the object cache
+param  WaterSetMaterial  arg1  object_handle  # reference added, stored at +0xBC
 param  WaterSetSecondMaterial  arg0  handle  # resolved through the object cache
 param  WaterSetSecondMaterial  arg1  object_handle  # reference added, stored at +0xF8
 param  WaterInit  arg0  handle  # resolved through the object cache
 param  WaterInit  arg1  width  # half of it negated into the box's x extents, stored at +0xE8
 param  WaterInit  arg2  depth  # half of it negated into the box's z extents, stored at +0xEC
 param  WaterInit  arg5  height  # stored at +0xF0, added to the position's y for particles
-param  ObjectSetPrimarySceneObject  arg0  handle  # resolved through the object cache
-param  ObjectSetPrimarySceneObject  arg1  object_handle  # reference added, stored at +0x120
-param  ObjectGetPrimarySceneObjectPosition  arg0  handle  # resolved through the object cache
-param  ObjectGetPrimarySceneObjectPosition  arg1  position  # y written at +4
+param  WaterSetRippleParticles  arg0  handle  # resolved through the object cache
+param  WaterSetRippleParticles  arg1  object_handle  # reference added, stored at +0x120
+param  WaterEmitRipple  arg0  handle  # resolved through the object cache
+param  WaterEmitRipple  arg1  position  # y written at +4
 param  ObjectSetSecondarySceneObject  arg0  handle  # resolved through the object cache
 param  ObjectSetSecondarySceneObject  arg1  object_handle  # reference added, stored at +0x124
-param  ObjectGetSecondarySceneObjectPosition  arg0  handle  # resolved through the object cache
-param  ObjectGetSecondarySceneObjectPosition  arg1  position  # y written at +4
+param  WaterEmitSplash  arg0  handle  # resolved through the object cache
+param  WaterEmitSplash  arg1  position  # y written at +4
 param  vcWater_Load  arg0  handle  # the callback shape: handle, file, version, record
 param  vcWater_Load  arg1  file  # first argument of vcObjectLoad and the word reads
 param  vcWater_Load  arg2  version  # 1 or below hands back 0, compared with 3, 4, 5
@@ -14610,20 +14610,20 @@ param  vcParticleSystem_InUse  arg2  time   # the time the callback is given
 param  vcParticleSystemQueueDraw  arg0  handle   # resolved to the record; stored in the draw slot (+0x40)
 param  vcParticleSystemQueueDraw  arg1  view   # its planes at +0x90; ArrayAppendSlot's list
 param  vcParticleSystemQueueDraw  arg2  visible   # nonzero skips the classification
-param  EffectObjectSetElementCount  arg0  handle   # resolved to the record whose element array (+0x180) is reallocated
-param  EffectObjectSetElementCount  arg1  count   # stored at +0x178; crt_calloc(count + 1, 0x48)
+param  vcParticleSystemSetCount  arg0  handle   # resolved to the record whose element array (+0x180) is reallocated
+param  vcParticleSystemSetCount  arg1  count   # stored at +0x178; crt_calloc(count + 1, 0x48)
 param  vcParticleSystemStartEmitting  arg0  handle   # resolved to the record whose flag 0x20 is cleared
 param  vcParticleSystemStopEmitting  arg0  handle   # resolved to the record whose flag 0x20 is set
-param  vcParticleSystemRestart  arg0  handle   # given to EffectObjectSetElementCount and vcParticleSystemStartEmitting
-param  ObjectSetPaused  arg0  handle   # resolved to the record whose 0x4 flag is toggled
-param  ObjectSetPaused  arg1  paused   # nonzero sets 0x4, 0 clears it
-param  ObjectSpawnParticleSystem  arg0  handle   # resolved to the record; released with vcObjectReleaseLater
-param  vcParticleSystem_Copy  arg0  handle   # copy callback shape; given to EffectObjectSetElementCount and vcSceneObjectCopy
+param  vcParticleSystemRestart  arg0  handle   # given to vcParticleSystemSetCount and vcParticleSystemStartEmitting
+param  vcParticleSystemSetPaused  arg0  handle   # resolved to the record whose 0x4 flag is toggled
+param  vcParticleSystemSetPaused  arg1  paused   # nonzero sets 0x4, 0 clears it
+param  vcParticleSystemEmitParticle  arg0  handle   # resolved to the record; released with vcObjectReleaseLater
+param  vcParticleSystem_Copy  arg0  handle   # copy callback shape; given to vcParticleSystemSetCount and vcSceneObjectCopy
 param  vcParticleSystem_Copy  arg1  source  vcParticleSystem   # the record copied from (0x6A words)
-param  vcParticleSystem_Reload  arg0  handle   # reload callback shape; given to EffectObjectSetElementCount
+param  vcParticleSystem_Reload  arg0  handle   # reload callback shape; given to vcParticleSystemSetCount
 param  vcParticleSystem_Reload  arg1  file   # skipped 0xC bytes, then given to vcObjectReload
 param  vcParticleSystem_Reload  arg3  object  vcParticleSystem   # its object (+0xC8) is reloaded
-param  EntityComputeBoundingBoxIfNeeded  arg0  handle   # resolved to the record whose bit 0 of +0xEC is tested
+param  vcParticleSystemMoved  arg0  handle   # resolved to the record whose bit 0 of +0xEC is tested
 param  vcSceneExport_Destroy  arg1  object  vcSceneExport   # destroy callback shape; list at +0x108 released
 param  vcSceneExport_Collect  arg1  object  vcSceneExport   # collect callback shape; its list at +0x108
 param  vcSceneExport_Collect  arg2  changed   # the changed bits handed back
@@ -14644,8 +14644,8 @@ param  vcSceneExport_Load  arg2  version   # a file older than 2 gives 0
 param  vcSceneExport_Load  arg3  object  vcSceneExport   # the record filled: header 0x104 bytes, count at +0x104
 param  vcLineEffectDrawQuads  arg0  handle   # resolved to the ribbon's record
 param  vcLineEffectDrawQuads  arg1  view   # given to the light setup; its position and orientation at +0xC
-param  ObjectScreenQuadListDraw  arg0  handle   # resolved to the object whose screen spot is projected
-param  ObjectScreenQuadListDraw  arg1  view   # position at 0, direction at +0x1B0, screen rect at +0x2C0
+param  LensFlareDraw  arg0  handle   # resolved to the object whose screen spot is projected
+param  LensFlareDraw  arg1  view   # position at 0, direction at +0x1B0, screen rect at +0x2C0
 param  SceneRaycastSegment  arg0  layers   # SceneHitQuery.layers: stored at the query's +8
 param  vcMusic_LoadChunk  arg2  version   # load_chunk callback shape: vcClassDesc.load_chunk(handle, file, version, object)
 param  vcMusic_LoadChunk  arg3  object   # the music record, same shape
@@ -14653,9 +14653,9 @@ param  BoundingSphereMerge  arg0  sphere   # grown in place to hold arg1: centre
 param  BoundingSphereMerge  arg1  other_sphere   # the sphere merged in; a negative radius is ignored
 param  ProjectionFrustumBuild  arg1  near_distance   # stored at +0xC with the near plane's normal (0,0,1)
 param  ProjectionFrustumBuild  arg2  far_distance   # stored negated at +0x1C with the far plane's normal (0,0,-1)
-param  ParticleSystemSpawn  arg1  velocity  Vector3   # three floats copied into the particle at +0x1C
-param  ObjectSpawnParticleSystem  arg2  position   # becomes ParticleSystemSpawn's ebx: copied into the particle's position
-param  ObjectSpawnParticleSystem  arg3  velocity   # passed on as ParticleSystemSpawn's arg1
+param  vcParticleSystemNewParticle  arg1  velocity  Vector3   # three floats copied into the particle at +0x1C
+param  vcParticleSystemEmitParticle  arg2  position   # becomes vcParticleSystemNewParticle's ebx: copied into the particle's position
+param  vcParticleSystemEmitParticle  arg3  velocity   # passed on as vcParticleSystemNewParticle's arg1
 param  vcSpaceScene_Destroy  arg1  object  vcSpaceScene   # destroy callback: the record it frees
 param  vcSpaceScene_Reload  arg1  file   # reload callback: the file (vcFileSkip, vcObjectReload read it)
 param  vcSpaceScene_Reload  arg2  version   # reload callback: the file version it tests
@@ -14733,14 +14733,14 @@ param  vcParticleSystem_Collect  arg2  changed   # collect callback: the changed
 param  vcParticleSystem_Collect  arg3  list   # collect callback: the vcCollectList passed to vcObjectCollectChanged
 param  vcBeamParticleSystem_GetSize  arg1  object  vcBeamParticleSystem   # get_size callback: the record
 param  vcBeamParticleSystem_GetSize  arg2  with_children   # get_size callback: nonzero adds the children sizes
-param  ParticleSystemSpawnParticle  arg1  velocity  Vector3   # copied into the particle at +0x1C..+0x24
+param  vcBeamParticleSystemNewParticle  arg1  velocity  Vector3   # copied into the particle at +0x1C..+0x24
 param  vcBeamParticleSystemAimBeams  arg0  system   # its beam list at +0x178 is walked
 param  vcBeamParticleSystemAimBeams  arg1  position   # copied into each beam start
 param  vcBeamParticleSystemAimBeams  arg2  direction   # each beam end is turned toward it, when not null
 param  vcBeamParticleSystem_InUse  arg0  handle   # in_use callback: handle
 param  vcBeamParticleSystem_InUse  arg1  object   # in_use callback: the record (flags at +0xEC)
 param  vcBeamParticleSystem_InUse  arg2  time   # in_use callback: the time
-param  EffectInstanceCreateFromBox  arg0  handle   # resolved through the object cache
+param  vcBeamParticleSystemQueueDraw  arg0  handle   # resolved through the object cache
 param  vcPhysiqueManagerQueueDraw  arg0  handle   # resolved through the object cache
 param  SceneObjectSetRefCountedObject  arg0  handle   # resolved
 param  SceneObjectSetRefCountedObject  arg1  object_handle   # vcObjectAddRef, stored at +0xC8
@@ -14749,16 +14749,16 @@ param  vcBeamParticleSystemSetCount  arg1  count   # the entries at +0x178 are c
 param  SceneObjectDeactivate  arg0  handle   # resolved through the object cache
 param  vcBeamParticleSystemStop  arg0  handle   # resolved through the object cache
 param  SceneObjectRebuildBounds  arg0  handle   # resolved through the object cache
-param  ShotSetHitCallbacks  arg0  handle   # resolved through the object cache
-param  ObjectSpawnParticle  arg0  handle   # resolved
-param  ObjectSpawnParticle  arg2  position   # passed to ParticleSystemSpawnParticle as the position
-param  ObjectSpawnParticle  arg3  velocity   # passed as ParticleSystemSpawnParticle velocity
+param  vcBeamParticleSystemSetHitCallback  arg0  handle   # resolved through the object cache
+param  vcBeamParticleSystemEmitParticle  arg0  handle   # resolved
+param  vcBeamParticleSystemEmitParticle  arg2  position   # passed to vcBeamParticleSystemNewParticle as the position
+param  vcBeamParticleSystemEmitParticle  arg3  velocity   # passed as vcBeamParticleSystemNewParticle velocity
 param  vcBeamParticleSystem_Copy  arg0  handle   # copy callback: the new object handle, resolved through the object cache
 param  vcBeamParticleSystem_Copy  arg1  source  vcBeamParticleSystem   # copy callback: the record copied from
 param  vcBeamParticleSystem_Reload  arg0  handle   # load callback: the object handle
 param  vcBeamParticleSystem_Reload  arg1  file   # load callback: the file read
 param  vcBeamParticleSystem_Reload  arg3  object  vcBeamParticleSystem   # load callback: the record it fills
-param  SceneObjectUpdateBoundsIfEnabled  arg0  handle   # resolved through the object cache
+param  vcBeamParticleSystemMoved  arg0  handle   # resolved through the object cache
 param  vcPhysiqueManager_Create  arg0  handle   # resolved through the object cache
 param  vcPhysiqueManager_Destroy  arg1  object  vcPhysiqueManager   # destroy callback: the record it frees
 param  vcPhysiqueManager_Collect  arg1  object   # collect callback: the record whose children are collected
@@ -14867,8 +14867,8 @@ param  vcLineEffect_Collect  arg2  changed   # collect callback: the changed bit
 param  vcLineEffect_Collect  arg3  list   # collect callback: the vcCollectList passed to vcObjectCollectChanged
 param  vcLineEffectInitRandomPoints  arg0  handle   # resolved
 param  vcLineEffectInitRandomPoints  arg1  count   # points allocated, stored at +0x14
-param  vcLineEffectSetLinkedObject  arg0  handle   # resolved
-param  vcLineEffectSetLinkedObject  arg1  object_handle   # vcObjectAddRef, stored at +0x3C
+param  vcLineEffectSetMaterial  arg0  handle   # resolved
+param  vcLineEffectSetMaterial  arg1  object_handle   # vcObjectAddRef, stored at +0x3C
 param  vcLineEffect_Load  arg0  handle   # load callback: the object handle
 param  vcLineEffect_Load  arg1  file   # load callback: the file read
 param  vcLineEffect_Load  arg3  object   # load callback: the record it fills
@@ -14932,15 +14932,15 @@ param  ObjectDrawIndexed  arg1  item   # its +0x40 handle is resolved; the draw 
 param  RenderCachedObjectGeometry  arg1  item   # its +0x40 handle is resolved; the draw item ArrayAppendSlot made
 param  MeshDrawBezierSurface  arg1  item   # its +0x40 handle is resolved; the draw item ArrayAppendSlot made
 param  vcParticleSystemDraw  arg1  item   # its +0x40 handle is resolved; the draw item ArrayAppendSlot made
-param  RenderNodeGeometry  arg1  item   # its +0x40 handle is resolved; the draw item ArrayAppendSlot made
+param  vcBeamParticleSystemDraw  arg1  item   # its +0x40 handle is resolved; the draw item ArrayAppendSlot made
 param  vcObjectDraw  arg0  handle   # resolved through the object cache
 param  SceneDrawIndexedGeometry  arg0  handle   # resolved through the object cache
 param  vcObjectEntryAllocBuffers  arg0  object  vcMultiSubObject   # its entries at +0xCC (0x138 each) are read
 param  vcObjectEntryAllocBuffers  arg1  index   # the entry whose buffers are allocated
 param  WaterBuildGridVertices  arg0  positions   # array of 3-float positions filled
 param  WaterReleaseVertexBuffer  arg0  water  vcWater   # its +0x128 vertex buffer is released
-param  Float4KeyFindOrAdd  arg0  grid  vcWater   # its +0xE0 size is read
-param  Float4KeyFindOrAdd  arg1  positions   # array of 3-float positions indexed
+param  WaterSlopeKeyFindOrAdd  arg0  grid  vcWater   # its +0xE0 size is read
+param  WaterSlopeKeyFindOrAdd  arg1  positions   # array of 3-float positions indexed
 param  MeshGetDataSize  arg1  mesh  vcMesh   # its header fields at +0x6C..+0x9C give the size
 param  vcMeshFreeResources  arg1  mesh  vcMesh   # its buffers at +0x78.. are freed
 param  SceneObjectGetChildCount  arg0  object   # its +0x80 is read when bit 2 of its first byte is set
@@ -15260,14 +15260,14 @@ field   vcSpaceScene  00  material  u32        # its material (vcSpaceSceneSetMa
 struct  vcLensFlare  150                       # a vcLensFlare's record (vcLensFlare_Create: 0x150 bytes)
 field   vcLensFlare  0C  pictures  u32[5]      # the handles of its five pictures (LensFlareElementSetObject)
 struct  vcWater  12C  vcSceneObject            # a vcWater's record (vcWater_Create: 0x12C bytes): a grid of water over a rectangle
-field   vcWater  BC  material            u32    # the material it draws with (ObjectSetReferencedObject)
+field   vcWater  BC  material            u32    # the material it draws with (WaterSetMaterial)
 field   vcWater  E0  columns       s32         # the cells along its width (WaterBuildMesh: (columns + 1) x (rows + 1) vertices)
 field   vcWater  E4  rows          s32         # the cells along its depth
 field   vcWater  E8  width         f32         # its size along x (WaterInit: the box is half of it each side of the middle)
 field   vcWater  EC  depth         f32         # its size along z
 field   vcWater  F8  second_material     u32    # a second material, from version 4, its first texture on stage 1 (WaterSetSecondMaterial)
 field   vcWater  11C second_material_on  u32    # nonzero: the second material is drawn with
-field   vcWater  120 primary_scene_object  u32  # ObjectSetPrimarySceneObject's: released by Destroy
+field   vcWater  120 primary_scene_object  u32  # WaterSetRippleParticles's: released by Destroy
 field   vcWater  124 secondary_scene_object  u32  # ObjectSetSecondarySceneObject's
 field   vcWater  128 vertex_buffer u32         # its D3D vertex buffer (WaterBuildMesh makes it, WaterReleaseVertexBuffer lets it go)
 struct  vcTerrain  2A7B0  vcSceneObject        # a vcTerrain's record (vcTerrain_Create: 0x2A7B0 bytes): a grid of heights with its objects, meshes and cells
@@ -15472,7 +15472,7 @@ field   SubtitlesScreen  12C  option_label   u32      # a TextLabelElement: the 
 field   SubtitlesScreen  130  options        u32[2]    # two TextLabelElements, On and Off: one chosen (SubtitlesScreenSelectOption)
 
 # ======== The structures the parameters point at (sessions10 fields_4, 29-11-2026) ========
-struct  Effect  58                          # what every Effect object (family 4) starts with: the EffectStart it was made from (EffectCreateSceneObjects, ChunksEffectInitEntry, BlastEffectStart copy it word by word), then its time; each type's own follows
+struct  Effect  58                          # what every Effect object (family 4) starts with: the EffectStart it was made from (EffectCreateSceneObjects, ChunksEffectStart, BlastEffectStart copy it word by word), then its time; each type's own follows
 field   Effect  0   position   f32[3]       # EffectStart.position: where it is
 field   Effect  C   matrix     f32[9]       # EffectStart.matrix: how it is turned
 field   Effect  30  scale      f32          # EffectStart.scale
@@ -15493,11 +15493,11 @@ struct  MuzzleFlashEffect  70  Effect       # Effect 39 to 51 (the muzzle flashe
 field   MuzzleFlashEffect  58  template  u32 MuzzleFlashRecord   # its type's list of scene objects (GameObjectCloneTemplateSceneObjects: the type's SceneObjectsGet): a handle each from +0, their count at +0x14
 field   MuzzleFlashEffect  5C  scenes    u32[5] # a clone of each of them (0 where the list has none): attached to the parent by SceneAttachmentCreateFromTemplate, released at message 0xFFFE
 struct  SceneAttachmentEffect  70  Effect   # Effect 86 and 87 (SparksLoopEffect, BuildingDebrisEffect): an Effect and the scene object SceneAttachmentCreate makes
-field   SceneAttachmentEffect  58  template  u32    # what its type gives it (SceneAttachmentGetTemplate, SparksLoopWavGetInstance, SceneAttachmentGetType)
+field   SceneAttachmentEffect  58  template  u32    # what its type gives it (SceneAttachmentGetTemplate, SparksLoopEffectSoundsGet, SceneAttachmentGetType)
 field   SceneAttachmentEffect  5C  quadtree_object  u32  # 0 at its start; the one message 0xFFFA takes out of the quadtree (ObjectRemoveFromQuadtree) and clears
 field   SceneAttachmentEffect  60  attachment  u32   # the scene object it made (vcObjectCreate type 0x1A, bounds -1..1): attached to the parent at 0xFFF9, released at 0xFFFE
 struct  ChunksEffect  D6C  Effect           # Effect 7 to 22 (the chunks and the character damage chunks): an Effect and the 32 pieces it throws (ChunksEffectPiecesSpawn)
-field   ChunksEffect  58  pieces  u32[832]  # 32 pieces of 0x68 bytes each (stride 0x68, piece_count in use): its scene object first (ChunksEffectChildrenInit gets the list by type), its flags at +0x34, set to 1 by EffectChildrenClearFlagsAndResetCounter
+field   ChunksEffect  58  pieces  u32[832]  # 32 pieces of 0x68 bytes each (stride 0x68, piece_count in use): its scene object first (ChunksEffectChildrenInit gets the list by type), its flags at +0x34, set to 1 by ChunksEffectResetPieces
 field   ChunksEffect  D58  pieces_thrown  s32   # how many pieces are in the air: 0 at its start, ChunksEffectPiecesSpawn adds one per piece thrown
 field   ChunksEffect  D5C  pieces_free    s32   # how many are still to throw: the piece count at its start, one less per piece thrown
 field   ChunksEffect  D60  piece_count    s32   # how many pieces its type has (ChunksEffectChildrenInit)
@@ -15698,7 +15698,7 @@ field   DirectFireWeapon  3C  emit_mode         s32      # REPLACES the comment:
 struct  TurretCannonWeapon  3C  Weapon   # Weapon 36, 37, 38 and 45 (registered with 60 bytes): the turret cannons; a Weapon, then its shot
 field   TurretCannonWeapon  1C  type_record   u32 TurretCannonWeaponRecord   # its type's records (the XxxWeaponSpecGet of TurretCannonCreate): the WeaponSpec, then the TurretCannonSpec at +0x1C
 field   TurretCannonWeapon  20  shot_object   u32   # the vcObject (class 0x1E) of its streak, TurretCannonCreate makes it, vcObjectRelease lets it go
-field   TurretCannonWeapon  24  shot_particle u32   # the particle of the shot in the air (ObjectSpawnParticle in TurretCannonWeaponFire), 0 without
+field   TurretCannonWeapon  24  shot_particle u32   # the particle of the shot in the air (vcBeamParticleSystemEmitParticle in TurretCannonWeaponFire), 0 without
 field   TurretCannonWeapon  28  target        u32   # the handle of the first target of the shot being fired (WeaponShot.targets)
 field   TurretCannonWeapon  30  velocity      f32[3]   # its owner's velocity at the shot (WeaponShot.velocity)
 struct  HeavyShotWeapon  2C  Weapon   # Weapon 39, 40, 42, 43 and 44 (registered with 44 bytes): the heavy cannons and the railgun; a Weapon, then its shot
@@ -15733,7 +15733,7 @@ field   ListMenuScreen  140  accepted    u32      # 1 once A or Start was presse
 struct  vcLineEffect  44   # a vcLineEffect's record (vcLineEffect_Create: 0x44 bytes): quads or streaks at random points tiled in a box around the camera (rain or dust)
 field   vcLineEffect  10  spread        f32   # 1000.0 from Create: the scale of the random points (vcLineEffectInitRandomPoints multiplies each coordinate of them by it)
 field   vcLineEffect  14  point_count   s32   # how many random points it has, at most 500 (the sixth setting vcLineEffect_Load reads; vcLineEffectInitRandomPoints keeps it)
-field   vcLineEffect  3C  linked_object u32   # the object it is linked to (vcLineEffectSetLinkedObject): vcLineEffect_Destroy lets go of it, vcLineEffect_Collect collects it, vcLineEffect_Reload reloads it
+field   vcLineEffect  3C  linked_object u32   # the object it is linked to (vcLineEffectSetMaterial): vcLineEffect_Destroy lets go of it, vcLineEffect_Collect collects it, vcLineEffect_Reload reloads it
 field   vcLineEffect  40  points        u32   # the random points, from calloc: point_count of three floats each (vcLineEffect_Destroy frees them)
 field   vcSFXBank  00   table           u32[64]   # the table of numbers the file gives, as many as table_count (vcFileReadU32s from +0)
 field   vcSFXBank  100  table_count     s32       # how many words of table the file has (the first of the three sizes vcSFXBank_Load reads)
@@ -16240,9 +16240,9 @@ param  BuildingBuildStagesFromModel  arg0  handle_of_building  # BuildingCreateF
 param  BuildingBuildStagesFromModel  arg1  building  Building   # BuildingCreateFromName's resolved building: type_index +0x48, scene +0x4C, the formation slots filled at +0x59, +0x68.. and +0x480
 param  SceneObjectAttachToSceneObject  arg0  entry  GameObjectEntry   # SceneAttachmentEffectStateMachine's entry: its update (+8) is set to SceneObjectSyncCachedTransform
 param  SceneObjectAttachToSceneObject  arg1  entry_handle  # the entry's own handle (GameObjectEntry.handle): the effect destroys itself with it
-param  GameObjectSpawnSpreadParticlesAndDestroy  arg1  entry_handle  # BurstEffectStateMachine's handle of the entry: GameObjectDestroy takes it at the end, its class bits (0x3F800) are compared with 0x1B800
-param  GameObjectSpawnSpreadParticlesAndDestroy  arg2  effect  # the Effect's own record: +0x58 points at the burst's spec (particle count at +0x4C, sound count +0x44)
-param  GameObjectSpawnSpreadParticlesAndDestroy  arg3  start  EffectStart   # message 0xFFF9's data: position +0 where the particles are made, matrix +0xC their spread is built around, scale +0x30 added to their speed, parent +0x4C
+param  BurstEffectStart  arg1  entry_handle  # BurstEffectStateMachine's handle of the entry: GameObjectDestroy takes it at the end, its class bits (0x3F800) are compared with 0x1B800
+param  BurstEffectStart  arg2  effect  # the Effect's own record: +0x58 points at the burst's spec (particle count at +0x4C, sound count +0x44)
+param  BurstEffectStart  arg3  start  EffectStart   # message 0xFFF9's data: position +0 where the particles are made, matrix +0xC their spread is built around, scale +0x30 added to their speed, parent +0x4C
 param  DirectSoundCreatePositionalBuffer  arg0  channels  # WAVEFORMATEX nChannels of the Xbox ADPCM (0x69) format; its block align is channels * 36
 param  DirectSoundCreatePositionalBuffer  arg1  sample_rate  # WAVEFORMATEX nSamplesPerSec; the buffer's size is block align * it / 64
 param  DirectSoundCreatePositionalBuffer  arg2  positional  # nonzero adds the 3D flag (0x10) and sets the I3DL2 source and the minimum and maximum distances
@@ -16370,8 +16370,8 @@ param  vcMultiSubObjectRayHit  arg3  hit  # the result record the box test fills
 param  WaterSetSecondMaterial  arg2  value  # stored at +0x11C (vcWater second_object_value)
 param  WaterInit  arg3  columns  # stored at +0xE0 (vcWater columns)
 param  WaterInit  arg4  rows  # stored at +0xE4 (vcWater rows)
-param  ObjectGetPrimarySceneObjectPosition  arg2  particle_velocity  # passed on to ObjectSpawnParticleSystem as the velocity
-param  ObjectGetSecondarySceneObjectPosition  arg2  particle_velocity  # passed on to ObjectSpawnParticleSystem as the velocity
+param  WaterEmitRipple  arg2  particle_velocity  # passed on to vcParticleSystemEmitParticle as the velocity
+param  WaterEmitSplash  arg2  particle_velocity  # passed on to vcParticleSystemEmitParticle as the velocity
 param  vcTerrain_Collect  arg3  list  vcCollectList  # passed as the list to vcObjectCollectChanged for each object and mesh
 param  vcTerrain_GetSize  arg2  what  # passed on to vcObjectGetSize for each object and mesh; 0 counts only the records
 param  TerrainGridSampleHeightAndNormal  arg0  normal  Vector3  # optional output: the surface normal is written there and normalized when it is not 0
@@ -16422,8 +16422,8 @@ param  vcShadowSetVisible  arg1  visible  # stored at +0x190
 param  DecalGroupSet  arg2  color  # low 24 bits stored at +0x10 (callers pass 0xFFFFFF)
 param  DecalGroupSet  arg5  life_ms  # stored at +4: DecalMgrRetireExpired compares a decal's age with it
 param  DecalGroupSet  arg6  size  # a float stored at +0x14
-param  ParticleSystemSpawn  arg2  size  # stored in the particle at +0x28
-param  ObjectSpawnParticleSystem  arg4  size  # passed on as ParticleSystemSpawn's size
+param  vcParticleSystemNewParticle  arg2  size  # stored in the particle at +0x28
+param  vcParticleSystemEmitParticle  arg4  size  # passed on as vcParticleSystemNewParticle's size
 param  vcLineEffectDrawTile  arg2  offset_direction  Vector3  # scaled by the record's +0x10 and added to the origin: the translation of the draw
 param  vcLineEffectDrawTile  arg4  origin  Vector3  # the base the scaled direction is added to
 param  vcLineEffectDrawTile  arg5  first_vertex  # D3DDevice_DrawVertices' start vertex
@@ -16441,12 +16441,12 @@ param  MultiSubObjectSetGroup  arg2  value  # stored at +4 of the group, next to
 
 # ======== The parameters still named by their place (sessions12 args_8, 29-11-2026) ========
 param  vcSkySceneDraw  arg1  camera  Camera  # position at +0..+8 and time at +0x2B8 read from it
-param  ParticleSystemSpawnParticle  arg2  scale  # stored in the particle +0x28, which the particle draws multiply into the size
-param  EffectInstanceCreateFromBox  arg1  camera  Camera  # its +0x90 planes tested, handed to ArrayAppendSlot as the list owner
-param  EffectInstanceCreateFromBox  arg2  skip_cull  # 0: the box is classified against the camera planes; not 0: no test
-param  ShotSetHitCallbacks  arg1  hit_callback  # callers pass a code address, stored at +0x198
-param  ShotSetHitCallbacks  arg2  callback_data  # callers pass the weapon handle or type code, stored at +0x19C
-param  ObjectSpawnParticle  arg4  scale  # handed on as ParticleSystemSpawnParticle scale
+param  vcBeamParticleSystemNewParticle  arg2  scale  # stored in the particle +0x28, which the particle draws multiply into the size
+param  vcBeamParticleSystemQueueDraw  arg1  camera  Camera  # its +0x90 planes tested, handed to ArrayAppendSlot as the list owner
+param  vcBeamParticleSystemQueueDraw  arg2  skip_cull  # 0: the box is classified against the camera planes; not 0: no test
+param  vcBeamParticleSystemSetHitCallback  arg1  hit_callback  # callers pass a code address, stored at +0x198
+param  vcBeamParticleSystemSetHitCallback  arg2  callback_data  # callers pass the weapon handle or type code, stored at +0x19C
+param  vcBeamParticleSystemEmitParticle  arg4  scale  # handed on as vcBeamParticleSystemNewParticle scale
 param  vcPhysiqueManagerQueueDraw  arg1  camera  Camera  # its +0x90 planes tested, handed to ArrayAppendSlot as the list owner
 param  vcPhysiqueManagerQueueDraw  arg2  skip_cull  # 0: the box is classified against the camera planes; not 0: no test
 param  ObjectRefArraySetElement  arg2  model_index  # row of the array (element = swatch_index + model_index * 4): CiviliansNodeInitialize counts it 0 to 3 over the models
@@ -16500,22 +16500,22 @@ param  SkinMeshVertices  arg1  group_index  # times 0x138 into the groups
 param  SkinMeshVertices  arg2  level  # the distance band: times the mesh per-level count (+4) into its draw entries
 param  SkinMeshVertices  arg3  mesh  vcMesh  # its tables at +0x7C, +0xA0, +0xA4 and +0xAC read
 param  MeshDrawIndexed  arg0  camera  Camera  # handed to RenderCachedObjectGeometry and the transform setup
-param  Float4KeyFindOrAdd  arg2  left_column  # the cell left neighbour (column - 1, row): WaterBuildMesh call
-param  Float4KeyFindOrAdd  arg3  left_row  # index = (columns + 1) * row + column into the positions
-param  Float4KeyFindOrAdd  arg4  right_column  # (column + 1, row)
-param  Float4KeyFindOrAdd  arg5  right_row  # its row
-param  Float4KeyFindOrAdd  arg6  below_column  # (column, row - 1)
-param  Float4KeyFindOrAdd  arg7  below_row  # its row
-param  Float4KeyFindOrAdd  arg8  above_column  # (column, row + 1)
-param  Float4KeyFindOrAdd  arg9  above_row  # its row
-param  TexturedGridBuildPositions  arg1  amplitude  # multiplies the height differences of each key into the slope x and z (WaterDraw passes a sine of time times its +0xF0)
+param  WaterSlopeKeyFindOrAdd  arg2  left_column  # the cell left neighbour (column - 1, row): WaterBuildMesh call
+param  WaterSlopeKeyFindOrAdd  arg3  left_row  # index = (columns + 1) * row + column into the positions
+param  WaterSlopeKeyFindOrAdd  arg4  right_column  # (column + 1, row)
+param  WaterSlopeKeyFindOrAdd  arg5  right_row  # its row
+param  WaterSlopeKeyFindOrAdd  arg6  below_column  # (column, row - 1)
+param  WaterSlopeKeyFindOrAdd  arg7  below_row  # its row
+param  WaterSlopeKeyFindOrAdd  arg8  above_column  # (column, row + 1)
+param  WaterSlopeKeyFindOrAdd  arg9  above_row  # its row
+param  WaterComputeSlopeNormals  arg1  amplitude  # multiplies the height differences of each key into the slope x and z (WaterDraw passes a sine of time times its +0xF0)
 param  WaterBuildMesh  arg0  water  vcWater  # columns +0xE0, rows +0xE4 and the vertex buffer +0x128
 param  WaterDraw  arg0  camera  Camera  # its +0x210 and +0x150 matrices read
 param  vcDecalMgrDraw  arg0  handle  # resolved through the object cache: the trail groups and points
 param  vcDecalMgrDraw  arg1  camera  Camera  # handed to the transform setup like the other draw functions
 param  MeshDrawBezierSurface  arg0  camera  Camera  # the draw functions first argument (the slot function is called with camera, slot); this one does not read it
 param  vcParticleSystemDraw  arg0  camera  Camera  # position, rotation and +0x2AC read to place the quads
-param  RenderNodeGeometry  arg0  camera  Camera  # position, rotation and +0x2AC read to place the quads
+param  vcBeamParticleSystemDraw  arg0  camera  Camera  # position, rotation and +0x2AC read to place the quads
 param  MeshTransformSkinnedVertices  arg0  mesh  vcMesh  # its tables at +0x7C, +0xA0, +0xA4, +0xA8 and +0xAC read
 param  MeshTransformSkinnedVertices  arg1  bone_matrices  # indexed by 0x40 bytes
 param  MeshTransformSkinnedVertices  arg2  vertices  # the buffer of 24-byte vertices written
@@ -16541,7 +16541,7 @@ param  AISetImmobileActionApply  ebx  ebx  AISetImmobileAction  # inferred: 1 ca
 param  AISetThemeActionApply  ebx  ebx  AISetThemeAction  # inferred: 1 call sites (AISetThemeAction_StateMachine), 7 of 7 reads named
 param  AnimationKeyframeInterpolate  edx  edx  Quaternion  # inferred: handed on to QuaternionSlerp Quaternion, 4 of 4 reads named
 param  BuildingTakeDamage  eax  eax  GameObjectEntry  # inferred: 1 call sites (Building_StateMachine), 3 of 3 reads named
-param  ChunksEffectChildrenInit  ecx  ecx  ChunksEffect  # inferred: 1 call sites (ChunksEffect_StateMachine); handed on to EffectChildrenClearFlagsAndResetCounter ChunksEffect, 4 of 6 reads named
+param  ChunksEffectChildrenInit  ecx  ecx  ChunksEffect  # inferred: 1 call sites (ChunksEffect_StateMachine); handed on to ChunksEffectResetPieces ChunksEffect, 4 of 6 reads named
 param  ConfirmDialogScreenInit  esi  esi  ConfirmDialogScreen  # inferred: 1 call sites (ConfirmDialogScreen_StateMachine), 7 of 7 reads named
 param  ConfirmDialogScreenReadPad  esi  esi  ConfirmDialogScreen  # inferred: 1 call sites (ConfirmDialogScreen_StateMachine), 4 of 4 reads named
 param  ControllerItemsDisableFromMask  esi  esi  DisableControllerItemsAction  # inferred: 1 call sites (DisableControllerItemsAction_StateMachine), 15 of 15 reads named
@@ -16741,7 +16741,7 @@ comment LevelGetBoundsCopy The piece of LevelGetBounds that copies the level obj
 000272E0  func  VersusFogSet
 comment VersusFogSet Sets the fog of a two-player match when its Reduced Visibility option is on (VersusHighFogDistance above 0): a colour by LevelCurrent (levels 0x3B, 0x3D, 0x41, 0x43, 0x45), starting at 60 and ending at that distance (FogParametersSet); in other levels, the fog off. With one player, no level object or the option off it leaves the fog as it is.
 000283A4  func  WaterBulletHitPlaySoundTail
-comment WaterBulletHitPlaySoundTail The piece of WaterBulletHitPlaySound from the last zero of the particles' velocity: ObjectGetSecondarySceneObjectPosition and ObjectGetPrimarySceneObjectPosition each set the impact position's height from the water object and spawn one of its two particle systems (+0x124, +0x120) there with ObjectSpawnParticleSystem; then WaterPlayBulletHitSound plays the bullet hit sound at that position.
+comment WaterBulletHitPlaySoundTail The piece of WaterBulletHitPlaySound from the last zero of the particles' velocity: WaterEmitSplash and WaterEmitRipple each set the impact position's height from the water object and spawn one of its two particle systems (+0x124, +0x120) there with vcParticleSystemEmitParticle; then WaterPlayBulletHitSound plays the bullet hit sound at that position.
 00028C8E  func  HUDScreen_CreateWidgetsTail
 comment HUDScreen_CreateWidgetsTail The piece of HUDScreen_CreateWidgets from the element of type 0x1A on: adds it to the HUD (+0x130, ScreenAddElement) and creates the rest of the elements one by one, each placed from the HUD's rectangle with GameObjectCreate (family 0xC, some hidden with ScreenElementSetVisible), the last the GAME OVER ScrolledTextElement (type 2), then places the frame (HUDScreenPlaceFrame).
 00029337  func  HUDScreenDestroyObjectsTail
@@ -17199,7 +17199,7 @@ comment GU11FighterGunPodWeaponStartupTail The end of GU11FighterGunPodWeapon_St
 000D0573  func  GU11FighterGunPodWeaponShutdownTail
 comment GU11FighterGunPodWeaponShutdownTail The end of GU11FighterGunPodWeapon_Shutdown: lets go of the effect type 0x27 (VeritechMuzzleFlashEffect) and one more of family 4 with GameObjectTypeRelease.
 000D0EDC  func  GunPodWeaponFireTail
-comment GunPodWeaponFireTail The body of GunPodWeaponFire past its first bytes: when the weapon can fire (WeaponFireCheck, WeaponComputeShotDirection) it spawns the shot's particles (ObjectSpawnParticle), creates the muzzle effect (0x2E, 0x29 or 0x27 by the weapon's type), plays the shot's sound at the muzzle (vcSoundPlayAtPoint), takes the shot's ammunition off and sets the fired flag at +0x50.
+comment GunPodWeaponFireTail The body of GunPodWeaponFire past its first bytes: when the weapon can fire (WeaponFireCheck, WeaponComputeShotDirection) it spawns the shot's particles (vcBeamParticleSystemEmitParticle), creates the muzzle effect (0x2E, 0x29 or 0x27 by the weapon's type), plays the shot's sound at the muzzle (vcSoundPlayAtPoint), takes the shot's ammunition off and sets the fired flag at +0x50.
 000D3A07  func  GameObjectFollowLinkedObjectTail
 comment GameObjectFollowLinkedObjectTail The end of GameObjectFollowLinkedObject: normalizes the wanted direction into the vector at +0x20C (Vector3NormalizeReturnLength) and gives back, at +0x10 to +0x18 of the result, the difference between it and the place at +0x14 to +0x1C; answers 1.
 000D4FE8  func  StrafeAttackSteeringUpdateTurnHoldTail
@@ -17299,9 +17299,9 @@ comment vcLineEffectDraw Draws a line effect: quads when its mode is 2, else str
 001361E8  func  vcRefObjectReloadTail
 comment vcRefObjectReloadTail The end of vcRefObject_Reload that answers 1 after the registers are restored.
 001385C0  func  vcBeamParticleSystemInUseAgeParticlesTail
-comment vcBeamParticleSystemInUseAgeParticlesTail The per-particle loop of vcBeamParticleSystem_InUse and the end of that function (0x1385C0 is the loop head): for each particle of the list at +0x178, lengthens one still growing (flag 4) along its speed up to the system's length (+0x160), takes 0x21 off its life and, when the life is spent, puts it back in the free list (+0x17C) and counts it off (+0x174); otherwise adds the system's acceleration (+0xBC) to its speed, keeps it within +0x128 and moves it 0.033 s, and for a particle with flag 1 casts its segment through the scene (SceneHitTreeRaycast): on a hit it cuts the beam there (system flag 2), spawns the part past a thin obstacle (flag 0x40, ParticleSystemSpawnParticle) and asks the callback at +0x198, ending the particle's life when that answers 0; then widens the system's box with it. After the loop it puts the system's bounds in the scene and answers as vcBeamParticleSystem_InUse does.
+comment vcBeamParticleSystemInUseAgeParticlesTail The per-particle loop of vcBeamParticleSystem_InUse and the end of that function (0x1385C0 is the loop head): for each particle of the list at +0x178, lengthens one still growing (flag 4) along its speed up to the system's length (+0x160), takes 0x21 off its life and, when the life is spent, puts it back in the free list (+0x17C) and counts it off (+0x174); otherwise adds the system's acceleration (+0xBC) to its speed, keeps it within +0x128 and moves it 0.033 s, and for a particle with flag 1 casts its segment through the scene (SceneHitTreeRaycast): on a hit it cuts the beam there (system flag 2), spawns the part past a thin obstacle (flag 0x40, vcBeamParticleSystemNewParticle) and asks the callback at +0x198, ending the particle's life when that answers 0; then widens the system's box with it. After the loop it puts the system's bounds in the scene and answers as vcBeamParticleSystem_InUse does.
 00138CFB  func  vcBeamParticleSystemInUseHitTail
-comment vcBeamParticleSystemInUseHitTail An entry the recompiler made inside vcBeamParticleSystem_InUse's hit handling, at a push of SceneHitTreeRaycast's arguments, from a word at 0x1AAD98 (in a table of numbers) that only happens to equal its address: nothing jumps here. The code from here is the second raycast of a beam that passes through what it hit (system flags 2 and 0x40), spawning the part beyond the obstacle (ParticleSystemSpawnParticle) when it is long enough, then the cut of the beam at the hit, the callback at +0x198 (ending the particle's life when it answers 0), the widening of the box, the next particles and the end of vcBeamParticleSystem_InUse.
+comment vcBeamParticleSystemInUseHitTail An entry the recompiler made inside vcBeamParticleSystem_InUse's hit handling, at a push of SceneHitTreeRaycast's arguments, from a word at 0x1AAD98 (in a table of numbers) that only happens to equal its address: nothing jumps here. The code from here is the second raycast of a beam that passes through what it hit (system flags 2 and 0x40), spawning the part beyond the obstacle (vcBeamParticleSystemNewParticle) when it is long enough, then the cut of the beam at the hit, the callback at +0x198 (ending the particle's life when it answers 0), the widening of the box, the next particles and the end of vcBeamParticleSystem_InUse.
 0013DDC0  func  VertexBufferFillPositionNormalUv
 comment VertexBufferFillPositionNormalUv Fills vertex buffer set 1 with the vertices of three arrays: the position, the normal and, when arg3 is given, the texture coordinates of each, 0x20 bytes a vertex, in groups of up to 256 (VertexBufferLockSpace); answers the first vertex's index. SceneDrawIndexedGeometry, vcObjectDraw, MeshDrawIndexed and RenderCachedObjectGeometry use it.
 00145630  func  MeshDrawSkinnedVisibleObjects
@@ -18365,7 +18365,7 @@ comment vcMaterial_Load The vcMaterial class load: reads its four colours (quads
 comment vcMesh_LoadChunk The vcMesh class's chunk load (vcMesh_GetChunkVersion's chunk): reads the mesh's vertex count (+0x6C), its triangles' indices (+0x78) and one index range for each of its sub-objects (+0x7C), then by its flags the tables of bit 1, the two vertex buffers of bit 2 it makes and fills (VertexBufferCreate), or else its vertices into the shared vertex space (VertexBufferLockSpace). Hands back 1.
 comment vcObject_Reload The vcObject class reload: skips the 0x38 bytes of its place and settings, reloads its model (+0xBC, vcObjectReload), then reads the count of its children and reloads each child object (0x24 bytes apart from +0xC0). Hands back 1.
 comment vcObject_Load The vcObject class load: hands back 0 for a file older than version 3; otherwise reads its position, rotation and flags (+0x90), loads its model and takes its bounds and children from it (SceneObjectCopyBoundsAndChildCount), loads each child object, skips the words older versions hold, puts it where it was read (SceneObjectSetTransform) and sets its flags 4 and 0x10, out of the scene's two trees (vcSceneObjectChangeFlags). Hands back 1.
-comment vcParticleSystem_Load The vcParticleSystem class load: hands back 0 for a file older than version 3; otherwise reads its settings (a triple at +0xBC, the object it draws its particles with at +0xC8 through vcObjectLoad, the particle count, then words and triples from +0xEC on, the newer ones by version), and makes room for that many particles (EffectObjectSetElementCount). Hands back 1.
+comment vcParticleSystem_Load The vcParticleSystem class load: hands back 0 for a file older than version 3; otherwise reads its settings (a triple at +0xBC, the object it draws its particles with at +0xC8 through vcObjectLoad, the particle count, then words and triples from +0xEC on, the newer ones by version), and makes room for that many particles (vcParticleSystemSetCount). Hands back 1.
 comment vcSkyScene_Load The vcSkyScene class load: loads the sky's object (none in a version 0 file), reads its scale, its follow (from version 1, 1.0 before) and its flags (from version 2), and sets them (ObjectSetReference, vcSkySceneSetScale, vcSkySceneSetFollow). Hands back 1.
 comment vcStringManager_Load The vcStringManager class load: a version 0 file holds the entries one by one, each with its 16-byte name and, when it has one, its text (ObjectAddString); a newer one holds the counts, the table of entries and the whole text in one block. Sizes the table first (StringManagerInit). Hands back 1.
 comment vcTexture_Load The vcTexture class load: hands back 0 for a file older than version 4; otherwise reads its flags, its settings and the count of its objects (sizing its list with vcTextureSetFrameCount), loads each object of the list, then reads its pixels (vcObjectLoadChunk) and adds its memory_size to TextureMemoryUsed. Hands back 1, 0 when the pixels are not there.
@@ -20038,7 +20038,7 @@ field   TextureStageStates  48  alpha_arg1  u32              # D3DTSS_ALPHAARG1 
 field   TextureStageStates  4C  alpha_arg2  u32              # D3DTSS_ALPHAARG2 (19)
 field   TextureStageStates  54  texture_transform_flags  u32  # D3DTSS_TEXTURETRANSFORMFLAGS (21): dirty flag 0x400; 0x103 is D3DTTFF_COUNT3 | D3DTTFF_PROJECTED
 field   TextureStageStates  70  tex_coord_index  u32         # D3DTSS_TEXCOORDINDEX (28): handed to D3DDevice_SetTextureState_TexCoordIndex (0x10000, 0x20000, 0x30000 the D3DTSS_TCI_ modes)
-struct  GridSlopeKey  10                               # one slope shape of the water grid: the heights of a vertex's four neighbours (Float4KeyFindOrAdd compares all four to find it)
+struct  GridSlopeKey  10                               # one slope shape of the water grid: the heights of a vertex's four neighbours (WaterSlopeKeyFindOrAdd compares all four to find it)
 field   GridSlopeKey  00  left_height  f32             # the height at column - 1
 field   GridSlopeKey  04  right_height  f32            # at column + 1
 field   GridSlopeKey  08  below_height  f32            # at row - 1
@@ -20180,13 +20180,13 @@ field   ZenCruiserTurret1Constants  0E8  camera_swing_pitch_width  f32  # Entity
 field   ZenCruiserTurret1Constants  0EC  view_angle            f32   # EntitySpec.view_angle points here (30)
 field   ZenCruiserTurret1Constants  0F0  walks                 s32   # EntitySpec.walks points here (1, as the other turrets')
 field   MechMotions  148  unused_tail  u32[3]   # unused: the three words after footstep_phases, zero in all 23: each _Startup and _Shutdown clears the record (x86_rep_stos32 of 0x55 words) and no store nor read reaches +0x148..+0x153 (decompiled C, Ghidra; the shared motion code, EntityUpdateWalkerMotions, reads its words up to +0xE4)
-field   GunSpec  028  shot_size  u32   # points at the size of a shot's particle: TurretCannonWeaponFire / DirectFireWeaponShootFromNode hand it to ObjectSpawnParticle as its scale, ParticleSystemSpawnParticle keeps it at the particle's +0x28 and vcParticleSystemDraw draws the particle that size, blended to it times the system's +0x16C over its life
+field   GunSpec  028  shot_size  u32   # points at the size of a shot's particle: TurretCannonWeaponFire / DirectFireWeaponShootFromNode hand it to vcBeamParticleSystemEmitParticle as its scale, vcBeamParticleSystemNewParticle keeps it at the particle's +0x28 and vcParticleSystemDraw draws the particle that size, blended to it times the system's +0x16C over its life
 field   GunConstants  028  shot_size  f32   # what GunSpec.shot_size points at: the size of a shot's particle (0.2 to 0.4)
-field   GunPodSpec  02C  shot_size  u32   # points at the size of a shot's particle: GunPodWeaponFire hands it to ObjectSpawnParticle as its scale (the particle's +0x28, vcParticleSystemDraw's size)
+field   GunPodSpec  02C  shot_size  u32   # points at the size of a shot's particle: GunPodWeaponFire hands it to vcBeamParticleSystemEmitParticle as its scale (the particle's +0x28, vcParticleSystemDraw's size)
 field   GunPodConstants  02C  shot_size  f32   # what GunPodSpec.shot_size points at (0.381 the GU-11s', 0.4 the sniper's, 0.2 and 0.5 the female power armour's two)
-field   TurretCannonSpec  02C  shot_size  u32   # points at the size of a shot's particle: TurretCannonWeaponFire reads it through the weapon's spec (+0x1C + 0x48) and hands it to ObjectSpawnParticle as its scale (the particle's +0x28, vcParticleSystemDraw's size)
+field   TurretCannonSpec  02C  shot_size  u32   # points at the size of a shot's particle: TurretCannonWeaponFire reads it through the weapon's spec (+0x1C + 0x48) and hands it to vcBeamParticleSystemEmitParticle as its scale (the particle's +0x28, vcParticleSystemDraw's size)
 field   TurretCannonConstants  038  shot_size  f32   # what TurretCannonSpec.shot_size points at (2 ARMDTurret and ZenCruiserTurret, 1 ZenReconShip, 0.75 ZenCruiserTurret1)
-field   MacIICannonConstants  034  shot_size  f32   # 1: MacIICannonWeapon_Fire hands it to ObjectSpawnParticle as its scale (the particle's +0x28, vcParticleSystemDraw's size)
+field   MacIICannonConstants  034  shot_size  f32   # 1: MacIICannonWeapon_Fire hands it to vcBeamParticleSystemEmitParticle as its scale (the particle's +0x28, vcParticleSystemDraw's size)
 field   TurretCannonConstants  014  owner_reload  u32   # what TurretCannonSpec.owner_reload points at: the milliseconds the owning turret waits after a shot (1500 ARMDTurret and ZenCruiserTurret, 1000 ZenReconShip, 250 ZenCruiserTurret1)
 field   TurretCannonConstants  008  unused_second_word  f32   # unused: 0 in the four; WeaponSpec +4 and TurretCannonSpec +0xC point here and nothing reads either (the gaps lane's left.txt)
 field   TurretCannonConstants  03C  unused_after_shot_size  u32   # unused: 0 in the four; no register points at it and nothing reads it (decompiled C, recompiled C, Ghidra)
@@ -20292,7 +20292,7 @@ field   TimedEvent  C  category          u32   # 1 in every event the game build
 001ECC44  var  ZenLightMissileTurretLauncherUnused  u32   # unused: nothing reaches 0x1ECC44 (bss, 0)
 002BE060  var  vcPresentParameters  D3DPRESENT_PARAMETERS   # replaces the data line: what vcScreenInit hands Direct3D_CreateDevice (640 x 480, format 7, BackBufferCount 2, multisample 0x1121, swap effect 1, an automatic depth buffer of format 0x2A, flags 0x100, presentation interval 1); cleared 0x11 words first
 002BE0A4  var  vcPresentParametersUnused  u32[7]   # unused: nothing in the decompiled C, the recompiled C or Ghidra reaches 0x2BE0A4..0x2BE0BF (bss, 0), up to vcPadCalibrations
-002276B0  var  SceneAttachmentTemplateSounds  vcObjectList   # the vcObjectList SceneAttachmentGetTemplate hands SceneAttachmentCreate for an attachment of Effect type 0x55, as SparksLoopWavGetInstance and SceneAttachmentGetType do for 0x56 and 0x57; no Effect 0x55 is registered and nothing makes this list (count 0)
+002276B0  var  SceneAttachmentTemplateSounds  vcObjectList   # the vcObjectList SceneAttachmentGetTemplate hands SceneAttachmentCreate for an attachment of Effect type 0x55, as SparksLoopEffectSoundsGet and SceneAttachmentGetType do for 0x56 and 0x57; no Effect 0x55 is registered and nothing makes this list (count 0)
 002276F8  var  SceneAttachmentTemplateSoundsUnused  u32[2]   # unused: nothing reaches 0x2276F8..0x2276FF (bss, 0)
 0020D2D8  var  PodStandardWarriorDeathSounds  vcObjectList   # four clones of "Pod_Death_M.wav" (volume 500, heard to 1000): PodStandardWarrior_Startup makes them (vcObjectListCreate), the state machine plays the next at the pod as it dies (message 0xFFFD, vcSoundPlayAtPoint), _Shutdown releases them
 001EB844  var  VeritechSkinObjectsUnused  u32[6]   # unused: SkinTextCacheInit clears these six words and SkinTextCacheShutdown releases any that is set, but nothing fills them (bss, 0)
@@ -20835,14 +20835,14 @@ param  MissionBoundaryElementStart  esi  esi  MissionBoundaryElement  # the elem
 param  MotionFileUpdateFrames  edi  edi  vcPhysiqueManager  # the offsets read are its named fields and the function works on a vcPhysiqueManager
 param  MusicGetPartIndex  ecx  ecx  vcMusic  # +0x80 part_active, +0x88 current_part, +0xC0
 param  NodeStateActionActivateObject  esi  esi  NodeStateAction  # +0x40 done, +0x48 target, +0x50 state
-param  ObjectBuildElementFreeList  edx  edx  vcParticleSystem  # +0x178 particle_capacity, +0x180 particles: EffectObjectSetElementCount's object
+param  ObjectBuildElementFreeList  edx  edx  vcParticleSystem  # +0x178 particle_capacity, +0x180 particles: vcParticleSystemSetCount's object
 param  OrientSpawnActionSpawn  edi  edi  OrientSpawnAction  # the offsets read are its named fields and the function works on a OrientSpawnAction
 param  PackArmorBarDraw  esi  esi  PackArmorBarElement  # +0x28..+0x34 of the element it draws
 param  PackArmorBarInit  esi  esi  PackArmorBarElement  # the offsets read are its named fields and the function works on a PackArmorBarElement
-param  ParticleSystemSpawn  ebx  ebx  Vector3  # the spawn position: +0,+4,+8
-param  ParticleSystemSpawn  edi  edi  vcParticleSystem  # the offsets read are its named fields and the function works on a vcParticleSystem
-param  ParticleSystemSpawnParticle  eax  eax  Vector3  # three floats read or written as a point
-param  ParticleSystemSpawnParticle  edi  edi  vcParticleSystem  # the offsets read are its named fields and the function works on a vcParticleSystem
+param  vcParticleSystemNewParticle  ebx  ebx  Vector3  # the spawn position: +0,+4,+8
+param  vcParticleSystemNewParticle  edi  edi  vcParticleSystem  # the offsets read are its named fields and the function works on a vcParticleSystem
+param  vcBeamParticleSystemNewParticle  eax  eax  Vector3  # three floats read or written as a point
+param  vcBeamParticleSystemNewParticle  edi  edi  vcParticleSystem  # the offsets read are its named fields and the function works on a vcParticleSystem
 param  PickupReticleElement_DrawVisibleReticles  eax  eax  PickupReticleElement  # the offsets read are its named fields and the function works on a PickupReticleElement
 param  PlayerActionSetTargetFlag  edi  edi  Action  # type Action 11 has no fields of its own: +0x40 done, +0x48 target, +0x4C second target
 param  PlayerControlsReadButtons  eax  eax  Player  # +0x48 controls, +0x4C pad
@@ -21982,6 +21982,18 @@ field   VeritechChoiceScreen  1B8  choice_group  s32   # choice / 5, kept while 
 0013B6C0  file  engine/vcObject
 0013B730  file  engine/vcObject
 0013B9E0  file  engine/vcObject         # the class's QueueDraw
+
+# ======== the models' names checked, effects (build/sessions18/effects/: read by a Claude Sonnet agent 08-12-2026, crossed, a sample checked) ========
+struct  ChunksRecord  3C  # a chunks effect type's record (the XxxEffectPieces variables): what ChunksEffectChildrenInit reads
+field   ChunksRecord  00  piece_count  s32     # ChunksEffectChildrenInit: to ChunksEffect.piece_count (6, 8 or 16)
+field   ChunksRecord  04  scene        u32     # the scene each piece clones one of the models of, at random
+field   ChunksRecord  08  spec         u8[52]  # its ChunksSpec, in place: ChunksEffect.spec points here
+field   ChunksEffect  D68  record  u32 ChunksRecord   # ChunksEffectChildrenInit keeps the getter's record here
+field   SceneAttachmentEffect  64  last_position  f32[3]   # where the sound was last put: written by SceneObjectAttachToSceneObject, compared by SceneObjectSyncCachedTransform
+field   vcDecalGroup  08  fade_out_ms  s32   # DecalGroupSet; vcDecalMgrDraw fades a decal out over the last of life_ms
+field   vcDecalGroup  0C  fade_in_ms   s32   # DecalGroupSet; vcDecalMgrDraw fades a new decal in over it
+field   vcBeamParticleSystem  198  hit_callback       u32   # set by 0x1399D0; the update calls it where a beam hits
+field   vcBeamParticleSystem  19C  hit_callback_data  u32   # set with it: the weapon's handle
 
 # ======== functions named from their decompiled C (w1; drafted by deepseek-v4.1-flash, reviewed by gpt-6-luna) ========
 00011000  func  CinemaSkipSet
@@ -23163,9 +23175,9 @@ comment WeaponHitTriggerInit Initializes the trigger object from the template at
 000A0C10  func  WeaponHitTriggerTargetListAdd
 comment WeaponHitTriggerTargetListAdd Adds the passed handle to the 8-slot list at +0x220 of the object named by the trigger's target handle (esi+0x40), resolving it through PlayerStandInEntityNodeGetObject or NodeGetOwnPart depending on the type field and setting esi+0x4C.
 000A0FE0  func  EffectFamilyRegister
-comment EffectFamilyRegister Initializes EffectFamily_VA (name, zeroed callbacks, type_count 0x58), registers every effect type through their *_Register functions, and registers the family with GameObjectRegisterFamily(4, ...), returning the new family handle.
+comment EffectFamilyRegister Sets up the Effect family (family 4, 88 types), registers every effect type with its _Register function and then the family (GameObjectRegisterFamily).
 000A1560  func  EffectCreateInstance
-comment EffectCreateInstance Packs its seven arguments into a 0x54-byte parameter block, defaulting the matrix to identity and the bounding box to infinite when the optional pointers are null, and calls GameObjectCreate with the effect family id 4 to spawn an effect object.
+comment EffectCreateInstance Makes an effect of an Effect type: fills an EffectStart (position, matrix, scale, box, the parent scene object and the node of it; zero, identity and an empty box where none is given) and creates the object with it.
 000A16D0  func  LevelFindFirstOpenUnfinished
 comment LevelFindFirstOpenUnfinished Scans levels 0 through 0x31 calling LevelIsOpen and LevelIsFinished and returns the first level that is open and not finished, or 0 if none is.
 000A17A0  func  LevelSelectScreenShowLevel
@@ -23195,9 +23207,9 @@ comment WaterNodesUpdateWithThunder Per frame, for each WaterNode of kind 1: now
 000A3A50  func  WaterNodeFindObjectAtPoint
 comment WaterNodeFindObjectAtPoint Looks through the WaterNodes of kind 0 for the first whose water object (+0xD4) has the point (x and z of arg0) inside its bounds, and hands back that object, or 0.
 000A3B80  func  WaterObjectsRebuild
-comment WaterObjectsRebuild Recreates the two shared water objects (class 11, from the name pointers primary_name and secondary_name) into globals 0x20F368 and 0x20F36C, and when reregister is set first unregisters and then re-registers them on every family-11 object whose 0xD0 state is 0 through ObjectSetPrimarySceneObject and ObjectSetSecondarySceneObject.
+comment WaterObjectsRebuild Loads anew the two particle systems the water nodes share, the ripples' and the splashes' (the two names given); when reregister is set it first takes them off every water node and then gives the new ones back.
 000A3D50  func  WaterNodeSetSharedObjects
-comment WaterNodeSetSharedObjects Ensures the shared water objects exist by calling WaterObjectsRebuild with the names at 0x1A285C and 0x1A2874 when either global is null, then registers globals 0x20F368 and 0x20F36C on the node's 0xD4 object with ObjectSetPrimarySceneObject and ObjectSetSecondarySceneObject.
+comment WaterNodeSetSharedObjects Gives a water node's water the shared ripple and splash particle systems, loading them first if they are not there (WaterObjectsRebuild).
 000A3DB0  func  WaterNodeApplyState
 comment WaterNodeApplyState Applies a water state taken from edi+0x74 to the node (0xD0) and its object (0xD4, addref'd from edi+0x78, given scene flags 0x14 by vcSceneObjectChangeFlags and vcSceneObjectSetCollisionGroups), setting 0xC8 to 1 unless the state is 2, in which case it caches the object via vcClassByType and tags it with 0x1CFE1.
 000A4230  func  TextDrawCenteredWithShadow
@@ -23533,7 +23545,7 @@ comment MalePowerArmorRailgunWeaponGetSpec Returns MalePowerArmorRailgunWeaponSp
 000C93B0  func  MacIICannonWeapon_SetTarget
 comment MacIICannonWeapon_SetTarget Copies the given matrix and handle into the weapon, sets a timer, resolves a handle with GameObjectFromHandle, and stores fields on the weapon's scene object before calling SceneObjectRebuildBounds.
 000C9470  func  MacIICannonWeapon_Create
-comment MacIICannonWeapon_Create Creates the weapon's scene object with vcObjectCreate and MacIICannonWeaponSpec_VA, sets its fields, and registers GameObjectSendRadialMessageAndCreateEffects as a callback via ShotSetHitCallbacks.
+comment MacIICannonWeapon_Create Creates the weapon's scene object with vcObjectCreate and MacIICannonWeaponSpec_VA, sets its fields, and registers GameObjectSendRadialMessageAndCreateEffects as a callback via vcBeamParticleSystemSetHitCallback.
 000C95F0  func  MacIICannonWeapon_Fire
 comment MacIICannonWeapon_Fire Runs the Mac II cannon firing path: computes a scaled value from the weapon fields, tests it through WeaponFireCheck, creates a type-0x2B object with EffectCreateInstance, and sets the fired flag at offset 0x50.
 000C98F0  func  SumoPackWeaponGetSpec
@@ -23613,7 +23625,7 @@ comment GU11GunPodWeaponSpecGet returns the address of the weapon family's stati
 000D0EB0  func  GunPodWeaponFire
 comment GunPodWeaponFire resolves the firing entity from a handle, computes the muzzle and spread from the entity's transform, and spawns one entity per projectile through EffectCreateInstance with GameObjectType 0x2E, 0x29 or 0x27, consuming ammo.
 000D16B0  func  GunPodWeaponCreate
-comment GunPodWeaponCreate Creates a vcObject scene object for a screen element, sets its scene fields via SceneObjectSetRefCountedObject, vcBeamParticleSystemSetCount, SceneObjectDeactivate and vcSceneObjectChangeFlags, and assigns the element's model name through ShotSetHitCallbacks.
+comment GunPodWeaponCreate Creates a vcObject scene object for a screen element, sets its scene fields via SceneObjectSetRefCountedObject, vcBeamParticleSystemSetCount, SceneObjectDeactivate and vcSceneObjectChangeFlags, and assigns the element's model name through vcBeamParticleSystemSetHitCallback.
 000D19D0  func  TimerElementDraw
 comment TimerElementDraw Draws a TimerElement's text, if it shows, at its size, centred on x 320 at y 40, black one pixel down and right and then in its colour.
 000D1B80  func  TimerElementSetText
@@ -23969,9 +23981,9 @@ comment RadarElementMaxProximityOfType For the radar: of the Entities of the typ
 000EECF0  func  RadarElementDraw
 comment RadarElementDraw Clears the depth buffer with vcScreenClearDepth and renders the radar element through GameObjectDrawMarkers, RadarElementBuildTargetTransform, RadarElementDrawTarget and RadarElementDrawContacts, choosing ModelDrawWithStateOverride or RadarElementDrawModels from a float.
 000EF0B0  func  EffectAttachSceneObjects
-comment EffectAttachSceneObjects Iterates the scene object list at offset 0x58 (count at 0x68) of the effect and calls vcSceneObjectAttach and vcSceneObjectChangeFlags on each.
+comment EffectAttachSceneObjects Takes a destroyed thrust or recon light effect's scenes off their parent and hides them.
 000EF0F0  func  ThrustEffectSelectTemplateAndCloneSceneObjects
-comment ThrustEffectSelectTemplateAndCloneSceneObjects Selects a template object by the type bits of the given handle through the sub_000FDxxx family, stores its handle at the effect's +0x6Cu, resolves it with vcClassByType, and clones each of its scene objects (vcObjectClone, vcSceneObjectChangeFlags) into the effect's child array at +0x58.
+comment ThrustEffectSelectTemplateAndCloneSceneObjects Sets up a new thrust effect: takes where its type keeps its scene (the type's SceneGet) into ThrustEffect.template and clones the scene's models into ThrustEffect.scenes, hidden.
 000EF3E0  func  MissileLauncherCreateMissiles
 comment MissileLauncherCreateMissiles Computes the per-missile damage and spread from the launcher data, resolves the launcher object with GameObjectFromHandle, and calls MissileLauncherCreateMissile once per hardpoint, then applies SceneObjectGetAttachedTransform/EffectCreateInstance effects when the target handle's type is 0x28.
 000EF800  func  MissileLauncherSetData
@@ -23994,58 +24006,58 @@ comment LandingSteeringReplace Looks up the GameObject for the handle in data, d
 comment LandingSteeringUpdate probably the per-frame callback stored at instance+8 by LandingSteeringInit: it reads the game object with GameObjectFromHandle, calls LandingSteeringCheckTargetReached, then uses VectorNormalize and VectorLerp to compute a direction and speed and writes the velocity fields at 0x20/0x24/0x28.
 000F59C0  func  LandingSteeringInit
 comment LandingSteeringInit probably creates a steering instance: it copies the fields of the source at edi into esi, zeroes esi+0x1C and esi+0x20, and stores LandingSteeringUpdate as the instance's update callback at entry+8.
-000F67A0  func  SparksLoopWavGetInstance
-comment SparksLoopWavGetInstance returns the address of the global SparksLoop wav object at 0x2246F8 that SparksLoopEffect_Startup constructs and SparksLoopEffect_Shutdown destroys.
+000F67A0  func  SparksLoopEffectSoundsGet
+comment SparksLoopEffectSoundsGet Hands SceneAttachmentCreate SparksLoopEffect's list of sounds (SparksLoopEffectSounds, ten clones of sparksloop_m.wav).
 000F6970  func  SmokeLight02EffectInitState
-comment SmokeLight02EffectInitState copies 13 dwords of effect state from the source into the effect, sets the effect's 0x4C and the state's 0x18 to 0x32, then calls vcParticleSystemRestart and vcSceneObjectChangeFlags(..., 4) on the particle object at 0x58.
+comment SmokeLight02EffectInitState Starts a smoke puff: copies its EffectStart (the scale is its speed) and time, restarts its particle system, shows it and sets a 50 ms timer.
 000F6A30  func  SmokeLight02EffectCloneParticles
-comment SmokeLight02EffectCloneParticles clones SmokeLight02EffectParticles with vcObjectClone, stores the handle at the effect's 0x58 and sets the vcObject flags 0x11.
+comment SmokeLight02EffectCloneParticles Gives a new smoke puff its own clone of fx_smoke_light02 (SmokeLight02Effect.particles), set to keep its box and to emit nothing by itself.
 000F6AA0  func  SmokeLight02EffectUpdate
-comment SmokeLight02EffectUpdate compares the elapsed time against the particle object's 0x100/0x110 lifetime range, destroying the game object with GameObjectDestroy when expired, otherwise computing the particle position/velocity and calling ObjectSpawnParticleSystem with a vcRandomSpread-derived count.
+comment SmokeLight02EffectUpdate A smoke puff's timer, every 50 ms: while its particle system still emits, leaves one particle of a random size where the puff has flown to (along its matrix at its speed, falling where the level has gravity); once the last particle's life is over it destroys itself.
 000F6E10  func  SmokeLight02EffectCreateBurst
-comment SmokeLight02EffectCreateBurst creates count game objects from the template at 0x54 bytes using vcRandomSpread/vcRandomUnit offsets normalized and passed through OrthonormalBasisBuildFromDirection, each with a random 35-45 lifetime, via GameObjectCreate.
+comment SmokeLight02EffectCreateBurst Throws a number of smoke puffs (SmokeLight02Effect) from a point, each in a random upward direction at a speed of 25 to 45.
 000F6F00  func  ThrownObjectEffectInit
-comment ThrownObjectEffectInit Starts a thrown object (its state machine's answer to 0xFFF9): its place and rotation from the start data, the scene object it is handed (the start data's +0x4C), the time, a speed of 150 upwards, and a timer of 20 ms.
+comment ThrownObjectEffectInit Starts a thrown object: takes its place and rotation from the EffectStart, the scene object it is handed (EffectStart.parent) and the time, with a speed of 150 upwards and a timer of 20 ms.
 000F7240  func  CyclopsDamageChunkEffectGetPieces
-comment CyclopsDamageChunkEffectGetPieces Returns the CyclopsDamageChunkEffectPieces_VA global pointer that the effect family hands out.
+comment CyclopsDamageChunkEffectGetPieces Hands ChunksEffectChildrenInit the CyclopsDamageChunkEffect's ChunksRecord: its 8 pieces, their models' scene and its ChunksSpec.
 000F7410  func  CharacterDamageChunksLargeWGetEffectPieces
-comment CharacterDamageChunksLargeWGetEffectPieces Returns the CharacterDamageChunksLargeWEffectPieces_VA global pointer for the large white damage chunk effect.
+comment CharacterDamageChunksLargeWGetEffectPieces Hands ChunksEffectChildrenInit the CharacterDamageChunksLargeWEffect's ChunksRecord: its 16 pieces, their models' scene and its ChunksSpec.
 000F75E0  func  CharacterDamageChunksMedWGetEffectPieces
-comment CharacterDamageChunksMedWGetEffectPieces Returns the CharacterDamageChunksMedWEffectPieces_VA global pointer for the medium white damage chunk effect.
+comment CharacterDamageChunksMedWGetEffectPieces Hands ChunksEffectChildrenInit the CharacterDamageChunksMedWEffect's ChunksRecord: its 16 pieces, their models' scene and its ChunksSpec.
 000F77B0  func  CharacterDamageChunksSmallWGetEffectPieces
-comment CharacterDamageChunksSmallWGetEffectPieces Returns the CharacterDamageChunksSmallWEffectPieces_VA global pointer for the small white damage chunk effect.
+comment CharacterDamageChunksSmallWGetEffectPieces Hands ChunksEffectChildrenInit the CharacterDamageChunksSmallWEffect's ChunksRecord: its 16 pieces, their models' scene and its ChunksSpec.
 000F7980  func  CharacterDamageChunksLargeGGetEffectPieces
-comment CharacterDamageChunksLargeGGetEffectPieces Returns the CharacterDamageChunksLargeGEffectPieces_VA global pointer for the large green damage chunk effect.
+comment CharacterDamageChunksLargeGGetEffectPieces Hands ChunksEffectChildrenInit the CharacterDamageChunksLargeGEffect's ChunksRecord: its 16 pieces, their models' scene and its ChunksSpec.
 000F7B50  func  CharacterDamageChunksMedGGetEffectPieces
-comment CharacterDamageChunksMedGGetEffectPieces Returns the CharacterDamageChunksMedGEffectPieces_VA global pointer for the medium green damage chunk effect.
+comment CharacterDamageChunksMedGGetEffectPieces Hands ChunksEffectChildrenInit the CharacterDamageChunksMedGEffect's ChunksRecord: its 16 pieces, their models' scene and its ChunksSpec.
 000F7D20  func  CharacterDamageChunksSmallGGetEffectPieces
-comment CharacterDamageChunksSmallGGetEffectPieces Returns the CharacterDamageChunksSmallGEffectPieces_VA global pointer for the small green damage chunk effect.
+comment CharacterDamageChunksSmallGGetEffectPieces Hands ChunksEffectChildrenInit the CharacterDamageChunksSmallGEffect's ChunksRecord: its 16 pieces, their models' scene and its ChunksSpec.
 000F7EF0  func  CharacterDamageChunksLargeBGetEffectPieces
-comment CharacterDamageChunksLargeBGetEffectPieces Returns the CharacterDamageChunksLargeBEffectPieces_VA global pointer for the large blue damage chunk effect.
+comment CharacterDamageChunksLargeBGetEffectPieces Hands ChunksEffectChildrenInit the CharacterDamageChunksLargeBEffect's ChunksRecord: its 16 pieces, their models' scene and its ChunksSpec.
 000F80C0  func  CharacterDamageChunksMedBGetEffectPieces
-comment CharacterDamageChunksMedBGetEffectPieces Returns the CharacterDamageChunksMedBEffectPieces_VA global pointer for the medium blue damage chunk effect.
+comment CharacterDamageChunksMedBGetEffectPieces Hands ChunksEffectChildrenInit the CharacterDamageChunksMedBEffect's ChunksRecord: its 16 pieces, their models' scene and its ChunksSpec.
 000F8290  func  CharacterDamageChunksSmallBGetEffectPieces
-comment CharacterDamageChunksSmallBGetEffectPieces Returns the CharacterDamageChunksSmallBEffectPieces_VA global pointer for the small blue damage chunk effect.
+comment CharacterDamageChunksSmallBGetEffectPieces Hands ChunksEffectChildrenInit the CharacterDamageChunksSmallBEffect's ChunksRecord: its 16 pieces, their models' scene and its ChunksSpec.
 000F8460  func  CharacterDamageChunksLargeGetEffectPieces
-comment CharacterDamageChunksLargeGetEffectPieces Returns the CharacterDamageChunksLargeEffectPieces_VA global pointer for the large damage chunk effect.
+comment CharacterDamageChunksLargeGetEffectPieces Hands ChunksEffectChildrenInit the CharacterDamageChunksLargeEffect's ChunksRecord: its 16 pieces, their models' scene and its ChunksSpec.
 000F8630  func  CharacterDamageChunksMedEffectPiecesGet
-comment CharacterDamageChunksMedEffectPiecesGet Returns the address of CharacterDamageChunksMedEffectPieces_VA.
+comment CharacterDamageChunksMedEffectPiecesGet Hands ChunksEffectChildrenInit the CharacterDamageChunksMedEffect's ChunksRecord: its 16 pieces, their models' scene and its ChunksSpec.
 000F8800  func  CharacterDamageChunksSmallEffectPiecesGet
-comment CharacterDamageChunksSmallEffectPiecesGet Returns the address of CharacterDamageChunksSmallEffectPieces_VA.
+comment CharacterDamageChunksSmallEffectPiecesGet Hands ChunksEffectChildrenInit the CharacterDamageChunksSmallEffect's ChunksRecord: its 16 pieces, their models' scene and its ChunksSpec.
 000F89D0  func  Chunk1LargeEffectPiecesGet
-comment Chunk1LargeEffectPiecesGet Returns the address of Chunk1LargeEffectPieces_VA.
+comment Chunk1LargeEffectPiecesGet Hands ChunksEffectChildrenInit the Chunk1LargeEffect's ChunksRecord: its 6 pieces, their models' scene and its ChunksSpec.
 000F8BA0  func  Chunk1MediumEffectPiecesGet
-comment Chunk1MediumEffectPiecesGet Returns the address of Chunk1MediumEffectPieces_VA.
+comment Chunk1MediumEffectPiecesGet Hands ChunksEffectChildrenInit the Chunk1MediumEffect's ChunksRecord: its 6 pieces, their models' scene and its ChunksSpec.
 000F8D70  func  Chunk1SmallEffectPiecesGet
-comment Chunk1SmallEffectPiecesGet Returns the address of Chunk1SmallEffectPieces_VA.
+comment Chunk1SmallEffectPiecesGet Hands ChunksEffectChildrenInit the Chunk1SmallEffect's ChunksRecord: its 6 pieces, their models' scene and its ChunksSpec.
 000FD1F0  func  PlayerThrustBlueEffectSceneGet
-comment PlayerThrustBlueEffectSceneGet Returns the address of the cached-object slot at 0x22656C.
+comment PlayerThrustBlueEffectSceneGet Hands out where PlayerThrustBlueEffect keeps the scene its effects clone (PlayerThrustBlueEffectScene).
 000FD580  func  ThrustBlueEffectSceneGet
-comment ThrustBlueEffectSceneGet Returns the address 0x226644 where the scene-flag class caches its object handle.
+comment ThrustBlueEffectSceneGet Hands out where ThrustBlueEffect keeps the scene its effects clone (ThrustBlueEffectScene).
 000FD790  func  HeavyMissileContrailEffectRecordGet
-comment HeavyMissileContrailEffectRecordGet Returns the address 0x2266FC of the nine-entry name table that HeavyMissileContrailEffect_Register fills.
+comment HeavyMissileContrailEffectRecordGet Hands TrailEffectCreateSceneObject the HeavyMissileContrailEffect's TrailRecord: where its constants and its trail's material are.
 000FD8A0  func  LightMissileContrailEffectRecordGet
-comment LightMissileContrailEffectRecordGet Returns the address 0x22676C of the nine-entry name table that LightMissileContrailEffect_Register fills.
+comment LightMissileContrailEffectRecordGet Hands TrailEffectCreateSceneObject the LightMissileContrailEffect's TrailRecord: where its constants and its trail's material are.
 000FDFC0  func  GameObjectCreateRandomInBox
 comment GameObjectCreateRandomInBox Creates ebx game objects of type 0x54 with GameObjectCreate at positions chosen at random by vcRandomUnit between the min vector pointed to by p_esi and the max vector pointed to by p_edi.
 000FE3B0  func  AttachToObjectSteering_StateMachine
@@ -24195,7 +24207,7 @@ comment NamedObjectPoolFindIdle Walks the 0x14-entry object table at 0x2274E0 co
 001074C0  func  ObjectSwapStructureClone
 comment ObjectSwapStructureClone Creates a game object with GameObjectCreate from the class bits of the source handle and copies the source object's fields onto it via ObjectSwapStructureSetSecondaryModel (+0x8C), ObjectSwapStructureSetPrimaryModel (+0x48), ObjectSwapStructureSetEffectName (+0xD0), ObjectSwapStructureSetSwapEffectName (+0x110), +0x154 and +0x150.
 001075F0  func  SceneObjectAttachByName
-comment SceneObjectAttachByName Finds a scene object by the name at offset 0xD0 with NamedObjectPoolFindIdle, stores its handle at offset 0x158, and when found marks it with vcSceneObjectChangeFlags and links it through SceneObjectSetTransform, vcParticleSystemStartEmitting and EffectObjectSetElementCount.
+comment SceneObjectAttachByName Finds a scene object by the name at offset 0xD0 with NamedObjectPoolFindIdle, stores its handle at offset 0x158, and when found marks it with vcSceneObjectChangeFlags and links it through SceneObjectSetTransform, vcParticleSystemStartEmitting and vcParticleSystemSetCount.
 00107AD0  func  BuildingTypeFindOrAddIndex
 comment BuildingTypeFindOrAddIndex Looks up a building type by its name string in the global table at 0x227664 (count at 0x227660, 0x1AC4-byte records), returning the matching index or appending the name and returning the new index, or 0xFFFFFFFF when the table is full.
 00107B70  func  BuildingInitialize
@@ -24217,41 +24229,41 @@ comment BuildingBuildStagesFromModel Builds a Building's stages from the node na
 0010A010  func  BuildingCreateFromDescriptor
 comment BuildingCreateFromDescriptor Copies a 0x38-byte spawn descriptor from edx, calls GameObjectCreate with its packed fields, stores the new object at ebx+4, and assigns its model through BuildingCreateFromName with the name table entry indexed by the object's +0x48 field.
 0010A540  func  SceneObjectSyncCachedTransform
-comment SceneObjectSyncCachedTransform Reads the transform of the scene object with vcSceneObjectGetTransform, compares it to the cached position at +0x64..+0x6C, and when it differs calls ObjectSetPosition with the owner at +0x5C and stores the new position.
+comment SceneObjectSyncCachedTransform The update of a held sound effect on a parent: when its volume has moved from last_position, moves the sound there (ObjectSetPosition).
 0010A5C0  func  SceneObjectAttachToSceneObject
-comment SceneObjectAttachToSceneObject Attaches the scene object held at offset 0x60 to the scene object in the descriptor's 0x4C field, either from a copied transform via vcSoundPlayAtPointHeld or through vcSceneObjectGetTransform / SceneObjectGetAttachedTransform and ObjectGetAttachPointBone with the 0x4C/0x50 pair, then records the resulting transform at offsets 0x64-0x6C.
+comment SceneObjectAttachToSceneObject Starts a sound effect: puts its volume on the parent's node and plays the next of its type's sounds there. With a scale other than 0 the sound is held and follows the parent (SceneObjectSyncCachedTransform); with 0 it plays once and the effect destroys itself.
 0010A710  func  SceneAttachmentCreate
-comment SceneAttachmentCreate Creates the scene object with vcObjectCreate, sets its transform via vcVolumeObjectSetHitBounds, flags via vcSceneObjectChangeFlags and vcSceneObjectSetCollisionGroups, user via vcSceneObjectSetUser, stores it at offset 0x60, and stores a companion object from SceneAttachmentGetTemplate, SparksLoopWavGetInstance or SceneAttachmentGetType at offset 0x58 depending on the type bits in edi.
+comment SceneAttachmentCreate Sets up a new sound effect: takes its type's list of sounds and makes the vcVolumeObject (box -1 to 1, the effect as its user) that stands for it in the scene.
 0010A7C0  func  SceneAttachmentEffectStateMachine
-comment SceneAttachmentEffectStateMachine Handles the 0x7FFF messages by ID: 0xFFFF creates the attachment with SceneAttachmentCreate, 0xFFF9 attaches it with SceneObjectAttachToSceneObject, 0xFFFA detaches it with vcSceneObjectAttach and ObjectRemoveFromQuadtree, 0xFFFE releases the scene object with vcObjectRelease, returning 1 when handled.
+comment SceneAttachmentEffectStateMachine The state machine of the effects that are only a sound (SparksLoopEffect, BuildingDebrisEffect): makes their point in the scene (SceneAttachmentCreate), plays on being started (SceneObjectAttachToSceneObject), stops a held sound and leaves the parent when destroyed, and releases the point when freed.
 0010AA40  func  EffectSceneObjectsCloneFromTemplate
-comment EffectSceneObjectsCloneFromTemplate If the passed tag matches type 0x2A, stores ReconLightEffectSceneGet() at ebp+0x6C, resolves the object at ebp+0x6C through vcObjectCacheHandle/vcClassByType, and clones each of its ebp+0x104 child objects at ebp+0x108 with vcObjectClone into the ebp+0x58 array, clearing flag 4 on each with vcSceneObjectChangeFlags.
-0010ABE0  func  EffectChildrenClearFlagsAndResetCounter
-comment EffectChildrenClearFlagsAndResetCounter For each of the ebx+0xD60 children at ebx+0x58 (stride 0x68), clears flag 4 on the child scene object with vcSceneObjectChangeFlags and sets the child's 0x34 field to 1, then sets ebx+0xD58 to 0 and ebx+0xD5C to the child count.
-0010AC40  func  EffectChildrenRelease
-comment EffectChildrenRelease For each of the ebx+0xD60 children at ebx+0x58 (stride 0x68), releases the child scene object with vcObjectRelease and clears the pointer.
+comment EffectSceneObjectsCloneFromTemplate Sets up a new ReconLightEffect: takes its scene (ReconLightEffectSceneGet) into ThrustEffect.template and clones the scene's models into ThrustEffect.scenes, hidden.
+0010ABE0  func  ChunksEffectResetPieces
+comment ChunksEffectResetPieces Hides every piece of a chunks effect and marks it free, with none in the air.
+0010AC40  func  ChunksEffectReleasePieces
+comment ChunksEffectReleasePieces Releases the scene object of every piece of a freed chunks effect.
 0010AC80  func  ChunksEffectUpdate
-comment ChunksEffectUpdate Updates each live entry of the chunk-effect pool at edi_2+0x8Cu by scaling and offsetting its position from its source vectors, running its scene object through MatrixSetEulerAngles, Matrix3x3Multiply and SceneObjectSetTransform, and when its lifetime at offset 0x64 has elapsed calls vcSceneObjectChangeFlags to hide the scene object and marks the slot dead.
-0010AF40  func  ChunksEffectInitEntry
-comment ChunksEffectInitEntry Copies the 0x4Cu bytes of the chunk-effect source ecx into eax, stores time at offset 0x4Cu and the source's offsets 0x4Cu/0x50 at 0x50/0x54, and sets bit 0 of edx+0x10 while clearing edx+0xEu to mark the scene object visible.
+comment ChunksEffectUpdate The update of a chunks effect with pieces in the air: moves each along its throw (and with the level's gravity), turns it by its spin, and after its life hides it and frees it; takes itself off when none is left.
+0010AF40  func  ChunksEffectStart
+comment ChunksEffectStart Starts a chunks effect: copies its EffectStart and time and asks for state 0, whose timer throws the pieces.
 0010B680  func  SceneObjectAttachChild
-comment SceneObjectAttachChild Copies the source object's 0x30, 0x4C and 0x50 fields into the destination and attaches the destination's scene object (0x5C) to the source's scene object using SceneObjectSetTransform with the source transform, vcSceneObjectGetTransform, or SceneObjectGetAttachedTransform/ObjectGetAttachPointBone plus vcSceneObjectAttach depending on the transform argument, then marks it visible through vcSceneObjectChangeFlags, vcParticleSystemRestart and ObjectSetPaused.
+comment SceneObjectAttachChild Starts an attached effect: puts its particle system on the parent's node (at the start's place when there is no parent), shows it, restarts and unpauses it and asks for state 1.
 0010B750  func  EffectCloneSceneByType
-comment EffectCloneSceneByType Dispatches on the type code in eax (bits 11-17 minus 0x42) to one of the sub_000F9xxx object constructors, stores the result at offset 0x58 and a vcObjectClone of it at offset 0x5C, cloning the object already at 0x58 when the type code is out of range.
+comment EffectCloneSceneByType Sets up a new attached effect: takes its type's AttachedRecord into AttachedEffect.template and clones the record's particle system into AttachedEffect.scene.
 0010B8E0  func  AttachedEffectStateMachine
-comment AttachedEffectStateMachine Handles a message code (0xFFFF, 0xFFFD, 0xFFFB, 0xFFFA, 0xFFF9, 0xFFFE) for message class state (1, 2, 3 or 0x7FFF), calling GameObjectDestroy, EffectCloneSceneByType, GameObjectActivateSceneObject, SceneObjectAttachChild, vcSceneObjectChangeFlags and vcObjectRelease as the code requires.
+comment AttachedEffectStateMachine The state machine of the attached effects (sparks, damage and building smoke, glass, explosions): clones its particle system and puts it on the parent for the record's life (-1: until destroyed). Destroyed or timed out, it stays until its last particles are gone (GameObjectActivateSceneObject).
 0010BA90  func  EffectCreateSceneByType
-comment EffectCreateSceneByType By the type code of the effect (bits 11..17 less 0x34) calls its scene getter and stores the scene object it makes at +0x58.
+comment EffectCreateSceneByType Sets up a new burst effect: takes where its type keeps its BurstRecord (particle system, sounds and how many particles) into BurstEffect.template.
 0010C120  func  TrailEffectAttachSceneObject
-comment TrailEffectAttachSceneObject Copies the source effect's fields at +0x4C and +0x50 into the trail's +0x50 and +0x54, then either sets the trail scene object's transform through SceneObjectSetTransform or attaches it to the source scene object with vcSceneObjectGetTransform and vcSceneObjectAttach, and finally updates it with SceneObjectResetPointList and vcSceneObjectChangeFlags.
+comment TrailEffectAttachSceneObject Starts a trail effect: puts its trail on the parent's node (at the start's place when there is no parent), starts it empty (SceneObjectResetPointList), shows it and asks for state 1.
 0010C200  func  TrailEffectCreateSceneObject
-comment TrailEffectCreateSceneObject Picks the effect's sub-object (FighterContrailEffectRecordGet, LightMissileContrailEffectRecordGet, MotionTrailEffectRecordGet or HeavyMissileContrailEffectRecordGet) from the packed type in eax, creates a scene object with vcObjectCreate(0xD), and copies the sub-object's transform into the cached object before vcSceneObjectChangeFlags and vcGeometryTrailSetPointCount.
+comment TrailEffectCreateSceneObject Sets up a new trail effect: takes its type's TrailRecord and makes its vcGeometryTrail with the record's material, constants and point count, hidden.
 0010C25E  func  TrailEffectUpdateSceneObjectTransform
-comment TrailEffectUpdateSceneObjectTransform Copies the effect's sub-object transform values into vcObjectCacheData and applies vcSceneObjectChangeFlags and vcGeometryTrailSetPointCount.
+comment TrailEffectUpdateSceneObjectTransform Unused: an entry in the middle of TrailEffectCreateSceneObject, from where the record's constants, the flags and the point count go to the trail.
 0010C4C0  func  BlastEffectStart
-comment BlastEffectStart Copies the template at eax into the effect at esi, sets its +0x4C, initializes it with SmokeLight02EffectCreateBurst and EffectCreateInstance, picks one of the two sub-objects at +8 or +0x50 of *(esi+0x58) at random with vcRandomUnit, then runs vcObjectListGetNext and vcSoundPlayAtPoint and destroys the passed game object with GameObjectDestroy.
+comment BlastEffectStart Starts a blast: makes its record's smoke_puffs smoke puffs (SmokeLight02EffectCreateBurst) and its explosion effect, plays the next sound of one of its two explosion lists, picked at random, and destroys itself.
 0010C580  func  BlastEffectSetRecord
-comment BlastEffectSetRecord Maps the packed type in eax (bits 11-17) to one of five object constructors (Explosion01BlastEffectRecordGet, Explosion01MedBlastEffectRecordGet, Explosion01LargeBlastEffectRecordGet, CyclopsExplosionBlastEffectRecordGet, CrateExplosionBlastEffectRecordGet) and stores the result at effect+0x58.
+comment BlastEffectSetRecord Sets up a new blast effect: takes its type's BlastRecord into BlastEffect.record.
 0010C5E0  func  BlastEffect_StateMachine
 comment BlastEffect_StateMachine The blast effects' state machine (Effect 0 to 4): on 0xFFFF picks its type's record (BlastEffectSetRecord), on 0xFFF9 starts the blast (BlastEffectStart): the explosion effect of the record, its smoke puffs and one of its two sounds.
 0010C670  func  DirectSoundLoadEffectsImageFile
@@ -24670,14 +24682,14 @@ comment MultiSubObjectRemoveChildren Resolves the object's cache data and loops 
 comment vcMultiSubObjectCreateByName Finds the object named by arg0 with vcObjectGet(0xA), creates a 0xC object with vcObjectCreate, copies its name with vcObjectGetName/vcObjectSetName, assigns its sub-objects through MultiSubObjectAssign, releases the source and returns the new object via p_eax after MultiSubObjectRebuildMatrices and SceneObjectSetTransform.
 00121FC0  func  MultiSubObjectCollectChanged
 comment MultiSubObjectCollectChanged ORs arg2 with the result of vcObjectCollectChanged on the child object held at arg1+0xBC, accumulating a changed flag.
-00122510  func  ObjectSetPrimarySceneObject
-comment ObjectSetPrimarySceneObject Releases the scene object in the object's slot at 0x120 with vcObjectRelease, AddRefs arg1 with vcObjectAddRef, stores it, calls vcSceneObjectChangeFlags, clears fields 0x100/0x104, sets flag 0x100 in 0xEC, calls EffectObjectSetElementCount with 0x1E and vcParticleSystemStartEmitting, then calls vcObjectMarkChanged; probably attaches a new scene object.
-00122650  func  ObjectGetPrimarySceneObjectPosition
-comment ObjectGetPrimarySceneObjectPosition Resolves the object and, when its slot at 0x120 holds a scene object, writes the y component from FLOAT_AT(edx+0xF0)+FLOAT_AT(edx+0x28) into arg1+4 and calls ObjectSpawnParticleSystem with that scene object, arg1, arg2 and MEM32(eax+0x108) to output a world position.
+00122510  func  WaterSetRippleParticles
+comment WaterSetRippleParticles Gives a water the particle system of its ripples (vcWater.primary_scene_object): shown in the scene, emitting nothing by itself, 30 particles at most, lying flat; 0 takes it away.
+00122650  func  WaterEmitRipple
+comment WaterEmitRipple Makes a ripple on a water: puts the point's height just over the water's highest wave and emits one particle of its ripple system there (vcParticleSystemEmitParticle).
 00122720  func  ObjectSetSecondarySceneObject
-comment ObjectSetSecondarySceneObject Same as ObjectSetPrimarySceneObject but for the object's slot at offset 0x124: releases the old scene object with vcObjectRelease, AddRefs arg1 with vcObjectAddRef, calls vcSceneObjectChangeFlags, clears fields 0x100/0x104, calls EffectObjectSetElementCount with 0x1E and vcParticleSystemStartEmitting, then vcObjectMarkChanged.
-00122850  func  ObjectGetSecondarySceneObjectPosition
-comment ObjectGetSecondarySceneObjectPosition Resolves the object and, when its slot at 0x124 holds a scene object, writes the y component from FLOAT_AT(eax+0x10C)+FLOAT_AT(eax+0x108)+FLOAT_AT(edx+0xF0)+FLOAT_AT(edx+0x28) into arg1+4 and calls ObjectSpawnParticleSystem with that scene object, arg1, arg2 and MEM32(eax+0x108).
+comment ObjectSetSecondarySceneObject Gives a water the particle system of its splashes (vcWater.secondary_scene_object): shown in the scene, emitting nothing by itself, 30 particles at most; 0 takes it away.
+00122850  func  WaterEmitSplash
+comment WaterEmitSplash Makes a splash on a water: puts the point's height at the water's highest wave plus the particle's size and emits one particle of its splash system there (vcParticleSystemEmitParticle).
 001239B0  func  TerrainBuildMinMaxHeightGrid
 comment TerrainBuildMinMaxHeightGrid Fills the terrain's per-cell min/max height bytes at offset 0x23528 from the height bytes of the grid, pulling object heights through vcObjectCacheHandle/vcObjectCacheData/vcClassByType, then reduces the grid in a mipmap-like halving pass.
 00124C80  func  TerrainBuildRenderObjects
@@ -24701,7 +24713,7 @@ comment vcObjectSetObjectCount Sets the count at +0x2651C to arg1, releasing wit
 00125710  func  vcObjectSetEntryCount
 comment vcObjectSetEntryCount Frees the array at +0x2A7A8 with crt_free and, when arg1 is positive, allocates crt_calloc(arg1, 0x10) into it and stores arg1 at +0x26524.
 00126050  func  LensFlareElementSetObject
-comment LensFlareElementSetObject Replaces the object in slot arg2 of the object cache with arg1 (vcObjectRelease on the old, vcObjectAddRef on the new), then sets that slot's size and half-size from the new object's 0x18/0x1C fields via UiElementInit and QuadSetOffset.
+comment LensFlareElementSetObject Puts a picture in one of a lens flare's five places (vcLensFlare.pictures), moving the references, and sets that place's quad to the picture's size, centred.
 00126890  func  QuadDrawClipped
 comment QuadDrawClipped Builds the four vertices of the object's scaled textured quad from its size/scale fields and the UV fields at +0x1C..+0x38 (allocated with D3DBeginPushBlock after vcObjectCacheResolve/TextureStageBind/VertexShaderSetCurrent setup) but only when the scaled quad falls inside the viewport rectangle at vcViewportRect_VA and the bounds at 0x23D2F0/0x23D2F4/0x23D2EC.
 00126A10  func  QuadDrawRotated
@@ -24837,39 +24849,39 @@ comment ShadowBoundsUpdate The scene function of the vcShadow type (slot 1, from
 0012FB50  func  ShadowBoundsInitialize
 comment ShadowBoundsInitialize Sets up the vcShadow of the handle arg0: lets go of the ground object it had (+0xD8) and takes arg1 as the new one (vcObjectAddRef), stores the radius arg2 (+0xBC) and the height limit arg3 (+0xCC), sizes its box (+0x60 to +0x74) to the radius and puts it in the scene (SceneObjectInsertBoundsAndHitBounds).
 001302D0  func  DecalMgrRecentAdd
-comment DecalMgrRecentAdd Scans the array at MEM32(arg0+0x28) (count at +0x24, stride 0x14) for the first entry whose +0x10 field is zero and fills it with arg1's three floats, arg2 and arg3, returning 1, or 0 when no slot is free.
+comment DecalMgrRecentAdd Records a decal just asked for (its place, group and time) in a free place of the manager's recent list; says whether there was one.
 001304E0  func  VectorComputeCrossAndDot
 comment VectorComputeCrossAndDot Computes two vector differences, their cross product, calls VectorNormalize, and stores the dot product at offset 0xC of the object passed in esi_2.
 001305D0  func  DecalMgrReset
-comment DecalMgrReset Empties the vcDecalMgr of the handle arg0: zeroes its pools (+0x28, +0xC, +0x20), sets its counts and cursors back (+0x10, +0x14, +0x1C, +0x18 = 0x10), and each group's entry list (0x34-byte groups at +4: ring capacity 0x64 at +0x20, head and count 0), then stores the terrain handle arg1 at +0x2C. TerrainDecalsReset calls it.
+comment DecalMgrReset Empties a decal manager (its recent list, requests, triangles and every group's ring of 100 decals) and sets the terrain its decals lie on (TerrainDecalsReset).
 00130750  func  DecalGroupSet
-comment DecalGroupSet Sets the decal group arg1 of the vcDecalMgr of the handle arg0 (the groups of 0x34 bytes at +4): its colour (arg2, low 24 bits, +0x10), the milliseconds a decal of it lasts (arg5, +4: DecalMgrRetireExpired compares the age with it), and the numbers it limits them by at +8 (arg3), +0xC (arg4) and a size at +0x14 (arg6, a float). vcTerrain_Create sets its three scorch groups with it.
+comment DecalGroupSet Sets a decal group's color, how long its decals take to fade out and in (fade_out_ms, fade_in_ms), how long they last (life_ms) and their size: vcTerrain_Create sets its three scorch groups with it.
 001307D0  func  DecalGroupSetTexture
-comment DecalGroupSetTexture Gives the decal group arg1 of the vcDecalMgr of the handle arg0 its texture: takes a reference on the object arg2 (vcObjectAddRef) and stores it at the group's +0. vcTerrain_Create gives its three groups FxScorch03, FxScorch04 and FxScorch05.
+comment DecalGroupSetTexture Gives a decal group its texture, taking a reference on it: vcTerrain_Create gives its three groups FxScorch03, FxScorch04 and FxScorch05.
 00130840  func  DecalMgrNoRecentDecalNear
-comment DecalMgrNoRecentDecalNear Scans the 0x14-byte entries at offset 0x28 for a matching +0xC value, clears stale +0x10 entries older than 0xFA, and returns 0 when the squared distance is below the threshold.
+comment DecalMgrNoRecentDecalNear Says whether no decal of the group was asked for within the squared distance of the point in the last 250 ms, freeing the older entries of the group as it looks.
 001309E0  func  DecalMgrRequestDecal
 comment DecalMgrRequestDecal Queues a decal (position and group) in the terrain's decal manager, unless one was asked for nearby just now or the queue is full.
 00130A90  func  SurfaceComputeAverageNormal
-comment SurfaceComputeAverageNormal Loops over the two index ranges, calls TerrainCellComputeCornerPoints for each point, accumulates normalized cross-product normals, divides by the count, and writes the normalized average normal to the output vector.
+comment SurfaceComputeAverageNormal Averages the normals of the two triangles of every terrain cell in a block of columns and rows: the way a decal there faces.
 001310D0  func  PolygonClipToPlanes
 comment PolygonClipToPlanes Clips a vertex list against a set of planes, keeping vertices on the positive side and calling LinePlaneIntersect to compute edge intersections, and returns the new vertex count.
 00131CF0  func  DecalMgrRetireExpired
-comment DecalMgrRetireExpired For each group of the vcDecalMgr of the handle arg0, takes off the front of its ring of decals (head +0x18, count +0x1C) the ones older than the group's life (+4, milliseconds against vcGameTime).
+comment DecalMgrRetireExpired Takes off the front of each decal group's ring the decals older than the group's life_ms.
 00131DF0  func  DecalMgrBuildVisibleList
-comment DecalMgrBuildVisibleList The per-frame step of the vcDecalMgr of the handle arg0 (TerrainBuildRenderObjects calls it with the terrain's decal manager): makes the decals asked for (DecalMgrBuildPendingDecals), retires the old (DecalMgrRetireExpired), clears each group's list of the ones to draw (+0x28 count, +0x2C total) and then lists, for each group, the decals whose terrain cell is flagged in the terrain (+0x22528) and adds three times each one's size (+0xC) to its total.
-00132080  func  ParticleSystemSpawn
-comment ParticleSystemSpawn Takes a node off the free list and fills in its position, velocity, random spread and color using vcRandomSpread and vcRandomUnit.
-00132E40  func  EntityComputeBoundingBox
-comment EntityComputeBoundingBox Sweeps the object's radii (0x108-0x114) and angles (0x120-0x124) over yaw/pitch to build the axis-aligned bounding box (min/max fields 0x60-0x74) after calling sub_0011B90 for the transform, and finishes with SceneObjectInsertBoundsAndHitBounds.
-00133370  func  EffectObjectSetElementCount
-comment EffectObjectSetElementCount Resolves the object from its handle through vcClassByType, then frees the array at 0x180 with crt_free and reallocates it with crt_calloc as arg1+1 entries of 0x48 bytes, storing arg1 in 0x178 and the new array in 0x180, calling ObjectBuildElementFreeList and clearing 0x188.
+comment DecalMgrBuildVisibleList The per-frame step of a terrain's decal manager (TerrainBuildRenderObjects): makes the decals asked for (DecalMgrBuildPendingDecals), retires the old (DecalMgrRetireExpired) and lists in each group's visible the decals whose terrain cell is in view, with their vertex count.
+00132080  func  vcParticleSystemNewParticle
+comment vcParticleSystemNewParticle Takes a free particle of a system and sets it at a position with a velocity and a size, its life, color, frame and turn from the system's settings; hands back the particle, or 0 when none is free.
+00132E40  func  vcParticleSystemComputeBounds
+comment vcParticleSystemComputeBounds Computes the box a particle system's particles can reach, from its emitter box, cone, speeds, life, acceleration and particle size, and puts it in the scene.
+00133370  func  vcParticleSystemSetCount
+comment vcParticleSystemSetCount Gives a particle system room for a number of particles (particle_capacity, a new array only when it changes), with every particle free and its age at 0.
 00133420  func  vcParticleSystemStartEmitting
 comment vcParticleSystemStartEmitting Lets the system make particles again (clears bit 0x20), counting and timing from now.
 001334F0  func  vcParticleSystemStopEmitting
 comment vcParticleSystemStopEmitting Stops the system from making new particles (bit 0x20 of its flags); those alive finish their lives.
-001335B0  func  ObjectSetPaused
-comment ObjectSetPaused Resolves the object and toggles the 0x4 flag of its 0xEC flags: when arg1 is nonzero it sets 0x4 and adds vcGameTime minus 0x18C to 0x188, otherwise it clears 0x4, restarts the 0x18C/0x190 timers and passes the object to vcObjectReleaseLater.
+001335B0  func  vcParticleSystemSetPaused
+comment vcParticleSystemSetPaused Pauses a particle system (its update stops, its age keeping the time it had run) or lets it go on, spawning from now and back in the update queue.
 00133C50  func  vcObjectSetReferenceArray
 comment vcObjectSetReferenceArray Caches the object from its handle through vcObjectCacheHandle and vcClassByType, allocates ebx 8-byte slots with crt_calloc, stores the count at +0x104 and the pointer at +0x108, copies the source array with x86_rep_movs32 and calls vcObjectAddRef on each entry.
 00133CF0  func  vcObjectGetFirstReference
@@ -24877,7 +24889,7 @@ comment vcObjectGetFirstReference Resolves an object with vcObjectGet(8, arg0) a
 00133FB0  func  vcRenderRestoreStateStacks
 comment vcRenderRestoreStateStacks Pops the render-state stack at 0x1B9CAC through vcRenderSetState and the texture-stage-state stack at 0x1B9CB0 through vcRenderSetTextureStageState, decrementing each counter.
 00134030  func  vcLineEffectDrawTile
-comment vcLineEffectDrawTile Builds the object's transform data through Matrix3x3Identity, Vector3Set, Vector3Cross, OrthonormalBasisBuildFromDirection, Vector3AddScaled, Matrix4x4FromRotationAndTranslation and TransformSetOrDefault, then calls D3DDevice_DrawVertices with a vertex count of MEM32(esi_2+0x14) shifted left 3, or left 2 when MEM32(esi_2) equals 2.
+comment vcLineEffectDrawTile Draws the streaks' vertices once more, shifted by one box width (spread) along the offset handed to it: one of the copies that tile the space around the camera.
 00134F50  func  vcSpaceSceneSetMaterial
 comment vcSpaceSceneSetMaterial Sets a vcSpaceScene's star material: the object of class 2 with the name in arg1 (vcObjectGet), kept in the scene's first field (+0). SkyNodeInitialize and vcSpaceScene_Load pass it StarmaterialText.
 001350E0  func  RefObjectInitFields
@@ -24934,16 +24946,16 @@ comment RdfTpTestTextIconSetup Looks up the RdfTpTestText object with vcMultiSub
 comment CreditsScreenRender Draws the credits scene object through vcSceneObjectGetTransform with a pixel shader, advancing an oscillating fade value clamped between 0 and 1 and clearing the device with D3DDevice_Clear.
 00137940  func  D3DDeviceCreateShaders
 comment D3DDeviceCreateShaders Creates vertex shaders and a pixel shader via D3DDevice_CreateVertexShader and D3DDevice_CreatePixelShader, storing their handles and sizes with D3DDevice_GetVertexShaderSize in globals.
-00137C50  func  ParticleSystemSpawnParticle
-comment ParticleSystemSpawnParticle Takes a particle from a particle system's free list, initializes its position, color, size, and random spread using vcRandomSpread and vcRandomUnit, calls ColorGetPackedVertexColor and ColorAveragePacked for color, and increments the system's active count.
+00137C50  func  vcBeamParticleSystemNewParticle
+comment vcBeamParticleSystemNewParticle Takes a free beam of a beam particle system and sets it at a position with a velocity, its life and color from the system's settings; hands back the beam, or 0 when none is free.
 00137E80  func  BoxAddPoint
 comment BoxAddPoint Expands the bounding box at edx to include the box at ecx by comparing each float component and copying the smaller minimums and larger maximums.
 00139830  func  SceneObjectDeactivate
-comment SceneObjectDeactivate Takes a weapon's scene object out of its active state: clears bit 0x20 of its flags at +0xEC, resets its timers (+0x180 to +0x188), snapshots its position (+0x24 to +0x2C) into +0x18C to +0x194, updates the bounds when bit 1 is clear and calls vcObjectReleaseLater.
+comment SceneObjectDeactivate Starts a beam particle system emitting again, counting and spawning from now: computes its bounds unless it keeps a fixed box and puts it in the update queue.
 00139900  func  vcBeamParticleSystemStop
-comment vcBeamParticleSystemStop Sets the 0x20 flag on the object's 0xEC flags, called from MacIICannonWeapon_StateMachine when the state is 0xFFFA (probably marking the object as being in a state).
-001399D0  func  ShotSetHitCallbacks
-comment ShotSetHitCallbacks Stores arg1 into the object's 0x198 field and arg2 into its 0x19C field, which callers fill with code addresses (probably state enter/exit callbacks).
+comment vcBeamParticleSystemStop Stops a beam particle system from making new beams; those flying finish.
+001399D0  func  vcBeamParticleSystemSetHitCallback
+comment vcBeamParticleSystemSetHitCallback Gives a beam particle system the function it calls where one of its beams hits the scene and the word handed to it (the weapon); a beam whose call answers 0 ends.
 0013A140  func  ObjectSetIndexedRef
 comment ObjectSetIndexedRef Calls vcObjectAddRef on arg1, vcObjectRelease on the object's existing 0xC0+arg2*4 slot, and stores arg1 there (a ref-counted indexed reference slot).
 0013A240  func  CiviliansSetMotion
@@ -24993,9 +25005,9 @@ comment RenderToTexture Sets the render target to the surface of the texture at 
 0013EC70  func  TextureReleaseResource
 comment TextureReleaseResource Releases the D3D resource stored at offset 0x24 of the texture with D3DResource_Release and clears that field to zero.
 0013F240  func  vcLineEffectInitRandomPoints
-comment vcLineEffectInitRandomPoints Frees the point array at field 0x40 of the vcLineEffect and allocates arg1 points of three floats, each coordinate produced by vcRandomCosmeticUnit and scaled by field 0x10, recording arg1 in field 0x14.
-0013F310  func  vcLineEffectSetLinkedObject
-comment vcLineEffectSetLinkedObject Releases the object at field 0x3C of the vcLineEffect with vcObjectRelease and stores arg1 there after vcObjectAddRef.
+comment vcLineEffectInitRandomPoints Makes a line effect's random points anew (point_count, at most 500), each coordinate from 0 to its spread.
+0013F310  func  vcLineEffectSetMaterial
+comment vcLineEffectSetMaterial Sets the material a line effect draws with (vcLineEffect.linked_object), moving the references.
 0013F770  func  vcMultiSubSetRawArray
 comment vcMultiSubSetRawArray Frees the array at field 0x14 of the vcMultiSub and, when arg1 is positive, callocates arg1 0x80-byte entries, records arg1 in field 0 and copies arg2 into them.
 0013F820  func  vcMultiSubSetObjectArray
@@ -25022,22 +25034,22 @@ comment vcObjectEntryAllocBuffers For the vcObject cache's child entry at index 
 comment SkinMeshVertices Transforms a mesh's vertices by its bone matrices into two vertex buffers, blending each vertex by the bone weight from 1.0 - FLOAT_AT(bone + 0x3Cu) and writing the results through the index list at ebx+0xAC.
 00141AB0  func  MeshDrawIndexed
 comment MeshDrawIndexed Resolves the object-cache entries at +0x40 and +0x44 of the object in esi_2, sets the transform matrix from the first and, unless bit 0 of the second's +0x38 byte is set (in which case it falls back to RenderCachedObjectGeometry), walks the 0x138-byte mesh entries at +0xC8/+0xCC and draws each one with D3DDevice_SetIndices and D3DDevice_DrawIndexedVertices.
-00141F00  func  Float4KeyFindOrAdd
-comment Float4KeyFindOrAdd Builds a 4-float key from arg1 at the (MEM32(arg0+0xE0)+1)-scaled indices arg2/arg3, arg4/arg5, arg6/arg7 and arg8/arg9, returns the 1-based position of a matching 16-byte entry in the table at 0x248DDC (count at 0x2491E8) or appends the key there and returns the new index.
+00141F00  func  WaterSlopeKeyFindOrAdd
+comment WaterSlopeKeyFindOrAdd Hands back the number, from 1, of a vertex's slope shape (its four neighbours' heights) in GridSlopeKeys, adding it when new.
 00142000  func  WaterBuildGridVertices
-comment WaterBuildGridVertices Fills the water grid's vertex position array (x, alternating ±1.0 y, z) and its UV array from the grid size and scale fields at +0xE0/+0xE4/+0xE8/+0xEC.
+comment WaterBuildGridVertices Lays out the water's grid of vertices flat over its width and depth with their texture coordinates, and gives every other inner vertex a height of 1 or -1 in turn: the ones the wave moves.
 00142180  func  WaterReleaseVertexBuffer
-comment WaterReleaseVertexBuffer Releases the water's vertex buffer held at +0x128 by passing it to D3DResourceReleaseIfSet, called from vcWater_Destroy.
+comment WaterReleaseVertexBuffer Releases the water's vertex_buffer (vcWater_Destroy).
 00142250  func  WaterBuildMesh
-comment WaterBuildMesh Builds the water mesh: allocates the position/UV arrays, calls WaterBuildGridVertices to fill them, computes indices with Float4KeyFindOrAdd, creates the vertex buffer with VertexBufferCreate (stride 0x20, FVF 0x112), locks it with D3DVertexBuffer_Lock2 and stores it at +0x128.
+comment WaterBuildMesh Builds the water's vertex_buffer, a strip for each row of the grid (WaterBuildGridVertices), each vertex told which slope shape it has (WaterSlopeKeyFindOrAdd) so that the draw can give it its normal.
 00142550  func  WaterDraw
-comment WaterDraw Sets the vertex shader constants (grid scale, color from the object's 0xE8/0xEC/0xF0/0xF4 fields), texture stage and render states, then draws the object's 0xE0-by-0xE4 grid of textured quads row by row with D3DDevice_DrawVertices.
+comment WaterDraw Draws a water: loads this frame's wave (a sine of the time with a 4 second period, wave_height high) and its slope normals (WaterComputeSlopeNormals) into the vertex shader, binds its material and the second_material over it when on, and draws a strip per row.
 00142BA0  func  vcDecalMgrDraw
-comment vcDecalMgrDraw Draws each group of the decal manager's triangles, faded by their distance.
+comment vcDecalMgrDraw Draws each group's visible decals with its texture and color, a new one fading in over fade_in_ms and an old one out over the last fade_out_ms of its life.
 001434C0  func  vcParticleSystemDraw
-comment vcParticleSystemDraw Draws the cached object's linked list of nodes as billboard or oriented quads (per-node position, color, lifetime fade and texture-atlas frame) with D3DDevice_DrawVertices, setting cull mode through D3DDevice_SetRenderState_CullMode and vcRenderStates.
-00144110  func  RenderNodeGeometry
-comment RenderNodeGeometry Walks the node chain at the object's offset 0x178, builds alpha-faded quad vertices (allocated by VertexBufferLockSpace and transformed by VectorNormalize), and draws them with D3DDevice_DrawVertices while toggling D3DDevice_SetRenderState_CullMode and render states, probably rendering a trail/ribbon effect.
+comment vcParticleSystemDraw Draws a particle system's live particles as quads facing the camera (lying flat or stretched along their path where the system says so), each sized and faded by its age and with its frame of the texture sheet.
+00144110  func  vcBeamParticleSystemDraw
+comment vcBeamParticleSystemDraw Draws a beam particle system's live beams as quads turned to the camera (stretched from tail to head where the system says so), each faded by its age and with its frame of the texture sheet.
 00144FE0  func  MeshTransformSkinnedVertices
 comment MeshTransformSkinnedVertices Transforms vertex positions by the per-entry 3x4 matrices reached through arg0's tables at +0xA0/+0xA4/+0xAC, blending two transforms with the weight at +0x3C, and writes each 24-byte vertex (x, y, z and 0xFFFFFFFF) into the buffer at ebp_2, adding the count to the global vertex counter at 0x23D39C.
 00145400  func  SceneBuildVisibleObjectLists
@@ -25951,7 +25963,7 @@ comment BoxVolumeNodeCornerMoved A corner point of a box moved: with the box's +
 000DB620  func  GameObjectReleaseSceneObject
 comment GameObjectReleaseSceneObject Releases the scene object in the object's 0xD0 slot through vcObjectRelease after looking it up against vcObjectCacheHandle/vcObjectCacheData, calling ObjectRemoveFromQuadtree when the cached object's flag bit 0 is set and ObjectStopSoundChannelBuffer otherwise.
 000DBCD0  func  EffectNodeApplyState
-comment EffectNodeApplyState Resolves the vcObject handle at esi+0xD0, calls NodeSetOrToggleState, then for state 1 at esi+0xC8 sets the object's element count from the object's +0x178 and unpauses it with ObjectSetPaused, and for state 2 pauses it and sets the same element count.
+comment EffectNodeApplyState Resolves the vcObject handle at esi+0xD0, calls NodeSetOrToggleState, then for state 1 at esi+0xC8 sets the object's element count from the object's +0x178 and unpauses it with vcParticleSystemSetPaused, and for state 2 pauses it and sets the same element count.
 000DC3F0  func  GameObjectDrawDebugOverlay
 comment GameObjectDrawDebugOverlay Draws a debug overlay for a game object, branching on its state at +0xD0 to send message 0x2AF8 to the GameObjectGetStateTarget result, draw formatted handle/state text with vcFormat and vcTextDraw, and project and draw bounding boxes with CameraProjectToScreen and BoundingBoxTransformByMatrix.
 000DCC60  func  GameObjectDispatchStateTargetAction
@@ -26045,15 +26057,15 @@ comment TurretCannonWeaponStateMachine Dispatches the cannon object's events: cr
 000F48E0  func  GameObjectUpdateTurnRates
 comment GameObjectUpdateTurnRates Computes pitch and yaw turn rates from input (VectorNormalize) and speed scaling, clamps them, then calls GameObjectUpdateRollTurn to apply the yaw turn.
 000F6700  func  SceneAttachmentGetType
-comment SceneAttachmentGetType returns the static object at 0x224668 that SceneAttachmentCreate stores on the new attachment and that the sibling functions clone and release.
+comment SceneAttachmentGetType Hands SceneAttachmentCreate BuildingDebrisEffect's list of sounds (BuildingDebrisEffectSounds, ten clones of metaldebris2_m.wav).
 000FD450  func  GuardianThrustBlueEffectSceneGet
-comment GuardianThrustBlueEffectSceneGet returns the address of the global slot 0x2265FC that GuardianThrustBlueEffect_Shutdown releases.
+comment GuardianThrustBlueEffectSceneGet Hands out where GuardianThrustBlueEffect keeps the scene its effects clone (GuardianThrustBlueEffectScene).
 000FD9B0  func  FighterContrailEffectRecordGet
-comment FighterContrailEffectRecordGet returns the address 0x2267DC of the effect variant name table that FighterContrailEffect_Register fills with nine name pointers.
+comment FighterContrailEffectRecordGet Hands TrailEffectCreateSceneObject the FighterContrailEffect's TrailRecord: where its constants and its trail's material are.
 000FDAC0  func  CrateExplosionBlastEffectRecordGet
-comment CrateExplosionBlastEffectRecordGet Returns the address 0x226850 of the crate blast's record (CrateExplosionBlastEffectRecord): the effect CrateExplosionEffect it makes, its smoke and the two lists of sounds BlastEffectSetRecord stores in the effect.
+comment CrateExplosionBlastEffectRecordGet Hands BlastEffectSetRecord the CrateExplosionBlastEffect's BlastRecord: the explosion it makes, its smoke puffs and its two lists of sounds.
 000FDBC0  func  CyclopsExplosionBlastEffectRecordGet
-comment CyclopsExplosionBlastEffectRecordGet returns the address 0x226930 of the game object type descriptor (type 0x3E) that CyclopsExplosionBlastEffect_Startup registers.
+comment CyclopsExplosionBlastEffectRecordGet Hands BlastEffectSetRecord the CyclopsExplosionBlastEffect's BlastRecord: the explosion it makes, its smoke puffs and its two lists of sounds.
 000FE1F0  func  AttachToObjectSteeringInit
 comment AttachToObjectSteeringInit Puts the entity at the offset from the other object (the offset turned by its matrix, plus its point) and installs the update that keeps it there; ends itself when either is gone.
 000FE4B0  func  FollowWithinRangeSteeringInit
@@ -26131,23 +26143,23 @@ comment Building_SpawnModelNodeObjects Walks a building's model sub-object nodes
 00109F30  func  BuildingCreateFromName
 comment BuildingCreateFromName Resolves the owner object from the handle, creates a new scene object from the given name with vcMultiSubObjectCreateByName, releases the old one, registers the building type with BuildingTypeFindOrAddIndex, initialises it with SceneObjectSetTransform and vcSceneObjectSetCollisionGroups, hides it when the name matches DummyTargetText_VA, and builds its formation positions with BuildingBuildStagesFromModel.
 0010A920  func  EffectCreateSceneObjects
-comment EffectCreateSceneObjects Copies the template object's fields into the destination, then either creates a scene object for each child slot with SceneObjectSetTransform and attaches it with vcSceneObjectAttach, or sets their flags and calls vcObjectSetMorphStartTime when there is no scene object template, finally applying the value with ThrustEffectSetBoost.
+comment EffectCreateSceneObjects Starts a thrust or recon light effect: copies its EffectStart and time, puts its scenes on the parent's node, shows them with their morph started at that time and sets the boost to none (ThrustEffectSetBoost).
 0010AFE0  func  ChunksEffectChildrenInit
-comment ChunksEffectChildrenInit Picks the effect-pieces array from the matching getter (Chunk1SmallEffectPiecesGet through CyclopsDamageChunkEffectGetPieces) by effect subtype, stores it and its count on the effect, then clones that many objects with vcObjectClone into the children array and calls EffectChildrenClearFlagsAndResetCounter.
+comment ChunksEffectChildrenInit Sets up a new chunks effect: takes its type's ChunksRecord, gives each of its piece_count pieces a clone of one of the scene's models picked at random, and resets them (ChunksEffectResetPieces).
 0010B160  func  ChunksEffectPiecesSpawn
-comment ChunksEffectPiecesSpawn For each piece of the stored effect, computes a random position via vcBoxCenter/vcRandomUnit or SceneObjectGetAttachedTransform, builds direction and spread with OrthonormalBasisBuildFromDirection, DirectionBuildRandomSpread and RandomSpreadRange, then creates the piece scene object with SceneObjectSetTransform and vcSceneObjectChangeFlags.
+comment ChunksEffectPiecesSpawn A chunks effect's throw: until ChunksSpec's throw_time is over, throws throw_count of its free pieces from the parent's node (or a random point of its box), each at a random speed and spin within throw_angle of the effect's direction, and waits throw_gap; after that it asks for state 1.
 0010B850  func  GameObjectActivateSceneObject
-comment GameObjectActivateSceneObject Resolves the scene object handle at the game object's +0x5C through the object cache, attaches it with vcSceneObjectAttach and activates it with vcParticleSystemStopEmitting, storing the sum of the object's +0x110 and +0x114 at +0x18; when the handle is invalid it sets the state at +0xE to 3 and sets bit 0 of +0x10.
+comment GameObjectActivateSceneObject Winds an attached effect down: takes its particle system off the parent, stops it emitting and sets the timer to the longest one of its particles lives, after which the effect goes; with no particle system it goes at once.
 0010BD30  func  BurstEffectStateMachine
-comment BurstEffectStateMachine Dispatches the message in state (0x7FFF) on the game object in entry: 0xFFFF calls EffectCreateSceneByType, 0xFFFB calls GameObjectDestroy, 0xFFF9 calls GameObjectSpawnSpreadParticlesAndDestroy, returning 1 when handled and 0 otherwise.
+comment BurstEffectStateMachine The state machine of the 14 burst effects (hit spots, splashes, dust, explosions): a new one takes its type's record (EffectCreateSceneByType); started, it throws its particles, plays its sound and goes (BurstEffectStart).
 0010BDC0  func  GameObjectCloneTemplateSceneObjects
-comment GameObjectCloneTemplateSceneObjects Picks a scene object template list by the index ((eax >> 11) & 0x7F) - 0x27 through a jump table of unnamed sub_000F... functions, stores it at +0x58 and clones each of its +0x14 entries into the object's +0x5C array with vcObjectClone.
+comment GameObjectCloneTemplateSceneObjects Sets up a new muzzle flash: takes its type's MuzzleFlashRecord into MuzzleFlashEffect.template and clones each of its scene objects into MuzzleFlashEffect.scenes.
 0010BEB0  func  MuzzleFlashEffectDetach
-comment MuzzleFlashEffectDetach For each scene object in the object's +0x5C array, attaches it with vcSceneObjectAttach and calls vcSceneObjectChangeFlags with flags 4 and mask 0.
+comment MuzzleFlashEffectDetach Takes a destroyed muzzle flash's scenes off their parent and hides them.
 0010BF00  func  SceneAttachmentCreateFromTemplate
-comment SceneAttachmentCreateFromTemplate Copies the attachment definition fields from eax into esi, then for every scene object pointer at esi+0x5C calls SceneObjectSetTransform, vcSceneObjectAttach, vcObjectSetMorphStartTime, EffectPieceReset and vcSceneObjectChangeFlags, and finally stores MEM32(MEM32(esi+0x58)+0x18) in entry+0x18 and clears entry+8.
+comment SceneAttachmentCreateFromTemplate Starts a muzzle flash: copies its EffectStart and time, puts each of its scenes on the parent's node with its animation begun, shows it and sets the timer to the record's life.
 0010C660  func  SceneAttachmentGetTemplate
-comment SceneAttachmentGetTemplate Returns the fixed address 0x2276B0 that SceneAttachmentCreate stores at offset 0x58 as the attachment's scene object list.
+comment SceneAttachmentGetTemplate Hands SceneAttachmentCreate the sound list of Effect 85, a type nothing registers: the list is never filled.
 0010CB20  func  SoundVoiceFindOldest
 comment SoundVoiceFindOldest Picks, in the vcSnd's range of voices (stereo 0 to 7; mono 8 to 15, or 16 to 63 for a positional one), the one started longest ago that is neither looping nor paused; -1 for none.
 0010D970  func  SoundSystemReleaseAllBuffers
@@ -26291,7 +26303,7 @@ comment MultiSubObjectRebuildMatrices For each source entry of the object at +0x
 00121970  func  MotionListAllocateSlot
 comment MotionListAllocateSlot Finds a free slot for the object with MotionListFindFreeSlot and, when arg1 is greater than 1, sets the slot's 0xA0 flags and stores arg1-1 as its count at +0x34, otherwise clearing those flags.
 00122400  func  WaterInit
-comment WaterInit sets the water's half-extents and stored size parameters from arg1/arg2/arg3/arg4/arg5/arg6, then calls WaterBuildMesh and SceneObjectInsertBoundsAndHitBounds.
+comment WaterInit Sets a water's width, depth, columns, rows, wave_height and vertex_alpha, gives it the flat box of that size, builds its mesh (WaterBuildMesh) and puts it in the scene.
 00122C70  func  TerrainBuildIndexLists
 comment TerrainBuildIndexLists Counts the cell vertex indices in the terrain cell records (base 0x2A7A8) into the per-index counters at 0x2A728, then rebuilds each of the 64 lists at 0x2A628 with crt_calloc, releasing the old ones with crt_free.
 00123230  func  Matrix3x3IdentityAndZeroVector
@@ -26317,9 +26329,9 @@ comment HeightmapSweepFindClosestHit Resolves the object's heightmap, collects h
 001257A0  func  TerrainMeshWriteVertexColors
 comment TerrainMeshWriteVertexColors Resolves the object handles gathered by SceneGraphCollectObjectsWithTransform into pointers with vcClassByType, writes their vertex colors into the terrain mesh with MeshWriteVertexColors, then releases each with vcObjectRelease.
 00126170  func  SceneRaycastSegment
-comment SceneRaycastSegment Sets up a ray between the two 3-float points and calls SceneHitTreeRaycast, returning 1 when the ray reports a hit.
-00126210  func  ObjectScreenQuadListDraw
-comment ObjectScreenQuadListDraw Projects an object's screen position with CameraProjectToScreen and, when within the screen rect and not rejected by SceneRaycastSegment, draws the global quad list at 0x1BA360 using QuadDrawRotated and QuadDrawClipped with alpha fading by distance from the rect center.
+comment SceneRaycastSegment Says whether anything in the scene stands on the 50000 unit ray from a point along a direction, leaving out what the layers mask does: the lens flare's test that it is not hidden.
+00126210  func  LensFlareDraw
+comment LensFlareDraw Draws a lens flare in a view: when its place is ahead of the camera, on the screen and not hidden (SceneRaycastSegment), draws the quads of ScreenQuadList, the glow at its spot and the reflections along the line to the screen's middle, fainter the farther from it.
 00126D00  func  UiElementSetColor
 comment UiElementSetColor Writes arg1 into the four consecutive fields at +0x2C..+0x38 of a UI element, the fields UiElementInit initializes to 0xFFFFFFFF.
 00126D20  func  UiElementInit
@@ -26393,19 +26405,19 @@ comment SplineComputeBounds Sets the object's box at +0x10 to +infinity/-infinit
 00130340  func  TerrainCellComputeCornerPoints
 comment TerrainCellComputeCornerPoints reads TerrainGetCellValue at the four corners of a terrain cell, rounds the corner heights and transforms the four corner points with vcObjectTransformPoint into the two output structures.
 00130930  func  DecalMgrNoteRecentDecal
-comment DecalMgrNoteRecentDecal computes a squared radius from the entry's size, tests DecalMgrNoRecentDecalNear at vcGameTime and, when nothing is nearby, adds an entry with DecalMgrRecentAdd and reports whether it was added.
+comment DecalMgrNoteRecentDecal Unless a decal of the group was asked for within half its size of the point in the last 250 ms (DecalMgrNoRecentDecalNear), records this one (DecalMgrRecentAdd); says whether it did.
 00131620  func  DecalMgrAddTriangles
-comment DecalMgrAddTriangles Fills each of a ring buffer's segments with three summed vertex positions and, calling Matrix4x4TransformPoint per vertex, stores texture coordinates computed as half the returned value plus 0.5.
+comment DecalMgrAddTriangles Adds a clipped polygon to the manager's ring of triangles as a fan, each corner raised 1 above the ground with its texture coordinates from the decal's matrix; hands back how many triangles.
 001317D0  func  DecalMgrBuildPendingDecals
-comment DecalMgrBuildPendingDecals Makes the decals the vcDecalMgr of the handle arg0 was asked for (its list of 0x14-byte requests at +0x20, count at +0x1C: a position, a group number at +0xC): for each, finds the cells of the terrain (+0x2C) around the point (TerrainWorldToGrid), takes the surface's average normal there (SurfaceComputeAverageNormal), clips each cell's two triangles to the decal's box (PolygonClipToPlanes) and fills the group's next ring entry with the time (vcGameTime), the cell and the polygons (DecalMgrAddTriangles); empties the list of requests.
+comment DecalMgrBuildPendingDecals Makes the decals asked for (vcDecalMgr.requests): for each, takes the ground's average normal around the place (SurfaceComputeAverageNormal), cuts the terrain's triangles there to the decal's square (PolygonClipToPlanes) and gives the group's next decal the time, the cell and the triangles (DecalMgrAddTriangles); empties the requests.
 00132260  func  ObjectBuildElementFreeList
-comment ObjectBuildElementFreeList Builds the free list of an object's elements: takes the element array at +0x180 and the count at +0x178, links each 0x48-byte element through +0x40 with its index in +0x30, and stores the first element in +0x184 and 0 in +0x17C.
+comment ObjectBuildElementFreeList Links a particle system's particles into its free list, keeping the first as the head of the live ones, with none alive.
 00133540  func  vcParticleSystemRestart
-comment vcParticleSystemRestart Resolves the object handle through vcObjectCacheHandle/vcObjectCacheData, calls EffectObjectSetElementCount with the object's own +0x178 count, then calls vcParticleSystemStartEmitting on it.
-00133660  func  ObjectSpawnParticleSystem
-comment ObjectSpawnParticleSystem Resolves the object handle through vcObjectCacheHandle/vcObjectCacheData, calls ParticleSystemSpawn with the object and the given arguments, then releases the handle with vcObjectReleaseLater.
-00133980  func  EntityComputeBoundingBoxIfNeeded
-comment EntityComputeBoundingBoxIfNeeded Resolves the object handle through vcObjectCacheHandle/vcObjectCacheData and, unless bit 0 of +0xEC is already set, calls EntityComputeBoundingBox on it.
+comment vcParticleSystemRestart Clears every particle of a system (vcParticleSystemSetCount with the same capacity) and starts it emitting again.
+00133660  func  vcParticleSystemEmitParticle
+comment vcParticleSystemEmitParticle Emits one particle of a particle system from outside, at a position with a velocity and a size (vcParticleSystemNewParticle), and puts the system in the update queue.
+00133980  func  vcParticleSystemMoved
+comment vcParticleSystemMoved The vcParticleSystem's moved callback: computes its bounds again (vcParticleSystemComputeBounds) unless it keeps a fixed box.
 001348B0  func  vcLineEffectDrawQuads
 comment vcLineEffectDrawQuads Draws the effect's points as quads that face the camera, tiled in a box around it.
 00135100  func  MeshLockVertexBuffer
@@ -26418,16 +26430,16 @@ comment TerrainDrawCellObjects Draws a node's indexed geometry with a distance-b
 comment SkyNodeDrawModels Draws every model of a sky node's vcObject (ModelDrawIndexed) with the camera's matrices and an identity matrix.
 00137080  func  vcSkySceneDraw
 comment vcSkySceneDraw Draws a node's geometry: resolves the object from vcObjectCacheHandle, builds its world transform from rotation or identity via Matrix3x3Identity/MatrixSetEulerAngles and Matrix4x4FromRotationAndTranslation, sets vertex shader 0x142 and stream source, calls RenderMaterialBind, enables lights with LightEnableFromObjectLists, sets texture stage states, and draws 5 vertices with D3DDevice_DrawVertices.
-001391E0  func  SceneObjectUpdateBounds
-comment SceneObjectUpdateBounds Recomputes the scene object's bounds and hit bounds from its radius and extent fields (0x108, 0x10C, 0x120, 0x124, 0x12C) with Matrix3x3MultiplyVectorTransposed and sine/cosine sweeps, writes them to 0x60-0x74, and passes them to SceneObjectInsertBoundsAndHitBounds.
+001391E0  func  vcBeamParticleSystemComputeBounds
+comment vcBeamParticleSystemComputeBounds Computes the box a beam particle system's beams can reach, from its emitter box, cone, speeds, life and acceleration, and puts it in the scene.
 00139710  func  SceneObjectSetRefCountedObject
-comment SceneObjectSetRefCountedObject Resolves the scene object from arg0 and stores arg1 into its 0xC8 reference slot, calling vcObjectAddRef on the new object and vcObjectRelease on the old one.
+comment SceneObjectSetRefCountedObject Sets the object a beam particle system draws its beams with (vcBeamParticleSystem.object), moving the references.
 00139780  func  vcBeamParticleSystemSetCount
-comment vcBeamParticleSystemSetCount Resizes the scene object's array of 0x4C-byte entries at 0x178 to arg1+1 entries with crt_free and crt_calloc, records the count at 0x170, then calls vcBeamParticleSystemBuildFreeList and clears 0x180.
+comment vcBeamParticleSystemSetCount Gives a beam particle system room for a number of beams (particle_capacity, a new array only when it changes), with every one free and its age at 0.
 00139960  func  SceneObjectRebuildBounds
-comment SceneObjectRebuildBounds Resolves the scene object and re-runs vcBeamParticleSystemSetCount with its current entry count at 0x170, then calls SceneObjectDeactivate.
-00139A40  func  ObjectSpawnParticle
-comment ObjectSpawnParticle Resolves the object handle arg0 to its object and calls ParticleSystemSpawnParticle with that object, arg3, arg4 and arg2, then schedules vcObjectReleaseLater on the handle and returns the object.
+comment SceneObjectRebuildBounds Restarts a beam particle system: frees every beam (vcBeamParticleSystemSetCount with the same capacity) and starts it (SceneObjectDeactivate). The weapons' set-up calls it.
+00139A40  func  vcBeamParticleSystemEmitParticle
+comment vcBeamParticleSystemEmitParticle Fires one beam of a beam particle system from outside, at a position with a velocity (vcBeamParticleSystemNewParticle), and puts the system in the update queue.
 0013A650  func  vcPhysiqueManagerGetFirstUnit
 comment vcPhysiqueManagerGetFirstUnit Resolves the object handle arg0 and returns the value of its 0x2720 field, probably the cosmetic unit count read by SceneObjectUpdateCosmeticUnits.
 0013AA50  func  RayIntersectObjectHierarchy
@@ -26441,11 +26453,11 @@ comment SceneObjectSetChild Stores the given object as the child at index arg1 i
 0013B9E0  func  vcObjectQueueDraw
 comment vcObjectQueueDraw Spawns one effect object per entry of the emitter's entry list via ArrayAppendSlot, positioning each with Matrix4x4FromRotationAndTranslation and gating emission on the object's flags, vcGameTime and the BoxGetCornersByDirection corner test.
 0013C310  func  vcGeometryTrailSetPointCount
-comment vcGeometryTrailSetPointCount Sets the scene object's point count, freeing the old node array and allocating a crt_calloc array of count+1 0x18-byte nodes linked through their +0x10/+0x14 fields, then stores the count and resets the current node.
+comment vcGeometryTrailSetPointCount Gives a trail room for a number of points (point_count, at most 127), a ring of them in points; with the number it already has it only empties them.
 0013C450  func  SceneObjectResetPointList
-comment SceneObjectResetPointList Resets the scene object's point list to its count via vcGeometryTrailSetPointCount, stamps vcGameTime into +0x114/+0x124, copies the object's position at +0x24 into the first node plus the value at +0xE4, and releases the object through vcObjectReleaseLater.
+comment SceneObjectResetPointList Starts a trail anew: empties it, lays its first point where the trail is, counts from now and puts it in the update queue. A trail effect's start and a heavy shot call it.
 0013C500  func  vcGeometryTrailSetMaterial
-comment vcGeometryTrailSetMaterial Replaces the scene object's referenced object at +0xBC, calling vcObjectAddRef on the new object and vcObjectRelease on the old one.
+comment vcGeometryTrailSetMaterial Sets the material a trail draws with (vcGeometryTrail.material), moving the references.
 0013CEA0  func  StringTableAddString
 comment StringTableAddString Finds the string with StringTableFindIndex, otherwise appends its bytes to the table's data buffer (growing it with crt_calloc/crt_free) and stores its index in the count array, then marks the owning object changed with vcObjectMarkChanged.
 0013D190  func  StringTableAddObjectName
@@ -26462,8 +26474,8 @@ comment RenderStateCacheReset Sets the render state global at 0x1BB3D8 to -1 and
 comment vcShadowDraw Renders a grid region by transforming the object's position and orientation, building a texture matrix with Matrix4x4Multiply and RenderToTexture, computing an alpha fade from vcGameTime against the object's timer fields, setting the D3D texture stage states, and drawing it with TerrainDrawTilesInBox after TransformSet and LightEnableFromObjectLists.
 0013EE70  func  ObjectSetReference
 comment ObjectSetReference Sets the object's reference field (offset 0) to arg1, releasing the old value with vcObjectRelease and addref'ing the new with vcObjectAddRef, then calls vcObjectMarkChanged.
-001421A0  func  TexturedGridBuildPositions
-comment TexturedGridBuildPositions Fills the 16-byte-entry table at 0x248FE8 with coordinates computed from the float table at 0x248DD8 and its two arguments (second coordinate fixed at 24.0), calling Vector3Normalize for each entry, up to the count at 0x2491E8.
+001421A0  func  WaterComputeSlopeNormals
+comment WaterComputeSlopeNormals Works out this frame's normal of each slope shape of the water's grid from its neighbours' heights times the wave's amplitude (GridSlopeNormals, after the flat one).
 00142F10  func  MeshDrawBezierSurface
 comment MeshDrawBezierSurface Looks up the object and its linked object list, then calls LightEnableFromObjectLists, TextureStageBind, D3DDevice_SetIndices and TransformSetOrDefault, locks the vertex buffer with VertexBufferLockSpace, writes cubic-Bezier-interpolated vertices tinted with the object's color at 0xC0..0xC8, and finishes with VertexBufferSetStream and D3DDevice_DrawVertices.
 001452F0  func  MotionFileUpdateFrames
@@ -26543,7 +26555,7 @@ comment WeaponFireMissiles Resolves the game object from weapon's handle, sends 
 00028320  func  WeaponFireCheck
 comment WeaponFireCheck Whether a weapon can fire now: its reload time (WeaponSpec.reload) has passed since its last shot (the weapon's +0x10) and the ammo it is handed covers the cost. With the time passed and the ammo short it sets its owner's flag 0x2000 and says no.
 00028380  func  WaterBulletHitPlaySound
-comment WaterBulletHitPlaySound Reads the primary and secondary scene object positions with ObjectGetPrimarySceneObjectPosition and ObjectGetSecondarySceneObjectPosition and then calls WaterPlayBulletHitSound for the two objects.
+comment WaterBulletHitPlaySound A shot or warhead hitting water: makes a splash and a ripple there (WaterEmitSplash, WaterEmitRipple) and plays the hit's sound (WaterPlayBulletHitSound).
 000283D0  func  PlayerShotStatsReset
 comment PlayerShotStatsReset Zeroes both players' counts of shots and missiles fired and hit (PlayerShotsFired, PlayerShotsHit, PlayerMissilesFired, PlayerMissilesHit) and sets VersusSurprisePlayer to none, as every session starts.
 00028410  func  VersusResultGetScores
@@ -26869,7 +26881,7 @@ comment GU11SniperGunPodWeaponSpecGet Returns the address of the static name tab
 000D08B0  func  GU11AntiMissileGunPodWeaponSpecGet
 comment GU11AntiMissileGunPodWeaponSpecGet Returns the address of the static name table that the first WeaponFamilyRegister type-manager setup fills; GunPodWeaponCreate stores the returned pointer on the element it creates.
 000D1320  func  SniperGunPodWeaponFire
-comment SniperGunPodWeaponFire Scales the scene object's float by arg2's +0x4C float and +0x4 count, calls WeaponFireCheck and, when it succeeds, takes the transform with SceneObjectGetAttachedTransform, creates an effect with EffectCreateInstance (type 0x27) and spawns arg2's +0x4 particles with ObjectSpawnParticle along a computed vector, then advances with vcObjectListGetNext and vcSoundPlayAtPoint and sets arg2+0x50.
+comment SniperGunPodWeaponFire Scales the scene object's float by arg2's +0x4C float and +0x4 count, calls WeaponFireCheck and, when it succeeds, takes the transform with SceneObjectGetAttachedTransform, creates an effect with EffectCreateInstance (type 0x27) and spawns arg2's +0x4 particles with vcBeamParticleSystemEmitParticle along a computed vector, then advances with vcObjectListGetNext and vcSoundPlayAtPoint and sets arg2+0x50.
 000D3A80  func  EntityUpdateAvoidanceSteering
 comment EntityUpdateAvoidanceSteering Resolves arg0's handle with GameObjectFromHandle, takes the handle in the object's first field as the owning object, probes forward from that owner with SceneSweepSphere and, when the object it returns (checked via vcSceneObjectGetUser and resolved with GameObjectFromHandle) lies ahead within the owner's size (Vector3DotProduct, Vector3CrossProduct, Vector3NormalizeReturnLength), probably computes an avoidance direction and blends it with VectorLerp into the object's vector at +0x2C, zeroing that vector when nothing is in the way.
 000D3FD0  func  MoveToPointSteeringSetControls
@@ -27009,15 +27021,15 @@ comment TerrainBuildMeshVertexBuffers Builds the terrain's mesh by setting up an
 0012CB90  func  TerrainBuildRenderTreeNode
 comment TerrainBuildRenderTreeNode Recursively builds a terrain render-tree node: it offsets the tile corners by the quadrant constants at 0x248D28-0x248D34, sets the tile's vertices with TerrainTileVertexSet, culls it with BoxTestPlanes (returning if the box is rejected), and while the depth is under MEM32(0x248D3C)+0xD8 recurses into its four children, otherwise passing the tile to TerrainQueueTile.
 00130E10  func  DecalBuildClipPlanes
-comment DecalBuildClipPlanes Builds a particle quad's corner vertices and normals from the given direction, calling OrthonormalBasisBuildFromDirection for the basis and VectorComputeCrossAndDot for each corner's normal.
+comment DecalBuildClipPlanes Makes the four planes that cut the terrain's triangles to a decal: the sides of the square of its size around its place, turned to the surface's normal.
 00131350  func  DecalBuildTextureMatrix
-comment DecalBuildTextureMatrix Builds a particle transform matrix from the given direction, calling OrthonormalBasisBuildFromDirection, MatrixRotateX by -pi/2, Matrix3x3Multiply, Matrix3x3Invert and Matrix4x4Multiply.
+comment DecalBuildTextureMatrix Makes the matrix that takes a point of the ground to a decal's texture: relative to the decal's place, in the frame of the surface's normal, scaled by one over its size.
 00137E30  func  vcBeamParticleSystemBuildFreeList
-comment vcBeamParticleSystemBuildFreeList Links the bounds entries of a SceneObject (count at +0x170, array at +0x178) into a list through each entry's +0x48 next pointer, clears +0x30 on every entry and stores the list head at +0x17C, as vcBeamParticleSystemSetCount does after setting the count.
-00139030  func  EffectInstanceCreateFromBox
-comment EffectInstanceCreateFromBox Resolves the object handle and, when the box data at +0x174 exists, transforms its planes with PlaneSetTransformInverse, gets the box corners for a direction with BoxGetCornersByDirection, appends a new instance slot with ArrayAppendSlot, and fills its identity transform, owner handle, plane distance and 0x32 duration fields.
-00139D00  func  SceneObjectUpdateBoundsIfEnabled
-comment SceneObjectUpdateBoundsIfEnabled Resolves the object handle and calls SceneObjectUpdateBounds for it unless the flag bit at +0xEC is set.
+comment vcBeamParticleSystemBuildFreeList Links a beam particle system's particles into its free list, keeping the first as the head of the live ones, with none alive.
+00139030  func  vcBeamParticleSystemQueueDraw
+comment vcBeamParticleSystemQueueDraw The vcBeamParticleSystem's draw callback: when it has live beams and its box is in view, queues vcBeamParticleSystemDraw for it.
+00139D00  func  vcBeamParticleSystemMoved
+comment vcBeamParticleSystemMoved The vcBeamParticleSystem's moved callback: computes its bounds again (vcBeamParticleSystemComputeBounds) unless it keeps a fixed box.
 00139FB0  func  vcPhysiqueManagerQueueDraw
 comment vcPhysiqueManagerQueueDraw Resolves the object handle and appends a new instance slot (vtable 0x145630, owner and 0x32 duration fields) with ArrayAppendSlot, first checking BoxClassifyAgainstPlanes when arg2 is 0.
 0013A1C0  func  ObjectRefArraySetElement
@@ -27214,8 +27226,8 @@ comment DirectFireWeaponShotHit Resolves a projectile's impact on the game objec
 comment GameObjectPlaceOnLocalGridStartMotion Reads the object from arg0, places it with GameObjectPlaceOnLocalGrid (which returns the placed object through edi) and starts it with MotionStart, returning MotionStart's result.
 001067C0  func  GameObjectPlaceOnLocalGridFromRef
 comment GameObjectPlaceOnLocalGridFromRef Reads the handle stored at arg0 and calls GameObjectPlaceOnLocalGrid with that handle plus the incoming arguments, returning the call's out value.
-0010BB60  func  GameObjectSpawnSpreadParticlesAndDestroy
-comment GameObjectSpawnSpreadParticlesAndDestroy For each of the object's effect slots it builds a random spread direction with DirectionBuildRandomSpread and a random range with RandomSpreadRange, spawns a particle system with ObjectSpawnParticleSystem, and when the handle's flag mask (0x3F800) equals 0x1B800 reads the primary scene object position with ObjectGetPrimarySceneObjectPosition before calling GameObjectDestroy.
+0010BB60  func  BurstEffectStart
+comment BurstEffectStart Starts a burst effect: emits its record's burst_count particles at its place, in random directions of the system's cone about its matrix at the system's speed plus the effect's scale (without gravity in the level, with the system's vertical pull zeroed), plays one of its sounds, makes a ripple too for a WaterSplashEffect handed a water, and destroys itself.
 0010EF50  func  SoundFindNearPointOrRegister
 comment SoundFindNearPointOrRegister Looks in the list of the sounds playing near a point (the cache and the spatial tree, SphereIntersectClassify) for one of the same class within 100 units and returns nonzero if there is one; otherwise it adds this sound to the fixed 8-entry list with its point, time and expiry from the class cache and returns zero. vcSoundPlayAtPoint and vcSoundPlayAtPointHeld use it to not play a sound over another.
 00112810  func  vcRandomAdvance
@@ -27235,15 +27247,15 @@ comment ObjectMotionStartPlayOnce Does the same motion-list insert on the object
 00121270  func  ObjectGetBoneWorldTransformThunk
 comment ObjectGetBoneWorldTransformThunk Forwards its four arguments straight to ObjectGetBoneWorldTransform.
 00122040  func  WaterQueueDraw
-comment WaterQueueDraw Resolves the object from its handle with vcClassByType/vcObjectCacheData, classifies the box against the object's planes with BoxClassifyAgainstPlanes and its corners with BoxGetCornersByDirection, and appends a record holding the box's transform, normal (Vector3Dot) and distance to an array with ArrayAppendSlot.
-00122300  func  ObjectSetReferencedObject
-comment ObjectSetReferencedObject Resolves the object handle through vcClassByType and the object cache, then releases the object held at +0xBC, adds a reference to the given object with vcObjectAddRef, stores it there and calls vcObjectMarkChanged.
+comment WaterQueueDraw The vcWater's draw callback: culls the water against the view and queues WaterDraw for it with its place and material.
+00122300  func  WaterSetMaterial
+comment WaterSetMaterial Sets the material a water draws with (vcWater.material), moving the references.
 00122380  func  WaterSetSecondMaterial
-comment WaterSetSecondMaterial Resolves the object handle through vcClassByType and the object cache, releases the object held at +0xF8, adds a reference to the given object with vcObjectAddRef, stores it there and writes the given value at +0x11C.
+comment WaterSetSecondMaterial Gives a water its second_material and how that is blended over the first (second_material_on: 1 added, 2 multiplied, 3 multiplied and doubled, 0 not drawn).
 0012F710  func  vcShadowQueueDraw
 comment vcShadowQueueDraw Tests the box built from the object at arg0 against the collision grid with TerrainBoxCoversDrawnTile and, when that reports a block, transforms the box planes with PlaneSetTransformInverse, classifies them with BoxClassifyAgainstPlanes and appends a corner slot made by BoxGetCornersByDirection through ArrayAppendSlot.
 001306F0  func  DecalMgrSetTerrain
-comment DecalMgrSetTerrain Sets the terrain the vcDecalMgr of the handle arg0 puts its decals on: stores the handle arg1 at +0x2C.
+comment DecalMgrSetTerrain Sets the terrain a decal manager puts its decals on (vcDecalMgr.terrain).
 00132CD0  func  vcParticleSystemQueueDraw
 comment vcParticleSystemQueueDraw Culls the system's box against the view and queues its draw.
 0013AFD0  func  ObjectCacheResolve
@@ -27281,7 +27293,7 @@ comment AIConditionTargetInRange The AI script's condition 0x0B (the table at 0x
 000A7390  func  AIConditionHasReturned
 comment AIConditionHasReturned The AI script's condition 0x17: GoIdle_HaveReturned asks for it true. Whether the float at ai+0xA0 less twice the one the type's record +0x30 points at is under distance.
 000123F0  func  VectorLength
-comment VectorLength Returns the length of the three floats at vector (the square root of x*x + y*y + z*z), rounded to a float; GameObjectFollowLinkedObject, GameObjectFindNearestPathSegment and ObjectScreenQuadListDraw use it.
+comment VectorLength Returns the length of the three floats at vector (the square root of x*x + y*y + z*z), rounded to a float; GameObjectFollowLinkedObject, GameObjectFindNearestPathSegment and LensFlareDraw use it.
 000395F0  func  GameObjectSetPlacement
 comment GameObjectSetPlacement Places the object of handle arg0 and its children: GameObjectUpdateHierarchyTransforms with the rotation vector arg1 and the move from its position (+0x7C) to the one arg2 points at (none when arg2 is null), then message 0x2AF9 over them with GameObjectSendMessageRecursive.
 000396A0  func  GameObjectMoveTo
