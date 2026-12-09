@@ -4,9 +4,9 @@
  *                 by a count the processor masks, the flags of an addition or a subtraction, the string
  *                 instructions, the 64-bit divisions, the calls of functions that stay recompiled
  *                 and through a pointer
- *    Version:     0.4.0
+ *    Version:     0.5.0
  *    Created:     26-10-2026
- *    Modified:    08-12-2026
+ *    Modified:    09-12-2026
  *    Author:      Sebastian Toyos
  *
  *    Each does what the Pentium III does: a shift's count is taken modulo 32 (64 for a 64-bit value), a
@@ -22,6 +22,8 @@
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+
+#include <math.h>
 
 #include "recomp_types.h"
 
@@ -282,10 +284,112 @@ static inline void invalid_jump(uint32_t value)
  * for is the x87's own, as the recompiled code works it out: its trigonometry, its conversions to
  * integers, its status word. */
 
+/* What the x87's arithmetic needs of the recompiler's runtime, written here as it has it (xboxrecomp's
+ * recomp_types.h, MIT, sp00nz: recomp_fp_round24, RECOMP_FCMP, recomp_frndint, recomp_fist,
+ * recomp_fp_trig_in_range and recomp_x87_sin, cos and tan), so that the decompiled C does not take them from
+ * the header the recompiler writes. What they read of the guest is still the recompiled code's: the control
+ * word and the status's condition bits (g_fp_control_word, g_fp_cc). */
+
+/* PC narrows the significand only: at 24 bits the exponent keeps the register's range, so a float's cast is
+ * right only inside float's range, and the rest goes the long way. */
+static inline double x87_round24(double x)
+{
+    double ax = fabs(x);
+    int e;
+
+    if ((ax <= 3.4028234663852886e38 && ax >= 1.1754943508222875e-38) || ax == 0.0
+        || x != x || ax == INFINITY)
+        return (double)(float)x;
+    x = frexp(x, &e);                      /* |x| in [0.5, 1): float-exact range */
+    return ldexp((double)(float)x, e);
+}
+
+/* FCOM's outcome: 2 unordered, -1 below, 1 above, 0 equal; and its condition bits C3 C2 C0 */
+static inline int x87_compare(double a, double b)
+{
+    return (a != a || b != b) ? 2 : a < b ? -1 : a > b ? 1 : 0;
+}
+
+static inline uint16_t x87_compare_bits(int outcome)
+{
+    return (uint16_t)(outcome == 2 ? 0x4500u : outcome < 0 ? 0x0100u : outcome > 0 ? 0u : 0x4000u);
+}
+
+/* FRNDINT: rounded as the control word's RC bits say */
+static inline double x87_rint(double value, uint16_t control)
+{
+    double rounded;
+
+    if (!isfinite(value))
+        return value;
+    switch ((control >> 10) & 3) {
+    case 1: rounded = floor(value); break;
+    case 2: rounded = ceil(value); break;
+    case 3: rounded = trunc(value); break;
+    default: {
+        double lo = floor(value), fraction = value - lo;
+
+        rounded = lo;
+        if (fraction > 0.5 || (fraction == 0.5 && fmod(lo, 2.0) != 0.0))
+            rounded = lo + 1.0;
+        break;
+    }
+    }
+    return rounded == 0.0 ? copysign(0.0, value) : rounded;
+}
+
+/* FIST(P) to BITS bits: the integer indefinite for what is out of range or not a number */
+static inline int64_t x87_store_int(double value, uint16_t control, unsigned bits)
+{
+    double rounded = x87_rint(value, control);
+    double limit = ldexp(1.0, (int)bits - 1);
+
+    if (!isfinite(rounded) || rounded < -limit || rounded >= limit)
+        return bits == 64 ? INT64_MIN : -(INT64_C(1) << (bits - 1));
+    return (int64_t)rounded;
+}
+
+/* Past 2^63 the trigonometry leaves the value as it was and sets C2 */
+static inline int x87_trig_in_range(double value)
+{
+    if (isfinite(value) && fabs(value) >= 0x1p63) {
+        g_fp_cc |= 0x0400u;
+        return 0;
+    }
+    g_fp_cc &= (uint16_t)~0x0400u;
+    return 1;
+}
+
+/* The x87 reduces the operand modulo pi/4 with a 66-bit pi, 0xC90FDAA22168C234C * 2^-66, not the true pi
+ * libm reduces with: the hardware returns f(x * (1 + D)), D = (pi - pi66) / pi66, where libm returns f(x).
+ * The shift is applied as a correction to libm's sine and cosine by angle addition, in the versine form,
+ * which keeps a result near a zero of the function accurate. For |x| <= pi/4 libm's value is returned. */
+#define X87_PI66_D 1.2874146789751208e-21 /* 0x1.8518e2da2e893p-70 */
+
+static inline int x87_reduces(double x)
+{
+    return isfinite(x) && fabs(x) > 0.78539816339744830962;
+}
+
+static inline void x87_sincos_pi66(double x, double *s, double *c)
+{
+    double e = x * X87_PI66_D, se, v, sx = sin(x), cx = cos(x);
+
+    if (fabs(e) < 1.4901161193847656e-08) { /* 2^-26 */
+        se = e; v = 0.0;
+    } else {
+        double h = sin(0.5 * e);
+
+        se = sin(e); v = 2.0 * h * h;
+    }
+    *s = sx + (cx * se - sx * v);
+    *c = cx - (sx * se + cx * v);
+}
+
 /* An arithmetic result as the x87 rounds it, under the control word's precision. */
 static inline double x87_round(double value)
 {
-    return RECOMP_FP_PC(value);
+    return (g_fp_control_word & 0x300u) ? value : x87_round24(value);
 }
 
 /* A float's bits as FLD loads them: a double, a signaling NaN made quiet (so a float loaded and stored
@@ -321,33 +425,18 @@ static inline void x87_push(double value)
     g_fp_stack[g_fp_top] = value;
 }
 
-/* The C runtime's x87 helpers (_CIacos, _CIasin, _CIfmod, _CIpow: tools/x86/x87.py, CRT_HELPERS), called
- * as the recompiled code calls them: the values onto its stack, the deepest first, the helper run with the
- * original's return address under it (x86_call), its result taken off. */
-void crt_CIacos(void);
-void crt_CIasin(void);
-void crt_CIfmod(void);
-void crt_CIpow(void);
+/* The C runtime's x87 helpers (_CIacos, _CIasin, _CIfmod, _CIpow: tools/x86/x87.py, CRT_HELPERS), with their
+ * values in and out as C's (src/crt_math.c): the original's return address, which the recompiled code's call
+ * pushes, is not needed. */
+double port_crt_acos(double x);
+double port_crt_asin(double x);
+double port_crt_fmod(double x, double y);
+double port_crt_pow(double x, double y);
 
-static inline double x87_crt1(void (*helper)(void), uint32_t return_address, double x)
-{
-    x87_push(x);
-    x86_call(helper, return_address, 0);
-    return x87_pop();
-}
-
-static inline double x87_crt2(void (*helper)(void), uint32_t return_address, double a, double b)
-{
-    x87_push(a);
-    x87_push(b);
-    x86_call(helper, return_address, 0);
-    return x87_pop();
-}
-
-#define x87_CIacos(return_address, x) x87_crt1(crt_CIacos, (return_address), (x))
-#define x87_CIasin(return_address, x) x87_crt1(crt_CIasin, (return_address), (x))
-#define x87_CIfmod(return_address, a, b) x87_crt2(crt_CIfmod, (return_address), (a), (b))
-#define x87_CIpow(return_address, a, b) x87_crt2(crt_CIpow, (return_address), (a), (b))
+#define x87_CIacos(return_address, x) port_crt_acos(x)
+#define x87_CIasin(return_address, x) port_crt_asin(x)
+#define x87_CIfmod(return_address, a, b) port_crt_fmod((a), (b))
+#define x87_CIpow(return_address, a, b) port_crt_pow((a), (b))
 
 static inline double double_from_bits(uint64_t bits)
 {
@@ -374,18 +463,39 @@ static inline int x87_unordered(double a, double b)
 /* FSIN and FCOS: past 2^63 the x87 leaves the value as it was. */
 static inline double x87_sin(double value)
 {
-    return recomp_fp_trig_in_range(value) ? recomp_x87_sin(value) : value;
+    double s, c;
+
+    if (!x87_trig_in_range(value))
+        return value;
+    if (!x87_reduces(value))
+        return sin(value);
+    x87_sincos_pi66(value, &s, &c);
+    return s;
 }
 
 static inline double x87_cos(double value)
 {
-    return recomp_fp_trig_in_range(value) ? recomp_x87_cos(value) : value;
+    double s, c;
+
+    if (!x87_trig_in_range(value))
+        return value;
+    if (!x87_reduces(value))
+        return cos(value);
+    x87_sincos_pi66(value, &s, &c);
+    return c;
 }
 
 /* FPTAN: the tangent, and the 1 it pushes after it, a NaN for an infinite or NaN angle. */
 static inline double x87_tan(double value)
 {
-    return recomp_fp_trig_in_range(value) ? recomp_x87_tan(value) : value;
+    double s, c;
+
+    if (!x87_trig_in_range(value))
+        return value;
+    if (!x87_reduces(value))
+        return tan(value);
+    x87_sincos_pi66(value, &s, &c);
+    return s / c;
 }
 
 static inline double x87_tan_one(double angle)
@@ -404,7 +514,7 @@ static inline uint32_t x86_parity_even(uint32_t value)
 /* FIST(P): rounded as the control word says (to nearest, the game's), the integer indefinite past range. */
 static inline uint64_t x87_fist(double value, uint32_t bits)
 {
-    return (uint64_t)recomp_fist(value, g_fp_control_word, bits);
+    return (uint64_t)x87_store_int(value, g_fp_control_word, bits);
 }
 
 /* The C runtime's _ftol2, which C's (int) of a float calls: the value rounded to nearest by FISTP, then
@@ -412,12 +522,12 @@ static inline uint64_t x87_fist(double value, uint32_t bits)
  * integer indefinite as FISTP gives them. EDX:EAX. */
 static inline uint64_t x87_ftol(double value)
 {
-    int64_t n = recomp_fist(value, g_fp_control_word, 64);
+    int64_t n = x87_store_int(value, g_fp_control_word, 64);
     uint32_t sign = float_to_bits((float)value), difference;
 
     if ((uint32_t)n == 0u && ((uint64_t)n >> 32 & 0x7FFFFFFFu) == 0u)
         return (uint64_t)n;
-    difference = float_to_bits((float)RECOMP_FP_PC(value - (double)n));
+    difference = float_to_bits((float)x87_round(value - (double)n));
     if (!(sign & 0x80000000u)) {
         if (difference > 0x80000000u)
             n -= 1;
@@ -431,7 +541,7 @@ static inline uint64_t x87_ftol(double value)
  * recompiled code keeps does not move while the decompiled C works), C3 C2 C0 as the outcome sets them. */
 static inline uint64_t x87_status(double a, double b, uint32_t depth)
 {
-    return (((uint32_t)(g_fp_top - (int)depth) & 7u) << 11) | RECOMP_FCMP_CC(RECOMP_FCMP(a, b));
+    return (((uint32_t)(g_fp_top - (int)depth) & 7u) << 11) | x87_compare_bits(x87_compare(a, b));
 }
 
 #endif

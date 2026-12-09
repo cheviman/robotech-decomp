@@ -1,9 +1,9 @@
 /**
  *    Name:        crt_math.c
  *    Description: the entries of the XDK's C runtime that compute with the x87, in C
- *    Version:     0.2.0
+ *    Version:     0.3.0
  *    Created:     01-12-2026
- *    Modified:    08-12-2026
+ *    Modified:    09-12-2026
  *    Author:      Sebastian Toyos
  *
  *    The game's maths from the C runtime: floor, modf, acos, asin, fmod, pow and the conversion of a float
@@ -151,15 +151,27 @@ static double arc(double x, int cosine)
     return x < 0.0 ? -magnitude : magnitude;
 }
 
+/* acos, asin, fmod and pow with their values in and out as C's, not on the x87's stack: what the decompiled
+ * C calls (x87_CIacos... in src/decompiled/x86.h), and the entries below take off the stack and put back */
+double port_crt_acos(double x)
+{
+    return arc(x, 1);
+}
+
+double port_crt_asin(double x)
+{
+    return arc(x, 0);
+}
+
 void crt_CIacos(void)
 {
-    decomp_FpPush(arc(pop(), 1));
+    decomp_FpPush(port_crt_acos(pop()));
     g_esp += 4u;
 }
 
 void crt_CIasin(void)
 {
-    decomp_FpPush(arc(pop(), 0));
+    decomp_FpPush(port_crt_asin(pop()));
     g_esp += 4u;
 }
 
@@ -183,12 +195,17 @@ static double remainder_of(double x, double y)
     return x;
 }
 
+double port_crt_fmod(double x, double y)
+{
+    return remainder_of(x, y);
+}
+
 /* _CIfmod: x in st(1) and y in st(0), the remainder of x / y with x's sign in their place */
 void crt_CIfmod(void)
 {
     double y = pop(), x = pop();
 
-    decomp_FpPush(remainder_of(x, y));
+    decomp_FpPush(port_crt_fmod(x, y));
     g_esp += 4u;
 }
 
@@ -280,11 +297,16 @@ static double power(double x, double y)
     return in_range(kind == 1 ? -result : result);
 }
 
+double port_crt_pow(double x, double y)
+{
+    return power(x, y);
+}
+
 /* _CIpow: x in st(1) and y in st(0), x^y in their place */
 void crt_CIpow(void)
 {
     double y = pop(), x = pop();
 
-    decomp_FpPush(power(x, y));
+    decomp_FpPush(port_crt_pow(x, y));
     g_esp += 4u;
 }
