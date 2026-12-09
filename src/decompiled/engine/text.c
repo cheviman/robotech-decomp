@@ -15,7 +15,7 @@
 uint32_t vcFontDrawString(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6, uint32_t arg7)
 {
 	uint8_t ebx_2 = 0, ecx = 0;
-	uint32_t dword_count = 0, eax = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, push_pointer = 0, shader = 0, stage = 0, texture = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, ignored = 0;
 	uint32_t stack_8 = 0, saved_eax = 0, stack_14 = 0, stack_18 = 0, saved_arg1 = 0, stack_200000 = 0;
 	float stack = 0, stack_C = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0;
@@ -46,11 +46,8 @@ uint32_t vcFontDrawString(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t 
 		eax = vcObjectCacheData;
 	if (eax == 0u)
 		return eax;
-	stage = 0u;
-	texture = eax;
-	TextureStageBind(edx, texture, stage);
-	shader = 0x144u;
-	VertexShaderSetCurrent(shader, &eax, &ignored);
+	TextureStageBind(edx, eax, 0u);
+	VertexShaderSetCurrent(0x144u, &eax, &ignored);
 	ebx = 0u;
 	if ((int32_t)edi <= 0)
 		return eax;
@@ -62,8 +59,7 @@ uint32_t vcFontDrawString(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t 
 		if ((int32_t)edi >= 0x40)
 			stack_14 = 0x40u;
 		edi = (int32_t)(stack_14 * 0x70u) >> 2;
-		dword_count = edi + 5u;
-		eax = x86_call(D3DDevice_BeginPush_4, 0x0013E0ABu, 1, dword_count);
+		eax = x86_call(D3DDevice_BeginPush_4, 0x0013E0ABu, 1, edi + 5u);
 		MEM32(eax + 8u) = (edi << 18) + 0x40001818u;
 		MEM32(eax) = 0x417FCu;
 		MEM32(eax + 4u) = 8u;
@@ -187,10 +183,7 @@ uint32_t vcFontDrawString(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t 
 		}
 		MEM32(edx) = 0x417FCu;
 		MEM32(edx + 4u) = 0u;
-		push_pointer = edx + 8u;
-		x86_call(D3DDevice_EndPush, 0x0013E390u, 1, push_pointer);
-		ignored_2 = g_eax;
-		ignored = g_ecx;
+		x86_call(D3DDevice_EndPush, 0x0013E390u, 1, edx + 8u);
 		ebx = saved_eax;
 		eax = stack_8 - stack_14;
 		stack_8 = eax;

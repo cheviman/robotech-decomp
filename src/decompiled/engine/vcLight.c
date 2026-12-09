@@ -15,13 +15,11 @@
    quadtree). */
 uint32_t vcLight_Create(uint32_t edx)
 {
-	uint32_t eax = 0, size = 0;
+	uint32_t eax = 0;
 
-	size = 0x40u;
 	g_edx = edx;
-	x86_call(crt_malloc, 0x00127FD7u, 1, size);
+	x86_call(crt_malloc, 0x00127FD7u, 1, 0x40u);
 	eax = g_eax;
-	edx = g_edx;
 	MEM32(eax) = 0x3F000000u;
 	MEM32(eax + 4u) = 0x3F000000u;
 	MEM32(eax + 8u) = 0x3F000000u;
@@ -44,37 +42,28 @@ uint32_t vcLight_Create(uint32_t edx)
 /* The destroy callback of vcLight: takes its entry (+0x3C) out of the lights' quadtree and frees it. */
 uint32_t vcLight_Destroy(uint32_t edx, uint32_t object)
 {
-	uint32_t eax = 0, entry = 0, esi = 0, ignored = 0, ignored_2 = 0, ptr = 0, tree = 0;
+	uint32_t eax = 0, ignored = 0, vc_light = 0;
 
-	esi = object;
-	entry = vcLight_quadtree_entry(esi);
-	tree = vcLightQuadtree;
-	vcQuadtreeRemove(tree, entry, &ignored, &edx);
-	ptr = esi;
+	vc_light = object;
+	vcQuadtreeRemove(vcLightQuadtree, vcLight_quadtree_entry(vc_light), &ignored, &edx);
 	g_edx = edx;
-	x86_call(crt_free, 0x0012803Bu, 1, ptr);
+	x86_call(crt_free, 0x0012803Bu, 1, vc_light);
 	eax = g_eax;
-	ignored_2 = g_ecx;
-	edx = g_edx;
 	return eax;
 }
 
 /* Hands back the size of a vcLight: 0x40 bytes. */
 uint32_t vcLight_GetSize(void)
 {
-	uint32_t eax = 0;
-
-	eax = 0x40u;
-	return eax;
+	return 0x40u;
 }
 
 /* Destroys the world quadtree at 0x240C0C with vcQuadtreeDestroy and clears the global. */
 uint32_t LightQuadtreeDestroy(uint32_t edx)
 {
-	uint32_t ignored = 0, tree = 0;
+	uint32_t ignored = 0;
 
-	tree = vcLightQuadtree;
-	vcQuadtreeDestroy(tree, &ignored, &edx);
+	vcQuadtreeDestroy(vcLightQuadtree, &ignored, &edx);
 	vcLightQuadtree = 0u;
 	return edx;
 }
@@ -108,7 +97,7 @@ uint32_t vcLight_Copy(uint32_t handle, uint32_t source)
    into the quadtree with vcQuadtreeInsert when it has no node, and calls SceneBoundsTreeGiveLight. */
 uint32_t QuadtreeObjectInsert(uint32_t handle, uint32_t position)
 {
-	uint32_t centre = 0, eax = 0, ecx = 0, edi = 0, esi = 0, frame = 0, ignored = 0, object = 0, radius = 0, tree = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, frame = 0, ignored = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
@@ -148,15 +137,10 @@ uint32_t QuadtreeObjectInsert(uint32_t handle, uint32_t position)
 	MEM32(esi + 0x18u) = 0x48F42400u;
 	if (eax == 0u)
 	{
-		object = edi;
-		radius = 0x48F42400u;
-		centre = frame;
-		tree = vcLightQuadtree;
-		vcQuadtreeInsert(tree, centre, radius, object, &eax, &ignored);
+		vcQuadtreeInsert(vcLightQuadtree, frame, 0x48F42400u, edi, &eax, &ignored);
 		MEM32(esi + 0x3Cu) = eax;
 	}
-	handle = edi;
-	eax = SceneBoundsTreeGiveLight(handle);
+	eax = SceneBoundsTreeGiveLight(edi);
 	g_esp = g_esp + 0xCu;
 	return eax;
 }
@@ -166,7 +150,7 @@ uint32_t QuadtreeObjectInsert(uint32_t handle, uint32_t position)
    SceneBoundsTreeGiveLight. */
 uint32_t QuadtreeObjectMove(uint32_t handle, uint32_t position, uint32_t radius)
 {
-	uint32_t centre = 0, centre_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, entry = 0, esi = 0, ignored = 0, ignored_2 = 0, object = 0, radius_2 = 0, tree = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0;
 	uint32_t stack_1FFFF8 = 0;
 
 	stack_1FFFF8 = radius;
@@ -196,36 +180,22 @@ uint32_t QuadtreeObjectMove(uint32_t handle, uint32_t position, uint32_t radius)
 	if (MEM32(esi + 0x3Cu) != 0u)
 	{
 		if ((MEM8(esi + 0x2Cu) & 1u) == 0u)
-		{
-			handle = ebx;
-			SceneBoundsTreeGiveLight(handle);
-		}
-		radius_2 = stack_1FFFF8;
-		centre = edi;
-		entry = MEM32(esi + 0x3Cu);
-		tree = vcLightQuadtree;
-		vcQuadtreeMove(tree, entry, centre, radius_2, &ignored_2, &ignored);
+			SceneBoundsTreeGiveLight(ebx);
+		vcQuadtreeMove(vcLightQuadtree, MEM32(esi + 0x3Cu), edi, stack_1FFFF8, &ignored_2, &ignored);
 		MEM32(esi + 0xCu) = MEM32(edi);
 		MEM32(esi + 0x10u) = MEM32(edi + 4u);
-		handle = ebx;
 		MEM32(esi + 0x14u) = MEM32(edi + 8u);
 		MEM32(esi + 0x18u) = stack_1FFFF8;
-		eax = SceneBoundsTreeGiveLight(handle);
+		eax = SceneBoundsTreeGiveLight(ebx);
 		return eax;
 	}
-	object = ebx;
-	radius = stack_1FFFF8;
-	centre_2 = edi;
-	tree = vcLightQuadtree;
-	vcQuadtreeInsert(tree, centre_2, radius, object, &eax, &ignored);
+	vcQuadtreeInsert(vcLightQuadtree, edi, stack_1FFFF8, ebx, &eax, &ignored);
 	MEM32(esi + 0x3Cu) = eax;
 	MEM32(esi + 0xCu) = MEM32(edi);
 	MEM32(esi + 0x10u) = MEM32(edi + 4u);
-	handle = ebx;
 	MEM32(esi + 0x14u) = MEM32(edi + 8u);
 	MEM32(esi + 0x18u) = stack_1FFFF8;
-	eax = SceneBoundsTreeGiveLight(handle);
-	return eax;
+	return SceneBoundsTreeGiveLight(ebx);
 }
 
 /* Removes the object from the quadtree with vcQuadtreeRemove and clears its node when the flag argument
@@ -233,7 +203,7 @@ uint32_t QuadtreeObjectMove(uint32_t handle, uint32_t position, uint32_t radius)
    offset 0x28. */
 void QuadtreeObjectSetEnabled(uint32_t handle, uint32_t enabled)
 {
-	uint32_t centre = 0, centre_2 = 0, eax = 0, ecx = 0, edi = 0, edx = 0, entry = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, object = 0, radius = 0, radius_2 = 0, tree = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
 	uint32_t stack = 0;
 	uint32_t t1 = 0;
 
@@ -275,9 +245,7 @@ void QuadtreeObjectSetEnabled(uint32_t handle, uint32_t enabled)
 		eax = MEM32(esi + 0x3Cu);
 		if (eax != 0u)
 		{
-			entry = eax;
-			tree = vcLightQuadtree;
-			vcQuadtreeRemove(tree, entry, &ignored_2, &ignored);
+			vcQuadtreeRemove(vcLightQuadtree, eax, &ignored_2, &ignored);
 			MEM32(esi + 0x3Cu) = 0u;
 		}
 		MEM32(esi + 0x28u) = edi;
@@ -289,20 +257,12 @@ void QuadtreeObjectSetEnabled(uint32_t handle, uint32_t enabled)
 	ecx = frame;
 	if (t1 == 0u)
 	{
-		radius = stack;
-		centre = ecx;
-		entry = 0u;
-		tree = edx;
-		vcQuadtreeMove(tree, entry, centre, radius, &ignored_2, &ignored);
+		vcQuadtreeMove(edx, 0u, ecx, stack, &ignored_2, &ignored);
 		MEM32(esi + 0x28u) = edi;
 		g_esp = g_esp + 0xCu;
 		return;
 	}
-	object = eax;
-	radius_2 = stack;
-	centre_2 = ecx;
-	tree = edx;
-	vcQuadtreeInsert(tree, centre_2, radius_2, object, &eax, &ignored);
+	vcQuadtreeInsert(edx, ecx, stack, eax, &eax, &ignored);
 	MEM32(esi + 0x28u) = edi;
 	MEM32(esi + 0x3Cu) = eax;
 	g_esp = g_esp + 0xCu;
@@ -312,7 +272,7 @@ void QuadtreeObjectSetEnabled(uint32_t handle, uint32_t enabled)
    allows, inserts it with vcQuadtreeInsert and then with SceneBoundsTreeGiveLight. */
 void SceneObjectInsertIntoTrees(uint32_t handle)
 {
-	uint32_t centre = 0, eax = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, object = 0, radius = 0, tree = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, ignored = 0;
 
 	edi = handle;
 	if (edi != vcObjectCacheHandle)
@@ -333,15 +293,10 @@ void SceneObjectInsertIntoTrees(uint32_t handle)
 		return;
 	if (MEM32(esi + 0x3Cu) == 0u)
 	{
-		object = edi;
-		radius = MEM32(esi + 0x18u);
-		centre = esi + 0xCu;
-		tree = vcLightQuadtree;
-		vcQuadtreeInsert(tree, centre, radius, object, &eax, &ignored);
+		vcQuadtreeInsert(vcLightQuadtree, esi + 0xCu, MEM32(esi + 0x18u), edi, &eax, &ignored);
 		MEM32(esi + 0x3Cu) = eax;
 	}
-	handle = edi;
-	SceneBoundsTreeGiveLight(handle);
+	SceneBoundsTreeGiveLight(edi);
 }
 
 /* Adds object edi to one of two lists on esi (chosen by the flags at object+0x2C), returning early if it
@@ -351,7 +306,7 @@ void SceneObjectInsertIntoTrees(uint32_t handle)
 void SceneObjectListAdd(uint32_t edx, uint32_t esi, uint32_t edi)
 {
 	uint8_t eax_2 = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, out = 0, vector = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, frame = 0, ignored = 0, ignored_3 = 0;
 	double f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -377,17 +332,8 @@ void SceneObjectListAdd(uint32_t edx, uint32_t esi, uint32_t edi)
 		if ((eax_2 & 4u) == 0u)
 		{
 			if ((eax_2 & 8u) != 0u)
-			{
-				vector = edx + 0xCu;
-				matrix = esi + 4u;
-				out = edx + 0x30u;
-				Matrix3x3MultiplyVectorTransposed(out, matrix, vector, &ignored_3, &ignored);
-			}
-			handle = edi;
-			x86_call(vcObjectAddRef_entry, 0x00128A1Du, 1, handle);
-			eax = g_eax;
-			ignored = g_ecx;
-			ignored_2 = g_edx;
+				Matrix3x3MultiplyVectorTransposed(edx + 0x30u, esi + 4u, edx + 0xCu, &ignored_3, &ignored);
+			eax = vcObjectAddRef(edi);
 			MEM32(MEM32(esi + 0x40u) + MEM32(esi + 0x38u) * 4u) = eax;
 			MEM32(esi + 0x38u) = MEM32(esi + 0x38u) + 1u;
 			g_esp = g_esp + 0xCu;
@@ -409,11 +355,7 @@ void SceneObjectListAdd(uint32_t edx, uint32_t esi, uint32_t edi)
 		MEMF(eax) = (float)x87_round(x87_round(FLOAT_AT(ebx + 0x18u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 0xCu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t2;
-		handle = edi;
-		x86_call(vcObjectAddRef_entry, 0x00128A1Du, 1, handle);
-		eax = g_eax;
-		ignored = g_ecx;
-		ignored_2 = g_edx;
+		eax = vcObjectAddRef(edi);
 		MEM32(MEM32(esi + 0x40u) + MEM32(esi + 0x38u) * 4u) = eax;
 		MEM32(esi + 0x38u) = MEM32(esi + 0x38u) + 1u;
 		g_esp = g_esp + 0xCu;
@@ -434,11 +376,7 @@ void SceneObjectListAdd(uint32_t edx, uint32_t esi, uint32_t edi)
 			eax++;
 		} while ((int32_t)eax < (int32_t)MEM32(esi + 0x58u));
 	}
-	handle = edi;
-	x86_call(vcObjectAddRef_entry, 0x0012890Fu, 1, handle);
-	eax = g_eax;
-	ignored = g_ecx;
-	ignored_2 = g_edx;
+	eax = vcObjectAddRef(edi);
 	MEM32(MEM32(esi + 0x4Cu) + MEM32(esi + 0x44u) * 4u) = eax;
 	MEM32(esi + 0x44u) = MEM32(esi + 0x44u) + 1u;
 	g_esp = g_esp + 0xCu;
@@ -452,7 +390,7 @@ void SceneGraphCollectObjects(uint32_t node, uint32_t query, uint32_t inside, ui
 {
 	uint32_t zero = 0;
 	uint8_t eax_2 = 0;
-	uint32_t box = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, frame = 0, position = 0, segment = 0, sphere = 0, sphere_a = 0, sphere_b = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, frame = 0;
 	uint32_t saved_eax = 0, saved_inside = 0, saved_node = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -464,9 +402,7 @@ void SceneGraphCollectObjects(uint32_t node, uint32_t query, uint32_t inside, ui
 	edi = node;
 	if (ebp == 0u)
 	{
-		sphere_b = edi + 0x1Cu;
-		sphere_a = MEM32(ebx);
-		eax = SphereOverlapTest(sphere_a, sphere_b);
+		eax = SphereOverlapTest(MEM32(ebx), edi + 0x1Cu);
 		if (eax == 0u)
 		{
 			g_esp = g_esp + 0x10u;
@@ -506,31 +442,19 @@ void SceneGraphCollectObjects(uint32_t node, uint32_t query, uint32_t inside, ui
 						if (saved_inside != 0u)
 						{
 							edx = edi;
-							edi = MEM32(ebp + 0x10u);
-							esi = ebx;
-							SceneObjectListAdd(edx, esi, edi);
+							SceneObjectListAdd(edx, ebx, MEM32(ebp + 0x10u));
 						}
 						else
 						{
-							sphere_b = ebp;
-							sphere_a = MEM32(ebx);
-							eax = SphereOverlapTest(sphere_a, sphere_b);
+							eax = SphereOverlapTest(MEM32(ebx), ebp);
 							if (eax != 0u)
 							{
-								position = ebx + 0x28u;
-								edx = ebx + 4u;
-								segment = ebp;
-								esi = frame;
-								CollisionTransformSegmentToLocalSpace(edx, esi, segment, position);
-								box = MEM32(ebx + 0x34u);
-								sphere = frame;
-								eax = SphereIntersectsBox(sphere, box);
+								CollisionTransformSegmentToLocalSpace(ebx + 4u, frame, ebp, ebx + 0x28u);
+								eax = SphereIntersectsBox(frame, MEM32(ebx + 0x34u));
 								if (eax != 0u)
 								{
 									edx = edi;
-									edi = MEM32(ebp + 0x10u);
-									esi = ebx;
-									SceneObjectListAdd(edx, esi, edi);
+									SceneObjectListAdd(edx, ebx, MEM32(ebp + 0x10u));
 								}
 							}
 						}
@@ -545,31 +469,19 @@ void SceneGraphCollectObjects(uint32_t node, uint32_t query, uint32_t inside, ui
 					if (saved_inside != 0u)
 					{
 						edx = edi;
-						edi = MEM32(ebp + 0x10u);
-						esi = ebx;
-						SceneObjectListAdd(edx, esi, edi);
+						SceneObjectListAdd(edx, ebx, MEM32(ebp + 0x10u));
 					}
 					else
 					{
-						sphere_b = ebp;
-						sphere_a = MEM32(ebx);
-						eax = SphereOverlapTest(sphere_a, sphere_b);
+						eax = SphereOverlapTest(MEM32(ebx), ebp);
 						if (eax != 0u)
 						{
-							position = ebx + 0x28u;
-							edx = ebx + 4u;
-							segment = ebp;
-							esi = frame;
-							CollisionTransformSegmentToLocalSpace(edx, esi, segment, position);
-							box = MEM32(ebx + 0x34u);
-							sphere = frame;
-							eax = SphereIntersectsBox(sphere, box);
+							CollisionTransformSegmentToLocalSpace(ebx + 4u, frame, ebp, ebx + 0x28u);
+							eax = SphereIntersectsBox(frame, MEM32(ebx + 0x34u));
 							if (eax != 0u)
 							{
 								edx = edi;
-								edi = MEM32(ebp + 0x10u);
-								esi = ebx;
-								SceneObjectListAdd(edx, esi, edi);
+								SceneObjectListAdd(edx, ebx, MEM32(ebp + 0x10u));
 							}
 						}
 					}
@@ -593,40 +505,16 @@ void SceneGraphCollectObjects(uint32_t node, uint32_t query, uint32_t inside, ui
 	}
 	esi = flagged_only;
 	if (MEM32(eax + 4u) != 0u)
-	{
-		flagged_only = esi;
-		inside = ebp;
-		query = ebx;
-		node = eax;
-		SceneGraphCollectObjects(node, query, inside, flagged_only);
-	}
+		SceneGraphCollectObjects(eax, ebx, ebp, esi);
 	eax = MEM32(edi + 0x10u);
 	if (MEM32(eax + 4u) != 0u)
-	{
-		flagged_only = esi;
-		inside = ebp;
-		query = ebx;
-		node = eax;
-		SceneGraphCollectObjects(node, query, inside, flagged_only);
-	}
+		SceneGraphCollectObjects(eax, ebx, ebp, esi);
 	eax = MEM32(edi + 0x14u);
 	if (MEM32(eax + 4u) != 0u)
-	{
-		flagged_only = esi;
-		inside = ebp;
-		query = ebx;
-		node = eax;
-		SceneGraphCollectObjects(node, query, inside, flagged_only);
-	}
+		SceneGraphCollectObjects(eax, ebx, ebp, esi);
 	eax = MEM32(edi + 0x18u);
 	if (MEM32(eax + 4u) != 0u)
-	{
-		flagged_only = esi;
-		inside = ebp;
-		query = ebx;
-		node = eax;
-		SceneGraphCollectObjects(node, query, inside, flagged_only);
-	}
+		SceneGraphCollectObjects(eax, ebx, ebp, esi);
 	g_esp = g_esp + 0x10u;
 }
 
@@ -635,7 +523,7 @@ void SceneGraphCollectObjects(uint32_t node, uint32_t query, uint32_t inside, ui
    back through the out pointers. */
 uint32_t SceneGraphCollectObjectsWithTransform(uint32_t matrix, uint32_t position, uint32_t box, uint32_t sphere, uint32_t capacity, uint32_t handles, uint32_t second_capacity, uint32_t second_handles, uint32_t present_count, uint32_t present_handles, uint32_t second_present_count, uint32_t second_present_handles, uint32_t flagged_only, uint32_t count, uint32_t second_count)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, flagged_only_2 = 0, frame = 0, inside = 0, node = 0, query = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
 
 	g_esp = g_esp - 0x60u;
 	frame = g_esp;
@@ -674,16 +562,12 @@ uint32_t SceneGraphCollectObjectsWithTransform(uint32_t matrix, uint32_t positio
 	MEM32(frame + 0x2Cu) = edx;
 	edx = sphere;
 	MEM32(frame + 0x30u) = eax;
-	flagged_only_2 = flagged_only;
 	MEM32(frame + 0x34u) = box;
 	MEM32(frame) = edx;
 	edx = vcLightQuadtree;
-	inside = 0u;
 	MEM32(frame + 0x38u) = 0u;
 	MEM32(frame + 0x44u) = 0u;
-	query = frame;
-	node = MEM32(edx + 4u);
-	SceneGraphCollectObjects(node, query, inside, flagged_only_2);
+	SceneGraphCollectObjects(MEM32(edx + 4u), frame, 0u, flagged_only);
 	eax = count;
 	if (eax != 0u)
 		MEM32(eax) = MEM32(frame + 0x38u);
@@ -848,9 +732,8 @@ uint32_t LightListComputeColor(uint32_t position, uint32_t normal, uint32_t ambi
 	stack_1FFFF0 = x87_fist((float)x87_round(FLOAT_AT(frame + 0xCu) * 255.0), 0x20u);
 	MEM32(frame + 0x18u) = x87_fist((float)x87_round(FLOAT_AT(frame + 0x10u) * 255.0), 0x20u);
 	MEM32(frame + 0x1Cu) = x87_fist((float)x87_round(FLOAT_AT(frame + 0x14u) * 255.0), 0x20u);
-	eax_2 = (((((x87_fist((float)x87_round(x87_float(alpha) * 255.0), 0x20u) << 8) + stack_1FFFF0) << 8) + MEM32(frame + 0x18u)) << 8) + MEM32(frame + 0x1Cu);
 	g_esp = g_esp + 0x30u;
-	return eax_2;
+	return (((((x87_fist((float)x87_round(x87_float(alpha) * 255.0), 0x20u) << 8) + stack_1FFFF0) << 8) + MEM32(frame + 0x18u)) << 8) + MEM32(frame + 0x1Cu);
 }
 
 /* For each object handle in the array, resolves it through vcClassByType, drops the entry with
@@ -858,7 +741,7 @@ uint32_t LightListComputeColor(uint32_t position, uint32_t normal, uint32_t ambi
    the survivors and zero-fills the tail, returning the surviving count in eax. */
 uint32_t ObjectArrayFilterValidObjects(uint32_t count, uint32_t handles, uint32_t sphere)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, sphere_a = 0, sphere_b = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, frame = 0;
 	uint32_t stack = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -892,18 +775,12 @@ uint32_t ObjectArrayFilterValidObjects(uint32_t count, uint32_t handles, uint32_
 				MEM32(frame + 0xCu) = MEM32(eax + 0x18u);
 				MEM32(frame) = MEM32(eax + 0xCu);
 				MEM32(frame + 4u) = MEM32(eax + 0x10u);
-				sphere_b = sphere;
-				sphere_a = frame;
 				MEM32(frame + 8u) = MEM32(eax + 0x14u);
-				eax = SphereIntersectClassify(sphere_a, sphere_b);
+				eax = SphereIntersectClassify(frame, sphere);
 				if (eax == 0u)
 				{
 					stack = MEM32(edi + esi * 4u);
-					handle = stack;
-					x86_call(vcObjectRelease_entry, 0x0012910Au, 1, handle);
-					ignored = g_eax;
-					ignored_2 = g_ecx;
-					ignored_3 = g_edx;
+					vcObjectRelease(stack);
 				}
 				else
 				{
@@ -914,20 +791,15 @@ uint32_t ObjectArrayFilterValidObjects(uint32_t count, uint32_t handles, uint32_
 			else
 			{
 				stack = MEM32(edi + esi * 4u);
-				handle = stack;
-				x86_call(vcObjectRelease_entry, 0x0012910Au, 1, handle);
-				ignored = g_eax;
-				ignored_2 = g_ecx;
-				ignored_3 = g_edx;
+				vcObjectRelease(stack);
 			}
 			esi++;
 		} while ((int32_t)esi < (int32_t)ebp);
 	}
 	if ((int32_t)ebx < (int32_t)ebp)
 		x86_rep_stos32(edi + ebx * 4u, 0u, ebp - ebx);
-	eax = ebx;
 	g_esp = g_esp + 0x10u;
-	return eax;
+	return ebx;
 }
 
 /* The load callback of vcLight: reads its record by the version (two triples, its words and its flags at
@@ -935,7 +807,7 @@ uint32_t ObjectArrayFilterValidObjects(uint32_t count, uint32_t handles, uint32_
    (QuadtreeObjectInsert, QuadtreeObjectMove). Hands back 1. */
 uint32_t vcLight_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t object)
 {
-	uint32_t buffer = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, file_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, position = 0, radius = 0, to = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_eax_2 = 0, saved_eax = 0, saved_handle = 0;
 
 	g_esp = g_esp - 0x14u;
@@ -946,17 +818,11 @@ uint32_t vcLight_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t
 	if (ebp >= 2u)
 	{
 		esi = object;
-		buffer = esi;
-		file_2 = edi;
-		count = 1u;
-		FileReadTriples(file_2, buffer, count, &ignored, &ignored_2);
+		FileReadTriples(edi, esi, 1u, &ignored, &ignored_2);
 	}
 	else
 	{
-		buffer = frame + 4u;
-		file_2 = edi;
-		count = 1u;
-		FileReadQuads(file_2, buffer, count);
+		FileReadQuads(edi, frame + 4u, 1u);
 		esi = object;
 		ecx = MEM32(frame + 8u);
 		MEMF(esi) = (float)FLOAT_AT(frame + 4u);
@@ -965,78 +831,40 @@ uint32_t vcLight_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t
 		MEM32(esi + 8u) = edx;
 	}
 	eax = esi + 0xCu;
-	count = 1u;
-	buffer = eax;
-	file_2 = edi;
 	saved_eax = eax;
-	FileReadTriples(file_2, buffer, count, &ignored, &ignored_2);
+	FileReadTriples(edi, eax, 1u, &ignored, &ignored_2);
 	eax = esi + 0x18u;
-	to = eax;
-	file_2 = edi;
 	saved_eax_2 = eax;
-	x86_call(vcFileReadU32_entry, 0x00129197u, 2, file_2, to);
-	ignored_2 = g_edx;
+	vcFileReadU32(edi, eax);
 	if (ebp < 3u)
-	{
-		to = frame;
-		file_2 = edi;
-		x86_call(vcFileReadU32_entry, 0x001291AAu, 2, file_2, to);
-		ignored_2 = g_edx;
-	}
-	to = esi + 0x1Cu;
-	file_2 = edi;
-	x86_call(vcFileReadU32_entry, 0x001291B7u, 2, file_2, to);
-	ignored_2 = g_edx;
-	to = esi + 0x20u;
-	file_2 = edi;
-	x86_call(vcFileReadU32_entry, 0x001291C1u, 2, file_2, to);
-	ignored_2 = g_edx;
+		vcFileReadU32(edi, frame);
+	vcFileReadU32(edi, esi + 0x1Cu);
+	vcFileReadU32(edi, esi + 0x20u);
 	ebx = esi + 0x24u;
-	to = ebx;
-	file_2 = edi;
-	x86_call(vcFileReadU32_entry, 0x001291CBu, 2, file_2, to);
-	ignored_2 = g_edx;
-	to = esi + 0x28u;
-	file_2 = edi;
-	x86_call(vcFileReadU32_entry, 0x001291D5u, 2, file_2, to);
-	ignored_2 = g_edx;
-	to = esi + 0x2Cu;
-	file_2 = edi;
-	x86_call(vcFileReadU32_entry, 0x001291DFu, 2, file_2, to);
-	ignored_2 = g_edx;
+	vcFileReadU32(edi, ebx);
+	vcFileReadU32(edi, esi + 0x28u);
+	vcFileReadU32(edi, esi + 0x2Cu);
 	if (ebp < 2u)
-	{
-		to = frame;
-		file_2 = edi;
-		x86_call(vcFileReadU32_entry, 0x001291F2u, 2, file_2, to);
-		ignored_2 = g_edx;
-	}
+		vcFileReadU32(edi, frame);
 	ebx = MEM32(ebx);
 	if (ebx == 8u)
 		MEM32(saved_eax_2) = 0x48F42400u;
 	if ((ebx & 8u) == 0u)
 	{
-		radius = 0xBF800000u;
-		position = saved_eax;
-		handle = saved_handle;
-		QuadtreeObjectMove(handle, position, radius);
-		eax = 1u;
+		QuadtreeObjectMove(saved_handle, saved_eax, 0xBF800000u);
 		g_esp = g_esp + 0x14u;
-		return eax;
+		return 1u;
 	}
-	position = 0u;
-	handle = saved_handle;
-	QuadtreeObjectInsert(handle, position);
-	eax = 1u;
+	QuadtreeObjectInsert(saved_handle, 0u);
 	g_esp = g_esp + 0x14u;
-	return eax;
+	return 1u;
 }
 
 /* Registers the vcLight class (class 3, version 3) with its callbacks and makes the quadtree the lights
    go in (0x240C0C, over a square of 500000). */
 void vcLight_Register(void)
 {
-	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, capacity = 0, desc = 0, eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
 
 	g_esp = g_esp - 0x6Cu;
 	frame = g_esp;
@@ -1046,28 +874,21 @@ void vcLight_Register(void)
 	MEM32(frame + 0x40u) = 0u;
 	MEM32(frame + 0x10u) = 3u;
 	MEM32(frame + 0x38u) = 3u;
-	capacity = 0x10u;
-	desc = frame + 0x10u;
-	MEM32(frame + 0x4Cu) = 0x13FDD0u;
-	MEM32(frame + 0x64u) = 0x128040u;
-	MEM32(frame + 0x44u) = 0x127FD0u;
-	MEM32(frame + 0x5Cu) = 0x128500u;
-	MEM32(frame + 0x48u) = 0x128020u;
-	MEM32(frame + 0x50u) = 0x129130u;
+	MEM32(frame + 0x4Cu) = vcDefault_ReturnArg3_VA;
+	MEM32(frame + 0x64u) = vcLight_GetSize_VA;
+	MEM32(frame + 0x44u) = vcLight_Create_VA;
+	MEM32(frame + 0x5Cu) = vcLight_Copy_VA;
+	MEM32(frame + 0x48u) = vcLight_Destroy_VA;
+	MEM32(frame + 0x50u) = vcLight_Load_VA;
 	MEM32(frame + 0x14u) = ecx;
 	MEM32(frame + 0x18u) = edx;
-	g_edx = edx;
-	x86_call(vcRegisterClass_entry, 0x001292C2u, 2, desc, capacity);
-	edx = g_edx;
-	arg2 = 0x10u;
+	vcRegisterClass(frame + 0x10u, 0x10u);
 	ecx = frame;
-	arg1 = ecx;
-	arg0 = 5u;
 	MEM32(frame) = 0u;
 	MEM32(frame + 4u) = 0u;
 	MEM32(frame + 8u) = 0u;
 	MEM32(frame + 0xCu) = 0x48F42400u;
-	vcQuadtreeCreate(ecx, arg0, arg1, arg2, &eax, &edx);
+	vcQuadtreeCreate(ecx, 5u, ecx, 0x10u, &eax, &edx);
 	vcLightQuadtree = eax;
 	g_esp = g_esp + 0x6Cu;
 }
@@ -1212,34 +1033,28 @@ uint32_t LightListComputePackedColor(uint32_t base_color, uint32_t ecx, uint32_t
 	MEM32(frame + 0x24u) = x87_fist(FLOAT_AT(frame + 0x18u), 0x20u);
 	MEMF(frame + 0x18u) = (float)x87_round(FLOAT_AT(frame + 0x14u) * 255.0);
 	MEM32(frame + 0x28u) = x87_fist(FLOAT_AT(frame + 0x18u), 0x20u);
-	base_color = (((((MEM32(frame + 0x1Cu) << 8) + MEM32(frame + 0x20u)) << 8) + MEM32(frame + 0x24u)) << 8) + MEM32(frame + 0x28u);
 	g_esp = g_esp + 0x38u;
-	return base_color;
+	return (((((MEM32(frame + 0x1Cu) << 8) + MEM32(frame + 0x20u)) << 8) + MEM32(frame + 0x24u)) << 8) + MEM32(frame + 0x28u);
 }
 
 /* Zeroes the eight light state entries at 0x248D98. */
 uint32_t LightStateArrayClear(void)
 {
-	uint32_t eax = 0;
-
-	eax = 0u;
 	x86_rep_stos32(LightHandles_VA, 0u, 8u);
-	return eax;
+	return 0u;
 }
 
 /* For each of the eight light slots sets both light state arrays at 0x248D78 and 0x248D98 to the slot
    index and calls D3DDevice_LightEnable for it. */
 void LightsDisableAll(void)
 {
-	uint32_t edi = 0, enable = 0, esi = 0, light_index = 0;
+	uint32_t edi = 0, esi = 0;
 
 	edi = 0u;
 	esi = 0u;
 	do
 	{
-		enable = edi;
-		light_index = esi;
-		x86_call(D3DDevice_LightEnable, 0x0013D23Du, 2, light_index, enable);
+		x86_call(D3DDevice_LightEnable, 0x0013D23Du, 2, esi, edi);
 		LightEnabled(esi) = edi;
 		LightHandles(esi) = edi;
 		esi++;
@@ -1250,7 +1065,7 @@ void LightsDisableAll(void)
    with D3DDevice_SetLight. */
 void LightSetFromObject(uint32_t edx, uint32_t light_index)
 {
-	uint32_t arg1 = 0, eax = 0, ecx = 0, edx_2 = 0, frame = 0;
+	uint32_t eax = 0, ecx = 0, edx_2 = 0, frame = 0;
 	uint8_t t1 = 0;
 
 	g_esp = g_esp - 0x68u;
@@ -1273,11 +1088,10 @@ void LightSetFromObject(uint32_t edx, uint32_t light_index)
 		edx_2 = MEM32(edx + 0x14u);
 		MEM32(frame + 0x40u) = eax;
 		MEM32(frame + 0x44u) = ecx;
-		arg1 = frame;
 		MEM32(frame) = 3u;
 		MEM32(frame + 0x48u) = edx_2;
 		g_edx = edx_2;
-		x86_call(D3DDevice_SetLight, 0x0013D317u, 2, light_index, arg1);
+		x86_call(D3DDevice_SetLight, 0x0013D317u, 2, light_index, frame);
 		g_esp = g_esp + 0x68u;
 		return;
 	}
@@ -1287,11 +1101,10 @@ void LightSetFromObject(uint32_t edx, uint32_t light_index)
 	edx_2 = MEM32(edx + 0x18u);
 	MEM32(frame + 0x38u) = eax;
 	MEM32(frame + 0x3Cu) = ecx;
-	arg1 = frame;
 	MEM32(frame) = 1u;
 	MEM32(frame + 0x4Cu) = edx_2;
 	g_edx = edx_2;
-	x86_call(D3DDevice_SetLight, 0x0013D2E7u, 2, light_index, arg1);
+	x86_call(D3DDevice_SetLight, 0x0013D2E7u, 2, light_index, frame);
 	g_esp = g_esp + 0x68u;
 }
 
@@ -1302,7 +1115,7 @@ void LightSetFromObject(uint32_t edx, uint32_t light_index)
    102 to 1 when any light is on and to 0 when none is or the count is 0. */
 void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t count)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, enable = 0, esi = 0, frame = 0, light_index = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0;
 	uint32_t stack = 0;
 	uint32_t t1 = 0;
 
@@ -1437,8 +1250,7 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 						}
 						else
 							edx = vcObjectCacheData;
-						light_index = esi;
-						LightSetFromObject(edx, light_index);
+						LightSetFromObject(edx, esi);
 						edx = MEM32(ebx);
 						MEM32(frame + esi * 4u) = 1u;
 						LightHandles(esi) = edx;
@@ -1500,8 +1312,7 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 						}
 						else
 							edx = vcObjectCacheData;
-						light_index = esi;
-						LightSetFromObject(edx, light_index);
+						LightSetFromObject(edx, esi);
 						edx = MEM32(edi);
 						MEM32(frame + esi * 4u) = 1u;
 						LightHandles(esi) = edx;
@@ -1523,10 +1334,8 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 			eax = LightEnabled(esi);
 			if (eax != 0u)
 			{
-				enable = 0u;
-				light_index = esi;
 				LightEnabled(esi) = 0u;
-				x86_call(D3DDevice_LightEnable, 0x0013D5BDu, 2, light_index, enable);
+				x86_call(D3DDevice_LightEnable, 0x0013D5BDu, 2, esi, 0u);
 			}
 		}
 		else
@@ -1537,20 +1346,16 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 			{
 				if (eax != 0u)
 				{
-					enable = 0u;
-					light_index = esi;
 					LightEnabled(esi) = 0u;
-					x86_call(D3DDevice_LightEnable, 0x0013D5BDu, 2, light_index, enable);
+					x86_call(D3DDevice_LightEnable, 0x0013D5BDu, 2, esi, 0u);
 				}
 			}
 			else
 			{
 				if (eax == 0u)
 				{
-					enable = 1u;
-					light_index = esi;
 					LightEnabled(esi) = 1u;
-					x86_call(D3DDevice_LightEnable, 0x0013D593u, 2, light_index, enable);
+					x86_call(D3DDevice_LightEnable, 0x0013D593u, 2, esi, 1u);
 				}
 				edi++;
 				stack = stack + 1u;

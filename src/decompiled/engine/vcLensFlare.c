@@ -13,15 +13,11 @@
 /* The create callback of vcLensFlare: allocates its 0x150 bytes, zeroed. */
 uint32_t vcLensFlare_Create(uint32_t edx)
 {
-	uint32_t count = 0, eax = 0, ignored = 0, size = 0;
+	uint32_t eax = 0;
 
-	size = 0x150u;
-	count = 1u;
 	g_edx = edx;
-	x86_call(crt_calloc, 0x00125EECu, 2, count, size);
+	x86_call(crt_calloc, 0x00125EECu, 2, 1u, 0x150u);
 	eax = g_eax;
-	ignored = g_ecx;
-	edx = g_edx;
 	MEM32(eax + 0x14Cu) = 0u;
 	return eax;
 }
@@ -30,7 +26,7 @@ uint32_t vcLensFlare_Create(uint32_t edx)
    show them (0x3C bytes each from +0x20) and frees the record. */
 uint32_t vcLensFlare_Destroy(uint32_t edx, uint32_t object)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, field = 0, handle = 0, ignored = 0, ignored_2 = 0, ptr = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, ignored = 0;
 	uint32_t t1 = 0;
 
 	ebp = object;
@@ -39,25 +35,16 @@ uint32_t vcLensFlare_Destroy(uint32_t edx, uint32_t object)
 	ebx = 5u;
 	do
 	{
-		handle = MEM32(esi);
-		g_edx = edx;
-		x86_call(vcObjectRelease_entry, 0x00125F1Bu, 1, handle);
-		ignored = g_eax;
-		ignored_2 = g_ecx;
-		edx = g_edx;
-		field = edi;
-		vcObjectReleaseField(field, &ignored, &edx);
+		vcObjectRelease(MEM32(esi));
+		vcObjectReleaseField(edi, &ignored, &edx);
 		esi += 4u;
 		edi += 0x3Cu;
 		t1 = ebx;
 		ebx = t1 - 1u;
 	} while (t1 != 1u);
-	ptr = ebp;
 	g_edx = edx;
-	x86_call(crt_free, 0x00125F33u, 1, ptr);
+	x86_call(crt_free, 0x00125F33u, 1, ebp);
 	eax = g_eax;
-	ignored_2 = g_ecx;
-	edx = g_edx;
 	return eax;
 }
 
@@ -65,7 +52,7 @@ uint32_t vcLensFlare_Destroy(uint32_t edx, uint32_t object)
    back the changed bits it was given with theirs. */
 uint32_t vcLensFlare_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, list_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0;
 	uint32_t t1 = 0;
 
 	ebx = changed;
@@ -74,60 +61,49 @@ uint32_t vcLensFlare_Collect(uint32_t object, uint32_t changed, uint32_t list)
 	edi = 5u;
 	do
 	{
-		list_2 = ebp;
-		handle = MEM32(esi);
-		eax = x86_call(vcObjectCollectChanged_entry, 0x00125F61u, 2, handle, list_2);
+		eax = vcObjectCollectChanged(MEM32(esi), ebp);
 		ebx |= eax;
 		esi += 4u;
 		t1 = edi;
 		edi = t1 - 1u;
 	} while (t1 != 1u);
-	eax = ebx;
-	return eax;
+	return ebx;
 }
 
 /* Hands back the size of a vcLensFlare: 0x150 bytes, and with a what to count the sizes of its five
    pictures. */
 uint32_t vcLensFlare_GetSize(uint32_t object, uint32_t what)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, what_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0;
 	uint32_t t1 = 0;
 
 	ebp = what;
 	ebx = 0x150u;
 	if (ebp == 0u)
-	{
-		eax = ebx;
-		return eax;
-	}
+		return ebx;
 	esi = object + 0xCu;
 	edi = 5u;
 	do
 	{
-		what_2 = ebp;
-		handle = MEM32(esi);
-		eax = x86_call(vcObjectGetSize_entry, 0x00125FA9u, 2, handle, what_2);
+		eax = vcObjectGetSize(MEM32(esi), ebp);
 		ebx += eax;
 		esi += 4u;
 		t1 = edi;
 		edi = t1 - 1u;
 	} while (t1 != 1u);
-	eax = ebx;
-	return eax;
+	return ebx;
 }
 
 /* The reload callback of vcLensFlare: skips the three words at the start of the file and reloads the
    sprites of its five pictures. Hands back 1. */
 uint32_t vcLensFlare_Reload(uint32_t handle, uint32_t file)
 {
-	uint32_t bytes = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, file_2 = 0, handle_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
 	ebx = file;
-	bytes = 0xCu;
-	file_2 = ebx;
-	x86_call(vcFileSkip_entry, 0x00125FCFu, 2, file_2, bytes);
+	vcFileSkip(ebx, 0xCu);
 	esi = saved_handle;
 	edi = 0xCu;
 	do
@@ -146,20 +122,17 @@ uint32_t vcLensFlare_Reload(uint32_t handle, uint32_t file)
 		}
 		else
 			eax = vcObjectCacheData;
-		handle_2 = MEM32(edi + eax);
-		file_2 = ebx;
-		x86_call(vcObjectReload_entry, 0x00126031u, 2, file_2, handle_2);
+		vcObjectReload(ebx, MEM32(edi + eax));
 		edi += 4u;
 	} while ((int32_t)edi < 0x20);
-	eax = 1u;
-	return eax;
+	return 1u;
 }
 
 /* Puts a picture in one of a lens flare's five places (vcLensFlare.pictures), moving the references, and
    sets that place's quad to the picture's size, centred. */
 void LensFlareElementSetObject(uint32_t handle, uint32_t picture, uint32_t slot)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, element = 0, esi = 0, field = 0, height = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, offset_x = 0, offset_y = 0, width = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_3 = 0;
 	uint32_t stack = 0;
 
 	eax = handle;
@@ -178,71 +151,41 @@ void LensFlareElementSetObject(uint32_t handle, uint32_t picture, uint32_t slot)
 	else
 		ebx = vcObjectCacheData;
 	edi = slot;
-	handle = MEM32(ebx + edi * 4u + 0xCu);
-	x86_call(vcObjectRelease_entry, 0x001260AAu, 1, handle);
-	ignored = g_eax;
-	ignored_2 = g_ecx;
-	ignored_3 = g_edx;
+	vcObjectRelease(MEM32(ebx + edi * 4u + 0xCu));
 	esi = picture;
-	handle = esi;
-	x86_call(vcObjectAddRef_entry, 0x001260B4u, 1, handle);
-	eax = g_eax;
-	ignored_2 = g_ecx;
-	ignored_3 = g_edx;
+	eax = vcObjectAddRef(esi);
 	MEM32(ebx + edi * 4u + 0xCu) = eax;
 	ebx = edi * 0x3Cu + ebx + 0x20u;
-	field = ebx;
-	vcObjectReleaseField(field, &ignored, &ignored_3);
+	vcObjectReleaseField(ebx, &ignored, &ignored_3);
 	if (esi == vcObjectCacheHandle)
 	{
 		edi = vcObjectCacheData;
-		height = float_to_bits((float)(double)(int32_t)MEM32(edi + 0x1Cu));
-		width = float_to_bits((float)(double)(int32_t)MEM32(edi + 0x18u));
-		object = esi;
-		element = ebx;
-		UiElementInit(element, object, width, height);
+		UiElementInit(ebx, esi, float_to_bits((float)(double)(int32_t)MEM32(edi + 0x18u)), float_to_bits((float)(double)(int32_t)MEM32(edi + 0x1Cu)));
 		eax = MEM32(edi + 0x1Cu);
 		stack = 0u - ((int32_t)(eax - ((int32_t)eax >> 31)) >> 1);
 		eax = MEM32(edi + 0x18u);
-		offset_y = float_to_bits((float)(double)(int32_t)stack);
-		offset_x = float_to_bits((float)(double)(int32_t)(0u - ((int32_t)(eax - ((int32_t)eax >> 31)) >> 1)));
-		element = ebx;
-		QuadSetOffset(element, offset_x, offset_y);
+		QuadSetOffset(ebx, float_to_bits((float)(double)(int32_t)(0u - ((int32_t)(eax - ((int32_t)eax >> 31)) >> 1))), float_to_bits((float)(double)(int32_t)stack));
 		return;
 	}
 	if (esi == 0u || (esi & ~0xFFFFFFu) != 0u)
 	{
 		edi = 0u;
-		height = float_to_bits((float)(double)(int32_t)MEM32(edi + 0x1Cu));
-		width = float_to_bits((float)(double)(int32_t)MEM32(edi + 0x18u));
-		object = esi;
-		element = ebx;
-		UiElementInit(element, object, width, height);
+		UiElementInit(ebx, esi, float_to_bits((float)(double)(int32_t)MEM32(edi + 0x18u)), float_to_bits((float)(double)(int32_t)MEM32(edi + 0x1Cu)));
 		eax = MEM32(edi + 0x1Cu);
 		stack = 0u - ((int32_t)(eax - ((int32_t)eax >> 31)) >> 1);
 		eax = MEM32(edi + 0x18u);
-		offset_y = float_to_bits((float)(double)(int32_t)stack);
-		offset_x = float_to_bits((float)(double)(int32_t)(0u - ((int32_t)(eax - ((int32_t)eax >> 31)) >> 1)));
-		element = ebx;
-		QuadSetOffset(element, offset_x, offset_y);
+		QuadSetOffset(ebx, float_to_bits((float)(double)(int32_t)(0u - ((int32_t)(eax - ((int32_t)eax >> 31)) >> 1))), float_to_bits((float)(double)(int32_t)stack));
 		return;
 	}
 	ecx = vcClassByType(esi >> 16);
 	vcObjectCacheHandle = esi;
 	edi = MEM32((esi & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
 	vcObjectCacheData = edi;
-	height = float_to_bits((float)(double)(int32_t)MEM32(edi + 0x1Cu));
-	width = float_to_bits((float)(double)(int32_t)MEM32(edi + 0x18u));
-	object = esi;
-	element = ebx;
-	UiElementInit(element, object, width, height);
+	UiElementInit(ebx, esi, float_to_bits((float)(double)(int32_t)MEM32(edi + 0x18u)), float_to_bits((float)(double)(int32_t)MEM32(edi + 0x1Cu)));
 	eax = MEM32(edi + 0x1Cu);
 	stack = 0u - ((int32_t)(eax - ((int32_t)eax >> 31)) >> 1);
 	eax = MEM32(edi + 0x18u);
-	offset_y = float_to_bits((float)(double)(int32_t)stack);
-	offset_x = float_to_bits((float)(double)(int32_t)(0u - ((int32_t)(eax - ((int32_t)eax >> 31)) >> 1)));
-	element = ebx;
-	QuadSetOffset(element, offset_x, offset_y);
+	QuadSetOffset(ebx, float_to_bits((float)(double)(int32_t)(0u - ((int32_t)(eax - ((int32_t)eax >> 31)) >> 1))), float_to_bits((float)(double)(int32_t)stack));
 }
 
 /* Says whether anything in the scene stands on the 50000 unit ray from a point along a direction,
@@ -252,7 +195,7 @@ void SceneRaycastSegment(uint32_t layers, uint32_t *p_origin, uint32_t *p_direct
 	uint32_t origin = *p_origin;
 	uint32_t direction = *p_direction;
 	uint32_t carry = 0;
-	uint32_t eax = 0, ecx = 0, edx = 0, filter = 0, frame = 0, hit = 0, ignored = 0, ray = 0, vector = 0;
+	uint32_t eax = 0, ecx = 0, frame = 0, ignored = 0, x = 0, y = 0, y_2 = 0, z = 0, z_2 = 0;
 	uint32_t saved_layers = 0;
 	double ignored64 = 0;
 
@@ -260,15 +203,14 @@ void SceneRaycastSegment(uint32_t layers, uint32_t *p_origin, uint32_t *p_direct
 	frame = g_esp;
 	saved_layers = layers;
 	MEM32(frame + 0xCu) = Vector3_x_BITS(direction);
-	edx = Vector3_y_BITS(direction);
-	ecx = Vector3_z_BITS(direction);
-	MEM32(frame + 0x10u) = edx;
-	edx = Vector3_x_BITS(origin);
-	MEM32(frame + 0x14u) = ecx;
-	ecx = Vector3_y_BITS(origin);
-	MEM32(frame) = edx;
-	edx = Vector3_z_BITS(origin);
-	vector = frame + 0xCu;
+	y = Vector3_y_BITS(direction);
+	z_2 = Vector3_z_BITS(direction);
+	MEM32(frame + 0x10u) = y;
+	x = Vector3_x_BITS(origin);
+	MEM32(frame + 0x14u) = z_2;
+	y_2 = Vector3_y_BITS(origin);
+	MEM32(frame) = x;
+	z = Vector3_z_BITS(origin);
 	MEM32(frame + 0x1Cu) = 0u;
 	MEM32(frame + 0x20u) = 0u;
 	MEM32(frame + 0x24u) = 0u;
@@ -280,16 +222,13 @@ void SceneRaycastSegment(uint32_t layers, uint32_t *p_origin, uint32_t *p_direct
 	MEM32(frame + 0x3Cu) = 0u;
 	MEM32(frame + 0x40u) = 0u;
 	MEM32(frame + 0x44u) = 0u;
-	MEM32(frame + 4u) = ecx;
-	MEM32(frame + 8u) = edx;
+	MEM32(frame + 4u) = y_2;
+	MEM32(frame + 8u) = z;
 	MEM32(frame + 0x18u) = 0x47435000u;
-	VectorNormalize(vector, &ignored, &ignored64);
-	hit = frame + 0x1Cu;
-	filter = 1u;
-	ray = frame;
+	VectorNormalize(frame + 0xCu, &ignored, &ignored64);
 	MEM32(frame + 0x1Cu) = 0u;
 	MEM32(frame + 0x24u) = saved_layers;
-	SceneHitTreeRaycast(ray, filter, hit, &eax, &ecx);
+	SceneHitTreeRaycast(frame, 1u, frame + 0x1Cu, &eax, &ecx);
 	carry = eax != 0u;
 	eax = 0u - eax;
 	eax = 0u - (eax - eax - carry);
@@ -303,7 +242,7 @@ void SceneRaycastSegment(uint32_t layers, uint32_t *p_origin, uint32_t *p_direct
    along the line to the screen's middle, fainter the farther from it. */
 void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_esi)
 {
-	uint32_t a = 0, additive = 0, b = 0, camera = 0, camera_2 = 0, color = 0, degrees = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, element = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, layers = 0, material = 0, out = 0, scale = 0, screen_x = 0, screen_y = 0, vector = 0, vector_2 = 0, world_point = 0, x = 0, y = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
 	uint32_t stack_78 = 0;
 	float stack = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
@@ -348,8 +287,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 	MEMF(eax + 8u) = (float)t1;
 	eax = frame + 0x34u;
 	MEM32(frame + 4u) = eax;
-	vector = MEM32(frame + 4u);
-	VectorNormalize(vector, &eax, &ignored64);
+	VectorNormalize(MEM32(frame + 4u), &eax, &ignored64);
 	MEM32(frame + 0x78u) = frame + 0x34u;
 	MEM32(frame + 0x20u) = frame + 0x40u;
 	ebx = MEM32(frame + 0x20u);
@@ -371,12 +309,8 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 	MEM32(frame + 0x78u) = eax - MEM32(ebp + 0x2C0u);
 	f0 = (double)(int32_t)MEM32(frame + 0x78u);
 	MEM32(frame) = frame + 0x14u;
-	screen_x = frame + 0x74u;
-	world_point = edi;
-	camera = ebp;
 	MEMF(frame + 0x30u) = (float)x87_round(f0 / f0);
-	screen_y = MEM32(frame);
-	CameraProjectToScreen(camera, world_point, screen_x, screen_y);
+	CameraProjectToScreen(ebp, edi, frame + 0x74u, MEM32(frame));
 	eax = MEM32(frame + 0x74u);
 	ecx = MEM32(ebp + 0x2C0u);
 	if ((int32_t)eax <= (int32_t)ecx || (int32_t)MEM32(ebp + 0x2C8u) <= (int32_t)eax)
@@ -399,8 +333,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 	MEM32(frame) = MEM32(edi + 0x14Cu);
 	eax = ebp;
 	ecx = edi;
-	layers = MEM32(frame);
-	SceneRaycastSegment(layers, &eax, &ecx);
+	SceneRaycastSegment(MEM32(frame), &eax, &ecx);
 	if (eax != 0u)
 	{
 		*p_esi = MEM32(frame + 4u);
@@ -423,17 +356,12 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 	MEM32(frame + 0x78u) = ((int32_t)(edx - eax) >> 1) + eax;
 	f0 = (double)(int32_t)MEM32(frame + 0x78u);
 	MEM32(frame) = frame + 0x4Cu;
-	a = frame + 0x34u;
 	MEMF(frame + 0x38u) = (float)f0;
-	out = frame + 0x40u;
 	MEM32(frame + 0x3Cu) = 0u;
-	b = MEM32(frame);
-	VectorSubtract(out, a, b);
-	vector = frame + 0x40u;
-	f0_2 = VectorLength(vector);
+	VectorSubtract(frame + 0x40u, frame + 0x34u, MEM32(frame));
+	f0_2 = VectorLength(frame + 0x40u);
 	MEMF(frame + 0x1Cu) = (float)f0_2;
-	vector = frame + 0x40u;
-	VectorNormalize(vector, &ignored, &ignored64);
+	VectorNormalize(frame + 0x40u, &ignored, &ignored64);
 	f0 = FLOAT_AT(frame + 0x38u);
 	MEM32(frame + 0x74u) = x87_ftol(FLOAT_AT(frame + 0x34u));
 	edx = MEM32(ebp + 0x2C4u);
@@ -451,18 +379,14 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 	else
 		MEMF(frame + 0x20u) = (float)x87_round(1.0 - x87_round(FLOAT_AT(frame + 0x1Cu) / f0));
 	MEM32(frame) = ebp;
-	material = 0u;
-	camera_2 = MEM32(frame);
-	RenderMaterialBind(material, camera_2, &ignored, &ecx);
-	additive = 1u;
-	RenderStateSetPair(additive, &ignored, &ecx);
+	RenderMaterialBind(0u, MEM32(frame), &ignored, &ecx);
+	RenderStateSetPair(1u, &ignored, &ecx);
 	eax = ScreenQuadListCount;
 	MEM32(frame + 0x78u) = 0u;
 	if ((int32_t)eax <= 0)
 	{
 		MEM32(frame) = 0u;
-		additive = MEM32(frame);
-		RenderStateSetPair(additive, &eax, &ecx);
+		RenderStateSetPair(MEM32(frame), &eax, &ecx);
 		*p_esi = MEM32(frame + 4u);
 		g_esp = g_esp + 0x7Cu;
 		*p_eax = eax;
@@ -477,10 +401,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 			f0 = FLOAT_AT(frame + 0x1Cu);
 			MEM32(frame) = ecx;
 			MEMF(frame) = (float)x87_round(f0 * FLOAT_AT(esi + 4u));
-			vector_2 = frame + 0x40u;
-			out = frame + 0x64u;
-			scale = MEM32(frame);
-			VectorScale(out, vector_2, scale);
+			VectorScale(frame + 0x64u, frame + 0x40u, MEM32(frame));
 			MEM32(frame + 0x28u) = frame + 0x64u;
 			MEM32(frame + 0x2Cu) = frame + 0x34u;
 			MEM32(frame + 0x24u) = frame + 0x58u;
@@ -507,9 +428,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 		eax = (x87_ftol(x87_round(f0 * FLOAT_AT(frame + 0x20u))) << 24) | (edi & 0xFFFFFFu);
 		edi = MEM32(frame + 0x18u);
 		MEM32(frame) = eax;
-		element = edx + edi + 0x20u;
-		color = MEM32(frame);
-		UiElementSetColor(element, color);
+		UiElementSetColor(edx + edi + 0x20u, MEM32(frame));
 		ecx = ScreenQuadListCount;
 		ebx = MEM32(frame + 0x78u);
 		eax = ecx - 2u;
@@ -533,10 +452,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 						MEMF(frame) = (float)(double)(int32_t)MEM32(frame + 0x14u);
 						stack = (float)(double)(int32_t)MEM32(frame + 0x74u);
 						stack_78 = ecx + edi + 0x20u;
-						element = stack_78;
-						x = float_to_bits(stack);
-						y = MEM32(frame);
-						QuadDrawClipped(element, x, y, &ignored, &ecx, &ignored_2);
+						QuadDrawClipped(stack_78, float_to_bits(stack), MEM32(frame), &ignored, &ecx, &ignored_2);
 					}
 				}
 				else
@@ -547,11 +463,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 					ecx = MEM32(frame + 0x78u);
 					eax = MEM32(esi) * 0x3Cu + edi + 0x20u;
 					MEMF(frame) = (float)x87_round(x87_round(FLOAT_AT(frame + 0x78u) / (double)(int32_t)MEM32(frame + 0x2Cu)) * 3.6e+02);
-					y = float_to_bits((float)(double)(int32_t)MEM32(frame + 0x14u));
-					x = ecx;
-					element = eax;
-					degrees = MEM32(frame);
-					QuadDrawRotated(element, x, y, degrees, &ignored, &ecx);
+					QuadDrawRotated(eax, ecx, float_to_bits((float)(double)(int32_t)MEM32(frame + 0x14u)), MEM32(frame), &ignored, &ecx);
 				}
 			}
 			else
@@ -562,11 +474,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 				eax = MEM32(frame + 0x78u);
 				edx = MEM32(esi) * 0x3Cu + edi + 0x20u;
 				MEMF(frame) = (float)x87_round(x87_round(FLOAT_AT(frame + 0x78u) / (double)(int32_t)MEM32(frame + 0x2Cu)) * -1.8e+02);
-				y = float_to_bits((float)(double)(int32_t)MEM32(frame + 0x14u));
-				x = eax;
-				element = edx;
-				degrees = MEM32(frame);
-				QuadDrawRotated(element, x, y, degrees, &ignored, &ecx);
+				QuadDrawRotated(edx, eax, float_to_bits((float)(double)(int32_t)MEM32(frame + 0x14u)), MEM32(frame), &ignored, &ecx);
 			}
 		}
 		else if (esi == ScreenQuadList_VA)
@@ -577,11 +485,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 			eax = MEM32(frame + 0x78u);
 			edx = MEM32(esi) * 0x3Cu + edi + 0x20u;
 			MEMF(frame) = (float)x87_round(x87_round(FLOAT_AT(frame + 0x78u) / (double)(int32_t)MEM32(frame + 0x2Cu)) * -1.8e+02);
-			y = float_to_bits((float)(double)(int32_t)MEM32(frame + 0x14u));
-			x = eax;
-			element = edx;
-			degrees = MEM32(frame);
-			QuadDrawRotated(element, x, y, degrees, &ignored, &ecx);
+			QuadDrawRotated(edx, eax, float_to_bits((float)(double)(int32_t)MEM32(frame + 0x14u)), MEM32(frame), &ignored, &ecx);
 		}
 		else
 		{
@@ -589,10 +493,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 			MEMF(frame) = (float)(double)(int32_t)MEM32(frame + 0x14u);
 			stack = (float)(double)(int32_t)MEM32(frame + 0x74u);
 			stack_78 = eax + edi + 0x20u;
-			element = stack_78;
-			x = float_to_bits(stack);
-			y = MEM32(frame);
-			QuadDrawClipped(element, x, y, &ignored, &ecx, &ignored_2);
+			QuadDrawClipped(stack_78, float_to_bits(stack), MEM32(frame), &ignored, &ecx, &ignored_2);
 		}
 		eax = ScreenQuadListCount;
 		ebx++;
@@ -603,8 +504,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 		edi = MEM32(frame + 0x18u);
 	}
 	MEM32(frame) = 0u;
-	additive = MEM32(frame);
-	RenderStateSetPair(additive, &eax, &ecx);
+	RenderStateSetPair(MEM32(frame), &eax, &ecx);
 	*p_esi = MEM32(frame + 4u);
 	g_esp = g_esp + 0x7Cu;
 	*p_eax = eax;
@@ -615,7 +515,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
    to LensFlareElementSetObject), and from version 1 on one word more (+0x14C). Hands back 1. */
 uint32_t vcLensFlare_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t object)
 {
-	uint32_t count = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, file_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, picture = 0, slot = 0, to = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0;
 	uint32_t saved_object = 0, saved_version = 0, saved_handle = 0;
 
 	saved_handle = handle;
@@ -623,45 +523,22 @@ uint32_t vcLensFlare_Load(uint32_t handle, uint32_t file, uint32_t version, uint
 	saved_object = object;
 	ebx = object;
 	ebp = file;
-	count = 3u;
-	to = ebx;
-	file_2 = ebp;
-	x86_call(vcFileReadU32s_entry, 0x00126775u, 3, file_2, to, count);
-	ignored = g_eax;
-	ignored_2 = g_edx;
+	vcFileReadU32s(ebp, ebx, 3u);
 	esi = 0u;
 	ebx += 0xCu;
 	do
 	{
-		handle = MEM32(ebx);
-		x86_call(vcObjectRelease_entry, 0x00126788u, 1, handle);
-		ignored = g_eax;
-		ignored_3 = g_ecx;
-		ignored_2 = g_edx;
-		file_2 = ebp;
-		eax = x86_call(vcObjectLoad_entry, 0x0012678Eu, 1, file_2);
+		vcObjectRelease(MEM32(ebx));
+		eax = vcObjectLoad(ebp);
 		edi = eax;
-		slot = esi;
-		picture = edi;
-		handle = saved_handle;
-		LensFlareElementSetObject(handle, picture, slot);
-		handle = edi;
-		x86_call(vcObjectRelease_entry, 0x001267A2u, 1, handle);
-		ignored = g_eax;
-		ignored_3 = g_ecx;
-		ignored_2 = g_edx;
+		LensFlareElementSetObject(saved_handle, edi, esi);
+		vcObjectRelease(edi);
 		esi++;
 		ebx += 4u;
 	} while ((int32_t)esi < 5);
 	if (saved_version != 0u)
-	{
-		to = saved_object + 0x14Cu;
-		file_2 = ebp;
-		x86_call(vcFileReadU32_entry, 0x001267C6u, 2, file_2, to);
-		ignored_2 = g_edx;
-	}
-	eax = 1u;
-	return eax;
+		vcFileReadU32(ebp, saved_object + 0x14Cu);
+	return 1u;
 }
 
 void vcLensFlare_Create_entry(void)

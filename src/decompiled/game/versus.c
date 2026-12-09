@@ -17,17 +17,15 @@
 void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t ecx = *p_ecx;
-	uint32_t eax = 0, entity_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, object_handle = 0, stat_index = 0;
+	uint32_t eax = 0, ignored = 0, ignored_2 = 0, player = 0;
 	uint32_t saved_eax = 0;
 
 	if (PlayerCount >= 2)
 	{
-		stat_index = 0x41u;
-		eax = StatsGetValue(stat_index);
+		eax = StatsGetValue(0x41u);
 		if ((int32_t)eax < VersusKillLimit)
 		{
-			stat_index = 0x42u;
-			eax = StatsGetValue(stat_index);
+			eax = StatsGetValue(0x42u);
 			ecx = VersusKillLimit;
 			if ((int32_t)eax < (int32_t)ecx)
 			{
@@ -42,23 +40,16 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 				eax = 0u;
 			else if (eax != GameObjectLastHandle)
 			{
-				handle = eax;
-				GameObjectFromHandle(handle, &eax, &ecx, &ignored);
-				eax = Player_entity(eax);
+				GameObjectFromHandle(eax, &player, &ecx, &ignored);
+				eax = Player_entity(player);
 			}
 			else
 				eax = Player_entity(GameObjectLastObject);
 			saved_eax = eax;
 			if ((eax & 0x3F800u) != 0xC000u)
-			{
-				entity_handle = saved_eax;
-				ecx = VeritechAskVictory(ecx, entity_handle);
-			}
+				ecx = VeritechAskVictory(ecx, saved_eax);
 			else
-			{
-				object_handle = saved_eax;
-				ecx = FemalePowerArmorAskVictory(ecx, object_handle);
-			}
+				ecx = FemalePowerArmorAskVictory(ecx, saved_eax);
 		}
 		else
 		{
@@ -68,9 +59,8 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 				eax = 0u;
 			else if (eax != GameObjectLastHandle)
 			{
-				handle = eax;
-				GameObjectFromHandle(handle, &eax, &ignored_2, &ignored);
-				eax = Player_entity(eax);
+				GameObjectFromHandle(eax, &player, &ignored_2, &ignored);
+				eax = Player_entity(player);
 			}
 			else
 				eax = Player_entity(GameObjectLastObject);
@@ -78,16 +68,14 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 			saved_eax = eax;
 			if (ecx != 0xC000u)
 			{
-				entity_handle = saved_eax;
-				ecx = VeritechAskVictory(ecx, entity_handle);
+				ecx = VeritechAskVictory(ecx, saved_eax);
 				HUDVisible = 0u;
 				eax = 1u;
 				*p_eax = eax;
 				*p_ecx = ecx;
 				return;
 			}
-			object_handle = saved_eax;
-			ecx = FemalePowerArmorAskVictory(ecx, object_handle);
+			ecx = FemalePowerArmorAskVictory(ecx, saved_eax);
 		}
 		HUDVisible = 0u;
 		eax = 1u;
@@ -97,14 +85,10 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 	}
 	eax = Players(0);
 	if (eax != GameObjectLastHandle)
-	{
-		handle = eax;
-		GameObjectFromHandle(handle, &eax, &ecx, &ignored);
-	}
+		GameObjectFromHandle(eax, &player, &ecx, &ignored);
 	else
-		eax = GameObjectLastObject;
-	handle = Player_entity(eax);
-	ObjectHandleIsAlive(handle, &eax, &ecx, &ignored);
+		player = GameObjectLastObject;
+	ObjectHandleIsAlive(Player_entity(player), &eax, &ecx, &ignored);
 	if (eax != 0u)
 	{
 		eax = 0u;
@@ -122,56 +106,44 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
    ObjectHandleIsAlive. */
 uint32_t VersusCheckMatchEndSinglePlayer(void)
 {
-	uint32_t eax = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, ignored = 0, ignored_2 = 0;
 
 	eax = Players(0);
 	if (eax != GameObjectLastHandle)
 	{
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = eax;
-		handle = MEM32(g_esp);
-		GameObjectFromHandle(handle, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(MEM32(g_esp), &eax, &ignored, &ignored_2);
 		g_esp = g_esp + 4u;
 	}
 	else
 		eax = GameObjectLastObject;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = MEM32(eax + 0x44u);
-	handle = MEM32(g_esp);
-	ObjectHandleIsAlive(handle, &eax, &ignored, &ignored_2);
+	ObjectHandleIsAlive(MEM32(g_esp), &eax, &ignored, &ignored_2);
 	g_esp = g_esp + 4u;
 	if (eax != 0u)
-	{
-		eax = 0u;
-		return eax;
-	}
-	eax = 1u;
-	return eax;
+		return 0u;
+	return 1u;
 }
 
 /* The tail of VersusCheckMatchEnd's one-player branch, entered with the player's handle already in eax:
    the same end as VersusCheckMatchEndSinglePlayer. */
 uint32_t VersusCheckMatchEndSinglePlayerFromHandle(uint32_t eax)
 {
-	uint32_t eax_2 = 0, handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax_2 = 0, ignored = 0, ignored_2 = 0;
 
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = eax;
-	handle = MEM32(g_esp);
-	GameObjectFromHandle(handle, &eax_2, &ignored, &ignored_2);
+	GameObjectFromHandle(MEM32(g_esp), &eax_2, &ignored, &ignored_2);
 	g_esp = g_esp + 4u;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = MEM32(eax_2 + 0x44u);
-	handle = MEM32(g_esp);
-	ObjectHandleIsAlive(handle, &eax_2, &ignored, &ignored_2);
+	ObjectHandleIsAlive(MEM32(g_esp), &eax_2, &ignored, &ignored_2);
 	g_esp = g_esp + 4u;
 	if (eax_2 != 0u)
-	{
-		eax_2 = 0u;
-		return eax_2;
-	}
-	eax_2 = 1u;
-	return eax_2;
+		return 0u;
+	return 1u;
 }
 
 /* Sets the fog of a two-player match when its Reduced Visibility option is on (VersusHighFogDistance
@@ -180,7 +152,7 @@ uint32_t VersusCheckMatchEndSinglePlayerFromHandle(uint32_t eax)
    the option off it leaves the fog as it is. */
 uint32_t VersusFogSet(void)
 {
-	uint32_t color = 0, eax = 0, ecx = 0, fog_end = 0, fog_start = 0, ignored = 0;
+	uint32_t eax = 0, ecx = 0, ignored = 0;
 	uint32_t jump_target = 0;
 	double f0 = 0, t1 = 0;
 
@@ -206,62 +178,47 @@ uint32_t VersusFogSet(void)
 	case 0x027325u:
 		eax = 0xFFC8D1F2u;
 		ecx = VersusHighFogDistance_BITS;
-		color = eax;
-		fog_end = ecx;
-		fog_start = 0x42700000u;
 		LevelFogColor = eax;
 		LevelFogOn = 1u;
 		LevelFogStart_BITS = 0x42700000u;
 		LevelFogEnd_BITS = ecx;
-		eax = FogParametersSet(fog_start, fog_end, color);
+		eax = FogParametersSet(0x42700000u, ecx, eax);
 		return eax;
 	case 0x027361u:
 		eax = 0xFF625762u;
 		ecx = VersusHighFogDistance_BITS;
-		color = eax;
-		fog_end = ecx;
-		fog_start = 0x42700000u;
 		LevelFogColor = eax;
 		LevelFogOn = 1u;
 		LevelFogStart_BITS = 0x42700000u;
 		LevelFogEnd_BITS = ecx;
-		eax = FogParametersSet(fog_start, fog_end, color);
+		eax = FogParametersSet(0x42700000u, ecx, eax);
 		return eax;
 	case 0x027368u:
 		eax = 0xFF3A254Bu;
 		ecx = VersusHighFogDistance_BITS;
-		color = eax;
-		fog_end = ecx;
-		fog_start = 0x42700000u;
 		LevelFogColor = eax;
 		LevelFogOn = 1u;
 		LevelFogStart_BITS = 0x42700000u;
 		LevelFogEnd_BITS = ecx;
-		eax = FogParametersSet(fog_start, fog_end, color);
+		eax = FogParametersSet(0x42700000u, ecx, eax);
 		return eax;
 	case 0x02736Fu:
 		eax = 0xFFDC7927u;
 		ecx = VersusHighFogDistance_BITS;
-		color = eax;
-		fog_end = ecx;
-		fog_start = 0x42700000u;
 		LevelFogColor = eax;
 		LevelFogOn = 1u;
 		LevelFogStart_BITS = 0x42700000u;
 		LevelFogEnd_BITS = ecx;
-		eax = FogParametersSet(fog_start, fog_end, color);
+		eax = FogParametersSet(0x42700000u, ecx, eax);
 		return eax;
 	case 0x027376u:
 		eax = 0xFF8C1808u;
 		ecx = VersusHighFogDistance_BITS;
-		color = eax;
-		fog_end = ecx;
-		fog_start = 0x42700000u;
 		LevelFogColor = eax;
 		LevelFogOn = 1u;
 		LevelFogStart_BITS = 0x42700000u;
 		LevelFogEnd_BITS = ecx;
-		eax = FogParametersSet(fog_start, fog_end, color);
+		eax = FogParametersSet(0x42700000u, ecx, eax);
 		return eax;
 	case 0x02737Du:
 		LevelFogOn = 0u;
@@ -275,9 +232,6 @@ uint32_t VersusFogSet(void)
    starts. */
 uint32_t PlayerShotStatsReset(void)
 {
-	uint32_t eax = 0;
-
-	eax = 0u;
 	PlayerShotsFired(0) = 0u;
 	PlayerShotsFired(1) = 0u;
 	PlayerShotsHit(0) = 0u;
@@ -287,7 +241,7 @@ uint32_t PlayerShotStatsReset(void)
 	PlayerMissilesHit(0) = 0u;
 	PlayerMissilesHit(1) = 0u;
 	VersusSurprisePlayer = 0xFFFFFFFFu;
-	return eax;
+	return 0u;
 }
 
 /* Copies the versus score pairs 0x1E6834/0x1E6838, 0x1E682C/0x1E6830, 0x1E6824/0x1E6828 and
@@ -296,7 +250,7 @@ uint32_t PlayerShotStatsReset(void)
 uint32_t VersusResultGetScores(uint32_t shots_fired, uint32_t shots_hit, uint32_t missiles_fired, uint32_t missiles_hit)
 {
 	uint32_t negative = 0, overflow = 0;
-	uint32_t eax = 0, esi = 0, stat_index = 0;
+	uint32_t eax = 0, esi = 0;
 
 	eax = shots_fired;
 	if (eax != 0u)
@@ -326,29 +280,20 @@ uint32_t VersusResultGetScores(uint32_t shots_fired, uint32_t shots_hit, uint32_
 	if (eax != 0u)
 	{
 		if (eax != 1u)
-		{
-			eax = 0u;
-			return eax;
-		}
-		stat_index = 0x42u;
-		eax = StatsGetValue(stat_index);
-		stat_index = 0x41u;
+			return 0u;
+		eax = StatsGetValue(0x42u);
 		esi = eax;
-		eax = StatsGetValue(stat_index);
+		eax = StatsGetValue(0x41u);
 		overflow = x86_overflow_sub32(eax, esi, 0u);
 		negative = (eax - esi) >> 31;
-		eax = negative ^ overflow;
-		return eax;
+		return negative ^ overflow;
 	}
-	stat_index = 0x42u;
-	eax = StatsGetValue(stat_index);
-	stat_index = 0x41u;
+	eax = StatsGetValue(0x42u);
 	esi = eax;
-	eax = StatsGetValue(stat_index);
+	eax = StatsGetValue(0x41u);
 	overflow = x86_overflow_sub32(esi, eax, 0u);
 	negative = (esi - eax) >> 31;
-	eax = negative ^ overflow;
-	return eax;
+	return negative ^ overflow;
 }
 
 /* Not a function: the return of VersusResultGetScores, which the disassembler cut off as a function of
@@ -372,7 +317,7 @@ void VersusSurprisePlayerSet(uint32_t player)
    (probably the player's score text). */
 void VersusKillsDraw(uint32_t element_object)
 {
-	uint32_t across = 0, buffer = 0, color = 0, down = 0, eax = 0, ecx = 0, esi = 0, flags = 0, frame = 0, from = 0, ignored = 0, ignored_2 = 0, indent_bits = 0, radix = 0, rect = 0, size = 0, stat_index = 0, text = 0, to = 0, value = 0;
+	uint32_t frame = 0, player = 0, stat_entry = 0, versus_kills_element = 0;
 	uint32_t stack_28 = 0;
 	float stack = 0;
 	uint32_t t1 = 0;
@@ -380,62 +325,28 @@ void VersusKillsDraw(uint32_t element_object)
 
 	g_esp = g_esp - 0x1Cu;
 	frame = g_esp;
-	esi = element_object;
-	ecx = VersusKillsElement_player(esi);
+	versus_kills_element = element_object;
+	player = VersusKillsElement_player(versus_kills_element);
 	MEM32(frame + 2u) = 0u;
 	MEM32(frame + 6u) = 0u;
 	t1 = Players(0);
 	MEM16(frame) = 0x30u;
-	if (ecx != t1)
+	if (player != t1)
 		stack_28 = 0x42u;
 	else
 		stack_28 = 0x41u;
-	stat_index = stack_28;
-	eax = StatsAllocSlot(stat_index);
-	radix = 0xAu;
-	buffer = frame;
-	value = StatEntry_count(eax);
-	x86_call(crt_itoa, 0x000E80B0u, 3, value, buffer, radix);
-	x86_call(vcTextGetSize_entry, 0x000E80B5u, 0);
-	f0 = x87_pop();
+	stat_entry = StatsAllocSlot(stack_28);
+	x86_call(crt_itoa, 0x000E80B0u, 3, StatEntry_count(stat_entry), frame, 0xAu);
+	f0 = vcTextGetSize();
 	stack = (float)f0;
-	size = 0x41800000u;
-	x86_call(vcTextSetSize_entry, 0x000E80C3u, 1, size);
-	ignored = g_eax;
-	ignored64 = x87_pop();
-	from = esi + 4u;
-	to = frame + 0xCu;
-	x86_call(vcRectCopy_entry, 0x000E80D3u, 2, to, from);
-	ignored = g_eax;
-	ignored_2 = g_edx;
-	down = 2u;
-	across = 0u;
-	rect = frame + 0xCu;
-	ignored = x86_call(vcRectOffset_entry, 0x000E80E1u, 3, rect, across, down);
-	down = 2u;
-	across = 2u;
-	rect = frame + 0xCu;
-	ignored = x86_call(vcRectOffset_entry, 0x000E80EFu, 3, rect, across, down);
-	indent_bits = 0u;
-	flags = 3u;
-	text = frame;
-	color = 0xFF000000u;
-	rect = frame + 0xCu;
-	ignored = x86_call(vcTextDrawInRect_entry, 0x000E8107u, 5, rect, color, text, flags, indent_bits);
-	down = 0xFFFFFFFEu;
-	across = 0xFFFFFFFEu;
-	rect = frame + 0xCu;
-	ignored = x86_call(vcRectOffset_entry, 0x000E8118u, 3, rect, across, down);
-	indent_bits = 0u;
-	flags = 3u;
-	text = frame;
-	color = 0xFFFF0000u;
-	rect = frame + 0xCu;
-	ignored = x86_call(vcTextDrawInRect_entry, 0x000E8130u, 5, rect, color, text, flags, indent_bits);
-	size = float_to_bits(stack);
-	x86_call(vcTextSetSize_entry, 0x000E813Au, 1, size);
-	ignored = g_eax;
-	ignored64 = x87_pop();
+	ignored64 = vcTextSetSize(0x41800000u);
+	vcRectCopy(frame + 0xCu, versus_kills_element + 4u);
+	vcRectOffset(frame + 0xCu, 0u, 2u);
+	vcRectOffset(frame + 0xCu, 2u, 2u);
+	vcTextDrawInRect(frame + 0xCu, 0xFF000000u, frame, 3u, 0u);
+	vcRectOffset(frame + 0xCu, 0xFFFFFFFEu, 0xFFFFFFFEu);
+	vcTextDrawInRect(frame + 0xCu, 0xFFFF0000u, frame, 3u, 0u);
+	ignored64 = vcTextSetSize(float_to_bits(stack));
 	g_esp = g_esp + 0x1Cu;
 }
 

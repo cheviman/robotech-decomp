@@ -14,62 +14,38 @@
    (+0x118) and its width 2.0 (+0x11C). */
 uint32_t vcGeometryTrail_Create(uint32_t edx, uint32_t handle)
 {
-	uint32_t count = 0, eax = 0, esi = 0, flags = 0, ignored = 0, object = 0, size = 0;
+	uint32_t eax = 0, esi = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
-	size = 0x134u;
-	count = 1u;
 	g_edx = edx;
-	x86_call(crt_calloc, 0x0013BE8Du, 2, count, size);
+	x86_call(crt_calloc, 0x0013BE8Du, 2, 1u, 0x134u);
 	eax = g_eax;
-	ignored = g_ecx;
-	edx = g_edx;
 	esi = eax;
-	flags = 0x12u;
-	object = esi;
-	handle = saved_handle;
 	MEM32(esi + 0xBCu) = 0u;
 	MEM32(esi + 0x11Cu) = 0x40000000u;
 	MEM32(esi + 0x118u) = 0xFFFFFFu;
-	x86_call(vcSceneObjectInit_entry, 0x0013BEBAu, 3, handle, object, flags);
-	eax = esi;
-	return eax;
+	vcSceneObjectInit(saved_handle, esi, 0x12u);
+	return esi;
 }
 
 /* The vcGeometryTrail class destroy: lets go of the object it refers to (+0xBC), frees its points
    (+0x10C), takes it out of the scene and frees it. */
 uint32_t vcGeometryTrail_Destroy(uint32_t edx, uint32_t handle, uint32_t object)
 {
-	uint32_t eax = 0, edx_2 = 0, esi = 0, ignored = 0, ignored_2 = 0, ptr = 0;
+	uint32_t eax = 0, edx_2 = 0, vc_geometry_trail = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
-	esi = object;
-	handle = vcGeometryTrail_material(esi);
+	vc_geometry_trail = object;
+	vcObjectRelease(vcGeometryTrail_material(vc_geometry_trail));
 	g_edx = edx;
-	x86_call(vcObjectRelease_entry, 0x0013BEE1u, 1, handle);
-	ignored = g_eax;
-	ignored_2 = g_ecx;
-	edx = g_edx;
-	ptr = vcGeometryTrail_points(esi);
-	g_edx = edx;
-	x86_call(crt_free, 0x0013BEEDu, 1, ptr);
-	ignored = g_eax;
-	ignored_2 = g_ecx;
-	edx = g_edx;
+	x86_call(crt_free, 0x0013BEEDu, 1, vcGeometryTrail_points(vc_geometry_trail));
 	edx_2 = saved_handle;
-	object = esi;
-	handle = edx_2;
+	vcSceneObjectRemove(edx_2, vc_geometry_trail);
 	g_edx = edx_2;
-	x86_call(vcSceneObjectRemove_entry, 0x0013BEF8u, 2, handle, object);
-	edx_2 = g_edx;
-	ptr = esi;
-	g_edx = edx_2;
-	x86_call(crt_free, 0x0013BEFEu, 1, ptr);
+	x86_call(crt_free, 0x0013BEFEu, 1, vc_geometry_trail);
 	eax = g_eax;
-	ignored_2 = g_ecx;
-	edx_2 = g_edx;
 	return eax;
 }
 
@@ -77,19 +53,14 @@ uint32_t vcGeometryTrail_Destroy(uint32_t edx, uint32_t handle, uint32_t object)
    object it refers to when asked with the children. */
 uint32_t vcGeometryTrail_GetSize(uint32_t object, uint32_t with_children)
 {
-	uint32_t eax = 0, ecx = 0, esi = 0, handle = 0, what = 0;
+	uint32_t eax = 0, esi = 0, vc_geometry_trail = 0;
 
-	ecx = object;
+	vc_geometry_trail = object;
 	eax = with_children;
-	esi = vcGeometryTrail_point_count(ecx) * 3u * 8u + 0x14Cu;
+	esi = vcGeometryTrail_point_count(vc_geometry_trail) * 3u * 8u + 0x14Cu;
 	if (eax == 0u)
-	{
-		eax = esi;
-		return eax;
-	}
-	what = eax;
-	handle = vcGeometryTrail_material(ecx);
-	eax = x86_call(vcObjectGetSize_entry, 0x0013BF3Au, 2, handle, what);
+		return esi;
+	eax = vcObjectGetSize(vcGeometryTrail_material(vc_geometry_trail), eax);
 	eax += esi;
 	return eax;
 }
@@ -100,7 +71,7 @@ uint32_t vcGeometryTrail_GetSize(uint32_t object, uint32_t with_children)
    or 0 at once if it is out of the scene (flag 4). */
 uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 {
-	uint32_t a = 0, b = 0, box = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, object = 0, position = 0, position_2 = 0, result = 0, rotation = 0, rotation_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
 	uint32_t stack = 0;
 	float stack_200000 = 0;
 	uint8_t t1 = 0;
@@ -125,17 +96,15 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 		esi = vcObjectCacheData;
 	if ((MEM8(esi + 0x90u) & 4u) != 0u)
 	{
-		eax = 0u;
 		g_esp = g_esp + 0x24u;
-		return eax;
+		return 0u;
 	}
 	ebx = time;
 	ebp = ebx - MEM32(esi + 0x114u);
 	if (ebp < MEM32(esi + 0xECu))
 	{
-		eax = 1u;
 		g_esp = g_esp + 0x24u;
-		return eax;
+		return 1u;
 	}
 	MEM32(frame + 0xCu) = 0x7F7FFFFFu;
 	MEM32(frame + 0x10u) = 0x7F7FFFFFu;
@@ -147,19 +116,15 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 	MEM32(esi + 0x114u) = ebx;
 	if (t1 == 0u)
 	{
-		b = MEM32(esi + 0x110u);
 		ebx = esi + 0x24u;
-		a = ebx;
-		f0_2 = VectorDistance(a, b);
+		f0_2 = VectorDistance(ebx, MEM32(esi + 0x110u));
 		if (f0_2 > FLOAT_AT(esi + 0xF4u))
 		{
 			edi = MEM32(MEM32(esi + 0x110u) + 0x10u);
 			MEM32(edi) = MEM32(ebx);
 			MEM32(edi + 4u) = MEM32(esi + 0x28u);
-			ecx = edi;
-			edx = frame + 0xCu;
 			MEM32(edi + 8u) = MEM32(esi + 0x2Cu);
-			BoxAddPoint(eax, ecx, edx);
+			BoxAddPoint(eax, edi, frame + 0xCu);
 			MEM32(edi + 0xCu) = MEM32(esi + 0xE4u);
 			MEM32(esi + 0x110u) = edi;
 		}
@@ -175,10 +140,8 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 			edi = MEM32(MEM32(esi + 0x110u) + 0x10u);
 			MEM32(edi) = MEM32(esi + 0x24u);
 			MEM32(edi + 4u) = MEM32(esi + 0x28u);
-			ecx = edi;
-			edx = frame + 0xCu;
 			MEM32(edi + 8u) = MEM32(esi + 0x2Cu);
-			BoxAddPoint(eax, ecx, edx);
+			BoxAddPoint(eax, edi, frame + 0xCu);
 			MEM32(edi + 0xCu) = MEM32(esi + 0xE4u);
 			MEM32(esi + 0x124u) = ebx;
 			MEM32(esi + 0x110u) = edi;
@@ -229,32 +192,20 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 			MEM32(edi + 0xCu) = ecx;
 			if ((int32_t)ebx < (int32_t)ecx)
 			{
-				ecx = edi;
-				edx = frame + 0xCu;
 				MEM32(esi + 0x108u) = MEM32(esi + 0x108u) + 1u;
-				BoxAddPoint(eax, ecx, edx);
+				BoxAddPoint(eax, edi, frame + 0xCu);
 			}
 			else
 				MEM32(edi + 0xCu) = ebx;
 			edi = MEM32(edi + 0x14u);
 		} while ((int32_t)ebx < (int32_t)MEM32(edi + 0xCu));
 	}
-	ecx = MEM32(esi + 0x110u);
-	edx = frame + 0xCu;
-	BoxAddPoint(eax, ecx, edx);
+	BoxAddPoint(eax, MEM32(esi + 0x110u), frame + 0xCu);
 	edi = esi + 0x24u;
-	position = edi;
-	rotation_2 = esi;
-	box = frame + 0xCu;
-	result = esi + 0x60u;
-	BoundingBoxTransformToLocal(result, box, rotation_2, position);
-	position_2 = edi;
-	rotation = esi;
-	object = esi;
-	SceneObjectInsertBoundsAndHitBounds(object, rotation, position_2, &ignored, &ignored_2);
-	eax = 1u;
+	BoundingBoxTransformToLocal(esi + 0x60u, frame + 0xCu, esi, edi);
+	SceneObjectInsertBoundsAndHitBounds(esi, esi, edi, &ignored, &ignored_2);
 	g_esp = g_esp + 0x24u;
-	return eax;
+	return 1u;
 }
 
 /* Queues a vcGeometryTrail for drawing: when it has geometry (+0x108) and is not behind the view planes,
@@ -262,7 +213,7 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 uint32_t vcGeometryTrailQueueDraw(uint32_t edx, uint32_t handle, uint32_t camera, uint32_t skip_cull)
 {
 	uint32_t zero = 0;
-	uint32_t arg0 = 0, box = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, frame = 0, list_index = 0, new_planes = 0, planes = 0, planes_2 = 0, position = 0, rotation = 0;
+	uint32_t draw_record = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, frame = 0;
 
 	g_esp = g_esp - 0x60u;
 	frame = g_esp;
@@ -282,62 +233,52 @@ uint32_t vcGeometryTrailQueueDraw(uint32_t edx, uint32_t handle, uint32_t camera
 	}
 	else
 		esi = vcObjectCacheData;
-	eax = MEM32(esi + 0x108u);
+	draw_record = MEM32(esi + 0x108u);
 	ebx = 0x7Fu;
-	if (eax == 0u)
+	if (draw_record == 0u)
 	{
 		g_esp = g_esp + 0x60u;
-		return eax;
+		return draw_record;
 	}
 	ebp = camera;
 	if (skip_cull != 0u)
 	{
-		list_index = 1u;
-		arg0 = ebp;
-		eax = ArrayAppendSlot(edx, arg0, list_index);
-		DrawRecord_draw(eax) = 0x1465B0u;
-		DrawRecord_object(eax) = edi;
-		MEM32(eax + 0x48u) = 0u;
-		DrawRecord_sort_order(eax) = 0x32;
-		DrawRecord_sort_handle(eax) = MEM32(esi + 0xBCu);
-		MEM32(eax + 0x54u) = ebx;
+		draw_record = ArrayAppendSlot(edx, ebp, 1u);
+		DrawRecord_draw(draw_record) = vcGeometryTrailDraw_VA;
+		DrawRecord_object(draw_record) = edi;
+		MEM32(draw_record + 0x48u) = 0u;
+		DrawRecord_sort_order(draw_record) = 0x32;
+		DrawRecord_sort_handle(draw_record) = MEM32(esi + 0xBCu);
+		MEM32(draw_record + 0x54u) = ebx;
 		g_esp = g_esp + 0x60u;
-		return eax;
+		return draw_record;
 	}
-	position = esi + 0x24u;
-	rotation = esi;
-	planes = ebp + 0x90u;
-	new_planes = frame;
-	PlaneSetTransformInverse(new_planes, planes, rotation, position);
-	box = esi + 0x60u;
+	PlaneSetTransformInverse(frame, ebp + 0x90u, esi, esi + 0x24u);
 	edx = frame;
-	planes_2 = edx;
-	BoxClassifyAgainstPlanes(planes_2, box, &eax, &edx);
-	if (eax == 0u)
+	BoxClassifyAgainstPlanes(edx, esi + 0x60u, &draw_record, &edx);
+	if (draw_record == 0u)
 	{
 		g_esp = g_esp + 0x60u;
-		return eax;
+		return draw_record;
 	}
-	zero = eax - 2u == 0u;
+	zero = draw_record - 2u == 0u;
 	ebx = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
-	list_index = 1u;
-	arg0 = ebp;
-	eax = ArrayAppendSlot(edx, arg0, list_index);
-	DrawRecord_draw(eax) = 0x1465B0u;
-	DrawRecord_object(eax) = edi;
-	MEM32(eax + 0x48u) = 0u;
-	DrawRecord_sort_order(eax) = 0x32;
-	DrawRecord_sort_handle(eax) = MEM32(esi + 0xBCu);
-	MEM32(eax + 0x54u) = ebx;
+	draw_record = ArrayAppendSlot(edx, ebp, 1u);
+	DrawRecord_draw(draw_record) = vcGeometryTrailDraw_VA;
+	DrawRecord_object(draw_record) = edi;
+	MEM32(draw_record + 0x48u) = 0u;
+	DrawRecord_sort_order(draw_record) = 0x32;
+	DrawRecord_sort_handle(draw_record) = MEM32(esi + 0xBCu);
+	MEM32(draw_record + 0x54u) = ebx;
 	g_esp = g_esp + 0x60u;
-	return eax;
+	return draw_record;
 }
 
 /* Gives a trail room for a number of points (point_count, at most 127), a ring of them in points; with
    the number it already has it only empties them. */
 uint32_t vcGeometryTrailSetPointCount(uint32_t handle, uint32_t count)
 {
-	uint32_t count_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ptr = 0, size = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
 	eax = handle;
@@ -379,19 +320,12 @@ uint32_t vcGeometryTrailSetPointCount(uint32_t handle, uint32_t count)
 		return eax;
 	}
 	edx = MEM32(esi + 0x10Cu);
-	ptr = edx;
 	g_edx = edx;
-	x86_call(crt_free, 0x0013C38Du, 1, ptr);
-	ignored = g_eax;
-	ignored_2 = g_ecx;
+	x86_call(crt_free, 0x0013C38Du, 1, edx);
 	edx = g_edx;
-	size = 0x18u;
-	count_2 = edi;
 	g_edx = edx;
-	x86_call(crt_calloc, 0x0013C395u, 2, count_2, size);
+	x86_call(crt_calloc, 0x0013C395u, 2, edi, 0x18u);
 	eax = g_eax;
-	ignored_2 = g_ecx;
-	edx = g_edx;
 	MEM32(esi + 0x10Cu) = eax;
 	MEM32(esi + 0x104u) = ebx;
 	if ((int32_t)edi <= 0)
@@ -467,7 +401,7 @@ uint32_t vcGeometryTrailSetPointCount(uint32_t handle, uint32_t count)
    in the update queue. A trail effect's start and a heavy shot call it. */
 void SceneObjectResetPointList(uint32_t handle)
 {
-	uint32_t check = 0, count = 0, eax = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0;
+	uint32_t count = 0, eax = 0, ecx = 0, edi = 0, esi = 0;
 
 	edi = handle;
 	if (edi == vcObjectCacheHandle)
@@ -475,19 +409,14 @@ void SceneObjectResetPointList(uint32_t handle)
 		esi = vcObjectCacheData;
 		eax = vcGameTime;
 		count = MEM32(esi + 0x104u);
-		handle = edi;
 		MEM32(esi + 0x114u) = eax;
 		MEM32(esi + 0x124u) = eax;
-		vcGeometryTrailSetPointCount(handle, count);
+		vcGeometryTrailSetPointCount(edi, count);
 		MEM32(MEM32(esi + 0x110u)) = MEM32(esi + 0x24u);
 		MEM32(MEM32(esi + 0x110u) + 4u) = MEM32(esi + 0x28u);
 		MEM32(MEM32(esi + 0x110u) + 8u) = MEM32(esi + 0x2Cu);
-		check = 0u;
-		handle = edi;
 		MEM32(MEM32(esi + 0x110u) + 0xCu) = MEM32(esi + 0xE4u);
-		x86_call(vcObjectReleaseLater_entry, 0x0013C4F8u, 2, handle, check);
-		ignored = g_eax;
-		ignored_2 = g_edx;
+		vcObjectReleaseLater(edi, 0u);
 		return;
 	}
 	if (edi == 0u || (edi & ~0xFFFFFFu) != 0u)
@@ -495,19 +424,14 @@ void SceneObjectResetPointList(uint32_t handle)
 		esi = 0u;
 		eax = vcGameTime;
 		count = MEM32(esi + 0x104u);
-		handle = edi;
 		MEM32(esi + 0x114u) = eax;
 		MEM32(esi + 0x124u) = eax;
-		vcGeometryTrailSetPointCount(handle, count);
+		vcGeometryTrailSetPointCount(edi, count);
 		MEM32(MEM32(esi + 0x110u)) = MEM32(esi + 0x24u);
 		MEM32(MEM32(esi + 0x110u) + 4u) = MEM32(esi + 0x28u);
 		MEM32(MEM32(esi + 0x110u) + 8u) = MEM32(esi + 0x2Cu);
-		check = 0u;
-		handle = edi;
 		MEM32(MEM32(esi + 0x110u) + 0xCu) = MEM32(esi + 0xE4u);
-		x86_call(vcObjectReleaseLater_entry, 0x0013C4F8u, 2, handle, check);
-		ignored = g_eax;
-		ignored_2 = g_edx;
+		vcObjectReleaseLater(edi, 0u);
 		return;
 	}
 	ecx = vcClassByType(edi >> 16);
@@ -516,25 +440,20 @@ void SceneObjectResetPointList(uint32_t handle)
 	vcObjectCacheData = esi;
 	eax = vcGameTime;
 	count = MEM32(esi + 0x104u);
-	handle = edi;
 	MEM32(esi + 0x114u) = eax;
 	MEM32(esi + 0x124u) = eax;
-	vcGeometryTrailSetPointCount(handle, count);
+	vcGeometryTrailSetPointCount(edi, count);
 	MEM32(MEM32(esi + 0x110u)) = MEM32(esi + 0x24u);
 	MEM32(MEM32(esi + 0x110u) + 4u) = MEM32(esi + 0x28u);
 	MEM32(MEM32(esi + 0x110u) + 8u) = MEM32(esi + 0x2Cu);
-	check = 0u;
-	handle = edi;
 	MEM32(MEM32(esi + 0x110u) + 0xCu) = MEM32(esi + 0xE4u);
-	x86_call(vcObjectReleaseLater_entry, 0x0013C4F8u, 2, handle, check);
-	ignored = g_eax;
-	ignored_2 = g_edx;
+	vcObjectReleaseLater(edi, 0u);
 }
 
 /* Sets the material a trail draws with (vcGeometryTrail.material), moving the references. */
 uint32_t vcGeometryTrailSetMaterial(uint32_t ecx, uint32_t handle, uint32_t object_handle)
 {
-	uint32_t eax = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, edi = 0, esi = 0;
 
 	eax = handle;
 	if (eax != vcObjectCacheHandle)
@@ -553,18 +472,8 @@ uint32_t vcGeometryTrailSetMaterial(uint32_t ecx, uint32_t handle, uint32_t obje
 	else
 		esi = vcObjectCacheData;
 	edi = object_handle;
-	handle = edi;
-	g_ecx = ecx;
-	x86_call(vcObjectAddRef_entry, 0x0013C555u, 1, handle);
-	ignored = g_eax;
-	ecx = g_ecx;
-	ignored_2 = g_edx;
-	handle = MEM32(esi + 0xBCu);
-	g_ecx = ecx;
-	x86_call(vcObjectRelease_entry, 0x0013C561u, 1, handle);
-	ignored = g_eax;
-	ecx = g_ecx;
-	ignored_2 = g_edx;
+	vcObjectAddRef(edi);
+	vcObjectRelease(MEM32(esi + 0xBCu));
 	MEM32(esi + 0xBCu) = edi;
 	return ecx;
 }
@@ -574,7 +483,7 @@ uint32_t vcGeometryTrailSetMaterial(uint32_t ecx, uint32_t handle, uint32_t obje
    (vcGeometryTrailSetPointCount) and copies the scene object part. */
 uint32_t vcGeometryTrail_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, from = 0, object_handle = 0;
+	uint32_t ebp = 0, ebx = 0, ecx = 0, edx = 0, vc_geometry_trail = 0, vc_geometry_trail_2 = 0;
 	uint32_t saved_source = 0;
 
 	saved_source = source;
@@ -594,25 +503,18 @@ uint32_t vcGeometryTrail_Copy(uint32_t handle, uint32_t source)
 	}
 	else
 		ebx = vcObjectCacheData;
-	eax = source;
-	x86_rep_movs32(ebx, eax, 0x4Du);
+	vc_geometry_trail = source;
+	x86_rep_movs32(ebx, vc_geometry_trail, 0x4Du);
 	MEM32(ebx + 0x110u) = edx;
 	MEM32(ebx + 0x10Cu) = edx;
 	MEM32(ebx + 0xBCu) = edx;
 	MEM32(ebx + 0x104u) = edx;
 	MEM32(ebx + 0x108u) = edx;
-	object_handle = vcGeometryTrail_material(eax);
-	handle = ebp;
-	vcGeometryTrailSetMaterial(ecx, handle, object_handle);
-	esi = saved_source;
-	count = vcGeometryTrail_point_count(esi);
-	handle = ebp;
-	vcGeometryTrailSetPointCount(handle, count);
-	from = esi;
-	handle = ebp;
-	x86_call(vcSceneObjectCopy_entry, 0x0013C615u, 2, handle, from);
-	eax = ebx;
-	return eax;
+	vcGeometryTrailSetMaterial(ecx, ebp, vcGeometryTrail_material(vc_geometry_trail));
+	vc_geometry_trail_2 = saved_source;
+	vcGeometryTrailSetPointCount(ebp, vcGeometryTrail_point_count(vc_geometry_trail_2));
+	vcSceneObjectCopy(ebp, vc_geometry_trail_2);
+	return ebx;
 }
 
 /* Registers the vcGeometryTrail class (type 0xD, file tag gt, room for 0x100 trails) with its callbacks,
@@ -620,7 +522,7 @@ uint32_t vcGeometryTrail_Copy(uint32_t handle, uint32_t source)
 uint32_t vcGeometryTrail_Register(void)
 {
 	uint16_t ecx_2 = 0;
-	uint32_t capacity = 0, desc = 0, ecx = 0, edx = 0, frame = 0, functions = 0, type = 0;
+	uint32_t ecx = 0, edx = 0, frame = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
@@ -634,29 +536,23 @@ uint32_t vcGeometryTrail_Register(void)
 	ecx_2 = MEM16(vcGeometryTrailFileTag_VA);
 	MEM32(frame + 0xCu) = edx;
 	edx = (edx & ~0xFFu) | MEM8(vcGeometryTrailFileTag_VA + 0x2u);
-	capacity = 0x100u;
-	desc = frame;
-	MEM32(frame + 0x3Cu) = 0x121FC0u;
-	MEM32(frame + 0x54u) = 0x13BF10u;
-	MEM32(frame + 0x34u) = 0x13BE80u;
-	MEM32(frame + 0x4Cu) = 0x13C570u;
-	MEM32(frame + 0x38u) = 0x13BED0u;
-	MEM32(frame + 0x40u) = 0x147490u;
-	MEM32(frame + 0x50u) = 0x13BF50u;
+	MEM32(frame + 0x3Cu) = MultiSubObjectCollectChanged_VA;
+	MEM32(frame + 0x54u) = vcGeometryTrail_GetSize_VA;
+	MEM32(frame + 0x34u) = vcGeometryTrail_Create_VA;
+	MEM32(frame + 0x4Cu) = vcGeometryTrail_Copy_VA;
+	MEM32(frame + 0x38u) = vcGeometryTrail_Destroy_VA;
+	MEM32(frame + 0x40u) = vcDefault_ReturnOne_VA;
+	MEM32(frame + 0x50u) = vcGeometryTrail_InUse_VA;
 	MEM32(frame) = 0xDu;
 	MEM16(frame + 0x24u) = ecx_2;
 	MEM8(frame + 0x26u) = edx;
 	MEM32(frame + 0x28u) = 1u;
-	g_edx = edx;
-	x86_call(vcRegisterClass_entry, 0x0013C6CBu, 2, desc, capacity);
-	edx = g_edx;
+	vcRegisterClass(frame, 0x100u);
 	x86_rep_stos32(frame + 0x5Cu, 0u, 0xAu);
-	functions = frame + 0x5Cu;
-	type = 0xDu;
-	MEM32(frame + 0x7Cu) = 0x127D80u;
-	MEM32(frame + 0x64u) = 0x13C220u;
+	MEM32(frame + 0x7Cu) = ObjectCacheGetData_VA;
+	MEM32(frame + 0x64u) = vcGeometryTrailQueueDraw_VA;
 	MEM32(frame + 0x6Cu) = 0u;
-	x86_call(vcSceneObjectRegisterType_entry, 0x0013C6FEu, 2, type, functions);
+	vcSceneObjectRegisterType(0xDu, frame + 0x5Cu);
 	g_esp = g_esp + 0x84u;
 	return edx;
 }
@@ -664,7 +560,7 @@ uint32_t vcGeometryTrail_Register(void)
 /* The draw function vcGeometryTrailQueueDraw puts in a vcGeometryTrail's draw slot. */
 uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 {
-	uint32_t arg0_2 = 0, arg1_2 = 0, arg2 = 0, camera = 0, color_a = 0, color_b = 0, count = 0, cull_mode = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, lights = 0, material = 0, matrix = 0, matrix_2 = 0, more_lights = 0, out = 0, slot = 0, start_out = 0, vector = 0, vector_2 = 0, vertex_count = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	uint32_t saved_arg0 = 0;
 	uint32_t t26 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0, t22 = 0, t23 = 0, t24 = 0, t25 = 0, t27 = 0, t28 = 0, t29 = 0, t30 = 0;
@@ -712,8 +608,7 @@ uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
 		eax = frame + 0x30u;
-		vector = eax;
-		f0 = Vector3Length(vector);
+		f0 = Vector3Length(eax);
 		MEMF(frame + 0x14u) = (float)f0;
 		t2 = FLOAT_AT(esi + 0xFCu);
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
@@ -760,12 +655,9 @@ uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t3;
-	vector_2 = frame + 0x24u;
 	eax = saved_arg0 + 0xCu;
-	matrix_2 = eax;
-	out = frame + 8u;
 	MEM32(frame + 0x94u) = eax;
-	Matrix3x3MultiplyVectorTransposed(out, matrix_2, vector_2, &ignored, &ignored_2);
+	Matrix3x3MultiplyVectorTransposed(frame + 8u, eax, frame + 0x24u, &ignored, &ignored_2);
 	edi = MEM32(edi + 0x14u);
 	MEM32(frame + 0x80u) = edi;
 	MEM32(frame + 0x40u) = frame + 0x24u;
@@ -777,10 +669,7 @@ uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t4;
-	vector_2 = frame + 0x24u;
-	matrix_2 = MEM32(frame + 0x94u);
-	out = frame + 0x18u;
-	Matrix3x3MultiplyVectorTransposed(out, matrix_2, vector_2, &ignored, &ignored_2);
+	Matrix3x3MultiplyVectorTransposed(frame + 0x18u, MEM32(frame + 0x94u), frame + 0x24u, &ignored, &ignored_2);
 	MEMF(frame + 0x44u) = (float)x87_round(FLOAT_AT(frame + 0xCu) - FLOAT_AT(frame + 0x1Cu));
 	f0_2 = FLOAT_AT(frame + 0x10u);
 	MEM32(frame + 0x54u) = 0u;
@@ -832,9 +721,7 @@ uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 		MEMF(eax + 8u) = (float)t8;
 	}
 	eax = ColorGetPackedVertexColor();
-	color_b = eax;
-	color_a = MEM32(esi + 0x118u);
-	ColorAveragePacked(color_a, color_b, &eax, &ignored_2, &ignored_3);
+	ColorAveragePacked(MEM32(esi + 0x118u), eax, &eax, &ignored_2, &ignored_3);
 	ecx = MEM32(frame + 0xACu);
 	esi = eax;
 	eax = MEM32(edi + 0xCu);
@@ -1186,13 +1073,10 @@ uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 	MEM32(esi + 0x10u) = edx;
 	MEM32(edi + 0x10u) = edx;
 	MEM32(esi + 0x14u) = 0x3F800000u;
-	start_out = frame;
 	esi = MEM32(frame + 0x14u) + 2u;
-	vertex_count = esi * 2u;
-	slot = 2u;
 	MEM32(edi + 0x14u) = 0x3F800000u;
 	MEM32(frame + 0x14u) = esi;
-	eax = VertexBufferLockSpace(slot, vertex_count, start_out);
+	eax = VertexBufferLockSpace(2u, esi * 2u, frame);
 	edx = (esi * 3u) << 3;
 	MEM32(frame + 0x3Cu) = eax;
 	MEM32(frame + 0x90u) = edx;
@@ -1204,51 +1088,26 @@ uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 	x86_rep_movs32(MEM32(frame + 0x3Cu), MEM32(frame + 0x5Cu), MEM32(frame + 0x90u) >> 2);
 	DoNothing();
 	esi = saved_arg0;
-	camera = esi;
-	material = MEM32(frame + 0x88u) + 0xBCu;
-	RenderMaterialBind(material, camera, &ignored, &ignored_2);
-	count = 0u;
-	more_lights = 0u;
-	lights = 0u;
-	LightEnableFromObjectLists(lights, more_lights, count);
-	matrix = 0u;
-	TransformSetOrDefault(matrix);
-	matrix = 0u;
-	WorldTransformSet(matrix);
-	slot = 2u;
-	VertexBufferSetStream(slot);
+	RenderMaterialBind(MEM32(frame + 0x88u) + 0xBCu, esi, &ignored, &ignored_2);
+	LightEnableFromObjectLists(0u, 0u, 0u);
+	TransformSetOrDefault(0u);
+	WorldTransformSet(0u);
+	VertexBufferSetStream(2u);
 	if (vcRenderStates(147) != 0u)
 	{
-		cull_mode = 0u;
 		vcRenderStates(147) = 0u;
-		x86_call(D3DDevice_SetRenderState_CullMode, 0x00147429u, 1, cull_mode);
-		ignored = g_eax;
-		ignored_2 = g_ecx;
+		x86_call(D3DDevice_SetRenderState_CullMode, 0x00147429u, 1, 0u);
 	}
 	edi = MEM32(frame + 0x14u);
-	arg2 = edi;
-	arg1_2 = MEM32(frame);
-	arg0_2 = 6u;
-	x86_call(D3DDevice_DrawVertices, 0x0014743Au, 3, arg0_2, arg1_2, arg2);
-	ignored = g_eax;
-	ignored_2 = g_ecx;
-	arg2 = edi;
-	arg1_2 = MEM32(frame) + edi;
-	arg0_2 = 6u;
-	x86_call(D3DDevice_DrawVertices, 0x00147449u, 3, arg0_2, arg1_2, arg2);
-	ignored = g_eax;
-	ignored_2 = g_ecx;
+	x86_call(D3DDevice_DrawVertices, 0x0014743Au, 3, 6u, MEM32(frame), edi);
+	x86_call(D3DDevice_DrawVertices, 0x00147449u, 3, 6u, MEM32(frame) + edi, edi);
 	eax = 0x901u;
 	if (vcRenderStates(147) != 0x901u)
 	{
-		cull_mode = eax;
 		vcRenderStates(147) = eax;
-		x86_call(D3DDevice_SetRenderState_CullMode, 0x00147463u, 1, cull_mode);
-		ignored = g_eax;
-		ignored_2 = g_ecx;
+		x86_call(D3DDevice_SetRenderState_CullMode, 0x00147463u, 1, eax);
 	}
-	matrix = esi + 0x150u;
-	eax = WorldTransformSet(matrix);
+	eax = WorldTransformSet(esi + 0x150u);
 	g_esp = g_esp + 0x3110u;
 	return eax;
 }

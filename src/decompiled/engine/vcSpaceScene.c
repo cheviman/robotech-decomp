@@ -14,108 +14,82 @@
    background is drawn from (SpaceSceneCreateVertexBuffer). */
 uint32_t vcSpaceScene_Create(uint32_t ecx, uint32_t edx)
 {
-	uint32_t count = 0, eax = 0, esi = 0, scene = 0, size = 0;
+	uint32_t eax = 0, esi = 0;
 
-	size = 0xCu;
-	count = 1u;
 	g_ecx = ecx;
 	g_edx = edx;
-	x86_call(crt_calloc, 0x00134ECAu, 2, count, size);
+	x86_call(crt_calloc, 0x00134ECAu, 2, 1u, 0xCu);
 	eax = g_eax;
 	ecx = g_ecx;
 	edx = g_edx;
 	esi = eax;
-	scene = esi;
-	SpaceSceneCreateVertexBuffer(ecx, edx, scene);
+	SpaceSceneCreateVertexBuffer(ecx, edx, esi);
 	MEM32(esi) = 0u;
-	eax = esi;
-	return eax;
+	return esi;
 }
 
 /* The vcSpaceScene class destroy: lets go of its material (+0), frees its vertex buffer and the record. */
 uint32_t vcSpaceScene_Destroy(uint32_t edx, uint32_t object)
 {
-	uint32_t eax = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ptr = 0, scene = 0;
+	uint32_t eax = 0, vc_space_scene = 0;
 
-	esi = object;
-	handle = vcSpaceScene_material(esi);
+	vc_space_scene = object;
+	vcObjectRelease(vcSpaceScene_material(vc_space_scene));
+	edx = SpaceSceneReleaseVertexBuffer(edx, vc_space_scene);
 	g_edx = edx;
-	x86_call(vcObjectRelease_entry, 0x00134EEDu, 1, handle);
-	ignored = g_eax;
-	ignored_2 = g_ecx;
-	edx = g_edx;
-	scene = esi;
-	edx = SpaceSceneReleaseVertexBuffer(edx, scene);
-	ptr = esi;
-	g_edx = edx;
-	x86_call(crt_free, 0x00134EF9u, 1, ptr);
+	x86_call(crt_free, 0x00134EF9u, 1, vc_space_scene);
 	eax = g_eax;
-	ignored_2 = g_ecx;
-	edx = g_edx;
 	return eax;
 }
 
 /* The vcSpaceScene size in bytes: 0xC, always. */
 uint32_t vcSpaceScene_GetSize(void)
 {
-	uint32_t eax = 0;
-
-	eax = 0xCu;
-	return eax;
+	return 0xCu;
 }
 
 /* The vcSpaceScene class reload: skips the 4 bytes of its settings and, from version 2 on, reloads its
    material (+0). Hands back 1. */
 uint32_t vcSpaceScene_Reload(uint32_t file, uint32_t version, uint32_t object)
 {
-	uint32_t bytes = 0, eax = 0, edi = 0, esi = 0, file_2 = 0, handle = 0;
+	uint32_t edi = 0, esi = 0;
 
 	edi = version;
 	if (edi != 0u)
 	{
 		esi = file;
-		bytes = 4u;
-		file_2 = esi;
-		x86_call(vcFileSkip_entry, 0x00134F27u, 2, file_2, bytes);
+		vcFileSkip(esi, 4u);
 		if (edi >= 2u)
-		{
-			handle = vcSpaceScene_material(object);
-			file_2 = esi;
-			x86_call(vcObjectReload_entry, 0x00134F3Cu, 2, file_2, handle);
-		}
+			vcObjectReload(esi, vcSpaceScene_material(object));
 	}
-	eax = 1u;
-	return eax;
+	return 1u;
 }
 
 /* Sets a vcSpaceScene's star material: the object of class 2 with the name in arg1 (vcObjectGet), kept
    in the scene's first field (+0). SkyNodeInitialize and vcSpaceScene_Load pass it StarmaterialText. */
 void vcSpaceSceneSetMaterial(uint32_t handle, uint32_t name)
 {
-	uint32_t eax = 0, esi = 0, type = 0;
+	uint32_t eax = 0, esi = 0;
 
 	eax = handle;
 	if (eax != vcObjectCacheHandle)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 		{
-			type = 2u;
-			eax = x86_call(vcObjectGet_entry, 0x00134FC8u, 2, type, name);
+			eax = vcObjectGet(2u, name);
 			MEM32(0u) = eax;
 			return;
 		}
 		vcObjectCacheHandle = eax;
 		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
-		type = 2u;
 		vcObjectCacheData = eax;
 		esi = eax;
-		eax = x86_call(vcObjectGet_entry, 0x00134FB3u, 2, type, name);
+		eax = vcObjectGet(2u, name);
 		MEM32(esi) = eax;
 		return;
 	}
 	esi = vcObjectCacheData;
-	type = 2u;
-	eax = x86_call(vcObjectGet_entry, 0x00134F6Fu, 2, type, name);
+	eax = vcObjectGet(2u, name);
 	MEM32(esi) = eax;
 }
 
@@ -124,42 +98,31 @@ void vcSpaceSceneSetMaterial(uint32_t handle, uint32_t name)
    with StarmaterialText). Hands back 1. */
 uint32_t vcSpaceScene_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t object)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, file_2 = 0, ignored = 0, name = 0, to = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, vc_space_scene = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
 	ebx = version;
 	if (ebx == 0u)
-	{
-		eax = 1u;
-		return eax;
-	}
-	esi = object;
+		return 1u;
+	vc_space_scene = object;
 	edi = file;
-	to = esi + 4u;
-	file_2 = edi;
-	x86_call(vcFileReadU32_entry, 0x00134FEEu, 2, file_2, to);
-	ignored = g_edx;
+	vcFileReadU32(edi, vc_space_scene + 4u);
 	if (ebx >= 2u)
 	{
-		file_2 = edi;
-		eax = x86_call(vcObjectLoad_entry, 0x00134FFCu, 1, file_2);
-		vcSpaceScene_material(esi) = eax;
-		eax = 1u;
-		return eax;
+		eax = vcObjectLoad(edi);
+		vcSpaceScene_material(vc_space_scene) = eax;
+		return 1u;
 	}
-	name = StarmaterialText_VA;
-	handle = saved_handle;
-	vcSpaceSceneSetMaterial(handle, name);
-	eax = 1u;
-	return eax;
+	vcSpaceSceneSetMaterial(saved_handle, StarmaterialText_VA);
+	return 1u;
 }
 
 /* Fills arg0/3 vertex records of 0x48 bytes with random positions from Vector3Set/Vector3Normalize and
    random colours drawn from vcRandomCosmetic, writing each record's position, colour and size fields. */
 uint32_t SpaceSceneFillVertices(uint32_t eax, uint32_t ecx, uint32_t vertex_count)
 {
-	uint32_t a = 0, b = 0, direction = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, matrix = 0, matrix_2 = 0, out = 0, scale = 0, vector = 0, vector_2 = 0, x = 0, y = 0, z = 0;
+	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
 	uint32_t stack_200000 = 0;
 	float stack = 0, stack_6C = 0;
 	uint32_t t1 = 0;
@@ -180,65 +143,27 @@ uint32_t SpaceSceneFillVertices(uint32_t eax, uint32_t ecx, uint32_t vertex_coun
 	ebp = 0x3F800000u;
 	do
 	{
-		g_ecx = ecx;
-		x86_call(vcRandomCosmeticSpread_entry, 0x00136BB5u, 0);
-		ecx = g_ecx;
-		f0 = x87_pop();
+		f0 = vcRandomCosmeticSpread();
 		stack = (float)f0;
-		g_ecx = ecx;
-		x86_call(vcRandomCosmeticSpread_entry, 0x00136BBEu, 0);
-		ecx = g_ecx;
-		f0 = x87_pop();
+		f0 = vcRandomCosmeticSpread();
 		stack_6C = (float)f0;
-		x86_call(vcRandomCosmeticSpread_entry, 0x00136BC7u, 0);
-		ecx = g_ecx;
-		f0 = x87_pop();
-		x = float_to_bits((float)f0);
-		out = frame + 0xCu;
-		y = float_to_bits(stack_6C);
-		z = float_to_bits(stack);
-		Vector3Set(out, x, y, z);
-		vector_2 = frame + 0xCu;
-		Vector3Normalize(vector_2);
-		direction = frame + 0xCu;
-		matrix_2 = frame + 0x30u;
-		OrthonormalBasisBuildFromDirection(matrix_2, direction, &ignored, &ignored_2);
-		matrix = frame + 0x30u;
-		vector_2 = frame + 0x24u;
-		MatrixGetColumnX(vector_2, matrix);
-		matrix = frame + 0x30u;
-		vector_2 = frame + 0x18u;
-		ignored_2 = MatrixGetColumnY(vector_2, matrix);
-		x86_call(vcRandomCosmeticSpread_entry, 0x00136C13u, 0);
-		ignored_2 = g_ecx;
-		f0 = x87_pop();
-		scale = float_to_bits((float)x87_round(x87_round(f0 * 6e+02) + 2e+03));
-		vector = frame + 0xCu;
-		out = frame;
-		Vector3Scale(out, vector, scale);
-		scale = 0x41400000u;
-		vector = frame + 0x24u;
-		out = frame + 0x24u;
-		Vector3Scale(out, vector, scale);
-		scale = 0x41400000u;
-		vector = frame + 0x18u;
-		out = frame + 0x18u;
-		Vector3Scale(out, vector, scale);
-		x86_call(vcRandomCosmetic_entry, 0x00136C61u, 0);
-		eax_2 = g_eax;
-		ignored_2 = g_ecx;
+		f0 = vcRandomCosmeticSpread();
+		Vector3Set(frame + 0xCu, float_to_bits((float)f0), float_to_bits(stack_6C), float_to_bits(stack));
+		Vector3Normalize(frame + 0xCu);
+		OrthonormalBasisBuildFromDirection(frame + 0x30u, frame + 0xCu, &ignored, &ignored_2);
+		MatrixGetColumnX(frame + 0x24u, frame + 0x30u);
+		ignored_2 = MatrixGetColumnY(frame + 0x18u, frame + 0x30u);
+		f0 = vcRandomCosmeticSpread();
+		Vector3Scale(frame, frame + 0xCu, float_to_bits((float)x87_round(x87_round(f0 * 6e+02) + 2e+03)));
+		Vector3Scale(frame + 0x24u, frame + 0x24u, 0x41400000u);
+		Vector3Scale(frame + 0x18u, frame + 0x18u, 0x41400000u);
+		eax_2 = vcRandomCosmetic();
 		ebx = x86_urem64(0u, eax_2, 0xAAu);
-		x86_call(vcRandomCosmetic_entry, 0x00136C71u, 0);
-		eax_2 = g_eax;
-		ignored_2 = g_ecx;
+		eax_2 = vcRandomCosmetic();
 		edi = (x86_urem64(0u, eax_2, 0x44u) + ebx) << 8;
-		x86_call(vcRandomCosmetic_entry, 0x00136C86u, 0);
-		eax_2 = g_eax;
-		ignored_2 = g_ecx;
+		eax_2 = vcRandomCosmetic();
 		edi |= (x86_urem64(0u, eax_2, 0x44u) + ebx) << 16;
-		x86_call(vcRandomCosmetic_entry, 0x00136C9Bu, 0);
-		eax_2 = g_eax;
-		ignored_2 = g_ecx;
+		eax_2 = vcRandomCosmetic();
 		edi = edi | (x86_urem64(0u, eax_2, 0x44u) + ebx) | 0xFF000000u;
 		MEM32(esi + 0xCu) = edi;
 		MEM32(esi + 0x24u) = edi;
@@ -246,21 +171,15 @@ uint32_t SpaceSceneFillVertices(uint32_t eax, uint32_t ecx, uint32_t vertex_coun
 		ecx_2 = MEM32(frame + 8u);
 		MEM32(esi) = MEM32(frame);
 		MEM32(esi + 4u) = eax_2;
-		b = frame + 0x18u;
 		MEM32(esi + 8u) = ecx_2;
-		a = frame;
-		out = frame;
 		MEM32(esi + 0x3Cu) = edi;
-		Vector3Add(out, a, b);
+		Vector3Add(frame, frame, frame + 0x18u);
 		eax_2 = MEM32(frame + 4u);
 		ecx_2 = MEM32(frame + 8u);
 		MEM32(esi + 0x18u) = MEM32(frame);
 		MEM32(esi + 0x1Cu) = eax_2;
-		b = frame + 0x24u;
 		MEM32(esi + 0x20u) = ecx_2;
-		a = frame;
-		out = frame;
-		Vector3Add(out, a, b);
+		Vector3Add(frame, frame, frame + 0x24u);
 		edx = MEM32(frame);
 		ecx = MEM32(frame + 8u);
 		MEM32(esi + 0x34u) = MEM32(frame + 4u);
@@ -285,10 +204,9 @@ uint32_t SpaceSceneFillVertices(uint32_t eax, uint32_t ecx, uint32_t vertex_coun
    D3DResourceReleaseIfSet, probably to release it. */
 uint32_t SpaceSceneReleaseVertexBuffer(uint32_t edx, uint32_t scene)
 {
-	uint32_t ignored = 0, resource = 0;
+	uint32_t ignored = 0;
 
-	resource = vcSpaceScene_vertex_buffer(scene);
-	D3DResourceReleaseIfSet(resource, &ignored, &edx);
+	D3DResourceReleaseIfSet(vcSpaceScene_vertex_buffer(scene), &ignored, &edx);
 	return edx;
 }
 
@@ -297,7 +215,7 @@ uint32_t SpaceSceneReleaseVertexBuffer(uint32_t edx, uint32_t scene)
    it with D3DDevice_DrawVertices. */
 void SpaceSceneDraw(uint32_t handle, uint32_t camera)
 {
-	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, buffer = 0, clear_color = 0, clear_depth = 0, color = 0, count = 0, depth = 0, eax = 0, ebx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, out = 0, rect = 0, rotation = 0, shader = 0, stride = 0, translation = 0;
+	uint32_t camera_2 = 0, eax = 0, ebx = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 
 	g_esp = g_esp - 0x94u;
 	frame = g_esp;
@@ -316,49 +234,24 @@ void SpaceSceneDraw(uint32_t handle, uint32_t camera)
 	}
 	else
 		ebx = vcObjectCacheData;
-	esi = camera;
-	depth = 0u;
-	clear_depth = 0u;
-	color = MEM32(ebx + 4u);
-	clear_color = 1u;
-	rect = esi + 0x2C0u;
-	x86_call(vcScreenClear_entry, 0x00136DE1u, 5, rect, clear_color, color, clear_depth, depth);
-	ignored = g_eax;
-	ignored_2 = g_edx;
-	edx = Camera_position_BITS(esi)[1];
-	eax = Camera_position_BITS(esi)[2];
-	MEM32(frame) = Camera_position_BITS(esi)[0];
-	matrix = frame + 0x30u;
+	camera_2 = camera;
+	vcScreenClear(camera_2 + 0x2C0u, 1u, MEM32(ebx + 4u), 0u, 0u);
+	edx = Camera_position_BITS(camera_2)[1];
+	eax = Camera_position_BITS(camera_2)[2];
+	MEM32(frame) = Camera_position_BITS(camera_2)[0];
 	MEM32(frame + 4u) = edx;
 	MEM32(frame + 8u) = eax;
-	Matrix3x3Identity(matrix, &ignored, &ignored_2);
-	translation = frame;
-	rotation = frame + 0x30u;
-	out = frame + 0x54u;
-	Matrix4x4FromRotationAndTranslation(out, rotation, translation);
-	matrix = frame + 0x54u;
-	TransformSetOrDefault(matrix);
+	Matrix3x3Identity(frame + 0x30u, &ignored, &ignored_2);
+	Matrix4x4FromRotationAndTranslation(frame + 0x54u, frame + 0x30u, frame);
+	TransformSetOrDefault(frame + 0x54u);
 	x86_rep_stos32(frame + 0xCu, 0u, 9u);
 	MEM32(frame + 0x10u) = 0u;
-	camera = esi;
-	material = frame + 0xCu;
 	MEM32(frame + 0xCu) = MEM32(ebx);
-	RenderMaterialBind(material, camera, &ignored, &ignored_3);
-	count = 0u;
-	more_lights = 0u;
-	lights = 0u;
-	LightEnableFromObjectLists(lights, more_lights, count);
-	shader = 0x142u;
-	VertexShaderSetCurrent(shader, &ignored, &ignored_3);
-	stride = 0x18u;
-	buffer = MEM32(ebx + 8u);
-	VertexStreamSourceSetCached(buffer, stride);
-	arg2 = 0x1800u;
-	arg1 = 0u;
-	arg0 = 5u;
-	x86_call(D3DDevice_DrawVertices, 0x00136E79u, 3, arg0, arg1, arg2);
-	ignored = g_eax;
-	ignored_3 = g_ecx;
+	RenderMaterialBind(frame + 0xCu, camera_2, &ignored, &ignored_3);
+	LightEnableFromObjectLists(0u, 0u, 0u);
+	VertexShaderSetCurrent(0x142u, &ignored, &ignored_3);
+	VertexStreamSourceSetCached(MEM32(ebx + 8u), 0x18u);
+	x86_call(D3DDevice_DrawVertices, 0x00136E79u, 3, 5u, 0u, 0x1800u);
 	g_esp = g_esp + 0x94u;
 }
 
@@ -366,23 +259,17 @@ void SpaceSceneDraw(uint32_t handle, uint32_t camera)
    sets its colour to 0xFF000000 and fills it by calling SpaceSceneFillVertices. */
 void SpaceSceneCreateVertexBuffer(uint32_t ecx, uint32_t edx, uint32_t scene)
 {
-	uint32_t eax = 0, esi = 0, ignored = 0, lock_flags = 0, stride = 0, vertex_buffer = 0, vertex_count = 0;
+	uint32_t eax = 0, vc_space_scene = 0;
 
-	esi = scene;
-	stride = 0x18u;
-	vertex_count = 0x1800u;
-	VertexBufferCreate(vertex_count, stride, &eax, &ecx, &edx);
-	lock_flags = 0u;
-	vertex_buffer = eax;
-	vcSpaceScene_vertex_buffer(esi) = eax;
+	vc_space_scene = scene;
+	VertexBufferCreate(0x1800u, 0x18u, &eax, &ecx, &edx);
+	vcSpaceScene_vertex_buffer(vc_space_scene) = eax;
 	g_ecx = ecx;
-	x86_call(D3DVertexBuffer_Lock2, 0x00136EB6u, 2, vertex_buffer, lock_flags);
+	x86_call(D3DVertexBuffer_Lock2, 0x00136EB6u, 2, eax, 0u);
 	eax = g_eax;
 	ecx = g_ecx;
-	ignored = g_edx;
-	vcSpaceScene_clear_colour(esi) = 0xFF000000u;
-	vertex_count = 0x1800u;
-	SpaceSceneFillVertices(eax, ecx, vertex_count);
+	vcSpaceScene_clear_colour(vc_space_scene) = 0xFF000000u;
+	SpaceSceneFillVertices(eax, ecx, 0x1800u);
 }
 
 void vcSpaceScene_Create_entry(void)

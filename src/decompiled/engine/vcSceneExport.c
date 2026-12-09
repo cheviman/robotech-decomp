@@ -14,15 +14,11 @@
    the array of its objects (+0x108). */
 uint32_t vcSceneExport_Create(uint32_t edx)
 {
-	uint32_t count = 0, eax = 0, ignored = 0, size = 0;
+	uint32_t eax = 0;
 
-	size = 0x10Cu;
-	count = 1u;
 	g_edx = edx;
-	x86_call(crt_calloc, 0x00133AFCu, 2, count, size);
+	x86_call(crt_calloc, 0x00133AFCu, 2, 1u, 0x10Cu);
 	eax = g_eax;
-	ignored = g_ecx;
-	edx = g_edx;
 	return eax;
 }
 
@@ -30,35 +26,25 @@ uint32_t vcSceneExport_Create(uint32_t edx)
    the list and the record. */
 uint32_t vcSceneExport_Destroy(uint32_t object)
 {
-	uint32_t eax = 0, edi = 0, edx = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ptr = 0;
+	uint32_t eax = 0, edx = 0, esi = 0, vc_scene_export = 0;
 
-	edi = object;
+	vc_scene_export = object;
 	esi = 0u;
-	if (vcSceneExport_object_count(edi) > 0)
+	if (vcSceneExport_object_count(vc_scene_export) > 0)
 	{
 		do
 		{
-			handle = MEM32(vcSceneExport_objects(edi) + esi * 8u);
-			x86_call(vcObjectRelease_entry, 0x00133B21u, 1, handle);
-			ignored = g_eax;
-			ignored_2 = g_ecx;
-			ignored_3 = g_edx;
+			vcObjectRelease(MEM32(vcSceneExport_objects(vc_scene_export) + esi * 8u));
 			esi++;
-		} while ((int32_t)esi < vcSceneExport_object_count(edi));
+		} while ((int32_t)esi < vcSceneExport_object_count(vc_scene_export));
 	}
-	edx = vcSceneExport_objects(edi);
-	ptr = edx;
+	edx = vcSceneExport_objects(vc_scene_export);
 	g_edx = edx;
-	x86_call(crt_free, 0x00133B3Bu, 1, ptr);
-	ignored = g_eax;
-	ignored_2 = g_ecx;
+	x86_call(crt_free, 0x00133B3Bu, 1, edx);
 	edx = g_edx;
-	ptr = edi;
 	g_edx = edx;
-	x86_call(crt_free, 0x00133B41u, 1, ptr);
+	x86_call(crt_free, 0x00133B41u, 1, vc_scene_export);
 	eax = g_eax;
-	ignored_2 = g_ecx;
-	edx = g_edx;
 	return eax;
 }
 
@@ -66,88 +52,72 @@ uint32_t vcSceneExport_Destroy(uint32_t object)
    theirs. */
 uint32_t vcSceneExport_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, list_2 = 0;
+	uint32_t eax = 0, ebp = 0, edi = 0, esi = 0, vc_scene_export = 0;
 
-	ebx = object;
+	vc_scene_export = object;
 	esi = 0u;
-	edi = vcSceneExport_objects(ebx);
-	if (vcSceneExport_object_count(ebx) <= 0)
-	{
-		eax = changed;
-		return eax;
-	}
+	edi = vcSceneExport_objects(vc_scene_export);
+	if (vcSceneExport_object_count(vc_scene_export) <= 0)
+		return changed;
 	ebp = changed;
 	do
 	{
-		list_2 = list;
-		handle = MEM32(edi);
-		eax = x86_call(vcObjectCollectChanged_entry, 0x00133B7Du, 2, handle, list_2);
+		eax = vcObjectCollectChanged(MEM32(edi), list);
 		ebp |= eax;
 		esi++;
 		edi += 8u;
-	} while ((int32_t)esi < vcSceneExport_object_count(ebx));
-	eax = ebp;
-	return eax;
+	} while ((int32_t)esi < vcSceneExport_object_count(vc_scene_export));
+	return ebp;
 }
 
 /* The vcSceneExport size in bytes: 0x10C and 8 for each object of its list, plus the objects sizes when
    asked with the children. */
 uint32_t vcSceneExport_GetSize(uint32_t object, uint32_t what)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, handle = 0, what_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, esi = 0, object_count = 0, vc_scene_export = 0;
 
 	ebp = what;
-	edi = object;
-	eax = vcSceneExport_object_count(edi);
-	ebx = eax * 8u + 0x10Cu;
+	vc_scene_export = object;
+	object_count = vcSceneExport_object_count(vc_scene_export);
+	ebx = object_count * 8u + 0x10Cu;
 	if (ebp != 0u)
 	{
 		esi = 0u;
-		if ((int32_t)eax > 0)
+		if ((int32_t)object_count > 0)
 		{
 			do
 			{
-				what_2 = ebp;
-				handle = MEM32(vcSceneExport_objects(edi) + esi * 8u);
-				eax = x86_call(vcObjectGetSize_entry, 0x00133BD3u, 2, handle, what_2);
+				eax = vcObjectGetSize(MEM32(vcSceneExport_objects(vc_scene_export) + esi * 8u), ebp);
 				ebx += eax;
 				esi++;
-			} while ((int32_t)esi < vcSceneExport_object_count(edi));
+			} while ((int32_t)esi < vcSceneExport_object_count(vc_scene_export));
 		}
 	}
-	eax = ebx;
-	return eax;
+	return ebx;
 }
 
 /* The vcSceneExport class reload: skips its 0x108 bytes of header, then reloads each object of its list
    (vcObjectReload), skipping the 4 bytes that follow each. Hands back 1. */
 uint32_t vcSceneExport_Reload(uint32_t file, uint32_t object)
 {
-	uint32_t bytes = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, file_2 = 0, handle = 0;
+	uint32_t ebx = 0, edi = 0, esi = 0, vc_scene_export = 0;
 
 	ebx = file;
-	bytes = 0x108u;
-	file_2 = ebx;
-	x86_call(vcFileSkip_entry, 0x00133C03u, 2, file_2, bytes);
-	ebp = object;
-	edi = vcSceneExport_objects(ebp);
+	vcFileSkip(ebx, 0x108u);
+	vc_scene_export = object;
+	edi = vcSceneExport_objects(vc_scene_export);
 	esi = 0u;
-	if (vcSceneExport_object_count(ebp) > 0)
+	if (vcSceneExport_object_count(vc_scene_export) > 0)
 	{
 		do
 		{
-			handle = MEM32(edi);
-			file_2 = ebx;
-			x86_call(vcObjectReload_entry, 0x00133C29u, 2, file_2, handle);
-			bytes = 4u;
-			file_2 = ebx;
-			x86_call(vcFileSkip_entry, 0x00133C31u, 2, file_2, bytes);
+			vcObjectReload(ebx, MEM32(edi));
+			vcFileSkip(ebx, 4u);
 			esi++;
 			edi += 8u;
-		} while ((int32_t)esi < vcSceneExport_object_count(ebp));
+		} while ((int32_t)esi < vcSceneExport_object_count(vc_scene_export));
 	}
-	eax = 1u;
-	return eax;
+	return 1u;
 }
 
 /* The vcSceneExport class copy: fills the new record from the given one, makes room for as many entries,
@@ -155,7 +125,7 @@ uint32_t vcSceneExport_Reload(uint32_t file, uint32_t object)
    back the new record. */
 uint32_t vcSceneExport_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, name = 0, source_2 = 0;
+	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, object_count = 0, vc_scene_export = 0;
 	uint32_t stack = 0;
 
 	eax = handle;
@@ -173,45 +143,34 @@ uint32_t vcSceneExport_Copy(uint32_t handle, uint32_t source)
 	}
 	else
 		ebp = vcObjectCacheData;
-	ebx = source;
-	x86_rep_movs32(ebp, ebx, 0x41u);
-	MEM32(ebp + 0x104u) = vcSceneExport_object_count(ebx);
-	edx = vcSceneExport_object_count(ebx);
-	source_2 = 0u;
-	count = edx;
-	handle = eax;
-	vcObjectSetReferenceArray(edx, handle, count, source_2);
+	vc_scene_export = source;
+	x86_rep_movs32(ebp, vc_scene_export, 0x41u);
+	MEM32(ebp + 0x104u) = vcSceneExport_object_count(vc_scene_export);
+	object_count = vcSceneExport_object_count(vc_scene_export);
+	vcObjectSetReferenceArray(object_count, eax, object_count, 0u);
 	ecx = 0u;
 	stack = 0u;
-	if (vcSceneExport_object_count(ebx) <= 0)
-	{
-		eax = ebp;
-		return eax;
-	}
+	if (vcSceneExport_object_count(vc_scene_export) <= 0)
+		return ebp;
 	do
 	{
 		eax = ecx * 8u;
-		esi = vcSceneExport_objects(ebx) + eax;
+		esi = vcSceneExport_objects(vc_scene_export) + eax;
 		edi = MEM32(ebp + 0x108u) + eax;
 		eax = MEM32(esi);
 		if (eax != 0u)
 		{
-			handle = eax;
-			eax = x86_call(vcObjectClone_entry, 0x00133E43u, 1, handle);
+			eax = vcObjectClone(eax);
 			MEM32(edi) = eax;
 			MEM32(edi + 4u) = MEM32(esi + 4u);
-			handle = MEM32(esi);
-			eax = x86_call(vcObjectGetName_entry, 0x00133E53u, 1, handle);
-			name = eax;
-			handle = MEM32(edi);
-			x86_call(vcObjectSetName_entry, 0x00133E5Cu, 2, handle, name);
+			eax = vcObjectGetName(MEM32(esi));
+			vcObjectSetName(MEM32(edi), eax);
 			ecx = stack;
 		}
 		ecx++;
 		stack = ecx;
-	} while ((int32_t)ecx < vcSceneExport_object_count(ebx));
-	eax = ebp;
-	return eax;
+	} while ((int32_t)ecx < vcSceneExport_object_count(vc_scene_export));
+	return ebp;
 }
 
 /* The vcSceneExport class load: hands back 0 for a file older than version 2; otherwise reads the 0x104
@@ -219,49 +178,33 @@ uint32_t vcSceneExport_Copy(uint32_t handle, uint32_t source)
    1. */
 uint32_t vcSceneExport_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t object)
 {
-	uint32_t bytes = 0, count = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, file_2 = 0, ignored = 0, source = 0, to = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, vc_scene_export = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
 	if (version < 2u)
-	{
-		eax = 0u;
-		return eax;
-	}
+		return 0u;
 	ebx = file;
-	esi = object;
-	bytes = 0x104u;
-	to = esi;
-	file_2 = ebx;
-	x86_call(vcFileReadBytes_entry, 0x00133EA2u, 3, file_2, to, bytes);
-	edi = esi + 0x104u;
-	to = edi;
-	file_2 = ebx;
-	x86_call(vcFileReadU32_entry, 0x00133EAFu, 2, file_2, to);
+	vc_scene_export = object;
+	vcFileReadBytes(ebx, vc_scene_export, 0x104u);
+	edi = vc_scene_export + 0x104u;
+	vcFileReadU32(ebx, edi);
 	edx = g_edx;
-	source = 0u;
-	count = MEM32(edi);
-	handle = saved_handle;
-	vcObjectSetReferenceArray(edx, handle, count, source);
-	esi = vcSceneExport_objects(esi);
+	vcObjectSetReferenceArray(edx, saved_handle, MEM32(edi), 0u);
+	esi = vcSceneExport_objects(vc_scene_export);
 	ebp = 0u;
 	if ((int32_t)MEM32(edi) > 0)
 	{
 		do
 		{
-			file_2 = ebx;
-			eax = x86_call(vcObjectLoad_entry, 0x00133ED6u, 1, file_2);
-			to = esi + 4u;
-			file_2 = ebx;
+			eax = vcObjectLoad(ebx);
 			MEM32(esi) = eax;
-			x86_call(vcFileReadU32_entry, 0x00133EE2u, 2, file_2, to);
-			ignored = g_edx;
+			vcFileReadU32(ebx, esi + 4u);
 			ebp++;
 			esi += 8u;
 		} while ((int32_t)ebp < (int32_t)MEM32(edi));
 	}
-	eax = 1u;
-	return eax;
+	return 1u;
 }
 
 void vcSceneExport_Create_entry(void)
