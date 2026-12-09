@@ -15,7 +15,7 @@
    crt_free. */
 uint32_t TerrainBuildIndexLists(uint32_t edx, uint32_t release_old)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0;
+	uint32_t count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ptr = 0, size = 0;
 	uint32_t saved_release_old = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
@@ -60,9 +60,11 @@ uint32_t TerrainBuildIndexLists(uint32_t edx, uint32_t release_old)
 			eax = MEM32(esi);
 			if (eax != 0u)
 			{
+				ptr = eax;
 				g_edx = edx;
-				x86_call(crt_free, 0x00122D04u, 1, eax);
+				x86_call(crt_free, 0x00122D04u, 1, ptr);
 				eax = g_eax;
+				ignored = g_ecx;
 				edx = g_edx;
 			}
 		}
@@ -71,9 +73,12 @@ uint32_t TerrainBuildIndexLists(uint32_t edx, uint32_t release_old)
 			MEM32(esi) = 0u;
 		else
 		{
+			size = 2u;
+			count = (uint16_t)eax;
 			g_edx = edx;
-			x86_call(crt_calloc, 0x00122D1Au, 2, (uint16_t)eax, 2u);
+			x86_call(crt_calloc, 0x00122D1Au, 2, count, size);
 			eax = g_eax;
+			ignored = g_ecx;
 			edx = g_edx;
 			MEM32(esi) = eax;
 		}
@@ -91,34 +96,95 @@ uint32_t TerrainBuildIndexLists(uint32_t edx, uint32_t release_old)
    (DecalGroupSet, DecalGroupSetTexture). */
 uint32_t vcTerrain_Create(uint32_t edx, uint32_t handle)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0;
+	uint32_t arg3 = 0, arg4 = 0, color = 0, count = 0, decal_mgr = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, flags = 0, group = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, life_ms = 0, name = 0, object = 0, size = 0, size_2 = 0, terrain = 0, texture = 0, type = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
+	size = 0x2A7B0u;
+	count = 1u;
 	g_edx = edx;
-	x86_call(crt_calloc, 0x00122D50u, 2, 1u, 0x2A7B0u);
+	x86_call(crt_calloc, 0x00122D50u, 2, count, size);
 	eax = g_eax;
+	ignored = g_ecx;
+	edx = g_edx;
 	esi = eax;
-	vcSceneObjectInit(saved_handle, esi, 0x14u);
-	eax = vcObjectGet(1u, FxScorch03TgaText_VA);
+	flags = 0x14u;
+	object = esi;
+	handle = saved_handle;
+	x86_call(vcSceneObjectInit_entry, 0x00122D5Fu, 3, handle, object, flags);
+	name = FxScorch03TgaText_VA;
+	type = 1u;
+	eax = x86_call(vcObjectGet_entry, 0x00122D6Bu, 2, type, name);
+	name = FxScorch04TgaText_VA;
+	type = 1u;
 	edi = eax;
-	eax = vcObjectGet(1u, FxScorch04TgaText_VA);
+	eax = x86_call(vcObjectGet_entry, 0x00122D79u, 2, type, name);
+	name = FxScorch05TgaText_VA;
+	type = 1u;
 	ebx = eax;
-	eax = vcObjectGet(1u, FxScorch05TgaText_VA);
+	eax = x86_call(vcObjectGet_entry, 0x00122D87u, 2, type, name);
+	type = 0x1Fu;
 	ebp = eax;
-	eax = vcObjectCreate(0x1Fu);
+	x86_call(vcObjectCreate_entry, 0x00122D90u, 1, type);
+	eax = g_eax;
+	ignored_2 = g_edx;
+	terrain = saved_handle;
+	decal_mgr = eax;
 	MEM32(esi + 0x2A7ACu) = eax;
-	DecalMgrSetTerrain(eax, saved_handle);
-	DecalGroupSet(MEM32(esi + 0x2A7ACu), 0u, 0xFFFFFFu, 0xBB8u, 0x32u, 0x2710u, 0x40900000u);
-	DecalGroupSet(MEM32(esi + 0x2A7ACu), 1u, 0xFFFFFFu, 0x1388u, 0x3E8u, 0x3A98u, 0x41A00000u);
-	DecalGroupSet(MEM32(esi + 0x2A7ACu), 2u, 0xFFFFFFu, 0xBB8u, 0x32u, 0x2710u, 0x40C00000u);
-	DecalGroupSetTexture(MEM32(esi + 0x2A7ACu), 0u, edi);
-	DecalGroupSetTexture(MEM32(esi + 0x2A7ACu), 1u, ebx);
-	DecalGroupSetTexture(MEM32(esi + 0x2A7ACu), 2u, ebp);
-	vcObjectRelease(edi);
-	vcObjectRelease(ebx);
-	vcObjectRelease(ebp);
-	return esi;
+	DecalMgrSetTerrain(decal_mgr, terrain);
+	size_2 = 0x40900000u;
+	life_ms = 0x2710u;
+	arg4 = 0x32u;
+	arg3 = 0xBB8u;
+	color = 0xFFFFFFu;
+	group = 0u;
+	decal_mgr = MEM32(esi + 0x2A7ACu);
+	DecalGroupSet(decal_mgr, group, color, arg3, arg4, life_ms, size_2);
+	size_2 = 0x41A00000u;
+	life_ms = 0x3A98u;
+	arg4 = 0x3E8u;
+	arg3 = 0x1388u;
+	color = 0xFFFFFFu;
+	group = 1u;
+	decal_mgr = MEM32(esi + 0x2A7ACu);
+	DecalGroupSet(decal_mgr, group, color, arg3, arg4, life_ms, size_2);
+	size_2 = 0x40C00000u;
+	life_ms = 0x2710u;
+	arg4 = 0x32u;
+	arg3 = 0xBB8u;
+	color = 0xFFFFFFu;
+	group = 2u;
+	decal_mgr = MEM32(esi + 0x2A7ACu);
+	DecalGroupSet(decal_mgr, group, color, arg3, arg4, life_ms, size_2);
+	texture = edi;
+	group = 0u;
+	decal_mgr = MEM32(esi + 0x2A7ACu);
+	DecalGroupSetTexture(decal_mgr, group, texture);
+	texture = ebx;
+	group = 1u;
+	decal_mgr = MEM32(esi + 0x2A7ACu);
+	DecalGroupSetTexture(decal_mgr, group, texture);
+	texture = ebp;
+	group = 2u;
+	decal_mgr = MEM32(esi + 0x2A7ACu);
+	DecalGroupSetTexture(decal_mgr, group, texture);
+	handle = edi;
+	x86_call(vcObjectRelease_entry, 0x00122E49u, 1, handle);
+	ignored_3 = g_eax;
+	ignored = g_ecx;
+	ignored_2 = g_edx;
+	handle = ebx;
+	x86_call(vcObjectRelease_entry, 0x00122E4Fu, 1, handle);
+	ignored_3 = g_eax;
+	ignored = g_ecx;
+	ignored_2 = g_edx;
+	handle = ebp;
+	x86_call(vcObjectRelease_entry, 0x00122E55u, 1, handle);
+	ignored_3 = g_eax;
+	ignored = g_ecx;
+	ignored_2 = g_edx;
+	eax = esi;
+	return eax;
 }
 
 /* The destroy callback of vcTerrain: lets go of its decal manager (+0x2A7AC), the objects it holds
@@ -126,49 +192,73 @@ uint32_t vcTerrain_Create(uint32_t edx, uint32_t handle)
    record. */
 uint32_t vcTerrain_Destroy(uint32_t handle, uint32_t terrain)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t cells = 0, decal_manager = 0, eax = 0, ebx = 0, edi = 0, edx = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, ptr = 0, vc_terrain = 0;
 	uint32_t saved_handle = 0;
 	uint32_t t1 = 0;
 
 	saved_handle = handle;
-	esi = terrain;
-	vcObjectRelease(vcTerrain_decal_manager(esi));
+	vc_terrain = terrain;
+	decal_manager = vcTerrain_decal_manager(vc_terrain);
+	x86_call(vcObjectRelease_entry, 0x00122E73u, 1, decal_manager);
+	ignored = g_eax;
+	ignored_2 = g_ecx;
+	ignored_3 = g_edx;
 	edi = 0u;
-	if (vcTerrain_object_count(esi) > 0)
+	if (vcTerrain_object_count(vc_terrain) > 0)
 	{
-		ebx = esi + 0x263E8u;
+		ebx = vc_terrain + 0x263E8u;
 		do
 		{
-			vcObjectRelease(MEM32(ebx));
+			handle = MEM32(ebx);
+			x86_call(vcObjectRelease_entry, 0x00122E90u, 1, handle);
+			ignored = g_eax;
+			ignored_2 = g_ecx;
+			ignored_3 = g_edx;
 			edi++;
 			ebx += 4u;
-		} while ((int32_t)edi < vcTerrain_object_count(esi));
+		} while ((int32_t)edi < vcTerrain_object_count(vc_terrain));
 	}
-	edx = vcTerrain_base_object(esi);
-	vcObjectRelease(edx);
-	edi = 0u;
-	if (vcTerrain_mesh_count(esi) > 0)
-	{
-		ebx = esi + 0x2A528u;
-		do
-		{
-			vcObjectRelease(MEM32(ebx));
-			edi++;
-			ebx += 4u;
-		} while ((int32_t)edi < vcTerrain_mesh_count(esi));
-	}
+	edx = vcTerrain_base_object(vc_terrain);
+	handle = edx;
 	g_edx = edx;
-	x86_call(crt_free, 0x00122EE7u, 1, vcTerrain_cells(esi));
+	x86_call(vcObjectRelease_entry, 0x00122EADu, 1, handle);
+	ignored = g_eax;
+	ignored_2 = g_ecx;
 	edx = g_edx;
-	edi = esi + 0x2A628u;
+	edi = 0u;
+	if (vcTerrain_mesh_count(vc_terrain) > 0)
+	{
+		ebx = vc_terrain + 0x2A528u;
+		do
+		{
+			handle = MEM32(ebx);
+			g_edx = edx;
+			x86_call(vcObjectRelease_entry, 0x00122ECAu, 1, handle);
+			ignored = g_eax;
+			ignored_2 = g_ecx;
+			edx = g_edx;
+			edi++;
+			ebx += 4u;
+		} while ((int32_t)edi < vcTerrain_mesh_count(vc_terrain));
+	}
+	cells = vcTerrain_cells(vc_terrain);
+	g_edx = edx;
+	x86_call(crt_free, 0x00122EE7u, 1, cells);
+	ignored = g_eax;
+	ignored_2 = g_ecx;
+	edx = g_edx;
+	edi = vc_terrain + 0x2A628u;
 	ebx = 0x40u;
 	do
 	{
 		eax = MEM32(edi);
 		if (eax != 0u)
 		{
+			ptr = eax;
 			g_edx = edx;
-			x86_call(crt_free, 0x00122F01u, 1, eax);
+			x86_call(crt_free, 0x00122F01u, 1, ptr);
+			ignored = g_eax;
+			ignored_2 = g_ecx;
 			edx = g_edx;
 		}
 		edi += 4u;
@@ -176,10 +266,17 @@ uint32_t vcTerrain_Destroy(uint32_t handle, uint32_t terrain)
 		ebx = t1 - 1u;
 	} while (t1 != 1u);
 	edx = saved_handle;
-	vcSceneObjectRemove(edx, esi);
+	object = vc_terrain;
+	handle = edx;
 	g_edx = edx;
-	x86_call(crt_free, 0x00122F1Bu, 1, esi);
+	x86_call(vcSceneObjectRemove_entry, 0x00122F15u, 2, handle, object);
+	edx = g_edx;
+	ptr = vc_terrain;
+	g_edx = edx;
+	x86_call(crt_free, 0x00122F1Bu, 1, ptr);
 	eax = g_eax;
+	ignored_2 = g_ecx;
+	edx = g_edx;
 	return eax;
 }
 
@@ -187,172 +284,224 @@ uint32_t vcTerrain_Destroy(uint32_t handle, uint32_t terrain)
    and each of the rest (+0x2A528) and hands back the changed bits it was given with theirs. */
 uint32_t vcTerrain_Collect(uint32_t terrain, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0;
+	uint32_t base_object = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, handle = 0, list_2 = 0, vc_terrain = 0;
 	uint32_t saved_list = 0;
 
 	saved_list = list;
-	esi = terrain;
+	vc_terrain = terrain;
 	ebx = 0u;
 	edi = changed;
-	if (vcTerrain_object_count(esi) <= 0)
+	if (vcTerrain_object_count(vc_terrain) <= 0)
 	{
-		eax = vcObjectCollectChanged(vcTerrain_base_object(esi), saved_list);
+		list_2 = saved_list;
+		base_object = vcTerrain_base_object(vc_terrain);
+		eax = x86_call(vcObjectCollectChanged_entry, 0x00122F82u, 2, base_object, list_2);
 		edi |= eax;
 		ebx = 0u;
-		if (vcTerrain_mesh_count(esi) <= 0)
-			return edi;
-		ebp = esi + 0x2A528u;
+		if (vcTerrain_mesh_count(vc_terrain) <= 0)
+		{
+			eax = edi;
+			return eax;
+		}
+		ebp = vc_terrain + 0x2A528u;
 		do
 		{
-			eax = vcObjectCollectChanged(MEM32(ebp), saved_list);
+			list_2 = saved_list;
+			handle = MEM32(ebp);
+			eax = x86_call(vcObjectCollectChanged_entry, 0x00122FAEu, 2, handle, list_2);
 			edi |= eax;
 			ebx++;
 			ebp += 4u;
-		} while ((int32_t)ebx < vcTerrain_mesh_count(esi));
-		return edi;
+		} while ((int32_t)ebx < vcTerrain_mesh_count(vc_terrain));
+		eax = edi;
+		return eax;
 	}
-	ebp = esi + 0x263E8u;
+	ebp = vc_terrain + 0x263E8u;
 	do
 	{
-		eax = vcObjectCollectChanged(MEM32(ebp), saved_list);
+		list_2 = saved_list;
+		handle = MEM32(ebp);
+		eax = x86_call(vcObjectCollectChanged_entry, 0x00122F5Eu, 2, handle, list_2);
 		edi |= eax;
 		ebx++;
 		ebp += 4u;
-	} while ((int32_t)ebx < vcTerrain_object_count(esi));
-	eax = vcObjectCollectChanged(vcTerrain_base_object(esi), saved_list);
+	} while ((int32_t)ebx < vcTerrain_object_count(vc_terrain));
+	list_2 = saved_list;
+	base_object = vcTerrain_base_object(vc_terrain);
+	eax = x86_call(vcObjectCollectChanged_entry, 0x00122F82u, 2, base_object, list_2);
 	edi |= eax;
 	ebx = 0u;
-	if (vcTerrain_mesh_count(esi) <= 0)
-		return edi;
-	ebp = esi + 0x2A528u;
+	if (vcTerrain_mesh_count(vc_terrain) <= 0)
+	{
+		eax = edi;
+		return eax;
+	}
+	ebp = vc_terrain + 0x2A528u;
 	do
 	{
-		eax = vcObjectCollectChanged(MEM32(ebp), saved_list);
+		list_2 = saved_list;
+		handle = MEM32(ebp);
+		eax = x86_call(vcObjectCollectChanged_entry, 0x00122FAEu, 2, handle, list_2);
 		edi |= eax;
 		ebx++;
 		ebp += 4u;
-	} while ((int32_t)ebx < vcTerrain_mesh_count(esi));
-	return edi;
+	} while ((int32_t)ebx < vcTerrain_mesh_count(vc_terrain));
+	eax = edi;
+	return eax;
 }
 
 /* Hands back the size of a vcTerrain: 16 bytes for each of its cells' records (count at +0x26524) and
    for 0x2A7B more, and with a what to count the sizes of the objects it holds. */
 uint32_t vcTerrain_GetSize(uint32_t terrain, uint32_t what)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0;
+	uint32_t base_object = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, handle = 0, vc_terrain = 0, what_2 = 0;
 	uint32_t stack_1FFFFC = 0;
 
 	stack_1FFFFC = terrain;
 	ebx = what;
-	esi = stack_1FFFFC;
-	edi = (vcTerrain_cell_count(esi) + 0x2A7Bu) << 4;
+	vc_terrain = stack_1FFFFC;
+	edi = (vcTerrain_cell_count(vc_terrain) + 0x2A7Bu) << 4;
 	if (ebx == 0u)
-		return edi;
-	ebp = 0u;
-	if (vcTerrain_object_count(esi) <= 0)
 	{
-		eax = vcObjectGetSize(vcTerrain_base_object(esi), ebx);
+		eax = edi;
+		return eax;
+	}
+	ebp = 0u;
+	if (vcTerrain_object_count(vc_terrain) <= 0)
+	{
+		what_2 = ebx;
+		base_object = vcTerrain_base_object(vc_terrain);
+		eax = x86_call(vcObjectGetSize_entry, 0x00123045u, 2, base_object, what_2);
 		edi += eax;
 		ebp = 0u;
-		if (vcTerrain_mesh_count(esi) <= 0)
-			return edi;
-		stack_1FFFFC = esi + 0x2A528u;
+		if (vcTerrain_mesh_count(vc_terrain) <= 0)
+		{
+			eax = edi;
+			return eax;
+		}
+		stack_1FFFFC = vc_terrain + 0x2A528u;
 		do
 		{
-			eax = vcObjectGetSize(MEM32(stack_1FFFFC), ebx);
+			what_2 = ebx;
+			handle = MEM32(stack_1FFFFC);
+			eax = x86_call(vcObjectGetSize_entry, 0x0012306Du, 2, handle, what_2);
 			edi += eax;
 			ebp++;
 			stack_1FFFFC = stack_1FFFFC + 4u;
-		} while ((int32_t)ebp < vcTerrain_mesh_count(esi));
-		return edi;
+		} while ((int32_t)ebp < vcTerrain_mesh_count(vc_terrain));
+		eax = edi;
+		return eax;
 	}
-	stack_1FFFFC = esi + 0x263E8u;
+	stack_1FFFFC = vc_terrain + 0x263E8u;
 	do
 	{
-		eax = vcObjectGetSize(MEM32(stack_1FFFFC), ebx);
+		what_2 = ebx;
+		handle = MEM32(stack_1FFFFC);
+		eax = x86_call(vcObjectGetSize_entry, 0x0012301Du, 2, handle, what_2);
 		edi += eax;
 		ebp++;
 		stack_1FFFFC = stack_1FFFFC + 4u;
-	} while ((int32_t)ebp < vcTerrain_object_count(esi));
-	eax = vcObjectGetSize(vcTerrain_base_object(esi), ebx);
+	} while ((int32_t)ebp < vcTerrain_object_count(vc_terrain));
+	what_2 = ebx;
+	base_object = vcTerrain_base_object(vc_terrain);
+	eax = x86_call(vcObjectGetSize_entry, 0x00123045u, 2, base_object, what_2);
 	edi += eax;
 	ebp = 0u;
-	if (vcTerrain_mesh_count(esi) <= 0)
-		return edi;
-	stack_1FFFFC = esi + 0x2A528u;
+	if (vcTerrain_mesh_count(vc_terrain) <= 0)
+	{
+		eax = edi;
+		return eax;
+	}
+	stack_1FFFFC = vc_terrain + 0x2A528u;
 	do
 	{
-		eax = vcObjectGetSize(MEM32(stack_1FFFFC), ebx);
+		what_2 = ebx;
+		handle = MEM32(stack_1FFFFC);
+		eax = x86_call(vcObjectGetSize_entry, 0x0012306Du, 2, handle, what_2);
 		edi += eax;
 		ebp++;
 		stack_1FFFFC = stack_1FFFFC + 4u;
-	} while ((int32_t)ebp < vcTerrain_mesh_count(esi));
-	return edi;
+	} while ((int32_t)ebp < vcTerrain_mesh_count(vc_terrain));
+	eax = edi;
+	return eax;
 }
 
 /* The reload callback of vcTerrain: skips the fixed part of the file (0x2C bytes) and reloads each
    object in its list (+0x263E8). Hands back 1. */
 uint32_t vcTerrain_Reload(uint32_t file, uint32_t version, uint32_t terrain)
 {
-	uint32_t ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t base_object = 0, bytes = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, file_2 = 0, handle = 0, tiles_across = 0, vc_terrain = 0;
 	uint32_t saved_terrain = 0, saved_version = 0;
 
 	saved_version = version;
 	saved_terrain = terrain;
 	edi = file;
-	vcFileSkip(edi, 0x2Cu);
-	esi = saved_terrain;
+	bytes = 0x2Cu;
+	file_2 = edi;
+	x86_call(vcFileSkip_entry, 0x001230A0u, 2, file_2, bytes);
+	vc_terrain = saved_terrain;
 	ebx = 0u;
-	if (vcTerrain_object_count(esi) > 0)
+	if (vcTerrain_object_count(vc_terrain) > 0)
 	{
-		ebp = esi + 0x263E8u;
+		ebp = vc_terrain + 0x263E8u;
 		do
 		{
-			vcObjectReload(edi, MEM32(ebp));
+			handle = MEM32(ebp);
+			file_2 = edi;
+			x86_call(vcObjectReload_entry, 0x001230CAu, 2, file_2, handle);
 			ebp += 4u;
 			ebx++;
-		} while ((int32_t)ebx < vcTerrain_object_count(esi));
+		} while ((int32_t)ebx < vcTerrain_object_count(vc_terrain));
 	}
-	vcObjectReload(edi, vcTerrain_base_object(esi));
-	ebx = vcTerrain_tiles_across(esi);
-	edx = ((uint64_t)(int64_t)(int32_t)0x55555556u * (uint64_t)(int64_t)(int32_t)(shl32(1u, (int)(((uint32_t)vcTerrain_height_levels(esi) << 1) & 0x1Fu)) - 1u)) >> 32;
-	vcFileSkip(edi, (edx + (edx >> 31) + (uint32_t)vcTerrain_grid_height(esi) * vcTerrain_grid_width(esi) + ebx * ebx) * 2u + 0x400u);
+	base_object = vcTerrain_base_object(vc_terrain);
+	file_2 = edi;
+	x86_call(vcObjectReload_entry, 0x001230E8u, 2, file_2, base_object);
+	tiles_across = vcTerrain_tiles_across(vc_terrain);
+	edx = ((uint64_t)(int64_t)(int32_t)0x55555556u * (uint64_t)(int64_t)(int32_t)(shl32(1u, (int)(((uint32_t)vcTerrain_height_levels(vc_terrain) << 1) & 0x1Fu)) - 1u)) >> 32;
+	bytes = (edx + (edx >> 31) + (uint32_t)vcTerrain_grid_height(vc_terrain) * vcTerrain_grid_width(vc_terrain) + tiles_across * tiles_across) * 2u + 0x400u;
+	file_2 = edi;
+	x86_call(vcFileSkip_entry, 0x00123130u, 2, file_2, bytes);
 	if (saved_version > 8u)
 	{
-		vcFileSkip(edi, 0xCu);
+		bytes = 0xCu;
+		file_2 = edi;
+		x86_call(vcFileSkip_entry, 0x00123144u, 2, file_2, bytes);
 		ebx = 0u;
-		if (vcTerrain_mesh_count(esi) > 0)
+		if (vcTerrain_mesh_count(vc_terrain) > 0)
 		{
-			ebp = esi + 0x2A528u;
+			ebp = vc_terrain + 0x2A528u;
 			do
 			{
-				vcObjectReload(edi, MEM32(ebp));
+				handle = MEM32(ebp);
+				file_2 = edi;
+				x86_call(vcObjectReload_entry, 0x0012316Au, 2, file_2, handle);
 				ebp += 4u;
 				ebx++;
-			} while ((int32_t)ebx < vcTerrain_mesh_count(esi));
+			} while ((int32_t)ebx < vcTerrain_mesh_count(vc_terrain));
 		}
 	}
-	return 1u;
+	eax = 1u;
+	return eax;
 }
 
 /* Returns the largest byte among the grid cell at (eax, esi) and its neighbours, indexing the grid edx
    by the shift at +0xD4 and the dimensions at +0xC0/+0xC4, as used by GridLineSweepTest. */
 uint32_t TerrainCellMaxHeight(uint32_t eax, uint32_t edx, uint32_t esi)
 {
-	uint8_t ecx = 0;
+	uint8_t width_log2 = 0;
 	uint32_t eax_2 = 0, ebx = 0, edi = 0;
 
-	ecx = (uint8_t)vcTerrain_width_log2(edx);
+	width_log2 = (uint8_t)vcTerrain_width_log2(edx);
 	ebx = eax;
-	edi = shl32(eax, (int)(ecx & 0x1Fu)) + edx + esi + ebx;
+	edi = shl32(eax, (int)(width_log2 & 0x1Fu)) + edx + esi + ebx;
 	eax_2 = MEM8(edi + 0xE8u);
 	if ((int32_t)(vcTerrain_grid_width(edx) - 1u) <= (int32_t)esi)
 	{
 		if ((int32_t)ebx < (int32_t)(vcTerrain_grid_height(edx) - 1u))
 		{
 			edi = ebx + 1u;
-			if ((int32_t)eax_2 <= (int32_t)MEM8(shl32(edi, (int)(ecx & 0x1Fu)) + edi + edx + esi + 0xE8u))
-				eax_2 = MEM8(shl32(edi, (int)(ecx & 0x1Fu)) + edi + edx + esi + 0xE8u);
+			if ((int32_t)eax_2 <= (int32_t)MEM8(shl32(edi, (int)(width_log2 & 0x1Fu)) + edi + edx + esi + 0xE8u))
+				eax_2 = MEM8(shl32(edi, (int)(width_log2 & 0x1Fu)) + edi + edx + esi + 0xE8u);
 		}
 		return eax_2;
 	}
@@ -364,28 +513,28 @@ uint32_t TerrainCellMaxHeight(uint32_t eax, uint32_t edx, uint32_t esi)
 		if ((int32_t)ebx < (int32_t)(vcTerrain_grid_height(edx) - 1u))
 		{
 			edi = ebx + 1u;
-			if ((int32_t)eax_2 <= (int32_t)MEM8(shl32(edi, (int)(ecx & 0x1Fu)) + edi + edx + esi + 0xE8u))
-				eax_2 = MEM8(shl32(edi, (int)(ecx & 0x1Fu)) + edi + edx + esi + 0xE8u);
+			if ((int32_t)eax_2 <= (int32_t)MEM8(shl32(edi, (int)(width_log2 & 0x1Fu)) + edi + edx + esi + 0xE8u))
+				eax_2 = MEM8(shl32(edi, (int)(width_log2 & 0x1Fu)) + edi + edx + esi + 0xE8u);
 		}
 		return eax_2;
 	}
 	edi = ebx + 1u;
-	if ((int32_t)MEM8(esi + (shl32(edi, (int)(ecx & 0x1Fu)) + edi + edx) + 0xE9u) < (int32_t)eax_2)
+	if ((int32_t)MEM8(esi + (shl32(edi, (int)(width_log2 & 0x1Fu)) + edi + edx) + 0xE9u) < (int32_t)eax_2)
 	{
 		if ((int32_t)ebx < (int32_t)(vcTerrain_grid_height(edx) - 1u))
 		{
 			edi = ebx + 1u;
-			if ((int32_t)eax_2 <= (int32_t)MEM8(shl32(edi, (int)(ecx & 0x1Fu)) + edi + edx + esi + 0xE8u))
-				eax_2 = MEM8(shl32(edi, (int)(ecx & 0x1Fu)) + edi + edx + esi + 0xE8u);
+			if ((int32_t)eax_2 <= (int32_t)MEM8(shl32(edi, (int)(width_log2 & 0x1Fu)) + edi + edx + esi + 0xE8u))
+				eax_2 = MEM8(shl32(edi, (int)(width_log2 & 0x1Fu)) + edi + edx + esi + 0xE8u);
 		}
 		return eax_2;
 	}
-	eax_2 = MEM8(shl32(edi, (int)(ecx & 0x1Fu)) + edi + edx + esi + 0xE9u);
+	eax_2 = MEM8(shl32(edi, (int)(width_log2 & 0x1Fu)) + edi + edx + esi + 0xE9u);
 	if ((int32_t)ebx < (int32_t)(vcTerrain_grid_height(edx) - 1u))
 	{
 		edi = ebx + 1u;
-		if ((int32_t)eax_2 <= (int32_t)MEM8(shl32(edi, (int)(ecx & 0x1Fu)) + edi + edx + esi + 0xE8u))
-			eax_2 = MEM8(shl32(edi, (int)(ecx & 0x1Fu)) + edi + edx + esi + 0xE8u);
+		if ((int32_t)eax_2 <= (int32_t)MEM8(shl32(edi, (int)(width_log2 & 0x1Fu)) + edi + edx + esi + 0xE8u))
+			eax_2 = MEM8(shl32(edi, (int)(width_log2 & 0x1Fu)) + edi + edx + esi + 0xE8u);
 	}
 	return eax_2;
 }
@@ -394,19 +543,21 @@ uint32_t TerrainCellMaxHeight(uint32_t eax, uint32_t edx, uint32_t esi)
    esi+0xC. */
 void TerrainMeshBoundingSphereSetFromBox(uint32_t esi, uint32_t box)
 {
-	uint32_t ebx = 0, ecx = 0, edx = 0;
+	uint32_t centre = 0, ebx = 0, edx = 0, level_box = 0;
 	uint32_t stack = 0, stack_8 = 0, saved_box = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
 	saved_box = box;
 	edx = box;
-	vcBoxCenter(edx, esi);
+	centre = esi;
+	box = edx;
+	x86_call(vcBoxCenter_entry, 0x0012325Fu, 2, box, centre);
 	stack_8 = edx + 0xCu;
 	ebx = stack_8;
-	ecx = saved_box;
-	f0 = x87_round(FLOAT_AT(ebx) - (double)LevelBox_min_x(ecx));
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)LevelBox_min_y(ecx));
-	f2 = x87_round(FLOAT_AT(ebx + 8u) - (double)LevelBox_min_z(ecx));
+	level_box = saved_box;
+	f0 = x87_round(FLOAT_AT(ebx) - (double)LevelBox_min_x(level_box));
+	f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)LevelBox_min_y(level_box));
+	f2 = x87_round(FLOAT_AT(ebx + 8u) - (double)LevelBox_min_z(level_box));
 	stack = float_to_bits((float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2))))));
 	Sphere_radius(esi) = (float)x87_round(x87_float(stack) * 0.5);
 }
@@ -417,59 +568,62 @@ void TerrainMeshBoundingSphereSetFromBox(uint32_t esi, uint32_t box)
    at +0x30/+0x40/+0x50/+0x60. */
 uint32_t BoxBuildFromThreePoints(uint32_t esi, uint32_t vertex_a, uint32_t vertex_b, uint32_t vertex_c)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, ignored = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, ignored = 0, vector = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, vector3_4 = 0;
 	uint32_t stack = 0, stack_8 = 0, stack_C = 0, saved_vertex_c = 0, stack_1FFFFC = 0, stack_200000 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
 
 	stack_200000 = vertex_a;
 	stack_1FFFFC = vertex_b;
 	saved_vertex_c = vertex_c;
-	edx = stack_200000;
-	ecx = stack_1FFFFC;
-	eax = vertex_c;
-	MEM32(esi) = Vector3_x_BITS(edx);
-	MEM32(esi + 4u) = Vector3_y_BITS(edx);
-	MEM32(esi + 8u) = Vector3_z_BITS(edx);
-	MEM32(esi + 0xCu) = Vector3_x_BITS(ecx);
-	MEM32(esi + 0x10u) = Vector3_y_BITS(ecx);
-	MEM32(esi + 0x14u) = Vector3_z_BITS(ecx);
-	MEM32(esi + 0x18u) = Vector3_x_BITS(eax);
-	MEM32(esi + 0x1Cu) = Vector3_y_BITS(eax);
+	vector3 = stack_200000;
+	vector3_2 = stack_1FFFFC;
+	vector3_3 = vertex_c;
+	MEM32(esi) = Vector3_x_BITS(vector3);
+	MEM32(esi + 4u) = Vector3_y_BITS(vector3);
+	MEM32(esi + 8u) = Vector3_z_BITS(vector3);
+	MEM32(esi + 0xCu) = Vector3_x_BITS(vector3_2);
+	MEM32(esi + 0x10u) = Vector3_y_BITS(vector3_2);
+	MEM32(esi + 0x14u) = Vector3_z_BITS(vector3_2);
+	MEM32(esi + 0x18u) = Vector3_x_BITS(vector3_3);
+	MEM32(esi + 0x1Cu) = Vector3_y_BITS(vector3_3);
 	ebp = esi + 0x64u;
-	MEM32(esi + 0x20u) = Vector3_z_BITS(eax);
+	MEM32(esi + 0x20u) = Vector3_z_BITS(vector3_3);
 	stack_C = ebp;
-	ebx = stack_1FFFFC;
-	ecx = stack_200000;
+	vector3_4 = stack_1FFFFC;
+	vector3_2 = stack_200000;
 	eax = stack_C;
-	f1 = x87_round((double)Vector3_y(ebx) - (double)Vector3_y(ecx));
-	t1 = x87_round((double)Vector3_z(ebx) - (double)Vector3_z(ecx));
-	MEMF(eax) = (float)x87_round((double)Vector3_x(ebx) - (double)Vector3_x(ecx));
+	f1 = x87_round((double)Vector3_y(vector3_4) - (double)Vector3_y(vector3_2));
+	t1 = x87_round((double)Vector3_z(vector3_4) - (double)Vector3_z(vector3_2));
+	MEMF(eax) = (float)x87_round((double)Vector3_x(vector3_4) - (double)Vector3_x(vector3_2));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	edi = esi + 0x70u;
 	stack_C = edi;
-	ebx = vertex_c;
-	ecx = stack_1FFFFC;
+	vector3_4 = vertex_c;
+	vector3_2 = stack_1FFFFC;
 	eax = stack_C;
-	f1 = x87_round((double)Vector3_y(ebx) - (double)Vector3_y(ecx));
-	t2 = x87_round((double)Vector3_z(ebx) - (double)Vector3_z(ecx));
-	MEMF(eax) = (float)x87_round((double)Vector3_x(ebx) - (double)Vector3_x(ecx));
+	f1 = x87_round((double)Vector3_y(vector3_4) - (double)Vector3_y(vector3_2));
+	t2 = x87_round((double)Vector3_z(vector3_4) - (double)Vector3_z(vector3_2));
+	MEMF(eax) = (float)x87_round((double)Vector3_x(vector3_4) - (double)Vector3_x(vector3_2));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t2;
 	stack_C = esi + 0x7Cu;
-	ebx = stack_200000;
-	ecx = vertex_c;
+	vector3_4 = stack_200000;
+	vector3_2 = vertex_c;
 	eax = stack_C;
-	f1 = x87_round((double)Vector3_y(ebx) - (double)Vector3_y(ecx));
-	t3 = x87_round((double)Vector3_z(ebx) - (double)Vector3_z(ecx));
-	MEMF(eax) = (float)x87_round((double)Vector3_x(ebx) - (double)Vector3_x(ecx));
+	f1 = x87_round((double)Vector3_y(vector3_4) - (double)Vector3_y(vector3_2));
+	t3 = x87_round((double)Vector3_z(vector3_4) - (double)Vector3_z(vector3_2));
+	MEMF(eax) = (float)x87_round((double)Vector3_x(vector3_4) - (double)Vector3_x(vector3_2));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t3;
-	VectorNormalize(ecx, ebp, &ignored, &ebx, &ebp, &f0);
+	vector = ebp;
+	VectorNormalize(vector3_2, vector, &ignored, &vector3_4, &ebp, &f0);
 	MEMF(esi + 0x88u) = (float)f0;
-	VectorNormalize(ecx, edi, &ignored, &ebx, &ebp, &f0);
+	vector = edi;
+	VectorNormalize(vector3_2, vector, &ignored, &vector3_4, &ebp, &f0);
 	MEMF(esi + 0x8Cu) = (float)f0;
-	VectorNormalize(ecx, esi + 0x7Cu, &ignored, &ebx, &ebp, &f0);
+	vector = esi + 0x7Cu;
+	VectorNormalize(vector3_2, vector, &ignored, &vector3_4, &ebp, &f0);
 	MEMF(esi + 0x90u) = (float)f0;
 	stack_8 = edi;
 	edi = esi + 0x24u;
@@ -483,12 +637,13 @@ uint32_t BoxBuildFromThreePoints(uint32_t esi, uint32_t vertex_a, uint32_t verte
 	MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx + 4u)) - x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx)));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax) = (float)f0_2;
-	VectorNormalize(ecx, edi, &ignored, &ebx, &ebp, &ignored64);
+	vector = edi;
+	VectorNormalize(ecx, vector, &ignored, &ebx, &ebp, &ignored64);
 	stack = edi;
 	ebx = stack;
-	ecx = stack_200000;
-	t4 = x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(ecx));
-	stack_8 = float_to_bits((float)x87_round(t4 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(ecx)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(ecx)))));
+	vector3_2 = stack_200000;
+	t4 = x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(vector3_2));
+	stack_8 = float_to_bits((float)x87_round(t4 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(vector3_2)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(vector3_2)))));
 	edx = esi + 0x34u;
 	MEM32(esi + 0x30u) = stack_8;
 	stack_8 = ebp;
@@ -528,21 +683,21 @@ uint32_t BoxBuildFromThreePoints(uint32_t esi, uint32_t vertex_a, uint32_t verte
 	MEMF(eax) = (float)f0_2;
 	stack = edx;
 	ebx = stack;
-	ecx = stack_200000;
-	t5 = x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(ecx));
-	stack_8 = float_to_bits((float)x87_round(t5 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(ecx)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(ecx)))));
+	vector3_2 = stack_200000;
+	t5 = x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(vector3_2));
+	stack_8 = float_to_bits((float)x87_round(t5 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(vector3_2)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(vector3_2)))));
 	MEM32(esi + 0x40u) = stack_8;
 	stack_200000 = ebp;
 	ebx = stack_200000;
-	ecx = stack_1FFFFC;
-	t6 = x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(ecx));
-	stack = float_to_bits((float)x87_round(t6 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(ecx)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(ecx)))));
+	vector3_2 = stack_1FFFFC;
+	t6 = x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(vector3_2));
+	stack = float_to_bits((float)x87_round(t6 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(vector3_2)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(vector3_2)))));
 	MEM32(esi + 0x50u) = stack;
 	stack_200000 = edi;
 	ebx = stack_200000;
-	ecx = saved_vertex_c;
-	t7 = x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(ecx));
-	stack_1FFFFC = float_to_bits((float)x87_round(t7 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(ecx)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(ecx)))));
+	vector3_2 = saved_vertex_c;
+	t7 = x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(vector3_2));
+	stack_1FFFFC = float_to_bits((float)x87_round(t7 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(vector3_2)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(vector3_2)))));
 	eax = stack_1FFFFC;
 	MEM32(esi + 0x60u) = eax;
 	return eax;
@@ -553,28 +708,28 @@ uint32_t BoxBuildFromThreePoints(uint32_t esi, uint32_t vertex_a, uint32_t verte
    the constants at 0x1BA310 and the vector at edx+0x264F8. */
 void TerrainCellToWorld(uint32_t edx, uint32_t position, uint32_t cell_x, uint32_t cell_z)
 {
-	uint32_t eax = 0, ebx = 0, edx_2 = 0;
+	uint32_t edx_2 = 0, vector3 = 0, vector3_2 = 0;
 	uint32_t stack_1FFFFC = 0;
 	double f0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	stack_1FFFFC = cell_x;
-	eax = position;
-	Vector3_x(eax) = (float)(double)(int32_t)stack_1FFFFC;
+	vector3 = position;
+	Vector3_x(vector3) = (float)(double)(int32_t)stack_1FFFFC;
 	stack_1FFFFC = MEM8(shl32(cell_z, (int)(MEM32(edx + 0xD4u) & 0x1Fu)) + edx + stack_1FFFFC + cell_z + 0xE8u);
 	f0 = (double)(int32_t)stack_1FFFFC;
 	stack_1FFFFC = edx + 0x264F8u;
-	Vector3_y(eax) = (float)f0;
-	Vector3_z(eax) = (float)(double)(int32_t)cell_z;
-	ebx = position;
+	Vector3_y(vector3) = (float)f0;
+	Vector3_z(vector3) = (float)(double)(int32_t)cell_z;
+	vector3_2 = position;
 	edx_2 = stack_1FFFFC;
-	eax = position;
-	t1 = x87_round((double)Vector3_z(ebx) * (double)TerrainGridCellSize(2));
-	t2 = x87_round(x87_round((double)Vector3_x(ebx) * (double)TerrainGridCellSize(0)) + FLOAT_AT(edx_2));
-	t3 = x87_round(x87_round((double)Vector3_y(ebx) * (double)TerrainGridCellSize(1)) + FLOAT_AT(edx_2 + 4u));
+	vector3 = position;
+	t1 = x87_round((double)Vector3_z(vector3_2) * (double)TerrainGridCellSize(2));
+	t2 = x87_round(x87_round((double)Vector3_x(vector3_2) * (double)TerrainGridCellSize(0)) + FLOAT_AT(edx_2));
+	t3 = x87_round(x87_round((double)Vector3_y(vector3_2) * (double)TerrainGridCellSize(1)) + FLOAT_AT(edx_2 + 4u));
 	t4 = x87_round(t1 + FLOAT_AT(edx_2 + 8u));
-	Vector3_x(eax) = (float)t2;
-	Vector3_z(eax) = (float)t4;
-	Vector3_y(eax) = (float)t3;
+	Vector3_x(vector3) = (float)t2;
+	Vector3_z(vector3) = (float)t4;
+	Vector3_y(vector3) = (float)t3;
 }
 
 /* Writes two corners of a terrain grid cell from grid coordinates and scales them by the cell-size
@@ -630,57 +785,57 @@ uint32_t TerrainGridCellInitWorldCorners(uint32_t ecx, uint32_t corners, uint32_
 void TerrainGridSampleHeightAndNormal(uint32_t ecx, uint32_t edx, uint32_t esi, uint32_t edi, uint32_t normal, uint32_t *p_eax, uint32_t *p_ebx, uint32_t *p_ebp, double *p_f0)
 {
 	uint32_t ebx = *p_ebx;
-	uint8_t ecx_2 = 0;
-	uint32_t eax = 0, ebx_2 = 0, ecx_3 = 0, edx_2 = 0;
-	double f0 = 0, f0_2 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0, f5 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
+	uint8_t width_log2 = 0;
+	uint32_t eax = 0, ebx_2 = 0, ecx_2 = 0, edx_2 = 0, vector = 0;
+	double f0 = 0, f0_2 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0, f5 = 0, ignored64 = 0, x = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	g_esp = g_esp - 8u;
 	MEM32(g_esp + 4u) = normal;
 	g_esp = g_esp - 0x48u;
-	f0 = (double)Vector3_x(esi);
+	x = (double)Vector3_x(esi);
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = ebx;
 	g_esp = g_esp - 8u;
-	MEMD(g_esp) = f0;
+	MEMD(g_esp) = x;
 	g_ecx = ecx;
 	g_edx = edx;
 	x86_call(crt_floor, 0x00123701u, 0);
 	ecx = g_ecx;
 	edx = g_edx;
-	f0_2 = x87_pop();
-	MEMF(g_esp + 0xCu) = (float)f0_2;
+	f0 = x87_pop();
+	MEMF(g_esp + 0xCu) = (float)f0;
 	MEMD(g_esp) = (double)Vector3_z(esi);
 	g_ecx = ecx;
 	g_edx = edx;
 	x86_call(crt_floor, 0x00123710u, 0);
-	f0_2 = x87_pop();
+	f0 = x87_pop();
 	g_esp = g_esp + 8u;
-	f0_2 = x87_round(f0_2 + 1.0);
+	f0 = x87_round(f0 + 1.0);
 	ebx_2 = x87_ftol((double)Vector3_x(esi));
 	eax = x87_ftol((double)Vector3_z(esi)) + 1u;
 	MEM32(g_esp + 0x28u) = MEM32(g_esp + 4u);
-	ecx_2 = (uint8_t)vcTerrain_width_log2(edi);
-	edx_2 = shl32(eax, (int)(ecx_2 & 0x1Fu)) + eax + ebx_2 + edi;
+	width_log2 = (uint8_t)vcTerrain_width_log2(edi);
+	edx_2 = shl32(eax, (int)(width_log2 & 0x1Fu)) + eax + ebx_2 + edi;
 	MEM32(g_esp + 0xCu) = edx_2;
 	MEM32(g_esp + 8u) = MEM8(edx_2 + 0xE8u);
 	edx_2 = eax - 1u;
 	MEMF(g_esp + 0x2Cu) = (float)x87_round(x87_round((double)(int32_t)MEM32(g_esp + 8u) * (double)TerrainGridCellSize(1)) + (double)vcTerrain_origin(edi)[1]);
-	MEMF(g_esp + 0x30u) = (float)f0_2;
+	MEMF(g_esp + 0x30u) = (float)f0;
 	f1 = x87_round(FLOAT_AT(g_esp + 4u) + 1.0);
 	MEMF(g_esp + 0x34u) = (float)f1;
-	eax = MEM8(shl32(edx_2, (int)(ecx_2 & 0x1Fu)) + edx_2 + ebx_2 + edi + 0xE9u);
+	eax = MEM8(shl32(edx_2, (int)(width_log2 & 0x1Fu)) + edx_2 + ebx_2 + edi + 0xE9u);
 	MEM32(g_esp + 8u) = eax;
 	MEMF(g_esp + 0x38u) = (float)x87_round(x87_round((double)(int32_t)MEM32(g_esp + 8u) * (double)TerrainGridCellSize(1)) + (double)vcTerrain_origin(edi)[1]);
-	f2 = x87_round(f0_2 - 1.0);
+	f2 = x87_round(f0 - 1.0);
 	MEMF(g_esp + 8u) = (float)f2;
 	MEMF(g_esp + 0x3Cu) = (float)f2;
 	f2 = x87_round((double)Vector3_x(esi) - FLOAT_AT(g_esp + 4u));
-	f3 = x87_round(f0_2 - (double)Vector3_z(esi));
+	f3 = x87_round(f0 - (double)Vector3_z(esi));
 	eax = (uint16_t)x87_status(f3, f2, 2u);
 	if (!(f3 <= f2))
 	{
 		MEM32(g_esp + 0x40u) = MEM32(g_esp + 4u);
-		eax = shl32(edx_2, (int)(ecx_2 & 0x1Fu)) + edx_2;
+		eax = shl32(edx_2, (int)(width_log2 & 0x1Fu)) + edx_2;
 		edx_2 = MEM32(g_esp + 8u);
 		eax += ebx_2;
 		MEM32(g_esp + 0xCu) = MEM8(eax + edi + 0xE8u);
@@ -689,11 +844,11 @@ void TerrainGridSampleHeightAndNormal(uint32_t ecx, uint32_t edx, uint32_t esi, 
 	}
 	else
 	{
-		ecx_3 = MEM32(g_esp + 0xCu);
+		ecx_2 = MEM32(g_esp + 0xCu);
 		MEMF(g_esp + 0x40u) = (float)f1;
-		MEM32(g_esp + 0xCu) = MEM8(ecx_3 + 0xE9u);
+		MEM32(g_esp + 0xCu) = MEM8(ecx_2 + 0xE9u);
 		MEMF(g_esp + 0x44u) = (float)x87_round(x87_round((double)(int32_t)MEM32(g_esp + 0xCu) * (double)TerrainGridCellSize(1)) + (double)vcTerrain_origin(edi)[1]);
-		MEMF(g_esp + 0x48u) = (float)f0_2;
+		MEMF(g_esp + 0x48u) = (float)f0;
 	}
 	edx_2 = MEM32(g_esp + 0x50u);
 	if (edx_2 != 0u)
@@ -702,43 +857,44 @@ void TerrainGridSampleHeightAndNormal(uint32_t ecx, uint32_t edx, uint32_t esi, 
 		MEM32(g_esp + 4u) = g_esp + 0x28u;
 		MEM32(g_esp + 0xCu) = g_esp + 0x10u;
 		ebx_2 = MEM32(g_esp + 4u);
-		ecx_3 = MEM32(g_esp + 8u);
+		ecx_2 = MEM32(g_esp + 8u);
 		eax = MEM32(g_esp + 0xCu);
-		f1 = x87_round(FLOAT_AT(ebx_2 + 4u) - FLOAT_AT(ecx_3 + 4u));
-		t1 = x87_round(FLOAT_AT(ebx_2 + 8u) - FLOAT_AT(ecx_3 + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx_2) - FLOAT_AT(ecx_3));
+		f1 = x87_round(FLOAT_AT(ebx_2 + 4u) - FLOAT_AT(ecx_2 + 4u));
+		t1 = x87_round(FLOAT_AT(ebx_2 + 8u) - FLOAT_AT(ecx_2 + 8u));
+		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx_2) - FLOAT_AT(ecx_2));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
 		MEM32(g_esp + 8u) = g_esp + 0x28u;
 		MEM32(g_esp + 4u) = g_esp + 0x40u;
 		MEM32(g_esp + 0xCu) = g_esp + 0x1Cu;
 		ebx_2 = MEM32(g_esp + 4u);
-		ecx_3 = MEM32(g_esp + 8u);
+		ecx_2 = MEM32(g_esp + 8u);
 		eax = MEM32(g_esp + 0xCu);
-		f1 = x87_round(FLOAT_AT(ebx_2 + 4u) - FLOAT_AT(ecx_3 + 4u));
-		t2 = x87_round(FLOAT_AT(ebx_2 + 8u) - FLOAT_AT(ecx_3 + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx_2) - FLOAT_AT(ecx_3));
+		f1 = x87_round(FLOAT_AT(ebx_2 + 4u) - FLOAT_AT(ecx_2 + 4u));
+		t2 = x87_round(FLOAT_AT(ebx_2 + 8u) - FLOAT_AT(ecx_2 + 8u));
+		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx_2) - FLOAT_AT(ecx_2));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t2;
 		MEM32(g_esp + 0xCu) = g_esp + 0x1Cu;
 		MEM32(g_esp + 8u) = g_esp + 0x10u;
 		ebx_2 = MEM32(g_esp + 8u);
-		ecx_3 = MEM32(g_esp + 0xCu);
+		ecx_2 = MEM32(g_esp + 0xCu);
 		eax = MEM32(g_esp + 0x50u);
-		f0 = x87_round(x87_round(FLOAT_AT(ebx_2 + 4u) * FLOAT_AT(ecx_3 + 8u)) - x87_round(FLOAT_AT(ebx_2 + 8u) * FLOAT_AT(ecx_3 + 4u)));
-		f1 = x87_round(x87_round(FLOAT_AT(ebx_2 + 8u) * FLOAT_AT(ecx_3)) - x87_round(FLOAT_AT(ebx_2) * FLOAT_AT(ecx_3 + 8u)));
-		MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx_2) * FLOAT_AT(ecx_3 + 4u)) - x87_round(FLOAT_AT(ebx_2 + 4u) * FLOAT_AT(ecx_3)));
+		f0_2 = x87_round(x87_round(FLOAT_AT(ebx_2 + 4u) * FLOAT_AT(ecx_2 + 8u)) - x87_round(FLOAT_AT(ebx_2 + 8u) * FLOAT_AT(ecx_2 + 4u)));
+		f1 = x87_round(x87_round(FLOAT_AT(ebx_2 + 8u) * FLOAT_AT(ecx_2)) - x87_round(FLOAT_AT(ebx_2) * FLOAT_AT(ecx_2 + 8u)));
+		MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx_2) * FLOAT_AT(ecx_2 + 4u)) - x87_round(FLOAT_AT(ebx_2 + 4u) * FLOAT_AT(ecx_2)));
 		MEMF(eax + 4u) = (float)f1;
-		MEMF(eax) = (float)f0;
+		MEMF(eax) = (float)f0_2;
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = edx_2;
-		VectorNormalize(ecx_3, MEM32(g_esp), &eax, &ebx_2, p_ebp, &ignored64);
+		vector = MEM32(g_esp);
+		VectorNormalize(ecx_2, vector, &eax, &ebx_2, p_ebp, &ignored64);
 		g_esp = g_esp + 4u;
 	}
-	f0 = FLOAT_AT(g_esp + 0x48u);
+	f0_2 = FLOAT_AT(g_esp + 0x48u);
 	ebx_2 = MEM32(g_esp);
 	g_esp = g_esp + 4u;
-	f0 = x87_round(1.0 / x87_round(x87_round(x87_round(f0 - FLOAT_AT(g_esp + 0x2Cu)) * x87_round(FLOAT_AT(g_esp + 0x30u) - FLOAT_AT(g_esp + 0x24u))) - x87_round(x87_round(FLOAT_AT(g_esp + 0x38u) - FLOAT_AT(g_esp + 0x2Cu)) * x87_round(FLOAT_AT(g_esp + 0x3Cu) - FLOAT_AT(g_esp + 0x24u)))));
+	f0_2 = x87_round(1.0 / x87_round(x87_round(x87_round(f0_2 - FLOAT_AT(g_esp + 0x2Cu)) * x87_round(FLOAT_AT(g_esp + 0x30u) - FLOAT_AT(g_esp + 0x24u))) - x87_round(x87_round(FLOAT_AT(g_esp + 0x38u) - FLOAT_AT(g_esp + 0x2Cu)) * x87_round(FLOAT_AT(g_esp + 0x3Cu) - FLOAT_AT(g_esp + 0x24u)))));
 	f1 = x87_round(FLOAT_AT(g_esp + 0x44u) - (double)Vector3_z(esi));
 	f2 = x87_round(FLOAT_AT(g_esp + 0x30u) - (double)Vector3_x(esi));
 	f3 = x87_round(FLOAT_AT(g_esp + 0x38u) - (double)Vector3_z(esi));
@@ -746,14 +902,14 @@ void TerrainGridSampleHeightAndNormal(uint32_t ecx, uint32_t edx, uint32_t esi, 
 	MEMF(g_esp + 0x4Cu) = (float)x87_round(FLOAT_AT(g_esp + 0x2Cu) - (double)Vector3_z(esi));
 	f5 = x87_round(FLOAT_AT(g_esp + 0x24u) - (double)Vector3_x(esi));
 	MEMF(g_esp) = (float)f5;
-	t3 = x87_round(x87_round(x87_round(x87_round(x87_round(f5 * f3) - x87_round(FLOAT_AT(g_esp + 0x4Cu) * f2)) * f0) * FLOAT_AT(g_esp + 0x40u)) + x87_round(x87_round(x87_round(x87_round(FLOAT_AT(g_esp + 0x4Cu) * f4) - x87_round(FLOAT_AT(g_esp) * f1)) * f0) * FLOAT_AT(g_esp + 0x34u)));
+	t3 = x87_round(x87_round(x87_round(x87_round(x87_round(f5 * f3) - x87_round(FLOAT_AT(g_esp + 0x4Cu) * f2)) * f0_2) * FLOAT_AT(g_esp + 0x40u)) + x87_round(x87_round(x87_round(x87_round(FLOAT_AT(g_esp + 0x4Cu) * f4) - x87_round(FLOAT_AT(g_esp) * f1)) * f0_2) * FLOAT_AT(g_esp + 0x34u)));
 	t4 = x87_round(f2 * f1);
-	f0 = x87_round(t3 + x87_round(x87_round(x87_round(t4 - x87_round(f4 * f3)) * f0) * FLOAT_AT(g_esp + 0x28u)));
+	f0_2 = x87_round(t3 + x87_round(x87_round(x87_round(t4 - x87_round(f4 * f3)) * f0_2) * FLOAT_AT(g_esp + 0x28u)));
 	g_esp = g_esp + 0x48u;
 	g_esp = g_esp + 8u;
 	*p_eax = eax;
 	*p_ebx = ebx_2;
-	*p_f0 = f0;
+	*p_f0 = f0_2;
 }
 
 /* Fills the terrain's per-cell min/max height bytes at offset 0x23528 from the height bytes of the grid,
@@ -762,7 +918,7 @@ void TerrainGridSampleHeightAndNormal(uint32_t ecx, uint32_t edx, uint32_t esi, 
 uint32_t TerrainBuildMinMaxHeightGrid(uint32_t ecx, uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t first_column, uint32_t first_row, uint32_t columns)
 {
 	uint8_t eax_2 = 0, ebx_2 = 0, ecx_3 = 0, edx_2 = 0;
-	uint32_t eax = 0, ebp_2 = 0, ebx_3 = 0, ecx_2 = 0, edi_2 = 0, edx = 0;
+	uint32_t eax = 0, ebp_2 = 0, ebx_3 = 0, ecx_2 = 0, edi_2 = 0, edx = 0, tiles_across = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -771,7 +927,7 @@ uint32_t TerrainBuildMinMaxHeightGrid(uint32_t ecx, uint32_t ebx, uint32_t ebp, 
 	MEM32(g_esp + 0xCu) = columns;
 	g_esp = g_esp - 0x30u;
 	edx = MEM32(g_esp + 0x38u);
-	eax = vcTerrain_tiles_across(esi);
+	tiles_across = vcTerrain_tiles_across(esi);
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = ebx;
 	g_esp = g_esp - 4u;
@@ -780,7 +936,7 @@ uint32_t TerrainBuildMinMaxHeightGrid(uint32_t ecx, uint32_t ebx, uint32_t ebp, 
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = edi;
 	edi_2 = vcTerrain_tile_depth(esi);
-	MEM32(g_esp + 0x1Cu) = eax;
+	MEM32(g_esp + 0x1Cu) = tiles_across;
 	eax = edx;
 	MEM32(g_esp + 0x18u) = edi_2;
 	MEM32(g_esp + 0x10u) = eax;
@@ -1023,7 +1179,7 @@ uint32_t TerrainBuildMinMaxHeightGrid(uint32_t ecx, uint32_t ebx, uint32_t ebp, 
    object it holds and to the one at +0x264E8, and copies the scene object. Hands back the new record. */
 uint32_t vcTerrain_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0;
+	uint32_t base_object = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, from = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_source = 0, saved_handle = 0;
 
 	saved_handle = handle;
@@ -1051,17 +1207,28 @@ uint32_t vcTerrain_Copy(uint32_t handle, uint32_t source)
 		ebp -= ebx;
 		do
 		{
-			eax = vcObjectAddRef(MEM32(esi + ebp));
+			handle = MEM32(esi + ebp);
+			x86_call(vcObjectAddRef_entry, 0x00123EC9u, 1, handle);
+			eax = g_eax;
+			ignored = g_ecx;
+			ignored_2 = g_edx;
 			MEM32(esi) = eax;
 			esi += 4u;
 			edi++;
 		} while ((int32_t)edi < (int32_t)MEM32(ebx + 0xE4u));
 		ebp = saved_source;
 	}
-	eax = vcObjectAddRef(vcTerrain_base_object(ebp));
+	base_object = vcTerrain_base_object(ebp);
+	x86_call(vcObjectAddRef_entry, 0x00123EECu, 1, base_object);
+	eax = g_eax;
+	ignored = g_ecx;
+	ignored_2 = g_edx;
+	from = saved_source;
+	handle = saved_handle;
 	MEM32(ebx + 0x264E8u) = eax;
-	vcSceneObjectCopy(saved_handle, saved_source);
-	return ebx;
+	x86_call(vcSceneObjectCopy_entry, 0x00123F01u, 2, handle, from);
+	eax = ebx;
+	return eax;
 }
 
 /* Resolves the handle of a vcTerrain (into vcObjectCacheHandle and vcObjectCacheData) and, when it has a
@@ -1069,7 +1236,7 @@ uint32_t vcTerrain_Copy(uint32_t handle, uint32_t source)
    TerrainNode calls it when it has its terrain. */
 uint32_t TerrainDecalsReset(uint32_t handle)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0;
+	uint32_t decal_mgr = 0, eax = 0, ecx = 0, edx = 0, terrain = 0;
 
 	eax = handle;
 	if (eax == vcObjectCacheHandle)
@@ -1077,7 +1244,11 @@ uint32_t TerrainDecalsReset(uint32_t handle)
 		ecx = vcObjectCacheData;
 		ecx = MEM32(ecx + 0x2A7ACu);
 		if (ecx != 0u)
-			eax = DecalMgrReset(ecx, eax);
+		{
+			terrain = eax;
+			decal_mgr = ecx;
+			eax = DecalMgrReset(decal_mgr, terrain);
+		}
 		return eax;
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
@@ -1085,7 +1256,11 @@ uint32_t TerrainDecalsReset(uint32_t handle)
 		ecx = 0u;
 		ecx = MEM32(ecx + 0x2A7ACu);
 		if (ecx != 0u)
-			eax = DecalMgrReset(ecx, eax);
+		{
+			terrain = eax;
+			decal_mgr = ecx;
+			eax = DecalMgrReset(decal_mgr, terrain);
+		}
 		return eax;
 	}
 	edx = vcClassByType(eax >> 16);
@@ -1094,7 +1269,11 @@ uint32_t TerrainDecalsReset(uint32_t handle)
 	vcObjectCacheData = ecx;
 	ecx = MEM32(ecx + 0x2A7ACu);
 	if (ecx != 0u)
-		eax = DecalMgrReset(ecx, eax);
+	{
+		terrain = eax;
+		decal_mgr = ecx;
+		eax = DecalMgrReset(decal_mgr, terrain);
+	}
 	return eax;
 }
 
@@ -1103,7 +1282,7 @@ uint32_t TerrainDecalsReset(uint32_t handle)
 uint32_t TerrainCellMeshRayTest(uint32_t terrain, uint32_t mesh_ray, uint32_t cell_column, uint32_t cell_row, uint32_t ray_flags, uint32_t ray_hit)
 {
 	uint32_t carry = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0;
+	uint32_t cell_x = 0, cell_z = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, flags = 0, hit = 0, indices = 0, position = 0, ray = 0, triangle_count = 0, vertices = 0;
 	uint32_t saved_ray_hit = 0, saved_ray_flags = 0, saved_mesh_ray = 0;
 
 	g_esp = g_esp - 0x3Cu;
@@ -1113,19 +1292,41 @@ uint32_t TerrainCellMeshRayTest(uint32_t terrain, uint32_t mesh_ray, uint32_t ce
 	ebx = cell_column;
 	esi = terrain;
 	edi = cell_row;
+	cell_z = edi;
 	MEM16(g_esp + 2u) = 2u;
 	MEM16(g_esp + 8u) = 2u;
+	cell_x = ebx;
+	position = g_esp + 0xCu;
+	edx = esi;
 	MEM16(g_esp) = 0u;
 	MEM16(g_esp + 4u) = 1u;
 	MEM16(g_esp + 6u) = 1u;
 	MEM16(g_esp + 0xAu) = 3u;
-	TerrainCellToWorld(esi, g_esp + 0xCu, ebx, edi);
+	TerrainCellToWorld(edx, position, cell_x, cell_z);
+	cell_z = edi;
 	ebp = ebx + 1u;
-	TerrainCellToWorld(esi, g_esp + 0x18u, ebp, edi);
+	cell_x = ebp;
+	position = g_esp + 0x18u;
+	edx = esi;
+	TerrainCellToWorld(edx, position, cell_x, cell_z);
 	edi++;
-	TerrainCellToWorld(esi, g_esp + 0x24u, ebx, edi);
-	TerrainCellToWorld(esi, g_esp + 0x30u, ebp, edi);
-	eax = MeshRayIntersect(ebx, ebp, esi, edi, saved_mesh_ray, 2u, g_esp + 0xCu, g_esp, saved_ray_flags | 2u, saved_ray_hit);
+	cell_z = edi;
+	cell_x = ebx;
+	position = g_esp + 0x24u;
+	edx = esi;
+	TerrainCellToWorld(edx, position, cell_x, cell_z);
+	cell_z = edi;
+	cell_x = ebp;
+	position = g_esp + 0x30u;
+	edx = esi;
+	TerrainCellToWorld(edx, position, cell_x, cell_z);
+	hit = saved_ray_hit;
+	flags = saved_ray_flags | 2u;
+	indices = g_esp;
+	vertices = g_esp + 0xCu;
+	triangle_count = 2u;
+	ray = saved_mesh_ray;
+	eax = MeshRayIntersect(ebx, ebp, esi, edi, ray, triangle_count, vertices, indices, flags, hit);
 	carry = eax != 0u;
 	eax = 0u - eax;
 	eax = 0u - (eax - eax - carry);
@@ -1138,7 +1339,7 @@ uint32_t TerrainCellMeshRayTest(uint32_t terrain, uint32_t mesh_ray, uint32_t ce
    object and TerrainCellMeshRayTest confirms the hit, otherwise 0. */
 uint32_t GridLineSweepTest(uint32_t terrain, uint32_t mesh_ray, uint32_t grid_ray, uint32_t ray_flags, uint32_t ray_hit)
 {
-	uint32_t box = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t box = 0, cell_column = 0, cell_row = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ray = 0, ray_flags_2 = 0, ray_hit_2 = 0;
 	uint32_t stack = 0, stack_48 = 0, stack_4C = 0, stack_50 = 0, stack_54 = 0, stack_58 = 0, saved_eax = 0, stack_60 = 0, stack_64 = 0, stack_68 = 0, stack_6C = 0, stack_70 = 0, stack_74 = 0, stack_78 = 0, saved_ray_hit = 0, saved_ray_flags = 0, saved_mesh_ray = 0, saved_terrain = 0;
 	double f0 = 0, f1 = 0, f2 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
@@ -1159,8 +1360,9 @@ uint32_t GridLineSweepTest(uint32_t terrain, uint32_t mesh_ray, uint32_t grid_ra
 	MEM32(g_esp + 0x38u) = edx;
 	MEM32(g_esp + 0x30u) = eax;
 	box = terrain + 0x26504u;
+	ray = g_esp + 0x24u;
 	MEM32(g_esp + 0x3Cu) = MEM32(ebp + 0x18u);
-	RayClipToBox(g_esp + 0x24u, box);
+	RayClipToBox(ray, box);
 	stack_4C = MEM32(g_esp + 0x24u);
 	stack_48 = MEM32(g_esp + 0x28u);
 	stack = MEM32(g_esp + 0x2Cu);
@@ -1231,8 +1433,9 @@ uint32_t GridLineSweepTest(uint32_t terrain, uint32_t mesh_ray, uint32_t grid_ra
 	stack_58 = float_to_bits((float)x87_round(f0 - 0.0001f));
 	if (esi == 0u)
 	{
+		eax = 0u;
 		g_esp = g_esp + 0x40u;
-		return 0u;
+		return eax;
 	}
 	for (;;)
 	{
@@ -1241,20 +1444,29 @@ uint32_t GridLineSweepTest(uint32_t terrain, uint32_t mesh_ray, uint32_t grid_ra
 		ebx = saved_terrain;
 		esi = x87_ftol(x87_float(stack_74));
 		eax = edi;
-		eax = TerrainCellMaxHeight(eax, ebx, esi);
+		edx = ebx;
+		eax = TerrainCellMaxHeight(eax, edx, esi);
 		saved_eax = eax;
 		f0 = (double)(int32_t)saved_eax;
 		if (x87_float(stack_58) < f0)
 		{
+			box = g_esp + 0xCu;
 			MEMF(g_esp + 0x18u) = (float)x87_round(x87_float(stack_74) + 1.0);
+			ray = ebp;
 			MEM32(g_esp + 0xCu) = stack_74;
 			MEMF(g_esp + 0x1Cu) = (float)f0;
 			MEM32(g_esp + 0x14u) = stack_78;
 			MEMF(g_esp + 0x20u) = (float)x87_round(x87_float(stack_78) + 1.0);
-			eax = RayIntersectsBox(ebp, g_esp + 0xCu);
+			eax = RayIntersectsBox(ray, box);
 			if (eax != 0u)
 			{
-				eax = TerrainCellMeshRayTest(ebx, saved_mesh_ray, esi, edi, saved_ray_flags, saved_ray_hit);
+				ray_hit_2 = saved_ray_hit;
+				ray_flags_2 = saved_ray_flags;
+				cell_row = edi;
+				cell_column = esi;
+				mesh_ray = saved_mesh_ray;
+				terrain = ebx;
+				eax = TerrainCellMeshRayTest(terrain, mesh_ray, cell_column, cell_row, ray_flags_2, ray_hit_2);
 				if (eax != 0u)
 					break;
 			}
@@ -1271,12 +1483,14 @@ uint32_t GridLineSweepTest(uint32_t terrain, uint32_t mesh_ray, uint32_t grid_ra
 		}
 		if (stack_60 == 0u)
 		{
+			eax = 0u;
 			g_esp = g_esp + 0x40u;
-			return 0u;
+			return eax;
 		}
 	}
+	eax = 1u;
 	g_esp = g_esp + 0x40u;
-	return 1u;
+	return eax;
 }
 
 /* Resolves the object from its handle through vcObjectCacheHandle/vcClassByType/vcObjectCacheData,
@@ -1285,7 +1499,7 @@ uint32_t GridLineSweepTest(uint32_t terrain, uint32_t mesh_ray, uint32_t grid_ra
    +0x10 to +0x28. */
 uint32_t CachedObjectLineSweepTest(uint32_t handle, uint32_t ray, uint32_t ray_flags, uint32_t ray_hit)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0;
+	uint32_t box = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, grid_ray = 0, ignored = 0, mesh_ray = 0, ray_2 = 0, ray_flags_2 = 0, ray_hit_2 = 0, terrain = 0, vector = 0;
 	uint32_t stack = 0, stack_68 = 0, saved_ray_hit = 0, saved_ray_flags = 0, saved_ray = 0, stack_200000 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0;
 
@@ -1310,7 +1524,9 @@ uint32_t CachedObjectLineSweepTest(uint32_t handle, uint32_t ray, uint32_t ray_f
 	else
 		esi = vcObjectCacheData;
 	edi = ray;
-	eax = RayIntersectsBox(edi, esi + 0x78u);
+	box = esi + 0x78u;
+	ray_2 = edi;
+	eax = RayIntersectsBox(ray_2, box);
 	if (eax != 0u)
 	{
 		stack_68 = esi + 0x264F8u;
@@ -1361,9 +1577,15 @@ uint32_t CachedObjectLineSweepTest(uint32_t handle, uint32_t ray, uint32_t ray_f
 		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t12;
-		VectorNormalize(ecx, g_esp + 0x24u, &ignored, &ebx, &ebp, &f0);
+		vector = g_esp + 0x24u;
+		VectorNormalize(ecx, vector, &ignored, &ebx, &ebp, &f0);
 		MEMF(g_esp + 0x30u) = (float)f0;
-		eax = GridLineSweepTest(esi, edi, g_esp + 0x18u, saved_ray_flags, g_esp + 0x34u);
+		ray_hit_2 = g_esp + 0x34u;
+		ray_flags_2 = saved_ray_flags;
+		grid_ray = g_esp + 0x18u;
+		mesh_ray = edi;
+		terrain = esi;
+		eax = GridLineSweepTest(terrain, mesh_ray, grid_ray, ray_flags_2, ray_hit_2);
 		if (eax != 0u)
 		{
 			eax = saved_ray_hit;
@@ -1391,7 +1613,7 @@ uint32_t CachedObjectLineSweepTest(uint32_t handle, uint32_t ray, uint32_t ray_f
    their triangles through BoxBuildFromThreePoints, and calls SphereSweepAgainstTriangles. */
 uint32_t HeightmapSweepFindClosestHit(uint32_t handle, uint32_t trace)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t arg4 = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entries = 0, esi = 0, position = 0, segment = 0, trace_2 = 0, transform = 0, vertex_a = 0, vertex_b = 0, vertex_c = 0;
 	uint32_t stack_C0 = 0, stack_C4 = 0, stack_C8 = 0, saved_esi = 0, stack_D0 = 0, stack_D4 = 0, stack_D8 = 0, saved_trace = 0, saved_handle = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0, t22 = 0, t23 = 0, t24 = 0, t25 = 0;
 
@@ -1548,7 +1770,14 @@ uint32_t HeightmapSweepFindClosestHit(uint32_t handle, uint32_t trace)
 	{
 		esi = saved_trace;
 		edi = saved_handle;
-		SphereSweepAgainstTriangles(stack_C4, HeightmapSweepTriangles_VA, ebp, ebp, edi, esi, esi);
+		trace_2 = esi;
+		segment = esi;
+		arg4 = edi;
+		position = ebp;
+		transform = ebp;
+		entries = HeightmapSweepTriangles_VA;
+		count = stack_C4;
+		SphereSweepAgainstTriangles(count, entries, transform, position, arg4, segment, trace_2);
 		eax = MEM32(esi + 0x28u);
 		if (eax == edi)
 		{
@@ -1644,9 +1873,15 @@ uint32_t HeightmapSweepFindClosestHit(uint32_t handle, uint32_t trace)
 					MEMF(eax + 8u) = (float)t25;
 					MEMF(eax + 4u) = (float)t24;
 					esi = MEM32(g_esp + 0x58u);
-					BoxBuildFromThreePoints(esi, g_esp + 0x8Cu, g_esp + 0x98u, g_esp + 0xA4u);
+					vertex_c = g_esp + 0xA4u;
+					vertex_b = g_esp + 0x98u;
+					vertex_a = g_esp + 0x8Cu;
+					BoxBuildFromThreePoints(esi, vertex_a, vertex_b, vertex_c);
+					vertex_c = g_esp + 0xA4u;
+					vertex_b = g_esp + 0xB0u;
+					vertex_a = g_esp + 0x98u;
 					esi += 0x94u;
-					BoxBuildFromThreePoints(esi, g_esp + 0x98u, g_esp + 0xB0u, g_esp + 0xA4u);
+					BoxBuildFromThreePoints(esi, vertex_a, vertex_b, vertex_c);
 					edx = MEM32(g_esp + 0x3Cu);
 					MEM32(g_esp + 0x58u) = esi + 0x94u;
 					esi = stack_D4;
@@ -1663,7 +1898,14 @@ uint32_t HeightmapSweepFindClosestHit(uint32_t handle, uint32_t trace)
 	ebp = 0u;
 	esi = saved_trace;
 	edi = saved_handle;
-	SphereSweepAgainstTriangles(stack_C4, HeightmapSweepTriangles_VA, ebp, ebp, edi, esi, esi);
+	trace_2 = esi;
+	segment = esi;
+	arg4 = edi;
+	position = ebp;
+	transform = ebp;
+	entries = HeightmapSweepTriangles_VA;
+	count = stack_C4;
+	SphereSweepAgainstTriangles(count, entries, transform, position, arg4, segment, trace_2);
 	eax = MEM32(esi + 0x28u);
 	if (eax == edi)
 	{
@@ -1680,7 +1922,7 @@ uint32_t HeightmapSweepFindClosestHit(uint32_t handle, uint32_t trace)
    DecalMgrBuildVisibleList on the handle at 0x2A7AC. */
 uint32_t TerrainBuildRenderObjects(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t handle, uint32_t view)
 {
-	uint32_t eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0;
+	uint32_t arg0 = 0, draw_record = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, list_index = 0, terrain = 0;
 	uint32_t t1 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -1715,7 +1957,9 @@ uint32_t TerrainBuildRenderObjects(uint32_t ebx, uint32_t ebp, uint32_t esi, uin
 	MEM32(g_esp) = edx;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = ebp_2;
-	TerrainBuildRenderTree(MEM32(g_esp), MEM32(g_esp + 4u));
+	terrain = MEM32(g_esp);
+	view = MEM32(g_esp + 4u);
+	TerrainBuildRenderTree(terrain, view);
 	ebx_2 = MEM32(ebp_2 + 0xC8u);
 	ebx_2 = ebx_2 * ebx_2;
 	x86_rep_stos32(ebp_2 + 0x2A728u, 0u, 0x20u);
@@ -1816,13 +2060,15 @@ uint32_t TerrainBuildRenderObjects(uint32_t ebx, uint32_t ebp, uint32_t esi, uin
 						MEM32(g_esp) = 1u;
 						g_esp = g_esp - 4u;
 						MEM32(g_esp) = ecx;
-						eax = ArrayAppendSlot(edx, MEM32(g_esp), MEM32(g_esp + 4u));
-						DrawRecord_object(eax) = MEM32(g_esp + 0x2Cu);
-						DrawRecord_draw(eax) = TerrainDrawCellObjects_VA;
-						MEM32(eax + 0x48u) = ((uint32_t)(uint16_t)edi_2 << 16) | (uint16_t)ebx_2;
-						DrawRecord_sort_order(eax) = 0x31;
-						DrawRecord_sort_handle(eax) = esi_2;
-						DrawRecord_depth_BITS(eax) = 0u;
+						arg0 = MEM32(g_esp);
+						list_index = MEM32(g_esp + 4u);
+						draw_record = ArrayAppendSlot(edx, arg0, list_index);
+						DrawRecord_object(draw_record) = MEM32(g_esp + 0x2Cu);
+						DrawRecord_draw(draw_record) = 0x1359B0u;
+						MEM32(draw_record + 0x48u) = ((uint32_t)(uint16_t)edi_2 << 16) | (uint16_t)ebx_2;
+						DrawRecord_sort_order(draw_record) = 0x31;
+						DrawRecord_sort_handle(draw_record) = esi_2;
+						DrawRecord_depth_BITS(draw_record) = 0u;
 						edx = vcObjectCacheHandle;
 						ecx = vcObjectCacheData;
 						g_esp = g_esp + 8u;
@@ -1842,7 +2088,8 @@ uint32_t TerrainBuildRenderObjects(uint32_t ebx, uint32_t ebp, uint32_t esi, uin
 	} while ((int32_t)ebx_2 < 0x40);
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = MEM32(ebp_2 + 0x2A7ACu);
-	eax = DecalMgrBuildVisibleList(MEM32(g_esp));
+	handle = MEM32(g_esp);
+	eax = DecalMgrBuildVisibleList(handle);
 	g_esp = g_esp + 4u;
 	g_esp = g_esp + 4u;
 	g_esp = g_esp + 4u;
@@ -1881,7 +2128,7 @@ uint32_t TerrainGetCellValue(uint32_t handle, uint32_t column, uint32_t row)
    index arg1 to the old count via vcObjectRelease and then calling vcObjectMarkChanged. */
 uint32_t TerrainSetObjectCount(uint32_t handle, uint32_t count)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
@@ -1903,23 +2150,31 @@ uint32_t TerrainSetObjectCount(uint32_t handle, uint32_t count)
 	ebp = count;
 	if ((int32_t)MEM32(esi + 0xE4u) <= (int32_t)ebp)
 	{
+		handle = eax;
 		MEM32(esi + 0xE4u) = ebp;
-		x86_call(vcObjectMarkChanged_entry, 0x00124FEFu, 1, eax);
+		x86_call(vcObjectMarkChanged_entry, 0x00124FEFu, 1, handle);
 		eax = g_eax;
+		ignored_3 = g_edx;
 		return eax;
 	}
 	edi = ebp;
 	ebx = esi + ebp * 4u + 0x263E8u;
 	do
 	{
-		vcObjectRelease(MEM32(ebx));
+		handle = MEM32(ebx);
+		x86_call(vcObjectRelease_entry, 0x00124FCCu, 1, handle);
+		ignored = g_eax;
+		ignored_2 = g_ecx;
+		ignored_3 = g_edx;
 		edi++;
 		ebx += 4u;
 	} while ((int32_t)edi < (int32_t)MEM32(esi + 0xE4u));
 	eax = saved_handle;
+	handle = eax;
 	MEM32(esi + 0xE4u) = ebp;
-	x86_call(vcObjectMarkChanged_entry, 0x00124FEFu, 1, eax);
+	x86_call(vcObjectMarkChanged_entry, 0x00124FEFu, 1, handle);
 	eax = g_eax;
+	ignored_3 = g_edx;
 	return eax;
 }
 
@@ -1928,7 +2183,7 @@ uint32_t TerrainSetObjectCount(uint32_t handle, uint32_t count)
    SceneObjectInsertBoundsAndHitBounds. */
 void TerrainInitGrid(uint32_t handle, uint32_t columns, uint32_t rows)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, max_x = 0, max_z = 0, value = 0;
+	uint32_t corners = 0, eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, max_x = 0, max_z = 0, min_x = 0, min_z = 0, object = 0, position = 0, rotation = 0, value = 0;
 	uint32_t stack_1FFFFC = 0, stack = 0;
 
 	stack = handle;
@@ -1956,9 +2211,10 @@ void TerrainInitGrid(uint32_t handle, uint32_t columns, uint32_t rows)
 	if (((eax - 1u) & (eax - 2u)) != 0u || ((ecx - 1u) & (ecx - 2u)) != 0u || (int32_t)eax > 0x101 || (int32_t)ecx > 0x101)
 		return;
 	MEM32(esi + 0xC4u) = ecx;
+	value = eax;
 	MEM32(esi + 0xC0u) = eax;
 	MEM32(esi + 0xC8u) = (int32_t)eax >> 2;
-	eax = IntegerLog2(eax);
+	eax = IntegerLog2(value);
 	value = MEM32(esi + 0xC8u);
 	MEM32(esi + 0xD4u) = eax;
 	eax = IntegerLog2(value);
@@ -1969,9 +2225,19 @@ void TerrainInitGrid(uint32_t handle, uint32_t columns, uint32_t rows)
 	MEM32(esi + 0xCCu) = (int32_t)ecx >> 1;
 	max_z = MEM32(esi + 0xC4u) - 1u;
 	max_x = ecx - 1u;
+	min_z = edi;
 	MEM32(esi + 0xD0u) = (int32_t)eax >> 1;
-	TerrainGridCellInitWorldCorners(esi, esi + 0x60u, edi, edi, max_x, max_z);
-	TerrainGridCellInitWorldCorners(esi, esi + 0x78u, edi, edi, MEM32(esi + 0xC0u) - 1u, MEM32(esi + 0xC4u) - 1u);
+	min_x = edi;
+	corners = esi + 0x60u;
+	ecx = esi;
+	TerrainGridCellInitWorldCorners(ecx, corners, min_x, min_z, max_x, max_z);
+	max_z = MEM32(esi + 0xC4u) - 1u;
+	max_x = MEM32(esi + 0xC0u) - 1u;
+	min_z = edi;
+	min_x = edi;
+	corners = esi + 0x78u;
+	ecx = esi;
+	TerrainGridCellInitWorldCorners(ecx, corners, min_x, min_z, max_x, max_z);
 	edx = MEM32(esi + 0xC0u);
 	stack_1FFFFC = MEM32(esi + 0xC4u) - 1u;
 	MEM32(esi + 0x26504u) = edi;
@@ -1988,7 +2254,10 @@ void TerrainInitGrid(uint32_t handle, uint32_t columns, uint32_t rows)
 	x86_rep_stos32(esi + 0x22528u, 0u, 0x400u);
 	MEM32(esi + 0x264ECu) = 0x41000000u;
 	x86_rep_stos32(esi + 0x23528u, 0u, 0xAB0u);
-	SceneObjectInsertBoundsAndHitBounds(esi, esi, esi + 0x24u, &ignored, &ignored_2);
+	position = esi + 0x24u;
+	rotation = esi;
+	object = esi;
+	SceneObjectInsertBoundsAndHitBounds(object, rotation, position, &ignored, &ignored_2);
 }
 
 /* Converts the two world-space points of the box into the cached object's local grid coordinates (origin
@@ -2061,8 +2330,9 @@ uint32_t TerrainBoxCoversDrawnTile(uint32_t handle, uint32_t box)
 				eax = (int32_t)x87_ftol(FLOAT_AT(g_esp + 0xCu)) >> 2;
 				if ((int32_t)ebp < (int32_t)eax)
 				{
+					eax = 0u;
 					g_esp = g_esp + 0x18u;
-					return 0u;
+					return eax;
 				}
 				for (;;)
 				{
@@ -2074,8 +2344,9 @@ uint32_t TerrainBoxCoversDrawnTile(uint32_t handle, uint32_t box)
 						{
 							if (MEM8(esi + (shl32(edx, (int)(ecx_2 & 0x1Fu)) + eax) + 0x22528u) != 0u)
 							{
+								eax = 1u;
 								g_esp = g_esp + 0x18u;
-								return 1u;
+								return eax;
 							}
 							edx++;
 						} while ((int32_t)edx <= (int32_t)edi);
@@ -2084,15 +2355,17 @@ uint32_t TerrainBoxCoversDrawnTile(uint32_t handle, uint32_t box)
 					eax++;
 					if ((int32_t)ebp < (int32_t)eax)
 					{
+						eax = 0u;
 						g_esp = g_esp + 0x18u;
-						return 0u;
+						return eax;
 					}
 				}
 			}
 		}
 	}
+	eax = 0u;
 	g_esp = g_esp + 0x18u;
-	return 0u;
+	return eax;
 }
 
 /* Converts a world point into the cached object's local grid coordinates and returns -1.0 when it is
@@ -2100,7 +2373,8 @@ uint32_t TerrainBoxCoversDrawnTile(uint32_t handle, uint32_t box)
    it and passes its result back. */
 void TerrainGetHeightAtPoint(uint32_t handle, uint32_t point, uint32_t normal, uint32_t *p_eax, uint32_t *p_ebx, uint32_t *p_ebp, uint32_t *p_esi, double *p_f0)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0;
+	uint32_t esi = *p_esi;
+	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi_2 = 0, normal_2 = 0;
 	uint32_t stack = 0, stack_18 = 0, stack_200000 = 0;
 	double f0 = 0, f0_2 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0;
 
@@ -2163,11 +2437,14 @@ void TerrainGetHeightAtPoint(uint32_t handle, uint32_t point, uint32_t normal, u
 					return;
 				}
 				ecx = normal;
-				stack_18 = *p_esi;
-				TerrainGridSampleHeightAndNormal(ecx, edx, g_esp, edi, ecx, &eax, p_ebx, p_ebp, &f0_2);
-				*p_esi = stack_18;
+				stack_18 = esi;
+				normal_2 = ecx;
+				esi_2 = g_esp;
+				TerrainGridSampleHeightAndNormal(ecx, edx, esi_2, edi, normal_2, &eax, p_ebx, p_ebp, &f0_2);
+				esi_2 = stack_18;
 				g_esp = g_esp + 0xCu;
 				*p_eax = eax;
+				*p_esi = esi_2;
 				*p_f0 = f0_2;
 				return;
 			}
@@ -2183,7 +2460,7 @@ void TerrainGetHeightAtPoint(uint32_t handle, uint32_t point, uint32_t normal, u
    the constants at 0x1BA31C/0x1BA320/0x1BA324) and writes the three floats to arg2. */
 void TerrainWorldToGrid(uint32_t handle, uint32_t point, uint32_t local_point, uint32_t *p_ecx, uint32_t *p_edx)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0;
+	uint32_t eax = 0, ecx = 0, vector3 = 0, vector3_2 = 0;
 	uint32_t stack = 0;
 	double t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -2203,17 +2480,17 @@ void TerrainWorldToGrid(uint32_t handle, uint32_t point, uint32_t local_point, u
 	else
 		eax = vcObjectCacheData;
 	stack = eax + 0x264F8u;
-	ebx = point;
+	vector3_2 = point;
 	ecx = stack;
 	*p_edx = TerrainGridWorldToCell_VA;
-	eax = local_point;
-	t1 = x87_round((double)Vector3_z(ebx) - FLOAT_AT(ecx + 8u));
-	t2 = x87_round(x87_round((double)Vector3_x(ebx) - FLOAT_AT(ecx)) * (double)TerrainGridWorldToCell(0));
-	t3 = x87_round(x87_round((double)Vector3_y(ebx) - FLOAT_AT(ecx + 4u)) * (double)TerrainGridWorldToCell(1));
+	vector3 = local_point;
+	t1 = x87_round((double)Vector3_z(vector3_2) - FLOAT_AT(ecx + 8u));
+	t2 = x87_round(x87_round((double)Vector3_x(vector3_2) - FLOAT_AT(ecx)) * (double)TerrainGridWorldToCell(0));
+	t3 = x87_round(x87_round((double)Vector3_y(vector3_2) - FLOAT_AT(ecx + 4u)) * (double)TerrainGridWorldToCell(1));
 	t4 = x87_round(t1 * (double)TerrainGridWorldToCell(2));
-	Vector3_x(eax) = (float)t2;
-	Vector3_z(eax) = (float)t4;
-	Vector3_y(eax) = (float)t3;
+	Vector3_x(vector3) = (float)t2;
+	Vector3_z(vector3) = (float)t4;
+	Vector3_y(vector3) = (float)t3;
 	*p_ecx = ecx;
 }
 
@@ -2222,7 +2499,7 @@ void TerrainWorldToGrid(uint32_t handle, uint32_t point, uint32_t local_point, u
    releases each with vcObjectRelease. */
 uint32_t TerrainMeshWriteVertexColors(uint32_t ebx, uint32_t mesh_index)
 {
-	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0;
+	uint32_t box = 0, box_2 = 0, capacity = 0, count = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, flagged_only = 0, handle = 0, handles = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, light_count = 0, light_list = 0, matrix = 0, position = 0, present_count = 0, present_handles = 0, second_capacity = 0, second_count = 0, second_handles = 0, second_present_count = 0, second_present_handles = 0, sphere = 0;
 
 	ebp = mesh_index;
 	eax = MEM32(ebx + ebp * 4u + 0x2A528u);
@@ -2232,25 +2509,50 @@ uint32_t TerrainMeshWriteVertexColors(uint32_t ebx, uint32_t mesh_index)
 		g_esp = g_esp + 0x84u;
 		return eax;
 	}
-	Matrix3x3Identity(g_esp + 0x60u, &ignored, &ignored_2);
+	matrix = g_esp + 0x60u;
+	Matrix3x3Identity(matrix, &ignored, &ignored_2);
 	edi = ebx + 0x60u;
+	box = edi;
+	esi = g_esp + 0x10u;
 	MEM32(g_esp + 4u) = 0u;
 	MEM32(g_esp + 8u) = 0u;
 	MEM32(g_esp + 0xCu) = 0u;
-	TerrainMeshBoundingSphereSetFromBox(g_esp + 0x10u, edi);
-	SceneGraphCollectObjectsWithTransform(g_esp + 0x60u, g_esp + 4u, edi, g_esp + 0x10u, 8u, g_esp + 0x20u, 0u, 0u, 0u, 0u, 0u, 0u, 1u, g_esp, 0u);
+	TerrainMeshBoundingSphereSetFromBox(esi, box);
+	second_count = 0u;
+	count = g_esp;
+	flagged_only = 1u;
+	second_present_handles = 0u;
+	second_present_count = 0u;
+	present_handles = 0u;
+	present_count = 0u;
+	second_handles = 0u;
+	second_capacity = 0u;
+	handles = g_esp + 0x20u;
+	capacity = 8u;
+	sphere = g_esp + 0x10u;
+	box_2 = edi;
+	position = g_esp + 4u;
+	matrix = g_esp + 0x60u;
+	SceneGraphCollectObjectsWithTransform(matrix, position, box_2, sphere, capacity, handles, second_capacity, second_handles, present_count, present_handles, second_present_count, second_present_handles, flagged_only, count, second_count);
 	edi = MEM32(g_esp);
 	ecx = 0u;
 	if ((int32_t)edi <= 0)
 	{
-		MeshWriteVertexColors(MEM32(ebx + ebp * 4u + 0x2A528u), g_esp + 0x40u, edi, &ebx, &ebp);
+		light_count = edi;
+		light_list = g_esp + 0x40u;
+		handle = MEM32(ebx + ebp * 4u + 0x2A528u);
+		MeshWriteVertexColors(handle, light_list, light_count, &ebx, &ebp);
 		eax = MEM32(g_esp);
 		esi = 0u;
 		if ((int32_t)eax > 0)
 		{
 			do
 			{
-				vcObjectRelease(MEM32(g_esp + 0x20u + esi * 4u));
+				handle = MEM32(g_esp + 0x20u + esi * 4u);
+				x86_call(vcObjectRelease_entry, 0x001258BAu, 1, handle);
+				ignored = g_eax;
+				ignored_3 = g_ecx;
+				ignored_2 = g_edx;
 				eax = MEM32(g_esp);
 				esi++;
 			} while ((int32_t)esi < (int32_t)eax);
@@ -2282,14 +2584,21 @@ uint32_t TerrainMeshWriteVertexColors(uint32_t ebx, uint32_t mesh_index)
 		MEM32(g_esp + 0x40u + ecx * 4u) = eax;
 		ecx++;
 	} while ((int32_t)ecx < (int32_t)edi);
-	MeshWriteVertexColors(MEM32(ebx + ebp * 4u + 0x2A528u), g_esp + 0x40u, edi, &ebx, &ebp);
+	light_count = edi;
+	light_list = g_esp + 0x40u;
+	handle = MEM32(ebx + ebp * 4u + 0x2A528u);
+	MeshWriteVertexColors(handle, light_list, light_count, &ebx, &ebp);
 	eax = MEM32(g_esp);
 	esi = 0u;
 	if ((int32_t)eax > 0)
 	{
 		do
 		{
-			vcObjectRelease(MEM32(g_esp + 0x20u + esi * 4u));
+			handle = MEM32(g_esp + 0x20u + esi * 4u);
+			x86_call(vcObjectRelease_entry, 0x001258BAu, 1, handle);
+			ignored = g_eax;
+			ignored_3 = g_ecx;
+			ignored_2 = g_edx;
 			eax = MEM32(g_esp);
 			esi++;
 		} while ((int32_t)esi < (int32_t)eax);
@@ -2304,7 +2613,7 @@ uint32_t TerrainMeshWriteVertexColors(uint32_t ebx, uint32_t mesh_index)
    TerrainBuildMeshVertexBuffers) and sets its transform. Hands back 1. */
 uint32_t vcTerrain_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t object)
 {
-	uint32_t bytes = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0;
+	uint32_t buffer = 0, bytes = 0, columns = 0, columns_2 = 0, corners = 0, count = 0, count_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, file_2 = 0, first_column = 0, first_row = 0, ignored = 0, ignored_2 = 0, matrix = 0, matrix_2 = 0, max_x = 0, max_z = 0, min_x = 0, min_z = 0, position = 0, release_old = 0, rows = 0, rows_2 = 0, terrain = 0, to = 0;
 	uint32_t stack_3C = 0, stack_1FFFF4 = 0, saved_version = 0, saved_handle = 0;
 	uint32_t t1 = 0;
 
@@ -2314,33 +2623,79 @@ uint32_t vcTerrain_Load(uint32_t handle, uint32_t file, uint32_t version, uint32
 	stack_1FFFF4 = object;
 	if (version < 8u)
 	{
+		eax = 0u;
 		g_esp = g_esp + 0x38u;
-		return 0u;
+		return eax;
 	}
 	esi = stack_1FFFF4;
 	edi = file;
-	vcFileReadU32(edi, esi + 0xBCu);
+	to = esi + 0xBCu;
+	file_2 = edi;
+	x86_call(vcFileReadU32_entry, 0x001258FBu, 2, file_2, to);
+	ignored = g_edx;
 	ebx = esi + 0xC0u;
-	vcFileReadU32(edi, ebx);
+	to = ebx;
+	file_2 = edi;
+	x86_call(vcFileReadU32_entry, 0x00125908u, 2, file_2, to);
+	ignored = g_edx;
 	ebp = esi + 0xC4u;
-	vcFileReadU32(edi, ebp);
-	TerrainInitGrid(saved_handle, MEM32(ebx), MEM32(ebp));
-	vcFileReadU32(edi, esi + 0x264ECu);
-	vcFileReadU32(edi, esi + 0xE0u);
-	vcFileReadU32(edi, esi + 0x264F0u);
-	vcFileReadU32(edi, esi + 0x264F4u);
-	FileReadTriples(edi, esi + 0x264F8u, 1u, &ignored_2, &ignored);
-	TerrainGridCellInitWorldCorners(esi, esi + 0x60u, 0u, 0u, MEM32(ebx) - 1u, MEM32(ebp) - 1u);
-	TerrainGridCellInitWorldCorners(esi, esi + 0x78u, 0u, 0u, MEM32(ebx) - 1u, MEM32(ebp) - 1u);
-	vcFileReadU32(edi, g_esp);
-	TerrainSetObjectCount(saved_handle, MEM32(g_esp));
+	to = ebp;
+	file_2 = edi;
+	x86_call(vcFileReadU32_entry, 0x00125915u, 2, file_2, to);
+	ignored = g_edx;
+	rows = MEM32(ebp);
+	columns = MEM32(ebx);
+	handle = saved_handle;
+	TerrainInitGrid(handle, columns, rows);
+	to = esi + 0x264ECu;
+	file_2 = edi;
+	x86_call(vcFileReadU32_entry, 0x00125933u, 2, file_2, to);
+	ignored = g_edx;
+	to = esi + 0xE0u;
+	file_2 = edi;
+	x86_call(vcFileReadU32_entry, 0x00125940u, 2, file_2, to);
+	ignored = g_edx;
+	to = esi + 0x264F0u;
+	file_2 = edi;
+	x86_call(vcFileReadU32_entry, 0x0012594Du, 2, file_2, to);
+	ignored = g_edx;
+	to = esi + 0x264F4u;
+	file_2 = edi;
+	x86_call(vcFileReadU32_entry, 0x0012595Au, 2, file_2, to);
+	ignored = g_edx;
+	count_2 = 1u;
+	buffer = esi + 0x264F8u;
+	file_2 = edi;
+	FileReadTriples(file_2, buffer, count_2, &ignored_2, &ignored);
+	max_z = MEM32(ebp) - 1u;
+	max_x = MEM32(ebx) - 1u;
+	min_z = 0u;
+	min_x = 0u;
+	corners = esi + 0x60u;
+	ecx = esi;
+	TerrainGridCellInitWorldCorners(ecx, corners, min_x, min_z, max_x, max_z);
+	max_z = MEM32(ebp) - 1u;
+	max_x = MEM32(ebx) - 1u;
+	min_z = 0u;
+	min_x = 0u;
+	corners = esi + 0x78u;
+	ecx = esi;
+	TerrainGridCellInitWorldCorners(ecx, corners, min_x, min_z, max_x, max_z);
+	to = g_esp;
+	file_2 = edi;
+	x86_call(vcFileReadU32_entry, 0x001259A7u, 2, file_2, to);
+	ignored = g_edx;
+	count = MEM32(g_esp);
+	handle = saved_handle;
+	TerrainSetObjectCount(handle, count);
 	stack_1FFFF4 = 0u;
 	if ((int32_t)MEM32(esi + 0xE4u) > 0)
 	{
 		stack_3C = esi + 0x263E8u;
 		do
 		{
-			eax = vcObjectLoad(edi);
+			file_2 = edi;
+			eax = x86_call(vcObjectLoad_entry, 0x001259DEu, 1, file_2);
 			ecx = stack_3C;
 			MEM32(ecx) = eax;
 			eax = stack_1FFFF4 + 1u;
@@ -2348,39 +2703,81 @@ uint32_t vcTerrain_Load(uint32_t handle, uint32_t file, uint32_t version, uint32
 			stack_1FFFF4 = eax;
 		} while ((int32_t)eax < (int32_t)MEM32(esi + 0xE4u));
 	}
-	eax = vcObjectLoad(edi);
+	file_2 = edi;
+	eax = x86_call(vcObjectLoad_entry, 0x00125A05u, 1, file_2);
 	bytes = MEM32(ebp) * MEM32(ebx);
+	to = esi + 0xE8u;
+	file_2 = edi;
 	MEM32(esi + 0x264E8u) = eax;
-	vcFileReadIfOpen(edi, esi + 0xE8u, bytes);
-	vcFileReadIfOpen(edi, esi + 0x10308u, MEM32(ebp) * MEM32(ebx));
-	vcFileReadU32s(edi, esi + 0x25FE8u, 0x100u);
+	x86_call(vcFileReadIfOpen_entry, 0x00125A1Fu, 3, file_2, to, bytes);
+	ignored_2 = g_eax;
+	ignored = g_edx;
+	bytes = MEM32(ebp) * MEM32(ebx);
+	to = esi + 0x10308u;
+	file_2 = edi;
+	x86_call(vcFileReadIfOpen_entry, 0x00125A33u, 3, file_2, to, bytes);
+	ignored_2 = g_eax;
+	ignored = g_edx;
+	count_2 = 0x100u;
+	to = esi + 0x25FE8u;
+	file_2 = edi;
+	x86_call(vcFileReadU32s_entry, 0x00125A45u, 3, file_2, to, count_2);
+	ignored_2 = g_eax;
+	ignored = g_edx;
 	eax = MEM32(esi + 0xC8u);
-	vcFileReadU16s(edi, esi + 0x20528u, eax * eax);
+	count_2 = eax * eax;
+	to = esi + 0x20528u;
+	file_2 = edi;
+	x86_call(vcFileReadU16s_entry, 0x00125A5Eu, 3, file_2, to, count_2);
 	edx = ((uint64_t)(int64_t)(int32_t)0x55555556u * (uint64_t)(int64_t)(int32_t)(shl32(1u, (int)((MEM32(esi + 0xDCu) << 1) & 0x1Fu)) - 1u)) >> 32;
-	vcFileReadIfOpen(edi, esi + 0x23528u, (edx + (edx >> 31)) << 1);
+	bytes = (edx + (edx >> 31)) << 1;
+	to = esi + 0x23528u;
+	file_2 = edi;
+	x86_call(vcFileReadIfOpen_entry, 0x00125A8Cu, 3, file_2, to, bytes);
+	ignored_2 = g_eax;
+	ignored = g_edx;
 	if (saved_version > 8u)
 	{
-		vcFileReadU32(edi, g_esp + 4u);
-		vcFileReadU32(edi, esi + 0x26520u);
+		to = g_esp + 4u;
+		file_2 = edi;
+		x86_call(vcFileReadU32_entry, 0x00125AAAu, 2, file_2, to);
+		ignored = g_edx;
+		to = esi + 0x26520u;
+		file_2 = edi;
+		x86_call(vcFileReadU32_entry, 0x00125AB7u, 2, file_2, to);
+		ignored = g_edx;
 		ebx = esi + 0x26524u;
-		vcFileReadU32(edi, ebx);
+		to = ebx;
+		file_2 = edi;
+		x86_call(vcFileReadU32_entry, 0x00125AC4u, 2, file_2, to);
+		ignored = g_edx;
 		ebp = saved_handle;
-		vcObjectSetObjectCount(ebp, MEM32(g_esp + 4u));
-		vcObjectSetEntryCount(ebp, MEM32(ebx));
+		count = MEM32(g_esp + 4u);
+		handle = ebp;
+		vcObjectSetObjectCount(handle, count);
+		count = MEM32(ebx);
+		handle = ebp;
+		vcObjectSetEntryCount(handle, count);
 		ebx = 0u;
 		if ((int32_t)MEM32(esi + 0x2651Cu) > 0)
 		{
 			ebp = esi + 0x2A528u;
 			do
 			{
-				eax = vcObjectLoad(edi);
+				file_2 = edi;
+				eax = x86_call(vcObjectLoad_entry, 0x00125AF7u, 1, file_2);
 				MEM32(ebp) = eax;
 				ebp += 4u;
 				ebx++;
 			} while ((int32_t)ebx < (int32_t)MEM32(esi + 0x2651Cu));
 		}
 		eax = MEM32(esi + 0xC8u);
-		vcFileReadU32s(edi, esi + 0x26528u, eax * eax);
+		count_2 = eax * eax;
+		to = esi + 0x26528u;
+		file_2 = edi;
+		x86_call(vcFileReadU32s_entry, 0x00125B24u, 3, file_2, to, count_2);
+		ignored_2 = g_eax;
+		ignored = g_edx;
 		eax = MEM32(esi + 0x26524u);
 		ebx = MEM32(esi + 0x2A7A8u);
 		if ((int32_t)eax > 0)
@@ -2388,8 +2785,14 @@ uint32_t vcTerrain_Load(uint32_t handle, uint32_t file, uint32_t version, uint32
 			ebp = eax;
 			do
 			{
-				FileReadTriples(edi, ebx, 1u, &ignored_2, &ignored);
-				vcFileReadU32(edi, ebx + 0xCu);
+				count_2 = 1u;
+				buffer = ebx;
+				file_2 = edi;
+				FileReadTriples(file_2, buffer, count_2, &ignored_2, &ignored);
+				to = ebx + 0xCu;
+				file_2 = edi;
+				x86_call(vcFileReadU32_entry, 0x00125B53u, 2, file_2, to);
+				ignored = g_edx;
 				t1 = ebp;
 				ebp = t1 - 1u;
 				ebx += 0x10u;
@@ -2397,15 +2800,27 @@ uint32_t vcTerrain_Load(uint32_t handle, uint32_t file, uint32_t version, uint32
 		}
 	}
 	eax = MEM32(esi + 0xC8u);
-	TerrainBuildMeshVertexBuffers(esi, 0u, 0u, eax, eax, &ignored_2, &ebx, &ebp, &esi, &edi);
-	Matrix3x3Identity(g_esp + 0x14u, &ignored_2, &ignored);
+	rows_2 = eax;
+	columns_2 = eax;
+	first_row = 0u;
+	first_column = 0u;
+	terrain = esi;
+	TerrainBuildMeshVertexBuffers(terrain, first_column, first_row, columns_2, rows_2, &ignored_2, &ebx, &ebp, &esi, &edi);
+	matrix_2 = g_esp + 0x14u;
+	Matrix3x3Identity(matrix_2, &ignored_2, &ignored);
+	position = g_esp + 8u;
+	matrix = g_esp + 0x14u;
+	handle = saved_handle;
 	MEM32(g_esp + 8u) = 0u;
 	MEM32(g_esp + 0xCu) = 0u;
 	MEM32(g_esp + 0x10u) = 0u;
-	SceneObjectSetTransform(saved_handle, g_esp + 0x14u, g_esp + 8u);
-	TerrainBuildIndexLists(esi, 0u);
+	SceneObjectSetTransform(handle, matrix, position);
+	release_old = 0u;
+	edx = esi;
+	TerrainBuildIndexLists(edx, release_old);
+	eax = 1u;
 	g_esp = g_esp + 0x38u;
-	return 1u;
+	return eax;
 }
 
 /* The in_use callback of vcTerrain, which does the work of a last touch: rebuilds the meshes' vertex
@@ -2415,58 +2830,75 @@ uint32_t vcTerrain_Load(uint32_t handle, uint32_t file, uint32_t version, uint32
    it. */
 uint32_t vcTerrain_InUse(uint32_t ebx, uint32_t ebp, uint32_t edi, uint32_t object)
 {
-	uint32_t eax = 0, ecx = 0, edi_2 = 0, esi = 0, ignored = 0;
+	uint32_t columns = 0, columns_2 = 0, eax = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, first_column = 0, first_column_2 = 0, first_row = 0, first_row_2 = 0, ignored = 0, mesh_index = 0, rows = 0, terrain = 0, tiles_across = 0, vc_terrain = 0;
 
-	esi = object;
-	eax = vcTerrain_tiles_across(esi);
-	TerrainBuildMeshVertexBuffers(esi, 0u, 0u, eax, eax, &ignored, &ebx, &ebp, &esi, &edi);
-	ecx = MEM32(esi + 0xC8u);
-	TerrainBuildMinMaxHeightGrid(ecx, ebx, ebp, esi, edi, 0u, 0u, ecx);
+	vc_terrain = object;
+	tiles_across = vcTerrain_tiles_across(vc_terrain);
+	rows = tiles_across;
+	columns = tiles_across;
+	first_row = 0u;
+	first_column = 0u;
+	terrain = vc_terrain;
+	TerrainBuildMeshVertexBuffers(terrain, first_column, first_row, columns, rows, &ignored, &ebx, &ebp, &vc_terrain, &edi);
+	ecx = MEM32(vc_terrain + 0xC8u);
+	columns_2 = ecx;
+	first_row_2 = 0u;
+	first_column_2 = 0u;
+	TerrainBuildMinMaxHeightGrid(ecx, ebx, ebp, vc_terrain, edi, first_column_2, first_row_2, columns_2);
 	edi_2 = 0u;
-	if ((int32_t)MEM32(esi + 0x2651Cu) > 0)
+	if ((int32_t)MEM32(vc_terrain + 0x2651Cu) > 0)
 	{
 		do
 		{
-			TerrainMeshWriteVertexColors(esi, edi_2);
+			mesh_index = edi_2;
+			ebx_2 = vc_terrain;
+			TerrainMeshWriteVertexColors(ebx_2, mesh_index);
 			edi_2++;
-		} while ((int32_t)edi_2 < (int32_t)MEM32(esi + 0x2651Cu));
+		} while ((int32_t)edi_2 < (int32_t)MEM32(vc_terrain + 0x2651Cu));
 	}
-	return 0u;
+	eax = 0u;
+	return eax;
 }
 
 /* Registers the vcTerrain class (class 0xE) with its callbacks and the scene functions of its type (a
    line sweep, a heightmap sweep). */
 void vcTerrain_Register(uint32_t edx)
 {
-	uint32_t ecx = 0;
+	uint32_t capacity = 0, desc = 0, ecx = 0, functions = 0, type = 0;
 
 	edx = (edx & ~0xFFFFu) | MEM16(VcTerrainText_VA + 0x8u);
 	g_esp = g_esp - 0x84u;
 	x86_rep_stos32(g_esp, 0u, 0x17u);
 	ecx = MEM32(VcTerrainText_VA + 0x4u);
 	MEM32(g_esp + 4u) = MEM32(VcTerrainText_VA);
+	capacity = 2u;
+	desc = g_esp;
 	MEM32(g_esp + 0x30u) = 1u;
-	MEM32(g_esp + 0x3Cu) = vcTerrain_Collect_VA;
-	MEM32(g_esp + 0x54u) = vcTerrain_GetSize_VA;
-	MEM32(g_esp + 0x34u) = vcTerrain_Create_VA;
-	MEM32(g_esp + 0x4Cu) = vcTerrain_Copy_VA;
-	MEM32(g_esp + 0x38u) = vcTerrain_Destroy_VA;
-	MEM32(g_esp + 0x40u) = vcTerrain_Load_VA;
-	MEM32(g_esp + 0x44u) = vcTerrain_Reload_VA;
-	MEM32(g_esp + 0x50u) = vcTerrain_InUse_VA;
+	MEM32(g_esp + 0x3Cu) = 0x122F30u;
+	MEM32(g_esp + 0x54u) = 0x122FD0u;
+	MEM32(g_esp + 0x34u) = 0x122D40u;
+	MEM32(g_esp + 0x4Cu) = 0x123E50u;
+	MEM32(g_esp + 0x38u) = 0x122E60u;
+	MEM32(g_esp + 0x40u) = 0x1258D0u;
+	MEM32(g_esp + 0x44u) = 0x123090u;
+	MEM32(g_esp + 0x50u) = 0x125BC0u;
 	MEM32(g_esp) = 0xEu;
 	MEM32(g_esp + 8u) = ecx;
 	MEM16(g_esp + 0xCu) = edx;
 	MEM32(g_esp + 0x24u) = 0x6D6876u;
 	MEM32(g_esp + 0x28u) = 9u;
-	vcRegisterClass(g_esp, 2u);
+	g_edx = edx;
+	x86_call(vcRegisterClass_entry, 0x00125CBFu, 2, desc, capacity);
+	edx = g_edx;
 	x86_rep_stos32(g_esp + 0x5Cu, 0u, 0xAu);
-	MEM32(g_esp + 0x7Cu) = ObjectCacheGetData_VA;
-	MEM32(g_esp + 0x64u) = TerrainBuildRenderObjects_VA;
-	MEM32(g_esp + 0x78u) = CachedObjectLineSweepTest_VA;
-	MEM32(g_esp + 0x68u) = HeightmapSweepFindClosestHit_VA;
-	MEM32(g_esp + 0x60u) = Matrix3x3IdentityAndZeroVector_VA;
-	vcSceneObjectRegisterType(0xEu, g_esp + 0x5Cu);
+	functions = g_esp + 0x5Cu;
+	type = 0xEu;
+	MEM32(g_esp + 0x7Cu) = 0x127D80u;
+	MEM32(g_esp + 0x64u) = 0x124C80u;
+	MEM32(g_esp + 0x78u) = 0x1243F0u;
+	MEM32(g_esp + 0x68u) = 0x124600u;
+	MEM32(g_esp + 0x60u) = 0x123230u;
+	x86_call(vcSceneObjectRegisterType_entry, 0x00125D06u, 2, type, functions);
 	g_esp = g_esp + 0x84u;
 }
 
@@ -2494,19 +2926,21 @@ uint32_t TerrainQueueTile(uint32_t eax, uint32_t edi, uint8_t plane_mask)
    and stores half of it as the radius at esi+0xC. */
 void TerrainBoundingSphereSetFromBox(uint32_t esi, uint32_t box)
 {
-	uint32_t ebx = 0, ecx = 0, edx = 0;
+	uint32_t centre = 0, ebx = 0, edx = 0, level_box = 0;
 	uint32_t stack = 0, stack_8 = 0, saved_box = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
 	saved_box = box;
 	edx = box;
-	vcBoxCenter(edx, esi);
+	centre = esi;
+	box = edx;
+	x86_call(vcBoxCenter_entry, 0x0012BE0Fu, 2, box, centre);
 	stack_8 = edx + 0xCu;
 	ebx = stack_8;
-	ecx = saved_box;
-	f0 = x87_round(FLOAT_AT(ebx) - (double)LevelBox_min_x(ecx));
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)LevelBox_min_y(ecx));
-	f2 = x87_round(FLOAT_AT(ebx + 8u) - (double)LevelBox_min_z(ecx));
+	level_box = saved_box;
+	f0 = x87_round(FLOAT_AT(ebx) - (double)LevelBox_min_x(level_box));
+	f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)LevelBox_min_y(level_box));
+	f2 = x87_round(FLOAT_AT(ebx + 8u) - (double)LevelBox_min_z(level_box));
 	stack = float_to_bits((float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2))))));
 	Sphere_radius(esi) = (float)x87_round(x87_float(stack) * 0.5);
 }
@@ -2515,35 +2949,35 @@ void TerrainBoundingSphereSetFromBox(uint32_t esi, uint32_t box)
    matrix at edx+0x264F8 and global scales at 0x1BA460/4/8, writing the world position to arg0. */
 void TerrainGetWorldPosition(uint32_t edx, uint32_t position, uint32_t column, uint32_t row)
 {
-	uint32_t eax = 0, ebx = 0, edx_2 = 0;
+	uint32_t edx_2 = 0, vector3 = 0, vector3_2 = 0;
 	uint32_t stack_1FFFFC = 0;
 	double f0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	stack_1FFFFC = column;
-	eax = position;
-	Vector3_x(eax) = (float)(double)(int32_t)stack_1FFFFC;
+	vector3 = position;
+	Vector3_x(vector3) = (float)(double)(int32_t)stack_1FFFFC;
 	stack_1FFFFC = MEM8(shl32(row, (int)(MEM32(edx + 0xD4u) & 0x1Fu)) + edx + stack_1FFFFC + row + 0xE8u);
 	f0 = (double)(int32_t)stack_1FFFFC;
 	stack_1FFFFC = edx + 0x264F8u;
-	Vector3_y(eax) = (float)f0;
-	Vector3_z(eax) = (float)(double)(int32_t)row;
-	ebx = position;
+	Vector3_y(vector3) = (float)f0;
+	Vector3_z(vector3) = (float)(double)(int32_t)row;
+	vector3_2 = position;
 	edx_2 = stack_1FFFFC;
-	eax = position;
-	t1 = x87_round((double)Vector3_z(ebx) * (double)TerrainMeshCellSize(2));
-	t2 = x87_round(x87_round((double)Vector3_x(ebx) * (double)TerrainMeshCellSize(0)) + FLOAT_AT(edx_2));
-	t3 = x87_round(x87_round((double)Vector3_y(ebx) * (double)TerrainMeshCellSize(1)) + FLOAT_AT(edx_2 + 4u));
+	vector3 = position;
+	t1 = x87_round((double)Vector3_z(vector3_2) * (double)TerrainMeshCellSize(2));
+	t2 = x87_round(x87_round((double)Vector3_x(vector3_2) * (double)TerrainMeshCellSize(0)) + FLOAT_AT(edx_2));
+	t3 = x87_round(x87_round((double)Vector3_y(vector3_2) * (double)TerrainMeshCellSize(1)) + FLOAT_AT(edx_2 + 4u));
 	t4 = x87_round(t1 + FLOAT_AT(edx_2 + 8u));
-	Vector3_x(eax) = (float)t2;
-	Vector3_z(eax) = (float)t4;
-	Vector3_y(eax) = (float)t3;
+	Vector3_x(vector3) = (float)t2;
+	Vector3_z(vector3) = (float)t4;
+	Vector3_y(vector3) = (float)t3;
 }
 
 /* Computes the cross product of the edge vectors arg2-arg1 and arg3-arg2 from two 3D point pairs and
    writes the resulting normal at arg0, then hands it to VectorNormalize. */
 uint32_t TriangleComputeNormal(uint32_t ebp, uint32_t normal, uint32_t point_a, uint32_t point_b, uint32_t point_c)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, ignored = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, ignored = 0, vector = 0;
 	uint32_t stack_1C = 0, stack = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0;
 
@@ -2577,7 +3011,8 @@ uint32_t TriangleComputeNormal(uint32_t ebp, uint32_t normal, uint32_t point_a, 
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax) = (float)f0;
 	ecx = normal;
-	VectorNormalize(ecx, ecx, &ignored, &ebx, &ebp, &ignored64);
+	vector = ecx;
+	VectorNormalize(ecx, vector, &ignored, &ebx, &ebp, &ignored64);
 	g_esp = g_esp + 0x18u;
 	return ebp;
 }
@@ -2586,7 +3021,7 @@ uint32_t TriangleComputeNormal(uint32_t ebp, uint32_t normal, uint32_t point_a, 
    normal with TriangleComputeNormal, picking the triangle diagonal by the low bit of arg4. */
 uint32_t TerrainCellComputeTriangleNormal(uint32_t ebp, uint32_t terrain, uint32_t normal, uint32_t column, uint32_t row, uint8_t triangle)
 {
-	uint32_t ebp_2 = 0, ebx = 0, edi = 0, esi = 0;
+	uint32_t column_2 = 0, ebp_2 = 0, ebx = 0, edi = 0, edx = 0, esi = 0, normal_2 = 0, point_a = 0, point_b = 0, point_c = 0, position = 0, row_2 = 0;
 	uint32_t saved_ebp = 0, saved_normal = 0;
 
 	g_esp = g_esp - 0x24u;
@@ -2598,21 +3033,54 @@ uint32_t TerrainCellComputeTriangleNormal(uint32_t ebp, uint32_t terrain, uint32
 		saved_ebp = ebp;
 		ebp_2 = row;
 		esi = ebp_2 + 1u;
-		TerrainGetWorldPosition(edi, g_esp, ebx, esi);
+		row_2 = esi;
+		column_2 = ebx;
+		position = g_esp;
+		edx = edi;
+		TerrainGetWorldPosition(edx, position, column_2, row_2);
+		row_2 = esi;
 		ebx++;
-		TerrainGetWorldPosition(edi, g_esp + 0xCu, ebx, esi);
-		TerrainGetWorldPosition(edi, g_esp + 0x18u, ebx, ebp_2);
-		TriangleComputeNormal(ebp_2, saved_normal, g_esp, g_esp + 0xCu, g_esp + 0x18u);
+		column_2 = ebx;
+		position = g_esp + 0xCu;
+		edx = edi;
+		TerrainGetWorldPosition(edx, position, column_2, row_2);
+		row_2 = ebp_2;
+		column_2 = ebx;
+		position = g_esp + 0x18u;
+		edx = edi;
+		TerrainGetWorldPosition(edx, position, column_2, row_2);
+		point_c = g_esp + 0x18u;
+		point_b = g_esp + 0xCu;
+		point_a = g_esp;
+		normal_2 = saved_normal;
+		TriangleComputeNormal(ebp_2, normal_2, point_a, point_b, point_c);
+		ebp_2 = saved_ebp;
 		g_esp = g_esp + 0x24u;
-		return saved_ebp;
+		return ebp_2;
 	}
 	esi = row;
 	edi = column;
 	ebx = terrain;
-	TerrainGetWorldPosition(ebx, g_esp, edi, esi);
-	TerrainGetWorldPosition(ebx, g_esp + 0xCu, edi, esi + 1u);
-	TerrainGetWorldPosition(ebx, g_esp + 0x18u, edi + 1u, esi);
-	ebp = TriangleComputeNormal(ebp, saved_normal, g_esp, g_esp + 0xCu, g_esp + 0x18u);
+	row_2 = esi;
+	column_2 = edi;
+	position = g_esp;
+	edx = ebx;
+	TerrainGetWorldPosition(edx, position, column_2, row_2);
+	row_2 = esi + 1u;
+	column_2 = edi;
+	position = g_esp + 0xCu;
+	edx = ebx;
+	TerrainGetWorldPosition(edx, position, column_2, row_2);
+	row_2 = esi;
+	column_2 = edi + 1u;
+	position = g_esp + 0x18u;
+	edx = ebx;
+	TerrainGetWorldPosition(edx, position, column_2, row_2);
+	point_c = g_esp + 0x18u;
+	point_b = g_esp + 0xCu;
+	point_a = g_esp;
+	normal_2 = saved_normal;
+	ebp = TriangleComputeNormal(ebp, normal_2, point_a, point_b, point_c);
 	g_esp = g_esp + 0x24u;
 	return ebp;
 }
@@ -2622,7 +3090,7 @@ uint32_t TerrainCellComputeTriangleNormal(uint32_t ebp, uint32_t terrain, uint32
 void TerrainVertexComputeNormal(uint32_t terrain, uint32_t normal, uint32_t column, uint32_t row)
 {
 	uint8_t triangle = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, vector = 0;
 	uint32_t stack_1FFFF8 = 0, saved_normal = 0, stack = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
 
@@ -2640,7 +3108,11 @@ void TerrainVertexComputeNormal(uint32_t terrain, uint32_t normal, uint32_t colu
 	if ((int32_t)ebp > 1)
 	{
 		triangle = 0u;
-		ebp = TerrainCellComputeTriangleNormal(ebp, edi, g_esp + 0x14u, ebp - 1u, esi, triangle);
+		row = esi;
+		column = ebp - 1u;
+		normal = g_esp + 0x14u;
+		terrain = edi;
+		ebp = TerrainCellComputeTriangleNormal(ebp, terrain, normal, column, row, triangle);
 		stack = g_esp + 0x14u;
 		MEM32(g_esp) = g_esp + 8u;
 		stack_1FFFF8 = g_esp + 8u;
@@ -2653,7 +3125,11 @@ void TerrainVertexComputeNormal(uint32_t terrain, uint32_t normal, uint32_t colu
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
 		triangle = 1u;
-		ebp = TerrainCellComputeTriangleNormal(ebp, edi, g_esp + 0x14u, ebp - 1u, esi, triangle);
+		row = esi;
+		column = ebp - 1u;
+		normal = g_esp + 0x14u;
+		terrain = edi;
+		ebp = TerrainCellComputeTriangleNormal(ebp, terrain, normal, column, row, triangle);
 		stack = g_esp + 0x14u;
 		MEM32(g_esp) = g_esp + 8u;
 		stack_1FFFF8 = g_esp + 8u;
@@ -2669,7 +3145,11 @@ void TerrainVertexComputeNormal(uint32_t terrain, uint32_t normal, uint32_t colu
 		if ((int32_t)esi > 1)
 		{
 			triangle = 1u;
-			ebp = TerrainCellComputeTriangleNormal(ebp, edi, g_esp + 0x14u, ebp - 1u, esi - 1u, triangle);
+			row = esi - 1u;
+			column = ebp - 1u;
+			normal = g_esp + 0x14u;
+			terrain = edi;
+			ebp = TerrainCellComputeTriangleNormal(ebp, terrain, normal, column, row, triangle);
 			stack = g_esp + 0x14u;
 			MEM32(g_esp) = g_esp + 8u;
 			stack_1FFFF8 = g_esp + 8u;
@@ -2687,7 +3167,11 @@ void TerrainVertexComputeNormal(uint32_t terrain, uint32_t normal, uint32_t colu
 	if ((int32_t)ebp < (int32_t)(MEM32(edi + 0xC0u) - 1u))
 	{
 		triangle = 0u;
-		ebp = TerrainCellComputeTriangleNormal(ebp, edi, g_esp + 0x14u, ebp, esi, triangle);
+		row = esi;
+		column = ebp;
+		normal = g_esp + 0x14u;
+		terrain = edi;
+		ebp = TerrainCellComputeTriangleNormal(ebp, terrain, normal, column, row, triangle);
 		stack = g_esp + 0x14u;
 		MEM32(g_esp + 4u) = g_esp + 8u;
 		stack_1FFFF8 = g_esp + 8u;
@@ -2704,7 +3188,11 @@ void TerrainVertexComputeNormal(uint32_t terrain, uint32_t normal, uint32_t colu
 		{
 			triangle = 0u;
 			esi--;
-			ebp = TerrainCellComputeTriangleNormal(ebp, edi, g_esp + 0x14u, ebp, esi, triangle);
+			row = esi;
+			column = ebp;
+			normal = g_esp + 0x14u;
+			terrain = edi;
+			ebp = TerrainCellComputeTriangleNormal(ebp, terrain, normal, column, row, triangle);
 			stack = g_esp + 0x14u;
 			MEM32(g_esp + 4u) = g_esp + 8u;
 			stack_1FFFF8 = g_esp + 8u;
@@ -2717,7 +3205,11 @@ void TerrainVertexComputeNormal(uint32_t terrain, uint32_t normal, uint32_t colu
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t5;
 			triangle = 1u;
-			TerrainCellComputeTriangleNormal(ebp, edi, saved_normal, ebp, esi, triangle);
+			row = esi;
+			column = ebp;
+			normal = saved_normal;
+			terrain = edi;
+			TerrainCellComputeTriangleNormal(ebp, terrain, normal, column, row, triangle);
 			stack = g_esp + 0x14u;
 			MEM32(g_esp + 4u) = g_esp + 8u;
 			stack_1FFFF8 = g_esp + 8u;
@@ -2741,7 +3233,8 @@ void TerrainVertexComputeNormal(uint32_t terrain, uint32_t normal, uint32_t colu
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFF8));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t7;
-	Vector3Normalize(saved_normal);
+	vector = saved_normal;
+	Vector3Normalize(vector);
 	g_esp = g_esp + 0x20u;
 }
 
@@ -2755,7 +3248,7 @@ void TerrainMeshBuildVertexBuffer(uint32_t ebp, uint32_t terrain, uint32_t colum
 	uint32_t esi = *p_esi;
 	uint32_t edi = *p_edi;
 	uint8_t ecx_2 = 0;
-	uint32_t eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, ignored = 0;
+	uint32_t color = 0, column_2 = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, ignored = 0, normal = 0, position = 0, row_2 = 0;
 	double f0 = 0, f0_2 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0;
 
 	g_esp = g_esp - 0x18u;
@@ -2801,7 +3294,8 @@ void TerrainMeshBuildVertexBuffer(uint32_t ebp, uint32_t terrain, uint32_t colum
 	edx = g_esp + 0x70u;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = edx;
-	LevelAmbientColorGet(MEM32(g_esp), &ecx, &ignored);
+	color = MEM32(g_esp);
+	LevelAmbientColorGet(color, &ecx, &ignored);
 	f0 = (double)(int32_t)MEM32(g_esp + 0x88u);
 	g_esp = g_esp + 4u;
 	eax = g_esp + 0x38u;
@@ -2883,7 +3377,11 @@ void TerrainMeshBuildVertexBuffer(uint32_t ebp, uint32_t terrain, uint32_t colum
 		MEM32(g_esp) = edx;
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = esi_2;
-		TerrainVertexComputeNormal(MEM32(g_esp), MEM32(g_esp + 4u), MEM32(g_esp + 8u), MEM32(g_esp + 0xCu));
+		terrain = MEM32(g_esp);
+		normal = MEM32(g_esp + 4u);
+		column_2 = MEM32(g_esp + 8u);
+		row_2 = MEM32(g_esp + 0xCu);
+		TerrainVertexComputeNormal(terrain, normal, column_2, row_2);
 		edx = MEM32(g_esp + 0x3Cu);
 		eax = g_esp + 0x50u;
 		g_esp = g_esp - 4u;
@@ -2895,7 +3393,9 @@ void TerrainMeshBuildVertexBuffer(uint32_t ebp, uint32_t terrain, uint32_t colum
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = ebp_2;
 		eax = g_esp + 0x8Cu;
-		LightListComputePackedColor(ecx, edx, MEM32(g_esp), MEM32(g_esp + 4u), &eax, &ebx_2, &ebp_2, &esi_2, &edi_2);
+		position = MEM32(g_esp);
+		normal = MEM32(g_esp + 4u);
+		LightListComputePackedColor(ecx, edx, position, normal, &eax, &ebx_2, &ebp_2, &esi_2, &edi_2);
 		MEM32(ebp_2 + 0xCu) = eax;
 		g_esp = g_esp + 0x1Cu;
 		eax = MEM32(g_esp + 0x30u);
@@ -2948,7 +3448,7 @@ void TerrainBuildMeshVertexBuffers(uint32_t terrain, uint32_t first_column, uint
 	uint32_t ebp = *p_ebp;
 	uint32_t esi = *p_esi;
 	uint32_t edi = *p_edi;
-	uint32_t eax = 0, ebp_2 = 0, ebx = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, ignored = 0, ignored_2 = 0;
+	uint32_t box = 0, box_2 = 0, capacity = 0, column = 0, count = 0, eax = 0, ebp_2 = 0, ebx = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, flagged_only = 0, handles = 0, ignored = 0, ignored_2 = 0, matrix = 0, object_count = 0, objects = 0, out = 0, position = 0, present_count = 0, present_handles = 0, row = 0, second_capacity = 0, second_count = 0, second_handles = 0, second_present_count = 0, second_present_handles = 0, sphere = 0, x = 0, y = 0, z = 0;
 
 	g_esp = g_esp - 0x18u;
 	MEM32(g_esp + 4u) = terrain;
@@ -2966,7 +3466,8 @@ void TerrainBuildMeshVertexBuffers(uint32_t terrain, uint32_t first_column, uint
 	MEM32(g_esp) = edi;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = eax;
-	Matrix3x3Identity(MEM32(g_esp), &ignored, &ignored_2);
+	matrix = MEM32(g_esp);
+	Matrix3x3Identity(matrix, &ignored, &ignored_2);
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 0u;
 	g_esp = g_esp - 4u;
@@ -2976,11 +3477,17 @@ void TerrainBuildMeshVertexBuffers(uint32_t terrain, uint32_t first_column, uint
 	MEM32(g_esp) = 0u;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = ecx;
-	Vector3Set(MEM32(g_esp), MEM32(g_esp + 4u), MEM32(g_esp + 8u), MEM32(g_esp + 0xCu));
+	out = MEM32(g_esp);
+	x = MEM32(g_esp + 4u);
+	y = MEM32(g_esp + 8u);
+	z = MEM32(g_esp + 0xCu);
+	Vector3Set(out, x, y, z);
 	edi_2 = MEM32(g_esp + 0x86Cu) + 0x60u;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = edi_2;
-	TerrainBoundingSphereSetFromBox(g_esp + 0x38u, MEM32(g_esp));
+	esi_2 = g_esp + 0x38u;
+	box = MEM32(g_esp);
+	TerrainBoundingSphereSetFromBox(esi_2, box);
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 0u;
 	edx = g_esp + 0x28u;
@@ -3016,7 +3523,22 @@ void TerrainBuildMeshVertexBuffers(uint32_t terrain, uint32_t first_column, uint
 	eax = g_esp + 0x80u;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = eax;
-	SceneGraphCollectObjectsWithTransform(MEM32(g_esp), MEM32(g_esp + 4u), MEM32(g_esp + 8u), MEM32(g_esp + 0xCu), MEM32(g_esp + 0x10u), MEM32(g_esp + 0x14u), MEM32(g_esp + 0x18u), MEM32(g_esp + 0x1Cu), MEM32(g_esp + 0x20u), MEM32(g_esp + 0x24u), MEM32(g_esp + 0x28u), MEM32(g_esp + 0x2Cu), MEM32(g_esp + 0x30u), MEM32(g_esp + 0x34u), MEM32(g_esp + 0x38u));
+	matrix = MEM32(g_esp);
+	position = MEM32(g_esp + 4u);
+	box_2 = MEM32(g_esp + 8u);
+	sphere = MEM32(g_esp + 0xCu);
+	capacity = MEM32(g_esp + 0x10u);
+	handles = MEM32(g_esp + 0x14u);
+	second_capacity = MEM32(g_esp + 0x18u);
+	second_handles = MEM32(g_esp + 0x1Cu);
+	present_count = MEM32(g_esp + 0x20u);
+	present_handles = MEM32(g_esp + 0x24u);
+	second_present_count = MEM32(g_esp + 0x28u);
+	second_present_handles = MEM32(g_esp + 0x2Cu);
+	flagged_only = MEM32(g_esp + 0x30u);
+	count = MEM32(g_esp + 0x34u);
+	second_count = MEM32(g_esp + 0x38u);
+	SceneGraphCollectObjectsWithTransform(matrix, position, box_2, sphere, capacity, handles, second_capacity, second_handles, present_count, present_handles, second_present_count, second_present_handles, flagged_only, count, second_count);
 	ebp_2 = MEM32(g_esp + 0x60u);
 	g_esp = g_esp + 0x54u;
 	ecx = 0u;
@@ -3103,7 +3625,12 @@ void TerrainBuildMeshVertexBuffers(uint32_t terrain, uint32_t first_column, uint
 				MEM32(g_esp) = esi_2;
 				g_esp = g_esp - 4u;
 				MEM32(g_esp) = eax;
-				TerrainMeshBuildVertexBuffer(ebp_2, MEM32(g_esp), MEM32(g_esp + 4u), MEM32(g_esp + 8u), MEM32(g_esp + 0xCu), MEM32(g_esp + 0x10u), &ebx, &esi_2, &edi_2);
+				terrain = MEM32(g_esp);
+				column = MEM32(g_esp + 4u);
+				row = MEM32(g_esp + 8u);
+				objects = MEM32(g_esp + 0xCu);
+				object_count = MEM32(g_esp + 0x10u);
+				TerrainMeshBuildVertexBuffer(ebp_2, terrain, column, row, objects, object_count, &ebx, &esi_2, &edi_2);
 				ebp_2 = MEM32(g_esp + 0x24u);
 				g_esp = g_esp + 0x14u;
 				esi_2++;
@@ -3149,7 +3676,7 @@ void TerrainBuildMeshVertexBuffers(uint32_t terrain, uint32_t first_column, uint
 void TerrainTileVertexSet(uint32_t ecx, uint32_t box, uint32_t x, uint32_t z, uint32_t x_end, uint32_t z_end)
 {
 	uint8_t eax_2 = 0, ebp = 0, ecx_3 = 0;
-	uint32_t eax = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, level_box = 0, level_box_2 = 0, level_box_3 = 0;
 	uint32_t stack_1FFFF8 = 0, stack_1FFFFC = 0, stack = 0;
 	double f0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0;
 
@@ -3157,7 +3684,7 @@ void TerrainTileVertexSet(uint32_t ecx, uint32_t box, uint32_t x, uint32_t z, ui
 	stack_1FFFFC = x;
 	stack_1FFFF8 = z;
 	ebx = TerrainDrawing;
-	edx = stack;
+	level_box_2 = stack;
 	edi = ecx;
 	ebp = (uint8_t)(MEM32(ebx + 0xDCu) - edi + 1u);
 	eax = shl32((uint32_t)sar32((int32_t)stack_1FFFF8, (int)(ebp & 0x1Fu)), (int)(edi & 0x1Fu));
@@ -3166,27 +3693,27 @@ void TerrainTileVertexSet(uint32_t ecx, uint32_t box, uint32_t x, uint32_t z, ui
 	eax = eax + ecx_2 + sar32((int32_t)stack_1FFFFC, (int)(ebp & 0x1Fu));
 	ecx_3 = MEM8(ebx + eax * 2u + 0x23529u);
 	eax_2 = MEM8(ebx + eax * 2u + 0x23528u);
-	LevelBox_min_x(edx) = (float)(double)(int32_t)stack_1FFFFC;
+	LevelBox_min_x(level_box_2) = (float)(double)(int32_t)stack_1FFFFC;
 	stack_1FFFFC = eax_2;
-	esi = edx + 0xCu;
-	LevelBox_min_y(edx) = (float)(double)(int32_t)stack_1FFFFC;
+	esi = level_box_2 + 0xCu;
+	LevelBox_min_y(level_box_2) = (float)(double)(int32_t)stack_1FFFFC;
 	stack_1FFFFC = ecx_3;
-	LevelBox_min_z(edx) = (float)(double)(int32_t)stack_1FFFF8;
+	LevelBox_min_z(level_box_2) = (float)(double)(int32_t)stack_1FFFF8;
 	MEMF(esi) = (float)(double)(int32_t)x_end;
 	f0 = (double)(int32_t)stack_1FFFFC;
 	stack_1FFFFC = edi;
-	LevelBox_max_y(edx) = (float)f0;
-	LevelBox_max_z(edx) = (float)(double)(int32_t)z_end;
-	ebx = stack;
+	LevelBox_max_y(level_box_2) = (float)f0;
+	LevelBox_max_z(level_box_2) = (float)(double)(int32_t)z_end;
+	level_box = stack;
 	edx = stack_1FFFFC;
-	eax = stack;
-	t1 = x87_round((double)LevelBox_min_z(ebx) * (double)TerrainMeshCellSize(2));
-	t2 = x87_round(x87_round((double)LevelBox_min_x(ebx) * (double)TerrainMeshCellSize(0)) + FLOAT_AT(edx));
-	t3 = x87_round(x87_round((double)LevelBox_min_y(ebx) * (double)TerrainMeshCellSize(1)) + FLOAT_AT(edx + 4u));
+	level_box_3 = stack;
+	t1 = x87_round((double)LevelBox_min_z(level_box) * (double)TerrainMeshCellSize(2));
+	t2 = x87_round(x87_round((double)LevelBox_min_x(level_box) * (double)TerrainMeshCellSize(0)) + FLOAT_AT(edx));
+	t3 = x87_round(x87_round((double)LevelBox_min_y(level_box) * (double)TerrainMeshCellSize(1)) + FLOAT_AT(edx + 4u));
 	t4 = x87_round(t1 + FLOAT_AT(edx + 8u));
-	LevelBox_min_x(eax) = (float)t2;
-	LevelBox_min_z(eax) = (float)t4;
-	LevelBox_min_y(eax) = (float)t3;
+	LevelBox_min_x(level_box_3) = (float)t2;
+	LevelBox_min_z(level_box_3) = (float)t4;
+	LevelBox_min_y(level_box_3) = (float)t3;
 	stack_1FFFF8 = edi;
 	stack = esi;
 	stack_1FFFFC = esi;
@@ -3209,7 +3736,7 @@ void TerrainTileVertexSet(uint32_t ecx, uint32_t box, uint32_t x, uint32_t z, ui
 uint32_t TerrainBuildRenderTreeNode(uint32_t depth, uint32_t x, uint32_t z, uint32_t plane_mask)
 {
 	uint8_t plane_mask_2 = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, x_end = 0;
+	uint32_t box = 0, box_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, planes = 0, skip_mask = 0, x_end = 0, z_end = 0;
 	uint32_t saved_esi = 0;
 
 	ebx = depth;
@@ -3230,9 +3757,17 @@ uint32_t TerrainBuildRenderTreeNode(uint32_t depth, uint32_t x, uint32_t z, uint
 	MEM32(g_esp + 0x34u) = edx;
 	if (esi != 0x7Fu)
 	{
+		z_end = edx + eax;
 		x_end = ecx + eax;
-		TerrainTileVertexSet(ebx, g_esp, edi, ebp, x_end, edx + eax);
-		eax = BoxTestPlanes(TerrainViewPlanes, g_esp, esi);
+		z = ebp;
+		x = edi;
+		box_2 = g_esp;
+		ecx = ebx;
+		TerrainTileVertexSet(ecx, box_2, x, z, x_end, z_end);
+		skip_mask = esi;
+		box = g_esp;
+		planes = TerrainViewPlanes;
+		eax = BoxTestPlanes(planes, box, skip_mask);
 		esi = eax;
 		if (esi == 0u)
 		{
@@ -3252,13 +3787,29 @@ uint32_t TerrainBuildRenderTreeNode(uint32_t depth, uint32_t x, uint32_t z, uint
 		return eax;
 	}
 	eax = TerrainChildOrder(0);
-	TerrainBuildRenderTreeNode(ebx, MEM32(g_esp + 0x18u + eax * 8u), MEM32(g_esp + 0x1Cu + eax * 8u), saved_esi);
+	z = MEM32(g_esp + 0x1Cu + eax * 8u);
+	x = MEM32(g_esp + 0x18u + eax * 8u);
+	depth = ebx;
+	plane_mask = saved_esi;
+	TerrainBuildRenderTreeNode(depth, x, z, plane_mask);
 	eax = TerrainChildOrder(1);
-	TerrainBuildRenderTreeNode(ebx, MEM32(g_esp + 0x18u + eax * 8u), MEM32(g_esp + 0x1Cu + eax * 8u), esi);
+	plane_mask = esi;
+	z = MEM32(g_esp + 0x1Cu + eax * 8u);
+	x = MEM32(g_esp + 0x18u + eax * 8u);
+	depth = ebx;
+	TerrainBuildRenderTreeNode(depth, x, z, plane_mask);
 	eax = TerrainChildOrder(2);
-	TerrainBuildRenderTreeNode(ebx, MEM32(g_esp + 0x18u + eax * 8u), MEM32(g_esp + 0x1Cu + eax * 8u), esi);
+	plane_mask = esi;
+	z = MEM32(g_esp + 0x1Cu + eax * 8u);
+	x = MEM32(g_esp + 0x18u + eax * 8u);
+	depth = ebx;
+	TerrainBuildRenderTreeNode(depth, x, z, plane_mask);
 	eax = TerrainChildOrder(3);
-	eax = TerrainBuildRenderTreeNode(ebx, MEM32(g_esp + 0x18u + eax * 8u), MEM32(g_esp + 0x1Cu + eax * 8u), esi);
+	plane_mask = esi;
+	z = MEM32(g_esp + 0x1Cu + eax * 8u);
+	x = MEM32(g_esp + 0x18u + eax * 8u);
+	depth = ebx;
+	eax = TerrainBuildRenderTreeNode(depth, x, z, plane_mask);
 	g_esp = g_esp + 0x38u;
 	return eax;
 }
@@ -3270,7 +3821,7 @@ uint32_t TerrainBuildRenderTreeNode(uint32_t depth, uint32_t x, uint32_t z, uint
 uint32_t TerrainBuildRenderTree(uint32_t terrain, uint32_t view)
 {
 	uint8_t ebx_2 = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t depth = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, plane_mask = 0, x = 0, z = 0;
 	uint32_t stack = 0, saved_edx = 0, stack_1FFFFC = 0, saved_terrain = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
@@ -3385,7 +3936,11 @@ uint32_t TerrainBuildRenderTree(uint32_t terrain, uint32_t view)
 	x86_rep_stos8(edi + ecx * 4u, 0u, ebx_2 & 3u);
 	TerrainDrawing = edx;
 	TerrainViewPlanes = esi + 0xF0u;
-	eax = TerrainBuildRenderTreeNode(0u, 0u, 0u, 0x40u);
+	depth = 0u;
+	x = 0u;
+	z = 0u;
+	plane_mask = 0x40u;
+	eax = TerrainBuildRenderTreeNode(depth, x, z, plane_mask);
 	g_esp = g_esp + 0x50u;
 	return eax;
 }
@@ -3395,7 +3950,7 @@ uint32_t TerrainBuildRenderTree(uint32_t terrain, uint32_t view)
    D3DDevice_DrawIndexedVertices, and draws its trail with vcDecalMgrDraw. */
 void vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint32_t flags, uint32_t *p_eax, uint32_t *p_esi)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t base_vertex_index = 0, buffer = 0, camera = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_data = 0, index_data_2 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, primitive_type = 0, shader = 0, stage = 0, stage_2 = 0, stride = 0, tex_coord_index = 0, texture = 0, transform_type = 0, value = 0, vertex_count = 0;
 	uint32_t stack = 0, stack_4C = 0, stack_50 = 0, saved_esi = 0, saved_view = 0, stack_200000 = 0;
 	uint32_t t1 = 0;
 	double f0 = 0, f0_2 = 0;
@@ -3444,23 +3999,30 @@ void vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint32_t flags, uint3
 		*p_eax = eax;
 		return;
 	}
-	RenderMaterialBind(edi, saved_view, &ignored, &ignored_2, &ebx, &ebp, p_esi, &edi);
-	LightEnableFromObjectLists(edi, edi, edi);
+	camera = saved_view;
+	material = edi;
+	RenderMaterialBind(material, camera, &ignored, &ignored_2, &ebx, &ebp, p_esi, &edi);
+	count = edi;
+	more_lights = edi;
+	lights = edi;
+	LightEnableFromObjectLists(lights, more_lights, count);
 	if (vcRenderStates(59) != edi)
 	{
 		edx = 0u;
+		ecx = 0x40304u;
 		vcRenderStates(59) = edi;
-		g_ecx = 0x40304u;
+		g_ecx = ecx;
 		g_edx = edx;
-		x86_call(D3DDevice_SetRenderState_Simple, 0x0012CF89u, 0);
+		ignored = x86_call(D3DDevice_SetRenderState_Simple, 0x0012CF89u, 0);
 	}
 	if (vcRenderStates(60) != edi)
 	{
 		edx = 0u;
+		ecx = 0x40300u;
 		vcRenderStates(60) = edi;
-		g_ecx = 0x40300u;
+		g_ecx = ecx;
 		g_edx = edx;
-		x86_call(D3DDevice_SetRenderState_Simple, 0x0012CFA3u, 0);
+		ignored = x86_call(D3DDevice_SetRenderState_Simple, 0x0012CFA3u, 0);
 	}
 	saved_esi = *p_esi;
 	ecx = 0x2000u;
@@ -3549,7 +4111,9 @@ void vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint32_t flags, uint3
 	if (stack_50 != 0u)
 	{
 		ebx = 1u;
-		TextureStageBind(edx, stack_4C, 1u);
+		stage = 1u;
+		texture = stack_4C;
+		TextureStageBind(edx, texture, stage);
 		if (vcRenderTextureStageStates(44) != esi)
 		{
 			eax = D3D__DirtyFlags | 0x800u;
@@ -3566,23 +4130,29 @@ void vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint32_t flags, uint3
 		}
 		if (vcRenderTextureStageStates(60) != ebx)
 		{
+			tex_coord_index = ebx;
+			stage_2 = ebx;
 			vcRenderTextureStageStates(60) = ebx;
-			x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x0012D165u, 2, ebx, ebx);
+			x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x0012D165u, 2, stage_2, tex_coord_index);
+			ignored_2 = g_ecx;
 		}
 		if ((MEM8(ebp + 0xBCu) & 1u) != 0u)
 		{
-			ecx = Matrix4x4Identity(g_esp);
+			matrix = g_esp;
+			ecx = Matrix4x4Identity(matrix);
 			esi = saved_view;
 			edx = MEM32(esi + 0x2B8u);
 			f0 = (double)(int32_t)MEM32(esi + 0x2B8u);
 			if ((int32_t)edx < 0)
 				f0 = x87_round(f0 + 4.2949673e+09f);
-			FloatFractionalPart(float_to_bits((float)x87_round(x87_round(f0 * FLOAT_AT(ebp + 0x264F0u)) * 1e-05f)), &ecx, &edx, &f0_2);
+			value = float_to_bits((float)x87_round(x87_round(f0 * FLOAT_AT(ebp + 0x264F0u)) * 1e-05f));
+			FloatFractionalPart(value, &ecx, &edx, &f0_2);
 			stack_4C = float_to_bits((float)f0_2);
 			f0 = (double)(int32_t)MEM32(esi + 0x2B8u);
 			if ((int32_t)MEM32(esi + 0x2B8u) < 0)
 				f0 = x87_round(f0 + 4.2949673e+09f);
-			FloatFractionalPart(float_to_bits((float)x87_round(x87_round(f0 * FLOAT_AT(ebp + 0x264F4u)) * 1e-05f)), &ecx, &edx, &f0_2);
+			value = float_to_bits((float)x87_round(x87_round(f0 * FLOAT_AT(ebp + 0x264F4u)) * 1e-05f));
+			FloatFractionalPart(value, &ecx, &edx, &f0_2);
 			MEMF(g_esp + 0x24u) = (float)f0_2;
 			MEM32(g_esp + 0x20u) = stack_4C;
 			eax = 2u;
@@ -3593,12 +4163,18 @@ void vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint32_t flags, uint3
 				D3D__DirtyFlags = ecx;
 				D3D__TextureState(53) = eax;
 			}
-			TransformSet(g_esp, ebx);
+			transform_type = ebx;
+			matrix = g_esp;
+			TransformSet(matrix, transform_type);
 		}
 	}
-	TransformSetOrDefault(0u);
-	VertexShaderSetCurrent(0x2C2u, &ignored, &ignored_2);
-	VertexStreamSourceSetCached(VertexBufferGlobal, 0x24u);
+	matrix = 0u;
+	TransformSetOrDefault(matrix);
+	shader = 0x2C2u;
+	VertexShaderSetCurrent(shader, &ignored, &ignored_2);
+	stride = 0x24u;
+	buffer = VertexBufferGlobal;
+	VertexStreamSourceSetCached(buffer, stride);
 	ebx = 0u;
 	if ((int32_t)MEM32(ebp + 0xE4u) > 0)
 	{
@@ -3612,7 +4188,9 @@ void vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint32_t flags, uint3
 				if (eax != 0u)
 				{
 					vcObjectCacheResolve(&eax, &ignored_3);
-					TextureStageBind(ignored_3, eax, 0u);
+					stage = 0u;
+					texture = eax;
+					TextureStageBind(ignored_3, texture, stage);
 					if (vcRenderTextureStageStates(0) != edi)
 					{
 						eax = D3D__DirtyFlags | 1u;
@@ -3644,8 +4222,16 @@ void vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint32_t flags, uint3
 					}
 					do
 					{
-						x86_call(D3DDevice_SetIndices, 0x0012D321u, 2, 0u, MEM32(esi));
-						x86_call(D3DDevice_DrawIndexedVertices, 0x0012D32Fu, 3, 6u, 0x2Eu, TerrainPatchStripIndices_VA);
+						base_vertex_index = MEM32(esi);
+						index_data = 0u;
+						x86_call(D3DDevice_SetIndices, 0x0012D321u, 2, index_data, base_vertex_index);
+						ignored = g_eax;
+						ignored_2 = g_ecx;
+						edx = g_edx;
+						index_data_2 = TerrainPatchStripIndices_VA;
+						vertex_count = 0x2Eu;
+						primitive_type = 6u;
+						ignored = x86_call(D3DDevice_DrawIndexedVertices, 0x0012D32Fu, 3, primitive_type, vertex_count, index_data_2);
 						esi = MEM32(esi + 4u);
 					} while (esi != 0u);
 				}
@@ -3655,15 +4241,18 @@ void vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint32_t flags, uint3
 		} while ((int32_t)ebx < (int32_t)MEM32(stack_200000 + 0xE4u));
 	}
 	edi = 0u;
-	TextureStageBind(edx, 0u, 0u);
+	stage = 0u;
+	texture = 0u;
+	TextureStageBind(edx, texture, stage);
 	esi = 1u;
 	if (vcRenderStates(60) != 1u)
 	{
 		edx = esi;
+		ecx = 0x40300u;
 		vcRenderStates(60) = esi;
-		g_ecx = 0x40300u;
+		g_ecx = ecx;
 		g_edx = edx;
-		x86_call(D3DDevice_SetRenderState_Simple, 0x0012D378u, 0);
+		ignored = x86_call(D3DDevice_SetRenderState_Simple, 0x0012D378u, 0);
 	}
 	if (vcRenderStates(103) != edi)
 	{
@@ -3690,7 +4279,9 @@ void vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint32_t flags, uint3
 	}
 	if (stack_50 != edi)
 	{
-		TextureStageBind(edx, edi, esi);
+		stage = esi;
+		texture = edi;
+		TextureStageBind(edx, texture, stage);
 		if (vcRenderTextureStageStates(44) != esi)
 		{
 			eax = D3D__DirtyFlags | ebx;
@@ -3707,8 +4298,11 @@ void vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint32_t flags, uint3
 		}
 		if (vcRenderTextureStageStates(60) != edi)
 		{
+			tex_coord_index = edi;
+			stage_2 = esi;
 			vcRenderTextureStageStates(60) = edi;
-			x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x0012D43Eu, 2, esi, edi);
+			x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x0012D43Eu, 2, stage_2, tex_coord_index);
+			ignored_2 = g_ecx;
 		}
 		if ((MEM8(stack_200000 + 0xBCu) & 1u) != 0u && vcRenderTextureStageStates(53) != edi)
 		{
@@ -3740,7 +4334,9 @@ void vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint32_t flags, uint3
 		D3D__DirtyFlags = eax;
 		D3D__TextureState(8) = esi;
 	}
-	vcDecalMgrDraw(ebx, esi, MEM32(stack_200000 + 0x2A7ACu), saved_view);
+	camera = saved_view;
+	handle = MEM32(stack_200000 + 0x2A7ACu);
+	vcDecalMgrDraw(ebx, esi, handle, camera);
 	eax = vcRenderStates(92);
 	*p_esi = saved_esi;
 	if (eax != edi)
@@ -3760,7 +4356,7 @@ void vcObjectDrawWithTrail(uint32_t handle, uint32_t view, uint32_t flags, uint3
    D3DDevice_SetIndices and D3DDevice_DrawIndexedVertices before restoring the render states. */
 void TerrainDrawWireframe(uint32_t esi, uint32_t handle, uint32_t view, uint32_t texture_factor, uint32_t *p_eax, uint32_t *p_edi)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t base_vertex_index = 0, buffer = 0, count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi_2 = 0, fill_mode = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_data = 0, index_data_2 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, primitive_type = 0, shader = 0, stage = 0, stride = 0, texture = 0, texture_factor_2 = 0, vertex_count = 0, z_bias = 0;
 	uint32_t saved_edi = 0, saved_texture_factor = 0;
 
 	saved_texture_factor = texture_factor;
@@ -3785,12 +4381,21 @@ void TerrainDrawWireframe(uint32_t esi, uint32_t handle, uint32_t view, uint32_t
 		*p_eax = eax;
 		return;
 	}
-	RenderMaterialBind(ebp, view, &ignored, &ignored_2, &ebx, &ebp, &esi, p_edi);
-	LightEnableFromObjectLists(ebp, ebp, ebp);
-	TransformSetOrDefault(ebp);
-	TextureStageBind(0u, ebp, ebp);
+	material = ebp;
+	RenderMaterialBind(material, view, &ignored, &ignored_2, &ebx, &ebp, &esi, p_edi);
+	count = ebp;
+	more_lights = ebp;
+	lights = ebp;
+	LightEnableFromObjectLists(lights, more_lights, count);
+	matrix = ebp;
+	TransformSetOrDefault(matrix);
+	stage = ebp;
+	texture = ebp;
+	TextureStageBind(0u, texture, stage);
 	esi_2 = 1u;
-	TextureStageBind(ignored_3, ebp, 1u);
+	stage = 1u;
+	texture = ebp;
+	TextureStageBind(ignored_3, texture, stage);
 	ecx = 0x800u;
 	if (vcRenderTextureStageStates(14) != 1u)
 	{
@@ -3817,31 +4422,41 @@ void TerrainDrawWireframe(uint32_t esi, uint32_t handle, uint32_t view, uint32_t
 	eax = saved_texture_factor;
 	if (eax != vcRenderStates(148))
 	{
+		texture_factor_2 = eax;
 		vcRenderStates(148) = eax;
-		x86_call(D3DDevice_SetRenderState_TextureFactor, 0x0012D633u, 1, eax);
+		x86_call(D3DDevice_SetRenderState_TextureFactor, 0x0012D633u, 1, texture_factor_2);
+		ignored = g_eax;
+		ignored_2 = g_ecx;
 	}
 	eax = 0x1B01u;
 	if (vcRenderStates(139) != 0x1B01u)
 	{
+		fill_mode = eax;
 		vcRenderStates(139) = eax;
-		x86_call(D3DDevice_SetRenderState_FillMode, 0x0012D64Du, 1, eax);
+		x86_call(D3DDevice_SetRenderState_FillMode, 0x0012D64Du, 1, fill_mode);
 	}
 	if (vcRenderStates(64) != ebp)
 	{
+		edx = 0u;
+		ecx = 0x4035Cu;
 		vcRenderStates(64) = ebp;
-		g_ecx = 0x4035Cu;
-		g_edx = 0u;
-		x86_call(D3DDevice_SetRenderState_Simple, 0x0012D667u, 0);
+		g_ecx = ecx;
+		g_edx = edx;
+		ignored = x86_call(D3DDevice_SetRenderState_Simple, 0x0012D667u, 0);
 	}
 	esi_2 = 2u;
 	if (vcRenderStates(149) != 2u)
 	{
+		z_bias = esi_2;
 		vcRenderStates(149) = esi_2;
-		x86_call(D3DDevice_SetRenderState_ZBias, 0x0012D681u, 1, esi_2);
+		x86_call(D3DDevice_SetRenderState_ZBias, 0x0012D681u, 1, z_bias);
 	}
 	saved_edi = *p_edi;
-	VertexShaderSetCurrent(0x2C2u, &ignored, &ignored_2);
-	VertexStreamSourceSetCached(VertexBufferGlobal, 0x24u);
+	shader = 0x2C2u;
+	VertexShaderSetCurrent(shader, &ignored, &ignored_2);
+	stride = 0x24u;
+	buffer = VertexBufferGlobal;
+	VertexStreamSourceSetCached(buffer, stride);
 	edi = 0u;
 	if ((int32_t)ebp < (int32_t)MEM32(ebx + 0xE4u))
 	{
@@ -3852,8 +4467,16 @@ void TerrainDrawWireframe(uint32_t esi, uint32_t handle, uint32_t view, uint32_t
 			{
 				do
 				{
-					x86_call(D3DDevice_SetIndices, 0x0012D6C9u, 2, ebp, MEM32(esi_2));
-					x86_call(D3DDevice_DrawIndexedVertices, 0x0012D6D7u, 3, 6u, 0x2Eu, TerrainPatchStripIndices_VA);
+					base_vertex_index = MEM32(esi_2);
+					index_data = ebp;
+					x86_call(D3DDevice_SetIndices, 0x0012D6C9u, 2, index_data, base_vertex_index);
+					ignored = g_eax;
+					ignored_2 = g_ecx;
+					ignored_3 = g_edx;
+					index_data_2 = TerrainPatchStripIndices_VA;
+					vertex_count = 0x2Eu;
+					primitive_type = 6u;
+					ignored = x86_call(D3DDevice_DrawIndexedVertices, 0x0012D6D7u, 3, primitive_type, vertex_count, index_data_2);
 					esi_2 = MEM32(esi_2 + 4u);
 				} while (esi_2 != ebp);
 			}
@@ -3864,22 +4487,25 @@ void TerrainDrawWireframe(uint32_t esi, uint32_t handle, uint32_t view, uint32_t
 	*p_edi = saved_edi;
 	if (vcRenderStates(149) != ebp)
 	{
+		z_bias = ebp;
 		vcRenderStates(149) = ebp;
-		x86_call(D3DDevice_SetRenderState_ZBias, 0x0012D703u, 1, ebp);
+		x86_call(D3DDevice_SetRenderState_ZBias, 0x0012D703u, 1, z_bias);
 	}
 	edx = 1u;
 	if (vcRenderStates(64) != 1u)
 	{
+		ecx = 0x4035Cu;
 		vcRenderStates(64) = edx;
-		g_ecx = 0x4035Cu;
+		g_ecx = ecx;
 		g_edx = edx;
-		x86_call(D3DDevice_SetRenderState_Simple, 0x0012D721u, 0);
+		ignored = x86_call(D3DDevice_SetRenderState_Simple, 0x0012D721u, 0);
 	}
 	eax = 0x1B02u;
 	if (vcRenderStates(139) != 0x1B02u)
 	{
+		fill_mode = eax;
 		vcRenderStates(139) = eax;
-		x86_call(D3DDevice_SetRenderState_FillMode, 0x0012D73Bu, 1, eax);
+		x86_call(D3DDevice_SetRenderState_FillMode, 0x0012D73Bu, 1, fill_mode);
 	}
 	ecx = 0x800u;
 	if (vcRenderTextureStageStates(14) != esi_2)
@@ -3911,7 +4537,7 @@ void TerrainDrawWireframe(uint32_t esi, uint32_t handle, uint32_t view, uint32_t
    D3DDevice_SetIndices and D3DDevice_DrawIndexedVertices. */
 uint32_t TerrainDrawTilesInBox(uint32_t handle, uint32_t box)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0;
+	uint32_t base_vertex_index = 0, buffer = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_data = 0, index_data_2 = 0, matrix = 0, primitive_type = 0, shader = 0, stride = 0, vertex_count = 0;
 	uint32_t stack_1C = 0, stack_1FFFFC = 0, stack = 0;
 	double f0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0;
 
@@ -4029,10 +4655,14 @@ uint32_t TerrainDrawTilesInBox(uint32_t handle, uint32_t box)
 	esi = (int32_t)x87_ftol(FLOAT_AT(g_esp + 8u)) >> 2;
 	stack_1FFFFC = esi;
 	stack = (int32_t)x87_ftol(FLOAT_AT(g_esp + 0xCu)) >> 2;
+	matrix = 0u;
 	ebp = (int32_t)x87_ftol(FLOAT_AT(g_esp + 0x14u)) >> 2;
-	TransformSetOrDefault(0u);
-	VertexShaderSetCurrent(0x2C2u, &ignored, &ignored_2);
-	VertexStreamSourceSetCached(VertexBufferGlobal, 0x24u);
+	TransformSetOrDefault(matrix);
+	shader = 0x2C2u;
+	VertexShaderSetCurrent(shader, &ignored, &ignored_2);
+	stride = 0x24u;
+	buffer = VertexBufferGlobal;
+	VertexStreamSourceSetCached(buffer, stride);
 	eax = stack;
 	if ((int32_t)eax < (int32_t)ebx)
 	{
@@ -4051,8 +4681,16 @@ uint32_t TerrainDrawTilesInBox(uint32_t handle, uint32_t box)
 					eax = shl32(esi, (int)(MEM32(edi + 0xD8u) & 0x1Fu)) + ebx;
 					if (MEM8(eax + edi + 0x22528u) != 0u)
 					{
-						x86_call(D3DDevice_SetIndices, 0x0012DA15u, 2, 0u, eax * 0x19u);
-						x86_call(D3DDevice_DrawIndexedVertices, 0x0012DA23u, 3, 6u, 0x2Eu, TerrainPatchStripIndices_VA);
+						base_vertex_index = eax * 0x19u;
+						index_data = 0u;
+						x86_call(D3DDevice_SetIndices, 0x0012DA15u, 2, index_data, base_vertex_index);
+						ignored = g_eax;
+						ignored_2 = g_ecx;
+						ignored_3 = g_edx;
+						index_data_2 = TerrainPatchStripIndices_VA;
+						vertex_count = 0x2Eu;
+						primitive_type = 6u;
+						ignored = x86_call(D3DDevice_DrawIndexedVertices, 0x0012DA23u, 3, primitive_type, vertex_count, index_data_2);
 						edx = TerrainDrawing;
 					}
 				}
@@ -4073,7 +4711,7 @@ uint32_t TerrainDrawTilesInBox(uint32_t handle, uint32_t box)
    transforms the four corner points with vcObjectTransformPoint into the two output structures. */
 void TerrainCellComputeCornerPoints(uint32_t handle, uint32_t column, uint32_t row, uint32_t triangle_a, uint32_t triangle_b)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, local_point = 0, world_point = 0;
 	uint32_t stack = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0, stack_48 = 0, saved_triangle_b = 0, saved_triangle_a = 0, stack_1FFFF8 = 0;
 	uint32_t t2 = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
@@ -4086,19 +4724,31 @@ void TerrainCellComputeCornerPoints(uint32_t handle, uint32_t column, uint32_t r
 	stack_44 = float_to_bits((float)(double)(int32_t)column);
 	esi = handle;
 	edi = stack_1FFFF8;
+	row = edi;
 	stack_48 = float_to_bits((float)(double)(int32_t)stack_1FFFF8);
-	eax = TerrainGetCellValue(esi, ebx, edi);
+	column = ebx;
+	handle = esi;
+	eax = TerrainGetCellValue(handle, column, row);
 	stack_1FFFF8 = (uint8_t)eax;
+	row = edi;
 	ebp = ebx + 1u;
+	column = ebp;
+	handle = esi;
 	stack_40 = float_to_bits((float)(double)(int32_t)stack_1FFFF8);
-	eax = TerrainGetCellValue(esi, ebp, edi);
+	eax = TerrainGetCellValue(handle, column, row);
 	stack_1FFFF8 = (uint8_t)eax;
 	edi++;
+	row = edi;
+	column = ebp;
+	handle = esi;
 	stack_3C = float_to_bits((float)(double)(int32_t)stack_1FFFF8);
-	eax = TerrainGetCellValue(esi, ebp, edi);
+	eax = TerrainGetCellValue(handle, column, row);
 	stack_1FFFF8 = (uint8_t)eax;
+	row = edi;
+	column = ebx;
+	handle = esi;
 	stack = float_to_bits((float)(double)(int32_t)stack_1FFFF8);
-	eax = TerrainGetCellValue(esi, ebx, edi);
+	eax = TerrainGetCellValue(handle, column, row);
 	stack_1FFFF8 = (uint8_t)eax;
 	eax = stack_48;
 	MEM32(g_esp) = stack_44;
@@ -4120,7 +4770,10 @@ void TerrainCellComputeCornerPoints(uint32_t handle, uint32_t column, uint32_t r
 	ebx = 4u;
 	do
 	{
-		vcObjectTransformPoint(esi, edi, edi);
+		world_point = edi;
+		local_point = edi;
+		handle = esi;
+		vcObjectTransformPoint(handle, local_point, world_point);
 		t2 = ebx;
 		ebx = t2 - 1u;
 		edi += 0xCu;
@@ -4173,7 +4826,7 @@ void TerrainCellComputeCornerPoints(uint32_t handle, uint32_t column, uint32_t r
 uint32_t TerrainDrawCellObjects(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t camera, uint32_t item)
 {
 	uint32_t zero = 0;
-	uint32_t eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t alpha = 0, camera_2 = 0, count = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, lights = 0, material = 0, matrix = 0, more_lights = 0, slot = 0;
 	uint32_t t3 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
 
@@ -4299,14 +4952,19 @@ uint32_t TerrainDrawCellObjects(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32
 	MEM32(g_esp) = edi_2;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = esi_2;
-	RenderMaterialBind(MEM32(g_esp), MEM32(g_esp + 4u), &ignored, &ignored_2, &ebx_2, &ebp_2, &esi_2, &edi_2);
+	material = MEM32(g_esp);
+	camera_2 = MEM32(g_esp + 4u);
+	RenderMaterialBind(material, camera_2, &ignored, &ignored_2, &ebx_2, &ebp_2, &esi_2, &edi_2);
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 0u;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 0u;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 0u;
-	LightEnableFromObjectLists(MEM32(g_esp), MEM32(g_esp + 4u), MEM32(g_esp + 8u));
+	lights = MEM32(g_esp);
+	more_lights = MEM32(g_esp + 4u);
+	count = MEM32(g_esp + 8u);
+	LightEnableFromObjectLists(lights, more_lights, count);
 	eax = MEM32(MEM32(g_esp + 0xB4u) + 0x44u);
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = 0x3F800000u;
@@ -4326,7 +4984,8 @@ uint32_t TerrainDrawCellObjects(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32
 	MEM32(g_esp + 0xA4u) = 0u;
 	MEM32(g_esp + 0xA8u) = 0u;
 	MEM32(g_esp + 0xACu) = 0x3F800000u;
-	MeshSetTextureFactor(eax, MEM32(g_esp));
+	alpha = MEM32(g_esp);
+	MeshSetTextureFactor(eax, alpha);
 	eax = MEM16(ebx_2 + MEM32(g_esp + 0x3Cu) * 2u + 0x2A728u);
 	g_esp = g_esp + 0x18u;
 	if ((int32_t)eax > 0)
@@ -4400,7 +5059,8 @@ uint32_t TerrainDrawCellObjects(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32
 					}
 					g_esp = g_esp - 4u;
 					MEM32(g_esp) = MEM32(ebp_2 + 0x13Cu);
-					VertexBufferSetStream(MEM32(g_esp));
+					slot = MEM32(g_esp);
+					VertexBufferSetStream(slot);
 					MEM32(g_esp + 0x8Cu) = MEM32(esi_2);
 					MEM32(g_esp + 0x90u) = MEM32(esi_2 + 4u);
 					edx = MEM32(esi_2 + 8u);
@@ -4408,7 +5068,8 @@ uint32_t TerrainDrawCellObjects(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32
 					g_esp = g_esp - 4u;
 					MEM32(g_esp) = eax;
 					MEM32(g_esp + 0x98u) = edx;
-					TransformSetOrDefault(MEM32(g_esp));
+					matrix = MEM32(g_esp);
+					TransformSetOrDefault(matrix);
 					g_esp = g_esp + 8u;
 					g_esp = g_esp - 4u;
 					MEM32(g_esp) = MEM32(ebp_2 + 0x140u) + MEM32(edi_2);

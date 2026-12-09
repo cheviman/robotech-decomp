@@ -939,6 +939,11 @@ ONLY = None     # --only: the names of the only functions decompiled (write)
 # one: the Python the work is made for has none (py -3.14t), and with it threads only slow it down
 DEFAULT_THREADS = 1 if getattr(sys, "_is_gil_enabled", lambda: True)() else min(16, os.cpu_count() or 1)
 THREADS = DEFAULT_THREADS
+HINT_STATS = False      # --hint-stats: print what named the locals, and why the rest are not (X86Writer.local_hint)
+TYPED_LOCALS = True     # --register-names turns it off: a local is named by the field it is read from or the structure
+                        # it points at (what the typing notes: tools/console/x86/emit.py, X86Writer.local_hint), not by
+                        # the register it came from. The typing's accesses stay out of the core's writer (typed_accesses),
+                        # which would declare C pointers from them: the core's own local_hint never sees them here.
 
 
 def analysis_key(for_build, refused):
@@ -1124,6 +1129,9 @@ def write_once(out_dir, for_build, refused):
     # a pointer find it by. (Not &NAME: what the guest's memory holds are its 32-bit addresses.)
     emitter.code_addresses = {address: "%s_VA" % name for address, name in sym["func"].items()}
     emitter.struct_hits = struct_hits
+    emitter.typed_local_names = TYPED_LOCALS
+    if HINT_STATS:
+        emitter.hint_stats = collections.Counter()
     emitter.float_returns = flow.float_returns
     emitter.icalls = flow.icalls
     variables = {}
@@ -1210,6 +1218,12 @@ def write_once(out_dir, for_build, refused):
     print("  values put into their use or not (plan_inlines): " + "; ".join(
         "%s %d" % item for item in sorted(core_emit.INLINE_WHY.items(), key=lambda item: -item[1])))
     print("  " + ", ".join(stages))
+    if HINT_STATS and TYPED_LOCALS:
+        # the webs the writer names variables for, by what named each or why nothing did (X86Writer.local_hint)
+        found = emitter.hint_stats
+        print("  the locals' names (webs, mentions: reads and writes):")
+        for kind in sorted({kind for kind, _ in found}, key=lambda kind: -found[kind, "mentions"]):
+            print("    %-72s %8d %8d" % (kind, found[kind, "webs"], found[kind, "mentions"]))
     if for_build and len(texts) < len(built):
         for key, count in problems.most_common(15):
             print("  %5d  %s  e.g. %08X" % (count, key, examples[key]))
@@ -1455,11 +1469,17 @@ def main():
     parser.add_argument("--whole-stacks", action="store_true",
                         help="a function that hands on the address of a local keeps all its stack in memory, "
                              "as before its guest frame (to compare)")
+    parser.add_argument("--register-names", action="store_true",
+                        help="a local named by the register it came from, as before the typing's names (to compare)")
+    parser.add_argument("--hint-stats", action="store_true",
+                        help="after the writing, how many locals each rule named and why the others were not")
     args = parser.parse_args()
-    global FRESH, ONLY, FRAMES, THREADS
+    global FRESH, ONLY, FRAMES, THREADS, TYPED_LOCALS, HINT_STATS
+    HINT_STATS = args.hint_stats
     FRESH = args.fresh
     THREADS = max(1, args.threads)
     FRAMES = not args.whole_stacks
+    TYPED_LOCALS = not args.register_names
     if args.only:
         if args.command != "write":
             parser.error("--only goes with write")

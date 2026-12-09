@@ -29,6 +29,7 @@ TYPE = re.compile(r"^type\s+(\w+)\s+(\d+)\s+(\w+)")
 STRUCT = re.compile(r"^struct\s+(\w+)\s+([0-9A-Fa-f]+)")
 FIELD = re.compile(r"^field\s+(\w+)\s+([0-9A-Fa-f]+)\s+(\w+)\s+(\w+)(\[(\d+)\])?(?:\s+@?(\w+))?")
 PARAM_OR_RET = re.compile(r"^(param|ret)\s")    # (tools/check_params.py checks those against the C)
+LOCAL = re.compile(r"^local\s+(\w+)\s+(entry|[0-9A-Fa-f]{8}(?:,[0-9A-Fa-f]{8})*)\s+(eax|ecx|edx|ebx|ebp|esi|edi|arg\d+)\s+(\w+)\s*(?:#.*)?$")
 COMMENT = re.compile(r"^comment\s+(\w+)\s+\S")
 RENAME = re.compile(r"^rename\s+(\w+)\s+(\w+)\s*(?:#\s*0x([0-9A-Fa-f]+))?")
 FILE = re.compile(r"^([0-9A-Fa-f]{8})\s+file\s+((?:game|engine|xdk|bink)/\w+)")    # the function's source file
@@ -71,7 +72,7 @@ def main():
     known_structs = dict(structs, **new_structs)
     known_funcs = set(funcs) | set(new_funcs) | set(renamed.values())
     # a type line names its four callbacks, which a comment may be for
-    count = {k: 0 for k in ("type", "func", "rename", "var", "struct", "field", "comment", "file")}
+    count = {k: 0 for k in ("type", "func", "rename", "var", "struct", "field", "comment", "file", "local")}
     paths = {m.group(2) for m in (FILE.match(t) for t in open(SYM, encoding="utf-8", errors="replace")) if m}
     starts = set()
     disasm = os.path.join(REPO, "analysis", "disasm", "functions.json")
@@ -156,6 +157,17 @@ def main():
                 say(n, "%s is a file symbols.txt has none of yet (a new one: say why)" % m.group(2))
             continue
         if PARAM_OR_RET.match(text):
+            continue
+        if text.startswith("local "):
+            # (a local the types do not name: FUNCTION WHERE REG NAME, tools/decompile.py puts it on the
+            # variable that holds what the instructions at WHERE, or the function's entry, make in REG)
+            m = LOCAL.match(text)
+            if m is None:
+                say(n, "a local line is `local FUNCTION WHERE REG NAME` (WHERE entry or 8 hex digits, a list with commas): %s" % text[:60])
+                continue
+            count["local"] += 1
+            if m.group(1) not in known_funcs:
+                say(n, "local of %s, which neither file names" % m.group(1))
             continue
         m = COMMENT.match(text)
         if m:

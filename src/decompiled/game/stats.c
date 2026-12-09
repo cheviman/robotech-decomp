@@ -16,7 +16,7 @@
 void StatsSlotValuesRestoreOrAllocate(uint32_t allocate, uint32_t *p_eax, uint32_t *p_ebx)
 {
 	uint32_t ebx = *p_ebx;
-	uint32_t eax = 0, edi = 0, esi = 0;
+	uint32_t count = 0, eax = 0, edi = 0, esi = 0, stat_entry = 0, stat_index = 0, sum = 0;
 
 	edi = allocate;
 	esi = 0u;
@@ -24,23 +24,32 @@ void StatsSlotValuesRestoreOrAllocate(uint32_t allocate, uint32_t *p_eax, uint32
 	{
 		eax = MEM32(esi + SavedStatIds_VA);
 		if (edi == 0u)
-			eax = StatsSetValue(eax, 0u, MEM32(esi + SavedGameStats_VA));
+		{
+			count = MEM32(esi + SavedGameStats_VA);
+			sum = 0u;
+			stat_index = eax;
+			stat_entry = StatsSetValue(stat_index, sum, count);
+		}
 		else
 		{
-			eax = StatsAllocSlot(eax);
-			if (eax != 0u)
-				MEM32(esi + SavedGameStats_VA) = StatEntry_count(eax);
+			stat_index = eax;
+			stat_entry = StatsAllocSlot(stat_index);
+			if (stat_entry != 0u)
+				MEM32(esi + SavedGameStats_VA) = StatEntry_count(stat_entry);
 		}
 		esi += 4u;
 	} while ((int32_t)esi < 0x74);
-	*p_eax = eax;
+	*p_eax = stat_entry;
 }
 
 /* returns its argument plus 0x60, converting an object handle into a Stats array index (the caller
    passes it to StatsGetSlot) */
 uint32_t StatsIndexFromHandle(uint32_t handle)
 {
-	return handle + 0x60u;
+	uint32_t eax = 0;
+
+	eax = handle + 0x60u;
+	return eax;
 }
 
 /* allocates the Stats array of StatsCount entries (count, default 0x80) of 12 bytes each, stores arg1 in
@@ -48,7 +57,7 @@ uint32_t StatsIndexFromHandle(uint32_t handle)
 uint32_t StatsInit(uint32_t count, uint32_t arg1)
 {
 	uint32_t negative = 0, overflow = 0;
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, size = 0;
 	uint32_t t1 = 0;
 
 	eax = count;
@@ -61,12 +70,14 @@ uint32_t StatsInit(uint32_t count, uint32_t arg1)
 	overflow = 0u;
 	negative = ecx >> 31;
 	esi = (eax * 3u) << 2;
+	size = esi;
 	StatsCount = eax;
 	edx = ((negative ^ overflow) - 1u) & ecx;
 	StatsInitArgument = edx;
 	g_edx = edx;
-	x86_call(crt_malloc, 0x00030411u, 1, esi);
+	x86_call(crt_malloc, 0x00030411u, 1, size);
 	eax = g_eax;
+	edx = g_edx;
 	edx = eax;
 	eax = 0u;
 	Stats = edx;
@@ -96,15 +107,18 @@ uint32_t StatsInit(uint32_t count, uint32_t arg1)
 /* frees the Stats array and clears 0x1EA634 */
 uint32_t StatsShutdown(uint32_t edx)
 {
-	uint32_t eax = 0;
+	uint32_t eax = 0, ignored = 0, ptr = 0;
 
 	eax = Stats;
 	StatsReady = 0u;
 	if (eax != 0u)
 	{
+		ptr = eax;
 		g_edx = edx;
-		x86_call(crt_free, 0x00030479u, 1, eax);
+		x86_call(crt_free, 0x00030479u, 1, ptr);
 		eax = g_eax;
+		ignored = g_ecx;
+		edx = g_edx;
 		Stats = 0u;
 	}
 	return eax;
@@ -114,37 +128,37 @@ uint32_t StatsShutdown(uint32_t edx)
    it was free (0xFFFFFFFF) */
 uint32_t StatsAllocSlot(uint32_t stat_index)
 {
-	uint32_t eax = 0;
+	uint32_t stat_entry = 0;
 
-	eax = stat_index;
-	if ((int32_t)eax < 0 || StatsCount <= (int32_t)eax)
+	stat_entry = stat_index;
+	if ((int32_t)stat_entry < 0 || StatsCount <= (int32_t)stat_entry)
 	{
-		eax = 0u;
-		return eax;
+		stat_entry = 0u;
+		return stat_entry;
 	}
-	eax = Stats + eax * 3u * 4u;
-	if (MEM32(eax) != 0xFFFFFFFFu)
-		return eax;
-	MEM32(eax) = 0xFFFFFFFEu;
-	return eax;
+	stat_entry = Stats + stat_entry * 3u * 4u;
+	if (MEM32(stat_entry) != 0xFFFFFFFFu)
+		return stat_entry;
+	MEM32(stat_entry) = 0xFFFFFFFEu;
+	return stat_entry;
 }
 
 /* adds 0x60 to its argument and then runs the Stats slot allocation and bounds check */
 uint32_t StatsAllocSlotByHandle(uint32_t handle)
 {
-	uint32_t eax = 0;
+	uint32_t stat_entry = 0;
 
-	eax = handle + 0x60u;
-	if ((int32_t)eax < 0 || StatsCount <= (int32_t)eax)
+	stat_entry = handle + 0x60u;
+	if ((int32_t)stat_entry < 0 || StatsCount <= (int32_t)stat_entry)
 	{
-		eax = 0u;
-		return eax;
+		stat_entry = 0u;
+		return stat_entry;
 	}
-	eax = Stats + eax * 3u * 4u;
-	if (MEM32(eax) != 0xFFFFFFFFu)
-		return eax;
-	MEM32(eax) = 0xFFFFFFFEu;
-	return eax;
+	stat_entry = Stats + stat_entry * 3u * 4u;
+	if (MEM32(stat_entry) != 0xFFFFFFFFu)
+		return stat_entry;
+	MEM32(stat_entry) = 0xFFFFFFFEu;
+	return stat_entry;
 }
 
 /* bounds-checks an index against StatsCount, returns the Stats slot, and marks it used (0xFFFFFFFE) if
@@ -167,23 +181,33 @@ uint32_t StatsAllocSlotForIndex(uint32_t stat_index)
    offset 8 */
 uint32_t StatsGetValue(uint32_t stat_index)
 {
-	uint32_t eax = 0;
+	uint32_t eax = 0, stat_entry = 0;
 
-	eax = stat_index;
-	if ((int32_t)eax < 0 || StatsCount <= (int32_t)eax)
-		return 0u;
-	eax = Stats + eax * 3u * 4u;
-	if (MEM32(eax) == 0xFFFFFFFFu)
-		MEM32(eax) = 0xFFFFFFFEu;
-	if (eax == 0u)
-		return 0u;
-	return MEM32(eax + 8u);
+	stat_entry = stat_index;
+	if ((int32_t)stat_entry < 0 || StatsCount <= (int32_t)stat_entry)
+	{
+		eax = 0u;
+		return eax;
+	}
+	stat_entry = Stats + stat_entry * 3u * 4u;
+	if (MEM32(stat_entry) == 0xFFFFFFFFu)
+		MEM32(stat_entry) = 0xFFFFFFFEu;
+	if (stat_entry == 0u)
+	{
+		eax = 0u;
+		return eax;
+	}
+	eax = MEM32(stat_entry + 8u);
+	return eax;
 }
 
 /* returns the Stats slot for an index without any bounds check */
 uint32_t StatsGetSlot(uint32_t stat_index)
 {
-	return Stats + stat_index * 3u * 4u;
+	uint32_t eax = 0;
+
+	eax = Stats + stat_index * 3u * 4u;
+	return eax;
 }
 
 /* frees every Stats slot from index 0 up to StatsCount and sets 0x1EA644 to 0 */
@@ -218,15 +242,15 @@ void StatsResetAllSlots(void)
    0xFFFFFFFE, and clears the 0x1EA644 index when it matched. */
 void StatsAccumulateValue(uint32_t stat_index, uint32_t sum, uint32_t count)
 {
-	uint32_t eax = 0, ecx = 0;
+	uint32_t eax = 0, stat_entry = 0;
 
 	eax = stat_index;
 	if ((int32_t)eax >= 0 && (int32_t)eax < StatsCount)
 	{
-		ecx = Stats + eax * 3u * 4u;
-		MEM32(ecx) = 0xFFFFFFFEu;
-		MEMF(ecx + 4u) = (float)x87_round(x87_float(sum) + FLOAT_AT(ecx + 4u));
-		MEM32(ecx + 8u) = MEM32(ecx + 8u) + count;
+		stat_entry = Stats + eax * 3u * 4u;
+		MEM32(stat_entry) = 0xFFFFFFFEu;
+		MEMF(stat_entry + 4u) = (float)x87_round(x87_float(sum) + FLOAT_AT(stat_entry + 4u));
+		MEM32(stat_entry + 8u) = MEM32(stat_entry + 8u) + count;
 		if (eax == (uint32_t)StatsFirstEmpty)
 		{
 			StatsFirstEmpty = 0xFFFFFFFFu;
@@ -239,7 +263,7 @@ void StatsAccumulateValue(uint32_t stat_index, uint32_t sum, uint32_t count)
    index (or -1 when out of range) and clearing the 0x1EA644 index when it matched. */
 uint32_t StatsSetValue(uint32_t stat_index, uint32_t sum, uint32_t count)
 {
-	uint32_t eax = 0, ecx = 0;
+	uint32_t eax = 0, stat_entry = 0;
 
 	eax = stat_index;
 	if ((int32_t)eax < 0 || StatsCount <= (int32_t)eax)
@@ -247,10 +271,10 @@ uint32_t StatsSetValue(uint32_t stat_index, uint32_t sum, uint32_t count)
 		eax = 0xFFFFFFFFu;
 		return eax;
 	}
-	ecx = Stats + eax * 3u * 4u;
-	MEM32(ecx) = 0xFFFFFFFEu;
-	MEM32(ecx + 4u) = sum;
-	MEM32(ecx + 8u) = count;
+	stat_entry = Stats + eax * 3u * 4u;
+	MEM32(stat_entry) = 0xFFFFFFFEu;
+	MEM32(stat_entry + 4u) = sum;
+	MEM32(stat_entry + 8u) = count;
 	if (eax != (uint32_t)StatsFirstEmpty)
 		return eax;
 	StatsFirstEmpty = 0xFFFFFFFFu;
