@@ -2185,7 +2185,7 @@ uint32_t TimerElement_StateMachine(uint32_t entry, uint32_t object, uint32_t sta
 	TimerElement_colour(timer_element) = 0u;
 	TimerElement_size_BITS(timer_element) = 0u;
 	TimerElement_visible(timer_element) = 0u;
-	TimerElement_player(timer_element) = ecx;
+	TimerElement_player_handle(timer_element) = ecx;
 	GameObjectEntry_timer(game_object_entry) = -1;
 	return 1u;
 }
@@ -2613,7 +2613,7 @@ void MessagePortraitInit(uint32_t ebx, uint32_t esi, uint32_t entry, uint32_t po
 	saved_entry = entry;
 	portrait_handle_2 = portrait_handle;
 	ScreenElementInitialize(portrait_handle_2, ebx, 0u);
-	MessagePortraitElement_player(esi) = ScreenElementStart_own(ebx);
+	MessagePortraitElement_player_handle(esi) = ScreenElementStart_own(ebx);
 	MessagePortraitElement_shown_until(esi) = 0u;
 	MessagePortraitElement_start_time(esi) = 0u;
 	MessagePortraitElement_in_cinema(esi) = 0u;
@@ -3141,7 +3141,7 @@ uint32_t MessageBoxElement_StateMachine(uint32_t entry, uint32_t object, uint32_
 	MessageBoxElement_text_width(message_box_element) = 0;
 	MessageBoxElement_stream_ready(message_box_element) = 0u;
 	MessageBoxElement_in_cinema(message_box_element) = 0u;
-	MessageBoxElement_player(message_box_element) = ecx;
+	MessageBoxElement_player_handle(message_box_element) = ecx;
 	GameObjectEntry_update(game_object_entry) = MessageBoxElementUpdate_VA;
 	return 1u;
 }
@@ -3350,7 +3350,7 @@ void MissionBoundaryElement_Register(uint32_t family)
    via GameObjectFromHandle) and scales it from FLOAT_AT(0x2A7200) when Players(1) is 0. */
 void PackArmorBarInit(uint32_t eax, uint32_t ecx, uint32_t esi, uint32_t entry)
 {
-	uint32_t eax_2 = 0, ecx_2 = 0, edi = 0, game_object_entry = 0, ignored = 0, ignored_3 = 0, player = 0, screen_element_start = 0;
+	uint32_t eax_2 = 0, ecx_2 = 0, edi = 0, game_object_entry = 0, ignored = 0, ignored_3 = 0, player_handle = 0, screen_element_start = 0;
 
 	game_object_entry = entry;
 	screen_element_start = ecx;
@@ -3358,7 +3358,7 @@ void PackArmorBarInit(uint32_t eax, uint32_t ecx, uint32_t esi, uint32_t entry)
 	PackArmorBarElement_shown_armor_BITS(esi) = 0u;
 	PackArmorBarElement_drain_time(esi) = 0u;
 	ecx = ScreenElementStart_own(screen_element_start);
-	PackArmorBarElement_player(esi) = ecx;
+	PackArmorBarElement_player_handle(esi) = ecx;
 	eax = ecx;
 	PackArmorBarElement_bar_height(esi) = (float)x87_round((double)vcSprite_height(PackArmorBarFrameBodySprite_VA) + 75.0);
 	ecx_2 = GameObjectLastHandle;
@@ -3375,9 +3375,9 @@ void PackArmorBarInit(uint32_t eax, uint32_t ecx, uint32_t esi, uint32_t entry)
 	}
 	if (MEM32(eax_2 + 0x44u) != ecx_2)
 	{
-		player = PackArmorBarElement_player(esi);
-		if (player != ecx_2)
-			GameObjectFromHandle(player, &eax_2, &ignored, &ignored_3);
+		player_handle = PackArmorBarElement_player_handle(esi);
+		if (player_handle != ecx_2)
+			GameObjectFromHandle(player_handle, &eax_2, &ignored, &ignored_3);
 		else
 			eax_2 = edi;
 		GameObjectFromHandle(MEM32(eax_2 + 0x44u), &eax_2, &ignored, &ignored_3);
@@ -3399,7 +3399,7 @@ void PackArmorBarInit(uint32_t eax, uint32_t ecx, uint32_t esi, uint32_t entry)
    UiElementSetColor and QuadDrawClipped. */
 void PackArmorBarDraw(uint32_t eax, uint32_t esi)
 {
-	uint32_t drain_time = 0, ecx = 0, edi = 0, edx = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0;
+	uint32_t drain_time = 0, ecx = 0, edi = 0, edx = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_handle = 0;
 	uint32_t stack = 0, stack_20 = 0, stack_24 = 0;
 	float stack_1C = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
@@ -3408,10 +3408,10 @@ void PackArmorBarDraw(uint32_t eax, uint32_t esi)
 	frame = g_esp;
 	edx = GameObjectLastHandle;
 	edi = eax;
-	player = PackArmorBarElement_player(esi);
-	if (player != edx)
+	player_handle = PackArmorBarElement_player_handle(esi);
+	if (player_handle != edx)
 	{
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		edx = GameObjectLastHandle;
 		ecx = GameObjectLastObject;
 	}
@@ -3420,14 +3420,14 @@ void PackArmorBarDraw(uint32_t eax, uint32_t esi)
 		ecx = GameObjectLastObject;
 		player = ecx;
 	}
-	if (Player_entity(player) != edx)
+	if (Player_entity_handle(player) != edx)
 	{
-		player = PackArmorBarElement_player(esi);
-		if (player != edx)
-			GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		player_handle = PackArmorBarElement_player_handle(esi);
+		if (player_handle != edx)
+			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		else
 			player = ecx;
-		GameObjectFromHandle(Player_entity(player), &entity, &ignored, &ignored_2);
+		GameObjectFromHandle(Player_entity_handle(player), &entity, &ignored, &ignored_2);
 		ecx = entity;
 	}
 	if (ecx == 0u || FLOAT_AT(ecx + 0x17Cu) == 0.0f)
@@ -3654,7 +3654,7 @@ void PackArmorBarElement_Register(uint32_t family)
    arg1 is 0. */
 void FriendlyReticleElementFindTargets(uint32_t edx, uint32_t element, uint32_t force)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, player = 0, player_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, player = 0, player_2 = 0, player_handle = 0;
 	uint32_t stack = 0, stack_8 = 0, stack_C = 0, stack_10 = 0;
 	double f0 = 0;
 
@@ -3668,10 +3668,10 @@ void FriendlyReticleElementFindTargets(uint32_t edx, uint32_t element, uint32_t 
 		f0 = x87_round(f0 + 4.2949673e+09f);
 	ecx = GameObjectLastHandle;
 	FriendlyReticleNextFindTime = x87_ftol(x87_round(f0 + 16.5));
-	player_2 = FriendlyReticleElement_player(element);
-	if (player_2 != ecx)
+	player_handle = FriendlyReticleElement_player_handle(element);
+	if (player_handle != ecx)
 	{
-		GameObjectFromHandle(player_2, &player_2, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &player_2, &ignored, &ignored_2);
 		stack_10 = player_2;
 	}
 	else
@@ -3704,7 +3704,7 @@ void FriendlyReticleElementFindTargets(uint32_t edx, uint32_t element, uint32_t 
 							if (MEM32(eax + 0x240u) != 0u)
 							{
 								player = stack_10;
-								EntityLineOfSightClear(eax + 8u, PlayerView_camera(Player_view_VA(player)), esi, Player_entity(player), 0x459C4000u, 0x1FFFDu, &eax, &ebx, &esi);
+								EntityLineOfSightClear(eax + 8u, PlayerView_camera(Player_view_VA(player)), esi, Player_entity_handle(player), 0x459C4000u, 0x1FFFDu, &eax, &ebx, &esi);
 								if (eax != 0u)
 								{
 									eax = stack_C;
@@ -3752,7 +3752,7 @@ void FriendlyReticleElementFindTargets(uint32_t edx, uint32_t element, uint32_t 
 						if (MEM32(eax + 0x44u) != 0u)
 						{
 							player = stack_10;
-							EntityLineOfSightClear(eax, PlayerView_camera(Player_view_VA(player)), esi, Player_entity(player), 0x459C4000u, 0x1FFFDu, &eax, &ebx, &esi);
+							EntityLineOfSightClear(eax, PlayerView_camera(Player_view_VA(player)), esi, Player_entity_handle(player), 0x459C4000u, 0x1FFFDu, &eax, &ebx, &esi);
 							if (eax != 0u)
 							{
 								eax = stack_C;
@@ -3799,7 +3799,7 @@ void FriendlyReticleElementInitTargets(uint32_t eax, uint32_t ecx, uint32_t entr
 	ebx = 0u;
 	screen_element_start = ecx;
 	ScreenElementInitialize(eax, screen_element_start, 0u);
-	FriendlyReticleElement_player(friendly_reticle_element) = ScreenElementStart_own(screen_element_start);
+	FriendlyReticleElement_player_handle(friendly_reticle_element) = ScreenElementStart_own(screen_element_start);
 	esi = FriendlyReticleSpin_angle_VA(FriendlyReticleSpins_VA);
 	edi = friendly_reticle_element + 0x2Cu;
 	do
@@ -4008,7 +4008,7 @@ void FriendlyReticleElementUpdateTargetSlot(uint32_t eax, uint32_t edi, uint32_t
 {
 	bool L_0E5FF7 = false;
 	uint8_t eax_3 = 0;
-	uint32_t camera = 0, eax_2 = 0, ebx = 0, ecx = 0, edx = 0, entity = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, player = 0, player_2 = 0, player_3 = 0, target_handle_2 = 0;
+	uint32_t camera = 0, eax_2 = 0, ebx = 0, ecx = 0, edx = 0, entity = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, player = 0, player_2 = 0, player_3 = 0, player_handle = 0, target_handle_2 = 0;
 	uint32_t stack = 0, stack_2C = 0;
 	float stack_3C = 0;
 	double f0 = 0, f0_2 = 0;
@@ -4018,10 +4018,10 @@ void FriendlyReticleElementUpdateTargetSlot(uint32_t eax, uint32_t edi, uint32_t
 	ecx = GameObjectLastHandle;
 	target_handle_2 = target_handle;
 	esi = eax;
-	player = FriendlyReticleElement_player(esi);
-	if (player != ecx)
+	player_handle = FriendlyReticleElement_player_handle(esi);
+	if (player_handle != ecx)
 	{
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		player_2 = GameObjectLastObject;
 		stack_2C = player;
@@ -4038,23 +4038,23 @@ void FriendlyReticleElementUpdateTargetSlot(uint32_t eax, uint32_t edi, uint32_t
 		g_esp = g_esp + 0x24u;
 		return;
 	}
-	player = FriendlyReticleElement_player(esi);
-	if (player != ecx)
+	player_handle = FriendlyReticleElement_player_handle(esi);
+	if (player_handle != ecx)
 	{
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		player_2 = GameObjectLastObject;
 	}
 	else
 		player = player_2;
-	if (Player_entity(player) != ecx)
+	if (Player_entity_handle(player) != ecx)
 	{
-		player = FriendlyReticleElement_player(esi);
-		if (player != ecx)
-			GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		player_handle = FriendlyReticleElement_player_handle(esi);
+		if (player_handle != ecx)
+			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		else
 			player = player_2;
-		GameObjectFromHandle(Player_entity(player), &entity, &ignored, &ignored_2);
+		GameObjectFromHandle(Player_entity_handle(player), &entity, &ignored, &ignored_2);
 		stack = entity;
 	}
 	else
@@ -4172,7 +4172,7 @@ void FriendlyReticleElementUpdateTargetSlot(uint32_t eax, uint32_t edi, uint32_t
 void FriendlyReticleElementGatherTargets(uint32_t edx, uint32_t element)
 {
 	bool L_0E6184 = false, L_0E61A6 = false, L_0E6262 = false;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, player = 0, player_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, player = 0, player_2 = 0, player_handle = 0;
 	uint32_t stack = 0, stack_8 = 0, stack_C = 0, stack_10 = 0, stack_14 = 0, saved_element = 0;
 	double f0 = 0;
 
@@ -4188,10 +4188,10 @@ void FriendlyReticleElementGatherTargets(uint32_t edx, uint32_t element)
 			f0 = x87_round(f0 + 4.2949673e+09f);
 		ecx = GameObjectLastHandle;
 		FriendlyReticleNextFindTime = x87_ftol(x87_round(f0 + 16.5));
-		player = FriendlyReticleElement_player(element);
-		if (player != ecx)
+		player_handle = FriendlyReticleElement_player_handle(element);
+		if (player_handle != ecx)
 		{
-			GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 			stack_14 = player;
 		}
 		else
@@ -4228,7 +4228,7 @@ void FriendlyReticleElementGatherTargets(uint32_t edx, uint32_t element)
 									if (MEM32(eax + 0x240u) != 0u)
 									{
 										player_2 = stack_14;
-										EntityLineOfSightClear(eax + 8u, PlayerView_camera(Player_view_VA(player_2)), esi, Player_entity(player_2), 0x459C4000u, 0x1FFFDu, &eax, &ebx, &esi);
+										EntityLineOfSightClear(eax + 8u, PlayerView_camera(Player_view_VA(player_2)), esi, Player_entity_handle(player_2), 0x459C4000u, 0x1FFFDu, &eax, &ebx, &esi);
 										if (eax != 0u)
 										{
 											eax = stack_10;
@@ -4306,7 +4306,7 @@ void FriendlyReticleElementGatherTargets(uint32_t edx, uint32_t element)
 								if (MEM32(eax + 0x44u) != 0u)
 								{
 									player_2 = stack_14;
-									EntityLineOfSightClear(eax, PlayerView_camera(Player_view_VA(player_2)), esi, Player_entity(player_2), 0x459C4000u, 0x1FFFDu, &eax, &ebx, &esi);
+									EntityLineOfSightClear(eax, PlayerView_camera(Player_view_VA(player_2)), esi, Player_entity_handle(player_2), 0x459C4000u, 0x1FFFDu, &eax, &ebx, &esi);
 									if (eax != 0u)
 									{
 										eax = stack_10;
@@ -4516,23 +4516,23 @@ void MissileLockElementClearMissLockState(void)
    when the value exceeds 0x3A, then sets the caller's +0x18 to -1. */
 void MissileLockElementAcquireTarget(uint32_t eax, uint32_t ebx, uint32_t edi, uint32_t entry)
 {
-	uint32_t eax_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_lock_element = 0, player = 0, player_2 = 0;
+	uint32_t eax_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_lock_element = 0, player = 0, player_handle = 0;
 	uint32_t saved_entry = 0;
 	uint32_t jump_target = 0;
 
 	saved_entry = entry;
 	missile_lock_element = eax;
 	ScreenElementInitialize(ebx, edi, 0u);
-	MissileLockElement_player(missile_lock_element) = ScreenElementStart_own(edi);
+	MissileLockElement_player_handle(missile_lock_element) = ScreenElementStart_own(edi);
 	MissileLockElement_target(missile_lock_element) = 0u;
 	eax_2 = GameObjectLastHandle;
 	MissileLockElementMissLockState = 0u;
-	player = MissileLockElement_player(missile_lock_element);
-	if (player != eax_2)
-		GameObjectFromHandle(player, &player_2, &ignored_2, &ignored_3);
+	player_handle = MissileLockElement_player_handle(missile_lock_element);
+	if (player_handle != eax_2)
+		GameObjectFromHandle(player_handle, &player, &ignored_2, &ignored_3);
 	else
-		player_2 = GameObjectLastObject;
-	eax_2 = ((int32_t)Player_entity(player_2) >> 11) & 0x7Fu;
+		player = GameObjectLastObject;
+	eax_2 = ((int32_t)Player_entity_handle(player) >> 11) & 0x7Fu;
 	if (eax_2 <= 0x3Au)
 	{
 		jump_target = MEM32(MEM8(eax_2 + 0xE65ECu) * 4u + 0xE65E4u);
@@ -4652,16 +4652,16 @@ void MissileLockElementMissLockSpriteUpdate(uint32_t eax, uint32_t edi, uint32_t
 void MissileLockElementStateTrackTarget(uint32_t element_object)
 {
 	uint8_t eax_2 = 0;
-	uint32_t camera = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, player = 0, player_2 = 0, player_3 = 0;
+	uint32_t camera = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, player = 0, player_2 = 0, player_3 = 0, player_handle = 0;
 	double f0 = 0, f0_2 = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
-	player = MissileLockElement_player(element_object);
+	player_handle = MissileLockElement_player_handle(element_object);
 	ecx = GameObjectLastHandle;
-	if (player != ecx)
+	if (player_handle != ecx)
 	{
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		player_2 = GameObjectLastObject;
 		player_3 = player;
@@ -4676,23 +4676,23 @@ void MissileLockElementStateTrackTarget(uint32_t element_object)
 		g_esp = g_esp + 0x24u;
 		return;
 	}
-	player = MissileLockElement_player(element_object);
-	if (player != ecx)
+	player_handle = MissileLockElement_player_handle(element_object);
+	if (player_handle != ecx)
 	{
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		player_2 = GameObjectLastObject;
 	}
 	else
 		player = player_2;
-	if (Player_entity(player) != ecx)
+	if (Player_entity_handle(player) != ecx)
 	{
-		player = MissileLockElement_player(element_object);
-		if (player != ecx)
-			GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		player_handle = MissileLockElement_player_handle(element_object);
+		if (player_handle != ecx)
+			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		else
 			player = player_2;
-		GameObjectFromHandle(Player_entity(player), &entity, &ignored, &ignored_2);
+		GameObjectFromHandle(Player_entity_handle(player), &entity, &ignored, &ignored_2);
 		ebp = entity;
 	}
 	else
@@ -4702,7 +4702,7 @@ void MissileLockElementStateTrackTarget(uint32_t element_object)
 		g_esp = g_esp + 0x24u;
 		return;
 	}
-	eax = VeritechGetMissileTarget(Player_entity(player_3));
+	eax = VeritechGetMissileTarget(Player_entity_handle(player_3));
 	if (eax == 0u)
 	{
 		MissileLockElement_flags(element_object) |= 1u;
@@ -5002,7 +5002,7 @@ void TargetMarkerElementStart(uint32_t eax, uint32_t esi, uint32_t edi, uint32_t
 	saved_entry = entry;
 	ebx = 0u;
 	ScreenElementInitialize(eax, edi, 0u);
-	TargetMarkerElement_player(esi) = ScreenElementStart_own(edi);
+	TargetMarkerElement_player_handle(esi) = ScreenElementStart_own(edi);
 	TargetMarkerElement_point_count(esi) = 0;
 	eax_2 = esi + 0x30u;
 	ecx = 0x1Eu;
@@ -5355,7 +5355,7 @@ void TargetLockResetCornerAngles(uint32_t eax)
    +0x44 chain up to the count at +0x264, and sets the passed element's +0x18 to -1. */
 void TargetReticleElementStart(uint32_t eax, uint32_t ecx, uint32_t edi, uint32_t entry)
 {
-	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx_2 = 0, edx = 0, esi = 0, ignored = 0, ignored_3 = 0, player = 0, screen_element_start = 0;
+	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx_2 = 0, edx = 0, esi = 0, ignored = 0, ignored_3 = 0, player_handle = 0, screen_element_start = 0;
 	uint32_t saved_entry = 0;
 
 	saved_entry = entry;
@@ -5363,7 +5363,7 @@ void TargetReticleElementStart(uint32_t eax, uint32_t ecx, uint32_t edi, uint32_
 	screen_element_start = ecx;
 	ScreenElementInitialize(eax, screen_element_start, 0u);
 	eax_2 = TargetReticleElement_flags(edi) | 1u;
-	TargetReticleElement_player(edi) = ScreenElementStart_own(screen_element_start);
+	TargetReticleElement_player_handle(edi) = ScreenElementStart_own(screen_element_start);
 	TargetReticleElement_target(edi) = 0u;
 	TargetReticleElement_flags(edi) = eax_2;
 	TargetReticleElement_lock(edi) = 0;
@@ -5373,10 +5373,10 @@ void TargetReticleElementStart(uint32_t eax, uint32_t ecx, uint32_t edi, uint32_
 	ebp = 0xC2340000u;
 	for (;;)
 	{
-		player = TargetReticleElement_player(edi);
-		if (player != ecx_2)
+		player_handle = TargetReticleElement_player_handle(edi);
+		if (player_handle != ecx_2)
 		{
-			GameObjectFromHandle(player, &eax_2, &ignored, &ignored_3);
+			GameObjectFromHandle(player_handle, &eax_2, &ignored, &ignored_3);
 			ecx_2 = GameObjectLastHandle;
 			edx = GameObjectLastObject;
 		}
@@ -5384,9 +5384,9 @@ void TargetReticleElementStart(uint32_t eax, uint32_t ecx, uint32_t edi, uint32_
 			eax_2 = edx;
 		if (MEM32(eax_2 + 0x44u) != ecx_2)
 		{
-			player = TargetReticleElement_player(edi);
-			if (player != ecx_2)
-				GameObjectFromHandle(player, &eax_2, &ignored, &ignored_3);
+			player_handle = TargetReticleElement_player_handle(edi);
+			if (player_handle != ecx_2)
+				GameObjectFromHandle(player_handle, &eax_2, &ignored, &ignored_3);
 			else
 				eax_2 = edx;
 			GameObjectFromHandle(MEM32(eax_2 + 0x44u), &eax_2, &ignored, &ignored_3);
@@ -5729,17 +5729,17 @@ void TargetLockDrawBracket(uint32_t eax, uint32_t colour, uint32_t view, uint32_
 void TargetLockUpdate(uint32_t esi)
 {
 	uint8_t eax_2 = 0;
-	uint32_t camera = 0, camera_3 = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, entity = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, lock = 0, player = 0, player_2 = 0, player_3 = 0;
+	uint32_t camera = 0, camera_3 = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, entity = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, lock = 0, player = 0, player_2 = 0, player_3 = 0, player_handle = 0;
 	uint32_t stack = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
-	player = TargetReticleElement_player(esi);
+	player_handle = TargetReticleElement_player_handle(esi);
 	ecx = GameObjectLastHandle;
-	if (player != ecx)
+	if (player_handle != ecx)
 	{
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		player_2 = GameObjectLastObject;
 		player_3 = player;
@@ -5755,23 +5755,23 @@ void TargetLockUpdate(uint32_t esi)
 		g_esp = g_esp + 0x30u;
 		return;
 	}
-	player = TargetReticleElement_player(esi);
-	if (player != ecx)
+	player_handle = TargetReticleElement_player_handle(esi);
+	if (player_handle != ecx)
 	{
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		player_2 = GameObjectLastObject;
 	}
 	else
 		player = player_2;
-	if (Player_entity(player) != ecx)
+	if (Player_entity_handle(player) != ecx)
 	{
-		player = TargetReticleElement_player(esi);
-		if (player != ecx)
-			GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		player_handle = TargetReticleElement_player_handle(esi);
+		if (player_handle != ecx)
+			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		else
 			player = player_2;
-		GameObjectFromHandle(Player_entity(player), &entity, &ignored, &ignored_2);
+		GameObjectFromHandle(Player_entity_handle(player), &entity, &ignored, &ignored_2);
 		stack = entity;
 		edi = entity;
 	}
@@ -6064,18 +6064,18 @@ uint32_t GunCrosshairElement_Shutdown(void)
    player's +0x48 is 5. */
 void GunCrosshairElementDraw(uint32_t element_object)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, entity = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_2 = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, entity = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_2 = 0, player_handle = 0;
 	double f0 = 0, ignored64 = 0;
 
 	g_esp = g_esp - 0x48u;
 	frame = g_esp;
 	f0 = vcTextGetSize();
 	MEMF(frame + 8u) = (float)f0;
-	player = GunCrosshairElement_player(element_object);
+	player_handle = GunCrosshairElement_player_handle(element_object);
 	ecx = GameObjectLastHandle;
-	if (player != ecx)
+	if (player_handle != ecx)
 	{
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		esi = GameObjectLastObject;
 		player_2 = player;
@@ -6090,23 +6090,23 @@ void GunCrosshairElementDraw(uint32_t element_object)
 		g_esp = g_esp + 0x48u;
 		return;
 	}
-	player = GunCrosshairElement_player(element_object);
-	if (player != ecx)
+	player_handle = GunCrosshairElement_player_handle(element_object);
+	if (player_handle != ecx)
 	{
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		esi = GameObjectLastObject;
 	}
 	else
 		player = esi;
-	if (Player_entity(player) != ecx)
+	if (Player_entity_handle(player) != ecx)
 	{
-		player = GunCrosshairElement_player(element_object);
-		if (player != ecx)
-			GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		player_handle = GunCrosshairElement_player_handle(element_object);
+		if (player_handle != ecx)
+			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		else
 			player = esi;
-		GameObjectFromHandle(Player_entity(player), &entity, &ignored, &ignored_2);
+		GameObjectFromHandle(Player_entity_handle(player), &entity, &ignored, &ignored_2);
 		esi = entity;
 	}
 	if (esi == 0u)
@@ -6204,7 +6204,7 @@ void GunCrosshairElement_Register(uint32_t family)
    pickup's object (via GameObjectFromHandle) succeeds. */
 void PickupReticleElementBuildTargetList(uint32_t edx, uint32_t element, uint32_t force)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, player = 0, player_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, player = 0, player_2 = 0, player_handle = 0;
 	uint32_t saved_ecx = 0, stack = 0, stack_C = 0, stack_10 = 0;
 	double f0 = 0;
 
@@ -6218,10 +6218,10 @@ void PickupReticleElementBuildTargetList(uint32_t edx, uint32_t element, uint32_
 		f0 = x87_round(f0 + 4.2949673e+09f);
 	ecx = GameObjectLastHandle;
 	PickupReticleNextBuildTime = x87_ftol(x87_round(f0 + 16.5));
-	player = PickupReticleElement_player(element);
-	if (player != ecx)
+	player_handle = PickupReticleElement_player_handle(element);
+	if (player_handle != ecx)
 	{
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		player_2 = player;
 	}
 	else
@@ -6252,7 +6252,7 @@ void PickupReticleElementBuildTargetList(uint32_t edx, uint32_t element, uint32_
 								GameObjectFromHandle(esi, &eax, &ignored, &ignored_2);
 							else
 								eax = GameObjectLastObject;
-							EntityLineOfSightClear(eax + 0xCu, PlayerView_camera(Player_view_VA(player_2)), esi, Player_entity(player_2), 0x459C4000u, 0x1FFFDu, &eax, &ebx, &esi);
+							EntityLineOfSightClear(eax + 0xCu, PlayerView_camera(Player_view_VA(player_2)), esi, Player_entity_handle(player_2), 0x459C4000u, 0x1FFFDu, &eax, &ebx, &esi);
 							if (eax != 0u)
 							{
 								eax = stack_C;
@@ -6285,7 +6285,7 @@ void PickupReticleElement_ResetTargets(uint32_t eax, uint32_t ebx, uint32_t esi,
 
 	saved_entry = entry;
 	ScreenElementInitialize(eax, esi, 0u);
-	PickupReticleElement_player(ebx) = ScreenElementStart_own(esi);
+	PickupReticleElement_player_handle(ebx) = ScreenElementStart_own(esi);
 	x86_rep_stos32(PickupReticleTimes_VA, 0u, 0x28u);
 	x86_rep_stos32(PickupReticleCounters_VA, 0u, 0x28u);
 	edx = PickupReticleSpin_unused_VA(PickupReticleSpins_VA);
@@ -6487,7 +6487,7 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t eax, uint32_t time)
 {
 	bool L_0E9EA6 = false;
 	uint32_t carry = 0;
-	uint32_t arg6 = 0, camera = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, pickup_reticle_element = 0, player = 0, player_2 = 0, player_3 = 0, player_4 = 0, time_2 = 0;
+	uint32_t arg6 = 0, camera = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, pickup_reticle_element = 0, player = 0, player_2 = 0, player_3 = 0, player_handle = 0, player_handle_2 = 0, time_2 = 0;
 	uint32_t stack = 0, saved_time = 0;
 	uint32_t t1 = 0, t2 = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
@@ -6497,19 +6497,19 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t eax, uint32_t time)
 	saved_time = time;
 	pickup_reticle_element = eax;
 	ebx = 0u;
-	player = PickupReticleElement_player(pickup_reticle_element);
+	player_handle = PickupReticleElement_player_handle(pickup_reticle_element);
 	MEM32(frame + 0x1Cu) = 0u;
-	ObjectHandleIsAlive(player, &eax_2, &ignored, &ignored_2);
+	ObjectHandleIsAlive(player_handle, &eax_2, &ignored, &ignored_2);
 	if (eax_2 == 0u)
 	{
 		g_esp = g_esp + 0x4Cu;
 		return;
 	}
-	player_2 = PickupReticleElement_player(pickup_reticle_element);
-	if (player_2 != GameObjectLastHandle)
+	player_handle_2 = PickupReticleElement_player_handle(pickup_reticle_element);
+	if (player_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(player_2, &player_2, &ignored, &ignored_2);
-		stack = player_2;
+		GameObjectFromHandle(player_handle_2, &player, &ignored, &ignored_2);
+		stack = player;
 	}
 	else
 		stack = GameObjectLastObject;
@@ -6518,20 +6518,20 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t eax, uint32_t time)
 		g_esp = g_esp + 0x4Cu;
 		return;
 	}
-	player_2 = PickupReticleElement_player(pickup_reticle_element);
-	if (player_2 != GameObjectLastHandle)
-		GameObjectFromHandle(player_2, &player_2, &ignored, &ignored_2);
+	player_handle_2 = PickupReticleElement_player_handle(pickup_reticle_element);
+	if (player_handle_2 != GameObjectLastHandle)
+		GameObjectFromHandle(player_handle_2, &player, &ignored, &ignored_2);
 	else
-		player_2 = GameObjectLastObject;
+		player = GameObjectLastObject;
 	ecx = GameObjectLastHandle;
-	if (Player_entity(player_2) != ecx)
+	if (Player_entity_handle(player) != ecx)
 	{
-		player_2 = PickupReticleElement_player(pickup_reticle_element);
-		if (player_2 != ecx)
-			GameObjectFromHandle(player_2, &player_2, &ignored, &ignored_2);
+		player_handle_2 = PickupReticleElement_player_handle(pickup_reticle_element);
+		if (player_handle_2 != ecx)
+			GameObjectFromHandle(player_handle_2, &player, &ignored, &ignored_2);
 		else
-			player_2 = GameObjectLastObject;
-		GameObjectFromHandle(Player_entity(player_2), &entity, &ignored, &ignored_2);
+			player = GameObjectLastObject;
+		GameObjectFromHandle(Player_entity_handle(player), &entity, &ignored, &ignored_2);
 		MEM32(frame + 0xCu) = entity;
 	}
 	else
@@ -6553,15 +6553,15 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t eax, uint32_t time)
 			f0 = x87_round(f0 + 4.2949673e+09f);
 		ecx = GameObjectLastHandle;
 		PickupReticleNextBuildTime = x87_ftol(x87_round(f0 + 16.5));
-		player_2 = PickupReticleElement_player(pickup_reticle_element);
-		if (player_2 != ecx)
+		player_handle_2 = PickupReticleElement_player_handle(pickup_reticle_element);
+		if (player_handle_2 != ecx)
 		{
-			GameObjectFromHandle(player_2, &player_2, &ignored, &ignored_2);
-			player_3 = player_2;
+			GameObjectFromHandle(player_handle_2, &player, &ignored, &ignored_2);
+			player_2 = player;
 		}
 		else
-			player_3 = GameObjectLastObject;
-		if (player_3 != ebx)
+			player_2 = GameObjectLastObject;
+		if (player_2 != ebx)
 		{
 			eax_2 = GameObjectFamilies(6);
 			t2 = MEM32(eax_2 + 0x20Cu);
@@ -6599,7 +6599,7 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t eax, uint32_t time)
 									GameObjectFromHandle(esi, &eax_2, &ignored, &ignored_2);
 								else
 									eax_2 = GameObjectLastObject;
-								EntityLineOfSightClear(eax_2 + 0xCu, PlayerView_camera(Player_view_VA(player_3)), esi, Player_entity(player_3), 0x459C4000u, 0x1FFFDu, &eax_2, &ebx, &esi);
+								EntityLineOfSightClear(eax_2 + 0xCu, PlayerView_camera(Player_view_VA(player_2)), esi, Player_entity_handle(player_2), 0x459C4000u, 0x1FFFDu, &eax_2, &ebx, &esi);
 								if (eax_2 != 0u)
 								{
 									eax_2 = MEM32(frame + 0x10u);
@@ -6735,15 +6735,15 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t eax, uint32_t time)
 														f0 = x87_round(f0 + 75.0);
 													else
 														f0 = x87_round(f0 + FLOAT_AT(eax_2));
-													player_4 = stack;
+													player_3 = stack;
 													MEMF(frame + 0x10u) = (float)f0;
-													eax_2 = GameObjectGetFlagState(Player_entity(player_4));
+													eax_2 = GameObjectGetFlagState(Player_entity_handle(player_3));
 													esi = MEM32(frame + 0x1Cu);
 													eax_2--;
 													carry = eax_2 != 0u;
 													eax_2 = 0u - eax_2;
 													arg6 = eax_2 - eax_2 - carry + 1u;
-													camera = PlayerView_camera(Player_view_VA(player_4));
+													camera = PlayerView_camera(Player_view_VA(player_3));
 													PickupReticleElement_DrawTargetReticle(MEM32(frame + 0xCu), MEM32(frame + 0x18u), camera, frame + 0x34u, frame + 0x40u, esi, saved_time, MEM32(frame + 0x10u), arg6);
 													esi++;
 													MEM32(frame + 0x1Cu) = esi;
@@ -6833,31 +6833,31 @@ void PickupReticleElement_Register(uint32_t family)
 void IncomingMissileElement_Draw(uint32_t eax, uint32_t esi)
 {
 	uint32_t zero = 0;
-	uint32_t eax_2 = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, ignored = 0, ignored_2 = 0, player = 0;
+	uint32_t eax_2 = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, ignored = 0, ignored_2 = 0, player = 0, player_handle = 0;
 	uint32_t saved_eax = 0, saved_ecx = 0;
 	float stack = 0, stack_18 = 0;
 	double f0 = 0, ignored64 = 0;
 
 	ebx = eax;
-	player = IncomingMissileElement_player(esi);
-	if (player != GameObjectLastHandle)
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+	player_handle = IncomingMissileElement_player_handle(esi);
+	if (player_handle != GameObjectLastHandle)
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 	else
 		player = GameObjectLastObject;
 	ecx = GameObjectLastHandle;
-	if (Player_entity(player) != ecx)
+	if (Player_entity_handle(player) != ecx)
 	{
-		player = IncomingMissileElement_player(esi);
-		if (player != ecx)
-			GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		player_handle = IncomingMissileElement_player_handle(esi);
+		if (player_handle != ecx)
+			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		else
 			player = GameObjectLastObject;
-		GameObjectFromHandle(Player_entity(player), &entity, &ignored, &ignored_2);
-		entity_3 = entity;
+		GameObjectFromHandle(Player_entity_handle(player), &entity, &ignored, &ignored_2);
+		entity_2 = entity;
 	}
 	else
-		entity_3 = GameObjectLastObject;
-	if (entity_3 == 0u)
+		entity_2 = GameObjectLastObject;
+	if (entity_2 == 0u)
 		return;
 	if (IncomingMissileElement_showing(esi) != 0u)
 	{
@@ -6880,12 +6880,12 @@ void IncomingMissileElement_Draw(uint32_t eax, uint32_t esi)
 			IncomingMissileElement_alpha(esi) = x86_srem64((uint32_t)((int32_t)eax_2 >> 31), eax_2, 0xFFu);
 		}
 	}
-	player = IncomingMissileElement_player(esi);
-	if (player != GameObjectLastHandle)
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+	player_handle = IncomingMissileElement_player_handle(esi);
+	if (player_handle != GameObjectLastHandle)
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 	else
 		player = GameObjectLastObject;
-	eax_2 = EntityOldestIncomingMissileSlot(Player_entity(player), entity_3);
+	eax_2 = EntityOldestIncomingMissileSlot(Player_entity_handle(player), entity_2);
 	zero = eax_2 + 1u == 0u;
 	ecx = zero == 0u;
 	eax_2 = ecx;
@@ -6932,7 +6932,7 @@ uint32_t IncomingMissileElement_StateMachine(uint32_t entry, uint32_t object, ui
 	screen_element_start = data;
 	ScreenElementInitialize(handle, screen_element_start, 0u);
 	incoming_missile_element = saved_object;
-	IncomingMissileElement_player(incoming_missile_element) = ScreenElementStart_own(screen_element_start);
+	IncomingMissileElement_player_handle(incoming_missile_element) = ScreenElementStart_own(screen_element_start);
 	IncomingMissileElement_showing(incoming_missile_element) = 0u;
 	IncomingMissileElement_alpha(incoming_missile_element) = 0xFF;
 	IncomingMissileElement_flash_time(incoming_missile_element) = saved_time;
@@ -6959,34 +6959,34 @@ void IncomingMissileElement_Register(uint32_t family)
    controls (the player's +0x44) holds an item (the entity's +0x190). */
 void ItemHeldElementDraw(uint32_t element_object)
 {
-	uint32_t eax = 0, edx = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_2 = 0, player_3 = 0;
+	uint32_t eax = 0, edx = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_2 = 0, player_handle = 0, player_handle_3 = 0;
 
-	player = ItemHeldElement_player(element_object);
+	player_handle = ItemHeldElement_player_handle(element_object);
 	edx = GameObjectLastHandle;
-	if (player != edx)
+	if (player_handle != edx)
 	{
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		edx = GameObjectLastHandle;
-		player_3 = GameObjectLastObject;
+		player_2 = GameObjectLastObject;
 	}
 	else
 	{
-		player_3 = GameObjectLastObject;
-		player = player_3;
+		player_2 = GameObjectLastObject;
+		player = player_2;
 	}
-	if (Player_entity(player) == edx)
+	if (Player_entity_handle(player) == edx)
 	{
-		eax = player_3;
+		eax = player_2;
 		if (eax != 0u && MEM32(eax + 0x190u) != 0u)
 			QuadDrawClipped(ItemHeldPowerUpLogoSprite_VA, float_to_bits((float)(double)(int32_t)ScreenElement_rect(element_object)[0]), float_to_bits((float)(double)(int32_t)ScreenElement_rect(element_object)[1]), &ignored_3, &ignored, &ignored_2);
 		return;
 	}
-	player_2 = ItemHeldElement_player(element_object);
-	if (player_2 != edx)
-		GameObjectFromHandle(player_2, &player, &ignored, &ignored_2);
+	player_handle_3 = ItemHeldElement_player_handle(element_object);
+	if (player_handle_3 != edx)
+		GameObjectFromHandle(player_handle_3, &player, &ignored, &ignored_2);
 	else
-		player = player_3;
-	GameObjectFromHandle(Player_entity(player), &eax, &ignored, &ignored_2);
+		player = player_2;
+	GameObjectFromHandle(Player_entity_handle(player), &eax, &ignored, &ignored_2);
 	if (eax != 0u && MEM32(eax + 0x190u) != 0u)
 		QuadDrawClipped(ItemHeldPowerUpLogoSprite_VA, float_to_bits((float)(double)(int32_t)ScreenElement_rect(element_object)[0]), float_to_bits((float)(double)(int32_t)ScreenElement_rect(element_object)[1]), &ignored_3, &ignored, &ignored_2);
 }
@@ -7078,7 +7078,7 @@ void ItemHeldElement_Register(uint32_t family)
    (probably a player status/energy bar). */
 void HudGaugeDraw(uint32_t eax, uint32_t esi)
 {
-	uint32_t drain_time = 0, eax_2 = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_2 = 0;
+	uint32_t drain_time = 0, eax_2 = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_2 = 0, player_handle = 0, player_handle_3 = 0;
 	uint32_t stack_18 = 0, stack_1C = 0;
 	float stack = 0, stack_20 = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
@@ -7087,10 +7087,10 @@ void HudGaugeDraw(uint32_t eax, uint32_t esi)
 	frame = g_esp;
 	ecx = GameObjectLastHandle;
 	ebx = eax;
-	player = EnemyTargetElement_player(esi);
-	if (player != ecx)
+	player_handle = EnemyTargetElement_player_handle(esi);
+	if (player_handle != ecx)
 	{
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		player_2 = player;
 		player = GameObjectLastObject;
@@ -7100,12 +7100,12 @@ void HudGaugeDraw(uint32_t eax, uint32_t esi)
 		player = GameObjectLastObject;
 		player_2 = player;
 	}
-	if (Player_entity(player_2) != ecx)
+	if (Player_entity_handle(player_2) != ecx)
 	{
-		player_2 = EnemyTargetElement_player(esi);
-		if (player_2 != ecx)
-			GameObjectFromHandle(player_2, &player, &ignored, &ignored_2);
-		GameObjectFromHandle(Player_entity(player), &entity, &ignored, &ignored_2);
+		player_handle_3 = EnemyTargetElement_player_handle(esi);
+		if (player_handle_3 != ecx)
+			GameObjectFromHandle(player_handle_3, &player, &ignored, &ignored_2);
+		GameObjectFromHandle(Player_entity_handle(player), &entity, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		edi = entity;
 	}
@@ -7116,9 +7116,9 @@ void HudGaugeDraw(uint32_t eax, uint32_t esi)
 		g_esp = g_esp + 0x10u;
 		return;
 	}
-	player_2 = EnemyTargetElement_player(esi);
-	if (player_2 != ecx)
-		GameObjectFromHandle(player_2, &ignored_3, &ignored, &ignored_2);
+	player_handle_3 = EnemyTargetElement_player_handle(esi);
+	if (player_handle_3 != ecx)
+		GameObjectFromHandle(player_handle_3, &ignored_3, &ignored, &ignored_2);
 	eax_2 = ObjectGetTargetHandle(edi);
 	edi = eax_2;
 	if (edi == 0u)
@@ -7251,7 +7251,7 @@ uint32_t EnemyTargetElement_StateMachine(uint32_t entry, uint32_t object, uint32
 	enemy_target_element = saved_object;
 	EnemyTargetElement_shown_hp_BITS(enemy_target_element) = 0u;
 	EnemyTargetElement_drain_time(enemy_target_element) = 0u;
-	EnemyTargetElement_player(enemy_target_element) = ScreenElementStart_own(screen_element_start);
+	EnemyTargetElement_player_handle(enemy_target_element) = ScreenElementStart_own(screen_element_start);
 	EnemyTargetElement_gauge_height_BITS(enemy_target_element) = 0u;
 	GameObjectEntry_timer(game_object_entry) = -1;
 	return 1u;
@@ -7455,7 +7455,7 @@ void EnemyTargetElement_Register(uint32_t family)
    through GameObjectFromHandle holds a value above 2.5e+04 scales that width by 4e-05 of the value. */
 void HealthBarInit(uint32_t eax, uint32_t ecx, uint32_t esi, uint32_t entry)
 {
-	uint32_t eax_2 = 0, ecx_2 = 0, edi = 0, game_object_entry = 0, ignored = 0, ignored_3 = 0, player = 0, screen_element_start = 0;
+	uint32_t eax_2 = 0, ecx_2 = 0, edi = 0, game_object_entry = 0, ignored = 0, ignored_3 = 0, player_handle = 0, screen_element_start = 0;
 
 	game_object_entry = entry;
 	screen_element_start = ecx;
@@ -7463,7 +7463,7 @@ void HealthBarInit(uint32_t eax, uint32_t ecx, uint32_t esi, uint32_t entry)
 	HealthBarElement_shown_hp_BITS(esi) = 0u;
 	HealthBarElement_drain_time(esi) = 0u;
 	ecx = ScreenElementStart_own(screen_element_start);
-	HealthBarElement_player(esi) = ecx;
+	HealthBarElement_player_handle(esi) = ecx;
 	eax = ecx;
 	HealthBarElement_bar_height(esi) = (float)x87_round((double)vcSprite_height(HealthBarFrameBodySprite_VA) + 75.0);
 	ecx_2 = GameObjectLastHandle;
@@ -7480,9 +7480,9 @@ void HealthBarInit(uint32_t eax, uint32_t ecx, uint32_t esi, uint32_t entry)
 	}
 	if (MEM32(eax_2 + 0x44u) != ecx_2)
 	{
-		player = HealthBarElement_player(esi);
-		if (player != ecx_2)
-			GameObjectFromHandle(player, &eax_2, &ignored, &ignored_3);
+		player_handle = HealthBarElement_player_handle(esi);
+		if (player_handle != ecx_2)
+			GameObjectFromHandle(player_handle, &eax_2, &ignored, &ignored_3);
 		else
 			eax_2 = edi;
 		GameObjectFromHandle(MEM32(eax_2 + 0x44u), &eax_2, &ignored, &ignored_3);
@@ -7508,7 +7508,7 @@ void HealthBarInit(uint32_t eax, uint32_t ecx, uint32_t esi, uint32_t entry)
    full width. */
 void HealthBarDraw(uint32_t eax, uint32_t esi)
 {
-	uint32_t drain_time = 0, ecx = 0, edi = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_2 = 0;
+	uint32_t drain_time = 0, ecx = 0, edi = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_2 = 0, player_handle = 0;
 	uint32_t stack = 0, stack_20 = 0, stack_24 = 0;
 	float stack_1C = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
@@ -7517,10 +7517,10 @@ void HealthBarDraw(uint32_t eax, uint32_t esi)
 	frame = g_esp;
 	ecx = GameObjectLastHandle;
 	edi = eax;
-	player = HealthBarElement_player(esi);
-	if (player != ecx)
+	player_handle = HealthBarElement_player_handle(esi);
+	if (player_handle != ecx)
 	{
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		player_2 = GameObjectLastObject;
 	}
@@ -7529,14 +7529,14 @@ void HealthBarDraw(uint32_t eax, uint32_t esi)
 		player_2 = GameObjectLastObject;
 		player = player_2;
 	}
-	if (Player_entity(player) != ecx)
+	if (Player_entity_handle(player) != ecx)
 	{
-		player = HealthBarElement_player(esi);
-		if (player != ecx)
-			GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		player_handle = HealthBarElement_player_handle(esi);
+		if (player_handle != ecx)
+			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		else
 			player = player_2;
-		GameObjectFromHandle(Player_entity(player), &entity, &ignored, &ignored_2);
+		GameObjectFromHandle(Player_entity_handle(player), &entity, &ignored, &ignored_2);
 		ecx = entity;
 	}
 	else
@@ -7767,12 +7767,12 @@ void HealthBarElement_Register(uint32_t family)
    ebx+0x18 to -1. */
 void SniperChargeGaugeInit(uint32_t eax, uint32_t ecx, uint32_t ebx, uint32_t esi)
 {
-	uint32_t eax_2 = 0, ecx_2 = 0, edi = 0, ignored = 0, ignored_3 = 0, player = 0, screen_element_start = 0;
+	uint32_t eax_2 = 0, ecx_2 = 0, edi = 0, ignored = 0, ignored_3 = 0, player_handle = 0, screen_element_start = 0;
 
 	screen_element_start = ecx;
 	ScreenElementInitialize(eax, screen_element_start, 0u);
 	ecx = ScreenElementStart_own(screen_element_start);
-	SniperChargeGaugeElement_player(esi) = ecx;
+	SniperChargeGaugeElement_player_handle(esi) = ecx;
 	eax = ecx;
 	SniperChargeGaugeElement_bar_height(esi) = (float)x87_round((double)vcSprite_height(SniperChargeGaugeFrameBodySprite_VA) + 65.0);
 	ecx_2 = GameObjectLastHandle;
@@ -7789,9 +7789,9 @@ void SniperChargeGaugeInit(uint32_t eax, uint32_t ecx, uint32_t ebx, uint32_t es
 	}
 	if (MEM32(eax_2 + 0x44u) != ecx_2)
 	{
-		player = SniperChargeGaugeElement_player(esi);
-		if (player != ecx_2)
-			GameObjectFromHandle(player, &eax_2, &ignored, &ignored_3);
+		player_handle = SniperChargeGaugeElement_player_handle(esi);
+		if (player_handle != ecx_2)
+			GameObjectFromHandle(player_handle, &eax_2, &ignored, &ignored_3);
 		else
 			eax_2 = edi;
 		GameObjectFromHandle(MEM32(eax_2 + 0x44u), &eax_2, &ignored, &ignored_3);
@@ -7817,20 +7817,20 @@ void SniperChargeGaugeInit(uint32_t eax, uint32_t ecx, uint32_t ebx, uint32_t es
    the globals set by QuadDrawClipped. */
 void SniperChargeGaugeDraw(uint32_t esi)
 {
-	uint32_t ecx = 0, edx = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0;
+	uint32_t ecx = 0, edx = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_handle = 0;
 	uint32_t stack_18 = 0, stack_20 = 0, stack_24 = 0;
 	float stack = 0, stack_1C = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
-	player = SniperChargeGaugeElement_player(esi);
+	player_handle = SniperChargeGaugeElement_player_handle(esi);
 	edx = GameObjectLastHandle;
 	stack_24 = 0u;
 	stack_20 = 0u;
-	if (player != edx)
+	if (player_handle != edx)
 	{
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		edx = GameObjectLastHandle;
 		ecx = GameObjectLastObject;
 	}
@@ -7839,14 +7839,14 @@ void SniperChargeGaugeDraw(uint32_t esi)
 		ecx = GameObjectLastObject;
 		player = ecx;
 	}
-	if (Player_entity(player) != edx)
+	if (Player_entity_handle(player) != edx)
 	{
-		player = SniperChargeGaugeElement_player(esi);
-		if (player != edx)
-			GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		player_handle = SniperChargeGaugeElement_player_handle(esi);
+		if (player_handle != edx)
+			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		else
 			player = ecx;
-		GameObjectFromHandle(Player_entity(player), &entity, &ignored, &ignored_2);
+		GameObjectFromHandle(Player_entity_handle(player), &entity, &ignored, &ignored_2);
 		ecx = entity;
 	}
 	if (ecx == 0u)
@@ -8060,12 +8060,12 @@ void SniperChargeGaugeElement_Register(uint32_t family)
    GameObjectFromHandle, scaled by 0.002 when over 500) and clears ebx+0x18. */
 void GunAmmoGaugeElementInit(uint32_t eax, uint32_t ecx, uint32_t ebx, uint32_t esi)
 {
-	uint32_t eax_2 = 0, ecx_2 = 0, edi = 0, ignored = 0, ignored_3 = 0, player = 0, screen_element_start = 0;
+	uint32_t eax_2 = 0, ecx_2 = 0, edi = 0, ignored = 0, ignored_3 = 0, player_handle = 0, screen_element_start = 0;
 
 	screen_element_start = ecx;
 	ScreenElementInitialize(eax, screen_element_start, 0u);
 	ecx = ScreenElementStart_own(screen_element_start);
-	GunAmmoGaugeElement_player(esi) = ecx;
+	GunAmmoGaugeElement_player_handle(esi) = ecx;
 	eax = ecx;
 	GunAmmoGaugeElement_bar_height(esi) = (float)x87_round((double)vcSprite_height(GunAmmoGaugeFrameBodySprite_VA) + 65.0);
 	ecx_2 = GameObjectLastHandle;
@@ -8082,9 +8082,9 @@ void GunAmmoGaugeElementInit(uint32_t eax, uint32_t ecx, uint32_t ebx, uint32_t 
 	}
 	if (MEM32(eax_2 + 0x44u) != ecx_2)
 	{
-		player = GunAmmoGaugeElement_player(esi);
-		if (player != ecx_2)
-			GameObjectFromHandle(player, &eax_2, &ignored, &ignored_3);
+		player_handle = GunAmmoGaugeElement_player_handle(esi);
+		if (player_handle != ecx_2)
+			GameObjectFromHandle(player_handle, &eax_2, &ignored, &ignored_3);
 		else
 			eax_2 = edi;
 		GameObjectFromHandle(MEM32(eax_2 + 0x44u), &eax_2, &ignored, &ignored_3);
@@ -8109,37 +8109,37 @@ void GunAmmoGaugeElementInit(uint32_t eax, uint32_t ecx, uint32_t ebx, uint32_t 
    vcRectSet and QuadDrawClipped (probably the HUD gauge for that object). */
 void HudDrawObjectGauge(uint32_t esi)
 {
-	uint32_t eax = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_2 = 0, player_3 = 0;
+	uint32_t eax = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_2 = 0, player_handle = 0, player_handle_3 = 0;
 	uint32_t stack = 0;
 	float stack_1C = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
-	player = GunAmmoGaugeElement_player(esi);
+	player_handle = GunAmmoGaugeElement_player_handle(esi);
 	edx = GameObjectLastHandle;
-	if (player != edx)
+	if (player_handle != edx)
 	{
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		edx = GameObjectLastHandle;
-		player_3 = GameObjectLastObject;
+		player_2 = GameObjectLastObject;
 	}
 	else
 	{
-		player_3 = GameObjectLastObject;
-		player = player_3;
+		player_2 = GameObjectLastObject;
+		player = player_2;
 	}
-	if (Player_entity(player) != edx)
+	if (Player_entity_handle(player) != edx)
 	{
-		player_2 = GunAmmoGaugeElement_player(esi);
-		if (player_2 != edx)
-			GameObjectFromHandle(player_2, &player, &ignored, &ignored_2);
+		player_handle_3 = GunAmmoGaugeElement_player_handle(esi);
+		if (player_handle_3 != edx)
+			GameObjectFromHandle(player_handle_3, &player, &ignored, &ignored_2);
 		else
-			player = player_3;
-		GameObjectFromHandle(Player_entity(player), &eax, &ignored, &ignored_2);
+			player = player_2;
+		GameObjectFromHandle(Player_entity_handle(player), &eax, &ignored, &ignored_2);
 	}
 	else
-		eax = player_3;
+		eax = player_2;
 	if (eax == 0u)
 	{
 		g_esp = g_esp + 0x10u;
@@ -8310,16 +8310,16 @@ void GunAmmoGaugeElement_Register(uint32_t family)
 void MissileCountElementDrawSlots(uint32_t element)
 {
 	uint16_t esi_2 = 0;
-	uint32_t controls = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_count_element = 0, player = 0, player_2 = 0;
+	uint32_t controls = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_count_element = 0, player = 0, player_2 = 0, player_handle = 0;
 	uint32_t saved_eax = 0, stack_C = 0, stack = 0, stack_18 = 0, saved_element = 0;
 
 	saved_element = element;
 	ecx = GameObjectLastHandle;
 	missile_count_element = element;
-	player_2 = MissileCountElement_player(missile_count_element);
-	if (player_2 != ecx)
+	player_handle = MissileCountElement_player_handle(missile_count_element);
+	if (player_handle != ecx)
 	{
-		GameObjectFromHandle(player_2, &player_2, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &player_2, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		esi = GameObjectLastObject;
 		stack_18 = player_2;
@@ -8329,25 +8329,25 @@ void MissileCountElementDrawSlots(uint32_t element)
 		esi = GameObjectLastObject;
 		stack_18 = esi;
 	}
-	player_2 = MissileCountElement_player(missile_count_element);
+	player_handle = MissileCountElement_player_handle(missile_count_element);
 	ebp = 0u;
 	stack_C = 0u;
-	if (player_2 != ecx)
+	if (player_handle != ecx)
 	{
-		GameObjectFromHandle(player_2, &player_2, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &player_2, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		esi = GameObjectLastObject;
 	}
 	else
 		player_2 = esi;
-	if (Player_entity(player_2) != ecx)
+	if (Player_entity_handle(player_2) != ecx)
 	{
-		player_2 = MissileCountElement_player(missile_count_element);
-		if (player_2 != ecx)
-			GameObjectFromHandle(player_2, &player_2, &ignored, &ignored_2);
+		player_handle = MissileCountElement_player_handle(missile_count_element);
+		if (player_handle != ecx)
+			GameObjectFromHandle(player_handle, &player_2, &ignored, &ignored_2);
 		else
 			player_2 = esi;
-		GameObjectFromHandle(Player_entity(player_2), &entity, &ignored, &ignored_2);
+		GameObjectFromHandle(Player_entity_handle(player_2), &entity, &ignored, &ignored_2);
 		esi = entity;
 	}
 	if (esi == ebp)
@@ -8697,7 +8697,7 @@ void RadarElementInit(uint32_t eax, uint32_t ebx, uint32_t entry, uint32_t own_h
 	MEM32(frame + 0x50u) = 2u;
 	MEM32(frame + 0x48u) = 8u;
 	ScreenElementInitialize(element_handle, screen_element_start, 1u);
-	RadarElement_player(ebx) = ScreenElementStart_own(screen_element_start);
+	RadarElement_player_handle(ebx) = ScreenElementStart_own(screen_element_start);
 	MEM32(ebx + 0x54u) = 0u;
 	MEM32(frame + 0x68u) = frame + 0x24u;
 	esi = RadarElementSceneObjects_VA;
@@ -9005,7 +9005,7 @@ void GameObjectDrawRadarMarker(uint32_t eax, uint32_t arg0, uint32_t arg1, uint3
    ModelDrawWithStateOverride. */
 void RadarElementDrawContacts(uint32_t element_handle, uint32_t proximity)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_handle = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0;
 	uint32_t stack = 0, saved_proximity = 0, saved_element_handle = 0;
 	float stack_4C = 0;
 	uint32_t t6 = 0;
@@ -9029,20 +9029,20 @@ void RadarElementDrawContacts(uint32_t element_handle, uint32_t proximity)
 		esi = GameObjectLastObject;
 		radar_element_2 = esi;
 	}
-	player = RadarElement_player(radar_element_2);
-	if (player != ecx)
+	player_handle = RadarElement_player_handle(radar_element_2);
+	if (player_handle != ecx)
 	{
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		esi = GameObjectLastObject;
 		ebx = player;
 	}
 	else
 		ebx = esi;
-	player = RadarElement_player(radar_element_2);
-	if (player != ecx)
+	player_handle = RadarElement_player_handle(radar_element_2);
+	if (player_handle != ecx)
 	{
-		GameObjectFromHandle(player, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &eax, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		esi = GameObjectLastObject;
 	}
@@ -9050,9 +9050,9 @@ void RadarElementDrawContacts(uint32_t element_handle, uint32_t proximity)
 		eax = esi;
 	if (MEM32(eax + 0x44u) != ecx)
 	{
-		player = RadarElement_player(radar_element_2);
-		if (player != ecx)
-			GameObjectFromHandle(player, &eax, &ignored, &ignored_2);
+		player_handle = RadarElement_player_handle(radar_element_2);
+		if (player_handle != ecx)
+			GameObjectFromHandle(player_handle, &eax, &ignored, &ignored_2);
 		else
 			eax = esi;
 		GameObjectFromHandle(MEM32(eax + 0x44u), &eax, &ignored, &ignored_2);
@@ -9090,9 +9090,9 @@ void RadarElementDrawContacts(uint32_t element_handle, uint32_t proximity)
 				MEMF(eax + 8u) = (float)t1;
 				f0 = MatrixGetForwardHeading(esi + 0x30u);
 				stack_4C = (float)f0;
-				player = RadarElement_player(radar_element_2);
-				if (player != GameObjectLastHandle)
-					GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+				player_handle = RadarElement_player_handle(radar_element_2);
+				if (player_handle != GameObjectLastHandle)
+					GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 				else
 					player = GameObjectLastObject;
 				stack_4C = (float)x87_round(stack_4C + FLOAT_AT(player + 0x388u));
@@ -9222,7 +9222,7 @@ void RadarElementBuildTargetTransform(uint32_t element_handle, uint32_t proximit
    OrthonormalBasisBuildFromDirection, and hands the result to ModelDrawWithStateOverride to draw. */
 void RadarElementDrawTarget(uint32_t element_handle, uint32_t proximity)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0, radar_element_handle_4 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_handle = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0, radar_element_handle_4 = 0;
 	uint32_t saved_proximity = 0, saved_element_handle = 0;
 	float stack = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, ignored64 = 0, t1 = 0;
@@ -9245,17 +9245,17 @@ void RadarElementDrawTarget(uint32_t element_handle, uint32_t proximity)
 		esi = GameObjectLastObject;
 		radar_element_2 = esi;
 	}
-	player = RadarElement_player(radar_element_2);
-	if (player != ecx)
+	player_handle = RadarElement_player_handle(radar_element_2);
+	if (player_handle != ecx)
 	{
-		GameObjectFromHandle(player, &ignored_3, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &ignored_3, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		esi = GameObjectLastObject;
 	}
-	player = RadarElement_player(radar_element_2);
-	if (player != ecx)
+	player_handle = RadarElement_player_handle(radar_element_2);
+	if (player_handle != ecx)
 	{
-		GameObjectFromHandle(player, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &eax, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		esi = GameObjectLastObject;
 	}
@@ -9263,9 +9263,9 @@ void RadarElementDrawTarget(uint32_t element_handle, uint32_t proximity)
 		eax = esi;
 	if (MEM32(eax + 0x44u) != ecx)
 	{
-		player = RadarElement_player(radar_element_2);
-		if (player != ecx)
-			GameObjectFromHandle(player, &eax, &ignored, &ignored_2);
+		player_handle = RadarElement_player_handle(radar_element_2);
+		if (player_handle != ecx)
+			GameObjectFromHandle(player_handle, &eax, &ignored, &ignored_2);
 		else
 			eax = esi;
 		GameObjectFromHandle(MEM32(eax + 0x44u), &eax, &ignored, &ignored_2);
@@ -9318,9 +9318,9 @@ void RadarElementDrawTarget(uint32_t element_handle, uint32_t proximity)
 		MEMF(eax + 8u) = (float)t1;
 		f0_2 = MatrixGetForwardHeading(esi + 0x30u);
 		stack = (float)f0_2;
-		player = RadarElement_player(radar_element_2);
-		if (player != GameObjectLastHandle)
-			GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		player_handle = RadarElement_player_handle(radar_element_2);
+		if (player_handle != GameObjectLastHandle)
+			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		else
 			player = GameObjectLastObject;
 		MatrixSetEulerAngles(frame + 0x2Cu, float_to_bits((float)x87_round(stack + FLOAT_AT(player + 0x388u))), 0u, 0u);
@@ -9526,7 +9526,7 @@ void RadarElementDraw(uint32_t eax, uint32_t esi)
 	radar_element = eax;
 	if ((uint32_t)HUDVisible != 0u)
 	{
-		ObjectHandleIsAlive(RadarElement_player(radar_element), &eax_2, &ignored, &ignored_2);
+		ObjectHandleIsAlive(RadarElement_player_handle(radar_element), &eax_2, &ignored, &ignored_2);
 		if (eax_2 == 0u)
 		{
 			g_esp = g_esp + 0x30u;

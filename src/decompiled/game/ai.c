@@ -893,7 +893,7 @@ uint32_t AIEnterNextState(uint32_t eax, uint32_t ai, uint32_t owner)
 uint32_t AIUpdateDistances(uint32_t eax, uint32_t ai, uint32_t owner)
 {
 	uint8_t flags = 0;
-	uint32_t assigned_target = 0, detail = 0, eax_2 = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_2 = 0, entity_ai = 0, frame = 0, ignored = 0, ignored_3 = 0, player = 0, player_2 = 0, player_3 = 0, player_handle = 0;
+	uint32_t assigned_target = 0, detail = 0, eax_2 = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_2 = 0, entity_ai = 0, entity_handle = 0, frame = 0, ignored = 0, ignored_3 = 0, player = 0, player_2 = 0, player_3 = 0, player_handle = 0;
 	uint32_t saved_detail = 0, saved_owner = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, f2 = 0;
 
@@ -937,9 +937,9 @@ uint32_t AIUpdateDistances(uint32_t eax, uint32_t ai, uint32_t owner)
 			}
 			else
 				player = GameObjectLastObject;
-			entity_2 = Player_entity(player);
-			if (entity_2 != GameObjectLastHandle)
-				GameObjectFromHandle(entity_2, &entity_2, &ignored, &ignored_3);
+			entity_handle = Player_entity_handle(player);
+			if (entity_handle != GameObjectLastHandle)
+				GameObjectFromHandle(entity_handle, &entity_2, &ignored, &ignored_3);
 			else
 				entity_2 = GameObjectLastObject;
 			f0 = VectorDistance(saved_owner + 8u, entity_2 + 8u);
@@ -956,18 +956,18 @@ uint32_t AIUpdateDistances(uint32_t eax, uint32_t ai, uint32_t owner)
 			}
 			else
 				player_2 = GameObjectLastObject;
-			entity_2 = Player_entity(player_2);
-			if (entity_2 != GameObjectLastHandle)
-				GameObjectFromHandle(entity_2, &entity_2, &ignored, &ignored_3);
+			entity_handle = Player_entity_handle(player_2);
+			if (entity_handle != GameObjectLastHandle)
+				GameObjectFromHandle(entity_handle, &entity_2, &ignored, &ignored_3);
 			else
 				entity_2 = GameObjectLastObject;
 			edi = saved_owner + 8u;
 			f0 = VectorDistance(edi, entity_2 + 8u);
 			if (!(f0 > (double)EntityAI_player_distance(entity_ai)))
 			{
-				entity_2 = Player_entity(player_2);
-				if (entity_2 != GameObjectLastHandle)
-					GameObjectFromHandle(entity_2, &entity_2, &ignored, &ignored_3);
+				entity_handle = Player_entity_handle(player_2);
+				if (entity_handle != GameObjectLastHandle)
+					GameObjectFromHandle(entity_handle, &entity_2, &ignored, &ignored_3);
 				else
 					entity_2 = GameObjectLastObject;
 				f0 = VectorDistance(edi, entity_2 + 8u);

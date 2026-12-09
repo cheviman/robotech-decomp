@@ -564,15 +564,15 @@ uint32_t WeaponCreate(uint32_t type, uint32_t owner, uint32_t model, uint32_t no
    parameter block built from the eight arguments and a count-limited parameter array, then reserves or
    advances the memory pool by the size the message reports and adds that size to the total for
    Players(0) or Players(1). */
-void WeaponFireMissiles(uint32_t weapon, uint32_t missiles, uint32_t arg2, uint32_t arg3, uint32_t cost_scale, uint32_t arg5, uint32_t target_count, uint32_t targets, uint32_t *p_eax, uint32_t *p_edi)
+void WeaponFireMissiles(uint32_t weapon_handle, uint32_t missiles, uint32_t arg2, uint32_t arg3, uint32_t cost_scale, uint32_t arg5, uint32_t target_count, uint32_t targets, uint32_t *p_eax, uint32_t *p_edi)
 {
 	uint32_t controller = 0, edx = 0, entity = 0, entity_2 = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_launcher_handle = 0, owner = 0, target_count_2 = 0;
-	uint32_t stack_4C = 0, stack_1FFFE8 = 0, saved_weapon = 0;
+	uint32_t stack_4C = 0, stack_1FFFE8 = 0, saved_weapon_handle = 0;
 
 	g_esp = g_esp - 0x3Cu;
 	frame = g_esp;
-	saved_weapon = weapon;
-	missile_launcher_handle = weapon;
+	saved_weapon_handle = weapon_handle;
+	missile_launcher_handle = weapon_handle;
 	if (missile_launcher_handle != GameObjectLastHandle)
 		GameObjectFromHandle(missile_launcher_handle, p_eax, &ignored, &ignored_2);
 	else
@@ -617,7 +617,7 @@ void WeaponFireMissiles(uint32_t weapon, uint32_t missiles, uint32_t arg2, uint3
 	MEM32(frame + 4u) = missiles;
 	MEM32(frame + 8u) = edx;
 	MEM32(frame + 0x38u) = 0u;
-	GameObjectSendMessage(0x3E9u, 0u, saved_weapon, frame, 0x3Cu, 0u, &ignored_3, &ignored, &ignored_2);
+	GameObjectSendMessage(0x3E9u, 0u, saved_weapon_handle, frame, 0x3Cu, 0u, &ignored_3, &ignored, &ignored_2);
 	*p_edi = stack_4C;
 	if (MEM32(frame + 0x38u) == 0u)
 	{
@@ -707,20 +707,20 @@ uint32_t WaterBulletHitPlaySound(uint32_t object_handle, uint32_t position)
    whether it fired (WeaponShot.fired, which the weapon's fire function sets). For a shot fired it makes
    the shells' effect (VeritechBulletsEffect) at the weapon's shell node where it has one, and adds the
    shots to the count of the player that controls its owner (PlayerShotsFired). */
-uint32_t WeaponFire(uint32_t weapon, uint32_t shots, uint32_t player_trigger, uint32_t cost_scale, uint32_t damage_scale, uint32_t target_count, uint32_t targets, uint32_t velocity, uint32_t direction, uint32_t accuracy)
+uint32_t WeaponFire(uint32_t weapon_handle, uint32_t shots, uint32_t player_trigger, uint32_t cost_scale, uint32_t damage_scale, uint32_t target_count, uint32_t targets, uint32_t velocity, uint32_t direction, uint32_t accuracy)
 {
-	uint32_t direction_2 = 0, eax = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, owner = 0, shell_node = 0, shots_2 = 0, target_count_2 = 0, velocity_2 = 0, weapon_2 = 0, weapon_3 = 0, weapon_handle = 0;
+	uint32_t direction_2 = 0, eax = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, owner = 0, shell_node = 0, shots_2 = 0, target_count_2 = 0, velocity_2 = 0, weapon = 0, weapon_2 = 0, weapon_handle_2 = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
-	weapon_handle = weapon;
-	if (weapon_handle != GameObjectLastHandle)
+	weapon_handle_2 = weapon_handle;
+	if (weapon_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(weapon_handle, &weapon_2, &ignored, &ignored_2);
-		weapon_3 = weapon_2;
+		GameObjectFromHandle(weapon_handle_2, &weapon, &ignored, &ignored_2);
+		weapon_2 = weapon;
 	}
 	else
-		weapon_3 = GameObjectLastObject;
+		weapon_2 = GameObjectLastObject;
 	x86_rep_stos32(frame, 0u, 0x15u);
 	MEM32(frame + 0x48u) = damage_scale;
 	target_count_2 = target_count;
@@ -750,8 +750,8 @@ uint32_t WeaponFire(uint32_t weapon, uint32_t shots, uint32_t player_trigger, ui
 	}
 	MEM32(frame + 0x44u) = accuracy;
 	MEM32(frame + 0x50u) = 0u;
-	GameObjectSendMessage(0x3E8u, 0u, weapon_handle, frame, 0x54u, 0u, &ignored_3, &ignored, &ignored_2);
-	shell_node = Weapon_shell_node(weapon_3);
+	GameObjectSendMessage(0x3E8u, 0u, weapon_handle_2, frame, 0x54u, 0u, &ignored_3, &ignored, &ignored_2);
+	shell_node = Weapon_shell_node(weapon_2);
 	if (shell_node != 0xFFFFFFFFu)
 	{
 		eax = MEM32(frame + 0x50u);
@@ -760,7 +760,7 @@ uint32_t WeaponFire(uint32_t weapon, uint32_t shots, uint32_t player_trigger, ui
 			g_esp = g_esp + 0x84u;
 			return eax;
 		}
-		SceneObjectGetAttachedTransform(Weapon_model(weapon_3), shell_node, frame + 0x60u, frame + 0x54u, &ignored_3, &ignored);
+		SceneObjectGetAttachedTransform(Weapon_model(weapon_2), shell_node, frame + 0x60u, frame + 0x54u, &ignored_3, &ignored);
 		EffectCreateInstance(0x40u, 0u, 0xFFFFFFFFu, 0u, frame + 0x54u, frame + 0x60u, 0u, &ignored_3, &ignored);
 	}
 	eax = MEM32(frame + 0x50u);
@@ -769,7 +769,7 @@ uint32_t WeaponFire(uint32_t weapon, uint32_t shots, uint32_t player_trigger, ui
 		g_esp = g_esp + 0x84u;
 		return eax;
 	}
-	owner = Weapon_owner(weapon_3);
+	owner = Weapon_owner(weapon_2);
 	if (owner != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(owner, &entity, &ignored, &ignored_2);
@@ -2705,11 +2705,11 @@ uint32_t ArmourPackWeaponDestroyThrusts(uint32_t object_handle)
 /* Gives the two thrust effects an armour pack weapon holds (+0x20 and +0x24) the boost
    ThrustEffectSetBoost takes; VeritechUpdate calls it for the pack the veritech wears
    (Veritech.pack_weapon, +0x2A4) with the same value it gives its own two thrusts. */
-void ArmourPackWeaponSetThrustBoost(uint32_t weapon, uint32_t boost)
+void ArmourPackWeaponSetThrustBoost(uint32_t weapon_handle, uint32_t boost)
 {
 	uint32_t armour_pack_weapon = 0, armour_pack_weapon_2 = 0, armour_pack_weapon_handle = 0, boost_2 = 0, ignored = 0, ignored_2 = 0;
 
-	armour_pack_weapon_handle = weapon;
+	armour_pack_weapon_handle = weapon_handle;
 	if (armour_pack_weapon_handle != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(armour_pack_weapon_handle, &armour_pack_weapon, &ignored, &ignored_2);
@@ -6435,30 +6435,30 @@ void GU11GunPodWeapon_Register(uint32_t family)
 /* What a shot of a gun (Weapon 0, 1, 23, 24 and 34: GunPodWeaponCreate sets it on the shot's scene
    object) does to what it hits: sends it the damage (0xF001) of the weapon's WeaponSpec, 100000 under
    BACKSTABBER's cheat (Cheats' 0x400) when an entity a player controls fired it; then the hit's effects. */
-uint32_t GunHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, uint32_t weapon)
+uint32_t GunHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, uint32_t weapon_handle)
 {
 	uint16_t eax_2 = 0;
-	uint32_t damage = 0, eax = 0, edi = 0, entity = 0, esi = 0, frame = 0, hit_object = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, owner = 0, owner_2 = 0, scene_hit_query = 0, vector3 = 0, weapon_2 = 0, weapon_3 = 0, weapon_handle = 0, weapon_spec = 0, x = 0, y = 0;
-	uint32_t saved_entity = 0, saved_weapon = 0;
+	uint32_t damage = 0, eax = 0, edi = 0, entity = 0, esi = 0, frame = 0, hit_object = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, owner = 0, owner_2 = 0, scene_hit_query = 0, vector3 = 0, weapon = 0, weapon_2 = 0, weapon_handle_2 = 0, weapon_spec = 0, x = 0, y = 0;
+	uint32_t saved_entity = 0, saved_weapon_handle = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0x4Cu;
 	frame = g_esp;
-	saved_weapon = weapon;
-	weapon_handle = weapon;
-	if (weapon_handle != GameObjectLastHandle)
+	saved_weapon_handle = weapon_handle;
+	weapon_handle_2 = weapon_handle;
+	if (weapon_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(weapon_handle, &weapon_2, &ignored, &ignored_2);
-		weapon_3 = weapon_2;
+		GameObjectFromHandle(weapon_handle_2, &weapon, &ignored, &ignored_2);
+		weapon_2 = weapon;
 	}
 	else
-		weapon_3 = GameObjectLastObject;
-	if (weapon_3 == 0u)
+		weapon_2 = GameObjectLastObject;
+	if (weapon_2 == 0u)
 	{
 		g_esp = g_esp + 0x4Cu;
 		return 0u;
 	}
-	owner = Weapon_owner(weapon_3);
+	owner = Weapon_owner(weapon_2);
 	if (owner != GameObjectLastHandle)
 		GameObjectFromHandle(owner, &entity, &ignored, &ignored_2);
 	else
@@ -6474,9 +6474,9 @@ uint32_t GunHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, uin
 	esi = eax;
 	if (esi != 0u)
 	{
-		weapon_spec = Weapon_weapon_spec(weapon_3);
+		weapon_spec = Weapon_weapon_spec(weapon_2);
 		x86_rep_stos32(frame + 0x24u, 0u, 0xAu);
-		owner_2 = Weapon_owner(weapon_3);
+		owner_2 = Weapon_owner(weapon_2);
 		MEM32(frame + 0x24u) = MEM32(frame + 0x24u) | 4u;
 		damage = WeaponSpec_damage(weapon_spec);
 		hit_object = SceneHitQuery_hit_object(scene_hit_query);
@@ -6499,9 +6499,9 @@ uint32_t GunHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, uin
 			MEM32(frame + 0x2Cu) = 0x47C35000u;
 		GameObjectSendMessage(0xF001u, 0u, esi, frame + 0x24u, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
 	}
-	edi = saved_weapon;
+	edi = saved_weapon_handle;
 	esi = scene_hit_query + 0x20u;
-	AIAlertNearPoint(edi, Weapon_owner(weapon_3), esi, float_to_bits((float)FLOAT_AT(WeaponSpec_alert_radius(Weapon_weapon_spec(weapon_3)))));
+	AIAlertNearPoint(edi, Weapon_owner(weapon_2), esi, float_to_bits((float)FLOAT_AT(WeaponSpec_alert_radius(Weapon_weapon_spec(weapon_2)))));
 	OrthonormalBasisBuildFromDirection(frame, scene_hit_query + 0x14u, &ignored_3, &ignored);
 	eax_2 = MEM16(SceneHitQuery_hit_object_VA(scene_hit_query) + 0x2u);
 	if (eax_2 != 0xEu)
@@ -6637,17 +6637,17 @@ uint32_t GunPodWeaponFire(uint32_t weapon_handle, uint32_t time_ms, uint32_t sho
    WeaponSpec's damage with two players and the flag at 0x1BC6B4; times the factor at 0x1A5BE4 on Entity
    41 and 55), 100000 under BACKSTABBER's (0x400) or SNIPER's (0x800) when an entity a player controls
    fired it; then the hit's effects. */
-uint32_t SniperHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, uint32_t weapon)
+uint32_t SniperHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, uint32_t weapon_handle)
 {
 	uint16_t eax_2 = 0;
 	uint32_t eax = 0, entity = 0, esi = 0, frame = 0, gun_pod_weapon = 0, gun_pod_weapon_2 = 0, gun_pod_weapon_handle = 0, hit_object = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, owner = 0, owner_2 = 0, scene_hit_query = 0, vector3 = 0, weapon_spec = 0, x = 0, y = 0;
-	uint32_t saved_entity = 0, saved_weapon = 0;
+	uint32_t saved_entity = 0, saved_weapon_handle = 0;
 	double f0 = 0, x_2 = 0;
 
 	g_esp = g_esp - 0x4Cu;
 	frame = g_esp;
-	saved_weapon = weapon;
-	gun_pod_weapon_handle = weapon;
+	saved_weapon_handle = weapon_handle;
+	gun_pod_weapon_handle = weapon_handle;
 	if (gun_pod_weapon_handle != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(gun_pod_weapon_handle, &gun_pod_weapon, &ignored, &ignored_2);
@@ -6729,7 +6729,7 @@ uint32_t SniperHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, 
 		GameObjectSendMessage(0xF001u, 0u, esi, frame + 0x24u, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
 	}
 	esi = scene_hit_query + 0x20u;
-	AIAlertNearPoint(saved_weapon, Weapon_owner(gun_pod_weapon_2), esi, float_to_bits((float)FLOAT_AT(WeaponSpec_alert_radius(Weapon_weapon_spec(gun_pod_weapon_2)))));
+	AIAlertNearPoint(saved_weapon_handle, Weapon_owner(gun_pod_weapon_2), esi, float_to_bits((float)FLOAT_AT(WeaponSpec_alert_radius(Weapon_weapon_spec(gun_pod_weapon_2)))));
 	x86_rep_stos32(frame, 0u, 9u);
 	OrthonormalBasisBuildFromDirection(frame, scene_hit_query + 0x14u, &ignored_3, &ignored);
 	eax_2 = MEM16(SceneHitQuery_hit_object_VA(scene_hit_query) + 0x2u);
@@ -7428,7 +7428,7 @@ uint32_t MissileLauncherResetState(uint32_t object_handle)
 
 /* The turret cannon shot's hit: sends the damage (0xF001) to what was hit and makes the effects for its
    surface. */
-uint32_t TurretCannonWeaponShotHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, uint32_t weapon)
+uint32_t TurretCannonWeaponShotHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, uint32_t weapon_handle)
 {
 	uint16_t ebx = 0;
 	uint32_t eax = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, owner = 0, scene_hit_query = 0, turret_cannon_weapon = 0, turret_cannon_weapon_2 = 0, turret_cannon_weapon_handle = 0, vector3 = 0, weapon_spec = 0, y = 0;
@@ -7436,7 +7436,7 @@ uint32_t TurretCannonWeaponShotHit(uint32_t hit, uint32_t hit_position, uint32_t
 
 	g_esp = g_esp - 0x4Cu;
 	frame = g_esp;
-	turret_cannon_weapon_handle = weapon;
+	turret_cannon_weapon_handle = weapon_handle;
 	if (turret_cannon_weapon_handle != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(turret_cannon_weapon_handle, &turret_cannon_weapon, &ignored, &ignored_2);
@@ -8147,7 +8147,7 @@ uint32_t HeavyShotWeaponStateMachine(uint32_t entry, uint32_t object, uint32_t s
    value at offset 0xE of the hit object is 0x13, creates effects 0x36 and 0x38 with EffectCreateInstance
    when it is 0xE, and otherwise creates the object's own effect id with EffectCreateInstance, returning
    0 (also 0 when the handle yields no object). */
-uint32_t DirectFireWeaponShotHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, uint32_t weapon)
+uint32_t DirectFireWeaponShotHit(uint32_t hit, uint32_t hit_position, uint32_t hit_direction, uint32_t weapon_handle)
 {
 	uint16_t eax_2 = 0;
 	uint32_t direct_fire_weapon = 0, direct_fire_weapon_2 = 0, direct_fire_weapon_handle = 0, eax = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, owner = 0, scene_hit_query = 0, vector3 = 0, y = 0;
@@ -8155,7 +8155,7 @@ uint32_t DirectFireWeaponShotHit(uint32_t hit, uint32_t hit_position, uint32_t h
 
 	g_esp = g_esp - 0x4Cu;
 	frame = g_esp;
-	direct_fire_weapon_handle = weapon;
+	direct_fire_weapon_handle = weapon_handle;
 	if (direct_fire_weapon_handle != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(direct_fire_weapon_handle, &direct_fire_weapon, &ignored, &ignored_2);

@@ -32,13 +32,13 @@ uint32_t PlayerUpdateAiming(uint32_t player_handle)
 		esi = GameObjectLastObject;
 		player = esi;
 	}
-	if (Player_entity(player) != ecx)
+	if (Player_entity_handle(player) != ecx)
 	{
 		if (player_handle_2 != ecx)
 			GameObjectFromHandle(player_handle_2, &player, &ignored, &ignored_2);
 		else
 			player = esi;
-		GameObjectFromHandle(Player_entity(player), &player, &ignored, &ignored_2);
+		GameObjectFromHandle(Player_entity_handle(player), &player, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		esi = GameObjectLastObject;
 		edi = player;
@@ -842,13 +842,13 @@ uint32_t Entity_Load(uint32_t file, uint32_t type, uint32_t family_version)
 }
 
 /* Collects what an object of any Entity type refers to that has to be saved (GameObjectCollect). */
-uint32_t Entity_Collect(uint32_t entity, uint32_t collect_list)
+uint32_t Entity_Collect(uint32_t entity_handle, uint32_t collect_list)
 {
-	uint32_t eax = 0, entity_2 = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0;
 
-	entity_2 = entity;
-	if (entity_2 != GameObjectLastHandle)
-		GameObjectFromHandle(entity_2, &eax, &ignored, &ignored_2);
+	entity_handle_2 = entity_handle;
+	if (entity_handle_2 != GameObjectLastHandle)
+		GameObjectFromHandle(entity_handle_2, &eax, &ignored, &ignored_2);
 	else
 		eax = GameObjectLastObject;
 	GameObjectCollect(MEM32(eax + 0x18Cu), collect_list);
@@ -1596,7 +1596,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 			}
 			else
 				player = GameObjectLastObject;
-			if (MEM32(ebx + 4u) == Player_entity(player))
+			if (MEM32(ebx + 4u) == Player_entity_handle(player))
 			{
 				eax = ((int32_t)esi >> 11) & 0x7Fu;
 				if ((int32_t)eax <= 0x2E)
@@ -1645,7 +1645,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 			}
 			else
 				player = GameObjectLastObject;
-			if (MEM32(ebx + 4u) != Player_entity(player))
+			if (MEM32(ebx + 4u) != Player_entity_handle(player))
 			{
 				if (player_handle != GameObjectLastHandle)
 				{
@@ -1655,7 +1655,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 				}
 				else
 					player = GameObjectLastObject;
-				if (MEM32(ebx + 4u) == Player_entity(player))
+				if (MEM32(ebx + 4u) == Player_entity_handle(player))
 				{
 					eax = StatsGetValue(0x41u);
 					if (eax == VersusKillLimit - 1u)
@@ -1702,7 +1702,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 					else
 						player = GameObjectLastObject;
 					if (player != 0u)
-						Player_entity(player) = 0u;
+						Player_entity_handle(player) = 0u;
 				}
 			}
 			else if (player_handle_3 != GameObjectLastHandle)
@@ -1710,13 +1710,13 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 				stack_60 = player_handle_3;
 				GameObjectFromHandle(stack_60, &player, &ignored, &ignored_2);
 				if (player != 0u)
-					Player_entity(player) = 0u;
+					Player_entity_handle(player) = 0u;
 			}
 			else
 			{
 				player = GameObjectLastObject;
 				if (player != 0u)
-					Player_entity(player) = 0u;
+					Player_entity_handle(player) = 0u;
 			}
 		}
 		GameObjectDestroy(esi, &ignored_3, &ignored, &ignored_2);
@@ -1734,7 +1734,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 					GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 				else
 					player = GameObjectLastObject;
-				if (MEM32(ebx + 4u) == Player_entity(player))
+				if (MEM32(ebx + 4u) == Player_entity_handle(player))
 				{
 					stack_60 = 0u;
 					stack_64 = 1u;
@@ -1752,7 +1752,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 			}
 			else
 				player = GameObjectLastObject;
-			if (MEM32(ebx + 4u) != Player_entity(player))
+			if (MEM32(ebx + 4u) != Player_entity_handle(player))
 			{
 				if (player_handle != 0u)
 				{
@@ -1760,7 +1760,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 						GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 					else
 						player = GameObjectLastObject;
-					if (MEM32(ebx + 4u) == Player_entity(player))
+					if (MEM32(ebx + 4u) == Player_entity_handle(player))
 					{
 						stack_60 = 0u;
 						stack_64 = 1u;
@@ -1788,7 +1788,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 					GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 				else
 					player = GameObjectLastObject;
-				if (MEM32(ebx + 4u) == Player_entity(player))
+				if (MEM32(ebx + 4u) == Player_entity_handle(player))
 				{
 					stack_60 = 1u;
 					stack_64 = 0u;
@@ -1806,7 +1806,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 			}
 			else
 				player = GameObjectLastObject;
-			if (MEM32(ebx + 4u) != Player_entity(player))
+			if (MEM32(ebx + 4u) != Player_entity_handle(player))
 			{
 				if (player_handle != 0u)
 				{
@@ -1814,7 +1814,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 						GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 					else
 						player = GameObjectLastObject;
-					if (MEM32(ebx + 4u) == Player_entity(player))
+					if (MEM32(ebx + 4u) == Player_entity_handle(player))
 					{
 						stack_60 = 1u;
 						stack_64 = 0u;
@@ -2258,10 +2258,10 @@ void EntityHitSceneObject(uint32_t object_handle, uint32_t arg1, uint32_t arg2, 
 		else if (player_handle != GameObjectLastHandle)
 		{
 			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
-			eax = Player_entity(player);
+			eax = Player_entity_handle(player);
 		}
 		else
-			eax = Player_entity(GameObjectLastObject);
+			eax = Player_entity_handle(GameObjectLastObject);
 		zero = MEM32(frame + 0x44u) - eax == 0u;
 		f0 = x87_cos(x87_round(7e+01 * 0.017453292f));
 		player_handle_3 = Players(zero == 0u);
@@ -2922,19 +2922,19 @@ uint32_t EntitySetAIEnabled(uint32_t entity, uint32_t enabled)
 /* Moves the camera from the chase view to the gun node over the time the unit takes to turn into sniper. */
 void PlayerViewUpdateIntoSniper(uint32_t player_view, uint32_t matrix, uint32_t position)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix_2 = 0, player = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix_2 = 0, player = 0, player_handle = 0;
 	uint32_t stack = 0, saved_position = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
 	saved_position = position;
-	player = PlayerView_player(player_view);
+	player_handle = PlayerView_player_handle(player_view);
 	ecx = GameObjectLastHandle;
 	matrix_2 = matrix;
-	if (player != ecx)
+	if (player_handle != ecx)
 	{
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		edi = GameObjectLastObject;
 	}
@@ -2943,14 +2943,14 @@ void PlayerViewUpdateIntoSniper(uint32_t player_view, uint32_t matrix, uint32_t 
 		edi = GameObjectLastObject;
 		player = edi;
 	}
-	if (Player_entity(player) != ecx)
+	if (Player_entity_handle(player) != ecx)
 	{
-		player = PlayerView_player(player_view);
-		if (player != ecx)
-			GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		player_handle = PlayerView_player_handle(player_view);
+		if (player_handle != ecx)
+			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		else
 			player = edi;
-		GameObjectFromHandle(Player_entity(player), &entity, &ignored, &ignored_2);
+		GameObjectFromHandle(Player_entity_handle(player), &entity, &ignored, &ignored_2);
 		edi = entity;
 	}
 	if (edi == 0u)
@@ -4191,7 +4191,7 @@ uint32_t EntityRemoveInvalidTargets(uint32_t eax, uint32_t player, uint32_t enti
 			return eax;
 		SoundPlayTargetLock();
 		mask = 4u;
-		return ChatterPlayRandomLine(Player_entity(player_2), entity_2, mask);
+		return ChatterPlayRandomLine(Player_entity_handle(player_2), entity_2, mask);
 	}
 	edi = 0u;
 	if ((int16_t)eax <= 0)
@@ -4225,7 +4225,7 @@ uint32_t EntityRemoveInvalidTargets(uint32_t eax, uint32_t player, uint32_t enti
 			{
 				SoundPlayTargetLock();
 				mask = 4u;
-				eax = ChatterPlayRandomLine(Player_entity(player_3), entity_2, mask);
+				eax = ChatterPlayRandomLine(Player_entity_handle(player_3), entity_2, mask);
 			}
 		}
 		edi++;
@@ -4253,7 +4253,7 @@ uint32_t EntitySetTargetOrRemoveInvalidTargets(uint32_t entity_handle, uint32_t 
 	else
 		player = GameObjectLastObject;
 	esi = saved_entity_handle;
-	if (esi == Player_entity(player))
+	if (esi == Player_entity_handle(player))
 	{
 		saved_entity = entity_2;
 		player = EntityRemoveInvalidTargets(player, player, saved_entity);
@@ -4265,7 +4265,7 @@ uint32_t EntitySetTargetOrRemoveInvalidTargets(uint32_t entity_handle, uint32_t 
 	else
 		player = GameObjectLastObject;
 	saved_entity = entity_2;
-	if (esi == Player_entity(player))
+	if (esi == Player_entity_handle(player))
 	{
 		player = EntityRemoveInvalidTargets(player, player, saved_entity);
 		return player;
@@ -4697,7 +4697,7 @@ uint32_t VeritechIsInMode(uint32_t entity, uint32_t mode)
 /* Has both players' entities drop locked targets that are no longer valid; EntityTakeDamage calls it. */
 void PlayersPruneLockTargets(void)
 {
-	uint32_t eax = 0, entity = 0, ignored = 0, ignored_2 = 0, player = 0, player_2 = 0, player_handle = 0;
+	uint32_t eax = 0, entity = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, player = 0, player_2 = 0, player_handle = 0;
 
 	ObjectHandleIsAlive(Players(0), &eax, &ignored, &ignored_2);
 	if (eax != 0u)
@@ -4710,12 +4710,12 @@ void PlayersPruneLockTargets(void)
 		}
 		else
 			player_2 = GameObjectLastObject;
-		entity = Player_entity(player_2);
-		if (entity != GameObjectLastHandle)
-			GameObjectFromHandle(entity, &entity, &ignored, &ignored_2);
+		entity_handle = Player_entity_handle(player_2);
+		if (entity_handle != GameObjectLastHandle)
+			GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
 		else
 			entity = GameObjectLastObject;
-		EntitySetTargetOrRemoveInvalidTargets(Player_entity(player_2), entity);
+		EntitySetTargetOrRemoveInvalidTargets(Player_entity_handle(player_2), entity);
 	}
 	ObjectHandleIsAlive(Players(1), &eax, &ignored, &ignored_2);
 	if (eax == 0u)
@@ -4728,14 +4728,14 @@ void PlayersPruneLockTargets(void)
 	}
 	else
 		player_2 = GameObjectLastObject;
-	entity = Player_entity(player_2);
-	if (entity == GameObjectLastHandle)
+	entity_handle = Player_entity_handle(player_2);
+	if (entity_handle == GameObjectLastHandle)
 	{
-		EntitySetTargetOrRemoveInvalidTargets(Player_entity(player_2), GameObjectLastObject);
+		EntitySetTargetOrRemoveInvalidTargets(Player_entity_handle(player_2), GameObjectLastObject);
 		return;
 	}
-	GameObjectFromHandle(entity, &entity, &ignored, &ignored_2);
-	EntitySetTargetOrRemoveInvalidTargets(Player_entity(player_2), entity);
+	GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+	EntitySetTargetOrRemoveInvalidTargets(Player_entity_handle(player_2), entity);
 }
 
 /* Scales amount by the entity's AI skill: the share factor of it goes by skill x 0.2 and the rest stays;
@@ -5389,12 +5389,12 @@ void VeritechResetPlayerView(uint32_t entity)
 
 /* The guardian's move_effects: makes the jetpack effect and the pack's thrusts when it starts boosting,
    destroys them when it stops, and makes its dust and splashes. */
-uint32_t VeritechGuardianUpdateThrust(uint32_t entity)
+uint32_t VeritechGuardianUpdateThrust(uint32_t entity_handle)
 {
 	uint8_t eax = 0, ecx = 0, last_motion_flags = 0, motion_flags = 0;
 	uint32_t effect_handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pack_weapon = 0, veritech = 0, veritech_2 = 0, veritech_handle = 0;
 
-	veritech_handle = entity;
+	veritech_handle = entity_handle;
 	if (veritech_handle != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(veritech_handle, &veritech, &ignored, &ignored_2);
@@ -7555,19 +7555,19 @@ uint32_t SkinTextApplyToObject(uint32_t object, uint32_t type, uint32_t skin_num
 }
 
 /* Paints the entity's model with a skin, as its type has it (SkinTextApplyToObject). */
-uint32_t SkinTextApplyToHandle(uint32_t entity, uint32_t skin)
+uint32_t SkinTextApplyToHandle(uint32_t entity_handle, uint32_t skin)
 {
-	uint32_t eax = 0, entity_2 = 0, ignored = 0, ignored_2 = 0, skin_number = 0;
+	uint32_t eax = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0, skin_number = 0;
 
-	entity_2 = entity;
-	if (entity_2 != GameObjectLastHandle)
-		GameObjectFromHandle(entity_2, &eax, &ignored, &ignored_2);
+	entity_handle_2 = entity_handle;
+	if (entity_handle_2 != GameObjectLastHandle)
+		GameObjectFromHandle(entity_handle_2, &eax, &ignored, &ignored_2);
 	else
 		eax = GameObjectLastObject;
 	if (eax != 0u)
 	{
 		skin_number = skin;
-		eax = SkinTextApplyToObject(MEM32(eax + 0x194u), ((int32_t)entity_2 >> 11) & 0x7Fu, skin_number);
+		eax = SkinTextApplyToObject(MEM32(eax + 0x194u), ((int32_t)entity_handle_2 >> 11) & 0x7Fu, skin_number);
 	}
 	return eax;
 }
@@ -7575,18 +7575,18 @@ uint32_t SkinTextApplyToHandle(uint32_t entity, uint32_t skin)
 /* Puts a pack on a veritech or takes it off (0 none, 1 super veritech, 2 sumo): replaces its
    pack_weapon, sets pack and pack_armor, points its spec at its mode's one for that pack, and tells its
    pilot when the sumo pack comes or goes. */
-uint32_t VeritechSetPack(uint32_t entity, uint32_t pack)
+uint32_t VeritechSetPack(uint32_t entity_handle, uint32_t pack)
 {
 	uint32_t carry = 0;
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missiles = 0, model_constants = 0, model_constants_2 = 0, pack_2 = 0, pack_weapon = 0, spec = 0, veritech = 0, veritech_2 = 0, veritech_handle = 0, weapon_handle = 0;
-	uint32_t saved_entity = 0;
+	uint32_t saved_entity_handle = 0;
 	uint32_t t1 = 0, t2 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0x38u;
 	frame = g_esp;
-	saved_entity = entity;
-	veritech_handle = entity;
+	saved_entity_handle = entity_handle;
+	veritech_handle = entity_handle;
 	if (veritech_handle != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(veritech_handle, &veritech, &ignored, &ignored_2);
@@ -7648,12 +7648,12 @@ uint32_t VeritechSetPack(uint32_t entity, uint32_t pack)
 	eax = t2 - 1u;
 	if (t2 == 1u)
 	{
-		weapon_handle = WeaponCreate(0xCu, saved_entity, Entity_model(veritech_2), 0xFFFFFFFFu, 0xFFFFFFFFu, 0u);
+		weapon_handle = WeaponCreate(0xCu, saved_entity_handle, Entity_model(veritech_2), 0xFFFFFFFFu, 0xFFFFFFFFu, 0u);
 		Veritech_pack_weapon(veritech_2) = weapon_handle;
 	}
 	else if (eax == 1u)
 	{
-		weapon_handle = WeaponCreate(0xDu, saved_entity, Entity_model(veritech_2), 0xFFFFFFFFu, 0xFFFFFFFFu, 0u);
+		weapon_handle = WeaponCreate(0xDu, saved_entity_handle, Entity_model(veritech_2), 0xFFFFFFFFu, 0xFFFFFFFFu, 0u);
 		model_constants_2 = Veritech_model_constants(veritech_2);
 		Veritech_pack_weapon(veritech_2) = weapon_handle;
 		Entity_missile_volley(veritech_2) = VeritechModel_sumo_missile_volley(model_constants_2);
@@ -7689,7 +7689,7 @@ uint32_t VeritechSetPack(uint32_t entity, uint32_t pack)
 			ecx = 0u - ecx;
 			MEM32(frame + 4u) = ((ecx - ecx - carry) & 6u) + 1u;
 			Entity_flags(veritech_2) |= eax;
-			GameObjectSendMessage(0x3E8u, saved_entity, Entity_controller(veritech_2), frame + 4u, 4u, 0u, &eax, &ignored, &ignored_2);
+			GameObjectSendMessage(0x3E8u, saved_entity_handle, Entity_controller(veritech_2), frame + 4u, 4u, 0u, &eax, &ignored, &ignored_2);
 		}
 	}
 	else if (ebx == eax)
@@ -7699,7 +7699,7 @@ uint32_t VeritechSetPack(uint32_t entity, uint32_t pack)
 		edx = 0u - edx;
 		MEM32(frame + 4u) = ((edx - edx - carry) & eax) + 6u;
 		Entity_flags(veritech_2) &= ~2u;
-		GameObjectSendMessage(0x3E8u, saved_entity, Entity_controller(veritech_2), frame + 4u, 4u, 0u, &eax, &ignored, &ignored_2);
+		GameObjectSendMessage(0x3E8u, saved_entity_handle, Entity_controller(veritech_2), frame + 4u, 4u, 0u, &eax, &ignored, &ignored_2);
 		g_esp = g_esp + 0x38u;
 		return eax;
 	}
@@ -7709,14 +7709,14 @@ uint32_t VeritechSetPack(uint32_t entity, uint32_t pack)
 
 /* Destroys a veritech's jetpack effect and thrusts and, if its model shows, makes the thrusts asked for:
    1 the guardian's, 2 the fighter's, 0 none. */
-uint32_t VeritechRemakeThrusts(uint32_t entity, uint32_t mode)
+uint32_t VeritechRemakeThrusts(uint32_t entity_handle, uint32_t mode)
 {
 	uint32_t eax = 0, effect_handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model_constants = 0, pack_weapon = 0, thrust_effect_handle = 0, veritech = 0, veritech_2 = 0, veritech_handle = 0;
 	uint32_t saved_mode = 0;
 	uint32_t t1 = 0, t2 = 0;
 
 	saved_mode = mode;
-	veritech_handle = entity;
+	veritech_handle = entity_handle;
 	if (veritech_handle != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(veritech_handle, &veritech, &ignored, &ignored_2);
@@ -8051,14 +8051,14 @@ uint32_t VeritechBattloidSpecialAction(uint32_t veritech_handle, uint32_t arg1, 
 
 /* Turns aim node 0 to where a shot would meet the entity's target, or straight ahead without one, and
    keeps that heading; the veritech's aim while it changes between battloid and sniper. */
-void EntityAimNodeAtTarget(uint32_t entity)
+void EntityAimNodeAtTarget(uint32_t entity_handle)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, speed = 0, veritech_2 = 0, veritech_3 = 0, veritech_handle = 0;
 	double f0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
-	veritech_handle = entity;
+	veritech_handle = entity_handle;
 	if (veritech_handle != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(veritech_handle, &veritech_2, &ignored, &ignored_2);
@@ -8120,14 +8120,14 @@ void EntityAimNodeAtTarget(uint32_t entity)
 
 /* Fires the sniper gun pod along the controlling player's view, as strong as sniper_charge makes it,
    spends the charge and rumbles the pad; it fires only for a player's veritech. */
-uint32_t VeritechSniperFire(uint32_t entity)
+uint32_t VeritechSniperFire(uint32_t entity_handle)
 {
 	uint32_t controller = 0, eax = 0, frame = 0, gun_pod_weapon = 0, gun_pod_weapon_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, sniper_gun_pod = 0, veritech = 0, veritech_2 = 0, veritech_handle = 0;
 	double ignored64 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
-	veritech_handle = entity;
+	veritech_handle = entity_handle;
 	if (veritech_handle != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(veritech_handle, &veritech, &ignored, &ignored_2);
@@ -8173,25 +8173,25 @@ uint32_t VeritechSniperFire(uint32_t entity)
 /* The guardian's aim function: turns aim node 1 to where a shot would meet its target and takes its gun
    out (VeritechGuardianGunsOut) or puts it away (VeritechGuardianGunsAway) by whether the target is
    within the mode's angle. */
-uint32_t ObjectUpdateTargetAngleTimedEffect(uint32_t entity)
+uint32_t ObjectUpdateTargetAngleTimedEffect(uint32_t entity_handle)
 {
 	uint8_t eax_2 = 0;
-	uint32_t eax = 0, ebp = 0, ecx = 0, entity_2 = 0, entity_3 = 0, entity_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, model = 0, speed = 0;
+	uint32_t eax = 0, ebp = 0, ecx = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, model = 0, speed = 0;
 	uint32_t saved_entity = 0;
 	uint32_t t1 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
-	entity_handle = entity;
-	if (entity_handle != GameObjectLastHandle)
-		GameObjectFromHandle(entity_handle, &entity_2, &ignored, &ignored_2);
+	entity_handle_2 = entity_handle;
+	if (entity_handle_2 != GameObjectLastHandle)
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 	else
-		entity_2 = GameObjectLastObject;
-	saved_entity = entity_2;
-	if (entity_handle != GameObjectLastHandle)
+		entity = GameObjectLastObject;
+	saved_entity = entity;
+	if (entity_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(entity_handle, &entity_2, &ignored, &ignored_2);
-		entity_3 = entity_2;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
+		entity_3 = entity;
 	}
 	else
 		entity_3 = GameObjectLastObject;
@@ -8501,7 +8501,7 @@ uint32_t VeritechFindMissile(uint32_t entity_handle, uint32_t entity, uint32_t u
 		}
 		else
 			player = GameObjectLastObject;
-		if (saved_entity_handle != Player_entity(player))
+		if (saved_entity_handle != Player_entity_handle(player))
 		{
 			player_handle = Players(1);
 			if (player_handle != GameObjectLastHandle)
@@ -8759,7 +8759,7 @@ uint32_t VeritechUpdate(uint32_t arg0, uint32_t arg1, uint32_t arg2)
 				player = GameObjectLastObject;
 			ecx = saved_ecx;
 			if (player != ebp)
-				Player_entity(player) = ebp;
+				Player_entity_handle(player) = ebp;
 			GameObjectDestroy(ecx, &player, &ignored, &ignored_2);
 			return player;
 		}
@@ -13451,15 +13451,15 @@ uint32_t MechMotionsInitFootsteps(uint32_t arg0)
 
 /* The walkers' ground-effects slot (+0x90 of the standard pod and 15 more types):
    EntityUpdateDustAndSplash on the entity of the handle, with kind 0. */
-uint32_t EntityUpdateWalkerDustAndSplash(uint32_t entity)
+uint32_t EntityUpdateWalkerDustAndSplash(uint32_t entity_handle)
 {
-	uint32_t entity_2 = 0, entity_handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t entity = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0;
 
-	entity_handle = entity;
-	if (entity_handle == GameObjectLastHandle)
+	entity_handle_2 = entity_handle;
+	if (entity_handle_2 == GameObjectLastHandle)
 		return EntityUpdateDustAndSplash(GameObjectLastObject, 0u);
-	GameObjectFromHandle(entity_handle, &entity_2, &ignored, &ignored_2);
-	return EntityUpdateDustAndSplash(entity_2, 0u);
+	GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
+	return EntityUpdateDustAndSplash(entity, 0u);
 }
 
 /* Not a function: the return of EntityUpdateWalkerDustAndSplash, which the disassembler cut off as a
@@ -16636,34 +16636,34 @@ uint32_t ZenHeavyMissileTurret_Shutdown(void)
 
 /* The heavy missile turret's aim function: turns its launcher a step toward the target until it points
    within about five degrees, and holds its fire trigger while the launcher bears on it. */
-uint32_t EntityAimModelAtTarget(uint32_t entity)
+uint32_t EntityAimModelAtTarget(uint32_t entity_handle)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, entity_2 = 0, entity_3 = 0, entity_4 = 0, entity_handle = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_handle_2 = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	uint32_t stack_94 = 0, stack_98 = 0, stack_9C = 0;
 	float stack = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	g_esp = g_esp - 0x7Cu;
 	frame = g_esp;
-	entity_handle = entity;
-	if (entity_handle != GameObjectLastHandle)
+	entity_handle_2 = entity_handle;
+	if (entity_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(entity_handle, &entity_2, &ignored, &ignored_2);
-		entity_3 = entity_2;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
+		entity_2 = entity;
+	}
+	else
+		entity_2 = GameObjectLastObject;
+	if (entity_handle_2 != GameObjectLastHandle)
+	{
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
+		entity_3 = entity;
 	}
 	else
 		entity_3 = GameObjectLastObject;
-	if (entity_handle != GameObjectLastHandle)
-	{
-		GameObjectFromHandle(entity_handle, &entity_2, &ignored, &ignored_2);
-		entity_4 = entity_2;
-	}
-	else
-		entity_4 = GameObjectLastObject;
-	eax = ObjectGetTargetHandle(entity_4);
+	eax = ObjectGetTargetHandle(entity_3);
 	if (eax != GameObjectLastHandle)
 	{
-		eax = ObjectGetTargetHandle(entity_4);
+		eax = ObjectGetTargetHandle(entity_3);
 		GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
 		esi = eax;
 	}
@@ -16677,7 +16677,7 @@ uint32_t EntityAimModelAtTarget(uint32_t entity)
 			g_esp = g_esp + 0x7Cu;
 			return eax;
 		}
-		ObjectGetBoneWorldTransform(Entity_model(entity_3), eax, frame + 0x34u, frame + 0x18u);
+		ObjectGetBoneWorldTransform(Entity_model(entity_2), eax, frame + 0x34u, frame + 0x18u);
 		ebx = esi + 0xB8u;
 		ecx = frame + 0x18u;
 		eax = frame;
@@ -16706,13 +16706,13 @@ uint32_t EntityAimModelAtTarget(uint32_t entity)
 		ecx = frame + 0xCu;
 		t3 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
 		MEMF(frame + 0x30u) = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-		eax = Entity_flags(entity_3);
+		eax = Entity_flags(entity_2);
 		if (!(x87_CIacos(0x536EAu, stack) < 1.8e+02))
 			eax &= ~4u;
 		else
 			eax |= 4u;
 		f0 = stack;
-		Entity_flags(entity_3) = eax;
+		Entity_flags(entity_2) = eax;
 		t4 = 0.9961f;
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
 		if (f0 > t4)
@@ -16720,7 +16720,7 @@ uint32_t EntityAimModelAtTarget(uint32_t entity)
 			g_esp = g_esp + 0x7Cu;
 			return eax;
 		}
-		ObjectGetBoneTransform(Entity_model(entity_3), ZenHeavyMissileTurretLauncherNode, frame + 0x34u, frame + 0x18u);
+		ObjectGetBoneTransform(Entity_model(entity_2), ZenHeavyMissileTurretLauncherNode, frame + 0x34u, frame + 0x18u);
 		if (!(FLOAT_AT(frame + 0x30u) > 0.0f))
 		{
 			stack_94 = frame + 0x34u;
@@ -16734,7 +16734,7 @@ uint32_t EntityAimModelAtTarget(uint32_t entity)
 			stack_9C = frame + 0x58u;
 		}
 		Matrix3x3Multiply(stack_9C, stack_98, stack_94);
-		eax = ObjectSetBoneTransform(Entity_model(entity_3), ZenHeavyMissileTurretLauncherNode, frame + 0x58u, frame + 0x18u);
+		eax = ObjectSetBoneTransform(Entity_model(entity_2), ZenHeavyMissileTurretLauncherNode, frame + 0x58u, frame + 0x18u);
 	}
 	g_esp = g_esp + 0x7Cu;
 	return eax;
@@ -17307,34 +17307,34 @@ uint32_t ZenLightMissileTurret_Shutdown(void)
 
 /* Turns the light missile turret's launcher a step toward its target until it points at it to within
    five degrees. */
-uint32_t ObjectAimModelNodeAtTarget(uint32_t entity)
+uint32_t ObjectAimModelNodeAtTarget(uint32_t entity_handle)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, entity_2 = 0, entity_3 = 0, entity_4 = 0, entity_handle = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_handle_2 = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	uint32_t stack_94 = 0, stack_98 = 0, stack_9C = 0;
 	float stack = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	g_esp = g_esp - 0x7Cu;
 	frame = g_esp;
-	entity_handle = entity;
-	if (entity_handle != GameObjectLastHandle)
+	entity_handle_2 = entity_handle;
+	if (entity_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(entity_handle, &entity_2, &ignored, &ignored_2);
-		entity_3 = entity_2;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
+		entity_2 = entity;
+	}
+	else
+		entity_2 = GameObjectLastObject;
+	if (entity_handle_2 != GameObjectLastHandle)
+	{
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
+		entity_3 = entity;
 	}
 	else
 		entity_3 = GameObjectLastObject;
-	if (entity_handle != GameObjectLastHandle)
-	{
-		GameObjectFromHandle(entity_handle, &entity_2, &ignored, &ignored_2);
-		entity_4 = entity_2;
-	}
-	else
-		entity_4 = GameObjectLastObject;
-	eax = ObjectGetTargetHandle(entity_4);
+	eax = ObjectGetTargetHandle(entity_3);
 	if (eax != GameObjectLastHandle)
 	{
-		eax = ObjectGetTargetHandle(entity_4);
+		eax = ObjectGetTargetHandle(entity_3);
 		GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
 		esi = eax;
 	}
@@ -17345,7 +17345,7 @@ uint32_t ObjectAimModelNodeAtTarget(uint32_t entity)
 		eax = ZenLightMissileTurretLauncherNode;
 		if (eax != 0u)
 		{
-			ObjectGetBoneWorldTransform(Entity_model(entity_3), eax, frame + 0x34u, frame + 0x18u);
+			ObjectGetBoneWorldTransform(Entity_model(entity_2), eax, frame + 0x34u, frame + 0x18u);
 			ebx = esi + 0xB8u;
 			ecx = frame + 0x18u;
 			eax = frame;
@@ -17383,7 +17383,7 @@ uint32_t ObjectAimModelNodeAtTarget(uint32_t entity)
 				g_esp = g_esp + 0x7Cu;
 				return eax;
 			}
-			ObjectGetBoneTransform(Entity_model(entity_3), ZenLightMissileTurretLauncherNode, frame + 0x34u, frame + 0x18u);
+			ObjectGetBoneTransform(Entity_model(entity_2), ZenLightMissileTurretLauncherNode, frame + 0x34u, frame + 0x18u);
 			if (!(FLOAT_AT(frame + 0x30u) > 0.0f))
 			{
 				stack_94 = frame + 0x34u;
@@ -17397,7 +17397,7 @@ uint32_t ObjectAimModelNodeAtTarget(uint32_t entity)
 				stack_9C = frame + 0x58u;
 			}
 			Matrix3x3Multiply(stack_9C, stack_98, stack_94);
-			eax = ObjectSetBoneTransform(Entity_model(entity_3), ZenLightMissileTurretLauncherNode, frame + 0x58u, frame + 0x18u);
+			eax = ObjectSetBoneTransform(Entity_model(entity_2), ZenLightMissileTurretLauncherNode, frame + 0x58u, frame + 0x18u);
 		}
 	}
 	g_esp = g_esp + 0x7Cu;
@@ -17713,40 +17713,40 @@ void ZenLightMissileTurret_Register(uint32_t family)
 
 /* The cruiser turret's aim function: turns its two barrels' aim nodes to the point where its target will
    be (EntityComputeLeadPoint). */
-uint32_t ObjectSetNodePositionsFromRaySphereIntersect(uint32_t entity)
+uint32_t ObjectSetNodePositionsFromRaySphereIntersect(uint32_t entity_handle)
 {
-	uint32_t eax = 0, entity_2 = 0, entity_3 = 0, entity_handle = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, entity = 0, entity_2 = 0, entity_handle_2 = 0, frame = 0, ignored = 0, ignored_2 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
-	entity_handle = entity;
-	if (entity_handle != GameObjectLastHandle)
+	entity_handle_2 = entity_handle;
+	if (entity_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(entity_handle, &entity_2, &ignored, &ignored_2);
-		entity_3 = entity_2;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
+		entity_2 = entity;
 	}
 	else
-		entity_3 = GameObjectLastObject;
-	eax = ObjectGetTargetHandle(entity_3);
+		entity_2 = GameObjectLastObject;
+	eax = ObjectGetTargetHandle(entity_2);
 	if (eax == GameObjectLastHandle)
 	{
 		eax = GameObjectLastObject;
 		if (eax != 0u)
 		{
-			EntityComputeLeadPoint(entity_3 + 8u, eax + 0x14u, eax, MEM32(WeaponSpec_speed(Entity_gun_spec(entity_3))), frame);
-			ObjectSetNodePosition(Entity_model(entity_3), 0u, frame);
-			eax = ObjectSetNodePosition(Entity_model(entity_3), 1u, frame);
+			EntityComputeLeadPoint(entity_2 + 8u, eax + 0x14u, eax, MEM32(WeaponSpec_speed(Entity_gun_spec(entity_2))), frame);
+			ObjectSetNodePosition(Entity_model(entity_2), 0u, frame);
+			eax = ObjectSetNodePosition(Entity_model(entity_2), 1u, frame);
 		}
 		g_esp = g_esp + 0xCu;
 		return eax;
 	}
-	eax = ObjectGetTargetHandle(entity_3);
+	eax = ObjectGetTargetHandle(entity_2);
 	GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
 	if (eax != 0u)
 	{
-		EntityComputeLeadPoint(entity_3 + 8u, eax + 0x14u, eax, MEM32(WeaponSpec_speed(Entity_gun_spec(entity_3))), frame);
-		ObjectSetNodePosition(Entity_model(entity_3), 0u, frame);
-		eax = ObjectSetNodePosition(Entity_model(entity_3), 1u, frame);
+		EntityComputeLeadPoint(entity_2 + 8u, eax + 0x14u, eax, MEM32(WeaponSpec_speed(Entity_gun_spec(entity_2))), frame);
+		ObjectSetNodePosition(Entity_model(entity_2), 0u, frame);
+		eax = ObjectSetNodePosition(Entity_model(entity_2), 1u, frame);
 	}
 	g_esp = g_esp + 0xCu;
 	return eax;
@@ -21910,7 +21910,7 @@ void MissileIgnite(uint32_t missile, uint32_t entry, uint32_t missile_handle, ui
    otherwise it drifts (MissileIntegrateDrift) for it first. */
 void MissileLeaveTube(uint32_t missile, uint32_t entry, uint32_t missile_handle, uint32_t time)
 {
-	uint32_t camera = 0, controller = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, frame = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_2 = 0, missile_launcher = 0, missile_launcher_2 = 0, missile_launcher_handle = 0, missile_spec = 0, model = 0, player = 0, player_2 = 0, warheads = 0, warheads_2 = 0;
+	uint32_t camera = 0, controller = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle = 0, frame = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_2 = 0, missile_launcher = 0, missile_launcher_2 = 0, missile_launcher_handle = 0, missile_spec = 0, model = 0, player = 0, player_2 = 0, warheads = 0, warheads_2 = 0;
 	uint32_t stack = 0, stack_64 = 0, stack_68 = 0, saved_time = 0, saved_missile_handle = 0, saved_entry = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, f2 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
 
@@ -21975,10 +21975,10 @@ void MissileLeaveTube(uint32_t missile, uint32_t entry, uint32_t missile_handle,
 		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t3;
-		entity = Player_entity(player_2);
+		entity_handle = Player_entity_handle(player_2);
 		camera = PlayerView_camera(Player_view_VA(player_2));
 		MEM32(frame + 0x28u) = MEM32(player_2 + 0x38u);
-		MEM32(frame + 0x2Cu) = entity;
+		MEM32(frame + 0x2Cu) = entity_handle;
 		MEM32(frame + 0x30u) = camera;
 		MEM32(frame + 4u) = frame + 0x40u;
 		MEM32(frame) = frame + 0x28u;
@@ -22257,7 +22257,7 @@ void Missile_ExplodeOnTarget(uint32_t missile, uint32_t missile_handle, uint32_t
 			GameObjectFromHandle(player_handle, &player, &ignored_2, &ignored_3);
 		else
 			player = GameObjectLastObject;
-		if (MEM32(esi + 4u) == Player_entity(player))
+		if (MEM32(esi + 4u) == Player_entity_handle(player))
 			StatsAccumulateValue(4u, 0u, 1u);
 	}
 	GameObjectDestroy(saved_missile_handle, &ignored, &ignored_2, &ignored_3);
@@ -29465,17 +29465,17 @@ void ExcaliburStopAiming(uint32_t entity, uint32_t arg0)
 
 /* The aim function of the Excalibur and the Raider X: turns aim nodes 0, 2 and 1 to where a shot would
    meet the target. */
-uint32_t DestroidAimNodes(uint32_t entity)
+uint32_t DestroidAimNodes(uint32_t entity_handle)
 {
-	uint32_t eax = 0, entity_2 = 0, entity_3 = 0, entity_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, speed = 0;
+	uint32_t eax = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, speed = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
-	entity_handle = entity;
-	if (entity_handle != GameObjectLastHandle)
+	entity_handle_2 = entity_handle;
+	if (entity_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(entity_handle, &entity_2, &ignored, &ignored_2);
-		entity_3 = entity_2;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
+		entity_3 = entity;
 	}
 	else
 		entity_3 = GameObjectLastObject;
@@ -33277,12 +33277,12 @@ uint32_t FemalePowerArmorSpecialAction(uint32_t entity_handle, uint32_t arg1, ui
 
 /* The female power armour's move effects on the ground: makes the two thruster effects when motion flag
    8 comes on and destroys them when it goes off, then the dust and splash. */
-uint32_t FemalePowerArmorUpdateThrusterEffects(uint32_t entity)
+uint32_t FemalePowerArmorUpdateThrusterEffects(uint32_t entity_handle)
 {
 	uint8_t eax = 0, ecx = 0, last_motion_flags = 0, motion_flags = 0;
 	uint32_t edi = 0, effect_handle = 0, female_power_armor = 0, female_power_armor_2 = 0, female_power_armor_handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, thruster_right_effect = 0;
 
-	female_power_armor_handle = entity;
+	female_power_armor_handle = entity_handle;
 	if (female_power_armor_handle != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(female_power_armor_handle, &female_power_armor, &ignored, &ignored_2);
@@ -33819,7 +33819,7 @@ uint32_t PowerArmorDeliverAIEvent(uint32_t entity, uint32_t data)
    restarts the aim motion while aiming. */
 uint32_t FemalePowerArmorSetWeaponMode(uint32_t data, uint32_t entity_handle, uint32_t entity)
 {
-	uint32_t armor = 0, auto_cannon = 0, data_2 = 0, direct_fire_weapon = 0, direct_fire_weapon_handle = 0, eax = 0, ecx = 0, female_power_armor = 0, ignored = 0, ignored_2 = 0, laser = 0, missile_launcher = 0, weapon_spec = 0;
+	uint32_t armor = 0, auto_cannon = 0, data_2 = 0, direct_fire_weapon = 0, direct_fire_weapon_handle = 0, eax = 0, ecx = 0, female_power_armor = 0, ignored = 0, ignored_2 = 0, laser = 0, missile_launcher = 0, missile_launcher_handle = 0, weapon_spec = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
 	data_2 = data;
@@ -33853,9 +33853,9 @@ uint32_t FemalePowerArmorSetWeaponMode(uint32_t data, uint32_t entity_handle, ui
 			else
 				Entity_gun_spec(female_power_armor) = Weapon_weapon_spec(GameObjectLastObject);
 		}
-		missile_launcher = FemalePowerArmor_missile_launcher(female_power_armor);
-		if (missile_launcher != GameObjectLastHandle)
-			GameObjectFromHandle(missile_launcher, &missile_launcher, &ignored, &ignored_2);
+		missile_launcher_handle = FemalePowerArmor_missile_launcher_handle(female_power_armor);
+		if (missile_launcher_handle != GameObjectLastHandle)
+			GameObjectFromHandle(missile_launcher_handle, &missile_launcher, &ignored, &ignored_2);
 		else
 			missile_launcher = GameObjectLastObject;
 		weapon_spec = Weapon_weapon_spec(missile_launcher);
@@ -33898,10 +33898,10 @@ uint32_t FemalePowerArmorSetWeaponMode(uint32_t data, uint32_t entity_handle, ui
 			else
 				Entity_gun_spec(female_power_armor) = Weapon_weapon_spec(GameObjectLastObject);
 		}
-		missile_launcher = FemalePowerArmor_missile_launcher(female_power_armor);
-		if (missile_launcher != GameObjectLastHandle)
+		missile_launcher_handle = FemalePowerArmor_missile_launcher_handle(female_power_armor);
+		if (missile_launcher_handle != GameObjectLastHandle)
 		{
-			GameObjectFromHandle(missile_launcher, &missile_launcher, &ignored, &ignored_2);
+			GameObjectFromHandle(missile_launcher_handle, &missile_launcher, &ignored, &ignored_2);
 			weapon_spec = Weapon_weapon_spec(missile_launcher);
 			Entity_fire(female_power_armor) = FemalePowerArmorFireAutoCannonsAndMissiles_VA;
 		}
@@ -34270,7 +34270,7 @@ uint32_t FemalePowerArmorInitMotionAndEffectsForState(uint32_t entity_handle, ui
    its functions and goes to state 0, 1 or 2 as the EntityStart mode says. */
 void FemalePowerArmorInit(uint32_t entity, uint32_t entry, uint32_t entity_handle, uint32_t data)
 {
-	uint32_t auto_cannon = 0, data_2 = 0, direct_fire_weapon = 0, direct_fire_weapon_handle = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, laser = 0, missile_launcher = 0, model = 0, model_2 = 0, weapon = 0, weapon_handle = 0;
+	uint32_t auto_cannon = 0, data_2 = 0, direct_fire_weapon = 0, direct_fire_weapon_handle = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, laser = 0, missile_launcher_handle = 0, model = 0, model_2 = 0, weapon = 0, weapon_handle = 0;
 	uint32_t stack = 0, saved_edi = 0, saved_data = 0, saved_entity_handle = 0, saved_entry = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
@@ -34396,16 +34396,16 @@ void FemalePowerArmorInit(uint32_t entity, uint32_t entry, uint32_t entity_handl
 			Entity_gun_spec(entity) = Weapon_weapon_spec(GameObjectLastObject);
 	}
 	weapon_handle = WeaponCreate(0xBu, ebp, ebx, 0xFFFFFFFFu, 0xFFFFFFFFu, entity + 0xB0u);
-	FemalePowerArmor_missile_launcher(entity) = weapon_handle;
+	FemalePowerArmor_missile_launcher_handle(entity) = weapon_handle;
 	if (weapon_handle != GameObjectLastHandle)
 		GameObjectFromHandle(weapon_handle, &weapon, &ignored, &ignored_2);
 	else
 		weapon = GameObjectLastObject;
 	data_2 = FemalePowerArmor_model_constants(entity) + 0x654u;
-	missile_launcher = FemalePowerArmor_missile_launcher(entity);
+	missile_launcher_handle = FemalePowerArmor_missile_launcher_handle(entity);
 	Entity_launcher_spec(entity) = Weapon_weapon_spec(weapon);
 	FemalePowerArmor_weapon_mode(entity) = ebx;
-	MissileLauncherSetData(missile_launcher, data_2);
+	MissileLauncherSetData(missile_launcher_handle, data_2);
 	game_object_entry = saved_entry;
 	edi = Entity_flags(entity) & ~0x4000u;
 	Entity_move(entity) = EntityMoveOnGround_VA;
@@ -37657,18 +37657,18 @@ uint32_t UnitDisableWeaponSlots(uint32_t entity)
 
 /* The Pod Officer sled's aim function: in weapon mode 0 turns aim node 0 straight at the target, in mode
    1 turns nodes 1 and 2 to where a shot would meet it. */
-uint32_t UnitAimWeaponsAtTarget(uint32_t entity)
+uint32_t UnitAimWeaponsAtTarget(uint32_t entity_handle)
 {
-	uint32_t eax = 0, ecx = 0, entity_2 = 0, entity_3 = 0, entity_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, speed = 0;
+	uint32_t eax = 0, ecx = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, speed = 0;
 	uint32_t t1 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
-	entity_handle = entity;
-	if (entity_handle != GameObjectLastHandle)
+	entity_handle_2 = entity_handle;
+	if (entity_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(entity_handle, &entity_2, &ignored, &ignored_2);
-		entity_3 = entity_2;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
+		entity_3 = entity;
 	}
 	else
 		entity_3 = GameObjectLastObject;
@@ -37809,7 +37809,7 @@ uint32_t PodOfficerSledFireArmCannonAndMissiles(uint32_t own_handle, uint32_t ar
    the five thrust and trail effects on its model and its move, ground-effect, aim and fire functions. */
 void PodOfficerSledInit(uint32_t data, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
-	uint32_t arm_cannon = 0, direct_fire_weapon = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, effect_handle = 0, entity_handle_2 = 0, flags = 0, flags_2 = 0, game_object_entry = 0, heavy_cannon = 0, heavy_shot_weapon = 0, ignored = 0, ignored_2 = 0, missile_launcher = 0, model_3 = 0, model_4 = 0, weapon_handle = 0, weapon_spec = 0;
+	uint32_t arm_cannon = 0, direct_fire_weapon = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, effect_handle = 0, entity_handle_2 = 0, flags = 0, flags_2 = 0, game_object_entry = 0, heavy_cannon = 0, heavy_shot_weapon = 0, ignored = 0, ignored_2 = 0, missile_launcher = 0, missile_launcher_handle = 0, model_3 = 0, model_4 = 0, weapon_handle = 0, weapon_spec = 0;
 	uint32_t saved_entry = 0;
 	uint32_t t1 = 0, t2 = 0;
 
@@ -37824,17 +37824,17 @@ void PodOfficerSledInit(uint32_t data, uint32_t entity_handle, uint32_t entity, 
 	edi = 0u;
 	PodOfficerSled_heavy_cannon(entity) = weapon_handle;
 	weapon_handle = WeaponCreate(0xEu, entity_handle_2, 0u, 0xFFFFFFFFu, 0xFFFFFFFFu, entity + 0xB0u);
-	PodOfficerSled_missile_launcher(entity) = weapon_handle;
+	PodOfficerSled_missile_launcher_handle(entity) = weapon_handle;
 	heavy_cannon = PodOfficerSled_heavy_cannon(entity);
 	if (heavy_cannon != GameObjectLastHandle)
 		GameObjectFromHandle(heavy_cannon, &heavy_shot_weapon, &ignored, &ignored_2);
 	else
 		heavy_shot_weapon = GameObjectLastObject;
 	weapon_spec = Weapon_weapon_spec(heavy_shot_weapon);
-	missile_launcher = PodOfficerSled_missile_launcher(entity);
+	missile_launcher_handle = PodOfficerSled_missile_launcher_handle(entity);
 	Entity_gun_spec(entity) = weapon_spec;
-	if (missile_launcher != GameObjectLastHandle)
-		GameObjectFromHandle(missile_launcher, &missile_launcher, &ignored, &ignored_2);
+	if (missile_launcher_handle != GameObjectLastHandle)
+		GameObjectFromHandle(missile_launcher_handle, &missile_launcher, &ignored, &ignored_2);
 	else
 		missile_launcher = GameObjectLastObject;
 	Entity_launcher_spec(entity) = Weapon_weapon_spec(missile_launcher);
@@ -37890,7 +37890,7 @@ void PodOfficerSledInit(uint32_t data, uint32_t entity_handle, uint32_t entity, 
 		DirectFireWeapon_barrel_offsets_BITS(direct_fire_weapon)[13] = 0x3FE66666u;
 		DirectFireWeapon_barrel_offsets_BITS(direct_fire_weapon)[14] = 0xBF000000u;
 	}
-	MissileLauncherSetData(PodOfficerSled_missile_launcher(entity), PodOfficerSledMissileLauncherData_VA);
+	MissileLauncherSetData(PodOfficerSled_missile_launcher_handle(entity), PodOfficerSledMissileLauncherData_VA);
 	EffectCreateInstance(0x20u, Entity_model(entity), PodOfficerSledNodes_thruster_02(PodOfficerSledNodeTable_VA), edi, edi, edi, edi, &effect_handle, &ignored);
 	PodOfficerSled_thrusts(entity)[0] = effect_handle;
 	EffectCreateInstance(0x20u, Entity_model(entity), PodOfficerSledNodes_thruster_1(PodOfficerSledNodeTable_VA), edi, edi, edi, edi, &effect_handle, &ignored);
@@ -37955,7 +37955,7 @@ uint32_t PodOfficerSledDestroy(uint32_t entity, uint32_t entry)
    with them; while it is aiming the aim nodes change with it (PodOfficerSledEnableAimNodes). */
 uint32_t PodOfficerSledSetWeaponMode(uint32_t entity, uint32_t data)
 {
-	uint32_t arm_cannon = 0, direct_fire_weapon = 0, eax = 0, heavy_cannon = 0, heavy_shot_weapon = 0, ignored = 0, ignored_2 = 0, missile_launcher = 0, pod_officer_sled = 0, weapon_spec = 0;
+	uint32_t arm_cannon = 0, direct_fire_weapon = 0, eax = 0, heavy_cannon = 0, heavy_shot_weapon = 0, ignored = 0, ignored_2 = 0, missile_launcher = 0, missile_launcher_handle = 0, pod_officer_sled = 0, weapon_spec = 0;
 	uint32_t t1 = 0;
 
 	pod_officer_sled = entity;
@@ -37972,10 +37972,10 @@ uint32_t PodOfficerSledSetWeaponMode(uint32_t entity, uint32_t data)
 		else
 			heavy_shot_weapon = GameObjectLastObject;
 		weapon_spec = Weapon_weapon_spec(heavy_shot_weapon);
-		missile_launcher = PodOfficerSled_missile_launcher(pod_officer_sled);
+		missile_launcher_handle = PodOfficerSled_missile_launcher_handle(pod_officer_sled);
 		Entity_gun_spec(pod_officer_sled) = weapon_spec;
-		if (missile_launcher != GameObjectLastHandle)
-			GameObjectFromHandle(missile_launcher, &missile_launcher, &ignored, &ignored_2);
+		if (missile_launcher_handle != GameObjectLastHandle)
+			GameObjectFromHandle(missile_launcher_handle, &missile_launcher, &ignored, &ignored_2);
 		else
 			missile_launcher = GameObjectLastObject;
 		Entity_launcher_spec(pod_officer_sled) = Weapon_weapon_spec(missile_launcher);
@@ -38003,9 +38003,9 @@ uint32_t PodOfficerSledSetWeaponMode(uint32_t entity, uint32_t data)
 		else
 			direct_fire_weapon = GameObjectLastObject;
 		Entity_gun_spec(pod_officer_sled) = Weapon_weapon_spec(direct_fire_weapon);
-		missile_launcher = PodOfficerSled_missile_launcher(pod_officer_sled);
-		if (missile_launcher != GameObjectLastHandle)
-			GameObjectFromHandle(missile_launcher, &missile_launcher, &ignored, &ignored_2);
+		missile_launcher_handle = PodOfficerSled_missile_launcher_handle(pod_officer_sled);
+		if (missile_launcher_handle != GameObjectLastHandle)
+			GameObjectFromHandle(missile_launcher_handle, &missile_launcher, &ignored, &ignored_2);
 		else
 			missile_launcher = GameObjectLastObject;
 		Entity_launcher_spec(pod_officer_sled) = Weapon_weapon_spec(missile_launcher);
@@ -60780,7 +60780,7 @@ uint32_t FighterPodFireGun(uint32_t ecx, uint32_t entity_handle)
    missile launcher, and its move, aim and fire functions. */
 void FighterPodInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uint32_t entry)
 {
-	uint32_t direct_fire_weapon = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, effect_handle = 0, entity_handle_2 = 0, flags = 0, game_object_entry = 0, gun = 0, ignored = 0, ignored_2 = 0, missile_launcher = 0, model = 0, model_4 = 0, weapon_handle = 0, weapon_spec = 0, weapon_spec_2 = 0;
+	uint32_t direct_fire_weapon = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, effect_handle = 0, entity_handle_2 = 0, flags = 0, game_object_entry = 0, gun = 0, ignored = 0, ignored_2 = 0, missile_launcher = 0, missile_launcher_handle = 0, model = 0, model_4 = 0, weapon_handle = 0, weapon_spec = 0, weapon_spec_2 = 0;
 	uint32_t saved_entry = 0;
 	uint32_t t1 = 0, t2 = 0;
 
@@ -60803,17 +60803,17 @@ void FighterPodInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uin
 	weapon_handle = WeaponCreate(0x15u, entity_handle_2, model_4, FighterPodFrontGunNode, 0xFFFFFFFFu, entity + 0xA8u);
 	FighterPod_gun(entity) = weapon_handle;
 	weapon_handle = WeaponCreate(8u, entity_handle_2, 0u, 0xFFFFFFFFu, 0xFFFFFFFFu, entity + 0xB0u);
-	FighterPod_missile_launcher(entity) = weapon_handle;
+	FighterPod_missile_launcher_handle(entity) = weapon_handle;
 	gun = FighterPod_gun(entity);
 	if (gun != GameObjectLastHandle)
 		GameObjectFromHandle(gun, &direct_fire_weapon, &ignored, &ignored_2);
 	else
 		direct_fire_weapon = GameObjectLastObject;
 	weapon_spec = Weapon_weapon_spec(direct_fire_weapon);
-	missile_launcher = FighterPod_missile_launcher(entity);
+	missile_launcher_handle = FighterPod_missile_launcher_handle(entity);
 	Entity_gun_spec(entity) = weapon_spec;
-	if (missile_launcher != GameObjectLastHandle)
-		GameObjectFromHandle(missile_launcher, &missile_launcher, &ignored, &ignored_2);
+	if (missile_launcher_handle != GameObjectLastHandle)
+		GameObjectFromHandle(missile_launcher_handle, &missile_launcher, &ignored, &ignored_2);
 	else
 		missile_launcher = GameObjectLastObject;
 	weapon_spec_2 = Weapon_weapon_spec(missile_launcher);
@@ -60855,7 +60855,7 @@ void FighterPodInit(uint32_t start, uint32_t entity_handle, uint32_t entity, uin
 			ecx += 4u;
 		} while (t2 != 1u);
 	}
-	MissileLauncherSetData(FighterPod_missile_launcher(entity), FighterPodMissileLauncherData_VA);
+	MissileLauncherSetData(FighterPod_missile_launcher_handle(entity), FighterPodMissileLauncherData_VA);
 	flags = Entity_flags(entity);
 	game_object_entry = saved_entry;
 	Entity_aim(entity) = ebx;
@@ -60897,7 +60897,7 @@ void FighterPodCreateSceneObject(uint32_t entity)
    no fire function. */
 void FighterPodSetWeaponMode(uint32_t data, uint32_t entity)
 {
-	uint32_t direct_fire_weapon = 0, eax = 0, gun = 0, ignored = 0, ignored_2 = 0, missile_launcher = 0, weapon_spec = 0;
+	uint32_t direct_fire_weapon = 0, eax = 0, gun = 0, ignored = 0, ignored_2 = 0, missile_launcher = 0, missile_launcher_handle = 0, weapon_spec = 0;
 	uint32_t t1 = 0;
 
 	eax = MEM32(data);
@@ -60913,10 +60913,10 @@ void FighterPodSetWeaponMode(uint32_t data, uint32_t entity)
 		else
 			direct_fire_weapon = GameObjectLastObject;
 		weapon_spec = Weapon_weapon_spec(direct_fire_weapon);
-		missile_launcher = FighterPod_missile_launcher(entity);
+		missile_launcher_handle = FighterPod_missile_launcher_handle(entity);
 		Entity_gun_spec(entity) = weapon_spec;
-		if (missile_launcher != GameObjectLastHandle)
-			GameObjectFromHandle(missile_launcher, &missile_launcher, &ignored, &ignored_2);
+		if (missile_launcher_handle != GameObjectLastHandle)
+			GameObjectFromHandle(missile_launcher_handle, &missile_launcher, &ignored, &ignored_2);
 		else
 			missile_launcher = GameObjectLastObject;
 		Entity_launcher_spec(entity) = Weapon_weapon_spec(missile_launcher);

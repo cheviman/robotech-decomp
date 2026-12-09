@@ -2067,26 +2067,26 @@ uint32_t ScreenDrawElementsOverScene(uint32_t parent)
 /* Places the camera at the node the view follows. */
 void PlayerViewUpdateFromNode(uint32_t object, uint32_t matrix, uint32_t position)
 {
-	uint32_t eax = 0, ecx = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_2 = 0, player_3 = 0, position_2 = 0;
+	uint32_t eax = 0, ecx = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_2 = 0, player_handle = 0, player_handle_3 = 0, position_2 = 0;
 	uint32_t saved_matrix = 0;
 
 	saved_matrix = matrix;
-	player = PlayerView_player(object);
+	player_handle = PlayerView_player_handle(object);
 	ecx = GameObjectLastHandle;
-	if (player != ecx)
+	if (player_handle != ecx)
 	{
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
-		player_3 = GameObjectLastObject;
+		player_2 = GameObjectLastObject;
 	}
 	else
 	{
-		player_3 = GameObjectLastObject;
-		player = player_3;
+		player_2 = GameObjectLastObject;
+		player = player_2;
 	}
-	if (Player_entity(player) == ecx)
+	if (Player_entity_handle(player) == ecx)
 	{
-		eax = player_3;
+		eax = player_2;
 		if (eax != 0u)
 		{
 			position_2 = position;
@@ -2094,12 +2094,12 @@ void PlayerViewUpdateFromNode(uint32_t object, uint32_t matrix, uint32_t positio
 		}
 		return;
 	}
-	player_2 = PlayerView_player(object);
-	if (player_2 != ecx)
-		GameObjectFromHandle(player_2, &player, &ignored, &ignored_2);
+	player_handle_3 = PlayerView_player_handle(object);
+	if (player_handle_3 != ecx)
+		GameObjectFromHandle(player_handle_3, &player, &ignored, &ignored_2);
 	else
-		player = player_3;
-	GameObjectFromHandle(Player_entity(player), &eax, &ignored, &ignored_2);
+		player = player_2;
+	GameObjectFromHandle(Player_entity_handle(player), &eax, &ignored, &ignored_2);
 	if (eax != 0u)
 	{
 		position_2 = position;
@@ -2592,19 +2592,19 @@ void PlayerViewUpdateSniper(uint32_t edi, uint32_t matrix, uint32_t position)
    sniper. */
 void PlayerViewUpdateOutOfSniper(uint32_t player_view, uint32_t matrix, uint32_t position)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix_2 = 0, player = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix_2 = 0, player = 0, player_handle = 0;
 	uint32_t stack = 0, saved_position = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
 	saved_position = position;
-	player = PlayerView_player(player_view);
+	player_handle = PlayerView_player_handle(player_view);
 	ecx = GameObjectLastHandle;
 	matrix_2 = matrix;
-	if (player != ecx)
+	if (player_handle != ecx)
 	{
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		edi = GameObjectLastObject;
 	}
@@ -2613,14 +2613,14 @@ void PlayerViewUpdateOutOfSniper(uint32_t player_view, uint32_t matrix, uint32_t
 		edi = GameObjectLastObject;
 		player = edi;
 	}
-	if (Player_entity(player) != ecx)
+	if (Player_entity_handle(player) != ecx)
 	{
-		player = PlayerView_player(player_view);
-		if (player != ecx)
-			GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		player_handle = PlayerView_player_handle(player_view);
+		if (player_handle != ecx)
+			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		else
 			player = edi;
-		GameObjectFromHandle(Player_entity(player), &entity, &ignored, &ignored_2);
+		GameObjectFromHandle(Player_entity_handle(player), &entity, &ignored, &ignored_2);
 		edi = entity;
 	}
 	if (edi == 0u)
@@ -2693,7 +2693,7 @@ void PlayerViewUpdateOutOfSniper(uint32_t player_view, uint32_t matrix, uint32_t
 }
 
 /* Gives a confirm dialog its message and makes the box and what is in it tall enough for it. */
-void GameObjectSetTextAndLayout(uint32_t screen, uint32_t text)
+void GameObjectSetTextAndLayout(uint32_t screen_handle, uint32_t text)
 {
 	uint8_t edx = 0;
 	uint32_t back_prompt = 0, box = 0, button_prompt_element = 0, button_prompt_element_2 = 0, confirm_dialog_screen = 0, confirm_dialog_screen_2 = 0, confirm_dialog_screen_handle = 0, confirm_prompt = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, frame = 0, ignored = 0, ignored_2 = 0, text_2 = 0;
@@ -2703,7 +2703,7 @@ void GameObjectSetTextAndLayout(uint32_t screen, uint32_t text)
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
-	confirm_dialog_screen_handle = screen;
+	confirm_dialog_screen_handle = screen_handle;
 	if (confirm_dialog_screen_handle != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(confirm_dialog_screen_handle, &confirm_dialog_screen, &ignored, &ignored_2);
@@ -7430,13 +7430,13 @@ void CameraNodeBuildTransform(uint32_t eax, uint32_t arg0)
 		}
 		else
 			player = player_2;
-		if (Player_entity(player) != edx)
+		if (Player_entity_handle(player) != edx)
 		{
 			if (player_handle != edx)
 				GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 			else
 				player = player_2;
-			GameObjectFromHandle(Player_entity(player), &eax_2, &ignored, &ignored_2);
+			GameObjectFromHandle(Player_entity_handle(player), &eax_2, &ignored, &ignored_2);
 		}
 		else
 			eax_2 = player_2;
@@ -7656,7 +7656,7 @@ double EntityComputeRollAcceleration(uint32_t entity_handle, uint32_t entity, ui
 	else
 	{
 		ecx = saved_entity_handle;
-		if ((player_2 == edx || ecx != Player_entity(player_2)) && (player == edx || ecx != Player_entity(player)))
+		if ((player_2 == edx || ecx != Player_entity_handle(player_2)) && (player == edx || ecx != Player_entity_handle(player)))
 			Entity_roll_target_BITS(entity_2) = edx;
 		else
 		{
@@ -8484,13 +8484,13 @@ void MoveToPointSteeringBlendForces(uint32_t eax, uint32_t position)
 void MaintainDistSteeringTryPoint(uint32_t start_position, uint32_t arg0, uint32_t arg1, uint32_t *p_eax, uint32_t *p_steering)
 {
 	uint32_t steering = *p_steering;
-	uint32_t entity = 0, ignored = 0, to_position = 0;
+	uint32_t entity_handle = 0, ignored = 0, to_position = 0;
 	uint32_t saved_arg1 = 0;
 
 	saved_arg1 = arg1;
-	entity = Steering_entity(steering);
+	entity_handle = Steering_entity_handle(steering);
 	to_position = arg0;
-	EntityLineOfSightClear(start_position, to_position, entity, entity, 0u, 0u, p_eax, &ignored, &steering);
+	EntityLineOfSightClear(start_position, to_position, entity_handle, entity_handle, 0u, 0u, p_eax, &ignored, &steering);
 	if (*p_eax != 0u)
 	{
 		EntityLineOfSightClear(start_position, saved_arg1, MEM32(steering), MEM32(steering + 8u), 0u, 0u, p_eax, &ignored, &steering);
@@ -9412,19 +9412,19 @@ void GameObjectSetSceneObject(uint32_t object_handle, uint32_t scene_object)
    size in green and the facing arrow. */
 void EffectNodeDraw(uint32_t object, uint32_t edi, uint32_t node_handle)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, effect = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, effect_handle = 0, frame = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_node_handle = 0;
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
 	saved_node_handle = node_handle;
 	GameObjectSendMessageToChildren(node_handle, edi, &ignored, &ignored_2);
-	vcSceneObjectGetBounds(EffectNode_effect(object), frame);
+	vcSceneObjectGetBounds(EffectNode_effect_handle(object), frame);
 	ebx = object + 0x7Cu;
 	ebp = object + 0x88u;
 	IndexedLineListDrawTransformed(frame, 0xFFFF0000u, ebp, ebx, &ignored, &ignored_2);
-	effect = EffectNode_effect(object);
-	if (effect == vcObjectCacheHandle)
+	effect_handle = EffectNode_effect_handle(object);
+	if (effect_handle == vcObjectCacheHandle)
 	{
 		eax = vcObjectCacheData;
 		MEMF(frame) = (float)x87_round(FLOAT_AT(eax + 0xF4u) * -0.5);
@@ -9438,7 +9438,7 @@ void EffectNodeDraw(uint32_t object, uint32_t edi, uint32_t node_handle)
 		g_esp = g_esp + 0x18u;
 		return;
 	}
-	if (effect == 0u || (effect & ~0xFFFFFFu) != 0u)
+	if (effect_handle == 0u || (effect_handle & ~0xFFFFFFu) != 0u)
 	{
 		eax = 0u;
 		MEMF(frame) = (float)x87_round(FLOAT_AT(eax + 0xF4u) * -0.5);
@@ -9452,8 +9452,8 @@ void EffectNodeDraw(uint32_t object, uint32_t edi, uint32_t node_handle)
 		g_esp = g_esp + 0x18u;
 		return;
 	}
-	vcObjectCacheHandle = effect;
-	eax = MEM32((effect & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(effect >> 16) + 0x6Cu));
+	vcObjectCacheHandle = effect_handle;
+	eax = MEM32((effect_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(effect_handle >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
 	MEMF(frame) = (float)x87_round(FLOAT_AT(eax + 0xF4u) * -0.5);
 	MEMF(frame + 4u) = (float)x87_round(FLOAT_AT(eax + 0xF8u) * -0.5);
@@ -9474,7 +9474,7 @@ void GameObjectCloneSceneObject(uint32_t source, uint32_t edi, uint32_t source_h
 	uint32_t saved_source_handle = 0;
 
 	saved_source_handle = source_handle;
-	eax = vcObjectClone(EffectNode_effect(source));
+	eax = vcObjectClone(EffectNode_effect_handle(source));
 	esi = eax;
 	if (esi != 0u)
 	{
@@ -9960,7 +9960,7 @@ uint32_t MissionMenuElementStartPulse(uint32_t object_handle)
 void RadarElementDrawBlips(uint32_t element_handle, uint32_t above, uint32_t proximity)
 {
 	uint32_t zero = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, player = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, player = 0, player_handle = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0;
 	uint32_t stack = 0, stack_38 = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0, saved_player = 0, stack_4C = 0, saved_proximity = 0, saved_above = 0, saved_element_handle = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -9976,26 +9976,26 @@ void RadarElementDrawBlips(uint32_t element_handle, uint32_t above, uint32_t pro
 	}
 	else
 		radar_element_2 = GameObjectLastObject;
-	player = RadarElement_player(radar_element_2);
-	if (player != GameObjectLastHandle)
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+	player_handle = RadarElement_player_handle(radar_element_2);
+	if (player_handle != GameObjectLastHandle)
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 	else
 		player = GameObjectLastObject;
 	saved_player = player;
-	player = RadarElement_player(radar_element_2);
-	if (player != GameObjectLastHandle)
-		GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+	player_handle = RadarElement_player_handle(radar_element_2);
+	if (player_handle != GameObjectLastHandle)
+		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 	else
 		player = GameObjectLastObject;
 	ecx = GameObjectLastHandle;
-	if (Player_entity(player) != ecx)
+	if (Player_entity_handle(player) != ecx)
 	{
-		player = RadarElement_player(radar_element_2);
-		if (player != ecx)
-			GameObjectFromHandle(player, &player, &ignored, &ignored_2);
+		player_handle = RadarElement_player_handle(radar_element_2);
+		if (player_handle != ecx)
+			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		else
 			player = GameObjectLastObject;
-		GameObjectFromHandle(Player_entity(player), &entity, &ignored, &ignored_2);
+		GameObjectFromHandle(Player_entity_handle(player), &entity, &ignored, &ignored_2);
 		stack_4C = entity;
 	}
 	else
@@ -10738,20 +10738,20 @@ uint32_t EntitySweepCollisions(uint32_t entity_handle, uint32_t entity, uint32_t
 uint32_t FollowPathSteeringFindNearestSegment(uint32_t esi, uint32_t position)
 {
 	uint16_t flags = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, linked_object = 0, path = 0, position_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, linked_object = 0, path = 0, position_2 = 0;
 	uint32_t t1 = 0, t2 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
 	g_esp = g_esp - 0x94u;
 	frame = g_esp;
-	entity = Steering_entity(esi);
+	entity_handle = Steering_entity_handle(esi);
 	MEM32(esi + 0x34u) = 0u;
 	t1 = GameObjectLastHandle;
 	position_2 = position;
 	MEM32(frame + 0x4Cu) = 0x7F7FFFFFu;
 	MEM32(frame + 0x50u) = 0xFFFFFFFFu;
-	if (entity != t1)
-		GameObjectFromHandle(entity, &eax, &ignored, &ignored_2);
+	if (entity_handle != t1)
+		GameObjectFromHandle(entity_handle, &eax, &ignored, &ignored_2);
 	else
 		eax = GameObjectLastObject;
 	path = FollowPathSteering_path(esi);
@@ -11033,7 +11033,7 @@ void FollowPathSteeringMoveToPoint(uint32_t eax, uint32_t follow_handle, uint32_
 			eax_2 = 0u - eax_2;
 			FollowPathSteering_flags(follow_path_steering_2) |= edx | ((eax_2 - eax_2 - carry) & 2u);
 		}
-		MEM32(frame) = Steering_entity(follow_path_steering_2);
+		MEM32(frame) = Steering_entity_handle(follow_path_steering_2);
 		MEM32(frame + 4u) = saved_follow_handle;
 		MEM32(frame + 0x18u) = FollowPathSteering_flags(follow_path_steering_2);
 		MEM32(frame + 0x2Cu) = MEM32(follow_path_steering_2 + 0x4Cu);
@@ -11167,7 +11167,7 @@ void FollowPathSteeringRetargetPoint(uint32_t eax, uint32_t steering_handle, uin
 			eax_2 = 0u - eax_2;
 			FollowPathSteering_flags(follow_path_steering_2) |= edx | ((eax_2 - eax_2 - carry) & 2u);
 		}
-		MEM32(frame) = Steering_entity(follow_path_steering_2);
+		MEM32(frame) = Steering_entity_handle(follow_path_steering_2);
 		MEM32(frame + 4u) = saved_steering_handle;
 		MEM32(frame + 0x18u) = FollowPathSteering_flags(follow_path_steering_2);
 		MEM32(frame + 0x2Cu) = MEM32(follow_path_steering_2 + 0x4Cu);
@@ -11193,7 +11193,7 @@ void FollowPathSteeringRetargetPoint(uint32_t eax, uint32_t steering_handle, uin
    the path and finishes (SteeringFinish). */
 void FollowPathSteeringOnArrival(uint32_t esi, uint32_t arg0, uint32_t control_handle, uint32_t data, uint32_t arg3, uint32_t arg4)
 {
-	uint32_t direction = 0, eax = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_ai = 0, entity_ai_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_segment = 0, next_segment = 0, point_count = 0;
+	uint32_t direction = 0, eax = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_ai = 0, entity_ai_3 = 0, entity_handle = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_segment = 0, next_segment = 0, point_count = 0;
 	uint32_t saved_edx = 0;
 
 	g_esp = g_esp - 0x14u;
@@ -11203,9 +11203,9 @@ void FollowPathSteeringOnArrival(uint32_t esi, uint32_t arg0, uint32_t control_h
 	MEM32(frame + 8u) = data;
 	MEM32(frame + 0xCu) = arg3;
 	MEM32(frame + 0x10u) = arg4;
-	entity = Steering_entity(esi);
-	if (entity != GameObjectLastHandle)
-		GameObjectFromHandle(entity, &entity, &ignored, &ignored_2);
+	entity_handle = Steering_entity_handle(esi);
+	if (entity_handle != GameObjectLastHandle)
+		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
 	else
 		entity = GameObjectLastObject;
 	entity_ai = EntityGetAI(entity);
@@ -11234,10 +11234,10 @@ void FollowPathSteeringOnArrival(uint32_t esi, uint32_t arg0, uint32_t control_h
 			FollowPathSteering_looping(esi) = 1u;
 			if (entity_ai_3 != 0u)
 			{
-				entity = Steering_entity(esi);
+				entity_handle = Steering_entity_handle(esi);
 				ecx = MEM32(frame + 4u);
 				MEM32(frame + 8u) = edx;
-				GameObjectSendMessage(0xF007u, ecx, entity, frame + 8u, 4u, 0u, &ignored_3, &ignored, &ignored_2);
+				GameObjectSendMessage(0xF007u, ecx, entity_handle, frame + 8u, 4u, 0u, &ignored_3, &ignored, &ignored_2);
 				AILeavePath(entity_ai_3);
 			}
 			SteeringFinish(MEM32(frame + 4u), esi, 0u, 1u, 1u);
@@ -11259,22 +11259,22 @@ void FollowPathSteeringOnArrival(uint32_t esi, uint32_t arg0, uint32_t control_h
 	}
 	if (PathPointList_point_count(FollowPathSteering_path(esi)) >= 1)
 	{
-		entity = Steering_entity(esi);
+		entity_handle = Steering_entity_handle(esi);
 		FollowPathSteering_next_segment(esi) = edx;
-		if (entity != GameObjectLastHandle)
-			GameObjectFromHandle(entity, &entity, &ignored, &ignored_2);
+		if (entity_handle != GameObjectLastHandle)
+			GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
 		else
 			entity = GameObjectLastObject;
-		entity_3 = entity;
-		FollowPathSteeringRetargetPoint(FollowPathSteering_next_segment(esi), MEM32(frame + 4u), entity_3);
+		entity_2 = entity;
+		FollowPathSteeringRetargetPoint(FollowPathSteering_next_segment(esi), MEM32(frame + 4u), entity_2);
 		g_esp = g_esp + 0x14u;
 		return;
 	}
 	if (entity_ai_3 != 0u)
 	{
-		entity_2 = Steering_entity(esi);
+		entity_handle_3 = Steering_entity_handle(esi);
 		MEM32(frame + 8u) = edx;
-		GameObjectSendMessage(0xF007u, MEM32(frame + 4u), entity_2, frame + 8u, 4u, 0u, &ignored_3, &ignored, &ignored_2);
+		GameObjectSendMessage(0xF007u, MEM32(frame + 4u), entity_handle_3, frame + 8u, 4u, 0u, &ignored_3, &ignored, &ignored_2);
 		AILeavePath(entity_ai_3);
 	}
 	SteeringFinish(MEM32(frame + 4u), esi, 0u, 0u, 1u);

@@ -1279,7 +1279,7 @@ void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
 			}
 			else
 				player = GameObjectLastObject;
-			if (MEM32(ecx + 4u) == Player_entity(player))
+			if (MEM32(ecx + 4u) == Player_entity_handle(player))
 			{
 				StatsAccumulateValue(3u, 0u, 1u);
 				ecx = saved_data;

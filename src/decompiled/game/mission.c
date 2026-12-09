@@ -816,10 +816,10 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 	{
 		GameObjectFromHandle(player_handle_2, &player, &ignored, &ignored_2);
 		player_handle_2 = Players(0);
-		eax = Player_entity(player);
+		eax = Player_entity_handle(player);
 	}
 	else
-		eax = Player_entity(GameObjectLastObject);
+		eax = Player_entity_handle(GameObjectLastObject);
 	GameObjectSendMessage(0x3E8u, eax, player_handle_2, frame, 4u, 0u, &ignored_3, &ignored, &ignored_2);
 	player_handle = Players(1);
 	if (player_handle == 0u)
@@ -845,10 +845,10 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 	{
 		GameObjectFromHandle(player_handle_2, &player, &ignored, &ignored_2);
 		player_handle_2 = Players(1);
-		eax = Player_entity(player);
+		eax = Player_entity_handle(player);
 	}
 	else
-		eax = Player_entity(GameObjectLastObject);
+		eax = Player_entity_handle(GameObjectLastObject);
 	GameObjectSendMessage(0x3E8u, eax, player_handle_2, frame, 4u, 0u, &ignored_3, &ignored, &ignored_2);
 	MissionStatusFlagsRefresh();
 	MissionEndTimerStart(saved_check_failure, saved_delay_ms);

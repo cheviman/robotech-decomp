@@ -41,10 +41,10 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 			else if (player_handle != GameObjectLastHandle)
 			{
 				GameObjectFromHandle(player_handle, &player, &ecx, &ignored);
-				eax = Player_entity(player);
+				eax = Player_entity_handle(player);
 			}
 			else
-				eax = Player_entity(GameObjectLastObject);
+				eax = Player_entity_handle(GameObjectLastObject);
 			saved_eax = eax;
 			if ((eax & 0x3F800u) != 0xC000u)
 				ecx = VeritechAskVictory(ecx, saved_eax);
@@ -60,10 +60,10 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 			else if (player_handle != GameObjectLastHandle)
 			{
 				GameObjectFromHandle(player_handle, &player, &ignored_2, &ignored);
-				eax = Player_entity(player);
+				eax = Player_entity_handle(player);
 			}
 			else
-				eax = Player_entity(GameObjectLastObject);
+				eax = Player_entity_handle(GameObjectLastObject);
 			ecx = eax & 0x3F800u;
 			saved_eax = eax;
 			if (ecx != 0xC000u)
@@ -88,7 +88,7 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 		GameObjectFromHandle(player_handle, &player, &ecx, &ignored);
 	else
 		player = GameObjectLastObject;
-	ObjectHandleIsAlive(Player_entity(player), &eax, &ecx, &ignored);
+	ObjectHandleIsAlive(Player_entity_handle(player), &eax, &ecx, &ignored);
 	if (eax != 0u)
 	{
 		eax = 0u;
@@ -317,7 +317,7 @@ void VersusSurprisePlayerSet(uint32_t player)
    (probably the player's score text). */
 void VersusKillsDraw(uint32_t element_object)
 {
-	uint32_t frame = 0, player = 0, stat_entry = 0, versus_kills_element = 0;
+	uint32_t frame = 0, player_handle = 0, stat_entry = 0, versus_kills_element = 0;
 	uint32_t stack_28 = 0;
 	float stack = 0;
 	uint32_t t1 = 0;
@@ -326,12 +326,12 @@ void VersusKillsDraw(uint32_t element_object)
 	g_esp = g_esp - 0x1Cu;
 	frame = g_esp;
 	versus_kills_element = element_object;
-	player = VersusKillsElement_player(versus_kills_element);
+	player_handle = VersusKillsElement_player_handle(versus_kills_element);
 	MEM32(frame + 2u) = 0u;
 	MEM32(frame + 6u) = 0u;
 	t1 = Players(0);
 	MEM16(frame) = 0x30u;
-	if (player != t1)
+	if (player_handle != t1)
 		stack_28 = 0x42u;
 	else
 		stack_28 = 0x41u;

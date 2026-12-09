@@ -1452,14 +1452,14 @@ uint32_t LinkNode_Collect(uint32_t node_handle, uint32_t changed)
 /* Puts a link back to its start: target_param to the target's start; with no spin its parent is placed
    there (LinkNodeStep), with one the parent is turned back to the angles saved when the link was turned
    on. */
-void LinkNodeRestart(uint32_t node)
+void LinkNodeRestart(uint32_t node_handle)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, frame = 0, ignored = 0, ignored_2 = 0, link_node = 0, link_node_2 = 0, link_node_handle = 0, node_2 = 0, parent_2 = 0, target = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, frame = 0, ignored = 0, ignored_2 = 0, link_node = 0, link_node_2 = 0, link_node_handle = 0, node = 0, parent_2 = 0, target = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
-	link_node_handle = node;
+	link_node_handle = node_handle;
 	if (link_node_handle != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(link_node_handle, &link_node, &ignored, &ignored_2);
@@ -1492,11 +1492,11 @@ void LinkNodeRestart(uint32_t node)
 	}
 	parent_2 = Node_parent(link_node_2);
 	if (parent_2 != GameObjectLastHandle)
-		GameObjectFromHandle(parent_2, &node_2, &ignored, &ignored_2);
+		GameObjectFromHandle(parent_2, &node, &ignored, &ignored_2);
 	else
-		node_2 = GameObjectLastObject;
+		node = GameObjectLastObject;
 	ebx = link_node_2 + 0xD8u;
-	ecx = node_2 + 0xACu;
+	ecx = node + 0xACu;
 	eax = frame;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 	t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
@@ -4399,7 +4399,7 @@ uint32_t SpawnGroupNodeUpdate(uint32_t group_handle)
 {
 	bool L_09FC6F = false, L_09FCFE = false, L_09FD13 = false;
 	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_ai = 0, entity_ai_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, launching = 0, owner = 0, player = 0, player_handle = 0, points = 0, quota_jitter = 0, spawn_group_node = 0, spawn_group_node_2 = 0, spawn_group_node_handle = 0, state = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_ai = 0, entity_ai_3 = 0, entity_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, launching = 0, owner = 0, player = 0, player_handle = 0, points = 0, quota_jitter = 0, spawn_group_node = 0, spawn_group_node_2 = 0, spawn_group_node_handle = 0, state = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0;
 
@@ -4654,9 +4654,9 @@ uint32_t SpawnGroupNodeUpdate(uint32_t group_handle)
 					GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 				else
 					player = GameObjectLastObject;
-				entity = Player_entity(player);
-				if (entity != GameObjectLastHandle)
-					GameObjectFromHandle(entity, &entity, &ignored, &ignored_2);
+				entity_handle = Player_entity_handle(player);
+				if (entity_handle != GameObjectLastHandle)
+					GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
 				else
 					entity = GameObjectLastObject;
 				ebp = 0u;
@@ -8161,7 +8161,7 @@ uint32_t SceneObjectUpdateCosmeticUnits(uint32_t ecx, uint32_t node, uint32_t ti
 			else
 				player = GameObjectLastObject;
 			if (player != esi)
-				MEM32(node_2 + 0xD0u) = Player_entity(player);
+				MEM32(node_2 + 0xD0u) = Player_entity_handle(player);
 		}
 		x86_call(vcSceneObjectChangeFlags_entry, 0x000D9453u, 3, MEM32(node_2 + 0x598u), esi, 4u);
 		eax = g_eax;
@@ -9890,9 +9890,9 @@ void EffectNodeInitialize(uint32_t handle, uint32_t node, uint32_t data)
 	if ((int32_t)argument > 0)
 	{
 		eax = vcObjectAddRef(argument);
-		EffectNode_effect(node) = eax;
+		EffectNode_effect_handle(node) = eax;
 		vcParticleSystemRestart(edx, eax);
-		vcSceneObjectChangeFlags(EffectNode_effect(node), 0u, 4u);
+		vcSceneObjectChangeFlags(EffectNode_effect_handle(node), 0u, 4u);
 	}
 	eax = Node_flags(node) | 0x142u;
 	Node_state(node) = 1;
@@ -9903,18 +9903,18 @@ void EffectNodeInitialize(uint32_t handle, uint32_t node, uint32_t data)
    that. */
 void EffectNodeApplyState(uint32_t node, uint32_t handle, uint32_t data)
 {
-	uint32_t eax = 0, edi = 0, edx = 0, effect = 0, effect_3 = 0, effect_node_handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t eax = 0, edi = 0, edx = 0, effect_handle = 0, effect_handle_3 = 0, effect_node_handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	uint32_t t1 = 0;
 
-	effect = EffectNode_effect(node);
-	if (effect != vcObjectCacheHandle)
+	effect_handle = EffectNode_effect_handle(node);
+	if (effect_handle != vcObjectCacheHandle)
 	{
-		if (effect == 0u || (effect & ~0xFFFFFFu) != 0u)
+		if (effect_handle == 0u || (effect_handle & ~0xFFFFFFu) != 0u)
 			edi = 0u;
 		else
 		{
-			vcObjectCacheHandle = effect;
-			eax = MEM32((effect & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(effect >> 16) + 0x6Cu));
+			vcObjectCacheHandle = effect_handle;
+			eax = MEM32((effect_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(effect_handle >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			edi = eax;
 		}
@@ -9927,16 +9927,16 @@ void EffectNodeApplyState(uint32_t node, uint32_t handle, uint32_t data)
 	eax = t1 - 1u;
 	if (t1 == 1u)
 	{
-		effect_3 = EffectNode_effect(node);
-		vcParticleSystemSetCount(effect_3, effect_3, MEM32(edi + 0x178u));
-		vcParticleSystemSetPaused(EffectNode_effect(node), 0u);
+		effect_handle_3 = EffectNode_effect_handle(node);
+		vcParticleSystemSetCount(effect_handle_3, effect_handle_3, MEM32(edi + 0x178u));
+		vcParticleSystemSetPaused(EffectNode_effect_handle(node), 0u);
 		return;
 	}
 	if (eax != 1u)
 		return;
-	vcParticleSystemSetPaused(EffectNode_effect(node), 1u);
+	vcParticleSystemSetPaused(EffectNode_effect_handle(node), 1u);
 	edx = MEM32(edi + 0x178u);
-	vcParticleSystemSetCount(edx, EffectNode_effect(node), edx);
+	vcParticleSystemSetCount(edx, EffectNode_effect_handle(node), edx);
 }
 
 /* The EffectNode type's state machine: how its objects answer each message in each state
@@ -9969,14 +9969,14 @@ uint32_t EffectNode_StateMachine(uint32_t entry, uint32_t object, uint32_t state
 			{
 				if (id == 0x2AFBu)
 				{
-					MEM32(data) = EffectNode_effect(object);
+					MEM32(data) = EffectNode_effect_handle(object);
 					return 1u;
 				}
 				if (id != 0x2AFCu)
 				{
 					if (id == 0xF006u)
 					{
-						MEM32(data) = EffectNode_effect(object);
+						MEM32(data) = EffectNode_effect_handle(object);
 						return 1u;
 					}
 					if (id != 0xFFFAu)
@@ -9993,7 +9993,7 @@ uint32_t EffectNode_StateMachine(uint32_t entry, uint32_t object, uint32_t state
 			return 1u;
 		}
 		effect_node = object;
-		SceneObjectSetTransform(EffectNode_effect(effect_node), effect_node + 0x88u, effect_node + 0x7Cu);
+		SceneObjectSetTransform(EffectNode_effect_handle(effect_node), effect_node + 0x88u, effect_node + 0x7Cu);
 		return 1u;
 	}
 	EffectNodeDraw(saved_object, data, handle);

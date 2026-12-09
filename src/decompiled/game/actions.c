@@ -751,14 +751,14 @@ void MovePlayerActionMovePlayerToTarget(uint32_t edi)
 			esi = GameObjectLastObject;
 			player = esi;
 		}
-		L_0DEF84 = Player_entity(player) == edx;
+		L_0DEF84 = Player_entity_handle(player) == edx;
 		if (!L_0DEF84)
 		{
 			if (player_handle != edx)
 				GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 			else
 				player = esi;
-			eax = Player_entity(player);
+			eax = Player_entity_handle(player);
 			L_0DEF79 = true;
 		}
 	}
@@ -3483,13 +3483,13 @@ void PlayerActionSetTargetFlag(uint32_t edi)
 				esi = GameObjectLastObject;
 				player = esi;
 			}
-			if (Player_entity(player) != edx)
+			if (Player_entity_handle(player) != edx)
 			{
 				if (player_handle != edx)
 					GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 				else
 					player = esi;
-				GameObjectFromHandle(Player_entity(player), &eax, &ignored, &ignored_2);
+				GameObjectFromHandle(Player_entity_handle(player), &eax, &ignored, &ignored_2);
 				edx = GameObjectLastHandle;
 				esi = GameObjectLastObject;
 				player_handle = Players(0);
@@ -3733,7 +3733,7 @@ void FreezePlayerActionInit(uint32_t action, uint32_t entry)
    GameObject flag 2 and sending GameObjectSendMessage 0x3F3, then marks the action done. */
 void FreezePlayerActionApplyFreeze(uint32_t ebx)
 {
-	uint32_t eax = 0, edi = 0, entity = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_2 = 0, player_handle = 0, second_target = 0, target = 0;
+	uint32_t eax = 0, edi = 0, entity = 0, entity_handle = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_2 = 0, player_handle = 0, second_target = 0, target = 0;
 	uint32_t saved_second_target = 0, stack_C = 0;
 
 	if (Action_done(ebx) != 0u)
@@ -3849,9 +3849,9 @@ void FreezePlayerActionApplyFreeze(uint32_t ebx)
 		Action_done(ebx) = 1u;
 		return;
 	}
-	entity = Player_entity(player_2);
-	if (entity != GameObjectLastHandle)
-		GameObjectFromHandle(entity, &entity, &ignored_2, &ignored_3);
+	entity_handle = Player_entity_handle(player_2);
+	if (entity_handle != GameObjectLastHandle)
+		GameObjectFromHandle(entity_handle, &entity, &ignored_2, &ignored_3);
 	else
 		entity = GameObjectLastObject;
 	if (entity == 0u)
@@ -3861,13 +3861,13 @@ void FreezePlayerActionApplyFreeze(uint32_t ebx)
 	}
 	if (FreezePlayerAction_freeze(ebx) == 0u)
 	{
-		stack_C = Player_entity(player_2);
+		stack_C = Player_entity_handle(player_2);
 		GameObjectClearFlags(stack_C, 2u);
 		Action_done(ebx) = 1u;
 		return;
 	}
-	GameObjectSetFlags(Player_entity(player_2), 2u);
-	esi = Player_entity(player_2);
+	GameObjectSetFlags(Player_entity_handle(player_2), 2u);
+	esi = Player_entity_handle(player_2);
 	GameObjectSendMessage(0x3F3u, esi, esi, 0u, 0u, 0u, &ignored, &ignored_2, &ignored_3);
 	Action_done(ebx) = 1u;
 }
@@ -4748,7 +4748,7 @@ uint32_t OrientSpawnAction_Load(uint32_t file, uint32_t type, uint32_t version)
    edi+0x50 and clamped to LevelBoundsMax/LevelBoundsMin, then marks edi+0x40 done. */
 void OrientSpawnActionSpawn(uint32_t edi)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_handle = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, entity_handle = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_handle = 0;
 	uint32_t stack = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0;
 
@@ -4764,10 +4764,10 @@ void OrientSpawnActionSpawn(uint32_t edi)
 		GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 	else
 		player = GameObjectLastObject;
-	entity = Player_entity(player);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Player_entity_handle(player);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(entity, &entity, &ignored, &ignored_2);
+		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
 		entity_2 = entity;
 	}
 	else

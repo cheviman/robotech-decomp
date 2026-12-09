@@ -144,13 +144,13 @@ void PlayerProximityTriggerUpdate(uint32_t trigger, uint32_t data)
 		edi = GameObjectLastObject;
 		player = edi;
 	}
-	if (Player_entity(player) != edx)
+	if (Player_entity_handle(player) != edx)
 	{
 		if (player_handle_3 != edx)
 			GameObjectFromHandle(player_handle_3, &player, &ignored, &ignored_2);
 		else
 			player = edi;
-		GameObjectFromHandle(Player_entity(player), &entity, &ignored, &ignored_2);
+		GameObjectFromHandle(Player_entity_handle(player), &entity, &ignored, &ignored_2);
 		edi = entity;
 	}
 	if (edi == 0u)
@@ -2439,7 +2439,7 @@ void ItemHeldTriggerConstruct(uint32_t data, uint32_t handle, uint32_t trigger, 
 	MEM32(Trigger_name_VA(item_held_trigger)) = MEM32(ItemHeldTriggerNameText_VA);
 	MEM32(Trigger_name_VA(item_held_trigger) + 0x4u) = MEM32(ItemHeldTriggerNameText_VA + 0x4u);
 	MEM16(Trigger_name_VA(item_held_trigger) + 0x8u) = MEM16(ItemHeldTriggerNameText_VA + 0x8u);
-	ItemHeldTrigger_item(trigger) = 0u;
+	ItemHeldTrigger_item_handle(trigger) = 0u;
 	MEM32(saved_entry + 0x18u) = 0xFFFFFFFFu;
 }
 
@@ -2449,7 +2449,7 @@ void ItemHeldTriggerConstruct(uint32_t data, uint32_t handle, uint32_t trigger, 
 void ItemHeldTriggerUpdate(uint32_t trigger, uint32_t data)
 {
 	uint32_t zero = 0;
-	uint32_t eax = 0, edx = 0, ignored = 0, ignored_2 = 0, item = 0, player = 0, player_2 = 0, player_handle = 0, player_handle_3 = 0;
+	uint32_t eax = 0, edx = 0, ignored = 0, ignored_2 = 0, item_handle = 0, player = 0, player_2 = 0, player_handle = 0, player_handle_3 = 0;
 	uint32_t saved_trigger = 0;
 
 	player_handle = Players(0);
@@ -2478,13 +2478,13 @@ void ItemHeldTriggerUpdate(uint32_t trigger, uint32_t data)
 		player_2 = GameObjectLastObject;
 		player = player_2;
 	}
-	if (Player_entity(player) != edx)
+	if (Player_entity_handle(player) != edx)
 	{
 		if (player_handle_3 != edx)
 			GameObjectFromHandle(player_handle_3, &player, &ignored, &ignored_2);
 		else
 			player = player_2;
-		GameObjectFromHandle(Player_entity(player), &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(Player_entity_handle(player), &eax, &ignored, &ignored_2);
 	}
 	else
 		eax = player_2;
@@ -2493,16 +2493,16 @@ void ItemHeldTriggerUpdate(uint32_t trigger, uint32_t data)
 		MEM32(data) = Trigger_state(trigger);
 		return;
 	}
-	item = ItemHeldTrigger_item(trigger);
-	if (item != 0u)
+	item_handle = ItemHeldTrigger_item_handle(trigger);
+	if (item_handle != 0u)
 	{
-		zero = MEM32(eax + 0x190u) - item == 0u;
+		zero = MEM32(eax + 0x190u) - item_handle == 0u;
 		eax = zero;
 	}
 	else
 	{
 		zero = MEM32(eax + 0x190u) == 0u;
-		eax = (item & ~0xFFu) | (zero == 0u);
+		eax = (item_handle & ~0xFFu) | (zero == 0u);
 	}
 	saved_trigger = trigger;
 	if (eax != 0u)
