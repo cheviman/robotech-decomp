@@ -1358,14 +1358,14 @@ uint32_t LevelFindFirstOpenUnfinished(void)
    object at 0x20DFE4 with vcObjectReleaseField. */
 void LevelSelectDestroy(uint32_t eax, uint32_t edx, uint32_t screen_handle)
 {
-	uint32_t button_prompt_element_handle = 0, chapter_switch = 0, chapter_switch_screen_handle = 0, eax_2 = 0, ebx = 0, esi = 0, field = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, info_box = 0, level_picture = 0, level_picture_screen_handle = 0, level_select_screen = 0, list_box = 0, screen = 0, scrolled_text_element_handle = 0, select_prompt = 0;
+	uint32_t button_prompt_element_handle = 0, chapter_switch = 0, chapter_switch_screen_handle = 0, eax_2 = 0, ebx = 0, esi = 0, field = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, info_box = 0, level_picture_handle = 0, level_picture_screen_handle = 0, level_select_screen = 0, list_box = 0, screen_handle_2 = 0, scrolled_text_element_handle = 0, select_prompt = 0;
 	uint32_t t1 = 0;
 
 	level_select_screen = eax;
 	LevelSelectFirstEntry = 0xFFFFFFFFu;
 	LevelSelectLastEntry = 0xFFFFFFFFu;
-	screen = screen_handle;
-	ScreenDestroyElements(screen, &ignored, &edx);
+	screen_handle_2 = screen_handle;
+	ScreenDestroyElements(screen_handle_2, &ignored, &edx);
 	esi = level_select_screen + 0x164u;
 	ebx = 9u;
 	do
@@ -1381,10 +1381,10 @@ void LevelSelectDestroy(uint32_t eax, uint32_t edx, uint32_t screen_handle)
 		ebx = t1 - 1u;
 		esi += 4u;
 	} while (t1 != 1u);
-	level_picture = LevelSelectScreen_level_picture(level_select_screen);
-	if (level_picture != 0u)
+	level_picture_handle = LevelSelectScreen_level_picture_handle(level_select_screen);
+	if (level_picture_handle != 0u)
 	{
-		level_picture_screen_handle = level_picture;
+		level_picture_screen_handle = level_picture_handle;
 		GameObjectDestroy(level_picture_screen_handle, &ignored, &ignored_2, &ignored_3);
 	}
 	select_prompt = LevelSelectScreen_select_prompt(level_select_screen);

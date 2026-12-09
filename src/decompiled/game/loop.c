@@ -2113,11 +2113,11 @@ uint32_t GameFrameProcess(uint32_t ebx, uint32_t ebp, uint32_t edi)
    and OpeningCameraNode, starts a session with GameStart when GameplayLevelIsOn, runs GameLoopRun on the
    tables at 0x1FF70, 0x20110 and 0x20120, shuts the session down with GameSessionShutdown when a level
    is on, clears GameRootScreen and returns GameRunResult. */
-uint32_t GameRun(uint32_t ebx, uint32_t ebp, uint32_t screen)
+uint32_t GameRun(uint32_t ebx, uint32_t ebp, uint32_t screen_handle)
 {
-	uint32_t eax = 0, edi = 0, edx = 0, esi = 0, frame_callback = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, interpolate_callback = 0, screen_handle = 0, update_callback = 0;
+	uint32_t eax = 0, edi = 0, edx = 0, esi = 0, frame_callback = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, interpolate_callback = 0, update_callback = 0;
 
-	esi = screen;
+	esi = screen_handle;
 	if (esi != GameObjectLastHandle)
 	{
 		screen_handle = esi;
@@ -2147,7 +2147,7 @@ uint32_t GameRun(uint32_t ebx, uint32_t ebp, uint32_t screen)
    message 0x32CA to the object at +0x348 with GameObjectSendMessage. */
 uint32_t GameFrameUpdateStateFlagAndNotify(uint32_t esi, uint32_t view)
 {
-	uint32_t arg5 = 0, data = 0, data_size = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, player_view = 0, sender = 0, sniper_screen = 0, sniper_screen_handle = 0;
+	uint32_t arg5 = 0, data = 0, data_size = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, player_view = 0, sender = 0, sniper_screen_handle = 0, sniper_screen_handle_2 = 0;
 
 	player_view = view;
 	if (player_view == 0u)
@@ -2158,38 +2158,38 @@ uint32_t GameFrameUpdateStateFlagAndNotify(uint32_t esi, uint32_t view)
 		return esi;
 	}
 	HudPlainGunAmmoGauge = 0u;
-	sniper_screen = PlayerView_sniper_screen(player_view);
-	if (sniper_screen == 0u)
+	sniper_screen_handle = PlayerView_sniper_screen_handle(player_view);
+	if (sniper_screen_handle == 0u)
 		return esi;
 	data_size = 0u;
 	data = 0u;
-	sniper_screen_handle = sniper_screen;
+	sniper_screen_handle_2 = sniper_screen_handle;
 	sender = 0u;
 	message_id = 0x32CAu;
 	arg5 = 0u;
-	GameObjectSendMessage(message_id, sender, sniper_screen_handle, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
+	GameObjectSendMessage(message_id, sender, sniper_screen_handle_2, data, data_size, arg5, &ignored, &ignored_2, &ignored_3, &esi);
 	return esi;
 }
 
 /* Renders the game frame by clearing the viewport with ScreenClearViewport, rebuilding the object list
    with CameraSortDrawLists, sending messages 0x32C8-0x32CB via GameObjectSendMessage, updating the
    screen with ScreenUpdate, and showing it with ScreenShow, then returns 1. */
-uint32_t GameFrameRender(uint32_t ebx, uint32_t screen)
+uint32_t GameFrameRender(uint32_t ebx, uint32_t screen_handle)
 {
-	uint32_t arg0 = 0, arg5 = 0, camera = 0, camera_2 = 0, camera_3 = 0, camera_4 = 0, clear_color = 0, clear_depth = 0, color = 0, confirm_dialog_screen_handle = 0, confirm_dialog_screen_handle_2 = 0, data = 0, data_size = 0, depth = 0, draw_flags = 0, draw_view = 0, eax = 0, ebp = 0, ebx_2 = 0, ecx = 0, edi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, orientation = 0, orientation_2 = 0, player = 0, player_2 = 0, player_handle = 0, player_handle_2 = 0, position = 0, position_2 = 0, receiver = 0, screen_2 = 0, screen_3 = 0, screen_handle = 0, screen_handle_2 = 0, sender = 0, use_flat_color = 0, view = 0;
+	uint32_t arg0 = 0, arg5 = 0, camera = 0, camera_2 = 0, camera_3 = 0, camera_4 = 0, clear_color = 0, clear_depth = 0, color = 0, confirm_dialog_screen_handle = 0, confirm_dialog_screen_handle_2 = 0, data = 0, data_size = 0, depth = 0, draw_flags = 0, draw_view = 0, eax = 0, ebp = 0, ebx_2 = 0, ecx = 0, edi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, message_id = 0, orientation = 0, orientation_2 = 0, player = 0, player_2 = 0, player_handle = 0, player_handle_2 = 0, position = 0, position_2 = 0, receiver = 0, screen = 0, screen_2 = 0, screen_handle_2 = 0, sender = 0, use_flat_color = 0, view = 0;
 	uint32_t stack = 0, stack_14 = 0, stack_24 = 0, stack_28 = 0, stack_2C = 0;
 
-	ebp = screen;
+	ebp = screen_handle;
 	if (ebp != GameObjectLastHandle)
 	{
 		screen_handle = ebp;
-		GameObjectFromHandle(screen_handle, &screen_2, &ignored, &ignored_2);
-		screen_3 = screen_2;
+		GameObjectFromHandle(screen_handle, &screen, &ignored, &ignored_2);
+		screen_2 = screen;
 	}
 	else
-		screen_3 = GameObjectLastObject;
+		screen_2 = GameObjectLastObject;
 	edi = 0u;
-	if (screen_3 == 0u)
+	if (screen_2 == 0u)
 		return ebx;
 	if ((uint32_t)CameraNodeActive == 0u)
 	{
@@ -2206,12 +2206,12 @@ uint32_t GameFrameRender(uint32_t ebx, uint32_t screen)
 			camera_2 = PlayerView_camera(Player_view_VA(player));
 			stack = ebx;
 			camera_4 = camera_2;
-			camera = Screen_camera(screen_3);
+			camera = Screen_camera(screen_2);
 			CameraCopy(camera, camera_4);
 			camera_3 = camera_2;
 			ebx_2 = camera_2 + 0xCu;
 			orientation_2 = ebx_2;
-			camera = Screen_camera(screen_3);
+			camera = Screen_camera(screen_2);
 			CameraBuildViewProjectionMatrices(camera, orientation_2, camera_3);
 			player_2 = 0u;
 			camera_4 = camera_2;
@@ -2233,26 +2233,26 @@ uint32_t GameFrameRender(uint32_t ebx, uint32_t screen)
 	{
 		position = CameraNodeTransform_VA;
 		orientation_2 = CameraTransform_rotation_00_VA(CameraNodeTransform_VA);
-		camera = Screen_camera(screen_3);
+		camera = Screen_camera(screen_2);
 		CameraBuildViewProjectionMatrices(camera, orientation_2, position);
 		player_2 = 0u;
 		position_2 = CameraNodeTransform_VA;
 		orientation = CameraTransform_rotation_00_VA(CameraNodeTransform_VA);
 		vcSoundSetListener(orientation, position_2, player_2, &ignored_3, &ignored_2);
 	}
-	camera = Screen_camera(screen_3);
+	camera = Screen_camera(screen_2);
 	ObjectListsReset(camera);
-	camera = Screen_camera(screen_3);
+	camera = Screen_camera(screen_2);
 	SceneBoundsTreeQueueDraws(camera);
-	camera = Screen_camera(screen_3);
+	camera = Screen_camera(screen_2);
 	CameraSortDrawLists(camera);
 	depth = 0x3F800000u;
 	clear_depth = 1u;
 	color = 0xFF000000u;
 	clear_color = 1u;
-	camera = Screen_camera(screen_3);
+	camera = Screen_camera(screen_2);
 	ScreenClearViewport(camera, clear_color, color, clear_depth, depth, &ignored_3, &ignored_2);
-	camera = Screen_camera(screen_3);
+	camera = Screen_camera(screen_2);
 	ScreenFrameUpdate(camera);
 	data_size = 0u;
 	data = 0u;
@@ -2260,16 +2260,16 @@ uint32_t GameFrameRender(uint32_t ebx, uint32_t screen)
 	sender = 0u;
 	message_id = 0x32C8u;
 	arg5 = 0u;
-	GameObjectSendMessage(message_id, sender, screen_handle_2, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &screen_3);
-	camera = MEM32(screen_3 + 0x10u);
+	GameObjectSendMessage(message_id, sender, screen_handle_2, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &screen_2);
+	camera = MEM32(screen_2 + 0x10u);
 	SkyNodesRender(camera);
 	draw_flags = 0u;
 	use_flat_color = 0u;
-	draw_view = MEM32(screen_3 + 0x10u);
-	LevelTerrainDraw(draw_view, use_flat_color, draw_flags, &ignored_3, &screen_3, &edi);
-	camera = MEM32(screen_3 + 0x10u);
+	draw_view = MEM32(screen_2 + 0x10u);
+	LevelTerrainDraw(draw_view, use_flat_color, draw_flags, &ignored_3, &screen_2, &edi);
+	camera = MEM32(screen_2 + 0x10u);
 	CameraDrawQueued(camera, &ignored_3, &ecx);
-	camera = MEM32(screen_3 + 0x10u);
+	camera = MEM32(screen_2 + 0x10u);
 	WaterNodesUpdateWithThunder(ecx, camera);
 	data_size = 0u;
 	data = 0u;
@@ -2277,11 +2277,11 @@ uint32_t GameFrameRender(uint32_t ebx, uint32_t screen)
 	sender = 0u;
 	message_id = 0x32C9u;
 	arg5 = 0u;
-	GameObjectSendMessage(message_id, sender, screen_handle_2, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &screen_3);
-	camera = MEM32(screen_3 + 0x10u);
+	GameObjectSendMessage(message_id, sender, screen_handle_2, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &screen_2);
+	camera = MEM32(screen_2 + 0x10u);
 	ScreenUpdate(camera, &ignored_3, &ignored);
-	arg0 = MEM32(screen_3 + 0x10u);
-	LightingRenderStatesReset(arg0, &ignored_3, &ignored, &ebx, &ebp, &screen_3, &edi);
+	arg0 = MEM32(screen_2 + 0x10u);
+	LightingRenderStatesReset(arg0, &ignored_3, &ignored, &ebx, &ebp, &screen_2, &edi);
 	eax = GameAfterRenderCallback;
 	if (eax != 0u)
 	{
@@ -2295,9 +2295,9 @@ uint32_t GameFrameRender(uint32_t ebx, uint32_t screen)
 	if (edi != 0u)
 	{
 		view = edi;
-		screen_3 = GameFrameUpdateStateFlagAndNotify(screen_3, view);
+		screen_2 = GameFrameUpdateStateFlagAndNotify(screen_2, view);
 	}
-	eax = MEM32(screen_3 + 0x20u);
+	eax = MEM32(screen_2 + 0x20u);
 	if (eax != 0u)
 	{
 		data_size = 0u;
@@ -2306,7 +2306,7 @@ uint32_t GameFrameRender(uint32_t ebx, uint32_t screen)
 		sender = 0u;
 		message_id = 0x32CAu;
 		arg5 = 0u;
-		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &screen_3);
+		GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &screen_2);
 	}
 	confirm_dialog_screen_handle = ConfirmDialogHandleMode1;
 	stack = 0u;
@@ -2322,7 +2322,7 @@ uint32_t GameFrameRender(uint32_t ebx, uint32_t screen)
 			data = stack_14;
 			data_size = stack;
 			arg5 = 0u;
-			GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &screen_3);
+			GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &screen_2);
 			stack_24 = 0u;
 			stack_28 = 0u;
 			stack_2C = ebp;
@@ -2335,7 +2335,7 @@ uint32_t GameFrameRender(uint32_t ebx, uint32_t screen)
 			data = stack_14;
 			data_size = stack;
 			arg5 = 0u;
-			GameObjectSendMessage(message_id, sender, confirm_dialog_screen_handle_2, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &screen_3);
+			GameObjectSendMessage(message_id, sender, confirm_dialog_screen_handle_2, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &screen_2);
 			stack_24 = 0u;
 			stack_28 = 0u;
 			stack_2C = ConfirmDialogHandleMode2;
@@ -2349,7 +2349,7 @@ uint32_t GameFrameRender(uint32_t ebx, uint32_t screen)
 		data = stack_14;
 		data_size = stack;
 		arg5 = 0u;
-		GameObjectSendMessage(message_id, sender, confirm_dialog_screen_handle_2, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &screen_3);
+		GameObjectSendMessage(message_id, sender, confirm_dialog_screen_handle_2, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &screen_2);
 		stack_24 = 0u;
 		stack_28 = 0u;
 		stack_2C = ConfirmDialogHandleMode1;
@@ -2360,7 +2360,7 @@ uint32_t GameFrameRender(uint32_t ebx, uint32_t screen)
 	data = stack_28;
 	data_size = stack_24;
 	arg5 = 0u;
-	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &screen_3);
+	GameObjectSendMessage(message_id, sender, receiver, data, data_size, arg5, &ignored_3, &ignored, &ignored_2, &screen_2);
 	RenderStatesGetPrevious();
 	DoNothingStub();
 	ScreenShow(&ignored_3, &ignored_2);
@@ -2376,7 +2376,7 @@ uint32_t GameFrameRender(uint32_t ebx, uint32_t screen)
    decrements field 0x168, and returns field 0x164. */
 void GameFrameLoopRun(uint32_t modal_screen, uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t confirm_dialog_screen = 0, confirm_dialog_screen_2 = 0, confirm_dialog_screen_handle = 0, ebp = 0, ebx = 0, edi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, screen = 0;
+	uint32_t confirm_dialog_screen = 0, confirm_dialog_screen_2 = 0, confirm_dialog_screen_handle = 0, ebp = 0, ebx = 0, edi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, screen_handle = 0;
 	uint32_t t1 = 0, t2 = 0;
 
 	edi = modal_screen;
@@ -2396,14 +2396,14 @@ void GameFrameLoopRun(uint32_t modal_screen, uint32_t *p_eax, uint32_t *p_edx)
 		{
 			vcPadUpdate();
 			PadOpenStateChangeNotify(&ignored_3, &ignored_2, &confirm_dialog_screen_2, &edi);
-			screen = edi;
-			ebx = GameFrameRender(ebx, screen);
+			screen_handle = edi;
+			ebx = GameFrameRender(ebx, screen_handle);
 			MEM32(confirm_dialog_screen_2 + 0x15Cu) = MEM32(confirm_dialog_screen_2 + 0x15Cu) + ebx;
 		} while (MEM32(confirm_dialog_screen_2 + 0x164u) == ebp);
 	}
 	ebx = MEM32(confirm_dialog_screen_2 + 0x164u);
-	screen = edi;
-	ScreenClose(screen, &ignored, p_edx);
+	screen_handle = edi;
+	ScreenClose(screen_handle, &ignored, p_edx);
 	t1 = MEM32(confirm_dialog_screen_2 + 0x168u);
 	*p_eax = t1 - 1u;
 	MEM32(confirm_dialog_screen_2 + 0x168u) = ebp;

@@ -146,7 +146,7 @@ void SteeringFinish(uint32_t steering_handle, uint32_t object, uint32_t kind, ui
    steering only drops its redirect and leaves the entity's handle alone. */
 void SteeringClearEntitySlot(uint32_t object, uint32_t slot)
 {
-	uint32_t entity = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, steering = 0;
+	uint32_t entity = 0, entity_handle = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0, steering = 0;
 	uint32_t saved_slot = 0;
 
 	saved_slot = slot;
@@ -156,11 +156,11 @@ void SteeringClearEntitySlot(uint32_t object, uint32_t slot)
 		Steering_redirect(steering) = 0u;
 		return;
 	}
-	entity = Steering_entity(steering);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(steering);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 	}
 	else
 		entity = GameObjectLastObject;
@@ -405,16 +405,16 @@ uint32_t PointIsOutsideLevelBounds(uint32_t position, uint32_t margin)
    second argument, when the entity that data names still exists; hands back the new handle. */
 uint32_t MoveToPointSteeringReplace(uint32_t steering_handle, uint32_t data)
 {
-	uint32_t eax = 0, entity = 0, entity_handle = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, move_to_point_steering_start = 0, move_to_point_steering_start_2 = 0, start_data_size = 0, type = 0;
+	uint32_t eax = 0, entity = 0, entity_handle = 0, entity_handle_2 = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, move_to_point_steering_start = 0, move_to_point_steering_start_2 = 0, start_data_size = 0, type = 0;
 	uint32_t saved_steering_handle = 0;
 
 	saved_steering_handle = steering_handle;
 	move_to_point_steering_start = data;
-	entity = Steering_entity(move_to_point_steering_start);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(move_to_point_steering_start);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 	}
 	else
 		entity = GameObjectLastObject;
@@ -782,7 +782,7 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
 	saved_time = time;
 	ebx = MEM32(stack_200000);
 	move_to_point_steering = stack_1FFFFC;
-	eax = Steering_entity(move_to_point_steering);
+	eax = Steering_entity_handle(move_to_point_steering);
 	if (eax != GameObjectLastHandle)
 	{
 		entity_handle = eax;
@@ -969,19 +969,19 @@ uint32_t MoveToPointSteeringUpdate(uint32_t entry, uint32_t object, uint32_t tim
    MoveToPointSteeringUpdate. */
 void MoveToPointSteeringInit(uint32_t steering_handle, uint32_t object, uint32_t data, uint32_t entry, uint32_t time)
 {
-	uint32_t eax = 0, ecx = 0, entity = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, steering_handle_2 = 0;
+	uint32_t eax = 0, ecx = 0, entity_handle = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, steering_handle_2 = 0;
 	uint32_t saved_time = 0, saved_entry = 0;
 	double f0 = 0;
 
 	saved_entry = entry;
 	saved_time = time;
-	entity = Steering_entity(data);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(data);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &ignored, &ignored_2, &ignored_3);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &ignored, &ignored_2, &ignored_3);
 	}
-	Steering_entity(object) = Steering_entity(data);
+	Steering_entity_handle(object) = Steering_entity_handle(data);
 	Steering_redirect(object) = Steering_redirect(data);
 	MoveToPointSteering_flags(object) = MoveToPointSteeringStart_flags(data);
 	MEM32(object + 0x98u) = MEM32(data + 0x2Cu);
@@ -1503,32 +1503,32 @@ void StrafeAttackSteeringAdvanceStep(uint32_t steering_entry)
    the target (SteeringFaceTarget); ends when the target is dead. */
 uint32_t StrafeAttackSteeringUpdateStrafeLeft(uint32_t ebp, uint32_t entry, uint32_t object)
 {
-	uint32_t arg3 = 0, destroy = 0, eax = 0, entity = 0, entity_2 = 0, entity_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, kind = 0, steering_handle = 0, strafe_attack_steering = 0, strafe_attack_steering_2 = 0, target = 0, target_2 = 0;
+	uint32_t arg3 = 0, destroy = 0, eax = 0, entity = 0, entity_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, kind = 0, steering_handle = 0, strafe_attack_steering = 0, strafe_attack_steering_2 = 0, target = 0, target_2 = 0;
 	double turn_input = 0;
 
 	handle = GameObjectEntry_handle(entry);
 	strafe_attack_steering = object;
-	eax = Steering_entity(strafe_attack_steering);
+	eax = Steering_entity_handle(strafe_attack_steering);
 	if (eax != GameObjectLastHandle)
 	{
 		entity_handle = eax;
 		GameObjectFromHandle(entity_handle, &eax, &ignored, &ignored_2);
-		entity_2 = eax;
+		entity = eax;
 	}
 	else
-		entity_2 = GameObjectLastObject;
-	if (entity_2 == 0u)
+		entity = GameObjectLastObject;
+	if (entity == 0u)
 		return eax;
 	target = StrafeAttackSteering_target(strafe_attack_steering);
 	ObjectHandleIsAlive(target, &eax, &ignored, &ignored_2);
 	if (eax != 0u)
 	{
 		turn_input = (double)StrafeAttackSteering_turn_input(strafe_attack_steering);
-		Entity_control_forward_BITS(entity_2) = 0u;
-		Entity_control_sideways(entity_2) = (float)x87_round(turn_input * -1.0);
+		Entity_control_forward_BITS(entity) = 0u;
+		Entity_control_sideways(entity) = (float)x87_round(turn_input * -1.0);
 		target_2 = StrafeAttackSteering_target(strafe_attack_steering);
-		entity = Steering_entity(strafe_attack_steering);
-		eax = SteeringFaceTarget(ebp, entity, target_2);
+		entity_handle = Steering_entity_handle(strafe_attack_steering);
+		eax = SteeringFaceTarget(ebp, entity_handle, target_2);
 		return eax;
 	}
 	destroy = 1u;
@@ -1544,30 +1544,30 @@ uint32_t StrafeAttackSteeringUpdateStrafeLeft(uint32_t ebp, uint32_t entry, uint
    the target (SteeringFaceTarget); ends when the target is dead. */
 uint32_t StrafeAttackSteeringUpdateTurnPositive(uint32_t ebp, uint32_t entry, uint32_t object)
 {
-	uint32_t arg3 = 0, destroy = 0, eax = 0, entity = 0, entity_2 = 0, entity_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, kind = 0, steering_handle = 0, strafe_attack_steering = 0, strafe_attack_steering_2 = 0, target = 0, target_2 = 0;
+	uint32_t arg3 = 0, destroy = 0, eax = 0, entity = 0, entity_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, kind = 0, steering_handle = 0, strafe_attack_steering = 0, strafe_attack_steering_2 = 0, target = 0, target_2 = 0;
 
 	handle = GameObjectEntry_handle(entry);
 	strafe_attack_steering = object;
-	eax = Steering_entity(strafe_attack_steering);
+	eax = Steering_entity_handle(strafe_attack_steering);
 	if (eax != GameObjectLastHandle)
 	{
 		entity_handle = eax;
 		GameObjectFromHandle(entity_handle, &eax, &ignored, &ignored_2);
-		entity_2 = eax;
+		entity = eax;
 	}
 	else
-		entity_2 = GameObjectLastObject;
-	if (entity_2 == 0u)
+		entity = GameObjectLastObject;
+	if (entity == 0u)
 		return eax;
 	target = StrafeAttackSteering_target(strafe_attack_steering);
 	ObjectHandleIsAlive(target, &eax, &ignored, &ignored_2);
 	if (eax != 0u)
 	{
-		Entity_control_sideways_BITS(entity_2) = StrafeAttackSteering_turn_input_BITS(strafe_attack_steering);
-		Entity_control_forward_BITS(entity_2) = 0u;
+		Entity_control_sideways_BITS(entity) = StrafeAttackSteering_turn_input_BITS(strafe_attack_steering);
+		Entity_control_forward_BITS(entity) = 0u;
 		target_2 = StrafeAttackSteering_target(strafe_attack_steering);
-		entity = Steering_entity(strafe_attack_steering);
-		eax = SteeringFaceTarget(ebp, entity, target_2);
+		entity_handle = Steering_entity_handle(strafe_attack_steering);
+		eax = SteeringFaceTarget(ebp, entity_handle, target_2);
 		return eax;
 	}
 	destroy = 1u;
@@ -1583,33 +1583,33 @@ uint32_t StrafeAttackSteeringUpdateTurnPositive(uint32_t ebp, uint32_t entry, ui
    facing the target; ends when the target is dead. */
 uint32_t StrafeAttackSteeringUpdateHold(uint32_t entry, uint32_t object)
 {
-	uint32_t arg3 = 0, destroy = 0, eax = 0, ebx = 0, entity = 0, entity_2 = 0, entity_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, kind = 0, steering_handle = 0, strafe_attack_steering = 0, strafe_attack_steering_2 = 0, target = 0, target_2 = 0;
+	uint32_t arg3 = 0, destroy = 0, eax = 0, ebx = 0, entity = 0, entity_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, kind = 0, steering_handle = 0, strafe_attack_steering = 0, strafe_attack_steering_2 = 0, target = 0, target_2 = 0;
 
 	handle = GameObjectEntry_handle(entry);
 	strafe_attack_steering = object;
-	eax = Steering_entity(strafe_attack_steering);
+	eax = Steering_entity_handle(strafe_attack_steering);
 	if (eax != GameObjectLastHandle)
 	{
 		entity_handle = eax;
 		GameObjectFromHandle(entity_handle, &eax, &ignored, &ignored_2);
-		entity_2 = eax;
+		entity = eax;
 	}
 	else
-		entity_2 = GameObjectLastObject;
+		entity = GameObjectLastObject;
 	ebx = 0u;
-	if (entity_2 == 0u)
+	if (entity == 0u)
 		return eax;
 	target = StrafeAttackSteering_target(strafe_attack_steering);
 	ObjectHandleIsAlive(target, &eax, &ignored, &ignored_2);
 	if (eax != 0u)
 	{
-		Entity_control_sideways_BITS(entity_2) = ebx;
-		Entity_control_jetpack_BITS(entity_2) = ebx;
-		Entity_control_forward_BITS(entity_2) = ebx;
-		Entity_control_boost_BITS(entity_2) = ebx;
+		Entity_control_sideways_BITS(entity) = ebx;
+		Entity_control_jetpack_BITS(entity) = ebx;
+		Entity_control_forward_BITS(entity) = ebx;
+		Entity_control_boost_BITS(entity) = ebx;
 		target_2 = StrafeAttackSteering_target(strafe_attack_steering);
-		entity = Steering_entity(strafe_attack_steering);
-		eax = SteeringFaceTarget(handle, entity, target_2);
+		entity_handle = Steering_entity_handle(strafe_attack_steering);
+		eax = SteeringFaceTarget(handle, entity_handle, target_2);
 		return eax;
 	}
 	destroy = 1u;
@@ -1625,19 +1625,19 @@ uint32_t StrafeAttackSteeringUpdateHold(uint32_t entry, uint32_t object)
    jetpack and boost controls and picks its first pattern. */
 void StrafeAttackSteeringInit(uint32_t data, uint32_t entry, uint32_t object)
 {
-	uint32_t eax = 0, edi = 0, entity = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, kind = 0, strafe_attack_steering_start = 0;
+	uint32_t eax = 0, edi = 0, entity = 0, entity_handle = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0, kind = 0, strafe_attack_steering_start = 0;
 	uint32_t t1 = 0;
 
 	strafe_attack_steering_start = data;
-	entity = Steering_entity(strafe_attack_steering_start);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(strafe_attack_steering_start);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 	}
 	else
 		entity = GameObjectLastObject;
-	Steering_entity(object) = Steering_entity(strafe_attack_steering_start);
+	Steering_entity_handle(object) = Steering_entity_handle(strafe_attack_steering_start);
 	Steering_redirect(object) = Steering_redirect(strafe_attack_steering_start);
 	StrafeAttackSteering_turn_input_BITS(object) = StrafeAttackSteeringStart_turn_input_BITS(strafe_attack_steering_start);
 	StrafeAttackSteering_target(object) = StrafeAttackSteeringStart_target(strafe_attack_steering_start);
@@ -1682,7 +1682,7 @@ void StrafeAttackSteeringInit(uint32_t data, uint32_t entry, uint32_t object)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t StrafeAttackSteering_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t data_2 = 0, eax = 0, entity = 0, entity_2 = 0, entity_ai = 0, entity_ai_2 = 0, entity_handle = 0, game_object_entry = 0, game_object_entry_2 = 0, id = 0, ignored = 0, ignored_2 = 0, slot = 0, state_2 = 0, steering = 0;
+	uint32_t data_2 = 0, eax = 0, entity = 0, entity_2 = 0, entity_ai = 0, entity_ai_2 = 0, entity_handle = 0, entity_handle_2 = 0, game_object_entry = 0, game_object_entry_2 = 0, id = 0, ignored = 0, ignored_2 = 0, slot = 0, state_2 = 0, steering = 0;
 	double f0 = 0;
 
 	state_2 = state;
@@ -1756,11 +1756,11 @@ uint32_t StrafeAttackSteering_StateMachine(uint32_t entry, uint32_t object, uint
 				}
 				steering = object;
 				GameObjectEntry_update(game_object_entry) = 0xD4FC0u;
-				entity = Steering_entity(steering);
-				if (entity != GameObjectLastHandle)
+				entity_handle = Steering_entity_handle(steering);
+				if (entity_handle != GameObjectLastHandle)
 				{
-					entity_handle = entity;
-					GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+					entity_handle_2 = entity_handle;
+					GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 				}
 				else
 					entity = GameObjectLastObject;
@@ -1772,11 +1772,11 @@ uint32_t StrafeAttackSteering_StateMachine(uint32_t entry, uint32_t object, uint
 					eax = 1u;
 					return eax;
 				}
-				entity = Steering_entity(steering);
-				if (entity != GameObjectLastHandle)
+				entity_handle = Steering_entity_handle(steering);
+				if (entity_handle != GameObjectLastHandle)
 				{
-					entity_handle = entity;
-					GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+					entity_handle_2 = entity_handle;
+					GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 				}
 				else
 					entity = GameObjectLastObject;
@@ -2200,13 +2200,13 @@ uint32_t LookAroundSteeringAdvanceStep(uint32_t eax, uint32_t entry)
    to -1 and keeps it in 0x220FC0. */
 uint32_t LookAroundSteeringUpdateTurnNegative(uint32_t steering)
 {
-	uint32_t entity = 0, entity_handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t entity = 0, entity_handle = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0;
 
-	entity = Steering_entity(steering);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(steering);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 	}
 	else
 		entity = GameObjectLastObject;
@@ -2222,13 +2222,13 @@ uint32_t LookAroundSteeringUpdateTurnNegative(uint32_t steering)
    to +1 and keeps it in 0x220FC0. */
 uint32_t LookAroundSteeringUpdateTurnPositive(uint32_t steering)
 {
-	uint32_t entity = 0, entity_handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t entity = 0, entity_handle = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0;
 
-	entity = Steering_entity(steering);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(steering);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 	}
 	else
 		entity = GameObjectLastObject;
@@ -2244,13 +2244,13 @@ uint32_t LookAroundSteeringUpdateTurnPositive(uint32_t steering)
    to 0, so it holds its heading. */
 uint32_t LookAroundSteeringUpdateHold(uint32_t steering)
 {
-	uint32_t entity = 0, entity_handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t entity = 0, entity_handle = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0;
 
-	entity = Steering_entity(steering);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(steering);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 	}
 	else
 		entity = GameObjectLastObject;
@@ -2263,19 +2263,19 @@ uint32_t LookAroundSteeringUpdateHold(uint32_t steering)
    (1 to 6); zeroes the entity's sideways, jetpack and boost controls and starts it in its hold state. */
 void LookAroundSteeringInit(uint32_t entry, uint32_t object, uint32_t data)
 {
-	uint32_t eax = 0, entity = 0, entity_2 = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, steering = 0;
+	uint32_t eax = 0, entity = 0, entity_2 = 0, entity_handle = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0, steering = 0;
 
 	steering = data;
-	entity = Steering_entity(steering);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(steering);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 		entity_2 = entity;
 	}
 	else
 		entity_2 = GameObjectLastObject;
-	Steering_entity(object) = Steering_entity(steering);
+	Steering_entity_handle(object) = Steering_entity_handle(steering);
 	Steering_redirect(object) = Steering_redirect(steering);
 	LookAroundSteering_step(object) = 0;
 	x86_call(vcRandom_entry, 0x000D56FBu, 0);
@@ -2395,7 +2395,7 @@ uint32_t LookAroundSteeringCheckSides(uint32_t entity, uint32_t distance)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t LookAroundSteering_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t data_2 = 0, distance = 0, eax = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_4 = 0, entity_ai = 0, entity_ai_2 = 0, entity_handle = 0, game_object_entry = 0, game_object_entry_2 = 0, id = 0, ignored = 0, ignored_2 = 0, look_around_steering = 0, slot = 0, state_2 = 0;
+	uint32_t data_2 = 0, distance = 0, eax = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_4 = 0, entity_ai = 0, entity_ai_2 = 0, entity_handle = 0, entity_handle_2 = 0, game_object_entry = 0, game_object_entry_2 = 0, id = 0, ignored = 0, ignored_2 = 0, look_around_steering = 0, slot = 0, state_2 = 0;
 	double f0 = 0;
 
 	state_2 = state;
@@ -2427,11 +2427,11 @@ uint32_t LookAroundSteering_StateMachine(uint32_t entry, uint32_t object, uint32
 				}
 				look_around_steering = object;
 				GameObjectEntry_update(game_object_entry) = 0xD5690u;
-				entity = Steering_entity(look_around_steering);
-				if (entity != GameObjectLastHandle)
+				entity_handle = Steering_entity_handle(look_around_steering);
+				if (entity_handle != GameObjectLastHandle)
 				{
-					entity_handle = entity;
-					GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+					entity_handle_2 = entity_handle;
+					GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 				}
 				else
 					entity = GameObjectLastObject;
@@ -2445,11 +2445,11 @@ uint32_t LookAroundSteering_StateMachine(uint32_t entry, uint32_t object, uint32
 					GameObjectEntry_timer(game_object_entry) = edx + 0x960u;
 					return eax;
 				}
-				entity = Steering_entity(look_around_steering);
-				if (entity != GameObjectLastHandle)
+				entity_handle = Steering_entity_handle(look_around_steering);
+				if (entity_handle != GameObjectLastHandle)
 				{
-					entity_handle = entity;
-					GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+					entity_handle_2 = entity_handle;
+					GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 				}
 				else
 					entity = GameObjectLastObject;
@@ -2465,11 +2465,11 @@ uint32_t LookAroundSteering_StateMachine(uint32_t entry, uint32_t object, uint32
 					GameObjectEntry_timer(game_object_entry) = edx + 0x960u;
 					return eax;
 				}
-				entity = Steering_entity(look_around_steering);
-				if (entity != GameObjectLastHandle)
+				entity_handle = Steering_entity_handle(look_around_steering);
+				if (entity_handle != GameObjectLastHandle)
 				{
-					entity_handle = entity;
-					GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+					entity_handle_2 = entity_handle;
+					GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 					entity_4 = entity;
 				}
 				else
@@ -2689,17 +2689,17 @@ uint32_t HoldInputSteeringUpdate(uint32_t esi, uint32_t edi, uint32_t entry, uin
    and starts it. */
 uint32_t HoldInputSteeringInit(uint32_t entry, uint32_t data, uint32_t object)
 {
-	uint32_t eax = 0, entity = 0, entity_handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, entity = 0, entity_handle = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0;
 
-	entity = Steering_entity(data);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(data);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 	}
 	else
 		entity = GameObjectLastObject;
-	Steering_entity(object) = Steering_entity(data);
+	Steering_entity_handle(object) = Steering_entity_handle(data);
 	Steering_redirect(object) = Steering_redirect(data);
 	MEM32(object + 0x8u) = MEM32(data + 0x8u);
 	MEM32(object + 0xCu) = MEM32(data + 0xCu);
@@ -2802,16 +2802,16 @@ void HoldInputSteering_Register(uint32_t family)
    second argument, when the entity it names still exists. */
 uint32_t TurnToTargetSteeringReplace(uint32_t steering_handle, uint32_t data)
 {
-	uint32_t eax = 0, entity = 0, entity_handle = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, start_data_size = 0, turn_to_target_steering_start = 0, turn_to_target_steering_start_2 = 0, type = 0;
+	uint32_t eax = 0, entity = 0, entity_handle = 0, entity_handle_2 = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, start_data_size = 0, turn_to_target_steering_start = 0, turn_to_target_steering_start_2 = 0, type = 0;
 	uint32_t saved_steering_handle = 0;
 
 	saved_steering_handle = steering_handle;
 	turn_to_target_steering_start = data;
-	entity = Steering_entity(turn_to_target_steering_start);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(turn_to_target_steering_start);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 	}
 	else
 		entity = GameObjectLastObject;
@@ -3216,16 +3216,16 @@ uint32_t TurnToTargetSteeringUpdate(uint32_t ebx, uint32_t ebp, uint32_t esi, ui
    TurnToTargetSteeringUpdate is installed. */
 void TurnToTargetSteeringInit(uint32_t eax, uint32_t ebx, uint32_t edi)
 {
-	uint32_t eax_2 = 0, entity = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, timeout = 0, turn_to_target_steering = 0;
+	uint32_t eax_2 = 0, entity_handle = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, timeout = 0, turn_to_target_steering = 0;
 
 	turn_to_target_steering = eax;
-	entity = Steering_entity(edi);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(edi);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &ignored, &ignored_2, &ignored_3);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &ignored, &ignored_2, &ignored_3);
 	}
-	Steering_entity(turn_to_target_steering) = Steering_entity(edi);
+	Steering_entity_handle(turn_to_target_steering) = Steering_entity_handle(edi);
 	Steering_redirect(turn_to_target_steering) = Steering_redirect(edi);
 	TurnToTargetSteering_flags(turn_to_target_steering) = TurnToTargetSteeringStart_flags(edi);
 	TurnToTargetSteering_target(turn_to_target_steering) = TurnToTargetSteeringStart_target(edi);
@@ -3252,7 +3252,7 @@ void TurnToTargetSteeringInit(uint32_t eax, uint32_t ebx, uint32_t edi)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t TurnToTargetSteering_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t data_2 = 0, eax = 0, entity = 0, entity_handle = 0, game_object_entry = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, slot = 0, turn_to_target_steering = 0, turn_to_target_steering_2 = 0, turn_to_target_steering_3 = 0;
+	uint32_t data_2 = 0, eax = 0, entity_handle = 0, entity_handle_2 = 0, game_object_entry = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, slot = 0, turn_to_target_steering = 0, turn_to_target_steering_2 = 0, turn_to_target_steering_3 = 0;
 
 	game_object_entry = entry;
 	if (state != 0x7FFFu)
@@ -3300,11 +3300,11 @@ uint32_t TurnToTargetSteering_StateMachine(uint32_t entry, uint32_t object, uint
 		return eax;
 	}
 	turn_to_target_steering_3 = object;
-	entity = Steering_entity(turn_to_target_steering_3);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(turn_to_target_steering_3);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &ignored, &ignored_2, &ignored_3);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &ignored, &ignored_2, &ignored_3);
 	}
 	GameObjectEntry_timer(game_object_entry) = TurnToTargetSteering_timeout(turn_to_target_steering_3);
 	eax = 1u;
@@ -3331,16 +3331,16 @@ void TurnToTargetSteering_Register(uint32_t family)
    second argument, when the entity it names still exists; writes the new handle back. */
 uint32_t FollowAtOffsetSteeringReplace(uint32_t steering_handle, uint32_t data)
 {
-	uint32_t eax = 0, entity = 0, entity_handle = 0, family = 0, follow_at_offset_steering_start = 0, follow_at_offset_steering_start_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, start_data_size = 0, type = 0;
+	uint32_t eax = 0, entity = 0, entity_handle = 0, entity_handle_2 = 0, family = 0, follow_at_offset_steering_start = 0, follow_at_offset_steering_start_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, start_data_size = 0, type = 0;
 	uint32_t saved_steering_handle = 0;
 
 	saved_steering_handle = steering_handle;
 	follow_at_offset_steering_start = data;
-	entity = Steering_entity(follow_at_offset_steering_start);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(follow_at_offset_steering_start);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 	}
 	else
 		entity = GameObjectLastObject;
@@ -3450,19 +3450,19 @@ uint32_t FollowAtOffsetSteeringUpdate(uint32_t ebp, uint32_t entry, uint32_t ste
    FollowAtOffsetSteeringUpdate, or finishes when either object is gone. */
 void FollowAtOffsetSteeringInit(uint32_t ebx, uint32_t data, uint32_t entry, uint32_t steering_handle, uint32_t object)
 {
-	uint32_t arg0 = 0, arg1 = 0, arg3 = 0, arg4 = 0, data_2 = 0, destroy = 0, eax = 0, ebp = 0, ebx_2 = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, object_2 = 0, other = 0, steering_handle_2 = 0, vector = 0;
+	uint32_t arg0 = 0, arg1 = 0, arg3 = 0, arg4 = 0, data_2 = 0, destroy = 0, eax = 0, ebp = 0, ebx_2 = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_handle = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, object_2 = 0, other = 0, steering_handle_2 = 0, vector = 0;
 	uint32_t stack = 0, stack_64 = 0, stack_68 = 0, saved_steering_handle = 0, saved_entry = 0;
 	double f1 = 0, ignored64 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x5Cu;
 	saved_entry = entry;
 	saved_steering_handle = steering_handle;
-	entity = Steering_entity(data);
+	entity_handle = Steering_entity_handle(data);
 	ebp = object;
-	if (entity != GameObjectLastHandle)
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 		entity_2 = entity;
 	}
 	else
@@ -3470,8 +3470,8 @@ void FollowAtOffsetSteeringInit(uint32_t ebx, uint32_t data, uint32_t entry, uin
 	other = FollowAtOffsetSteeringStart_other(data);
 	if (other != GameObjectLastHandle)
 	{
-		entity_handle = other;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = other;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 	}
 	else
 		entity = GameObjectLastObject;
@@ -3489,7 +3489,7 @@ void FollowAtOffsetSteeringInit(uint32_t ebx, uint32_t data, uint32_t entry, uin
 		g_esp = g_esp + 0x5Cu;
 		return;
 	}
-	MEM32(ebp) = Steering_entity(data);
+	MEM32(ebp) = Steering_entity_handle(data);
 	MEM32(ebp + 4u) = Steering_redirect(data);
 	ecx = FollowAtOffsetSteeringStart_flags(data) | 8u;
 	MEM32(ebp + 0xCu) = ecx;
@@ -3658,17 +3658,17 @@ void FollowAtOffsetSteering_Register(uint32_t family)
    and turn_side and the entity's sideways, jetpack and boost controls. */
 void MaintainDistSteeringInit(uint32_t entry, uint32_t object, uint32_t data)
 {
-	uint32_t eax = 0, entity = 0, entity_handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, entity = 0, entity_handle = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0;
 
-	entity = Steering_entity(data);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(data);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 	}
 	else
 		entity = GameObjectLastObject;
-	Steering_entity(object) = Steering_entity(data);
+	Steering_entity_handle(object) = Steering_entity_handle(data);
 	Steering_redirect(object) = Steering_redirect(data);
 	MaintainDistSteering_turn_input_BITS(object) = MaintainDistSteeringStart_turn_input_BITS(data);
 	MaintainDistSteering_other(object) = MaintainDistSteeringStart_other(data);
@@ -4001,15 +4001,15 @@ void MaintainDistSteering_Register(uint32_t family)
    move_steering and its own update. */
 void FollowPathSteeringDestroy(uint32_t object, uint32_t entry)
 {
-	uint32_t entity = 0, entity_2 = 0, entity_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, slot = 0, steering = 0;
+	uint32_t entity = 0, entity_2 = 0, entity_handle = 0, entity_handle_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, slot = 0, steering = 0;
 	uint32_t saved_entry = 0;
 
 	saved_entry = entry;
-	entity = Steering_entity(object);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(object);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 	}
 	else
 		entity = GameObjectLastObject;
@@ -4028,16 +4028,16 @@ void FollowPathSteeringDestroy(uint32_t object, uint32_t entry)
    type 14), returning its handle. */
 uint32_t FollowPathSteeringReplace(uint32_t old_handle, uint32_t data)
 {
-	uint32_t eax = 0, entity = 0, entity_handle = 0, family = 0, follow_path_steering_start = 0, follow_path_steering_start_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, start_data_size = 0, type = 0;
+	uint32_t eax = 0, entity = 0, entity_handle = 0, entity_handle_2 = 0, family = 0, follow_path_steering_start = 0, follow_path_steering_start_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, start_data_size = 0, type = 0;
 	uint32_t saved_old_handle = 0;
 
 	saved_old_handle = old_handle;
 	follow_path_steering_start = data;
-	entity = Steering_entity(follow_path_steering_start);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(follow_path_steering_start);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 	}
 	else
 		entity = GameObjectLastObject;
@@ -4059,7 +4059,7 @@ uint32_t FollowPathSteeringReplace(uint32_t old_handle, uint32_t data)
 void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_handle)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint32_t arg3 = 0, destroy = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_4 = 0, entity_handle = 0, flags = 0, follow_handle = 0, follow_path_steering = 0, follow_path_steering_2 = 0, follow_path_steering_start = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, linked_object = 0, object_2 = 0, path = 0, path_2 = 0, point_count = 0, position = 0, steering_handle_2 = 0;
+	uint32_t arg3 = 0, destroy = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_handle = 0, entity_handle_2 = 0, entity_handle_3 = 0, flags = 0, follow_handle = 0, follow_path_steering = 0, follow_path_steering_2 = 0, follow_path_steering_start = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, linked_object = 0, object_2 = 0, path = 0, path_2 = 0, point_count = 0, position = 0, steering_handle_2 = 0;
 	uint32_t saved_steering_handle = 0;
 	uint32_t t1 = 0, t4 = 0, t7 = 0, t8 = 0;
 	double f1 = 0, t2 = 0, t3 = 0, t5 = 0, t6 = 0;
@@ -4067,17 +4067,17 @@ void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_ha
 	g_esp = g_esp - 0x34u;
 	saved_steering_handle = steering_handle;
 	follow_path_steering_start = data;
-	entity_2 = Steering_entity(follow_path_steering_start);
+	entity_handle_2 = Steering_entity_handle(follow_path_steering_start);
 	follow_path_steering = object;
-	if (entity_2 != GameObjectLastHandle)
+	if (entity_handle_2 != GameObjectLastHandle)
 	{
-		entity_handle = entity_2;
-		GameObjectFromHandle(entity_handle, &entity_2, &ignored, &ignored_2);
+		entity_handle_3 = entity_handle_2;
+		GameObjectFromHandle(entity_handle_3, &entity, &ignored, &ignored_2);
 	}
 	else
-		entity_2 = GameObjectLastObject;
+		entity = GameObjectLastObject;
 	ecx = GameObjectLastHandle;
-	MEM32(g_esp) = entity_2;
+	MEM32(g_esp) = entity;
 	linked_object = FollowPathSteeringStart_linked_object(follow_path_steering_start);
 	if (linked_object != ecx)
 	{
@@ -4111,7 +4111,7 @@ void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_ha
 	}
 	if (eax != 0u || FollowPathSteeringStart_linked_object(follow_path_steering_start) == 0u)
 	{
-		Steering_entity(follow_path_steering) = Steering_entity(follow_path_steering_start);
+		Steering_entity_handle(follow_path_steering) = Steering_entity_handle(follow_path_steering_start);
 		Steering_redirect(follow_path_steering) = Steering_redirect(follow_path_steering_start);
 		FollowPathSteering_flags(follow_path_steering) = FollowPathSteeringStart_flags(follow_path_steering_start) | 0x18u;
 		FollowPathSteering_path(follow_path_steering) = FollowPathSteeringStart_path(follow_path_steering_start);
@@ -4272,35 +4272,35 @@ void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_ha
 		MEM32(follow_path_steering + 0x30u) = ecx;
 		if ((int32_t)MEM32(follow_path_steering + 0x20u) >= 0)
 		{
-			entity = Steering_entity(follow_path_steering_start);
-			if (entity != GameObjectLastHandle)
+			entity_handle = Steering_entity_handle(follow_path_steering_start);
+			if (entity_handle != GameObjectLastHandle)
 			{
-				entity_handle = entity;
-				GameObjectFromHandle(entity_handle, &entity_2, &ignored, &ignored_2);
+				entity_handle_3 = entity_handle;
+				GameObjectFromHandle(entity_handle_3, &entity, &ignored, &ignored_2);
 			}
 			else
-				entity_2 = GameObjectLastObject;
-			entity_4 = entity_2;
+				entity = GameObjectLastObject;
+			entity_3 = entity;
 			follow_handle = saved_steering_handle;
 			eax = MEM32(follow_path_steering + 0x14u);
-			FollowPathSteeringMoveToPoint(eax, follow_handle, entity_4);
+			FollowPathSteeringMoveToPoint(eax, follow_handle, entity_3);
 			g_esp = g_esp + 0x34u;
 			return;
 		}
 		MEM32(follow_path_steering + 0x2Cu) = eax + 1u;
-		entity = Steering_entity(follow_path_steering_start);
-		if (entity != GameObjectLastHandle)
+		entity_handle = Steering_entity_handle(follow_path_steering_start);
+		if (entity_handle != GameObjectLastHandle)
 		{
-			entity_handle = entity;
-			GameObjectFromHandle(entity_handle, &entity_2, &ignored, &ignored_2);
-			entity_3 = entity_2;
+			entity_handle_3 = entity_handle;
+			GameObjectFromHandle(entity_handle_3, &entity, &ignored, &ignored_2);
+			entity_2 = entity;
 		}
 		else
-			entity_3 = GameObjectLastObject;
-		entity_4 = entity_3;
+			entity_2 = GameObjectLastObject;
+		entity_3 = entity_2;
 		follow_handle = saved_steering_handle;
 		eax = MEM32(follow_path_steering + 0x14u) + 1u;
-		FollowPathSteeringMoveToPoint(eax, follow_handle, entity_4);
+		FollowPathSteeringMoveToPoint(eax, follow_handle, entity_3);
 		g_esp = g_esp + 0x34u;
 		return;
 	}
@@ -4395,16 +4395,16 @@ void FollowPathSteering_Register(uint32_t family)
    exists; hands back its handle. */
 uint32_t LandingSteeringReplace(uint32_t steering_handle, uint32_t data)
 {
-	uint32_t eax = 0, entity = 0, entity_handle = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, landing_steering_start = 0, landing_steering_start_2 = 0, start_data_size = 0, type = 0;
+	uint32_t eax = 0, entity = 0, entity_handle = 0, entity_handle_2 = 0, family = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, landing_steering_start = 0, landing_steering_start_2 = 0, start_data_size = 0, type = 0;
 	uint32_t saved_steering_handle = 0;
 
 	saved_steering_handle = steering_handle;
 	landing_steering_start = data;
-	entity = Steering_entity(landing_steering_start);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(landing_steering_start);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 	}
 	else
 		entity = GameObjectLastObject;
@@ -4504,7 +4504,7 @@ uint32_t LandingSteeringUpdate(uint32_t entry, uint32_t object)
 	stack_1FFFFC = object;
 	landing_steering = stack_1FFFFC;
 	edi = MEM32(stack_200000);
-	entity_spec = Steering_entity(landing_steering);
+	entity_spec = Steering_entity_handle(landing_steering);
 	if (entity_spec != GameObjectLastHandle)
 	{
 		entity_handle = entity_spec;
@@ -4640,17 +4640,17 @@ uint32_t LandingSteeringUpdate(uint32_t entry, uint32_t object)
    LandingSteeringUpdate. */
 void LandingSteeringInit(uint32_t object, uint32_t data, uint32_t entry)
 {
-	uint32_t entity = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t entity_handle = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	uint32_t saved_entry = 0;
 
 	saved_entry = entry;
-	entity = Steering_entity(data);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(data);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &ignored, &ignored_2, &ignored_3);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &ignored, &ignored_2, &ignored_3);
 	}
-	Steering_entity(object) = Steering_entity(data);
+	Steering_entity_handle(object) = Steering_entity_handle(data);
 	Steering_redirect(object) = Steering_redirect(data);
 	LandingSteering_flags(object) = LandingSteeringStart_flags(data);
 	LandingSteering_point_BITS(object)[0] = LandingSteeringStart_point_BITS(data)[0];
@@ -4810,18 +4810,18 @@ uint32_t AttachToObjectSteeringUpdate(uint32_t entry, uint32_t steering)
    and installs the update that keeps it there; ends itself when either is gone. */
 void AttachToObjectSteeringInit(uint32_t data, uint32_t object, uint32_t entry, uint32_t steering_handle)
 {
-	uint32_t arg3 = 0, attach_to_object_steering = 0, destroy = 0, eax = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, matrix = 0, other = 0, out = 0, steering_handle_2 = 0, vector = 0, vector_2 = 0;
+	uint32_t arg3 = 0, attach_to_object_steering = 0, destroy = 0, eax = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_handle = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, matrix = 0, other = 0, out = 0, steering_handle_2 = 0, vector = 0, vector_2 = 0;
 	uint32_t stack_1C = 0, stack = 0, stack_24 = 0, saved_steering_handle = 0, saved_entry = 0;
 	double f1 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x18u;
 	saved_entry = entry;
 	saved_steering_handle = steering_handle;
-	entity = Steering_entity(data);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(data);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 		entity_2 = entity;
 	}
 	else
@@ -4829,8 +4829,8 @@ void AttachToObjectSteeringInit(uint32_t data, uint32_t object, uint32_t entry, 
 	other = AttachToObjectSteeringStart_other(data);
 	if (other != GameObjectLastHandle)
 	{
-		entity_handle = other;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = other;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 		entity_3 = entity;
 	}
 	else
@@ -4849,7 +4849,7 @@ void AttachToObjectSteeringInit(uint32_t data, uint32_t object, uint32_t entry, 
 		g_esp = g_esp + 0x18u;
 		return;
 	}
-	Steering_entity(object) = Steering_entity(data);
+	Steering_entity_handle(object) = Steering_entity_handle(data);
 	Steering_redirect(object) = Steering_redirect(data);
 	AttachToObjectSteering_flags(object) = AttachToObjectSteeringStart_flags(data) | 8u;
 	AttachToObjectSteering_other(object) = AttachToObjectSteeringStart_other(data);
@@ -4991,13 +4991,13 @@ void AttachToObjectSteering_Register(uint32_t family)
    clears its point and its move. */
 void FollowWithinRangeSteeringInit(uint32_t entry, uint32_t object, uint32_t data)
 {
-	uint32_t eax = 0, entity = 0, entity_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, other = 0;
+	uint32_t eax = 0, entity_handle = 0, entity_handle_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, other = 0;
 
-	entity = Steering_entity(data);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(data);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &ignored, &ignored_2, &ignored_3);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &ignored, &ignored_2, &ignored_3);
 	}
 	other = FollowWithinRangeSteeringStart_other(data);
 	if (other != GameObjectLastHandle)
@@ -5005,7 +5005,7 @@ void FollowWithinRangeSteeringInit(uint32_t entry, uint32_t object, uint32_t dat
 		handle = other;
 		GameObjectFromHandle(handle, &ignored, &ignored_2, &ignored_3);
 	}
-	Steering_entity(object) = Steering_entity(data);
+	Steering_entity_handle(object) = Steering_entity_handle(data);
 	Steering_redirect(object) = Steering_redirect(data);
 	FollowWithinRangeSteering_other(object) = FollowWithinRangeSteeringStart_other(data);
 	FollowWithinRangeSteering_distance_BITS(object) = FollowWithinRangeSteeringStart_distance_BITS(data);
@@ -5022,18 +5022,18 @@ void FollowWithinRangeSteeringInit(uint32_t entry, uint32_t object, uint32_t dat
    the entity move to the point at that distance from it (LevelBoundsSteeringSet), else stops that move. */
 void FollowWithinRangeSteeringUpdate(uint32_t object, uint32_t entry, uint32_t steering_handle)
 {
-	uint32_t arg3 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_4 = 0, entity_handle = 0, follow_within_range_steering = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, input_scale = 0, move = 0, other = 0, point = 0, point_a = 0, point_b = 0, range_scale = 0, redirect = 0, steering_handle_2 = 0, vector = 0;
+	uint32_t arg3 = 0, destroy = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_handle = 0, entity_handle_2 = 0, entity_handle_3 = 0, follow_within_range_steering = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, input_scale = 0, move = 0, other = 0, point = 0, point_a = 0, point_b = 0, range_scale = 0, redirect = 0, steering_handle_2 = 0, vector = 0;
 	uint32_t stack_1C = 0, stack = 0, stack_24 = 0, stack_28 = 0, stack_2C = 0, saved_steering_handle = 0, saved_entry = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	g_esp = g_esp - 0x18u;
 	saved_entry = entry;
 	saved_steering_handle = steering_handle;
-	entity = Steering_entity(object);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(object);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 		entity_2 = entity;
 	}
 	else
@@ -5041,8 +5041,8 @@ void FollowWithinRangeSteeringUpdate(uint32_t object, uint32_t entry, uint32_t s
 	other = FollowWithinRangeSteering_other(object);
 	if (other != GameObjectLastHandle)
 	{
-		entity_handle = other;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = other;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 	}
 	else
 		entity = GameObjectLastObject;
@@ -5107,9 +5107,9 @@ void FollowWithinRangeSteeringUpdate(uint32_t object, uint32_t entry, uint32_t s
 		input_scale = 0x3F800000u;
 		point = g_esp;
 		redirect = saved_steering_handle;
-		entity_3 = Steering_entity(object);
+		entity_handle_3 = Steering_entity_handle(object);
 		move = FollowWithinRangeSteering_move(object);
-		eax = LevelBoundsSteeringSet(move, entity_3, redirect, point, input_scale, range_scale);
+		eax = LevelBoundsSteeringSet(move, entity_handle_3, redirect, point, input_scale, range_scale);
 		edx = MEM32(g_esp + 4u);
 		ecx = MEM32(g_esp);
 		FollowWithinRangeSteering_move(object) = eax;
@@ -5123,10 +5123,10 @@ void FollowWithinRangeSteeringUpdate(uint32_t object, uint32_t entry, uint32_t s
 	}
 	destroy = 1u;
 	arg3 = 1u;
-	entity_4 = entity;
+	entity_3 = entity;
 	follow_within_range_steering = object;
 	steering_handle_2 = saved_steering_handle;
-	SteeringFinish(steering_handle_2, follow_within_range_steering, entity_4, arg3, destroy, &ignored_3, &ignored);
+	SteeringFinish(steering_handle_2, follow_within_range_steering, entity_3, arg3, destroy, &ignored_3, &ignored);
 	g_esp = g_esp + 0x18u;
 }
 
@@ -5214,13 +5214,13 @@ void FollowWithinRangeSteering_Register(uint32_t family)
    is in the other's frame) and clears its last point and its move. */
 void StayAtOffsetSteeringInit(uint32_t entry, uint32_t object, uint32_t data)
 {
-	uint32_t eax = 0, entity = 0, entity_handle = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, other = 0;
+	uint32_t eax = 0, entity_handle = 0, entity_handle_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, other = 0;
 
-	entity = Steering_entity(data);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(data);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &ignored, &ignored_2, &ignored_3);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &ignored, &ignored_2, &ignored_3);
 	}
 	other = StayAtOffsetSteeringStart_other(data);
 	if (other != GameObjectLastHandle)
@@ -5228,7 +5228,7 @@ void StayAtOffsetSteeringInit(uint32_t entry, uint32_t object, uint32_t data)
 		handle = other;
 		GameObjectFromHandle(handle, &ignored, &ignored_2, &ignored_3);
 	}
-	Steering_entity(object) = Steering_entity(data);
+	Steering_entity_handle(object) = Steering_entity_handle(data);
 	Steering_redirect(object) = Steering_redirect(data);
 	StayAtOffsetSteering_other(object) = StayAtOffsetSteeringStart_other(data);
 	StayAtOffsetSteering_offset_BITS(object)[0] = StayAtOffsetSteeringStart_offset_BITS(data)[0];
@@ -5249,18 +5249,18 @@ void StayAtOffsetSteeringInit(uint32_t entry, uint32_t object, uint32_t data)
    the entity move to it (LevelBoundsSteeringSet). */
 void StayAtOffsetSteeringUpdate(uint32_t object, uint32_t entry, uint32_t steering_handle)
 {
-	uint32_t arg3 = 0, destroy = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_4 = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, input_scale = 0, move = 0, other = 0, out = 0, point = 0, point_2 = 0, position = 0, range_scale = 0, redirect = 0, rotation = 0, stay_at_offset_steering = 0, steering_handle_2 = 0;
+	uint32_t arg3 = 0, destroy = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_handle = 0, entity_handle_2 = 0, entity_handle_3 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, input_scale = 0, move = 0, other = 0, out = 0, point = 0, point_2 = 0, position = 0, range_scale = 0, redirect = 0, rotation = 0, stay_at_offset_steering = 0, steering_handle_2 = 0;
 	uint32_t stack_1C = 0, stack = 0, stack_24 = 0, stack_28 = 0, saved_steering_handle = 0, saved_entry = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x18u;
 	saved_entry = entry;
 	saved_steering_handle = steering_handle;
-	entity = Steering_entity(object);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(object);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 		entity_2 = entity;
 	}
 	else
@@ -5268,8 +5268,8 @@ void StayAtOffsetSteeringUpdate(uint32_t object, uint32_t entry, uint32_t steeri
 	other = StayAtOffsetSteering_other(object);
 	if (other != GameObjectLastHandle)
 	{
-		entity_handle = other;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = other;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 	}
 	else
 		entity = GameObjectLastObject;
@@ -5328,9 +5328,9 @@ void StayAtOffsetSteeringUpdate(uint32_t object, uint32_t entry, uint32_t steeri
 			input_scale = 0x3F800000u;
 			point = g_esp;
 			redirect = saved_steering_handle;
-			entity_4 = Steering_entity(object);
+			entity_handle_3 = Steering_entity_handle(object);
 			move = StayAtOffsetSteering_move(object);
-			eax = LevelBoundsSteeringSet(move, entity_4, redirect, point, input_scale, range_scale);
+			eax = LevelBoundsSteeringSet(move, entity_handle_3, redirect, point, input_scale, range_scale);
 			ecx = MEM32(g_esp);
 			edx = MEM32(g_esp + 4u);
 			StayAtOffsetSteering_move(object) = eax;
@@ -5446,7 +5446,7 @@ void FaceObjectSteeringInit(uint32_t ebx, uint32_t esi, uint32_t edi)
 	}
 	else
 		eax = GameObjectLastObject;
-	Steering_entity(edi) = MEM32(esi);
+	Steering_entity_handle(edi) = MEM32(esi);
 	Steering_redirect(edi) = MEM32(esi + 4u);
 	FaceObjectSteering_other(edi) = MEM32(esi + 8u);
 	MEM32(eax + 0x20u) = 0u;
@@ -5530,12 +5530,12 @@ uint32_t SteeringFaceTarget(uint32_t ebp, uint32_t entity_handle, uint32_t targe
 /* Turns the entity's yaw to face the other object, with the steering's two handles (SteeringFaceTarget). */
 uint32_t FaceObjectSteeringUpdate(uint32_t ebp, uint32_t object)
 {
-	uint32_t eax = 0, entity = 0, steering = 0, target_handle = 0;
+	uint32_t eax = 0, entity_handle = 0, steering = 0, target_handle = 0;
 
 	steering = object;
 	target_handle = MEM32(steering + 8u);
-	entity = Steering_entity(steering);
-	eax = SteeringFaceTarget(ebp, entity, target_handle);
+	entity_handle = Steering_entity_handle(steering);
+	eax = SteeringFaceTarget(ebp, entity_handle, target_handle);
 	return eax;
 }
 
@@ -5608,17 +5608,17 @@ void FaceObjectSteering_Register(uint32_t family)
    to +0x2C) and flags it to start. */
 void TurnToHeadingSteeringInit(uint32_t entry, uint32_t data, uint32_t object)
 {
-	uint32_t eax = 0, entity = 0, entity_handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, entity = 0, entity_handle = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0;
 
-	entity = Steering_entity(data);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(data);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 	}
 	else
 		entity = GameObjectLastObject;
-	Steering_entity(object) = Steering_entity(data);
+	Steering_entity_handle(object) = Steering_entity_handle(data);
 	Steering_redirect(object) = Steering_redirect(data);
 	TurnToHeadingSteering_heading_BITS(object)[0] = TurnToHeadingSteeringStart_heading_BITS(data)[0];
 	TurnToHeadingSteering_heading_BITS(object)[1] = TurnToHeadingSteeringStart_heading_BITS(data)[1];
@@ -5768,17 +5768,17 @@ void TurnToHeadingSteering_Register(uint32_t family)
 /* Sets the entity's control_sideways by the steering's turn_side: 0, turn_input, or turn_input negated. */
 uint32_t TurnToPointSteeringApplyStrafe(uint32_t eax, uint32_t object)
 {
-	uint32_t ecx = 0, entity = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, turn_to_point_steering = 0;
+	uint32_t ecx = 0, entity_handle = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0, turn_to_point_steering = 0;
 	uint32_t t1 = 0, t2 = 0;
 
 	turn_to_point_steering = object;
 	if (turn_to_point_steering == 0u)
 		return eax;
-	entity = Steering_entity(turn_to_point_steering);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(turn_to_point_steering);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &eax, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &eax, &ignored, &ignored_2);
 	}
 	else
 		eax = GameObjectLastObject;
@@ -5808,7 +5808,7 @@ uint32_t TurnToPointSteeringApplyStrafe(uint32_t eax, uint32_t object)
 uint32_t TurnToPointSteeringRollStrafe(uint32_t eax, uint32_t object, uint32_t delay_ms, uint32_t angle)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint32_t angle_2 = 0, angle_3 = 0, angle_4 = 0, eax_2 = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_ai = 0, entity_ai_2 = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, turn_to_point_steering = 0;
+	uint32_t angle_2 = 0, angle_3 = 0, angle_4 = 0, eax_2 = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_ai = 0, entity_ai_2 = 0, entity_handle = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0, turn_to_point_steering = 0;
 	uint32_t saved_delay_ms = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 	double f0 = 0;
@@ -5880,11 +5880,11 @@ uint32_t TurnToPointSteeringRollStrafe(uint32_t eax, uint32_t object, uint32_t d
 		TurnToPointSteering_next_change(turn_to_point_steering) = edx + eax_2 + 0x5DCu;
 		return eax_2;
 	}
-	entity = Steering_entity(turn_to_point_steering);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(turn_to_point_steering);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 	}
 	else
 		entity = GameObjectLastObject;
@@ -5931,21 +5931,21 @@ uint32_t TurnToPointSteeringCheckArrived(uint32_t entity_spec, uint32_t entity, 
    +0x2C) and flags it to start. */
 void TurnToPointSteeringInit(uint32_t ebx, uint32_t esi, uint32_t edi)
 {
-	uint32_t entity = 0, entity_2 = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, spec = 0;
+	uint32_t entity = 0, entity_2 = 0, entity_handle = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0, spec = 0;
 	double f0 = 0;
 
-	entity = Steering_entity(esi);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(esi);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 		entity_2 = entity;
 	}
 	else
 		entity_2 = GameObjectLastObject;
 	spec = Entity_spec(entity_2);
 	f0 = x87_round(FLOAT_AT(EntitySpec_speed_minimum(spec)) / FLOAT_AT(EntitySpec_speed_forward(spec)));
-	Steering_entity(edi) = Steering_entity(esi);
+	Steering_entity_handle(edi) = Steering_entity_handle(esi);
 	Steering_redirect(edi) = Steering_redirect(esi);
 	if (!(f0 > (double)TurnToPointSteering_point(esi)[2]))
 	{
@@ -6219,7 +6219,7 @@ uint32_t TurnToPointSteeringUpdatePullAway(uint32_t entry, uint32_t object, uint
 	stack_1FFFFC = object;
 	saved_time = time;
 	turn_to_point_steering = stack_1FFFFC;
-	eax = Steering_entity(turn_to_point_steering);
+	eax = Steering_entity_handle(turn_to_point_steering);
 	stack = MEM32(entry);
 	if (eax != GameObjectLastHandle)
 	{
@@ -6531,17 +6531,17 @@ uint32_t TurnToPointSteeringUpdateHold(uint32_t ebx, uint32_t ebp, uint32_t esi,
    rate. */
 void TurnToPointSteeringActivate(uint32_t edi, uint32_t entry)
 {
-	uint32_t ebx = 0, ecx = 0, entity = 0, entity_2 = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, pitch_rate = 0, spec = 0, yaw_rate = 0;
+	uint32_t ebx = 0, ecx = 0, entity = 0, entity_2 = 0, entity_handle = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0, pitch_rate = 0, spec = 0, yaw_rate = 0;
 	uint32_t stack = 0, stack_14 = 0, stack_18 = 0, saved_entry = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0xCu;
 	saved_entry = entry;
-	entity = Steering_entity(edi);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(edi);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 		entity_2 = entity;
 	}
 	else
@@ -6677,17 +6677,17 @@ void TurnToPointSteering_Register(uint32_t family)
 /* Sets the entity's control_sideways by the steering's mode: 0, input_scale, or input_scale negated. */
 void LevelBoundsSteeringApplyStrafe(uint32_t object)
 {
-	uint32_t ecx = 0, entity = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, level_bounds_steering = 0;
+	uint32_t ecx = 0, entity = 0, entity_handle = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0, level_bounds_steering = 0;
 	uint32_t t1 = 0, t2 = 0;
 
 	level_bounds_steering = object;
 	if (level_bounds_steering == 0u)
 		return;
-	entity = Steering_entity(level_bounds_steering);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(level_bounds_steering);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 	}
 	else
 		entity = GameObjectLastObject;
@@ -6716,7 +6716,7 @@ void LevelBoundsSteeringApplyStrafe(uint32_t object)
 void LevelBoundsSteeringRollStrafe(uint32_t object, uint32_t delay_ms, uint32_t angle)
 {
 	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint32_t angle_2 = 0, angle_3 = 0, angle_4 = 0, eax = 0, ecx = 0, entity = 0, entity_2 = 0, entity_ai = 0, entity_ai_2 = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, level_bounds_steering = 0, mode = 0;
+	uint32_t angle_2 = 0, angle_3 = 0, angle_4 = 0, eax = 0, ecx = 0, entity = 0, entity_2 = 0, entity_ai = 0, entity_ai_2 = 0, entity_handle = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0, level_bounds_steering = 0, mode = 0;
 	uint32_t saved_delay_ms = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 	double f0 = 0;
@@ -6786,11 +6786,11 @@ void LevelBoundsSteeringRollStrafe(uint32_t object, uint32_t delay_ms, uint32_t 
 		LevelBoundsSteering_next_change(level_bounds_steering) = x86_urem64(0u, eax, 0x190u) + saved_delay_ms + 0x64u;
 		return;
 	}
-	entity = Steering_entity(level_bounds_steering);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(level_bounds_steering);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 	}
 	else
 		entity = GameObjectLastObject;
@@ -6805,17 +6805,17 @@ void LevelBoundsSteeringRollStrafe(uint32_t object, uint32_t delay_ms, uint32_t 
    and boost controls and starts it in state 0. */
 void LevelBoundsSteeringInit(uint32_t entry, uint32_t data, uint32_t object)
 {
-	uint32_t eax = 0, entity = 0, entity_handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, entity = 0, entity_handle = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0;
 
-	entity = Steering_entity(data);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(data);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 	}
 	else
 		entity = GameObjectLastObject;
-	Steering_entity(object) = Steering_entity(data);
+	Steering_entity_handle(object) = Steering_entity_handle(data);
 	Steering_redirect(object) = Steering_redirect(data);
 	LevelBoundsSteering_input_scale_BITS(object) = LevelBoundsSteeringStart_input_scale_BITS(data);
 	LevelBoundsSteering_range_scale_BITS(object) = LevelBoundsSteeringStart_range_scale_BITS(data);
@@ -6909,7 +6909,7 @@ uint32_t LevelBoundsSteeringUpdateTurn(uint32_t ebx, uint32_t entry, uint32_t ob
 	stack_1FFFFC = object;
 	level_bounds_steering = stack_1FFFFC;
 	steering_handle = MEM32(entry);
-	eax = Steering_entity(level_bounds_steering);
+	eax = Steering_entity_handle(level_bounds_steering);
 	if (eax != GameObjectLastHandle)
 	{
 		entity_handle = eax;
@@ -6959,8 +6959,8 @@ uint32_t LevelBoundsSteeringUpdateTurn(uint32_t ebx, uint32_t entry, uint32_t ob
 			f0 = MatrixGetBasisHeading(matrix);
 			stack_1FFFFC = float_to_bits((float)f0);
 			direction = g_esp + 0xCu;
-			entity = Steering_entity(level_bounds_steering);
-			ObjectHandleGetForward(entity, direction, &ebx_2, &entity_3);
+			entity_handle = Steering_entity_handle(level_bounds_steering);
+			ObjectHandleGetForward(entity_handle, direction, &ebx_2, &entity_3);
 			b = g_esp;
 			a = g_esp + 0xCu;
 			eax = VectorDiffersBeyondTolerance(a, b);
@@ -6999,7 +6999,7 @@ uint32_t LevelBoundsSteeringUpdateTurnInPlace(uint32_t entry, uint32_t object)
 	stack_1FFFFC = object;
 	level_bounds_steering = stack_1FFFFC;
 	steering_handle = MEM32(entry);
-	eax = Steering_entity(level_bounds_steering);
+	eax = Steering_entity_handle(level_bounds_steering);
 	if (eax != GameObjectLastHandle)
 	{
 		entity_handle = eax;
@@ -7070,7 +7070,7 @@ uint32_t LevelBoundsSteeringUpdateDrive(uint32_t entry, uint32_t object, uint32_
 	saved_time = time;
 	level_bounds_steering = stack_1FFFFC;
 	edi = MEM32(stack_200000);
-	eax = Steering_entity(level_bounds_steering);
+	eax = Steering_entity_handle(level_bounds_steering);
 	saved_edi = edi;
 	if (eax != GameObjectLastHandle)
 	{
@@ -7206,17 +7206,17 @@ uint32_t LevelBoundsSteeringUpdateDrive(uint32_t entry, uint32_t object, uint32_
    times input_scale. */
 void LevelBoundsSteeringActivate(uint32_t object, uint32_t entry)
 {
-	uint32_t ebx = 0, ecx = 0, entity = 0, entity_2 = 0, entity_handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t ebx = 0, ecx = 0, entity = 0, entity_2 = 0, entity_handle = 0, entity_handle_2 = 0, ignored = 0, ignored_2 = 0;
 	uint32_t stack = 0, stack_14 = 0, stack_18 = 0, saved_entry = 0;
 	double f0 = 0, t1 = 0;
 
 	g_esp = g_esp - 0xCu;
 	saved_entry = entry;
-	entity = Steering_entity(object);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Steering_entity_handle(object);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		entity_handle = entity;
-		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
+		entity_handle_2 = entity_handle;
+		GameObjectFromHandle(entity_handle_2, &entity, &ignored, &ignored_2);
 		entity_2 = entity;
 	}
 	else

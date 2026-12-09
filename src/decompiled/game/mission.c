@@ -1016,10 +1016,10 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 		player_handle_3 = player_handle_2;
 		GameObjectFromHandle(player_handle_3, &player, &ignored, &ignored_2);
 		player_handle_2 = Players(0);
-		eax = Player_entity(player);
+		eax = Player_entity_handle(player);
 	}
 	else
-		eax = Player_entity(GameObjectLastObject);
+		eax = Player_entity_handle(GameObjectLastObject);
 	data_size = 4u;
 	data = g_esp;
 	player_handle_4 = player_handle_2;
@@ -1060,10 +1060,10 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 		player_handle_3 = player_handle_2;
 		GameObjectFromHandle(player_handle_3, &player, &ignored, &ignored_2);
 		player_handle_2 = Players(1);
-		eax = Player_entity(player);
+		eax = Player_entity_handle(player);
 	}
 	else
-		eax = Player_entity(GameObjectLastObject);
+		eax = Player_entity_handle(GameObjectLastObject);
 	data_size = 4u;
 	data = g_esp;
 	player_handle_4 = player_handle_2;
@@ -1819,7 +1819,7 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 {
 	bool L_0A2A9D = false, L_0A2B94 = false, L_0A2C25 = false;
 	uint32_t zero = 0;
-	uint32_t active = 0, arg0 = 0, arg5 = 0, backward = 0, chapter_switch = 0, chapter_switch_screen_handle = 0, data = 0, data_size = 0, down = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, element_handle = 0, found_port = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, left = 0, level = 0, level_select = 0, level_select_screen = 0, list = 0, message_id = 0, opened = 0, own_handle_2 = 0, position = 0, right = 0, screen = 0, screen_2 = 0, screen_handle = 0, sender = 0, sound_handle = 0, up = 0, visible = 0;
+	uint32_t active = 0, arg0 = 0, arg5 = 0, backward = 0, chapter_switch = 0, chapter_switch_screen_handle = 0, data = 0, data_size = 0, down = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, element_handle = 0, found_port = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, left = 0, level = 0, level_select = 0, level_select_screen = 0, list = 0, message_id = 0, opened = 0, own_handle_2 = 0, position = 0, right = 0, screen = 0, screen_handle = 0, sender = 0, sound_handle = 0, up = 0, visible = 0;
 	uint32_t saved_ebp = 0, stack_C = 0, stack = 0, stack_24 = 0, stack_28 = 0, saved_arg3 = 0, saved_own_handle = 0;
 	double f0 = 0;
 
@@ -1868,11 +1868,11 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 						level = ChapterLevelRange_first_level(LevelSelectChapterRanges(MEM32(level_select_screen + 0x124u))) + MEM32(level_select_screen + 0x128u);
 						LevelSetCurrent(level);
 						active = 0u;
-						screen_2 = own_handle_2;
-						ScreenSetActive(screen_2, active);
+						screen_handle = own_handle_2;
+						ScreenSetActive(screen_handle, active);
 						active = edi;
-						screen_2 = MEM32(level_select_screen + 0x20u);
-						ScreenSetActive(screen_2, active);
+						screen_handle = MEM32(level_select_screen + 0x20u);
+						ScreenSetActive(screen_handle, active);
 						found_port = g_esp;
 						eax_2 = AnyPadStartOrAPressed(found_port);
 						if (eax_2 == 0u)
@@ -2233,11 +2233,11 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 							eax_2 = MEM32(level_select_screen + 0x140u);
 							if (eax_2 != 0u)
 							{
-								screen_2 = eax_2;
-								eax_2 = ChapterSwitchScreenGetRightTrigger(screen_2);
+								screen_handle = eax_2;
+								eax_2 = ChapterSwitchScreenGetRightTrigger(screen_handle);
 								stack_24 = eax_2;
-								screen_2 = MEM32(level_select_screen + 0x140u);
-								eax_2 = ScreenGetOpenedFlag(screen_2);
+								screen_handle = MEM32(level_select_screen + 0x140u);
+								eax_2 = ScreenGetOpenedFlag(screen_handle);
 								backward = eax_2;
 								screen = level_select_screen;
 								screen_handle = saved_own_handle;
@@ -2490,13 +2490,13 @@ uint32_t MissionLogReadPad(uint32_t esi)
    ScreenAddElement. */
 void MissionMenuScrollBarCreate(uint32_t eax, uint32_t edx, uint32_t esi, uint32_t screen_handle)
 {
-	uint32_t chapter_switch_screen = 0, eax_2 = 0, ecx = 0, edi = 0, element = 0, element_handle = 0, family = 0, from = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, screen = 0, screen_handle_2 = 0, scroll_label = 0, size = 0, start = 0, start_data = 0, start_data_size = 0, to = 0, type = 0;
+	uint32_t chapter_switch_screen = 0, eax_2 = 0, ecx = 0, edi = 0, element = 0, element_handle = 0, family = 0, from = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, screen_handle_2 = 0, screen_handle_3 = 0, scroll_label = 0, size = 0, start = 0, start_data = 0, start_data_size = 0, to = 0, type = 0;
 
 	screen_handle_2 = screen_handle;
 	start = eax;
-	screen = screen_handle_2;
+	screen_handle_3 = screen_handle_2;
 	g_esp = g_esp - 0x1Cu;
-	ScreenInitialize(edx, screen, start);
+	ScreenInitialize(edx, screen_handle_3, start);
 	x86_rep_stos32(g_esp, 0u, 7u);
 	edi = esi + 0x14Cu;
 	chapter_switch_screen = esi;
@@ -2540,8 +2540,8 @@ void MissionMenuScrollBarCreate(uint32_t eax, uint32_t edx, uint32_t esi, uint32
 		element_handle = eax_2;
 		TextLabelElementSetSize(element_handle, size);
 		scroll_label = ChapterSwitchScreen_scroll_label(esi);
-		screen = screen_handle_2;
-		ScreenAddElement(screen, scroll_label, &ignored, &ignored_3);
+		screen_handle_3 = screen_handle_2;
+		ScreenAddElement(screen_handle_3, scroll_label, &ignored, &ignored_3);
 		scroll_label = ChapterSwitchScreen_scroll_label(esi);
 		element = screen_handle_2;
 		ScreenElementSendSelect(element, scroll_label, &ignored, &ignored_3, &esi);

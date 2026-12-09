@@ -374,7 +374,7 @@ void CinemaNodeBegin(uint32_t cinema_handle)
    CinemaPlaying; the pads vibrate again. */
 uint32_t CinemaNodeEnd(uint32_t cinema_handle)
 {
-	uint32_t cinema_node = 0, cinema_node_handle = 0, cinema_node_handle_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, enabled = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, node = 0, node_handle = 0, object_handle = 0, state = 0;
+	uint32_t cinema_node = 0, cinema_node_handle = 0, cinema_node_handle_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, enabled = 0, esi = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, list = 0, node_handle = 0, object_handle = 0, state = 0;
 
 	cinema_node_handle = cinema_handle;
 	if (cinema_node_handle != GameObjectLastHandle)
@@ -439,8 +439,8 @@ uint32_t CinemaNodeEnd(uint32_t cinema_handle)
 					{
 						if (eax == 0x12u)
 						{
-							node = esi;
-							LinkNodeRestart(node);
+							node_handle = esi;
+							LinkNodeRestart(node_handle);
 						}
 					}
 					else
@@ -2200,14 +2200,14 @@ uint32_t LinkNode_Collect(uint32_t node_handle, uint32_t changed)
 /* Puts a link back to its start: target_param to the target's start; with no spin its parent is placed
    there (LinkNodeStep), with one the parent is turned back to the angles saved when the link was turned
    on. */
-void LinkNodeRestart(uint32_t node)
+void LinkNodeRestart(uint32_t node_handle)
 {
-	uint32_t angle_delta = 0, eax = 0, ebx = 0, ecx = 0, ignored = 0, ignored_2 = 0, link_node = 0, link_node_2 = 0, link_node_handle = 0, link_node_handle_2 = 0, node_2 = 0, node_handle = 0, parent = 0, parent_2 = 0, position = 0, target = 0;
+	uint32_t angle_delta = 0, eax = 0, ebx = 0, ecx = 0, ignored = 0, ignored_2 = 0, link_node = 0, link_node_2 = 0, link_node_handle = 0, link_node_handle_2 = 0, node = 0, parent = 0, parent_2 = 0, position = 0, target = 0;
 	uint32_t stack = 0, stack_14 = 0, stack_200000 = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0xCu;
-	stack_200000 = node;
+	stack_200000 = node_handle;
 	link_node_handle = stack_200000;
 	if (link_node_handle != GameObjectLastHandle)
 	{
@@ -2245,8 +2245,8 @@ void LinkNodeRestart(uint32_t node)
 	parent_2 = Node_parent(link_node_2);
 	if (parent_2 == GameObjectLastHandle)
 	{
-		node_2 = GameObjectLastObject;
-		stack_14 = node_2 + 0xACu;
+		node = GameObjectLastObject;
+		stack_14 = node + 0xACu;
 		stack = link_node_2 + 0xD8u;
 		stack_200000 = g_esp;
 		ebx = stack;
@@ -2265,8 +2265,8 @@ void LinkNodeRestart(uint32_t node)
 		return;
 	}
 	node_handle = parent_2;
-	GameObjectFromHandle(node_handle, &node_2, &ignored, &ignored_2);
-	stack_14 = node_2 + 0xACu;
+	GameObjectFromHandle(node_handle, &node, &ignored, &ignored_2);
+	stack_14 = node + 0xACu;
 	stack = link_node_2 + 0xD8u;
 	stack_200000 = g_esp;
 	ebx = stack;
@@ -2287,7 +2287,7 @@ void LinkNodeRestart(uint32_t node)
 /* Reads an object of the LinkNode type from a file (GameObjectLoad). Hands back its handle. */
 uint32_t LinkNode_Load(uint32_t ebp, uint32_t esi, uint32_t file, uint32_t type, uint32_t version)
 {
-	uint32_t buffer = 0, count = 0, eax = 0, ebp_2 = 0, ebx = 0, edi = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, load_file = 0, node = 0, to = 0;
+	uint32_t buffer = 0, count = 0, eax = 0, ebp_2 = 0, ebx = 0, edi = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, load_file = 0, node_handle = 0, to = 0;
 
 	ebx = version;
 	edi = file;
@@ -2309,8 +2309,8 @@ uint32_t LinkNode_Load(uint32_t ebp, uint32_t esi, uint32_t file, uint32_t type,
 	MEM32(esi_2 + 0xD0u) = eax;
 	if ((int32_t)ebx < 1)
 	{
-		node = ebp_2;
-		LinkNodeRestart(node);
+		node_handle = ebp_2;
+		LinkNodeRestart(node_handle);
 	}
 	else
 	{
@@ -6725,7 +6725,7 @@ uint32_t SpawnGroupNodeUpdate(uint32_t group_handle)
 {
 	bool L_09FC6F = false, L_09FCFE = false, L_09FD13 = false;
 	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint32_t a = 0, a_2 = 0, attach_flags = 0, b = 0, b_2 = 0, behaviour = 0, clear = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, end = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_ai = 0, entity_ai_2 = 0, entity_ai_3 = 0, entity_handle = 0, family = 0, flags = 0, groups = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, launching = 0, mask = 0, matrix = 0, matrix_2 = 0, name = 0, node_handle = 0, out = 0, owner = 0, parent = 0, pitch = 0, player = 0, player_handle = 0, player_handle_2 = 0, point = 0, points = 0, position = 0, quota_jitter = 0, roll = 0, set = 0, set_2 = 0, slot = 0, spawn_group_node = 0, spawn_group_node_2 = 0, spawn_group_node_3 = 0, spawn_group_node_handle = 0, spawn_group_node_handle_2 = 0, start = 0, start_data = 0, start_data_size = 0, state = 0, table = 0, target_node = 0, theme_number = 0, type = 0, value = 0;
+	uint32_t a = 0, a_2 = 0, attach_flags = 0, b = 0, b_2 = 0, behaviour = 0, clear = 0, direction = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, end = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_ai = 0, entity_ai_2 = 0, entity_ai_3 = 0, entity_handle = 0, entity_handle_2 = 0, family = 0, flags = 0, groups = 0, handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, launching = 0, mask = 0, matrix = 0, matrix_2 = 0, name = 0, node_handle = 0, out = 0, owner = 0, parent = 0, pitch = 0, player = 0, player_handle = 0, player_handle_2 = 0, point = 0, points = 0, position = 0, quota_jitter = 0, roll = 0, set = 0, set_2 = 0, slot = 0, spawn_group_node = 0, spawn_group_node_2 = 0, spawn_group_node_3 = 0, spawn_group_node_handle = 0, spawn_group_node_handle_2 = 0, start = 0, start_data = 0, start_data_size = 0, state = 0, table = 0, target_node = 0, theme_number = 0, type = 0, value = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0;
 
@@ -7026,10 +7026,10 @@ uint32_t SpawnGroupNodeUpdate(uint32_t group_handle)
 				}
 				else
 					player = GameObjectLastObject;
-				entity = Player_entity(player);
-				if (entity != GameObjectLastHandle)
+				entity_handle_2 = Player_entity_handle(player);
+				if (entity_handle_2 != GameObjectLastHandle)
 				{
-					entity_handle = entity;
+					entity_handle = entity_handle_2;
 					GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
 				}
 				else
@@ -11618,7 +11618,7 @@ uint32_t SceneObjectUpdateCosmeticUnits(uint32_t ecx, uint32_t node, uint32_t ti
 			else
 				player = GameObjectLastObject;
 			if (player != esi)
-				MEM32(ebp + 0xD0u) = Player_entity(player);
+				MEM32(ebp + 0xD0u) = Player_entity_handle(player);
 		}
 		clear = 4u;
 		set = esi;
@@ -14207,7 +14207,7 @@ void SoundNode_Register(uint32_t family)
 /* An EffectNode's start: copies the template, takes its particle system, restarts and shows it. */
 void EffectNodeInitialize(uint32_t handle, uint32_t ebx, uint32_t ebp, uint32_t node, uint32_t data)
 {
-	uint32_t argument = 0, clear = 0, eax = 0, edx = 0, effect = 0, effect_node_handle = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, node_start = 0, set = 0;
+	uint32_t argument = 0, clear = 0, eax = 0, edx = 0, effect_handle = 0, effect_node_handle = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, node_start = 0, set = 0;
 
 	node_start = data;
 	effect_node_handle = handle;
@@ -14222,12 +14222,12 @@ void EffectNodeInitialize(uint32_t handle, uint32_t ebx, uint32_t ebp, uint32_t 
 		ignored = g_ecx;
 		edx = g_edx;
 		handle_2 = eax;
-		EffectNode_effect(node) = eax;
+		EffectNode_effect_handle(node) = eax;
 		vcParticleSystemRestart(edx, ebx, ebp, handle_2);
 		clear = 4u;
 		set = 0u;
-		effect = EffectNode_effect(node);
-		x86_call(vcSceneObjectChangeFlags_entry, 0x000DBB33u, 3, effect, set, clear);
+		effect_handle = EffectNode_effect_handle(node);
+		x86_call(vcSceneObjectChangeFlags_entry, 0x000DBB33u, 3, effect_handle, set, clear);
 		ignored_2 = g_eax;
 		ignored = g_ecx;
 		ignored_3 = g_edx;
@@ -14241,18 +14241,18 @@ void EffectNodeInitialize(uint32_t handle, uint32_t ebx, uint32_t ebp, uint32_t 
    that. */
 void EffectNodeApplyState(uint32_t node, uint32_t handle, uint32_t data)
 {
-	uint32_t count = 0, data_2 = 0, eax = 0, edi = 0, edx = 0, effect = 0, effect_2 = 0, effect_3 = 0, effect_node_handle = 0, effect_node_handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, paused = 0, vc_particle_system_handle = 0;
+	uint32_t count = 0, data_2 = 0, eax = 0, edi = 0, edx = 0, effect_handle = 0, effect_handle_2 = 0, effect_handle_3 = 0, effect_node_handle = 0, effect_node_handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, paused = 0, vc_particle_system_handle = 0;
 	uint32_t t1 = 0;
 
-	effect = EffectNode_effect(node);
-	if (effect != vcObjectCacheHandle)
+	effect_handle = EffectNode_effect_handle(node);
+	if (effect_handle != vcObjectCacheHandle)
 	{
-		if (effect == 0u || (effect & ~0xFFFFFFu) != 0u)
+		if (effect_handle == 0u || (effect_handle & ~0xFFFFFFu) != 0u)
 			edi = 0u;
 		else
 		{
-			vcObjectCacheHandle = effect;
-			eax = MEM32((effect & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(effect >> 16) + 0x6Cu));
+			vcObjectCacheHandle = effect_handle;
+			eax = MEM32((effect_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(effect_handle >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
 			edi = eax;
 		}
@@ -14267,31 +14267,31 @@ void EffectNodeApplyState(uint32_t node, uint32_t handle, uint32_t data)
 	eax = t1 - 1u;
 	if (t1 == 1u)
 	{
-		effect_3 = EffectNode_effect(node);
+		effect_handle_3 = EffectNode_effect_handle(node);
 		count = MEM32(edi + 0x178u);
-		vc_particle_system_handle = effect_3;
-		vcParticleSystemSetCount(effect_3, vc_particle_system_handle, count);
+		vc_particle_system_handle = effect_handle_3;
+		vcParticleSystemSetCount(effect_handle_3, vc_particle_system_handle, count);
 		paused = 0u;
-		effect_2 = EffectNode_effect(node);
-		vcParticleSystemSetPaused(effect_2, paused);
+		effect_handle_2 = EffectNode_effect_handle(node);
+		vcParticleSystemSetPaused(effect_handle_2, paused);
 		return;
 	}
 	if (eax != 1u)
 		return;
 	paused = 1u;
-	effect_2 = EffectNode_effect(node);
-	vcParticleSystemSetPaused(effect_2, paused);
+	effect_handle_2 = EffectNode_effect_handle(node);
+	vcParticleSystemSetPaused(effect_handle_2, paused);
 	edx = MEM32(edi + 0x178u);
 	count = edx;
-	effect_2 = EffectNode_effect(node);
-	vcParticleSystemSetCount(edx, effect_2, count);
+	effect_handle_2 = EffectNode_effect_handle(node);
+	vcParticleSystemSetCount(edx, effect_handle_2, count);
 }
 
 /* The EffectNode type's state machine: how its objects answer each message in each state
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t EffectNode_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t data_2 = 0, data_3 = 0, eax = 0, effect = 0, effect_node = 0, effect_node_2 = 0, game_object_message = 0, handle = 0, handle_2 = 0, handle_3 = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, node_handle = 0, node_handle_2 = 0, position = 0, source_handle = 0;
+	uint32_t data_2 = 0, data_3 = 0, eax = 0, effect_handle = 0, effect_node = 0, effect_node_2 = 0, game_object_message = 0, handle = 0, handle_2 = 0, handle_3 = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, node_handle = 0, node_handle_2 = 0, position = 0, source_handle = 0;
 	uint32_t saved_object = 0;
 
 	saved_object = object;
@@ -14329,7 +14329,7 @@ uint32_t EffectNode_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uin
 			{
 				if (id == 0x2AFBu)
 				{
-					MEM32(data) = EffectNode_effect(object);
+					MEM32(data) = EffectNode_effect_handle(object);
 					eax = 1u;
 					return eax;
 				}
@@ -14337,7 +14337,7 @@ uint32_t EffectNode_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uin
 				{
 					if (id == 0xF006u)
 					{
-						MEM32(data) = EffectNode_effect(object);
+						MEM32(data) = EffectNode_effect_handle(object);
 						eax = 1u;
 						return eax;
 					}
@@ -14373,8 +14373,8 @@ uint32_t EffectNode_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uin
 		effect_node = object;
 		position = effect_node + 0x7Cu;
 		matrix = effect_node + 0x88u;
-		effect = EffectNode_effect(effect_node);
-		SceneObjectSetTransform(effect, matrix, position);
+		effect_handle = EffectNode_effect_handle(effect_node);
+		SceneObjectSetTransform(effect_handle, matrix, position);
 		eax = 1u;
 		return eax;
 	}

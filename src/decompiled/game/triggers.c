@@ -139,7 +139,7 @@ void PlayerProximityTriggerInit(uint32_t data, uint32_t trigger, uint32_t entry,
    TriggerFlagClear to change state. */
 void PlayerProximityTriggerUpdate(uint32_t ebx, uint32_t ebp, uint32_t trigger, uint32_t data)
 {
-	uint32_t a = 0, a_2 = 0, b = 0, b_2 = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_2 = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, out = 0, pitch = 0, player = 0, player_handle = 0, player_handle_2 = 0, player_handle_3 = 0, player_proximity_trigger = 0, vector = 0, vector_2 = 0;
+	uint32_t a = 0, a_2 = 0, b = 0, b_2 = 0, eax = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_handle = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, out = 0, pitch = 0, player = 0, player_handle = 0, player_handle_2 = 0, player_handle_3 = 0, player_proximity_trigger = 0, vector = 0, vector_2 = 0;
 	uint32_t stack = 0, stack_68 = 0, stack_6C = 0, saved_data = 0;
 	double box_heading = 0, f0 = 0, f0_2 = 0, f1 = 0, ignored64 = 0, radius = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -176,7 +176,7 @@ void PlayerProximityTriggerUpdate(uint32_t ebx, uint32_t ebp, uint32_t trigger, 
 		edi = GameObjectLastObject;
 		player = edi;
 	}
-	if (Player_entity(player) != edx)
+	if (Player_entity_handle(player) != edx)
 	{
 		if (player_handle_3 != edx)
 		{
@@ -185,8 +185,8 @@ void PlayerProximityTriggerUpdate(uint32_t ebx, uint32_t ebp, uint32_t trigger, 
 		}
 		else
 			player = edi;
-		entity_2 = Player_entity(player);
-		GameObjectFromHandle(entity_2, &entity, &ignored, &ignored_2);
+		entity_handle = Player_entity_handle(player);
+		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
 		edi = entity;
 	}
 	if (edi == 0u)
@@ -3074,7 +3074,7 @@ void ItemHeldTriggerConstruct(uint32_t data, uint32_t handle, uint32_t trigger, 
 	MEM32(Trigger_name_VA(item_held_trigger_2)) = MEM32(ItemHeldTriggerNameText_VA);
 	MEM32(Trigger_name_VA(item_held_trigger_2) + 0x4u) = MEM32(ItemHeldTriggerNameText_VA + 0x4u);
 	MEM16(Trigger_name_VA(item_held_trigger_2) + 0x8u) = MEM16(ItemHeldTriggerNameText_VA + 0x8u);
-	ItemHeldTrigger_item(trigger) = 0u;
+	ItemHeldTrigger_item_handle(trigger) = 0u;
 	MEM32(saved_entry + 0x18u) = 0xFFFFFFFFu;
 }
 
@@ -3084,7 +3084,7 @@ void ItemHeldTriggerConstruct(uint32_t data, uint32_t handle, uint32_t trigger, 
 void ItemHeldTriggerUpdate(uint32_t trigger, uint32_t data)
 {
 	uint32_t zero = 0;
-	uint32_t eax = 0, edx = 0, entity = 0, ignored = 0, ignored_2 = 0, item = 0, item_held_trigger = 0, player = 0, player_2 = 0, player_handle = 0, player_handle_2 = 0, player_handle_3 = 0;
+	uint32_t eax = 0, edx = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, item_handle = 0, item_held_trigger = 0, player = 0, player_2 = 0, player_handle = 0, player_handle_2 = 0, player_handle_3 = 0;
 	uint32_t saved_trigger = 0, saved_data = 0;
 
 	saved_data = data;
@@ -3116,7 +3116,7 @@ void ItemHeldTriggerUpdate(uint32_t trigger, uint32_t data)
 		player_2 = GameObjectLastObject;
 		player = player_2;
 	}
-	if (Player_entity(player) != edx)
+	if (Player_entity_handle(player) != edx)
 	{
 		if (player_handle_3 != edx)
 		{
@@ -3125,8 +3125,8 @@ void ItemHeldTriggerUpdate(uint32_t trigger, uint32_t data)
 		}
 		else
 			player = player_2;
-		entity = Player_entity(player);
-		GameObjectFromHandle(entity, &eax, &ignored, &ignored_2);
+		entity_handle = Player_entity_handle(player);
+		GameObjectFromHandle(entity_handle, &eax, &ignored, &ignored_2);
 	}
 	else
 		eax = player_2;
@@ -3135,16 +3135,16 @@ void ItemHeldTriggerUpdate(uint32_t trigger, uint32_t data)
 		MEM32(saved_data) = Trigger_state(trigger);
 		return;
 	}
-	item = ItemHeldTrigger_item(trigger);
-	if (item != 0u)
+	item_handle = ItemHeldTrigger_item_handle(trigger);
+	if (item_handle != 0u)
 	{
-		zero = MEM32(eax + 0x190u) - item == 0u;
+		zero = MEM32(eax + 0x190u) - item_handle == 0u;
 		eax = zero;
 	}
 	else
 	{
 		zero = MEM32(eax + 0x190u) == 0u;
-		eax = (item & ~0xFFu) | (zero == 0u);
+		eax = (item_handle & ~0xFFu) | (zero == 0u);
 	}
 	saved_trigger = trigger;
 	if (eax != 0u)

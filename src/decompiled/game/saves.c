@@ -1345,7 +1345,7 @@ void SavedGamesShowBusyMessage(uint32_t checking, uint32_t *p_ebx, uint32_t *p_e
 	uint32_t ebx = *p_ebx;
 	uint32_t ebp = *p_ebp;
 	uint32_t esi = *p_esi;
-	uint32_t arg2 = 0, confirm_dialog_screen_handle = 0, confirm_dialog_screen_handle_2 = 0, eax = 0, ebp_2 = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, manager = 0, mode = 0, number = 0, parent = 0, screen = 0, text = 0;
+	uint32_t arg2 = 0, confirm_dialog_screen_handle = 0, confirm_dialog_screen_handle_2 = 0, eax = 0, ebp_2 = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, manager = 0, mode = 0, number = 0, parent = 0, screen_handle = 0, text = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 8u;
@@ -1398,12 +1398,12 @@ void SavedGamesShowBusyMessage(uint32_t checking, uint32_t *p_ebx, uint32_t *p_e
 	g_esp = g_esp + 0x10u;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = confirm_dialog_screen_handle_2;
-	screen = MEM32(g_esp);
-	ebx = GameFrameRender(ebx, screen);
+	screen_handle = MEM32(g_esp);
+	ebx = GameFrameRender(ebx, screen_handle);
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = confirm_dialog_screen_handle_2;
-	screen = MEM32(g_esp);
-	ebx = GameFrameRender(ebx, screen);
+	screen_handle = MEM32(g_esp);
+	ebx = GameFrameRender(ebx, screen_handle);
 	g_esp = g_esp + 8u;
 	PerformanceCounterGetSeconds(&ignored_3, &ignored_2, &f0);
 	MEMD(g_esp + 8u) = f0;
@@ -1749,7 +1749,7 @@ void SavedGamesListRefresh(uint32_t *p_ebx, uint32_t *p_load_screen)
 	uint32_t load_screen = *p_load_screen;
 	uint32_t zero = 0;
 	uint8_t ecx = 0, kind = 0;
-	uint32_t alignment = 0, arg1 = 0, buffer = 0, clear_length = 0, confirm_label = 0, count = 0, datetime = 0, device = 0, device_label = 0, eax = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, element_handle = 0, icons = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, level_index = 0, list = 0, load_game_screen = 0, load_label = 0, name = 0, name_label = 0, object_handle = 0, out = 0, overlays = 0, saved_game_slot = 0, saved_game_slot_2 = 0, screen = 0, search_handle = 0, slot = 0, text = 0, text_2 = 0, text_label_element_handle = 0, text_number = 0, texts = 0, visible = 0;
+	uint32_t alignment = 0, arg1 = 0, buffer = 0, clear_length = 0, confirm_label = 0, count = 0, datetime = 0, device = 0, device_label = 0, eax = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, element_handle = 0, icons = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, level_index = 0, list = 0, load_game_screen = 0, load_label = 0, name = 0, name_label = 0, object_handle = 0, out = 0, overlays = 0, saved_game_slot = 0, saved_game_slot_2 = 0, screen_handle = 0, search_handle = 0, slot = 0, text = 0, text_2 = 0, text_label_element_handle = 0, text_number = 0, texts = 0, visible = 0;
 	uint32_t saved_eax = 0, saved_ebp = 0, stack = 0, stack_21C = 0, stack_220 = 0;
 
 	g_esp = g_esp - 0x204u;
@@ -1881,8 +1881,8 @@ void SavedGamesListRefresh(uint32_t *p_ebx, uint32_t *p_load_screen)
 			return;
 		}
 		level_index = eax;
-		screen = MEM32(load_screen + 0x130u);
-		LevelPictureScreenSetLevel(screen, level_index);
+		screen_handle = MEM32(load_screen + 0x130u);
+		LevelPictureScreenSetLevel(screen_handle, level_index);
 		MEM32(load_screen + 0x134u) = 1u;
 		g_esp = g_esp + 0x204u;
 		*p_load_screen = load_screen;
@@ -2003,7 +2003,7 @@ void SavedGamesListRefresh(uint32_t *p_ebx, uint32_t *p_load_screen)
 void SavedGamesScreenDeleteSelected(uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t parent, uint32_t screen)
 {
 	uint32_t negative = 0, overflow = 0;
-	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, confirm_dialog_screen_handle = 0, confirm_dialog_screen_handle_2 = 0, device_index = 0, eax = 0, ebp_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, list = 0, manager = 0, mode = 0, mode_2 = 0, number = 0, object_handle = 0, out = 0, port = 0, screen_2 = 0, seconds = 0, text = 0;
+	uint32_t arg0 = 0, arg1 = 0, arg2 = 0, confirm_dialog_screen_handle = 0, confirm_dialog_screen_handle_2 = 0, device_index = 0, eax = 0, ebp_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index = 0, list = 0, manager = 0, mode = 0, mode_2 = 0, number = 0, object_handle = 0, out = 0, port = 0, screen_handle = 0, seconds = 0, text = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -2133,12 +2133,12 @@ void SavedGamesScreenDeleteSelected(uint32_t ebx, uint32_t ebp, uint32_t esi, ui
 	MEMD(g_esp + 0x24u) = f0;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = confirm_dialog_screen_handle_2;
-	screen_2 = MEM32(g_esp);
-	ebx = GameFrameRender(ebx, screen_2);
+	screen_handle = MEM32(g_esp);
+	ebx = GameFrameRender(ebx, screen_handle);
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = confirm_dialog_screen_handle_2;
-	screen_2 = MEM32(g_esp);
-	ebx = GameFrameRender(ebx, screen_2);
+	screen_handle = MEM32(g_esp);
+	ebx = GameFrameRender(ebx, screen_handle);
 	edx = MEM32(esi_2 + 0x124u);
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = MEM32(esi_2 + 0x128u);

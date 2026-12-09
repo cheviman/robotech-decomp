@@ -1918,8 +1918,8 @@ param  EntityRecharge  eax  handle  @Entity  # EntityUpdate hands every entity; 
 param   Player_Update     arg0  entry
 param  Player_Update                      arg1  player             Player               # the object: sets +0x3A0 read_pad (PlayerIdleControls...), reads +0x44 entity
 param   Player_Update     arg2  time
-param  GunHit                             arg5  weapon             @Weapon              # the weapon's handle the beam system hands back: +0 weapon_spec, +4 owner (the sender of the damage message)
-param  SniperHit                          arg5  weapon             @GunPodWeapon        # GunPodWeaponCreate's handle (the sniper gun pod): reads +4 owner and +0x2C damage
+param  GunHit  arg5  weapon_handle  @Weapon  # the weapon's handle the beam system hands back: +0 weapon_spec, +4 owner (the sender of the damage message)
+param  SniperHit  arg5  weapon_handle  @GunPodWeapon  # GunPodWeaponCreate's handle (the sniper gun pod): reads +4 owner and +0x2C damage
 comment EntityTakeDamage An entity's answer to the damage message (0xF001; the message's third word the amount, its second who dealt it): takes the amount off its +0x17C while that is above 0 and the rest off its hit points (+0x174). On an entity a player controls, with one player, the amount is 0 under SUPERMECH's invincibility (Cheats' 1) or while the count of Stats' tally 1 is above 0, and in the play mode 2 (GameModeGet) it is scaled by Difficulty, 0.7 on 0 and 1.1 on 2. Then the effects of its record of damage by how much of its hit points is left.
 comment EntityRecharge Brings an entity's stores back up over an update by its EntitySpec's refill rates: hit_points (one player only), gun_ammo (not while it fires), missiles (not while the second trigger is held) and boost_energy (not while it boosts; a tenth of the most as it climbs back above nothing). SPACEFOLD's cheat fills a player's gun ammo at once and MARSBASE's brings back its missiles three times as fast.
 comment Player_Update A Player's update, every frame (its GameObjectEntry's update, set by PlayerStateMachineInit): while its entity's flag 0x2000 is on, a sound of the set at 0x1EB398 every 165 ms; with two players, once its +0x3B8's time has passed, its entity's model's scene flag 0x10 off; with one player and DEATHGRIP's cheat (Cheats' 0x4000), once its entity's first target locked on (the entity's +0x1A8) has stayed the same for 250 ms, X on its pad (unless ControllerItemsDisabled has it off) sends that target a damage of 100000. With its entity gone, its +0x3A0 becomes PlayerIdleControls.
@@ -3229,7 +3229,7 @@ field   Veritech  2C4  model_constants   u32 VeritechModel   # its model's const
 struct  FemalePowerArmor  2B8  Entity   # a female power armour's entity (Entity 24 and 35 register 0x2B8 bytes): an Entity, then its own (FemalePowerArmorInit)
 field  FemalePowerArmor  26C  laser  u32  @DirectFireWeapon # FPATriBarrelLaserWeapon: Entity 35's
 field  FemalePowerArmor  270  auto_cannon  u32  @DirectFireWeapon # FPAAutoCannonWeapon: Entity 35's
-field  FemalePowerArmor  274  missile_launcher  u32  @MissileLauncher # FPAMissileLauncherWeapon: both types'
+field  FemalePowerArmor  274  missile_launcher_handle  u32  @MissileLauncher # FPAMissileLauncherWeapon: both types'
 field   FemalePowerArmor   278  paired_lasers          u32[2]  @DirectFireWeapon  # the second pair of FemalePowerArmor.laser (+0x26C, typed @DirectFireWeapon): FPAPairedTriBarrelLaserWeapon; FemalePowerArmorFireLasersAndMissiles reads +0x278 and +0x27C
 field   FemalePowerArmor   280  paired_auto_cannons    u32[2]  @DirectFireWeapon  # as auto_cannon (+0x270, typed @DirectFireWeapon): FemalePowerArmorFireAutoCannonsAndMissiles reads +0x280 and +0x284
 field   FemalePowerArmor  29C  model_constants   u32 FemalePowerArmorModel   # its constants: its nodes at +0x8D4 to +0x8E0, its launcher's record at +0x654
@@ -3271,7 +3271,7 @@ field   WeaponShot  50  fired         u32            # set to 1 by the weapon's 
 001E6834  var   PlayerShotsFired     u32[2]          # the shots each player's entity has fired (WeaponFire adds WeaponShot.shots); with one player, [1] gets those of every unit no player controls
 001E6824  var   PlayerMissilesFired  u32[2]          # the missiles each player's entity has launched (WeaponFireMissiles)
 struct  Player  40C                                  # a player's object (its type registers 0x40C bytes)
-field  Player  044  entity  u32  @Entity # the handle of the entity it controls; 0 once that is destroyed (VeritechUpdate). The HUD's gauges draw this entity's
+field  Player  044  entity_handle  u32  @Entity # the handle of the entity it controls; 0 once that is destroyed (VeritechUpdate). The HUD's gauges draw this entity's
 field   Player  048  controls  u32                   # the number of its controls: the last message 0x3E8's (PlayerSetControls)
 field  Player  39C  hud  u32  @HUDScreen # its HUD screen (MissionMessageShow)
 field   Player  3A0  read_pad  u32                   # the function that reads its pad for the mode its entity is in (PlayerSetControls)
@@ -3441,7 +3441,7 @@ field   TextLabelElement  30  shown   s32            # how many of its character
 field   TextLabelElement  34  alpha   s32            # 0 to 255, three more a draw
 field   TextLabelElement  38  kind    s32            # the word it was started with, 0 to 2: how it is drawn while chosen
 struct  TimerElement  88  ScreenElement   # ScreenElement 11, after its ScreenElement
-field  TimerElement  28  player  u32  @Player  # a handle: ScreenElementStart.own; the HUD's player
+field  TimerElement  28  player_handle  u32  @Player  # a handle: ScreenElementStart.own; the HUD's player
 field   TimerElement  2C  text     char[80]          # what it draws
 field   TimerElement  7C  colour   u32
 field   TimerElement  80  size     f32
@@ -3470,7 +3470,7 @@ field  HUDScreen  168  message_box  u32  @MessageBoxElement  # a handle: GameObj
 field  HUDScreen  16C  mission_boundary  u32  @MissionBoundaryElement  # a handle: GameObjectCreate makes it (MissionBoundaryElement HUDScreen_CreateWidgets:3718)
 field  HUDScreen  174  mission_log  u32  @MissionLogScreen  # a handle: GameObjectCreate makes it (MissionLogScreen HUDScreen_CreateWidgets:3445)
 field  HUDScreen  178  game_over  u32  @ScrolledTextElement  # a handle: GameObjectCreate makes it (ScrolledTextElement HUDScreen_CreateWidgets:4101)
-field  HUDScreen  17C  player  u32  @Player  # a handle: ScreenStart.own; HUDScreen_CreateWidgets copies it (esi+0x17C) into the own word (start+0x18) of every element it makes, and they use it as a Player
+field  HUDScreen  17C  player_handle  u32  @Player  # a handle: ScreenStart.own; HUDScreen_CreateWidgets copies it (esi+0x17C) into the own word (start+0x18) of every element it makes, and they use it as a Player
 field   HUDScreen  180  frame_rects        s32[16]   # four vcRects: where the four pieces of HUD_pieces.tga are drawn (HUDScreenPlaceFrame)
 struct  LevelPictureScreen  180  Screen   # Screen 12, after its Screen (only what was read)
 field   LevelPictureScreen      128  picture        UiElement   # REPLACES: UiElementInit at the start, the level's picture (QuadDrawClipped)
@@ -3997,7 +3997,7 @@ field   PodOfficerSkarredDisabled  270  heavy_cannon  u32   # PodOfficerSkarredH
 struct  PodOfficerSled  290  Entity   # Entity 47: an Entity, then its three weapons and effects (PodOfficerSledInit)
 field  PodOfficerSled  26C  arm_cannon  u32  @DirectFireWeapon # PodOfficerArmCannonWeapon (Weapon 31)
 field  PodOfficerSled  270  heavy_cannon  u32  @HeavyShotWeapon # PodOfficerSledHeavyCannonWeapon (Weapon 44)
-field  PodOfficerSled  274  missile_launcher  u32  @MissileLauncher # PodOfficerSledMissileLauncherWeapon (Weapon 14)
+field  PodOfficerSled  274  missile_launcher_handle  u32  @MissileLauncher # PodOfficerSledMissileLauncherWeapon (Weapon 14)
 field   PodOfficerSled  278  thrusts           u32[3]   # three ThrustRed01BigEffect (Effect 32) made on its model's nodes
 field   PodOfficerSled  28C  weapon_mode       s32      # 0: its heavy cannon and missiles are fired (PodOfficerSledFireHeavyCannonAndMissiles); 1: its arm cannon and missiles (PodOfficerSledFireArmCannonAndMissiles); set by message 0x3F1 (PodOfficerSledSetWeaponMode)
 struct  PodScout  274  Entity   # Entity 5: an Entity, then the radar its call for a strike makes (PodScoutSetActive)
@@ -4017,7 +4017,7 @@ field   PodHeavyArtillerySpace  280  particle_cannon   u32  # PodParticleCannonW
 field   PodHeavyArtillerySpace  284  missile_launcher  u32  # ZenHeavyMissileLauncherWeapon: a volley of 4 (PodHeavyArtillerySpaceFire)
 struct  FighterPod  288  Entity   # Entity 3: an Entity, then its gun and launcher (FighterPodInit)
 field  FighterPod  27C  gun  u32  @DirectFireWeapon # FighterPodGunWeapon (Weapon 21)
-field  FighterPod  280  missile_launcher  u32  @MissileLauncher # ZenHeavyMissileLauncherWeapon (Weapon 8): a volley of 6
+field  FighterPod  280  missile_launcher_handle  u32  @MissileLauncher # ZenHeavyMissileLauncherWeapon (Weapon 8): a volley of 6
 field   FighterPod  284  weapon_mode       s32          # 0: gun and launcher (FighterPodFireGunAndMissiles), 1: the gun alone (FighterPodFireGun), other: nothing; set by message 0x3F1 (FighterPodSetWeaponMode)
 struct  CatsEye  280  Entity   # Entity 6: an Entity, then the effects on its model (CatsEyeInit)
 field   CatsEye  26C  exhausts       u32[4]             # four CatsEyeThrustEffect (Effect 38) on the nodes CatsEyeExhaustL01, L02, R01, R02
@@ -4252,7 +4252,7 @@ field   FemalePowerArmor  294  weapon_mode  s32       # the weapon mode it is in
 struct  PlayerView  34C                                # a player's camera: the record embedded in the Player at +0x50 (the Player's +0x39C, its HUD, comes right after it)
 field   PlayerView         000  camera                 u32     Camera             # PlayerCameraCreate: CameraCreate's result is the pointer (*view + 0x2C0 is vcRectCopy'd: Camera.viewport at +0x2C0, CameraSetPerspective(*view...))
 field   PlayerView  004  mode        s32               # how it looks: 0 follows the entity (CameraUpdateView), 1 from a node of the entity, 3 the sniper's view, 4 the turn into it, 5 the turn out of it (PlayerSetControls 9 and 10 ask for 4 and 5, 5 for 3), 6 a versus's loser, 7 its winner (PlayerCameraUpdate's switch)
-field  PlayerView  008  player  u32  @Player # the handle of the Player it is for (PlayerCameraUpdate compares it with Players[0] and Players[1])
+field  PlayerView  008  player_handle  u32  @Player # the handle of the Player it is for (PlayerCameraUpdate compares it with Players[0] and Players[1])
 struct  VeritechModel  1768                            # a VF-1 type's block in .data (13 of them, 0x17B0 apart from 0x1EEE08): its model, the EntitySpec of each mode and pack, the mode records, its nodes' numbers; what a veritech's +0x2C4 points at (VeritechModelLoad and VF1SModelInitSpecs fill it) (0x1768 long: the 0x48 bytes of the next type's GameObjectType record follow it, which makes the 0x17B0)
 field   VeritechModel  000  model                u32   # the model the type's _Startup clones from its name (VF1SX_Startup); the entity's +0x194 is a clone of it
 field   VeritechModel  1B4  to_battloid_motion   u32   # the motion the turn into a battloid plays: VeritechStartTransformMotion gets it in states 6 and 8 (inside the Battloid block's motions)
@@ -4692,7 +4692,7 @@ field   EntityRoute  C   nodes   s32[100]            # PathNodes numbers
 field   EntityRoute  19C count   s32
 field   EntityRoute  1A0 index   s32
 struct  Steering  8                                  # what every Steering object starts with
-field  Steering  00  entity  u32  @Entity # the handle of the entity it steers (SteeringClearEntitySlot clears its +0xA0 or +0xA4)
+field  Steering  00  entity_handle  u32  @Entity # the handle of the entity it steers (SteeringClearEntitySlot clears its +0xA0 or +0xA4)
 field   Steering  4   redirect   u32                 # when set, SteeringFinish sends its message to this object instead of the entity, and SteeringClearEntitySlot leaves the entity's slot alone
 struct  TurnToPointSteering  28  Steering   # Steering 1 (nothing makes one in this build); state 0 turns, 1 advances, 2 holds
 field   TurnToPointSteering  C   point        f32[3]
@@ -4980,61 +4980,61 @@ field   FriendlyReticleSlot  00  flags     u32       # 1: a new target, to place
 field   FriendlyReticleSlot  04  position  f32[3]    # the mark's place on the screen, smoothed (x, 0, y); 320, 0, the viewport's height + 10 when it starts
 field   FriendlyReticleSlot  10  target    u32       # the friend it marks, a handle
 struct  MissileCountElement  2C  ScreenElement   # ScreenElement 4
-field  MissileCountElement  28  player  u32  @Player # whose HUD it is on
+field  MissileCountElement  28  player_handle  u32  @Player # whose HUD it is on
 struct  GunAmmoGaugeElement  30  ScreenElement   # ScreenElement 5
-field  GunAmmoGaugeElement  28  player  u32  @Player  # a handle: ScreenElementStart.own; resolved with GameObjectFromHandle and its +0x44 (Player.entity) read
+field  GunAmmoGaugeElement  28  player_handle  u32  @Player  # a handle: ScreenElementStart.own; resolved with GameObjectFromHandle and its +0x44 (Player.entity) read
 field   GunAmmoGaugeElement  2C  bar_height  f32     # the bar's height in pixels: the entity's gun_ammo (its constants +8) times a scale, plus a base (GunAmmoGaugeElementInit)
 struct  SniperChargeGaugeElement  30  ScreenElement   # ScreenElement 6
-field  SniperChargeGaugeElement  28  player  u32  @Player  # a handle: ScreenElementStart.own; resolved with GameObjectFromHandle and its +0x44 (Player.entity) read
+field  SniperChargeGaugeElement  28  player_handle  u32  @Player  # a handle: ScreenElementStart.own; resolved with GameObjectFromHandle and its +0x44 (Player.entity) read
 field   SniperChargeGaugeElement  2C  bar_height  f32 # the bars' height (SniperChargeGaugeInit, the same sum as GunAmmoGaugeElement's)
 struct  HealthBarElement  38  ScreenElement   # ScreenElement 7
-field  HealthBarElement  28  player  u32  @Player  # a handle: ScreenElementStart.own; resolved with GameObjectFromHandle and its +0x44 (Player.entity) read
+field  HealthBarElement  28  player_handle  u32  @Player  # a handle: ScreenElementStart.own; resolved with GameObjectFromHandle and its +0x44 (Player.entity) read
 field   HealthBarElement  2C  shown_hp      f32      # the hit points the bar shows: it falls behind the real ones by a step a draw once drain_time has passed (HealthBarDraw)
 field   HealthBarElement  30  drain_time    u32      # the time the fall starts: now + 99 ms after a hit; 0 while the bar is level
 field   HealthBarElement  34  bar_height    f32      # the bar's height: the entity's hit points (its constants' first word) times a scale, plus a base (HealthBarInit)
 struct  PackArmorBarElement  38  ScreenElement   # ScreenElement 26
-field  PackArmorBarElement  28  player  u32  @Player  # a handle: ScreenElementStart.own; resolved with GameObjectFromHandle and its +0x44 (Player.entity) read
+field  PackArmorBarElement  28  player_handle  u32  @Player  # a handle: ScreenElementStart.own; resolved with GameObjectFromHandle and its +0x44 (Player.entity) read
 field   PackArmorBarElement  2C  shown_armor   f32   # the pack armour the bar shows, falling behind the real one as HealthBarElement's does
 field   PackArmorBarElement  30  drain_time    u32   # as HealthBarElement
 field   PackArmorBarElement  34  bar_height    f32   # the bar's height (PackArmorBarInit)
 struct  EnemyTargetElement  38  ScreenElement   # ScreenElement 8
-field  EnemyTargetElement  28  player  u32  @Player # whose HUD it is on
+field  EnemyTargetElement  28  player_handle  u32  @Player # whose HUD it is on
 field   EnemyTargetElement  2C  shown_hp      f32    # the target's hit points as the gauge shows them, falling behind the real ones (HudGaugeDraw)
 field   EnemyTargetElement  30  drain_time    u32    # the time the fall starts; 0 while level
 field   EnemyTargetElement  34  gauge_height  f32    # the gauge's height in pixels
 struct  IncomingMissileElement  38  ScreenElement   # ScreenElement 10
-field  IncomingMissileElement  28  player  u32  @Player # whose HUD it is on
+field  IncomingMissileElement  28  player_handle  u32  @Player # whose HUD it is on
 field   IncomingMissileElement  2C  showing     u32  # 1 while a missile is after the player's entity (EntityFindSlotWithLowestValue): the text "Incoming Missile!" is drawn
 field   IncomingMissileElement  30  alpha       s32  # the text's alpha, 0xFF at first: 0x20 more a flash, modulo 0xFF
 field   IncomingMissileElement  34  flash_time  u32  # when the alpha steps next: now + 10
 struct  ItemHeldElement  2C  ScreenElement   # ScreenElement 9
-field  ItemHeldElement  28  player  u32  @Player # whose HUD it is on
+field  ItemHeldElement  28  player_handle  u32  @Player # whose HUD it is on
 struct  PickupReticleElement  2C  ScreenElement   # ScreenElement 13
-field  PickupReticleElement  28  player  u32  @Player  # a handle: ScreenElementStart.own; ObjectHandleIsAlive then GameObjectFromHandle on it
+field  PickupReticleElement  28  player_handle  u32  @Player  # a handle: ScreenElementStart.own; ObjectHandleIsAlive then GameObjectFromHandle on it
 struct  GunCrosshairElement  2C  ScreenElement   # ScreenElement 14
-field  GunCrosshairElement  28  player  u32  @Player # whose HUD it is on
+field  GunCrosshairElement  28  player_handle  u32  @Player # whose HUD it is on
 struct  VersusKillsElement  2C  ScreenElement   # ScreenElement 16
-field  VersusKillsElement  28  player  u32  @Player  # a handle: ScreenElementStart.own; the HUD's player (compared with Players(0) to pick the side it draws)
+field  VersusKillsElement  28  player_handle  u32  @Player  # a handle: ScreenElementStart.own; the HUD's player (compared with Players(0) to pick the side it draws)
 struct  TargetReticleElement  44  ScreenElement   # ScreenElement 15
-field  TargetReticleElement  28  player  u32  @Player  # a handle: ScreenElementStart.own; HUDScreen_CreateWidgets gives it the HUD's player
+field  TargetReticleElement  28  player_handle  u32  @Player  # a handle: ScreenElementStart.own; HUDScreen_CreateWidgets gives it the HUD's player
 field   TargetReticleElement  2C  flags   u32        # 1: a new target to place; 2: the mark is placed; 4 and 8: set while the lock marks are drawn (TargetLockUpdate)
 field   TargetReticleElement  30  lock    s32        # which of the missiles' locks (up to the entity's count at +0x1A4) the mark is on
 field   TargetReticleElement  34  position f32[3]    # the mark's place on the screen, smoothed (x, 0, y); 320, 0, viewport height + 10 when it starts
 field   TargetReticleElement  40  target  u32        # the target it follows, a handle
 struct  MissileLockElement  40  ScreenElement   # ScreenElement 19
-field  MissileLockElement  28  player  u32  @Player # whose HUD it is on
+field  MissileLockElement  28  player_handle  u32  @Player # whose HUD it is on
 field   MissileLockElement  2C  flags     u32        # 1: a new target to place; 2: the mark is placed
 field   MissileLockElement  30  position  f32[3]     # the mark's place on the screen, smoothed (x, 0, y)
 field   MissileLockElement  3C  target    u32        # the target it follows, a handle (MissileLockElementAcquireTarget clears it)
 struct  FriendlyReticleElement  A4  ScreenElement   # ScreenElement 20
-field  FriendlyReticleElement  28  player  u32  @Player # whose HUD it is on
+field  FriendlyReticleElement  28  player_handle  u32  @Player # whose HUD it is on
 field   FriendlyReticleElement  2C  slots   FriendlyReticleSlot[6] # six FriendlyReticleSlot records of 0x14 bytes (FriendlyReticleElementUpdateTargetSlot)
 struct  RadarElement  58  ScreenElement   # ScreenElement 0 (only the first word)
-field  RadarElement  28  player  u32  @Player  # a handle: ScreenElementStart.own; ObjectHandleIsAlive on it before the scan
+field  RadarElement  28  player_handle  u32  @Player  # a handle: ScreenElementStart.own; ObjectHandleIsAlive on it before the scan
 struct  LetterboxElement  2C  ScreenElement   # ScreenElement 21
 field   LetterboxElement  28  alpha  s32             # 0xFF: the bars are black
 struct  TargetMarkerElement  198  ScreenElement   # ScreenElement 17 (only the first word)
-field  TargetMarkerElement  28  player  u32  @Player  # a handle: ScreenElementStart.own; HUDScreen_CreateWidgets gives it the HUD's player
+field  TargetMarkerElement  28  player_handle  u32  @Player  # a handle: ScreenElementStart.own; HUDScreen_CreateWidgets gives it the HUD's player
 field  HUDScreen  12C  health_bar  u32  @HealthBarElement  # a handle: GameObjectCreate makes it (HealthBarElement HUDScreen_CreateWidgets:3587)
 field  HUDScreen  144  versus_kills  u32  @VersusKillsElement  # a handle: GameObjectCreate makes it (VersusKillsElement HUDScreen_CreateWidgets:3893)
 field  HUDScreen  148  message_portrait  u32  @MessagePortraitElement  # a handle: GameObjectCreate makes it (MessagePortraitElement HUDScreen_CreateWidgets:3760)
@@ -5102,7 +5102,7 @@ field   AnimationNode  D0  object     u32         # the vcObject it animates (th
 struct  TerrainNode  D4  Node   # Node 11: one a level
 field   TerrainNode  D0  terrain  u32  @vcTerrain  # TerrainNode_Load: vcObjectLoad, then TerrainDecalsReset and vcSceneObjectSetCollisionGroups; LevelTerrainGetHeight hands it to TerrainGetHeightAtPoint
 struct  EffectNode  D4  Node   # Node 12: an effect placed in a level
-field   EffectNode  D0  effect  u32  @vcParticleSystem  # EffectNodeApplyState resolves it through the object cache and runs or pauses its emitting; EffectNode_Load turns it off and sets its element count
+field   EffectNode  D0  effect_handle  u32  @vcParticleSystem  # EffectNodeApplyState resolves it through the object cache and runs or pauses its emitting; EffectNode_Load turns it off and sets its element count
 struct  PlayerStandInMSONode  104  Node   # Node 3: a placeholder for a model's scene object, with the model's helper nodes linked to it
 field   PlayerStandInMSONode  D0  scene_object  u32  # the vcObject it shows (PlayerStandInMSONode_Load: vcObjectLoad, vcSceneObjectSetCollisionGroups type 8; message 0x2AF9 places it with +0x88 and +0x7C)
 field   PlayerStandInMSONode  D4  object        u32  # a game object, read before the vcObject; its handle makes PlayerStandInMSONodePlayAnimation take over
@@ -5169,7 +5169,7 @@ struct  CinemaEvent  3C                           # one event of a CinemaNode's 
 field   CinemaEvent  00  kind         s32         # 1: its object is turned on (state 1) while time is inside start_time to end_time and off outside; 2: a text on the screen (rect and words read after it); 3: a screen fade over the window (ScreenFadeElementSet); 4: sends message 9000 to its action once, at start_time; 5: makes a screen element (ScreenElement 0x15) for the window
 field   CinemaEvent  04  flags        u32         # bit 1: handled on every frame it is on, not only when it changes (CinemaNodeUpdate); CinemaNode_Load sets it on a text event; read from version 4
 field  CinemaEvent  08  object  u32  @Node     # the node a kind 1 event switches (the field's own account: CinemaNodeUpdate sets its state)
-field  CinemaEvent  0C  action  u32  @Action   # the action a kind 4 event runs (message 9000): in the 59 levels 1,573 actions are reached only this way (their Action.component is then a PlayerStandInEntityNode, not a component)
+field  CinemaEvent  0C  action_handle  u32  @Action   # the action a kind 4 event runs (message 9000): in the 59 levels 1,573 actions are reached only this way (their Action.component is then a PlayerStandInEntityNode, not a component)
 field   CinemaEvent  10  element      u32         # the screen element it made (kinds 3 and 5), or the 0x120-byte text a kind 2 owns
 field   CinemaEvent  14  fade_a       u32         # ScreenFadeElementSet's second argument for a kind 3
 field   CinemaEvent  18  fade_b       u32         # its third
@@ -5252,7 +5252,7 @@ field   EntityHealthTrigger  40  watched      u32         # the Player, Entity, 
 field   EntityHealthTrigger  44  percent      s32         # 50 at its start: the percentage of GameObjectHandleGetMaxHitPoints
 field   EntityHealthTrigger  48  below        u32         # 1 (the default): true while the hit points are under percent of the most; 0: while they are over it; a watched thing that is gone counts as under
 struct  ItemHeldTrigger  44  Trigger   # Trigger 8: true while the first player's entity carries something (Entity +0x190, what the guardian picks up)
-field  ItemHeldTrigger  40  item  u32  @Item   # the handle compared with Entity.carried (ItemHeldTriggerUpdate); in the levels SpyCapsule 22, PunyHumanPickup 15, ZenCratesPickup 5, NoseconePickup 4: all items; 5 are 0 (anything)
+field  ItemHeldTrigger  40  item_handle  u32  @Item   # the handle compared with Entity.carried (ItemHeldTriggerUpdate); in the levels SpyCapsule 22, PunyHumanPickup 15, ZenCratesPickup 5, NoseconePickup 4: all items; 5 are 0 (anything)
 struct  SpawnLevelQuotaTrigger  48  Trigger   # Trigger 9: true while all the spawn groups together have fewer than a number alive
 field   SpawnLevelQuotaTrigger  40  node          u32         # read from the file (SpawnLevelQuotaTrigger_Load: an object first, then count); the update does not use it, and TriggerCollectWithWatchedNode collects it
 field   SpawnLevelQuotaTrigger  44  count         s32         # the number: true while the alive members of every SpawnGroupNode are under it
@@ -5376,7 +5376,7 @@ field   ObjectGroupEntry  48  triggers  u32[10]  @Trigger  # its triggers' handl
 field   ObjectGroupEntry  70  actions  u32[10]  @Action  # its actions' handles (family 9)
 field   ObjectGroupEntry  98  fired           u32         # 1 while all its triggers are true: set when it ran its actions, cleared when one turns untrue
 struct  ObjectGroupComponent  A48                 # Component 0: the script of a level
-field  ObjectGroupComponent  00  node  u32  @Node # the node it switches: its children get the state message when the component's state changes (ObjectGroupComponentSetEnabled); in the levels a PlayerStandInEntityNode of the same name
+field  ObjectGroupComponent  00  node_handle  u32  @Node # the node it switches: its children get the state message when the component's state changes (ObjectGroupComponentSetEnabled); in the levels a PlayerStandInEntityNode of the same name
 field   ObjectGroupComponent  04  name        char[64]    # the file's name
 field   ObjectGroupComponent  44  entries     ObjectGroupEntry[16] # 16 ObjectGroupEntry records (an embedded table)
 field   ObjectGroupComponent  A04 timers      s32[16]     # the timers its OnTimeTriggers and SetClearTimerActions index (TimerSlotAllocate); -1 for none; from version 2
@@ -9216,7 +9216,7 @@ param  EntityScaleBySkill                        arg1  amount   # returned scale
 param  EntityScaleBySkill                        arg2  factor   # blend of 1 and the AI's +0x34 by it
 param  AIGetUpdateInterval  arg0  ai  EntityAI   # its +0x284 index into the behaviours
 param  VeritechSetPackAll                           ebx   pack   # VeritechSetPack's pack number for every veritech
-param  VeritechGuardianUpdateThrust  arg0  entity  @Veritech  # GameObjectFromHandle, its +0x84 flags and +0x26C thrust; only VeritechEnterGuardian of the 13 Veritech types; 9/9 named: +0x84/+0x88 motion flags, +0x194 model, +0x26C jetpack_effect, +0x2A4 pack_weapon, +0x2C4 model_constants
+param  VeritechGuardianUpdateThrust  arg0  entity_handle  @Veritech  # GameObjectFromHandle, its +0x84 flags and +0x26C thrust; only VeritechEnterGuardian of the 13 Veritech types; 9/9 named: +0x84/+0x88 motion flags, +0x194 model, +0x26C jetpack_effect, +0x2A4 pack_weapon, +0x2C4 model_constants
 param  VeritechFighterEffectsDestroy  arg1  entity  Veritech   # +0x270..+0x27C handles destroyed
 param  VeritechFighterSpecialAction  arg0  entity_handle  @Veritech  # a handle: handed to GameObjectFromHandle (it was typed Veritech); param line arg0 entity_handle; VeritechEnterFighter of the 13 Veritech types; 21/21 named: +4 flags, +0x18C controller, +0x2A0 decoy_launcher, +0x2BC decoy_wait
 param  VeritechFighterSpecialAction                 arg1  action   # only action 1 fires
@@ -9238,12 +9238,12 @@ param  VeritechFighterLeave  esi  entity  Veritech   # +0x194 motions, +0x2D8, +
 param  VeritechSniperToBattloidStart                edx   entity_handle   # GameObjectSendMessage's target
 param  VeritechSniperToBattloidStart  esi  entity  Veritech   # +0x18C controller, +0x2A8, +0x94
 param  SkinTextCacheEnsure                          arg0  skin   # which skin's text, -1 for all
-param  VeritechRemakeThrusts  arg0  entity  @Veritech  # GameObjectFromHandle, +0x26C..+0x27C; VeritechSetPackAll and MenuVeritechVariantSet; 20/20 named: +0x194 model, +0x26C jetpack_effect, +0x278 thrusts, +0x2A4 pack_weapon, +0x2C4 model_constants (past Entity's size)
+param  VeritechRemakeThrusts  arg0  entity_handle  @Veritech  # GameObjectFromHandle, +0x26C..+0x27C; VeritechSetPackAll and MenuVeritechVariantSet; 20/20 named: +0x194 model, +0x26C jetpack_effect, +0x278 thrusts, +0x2A4 pack_weapon, +0x2C4 model_constants (past Entity's size)
 param  VeritechRemakeThrusts                        arg1  mode   # 1 guardian thrusts (0x1C), 2 fighter (0x1B)
-param  EntityAimNodeAtTarget              arg0  entity             @Veritech  # GameObjectFromHandle, its target and +0x194 node; resolves it: +0x2B0 sniper_turn_step, +0x2B4 sniper_turn_target, +0x2C8 mode_record, +0x194 model: the aim of the turn into the sniper mode (its description); 12 of 12 named
-param  VeritechSniperFire                 arg0  entity             @Veritech  # GameObjectFromHandle, +0x290 gun pod, +0x188 charge; resolves it: +0x188 sniper_charge, +0x18C controller, +0x290 sniper_gun_pod (its WeaponFire); 3 of 4 named
-param  ObjectUpdateTargetAngleTimedEffect  arg0  entity  @Entity  # GameObjectFromHandle, its target; called by EntityUpdate through Entity.aim with the entity's handle as its argument
-param  SkinTextApplyToHandle                        arg0  entity   # GameObjectFromHandle, its model at +0x194
+param  EntityAimNodeAtTarget  arg0  entity_handle  @Veritech  # GameObjectFromHandle, its target and +0x194 node; resolves it: +0x2B0 sniper_turn_step, +0x2B4 sniper_turn_target, +0x2C8 mode_record, +0x194 model: the aim of the turn into the sniper mode (its description); 12 of 12 named
+param  VeritechSniperFire  arg0  entity_handle  @Veritech  # GameObjectFromHandle, +0x290 gun pod, +0x188 charge; resolves it: +0x188 sniper_charge, +0x18C controller, +0x290 sniper_gun_pod (its WeaponFire); 3 of 4 named
+param  ObjectUpdateTargetAngleTimedEffect  arg0  entity_handle  @Entity  # GameObjectFromHandle, its target; called by EntityUpdate through Entity.aim with the entity's handle as its argument
+param  SkinTextApplyToHandle  arg0  entity_handle  # GameObjectFromHandle, its model at +0x194
 param  SkinTextApplyToHandle                        arg1  skin   # SkinTextApplyToObject's skin, cached by SkinTextCacheEnsure
 param  VeritechFindMissile                          arg0  entity_handle   # compared with the players' +0x44
 param  VeritechFindMissile                          arg1  entity   # +0x2C8 aim cone, +0x184 side, position
@@ -9275,7 +9275,7 @@ param  VeritechChoiceScreenDrawStatBar                                 ecx   col
 param  VeritechChoiceScreenDrawStatBar                                 arg0  x   # QuadDrawClipped's x
 param  VeritechChoiceScreenDrawStatBar                                 arg1  y   # QuadDrawClipped's y
 param  VeritechChoiceUpdate  arg1  screen  VeritechChoiceScreen   # +0x1B4 counter, +0x12C
-param  EntityUpdateWalkerDustAndSplash  arg0  entity  @Entity  # handle given to EntityUpdateDustAndSplash with kind 0; called by EntityUpdate through Entity.move_effects with the entity's handle as its argument
+param  EntityUpdateWalkerDustAndSplash  arg0  entity_handle  @Entity  # handle given to EntityUpdateDustAndSplash with kind 0; called by EntityUpdate through Entity.move_effects with the entity's handle as its argument
 param  HandleIsVehicle                arg0  target_handle   # its type bits (11-17) tested
 param  VehicleInitialize                            edx   entity_handle   # EntityInitialize's handle
 param  VehicleInitialize  esi  entity  Vehicle   # +0x8C update slots, +0x18C controller
@@ -9296,7 +9296,7 @@ param  Vehicle_Load                                 arg3  version   # the type's
 param  ZenHeavyMissileTurretCreateModel  esi  entity  Entity   # model stored at +0x194
 param  EntityWeaponDestroy  esi  entity  ZenHeavyMissileTurret   # +0x26C handle destroyed
 param  EntityWeaponDestroy  arg0  entry  GameObjectEntry   # its update (+8) cleared
-param  EntityAimModelAtTarget  arg0  entity  @Entity  # GameObjectFromHandle, its target and model +0x194; called by EntityUpdate through Entity.aim with the entity's handle as its argument
+param  EntityAimModelAtTarget  arg0  entity_handle  @Entity  # GameObjectFromHandle, its target and model +0x194; called by EntityUpdate through Entity.aim with the entity's handle as its argument
 param  ZenHeavyMissileTurretInit  esi  entity  ZenHeavyMissileTurret  # spec at +0, +0x9B weapon, update slots; spec at +0, its WeaponCreate(8) launcher at +0x26C, its move/aim/fire slots +0x8C/+0x94/+0x98, +0x270 cleared
 param  ZenHeavyMissileTurretInit  edi  entry  GameObjectEntry   # update (+8), next_state (+0xE), flags (+0x10) set
 param  ZenHeavyMissileTurret_StateMachine  arg0  entry  GameObjectEntry   # its first word is the handle
@@ -9308,7 +9308,7 @@ param  ZenLightMissileTurretSetEnabled  eax  entry  GameObjectEntry   # next_sta
 param  ZenLightMissileTurretSetEnabled  ecx  entity  ZenLightMissileTurret   # +0x274 read
 param  ZenLightMissileTurretSetEnabled              arg1  data   # *data == 1 enables
 param  ZenLightMissileTurretCreateModel  esi  entity  Entity   # model stored at +0x194
-param  ObjectAimModelNodeAtTarget  arg0  entity  @Entity  # GameObjectFromHandle, its target and model +0x194; called by EntityUpdate through Entity.aim with the entity's handle as its argument
+param  ObjectAimModelNodeAtTarget  arg0  entity_handle  @Entity  # GameObjectFromHandle, its target and model +0x194; called by EntityUpdate through Entity.aim with the entity's handle as its argument
 param  ZenLightMissileTurretInit  esi  entity  ZenLightMissileTurret   # spec at +0, +0x9B weapon, update slots
 param  ZenLightMissileTurretInit  edi  entry  GameObjectEntry   # update (+8), next_state (+0xE), flags (+0x10) set
 param  ZenLightMissileTurret_StateMachine  arg0  entry  GameObjectEntry   # its first word is the handle
@@ -9366,7 +9366,7 @@ param  PodStandardWarrior_StateMachine  arg1  object  PodStandardWarrior   # its
 param  PodStandardWarrior_StateMachine  arg2  state   # compared with 0x7FFF and its states
 param  PodStandardWarrior_StateMachine  arg3  message  GameObjectMessage   # its first word the id
 param  PodStandardWarrior_StateMachine  arg4  data   # the message's data
-param  ObjectSetNodePositionsFromRaySphereIntersect  arg0  entity  @Entity  # GameObjectFromHandle, its target and +0x194 node; called by EntityUpdate through Entity.aim with the entity's handle as its argument
+param  ObjectSetNodePositionsFromRaySphereIntersect  arg0  entity_handle  @Entity  # GameObjectFromHandle, its target and +0x194 node; called by EntityUpdate through Entity.aim with the entity's handle as its argument
 param  ZenCruiserTurret1SetEnabled  eax  entry  GameObjectEntry   # next_state (+0xE) and flags (+0x10) set
 param  ZenCruiserTurret1SetEnabled  ecx  entity  ZenCruiserTurret1   # +0x278 read
 param  ZenCruiserTurret1SetEnabled            arg1  data   # *data == 1 hides
@@ -9469,7 +9469,7 @@ param  VF1DX_Register  arg0  family  GameObjectFamily   # its types table (+0x10
 param  VehicleInitialize  ebx  data  EntityStart   # +0x3C of it is the controller handle copied to +0x18C
 param  ExcaliburStartAimMotion  esi  entity  Entity   # its motion list (+0x194) gets an entry
 param  ExcaliburStopAiming  eax  entity  Entity  # flag 0x100 of +4 tested and cleared; inferred: handed on to ExcaliburStopAimMotion Entity, 2 of 2 reads named
-param  DestroidAimNodes  arg0  entity  @Entity  # GameObjectFromHandle, its target and +0x194 nodes; called by EntityUpdate through Entity.aim with the entity's handle as its argument
+param  DestroidAimNodes  arg0  entity_handle  @Entity  # GameObjectFromHandle, its target and +0x194 nodes; called by EntityUpdate through Entity.aim with the entity's handle as its argument
 param  ExcaliburInit  eax  entity_handle   # the entity's handle: EntityInitialize's arg0 and WeaponCreate's owner
 param  ExcaliburInit                                ecx   data   # EntityInitialize's start data
 param  ExcaliburInit  esi  entity  Excalibur   # spec at +0, weapons +0x26C.., update slots
@@ -9545,7 +9545,7 @@ param  RepCollisionHull_StateMachine  arg1  object  CollisionHullEntity   # the 
 param  RepCollisionHull_StateMachine                arg2  state   # 0x7FFF, 0, 1 compared
 param  RepCollisionHull_StateMachine  arg3  message  GameObjectMessage   # its first word the id, its second the sender
 param  RepCollisionHull_StateMachine                arg4  data   # the message's data
-param  FemalePowerArmorUpdateThrusterEffects  arg0  entity  @FemalePowerArmor  # GameObjectFromHandle, +0x84 flags, +0x288 thrusters; only PlayerFemalePowerArmor and FemalePowerArmor (FemalePowerArmorEnterGroundState); 14/14 named: +0x288/+0x28C thruster effects, +0x29C model_constants, +0x194 model
+param  FemalePowerArmorUpdateThrusterEffects  arg0  entity_handle  @FemalePowerArmor  # GameObjectFromHandle, +0x84 flags, +0x288 thrusters; only PlayerFemalePowerArmor and FemalePowerArmor (FemalePowerArmorEnterGroundState); 14/14 named: +0x288/+0x28C thruster effects, +0x29C model_constants, +0x194 model
 param  FemalePowerArmorDestroyThrusterEffects  arg1  entity  FemalePowerArmor   # +0x288, +0x28C handles destroyed
 param  FemalePowerArmorDestroyFlightEffects  arg1  entity  FemalePowerArmor   # +0x288..+0x290 handles destroyed
 param  FemalePowerArmorStartAimMotion  edi  entity  FemalePowerArmor   # +0x29C constants, +0x294 mode, +0x194 motion list
@@ -9623,14 +9623,14 @@ param  MalePowerArmorInit  arg0  entry  GameObjectEntry   # update (+8), next_st
 param  MalePowerArmorInit  arg1  data  EntityStart   # EntityInitialize's start data, +0x40 picks the state
 param  PodOfficerSledEnableAimNodes  eax  entity  PodOfficerSled   # +0x28C weapon mode, +0x194 parts
 param  UnitDisableWeaponSlots  esi  entity  Entity   # flag 0x100 of +4 cleared, parts at +0x194
-param  UnitAimWeaponsAtTarget  arg0  entity  @Entity  # GameObjectFromHandle, its target and +0x194 nodes; called by EntityUpdate through Entity.aim with the entity's handle as its argument
+param  UnitAimWeaponsAtTarget  arg0  entity_handle  @Entity  # GameObjectFromHandle, its target and +0x194 nodes; called by EntityUpdate through Entity.aim with the entity's handle as its argument
 param  PodOfficerSledInit  eax  data  GameObjectEntry   # EntityInitialize's start data
 param  PodOfficerSledInit                      ecx   entity_handle   # EntityInitialize's and WeaponCreate's
 param  PodOfficerSledInit  esi  entity  PodOfficerSled   # spec at +0, weapons +0x26C.., update slots
 param  PodOfficerSledInit  arg0  entry  GameObjectEntry   # update (+8), next_state (+0xE), flags (+0x10) set
 param  PodOfficerSledDestroy                   ebx   entity   # +0x26C and +0x278 handles destroyed
 param  PodOfficerSledDestroy  arg0  entry  GameObjectEntry   # its update (+8) cleared
-param  Entity_Collect                               arg0  entity   # GameObjectFromHandle, its +0x18C controller collected
+param  Entity_Collect  arg0  entity_handle  # GameObjectFromHandle, its +0x18C controller collected
 param  EntityAIAllocate                           arg1  behaviour   # stored in the new AI's +0x3C, the theme's behaviour number
 param  MalePowerArmorNoteSeenTarget                 eax   target_handle   # ObjectPairIsVisibleByHandle's third, a handle
 param  PodOfficerSledSetWeaponMode  eax  entity  PodOfficerSled   # esi=eax: +0x28C weapon_mode, +0x194 model, +0xAC gun_spec
@@ -10087,18 +10087,18 @@ param  TimedTextScreen_StateMachine                 arg2  state   # compared wit
 param  TimedTextScreen_StateMachine  arg3  message  GameObjectMessage   # MEM32(message) is the id
 param  TimedTextScreen_StateMachine                 arg4  data   # passed on to start as its ScreenStart
 param  TimedTextScreen_Register  arg0  family  GameObjectFamily   # the type is stored at +0x28 of it
-param  ScreenDestroyElements  arg0  screen  @Screen  # GameObjectFromHandle, then its port, camera and 64 elements; +0x18 port, +0x10 camera, the two +0 reads walk elements[64] from +0x24: 4 of 4 named; 36 Screen types' destroys (shared code of the family)
+param  ScreenDestroyElements  arg0  screen_handle  @Screen  # GameObjectFromHandle, then its port, camera and 64 elements; +0x18 port, +0x10 camera, the two +0 reads walk elements[64] from +0x24: 4 of 4 named; 36 Screen types' destroys (shared code of the family)
 param  ScreenDrawElements                           arg0  screen   # GameObjectFromHandle, then its 64 elements
-param  ScreenAddElement                             arg0  screen   # its element slots at +0x24
+param  ScreenAddElement  arg0  screen_handle  # its element slots at +0x24
 param  ScreenAddElement  arg1  element  @ScreenElement  # stored in the first free slot; the element's +0x20 next and +0x24 previous (ScreenElement); the row's +0 is ScreenElement.camera's place, no read of it in the C: all on named fields; 42 callers add every kind of element (shared code of the family)
-param  ScreenSetActive  arg0  screen  @Screen  # GameObjectFromHandle, flags at +0x14; +0x14 flags: 3 of 3 named; 11 callers of many Screen types (AwardsScreen, MainMenuScreen, MissionCompleteScreen, LevelSelectScreen...)
+param  ScreenSetActive  arg0  screen_handle  @Screen  # GameObjectFromHandle, flags at +0x14; +0x14 flags: 3 of 3 named; 11 callers of many Screen types (AwardsScreen, MainMenuScreen, MissionCompleteScreen, LevelSelectScreen...)
 param  ScreenSetActive                              arg1  active   # nonzero sets flag 2, zero clears it
-param  ScreenSetPort                                arg0  screen   # GameObjectFromHandle
+param  ScreenSetPort  arg0  screen_handle  # GameObjectFromHandle
 param  ScreenSetPort                                arg1  port   # stored at +0x18
 param  ScreenIsActiveTail                           eax   flags   # masked with 2
-param  ScreenClose  arg0  screen  @Screen  # GameObjectFromHandle, flag 1 set, destroyed; resolved handle; +0x14 flags |= 1 (closing), +0x20 parent told 0x32D0; Screen's own fields, every screen type is closed with it (ConfirmDialogScreen by GameFrameLoopRun among them)
+param  ScreenClose  arg0  screen_handle  @Screen  # GameObjectFromHandle, flag 1 set, destroyed; resolved handle; +0x14 flags |= 1 (closing), +0x20 parent told 0x32D0; Screen's own fields, every screen type is closed with it (ConfirmDialogScreen by GameFrameLoopRun among them)
 param  ScreenShowCenteredMessage                    arg0  text   # tested nonzero, handed to ScreenDrawCenteredMessage
-param  ScreenInitialize  arg0  screen  @Screen  # GameObjectFromHandle; its camera, rect, flags filled; 37 callers of 24+ Screen types; 6/6 named: +0x10 camera, +0x14 flags, +0x18 port, +0x1C start_port, +0x20 parent
+param  ScreenInitialize  arg0  screen_handle  @Screen  # GameObjectFromHandle; its camera, rect, flags filled; 37 callers of 24+ Screen types; 6/6 named: +0x10 camera, +0x14 flags, +0x18 port, +0x1C start_port, +0x20 parent
 param  ScreenInitialize  arg1  start  ScreenStart  # a ScreenStart: flags at +0x10, place +0x14, port +0x18, parent +0x1C; a pointer: reads +0 rect, +0x10 flags, +0x14 place, +0x18 port, +0x1C parent (5 of 5 named in ScreenStart); the 37 callers hand it the start data of a screen's 0xFFF9 message
 param  ConfirmDialogScreenDrawText  edi  screen  ConfirmDialogScreen   # its text at +0x154, its rectangle at +0x140
 param  ConfirmDialogScreenDestroy  ecx  screen  ConfirmDialogScreen   # its kind at +0x168
@@ -10158,7 +10158,7 @@ param  HUDScreen_StateMachine  arg3  message  GameObjectMessage   # MEM32(messag
 param  HUDScreen_StateMachine                       arg4  data   # passed on
 param  HUDScreen_StateMachine                       arg5  time   # GameObjectDeliver's sixth argument, GameObjectTime
 param  HUDScreen_Register  arg0  family  GameObjectFamily   # the type is stored in it
-param  HUDScreenShowMessagePortrait  arg0  screen  @HUDScreen  # GameObjectFromHandle, its message portrait at +0x148; a handle of a HUDScreen, resolved with GameObjectFromHandle; symbols.txt said: GameObjectFromHandle, its message portrait at +0x148; +148 read are named fields of HUDScreen
+param  HUDScreenShowMessagePortrait  arg0  screen_handle  @HUDScreen  # GameObjectFromHandle, its message portrait at +0x148; a handle of a HUDScreen, resolved with GameObjectFromHandle; symbols.txt said: GameObjectFromHandle, its message portrait at +0x148; +148 read are named fields of HUDScreen
 param  HUDScreenShowMessagePortrait                 arg1  picture   # MessagePortraitShow's arg1: nonzero is the texture of the bounds
 param  HUDScreenShowMessagePortrait                 arg2  delay_ms   # added to vcGameTime to give the portrait's time
 param  MissionCompleteScreenReleaseObjects  eax  screen_handle  @MissionCompleteScreen  # given to ScreenDestroyElements; its own handle (the screen it works on); symbols.txt said: given to ScreenDestroyElements
@@ -10176,7 +10176,7 @@ param  MissionCompleteScreen_Register  arg0  family  GameObjectFamily   # the ty
 param  TextDrawInRectAdvance                        esi   y   # added to the lines drawn times the text's size and handed back
 param  TextDrawInRectAdvance                        edi   text   # nothing drawn when 0; vcTextDrawInRect's text
 param  TextDrawInRectAdvance                        arg1  size   # vcTextSetSize, and the height of each line counted
-param  LoadingScreenRender  arg0  screen  @ChapterLoadingScreen  # GameObjectFromHandle, its camera at +0x10; every caller hands LoadingScreenHandle, which LoadingScreenBuild sets (reached only from ChapterLoadingScreen_StateMachine); 7/7 named: +0x10 Screen.camera
+param  LoadingScreenRender  arg0  screen_handle  @ChapterLoadingScreen  # GameObjectFromHandle, its camera at +0x10; every caller hands LoadingScreenHandle, which LoadingScreenBuild sets (reached only from ChapterLoadingScreen_StateMachine); 7/7 named: +0x10 Screen.camera
 param  ChapterLoadingScreenRelease  eax  screen_handle  @ChapterLoadingScreen  # given to ScreenDestroyElements; its own handle (the screen it works on); symbols.txt said: given to ScreenDestroyElements
 param  ChapterLoadingScreenRelease  ecx  screen  ChapterLoadingScreen   # its objects at +0x140, +0x154, sprite at +0x158
 param  PadConfirmFlagSet  esi  screen  ChapterLoadingScreen   # its port at +0x18, its flag at +0x194
@@ -10195,7 +10195,7 @@ param  ChapterLoadingScreen_Register  arg0  family  GameObjectFamily   # the typ
 param  MainMenuEnterCode                            arg2  code   # the text compared (crt_stricmp) with each cheat word
 param  GuiBkgdTextsSetFlag                          esi   visible   # ModelNodeSetVisible's flag
 param  MenuVeritechVariantSet                       eax   variant   # stored in MenuVeritechVariant; -1 steps to the next
-param  MainMenuScreenSetupForObject                 arg0  screen   # GameObjectFromHandle, its record handed to MainMenuScreenSetup
+param  MainMenuScreenSetupForObject  arg0  screen_handle  # GameObjectFromHandle, its record handed to MainMenuScreenSetup
 param  MainMenuScreenSetupForObject                 arg1  state   # the menu state MainMenuScreenSetup is given: 0, 8 or another
 param  MainMenuScreenClose  eax  screen_handle  @MainMenuScreen  # given to ScreenDestroyElements; its own handle (the screen it works on); symbols.txt said: given to ScreenDestroyElements
 param  MainMenuScreenClose  esi  screen  MainMenuScreen   # its objects at +0x124..+0x130
@@ -10205,7 +10205,7 @@ param  MainMenuScreenInitialize  edx  screen_handle  @MainMenuScreen  # ScreenIn
 param  MainMenuScreenInitialize                     arg0  entry   # its +8 (update) is set to GameTimeRefreshStoredTime
 param  MainMenuScreen_Register  arg0  family  GameObjectFamily   # the type is stored in it
 param  MainMenuScreenTypeRegister  arg0  family  GameObjectFamily   # the type is stored at +0x10
-param  MenuVeritechSetMotion                        arg0  entity   # GameObjectFromHandle, its kind at +0x2A4 and node at +0x194
+param  MenuVeritechSetMotion  arg0  entity_handle  # GameObjectFromHandle, its kind at +0x2A4 and node at +0x194
 param  MenuVeritechSetMotion                        arg1  variant   # picks the motion: 0, 1 or 2
 param  VeritechChoiceScreen_StateMachine  arg0  entry  GameObjectEntry   # MEM32(entry) is the handle
 param  VeritechChoiceScreen_StateMachine  arg1  object  VeritechChoiceScreen   # its record, passed on
@@ -10266,8 +10266,8 @@ param  SubtitlesScreen_StateMachine  arg3  message  GameObjectMessage   # MEM32(
 param  SubtitlesScreen_StateMachine                 arg4  data   # passed on
 param  SubtitlesScreen_StateMachine                 arg5  time   # GameObjectDeliver sixth argument, GameObjectTime
 param  SubtitlesScreen_Register  arg0  family  GameObjectFamily   # the type is stored in it
-param  ScreenFamilyGetChildScreen                   arg0  screen   # GameObjectFromHandle, its child at +0x148
-param  ScreenFamilyDetachScreen  arg0  screen  @SubtitlesScreen  # GameObjectFromHandle, its words +0x144, +0x148 zeroed; SettingsScreenUpdate hands SettingsScreen.video (+0x148, "a Screen 32 (SubtitlesScreen)"); clears +0x144 cancelled, +0x148 accepted: 4 of 4 named
+param  ScreenFamilyGetChildScreen  arg0  screen_handle  # GameObjectFromHandle, its child at +0x148
+param  ScreenFamilyDetachScreen  arg0  screen_handle  @SubtitlesScreen  # GameObjectFromHandle, its words +0x144, +0x148 zeroed; SettingsScreenUpdate hands SettingsScreen.video (+0x148, "a Screen 32 (SubtitlesScreen)"); clears +0x144 cancelled, +0x148 accepted: 4 of 4 named
 param  MusicVolumeAdjust  esi  screen  SoundSettingsScreen   # its elements at +0x12C, +0x130, its mode at +0x134
 param  MusicVolumeAdjust                            edi   screen_handle   # the sender of the select messages
 param  MusicVolumeAdjust                            arg1  right   # steps MusicVolumeEdit up
@@ -10287,7 +10287,7 @@ param  SoundSettingsScreen_StateMachine  arg3  message  GameObjectMessage   # ME
 param  SoundSettingsScreen_StateMachine             arg4  data   # passed on to SoundOptionsCreate as the start
 param  SoundSettingsScreen_StateMachine             arg5  time   # GameObjectDeliver sixth argument, GameObjectTime
 param  SoundSettingsScreen_Register  arg0  family  GameObjectFamily   # the type is stored in it
-param  ScreenFamilyGetParentScreen                  arg0  screen   # GameObjectFromHandle, its parent at +0x144
+param  ScreenFamilyGetParentScreen  arg0  screen_handle  # GameObjectFromHandle, its parent at +0x144
 param  MusicSetVolume                               arg0  volume   # stored in MusicVolume and scaled for LevelMusicSetVolume
 param  SoundSetVolume                               arg0  volume   # stored in SoundVolume and scaled for SoundMasterVolumeSet
 param  MenuVibrationOptionLeftRightSet  ecx  screen  ControlSetupScreen   # its elements at +0x12C..+0x144, its row at +0x150, port at +0x18
@@ -10317,7 +10317,7 @@ param  VibrationSetKept                             arg0  enabled   # stored in 
 param  MedalsScreenCleanup  eax  screen_handle  @MedalsScreen  # given to ScreenDestroyElements; its own handle (the screen it works on); symbols.txt said: given to ScreenDestroyElements
 param  MedalsScreenCleanup  ecx  screen  MedalsScreen   # its objects at +0x160, +0x164, picture at +0x124
 param  MissionCompleteScreenGetDrawId               arg0  award   # the award index that picks the text number
-param  MedalsScreenSetAward  arg0  screen  @MedalsScreen  # GameObjectFromHandle, its award at +0x168; +0x168 award (4), +0x174 award_text_id, the +0 read is through screen+0x124 (MedalsScreen.medal, a UiElement): 6 of 6 named; callers AwardsScreenInit/UpdateSelection hand AwardsScreen.medals (+0x128, "the MedalsScreen"), MedalsScreenInit its own
+param  MedalsScreenSetAward  arg0  screen_handle  @MedalsScreen  # GameObjectFromHandle, its award at +0x168; +0x168 award (4), +0x174 award_text_id, the +0 read is through screen+0x124 (MedalsScreen.medal, a UiElement): 6 of 6 named; callers AwardsScreenInit/UpdateSelection hand AwardsScreen.medals (+0x128, "the MedalsScreen"), MedalsScreenInit its own
 param  MedalsScreenSetAward                         arg1  award_index   # stored at +0x168 when 0 to 0x11
 param  MedalsScreenInit                             eax   start   # ScreenInitialize start
 param  MedalsScreenInit  ebx  screen_handle  @MedalsScreen  # ScreenInitialize screen, given to MedalsScreenSetAward; its own handle (the screen it works on); symbols.txt said: ScreenInitialize screen, given to MedalsScreenSetAward; +160, +164, +168, +170 ... read are named fields of MedalsScreen
@@ -10515,8 +10515,8 @@ param  TextEntryScreen_StateMachine                 arg4  data   # passed on
 param  TextEntryScreen_StateMachine                 arg5  time   # GameObjectDeliver sixth argument, GameObjectTime
 param  TextEntryScreen_Register  arg0  family  GameObjectFamily   # the type is stored in it
 param  TextEntryScreenRegisterTail  arg0  family  GameObjectFamily   # the type is stored at +0x4C
-param  ScreenWidgetGetTextBuffer                    arg0  screen   # GameObjectFromHandle, its text buffer at +0x14C
-param  ScreenWidgetGetTextBufferFromHandle          eax   screen   # GameObjectFromHandle, its text buffer at +0x14C
+param  ScreenWidgetGetTextBuffer  arg0  screen_handle  # GameObjectFromHandle, its text buffer at +0x14C
+param  ScreenWidgetGetTextBufferFromHandle  eax  screen_handle  # GameObjectFromHandle, its text buffer at +0x14C
 param  ScreenWidgetGetTextBufferDirect              eax   screen   # its text buffer at +0x14C
 param  ScreenWidgetSetText  arg0  screen_handle  @TextEntryScreen  # a handle: handed to GameObjectFromHandle (it was typed TextEntryScreen); SaveGameScreenReadPad hands its text_entry; +0x14C text (the +0 read), +0x128 label (2), +0x250 length: 4 of 4 named
 param  ScreenWidgetSetText                          arg1  text   # copied into the buffer with strncpy, 0x104 bytes
@@ -10539,7 +10539,7 @@ param  LevelPictureScreen_StateMachine              arg2  state   # compared wit
 param  LevelPictureScreen_StateMachine  arg3  message  GameObjectMessage   # MEM32(message) is the id
 param  LevelPictureScreen_StateMachine              arg4  data   # passed on
 param  LevelPictureScreen_Register  arg0  family  GameObjectFamily   # the type is stored in it
-param  LevelPictureScreenSetLevel  arg0  screen  @LevelPictureScreen  # GameObjectFromHandle, its level at +0x16C; LevelSelectScreen.level_picture (+0x134) and the other screens' picture; 7/7 named: +0x128 picture, +0x168 with_title, +0x16C level, +0x170 title
+param  LevelPictureScreenSetLevel  arg0  screen_handle  @LevelPictureScreen  # GameObjectFromHandle, its level at +0x16C; LevelSelectScreen.level_picture (+0x134) and the other screens' picture; 7/7 named: +0x128 picture, +0x168 with_title, +0x16C level, +0x170 title
 param  LevelPictureScreenSetLevel                   arg1  level_index   # stored at +0x16C when 0 to 0x4A; LevelGet takes it
 param  GameModeMenuScreenSetTwoPlayerEnabled  arg1  object  GameModeMenuScreen   # the update shape: its record, the list at +0x13C
 param  GameModeMenuScreenCreate  ebx  screen_handle  @GameModeMenuScreen  # ScreenInitialize screen; its own handle (the screen it works on); symbols.txt said: ScreenInitialize screen; +134, +138, +13C, +140 read are named fields of GameModeMenuScreen
@@ -11066,7 +11066,7 @@ param  WeaponCreate                                 arg2  model   # Weapon.model
 param  WeaponCreate                                 arg3  node   # Weapon.node: fourth
 param  WeaponCreate                                 arg4  shell_node   # Weapon.shell_node: fifth
 param  WeaponCreate                                 arg5  ammo   # Weapon.ammo: sixth
-param  WeaponFireMissiles                 arg0  weapon             @MissileLauncher  # handle sent message 0x3E9; its +4 is the owner; sent message 0x3E9; every caller hands a launcher (Veritech.light_launcher / heavy_launcher, the packs' launchers, the female power armour's)
+param  WeaponFireMissiles  arg0  weapon_handle  @MissileLauncher  # handle sent message 0x3E9; its +4 is the owner; sent message 0x3E9; every caller hands a launcher (Veritech.light_launcher / heavy_launcher, the packs' launchers, the female power armour's)
 param  WeaponFireMissiles                           arg1  missiles   # MissileVolley.missiles; times target_count counts PlayerMissilesFired
 param  WeaponFireMissiles                           arg4  cost_scale   # MissileVolley.cost_scale (1.0 from callers)
 param  WeaponFireMissiles                           arg6  target_count   # MissileVolley.target_count, capped at 8
@@ -11075,7 +11075,7 @@ param  WeaponFireCheck  arg0  weapon  Weapon   # its +0x10 last_shot, +4 owner, 
 param  WeaponFireCheck                              arg1  time   # time minus last_shot against reload
 param  WeaponFireCheck                              arg2  ammo   # ammo minus cost must stay >= 0
 param  WeaponFireCheck                              arg3  cost   # taken from ammo
-param  WeaponFire                         arg0  weapon             @Weapon  # handle sent message 0x3E8; sent message 0x3E8; resolved: +4 owner, +8 model, +0x18 shell_node; callers hand Veritech.gun_pod and the like
+param  WeaponFire  arg0  weapon_handle  @Weapon  # handle sent message 0x3E8; sent message 0x3E8; resolved: +4 owner, +8 model, +0x18 shell_node; callers hand Veritech.gun_pod and the like
 param  WeaponFire                                   arg1  shots   # WeaponShot.shots
 param   WeaponFire  arg2  player_trigger  # first word of the message block; REPLACES "arg2 time": it is WeaponShot+0
 param  WeaponFire                                   arg3  cost_scale   # WeaponShot.cost_scale
@@ -12646,9 +12646,9 @@ param  SceneRaycastIsClear  arg1  end  # ray end point
 param  AIUpdate  arg0  entity_ai  EntityAI   # flags at +0, timers +0x98/+0x9C, owner handle at +0x44
 param  AIUpdate  arg1  entity_record  Entity   # the entity it runs for (AIUpdateDistances' owner)
 param  ScreenDrawElementsOverScene  arg0  parent  # the handle whose children get message 0x2EE1; also sent as the data
-param  GameRun  arg0  screen  @Screen  # kept as GameRootScreen, resolved with GameObjectFromHandle; the root screen's handle: kept in GameRootScreen (@Screen), resolved with GameObjectFromHandle, told 0x32CB each frame; GameMain gives it GameObjectCreate(0xD, 0)'s answer
-param  ScreenIsActive  arg0  screen  # resolved with GameObjectFromHandle, Screen.flags tested
-param  ScreenGetStartPort  arg0  screen  # resolved with GameObjectFromHandle, Screen.start_port read
+param  GameRun  arg0  screen_handle  @Screen  # kept as GameRootScreen, resolved with GameObjectFromHandle; the root screen's handle: kept in GameRootScreen (@Screen), resolved with GameObjectFromHandle, told 0x32CB each frame; GameMain gives it GameObjectCreate(0xD, 0)'s answer
+param  ScreenIsActive  arg0  screen_handle  # resolved with GameObjectFromHandle, Screen.flags tested
+param  ScreenGetStartPort  arg0  screen_handle  # resolved with GameObjectFromHandle, Screen.start_port read
 param  PlayerViewUpdateFromNode  arg0  matrix  # out: the 9 floats SceneObjectGetAttachedTransform writes first
 param  PlayerViewUpdateFromNode  arg1  position  # out: the 3 floats it writes second
 param  PlayerViewRender  arg0  slot  # its first word is the handle given to ObjectListsReset, +4 a mode tested against 6 and 7
@@ -12674,15 +12674,15 @@ param  PlayerCameraCreate                 arg0  player_handle      @Player  # st
 param  PlayerCameraCreate  arg1  mode  # handed to PlayerCameraSetMode, which stores it as the view's mode
 param  ConfirmDialogScreenInit  arg0  entry  GameObjectEntry  # its +0xE state and +0x10 flags set, like MedalsScreenInit's entry; inferred: 1 call sites (ConfirmDialogScreen_StateMachine), 19 of 19 reads named
 param  ConfirmDialogScreenInit  arg1  screen_handle  @ConfirmDialogScreen  # given to ScreenInitialize; its own handle (the screen it works on); symbols.txt said: given to ScreenInitialize
-param  GameObjectSetTextAndLayout  arg0  screen  @ConfirmDialogScreen  # handle resolved with GameObjectFromHandle: its text +0x154, rect +0x140; ScreenCreateTextObject(FromEntity) hand the screen they just made with GameObjectCreate(0xD, 0x10) = Screen 16 ConfirmDialogScreen; 12/12 named: +0x124 box, +0x128..+0x134 box_rect, +0x138 confirm_prompt, +0x154 text
+param  GameObjectSetTextAndLayout  arg0  screen_handle  @ConfirmDialogScreen  # handle resolved with GameObjectFromHandle: its text +0x154, rect +0x140; ScreenCreateTextObject(FromEntity) hand the screen they just made with GameObjectCreate(0xD, 0x10) = Screen 16 ConfirmDialogScreen; 12/12 named: +0x124 box, +0x128..+0x134 box_rect, +0x138 confirm_prompt, +0x154 text
 param  GameObjectSetTextAndLayout  arg1  text  # stored at +0x154 and measured
-param  ScreenGetModalResult  arg0  screen  # resolved with GameObjectFromHandle, its +0x164 returned
-param  GameFrameRender  arg0  screen  @Screen  # resolved with GameObjectFromHandle; messages 0x32C8-0x32CB go to it; resolved with GameObjectFromHandle; reads only Screen's own +0x10 camera and +0x20 parent, and sends it 0x32C8-0x32CB; the callers are GameFrameLoopRun and the dialogs of saves.c (a ConfirmDialogScreen each), so a base Screen
+param  ScreenGetModalResult  arg0  screen_handle  # resolved with GameObjectFromHandle, its +0x164 returned
+param  GameFrameRender  arg0  screen_handle  @Screen  # resolved with GameObjectFromHandle; messages 0x32C8-0x32CB go to it; resolved with GameObjectFromHandle; reads only Screen's own +0x10 camera and +0x20 parent, and sends it 0x32C8-0x32CB; the callers are GameFrameLoopRun and the dialogs of saves.c (a ConfirmDialogScreen each), so a base Screen
 param  GameFrameLoopRun  arg0  modal_screen  @ConfirmDialogScreen  # its +0x164 modal result waited on, handed to GameFrameRender and ScreenClose; only ScreenCreateTextObject, with the GameObjectCreate(0xD, 0x10) screen it made; 7/7 named: +0x15C clock, +0x164 result, +0x168 mode
 param  GameFrameSetAfterRenderCallback  arg0  callback  # stored in GameAfterRenderCallback
 param  GameFrameSetAfterRenderCallback  arg1  callback_arg  # stored in GameAfterRenderCallbackArg
 param  GameFrameSetAfterPresentCallback  arg0  callback  # stored in GameAfterPresentCallback
-param  ScreenSetModalResult  arg0  screen  # resolved with GameObjectFromHandle
+param  ScreenSetModalResult  arg0  screen_handle  # resolved with GameObjectFromHandle
 param  ScreenSetModalResult  arg1  result  # stored at the screen's +0x164
 param  AnyPadStartOrAPressed  arg0  found_port  # out: the index of the pad that was pressed
 param  PlayerViewResetFromSniper  arg0  player  # a Player: +0x48 type, +0x50 its PlayerView, +0x398 the object destroyed
@@ -12752,8 +12752,8 @@ param  MissionCompleteScreenEvaluateVersusResult  arg0  versus  # nonzero: the k
 param  MissionCompleteScreenBuildSections  arg0  screen  MissionCompleteScreen   # the screen record: +0x13C level, +0x140 chapter
 param  MissionCompleteScreenDrawSectionLines  arg0  screen  MissionCompleteScreen  # the screen record: +0x13C level tested; a pointer to the MissionCompleteScreen; symbols.txt said: the screen record: +0x13C level tested; +13C read are named fields of MissionCompleteScreen
 param  MissionCompleteScreenUpdate  arg1  screen_handle  @MissionCompleteScreen  # the sender of message 0x32CB and the callback's word; its own handle (the screen it works on); symbols.txt said: the sender of message 0x32CB and the callback's word; +124, +128, +130, +134 ... read are named fields of MissionCompleteScreen
-param  MissionCompleteScreenGetResult  arg0  screen  @MissionCompleteScreen  # resolved with GameObjectFromHandle; a handle of a MissionCompleteScreen, resolved with GameObjectFromHandle; symbols.txt said: resolved with GameObjectFromHandle; +14C read are named fields of MissionCompleteScreen
-param  MissionCompleteScreenSetHeld  arg0  screen  @MissionCompleteScreen  # resolved with GameObjectFromHandle; a handle of a MissionCompleteScreen, resolved with GameObjectFromHandle; symbols.txt said: resolved with GameObjectFromHandle; +148 read are named fields of MissionCompleteScreen
+param  MissionCompleteScreenGetResult  arg0  screen_handle  @MissionCompleteScreen  # resolved with GameObjectFromHandle; a handle of a MissionCompleteScreen, resolved with GameObjectFromHandle; symbols.txt said: resolved with GameObjectFromHandle; +14C read are named fields of MissionCompleteScreen
+param  MissionCompleteScreenSetHeld  arg0  screen_handle  @MissionCompleteScreen  # resolved with GameObjectFromHandle; a handle of a MissionCompleteScreen, resolved with GameObjectFromHandle; symbols.txt said: resolved with GameObjectFromHandle; +148 read are named fields of MissionCompleteScreen
 param  MissionCompleteScreenSetHeld  arg1  held  # stored at the screen's +0x148
 param  MissionCompleteScreenSetHeldTail  arg1  held  # stored at the last resolved screen's +0x148
 param  MissionCompleteScreenInit  arg0  entry  # its +8 update is set to the screen's update, as in the other screens' Init
@@ -12803,7 +12803,7 @@ param  NodeLoad  arg0  load_file  # FileReadTriples, FileReadMatrix and GameObje
 param  NodeLoad  arg1  load_type  # GameObjectCreateInFile(file, 0xB, type, ...)
 param  AIEnabledAction_Load  arg0  load_file  # GameObjectCreateInFile(file, 9, type, ...), the reads
 param  AIEnabledAction_Load  arg1  load_type  # GameObjectCreateInFile(file, 9, type, ...)
-param  LinkNodeRestart  arg0  node  @LinkNode  # resolved with GameObjectFromHandle, handed to LinkNodeStep; LinkNode_Load and CinemaNodeEnd (only for a child of type 0x12 = LinkNode); 10/10 named: +0xB8 parent, +0xD0 target, +0xD4 target_param, +0xE4..+0xEC angle_step
+param  LinkNodeRestart  arg0  node_handle  @LinkNode  # resolved with GameObjectFromHandle, handed to LinkNodeStep; LinkNode_Load and CinemaNodeEnd (only for a child of type 0x12 = LinkNode); 10/10 named: +0xB8 parent, +0xD0 target, +0xD4 target_param, +0xE4..+0xEC angle_step
 param  SplineNodeCreateObjects  arg0  node_handle  # the spline node's own handle (SplineNodeSpawn passes its handle): stored in each control point's start record
 param  SplineNodeMovePoint  arg0  object_handle  # resolved; its vcObjects at +0xD0/+0xD4 are read
 param  SplineNodeMovePoint  arg1  target_handle  @PointNode  # resolved; GameObjectTargetActionApplyTransform's target_handle too; GameObjectDispatchStateTargetAction kind 0 hands the PointNode's own handle; its reads are 0/4/8 off its +0x7C (Node.position), 3/3; +0xD0/+0xD4 go through object_handle
@@ -12860,7 +12860,7 @@ param  VeritechGetMissileTarget           arg0  entity_handle      @Veritech  # 
 param  SkinTextApplyToObject  arg0  object  # a vcObject handle resolved through the vcObjectCache
 param  SkinTextApplyToObject  arg1  type  # the Entity type picking the skin textures (VF1DSkinTexturesGet, VF1ASkinTexturesGet...)
 param  SkinTextApplyToObject  arg2  skin_number  # given to SkinTextCacheEnsure and the textures getters
-param  VeritechSetPack  arg0  entity  @Veritech  # the veritech's handle, resolved; also the owner given to WeaponCreate; callers the 13 Veritech types (VeritechInitialize, VeritechTakeDamage, Veritech_StateMachine, VeritechSetPackAll); 31/31 named: +0x2A4 pack_weapon, +0x2C4 model_constants, +0x264 missile_volley, +0x180 pack, +0x17C pack_armor
+param  VeritechSetPack  arg0  entity_handle  @Veritech  # the veritech's handle, resolved; also the owner given to WeaponCreate; callers the 13 Veritech types (VeritechInitialize, VeritechTakeDamage, Veritech_StateMachine, VeritechSetPackAll); 31/31 named: +0x2A4 pack_weapon, +0x2C4 model_constants, +0x264 missile_volley, +0x180 pack, +0x17C pack_armor
 param  VeritechSetPack  arg1  pack  # 0 none, 1 super veritech pack, 2 sumo pack: indexes VeritechPackArmor
 param  ZenRetrieval_Register  arg0  family  GameObjectFamily   # the GameObjectFamily: its type's slot is stored at arg0 + offset
 param  Centipede_Register  arg0  family  GameObjectFamily   # the GameObjectFamily: its type's slot is stored at arg0 + offset
@@ -13157,7 +13157,7 @@ param  MusicVolumeAdjust  arg0  down  # nonzero (or up) moves the selection to t
 param  SoundVolumeAdjust  arg0  down  # nonzero (or up) moves the selection to the volume row
 param  SoundSettingsScreenReadPad  arg1  own_handle  @SoundSettingsScreen  # the sender of the select messages; a handle of a SoundSettingsScreen (the name says so; the body only reads its own offsets); symbols.txt said: the sender of the select messages; +134, +148 read are named fields of SoundSettingsScreen
 param  SoundSettingsScreenReadPad  arg2  screen_object  SoundSettingsScreen   # its port at +0x18, results at +0x140 and +0x144
-param  SoundSettingsScreenClearResult  arg0  screen  @SoundSettingsScreen  # GameObjectFromHandle, +0x140 and +0x144 cleared; SettingsScreenUpdate hands SettingsScreen.sound (+0x144); +0x140 cancelled, +0x144 accepted: 4 of 4 named
+param  SoundSettingsScreenClearResult  arg0  screen_handle  @SoundSettingsScreen  # GameObjectFromHandle, +0x140 and +0x144 cleared; SettingsScreenUpdate hands SettingsScreen.sound (+0x144); +0x140 cancelled, +0x144 accepted: 4 of 4 named
 param  MenuVibrationOptionLeftRightSet  arg0  down  # nonzero selects the next row
 param  MenuMiddleOptionLeftRightSet  arg0  down  # nonzero selects the next row
 param  MenuLastOptionLeftRightSet  arg0  down  # nonzero selects the next row
@@ -13169,7 +13169,7 @@ param  ControlSetupScreenIsAccepted  arg0  screen_handle  @ControlSetupScreen  #
 param  ControlSetupScreenClearResult  arg0  screen_handle  @ControlSetupScreen  # a handle: handed to GameObjectFromHandle (it was typed ControlSetupScreen); no param line: arg0 by the prototype (screen_handle); SettingsScreenUpdate hands SettingsScreen.control_setup (+0x140); +0x15C cancelled, +0x160 accepted: 4 of 4 named
 param  MedalsScreenFormatAwardText  arg0  screen  MedalsScreen  # its format is stored at +0x170; inferred: 1 call sites (MedalsScreenSetAward), 7 of 7 reads named
 param  MedalsScreenFormatAwardText  arg1  award_index  # 0 to 0x11 picks the text
-param  ScreenIsDone  arg0  screen  # GameObjectFromHandle, +0x140 returned
+param  ScreenIsDone  arg0  screen_handle  # GameObjectFromHandle, +0x140 returned
 param  CreditsScreenInitElements  arg1  screen_handle  @CreditsScreen  # ScreenInitialize screen; its own handle (the screen it works on); symbols.txt said: ScreenInitialize screen; +124, +128, +134, +13C read are named fields of CreditsScreen
 param  CreditsScreenInitElements  arg2  screen_start  # ScreenInitialize start
 param  CreditsScreenInitElements  arg3  time  # stored at +0x128, the screen start time
@@ -13179,12 +13179,12 @@ param  ChapterSwitchScreenSetLabelString  arg2  clear_length  # ScreenElementRef
 param  ScreenElementRefreshTextLength  arg0  element_handle  @TextLabelElement  # resolved, +0x28 text and +0x30 length; +0x28 text, +0x30 shown (the length), +0x34 alpha (0xFF): 4 of 4 named; its callers pair it with TextLabelElementSetText/TextLabelElementSetString on the same label (ChapterSwitchScreenSetLabelText, MenuListScreenRefresh, ScreenWidgetSetText's TextEntryScreen.label)
 param  ScreenElementRefreshTextLength  arg1  clear_length  # nonzero resets the length to 0
 param  ScreenCreateWidgets  arg1  screen_start  ScreenStart  # ScreenInitialize start; inferred: handed on to ScreenInitialize ScreenStart, 2 of 2 reads named
-param  SettingsScreenIsClosed  arg0  screen  @SettingsScreen  # GameObjectFromHandle, +0x158 returned; a handle of a SettingsScreen, resolved with GameObjectFromHandle; symbols.txt said: GameObjectFromHandle, +0x158 returned; +158 read are named fields of SettingsScreen
+param  SettingsScreenIsClosed  arg0  screen_handle  @SettingsScreen  # GameObjectFromHandle, +0x158 returned; a handle of a SettingsScreen, resolved with GameObjectFromHandle; symbols.txt said: GameObjectFromHandle, +0x158 returned; +158 read are named fields of SettingsScreen
 param  ControlSetupScreenIsCancelled  arg0  screen_handle  @ControlSetupScreen  # a handle: handed to GameObjectFromHandle (it was typed ControlSetupScreen); a handle of a ControlSetupScreen, resolved with GameObjectFromHandle; symbols.txt said: a handle: handed to GameObjectFromHandle (it was typed ControlSetupScreen); +15C read are named fields of ControlSetupScreen
 param  ControllerScreenSetBackdropShown  arg0  screen_handle  @ControllerScreen  # a handle: handed to GameObjectFromHandle (it was typed ControllerScreen); resolved handle; +0x128 box (ControllerScreen), the field's own comment names this function; the one caller is PauseScreenSetMenu
 param  ControllerScreenSetBackdropShown  arg1  shown  # ScrolledTextElementSetBackground background
-param  LoadGameScreenIsSlotChosen  arg0  screen  @LoadGameScreen  # GameObjectFromHandle, +0x170 returned; a handle of a LoadGameScreen, resolved with GameObjectFromHandle; symbols.txt said: GameObjectFromHandle, +0x170 returned; +170 read are named fields of LoadGameScreen
-param  LoadGameScreenIsCancelled  arg0  screen  @LoadGameScreen  # GameObjectFromHandle, +0x174 returned; a handle of a LoadGameScreen, resolved with GameObjectFromHandle; symbols.txt said: GameObjectFromHandle, +0x174 returned; +174 read are named fields of LoadGameScreen
+param  LoadGameScreenIsSlotChosen  arg0  screen_handle  @LoadGameScreen  # GameObjectFromHandle, +0x170 returned; a handle of a LoadGameScreen, resolved with GameObjectFromHandle; symbols.txt said: GameObjectFromHandle, +0x170 returned; +170 read are named fields of LoadGameScreen
+param  LoadGameScreenIsCancelled  arg0  screen_handle  @LoadGameScreen  # GameObjectFromHandle, +0x174 returned; a handle of a LoadGameScreen, resolved with GameObjectFromHandle; symbols.txt said: GameObjectFromHandle, +0x174 returned; +174 read are named fields of LoadGameScreen
 param  SaveGameScreenRebuildList  arg0  screen_object  SaveGameScreen  # its selected index at +0x128 and count at +0x12C; inferred: 1 call sites (SaveGameScreenDraw), 12 of 12 reads named
 param  SavedGamesGetSlotDescription  arg1  buffer  # crt_strncpy and crt_sprintf destination
 param  SavedGamesGetSlotDescription  arg2  size  # crt_strncpy count
@@ -13263,7 +13263,7 @@ param  LevelClampObjectToBounds  arg0  entity  # its position at +8, its spec ra
 param  LevelClampObjectToBounds  arg2  next_position  # where the function writes the predicted position, position + velocity x 0.033, then clamps it to the level's bounds (Ghidra: param_3)
 param  SumoPackWeaponFindModelNodes  arg0  model  # ObjectFindEmbeddedChildIndex(model, text)
 param  ArmourPackWeaponCreateThrusts  arg0  object_handle  @ArmourPackWeapon  # GameObjectFromHandle, its class code is tested; the Veritech code hands Veritech.pack_weapon (+0x2A4), and the function branches on type 12/13 (SuperVeritechPackWeapon, SumoPackWeapon); 12/12 named with the block below: +0x1C pack_record (its +0x5C/+0x60 nodes), +0x20/+0x24 the two effects, +0x44 slot_scenes
-param  ArmourPackWeaponSetThrustBoost     arg0  weapon             @ArmourPackWeapon  # handle resolved, its thrusts at +0x20 and +0x24; resolved: its thrusts at +0x20 and +0x24 go to ThrustEffectSetBoost
+param  ArmourPackWeaponSetThrustBoost  arg0  weapon_handle  @ArmourPackWeapon  # handle resolved, its thrusts at +0x20 and +0x24; resolved: its thrusts at +0x20 and +0x24 go to ThrustEffectSetBoost
 param  ArmourPackWeaponSetThrustBoost  arg1  boost  # ThrustEffectSetBoost boost
 param  SumoPackWeaponFireMissiles         arg0  weapon_handle      @ArmourPackWeapon  # handle resolved, its +4 is the owner; resolved: +4 owner, +0x28 launchers, +0x2A4 next_launcher
 param  SuperVeritechPackWeaponFireGuardian arg0  pack_handle        @ArmourPackWeapon  # the Veritech's pack_weapon (+0x2A4): only a SuperVeritechPackWeapon fires (handle & 0x3F800 == 0x6000); its +4 Weapon.owner is the entity; resolved: +4 owner, +0x2A4 next_launcher
@@ -13486,7 +13486,7 @@ param  GunHit                             arg2  hit_position       Vector3  # co
 param  SniperHit                          arg2  hit_position       Vector3  # copied into the damage message (0xF001) at +0x10, where ApplyDamageAction puts the node's position; three floats copied into the 0xF001 message
 param  TurretCannonWeaponShotHit          arg1  hit                SceneHitQuery  # +0xC the scene object it hit (vcSceneObjectGetUser), +0xE its kind, +0x14 the normal, +0x20 the point; as GunHit: +0xC, +0x14, +0x20 (and +0xE)
 param  TurretCannonWeaponShotHit          arg2  hit_position       Vector3  # copied into the damage message (0xF001) at +0x10; three floats copied into the 0xF001 message at +0x10
-param  TurretCannonWeaponShotHit  arg5  weapon  @TurretCannonWeapon  # GameObjectFromHandle gives the Weapon (+0 its spec, +4 its owner): sender of the damage and AIAlertNearPoint's first argument; +0 weapon_spec (its +0x10/+0x14/+0x18), +4 owner, +0x1C type_record (past Weapon's 0x1C): 6 of 6 named; only caller TurretCannonCreate [4 Weapon types: the turret cannons, Weapon 36/37/38/45]
+param  TurretCannonWeaponShotHit  arg5  weapon_handle  @TurretCannonWeapon  # GameObjectFromHandle gives the Weapon (+0 its spec, +4 its owner): sender of the damage and AIAlertNearPoint's first argument; +0 weapon_spec (its +0x10/+0x14/+0x18), +4 owner, +0x1C type_record (past Weapon's 0x1C): 6 of 6 named; only caller TurretCannonCreate [4 Weapon types: the turret cannons, Weapon 36/37/38/45]
 param  TurretCannonWeaponAimShot  arg1  weapon  # the beam Weapon: +8 model, +0xC node, +0x24 its beam particle system, +0x28 the target handle it is aimed at
 param  EntityComputeFlyingAcceleration  arg1  matrix  # a 3x3 matrix: the entity's axes the velocity is split along
 param  EntityComputeFlyingAcceleration  arg2  acceleration  Vector3   # a float[3] written: the change along the three axes, to add to the velocity
@@ -15142,7 +15142,7 @@ field   Camera  2E4  second_list_records  u32   # the second list's records, 0x5
 field   Camera  2E8  first_list_sorted  u32   # an array of pointers at the first list's records CameraSortDrawLists fills and sorts (DrawListSortByState); CameraDrawQueued calls each one's +0x58 in turn
 field   Camera  2EC  second_list_sorted  u32   # the same for the second list
 field   PlayerView         344  radar                  u32     @RadarElement      # PlayerCameraCreate makes it with GameObjectCreate of the ScreenElement family and keeps the handle
-field  PlayerView  348  sniper_screen  u32  @SniperScreen  # a handle: PlayerCameraCreate makes it with GameObjectCreate(0xD, 3); GameFrameUpdateStateFlagAndNotify sends it 0x32CA (SniperScreen is Screen 3)
+field  PlayerView  348  sniper_screen_handle  u32  @SniperScreen  # a handle: PlayerCameraCreate makes it with GameObjectCreate(0xD, 3); GameFrameUpdateStateFlagAndNotify sends it 0x32CA (SniperScreen is Screen 3)
 field   Entity  200  forward  f32[3]   # the unit vector its orientation (+0x30) points along: EntityComputeForward makes it from the matrix's heading and pitch (MatrixGetHeadingPitchRoll, VectorSetFromHeadingPitch, VectorNormalize); EntityGetForward hands it back
 struct  OutlineNode  108  Node   # Node 22: copies its position and matrix when it starts and draws a sphere's outline of its radius (blue, 0xFF0000FF) at the copy; rename it when the type gets its name
 field   OutlineNode  D0   saved_position  f32[3]   # the node's position (+0x7C) as it started (OutlineNodeInit, OutlineNodeSaveTransform); where OutlineNodeDraw draws its outline
@@ -15415,7 +15415,7 @@ field   MedalsScreen  170  award_text    u32       # a vcFormat: the award's des
 field   MedalsScreen  174  award_text_id s32       # the string number of the award's name
 field   MedalsScreen  178  rank          s32       # AwardRank of the award less one; 0 when it has none: how many stars MedalsScreenDrawHud draws
 struct  SniperScreen  12C  Screen   # Screen 3, after its Screen
-field  SniperScreen  124  player  u32  @Player  # a handle: ScreenStart.own; the scope's draw resolves it with GameObjectFromHandle and reads the Player's fields (same word as the HUD's)
+field  SniperScreen  124  player_handle  u32  @Player  # a handle: ScreenStart.own; the scope's draw resolves it with GameObjectFromHandle and reads the Player's fields (same word as the HUD's)
 field   SniperScreen  128  scan_line    f32       # the y the scope's moving quad is drawn at: SniperScreenAdvanceScanLine moves it down 4 pixels a frame (2 with more players) and back to the top
 struct  ObjectivesScreen  134  Screen   # Screen 5, after its Screen
 field   ObjectivesScreen  124  text_rect  s32[4]  # a vcRect: the screen's rectangle inflated, where the heading and the objectives are drawn (ObjectivesScreenBuildElements)
@@ -15433,7 +15433,7 @@ field   ChapterSwitchScreen  148  scroll_label   u32     # a TextLabelElement ma
 struct  LevelSelectScreen  230  Screen   # Screen 2, after its Screen (only what was read)
 field   LevelSelectScreen  124  chapter         s32     # the group of levels shown: the row of LevelSelectChapterRanges
 field   LevelSelectScreen  128  selected        s32     # the level the cursor is on, counted from that group's first
-field  LevelSelectScreen  134  level_picture  u32  @LevelPictureScreen # the LevelPictureScreen (LevelPictureScreenSetLevel gets the level the cursor moves to)
+field  LevelSelectScreen  134  level_picture_handle  u32  @LevelPictureScreen # the LevelPictureScreen (LevelPictureScreenSetLevel gets the level the cursor moves to)
 field  LevelSelectScreen  140  chapter_switch  u32  @ChapterSwitchScreen  # a handle: GameObjectCreate makes it (ChapterSwitchScreen LevelSelectScreenInit:13283)
 field   LevelSelectScreen  21C  step_time       u32     # now + 0x18 ms: the pad is read again after it (MissionSelectMenuUpdate)
 field   LevelSelectScreen  220  confirmed       u32     # 1 on A or Start on an open level (LevelSelectScreenIsConfirmed)
@@ -16133,10 +16133,10 @@ param  SkyNodesRender  arg0  camera  Camera   # given on to SkyNodeRender as its
 param  CameraNodeDraw  arg1  node_handle   # GameObjectSendMessageToChildren's object_handle: the entry's handle the state machine passes
 param  CameraNodeDraw  arg3  sender   # the message's sender; the scaled list is drawn only when it is 0
 param  MedalsScreenPlaceBoxes  arg0  screen_handle  @MedalsScreen  # resolved; its +0x160/+0x164 handed to ScreenElementSetPosition; a handle of a MedalsScreen, resolved with GameObjectFromHandle; symbols.txt said: resolved; its +0x160/+0x164 handed to ScreenElementSetPosition; +160, +164 read are named fields of MedalsScreen
-param  ScreenGetOpenedFlag  arg0  screen   # resolved with GameObjectFromHandle, +0x138 read
-param  ChapterSwitchScreenGetRightTrigger  arg0  screen  @ChapterSwitchScreen  # resolved with GameObjectFromHandle, +0x13C read; a handle of a ChapterSwitchScreen, resolved with GameObjectFromHandle; symbols.txt said: resolved with GameObjectFromHandle, +0x13C read; +13C read are named fields of ChapterSwitchScreen
-param  ScreenGetFirstAnswer  arg0  screen   # resolved with GameObjectFromHandle, +0x184 read
-param  ScreenGetSecondAnswer  arg0  screen   # resolved with GameObjectFromHandle, +0x188 read
+param  ScreenGetOpenedFlag  arg0  screen_handle  # resolved with GameObjectFromHandle, +0x138 read
+param  ChapterSwitchScreenGetRightTrigger  arg0  screen_handle  @ChapterSwitchScreen  # resolved with GameObjectFromHandle, +0x13C read; a handle of a ChapterSwitchScreen, resolved with GameObjectFromHandle; symbols.txt said: resolved with GameObjectFromHandle, +0x13C read; +13C read are named fields of ChapterSwitchScreen
+param  ScreenGetFirstAnswer  arg0  screen_handle  # resolved with GameObjectFromHandle, +0x184 read
+param  ScreenGetSecondAnswer  arg0  screen_handle  # resolved with GameObjectFromHandle, +0x188 read
 param  SavedGamesGetSlotDescription  arg0  screen  SaveGameScreen   # its device (+0x124) and device_label (+0x170) are read
 param  LevelPictureScreenSetPosition  arg0  screen_handle  @LevelPictureScreen  # resolved; its +0x174/+0x17C stored and clamped, +0x164 to ScreenElementSetPosition; the four screens hand their LevelPictureScreen (LevelSelectScreen.level_picture +0x134; VeritechChoiceScreenInit calls LevelPictureScreenSetLevel on the same handle first); reads +0x164 and +0x174..+0x17C, 14/14 named with the block below (0 before)
 
@@ -16213,7 +16213,7 @@ param  HeavyShotWeaponShoot  arg1  weapon  Weapon   # the Weapon: +0 spec, +4 ow
 param  DirectFireWeaponShotHit            arg1  hit                SceneHitQuery  # as GunHit's: +0xC the scene object it hit (vcSceneObjectGetUser), +0xE its kind, +0x14 the normal, +0x20 the point; as GunHit: +0xC, +0x14, +0x20 (and +0xE)
 param  DirectFireWeaponShotHit            arg2  hit_position       Vector3  # copied into the damage message (0xF001) at +0x10; three floats copied into the 0xF001 message at +0x10
 param  DirectFireWeaponShotHit            arg3  hit_direction      Vector3  # a float[3] negated into the damage message (0xF001) at +0x1C; a float[3] negated into the damage message at +0x1C
-param  DirectFireWeaponShotHit  arg5  weapon  @DirectFireWeapon  # GameObjectFromHandle gives the Weapon (+0 its spec, +4 its owner): sender of the damage and AIAlertNearPoint's first argument; +0 weapon_spec, +4 owner, +0x1C type_record (past Weapon's 0x1C; its +0xB8): 5 of 5 named; DirectFireWeaponCreate hands it as the shot callback for the 16 DirectFireWeapon types (DirectFireWeaponStateMachine)
+param  DirectFireWeaponShotHit  arg5  weapon_handle  @DirectFireWeapon  # GameObjectFromHandle gives the Weapon (+0 its spec, +4 its owner): sender of the damage and AIAlertNearPoint's first argument; +0 weapon_spec, +4 owner, +0x1C type_record (past Weapon's 0x1C; its +0xB8): 5 of 5 named; DirectFireWeaponCreate hands it as the shot callback for the 16 DirectFireWeapon types (DirectFireWeaponStateMachine)
 param  DirectFireWeaponShootMount  arg1  weapon  Weapon   # the emitter's own Weapon (DirectFireWeaponBurstUpdate's emitter): +0 spec (+0x14 the shot's reach), +4 owner handle, +8 model
 param  DirectFireWeaponShootNextBarrel  arg1  weapon  Weapon   # the emitter's own Weapon (DirectFireWeaponBurstUpdate's emitter): +0 spec, +4 owner handle, +8 model
 param  DirectFireWeaponShootAllBarrels  arg1  weapon  Weapon   # the emitter's own Weapon (DirectFireWeaponBurstUpdate's emitter): +0 spec, +4 owner handle, +8 model
@@ -19746,7 +19746,7 @@ field   Veritech  2F8  reentering       u32   # 1 while a battloid asks for the 
 field   VF1SXFighter  284  weapon_mode  s32   # the weapon mode VF1SXFighterSetMode last applied (its data word): 0 the gun pod and the launcher, 1 the gun pod alone, else none; a repeated message does nothing
 field   VF1AXFighter  284  weapon_mode  s32   # the same for the VF-1A
 field   LoadGameScreen  128  selection      s32   # the entry of the list the cursor is on (MenuListScreenGetSelected; LoadGameScreenReadPad moves it)
-field  LoadGameScreen  130  level_picture  u32  @LevelPictureScreen  # a handle: GameObjectCreate makes it (LevelPictureScreen LoadGameScreenInit:28618)
+field  LoadGameScreen  130  level_picture_handle  u32  @LevelPictureScreen  # a handle: GameObjectCreate makes it (LevelPictureScreen LoadGameScreenInit:28618)
 field   LoadGameScreen  134  picture_shown  u32   # 1 when the selected entry has a level to show, 0 when not (SavedGamesListRefresh)
 field  LoadGameScreen  138  name_label  u32  @TextLabelElement  # a handle: GameObjectCreate makes it (TextLabelElement LoadGameScreenInit:28787)
 field  MissionCompleteScreen  128  save_screen  u32  @SaveGameScreen  # a handle: GameObjectCreate makes it (SaveGameScreen MissionCompleteScreenUpdate:8477)
@@ -21889,9 +21889,9 @@ field   SplashScreen      128  rect       s32[4]   # a copy of vcScreenRect; Spl
 field   TargetMarkerElement     02C  points         f32[90]  # PointHistoryAddAndAverage: 30 Vector3, the history it averages
 field   TargetMarkerElement     194  point_count    s32      # PointHistoryAddAndAverage: how many of them hold a point
 field   RadarElement            02C  objects        u32[10]  # made at the start from RadarElementSceneObjects, released on destroy
-field  MessagePortraitElement  28  player  u32  @Player  # a handle: ScreenElementStart.own; the HUD's player
+field  MessagePortraitElement  28  player_handle  u32  @Player  # a handle: ScreenElementStart.own; the HUD's player
 field   MessagePortraitElement  08C  piece_rects    s32[16]  # four vcRects, set by 0xD2230, where MessagePortraitDraw draws the four pieces
-field  MessageBoxElement  28  player  u32  @Player  # a handle: ScreenElementStart.own; the HUD's player
+field  MessageBoxElement  28  player_handle  u32  @Player  # a handle: ScreenElementStart.own; the HUD's player
 field   MissionBoundaryElement  068  outside_area   u32      # set by PlayerKeepInsideBounds (index 0 of 0x2A2A0): drawn while this or the next
 field   MissionBoundaryElement  06C  outside_height u32      # set by PlayerKeepInsideHeight (index 1)
 field   LevelPictureScreen      124  start_word     u32         # LevelPictureScreenStart keeps the start's own word; nothing read it
@@ -21908,7 +21908,7 @@ field   LoadGameScreen  180  game_levels    s32[32]                    # the lev
 field   LoadGameScreen  200  delete_prompt  u32  @ButtonPromptElement  # button 0, DELETE (0x4B3)
 field   SaveGameScreen  12C  new_save_entry       s32                        # the index of the "New Save" entry; -1 at the start
 field   SaveGameScreen  130  info_box             u32  @ScrolledTextElement  # SaveGameScreenInit
-field   SaveGameScreen  134  level_picture        u32  @LevelPictureScreen   # SaveGameScreenInit
+field   SaveGameScreen  134  level_picture_handle        u32  @LevelPictureScreen   # SaveGameScreenInit
 field   SaveGameScreen  138  picture_shown        u32                        # 1 when the entry has a level to show
 field   SaveGameScreen  13C  name_label           u32  @TextLabelElement     # the selected entry's name
 field   SaveGameScreen  140  confirm_label        u32  @TextLabelElement     # "Press Confirm" (0x377)
