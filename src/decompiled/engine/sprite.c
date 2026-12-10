@@ -296,10 +296,17 @@ uint32_t UiElementInit(uint32_t element, uint32_t object, uint32_t width, uint32
 	return eax;
 }
 
+typedef volatile struct
+{
+	float at_0[2];
+	float at_8[2];
+} UiElementSetBoundsFromObject_Locals;
+
 /* Computes normalized bounds for a UI element from its rect and vcTextureGetWidth/vcTextureGetHeight of
    its object, then applies them with UiElementInit and Vector2Copy. */
 uint32_t UiElementSetBoundsFromObject(uint32_t eax, uint32_t element, uint32_t object, uint32_t rect, uint32_t flip_x, uint32_t flip_y)
 {
+	UiElementSetBoundsFromObject_Locals *local = NULL;
 	uint32_t eax_2 = 0, esi = 0, frame = 0, object_2 = 0, rect_2 = 0;
 	uint32_t saved_element = 0;
 	float stack = 0, stack_18 = 0, stack_1FFFFC = 0;
@@ -307,6 +314,7 @@ uint32_t UiElementSetBoundsFromObject(uint32_t eax, uint32_t element, uint32_t o
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
+	local = (UiElementSetBoundsFromObject_Locals *)XBOX_PTR(frame);
 	saved_element = element;
 	object_2 = object;
 	if (object_2 == 0u)
@@ -324,24 +332,24 @@ uint32_t UiElementSetBoundsFromObject(uint32_t eax, uint32_t element, uint32_t o
 	f1 = x87_round((double)(int32_t)MEM32(rect_2) * stack_1FFFFC);
 	if (flip_x == 0u)
 	{
-		MEMF(frame) = (float)f1;
-		MEMF(frame + 8u) = (float)x87_round((double)(int32_t)MEM32(rect_2 + 8u) * stack_1FFFFC);
+		local->at_0[0] = (float)f1;
+		local->at_8[0] = (float)x87_round((double)(int32_t)MEM32(rect_2 + 8u) * stack_1FFFFC);
 	}
 	else
 	{
-		MEMF(frame + 8u) = (float)f1;
-		MEMF(frame) = (float)x87_round((double)(int32_t)MEM32(rect_2 + 8u) * stack_1FFFFC);
+		local->at_8[0] = (float)f1;
+		local->at_0[0] = (float)x87_round((double)(int32_t)MEM32(rect_2 + 8u) * stack_1FFFFC);
 	}
 	f1 = x87_round((double)(int32_t)MEM32(rect_2 + 4u) * f0);
 	if (flip_y == 0u)
 	{
-		MEMF(frame + 4u) = (float)f1;
-		MEMF(frame + 0xCu) = (float)x87_round((double)(int32_t)MEM32(rect_2 + 0xCu) * f0);
+		local->at_0[1] = (float)f1;
+		local->at_8[1] = (float)x87_round((double)(int32_t)MEM32(rect_2 + 0xCu) * f0);
 	}
 	else
 	{
-		MEMF(frame + 0xCu) = (float)f1;
-		MEMF(frame + 4u) = (float)x87_round((double)(int32_t)MEM32(rect_2 + 0xCu) * f0);
+		local->at_8[1] = (float)f1;
+		local->at_0[1] = (float)x87_round((double)(int32_t)MEM32(rect_2 + 0xCu) * f0);
 	}
 	esi = saved_element;
 	UiElementInit(esi, object_2, float_to_bits(stack), float_to_bits(stack_18));

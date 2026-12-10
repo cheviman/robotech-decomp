@@ -503,21 +503,30 @@ void FloatFractionalPart(uint32_t value, uint32_t *p_ecx, uint32_t *p_edx, doubl
 	*p_f0 = f0;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[3];
+	uint8_t gap_C[4];
+	uint32_t at_10;
+} VectorAngleLessThan_Locals;
+
 /* Subtracts two 3D vectors, calls VectorNormalize on each to normalize them, takes the acos of their dot
    product in degrees, and returns 1 when that angle is below the passed angle threshold, otherwise 0. */
 uint32_t VectorAngleLessThan(uint32_t object, uint32_t point, uint32_t angle)
 {
+	VectorAngleLessThan_Locals *local = NULL;
 	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, ignored = 0, object_2 = 0, point_2 = 0;
 	double f1 = 0, ignored64 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
+	local = (VectorAngleLessThan_Locals *)XBOX_PTR(frame);
 	object_2 = object;
 	edx = MEM32(object_2 + 0x44u);
-	MEM32(frame) = MEM32(object_2 + 0x38u);
+	local->at_0[0] = MEM32(object_2 + 0x38u);
 	ecx = MEM32(object_2 + 0x50u);
-	MEM32(frame + 4u) = edx;
-	MEM32(frame + 8u) = ecx;
+	local->at_0[1] = edx;
+	local->at_0[2] = ecx;
 	point_2 = point;
 	ecx = object_2 + 8u;
 	eax = frame + 0xCu;
@@ -526,8 +535,8 @@ uint32_t VectorAngleLessThan(uint32_t object, uint32_t point, uint32_t angle)
 	MEMF(eax) = (float)x87_round(FLOAT_AT(point_2) - FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
-	MEM32(frame + 4u) = 0u;
-	MEM32(frame + 0x10u) = 0u;
+	local->at_0[1] = 0u;
+	local->at_10 = 0u;
 	VectorNormalize(frame, &ignored, &ignored64);
 	VectorNormalize(frame + 0xCu, &ignored, &ignored64);
 	ebx = frame + 0xCu;
@@ -608,21 +617,32 @@ uint32_t VectorSquaredLengthLessThanSquaredValue(uint32_t vector, uint32_t limit
 	return 1u;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[3];
+	float at_C;
+	uint32_t at_10[2];
+	uint32_t at_18[3];
+	uint32_t at_24[3];
+} MatrixBuildOrthonormalBasis_Locals;
+
 /* Builds a 3x3 orthonormal basis matrix in the output pointer by taking the difference of two vectors,
    normalizing it through VectorNormalize and crossing it with the up vector; still uncertain because
    VectorNormalize is unnamed. */
 void MatrixBuildOrthonormalBasis(uint32_t out, uint32_t eye, uint32_t target)
 {
+	MatrixBuildOrthonormalBasis_Locals *local = NULL;
 	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, eye_2 = 0, frame = 0, ignored = 0, target_2 = 0;
 	uint32_t saved_out = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
+	local = (MatrixBuildOrthonormalBasis_Locals *)XBOX_PTR(frame);
 	saved_out = out;
-	MEM32(frame) = 0u;
-	MEM32(frame + 4u) = 0x3F800000u;
-	MEM32(frame + 8u) = 0u;
+	local->at_0[0] = 0u;
+	local->at_0[1] = 0x3F800000u;
+	local->at_0[2] = 0u;
 	eye_2 = eye;
 	target_2 = target;
 	eax = frame + 0x24u;
@@ -651,21 +671,21 @@ void MatrixBuildOrthonormalBasis(uint32_t out, uint32_t eye, uint32_t target)
 	MEMF(eax) = (float)f0;
 	VectorNormalize(frame + 0x18u, &ignored, &ignored64);
 	eax = saved_out;
-	ecx = MEM32(frame + 0x18u);
-	MEMF(eax) = (float)FLOAT_AT(frame + 0xCu);
-	edx = MEM32(frame + 0x24u);
+	ecx = local->at_18[0];
+	MEMF(eax) = (float)(double)local->at_C;
+	edx = local->at_24[0];
 	MEM32(eax + 4u) = ecx;
-	ecx = MEM32(frame + 0x10u);
+	ecx = local->at_10[0];
 	MEM32(eax + 8u) = edx;
-	edx = MEM32(frame + 0x1Cu);
+	edx = local->at_18[1];
 	MEM32(eax + 0xCu) = ecx;
-	ecx = MEM32(frame + 0x28u);
+	ecx = local->at_24[1];
 	MEM32(eax + 0x10u) = edx;
-	edx = MEM32(frame + 0x14u);
+	edx = local->at_10[1];
 	MEM32(eax + 0x14u) = ecx;
-	ecx = MEM32(frame + 0x20u);
+	ecx = local->at_18[2];
 	MEM32(eax + 0x18u) = edx;
-	edx = MEM32(frame + 0x2Cu);
+	edx = local->at_24[2];
 	MEM32(eax + 0x1Cu) = ecx;
 	MEM32(eax + 0x20u) = edx;
 	g_esp = g_esp + 0x30u;
@@ -1319,15 +1339,22 @@ uint32_t Matrix4x4ExtractSubmatrix(uint32_t ecx, uint32_t matrix, uint32_t out, 
 	return ebx;
 }
 
+typedef volatile struct
+{
+	float at_0[9];
+} Matrix4x4Determinant_Locals;
+
 /* Computes the determinant of a 4x4 matrix by cofactor expansion, calling Matrix4x4ExtractSubmatrix for
    each minor. */
 double Matrix4x4Determinant(uint32_t ecx, uint32_t matrix)
 {
+	Matrix4x4Determinant_Locals *local = NULL;
 	uint32_t esi = 0, frame = 0, matrix_2 = 0;
 	double f0 = 0, f1 = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
+	local = (Matrix4x4Determinant_Locals *)XBOX_PTR(frame);
 	f0 = 0.0f;
 	f1 = 1.0;
 	matrix_2 = matrix;
@@ -1336,17 +1363,24 @@ double Matrix4x4Determinant(uint32_t ecx, uint32_t matrix)
 	{
 		ecx = Matrix4x4ExtractSubmatrix(ecx, matrix_2, frame, 0u, esi);
 		esi++;
-		f0 = x87_round(f0 + x87_round(x87_round(x87_round(x87_round(x87_round(x87_round(x87_round(FLOAT_AT(frame + 0x20u) * FLOAT_AT(frame + 0x10u)) - x87_round(FLOAT_AT(frame + 0x1Cu) * FLOAT_AT(frame + 0x14u))) * FLOAT_AT(frame)) - x87_round(x87_round(x87_round(FLOAT_AT(frame + 0xCu) * FLOAT_AT(frame + 0x20u)) - x87_round(FLOAT_AT(frame + 0x18u) * FLOAT_AT(frame + 0x14u))) * FLOAT_AT(frame + 4u))) + x87_round(x87_round(x87_round(FLOAT_AT(frame + 0xCu) * FLOAT_AT(frame + 0x1Cu)) - x87_round(FLOAT_AT(frame + 0x18u) * FLOAT_AT(frame + 0x10u))) * FLOAT_AT(frame + 8u))) * FLOAT_AT(matrix_2 + esi * 4u - 4u)) * f1));
+		f0 = x87_round(f0 + x87_round(x87_round(x87_round(x87_round(x87_round(x87_round(x87_round((double)local->at_0[8] * (double)local->at_0[4]) - x87_round((double)local->at_0[7] * (double)local->at_0[5])) * (double)local->at_0[0]) - x87_round(x87_round(x87_round((double)local->at_0[3] * (double)local->at_0[8]) - x87_round((double)local->at_0[6] * (double)local->at_0[5])) * (double)local->at_0[1])) + x87_round(x87_round(x87_round((double)local->at_0[3] * (double)local->at_0[7]) - x87_round((double)local->at_0[6] * (double)local->at_0[4])) * (double)local->at_0[2])) * FLOAT_AT(matrix_2 + esi * 4u - 4u)) * f1));
 		f1 = x87_round(f1 * -1.0);
 	} while ((int32_t)esi < 4);
 	g_esp = g_esp + 0x24u;
 	return f0;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[2];
+	float at_8[9];
+} Matrix4x4Invert_Locals;
+
 /* Inverts a 4x4 matrix, using Matrix4x4Determinant and Matrix4x4ExtractSubmatrix to build the cofactor
    matrix scaled by 1/determinant, and writing the identity matrix when the determinant is zero. */
 void Matrix4x4Invert(uint32_t ecx, uint32_t out, uint32_t matrix)
 {
+	Matrix4x4Invert_Locals *local = NULL;
 	uint32_t eax = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, frame = 0, matrix_2 = 0;
 	uint32_t saved_out = 0;
 	uint32_t t1 = 0;
@@ -1354,6 +1388,7 @@ void Matrix4x4Invert(uint32_t ecx, uint32_t out, uint32_t matrix)
 
 	g_esp = g_esp - 0x2Cu;
 	frame = g_esp;
+	local = (Matrix4x4Invert_Locals *)XBOX_PTR(frame);
 	saved_out = out;
 	matrix_2 = matrix;
 	f0 = Matrix4x4Determinant(ecx, matrix_2);
@@ -1362,10 +1397,10 @@ void Matrix4x4Invert(uint32_t ecx, uint32_t out, uint32_t matrix)
 	{
 		f0 = x87_round(1.0 / f0);
 		edi = 0u;
-		MEM32(frame) = eax;
+		local->at_0[0] = eax;
 		do
 		{
-			ebx = MEM32(frame);
+			ebx = local->at_0[0];
 			esi = 0u;
 			do
 			{
@@ -1373,15 +1408,15 @@ void Matrix4x4Invert(uint32_t ecx, uint32_t out, uint32_t matrix)
 				Matrix4x4ExtractSubmatrix(ecx_2, matrix_2, ecx_2, edi, esi);
 				t1 = (esi + edi) & 0x80000001u;
 				edx = t1;
-				f1 = x87_round(x87_round(x87_round(x87_round(x87_round(FLOAT_AT(frame + 0x28u) * FLOAT_AT(frame + 0x18u)) - x87_round(FLOAT_AT(frame + 0x24u) * FLOAT_AT(frame + 0x1Cu))) * FLOAT_AT(frame + 8u)) - x87_round(x87_round(x87_round(FLOAT_AT(frame + 0x14u) * FLOAT_AT(frame + 0x28u)) - x87_round(FLOAT_AT(frame + 0x20u) * FLOAT_AT(frame + 0x1Cu))) * FLOAT_AT(frame + 0xCu))) + x87_round(x87_round(x87_round(FLOAT_AT(frame + 0x14u) * FLOAT_AT(frame + 0x24u)) - x87_round(FLOAT_AT(frame + 0x20u) * FLOAT_AT(frame + 0x18u))) * FLOAT_AT(frame + 0x10u)));
+				f1 = x87_round(x87_round(x87_round(x87_round(x87_round((double)local->at_8[8] * (double)local->at_8[4]) - x87_round((double)local->at_8[7] * (double)local->at_8[5])) * (double)local->at_8[0]) - x87_round(x87_round(x87_round((double)local->at_8[3] * (double)local->at_8[8]) - x87_round((double)local->at_8[6] * (double)local->at_8[5])) * (double)local->at_8[1])) + x87_round(x87_round(x87_round((double)local->at_8[3] * (double)local->at_8[7]) - x87_round((double)local->at_8[6] * (double)local->at_8[4])) * (double)local->at_8[2]));
 				if ((int32_t)t1 < 0)
 					edx = ((edx - 1u) | 0xFFFFFFFEu) + 1u;
-				MEM32(frame + 4u) = 1u - (edx << 1);
+				local->at_0[1] = 1u - (edx << 1);
 				ebx += 0x10u;
-				MEMF(ebx - 0x10u) = (float)x87_round(x87_round(f1 * (double)(int32_t)MEM32(frame + 4u)) * f0);
+				MEMF(ebx - 0x10u) = (float)x87_round(x87_round(f1 * (double)(int32_t)local->at_0[1]) * f0);
 				esi++;
 			} while ((int32_t)esi < 4);
-			MEM32(frame) = MEM32(frame) + 4u;
+			local->at_0[0] = local->at_0[0] + 4u;
 			edi++;
 		} while ((int32_t)edi < 4);
 		g_esp = g_esp + 0x2Cu;
@@ -2001,38 +2036,46 @@ void Vector3BuildBasis(uint32_t direction, uint32_t tangent, uint32_t bitangent)
 	Vector3Normalize(vector3_2);
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[3];
+	uint32_t at_C[3];
+} OrthonormalBasisBuildFromDirection_Locals;
+
 /* Builds a rotation matrix from a direction vector (its +0/+4/+8 floats), choosing a reference axis from
    the direction's y component and filling the other columns with the cross products of the direction and
    that axis, passing each through VectorNormalize. */
 void OrthonormalBasisBuildFromDirection(uint32_t matrix, uint32_t direction, uint32_t *p_eax, uint32_t *p_ecx)
 {
+	OrthonormalBasisBuildFromDirection_Locals *local = NULL;
 	uint32_t direction_2 = 0, direction_3 = 0, direction_4 = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, ignored = 0;
 	uint32_t saved_matrix = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0;
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
+	local = (OrthonormalBasisBuildFromDirection_Locals *)XBOX_PTR(frame);
 	saved_matrix = matrix;
 	direction_2 = direction;
 	if (!(0.9999f < FLOAT_AT(direction_2 + 4u)) || !(FLOAT_AT(direction_2 + 4u) < 1.0001f))
 	{
 		if (!(-1.0001f < FLOAT_AT(direction_2 + 4u)) || !(FLOAT_AT(direction_2 + 4u) < -0.9999f))
 		{
-			MEM32(frame + 4u) = 0x3F800000u;
-			MEM32(frame + 8u) = 0u;
+			local->at_0[1] = 0x3F800000u;
+			local->at_0[2] = 0u;
 		}
 		else
 		{
-			MEM32(frame + 4u) = 0u;
-			MEM32(frame + 8u) = 0x3F800000u;
+			local->at_0[1] = 0u;
+			local->at_0[2] = 0x3F800000u;
 		}
 	}
 	else
 	{
-		MEM32(frame + 4u) = 0u;
-		MEM32(frame + 8u) = 0xBF800000u;
+		local->at_0[1] = 0u;
+		local->at_0[2] = 0xBF800000u;
 	}
-	MEM32(frame) = 0u;
+	local->at_0[0] = 0u;
 	ebx = frame;
 	direction_4 = direction;
 	eax = frame + 0xCu;
@@ -2054,17 +2097,17 @@ void OrthonormalBasisBuildFromDirection(uint32_t matrix, uint32_t direction, uin
 	eax = saved_matrix;
 	MEM32(eax + 8u) = MEM32(direction_2);
 	MEM32(eax + 0x14u) = MEM32(direction_2 + 4u);
-	edx = MEM32(frame);
+	edx = local->at_0[0];
 	MEM32(eax + 0x20u) = MEM32(direction_2 + 8u);
-	ecx = MEM32(frame + 4u);
+	ecx = local->at_0[1];
 	MEM32(eax + 4u) = edx;
-	edx = MEM32(frame + 8u);
+	edx = local->at_0[2];
 	MEM32(eax + 0x10u) = ecx;
-	ecx = MEM32(frame + 0xCu);
+	ecx = local->at_C[0];
 	MEM32(eax + 0x1Cu) = edx;
-	edx = MEM32(frame + 0x10u);
+	edx = local->at_C[1];
 	MEM32(eax) = ecx;
-	ecx = MEM32(frame + 0x14u);
+	ecx = local->at_C[2];
 	MEM32(eax + 0xCu) = edx;
 	MEM32(eax + 0x18u) = ecx;
 	g_esp = g_esp + 0x18u;
@@ -2166,25 +2209,32 @@ void QuaternionSlerp(uint32_t result, uint32_t from, uint32_t to, uint32_t facto
 	Quaternion_w(quaternion_2) = Quaternion_w(quaternion_3);
 }
 
+typedef volatile struct
+{
+	float at_0[3];
+} DirectionBuildRandomSpread_Locals;
+
 /* Builds a spread direction from vcRandomSpread and vcRandomUnit angles and transforms it by the given
    matrix, passing it through VectorNormalize. */
 void DirectionBuildRandomSpread(uint32_t ecx, uint32_t direction, uint32_t matrix, uint32_t spread)
 {
+	DirectionBuildRandomSpread_Locals *local = NULL;
 	uint32_t direction_2 = 0, ecx_2 = 0, frame = 0, ignored = 0, matrix_2 = 0;
 	float stack_1FFFF8 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, ignored64 = 0, t1 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
+	local = (DirectionBuildRandomSpread_Locals *)XBOX_PTR(frame);
 	f0 = vcRandomSpread();
 	stack_1FFFF8 = (float)x87_round(x87_round(f0 * x87_float(spread)) * 0.017453292f);
 	f0 = vcRandomUnit();
 	f0 = x87_round(x87_round(f0 * 3.6e+02) * 0.017453292f);
 	f1 = x87_sin(stack_1FFFF8);
-	MEMF(frame) = (float)x87_round(x87_cos(f0) * f1);
-	MEMF(frame + 4u) = (float)x87_round(x87_sin(f0) * f1);
+	local->at_0[0] = (float)x87_round(x87_cos(f0) * f1);
+	local->at_0[1] = (float)x87_round(x87_sin(f0) * f1);
 	f0_2 = stack_1FFFF8;
-	MEMF(frame + 8u) = (float)x87_cos(f0_2);
+	local->at_0[2] = (float)x87_cos(f0_2);
 	direction_2 = direction;
 	matrix_2 = matrix;
 	ecx_2 = frame;

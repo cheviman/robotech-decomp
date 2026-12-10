@@ -10,18 +10,26 @@
  */
 #include "decompiled.h"
 
+typedef volatile struct
+{
+	uint8_t gap_0[128];
+	uint8_t at_80;
+} StorageDeviceCreateSaveGame_Locals;
+
 /* Builds a save-game name from the format strings at 0x1EA31C/0x18F948, retries it against
    SavedGamesContainsName, fills 0x1EA314 with vcRandom bytes, then creates the save via
    StorageDeviceWriteSaveGame and sets SavedGameDevice; or deletes the existing save with
    StorageDeviceDeleteSaveGame when the slot is in use. */
 void StorageDeviceCreateSaveGame(uint32_t ebx, uint32_t device, uint32_t slot)
 {
+	StorageDeviceCreateSaveGame_Locals *local = NULL;
 	uint8_t ecx = 0;
 	uint32_t device_2 = 0, eax = 0, ebp = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, frame = 0, slot_2 = 0;
 	uint32_t saved_device = 0;
 
 	g_esp = g_esp - 0x104u;
 	frame = g_esp;
+	local = (StorageDeviceCreateSaveGame_Locals *)XBOX_PTR(frame);
 	saved_device = device;
 	device_2 = device;
 	esi = device_2 * 0x370Cu;
@@ -37,7 +45,7 @@ void StorageDeviceCreateSaveGame(uint32_t ebx, uint32_t device, uint32_t slot)
 			g_edx = edx;
 			x86_call(crt_strncpy, 0x0002E344u, 3, edx, SavedGameName_VA, 0x80u);
 			edx = g_edx;
-			MEM8(frame + 0x80u) = 0u;
+			local->at_80 = 0u;
 			if ((int32_t)ebp > 0)
 			{
 				g_edx = edx;
@@ -132,15 +140,23 @@ void StorageDeviceComputeReadBufferBlocks(uint32_t device)
 	SavedGameBlockCount = edi + ((eax + 0x370u) >> 14);
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[2];
+	uint32_t at_8[2];
+} StorageDeviceQueryFreeSpace_Locals;
+
 /* Queries the storage device at esi with xapi_GetDiskFreeSpaceExA and xapi_XGetDiskClusterSizeA, storing
    free-space fields at +0x28..+0x34 and the cluster size at +0x20, returning 1 on success and 0 when the
    device fields at +0xC/+0x10 are unset or the calls fail. */
 void StorageDeviceQueryFreeSpace(uint32_t esi)
 {
+	StorageDeviceQueryFreeSpace_Locals *local = NULL;
 	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, frame = 0;
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
+	local = (StorageDeviceQueryFreeSpace_Locals *)XBOX_PTR(frame);
 	if (MEM32(esi + 0xCu) == 0u || MEM32(esi + 0x10u) == 0u)
 	{
 		g_esp = g_esp + 0x18u;
@@ -153,10 +169,10 @@ void StorageDeviceQueryFreeSpace(uint32_t esi)
 		g_esp = g_esp + 0x18u;
 		return;
 	}
-	ecx = MEM32(frame + 4u);
-	edx = MEM32(frame + 8u);
-	MEM32(esi + 0x28u) = MEM32(frame);
-	eax = MEM32(frame + 0xCu);
+	ecx = local->at_0[1];
+	edx = local->at_8[0];
+	MEM32(esi + 0x28u) = local->at_0[0];
+	eax = local->at_8[1];
 	MEM32(esi + 0x2Cu) = ecx;
 	MEM32(esi + 0x30u) = edx;
 	MEM32(esi + 0x34u) = eax;
@@ -548,42 +564,57 @@ void StorageDeviceGetDriveLetterName(uint32_t device, uint32_t name)
 	g_esp = g_esp + 0x40u;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[4];
+} SystemLaunchDashboardForBlocks_Locals;
+
 /* Calls XLaunchNewImageA with no image (NULL: the dashboard) and a launch record whose words are 2, 0,
    0x55 and the number it is given: the 16 KB blocks the storage device is short of for the saved games
    (MainMenuScreenUpdate passes the blocks they need minus what the device's game takes). */
 uint32_t SystemLaunchDashboardForBlocks(uint32_t blocks_needed)
 {
+	SystemLaunchDashboardForBlocks_Locals *local = NULL;
 	uint32_t blocks_needed_2 = 0, eax = 0, frame = 0;
 
 	g_esp = g_esp - 0xC00u;
 	frame = g_esp;
+	local = (SystemLaunchDashboardForBlocks_Locals *)XBOX_PTR(frame);
 	blocks_needed_2 = blocks_needed;
-	MEM32(frame) = 2u;
-	MEM32(frame + 4u) = 0u;
-	MEM32(frame + 8u) = 0x55u;
-	MEM32(frame + 0xCu) = blocks_needed_2;
+	local->at_0[0] = 2u;
+	local->at_0[1] = 0u;
+	local->at_0[2] = 0x55u;
+	local->at_0[3] = blocks_needed_2;
 	eax = x86_call(XLaunchNewImageA, 0x0012E0A5u, 2, 0u, frame);
 	g_esp = g_esp + 0xC00u;
 	return eax;
 }
+
+typedef volatile struct
+{
+	uint32_t at_0;
+	uint32_t at_4;
+} MemoryUnitUpdateDeviceChanges_Locals;
 
 /* Polls XGetDeviceChanges for the memory-unit device and folds the results into vcMemoryUnitsInserted
    and vcMemoryUnitsRemoved, scanning vcMemoryUnitCount to set vcStorageEvent to 0xC on removal or 0xB on
    insertion. */
 void MemoryUnitUpdateDeviceChanges(void)
 {
+	MemoryUnitUpdateDeviceChanges_Locals *local = NULL;
 	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0;
 
 	g_esp = g_esp - 8u;
 	frame = g_esp;
+	local = (MemoryUnitUpdateDeviceChanges_Locals *)XBOX_PTR(frame);
 	x86_call(XGetDeviceChanges, 0x0012E0C7u, 3, 0x1871E8u, frame + 4u, frame);
-	eax = MEM32(frame + 4u);
-	ecx = MEM32(frame);
+	eax = local->at_4;
+	ecx = local->at_0;
 	if (eax != 0u || ecx != 0u)
 	{
 		StorageDevicesApplyChanges(eax, ecx);
-		ecx = MEM32(frame);
-		eax = MEM32(frame + 4u);
+		ecx = local->at_0;
+		eax = local->at_4;
 	}
 	edx = (~ecx & vcMemoryUnitsInserted) | eax;
 	eax = (~eax & vcMemoryUnitsRemoved) | ecx;
@@ -671,31 +702,56 @@ void MemoryUnitUpdateDeviceChanges(void)
 	g_esp = g_esp + 8u;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+} MemoryUnitAnyDeviceChanged_Locals;
+
 /* Polls XGetDeviceChanges for the memory-unit device and returns whether any change was reported. */
 uint32_t MemoryUnitAnyDeviceChanged(void)
 {
+	MemoryUnitAnyDeviceChanged_Locals *local = NULL;
 	uint32_t zero = 0;
 	uint32_t frame = 0;
 
 	g_esp = g_esp - 8u;
 	frame = g_esp;
+	local = (MemoryUnitAnyDeviceChanged_Locals *)XBOX_PTR(frame);
 	x86_call(XGetDeviceChanges, 0x0012E257u, 3, 0x1871E8u, frame, frame + 4u);
-	zero = MEM32(frame) == 0u;
+	zero = local->at_0 == 0u;
 	g_esp = g_esp + 8u;
 	return zero == 0u;
 }
+
+typedef volatile struct
+{
+	uint16_t at_0;
+	uint8_t at_2;
+	uint8_t gap_3[3];
+	uint8_t at_6;
+	uint8_t gap_7[1];
+	uint8_t at_8;
+	uint8_t gap_9[1];
+	uint8_t at_A;
+	uint8_t gap_B[1];
+	uint8_t at_C;
+	uint8_t gap_D[11];
+	uint32_t at_18;
+} StorageSaveGameReadFileInfo_Locals;
 
 /* Opens the data file of a save game of the device (its folder with GameXsvText), reads its time
    (xapi_GetFileTime, turned to local time and a system time) into the save's entry and answers its size,
    0 when it cannot be opened. StorageDeviceScanSaveGames calls it for each save. */
 uint32_t StorageSaveGameReadFileInfo(uint32_t eax, uint32_t ecx)
 {
+	StorageSaveGameReadFileInfo_Locals *local = NULL;
 	uint8_t ecx_2 = 0, edx = 0;
 	uint16_t edx_2 = 0;
 	uint32_t eax_2 = 0, ebx = 0, edi = 0, esi = 0, frame = 0;
 
 	g_esp = g_esp - 0x13Cu;
 	frame = g_esp;
+	local = (StorageSaveGameReadFileInfo_Locals *)XBOX_PTR(frame);
 	esi = ecx;
 	edi = eax * 0x3DC40u + vcStorageDevices;
 	x86_call(xapi_lstrcpynA, 0x0012E2A4u, 3, frame + 0x38u, (esi + 0x2Fu) * 0x344u + edi, 0x104u);
@@ -714,23 +770,23 @@ uint32_t StorageSaveGameReadFileInfo(uint32_t eax, uint32_t ecx)
 	{
 		x86_call(xapi_FileTimeToLocalFileTime, 0x0012E312u, 2, frame + 0x20u, frame + 0x10u);
 		x86_call(xapi_FileTimeToSystemTime, 0x0012E321u, 2, frame + 0x10u, frame);
-		edx = MEM8(frame + 0xAu);
+		edx = local->at_A;
 		eax_2 = esi * 0x98u + edi;
-		MEM8(eax_2 + 0xCBu) = MEM8(frame + 8u);
-		ecx_2 = MEM8(frame + 0xCu);
+		MEM8(eax_2 + 0xCBu) = local->at_8;
+		ecx_2 = local->at_C;
 		MEM8(eax_2 + 0xCAu) = edx;
-		edx = MEM8(frame + 6u);
+		edx = local->at_6;
 		MEM8(eax_2 + 0xC9u) = ecx_2;
-		ecx_2 = MEM8(frame + 2u);
+		ecx_2 = local->at_2;
 		MEM8(eax_2 + 0xCCu) = edx;
-		edx_2 = MEM16(frame);
+		edx_2 = local->at_0;
 		MEM8(eax_2 + 0xC8u) = 0u;
 		MEM8(eax_2 + 0xCDu) = ecx_2;
 		MEM16(eax_2 + 0xCEu) = edx_2;
 	}
 	x86_call(xapi_CloseHandle, 0x0012E375u, 1, ebx);
 	g_esp = g_esp + 0x13Cu;
-	return MEM32(frame + 0x18u);
+	return local->at_18;
 }
 
 /* Enumerates the save games of storage device arg0 with XFindFirstSaveGame and XFindNextSaveGame up to
@@ -799,12 +855,19 @@ void StorageDeviceScanSaveGames(uint32_t device)
 	vcStorageEvent = 5u;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+	uint32_t at_4;
+} StorageDeviceReadSaveGame_Locals;
+
 /* Reads save game arg1 of device arg0 into the buffer at arg2: opens its data file, checks the 0x18-byte
    header holds the size arg3, reads the data and checks its signature (SaveGameCalculateSignature)
    against the header's; sets vcStorageEvent to 6 and answers 1 when it matches, else sets it to 0xE and
    answers 0. */
 uint32_t StorageDeviceReadSaveGame(uint32_t device, uint32_t save_index, uint32_t buffer, uint32_t size)
 {
+	StorageDeviceReadSaveGame_Locals *local = NULL;
 	uint32_t zero = 0;
 	uint32_t device_2 = 0, eax = 0, ebx = 0, edi = 0, edx = 0, esi = 0, frame = 0;
 	uint32_t saved_size = 0, saved_buffer = 0;
@@ -812,6 +875,7 @@ uint32_t StorageDeviceReadSaveGame(uint32_t device, uint32_t save_index, uint32_
 
 	g_esp = g_esp - 0x134u;
 	frame = g_esp;
+	local = (StorageDeviceReadSaveGame_Locals *)XBOX_PTR(frame);
 	saved_buffer = buffer;
 	saved_size = size;
 	device_2 = device;
@@ -842,7 +906,7 @@ uint32_t StorageDeviceReadSaveGame(uint32_t device, uint32_t save_index, uint32_
 	}
 	x86_call(xapi_ReadFile, 0x0012E55Au, 5, esi, frame + 4u, 0x18u, frame, 0u);
 	eax = g_eax;
-	if (eax == 0u || MEM32(frame) < 0x18u)
+	if (eax == 0u || local->at_0 < 0x18u)
 	{
 		x86_call(xapi_GetLastError, 0x0012E59Bu, 0);
 		vcStorageEventResult = 0u;
@@ -851,7 +915,7 @@ uint32_t StorageDeviceReadSaveGame(uint32_t device, uint32_t save_index, uint32_
 		return 0u;
 	}
 	edi = saved_size;
-	if (edi != MEM32(frame + 4u))
+	if (edi != local->at_4)
 	{
 		x86_call(xapi_GetLastError, 0x0012E59Bu, 0);
 		vcStorageEventResult = 0u;
@@ -862,7 +926,7 @@ uint32_t StorageDeviceReadSaveGame(uint32_t device, uint32_t save_index, uint32_
 	ebx = saved_buffer;
 	x86_call(xapi_ReadFile, 0x0012E588u, 5, esi, ebx, edi, frame, 0u);
 	eax = g_eax;
-	if (eax == 0u || MEM32(frame) != edi || (int32_t)edi <= 0)
+	if (eax == 0u || local->at_0 != edi || (int32_t)edi <= 0)
 	{
 		x86_call(xapi_GetLastError, 0x0012E59Bu, 0);
 		vcStorageEventResult = 0u;
@@ -890,12 +954,22 @@ uint32_t StorageDeviceReadSaveGame(uint32_t device, uint32_t save_index, uint32_
 	return 1u;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+	uint8_t gap_4[8];
+	uint16_t at_C[2];
+	uint8_t gap_10[4];
+	uint32_t at_14;
+} StorageDeviceWriteSaveGame_Locals;
+
 /* Creates a save game on device arg0 named arg1 with the time added (and a mark when the name is already
    taken), with XCreateSaveGame, then writes the 0x18-byte header (its size and signature) and the data
    of arg3 and arg4 bytes into its data file; sets vcStorageEvent to 7 and answers 1, or on an error sets
    it by the error and answers 0. StorageDeviceCreateSaveGame calls it. */
 void StorageDeviceWriteSaveGame(uint32_t ebx, uint32_t device, uint32_t name, uint32_t data, uint32_t size)
 {
+	StorageDeviceWriteSaveGame_Locals *local = NULL;
 	uint32_t zero = 0;
 	uint16_t eax = 0;
 	uint32_t device_2 = 0, eax_2 = 0, ebp = 0, ebx_2 = 0, edi = 0, edx = 0, esi = 0, frame = 0, name_2 = 0;
@@ -903,6 +977,7 @@ void StorageDeviceWriteSaveGame(uint32_t ebx, uint32_t device, uint32_t name, ui
 
 	g_esp = g_esp - 0x434u;
 	frame = g_esp;
+	local = (StorageDeviceWriteSaveGame_Locals *)XBOX_PTR(frame);
 	saved_data = data;
 	saved_size = size;
 	device_2 = device;
@@ -927,7 +1002,7 @@ void StorageDeviceWriteSaveGame(uint32_t ebx, uint32_t device, uint32_t name, ui
 	name_2 = name;
 	g_ebx = ebx;
 	x86_call(xapi_wsprintfW, 0x0012E66Cu, 3, frame + 0x2Cu, SavedGameNameFormat_VA, name_2);
-	eax = MEM16(frame + 0xCu);
+	eax = local->at_C[0];
 	if (eax >= 0xAu)
 	{
 		if (eax <= 0xCu)
@@ -952,7 +1027,7 @@ void StorageDeviceWriteSaveGame(uint32_t ebx, uint32_t device, uint32_t name, ui
 	g_ebx = ebx;
 	x86_call(xapi_wsprintfW, 0x0012E6C2u, 3, stack_450, stack_44C, stack);
 	x86_call(crt_wcscat, 0x0012E6D7u, 2, frame + 0x2Cu, frame + 0x12Cu);
-	eax = MEM16(frame + 0xEu);
+	eax = local->at_C[1];
 	if (eax >= 0xAu)
 	{
 		stack = eax;
@@ -968,7 +1043,7 @@ void StorageDeviceWriteSaveGame(uint32_t ebx, uint32_t device, uint32_t name, ui
 	g_ebx = ebx;
 	x86_call(xapi_wsprintfW, 0x0012E70Eu, 3, stack_450, stack_44C, stack);
 	x86_call(crt_wcscat, 0x0012E723u, 2, frame + 0x2Cu, frame + 0x12Cu);
-	if (MEM16(frame + 0xCu) <= 0xCu)
+	if (local->at_C[0] <= 0xCu)
 	{
 		stack = SavedGameNameAmText_VA;
 		stack_44C = frame + 0x2Cu;
@@ -1021,7 +1096,7 @@ void StorageDeviceWriteSaveGame(uint32_t ebx, uint32_t device, uint32_t name, ui
 		x86_call(xapi_XCalculateSignatureUpdate, 0x0012E812u, 3, esi, ebx_2, edi);
 		x86_call(xapi_XapipCalculateSaveGameSignatureEnd, 0x0012E81Du, 2, esi, frame + 0x18u);
 	}
-	MEM32(frame + 0x14u) = edi;
+	local->at_14 = edi;
 	x86_call(xapi_CreateFileA, 0x0012E83Du, 6, frame + 0x22Cu, 0x40000000u, 0u, 0u, 2u, 0u);
 	eax_2 = g_eax;
 	ebp = eax_2;
@@ -1040,7 +1115,7 @@ void StorageDeviceWriteSaveGame(uint32_t ebx, uint32_t device, uint32_t name, ui
 		return;
 	}
 	eax_2 = x86_call(xapi_WriteFile, 0x0012E858u, 5, ebp, frame + 0x14u, 0x18u, frame, 0u);
-	if (eax_2 == 0u || MEM32(frame) != 0x18u)
+	if (eax_2 == 0u || local->at_0 != 0x18u)
 	{
 		eax_2 = x86_call(xapi_GetLastError, 0x0012E8A6u, 0);
 		vcStorageEventResult = 0u;
@@ -1055,7 +1130,7 @@ void StorageDeviceWriteSaveGame(uint32_t ebx, uint32_t device, uint32_t name, ui
 		return;
 	}
 	eax_2 = x86_call(xapi_WriteFile, 0x0012E872u, 5, ebp, ebx_2, edi, frame, 0u);
-	if (eax_2 == 0u || edi != MEM32(frame))
+	if (eax_2 == 0u || edi != local->at_0)
 	{
 		eax_2 = x86_call(xapi_GetLastError, 0x0012E8A6u, 0);
 		vcStorageEventResult = 0u;

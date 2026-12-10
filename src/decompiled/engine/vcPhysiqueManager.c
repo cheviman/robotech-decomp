@@ -150,40 +150,60 @@ uint32_t vcPhysiqueManagerQueueDraw(uint32_t edx, uint32_t handle, uint32_t came
 	return draw_record;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[5];
+	uint16_t at_14;
+	uint8_t gap_16[18];
+	uint32_t at_28;
+	uint8_t gap_2C[4];
+	uint32_t at_30[5];
+	uint8_t gap_44[8];
+	uint32_t at_4C;
+	uint8_t gap_50[4];
+	uint32_t at_54;
+	uint8_t gap_58[12];
+	uint32_t at_64;
+	uint8_t gap_68[20];
+	uint32_t at_7C;
+} vcPhysiqueManager_Register_Locals;
+
 /* Registers the vcPhysiqueManager class (type 0x30, room for 8) with its callbacks, and its object type
    for the scene. */
 uint32_t vcPhysiqueManager_Register(void)
 {
+	vcPhysiqueManager_Register_Locals *local = NULL;
 	uint16_t ecx_2 = 0;
 	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
+	local = (vcPhysiqueManager_Register_Locals *)XBOX_PTR(frame);
 	edx = MEM32(VcPhysiqueManagerText_VA + 0x8u);
 	x86_rep_stos32(frame, 0u, 0x17u);
 	eax = MEM32(VcPhysiqueManagerText_VA);
 	ecx = MEM32(VcPhysiqueManagerText_VA + 0x4u);
-	MEM32(frame + 0xCu) = edx;
-	MEM32(frame + 4u) = eax;
+	local->at_0[3] = edx;
+	local->at_0[1] = eax;
 	eax = MEM32(VcPhysiqueManagerText_VA + 0xCu);
-	MEM32(frame + 8u) = ecx;
+	local->at_0[2] = ecx;
 	ecx_2 = MEM16(VcPhysiqueManagerText_VA + 0x10u);
 	edx = frame;
-	MEM32(frame + 0x30u) = 4u;
-	MEM32(frame + 0x3Cu) = vcPhysiqueManager_Collect_VA;
-	MEM32(frame + 0x54u) = vcPhysiqueManager_GetSize_VA;
-	MEM32(frame + 0x34u) = vcPhysiqueManager_Create_VA;
-	MEM32(frame + 0x4Cu) = vcDefault_ReturnZero_VA;
-	MEM32(frame + 0x38u) = vcPhysiqueManager_Destroy_VA;
-	MEM32(frame + 0x40u) = vcDefault_ReturnOne_VA;
-	MEM32(frame) = 0x30u;
-	MEM32(frame + 0x10u) = eax;
-	MEM16(frame + 0x14u) = ecx_2;
-	MEM32(frame + 0x28u) = 1u;
+	local->at_30[0] = 4u;
+	local->at_30[3] = vcPhysiqueManager_Collect_VA;
+	local->at_54 = vcPhysiqueManager_GetSize_VA;
+	local->at_30[1] = vcPhysiqueManager_Create_VA;
+	local->at_4C = vcDefault_ReturnZero_VA;
+	local->at_30[2] = vcPhysiqueManager_Destroy_VA;
+	local->at_30[4] = vcDefault_ReturnOne_VA;
+	local->at_0[0] = 0x30u;
+	local->at_0[4] = eax;
+	local->at_14 = ecx_2;
+	local->at_28 = 1u;
 	vcRegisterClass(edx, 8u);
 	x86_rep_stos32(frame + 0x5Cu, 0u, 0xAu);
-	MEM32(frame + 0x7Cu) = ObjectCacheGetData_VA;
-	MEM32(frame + 0x64u) = vcPhysiqueManagerQueueDraw_VA;
+	local->at_7C = ObjectCacheGetData_VA;
+	local->at_64 = vcPhysiqueManagerQueueDraw_VA;
 	vcSceneObjectRegisterType(0x30u, frame + 0x5Cu);
 	g_esp = g_esp + 0x84u;
 	return edx;
@@ -352,15 +372,22 @@ void CiviliansInitUnitPool(uint32_t handle)
 	MEM32(edx + 0x2720u) = edi;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[3];
+} CiviliansUpdateBoundingBox_Locals;
+
 /* Computes the bounding box of the Civilians object's active node list at 0x2720, expands it by 5.0, and
    calls SceneObjectInsertBoundsAndHitBounds with the object and bounds. */
 uint32_t CiviliansUpdateBoundingBox(uint32_t handle)
 {
+	CiviliansUpdateBoundingBox_Locals *local = NULL;
 	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0;
 	double f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
+	local = (CiviliansUpdateBoundingBox_Locals *)XBOX_PTR(frame);
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
 	{
@@ -376,9 +403,9 @@ uint32_t CiviliansUpdateBoundingBox(uint32_t handle)
 	}
 	else
 		esi = vcObjectCacheData;
-	MEM32(frame) = 0x40A00000u;
-	MEM32(frame + 4u) = 0x40A00000u;
-	MEM32(frame + 8u) = 0x40A00000u;
+	local->at_0[0] = 0x40A00000u;
+	local->at_0[1] = 0x40A00000u;
+	local->at_0[2] = 0x40A00000u;
 	edx = esi + 0x60u;
 	MEM32(edx) = 0x7F7FFFFFu;
 	MEM32(edx + 4u) = 0x7F7FFFFFu;

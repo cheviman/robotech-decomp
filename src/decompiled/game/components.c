@@ -125,21 +125,28 @@ void ComponentRemoveTrigger(uint32_t component_handle, uint32_t trigger_handle, 
 	}
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+} ObjectGroupComponent_Load_Locals;
+
 /* Reads an object of the ObjectGroupComponent type from a file (GameObjectLoad). Hands back its handle. */
 uint32_t ObjectGroupComponent_Load(uint32_t file, uint32_t type, uint32_t family_version)
 {
+	ObjectGroupComponent_Load_Locals *local = NULL;
 	uint32_t eax = 0, ebp = 0, edi = 0, esi = 0, file_2 = 0, frame = 0, ignored = 0, ignored_2 = 0;
 	uint32_t stack = 0, saved_esi = 0, saved_family_version = 0, saved_type = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x44u;
 	frame = g_esp;
+	local = (ObjectGroupComponent_Load_Locals *)XBOX_PTR(frame);
 	saved_type = type;
 	saved_family_version = family_version;
 	file_2 = file;
 	x86_rep_stos32(frame, 0u, 0x11u);
 	vcFileReadBytes(file_2, frame + 4u, 0x40u);
-	MEM32(frame) = 0u;
+	local->at_0 = 0u;
 	eax = GameObjectCreateInFile(file_2, 7u, saved_type, frame, 0x44u);
 	esi = eax;
 	saved_esi = esi;

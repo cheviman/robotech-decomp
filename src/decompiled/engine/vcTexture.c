@@ -414,38 +414,47 @@ uint32_t vcTextureGetFrame(uint32_t handle, uint32_t time_ms, uint32_t index, ui
 	return eax;
 }
 
+typedef volatile struct
+{
+	uint8_t gap_0[68];
+	uint32_t at_44[2];
+	uint32_t at_4C[5];
+} vcTexture_Load_Locals;
+
 /* The vcTexture class load: hands back 0 for a file older than version 4; otherwise reads its flags, its
    settings and the count of its objects (sizing its list with vcTextureSetFrameCount), loads each object
    of the list, then reads its pixels (vcObjectLoadChunk) and adds its memory_size to TextureMemoryUsed.
    Hands back 1, 0 when the pixels are not there. */
 uint32_t vcTexture_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
+	vcTexture_Load_Locals *local = NULL;
 	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, frame = 0;
 
 	g_esp = g_esp - 0x60u;
 	frame = g_esp;
-	MEM32(frame + 0x44u) = arg0;
-	MEM32(frame + 0x48u) = arg1;
-	MEM32(frame + 0x4Cu) = arg2;
-	MEM32(frame + 0x50u) = arg3;
-	MEM32(frame + 0x54u) = arg4;
-	MEM32(frame + 0x58u) = arg5;
-	MEM32(frame + 0x5Cu) = arg6;
-	ebp = MEM32(frame + 0x4Cu);
+	local = (vcTexture_Load_Locals *)XBOX_PTR(frame);
+	local->at_44[0] = arg0;
+	local->at_44[1] = arg1;
+	local->at_4C[0] = arg2;
+	local->at_4C[1] = arg3;
+	local->at_4C[2] = arg4;
+	local->at_4C[3] = arg5;
+	local->at_4C[4] = arg6;
+	ebp = local->at_4C[0];
 	if (ebp < 4u)
 	{
 		g_esp = g_esp + 0x60u;
 		return 0u;
 	}
-	edi = MEM32(frame + 0x48u);
+	edi = local->at_44[1];
 	if (ebp < 7u)
 		vcFileReadBytes(edi, frame, 0x40u);
-	esi = MEM32(frame + 0x50u);
+	esi = local->at_4C[1];
 	vcFileReadU32(edi, esi);
 	vcFileReadU32(edi, esi + 4u);
 	vcFileReadU32(edi, frame + 0x4Cu);
 	edx = g_edx;
-	vcTextureSetFrameCount(edx, MEM32(frame + 0x44u), MEM32(frame + 0x4Cu));
+	vcTextureSetFrameCount(edx, local->at_44[0], local->at_4C[0]);
 	if (ebp >= 6u)
 		vcFileReadU32(edi, esi + 0xCu);
 	ebx = 0u;
@@ -465,7 +474,7 @@ uint32_t vcTexture_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t ar
 		if (eax != 0u)
 			MEM32(esi) = MEM32(esi) | 0x10u;
 	}
-	eax = vcObjectLoadChunk(edi, MEM32(frame + 0x44u));
+	eax = vcObjectLoadChunk(edi, local->at_44[0]);
 	if (eax != 0u)
 	{
 		TextureMemoryUsed = TextureMemoryUsed + MEM32(esi + 0x20u);
@@ -494,22 +503,32 @@ uint32_t vcTextureGetFrameData(uint32_t handle, uint32_t time_ms, uint32_t index
 	return eax;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[3];
+	uint32_t at_C;
+	uint8_t gap_10[16];
+	uint32_t at_20;
+} TextureStageTransformSet_Locals;
+
 /* Builds a rotation/translation matrix with Matrix4x4FromRotationAndTranslation, multiplies it into the
    given matrix with Matrix4MultiplyAffine, and sets the two 0.5 scale fields at +0x30/+0x34. */
 void TextureStageTransformSet(uint32_t esi, uint32_t matrix)
 {
+	TextureStageTransformSet_Locals *local = NULL;
 	uint32_t frame = 0;
 	uint32_t saved_matrix = 0;
 
 	g_esp = g_esp - 0x8Cu;
 	frame = g_esp;
+	local = (TextureStageTransformSet_Locals *)XBOX_PTR(frame);
 	saved_matrix = matrix;
 	Matrix4x4Identity(frame + 0xCu);
-	MEM32(frame + 8u) = 0u;
-	MEM32(frame + 4u) = 0u;
-	MEM32(frame) = 0u;
-	MEM32(frame + 0xCu) = 0x3F000000u;
-	MEM32(frame + 0x20u) = 0xBF000000u;
+	local->at_0[2] = 0u;
+	local->at_0[1] = 0u;
+	local->at_0[0] = 0u;
+	local->at_C = 0x3F000000u;
+	local->at_20 = 0xBF000000u;
 	Matrix4x4FromRotationAndTranslation(frame + 0x4Cu, saved_matrix, frame);
 	Matrix4MultiplyAffine(esi, frame + 0x4Cu, frame + 0xCu);
 	MEM32(esi + 0x30u) = 0x3F000000u;
@@ -517,39 +536,51 @@ void TextureStageTransformSet(uint32_t esi, uint32_t matrix)
 	g_esp = g_esp + 0x8Cu;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+	uint8_t gap_4[4];
+	uint32_t at_8;
+	uint8_t gap_C[4];
+	uint32_t at_10[3];
+	uint32_t at_1C[4];
+} vcTexture_LoadChunk_Locals;
+
 /* The vcTexture class's chunk load: unless the texture's pixels are already there, reads its width,
    height, mip level count and format, makes the device texture (D3DDevice_CreateTexture2) and reads each
    level's bytes into it, adding them up into memory_size; keeps the texture in resource. Hands back 0
    when the device does not make it. */
 uint32_t vcTexture_LoadChunk(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
+	vcTexture_LoadChunk_Locals *local = NULL;
 	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, frame = 0;
 	uint32_t saved_eax = 0;
 	uint32_t t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x2Cu;
 	frame = g_esp;
-	MEM32(frame + 0x10u) = arg0;
-	MEM32(frame + 0x14u) = arg1;
-	MEM32(frame + 0x18u) = arg2;
-	MEM32(frame + 0x1Cu) = arg3;
-	MEM32(frame + 0x20u) = arg4;
-	MEM32(frame + 0x24u) = arg5;
-	MEM32(frame + 0x28u) = arg6;
-	edi = MEM32(frame + 0x1Cu);
+	local = (vcTexture_LoadChunk_Locals *)XBOX_PTR(frame);
+	local->at_10[0] = arg0;
+	local->at_10[1] = arg1;
+	local->at_10[2] = arg2;
+	local->at_1C[0] = arg3;
+	local->at_1C[1] = arg4;
+	local->at_1C[2] = arg5;
+	local->at_1C[3] = arg6;
+	edi = local->at_1C[0];
 	if (MEM32(edi + 8u) != 0u)
 	{
 		g_esp = g_esp + 0x2Cu;
 		return 1u;
 	}
-	esi = MEM32(frame + 0x14u);
+	esi = local->at_10[1];
 	ebp = edi + 0x18u;
 	vcFileReadU32(esi, ebp);
 	vcFileReadU32(esi, edi + 0x1Cu);
 	ebx = edi + 0x14u;
 	vcFileReadU32(esi, ebx);
 	vcFileReadU32(esi, frame);
-	edx = MEM32(frame);
+	edx = local->at_0;
 	g_edx = edx;
 	eax = x86_call(D3DDevice_CreateTexture2, 0x0013EBF7u, 7, MEM32(ebp), MEM32(edi + 0x1Cu), 1u, MEM32(ebx), 0u, edx, 3u);
 	ebp = 0u;
@@ -567,8 +598,8 @@ uint32_t vcTexture_LoadChunk(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32
 		{
 			x86_call(D3DTexture_LockRect, 0x0013EC23u, 5, eax, ebp, frame + 4u, 0u, 0u);
 			vcFileReadU32(esi, frame + 0x1Cu);
-			vcFileReadIfOpen(esi, MEM32(frame + 8u), MEM32(frame + 0x1Cu));
-			MEM32(edi + 0x20u) = MEM32(edi + 0x20u) + MEM32(frame + 0x1Cu);
+			vcFileReadIfOpen(esi, local->at_8, local->at_1C[0]);
+			MEM32(edi + 0x20u) = MEM32(edi + 0x20u) + local->at_1C[0];
 			t2 = MEM32(ebx);
 			eax = saved_eax;
 			ebp++;

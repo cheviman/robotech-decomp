@@ -222,15 +222,22 @@ void SkyboxSetObject(uint32_t handle, uint32_t index, uint32_t object_handle)
 	}
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[9];
+} SkyNodeDrawModels_Locals;
+
 /* Draws every model of a sky node's vcObject (ModelDrawIndexed) with the camera's matrices and an
    identity matrix. */
 void SkyNodeDrawModels(uint32_t handle, uint32_t camera, uint32_t position)
 {
+	SkyNodeDrawModels_Locals *local = NULL;
 	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, frame = 0, handle_2 = 0, vector3 = 0;
 	uint32_t saved_camera = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
+	local = (SkyNodeDrawModels_Locals *)XBOX_PTR(frame);
 	saved_camera = camera;
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -249,15 +256,15 @@ void SkyNodeDrawModels(uint32_t handle, uint32_t camera, uint32_t position)
 		ebx = vcObjectCacheData;
 	if (ebx != 0u)
 	{
-		MEM32(frame) = 0x3F800000u;
-		MEM32(frame + 4u) = 0u;
-		MEM32(frame + 8u) = 0u;
-		MEM32(frame + 0xCu) = 0u;
-		MEM32(frame + 0x10u) = 0x3F800000u;
-		MEM32(frame + 0x14u) = 0u;
-		MEM32(frame + 0x18u) = 0u;
-		MEM32(frame + 0x1Cu) = 0u;
-		MEM32(frame + 0x20u) = 0x3F800000u;
+		local->at_0[0] = 0x3F800000u;
+		local->at_0[1] = 0u;
+		local->at_0[2] = 0u;
+		local->at_0[3] = 0u;
+		local->at_0[4] = 0x3F800000u;
+		local->at_0[5] = 0u;
+		local->at_0[6] = 0u;
+		local->at_0[7] = 0u;
+		local->at_0[8] = 0x3F800000u;
 		esi = 0u;
 		if ((int32_t)MEM32(ebx + 4u) > 0)
 		{

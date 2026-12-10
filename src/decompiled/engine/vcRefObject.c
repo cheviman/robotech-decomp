@@ -28,18 +28,26 @@ uint32_t vcRefObject_InUse(uint32_t handle)
 	return 0u;
 }
 
+typedef volatile struct
+{
+	uint8_t gap_0[12];
+	uint32_t at_C;
+} ModelDrawIndexed_Locals;
+
 /* Draws the object's meshes after the bounding sphere at offset 0x12C passes PlaneSetClassifySphere's
    visibility test, calling Matrix4x4FromRotationAndTranslation, TransformSetOrDefault,
    VertexBufferSetStream and LightEnableFromObjectLists, then RenderMaterialBind, D3DDevice_SetIndices
    and D3DDevice_DrawIndexedVertices for each mesh. */
 void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, uint32_t position)
 {
+	ModelDrawIndexed_Locals *local = NULL;
 	uint32_t camera_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, vector3 = 0;
 	uint32_t stack = 0, saved_orientation = 0, saved_camera = 0, stack_200000 = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x50u;
 	frame = g_esp;
+	local = (ModelDrawIndexed_Locals *)XBOX_PTR(frame);
 	saved_camera = camera;
 	saved_orientation = orientation;
 	handle_2 = handle;
@@ -84,7 +92,7 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 	ebp = 0u;
 	if (stack_200000 != 0u && MEM32(edi + 0x13Cu) != 0xFFFFFFFFu)
 	{
-		MEM32(frame + 0xCu) = MEM32(edi + 0x138u);
+		local->at_C = MEM32(edi + 0x138u);
 		ebx = edi + 0x12Cu;
 		vector3 = position;
 		eax = frame;

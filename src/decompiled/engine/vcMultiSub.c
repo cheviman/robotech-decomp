@@ -407,6 +407,12 @@ void vcMultiSubSetObjectEntry(uint32_t handle, uint32_t index, uint32_t arg2, ui
 	MEM32(esi + 8u) = list_count;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+	uint32_t at_4;
+} vcMultiSub_Load_Locals;
+
 /* The vcMultiSub class load: reads its four counts (raw entries, object entries, and two limits), makes
    the raw array and the object array, clamps the two limits (+8, +0xC) to 0x30, then reads each raw
    entry (0x3C bytes, a word and a 16-word block: 0x80 each), loads each object entry's object with its
@@ -414,11 +420,13 @@ void vcMultiSubSetObjectEntry(uint32_t handle, uint32_t index, uint32_t arg2, ui
    two words, a box with FileReadBox and a 16-word block each). Hands back 1. */
 uint32_t vcMultiSub_Load(uint32_t handle, uint32_t file, uint32_t object)
 {
+	vcMultiSub_Load_Locals *local = NULL;
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, file_2 = 0, frame = 0, object_2 = 0;
 	uint32_t stack_1FFFF4 = 0, stack = 0;
 
 	g_esp = g_esp - 8u;
 	frame = g_esp;
+	local = (vcMultiSub_Load_Locals *)XBOX_PTR(frame);
 	stack = handle;
 	object_2 = object;
 	file_2 = file;
@@ -496,22 +504,22 @@ uint32_t vcMultiSub_Load(uint32_t handle, uint32_t file, uint32_t object)
 		for (;;)
 		{
 			eax = vcObjectLoad(file_2);
-			MEM32(frame) = eax;
+			local->at_0 = eax;
 			vcFileReadU32(file_2, edi - 4u);
 			vcFileReadU32(file_2, frame + 4u);
-			vcMultiSubSetObjectEntry(ebx, stack_1FFFF4, MEM32(edi - 4u), MEM32(frame + 4u), MEM32(frame));
-			vcObjectRelease(MEM32(frame));
+			vcMultiSubSetObjectEntry(ebx, stack_1FFFF4, MEM32(edi - 4u), local->at_4, local->at_0);
+			vcObjectRelease(local->at_0);
 			ebx = 0u;
 			if ((int32_t)MEM32(edi) > 0)
 			{
-				MEM32(frame) = edi + 4u;
+				local->at_0 = edi + 4u;
 				do
 				{
 					eax = vcObjectLoad(file_2);
-					ecx = MEM32(frame);
+					ecx = local->at_0;
 					MEM32(ecx) = eax;
 					eax = MEM32(edi);
-					MEM32(frame) = ecx + 4u;
+					local->at_0 = ecx + 4u;
 					ebx++;
 				} while ((int32_t)ebx < (int32_t)eax);
 			}
