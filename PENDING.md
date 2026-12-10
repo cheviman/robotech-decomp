@@ -27,12 +27,12 @@ decide ("To decide", below).
 | | Condition | Today |
 |---|---|---|
 | a | Every scenario the same in state, picture and sound | No. **The port repeats itself exactly**: every picture, the state and the sound, in fifteen scenarios. **Against xemu**, the state is the same to the bit, in all that was compared, in seven of nine, and in the other two there are records on one side only; the pictures are within limits still provisional, but the water is different in three levels, plainly in one; the sound is not compared. They still play little: three fight, two lose a mission (by its dumped frames alone) and one wins one (m101, with the game's code DEATHGRIP; not set against xemu). The 57 levels have a reference, 50 of them of some dumped frames alone |
-| b | The structure check at 0 | **Yes** (9-12-2026): `tools/check_c_structure.py`, 0 problems in the 4,579 functions, with the four lanes of (g) of 9-12-2026 merged. What it does not see is in "(b)", below |
+| b | The structure check at 0 | **Yes** (9-12-2026): `tools/check_c_structure.py`, 0 problems in the 4,579 functions, with arcade-decomp and console-decomp's `origin/main` and the lanes of floats, frames and indexed accesses merged. What it does not see is in "(b)", below |
 | c | Nothing read from the original's image, and the game's structures in the host's memory (decision 2) | No. `default.xbe` is loaded at the start; 18 entries of the game's code, 12,845 bytes (116,373 on 30-11-2026), are in no function of the C, all waiting for Bink, and Bink and part of XAPI run recompiled, and four of the CRT's that the files hold as the game's (the rest of the CRT is out, 8-12-2026); 30 switches go by addresses of the original's code |
 | d | The assets loaded by name | No. The game loads none of the files `tools/assets` extracts |
 | e | The closing list: coverage, names and descriptions, files by subject, the README, a build from nothing | No |
 | f | An SDL build for Windows, from nothing, played by Sebas | Not started. Today's build was made from nothing once, on this machine (round 1) |
-| g | 99% of the lines clean (`tools/faithful.py`, the port's rule) | **34.5%** of the decompiled C's lines (62,132 of 180,062) and 20.2% of its functions (926 of 4,579); about 34.1% with the game's code not in C yet. By the core's own rule, 77.8% and 36.9% (9-12-2026). Before the four lanes of that day it was 19.1% of 273,385 lines and 327 functions |
+| g | 99% of the lines clean (`tools/faithful.py`, the port's rule) | **38.7%** of the decompiled C's lines (70,240 of 181,606) and 20.4% of its functions (936 of 4,579); about 38.2% with the game's code not in C yet. By the core's own rule, 84.1% and 38.6% (9-12-2026). Before the lanes of floats, frames and indexed accesses it was 34.5% of 180,062 lines and 926 functions; before the four lanes of that day, 19.1% of 273,385 and 327 |
 
 **How (g) is measured.** arcade-decomp's measure, with this C's spellings and the locals' names counted too.
 Its measure does not look at those names, but the games that started with it hardly had one named after a
@@ -209,8 +209,12 @@ pads (`src/input_bridge.c` has its form).
 recorded state, 1-12-2026): they press only A in play, which is the boost, and five of them said otherwise till
 then. The three of combat fire, hit and kill. The eleven last 471 seconds in all, 60 at the longest, and the
 three of combat 220. The table counts the levels' 50 references too (`tests/scenarios/levels/`), which load a level and play it for
-some seconds; the default run leaves them out, and they are run by their name. **On the four lanes' merged build
-(9-12-2026, evening)** the fourteen of the default run and the 53 levels (with `m101_won`, which wins a mission, and
+some seconds; the default run leaves them out, and they are run by their name. **On the build with upstream and the
+lanes of floats, frames and indexed accesses merged** (9 to 10-12-2026) the fourteen of the default run and the 53
+levels were each as their reference at the first run, none stopped by the watchdog (`m101_won` took 1,032 of its
+1,170 seconds), `tools/check_pads.py` had 0 of 23 checks failed, and `verify_c.py --decompiled` failed in the same 17
+functions as on the build before the lanes (16 differ, 1 faults), none more and none less. **Before them, on the four lanes'
+merged build (9-12-2026, evening)** the fourteen of the default run and the 53 levels (with `m101_won`, which wins a mission, and
 the two lost ones of `m301`) were each as their reference: every picture, and the state and the sound where the
 scenario records them. `levels/m202`, `levels/v1302` and `levels/v202` passed on their second run: in the first the
 run's wall-clock watchdog stopped them (exit code 3; none of the dumps taken other than its reference), with the
@@ -540,7 +544,10 @@ failed.
   written again once (the analysis worked out again): 4,572 checked, 0 with problems, 457,200 runs, none cut short,
   the C the same, byte for byte (360 s). **Again on 9-12-2026**, with the four lanes of (g) merged: 4,579 checked,
   0 with problems, 249,547 states in the walk, none cut short, and the C that one thread writes is the same byte
-  for byte as the C that sixteen write (`--threads`, 16 on the free-threaded Python).
+  for byte as the C that sixteen write (`--threads`, 16 on the free-threaded Python). **Again on 9-12-2026**, with
+arcade-decomp's and console-decomp's `origin/main` and the lanes of floats, frames and indexed accesses merged:
+4,579 checked, 0 with problems, 249,547 states, none cut short, and the C the check writes the same byte for byte
+as the build's. Upstream alone, before the lanes, left the C byte for byte as it was.
 - Of 25,639 faults put into copies of the trees, the walk sees 25,540; the other 99 change nothing, each for a
   reason looked at. The first version let by one that did, equal code of another block: it now asks for
   the very same statements.
@@ -564,7 +571,8 @@ the C, 12,845 bytes (`py -u tools/code_left.py` lists them with their bytes; `to
 ranges of `functions.json`, says 315 entries and 14,256 bytes; 116,373 bytes and 474 entries on 30-11-2026). All of
 them wait for Bink: the movies' chain, the main menu and the game's start (`GameMain...`, `GameLogosPlay`,
 `LegalScreenPlay`, `MainMenuScreenUpdate...`, `MoviePlay`, `LevelPlayMovie`, `vcMovie...`). The C has 4,579
-functions and pieces of them. Of the causes that kept them out, two are known to be waiting besides Bink:
+functions and pieces of them (18 entries and 12,845 bytes still with the lanes of floats, frames and indexed
+accesses merged). Of the causes that kept them out, two are known to be waiting besides Bink:
 `LegalScreenPlay` has a call with no arguments whose marker reads over the double its function has just stored (two of
 its slots share bytes), and `MainMenuScreenUpdate` a `crt_sprintf` with no count of its arguments and the movies'
 `BinkOpen`, "a pop where ESP is not known".
@@ -890,15 +898,15 @@ comes out clean only with both gone, so the last column does not add up to the w
 
 | What is left | Lines with it | Clean with only that gone |
 |---|---:|---:|
-| registers | 90,781 | 55,629 |
-| memory at a computed address | 37,090 | 6,567 |
-| slots and arguments | 12,478 | 5,700 |
-| x87 names | 8,634 | 3,414 |
-| the guest's stack | 5,593 | 5,238 |
-| calls the recompiled way | 2,650 | 560 |
-| the CPU's flags | 1,162 | 579 |
-| places without a field | 1,132 | 780 |
-| control flags | 613 | 479 |
+| registers | 88,945 | 58,802 |
+| memory at a computed address | 25,912 | 1,819 |
+| slots and arguments | 12,475 | 6,227 |
+| x87 names | 8,634 | 4,217 |
+| the guest's stack | 5,593 | 5,254 |
+| calls the recompiled way | 2,650 | 570 |
+| the CPU's flags | 1,162 | 589 |
+| places without a field | 1,132 | 788 |
+| control flags | 613 | 481 |
 | switches on code addresses | 274 | 242 |
 | copy-backs | 263 | 6 |
 | partial writes | 211 | 3 |
@@ -909,13 +917,18 @@ locals' names, the guest's stack) against the C before them (`a8eabcd`): 273,385
 327 to 926, registers 152,869 to 90,781, the guest's stack 55,626 to 5,593, calls the recompiled way 18,110 to 2,650,
 slots and arguments 21,536 to 12,478, x87 names 9,181 to 8,634, floats carried as bits 7,022 to 6,385. One count
 rose: memory at a computed address, 29,586 to 37,090, because the guest's frame is now read and written as
-`MEM32(frame + n)`, which no longer counts as `g_esp` (some 17,900 lines).
+`MEM32(frame + n)`, which no longer counts as `g_esp` (some 17,900 lines). Three lanes more the same day, against
+the C of `bf27ed4`: floats move as floats (457 variables in 172 functions declared `float`; carried as their bits
+6,385 lines to 2,857), the guest frames of 703 functions written as typed members (`local->at_N`; accesses at
+`MEMxx(frame...)` 12,840 lines to 1,354) and 211 of the 274 indexed accesses into typed records as array elements;
+memory at a computed address 37,090 to 25,912, clean lines 62,132 to 70,240 (34.5% to 38.7%), clean functions
+926 to 936, total lines 180,062 to 181,606.
 
 - **The locals' names**: `decompile.py` names a local by what it holds (the field it is read from, the structure
   read through it, the handle or object the typing says, or the variable it copies; `--register-names` and
-  `--no-def-names` compare, `--hint-stats` says what named each). Left: 90,781 lines with a register's name, of the
-  values the typing says nothing of. Not merged yet: 7060e91 on `claude/g-local-names-4e7c04`, the handles named for
-  a structure as `NAME_handle` (symbol names only). XL (old 560).
+  `--no-def-names` compare, `--hint-stats` says what named each). Left: 88,945 lines with a register's name, of the
+  values the typing says nothing of. A handle named for its structure is `NAME_handle` (58 parameters, 35 fields).
+  XL (old 560).
 - **The guest's stack**: 952 functions have a frame of locals in C and 31 keep all their stack in memory, where
   `g_esp` is still read: callees that count their arguments by their callers with no count
   (`PlayerRespawnUnit`, `MissionCompleteScreenDrawText`, `SniperScreen_Startup`, `SpeechStreamOpen`,
@@ -934,12 +947,15 @@ rose: memory at a computed address, 29,586 to 37,090, because the guest's frame 
   block (737) or the return hands back another register (123) (build output). S-M.
 - **Stack slots named by their place or the register they save**, with the arguments named by their place: 12,478
   lines. L. (old 2225)
-- **Memory at a computed address**: 37,090 lines, of which the frame's accesses are the larger part. L-XL (old
+- **Memory at a computed address**: 25,912 lines. The frames not typed (1,354 lines at `MEMxx(frame...)`) and 63 of
+  the 274 indexed accesses into typed records are part of it. L-XL (old
   2159-2168). The memory report's #5 and #6 (a table's field at a computed record; typed tables and strides): S-M
   (old 846-848). Its #3, #8 and #10 to #13, and `infer_param_structs` again now that the stack is lifted: L (old
   2159-2163). `local ... STRUCT`, and a structure handed to a callee and back: M (old 2086-2087).
-- Floats named by their depth in the x87 (f0...): 8,634 lines. L. (old 646) Floats carried as their bits: 6,385,
-  some of them a constant stored as its bits: M (old 2111-2117).
+- Floats named by their depth in the x87 (f0...): 8,634 lines. L. (old 646) Floats carried as their bits: 2,857,
+  some of them a constant stored as its bits: M (old 2111-2117). Of those, 682 lines read a member of a typed frame
+  with `x87_float(local->...)`: the floats' lane alone left 2,203, and the frames' members are integers. Declaring
+  the members that only hold floats `float` is the next step: S-M.
 - **The x87 in the C as plain C** (9-12-2026; far down the order). The C's x87 registers are `double`s rounded
   as the control word says, so what the C does is portable; what ties it to the recompiler and the host is:
   (1) the guest's state it reads, `g_fp_control_word` and `g_fp_cc`, and `g_fp_stack`/`g_fp_top` for the float a
