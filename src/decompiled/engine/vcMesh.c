@@ -22,9 +22,9 @@ void MeshApplyColorScaleOffset(uint32_t material, uint32_t color, uint32_t base_
 	MEMF(color_2 + 4u) = (float)x87_round(x87_round((double)LevelAmbientColor(1) * FLOAT_AT(material_2 + 4u)) + FLOAT_AT(material_2 + 0x28u));
 	MEMF(color_2 + 8u) = (float)x87_round(x87_round((double)LevelAmbientColor(2) * FLOAT_AT(material_2 + 8u)) + FLOAT_AT(material_2 + 0x2Cu));
 	color_rgb = base_color;
-	ColorRGB_red_BITS(color_rgb) = MEM32(material_2);
-	ColorRGB_green_BITS(color_rgb) = MEM32(material_2 + 4u);
-	ColorRGB_blue_BITS(color_rgb) = MEM32(material_2 + 8u);
+	ColorRGB_red(color_rgb) = MEMF(material_2);
+	ColorRGB_green(color_rgb) = MEMF(material_2 + 4u);
+	ColorRGB_blue(color_rgb) = MEMF(material_2 + 8u);
 }
 
 /* Reads arg2 mesh records of 0x94 bytes each from the file, filling each record's fields through
@@ -1757,9 +1757,9 @@ void SceneBuildVisibleObjectLists(uint32_t manager, uint32_t camera)
 		if (MEM32(vc_physique_manager + model_index * 4u + 0xC0u) != 0u && MEM32(vc_physique_manager + (CosmeticUnit_swatch_index(cosmetic_unit) + model_index * 4u) * 9u * 4u + 0xD0u) != 0u && MEM32(vc_physique_manager + CosmeticUnit_state(cosmetic_unit) * 4u + 0x310u) != 0u)
 		{
 			ebx = cosmetic_unit + 0x24u;
-			MEM32(frame + 0xCu) = CosmeticUnit_position_BITS(cosmetic_unit)[0];
-			MEM32(frame + 0x10u) = CosmeticUnit_position_BITS(cosmetic_unit)[1];
-			MEM32(frame + 0x14u) = CosmeticUnit_position_BITS(cosmetic_unit)[2];
+			MEMF(frame + 0xCu) = CosmeticUnit_position(cosmetic_unit)[0];
+			MEMF(frame + 0x10u) = CosmeticUnit_position(cosmetic_unit)[1];
+			MEMF(frame + 0x14u) = CosmeticUnit_position(cosmetic_unit)[2];
 			eax = PlaneSetClassifySphere(camera_2 + 0x90u, frame + 0xCu, saved_eax);
 			if (eax != 0u)
 			{
@@ -2544,7 +2544,7 @@ uint32_t MeshDrawIndexedGeometry(uint32_t edx, uint32_t object, uint32_t arg1, u
 	g_edx = frame + 0x10u;
 	x86_call(D3DDevice_SetVertexShaderConstant4, 0x001462C8u, 0);
 	MEMF(frame + 4u) = (float)x87_round(1.0 - stack);
-	MEM32(frame) = float_to_bits(stack);
+	MEMF(frame) = stack;
 	MEM32(frame + 8u) = 0u;
 	MEM32(frame + 0xCu) = 0x3F800000u;
 	g_ecx = 0x64u;

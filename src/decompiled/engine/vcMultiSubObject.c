@@ -251,14 +251,14 @@ void QuaternionToMatrix(uint32_t eax, uint32_t ecx, uint32_t edx)
 	stack_10 = (float)x87_round(f0 * (double)Quaternion_w(ecx));
 	f0 = x87_round(t1 * (double)Quaternion_w(ecx));
 	f1 = x87_round(stack_20 * (double)Quaternion_w(ecx));
-	Matrix4x4_translation_x_BITS(eax) = Vector3_x_BITS(edx);
-	Matrix4x4_translation_y_BITS(eax) = Vector3_y_BITS(edx);
-	Matrix4x4_translation_z_BITS(eax) = Vector3_z_BITS(edx);
+	Matrix4x4_translation_x(eax) = Vector3_x(edx);
+	Matrix4x4_translation_y(eax) = Vector3_y(edx);
+	Matrix4x4_translation_z(eax) = Vector3_z(edx);
 	Matrix4x4_xx(eax) = (float)x87_round(1.0 - x87_round((double)stack_18 + stack_8));
-	Matrix4x4_xw_BITS(eax) = 0u;
-	Matrix4x4_yw_BITS(eax) = 0u;
-	Matrix4x4_zw_BITS(eax) = 0u;
-	Matrix4x4_translation_w_BITS(eax) = 0x3F800000u;
+	Matrix4x4_xw(eax) = 0.0f;
+	Matrix4x4_yw(eax) = 0.0f;
+	Matrix4x4_zw(eax) = 0.0f;
+	Matrix4x4_translation_w(eax) = 1.0;
 	Matrix4x4_yx(eax) = (float)x87_round(stack_1C - f1);
 	Matrix4x4_zx(eax) = (float)x87_round(f0 + stack_14);
 	Matrix4x4_xy(eax) = (float)x87_round(f1 + stack_1C);
@@ -1213,9 +1213,9 @@ uint32_t ObjectSetNodePosition(uint32_t handle, uint32_t node, uint32_t position
 		eax = vcObjectCacheData;
 	vector3 = position;
 	eax += node * 0x3Cu;
-	MEM32(eax + 0x29Cu) = Vector3_x_BITS(vector3);
-	MEM32(eax + 0x2A0u) = Vector3_y_BITS(vector3);
-	MEM32(eax + 0x2A4u) = Vector3_z_BITS(vector3);
+	MEMF(eax + 0x29Cu) = Vector3_x(vector3);
+	MEMF(eax + 0x2A0u) = Vector3_y(vector3);
+	MEMF(eax + 0x2A4u) = Vector3_z(vector3);
 	return eax;
 }
 
@@ -1683,18 +1683,18 @@ uint32_t ObjectGetBoneTransform(uint32_t handle, uint32_t node, uint32_t matrix,
 		ecx = vcObjectCacheData;
 		eax = node << 6;
 		matrix3x3 = matrix;
-		Matrix3x3_xx_BITS(matrix3x3) = MEM32(eax + MEM32(ecx + 0xD0u));
-		Matrix3x3_xy_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x10u);
-		Matrix3x3_xz_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x20u);
-		Matrix3x3_yx_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 4u);
-		Matrix3x3_yy_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x14u);
-		Matrix3x3_yz_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x24u);
-		Matrix3x3_zx_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 8u);
-		Matrix3x3_zy_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x18u);
-		Matrix3x3_zz_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x28u);
+		Matrix3x3_xx(matrix3x3) = MEMF(eax + MEM32(ecx + 0xD0u));
+		Matrix3x3_xy(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x10u);
+		Matrix3x3_xz(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x20u);
+		Matrix3x3_yx(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 4u);
+		Matrix3x3_yy(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x14u);
+		Matrix3x3_yz(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x24u);
+		Matrix3x3_zx(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 8u);
+		Matrix3x3_zy(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x18u);
+		Matrix3x3_zz(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x28u);
 		vector3 = position;
-		Vector3_x_BITS(vector3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x30u);
-		Vector3_y_BITS(vector3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x34u);
+		Vector3_x(vector3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x30u);
+		Vector3_y(vector3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x34u);
 		eax = MEM32(MEM32(ecx + 0xD0u) + eax + 0x38u);
 		Vector3_z_BITS(vector3) = eax;
 		return eax;
@@ -1704,18 +1704,18 @@ uint32_t ObjectGetBoneTransform(uint32_t handle, uint32_t node, uint32_t matrix,
 		ecx = 0u;
 		eax = node << 6;
 		matrix3x3 = matrix;
-		Matrix3x3_xx_BITS(matrix3x3) = MEM32(eax + MEM32(ecx + 0xD0u));
-		Matrix3x3_xy_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x10u);
-		Matrix3x3_xz_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x20u);
-		Matrix3x3_yx_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 4u);
-		Matrix3x3_yy_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x14u);
-		Matrix3x3_yz_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x24u);
-		Matrix3x3_zx_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 8u);
-		Matrix3x3_zy_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x18u);
-		Matrix3x3_zz_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x28u);
+		Matrix3x3_xx(matrix3x3) = MEMF(eax + MEM32(ecx + 0xD0u));
+		Matrix3x3_xy(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x10u);
+		Matrix3x3_xz(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x20u);
+		Matrix3x3_yx(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 4u);
+		Matrix3x3_yy(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x14u);
+		Matrix3x3_yz(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x24u);
+		Matrix3x3_zx(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 8u);
+		Matrix3x3_zy(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x18u);
+		Matrix3x3_zz(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x28u);
 		vector3 = position;
-		Vector3_x_BITS(vector3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x30u);
-		Vector3_y_BITS(vector3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x34u);
+		Vector3_x(vector3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x30u);
+		Vector3_y(vector3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x34u);
 		eax = MEM32(MEM32(ecx + 0xD0u) + eax + 0x38u);
 		Vector3_z_BITS(vector3) = eax;
 		return eax;
@@ -1726,18 +1726,18 @@ uint32_t ObjectGetBoneTransform(uint32_t handle, uint32_t node, uint32_t matrix,
 	ecx = eax;
 	eax = node << 6;
 	matrix3x3 = matrix;
-	Matrix3x3_xx_BITS(matrix3x3) = MEM32(eax + MEM32(ecx + 0xD0u));
-	Matrix3x3_xy_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x10u);
-	Matrix3x3_xz_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x20u);
-	Matrix3x3_yx_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 4u);
-	Matrix3x3_yy_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x14u);
-	Matrix3x3_yz_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x24u);
-	Matrix3x3_zx_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 8u);
-	Matrix3x3_zy_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x18u);
-	Matrix3x3_zz_BITS(matrix3x3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x28u);
+	Matrix3x3_xx(matrix3x3) = MEMF(eax + MEM32(ecx + 0xD0u));
+	Matrix3x3_xy(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x10u);
+	Matrix3x3_xz(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x20u);
+	Matrix3x3_yx(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 4u);
+	Matrix3x3_yy(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x14u);
+	Matrix3x3_yz(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x24u);
+	Matrix3x3_zx(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 8u);
+	Matrix3x3_zy(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x18u);
+	Matrix3x3_zz(matrix3x3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x28u);
 	vector3 = position;
-	Vector3_x_BITS(vector3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x30u);
-	Vector3_y_BITS(vector3) = MEM32(MEM32(ecx + 0xD0u) + eax + 0x34u);
+	Vector3_x(vector3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x30u);
+	Vector3_y(vector3) = MEMF(MEM32(ecx + 0xD0u) + eax + 0x34u);
 	eax = MEM32(MEM32(ecx + 0xD0u) + eax + 0x38u);
 	Vector3_z_BITS(vector3) = eax;
 	return eax;
@@ -1767,22 +1767,22 @@ uint32_t ObjectSetBoneTransform(uint32_t handle, uint32_t node, uint32_t matrix,
 		ecx = vcObjectCacheData;
 	matrix3x3 = matrix;
 	eax = node << 6;
-	MEM32(eax + MEM32(ecx + 0xD0u)) = Matrix3x3_xx_BITS(matrix3x3);
-	MEM32(MEM32(ecx + 0xD0u) + eax + 4u) = Matrix3x3_yx_BITS(matrix3x3);
-	MEM32(MEM32(ecx + 0xD0u) + eax + 8u) = Matrix3x3_zx_BITS(matrix3x3);
+	MEMF(eax + MEM32(ecx + 0xD0u)) = Matrix3x3_xx(matrix3x3);
+	MEMF(MEM32(ecx + 0xD0u) + eax + 4u) = Matrix3x3_yx(matrix3x3);
+	MEMF(MEM32(ecx + 0xD0u) + eax + 8u) = Matrix3x3_zx(matrix3x3);
 	MEM32(MEM32(ecx + 0xD0u) + eax + 0xCu) = esi;
-	MEM32(MEM32(ecx + 0xD0u) + eax + 0x10u) = Matrix3x3_xy_BITS(matrix3x3);
-	MEM32(MEM32(ecx + 0xD0u) + eax + 0x14u) = Matrix3x3_yy_BITS(matrix3x3);
-	MEM32(MEM32(ecx + 0xD0u) + eax + 0x18u) = Matrix3x3_zy_BITS(matrix3x3);
+	MEMF(MEM32(ecx + 0xD0u) + eax + 0x10u) = Matrix3x3_xy(matrix3x3);
+	MEMF(MEM32(ecx + 0xD0u) + eax + 0x14u) = Matrix3x3_yy(matrix3x3);
+	MEMF(MEM32(ecx + 0xD0u) + eax + 0x18u) = Matrix3x3_zy(matrix3x3);
 	MEM32(MEM32(ecx + 0xD0u) + eax + 0x1Cu) = esi;
-	MEM32(MEM32(ecx + 0xD0u) + eax + 0x20u) = Matrix3x3_xz_BITS(matrix3x3);
-	MEM32(MEM32(ecx + 0xD0u) + eax + 0x24u) = Matrix3x3_yz_BITS(matrix3x3);
-	MEM32(MEM32(ecx + 0xD0u) + eax + 0x28u) = Matrix3x3_zz_BITS(matrix3x3);
+	MEMF(MEM32(ecx + 0xD0u) + eax + 0x20u) = Matrix3x3_xz(matrix3x3);
+	MEMF(MEM32(ecx + 0xD0u) + eax + 0x24u) = Matrix3x3_yz(matrix3x3);
+	MEMF(MEM32(ecx + 0xD0u) + eax + 0x28u) = Matrix3x3_zz(matrix3x3);
 	MEM32(MEM32(ecx + 0xD0u) + eax + 0x2Cu) = esi;
 	vector3 = position;
-	MEM32(MEM32(ecx + 0xD0u) + eax + 0x30u) = Vector3_x_BITS(vector3);
-	MEM32(MEM32(ecx + 0xD0u) + eax + 0x34u) = Vector3_y_BITS(vector3);
-	MEM32(MEM32(ecx + 0xD0u) + eax + 0x38u) = Vector3_z_BITS(vector3);
+	MEMF(MEM32(ecx + 0xD0u) + eax + 0x30u) = Vector3_x(vector3);
+	MEMF(MEM32(ecx + 0xD0u) + eax + 0x34u) = Vector3_y(vector3);
+	MEMF(MEM32(ecx + 0xD0u) + eax + 0x38u) = Vector3_z(vector3);
 	MEM32(MEM32(ecx + 0xD0u) + eax + 0x3Cu) = 0x3F800000u;
 	return eax;
 }
@@ -2261,13 +2261,13 @@ void TransformTrackSample(uint32_t edx, uint32_t esi, uint32_t position)
 		Vector3_z(vector3_2) = (float)t7;
 		return;
 	}
-	Quaternion_x_BITS(edx) = MEM32(edi);
-	Quaternion_y_BITS(edx) = MEM32(edi + 4u);
-	Quaternion_z_BITS(edx) = MEM32(edi + 8u);
-	Quaternion_w_BITS(edx) = MEM32(edi + 0xCu);
-	Vector3_x_BITS(vector3) = MEM32(edi + 0x10u);
-	Vector3_y_BITS(vector3) = MEM32(edi + 0x14u);
-	Vector3_z_BITS(vector3) = MEM32(edi + 0x18u);
+	Quaternion_x(edx) = MEMF(edi);
+	Quaternion_y(edx) = MEMF(edi + 4u);
+	Quaternion_z(edx) = MEMF(edi + 8u);
+	Quaternion_w(edx) = MEMF(edi + 0xCu);
+	Vector3_x(vector3) = MEMF(edi + 0x10u);
+	Vector3_y(vector3) = MEMF(edi + 0x14u);
+	Vector3_z(vector3) = MEMF(edi + 0x18u);
 }
 
 /* Samples the transform states eax and edx with TransformTrackSample and, when arg0 is non-zero and the
@@ -2357,14 +2357,14 @@ uint32_t AnimationKeyframeInterpolate(uint32_t edx, uint32_t esi, uint32_t posit
 		VectorLerp(saved_position, edi + 0x10u, ebx + 0x10u, MEM32(esi + 0x1Cu));
 		return 1u;
 	}
-	Quaternion_x_BITS(edx) = MEM32(edi);
-	Quaternion_y_BITS(edx) = MEM32(edi + 4u);
-	Quaternion_z_BITS(edx) = MEM32(edi + 8u);
-	Quaternion_w_BITS(edx) = MEM32(edi + 0xCu);
+	Quaternion_x(edx) = MEMF(edi);
+	Quaternion_y(edx) = MEMF(edi + 4u);
+	Quaternion_z(edx) = MEMF(edi + 8u);
+	Quaternion_w(edx) = MEMF(edi + 0xCu);
 	vector3 = position;
-	Vector3_x_BITS(vector3) = MEM32(edi + 0x10u);
-	Vector3_y_BITS(vector3) = MEM32(edi + 0x14u);
-	Vector3_z_BITS(vector3) = MEM32(edi + 0x18u);
+	Vector3_x(vector3) = MEMF(edi + 0x10u);
+	Vector3_y(vector3) = MEMF(edi + 0x14u);
+	Vector3_z(vector3) = MEMF(edi + 0x18u);
 	return 1u;
 }
 
@@ -3518,7 +3518,7 @@ uint32_t MotionEntrySwitchMotion(uint32_t eax, uint32_t entry, uint32_t motion_h
 	motion_entry = entry;
 	MotionEntry_previous_motion(motion_entry) = MotionEntry_motion(motion_entry);
 	MEM32(motion_entry + 0x10u) = MEM32(motion_entry + 0x14u);
-	MotionEntry_previous_time_BITS(motion_entry) = MotionEntry_time_BITS(motion_entry);
+	MotionEntry_previous_time(motion_entry) = MotionEntry_time(motion_entry);
 	previous_motion = MotionEntry_previous_motion(motion_entry);
 	MotionEntry_motion(motion_entry) = motion_handle_2;
 	esi = vcObjectCacheHandle;
@@ -4147,7 +4147,7 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 						stack_A4 = saved_camera;
 					}
 					draw_record = ArrayAppendSlot(edx, stack_A4, stack_A0);
-					DrawRecord_depth_BITS(draw_record) = MEM32(frame + 8u);
+					DrawRecord_depth(draw_record) = MEMF(frame + 8u);
 					DrawRecord_draw(draw_record) = MeshDrawIndexed_VA;
 					DrawRecord_object(draw_record) = saved_handle;
 					MEM32(draw_record + 0x48u) = ebp;
@@ -4473,7 +4473,7 @@ uint32_t vcMultiSubObject_Copy(uint32_t handle, uint32_t source)
 		stack = esi;
 	}
 	vc_multi_sub_object = source;
-	MEM32(esi + 0xC4u) = vcMultiSubObject_hit_radius_BITS(vc_multi_sub_object);
+	MEMF(esi + 0xC4u) = vcMultiSubObject_hit_radius(vc_multi_sub_object);
 	MultiSubObjectAssign(ebx, vcMultiSubObject_main_object(vc_multi_sub_object));
 	ObjectSetNodeArray(ebx, vcMultiSubObject_aim_node_count(vc_multi_sub_object), vc_multi_sub_object + 0x294u);
 	ecx = 0u;

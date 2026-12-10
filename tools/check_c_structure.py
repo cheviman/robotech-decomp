@@ -612,6 +612,7 @@ class Checker:
         self.split_loop_entries, self.structure, self.structured = \
             structure.split_loop_entries, structure.structure, structure.structured
         self.write_once, self.switch_index = decompile.write_once, decompile.core_emit.switch_index
+        self.write = decompile.core_emit.FunctionWriter.write
         self.caught = collections.Counter()     # faults, by (kind, "put", "walk", "runs" or "runs alone")
         self.missed = []                        # the faults the walk lets by
         self.seconds = collections.Counter()
@@ -651,7 +652,16 @@ class Checker:
         structure.structure = self.structuring
         structure.structured = self.checking
         decompile.core_emit.switch_index = self.indexing
+        decompile.core_emit.FunctionWriter.write = lambda writer: self.printing(writer)
         decompile.write_once = self.writing
+
+    def printing(self, writer):
+        """FunctionWriter.write: a writer that has yet to print its function's tree, which another may have
+        printed (decompile.py writes a function again for its floats), has its switches counted anew."""
+        check = self.checks.get(writer.function.entry)
+        if check is not None and writer.written is None:
+            check.written, check.indexed = 0, []
+        return self.write(writer)
 
     def writing(self, *arguments):
         self.again()

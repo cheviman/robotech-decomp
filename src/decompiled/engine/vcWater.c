@@ -173,23 +173,23 @@ uint32_t WaterQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 	DrawRecord_sort_order(draw_record) = MEM32(ebx + 0x40u);
 	f0 = Vector3Dot(frame + 0x18u, frame);
 	DrawRecord_depth(draw_record) = (float)x87_round(f0 - FLOAT_AT(frame + 0x24u));
-	Matrix4x4_xx_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(edi);
-	Matrix4x4_xy_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(edi + 0xCu);
-	Matrix4x4_xz_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(edi + 0x18u);
-	Matrix4x4_xw_BITS(DrawRecord_transform_VA(draw_record)) = 0u;
-	Matrix4x4_yx_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(edi + 4u);
-	Matrix4x4_yy_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(edi + 0x10u);
-	Matrix4x4_yz_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(edi + 0x1Cu);
-	Matrix4x4_yw_BITS(DrawRecord_transform_VA(draw_record)) = 0u;
-	Matrix4x4_zx_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(edi + 8u);
-	Matrix4x4_zy_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(edi + 0x14u);
-	Matrix4x4_zz_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(edi + 0x20u);
-	Matrix4x4_zw_BITS(DrawRecord_transform_VA(draw_record)) = 0u;
-	Matrix4x4_translation_x_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(edi + 0x24u);
-	Matrix4x4_translation_y_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(edi + 0x28u);
+	Matrix4x4_xx(DrawRecord_transform_VA(draw_record)) = MEMF(edi);
+	Matrix4x4_xy(DrawRecord_transform_VA(draw_record)) = MEMF(edi + 0xCu);
+	Matrix4x4_xz(DrawRecord_transform_VA(draw_record)) = MEMF(edi + 0x18u);
+	Matrix4x4_xw(DrawRecord_transform_VA(draw_record)) = 0.0f;
+	Matrix4x4_yx(DrawRecord_transform_VA(draw_record)) = MEMF(edi + 4u);
+	Matrix4x4_yy(DrawRecord_transform_VA(draw_record)) = MEMF(edi + 0x10u);
+	Matrix4x4_yz(DrawRecord_transform_VA(draw_record)) = MEMF(edi + 0x1Cu);
+	Matrix4x4_yw(DrawRecord_transform_VA(draw_record)) = 0.0f;
+	Matrix4x4_zx(DrawRecord_transform_VA(draw_record)) = MEMF(edi + 8u);
+	Matrix4x4_zy(DrawRecord_transform_VA(draw_record)) = MEMF(edi + 0x14u);
+	Matrix4x4_zz(DrawRecord_transform_VA(draw_record)) = MEMF(edi + 0x20u);
+	Matrix4x4_zw(DrawRecord_transform_VA(draw_record)) = 0.0f;
+	Matrix4x4_translation_x(DrawRecord_transform_VA(draw_record)) = MEMF(edi + 0x24u);
+	Matrix4x4_translation_y(DrawRecord_transform_VA(draw_record)) = MEMF(edi + 0x28u);
 	eax = stack_7C;
-	Matrix4x4_translation_z_BITS(DrawRecord_transform_VA(draw_record)) = MEM32(edi + 0x2Cu);
-	Matrix4x4_translation_w_BITS(DrawRecord_transform_VA(draw_record)) = 0x3F800000u;
+	Matrix4x4_translation_z(DrawRecord_transform_VA(draw_record)) = MEMF(edi + 0x2Cu);
+	Matrix4x4_translation_w(DrawRecord_transform_VA(draw_record)) = 1.0;
 	DrawRecord_sort_handle(draw_record) = MEM32(edi + 0xBCu);
 	MEM32(draw_record + 0x54u) = eax;
 	g_esp = g_esp + 0x78u;
@@ -719,10 +719,10 @@ void WaterSlopeKeyFindOrAdd(uint32_t grid, uint32_t positions, uint32_t left_col
 	}
 	eax = edx << 4;
 	MEMF(eax + GridSlopeKeys_VA) = (float)f0;
-	MEM32(eax + GridSlopeKey_right_height_VA(GridSlopeKeys_VA)) = float_to_bits(stack_C);
-	MEM32(eax + GridSlopeKey_below_height_VA(GridSlopeKeys_VA)) = float_to_bits(stack_8);
+	MEMF(eax + GridSlopeKey_right_height_VA(GridSlopeKeys_VA)) = stack_C;
+	MEMF(eax + GridSlopeKey_below_height_VA(GridSlopeKeys_VA)) = stack_8;
 	edx++;
-	MEM32(eax + GridSlopeKey_above_height_VA(GridSlopeKeys_VA)) = float_to_bits(stack);
+	MEMF(eax + GridSlopeKey_above_height_VA(GridSlopeKeys_VA)) = stack;
 	GridSlopeKeyCount = edx;
 	eax = edx;
 	*p_eax = eax;
@@ -832,10 +832,10 @@ void WaterComputeSlopeNormals(uint32_t amplitude)
 
 	eax = GridSlopeKeyCount;
 	edi = 0u;
-	Vector4_x_BITS(GridSlopeNormals(0)) = 0u;
-	Vector4_y_BITS(GridSlopeNormals(0)) = 0x3F800000u;
-	Vector4_z_BITS(GridSlopeNormals(0)) = 0u;
-	Vector4_w_BITS(GridSlopeNormals(0)) = 0u;
+	Vector4_x(GridSlopeNormals(0)) = 0.0f;
+	Vector4_y(GridSlopeNormals(0)) = 1.0;
+	Vector4_z(GridSlopeNormals(0)) = 0.0f;
+	Vector4_w(GridSlopeNormals(0)) = 0.0f;
 	if ((int32_t)eax <= 0)
 		return;
 	esi = 0u;
@@ -889,9 +889,9 @@ void WaterBuildMesh(uint32_t water)
 	eax = g_eax;
 	vc_water = eax;
 	MEM32(frame + 4u) = vc_water;
-	Vector4_x_BITS(GridSlopeNormals(0)) = 0u;
-	Vector4_y_BITS(GridSlopeNormals(0)) = 0x3F800000u;
-	Vector4_z_BITS(GridSlopeNormals(0)) = 0u;
+	Vector4_x(GridSlopeNormals(0)) = 0.0f;
+	Vector4_y(GridSlopeNormals(0)) = 1.0;
+	Vector4_z(GridSlopeNormals(0)) = 0.0f;
 	if (esi != 0u)
 		x86_rep_stos32(vc_water, 0u, esi);
 	esi = 1u;
@@ -1065,7 +1065,7 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 	g_ecx = 0x6Cu;
 	g_edx = frame + 0x58u;
 	x86_call(D3DDevice_SetVertexShaderConstant4, 0x0014269Fu, 0);
-	MEM32(frame + 4u) = float_to_bits(stack_9C);
+	MEMF(frame + 4u) = stack_9C;
 	MEM32(frame) = 0x3F800000u;
 	MEM32(frame + 8u) = 0x3F800000u;
 	MEM32(frame + 0xCu) = 0u;
@@ -1104,7 +1104,7 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 	x86_call(D3DDevice_SetVertexShaderConstant1, 0x00142799u, 0);
 	t1 = (double)Camera_position(camera_3)[2];
 	f1 = (double)Camera_position(camera_3)[0];
-	MEM32(frame + 4u) = Camera_position_BITS(camera_3)[1];
+	MEMF(frame + 4u) = Camera_position(camera_3)[1];
 	f1 = x87_round(f1 / FLOAT_AT(frame + 0x14u));
 	MEM32(frame + 0xCu) = 0x3F800000u;
 	MEMF(frame) = (float)-f1;

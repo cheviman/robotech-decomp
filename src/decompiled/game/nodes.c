@@ -1311,7 +1311,7 @@ uint32_t LinkNodeStep(uint32_t eax, uint32_t node)
 		f0 = (double)(int32_t)eax_2;
 		LinkNode_target_param(node) = (float)f0;
 		if (f0 >= 1e+04)
-			LinkNode_target_param_BITS(node) = 0x461C3C00u;
+			LinkNode_target_param(node) = 9999.0;
 		eax = LinkNodeMoveAlongSpline(LinkNode_target(node), Node_parent(node), x87_ftol((double)LinkNode_target_param(node)));
 		LinkNode_target_param(node) = (float)x87_round((double)LinkNode_target_param(node) * 0.0001f);
 		return eax;
@@ -1345,23 +1345,22 @@ uint32_t LinkNodeUpdate(uint32_t eax, uint32_t entry, uint32_t object)
    the saved angles and the spin, and installs LinkNodeUpdate. */
 void LinkNodeInitialize(uint32_t handle, uint32_t node, uint32_t data, uint32_t entry)
 {
-	uint32_t argument = 0, ecx = 0;
+	uint32_t argument = 0;
 	uint32_t saved_entry = 0;
 
 	saved_entry = entry;
 	NodeInitFromStart(handle, data);
-	ecx = 0u;
 	LinkNode_target(node) = 0u;
 	argument = NodeStart_argument(data);
 	if ((int32_t)argument > 0)
 		LinkNode_target(node) = argument;
-	LinkNode_angle_step_BITS(node)[0] = ecx;
-	LinkNode_angle_step_BITS(node)[1] = ecx;
-	LinkNode_angle_step_BITS(node)[2] = ecx;
-	LinkNode_parent_angles_BITS(node)[0] = ecx;
-	LinkNode_parent_angles_BITS(node)[1] = ecx;
-	LinkNode_parent_angles_BITS(node)[2] = ecx;
-	LinkNode_target_param_BITS(node) = ecx;
+	LinkNode_angle_step(node)[0] = 0.0f;
+	LinkNode_angle_step(node)[1] = 0.0f;
+	LinkNode_angle_step(node)[2] = 0.0f;
+	LinkNode_parent_angles(node)[0] = 0.0f;
+	LinkNode_parent_angles(node)[1] = 0.0f;
+	LinkNode_parent_angles(node)[2] = 0.0f;
+	LinkNode_target_param(node) = 0.0f;
 	MEM32(saved_entry + 8u) = LinkNodeUpdate_VA;
 	Node_flags(node) |= 0x40u;
 }
@@ -1380,9 +1379,9 @@ void LinkNodeApplyState(uint32_t data, uint32_t node_handle, uint32_t node)
 		GameObjectFromHandle(parent, &node_2, &ignored_2, &ignored_3);
 	else
 		node_2 = GameObjectLastObject;
-	LinkNode_parent_angles_BITS(node)[0] = Node_rotation_angles_BITS(node_2)[0];
-	LinkNode_parent_angles_BITS(node)[1] = Node_rotation_angles_BITS(node_2)[1];
-	LinkNode_parent_angles_BITS(node)[2] = Node_rotation_angles_BITS(node_2)[2];
+	LinkNode_parent_angles(node)[0] = Node_rotation_angles(node_2)[0];
+	LinkNode_parent_angles(node)[1] = Node_rotation_angles(node_2)[1];
+	LinkNode_parent_angles(node)[2] = Node_rotation_angles(node_2)[2];
 }
 
 /* The LinkNode type's state machine: how its objects answer each message in each state
@@ -1482,7 +1481,7 @@ void LinkNodeRestart(uint32_t node)
 	else if (eax == 0xEu)
 	{
 		eax = NodeGetOwnPart(target);
-		LinkNode_target_param_BITS(link_node_2) = MEM32(eax + 0x14u);
+		LinkNode_target_param(link_node_2) = MEMF(eax + 0x14u);
 	}
 	if ((double)LinkNode_angle_step(link_node_2)[0] < 0.0001f && (double)LinkNode_angle_step(link_node_2)[0] > -0.0001f && (double)LinkNode_angle_step(link_node_2)[1] < 0.0001f && (double)LinkNode_angle_step(link_node_2)[1] > -0.0001f && (double)LinkNode_angle_step(link_node_2)[2] < 0.0001f && (double)LinkNode_angle_step(link_node_2)[2] > -0.0001f)
 	{
@@ -2195,11 +2194,11 @@ void PathNodeRestart(uint32_t node_handle)
 	if (path_node_handle != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(path_node_handle, &path_node, &ignored, &ignored_2);
-		PathNode_fraction_BITS(path_node) = PathNode_start_fraction_BITS(path_node);
+		PathNode_fraction(path_node) = PathNode_start_fraction(path_node);
 		return;
 	}
 	path_node = GameObjectLastObject;
-	PathNode_fraction_BITS(path_node) = PathNode_start_fraction_BITS(path_node);
+	PathNode_fraction(path_node) = PathNode_start_fraction(path_node);
 }
 
 /* In the editor, names a path's PointNode after its number ("Control Point 01"). */
@@ -2569,16 +2568,16 @@ uint32_t PathInitialize(uint32_t node, uint32_t handle, uint32_t data, uint32_t 
 	PathNode_points(path_node) = eax;
 	eax = 0u;
 	PathNode_point_count(path_node) = 0;
-	PathNode_speed_BITS(path_node) = 0x3BA3D70Au;
+	PathNode_speed(path_node) = 0.005f;
 	MEM32(path_node + 0xECu) = 0x41F00000u;
-	PathNode_start_fraction_BITS(path_node) = 0u;
+	PathNode_start_fraction(path_node) = 0.0f;
 	MEM32(path_node + 0xDCu) = ebp;
-	PathNode_fraction_BITS(path_node) = 0u;
+	PathNode_fraction(path_node) = 0.0f;
 	MEM32(path_node + 0xF4u) = ebp;
 	MEM32(path_node + 0xE8u) = 0u;
 	PathNode_loaded_at(path_node) = vcGameTime;
 	MEM32(path_node + 0x100u) = 0u;
-	PathNode_width_BITS(path_node) = 0x41200000u;
+	PathNode_width(path_node) = 1e+01;
 	MEM32(path_node + 0x108u) = 0u;
 	if (NodeStart_argument(data) != ebp)
 	{
@@ -2587,9 +2586,9 @@ uint32_t PathInitialize(uint32_t node, uint32_t handle, uint32_t data, uint32_t 
 		return eax;
 	}
 	PathNode_flags(path_node) |= ebp;
-	Node_position_BITS(path_node)[0] = eax;
-	Node_position_BITS(path_node)[1] = eax;
-	Node_position_BITS(path_node)[2] = eax;
+	Node_position(path_node)[0] = 0.0f;
+	Node_position(path_node)[1] = 0.0f;
+	Node_position(path_node)[2] = 0.0f;
 	MEM32(path_node + 0x100u) = NodeStart_object(data);
 	return PathNodeCreatePointNodes(handle_2, path_node);
 }
@@ -2947,9 +2946,9 @@ uint32_t PathNodeAddPoint(uint32_t edx, uint32_t node_handle, uint32_t position)
 		PathNode_point_capacity(path_node_2) = point_capacity + 5u;
 	}
 	vector3 = position;
-	MEM32(((uint32_t)PathNode_point_count(path_node_2) << 5) + PathNode_points(path_node_2)) = Vector3_x_BITS(vector3);
-	MEM32(((uint32_t)PathNode_point_count(path_node_2) << 5) + PathNode_points(path_node_2) + 4u) = Vector3_y_BITS(vector3);
-	MEM32(((uint32_t)PathNode_point_count(path_node_2) << 5) + PathNode_points(path_node_2) + 8u) = Vector3_z_BITS(vector3);
+	MEMF(((uint32_t)PathNode_point_count(path_node_2) << 5) + PathNode_points(path_node_2)) = Vector3_x(vector3);
+	MEMF(((uint32_t)PathNode_point_count(path_node_2) << 5) + PathNode_points(path_node_2) + 4u) = Vector3_y(vector3);
+	MEMF(((uint32_t)PathNode_point_count(path_node_2) << 5) + PathNode_points(path_node_2) + 8u) = Vector3_z(vector3);
 	MEM32(((uint32_t)PathNode_point_count(path_node_2) << 5) + PathNode_points(path_node_2) + 0xCu) = 0x3F800000u;
 	MEM32(((uint32_t)PathNode_point_count(path_node_2) << 5) + PathNode_points(path_node_2) + 0x10u) = 0x3F800000u;
 	edx = PathNodeCreatePointNode(path_node_handle, path_node_2, PathNode_point_count(path_node_2));
@@ -3134,12 +3133,12 @@ uint32_t PlayerStandInEntityNodeCreateItem(uint32_t eax, uint32_t type)
 		player_stand_in_entity_node_2 = GameObjectLastObject;
 	x86_rep_stos32(frame, 0u, 7u);
 	MEM32(frame + 0x18u) = 0u;
-	MEM32(frame) = Node_position_BITS(player_stand_in_entity_node_2)[0];
-	MEM32(frame + 4u) = Node_position_BITS(player_stand_in_entity_node_2)[1];
-	MEM32(frame + 8u) = Node_position_BITS(player_stand_in_entity_node_2)[2];
-	MEM32(frame + 0xCu) = Node_rotation_angles_BITS(player_stand_in_entity_node_2)[0];
-	MEM32(frame + 0x10u) = Node_rotation_angles_BITS(player_stand_in_entity_node_2)[1];
-	MEM32(frame + 0x14u) = Node_rotation_angles_BITS(player_stand_in_entity_node_2)[2];
+	MEMF(frame) = Node_position(player_stand_in_entity_node_2)[0];
+	MEMF(frame + 4u) = Node_position(player_stand_in_entity_node_2)[1];
+	MEMF(frame + 8u) = Node_position(player_stand_in_entity_node_2)[2];
+	MEMF(frame + 0xCu) = Node_rotation_angles(player_stand_in_entity_node_2)[0];
+	MEMF(frame + 0x10u) = Node_rotation_angles(player_stand_in_entity_node_2)[1];
+	MEMF(frame + 0x14u) = Node_rotation_angles(player_stand_in_entity_node_2)[2];
 	GameObjectCreate(6u, type, frame, 0x1Cu, &eax_2, &ignored, &ignored_2);
 	g_esp = g_esp + 0x1Cu;
 	return eax_2;
@@ -3350,16 +3349,16 @@ void PlayerStandInEntityNodeCreateAI(uint32_t node, uint32_t handle)
 	EntityAI_kind(entity_ai_3) = 1;
 	EntityAI_attention_radius(entity_ai_3) = 0x7D0;
 	EntityAI_battle_range(entity_ai_3) = 0x3E8;
-	EntityAI_origin_BITS(entity_ai_3)[0] = MEM32(ebx);
-	EntityAI_origin_BITS(entity_ai_3)[1] = Entity_position_BITS(node)[1];
-	EntityAI_origin_BITS(entity_ai_3)[2] = Entity_position_BITS(node)[2];
-	EntityAI_destination_BITS(entity_ai_3)[0] = MEM32(ebx);
-	EntityAI_destination_BITS(entity_ai_3)[1] = Entity_position_BITS(node)[1];
-	EntityAI_destination_BITS(entity_ai_3)[2] = Entity_position_BITS(node)[2];
+	EntityAI_origin(entity_ai_3)[0] = MEMF(ebx);
+	EntityAI_origin(entity_ai_3)[1] = Entity_position(node)[1];
+	EntityAI_origin(entity_ai_3)[2] = Entity_position(node)[2];
+	EntityAI_destination(entity_ai_3)[0] = MEMF(ebx);
+	EntityAI_destination(entity_ai_3)[1] = Entity_position(node)[1];
+	EntityAI_destination(entity_ai_3)[2] = Entity_position(node)[2];
 	EntityAI_skill(entity_ai_3) = 3;
 	AISetAimScatterFromSkill(entity_ai_3);
 	EntityAISetSkillTier(entity_ai_3);
-	EntityAI_activity_radius_BITS(entity_ai_3) = 0x447A0000u;
+	EntityAI_activity_radius(entity_ai_3) = 1e+03;
 	EntityAI_team(entity_ai_3) = Entity_side(node);
 	EntityAI_owner(entity_ai_3) = saved_handle;
 	AIInitialize(entity_ai_3, node);
@@ -4149,8 +4148,9 @@ uint32_t SpawnGroupNodeCountAlive(uint32_t node_handle)
    point is. */
 uint32_t SpawnGroupNodeCreatePoints(uint32_t node, uint32_t parent)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, points = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, points = 0;
 	uint32_t stack_E4 = 0, saved_parent = 0;
+	float rotation = 0, rotation_2 = 0;
 
 	g_esp = g_esp - 0xE0u;
 	frame = g_esp;
@@ -4192,23 +4192,23 @@ uint32_t SpawnGroupNodeCreatePoints(uint32_t node, uint32_t parent)
 		{
 			if (edi != GameObjectLastHandle)
 				GameObjectFromHandle(edi, &ignored_2, &ignored, &ignored_3);
-			ecx = Node_rotation_BITS(node)[3];
+			rotation = Node_rotation(node)[3];
 			edx = Node_rotation_BITS(node)[6];
 			ebx = stack_E4;
-			MEM32(frame + 0x10u) = Node_rotation_BITS(node)[0];
-			eax = Node_rotation_BITS(node)[1];
-			MEM32(frame + 0x14u) = ecx;
-			ecx = Node_rotation_BITS(node)[4];
+			MEMF(frame + 0x10u) = Node_rotation(node)[0];
+			rotation_2 = Node_rotation(node)[1];
+			MEMF(frame + 0x14u) = rotation;
+			rotation = Node_rotation(node)[4];
 			MEM32(frame + 0x18u) = edx;
 			edx = Node_rotation_BITS(node)[7];
-			MEM32(frame + 0x1Cu) = eax;
-			eax = Node_rotation_BITS(node)[2];
-			MEM32(frame + 0x20u) = ecx;
-			ecx = Node_rotation_BITS(node)[5];
+			MEMF(frame + 0x1Cu) = rotation_2;
+			rotation_2 = Node_rotation(node)[2];
+			MEMF(frame + 0x20u) = rotation;
+			rotation = Node_rotation(node)[5];
 			MEM32(frame + 0x24u) = edx;
 			edx = Node_rotation_BITS(node)[8];
-			MEM32(frame + 0x28u) = eax;
-			MEM32(frame + 0x2Cu) = ecx;
+			MEMF(frame + 0x28u) = rotation_2;
+			MEMF(frame + 0x2Cu) = rotation;
 			points = SpawnGroupNode_points(node);
 			MEM32(frame + 0x30u) = edx;
 			MEM32(frame) = 0u;
@@ -4751,17 +4751,17 @@ uint32_t SpawnGroupNodeUpdate(uint32_t group_handle)
 				MEMF(frame + 0x3Cu) = (float)x87_round((double)(int32_t)MEM32(frame) + FLOAT_AT(frame + 0x10u));
 			}
 			if ((double)LevelBoundsMax(0) < FLOAT_AT(frame + 0x34u))
-				MEM32(frame + 0x34u) = LevelBoundsMax_BITS(0);
+				MEMF(frame + 0x34u) = LevelBoundsMax(0);
 			if ((double)LevelBoundsMin(0) > FLOAT_AT(frame + 0x34u))
-				MEM32(frame + 0x34u) = LevelBoundsMin_BITS(0);
+				MEMF(frame + 0x34u) = LevelBoundsMin(0);
 			if ((double)LevelBoundsMax(1) < FLOAT_AT(frame + 0xCu))
-				MEM32(frame + 0x38u) = LevelBoundsMax_BITS(1);
+				MEMF(frame + 0x38u) = LevelBoundsMax(1);
 			if ((double)LevelBoundsMin(1) > FLOAT_AT(frame + 0x38u))
-				MEM32(frame + 0x38u) = LevelBoundsMin_BITS(1);
+				MEMF(frame + 0x38u) = LevelBoundsMin(1);
 			if ((double)LevelBoundsMax(2) < FLOAT_AT(frame + 0x3Cu))
-				MEM32(frame + 0x3Cu) = LevelBoundsMax_BITS(2);
+				MEMF(frame + 0x3Cu) = LevelBoundsMax(2);
 			if ((double)LevelBoundsMin(2) > FLOAT_AT(frame + 0x3Cu))
-				MEM32(frame + 0x3Cu) = LevelBoundsMin_BITS(2);
+				MEMF(frame + 0x3Cu) = LevelBoundsMin(2);
 			MatrixGetHeadingPitchRoll(((MEM32(spawn_group_node_2 + 0x414u) * 3u) << 4) + MEM32(spawn_group_node_2 + 0xD8u) + 0xCu, frame + 0x24u, frame + 0x28u, frame + 0x2Cu);
 			ecx = MEM32(frame + 0x24u);
 			edx = MEM32(frame + 0x28u);
@@ -4838,12 +4838,12 @@ uint32_t SpawnGroupNodeUpdate(uint32_t group_handle)
 			EntityAI_group_limit(entity_ai_3) = MEM32(eax + 0x14u);
 			MEM32(entity_ai_3 + 0x30u) = MEM32(spawn_group_node_2 + 0x434u);
 			EntityAI_behaviour(entity_ai_3) = MEM32(eax + 8u);
-			EntityAI_origin_BITS(entity_ai_3)[0] = MEM32(frame + 8u);
-			EntityAI_origin_BITS(entity_ai_3)[1] = MEM32(frame + 0xCu);
-			EntityAI_origin_BITS(entity_ai_3)[2] = MEM32(frame + 0x10u);
-			EntityAI_destination_BITS(entity_ai_3)[0] = MEM32(frame + 8u);
-			EntityAI_destination_BITS(entity_ai_3)[1] = MEM32(frame + 0xCu);
-			EntityAI_destination_BITS(entity_ai_3)[2] = MEM32(frame + 0x10u);
+			EntityAI_origin(entity_ai_3)[0] = MEMF(frame + 8u);
+			EntityAI_origin(entity_ai_3)[1] = MEMF(frame + 0xCu);
+			EntityAI_origin(entity_ai_3)[2] = MEMF(frame + 0x10u);
+			EntityAI_destination(entity_ai_3)[0] = MEMF(frame + 8u);
+			EntityAI_destination(entity_ai_3)[1] = MEMF(frame + 0xCu);
+			EntityAI_destination(entity_ai_3)[2] = MEMF(frame + 0x10u);
 			EntityAI_transform(entity_ai_3) = MEM32(spawn_group_node_2 + 0x480u);
 			EntityAI_start_mode(entity_ai_3) = MEM32(spawn_group_node_2 + 0x484u);
 			EntityAI_skill(entity_ai_3) = MEM32(spawn_group_node_2 + 0x438u);
@@ -4853,7 +4853,7 @@ uint32_t SpawnGroupNodeUpdate(uint32_t group_handle)
 			EntityAI_group_mode(entity_ai_3) = MEM32(spawn_group_node_2 + 0x4A0u);
 			EntityAI_group_spacing(entity_ai_3) = MEM32(spawn_group_node_2 + 0x4A4u);
 			EntityAI_formation(entity_ai_3) = MEM32(spawn_group_node_2 + 0x4A8u);
-			EntityAI_activity_radius_BITS(entity_ai_3) = MEM32(spawn_group_node_2 + 0x474u);
+			EntityAI_activity_radius(entity_ai_3) = MEMF(spawn_group_node_2 + 0x474u);
 			EntityAI_group_id(entity_ai_3) = MEM32(spawn_group_node_2 + 0x4B0u);
 			EntityAI_group_refresh(entity_ai_3) = MEM32(spawn_group_node_2 + 0x4ACu);
 			EntityAI_channels(entity_ai_3) = MEM32(spawn_group_node_2 + 0xDCu);
@@ -4969,7 +4969,7 @@ void SpawnGroupNodeInitialize(uint32_t data, uint32_t node, uint32_t entry, uint
 	SpawnGroupNode_counts(spawn_group_node)[1] = edi;
 	SpawnGroupNode_counts(spawn_group_node)[2] = edi;
 	SpawnGroupNode_skill(spawn_group_node) = 3;
-	SpawnGroupNode_activity_radius_BITS(spawn_group_node) = edi;
+	SpawnGroupNode_activity_radius(spawn_group_node) = 0.0f;
 	SpawnGroupNode_group_limits(spawn_group_node)[0] = edi;
 	SpawnGroupNode_group_limits(spawn_group_node)[1] = edi;
 	SpawnGroupNode_group_limits(spawn_group_node)[2] = edi;
@@ -5008,7 +5008,7 @@ void SpawnGroupNodeInitialize(uint32_t data, uint32_t node, uint32_t entry, uint
 	SpawnGroupNode_path_options(spawn_group_node) = edi;
 	SpawnGroupNode_launching(spawn_group_node) = edi;
 	SpawnGroupNode_friendly_reticle(spawn_group_node) = edi;
-	SpawnGroupNode_launch_speed_BITS(spawn_group_node) = edi;
+	SpawnGroupNode_launch_speed(spawn_group_node) = 0.0f;
 	eax = spawn_group_node + 0x27Cu;
 	ecx = 0x64u;
 	do
@@ -5792,9 +5792,9 @@ void PathNodeCopy(uint32_t destination, uint32_t source)
 	PathGraphNode_dead_end(path_graph_node_2) = PathGraphNode_dead_end(path_graph_node);
 	PathGraphNode_index(path_graph_node_2) = PathGraphNode_index(path_graph_node);
 	PathGraphNode_object(path_graph_node_2) = PathGraphNode_object(path_graph_node);
-	PathGraphNode_position_BITS(path_graph_node_2)[0] = PathGraphNode_position_BITS(path_graph_node)[0];
-	PathGraphNode_position_BITS(path_graph_node_2)[1] = PathGraphNode_position_BITS(path_graph_node)[1];
-	PathGraphNode_position_BITS(path_graph_node_2)[2] = PathGraphNode_position_BITS(path_graph_node)[2];
+	PathGraphNode_position(path_graph_node_2)[0] = PathGraphNode_position(path_graph_node)[0];
+	PathGraphNode_position(path_graph_node_2)[1] = PathGraphNode_position(path_graph_node)[1];
+	PathGraphNode_position(path_graph_node_2)[2] = PathGraphNode_position(path_graph_node)[2];
 	PathGraphNode_neighbour_count(path_graph_node_2) = PathGraphNode_neighbour_count(path_graph_node);
 	PathGraphNode_link_range(path_graph_node_2) = PathGraphNode_link_range(path_graph_node);
 	PathGraphNode_neighbours(path_graph_node_2)[0] = PathGraphNode_neighbours(path_graph_node)[0];
@@ -6058,7 +6058,7 @@ uint32_t PathRouteAddNode(uint32_t path, uint32_t node_index)
 	count_2 = PathRoute_count(path_route);
 	if ((int32_t)count_2 <= 0)
 	{
-		PathRoute_cost_BITS(path_route) = PathGraphNode_distance_from_start_BITS(PathNodes(MEM32(path_route + count_2 * 4u + 0xCu)));
+		PathRoute_cost(path_route) = PathGraphNode_distance_from_start(PathNodes(MEM32(path_route + count_2 * 4u + 0xCu)));
 		PathRoute_count(path_route) = count_2 + 1u;
 		return 1u;
 	}
@@ -6079,9 +6079,9 @@ uint32_t PathGraphNodeGetPosition(uint32_t node_index, uint32_t position)
 		return 0u;
 	vector3 = position;
 	eax = eax * 0x54u;
-	Vector3_x_BITS(vector3) = MEM32(eax + PathGraphNode_position_VA(PathNodes_VA));
-	Vector3_y_BITS(vector3) = MEM32(eax + (PathGraphNode_position_VA(PathNodes_VA) + 0x4u));
-	Vector3_z_BITS(vector3) = MEM32(eax + (PathGraphNode_position_VA(PathNodes_VA) + 0x8u));
+	Vector3_x(vector3) = MEMF(eax + PathGraphNode_position_VA(PathNodes_VA));
+	Vector3_y(vector3) = MEMF(eax + (PathGraphNode_position_VA(PathNodes_VA) + 0x4u));
+	Vector3_z(vector3) = MEMF(eax + (PathGraphNode_position_VA(PathNodes_VA) + 0x8u));
 	return 1u;
 }
 
@@ -6120,12 +6120,12 @@ void PathFindRouteCopyToEntity(uint32_t route, uint32_t entity)
 	path_route = route;
 	entity_route = entity;
 	EntityRoute_found(entity_route) = PathRoute_found(path_route);
-	EntityRoute_cost_BITS(entity_route) = PathRoute_cost_BITS(path_route);
+	EntityRoute_cost(entity_route) = PathRoute_cost(path_route);
 	EntityRoute_index(entity_route) = PathRoute_index(path_route);
 	EntityRoute_count(entity_route) = PathRoute_count(path_route);
-	EntityRoute_start_BITS(entity_route)[0] = PathRoute_start_BITS(path_route)[0];
-	EntityRoute_start_BITS(entity_route)[1] = PathRoute_start_BITS(path_route)[1];
-	EntityRoute_start_BITS(entity_route)[2] = PathRoute_start_BITS(path_route)[2];
+	EntityRoute_start(entity_route)[0] = PathRoute_start(path_route)[0];
+	EntityRoute_start(entity_route)[1] = PathRoute_start(path_route)[1];
+	EntityRoute_start(entity_route)[2] = PathRoute_start(path_route)[2];
 	esi = 0u;
 	if (PathRoute_count(path_route) <= 0)
 		return;
@@ -6576,7 +6576,7 @@ void SkyNodeInitialize(uint32_t handle, uint32_t node, uint32_t data)
 	eax = t1;
 	SkyNode_second_object(node) = 0u;
 	MEM32(node + 0xD8u) = 0u;
-	SkyNode_parallax_scale_BITS(node) = 0u;
+	SkyNode_parallax_scale(node) = 0.0f;
 	SkyNode_clear_depth(node) = 0u;
 	if (t1 == 0u)
 	{
@@ -6717,9 +6717,10 @@ void SkyNode_Register(uint32_t family)
    after when the node says so. */
 uint32_t SkyNodeRender(uint32_t node_handle, uint32_t camera)
 {
-	uint32_t camera_2 = 0, camera_3 = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, sky_node = 0, sky_node_2 = 0, sky_node_handle = 0;
+	uint32_t camera_2 = 0, camera_3 = 0, eax = 0, ebx = 0, ecx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, sky_node = 0, sky_node_2 = 0, sky_node_handle = 0;
 	float stack = 0;
 	uint32_t t1 = 0, t4 = 0;
+	float position = 0, position_3 = 0, position_4 = 0;
 	double f0 = 0, f1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x24u;
@@ -6737,12 +6738,12 @@ uint32_t SkyNodeRender(uint32_t node_handle, uint32_t camera)
 	camera_2 = camera;
 	if (t1 == 0u)
 	{
-		edx = Camera_position_BITS(camera_2)[0];
+		position = Camera_position(camera_2)[0];
 		if ((double)SkyNode_parallax_scale(sky_node_2) != 0.0f)
 		{
-			eax = Camera_position_BITS(camera_2)[2];
-			MEM32(frame) = edx;
-			MEM32(frame + 8u) = eax;
+			position_3 = Camera_position(camera_2)[2];
+			MEMF(frame) = position;
+			MEMF(frame + 8u) = position_3;
 			MEM32(frame + 4u) = 0u;
 			VectorNormalize(frame, &ignored_3, &f0);
 			stack = (float)-x87_round(x87_round(f0 / (double)SkyNode_parallax_scale(sky_node_2)) * f0);
@@ -6764,11 +6765,11 @@ uint32_t SkyNodeRender(uint32_t node_handle, uint32_t camera)
 		}
 		else
 		{
-			eax = Camera_position_BITS(camera_2)[1];
-			ecx = Camera_position_BITS(camera_2)[2];
-			MEM32(frame + 0xCu) = edx;
-			MEM32(frame + 0x10u) = eax;
-			MEM32(frame + 0x14u) = ecx;
+			position_3 = Camera_position(camera_2)[1];
+			position_4 = Camera_position(camera_2)[2];
+			MEMF(frame + 0xCu) = position;
+			MEMF(frame + 0x10u) = position_3;
+			MEMF(frame + 0x14u) = position_4;
 		}
 		SkyNodeDrawModels(SkyNode_object(sky_node_2), camera_2, frame + 0xCu);
 	}
@@ -6877,9 +6878,9 @@ void CameraNodeInitialize(uint32_t data, uint32_t handle, uint32_t node, uint32_
 	ecx = Node_flags(node) | 0x142u;
 	CameraNode_follow_player(node) = 0u;
 	CameraNode_target(node) = 0u;
-	CameraNode_target_offset_BITS(node)[0] = 0u;
-	CameraNode_target_offset_BITS(node)[1] = 0u;
-	CameraNode_target_offset_BITS(node)[2] = 0u;
+	CameraNode_target_offset(node)[0] = 0.0f;
+	CameraNode_target_offset(node)[1] = 0.0f;
+	CameraNode_target_offset(node)[2] = 0.0f;
 	CameraNode_letterbox(node) = 0u;
 	Node_flags(node) = ecx;
 	MEM32(saved_entry + 8u) = 0u;
@@ -7882,8 +7883,9 @@ void KeyValCountersNode_Register(uint32_t family)
    0 when the pool is empty or one of those is not loaded. */
 uint32_t CosmeticUnitCreate(uint32_t eax, uint32_t ecx, uint32_t ebx, uint32_t edi, uint32_t model_index, uint32_t motion_index, uint32_t lane_speed)
 {
-	uint32_t cosmetic_unit = 0, edx = 0, esi = 0, motion_index_2 = 0, z = 0;
+	uint32_t cosmetic_unit = 0, edx = 0, esi = 0, motion_index_2 = 0;
 	uint32_t saved_model_index = 0;
+	float z = 0;
 
 	saved_model_index = model_index;
 	esi = ecx;
@@ -7896,20 +7898,20 @@ uint32_t CosmeticUnitCreate(uint32_t eax, uint32_t ecx, uint32_t ebx, uint32_t e
 	motion_index_2 = motion_index;
 	if (CiviliansNodeMotions(motion_index_2) == 0u)
 		return 0u;
-	CosmeticUnit_rotation_BITS(cosmetic_unit)[0] = MEM32(esi);
-	CosmeticUnit_rotation_BITS(cosmetic_unit)[1] = MEM32(esi + 4u);
-	CosmeticUnit_rotation_BITS(cosmetic_unit)[2] = MEM32(esi + 8u);
-	CosmeticUnit_rotation_BITS(cosmetic_unit)[3] = MEM32(esi + 0xCu);
-	CosmeticUnit_rotation_BITS(cosmetic_unit)[4] = MEM32(esi + 0x10u);
-	CosmeticUnit_rotation_BITS(cosmetic_unit)[5] = MEM32(esi + 0x14u);
-	CosmeticUnit_rotation_BITS(cosmetic_unit)[6] = MEM32(esi + 0x18u);
-	CosmeticUnit_rotation_BITS(cosmetic_unit)[7] = MEM32(esi + 0x1Cu);
-	CosmeticUnit_rotation_BITS(cosmetic_unit)[8] = MEM32(esi + 0x20u);
-	CosmeticUnit_position_BITS(cosmetic_unit)[0] = Vector3_x_BITS(edi);
-	CosmeticUnit_position_BITS(cosmetic_unit)[1] = Vector3_y_BITS(edi);
-	z = Vector3_z_BITS(edi);
+	CosmeticUnit_rotation(cosmetic_unit)[0] = MEMF(esi);
+	CosmeticUnit_rotation(cosmetic_unit)[1] = MEMF(esi + 4u);
+	CosmeticUnit_rotation(cosmetic_unit)[2] = MEMF(esi + 8u);
+	CosmeticUnit_rotation(cosmetic_unit)[3] = MEMF(esi + 0xCu);
+	CosmeticUnit_rotation(cosmetic_unit)[4] = MEMF(esi + 0x10u);
+	CosmeticUnit_rotation(cosmetic_unit)[5] = MEMF(esi + 0x14u);
+	CosmeticUnit_rotation(cosmetic_unit)[6] = MEMF(esi + 0x18u);
+	CosmeticUnit_rotation(cosmetic_unit)[7] = MEMF(esi + 0x1Cu);
+	CosmeticUnit_rotation(cosmetic_unit)[8] = MEMF(esi + 0x20u);
+	CosmeticUnit_position(cosmetic_unit)[0] = Vector3_x(edi);
+	CosmeticUnit_position(cosmetic_unit)[1] = Vector3_y(edi);
+	z = Vector3_z(edi);
 	CosmeticUnit_state(cosmetic_unit) = motion_index_2;
-	CosmeticUnit_position_BITS(cosmetic_unit)[2] = z;
+	CosmeticUnit_position(cosmetic_unit)[2] = z;
 	CosmeticUnit_model_index(cosmetic_unit) = edx;
 	CosmeticUnit_swatch_index(cosmetic_unit) = ebx;
 	CosmeticUnit_lane_speed(cosmetic_unit) = lane_speed;
@@ -8475,7 +8477,8 @@ uint32_t SceneObjectUpdateCosmeticUnits(uint32_t ecx, uint32_t node, uint32_t ti
    lane's box. */
 void CiviliansNodeCreateLanePoint(uint32_t eax, uint32_t ebx, uint32_t flags)
 {
-	uint32_t eax_2 = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax_2 = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	float position = 0, position_3 = 0;
 
 	g_esp = g_esp - 0x90u;
 	frame = g_esp;
@@ -8484,11 +8487,11 @@ void CiviliansNodeCreateLanePoint(uint32_t eax, uint32_t ebx, uint32_t flags)
 		edx = ebx * 0x4Cu + eax;
 		if (MEM32(edx + 0xF0u) != 0u)
 		{
-			MEM32(frame) = Node_position_BITS(eax)[0];
-			ecx = Node_position_BITS(eax)[1];
-			eax_2 = Node_position_BITS(eax)[2];
-			MEM32(frame + 4u) = ecx;
-			MEM32(frame + 8u) = eax_2;
+			MEMF(frame) = Node_position(eax)[0];
+			position = Node_position(eax)[1];
+			position_3 = Node_position(eax)[2];
+			MEMF(frame + 4u) = position;
+			MEMF(frame + 8u) = position_3;
 			x86_rep_stos32(frame + 0xCu, 0u, 0x20u);
 			MEM32(frame + 0x60u) = 0u;
 			MEM32(frame + 0x64u) = 0u;
@@ -8593,7 +8596,7 @@ void CiviliansNodeInitialize(uint32_t data, uint32_t handle, uint32_t node, uint
 	ebx = 0u;
 	Node_flags(node) |= 0x100u;
 	Node_state(node) = 1;
-	CiviliansNode_range_BITS(node) = 0x437A0000u;
+	CiviliansNode_range(node) = 2.5e+02;
 	CiviliansNode_object(node) = 0u;
 	eax = node + 0xE0u;
 	edx = 0x10u;
@@ -9110,8 +9113,8 @@ void NodeCreateChildGameObject(uint32_t handle, uint32_t node)
    (NodeCreateChildGameObject). */
 void OutlineNodeInit(uint32_t handle, uint32_t node, uint32_t data, uint32_t entry)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0;
 	uint32_t saved_entry = 0;
+	float position = 0, position_2 = 0, rotation = 0, rotation_2 = 0, rotation_3 = 0;
 
 	saved_entry = entry;
 	NodeInitFromStart(handle, data);
@@ -9120,31 +9123,31 @@ void OutlineNodeInit(uint32_t handle, uint32_t node, uint32_t data, uint32_t ent
 	MEM32(saved_entry + 8u) = DoNothing_VA;
 	if (NodeStart_argument(data) != 0xFFFFFFFFu)
 	{
-		edx = Node_position_BITS(node)[1];
-		eax = Node_position_BITS(node)[2];
-		OutlineNode_saved_position_BITS(node)[0] = Node_position_BITS(node)[0];
-		ecx = Node_rotation_BITS(node)[0];
-		OutlineNode_saved_position_BITS(node)[1] = edx;
-		edx = Node_rotation_BITS(node)[1];
-		OutlineNode_saved_position_BITS(node)[2] = eax;
-		eax = Node_rotation_BITS(node)[2];
-		OutlineNode_saved_rotation_BITS(node)[0] = ecx;
-		ecx = Node_rotation_BITS(node)[3];
-		OutlineNode_saved_rotation_BITS(node)[1] = edx;
-		edx = Node_rotation_BITS(node)[4];
-		OutlineNode_saved_rotation_BITS(node)[2] = eax;
-		eax = Node_rotation_BITS(node)[5];
-		OutlineNode_saved_rotation_BITS(node)[3] = ecx;
-		ecx = Node_rotation_BITS(node)[6];
-		OutlineNode_saved_rotation_BITS(node)[4] = edx;
-		edx = Node_rotation_BITS(node)[7];
-		OutlineNode_saved_rotation_BITS(node)[5] = eax;
-		eax = Node_rotation_BITS(node)[8];
+		position = Node_position(node)[1];
+		position_2 = Node_position(node)[2];
+		OutlineNode_saved_position(node)[0] = Node_position(node)[0];
+		rotation = Node_rotation(node)[0];
+		OutlineNode_saved_position(node)[1] = position;
+		rotation_2 = Node_rotation(node)[1];
+		OutlineNode_saved_position(node)[2] = position_2;
+		rotation_3 = Node_rotation(node)[2];
+		OutlineNode_saved_rotation(node)[0] = rotation;
+		rotation = Node_rotation(node)[3];
+		OutlineNode_saved_rotation(node)[1] = rotation_2;
+		rotation_2 = Node_rotation(node)[4];
+		OutlineNode_saved_rotation(node)[2] = rotation_3;
+		rotation_3 = Node_rotation(node)[5];
+		OutlineNode_saved_rotation(node)[3] = rotation;
+		rotation = Node_rotation(node)[6];
+		OutlineNode_saved_rotation(node)[4] = rotation_2;
+		rotation_2 = Node_rotation(node)[7];
+		OutlineNode_saved_rotation(node)[5] = rotation_3;
+		rotation_3 = Node_rotation(node)[8];
 		OutlineNode_radius(node) = 0xC8;
 		OutlineNode_flag(node) = 0;
-		OutlineNode_saved_rotation_BITS(node)[6] = ecx;
-		OutlineNode_saved_rotation_BITS(node)[7] = edx;
-		OutlineNode_saved_rotation_BITS(node)[8] = eax;
+		OutlineNode_saved_rotation(node)[6] = rotation;
+		OutlineNode_saved_rotation(node)[7] = rotation_2;
+		OutlineNode_saved_rotation(node)[8] = rotation_3;
 		NodeCreateChildGameObject(handle, node);
 	}
 }
@@ -9174,31 +9177,31 @@ void OutlineNodeDraw(uint32_t ebx, uint32_t esi, uint32_t node)
    saved_rotation. */
 void OutlineNodeSaveTransform(uint32_t node)
 {
-	uint32_t ecx = 0, edx = 0;
+	float position = 0, position_2 = 0, rotation = 0, rotation_2 = 0;
 
-	edx = Node_position_BITS(node)[1];
-	OutlineNode_saved_position_BITS(node)[0] = Node_position_BITS(node)[0];
-	ecx = Node_position_BITS(node)[2];
-	OutlineNode_saved_position_BITS(node)[1] = edx;
-	edx = Node_rotation_BITS(node)[0];
-	OutlineNode_saved_position_BITS(node)[2] = ecx;
-	ecx = Node_rotation_BITS(node)[1];
-	OutlineNode_saved_rotation_BITS(node)[0] = edx;
-	edx = Node_rotation_BITS(node)[2];
-	OutlineNode_saved_rotation_BITS(node)[1] = ecx;
-	ecx = Node_rotation_BITS(node)[3];
-	OutlineNode_saved_rotation_BITS(node)[2] = edx;
-	edx = Node_rotation_BITS(node)[4];
-	OutlineNode_saved_rotation_BITS(node)[3] = ecx;
-	ecx = Node_rotation_BITS(node)[5];
-	OutlineNode_saved_rotation_BITS(node)[4] = edx;
-	edx = Node_rotation_BITS(node)[6];
-	OutlineNode_saved_rotation_BITS(node)[5] = ecx;
-	ecx = Node_rotation_BITS(node)[7];
-	OutlineNode_saved_rotation_BITS(node)[6] = edx;
-	edx = Node_rotation_BITS(node)[8];
-	OutlineNode_saved_rotation_BITS(node)[7] = ecx;
-	OutlineNode_saved_rotation_BITS(node)[8] = edx;
+	position = Node_position(node)[1];
+	OutlineNode_saved_position(node)[0] = Node_position(node)[0];
+	position_2 = Node_position(node)[2];
+	OutlineNode_saved_position(node)[1] = position;
+	rotation = Node_rotation(node)[0];
+	OutlineNode_saved_position(node)[2] = position_2;
+	rotation_2 = Node_rotation(node)[1];
+	OutlineNode_saved_rotation(node)[0] = rotation;
+	rotation = Node_rotation(node)[2];
+	OutlineNode_saved_rotation(node)[1] = rotation_2;
+	rotation_2 = Node_rotation(node)[3];
+	OutlineNode_saved_rotation(node)[2] = rotation;
+	rotation = Node_rotation(node)[4];
+	OutlineNode_saved_rotation(node)[3] = rotation_2;
+	rotation_2 = Node_rotation(node)[5];
+	OutlineNode_saved_rotation(node)[4] = rotation;
+	rotation = Node_rotation(node)[6];
+	OutlineNode_saved_rotation(node)[5] = rotation_2;
+	rotation_2 = Node_rotation(node)[7];
+	OutlineNode_saved_rotation(node)[6] = rotation;
+	rotation = Node_rotation(node)[8];
+	OutlineNode_saved_rotation(node)[7] = rotation_2;
+	OutlineNode_saved_rotation(node)[8] = rotation;
 }
 
 /* Node 22's state machine: start (OutlineNodeInit), draw (OutlineNodeDraw), moved
@@ -9408,7 +9411,8 @@ void CollisionVolumeNode_Register(uint32_t family)
    "Point1 - Width" and "Point2 - Breadth". */
 void BoxVolumeNodeStart(uint32_t data, uint32_t handle, uint32_t node)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	float corner_max = 0, corner_max_2 = 0, corner_max_3 = 0, corner_min = 0, corner_min_2 = 0, corner_min_3 = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
@@ -9416,46 +9420,46 @@ void BoxVolumeNodeStart(uint32_t data, uint32_t handle, uint32_t node)
 	MEM32(node + 0xECu) = 0x32u;
 	MEM32(node + 0xF0u) = 0x32u;
 	MEM32(node + 0xF4u) = 0x32u;
-	BoxVolumeNode_corner_min_BITS(node)[0] = 0xC1C80000u;
-	BoxVolumeNode_corner_min_BITS(node)[1] = 0xC1C80000u;
-	BoxVolumeNode_corner_min_BITS(node)[2] = 0xC1C80000u;
-	BoxVolumeNode_corner_max_BITS(node)[0] = 0x41C80000u;
-	BoxVolumeNode_corner_max_BITS(node)[1] = 0x41C80000u;
-	BoxVolumeNode_corner_max_BITS(node)[2] = 0x41C80000u;
+	BoxVolumeNode_corner_min(node)[0] = -25.0;
+	BoxVolumeNode_corner_min(node)[1] = -25.0;
+	BoxVolumeNode_corner_min(node)[2] = -25.0;
+	BoxVolumeNode_corner_max(node)[0] = 25.0;
+	BoxVolumeNode_corner_max(node)[1] = 25.0;
+	BoxVolumeNode_corner_max(node)[2] = 25.0;
 	MEM32(node + 0x108u) = 0u;
 	MEM32(node + 0xE8u) = 0x12Cu;
 	MEM32(node + 0x104u) = 0u;
 	edx = Node_flags(node) | 0x1004002u;
 	x86_rep_stos32(frame, 0u, 0x20u);
-	ecx = BoxVolumeNode_corner_min_BITS(node)[0];
+	corner_min = BoxVolumeNode_corner_min(node)[0];
 	Node_flags(node) = edx;
-	edx = BoxVolumeNode_corner_min_BITS(node)[1];
+	corner_min_2 = BoxVolumeNode_corner_min(node)[1];
 	MEM32(frame + 0x54u) = 0u;
 	MEM32(frame + 0x58u) = 0u;
 	MEM32(frame + 0x5Cu) = 0u;
 	MEM32(frame + 0x64u) = 0u;
 	MEM32(frame + 0x68u) = 0u;
 	MEM32(frame + 0x6Cu) = 0u;
-	eax = BoxVolumeNode_corner_min_BITS(node)[2];
+	corner_min_3 = BoxVolumeNode_corner_min(node)[2];
 	MEM32(frame + 0x40u) = handle;
 	MEM32(frame + 0x50u) = 0x3F800000u;
 	MEM32(frame + 0x60u) = 0x3F800000u;
 	MEM32(frame + 0x70u) = 0x3F800000u;
-	MEM32(frame + 0x44u) = ecx;
-	MEM32(frame + 0x48u) = edx;
-	MEM32(frame + 0x4Cu) = eax;
+	MEMF(frame + 0x44u) = corner_min;
+	MEMF(frame + 0x48u) = corner_min_2;
+	MEMF(frame + 0x4Cu) = corner_min_3;
 	eax = x86_call(vcFormat_entry, 0x000DB0DCu, 1, Point1WidthText_VA);
 	x86_call(crt_strncpy, 0x000DB0EAu, 3, frame, eax, 0x40u);
 	GameObjectCreate(0xBu, 0xAu, frame, 0x80u, &eax, &ignored_2, &ignored);
 	edi = eax;
 	PointNodeSetBoxCorner(edi, 0u);
-	eax = BoxVolumeNode_corner_max_BITS(node)[0];
-	ecx = BoxVolumeNode_corner_max_BITS(node)[1];
-	edx = BoxVolumeNode_corner_max_BITS(node)[2];
+	corner_max = BoxVolumeNode_corner_max(node)[0];
+	corner_max_2 = BoxVolumeNode_corner_max(node)[1];
+	corner_max_3 = BoxVolumeNode_corner_max(node)[2];
 	BoxVolumeNode_min_point(node) = edi;
-	MEM32(frame + 0x44u) = eax;
-	MEM32(frame + 0x48u) = ecx;
-	MEM32(frame + 0x4Cu) = edx;
+	MEMF(frame + 0x44u) = corner_max;
+	MEMF(frame + 0x48u) = corner_max_2;
+	MEMF(frame + 0x4Cu) = corner_max_3;
 	eax = x86_call(vcFormat_entry, 0x000DB13Au, 1, Point2BreadthText_VA);
 	x86_call(crt_strncpy, 0x000DB148u, 3, frame, eax, 0x40u);
 	GameObjectCreate(0xBu, 0xAu, frame, 0x80u, &eax, &ignored_2, &ignored);
@@ -10980,17 +10984,17 @@ void PlayerStandInMSONodeDrawMarker(uint32_t eax, uint32_t node, uint32_t data)
 	MEMF(frame + 0x10u) = (float)x87_round(f0 - 0.75);
 	IndexedLineListDrawTransformed(frame, 0xFFFF0000u, ebp, edi, &ignored, &ignored_2);
 	MEM32(frame) = 0xBF900000u;
-	MEM32(frame + 4u) = float_to_bits(stack_3C);
+	MEMF(frame + 4u) = stack_3C;
 	MEM32(frame + 8u) = 0x3FC00000u;
 	MEM32(frame + 0xCu) = 0xBF600000u;
-	MEM32(frame + 0x10u) = float_to_bits(stack);
+	MEMF(frame + 0x10u) = stack;
 	MEM32(frame + 0x14u) = 0x3FE00000u;
 	IndexedLineListDrawTransformed(frame, 0xFF00FF40u, ebp, edi, &ignored, &ignored_2);
-	MEM32(frame + 4u) = float_to_bits(stack_3C);
+	MEMF(frame + 4u) = stack_3C;
 	MEM32(frame) = 0x3F600000u;
 	MEM32(frame + 8u) = 0x3FC00000u;
 	MEM32(frame + 0xCu) = 0x3F900000u;
-	MEM32(frame + 0x10u) = float_to_bits(stack);
+	MEMF(frame + 0x10u) = stack;
 	MEM32(frame + 0x14u) = 0x3FE00000u;
 	IndexedLineListDrawTransformed(frame, 0xFF00FF40u, ebp, edi, &ignored, &ignored_2);
 	g_esp = g_esp + 0x30u;
@@ -11422,7 +11426,7 @@ void FolderNodeDrawLabel(uint32_t eax, uint32_t data, uint32_t edi)
 	f0 = (double)(int32_t)MEM32(frame + 8u);
 	if ((int32_t)eax_2 < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
-	UiElement_height_BITS(FolderNodeLabelBox_VA) = 0x41300000u;
+	UiElement_height(FolderNodeLabelBox_VA) = 11.0;
 	UiElement_width(FolderNodeLabelBox_VA) = (float)x87_round(x87_round(f0 * 9.0) + 1.0);
 	QuadDrawClipped(FolderNodeLabelBox_VA, float_to_bits((float)(double)(int32_t)MEM32(frame + 4u)), float_to_bits((float)(double)(int32_t)MEM32(frame)), &ignored, &ignored_2, &ignored_3);
 	vcTextDraw(float_to_bits((float)x87_round((double)(int32_t)MEM32(frame + 4u) + 1.0)), float_to_bits((float)x87_round((double)(int32_t)MEM32(frame) + 1.0)), 0xFF373737u, esi);

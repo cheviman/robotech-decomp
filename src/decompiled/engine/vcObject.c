@@ -1298,7 +1298,7 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 			stack_A8 = saved_camera;
 		}
 		draw_record = ArrayAppendSlot(edx, stack_A8, stack_A4);
-		DrawRecord_depth_BITS(draw_record) = MEM32(frame);
+		DrawRecord_depth(draw_record) = MEMF(frame);
 		ecx = MEM32(frame + 0xCu);
 		DrawRecord_object(draw_record) = saved_handle;
 		DrawRecord_draw(draw_record) = ObjectDrawIndexed_VA;

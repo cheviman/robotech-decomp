@@ -983,9 +983,9 @@ uint32_t ObjectiveListReset(void)
 	x86_rep_stos32(Objectives_VA, 0u, 0xC0u);
 	ObjectiveCount = 0u;
 	ObjectiveTargetOn = 0u;
-	ObjectiveTargetPosition_BITS(0) = 0u;
-	ObjectiveTargetPosition_BITS(1) = 0u;
-	ObjectiveTargetPosition_BITS(2) = 0u;
+	ObjectiveTargetPosition(0) = 0.0f;
+	ObjectiveTargetPosition(1) = 0.0f;
+	ObjectiveTargetPosition(2) = 0.0f;
 	ObjectiveTargetObject = 0u;
 	return 1u;
 }
@@ -1048,9 +1048,9 @@ void ObjectiveSetTargetPosition(uint32_t objective_index, uint32_t target_positi
 
 	ObjectiveTargetOn = objective_index;
 	vector3 = target_position;
-	ObjectiveTargetPosition_BITS(0) = Vector3_x_BITS(vector3);
-	ObjectiveTargetPosition_BITS(1) = Vector3_y_BITS(vector3);
-	ObjectiveTargetPosition_BITS(2) = Vector3_z_BITS(vector3);
+	ObjectiveTargetPosition(0) = Vector3_x(vector3);
+	ObjectiveTargetPosition(1) = Vector3_y(vector3);
+	ObjectiveTargetPosition(2) = Vector3_z(vector3);
 	ObjectiveTargetObject = target_id;
 }
 
@@ -1066,8 +1066,8 @@ uint32_t ObjectiveGetTargetPosition(uint32_t position, uint32_t target_handle)
 	frame = g_esp;
 	position_2 = position;
 	MEMF(position_2) = (float)(double)ObjectiveTargetPosition(0);
-	MEM32(position_2 + 4u) = ObjectiveTargetPosition_BITS(1);
-	MEM32(position_2 + 8u) = ObjectiveTargetPosition_BITS(2);
+	MEMF(position_2 + 4u) = ObjectiveTargetPosition(1);
+	MEMF(position_2 + 8u) = ObjectiveTargetPosition(2);
 	node_handle = ObjectiveTargetObject;
 	MEM32(target_handle) = node_handle;
 	if (node_handle == 0u)
@@ -1095,9 +1095,9 @@ uint32_t ObjectiveGetTargetPosition(uint32_t position, uint32_t target_handle)
 			node = GameObjectLastObject;
 		if (node != 0u)
 		{
-			MEM32(position_2) = Node_position_BITS(node)[0];
-			MEM32(position_2 + 4u) = Node_position_BITS(node)[1];
-			MEM32(position_2 + 8u) = Node_position_BITS(node)[2];
+			MEMF(position_2) = Node_position(node)[0];
+			MEMF(position_2 + 4u) = Node_position(node)[1];
+			MEMF(position_2 + 8u) = Node_position(node)[2];
 		}
 		g_esp = g_esp + 0x30u;
 		return ObjectiveTargetOn;
@@ -1112,9 +1112,9 @@ uint32_t ObjectiveGetTargetPosition(uint32_t position, uint32_t target_handle)
 			node = GameObjectLastObject;
 		if (node != 0u)
 		{
-			MEM32(position_2) = Node_position_BITS(node)[0];
-			MEM32(position_2 + 4u) = Node_position_BITS(node)[1];
-			MEM32(position_2 + 8u) = Node_position_BITS(node)[2];
+			MEMF(position_2) = Node_position(node)[0];
+			MEMF(position_2 + 4u) = Node_position(node)[1];
+			MEMF(position_2 + 8u) = Node_position(node)[2];
 		}
 		g_esp = g_esp + 0x30u;
 		return ObjectiveTargetOn;
@@ -2169,8 +2169,8 @@ void MissionMenuScrollBarDraw(uint32_t esi, uint32_t screen_handle)
 
 	saved_screen_handle = screen_handle;
 	StringTableGet();
-	vcSprite_width_BITS(ChapterSwitchScreenHeaderLeftSprite_VA) = 0x43220000u;
-	vcSprite_width_BITS(ChapterSwitchScreenHeaderRightSprite_VA) = 0x43222666u;
+	vcSprite_width(ChapterSwitchScreenHeaderLeftSprite_VA) = 162.0;
+	vcSprite_width(ChapterSwitchScreenHeaderRightSprite_VA) = 162.15f;
 	eax = ChapterSwitchScreen_bar_x(esi) + 0x10u;
 	saved_eax = eax;
 	QuadDrawClipped(ChapterSwitchScreenHeaderLeftSprite_VA, float_to_bits((float)x87_round((double)(int32_t)eax - 1.15f)), float_to_bits((float)(double)(int32_t)ChapterSwitchScreen_bar_y(esi)), &ignored, &ignored_2, &ignored_3);
@@ -2431,12 +2431,12 @@ void MissionMenuScreenElementConstruct(uint32_t eax, uint32_t esi, uint32_t edi,
 	MissionMenuElement_second_shown(esi) = 0u;
 	MissionMenuElement_blank_quad(esi) = 0u;
 	MissionMenuElement_first_picture(esi) = 0u;
-	MissionMenuElement_first_offset_x_BITS(esi) = 0u;
+	MissionMenuElement_first_offset_x(esi) = 0.0f;
 	MEM32(esi + 0x48u) = 0u;
-	MissionMenuElement_first_offset_y_BITS(esi) = 0u;
-	MissionMenuElement_second_offset_x_BITS(esi) = 0u;
+	MissionMenuElement_first_offset_y(esi) = 0.0f;
+	MissionMenuElement_second_offset_x(esi) = 0.0f;
 	MEM32(esi + 0x54u) = 0u;
-	MissionMenuElement_second_offset_y_BITS(esi) = 0u;
+	MissionMenuElement_second_offset_y(esi) = 0.0f;
 	MissionMenuElement_first_scroll_step(esi) = 0;
 	MissionMenuElement_second_scroll_step(esi) = 0;
 	MissionMenuElement_start_word(esi) = ecx;
@@ -2779,12 +2779,12 @@ void MissionMenuItemReset(uint32_t element_handle)
 	MissionMenuElement_second_mark(mission_menu_element) = 0u;
 	MissionMenuElement_first_mark(mission_menu_element) = 0u;
 	MissionMenuElement_selected(mission_menu_element) = 0u;
-	MissionMenuElement_first_offset_x_BITS(mission_menu_element) = 0u;
+	MissionMenuElement_first_offset_x(mission_menu_element) = 0.0f;
 	MEM32(mission_menu_element + 0x48u) = 0u;
-	MissionMenuElement_first_offset_y_BITS(mission_menu_element) = 0u;
-	MissionMenuElement_second_offset_x_BITS(mission_menu_element) = 0u;
+	MissionMenuElement_first_offset_y(mission_menu_element) = 0.0f;
+	MissionMenuElement_second_offset_x(mission_menu_element) = 0.0f;
 	MEM32(mission_menu_element + 0x54u) = 0u;
-	MissionMenuElement_second_offset_y_BITS(mission_menu_element) = 0u;
+	MissionMenuElement_second_offset_y(mission_menu_element) = 0.0f;
 	ScreenElementSendDeselect(mission_menu_element_handle, mission_menu_element_handle);
 }
 

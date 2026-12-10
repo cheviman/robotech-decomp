@@ -445,10 +445,10 @@ void MatrixMultiply4x4(uint32_t result, uint32_t left, uint32_t right)
 	Matrix4x4_translation_y(matrix4x4) = (float)f1;
 	Matrix4x4_translation_z(matrix4x4) = (float)t16;
 	matrix4x4 = result;
-	Matrix4x4_xw_BITS(matrix4x4) = 0u;
-	Matrix4x4_yw_BITS(matrix4x4) = 0u;
-	Matrix4x4_zw_BITS(matrix4x4) = 0u;
-	Matrix4x4_translation_w_BITS(matrix4x4) = 0x3F800000u;
+	Matrix4x4_xw(matrix4x4) = 0.0f;
+	Matrix4x4_yw(matrix4x4) = 0.0f;
+	Matrix4x4_zw(matrix4x4) = 0.0f;
+	Matrix4x4_translation_w(matrix4x4) = 1.0;
 }
 
 /* Transforms the 3D point at point by the matrix at matrix (including its translation at 0x30-0x38) and
@@ -558,10 +558,10 @@ void VectorListAddAverage(uint32_t eax, uint32_t esi)
 	MEM32(eax + 0x18u) = 0u;
 	f1 = 0.0f;
 	f2 = 0.0f;
-	MEM32(eax + 0x1Cu) = Vector3_x_BITS(esi);
+	MEMF(eax + 0x1Cu) = Vector3_x(esi);
 	stack = (float)f2;
-	MEM32(eax + MEM32(eax + 0x18u) * 3u * 4u + 0x20u) = Vector3_y_BITS(esi);
-	MEM32(eax + (MEM32(eax + 0x18u) + 3u) * 3u * 4u) = Vector3_z_BITS(esi);
+	MEMF(eax + MEM32(eax + 0x18u) * 3u * 4u + 0x20u) = Vector3_y(esi);
+	MEMF(eax + (MEM32(eax + 0x18u) + 3u) * 3u * 4u) = Vector3_z(esi);
 	edx = MEM32(eax + 0x18u) + 1u;
 	ecx = edx;
 	MEM32(eax + 0x18u) = edx;
@@ -703,9 +703,9 @@ void Vector3ResolveAxisLimits(uint32_t entity, uint32_t spec, uint32_t matrix, u
 	stack_C = (float)fabs(stack);
 	vector3 = result;
 	f0 = x87_round(FLOAT_AT(EntitySpec_mass(entity_spec)) * 30.30303f);
-	Vector3_x_BITS(vector3) = 0u;
-	Vector3_y_BITS(vector3) = 0u;
-	Vector3_z_BITS(vector3) = 0u;
+	Vector3_x(vector3) = 0.0f;
+	Vector3_y(vector3) = 0.0f;
+	Vector3_z(vector3) = 0.0f;
 	stack_1FFFF8 = (float)f0;
 	speed_limit_forward = EntitySpec_speed_limit_forward(entity_spec);
 	if (stack_1FFFFC > FLOAT_AT(speed_limit_forward))
@@ -840,9 +840,9 @@ void Vector3Copy(uint32_t out, uint32_t vector)
 
 	vector3 = vector;
 	vector3_2 = out;
-	Vector3_x_BITS(vector3_2) = Vector3_x_BITS(vector3);
-	Vector3_y_BITS(vector3_2) = Vector3_y_BITS(vector3);
-	Vector3_z_BITS(vector3_2) = Vector3_z_BITS(vector3);
+	Vector3_x(vector3_2) = Vector3_x(vector3);
+	Vector3_y(vector3_2) = Vector3_y(vector3);
+	Vector3_z(vector3_2) = Vector3_z(vector3);
 }
 
 /* Stores a float at offset 0 and the two raw arguments at offsets 4 and 8 of a 12-byte vector. */
@@ -876,7 +876,7 @@ uint32_t Vector2Copy(uint32_t out, uint32_t vector)
 
 	vector2 = vector;
 	vector2_2 = out;
-	Vector2_x_BITS(vector2_2) = Vector2_x_BITS(vector2);
+	Vector2_x(vector2_2) = Vector2_x(vector2);
 	y = Vector2_y_BITS(vector2);
 	Vector2_y_BITS(vector2_2) = y;
 	return y;
@@ -1042,24 +1042,24 @@ void Matrix4MultiplyAffine(uint32_t out, uint32_t a, uint32_t b)
 	Matrix4x4_xy(matrix4x4_3) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_xy(matrix4x4) * (double)Matrix4x4_yy(matrix4x4_2)) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4))) + x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4)));
 	f0 = x87_round(x87_round((double)Matrix4x4_xy(matrix4x4) * (double)Matrix4x4_yz(matrix4x4_2)) + x87_round((double)Matrix4x4_xz(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4)));
 	f1 = x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4));
-	Matrix4x4_xw_BITS(matrix4x4_3) = 0u;
+	Matrix4x4_xw(matrix4x4_3) = 0.0f;
 	Matrix4x4_xz(matrix4x4_3) = (float)x87_round(f0 + f1);
 	Matrix4x4_yx(matrix4x4_3) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_yx(matrix4x4) * (double)Matrix4x4_xx(matrix4x4_2)) + x87_round((double)Matrix4x4_yz(matrix4x4) * (double)Matrix4x4_zx(matrix4x4_2))) + x87_round((double)Matrix4x4_yy(matrix4x4) * (double)Matrix4x4_yx(matrix4x4_2)));
 	Matrix4x4_yy(matrix4x4_3) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4)) + x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4))) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4)));
 	f0 = x87_round(x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4)) + x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4)));
 	f1 = x87_round((double)Matrix4x4_xz(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4));
-	Matrix4x4_yw_BITS(matrix4x4_3) = 0u;
+	Matrix4x4_yw(matrix4x4_3) = 0.0f;
 	Matrix4x4_yz(matrix4x4_3) = (float)x87_round(f0 + f1);
 	Matrix4x4_zx(matrix4x4_3) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_zx(matrix4x4) * (double)Matrix4x4_xx(matrix4x4_2)) + x87_round((double)Matrix4x4_zz(matrix4x4) * (double)Matrix4x4_zx(matrix4x4_2))) + x87_round((double)Matrix4x4_zy(matrix4x4) * (double)Matrix4x4_yx(matrix4x4_2)));
 	Matrix4x4_zy(matrix4x4_3) = (float)x87_round(x87_round(x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_zz(matrix4x4)) + x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_zy(matrix4x4))) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_zx(matrix4x4)));
 	f0 = x87_round(x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_zz(matrix4x4)) + x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_zy(matrix4x4)));
 	f1 = x87_round((double)Matrix4x4_xz(matrix4x4_2) * (double)Matrix4x4_zx(matrix4x4));
-	Matrix4x4_zw_BITS(matrix4x4_3) = 0u;
+	Matrix4x4_zw(matrix4x4_3) = 0.0f;
 	Matrix4x4_zz(matrix4x4_3) = (float)x87_round(f0 + f1);
 	Matrix4x4_translation_x(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4) * (double)Matrix4x4_xx(matrix4x4_2)) + x87_round((double)Matrix4x4_translation_z(matrix4x4) * (double)Matrix4x4_zx(matrix4x4_2))) + x87_round((double)Matrix4x4_translation_y(matrix4x4) * (double)Matrix4x4_yx(matrix4x4_2))) + (double)Matrix4x4_translation_x(matrix4x4_2));
 	Matrix4x4_translation_y(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_translation_z(matrix4x4)) + x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_translation_y(matrix4x4))) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_translation_x(matrix4x4))) + (double)Matrix4x4_translation_y(matrix4x4_2));
 	f0 = x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_translation_z(matrix4x4)) + x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_translation_y(matrix4x4))) + x87_round((double)Matrix4x4_xz(matrix4x4_2) * (double)Matrix4x4_translation_x(matrix4x4))) + (double)Matrix4x4_translation_z(matrix4x4_2));
-	Matrix4x4_translation_w_BITS(matrix4x4_3) = 0x3F800000u;
+	Matrix4x4_translation_w(matrix4x4_3) = 1.0;
 	Matrix4x4_translation_z(matrix4x4_3) = (float)f0;
 }
 
@@ -1145,15 +1145,15 @@ void Matrix3x3Identity(uint32_t matrix, uint32_t *p_eax, uint32_t *p_edx)
 
 	matrix3x3 = matrix;
 	*p_edx = 0x3F800000u;
-	Matrix3x3_xx_BITS(matrix3x3) = 0x3F800000u;
-	Matrix3x3_xy_BITS(matrix3x3) = 0u;
-	Matrix3x3_xz_BITS(matrix3x3) = 0u;
-	Matrix3x3_yx_BITS(matrix3x3) = 0u;
-	Matrix3x3_yy_BITS(matrix3x3) = 0x3F800000u;
-	Matrix3x3_yz_BITS(matrix3x3) = 0u;
-	Matrix3x3_zx_BITS(matrix3x3) = 0u;
-	Matrix3x3_zy_BITS(matrix3x3) = 0u;
-	Matrix3x3_zz_BITS(matrix3x3) = 0x3F800000u;
+	Matrix3x3_xx(matrix3x3) = 1.0;
+	Matrix3x3_xy(matrix3x3) = 0.0f;
+	Matrix3x3_xz(matrix3x3) = 0.0f;
+	Matrix3x3_yx(matrix3x3) = 0.0f;
+	Matrix3x3_yy(matrix3x3) = 1.0;
+	Matrix3x3_yz(matrix3x3) = 0.0f;
+	Matrix3x3_zx(matrix3x3) = 0.0f;
+	Matrix3x3_zy(matrix3x3) = 0.0f;
+	Matrix3x3_zz(matrix3x3) = 1.0;
 	*p_eax = matrix3x3;
 }
 
@@ -1163,22 +1163,22 @@ uint32_t Matrix4x4Identity(uint32_t matrix)
 	uint32_t matrix4x4 = 0;
 
 	matrix4x4 = matrix;
-	Matrix4x4_xx_BITS(matrix4x4) = 0x3F800000u;
-	Matrix4x4_xy_BITS(matrix4x4) = 0u;
-	Matrix4x4_xz_BITS(matrix4x4) = 0u;
-	Matrix4x4_xw_BITS(matrix4x4) = 0u;
-	Matrix4x4_yx_BITS(matrix4x4) = 0u;
-	Matrix4x4_yy_BITS(matrix4x4) = 0x3F800000u;
-	Matrix4x4_yz_BITS(matrix4x4) = 0u;
-	Matrix4x4_yw_BITS(matrix4x4) = 0u;
-	Matrix4x4_zx_BITS(matrix4x4) = 0u;
-	Matrix4x4_zy_BITS(matrix4x4) = 0u;
-	Matrix4x4_zz_BITS(matrix4x4) = 0x3F800000u;
-	Matrix4x4_zw_BITS(matrix4x4) = 0u;
-	Matrix4x4_translation_x_BITS(matrix4x4) = 0u;
-	Matrix4x4_translation_y_BITS(matrix4x4) = 0u;
-	Matrix4x4_translation_z_BITS(matrix4x4) = 0u;
-	Matrix4x4_translation_w_BITS(matrix4x4) = 0x3F800000u;
+	Matrix4x4_xx(matrix4x4) = 1.0;
+	Matrix4x4_xy(matrix4x4) = 0.0f;
+	Matrix4x4_xz(matrix4x4) = 0.0f;
+	Matrix4x4_xw(matrix4x4) = 0.0f;
+	Matrix4x4_yx(matrix4x4) = 0.0f;
+	Matrix4x4_yy(matrix4x4) = 1.0;
+	Matrix4x4_yz(matrix4x4) = 0.0f;
+	Matrix4x4_yw(matrix4x4) = 0.0f;
+	Matrix4x4_zx(matrix4x4) = 0.0f;
+	Matrix4x4_zy(matrix4x4) = 0.0f;
+	Matrix4x4_zz(matrix4x4) = 1.0;
+	Matrix4x4_zw(matrix4x4) = 0.0f;
+	Matrix4x4_translation_x(matrix4x4) = 0.0f;
+	Matrix4x4_translation_y(matrix4x4) = 0.0f;
+	Matrix4x4_translation_z(matrix4x4) = 0.0f;
+	Matrix4x4_translation_w(matrix4x4) = 1.0;
 	return 0u;
 }
 
@@ -1189,23 +1189,23 @@ void Matrix4x4FromRotationAndTranslation(uint32_t out, uint32_t rotation, uint32
 
 	matrix4x4 = out;
 	matrix3x3 = rotation;
-	Matrix4x4_xx_BITS(matrix4x4) = Matrix3x3_xx_BITS(matrix3x3);
-	Matrix4x4_xy_BITS(matrix4x4) = Matrix3x3_yx_BITS(matrix3x3);
-	Matrix4x4_xz_BITS(matrix4x4) = Matrix3x3_zx_BITS(matrix3x3);
-	Matrix4x4_xw_BITS(matrix4x4) = 0u;
-	Matrix4x4_yx_BITS(matrix4x4) = Matrix3x3_xy_BITS(matrix3x3);
-	Matrix4x4_yy_BITS(matrix4x4) = Matrix3x3_yy_BITS(matrix3x3);
-	Matrix4x4_yz_BITS(matrix4x4) = Matrix3x3_zy_BITS(matrix3x3);
-	Matrix4x4_yw_BITS(matrix4x4) = 0u;
-	Matrix4x4_zx_BITS(matrix4x4) = Matrix3x3_xz_BITS(matrix3x3);
-	Matrix4x4_zy_BITS(matrix4x4) = Matrix3x3_yz_BITS(matrix3x3);
-	Matrix4x4_zz_BITS(matrix4x4) = Matrix3x3_zz_BITS(matrix3x3);
+	Matrix4x4_xx(matrix4x4) = Matrix3x3_xx(matrix3x3);
+	Matrix4x4_xy(matrix4x4) = Matrix3x3_yx(matrix3x3);
+	Matrix4x4_xz(matrix4x4) = Matrix3x3_zx(matrix3x3);
+	Matrix4x4_xw(matrix4x4) = 0.0f;
+	Matrix4x4_yx(matrix4x4) = Matrix3x3_xy(matrix3x3);
+	Matrix4x4_yy(matrix4x4) = Matrix3x3_yy(matrix3x3);
+	Matrix4x4_yz(matrix4x4) = Matrix3x3_zy(matrix3x3);
+	Matrix4x4_yw(matrix4x4) = 0.0f;
+	Matrix4x4_zx(matrix4x4) = Matrix3x3_xz(matrix3x3);
+	Matrix4x4_zy(matrix4x4) = Matrix3x3_yz(matrix3x3);
+	Matrix4x4_zz(matrix4x4) = Matrix3x3_zz(matrix3x3);
 	vector3 = translation;
-	Matrix4x4_zw_BITS(matrix4x4) = 0u;
-	Matrix4x4_translation_x_BITS(matrix4x4) = Vector3_x_BITS(vector3);
-	Matrix4x4_translation_y_BITS(matrix4x4) = Vector3_y_BITS(vector3);
-	Matrix4x4_translation_z_BITS(matrix4x4) = Vector3_z_BITS(vector3);
-	Matrix4x4_translation_w_BITS(matrix4x4) = 0x3F800000u;
+	Matrix4x4_zw(matrix4x4) = 0.0f;
+	Matrix4x4_translation_x(matrix4x4) = Vector3_x(vector3);
+	Matrix4x4_translation_y(matrix4x4) = Vector3_y(vector3);
+	Matrix4x4_translation_z(matrix4x4) = Vector3_z(vector3);
+	Matrix4x4_translation_w(matrix4x4) = 1.0;
 }
 
 /* Copies 16 dwords (64 bytes) from one 4x4 matrix to another. */
@@ -1221,15 +1221,15 @@ void Matrix3x3Transpose(uint32_t out, uint32_t matrix)
 
 	matrix3x3 = matrix;
 	matrix3x3_2 = out;
-	Matrix3x3_xx_BITS(matrix3x3_2) = Matrix3x3_xx_BITS(matrix3x3);
-	Matrix3x3_xy_BITS(matrix3x3_2) = Matrix3x3_yx_BITS(matrix3x3);
-	Matrix3x3_xz_BITS(matrix3x3_2) = Matrix3x3_zx_BITS(matrix3x3);
-	Matrix3x3_yx_BITS(matrix3x3_2) = Matrix3x3_xy_BITS(matrix3x3);
-	Matrix3x3_yy_BITS(matrix3x3_2) = Matrix3x3_yy_BITS(matrix3x3);
-	Matrix3x3_yz_BITS(matrix3x3_2) = Matrix3x3_zy_BITS(matrix3x3);
-	Matrix3x3_zx_BITS(matrix3x3_2) = Matrix3x3_xz_BITS(matrix3x3);
-	Matrix3x3_zy_BITS(matrix3x3_2) = Matrix3x3_yz_BITS(matrix3x3);
-	Matrix3x3_zz_BITS(matrix3x3_2) = Matrix3x3_zz_BITS(matrix3x3);
+	Matrix3x3_xx(matrix3x3_2) = Matrix3x3_xx(matrix3x3);
+	Matrix3x3_xy(matrix3x3_2) = Matrix3x3_yx(matrix3x3);
+	Matrix3x3_xz(matrix3x3_2) = Matrix3x3_zx(matrix3x3);
+	Matrix3x3_yx(matrix3x3_2) = Matrix3x3_xy(matrix3x3);
+	Matrix3x3_yy(matrix3x3_2) = Matrix3x3_yy(matrix3x3);
+	Matrix3x3_yz(matrix3x3_2) = Matrix3x3_zy(matrix3x3);
+	Matrix3x3_zx(matrix3x3_2) = Matrix3x3_xz(matrix3x3);
+	Matrix3x3_zy(matrix3x3_2) = Matrix3x3_yz(matrix3x3);
+	Matrix3x3_zz(matrix3x3_2) = Matrix3x3_zz(matrix3x3);
 }
 
 /* Computes the inverse of a 3x3 matrix, falling back to identity if the determinant is near zero. */
@@ -1258,15 +1258,15 @@ void Matrix3x3Invert(uint32_t out, uint32_t matrix)
 		Matrix3x3_zz(matrix3x3_2) = (float)x87_round(x87_round(x87_round((double)Matrix3x3_yy(matrix3x3) * (double)Matrix3x3_xx(matrix3x3)) - x87_round((double)Matrix3x3_yx(matrix3x3) * (double)Matrix3x3_xy(matrix3x3))) * f0);
 		return;
 	}
-	Matrix3x3_xx_BITS(matrix3x3_2) = 0x3F800000u;
-	Matrix3x3_xy_BITS(matrix3x3_2) = 0u;
-	Matrix3x3_xz_BITS(matrix3x3_2) = 0u;
-	Matrix3x3_yx_BITS(matrix3x3_2) = 0u;
-	Matrix3x3_yy_BITS(matrix3x3_2) = 0x3F800000u;
-	Matrix3x3_yz_BITS(matrix3x3_2) = 0u;
-	Matrix3x3_zx_BITS(matrix3x3_2) = 0u;
-	Matrix3x3_zy_BITS(matrix3x3_2) = 0u;
-	Matrix3x3_zz_BITS(matrix3x3_2) = 0x3F800000u;
+	Matrix3x3_xx(matrix3x3_2) = 1.0;
+	Matrix3x3_xy(matrix3x3_2) = 0.0f;
+	Matrix3x3_xz(matrix3x3_2) = 0.0f;
+	Matrix3x3_yx(matrix3x3_2) = 0.0f;
+	Matrix3x3_yy(matrix3x3_2) = 1.0;
+	Matrix3x3_yz(matrix3x3_2) = 0.0f;
+	Matrix3x3_zx(matrix3x3_2) = 0.0f;
+	Matrix3x3_zy(matrix3x3_2) = 0.0f;
+	Matrix3x3_zz(matrix3x3_2) = 1.0;
 }
 
 /* Copies the elements of a 4x4 matrix into a 3x3 array, skipping row arg2 and column arg3, for use by
@@ -1415,7 +1415,7 @@ void MatrixSetHeadingPitch(uint32_t out, uint32_t heading, uint32_t pitch, uint3
 
 	matrix3x3 = out;
 	f0 = x87_round(x87_float(heading) * 0.017453292f);
-	Matrix3x3_yx_BITS(matrix3x3) = 0u;
+	Matrix3x3_yx(matrix3x3) = 0.0f;
 	stack = (float)x87_cos(f0);
 	t1 = x87_round(x87_float(pitch) * 0.017453292f);
 	f1 = f0;
@@ -1423,7 +1423,7 @@ void MatrixSetHeadingPitch(uint32_t out, uint32_t heading, uint32_t pitch, uint3
 	stack_1FFFFC = (float)x87_sin(f1);
 	stack_1FFFF8 = (float)x87_cos(f0);
 	f0 = x87_sin(f0);
-	Matrix3x3_yy_BITS(matrix3x3) = float_to_bits(stack_1FFFF8);
+	Matrix3x3_yy(matrix3x3) = stack_1FFFF8;
 	Matrix3x3_xx(matrix3x3) = stack;
 	Matrix3x3_xy(matrix3x3) = (float)-x87_round(stack_1FFFFC * f0);
 	Matrix3x3_xz(matrix3x3) = (float)x87_round((double)stack_1FFFF8 * stack_1FFFFC);
@@ -1713,9 +1713,9 @@ void MatrixGetColumnX(uint32_t vector, uint32_t matrix)
 
 	matrix3x3 = matrix;
 	vector3 = vector;
-	Vector3_x_BITS(vector3) = Matrix3x3_xx_BITS(matrix3x3);
-	Vector3_y_BITS(vector3) = Matrix3x3_yx_BITS(matrix3x3);
-	Vector3_z_BITS(vector3) = Matrix3x3_zx_BITS(matrix3x3);
+	Vector3_x(vector3) = Matrix3x3_xx(matrix3x3);
+	Vector3_y(vector3) = Matrix3x3_yx(matrix3x3);
+	Vector3_z(vector3) = Matrix3x3_zx(matrix3x3);
 }
 
 /* Copies the second element of each 12-byte row of the matrix at arg1 (offsets 4, 0x10, 0x1C) into the
@@ -1726,9 +1726,9 @@ uint32_t MatrixGetColumnY(uint32_t vector, uint32_t matrix)
 
 	matrix3x3 = matrix;
 	vector3 = vector;
-	Vector3_x_BITS(vector3) = Matrix3x3_xy_BITS(matrix3x3);
-	Vector3_y_BITS(vector3) = Matrix3x3_yy_BITS(matrix3x3);
-	Vector3_z_BITS(vector3) = Matrix3x3_zy_BITS(matrix3x3);
+	Vector3_x(vector3) = Matrix3x3_xy(matrix3x3);
+	Vector3_y(vector3) = Matrix3x3_yy(matrix3x3);
+	Vector3_z(vector3) = Matrix3x3_zy(matrix3x3);
 	return vector3;
 }
 
@@ -1740,9 +1740,9 @@ void MatrixGetColumnZ(uint32_t vector, uint32_t matrix)
 
 	matrix3x3 = matrix;
 	vector3 = vector;
-	Vector3_x_BITS(vector3) = Matrix3x3_xz_BITS(matrix3x3);
-	Vector3_y_BITS(vector3) = Matrix3x3_yz_BITS(matrix3x3);
-	Vector3_z_BITS(vector3) = Matrix3x3_zz_BITS(matrix3x3);
+	Vector3_x(vector3) = Matrix3x3_xz(matrix3x3);
+	Vector3_y(vector3) = Matrix3x3_yz(matrix3x3);
+	Vector3_z(vector3) = Matrix3x3_zz(matrix3x3);
 }
 
 /* Halves arg0 (after an initial shift by one) until it reaches zero and returns the number of halvings,
@@ -1873,9 +1873,9 @@ double Vector3NormalizeReturnLength(uint32_t result, uint32_t vector)
 	}
 	vector3_3 = result;
 	f0 = 0.0f;
-	Vector3_x_BITS(vector3_3) = 0u;
-	Vector3_y_BITS(vector3_3) = 0u;
-	Vector3_z_BITS(vector3_3) = 0u;
+	Vector3_x(vector3_3) = 0.0f;
+	Vector3_y(vector3_3) = 0.0f;
+	Vector3_z(vector3_3) = 0.0f;
 	return f0;
 }
 
@@ -1952,11 +1952,11 @@ void Vector3BuildBasis(uint32_t direction, uint32_t tangent, uint32_t bitangent)
 	if (0.9999f < (double)Vector3_y(vector3) && (double)Vector3_y(vector3) < 1.0001f)
 	{
 		vector3_2 = tangent;
-		Vector3_y_BITS(vector3_2) = 0u;
-		Vector3_z_BITS(vector3_2) = 0xBF800000u;
+		Vector3_y(vector3_2) = 0.0f;
+		Vector3_z(vector3_2) = -1.0;
 		y = (double)Vector3_y(vector3_2);
 		vector3_3 = bitangent;
-		Vector3_x_BITS(vector3_2) = 0u;
+		Vector3_x(vector3_2) = 0.0f;
 		Vector3_x(vector3_3) = (float)x87_round(x87_round(y * (double)Vector3_z(vector3)) - x87_round((double)Vector3_z(vector3_2) * (double)Vector3_y(vector3)));
 		Vector3_y(vector3_3) = (float)x87_round(x87_round((double)Vector3_x(vector3) * (double)Vector3_z(vector3_2)) - x87_round((double)Vector3_z(vector3) * (double)Vector3_x(vector3_2)));
 		Vector3_z(vector3_3) = (float)x87_round(x87_round((double)Vector3_x(vector3_2) * (double)Vector3_y(vector3)) - x87_round((double)Vector3_y(vector3_2) * (double)Vector3_x(vector3)));
@@ -1970,11 +1970,11 @@ void Vector3BuildBasis(uint32_t direction, uint32_t tangent, uint32_t bitangent)
 	if (!(-1.0001f < (double)Vector3_y(vector3)) || !((double)Vector3_y(vector3) < -0.9999f))
 	{
 		vector3_2 = tangent;
-		Vector3_y_BITS(vector3_2) = 0x3F800000u;
-		Vector3_z_BITS(vector3_2) = 0u;
+		Vector3_y(vector3_2) = 1.0;
+		Vector3_z(vector3_2) = 0.0f;
 		y = (double)Vector3_y(vector3_2);
 		vector3_3 = bitangent;
-		Vector3_x_BITS(vector3_2) = 0u;
+		Vector3_x(vector3_2) = 0.0f;
 		Vector3_x(vector3_3) = (float)x87_round(x87_round(y * (double)Vector3_z(vector3)) - x87_round((double)Vector3_z(vector3_2) * (double)Vector3_y(vector3)));
 		Vector3_y(vector3_3) = (float)x87_round(x87_round((double)Vector3_x(vector3) * (double)Vector3_z(vector3_2)) - x87_round((double)Vector3_z(vector3) * (double)Vector3_x(vector3_2)));
 		Vector3_z(vector3_3) = (float)x87_round(x87_round((double)Vector3_x(vector3_2) * (double)Vector3_y(vector3)) - x87_round((double)Vector3_y(vector3_2) * (double)Vector3_x(vector3)));
@@ -1986,11 +1986,11 @@ void Vector3BuildBasis(uint32_t direction, uint32_t tangent, uint32_t bitangent)
 		return;
 	}
 	vector3_2 = tangent;
-	Vector3_y_BITS(vector3_2) = 0u;
-	Vector3_z_BITS(vector3_2) = 0x3F800000u;
+	Vector3_y(vector3_2) = 0.0f;
+	Vector3_z(vector3_2) = 1.0;
 	y = (double)Vector3_y(vector3_2);
 	vector3_3 = bitangent;
-	Vector3_x_BITS(vector3_2) = 0u;
+	Vector3_x(vector3_2) = 0.0f;
 	Vector3_x(vector3_3) = (float)x87_round(x87_round(y * (double)Vector3_z(vector3)) - x87_round((double)Vector3_z(vector3_2) * (double)Vector3_y(vector3)));
 	Vector3_y(vector3_3) = (float)x87_round(x87_round((double)Vector3_x(vector3) * (double)Vector3_z(vector3_2)) - x87_round((double)Vector3_z(vector3) * (double)Vector3_x(vector3_2)));
 	Vector3_z(vector3_3) = (float)x87_round(x87_round((double)Vector3_x(vector3_2) * (double)Vector3_y(vector3)) - x87_round((double)Vector3_y(vector3_2) * (double)Vector3_x(vector3)));
@@ -2078,8 +2078,8 @@ void OrthonormalBasisBuildFromDirection(uint32_t matrix, uint32_t direction, uin
 void QuaternionSlerp(uint32_t result, uint32_t from, uint32_t to, uint32_t factor)
 {
 	uint32_t quaternion = 0, quaternion_2 = 0, quaternion_3 = 0, quaternion_4 = 0;
-	uint32_t stack = 0, stack_8 = 0, stack_C = 0, stack_10 = 0, stack_14 = 0, saved_from = 0, saved_result = 0;
-	float stack_18 = 0;
+	uint32_t stack_14 = 0, saved_from = 0, saved_result = 0;
+	float stack = 0, stack_8 = 0, stack_C = 0, stack_10 = 0, stack_18 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, x = 0, y = 0, z = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	saved_result = result;
@@ -2096,18 +2096,18 @@ void QuaternionSlerp(uint32_t result, uint32_t from, uint32_t to, uint32_t facto
 			quaternion_3 = to;
 			if (!(stack_18 < 0.0f))
 			{
-				stack_10 = Quaternion_x_BITS(quaternion_3);
-				stack_C = Quaternion_y_BITS(quaternion_3);
-				stack_8 = Quaternion_z_BITS(quaternion_3);
-				stack = Quaternion_w_BITS(quaternion_3);
+				stack_10 = Quaternion_x(quaternion_3);
+				stack_C = Quaternion_y(quaternion_3);
+				stack_8 = Quaternion_z(quaternion_3);
+				stack = Quaternion_w(quaternion_3);
 			}
 			else
 			{
 				stack_14 = float_to_bits(-stack_18);
-				stack_10 = float_to_bits((float)-(double)Quaternion_x(quaternion_3));
-				stack_C = float_to_bits((float)-(double)Quaternion_y(quaternion_3));
-				stack_8 = float_to_bits((float)-(double)Quaternion_z(quaternion_3));
-				stack = float_to_bits((float)-(double)Quaternion_w(quaternion_3));
+				stack_10 = (float)-(double)Quaternion_x(quaternion_3);
+				stack_C = (float)-(double)Quaternion_y(quaternion_3);
+				stack_8 = (float)-(double)Quaternion_z(quaternion_3);
+				stack = (float)-(double)Quaternion_w(quaternion_3);
 			}
 			if (!(x87_round(1.0 - x87_float(stack_14)) > 0.001f))
 			{
@@ -2124,11 +2124,11 @@ void QuaternionSlerp(uint32_t result, uint32_t from, uint32_t to, uint32_t facto
 			}
 			quaternion_3 = from;
 			quaternion_2 = result;
-			Quaternion_x(quaternion_2) = (float)x87_round(x87_round(f0_2 * (double)Quaternion_x(quaternion_3)) + x87_round(x87_float(stack_10) * f1));
-			Quaternion_y(quaternion_2) = (float)x87_round(x87_round(f0_2 * (double)Quaternion_y(quaternion_3)) + x87_round(x87_float(stack_C) * f1));
-			Quaternion_z(quaternion_2) = (float)x87_round(x87_round(f0_2 * (double)Quaternion_z(quaternion_3)) + x87_round(x87_float(stack_8) * f1));
+			Quaternion_x(quaternion_2) = (float)x87_round(x87_round(f0_2 * (double)Quaternion_x(quaternion_3)) + x87_round(stack_10 * f1));
+			Quaternion_y(quaternion_2) = (float)x87_round(x87_round(f0_2 * (double)Quaternion_y(quaternion_3)) + x87_round(stack_C * f1));
+			Quaternion_z(quaternion_2) = (float)x87_round(x87_round(f0_2 * (double)Quaternion_z(quaternion_3)) + x87_round(stack_8 * f1));
 			t2 = f1;
-			Quaternion_w(quaternion_2) = (float)x87_round(x87_round(f0_2 * (double)Quaternion_w(quaternion_3)) + x87_round(x87_float(stack) * t2));
+			Quaternion_w(quaternion_2) = (float)x87_round(x87_round(f0_2 * (double)Quaternion_w(quaternion_3)) + x87_round(stack * t2));
 			return;
 		}
 		if (!(x87_float(factor) < 0.5))
@@ -2160,10 +2160,10 @@ void QuaternionSlerp(uint32_t result, uint32_t from, uint32_t to, uint32_t facto
 	}
 	quaternion_3 = to;
 	quaternion_2 = result;
-	Quaternion_x_BITS(quaternion_2) = Quaternion_x_BITS(quaternion_3);
-	Quaternion_y_BITS(quaternion_2) = Quaternion_y_BITS(quaternion_3);
-	Quaternion_z_BITS(quaternion_2) = Quaternion_z_BITS(quaternion_3);
-	Quaternion_w_BITS(quaternion_2) = Quaternion_w_BITS(quaternion_3);
+	Quaternion_x(quaternion_2) = Quaternion_x(quaternion_3);
+	Quaternion_y(quaternion_2) = Quaternion_y(quaternion_3);
+	Quaternion_z(quaternion_2) = Quaternion_z(quaternion_3);
+	Quaternion_w(quaternion_2) = Quaternion_w(quaternion_3);
 }
 
 /* Builds a spread direction from vcRandomSpread and vcRandomUnit angles and transforms it by the given
@@ -2203,9 +2203,9 @@ uint32_t VectorClampToBounds(uint32_t ecx, uint32_t edx, uint32_t ebx, uint32_t 
 {
 	uint32_t eax = 0, ebp = 0, maximum_2 = 0;
 
-	Vector3_x_BITS(edx) = Vector3_x_BITS(esi);
-	Vector3_y_BITS(edx) = Vector3_y_BITS(esi);
-	Vector3_z_BITS(edx) = Vector3_z_BITS(esi);
+	Vector3_x(edx) = Vector3_x(esi);
+	Vector3_y(edx) = Vector3_y(esi);
+	Vector3_z(edx) = Vector3_z(esi);
 	ebp = 1u;
 	if (FLOAT_AT(esi + ecx * 4u) < FLOAT_AT(ebx + ecx * 4u))
 	{
@@ -2304,9 +2304,9 @@ uint32_t Matrix3x3IdentityAndZeroVector(uint32_t matrix, uint32_t vector)
 
 	Matrix3x3Identity(matrix, &ignored, &ignored_2);
 	vector3 = vector;
-	Vector3_x_BITS(vector3) = 0u;
-	Vector3_y_BITS(vector3) = 0u;
-	Vector3_z_BITS(vector3) = 0u;
+	Vector3_x(vector3) = 0.0f;
+	Vector3_y(vector3) = 0.0f;
+	Vector3_z(vector3) = 0.0f;
 	return vector3;
 }
 

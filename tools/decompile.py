@@ -1065,6 +1065,7 @@ def kept_analysis(for_build, refused):
 
 
 INLINE_RETRIED = []     # the functions written again without their values put into the calls (write_once)
+FLOAT_VARIABLES = []    # of each function with variables declared as floats, how many (write_once)
 ANALYSIS_SECONDS = collections.Counter()    # what each part of analyse took the last time, and its rounds
 def write_once(out_dir, for_build, refused):
     """write's round: the functions the C writer refused, for the build, before anything is written;
@@ -1244,6 +1245,27 @@ def write_once(out_dir, for_build, refused):
     texts, problems = {}, collections.Counter()
     examples = {}
 
+    def in_floats(entry, first, text):
+        # the function again with the variables that only move floats declared as floats, without the ones
+        # found to do more (X86Writer.float_rejects), until it holds; 'text' where none does
+        webs, slots = first.float_candidates()
+        while webs or slots:
+            writer = emit.X86Writer(emitter, built[entry], live_after[entry], fields[entry], live_at_start[entry],
+                                    inline=False, float_webs=webs, float_slot_names=slots)
+            writer.inline_plan, writer.tree = first.inline_plan, first.tree
+            again = writer.write()
+            if writer.unused_inlines():
+                break
+            rejected = writer.float_rejects()
+            if not rejected:
+                FLOAT_VARIABLES.append(len(writer.float_names))
+                return again
+            left = webs - {web for name in rejected for web in writer.float_of_web.get(name, ())}, slots - rejected
+            if left == (webs, slots):
+                break
+            webs, slots = left
+        return text
+
     def written(entry):
         # (the C of a function, or why the writer refused it)
         try:
@@ -1258,11 +1280,12 @@ def write_once(out_dir, for_build, refused):
                                         inline=False)
                 text = writer.write()
                 INLINE_RETRIED.append(entry)
-            return text, None
+            return in_floats(entry, writer, text), None
         except (core_emit.EmitError, GotoError, ValueError, KeyError, AttributeError, TypeError) as problem:
             return None, problem
     # a register set once and read by the call or the return after it goes into it (the core's option)
     core_emit.INLINE_SINGLE_USE = True
+    emitter.float_fields = True     # a float symbols.txt names moves as a float (console x86/emit.py)
     if THREADS > 1:
         emitter.in_order(built)     # (a call is written with the widths of the callee's parameters if written before)
     for entry, (text, problem) in zip(built, scoped.run(list(built), written, THREADS)):
@@ -1275,6 +1298,8 @@ def write_once(out_dir, for_build, refused):
     stage("each function written")
     if INLINE_RETRIED:
         print("  %d functions written again without their values put into the calls" % len(INLINE_RETRIED))
+    print("  %d variables that only move floats declared as floats, in %d functions" % (
+        sum(FLOAT_VARIABLES), len(FLOAT_VARIABLES)))
     print("  values put into their use or not (plan_inlines): " + "; ".join(
         "%s %d" % item for item in sorted(core_emit.INLINE_WHY.items(), key=lambda item: -item[1])))
     if for_build:

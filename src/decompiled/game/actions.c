@@ -726,6 +726,7 @@ void MovePlayerActionMovePlayerToTarget(uint32_t edi)
 {
 	bool L_0DEF79 = false, L_0DEF84 = false;
 	uint32_t eax = 0, ebx = 0, edx = 0, esi = 0, frame = 0, heading = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_handle = 0, target = 0;
+	float point = 0, point_2 = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
@@ -792,11 +793,11 @@ void MovePlayerActionMovePlayerToTarget(uint32_t edi)
 		if (esi != ebx)
 		{
 			vcSceneObjectGetTransform(MEM32(esi + 0x194u), frame + 0xCu, frame);
-			eax = MovePlayerAction_point_BITS(edi)[0];
-			edx = MovePlayerAction_point_BITS(edi)[2];
-			MEM32(frame + 4u) = MovePlayerAction_point_BITS(edi)[1];
-			MEM32(frame) = eax;
-			MEM32(frame + 8u) = edx;
+			point = MovePlayerAction_point(edi)[0];
+			point_2 = MovePlayerAction_point(edi)[2];
+			MEMF(frame + 4u) = MovePlayerAction_point(edi)[1];
+			MEMF(frame) = point;
+			MEMF(frame + 8u) = point_2;
 			heading = MovePlayerAction_heading_BITS(edi);
 			MEMF(frame + 4u) = (float)x87_round(FLOAT_AT(MEM32(MEM32(esi) + 0x30u)) + FLOAT_AT(frame + 4u));
 			MatrixSetHeadingPitch(frame + 0xCu, heading, ebx, &ignored_3, &ignored);
@@ -866,10 +867,10 @@ uint32_t MovePlayerAction_StateMachine(uint32_t entry, uint32_t object, uint32_t
 	Action_target(move_player_action) = 0u;
 	Action_second_target(move_player_action) = 0u;
 	Action_done(move_player_action) = 0u;
-	MovePlayerAction_point_BITS(move_player_action)[0] = 0u;
-	MovePlayerAction_point_BITS(move_player_action)[1] = 0u;
-	MovePlayerAction_point_BITS(move_player_action)[2] = 0u;
-	MovePlayerAction_heading_BITS(move_player_action) = 0u;
+	MovePlayerAction_point(move_player_action)[0] = 0.0f;
+	MovePlayerAction_point(move_player_action)[1] = 0.0f;
+	MovePlayerAction_point(move_player_action)[2] = 0.0f;
+	MovePlayerAction_heading(move_player_action) = 0.0f;
 	GameObjectEntry_timer(game_object_entry) = -1;
 	return 1u;
 }
@@ -929,7 +930,7 @@ void SetHealthActionInit(uint32_t handle, uint32_t action, uint32_t entry)
 	MEM16(Action_name_VA(set_health_action) + 0x8u) = MEM16(SetHealthActionNameText_VA + 0x8u);
 	MEM8(Action_name_VA(set_health_action) + 0xAu) = MEM8(SetHealthActionNameText_VA + 0xAu);
 	Action_second_target(action) = 0u;
-	SetHealthAction_hit_points_BITS(action) = 0u;
+	SetHealthAction_hit_points(action) = 0.0f;
 	MEM32(saved_entry + 0x18u) = 0xFFFFFFFFu;
 }
 
@@ -955,11 +956,11 @@ void SetHealthAction_Apply(uint32_t ebx)
 				if (second_target != GameObjectLastHandle)
 				{
 					GameObjectFromHandle(second_target, &eax, &ignored, &ignored_2);
-					MEM32(eax + 0x34u) = SetHealthAction_hit_points_BITS(ebx);
+					MEMF(eax + 0x34u) = SetHealthAction_hit_points(ebx);
 					Action_done(ebx) = 1u;
 					return;
 				}
-				MEM32(GameObjectLastObject + 0x34u) = SetHealthAction_hit_points_BITS(ebx);
+				MEMF(GameObjectLastObject + 0x34u) = SetHealthAction_hit_points(ebx);
 				Action_done(ebx) = 1u;
 				return;
 			}
@@ -973,12 +974,12 @@ void SetHealthAction_Apply(uint32_t ebx)
 				}
 				if (second_target == GameObjectLastHandle)
 				{
-					MEM32(GameObjectLastObject + 0x48u) = SetHealthAction_hit_points_BITS(ebx);
+					MEMF(GameObjectLastObject + 0x48u) = SetHealthAction_hit_points(ebx);
 					Action_done(ebx) = 1u;
 					return;
 				}
 				GameObjectFromHandle(second_target, &eax, &ignored, &ignored_2);
-				MEM32(eax + 0x48u) = SetHealthAction_hit_points_BITS(ebx);
+				MEMF(eax + 0x48u) = SetHealthAction_hit_points(ebx);
 				Action_done(ebx) = 1u;
 				return;
 			}
@@ -995,7 +996,7 @@ void SetHealthAction_Apply(uint32_t ebx)
 					else
 						eax = GameObjectLastObject;
 					if (eax != 0u)
-						MEM32(eax + 0x174u) = SetHealthAction_hit_points_BITS(ebx);
+						MEMF(eax + 0x174u) = SetHealthAction_hit_points(ebx);
 				}
 				esi += 4u;
 				t1 = edi;
@@ -1020,7 +1021,7 @@ void SetHealthAction_Apply(uint32_t ebx)
 			eax = GameObjectLastObject;
 		if (eax != 0u)
 		{
-			MEM32(eax + 0x174u) = SetHealthAction_hit_points_BITS(ebx);
+			MEMF(eax + 0x174u) = SetHealthAction_hit_points(ebx);
 			Action_done(ebx) = 1u;
 			return;
 		}
@@ -1033,7 +1034,7 @@ void SetHealthAction_Apply(uint32_t ebx)
 		eax = GameObjectLastObject;
 	if (eax != 0u)
 	{
-		MEM32(eax + 0x174u) = SetHealthAction_hit_points_BITS(ebx);
+		MEMF(eax + 0x174u) = SetHealthAction_hit_points(ebx);
 		Action_done(ebx) = 1u;
 		return;
 	}
@@ -1394,9 +1395,9 @@ void SetKeyValAction_Init(uint32_t action, uint32_t entry)
 	Action_done(action) = 0u;
 	SetKeyValAction_counter(action) = 0;
 	SetKeyValAction_value_int(action) = 0;
-	SetKeyValAction_value_float_BITS(action) = 0u;
+	SetKeyValAction_value_float(action) = 0.0f;
 	SetKeyValAction_add_int(action) = 0;
-	SetKeyValAction_add_float_BITS(action) = 0u;
+	SetKeyValAction_add_float(action) = 0.0f;
 	SetKeyValAction_set(action) = 0u;
 	SetKeyValAction_use_handle(action) = 1u;
 	SetKeyValAction_random(action) = 0u;
@@ -3356,9 +3357,9 @@ void SetObjectivePosActionInit(uint32_t handle, uint32_t action, uint32_t entry)
 	MEM32(Action_name_VA(set_objective_pos_action) + 0xCu) = MEM32(SetObjectivePosActionNameText_VA + 0xCu);
 	MEM16(Action_name_VA(set_objective_pos_action) + 0x10u) = MEM16(SetObjectivePosActionNameText_VA + 0x10u);
 	SetObjectivePosAction_objective(action) = 1;
-	SetObjectivePosAction_point_BITS(action)[0] = 0u;
-	SetObjectivePosAction_point_BITS(action)[1] = 0u;
-	SetObjectivePosAction_point_BITS(action)[2] = 0u;
+	SetObjectivePosAction_point(action)[0] = 0.0f;
+	SetObjectivePosAction_point(action)[1] = 0.0f;
+	SetObjectivePosAction_point(action)[2] = 0.0f;
 	MEM32(saved_entry + 0x18u) = 0xFFFFFFFFu;
 }
 
@@ -4588,10 +4589,10 @@ void ApplyDamageActionSendDamage(uint32_t action, uint32_t action_handle)
 			MEM32(frame) = 0u;
 			MEM32(frame + 4u) = 0u;
 			MEM32(frame + 0xCu) = 0u;
-			MEM32(frame + 0x10u) = Node_position_BITS(node_2)[0];
-			MEM32(frame + 0x14u) = Node_position_BITS(node_2)[1];
+			MEMF(frame + 0x10u) = Node_position(node_2)[0];
+			MEMF(frame + 0x14u) = Node_position(node_2)[1];
 			target_2 = Action_target(action);
-			MEM32(frame + 0x18u) = Node_position_BITS(node_2)[2];
+			MEMF(frame + 0x18u) = Node_position(node_2)[2];
 			GameObjectSendMessage(0xF001u, action_handle, target_2, frame, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
 		}
 		Action_done(action) = 1u;
@@ -4673,8 +4674,8 @@ void OrientSpawnActionInit(uint32_t action, uint32_t entry)
 	Action_target(action) = 0u;
 	Action_second_target(action) = 0u;
 	Action_done(action) = 0u;
-	OrientSpawnAction_heading_BITS(action) = 0u;
-	OrientSpawnAction_distance_BITS(action) = 0x44FA0000u;
+	OrientSpawnAction_heading(action) = 0.0f;
+	OrientSpawnAction_distance(action) = 2e+03;
 	GameObjectEntry_timer(entry) = -1;
 	MEM32(Action_name_VA(action)) = MEM32(OrientSpawnActionNameText_VA);
 	MEM32(Action_name_VA(action) + 0x4u) = MEM32(OrientSpawnActionNameText_VA + 0x4u);
@@ -4749,7 +4750,7 @@ uint32_t OrientSpawnAction_Load(uint32_t file, uint32_t type, uint32_t version)
 void OrientSpawnActionSpawn(uint32_t edi)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_handle = 0;
-	uint32_t stack = 0;
+	float stack = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x48u;
@@ -4773,16 +4774,16 @@ void OrientSpawnActionSpawn(uint32_t edi)
 	else
 		entity_2 = GameObjectLastObject;
 	eax = NodeGetOwnPart(Action_target(edi));
-	MEM32(frame + 0x24u) = Entity_orientation_BITS(entity_2)[0];
-	MEM32(frame + 0x28u) = Entity_orientation_BITS(entity_2)[1];
+	MEMF(frame + 0x24u) = Entity_orientation(entity_2)[0];
+	MEMF(frame + 0x28u) = Entity_orientation(entity_2)[1];
 	ebp = eax;
-	MEM32(frame + 0x2Cu) = Entity_orientation_BITS(entity_2)[2];
-	MEM32(frame + 0x30u) = Entity_orientation_BITS(entity_2)[3];
-	MEM32(frame + 0x34u) = Entity_orientation_BITS(entity_2)[4];
-	MEM32(frame + 0x38u) = Entity_orientation_BITS(entity_2)[5];
-	MEM32(frame + 0x3Cu) = Entity_orientation_BITS(entity_2)[6];
-	MEM32(frame + 0x40u) = Entity_orientation_BITS(entity_2)[7];
-	MEM32(frame + 0x44u) = Entity_orientation_BITS(entity_2)[8];
+	MEMF(frame + 0x2Cu) = Entity_orientation(entity_2)[2];
+	MEMF(frame + 0x30u) = Entity_orientation(entity_2)[3];
+	MEMF(frame + 0x34u) = Entity_orientation(entity_2)[4];
+	MEMF(frame + 0x38u) = Entity_orientation(entity_2)[5];
+	MEMF(frame + 0x3Cu) = Entity_orientation(entity_2)[6];
+	MEMF(frame + 0x40u) = Entity_orientation(entity_2)[7];
+	MEMF(frame + 0x44u) = Entity_orientation(entity_2)[8];
 	MatrixGetHeadingPitchRoll(frame + 0x24u, frame + 0x18u, frame + 0x1Cu, frame + 0x20u);
 	MatrixSetEulerAngles(frame + 0x24u, float_to_bits((float)x87_round(FLOAT_AT(frame + 0x18u) + (double)OrientSpawnAction_heading(edi))), MEM32(frame + 0x1Cu), MEM32(frame + 0x20u));
 	eax = MEM32(frame + 0x38u);
@@ -4791,12 +4792,12 @@ void OrientSpawnActionSpawn(uint32_t edi)
 	MEM32(frame + 0x10u) = eax;
 	MEM32(frame + 0x14u) = ecx;
 	VectorNormalize(frame + 0xCu, &ignored_3, &ignored64);
-	stack = OrientSpawnAction_distance_BITS(edi);
+	stack = OrientSpawnAction_distance(edi);
 	ebx = frame + 0xCu;
 	eax = frame + 0xCu;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack));
-	t1 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(stack));
+	f1 = x87_round(FLOAT_AT(ebx + 4u) * stack);
+	t1 = x87_round(FLOAT_AT(ebx + 8u) * stack);
+	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * stack);
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	ebx = entity_2 + 8u;

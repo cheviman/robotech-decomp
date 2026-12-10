@@ -553,7 +553,7 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 						MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_178)) + FLOAT_AT(ecx + 8u));
 						MEMF(eax) = (float)t15;
 						MEMF(eax + 4u) = (float)t16;
-						MEM32(frame + 0x80u) = float_to_bits(stack);
+						MEMF(frame + 0x80u) = stack;
 					}
 					eax = MEM32(frame + 0x50u);
 					ecx = MEM32(frame + 0x54u);
@@ -827,23 +827,23 @@ uint32_t vcBeamParticleSystemQueueDraw(uint32_t handle, uint32_t camera, uint32_
 	ebx = frame + 0x18u;
 	ecx = frame;
 	f0 = x87_round((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) - FLOAT_AT(frame + 0x24u));
-	Matrix4x4_xx_BITS(DrawRecord_transform_VA(draw_record_2)) = 0x3F800000u;
-	Matrix4x4_xy_BITS(DrawRecord_transform_VA(draw_record_2)) = edi;
+	Matrix4x4_xx(DrawRecord_transform_VA(draw_record_2)) = 1.0;
+	Matrix4x4_xy(DrawRecord_transform_VA(draw_record_2)) = 0.0f;
 	DrawRecord_depth(draw_record_2) = (float)f0;
-	Matrix4x4_xz_BITS(DrawRecord_transform_VA(draw_record_2)) = edi;
-	Matrix4x4_xw_BITS(DrawRecord_transform_VA(draw_record_2)) = edi;
-	Matrix4x4_yx_BITS(DrawRecord_transform_VA(draw_record_2)) = edi;
-	Matrix4x4_yy_BITS(DrawRecord_transform_VA(draw_record_2)) = 0x3F800000u;
-	Matrix4x4_yz_BITS(DrawRecord_transform_VA(draw_record_2)) = edi;
-	Matrix4x4_yw_BITS(DrawRecord_transform_VA(draw_record_2)) = edi;
-	Matrix4x4_zx_BITS(DrawRecord_transform_VA(draw_record_2)) = edi;
-	Matrix4x4_zy_BITS(DrawRecord_transform_VA(draw_record_2)) = edi;
-	Matrix4x4_zz_BITS(DrawRecord_transform_VA(draw_record_2)) = 0x3F800000u;
-	Matrix4x4_zw_BITS(DrawRecord_transform_VA(draw_record_2)) = edi;
-	Matrix4x4_translation_x_BITS(DrawRecord_transform_VA(draw_record_2)) = edi;
-	Matrix4x4_translation_y_BITS(DrawRecord_transform_VA(draw_record_2)) = edi;
-	Matrix4x4_translation_z_BITS(DrawRecord_transform_VA(draw_record_2)) = edi;
-	Matrix4x4_translation_w_BITS(DrawRecord_transform_VA(draw_record_2)) = 0x3F800000u;
+	Matrix4x4_xz(DrawRecord_transform_VA(draw_record_2)) = 0.0f;
+	Matrix4x4_xw(DrawRecord_transform_VA(draw_record_2)) = 0.0f;
+	Matrix4x4_yx(DrawRecord_transform_VA(draw_record_2)) = 0.0f;
+	Matrix4x4_yy(DrawRecord_transform_VA(draw_record_2)) = 1.0;
+	Matrix4x4_yz(DrawRecord_transform_VA(draw_record_2)) = 0.0f;
+	Matrix4x4_yw(DrawRecord_transform_VA(draw_record_2)) = 0.0f;
+	Matrix4x4_zx(DrawRecord_transform_VA(draw_record_2)) = 0.0f;
+	Matrix4x4_zy(DrawRecord_transform_VA(draw_record_2)) = 0.0f;
+	Matrix4x4_zz(DrawRecord_transform_VA(draw_record_2)) = 1.0;
+	Matrix4x4_zw(DrawRecord_transform_VA(draw_record_2)) = 0.0f;
+	Matrix4x4_translation_x(DrawRecord_transform_VA(draw_record_2)) = 0.0f;
+	Matrix4x4_translation_y(DrawRecord_transform_VA(draw_record_2)) = 0.0f;
+	Matrix4x4_translation_z(DrawRecord_transform_VA(draw_record_2)) = 0.0f;
+	Matrix4x4_translation_w(DrawRecord_transform_VA(draw_record_2)) = 1.0;
 	eax = MEM32(ebp + 0xC8u);
 	vcObjectCacheResolve(&eax, &ignored_2);
 	if (eax == edi)
@@ -967,14 +967,14 @@ uint32_t vcBeamParticleSystemComputeBounds(uint32_t eax)
 					f6 = x87_round(f5 + FLOAT_AT(frame + 0x28u + ecx));
 					stack_90 = (float)f6;
 					if (f6 < f5)
-						MEM32(frame + 0xCu + ecx) = float_to_bits(stack_90);
+						MEMF(frame + 0xCu + ecx) = stack_90;
 					if (x87_float(stack_8C) > f4)
 						f4 = x87_float(stack_8C);
 					MEMF(frame + ecx) = (float)f4;
 					f5 = x87_round(f4 + FLOAT_AT(frame + 0x40u + ecx));
 					stack_90 = (float)f5;
 					if (f5 > f4)
-						MEM32(frame + ecx) = float_to_bits(stack_90);
+						MEMF(frame + ecx) = stack_90;
 					ecx += 4u;
 				} while ((int32_t)ecx < 0xC);
 				if (FLOAT_AT(frame + 0xCu) < x87_float(stack_88))

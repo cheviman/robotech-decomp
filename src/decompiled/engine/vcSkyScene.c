@@ -39,7 +39,7 @@ uint32_t vcSkySceneBuildDomeVertex(uint32_t esi, uint32_t grid_x, uint32_t grid_
 	MEM32(esi + 0xCu) = (x87_ftol(x87_round(f0 * 255.0)) << 24) | 0xFFFFFFu;
 	Vector3Set(esi, float_to_bits(stack_200000), 0xC14B3333u, float_to_bits(stack_C));
 	eax = float_to_bits(stack);
-	MEM32(esi + 0x10u) = float_to_bits(stack_8);
+	MEMF(esi + 0x10u) = stack_8;
 	MEM32(esi + 0x14u) = eax;
 	return eax;
 }
@@ -111,9 +111,10 @@ void vcSkySceneCreateDomeVertexBuffer(uint32_t edx, uint32_t scene)
    draws 5 vertices with D3DDevice_DrawVertices. */
 void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 {
-	uint32_t camera_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t camera_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	uint32_t stack_AC = 0, stack_B8 = 0;
 	float stack = 0, stack_B0 = 0, stack_B4 = 0;
+	float position = 0, position_2 = 0, position_3 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0x94u;
@@ -134,17 +135,17 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 	else
 		esi = vcObjectCacheData;
 	camera_2 = camera;
-	eax = Camera_position_BITS(camera_2)[0];
+	position = Camera_position(camera_2)[0];
 	stack = (float)(double)(int32_t)MEM32(esi + 4u);
-	ecx = Camera_position_BITS(camera_2)[1];
+	position_2 = Camera_position(camera_2)[1];
 	ebx = 1u;
 	edi = MEM32(esi + 0xCu) & 1u;
 	MEM32(frame + 0x14u) = Camera_time(camera_2) - 0x3E8u;
-	edx = Camera_position_BITS(camera_2)[2];
+	position_3 = Camera_position(camera_2)[2];
 	MEM32(frame + 0x10u) = 0u;
-	MEM32(frame) = eax;
-	MEM32(frame + 4u) = ecx;
-	MEM32(frame + 8u) = edx;
+	MEMF(frame) = position;
+	MEMF(frame + 4u) = position_2;
+	MEMF(frame + 8u) = position_3;
 	if (edi == 0u)
 		Matrix3x3Identity(frame + 0x30u, &ignored, &ignored_2);
 	else
