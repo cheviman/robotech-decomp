@@ -22,15 +22,23 @@ uint32_t SpeechIsPlayingThunk(void)
 	return SpeechIsPlaying();
 }
 
+typedef volatile struct
+{
+	uint8_t gap_0[8];
+	uint32_t at_8[2];
+} DirectSoundLoadEffectsImageFile_Locals;
+
 /* Opens the effects image file at 0x1A8A3C with xapi_CreateFileA, seeks and reads it with xapi_ReadFile
    into crt_malloc memory, hands the data to IDirectSound_DownloadEffectsImage, then crt_free's it and
    closes the handle with xapi_CloseHandle. */
 void DirectSoundLoadEffectsImageFile(void)
 {
+	DirectSoundLoadEffectsImageFile_Locals *local = NULL;
 	uint32_t arg0 = 0, eax = 0, ebx = 0, edi = 0, edx = 0, esi = 0, frame = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
+	local = (DirectSoundLoadEffectsImageFile_Locals *)XBOX_PTR(frame);
 	x86_call(xapi_CreateFileA, 0x0010C68Du, 6, DirectSoundEffectsImagePath_VA, 0x80000000u, 0u, 0u, 3u, 0u);
 	eax = g_eax;
 	edx = g_edx;
@@ -70,8 +78,8 @@ void DirectSoundLoadEffectsImageFile(void)
 	}
 	edx = frame + 8u;
 	arg0 = DirectSound;
-	MEM32(frame + 8u) = 0xFFFFFFFFu;
-	MEM32(frame + 0xCu) = 1u;
+	local->at_8[0] = 0xFFFFFFFFu;
+	local->at_8[1] = 1u;
 	g_edx = edx;
 	x86_call(IDirectSound_DownloadEffectsImage, 0x0010C718u, 5, arg0, esi, ebx, edx, frame + 4u);
 	edx = g_edx;
@@ -414,19 +422,26 @@ uint32_t SoundChannelStopBuffer(uint32_t edx, uint32_t sound)
 	return eax;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+} SpeechStreamIsLoaded_Locals;
+
 /* Whether the line's first read is done (xapi_GetOverlappedResult); 1 with no file open. */
 void SpeechStreamIsLoaded(uint32_t *p_eax, uint32_t *p_ecx)
 {
+	SpeechStreamIsLoaded_Locals *local = NULL;
 	uint32_t eax = 0, frame = 0;
 
 	g_esp = g_esp - 4u;
 	frame = g_esp;
-	MEM32(frame) = *p_ecx;
+	local = (SpeechStreamIsLoaded_Locals *)XBOX_PTR(frame);
+	local->at_0 = *p_ecx;
 	eax = SpeechStreamFile;
 	if (eax == 0xFFFFFFFFu)
 	{
 		eax = 1u;
-		*p_ecx = MEM32(frame);
+		*p_ecx = local->at_0;
 		g_esp = g_esp + 4u;
 		*p_eax = eax;
 		return;
@@ -439,7 +454,7 @@ void SpeechStreamIsLoaded(uint32_t *p_eax, uint32_t *p_ecx)
 			SpeechStreamFirstReadDone = 1u;
 	}
 	eax = SpeechStreamFirstReadDone;
-	*p_ecx = MEM32(frame);
+	*p_ecx = local->at_0;
 	g_esp = g_esp + 4u;
 	*p_eax = eax;
 }
@@ -510,15 +525,23 @@ void SpeechStreamClose(uint32_t *p_eax, uint32_t *p_edx)
 	*p_eax = eax;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+	uint32_t at_4;
+} SpeechStreamRefill_Locals;
+
 /* Once a SoundUpdate while a line plays: reads the next 0x9000 bytes into the half of SpeechStreamData
    the buffer has left, sets the play region on the last chunk and closes the stream when it has played. */
 void SpeechStreamRefill(uint32_t *p_eax, uint32_t *p_edx)
 {
+	SpeechStreamRefill_Locals *local = NULL;
 	uint32_t zero = 0, carry = 0;
 	uint32_t ecx = 0, esi = 0, frame = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
+	local = (SpeechStreamRefill_Locals *)XBOX_PTR(frame);
 	*p_eax = SpeechStreamPaused;
 	if (*p_eax != 0u)
 	{
@@ -538,14 +561,14 @@ void SpeechStreamRefill(uint32_t *p_eax, uint32_t *p_edx)
 	g_edx = *p_edx;
 	x86_call(IDirectSoundBuffer_GetStatus, 0x0010CDA5u, 2, SpeechStreamBuffer, frame + 4u);
 	*p_edx = g_edx;
-	if (MEM32(frame + 4u) == 0u)
+	if (local->at_4 == 0u)
 	{
 		g_esp = g_esp + 0xCu;
 		SpeechStreamClose(p_eax, p_edx);
 		return;
 	}
 	*p_edx = SpeechStreamBytesLeft;
-	*p_eax = MEM32(frame);
+	*p_eax = local->at_0;
 	if ((int32_t)*p_edx <= 0)
 	{
 		ecx = SpeechStreamEndOffset;
@@ -2301,11 +2324,19 @@ void SpatialTreeCollectNearPoint(uint32_t node, uint32_t query)
 	} while (MEM32(edi + 4u) != 0u && MEM32(query_2 + 0xCu) != MEM32(query_2 + 0x10u));
 }
 
+typedef volatile struct
+{
+	uint8_t gap_0[36];
+	float at_24[3];
+	uint32_t at_30[5];
+} QuadtreeRefreshObjects_Locals;
+
 /* Walks the object cache at 0x2BF300, and for each object whose flag bit is set either inserts it via
    vcQuadtreeInsert or moves it via vcQuadtreeMove in the quadtree at 0x23A254, using vcSoundListMove to
    drop stale entries and SoundSystemUpdate on the rebuilt object list. */
 void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 {
+	QuadtreeRefreshObjects_Locals *local = NULL;
 	uint16_t ecx_2 = 0;
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, vc_quadtree_entry = 0;
 	uint32_t stack = 0, saved_eax = 0;
@@ -2316,6 +2347,7 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 
 	g_esp = g_esp - 0x144u;
 	frame = g_esp;
+	local = (QuadtreeRefreshObjects_Locals *)XBOX_PTR(frame);
 	ebx = 1u;
 	if (SoundPlayerCount > 1)
 	{
@@ -2326,16 +2358,16 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 	}
 	sound_listener_position = SoundListenerPosition(1);
 	sound_listener_position_2 = SoundListenerPosition(2);
-	MEMF(frame + 0x24u) = SoundListenerPosition(0);
-	MEM32(frame + 0x38u) = frame + 0x44u;
+	local->at_24[0] = SoundListenerPosition(0);
+	local->at_30[2] = frame + 0x44u;
 	ebp = 0u;
 	edi = 0u;
 	t1 = SoundPlayerCount;
 	eax = SoundPendingCount;
-	MEMF(frame + 0x28u) = sound_listener_position;
-	MEMF(frame + 0x2Cu) = sound_listener_position_2;
-	MEM32(frame + 0x30u) = 0u;
-	MEM32(frame + 0x34u) = 0x20u;
+	local->at_24[1] = sound_listener_position;
+	local->at_24[2] = sound_listener_position_2;
+	local->at_30[0] = 0u;
+	local->at_30[1] = 0x20u;
 	if ((int32_t)t1 <= (int32_t)ebx)
 	{
 		if ((int32_t)ebp < (int32_t)eax)
@@ -2380,8 +2412,8 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 	else if ((int32_t)ebp < (int32_t)eax)
 	{
 		stack = frame;
-		MEM32(frame + 0x40u) = SoundPlayerPositions(1);
-		MEM32(frame + 0x3Cu) = frame + 0x18u;
+		local->at_30[4] = SoundPlayerPositions(1);
+		local->at_30[3] = frame + 0x18u;
 		ebp = SoundPlayerAxes(1);
 		do
 		{
@@ -2408,9 +2440,9 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 			MEMF(eax) = (float)x87_round((double)Vector3_x(SoundPlayerPositions(0)) - FLOAT_AT(ecx));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t2;
-			ebx = MEM32(frame + 0x40u);
+			ebx = local->at_30[4];
 			ecx = edx;
-			eax = MEM32(frame + 0x3Cu);
+			eax = local->at_30[3];
 			f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 			t3 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
@@ -2450,7 +2482,7 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 	SoundPendingCount = ebp;
 	SpatialTreeCollectNearPoint(MEM32(edx + 4u), frame + 0x24u);
 	ebx = SoundAudibleCount;
-	edi = MEM32(frame + 0x30u);
+	edi = local->at_30[0];
 	esi = 0u;
 	stack = ebp;
 	if ((int32_t)ebp < (int32_t)ebx)
@@ -2567,28 +2599,37 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 	*p_edx = edx;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[6];
+	uint32_t at_18[4];
+	uint32_t at_28[4];
+} SoundQueueAtPoint_Locals;
+
 /* Queues a 3D sound to start at a point (SoundPendingHandles, 8 at most), unless the same sound is
    already queued over that range or has started there this frame; QuadtreeRefreshObjects starts what is
    queued. */
 uint32_t SoundQueueAtPoint(uint32_t sound_handle, uint32_t sound, uint32_t position, uint32_t held)
 {
+	SoundQueueAtPoint_Locals *local = NULL;
 	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, frame = 0, held_2 = 0, position_2 = 0, sound_2 = 0;
 	uint32_t saved_eax = 0, saved_sound_handle = 0;
 
 	g_esp = g_esp - 0xB8u;
 	frame = g_esp;
+	local = (SoundQueueAtPoint_Locals *)XBOX_PTR(frame);
 	saved_sound_handle = sound_handle;
 	eax = vcGameTime;
 	position_2 = position;
 	ecx = MEM32(position_2);
-	MEM32(frame + 4u) = MEM32(position_2 + 4u);
+	local->at_0[1] = MEM32(position_2 + 4u);
 	edx = SoundPendingCount;
 	saved_eax = eax;
 	eax = MEM32(position_2 + 8u);
-	MEM32(frame) = ecx;
-	MEM32(frame + 8u) = eax;
-	MEM32(frame + 0x14u) = frame + 0x38u;
-	MEM32(frame + 0x10u) = 0x20u;
+	local->at_0[0] = ecx;
+	local->at_0[2] = eax;
+	local->at_0[5] = frame + 0x38u;
+	local->at_0[4] = 0x20u;
 	if ((int32_t)edx >= 8)
 	{
 		g_esp = g_esp + 0xB8u;
@@ -2596,13 +2637,13 @@ uint32_t SoundQueueAtPoint(uint32_t sound_handle, uint32_t sound, uint32_t posit
 	}
 	ecx = MEM32(position_2);
 	sound_2 = sound;
-	MEM32(frame + 0x24u) = MEM32(sound_2 + 0x34u);
+	local->at_18[3] = MEM32(sound_2 + 0x34u);
 	eax = MEM32(position_2 + 4u);
-	MEM32(frame + 0x18u) = ecx;
+	local->at_18[0] = ecx;
 	ecx = MEM32(position_2 + 8u);
 	edi = 0u;
-	MEM32(frame + 0x1Cu) = eax;
-	MEM32(frame + 0x20u) = ecx;
+	local->at_18[1] = eax;
+	local->at_18[2] = ecx;
 	if ((int32_t)edx > 0)
 	{
 		ecx = vcObjectCacheData;
@@ -2614,10 +2655,10 @@ uint32_t SoundQueueAtPoint(uint32_t sound_handle, uint32_t sound, uint32_t posit
 				eax = ecx;
 				if (eax != 0u && MEM32(eax) == MEM32(sound_2))
 				{
-					MEM32(frame + 0x34u) = MEM32(eax + 0x34u);
-					MEM32(frame + 0x28u) = MEM32(eax + 0x18u);
-					MEM32(frame + 0x2Cu) = MEM32(eax + 0x1Cu);
-					MEM32(frame + 0x30u) = MEM32(eax + 0x20u);
+					local->at_28[3] = MEM32(eax + 0x34u);
+					local->at_28[0] = MEM32(eax + 0x18u);
+					local->at_28[1] = MEM32(eax + 0x1Cu);
+					local->at_28[2] = MEM32(eax + 0x20u);
 					eax = SphereIntersectClassify(frame + 0x18u, frame + 0x28u);
 					if (eax != 0u)
 					{
@@ -2636,10 +2677,10 @@ uint32_t SoundQueueAtPoint(uint32_t sound_handle, uint32_t sound, uint32_t posit
 				eax = ecx;
 				if (eax != 0u && MEM32(eax) == MEM32(sound_2))
 				{
-					MEM32(frame + 0x34u) = MEM32(eax + 0x34u);
-					MEM32(frame + 0x28u) = MEM32(eax + 0x18u);
-					MEM32(frame + 0x2Cu) = MEM32(eax + 0x1Cu);
-					MEM32(frame + 0x30u) = MEM32(eax + 0x20u);
+					local->at_28[3] = MEM32(eax + 0x34u);
+					local->at_28[0] = MEM32(eax + 0x18u);
+					local->at_28[1] = MEM32(eax + 0x1Cu);
+					local->at_28[2] = MEM32(eax + 0x20u);
 					eax = SphereIntersectClassify(frame + 0x18u, frame + 0x28u);
 					if (eax != 0u)
 					{
@@ -2655,9 +2696,9 @@ uint32_t SoundQueueAtPoint(uint32_t sound_handle, uint32_t sound, uint32_t posit
 	}
 	ecx = SoundQuadtree;
 	edi = 0u;
-	MEM32(frame + 0xCu) = 0u;
+	local->at_0[3] = 0u;
 	SpatialTreeCollectNearPoint(MEM32(ecx + 4u), frame);
-	if ((int32_t)MEM32(frame + 0xCu) > 0)
+	if ((int32_t)local->at_0[3] > 0)
 	{
 		edx = vcObjectCacheHandle;
 		ecx = vcObjectCacheData;
@@ -2690,7 +2731,7 @@ uint32_t SoundQueueAtPoint(uint32_t sound_handle, uint32_t sound, uint32_t posit
 				}
 			}
 			edi++;
-		} while ((int32_t)edi < (int32_t)MEM32(frame + 0xCu));
+		} while ((int32_t)edi < (int32_t)local->at_0[3]);
 	}
 	edx = saved_sound_handle;
 	SoundPendingHandles((uint32_t)SoundPendingCount) = edx;
@@ -3001,35 +3042,49 @@ uint32_t vcSound_Load(uint32_t handle, uint32_t sound_file, uint32_t sound)
 	return 1u;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[4];
+	uint32_t at_10[3];
+	uint8_t gap_1C[28];
+	uint32_t at_38;
+	uint8_t gap_3C[4];
+	uint32_t at_40[5];
+	uint8_t gap_54[8];
+	uint32_t at_5C[3];
+} vcSound_Register_Locals;
+
 /* Registers the vcSound class (class 0x1D) with its callbacks, after vcSnd's; makes the quadtree the
    placed sounds go in (0x23A254, over a square of 16000) and starts the sound system (SoundSystemInit). */
 void vcSound_Register(void)
 {
+	vcSound_Register_Locals *local = NULL;
 	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
 
 	g_esp = g_esp - 0x6Cu;
 	frame = g_esp;
+	local = (vcSound_Register_Locals *)XBOX_PTR(frame);
 	vcSnd_Register();
 	x86_rep_stos32(frame + 0x10u, 0u, 0x17u);
 	ecx = MEM32(VcSoundText_VA + 0x4u);
 	edx = frame;
-	MEM32(frame + 0x38u) = 0u;
-	MEM32(frame + 0x40u) = 0u;
+	local->at_38 = 0u;
+	local->at_40[0] = 0u;
 	eax = MEM32(VcSoundText_VA);
-	MEM32(frame + 0x4Cu) = vcDefault_CollectFirstChild_VA;
-	MEM32(frame + 0x64u) = vcSound_GetSize_VA;
-	MEM32(frame + 0x44u) = vcSound_Create_VA;
-	MEM32(frame + 0x5Cu) = vcSound_Copy_VA;
-	MEM32(frame + 0x48u) = vcSound_Destroy_VA;
-	MEM32(frame + 0x50u) = vcSound_Load_VA;
-	MEM32(frame + 0x60u) = vcSound_InUse_VA;
-	MEM32(frame + 0x10u) = 0x1Du;
-	MEM32(frame + 0x14u) = eax;
-	MEM32(frame + 0x18u) = ecx;
-	MEM32(frame) = 0u;
-	MEM32(frame + 4u) = 0u;
-	MEM32(frame + 8u) = 0u;
-	MEM32(frame + 0xCu) = 0x467A0000u;
+	local->at_40[3] = vcDefault_CollectFirstChild_VA;
+	local->at_5C[2] = vcSound_GetSize_VA;
+	local->at_40[1] = vcSound_Create_VA;
+	local->at_5C[0] = vcSound_Copy_VA;
+	local->at_40[2] = vcSound_Destroy_VA;
+	local->at_40[4] = vcSound_Load_VA;
+	local->at_5C[1] = vcSound_InUse_VA;
+	local->at_10[0] = 0x1Du;
+	local->at_10[1] = eax;
+	local->at_10[2] = ecx;
+	local->at_0[0] = 0u;
+	local->at_0[1] = 0u;
+	local->at_0[2] = 0u;
+	local->at_0[3] = 0x467A0000u;
 	vcQuadtreeCreate(ecx, 5u, edx, 0x100u, &eax, &edx);
 	SoundQuadtree = eax;
 	edx = vcSoundSystemInit();

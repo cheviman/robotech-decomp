@@ -10,17 +10,25 @@
  */
 #include "decompiled.h"
 
+typedef volatile struct
+{
+	uint32_t at_0[3];
+	uint32_t at_C[3];
+} gcLevel_Create_Locals;
+
 /* Makes the record of a level (0x1E4 bytes, a gcLevel) with the defaults a level file that lacks a part
    keeps: near_plane 3, far_plane 5000, white object_color and vertex_color, bounds_inset_b 500,
    failure_voice_set -1, and a scene box of 100000 each way (LevelCreateSceneBounds). It becomes
    gcLevelObject, and DemoPlaybackActive is cleared. Hands back the record. */
 uint32_t gcLevel_Create(uint32_t edx, uint32_t level_handle)
 {
+	gcLevel_Create_Locals *local = NULL;
 	uint32_t eax = 0, esi = 0, frame = 0;
 	uint32_t saved_level_handle = 0;
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
+	local = (gcLevel_Create_Locals *)XBOX_PTR(frame);
 	saved_level_handle = level_handle;
 	g_edx = edx;
 	x86_call(crt_calloc, 0x00026D73u, 2, 1u, 0x1E4u);
@@ -51,12 +59,12 @@ uint32_t gcLevel_Create(uint32_t edx, uint32_t level_handle)
 	MEM32(esi + 0x84u) = 0x3F800000u;
 	ColorSetVertexColor(eax);
 	x86_rep_stos32(esi + 0x90u, 0u, 0x20u);
-	MEM32(frame + 0xCu) = 0xC7C35000u;
-	MEM32(frame + 0x10u) = 0xC7C35000u;
-	MEM32(frame + 0x14u) = 0xC7C35000u;
-	MEM32(frame) = 0x47C35000u;
-	MEM32(frame + 4u) = 0x47C35000u;
-	MEM32(frame + 8u) = 0x47C35000u;
+	local->at_C[0] = 0xC7C35000u;
+	local->at_C[1] = 0xC7C35000u;
+	local->at_C[2] = 0xC7C35000u;
+	local->at_0[0] = 0x47C35000u;
+	local->at_0[1] = 0x47C35000u;
+	local->at_0[2] = 0x47C35000u;
 	LevelCreateSceneBounds(esi, frame + 0xCu, frame);
 	MEM32(esi + 0x114u) = 0u;
 	MEM32(esi + 0x110u) = 0u;
@@ -109,6 +117,17 @@ uint32_t gcLevel_GetSize(void)
 	return 0x1E4u;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[3];
+	union { uint32_t u; float f; } at_C;
+	float at_10[3];
+	float at_1C[3];
+	uint32_t at_28;
+	uint8_t gap_2C[127];
+	uint8_t at_AB;
+} gcLevel_Load_Locals;
+
 /* Reads a level from its file, each part by the file's version: lets go of the last level's music,
    clears the object table, the random numbers and PlayerCount, reads the level's box (the scene's trees
    are built over it) and its fog, near and far planes, colours, gravity, the object types it uses, the
@@ -118,6 +137,7 @@ uint32_t gcLevel_GetSize(void)
    (GameplayLevelOn 0), sets flags of the named scene object. Hands back 1. */
 uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32_t version, uint32_t level_record)
 {
+	gcLevel_Load_Locals *local = NULL;
 	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, frame = 0, gc_level = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, root_objects = 0;
 	uint32_t stack_B4 = 0, stack_C8 = 0, stack_D0 = 0, saved_level_record = 0, saved_version = 0, saved_file = 0, saved_level_handle = 0;
 	float stack_B0 = 0;
@@ -127,6 +147,7 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 
 	g_esp = g_esp - 0xACu;
 	frame = g_esp;
+	local = (gcLevel_Load_Locals *)XBOX_PTR(frame);
 	saved_level_handle = level_handle;
 	saved_file = file;
 	saved_version = version;
@@ -176,37 +197,37 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 	vcFileReadU32(esi, gc_level + 0x14u);
 	if (edi != 0u)
 	{
-		MEM32(frame) = 0x47C35000u;
-		MEM32(frame + 4u) = 0x47C35000u;
-		MEM32(frame + 8u) = 0x47C35000u;
+		local->at_0[0] = 0x47C35000u;
+		local->at_0[1] = 0x47C35000u;
+		local->at_0[2] = 0x47C35000u;
 		FileReadTriples(esi, frame + 0x1Cu, 1u, &ignored, &ignored_3);
 		FileReadTriples(esi, frame + 0x10u, 1u, &ignored, &ignored_3);
 		LevelCreateSceneBoundsResolved(ebx, frame + 0x1Cu, frame + 0x10u);
-		level_file_bounds_min = MEMF(frame + 0x20u);
-		level_file_bounds_min_2 = MEMF(frame + 0x24u);
-		LevelFileBoundsMin(0) = MEMF(frame + 0x1Cu);
-		level_file_bounds_max = MEMF(frame + 0x10u);
+		level_file_bounds_min = local->at_1C[1];
+		level_file_bounds_min_2 = local->at_1C[2];
+		LevelFileBoundsMin(0) = local->at_1C[0];
+		level_file_bounds_max = local->at_10[0];
 		LevelFileBoundsMin(1) = level_file_bounds_min;
-		level = MEMF(frame + 0x14u);
+		level = local->at_10[1];
 		LevelFileBoundsMin(2) = level_file_bounds_min_2;
-		level_file_bounds_max_2 = MEMF(frame + 0x18u);
+		level_file_bounds_max_2 = local->at_10[2];
 		LevelFileBoundsMax(0) = level_file_bounds_max;
 		LevelFileBoundsMax(1) = level;
 		LevelFileBoundsMax(2) = level_file_bounds_max_2;
 		ebx = frame + 0x1Cu;
 		t1 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u));
-		MEMF(frame + 0xCu) = (float)x87_round(sqrt(x87_round(t1 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))))));
+		local->at_C.f = (float)x87_round(sqrt(x87_round(t1 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))))));
 		ebx = frame + 0x10u;
 		t2 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u));
 		stack_B4 = float_to_bits((float)x87_round(sqrt(x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx)))))));
-		MEM32(frame + 0x28u) = frame;
-		ebx = MEM32(frame + 0x28u);
+		local->at_28 = frame;
+		ebx = local->at_28;
 		t3 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u));
 		stack_B0 = (float)x87_round(sqrt(x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))))));
-		if (FLOAT_AT(frame + 0xCu) != stack_B0 || x87_float(stack_B4) != stack_B0)
+		if (x87_float(local->at_C.u) != stack_B0 || x87_float(stack_B4) != stack_B0)
 		{
-			if (!(x87_float(stack_B4) > FLOAT_AT(frame + 0xCu)))
-				stack_B4 = MEM32(frame + 0xCu);
+			if (!(x87_float(stack_B4) > x87_float(local->at_C.u)))
+				stack_B4 = local->at_C.u;
 			else
 			{
 			}
@@ -304,7 +325,7 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 	{
 		eax = vcObjectGetName(saved_level_handle);
 		x86_call(crt_strncpy, 0x0002781Bu, 3, frame + 0x2Cu, eax, 0x7Fu);
-		MEM8(frame + 0xABu) = 0u;
+		local->at_AB = 0u;
 		eax = x86_call(crt_strstr, 0x00027832u, 2, frame + 0x2Cu, LevelFileSuffix_VA);
 		if (eax != 0u)
 			MEM8(eax) = 0u;
@@ -329,9 +350,9 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 		else
 			eax = GameObjectLastObject;
 		root_objects = gcLevel_root_objects(gc_level);
-		MEM32(frame) = 0u;
-		MEM32(frame + 4u) = 0u;
-		MEM32(frame + 8u) = 0u;
+		local->at_0[0] = 0u;
+		local->at_0[1] = 0u;
+		local->at_0[2] = 0u;
 		GameObjectSetPlacement(root_objects, frame, eax + 0x7Cu);
 	}
 	if (LevelFogOn == 0u)
@@ -395,32 +416,45 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 	return 1u;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[3];
+	uint8_t gap_C[24];
+	uint32_t at_24[2];
+	uint8_t gap_2C[4];
+	uint32_t at_30[5];
+	uint8_t gap_44[8];
+	uint32_t at_4C[3];
+} gcLevel_Register_Locals;
+
 /* Registers the gcLevel class (class 0x20, files "lvl", newest version 15) with its callbacks, and makes
    the six volume objects (vcObject class 0x1A) that LevelBoundsFaces keeps for the faces of a level's
    box. */
 void gcLevel_Register(void)
 {
+	gcLevel_Register_Locals *local = NULL;
 	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, frame = 0;
 
 	g_esp = g_esp - 0x5Cu;
 	frame = g_esp;
+	local = (gcLevel_Register_Locals *)XBOX_PTR(frame);
 	x86_rep_stos32(frame, 0u, 0x17u);
 	eax = MEM32(gcLevelClassName_VA);
 	ecx = MEM32(gcLevelClassName_VA + 0x4u);
 	edx = frame;
-	MEM32(frame + 0x30u) = 9u;
-	MEM32(frame + 0x3Cu) = gcLevel_Collect_VA;
-	MEM32(frame + 0x54u) = gcLevel_GetSize_VA;
-	MEM32(frame + 0x34u) = gcLevel_Create_VA;
-	MEM32(frame + 0x4Cu) = vcDefault_ReturnZero_VA;
-	MEM32(frame + 0x38u) = gcLevel_Destroy_VA;
-	MEM32(frame + 0x40u) = gcLevel_Load_VA;
-	MEM32(frame + 0x50u) = vcDefault_ReturnZero_VA;
-	MEM32(frame) = 0x20u;
-	MEM32(frame + 4u) = eax;
-	MEM32(frame + 8u) = ecx;
-	MEM32(frame + 0x24u) = 0x6C766Cu;
-	MEM32(frame + 0x28u) = 0xFu;
+	local->at_30[0] = 9u;
+	local->at_30[3] = gcLevel_Collect_VA;
+	local->at_4C[2] = gcLevel_GetSize_VA;
+	local->at_30[1] = gcLevel_Create_VA;
+	local->at_4C[0] = vcDefault_ReturnZero_VA;
+	local->at_30[2] = gcLevel_Destroy_VA;
+	local->at_30[4] = gcLevel_Load_VA;
+	local->at_4C[1] = vcDefault_ReturnZero_VA;
+	local->at_0[0] = 0x20u;
+	local->at_0[1] = eax;
+	local->at_0[2] = ecx;
+	local->at_24[0] = 0x6C766Cu;
+	local->at_24[1] = 0xFu;
 	vcRegisterClass(edx, 4u);
 	esi = LevelBoundsFaces_VA;
 	do

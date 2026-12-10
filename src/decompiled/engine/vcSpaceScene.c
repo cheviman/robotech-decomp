@@ -118,10 +118,16 @@ uint32_t vcSpaceScene_Load(uint32_t handle, uint32_t file, uint32_t version, uin
 	return 1u;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[3];
+} SpaceSceneFillVertices_Locals;
+
 /* Fills arg0/3 vertex records of 0x48 bytes with random positions from Vector3Set/Vector3Normalize and
    random colours drawn from vcRandomCosmetic, writing each record's position, colour and size fields. */
 uint32_t SpaceSceneFillVertices(uint32_t eax, uint32_t ecx, uint32_t vertex_count)
 {
+	SpaceSceneFillVertices_Locals *local = NULL;
 	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
 	uint32_t stack_200000 = 0;
 	float stack = 0, stack_6C = 0;
@@ -130,6 +136,7 @@ uint32_t SpaceSceneFillVertices(uint32_t eax, uint32_t ecx, uint32_t vertex_coun
 
 	g_esp = g_esp - 0x54u;
 	frame = g_esp;
+	local = (SpaceSceneFillVertices_Locals *)XBOX_PTR(frame);
 	esi = eax;
 	edx = ((uint64_t)(int64_t)(int32_t)0x55555556u * (uint64_t)(int64_t)(int32_t)vertex_count) >> 32;
 	eax_2 = edx >> 31;
@@ -167,22 +174,22 @@ uint32_t SpaceSceneFillVertices(uint32_t eax, uint32_t ecx, uint32_t vertex_coun
 		edi = edi | (x86_urem64(0u, eax_2, 0x44u) + ebx) | 0xFF000000u;
 		MEM32(esi + 0xCu) = edi;
 		MEM32(esi + 0x24u) = edi;
-		eax_2 = MEM32(frame + 4u);
-		ecx_2 = MEM32(frame + 8u);
-		MEM32(esi) = MEM32(frame);
+		eax_2 = local->at_0[1];
+		ecx_2 = local->at_0[2];
+		MEM32(esi) = local->at_0[0];
 		MEM32(esi + 4u) = eax_2;
 		MEM32(esi + 8u) = ecx_2;
 		MEM32(esi + 0x3Cu) = edi;
 		Vector3Add(frame, frame, frame + 0x18u);
-		eax_2 = MEM32(frame + 4u);
-		ecx_2 = MEM32(frame + 8u);
-		MEM32(esi + 0x18u) = MEM32(frame);
+		eax_2 = local->at_0[1];
+		ecx_2 = local->at_0[2];
+		MEM32(esi + 0x18u) = local->at_0[0];
 		MEM32(esi + 0x1Cu) = eax_2;
 		MEM32(esi + 0x20u) = ecx_2;
 		Vector3Add(frame, frame, frame + 0x24u);
-		edx = MEM32(frame);
-		ecx = MEM32(frame + 8u);
-		MEM32(esi + 0x34u) = MEM32(frame + 4u);
+		edx = local->at_0[0];
+		ecx = local->at_0[2];
+		MEM32(esi + 0x34u) = local->at_0[1];
 		MEM32(esi + 0x28u) = 0x3F000000u;
 		MEM32(esi + 0x2Cu) = 0x3F000000u;
 		MEM32(esi + 0x30u) = edx;
@@ -210,16 +217,24 @@ uint32_t SpaceSceneReleaseVertexBuffer(uint32_t edx, uint32_t scene)
 	return edx;
 }
 
+typedef volatile struct
+{
+	float at_0[3];
+	uint32_t at_C[2];
+} SpaceSceneDraw_Locals;
+
 /* Resolves the scene object through vcObjectCacheHandle, clears with vcScreenClear, builds the vertex
    data with Matrix3x3Identity/Matrix4x4FromRotationAndTranslation/LightEnableFromObjectLists and draws
    it with D3DDevice_DrawVertices. */
 void SpaceSceneDraw(uint32_t handle, uint32_t camera)
 {
+	SpaceSceneDraw_Locals *local = NULL;
 	uint32_t camera_2 = 0, eax = 0, ebx = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	float position = 0, position_2 = 0;
 
 	g_esp = g_esp - 0x94u;
 	frame = g_esp;
+	local = (SpaceSceneDraw_Locals *)XBOX_PTR(frame);
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
 	{
@@ -239,15 +254,15 @@ void SpaceSceneDraw(uint32_t handle, uint32_t camera)
 	vcScreenClear(camera_2 + 0x2C0u, 1u, MEM32(ebx + 4u), 0u, 0u);
 	position = Camera_position(camera_2)[1];
 	position_2 = Camera_position(camera_2)[2];
-	MEMF(frame) = Camera_position(camera_2)[0];
-	MEMF(frame + 4u) = position;
-	MEMF(frame + 8u) = position_2;
+	local->at_0[0] = Camera_position(camera_2)[0];
+	local->at_0[1] = position;
+	local->at_0[2] = position_2;
 	Matrix3x3Identity(frame + 0x30u, &ignored, &ignored_2);
 	Matrix4x4FromRotationAndTranslation(frame + 0x54u, frame + 0x30u, frame);
 	TransformSetOrDefault(frame + 0x54u);
 	x86_rep_stos32(frame + 0xCu, 0u, 9u);
-	MEM32(frame + 0x10u) = 0u;
-	MEM32(frame + 0xCu) = MEM32(ebx);
+	local->at_C[1] = 0u;
+	local->at_C[0] = MEM32(ebx);
 	RenderMaterialBind(frame + 0xCu, camera_2, &ignored, &ignored_3);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	VertexShaderSetCurrent(0x142u, &ignored, &ignored_3);

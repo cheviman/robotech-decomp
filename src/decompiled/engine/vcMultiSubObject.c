@@ -159,21 +159,29 @@ uint32_t vcMultiSubObject_Reload(uint32_t file, uint32_t version, uint32_t multi
 	return 1u;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+	uint32_t at_4;
+} SceneGraphCollectValidObjects_Locals;
+
 /* When bit 2 of the byte at esi+0x90 is clear, filters the valid objects of the arrays at esi+0xD8 and
    esi+0xE4 with ObjectArrayFilterValidObjects and collects them with
    SceneGraphCollectObjectsWithTransform, returning the number collected. */
 uint32_t SceneGraphCollectValidObjects(uint32_t esi, uint32_t query_box, uint32_t query_sphere)
 {
+	SceneGraphCollectValidObjects_Locals *local = NULL;
 	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, frame = 0, sphere = 0;
 	uint32_t saved_query_sphere = 0, saved_query_box = 0;
 
 	g_esp = g_esp - 8u;
 	frame = g_esp;
+	local = (SceneGraphCollectValidObjects_Locals *)XBOX_PTR(frame);
 	saved_query_box = query_box;
 	saved_query_sphere = query_sphere;
 	eax = 0u;
-	MEM32(frame) = 0u;
-	MEM32(frame + 4u) = 0u;
+	local->at_0 = 0u;
+	local->at_4 = 0u;
 	if ((MEM8(vcSceneObject_flags_VA(esi)) & 2u) == 0u)
 	{
 		sphere = query_sphere;
@@ -425,33 +433,41 @@ uint32_t vcMultiSubObjectTakeLight(uint32_t handle, uint32_t reference_handle)
 	return eax;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0;
+	uint32_t at_4[16];
+} ObjectUpdateHitMatrices_Locals;
+
 /* Resolves the object handle at esi+0xBC through vcObjectCacheHandle/vcClassByType and, when the dirty
    bit 4 of esi+0xC0 is set, recomputes the object's per-bone matrices with MatrixMultiply4x4 (using the
    cached transforms at esi+0xD0 and the matrix at esi), then clears that bit. */
 uint32_t ObjectUpdateHitMatrices(uint32_t esi)
 {
+	ObjectUpdateHitMatrices_Locals *local = NULL;
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
+	local = (ObjectUpdateHitMatrices_Locals *)XBOX_PTR(frame);
 	eax = MEM32(esi + 0xBCu);
 	ebp = 0u;
 	if (eax != vcObjectCacheHandle)
 	{
 		if (eax == ebp || (eax & ~0xFFFFFFu) != 0u)
-			MEM32(frame) = ebp;
+			local->at_0 = ebp;
 		else
 		{
 			vcObjectCacheHandle = eax;
 			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
-			MEM32(frame) = eax;
+			local->at_0 = eax;
 		}
 	}
 	else
 	{
 		eax = vcObjectCacheData;
-		MEM32(frame) = eax;
+		local->at_0 = eax;
 	}
 	if ((MEM8(esi + 0xC0u) & 4u) == 0u)
 	{
@@ -460,33 +476,33 @@ uint32_t ObjectUpdateHitMatrices(uint32_t esi)
 	}
 	eax = MEM32(esi + 0xCu);
 	ecx = MEM32(esi + 0x18u);
-	MEM32(frame + 4u) = MEM32(esi);
+	local->at_4[0] = MEM32(esi);
 	edx = MEM32(esi + 4u);
-	MEM32(frame + 8u) = eax;
+	local->at_4[1] = eax;
 	eax = MEM32(esi + 0x10u);
-	MEM32(frame + 0xCu) = ecx;
+	local->at_4[2] = ecx;
 	ecx = MEM32(esi + 0x1Cu);
-	MEM32(frame + 0x14u) = edx;
+	local->at_4[4] = edx;
 	edx = MEM32(esi + 8u);
-	MEM32(frame + 0x18u) = eax;
+	local->at_4[5] = eax;
 	eax = MEM32(esi + 0x14u);
-	MEM32(frame + 0x1Cu) = ecx;
+	local->at_4[6] = ecx;
 	ecx = MEM32(esi + 0x20u);
 	ebx = MEM32(esi + 0xD4u);
-	MEM32(frame + 0x24u) = edx;
+	local->at_4[8] = edx;
 	edx = MEM32(esi + 0x24u);
-	MEM32(frame + 0x28u) = eax;
+	local->at_4[9] = eax;
 	eax = MEM32(esi + 0x28u);
-	MEM32(frame + 0x2Cu) = ecx;
+	local->at_4[10] = ecx;
 	ecx = MEM32(esi + 0x2Cu);
-	edi = MEM32(frame);
-	MEM32(frame + 0x10u) = 0u;
-	MEM32(frame + 0x20u) = 0u;
-	MEM32(frame + 0x30u) = 0u;
-	MEM32(frame + 0x34u) = edx;
-	MEM32(frame + 0x38u) = eax;
-	MEM32(frame + 0x3Cu) = ecx;
-	MEM32(frame + 0x40u) = 0x3F800000u;
+	edi = local->at_0;
+	local->at_4[3] = 0u;
+	local->at_4[7] = 0u;
+	local->at_4[11] = 0u;
+	local->at_4[12] = edx;
+	local->at_4[13] = eax;
+	local->at_4[14] = ecx;
+	local->at_4[15] = 0x3F800000u;
 	if ((int32_t)MEM32(edi + 0xCu) <= (int32_t)ebp)
 	{
 		eax = MEM32(esi + 0xC0u) & ~4u;
@@ -508,23 +524,31 @@ uint32_t ObjectUpdateHitMatrices(uint32_t esi)
 		ebp++;
 		edi += 0x80u;
 		ebx += 0x40u;
-	} while ((int32_t)ebp < (int32_t)MEM32(MEM32(frame) + 0xCu));
+	} while ((int32_t)ebp < (int32_t)MEM32(local->at_0 + 0xCu));
 	eax = MEM32(esi + 0xC0u) & ~4u;
 	MEM32(esi + 0xC0u) = eax;
 	g_esp = g_esp + 0x84u;
 	return eax;
 }
 
+typedef volatile struct
+{
+	float at_0[3];
+	float at_C[9];
+} vcMultiSubObjectRayHit_Locals;
+
 /* Resolves the object through vcObjectCacheHandle, gets its sub-object list with
    ObjectUpdateHitMatrices, and for each sub-object passes its transform matrices to
    RayIntersectTransformedBox, returning the first hit result. */
 uint32_t vcMultiSubObjectRayHit(uint32_t handle, uint32_t ray, uint8_t arg2, uint32_t hit)
 {
+	vcMultiSubObjectRayHit_Locals *local = NULL;
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0;
 	uint32_t stack = 0, saved_hit = 0, saved_arg2 = 0, saved_ray = 0, saved_handle = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
+	local = (vcMultiSubObjectRayHit_Locals *)XBOX_PTR(frame);
 	saved_handle = handle;
 	saved_ray = ray;
 	saved_arg2 = arg2;
@@ -577,18 +601,18 @@ uint32_t vcMultiSubObjectRayHit(uint32_t handle, uint32_t ray, uint8_t arg2, uin
 	ebp = ebx + 0x1840u;
 	do
 	{
-		MEMF(frame + 0xCu) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u));
-		MEMF(frame + 0x10u) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x10u);
-		MEMF(frame + 0x14u) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x20u);
-		MEMF(frame + 0x18u) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 4u);
-		MEMF(frame + 0x1Cu) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x14u);
-		MEMF(frame + 0x20u) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x24u);
-		MEMF(frame + 0x24u) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 8u);
-		MEMF(frame + 0x28u) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x18u);
-		MEMF(frame + 0x2Cu) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x28u);
-		MEMF(frame) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x30u);
-		MEMF(frame + 4u) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x34u);
-		MEMF(frame + 8u) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x38u);
+		local->at_C[0] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u));
+		local->at_C[1] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x10u);
+		local->at_C[2] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x20u);
+		local->at_C[3] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 4u);
+		local->at_C[4] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x14u);
+		local->at_C[5] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x24u);
+		local->at_C[6] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 8u);
+		local->at_C[7] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x18u);
+		local->at_C[8] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x28u);
+		local->at_0[0] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x30u);
+		local->at_0[1] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x34u);
+		local->at_0[2] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x38u);
 		eax = RayIntersectTransformedBox(ebp, frame + 0xCu, frame, saved_handle, saved_ray, saved_hit);
 		if (eax != 0u && (saved_arg2 & 1u) != 0u)
 			break;
@@ -601,17 +625,26 @@ uint32_t vcMultiSubObjectRayHit(uint32_t handle, uint32_t ray, uint8_t arg2, uin
 	return eax;
 }
 
+typedef volatile struct
+{
+	float at_0[3];
+	uint32_t at_C[4];
+	float at_1C[9];
+} vcMultiSubObjectSweepHit_Locals;
+
 /* Resolves the object through vcObjectCacheHandle, gets its sub-object list with
    ObjectUpdateHitMatrices, and either calls SphereSweepAgainstBox per sub-object (when the object's
    value at +0xC4 is not greater than zero) or SphereSweepAgainstSphere on the object itself. */
 uint32_t vcMultiSubObjectSweepHit(uint32_t handle, uint32_t trace)
 {
+	vcMultiSubObjectSweepHit_Locals *local = NULL;
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0;
 	uint32_t stack = 0, stack_48 = 0, saved_trace = 0, saved_handle = 0;
 	double f0 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x40u;
 	frame = g_esp;
+	local = (vcMultiSubObjectSweepHit_Locals *)XBOX_PTR(frame);
 	saved_handle = handle;
 	saved_trace = trace;
 	edx = vcObjectCacheHandle;
@@ -671,18 +704,18 @@ uint32_t vcMultiSubObjectSweepHit(uint32_t handle, uint32_t trace)
 		ebx += 0x1840u;
 		do
 		{
-			MEMF(frame + 0x1Cu) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u));
-			MEMF(frame + 0x20u) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x10u);
-			MEMF(frame + 0x24u) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x20u);
-			MEMF(frame + 0x28u) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 4u);
-			MEMF(frame + 0x2Cu) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x14u);
-			MEMF(frame + 0x30u) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x24u);
-			MEMF(frame + 0x34u) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 8u);
-			MEMF(frame + 0x38u) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x18u);
-			MEMF(frame + 0x3Cu) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x28u);
-			MEMF(frame) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x30u);
-			MEMF(frame + 4u) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x34u);
-			MEMF(frame + 8u) = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x38u);
+			local->at_1C[0] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u));
+			local->at_1C[1] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x10u);
+			local->at_1C[2] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x20u);
+			local->at_1C[3] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 4u);
+			local->at_1C[4] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x14u);
+			local->at_1C[5] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x24u);
+			local->at_1C[6] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 8u);
+			local->at_1C[7] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x18u);
+			local->at_1C[8] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x28u);
+			local->at_0[0] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x30u);
+			local->at_0[1] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x34u);
+			local->at_0[2] = (float)FLOAT_AT(edi + MEM32(esi + 0xD4u) + 0x38u);
 			SphereSweepAgainstBox(ebx, frame + 0x1Cu, frame, saved_handle, ebp, ebp);
 			eax = stack + 1u;
 			edi += 0x40u;
@@ -694,11 +727,11 @@ uint32_t vcMultiSubObjectSweepHit(uint32_t handle, uint32_t trace)
 	}
 	ecx = MEM32(esi + 0x24u);
 	edx = MEM32(esi + 0x28u);
-	MEM32(frame + 0x18u) = MEM32(esi + 0xC4u);
-	MEM32(frame + 0x14u) = MEM32(esi + 0x2Cu);
+	local->at_C[3] = MEM32(esi + 0xC4u);
+	local->at_C[2] = MEM32(esi + 0x2Cu);
 	eax = saved_trace;
-	MEM32(frame + 0xCu) = ecx;
-	MEM32(frame + 0x10u) = edx;
+	local->at_C[0] = ecx;
+	local->at_C[1] = edx;
 	eax = SphereSweepAgainstSphere(frame + 0xCu, handle_2, eax, eax);
 	g_esp = g_esp + 0x40u;
 	return eax;
@@ -963,17 +996,26 @@ void MultiSubObjectSetElement(uint32_t handle, uint32_t group, uint32_t index, u
 	}
 }
 
+typedef volatile struct
+{
+	union { uint32_t u; float f; } at_0[3];
+	uint8_t gap_C[24];
+	float at_24[9];
+} MultiSubObjectUpdateBounds_Locals;
+
 /* Recomputes the object's axis-aligned bounding box at offset 0x78 from each sub-object's transform
    matrix in the array at 0xD0 (expanding min/max through BoundingBoxUnion), then unions it with the
    radius box from 0xC4 and calls SceneObjectInsertBoundsAndHitBounds. */
 uint32_t MultiSubObjectUpdateBounds(uint32_t handle)
 {
+	MultiSubObjectUpdateBounds_Locals *local = NULL;
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0;
 	uint32_t stack = 0;
 	double f0 = 0, f1 = 0;
 
 	g_esp = g_esp - 0x48u;
 	frame = g_esp;
+	local = (MultiSubObjectUpdateBounds_Locals *)XBOX_PTR(frame);
 	handle_2 = handle;
 	edx = vcObjectCacheHandle;
 	if (handle_2 != edx)
@@ -1053,18 +1095,18 @@ uint32_t MultiSubObjectUpdateBounds(uint32_t handle)
 				if ((MEM8(ecx) & 1u) == 0u)
 				{
 					eax = MEM32(ebp + 4u) << 6;
-					MEMF(frame + 0x24u) = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u));
-					MEMF(frame + 0x28u) = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u) + 0x10u);
-					MEMF(frame + 0x2Cu) = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u) + 0x20u);
-					MEMF(frame + 0x30u) = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u) + 4u);
-					MEMF(frame + 0x34u) = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u) + 0x14u);
-					MEMF(frame + 0x38u) = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u) + 0x24u);
-					MEMF(frame + 0x3Cu) = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u) + 8u);
-					MEMF(frame + 0x40u) = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u) + 0x18u);
-					MEMF(frame + 0x44u) = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u) + 0x28u);
-					MEMF(frame) = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u) + 0x30u);
-					MEMF(frame + 4u) = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u) + 0x34u);
-					MEMF(frame + 8u) = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u) + 0x38u);
+					local->at_24[0] = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u));
+					local->at_24[1] = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u) + 0x10u);
+					local->at_24[2] = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u) + 0x20u);
+					local->at_24[3] = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u) + 4u);
+					local->at_24[4] = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u) + 0x14u);
+					local->at_24[5] = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u) + 0x24u);
+					local->at_24[6] = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u) + 8u);
+					local->at_24[7] = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u) + 0x18u);
+					local->at_24[8] = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u) + 0x28u);
+					local->at_0[0].f = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u) + 0x30u);
+					local->at_0[1].f = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u) + 0x34u);
+					local->at_0[2].f = (float)FLOAT_AT(eax + MEM32(esi + 0xD0u) + 0x38u);
 					BoundingBoxTransformByMatrix(frame + 0xCu, ecx + 0x28u, frame + 0x24u, frame);
 					BoundingBoxUnion(eax, frame + 0xCu, edi);
 					edx = vcObjectCacheData;
@@ -1081,30 +1123,30 @@ uint32_t MultiSubObjectUpdateBounds(uint32_t handle)
 		ecx = 0u;
 		do
 		{
-			MEMF(frame + 0x24u) = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u));
-			MEMF(frame + 0x28u) = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u) + 0x10u);
-			MEMF(frame + 0x2Cu) = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u) + 0x20u);
-			MEMF(frame + 0x30u) = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u) + 4u);
-			MEMF(frame + 0x34u) = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u) + 0x14u);
-			MEMF(frame + 0x38u) = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u) + 0x24u);
-			MEMF(frame + 0x3Cu) = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u) + 8u);
-			MEMF(frame + 0x40u) = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u) + 0x18u);
-			MEMF(frame + 0x44u) = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u) + 0x28u);
-			MEMF(frame) = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u) + 0x30u);
-			MEMF(frame + 4u) = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u) + 0x34u);
-			MEMF(frame + 8u) = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u) + 0x38u);
-			if (FLOAT_AT(frame) < FLOAT_AT(edi))
-				MEM32(edi) = MEM32(frame);
-			if (FLOAT_AT(frame + 4u) < FLOAT_AT(edi + 4u))
-				MEM32(edi + 4u) = MEM32(frame + 4u);
-			if (FLOAT_AT(frame + 8u) < FLOAT_AT(edi + 8u))
-				MEM32(edi + 8u) = MEM32(frame + 8u);
-			if (FLOAT_AT(frame) > FLOAT_AT(edi + 0xCu))
-				MEM32(edi + 0xCu) = MEM32(frame);
-			if (FLOAT_AT(frame + 4u) > FLOAT_AT(edi + 0x10u))
-				MEM32(edi + 0x10u) = MEM32(frame + 4u);
-			if (FLOAT_AT(frame + 8u) > FLOAT_AT(edi + 0x14u))
-				MEM32(edi + 0x14u) = MEM32(frame + 8u);
+			local->at_24[0] = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u));
+			local->at_24[1] = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u) + 0x10u);
+			local->at_24[2] = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u) + 0x20u);
+			local->at_24[3] = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u) + 4u);
+			local->at_24[4] = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u) + 0x14u);
+			local->at_24[5] = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u) + 0x24u);
+			local->at_24[6] = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u) + 8u);
+			local->at_24[7] = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u) + 0x18u);
+			local->at_24[8] = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u) + 0x28u);
+			local->at_0[0].f = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u) + 0x30u);
+			local->at_0[1].f = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u) + 0x34u);
+			local->at_0[2].f = (float)FLOAT_AT(ecx + MEM32(esi + 0xD0u) + 0x38u);
+			if (x87_float(local->at_0[0].u) < FLOAT_AT(edi))
+				MEM32(edi) = local->at_0[0].u;
+			if (x87_float(local->at_0[1].u) < FLOAT_AT(edi + 4u))
+				MEM32(edi + 4u) = local->at_0[1].u;
+			if (x87_float(local->at_0[2].u) < FLOAT_AT(edi + 8u))
+				MEM32(edi + 8u) = local->at_0[2].u;
+			if (x87_float(local->at_0[0].u) > FLOAT_AT(edi + 0xCu))
+				MEM32(edi + 0xCu) = local->at_0[0].u;
+			if (x87_float(local->at_0[1].u) > FLOAT_AT(edi + 0x10u))
+				MEM32(edi + 0x10u) = local->at_0[1].u;
+			if (x87_float(local->at_0[2].u) > FLOAT_AT(edi + 0x14u))
+				MEM32(edi + 0x14u) = local->at_0[2].u;
 			eax = stack;
 			ecx += 0x40u;
 			edx++;
@@ -1219,15 +1261,22 @@ uint32_t ObjectSetNodePosition(uint32_t handle, uint32_t node, uint32_t position
 	return eax;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[9];
+} ObjectSetNodeEnabled_Locals;
+
 /* Enables or disables the part slot at index arg1 of the object resolved from arg0, setting the enabled
    flag, storing vcGameTime when disabling, and computing heading/pitch via MatrixGetHeadingPitch from
    the object's matrix when enabling. */
 uint32_t ObjectSetNodeEnabled(uint32_t handle, uint32_t part, uint32_t enabled)
 {
+	ObjectSetNodeEnabled_Locals *local = NULL;
 	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
+	local = (ObjectSetNodeEnabled_Locals *)XBOX_PTR(frame);
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
 	{
@@ -1269,15 +1318,15 @@ uint32_t ObjectSetNodeEnabled(uint32_t handle, uint32_t part, uint32_t enabled)
 		eax = eax << 6;
 		ecx = MEM32(eax + edx);
 		eax += edx;
-		MEM32(frame) = ecx;
-		MEM32(frame + 4u) = MEM32(eax + 0x10u);
-		MEM32(frame + 8u) = MEM32(eax + 0x20u);
-		MEM32(frame + 0xCu) = MEM32(eax + 4u);
-		MEM32(frame + 0x10u) = MEM32(eax + 0x14u);
-		MEM32(frame + 0x14u) = MEM32(eax + 0x24u);
-		MEM32(frame + 0x18u) = MEM32(eax + 8u);
-		MEM32(frame + 0x1Cu) = MEM32(eax + 0x18u);
-		MEM32(frame + 0x20u) = MEM32(eax + 0x28u);
+		local->at_0[0] = ecx;
+		local->at_0[1] = MEM32(eax + 0x10u);
+		local->at_0[2] = MEM32(eax + 0x20u);
+		local->at_0[3] = MEM32(eax + 4u);
+		local->at_0[4] = MEM32(eax + 0x14u);
+		local->at_0[5] = MEM32(eax + 0x24u);
+		local->at_0[6] = MEM32(eax + 8u);
+		local->at_0[7] = MEM32(eax + 0x18u);
+		local->at_0[8] = MEM32(eax + 0x28u);
 		eax = MatrixGetHeadingPitch(frame, esi + 0x30u, esi + 0x34u);
 	}
 	MEM32(esi + 4u) = (MEM32(esi + 4u) & ~8u) | 1u;
@@ -1599,16 +1648,32 @@ uint32_t ObjectFindGroupByBoneName(uint32_t handle, uint32_t name)
 	return eax;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[16];
+	float at_40;
+	uint32_t at_44[2];
+	uint8_t gap_4C[4];
+	uint32_t at_50[3];
+	uint8_t gap_5C[4];
+	uint32_t at_60[3];
+	uint8_t gap_6C[4];
+	float at_70;
+	uint32_t at_74[2];
+} ObjectGetBoneWorldTransform_Locals;
+
 /* Builds a 4x4 matrix from the object's fields, multiplies it by the node matrix at object+0xD0 via
    MatrixMultiply4x4, and copies the resulting rotation and translation into arg3. */
 uint32_t ObjectGetBoneWorldTransform(uint32_t handle, uint32_t node, uint32_t matrix, uint32_t position)
 {
+	ObjectGetBoneWorldTransform_Locals *local = NULL;
 	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0, handle_2 = 0, position_2 = 0;
 	uint32_t saved_matrix = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0x80u;
 	frame = g_esp;
+	local = (ObjectGetBoneWorldTransform_Locals *)XBOX_PTR(frame);
 	saved_matrix = matrix;
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -1624,46 +1689,46 @@ uint32_t ObjectGetBoneWorldTransform(uint32_t handle, uint32_t node, uint32_t ma
 	}
 	else
 		eax = vcObjectCacheData;
-	MEM32(frame) = MEM32(eax);
-	MEM32(frame + 4u) = MEM32(eax + 0xCu);
-	MEM32(frame + 8u) = MEM32(eax + 0x18u);
-	MEM32(frame + 0xCu) = 0u;
-	MEM32(frame + 0x10u) = MEM32(eax + 4u);
-	MEM32(frame + 0x14u) = MEM32(eax + 0x10u);
-	MEM32(frame + 0x18u) = MEM32(eax + 0x1Cu);
-	MEM32(frame + 0x1Cu) = 0u;
-	MEM32(frame + 0x20u) = MEM32(eax + 8u);
-	MEM32(frame + 0x24u) = MEM32(eax + 0x14u);
-	MEM32(frame + 0x28u) = MEM32(eax + 0x20u);
-	MEM32(frame + 0x2Cu) = 0u;
-	MEM32(frame + 0x30u) = MEM32(eax + 0x24u);
-	MEM32(frame + 0x34u) = MEM32(eax + 0x28u);
-	MEM32(frame + 0x38u) = MEM32(eax + 0x2Cu);
-	MEM32(frame + 0x3Cu) = 0x3F800000u;
+	local->at_0[0] = MEM32(eax);
+	local->at_0[1] = MEM32(eax + 0xCu);
+	local->at_0[2] = MEM32(eax + 0x18u);
+	local->at_0[3] = 0u;
+	local->at_0[4] = MEM32(eax + 4u);
+	local->at_0[5] = MEM32(eax + 0x10u);
+	local->at_0[6] = MEM32(eax + 0x1Cu);
+	local->at_0[7] = 0u;
+	local->at_0[8] = MEM32(eax + 8u);
+	local->at_0[9] = MEM32(eax + 0x14u);
+	local->at_0[10] = MEM32(eax + 0x20u);
+	local->at_0[11] = 0u;
+	local->at_0[12] = MEM32(eax + 0x24u);
+	local->at_0[13] = MEM32(eax + 0x28u);
+	local->at_0[14] = MEM32(eax + 0x2Cu);
+	local->at_0[15] = 0x3F800000u;
 	node = (node << 6) + MEM32(eax + 0xD0u);
 	MatrixMultiply4x4(frame + 0x40u, node, frame);
 	eax = saved_matrix;
-	ecx = MEM32(frame + 0x50u);
-	MEMF(eax) = (float)FLOAT_AT(frame + 0x40u);
-	edx = MEM32(frame + 0x60u);
-	f0 = FLOAT_AT(frame + 0x70u);
+	ecx = local->at_50[0];
+	MEMF(eax) = (float)(double)local->at_40;
+	edx = local->at_60[0];
+	f0 = (double)local->at_70;
 	MEM32(eax + 4u) = ecx;
-	ecx = MEM32(frame + 0x44u);
+	ecx = local->at_44[0];
 	MEM32(eax + 8u) = edx;
-	edx = MEM32(frame + 0x54u);
+	edx = local->at_50[1];
 	MEM32(eax + 0xCu) = ecx;
-	ecx = MEM32(frame + 0x64u);
+	ecx = local->at_60[1];
 	MEM32(eax + 0x10u) = edx;
-	edx = MEM32(frame + 0x48u);
+	edx = local->at_44[1];
 	MEM32(eax + 0x14u) = ecx;
-	ecx = MEM32(frame + 0x58u);
+	ecx = local->at_50[2];
 	MEM32(eax + 0x18u) = edx;
-	edx = MEM32(frame + 0x68u);
+	edx = local->at_60[2];
 	MEM32(eax + 0x1Cu) = ecx;
-	ecx = MEM32(frame + 0x74u);
+	ecx = local->at_74[0];
 	MEM32(eax + 0x20u) = edx;
 	position_2 = position;
-	edx = MEM32(frame + 0x78u);
+	edx = local->at_74[1];
 	MEMF(position_2) = (float)f0;
 	MEM32(position_2 + 4u) = ecx;
 	MEM32(position_2 + 8u) = edx;
@@ -1787,17 +1852,33 @@ uint32_t ObjectSetBoneTransform(uint32_t handle, uint32_t node, uint32_t matrix,
 	return eax;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[16];
+	float at_40;
+	uint32_t at_44[2];
+	uint8_t gap_4C[4];
+	uint32_t at_50[3];
+	uint8_t gap_5C[4];
+	uint32_t at_60[3];
+	uint8_t gap_6C[4];
+	float at_70;
+	uint32_t at_74[2];
+} SceneObjectGetAttachedTransform_Locals;
+
 /* Resolves the object from arg0, indexes the 0x80-byte attachment slot at arg1 in the object's parent
    (via the +0xBC handle), and writes the attachment's world transform matrices to the output pointers,
    multiplying matrices with MatrixMultiply4x4 when the slot has a matrix index. */
 void SceneObjectGetAttachedTransform(uint32_t handle, uint32_t slot, uint32_t matrix, uint32_t position, uint32_t *p_eax, uint32_t *p_ecx)
 {
+	SceneObjectGetAttachedTransform_Locals *local = NULL;
 	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, matrix_2 = 0, position_2 = 0, position_3 = 0, slot_2 = 0;
 	uint32_t saved_matrix = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 0x80u;
 	frame = g_esp;
+	local = (SceneObjectGetAttachedTransform_Locals *)XBOX_PTR(frame);
 	saved_matrix = matrix;
 	handle_2 = handle;
 	esi = vcObjectCacheHandle;
@@ -1841,48 +1922,48 @@ void SceneObjectGetAttachedTransform(uint32_t handle, uint32_t slot, uint32_t ma
 	{
 		esi = (slot_2 << 7) + edx + 0x18u;
 		ecx = MEM32(esi + 0x20u);
-		MEM32(frame) = MEM32(eax);
-		MEM32(frame + 4u) = MEM32(eax + 0xCu);
-		MEM32(frame + 8u) = MEM32(eax + 0x18u);
-		MEM32(frame + 0xCu) = 0u;
-		MEM32(frame + 0x10u) = MEM32(eax + 4u);
-		MEM32(frame + 0x14u) = MEM32(eax + 0x10u);
-		MEM32(frame + 0x18u) = MEM32(eax + 0x1Cu);
-		MEM32(frame + 0x1Cu) = 0u;
-		MEM32(frame + 0x20u) = MEM32(eax + 8u);
-		MEM32(frame + 0x24u) = MEM32(eax + 0x14u);
-		MEM32(frame + 0x28u) = MEM32(eax + 0x20u);
-		MEM32(frame + 0x2Cu) = 0u;
-		MEM32(frame + 0x30u) = MEM32(eax + 0x24u);
-		MEM32(frame + 0x34u) = MEM32(eax + 0x28u);
-		MEM32(frame + 0x38u) = MEM32(eax + 0x2Cu);
-		MEM32(frame + 0x3Cu) = 0x3F800000u;
+		local->at_0[0] = MEM32(eax);
+		local->at_0[1] = MEM32(eax + 0xCu);
+		local->at_0[2] = MEM32(eax + 0x18u);
+		local->at_0[3] = 0u;
+		local->at_0[4] = MEM32(eax + 4u);
+		local->at_0[5] = MEM32(eax + 0x10u);
+		local->at_0[6] = MEM32(eax + 0x1Cu);
+		local->at_0[7] = 0u;
+		local->at_0[8] = MEM32(eax + 8u);
+		local->at_0[9] = MEM32(eax + 0x14u);
+		local->at_0[10] = MEM32(eax + 0x20u);
+		local->at_0[11] = 0u;
+		local->at_0[12] = MEM32(eax + 0x24u);
+		local->at_0[13] = MEM32(eax + 0x28u);
+		local->at_0[14] = MEM32(eax + 0x2Cu);
+		local->at_0[15] = 0x3F800000u;
 		if (ecx != 0xFFFFFFFFu)
 		{
 			MatrixMultiply4x4(frame + 0x40u, (ecx << 6) + MEM32(eax + 0xD0u), frame);
 			MatrixMultiply4x4(frame, esi + 0x40u, frame + 0x40u);
 			eax = saved_matrix;
-			ecx = MEM32(frame + 0x10u);
-			MEMF(eax) = (float)FLOAT_AT(frame);
-			edx = MEM32(frame + 0x20u);
-			f0 = FLOAT_AT(frame + 0x30u);
+			ecx = local->at_0[4];
+			MEMF(eax) = (float)x87_float(local->at_0[0]);
+			edx = local->at_0[8];
+			f0 = x87_float(local->at_0[12]);
 			MEM32(eax + 4u) = ecx;
-			ecx = MEM32(frame + 4u);
+			ecx = local->at_0[1];
 			MEM32(eax + 8u) = edx;
-			edx = MEM32(frame + 0x14u);
+			edx = local->at_0[5];
 			MEM32(eax + 0xCu) = ecx;
-			ecx = MEM32(frame + 0x24u);
+			ecx = local->at_0[9];
 			MEM32(eax + 0x10u) = edx;
-			edx = MEM32(frame + 8u);
+			edx = local->at_0[2];
 			MEM32(eax + 0x14u) = ecx;
-			ecx = MEM32(frame + 0x18u);
+			ecx = local->at_0[6];
 			MEM32(eax + 0x18u) = edx;
-			edx = MEM32(frame + 0x28u);
+			edx = local->at_0[10];
 			MEM32(eax + 0x1Cu) = ecx;
-			ecx = MEM32(frame + 0x34u);
+			ecx = local->at_0[13];
 			MEM32(eax + 0x20u) = edx;
 			position_2 = position;
-			edx = MEM32(frame + 0x38u);
+			edx = local->at_0[14];
 			MEMF(position_2) = (float)f0;
 			MEM32(position_2 + 4u) = ecx;
 			MEM32(position_2 + 8u) = edx;
@@ -1893,27 +1974,27 @@ void SceneObjectGetAttachedTransform(uint32_t handle, uint32_t slot, uint32_t ma
 		}
 		MatrixMultiply4x4(frame + 0x40u, esi + 0x40u, frame);
 		eax = saved_matrix;
-		edx = MEM32(frame + 0x50u);
-		MEMF(eax) = (float)FLOAT_AT(frame + 0x40u);
-		ecx = MEM32(frame + 0x60u);
-		f0 = FLOAT_AT(frame + 0x70u);
+		edx = local->at_50[0];
+		MEMF(eax) = (float)(double)local->at_40;
+		ecx = local->at_60[0];
+		f0 = (double)local->at_70;
 		MEM32(eax + 4u) = edx;
-		edx = MEM32(frame + 0x44u);
+		edx = local->at_44[0];
 		MEM32(eax + 8u) = ecx;
-		ecx = MEM32(frame + 0x54u);
+		ecx = local->at_50[1];
 		MEM32(eax + 0xCu) = edx;
-		edx = MEM32(frame + 0x64u);
+		edx = local->at_60[1];
 		MEM32(eax + 0x10u) = ecx;
-		ecx = MEM32(frame + 0x48u);
+		ecx = local->at_44[1];
 		MEM32(eax + 0x14u) = edx;
-		edx = MEM32(frame + 0x58u);
+		edx = local->at_50[2];
 		MEM32(eax + 0x18u) = ecx;
-		ecx = MEM32(frame + 0x68u);
+		ecx = local->at_60[2];
 		MEM32(eax + 0x1Cu) = edx;
-		edx = MEM32(frame + 0x74u);
+		edx = local->at_74[0];
 		MEM32(eax + 0x20u) = ecx;
 		position_2 = position;
-		ecx = MEM32(frame + 0x78u);
+		ecx = local->at_74[1];
 		MEMF(position_2) = (float)f0;
 		MEM32(position_2 + 4u) = edx;
 		MEM32(position_2 + 8u) = ecx;
@@ -2368,6 +2449,28 @@ uint32_t AnimationKeyframeInterpolate(uint32_t edx, uint32_t esi, uint32_t posit
 	return 1u;
 }
 
+typedef volatile struct
+{
+	uint8_t gap_0[552];
+	uint32_t at_228[3];
+	uint32_t at_234[9];
+	uint32_t at_258[9];
+	uint32_t at_27C[4];
+	uint32_t at_28C[9];
+	uint8_t gap_2B0[36];
+	uint32_t at_2D4[2];
+	uint32_t at_2DC[3];
+	uint32_t at_2E8[4];
+	uint32_t at_2F8[2];
+	uint32_t at_300[4];
+	uint32_t at_310[3];
+	uint32_t at_31C[6];
+	union { uint32_t u; float f; } at_334;
+	uint32_t at_338[3];
+	union { uint32_t u; float f; } at_344[2];
+	union { uint32_t u; float f; } at_34C[2];
+} MeshUpdateSkinning_Locals;
+
 /* Iterates the object's bone array (0xF4 entries at offset 0x130) and per-vertex influence array (count
    at 0x290, pointer at 0x294), builds and blends bone transforms with TransformTrackSamplerInit,
    TransformTrackSample, TransformStateBlend, AnimationKeyframeInterpolate and QuaternionSlerp,
@@ -2376,6 +2479,7 @@ uint32_t AnimationKeyframeInterpolate(uint32_t edx, uint32_t esi, uint32_t posit
    matrices into the output buffer at 0xD0, setting flag 4 at offset 0xC0. */
 void MeshUpdateSkinning(uint32_t model)
 {
+	MeshUpdateSkinning_Locals *local = NULL;
 	bool L_11FD1D = false;
 	uint8_t eax_2 = 0;
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
@@ -2385,6 +2489,7 @@ void MeshUpdateSkinning(uint32_t model)
 
 	g_esp = g_esp - 0x358u;
 	frame = g_esp;
+	local = (MeshUpdateSkinning_Locals *)XBOX_PTR(frame);
 	saved_model = model;
 	edi = model;
 	eax = MEM32(edi + 0xBCu);
@@ -2402,20 +2507,20 @@ void MeshUpdateSkinning(uint32_t model)
 	else
 		eax = vcObjectCacheData;
 	edx = MEM32(eax + 0x14u);
-	MEM32(frame + 0x284u) = MEM32(eax);
-	MEM32(frame + 0x280u) = MEM32(edi + 0xD0u);
+	local->at_27C[2] = MEM32(eax);
+	local->at_27C[1] = MEM32(edi + 0xD0u);
 	eax = MEM32(edi + 0xF4u);
-	MEM32(frame + 0x2F8u) = edx;
+	local->at_2F8[0] = edx;
 	edx = MEM32(edi + 0x290u);
-	MEM32(frame + 0x32Cu) = edi + 0x294u;
-	MEM32(frame + 0x288u) = edx;
+	local->at_31C[4] = edi + 0x294u;
+	local->at_27C[3] = edx;
 	if ((int32_t)eax < 1)
 	{
 		g_esp = g_esp + 0x358u;
 		return;
 	}
 	ebx = 0u;
-	MEM32(frame + 0x328u) = 0u;
+	local->at_31C[3] = 0u;
 	if ((int32_t)eax > 0)
 	{
 		esi = edi + 0x130u;
@@ -2431,8 +2536,8 @@ void MeshUpdateSkinning(uint32_t model)
 			ecx = MEM32(edi + 0xF4u);
 			esi += 0x44u;
 			ebx += 0x20u;
-			eax = MEM32(frame + 0x328u) + 1u;
-			MEM32(frame + 0x328u) = eax;
+			eax = local->at_31C[3] + 1u;
+			local->at_31C[3] = eax;
 		} while ((int32_t)eax < (int32_t)ecx);
 	}
 	ecx = 0u;
@@ -2522,7 +2627,7 @@ void MeshUpdateSkinning(uint32_t model)
 		return;
 	}
 	eax = edx * 0x44u + edi + 0x130u;
-	MEM32(frame + 0x22Cu) = eax;
+	local->at_228[1] = eax;
 	while ((MEM8(eax) & 1u) == 0u)
 	{
 		eax -= 0x44u;
@@ -2533,35 +2638,35 @@ void MeshUpdateSkinning(uint32_t model)
 			return;
 		}
 	}
-	eax = MEM32(frame + 0x284u);
-	MEM32(frame + 0x328u) = 0u;
+	eax = local->at_27C[2];
+	local->at_31C[3] = 0u;
 	if ((int32_t)eax <= 0)
 	{
 		MEM32(saved_model + 0xC0u) = MEM32(saved_model + 0xC0u) | 4u;
 		g_esp = g_esp + 0x358u;
 		return;
 	}
-	ebx = MEM32(frame + 0x280u) + 8u;
-	ecx = MEM32(frame + 0x2F8u) + 0x3Cu;
-	MEM32(frame + 0x230u) = edx << 5;
-	MEM32(frame + 0x228u) = edx - esi + 1u;
-	MEM32(frame + 0x2D8u) = ebx;
-	MEM32(frame + 0x2D4u) = ecx;
+	ebx = local->at_27C[1] + 8u;
+	ecx = local->at_2F8[0] + 0x3Cu;
+	local->at_228[2] = edx << 5;
+	local->at_228[0] = edx - esi + 1u;
+	local->at_2D4[1] = ebx;
+	local->at_2D4[0] = ecx;
 	do
 	{
-		edi = MEM32(frame + 0x22Cu);
-		edx = MEM32(frame + 0x230u);
-		eax = MEM32(frame + 0x228u);
-		MEM32(frame + 0x334u) = 1u;
-		MEM32(frame + 0x330u) = edi;
-		MEM32(frame + 0x340u) = edx;
-		MEM32(frame + 0x2FCu) = eax;
+		edi = local->at_228[1];
+		edx = local->at_228[2];
+		eax = local->at_228[0];
+		local->at_334.u = 1u;
+		local->at_31C[5] = edi;
+		local->at_338[2] = edx;
+		local->at_2F8[1] = eax;
 		do
 		{
-			if (MEM32(frame + 0x334u) == 0u)
+			if (local->at_334.u == 0u)
 			{
 				f0 = x87_round(FLOAT_AT(edi + 8u) * FLOAT_AT(edi + 4u));
-				MEMF(frame + 0x348u) = (float)f0;
+				local->at_344[1].f = (float)f0;
 				if (f0 != 0.0f)
 				{
 					eax_2 = (uint8_t)MEM32(edi);
@@ -2569,59 +2674,59 @@ void MeshUpdateSkinning(uint32_t model)
 					{
 						stack = frame + 0x310u;
 						if ((eax_2 & 4u) == 0u)
-							TransformTrackSample(frame + 0x2E8u, frame + 0xC0u + MEM32(frame + 0x340u), stack);
+							TransformTrackSample(frame + 0x2E8u, frame + 0xC0u + local->at_338[2], stack);
 						else
 						{
-							ecx = MEM32(frame + 0x340u);
-							TransformStateBlend(frame + ecx, frame + 0xC0u + ecx, frame + 0x2E8u, MEM32(MEM32(frame + 0x330u) - 0x20u), stack);
+							ecx = local->at_338[2];
+							TransformStateBlend(frame + ecx, frame + 0xC0u + ecx, frame + 0x2E8u, MEM32(local->at_31C[5] - 0x20u), stack);
 						}
 						L_11FD1D = true;
 					}
 					else
 					{
-						eax = AnimationKeyframeInterpolate(frame + 0x2E8u, frame + 0xC0u + MEM32(frame + 0x340u), frame + 0x310u);
+						eax = AnimationKeyframeInterpolate(frame + 0x2E8u, frame + 0xC0u + local->at_338[2], frame + 0x310u);
 						L_11FD1D = eax != 0u;
 					}
 					if (L_11FD1D)
 					{
-						if (FLOAT_AT(frame + 0x348u) != 1.0)
+						if (x87_float(local->at_344[1].u) != 1.0)
 						{
-							QuaternionSlerp(frame + 0x300u, frame + 0x300u, frame + 0x2E8u, MEM32(frame + 0x348u));
-							MEM32(frame + 0x338u) = frame + 0x310u;
-							MEM32(frame + 0x350u) = frame + 0x31Cu;
-							MEM32(frame + 0x33Cu) = frame + 0x31Cu;
-							ebx = MEM32(frame + 0x350u);
-							ecx = MEM32(frame + 0x338u);
-							eax = MEM32(frame + 0x33Cu);
+							QuaternionSlerp(frame + 0x300u, frame + 0x300u, frame + 0x2E8u, local->at_344[1].u);
+							local->at_338[0] = frame + 0x310u;
+							local->at_34C[1].u = frame + 0x31Cu;
+							local->at_338[1] = frame + 0x31Cu;
+							ebx = local->at_34C[1].u;
+							ecx = local->at_338[0];
+							eax = local->at_338[1];
 							t1 = x87_round(FLOAT_AT(ecx + 8u) - FLOAT_AT(ebx + 8u));
-							t2 = x87_round(x87_round(FLOAT_AT(ecx) - FLOAT_AT(ebx)) * FLOAT_AT(frame + 0x348u));
-							t3 = x87_round(x87_round(FLOAT_AT(ecx + 4u) - FLOAT_AT(ebx + 4u)) * FLOAT_AT(frame + 0x348u));
-							t4 = x87_round(t1 * FLOAT_AT(frame + 0x348u));
+							t2 = x87_round(x87_round(FLOAT_AT(ecx) - FLOAT_AT(ebx)) * x87_float(local->at_344[1].u));
+							t3 = x87_round(x87_round(FLOAT_AT(ecx + 4u) - FLOAT_AT(ebx + 4u)) * x87_float(local->at_344[1].u));
+							t4 = x87_round(t1 * x87_float(local->at_344[1].u));
 							t5 = x87_round(t2 + FLOAT_AT(ebx));
 							t6 = x87_round(t3 + FLOAT_AT(ebx + 4u));
 							t7 = x87_round(t4 + FLOAT_AT(ebx + 8u));
 							MEMF(eax) = (float)t5;
 							MEMF(eax + 4u) = (float)t6;
 							MEMF(eax + 8u) = (float)t7;
-							ebx = MEM32(frame + 0x2D8u);
+							ebx = local->at_2D4[1];
 						}
 						else
 						{
-							eax = MEM32(frame + 0x2ECu);
-							ecx = MEM32(frame + 0x2F0u);
-							MEM32(frame + 0x300u) = MEM32(frame + 0x2E8u);
-							edx = MEM32(frame + 0x2F4u);
-							MEM32(frame + 0x304u) = eax;
-							eax = MEM32(frame + 0x310u);
-							MEM32(frame + 0x308u) = ecx;
-							ecx = MEM32(frame + 0x314u);
-							MEM32(frame + 0x30Cu) = edx;
-							edx = MEM32(frame + 0x318u);
-							MEM32(frame + 0x31Cu) = eax;
-							MEM32(frame + 0x320u) = ecx;
-							MEM32(frame + 0x324u) = edx;
+							eax = local->at_2E8[1];
+							ecx = local->at_2E8[2];
+							local->at_300[0] = local->at_2E8[0];
+							edx = local->at_2E8[3];
+							local->at_300[1] = eax;
+							eax = local->at_310[0];
+							local->at_300[2] = ecx;
+							ecx = local->at_310[1];
+							local->at_300[3] = edx;
+							edx = local->at_310[2];
+							local->at_31C[0] = eax;
+							local->at_31C[1] = ecx;
+							local->at_31C[2] = edx;
 						}
-						edi = MEM32(frame + 0x330u);
+						edi = local->at_31C[5];
 					}
 				}
 			}
@@ -2633,37 +2738,37 @@ void MeshUpdateSkinning(uint32_t model)
 					stack = frame + 0x31Cu;
 					if ((eax_2 & 4u) == 0u)
 					{
-						TransformTrackSample(frame + 0x300u, frame + 0xC0u + MEM32(frame + 0x340u), stack);
-						MEM32(frame + 0x334u) = 0u;
-						edi = MEM32(frame + 0x330u);
+						TransformTrackSample(frame + 0x300u, frame + 0xC0u + local->at_338[2], stack);
+						local->at_334.u = 0u;
+						edi = local->at_31C[5];
 					}
 					else
 					{
-						ecx = MEM32(frame + 0x340u);
-						TransformStateBlend(frame + ecx, frame + 0xC0u + ecx, frame + 0x300u, MEM32(MEM32(frame + 0x330u) - 0x20u), stack);
-						MEM32(frame + 0x334u) = 0u;
-						edi = MEM32(frame + 0x330u);
+						ecx = local->at_338[2];
+						TransformStateBlend(frame + ecx, frame + 0xC0u + ecx, frame + 0x300u, MEM32(local->at_31C[5] - 0x20u), stack);
+						local->at_334.u = 0u;
+						edi = local->at_31C[5];
 					}
 				}
 				else
 				{
-					eax = AnimationKeyframeInterpolate(frame + 0x300u, frame + 0xC0u + MEM32(frame + 0x340u), frame + 0x31Cu);
+					eax = AnimationKeyframeInterpolate(frame + 0x300u, frame + 0xC0u + local->at_338[2], frame + 0x31Cu);
 					if (eax != 0u)
-						MEM32(frame + 0x334u) = 0u;
+						local->at_334.u = 0u;
 				}
 			}
-			ecx = MEM32(frame + 0x340u) - 0x20u;
-			t8 = MEM32(frame + 0x2FCu);
+			ecx = local->at_338[2] - 0x20u;
+			t8 = local->at_2F8[1];
 			edi -= 0x44u;
-			MEM32(frame + 0x330u) = edi;
-			MEM32(frame + 0x340u) = ecx;
-			MEM32(frame + 0x2FCu) = t8 - 1u;
+			local->at_31C[5] = edi;
+			local->at_338[2] = ecx;
+			local->at_2F8[1] = t8 - 1u;
 		} while (t8 != 1u);
-		esi = MEM32(MEM32(frame + 0x2D4u));
+		esi = MEM32(local->at_2D4[0]);
 		ecx = frame + 0x300u;
 		if (esi != 0xFFFFFFFFu)
 		{
-			esi = (esi << 6) + MEM32(frame + 0x280u);
+			esi = (esi << 6) + local->at_27C[1];
 			QuaternionToMatrix(frame + 0x1C4u, ecx, frame + 0x31Cu);
 			edi = ebx - 8u;
 			MatrixMultiply4x4(edi, frame + 0x1C4u, esi);
@@ -2674,92 +2779,92 @@ void MeshUpdateSkinning(uint32_t model)
 			QuaternionToMatrix(edi, ecx, frame + 0x31Cu);
 			esi = 0u;
 		}
-		ecx = MEM32(frame + 0x32Cu);
-		if (ecx != 0u && MEM32(ecx) == MEM32(frame + 0x328u))
+		ecx = local->at_31C[4];
+		if (ecx != 0u && MEM32(ecx) == local->at_31C[3])
 		{
 			eax_2 = (uint8_t)MEM32(ecx + 4u);
 			if ((eax_2 & 9u) != 0u)
 			{
 				edx = MEM32(edi);
-				MEM32(frame + 0x33Cu) = saved_model;
+				local->at_338[1] = saved_model;
 				ecx = MEM32(ebx + 8u);
-				MEM32(frame + 0x258u) = edx;
+				local->at_258[0] = edx;
 				edx = MEM32(ebx + 0x18u);
-				MEM32(frame + 0x25Cu) = ecx;
+				local->at_258[1] = ecx;
 				ecx = MEM32(ebx - 4u);
-				MEM32(frame + 0x260u) = edx;
+				local->at_258[2] = edx;
 				edx = MEM32(ebx + 0xCu);
-				MEM32(frame + 0x264u) = ecx;
+				local->at_258[3] = ecx;
 				ecx = MEM32(ebx + 0x1Cu);
-				MEM32(frame + 0x268u) = edx;
+				local->at_258[4] = edx;
 				edx = MEM32(ebx);
-				MEM32(frame + 0x26Cu) = ecx;
+				local->at_258[5] = ecx;
 				ecx = MEM32(ebx + 0x10u);
-				MEM32(frame + 0x270u) = edx;
+				local->at_258[6] = edx;
 				edx = MEM32(ebx + 0x20u);
-				MEM32(frame + 0x274u) = ecx;
+				local->at_258[7] = ecx;
 				ecx = MEM32(ebx + 0x28u);
-				MEM32(frame + 0x278u) = edx;
+				local->at_258[8] = edx;
 				edx = MEM32(ebx + 0x2Cu);
-				MEM32(frame + 0x2DCu) = ecx;
+				local->at_2DC[0] = ecx;
 				ecx = MEM32(ebx + 0x30u);
-				MEM32(frame + 0x2E0u) = edx;
+				local->at_2DC[1] = edx;
 				edx = MEM32(esi);
-				MEM32(frame + 0x2E4u) = ecx;
+				local->at_2DC[2] = ecx;
 				ecx = MEM32(esi + 0x10u);
-				MEM32(frame + 0x234u) = edx;
+				local->at_234[0] = edx;
 				edx = MEM32(esi + 0x20u);
-				MEM32(frame + 0x238u) = ecx;
+				local->at_234[1] = ecx;
 				ecx = MEM32(esi + 4u);
-				MEM32(frame + 0x23Cu) = edx;
+				local->at_234[2] = edx;
 				edx = MEM32(esi + 0x14u);
-				MEM32(frame + 0x240u) = ecx;
+				local->at_234[3] = ecx;
 				ecx = MEM32(esi + 0x24u);
-				MEM32(frame + 0x244u) = edx;
+				local->at_234[4] = edx;
 				edx = MEM32(esi + 8u);
-				MEM32(frame + 0x248u) = ecx;
+				local->at_234[5] = ecx;
 				ecx = MEM32(esi + 0x18u);
-				MEM32(frame + 0x24Cu) = edx;
+				local->at_234[6] = edx;
 				edx = MEM32(esi + 0x28u);
-				MEM32(frame + 0x250u) = ecx;
-				MEM32(frame + 0x254u) = edx;
+				local->at_234[7] = ecx;
+				local->at_234[8] = edx;
 				if ((eax_2 & 6u) != 0u)
 				{
 					MatrixGetHeadingPitch(frame + 0x234u, frame + 0x2F8u, frame + 0x27Cu);
-					eax_2 = (uint8_t)MEM32(MEM32(frame + 0x32Cu) + 4u);
+					eax_2 = (uint8_t)MEM32(local->at_31C[4] + 4u);
 					if ((eax_2 & 2u) != 0u)
-						MEM32(frame + 0x2F8u) = 0u;
+						local->at_2F8[0] = 0u;
 					if ((eax_2 & 4u) != 0u)
-						MEM32(frame + 0x27Cu) = 0u;
-					MatrixSetHeadingPitch(frame + 0x234u, MEM32(frame + 0x2F8u), MEM32(frame + 0x27Cu), &ignored, &ignored_2);
+						local->at_27C[0] = 0u;
+					MatrixSetHeadingPitch(frame + 0x234u, local->at_2F8[0], local->at_27C[0], &ignored, &ignored_2);
 				}
 				Matrix3x3Multiply(frame + 0x204u, saved_model, frame + 0x234u);
-				MEM32(frame + 0x350u) = saved_model + 0x24u;
-				MEM32(frame + 0x338u) = frame + 0x2DCu;
-				MEM32(frame + 0x2FCu) = frame + 0x2B0u;
-				eax = MEM32(frame + 0x2FCu);
-				ebx = MEM32(frame + 0x33Cu);
-				ecx = MEM32(frame + 0x338u);
-				edx = MEM32(frame + 0x350u);
+				local->at_34C[1].u = saved_model + 0x24u;
+				local->at_338[0] = frame + 0x2DCu;
+				local->at_2F8[1] = frame + 0x2B0u;
+				eax = local->at_2F8[1];
+				ebx = local->at_338[1];
+				ecx = local->at_338[0];
+				edx = local->at_34C[1].u;
 				f1 = x87_round(x87_round(x87_round(FLOAT_AT(ebx + 0xCu) * FLOAT_AT(ecx)) + x87_round(x87_round(FLOAT_AT(ebx + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 0x14u) * FLOAT_AT(ecx + 8u)))) + FLOAT_AT(edx + 4u));
 				t9 = x87_round(x87_round(x87_round(FLOAT_AT(ebx + 0x18u) * FLOAT_AT(ecx)) + x87_round(x87_round(FLOAT_AT(ebx + 0x1Cu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 0x20u) * FLOAT_AT(ecx + 8u)))) + FLOAT_AT(edx + 8u));
 				MEMF(eax) = (float)x87_round(x87_round(x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)))) + FLOAT_AT(edx));
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t9;
-				esi = MEM32(frame + 0x32Cu);
-				MEM32(frame + 0x338u) = frame + 0x2B0u;
-				MEM32(frame + 0x33Cu) = esi + 8u;
-				MEM32(frame + 0x350u) = frame + 0x2C8u;
-				ebx = MEM32(frame + 0x33Cu);
-				ecx = MEM32(frame + 0x338u);
-				eax = MEM32(frame + 0x350u);
+				esi = local->at_31C[4];
+				local->at_338[0] = frame + 0x2B0u;
+				local->at_338[1] = esi + 8u;
+				local->at_34C[1].u = frame + 0x2C8u;
+				ebx = local->at_338[1];
+				ecx = local->at_338[0];
+				eax = local->at_34C[1].u;
 				f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 				t10 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t10;
-				MEM32(frame + 0x350u) = frame + 0x2C8u;
-				ebx = MEM32(frame + 0x350u);
+				local->at_34C[1].u = frame + 0x2C8u;
+				ebx = local->at_34C[1].u;
 				t11 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u));
 				f0 = x87_round(t11 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))));
 				if (!(0.0f >= f0))
@@ -2773,16 +2878,16 @@ void MeshUpdateSkinning(uint32_t model)
 					MEMF(ebx + 8u) = (float)t12;
 					MEMF(ebx + 4u) = (float)t13;
 					MEMF(ebx) = (float)t14;
-					MEMF(frame + 0x348u) = (float)f0;
+					local->at_344[1].f = (float)f0;
 				}
 				else
-					MEMF(frame + 0x348u) = (float)f0;
-				MEM32(frame + 0x350u) = frame + 0x2C8u;
-				MEM32(frame + 0x338u) = frame + 0x204u;
-				MEM32(frame + 0x33Cu) = frame + 0x2BCu;
-				eax = MEM32(frame + 0x33Cu);
-				ebx = MEM32(frame + 0x338u);
-				ecx = MEM32(frame + 0x350u);
+					local->at_344[1].f = (float)f0;
+				local->at_34C[1].u = frame + 0x2C8u;
+				local->at_338[0] = frame + 0x204u;
+				local->at_338[1] = frame + 0x2BCu;
+				eax = local->at_338[1];
+				ebx = local->at_338[0];
+				ecx = local->at_34C[1].u;
 				t15 = x87_round(FLOAT_AT(ebx + 0x18u) * FLOAT_AT(ecx + 8u));
 				t16 = x87_round(FLOAT_AT(ebx + 0x1Cu) * FLOAT_AT(ecx + 8u));
 				f1 = x87_round(t16 + x87_round(x87_round(FLOAT_AT(ebx + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx))));
@@ -2792,43 +2897,43 @@ void MeshUpdateSkinning(uint32_t model)
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t18;
 				MatrixGetPitchHeading(frame + 0x2BCu, frame + 0x34Cu, frame + 0x344u);
-				MEMF(frame + 0x348u) = (float)x87_round(FLOAT_AT(frame + 0x34Cu) - FLOAT_AT(esi + 0x30u));
-				MEMF(frame + 0x334u) = (float)x87_round(FLOAT_AT(frame + 0x344u) - FLOAT_AT(esi + 0x34u));
+				local->at_344[1].f = (float)x87_round(x87_float(local->at_34C[0].u) - FLOAT_AT(esi + 0x30u));
+				local->at_334.f = (float)x87_round(x87_float(local->at_344[0].u) - FLOAT_AT(esi + 0x34u));
 				f0 = x87_round(FLOAT_AT(esi + 0x24u) * -0.033f);
-				if (!(FLOAT_AT(frame + 0x348u) < f0))
+				if (!(x87_float(local->at_344[1].u) < f0))
 				{
 					f0 = x87_round(FLOAT_AT(esi + 0x24u) * 0.033f);
-					if (!(FLOAT_AT(frame + 0x348u) > f0))
-						f0 = FLOAT_AT(frame + 0x348u);
+					if (!(x87_float(local->at_344[1].u) > f0))
+						f0 = x87_float(local->at_344[1].u);
 				}
-				MEMF(frame + 0x34Cu) = (float)x87_round(f0 + FLOAT_AT(esi + 0x30u));
+				local->at_34C[0].f = (float)x87_round(f0 + FLOAT_AT(esi + 0x30u));
 				f0 = x87_round(FLOAT_AT(esi + 0x28u) * -0.033f);
-				if (!(FLOAT_AT(frame + 0x334u) < f0))
+				if (!(x87_float(local->at_334.u) < f0))
 				{
 					f0 = x87_round(FLOAT_AT(esi + 0x28u) * 0.033f);
-					if (!(FLOAT_AT(frame + 0x334u) > f0))
-						f0 = FLOAT_AT(frame + 0x334u);
+					if (!(x87_float(local->at_334.u) > f0))
+						f0 = x87_float(local->at_334.u);
 				}
-				MEMF(frame + 0x344u) = (float)x87_round(f0 + FLOAT_AT(esi + 0x34u));
-				if (!(FLOAT_AT(frame + 0x34Cu) < FLOAT_AT(esi + 0x14u)))
+				local->at_344[0].f = (float)x87_round(f0 + FLOAT_AT(esi + 0x34u));
+				if (!(x87_float(local->at_34C[0].u) < FLOAT_AT(esi + 0x14u)))
 				{
-					if (FLOAT_AT(frame + 0x34Cu) > FLOAT_AT(esi + 0x1Cu))
-						MEM32(frame + 0x34Cu) = MEM32(esi + 0x1Cu);
+					if (x87_float(local->at_34C[0].u) > FLOAT_AT(esi + 0x1Cu))
+						local->at_34C[0].u = MEM32(esi + 0x1Cu);
 				}
 				else
-					MEM32(frame + 0x34Cu) = MEM32(esi + 0x14u);
-				f0 = FLOAT_AT(frame + 0x344u);
+					local->at_34C[0].u = MEM32(esi + 0x14u);
+				f0 = x87_float(local->at_344[0].u);
 				t19 = FLOAT_AT(esi + 0x18u);
-				MEM32(esi + 0x30u) = MEM32(frame + 0x34Cu);
+				MEM32(esi + 0x30u) = local->at_34C[0].u;
 				if (!(f0 < t19))
 				{
-					if (FLOAT_AT(frame + 0x344u) > FLOAT_AT(esi + 0x20u))
-						MEM32(frame + 0x344u) = MEM32(esi + 0x20u);
+					if (x87_float(local->at_344[0].u) > FLOAT_AT(esi + 0x20u))
+						local->at_344[0].u = MEM32(esi + 0x20u);
 				}
 				else
-					MEM32(frame + 0x344u) = MEM32(esi + 0x18u);
-				ecx = MEM32(frame + 0x344u);
-				eax = MEM32(frame + 0x34Cu);
+					local->at_344[0].u = MEM32(esi + 0x18u);
+				ecx = local->at_344[0].u;
+				eax = local->at_34C[0].u;
 				MEM32(esi + 0x34u) = ecx;
 				MatrixSetHeadingPitch(frame + 0x180u, eax, ecx, &ignored, &ignored_2);
 				Matrix3x3Multiply(frame + 0x28Cu, frame + 0x234u, frame + 0x180u);
@@ -2836,86 +2941,86 @@ void MeshUpdateSkinning(uint32_t model)
 				if ((ecx & 8u) != 0u)
 				{
 					edx = vcGameTime - MEM32(esi + 0x38u);
-					MEM32(frame + 0x350u) = edx;
-					f0 = (double)(int32_t)MEM32(frame + 0x350u);
+					local->at_34C[1].u = edx;
+					f0 = (double)(int32_t)local->at_34C[1].u;
 					if ((int32_t)edx < 0)
 						f0 = x87_round(f0 + 4.2949673e+09f);
 					f1 = (double)(int32_t)MEM32(esi + 0x2Cu);
 					if ((int32_t)MEM32(esi + 0x2Cu) < 0)
 						f1 = x87_round(f1 + 4.2949673e+09f);
 					f0 = x87_round(f0 / f1);
-					MEMF(frame + 0x350u) = (float)f0;
+					local->at_34C[1].f = (float)f0;
 					if (!(f0 < 1.0) || (ecx & 0x10u) != 0u)
 					{
-						eax = MEM32(frame + 0x25Cu);
-						MEM32(frame + 0x28Cu) = MEM32(frame + 0x258u);
-						edx = MEM32(frame + 0x260u);
-						MEM32(frame + 0x290u) = eax;
-						eax = MEM32(frame + 0x264u);
-						MEM32(frame + 0x294u) = edx;
-						edx = MEM32(frame + 0x268u);
-						MEM32(frame + 0x298u) = eax;
-						eax = MEM32(frame + 0x26Cu);
-						MEM32(frame + 0x29Cu) = edx;
-						edx = MEM32(frame + 0x270u);
-						MEM32(frame + 0x2A0u) = eax;
-						eax = MEM32(frame + 0x274u);
-						MEM32(frame + 0x2A4u) = edx;
-						edx = MEM32(frame + 0x278u);
-						MEM32(frame + 0x2A8u) = eax;
-						MEM32(frame + 0x2ACu) = edx;
+						eax = local->at_258[1];
+						local->at_28C[0] = local->at_258[0];
+						edx = local->at_258[2];
+						local->at_28C[1] = eax;
+						eax = local->at_258[3];
+						local->at_28C[2] = edx;
+						edx = local->at_258[4];
+						local->at_28C[3] = eax;
+						eax = local->at_258[5];
+						local->at_28C[4] = edx;
+						edx = local->at_258[6];
+						local->at_28C[5] = eax;
+						eax = local->at_258[7];
+						local->at_28C[6] = edx;
+						edx = local->at_258[8];
+						local->at_28C[7] = eax;
+						local->at_28C[8] = edx;
 						MEM32(esi + 4u) = ecx & ~0x18u;
 					}
 					else
 					{
 						MatrixToQuaternion(frame + 0x1A4u, frame + 0x28Cu);
 						MatrixToQuaternion(frame + 0x1B4u, frame + 0x258u);
-						QuaternionSlerp(frame + 0x2E8u, frame + 0x1A4u, frame + 0x1B4u, MEM32(frame + 0x350u));
+						QuaternionSlerp(frame + 0x2E8u, frame + 0x1A4u, frame + 0x1B4u, local->at_34C[1].u);
 						QuaternionToMatrix3x3(frame + 0x28Cu, frame + 0x2E8u);
 					}
 				}
-				edx = MEM32(frame + 0x2A4u);
-				ecx = MEM32(frame + 0x298u);
-				MEM32(edi) = MEM32(frame + 0x28Cu);
-				eax = MEM32(frame + 0x2D8u);
+				edx = local->at_28C[6];
+				ecx = local->at_28C[3];
+				MEM32(edi) = local->at_28C[0];
+				eax = local->at_2D4[1];
 				MEM32(eax) = edx;
-				MEM32(eax + 8u) = MEM32(frame + 0x290u);
-				MEM32(eax + 0xCu) = MEM32(frame + 0x29Cu);
-				MEM32(eax + 0x10u) = MEM32(frame + 0x2A8u);
-				edx = MEM32(frame + 0x294u);
+				MEM32(eax + 8u) = local->at_28C[1];
+				MEM32(eax + 0xCu) = local->at_28C[4];
+				MEM32(eax + 0x10u) = local->at_28C[7];
+				edx = local->at_28C[2];
 				MEM32(eax - 4u) = ecx;
 				MEM32(eax + 0x18u) = edx;
-				edx = MEM32(frame + 0x2A0u);
+				edx = local->at_28C[5];
 				MEM32(eax + 4u) = 0u;
 				MEM32(eax + 0x14u) = 0u;
 				MEM32(eax + 0x24u) = 0u;
-				ecx = MEM32(frame + 0x2DCu);
+				ecx = local->at_2DC[0];
 				MEM32(eax + 0x1Cu) = edx;
-				edx = MEM32(frame + 0x2ACu);
+				edx = local->at_28C[8];
 				MEM32(eax + 0x28u) = ecx;
-				ecx = MEM32(frame + 0x2E4u);
+				ecx = local->at_2DC[2];
 				MEM32(eax + 0x20u) = edx;
-				edx = MEM32(frame + 0x2E0u);
+				edx = local->at_2DC[1];
 				MEM32(eax + 0x30u) = ecx;
-				ecx = MEM32(frame + 0x32Cu);
+				ecx = local->at_31C[4];
 				MEM32(eax + 0x2Cu) = edx;
 				MEM32(eax + 0x34u) = 0x3F800000u;
 				ebx = eax;
 			}
-			t20 = MEM32(frame + 0x288u);
-			MEM32(frame + 0x288u) = t20 - 1u;
+			t20 = local->at_27C[3];
+			local->at_27C[3] = t20 - 1u;
 			if (t20 == 1u)
-				MEM32(frame + 0x32Cu) = 0u;
+				local->at_31C[4] = 0u;
 			else
-				MEM32(frame + 0x32Cu) = ecx + 0x3Cu;
+				local->at_31C[4] = ecx + 0x3Cu;
 		}
-		ecx = MEM32(frame + 0x284u);
-		esi = MEM32(frame + 0x2D4u) + 0x80u;
+		ecx = local->at_27C[2];
+		esi = local->at_2D4[0] + 0x80u;
 		ebx += 0x40u;
-		eax = MEM32(frame + 0x328u) + 1u;
-		MEM32(frame + 0x328u) = eax;
-		MEM32(frame + 0x2D4u) = esi;
-		MEM32(frame + 0x2D8u) = ebx;
+		eax = local->at_31C[3] + 1u;
+		local->at_31C[3] = eax;
+		local->at_2D4[0] = esi;
+		local->at_2D4[1] = ebx;
 	} while ((int32_t)eax < (int32_t)ecx);
 	MEM32(saved_model + 0xC0u) = MEM32(saved_model + 0xC0u) | 4u;
 	g_esp = g_esp + 0x358u;
@@ -3951,12 +4056,22 @@ uint32_t ObjectGetBoneWorldTransformThunk(uint32_t handle, uint32_t node, uint32
 	return ObjectGetBoneWorldTransform(handle, node, matrix, position);
 }
 
+typedef volatile struct
+{
+	union { uint32_t u; float f; } at_0;
+	uint32_t at_4;
+	union { uint32_t u; float f; } at_8;
+	uint32_t at_C;
+	union { uint32_t u; float f; } at_10;
+} ObjectDrawFade_Locals;
+
 /* Draws a cached object's mesh with a fade factor derived from vcGameTime and the object's fade timers
    (fields 0x474/0x478) and visibility flags (0xC0), transforming the object box with
    PlaneSetTransformInverse and BoxGetCornersByDirection, appending slots with ArrayAppendSlot, and
    skinning vertices with SkinMeshVertices. */
 uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, uint32_t point)
 {
+	ObjectDrawFade_Locals *local = NULL;
 	bool L_12151C = false;
 	uint32_t zero = 0;
 	uint32_t camera_2 = 0, draw_record = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, vector3 = 0;
@@ -3966,6 +4081,7 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 
 	g_esp = g_esp - 0x8Cu;
 	frame = g_esp;
+	local = (ObjectDrawFade_Locals *)XBOX_PTR(frame);
 	saved_handle = handle;
 	saved_camera = camera;
 	saved_skip_cull = skip_cull;
@@ -3987,8 +4103,8 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 		esi = vcObjectCacheData;
 	camera_2 = camera;
 	ebp = 0u;
-	MEM32(frame + 0xCu) = 0x7Fu;
-	MEM32(frame + 4u) = 0u;
+	local->at_C = 0x7Fu;
+	local->at_4 = 0u;
 	PlaneSetTransformInverse(frame + 0x2Cu, camera_2 + 0x90u, esi, esi + 0x24u);
 	if (saved_skip_cull == 0u)
 	{
@@ -3999,67 +4115,67 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 			return eax;
 		}
 		zero = eax - 2u == 0u;
-		MEM32(frame + 0xCu) = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
+		local->at_C = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
 	}
-	MEM32(frame) = frame + 0x2Cu;
+	local->at_0.u = frame + 0x2Cu;
 	BoxGetCornersByDirection(esi + 0x60u, frame + 0x2Cu, frame + 0x14u, frame + 0x20u, &ignored, &ignored_2);
 	edx = frame + 0x14u;
-	MEM32(frame + 8u) = edx;
-	ebx = MEM32(frame);
-	ecx = MEM32(frame + 8u);
+	local->at_8.u = edx;
+	ebx = local->at_0.u;
+	ecx = local->at_8.u;
 	t1 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-	MEMF(frame + 0x10u) = (float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
+	local->at_10.f = (float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
 	eax = camera_2 + 0x290u;
-	MEM32(frame + 8u) = eax;
-	ebx = MEM32(frame + 8u);
+	local->at_8.u = eax;
+	ebx = local->at_8.u;
 	vector3 = saved_point;
 	t2 = x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(vector3));
-	MEMF(frame) = (float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(vector3))));
+	local->at_0.f = (float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(vector3))));
 	ecx = MEM32(esi + 0xC0u);
-	MEMF(frame + 8u) = (float)x87_round(x87_round(FLOAT_AT(frame) - FLOAT_AT(eax + 0xCu)) * (double)Camera_field_of_view(camera_2));
+	local->at_8.f = (float)x87_round(x87_round(x87_float(local->at_0.u) - FLOAT_AT(eax + 0xCu)) * (double)Camera_field_of_view(camera_2));
 	if ((ecx & 8u) == 0u)
 	{
 		if ((ecx & 0x10u) == 0u)
 		{
-			if (!(FLOAT_AT(frame) < 0.0f))
+			if (!(x87_float(local->at_0.u) < 0.0f))
 			{
-				if (FLOAT_AT(frame) > 1.0)
-					MEM32(frame) = 0x3F800000u;
+				if (x87_float(local->at_0.u) > 1.0)
+					local->at_0.u = 0x3F800000u;
 			}
 			else
-				MEM32(frame) = 0u;
+				local->at_0.u = 0u;
 		}
 		else
 		{
 			edx = MEM32(esi + 0x478u);
 			edi = vcGameTime;
 			eax = MEM32(esi + 0x474u) + edx;
-			MEM32(frame + 4u) = 1u;
+			local->at_4 = 1u;
 			if (eax <= edi)
 			{
 				MEM32(esi + 0xC0u) = ecx & ~0x10u;
-				MEM32(frame) = 0x3F800000u;
+				local->at_0.u = 0x3F800000u;
 			}
 			else
 			{
 				eax -= edi;
-				MEM32(frame + 0x10u) = eax;
-				f0 = (double)(int32_t)MEM32(frame + 0x10u);
+				local->at_10.u = eax;
+				f0 = (double)(int32_t)local->at_10.u;
 				if ((int32_t)eax < 0)
 					f0 = x87_round(f0 + 4.2949673e+09f);
-				MEM32(frame + 0x10u) = edx;
-				f1 = (double)(int32_t)MEM32(frame + 0x10u);
+				local->at_10.u = edx;
+				f1 = (double)(int32_t)local->at_10.u;
 				if ((int32_t)edx < 0)
 					f1 = x87_round(f1 + 4.2949673e+09f);
 				f0 = x87_round(1.0 - x87_round(f0 / f1));
-				MEMF(frame) = (float)f0;
-				if (!(FLOAT_AT(frame) < 0.0f))
+				local->at_0.f = (float)f0;
+				if (!(x87_float(local->at_0.u) < 0.0f))
 				{
-					if (FLOAT_AT(frame) > 1.0)
-						MEM32(frame) = 0x3F800000u;
+					if (x87_float(local->at_0.u) > 1.0)
+						local->at_0.u = 0x3F800000u;
 				}
 				else
-					MEM32(frame) = 0u;
+					local->at_0.u = 0u;
 			}
 		}
 	}
@@ -4068,30 +4184,30 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 		ecx = MEM32(esi + 0x478u);
 		edx = vcGameTime;
 		eax = MEM32(esi + 0x474u) + ecx;
-		MEM32(frame + 4u) = 1u;
+		local->at_4 = 1u;
 		if (eax <= edx)
 		{
 			g_esp = g_esp + 0x8Cu;
 			return eax;
 		}
 		eax -= edx;
-		MEM32(frame + 0x10u) = eax;
-		f0 = (double)(int32_t)MEM32(frame + 0x10u);
+		local->at_10.u = eax;
+		f0 = (double)(int32_t)local->at_10.u;
 		if ((int32_t)eax < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
-		MEM32(frame + 0x10u) = ecx;
-		f1 = (double)(int32_t)MEM32(frame + 0x10u);
+		local->at_10.u = ecx;
+		f1 = (double)(int32_t)local->at_10.u;
 		if ((int32_t)ecx < 0)
 			f1 = x87_round(f1 + 4.2949673e+09f);
 		f0 = x87_round(f0 / f1);
-		MEMF(frame) = (float)f0;
-		if (!(FLOAT_AT(frame) < 0.0f))
+		local->at_0.f = (float)f0;
+		if (!(x87_float(local->at_0.u) < 0.0f))
 		{
-			if (FLOAT_AT(frame) > 1.0)
-				MEM32(frame) = 0x3F800000u;
+			if (x87_float(local->at_0.u) > 1.0)
+				local->at_0.u = 0x3F800000u;
 		}
 		else
-			MEM32(frame) = 0u;
+			local->at_0.u = 0u;
 	}
 	if ((int32_t)MEM32(esi + 0x6BCu) > 0)
 	{
@@ -4117,13 +4233,13 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 				L_12151C = false;
 				if (edi != 0u)
 				{
-					eax = MEM32(frame + 4u);
+					eax = local->at_4;
 					MEM32(ebx - 0x1Cu) = eax;
 					t3 = eax & 1u;
 					eax = t3;
 					if (t3 != 0u)
 					{
-						edx = MEM32(frame);
+						edx = local->at_0.u;
 						MEM32(ebx) = edx;
 					}
 					if (eax == 0u)
@@ -4143,17 +4259,17 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 					else
 					{
 						stack_A0 = 1u;
-						MEM32(ebx) = MEM32(frame);
+						MEM32(ebx) = local->at_0.u;
 						stack_A4 = saved_camera;
 					}
 					draw_record = ArrayAppendSlot(edx, stack_A4, stack_A0);
-					DrawRecord_depth(draw_record) = MEMF(frame + 8u);
+					DrawRecord_depth(draw_record) = local->at_8.f;
 					DrawRecord_draw(draw_record) = MeshDrawIndexed_VA;
 					DrawRecord_object(draw_record) = saved_handle;
 					MEM32(draw_record + 0x48u) = ebp;
 					DrawRecord_sort_order(draw_record) = MEM32(edi + 0x40u);
 					edx = MEM32(ebx - 0x20u);
-					ecx = MEM32(frame + 0xCu);
+					ecx = local->at_C;
 					DrawRecord_sort_handle(draw_record) = edx;
 					MEM32(draw_record + 0x54u) = ecx;
 				}
@@ -4165,15 +4281,15 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 	eax = MEM32(esi + 0xC8u);
 	ecx = MEM32(esi + 0xCCu);
 	ebx = 0u;
-	MEM32(frame) = ecx;
-	MEM32(frame + 0xCu) = 0u;
+	local->at_0.u = ecx;
+	local->at_C = 0u;
 	if ((int32_t)eax <= 0)
 	{
 		eax = SceneGraphCollectValidObjects(esi, esi + 0x60u, saved_point);
 		g_esp = g_esp + 0x8Cu;
 		return eax;
 	}
-	MEM32(frame + 4u) = ebx;
+	local->at_4 = ebx;
 	do
 	{
 		eax = MEM32(ecx);
@@ -4201,18 +4317,18 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 				ebx = edx + 0x18u;
 				do
 				{
-					if (FLOAT_AT(ebx) < 0.0f || FLOAT_AT(ebx) > FLOAT_AT(frame + 8u))
+					if (FLOAT_AT(ebx) < 0.0f || FLOAT_AT(ebx) > x87_float(local->at_8.u))
 						break;
 					ecx += MEM32(edx + 4u);
 					ebx += 4u;
 					edi++;
 				} while ((int32_t)edi < (int32_t)ebp);
-				ebx = MEM32(frame + 0xCu);
+				ebx = local->at_C;
 			}
 			if ((int32_t)ecx < (int32_t)MEM32(edx + 0xCu))
 			{
 				ecx = MEM32(esi + 0xCCu);
-				ebp = MEM32(frame + 4u);
+				ebp = local->at_4;
 				eax = MEM32(ecx + ebp);
 				ecx += ebp;
 				if (eax != 0u && (MEM8(ecx + 0xCu) & 4u) == 0u)
@@ -4236,12 +4352,12 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 			}
 		}
 		eax = MEM32(esi + 0xC8u);
-		edi = MEM32(frame + 4u) + 0x138u;
-		ecx = MEM32(frame) + 0x138u;
+		edi = local->at_4 + 0x138u;
+		ecx = local->at_0.u + 0x138u;
 		ebx++;
-		MEM32(frame + 0xCu) = ebx;
-		MEM32(frame + 4u) = edi;
-		MEM32(frame) = ecx;
+		local->at_C = ebx;
+		local->at_4 = edi;
+		local->at_0.u = ecx;
 	} while ((int32_t)ebx < (int32_t)eax);
 	eax = SceneGraphCollectValidObjects(esi, esi + 0x60u, saved_point);
 	g_esp = g_esp + 0x8Cu;
@@ -4591,48 +4707,66 @@ uint32_t vcMultiSubObject_Load(uint32_t handle, uint32_t file, uint32_t version,
 	return 1u;
 }
 
+typedef volatile struct
+{
+	uint8_t gap_0[4];
+	uint32_t at_4[9];
+	uint32_t at_28[5];
+	uint8_t at_3C;
+	uint8_t gap_3D[19];
+	uint32_t at_50;
+	uint8_t gap_54[4];
+	uint32_t at_58[6];
+	uint8_t gap_70[4];
+	uint32_t at_74;
+	uint8_t gap_78[4];
+	uint32_t at_7C;
+} vcMultiSubObject_Register_Locals;
+
 /* Registers the vcMultiSubObject class (class 0xC, version 8) with its callbacks and the scene functions
    of its type (collision traces of sub-objects, the transform of a node). */
 void vcMultiSubObject_Register(void)
 {
+	vcMultiSubObject_Register_Locals *local = NULL;
 	uint8_t ecx_2 = 0;
 	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
+	local = (vcMultiSubObject_Register_Locals *)XBOX_PTR(frame);
 	edx = MEM32(VcMultiSubObjectText_VA + 0x8u);
 	x86_rep_stos32(frame + 0x28u, 0u, 0x17u);
 	eax = MEM32(VcMultiSubObjectText_VA);
 	ecx = MEM32(VcMultiSubObjectText_VA + 0x4u);
-	MEM32(frame + 0x34u) = edx;
-	MEM32(frame + 0x2Cu) = eax;
+	local->at_28[3] = edx;
+	local->at_28[1] = eax;
 	eax = MEM32(VcMultiSubObjectText_VA + 0xCu);
-	MEM32(frame + 0x30u) = ecx;
+	local->at_28[2] = ecx;
 	ecx_2 = MEM8(VcMultiSubObjectText_VA + 0x10u);
 	edx = frame + 0x28u;
-	MEM32(frame + 0x58u) = 4u;
-	MEM32(frame + 0x64u) = vcMultiSubObject_Collect_VA;
-	MEM32(frame + 0x7Cu) = vcMultiSubObject_GetSize_VA;
-	MEM32(frame + 0x5Cu) = vcMultiSubObject_Create_VA;
-	MEM32(frame + 0x74u) = vcMultiSubObject_Copy_VA;
-	MEM32(frame + 0x60u) = vcMultiSubObject_Destroy_VA;
-	MEM32(frame + 0x68u) = vcMultiSubObject_Load_VA;
-	MEM32(frame + 0x6Cu) = vcMultiSubObject_Reload_VA;
-	MEM32(frame + 0x28u) = 0xCu;
-	MEM32(frame + 0x38u) = eax;
-	MEM8(frame + 0x3Cu) = ecx_2;
-	MEM32(frame + 0x50u) = 8u;
+	local->at_58[0] = 4u;
+	local->at_58[3] = vcMultiSubObject_Collect_VA;
+	local->at_7C = vcMultiSubObject_GetSize_VA;
+	local->at_58[1] = vcMultiSubObject_Create_VA;
+	local->at_74 = vcMultiSubObject_Copy_VA;
+	local->at_58[2] = vcMultiSubObject_Destroy_VA;
+	local->at_58[4] = vcMultiSubObject_Load_VA;
+	local->at_58[5] = vcMultiSubObject_Reload_VA;
+	local->at_28[0] = 0xCu;
+	local->at_28[4] = eax;
+	local->at_3C = ecx_2;
+	local->at_50 = 8u;
 	vcRegisterClass(edx, 0x100u);
 	x86_rep_stos32(frame, 0u, 0xAu);
-	MEM32(frame + 0x20u) = ObjectCacheGetData_VA;
-	MEM32(frame + 8u) = ObjectDrawFade_VA;
-	MEM32(frame + 0x10u) = vcMultiSubObjectTakeLight_VA;
-	MEM32(frame + 0x14u) = vcMultiSubObjectGetLights_VA;
-	MEM32(frame + 0x18u) = vcMultiSubObjectGetLights_VA;
-	MEM32(frame + 0x1Cu) = vcMultiSubObjectRayHit_VA;
-	MEM32(frame + 0xCu) = vcMultiSubObjectSweepHit_VA;
-	MEM32(frame + 0x24u) = ObjectGetBoneWorldTransformThunk_VA;
-	MEM32(frame + 4u) = ObjectSetFlags_VA;
+	local->at_4[7] = ObjectCacheGetData_VA;
+	local->at_4[1] = ObjectDrawFade_VA;
+	local->at_4[3] = vcMultiSubObjectTakeLight_VA;
+	local->at_4[4] = vcMultiSubObjectGetLights_VA;
+	local->at_4[5] = vcMultiSubObjectGetLights_VA;
+	local->at_4[6] = vcMultiSubObjectRayHit_VA;
+	local->at_4[2] = vcMultiSubObjectSweepHit_VA;
+	local->at_4[8] = ObjectGetBoneWorldTransformThunk_VA;
+	local->at_4[0] = ObjectSetFlags_VA;
 	vcSceneObjectRegisterType(0xCu, frame);
 	g_esp = g_esp + 0x84u;
 }

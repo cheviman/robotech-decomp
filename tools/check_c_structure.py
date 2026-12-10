@@ -741,10 +741,10 @@ class Checker:
             with self.lock:
                 self.seconds["faults"] += time.perf_counter() - clock
 
-    def indexing(self, value, keys, read32):
+    def indexing(self, value, keys, read32, read16=None):
         """switch_index(), which says the index and the numbers to write a switch on, or None for its
         addresses: the writer asks it about each one as it writes it, after the tree is made."""
-        found = self.switch_index(value, keys, read32)
+        found = self.switch_index(value, keys, read32, read16)
         self.current.written += 1
         if found is not None:
             self.current.indexed.append((value, found[1]))

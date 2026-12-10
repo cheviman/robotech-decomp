@@ -578,12 +578,22 @@ uint32_t LevelReleaseObjectTypes(uint32_t level_object, uint32_t edx)
 	return edx;
 }
 
+typedef volatile struct
+{
+	union { uint32_t u; float f; } at_0;
+	float at_4;
+	union { uint32_t u; float f; } at_8[2];
+	float at_10;
+	union { uint32_t u; float f; } at_14;
+} LevelCreateSceneBounds_Locals;
+
 /* Stores the two vec3s ebx and edi into the level's bounds at +0x40 and +0x4C, builds six ?100-expanded
    corner vectors into the scene objects 0x1E64D0..0x1E64E4 via vcVolumeObjectSetHitBounds, sets their
    flags with vcSceneObjectChangeFlags and vcSceneObjectSetCollisionGroups, and calls LevelBoundsSet(ebx,
    edi); called from gcLevel_Create. */
 void LevelCreateSceneBounds(uint32_t level_object, uint32_t bounds_min, uint32_t bounds_max)
 {
+	LevelCreateSceneBounds_Locals *local = NULL;
 	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, frame = 0, handle = 0, x = 0, z = 0, z_2 = 0;
 	uint32_t saved_z = 0, saved_z_2 = 0, saved_x_2 = 0, saved_x = 0;
 	float stack_2C = 0, stack = 0, stack_34 = 0, stack_38 = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0;
@@ -591,6 +601,7 @@ void LevelCreateSceneBounds(uint32_t level_object, uint32_t bounds_min, uint32_t
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
+	local = (LevelCreateSceneBounds_Locals *)XBOX_PTR(frame);
 	gcLevel_scene_bounds_min(level_object)[0] = Vector3_x(bounds_min);
 	gcLevel_scene_bounds_min(level_object)[1] = Vector3_y(bounds_min);
 	gcLevel_scene_bounds_min(level_object)[2] = Vector3_z(bounds_min);
@@ -612,56 +623,56 @@ void LevelCreateSceneBounds(uint32_t level_object, uint32_t bounds_min, uint32_t
 	saved_z_2 = z_2;
 	stack_40 = (float)x87_round(stack_2C - 1e+02);
 	stack_3C = (float)x87_round(x87_float(z) - 1e+02);
-	MEMF(frame + 8u) = stack_3C;
+	local->at_8[0].f = stack_3C;
 	stack_38 = (float)x87_round(x87_float(x) + 1e+02);
-	MEMF(frame + 0xCu) = stack_38;
+	local->at_8[1].f = stack_38;
 	stack_34 = (float)x87_round(y + 1e+02);
-	MEMF(frame + 0x10u) = stack_34;
+	local->at_10 = stack_34;
 	handle = LevelBoundsFaces(0);
 	stack_44 = (float)x87_round(x87_float(z_2) + 1e+02);
-	MEMF(frame) = (float)f1;
-	MEMF(frame + 0x14u) = stack_44;
-	MEMF(frame + 4u) = (float)y;
+	local->at_0.f = (float)f1;
+	local->at_14.f = stack_44;
+	local->at_4 = (float)y;
 	vcVolumeObjectSetHitBounds(handle, frame);
-	MEMF(frame) = stack;
-	MEMF(frame + 4u) = stack_40;
-	MEMF(frame + 0xCu) = stack_38;
-	MEMF(frame + 0x10u) = stack_2C;
+	local->at_0.f = stack;
+	local->at_4 = stack_40;
+	local->at_8[1].f = stack_38;
+	local->at_10 = stack_2C;
 	eax = LevelBoundsFaces(1);
-	MEMF(frame + 8u) = stack_3C;
-	MEMF(frame + 0x14u) = stack_44;
+	local->at_8[0].f = stack_3C;
+	local->at_14.f = stack_44;
 	vcVolumeObjectSetHitBounds(eax, frame);
-	MEMF(frame) = stack;
-	MEMF(frame + 4u) = stack_40;
-	MEMF(frame + 8u) = stack_3C;
-	MEM32(frame + 0xCu) = saved_x;
-	MEMF(frame + 0x10u) = stack_34;
+	local->at_0.f = stack;
+	local->at_4 = stack_40;
+	local->at_8[0].f = stack_3C;
+	local->at_8[1].u = saved_x;
+	local->at_10 = stack_34;
 	handle = LevelBoundsFaces(2);
-	MEMF(frame + 0x14u) = stack_44;
+	local->at_14.f = stack_44;
 	vcVolumeObjectSetHitBounds(handle, frame);
-	MEM32(frame) = saved_x_2;
-	MEMF(frame + 4u) = stack_40;
-	MEMF(frame + 0xCu) = stack_38;
-	MEMF(frame + 0x10u) = stack_34;
+	local->at_0.u = saved_x_2;
+	local->at_4 = stack_40;
+	local->at_8[1].f = stack_38;
+	local->at_10 = stack_34;
 	ecx = LevelBoundsFaces(3);
-	MEMF(frame + 8u) = stack_3C;
-	MEMF(frame + 0x14u) = stack_44;
+	local->at_8[0].f = stack_3C;
+	local->at_14.f = stack_44;
 	vcVolumeObjectSetHitBounds(ecx, frame);
-	MEMF(frame) = stack;
-	MEMF(frame + 4u) = stack_40;
-	MEMF(frame + 0xCu) = stack_38;
-	MEMF(frame + 0x10u) = stack_34;
+	local->at_0.f = stack;
+	local->at_4 = stack_40;
+	local->at_8[1].f = stack_38;
+	local->at_10 = stack_34;
 	eax = LevelBoundsFaces(4);
-	MEM32(frame + 8u) = saved_z_2;
-	MEMF(frame + 0x14u) = stack_44;
+	local->at_8[0].u = saved_z_2;
+	local->at_14.f = stack_44;
 	vcVolumeObjectSetHitBounds(eax, frame);
-	MEMF(frame) = stack;
-	MEMF(frame + 4u) = stack_40;
-	MEMF(frame + 0xCu) = stack_38;
-	MEMF(frame + 0x10u) = stack_34;
+	local->at_0.f = stack;
+	local->at_4 = stack_40;
+	local->at_8[1].f = stack_38;
+	local->at_10 = stack_34;
 	edx = LevelBoundsFaces(5);
-	MEMF(frame + 8u) = stack_3C;
-	MEM32(frame + 0x14u) = saved_z;
+	local->at_8[0].f = stack_3C;
+	local->at_14.u = saved_z;
 	vcVolumeObjectSetHitBounds(edx, frame);
 	esi = LevelBoundsFaces_VA;
 	do
@@ -1294,17 +1305,25 @@ double LevelGravityGet(void)
 	return f0;
 }
 
+typedef volatile struct
+{
+	uint32_t at_0[3];
+	float at_C[6];
+} LevelClampObjectToBounds_Locals;
+
 /* Checks an object's predicted position and current position against the box returned by LevelGetBounds
    and, when the object lies outside it, moves it back in by calling VectorScaleAdd with a direction
    scaled by the 0.033 constant. */
 uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t next_position)
 {
+	LevelClampObjectToBounds_Locals *local = NULL;
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_2 = 0, frame = 0, next_position_2 = 0, next_position_3 = 0, velocity_2 = 0, velocity_3 = 0;
 	float stack = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
+	local = (LevelClampObjectToBounds_Locals *)XBOX_PTR(frame);
 	entity_2 = entity;
 	ecx = 0u;
 	if (entity_2 != 0u || MEM32(entity_2) != ecx)
@@ -1313,9 +1332,9 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 		ecx = MEM32(velocity_2 + 4u);
 		edx = MEM32(velocity_2 + 8u);
 		edi = entity_2 + 8u;
-		MEM32(frame) = MEM32(velocity_2);
-		MEM32(frame + 4u) = ecx;
-		MEM32(frame + 8u) = edx;
+		local->at_0[0] = MEM32(velocity_2);
+		local->at_0[1] = ecx;
+		local->at_0[2] = edx;
 		velocity_3 = velocity;
 		ecx = edi;
 		next_position_3 = next_position;
@@ -1328,14 +1347,14 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 		LevelGetBounds(LevelInPlay, frame + 0xCu);
 		eax = MEM32(MEM32(entity_2) + 0x30u);
 		f0 = x87_round(FLOAT_AT(eax) + 0.0001f);
-		MEMF(frame + 0xCu) = (float)x87_round(FLOAT_AT(frame + 0xCu) + f0);
-		MEMF(frame + 0x10u) = (float)x87_round(FLOAT_AT(frame + 0x10u) + f0);
-		MEMF(frame + 0x14u) = (float)x87_round(FLOAT_AT(frame + 0x14u) + f0);
-		MEMF(frame + 0x18u) = (float)x87_round(FLOAT_AT(frame + 0x18u) - f0);
-		MEMF(frame + 0x1Cu) = (float)x87_round(FLOAT_AT(frame + 0x1Cu) - f0);
-		MEMF(frame + 0x20u) = (float)x87_round(FLOAT_AT(frame + 0x20u) - f0);
+		local->at_C[0] = (float)x87_round((double)local->at_C[0] + f0);
+		local->at_C[1] = (float)x87_round((double)local->at_C[1] + f0);
+		local->at_C[2] = (float)x87_round((double)local->at_C[2] + f0);
+		local->at_C[3] = (float)x87_round((double)local->at_C[3] - f0);
+		local->at_C[4] = (float)x87_round((double)local->at_C[4] - f0);
+		local->at_C[5] = (float)x87_round((double)local->at_C[5] - f0);
 		f0 = FLOAT_AT(edi);
-		t4 = FLOAT_AT(frame + 0xCu);
+		t4 = (double)local->at_C[0];
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
 		if (f0 < t4)
 		{
@@ -1343,7 +1362,7 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 			return eax;
 		}
 		f0 = FLOAT_AT(entity_2 + 0xCu);
-		t5 = FLOAT_AT(frame + 0x10u);
+		t5 = (double)local->at_C[1];
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t5, 0u);
 		if (f0 < t5)
 		{
@@ -1351,7 +1370,7 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 			return eax;
 		}
 		f0 = FLOAT_AT(entity_2 + 0x10u);
-		t6 = FLOAT_AT(frame + 0x14u);
+		t6 = (double)local->at_C[2];
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t6, 0u);
 		if (f0 < t6)
 		{
@@ -1359,7 +1378,7 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 			return eax;
 		}
 		f0 = FLOAT_AT(edi);
-		t7 = FLOAT_AT(frame + 0x18u);
+		t7 = (double)local->at_C[3];
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t7, 0u);
 		if (f0 > t7)
 		{
@@ -1367,7 +1386,7 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 			return eax;
 		}
 		f0 = FLOAT_AT(entity_2 + 0xCu);
-		t8 = FLOAT_AT(frame + 0x1Cu);
+		t8 = (double)local->at_C[4];
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t8, 0u);
 		if (f0 > t8)
 		{
@@ -1375,7 +1394,7 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 			return eax;
 		}
 		f0 = FLOAT_AT(entity_2 + 0x10u);
-		t9 = FLOAT_AT(frame + 0x20u);
+		t9 = (double)local->at_C[5];
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t9, 0u);
 		if (f0 > t9)
 		{
@@ -1385,49 +1404,49 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 		next_position_2 = next_position;
 		for (;;)
 		{
-			if (!(FLOAT_AT(next_position_2) < FLOAT_AT(frame + 0xCu)))
+			if (!(FLOAT_AT(next_position_2) < (double)local->at_C[0]))
 			{
-				if (!(FLOAT_AT(next_position_2 + 4u) < FLOAT_AT(frame + 0x10u)))
+				if (!(FLOAT_AT(next_position_2 + 4u) < (double)local->at_C[1]))
 				{
-					if (!(FLOAT_AT(next_position_2 + 8u) < FLOAT_AT(frame + 0x14u)))
+					if (!(FLOAT_AT(next_position_2 + 8u) < (double)local->at_C[2]))
 					{
-						if (!(FLOAT_AT(next_position_2) > FLOAT_AT(frame + 0x18u)))
+						if (!(FLOAT_AT(next_position_2) > (double)local->at_C[3]))
 						{
-							if (!(FLOAT_AT(next_position_2 + 4u) > FLOAT_AT(frame + 0x1Cu)))
+							if (!(FLOAT_AT(next_position_2 + 4u) > (double)local->at_C[4]))
 							{
-								if (!(FLOAT_AT(next_position_2 + 8u) > FLOAT_AT(frame + 0x20u)))
+								if (!(FLOAT_AT(next_position_2 + 8u) > (double)local->at_C[5]))
 									break;
-								f0 = x87_round(FLOAT_AT(next_position_2 + 8u) - FLOAT_AT(frame + 0x20u));
-								f1 = FLOAT_AT(frame + 8u);
+								f0 = x87_round(FLOAT_AT(next_position_2 + 8u) - (double)local->at_C[5]);
+								f1 = x87_float(local->at_0[2]);
 							}
 							else
 							{
-								f0 = x87_round(FLOAT_AT(next_position_2 + 4u) - FLOAT_AT(frame + 0x1Cu));
-								f1 = FLOAT_AT(frame + 4u);
+								f0 = x87_round(FLOAT_AT(next_position_2 + 4u) - (double)local->at_C[4]);
+								f1 = x87_float(local->at_0[1]);
 							}
 						}
 						else
 						{
-							f0 = x87_round(FLOAT_AT(next_position_2) - FLOAT_AT(frame + 0x18u));
-							f1 = FLOAT_AT(frame);
+							f0 = x87_round(FLOAT_AT(next_position_2) - (double)local->at_C[3]);
+							f1 = x87_float(local->at_0[0]);
 						}
 					}
 					else
 					{
-						f0 = x87_round(FLOAT_AT(next_position_2 + 8u) - FLOAT_AT(frame + 0x14u));
-						f1 = FLOAT_AT(frame + 8u);
+						f0 = x87_round(FLOAT_AT(next_position_2 + 8u) - (double)local->at_C[2]);
+						f1 = x87_float(local->at_0[2]);
 					}
 				}
 				else
 				{
-					f0 = x87_round(FLOAT_AT(next_position_2 + 4u) - FLOAT_AT(frame + 0x10u));
-					f1 = FLOAT_AT(frame + 4u);
+					f0 = x87_round(FLOAT_AT(next_position_2 + 4u) - (double)local->at_C[1]);
+					f1 = x87_float(local->at_0[1]);
 				}
 			}
 			else
 			{
-				f0 = x87_round(FLOAT_AT(next_position_2) - FLOAT_AT(frame + 0xCu));
-				f1 = FLOAT_AT(frame);
+				f0 = x87_round(FLOAT_AT(next_position_2) - (double)local->at_C[0]);
+				f1 = x87_float(local->at_0[0]);
 			}
 			stack = (float)x87_round(1.0 - x87_round(f0 / x87_round(f1 * 0.033f)));
 			ebx = frame;
@@ -1439,9 +1458,9 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 			MEMF(eax + 8u) = (float)t10;
 			VectorScaleAdd(next_position_2, edi, frame, 0x3D072B02u);
 		}
-		edx = MEM32(frame + 4u);
-		eax = MEM32(frame + 8u);
-		MEM32(velocity_2) = MEM32(frame);
+		edx = local->at_0[1];
+		eax = local->at_0[2];
+		MEM32(velocity_2) = local->at_0[0];
 		MEM32(velocity_2 + 4u) = edx;
 		MEM32(velocity_2 + 8u) = eax;
 		g_esp = g_esp + 0x24u;
