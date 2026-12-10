@@ -316,7 +316,7 @@ void ObjectGroupComponentInitialize(uint32_t data, uint32_t component, uint32_t 
 
 	node = ObjectGroupComponentStart_node(data);
 	data += 4u;
-	ObjectGroupComponent_node(component) = node;
+	ObjectGroupComponent_node_handle(component) = node;
 	ebx = 0u;
 	edx = component - data + 4u;
 	do
@@ -519,16 +519,16 @@ void ObjectGroupComponentRunRules(uint32_t component, uint32_t entry, uint32_t c
 void ObjectGroupComponentSetEnabled(uint32_t component, uint32_t data, uint32_t entry, uint32_t component_handle)
 {
 	uint32_t zero = 0;
-	uint32_t ecx = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, node = 0, node_2 = 0, node_handle = 0, object_group_component = 0, object_group_component_handle = 0;
+	uint32_t ecx = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, node = 0, node_2 = 0, node_handle = 0, node_handle_2 = 0, object_group_component = 0, object_group_component_handle = 0;
 	uint32_t saved_entry = 0;
 
 	saved_entry = entry;
 	object_group_component_handle = component_handle;
 	object_group_component = component;
-	node = ObjectGroupComponent_node(object_group_component);
-	if (node != GameObjectLastHandle)
+	node_handle_2 = ObjectGroupComponent_node_handle(object_group_component);
+	if (node_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(node, &node, &ignored, &ignored_2);
+		GameObjectFromHandle(node_handle_2, &node, &ignored, &ignored_2);
 		node_2 = node;
 	}
 	else

@@ -165,7 +165,7 @@ uint32_t vcObjectListRelease(uint32_t list)
 	{
 		do
 		{
-			vcObjectRelease(MEM32(vc_object_list + esi * 4u));
+			vcObjectRelease(vcObjectList_handles(vc_object_list)[(int32_t)esi]);
 			esi++;
 		} while ((int32_t)esi < vcObjectList_count(vc_object_list));
 	}
@@ -183,7 +183,7 @@ uint32_t vcObjectListGetNext(uint32_t list)
 	next = vcObjectList_next(vc_object_list);
 	edx = x86_srem64((uint32_t)((int32_t)next >> 31), next, (uint32_t)vcObjectList_count(vc_object_list));
 	vcObjectList_next(vc_object_list) = next + 1u;
-	return MEM32(vc_object_list + edx * 4u);
+	return vcObjectList_handles(vc_object_list)[(int32_t)edx];
 }
 
 /* Creates a vcObject, calls SoundSlotSetObject and SoundObjectSetRange on it, then clones it arg1 times
@@ -213,7 +213,7 @@ uint32_t vcObjectListCreate(uint32_t list, uint32_t count, uint32_t snd_name, ui
 		do
 		{
 			eax = vcObjectClone(ebx);
-			MEM32(vc_object_list + esi * 4u) = eax;
+			vcObjectList_handles(vc_object_list)[(int32_t)esi] = eax;
 			eax = saved_count;
 			esi++;
 		} while ((int32_t)esi < (int32_t)eax);

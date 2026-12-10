@@ -833,10 +833,10 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 	{
 		GameObjectFromHandle(player_handle_2, &player, &ignored, &ignored_2);
 		player_handle_2 = Players(0);
-		eax = Player_entity(player);
+		eax = Player_entity_handle(player);
 	}
 	else
-		eax = Player_entity(GameObjectLastObject);
+		eax = Player_entity_handle(GameObjectLastObject);
 	GameObjectSendMessage(0x3E8u, eax, player_handle_2, frame, 4u, 0u, &ignored_3, &ignored, &ignored_2);
 	player_handle = Players(1);
 	if (player_handle == 0u)
@@ -862,10 +862,10 @@ void MissionEndStart(uint32_t check_failure, uint32_t delay_ms, uint32_t *p_eax,
 	{
 		GameObjectFromHandle(player_handle_2, &player, &ignored, &ignored_2);
 		player_handle_2 = Players(1);
-		eax = Player_entity(player);
+		eax = Player_entity_handle(player);
 	}
 	else
-		eax = Player_entity(GameObjectLastObject);
+		eax = Player_entity_handle(GameObjectLastObject);
 	GameObjectSendMessage(0x3E8u, eax, player_handle_2, frame, 4u, 0u, &ignored_3, &ignored, &ignored_2);
 	MissionStatusFlagsRefresh();
 	MissionEndTimerStart(saved_check_failure, saved_delay_ms);
@@ -1216,7 +1216,7 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 	}
 	if (ebx == 0xFFFFFFFFu)
 		return eax;
-	eax = MissionMenuItemIsSelected(MEM32(level_select_screen + ebx * 4u + 0x164u));
+	eax = MissionMenuItemIsSelected(LevelSelectScreen_cells(level_select_screen)[(int32_t)ebx]);
 	edi = eax + ebx * 2u;
 	eax = (uint32_t)LevelSelectScreen_chapter(level_select_screen) << 3;
 	ebp = MEM32(eax + LevelSelectChapterRanges_VA) + edi;
@@ -1499,7 +1499,7 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 					if (eax == 0u)
 						return eax;
 				}
-				eax = MissionMenuItemIsSelected(MEM32(level_select_screen + ebx * 4u + 0x164u));
+				eax = MissionMenuItemIsSelected(LevelSelectScreen_cells(level_select_screen)[(int32_t)ebx]);
 				edi += eax;
 				saved_edi = edi;
 				ebp = ChapterLevelRange_first_level(LevelSelectChapterRanges((uint32_t)LevelSelectScreen_chapter(level_select_screen))) + edi;
@@ -1513,7 +1513,7 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 	{
 		if ((int32_t)edi <= -1 || edi == (uint32_t)LevelSelectScreen_selected(level_select_screen))
 		{
-			eax = MissionMenuElementStartPulse(MEM32((uint32_t)(level_select_screen + (0x59u - x87_ftol(x87_round((double)(int32_t)saved_edi * -0.5))) * 4u)));
+			eax = MissionMenuElementStartPulse(Screen_rect(level_select_screen)[(int32_t)((uint32_t)(0x59u - x87_ftol(x87_round((double)(int32_t)saved_edi * -0.5))))]);
 			return eax;
 		}
 		index = edi;
@@ -1533,14 +1533,14 @@ uint32_t MissionMenuCursorMove(uint32_t arg0, uint32_t level_select, uint32_t le
 				stack = 0u;
 				stack_18 = LevelSelectScreen_select_prompt(level_select_screen);
 				ScreenElementSetVisible(stack_18, stack, &ignored, &ignored_2);
-				eax = MissionMenuElementStartPulse(MEM32((uint32_t)(level_select_screen + (0x59u - x87_ftol(x87_round((double)(int32_t)saved_edi * -0.5))) * 4u)));
+				eax = MissionMenuElementStartPulse(Screen_rect(level_select_screen)[(int32_t)((uint32_t)(0x59u - x87_ftol(x87_round((double)(int32_t)saved_edi * -0.5))))]);
 				return eax;
 			}
 			stack = 1u;
 			stack_18 = LevelSelectScreen_select_prompt(level_select_screen);
 		}
 		ScreenElementSetVisible(stack_18, stack, &ignored, &ignored_2);
-		eax = MissionMenuElementStartPulse(MEM32((uint32_t)(level_select_screen + (0x59u - x87_ftol(x87_round((double)(int32_t)saved_edi * -0.5))) * 4u)));
+		eax = MissionMenuElementStartPulse(Screen_rect(level_select_screen)[(int32_t)((uint32_t)(0x59u - x87_ftol(x87_round((double)(int32_t)saved_edi * -0.5))))]);
 		return eax;
 	}
 }
@@ -1992,8 +1992,8 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 							{
 								if (vcPad_pressed_x(vcPads(0)) != 0u || vcPad_pressed_x(vcPads(1)) != 0u || vcPad_pressed_x(vcPads(2)) != 0u)
 								{
-									MissionMenuItemToggleSelected(MEM32((uint32_t)(level_select_screen + (0x59u - x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(level_select_screen) * -0.5))) * 4u)));
-									eax_2 = MissionMenuItemIsSelected(MEM32((uint32_t)(level_select_screen + (0x59u - x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(level_select_screen) * -0.5))) * 4u)));
+									MissionMenuItemToggleSelected(Screen_rect(level_select_screen)[(int32_t)((uint32_t)(0x59u - x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(level_select_screen) * -0.5))))]);
+									eax_2 = MissionMenuItemIsSelected(Screen_rect(level_select_screen)[(int32_t)((uint32_t)(0x59u - x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(level_select_screen) * -0.5))))]);
 									MenuListSetSelectedIndex(level_select_screen, saved_own_handle, eax_2 - (x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(level_select_screen) * -0.5)) << 1));
 									stack_24 = Screen_camera(level_select_screen);
 									eax_2 = vcObjectListGetNext(LevelSelectScreenToggleSounds_VA);
@@ -2042,8 +2042,8 @@ void MissionSelectMenuUpdate(uint32_t eax, uint32_t own_handle, uint32_t arg3)
 								g_esp = g_esp + 4u;
 								return;
 							}
-							MissionMenuItemToggleSelected(MEM32((uint32_t)(level_select_screen + (0x59u - x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(level_select_screen) * -0.5))) * 4u)));
-							eax_2 = MissionMenuItemIsSelected(MEM32((uint32_t)(level_select_screen + (0x59u - x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(level_select_screen) * -0.5))) * 4u)));
+							MissionMenuItemToggleSelected(Screen_rect(level_select_screen)[(int32_t)((uint32_t)(0x59u - x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(level_select_screen) * -0.5))))]);
+							eax_2 = MissionMenuItemIsSelected(Screen_rect(level_select_screen)[(int32_t)((uint32_t)(0x59u - x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(level_select_screen) * -0.5))))]);
 							MenuListSetSelectedIndex(level_select_screen, saved_own_handle, eax_2 - (x87_ftol(x87_round((double)(int32_t)LevelSelectScreen_selected(level_select_screen) * -0.5)) << 1));
 							stack_24 = Screen_camera(level_select_screen);
 							eax_2 = vcObjectListGetNext(LevelSelectScreenToggleSounds_VA);
@@ -2089,7 +2089,7 @@ uint32_t MissionLogAddText(uint32_t ebp, uint32_t text_number)
 		g_esp = g_esp + 0x80u;
 		return ebp;
 	}
-	MEM32(mission_log_screen + count * 4u + 0x124u) = text_number_2;
+	MissionLogScreen_texts(mission_log_screen)[(int32_t)count] = text_number_2;
 	MissionLogScreen_count(mission_log_screen)++;
 	ecx = 0u;
 	edx = mission_log_screen + 0x124u;

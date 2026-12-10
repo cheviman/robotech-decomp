@@ -38,7 +38,7 @@ void PlayerSetUnitHandle(uint32_t player_handle, uint32_t entity_handle, uint32_
 		player = GameObjectLastObject;
 	entity_handle_2 = entity_handle;
 	port_2 = port;
-	Player_entity(player) = entity_handle_2;
+	Player_entity_handle(player) = entity_handle_2;
 	Player_pad(player) = port_2;
 	GameObjectSendMessage(0x3E8u, player_handle_2, entity_handle_2, 0u, 0u, 0u, &ignored_3, &ignored, &ignored_2);
 }
@@ -63,7 +63,7 @@ uint32_t PlayerReadPad(uint32_t player_handle)
    own unit model. */
 void PlayerRenderView(uint32_t player_handle, uint32_t *p_eax, uint32_t *p_edx, uint32_t *p_ebp)
 {
-	uint32_t entity = 0, entity_2 = 0, ignored = 0, ignored_2 = 0, player = 0, player_2 = 0, player_handle_2 = 0;
+	uint32_t entity = 0, entity_2 = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, player = 0, player_2 = 0, player_handle_2 = 0;
 
 	player_handle_2 = player_handle;
 	if (player_handle_2 != GameObjectLastHandle)
@@ -85,10 +85,10 @@ void PlayerRenderView(uint32_t player_handle, uint32_t *p_eax, uint32_t *p_edx, 
 		}
 		return;
 	}
-	entity = Player_entity(player_2);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Player_entity_handle(player_2);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(entity, &entity, &ignored, &ignored_2);
+		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
 		entity_2 = entity;
 	}
 	else
@@ -472,7 +472,7 @@ double CameraSwingForAngle(uint32_t dead_zone, uint32_t ramp, uint32_t offset)
 /* Destroys what a player's view holds: its camera, radar, sniper screen and HUD. */
 void PlayerViewDestroy(uint32_t edx, uint32_t view)
 {
-	uint32_t camera = 0, eax = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player_view = 0, radar = 0, sniper_screen = 0;
+	uint32_t camera = 0, eax = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player_view = 0, radar = 0, sniper_screen_handle = 0;
 
 	player_view = view;
 	camera = PlayerView_camera(player_view);
@@ -484,11 +484,11 @@ void PlayerViewDestroy(uint32_t edx, uint32_t view)
 		GameObjectDestroy(radar, &ignored, &ignored_2, &ignored_3);
 		PlayerView_radar(player_view) = 0u;
 	}
-	sniper_screen = PlayerView_sniper_screen(player_view);
-	if (sniper_screen != 0u)
+	sniper_screen_handle = PlayerView_sniper_screen_handle(player_view);
+	if (sniper_screen_handle != 0u)
 	{
-		GameObjectDestroy(sniper_screen, &ignored, &ignored_2, &ignored_3);
-		PlayerView_sniper_screen(player_view) = 0u;
+		GameObjectDestroy(sniper_screen_handle, &ignored, &ignored_2, &ignored_3);
+		PlayerView_sniper_screen_handle(player_view) = 0u;
 	}
 	eax = MEM32(player_view + 0x34Cu);
 	if (eax != 0u)
@@ -856,7 +856,7 @@ void CameraUpdateHistoryAndSmoothing(uint32_t view, uint32_t position)
 uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
 {
 	bool L_0229C2 = false;
-	uint32_t camera = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, player = 0, player_2 = 0, player_view = 0;
+	uint32_t camera = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, player_handle = 0, player_handle_2 = 0, player_view = 0;
 	uint32_t saved_mode = 0;
 	float level_far_plane = 0, level_near_plane = 0;
 
@@ -864,7 +864,7 @@ uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
 	frame = g_esp;
 	saved_mode = mode;
 	player_view = view;
-	eax = PlayerView_player(player_view);
+	eax = PlayerView_player_handle(player_view);
 	ebx = 0u;
 	if (eax == 0u)
 	{
@@ -886,10 +886,10 @@ uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
 	}
 	if (MEM32(eax + 0x44u) != ecx)
 	{
-		player = PlayerView_player(player_view);
-		if (player != ecx)
+		player_handle = PlayerView_player_handle(player_view);
+		if (player_handle != ecx)
 		{
-			MEM32(frame + 0xCu) = player;
+			MEM32(frame + 0xCu) = player_handle;
 			GameObjectFromHandle(MEM32(frame + 0xCu), &eax, &ignored, &ignored_2);
 		}
 		else
@@ -908,8 +908,8 @@ uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
 	{
 		MEM32(frame + 0xCu) = frame + 0x28u;
 		vcScreenGetRect(MEM32(frame + 0xCu));
-		player_2 = PlayerView_player(player_view);
-		L_0229C2 = player_2 != Players(0);
+		player_handle_2 = PlayerView_player_handle(player_view);
+		L_0229C2 = player_handle_2 != Players(0);
 		if (!L_0229C2)
 		{
 			camera = PlayerView_camera(player_view);
@@ -931,7 +931,7 @@ uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
 		}
 		if (L_0229C2)
 		{
-			if (player_2 == Players(1))
+			if (player_handle_2 == Players(1))
 			{
 				camera = PlayerView_camera(player_view);
 				edi = Camera_viewport(camera)[1];
@@ -981,7 +981,7 @@ uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
    there. */
 uint32_t PlayerCameraUpdate(uint32_t view)
 {
-	uint32_t camera = 0, camera_3 = 0, camera_4 = 0, eax = 0, ecx = 0, edx = 0, frame = 0, gun_tilt = 0, ignored = 0, ignored_3 = 0, mode = 0, player = 0, player_view = 0;
+	uint32_t camera = 0, camera_3 = 0, camera_4 = 0, eax = 0, ecx = 0, edx = 0, frame = 0, gun_tilt = 0, ignored = 0, ignored_3 = 0, mode = 0, player_handle = 0, player_view = 0;
 	uint32_t t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x88u;
@@ -992,7 +992,7 @@ uint32_t PlayerCameraUpdate(uint32_t view)
 		vcScreenGetRect(frame + 0x54u);
 		t1 = Players((uint32_t)VersusWinner);
 		camera_3 = PlayerView_camera(player_view);
-		if (PlayerView_player(player_view) != t1)
+		if (PlayerView_player_handle(player_view) != t1)
 		{
 			PlayerView_mode(player_view) = 6;
 			t2 = Camera_viewport(camera_3)[1];
@@ -1049,7 +1049,7 @@ uint32_t PlayerCameraUpdate(uint32_t view)
 	CameraNodesBuildWorldTransforms();
 	if ((uint32_t)CameraNodeActive == 0u)
 	{
-		camera_3 = PlayerView_player(player_view);
+		camera_3 = PlayerView_player_handle(player_view);
 		if (camera_3 == 0u)
 		{
 			g_esp = g_esp + 0x88u;
@@ -1113,9 +1113,9 @@ uint32_t PlayerCameraUpdate(uint32_t view)
 			Matrix3x3Multiply(frame + 0xCu, frame + 0x30u, frame + 0x64u);
 		}
 		CameraBuildViewProjectionMatrices(PlayerView_camera(player_view), frame + 0xCu, frame);
-		player = PlayerView_player(player_view);
+		player_handle = PlayerView_player_handle(player_view);
 		eax = 0u;
-		if (player != Players(0) && player == Players(1))
+		if (player_handle != Players(0) && player_handle == Players(1))
 			eax = 1u;
 		vcSoundSetListener(frame + 0xCu, frame, eax, &camera_3, &ignored);
 		g_esp = g_esp + 0x88u;
@@ -1164,13 +1164,13 @@ void PlayerCameraCreate(uint32_t edx, uint32_t player_handle, uint32_t mode)
 	}
 	else
 		player = ebp;
-	if (Player_entity(player) != ecx)
+	if (Player_entity_handle(player) != ecx)
 	{
 		if (player_handle_3 != ecx)
 			GameObjectFromHandle(player_handle_3, &player, &ignored, &edx);
 		else
 			player = ebp;
-		GameObjectFromHandle(Player_entity(player), &entity, &ignored, &edx);
+		GameObjectFromHandle(Player_entity_handle(player), &entity, &ignored, &edx);
 		ebp = entity;
 	}
 	if (ebp == 0u)
@@ -1780,15 +1780,15 @@ uint32_t PlayerRequestModeChange(uint32_t ecx, uint32_t esi, uint32_t mode)
    model's node named by "GunEffectsText", the camera sound. */
 void PlayerSniperEnter(uint32_t player)
 {
-	uint32_t eax = 0, edi = 0, entity = 0, entity_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, sound_handle = 0;
+	uint32_t eax = 0, edi = 0, entity = 0, entity_2 = 0, entity_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, sound_handle = 0;
 	uint32_t t1 = 0;
 
 	g_esp = g_esp - 0x38u;
 	frame = g_esp;
-	entity = Player_entity(player);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Player_entity_handle(player);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(entity, &entity, &ignored, &ignored_2);
+		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
 		entity_2 = entity;
 	}
 	else
@@ -1825,11 +1825,11 @@ void PlayerSniperEnter(uint32_t player)
    node if the view has not yet and records the time and the duration. */
 void PlayerViewStartSniperTurn(uint32_t player)
 {
-	uint32_t eax = 0, entity = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, entity = 0, entity_handle = 0, ignored = 0, ignored_2 = 0;
 
-	entity = Player_entity(player);
-	if (entity != GameObjectLastHandle)
-		GameObjectFromHandle(entity, &entity, &ignored, &ignored_2);
+	entity_handle = Player_entity_handle(player);
+	if (entity_handle != GameObjectLastHandle)
+		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
 	else
 		entity = GameObjectLastObject;
 	if ((uint32_t)PlayerView_gun_text_slot(Player_view_VA(player)) != 0xFFFFFFFFu)
@@ -2454,7 +2454,7 @@ uint32_t PlayerControlsReadSecondTrigger(uint32_t lock_entity, uint32_t entity_h
 uint32_t PlayerSniperControls(uint32_t player_handle)
 {
 	bool L_03E40F = false, L_03E415 = false, L_03E4B6 = false, L_03E5D0 = false;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_spec = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_3 = 0, player_handle_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_handle = 0, entity_spec = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_3 = 0, player_handle_2 = 0;
 	uint32_t saved_ebp = 0, stack = 0, saved_eax = 0, stack_200000 = 0;
 	float sniper_pitch_speed = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, hit_points = 0, sniper_zoom_speed = 0, turn = 0, t1 = 0, t2 = 0;
@@ -2467,10 +2467,10 @@ uint32_t PlayerSniperControls(uint32_t player_handle)
 	}
 	else
 		player_3 = GameObjectLastObject;
-	entity = Player_entity(player_3);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Player_entity_handle(player_3);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(entity, &entity, &ignored, &ignored_2);
+		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
 		entity_2 = entity;
 	}
 	else
@@ -4400,7 +4400,7 @@ uint32_t PlayerRespawnUnit(uint32_t eax, uint32_t ebx, uint32_t ebp, uint32_t es
    makes it a new one (PlayerRespawnUnit). */
 uint32_t PlayerIdleControls(uint32_t ebx, uint32_t ebp, uint32_t player_handle)
 {
-	uint32_t eax = 0, ecx = 0, entity = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_3 = 0, player_handle_2 = 0;
+	uint32_t eax = 0, ecx = 0, entity = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_3 = 0, player_handle_2 = 0;
 
 	player_handle_2 = player_handle;
 	if (player_handle_2 == GameObjectLastHandle)
@@ -4416,9 +4416,9 @@ uint32_t PlayerIdleControls(uint32_t ebx, uint32_t ebp, uint32_t player_handle)
 		else
 			player = GameObjectLastObject;
 	}
-	entity = Player_entity(player);
-	if (entity != GameObjectLastHandle)
-		GameObjectFromHandle(entity, &entity, &ignored_2, &ignored_3);
+	entity_handle = Player_entity_handle(player);
+	if (entity_handle != GameObjectLastHandle)
+		GameObjectFromHandle(entity_handle, &entity, &ignored_2, &ignored_3);
 	else
 		entity = GameObjectLastObject;
 	ecx = 0u;
@@ -4467,7 +4467,7 @@ uint32_t PlayerBattloidControls(uint32_t player_handle)
 	}
 	else
 		player_3 = GameObjectLastObject;
-	eax = Player_entity(player_3);
+	eax = Player_entity_handle(player_3);
 	if (eax != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
@@ -4607,7 +4607,7 @@ uint32_t PlayerSumoBattloidControls(uint32_t player_handle)
 	}
 	else
 		player_3 = GameObjectLastObject;
-	eax = Player_entity(player_3);
+	eax = Player_entity_handle(player_3);
 	if (eax != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
@@ -4711,7 +4711,7 @@ uint32_t PlayerSumoBattloidControls(uint32_t player_handle)
    within 60 units of the level's floor. */
 uint32_t PlayerGuardianControls(uint32_t player_handle)
 {
-	uint32_t control_forward = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_3 = 0, ignored = 0, ignored_2 = 0, pad = 0, player = 0, player_2 = 0, player_3 = 0, player_handle_2 = 0, player_handle_4 = 0, port = 0;
+	uint32_t control_forward = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_3 = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, pad = 0, player = 0, player_2 = 0, player_3 = 0, player_handle_2 = 0, player_handle_4 = 0, port = 0;
 	uint32_t saved_eax = 0, stack = 0, saved_player_handle = 0;
 	double f0 = 0, f1 = 0, f2 = 0, hit_points = 0, t1 = 0, t2 = 0;
 
@@ -4728,10 +4728,10 @@ uint32_t PlayerGuardianControls(uint32_t player_handle)
 		player_2 = GameObjectLastObject;
 		stack = player_2;
 	}
-	entity = Player_entity(player_2);
-	if (entity != GameObjectLastHandle)
+	entity_handle = Player_entity_handle(player_2);
+	if (entity_handle != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(entity, &entity, &ignored, &ignored_2);
+		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
 		entity_3 = entity;
 	}
 	else
@@ -4865,7 +4865,7 @@ uint32_t PlayerFighterControls(uint32_t player_handle)
 	}
 	else
 		player_2 = GameObjectLastObject;
-	eax = Player_entity(player_2);
+	eax = Player_entity_handle(player_2);
 	if (eax != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
@@ -5061,7 +5061,7 @@ uint32_t PlayerBattloidNoTerrainControls(uint32_t player_handle)
 	}
 	else
 		player_3 = GameObjectLastObject;
-	eax = Player_entity(player_3);
+	eax = Player_entity_handle(player_3);
 	if (eax != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
@@ -5210,7 +5210,7 @@ uint32_t PlayerSumoBattloidNoTerrainControls(uint32_t player_handle)
 	}
 	else
 		player_3 = GameObjectLastObject;
-	eax = Player_entity(player_3);
+	eax = Player_entity_handle(player_3);
 	if (eax != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
@@ -5326,7 +5326,7 @@ uint32_t PlayerSumoBattloidNoTerrainControls(uint32_t player_handle)
    a damage of 100000. With its entity gone, its +0x3A0 becomes PlayerIdleControls. */
 uint32_t Player_Update(uint32_t entry, uint32_t player, uint32_t time)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, player_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, player_2 = 0;
 	uint32_t saved_time = 0, saved_player = 0;
 	double f0 = 0, t1 = 0;
 
@@ -5422,9 +5422,9 @@ uint32_t Player_Update(uint32_t entry, uint32_t player, uint32_t time)
 		return eax;
 	}
 	x86_rep_stos32(frame, 0u, 0xAu);
-	entity = Player_entity(player_2);
+	entity_handle = Player_entity_handle(player_2);
 	MEM32(frame) = 1u;
-	MEM32(frame + 4u) = entity;
+	MEM32(frame + 4u) = entity_handle;
 	MEM32(frame + 8u) = 0x47C35000u;
 	GameObjectSendMessage(0xF001u, 0u, edx, frame, 0x28u, 0u, &eax, &ignored, &ignored_2);
 	g_esp = g_esp + 0x28u;
@@ -5439,7 +5439,7 @@ void PlayerStateMachineInit(uint32_t player_object, uint32_t start, uint32_t ent
 
 	game_object_entry = entry;
 	Player_read_pad(player_object) = 0u;
-	Player_entity(player_object) = 0u;
+	Player_entity_handle(player_object) = 0u;
 	Player_controls(player_object) = 0u;
 	Player_pad(player_object) = MEM32(start);
 	x86_rep_movs32(player_object, start + 4u, 0x11u);
@@ -5495,7 +5495,7 @@ void PlayerSetControls(uint32_t player_handle, uint32_t ecx, uint32_t ebx, uint3
 			player_3 = GameObjectLastObject;
 			player_2 = player_3;
 		}
-		if (Player_entity(player_2) == ecx_2)
+		if (Player_entity_handle(player_2) == ecx_2)
 		{
 			eax = player_3;
 			ecx_2 = 0u;
@@ -5518,7 +5518,7 @@ void PlayerSetControls(uint32_t player_handle, uint32_t ecx, uint32_t ebx, uint3
 			GameObjectFromHandle(edi, &player_2, &ignored_2, &ignored_3);
 		else
 			player_2 = player_3;
-		GameObjectFromHandle(Player_entity(player_2), &eax, &ignored_2, &ignored_3);
+		GameObjectFromHandle(Player_entity_handle(player_2), &eax, &ignored_2, &ignored_3);
 		ecx_2 = 0u;
 		if (eax == 0u)
 		{
@@ -5584,13 +5584,13 @@ void PlayerSetControls(uint32_t player_handle, uint32_t ecx, uint32_t ebx, uint3
 			player_3 = GameObjectLastObject;
 			player_2 = player_3;
 		}
-		if (Player_entity(player_2) != ecx_2)
+		if (Player_entity_handle(player_2) != ecx_2)
 		{
 			if (edi != ecx_2)
 				GameObjectFromHandle(edi, &player_2, &ignored_2, &ignored_3);
 			else
 				player_2 = player_3;
-			GameObjectFromHandle(Player_entity(player_2), &eax, &ignored_2, &ignored_3);
+			GameObjectFromHandle(Player_entity_handle(player_2), &eax, &ignored_2, &ignored_3);
 		}
 		else
 			eax = player_3;
@@ -5627,13 +5627,13 @@ void PlayerSetControls(uint32_t player_handle, uint32_t ecx, uint32_t ebx, uint3
 			player_3 = GameObjectLastObject;
 			player_2 = player_3;
 		}
-		if (Player_entity(player_2) != ecx_2)
+		if (Player_entity_handle(player_2) != ecx_2)
 		{
 			if (edi != ecx_2)
 				GameObjectFromHandle(edi, &player_2, &ignored_2, &ignored_3);
 			else
 				player_2 = player_3;
-			GameObjectFromHandle(Player_entity(player_2), &eax, &ignored_2, &ignored_3);
+			GameObjectFromHandle(Player_entity_handle(player_2), &eax, &ignored_2, &ignored_3);
 		}
 		else
 			eax = player_3;
@@ -5666,7 +5666,7 @@ void PlayerSetControls(uint32_t player_handle, uint32_t ecx, uint32_t ebx, uint3
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t Player_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t data_2 = 0, entity = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, sender = 0;
+	uint32_t data_2 = 0, entity = 0, entity_handle = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, sender = 0;
 
 	game_object_entry = entry;
 	game_object_message = message;
@@ -5681,7 +5681,7 @@ uint32_t Player_StateMachine(uint32_t entry, uint32_t object, uint32_t state, ui
 	{
 		if (id == 0xFFFAu)
 		{
-			GameObjectDestroy(Player_entity(object), &ignored, &ignored_2, &ignored_3);
+			GameObjectDestroy(Player_entity_handle(object), &ignored, &ignored_2, &ignored_3);
 			TargetListRequestRebuild();
 			return 1u;
 		}
@@ -5697,18 +5697,18 @@ uint32_t Player_StateMachine(uint32_t entry, uint32_t object, uint32_t state, ui
 		}
 		if (id == 0xF003u)
 		{
-			entity = Player_entity(object);
-			if (entity == 0u)
+			entity_handle = Player_entity_handle(object);
+			if (entity_handle == 0u)
 				return 1u;
 			data_2 = data;
-			GameObjectSendMessage(0xF003u, handle, entity, data_2, 0x30u, 0u, &ignored, &ignored_2, &ignored_3);
+			GameObjectSendMessage(0xF003u, handle, entity_handle, data_2, 0x30u, 0u, &ignored, &ignored_2, &ignored_3);
 			return 1u;
 		}
 		if (id != 0xF006u)
 			return 0u;
-		entity = Player_entity(object);
-		if (entity != GameObjectLastHandle)
-			GameObjectFromHandle(entity, &entity, &ignored_2, &ignored_3);
+		entity_handle = Player_entity_handle(object);
+		if (entity_handle != GameObjectLastHandle)
+			GameObjectFromHandle(entity_handle, &entity, &ignored_2, &ignored_3);
 		else
 			entity = GameObjectLastObject;
 		if (entity != 0u)
