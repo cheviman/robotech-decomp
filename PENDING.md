@@ -210,15 +210,14 @@ recorded state, 1-12-2026): they press only A in play, which is the boost, and f
 then. The three of combat fire, hit and kill. The eleven last 471 seconds in all, 60 at the longest, and the
 three of combat 220. The table counts the levels' 50 references too (`tests/scenarios/levels/`), which load a level and play it for
 some seconds; the default run leaves them out, and they are run by their name. **On the four lanes' merged build
-(9-12-2026, evening)** the fourteen of the default run and 50 of the 53 levels (with `m101_won`, which wins a mission,
-and the two lost ones of `m301`) were each as their reference: every picture, and the state and the sound where the
-scenario records them. **`levels/m202`, `levels/v1302` and `levels/v202` were not run to their end**: the run's
-wall-clock watchdog stopped them (exit code 3; 35 of 39, 25 of 31 and 45 of 48 dumps taken, none of them other than
-its reference), with the machine at 100% CPU from other work. The same three took 45, 47 and 67 s on the morning's
-build and 185, 160 and 210 s here, and other levels of this run took from 1.1 to 3.4 times the morning's time, so
-the load is the likely cause and a slower build is not ruled out: **run the three again on a free machine**
-(`py -u tools/scenario.py levels/m202 levels/v1302 levels/v202`). The morning's merged build ran all 53 as their
-reference. `tools/check_pads.py` on the same build: 0 of 23 checks failed.
+(9-12-2026, evening)** the fourteen of the default run and the 53 levels (with `m101_won`, which wins a mission, and
+the two lost ones of `m301`) were each as their reference: every picture, and the state and the sound where the
+scenario records them. `levels/m202`, `levels/v1302` and `levels/v202` passed on their second run: in the first the
+run's wall-clock watchdog stopped them (exit code 3; none of the dumps taken other than its reference), with the
+machine at 100% CPU from other work. **The speed of this build is not measured**: the three took 45, 47 and 67 s on
+the morning's build, 156, 138 and 206 s in the second run here (CPU 93% at its end), and the other runs of the
+evening took from 1.1 to 3.4 times the morning's time. `tools/check_pads.py` on the same build: 0 of 23 checks
+failed.
 | | Reached | Not |
 |---|---|---|
 | Story levels (46) | 46 loaded, 1 won (with a code); three lost, and m301's loss has references | 45 not won, none by fighting |
