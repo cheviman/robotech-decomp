@@ -110,29 +110,29 @@ uint32_t vcMultiSubObject_Destroy(uint32_t edx, uint32_t handle, uint32_t multi_
    theirs. */
 uint32_t vcMultiSubObject_Collect(uint32_t multi_sub_object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, vc_multi_sub_object = 0;
+	uint32_t changed_2 = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, vc_multi_sub_object = 0;
 	uint32_t stack_1FFFF8 = 0, saved_multi_sub_object = 0;
 
 	saved_multi_sub_object = multi_sub_object;
 	vc_multi_sub_object = multi_sub_object;
 	esi = vcMultiSubObject_groups(vc_multi_sub_object);
-	eax = vcObjectCollectChanged(vcMultiSubObject_main_object(vc_multi_sub_object), list);
-	ebp = changed | eax;
+	changed_2 = vcObjectCollectChanged(vcMultiSubObject_main_object(vc_multi_sub_object), list);
+	ebp = changed | changed_2;
 	stack_1FFFF8 = 0u;
 	if (vcMultiSubObject_group_count(vc_multi_sub_object) <= 0)
 		return ebp;
 	do
 	{
-		eax = vcObjectCollectChanged(MEM32(esi), list);
-		ebp |= eax;
+		changed_2 = vcObjectCollectChanged(MEM32(esi), list);
+		ebp |= changed_2;
 		edi = 0u;
 		if ((int32_t)MEM32(esi + 8u) > 0)
 		{
 			ebx = esi + 0x10u;
 			do
 			{
-				eax = vcObjectCollectChanged(MEM32(ebx), list);
-				ebp |= eax;
+				changed_2 = vcObjectCollectChanged(MEM32(ebx), list);
+				ebp |= changed_2;
 				edi++;
 				ebx += 0x24u;
 			} while ((int32_t)edi < (int32_t)MEM32(esi + 8u));
@@ -171,7 +171,7 @@ typedef volatile struct
 uint32_t SceneGraphCollectValidObjects(uint32_t esi, uint32_t query_box, uint32_t query_sphere)
 {
 	SceneGraphCollectValidObjects_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, frame = 0, sphere = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, frame = 0, sphere = 0, surviving_count = 0, surviving_count_2 = 0;
 	uint32_t saved_query_sphere = 0, saved_query_box = 0;
 
 	g_esp = g_esp - 8u;
@@ -186,11 +186,11 @@ uint32_t SceneGraphCollectValidObjects(uint32_t esi, uint32_t query_box, uint32_
 	{
 		sphere = query_sphere;
 		ebx = esi + 0xD8u;
-		eax = ObjectArrayFilterValidObjects(3u, ebx, sphere);
+		surviving_count = ObjectArrayFilterValidObjects(3u, ebx, sphere);
 		ebp = esi + 0xE4u;
-		edi = eax;
-		eax = ObjectArrayFilterValidObjects(3u, ebp, saved_query_sphere);
-		eax = SceneGraphCollectObjectsWithTransform(esi, esi + 0x24u, saved_query_box, saved_query_sphere, 3u - edi, esi + edi * 4u + 0xD8u, 3u - eax, esi + eax * 4u + 0xE4u, edi, ebx, eax, ebp, 1u, frame + 4u, frame);
+		surviving_count_2 = surviving_count;
+		surviving_count = ObjectArrayFilterValidObjects(3u, ebp, saved_query_sphere);
+		eax = SceneGraphCollectObjectsWithTransform(esi, esi + 0x24u, saved_query_box, saved_query_sphere, 3u - surviving_count_2, esi + surviving_count_2 * 4u + 0xD8u, 3u - surviving_count, esi + surviving_count * 4u + 0xE4u, surviving_count_2, ebx, surviving_count, ebp, 1u, frame + 4u, frame);
 	}
 	g_esp = g_esp + 8u;
 	return eax;
@@ -281,7 +281,7 @@ void QuaternionToMatrix(uint32_t eax, uint32_t ecx, uint32_t edx)
    with a what to count the size of the main object and of every group's object and elements. */
 uint32_t vcMultiSubObject_GetSize(uint32_t multi_sub_object, uint32_t what)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, groups = 0, main_object = 0, vc_multi_sub_object = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, groups = 0, main_object = 0, size = 0, vc_multi_sub_object = 0;
 	uint32_t stack = 0, stack_1FFFFC = 0;
 
 	vc_multi_sub_object = multi_sub_object;
@@ -303,16 +303,16 @@ uint32_t vcMultiSubObject_GetSize(uint32_t multi_sub_object, uint32_t what)
 	edi = ((MEM32(eax + 0xCu) + MEM32(eax) + 0x1Bu) << 6) + vcMultiSubObject_group_count(vc_multi_sub_object) * 0x138u;
 	if (esi == ebx)
 		return edi;
-	eax = vcObjectGetSize(vcMultiSubObject_main_object(vc_multi_sub_object), esi);
-	edi += eax;
+	size = vcObjectGetSize(vcMultiSubObject_main_object(vc_multi_sub_object), esi);
+	edi += size;
 	stack = ebx;
 	if (vcMultiSubObject_group_count(vc_multi_sub_object) <= (int32_t)ebx)
 		return edi;
 	groups = vcMultiSubObject_groups(vc_multi_sub_object);
 	for (;;)
 	{
-		eax = vcObjectGetSize(MEM32(ebx + groups), esi);
-		edi += eax;
+		size = vcObjectGetSize(MEM32(ebx + groups), esi);
+		edi += size;
 		groups = vcMultiSubObject_groups(vc_multi_sub_object);
 		ecx = ebx + groups;
 		esi = 0u;
@@ -322,8 +322,8 @@ uint32_t vcMultiSubObject_GetSize(uint32_t multi_sub_object, uint32_t what)
 			edi = 0u;
 			do
 			{
-				eax = vcObjectGetSize(MEM32(edi + ecx + 0x10u), what);
-				edx = stack_1FFFFC + eax;
+				size = vcObjectGetSize(MEM32(edi + ecx + 0x10u), what);
+				edx = stack_1FFFFC + size;
 				groups = vcMultiSubObject_groups(vc_multi_sub_object);
 				ecx = ebx + groups;
 				stack_1FFFFC = edx;
@@ -3746,7 +3746,7 @@ uint32_t ObjectCacheSetHandle(uint32_t record, uint32_t handle)
 uint32_t MotionListUpdate(uint32_t arg0)
 {
 	uint16_t eax_2 = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, motion_index = 0, motion_index_2 = 0;
 	uint32_t stack = 0, stack_10 = 0, saved_arg0 = 0;
 	float stack_8 = 0, stack_C = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
@@ -3779,15 +3779,15 @@ uint32_t MotionListUpdate(uint32_t arg0)
 		stack = esi;
 		if (eax == esi)
 			return eax;
-		eax = MotionListFindActiveIndex(ecx);
-		ebp = eax;
+		motion_index = MotionListFindActiveIndex(ecx);
+		motion_index_2 = motion_index;
 		eax = MEM32(ebx + 0xBCu);
 		vcObjectCacheResolve(&eax, &ignored);
 		eax = MEM32(ebx + 0xF4u);
-		if ((int32_t)eax > 1 && ebp != 0xFFFFFFFFu)
+		if ((int32_t)eax > 1 && motion_index_2 != 0xFFFFFFFFu)
 		{
 			edi = eax - 1u;
-			if ((int32_t)ebp < (int32_t)edi)
+			if ((int32_t)motion_index_2 < (int32_t)edi)
 			{
 				ebx = edi * 0x44u + ebx + 0x134u;
 				do
@@ -3799,7 +3799,7 @@ uint32_t MotionListUpdate(uint32_t arg0)
 					}
 					edi--;
 					ebx -= 0x44u;
-				} while ((int32_t)ebp < (int32_t)edi);
+				} while ((int32_t)motion_index_2 < (int32_t)edi);
 			}
 		}
 		ebx = stack_10;
@@ -4641,7 +4641,7 @@ uint32_t vcMultiSubObject_Copy(uint32_t handle, uint32_t source)
    its transform. Hands back 1. */
 uint32_t vcMultiSubObject_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t multi_sub_object)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, file_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, multi_sub_object_2 = 0, version_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, file_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, multi_sub_object_2 = 0, object_handle = 0, object_handle_2 = 0, version_2 = 0;
 	uint32_t saved_handle = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -4662,16 +4662,16 @@ uint32_t vcMultiSubObject_Load(uint32_t handle, uint32_t file, uint32_t version,
 	vcFileReadU32(file_2, multi_sub_object_2 + 0xC0u);
 	if (version_2 < 8u)
 		FileReadBox(file_2, frame);
-	eax = vcObjectLoad(file_2);
-	ebx = eax;
-	if (ebx == 0u)
+	object_handle_2 = vcObjectLoad(file_2);
+	object_handle = object_handle_2;
+	if (object_handle == 0u)
 	{
 		g_esp = g_esp + 0x18u;
-		return eax;
+		return object_handle_2;
 	}
 	edi = saved_handle;
-	MultiSubObjectAssign(edi, ebx);
-	vcObjectRelease(ebx);
+	MultiSubObjectAssign(edi, object_handle);
+	vcObjectRelease(object_handle);
 	MultiSubObjectRebuildMatrices(edi);
 	MultiSubObjectUpdateBounds(edi);
 	eax = multi_sub_object_2 + 0x60u;
@@ -4777,37 +4777,37 @@ void vcMultiSubObject_Register(void)
    SceneObjectSetTransform. */
 uint32_t vcMultiSubObjectCreateByName(uint32_t name)
 {
-	uint32_t eax = 0, edi = 0, edx = 0, esi = 0, name_2 = 0;
+	uint32_t edi = 0, edx = 0, name_2 = 0, object_handle = 0, object_handle_2 = 0, object_handle_3 = 0, object_name = 0;
 
 	name_2 = name;
-	eax = vcObjectGet(0xAu, name_2);
-	edi = eax;
-	if (edi == 0u)
-		return eax;
-	eax = vcObjectCreate(0xCu);
-	esi = eax;
-	eax = vcObjectGetName(edi);
-	vcObjectSetName(esi, eax);
-	MultiSubObjectAssign(esi, edi);
-	vcObjectRelease(edi);
-	if (esi != vcObjectCacheHandle)
+	object_handle = vcObjectGet(0xAu, name_2);
+	object_handle_2 = object_handle;
+	if (object_handle_2 == 0u)
+		return object_handle;
+	object_handle = vcObjectCreate(0xCu);
+	object_handle_3 = object_handle;
+	object_name = vcObjectGetName(object_handle_2);
+	vcObjectSetName(object_handle_3, object_name);
+	MultiSubObjectAssign(object_handle_3, object_handle_2);
+	vcObjectRelease(object_handle_2);
+	if (object_handle_3 != vcObjectCacheHandle)
 	{
-		if (esi == 0u || (esi & ~0xFFFFFFu) != 0u)
+		if (object_handle_3 == 0u || (object_handle_3 & ~0xFFFFFFu) != 0u)
 			edi = 0u;
 		else
 		{
-			edx = vcClassByType(esi >> 16);
-			vcObjectCacheHandle = esi;
-			edi = MEM32((esi & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			edx = vcClassByType(object_handle_3 >> 16);
+			vcObjectCacheHandle = object_handle_3;
+			edi = MEM32((object_handle_3 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
 			vcObjectCacheData = edi;
 		}
 	}
 	else
 		edi = vcObjectCacheData;
-	MultiSubObjectRebuildMatrices(esi);
-	MultiSubObjectUpdateBounds(esi);
-	SceneObjectSetTransform(esi, edi, edi + 0x24u);
-	return esi;
+	MultiSubObjectRebuildMatrices(object_handle_3);
+	MultiSubObjectUpdateBounds(object_handle_3);
+	SceneObjectSetTransform(object_handle_3, edi, edi + 0x24u);
+	return object_handle_3;
 }
 
 /* ORs arg2 with the result of vcObjectCollectChanged on the child object held at arg1+0xBC, accumulating

@@ -17,17 +17,17 @@
 void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t ecx = *p_ecx;
-	uint32_t eax = 0, ignored = 0, ignored_2 = 0, player = 0, player_handle = 0;
+	uint32_t alive = 0, eax = 0, ignored = 0, ignored_2 = 0, player = 0, player_handle = 0, stat_value = 0;
 	uint32_t saved_eax = 0;
 
 	if (PlayerCount >= 2)
 	{
-		eax = StatsGetValue(0x41u);
-		if ((int32_t)eax < VersusKillLimit)
+		stat_value = StatsGetValue(0x41u);
+		if ((int32_t)stat_value < VersusKillLimit)
 		{
-			eax = StatsGetValue(0x42u);
+			stat_value = StatsGetValue(0x42u);
 			ecx = VersusKillLimit;
-			if ((int32_t)eax < (int32_t)ecx)
+			if ((int32_t)stat_value < (int32_t)ecx)
 			{
 				eax = 0u;
 				*p_eax = eax;
@@ -88,8 +88,8 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 		GameObjectFromHandle(player_handle, &player, &ecx, &ignored);
 	else
 		player = GameObjectLastObject;
-	ObjectHandleIsAlive(Player_entity_handle(player), &eax, &ecx, &ignored);
-	if (eax != 0u)
+	ObjectHandleIsAlive(Player_entity_handle(player), &alive, &ecx, &ignored);
+	if (alive != 0u)
 	{
 		eax = 0u;
 		*p_eax = eax;
@@ -106,7 +106,7 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
    ObjectHandleIsAlive. */
 uint32_t VersusCheckMatchEndSinglePlayer(void)
 {
-	uint32_t eax = 0, ignored = 0, ignored_2 = 0, player_handle = 0;
+	uint32_t alive = 0, eax = 0, ignored = 0, ignored_2 = 0, player_handle = 0;
 
 	player_handle = Players(0);
 	if (player_handle != GameObjectLastHandle)
@@ -120,9 +120,9 @@ uint32_t VersusCheckMatchEndSinglePlayer(void)
 		eax = GameObjectLastObject;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = MEM32(eax + 0x44u);
-	ObjectHandleIsAlive(MEM32(g_esp), &eax, &ignored, &ignored_2);
+	ObjectHandleIsAlive(MEM32(g_esp), &alive, &ignored, &ignored_2);
 	g_esp = g_esp + 4u;
-	if (eax != 0u)
+	if (alive != 0u)
 		return 0u;
 	return 1u;
 }
@@ -131,17 +131,17 @@ uint32_t VersusCheckMatchEndSinglePlayer(void)
    the same end as VersusCheckMatchEndSinglePlayer. */
 uint32_t VersusCheckMatchEndSinglePlayerFromHandle(uint32_t eax)
 {
-	uint32_t eax_2 = 0, ignored = 0, ignored_2 = 0;
+	uint32_t alive = 0, ignored = 0, ignored_2 = 0, object = 0;
 
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = eax;
-	GameObjectFromHandle(MEM32(g_esp), &eax_2, &ignored, &ignored_2);
+	GameObjectFromHandle(MEM32(g_esp), &object, &ignored, &ignored_2);
 	g_esp = g_esp + 4u;
 	g_esp = g_esp - 4u;
-	MEM32(g_esp) = MEM32(eax_2 + 0x44u);
-	ObjectHandleIsAlive(MEM32(g_esp), &eax_2, &ignored, &ignored_2);
+	MEM32(g_esp) = MEM32(object + 0x44u);
+	ObjectHandleIsAlive(MEM32(g_esp), &alive, &ignored, &ignored_2);
 	g_esp = g_esp + 4u;
-	if (eax_2 != 0u)
+	if (alive != 0u)
 		return 0u;
 	return 1u;
 }
@@ -250,7 +250,7 @@ uint32_t PlayerShotStatsReset(void)
 uint32_t VersusResultGetScores(uint32_t shots_fired, uint32_t shots_hit, uint32_t missiles_fired, uint32_t missiles_hit)
 {
 	uint32_t negative = 0, overflow = 0;
-	uint32_t eax = 0, esi = 0, missiles_fired_2 = 0, missiles_hit_2 = 0, shots_fired_2 = 0, shots_hit_2 = 0;
+	uint32_t eax = 0, missiles_fired_2 = 0, missiles_hit_2 = 0, shots_fired_2 = 0, shots_hit_2 = 0, stat_value = 0, stat_value_2 = 0;
 
 	shots_fired_2 = shots_fired;
 	if (shots_fired_2 != 0u)
@@ -281,18 +281,18 @@ uint32_t VersusResultGetScores(uint32_t shots_fired, uint32_t shots_hit, uint32_
 	{
 		if (eax != 1u)
 			return 0u;
-		eax = StatsGetValue(0x42u);
-		esi = eax;
-		eax = StatsGetValue(0x41u);
-		overflow = x86_overflow_sub32(eax, esi, 0u);
-		negative = (eax - esi) >> 31;
+		stat_value = StatsGetValue(0x42u);
+		stat_value_2 = stat_value;
+		stat_value = StatsGetValue(0x41u);
+		overflow = x86_overflow_sub32(stat_value, stat_value_2, 0u);
+		negative = (stat_value - stat_value_2) >> 31;
 		return negative ^ overflow;
 	}
-	eax = StatsGetValue(0x42u);
-	esi = eax;
-	eax = StatsGetValue(0x41u);
-	overflow = x86_overflow_sub32(esi, eax, 0u);
-	negative = (esi - eax) >> 31;
+	stat_value = StatsGetValue(0x42u);
+	stat_value_2 = stat_value;
+	stat_value = StatsGetValue(0x41u);
+	overflow = x86_overflow_sub32(stat_value_2, stat_value, 0u);
+	negative = (stat_value_2 - stat_value) >> 31;
 	return negative ^ overflow;
 }
 
@@ -330,7 +330,7 @@ void VersusKillsDraw(uint32_t element_object)
 	uint32_t stack_28 = 0;
 	float stack = 0;
 	uint32_t t1 = 0;
-	double f0 = 0, ignored64 = 0;
+	double ignored64 = 0, text_size = 0;
 
 	g_esp = g_esp - 0x1Cu;
 	frame = g_esp;
@@ -347,8 +347,8 @@ void VersusKillsDraw(uint32_t element_object)
 		stack_28 = 0x41u;
 	stat_entry = StatsAllocSlot(stack_28);
 	x86_call(crt_itoa, 0x000E80B0u, 3, StatEntry_count(stat_entry), frame, 0xAu);
-	f0 = vcTextGetSize();
-	stack = (float)f0;
+	text_size = vcTextGetSize();
+	stack = (float)text_size;
 	ignored64 = vcTextSetSize(0x41800000u);
 	vcRectCopy(frame + 0xCu, versus_kills_element + 4u);
 	vcRectOffset(frame + 0xCu, 0u, 2u);

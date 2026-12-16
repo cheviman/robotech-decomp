@@ -54,7 +54,7 @@ typedef volatile struct
 uint32_t Item_Load(uint32_t file, uint32_t type)
 {
 	Item_Load_Locals *local = NULL;
-	uint32_t eax = 0, file_2 = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t file_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, object_handle = 0;
 	uint32_t saved_type = 0;
 
 	g_esp = g_esp - 0x1Cu;
@@ -66,16 +66,16 @@ uint32_t Item_Load(uint32_t file, uint32_t type)
 	FileReadTriples(file_2, frame, 1u, &ignored, &ignored_2);
 	FileReadTriples(file_2, frame + 0xCu, 1u, &ignored, &ignored_2);
 	local->at_18 = 0u;
-	eax = GameObjectCreateInFile(file_2, 6u, saved_type, frame, 0x1Cu);
+	object_handle = GameObjectCreateInFile(file_2, 6u, saved_type, frame, 0x1Cu);
 	g_esp = g_esp + 0x1Cu;
-	return eax;
+	return object_handle;
 }
 
 /* The TrainingBeacon type's state machine: how its objects answer each message in each state
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t TrainingBeacon_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t data_2 = 0, eax = 0, ebx = 0, flags = 0, game_object_entry = 0, handle = 0, id = 0, item = 0, item_2 = 0, item_3 = 0, item_4 = 0, scene = 0, state_2 = 0;
+	uint32_t clone_handle = 0, data_2 = 0, eax = 0, ebx = 0, flags = 0, game_object_entry = 0, handle = 0, id = 0, item = 0, item_2 = 0, item_3 = 0, item_4 = 0, scene = 0, state_2 = 0;
 	uint32_t t1 = 0;
 
 	state_2 = state;
@@ -177,9 +177,9 @@ uint32_t TrainingBeacon_StateMachine(uint32_t entry, uint32_t object, uint32_t s
 		Item_scene(item_2) = 0u;
 		return ebx;
 	}
-	eax = vcObjectClone(TrainingBeaconSceneObject);
+	clone_handle = vcObjectClone(TrainingBeaconSceneObject);
 	item_3 = object;
-	Item_scene(item_3) = eax;
+	Item_scene(item_3) = clone_handle;
 	Item_spec(item_3) = TrainingBeaconSpec_VA;
 	return ebx;
 }
@@ -187,11 +187,11 @@ uint32_t TrainingBeacon_StateMachine(uint32_t entry, uint32_t object, uint32_t s
 /* The TrainingBeacon type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t TrainingBeacon_Startup(void)
 {
-	uint32_t eax = 0;
+	uint32_t eax = 0, object_handle = 0;
 
-	eax = vcObjectGetFirstReference(TrainingBeaconText_VA);
-	TrainingBeaconSceneObject = eax;
-	x86_call(vcSceneObjectChangeFlags_entry, 0x001059CCu, 3, eax, 0x1014u, 0u);
+	object_handle = vcObjectGetFirstReference(TrainingBeaconText_VA);
+	TrainingBeaconSceneObject = object_handle;
+	x86_call(vcSceneObjectChangeFlags_entry, 0x001059CCu, 3, object_handle, 0x1014u, 0u);
 	eax = g_eax;
 	return eax;
 }
@@ -265,7 +265,7 @@ void PunyHumanPickupInitialize(uint32_t data, uint32_t object, uint32_t entry)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t PunyHumanPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t data_3 = 0, eax = 0, ebx = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item = 0, item_2 = 0, item_3 = 0, scene = 0, state_2 = 0;
+	uint32_t clone_handle = 0, data_3 = 0, eax = 0, ebx = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item = 0, item_2 = 0, item_3 = 0, scene = 0, state_2 = 0;
 
 	state_2 = state;
 	game_object_message = message;
@@ -365,9 +365,9 @@ uint32_t PunyHumanPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 		Item_scene(item_3) = 0u;
 		return ebx;
 	}
-	eax = vcObjectClone(PunyHumanPickupModel);
+	clone_handle = vcObjectClone(PunyHumanPickupModel);
 	item_2 = object;
-	Item_scene(item_2) = eax;
+	Item_scene(item_2) = clone_handle;
 	Item_spec(item_2) = PunyHumanPickupSpec_VA;
 	return ebx;
 }
@@ -375,19 +375,19 @@ uint32_t PunyHumanPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 /* The PunyHumanPickup type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t PunyHumanPickup_Startup(void)
 {
-	uint32_t eax = 0;
+	uint32_t multi_sub_object_handle = 0, object_handle = 0;
 
-	eax = vcMultiSubObjectCreateByName(Male01Pilot3Text_VA);
-	PunyHumanPickupModel = eax;
-	vcSceneObjectChangeFlags(eax, 0x1014u, 0u);
+	multi_sub_object_handle = vcMultiSubObjectCreateByName(Male01Pilot3Text_VA);
+	PunyHumanPickupModel = multi_sub_object_handle;
+	vcSceneObjectChangeFlags(multi_sub_object_handle, 0x1014u, 0u);
 	PunyHumanPickupUnused(0) = 0xFFFFFFFFu;
-	eax = vcObjectGet(9u, PhCheerText_VA);
-	PunyHumanPickupMotions(0) = eax;
-	eax = vcObjectGet(9u, PunyHumanPickupPhIdleText_VA);
-	PunyHumanPickupMotions(1) = eax;
-	eax = vcObjectGet(9u, PhScareText_VA);
-	PunyHumanPickupMotions(2) = eax;
-	return eax;
+	object_handle = vcObjectGet(9u, PhCheerText_VA);
+	PunyHumanPickupMotions(0) = object_handle;
+	object_handle = vcObjectGet(9u, PunyHumanPickupPhIdleText_VA);
+	PunyHumanPickupMotions(1) = object_handle;
+	object_handle = vcObjectGet(9u, PhScareText_VA);
+	PunyHumanPickupMotions(2) = object_handle;
+	return object_handle;
 }
 
 /* The PunyHumanPickup type's last release (GameObjectTypeRelease): lets go of what its objects share. */
@@ -411,7 +411,7 @@ uint32_t PunyHumanPickup_Shutdown(void)
 void PilotTextSetText(uint32_t object_handle, uint32_t name)
 {
 	uint8_t ecx = 0;
-	uint32_t eax = 0, ebx = 0, edx = 0, ignored = 0, ignored_2 = 0, name_3 = 0, puny_human_pickup = 0, puny_human_pickup_2 = 0, puny_human_pickup_handle = 0, scene_2 = 0;
+	uint32_t eax = 0, edx = 0, ignored = 0, ignored_2 = 0, multi_sub_object_handle = 0, multi_sub_object_handle_2 = 0, name_3 = 0, puny_human_pickup = 0, puny_human_pickup_2 = 0, puny_human_pickup_handle = 0, scene_2 = 0;
 
 	puny_human_pickup_handle = object_handle;
 	if (puny_human_pickup_handle != GameObjectLastHandle)
@@ -422,14 +422,14 @@ void PilotTextSetText(uint32_t object_handle, uint32_t name)
 	else
 		puny_human_pickup_2 = GameObjectLastObject;
 	name_3 = name;
-	eax = vcMultiSubObjectCreateByName(name_3);
-	ebx = eax;
-	if (ebx == 0u)
+	multi_sub_object_handle = vcMultiSubObjectCreateByName(name_3);
+	multi_sub_object_handle_2 = multi_sub_object_handle;
+	if (multi_sub_object_handle_2 == 0u)
 		return;
 	scene_2 = Item_scene(puny_human_pickup_2);
 	if (scene_2 != 0u)
 		vcObjectRelease(scene_2);
-	Item_scene(puny_human_pickup_2) = ebx;
+	Item_scene(puny_human_pickup_2) = multi_sub_object_handle_2;
 	eax = name_3;
 	edx = puny_human_pickup_2 + 0x5Cu - name_3;
 	do
@@ -447,22 +447,22 @@ void PilotTextSetText(uint32_t object_handle, uint32_t name)
 /* Reads an object of the PunyHumanPickup type from a file (GameObjectLoad). Hands back its handle. */
 uint32_t PunyHumanPickup_Load(uint32_t file, uint32_t type, uint32_t version)
 {
-	uint32_t eax = 0, edi = 0, esi = 0, file_2 = 0, ignored = 0, ignored_2 = 0, version_2 = 0;
+	uint32_t eax = 0, edi = 0, file_2 = 0, ignored = 0, ignored_2 = 0, object_handle = 0, object_handle_3 = 0, version_2 = 0;
 
 	file_2 = file;
 	version_2 = version;
-	eax = Item_Load(file_2, type);
-	esi = eax;
+	object_handle = Item_Load(file_2, type);
+	object_handle_3 = object_handle;
 	if (version_2 == 0u)
-		return esi;
-	if (esi != GameObjectLastHandle)
-		GameObjectFromHandle(esi, &eax, &ignored, &ignored_2);
+		return object_handle_3;
+	if (object_handle_3 != GameObjectLastHandle)
+		GameObjectFromHandle(object_handle_3, &eax, &ignored, &ignored_2);
 	else
 		eax = GameObjectLastObject;
 	edi = eax + 0x5Cu;
 	vcFileReadBytes(file_2, edi, 0x40u);
-	PilotTextSetText(esi, edi);
-	return esi;
+	PilotTextSetText(object_handle_3, edi);
+	return object_handle_3;
 }
 
 /* Registers the PunyHumanPickup type (Item 4), the levels' Item.PunyHuman: a pilot, Male01Pilot3, with
@@ -494,13 +494,13 @@ void PunyHumanPickup_Register(uint32_t family)
 /* The ZenCratesMunitionsPickup type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t ZenCratesMunitionsPickup_Startup(void)
 {
-	uint32_t eax = 0;
+	uint32_t embedded_child_index = 0, multi_sub_object_handle = 0;
 
-	eax = vcMultiSubObjectCreateByName(ZenCratesMunitionsPickupText_VA);
-	ZenCratesMunitionsPickupModel = eax;
-	vcSceneObjectChangeFlags(eax, 0x1014u, 0u);
-	eax = ObjectFindEmbeddedChildIndex(ZenCratesMunitionsPickupModel, PickupNodeText_VA);
-	ZenCratesMunitionsPickupPickupNode = eax;
+	multi_sub_object_handle = vcMultiSubObjectCreateByName(ZenCratesMunitionsPickupText_VA);
+	ZenCratesMunitionsPickupModel = multi_sub_object_handle;
+	vcSceneObjectChangeFlags(multi_sub_object_handle, 0x1014u, 0u);
+	embedded_child_index = ObjectFindEmbeddedChildIndex(ZenCratesMunitionsPickupModel, PickupNodeText_VA);
+	ZenCratesMunitionsPickupPickupNode = embedded_child_index;
 	return GameObjectTypeUse(4u, 4u);
 }
 
@@ -562,7 +562,7 @@ void ZenCratesMunitionsPickupUpdateState(uint32_t eax, uint32_t pickup, uint32_t
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t ZenCratesMunitionsPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t data_3 = 0, eax = 0, ebx = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item = 0, item_2 = 0, item_3 = 0, scene = 0, scene_2 = 0, scene_3 = 0, state_2 = 0;
+	uint32_t clone_handle = 0, data_3 = 0, eax = 0, ebx = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item = 0, item_2 = 0, item_3 = 0, scene = 0, scene_2 = 0, scene_3 = 0, state_2 = 0;
 
 	state_2 = state;
 	game_object_message = message;
@@ -675,9 +675,9 @@ uint32_t ZenCratesMunitionsPickup_StateMachine(uint32_t entry, uint32_t object, 
 		Item_scene(item_3) = 0u;
 		return ebx;
 	}
-	eax = vcObjectClone(ZenCratesMunitionsPickupModel);
+	clone_handle = vcObjectClone(ZenCratesMunitionsPickupModel);
 	item = object;
-	Item_scene(item) = eax;
+	Item_scene(item) = clone_handle;
 	Item_spec(item) = ZenCratesMunitionsPickupSpec_VA;
 	return ebx;
 }
@@ -714,14 +714,14 @@ void ZenCratesMunitionsPickup_Register(uint32_t family)
 /* The ZenCratesPickup type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t ZenCratesPickup_Startup(void)
 {
-	uint32_t eax = 0;
+	uint32_t embedded_child_index = 0, multi_sub_object_handle = 0;
 
-	eax = vcMultiSubObjectCreateByName(ZenCratesPickupText_VA);
-	ZenCratesPickupModel = eax;
-	vcSceneObjectChangeFlags(eax, 0x1014u, 0u);
-	eax = ObjectFindEmbeddedChildIndex(ZenCratesPickupModel, PickupNodeText_VA);
-	ZenCratesPickupPickupNode = eax;
-	return eax;
+	multi_sub_object_handle = vcMultiSubObjectCreateByName(ZenCratesPickupText_VA);
+	ZenCratesPickupModel = multi_sub_object_handle;
+	vcSceneObjectChangeFlags(multi_sub_object_handle, 0x1014u, 0u);
+	embedded_child_index = ObjectFindEmbeddedChildIndex(ZenCratesPickupModel, PickupNodeText_VA);
+	ZenCratesPickupPickupNode = embedded_child_index;
+	return embedded_child_index;
 }
 
 /* The ZenCratesPickup type's last release (GameObjectTypeRelease): lets go of what its objects share. */
@@ -777,7 +777,7 @@ void ZenCratesPickupUpdateState(uint32_t eax, uint32_t pickup, uint32_t entry)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t ZenCratesPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t data_3 = 0, eax = 0, ebx = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, item = 0, item_3 = 0, item_4 = 0, scene = 0, state_2 = 0;
+	uint32_t clone_handle = 0, data_3 = 0, eax = 0, ebx = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, item = 0, item_3 = 0, item_4 = 0, scene = 0, state_2 = 0;
 
 	state_2 = state;
 	game_object_message = message;
@@ -868,9 +868,9 @@ uint32_t ZenCratesPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 		Item_scene(item_4) = 0u;
 		return ebx;
 	}
-	eax = vcObjectClone(ZenCratesPickupModel);
+	clone_handle = vcObjectClone(ZenCratesPickupModel);
 	item_3 = object;
-	Item_scene(item_3) = eax;
+	Item_scene(item_3) = clone_handle;
 	Item_spec(item_3) = ZenCratesPickupSpec_VA;
 	return ebx;
 }
@@ -955,7 +955,7 @@ void NoseconePickupSetOffsetFromBounds(uint32_t entry, uint32_t pickup, uint32_t
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t NoseconePickup_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t data_4 = 0, eax = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, item = 0, item_2 = 0, item_4 = 0, scene = 0, state_2 = 0;
+	uint32_t clone_handle = 0, data_4 = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, item = 0, item_2 = 0, item_4 = 0, scene = 0, state_2 = 0;
 
 	state_2 = state;
 	game_object_message = message;
@@ -1039,9 +1039,9 @@ uint32_t NoseconePickup_StateMachine(uint32_t entry, uint32_t object, uint32_t s
 		NoseconePickupUpdateState(data, game_object_entry, object);
 		return 1u;
 	}
-	eax = vcObjectClone(NoseconePickupSceneObject);
+	clone_handle = vcObjectClone(NoseconePickupSceneObject);
 	item_2 = object;
-	Item_scene(item_2) = eax;
+	Item_scene(item_2) = clone_handle;
 	Item_spec(item_2) = NoseconePickupSpec_VA;
 	return 1u;
 }
@@ -1049,11 +1049,11 @@ uint32_t NoseconePickup_StateMachine(uint32_t entry, uint32_t object, uint32_t s
 /* The NoseconePickup type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t NoseconePickup_Startup(void)
 {
-	uint32_t eax = 0;
+	uint32_t eax = 0, object_handle = 0;
 
-	eax = vcObjectGetFirstReference(NoseconePickupText_VA);
-	NoseconePickupSceneObject = eax;
-	x86_call(vcSceneObjectChangeFlags_entry, 0x00106ABCu, 3, eax, 0x1014u, 0u);
+	object_handle = vcObjectGetFirstReference(NoseconePickupText_VA);
+	NoseconePickupSceneObject = object_handle;
+	x86_call(vcSceneObjectChangeFlags_entry, 0x00106ABCu, 3, object_handle, 0x1014u, 0u);
 	eax = g_eax;
 	return eax;
 }
@@ -1117,7 +1117,7 @@ void SpyCapsulePickupUpdateState(uint32_t data, uint32_t entry, uint32_t capsule
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t SpyCapsule_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t data_3 = 0, eax = 0, ebx = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, item = 0, item_2 = 0, item_3 = 0, scene = 0, state_2 = 0;
+	uint32_t clone_handle = 0, data_3 = 0, eax = 0, ebx = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, item = 0, item_2 = 0, item_3 = 0, scene = 0, state_2 = 0;
 
 	state_2 = state;
 	game_object_message = message;
@@ -1208,9 +1208,9 @@ uint32_t SpyCapsule_StateMachine(uint32_t entry, uint32_t object, uint32_t state
 		Item_scene(item_2) = 0u;
 		return ebx;
 	}
-	eax = vcObjectClone(SpyCapsuleSceneObject);
+	clone_handle = vcObjectClone(SpyCapsuleSceneObject);
 	item_3 = object;
-	Item_scene(item_3) = eax;
+	Item_scene(item_3) = clone_handle;
 	Item_spec(item_3) = SpyCapsuleSpec_VA;
 	return ebx;
 }
@@ -1218,11 +1218,11 @@ uint32_t SpyCapsule_StateMachine(uint32_t entry, uint32_t object, uint32_t state
 /* The SpyCapsule type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t SpyCapsule_Startup(void)
 {
-	uint32_t eax = 0;
+	uint32_t eax = 0, object_handle = 0;
 
-	eax = vcObjectGetFirstReference(SpyCapsuleText_VA);
-	SpyCapsuleSceneObject = eax;
-	x86_call(vcSceneObjectChangeFlags_entry, 0x00106DECu, 3, eax, 0x1014u, 0u);
+	object_handle = vcObjectGetFirstReference(SpyCapsuleText_VA);
+	SpyCapsuleSceneObject = object_handle;
+	x86_call(vcSceneObjectChangeFlags_entry, 0x00106DECu, 3, object_handle, 0x1014u, 0u);
 	eax = g_eax;
 	return eax;
 }

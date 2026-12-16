@@ -82,7 +82,7 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 	uint32_t stack = 0;
 	float stack_200000 = 0;
 	uint8_t t1 = 0;
-	double f0 = 0, f0_2 = 0, f1 = 0, t2 = 0, t3 = 0;
+	double distance = 0, f0 = 0, f1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
@@ -125,8 +125,8 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 	if (t1 == 0u)
 	{
 		ebx = esi + 0x24u;
-		f0_2 = VectorDistance(ebx, MEM32(esi + 0x110u));
-		if (f0_2 > FLOAT_AT(esi + 0xF4u))
+		distance = VectorDistance(ebx, MEM32(esi + 0x110u));
+		if (distance > FLOAT_AT(esi + 0xF4u))
 		{
 			edi = MEM32(MEM32(esi + 0x110u) + 0x10u);
 			MEM32(edi) = MEM32(ebx);
@@ -639,10 +639,10 @@ typedef volatile struct
 uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 {
 	vcGeometryTrailDraw_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t color = 0, color_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, vertices = 0;
 	uint32_t saved_arg0 = 0;
 	uint32_t t26 = 0;
-	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0, t22 = 0, t23 = 0, t24 = 0, t25 = 0, t27 = 0, t28 = 0, t29 = 0, t30 = 0;
+	double f0 = 0, f1 = 0, length = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0, t22 = 0, t23 = 0, t24 = 0, t25 = 0, t27 = 0, t28 = 0, t29 = 0, t30 = 0;
 
 	g_esp = g_esp - 0x3110u;
 	frame = g_esp;
@@ -688,11 +688,11 @@ uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
 		eax = frame + 0x30u;
-		f0 = Vector3Length(eax);
-		local->at_14.f = (float)f0;
+		length = Vector3Length(eax);
+		local->at_14.f = (float)length;
 		t2 = FLOAT_AT(esi + 0xFCu);
-		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
-		if (f0 < t2)
+		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(length, t2, 0u);
+		if (length < t2)
 		{
 			g_esp = g_esp + 0x3110u;
 			return eax;
@@ -711,22 +711,22 @@ uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 	}
 	eax = MEM32(esi + 0xE8u);
 	local->at_3C = eax;
-	f0_2 = (double)(int32_t)local->at_3C;
+	f0 = (double)(int32_t)local->at_3C;
 	local->at_A4[2] = eax;
 	if ((int32_t)eax < 0)
-		f0_2 = x87_round(f0_2 + 4.2949673e+09f);
-	f0_2 = x87_round(x87_float(local->at_84.u) / f0_2);
+		f0 = x87_round(f0 + 4.2949673e+09f);
+	f0 = x87_round(x87_float(local->at_84.u) / f0);
 	edx = MEM32(esi + 0xE4u);
 	local->at_98 = MEM32(esi + 0xF0u);
-	local->at_B0[0] = (float)f0_2;
-	f0_2 = (double)(int32_t)MEM32(esi + 0xE4u);
+	local->at_B0[0] = (float)f0;
+	f0 = (double)(int32_t)MEM32(esi + 0xE4u);
 	if ((int32_t)edx < 0)
-		f0_2 = x87_round(f0_2 + 4.2949673e+09f);
+		f0 = x87_round(f0 + 4.2949673e+09f);
 	MEM32(edi) = MEM32(esi + 0x24u);
 	MEM32(edi + 4u) = MEM32(esi + 0x28u);
 	MEM32(edi + 8u) = MEM32(esi + 0x2Cu);
 	local->at_40.u = frame + 0x24u;
-	local->at_B0[1] = (float)x87_round(1.0 / f0_2);
+	local->at_B0[1] = (float)x87_round(1.0 / f0);
 	ebx = local->at_78[2];
 	ecx = saved_arg0;
 	eax = local->at_40.u;
@@ -751,23 +751,23 @@ uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 	MEMF(eax + 8u) = (float)t4;
 	Matrix3x3MultiplyVectorTransposed(frame + 0x18u, local->at_94.u, frame + 0x24u, &ignored, &ignored_2);
 	local->at_44[0].f = (float)x87_round(x87_float(local->at_8[1]) - x87_float(local->at_18[1]));
-	f0_2 = x87_float(local->at_8[2]);
+	f0 = x87_float(local->at_8[2]);
 	local->at_54 = 0u;
-	f0_2 = x87_round(f0_2 - x87_float(local->at_18[2]));
+	f0 = x87_round(f0 - x87_float(local->at_18[2]));
 	local->at_4C = 0u;
 	local->at_40.u = frame + 0x44u;
 	local->at_14.u = frame + 0x44u;
-	local->at_50.f = (float)f0_2;
+	local->at_50.f = (float)f0;
 	local->at_44[1].f = (float)x87_round(x87_float(local->at_18[2]) - x87_float(local->at_8[2]));
 	local->at_58.f = (float)x87_round(x87_float(local->at_18[0]) - x87_float(local->at_8[0]));
 	ebx = local->at_14.u;
 	ecx = local->at_40.u;
 	t5 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
 	local->at_4.f = (float)x87_round(t5 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-	f0_2 = x87_round(sqrt(x87_float(local->at_4.u)));
-	if (f0_2 > 0.0001f)
+	f0 = x87_round(sqrt(x87_float(local->at_4.u)));
+	if (f0 > 0.0001f)
 	{
-		f1 = x87_round(x87_float(local->at_98) / f0_2);
+		f1 = x87_round(x87_float(local->at_98) / f0);
 		local->at_4.u = frame + 0x44u;
 		local->at_14.u = frame + 0x44u;
 		local->at_40.f = (float)f1;
@@ -785,10 +785,10 @@ uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 	ecx = local->at_40.u;
 	t7 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
 	local->at_4.f = (float)x87_round(t7 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-	f0_2 = x87_round(sqrt(x87_float(local->at_4.u)));
-	if (f0_2 > 0.0001f)
+	f0 = x87_round(sqrt(x87_float(local->at_4.u)));
+	if (f0 > 0.0001f)
 	{
-		f1 = x87_round(x87_float(local->at_98) / f0_2);
+		f1 = x87_round(x87_float(local->at_98) / f0);
 		local->at_4.u = frame + 0x50u;
 		local->at_14.u = frame + 0x50u;
 		local->at_40.f = (float)f1;
@@ -800,24 +800,24 @@ uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t8;
 	}
-	eax = ColorGetPackedVertexColor();
-	ColorAveragePacked(MEM32(esi + 0x118u), eax, &eax, &ignored_2, &ignored_3);
+	color = ColorGetPackedVertexColor();
+	ColorAveragePacked(MEM32(esi + 0x118u), color, &color, &ignored_2, &ignored_3);
 	ecx = local->at_A4[2];
-	esi = eax;
+	color_2 = color;
 	eax = MEM32(edi + 0xCu);
-	local->at_40.u = esi;
+	local->at_40.u = color_2;
 	if (ecx <= eax)
 		edx = local->at_A4[0];
 	else
 	{
 		ecx -= eax;
 		local->at_3C = ecx;
-		f0_2 = (double)(int32_t)local->at_3C;
+		f0 = (double)(int32_t)local->at_3C;
 		if ((int32_t)ecx < 0)
-			f0_2 = x87_round(f0_2 + 4.2949673e+09f);
-		edx = x87_ftol(x87_round(x87_float(local->at_84.u) - x87_round(f0_2 * (double)local->at_B0[0]))) << 24;
+			f0 = x87_round(f0 + 4.2949673e+09f);
+		edx = x87_ftol(x87_round(x87_float(local->at_84.u) - x87_round(f0 * (double)local->at_B0[0]))) << 24;
 	}
-	edx |= esi;
+	edx |= color_2;
 	local->at_14.u = frame + 0x44u;
 	local->at_4.u = frame + 8u;
 	ebx = local->at_4.u;
@@ -914,10 +914,10 @@ uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 		do
 		{
 			edx = MEM32(local->at_78[2] + 0x14u);
-			f0_2 = (double)(int32_t)MEM32(edx + 0xCu);
+			f0 = (double)(int32_t)MEM32(edx + 0xCu);
 			ecx = local->at_88[0];
 			local->at_78[2] = edx;
-			local->at_94.f = (float)x87_round(x87_round(2.0 - x87_round(f0_2 * (double)local->at_B0[1])) * FLOAT_AT(ecx + 0x11Cu));
+			local->at_94.f = (float)x87_round(x87_round(2.0 - x87_round(f0 * (double)local->at_B0[1])) * FLOAT_AT(ecx + 0x11Cu));
 			ebx = local->at_78[2];
 			ecx = saved_arg0;
 			eax = local->at_104[1];
@@ -937,10 +937,10 @@ uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 			MEMF(eax) = (float)x87_round(t14 + x87_round(x87_round(FLOAT_AT(ebx + 0xCu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t17;
-			f0_2 = x87_round(x87_float(local->at_8[1]) - x87_float(local->at_18[1]));
+			f0 = x87_round(x87_float(local->at_8[1]) - x87_float(local->at_18[1]));
 			local->at_70 = 0u;
 			local->at_68 = 0u;
-			local->at_60[0].f = (float)f0_2;
+			local->at_60[0].f = (float)f0;
 			local->at_6C.f = (float)x87_round(x87_float(local->at_8[2]) - x87_float(local->at_18[2]));
 			local->at_60[1].f = (float)x87_round(x87_float(local->at_18[2]) - x87_float(local->at_8[2]));
 			local->at_74.f = (float)x87_round(x87_float(local->at_18[0]) - x87_float(local->at_8[0]));
@@ -948,10 +948,10 @@ uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 			ecx = local->at_B8[6];
 			t18 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
 			local->at_E0 = (float)x87_round(t18 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-			f0_2 = x87_round(sqrt((double)local->at_E0));
-			if (f0_2 > 0.0001f)
+			f0 = x87_round(sqrt((double)local->at_E0));
+			if (f0 > 0.0001f)
 			{
-				f1 = x87_round(x87_float(local->at_94.u) / f0_2);
+				f1 = x87_round(x87_float(local->at_94.u) / f0);
 				local->at_9C[0].u = frame + 0x60u;
 				local->at_A4[1] = frame + 0x60u;
 				local->at_9C[1].f = (float)x87_round(f1 * x87_float(local->at_98));
@@ -967,10 +967,10 @@ uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 			ecx = local->at_E4;
 			t20 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
 			local->at_E8 = (float)x87_round(t20 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-			f0_2 = x87_round(sqrt((double)local->at_E8));
-			if (f0_2 > 0.0001f)
+			f0 = x87_round(sqrt((double)local->at_E8));
+			if (f0 > 0.0001f)
 			{
-				f1 = x87_round(x87_float(local->at_94.u) / f0_2);
+				f1 = x87_round(x87_float(local->at_94.u) / f0);
 				local->at_9C[1].u = frame + 0x6Cu;
 				local->at_A4[1] = frame + 0x6Cu;
 				local->at_9C[0].f = (float)x87_round(f1 * x87_float(local->at_98));
@@ -983,10 +983,10 @@ uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 				MEMF(eax + 8u) = (float)t21;
 			}
 			ecx = local->at_A4[2];
-			f0_2 = x87_round(x87_float(local->at_60[0].u) + x87_float(local->at_EC[1]));
+			f0 = x87_round(x87_float(local->at_60[0].u) + x87_float(local->at_EC[1]));
 			local->at_4C = 0u;
 			local->at_54 = 0u;
-			local->at_44[0].f = (float)x87_round(f0_2 * 0.5);
+			local->at_44[0].f = (float)x87_round(f0 * 0.5);
 			local->at_44[1].f = (float)x87_round(x87_round(x87_float(local->at_60[1].u) + x87_float(local->at_EC[2])) * 0.5);
 			local->at_50.f = (float)x87_round(x87_round(x87_float(local->at_6C.u) + x87_float(local->at_FC)) * 0.5);
 			local->at_58.f = (float)x87_round(x87_round(x87_float(local->at_74.u) + x87_float(local->at_104[0])) * 0.5);
@@ -997,10 +997,10 @@ uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 			{
 				ecx -= eax;
 				local->at_9C[0].u = ecx;
-				f0_2 = (double)(int32_t)local->at_9C[0].u;
+				f0 = (double)(int32_t)local->at_9C[0].u;
 				if ((int32_t)ecx < 0)
-					f0_2 = x87_round(f0_2 + 4.2949673e+09f);
-				edx = x87_ftol(x87_round(x87_float(local->at_84.u) - x87_round(f0_2 * (double)local->at_B0[0]))) << 24;
+					f0 = x87_round(f0 + 4.2949673e+09f);
+				edx = x87_ftol(x87_round(x87_float(local->at_84.u) - x87_round(f0 * (double)local->at_B0[0]))) << 24;
 			}
 			edi += 0x18u;
 			edx |= local->at_40.u;
@@ -1051,11 +1051,11 @@ uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t25;
 			ecx = local->at_60[0].u;
-			f0_2 = x87_round(x87_float(local->at_4.u) + 1.0);
+			f0 = x87_round(x87_float(local->at_4.u) + 1.0);
 			MEM32(esi + 0xCu) = edx;
 			MEM32(edi + 0xCu) = edx;
 			edx = local->at_4.u;
-			local->at_4.f = (float)f0_2;
+			local->at_4.f = (float)f0;
 			eax = edx;
 			MEM32(esi + 0x10u) = edx;
 			edx = local->at_60[1].u;
@@ -1086,10 +1086,10 @@ uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 	{
 		eax -= ecx;
 		local->at_3C = eax;
-		f0_2 = (double)(int32_t)local->at_3C;
+		f0 = (double)(int32_t)local->at_3C;
 		if ((int32_t)eax < 0)
-			f0_2 = x87_round(f0_2 + 4.2949673e+09f);
-		edx = x87_ftol(x87_round(x87_float(local->at_84.u) - x87_round(f0_2 * (double)local->at_B0[0]))) << 24;
+			f0 = x87_round(f0 + 4.2949673e+09f);
+		edx = x87_ftol(x87_round(x87_float(local->at_84.u) - x87_round(f0 * (double)local->at_B0[0]))) << 24;
 	}
 	edx |= local->at_40.u;
 	edi += 0x18u;
@@ -1156,15 +1156,15 @@ uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 	esi = local->at_14.u + 2u;
 	MEM32(edi + 0x14u) = 0x3F800000u;
 	local->at_14.u = esi;
-	eax = VertexBufferLockSpace(2u, esi * 2u, frame);
+	vertices = VertexBufferLockSpace(2u, esi * 2u, frame);
 	edx = (esi * 3u) << 3;
-	local->at_3C = eax;
+	local->at_3C = vertices;
 	local->at_88[2] = edx;
 	local->at_5C = frame + 0x10Cu;
 	x86_rep_movs32(local->at_3C, local->at_5C, local->at_88[2] >> 2);
 	local->at_88[2] = edx;
 	local->at_5C = frame + 0x190Cu;
-	local->at_3C = eax + edx;
+	local->at_3C = vertices + edx;
 	x86_rep_movs32(local->at_3C, local->at_5C, local->at_88[2] >> 2);
 	DoNothing();
 	esi = saved_arg0;

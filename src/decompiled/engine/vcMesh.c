@@ -255,7 +255,7 @@ typedef volatile struct
 void MeshLockVertexBuffer(uint32_t handle)
 {
 	MeshLockVertexBuffer_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, vertex = 0, vertices = 0, vertices_3 = 0;
 
 	g_esp = g_esp - 4u;
 	frame = g_esp;
@@ -316,10 +316,10 @@ void MeshLockVertexBuffer(uint32_t handle)
 	if (MEM32(esi + 0x60u) == eax && MEM32(edi + 0x13Cu) == 0xFFFFFFFFu)
 	{
 		ebx = MEM32(esi + 0x6Cu);
-		eax = VertexBufferLockSpace(3u, ebx, frame);
-		ebp = eax;
-		eax = VertexBufferLockVertex(MEM32(esi + 0x60u), MEM32(esi + 0x64u));
-		VertexArrayCopyToPositionColorUv(eax, ebp, ebx);
+		vertices = VertexBufferLockSpace(3u, ebx, frame);
+		vertices_3 = vertices;
+		vertex = VertexBufferLockVertex(MEM32(esi + 0x60u), MEM32(esi + 0x64u));
+		VertexArrayCopyToPositionColorUv(vertex, vertices_3, ebx);
 		DoNothing();
 		DoNothing();
 		ecx = local->at_0;
@@ -348,7 +348,7 @@ void MeshWriteVertexColors(uint32_t handle, uint32_t light_list, uint32_t light_
 {
 	MeshWriteVertexColors_Locals *local = NULL;
 	uint16_t eax_2 = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, lights_end = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, lights_end = 0, vertex = 0;
 	uint32_t stack = 0, stack_84 = 0, stack_88 = 0, saved_light_count = 0, saved_light_list = 0;
 	uint32_t t1 = 0, t2 = 0;
 
@@ -414,11 +414,11 @@ void MeshWriteVertexColors(uint32_t handle, uint32_t light_list, uint32_t light_
 			return;
 		}
 	}
-	eax = VertexBufferLockVertex(eax, MEM32(esi + 0x140u));
+	vertex = VertexBufferLockVertex(eax, MEM32(esi + 0x140u));
 	edx = MEM32(edi + 0x60u);
-	local->at_20[4] = eax;
-	eax = VertexBufferLockVertex(edx, MEM32(edi + 0x64u));
-	local->at_20[2] = eax;
+	local->at_20[4] = vertex;
+	vertex = VertexBufferLockVertex(edx, MEM32(edi + 0x64u));
+	local->at_20[2] = vertex;
 	eax = MEM32(edi + 8u);
 	local->at_20[3] = saved_light_list + saved_light_count * 4u;
 	local->at_C[0] = 0u;
@@ -896,7 +896,7 @@ uint32_t vcMesh_Register(uint32_t edx)
 {
 	vcMesh_Register_Locals *local = NULL;
 	uint16_t ecx = 0;
-	uint32_t eax = 0, frame = 0;
+	uint32_t eax = 0, frame = 0, version = 0;
 
 	g_esp = g_esp - 0x5Cu;
 	frame = g_esp;
@@ -918,8 +918,8 @@ uint32_t vcMesh_Register(uint32_t edx)
 	local->at_A = edx;
 	local->at_24[0] = 0x68736Du;
 	local->at_24[1] = 0x12u;
-	eax = vcMesh_GetChunkVersion();
-	local->at_24[2] = eax;
+	version = vcMesh_GetChunkVersion();
+	local->at_24[2] = version;
 	local->at_48[0] = vcMesh_LoadChunk_VA;
 	vcRegisterClass(frame, 0x200u);
 	g_esp = g_esp + 0x5Cu;
@@ -1366,7 +1366,7 @@ typedef volatile struct
 uint32_t MeshDrawBezierSurface(uint32_t item)
 {
 	MeshDrawBezierSurface_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, item_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, item_2 = 0, subdivisions = 0;
 	float stack_1FFFFC = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0;
@@ -1390,9 +1390,9 @@ uint32_t MeshDrawBezierSurface(uint32_t item)
 	}
 	else
 		esi = vcObjectCacheData;
-	eax = vcSplineObjectGetSubdivisions();
+	subdivisions = vcSplineObjectGetSubdivisions();
 	ecx = vcObjectCacheHandle;
-	ebp = eax;
+	ebp = subdivisions;
 	eax = MEM32(esi + 0xBCu);
 	local->at_8[3] = ebp;
 	if (eax != ecx)
@@ -1791,7 +1791,7 @@ void SceneBuildVisibleObjectLists(uint32_t manager, uint32_t camera)
 {
 	SceneBuildVisibleObjectLists_Locals *local = NULL;
 	uint8_t eax_2 = 0;
-	uint32_t camera_2 = 0, cosmetic_unit = 0, eax = 0, ebx = 0, ecx = 0, frame = 0, model_index = 0, state = 0, vc_physique_manager = 0;
+	uint32_t camera_2 = 0, cosmetic_unit = 0, eax = 0, ebx = 0, ecx = 0, frame = 0, model_index = 0, plane_mask = 0, state = 0, vc_physique_manager = 0;
 	uint32_t stack_1FFFFC = 0, saved_eax = 0;
 	uint32_t t1 = 0;
 	double f0 = 0, t2 = 0;
@@ -1841,8 +1841,8 @@ void SceneBuildVisibleObjectLists(uint32_t manager, uint32_t camera)
 			local->at_C[0] = CosmeticUnit_position(cosmetic_unit)[0];
 			local->at_C[1] = CosmeticUnit_position(cosmetic_unit)[1];
 			local->at_C[2] = CosmeticUnit_position(cosmetic_unit)[2];
-			eax = PlaneSetClassifySphere(camera_2 + 0x90u, frame + 0xCu, saved_eax);
-			if (eax != 0u)
+			plane_mask = PlaneSetClassifySphere(camera_2 + 0x90u, frame + 0xCu, saved_eax);
+			if (plane_mask != 0u)
 			{
 				CosmeticUnit_alpha_BITS(cosmetic_unit) = 0xFFFFFFFFu;
 				if (!((double)vcPhysiqueManager_fade_far(vc_physique_manager) > 0.0f))
@@ -1916,7 +1916,7 @@ uint32_t MeshDrawSkinnedVisibleObjects(uint32_t arg0, uint32_t arg1)
 {
 	MeshDrawSkinnedVisibleObjects_Locals *local = NULL;
 	uint8_t eax_2 = 0;
-	uint32_t camera = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t camera = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, vertices = 0, vertices_2 = 0;
 	uint32_t stack = 0, saved_arg0 = 0;
 	uint32_t t1 = 0, t2 = 0;
 
@@ -2000,14 +2000,14 @@ uint32_t MeshDrawSkinnedVisibleObjects(uint32_t arg0, uint32_t arg1)
 							} while (t1 != 1u);
 						}
 					}
-					eax = VertexBufferLockSpace(2u, MEM32(ebx + 0xCu), frame + 0x30u);
+					vertices = VertexBufferLockSpace(2u, MEM32(ebx + 0xCu), frame + 0x30u);
 					ecx = (MEM32(ebx + 0xCu) * 3u) << 3;
-					edi = eax;
+					vertices_2 = vertices;
 					eax_2 = (uint8_t)ecx;
 					ecx = ecx >> 2;
 					esi = frame + 0x74u;
-					x86_rep_movs32(edi, esi, ecx);
-					x86_rep_movs8(edi + ecx * 4u, esi + ecx * 4u, 0u);
+					x86_rep_movs32(vertices_2, esi, ecx);
+					x86_rep_movs8(vertices_2 + ecx * 4u, esi + ecx * 4u, 0u);
 					DoNothing();
 					VertexBufferSetStream(2u);
 					x86_call(D3DDevice_SetIndices, 0x00145820u, 2, 0u, local->at_30);
@@ -2213,7 +2213,7 @@ typedef volatile struct
 uint32_t vcMesh_LoadChunk(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
 	vcMesh_LoadChunk_Locals *local = NULL;
-	uint32_t count_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0;
+	uint32_t count_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, vertex_buffer = 0, vertices = 0, vertices_2 = 0;
 	uint32_t stack = 0;
 
 	g_esp = g_esp - 0x24u;
@@ -2337,18 +2337,18 @@ uint32_t vcMesh_LoadChunk(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t 
 		edx = g_edx;
 		eax = MEM32(ebx + 4u) * MEM32(ebp);
 		local->at_0 = eax;
-		VertexBufferCreate(eax, 0x18u, &eax, &ignored, &edx);
-		MEM32(ebx + 0x10u) = eax;
+		VertexBufferCreate(eax, 0x18u, &vertex_buffer, &ignored, &edx);
+		MEM32(ebx + 0x10u) = vertex_buffer;
 		g_edx = edx;
-		x86_call(D3DVertexBuffer_Lock2, 0x00145DE4u, 2, eax, 0u);
+		x86_call(D3DVertexBuffer_Lock2, 0x00145DE4u, 2, vertex_buffer, 0u);
 		eax = g_eax;
 		edx = g_edx;
 		vcFileReadIfOpen(esi, eax, (local->at_0 * 3u) << 3);
 		eax = MEM32(ebp);
 		local->at_0 = eax;
-		VertexBufferCreate(eax, 0xCu, &eax, &ignored, &edx);
-		MEM32(ebx + 0x14u) = eax;
-		x86_call(D3DVertexBuffer_Lock2, 0x00145E1Au, 2, eax, 0u);
+		VertexBufferCreate(eax, 0xCu, &vertex_buffer, &ignored, &edx);
+		MEM32(ebx + 0x14u) = vertex_buffer;
+		x86_call(D3DVertexBuffer_Lock2, 0x00145E1Au, 2, vertex_buffer, 0u);
 		eax = g_eax;
 		vcFileReadIfOpen(esi, eax, (local->at_0 * 3u) << 2);
 	}
@@ -2361,23 +2361,23 @@ uint32_t vcMesh_LoadChunk(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t 
 	}
 	if ((MEM8(edi + 0x68u) & 4u) == 0u)
 	{
-		eax = VertexBufferLockSpace(4u, MEM32(ebp), frame + 0x14u);
+		vertices_2 = VertexBufferLockSpace(4u, MEM32(ebp), frame + 0x14u);
 		ecx = local->at_14[0];
-		ebx = eax;
+		vertices = vertices_2;
 		MEM32(edi + 0x60u) = 4u;
 		MEM32(edi + 0x64u) = ecx;
 		vcFileReadU32(esi, frame);
-		vcFileReadIfOpen(esi, ebx, MEM32(ebp) << 5);
+		vcFileReadIfOpen(esi, vertices, MEM32(ebp) << 5);
 	}
 	else
 	{
-		eax = VertexBufferLockSpace(3u, MEM32(ebp), frame + 0x14u);
+		vertices_2 = VertexBufferLockSpace(3u, MEM32(ebp), frame + 0x14u);
 		edx = local->at_14[0];
-		ebx = eax;
+		vertices = vertices_2;
 		MEM32(edi + 0x60u) = 3u;
 		MEM32(edi + 0x64u) = edx;
 		vcFileReadU32(esi, frame);
-		vcFileReadIfOpen(esi, ebx, (MEM32(ebp) * 3u) << 3);
+		vcFileReadIfOpen(esi, vertices, (MEM32(ebp) * 3u) << 3);
 	}
 	DoNothing();
 	g_esp = g_esp + 0x24u;
@@ -2620,7 +2620,7 @@ typedef volatile struct
 uint32_t MeshDrawIndexedGeometry(uint32_t edx, uint32_t object, uint32_t arg1, uint32_t material, uint32_t batch, uint32_t camera, uint32_t item)
 {
 	MeshDrawIndexedGeometry_Locals *local = NULL;
-	uint32_t batch_2 = 0, camera_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, frame = 0, item_2 = 0, material_3 = 0, shader_handle = 0, vc_object = 0;
+	uint32_t batch_2 = 0, camera_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, frame = 0, item_2 = 0, material_3 = 0, shader_handle = 0, shader_handle_2 = 0, vc_object = 0;
 	uint32_t saved_arg1 = 0, saved_object = 0;
 	float stack = 0;
 	double f0 = 0;
@@ -2639,14 +2639,14 @@ uint32_t MeshDrawIndexedGeometry(uint32_t edx, uint32_t object, uint32_t arg1, u
 	if ((MEM8(material_3 + 0x34u) & 0x40u) != 0u || (MEM8(ebx + 8u) & 4u) != 0u)
 	{
 		edx = VertexShaderSelectSlot(edx, 3u);
-		eax = VertexShaderGetHandle(3u);
-		esi = eax;
+		shader_handle_2 = VertexShaderGetHandle(3u);
+		esi = shader_handle_2;
 	}
 	else
 	{
 		VertexShaderSelectSlot(edx, 4u);
-		eax = VertexShaderGetHandle(4u);
-		esi = eax;
+		shader_handle_2 = VertexShaderGetHandle(4u);
+		esi = shader_handle_2;
 		edx = vcMeshSetShaderConstants(vc_object, material_3);
 	}
 	batch_2 = batch;

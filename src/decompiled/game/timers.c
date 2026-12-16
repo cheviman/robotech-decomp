@@ -38,7 +38,7 @@ uint32_t TimerGet(uint32_t timer_slot)
    PlayerTimerSetText. */
 uint32_t TimerUpdate(uint32_t timer_slot)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, mission_timer = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, formatted_text = 0, mission_timer = 0;
 	uint32_t t1 = 0, t2 = 0;
 
 	mission_timer = timer_slot * 3u * 8u + MissionTimers_VA;
@@ -58,8 +58,8 @@ uint32_t TimerUpdate(uint32_t timer_slot)
 		edx = (int32_t)eax >> 31;
 		t2 = x86_srem64(edx, eax, 0x3Cu);
 		x86_call(vcFormatAppend_entry, 0x0001E7A2u, 3, ClockFormat_VA, x86_sdiv64(edx, eax, 0x3Cu), t2);
-		eax = vcFormatLast();
-		mission_timer = PlayerTimerSetText(0u, eax, 0xFFFFFFFFu, 0x41A00000u, 1u);
+		formatted_text = vcFormatLast();
+		mission_timer = PlayerTimerSetText(0u, formatted_text, 0xFFFFFFFFu, 0x41A00000u, 1u);
 	}
 	return mission_timer;
 }

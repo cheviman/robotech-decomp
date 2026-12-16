@@ -378,7 +378,7 @@ uint32_t vcStringManager_Copy(uint32_t edx, uint32_t handle, uint32_t source)
 
 /* A text of a vcStringManager by its number: its record's offset (each record 0x14 bytes, the name in 16
    and the offset) from where its texts start. 0 for a number past its count or a record without a text. */
-void vcStringManagerGetText(uint32_t manager, uint32_t number, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
+void vcStringManagerGetText(uint32_t manager, uint32_t number, uint32_t *p_text, uint32_t *p_ecx, uint32_t *p_edx)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, manager_2 = 0, number_2 = 0;
 
@@ -442,7 +442,7 @@ void vcStringManagerGetText(uint32_t manager, uint32_t number, uint32_t *p_eax, 
 	if (MEM32(edx + 0x10u) <= number_2)
 	{
 		eax = 0u;
-		*p_eax = eax;
+		*p_text = eax;
 		*p_ecx = ecx;
 		*p_edx = edx;
 		return;
@@ -454,14 +454,14 @@ void vcStringManagerGetText(uint32_t manager, uint32_t number, uint32_t *p_eax, 
 		if ((int32_t)MEM32(edx + eax + 0x10u) <= -1)
 		{
 			eax = 0u;
-			*p_eax = eax;
+			*p_text = eax;
 			*p_ecx = ecx;
 			*p_edx = edx;
 			return;
 		}
 		ecx = MEM32(ebx + 4u);
 		eax = MEM32(MEM32(ebx + 0xCu) + eax + 0x10u) + ecx;
-		*p_eax = eax;
+		*p_text = eax;
 		*p_ecx = ecx;
 		*p_edx = edx;
 		return;
@@ -474,14 +474,14 @@ void vcStringManagerGetText(uint32_t manager, uint32_t number, uint32_t *p_eax, 
 		if ((int32_t)MEM32(edx + eax + 0x10u) <= -1)
 		{
 			eax = 0u;
-			*p_eax = eax;
+			*p_text = eax;
 			*p_ecx = ecx;
 			*p_edx = edx;
 			return;
 		}
 		ecx = MEM32(ebx + 4u);
 		eax = MEM32(MEM32(ebx + 0xCu) + eax + 0x10u) + ecx;
-		*p_eax = eax;
+		*p_text = eax;
 		*p_ecx = ecx;
 		*p_edx = edx;
 		return;
@@ -495,14 +495,14 @@ void vcStringManagerGetText(uint32_t manager, uint32_t number, uint32_t *p_eax, 
 	if ((int32_t)MEM32(edx + eax + 0x10u) <= -1)
 	{
 		eax = 0u;
-		*p_eax = eax;
+		*p_text = eax;
 		*p_ecx = ecx;
 		*p_edx = edx;
 		return;
 	}
 	ecx = MEM32(ebx + 4u);
 	eax = MEM32(MEM32(ebx + 0xCu) + eax + 0x10u) + ecx;
-	*p_eax = eax;
+	*p_text = eax;
 	*p_ecx = ecx;
 	*p_edx = edx;
 }
@@ -654,12 +654,12 @@ void ObjectAddString(uint32_t object_handle, uint32_t name, uint32_t text, uint3
 
 /* Passes the string number in arg0 and the string manager at 0x23D284 to vcStringManagerGetText and
    returns the text through the out-pointers. */
-void vcStringManagerGetTextById(uint32_t text_number, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
+void vcStringManagerGetTextById(uint32_t text_number, uint32_t *p_text, uint32_t *p_ecx, uint32_t *p_edx)
 {
 	uint32_t number = 0;
 
 	number = text_number;
-	vcStringManagerGetText(CurrentStringManager, number, p_eax, p_ecx, p_edx);
+	vcStringManagerGetText(CurrentStringManager, number, p_text, p_ecx, p_edx);
 }
 
 /* Fills the global buffer 0x23D274 with a random number string via crt_sprintf of vcRandomCosmetic
@@ -667,26 +667,26 @@ void vcStringManagerGetTextById(uint32_t text_number, uint32_t *p_eax, uint32_t 
    the buffer. */
 uint32_t vcGenerateUniqueRandomName(uint32_t search_handle)
 {
-	uint32_t eax = 0, edx = 0, esi = 0;
+	uint32_t edx = 0, entry_index = 0, esi = 0, random_number = 0;
 	uint32_t saved_search_handle = 0;
 
 	saved_search_handle = search_handle;
-	eax = vcRandomCosmetic();
-	edx = x86_urem64(0u, eax, 0x186A0u);
+	random_number = vcRandomCosmetic();
+	edx = x86_urem64(0u, random_number, 0x186A0u);
 	g_edx = edx;
 	x86_call(crt_sprintf, 0x0011216Fu, 3, RandomNameBuffer_VA, FormatUniqueRandomName_VA, edx);
 	esi = saved_search_handle;
-	eax = vcObjectCacheFindNamedEntryIndex(esi, RandomNameBuffer_VA);
-	if (eax != 0xFFFFFFFFu)
+	entry_index = vcObjectCacheFindNamedEntryIndex(esi, RandomNameBuffer_VA);
+	if (entry_index != 0xFFFFFFFFu)
 	{
 		do
 		{
-			eax = vcRandomCosmetic();
-			edx = x86_urem64(0u, eax, 0x186A0u);
+			random_number = vcRandomCosmetic();
+			edx = x86_urem64(0u, random_number, 0x186A0u);
 			g_edx = edx;
 			x86_call(crt_sprintf, 0x001121A4u, 3, RandomNameBuffer_VA, FormatUniqueRandomName_VA, edx);
-			eax = vcObjectCacheFindNamedEntryIndex(esi, RandomNameBuffer_VA);
-		} while (eax != 0xFFFFFFFFu);
+			entry_index = vcObjectCacheFindNamedEntryIndex(esi, RandomNameBuffer_VA);
+		} while (entry_index != 0xFFFFFFFFu);
 	}
 	return RandomNameBuffer_VA;
 }

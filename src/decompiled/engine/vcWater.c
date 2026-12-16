@@ -85,17 +85,17 @@ uint32_t vcWater_Reload(uint32_t file, uint32_t version, uint32_t water)
    what to count, the sizes of the objects at +0xF8 and +0xBC. */
 uint32_t vcWater_GetSize(uint32_t water, uint32_t what)
 {
-	uint32_t eax = 0, ebp = 0, esi = 0, vc_water = 0, what_2 = 0;
+	uint32_t eax = 0, esi = 0, size = 0, size_2 = 0, vc_water = 0, what_2 = 0;
 
 	what_2 = what;
 	vc_water = water;
 	esi = (((uint32_t)vcWater_rows(vc_water) + vcWater_columns(vc_water) + 0x11u) * 5u) << 2;
 	if (what_2 == 0u)
 		return esi;
-	eax = vcObjectGetSize(vcWater_second_material(vc_water), what_2);
-	ebp = eax;
+	size = vcObjectGetSize(vcWater_second_material(vc_water), what_2);
+	size_2 = size;
 	eax = vcObjectGetSize(vcWater_material(vc_water), what_2);
-	eax += esi + ebp;
+	eax += esi + size_2;
 	return eax;
 }
 
@@ -113,7 +113,7 @@ uint32_t WaterQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 	uint32_t zero = 0;
 	uint32_t camera_2 = 0, draw_record = 0, draw_record_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0;
 	uint32_t stack_7C = 0, stack = 0;
-	double f0 = 0;
+	double dot_product = 0;
 
 	g_esp = g_esp - 0x78u;
 	frame = g_esp;
@@ -179,8 +179,8 @@ uint32_t WaterQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 	DrawRecord_draw(draw_record) = WaterDraw_VA;
 	MEM32(draw_record + 0x48u) = 0u;
 	DrawRecord_sort_order(draw_record) = MEM32(ebx + 0x40u);
-	f0 = Vector3Dot(frame + 0x18u, frame);
-	DrawRecord_depth(draw_record) = (float)x87_round(f0 - (double)local->at_24);
+	dot_product = Vector3Dot(frame + 0x18u, frame);
+	DrawRecord_depth(draw_record) = (float)x87_round(dot_product - (double)local->at_24);
 	Matrix4x4_xx(DrawRecord_transform_VA(draw_record)) = MEMF(edi);
 	Matrix4x4_xy(DrawRecord_transform_VA(draw_record)) = MEMF(edi + 0xCu);
 	Matrix4x4_xz(DrawRecord_transform_VA(draw_record)) = MEMF(edi + 0x18u);
@@ -207,7 +207,7 @@ uint32_t WaterQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 /* Sets the material a water draws with (vcWater.material), moving the references. */
 void WaterSetMaterial(uint32_t handle, uint32_t object_handle)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, handle_2 = 0;
+	uint32_t ecx = 0, edi = 0, handle_2 = 0, object_handle_2 = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -225,8 +225,8 @@ void WaterSetMaterial(uint32_t handle, uint32_t object_handle)
 	else
 		edi = vcObjectCacheData;
 	vcObjectRelease(MEM32(edi + 0xBCu));
-	eax = vcObjectAddRef(object_handle);
-	MEM32(edi + 0xBCu) = eax;
+	object_handle_2 = vcObjectAddRef(object_handle);
+	MEM32(edi + 0xBCu) = object_handle_2;
 	vcObjectMarkChanged(handle_2);
 }
 
@@ -234,7 +234,7 @@ void WaterSetMaterial(uint32_t handle, uint32_t object_handle)
    2 multiplied, 3 multiplied and doubled, 0 not drawn). */
 void WaterSetSecondMaterial(uint32_t handle, uint32_t object_handle, uint32_t value)
 {
-	uint32_t eax = 0, esi = 0, handle_2 = 0;
+	uint32_t eax = 0, esi = 0, handle_2 = 0, object_handle_2 = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -252,8 +252,8 @@ void WaterSetSecondMaterial(uint32_t handle, uint32_t object_handle, uint32_t va
 	else
 		esi = vcObjectCacheData;
 	vcObjectRelease(MEM32(esi + 0xF8u));
-	eax = vcObjectAddRef(object_handle);
-	MEM32(esi + 0xF8u) = eax;
+	object_handle_2 = vcObjectAddRef(object_handle);
+	MEM32(esi + 0xF8u) = object_handle_2;
 	MEM32(esi + 0x11Cu) = value;
 }
 
@@ -336,9 +336,9 @@ void WaterSetRippleParticles(uint32_t handle, uint32_t object_handle)
 		vcObjectMarkChanged(handle_2);
 		return;
 	}
-	eax = vcObjectAddRef(object_handle_2);
-	MEM32(esi + 0x120u) = eax;
-	vcSceneObjectChangeFlags(eax, 0u, 0x14u);
+	object_handle_2 = vcObjectAddRef(object_handle_2);
+	MEM32(esi + 0x120u) = object_handle_2;
+	vcSceneObjectChangeFlags(object_handle_2, 0u, 0x14u);
 	edx = g_edx;
 	eax = MEM32(esi + 0x120u);
 	if (eax != vcObjectCacheHandle)
@@ -453,9 +453,9 @@ void ObjectSetSecondarySceneObject(uint32_t handle, uint32_t object_handle)
 		vcObjectMarkChanged(handle_2);
 		return;
 	}
-	eax = vcObjectAddRef(object_handle_2);
-	MEM32(esi + 0x124u) = eax;
-	vcSceneObjectChangeFlags(eax, 0u, 0x14u);
+	object_handle_2 = vcObjectAddRef(object_handle_2);
+	MEM32(esi + 0x124u) = object_handle_2;
+	vcSceneObjectChangeFlags(object_handle_2, 0u, 0x14u);
 	edx = g_edx;
 	eax = MEM32(esi + 0x124u);
 	if (eax != vcObjectCacheHandle)
@@ -546,7 +546,7 @@ uint32_t WaterEmitSplash(uint32_t handle, uint32_t position, uint32_t particle_v
    back 1. */
 uint32_t vcWater_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t water)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, file_2 = 0, vc_water = 0, version_2 = 0, version_3 = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, file_2 = 0, object_handle = 0, object_handle_2 = 0, vc_water = 0, version_2 = 0, version_3 = 0;
 	uint32_t saved_eax_3 = 0, saved_eax_4 = 0, saved_eax = 0, saved_eax_2 = 0, saved_eax_5 = 0, saved_eax_6 = 0, saved_handle = 0;
 
 	saved_handle = handle;
@@ -554,9 +554,9 @@ uint32_t vcWater_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t
 	if (version_2 <= 1u)
 		return 0u;
 	file_2 = file;
-	eax = vcObjectLoad(file_2);
+	object_handle = vcObjectLoad(file_2);
 	vc_water = water;
-	ebp = eax;
+	object_handle_2 = object_handle;
 	eax = vc_water + 0xE0u;
 	saved_eax = eax;
 	vcFileReadU32(file_2, eax);
@@ -585,8 +585,8 @@ uint32_t vcWater_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t
 	}
 	else
 	{
-		eax = vcObjectLoad(file_2);
-		ebx = eax;
+		object_handle = vcObjectLoad(file_2);
+		ebx = object_handle;
 		vcFileReadU32(file_2, vc_water + 0x11Cu);
 		eax = 0u;
 	}
@@ -603,15 +603,15 @@ uint32_t vcWater_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t
 	}
 	else
 	{
-		eax = vcObjectLoad(file_2);
-		vcObjectRelease(eax);
-		eax = vcObjectLoad(file_2);
-		vcObjectRelease(eax);
+		object_handle = vcObjectLoad(file_2);
+		vcObjectRelease(object_handle);
+		object_handle = vcObjectLoad(file_2);
+		vcObjectRelease(object_handle);
 	}
 	edi = saved_handle;
-	WaterSetMaterial(edi, ebp);
+	WaterSetMaterial(edi, object_handle_2);
 	WaterSetSecondMaterial(edi, ebx, vcWater_second_material_on(vc_water));
-	vcObjectRelease(ebp);
+	vcObjectRelease(object_handle_2);
 	vcObjectRelease(ebx);
 	WaterInit(edi, MEM32(saved_eax_3), MEM32(saved_eax_4), MEM32(saved_eax), MEM32(saved_eax_2), MEM32(saved_eax_5), MEM32(saved_eax_6));
 	vcObjectClearChanged(edi);
@@ -715,7 +715,7 @@ uint32_t vcWater_Register(void)
 
 /* Hands back the number, from 1, of a vertex's slope shape (its four neighbours' heights) in
    GridSlopeKeys, adding it when new. */
-void WaterSlopeKeyFindOrAdd(uint32_t grid, uint32_t positions, uint32_t left_column, uint32_t left_row, uint32_t right_column, uint32_t right_row, uint32_t below_column, uint32_t below_row, uint32_t above_column, uint32_t above_row, uint32_t *p_eax, uint32_t *p_edi)
+void WaterSlopeKeyFindOrAdd(uint32_t grid, uint32_t positions, uint32_t left_column, uint32_t left_row, uint32_t right_column, uint32_t right_row, uint32_t below_column, uint32_t below_row, uint32_t above_column, uint32_t above_row, uint32_t *p_slope_number, uint32_t *p_edi)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, positions_2 = 0;
 	float stack = 0, stack_8 = 0, stack_C = 0;
@@ -738,7 +738,7 @@ void WaterSlopeKeyFindOrAdd(uint32_t grid, uint32_t positions, uint32_t left_col
 			if (f0 == FLOAT_AT(esi - 4u) && stack_C == FLOAT_AT(esi) && stack_8 == FLOAT_AT(esi + 4u) && stack == FLOAT_AT(esi + 8u))
 			{
 				eax = ecx + 1u;
-				*p_eax = eax;
+				*p_slope_number = eax;
 				return;
 			}
 			ecx++;
@@ -753,7 +753,7 @@ void WaterSlopeKeyFindOrAdd(uint32_t grid, uint32_t positions, uint32_t left_col
 	MEMF(eax + GridSlopeKey_above_height_VA(GridSlopeKeys_VA)) = stack;
 	GridSlopeKeyCount = edx;
 	eax = edx;
-	*p_eax = eax;
+	*p_slope_number = eax;
 }
 
 /* Lays out the water's grid of vertices flat over its width and depth with their texture coordinates,
@@ -897,7 +897,7 @@ typedef volatile struct
 void WaterBuildMesh(uint32_t water)
 {
 	WaterBuildMesh_Locals *local = NULL;
-	uint32_t columns = 0, columns_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, vc_water = 0, vc_water_3 = 0;
+	uint32_t color = 0, columns = 0, columns_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, slope_number = 0, vc_water = 0, vc_water_3 = 0, vertex_buffer = 0;
 	uint32_t saved_water = 0;
 	double f0 = 0;
 
@@ -905,8 +905,8 @@ void WaterBuildMesh(uint32_t water)
 	frame = g_esp;
 	local = (WaterBuildMesh_Locals *)XBOX_PTR(frame);
 	saved_water = water;
-	eax = ColorGetPackedVertexColor();
-	ColorAveragePacked(0xFFFFFFu, eax, &ignored, &ignored_2, &edx);
+	color = ColorGetPackedVertexColor();
+	ColorAveragePacked(0xFFFFFFu, color, &ignored, &ignored_2, &edx);
 	vc_water_3 = saved_water;
 	esi = (vcWater_rows(vc_water_3) + 1u) * (vcWater_columns(vc_water_3) + 1u);
 	g_edx = edx;
@@ -951,8 +951,8 @@ void WaterBuildMesh(uint32_t water)
 					if (FLOAT_AT(local->at_0[2]) == 0.0f)
 					{
 						eax = edi - 1u;
-						WaterSlopeKeyFindOrAdd(vc_water_3, local->at_0[0], eax, esi, eax + 2u, esi, edi, esi - 1u, edi, esi + 1u, &eax, &edi);
-						MEM32(ebx) = eax;
+						WaterSlopeKeyFindOrAdd(vc_water_3, local->at_0[0], eax, esi, eax + 2u, esi, edi, esi - 1u, edi, esi + 1u, &slope_number, &edi);
+						MEM32(ebx) = slope_number;
 					}
 					columns = vcWater_columns(vc_water_3);
 					ebx += 4u;
@@ -965,10 +965,10 @@ void WaterBuildMesh(uint32_t water)
 			esi++;
 		} while (esi < (uint32_t)vcWater_rows(vc_water_3));
 	}
-	VertexBufferCreate(local->at_0[6], 0x20u, &eax, &ignored_2, &vc_water);
-	vcWater_vertex_buffer(vc_water_3) = eax;
+	VertexBufferCreate(local->at_0[6], 0x20u, &vertex_buffer, &ignored_2, &vc_water);
+	vcWater_vertex_buffer(vc_water_3) = vertex_buffer;
 	g_edx = vc_water;
-	x86_call(D3DVertexBuffer_Lock2, 0x001423CBu, 2, eax, 0u);
+	x86_call(D3DVertexBuffer_Lock2, 0x001423CBu, 2, vertex_buffer, 0u);
 	eax = g_eax;
 	vc_water = g_edx;
 	local->at_0[2] = eax;
@@ -1056,7 +1056,7 @@ typedef volatile struct
 uint32_t WaterDraw(uint32_t camera, uint32_t item)
 {
 	WaterDraw_Locals *local = NULL;
-	uint32_t camera_3 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item_2 = 0;
+	uint32_t camera_3 = 0, color = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item_2 = 0;
 	uint32_t saved_item = 0, saved_camera = 0;
 	float stack_9C = 0;
 	uint32_t t2 = 0, t3 = 0;
@@ -1087,10 +1087,10 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 	if ((int32_t)vcGameTime < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
 	stack_9C = (float)x87_round(f0 * 0.001f);
-	eax = ColorGetPackedVertexColor();
-	ColorAveragePacked(0xFFFFFFu, eax, &eax, &ignored, &ignored_2);
+	color = ColorGetPackedVertexColor();
+	ColorAveragePacked(0xFFFFFFu, color, &color, &ignored, &ignored_2);
 	f0 = (double)(int32_t)MEM32(edi + 0xE0u);
-	esi = (MEM32(edi + 0xF4u) << 24) | eax;
+	esi = (MEM32(edi + 0xF4u) << 24) | color;
 	if ((int32_t)MEM32(edi + 0xE0u) < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
 	f0 = x87_round(FLOAT_AT(edi + 0xE8u) / f0);

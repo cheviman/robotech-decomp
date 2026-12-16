@@ -13,13 +13,13 @@
 /* Whether the level has two PlayerStandInEntityNodes (the first two found), as a two player level has. */
 uint32_t LevelHasTwoPlayerStandIns(void)
 {
-	uint32_t eax = 0;
+	uint32_t node_handle = 0;
 
-	eax = PlayerStandInEntityNodeFindNthPlayer(0u);
-	if (eax != 0u)
+	node_handle = PlayerStandInEntityNodeFindNthPlayer(0u);
+	if (node_handle != 0u)
 	{
-		eax = PlayerStandInEntityNodeFindNthPlayer(1u);
-		if (eax != 0u)
+		node_handle = PlayerStandInEntityNodeFindNthPlayer(1u);
+		if (node_handle != 0u)
 			return 1u;
 	}
 	return 0u;
@@ -115,7 +115,7 @@ uint32_t LevelIsOpen(uint32_t level)
 {
 	uint8_t ebx = 0;
 	uint16_t eax_2 = 0, esi_2 = 0;
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, level_2 = 0;
+	uint32_t cheat_on = 0, eax = 0, ecx = 0, edx = 0, esi = 0, level_2 = 0, level_count = 0;
 	uint32_t t1 = 0;
 
 	level_2 = level;
@@ -123,16 +123,16 @@ uint32_t LevelIsOpen(uint32_t level)
 	esi = t1;
 	if (t1 == 0u || (MEM8(esi) & 4u) != 0u)
 		return 0u;
-	eax = CheatIsOn(2u);
-	if (eax != 0u || LevelsAllOpen != 0u)
+	cheat_on = CheatIsOn(2u);
+	if (cheat_on != 0u || LevelsAllOpen != 0u)
 		return 1u;
 	eax = MEM32(esi);
 	if ((eax & 0x80000u) != 0u)
 	{
 		if ((eax & 0x20u) == 0u)
 		{
-			eax = CheatIsOn(0x100u);
-			if (eax == 0u)
+			cheat_on = CheatIsOn(0x100u);
+			if (cheat_on == 0u)
 				return 0u;
 		}
 		return 1u;
@@ -170,9 +170,9 @@ uint32_t LevelIsOpen(uint32_t level)
 			return 0u;
 		return 1u;
 	}
-	eax = LevelCount();
+	level_count = LevelCount();
 	ecx = 0u;
-	if ((int32_t)eax <= 0)
+	if ((int32_t)level_count <= 0)
 		return 1u;
 	edx = Levels_VA;
 	do
@@ -185,7 +185,7 @@ uint32_t LevelIsOpen(uint32_t level)
 		}
 		edx += 0x54u;
 		ecx++;
-	} while ((int32_t)ecx < (int32_t)eax);
+	} while ((int32_t)ecx < (int32_t)level_count);
 	return 1u;
 }
 
@@ -251,13 +251,13 @@ uint32_t LevelGetChapter(uint32_t level)
 /* Whether a level is finished, or every one is with the code that unlocks every mission (Cheats' 2). */
 uint32_t LevelCountsAsFinished(uint32_t level)
 {
-	uint32_t eax = 0;
+	uint32_t cheat_on = 0, eax = 0;
 	uint32_t saved_level = 0;
 	uint32_t t1 = 0;
 
 	saved_level = level;
-	eax = CheatIsOn(2u);
-	if (eax != 0u)
+	cheat_on = CheatIsOn(2u);
+	if (cheat_on != 0u)
 		return 1u;
 	t1 = Levels(saved_level);
 	eax = t1;
@@ -387,9 +387,9 @@ uint32_t LevelGetFlags(uint32_t level_index)
    are finished. */
 uint32_t LevelRequirementsMet(uint32_t level)
 {
-	uint8_t eax_2 = 0, ebx = 0;
+	uint8_t eax = 0, ebx = 0;
 	uint16_t eax_3 = 0, esi_2 = 0;
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, level_2 = 0;
+	uint32_t ecx = 0, edx = 0, esi = 0, level_2 = 0, level_count = 0;
 	uint32_t t1 = 0;
 
 	level_2 = level;
@@ -397,10 +397,10 @@ uint32_t LevelRequirementsMet(uint32_t level)
 	esi = t1;
 	if (t1 != 0u)
 	{
-		eax_2 = (uint8_t)MEM32(esi);
-		if ((eax_2 & 4u) != 0u)
+		eax = (uint8_t)MEM32(esi);
+		if ((eax & 4u) != 0u)
 			return 0u;
-		if ((eax_2 & 8u) == 0u)
+		if ((eax & 8u) == 0u)
 		{
 			eax_3 = MEM16(esi + 4u);
 			ecx = 1u;
@@ -433,9 +433,9 @@ uint32_t LevelRequirementsMet(uint32_t level)
 				return 0u;
 			return 1u;
 		}
-		eax = LevelCount();
+		level_count = LevelCount();
 		ecx = 0u;
-		if ((int32_t)eax <= 0)
+		if ((int32_t)level_count <= 0)
 			return 1u;
 		edx = Levels_VA;
 		do
@@ -448,7 +448,7 @@ uint32_t LevelRequirementsMet(uint32_t level)
 			}
 			edx += 0x54u;
 			ecx++;
-		} while ((int32_t)ecx < (int32_t)eax);
+		} while ((int32_t)ecx < (int32_t)level_count);
 		return 1u;
 	}
 	return 0u;
@@ -460,7 +460,7 @@ uint32_t LevelRequirementsMet(uint32_t level)
    itself. -1 for none. */
 uint32_t LevelNext(uint32_t level)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, level_2 = 0;
+	uint32_t cheat_on = 0, eax = 0, ecx = 0, edi = 0, esi = 0, level_2 = 0, met = 0;
 
 	level_2 = level;
 	if ((int32_t)level_2 >= 0x32)
@@ -476,8 +476,8 @@ uint32_t LevelNext(uint32_t level)
 			return 0xFFFFFFFFu;
 		return 0x36u;
 	}
-	eax = CheatIsOn(2u);
-	if (eax == 0u)
+	cheat_on = CheatIsOn(2u);
+	if (cheat_on == 0u)
 	{
 		edi = level_2 + 1u;
 		if ((int32_t)edi < 0x32)
@@ -485,8 +485,8 @@ uint32_t LevelNext(uint32_t level)
 			esi = Levels(edi);
 			do
 			{
-				eax = LevelRequirementsMet(edi);
-				if (eax != 0u && (esi == 0u || (MEM32(esi) & 1u) == 0u))
+				met = LevelRequirementsMet(edi);
+				if (met != 0u && (esi == 0u || (MEM32(esi) & 1u) == 0u))
 					return edi;
 				esi += 0x54u;
 				edi++;
@@ -498,8 +498,8 @@ uint32_t LevelNext(uint32_t level)
 		edi = Levels_VA;
 		for (;;)
 		{
-			eax = LevelRequirementsMet(esi);
-			if (eax != 0u && (edi == 0u || (MEM32(edi) & 1u) == 0u))
+			met = LevelRequirementsMet(esi);
+			if (met != 0u && (edi == 0u || (MEM32(edi) & 1u) == 0u))
 				break;
 			esi++;
 			edi += 0x54u;
@@ -888,7 +888,7 @@ void LevelMusicPlayAction(uint32_t level_handle, uint32_t action, uint32_t *p_ea
    object's +0x88 field is set, and bit 0 when LevelTerrainGetObject returns non-zero. */
 uint32_t LevelObjectGetTypeFlags(void)
 {
-	uint32_t eax = 0, edi = 0, edx = 0, esi = 0, frame = 0;
+	uint32_t eax = 0, edi = 0, edx = 0, esi = 0, frame = 0, object_name = 0, terrain = 0;
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
@@ -913,8 +913,8 @@ uint32_t LevelObjectGetTypeFlags(void)
 	}
 	else
 		esi = vcObjectCacheData;
-	eax = vcObjectGetName(eax);
-	x86_call(crt_strncpy, 0x00027245u, 3, frame, eax, 0x14u);
+	object_name = vcObjectGetName(eax);
+	x86_call(crt_strncpy, 0x00027245u, 3, frame, object_name, 0x14u);
 	x86_call(crt_strlwr, 0x0002724Fu, 1, frame);
 	eax = x86_call(crt_strstr, 0x0002725Eu, 2, frame, MenuText_VA);
 	if (eax != 0u)
@@ -935,8 +935,8 @@ uint32_t LevelObjectGetTypeFlags(void)
 		g_esp = g_esp + 0x18u;
 		return edi;
 	}
-	eax = LevelTerrainGetObject();
-	if (eax != 0u)
+	terrain = LevelTerrainGetObject();
+	if (terrain != 0u)
 	{
 		edi |= 1u;
 		LevelTypeFlags = edi;
@@ -1034,15 +1034,15 @@ uint32_t LevelGroupCompletedCountGet(uint32_t level_index)
    passes LevelIsBoss, starting from 0xF423F. */
 uint32_t LevelGroupCompletedCountMinimum(void)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, is_boss = 0;
 
 	ebx = 0xF423Fu;
 	edi = SavedGameGroupCounts_VA;
 	esi = LevelGroupLevels_VA;
 	do
 	{
-		eax = LevelIsBoss(MEM32(esi));
-		if (eax != 0u)
+		is_boss = LevelIsBoss(MEM32(esi));
+		if (is_boss != 0u)
 		{
 			eax = (int16_t)MEM16(edi);
 			if ((int32_t)eax <= (int32_t)ebx)
@@ -1094,16 +1094,16 @@ void LevelStatsReset(void)
    is open and not finished, or 0 if none is. */
 uint32_t LevelFindFirstOpenUnfinished(void)
 {
-	uint32_t eax = 0, esi = 0;
+	uint32_t esi = 0, finished = 0, open = 0;
 
 	esi = 0u;
 	for (;;)
 	{
-		eax = LevelIsOpen(esi);
-		if (eax != 0u)
+		open = LevelIsOpen(esi);
+		if (open != 0u)
 		{
-			eax = LevelIsFinished(esi);
-			if (eax == 0u)
+			finished = LevelIsFinished(esi);
+			if (finished == 0u)
 				break;
 		}
 		esi++;
@@ -1163,7 +1163,7 @@ void LevelSelectDestroy(uint32_t eax, uint32_t edx, uint32_t screen_handle)
 uint32_t LevelCycleUntilOpen(uint32_t screen_handle, uint32_t screen, uint32_t backward, uint32_t opened)
 {
 	uint32_t negative = 0, overflow = 0;
-	uint32_t chapter = 0, eax = 0, ebx = 0, edi = 0, ignored = 0, level_index = 0, level_select_screen = 0;
+	uint32_t chapter = 0, eax = 0, ebx = 0, edi = 0, ignored = 0, level_index = 0, level_select_screen = 0, open = 0;
 	uint32_t saved_screen_handle = 0;
 
 	saved_screen_handle = screen_handle;
@@ -1198,8 +1198,8 @@ uint32_t LevelCycleUntilOpen(uint32_t screen_handle, uint32_t screen, uint32_t b
 				LevelSelectScreen_chapter(level_select_screen) = ebx;
 			else
 				LevelSelectScreen_chapter(level_select_screen) = eax;
-			eax = LevelIsOpen(ChapterLevelRange_first_level(LevelSelectChapterRanges((uint32_t)LevelSelectScreen_chapter(level_select_screen))));
-		} while (eax == 0u);
+			open = LevelIsOpen(ChapterLevelRange_first_level(LevelSelectChapterRanges((uint32_t)LevelSelectScreen_chapter(level_select_screen))));
+		} while (open == 0u);
 		eax = LevelSelectScreen_chapter(level_select_screen);
 		if (chapter != eax)
 		{
@@ -1216,8 +1216,8 @@ uint32_t LevelCycleUntilOpen(uint32_t screen_handle, uint32_t screen, uint32_t b
 			LevelSelectScreen_chapter(level_select_screen) = eax;
 		else
 			LevelSelectScreen_chapter(level_select_screen) = edi;
-		eax = LevelIsOpen(ChapterLevelRange_first_level(LevelSelectChapterRanges((uint32_t)LevelSelectScreen_chapter(level_select_screen))));
-	} while (eax == 0u);
+		open = LevelIsOpen(ChapterLevelRange_first_level(LevelSelectChapterRanges((uint32_t)LevelSelectScreen_chapter(level_select_screen))));
+	} while (open == 0u);
 	eax = LevelSelectScreen_chapter(level_select_screen);
 	if (chapter == eax)
 		return eax;
@@ -1232,7 +1232,7 @@ uint32_t LevelCycleUntilOpen(uint32_t screen_handle, uint32_t screen, uint32_t b
    the range lies within 0..4), and calls LevelSelectScreenShowLevel with the resulting level. */
 void LevelRangeSet(uint32_t screen_handle, uint32_t first_level, uint32_t last_level, uint32_t *p_eax, uint32_t *p_ebp)
 {
-	uint32_t eax = 0, edi = 0, first_level_2 = 0, ignored = 0, ignored_2 = 0, last_level_2 = 0, level_2 = 0, level_select_screen = 0, level_select_screen_2 = 0, level_select_screen_handle = 0;
+	uint32_t eax = 0, first_level_2 = 0, ignored = 0, ignored_2 = 0, last_level_2 = 0, level_2 = 0, level_3 = 0, level_select_screen = 0, level_select_screen_2 = 0, level_select_screen_handle = 0;
 
 	level_select_screen_handle = screen_handle;
 	if (level_select_screen_handle != GameObjectLastHandle)
@@ -1257,9 +1257,9 @@ void LevelRangeSet(uint32_t screen_handle, uint32_t first_level, uint32_t last_l
 		LevelSelectScreenShowLevel(level_select_screen_handle, ChapterLevelRange_first_level(LevelSelectChapterRanges((uint32_t)LevelSelectScreen_chapter(level_select_screen_2))), p_eax, p_ebp);
 		return;
 	}
-	eax = LevelFindFirstOpenUnfinished();
-	edi = eax;
-	level_2 = LevelGet(edi);
+	level_2 = LevelFindFirstOpenUnfinished();
+	level_3 = level_2;
+	level_2 = LevelGet(level_3);
 	if (level_2 == 0u)
 		eax = 0xFFFFFFFFu;
 	else
@@ -1269,7 +1269,7 @@ void LevelRangeSet(uint32_t screen_handle, uint32_t first_level, uint32_t last_l
 		LevelSelectScreen_chapter(level_select_screen_2) = 0;
 	eax = level_select_screen_2;
 	*p_eax = eax;
-	LevelSelectScreenShowLevel(level_select_screen_handle, edi, p_eax, p_ebp);
+	LevelSelectScreenShowLevel(level_select_screen_handle, level_3, p_eax, p_ebp);
 }
 
 /* Copies the three components of bounds_min and bounds_max into LevelBoundsMin_VA and LevelBoundsMax_VA. */

@@ -51,7 +51,7 @@ uint32_t vcMaterial_Destroy(uint32_t edx, uint32_t object)
 /* The vcMaterial class collect: collects its four textures and hands back the changed bits with theirs. */
 uint32_t vcMaterial_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, list_2 = 0;
+	uint32_t changed_2 = 0, ebx = 0, edi = 0, esi = 0, list_2 = 0;
 	uint32_t t1 = 0;
 
 	ebx = changed;
@@ -60,8 +60,8 @@ uint32_t vcMaterial_Collect(uint32_t object, uint32_t changed, uint32_t list)
 	edi = 4u;
 	do
 	{
-		eax = vcObjectCollectChanged(MEM32(esi), list_2);
-		ebx |= eax;
+		changed_2 = vcObjectCollectChanged(MEM32(esi), list_2);
+		ebx |= changed_2;
 		esi += 4u;
 		t1 = edi;
 		edi = t1 - 1u;
@@ -72,7 +72,7 @@ uint32_t vcMaterial_Collect(uint32_t object, uint32_t changed, uint32_t list)
 /* The vcMaterial size in bytes: 0xB0, plus the sizes of its four textures when asked with the children. */
 uint32_t vcMaterial_GetSize(uint32_t object, uint32_t with_children)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, with_children_2 = 0;
+	uint32_t ebx = 0, edi = 0, esi = 0, size = 0, with_children_2 = 0;
 	uint32_t t1 = 0;
 
 	with_children_2 = with_children;
@@ -83,8 +83,8 @@ uint32_t vcMaterial_GetSize(uint32_t object, uint32_t with_children)
 	edi = 4u;
 	do
 	{
-		eax = vcObjectGetSize(MEM32(esi), with_children_2);
-		ebx += eax;
+		size = vcObjectGetSize(MEM32(esi), with_children_2);
+		ebx += size;
 		esi += 4u;
 		t1 = edi;
 		edi = t1 - 1u;
@@ -108,7 +108,7 @@ uint32_t vcMaterial_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t a
 	vcMaterial_Load_Locals *local = NULL;
 	uint32_t zero = 0;
 	uint16_t eax_2 = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, object_handle = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -184,8 +184,8 @@ uint32_t vcMaterial_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t a
 		ebp = 4u;
 		do
 		{
-			eax = vcObjectLoad(edi);
-			MEM32(ebx) = eax;
+			object_handle = vcObjectLoad(edi);
+			MEM32(ebx) = object_handle;
 			t2 = ebp;
 			ebp = t2 - 1u;
 			ebx += 4u;
@@ -196,8 +196,8 @@ uint32_t vcMaterial_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t a
 		ebp = 2u;
 		do
 		{
-			eax = vcObjectLoad(edi);
-			MEM32(ebx) = eax;
+			object_handle = vcObjectLoad(edi);
+			MEM32(ebx) = object_handle;
 			t3 = ebp;
 			ebp = t3 - 1u;
 			ebx += 4u;
@@ -378,7 +378,7 @@ uint32_t vcMaterial_Copy(uint32_t handle, uint32_t source)
 /* Puts a texture in one of the material's slots (+0x50), taking a reference and releasing the one there. */
 uint32_t vcMaterialSetTexture(uint32_t handle, uint32_t index, uint32_t object_handle)
 {
-	uint32_t eax = 0, esi = 0, handle_2 = 0, index_2 = 0, object_handle_2 = 0;
+	uint32_t eax = 0, esi = 0, handle_2 = 0, index_2 = 0, object_handle_2 = 0, object_handle_3 = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -395,13 +395,13 @@ uint32_t vcMaterialSetTexture(uint32_t handle, uint32_t index, uint32_t object_h
 	}
 	else
 		esi = vcObjectCacheData;
-	object_handle_2 = object_handle;
-	eax = vcObjectAddRef(object_handle_2);
+	object_handle_3 = object_handle;
+	object_handle_2 = vcObjectAddRef(object_handle_3);
 	index_2 = index;
-	g_eax = eax;
-	eax = vcObjectRelease(MEM32(esi + index_2 * 4u + 0x50u));
-	MEM32(esi + index_2 * 4u + 0x50u) = object_handle_2;
-	return eax;
+	g_eax = object_handle_2;
+	object_handle_2 = vcObjectRelease(MEM32(esi + index_2 * 4u + 0x50u));
+	MEM32(esi + index_2 * 4u + 0x50u) = object_handle_3;
+	return object_handle_2;
 }
 
 /* Sets the float at +0x30 of the vcMaterial a handle names, the word vcMaterial_Load reads after the

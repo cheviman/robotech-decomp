@@ -43,6 +43,7 @@ import glob
 import collections
 import hashlib
 import json
+import keyword
 import os
 import pickle
 import re
@@ -1096,6 +1097,37 @@ def kept_analysis(for_build, refused):
 INLINE_RETRIED = []     # the functions written again without their values put into the calls (write_once)
 FLOAT_VARIABLES = []    # of each function with variables declared as floats, how many (write_once)
 ANALYSIS_SECONDS = collections.Counter()    # what each part of analyse took the last time, and its rounds
+C_KEYWORDS = frozenset(("auto break case char const continue default do double else enum extern float for goto if "
+                        "inline int long register restrict return short signed sizeof static struct switch typedef "
+                        "union unsigned void volatile while").split())
+
+
+def check_result_names(emitter, sym, functions, entries_by_name, register_number):
+    """Stops on the ret lines whose =NAME cannot be written: of no function of the program, a C keyword or
+    something global's, or one that leaves a function two variables of one name (two of its parameters and
+    results, in different registers). All of them at once."""
+    problems = []
+    for (function, register), name in sorted(sym["result_names"].items()):
+        line = f"ret {function} {register} ={name}"
+        if function not in functions:
+            problems.append(f"{line}: no such function")
+            continue
+        if keyword.iskeyword(name) or name in C_KEYWORDS or emitter.local_name(name) is None:
+            problems.append(f"{line}: the name is taken")
+            continue
+        entry = entries_by_name.get(function)
+        if entry is None or entry not in emitter.signatures:
+            continue
+        number = register_number(register)
+        if any(value[0] == "r" and value[1] != number and named(entry, value) == name
+               for values, named in ((emitter.by_value(entry), emitter.param_name),
+                                     (emitter.by_pointer(entry), emitter.result_name))
+               for value in values):
+            problems.append(f"{line}: {function} has that name already")
+    if problems:
+        raise SystemExit("\n".join(problems))
+
+
 def write_once(out_dir, for_build, refused):
     """write's round: the functions the C writer refused, for the build, before anything is written;
     else nothing. (The writing shared among processes was tried, 11-11-2026, and left out: each had to
@@ -1264,6 +1296,28 @@ def write_once(out_dir, for_build, refused):
         real = flow.aliases.get(target, target)
         for register, name in callee_names.get(program.functions[real][1], {}).items():
             emitter.param_names.setdefault((target, register_number(register)), name)
+    # symbols.txt's names for what functions hand back (ret ... =NAME): the callers' locals by the callee's
+    # name (X86Writer.result_hint), and the callee's own pointer parameter p_NAME (param_name: a param
+    # line of the register still wins)
+    emitter.value_names = {(function, register_number(register)): name
+                           for (function, register), name in sym["result_names"].items()}
+    # (one that stays recompiled is called by its entry's name, or its port's: the same name)
+    called_as = collections.defaultdict(set)
+    for target in flow.outside:
+        if target not in flow.icalls:
+            called_as[program.functions[flow.aliases.get(target, target)][1]].add(names[target])
+    emitter.value_names.update({(called, register): name
+                                for (function, register), name in list(emitter.value_names.items())
+                                for called in called_as.get(function, ())})
+    # (the pointer parameter of a result takes the name too, not of a register the function also reads: it
+    # holds what comes in before what goes out)
+    emitter.result_names = {
+        (entries_by_name[function], register): name
+        for (function, register), name in emitter.value_names.items()
+        if function in entries_by_name and entries_by_name[function] in emitter.signatures
+        and ("r", register) not in emitter.signatures[entries_by_name[function]].params}
+    check_result_names(emitter, sym, set(emitter.names.values()) | set(called_as), entries_by_name,
+                       register_number)
     emitter.local_sites ={(where, "r%d" % register_number(register)): name
                            for (function, where, register), name in sym["locals"].items() if where != "entry"}
     emitter.local_names = {(entries_by_name[function], "entry", "r%d" % register_number(register)): name

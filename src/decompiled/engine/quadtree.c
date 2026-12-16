@@ -233,7 +233,7 @@ typedef volatile struct
 
 /* Makes a quadtree of the given levels over a square (three words of its centre and one of its size),
    with room for the given number of entries. */
-void vcQuadtreeCreate(uint32_t ecx, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t *p_eax, uint32_t *p_edx)
+void vcQuadtreeCreate(uint32_t ecx, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t *p_quadtree, uint32_t *p_edx)
 {
 	vcQuadtreeCreate_Locals *local = NULL;
 	uint32_t edx = *p_edx;
@@ -292,7 +292,7 @@ void vcQuadtreeCreate(uint32_t ecx, uint32_t arg0, uint32_t arg1, uint32_t arg2,
 	eax = esi;
 	MEM32(ecx_2 - 0xCu) = 0u;
 	g_esp = g_esp + 4u;
-	*p_eax = eax;
+	*p_quadtree = eax;
 	*p_edx = edx_2;
 }
 

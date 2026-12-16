@@ -52,7 +52,7 @@ uint32_t vcSkybox_Destroy(uint32_t edx, uint32_t object)
 /* The vcSkybox class collect: collects each of its objects and hands back the changed bits with theirs. */
 uint32_t vcSkybox_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, edi = 0, esi = 0, vc_skybox = 0;
+	uint32_t changed_2 = 0, ebp = 0, edi = 0, esi = 0, vc_skybox = 0;
 
 	vc_skybox = object;
 	esi = 0u;
@@ -62,8 +62,8 @@ uint32_t vcSkybox_Collect(uint32_t object, uint32_t changed, uint32_t list)
 	edi = vc_skybox + 8u;
 	do
 	{
-		eax = vcObjectCollectChanged(MEM32(edi), list);
-		ebp |= eax;
+		changed_2 = vcObjectCollectChanged(MEM32(edi), list);
+		ebp |= changed_2;
 		esi++;
 		edi += 4u;
 	} while ((int32_t)esi < vcSkybox_object_count(vc_skybox));
@@ -73,7 +73,7 @@ uint32_t vcSkybox_Collect(uint32_t object, uint32_t changed, uint32_t list)
 /* The vcSkybox size in bytes: 0x80, plus the sizes of its objects when asked with the children. */
 uint32_t vcSkybox_GetSize(uint32_t object, uint32_t with_children)
 {
-	uint32_t eax = 0, ebp = 0, edi = 0, esi = 0, vc_skybox = 0;
+	uint32_t ebp = 0, edi = 0, esi = 0, size = 0, vc_skybox = 0;
 
 	ebp = 0x80u;
 	if (with_children == 0u)
@@ -85,8 +85,8 @@ uint32_t vcSkybox_GetSize(uint32_t object, uint32_t with_children)
 	edi = vc_skybox + 8u;
 	do
 	{
-		eax = vcObjectGetSize(MEM32(edi), with_children);
-		ebp += eax;
+		size = vcObjectGetSize(MEM32(edi), with_children);
+		ebp += size;
 		esi++;
 		edi += 4u;
 	} while ((int32_t)esi < vcSkybox_object_count(vc_skybox));
@@ -312,7 +312,7 @@ uint32_t vcSkybox_Copy(uint32_t handle, uint32_t source)
    loads each object into its place (SkyboxSetObject). Hands back 1. */
 uint32_t vcSkybox_Load(uint32_t handle, uint32_t file, uint32_t object)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, file_2 = 0, object_2 = 0;
+	uint32_t edi = 0, esi = 0, file_2 = 0, object_2 = 0, object_handle = 0, object_handle_3 = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
@@ -327,10 +327,10 @@ uint32_t vcSkybox_Load(uint32_t handle, uint32_t file, uint32_t object)
 	{
 		do
 		{
-			eax = vcObjectLoad(file_2);
-			ebx = eax;
-			SkyboxSetObject(saved_handle, esi, ebx);
-			vcObjectRelease(ebx);
+			object_handle = vcObjectLoad(file_2);
+			object_handle_3 = object_handle;
+			SkyboxSetObject(saved_handle, esi, object_handle_3);
+			vcObjectRelease(object_handle_3);
 			esi++;
 		} while ((int32_t)esi < (int32_t)MEM32(edi));
 	}

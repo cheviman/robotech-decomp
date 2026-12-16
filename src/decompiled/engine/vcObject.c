@@ -82,19 +82,19 @@ uint32_t vcObject_Destroy(uint32_t handle, uint32_t object)
    with theirs. */
 uint32_t vcObject_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, edi = 0, esi = 0, vc_object = 0;
+	uint32_t changed_2 = 0, ebp = 0, edi = 0, esi = 0, vc_object = 0;
 
 	vc_object = object;
-	eax = vcObjectCollectChanged(vcObject_model(vc_object), list);
-	ebp = changed | eax;
+	changed_2 = vcObjectCollectChanged(vcObject_model(vc_object), list);
+	ebp = changed | changed_2;
 	esi = 0u;
 	if (vcObject_child_count(vc_object) <= 0)
 		return ebp;
 	edi = vc_object + 0xC0u;
 	do
 	{
-		eax = vcObjectCollectChanged(MEM32(edi), list);
-		ebp |= eax;
+		changed_2 = vcObjectCollectChanged(MEM32(edi), list);
+		ebp |= changed_2;
 		esi++;
 		edi += 0x24u;
 	} while ((int32_t)esi < vcObject_child_count(vc_object));
@@ -113,7 +113,7 @@ typedef volatile struct
 uint32_t EffectSpawnInstancesFromBoxFiltered(uint32_t esi, uint32_t query_box, uint32_t query_sphere)
 {
 	EffectSpawnInstancesFromBoxFiltered_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, frame = 0, sphere = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, frame = 0, sphere = 0, surviving_count = 0, surviving_count_2 = 0;
 	uint32_t saved_query_sphere = 0, saved_query_box = 0;
 
 	g_esp = g_esp - 8u;
@@ -128,11 +128,11 @@ uint32_t EffectSpawnInstancesFromBoxFiltered(uint32_t esi, uint32_t query_box, u
 	{
 		sphere = query_sphere;
 		ebx = esi + 0x1F4u;
-		eax = ObjectArrayFilterValidObjects(3u, ebx, sphere);
+		surviving_count = ObjectArrayFilterValidObjects(3u, ebx, sphere);
 		ebp = esi + 0x1E8u;
-		edi = eax;
-		eax = ObjectArrayFilterValidObjects(3u, ebp, saved_query_sphere);
-		eax = SceneGraphCollectObjectsWithTransform(esi, esi + 0x24u, saved_query_box, saved_query_sphere, 3u - edi, esi + edi * 4u + 0x1F4u, 3u - eax, esi + eax * 4u + 0x1E8u, edi, ebx, eax, ebp, 1u, frame + 4u, frame);
+		surviving_count_2 = surviving_count;
+		surviving_count = ObjectArrayFilterValidObjects(3u, ebp, saved_query_sphere);
+		eax = SceneGraphCollectObjectsWithTransform(esi, esi + 0x24u, saved_query_box, saved_query_sphere, 3u - surviving_count_2, esi + surviving_count_2 * 4u + 0x1F4u, 3u - surviving_count, esi + surviving_count * 4u + 0x1E8u, surviving_count_2, ebx, surviving_count, ebp, 1u, frame + 4u, frame);
 	}
 	g_esp = g_esp + 8u;
 	return eax;
@@ -142,7 +142,7 @@ uint32_t EffectSpawnInstancesFromBoxFiltered(uint32_t esi, uint32_t query_box, u
    the children; 0 if it has no model. */
 uint32_t vcObject_GetSize(uint32_t object, uint32_t with_children)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, model = 0, vc_object = 0, with_children_2 = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, model = 0, size = 0, vc_object = 0, with_children_2 = 0;
 
 	vc_object = object;
 	model = vcObject_model(vc_object);
@@ -161,16 +161,16 @@ uint32_t vcObject_GetSize(uint32_t object, uint32_t with_children)
 	with_children_2 = with_children;
 	if (with_children_2 == 0u)
 		return 0x21Cu;
-	eax = vcObjectGetSize(vcObject_model(vc_object), with_children_2);
-	edi = eax + 0x21Cu;
+	size = vcObjectGetSize(vcObject_model(vc_object), with_children_2);
+	edi = size + 0x21Cu;
 	esi = 0u;
 	if (vcObject_child_count(vc_object) <= 0)
 		return edi;
 	ebx = vc_object + 0xC0u;
 	do
 	{
-		eax = vcObjectGetSize(MEM32(ebx), with_children);
-		edi += eax;
+		size = vcObjectGetSize(MEM32(ebx), with_children);
+		edi += size;
 		esi++;
 		ebx += 0x24u;
 	} while ((int32_t)esi < vcObject_child_count(vc_object));
@@ -675,7 +675,7 @@ void EffectInstanceOrientFromPosition(uint32_t esi, uint32_t position)
    with SceneObjectInsertBoundsAndHitBounds. */
 void SceneObjectCopyBoundsAndChildCount(uint32_t handle, uint32_t model_handle)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_3 = 0, model_handle_2 = 0;
+	uint32_t child_count = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_3 = 0, model_handle_2 = 0;
 	uint32_t stack = 0;
 
 	handle_2 = handle;
@@ -752,8 +752,8 @@ void SceneObjectCopyBoundsAndChildCount(uint32_t handle, uint32_t model_handle)
 		MEM32(esi + 0x8Cu) = MEM32(edi + 0x54u);
 		if ((MEM8(edi) & 2u) != 0u)
 		{
-			eax = SceneObjectGetChildCount(edi);
-			MEM32(esi + 0x200u) = eax;
+			child_count = SceneObjectGetChildCount(edi);
+			MEM32(esi + 0x200u) = child_count;
 		}
 		SceneObjectInsertBoundsAndHitBounds(esi, esi, esi + 0x24u, &ignored, &ignored_3);
 		return;
@@ -1091,7 +1091,7 @@ typedef volatile struct
 uint32_t vcObject_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
 	vcObject_Load_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t ebp = 0, ebx = 0, edi = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, object_handle = 0, object_handle_2 = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
@@ -1114,11 +1114,11 @@ uint32_t vcObject_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg
 	FileReadMatrix(esi, edi);
 	vcFileReadU32(esi, edi + 0x1E0u);
 	vcFileReadU32(esi, edi + 0x90u);
-	eax = vcObjectLoad(esi);
+	object_handle = vcObjectLoad(esi);
 	ebp = local->at_14[0];
-	ebx = eax;
-	SceneObjectCopyBoundsAndChildCount(ebp, ebx);
-	vcObjectRelease(ebx);
+	object_handle_2 = object_handle;
+	SceneObjectCopyBoundsAndChildCount(ebp, object_handle_2);
+	vcObjectRelease(object_handle_2);
 	vcFileReadU32(esi, frame + 0x20u);
 	ebx = 0u;
 	if ((int32_t)local->at_20[0] > 0)
@@ -1126,8 +1126,8 @@ uint32_t vcObject_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg
 		ebp = edi + 0xC0u;
 		do
 		{
-			eax = vcObjectLoad(esi);
-			MEM32(ebp) = eax;
+			object_handle = vcObjectLoad(esi);
+			MEM32(ebp) = object_handle;
 			ebx++;
 			ebp += 0x24u;
 		} while ((int32_t)ebx < (int32_t)local->at_20[0]);

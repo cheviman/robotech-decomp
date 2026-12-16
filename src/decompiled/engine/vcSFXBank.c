@@ -225,7 +225,7 @@ uint32_t vcSFXBank_Create(uint32_t edx, uint32_t handle)
    index. */
 uint32_t StringTableAddObjectName(uint32_t bank_handle, uint32_t object_handle)
 {
-	uint32_t bank_handle_2 = 0, eax = 0, ebx = 0, edx = 0;
+	uint32_t bank_handle_2 = 0, eax = 0, ebx = 0, edx = 0, object_name = 0;
 	uint32_t saved_bank_handle = 0;
 
 	bank_handle_2 = bank_handle;
@@ -244,8 +244,8 @@ uint32_t StringTableAddObjectName(uint32_t bank_handle, uint32_t object_handle)
 	else
 		ebx = vcObjectCacheData;
 	saved_bank_handle = bank_handle_2;
-	eax = vcObjectGetName(object_handle);
-	eax = StringTableAddString(ebx, eax, saved_bank_handle);
+	object_name = vcObjectGetName(object_handle);
+	eax = StringTableAddString(ebx, object_name, saved_bank_handle);
 	DoNothing();
 	return eax;
 }

@@ -135,7 +135,7 @@ uint32_t VectorLerp(uint32_t out, uint32_t from, uint32_t to, uint32_t fraction)
 
 /* Normalizes the vector in place at the passed pointer, dividing by its length and returning that
    length. */
-void VectorNormalize(uint32_t vector, uint32_t *p_eax, double *p_f0)
+void VectorNormalize(uint32_t vector, uint32_t *p_eax, double *p_length)
 {
 	uint16_t eax = 0;
 	uint32_t vector_2 = 0;
@@ -164,7 +164,7 @@ void VectorNormalize(uint32_t vector, uint32_t *p_eax, double *p_f0)
 		stack = (float)f0;
 	f0 = stack;
 	*p_eax = (*p_eax & 0xFFFF0000u) | eax;
-	*p_f0 = f0;
+	*p_length = f0;
 }
 
 /* Returns the distance between the points at a and b from the square root of the summed squared
@@ -205,7 +205,7 @@ uint32_t Matrix3x3MultiplyVector(uint32_t out, uint32_t matrix, uint32_t vector)
 
 /* Multiplies the transpose of the 3x3 matrix by the 3-float vector and writes the 3-float result,
    returning it. */
-void Matrix3x3MultiplyVectorTransposed(uint32_t out, uint32_t matrix, uint32_t vector, uint32_t *p_eax, uint32_t *p_ecx)
+void Matrix3x3MultiplyVectorTransposed(uint32_t out, uint32_t matrix, uint32_t vector, uint32_t *p_out_vector, uint32_t *p_ecx)
 {
 	uint32_t matrix3x3 = 0, vector3 = 0, vector3_2 = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
@@ -221,7 +221,7 @@ void Matrix3x3MultiplyVectorTransposed(uint32_t out, uint32_t matrix, uint32_t v
 	Vector3_x(vector3) = (float)x87_round(t1 + x87_round(x87_round((double)Matrix3x3_yx(matrix3x3) * (double)Vector3_y(vector3_2)) + x87_round((double)Matrix3x3_xx(matrix3x3) * (double)Vector3_x(vector3_2))));
 	Vector3_y(vector3) = (float)f1;
 	Vector3_z(vector3) = (float)t4;
-	*p_eax = vector3;
+	*p_out_vector = vector3;
 	*p_ecx = vector3_2;
 }
 
@@ -484,7 +484,7 @@ double VectorLength(uint32_t vector)
 }
 
 /* Wraps crt_modf to return the fractional part of the float value in *p_f0. */
-void FloatFractionalPart(uint32_t value, uint32_t *p_ecx, uint32_t *p_edx, double *p_f0)
+void FloatFractionalPart(uint32_t value, uint32_t *p_ecx, uint32_t *p_edx, double *p_fraction)
 {
 	uint32_t frame = 0;
 	double f0 = 0;
@@ -500,7 +500,7 @@ void FloatFractionalPart(uint32_t value, uint32_t *p_ecx, uint32_t *p_edx, doubl
 	*p_edx = g_edx;
 	f0 = x87_pop();
 	g_esp = g_esp + 0x14u;
-	*p_f0 = f0;
+	*p_fraction = f0;
 }
 
 typedef volatile struct
@@ -1849,13 +1849,13 @@ uint32_t FileReadU32Block(uint32_t file, uint32_t buffer)
 
 /* Returns a random float in the range starting at arg0 with width arg1 by calling vcRandomSpread and
    rounding the scaled result. */
-void RandomSpreadRange(uint32_t center, uint32_t spread, uint32_t *p_ecx, double *p_f0)
+void RandomSpreadRange(uint32_t center, uint32_t spread, uint32_t *p_ecx, double *p_random_value)
 {
 	double f0 = 0;
 
 	f0 = vcRandomSpread();
 	f0 = x87_round(x87_round(f0 * x87_float(spread)) + x87_float(center));
-	*p_f0 = f0;
+	*p_random_value = f0;
 }
 
 /* Normalizes the 3D vector at arg0 in place, returning early when its length is below 0.0001. */
@@ -2221,13 +2221,13 @@ void DirectionBuildRandomSpread(uint32_t ecx, uint32_t direction, uint32_t matri
 	DirectionBuildRandomSpread_Locals *local = NULL;
 	uint32_t direction_2 = 0, ecx_2 = 0, frame = 0, ignored = 0, matrix_2 = 0;
 	float stack_1FFFF8 = 0;
-	double f0 = 0, f0_2 = 0, f1 = 0, ignored64 = 0, t1 = 0;
+	double f0 = 0, f0_2 = 0, f1 = 0, ignored64 = 0, random_spread = 0, t1 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (DirectionBuildRandomSpread_Locals *)XBOX_PTR(frame);
-	f0 = vcRandomSpread();
-	stack_1FFFF8 = (float)x87_round(x87_round(f0 * x87_float(spread)) * 0.017453292f);
+	random_spread = vcRandomSpread();
+	stack_1FFFF8 = (float)x87_round(x87_round(random_spread * x87_float(spread)) * 0.017453292f);
 	f0 = vcRandomUnit();
 	f0 = x87_round(x87_round(f0 * 3.6e+02) * 0.017453292f);
 	f1 = x87_sin(stack_1FFFF8);
