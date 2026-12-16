@@ -459,7 +459,7 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 {
 	EntityProximityTriggerUpdate_Locals *local = NULL;
 	uint8_t eax_2 = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, pitch = 0, shorter = 0, watched = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, game_object_family = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, pitch = 0, shorter = 0, watched = 0;
 	uint32_t saved_eax = 0, stack = 0, stack_5C = 0, stack_60 = 0, stack_64 = 0, proximity_trigger_2 = 0, data_2 = 0;
 	uint32_t t5 = 0;
 	double box_heading = 0, f0 = 0, f1 = 0, f2 = 0, radius = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
@@ -498,9 +498,9 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 			f2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 			stack_64 = float_to_bits((float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2))))));
 		}
-		eax = GameObjectFamilies(2);
+		game_object_family = GameObjectFamilies(2);
 		stack = edi;
-		if ((int32_t)MEM32(eax + 0x20Cu) <= (int32_t)edi)
+		if (GameObjectFamily_type_count(game_object_family) <= (int32_t)edi)
 		{
 			if ((MEM8(Trigger_state_VA(proximity_trigger)) & 2u) == 0u)
 			{
@@ -517,7 +517,7 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 		stack_60 = 0x10u;
 		do
 		{
-			edi = MEM32(stack_60 + eax);
+			edi = MEM32(stack_60 + game_object_family);
 			if (edi != 0u)
 			{
 				eax = MEM32(edi + 0x28u);
@@ -604,11 +604,11 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 					}
 				}
 			}
-			eax = GameObjectFamilies(2);
+			game_object_family = GameObjectFamilies(2);
 			ecx = stack + 1u;
 			stack = ecx;
 			stack_60 = stack_60 + 4u;
-		} while ((int32_t)ecx < (int32_t)MEM32(eax + 0x20Cu));
+		} while ((int32_t)ecx < GameObjectFamily_type_count(game_object_family));
 		if (stack_5C == 0u)
 		{
 			if ((MEM8(Trigger_state_VA(proximity_trigger)) & 2u) == 0u)
@@ -2359,7 +2359,7 @@ void SpawnLevelQuotaTriggerUpdate(uint32_t trigger, uint32_t data)
 
 	spawn_level_quota_trigger = trigger;
 	MEM32(data) = Trigger_state(spawn_level_quota_trigger);
-	esi = MEM32(GameObjectFamilies(11) + 0x4Cu);
+	esi = GameObjectFamily_types(GameObjectFamilies(11))[15];
 	ebx = MEM32(esi + 0x28u);
 	edi = 0u;
 	stack_1FFFF8 = 0u;

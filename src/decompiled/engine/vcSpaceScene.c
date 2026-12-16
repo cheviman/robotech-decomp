@@ -81,7 +81,7 @@ void vcSpaceSceneSetMaterial(uint32_t handle, uint32_t name)
 			return;
 		}
 		vcObjectCacheHandle = handle_2;
-		vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+		vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 		vcObjectCacheData = vc_object_cache_data;
 		vc_object_cache_data_2 = vc_object_cache_data;
 		object_handle = vcObjectGet(2u, name);
@@ -243,7 +243,7 @@ void SpaceSceneDraw(uint32_t handle, uint32_t camera)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 			vcObjectCacheData = vc_object_cache_data;
 			ebx = vc_object_cache_data;
 		}

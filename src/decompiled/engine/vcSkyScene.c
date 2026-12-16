@@ -135,7 +135,7 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 			vcObjectCacheData = vc_object_cache_data;
 			esi = vc_object_cache_data;
 		}
@@ -172,7 +172,7 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 		if (vc_object_cache_handle != 0u && (vc_object_cache_handle & ~0xFFFFFFu) == 0u)
 		{
 			vcObjectCacheHandle = vc_object_cache_handle;
-			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 			vcObjectCacheData = vc_object_cache_data;
 			ebx = vc_object_cache_data;
 			if (ebx != 0u)
@@ -337,7 +337,7 @@ uint32_t vcSkyScene_Reload(uint32_t file, uint32_t version, uint32_t object)
    addref'ing the new with vcObjectAddRef, then calls vcObjectMarkChanged. */
 void ObjectSetReference(uint32_t handle, uint32_t object_handle)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, handle_2 = 0, object_handle_2 = 0, object_handle_3 = 0;
+	uint32_t eax = 0, ebx = 0, handle_2 = 0, object_handle_2 = 0, object_handle_3 = 0, vc_class = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -346,9 +346,9 @@ void ObjectSetReference(uint32_t handle, uint32_t object_handle)
 			ebx = 0u;
 		else
 		{
-			ecx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = handle_2;
-			ebx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			ebx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = ebx;
 		}
 	}
@@ -372,7 +372,7 @@ void ObjectSetReference(uint32_t handle, uint32_t object_handle)
 		return;
 	}
 	vcObjectCacheHandle = object_handle_3;
-	eax = MEM32((object_handle_3 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(object_handle_3 >> 16) + 0x6Cu));
+	eax = MEM32((object_handle_3 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(object_handle_3 >> 16)));
 	vcObjectCacheData = eax;
 	if (eax != 0u)
 		MEM32(eax + 0x60u) = MEM32(eax + 0x60u) | 0x6000000u;
@@ -383,7 +383,7 @@ void ObjectSetReference(uint32_t handle, uint32_t object_handle)
    gives the dome (10 at first). vcSkyScene_Load calls it with the word it reads after the sky's object. */
 void vcSkySceneSetScale(uint32_t handle, uint32_t scale)
 {
-	uint32_t edx = 0, handle_2 = 0, vc_object_cache_data = 0;
+	uint32_t handle_2 = 0, vc_class = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 == vcObjectCacheHandle)
@@ -398,9 +398,9 @@ void vcSkySceneSetScale(uint32_t handle, uint32_t scale)
 		vcObjectMarkChanged(handle_2);
 		return;
 	}
-	edx = vcClassByType(handle_2 >> 16);
+	vc_class = vcClassByType(handle_2 >> 16);
 	vcObjectCacheHandle = handle_2;
-	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = vc_object_cache_data;
 	MEM32(vc_object_cache_data + 4u) = scale;
 	vcObjectMarkChanged(handle_2);
@@ -411,7 +411,7 @@ void vcSkySceneSetScale(uint32_t handle, uint32_t scale)
    the second word of the file (from version 1). */
 void vcSkySceneSetFollow(uint32_t handle, uint32_t follow)
 {
-	uint32_t edx = 0, handle_2 = 0, vc_object_cache_data = 0;
+	uint32_t handle_2 = 0, vc_class = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 == vcObjectCacheHandle)
@@ -426,9 +426,9 @@ void vcSkySceneSetFollow(uint32_t handle, uint32_t follow)
 		vcObjectMarkChanged(handle_2);
 		return;
 	}
-	edx = vcClassByType(handle_2 >> 16);
+	vc_class = vcClassByType(handle_2 >> 16);
 	vcObjectCacheHandle = handle_2;
-	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = vc_object_cache_data;
 	MEM32(vc_object_cache_data + 8u) = follow;
 	vcObjectMarkChanged(handle_2);

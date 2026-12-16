@@ -741,7 +741,7 @@ uint32_t vcParticleSystemQueueDraw(uint32_t handle, uint32_t view, uint32_t visi
 {
 	vcParticleSystemQueueDraw_Locals *local = NULL;
 	uint32_t zero = 0;
-	uint32_t draw_record = 0, draw_record_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, vc_particle_system_handle = 0, view_2 = 0;
+	uint32_t draw_record = 0, draw_record_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, vc_class = 0, vc_particle_system = 0, vc_particle_system_handle = 0, view_2 = 0;
 	uint32_t visible_2 = 0;
 
 	g_esp = g_esp - 0x78u;
@@ -752,18 +752,18 @@ uint32_t vcParticleSystemQueueDraw(uint32_t handle, uint32_t view, uint32_t visi
 	if (vc_particle_system_handle != vcObjectCacheHandle)
 	{
 		if (vc_particle_system_handle == 0u || (vc_particle_system_handle & ~0xFFFFFFu) != 0u)
-			edi = 0u;
+			vc_particle_system = 0u;
 		else
 		{
-			ecx = vcClassByType(vc_particle_system_handle >> 16);
+			vc_class = vcClassByType(vc_particle_system_handle >> 16);
 			vcObjectCacheHandle = vc_particle_system_handle;
-			edi = MEM32((vc_particle_system_handle & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
-			vcObjectCacheData = edi;
+			vc_particle_system = MEM32((vc_particle_system_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = vc_particle_system;
 		}
 	}
 	else
-		edi = vcObjectCacheData;
-	eax = MEM32(edi + 0x17Cu);
+		vc_particle_system = vcObjectCacheData;
+	eax = vcParticleSystem_live_count(vc_particle_system);
 	ebp = 0x7Fu;
 	if (eax == 0u)
 	{
@@ -771,10 +771,10 @@ uint32_t vcParticleSystemQueueDraw(uint32_t handle, uint32_t view, uint32_t visi
 		return eax;
 	}
 	view_2 = view;
-	PlaneSetTransformInverse(frame + 0x18u, view_2 + 0x90u, edi, edi + 0x24u);
+	PlaneSetTransformInverse(frame + 0x18u, view_2 + 0x90u, vc_particle_system, vc_particle_system + 0x24u);
 	if (visible_2 == 0u)
 	{
-		BoxClassifyAgainstPlanes(frame + 0x18u, edi + 0x60u, &eax, &ignored_2);
+		BoxClassifyAgainstPlanes(frame + 0x18u, vc_particle_system + 0x60u, &eax, &ignored_2);
 		if (eax == 0u)
 		{
 			g_esp = g_esp + 0x78u;
@@ -783,7 +783,7 @@ uint32_t vcParticleSystemQueueDraw(uint32_t handle, uint32_t view, uint32_t visi
 		zero = eax - 2u == 0u;
 		ebp = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
 	}
-	BoxGetCornersByDirection(edi + 0x60u, frame + 0x18u, frame, frame + 0xCu, &ignored, &edx);
+	BoxGetCornersByDirection(vc_particle_system + 0x60u, frame + 0x18u, frame, frame + 0xCu, &ignored, &edx);
 	draw_record = ArrayAppendSlot(edx, view_2, 1u);
 	draw_record_2 = draw_record;
 	DrawRecord_draw(draw_record_2) = vcParticleSystemDraw_VA;
@@ -792,13 +792,13 @@ uint32_t vcParticleSystemQueueDraw(uint32_t handle, uint32_t view, uint32_t visi
 	ebx = frame + 0x18u;
 	ecx = frame;
 	DrawRecord_depth(draw_record_2) = (float)x87_round((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) - (double)local->at_24);
-	eax = MEM32(edi + 0xC8u);
+	eax = vcParticleSystem_object(vc_particle_system);
 	vcObjectCacheResolve(&eax, &ignored_2);
 	if (eax == 0u)
 		DrawRecord_sort_order(draw_record_2) = 0x32;
 	else
 		DrawRecord_sort_order(draw_record_2) = MEM32(eax + 0x40u);
-	eax = MEM32(edi + 0xC8u);
+	eax = vcParticleSystem_object(vc_particle_system);
 	DrawRecord_sort_handle(draw_record_2) = eax;
 	MEM32(draw_record_2 + 0x54u) = ebp;
 	g_esp = g_esp + 0x78u;
@@ -824,7 +824,7 @@ void vcParticleSystemComputeBounds(uint32_t *p_eax, uint32_t *p_edx)
 		else
 		{
 			vcObjectCacheHandle = eax;
-			vc_object_cache_data = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vc_object_cache_data = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 			vcObjectCacheData = vc_object_cache_data;
 			esi = vc_object_cache_data;
 		}
@@ -983,93 +983,93 @@ void vcParticleSystemComputeBounds(uint32_t *p_eax, uint32_t *p_edx)
    changes), with every particle free and its age at 0. */
 void vcParticleSystemSetCount(uint32_t edx, uint32_t handle, uint32_t count)
 {
-	uint32_t count_2 = 0, eax = 0, edx_2 = 0, esi = 0, vc_object_cache_data = 0, vc_particle_system_handle = 0;
+	uint32_t count_2 = 0, edx_2 = 0, particles = 0, vc_particle_system = 0, vc_particle_system_2 = 0, vc_particle_system_handle = 0;
 
 	vc_particle_system_handle = handle;
 	if (vc_particle_system_handle != vcObjectCacheHandle)
 	{
 		if (vc_particle_system_handle == 0u || (vc_particle_system_handle & ~0xFFFFFFu) != 0u)
-			esi = 0u;
+			vc_particle_system_2 = 0u;
 		else
 		{
 			vcObjectCacheHandle = vc_particle_system_handle;
 			edx = vcClassByType(vc_particle_system_handle >> 16);
-			vc_object_cache_data = MEM32((vc_particle_system_handle & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
-			vcObjectCacheData = vc_object_cache_data;
-			esi = vc_object_cache_data;
+			vc_particle_system = MEM32((vc_particle_system_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(edx));
+			vcObjectCacheData = vc_particle_system;
+			vc_particle_system_2 = vc_particle_system;
 		}
 	}
 	else
-		esi = vcObjectCacheData;
+		vc_particle_system_2 = vcObjectCacheData;
 	count_2 = count;
-	if (MEM32(esi + 0x178u) != count_2)
+	if ((uint32_t)vcParticleSystem_particle_capacity(vc_particle_system_2) != count_2)
 	{
-		edx_2 = MEM32(esi + 0x180u);
+		edx_2 = vcParticleSystem_particles(vc_particle_system_2);
 		g_edx = edx_2;
 		x86_call(crt_free, 0x001333D3u, 1, edx_2);
 		edx_2 = g_edx;
 		g_edx = edx_2;
 		x86_call(crt_calloc, 0x001333DEu, 2, count_2 + 1u, 0x48u);
-		eax = g_eax;
-		MEM32(esi + 0x178u) = count_2;
-		MEM32(esi + 0x180u) = eax;
-		ObjectBuildElementFreeList(esi);
-		MEM32(esi + 0x188u) = 0u;
+		particles = g_eax;
+		vcParticleSystem_particle_capacity(vc_particle_system_2) = count_2;
+		vcParticleSystem_particles(vc_particle_system_2) = particles;
+		ObjectBuildElementFreeList(vc_particle_system_2);
+		vcParticleSystem_age_ms(vc_particle_system_2) = 0u;
 		return;
 	}
-	if (MEM32(esi + 0x180u) == 0u)
+	if (vcParticleSystem_particles(vc_particle_system_2) == 0u)
 	{
 		g_edx = edx;
 		x86_call(crt_calloc, 0x001333FCu, 2, count_2 + 1u, 0x48u);
-		eax = g_eax;
-		MEM32(esi + 0x180u) = eax;
+		particles = g_eax;
+		vcParticleSystem_particles(vc_particle_system_2) = particles;
 	}
-	ObjectBuildElementFreeList(esi);
-	MEM32(esi + 0x188u) = 0u;
+	ObjectBuildElementFreeList(vc_particle_system_2);
+	vcParticleSystem_age_ms(vc_particle_system_2) = 0u;
 }
 
 /* Lets the system make particles again (clears bit 0x20), counting and timing from now. */
 uint32_t vcParticleSystemStartEmitting(uint32_t handle)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, vc_particle_system_handle = 0;
+	uint32_t eax = 0, edx = 0, flags = 0, vc_class = 0, vc_particle_system = 0, vc_particle_system_handle = 0;
 	uint8_t t1 = 0;
 
 	vc_particle_system_handle = handle;
 	if (vc_particle_system_handle != vcObjectCacheHandle)
 	{
 		if (vc_particle_system_handle == 0u || (vc_particle_system_handle & ~0xFFFFFFu) != 0u)
-			eax = 0u;
+			vc_particle_system = 0u;
 		else
 		{
-			ecx = vcClassByType(vc_particle_system_handle >> 16);
+			vc_class = vcClassByType(vc_particle_system_handle >> 16);
 			vcObjectCacheHandle = vc_particle_system_handle;
-			eax = MEM32((vc_particle_system_handle & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
-			vcObjectCacheData = eax;
+			vc_particle_system = MEM32((vc_particle_system_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = vc_particle_system;
 		}
 	}
 	else
-		eax = vcObjectCacheData;
+		vc_particle_system = vcObjectCacheData;
 	edx = vcGameTime;
-	ecx = MEM32(eax + 0xECu) & ~0x20u;
-	MEM32(eax + 0xECu) = ecx;
-	if ((ecx & 8u) == 0u)
+	flags = vcParticleSystem_flags(vc_particle_system) & ~0x20u;
+	vcParticleSystem_flags(vc_particle_system) = flags;
+	if ((flags & 8u) == 0u)
 	{
-		MEM32(eax + 0x188u) = 0u;
-		MEM32(eax + 0x18Cu) = edx;
-		MEM32(eax + 0x190u) = edx;
+		vcParticleSystem_age_ms(vc_particle_system) = 0u;
+		vcParticleSystem_last_update(vc_particle_system) = edx;
+		vcParticleSystem_last_spawn(vc_particle_system) = edx;
 	}
 	else
 	{
-		MEM32(eax + 0xECu) = ecx | 0x1000u;
-		if (MEM32(eax + 0x188u) == 0u)
+		vcParticleSystem_flags(vc_particle_system) = flags | 0x1000u;
+		if (vcParticleSystem_age_ms(vc_particle_system) == 0u)
 		{
-			MEM32(eax + 0x18Cu) = edx;
-			MEM32(eax + 0x190u) = edx;
-			edx = MEM32(eax + 0x28u);
-			MEM32(eax + 0x194u) = MEM32(eax + 0x24u);
-			MEM32(eax + 0x19Cu) = MEM32(eax + 0x2Cu);
-			t1 = MEM8(eax + 0xECu) & 1u;
-			MEM32(eax + 0x198u) = edx;
+			vcParticleSystem_last_update(vc_particle_system) = edx;
+			vcParticleSystem_last_spawn(vc_particle_system) = edx;
+			edx = vcSceneObject_position_BITS(vc_particle_system)[1];
+			vcParticleSystem_last_position(vc_particle_system)[0] = vcSceneObject_position(vc_particle_system)[0];
+			vcParticleSystem_last_position(vc_particle_system)[2] = vcSceneObject_position(vc_particle_system)[2];
+			t1 = MEM8(vcParticleSystem_flags_VA(vc_particle_system)) & 1u;
+			vcParticleSystem_last_position_BITS(vc_particle_system)[1] = edx;
 			if (t1 == 0u)
 			{
 				eax = vc_particle_system_handle;
@@ -1079,11 +1079,11 @@ uint32_t vcParticleSystemStartEmitting(uint32_t handle)
 			return edx;
 		}
 	}
-	edx = MEM32(eax + 0x28u);
-	MEM32(eax + 0x194u) = MEM32(eax + 0x24u);
-	MEM32(eax + 0x19Cu) = MEM32(eax + 0x2Cu);
-	t1 = MEM8(eax + 0xECu) & 1u;
-	MEM32(eax + 0x198u) = edx;
+	edx = vcSceneObject_position_BITS(vc_particle_system)[1];
+	vcParticleSystem_last_position(vc_particle_system)[0] = vcSceneObject_position(vc_particle_system)[0];
+	vcParticleSystem_last_position(vc_particle_system)[2] = vcSceneObject_position(vc_particle_system)[2];
+	t1 = MEM8(vcParticleSystem_flags_VA(vc_particle_system)) & 1u;
+	vcParticleSystem_last_position_BITS(vc_particle_system)[1] = edx;
 	if (t1 == 0u)
 	{
 		eax = vc_particle_system_handle;
@@ -1096,49 +1096,49 @@ uint32_t vcParticleSystemStartEmitting(uint32_t handle)
 /* Stops the system from making new particles (bit 0x20 of its flags); those alive finish their lives. */
 uint32_t vcParticleSystemStopEmitting(uint32_t handle)
 {
-	uint32_t eax = 0;
+	uint32_t vc_particle_system = 0;
 
-	eax = handle;
-	if (eax == vcObjectCacheHandle)
+	vc_particle_system = handle;
+	if (vc_particle_system == vcObjectCacheHandle)
 	{
-		eax = vcObjectCacheData;
-		if (eax != 0u)
-			MEM32(eax + 0xECu) = MEM32(eax + 0xECu) | 0x20u;
-		return eax;
+		vc_particle_system = vcObjectCacheData;
+		if (vc_particle_system != 0u)
+			vcParticleSystem_flags(vc_particle_system) |= 0x20u;
+		return vc_particle_system;
 	}
-	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
-		return eax;
-	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
-	vcObjectCacheData = eax;
-	if (eax != 0u)
-		MEM32(eax + 0xECu) = MEM32(eax + 0xECu) | 0x20u;
-	return eax;
+	if (vc_particle_system == 0u || (vc_particle_system & ~0xFFFFFFu) != 0u)
+		return vc_particle_system;
+	vcObjectCacheHandle = vc_particle_system;
+	vc_particle_system = MEM32((vc_particle_system & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_particle_system >> 16)));
+	vcObjectCacheData = vc_particle_system;
+	if (vc_particle_system != 0u)
+		vcParticleSystem_flags(vc_particle_system) |= 0x20u;
+	return vc_particle_system;
 }
 
 /* Clears every particle of a system (vcParticleSystemSetCount with the same capacity) and starts it
    emitting again. */
 void vcParticleSystemRestart(uint32_t edx, uint32_t handle)
 {
-	uint32_t eax = 0, ecx = 0, vc_particle_system_handle = 0;
+	uint32_t vc_class = 0, vc_particle_system = 0, vc_particle_system_handle = 0;
 
 	vc_particle_system_handle = handle;
 	if (vc_particle_system_handle != vcObjectCacheHandle)
 	{
 		if (vc_particle_system_handle == 0u || (vc_particle_system_handle & ~0xFFFFFFu) != 0u)
-			eax = 0u;
+			vc_particle_system = 0u;
 		else
 		{
-			ecx = vcClassByType(vc_particle_system_handle >> 16);
+			vc_class = vcClassByType(vc_particle_system_handle >> 16);
 			edx = (vc_particle_system_handle & 0xFFFFu) * 0x4Cu;
 			vcObjectCacheHandle = vc_particle_system_handle;
-			eax = MEM32(edx + MEM32(ecx + 0x6Cu));
-			vcObjectCacheData = eax;
+			vc_particle_system = MEM32(edx + vcClass_instances(vc_class));
+			vcObjectCacheData = vc_particle_system;
 		}
 	}
 	else
-		eax = vcObjectCacheData;
-	vcParticleSystemSetCount(edx, vc_particle_system_handle, MEM32(eax + 0x178u));
+		vc_particle_system = vcObjectCacheData;
+	vcParticleSystemSetCount(edx, vc_particle_system_handle, vcParticleSystem_particle_capacity(vc_particle_system));
 	vcParticleSystemStartEmitting(vc_particle_system_handle);
 }
 
@@ -1146,68 +1146,68 @@ void vcParticleSystemRestart(uint32_t edx, uint32_t handle)
    spawning from now and back in the update queue. */
 void vcParticleSystemSetPaused(uint32_t handle, uint32_t paused)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, vc_particle_system_handle = 0;
+	uint32_t ecx = 0, flags = 0, last_update = 0, vc_class = 0, vc_particle_system = 0, vc_particle_system_handle = 0;
 	uint32_t t1 = 0;
 
 	vc_particle_system_handle = handle;
 	if (vc_particle_system_handle != vcObjectCacheHandle)
 	{
 		if (vc_particle_system_handle == 0u || (vc_particle_system_handle & ~0xFFFFFFu) != 0u)
-			eax = 0u;
+			vc_particle_system = 0u;
 		else
 		{
-			ecx = vcClassByType(vc_particle_system_handle >> 16);
+			vc_class = vcClassByType(vc_particle_system_handle >> 16);
 			vcObjectCacheHandle = vc_particle_system_handle;
-			eax = MEM32((vc_particle_system_handle & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
-			vcObjectCacheData = eax;
+			vc_particle_system = MEM32((vc_particle_system_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = vc_particle_system;
 		}
 	}
 	else
-		eax = vcObjectCacheData;
+		vc_particle_system = vcObjectCacheData;
 	ecx = vcGameTime;
 	t1 = paused;
-	edx = MEM32(eax + 0xECu);
+	flags = vcParticleSystem_flags(vc_particle_system);
 	if (t1 == 0u)
 	{
-		if ((edx & 4u) != 0u)
+		if ((flags & 4u) != 0u)
 		{
-			MEM32(eax + 0xECu) = edx & ~4u;
-			MEM32(eax + 0x18Cu) = ecx;
-			MEM32(eax + 0x190u) = ecx;
+			vcParticleSystem_flags(vc_particle_system) = flags & ~4u;
+			vcParticleSystem_last_update(vc_particle_system) = ecx;
+			vcParticleSystem_last_spawn(vc_particle_system) = ecx;
 			vcObjectReleaseLater(vc_particle_system_handle, 0u);
 		}
 		return;
 	}
-	if ((edx & 4u) != 0u)
+	if ((flags & 4u) != 0u)
 		return;
-	esi = MEM32(eax + 0x18Cu);
-	MEM32(eax + 0xECu) = edx | 4u;
-	MEM32(eax + 0x188u) = MEM32(eax + 0x188u) + (ecx - esi);
+	last_update = vcParticleSystem_last_update(vc_particle_system);
+	vcParticleSystem_flags(vc_particle_system) = flags | 4u;
+	vcParticleSystem_age_ms(vc_particle_system) += ecx - last_update;
 }
 
 /* Emits one particle of a particle system from outside, at a position with a velocity and a size
    (vcParticleSystemNewParticle), and puts the system in the update queue. */
 uint32_t vcParticleSystemEmitParticle(uint32_t handle, uint32_t position, uint32_t velocity, uint32_t size)
 {
-	uint32_t ecx = 0, edi = 0, ignored = 0, position_2 = 0, vc_particle = 0, vc_particle_system_handle = 0;
+	uint32_t ignored = 0, position_2 = 0, vc_class = 0, vc_particle = 0, vc_particle_system = 0, vc_particle_system_handle = 0;
 
 	vc_particle_system_handle = handle;
 	if (vc_particle_system_handle != vcObjectCacheHandle)
 	{
 		if (vc_particle_system_handle == 0u || (vc_particle_system_handle & ~0xFFFFFFu) != 0u)
-			edi = 0u;
+			vc_particle_system = 0u;
 		else
 		{
-			ecx = vcClassByType(vc_particle_system_handle >> 16);
+			vc_class = vcClassByType(vc_particle_system_handle >> 16);
 			vcObjectCacheHandle = vc_particle_system_handle;
-			edi = MEM32((vc_particle_system_handle & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
-			vcObjectCacheData = edi;
+			vc_particle_system = MEM32((vc_particle_system_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = vc_particle_system;
 		}
 	}
 	else
-		edi = vcObjectCacheData;
+		vc_particle_system = vcObjectCacheData;
 	position_2 = position;
-	vcParticleSystemNewParticle(position_2, edi, velocity, size, &vc_particle, &ignored);
+	vcParticleSystemNewParticle(position_2, vc_particle_system, velocity, size, &vc_particle, &ignored);
 	g_eax = vc_particle;
 	vcObjectReleaseLater(vc_particle_system_handle, 0u);
 	return vc_particle;
@@ -1218,37 +1218,37 @@ uint32_t vcParticleSystemEmitParticle(uint32_t handle, uint32_t position, uint32
    particles (vcParticleSystemSetCount), then copies the scene object part. */
 uint32_t vcParticleSystem_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t ebx = 0, ecx = 0, particle_capacity = 0, vc_particle_system = 0, vc_particle_system_handle = 0;
+	uint32_t particle_capacity = 0, vc_class = 0, vc_particle_system = 0, vc_particle_system_3 = 0, vc_particle_system_handle = 0;
 
 	vc_particle_system_handle = handle;
 	if (vc_particle_system_handle != vcObjectCacheHandle)
 	{
 		if (vc_particle_system_handle == 0u || (vc_particle_system_handle & ~0xFFFFFFu) != 0u)
-			ebx = 0u;
+			vc_particle_system = 0u;
 		else
 		{
-			ecx = vcClassByType(vc_particle_system_handle >> 16);
+			vc_class = vcClassByType(vc_particle_system_handle >> 16);
 			vcObjectCacheHandle = vc_particle_system_handle;
-			ebx = MEM32((vc_particle_system_handle & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
-			vcObjectCacheData = ebx;
+			vc_particle_system = MEM32((vc_particle_system_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = vc_particle_system;
 		}
 	}
 	else
-		ebx = vcObjectCacheData;
-	x86_rep_movs32(ebx, source, 0x6Au);
-	vcObjectAddRef(MEM32(ebx + 0xC8u));
-	vc_particle_system = source;
-	MEM32(ebx + 0x1A0u) = 0u;
-	MEM32(ebx + 0x1A4u) = 0u;
-	MEM32(ebx + 0x184u) = 0u;
-	MEM32(ebx + 0x180u) = 0u;
-	MEM32(ebx + 0x178u) = 0u;
-	MEM32(ebx + 0x17Cu) = 0u;
-	MEM32(ebx + 0x188u) = 0u;
-	particle_capacity = vcParticleSystem_particle_capacity(vc_particle_system);
+		vc_particle_system = vcObjectCacheData;
+	x86_rep_movs32(vc_particle_system, source, 0x6Au);
+	vcObjectAddRef(vcParticleSystem_object(vc_particle_system));
+	vc_particle_system_3 = source;
+	vcParticleSystem_hit_callback(vc_particle_system) = 0u;
+	vcParticleSystem_hit_callback_data(vc_particle_system) = 0u;
+	vcParticleSystem_free_particle(vc_particle_system) = 0u;
+	vcParticleSystem_particles(vc_particle_system) = 0u;
+	vcParticleSystem_particle_capacity(vc_particle_system) = 0;
+	vcParticleSystem_live_count(vc_particle_system) = 0;
+	vcParticleSystem_age_ms(vc_particle_system) = 0u;
+	particle_capacity = vcParticleSystem_particle_capacity(vc_particle_system_3);
 	vcParticleSystemSetCount(particle_capacity, vc_particle_system_handle, particle_capacity);
-	vcSceneObjectCopy(vc_particle_system_handle, vc_particle_system);
-	return ebx;
+	vcSceneObjectCopy(vc_particle_system_handle, vc_particle_system_3);
+	return vc_particle_system;
 }
 
 typedef volatile struct
@@ -1362,30 +1362,30 @@ uint32_t vcParticleSystem_Reload(uint32_t handle, uint32_t file, uint32_t object
    unless it keeps a fixed box. */
 uint32_t vcParticleSystemMoved(uint32_t handle)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, ignored = 0;
+	uint32_t eax = 0, ignored = 0, vc_class = 0, vc_particle_system = 0;
 
 	eax = handle;
 	if (eax == vcObjectCacheHandle)
 	{
-		ecx = vcObjectCacheData;
-		if ((MEM8(ecx + 0xECu) & 1u) != 0u)
+		vc_particle_system = vcObjectCacheData;
+		if ((MEM8(vcParticleSystem_flags_VA(vc_particle_system)) & 1u) != 0u)
 			return eax;
 		vcParticleSystemComputeBounds(&eax, &ignored);
 		return eax;
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 	{
-		ecx = 0u;
-		if ((MEM8(ecx + 0xECu) & 1u) != 0u)
+		vc_particle_system = 0u;
+		if ((MEM8(vcParticleSystem_flags_VA(vc_particle_system)) & 1u) != 0u)
 			return eax;
 		vcParticleSystemComputeBounds(&eax, &ignored);
 		return eax;
 	}
-	edx = vcClassByType(eax >> 16);
+	vc_class = vcClassByType(eax >> 16);
 	vcObjectCacheHandle = eax;
-	ecx = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
-	vcObjectCacheData = ecx;
-	if ((MEM8(ecx + 0xECu) & 1u) != 0u)
+	vc_particle_system = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+	vcObjectCacheData = vc_particle_system;
+	if ((MEM8(vcParticleSystem_flags_VA(vc_particle_system)) & 1u) != 0u)
 		return eax;
 	vcParticleSystemComputeBounds(&eax, &ignored);
 	return eax;
@@ -1636,7 +1636,7 @@ uint32_t vcParticleSystemDraw(uint32_t camera, uint32_t item)
 		else
 		{
 			vcObjectCacheHandle = object;
-			vc_object_cache_data = MEM32((object & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(object >> 16) + 0x6Cu));
+			vc_object_cache_data = MEM32((object & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(object >> 16)));
 			vcObjectCacheData = vc_object_cache_data;
 			local->at_50[0] = vc_object_cache_data;
 		}

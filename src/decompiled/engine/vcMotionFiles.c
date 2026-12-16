@@ -164,7 +164,7 @@ uint32_t MotionFileSetupData(uint32_t ecx, uint32_t edx, uint32_t handle, uint32
 		{
 			vcObjectCacheHandle = handle_2;
 			edx = vcClassByType(handle_2 >> 16);
-			ecx = MEM32(edx + 0x6Cu);
+			ecx = vcClass_instances(edx);
 			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + ecx);
 			vcObjectCacheData = vc_object_cache_data;
 			ebp = vc_object_cache_data;
@@ -222,7 +222,7 @@ uint32_t ObjectCacheGetDurationMs(uint32_t handle)
 	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		return 0u;
 	vcObjectCacheHandle = handle_2;
-	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 	vcObjectCacheData = eax;
 	if (eax == 0u)
 		return 0u;
@@ -247,7 +247,7 @@ uint32_t ObjectCacheGetObject(uint32_t handle)
 	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		return 0u;
 	vcObjectCacheHandle = handle_2;
-	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 	vcObjectCacheData = eax;
 	if (eax == 0u)
 		return 0u;
@@ -259,7 +259,7 @@ uint32_t ObjectCacheGetObject(uint32_t handle)
    buffer. */
 void MotionFileBuildBoneMatrices(uint32_t handle, uint32_t model_handle, uint32_t matrices, uint32_t motion_number)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, model_handle_2 = 0, quaternion = 0, vector3 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, model_handle_2 = 0, quaternion = 0, vc_class = 0, vector3 = 0;
 	uint32_t stack = 0, stack_88 = 0, stack_8C = 0, stack_90 = 0, matrices_2 = 0;
 
 	g_esp = g_esp - 0x80u;
@@ -277,9 +277,9 @@ void MotionFileBuildBoneMatrices(uint32_t handle, uint32_t model_handle, uint32_
 		else
 		{
 			edx = handle_2;
-			ecx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = edx;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = eax;
 			ebp = eax;
 		}
@@ -297,7 +297,7 @@ void MotionFileBuildBoneMatrices(uint32_t handle, uint32_t model_handle, uint32_
 		else
 		{
 			vcObjectCacheHandle = model_handle_2;
-			eax = MEM32((model_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(model_handle_2 >> 16) + 0x6Cu));
+			eax = MEM32((model_handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model_handle_2 >> 16)));
 			vcObjectCacheData = eax;
 		}
 	}

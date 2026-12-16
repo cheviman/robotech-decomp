@@ -3725,7 +3725,7 @@ void PackArmorBarElement_Register(uint32_t family)
    arg1 is 0. */
 void FriendlyReticleElementFindTargets(uint32_t time, uint32_t element, uint32_t force)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, line_clear = 0, player = 0, player_2 = 0, player_handle = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, game_object_family = 0, ignored = 0, ignored_2 = 0, line_clear = 0, player = 0, player_2 = 0, player_handle = 0;
 	uint32_t stack = 0, stack_8 = 0, stack_C = 0, stack_10 = 0;
 	double f0 = 0;
 
@@ -3749,14 +3749,14 @@ void FriendlyReticleElementFindTargets(uint32_t time, uint32_t element, uint32_t
 		stack_10 = GameObjectLastObject;
 	if (stack_10 == esi)
 		return;
-	eax = GameObjectFamilies(2);
+	game_object_family = GameObjectFamilies(2);
 	stack = esi;
-	if ((int32_t)esi < (int32_t)MEM32(eax + 0x20Cu))
+	if ((int32_t)esi < GameObjectFamily_type_count(game_object_family))
 	{
 		stack_8 = 0x10u;
 		do
 		{
-			edi = MEM32(stack_8 + eax);
+			edi = MEM32(stack_8 + game_object_family);
 			if (edi != 0u)
 			{
 				ebp = MEM32(edi + 0x28u);
@@ -3789,22 +3789,22 @@ void FriendlyReticleElementFindTargets(uint32_t time, uint32_t element, uint32_t
 						}
 						ebx++;
 					} while ((int32_t)ebx < (int32_t)ebp);
-					eax = GameObjectFamilies(2);
+					game_object_family = GameObjectFamilies(2);
 				}
 			}
 			ecx = stack + 1u;
 			stack = ecx;
 			stack_8 = stack_8 + 4u;
-		} while ((int32_t)ecx < (int32_t)MEM32(eax + 0x20Cu));
+		} while ((int32_t)ecx < GameObjectFamily_type_count(game_object_family));
 	}
-	eax = GameObjectFamilies(5);
+	game_object_family = GameObjectFamilies(5);
 	stack = 0u;
-	if ((int32_t)MEM32(eax + 0x20Cu) <= 0)
+	if (GameObjectFamily_type_count(game_object_family) <= 0)
 		return;
 	stack_8 = 0x10u;
 	do
 	{
-		edi = MEM32(stack_8 + eax);
+		edi = MEM32(stack_8 + game_object_family);
 		if (edi != 0u)
 		{
 			ebp = MEM32(edi + 0x28u);
@@ -3837,13 +3837,13 @@ void FriendlyReticleElementFindTargets(uint32_t time, uint32_t element, uint32_t
 					}
 					ebx++;
 				} while ((int32_t)ebx < (int32_t)ebp);
-				eax = GameObjectFamilies(5);
+				game_object_family = GameObjectFamilies(5);
 			}
 		}
 		ecx = stack + 1u;
 		stack = ecx;
 		stack_8 = stack_8 + 4u;
-	} while ((int32_t)ecx < (int32_t)MEM32(eax + 0x20Cu));
+	} while ((int32_t)ecx < GameObjectFamily_type_count(game_object_family));
 }
 
 /* Clears the six-entry target slot at 0x222850 indexed by eax (stride 16), setting its angle to 0 and
@@ -4255,7 +4255,7 @@ void FriendlyReticleElementUpdateTargetSlot(uint32_t element, uint32_t slot, uin
 void FriendlyReticleElementGatherTargets(uint32_t time, uint32_t element)
 {
 	bool L_0E6184 = false, L_0E61A6 = false, L_0E6262 = false;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, flags = 0, ignored = 0, ignored_2 = 0, line_clear = 0, player = 0, player_2 = 0, player_handle = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, flags = 0, game_object_family = 0, ignored = 0, ignored_2 = 0, line_clear = 0, player = 0, player_2 = 0, player_handle = 0;
 	uint32_t stack = 0, stack_8 = 0, stack_C = 0, stack_10 = 0, stack_14 = 0, element_2 = 0;
 	double f0 = 0;
 
@@ -4281,16 +4281,16 @@ void FriendlyReticleElementGatherTargets(uint32_t time, uint32_t element)
 			stack_14 = GameObjectLastObject;
 		if (stack_14 != esi)
 		{
-			eax = GameObjectFamilies(2);
+			game_object_family = GameObjectFamilies(2);
 			stack = esi;
-			if ((int32_t)MEM32(eax + 0x20Cu) <= (int32_t)esi)
+			if (GameObjectFamily_type_count(game_object_family) <= (int32_t)esi)
 				L_0E61A6 = true;
 			else
 			{
 				stack_8 = 0x10u;
 				for (;;)
 				{
-					edi = MEM32(stack_8 + eax);
+					edi = MEM32(stack_8 + game_object_family);
 					L_0E6184 = edi == 0u;
 					if (!L_0E6184)
 					{
@@ -4326,7 +4326,7 @@ void FriendlyReticleElementGatherTargets(uint32_t time, uint32_t element)
 								ebx++;
 								if ((int32_t)ebx < (int32_t)ebp)
 									continue;
-								eax = GameObjectFamilies(2);
+								game_object_family = GameObjectFamilies(2);
 								L_0E6184 = true;
 								break;
 							}
@@ -4339,7 +4339,7 @@ void FriendlyReticleElementGatherTargets(uint32_t time, uint32_t element)
 						ecx = stack + 1u;
 						stack = ecx;
 						stack_8 = stack_8 + 4u;
-						if ((int32_t)ecx < (int32_t)MEM32(eax + 0x20Cu))
+						if ((int32_t)ecx < GameObjectFamily_type_count(game_object_family))
 							continue;
 						L_0E61A6 = true;
 					}
@@ -4349,20 +4349,20 @@ void FriendlyReticleElementGatherTargets(uint32_t time, uint32_t element)
 			}
 			if (L_0E61A6)
 			{
-				eax = GameObjectFamilies(5);
+				game_object_family = GameObjectFamilies(5);
 				stack = 0u;
-				if ((int32_t)MEM32(eax + 0x20Cu) > 0)
+				if (GameObjectFamily_type_count(game_object_family) > 0)
 				{
 					stack_8 = 0x10u;
 					for (;;)
 					{
-						edi = MEM32(stack_8 + eax);
+						edi = MEM32(stack_8 + game_object_family);
 						if (edi == 0u)
 						{
 							ecx = stack + 1u;
 							stack = ecx;
 							stack_8 = stack_8 + 4u;
-							if ((int32_t)MEM32(eax + 0x20Cu) <= (int32_t)ecx)
+							if (GameObjectFamily_type_count(game_object_family) <= (int32_t)ecx)
 								break;
 							continue;
 						}
@@ -4373,7 +4373,7 @@ void FriendlyReticleElementGatherTargets(uint32_t time, uint32_t element)
 							ecx = stack + 1u;
 							stack = ecx;
 							stack_8 = stack_8 + 4u;
-							if ((int32_t)MEM32(eax + 0x20Cu) <= (int32_t)ecx)
+							if (GameObjectFamily_type_count(game_object_family) <= (int32_t)ecx)
 								break;
 							continue;
 						}
@@ -4404,7 +4404,7 @@ void FriendlyReticleElementGatherTargets(uint32_t time, uint32_t element)
 							ebx++;
 							if ((int32_t)ebx < (int32_t)ebp)
 								continue;
-							eax = GameObjectFamilies(5);
+							game_object_family = GameObjectFamilies(5);
 							L_0E6262 = true;
 							break;
 						}
@@ -4414,7 +4414,7 @@ void FriendlyReticleElementGatherTargets(uint32_t time, uint32_t element)
 						ecx = stack + 1u;
 						stack = ecx;
 						stack_8 = stack_8 + 4u;
-						if ((int32_t)ecx < (int32_t)MEM32(eax + 0x20Cu))
+						if ((int32_t)ecx < GameObjectFamily_type_count(game_object_family))
 							continue;
 						break;
 					}
@@ -4422,14 +4422,14 @@ void FriendlyReticleElementGatherTargets(uint32_t time, uint32_t element)
 			}
 		}
 	}
-	eax = GameObjectFamilies(2);
+	game_object_family = GameObjectFamilies(2);
 	stack = 0u;
-	if ((int32_t)MEM32(eax + 0x20Cu) > 0)
+	if (GameObjectFamily_type_count(game_object_family) > 0)
 	{
 		stack_8 = 0x10u;
 		do
 		{
-			ebx = MEM32(stack_8 + eax);
+			ebx = MEM32(stack_8 + game_object_family);
 			if (ebx != 0u)
 			{
 				edi = MEM32(ebx + 0x28u);
@@ -4474,22 +4474,22 @@ void FriendlyReticleElementGatherTargets(uint32_t time, uint32_t element)
 						}
 						ebp++;
 					} while ((int32_t)ebp < (int32_t)edi);
-					eax = GameObjectFamilies(2);
+					game_object_family = GameObjectFamilies(2);
 				}
 			}
 			ecx = stack + 1u;
 			stack = ecx;
 			stack_8 = stack_8 + 4u;
-		} while ((int32_t)ecx < (int32_t)MEM32(eax + 0x20Cu));
+		} while ((int32_t)ecx < GameObjectFamily_type_count(game_object_family));
 	}
-	eax = GameObjectFamilies(5);
+	game_object_family = GameObjectFamilies(5);
 	stack = 0u;
-	if ((int32_t)MEM32(eax + 0x20Cu) <= 0)
+	if (GameObjectFamily_type_count(game_object_family) <= 0)
 		return;
 	stack_8 = 0x10u;
 	do
 	{
-		ebx = MEM32(stack_8 + eax);
+		ebx = MEM32(stack_8 + game_object_family);
 		if (ebx != 0u)
 		{
 			edi = MEM32(ebx + 0x28u);
@@ -4530,13 +4530,13 @@ void FriendlyReticleElementGatherTargets(uint32_t time, uint32_t element)
 					}
 					ebp++;
 				} while ((int32_t)ebp < (int32_t)edi);
-				eax = GameObjectFamilies(5);
+				game_object_family = GameObjectFamilies(5);
 			}
 		}
 		ecx = stack + 1u;
 		stack = ecx;
 		stack_8 = stack_8 + 4u;
-	} while ((int32_t)ecx < (int32_t)MEM32(eax + 0x20Cu));
+	} while ((int32_t)ecx < GameObjectFamily_type_count(game_object_family));
 }
 
 /* The FriendlyReticleElement type's state machine: how its objects answer each message in each state
@@ -6348,7 +6348,7 @@ void GunCrosshairElement_Register(uint32_t family)
    pickup's object (via GameObjectFromHandle) succeeds. */
 void PickupReticleElementBuildTargetList(uint32_t time, uint32_t element, uint32_t force)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, line_clear = 0, player = 0, player_2 = 0, player_handle = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, game_object_family = 0, ignored = 0, ignored_2 = 0, line_clear = 0, player = 0, player_2 = 0, player_handle = 0;
 	uint32_t saved_ecx = 0, stack = 0, stack_C = 0, stack_10 = 0;
 	double f0 = 0;
 
@@ -6372,14 +6372,14 @@ void PickupReticleElementBuildTargetList(uint32_t time, uint32_t element, uint32
 		player_2 = GameObjectLastObject;
 	if (player_2 != esi)
 	{
-		eax = GameObjectFamilies(6);
+		game_object_family = GameObjectFamilies(6);
 		stack = esi;
-		if ((int32_t)MEM32(eax + 0x20Cu) <= (int32_t)esi)
+		if (GameObjectFamily_type_count(game_object_family) <= (int32_t)esi)
 			return;
 		stack_10 = 0x10u;
 		do
 		{
-			edi = MEM32(stack_10 + eax);
+			edi = MEM32(stack_10 + game_object_family);
 			if (edi != 0u)
 			{
 				ecx = MEM32(edi + 0x28u);
@@ -6410,13 +6410,13 @@ void PickupReticleElementBuildTargetList(uint32_t time, uint32_t element, uint32
 						}
 						ebx++;
 					} while ((int32_t)ebx < (int32_t)ecx);
-					eax = GameObjectFamilies(6);
+					game_object_family = GameObjectFamilies(6);
 				}
 			}
 			ecx = stack + 1u;
 			stack = ecx;
 			stack_10 = stack_10 + 4u;
-		} while ((int32_t)ecx < (int32_t)MEM32(eax + 0x20Cu));
+		} while ((int32_t)ecx < GameObjectFamily_type_count(game_object_family));
 	}
 }
 
@@ -6649,7 +6649,7 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 	PickupReticleElement_DrawVisibleReticles_Locals *local = NULL;
 	bool L_0E9EA6 = false;
 	uint32_t carry = 0;
-	uint32_t alive = 0, arg6 = 0, camera = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, esi = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, line_clear = 0, object = 0, pickup_reticle_element = 0, player = 0, player_2 = 0, player_3 = 0, player_handle = 0, player_handle_2 = 0, time_2 = 0;
+	uint32_t alive = 0, arg6 = 0, camera = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, esi = 0, flags = 0, frame = 0, game_object_family = 0, game_object_family_2 = 0, ignored = 0, ignored_2 = 0, line_clear = 0, object = 0, pickup_reticle_element = 0, player = 0, player_2 = 0, player_3 = 0, player_handle = 0, player_handle_2 = 0, time_2 = 0, type_count = 0, type_count_2 = 0;
 	uint32_t stack = 0, time_4 = 0;
 	uint32_t t1 = 0, t2 = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
@@ -6726,15 +6726,15 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 			player_2 = GameObjectLastObject;
 		if (player_2 != ebx)
 		{
-			eax = GameObjectFamilies(6);
-			t2 = MEM32(eax + 0x20Cu);
+			game_object_family = GameObjectFamilies(6);
+			t2 = GameObjectFamily_type_count(game_object_family);
 			local->at_14[0] = ebx;
 			if ((int32_t)ebx < (int32_t)t2)
 			{
 				local->at_4[1] = 0x10u;
 				for (;;)
 				{
-					edi = MEM32(local->at_4[1] + eax);
+					edi = MEM32(local->at_4[1] + game_object_family);
 					if (edi == 0u)
 						L_0E9EA6 = true;
 					else
@@ -6744,12 +6744,12 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 						local->at_14[4] = ecx;
 						if ((int32_t)ecx <= 0)
 						{
-							edx = MEM32(eax + 0x20Cu);
+							type_count_2 = GameObjectFamily_type_count(game_object_family);
 							esi = local->at_4[1] + 4u;
 							ecx = local->at_14[0] + 1u;
 							local->at_14[0] = ecx;
 							local->at_4[1] = esi;
-							if ((int32_t)ecx < (int32_t)edx)
+							if ((int32_t)ecx < (int32_t)type_count_2)
 								continue;
 							break;
 						}
@@ -6777,7 +6777,7 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 							ebx++;
 							if ((int32_t)ebx < (int32_t)ecx)
 								continue;
-							eax = GameObjectFamilies(6);
+							game_object_family = GameObjectFamilies(6);
 							L_0E9EA6 = true;
 							break;
 						}
@@ -6787,12 +6787,12 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 					if (L_0E9EA6)
 					{
 						L_0E9EA6 = false;
-						edx = MEM32(eax + 0x20Cu);
+						type_count_2 = GameObjectFamily_type_count(game_object_family);
 						esi = local->at_4[1] + 4u;
 						ecx = local->at_14[0] + 1u;
 						local->at_14[0] = ecx;
 						local->at_4[1] = esi;
-						if ((int32_t)ecx < (int32_t)edx)
+						if ((int32_t)ecx < (int32_t)type_count_2)
 							continue;
 						break;
 					}
@@ -6805,12 +6805,12 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 		GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
 	else
 		eax = GameObjectLastObject;
-	ecx = GameObjectFamilies(6);
+	game_object_family_2 = GameObjectFamilies(6);
 	local->at_14[0] = eax;
-	eax = MEM32(ecx + 0x20Cu);
+	type_count = GameObjectFamily_type_count(game_object_family_2);
 	local->at_14[1] = 0xFA00FF00u;
 	local->at_14[4] = 0u;
-	if ((int32_t)eax <= 0)
+	if ((int32_t)type_count <= 0)
 	{
 		g_esp = g_esp + 0x4Cu;
 		return;
@@ -6818,7 +6818,7 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 	local->at_4[1] = 0x10u;
 	do
 	{
-		ebp = MEM32(local->at_4[1] + ecx);
+		ebp = MEM32(local->at_4[1] + game_object_family_2);
 		if (ebp != 0u)
 		{
 			eax = MEM32(ebp + 0x28u);
@@ -6929,15 +6929,15 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 					ebx++;
 					local->at_14[3] = ebx;
 				} while ((int32_t)ebx < (int32_t)eax);
-				ecx = GameObjectFamilies(6);
+				game_object_family_2 = GameObjectFamilies(6);
 			}
 		}
-		edx = MEM32(ecx + 0x20Cu);
+		type_count_2 = GameObjectFamily_type_count(game_object_family_2);
 		esi = local->at_4[1] + 4u;
 		eax = local->at_14[4] + 1u;
 		local->at_14[4] = eax;
 		local->at_4[1] = esi;
-	} while ((int32_t)eax < (int32_t)edx);
+	} while ((int32_t)eax < (int32_t)type_count_2);
 	g_esp = g_esp + 0x4Cu;
 }
 
@@ -8853,7 +8853,7 @@ typedef volatile struct
 void RadarElementInit(uint32_t element_start, uint32_t element, uint32_t entry, uint32_t own_handle, uint32_t time, uint32_t sender)
 {
 	RadarElementInit_Locals *local = NULL;
-	uint32_t camera = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, element_handle = 0, esi = 0, frame = 0, screen_element_start = 0, vc_object_cache_handle = 0;
+	uint32_t camera = 0, eax = 0, ebp = 0, edi = 0, element_handle = 0, esi = 0, frame = 0, screen_element_start = 0, vc_class = 0, vc_object_cache_handle = 0;
 	float radar_camera_eye_back = 0;
 
 	g_esp = g_esp - 0x78u;
@@ -8921,9 +8921,9 @@ void RadarElementInit(uint32_t element_start, uint32_t element, uint32_t entry, 
 		g_esp = g_esp + 0x78u;
 		return;
 	}
-	ecx = vcClassByType(((uint16_t)(LevelInPlay >> 16)));
+	vc_class = vcClassByType(((uint16_t)(LevelInPlay >> 16)));
 	vcObjectCacheHandle = vc_object_cache_handle;
-	eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+	eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = eax;
 	RadarRange = MEMF(eax + 0x11Cu);
 	MEM32(ebp + 0x18u) = 0xFFFFFFFFu;
@@ -8935,7 +8935,7 @@ void RadarElementInit(uint32_t element_start, uint32_t element, uint32_t entry, 
    then restores the field. */
 void ModelDrawWithStateOverride(uint32_t element_handle, uint32_t model, uint32_t matrix, uint32_t position, uint32_t alpha)
 {
-	uint32_t ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, model_handle = 0, position_2 = 0, radar_element = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
+	uint32_t ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, model_handle = 0, position_2 = 0, radar_element = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t stack = 0, matrix_2 = 0;
 
 	matrix_2 = matrix;
@@ -8950,9 +8950,9 @@ void ModelDrawWithStateOverride(uint32_t element_handle, uint32_t model, uint32_
 	else
 	{
 		edi = model_handle;
-		edx = vcClassByType(model_handle >> 16);
+		vc_class = vcClassByType(model_handle >> 16);
 		vcObjectCacheHandle = edi;
-		ecx = MEM32((model_handle & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+		ecx = MEM32((model_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 		vcObjectCacheData = ecx;
 	}
 	if (model != edi)
@@ -8961,10 +8961,10 @@ void ModelDrawWithStateOverride(uint32_t element_handle, uint32_t model, uint32_
 			edx = 0u;
 		else
 		{
-			edx = vcClassByType(model >> 16);
+			vc_class = vcClassByType(model >> 16);
 			edi = model;
 			vcObjectCacheHandle = edi;
-			ecx = MEM32((model & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			ecx = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = ecx;
 			edx = ecx;
 		}
@@ -8979,7 +8979,7 @@ void ModelDrawWithStateOverride(uint32_t element_handle, uint32_t model, uint32_
 		else
 		{
 			vcObjectCacheHandle = vc_object_cache_handle;
-			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 			vcObjectCacheData = vc_object_cache_data;
 			esi = vc_object_cache_data;
 		}

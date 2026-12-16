@@ -807,7 +807,7 @@ void SoundVoiceChoose(uint32_t positional, uint32_t time, uint32_t *p_voice, uin
 		return;
 	}
 	vcObjectCacheHandle = snd;
-	vc_object_cache_data = MEM32((snd & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(snd >> 16) + 0x6Cu));
+	vc_object_cache_data = MEM32((snd & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(snd >> 16)));
 	vcObjectCacheData = vc_object_cache_data;
 	edi = vc_object_cache_data;
 	eax = edi;
@@ -865,7 +865,7 @@ void SoundVoicePlayOnce(uint32_t sound, uint32_t *p_voice, uint32_t *p_ecx)
 		else
 		{
 			vcObjectCacheHandle = snd;
-			vc_object_cache_data = MEM32((snd & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(snd >> 16) + 0x6Cu));
+			vc_object_cache_data = MEM32((snd & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(snd >> 16)));
 			vcObjectCacheData = vc_object_cache_data;
 			stack = vc_object_cache_data;
 		}
@@ -967,7 +967,7 @@ uint32_t SoundVoicePlayLooped(uint32_t sound)
 		else
 		{
 			vcObjectCacheHandle = snd_2;
-			vc_object_cache_data = MEM32((snd_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(snd_2 >> 16) + 0x6Cu));
+			vc_object_cache_data = MEM32((snd_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(snd_2 >> 16)));
 			vcObjectCacheData = vc_object_cache_data;
 			stack = vc_object_cache_data;
 		}
@@ -1072,7 +1072,7 @@ void SoundSystemUpdate(uint32_t listener, uint32_t ended_count, uint32_t ended_h
 				else
 				{
 					vcObjectCacheHandle = vc_object_cache_handle;
-					eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+					eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 					vcObjectCacheData = eax;
 				}
 			}
@@ -1116,7 +1116,7 @@ void SoundSystemUpdate(uint32_t listener, uint32_t ended_count, uint32_t ended_h
 				else
 				{
 					vcObjectCacheHandle = vc_object_cache_handle;
-					vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+					vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 					vcObjectCacheData = vc_object_cache_data;
 					edi = vc_object_cache_data;
 				}
@@ -1131,7 +1131,7 @@ void SoundSystemUpdate(uint32_t listener, uint32_t ended_count, uint32_t ended_h
 				else
 				{
 					vcObjectCacheHandle = vc_object_cache_handle;
-					vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+					vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 					vcObjectCacheData = vc_object_cache_data;
 					stack_1FFFFC = vc_object_cache_data;
 				}
@@ -1146,7 +1146,7 @@ void SoundSystemUpdate(uint32_t listener, uint32_t ended_count, uint32_t ended_h
 				else
 				{
 					vcObjectCacheHandle = vc_object_cache_handle;
-					eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+					eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 					vcObjectCacheData = eax;
 				}
 			}
@@ -1305,7 +1305,7 @@ void SoundSystemUpdate(uint32_t listener, uint32_t ended_count, uint32_t ended_h
 			else
 			{
 				vcObjectCacheHandle = vc_object_cache_handle;
-				eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+				eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 				vcObjectCacheData = eax;
 			}
 		}
@@ -1373,7 +1373,7 @@ void SoundSystemReleaseAllBuffers(uint32_t edx)
    object was played within 0x32 ticks of vcGameTime. */
 void SoundPlayPositional(uint32_t sound_handle, uint32_t position)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, sound = 0, sound_handle_2 = 0, time = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vector3 = 0, voice = 0, voice_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle = 0, sound = 0, sound_handle_2 = 0, time = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vector3 = 0, voice = 0, voice_2 = 0;
 	uint32_t saved_ecx = 0, min_distance = 0, position_2 = 0, stack_1FFFFC = 0;
 
 	position_2 = position;
@@ -1389,9 +1389,9 @@ void SoundPlayPositional(uint32_t sound_handle, uint32_t position)
 		else
 		{
 			edx = sound_handle_2;
-			ecx = vcClassByType(sound_handle_2 >> 16);
+			vc_class = vcClassByType(sound_handle_2 >> 16);
 			vcObjectCacheHandle = edx;
-			eax = MEM32((sound_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			eax = MEM32((sound_handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = eax;
 			edi = eax;
 		}
@@ -1409,7 +1409,7 @@ void SoundPlayPositional(uint32_t sound_handle, uint32_t position)
 		else
 		{
 			vcObjectCacheHandle = vc_object_cache_handle;
-			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 			vcObjectCacheData = vc_object_cache_data;
 			stack_1FFFFC = vc_object_cache_data;
 		}
@@ -2058,7 +2058,7 @@ uint32_t SpeechIsPlaying(void)
    MEM32(0x23A258). */
 uint32_t SoundSlotSetObject(uint32_t sound_handle, uint32_t snd_handle)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, snd_handle_2 = 0, sound_handle_2 = 0, vc_object_cache_data = 0;
+	uint32_t eax = 0, edi = 0, snd_handle_2 = 0, sound_handle_2 = 0, vc_class = 0, vc_object_cache_data = 0;
 	uint8_t t1 = 0;
 
 	sound_handle_2 = sound_handle;
@@ -2069,7 +2069,7 @@ uint32_t SoundSlotSetObject(uint32_t sound_handle, uint32_t snd_handle)
 		else
 		{
 			vcObjectCacheHandle = sound_handle_2;
-			vc_object_cache_data = MEM32((sound_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(sound_handle_2 >> 16) + 0x6Cu));
+			vc_object_cache_data = MEM32((sound_handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(sound_handle_2 >> 16)));
 			vcObjectCacheData = vc_object_cache_data;
 			edi = vc_object_cache_data;
 		}
@@ -2093,9 +2093,9 @@ uint32_t SoundSlotSetObject(uint32_t sound_handle, uint32_t snd_handle)
 			eax = 0u;
 		else
 		{
-			ecx = vcClassByType(snd_handle_2 >> 16);
+			vc_class = vcClassByType(snd_handle_2 >> 16);
 			vcObjectCacheHandle = snd_handle_2;
-			eax = MEM32((snd_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			eax = MEM32((snd_handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = eax;
 		}
 	}
@@ -2118,7 +2118,7 @@ uint32_t SoundSlotSetObject(uint32_t sound_handle, uint32_t snd_handle)
    MEM32(0x23A25Cu) is set. */
 uint32_t SoundSlotPlayBuffer(uint32_t sound_handle)
 {
-	uint32_t eax = 0, edx = 0, esi = 0, ignored = 0;
+	uint32_t eax = 0, esi = 0, ignored = 0, vc_class = 0;
 
 	eax = SoundPaused;
 	if (eax != 0u)
@@ -2136,9 +2136,9 @@ uint32_t SoundSlotPlayBuffer(uint32_t sound_handle)
 	}
 	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 		return eax;
-	edx = vcClassByType(eax >> 16);
+	vc_class = vcClassByType(eax >> 16);
 	vcObjectCacheHandle = eax;
-	esi = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+	esi = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = esi;
 	if (esi != 0u && (MEM8(esi + 4u) & 1u) == 0u)
 	{
@@ -2152,7 +2152,7 @@ uint32_t SoundSlotPlayBuffer(uint32_t sound_handle)
    stores the returned buffer in slot field 0x10, returning immediately when MEM32(0x23A25Cu) is set. */
 void SoundSlotPlayObject(uint32_t sound_handle, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t eax = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, esi = 0, vc_class = 0;
 
 	eax = SoundPaused;
 	if (eax != 0u)
@@ -2177,10 +2177,10 @@ void SoundSlotPlayObject(uint32_t sound_handle, uint32_t *p_eax, uint32_t *p_ecx
 		*p_eax = eax;
 		return;
 	}
-	edx = vcClassByType(eax >> 16);
+	vc_class = vcClassByType(eax >> 16);
 	*p_ecx = (eax & 0xFFFFu) * 0x4Cu;
 	vcObjectCacheHandle = eax;
-	esi = MEM32(*p_ecx + MEM32(edx + 0x6Cu));
+	esi = MEM32(*p_ecx + vcClass_instances(vc_class));
 	vcObjectCacheData = esi;
 	if (esi != 0u)
 	{
@@ -2194,7 +2194,7 @@ void SoundSlotPlayObject(uint32_t sound_handle, uint32_t *p_eax, uint32_t *p_ecx
    clear, calls SoundVoicePlayLooped and stores the returned voice in slot field 0x10. */
 void SoundSlotPlayVoice(uint32_t sound_handle)
 {
-	uint32_t edx = 0, esi = 0, sound_handle_2 = 0, voice = 0;
+	uint32_t esi = 0, sound_handle_2 = 0, vc_class = 0, voice = 0;
 
 	sound_handle_2 = sound_handle;
 	if (sound_handle_2 == vcObjectCacheHandle)
@@ -2209,9 +2209,9 @@ void SoundSlotPlayVoice(uint32_t sound_handle)
 	}
 	if (sound_handle_2 == 0u || (sound_handle_2 & ~0xFFFFFFu) != 0u)
 		return;
-	edx = vcClassByType(sound_handle_2 >> 16);
+	vc_class = vcClassByType(sound_handle_2 >> 16);
 	vcObjectCacheHandle = sound_handle_2;
-	esi = MEM32((sound_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+	esi = MEM32((sound_handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = esi;
 	if (esi != 0u && (MEM8(esi + 4u) & 1u) == 0u)
 	{
@@ -2239,7 +2239,7 @@ void ObjectStopSoundChannelBuffer(uint32_t edx, uint32_t object_handle)
 		return;
 	vcObjectCacheHandle = object_handle_2;
 	edx = vcClassByType(object_handle_2 >> 16);
-	eax = MEM32((object_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+	eax = MEM32((object_handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(edx));
 	vcObjectCacheData = eax;
 	if (eax == 0u || (MEM8(eax + 4u) & 1u) != 0u)
 		return;
@@ -2338,7 +2338,7 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 {
 	QuadtreeRefreshObjects_Locals *local = NULL;
 	uint16_t ecx_2 = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, sound_audible_count = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vc_quadtree_entry = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, sound_audible_count = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vc_quadtree = 0, vc_quadtree_entry = 0;
 	uint32_t stack = 0, vc_object_cache_handle_2 = 0;
 	float stack_154 = 0;
 	uint32_t t1 = 0;
@@ -2381,9 +2381,9 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 						esi = 0u;
 					else
 					{
-						edx = vcClassByType(vc_object_cache_handle >> 16);
+						vc_class = vcClassByType(vc_object_cache_handle >> 16);
 						vcObjectCacheHandle = vc_object_cache_handle;
-						esi = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+						esi = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 						vcObjectCacheData = esi;
 					}
 				}
@@ -2425,7 +2425,7 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 				else
 				{
 					vcObjectCacheHandle = vc_object_cache_handle;
-					vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+					vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 					vcObjectCacheData = vc_object_cache_data;
 					esi = vc_object_cache_data;
 				}
@@ -2478,9 +2478,9 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 		} while ((int32_t)edi < SoundPendingCount);
 		ebp = 0u;
 	}
-	edx = SoundQuadtree;
+	vc_quadtree = SoundQuadtree;
 	SoundPendingCount = ebp;
-	SpatialTreeCollectNearPoint(MEM32(edx + 4u), frame + 0x24u);
+	SpatialTreeCollectNearPoint(vcQuadtree_nodes(vc_quadtree), frame + 0x24u);
 	ebx = SoundAudibleCount;
 	sound_audible_count = local->at_30[0];
 	esi = 0u;
@@ -2506,8 +2506,8 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 				}
 				else
 				{
-					edx = vcClassByType(ecx_2);
-					if (edx == 0u)
+					vc_class = vcClassByType(ecx_2);
+					if (vc_class == 0u)
 					{
 						vcSoundListMove(eax);
 						ebx = SoundAudibleCount;
@@ -2515,7 +2515,7 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 					else
 					{
 						ecx = eax & 0xFFFFu;
-						if ((int32_t)MEM32(edx + 0x64u) <= (int32_t)ecx || (int32_t)MEM32(ecx * 0x4Cu + MEM32(edx + 0x6Cu) + 4u) <= 0)
+						if (vcClass_capacity(vc_class) <= (int32_t)ecx || (int32_t)MEM32(ecx * 0x4Cu + vcClass_instances(vc_class) + 4u) <= 0)
 						{
 							vcSoundListMove(eax);
 							ebx = SoundAudibleCount;
@@ -2524,10 +2524,10 @@ void QuadtreeRefreshObjects(uint32_t *p_eax, uint32_t *p_edx)
 						{
 							if (eax != ebp && (eax & ~0xFFFFFFu) == 0u)
 							{
-								edx = vcClassByType(eax >> 16);
+								vc_class = vcClassByType(eax >> 16);
 								ebp = eax;
 								vcObjectCacheHandle = ebp;
-								vcObjectCacheData = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+								vcObjectCacheData = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 							}
 							ecx = 0u;
 							if ((int32_t)sound_audible_count <= 0)
@@ -2613,7 +2613,7 @@ typedef volatile struct
 uint32_t SoundQueueAtPoint(uint32_t sound_handle, uint32_t sound, uint32_t position, uint32_t held)
 {
 	SoundQueueAtPoint_Locals *local = NULL;
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, frame = 0, held_2 = 0, snd = 0, vc_object_cache_handle = 0, vc_sound = 0, vector3 = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, frame = 0, held_2 = 0, snd = 0, vc_class = 0, vc_object_cache_handle = 0, vc_quadtree = 0, vc_sound = 0, vector3 = 0;
 	uint32_t saved_eax = 0, sound_handle_2 = 0;
 	float x = 0, y = 0, z = 0;
 
@@ -2674,7 +2674,7 @@ uint32_t SoundQueueAtPoint(uint32_t sound_handle, uint32_t sound, uint32_t posit
 			else if (vc_object_cache_handle != 0u && (vc_object_cache_handle & ~0xFFFFFFu) == 0u)
 			{
 				vcObjectCacheHandle = vc_object_cache_handle;
-				ecx = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+				ecx = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 				vcObjectCacheData = ecx;
 				eax = ecx;
 				if (eax != 0u && MEM32(eax) == vcSound_snd(vc_sound))
@@ -2696,10 +2696,10 @@ uint32_t SoundQueueAtPoint(uint32_t sound_handle, uint32_t sound, uint32_t posit
 			edi++;
 		} while ((int32_t)edi < (int32_t)edx);
 	}
-	ecx = SoundQuadtree;
+	vc_quadtree = SoundQuadtree;
 	edi = 0u;
 	local->at_8[1] = 0u;
-	SpatialTreeCollectNearPoint(MEM32(ecx + 4u), frame);
+	SpatialTreeCollectNearPoint(vcQuadtree_nodes(vc_quadtree), frame);
 	if ((int32_t)local->at_8[1] > 0)
 	{
 		edx = vcObjectCacheHandle;
@@ -2714,9 +2714,9 @@ uint32_t SoundQueueAtPoint(uint32_t sound_handle, uint32_t sound, uint32_t posit
 				else
 				{
 					edx = eax;
-					ecx = vcClassByType(eax >> 16);
+					vc_class = vcClassByType(eax >> 16);
 					vcObjectCacheHandle = edx;
-					ecx = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+					ecx = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 					vcObjectCacheData = ecx;
 					eax = ecx;
 				}
@@ -2773,7 +2773,7 @@ uint32_t SoundQueueAtPoint(uint32_t sound_handle, uint32_t sound, uint32_t posit
 		return eax;
 	}
 	vcObjectCacheHandle = snd;
-	eax = MEM32((snd & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(snd >> 16) + 0x6Cu));
+	eax = MEM32((snd & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(snd >> 16)));
 	vcObjectCacheData = eax;
 	eax = MEM32(eax + 4u) + vcSound_queue_time(vc_sound) + 0x64u;
 	vcSound_expire_time(vc_sound) = eax;
@@ -2792,7 +2792,7 @@ uint32_t SoundQueueAtPoint(uint32_t sound_handle, uint32_t sound, uint32_t posit
    nothing while the sound system is off (0x23A25C). */
 uint32_t vcSoundPlayAtPoint(uint32_t sound_handle, uint32_t position)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, position_2 = 0;
+	uint32_t eax = 0, ecx = 0, position_2 = 0, vc_class = 0;
 
 	eax = sound_handle;
 	if (eax != vcObjectCacheHandle)
@@ -2801,9 +2801,9 @@ uint32_t vcSoundPlayAtPoint(uint32_t sound_handle, uint32_t position)
 			ecx = 0u;
 		else
 		{
-			edx = vcClassByType(eax >> 16);
+			vc_class = vcClassByType(eax >> 16);
 			vcObjectCacheHandle = eax;
-			ecx = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			ecx = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = ecx;
 		}
 	}
@@ -2823,7 +2823,7 @@ uint32_t vcSoundPlayAtPoint(uint32_t sound_handle, uint32_t position)
    way. */
 uint32_t vcSoundPlayAtPointHeld(uint32_t sound_handle, uint32_t position)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, position_2 = 0;
+	uint32_t eax = 0, ecx = 0, position_2 = 0, vc_class = 0;
 
 	eax = sound_handle;
 	if (eax == vcObjectCacheHandle)
@@ -2846,9 +2846,9 @@ uint32_t vcSoundPlayAtPointHeld(uint32_t sound_handle, uint32_t position)
 		}
 		return eax;
 	}
-	edx = vcClassByType(eax >> 16);
+	vc_class = vcClassByType(eax >> 16);
 	vcObjectCacheHandle = eax;
-	ecx = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+	ecx = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = ecx;
 	if ((MEM8(ecx + 4u) & 1u) != 0u)
 	{
@@ -2873,7 +2873,7 @@ uint32_t ObjectRemoveFromQuadtree(uint32_t object)
 		else
 		{
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 			vcObjectCacheData = eax;
 			esi = eax;
 		}
@@ -2908,7 +2908,7 @@ uint32_t ObjectSetPosition(uint32_t object_handle, uint32_t position)
 		else
 		{
 			vcObjectCacheHandle = object_handle_2;
-			eax = MEM32((object_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(object_handle_2 >> 16) + 0x6Cu));
+			eax = MEM32((object_handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(object_handle_2 >> 16)));
 			vcObjectCacheData = eax;
 		}
 	}
@@ -2942,7 +2942,7 @@ void SoundObjectSetRange(uint32_t sound, uint32_t min_range, uint32_t max_range)
 		else
 		{
 			vcObjectCacheHandle = sound_2;
-			eax = MEM32((sound_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(sound_2 >> 16) + 0x6Cu));
+			eax = MEM32((sound_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(sound_2 >> 16)));
 			vcObjectCacheData = eax;
 		}
 	}
@@ -2975,7 +2975,7 @@ void SoundObjectGetRange(uint32_t sound, uint32_t min_range, uint32_t max_range)
 		else
 		{
 			vcObjectCacheHandle = sound_2;
-			eax = MEM32((sound_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(sound_2 >> 16) + 0x6Cu));
+			eax = MEM32((sound_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(sound_2 >> 16)));
 			vcObjectCacheData = eax;
 		}
 	}
@@ -2995,7 +2995,7 @@ void SoundObjectGetRange(uint32_t sound, uint32_t min_range, uint32_t max_range)
    other's vcSnd (SoundSlotSetObject takes the reference). Hands back the new record. */
 uint32_t vcSound_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t ebx = 0, edx = 0, handle_2 = 0, vc_sound = 0;
+	uint32_t ebx = 0, handle_2 = 0, vc_class = 0, vc_sound = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -3004,9 +3004,9 @@ uint32_t vcSound_Copy(uint32_t handle, uint32_t source)
 			ebx = 0u;
 		else
 		{
-			edx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = handle_2;
-			ebx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			ebx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = ebx;
 		}
 	}

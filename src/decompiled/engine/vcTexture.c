@@ -264,7 +264,7 @@ uint32_t vcTextureGetWidth(uint32_t handle)
 	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		return MEM32(0x18u);
 	vcObjectCacheHandle = handle_2;
-	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 	vcObjectCacheData = vc_object_cache_data;
 	return MEM32(vc_object_cache_data + 0x18u);
 }
@@ -280,7 +280,7 @@ uint32_t vcTextureGetHeight(uint32_t handle)
 	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		return MEM32(0x1Cu);
 	vcObjectCacheHandle = handle_2;
-	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 	vcObjectCacheData = vc_object_cache_data;
 	return MEM32(vc_object_cache_data + 0x1Cu);
 }
@@ -298,7 +298,7 @@ void vcTextureGetRect(uint32_t handle, uint32_t rect)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 			vcObjectCacheData = eax;
 		}
 	}
@@ -322,7 +322,7 @@ void vcTextureSetFrameCount(uint32_t edx, uint32_t handle, uint32_t count)
 		{
 			vcObjectCacheHandle = handle_2;
 			edx = vcClassByType(handle_2 >> 16);
-			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(edx));
 			vcObjectCacheData = vc_object_cache_data;
 			esi = vc_object_cache_data;
 		}
@@ -371,7 +371,7 @@ void vcTextureSetFrameCount(uint32_t edx, uint32_t handle, uint32_t count)
    given at the texture's frame rate, looping or going back and forth (flag 0x20). */
 uint32_t vcTextureGetFrame(uint32_t handle, uint32_t time_ms, uint32_t index, uint8_t flags)
 {
-	uint32_t eax = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, edi = 0, edx = 0, esi = 0, vc_class = 0;
 	double f0 = 0;
 
 	eax = handle;
@@ -381,9 +381,9 @@ uint32_t vcTextureGetFrame(uint32_t handle, uint32_t time_ms, uint32_t index, ui
 			edi = 0u;
 		else
 		{
-			edx = vcClassByType(eax >> 16);
+			vc_class = vcClassByType(eax >> 16);
 			vcObjectCacheHandle = eax;
-			edi = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			edi = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = edi;
 		}
 	}
@@ -498,7 +498,7 @@ uint32_t vcTextureGetFrameData(uint32_t handle, uint32_t time_ms, uint32_t index
 	if (vc_object_cache_handle == 0u || (vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 		return 0u;
 	vcObjectCacheHandle = vc_object_cache_handle;
-	vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+	vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 	vcObjectCacheData = vc_object_cache_data;
 	return vc_object_cache_data;
 }

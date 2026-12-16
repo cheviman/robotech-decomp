@@ -255,7 +255,7 @@ typedef volatile struct
 void MeshLockVertexBuffer(uint32_t handle)
 {
 	MeshLockVertexBuffer_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vertex = 0, vertices = 0, vertices_3 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vertex = 0, vertices = 0, vertices_3 = 0;
 
 	g_esp = g_esp - 4u;
 	frame = g_esp;
@@ -273,9 +273,9 @@ void MeshLockVertexBuffer(uint32_t handle)
 		else
 		{
 			edx = eax;
-			ecx = vcClassByType(eax >> 16);
+			vc_class = vcClassByType(eax >> 16);
 			vcObjectCacheHandle = edx;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = eax;
 			edi = eax;
 		}
@@ -294,7 +294,7 @@ void MeshLockVertexBuffer(uint32_t handle)
 			return;
 		}
 		vcObjectCacheHandle = vc_object_cache_handle;
-		vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+		vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 		vcObjectCacheData = vc_object_cache_data;
 		esi = vc_object_cache_data;
 	}
@@ -348,7 +348,7 @@ void MeshWriteVertexColors(uint32_t handle, uint32_t light_list, uint32_t light_
 {
 	MeshWriteVertexColors_Locals *local = NULL;
 	uint16_t eax_2 = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, lights_end = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vertex = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, lights_end = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vertex = 0;
 	uint32_t stack = 0, stack_84 = 0, stack_88 = 0, light_count_2 = 0, light_list_2 = 0;
 	uint32_t t1 = 0, t2 = 0;
 
@@ -368,10 +368,10 @@ void MeshWriteVertexColors(uint32_t handle, uint32_t light_list, uint32_t light_
 		}
 		else
 		{
-			eax = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			edx = handle_2;
 			vcObjectCacheHandle = edx;
-			edi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(eax + 0x6Cu));
+			edi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = edi;
 			stack_84 = edi;
 		}
@@ -391,7 +391,7 @@ void MeshWriteVertexColors(uint32_t handle, uint32_t light_list, uint32_t light_
 			return;
 		}
 		vcObjectCacheHandle = vc_object_cache_handle;
-		vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+		vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 		vcObjectCacheData = vc_object_cache_data;
 		stack = vc_object_cache_data;
 		edi = vc_object_cache_data;
@@ -456,7 +456,7 @@ void MeshWriteVertexColors(uint32_t handle, uint32_t light_list, uint32_t light_
 						break;
 					}
 					vcObjectCacheHandle = vc_object_cache_handle;
-					vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+					vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 					vcObjectCacheData = vc_object_cache_data;
 					esi = vc_object_cache_data;
 				}
@@ -585,7 +585,7 @@ void MeshSetTextureFactor(uint32_t vc_object_cache_handle, uint32_t alpha)
 		else
 		{
 			vcObjectCacheHandle = vc_object_cache_handle;
-			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 			vcObjectCacheData = vc_object_cache_data;
 			edx = vc_object_cache_data;
 		}
@@ -1123,7 +1123,7 @@ typedef volatile struct
 uint32_t MeshDrawIndexed(uint32_t camera, uint32_t item)
 {
 	MeshDrawIndexed_Locals *local = NULL;
-	uint32_t camera_2 = 0, draw_record = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, sort_handle = 0, vc_object_cache_data = 0;
+	uint32_t camera_2 = 0, draw_record = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, sort_handle = 0, vc_class = 0, vc_object_cache_data = 0;
 	uint32_t count = 0, more_lights = 0, lights = 0, item_2 = 0;
 
 	g_esp = g_esp - 0xACu;
@@ -1143,9 +1143,9 @@ uint32_t MeshDrawIndexed(uint32_t camera, uint32_t item)
 		else
 		{
 			edx = object;
-			ecx = vcClassByType(object >> 16);
+			vc_class = vcClassByType(object >> 16);
 			vcObjectCacheHandle = edx;
-			eax = MEM32((object & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			eax = MEM32((object & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = eax;
 			ebp = eax;
 		}
@@ -1165,7 +1165,7 @@ uint32_t MeshDrawIndexed(uint32_t camera, uint32_t item)
 			return eax;
 		}
 		vcObjectCacheHandle = sort_handle;
-		vc_object_cache_data = MEM32((sort_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(sort_handle >> 16) + 0x6Cu));
+		vc_object_cache_data = MEM32((sort_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(sort_handle >> 16)));
 		vcObjectCacheData = vc_object_cache_data;
 		local->at_0[3] = vc_object_cache_data;
 		eax = vc_object_cache_data;
@@ -1383,7 +1383,7 @@ uint32_t MeshDrawBezierSurface(uint32_t item)
 		else
 		{
 			vcObjectCacheHandle = vc_object_cache_handle;
-			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 			vcObjectCacheData = vc_object_cache_data;
 			esi = vc_object_cache_data;
 		}
@@ -1402,7 +1402,7 @@ uint32_t MeshDrawBezierSurface(uint32_t item)
 		else
 		{
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 			vcObjectCacheData = eax;
 			ebx = eax;
 		}
@@ -1753,7 +1753,7 @@ void MotionFileUpdateFrames(uint32_t vc_physique_manager)
 				else
 				{
 					vcObjectCacheHandle = vc_object_cache_handle;
-					eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+					eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 					vcObjectCacheData = eax;
 				}
 			}
@@ -1932,7 +1932,7 @@ uint32_t MeshDrawSkinnedVisibleObjects(uint32_t camera, uint32_t arg1)
 		else
 		{
 			vcObjectCacheHandle = vc_object_cache_handle;
-			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 			vcObjectCacheData = vc_object_cache_data;
 			stack = vc_object_cache_data;
 		}
@@ -1973,7 +1973,7 @@ uint32_t MeshDrawSkinnedVisibleObjects(uint32_t camera, uint32_t arg1)
 						else
 						{
 							vcObjectCacheHandle = vc_object_cache_handle;
-							vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+							vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 							vcObjectCacheData = vc_object_cache_data;
 							esi = vc_object_cache_data;
 						}
@@ -2574,7 +2574,7 @@ uint32_t vcMeshSetShaderConstants(uint32_t object, uint32_t material)
 			else
 			{
 				vcObjectCacheHandle = vc_object_cache_handle;
-				eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+				eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 				vcObjectCacheData = eax;
 			}
 		}

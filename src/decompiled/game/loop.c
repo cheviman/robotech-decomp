@@ -793,7 +793,7 @@ typedef volatile struct
 uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacker, uint32_t center, uint32_t damage, uint32_t inner_radius, uint32_t outer_radius, uint32_t skip_handles, uint32_t skip_count, uint32_t line_of_sight)
 {
 	GameObjectsSendRadialMessage_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, user = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, flags = 0, frame = 0, game_object_family = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, type_count = 0, user = 0;
 	uint32_t stack_BC = 0, receiver = 0, sender = 0, stack_1FFFE4 = 0, outer_radius_2 = 0, inner_radius_2 = 0, damage_2 = 0, center_2 = 0, attacker_2 = 0, attacker_handle_2 = 0;
 	uint32_t t1 = 0;
 	double f0 = 0, f1 = 0, f3 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0;
@@ -809,7 +809,7 @@ uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacke
 	outer_radius_2 = outer_radius;
 	stack_1FFFE4 = skip_count;
 	ebx = 0u;
-	esi = GameObjectFamilies(2);
+	game_object_family = GameObjectFamilies(2);
 	eax = 0u;
 	x86_rep_stos32(frame + 0x58u, 0u, 0xAu);
 	local->at_24[0] = 0u;
@@ -824,7 +824,7 @@ uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacke
 	local->at_24[9] = 0u;
 	local->at_24[10] = 0u;
 	local->at_58[0] = 0x20u;
-	t1 = MEM32(esi + 0x20Cu);
+	t1 = GameObjectFamily_type_count(game_object_family);
 	local->at_24[12] = 0u;
 	if ((int32_t)t1 <= 0)
 	{
@@ -834,7 +834,7 @@ uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacke
 	local->at_84 = 0x10u;
 	do
 	{
-		ecx = MEM32(local->at_84 + esi);
+		ecx = MEM32(local->at_84 + game_object_family);
 		local->at_0[1] = ecx;
 		if (ecx != ebx)
 		{
@@ -1045,15 +1045,15 @@ uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacke
 						break;
 					ecx = local->at_0[1];
 				}
-				esi = GameObjectFamilies(2);
+				game_object_family = GameObjectFamilies(2);
 			}
 		}
-		ecx = MEM32(esi + 0x20Cu);
+		type_count = GameObjectFamily_type_count(game_object_family);
 		edx = local->at_84 + 4u;
 		eax = local->at_24[12] + 1u;
 		local->at_24[12] = eax;
 		local->at_84 = edx;
-	} while ((int32_t)eax < (int32_t)ecx);
+	} while ((int32_t)eax < (int32_t)type_count);
 	g_esp = g_esp + 0xA8u;
 	return eax;
 }
@@ -1387,19 +1387,19 @@ uint32_t GameObjectsShutdown(uint32_t edx)
 /* Unloads every family in use (GameObjectUnloadFamily); GameObjectTime and vcGameTime back to 0. */
 uint32_t GameObjectsUnloadAll(uint32_t edx)
 {
-	uint32_t eax = 0, esi = 0;
+	uint32_t esi = 0, game_object_family = 0;
 
 	vcGameTime = 0u;
 	GameObjectTime = 0u;
 	esi = 1u;
 	do
 	{
-		eax = GameObjectFamilies(esi);
-		if (eax != 0u && (int32_t)MEM32(eax + 0x214u) > 0)
-			GameObjectUnloadFamily(esi, &eax, &edx);
+		game_object_family = GameObjectFamilies(esi);
+		if (game_object_family != 0u && GameObjectFamily_users(game_object_family) > 0)
+			GameObjectUnloadFamily(esi, &game_object_family, &edx);
 		esi++;
 	} while ((int32_t)esi < 0x20);
-	return eax;
+	return game_object_family;
 }
 
 /* Returns the game object handle stored at 0x1E61E0, which callers compare with GameObjectLastHandle and
@@ -1624,7 +1624,7 @@ uint32_t GameFrameProcess(void)
 	GameObjectSendMessage(0x32C9u, 0u, GameRootScreen, 0u, 0u, 0u, &ignored_3, &ignored, &ignored_2);
 	ScreenUpdate(Screen_camera(screen_2), &ignored_3, &ignored);
 	LightingRenderStatesReset(Screen_camera(screen_2), &ignored_3, &ecx);
-	ebx = MEM32(GameObjectFamilies(11) + 0x50u);
+	ebx = GameObjectFamily_types(GameObjectFamilies(11))[16];
 	eax = MEM32(ebx + 0x28u);
 	ebp = 0u;
 	saved_eax = eax;

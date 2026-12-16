@@ -27887,7 +27887,7 @@ typedef volatile struct
 void RdfTpTestTextIconSetup(void)
 {
 	RdfTpTestTextIconSetup_Locals *local = NULL;
-	uint32_t credits_mesh_object = 0, credits_overlay_texture = 0, eax = 0, ecx = 0, edx = 0, frame = 0, handle = 0, ignored = 0, ignored_3 = 0, vc_object_cache_handle = 0;
+	uint32_t credits_mesh_object = 0, credits_overlay_texture = 0, eax = 0, ecx = 0, edx = 0, frame = 0, handle = 0, ignored = 0, ignored_3 = 0, vc_class = 0, vc_object_cache_handle = 0;
 	float y = 0, z = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -27911,9 +27911,9 @@ void RdfTpTestTextIconSetup(void)
 		else
 		{
 			edx = credits_mesh_object;
-			ecx = vcClassByType(CreditsMeshObject >> 16);
+			vc_class = vcClassByType(CreditsMeshObject >> 16);
 			vcObjectCacheHandle = edx;
-			eax = MEM32((credits_mesh_object & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			eax = MEM32((credits_mesh_object & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = eax;
 			ecx = eax;
 		}
@@ -27931,7 +27931,7 @@ void RdfTpTestTextIconSetup(void)
 		else
 		{
 			vcObjectCacheHandle = vc_object_cache_handle;
-			eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+			eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 			vcObjectCacheData = eax;
 		}
 	}

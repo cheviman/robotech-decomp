@@ -111,7 +111,7 @@ uint32_t WaterQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 {
 	WaterQueueDraw_Locals *local = NULL;
 	uint32_t zero = 0;
-	uint32_t camera_2 = 0, draw_record = 0, draw_record_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0;
+	uint32_t camera_2 = 0, draw_record = 0, draw_record_2 = 0, eax = 0, ebx = 0, edi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, vc_class = 0, vc_class_2 = 0;
 	uint32_t stack_7C = 0, list_index = 0;
 	double dot_product = 0;
 
@@ -125,9 +125,9 @@ uint32_t WaterQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 			edi = 0u;
 		else
 		{
-			ecx = vcClassByType(handle_2 >> 16);
+			vc_class_2 = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = handle_2;
-			edi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			edi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class_2));
 			vcObjectCacheData = edi;
 		}
 	}
@@ -147,7 +147,7 @@ uint32_t WaterQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 		zero = eax - 2u == 0u;
 		stack_7C = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
 	}
-	BoxGetCornersByDirection(edi + 0x60u, frame + 0x18u, frame, frame + 0xCu, &ignored, &edx);
+	BoxGetCornersByDirection(edi + 0x60u, frame + 0x18u, frame, frame + 0xCu, &ignored, &vc_class);
 	eax = MEM32(edi + 0xBCu);
 	if (eax != vcObjectCacheHandle)
 	{
@@ -157,8 +157,8 @@ uint32_t WaterQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 			return eax;
 		}
 		vcObjectCacheHandle = eax;
-		edx = vcClassByType(eax >> 16);
-		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+		vc_class = vcClassByType(eax >> 16);
+		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 		vcObjectCacheData = eax;
 		ebx = eax;
 	}
@@ -173,7 +173,7 @@ uint32_t WaterQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 		list_index = 0u;
 	else
 		list_index = 1u;
-	draw_record_2 = ArrayAppendSlot(edx, camera_2, list_index);
+	draw_record_2 = ArrayAppendSlot(vc_class, camera_2, list_index);
 	draw_record = draw_record_2;
 	DrawRecord_object(draw_record) = handle_2;
 	DrawRecord_draw(draw_record) = WaterDraw_VA;
@@ -207,7 +207,7 @@ uint32_t WaterQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 /* Sets the material a water draws with (vcWater.material), moving the references. */
 void WaterSetMaterial(uint32_t handle, uint32_t object_handle)
 {
-	uint32_t ecx = 0, edi = 0, handle_2 = 0, object_handle_2 = 0;
+	uint32_t edi = 0, handle_2 = 0, object_handle_2 = 0, vc_class = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -216,9 +216,9 @@ void WaterSetMaterial(uint32_t handle, uint32_t object_handle)
 			edi = 0u;
 		else
 		{
-			ecx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = handle_2;
-			edi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			edi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = edi;
 		}
 	}
@@ -244,7 +244,7 @@ void WaterSetSecondMaterial(uint32_t handle, uint32_t object_handle, uint32_t va
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 			vcObjectCacheData = vc_object_cache_data;
 			esi = vc_object_cache_data;
 		}
@@ -261,7 +261,7 @@ void WaterSetSecondMaterial(uint32_t handle, uint32_t object_handle, uint32_t va
    that size, builds its mesh (WaterBuildMesh) and puts it in the scene. */
 void WaterInit(uint32_t handle, uint32_t width, uint32_t depth, uint32_t columns, uint32_t rows, uint32_t height, uint32_t vertex_alpha)
 {
-	uint32_t ecx = 0, edx = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_2 = 0;
+	uint32_t ecx = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, vc_class = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
 	handle_2 = handle;
@@ -272,9 +272,9 @@ void WaterInit(uint32_t handle, uint32_t width, uint32_t depth, uint32_t columns
 			esi = 0u;
 		else
 		{
-			edx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = handle_2;
-			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = esi;
 		}
 	}
@@ -311,7 +311,7 @@ void WaterInit(uint32_t handle, uint32_t width, uint32_t depth, uint32_t columns
    emitting nothing by itself, 30 particles at most, lying flat; 0 takes it away. */
 void WaterSetRippleParticles(uint32_t handle, uint32_t object_handle)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, handle_2 = 0, object_handle_2 = 0, vc_object_cache_handle = 0;
+	uint32_t eax = 0, ecx = 0, esi = 0, handle_2 = 0, object_handle_2 = 0, vc_class = 0, vc_instance = 0, vc_object_cache_handle = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -320,9 +320,9 @@ void WaterSetRippleParticles(uint32_t handle, uint32_t object_handle)
 			esi = 0u;
 		else
 		{
-			ecx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = handle_2;
-			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = esi;
 		}
 	}
@@ -339,7 +339,7 @@ void WaterSetRippleParticles(uint32_t handle, uint32_t object_handle)
 	object_handle_2 = vcObjectAddRef(object_handle_2);
 	MEM32(esi + 0x120u) = object_handle_2;
 	vcSceneObjectChangeFlags(object_handle_2, 0u, 0x14u);
-	edx = g_edx;
+	vc_instance = g_edx;
 	vc_object_cache_handle = MEM32(esi + 0x120u);
 	if (vc_object_cache_handle != vcObjectCacheHandle)
 	{
@@ -348,8 +348,8 @@ void WaterSetRippleParticles(uint32_t handle, uint32_t object_handle)
 		else
 		{
 			vcObjectCacheHandle = vc_object_cache_handle;
-			edx = MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu);
-			eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + edx);
+			vc_instance = vcClass_instances(vcClassByType(vc_object_cache_handle >> 16));
+			eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vc_instance);
 			vcObjectCacheData = eax;
 		}
 	}
@@ -359,7 +359,7 @@ void WaterSetRippleParticles(uint32_t handle, uint32_t object_handle)
 	MEM32(eax + 0x104u) = 0u;
 	MEM32(eax + 0x100u) = 0u;
 	MEM32(eax + 0xECu) = ecx;
-	vcParticleSystemSetCount(edx, MEM32(esi + 0x120u), 0x1Eu);
+	vcParticleSystemSetCount(vc_instance, MEM32(esi + 0x120u), 0x1Eu);
 	vcParticleSystemStartEmitting(MEM32(esi + 0x120u));
 	vcObjectMarkChanged(handle_2);
 }
@@ -368,7 +368,7 @@ void WaterSetRippleParticles(uint32_t handle, uint32_t object_handle)
    particle of its ripple system there (vcParticleSystemEmitParticle). */
 uint32_t WaterEmitRipple(uint32_t handle, uint32_t position, uint32_t particle_velocity)
 {
-	uint32_t eax = 0, edx = 0, esi = 0, handle_2 = 0, position_2 = 0, vc_object_cache_handle = 0, velocity = 0;
+	uint32_t eax = 0, edx = 0, esi = 0, handle_2 = 0, position_2 = 0, vc_class = 0, vc_object_cache_handle = 0, velocity = 0;
 
 	handle_2 = handle;
 	esi = vcObjectCacheHandle;
@@ -382,9 +382,9 @@ uint32_t WaterEmitRipple(uint32_t handle, uint32_t position, uint32_t particle_v
 		else
 		{
 			esi = handle_2;
-			edx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = esi;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = eax;
 			edx = eax;
 		}
@@ -415,7 +415,7 @@ uint32_t WaterEmitRipple(uint32_t handle, uint32_t position, uint32_t particle_v
 		return eax;
 	}
 	vcObjectCacheHandle = vc_object_cache_handle;
-	eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+	eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 	vcObjectCacheData = eax;
 	position_2 = position;
 	MEMF(position_2 + 4u) = (float)x87_round(x87_round(FLOAT_AT(edx + 0xF0u) + FLOAT_AT(edx + 0x28u)) + 0.01f);
@@ -428,7 +428,7 @@ uint32_t WaterEmitRipple(uint32_t handle, uint32_t position, uint32_t particle_v
    scene, emitting nothing by itself, 30 particles at most; 0 takes it away. */
 void ObjectSetSecondarySceneObject(uint32_t handle, uint32_t object_handle)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, handle_2 = 0, object_handle_2 = 0, vc_object_cache_handle = 0;
+	uint32_t eax = 0, esi = 0, handle_2 = 0, object_handle_2 = 0, vc_class = 0, vc_instance = 0, vc_object_cache_handle = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -437,9 +437,9 @@ void ObjectSetSecondarySceneObject(uint32_t handle, uint32_t object_handle)
 			esi = 0u;
 		else
 		{
-			ecx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = handle_2;
-			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = esi;
 		}
 	}
@@ -456,7 +456,7 @@ void ObjectSetSecondarySceneObject(uint32_t handle, uint32_t object_handle)
 	object_handle_2 = vcObjectAddRef(object_handle_2);
 	MEM32(esi + 0x124u) = object_handle_2;
 	vcSceneObjectChangeFlags(object_handle_2, 0u, 0x14u);
-	edx = g_edx;
+	vc_instance = g_edx;
 	vc_object_cache_handle = MEM32(esi + 0x124u);
 	if (vc_object_cache_handle != vcObjectCacheHandle)
 	{
@@ -465,8 +465,8 @@ void ObjectSetSecondarySceneObject(uint32_t handle, uint32_t object_handle)
 		else
 		{
 			vcObjectCacheHandle = vc_object_cache_handle;
-			edx = MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu);
-			eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + edx);
+			vc_instance = vcClass_instances(vcClassByType(vc_object_cache_handle >> 16));
+			eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vc_instance);
 			vcObjectCacheData = eax;
 		}
 	}
@@ -474,7 +474,7 @@ void ObjectSetSecondarySceneObject(uint32_t handle, uint32_t object_handle)
 		eax = vcObjectCacheData;
 	MEM32(eax + 0x104u) = 0u;
 	MEM32(eax + 0x100u) = 0u;
-	vcParticleSystemSetCount(edx, MEM32(esi + 0x124u), 0x1Eu);
+	vcParticleSystemSetCount(vc_instance, MEM32(esi + 0x124u), 0x1Eu);
 	vcParticleSystemStartEmitting(MEM32(esi + 0x124u));
 	vcObjectMarkChanged(handle_2);
 }
@@ -483,7 +483,7 @@ void ObjectSetSecondarySceneObject(uint32_t handle, uint32_t object_handle)
    size and emits one particle of its splash system there (vcParticleSystemEmitParticle). */
 uint32_t WaterEmitSplash(uint32_t handle, uint32_t position, uint32_t particle_velocity)
 {
-	uint32_t eax = 0, edx = 0, esi = 0, handle_2 = 0, position_2 = 0, vc_object_cache_handle = 0, velocity = 0;
+	uint32_t eax = 0, edx = 0, esi = 0, handle_2 = 0, position_2 = 0, vc_class = 0, vc_object_cache_handle = 0, velocity = 0;
 
 	handle_2 = handle;
 	esi = vcObjectCacheHandle;
@@ -497,9 +497,9 @@ uint32_t WaterEmitSplash(uint32_t handle, uint32_t position, uint32_t particle_v
 		else
 		{
 			esi = handle_2;
-			edx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = esi;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = eax;
 			edx = eax;
 		}
@@ -530,7 +530,7 @@ uint32_t WaterEmitSplash(uint32_t handle, uint32_t position, uint32_t particle_v
 		return eax;
 	}
 	vcObjectCacheHandle = vc_object_cache_handle;
-	eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+	eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 	vcObjectCacheData = eax;
 	position_2 = position;
 	MEMF(position_2 + 4u) = (float)x87_round(x87_round(x87_round(FLOAT_AT(eax + 0x10Cu) + FLOAT_AT(eax + 0x108u)) + FLOAT_AT(edx + 0xF0u)) + FLOAT_AT(edx + 0x28u));
@@ -623,7 +623,7 @@ uint32_t vcWater_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t
    the scene object. Hands back the new record. */
 uint32_t vcWater_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t ebx = 0, ecx = 0, handle_2 = 0, primary_scene_object = 0, vc_water = 0;
+	uint32_t ebx = 0, handle_2 = 0, primary_scene_object = 0, vc_class = 0, vc_water = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -632,9 +632,9 @@ uint32_t vcWater_Copy(uint32_t handle, uint32_t source)
 			ebx = 0u;
 		else
 		{
-			ecx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = handle_2;
-			ebx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			ebx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = ebx;
 		}
 	}
@@ -1076,7 +1076,7 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 		else
 		{
 			vcObjectCacheHandle = vc_object_cache_handle;
-			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 			vcObjectCacheData = vc_object_cache_data;
 			edi = vc_object_cache_data;
 		}

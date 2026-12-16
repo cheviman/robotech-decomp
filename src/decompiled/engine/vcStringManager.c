@@ -310,7 +310,7 @@ uint32_t vcStringManager_Copy(uint32_t edx, uint32_t handle, uint32_t source)
 		{
 			vcObjectCacheHandle = handle_2;
 			edx = vcClassByType(handle_2 >> 16);
-			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(edx));
 			vcObjectCacheData = vc_object_cache_data;
 			stack = vc_object_cache_data;
 		}
@@ -380,7 +380,7 @@ uint32_t vcStringManager_Copy(uint32_t edx, uint32_t handle, uint32_t source)
    and the offset) from where its texts start. 0 for a number past its count or a record without a text. */
 void vcStringManagerGetText(uint32_t manager, uint32_t number, uint32_t *p_text, uint32_t *p_ecx, uint32_t *p_edx)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, manager_2 = 0, number_2 = 0, vc_object_cache_data = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, esi = 0, manager_2 = 0, number_2 = 0, vc_class = 0, vc_object_cache_data = 0;
 
 	manager_2 = manager;
 	ecx = vcObjectCacheData;
@@ -393,29 +393,29 @@ void vcStringManagerGetText(uint32_t manager, uint32_t number, uint32_t *p_text,
 			if (manager_2 != esi)
 			{
 				if (manager_2 == 0u || (manager_2 & ~0xFFFFFFu) != 0u)
-					edx = 0u;
+					*p_edx = 0u;
 				else
 				{
-					edx = vcClassByType(manager_2 >> 16);
+					vc_class = vcClassByType(manager_2 >> 16);
 					esi = manager_2;
 					vcObjectCacheHandle = esi;
-					ecx = MEM32((manager_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+					ecx = MEM32((manager_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 					vcObjectCacheData = ecx;
-					edx = ecx;
+					*p_edx = ecx;
 				}
 			}
 			else
-				edx = ecx;
+				*p_edx = ecx;
 		}
 		else
 		{
-			edx = vcClassByType(manager_2 >> 16);
+			vc_class = vcClassByType(manager_2 >> 16);
 			esi = manager_2;
 			vcObjectCacheHandle = esi;
-			ecx = MEM32((manager_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			ecx = MEM32((manager_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = ecx;
 			ebx = ecx;
-			edx = ecx;
+			*p_edx = ecx;
 		}
 	}
 	else
@@ -424,87 +424,80 @@ void vcStringManagerGetText(uint32_t manager, uint32_t number, uint32_t *p_text,
 		if (manager_2 != esi)
 		{
 			if (manager_2 == 0u || (manager_2 & ~0xFFFFFFu) != 0u)
-				edx = 0u;
+				*p_edx = 0u;
 			else
 			{
-				edx = vcClassByType(manager_2 >> 16);
+				vc_class = vcClassByType(manager_2 >> 16);
 				esi = manager_2;
 				vcObjectCacheHandle = esi;
-				ecx = MEM32((manager_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+				ecx = MEM32((manager_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 				vcObjectCacheData = ecx;
-				edx = ecx;
+				*p_edx = ecx;
 			}
 		}
 		else
-			edx = ecx;
+			*p_edx = ecx;
 	}
 	number_2 = number;
-	if (MEM32(edx + 0x10u) <= number_2)
+	if (MEM32(*p_edx + 0x10u) <= number_2)
 	{
 		eax = 0u;
 		*p_text = eax;
 		*p_ecx = ecx;
-		*p_edx = edx;
 		return;
 	}
 	if (manager_2 == esi)
 	{
-		edx = MEM32(ecx + 0xCu);
+		*p_edx = MEM32(ecx + 0xCu);
 		eax = (number_2 * 5u) << 2;
-		if ((int32_t)MEM32(edx + eax + 0x10u) <= -1)
+		if ((int32_t)MEM32(*p_edx + eax + 0x10u) <= -1)
 		{
 			eax = 0u;
 			*p_text = eax;
 			*p_ecx = ecx;
-			*p_edx = edx;
 			return;
 		}
 		ecx = MEM32(ebx + 4u);
 		eax = MEM32(MEM32(ebx + 0xCu) + eax + 0x10u) + ecx;
 		*p_text = eax;
 		*p_ecx = ecx;
-		*p_edx = edx;
 		return;
 	}
 	if (manager_2 == 0u || (manager_2 & ~0xFFFFFFu) != 0u)
 	{
 		ecx = 0u;
-		edx = MEM32(ecx + 0xCu);
+		*p_edx = MEM32(ecx + 0xCu);
 		eax = (number_2 * 5u) << 2;
-		if ((int32_t)MEM32(edx + eax + 0x10u) <= -1)
+		if ((int32_t)MEM32(*p_edx + eax + 0x10u) <= -1)
 		{
 			eax = 0u;
 			*p_text = eax;
 			*p_ecx = ecx;
-			*p_edx = edx;
 			return;
 		}
 		ecx = MEM32(ebx + 4u);
 		eax = MEM32(MEM32(ebx + 0xCu) + eax + 0x10u) + ecx;
 		*p_text = eax;
 		*p_ecx = ecx;
-		*p_edx = edx;
 		return;
 	}
 	vcObjectCacheHandle = manager_2;
-	vc_object_cache_data = MEM32((manager_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(manager_2 >> 16) + 0x6Cu));
+	vc_object_cache_data = MEM32((manager_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(manager_2 >> 16)));
 	vcObjectCacheData = vc_object_cache_data;
 	ecx = vc_object_cache_data;
-	edx = MEM32(ecx + 0xCu);
+	*p_edx = MEM32(ecx + 0xCu);
 	eax = (number_2 * 5u) << 2;
-	if ((int32_t)MEM32(edx + eax + 0x10u) <= -1)
+	if ((int32_t)MEM32(*p_edx + eax + 0x10u) <= -1)
 	{
 		eax = 0u;
 		*p_text = eax;
 		*p_ecx = ecx;
-		*p_edx = edx;
 		return;
 	}
 	ecx = MEM32(ebx + 4u);
 	eax = MEM32(MEM32(ebx + 0xCu) + eax + 0x10u) + ecx;
 	*p_text = eax;
 	*p_ecx = ecx;
-	*p_edx = edx;
 }
 
 /* Resolves an object handle with vcClassByType, adds a named string (arg1) and its text (arg2) to the
@@ -512,8 +505,8 @@ void vcStringManagerGetText(uint32_t manager, uint32_t number, uint32_t *p_text,
    vcObjectMarkChanged. */
 void ObjectAddString(uint32_t object_handle, uint32_t name, uint32_t text, uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint8_t eax_2 = 0, ecx_2 = 0;
-	uint32_t byte_count = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, text_2 = 0;
+	uint8_t eax_2 = 0, ecx = 0;
+	uint32_t byte_count = 0, eax = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, text_2 = 0, vc_class = 0;
 	uint32_t saved_eax = 0, name_2 = 0, object_handle_2 = 0;
 
 	object_handle_2 = object_handle;
@@ -525,9 +518,9 @@ void ObjectAddString(uint32_t object_handle, uint32_t name, uint32_t text, uint3
 			ebx = 0u;
 		else
 		{
-			ecx = vcClassByType(edi >> 16);
+			vc_class = vcClassByType(edi >> 16);
 			vcObjectCacheHandle = edi;
-			ebx = MEM32((edi & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			ebx = MEM32((edi & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = ebx;
 		}
 	}
@@ -538,9 +531,9 @@ void ObjectAddString(uint32_t object_handle, uint32_t name, uint32_t text, uint3
 	edx = eax + 1u;
 	do
 	{
-		ecx_2 = MEM8(eax);
+		ecx = MEM8(eax);
 		eax++;
-	} while (ecx_2 != 0u);
+	} while (ecx != 0u);
 	esi = eax - edx + 4u;
 	eax = MEM32(ebx + 0x14u);
 	saved_eax = eax;
@@ -548,15 +541,15 @@ void ObjectAddString(uint32_t object_handle, uint32_t name, uint32_t text, uint3
 		ObjectStringTableReserve(0x324u, ebx, 0xAu);
 	if (MEM32(ebx) <= MEM32(ebx + 8u) + esi)
 	{
-		ecx = MEM32(ebx + 0x10u);
-		eax = ecx - 1u;
+		ecx_2 = MEM32(ebx + 0x10u);
+		eax = ecx_2 - 1u;
 		edx = MEM32(ebx + 0xCu) + eax * 5u * 4u + 0x10u;
 		while ((int32_t)MEM32(edx) <= -1)
 		{
 			eax--;
 			edx -= 0x14u;
 		}
-		ObjectStringTableReserve((((ecx - eax) * 5u) << 4) + esi + 4u, ebx, 0u);
+		ObjectStringTableReserve((((ecx_2 - eax) * 5u) << 4) + esi + 4u, ebx, 0u);
 		edi = object_handle_2;
 	}
 	edx = MEM32(ebx + 0x14u);
@@ -565,16 +558,16 @@ void ObjectAddString(uint32_t object_handle, uint32_t name, uint32_t text, uint3
 		eax = edx;
 	else
 	{
-		ecx = MEM32(ebx + 0xCu) + eax * 5u * 4u + 0x10u;
+		ecx_2 = MEM32(ebx + 0xCu) + eax * 5u * 4u + 0x10u;
 		for (;;)
 		{
-			if ((int32_t)MEM32(ecx) > -1)
+			if ((int32_t)MEM32(ecx_2) > -1)
 			{
 				edi = object_handle_2;
 				break;
 			}
 			eax++;
-			ecx += 0x14u;
+			ecx_2 += 0x14u;
 			if (MEM32(ebx + 0x10u) <= eax)
 			{
 				edi = object_handle_2;
@@ -600,17 +593,17 @@ void ObjectAddString(uint32_t object_handle, uint32_t name, uint32_t text, uint3
 	eax = MEM32(MEM32(ebx + 0xCu) + MEM32(ebx + 0x14u) * 5u * 4u + 0x10u) + MEM32(ebx + 4u);
 	do
 	{
-		ecx_2 = MEM8(edx);
+		ecx = MEM8(edx);
 		edx++;
-		MEM8(eax) = ecx_2;
+		MEM8(eax) = ecx;
 		eax++;
-	} while (ecx_2 != 0u);
-	ecx = name_2;
+	} while (ecx != 0u);
+	ecx_2 = name_2;
 	edx = MEM32(ebx + 0xCu) + MEM32(ebx + 0x14u) * 5u * 4u;
 	do
 	{
-		eax_2 = MEM8(ecx);
-		ecx++;
+		eax_2 = MEM8(ecx_2);
+		ecx_2++;
 		MEM8(edx) = eax_2;
 		edx++;
 	} while (eax_2 != 0u);
@@ -627,10 +620,10 @@ void ObjectAddString(uint32_t object_handle, uint32_t name, uint32_t text, uint3
 		*p_edx = edx;
 		return;
 	}
-	ecx = MEM32(ebx + 0xCu) + 0x10u;
+	ecx_2 = MEM32(ebx + 0xCu) + 0x10u;
 	do
 	{
-		if (MEM32(ecx) == 0xFFFFFFFFu)
+		if (MEM32(ecx_2) == 0xFFFFFFFFu)
 		{
 			MEM32(ebx + 0x14u) = eax;
 			vcObjectMarkChanged(edi);
@@ -641,7 +634,7 @@ void ObjectAddString(uint32_t object_handle, uint32_t name, uint32_t text, uint3
 			return;
 		}
 		eax++;
-		ecx += 0x14u;
+		ecx_2 += 0x14u;
 	} while (eax < MEM32(ebx + 0x10u));
 	eax = edx;
 	MEM32(ebx + 0x14u) = eax;

@@ -104,7 +104,7 @@ void vcLineEffectDrawStreaks(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32
 		else
 		{
 			vcObjectCacheHandle = vc_object_cache_handle;
-			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 			vcObjectCacheData = vc_object_cache_data;
 			local->at_128[2] = vc_object_cache_data;
 		}
@@ -475,7 +475,7 @@ typedef volatile struct
 void vcLineEffectDrawQuads(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	vcLineEffectDrawQuads_Locals *local = NULL;
-	uint32_t camera = 0, camera_3 = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, vc_line_effect_handle = 0, vc_object_cache_data = 0, vertices = 0;
+	uint32_t camera = 0, camera_3 = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, vc_line_effect = 0, vc_line_effect_handle = 0, vertices = 0;
 	uint32_t view_2 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0;
 
@@ -491,9 +491,9 @@ void vcLineEffectDrawQuads(uint32_t handle, uint32_t view, uint32_t *p_eax, uint
 		else
 		{
 			vcObjectCacheHandle = vc_line_effect_handle;
-			vc_object_cache_data = MEM32((vc_line_effect_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_line_effect_handle >> 16) + 0x6Cu));
-			vcObjectCacheData = vc_object_cache_data;
-			local->at_14[1] = vc_object_cache_data;
+			vc_line_effect = MEM32((vc_line_effect_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_line_effect_handle >> 16)));
+			vcObjectCacheData = vc_line_effect;
+			local->at_14[1] = vc_line_effect;
 		}
 		esi = local->at_14[1];
 	}
@@ -728,7 +728,7 @@ void vcLineEffectDrawQuads(uint32_t handle, uint32_t view, uint32_t *p_eax, uint
 /* Draws a line effect: quads when its mode is 2, else streaks. */
 uint32_t vcLineEffectDraw(uint32_t arg0, uint32_t camera, uint32_t arg2, uint32_t arg3, uint32_t arg4)
 {
-	uint32_t ecx = 0, edx = 0, ignored = 0, vc_object_cache_handle = 0;
+	uint32_t ecx = 0, ignored = 0, vc_class = 0, vc_object_cache_handle = 0;
 
 	vc_object_cache_handle = arg0;
 	if (vc_object_cache_handle != vcObjectCacheHandle)
@@ -737,9 +737,9 @@ uint32_t vcLineEffectDraw(uint32_t arg0, uint32_t camera, uint32_t arg2, uint32_
 			ecx = 0u;
 		else
 		{
-			edx = vcClassByType(vc_object_cache_handle >> 16);
+			vc_class = vcClassByType(vc_object_cache_handle >> 16);
 			vcObjectCacheHandle = vc_object_cache_handle;
-			ecx = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			ecx = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = ecx;
 		}
 	}
@@ -822,65 +822,65 @@ uint32_t vcLineEffect_GetSize(void)
    spread. */
 void vcLineEffectInitRandomPoints(uint32_t edx, uint32_t handle, uint32_t count)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, vc_line_effect_handle = 0, vc_object_cache_data = 0;
+	uint32_t ebx = 0, edi = 0, edx_2 = 0, points = 0, vc_instance = 0, vc_line_effect = 0, vc_line_effect_2 = 0, vc_line_effect_handle = 0;
 	uint32_t saved_edx = 0;
 	uint32_t t1 = 0;
 	double random_unit = 0;
 
 	vc_line_effect_handle = handle;
-	ecx = vcObjectCacheHandle;
+	vc_instance = vcObjectCacheHandle;
 	edi = 0u;
-	if (vc_line_effect_handle != ecx)
+	if (vc_line_effect_handle != vc_instance)
 	{
 		if (vc_line_effect_handle == edi || (vc_line_effect_handle & ~0xFFFFFFu) != 0u)
-			esi = 0u;
+			vc_line_effect_2 = 0u;
 		else
 		{
 			vcObjectCacheHandle = vc_line_effect_handle;
 			edx = vcClassByType(vc_line_effect_handle >> 16);
-			ecx = MEM32(edx + 0x6Cu);
-			vc_object_cache_data = MEM32((vc_line_effect_handle & 0xFFFFu) * 0x4Cu + ecx);
-			vcObjectCacheData = vc_object_cache_data;
-			esi = vc_object_cache_data;
+			vc_instance = vcClass_instances(edx);
+			vc_line_effect = MEM32((vc_line_effect_handle & 0xFFFFu) * 0x4Cu + vc_instance);
+			vcObjectCacheData = vc_line_effect;
+			vc_line_effect_2 = vc_line_effect;
 		}
 	}
 	else
-		esi = vcObjectCacheData;
-	eax = MEM32(esi + 0x40u);
-	if (eax != edi)
+		vc_line_effect_2 = vcObjectCacheData;
+	points = vcLineEffect_points(vc_line_effect_2);
+	if (points != edi)
 	{
 		g_edx = edx;
-		x86_call(crt_free, 0x0013F29Du, 1, eax);
-		ecx = g_ecx;
-		MEM32(esi + 0x40u) = edi;
-		MEM32(esi + 0x14u) = edi;
+		x86_call(crt_free, 0x0013F29Du, 1, points);
+		vc_instance = g_ecx;
+		vcLineEffect_points(vc_line_effect_2) = edi;
+		vcLineEffect_point_count(vc_line_effect_2) = edi;
 	}
 	ebx = count;
 	if ((int32_t)ebx > 0x1F4)
 		ebx = 0x1F4u;
-	edx_2 = MEM32(esi + 0x10u);
+	edx_2 = vcLineEffect_spread_BITS(vc_line_effect_2);
 	saved_edx = edx_2;
-	MEM32(esi + 0x14u) = ebx;
-	g_ecx = ecx;
+	vcLineEffect_point_count(vc_line_effect_2) = ebx;
+	g_ecx = vc_instance;
 	g_edx = edx_2;
 	x86_call(crt_calloc, 0x0013F2C9u, 2, ebx, 0xCu);
-	eax = g_eax;
-	ecx = g_ecx;
-	MEM32(esi + 0x40u) = eax;
+	points = g_eax;
+	vc_instance = g_ecx;
+	vcLineEffect_points(vc_line_effect_2) = points;
 	if ((int32_t)edi < (int32_t)ebx)
 	{
 		do
 		{
 			random_unit = vcRandomCosmeticUnit();
-			MEMF(edi + MEM32(esi + 0x40u)) = (float)x87_round(random_unit * x87_float(saved_edx));
+			MEMF(edi + vcLineEffect_points(vc_line_effect_2)) = (float)x87_round(random_unit * x87_float(saved_edx));
 			random_unit = vcRandomCosmeticUnit();
-			ecx = MEM32(esi + 0x40u);
-			MEMF(ecx + edi + 4u) = (float)x87_round(random_unit * x87_float(saved_edx));
+			vc_instance = vcLineEffect_points(vc_line_effect_2);
+			MEMF(vc_instance + edi + 4u) = (float)x87_round(random_unit * x87_float(saved_edx));
 			random_unit = vcRandomCosmeticUnit();
 			edi += 0xCu;
 			t1 = ebx;
 			ebx = t1 - 1u;
-			MEMF(MEM32(esi + 0x40u) + edi - 4u) = (float)x87_round(random_unit * x87_float(saved_edx));
+			MEMF(vcLineEffect_points(vc_line_effect_2) + edi - 4u) = (float)x87_round(random_unit * x87_float(saved_edx));
 		} while (t1 != 1u);
 	}
 }
@@ -888,27 +888,27 @@ void vcLineEffectInitRandomPoints(uint32_t edx, uint32_t handle, uint32_t count)
 /* Sets the material a line effect draws with (vcLineEffect.linked_object), moving the references. */
 uint32_t vcLineEffectSetMaterial(uint32_t handle, uint32_t object_handle)
 {
-	uint32_t edx = 0, esi = 0, object_handle_2 = 0, vc_line_effect_handle = 0, vc_object_cache_data = 0;
+	uint32_t edx = 0, linked_object = 0, vc_line_effect = 0, vc_line_effect_2 = 0, vc_line_effect_handle = 0;
 
 	vc_line_effect_handle = handle;
 	if (vc_line_effect_handle != vcObjectCacheHandle)
 	{
 		if (vc_line_effect_handle == 0u || (vc_line_effect_handle & ~0xFFFFFFu) != 0u)
-			esi = 0u;
+			vc_line_effect_2 = 0u;
 		else
 		{
 			vcObjectCacheHandle = vc_line_effect_handle;
-			vc_object_cache_data = MEM32((vc_line_effect_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_line_effect_handle >> 16) + 0x6Cu));
-			vcObjectCacheData = vc_object_cache_data;
-			esi = vc_object_cache_data;
+			vc_line_effect = MEM32((vc_line_effect_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_line_effect_handle >> 16)));
+			vcObjectCacheData = vc_line_effect;
+			vc_line_effect_2 = vc_line_effect;
 		}
 	}
 	else
-		esi = vcObjectCacheData;
-	edx = MEM32(esi + 0x3Cu);
+		vc_line_effect_2 = vcObjectCacheData;
+	edx = vcLineEffect_linked_object(vc_line_effect_2);
 	vcObjectRelease(edx);
-	object_handle_2 = vcObjectAddRef(object_handle);
-	MEM32(esi + 0x3Cu) = object_handle_2;
+	linked_object = vcObjectAddRef(object_handle);
+	vcLineEffect_linked_object(vc_line_effect_2) = linked_object;
 	return edx;
 }
 

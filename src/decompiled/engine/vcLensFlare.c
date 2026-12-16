@@ -98,7 +98,7 @@ uint32_t vcLensFlare_GetSize(uint32_t object, uint32_t what)
    sprites of its five pictures. Hands back 1. */
 uint32_t vcLensFlare_Reload(uint32_t handle, uint32_t file)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, file_2 = 0, vc_lens_flare_handle = 0;
+	uint32_t edi = 0, file_2 = 0, vc_class = 0, vc_lens_flare = 0, vc_lens_flare_handle = 0;
 	uint32_t handle_3 = 0;
 
 	handle_3 = handle;
@@ -111,18 +111,18 @@ uint32_t vcLensFlare_Reload(uint32_t handle, uint32_t file)
 		if (vc_lens_flare_handle != vcObjectCacheHandle)
 		{
 			if (vc_lens_flare_handle == 0u || (vc_lens_flare_handle & ~0xFFFFFFu) != 0u)
-				eax = 0u;
+				vc_lens_flare = 0u;
 			else
 			{
-				ecx = vcClassByType(vc_lens_flare_handle >> 16);
+				vc_class = vcClassByType(vc_lens_flare_handle >> 16);
 				vcObjectCacheHandle = vc_lens_flare_handle;
-				eax = MEM32((vc_lens_flare_handle & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
-				vcObjectCacheData = eax;
+				vc_lens_flare = MEM32((vc_lens_flare_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+				vcObjectCacheData = vc_lens_flare;
 			}
 		}
 		else
-			eax = vcObjectCacheData;
-		vcObjectReload(file_2, MEM32(edi + eax));
+			vc_lens_flare = vcObjectCacheData;
+		vcObjectReload(file_2, MEM32(edi + vc_lens_flare));
 		edi += 4u;
 	} while ((int32_t)edi < 0x20);
 	return 1u;
@@ -132,7 +132,7 @@ uint32_t vcLensFlare_Reload(uint32_t handle, uint32_t file)
    sets that place's quad to the picture's size, centred. */
 void LensFlareElementSetObject(uint32_t handle, uint32_t picture, uint32_t slot)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, ignored = 0, ignored_3 = 0, object_handle = 0, picture_2 = 0, slot_2 = 0, vc_lens_flare_handle = 0, vc_object_cache_data = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, ignored = 0, ignored_3 = 0, object_handle = 0, picture_2 = 0, slot_2 = 0, vc_class = 0, vc_lens_flare = 0, vc_lens_flare_handle = 0;
 	uint32_t stack = 0;
 
 	vc_lens_flare_handle = handle;
@@ -143,18 +143,18 @@ void LensFlareElementSetObject(uint32_t handle, uint32_t picture, uint32_t slot)
 		else
 		{
 			vcObjectCacheHandle = vc_lens_flare_handle;
-			vc_object_cache_data = MEM32((vc_lens_flare_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_lens_flare_handle >> 16) + 0x6Cu));
-			vcObjectCacheData = vc_object_cache_data;
-			ebx = vc_object_cache_data;
+			vc_lens_flare = MEM32((vc_lens_flare_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_lens_flare_handle >> 16)));
+			vcObjectCacheData = vc_lens_flare;
+			ebx = vc_lens_flare;
 		}
 	}
 	else
 		ebx = vcObjectCacheData;
 	slot_2 = slot;
-	vcObjectRelease(MEM32(ebx + slot_2 * 4u + 0xCu));
+	vcObjectRelease(vcLensFlare_pictures(ebx)[(int32_t)slot_2]);
 	picture_2 = picture;
 	object_handle = vcObjectAddRef(picture_2);
-	MEM32(ebx + slot_2 * 4u + 0xCu) = object_handle;
+	vcLensFlare_pictures(ebx)[(int32_t)slot_2] = object_handle;
 	ebx = slot_2 * 0x3Cu + ebx + 0x20u;
 	vcObjectReleaseField(ebx, &ignored, &ignored_3);
 	if (picture_2 == vcObjectCacheHandle)
@@ -177,9 +177,9 @@ void LensFlareElementSetObject(uint32_t handle, uint32_t picture, uint32_t slot)
 		QuadSetOffset(ebx, float_to_bits((float)(double)(int32_t)(0u - ((int32_t)(eax - ((int32_t)eax >> 31)) >> 1))), float_to_bits((float)(double)(int32_t)stack));
 		return;
 	}
-	ecx = vcClassByType(picture_2 >> 16);
+	vc_class = vcClassByType(picture_2 >> 16);
 	vcObjectCacheHandle = picture_2;
-	edi = MEM32((picture_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+	edi = MEM32((picture_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = edi;
 	UiElementInit(ebx, picture_2, float_to_bits((float)(double)(int32_t)MEM32(edi + 0x18u)), float_to_bits((float)(double)(int32_t)MEM32(edi + 0x1Cu)));
 	eax = MEM32(edi + 0x1Cu);
@@ -293,7 +293,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 		else
 		{
 			vcObjectCacheHandle = vc_object_cache_handle;
-			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 			vcObjectCacheData = vc_object_cache_data;
 			local->at_14[1] = vc_object_cache_data;
 		}
