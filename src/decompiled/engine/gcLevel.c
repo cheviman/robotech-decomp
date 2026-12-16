@@ -100,12 +100,12 @@ uint32_t gcLevel_Destroy(uint32_t edx, uint32_t level_object)
    GameObjectCollect) and its file_object, and hands back the changed bits it was given with theirs. */
 uint32_t gcLevel_Collect(uint32_t level_object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebx = 0, gc_level = 0, list_2 = 0;
+	uint32_t changed_2 = 0, eax = 0, ebx = 0, gc_level = 0, list_2 = 0;
 
 	list_2 = list;
 	gc_level = level_object;
-	eax = GameObjectCollect(gcLevel_root_objects(gc_level), list_2);
-	ebx = changed | eax;
+	changed_2 = GameObjectCollect(gcLevel_root_objects(gc_level), list_2);
+	ebx = changed | changed_2;
 	eax = vcObjectCollectChanged(gcLevel_file_object(gc_level), list_2);
 	eax |= ebx;
 	return eax;
@@ -138,7 +138,7 @@ typedef volatile struct
 uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32_t version, uint32_t level_record)
 {
 	gcLevel_Load_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, file_object = 0, frame = 0, gc_level = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, level_music = 0, root_objects = 0, root_objects_2 = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, file_object = 0, frame = 0, gc_level = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, level_music = 0, node_handle = 0, node_handle_2 = 0, node_vc_object = 0, object_name = 0, root_objects = 0, root_objects_2 = 0;
 	uint32_t stack_B4 = 0, stack_C8 = 0, stack_D0 = 0, saved_level_record = 0, saved_version = 0, saved_file = 0, saved_level_handle = 0;
 	float stack_B0 = 0;
 	uint32_t t4 = 0, t5 = 0;
@@ -180,8 +180,8 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 		gcLevel_file_object(gc_level) = file_object;
 	}
 	ebx = saved_level_handle;
-	eax = vcObjectGetName(ebx);
-	vcObjectGetOrCreateByName(eax);
+	object_name = vcObjectGetName(ebx);
+	vcObjectGetOrCreateByName(object_name);
 	vcFileReadU32s(esi, gc_level + 0x58u, 4u);
 	if (edi >= 6u)
 		vcFileReadU32s(esi, gc_level + 0x68u, 4u);
@@ -323,8 +323,8 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 	LevelMusic = level_music;
 	if (level_music == 0u)
 	{
-		eax = vcObjectGetName(saved_level_handle);
-		x86_call(crt_strncpy, 0x0002781Bu, 3, frame + 0x2Cu, eax, 0x7Fu);
+		object_name = vcObjectGetName(saved_level_handle);
+		x86_call(crt_strncpy, 0x0002781Bu, 3, frame + 0x2Cu, object_name, 0x7Fu);
 		local->at_AB = 0u;
 		eax = x86_call(crt_strstr, 0x00027832u, 2, frame + 0x2Cu, LevelFileSuffix_VA);
 		if (eax != 0u)
@@ -375,9 +375,9 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 			eax = MEM32((MEM32(esi) + 0x1Cu) * edi + MEM32(esi + 0x24u));
 			if ((int32_t)(eax & 0x7F800000u) > 0 && eax != 0u)
 			{
-				eax = NodeGetVcObject(eax);
-				if (eax != 0u)
-					SceneObjectInsertIntoTrees(eax);
+				node_vc_object = NodeGetVcObject(eax);
+				if (node_vc_object != 0u)
+					SceneObjectInsertIntoTrees(node_vc_object);
 			}
 			edi++;
 		} while ((int32_t)edi < (int32_t)ebx);
@@ -392,9 +392,9 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 			eax = MEM32((MEM32(esi) + 0x1Cu) * edi + MEM32(esi + 0x24u));
 			if ((int32_t)(eax & 0x7F800000u) > 0 && eax != 0u)
 			{
-				eax = NodeGetVcObject(eax);
-				if (eax != 0u)
-					vcObjectReleaseLater(eax, 1u);
+				node_vc_object = NodeGetVcObject(eax);
+				if (node_vc_object != 0u)
+					vcObjectReleaseLater(node_vc_object, 1u);
 			}
 			edi++;
 		} while ((int32_t)edi < (int32_t)ebx);
@@ -404,12 +404,12 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 	StatsSetValue(0x42u, 0u, 0u);
 	if ((uint32_t)GameplayLevelOn == 0u)
 	{
-		eax = NodeFindByName(OpeningCameraName_VA);
-		esi = eax;
-		if (esi != 0u)
+		node_handle = NodeFindByName(OpeningCameraName_VA);
+		node_handle_2 = node_handle;
+		if (node_handle_2 != 0u)
 		{
-			NodeSetVisible(gc_level, esi, 0u);
-			NodeSetCollidable(esi, 0u, &ignored, &ignored_4);
+			NodeSetVisible(gc_level, node_handle_2, 0u);
+			NodeSetCollidable(node_handle_2, 0u, &ignored, &ignored_4);
 		}
 	}
 	g_esp = g_esp + 0xACu;
@@ -433,7 +433,7 @@ typedef volatile struct
 void gcLevel_Register(void)
 {
 	gcLevel_Register_Locals *local = NULL;
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, frame = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, frame = 0, object_handle = 0;
 
 	g_esp = g_esp - 0x5Cu;
 	frame = g_esp;
@@ -459,8 +459,8 @@ void gcLevel_Register(void)
 	esi = LevelBoundsFaces_VA;
 	do
 	{
-		eax = vcObjectCreate(0x1Au);
-		MEM32(esi) = eax;
+		object_handle = vcObjectCreate(0x1Au);
+		MEM32(esi) = object_handle;
 		esi += 4u;
 	} while ((int32_t)esi < 0x1E64E8);
 	g_esp = g_esp + 0x5Cu;

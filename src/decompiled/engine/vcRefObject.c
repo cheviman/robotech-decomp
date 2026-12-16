@@ -41,7 +41,7 @@ typedef volatile struct
 void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, uint32_t position)
 {
 	ModelDrawIndexed_Locals *local = NULL;
-	uint32_t camera_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vector3 = 0;
+	uint32_t camera_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, plane_mask = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vector3 = 0;
 	uint32_t stack = 0, saved_orientation = 0, saved_camera = 0, stack_200000 = 0;
 	double f1 = 0, t1 = 0;
 
@@ -102,8 +102,8 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
 		camera_2 = camera;
-		eax = PlaneSetClassifySphere(camera_2 + 0x90u, frame, 0x40u);
-		if (eax != 0u)
+		plane_mask = PlaneSetClassifySphere(camera_2 + 0x90u, frame, 0x40u);
+		if (plane_mask != 0u)
 		{
 			Matrix4x4FromRotationAndTranslation(frame + 0x10u, saved_orientation, position);
 			TransformSetOrDefault(frame + 0x10u);
@@ -185,19 +185,19 @@ uint32_t vcRefObject_Destroy(uint32_t edx, uint32_t object)
    back the changed bits with theirs. */
 uint32_t vcRefObject_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, edi = 0, esi = 0, object_2 = 0;
+	uint32_t changed_2 = 0, ebp = 0, edi = 0, esi = 0, object_2 = 0;
 
 	object_2 = object;
-	eax = vcObjectCollectChanged(MEM32(object_2 + 8u), list);
-	ebp = changed | eax;
+	changed_2 = vcObjectCollectChanged(MEM32(object_2 + 8u), list);
+	ebp = changed | changed_2;
 	esi = 0u;
 	if ((int32_t)MEM32(object_2 + 4u) <= 0)
 		return ebp;
 	edi = object_2 + 0xCu;
 	do
 	{
-		eax = vcObjectCollectChanged(MEM32(edi), list);
-		ebp |= eax;
+		changed_2 = vcObjectCollectChanged(MEM32(edi), list);
+		ebp |= changed_2;
 		esi++;
 		edi += 0x24u;
 	} while ((int32_t)esi < (int32_t)MEM32(object_2 + 4u));
@@ -208,23 +208,23 @@ uint32_t vcRefObject_Collect(uint32_t object, uint32_t changed, uint32_t list)
    every entry object too. */
 uint32_t vcRefObject_GetSize(uint32_t object, uint32_t with_children)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, object_2 = 0, with_children_2 = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, object_2 = 0, size = 0, with_children_2 = 0;
 
 	with_children_2 = with_children;
 	eax = 0x144u;
 	if (with_children_2 == 0u)
 		return eax;
 	object_2 = object;
-	eax = vcObjectGetSize(MEM32(object_2 + 8u), with_children_2);
-	esi = eax + 0x144u;
+	size = vcObjectGetSize(MEM32(object_2 + 8u), with_children_2);
+	esi = size + 0x144u;
 	edi = 0u;
 	if ((int32_t)MEM32(object_2 + 4u) > 0)
 	{
 		ebx = object_2 + 0xCu;
 		do
 		{
-			eax = vcObjectGetSize(MEM32(ebx), with_children);
-			esi += eax;
+			size = vcObjectGetSize(MEM32(ebx), with_children);
+			esi += size;
 			edi++;
 			ebx += 0x24u;
 		} while ((int32_t)edi < (int32_t)MEM32(object_2 + 4u));
@@ -451,7 +451,7 @@ uint32_t vcRefObject_Copy(uint32_t handle, uint32_t source)
    and, for each of its entries, the object it holds (ObjectCacheSetEntryObject). Hands back 1. */
 uint32_t vcRefObject_Load(uint32_t handle, uint32_t file, uint32_t object)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, esi = 0, file_2 = 0, object_2 = 0;
+	uint32_t ebx = 0, esi = 0, file_2 = 0, object_2 = 0, object_handle = 0, object_handle_2 = 0, object_handle_3 = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
@@ -460,19 +460,19 @@ uint32_t vcRefObject_Load(uint32_t handle, uint32_t file, uint32_t object)
 	vcFileReadU32(file_2, object_2);
 	ebx = object_2 + 4u;
 	vcFileReadU32(file_2, ebx);
-	eax = vcObjectLoad(file_2);
-	esi = eax;
-	ModelSetReference(saved_handle, esi);
-	vcObjectRelease(esi);
+	object_handle_2 = vcObjectLoad(file_2);
+	object_handle = object_handle_2;
+	ModelSetReference(saved_handle, object_handle);
+	vcObjectRelease(object_handle);
 	esi = 0u;
 	if ((int32_t)MEM32(ebx) > 0)
 	{
 		do
 		{
-			eax = vcObjectLoad(file_2);
-			ebp = eax;
-			ObjectCacheSetEntryObject(saved_handle, esi, ebp);
-			vcObjectRelease(ebp);
+			object_handle_2 = vcObjectLoad(file_2);
+			object_handle_3 = object_handle_2;
+			ObjectCacheSetEntryObject(saved_handle, esi, object_handle_3);
+			vcObjectRelease(object_handle_3);
 			esi++;
 		} while ((int32_t)esi < (int32_t)MEM32(ebx));
 	}
@@ -484,7 +484,7 @@ uint32_t vcRefObject_Load(uint32_t handle, uint32_t file, uint32_t object)
    every cached entry of the class into the new object with ObjectCacheSetEntryObject and returns it. */
 uint32_t vcRefObjectCreateFromObject(uint32_t handle)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle_2 = 0;
+	uint32_t ebp = 0, ecx = 0, edi = 0, esi = 0, handle_2 = 0, object_handle = 0, object_handle_2 = 0, object_name = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -501,22 +501,22 @@ uint32_t vcRefObjectCreateFromObject(uint32_t handle)
 	}
 	else
 		edi = vcObjectCacheData;
-	eax = vcObjectCreate(0x10u);
-	ebx = eax;
-	eax = vcObjectGetName(handle_2);
-	vcObjectSetName(ebx, eax);
-	ModelSetReference(ebx, MEM32(edi + 0xBCu));
+	object_handle = vcObjectCreate(0x10u);
+	object_handle_2 = object_handle;
+	object_name = vcObjectGetName(handle_2);
+	vcObjectSetName(object_handle_2, object_name);
+	ModelSetReference(object_handle_2, MEM32(edi + 0xBCu));
 	esi = 0u;
 	if ((int32_t)MEM32(edi + 0x1E4u) <= 0)
-		return ebx;
+		return object_handle_2;
 	ebp = edi + 0xC0u;
 	do
 	{
-		ObjectCacheSetEntryObject(ebx, esi, MEM32(ebp));
+		ObjectCacheSetEntryObject(object_handle_2, esi, MEM32(ebp));
 		esi++;
 		ebp += 0x24u;
 	} while ((int32_t)esi < (int32_t)MEM32(edi + 0x1E4u));
-	return ebx;
+	return object_handle_2;
 }
 
 void RefObjectInitFields_entry(void)

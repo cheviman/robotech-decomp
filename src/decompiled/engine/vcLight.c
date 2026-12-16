@@ -320,7 +320,7 @@ void SceneObjectInsertIntoTrees(uint32_t handle)
 void SceneObjectListAdd(uint32_t edx, uint32_t esi, uint32_t edi)
 {
 	uint8_t eax_2 = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, frame = 0, ignored = 0, ignored_3 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, frame = 0, ignored = 0, ignored_3 = 0, object_handle = 0;
 	double f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -347,8 +347,8 @@ void SceneObjectListAdd(uint32_t edx, uint32_t esi, uint32_t edi)
 		{
 			if ((eax_2 & 8u) != 0u)
 				Matrix3x3MultiplyVectorTransposed(edx + 0x30u, esi + 4u, edx + 0xCu, &ignored_3, &ignored);
-			eax = vcObjectAddRef(edi);
-			MEM32(MEM32(esi + 0x40u) + MEM32(esi + 0x38u) * 4u) = eax;
+			object_handle = vcObjectAddRef(edi);
+			MEM32(MEM32(esi + 0x40u) + MEM32(esi + 0x38u) * 4u) = object_handle;
 			MEM32(esi + 0x38u) = MEM32(esi + 0x38u) + 1u;
 			g_esp = g_esp + 0xCu;
 			return;
@@ -369,8 +369,8 @@ void SceneObjectListAdd(uint32_t edx, uint32_t esi, uint32_t edi)
 		MEMF(eax) = (float)x87_round(x87_round(FLOAT_AT(ebx + 0x18u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 0xCu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t2;
-		eax = vcObjectAddRef(edi);
-		MEM32(MEM32(esi + 0x40u) + MEM32(esi + 0x38u) * 4u) = eax;
+		object_handle = vcObjectAddRef(edi);
+		MEM32(MEM32(esi + 0x40u) + MEM32(esi + 0x38u) * 4u) = object_handle;
 		MEM32(esi + 0x38u) = MEM32(esi + 0x38u) + 1u;
 		g_esp = g_esp + 0xCu;
 		return;
@@ -390,8 +390,8 @@ void SceneObjectListAdd(uint32_t edx, uint32_t esi, uint32_t edi)
 			eax++;
 		} while ((int32_t)eax < (int32_t)MEM32(esi + 0x58u));
 	}
-	eax = vcObjectAddRef(edi);
-	MEM32(MEM32(esi + 0x4Cu) + MEM32(esi + 0x44u) * 4u) = eax;
+	object_handle = vcObjectAddRef(edi);
+	MEM32(MEM32(esi + 0x4Cu) + MEM32(esi + 0x44u) * 4u) = object_handle;
 	MEM32(esi + 0x44u) = MEM32(esi + 0x44u) + 1u;
 	g_esp = g_esp + 0xCu;
 }
@@ -404,7 +404,7 @@ void SceneGraphCollectObjects(uint32_t node, uint32_t query, uint32_t inside, ui
 {
 	uint32_t zero = 0;
 	uint8_t eax_2 = 0;
-	uint32_t eax = 0, ebp = 0, edi = 0, edx = 0, flagged_only_2 = 0, frame = 0, query_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
+	uint32_t eax = 0, ebp = 0, edi = 0, edx = 0, flagged_only_2 = 0, frame = 0, intersects = 0, overlaps = 0, query_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t saved_eax = 0, saved_inside = 0, saved_node = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -416,8 +416,8 @@ void SceneGraphCollectObjects(uint32_t node, uint32_t query, uint32_t inside, ui
 	edi = node;
 	if (ebp == 0u)
 	{
-		eax = SphereOverlapTest(MEM32(query_2), edi + 0x1Cu);
-		if (eax == 0u)
+		overlaps = SphereOverlapTest(MEM32(query_2), edi + 0x1Cu);
+		if (overlaps == 0u)
 		{
 			g_esp = g_esp + 0x10u;
 			return;
@@ -460,12 +460,12 @@ void SceneGraphCollectObjects(uint32_t node, uint32_t query, uint32_t inside, ui
 						}
 						else
 						{
-							eax = SphereOverlapTest(MEM32(query_2), ebp);
-							if (eax != 0u)
+							overlaps = SphereOverlapTest(MEM32(query_2), ebp);
+							if (overlaps != 0u)
 							{
 								CollisionTransformSegmentToLocalSpace(query_2 + 4u, frame, ebp, query_2 + 0x28u);
-								eax = SphereIntersectsBox(frame, MEM32(query_2 + 0x34u));
-								if (eax != 0u)
+								intersects = SphereIntersectsBox(frame, MEM32(query_2 + 0x34u));
+								if (intersects != 0u)
 								{
 									edx = edi;
 									SceneObjectListAdd(edx, query_2, MEM32(ebp + 0x10u));
@@ -487,12 +487,12 @@ void SceneGraphCollectObjects(uint32_t node, uint32_t query, uint32_t inside, ui
 					}
 					else
 					{
-						eax = SphereOverlapTest(MEM32(query_2), ebp);
-						if (eax != 0u)
+						overlaps = SphereOverlapTest(MEM32(query_2), ebp);
+						if (overlaps != 0u)
 						{
 							CollisionTransformSegmentToLocalSpace(query_2 + 4u, frame, ebp, query_2 + 0x28u);
-							eax = SphereIntersectsBox(frame, MEM32(query_2 + 0x34u));
-							if (eax != 0u)
+							intersects = SphereIntersectsBox(frame, MEM32(query_2 + 0x34u));
+							if (intersects != 0u)
 							{
 								edx = edi;
 								SceneObjectListAdd(edx, query_2, MEM32(ebp + 0x10u));
@@ -779,7 +779,7 @@ typedef volatile struct
 uint32_t ObjectArrayFilterValidObjects(uint32_t count, uint32_t handles, uint32_t sphere)
 {
 	ObjectArrayFilterValidObjects_Locals *local = NULL;
-	uint32_t count_2 = 0, eax = 0, ebx = 0, esi = 0, frame = 0, handles_2 = 0, vc_object_cache_handle = 0;
+	uint32_t count_2 = 0, eax = 0, ebx = 0, esi = 0, frame = 0, handles_2 = 0, intersection = 0, vc_object_cache_handle = 0;
 	uint32_t stack = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -815,8 +815,8 @@ uint32_t ObjectArrayFilterValidObjects(uint32_t count, uint32_t handles, uint32_
 				local->at_0[0] = MEM32(eax + 0xCu);
 				local->at_0[1] = MEM32(eax + 0x10u);
 				local->at_0[2] = MEM32(eax + 0x14u);
-				eax = SphereIntersectClassify(frame, sphere);
-				if (eax == 0u)
+				intersection = SphereIntersectClassify(frame, sphere);
+				if (intersection == 0u)
 				{
 					stack = MEM32(handles_2 + esi * 4u);
 					vcObjectRelease(stack);

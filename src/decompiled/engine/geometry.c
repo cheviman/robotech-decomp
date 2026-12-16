@@ -15,65 +15,65 @@
    field to arg0's. */
 uint32_t RayTransformToLocalSpace(uint32_t local_ray, uint32_t ray, uint32_t transform, uint32_t position)
 {
-	uint32_t eax = 0, ecx = 0, frame = 0, ignored = 0, local_ray_2 = 0, local_ray_3 = 0, out_vector = 0, position_2 = 0, ray_2 = 0, ray_3 = 0, transform_2 = 0, transform_3 = 0;
+	uint32_t eax = 0, ecx = 0, frame = 0, ignored = 0, matrix3x3 = 0, matrix3x3_2 = 0, out_vector = 0, ray_2 = 0, ray_3 = 0, ray_4 = 0, ray_5 = 0, vector3 = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	ray_2 = ray;
-	local_ray_2 = local_ray;
-	ray_3 = ray;
-	position_2 = position;
+	ray_3 = local_ray;
+	ray_4 = ray;
+	vector3 = position;
 	eax = frame;
-	f1 = x87_round(FLOAT_AT(ray_3 + 4u) - FLOAT_AT(position_2 + 4u));
-	t1 = x87_round(FLOAT_AT(ray_3 + 8u) - FLOAT_AT(position_2 + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ray_3) - FLOAT_AT(position_2));
+	f1 = x87_round((double)Ray_origin(ray_4)[1] - (double)Vector3_y(vector3));
+	t1 = x87_round((double)Ray_origin(ray_4)[2] - (double)Vector3_z(vector3));
+	MEMF(eax) = (float)x87_round((double)Ray_origin(ray_4)[0] - (double)Vector3_x(vector3));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
-	local_ray_3 = local_ray;
-	transform_2 = transform;
+	ray_5 = local_ray;
+	matrix3x3 = transform;
 	ecx = frame;
-	t2 = x87_round(FLOAT_AT(transform_2 + 0x18u) * FLOAT_AT(ecx + 8u));
-	t3 = x87_round(FLOAT_AT(transform_2 + 0x1Cu) * FLOAT_AT(ecx + 8u));
-	f1 = x87_round(t3 + x87_round(x87_round(FLOAT_AT(transform_2 + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(transform_2 + 4u) * FLOAT_AT(ecx))));
-	t4 = x87_round(FLOAT_AT(transform_2 + 0x20u) * FLOAT_AT(ecx + 8u));
-	t5 = x87_round(t4 + x87_round(x87_round(FLOAT_AT(transform_2 + 0x14u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(transform_2 + 8u) * FLOAT_AT(ecx))));
-	MEMF(local_ray_3) = (float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(transform_2 + 0xCu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(transform_2) * FLOAT_AT(ecx))));
-	MEMF(local_ray_3 + 4u) = (float)f1;
-	MEMF(local_ray_3 + 8u) = (float)t5;
-	transform_3 = transform;
-	Matrix3x3MultiplyVectorTransposed(local_ray_2 + 0xCu, transform_3, ray_2 + 0xCu, &out_vector, &ignored);
-	MEM32(local_ray_2 + 0x18u) = MEM32(ray_2 + 0x18u);
+	t2 = x87_round((double)Matrix3x3_zx(matrix3x3) * FLOAT_AT(ecx + 8u));
+	t3 = x87_round((double)Matrix3x3_zy(matrix3x3) * FLOAT_AT(ecx + 8u));
+	f1 = x87_round(t3 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_xy(matrix3x3) * FLOAT_AT(ecx))));
+	t4 = x87_round((double)Matrix3x3_zz(matrix3x3) * FLOAT_AT(ecx + 8u));
+	t5 = x87_round(t4 + x87_round(x87_round((double)Matrix3x3_yz(matrix3x3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_xz(matrix3x3) * FLOAT_AT(ecx))));
+	Ray_origin(ray_5)[0] = (float)x87_round(t2 + x87_round(x87_round((double)Matrix3x3_yx(matrix3x3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_xx(matrix3x3) * FLOAT_AT(ecx))));
+	Ray_origin(ray_5)[1] = (float)f1;
+	Ray_origin(ray_5)[2] = (float)t5;
+	matrix3x3_2 = transform;
+	Matrix3x3MultiplyVectorTransposed(ray_3 + 0xCu, matrix3x3_2, ray_2 + 0xCu, &out_vector, &ignored);
+	Ray_length(ray_3) = Ray_length(ray_2);
 	g_esp = g_esp + 0xCu;
 	return out_vector;
 }
 
 /* Transforms the difference of arg0 and arg1 by the matrix edx with Matrix3x3MultiplyVectorTransposed
    into esi, and copies edi's +0xC field into esi+0xC, or -1.0f when that field is negative. */
-void CollisionTransformSegmentToLocalSpace(uint32_t edx, uint32_t esi, uint32_t segment, uint32_t position)
+void CollisionTransformSegmentToLocalSpace(uint32_t transform, uint32_t local_segment, uint32_t segment, uint32_t position)
 {
-	uint32_t eax = 0, frame = 0, ignored = 0, ignored_2 = 0, position_2 = 0, segment_2 = 0, segment_3 = 0;
+	uint32_t eax = 0, frame = 0, ignored = 0, ignored_2 = 0, sphere = 0, sphere_2 = 0, vector3 = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
-	segment_2 = segment;
-	if (FLOAT_AT(segment_2 + 0xCu) < 0.0f)
+	sphere = segment;
+	if ((double)Sphere_radius(sphere) < 0.0f)
 	{
-		MEM32(esi + 0xCu) = 0xBF800000u;
+		Sphere_radius(local_segment) = -1.0;
 		g_esp = g_esp + 0xCu;
 		return;
 	}
-	segment_3 = segment;
-	position_2 = position;
+	sphere_2 = segment;
+	vector3 = position;
 	eax = frame;
-	f1 = x87_round(FLOAT_AT(segment_3 + 4u) - FLOAT_AT(position_2 + 4u));
-	t1 = x87_round(FLOAT_AT(segment_3 + 8u) - FLOAT_AT(position_2 + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(segment_3) - FLOAT_AT(position_2));
+	f1 = x87_round((double)Sphere_centre(sphere_2)[1] - (double)Vector3_y(vector3));
+	t1 = x87_round((double)Sphere_centre(sphere_2)[2] - (double)Vector3_z(vector3));
+	MEMF(eax) = (float)x87_round((double)Sphere_centre(sphere_2)[0] - (double)Vector3_x(vector3));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
-	Matrix3x3MultiplyVectorTransposed(esi, edx, frame, &ignored, &ignored_2);
-	MEM32(esi + 0xCu) = MEM32(segment_2 + 0xCu);
+	Matrix3x3MultiplyVectorTransposed(local_segment, transform, frame, &ignored, &ignored_2);
+	Sphere_radius(local_segment) = Sphere_radius(sphere);
 	g_esp = g_esp + 0xCu;
 }
 
@@ -112,28 +112,28 @@ double RayPlaneIntersect(uint32_t origin, uint32_t direction, uint32_t plane_poi
    ray; -1.0 when the ray misses it. SphereSweepAgainstBox and SphereSweepAgainstTriangles use it. */
 double RaySphereIntersect(uint32_t origin, uint32_t direction, uint32_t sphere)
 {
-	uint32_t direction_2 = 0, eax = 0, ebx = 0, frame = 0, origin_2 = 0, sphere_2 = 0;
+	uint32_t eax = 0, ebx = 0, frame = 0, sphere_2 = 0, vector3 = 0;
 	float stack = 0, stack_18 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	sphere_2 = sphere;
-	origin_2 = origin;
+	vector3 = origin;
 	eax = frame;
-	f1 = x87_round(FLOAT_AT(sphere_2 + 4u) - FLOAT_AT(origin_2 + 4u));
-	t1 = x87_round(FLOAT_AT(sphere_2 + 8u) - FLOAT_AT(origin_2 + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(sphere_2) - FLOAT_AT(origin_2));
+	f1 = x87_round((double)Sphere_centre(sphere_2)[1] - (double)Vector3_y(vector3));
+	t1 = x87_round((double)Sphere_centre(sphere_2)[2] - (double)Vector3_z(vector3));
+	MEMF(eax) = (float)x87_round((double)Sphere_centre(sphere_2)[0] - (double)Vector3_x(vector3));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	ebx = frame;
 	t2 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u));
 	stack = (float)x87_round(sqrt(x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))))));
 	ebx = frame;
-	direction_2 = direction;
-	t3 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(direction_2 + 8u));
-	stack_18 = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(direction_2 + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(direction_2))));
-	f0 = FLOAT_AT(sphere + 0xCu);
+	vector3 = direction;
+	t3 = x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(vector3));
+	stack_18 = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(vector3))));
+	f0 = (double)Sphere_radius(sphere);
 	f0 = x87_round(x87_round(f0 * f0) - x87_round(x87_round((double)stack * stack) - x87_round((double)stack_18 * stack_18)));
 	if (!(f0 < 0.0f))
 	{
@@ -171,7 +171,7 @@ uint32_t SphereSweepAgainstBox(uint32_t box, uint32_t transform, uint32_t positi
 {
 	SphereSweepAgainstBox_Locals *local = NULL;
 	bool L_11B3D8 = false;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, maximum = 0, trace_2 = 0, transform_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, hit_object = 0, level_box = 0, level_box_2 = 0, matrix3x3 = 0, matrix3x3_2 = 0, maximum = 0, scene_sweep = 0, vector3 = 0;
 	uint32_t saved_position = 0, saved_transform = 0, saved_box = 0;
 	double dot = 0, f0 = 0, f1 = 0, ray_distance = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0;
 
@@ -181,24 +181,24 @@ uint32_t SphereSweepAgainstBox(uint32_t box, uint32_t transform, uint32_t positi
 	saved_box = box;
 	saved_transform = transform;
 	saved_position = position;
-	transform_2 = transform;
+	matrix3x3 = transform;
 	local->at_78 = 0u;
-	CollisionTransformSegmentToLocalSpace(transform_2, frame + 0x50u, segment, position);
-	trace_2 = trace;
-	local->at_6C[0] = trace_2 + 0x30u;
+	CollisionTransformSegmentToLocalSpace(matrix3x3, frame + 0x50u, segment, position);
+	scene_sweep = trace;
+	local->at_6C[0] = scene_sweep + 0x30u;
 	local->at_40[3] = frame + 0x34u;
 	eax = local->at_40[3];
-	ebx = saved_transform;
+	matrix3x3_2 = saved_transform;
 	ecx = local->at_6C[0];
-	t1 = x87_round(FLOAT_AT(ebx + 0x18u) * FLOAT_AT(ecx + 8u));
-	t2 = x87_round(FLOAT_AT(ebx + 0x1Cu) * FLOAT_AT(ecx + 8u));
-	f1 = x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx))));
-	t3 = x87_round(FLOAT_AT(ebx + 0x20u) * FLOAT_AT(ecx + 8u));
-	t4 = x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 0x14u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx))));
-	MEMF(eax) = (float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(ebx + 0xCu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
+	t1 = x87_round((double)Matrix3x3_zx(matrix3x3_2) * FLOAT_AT(ecx + 8u));
+	t2 = x87_round((double)Matrix3x3_zy(matrix3x3_2) * FLOAT_AT(ecx + 8u));
+	f1 = x87_round(t2 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_xy(matrix3x3_2) * FLOAT_AT(ecx))));
+	t3 = x87_round((double)Matrix3x3_zz(matrix3x3_2) * FLOAT_AT(ecx + 8u));
+	t4 = x87_round(t3 + x87_round(x87_round((double)Matrix3x3_yz(matrix3x3_2) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_xz(matrix3x3_2) * FLOAT_AT(ecx))));
+	MEMF(eax) = (float)x87_round(t1 + x87_round(x87_round((double)Matrix3x3_yx(matrix3x3_2) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * FLOAT_AT(ecx))));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t4;
-	f0 = x87_round((double)local->at_5C + FLOAT_AT(trace_2 + 0x3Cu));
+	f0 = x87_round((double)local->at_5C + (double)SceneSweep_length(scene_sweep));
 	ecx = 0u;
 	edx = CollisionBoxFace_axis_b_VA(CollisionBoxFaces_VA);
 	local->at_6C[0] = 0u;
@@ -210,11 +210,11 @@ uint32_t SphereSweepAgainstBox(uint32_t box, uint32_t transform, uint32_t positi
 	local->at_60[2] = (float)-(double)local->at_34[2];
 	do
 	{
-		esi = saved_box;
+		level_box = saved_box;
 		ecx = (int32_t)ecx >> 1;
 		eax = MEM32(edx - 8u);
 		local->at_0[0].f = (float)FLOAT_AT((local->at_40[3] + ecx) * 4u + CollisionBoxFaceNormals_VA);
-		f0 = x87_round(x87_float(local->at_0[0].u) * FLOAT_AT(esi + eax * 4u));
+		f0 = x87_round(x87_float(local->at_0[0].u) * FLOAT_AT(level_box + eax * 4u));
 		f1 = x87_round(x87_float(local->at_0[0].u) * f0);
 		local->at_0[1].f = (float)f1;
 		MEMF(frame + 0x98u + ecx * 4u) = (float)f1;
@@ -273,11 +273,11 @@ uint32_t SphereSweepAgainstBox(uint32_t box, uint32_t transform, uint32_t positi
 					edi = MEM32(edx);
 					local->at_8[1] = ecx;
 					local->at_8[0] = eax;
-					maximum = esi + 0xCu;
+					maximum = level_box + 0xCu;
 					ecx = MEM32(edx - 4u);
-					ebx = esi;
+					level_box_2 = level_box;
 					local->at_8[2] = local->at_1C[2];
-					eax = VectorClampToBounds(ecx, frame + 8u, ebx, frame + 0x1Cu, edi, maximum);
+					eax = VectorClampToBounds(ecx, frame + 8u, level_box_2, frame + 0x1Cu, edi, maximum);
 					L_11B3D8 = eax != 0u;
 					if (!L_11B3D8)
 					{
@@ -287,17 +287,17 @@ uint32_t SphereSweepAgainstBox(uint32_t box, uint32_t transform, uint32_t positi
 						if (!L_11B3D8)
 						{
 							local->at_0[0].u = 0x49742400u;
-							esi = arg3;
+							hit_object = arg3;
 						}
 					}
 					if (L_11B3D8)
 					{
 						if (!(x87_float(local->at_0[0].u) < 0.0f))
-							esi = arg3;
+							hit_object = arg3;
 						else
 						{
-							esi = arg3;
-							eax = x86_icall(MEM32((esi >> 16) * 5u * 8u + vcSceneObjectType_get_VA(vcSceneObjectTypes_VA)), 0x0011B3FDu, 0x0011B404u, 1, esi);
+							hit_object = arg3;
+							eax = x86_icall(MEM32((hit_object >> 16) * 5u * 8u + vcSceneObjectType_get_VA(vcSceneObjectTypes_VA)), 0x0011B3FDu, 0x0011B404u, 1, hit_object);
 							if ((MEM8(eax + 0x90u) & 0x20u) != 0u)
 							{
 								g_esp = g_esp + 0xA4u;
@@ -324,19 +324,19 @@ uint32_t SphereSweepAgainstBox(uint32_t box, uint32_t transform, uint32_t positi
 							{
 								edx = local->at_8[0];
 								ecx = local->at_8[2];
-								MEMF(trace_2 + 0x54u) = (float)-x87_float(local->at_0[0].u);
+								SceneSweep_depth(scene_sweep) = (float)-x87_float(local->at_0[0].u);
 								local->at_78 = 1u;
-								MEM32(trace_2 + 0x50u) = 1u;
+								SceneSweep_inside(scene_sweep) = 1u;
 								eax = local->at_8[1];
-								MEM32(trace_2 + 0x2Cu) = esi;
-								MEM32(trace_2 + 0x64u) = 0xFFFFFFFFu;
+								SceneSweep_hit_object(scene_sweep) = hit_object;
+								SceneSweep_hit_face(scene_sweep) = -1;
 								local->at_40[0] = edx;
 								local->at_40[1] = eax;
 								local->at_40[2] = ecx;
 							}
 						}
 					}
-					if (MEM32(trace_2 + 0x50u) == 0u && x87_float(local->at_0[0].u) >= 0.0f && x87_float(local->at_0[0].u) < FLOAT_AT(trace_2 + 0x3Cu) && x87_float(local->at_0[0].u) < FLOAT_AT(trace_2 + 0x40u))
+					if (SceneSweep_inside(scene_sweep) == 0u && x87_float(local->at_0[0].u) >= 0.0f && x87_float(local->at_0[0].u) < (double)SceneSweep_length(scene_sweep) && x87_float(local->at_0[0].u) < (double)SceneSweep_hit_distance(scene_sweep))
 					{
 						local->at_8[4] = frame + 0x50u;
 						local->at_0[1].u = frame + 8u;
@@ -354,11 +354,11 @@ uint32_t SphereSweepAgainstBox(uint32_t box, uint32_t transform, uint32_t positi
 						{
 							edx = local->at_8[0];
 							eax = local->at_8[1];
-							MEM32(trace_2 + 0x40u) = local->at_0[0].u;
+							SceneSweep_hit_distance(scene_sweep) = local->at_0[0].f;
 							ecx = local->at_8[2];
 							local->at_78 = 1u;
-							MEM32(trace_2 + 0x2Cu) = esi;
-							MEM32(trace_2 + 0x64u) = 0xFFFFFFFFu;
+							SceneSweep_hit_object(scene_sweep) = hit_object;
+							SceneSweep_hit_face(scene_sweep) = -1;
 							local->at_40[0] = edx;
 							local->at_40[1] = eax;
 							local->at_40[2] = ecx;
@@ -379,14 +379,14 @@ uint32_t SphereSweepAgainstBox(uint32_t box, uint32_t transform, uint32_t positi
 	if (eax != 0u)
 	{
 		local->at_74.u = frame + 0x40u;
-		local->at_7C.u = trace_2 + 0x44u;
+		local->at_7C.u = scene_sweep + 0x44u;
 		eax = local->at_7C.u;
-		ebx = saved_transform;
+		matrix3x3_2 = saved_transform;
 		ecx = local->at_74.u;
-		edx = saved_position;
-		f1 = x87_round(x87_round(x87_round(FLOAT_AT(ebx + 0xCu) * FLOAT_AT(ecx)) + x87_round(x87_round(FLOAT_AT(ebx + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 0x14u) * FLOAT_AT(ecx + 8u)))) + FLOAT_AT(edx + 4u));
-		t11 = x87_round(x87_round(x87_round(FLOAT_AT(ebx + 0x18u) * FLOAT_AT(ecx)) + x87_round(x87_round(FLOAT_AT(ebx + 0x1Cu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 0x20u) * FLOAT_AT(ecx + 8u)))) + FLOAT_AT(edx + 8u));
-		MEMF(eax) = (float)x87_round(x87_round(x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)))) + FLOAT_AT(edx));
+		vector3 = saved_position;
+		f1 = x87_round(x87_round(x87_round((double)Matrix3x3_yx(matrix3x3_2) * FLOAT_AT(ecx)) + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_yz(matrix3x3_2) * FLOAT_AT(ecx + 8u)))) + (double)Vector3_y(vector3));
+		t11 = x87_round(x87_round(x87_round((double)Matrix3x3_zx(matrix3x3_2) * FLOAT_AT(ecx)) + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3_2) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_zz(matrix3x3_2) * FLOAT_AT(ecx + 8u)))) + (double)Vector3_z(vector3));
+		MEMF(eax) = (float)x87_round(x87_round(x87_round((double)Matrix3x3_xx(matrix3x3_2) * FLOAT_AT(ecx)) + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3_2) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_xz(matrix3x3_2) * FLOAT_AT(ecx + 8u)))) + (double)Vector3_x(vector3));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t11;
 	}
@@ -409,9 +409,9 @@ uint32_t RayIntersectTransformedBox(uint32_t box, uint32_t rotation, uint32_t po
 {
 	RayIntersectTransformedBox_Locals *local = NULL;
 	uint16_t eax_2 = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, esi = 0, frame = 0, hit_2 = 0, position_2 = 0, ray_2 = 0, transform = 0;
-	uint32_t stack_54 = 0, stack_58 = 0, saved_handle = 0, saved_rotation = 0, saved_box = 0;
-	float stack = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, esi = 0, frame = 0, level_box = 0, matrix3x3 = 0, matrix3x3_2 = 0, ray_2 = 0, scene_hit_query = 0, vector3 = 0;
+	uint32_t stack_54 = 0, saved_handle = 0, saved_rotation = 0, saved_box = 0;
+	float stack = 0, stack_58 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
 
 	g_esp = g_esp - 0x4Cu;
@@ -421,17 +421,17 @@ uint32_t RayIntersectTransformedBox(uint32_t box, uint32_t rotation, uint32_t po
 	saved_rotation = rotation;
 	saved_handle = handle;
 	ray_2 = ray;
-	position_2 = position;
-	transform = rotation;
+	vector3 = position;
+	matrix3x3 = rotation;
 	esi = 0xFFFFFFFFu;
-	RayTransformToLocalSpace(frame + 0x30u, ray_2, transform, position_2);
+	RayTransformToLocalSpace(frame + 0x30u, ray_2, matrix3x3, vector3);
 	vcBoxCenter(saved_box, frame + 0xCu);
 	ebx = frame + 0xCu;
-	ecx = saved_box;
+	level_box = saved_box;
 	eax = frame;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-	t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+	f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)LevelBox_min_y(level_box));
+	t1 = x87_round(FLOAT_AT(ebx + 8u) - (double)LevelBox_min_z(level_box));
+	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - (double)LevelBox_min_x(level_box));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	ebx = frame + 0xCu;
@@ -442,7 +442,7 @@ uint32_t RayIntersectTransformedBox(uint32_t box, uint32_t rotation, uint32_t po
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t2;
-	stack_58 = 0xFF7FFFFFu;
+	stack_58 = -3.4028235e+38f;
 	stack_54 = 0x7F7FFFFFu;
 	ecx = 0u;
 	do
@@ -466,9 +466,9 @@ uint32_t RayIntersectTransformedBox(uint32_t box, uint32_t rotation, uint32_t po
 			f0 = x87_round(t3 * x87_round(f0 - FLOAT_AT(frame + ecx * 4u)));
 			if (!(stack > f0))
 			{
-				if (stack > x87_float(stack_58))
+				if (stack > stack_58)
 				{
-					stack_58 = float_to_bits(stack);
+					stack_58 = stack;
 					esi = ecx;
 				}
 				if (f0 < x87_float(stack_54))
@@ -479,58 +479,58 @@ uint32_t RayIntersectTransformedBox(uint32_t box, uint32_t rotation, uint32_t po
 			}
 			else
 			{
-				if (f0 > x87_float(stack_58))
+				if (f0 > stack_58)
 				{
-					stack_58 = float_to_bits((float)f0);
+					stack_58 = (float)f0;
 					esi = ecx;
 				}
 				if (stack < x87_float(stack_54))
 					stack_54 = float_to_bits(stack);
 			}
-			if (x87_float(stack_58) > x87_float(stack_54))
+			if (stack_58 > x87_float(stack_54))
 			{
 				g_esp = g_esp + 0x4Cu;
 				return 0u;
 			}
 			eax_2 = (uint16_t)x87_status(x87_float(stack_54), 0.0f, 0u);
 		}
-		if (x86_parity_even((eax_2 >> 8) & 5u) == 0u || x87_float(stack_58) > FLOAT_AT(ray_2 + 0x18u))
+		if (x86_parity_even((eax_2 >> 8) & 5u) == 0u || stack_58 > (double)Ray_length(ray_2))
 		{
 			g_esp = g_esp + 0x4Cu;
 			return 0u;
 		}
 		ecx++;
 	} while ((int32_t)ecx < 3);
-	if (!(x87_float(stack_58) > 0.0f))
+	if (!(stack_58 > 0.0f))
 	{
 		g_esp = g_esp + 0x4Cu;
 		return 0u;
 	}
-	hit_2 = hit;
-	if (!(x87_float(stack_58) < FLOAT_AT(hit_2 + 0x10u)))
+	scene_hit_query = hit;
+	if (!(stack_58 < (double)SceneHitQuery_hit_distance(scene_hit_query)))
 	{
 		g_esp = g_esp + 0x4Cu;
 		return 1u;
 	}
 	f0 = FLOAT_AT(frame + 0x3Cu + esi * 4u);
-	MEM32(hit_2 + 0xCu) = saved_handle;
+	SceneHitQuery_hit_object(scene_hit_query) = saved_handle;
 	local->at_24[0] = 0u;
 	local->at_24[1] = 0u;
 	local->at_24[2] = 0u;
-	MEM32(hit_2 + 0x10u) = stack_58;
+	SceneHitQuery_hit_distance(scene_hit_query) = stack_58;
 	if (!(f0 > 0.0f))
 		MEM32(frame + 0x24u + esi * 4u) = 0x3F800000u;
 	else
 		MEM32(frame + 0x24u + esi * 4u) = 0xBF800000u;
-	eax = hit_2 + 0x14u;
-	ebx = saved_rotation;
+	eax = scene_hit_query + 0x14u;
+	matrix3x3_2 = saved_rotation;
 	ecx = frame + 0x24u;
-	t4 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-	t5 = x87_round(FLOAT_AT(ebx + 0x14u) * FLOAT_AT(ecx + 8u));
-	f1 = x87_round(t5 + x87_round(x87_round(FLOAT_AT(ebx + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 0xCu) * FLOAT_AT(ecx))));
-	t6 = x87_round(FLOAT_AT(ebx + 0x20u) * FLOAT_AT(ecx + 8u));
-	t7 = x87_round(t6 + x87_round(x87_round(FLOAT_AT(ebx + 0x1Cu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 0x18u) * FLOAT_AT(ecx))));
-	MEMF(eax) = (float)x87_round(t4 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
+	t4 = x87_round((double)Matrix3x3_xz(matrix3x3_2) * FLOAT_AT(ecx + 8u));
+	t5 = x87_round((double)Matrix3x3_yz(matrix3x3_2) * FLOAT_AT(ecx + 8u));
+	f1 = x87_round(t5 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_yx(matrix3x3_2) * FLOAT_AT(ecx))));
+	t6 = x87_round((double)Matrix3x3_zz(matrix3x3_2) * FLOAT_AT(ecx + 8u));
+	t7 = x87_round(t6 + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3_2) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_zx(matrix3x3_2) * FLOAT_AT(ecx))));
+	MEMF(eax) = (float)x87_round(t4 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3_2) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * FLOAT_AT(ecx))));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t7;
 	g_esp = g_esp + 0x4Cu;
@@ -539,21 +539,21 @@ uint32_t RayIntersectTransformedBox(uint32_t box, uint32_t rotation, uint32_t po
 
 /* Dots the point at arg0 with the three plane normals at edx+0x34, edx+0x44 and edx+0x54 and returns 1
    only when it is behind all three planes (dot below edx+0x40, edx+0x50 and edx+0x60), otherwise 0. */
-uint32_t CollisionTriangleContainsPoint(uint32_t edx, uint32_t point)
+uint32_t CollisionTriangleContainsPoint(uint32_t triangle, uint32_t point)
 {
 	uint32_t ecx = 0, vector3 = 0;
 
 	vector3 = point;
-	ecx = edx + 0x34u;
-	if (!((float)x87_round(x87_round((double)Vector3_z(vector3) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round((double)Vector3_y(vector3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Vector3_x(vector3) * FLOAT_AT(ecx)))) < FLOAT_AT(edx + 0x40u)))
+	ecx = triangle + 0x34u;
+	if (!((float)x87_round(x87_round((double)Vector3_z(vector3) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round((double)Vector3_y(vector3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Vector3_x(vector3) * FLOAT_AT(ecx)))) < (double)Plane_distance(CollisionTriangle_edge_planes(triangle, 0))))
 	{
 		vector3 = point;
-		ecx = edx + 0x44u;
-		if (!((float)x87_round(x87_round((double)Vector3_z(vector3) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round((double)Vector3_y(vector3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Vector3_x(vector3) * FLOAT_AT(ecx)))) < FLOAT_AT(edx + 0x50u)))
+		ecx = triangle + 0x44u;
+		if (!((float)x87_round(x87_round((double)Vector3_z(vector3) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round((double)Vector3_y(vector3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Vector3_x(vector3) * FLOAT_AT(ecx)))) < (double)Plane_distance(CollisionTriangle_edge_planes(triangle, 1))))
 		{
 			vector3 = point;
-			ecx = edx + 0x54u;
-			if (!((float)x87_round(x87_round((double)Vector3_z(vector3) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round((double)Vector3_y(vector3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Vector3_x(vector3) * FLOAT_AT(ecx)))) < FLOAT_AT(edx + 0x60u)))
+			ecx = triangle + 0x54u;
+			if (!((float)x87_round(x87_round((double)Vector3_z(vector3) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round((double)Vector3_y(vector3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Vector3_x(vector3) * FLOAT_AT(ecx)))) < (double)Plane_distance(CollisionTriangle_edge_planes(triangle, 2))))
 				return 1u;
 		}
 	}
@@ -562,10 +562,9 @@ uint32_t CollisionTriangleContainsPoint(uint32_t edx, uint32_t point)
 
 typedef volatile struct
 {
-	float at_0;
-	uint32_t at_4[2];
-	uint32_t at_C[3];
-	uint32_t at_18[3];
+	float at_0[3];
+	float at_C[3];
+	float at_18[3];
 } CollisionTriangleClosestEdgePoint_Locals;
 
 /* Calls VectorClosestPointOnSegment for three segment pairs and writes the vector for the pair with the
@@ -573,9 +572,10 @@ typedef volatile struct
 void CollisionTriangleClosestEdgePoint(uint32_t point, uint32_t triangle, uint32_t closest)
 {
 	CollisionTriangleClosestEdgePoint_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, point_2 = 0, triangle_2 = 0;
+	uint32_t collision_triangle = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, frame = 0, vector3 = 0, vector3_3 = 0;
 	uint32_t saved_closest = 0, saved_point = 0;
 	float stack_4C = 0, stack = 0, stack_1FFFFC = 0;
+	float y = 0, y_2 = 0, z = 0, z_2 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x48u;
@@ -583,35 +583,35 @@ void CollisionTriangleClosestEdgePoint(uint32_t point, uint32_t triangle, uint32
 	local = (CollisionTriangleClosestEdgePoint_Locals *)XBOX_PTR(frame);
 	saved_point = point;
 	saved_closest = closest;
-	point_2 = point;
-	triangle_2 = triangle;
-	edi = triangle_2 + 0xCu;
-	VectorClosestPointOnSegment(point_2, triangle_2, edi, triangle_2 + 0x64u, MEM32(triangle_2 + 0x88u), frame);
-	ebp = triangle_2 + 0x18u;
-	VectorClosestPointOnSegment(point_2, edi, ebp, triangle_2 + 0x70u, MEM32(triangle_2 + 0x8Cu), frame + 0xCu);
-	VectorClosestPointOnSegment(point_2, ebp, triangle_2, triangle_2 + 0x7Cu, MEM32(triangle_2 + 0x90u), frame + 0x18u);
-	ebx = saved_point;
+	vector3 = point;
+	collision_triangle = triangle;
+	edi = collision_triangle + 0xCu;
+	VectorClosestPointOnSegment(vector3, collision_triangle, edi, collision_triangle + 0x64u, CollisionTriangle_edge_lengths_BITS(collision_triangle)[0], frame);
+	ebp = collision_triangle + 0x18u;
+	VectorClosestPointOnSegment(vector3, edi, ebp, collision_triangle + 0x70u, CollisionTriangle_edge_lengths_BITS(collision_triangle)[1], frame + 0xCu);
+	VectorClosestPointOnSegment(vector3, ebp, collision_triangle, collision_triangle + 0x7Cu, CollisionTriangle_edge_lengths_BITS(collision_triangle)[2], frame + 0x18u);
+	vector3 = saved_point;
 	ecx = frame;
 	eax = frame + 0x30u;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-	t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+	f1 = x87_round((double)Vector3_y(vector3) - FLOAT_AT(ecx + 4u));
+	t1 = x87_round((double)Vector3_z(vector3) - FLOAT_AT(ecx + 8u));
+	MEMF(eax) = (float)x87_round((double)Vector3_x(vector3) - FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
-	ebx = saved_point;
+	vector3 = saved_point;
 	ecx = frame + 0xCu;
 	eax = frame + 0x3Cu;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-	t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+	f1 = x87_round((double)Vector3_y(vector3) - FLOAT_AT(ecx + 4u));
+	t2 = x87_round((double)Vector3_z(vector3) - FLOAT_AT(ecx + 8u));
+	MEMF(eax) = (float)x87_round((double)Vector3_x(vector3) - FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t2;
-	ebx = saved_point;
+	vector3 = saved_point;
 	ecx = frame + 0x18u;
 	eax = frame + 0x24u;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-	t3 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+	f1 = x87_round((double)Vector3_y(vector3) - FLOAT_AT(ecx + 4u));
+	t3 = x87_round((double)Vector3_z(vector3) - FLOAT_AT(ecx + 8u));
+	MEMF(eax) = (float)x87_round((double)Vector3_x(vector3) - FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t3;
 	ebx = frame + 0x30u;
@@ -624,28 +624,28 @@ void CollisionTriangleClosestEdgePoint(uint32_t point, uint32_t triangle, uint32
 	ecx = frame + 0x24u;
 	stack_4C = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
 	f0 = stack;
-	ecx = saved_closest;
-	eax = local->at_4[0];
-	MEMF(ecx) = (float)(double)local->at_0;
-	edx = local->at_4[1];
-	MEM32(ecx + 4u) = eax;
-	MEM32(ecx + 8u) = edx;
+	vector3_3 = saved_closest;
+	y = local->at_0[1];
+	Vector3_x(vector3_3) = (float)(double)local->at_0[0];
+	z_2 = local->at_0[2];
+	Vector3_y(vector3_3) = y;
+	Vector3_z(vector3_3) = z_2;
 	if (stack_1FFFFC < f0)
 	{
-		edx = local->at_C[1];
+		y_2 = local->at_C[1];
 		f0 = stack_1FFFFC;
-		MEM32(ecx) = local->at_C[0];
-		eax = local->at_C[2];
-		MEM32(ecx + 4u) = edx;
-		MEM32(ecx + 8u) = eax;
+		Vector3_x(vector3_3) = local->at_C[0];
+		z = local->at_C[2];
+		Vector3_y(vector3_3) = y_2;
+		Vector3_z(vector3_3) = z;
 	}
 	if (stack_4C < f0)
 	{
-		eax = local->at_18[1];
-		MEM32(ecx) = local->at_18[0];
-		edx = local->at_18[2];
-		MEM32(ecx + 4u) = eax;
-		MEM32(ecx + 8u) = edx;
+		y = local->at_18[1];
+		Vector3_x(vector3_3) = local->at_18[0];
+		z_2 = local->at_18[2];
+		Vector3_y(vector3_3) = y;
+		Vector3_z(vector3_3) = z_2;
 	}
 	g_esp = g_esp + 0x48u;
 }
@@ -653,12 +653,15 @@ void CollisionTriangleClosestEdgePoint(uint32_t point, uint32_t triangle, uint32
 typedef volatile struct
 {
 	uint32_t at_0[3];
-	uint32_t at_C[3];
+	uint32_t at_C;
+	float at_10[2];
 	union { uint32_t u; float f; } at_18;
-	uint32_t at_1C[4];
+	uint32_t at_1C;
+	union { uint32_t u; float f; } at_20[2];
+	uint32_t at_28;
 	uint32_t at_2C[3];
 	uint8_t gap_38[12];
-	uint32_t at_44[4];
+	float at_44[4];
 	union { uint32_t u; float f; } at_54;
 	float at_58[3];
 	union { uint32_t u; float f; } at_64;
@@ -676,9 +679,10 @@ typedef volatile struct
 uint32_t SphereSweepAgainstTriangles(uint32_t count, uint32_t entries, uint32_t transform, uint32_t position, uint32_t arg4, uint32_t segment, uint32_t trace)
 {
 	SphereSweepAgainstTriangles_Locals *local = NULL;
-	uint32_t contains = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, position_2 = 0, segment_2 = 0, transform_2 = 0;
+	uint32_t contains = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, hit_face = 0, ignored = 0, matrix3x3 = 0, matrix3x3_4 = 0, scene_sweep = 0, sphere = 0, vector3 = 0, vector3_3 = 0;
 	uint32_t saved_arg4 = 0, saved_position = 0, saved_transform = 0, stack_1FFFFC = 0, saved_count = 0;
 	float stack_9C = 0, stack_A0 = 0;
+	float centre = 0, centre_2 = 0, direction = 0, direction_3 = 0, hit_distance = 0, hit_point = 0, hit_point_2 = 0, radius = 0;
 	double dot = 0, f0 = 0, f1 = 0, ray_distance = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0;
 
 	g_esp = g_esp - 0x94u;
@@ -689,39 +693,39 @@ uint32_t SphereSweepAgainstTriangles(uint32_t count, uint32_t entries, uint32_t 
 	saved_transform = transform;
 	saved_position = position;
 	saved_arg4 = arg4;
-	position_2 = position;
+	vector3 = position;
 	local->at_68 = 0u;
-	if (position_2 != 0u || transform != 0u)
+	if (vector3 != 0u || transform != 0u)
 	{
-		transform_2 = transform;
-		CollisionTransformSegmentToLocalSpace(transform_2, frame + 0x44u, segment, position_2);
-		esi = trace;
-		Matrix3x3MultiplyVectorTransposed(frame + 0xCu, transform_2, esi + 0x30u, &eax, &ignored);
+		matrix3x3 = transform;
+		CollisionTransformSegmentToLocalSpace(matrix3x3, frame + 0x44u, segment, vector3);
+		scene_sweep = trace;
+		Matrix3x3MultiplyVectorTransposed(frame + 0xCu, matrix3x3, scene_sweep + 0x30u, &eax, &ignored);
 	}
 	else
 	{
-		segment_2 = segment;
-		edx = MEM32(segment_2 + 4u);
-		esi = trace;
-		local->at_44[0] = MEM32(segment_2);
-		ecx = MEM32(segment_2 + 8u);
-		local->at_44[1] = edx;
-		edx = MEM32(segment_2 + 0xCu);
-		eax = MEM32(esi + 0x30u);
-		local->at_44[2] = ecx;
-		ecx = MEM32(esi + 0x34u);
-		local->at_44[3] = edx;
-		edx = MEM32(esi + 0x38u);
-		local->at_C[0] = eax;
-		local->at_C[1] = ecx;
-		local->at_C[2] = edx;
+		sphere = segment;
+		centre = Sphere_centre(sphere)[1];
+		scene_sweep = trace;
+		local->at_44[0] = Sphere_centre(sphere)[0];
+		centre_2 = Sphere_centre(sphere)[2];
+		local->at_44[1] = centre;
+		radius = Sphere_radius(sphere);
+		eax = SceneSweep_direction_BITS(scene_sweep)[0];
+		local->at_44[2] = centre_2;
+		direction = SceneSweep_direction(scene_sweep)[1];
+		local->at_44[3] = radius;
+		direction_3 = SceneSweep_direction(scene_sweep)[2];
+		local->at_C = eax;
+		local->at_10[0] = direction;
+		local->at_10[1] = direction_3;
 	}
-	edi = saved_count;
-	local->at_64.f = (float)x87_round(x87_round(x87_float(local->at_44[3]) + FLOAT_AT(esi + 0x3Cu)) + 0.001f);
-	local->at_58[0] = (float)-x87_float(local->at_C[0]);
-	local->at_58[1] = (float)-x87_float(local->at_C[1]);
-	local->at_58[2] = (float)-x87_float(local->at_C[2]);
-	if ((int32_t)edi <= 0)
+	hit_face = saved_count;
+	local->at_64.f = (float)x87_round(x87_round((double)local->at_44[3] + (double)SceneSweep_length(scene_sweep)) + 0.001f);
+	local->at_58[0] = (float)-x87_float(local->at_C);
+	local->at_58[1] = (float)-(double)local->at_10[0];
+	local->at_58[2] = (float)-(double)local->at_10[1];
+	if ((int32_t)hit_face <= 0)
 	{
 		g_esp = g_esp + 0x94u;
 		return eax;
@@ -730,7 +734,7 @@ uint32_t SphereSweepAgainstTriangles(uint32_t count, uint32_t entries, uint32_t 
 	ebp = edx + 0x24u;
 	do
 	{
-		if (MEM32(esi + 0x24u) != edi || MEM32(esi + 0x28u) != saved_arg4)
+		if ((uint32_t)SceneSweep_skip_face(scene_sweep) != hit_face || SceneSweep_skip_object(scene_sweep) != saved_arg4)
 		{
 			local->at_54.u = frame + 0x44u;
 			ebx = local->at_54.u;
@@ -744,7 +748,7 @@ uint32_t SphereSweepAgainstTriangles(uint32_t count, uint32_t entries, uint32_t 
 				local->at_70[0] = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
 				if (!((double)local->at_70[0] < 0.001f) || !((double)local->at_70[0] > -0.001f))
 				{
-					local->at_54.f = (float)-x87_float(local->at_44[3]);
+					local->at_54.f = (float)-(double)local->at_44[3];
 					ebx = ebp;
 					ecx = frame + 0x44u;
 					eax = frame + 0x38u;
@@ -762,10 +766,10 @@ uint32_t SphereSweepAgainstTriangles(uint32_t count, uint32_t entries, uint32_t 
 					{
 						ray_distance = RayPlaneIntersect(frame + 0x38u, frame + 0xCu, edx, ebp);
 						stack_9C = (float)ray_distance;
-						local->at_1C[3] = frame + 0x2Cu;
+						local->at_28 = frame + 0x2Cu;
 						ebx = frame + 0xCu;
 						ecx = frame + 0x38u;
-						eax = local->at_1C[3];
+						eax = local->at_28;
 						t3 = x87_round(x87_round(FLOAT_AT(ebx) * stack_9C) + FLOAT_AT(ecx));
 						t4 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * stack_9C) + FLOAT_AT(ecx + 4u));
 						MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * stack_9C) + FLOAT_AT(ecx + 8u));
@@ -775,9 +779,9 @@ uint32_t SphereSweepAgainstTriangles(uint32_t count, uint32_t entries, uint32_t 
 					else
 					{
 						stack_A0 = -stack_9C;
-						local->at_1C[3] = ebp;
+						local->at_28 = ebp;
 						local->at_54.u = frame + 0x38u;
-						ebx = local->at_1C[3];
+						ebx = local->at_28;
 						ecx = local->at_54.u;
 						eax = frame + 0x2Cu;
 						t5 = x87_round(x87_round(FLOAT_AT(ebx) * stack_A0) + FLOAT_AT(ecx));
@@ -798,32 +802,32 @@ uint32_t SphereSweepAgainstTriangles(uint32_t count, uint32_t entries, uint32_t 
 						{
 							if (x87_float(local->at_18.u) < 0.0f)
 							{
-								local->at_1C[3] = frame + 0x7Cu;
+								local->at_28 = frame + 0x7Cu;
 								ebx = frame;
 								ecx = frame + 0x44u;
-								eax = local->at_1C[3];
+								eax = local->at_28;
 								f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 								t7 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 								MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 								MEMF(eax + 4u) = (float)f1;
 								MEMF(eax + 8u) = (float)t7;
-								local->at_1C[3] = frame + 0xCu;
+								local->at_28 = frame + 0xCu;
 								ebx = frame + 0x7Cu;
-								ecx = local->at_1C[3];
+								ecx = local->at_28;
 								local->at_6C.f = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
 								if (x87_float(local->at_6C.u) > -0.001f)
 								{
 									edx = local->at_0[0];
-									MEMF(esi + 0x54u) = (float)-x87_float(local->at_18.u);
+									SceneSweep_depth(scene_sweep) = (float)-x87_float(local->at_18.u);
 									local->at_68 = 1u;
-									MEM32(esi + 0x50u) = 1u;
+									SceneSweep_inside(scene_sweep) = 1u;
 									eax = local->at_0[1];
-									MEM32(esi + 0x2Cu) = saved_arg4;
+									SceneSweep_hit_object(scene_sweep) = saved_arg4;
 									ecx = local->at_0[2];
-									MEM32(esi + 0x64u) = 0xFFFFFFFFu;
-									local->at_1C[0] = edx;
-									local->at_1C[1] = eax;
-									local->at_1C[2] = ecx;
+									SceneSweep_hit_face(scene_sweep) = -1;
+									local->at_1C = edx;
+									local->at_20[0].u = eax;
+									local->at_20[1].u = ecx;
 								}
 							}
 						}
@@ -836,44 +840,44 @@ uint32_t SphereSweepAgainstTriangles(uint32_t count, uint32_t entries, uint32_t 
 							{
 								if (x87_float(local->at_18.u) < 0.0f)
 								{
-									local->at_1C[3] = frame + 0x7Cu;
+									local->at_28 = frame + 0x7Cu;
 									ebx = frame;
 									ecx = frame + 0x44u;
-									eax = local->at_1C[3];
+									eax = local->at_28;
 									f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 									t7 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 									MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 									MEMF(eax + 4u) = (float)f1;
 									MEMF(eax + 8u) = (float)t7;
-									local->at_1C[3] = frame + 0xCu;
+									local->at_28 = frame + 0xCu;
 									ebx = frame + 0x7Cu;
-									ecx = local->at_1C[3];
+									ecx = local->at_28;
 									local->at_6C.f = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
 									if (x87_float(local->at_6C.u) > -0.001f)
 									{
 										edx = local->at_0[0];
-										MEMF(esi + 0x54u) = (float)-x87_float(local->at_18.u);
+										SceneSweep_depth(scene_sweep) = (float)-x87_float(local->at_18.u);
 										local->at_68 = 1u;
-										MEM32(esi + 0x50u) = 1u;
+										SceneSweep_inside(scene_sweep) = 1u;
 										eax = local->at_0[1];
-										MEM32(esi + 0x2Cu) = saved_arg4;
+										SceneSweep_hit_object(scene_sweep) = saved_arg4;
 										ecx = local->at_0[2];
-										MEM32(esi + 0x64u) = 0xFFFFFFFFu;
-										local->at_1C[0] = edx;
-										local->at_1C[1] = eax;
-										local->at_1C[2] = ecx;
+										SceneSweep_hit_face(scene_sweep) = -1;
+										local->at_1C = edx;
+										local->at_20[0].u = eax;
+										local->at_20[1].u = ecx;
 									}
 								}
 							}
 							else
 								local->at_18.u = 0x49742400u;
 						}
-						if (MEM32(esi + 0x50u) == 0u && x87_float(local->at_18.u) >= 0.0f && x87_float(local->at_18.u) < FLOAT_AT(esi + 0x3Cu) && x87_float(local->at_18.u) < FLOAT_AT(esi + 0x40u))
+						if (SceneSweep_inside(scene_sweep) == 0u && x87_float(local->at_18.u) >= 0.0f && x87_float(local->at_18.u) < (double)SceneSweep_length(scene_sweep) && x87_float(local->at_18.u) < (double)SceneSweep_hit_distance(scene_sweep))
 						{
-							local->at_1C[3] = frame + 0x88u;
+							local->at_28 = frame + 0x88u;
 							ebx = frame;
 							ecx = frame + 0x44u;
-							eax = local->at_1C[3];
+							eax = local->at_28;
 							f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 							t8 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 							MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
@@ -882,17 +886,17 @@ uint32_t SphereSweepAgainstTriangles(uint32_t count, uint32_t entries, uint32_t 
 							dot = Vector3DotProduct(frame + 0x88u, frame + 0xCu);
 							if (dot > -0.001f)
 							{
-								edx = local->at_18.u;
+								hit_distance = local->at_18.f;
 								eax = local->at_0[0];
-								MEM32(esi + 0x2Cu) = saved_arg4;
+								SceneSweep_hit_object(scene_sweep) = saved_arg4;
 								ecx = local->at_0[1];
-								MEM32(esi + 0x40u) = edx;
+								SceneSweep_hit_distance(scene_sweep) = hit_distance;
 								edx = local->at_0[2];
 								local->at_68 = 1u;
-								MEM32(esi + 0x64u) = edi;
-								local->at_1C[0] = eax;
-								local->at_1C[1] = ecx;
-								local->at_1C[2] = edx;
+								SceneSweep_hit_face(scene_sweep) = hit_face;
+								local->at_1C = eax;
+								local->at_20[0].u = ecx;
+								local->at_20[1].u = edx;
 							}
 						}
 					}
@@ -900,10 +904,10 @@ uint32_t SphereSweepAgainstTriangles(uint32_t count, uint32_t entries, uint32_t 
 			}
 		}
 		edx = stack_1FFFFC + 0x94u;
-		edi--;
+		hit_face--;
 		ebp += 0x94u;
 		stack_1FFFFC = edx;
-	} while ((int32_t)edi > 0);
+	} while ((int32_t)hit_face > 0);
 	eax = local->at_68;
 	if (eax == 0u)
 	{
@@ -913,25 +917,25 @@ uint32_t SphereSweepAgainstTriangles(uint32_t count, uint32_t entries, uint32_t 
 	if (saved_position != 0u || saved_transform != 0u)
 	{
 		local->at_6C.u = frame + 0x1Cu;
-		local->at_64.u = esi + 0x44u;
+		local->at_64.u = scene_sweep + 0x44u;
 		eax = local->at_64.u;
-		ebx = saved_transform;
+		matrix3x3_4 = saved_transform;
 		ecx = local->at_6C.u;
-		edx = saved_position;
-		f1 = x87_round(x87_round(x87_round(FLOAT_AT(ebx + 0xCu) * FLOAT_AT(ecx)) + x87_round(x87_round(FLOAT_AT(ebx + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 0x14u) * FLOAT_AT(ecx + 8u)))) + FLOAT_AT(edx + 4u));
-		t9 = x87_round(x87_round(x87_round(FLOAT_AT(ebx + 0x18u) * FLOAT_AT(ecx)) + x87_round(x87_round(FLOAT_AT(ebx + 0x1Cu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 0x20u) * FLOAT_AT(ecx + 8u)))) + FLOAT_AT(edx + 8u));
-		MEMF(eax) = (float)x87_round(x87_round(x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)))) + FLOAT_AT(edx));
+		vector3_3 = saved_position;
+		f1 = x87_round(x87_round(x87_round((double)Matrix3x3_yx(matrix3x3_4) * FLOAT_AT(ecx)) + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_4) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_yz(matrix3x3_4) * FLOAT_AT(ecx + 8u)))) + (double)Vector3_y(vector3_3));
+		t9 = x87_round(x87_round(x87_round((double)Matrix3x3_zx(matrix3x3_4) * FLOAT_AT(ecx)) + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3_4) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_zz(matrix3x3_4) * FLOAT_AT(ecx + 8u)))) + (double)Vector3_z(vector3_3));
+		MEMF(eax) = (float)x87_round(x87_round(x87_round((double)Matrix3x3_xx(matrix3x3_4) * FLOAT_AT(ecx)) + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3_4) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_xz(matrix3x3_4) * FLOAT_AT(ecx + 8u)))) + (double)Vector3_x(vector3_3));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t9;
 		g_esp = g_esp + 0x94u;
 		return eax;
 	}
-	eax = local->at_1C[0];
-	ecx = local->at_1C[1];
-	edx = local->at_1C[2];
-	MEM32(esi + 0x44u) = eax;
-	MEM32(esi + 0x48u) = ecx;
-	MEM32(esi + 0x4Cu) = edx;
+	eax = local->at_1C;
+	hit_point = local->at_20[0].f;
+	hit_point_2 = local->at_20[1].f;
+	SceneSweep_hit_point_BITS(scene_sweep)[0] = eax;
+	SceneSweep_hit_point(scene_sweep)[1] = hit_point;
+	SceneSweep_hit_point(scene_sweep)[2] = hit_point_2;
 	g_esp = g_esp + 0x94u;
 	return eax;
 }
@@ -955,9 +959,9 @@ typedef volatile struct
 uint32_t RayIntersectTriangleListNearest(uint32_t arg0, uint32_t triangles, uint32_t transform, uint32_t position, uint32_t count, uint32_t ray, uint8_t arg6, uint32_t hit)
 {
 	RayIntersectTriangleListNearest_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, hit_2 = 0, ray_3 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, matrix3x3 = 0, ray_3 = 0, scene_hit_query = 0;
 	uint32_t saved_transform = 0, stack_1FFFFC = 0, saved_arg0 = 0;
-	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0;
+	double f0 = 0, f1 = 0, hit_distance = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0;
 
 	g_esp = g_esp - 0xA4u;
 	frame = g_esp;
@@ -984,7 +988,7 @@ uint32_t RayIntersectTriangleListNearest(uint32_t arg0, uint32_t triangles, uint
 	esi = stack_1FFFFC;
 	local->at_78[4] = frame + 0xCu;
 	local->at_78[10] = frame + 0x3Cu;
-	hit_2 = hit;
+	scene_hit_query = hit;
 	local->at_50 = frame + 0xCu;
 	local->at_78[8] = frame + 0x18u;
 	for (;;)
@@ -1123,10 +1127,10 @@ uint32_t RayIntersectTriangleListNearest(uint32_t arg0, uint32_t triangles, uint
 							ecx = frame + 0x18u;
 							t12 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
 							local->at_48.f = (float)x87_round(t12 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-							f0 = x87_round(x87_round(1.0 / (double)local->at_4C) * x87_float(local->at_48.u));
+							hit_distance = x87_round(x87_round(1.0 / (double)local->at_4C) * x87_float(local->at_48.u));
 							t13 = 0.0f;
-							eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t13, 1u);
-							if (!(f0 >= t13))
+							eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(hit_distance, t13, 1u);
+							if (!(hit_distance >= t13))
 							{
 								edx--;
 								esi += 0x94u;
@@ -1138,9 +1142,9 @@ uint32_t RayIntersectTriangleListNearest(uint32_t arg0, uint32_t triangles, uint
 							}
 							else
 							{
-								t14 = FLOAT_AT(hit_2 + 0x10u);
-								eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t14, 1u);
-								if (!(f0 <= t14))
+								t14 = (double)SceneHitQuery_hit_distance(scene_hit_query);
+								eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(hit_distance, t14, 1u);
+								if (!(hit_distance <= t14))
 								{
 									edx--;
 									esi += 0x94u;
@@ -1152,13 +1156,13 @@ uint32_t RayIntersectTriangleListNearest(uint32_t arg0, uint32_t triangles, uint
 								}
 								else
 								{
-									MEMF(hit_2 + 0x10u) = (float)f0;
+									SceneHitQuery_hit_distance(scene_hit_query) = (float)hit_distance;
 									ecx = MEM32(esi + 0x24u);
 									local->at_0[1] = MEM32(esi + 0x28u);
 									eax = count;
 									local->at_0[0] = ecx;
 									ecx = MEM32(esi + 0x2Cu);
-									MEM32(hit_2 + 0xCu) = eax;
+									SceneHitQuery_hit_object(scene_hit_query) = eax;
 									ebp = 1u;
 									local->at_0[2] = ecx;
 									if ((arg6 & 1u) == 0u)
@@ -1179,26 +1183,26 @@ uint32_t RayIntersectTriangleListNearest(uint32_t arg0, uint32_t triangles, uint
 			}
 		}
 		local->at_48.u = frame;
-		eax = hit_2 + 0x14u;
-		ebx = saved_transform;
+		eax = scene_hit_query + 0x14u;
+		matrix3x3 = saved_transform;
 		ecx = local->at_48.u;
-		t15 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-		t16 = x87_round(FLOAT_AT(ebx + 0x14u) * FLOAT_AT(ecx + 8u));
-		f1 = x87_round(t16 + x87_round(x87_round(FLOAT_AT(ebx + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 0xCu) * FLOAT_AT(ecx))));
-		t17 = x87_round(FLOAT_AT(ebx + 0x20u) * FLOAT_AT(ecx + 8u));
-		t18 = x87_round(t17 + x87_round(x87_round(FLOAT_AT(ebx + 0x1Cu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 0x18u) * FLOAT_AT(ecx))));
-		MEMF(eax) = (float)x87_round(t15 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
+		t15 = x87_round((double)Matrix3x3_xz(matrix3x3) * FLOAT_AT(ecx + 8u));
+		t16 = x87_round((double)Matrix3x3_yz(matrix3x3) * FLOAT_AT(ecx + 8u));
+		f1 = x87_round(t16 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_yx(matrix3x3) * FLOAT_AT(ecx))));
+		t17 = x87_round((double)Matrix3x3_zz(matrix3x3) * FLOAT_AT(ecx + 8u));
+		t18 = x87_round(t17 + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_zx(matrix3x3) * FLOAT_AT(ecx))));
+		MEMF(eax) = (float)x87_round(t15 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_xx(matrix3x3) * FLOAT_AT(ecx))));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t18;
-		local->at_48.u = MEM32(hit_2 + 0x10u);
+		local->at_48.f = SceneHitQuery_hit_distance(scene_hit_query);
 		local->at_50 = ray + 0xCu;
 		ebx = local->at_50;
 		ray_3 = ray;
-		eax = hit_2 + 0x20u;
+		eax = scene_hit_query + 0x20u;
 		t19 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_48.u));
-		t20 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(local->at_48.u)) + FLOAT_AT(ray_3));
-		t21 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_48.u)) + FLOAT_AT(ray_3 + 4u));
-		MEMF(eax + 8u) = (float)x87_round(t19 + FLOAT_AT(ray_3 + 8u));
+		t20 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(local->at_48.u)) + (double)Ray_origin(ray_3)[0]);
+		t21 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_48.u)) + (double)Ray_origin(ray_3)[1]);
+		MEMF(eax + 8u) = (float)x87_round(t19 + (double)Ray_origin(ray_3)[2]);
 		MEMF(eax) = (float)t20;
 		MEMF(eax + 4u) = (float)t21;
 		break;
@@ -1213,31 +1217,31 @@ uint32_t RayIntersectTriangleListNearest(uint32_t arg0, uint32_t triangles, uint
    the overlapping branch pushes the sphere apart using the vtable flag at +0x90. */
 uint32_t SphereSweepAgainstSphere(uint32_t sphere, uint32_t object_handle, uint32_t mover, uint32_t trace)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, ignored = 0, mover_2 = 0, mover_3 = 0, object_handle_2 = 0, object_handle_3 = 0, sphere_2 = 0, sphere_3 = 0, trace_2 = 0;
-	uint32_t stack_1FFFF8 = 0, stack_200000 = 0;
-	float stack = 0, stack_34 = 0, stack_1FFFF4 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, ignored = 0, object_handle_2 = 0, object_handle_3 = 0, scene_sweep = 0, sphere_2 = 0, sphere_3 = 0, sphere_4 = 0, sphere_5 = 0;
+	uint32_t stack_200000 = 0;
+	float stack = 0, stack_34 = 0, stack_1FFFF4 = 0, stack_1FFFF8 = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, length = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
 	stack_200000 = sphere;
-	mover_2 = mover;
-	sphere_2 = sphere;
-	stack_34 = (float)x87_round(FLOAT_AT(mover_2 + 0xCu) + FLOAT_AT(sphere_2 + 0xCu));
-	mover_3 = mover;
+	sphere_2 = mover;
 	sphere_3 = sphere;
+	stack_34 = (float)x87_round((double)Sphere_radius(sphere_2) + (double)Sphere_radius(sphere_3));
+	sphere_4 = mover;
+	sphere_5 = sphere;
 	eax = frame;
-	f1 = x87_round(FLOAT_AT(mover_3 + 4u) - FLOAT_AT(sphere_3 + 4u));
-	t1 = x87_round(FLOAT_AT(mover_3 + 8u) - FLOAT_AT(sphere_3 + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(mover_3) - FLOAT_AT(sphere_3));
+	f1 = x87_round((double)Sphere_centre(sphere_4)[1] - (double)Sphere_centre(sphere_5)[1]);
+	t1 = x87_round((double)Sphere_centre(sphere_4)[2] - (double)Sphere_centre(sphere_5)[2]);
+	MEMF(eax) = (float)x87_round((double)Sphere_centre(sphere_4)[0] - (double)Sphere_centre(sphere_5)[0]);
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
-	trace_2 = trace;
-	edx = trace_2 + 0x10u;
+	scene_sweep = trace;
+	edx = scene_sweep + 0x10u;
 	ebx = edx;
 	ecx = frame;
-	stack_1FFFF8 = float_to_bits((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
-	f0 = x87_float(stack_1FFFF8);
+	stack_1FFFF8 = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
+	f0 = stack_1FFFF8;
 	t2 = 0.0f;
 	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t2, 0u);
 	if (f0 >= t2)
@@ -1245,8 +1249,8 @@ uint32_t SphereSweepAgainstSphere(uint32_t sphere, uint32_t object_handle, uint3
 		g_esp = g_esp + 0x24u;
 		return eax;
 	}
-	f0 = x87_float(stack_1FFFF8);
-	stack_1FFFF8 = float_to_bits((float)x87_round(f0 + f0));
+	f0 = stack_1FFFF8;
+	stack_1FFFF8 = (float)x87_round(f0 + f0);
 	ebx = edx;
 	ecx = edx;
 	stack_1FFFF4 = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
@@ -1262,7 +1266,7 @@ uint32_t SphereSweepAgainstSphere(uint32_t sphere, uint32_t object_handle, uint3
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t3, 0u);
 		if (f0 != t3)
 		{
-			f0 = x87_round(x87_round(x87_float(stack_1FFFF8) * x87_float(stack_1FFFF8)) - x87_round(x87_round((double)stack_1FFFF4 * stack) * 4.0));
+			f0 = x87_round(x87_round((double)stack_1FFFF8 * stack_1FFFF8) - x87_round(x87_round((double)stack_1FFFF4 * stack) * 4.0));
 			stack_200000 = float_to_bits((float)f0);
 			t4 = 0.0f;
 			eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
@@ -1274,38 +1278,38 @@ uint32_t SphereSweepAgainstSphere(uint32_t sphere, uint32_t object_handle, uint3
 			f0 = stack_1FFFF4;
 			f0 = x87_round(1.0 / x87_round(f0 + f0));
 			f1 = x87_round(sqrt(x87_float(stack_200000)));
-			stack_200000 = float_to_bits((float)x87_round(x87_round(f1 - x87_float(stack_1FFFF8)) * f0));
-			f0 = x87_round(f0 * x87_round(-x87_float(stack_1FFFF8) - f1));
+			stack_200000 = float_to_bits((float)x87_round(x87_round(f1 - stack_1FFFF8) * f0));
+			f0 = x87_round(f0 * x87_round(-stack_1FFFF8 - f1));
 			if (fabs(f0) > fabs(x87_float(stack_200000)))
 				f0 = x87_float(stack_200000);
-			stack_1FFFF8 = float_to_bits((float)f0);
+			stack_1FFFF8 = (float)f0;
 			t5 = -1e+06;
 			eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t5, 0u);
 			if (f0 != t5)
 			{
 				ebx = edx;
 				eax = frame + 0xCu;
-				f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFF8));
-				t6 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1FFFF8));
-				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFF8));
+				f1 = x87_round(FLOAT_AT(ebx + 4u) * stack_1FFFF8);
+				t6 = x87_round(FLOAT_AT(ebx + 8u) * stack_1FFFF8);
+				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * stack_1FFFF8);
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t6;
 				eax = frame + 0xCu;
 				ebx = eax;
 				ecx = frame + 0xCu;
 				stack_200000 = float_to_bits((float)x87_round(sqrt((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))))));
-				f0 = x87_float(stack_1FFFF8);
+				f0 = stack_1FFFF8;
 				t7 = 0.0f;
 				eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t7, 0u);
 				if (f0 > t7)
 				{
 					f0 = x87_float(stack_200000);
-					t8 = FLOAT_AT(trace_2 + 0x40u);
+					t8 = (double)SceneSweep_hit_distance(scene_sweep);
 					eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t8, 0u);
 					if (f0 < t8)
 					{
 						f0 = x87_float(stack_200000);
-						t9 = FLOAT_AT(trace_2 + 0x3Cu);
+						t9 = (double)SceneSweep_length(scene_sweep);
 						eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t9, 0u);
 						if (!(f0 < t9))
 						{
@@ -1313,14 +1317,14 @@ uint32_t SphereSweepAgainstSphere(uint32_t sphere, uint32_t object_handle, uint3
 							return eax;
 						}
 						object_handle_3 = object_handle;
-						MEM32(trace_2 + 0x40u) = stack_200000;
-						MEM32(trace_2 + 0x2Cu) = object_handle_3;
-						VectorAdd(frame + 0x18u, mover_2, frame + 0xCu);
-						VectorSubtract(frame, frame + 0x18u, sphere_2);
+						SceneSweep_hit_distance_BITS(scene_sweep) = stack_200000;
+						SceneSweep_hit_object(scene_sweep) = object_handle_3;
+						VectorAdd(frame + 0x18u, sphere_2, frame + 0xCu);
+						VectorSubtract(frame, frame + 0x18u, sphere_3);
 						VectorNormalize(frame, &ignored, &ignored64);
-						eax = VectorScaleAdd(trace_2 + 0x44u, sphere_2, frame, MEM32(sphere_2 + 0xCu));
-						MEM32(trace_2 + 0x28u) = 0u;
-						MEM32(trace_2 + 0x64u) = 0xFFFFFFFFu;
+						eax = VectorScaleAdd(scene_sweep + 0x44u, sphere_3, frame, Sphere_radius_BITS(sphere_3));
+						SceneSweep_skip_object(scene_sweep) = 0u;
+						SceneSweep_hit_face(scene_sweep) = -1;
 					}
 				}
 			}
@@ -1333,20 +1337,20 @@ uint32_t SphereSweepAgainstSphere(uint32_t sphere, uint32_t object_handle, uint3
 		if ((MEM8(eax + 0x90u) & 0x20u) == 0u)
 		{
 			VectorNormalize(frame, &ignored, &length);
-			MEM32(trace_2 + 0x50u) = 1u;
-			MEM32(trace_2 + 0x2Cu) = object_handle_2;
-			MEMF(trace_2 + 0x54u) = (float)x87_round(stack_34 - length);
-			stack_1FFFF8 = MEM32(sphere_2 + 0xCu);
+			SceneSweep_inside(scene_sweep) = 1u;
+			SceneSweep_hit_object(scene_sweep) = object_handle_2;
+			SceneSweep_depth(scene_sweep) = (float)x87_round(stack_34 - length);
+			stack_1FFFF8 = Sphere_radius(sphere_3);
 			ebx = frame;
-			ecx = stack_200000;
-			eax = trace_2 + 0x44u;
-			t10 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFF8)) + FLOAT_AT(ecx));
-			t11 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFF8)) + FLOAT_AT(ecx + 4u));
-			MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1FFFF8)) + FLOAT_AT(ecx + 8u));
+			sphere_5 = stack_200000;
+			eax = scene_sweep + 0x44u;
+			t10 = x87_round(x87_round(FLOAT_AT(ebx) * stack_1FFFF8) + (double)Sphere_centre(sphere_5)[0]);
+			t11 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * stack_1FFFF8) + (double)Sphere_centre(sphere_5)[1]);
+			MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * stack_1FFFF8) + (double)Sphere_centre(sphere_5)[2]);
 			MEMF(eax) = (float)t10;
 			MEMF(eax + 4u) = (float)t11;
-			MEM32(trace_2 + 0x28u) = 0u;
-			MEM32(trace_2 + 0x64u) = 0xFFFFFFFFu;
+			SceneSweep_skip_object(scene_sweep) = 0u;
+			SceneSweep_hit_face(scene_sweep) = -1;
 			g_esp = g_esp + 0x24u;
 			return eax;
 		}
@@ -1418,22 +1422,22 @@ uint32_t BoundingBoxUnion(uint32_t eax, uint32_t ecx, uint32_t edx)
    offset 0xC. */
 uint32_t SphereOverlapTest(uint32_t sphere_a, uint32_t sphere_b)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, frame = 0, sphere_a_2 = 0, sphere_b_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, frame = 0, sphere = 0, sphere_2 = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
-	sphere_a_2 = sphere_a;
-	sphere_b_2 = sphere_b;
+	sphere = sphere_a;
+	sphere_2 = sphere_b;
 	eax = frame;
-	f1 = x87_round(FLOAT_AT(sphere_a_2 + 4u) - FLOAT_AT(sphere_b_2 + 4u));
-	t1 = x87_round(FLOAT_AT(sphere_a_2 + 8u) - FLOAT_AT(sphere_b_2 + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(sphere_a_2) - FLOAT_AT(sphere_b_2));
+	f1 = x87_round((double)Sphere_centre(sphere)[1] - (double)Sphere_centre(sphere_2)[1]);
+	t1 = x87_round((double)Sphere_centre(sphere)[2] - (double)Sphere_centre(sphere_2)[2]);
+	MEMF(eax) = (float)x87_round((double)Sphere_centre(sphere)[0] - (double)Sphere_centre(sphere_2)[0]);
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	ebx = frame;
 	ecx = frame;
-	f0 = x87_round(FLOAT_AT(sphere_a + 0xCu) + FLOAT_AT(sphere_b + 0xCu));
+	f0 = x87_round((double)Sphere_radius(sphere_a) + (double)Sphere_radius(sphere_b));
 	if (!((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) <= x87_round(f0 * f0)))
 	{
 		g_esp = g_esp + 0xCu;
@@ -1720,43 +1724,43 @@ void BoxClampPointToInsetBox(uint32_t box, uint32_t point, uint32_t inset, uint3
    FileReadTriples, returning the last transformed result. */
 uint32_t FileReadBox(uint32_t file, uint32_t box)
 {
-	uint32_t box_2 = 0, edx = 0, file_2 = 0, ignored = 0, ignored_2 = 0;
+	uint32_t edx = 0, file_2 = 0, ignored = 0, ignored_2 = 0, level_box = 0;
 
-	box_2 = box;
+	level_box = box;
 	file_2 = file;
-	FileReadTriples(file_2, box_2, 1u, &ignored, &ignored_2);
-	FileReadTriples(file_2, box_2 + 0xCu, 1u, &ignored, &edx);
+	FileReadTriples(file_2, level_box, 1u, &ignored, &ignored_2);
+	FileReadTriples(file_2, level_box + 0xCu, 1u, &ignored, &edx);
 	return edx;
 }
 
 /* Expands the two 3-float vectors (min at ecx, max at ecx+0xC) into the 8 corner points of the box at
    eax. */
-void BoxGetCorners(uint32_t eax, uint32_t ecx)
+void BoxGetCorners(uint32_t corners, uint32_t ecx)
 {
-	MEMF(eax) = LevelBox_min_x(ecx);
-	MEMF(eax + 4u) = LevelBox_min_y(ecx);
-	MEMF(eax + 8u) = LevelBox_min_z(ecx);
-	MEMF(eax + 0xCu) = LevelBox_min_x(ecx);
-	MEMF(eax + 0x10u) = LevelBox_min_y(ecx);
-	MEMF(eax + 0x14u) = LevelBox_max_z(ecx);
-	MEMF(eax + 0x18u) = LevelBox_min_x(ecx);
-	MEMF(eax + 0x1Cu) = LevelBox_max_y(ecx);
-	MEMF(eax + 0x20u) = LevelBox_min_z(ecx);
-	MEMF(eax + 0x24u) = LevelBox_min_x(ecx);
-	MEMF(eax + 0x28u) = LevelBox_max_y(ecx);
-	MEMF(eax + 0x2Cu) = LevelBox_max_z(ecx);
-	MEMF(eax + 0x30u) = LevelBox_max_x(ecx);
-	MEMF(eax + 0x34u) = LevelBox_min_y(ecx);
-	MEMF(eax + 0x38u) = LevelBox_min_z(ecx);
-	MEMF(eax + 0x3Cu) = LevelBox_max_x(ecx);
-	MEMF(eax + 0x40u) = LevelBox_min_y(ecx);
-	MEMF(eax + 0x44u) = LevelBox_max_z(ecx);
-	MEMF(eax + 0x48u) = LevelBox_max_x(ecx);
-	MEMF(eax + 0x4Cu) = LevelBox_max_y(ecx);
-	MEMF(eax + 0x50u) = LevelBox_min_z(ecx);
-	MEMF(eax + 0x54u) = LevelBox_max_x(ecx);
-	MEMF(eax + 0x58u) = LevelBox_max_y(ecx);
-	MEMF(eax + 0x5Cu) = LevelBox_max_z(ecx);
+	Vector3_x(corners) = LevelBox_min_x(ecx);
+	Vector3_y(corners) = LevelBox_min_y(ecx);
+	Vector3_z(corners) = LevelBox_min_z(ecx);
+	MEMF(corners + 0xCu) = LevelBox_min_x(ecx);
+	MEMF(corners + 0x10u) = LevelBox_min_y(ecx);
+	MEMF(corners + 0x14u) = LevelBox_max_z(ecx);
+	MEMF(corners + 0x18u) = LevelBox_min_x(ecx);
+	MEMF(corners + 0x1Cu) = LevelBox_max_y(ecx);
+	MEMF(corners + 0x20u) = LevelBox_min_z(ecx);
+	MEMF(corners + 0x24u) = LevelBox_min_x(ecx);
+	MEMF(corners + 0x28u) = LevelBox_max_y(ecx);
+	MEMF(corners + 0x2Cu) = LevelBox_max_z(ecx);
+	MEMF(corners + 0x30u) = LevelBox_max_x(ecx);
+	MEMF(corners + 0x34u) = LevelBox_min_y(ecx);
+	MEMF(corners + 0x38u) = LevelBox_min_z(ecx);
+	MEMF(corners + 0x3Cu) = LevelBox_max_x(ecx);
+	MEMF(corners + 0x40u) = LevelBox_min_y(ecx);
+	MEMF(corners + 0x44u) = LevelBox_max_z(ecx);
+	MEMF(corners + 0x48u) = LevelBox_max_x(ecx);
+	MEMF(corners + 0x4Cu) = LevelBox_max_y(ecx);
+	MEMF(corners + 0x50u) = LevelBox_min_z(ecx);
+	MEMF(corners + 0x54u) = LevelBox_max_x(ecx);
+	MEMF(corners + 0x58u) = LevelBox_max_y(ecx);
+	MEMF(corners + 0x5Cu) = LevelBox_max_z(ecx);
 }
 
 /* Slab test of a ray (origin, direction and length at +0x18) against the box in arg1: answers 1 when the
@@ -1765,7 +1769,7 @@ void BoxGetCorners(uint32_t eax, uint32_t ecx)
 uint32_t RayIntersectsBox(uint32_t ray, uint32_t box)
 {
 	uint16_t eax_2 = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, level_box = 0, ray_2 = 0, ray_3 = 0;
 	uint32_t stack = 0, saved_box = 0, saved_ray = 0;
 	float stack_2C = 0, stack_30 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, t1 = 0, t2 = 0, t3 = 0;
@@ -1774,28 +1778,28 @@ uint32_t RayIntersectsBox(uint32_t ray, uint32_t box)
 	frame = g_esp;
 	saved_ray = ray;
 	saved_box = box;
-	ecx = box;
-	vcBoxCenter(ecx, frame + 0xCu);
+	level_box = box;
+	vcBoxCenter(level_box, frame + 0xCu);
 	ebx = frame + 0xCu;
-	ecx = saved_box;
+	level_box = saved_box;
 	eax = frame;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-	t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+	f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)LevelBox_min_y(level_box));
+	t1 = x87_round(FLOAT_AT(ebx + 8u) - (double)LevelBox_min_z(level_box));
+	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - (double)LevelBox_min_x(level_box));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	ebx = frame + 0xCu;
-	ecx = saved_ray;
+	ray_2 = saved_ray;
 	eax = frame + 0x18u;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-	t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+	f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)Ray_origin(ray_2)[1]);
+	t2 = x87_round(FLOAT_AT(ebx + 8u) - (double)Ray_origin(ray_2)[2]);
+	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - (double)Ray_origin(ray_2)[0]);
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t2;
 	f0 = -3.4028235e+38f;
-	esi = saved_ray;
+	ray_3 = saved_ray;
 	stack = 0x7F7FFFFFu;
-	edx = esi + 0xCu;
+	edx = ray_3 + 0xCu;
 	ecx = 0u;
 	do
 	{
@@ -1854,7 +1858,7 @@ uint32_t RayIntersectsBox(uint32_t ray, uint32_t box)
 		ecx += 4u;
 		edx += 4u;
 	} while ((int32_t)ecx < 0xC);
-	if (!(f0 > 0.0f) || !(f0 > FLOAT_AT(esi + 0x18u)))
+	if (!(f0 > 0.0f) || !(f0 > (double)Ray_length(ray_3)))
 	{
 		g_esp = g_esp + 0x24u;
 		return 1u;
@@ -1870,9 +1874,9 @@ uint32_t RayIntersectsBox(uint32_t ray, uint32_t box)
 void RayIntersectSphere(uint32_t ray, uint32_t sphere, uint8_t flags, uint32_t hit, uint32_t inside, uint32_t *p_hit_found, uint32_t *p_ecx)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, inside_2 = 0, ray_2 = 0, ray_3 = 0, sphere_2 = 0, sphere_3 = 0;
-	uint32_t stack = 0, stack_1FFFF0 = 0;
-	float stack_18 = 0;
-	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0;
+	uint32_t stack = 0;
+	float stack_18 = 0, stack_1FFFF0 = 0;
+	double f0 = 0, f1 = 0, ignored64 = 0, radius = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
@@ -1881,9 +1885,9 @@ void RayIntersectSphere(uint32_t ray, uint32_t sphere, uint8_t flags, uint32_t h
 	sphere_2 = sphere;
 	ray_2 = ray;
 	eax = frame;
-	f1 = x87_round(FLOAT_AT(sphere_2 + 4u) - FLOAT_AT(ray_2 + 4u));
-	t1 = x87_round(FLOAT_AT(sphere_2 + 8u) - FLOAT_AT(ray_2 + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(sphere_2) - FLOAT_AT(ray_2));
+	f1 = x87_round((double)Sphere_centre(sphere_2)[1] - (double)Ray_origin(ray_2)[1]);
+	t1 = x87_round((double)Sphere_centre(sphere_2)[2] - (double)Ray_origin(ray_2)[2]);
+	MEMF(eax) = (float)x87_round((double)Sphere_centre(sphere_2)[0] - (double)Ray_origin(ray_2)[0]);
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	ray_3 = ray;
@@ -1891,15 +1895,15 @@ void RayIntersectSphere(uint32_t ray, uint32_t sphere, uint8_t flags, uint32_t h
 	ebx = frame;
 	ecx = esi;
 	t2 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-	stack_1FFFF0 = float_to_bits((float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
+	stack_1FFFF0 = (float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
 	ebx = frame;
 	ecx = frame;
 	t3 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
 	stack = float_to_bits((float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))));
 	sphere_3 = sphere;
-	f0 = FLOAT_AT(sphere_3 + 0xCu);
-	stack_18 = (float)x87_round(f0 * f0);
-	if (x87_float(stack_1FFFF0) < 0.0f && x87_float(stack) > stack_18)
+	radius = (double)Sphere_radius(sphere_3);
+	stack_18 = (float)x87_round(radius * radius);
+	if (stack_1FFFF0 < 0.0f && x87_float(stack) > stack_18)
 	{
 		eax = 0u;
 		g_esp = g_esp + 0xCu;
@@ -1907,7 +1911,7 @@ void RayIntersectSphere(uint32_t ray, uint32_t sphere, uint8_t flags, uint32_t h
 		*p_ecx = sphere_3;
 		return;
 	}
-	f0 = x87_round(x87_float(stack) - x87_round(x87_float(stack_1FFFF0) * x87_float(stack_1FFFF0)));
+	f0 = x87_round(x87_float(stack) - x87_round((double)stack_1FFFF0 * stack_1FFFF0));
 	if (f0 > stack_18)
 	{
 		eax = 0u;
@@ -1919,13 +1923,13 @@ void RayIntersectSphere(uint32_t ray, uint32_t sphere, uint8_t flags, uint32_t h
 	edx = hit;
 	f0 = x87_round(sqrt(x87_round(stack_18 - f0)));
 	t4 = x87_float(stack);
-	f1 = x87_float(stack_1FFFF0);
+	f1 = stack_1FFFF0;
 	if (!(t4 > stack_18))
 		f1 = x87_round(f1 + f0);
 	else
 		f1 = x87_round(f1 - f0);
-	MEMF(edx) = (float)f1;
-	if (FLOAT_AT(edx) > FLOAT_AT(ray_3 + 0x18u))
+	RayHit_distance(edx) = (float)f1;
+	if ((double)RayHit_distance(edx) > (double)Ray_length(ray_3))
 	{
 		if (x87_float(stack) < stack_18)
 			MEM32(inside_2) = 1u;
@@ -1937,14 +1941,14 @@ void RayIntersectSphere(uint32_t ray, uint32_t sphere, uint8_t flags, uint32_t h
 	}
 	stack = esi;
 	esi = edx + 4u;
-	stack_1FFFF0 = MEM32(edx);
+	stack_1FFFF0 = RayHit_distance(edx);
 	ebx = stack;
 	ecx = ray;
 	eax = esi;
-	t5 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_1FFFF0));
-	t6 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_1FFFF0)) + FLOAT_AT(ecx));
-	t7 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_1FFFF0)) + FLOAT_AT(ecx + 4u));
-	MEMF(eax + 8u) = (float)x87_round(t5 + FLOAT_AT(ecx + 8u));
+	t5 = x87_round(FLOAT_AT(ebx + 8u) * stack_1FFFF0);
+	t6 = x87_round(x87_round(FLOAT_AT(ebx) * stack_1FFFF0) + (double)Ray_origin(ecx)[0]);
+	t7 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * stack_1FFFF0) + (double)Ray_origin(ecx)[1]);
+	MEMF(eax + 8u) = (float)x87_round(t5 + (double)Ray_origin(ecx)[2]);
 	MEMF(eax) = (float)t6;
 	MEMF(eax + 4u) = (float)t7;
 	if ((flags & 1u) != 0u)
@@ -1953,9 +1957,9 @@ void RayIntersectSphere(uint32_t ray, uint32_t sphere, uint8_t flags, uint32_t h
 		ebx = esi;
 		ecx = sphere;
 		eax = edx;
-		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-		t8 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+		f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)Sphere_centre(ecx)[1]);
+		t8 = x87_round(FLOAT_AT(ebx + 8u) - (double)Sphere_centre(ecx)[2]);
+		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - (double)Sphere_centre(ecx)[0]);
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t8;
 		VectorNormalize(edx, &ignored, &ignored64);
@@ -1972,37 +1976,37 @@ void RayIntersectSphere(uint32_t ray, uint32_t sphere, uint8_t flags, uint32_t h
 void RayClipToBox(uint32_t ray, uint32_t box)
 {
 	uint16_t eax_2 = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0;
-	uint32_t stack_2C = 0, stack_30 = 0, saved_box = 0, saved_ray = 0;
-	float stack = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, level_box = 0, ray_2 = 0, ray_3 = 0, ray_4 = 0;
+	uint32_t stack_30 = 0, saved_box = 0, saved_ray = 0;
+	float stack = 0, stack_2C = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
 	saved_ray = ray;
 	saved_box = box;
-	ecx = box;
-	vcBoxCenter(ecx, frame + 0xCu);
+	level_box = box;
+	vcBoxCenter(level_box, frame + 0xCu);
 	ebx = frame + 0xCu;
-	ecx = saved_box;
+	level_box = saved_box;
 	eax = frame;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-	t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+	f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)LevelBox_min_y(level_box));
+	t1 = x87_round(FLOAT_AT(ebx + 8u) - (double)LevelBox_min_z(level_box));
+	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - (double)LevelBox_min_x(level_box));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	ebx = frame + 0xCu;
-	ecx = saved_ray;
+	ray_2 = saved_ray;
 	eax = frame + 0x18u;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-	t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+	f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)Ray_origin(ray_2)[1]);
+	t2 = x87_round(FLOAT_AT(ebx + 8u) - (double)Ray_origin(ray_2)[2]);
+	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - (double)Ray_origin(ray_2)[0]);
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t2;
-	esi = saved_ray;
-	edi = esi + 0xCu;
+	ray_4 = saved_ray;
+	edi = ray_4 + 0xCu;
 	stack_30 = 0xFF7FFFFFu;
-	stack_2C = 0x7F7FFFFFu;
+	stack_2C = 3.4028235e+38f;
 	edx = edi;
 	ecx = 0u;
 	do
@@ -2028,22 +2032,22 @@ void RayClipToBox(uint32_t ray, uint32_t box)
 			{
 				if (stack > x87_float(stack_30))
 					stack_30 = float_to_bits(stack);
-				if (f0 < x87_float(stack_2C))
-					stack_2C = float_to_bits((float)f0);
+				if (f0 < stack_2C)
+					stack_2C = (float)f0;
 			}
 			else
 			{
 				if (f0 > x87_float(stack_30))
 					stack_30 = float_to_bits((float)f0);
-				if (stack < x87_float(stack_2C))
-					stack_2C = float_to_bits(stack);
+				if (stack < stack_2C)
+					stack_2C = stack;
 			}
-			if (x87_float(stack_30) > x87_float(stack_2C))
+			if (x87_float(stack_30) > stack_2C)
 			{
 				g_esp = g_esp + 0x24u;
 				return;
 			}
-			eax_2 = (uint16_t)x87_status(x87_float(stack_2C), 0.0f, 0u);
+			eax_2 = (uint16_t)x87_status(stack_2C, 0.0f, 0u);
 		}
 		if (x86_parity_even((eax_2 >> 8) & 5u) == 0u)
 		{
@@ -2055,29 +2059,29 @@ void RayClipToBox(uint32_t ray, uint32_t box)
 	} while ((int32_t)ecx < 0xC);
 	if (!(x87_float(stack_30) > 0.0f))
 	{
-		if (x87_float(stack_2C) < FLOAT_AT(esi + 0x18u))
-			MEM32(esi + 0x18u) = stack_2C;
+		if (stack_2C < (double)Ray_length(ray_4))
+			Ray_length(ray_4) = stack_2C;
 		g_esp = g_esp + 0x24u;
 		return;
 	}
-	if (x87_float(stack_30) > FLOAT_AT(esi + 0x18u))
+	if (x87_float(stack_30) > (double)Ray_length(ray_4))
 	{
 		g_esp = g_esp + 0x24u;
 		return;
 	}
-	if (x87_float(stack_2C) < FLOAT_AT(esi + 0x18u))
-		MEM32(esi + 0x18u) = stack_2C;
-	if (x87_float(stack_30) < FLOAT_AT(esi + 0x18u))
-		MEMF(esi + 0x18u) = (float)x87_round(FLOAT_AT(esi + 0x18u) - x87_float(stack_30));
+	if (stack_2C < (double)Ray_length(ray_4))
+		Ray_length(ray_4) = stack_2C;
+	if (x87_float(stack_30) < (double)Ray_length(ray_4))
+		Ray_length(ray_4) = (float)x87_round((double)Ray_length(ray_4) - x87_float(stack_30));
 	ebx = edi;
-	ecx = saved_ray;
-	eax = saved_ray;
+	ray_2 = saved_ray;
+	ray_3 = saved_ray;
 	t4 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(stack_30));
-	t5 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_30)) + FLOAT_AT(ecx));
-	t6 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_30)) + FLOAT_AT(ecx + 4u));
-	MEMF(eax + 8u) = (float)x87_round(t4 + FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)t5;
-	MEMF(eax + 4u) = (float)t6;
+	t5 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(stack_30)) + (double)Ray_origin(ray_2)[0]);
+	t6 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(stack_30)) + (double)Ray_origin(ray_2)[1]);
+	Ray_origin(ray_3)[2] = (float)x87_round(t4 + (double)Ray_origin(ray_2)[2]);
+	Ray_origin(ray_3)[0] = (float)t5;
+	Ray_origin(ray_3)[1] = (float)t6;
 	g_esp = g_esp + 0x24u;
 }
 
@@ -2087,50 +2091,50 @@ void RayClipToBox(uint32_t ray, uint32_t box)
    and VectorScaleAdd. */
 void BoundingSphereMerge(uint32_t sphere, uint32_t other_sphere)
 {
-	uint32_t frame = 0, other_sphere_2 = 0, other_sphere_3 = 0, sphere_2 = 0, sphere_3 = 0;
+	uint32_t frame = 0, sphere_2 = 0, sphere_3 = 0, sphere_4 = 0, sphere_5 = 0;
 	float stack = 0, stack_1FFFFC = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
-	other_sphere_2 = other_sphere;
-	if (FLOAT_AT(other_sphere_2 + 0xCu) < 0.0f)
+	sphere_2 = other_sphere;
+	if ((double)Sphere_radius(sphere_2) < 0.0f)
 	{
 		g_esp = g_esp + 0xCu;
 		return;
 	}
-	sphere_2 = sphere;
-	if (!(FLOAT_AT(sphere_2 + 0xCu) < 0.0f))
+	sphere_3 = sphere;
+	if (!((double)Sphere_radius(sphere_3) < 0.0f))
 	{
-		sphere_3 = sphere;
-		other_sphere_3 = other_sphere;
-		f0 = x87_round(FLOAT_AT(sphere_3) - FLOAT_AT(other_sphere_3));
-		f1 = x87_round(FLOAT_AT(sphere_3 + 4u) - FLOAT_AT(other_sphere_3 + 4u));
-		f2 = x87_round(FLOAT_AT(sphere_3 + 8u) - FLOAT_AT(other_sphere_3 + 8u));
+		sphere_4 = sphere;
+		sphere_5 = other_sphere;
+		f0 = x87_round((double)Sphere_centre(sphere_4)[0] - (double)Sphere_centre(sphere_5)[0]);
+		f1 = x87_round((double)Sphere_centre(sphere_4)[1] - (double)Sphere_centre(sphere_5)[1]);
+		f2 = x87_round((double)Sphere_centre(sphere_4)[2] - (double)Sphere_centre(sphere_5)[2]);
 		stack = (float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2)))));
-		if (x87_round(stack + FLOAT_AT(other_sphere_2 + 0xCu)) <= FLOAT_AT(sphere_2 + 0xCu))
+		if (x87_round(stack + (double)Sphere_radius(sphere_2)) <= (double)Sphere_radius(sphere_3))
 		{
 			g_esp = g_esp + 0xCu;
 			return;
 		}
-		if (!(x87_round(stack + FLOAT_AT(sphere_2 + 0xCu)) <= FLOAT_AT(other_sphere_2 + 0xCu)))
+		if (!(x87_round(stack + (double)Sphere_radius(sphere_3)) <= (double)Sphere_radius(sphere_2)))
 		{
-			stack_1FFFFC = (float)x87_round(x87_round(x87_round(stack + FLOAT_AT(sphere_2 + 0xCu)) + FLOAT_AT(other_sphere_2 + 0xCu)) * 0.5);
+			stack_1FFFFC = (float)x87_round(x87_round(x87_round(stack + (double)Sphere_radius(sphere_3)) + (double)Sphere_radius(sphere_2)) * 0.5);
 			if (!(stack < 0.0001f) || !(stack > -0.0001f))
 			{
-				stack = (float)x87_round(x87_round(stack_1FFFFC - FLOAT_AT(sphere_2 + 0xCu)) / stack);
-				VectorSubtract(frame, other_sphere_2, sphere_2);
-				VectorScaleAdd(sphere_2, sphere_2, frame, float_to_bits(stack));
+				stack = (float)x87_round(x87_round(stack_1FFFFC - (double)Sphere_radius(sphere_3)) / stack);
+				VectorSubtract(frame, sphere_2, sphere_3);
+				VectorScaleAdd(sphere_3, sphere_3, frame, float_to_bits(stack));
 			}
-			MEMF(sphere_2 + 0xCu) = stack_1FFFFC;
+			Sphere_radius(sphere_3) = stack_1FFFFC;
 			g_esp = g_esp + 0xCu;
 			return;
 		}
 	}
-	MEM32(sphere_2) = MEM32(other_sphere_2);
-	MEM32(sphere_2 + 4u) = MEM32(other_sphere_2 + 4u);
-	MEM32(sphere_2 + 8u) = MEM32(other_sphere_2 + 8u);
-	MEM32(sphere_2 + 0xCu) = MEM32(other_sphere_2 + 0xCu);
+	Sphere_centre(sphere_3)[0] = Sphere_centre(sphere_2)[0];
+	Sphere_centre(sphere_3)[1] = Sphere_centre(sphere_2)[1];
+	Sphere_centre(sphere_3)[2] = Sphere_centre(sphere_2)[2];
+	Sphere_radius(sphere_3) = Sphere_radius(sphere_2);
 	g_esp = g_esp + 0xCu;
 }
 
@@ -2139,33 +2143,33 @@ void BoundingSphereMerge(uint32_t sphere, uint32_t other_sphere)
    other, and 1 when they overlap. */
 uint32_t SphereIntersectClassify(uint32_t sphere_a, uint32_t sphere_b)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, frame = 0, sphere_a_2 = 0, sphere_a_3 = 0, sphere_b_2 = 0, sphere_b_3 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, frame = 0, sphere = 0, sphere_2 = 0, sphere_3 = 0;
 	float stack = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
-	sphere_a_2 = sphere_a;
-	sphere_b_2 = sphere_b;
+	sphere = sphere_a;
+	sphere_2 = sphere_b;
 	eax = frame;
-	f1 = x87_round(FLOAT_AT(sphere_a_2 + 4u) - FLOAT_AT(sphere_b_2 + 4u));
-	t1 = x87_round(FLOAT_AT(sphere_a_2 + 8u) - FLOAT_AT(sphere_b_2 + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(sphere_a_2) - FLOAT_AT(sphere_b_2));
+	f1 = x87_round((double)Sphere_centre(sphere)[1] - (double)Sphere_centre(sphere_2)[1]);
+	t1 = x87_round((double)Sphere_centre(sphere)[2] - (double)Sphere_centre(sphere_2)[2]);
+	MEMF(eax) = (float)x87_round((double)Sphere_centre(sphere)[0] - (double)Sphere_centre(sphere_2)[0]);
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	ebx = frame;
 	ecx = frame;
 	t2 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
 	stack = (float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-	sphere_b_3 = sphere_b;
-	sphere_a_3 = sphere_a;
-	f0 = x87_round(FLOAT_AT(sphere_b_3 + 0xCu) + FLOAT_AT(sphere_a_3 + 0xCu));
+	sphere_3 = sphere_b;
+	sphere_2 = sphere_a;
+	f0 = x87_round((double)Sphere_radius(sphere_3) + (double)Sphere_radius(sphere_2));
 	if (stack > x87_round(f0 * f0))
 	{
 		g_esp = g_esp + 0xCu;
 		return 0u;
 	}
-	f0 = x87_round(FLOAT_AT(sphere_a_3 + 0xCu) - FLOAT_AT(sphere_b_3 + 0xCu));
+	f0 = x87_round((double)Sphere_radius(sphere_2) - (double)Sphere_radius(sphere_3));
 	if (!(f0 >= 0.0f) || !(stack <= x87_round(f0 * f0)))
 	{
 		g_esp = g_esp + 0xCu;
@@ -2177,7 +2181,8 @@ uint32_t SphereIntersectClassify(uint32_t sphere_a, uint32_t sphere_b)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t at_0;
+	float at_4[2];
 } BoundingBoxTransformByMatrix_Locals;
 
 /* When the input box has min greater than max on every axis it fills the output with +/-FLT_MAX,
@@ -2186,7 +2191,7 @@ typedef volatile struct
 uint32_t BoundingBoxTransformByMatrix(uint32_t result, uint32_t box, uint32_t rotation, uint32_t position)
 {
 	BoundingBoxTransformByMatrix_Locals *local = NULL;
-	uint32_t box_2 = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, frame = 0, position_2 = 0, result_2 = 0, result_3 = 0, rotation_2 = 0;
+	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, frame = 0, level_box = 0, level_box_2 = 0, level_box_3 = 0, matrix3x3 = 0, vector3 = 0;
 	uint32_t stack = 0;
 	uint32_t t2 = 0;
 	double f1 = 0, t1 = 0;
@@ -2194,49 +2199,49 @@ uint32_t BoundingBoxTransformByMatrix(uint32_t result, uint32_t box, uint32_t ro
 	g_esp = g_esp - 0x6Cu;
 	frame = g_esp;
 	local = (BoundingBoxTransformByMatrix_Locals *)XBOX_PTR(frame);
-	box_2 = box;
-	if (!(FLOAT_AT(box_2) > FLOAT_AT(box_2 + 0xCu)) || !(FLOAT_AT(box_2 + 4u) > FLOAT_AT(box_2 + 0x10u)) || !(FLOAT_AT(box_2 + 8u) > FLOAT_AT(box_2 + 0x14u)))
+	level_box = box;
+	if (!((double)LevelBox_min_x(level_box) > (double)LevelBox_max_x(level_box)) || !((double)LevelBox_min_y(level_box) > (double)LevelBox_max_y(level_box)) || !((double)LevelBox_min_z(level_box) > (double)LevelBox_max_z(level_box)))
 	{
-		BoxGetCorners(frame + 0xCu, box_2);
-		result_3 = result;
-		MEM32(result_3) = 0x7F7FFFFFu;
-		MEM32(result_3 + 4u) = 0x7F7FFFFFu;
-		MEM32(result_3 + 8u) = 0x7F7FFFFFu;
-		MEM32(result_3 + 0xCu) = 0xFF7FFFFFu;
-		MEM32(result_3 + 0x10u) = 0xFF7FFFFFu;
-		MEM32(result_3 + 0x14u) = 0xFF7FFFFFu;
+		BoxGetCorners(frame + 0xCu, level_box);
+		level_box_3 = result;
+		LevelBox_min_x(level_box_3) = 3.4028235e+38f;
+		LevelBox_min_y(level_box_3) = 3.4028235e+38f;
+		LevelBox_min_z(level_box_3) = 3.4028235e+38f;
+		LevelBox_max_x(level_box_3) = -3.4028235e+38f;
+		LevelBox_max_y(level_box_3) = -3.4028235e+38f;
+		LevelBox_max_z(level_box_3) = -3.4028235e+38f;
 		stack = frame;
 		edi = frame + 0xCu;
 		ebp = 8u;
 		do
 		{
 			eax = stack;
-			rotation_2 = rotation;
+			matrix3x3 = rotation;
 			ecx = edi;
-			position_2 = position;
-			f1 = x87_round(x87_round(x87_round(FLOAT_AT(rotation_2 + 0xCu) * FLOAT_AT(ecx)) + x87_round(x87_round(FLOAT_AT(rotation_2 + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(rotation_2 + 0x14u) * FLOAT_AT(ecx + 8u)))) + FLOAT_AT(position_2 + 4u));
-			t1 = x87_round(x87_round(x87_round(FLOAT_AT(rotation_2 + 0x18u) * FLOAT_AT(ecx)) + x87_round(x87_round(FLOAT_AT(rotation_2 + 0x1Cu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(rotation_2 + 0x20u) * FLOAT_AT(ecx + 8u)))) + FLOAT_AT(position_2 + 8u));
-			MEMF(eax) = (float)x87_round(x87_round(x87_round(FLOAT_AT(rotation_2) * FLOAT_AT(ecx)) + x87_round(x87_round(FLOAT_AT(rotation_2 + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(rotation_2 + 8u) * FLOAT_AT(ecx + 8u)))) + FLOAT_AT(position_2));
+			vector3 = position;
+			f1 = x87_round(x87_round(x87_round((double)Matrix3x3_yx(matrix3x3) * FLOAT_AT(ecx)) + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_yz(matrix3x3) * FLOAT_AT(ecx + 8u)))) + (double)Vector3_y(vector3));
+			t1 = x87_round(x87_round(x87_round((double)Matrix3x3_zx(matrix3x3) * FLOAT_AT(ecx)) + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_zz(matrix3x3) * FLOAT_AT(ecx + 8u)))) + (double)Vector3_z(vector3));
+			MEMF(eax) = (float)x87_round(x87_round(x87_round((double)Matrix3x3_xx(matrix3x3) * FLOAT_AT(ecx)) + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_xz(matrix3x3) * FLOAT_AT(ecx + 8u)))) + (double)Vector3_x(vector3));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t1;
-			if (x87_float(local->at_0[0]) < FLOAT_AT(result_3))
+			if (x87_float(local->at_0) < (double)LevelBox_min_x(level_box_3))
 			{
-				ecx = local->at_0[0];
-				MEM32(result_3) = ecx;
+				ecx = local->at_0;
+				LevelBox_min_x_BITS(level_box_3) = ecx;
 			}
-			if (x87_float(local->at_0[1]) < FLOAT_AT(result_3 + 4u))
-				MEM32(result_3 + 4u) = local->at_0[1];
-			if (x87_float(local->at_0[2]) < FLOAT_AT(result_3 + 8u))
-				MEM32(result_3 + 8u) = local->at_0[2];
-			if (x87_float(local->at_0[0]) > FLOAT_AT(result_3 + 0xCu))
+			if ((double)local->at_4[0] < (double)LevelBox_min_y(level_box_3))
+				LevelBox_min_y(level_box_3) = local->at_4[0];
+			if ((double)local->at_4[1] < (double)LevelBox_min_z(level_box_3))
+				LevelBox_min_z(level_box_3) = local->at_4[1];
+			if (x87_float(local->at_0) > (double)LevelBox_max_x(level_box_3))
 			{
-				ecx = local->at_0[0];
-				MEM32(result_3 + 0xCu) = ecx;
+				ecx = local->at_0;
+				LevelBox_max_x_BITS(level_box_3) = ecx;
 			}
-			if (x87_float(local->at_0[1]) > FLOAT_AT(result_3 + 0x10u))
-				MEM32(result_3 + 0x10u) = local->at_0[1];
-			if (x87_float(local->at_0[2]) > FLOAT_AT(result_3 + 0x14u))
-				MEM32(result_3 + 0x14u) = local->at_0[2];
+			if ((double)local->at_4[0] > (double)LevelBox_max_y(level_box_3))
+				LevelBox_max_y(level_box_3) = local->at_4[0];
+			if ((double)local->at_4[1] > (double)LevelBox_max_z(level_box_3))
+				LevelBox_max_z(level_box_3) = local->at_4[1];
 			t2 = ebp;
 			ebp = t2 - 1u;
 			edi += 0xCu;
@@ -2244,20 +2249,21 @@ uint32_t BoundingBoxTransformByMatrix(uint32_t result, uint32_t box, uint32_t ro
 		g_esp = g_esp + 0x6Cu;
 		return ecx;
 	}
-	result_2 = result;
-	MEM32(result_2) = 0x7F7FFFFFu;
-	MEM32(result_2 + 4u) = 0x7F7FFFFFu;
-	MEM32(result_2 + 8u) = 0x7F7FFFFFu;
-	MEM32(result_2 + 0xCu) = 0xFF7FFFFFu;
-	MEM32(result_2 + 0x10u) = 0xFF7FFFFFu;
-	MEM32(result_2 + 0x14u) = 0xFF7FFFFFu;
+	level_box_2 = result;
+	LevelBox_min_x(level_box_2) = 3.4028235e+38f;
+	LevelBox_min_y(level_box_2) = 3.4028235e+38f;
+	LevelBox_min_z(level_box_2) = 3.4028235e+38f;
+	LevelBox_max_x(level_box_2) = -3.4028235e+38f;
+	LevelBox_max_y(level_box_2) = -3.4028235e+38f;
+	LevelBox_max_z(level_box_2) = -3.4028235e+38f;
 	g_esp = g_esp + 0x6Cu;
 	return 0xFF7FFFFFu;
 }
 
 typedef volatile struct
 {
-	uint32_t at_0[6];
+	union { uint32_t u; float f; } at_0[3];
+	uint32_t at_C[3];
 	uint8_t gap_18[12];
 	uint32_t at_24;
 } BoundingBoxTransformToLocal_Locals;
@@ -2269,74 +2275,74 @@ typedef volatile struct
 uint32_t BoundingBoxTransformToLocal(uint32_t result, uint32_t box, uint32_t rotation, uint32_t position)
 {
 	BoundingBoxTransformToLocal_Locals *local = NULL;
-	uint32_t box_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, frame = 0, position_2 = 0, result_2 = 0, result_3 = 0, rotation_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, frame = 0, level_box = 0, level_box_2 = 0, level_box_3 = 0, matrix3x3 = 0, vector3 = 0;
 	uint32_t t7 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
 	g_esp = g_esp - 0x88u;
 	frame = g_esp;
 	local = (BoundingBoxTransformToLocal_Locals *)XBOX_PTR(frame);
-	box_2 = box;
-	if (!(FLOAT_AT(box_2) > FLOAT_AT(box_2 + 0xCu)) || !(FLOAT_AT(box_2 + 4u) > FLOAT_AT(box_2 + 0x10u)) || !(FLOAT_AT(box_2 + 8u) > FLOAT_AT(box_2 + 0x14u)))
+	level_box = box;
+	if (!((double)LevelBox_min_x(level_box) > (double)LevelBox_max_x(level_box)) || !((double)LevelBox_min_y(level_box) > (double)LevelBox_max_y(level_box)) || !((double)LevelBox_min_z(level_box) > (double)LevelBox_max_z(level_box)))
 	{
-		BoxGetCorners(frame + 0x28u, box_2);
-		result_3 = result;
-		MEM32(result_3) = 0x7F7FFFFFu;
-		MEM32(result_3 + 4u) = 0x7F7FFFFFu;
-		MEM32(result_3 + 8u) = 0x7F7FFFFFu;
-		MEM32(result_3 + 0xCu) = 0xFF7FFFFFu;
-		MEM32(result_3 + 0x10u) = 0xFF7FFFFFu;
-		MEM32(result_3 + 0x14u) = 0xFF7FFFFFu;
+		BoxGetCorners(frame + 0x28u, level_box);
+		level_box_3 = result;
+		LevelBox_min_x(level_box_3) = 3.4028235e+38f;
+		LevelBox_min_y(level_box_3) = 3.4028235e+38f;
+		LevelBox_min_z(level_box_3) = 3.4028235e+38f;
+		LevelBox_max_x(level_box_3) = -3.4028235e+38f;
+		LevelBox_max_y(level_box_3) = -3.4028235e+38f;
+		LevelBox_max_z(level_box_3) = -3.4028235e+38f;
 		local->at_24 = frame + 0x18u;
-		local->at_0[5] = frame + 0x18u;
-		local->at_0[3] = frame;
+		local->at_C[2] = frame + 0x18u;
+		local->at_C[0] = frame;
 		esi = frame + 0x28u;
 		edi = 8u;
 		do
 		{
-			local->at_0[4] = esi;
-			ebx = local->at_0[4];
-			position_2 = position;
+			local->at_C[1] = esi;
+			ebx = local->at_C[1];
+			vector3 = position;
 			eax = local->at_24;
-			f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(position_2 + 4u));
-			t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(position_2 + 8u));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(position_2));
+			f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)Vector3_y(vector3));
+			t1 = x87_round(FLOAT_AT(ebx + 8u) - (double)Vector3_z(vector3));
+			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - (double)Vector3_x(vector3));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t1;
-			eax = local->at_0[3];
-			rotation_2 = rotation;
-			ecx = local->at_0[5];
-			t2 = x87_round(FLOAT_AT(rotation_2 + 0x18u) * FLOAT_AT(ecx + 8u));
-			t3 = x87_round(FLOAT_AT(rotation_2 + 0x1Cu) * FLOAT_AT(ecx + 8u));
-			f1 = x87_round(t3 + x87_round(x87_round(FLOAT_AT(rotation_2 + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(rotation_2 + 4u) * FLOAT_AT(ecx))));
-			t4 = x87_round(FLOAT_AT(rotation_2 + 0x20u) * FLOAT_AT(ecx + 8u));
-			t5 = x87_round(t4 + x87_round(x87_round(FLOAT_AT(rotation_2 + 0x14u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(rotation_2 + 8u) * FLOAT_AT(ecx))));
-			MEMF(eax) = (float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(rotation_2 + 0xCu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(rotation_2) * FLOAT_AT(ecx))));
+			eax = local->at_C[0];
+			matrix3x3 = rotation;
+			ecx = local->at_C[2];
+			t2 = x87_round((double)Matrix3x3_zx(matrix3x3) * FLOAT_AT(ecx + 8u));
+			t3 = x87_round((double)Matrix3x3_zy(matrix3x3) * FLOAT_AT(ecx + 8u));
+			f1 = x87_round(t3 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_xy(matrix3x3) * FLOAT_AT(ecx))));
+			t4 = x87_round((double)Matrix3x3_zz(matrix3x3) * FLOAT_AT(ecx + 8u));
+			t5 = x87_round(t4 + x87_round(x87_round((double)Matrix3x3_yz(matrix3x3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_xz(matrix3x3) * FLOAT_AT(ecx))));
+			MEMF(eax) = (float)x87_round(t2 + x87_round(x87_round((double)Matrix3x3_yx(matrix3x3) * FLOAT_AT(ecx + 4u)) + x87_round((double)Matrix3x3_xx(matrix3x3) * FLOAT_AT(ecx))));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t5;
-			if (x87_float(local->at_0[0]) < FLOAT_AT(result_3))
-				MEM32(result_3) = local->at_0[0];
-			if (x87_float(local->at_0[1]) < FLOAT_AT(result_3 + 4u))
+			if (x87_float(local->at_0[0].u) < (double)LevelBox_min_x(level_box_3))
+				LevelBox_min_x(level_box_3) = local->at_0[0].f;
+			if (x87_float(local->at_0[1].u) < (double)LevelBox_min_y(level_box_3))
 			{
-				eax = local->at_0[1];
-				MEM32(result_3 + 4u) = eax;
+				eax = local->at_0[1].u;
+				LevelBox_min_y_BITS(level_box_3) = eax;
 			}
-			if (x87_float(local->at_0[2]) < FLOAT_AT(result_3 + 8u))
-				MEM32(result_3 + 8u) = local->at_0[2];
-			if (x87_float(local->at_0[0]) > FLOAT_AT(result_3 + 0xCu))
+			if (x87_float(local->at_0[2].u) < (double)LevelBox_min_z(level_box_3))
+				LevelBox_min_z(level_box_3) = local->at_0[2].f;
+			if (x87_float(local->at_0[0].u) > (double)LevelBox_max_x(level_box_3))
 			{
-				eax = local->at_0[0];
-				MEM32(result_3 + 0xCu) = eax;
+				eax = local->at_0[0].u;
+				LevelBox_max_x_BITS(level_box_3) = eax;
 			}
-			if (x87_float(local->at_0[1]) > FLOAT_AT(result_3 + 0x10u))
-				MEM32(result_3 + 0x10u) = local->at_0[1];
-			f0 = x87_float(local->at_0[2]);
-			t6 = FLOAT_AT(result_3 + 0x14u);
+			if (x87_float(local->at_0[1].u) > (double)LevelBox_max_y(level_box_3))
+				LevelBox_max_y(level_box_3) = local->at_0[1].f;
+			f0 = x87_float(local->at_0[2].u);
+			t6 = (double)LevelBox_max_z(level_box_3);
 			eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t6, 0u);
 			if (f0 > t6)
 			{
-				eax = local->at_0[2];
-				MEM32(result_3 + 0x14u) = eax;
+				eax = local->at_0[2].u;
+				LevelBox_max_z_BITS(level_box_3) = eax;
 			}
 			t7 = edi;
 			edi = t7 - 1u;
@@ -2345,15 +2351,15 @@ uint32_t BoundingBoxTransformToLocal(uint32_t result, uint32_t box, uint32_t rot
 		g_esp = g_esp + 0x88u;
 		return eax;
 	}
-	result_2 = result;
-	MEM32(result_2) = 0x7F7FFFFFu;
-	MEM32(result_2 + 4u) = 0x7F7FFFFFu;
-	MEM32(result_2 + 8u) = 0x7F7FFFFFu;
-	MEM32(result_2 + 0xCu) = 0xFF7FFFFFu;
-	MEM32(result_2 + 0x10u) = 0xFF7FFFFFu;
-	MEM32(result_2 + 0x14u) = 0xFF7FFFFFu;
+	level_box_2 = result;
+	LevelBox_min_x(level_box_2) = 3.4028235e+38f;
+	LevelBox_min_y(level_box_2) = 3.4028235e+38f;
+	LevelBox_min_z(level_box_2) = 3.4028235e+38f;
+	LevelBox_max_x(level_box_2) = -3.4028235e+38f;
+	LevelBox_max_y(level_box_2) = -3.4028235e+38f;
+	LevelBox_max_z(level_box_2) = -3.4028235e+38f;
 	g_esp = g_esp + 0x88u;
-	return result_2;
+	return level_box_2;
 }
 
 /* Intersects the line through arg2 and arg3 with the plane arg1 (normal in the first three floats,
@@ -2405,23 +2411,23 @@ uint32_t LinePlaneIntersect(uint32_t intersection, uint32_t plane, uint32_t star
    distance. */
 void PlaneSetTransform(uint32_t new_planes, uint32_t planes, uint32_t rotation, uint32_t position)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, plane_2 = 0, rotation_2 = 0, vector3 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, matrix3x3 = 0, plane_3 = 0, vector3 = 0;
 	uint32_t stack = 0;
 	float stack_1FFFFC = 0;
 	double f0 = 0;
 
 	stack = new_planes;
-	rotation_2 = rotation;
+	matrix3x3 = rotation;
 	esi = planes;
 	edi = new_planes;
-	Matrix3x3MultiplyVector(edi, rotation_2, esi);
-	plane_2 = stack;
+	Matrix3x3MultiplyVector(edi, matrix3x3, esi);
+	plane_3 = stack;
 	vector3 = position;
-	stack_1FFFFC = (float)x87_round(x87_round((double)Plane_normal(plane_2)[2] * (double)Vector3_z(vector3)) + x87_round(x87_round((double)Plane_normal(plane_2)[1] * (double)Vector3_y(vector3)) + x87_round((double)Plane_normal(plane_2)[0] * (double)Vector3_x(vector3))));
+	stack_1FFFFC = (float)x87_round(x87_round((double)Plane_normal(plane_3)[2] * (double)Vector3_z(vector3)) + x87_round(x87_round((double)Plane_normal(plane_3)[1] * (double)Vector3_y(vector3)) + x87_round((double)Plane_normal(plane_3)[0] * (double)Vector3_x(vector3))));
 	ecx = edi + 0x10u;
-	Plane_distance(edi) = (float)x87_round(stack_1FFFFC + FLOAT_AT(esi + 0xCu));
+	Plane_distance(edi) = (float)x87_round(stack_1FFFFC + (double)Plane_distance(esi));
 	stack = ecx;
-	Matrix3x3MultiplyVector(ecx, rotation_2, esi + 0x10u);
+	Matrix3x3MultiplyVector(ecx, matrix3x3, esi + 0x10u);
 	ebx = stack;
 	vector3 = position;
 	stack_1FFFFC = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(vector3)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(vector3))));
@@ -2429,27 +2435,27 @@ void PlaneSetTransform(uint32_t new_planes, uint32_t planes, uint32_t rotation, 
 	ecx = edi + 0x20u;
 	stack = ecx;
 	MEMF(eax + 0xCu) = (float)x87_round(stack_1FFFFC + FLOAT_AT(esi + 0x1Cu));
-	Matrix3x3MultiplyVector(ecx, rotation_2, esi + 0x20u);
+	Matrix3x3MultiplyVector(ecx, matrix3x3, esi + 0x20u);
 	ebx = stack;
 	vector3 = position;
 	MEMF(stack + 0xCu) = (float)x87_round((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(vector3)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(vector3)))) + FLOAT_AT(esi + 0x2Cu));
 	ecx = edi + 0x30u;
 	stack = ecx;
-	Matrix3x3MultiplyVector(ecx, rotation_2, esi + 0x30u);
+	Matrix3x3MultiplyVector(ecx, matrix3x3, esi + 0x30u);
 	ebx = stack;
 	vector3 = position;
 	stack_1FFFFC = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(vector3)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(vector3))));
 	ecx = edi + 0x40u;
 	MEMF(stack + 0xCu) = (float)x87_round(stack_1FFFFC + FLOAT_AT(esi + 0x3Cu));
 	stack = ecx;
-	Matrix3x3MultiplyVector(ecx, rotation_2, esi + 0x40u);
+	Matrix3x3MultiplyVector(ecx, matrix3x3, esi + 0x40u);
 	ebx = stack;
 	vector3 = position;
 	f0 = x87_round((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(vector3)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(vector3)))) + FLOAT_AT(esi + 0x4Cu));
 	esi += 0x50u;
 	MEMF(stack + 0xCu) = (float)f0;
 	edi += 0x50u;
-	Matrix3x3MultiplyVector(edi, rotation_2, esi);
+	Matrix3x3MultiplyVector(edi, matrix3x3, esi);
 	ebx = edi;
 	vector3 = position;
 	MEMF(edi + 0xCu) = (float)x87_round((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(vector3)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(vector3)))) + FLOAT_AT(esi + 0xCu));
@@ -2460,45 +2466,45 @@ void PlaneSetTransform(uint32_t new_planes, uint32_t planes, uint32_t rotation, 
    multiply's first output. */
 uint32_t PlaneSetTransformInverse(uint32_t new_planes, uint32_t planes, uint32_t rotation, uint32_t position)
 {
-	uint32_t eax = 0, ebx = 0, edx = 0, ignored = 0, ignored_2 = 0, new_planes_2 = 0, out_vector = 0, planes_2 = 0, planes_3 = 0, rotation_2 = 0, vector3 = 0;
+	uint32_t eax = 0, ebx = 0, edx = 0, ignored = 0, ignored_2 = 0, matrix3x3 = 0, out_vector = 0, plane = 0, plane_2 = 0, plane_3 = 0, vector3 = 0;
 
-	planes_2 = planes;
+	plane = planes;
 	vector3 = position;
-	planes_3 = planes;
-	rotation_2 = rotation;
-	new_planes_2 = new_planes;
-	MEMF(new_planes_2 + 0xCu) = (float)x87_round(FLOAT_AT(planes_3 + 0xCu) - (float)x87_round(x87_round(FLOAT_AT(planes_2 + 8u) * (double)Vector3_z(vector3)) + x87_round(x87_round(FLOAT_AT(planes_2 + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(planes_2) * (double)Vector3_x(vector3)))));
-	Matrix3x3MultiplyVectorTransposed(new_planes_2, rotation_2, planes_3, &ignored, &ignored_2);
-	eax = planes_3 + 0x10u;
-	edx = new_planes_2 + 0x10u;
+	plane_2 = planes;
+	matrix3x3 = rotation;
+	plane_3 = new_planes;
+	Plane_distance(plane_3) = (float)x87_round((double)Plane_distance(plane_2) - (float)x87_round(x87_round((double)Plane_normal(plane)[2] * (double)Vector3_z(vector3)) + x87_round(x87_round((double)Plane_normal(plane)[1] * (double)Vector3_y(vector3)) + x87_round((double)Plane_normal(plane)[0] * (double)Vector3_x(vector3)))));
+	Matrix3x3MultiplyVectorTransposed(plane_3, matrix3x3, plane_2, &ignored, &ignored_2);
+	eax = plane_2 + 0x10u;
+	edx = plane_3 + 0x10u;
 	ebx = eax;
 	vector3 = position;
 	MEMF(edx + 0xCu) = (float)x87_round(FLOAT_AT(eax + 0xCu) - (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(vector3)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(vector3)))));
-	Matrix3x3MultiplyVectorTransposed(edx, rotation_2, eax, &ignored, &ignored_2);
-	eax = planes_3 + 0x20u;
-	edx = new_planes_2 + 0x20u;
+	Matrix3x3MultiplyVectorTransposed(edx, matrix3x3, eax, &ignored, &ignored_2);
+	eax = plane_2 + 0x20u;
+	edx = plane_3 + 0x20u;
 	ebx = eax;
 	vector3 = position;
 	MEMF(edx + 0xCu) = (float)x87_round(FLOAT_AT(eax + 0xCu) - (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(vector3)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(vector3)))));
-	Matrix3x3MultiplyVectorTransposed(edx, rotation_2, eax, &ignored, &ignored_2);
-	eax = planes_3 + 0x30u;
-	edx = new_planes_2 + 0x30u;
+	Matrix3x3MultiplyVectorTransposed(edx, matrix3x3, eax, &ignored, &ignored_2);
+	eax = plane_2 + 0x30u;
+	edx = plane_3 + 0x30u;
 	ebx = eax;
 	vector3 = position;
 	MEMF(edx + 0xCu) = (float)x87_round(FLOAT_AT(eax + 0xCu) - (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(vector3)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(vector3)))));
-	Matrix3x3MultiplyVectorTransposed(edx, rotation_2, eax, &ignored, &ignored_2);
-	eax = planes_3 + 0x40u;
-	edx = new_planes_2 + 0x40u;
+	Matrix3x3MultiplyVectorTransposed(edx, matrix3x3, eax, &ignored, &ignored_2);
+	eax = plane_2 + 0x40u;
+	edx = plane_3 + 0x40u;
 	ebx = eax;
 	vector3 = position;
 	MEMF(edx + 0xCu) = (float)x87_round(FLOAT_AT(eax + 0xCu) - (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(vector3)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(vector3)))));
-	Matrix3x3MultiplyVectorTransposed(edx, rotation_2, eax, &ignored, &ignored_2);
-	eax = planes_3 + 0x50u;
-	edx = new_planes_2 + 0x50u;
+	Matrix3x3MultiplyVectorTransposed(edx, matrix3x3, eax, &ignored, &ignored_2);
+	eax = plane_2 + 0x50u;
+	edx = plane_3 + 0x50u;
 	ebx = eax;
 	vector3 = position;
 	MEMF(edx + 0xCu) = (float)x87_round(FLOAT_AT(eax + 0xCu) - (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * (double)Vector3_z(vector3)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * (double)Vector3_y(vector3)) + x87_round(FLOAT_AT(ebx) * (double)Vector3_x(vector3)))));
-	Matrix3x3MultiplyVectorTransposed(edx, rotation_2, eax, &out_vector, &ignored_2);
+	Matrix3x3MultiplyVectorTransposed(edx, matrix3x3, eax, &out_vector, &ignored_2);
 	return out_vector;
 }
 

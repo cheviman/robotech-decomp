@@ -134,7 +134,7 @@ uint32_t vcPhysiqueManagerQueueDraw(uint32_t edx, uint32_t handle, uint32_t came
 			DrawRecord_depth(draw_record) = 0.0f;
 			DrawRecord_draw(draw_record) = MeshDrawSkinnedVisibleObjects_VA;
 			DrawRecord_object(draw_record) = handle_2;
-			MEM32(draw_record + 0x48u) = 0u;
+			DrawRecord_part(draw_record) = 0u;
 			DrawRecord_sort_order(draw_record) = 0x32;
 			DrawRecord_sort_handle(draw_record) = MEM32(edi + 0xD0u);
 		}
@@ -144,7 +144,7 @@ uint32_t vcPhysiqueManagerQueueDraw(uint32_t edx, uint32_t handle, uint32_t came
 	DrawRecord_depth(draw_record) = 0.0f;
 	DrawRecord_draw(draw_record) = MeshDrawSkinnedVisibleObjects_VA;
 	DrawRecord_object(draw_record) = handle_2;
-	MEM32(draw_record + 0x48u) = 0u;
+	DrawRecord_part(draw_record) = 0u;
 	DrawRecord_sort_order(draw_record) = 0x32;
 	DrawRecord_sort_handle(draw_record) = MEM32(edi + 0xD0u);
 	return draw_record;

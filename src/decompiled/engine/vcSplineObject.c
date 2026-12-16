@@ -153,7 +153,7 @@ uint32_t vcSplineObjectQueueDraw(uint32_t handle, uint32_t view, uint32_t visibl
 	draw_record = ArrayAppendSlot(edx, edx, ebx);
 	DrawRecord_draw(draw_record) = MeshDrawBezierSurface_VA;
 	DrawRecord_object(draw_record) = handle_2;
-	MEM32(draw_record + 0x48u) = ebx;
+	DrawRecord_part(draw_record) = ebx;
 	DrawRecord_sort_order(draw_record) = 0x64;
 	DrawRecord_sort_handle(draw_record) = ebx;
 	MEM32(draw_record + 0x54u) = ebp;

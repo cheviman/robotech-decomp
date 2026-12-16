@@ -167,13 +167,13 @@ uint32_t vcSpline_GetSize(uint32_t object)
 
 /* Reads the spline's node array from a file: for each node it reads three vec3s with FileReadTriples and
    two u32s with vcFileReadU32, advancing 0x2C bytes per node; called from vcSpline_Load. */
-void SplineLoadNodes(uint32_t eax, uint32_t ecx, uint32_t edi)
+void SplineLoadNodes(uint32_t eax, uint32_t nodes, uint32_t edi)
 {
 	uint32_t ebx = 0, esi = 0, ignored = 0, ignored_2 = 0;
 	uint32_t t1 = 0;
 
 	ebx = eax;
-	esi = ecx;
+	esi = nodes;
 	if ((int32_t)ebx > 0)
 	{
 		do

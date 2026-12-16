@@ -69,28 +69,28 @@ uint32_t vcSpaceScene_Reload(uint32_t file, uint32_t version, uint32_t object)
    in the scene's first field (+0). SkyNodeInitialize and vcSpaceScene_Load pass it StarmaterialText. */
 void vcSpaceSceneSetMaterial(uint32_t handle, uint32_t name)
 {
-	uint32_t eax = 0, esi = 0, handle_2 = 0, vc_object_cache_data = 0, vc_object_cache_data_2 = 0;
+	uint32_t esi = 0, handle_2 = 0, object_handle = 0, vc_object_cache_data = 0, vc_object_cache_data_2 = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
 	{
 		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		{
-			eax = vcObjectGet(2u, name);
-			MEM32(0u) = eax;
+			object_handle = vcObjectGet(2u, name);
+			MEM32(0u) = object_handle;
 			return;
 		}
 		vcObjectCacheHandle = handle_2;
 		vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
 		vcObjectCacheData = vc_object_cache_data;
 		vc_object_cache_data_2 = vc_object_cache_data;
-		eax = vcObjectGet(2u, name);
-		MEM32(vc_object_cache_data_2) = eax;
+		object_handle = vcObjectGet(2u, name);
+		MEM32(vc_object_cache_data_2) = object_handle;
 		return;
 	}
 	esi = vcObjectCacheData;
-	eax = vcObjectGet(2u, name);
-	MEM32(esi) = eax;
+	object_handle = vcObjectGet(2u, name);
+	MEM32(esi) = object_handle;
 }
 
 /* The vcSpaceScene class load: nothing for version 0; otherwise reads its setting (+4) and, from version
@@ -128,11 +128,11 @@ typedef volatile struct
 uint32_t SpaceSceneFillVertices(uint32_t eax, uint32_t ecx, uint32_t vertex_count)
 {
 	SpaceSceneFillVertices_Locals *local = NULL;
-	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, random_number = 0;
 	uint32_t stack_200000 = 0;
 	float stack = 0, stack_6C = 0;
 	uint32_t t1 = 0;
-	double f0 = 0;
+	double random_spread = 0;
 
 	g_esp = g_esp - 0x54u;
 	frame = g_esp;
@@ -150,28 +150,28 @@ uint32_t SpaceSceneFillVertices(uint32_t eax, uint32_t ecx, uint32_t vertex_coun
 	ebp = 0x3F800000u;
 	do
 	{
-		f0 = vcRandomCosmeticSpread();
-		stack = (float)f0;
-		f0 = vcRandomCosmeticSpread();
-		stack_6C = (float)f0;
-		f0 = vcRandomCosmeticSpread();
-		Vector3Set(frame + 0xCu, float_to_bits((float)f0), float_to_bits(stack_6C), float_to_bits(stack));
+		random_spread = vcRandomCosmeticSpread();
+		stack = (float)random_spread;
+		random_spread = vcRandomCosmeticSpread();
+		stack_6C = (float)random_spread;
+		random_spread = vcRandomCosmeticSpread();
+		Vector3Set(frame + 0xCu, float_to_bits((float)random_spread), float_to_bits(stack_6C), float_to_bits(stack));
 		Vector3Normalize(frame + 0xCu);
 		OrthonormalBasisBuildFromDirection(frame + 0x30u, frame + 0xCu, &ignored, &ignored_2);
 		MatrixGetColumnX(frame + 0x24u, frame + 0x30u);
 		ignored_2 = MatrixGetColumnY(frame + 0x18u, frame + 0x30u);
-		f0 = vcRandomCosmeticSpread();
-		Vector3Scale(frame, frame + 0xCu, float_to_bits((float)x87_round(x87_round(f0 * 6e+02) + 2e+03)));
+		random_spread = vcRandomCosmeticSpread();
+		Vector3Scale(frame, frame + 0xCu, float_to_bits((float)x87_round(x87_round(random_spread * 6e+02) + 2e+03)));
 		Vector3Scale(frame + 0x24u, frame + 0x24u, 0x41400000u);
 		Vector3Scale(frame + 0x18u, frame + 0x18u, 0x41400000u);
-		eax_2 = vcRandomCosmetic();
-		ebx = x86_urem64(0u, eax_2, 0xAAu);
-		eax_2 = vcRandomCosmetic();
-		edi = (x86_urem64(0u, eax_2, 0x44u) + ebx) << 8;
-		eax_2 = vcRandomCosmetic();
-		edi |= (x86_urem64(0u, eax_2, 0x44u) + ebx) << 16;
-		eax_2 = vcRandomCosmetic();
-		edi = edi | (x86_urem64(0u, eax_2, 0x44u) + ebx) | 0xFF000000u;
+		random_number = vcRandomCosmetic();
+		ebx = x86_urem64(0u, random_number, 0xAAu);
+		random_number = vcRandomCosmetic();
+		edi = (x86_urem64(0u, random_number, 0x44u) + ebx) << 8;
+		random_number = vcRandomCosmetic();
+		edi |= (x86_urem64(0u, random_number, 0x44u) + ebx) << 16;
+		random_number = vcRandomCosmetic();
+		edi = edi | (x86_urem64(0u, random_number, 0x44u) + ebx) | 0xFF000000u;
 		MEM32(esi + 0xCu) = edi;
 		MEM32(esi + 0x24u) = edi;
 		eax_2 = local->at_0[1];

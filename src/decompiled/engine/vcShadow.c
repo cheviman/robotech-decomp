@@ -136,7 +136,7 @@ uint32_t vcShadowQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 	draw_record = ArrayAppendSlot(edx, ebx, 1u);
 	DrawRecord_draw(draw_record) = vcShadowDraw_VA;
 	DrawRecord_object(draw_record) = handle_2;
-	MEM32(draw_record + 0x48u) = 0u;
+	DrawRecord_part(draw_record) = 0u;
 	ebx = frame + 0x40u;
 	ecx = frame + 0x10u;
 	DrawRecord_depth(draw_record) = (float)x87_round((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) - (double)local->at_4C);
@@ -355,7 +355,7 @@ typedef volatile struct
 uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, uint32_t radius, uint32_t height_limit, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
 	ShadowCreateForObject_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, esi = 0, frame = 0, ground_object_2 = 0, ignored = 0, ignored_3 = 0, vc_object_cache_handle = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, esi = 0, frame = 0, ground_object_2 = 0, ignored = 0, ignored_3 = 0, object_handle = 0, object_handle_2 = 0;
 	uint32_t saved_scene_object = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0;
 
@@ -369,23 +369,23 @@ uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, ui
 		g_esp = g_esp + 0xB8u;
 		return 0u;
 	}
-	eax = vcObjectCreate(0x14u);
-	vc_object_cache_handle = eax;
-	if (vc_object_cache_handle != vcObjectCacheHandle)
+	object_handle = vcObjectCreate(0x14u);
+	object_handle_2 = object_handle;
+	if (object_handle_2 != vcObjectCacheHandle)
 	{
-		if (vc_object_cache_handle == 0u || (vc_object_cache_handle & ~0xFFFFFFu) != 0u)
+		if (object_handle_2 == 0u || (object_handle_2 & ~0xFFFFFFu) != 0u)
 			ebx = 0u;
 		else
 		{
-			ecx = vcClassByType(vc_object_cache_handle >> 16);
-			vcObjectCacheHandle = vc_object_cache_handle;
-			ebx = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			ecx = vcClassByType(object_handle_2 >> 16);
+			vcObjectCacheHandle = object_handle_2;
+			ebx = MEM32((object_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
 			vcObjectCacheData = ebx;
 		}
 	}
 	else
 		ebx = vcObjectCacheData;
-	ShadowBoundsInitialize(vc_object_cache_handle, ground_object_2, radius, height_limit);
+	ShadowBoundsInitialize(object_handle_2, ground_object_2, radius, height_limit);
 	local->at_14[0] = 0x3F800000u;
 	local->at_14[1] = 0u;
 	local->at_14[2] = 0u;
@@ -395,10 +395,10 @@ uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, ui
 	local->at_14[6] = 0u;
 	local->at_14[7] = 0u;
 	local->at_14[8] = 0x3F800000u;
-	SceneObjectSetTransform(vc_object_cache_handle, frame + 0x14u, arg4);
+	SceneObjectSetTransform(object_handle_2, frame + 0x14u, arg4);
 	esi = saved_scene_object;
-	vcSceneObjectAttach(vc_object_cache_handle, esi, 0xFFFFFFFFu);
-	vcObjectRelease(vc_object_cache_handle);
+	vcSceneObjectAttach(object_handle_2, esi, 0xFFFFFFFFu);
+	vcObjectRelease(object_handle_2);
 	MEM32(ebx + 0xDCu) = esi;
 	MEM32(ebx + 0x190u) = 1u;
 	x86_rep_stos32(frame + 0x78u, 0u, 0x10u);
@@ -442,7 +442,7 @@ uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, ui
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	g_esp = g_esp + 0xB8u;
-	return vc_object_cache_handle;
+	return object_handle_2;
 }
 
 /* Sets +0x190 (visible) of the vcShadow a handle names (nothing for no handle): vcShadow's maker leaves

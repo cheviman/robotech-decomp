@@ -190,18 +190,18 @@ uint32_t vcObjectListGetNext(uint32_t list)
    into the array at arg0 via vcObjectClone. */
 uint32_t vcObjectListCreate(uint32_t list, uint32_t count, uint32_t snd_name, uint32_t range_min, uint32_t range_max)
 {
-	uint32_t count_2 = 0, eax = 0, ebx = 0, esi = 0, vc_object_list = 0;
+	uint32_t clone_handle = 0, count_2 = 0, eax = 0, esi = 0, object_handle = 0, object_handle_2 = 0, object_handle_3 = 0, vc_object_list = 0;
 	uint32_t saved_count = 0, saved_list = 0;
 
 	saved_list = list;
 	saved_count = count;
-	eax = vcObjectCreate(0x1Du);
-	ebx = eax;
-	eax = vcObjectGet(0xFu, snd_name);
-	esi = eax;
-	SoundSlotSetObject(ebx, esi);
-	SoundObjectSetRange(ebx, range_min, range_max);
-	vcObjectRelease(esi);
+	object_handle = vcObjectCreate(0x1Du);
+	object_handle_2 = object_handle;
+	object_handle = vcObjectGet(0xFu, snd_name);
+	object_handle_3 = object_handle;
+	SoundSlotSetObject(object_handle_2, object_handle_3);
+	SoundObjectSetRange(object_handle_2, range_min, range_max);
+	vcObjectRelease(object_handle_3);
 	vc_object_list = saved_list;
 	count_2 = saved_count;
 	eax = 0u;
@@ -212,15 +212,15 @@ uint32_t vcObjectListCreate(uint32_t list, uint32_t count, uint32_t snd_name, ui
 	{
 		do
 		{
-			eax = vcObjectClone(ebx);
-			vcObjectList_handles(vc_object_list)[(int32_t)esi] = eax;
+			clone_handle = vcObjectClone(object_handle_2);
+			vcObjectList_handles(vc_object_list)[(int32_t)esi] = clone_handle;
 			eax = saved_count;
 			esi++;
 		} while ((int32_t)esi < (int32_t)eax);
 	}
 	vcObjectList_next(vc_object_list) = 0;
 	g_eax = eax;
-	eax = vcObjectRelease(ebx);
+	eax = vcObjectRelease(object_handle_2);
 	return eax;
 }
 
@@ -579,16 +579,16 @@ uint32_t vcObjectSetEntryCount(uint32_t handle, uint32_t count)
    pointer held at offset 0. */
 uint32_t vcObjectCopyConstruct(uint32_t destination, uint32_t source)
 {
-	uint32_t eax = 0, ui_element = 0;
+	uint32_t object_handle = 0, ui_element = 0;
 
 	ui_element = destination;
 	x86_rep_movs32(ui_element, source, 0xFu);
-	eax = vcObjectAddRef(UiElement_object(ui_element));
-	return eax;
+	object_handle = vcObjectAddRef(UiElement_object(ui_element));
+	return object_handle;
 }
 
 /* Calls vcObjectRelease on the object pointer stored at arg0 and writes zero back into that field. */
-void vcObjectReleaseField(uint32_t field, uint32_t *p_eax, uint32_t *p_edx)
+void vcObjectReleaseField(uint32_t field, uint32_t *p_references, uint32_t *p_edx)
 {
 	uint32_t eax = 0, field_2 = 0;
 
@@ -597,7 +597,7 @@ void vcObjectReleaseField(uint32_t field, uint32_t *p_eax, uint32_t *p_edx)
 	g_eax = eax;
 	eax = vcObjectRelease(eax);
 	MEM32(field_2) = 0u;
-	*p_eax = eax;
+	*p_references = eax;
 }
 
 /* Addrefs the new object arg1 with vcObjectAddRef, releases the object currently at *arg0 with
@@ -669,52 +669,52 @@ void vcObjectSetReferenceArray(uint32_t edx, uint32_t handle, uint32_t count, ui
    first element at +0x108 after vcObjectAddRef and vcObjectRelease, otherwise releases it and returns 0. */
 uint32_t vcObjectGetFirstReference(uint32_t name)
 {
-	uint32_t eax = 0, edi = 0, edx = 0, name_2 = 0, vc_object_cache_handle = 0;
+	uint32_t eax = 0, edx = 0, name_2 = 0, object_handle = 0, object_handle_2 = 0, object_handle_3 = 0;
 
 	name_2 = name;
-	eax = vcObjectGet(8u, name_2);
-	vc_object_cache_handle = eax;
-	if (vc_object_cache_handle == 0u)
-		return eax;
-	if (vc_object_cache_handle == vcObjectCacheHandle)
+	object_handle = vcObjectGet(8u, name_2);
+	object_handle_2 = object_handle;
+	if (object_handle_2 == 0u)
+		return object_handle;
+	if (object_handle_2 == vcObjectCacheHandle)
 	{
 		eax = vcObjectCacheData;
 		if ((int32_t)MEM32(eax + 0x104u) <= 0)
 		{
-			vcObjectRelease(vc_object_cache_handle);
+			vcObjectRelease(object_handle_2);
 			return 0u;
 		}
-		eax = vcObjectAddRef(MEM32(MEM32(eax + 0x108u)));
-		edi = eax;
-		vcObjectRelease(vc_object_cache_handle);
-		return edi;
+		object_handle = vcObjectAddRef(MEM32(MEM32(eax + 0x108u)));
+		object_handle_3 = object_handle;
+		vcObjectRelease(object_handle_2);
+		return object_handle_3;
 	}
-	if ((vc_object_cache_handle & ~0xFFFFFFu) != 0u)
+	if ((object_handle_2 & ~0xFFFFFFu) != 0u)
 	{
 		eax = 0u;
 		if ((int32_t)MEM32(eax + 0x104u) <= 0)
 		{
-			vcObjectRelease(vc_object_cache_handle);
+			vcObjectRelease(object_handle_2);
 			return 0u;
 		}
-		eax = vcObjectAddRef(MEM32(MEM32(eax + 0x108u)));
-		edi = eax;
-		vcObjectRelease(vc_object_cache_handle);
-		return edi;
+		object_handle = vcObjectAddRef(MEM32(MEM32(eax + 0x108u)));
+		object_handle_3 = object_handle;
+		vcObjectRelease(object_handle_2);
+		return object_handle_3;
 	}
-	edx = vcClassByType(vc_object_cache_handle >> 16);
-	vcObjectCacheHandle = vc_object_cache_handle;
-	eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+	edx = vcClassByType(object_handle_2 >> 16);
+	vcObjectCacheHandle = object_handle_2;
+	eax = MEM32((object_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
 	vcObjectCacheData = eax;
 	if ((int32_t)MEM32(eax + 0x104u) <= 0)
 	{
-		vcObjectRelease(vc_object_cache_handle);
+		vcObjectRelease(object_handle_2);
 		return 0u;
 	}
-	eax = vcObjectAddRef(MEM32(MEM32(eax + 0x108u)));
-	edi = eax;
-	vcObjectRelease(vc_object_cache_handle);
-	return edi;
+	object_handle = vcObjectAddRef(MEM32(MEM32(eax + 0x108u)));
+	object_handle_3 = object_handle;
+	vcObjectRelease(object_handle_2);
+	return object_handle_3;
 }
 
 /* The collect callback of a class whose object's first word is the handle of its one child: collects
@@ -744,7 +744,7 @@ void vcObjectDraw(uint32_t handle)
 	vcObjectDraw_Locals *local = NULL;
 	bool L_1412E2 = false;
 	uint8_t flags = 0;
-	uint32_t d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, d3_d_dirty_flags_3 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
+	uint32_t d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, d3_d_dirty_flags_3 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, frame_data = 0, handle_2 = 0, texture = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t stack_BC = 0;
 
 	g_esp = g_esp - 0xA8u;
@@ -861,8 +861,8 @@ void vcObjectDraw(uint32_t handle)
 					local->at_0[4] = local->at_0[3] + ebx;
 					do
 					{
-						eax = vcMaterialGetTexture(MEM32(ebp - 4u), 0u);
-						if (eax == 0u)
+						texture = vcMaterialGetTexture(MEM32(ebp - 4u), 0u);
+						if (texture == 0u)
 						{
 							if (vcRenderTextureStageStates(16) != 3u)
 							{
@@ -876,8 +876,8 @@ void vcObjectDraw(uint32_t handle)
 						else
 						{
 							flags = (uint8_t)MEM32(ebp);
-							eax = vcTextureGetFrameData(eax, vcGameTime - MEM32(ebp + 0x18u), MEM32(local->at_0[4]), flags);
-							if ((MEM8(eax) & 1u) == 0u)
+							frame_data = vcTextureGetFrameData(texture, vcGameTime - MEM32(ebp + 0x18u), MEM32(local->at_0[4]), flags);
+							if ((MEM8(frame_data) & 1u) == 0u)
 							{
 								eax = 3u;
 								if (vcRenderTextureStageStates(16) != 3u)
@@ -890,7 +890,7 @@ void vcObjectDraw(uint32_t handle)
 							}
 							else
 							{
-								TextureStageBind(edx, eax, 0u);
+								TextureStageBind(edx, frame_data, 0u);
 								eax = 4u;
 								if (vcRenderTextureStageStates(16) != 4u)
 								{

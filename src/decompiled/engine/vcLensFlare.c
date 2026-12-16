@@ -26,12 +26,12 @@ uint32_t vcLensFlare_Create(uint32_t edx)
    show them (0x3C bytes each from +0x20) and frees the record. */
 uint32_t vcLensFlare_Destroy(uint32_t edx, uint32_t object)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, ignored = 0, object_2 = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, ignored = 0, vc_lens_flare = 0;
 	uint32_t t1 = 0;
 
-	object_2 = object;
-	edi = object_2 + 0x20u;
-	esi = object_2 + 0xCu;
+	vc_lens_flare = object;
+	edi = vc_lens_flare + 0x20u;
+	esi = vc_lens_flare + 0xCu;
 	ebx = 5u;
 	do
 	{
@@ -43,7 +43,7 @@ uint32_t vcLensFlare_Destroy(uint32_t edx, uint32_t object)
 		ebx = t1 - 1u;
 	} while (t1 != 1u);
 	g_edx = edx;
-	x86_call(crt_free, 0x00125F33u, 1, object_2);
+	x86_call(crt_free, 0x00125F33u, 1, vc_lens_flare);
 	eax = g_eax;
 	return eax;
 }
@@ -52,7 +52,7 @@ uint32_t vcLensFlare_Destroy(uint32_t edx, uint32_t object)
    back the changed bits it was given with theirs. */
 uint32_t vcLensFlare_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, list_2 = 0;
+	uint32_t changed_2 = 0, ebx = 0, edi = 0, esi = 0, list_2 = 0;
 	uint32_t t1 = 0;
 
 	ebx = changed;
@@ -61,8 +61,8 @@ uint32_t vcLensFlare_Collect(uint32_t object, uint32_t changed, uint32_t list)
 	edi = 5u;
 	do
 	{
-		eax = vcObjectCollectChanged(MEM32(esi), list_2);
-		ebx |= eax;
+		changed_2 = vcObjectCollectChanged(MEM32(esi), list_2);
+		ebx |= changed_2;
 		esi += 4u;
 		t1 = edi;
 		edi = t1 - 1u;
@@ -74,7 +74,7 @@ uint32_t vcLensFlare_Collect(uint32_t object, uint32_t changed, uint32_t list)
    pictures. */
 uint32_t vcLensFlare_GetSize(uint32_t object, uint32_t what)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, what_2 = 0;
+	uint32_t ebx = 0, edi = 0, esi = 0, size = 0, what_2 = 0;
 	uint32_t t1 = 0;
 
 	what_2 = what;
@@ -85,8 +85,8 @@ uint32_t vcLensFlare_GetSize(uint32_t object, uint32_t what)
 	edi = 5u;
 	do
 	{
-		eax = vcObjectGetSize(MEM32(esi), what_2);
-		ebx += eax;
+		size = vcObjectGetSize(MEM32(esi), what_2);
+		ebx += size;
 		esi += 4u;
 		t1 = edi;
 		edi = t1 - 1u;
@@ -98,25 +98,25 @@ uint32_t vcLensFlare_GetSize(uint32_t object, uint32_t what)
    sprites of its five pictures. Hands back 1. */
 uint32_t vcLensFlare_Reload(uint32_t handle, uint32_t file)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, file_2 = 0, vc_object_cache_handle = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, file_2 = 0, vc_lens_flare_handle = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
 	file_2 = file;
 	vcFileSkip(file_2, 0xCu);
-	vc_object_cache_handle = saved_handle;
+	vc_lens_flare_handle = saved_handle;
 	edi = 0xCu;
 	do
 	{
-		if (vc_object_cache_handle != vcObjectCacheHandle)
+		if (vc_lens_flare_handle != vcObjectCacheHandle)
 		{
-			if (vc_object_cache_handle == 0u || (vc_object_cache_handle & ~0xFFFFFFu) != 0u)
+			if (vc_lens_flare_handle == 0u || (vc_lens_flare_handle & ~0xFFFFFFu) != 0u)
 				eax = 0u;
 			else
 			{
-				ecx = vcClassByType(vc_object_cache_handle >> 16);
-				vcObjectCacheHandle = vc_object_cache_handle;
-				eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+				ecx = vcClassByType(vc_lens_flare_handle >> 16);
+				vcObjectCacheHandle = vc_lens_flare_handle;
+				eax = MEM32((vc_lens_flare_handle & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
 				vcObjectCacheData = eax;
 			}
 		}
@@ -132,18 +132,18 @@ uint32_t vcLensFlare_Reload(uint32_t handle, uint32_t file)
    sets that place's quad to the picture's size, centred. */
 void LensFlareElementSetObject(uint32_t handle, uint32_t picture, uint32_t slot)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, handle_2 = 0, ignored = 0, ignored_3 = 0, picture_2 = 0, slot_2 = 0, vc_object_cache_data = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, ignored = 0, ignored_3 = 0, object_handle = 0, picture_2 = 0, slot_2 = 0, vc_lens_flare_handle = 0, vc_object_cache_data = 0;
 	uint32_t stack = 0;
 
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_lens_flare_handle = handle;
+	if (vc_lens_flare_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
+		if (vc_lens_flare_handle == 0u || (vc_lens_flare_handle & ~0xFFFFFFu) != 0u)
 			ebx = 0u;
 		else
 		{
-			vcObjectCacheHandle = handle_2;
-			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vcObjectCacheHandle = vc_lens_flare_handle;
+			vc_object_cache_data = MEM32((vc_lens_flare_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_lens_flare_handle >> 16) + 0x6Cu));
 			vcObjectCacheData = vc_object_cache_data;
 			ebx = vc_object_cache_data;
 		}
@@ -153,8 +153,8 @@ void LensFlareElementSetObject(uint32_t handle, uint32_t picture, uint32_t slot)
 	slot_2 = slot;
 	vcObjectRelease(MEM32(ebx + slot_2 * 4u + 0xCu));
 	picture_2 = picture;
-	eax = vcObjectAddRef(picture_2);
-	MEM32(ebx + slot_2 * 4u + 0xCu) = eax;
+	object_handle = vcObjectAddRef(picture_2);
+	MEM32(ebx + slot_2 * 4u + 0xCu) = object_handle;
 	ebx = slot_2 * 0x3Cu + ebx + 0x20u;
 	vcObjectReleaseField(ebx, &ignored, &ignored_3);
 	if (picture_2 == vcObjectCacheHandle)
@@ -278,7 +278,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t stack_78 = 0;
 	float stack = 0;
-	double f0 = 0, f0_2 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
+	double f0 = 0, f1 = 0, ignored64 = 0, length = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	g_esp = g_esp - 0x7Cu;
 	frame = g_esp;
@@ -393,8 +393,8 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 	local->at_34[1] = (float)f0;
 	local->at_3C = 0u;
 	VectorSubtract(frame + 0x40u, frame + 0x34u, local->at_0.u);
-	f0_2 = VectorLength(frame + 0x40u);
-	local->at_1C = (float)f0_2;
+	length = VectorLength(frame + 0x40u);
+	local->at_1C = (float)length;
 	VectorNormalize(frame + 0x40u, &ignored, &ignored64);
 	f0 = (double)local->at_34[1];
 	local->at_74 = x87_ftol((double)local->at_34[0]);
@@ -549,7 +549,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
    to LensFlareElementSetObject), and from version 1 on one word more (+0x14C). Hands back 1. */
 uint32_t vcLensFlare_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t object)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, file_2 = 0;
+	uint32_t ebx = 0, esi = 0, file_2 = 0, object_handle = 0, object_handle_2 = 0;
 	uint32_t saved_object = 0, saved_version = 0, saved_handle = 0;
 
 	saved_handle = handle;
@@ -563,10 +563,10 @@ uint32_t vcLensFlare_Load(uint32_t handle, uint32_t file, uint32_t version, uint
 	do
 	{
 		vcObjectRelease(MEM32(ebx));
-		eax = vcObjectLoad(file_2);
-		edi = eax;
-		LensFlareElementSetObject(saved_handle, edi, esi);
-		vcObjectRelease(edi);
+		object_handle = vcObjectLoad(file_2);
+		object_handle_2 = object_handle;
+		LensFlareElementSetObject(saved_handle, object_handle_2, esi);
+		vcObjectRelease(object_handle_2);
 		esi++;
 		ebx += 4u;
 	} while ((int32_t)esi < 5);

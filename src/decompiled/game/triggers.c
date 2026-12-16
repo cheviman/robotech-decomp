@@ -341,7 +341,7 @@ void PlayerProximityTrigger_Register(uint32_t family)
    handle. */
 uint32_t EntityProximityTrigger_Load(uint32_t file, uint32_t type, uint32_t version)
 {
-	uint32_t esi = 0, file_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, node_handle = 0, object = 0, object_handle = 0, object_handle_2 = 0, version_2 = 0;
+	uint32_t esi = 0, file_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, object_handle = 0, object_handle_2 = 0, player_stand_in_entity_node_handle = 0, version_2 = 0;
 
 	version_2 = version;
 	file_2 = file;
@@ -375,8 +375,8 @@ uint32_t EntityProximityTrigger_Load(uint32_t file, uint32_t type, uint32_t vers
 	MEM32(esi + 0x40u) = object_handle;
 	if ((int32_t)version_2 < 3 && object_handle != 0u && (object_handle & 0x7C0000u) != 0x2C0000u)
 	{
-		node_handle = PlayerStandInEntityNodeFindByEntity(object_handle);
-		MEM32(esi + 0x40u) = node_handle;
+		player_stand_in_entity_node_handle = PlayerStandInEntityNodeFindByEntity(object_handle);
+		MEM32(esi + 0x40u) = player_stand_in_entity_node_handle;
 	}
 	return object_handle_2;
 }

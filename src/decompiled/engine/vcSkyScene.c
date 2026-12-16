@@ -448,7 +448,7 @@ typedef volatile struct
 uint32_t vcSkyScene_Load(uint32_t ecx, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
 	vcSkyScene_Load_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, frame = 0, object_handle = 0;
+	uint32_t eax = 0, ebx = 0, esi = 0, frame = 0, object_handle = 0, object_handle_2 = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
@@ -466,11 +466,11 @@ uint32_t vcSkyScene_Load(uint32_t ecx, uint32_t arg0, uint32_t arg1, uint32_t ar
 	local->at_0 = 0x3F800000u;
 	object_handle = vcObjectLoad(esi);
 	if (ebx != 0u)
-		edi = object_handle;
+		object_handle_2 = object_handle;
 	else
 	{
 		vcObjectRelease(object_handle);
-		edi = 0u;
+		object_handle_2 = 0u;
 	}
 	vcFileReadU32(esi, frame + 0x10u);
 	if (ebx != 0u)
@@ -480,10 +480,10 @@ uint32_t vcSkyScene_Load(uint32_t ecx, uint32_t arg0, uint32_t arg1, uint32_t ar
 	if (ebx >= 2u)
 		vcFileReadU32(esi, eax);
 	esi = local->at_8[0];
-	ObjectSetReference(esi, edi);
+	ObjectSetReference(esi, object_handle_2);
 	vcSkySceneSetScale(esi, local->at_10[0]);
 	vcSkySceneSetFollow(esi, local->at_0);
-	vcObjectRelease(edi);
+	vcObjectRelease(object_handle_2);
 	g_esp = g_esp + 0x24u;
 	return 1u;
 }

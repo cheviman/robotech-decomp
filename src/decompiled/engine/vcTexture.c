@@ -186,7 +186,7 @@ uint32_t vcTexture_Destroy(uint32_t edx, uint32_t texture)
    hands back the changed bits it was given with theirs. */
 uint32_t vcTexture_Collect(uint32_t texture, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebx = 0, esi = 0, vc_collect_list = 0, vc_texture = 0;
+	uint32_t changed_2 = 0, ebx = 0, esi = 0, vc_collect_list = 0, vc_texture = 0;
 
 	vc_texture = texture;
 	esi = 0u;
@@ -196,8 +196,8 @@ uint32_t vcTexture_Collect(uint32_t texture, uint32_t changed, uint32_t list)
 	vc_collect_list = list;
 	do
 	{
-		eax = vcObjectCollectChanged(MEM32(vcTexture_objects(vc_texture) + esi * 4u), vc_collect_list);
-		ebx |= eax;
+		changed_2 = vcObjectCollectChanged(MEM32(vcTexture_objects(vc_texture) + esi * 4u), vc_collect_list);
+		ebx |= changed_2;
 		esi++;
 	} while ((int32_t)esi < vcTexture_object_count(vc_texture));
 	return ebx;
@@ -428,7 +428,7 @@ typedef volatile struct
 uint32_t vcTexture_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
 	vcTexture_Load_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, frame = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, frame = 0, object_handle = 0;
 
 	g_esp = g_esp - 0x60u;
 	frame = g_esp;
@@ -462,8 +462,8 @@ uint32_t vcTexture_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t ar
 	{
 		do
 		{
-			eax = vcObjectLoad(edi);
-			MEM32(MEM32(esi + 0x10u) + ebx * 4u) = eax;
+			object_handle = vcObjectLoad(edi);
+			MEM32(MEM32(esi + 0x10u) + ebx * 4u) = object_handle;
 			ebx++;
 		} while ((int32_t)ebx < (int32_t)MEM32(esi + 8u));
 	}

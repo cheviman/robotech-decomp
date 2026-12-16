@@ -24,7 +24,7 @@ void StorageDeviceCreateSaveGame(uint32_t ebx, uint32_t device, uint32_t slot)
 {
 	StorageDeviceCreateSaveGame_Locals *local = NULL;
 	uint8_t ecx = 0;
-	uint32_t device_2 = 0, eax = 0, ebp = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, frame = 0, saved_game_device = 0, slot_2 = 0;
+	uint32_t device_2 = 0, eax = 0, ebp = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, found = 0, frame = 0, random_number = 0, saved_game_device = 0, slot_2 = 0;
 	uint32_t saved_device = 0;
 
 	g_esp = g_esp - 0x104u;
@@ -87,8 +87,8 @@ void StorageDeviceCreateSaveGame(uint32_t ebx, uint32_t device, uint32_t slot)
 				x86_rep_movs8(edi + ecx_2 * 4u, esi + ecx_2 * 4u, eax & 3u);
 			}
 			saved_game_device = saved_device;
-			eax = SavedGamesContainsName(saved_game_device, frame);
-			if (eax == 0u)
+			found = SavedGamesContainsName(saved_game_device, frame);
+			if (found == 0u)
 				break;
 			ebp++;
 		}
@@ -102,8 +102,8 @@ void StorageDeviceCreateSaveGame(uint32_t ebx, uint32_t device, uint32_t slot)
 		esi = 0u;
 		do
 		{
-			eax = vcRandom();
-			SavedGameSignature(esi) = eax;
+			random_number = vcRandom();
+			SavedGameSignature(esi) = random_number;
 			esi++;
 		} while ((int32_t)esi < 8);
 		SavedGameVersion = 7u;
@@ -123,21 +123,21 @@ void StorageDeviceCreateSaveGame(uint32_t ebx, uint32_t device, uint32_t slot)
 void StorageDeviceComputeReadBufferBlocks(uint32_t device)
 {
 	uint32_t carry = 0;
-	uint32_t eax = 0, edi = 0;
+	uint32_t buffer_size = 0, edi = 0;
 
-	eax = StorageDeviceGetReadBufferSize(device);
-	if (eax + 0x370u < 0x4000u)
+	buffer_size = StorageDeviceGetReadBufferSize(device);
+	if (buffer_size + 0x370u < 0x4000u)
 	{
 		SavedGameBlockCount = 1u;
 		return;
 	}
-	eax = StorageDeviceGetReadBufferSize(device);
-	edi = (eax + 0x370u) & 0x3FFFu;
+	buffer_size = StorageDeviceGetReadBufferSize(device);
+	edi = (buffer_size + 0x370u) & 0x3FFFu;
 	carry = edi != 0u;
 	edi = 0u - edi;
 	edi = 0u - (edi - edi - carry);
-	eax = StorageDeviceGetReadBufferSize(device);
-	SavedGameBlockCount = edi + ((eax + 0x370u) >> 14);
+	buffer_size = StorageDeviceGetReadBufferSize(device);
+	SavedGameBlockCount = edi + ((buffer_size + 0x370u) >> 14);
 }
 
 typedef volatile struct
@@ -244,7 +244,7 @@ void SaveGameCalculateSignature(uint32_t edx, uint32_t data, uint32_t size, uint
    record cleared. */
 void StorageDevicesApplyChanges(uint32_t inserted, uint32_t removed)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, mounted = 0;
 	uint32_t stack = 0, stack_8 = 0, saved_removed = 0, saved_inserted = 0;
 	uint32_t t1 = 0;
 
@@ -271,8 +271,8 @@ void StorageDevicesApplyChanges(uint32_t inserted, uint32_t removed)
 			MEM32(edx + ebp + 0x3DC58u) = edi;
 			MEM32(edx + ebp + 0x3DC54u) = ecx;
 			MEM32(edx + ebp + 0x3DC4Cu) = 1u;
-			eax = StorageDeviceMount(ecx, edx + ebp + 0x3DC40u);
-			if (eax == 0u)
+			mounted = StorageDeviceMount(ecx, edx + ebp + 0x3DC40u);
+			if (mounted == 0u)
 				StorageDeviceQueryFreeSpace(vcStorageDevices + ebp + 0x3DC40u);
 			edx = vcStorageDevices;
 		}
@@ -340,7 +340,7 @@ uint32_t StorageDevicesFree(uint32_t edx)
    calls StorageDeviceMount. */
 void StorageDevicesEnumerate(void)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, mounted = 0;
 	uint32_t t1 = 0;
 
 	eax = x86_call(XGetDevices, 0x0012DCFCu, 1, 0x1871E8u);
@@ -366,8 +366,8 @@ void StorageDevicesEnumerate(void)
 			MEM32(edi + eax + 0x3DC58u) = edx;
 			MEM32(edi + eax + 0x3DC54u) = ecx;
 			MEM32(edi + eax + 0x3DC4Cu) = 1u;
-			eax = StorageDeviceMount(ecx, edi + eax + 0x3DC40u);
-			if (eax == 0u)
+			mounted = StorageDeviceMount(ecx, edi + eax + 0x3DC40u);
+			if (mounted == 0u)
 				StorageDeviceQueryFreeSpace(edi + vcStorageDevices + 0x3DC40u);
 		}
 		edi += 0x3DC40u;

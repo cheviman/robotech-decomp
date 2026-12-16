@@ -54,7 +54,7 @@ typedef volatile struct
 uint32_t Item_Load(uint32_t file, uint32_t type)
 {
 	Item_Load_Locals *local = NULL;
-	uint32_t eax = 0, file_2 = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t file_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, object_handle = 0;
 	uint32_t saved_type = 0;
 
 	g_esp = g_esp - 0x1Cu;
@@ -66,9 +66,9 @@ uint32_t Item_Load(uint32_t file, uint32_t type)
 	FileReadTriples(file_2, frame, 1u, &ignored, &ignored_2);
 	FileReadTriples(file_2, frame + 0xCu, 1u, &ignored, &ignored_2);
 	local->at_18 = 0u;
-	eax = GameObjectCreateInFile(file_2, 6u, saved_type, frame, 0x1Cu);
+	object_handle = GameObjectCreateInFile(file_2, 6u, saved_type, frame, 0x1Cu);
 	g_esp = g_esp + 0x1Cu;
-	return eax;
+	return object_handle;
 }
 
 /* The TrainingBeacon type's state machine: how its objects answer each message in each state
@@ -375,19 +375,19 @@ uint32_t PunyHumanPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 /* The PunyHumanPickup type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t PunyHumanPickup_Startup(void)
 {
-	uint32_t eax = 0, puny_human_pickup_model = 0;
+	uint32_t object_handle = 0, puny_human_pickup_model = 0;
 
 	puny_human_pickup_model = vcMultiSubObjectCreateByName(Male01Pilot3Text_VA);
 	PunyHumanPickupModel = puny_human_pickup_model;
 	vcSceneObjectChangeFlags(puny_human_pickup_model, 0x1014u, 0u);
 	PunyHumanPickupUnused(0) = 0xFFFFFFFFu;
-	eax = vcObjectGet(9u, PhCheerText_VA);
-	PunyHumanPickupMotions(0) = eax;
-	eax = vcObjectGet(9u, PunyHumanPickupPhIdleText_VA);
-	PunyHumanPickupMotions(1) = eax;
-	eax = vcObjectGet(9u, PhScareText_VA);
-	PunyHumanPickupMotions(2) = eax;
-	return eax;
+	object_handle = vcObjectGet(9u, PhCheerText_VA);
+	PunyHumanPickupMotions(0) = object_handle;
+	object_handle = vcObjectGet(9u, PunyHumanPickupPhIdleText_VA);
+	PunyHumanPickupMotions(1) = object_handle;
+	object_handle = vcObjectGet(9u, PhScareText_VA);
+	PunyHumanPickupMotions(2) = object_handle;
+	return object_handle;
 }
 
 /* The PunyHumanPickup type's last release (GameObjectTypeRelease): lets go of what its objects share. */
@@ -411,7 +411,7 @@ uint32_t PunyHumanPickup_Shutdown(void)
 void PilotTextSetText(uint32_t object_handle, uint32_t name)
 {
 	uint8_t ecx = 0;
-	uint32_t eax = 0, edx = 0, ignored = 0, ignored_2 = 0, name_3 = 0, puny_human_pickup = 0, puny_human_pickup_2 = 0, puny_human_pickup_handle = 0, scene_2 = 0, scene_3 = 0;
+	uint32_t eax = 0, edx = 0, ignored = 0, ignored_2 = 0, multi_sub_object_handle = 0, multi_sub_object_handle_2 = 0, name_3 = 0, puny_human_pickup = 0, puny_human_pickup_2 = 0, puny_human_pickup_handle = 0, scene_2 = 0;
 
 	puny_human_pickup_handle = object_handle;
 	if (puny_human_pickup_handle != GameObjectLastHandle)
@@ -422,14 +422,14 @@ void PilotTextSetText(uint32_t object_handle, uint32_t name)
 	else
 		puny_human_pickup_2 = GameObjectLastObject;
 	name_3 = name;
-	eax = vcMultiSubObjectCreateByName(name_3);
-	scene_3 = eax;
-	if (scene_3 == 0u)
+	multi_sub_object_handle = vcMultiSubObjectCreateByName(name_3);
+	multi_sub_object_handle_2 = multi_sub_object_handle;
+	if (multi_sub_object_handle_2 == 0u)
 		return;
 	scene_2 = Item_scene(puny_human_pickup_2);
 	if (scene_2 != 0u)
 		vcObjectRelease(scene_2);
-	Item_scene(puny_human_pickup_2) = scene_3;
+	Item_scene(puny_human_pickup_2) = multi_sub_object_handle_2;
 	eax = name_3;
 	edx = puny_human_pickup_2 + 0x5Cu - name_3;
 	do
@@ -447,22 +447,22 @@ void PilotTextSetText(uint32_t object_handle, uint32_t name)
 /* Reads an object of the PunyHumanPickup type from a file (GameObjectLoad). Hands back its handle. */
 uint32_t PunyHumanPickup_Load(uint32_t file, uint32_t type, uint32_t version)
 {
-	uint32_t eax = 0, edi = 0, esi = 0, file_2 = 0, ignored = 0, ignored_2 = 0, version_2 = 0;
+	uint32_t eax = 0, edi = 0, file_2 = 0, ignored = 0, ignored_2 = 0, object_handle = 0, object_handle_3 = 0, version_2 = 0;
 
 	file_2 = file;
 	version_2 = version;
-	eax = Item_Load(file_2, type);
-	esi = eax;
+	object_handle = Item_Load(file_2, type);
+	object_handle_3 = object_handle;
 	if (version_2 == 0u)
-		return esi;
-	if (esi != GameObjectLastHandle)
-		GameObjectFromHandle(esi, &eax, &ignored, &ignored_2);
+		return object_handle_3;
+	if (object_handle_3 != GameObjectLastHandle)
+		GameObjectFromHandle(object_handle_3, &eax, &ignored, &ignored_2);
 	else
 		eax = GameObjectLastObject;
 	edi = eax + 0x5Cu;
 	vcFileReadBytes(file_2, edi, 0x40u);
-	PilotTextSetText(esi, edi);
-	return esi;
+	PilotTextSetText(object_handle_3, edi);
+	return object_handle_3;
 }
 
 /* Registers the PunyHumanPickup type (Item 4), the levels' Item.PunyHuman: a pilot, Male01Pilot3, with
@@ -520,16 +520,16 @@ uint32_t ZenCratesMunitionsPickup_Shutdown(void)
    gives the scene object at esi+0x54 its user with vcSceneObjectSetUser, computes the pickup node offset
    through SceneObjectGetAttachedTransform with ZenCratesMunitionsPickupPickupNode into esi+0x3C, and
    installs ItemUpdate at edi+8 as the update callback. */
-void ZenCratesMunitionsPickupUpdateState(uint32_t eax, uint32_t pickup, uint32_t edx, uint32_t entry)
+void ZenCratesMunitionsPickupUpdateState(uint32_t start, uint32_t pickup, uint32_t entity_handle, uint32_t entry)
 {
-	uint32_t eax_2 = 0, ebx = 0, ecx = 0, flags = 0, flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, item = 0, present = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, entity_handle_2 = 0, flags = 0, flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, item = 0, present = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
 	item = pickup;
-	ebx = edx;
-	ItemInitialize(item, eax);
+	entity_handle_2 = entity_handle;
+	ItemInitialize(item, start);
 	present = Item_present(item);
 	Item_flags(item) |= 4u;
 	if (present != 0u)
@@ -544,16 +544,16 @@ void ZenCratesMunitionsPickupUpdateState(uint32_t eax, uint32_t pickup, uint32_t
 		GameObjectEntry_next_state(entry) = 0;
 		GameObjectEntry_flags(entry) = flags;
 	}
-	vcSceneObjectSetUser(Item_scene(item), ebx);
+	vcSceneObjectSetUser(Item_scene(item), entity_handle_2);
 	SceneObjectGetAttachedTransform(Item_scene(item), ZenCratesMunitionsPickupPickupNode, frame + 0xCu, frame, &ignored, &ignored_2);
 	ebx = item + 0xCu;
 	ecx = frame;
-	eax_2 = item + 0x3Cu;
+	eax = item + 0x3Cu;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 	t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax_2) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-	MEMF(eax_2 + 4u) = (float)f1;
-	MEMF(eax_2 + 8u) = (float)t1;
+	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+	MEMF(eax + 4u) = (float)f1;
+	MEMF(eax + 8u) = (float)t1;
 	GameObjectEntry_update(entry) = ItemUpdate_VA;
 	g_esp = g_esp + 0x30u;
 }
@@ -562,7 +562,7 @@ void ZenCratesMunitionsPickupUpdateState(uint32_t eax, uint32_t pickup, uint32_t
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t ZenCratesMunitionsPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t data_3 = 0, eax = 0, ebx = 0, flags = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item = 0, item_2 = 0, item_3 = 0, scene = 0, scene_2 = 0, scene_3 = 0, scene_4 = 0, state_2 = 0;
+	uint32_t data_2 = 0, eax = 0, ebx = 0, flags = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item = 0, item_2 = 0, item_3 = 0, scene = 0, scene_2 = 0, scene_3 = 0, scene_4 = 0, state_2 = 0;
 
 	state_2 = state;
 	game_object_message = message;
@@ -597,9 +597,9 @@ uint32_t ZenCratesMunitionsPickup_StateMachine(uint32_t entry, uint32_t object, 
 			{
 				if (id != 0x3E9u)
 					return 0u;
-				data_3 = data;
-				SceneObjectAttach(object, data_3, time);
-				if (MEM32(data_3) == 0u)
+				data_2 = data;
+				SceneObjectAttach(object, data_2, time);
+				if (MEM32(data_2) == 0u)
 					return ebx;
 				GameObjectEntry_flags(game_object_entry) |= ebx;
 				GameObjectEntry_next_state(game_object_entry) = 0;
@@ -615,9 +615,9 @@ uint32_t ZenCratesMunitionsPickup_StateMachine(uint32_t entry, uint32_t object, 
 		{
 			if (id != 0x3E8u)
 				return 0u;
-			data_3 = data;
-			GameObjectCreateAttachedSceneObject(object, data_3);
-			if (MEM32(data_3 + 8u) == 0u)
+			data_2 = data;
+			GameObjectCreateAttachedSceneObject(object, data_2);
+			if (MEM32(data_2 + 8u) == 0u)
 				return ebx;
 			flags = GameObjectEntry_flags(game_object_entry) | ebx;
 			GameObjectEntry_next_state(game_object_entry) = ebx;
@@ -739,15 +739,15 @@ uint32_t ZenCratesPickup_Shutdown(void)
 /* Calls ItemInitialize, sets the pickup's visible flag at edi+0xE and edi+0x10 from MEM32(esi+0x4C),
    computes the pickup node offset through SceneObjectGetAttachedTransform with the node at 0x2273E0 into
    esi+0x3C, and installs ItemUpdate at edi+8 as the update callback. */
-void ZenCratesPickupUpdateState(uint32_t eax, uint32_t pickup, uint32_t entry)
+void ZenCratesPickupUpdateState(uint32_t start, uint32_t pickup, uint32_t entry)
 {
-	uint32_t eax_2 = 0, ebx = 0, ecx = 0, flags = 0, flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, item = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, flags = 0, flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, item = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
 	item = pickup;
-	ItemInitialize(item, eax);
+	ItemInitialize(item, start);
 	if (Item_present(item) != 0u)
 	{
 		flags = GameObjectEntry_flags(entry) | 1u;
@@ -763,12 +763,12 @@ void ZenCratesPickupUpdateState(uint32_t eax, uint32_t pickup, uint32_t entry)
 	SceneObjectGetAttachedTransform(Item_scene(item), ZenCratesPickupPickupNode, frame + 0xCu, frame, &ignored, &ignored_2);
 	ebx = item + 0xCu;
 	ecx = frame;
-	eax_2 = item + 0x3Cu;
+	eax = item + 0x3Cu;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 	t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax_2) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-	MEMF(eax_2 + 4u) = (float)f1;
-	MEMF(eax_2 + 8u) = (float)t1;
+	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+	MEMF(eax + 4u) = (float)f1;
+	MEMF(eax + 8u) = (float)t1;
 	GameObjectEntry_update(entry) = ItemUpdate_VA;
 	g_esp = g_esp + 0x30u;
 }
@@ -777,7 +777,7 @@ void ZenCratesPickupUpdateState(uint32_t eax, uint32_t pickup, uint32_t entry)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t ZenCratesPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t data_3 = 0, ebx = 0, flags = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, item = 0, item_3 = 0, item_4 = 0, scene = 0, scene_2 = 0, state_2 = 0;
+	uint32_t data_2 = 0, ebx = 0, flags = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, item = 0, item_3 = 0, item_4 = 0, scene = 0, scene_2 = 0, state_2 = 0;
 
 	state_2 = state;
 	game_object_message = message;
@@ -800,9 +800,9 @@ uint32_t ZenCratesPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 			{
 				if (id != 0x3E9u)
 					return 0u;
-				data_3 = data;
-				SceneObjectAttach(object, data_3, time);
-				if (MEM32(data_3) == 0u)
+				data_2 = data;
+				SceneObjectAttach(object, data_2, time);
+				if (MEM32(data_2) == 0u)
 					return ebx;
 				GameObjectEntry_flags(game_object_entry) |= ebx;
 				GameObjectEntry_next_state(game_object_entry) = 0;
@@ -818,9 +818,9 @@ uint32_t ZenCratesPickup_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 		{
 			if (id != 0x3E8u)
 				return 0u;
-			data_3 = data;
-			GameObjectCreateAttachedSceneObject(object, data_3);
-			if (MEM32(data_3 + 8u) == 0u)
+			data_2 = data;
+			GameObjectCreateAttachedSceneObject(object, data_2);
+			if (MEM32(data_2 + 8u) == 0u)
 				return ebx;
 			flags = GameObjectEntry_flags(game_object_entry) | ebx;
 			GameObjectEntry_next_state(game_object_entry) = ebx;

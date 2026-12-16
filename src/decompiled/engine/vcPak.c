@@ -50,7 +50,7 @@ uint32_t vcPak_Destroy(uint32_t pak)
    the changed bits it was given with theirs. */
 uint32_t vcPak_Collect(uint32_t pak, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebx = 0, esi = 0, vc_collect_list = 0, vc_pak = 0;
+	uint32_t changed_2 = 0, ebx = 0, esi = 0, vc_collect_list = 0, vc_pak = 0;
 
 	vc_pak = pak;
 	esi = 0u;
@@ -60,8 +60,8 @@ uint32_t vcPak_Collect(uint32_t pak, uint32_t changed, uint32_t list)
 	vc_collect_list = list;
 	do
 	{
-		eax = vcObjectCollectChanged(MEM32(vcPak_objects(vc_pak) + esi * 4u), vc_collect_list);
-		ebx |= eax;
+		changed_2 = vcObjectCollectChanged(MEM32(vcPak_objects(vc_pak) + esi * 4u), vc_collect_list);
+		ebx |= changed_2;
 		esi++;
 	} while ((int32_t)esi < vcPak_object_count(vc_pak));
 	return ebx;
@@ -71,7 +71,7 @@ uint32_t vcPak_Collect(uint32_t pak, uint32_t changed, uint32_t list)
    size of each of them too. */
 uint32_t vcPak_GetSize(uint32_t pak, uint32_t what)
 {
-	uint32_t eax = 0, ebx = 0, esi = 0, object_count = 0, vc_pak = 0, what_2 = 0;
+	uint32_t ebx = 0, esi = 0, object_count = 0, size = 0, vc_pak = 0, what_2 = 0;
 
 	what_2 = what;
 	vc_pak = pak;
@@ -84,8 +84,8 @@ uint32_t vcPak_GetSize(uint32_t pak, uint32_t what)
 		{
 			do
 			{
-				eax = vcObjectGetSize(MEM32(vcPak_objects(vc_pak) + esi * 4u), what_2);
-				ebx += eax;
+				size = vcObjectGetSize(MEM32(vcPak_objects(vc_pak) + esi * 4u), what_2);
+				ebx += size;
 				esi++;
 			} while ((int32_t)esi < vcPak_object_count(vc_pak));
 		}
@@ -98,7 +98,7 @@ uint32_t vcPak_GetSize(uint32_t pak, uint32_t what)
    are (the loading screen's progress). Hands back 1. */
 uint32_t vcPak_Load(uint32_t file, uint32_t pak)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, edx = 0, file_2 = 0, object_count = 0, objects = 0, vc_pak = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, edx = 0, file_2 = 0, object_count = 0, object_handle = 0, objects = 0, vc_pak = 0;
 	uint32_t t1 = 0;
 
 	file_2 = file;
@@ -117,10 +117,10 @@ uint32_t vcPak_Load(uint32_t file, uint32_t pak)
 		return 1u;
 	do
 	{
-		eax = vcObjectLoad(file_2);
+		object_handle = vcObjectLoad(file_2);
 		t1 = ebx;
 		ebx = t1 - 1u;
-		MEM32(vcPak_objects(vc_pak) + edi * 4u) = eax;
+		MEM32(vcPak_objects(vc_pak) + edi * 4u) = object_handle;
 		if (t1 == 1u)
 		{
 			eax = vcPakProgressCallback;
