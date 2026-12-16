@@ -61,6 +61,7 @@ CACHED = ("handle", "cached")           # the state's key: the structure vcObjec
 CLASS_TABLE = 0x6C                      # vcClass.instances
 INSTANCE = 0x4C                         # a record of that table, its object first
 OUT_OF_RANGE = 0xFF000000               # no handle has these bits set
+NO_HANDLE = ("vc", "none")              # the state's key: the structure of the handle that was found to be none
 REGISTERS = {name: index for index, name in NAMES.items()}
 
 
@@ -280,7 +281,9 @@ class Values:
         # the caches of one: (the handle looked up, its object, the state's key for what the object is)
         self.caches = [cache for cache in ((self.last_handle, self.last_object, LAST),
                                            (self.cache_handle, self.cache_object, CACHED)) if cache[0] is not None]
-        self.nulls = {}             # id of a "register = 0" on the way out of a resolve: the handle tested
+        # the way out of a resolve for no handle: id of its first statement: the handle tested; and the ids of
+        # its "register = 0"
+        self.null_ways, self.nulls = {}, set()
         self.resolve = {entry for entry in by_name.get(RESOLVE, ()) if entry in found}
         self.flow, self.functions = flow, built
         self.marks, self.marked = {}, set()
@@ -307,7 +310,8 @@ class Values:
 
     def enter(self, entry):
         """Before the typing goes through a function: the first statement of each way out of a block that
-        ends on a comparison, with the two things it compares (marks); take_marks() looks there whether one
+        ends on a comparison (past the blocks of tests alone on the way, marked()), with the two things it
+        compares (marks); take_marks() looks there whether one
         of them is a cache's handle, GameObjectLastHandle or vcObjectCacheHandle (read there, or held in a
         register: ecx = GameObjectLastHandle; if (eax != ecx)), and the other a typed handle. And the zeros
         a resolve's way out for no handle sets (nulls)."""
@@ -315,7 +319,11 @@ class Values:
             return
         self.marked.add(entry)
         function = self.functions[entry]
-        for block in function.blocks.values():
+        sources = {}
+        for label, block in function.blocks.items():
+            for successor in block.successors():
+                sources.setdefault(successor, set()).add(label)
+        for label, block in function.blocks.items():
             compared = []
             for expression in ir.statement_expressions(block.end) if block.end is not None else ():
                 for node in ir.walk(expression):
@@ -324,20 +332,38 @@ class Values:
                         compared.append(tuple(node.args))
             if not compared:
                 continue
-            for successor in block.successors():
-                statements = function.blocks[successor].statements
-                if statements:
-                    self.marks.setdefault(id(statements[0]), []).extend(compared)
-        self.find_nulls(function)
+            for statement in self.first_statements(function, label, sources):
+                self.marks.setdefault(id(statement), []).extend(compared)
+        self.find_nulls(function, sources)
 
-    def find_nulls(self, function):
+    @staticmethod
+    def first_statements(function, label, sources):
+        """The first statement of each way out of block 'label'; where a way goes through blocks with no
+        statement of their own (more tests: "if (handle == 0 || handle & 0xFF000000)"), of each block those
+        lead to that is reached no other way."""
+        found, through, pending = [], {label}, []
+        for successor in function.blocks[label].successors():
+            statements = function.blocks[successor].statements
+            if statements:
+                found.append(statements[0])
+            elif sources[successor] <= through:
+                through.add(successor)
+                pending.append(successor)
+        reached = []
+        while pending:
+            for successor in function.blocks[pending.pop()].successors():
+                if function.blocks[successor].statements:
+                    reached.append(successor)
+                elif successor not in through and sources[successor] <= through:
+                    through.add(successor)
+                    pending.append(successor)
+        return found + [function.blocks[successor].statements[0] for successor in dict.fromkeys(reached)
+                        if sources[successor] <= through]
+
+    def find_nulls(self, function, sources):
         """The block a resolve goes to for no handle, reached only by its tests of the handle (bits out of
         range, and compared with 0, which the compiler may hold in a register): each "register = 0" in it is
         the null object."""
-        sources = {}
-        for label, block in function.blocks.items():
-            for successor in block.successors():
-                sources.setdefault(successor, []).append(label)
         for block in function.blocks.values():
             tested = self.range_test(block.end)
             if tested is None:
@@ -353,10 +379,12 @@ class Values:
                     break
                 zeros.append(zero)
             else:
-                for statement in function.blocks[target].statements:
-                    if isinstance(statement, ir.SetReg) \
-                            and (number(statement.value) == 0 or statement.value in zeros):
-                        self.nulls[id(statement)] = handle
+                statements = function.blocks[target].statements
+                if statements:
+                    self.null_ways[id(statements[0])] = handle
+                    self.nulls.update(id(statement) for statement in statements
+                                      if isinstance(statement, ir.SetReg)
+                                      and (number(statement.value) == 0 or statement.value in zeros))
 
     @staticmethod
     def range_test(end):
@@ -529,8 +557,14 @@ class Values:
             targets = set(self.flow.call_targets(statement))
             if targets and targets <= self.resolve:
                 handed = held(state, ("handle", ARG0)) or False
-        null = self.nulls.get(id(statement))
-        null = self.handle_of(null, state, zeros) if null is not None else None
+        handle = self.null_ways.get(id(statement))
+        if handle is not None:
+            struct = self.handle_of(handle, state, zeros)
+            if struct is not None:
+                state[NO_HANDLE] = ("@", struct)
+            else:
+                state.pop(NO_HANDLE, None)
+        null = held(state, NO_HANDLE) if id(statement) in self.nulls else None
         self.show_last(state)
         return value, resolved, cache, null, handed
 
