@@ -52,7 +52,7 @@ uint32_t vcSceneExport_Destroy(uint32_t object)
    theirs. */
 uint32_t vcSceneExport_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, edi = 0, esi = 0, vc_scene_export = 0;
+	uint32_t changed_2 = 0, ebp = 0, edi = 0, esi = 0, vc_scene_export = 0;
 
 	vc_scene_export = object;
 	esi = 0u;
@@ -62,8 +62,8 @@ uint32_t vcSceneExport_Collect(uint32_t object, uint32_t changed, uint32_t list)
 	ebp = changed;
 	do
 	{
-		eax = vcObjectCollectChanged(MEM32(edi), list);
-		ebp |= eax;
+		changed_2 = vcObjectCollectChanged(MEM32(edi), list);
+		ebp |= changed_2;
 		esi++;
 		edi += 8u;
 	} while ((int32_t)esi < vcSceneExport_object_count(vc_scene_export));
@@ -74,7 +74,7 @@ uint32_t vcSceneExport_Collect(uint32_t object, uint32_t changed, uint32_t list)
    asked with the children. */
 uint32_t vcSceneExport_GetSize(uint32_t object, uint32_t what)
 {
-	uint32_t eax = 0, ebx = 0, esi = 0, object_count = 0, vc_scene_export = 0, what_2 = 0;
+	uint32_t ebx = 0, esi = 0, object_count = 0, size = 0, vc_scene_export = 0, what_2 = 0;
 
 	what_2 = what;
 	vc_scene_export = object;
@@ -87,8 +87,8 @@ uint32_t vcSceneExport_GetSize(uint32_t object, uint32_t what)
 		{
 			do
 			{
-				eax = vcObjectGetSize(MEM32(vcSceneExport_objects(vc_scene_export) + esi * 8u), what_2);
-				ebx += eax;
+				size = vcObjectGetSize(MEM32(vcSceneExport_objects(vc_scene_export) + esi * 8u), what_2);
+				ebx += size;
 				esi++;
 			} while ((int32_t)esi < vcSceneExport_object_count(vc_scene_export));
 		}
@@ -125,7 +125,7 @@ uint32_t vcSceneExport_Reload(uint32_t file, uint32_t object)
    back the new record. */
 uint32_t vcSceneExport_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle_2 = 0, object_count = 0, vc_scene_export = 0;
+	uint32_t clone_handle = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle_2 = 0, object_count = 0, object_name = 0, vc_scene_export = 0;
 	uint32_t stack = 0;
 
 	handle_2 = handle;
@@ -160,11 +160,11 @@ uint32_t vcSceneExport_Copy(uint32_t handle, uint32_t source)
 		eax = MEM32(esi);
 		if (eax != 0u)
 		{
-			eax = vcObjectClone(eax);
-			MEM32(edi) = eax;
+			clone_handle = vcObjectClone(eax);
+			MEM32(edi) = clone_handle;
 			MEM32(edi + 4u) = MEM32(esi + 4u);
-			eax = vcObjectGetName(MEM32(esi));
-			vcObjectSetName(MEM32(edi), eax);
+			object_name = vcObjectGetName(MEM32(esi));
+			vcObjectSetName(MEM32(edi), object_name);
 			ecx = stack;
 		}
 		ecx++;
@@ -178,7 +178,7 @@ uint32_t vcSceneExport_Copy(uint32_t handle, uint32_t source)
    1. */
 uint32_t vcSceneExport_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t object)
 {
-	uint32_t eax = 0, ebp = 0, edi = 0, edx = 0, esi = 0, file_2 = 0, vc_scene_export = 0;
+	uint32_t ebp = 0, edi = 0, edx = 0, esi = 0, file_2 = 0, object_handle = 0, vc_scene_export = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
@@ -197,8 +197,8 @@ uint32_t vcSceneExport_Load(uint32_t handle, uint32_t file, uint32_t version, ui
 	{
 		do
 		{
-			eax = vcObjectLoad(file_2);
-			MEM32(esi) = eax;
+			object_handle = vcObjectLoad(file_2);
+			MEM32(esi) = object_handle;
 			vcFileReadU32(file_2, esi + 4u);
 			ebp++;
 			esi += 8u;

@@ -292,7 +292,7 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 	uint32_t saved_ecx = 0, stack_178 = 0, saved_time = 0, saved_handle = 0;
 	float stack = 0;
 	uint8_t t1 = 0, t21 = 0;
-	double f0 = 0, f0_2 = 0, f1 = 0, f2 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t22 = 0, t23 = 0;
+	double f0 = 0, f0_2 = 0, f1 = 0, f2 = 0, length = 0, random_spread = 0, random_unit = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t22 = 0, t23 = 0;
 
 	g_esp = g_esp - 0x16Cu;
 	frame = g_esp;
@@ -377,12 +377,12 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 			local->at_18 = frame + 0x98u;
 			do
 			{
-				f0_2 = vcRandomSpread();
-				local->at_8C[0].f = (float)x87_round(x87_round(f0_2 * FLOAT_AT(edi + 0xF4u)) * 0.5);
-				f0_2 = vcRandomSpread();
-				local->at_8C[1].f = (float)x87_round(x87_round(f0_2 * FLOAT_AT(edi + 0xF8u)) * 0.5);
-				f0_2 = vcRandomSpread();
-				local->at_8C[2].f = (float)x87_round(x87_round(f0_2 * FLOAT_AT(edi + 0xFCu)) * 0.5);
+				random_spread = vcRandomSpread();
+				local->at_8C[0].f = (float)x87_round(x87_round(random_spread * FLOAT_AT(edi + 0xF4u)) * 0.5);
+				random_spread = vcRandomSpread();
+				local->at_8C[1].f = (float)x87_round(x87_round(random_spread * FLOAT_AT(edi + 0xF8u)) * 0.5);
+				random_spread = vcRandomSpread();
+				local->at_8C[2].f = (float)x87_round(x87_round(random_spread * FLOAT_AT(edi + 0xFCu)) * 0.5);
 				eax = local->at_58.u;
 				ebx = local->at_80.u;
 				ecx = local->at_B0.u;
@@ -392,8 +392,8 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 				MEMF(eax) = (float)x87_round(x87_round(x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)))) + FLOAT_AT(edx));
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t5;
-				f0_2 = vcRandomUnit();
-				stack = (float)x87_round(f0_2 * 3.1415927f);
+				random_unit = vcRandomUnit();
+				stack = (float)x87_round(random_unit * 3.1415927f);
 				f0_2 = vcRandomSpread();
 				f0_2 = x87_round(x87_round(f0_2 * FLOAT_AT(edi + 0x12Cu)) * 0.017453292f);
 				local->at_40[1].f = (float)f0_2;
@@ -419,9 +419,9 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t7;
-				f0_2 = vcRandomSpread();
+				random_spread = vcRandomSpread();
 				eax = frame + 0x4Cu;
-				ecx = float_to_bits((float)x87_round(x87_round(f0_2 * FLOAT_AT(edi + 0x10Cu)) + FLOAT_AT(edi + 0x108u)));
+				ecx = float_to_bits((float)x87_round(x87_round(random_spread * FLOAT_AT(edi + 0x10Cu)) + FLOAT_AT(edi + 0x108u)));
 				vcBeamParticleSystemNewParticle(edi, frame + 0x98u, ecx, &eax, &ecx);
 				if (eax == 0u)
 					break;
@@ -622,8 +622,8 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 						local->at_98[0] = MEM32(ebp);
 						local->at_98[1] = edx;
 						local->at_98[2] = eax;
-						VectorNormalize(frame + 0x98u, &ignored_2, &f0_2);
-						local->at_40[1].f = (float)f0_2;
+						VectorNormalize(frame + 0x98u, &ignored_2, &length);
+						local->at_40[1].f = (float)length;
 						local->at_B4[1] = 0xBF800000u;
 						ebx = frame + 0x98u;
 						eax = frame + 0x98u;
@@ -1374,7 +1374,7 @@ typedef volatile struct
 uint32_t vcBeamParticleSystem_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
 	vcBeamParticleSystem_Load_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, object_handle = 0;
 
 	g_esp = g_esp - 0x1Cu;
 	frame = g_esp;
@@ -1391,8 +1391,8 @@ uint32_t vcBeamParticleSystem_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, 
 	ebp = ebx + 0xF4u;
 	edi = ebx + 0x108u;
 	FileReadTriples(esi, ebx + 0xBCu, 1u, &ignored, &ignored_2);
-	eax = vcObjectLoad(esi);
-	MEM32(ebx + 0xC8u) = eax;
+	object_handle = vcObjectLoad(esi);
+	MEM32(ebx + 0xC8u) = object_handle;
 	vcFileReadU32(esi, frame + 0xCu);
 	vcFileReadU32(esi, ebx + 0xECu);
 	vcFileReadU32(esi, ebx + 0xF0u);

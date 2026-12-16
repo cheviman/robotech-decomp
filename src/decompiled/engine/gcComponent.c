@@ -50,14 +50,14 @@ uint32_t gcComponent_Collect(uint32_t object, uint32_t changed, uint32_t list)
    when there is one, sends it message 0 down its tree (NodeSendMoved). Hands back 1. */
 uint32_t gcComponent_Load(uint32_t file, uint32_t out)
 {
-	uint32_t eax = 0, ignored = 0;
+	uint32_t ignored = 0, object_handle = 0;
 	uint32_t saved_out = 0;
 
 	saved_out = out;
-	GameObjectLoad(file, &eax, &ignored);
-	MEM32(saved_out) = eax;
-	if (eax != 0u)
-		NodeSendMoved(eax);
+	GameObjectLoad(file, &object_handle, &ignored);
+	MEM32(saved_out) = object_handle;
+	if (object_handle != 0u)
+		NodeSendMoved(object_handle);
 	return 1u;
 }
 

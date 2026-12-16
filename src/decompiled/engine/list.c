@@ -24,7 +24,7 @@ void ListInit(uint32_t list)
 
 /* Sets the list's current node at offset 8 to its head and returns the head node's value, or 0 when the
    list is empty. */
-void ListGetFirst(uint32_t list, uint32_t *p_eax, uint32_t *p_ecx)
+void ListGetFirst(uint32_t list, uint32_t *p_item, uint32_t *p_ecx)
 {
 	uint32_t eax = 0;
 
@@ -33,17 +33,17 @@ void ListGetFirst(uint32_t list, uint32_t *p_eax, uint32_t *p_ecx)
 	if (eax == 0u)
 	{
 		eax = 0u;
-		*p_eax = eax;
+		*p_item = eax;
 		return;
 	}
 	MEM32(*p_ecx + 8u) = eax;
 	eax = MEM32(eax);
-	*p_eax = eax;
+	*p_item = eax;
 }
 
 /* Advances the list's current node at offset 8 to the node's next pointer and returns its value, or 0 at
    the end of the list. */
-void ListGetNext(uint32_t list, uint32_t *p_eax, uint32_t *p_ecx)
+void ListGetNext(uint32_t list, uint32_t *p_item, uint32_t *p_ecx)
 {
 	uint32_t eax = 0;
 
@@ -56,12 +56,12 @@ void ListGetNext(uint32_t list, uint32_t *p_eax, uint32_t *p_ecx)
 		if (eax != 0u)
 		{
 			eax = MEM32(eax);
-			*p_eax = eax;
+			*p_item = eax;
 			return;
 		}
 	}
 	eax = 0u;
-	*p_eax = eax;
+	*p_item = eax;
 }
 
 /* Allocates a 12-byte node with crt_malloc holding arg1 and appends it to the list at arg0, updating

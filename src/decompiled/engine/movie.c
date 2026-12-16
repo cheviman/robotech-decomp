@@ -113,7 +113,7 @@ uint32_t vcMovieIsPlaying(uint32_t movie)
 uint32_t vcMoviePath(uint32_t edx, uint32_t buffer, uint32_t name)
 {
 	uint8_t ecx = 0;
-	uint32_t eax = 0, edx_2 = 0, name_2 = 0;
+	uint32_t data_dir = 0, eax = 0, edx_2 = 0, name_2 = 0;
 	uint32_t saved_name = 0, saved_eax = 0;
 
 	name_2 = name;
@@ -133,9 +133,9 @@ uint32_t vcMoviePath(uint32_t edx, uint32_t buffer, uint32_t name)
 	saved_name = name_2;
 	eax = vcGetPlatformName();
 	saved_eax = eax;
-	eax = vcGetDataDir();
+	data_dir = vcGetDataDir();
 	g_edx = edx;
-	eax = x86_call(crt_sprintf, 0x00140754u, 5, buffer, FormatMoviePath_VA, eax, saved_eax, saved_name);
+	eax = x86_call(crt_sprintf, 0x00140754u, 5, buffer, FormatMoviePath_VA, data_dir, saved_eax, saved_name);
 	return eax;
 }
 

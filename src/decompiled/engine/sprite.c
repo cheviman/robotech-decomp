@@ -307,7 +307,7 @@ typedef volatile struct
 uint32_t UiElementSetBoundsFromObject(uint32_t eax, uint32_t element, uint32_t object, uint32_t rect, uint32_t flip_x, uint32_t flip_y)
 {
 	UiElementSetBoundsFromObject_Locals *local = NULL;
-	uint32_t eax_2 = 0, esi = 0, frame = 0, object_2 = 0, rect_2 = 0;
+	uint32_t esi = 0, frame = 0, height = 0, object_2 = 0, rect_2 = 0, width = 0;
 	uint32_t saved_element = 0;
 	float stack = 0, stack_18 = 0, stack_1FFFFC = 0;
 	double f0 = 0, f1 = 0;
@@ -325,10 +325,10 @@ uint32_t UiElementSetBoundsFromObject(uint32_t eax, uint32_t element, uint32_t o
 	rect_2 = rect;
 	stack = (float)(double)(int32_t)(MEM32(rect_2 + 8u) - MEM32(rect_2));
 	stack_18 = (float)(double)(int32_t)(MEM32(rect_2 + 0xCu) - MEM32(rect_2 + 4u));
-	eax_2 = vcTextureGetWidth(object_2);
-	stack_1FFFFC = (float)x87_round(1.0 / (double)(int32_t)eax_2);
-	eax_2 = vcTextureGetHeight(object_2);
-	f0 = x87_round(1.0 / (double)(int32_t)eax_2);
+	width = vcTextureGetWidth(object_2);
+	stack_1FFFFC = (float)x87_round(1.0 / (double)(int32_t)width);
+	height = vcTextureGetHeight(object_2);
+	f0 = x87_round(1.0 / (double)(int32_t)height);
 	f1 = x87_round((double)(int32_t)MEM32(rect_2) * stack_1FFFFC);
 	if (flip_x == 0u)
 	{

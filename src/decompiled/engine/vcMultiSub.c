@@ -68,7 +68,7 @@ uint32_t vcMultiSub_Destroy(uint32_t object)
    the changed bits with theirs. */
 uint32_t vcMultiSub_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, vc_multi_sub = 0;
+	uint32_t changed_2 = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, vc_multi_sub = 0;
 	uint32_t stack = 0, saved_object = 0;
 
 	saved_object = object;
@@ -80,16 +80,16 @@ uint32_t vcMultiSub_Collect(uint32_t object, uint32_t changed, uint32_t list)
 	ebp = changed;
 	do
 	{
-		eax = vcObjectCollectChanged(MEM32(esi), list);
-		ebp |= eax;
+		changed_2 = vcObjectCollectChanged(MEM32(esi), list);
+		ebp |= changed_2;
 		edi = 0u;
 		if ((int32_t)MEM32(esi + 8u) > 0)
 		{
 			ebx = esi + 0xCu;
 			do
 			{
-				eax = vcObjectCollectChanged(MEM32(ebx), list);
-				ebp |= eax;
+				changed_2 = vcObjectCollectChanged(MEM32(ebx), list);
+				ebp |= changed_2;
 				edi++;
 				ebx += 4u;
 			} while ((int32_t)edi < (int32_t)MEM32(esi + 8u));
@@ -106,7 +106,7 @@ uint32_t vcMultiSub_Collect(uint32_t object, uint32_t changed, uint32_t list)
    objects when asked with the children. */
 uint32_t vcMultiSub_GetSize(uint32_t object, uint32_t with_children)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, object_count = 0, vc_multi_sub = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, object_count = 0, size = 0, vc_multi_sub = 0;
 	uint32_t stack = 0, stack_8 = 0, saved_object = 0;
 
 	saved_object = object;
@@ -126,16 +126,16 @@ uint32_t vcMultiSub_GetSize(uint32_t object, uint32_t with_children)
 			edx = stack_8;
 			ecx = MEM32(esi + edx);
 			esi += edx;
-			eax = vcObjectGetSize(ecx, with_children);
-			ebp += eax;
+			size = vcObjectGetSize(ecx, with_children);
+			ebp += size;
 			edi = 0u;
 			if ((int32_t)MEM32(esi + 8u) > 0)
 			{
 				ebx = esi + 0xCu;
 				do
 				{
-					eax = vcObjectGetSize(MEM32(ebx), with_children);
-					ebp += eax;
+					size = vcObjectGetSize(MEM32(ebx), with_children);
+					ebp += size;
 					ebx += 4u;
 					edi++;
 				} while ((int32_t)edi < (int32_t)MEM32(esi + 8u));
@@ -421,7 +421,7 @@ typedef volatile struct
 uint32_t vcMultiSub_Load(uint32_t handle, uint32_t file, uint32_t object)
 {
 	vcMultiSub_Load_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, file_2 = 0, frame = 0, object_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, file_2 = 0, frame = 0, object_2 = 0, object_handle = 0;
 	uint32_t stack_1FFFF4 = 0, stack = 0;
 
 	g_esp = g_esp - 8u;
@@ -503,8 +503,8 @@ uint32_t vcMultiSub_Load(uint32_t handle, uint32_t file, uint32_t object)
 		edi += 8u;
 		for (;;)
 		{
-			eax = vcObjectLoad(file_2);
-			local->at_0 = eax;
+			object_handle = vcObjectLoad(file_2);
+			local->at_0 = object_handle;
 			vcFileReadU32(file_2, edi - 4u);
 			vcFileReadU32(file_2, frame + 4u);
 			vcMultiSubSetObjectEntry(ebx, stack_1FFFF4, MEM32(edi - 4u), local->at_4, local->at_0);
@@ -515,9 +515,9 @@ uint32_t vcMultiSub_Load(uint32_t handle, uint32_t file, uint32_t object)
 				local->at_0 = edi + 4u;
 				do
 				{
-					eax = vcObjectLoad(file_2);
+					object_handle = vcObjectLoad(file_2);
 					ecx = local->at_0;
-					MEM32(ecx) = eax;
+					MEM32(ecx) = object_handle;
 					eax = MEM32(edi);
 					local->at_0 = ecx + 4u;
 					ebx++;

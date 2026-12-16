@@ -134,7 +134,7 @@ typedef volatile struct
 uint32_t ObjectGroupComponent_Load(uint32_t file, uint32_t type, uint32_t family_version)
 {
 	ObjectGroupComponent_Load_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, edi = 0, esi = 0, file_2 = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t ebp = 0, edi = 0, esi = 0, file_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, object = 0, object_2 = 0, object_handle = 0, slot_index = 0;
 	uint32_t stack = 0, saved_esi = 0, saved_family_version = 0, saved_type = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
@@ -147,35 +147,35 @@ uint32_t ObjectGroupComponent_Load(uint32_t file, uint32_t type, uint32_t family
 	x86_rep_stos32(frame, 0u, 0x11u);
 	vcFileReadBytes(file_2, frame + 4u, 0x40u);
 	local->at_0 = 0u;
-	eax = GameObjectCreateInFile(file_2, 7u, saved_type, frame, 0x44u);
-	esi = eax;
+	object_handle = GameObjectCreateInFile(file_2, 7u, saved_type, frame, 0x44u);
+	esi = object_handle;
 	saved_esi = esi;
 	if (esi == 0u)
 	{
 		g_esp = g_esp + 0x44u;
-		return eax;
+		return object_handle;
 	}
 	if (esi != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(esi, &eax, &ignored_2, &ignored);
-		edi = eax;
-		GameObjectLoad(file_2, &eax, &ignored);
-		MEM32(edi) = eax;
+		GameObjectFromHandle(esi, &object, &ignored_2, &ignored);
+		object_2 = object;
+		GameObjectLoad(file_2, &object_handle, &ignored);
+		MEM32(object_2) = object_handle;
 		edi = 0u;
 	}
 	else
 	{
 		edi = GameObjectLastObject;
-		GameObjectLoad(file_2, &eax, &ignored);
-		MEM32(edi) = eax;
+		GameObjectLoad(file_2, &object_handle, &ignored);
+		MEM32(edi) = object_handle;
 		edi = 0u;
 	}
 	for (;;)
 	{
 		if (esi != GameObjectLastHandle)
 		{
-			GameObjectFromHandle(esi, &eax, &ignored_2, &ignored);
-			ebp = eax;
+			GameObjectFromHandle(esi, &object, &ignored_2, &ignored);
+			ebp = object;
 		}
 		else
 			ebp = GameObjectLastObject;
@@ -190,10 +190,10 @@ uint32_t ObjectGroupComponent_Load(uint32_t file, uint32_t type, uint32_t family
 			stack = 0xAu;
 			do
 			{
-				GameObjectLoad(file_2, &eax, &ignored);
-				MEM32(esi) = eax;
-				if (eax != 0u)
-					TriggerSetOwner(eax, saved_esi);
+				GameObjectLoad(file_2, &object_handle, &ignored);
+				MEM32(esi) = object_handle;
+				if (object_handle != 0u)
+					TriggerSetOwner(object_handle, saved_esi);
 				t1 = stack;
 				esi += 4u;
 				stack = t1 - 1u;
@@ -202,10 +202,10 @@ uint32_t ObjectGroupComponent_Load(uint32_t file, uint32_t type, uint32_t family
 			stack = 0xAu;
 			do
 			{
-				GameObjectLoad(file_2, &eax, &ignored);
-				MEM32(esi) = eax;
-				if (eax != 0u)
-					TextLabelElementSetIconOverlay(eax, saved_esi);
+				GameObjectLoad(file_2, &object_handle, &ignored);
+				MEM32(esi) = object_handle;
+				if (object_handle != 0u)
+					TextLabelElementSetIconOverlay(object_handle, saved_esi);
 				t2 = stack;
 				esi += 4u;
 				stack = t2 - 1u;
@@ -236,8 +236,8 @@ uint32_t ObjectGroupComponent_Load(uint32_t file, uint32_t type, uint32_t family
 		vcFileReadU32(file_2, esi);
 		if (MEM32(esi) != 0xFFFFFFFFu)
 		{
-			eax = TimerSlotAllocate(saved_esi);
-			MEM32(esi) = eax;
+			slot_index = TimerSlotAllocate(saved_esi);
+			MEM32(esi) = slot_index;
 		}
 		t3 = edi;
 		edi = t3 - 1u;
@@ -258,7 +258,7 @@ uint32_t ObjectGroupComponent_Load(uint32_t file, uint32_t type, uint32_t family
    (GameObjectCollect). */
 uint32_t ObjectGroupComponent_Collect(uint32_t component_handle, uint32_t changed)
 {
-	uint32_t changed_2 = 0, eax = 0, ebp = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, object_group_component = 0, object_group_component_handle = 0;
+	uint32_t changed_2 = 0, changed_3 = 0, ebp = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, object_group_component = 0, object_group_component_handle = 0;
 	uint32_t stack = 0, saved_esi = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
@@ -268,7 +268,7 @@ uint32_t ObjectGroupComponent_Collect(uint32_t component_handle, uint32_t change
 		GameObjectFromHandle(object_group_component_handle, &object_group_component, &ignored, &ignored_2);
 	else
 		object_group_component = GameObjectLastObject;
-	changed_2 = changed;
+	changed_3 = changed;
 	esi = object_group_component + 0x8Cu;
 	saved_esi = esi;
 	stack = 0x10u;
@@ -279,8 +279,8 @@ uint32_t ObjectGroupComponent_Collect(uint32_t component_handle, uint32_t change
 			edi = 0xAu;
 			do
 			{
-				eax = GameObjectCollect(MEM32(esi), changed_2);
-				ebp |= eax;
+				changed_2 = GameObjectCollect(MEM32(esi), changed_3);
+				ebp |= changed_2;
 				esi += 4u;
 				t1 = edi;
 				edi = t1 - 1u;
@@ -289,8 +289,8 @@ uint32_t ObjectGroupComponent_Collect(uint32_t component_handle, uint32_t change
 			edi = 0xAu;
 			do
 			{
-				eax = GameObjectCollect(MEM32(esi), changed_2);
-				ebp |= eax;
+				changed_2 = GameObjectCollect(MEM32(esi), changed_3);
+				ebp |= changed_2;
 				esi += 4u;
 				t2 = edi;
 				edi = t2 - 1u;
@@ -410,8 +410,8 @@ void ObjectGroupComponentDestroyEntries(uint32_t component)
    each object. */
 void ObjectGroupComponentRunRules(uint32_t component, uint32_t entry, uint32_t component_handle)
 {
-	uint8_t eax_2 = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint8_t eax = 0;
+	uint32_t answered = 0, eax_2 = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0;
 	uint32_t saved_component_handle = 0, saved_entry = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -442,25 +442,25 @@ void ObjectGroupComponentRunRules(uint32_t component, uint32_t entry, uint32_t c
 				{
 					if (esi != GameObjectLastHandle)
 					{
-						GameObjectFromHandle(esi, &eax, &ignored, &ignored_2);
-						edi = eax;
+						GameObjectFromHandle(esi, &object, &ignored, &ignored_2);
+						edi = object;
 					}
 					else
 						edi = GameObjectLastObject;
 					ebp++;
 					MEM32(frame + 4u) = 0u;
-					GameObjectSendMessage(0x1F40u, saved_component_handle, esi, frame + 4u, 4u, 0u, &eax, &ignored, &ignored_2);
-					if (eax != 0u)
+					GameObjectSendMessage(0x1F40u, saved_component_handle, esi, frame + 4u, 4u, 0u, &answered, &ignored, &ignored_2);
+					if (answered != 0u)
 					{
 						t1 = MEM32(edi + 0x20u) & 2u;
 						MEM32(frame + 0x14u) = t1;
-						eax_2 = MEM8(frame + 4u);
+						eax = MEM8(frame + 4u);
 						if (t1 != 0u)
 						{
-							if ((eax_2 & 2u) == 0u)
+							if ((eax & 2u) == 0u)
 								ebx++;
 						}
-						else if ((eax_2 & 2u) != 0u)
+						else if ((eax & 2u) != 0u)
 							ebx++;
 					}
 				}
@@ -487,14 +487,14 @@ void ObjectGroupComponentRunRules(uint32_t component, uint32_t entry, uint32_t c
 						if (esi != 0u)
 						{
 							if (esi != GameObjectLastHandle)
-								GameObjectFromHandle(esi, &eax, &ignored, &ignored_2);
+								GameObjectFromHandle(esi, &eax_2, &ignored, &ignored_2);
 							else
-								eax = GameObjectLastObject;
-							if (MEM32(eax + 0x44u) == 0u)
-								MEM32(eax + 0x44u) = saved_component_handle;
+								eax_2 = GameObjectLastObject;
+							if (MEM32(eax_2 + 0x44u) == 0u)
+								MEM32(eax_2 + 0x44u) = saved_component_handle;
 							if ((MEM8(MEM32(frame) - 0x98u) & 1u) != 0u)
-								MEM32(eax + 0x40u) = 0u;
-							if (MEM32(eax + 0x40u) == 0u)
+								MEM32(eax_2 + 0x40u) = 0u;
+							if (MEM32(eax_2 + 0x40u) == 0u)
 								GameObjectSendMessage(0x2328u, saved_component_handle, esi, 0u, 0u, 0u, &ignored_3, &ignored, &ignored_2);
 						}
 						edi += 4u;

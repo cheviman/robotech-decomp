@@ -62,31 +62,31 @@ uint32_t vcPhysiqueManager_Destroy(uint32_t object)
    and hands back the changed bits with theirs. */
 uint32_t vcPhysiqueManager_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, esi = 0, list_2 = 0;
+	uint32_t changed_2 = 0, ebp = 0, ebx = 0, esi = 0, list_2 = 0;
 	uint32_t stack_1FFFFC = 0;
 	uint32_t t1 = 0;
 
 	ebp = object;
 	list_2 = list;
-	eax = vcObjectCollectChanged(MEM32(ebp + 0xBCu), list_2);
-	esi = changed | eax;
+	changed_2 = vcObjectCollectChanged(MEM32(ebp + 0xBCu), list_2);
+	esi = changed | changed_2;
 	ebx = ebp + 0xF4u;
 	ebp += 0x310u;
 	stack_1FFFFC = 4u;
 	do
 	{
-		eax = vcObjectCollectChanged(MEM32(ebp - 0x250u), list_2);
-		esi |= eax;
-		eax = vcObjectCollectChanged(MEM32(ebp), list_2);
-		esi |= eax;
-		eax = vcObjectCollectChanged(MEM32(ebx - 0x24u), list_2);
-		esi |= eax;
-		eax = vcObjectCollectChanged(MEM32(ebx), list_2);
-		esi |= eax;
-		eax = vcObjectCollectChanged(MEM32(ebx + 0x24u), list_2);
-		esi |= eax;
-		eax = vcObjectCollectChanged(MEM32(ebx + 0x48u), list_2);
-		esi |= eax;
+		changed_2 = vcObjectCollectChanged(MEM32(ebp - 0x250u), list_2);
+		esi |= changed_2;
+		changed_2 = vcObjectCollectChanged(MEM32(ebp), list_2);
+		esi |= changed_2;
+		changed_2 = vcObjectCollectChanged(MEM32(ebx - 0x24u), list_2);
+		esi |= changed_2;
+		changed_2 = vcObjectCollectChanged(MEM32(ebx), list_2);
+		esi |= changed_2;
+		changed_2 = vcObjectCollectChanged(MEM32(ebx + 0x24u), list_2);
+		esi |= changed_2;
+		changed_2 = vcObjectCollectChanged(MEM32(ebx + 0x48u), list_2);
+		esi |= changed_2;
 		ebp += 4u;
 		ebx += 0x90u;
 		t1 = stack_1FFFFC;

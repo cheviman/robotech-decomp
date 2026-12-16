@@ -93,13 +93,13 @@ uint32_t vcSkySceneReleaseVertexBuffer(uint32_t edx, uint32_t scene)
    locks it with D3DVertexBuffer_Lock2 and fills it with vcSkySceneFillDomeVertexBuffer. */
 void vcSkySceneCreateDomeVertexBuffer(uint32_t edx, uint32_t scene)
 {
-	uint32_t eax = 0, ignored = 0;
+	uint32_t eax = 0, ignored = 0, vertex_buffer = 0;
 	uint32_t saved_scene = 0;
 
 	saved_scene = scene;
-	VertexBufferCreate(0x1E6u, 0x18u, &eax, &ignored, &edx);
-	MEM32(saved_scene + 0x10u) = eax;
-	x86_call(D3DVertexBuffer_Lock2, 0x00137075u, 2, eax, 0u);
+	VertexBufferCreate(0x1E6u, 0x18u, &vertex_buffer, &ignored, &edx);
+	MEM32(saved_scene + 0x10u) = vertex_buffer;
+	x86_call(D3DVertexBuffer_Lock2, 0x00137075u, 2, vertex_buffer, 0u);
 	eax = g_eax;
 	vcSkySceneFillDomeVertexBuffer(eax);
 }
@@ -337,7 +337,7 @@ uint32_t vcSkyScene_Reload(uint32_t file, uint32_t version, uint32_t object)
    addref'ing the new with vcObjectAddRef, then calls vcObjectMarkChanged. */
 void ObjectSetReference(uint32_t handle, uint32_t object_handle)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, handle_2 = 0, object_handle_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, handle_2 = 0, object_handle_2 = 0, object_handle_3 = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -355,10 +355,10 @@ void ObjectSetReference(uint32_t handle, uint32_t object_handle)
 	else
 		ebx = vcObjectCacheData;
 	vcObjectRelease(MEM32(ebx));
-	object_handle_2 = object_handle;
-	eax = vcObjectAddRef(object_handle_2);
-	MEM32(ebx) = eax;
-	if (object_handle_2 == vcObjectCacheHandle)
+	object_handle_3 = object_handle;
+	object_handle_2 = vcObjectAddRef(object_handle_3);
+	MEM32(ebx) = object_handle_2;
+	if (object_handle_3 == vcObjectCacheHandle)
 	{
 		eax = vcObjectCacheData;
 		if (eax != 0u)
@@ -366,13 +366,13 @@ void ObjectSetReference(uint32_t handle, uint32_t object_handle)
 		vcObjectMarkChanged(handle_2);
 		return;
 	}
-	if (object_handle_2 == 0u || (object_handle_2 & ~0xFFFFFFu) != 0u)
+	if (object_handle_3 == 0u || (object_handle_3 & ~0xFFFFFFu) != 0u)
 	{
 		vcObjectMarkChanged(handle_2);
 		return;
 	}
-	vcObjectCacheHandle = object_handle_2;
-	eax = MEM32((object_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(object_handle_2 >> 16) + 0x6Cu));
+	vcObjectCacheHandle = object_handle_3;
+	eax = MEM32((object_handle_3 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(object_handle_3 >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
 	if (eax != 0u)
 		MEM32(eax + 0x60u) = MEM32(eax + 0x60u) | 0x6000000u;
@@ -448,7 +448,7 @@ typedef volatile struct
 uint32_t vcSkyScene_Load(uint32_t ecx, uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
 	vcSkyScene_Load_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, frame = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, frame = 0, object_handle = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
@@ -464,12 +464,12 @@ uint32_t vcSkyScene_Load(uint32_t ecx, uint32_t arg0, uint32_t arg1, uint32_t ar
 	ebx = local->at_10[0];
 	esi = local->at_8[1];
 	local->at_0 = 0x3F800000u;
-	eax = vcObjectLoad(esi);
+	object_handle = vcObjectLoad(esi);
 	if (ebx != 0u)
-		edi = eax;
+		edi = object_handle;
 	else
 	{
-		vcObjectRelease(eax);
+		vcObjectRelease(object_handle);
 		edi = 0u;
 	}
 	vcFileReadU32(esi, frame + 0x10u);

@@ -407,7 +407,7 @@ void SplineObjectEvaluatePoint(uint32_t handle, uint32_t position, uint32_t para
    (+0x90) from version 2 on, and sets its transform. Hands back 1. */
 uint32_t vcSplineObject_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t object)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, file_2 = 0, ignored = 0, ignored_2 = 0, object_2 = 0;
+	uint32_t ebp = 0, file_2 = 0, ignored = 0, ignored_2 = 0, object_2 = 0, object_handle = 0, object_handle_2 = 0;
 	uint32_t saved_version = 0, saved_handle = 0;
 
 	saved_handle = handle;
@@ -419,10 +419,10 @@ uint32_t vcSplineObject_Load(uint32_t handle, uint32_t file, uint32_t version, u
 	FileReadMatrix(file_2, object_2);
 	FileReadQuads(file_2, object_2 + 0xC0u, 1u);
 	vcFileReadU32(file_2, object_2 + 0xD0u);
-	eax = vcObjectLoad(file_2);
-	ebx = eax;
-	SplineObjectSetSpline(saved_handle, ebx);
-	vcObjectRelease(ebx);
+	object_handle = vcObjectLoad(file_2);
+	object_handle_2 = object_handle;
+	SplineObjectSetSpline(saved_handle, object_handle_2);
+	vcObjectRelease(object_handle_2);
 	if (saved_version >= 2u)
 		vcFileReadU32(file_2, object_2 + 0x90u);
 	SceneObjectSetTransform(saved_handle, object_2, ebp);

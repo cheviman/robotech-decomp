@@ -201,7 +201,7 @@ uint32_t SoundStreamBufferUpdate(uint32_t edx)
 {
 	SoundStreamBufferUpdate_Locals *local = NULL;
 	uint32_t carry = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, frame = 0, volume = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, frame = 0, object_name = 0, volume = 0;
 	uint32_t stack = 0;
 	uint32_t t1 = 0, t2 = 0;
 
@@ -349,8 +349,8 @@ uint32_t SoundStreamBufferUpdate(uint32_t edx)
 	edi = 1u;
 	MEM32(ecx + 0xB4u) = eax;
 	stack = MEM32(ecx + 0x88u);
-	eax = vcObjectGetName(MusicHandle);
-	eax = x86_call(vcFormat_entry, 0x00129637u, 3, FormatSoundStreamFile_VA, eax, stack);
+	object_name = vcObjectGetName(MusicHandle);
+	eax = x86_call(vcFormat_entry, 0x00129637u, 3, FormatSoundStreamFile_VA, object_name, stack);
 	x86_call(xapi_CreateFileA, 0x00129640u, 6, eax, 0x80000000u, 1u, ebx, 3u, 0x60000080u);
 	eax = g_eax;
 	ecx = MusicStream;
@@ -633,7 +633,7 @@ uint32_t MusicSetBufferVolumes(uint32_t handle, uint32_t volume)
    (MusicSetBufferVolumes). */
 uint32_t vcMusic_LoadChunk(uint32_t handle, uint32_t object)
 {
-	uint32_t buffer_bytes = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, object_2 = 0;
+	uint32_t buffer_bytes = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, object_2 = 0, object_name = 0;
 	uint32_t t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x118u;
@@ -642,8 +642,8 @@ uint32_t vcMusic_LoadChunk(uint32_t handle, uint32_t object)
 	object_2 = object;
 	MusicStream = object_2;
 	MusicHandle = handle_2;
-	eax = vcObjectGetName(handle_2);
-	eax = x86_call(vcFormat_entry, 0x00129C54u, 2, FormatMusicChunkFile_VA, eax);
+	object_name = vcObjectGetName(handle_2);
+	eax = x86_call(vcFormat_entry, 0x00129C54u, 2, FormatMusicChunkFile_VA, object_name);
 	vcFileOpen(frame + 0x34u, eax);
 	vcFileReadIfOpen(frame + 0x34u, frame + 0x58u, 0xC0u);
 	MEM32(frame + 8u) = 0u;
@@ -819,7 +819,7 @@ typedef volatile struct
 uint32_t vcMusic_Register(void)
 {
 	vcMusic_Register_Locals *local = NULL;
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0, size = 0;
 
 	g_esp = g_esp - 0x5Cu;
 	frame = g_esp;
@@ -840,9 +840,9 @@ uint32_t vcMusic_Register(void)
 	local->at_0[1] = eax;
 	local->at_0[2] = ecx;
 	local->at_24[0] = 0x73756Du;
-	eax = gcComponent_GetSize();
+	size = gcComponent_GetSize();
 	edx = frame;
-	local->at_24[2] = eax;
+	local->at_24[2] = size;
 	local->at_48[0] = vcMusic_LoadChunk_VA;
 	vcRegisterClass(edx, 2u);
 	g_esp = g_esp + 0x5Cu;
