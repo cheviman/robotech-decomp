@@ -1688,7 +1688,7 @@ void RenderTextureStageStatesSet(uint32_t material_ref, uint32_t material, uint3
 void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint16_t ebx = 0;
-	uint32_t camera_2 = 0, eax = 0, ebp = 0, ebx_2 = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, material_2 = 0;
+	uint32_t camera_2 = 0, eax = 0, ebp = 0, ebx_2 = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, material_2 = 0, vc_class = 0;
 	uint32_t stack = 0, stack_30 = 0, saved_material = 0;
 	double f0 = 0;
 
@@ -1712,9 +1712,9 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 				esi = 0u;
 			else
 			{
-				ecx = vcClassByType(edi >> 16);
+				vc_class = vcClassByType(edi >> 16);
 				vcObjectCacheHandle = edi;
-				esi = MEM32((edi & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+				esi = MEM32((edi & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 				vcObjectCacheData = esi;
 				if (esi != eax)
 					MEM32(frame) = MEM32(esi + 0x34u);
@@ -3259,7 +3259,7 @@ void RenderToTexture(uint32_t camera, uint32_t object_handle, uint32_t world_tra
 		else
 		{
 			vcObjectCacheHandle = object_handle_2;
-			eax = MEM32((object_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(object_handle_2 >> 16) + 0x6Cu));
+			eax = MEM32((object_handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(object_handle_2 >> 16)));
 			vcObjectCacheData = eax;
 			stack_1FFFFC = eax;
 		}
@@ -3326,7 +3326,7 @@ typedef volatile struct
 uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 {
 	RenderCachedObjectGeometry_Locals *local = NULL;
-	uint32_t camera_2 = 0, camera_3 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, item_2 = 0;
+	uint32_t camera_2 = 0, camera_3 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, item_2 = 0, vc_class = 0, vc_class_2 = 0;
 	uint32_t stack_14C = 0, stack = 0, saved_ecx = 0, stack_158 = 0, stack_15C = 0, saved_ebp = 0, stack_164 = 0, stack_168 = 0, saved_item = 0, saved_camera = 0;
 
 	g_esp = g_esp - 0x148u;
@@ -3342,24 +3342,24 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 	{
 		if (eax == ebx || (eax & ~0xFFFFFFu) != 0u)
 		{
-			eax = vcObjectCacheData;
+			vc_class = vcObjectCacheData;
 			stack_168 = ebx;
 		}
 		else
 		{
 			edx = eax;
-			ecx = vcClassByType(eax >> 16);
+			vc_class_2 = vcClassByType(eax >> 16);
 			vcObjectCacheHandle = edx;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
-			vcObjectCacheData = eax;
-			stack_168 = eax;
+			vc_class = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class_2));
+			vcObjectCacheData = vc_class;
+			stack_168 = vc_class;
 		}
 		esi = stack_168;
 	}
 	else
 	{
-		eax = vcObjectCacheData;
-		esi = eax;
+		vc_class = vcObjectCacheData;
+		esi = vc_class;
 		stack_168 = esi;
 	}
 	ecx = MEM32(item_2 + 0x44u);
@@ -3368,20 +3368,20 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 		if (ecx == ebx || (ecx & ~0xFFFFFFu) != 0u)
 		{
 			g_esp = g_esp + 0x148u;
-			return eax;
+			return vc_class;
 		}
 		vcObjectCacheHandle = ecx;
-		eax = vcClassByType(ecx >> 16);
-		ecx = MEM32((ecx & 0xFFFFu) * 0x4Cu + MEM32(eax + 0x6Cu));
+		vc_class = vcClassByType(ecx >> 16);
+		ecx = MEM32((ecx & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 		vcObjectCacheData = ecx;
 		stack_15C = ecx;
 	}
 	else
-		stack_15C = eax;
+		stack_15C = vc_class;
 	if (stack_15C == ebx)
 	{
 		g_esp = g_esp + 0x148u;
-		return eax;
+		return vc_class;
 	}
 	local->at_0[4] = MEM32(item_2 + 0x44u);
 	camera_3 = camera;
@@ -3418,17 +3418,17 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 	if ((int32_t)MEM32(esi + 0xC8u) <= (int32_t)ebx)
 	{
 		ecx = vcRenderStates(93);
-		eax = 3u;
+		vc_class = 3u;
 		vcVertexShaderInUse = 1u;
 		if (ecx != 3u)
 		{
 			ecx = D3D__DirtyFlags | 0x2000u;
-			vcRenderStates(93) = eax;
+			vcRenderStates(93) = vc_class;
 			D3D__DirtyFlags = ecx;
-			D3D__RenderState(93) = eax;
+			D3D__RenderState(93) = vc_class;
 		}
 		g_esp = g_esp + 0x148u;
-		return eax;
+		return vc_class;
 	}
 	do
 	{
@@ -3442,7 +3442,7 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 				else
 				{
 					vcObjectCacheHandle = eax;
-					eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+					eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 					vcObjectCacheData = eax;
 					stack_164 = eax;
 				}
@@ -3659,17 +3659,17 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 		saved_ebp = ebp;
 	} while ((int32_t)eax < (int32_t)MEM32(esi + 0xC8u));
 	ecx = vcRenderStates(93);
-	eax = 3u;
+	vc_class = 3u;
 	vcVertexShaderInUse = 1u;
 	if (ecx != 3u)
 	{
 		ecx = D3D__DirtyFlags | 0x2000u;
-		vcRenderStates(93) = eax;
+		vcRenderStates(93) = vc_class;
 		D3D__DirtyFlags = ecx;
-		D3D__RenderState(93) = eax;
+		D3D__RenderState(93) = vc_class;
 	}
 	g_esp = g_esp + 0x148u;
-	return eax;
+	return vc_class;
 }
 
 /* Walks the scene objects cached through vcObjectCacheHandle/vcObjectCacheData and, for each object's
@@ -3692,7 +3692,7 @@ void SceneDrawIndexedGeometry(uint32_t handle)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 			vcObjectCacheData = eax;
 			stack_9C = eax;
 		}
@@ -3726,7 +3726,7 @@ void SceneDrawIndexedGeometry(uint32_t handle)
 			if (!L_140FEC)
 			{
 				vcObjectCacheHandle = eax;
-				eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+				eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 				vcObjectCacheData = eax;
 				ebp = eax;
 			}
@@ -3874,7 +3874,7 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 		else
 		{
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 			vcObjectCacheData = eax;
 			local->at_50[0] = eax;
 		}

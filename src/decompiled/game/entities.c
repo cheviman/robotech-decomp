@@ -2521,7 +2521,7 @@ uint32_t EntityUpdateDustAndSplash(uint32_t entity, uint32_t kind)
 		else
 		{
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 			vcObjectCacheData = eax;
 			edi = eax;
 		}
@@ -7785,7 +7785,7 @@ typedef volatile struct
 uint32_t SkinTextApplyToObject(uint32_t object, uint32_t type, uint32_t skin_number)
 {
 	SkinTextApplyToObject_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, skin_number_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, skin_number_2 = 0, vc_class = 0;
 	uint32_t stack_1FFFFC = 0, saved_object = 0;
 	uint32_t jump_target = 0;
 
@@ -7801,9 +7801,9 @@ uint32_t SkinTextApplyToObject(uint32_t object, uint32_t type, uint32_t skin_num
 			ebp = 0u;
 		else
 		{
-			ecx = vcClassByType(ebx >> 16);
+			vc_class = vcClassByType(ebx >> 16);
 			vcObjectCacheHandle = ebx;
-			ebp = MEM32((ebx & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			ebp = MEM32((ebx & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = ebp;
 		}
 	}
@@ -8252,7 +8252,7 @@ uint32_t VeritechBattloidAim(uint32_t object_handle)
 		else
 		{
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 			vcObjectCacheData = eax;
 			vc_scene_object = eax;
 		}
@@ -8628,7 +8628,7 @@ uint32_t ObjectUpdateTargetAngleTimedEffect(uint32_t entity_handle)
 		else
 		{
 			vcObjectCacheHandle = model;
-			vc_scene_object = MEM32((model & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(model >> 16) + 0x6Cu));
+			vc_scene_object = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model >> 16)));
 			vcObjectCacheData = vc_scene_object;
 			vc_scene_object_2 = vc_scene_object;
 		}
@@ -8997,7 +8997,7 @@ uint32_t VeritechFindMissile(uint32_t entity_handle, uint32_t entity, uint32_t u
 			else
 			{
 				vcObjectCacheHandle = eax;
-				eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+				eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 				vcObjectCacheData = eax;
 			}
 		}
@@ -10733,7 +10733,7 @@ void VeritechBattloidToSniperStart(uint32_t edx, uint32_t esi)
 			else
 			{
 				vcObjectCacheHandle = eax_2;
-				eax_2 = MEM32((eax_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax_2 >> 16) + 0x6Cu));
+				eax_2 = MEM32((eax_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax_2 >> 16)));
 				vcObjectCacheData = eax_2;
 			}
 		}
@@ -20461,7 +20461,7 @@ uint32_t PodOfficerSledMissile_Startup(void)
 		{
 			ecx = PodOfficerSledMissileScene;
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(ecx >> 16)));
 			vcObjectCacheData = eax;
 			edi = eax;
 		}
@@ -20566,7 +20566,7 @@ uint32_t FPAMissile_Startup(void)
 		{
 			ecx = FPAMissileScene;
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(ecx >> 16)));
 			vcObjectCacheData = eax;
 			edi = eax;
 		}
@@ -20672,7 +20672,7 @@ uint32_t PlayerRDFHeavyMissile_Startup(void)
 		{
 			ecx = PlayerRDFHeavyMissileScene;
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(ecx >> 16)));
 			vcObjectCacheData = eax;
 			edi = eax;
 		}
@@ -20778,7 +20778,7 @@ uint32_t PlayerRDFLightMissile_Startup(void)
 		{
 			ecx = PlayerRDFLightMissileScene;
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(ecx >> 16)));
 			vcObjectCacheData = eax;
 			edi = eax;
 		}
@@ -20883,7 +20883,7 @@ uint32_t ZenHeavyMissile_Startup(void)
 		{
 			ecx = ZenHeavyMissileScene;
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(ecx >> 16)));
 			vcObjectCacheData = eax;
 			edi = eax;
 		}
@@ -20988,7 +20988,7 @@ uint32_t ZenLightMissile_Startup(void)
 		{
 			ecx = ZenLightMissileScene;
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(ecx >> 16)));
 			vcObjectCacheData = eax;
 			edi = eax;
 		}
@@ -21100,7 +21100,7 @@ uint32_t RDFHeavyMissile_Startup(void)
 		{
 			ecx = RDFHeavyMissileScene;
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(ecx >> 16)));
 			vcObjectCacheData = eax;
 			edi = eax;
 		}
@@ -21206,7 +21206,7 @@ uint32_t RDFLightMissile_Startup(void)
 		{
 			ecx = RDFLightMissileScene;
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(ecx >> 16)));
 			vcObjectCacheData = eax;
 			edi = eax;
 		}
@@ -21746,7 +21746,7 @@ void MissileComputeSteering(uint32_t missile, uint32_t missile_handle, uint32_t 
 	MEMF(frame + 0x78u) = orientation_2;
 	f0 = Vector3NormalizeReturnLength(frame + 0x34u, missile + 0x14u);
 	MEMF(frame + 0x84u) = (float)f0;
-	ebx = MEM32(GameObjectFamilies(2) + 0x124u);
+	ebx = GameObjectFamily_types(GameObjectFamilies(2))[69];
 	eax = MEM32(ebx + 0x28u);
 	ecx = 0u;
 	saved_ebx = ebx;
@@ -22182,7 +22182,7 @@ uint32_t MissileUpdateWarheads(uint32_t eax, uint32_t esi, uint32_t arg0, uint32
 {
 	MissileUpdateWarheads_Locals *local = NULL;
 	uint32_t carry = 0;
-	uint32_t ai_level = 0, blast_inner = 0, blast_outer = 0, controller = 0, controller_3 = 0, eax_2 = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_ai = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_spec = 0, player = 0, target = 0;
+	uint32_t ai_level = 0, blast_inner = 0, blast_outer = 0, controller = 0, controller_3 = 0, eax_2 = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_ai = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_spec = 0, player = 0, target = 0, vc_class = 0;
 	uint32_t stack_1FFFFC = 0, saved_arg0 = 0;
 	uint32_t t8 = 0, t9 = 0;
 	float position = 0;
@@ -22444,9 +22444,9 @@ uint32_t MissileUpdateWarheads(uint32_t eax, uint32_t esi, uint32_t arg0, uint32
 									eax_2 = 0u;
 								else
 								{
-									ecx = vcClassByType(14);
+									vc_class = vcClassByType(14);
 									vcObjectCacheHandle = eax_2;
-									eax_2 = MEM32((eax_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+									eax_2 = MEM32((eax_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 									vcObjectCacheData = eax_2;
 								}
 							}
@@ -23040,7 +23040,7 @@ void Missile_CreateSceneObject(uint32_t missile_handle, uint32_t missile)
 		else
 		{
 			vcObjectCacheHandle = scene;
-			eax = MEM32((scene & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(scene >> 16) + 0x6Cu));
+			eax = MEM32((scene & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(scene >> 16)));
 			vcObjectCacheData = eax;
 			ebp = eax;
 		}
@@ -31175,7 +31175,7 @@ uint32_t ZenReconCollision_Shutdown(void)
    on. */
 void ZenReconCollisionCreateSceneObjects(uint32_t entity, uint32_t entity_handle)
 {
-	uint32_t eax = 0, ebp = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebp = 0, edi = 0, esi = 0, vc_class = 0;
 	uint32_t saved_entity_handle = 0;
 
 	saved_entity_handle = entity_handle;
@@ -31188,9 +31188,9 @@ void ZenReconCollisionCreateSceneObjects(uint32_t entity, uint32_t entity_handle
 			ebp = 0u;
 		else
 		{
-			edx = vcClassByType(((uint16_t)(ZenReconCollisionScene >> 16)));
+			vc_class = vcClassByType(((uint16_t)(ZenReconCollisionScene >> 16)));
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = eax;
 			ebp = eax;
 		}
@@ -31365,7 +31365,7 @@ uint32_t ZenReconCollision_Startup(void)
 	}
 	ecx = ZenReconCollisionScene;
 	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
+	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(ecx >> 16)));
 	vcObjectCacheData = eax;
 	edi = eax;
 	eax = MEM32(edi + 0x104u);
@@ -31571,7 +31571,7 @@ uint32_t ZenShuttleCollision_Shutdown(void)
    on. */
 void ZenShuttleCollisionSceneCreate(uint32_t entity, uint32_t entity_handle)
 {
-	uint32_t eax = 0, ebp = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebp = 0, edi = 0, esi = 0, vc_class = 0;
 	uint32_t saved_entity_handle = 0;
 
 	saved_entity_handle = entity_handle;
@@ -31584,9 +31584,9 @@ void ZenShuttleCollisionSceneCreate(uint32_t entity, uint32_t entity_handle)
 			ebp = 0u;
 		else
 		{
-			edx = vcClassByType(((uint16_t)(ZenShuttleCollisionScene >> 16)));
+			vc_class = vcClassByType(((uint16_t)(ZenShuttleCollisionScene >> 16)));
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = eax;
 			ebp = eax;
 		}
@@ -31763,7 +31763,7 @@ uint32_t ZenShuttleCollision_Startup(void)
 	}
 	ecx = ZenShuttleCollisionScene;
 	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
+	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(ecx >> 16)));
 	vcObjectCacheData = eax;
 	edi = eax;
 	eax = MEM32(edi + 0x104u);
@@ -31965,7 +31965,7 @@ uint32_t SeaSergeantCollision_Shutdown(void)
    on. */
 void SeaSergeantCollisionCreateSceneObjects(uint32_t entity, uint32_t entity_handle)
 {
-	uint32_t eax = 0, ebp = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebp = 0, edi = 0, esi = 0, vc_class = 0;
 	uint32_t saved_entity_handle = 0;
 
 	saved_entity_handle = entity_handle;
@@ -31978,9 +31978,9 @@ void SeaSergeantCollisionCreateSceneObjects(uint32_t entity, uint32_t entity_han
 			ebp = 0u;
 		else
 		{
-			edx = vcClassByType(((uint16_t)(SeaSergeantCollisionScene >> 16)));
+			vc_class = vcClassByType(((uint16_t)(SeaSergeantCollisionScene >> 16)));
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = eax;
 			ebp = eax;
 		}
@@ -32155,7 +32155,7 @@ uint32_t SeaSergeantCollision_Startup(void)
 	}
 	ecx = SeaSergeantCollisionScene;
 	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
+	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(ecx >> 16)));
 	vcObjectCacheData = eax;
 	edi = eax;
 	eax = MEM32(edi + 0x104u);
@@ -32389,7 +32389,7 @@ uint32_t RepCollisionHull_Shutdown(void)
    attached, owned by the entity and neither drawn nor hit until it is switched on. */
 void RepCollisionHullSceneObjectsCreate(uint32_t entity, uint32_t entity_handle)
 {
-	uint32_t eax = 0, ebp = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebp = 0, edi = 0, esi = 0, vc_class = 0;
 	uint32_t saved_entity_handle = 0;
 
 	saved_entity_handle = entity_handle;
@@ -32402,9 +32402,9 @@ void RepCollisionHullSceneObjectsCreate(uint32_t entity, uint32_t entity_handle)
 			ebp = 0u;
 		else
 		{
-			edx = vcClassByType(((uint16_t)(RepCollisionHullScene >> 16)));
+			vc_class = vcClassByType(((uint16_t)(RepCollisionHullScene >> 16)));
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = eax;
 			ebp = eax;
 		}
@@ -32581,7 +32581,7 @@ uint32_t RepCollisionHull_Startup(void)
 	}
 	ecx = RepCollisionHullScene;
 	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
+	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(ecx >> 16)));
 	vcObjectCacheData = eax;
 	edi = eax;
 	eax = MEM32(edi + 0x104u);
@@ -42665,7 +42665,7 @@ void ZenReEntryPodStartLanding(uint32_t eax, uint32_t entry, uint32_t entity_han
 	stack_74 = 0u;
 	if (MEM32(eax) == 1u)
 	{
-		edi = MEM32(GameObjectFamilies(2) + 0x98u);
+		edi = GameObjectFamily_types(GameObjectFamilies(2))[34];
 		eax_2 = MEM32(edi + 0x28u);
 		ecx = 0u;
 		saved_eax = eax_2;
@@ -46845,7 +46845,7 @@ void ZenReconShipStartLanding(uint32_t eax, uint32_t entry, uint32_t entity_hand
 	stack_74 = 0u;
 	if (MEM32(eax) == 1u)
 	{
-		edi = MEM32(GameObjectFamilies(2) + 0xDCu);
+		edi = GameObjectFamily_types(GameObjectFamilies(2))[51];
 		eax_2 = MEM32(edi + 0x28u);
 		ecx = 0u;
 		saved_eax = eax_2;
@@ -52749,7 +52749,7 @@ uint32_t ZenWarriorNoArmourUpdateWeaponNodes(uint32_t entity_handle)
 		else
 		{
 			vcObjectCacheHandle = model;
-			vc_scene_object_2 = MEM32((model & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(model >> 16) + 0x6Cu));
+			vc_scene_object_2 = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model >> 16)));
 			vcObjectCacheData = vc_scene_object_2;
 			vc_scene_object = vc_scene_object_2;
 		}
@@ -53476,7 +53476,7 @@ uint32_t ZenWarriorHeavy_UpdateWeaponNodes(uint32_t entity_handle)
 		else
 		{
 			vcObjectCacheHandle = model;
-			vc_scene_object_2 = MEM32((model & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(model >> 16) + 0x6Cu));
+			vc_scene_object_2 = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model >> 16)));
 			vcObjectCacheData = vc_scene_object_2;
 			vc_scene_object = vc_scene_object_2;
 		}
@@ -54199,7 +54199,7 @@ uint32_t ZenWarriorLiteMediumWeaponUpdateNodes(uint32_t entity_handle)
 		else
 		{
 			vcObjectCacheHandle = model;
-			vc_scene_object_2 = MEM32((model & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(model >> 16) + 0x6Cu));
+			vc_scene_object_2 = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model >> 16)));
 			vcObjectCacheData = vc_scene_object_2;
 			vc_scene_object = vc_scene_object_2;
 		}
@@ -54646,7 +54646,7 @@ uint32_t ZenScoutShip_Shutdown(void)
    attached, owned by the entity. */
 void ZenScoutShipCreateSceneObjects(uint32_t entity, uint32_t entity_handle)
 {
-	uint32_t eax = 0, ebp = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebp = 0, edi = 0, esi = 0, vc_class = 0;
 	uint32_t saved_entity_handle = 0;
 
 	saved_entity_handle = entity_handle;
@@ -54659,9 +54659,9 @@ void ZenScoutShipCreateSceneObjects(uint32_t entity, uint32_t entity_handle)
 			ebp = 0u;
 		else
 		{
-			edx = vcClassByType(((uint16_t)(ZenScoutShipScene >> 16)));
+			vc_class = vcClassByType(((uint16_t)(ZenScoutShipScene >> 16)));
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = eax;
 			ebp = eax;
 		}
@@ -54853,7 +54853,7 @@ uint32_t ZenScoutShip_Startup(void)
 	}
 	ecx = ZenScoutShipScene;
 	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
+	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(ecx >> 16)));
 	vcObjectCacheData = eax;
 	edi = eax;
 	esi = 0u;
@@ -55488,7 +55488,7 @@ uint32_t ZenShuttleStartLanding(uint32_t eax, uint32_t entry, uint32_t entity_ha
 	stack_74 = 0u;
 	if (MEM32(eax) == 1u)
 	{
-		edi = MEM32(GameObjectFamilies(2) + 0xD8u);
+		edi = GameObjectFamily_types(GameObjectFamilies(2))[50];
 		eax = MEM32(edi + 0x28u);
 		ecx = 0u;
 		saved_eax = eax;
@@ -58051,7 +58051,7 @@ void SeaSergeantStartLanding(uint32_t eax, uint32_t entry, uint32_t entity_handl
 	stack_74 = 0u;
 	if (MEM32(eax) == 1u)
 	{
-		edi = MEM32(GameObjectFamilies(2) + 0xD4u);
+		edi = GameObjectFamily_types(GameObjectFamilies(2))[49];
 		eax_2 = MEM32(edi + 0x28u);
 		ecx = 0u;
 		saved_eax = eax_2;
@@ -59658,7 +59658,7 @@ uint32_t ZenWarriorScavengerSetWeaponMotionPositions(uint32_t entity_handle)
 		else
 		{
 			vcObjectCacheHandle = model;
-			vc_scene_object_2 = MEM32((model & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(model >> 16) + 0x6Cu));
+			vc_scene_object_2 = MEM32((model & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(model >> 16)));
 			vcObjectCacheData = vc_scene_object_2;
 			vc_scene_object = vc_scene_object_2;
 		}
@@ -64198,7 +64198,7 @@ void SpawnGroupForgetMember(uint32_t child_handle)
 	uint32_t t1 = 0;
 
 	saved_child_handle = child_handle;
-	ebp = MEM32(GameObjectFamilies(11) + 0x4Cu);
+	ebp = GameObjectFamily_types(GameObjectFamilies(11))[15];
 	eax = MEM32(ebp + 0x28u);
 	ebx = 0u;
 	esi = 0u;

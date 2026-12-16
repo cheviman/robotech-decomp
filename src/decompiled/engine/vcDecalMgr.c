@@ -263,7 +263,7 @@ uint32_t DecalMgrReset(uint32_t decal_mgr, uint32_t terrain)
 		else
 		{
 			vcObjectCacheHandle = decal_mgr_2;
-			eax = MEM32((decal_mgr_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(decal_mgr_2 >> 16) + 0x6Cu));
+			eax = MEM32((decal_mgr_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(decal_mgr_2 >> 16)));
 			vcObjectCacheData = eax;
 			edx = eax;
 		}
@@ -338,7 +338,7 @@ void DecalMgrSetTerrain(uint32_t decal_mgr, uint32_t terrain)
 		return;
 	}
 	vcObjectCacheHandle = decal_mgr_2;
-	eax = MEM32((decal_mgr_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(decal_mgr_2 >> 16) + 0x6Cu));
+	eax = MEM32((decal_mgr_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(decal_mgr_2 >> 16)));
 	vcObjectCacheData = eax;
 	MEM32(eax + 0x2Cu) = terrain;
 }
@@ -357,7 +357,7 @@ void DecalGroupSet(uint32_t decal_mgr, uint32_t group, uint32_t color, uint32_t 
 		else
 		{
 			vcObjectCacheHandle = decal_mgr_2;
-			eax = MEM32((decal_mgr_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(decal_mgr_2 >> 16) + 0x6Cu));
+			eax = MEM32((decal_mgr_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(decal_mgr_2 >> 16)));
 			vcObjectCacheData = eax;
 			ecx = eax;
 		}
@@ -386,7 +386,7 @@ void DecalGroupSetTexture(uint32_t decal_mgr, uint32_t group, uint32_t texture)
 		else
 		{
 			vcObjectCacheHandle = decal_mgr_2;
-			eax = MEM32((decal_mgr_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(decal_mgr_2 >> 16) + 0x6Cu));
+			eax = MEM32((decal_mgr_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(decal_mgr_2 >> 16)));
 			vcObjectCacheData = eax;
 		}
 	}
@@ -468,7 +468,7 @@ uint32_t DecalMgrNoteRecentDecal(uint32_t handle, uint32_t position, uint32_t si
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 			vcObjectCacheData = eax;
 			esi = eax;
 		}
@@ -492,7 +492,7 @@ uint32_t DecalMgrNoteRecentDecal(uint32_t handle, uint32_t position, uint32_t si
    just now or the queue is full. */
 uint32_t DecalMgrRequestDecal(uint32_t handle, uint32_t position, uint32_t size)
 {
-	uint32_t eax = 0, edx = 0, esi = 0, size_2 = 0, vector3 = 0;
+	uint32_t eax = 0, esi = 0, size_2 = 0, vc_class = 0, vector3 = 0;
 
 	eax = handle;
 	if (eax != vcObjectCacheHandle)
@@ -501,9 +501,9 @@ uint32_t DecalMgrRequestDecal(uint32_t handle, uint32_t position, uint32_t size)
 			esi = 0u;
 		else
 		{
-			edx = vcClassByType(eax >> 16);
+			vc_class = vcClassByType(eax >> 16);
 			vcObjectCacheHandle = eax;
-			esi = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			esi = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = esi;
 		}
 	}
@@ -1184,7 +1184,7 @@ void DecalMgrBuildPendingDecals(uint32_t handle, uint32_t *p_ebx, uint32_t *p_ed
 {
 	uint32_t ebx = *p_ebx;
 	uint32_t edi = *p_edi;
-	uint32_t eax = 0, ebp = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, vc_class = 0;
 	uint32_t t1 = 0, t9 = 0;
 	uint64_t t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t2 = 0, t3 = 0;
@@ -1204,9 +1204,9 @@ void DecalMgrBuildPendingDecals(uint32_t handle, uint32_t *p_ebx, uint32_t *p_ed
 		else
 		{
 			edx = handle_2;
-			ecx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = edx;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = eax;
 			esi = eax;
 		}
@@ -1224,7 +1224,7 @@ void DecalMgrBuildPendingDecals(uint32_t handle, uint32_t *p_ebx, uint32_t *p_ed
 		else
 		{
 			vcObjectCacheHandle = ecx;
-			ecx = MEM32((ecx & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
+			ecx = MEM32((ecx & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(ecx >> 16)));
 			vcObjectCacheData = ecx;
 			MEM32(frame + 0x1Cu) = ecx;
 		}
@@ -1465,7 +1465,7 @@ void DecalMgrRetireExpired(uint32_t handle)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 			vcObjectCacheData = eax;
 		}
 	}
@@ -1518,7 +1518,7 @@ void DecalMgrRetireExpired(uint32_t handle)
    visible the decals whose terrain cell is in view, with their vertex count. */
 uint32_t DecalMgrBuildVisibleList(uint32_t handle)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, vc_class = 0;
 	uint32_t stack = 0, stack_8 = 0, saved_esi = 0;
 
 	edx = vcObjectCacheHandle;
@@ -1533,10 +1533,10 @@ uint32_t DecalMgrBuildVisibleList(uint32_t handle)
 		}
 		else
 		{
-			ecx = vcClassByType(ebx >> 16);
+			vc_class = vcClassByType(ebx >> 16);
 			edx = ebx;
 			vcObjectCacheHandle = edx;
-			ecx = MEM32((ebx & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			ecx = MEM32((ebx & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = ecx;
 			esi = ecx;
 		}
@@ -1555,7 +1555,7 @@ uint32_t DecalMgrBuildVisibleList(uint32_t handle)
 		else
 		{
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 			vcObjectCacheData = eax;
 			ebp = eax;
 		}
@@ -1644,7 +1644,7 @@ void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 			vcObjectCacheData = eax;
 			stack_74 = eax;
 		}
@@ -1805,7 +1805,7 @@ void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 				else
 				{
 					vcObjectCacheHandle = eax;
-					eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+					eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 					vcObjectCacheData = eax;
 				}
 			}

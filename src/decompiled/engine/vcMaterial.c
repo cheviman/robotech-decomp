@@ -359,7 +359,7 @@ uint32_t vcMaterial_Copy(uint32_t handle, uint32_t source)
 		return ebx;
 	}
 	vcObjectCacheHandle = handle_2;
-	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 	vcObjectCacheData = eax;
 	ebx = eax;
 	x86_rep_movs32(ebx, source, 0x2Cu);
@@ -388,7 +388,7 @@ uint32_t vcMaterialSetTexture(uint32_t handle, uint32_t index, uint32_t object_h
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 			vcObjectCacheData = eax;
 			esi = eax;
 		}
@@ -423,7 +423,7 @@ void vcMaterialSetOpacity(uint32_t material, uint32_t opacity)
 	if (material_2 == 0u || (material_2 & ~0xFFFFFFu) != 0u)
 		return;
 	vcObjectCacheHandle = material_2;
-	eax = MEM32((material_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(material_2 >> 16) + 0x6Cu));
+	eax = MEM32((material_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(material_2 >> 16)));
 	vcObjectCacheData = eax;
 	if (eax != 0u)
 		MEM32(eax + 0x30u) = opacity;
@@ -440,7 +440,7 @@ uint32_t vcMaterialGetTexture(uint32_t handle, uint32_t index)
 	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		return MEM32(index * 4u + 0x50u);
 	vcObjectCacheHandle = handle_2;
-	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 	vcObjectCacheData = eax;
 	return MEM32(eax + index * 4u + 0x50u);
 }

@@ -14,7 +14,7 @@
    (+0x78) with its transform (+0x24) through the box test at 0x11B5B0. */
 uint32_t vcVolumeObjectRayIntersect(uint32_t handle, uint32_t ray, uint32_t hit)
 {
-	uint32_t ecx = 0, edx = 0, handle_2 = 0, hit_2 = 0, ray_2 = 0;
+	uint32_t ecx = 0, handle_2 = 0, hit_2 = 0, ray_2 = 0, vc_class = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -23,9 +23,9 @@ uint32_t vcVolumeObjectRayIntersect(uint32_t handle, uint32_t ray, uint32_t hit)
 			ecx = 0u;
 		else
 		{
-			edx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = handle_2;
-			ecx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			ecx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = ecx;
 		}
 	}
@@ -40,7 +40,7 @@ uint32_t vcVolumeObjectRayIntersect(uint32_t handle, uint32_t ray, uint32_t hit)
    object's fields at +0x78 and +0x24, the handle and arg1. */
 uint32_t vcVolumeObjectSweepHit(uint32_t handle, uint32_t trace)
 {
-	uint32_t eax = 0, edx = 0, handle_2 = 0, trace_2 = 0;
+	uint32_t eax = 0, handle_2 = 0, trace_2 = 0, vc_class = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -49,9 +49,9 @@ uint32_t vcVolumeObjectSweepHit(uint32_t handle, uint32_t trace)
 			eax = 0u;
 		else
 		{
-			edx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = eax;
 		}
 	}
@@ -118,7 +118,7 @@ uint32_t vcVolumeObject_Load(uint32_t handle, uint32_t file, uint32_t object)
    scene object. Hands back the new record. */
 uint32_t vcVolumeObject_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t ebx = 0, edx = 0, handle_2 = 0, vc_scene_object = 0;
+	uint32_t ebx = 0, handle_2 = 0, vc_class = 0, vc_scene_object = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -127,9 +127,9 @@ uint32_t vcVolumeObject_Copy(uint32_t handle, uint32_t source)
 			ebx = 0u;
 		else
 		{
-			edx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = handle_2;
-			ebx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			ebx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = ebx;
 		}
 	}
@@ -153,7 +153,7 @@ uint32_t ObjectCacheGetData(uint32_t handle)
 	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		return 0u;
 	vcObjectCacheHandle = handle_2;
-	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 	vcObjectCacheData = eax;
 	return eax;
 }
@@ -235,7 +235,7 @@ uint32_t vcVolumeObjectSetHitBounds(uint32_t handle, uint32_t bounds)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 			vcObjectCacheData = eax;
 		}
 	}
@@ -265,7 +265,7 @@ void SceneObjectGetBounds(uint32_t handle, uint32_t bounds)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 			vcObjectCacheData = eax;
 		}
 	}

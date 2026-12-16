@@ -17,7 +17,7 @@
    the caller keeps in ebx. LinkNodeMoveAlongSpline uses it to aim the entity along its path. */
 void SplineGetDirection(uint32_t ebx, uint32_t esi, uint32_t handle, uint32_t direction, uint32_t parameter)
 {
-	uint32_t eax = 0, ebx_2 = 0, ecx = 0, edx = 0, esi_2 = 0, frame = 0, handle_2 = 0, ignored = 0;
+	uint32_t eax = 0, ebx_2 = 0, ecx = 0, edx = 0, esi_2 = 0, frame = 0, handle_2 = 0, ignored = 0, vc_class = 0, vc_instance = 0;
 	uint32_t stack_1FFFF8 = 0, saved_direction = 0;
 	float stack = 0;
 	uint32_t t1 = 0;
@@ -27,8 +27,8 @@ void SplineGetDirection(uint32_t ebx, uint32_t esi, uint32_t handle, uint32_t di
 	frame = g_esp;
 	saved_direction = direction;
 	handle_2 = handle;
-	edx = vcObjectCacheHandle;
-	if (handle_2 != edx)
+	vc_instance = vcObjectCacheHandle;
+	if (handle_2 != vc_instance)
 	{
 		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		{
@@ -37,10 +37,10 @@ void SplineGetDirection(uint32_t ebx, uint32_t esi, uint32_t handle, uint32_t di
 		}
 		else
 		{
-			edx = handle_2;
-			ecx = vcClassByType(handle_2 >> 16);
-			vcObjectCacheHandle = edx;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			vc_instance = handle_2;
+			vc_class = vcClassByType(handle_2 >> 16);
+			vcObjectCacheHandle = vc_instance;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = eax;
 			ecx = eax;
 		}
@@ -54,15 +54,15 @@ void SplineGetDirection(uint32_t ebx, uint32_t esi, uint32_t handle, uint32_t di
 	ecx = MEM32(ecx + 0xBCu);
 	MEM32(frame + 0xCu) = ebx;
 	MEM32(frame + 8u) = esi;
-	if (ecx != edx)
+	if (ecx != vc_instance)
 	{
 		if (ecx == 0u || (ecx & ~0xFFFFFFu) != 0u)
 			esi_2 = 0u;
 		else
 		{
 			vcObjectCacheHandle = ecx;
-			edx = MEM32(vcClassByType(ecx >> 16) + 0x6Cu);
-			ecx = MEM32((ecx & 0xFFFFu) * 0x4Cu + edx);
+			vc_instance = vcClass_instances(vcClassByType(ecx >> 16));
+			ecx = MEM32((ecx & 0xFFFFu) * 0x4Cu + vc_instance);
 			vcObjectCacheData = ecx;
 			esi_2 = ecx;
 		}
@@ -73,15 +73,15 @@ void SplineGetDirection(uint32_t ebx, uint32_t esi, uint32_t handle, uint32_t di
 	stack_1FFFF8 = float_to_bits((float)f0);
 	MEMD(frame) = f0;
 	g_ecx = ecx;
-	g_edx = edx;
+	g_edx = vc_instance;
 	x86_call(crt_floor, 0x0012F06Au, 3, MEM32(frame), MEM32(frame + 4u), MEM32(frame + 8u));
 	ecx = g_ecx;
-	edx = g_edx;
+	vc_instance = g_edx;
 	f0_2 = x87_pop();
 	stack = (float)x87_round(x87_float(stack_1FFFF8) - f0_2);
 	MEMD(frame) = x87_float(stack_1FFFF8);
 	g_ecx = ecx;
-	g_edx = edx;
+	g_edx = vc_instance;
 	x86_call(crt_floor, 0x0012F07Eu, 3, MEM32(frame), MEM32(frame + 4u), MEM32(frame + 8u));
 	f0_2 = x87_pop();
 	eax = x87_ftol(f0_2);
@@ -261,7 +261,7 @@ uint32_t vcSpline_Copy(uint32_t handle, uint32_t source)
 		return ebx;
 	}
 	vcObjectCacheHandle = handle_2;
-	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 	vcObjectCacheData = eax;
 	ebx = eax;
 	vc_spline = source;
@@ -325,7 +325,7 @@ void SplineComputeBounds(uint32_t handle)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 			vcObjectCacheData = eax;
 			edi = eax;
 		}

@@ -367,53 +367,53 @@ typedef volatile struct
 void CinemaNodesDraw(uint32_t *p_eax, uint32_t *p_ecx)
 {
 	CinemaNodesDraw_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, frame = 0, game_object_family = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_esi = 0;
 	double ignored64 = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
 	local = (CinemaNodesDraw_Locals *)XBOX_PTR(frame);
-	eax = GameObjectFamilies(11);
-	ebx = MEM32(eax + 0x54u);
+	game_object_family = GameObjectFamilies(11);
+	ebx = GameObjectFamily_types(game_object_family)[17];
 	esi = MEM32(ebx + 0x28u);
 	ebp = 0u;
 	saved_esi = esi;
 	if ((int32_t)esi <= 0)
 	{
 		g_esp = g_esp + 0x10u;
-		*p_eax = eax;
+		*p_eax = game_object_family;
 		return;
 	}
 	do
 	{
-		eax = MEM32((MEM32(ebx) + 0x1Cu) * ebp + MEM32(ebx + 0x24u));
-		if ((int32_t)(eax & 0x7F800000u) > 0)
+		game_object_family = MEM32((MEM32(ebx) + 0x1Cu) * ebp + MEM32(ebx + 0x24u));
+		if ((int32_t)(game_object_family & 0x7F800000u) > 0)
 		{
-			if (eax != GameObjectLastHandle)
-				GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
+			if (game_object_family != GameObjectLastHandle)
+				GameObjectFromHandle(game_object_family, &game_object_family, &ignored, &ignored_2);
 			else
-				eax = GameObjectLastObject;
-			*p_ecx = MEM32(eax + 0xECu);
+				game_object_family = GameObjectLastObject;
+			*p_ecx = MEM32(game_object_family + 0xECu);
 			if (*p_ecx != 0u)
 			{
-				edi = eax + 0xD0u;
-				ListGetFirst(edi, &eax, p_ecx);
-				if (eax != 0u)
+				edi = game_object_family + 0xD0u;
+				ListGetFirst(edi, &game_object_family, p_ecx);
+				if (game_object_family != 0u)
 				{
 					do
 					{
-						if (MEM32(eax + 0x28u) == 1u)
+						if (MEM32(game_object_family + 0x28u) == 1u)
 						{
-							ecx = MEM32(eax);
+							ecx = MEM32(game_object_family);
 							if (ecx != 2u)
 							{
 								if (ecx == 3u || ecx == 5u)
-									ScreenElementSendDraw(MEM32(eax + 0x10u), 0u);
+									ScreenElementSendDraw(MEM32(game_object_family + 0x10u), 0u);
 							}
 							else
 							{
-								esi = MEM32(eax + 0x10u);
+								esi = MEM32(game_object_family + 0x10u);
 								vcRectCopy(frame, vcScreenRect_VA);
 								local->at_4 = local->at_C - 0x3Cu;
 								ignored64 = vcTextSetSize(float_to_bits((float)(double)(int32_t)MEM32(esi + 0x118u)));
@@ -421,8 +421,8 @@ void CinemaNodesDraw(uint32_t *p_eax, uint32_t *p_ecx)
 								ignored64 = vcTextSetSize(0xBF800000u);
 							}
 						}
-						ListGetNext(edi, &eax, p_ecx);
-					} while (eax != 0u);
+						ListGetNext(edi, &game_object_family, p_ecx);
+					} while (game_object_family != 0u);
 					esi = saved_esi;
 				}
 			}
@@ -430,7 +430,7 @@ void CinemaNodesDraw(uint32_t *p_eax, uint32_t *p_ecx)
 		ebp++;
 	} while ((int32_t)ebp < (int32_t)esi);
 	g_esp = g_esp + 0x10u;
-	*p_eax = eax;
+	*p_eax = game_object_family;
 }
 
 /* Whether any CinemaNode is waiting to begin on its first update (flags bit 1), as an opening cinema
@@ -439,7 +439,7 @@ uint32_t CinemaNodeAnyAutoStart(void)
 {
 	uint32_t eax = 0, ebp = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0;
 
-	esi = MEM32(GameObjectFamilies(11) + 0x54u);
+	esi = GameObjectFamily_types(GameObjectFamilies(11))[17];
 	ebp = MEM32(esi + 0x28u);
 	edi = 0u;
 	if ((int32_t)ebp <= 0)
@@ -1685,7 +1685,7 @@ typedef volatile struct
 void SplineNodeCreateObjects(uint32_t edx, uint32_t node_handle)
 {
 	SplineNodeCreateObjects_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, frame = 0, ignored = 0, ignored_3 = 0, spline = 0, spline_object = 0, vc_spline = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, frame = 0, ignored = 0, ignored_3 = 0, spline = 0, spline_object = 0, vc_class = 0, vc_spline = 0;
 	uint32_t stack_DC = 0, saved_node_handle = 0;
 	uint32_t t1 = 0;
 	double f1 = 0, t2 = 0, t3 = 0, t4 = 0;
@@ -1699,9 +1699,9 @@ void SplineNodeCreateObjects(uint32_t edx, uint32_t node_handle)
 	if (spline_object != ecx && spline_object != 0u && (spline_object & ~0xFFFFFFu) == 0u)
 	{
 		ecx = spline_object;
-		esi = vcClassByType(spline_object >> 16);
+		vc_class = vcClassByType(spline_object >> 16);
 		vcObjectCacheHandle = ecx;
-		vcObjectCacheData = MEM32((spline_object & 0xFFFFu) * 0x4Cu + MEM32(esi + 0x6Cu));
+		vcObjectCacheData = MEM32((spline_object & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	}
 	spline = SplineNode_spline(edx);
 	if (spline != ecx)
@@ -1712,7 +1712,7 @@ void SplineNodeCreateObjects(uint32_t edx, uint32_t node_handle)
 			return;
 		}
 		vcObjectCacheHandle = spline;
-		vc_spline = MEM32((spline & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(spline >> 16) + 0x6Cu));
+		vc_spline = MEM32((spline & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(spline >> 16)));
 		vcObjectCacheData = vc_spline;
 		local->at_C[0] = vc_spline;
 		esi = vc_spline;
@@ -1881,7 +1881,7 @@ void SplineNodeSpawn(uint32_t handle, uint32_t node, uint32_t data, uint32_t ent
 /* Draws a spline node in the editor: what is under it, its box in red and its curve. */
 void SplineNodeDraw(uint32_t node, uint32_t data, uint32_t handle)
 {
-	uint32_t ecx = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, spline = 0, spline_node = 0, spline_object = 0, vc_spline_object = 0, vc_spline_object_2 = 0;
+	uint32_t ecx = 0, frame = 0, ignored = 0, ignored_2 = 0, spline = 0, spline_node = 0, spline_object = 0, vc_class = 0, vc_spline_object = 0, vc_spline_object_2 = 0;
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
@@ -1895,9 +1895,9 @@ void SplineNodeDraw(uint32_t node, uint32_t data, uint32_t handle)
 		else
 		{
 			ecx = spline_object;
-			edx = vcClassByType(spline_object >> 16);
+			vc_class = vcClassByType(spline_object >> 16);
 			vcObjectCacheHandle = ecx;
-			vc_spline_object = MEM32((spline_object & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			vc_spline_object = MEM32((spline_object & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = vc_spline_object;
 			vc_spline_object_2 = vc_spline_object;
 		}
@@ -1908,7 +1908,7 @@ void SplineNodeDraw(uint32_t node, uint32_t data, uint32_t handle)
 	if (spline != ecx && spline != 0u && (spline & ~0xFFFFFFu) == 0u)
 	{
 		vcObjectCacheHandle = spline;
-		vcObjectCacheData = MEM32((spline & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(spline >> 16) + 0x6Cu));
+		vcObjectCacheData = MEM32((spline & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(spline >> 16)));
 	}
 	GameObjectSendMessageToChildren(handle, data, &ignored, &ignored_2);
 	vcSceneObjectGetBounds(SplineNode_spline_object(spline_node), frame);
@@ -3207,7 +3207,7 @@ uint32_t PlayerStandInEntityNodeFindNthPlayer(uint32_t index)
 	uint32_t stack = 0, saved_index = 0;
 
 	saved_index = index;
-	edi = MEM32(GameObjectFamilies(11) + 0x14u);
+	edi = GameObjectFamily_types(GameObjectFamilies(11))[1];
 	ebp = MEM32(edi + 0x28u);
 	ebx = 0u;
 	stack = 0u;
@@ -3437,7 +3437,7 @@ uint32_t PlayerStandInEntityNodeFindByEntity(uint32_t entity)
 	uint32_t saved_entity = 0;
 
 	saved_entity = entity;
-	edi = MEM32(GameObjectFamilies(11) + 0x14u);
+	edi = GameObjectFamily_types(GameObjectFamilies(11))[1];
 	ebp = MEM32(edi + 0x28u);
 	ebx = 0u;
 	if ((int32_t)ebp <= 0)
@@ -3715,7 +3715,7 @@ typedef volatile struct
 void PlayerStandInEntityNodeSetState(uint32_t node, uint32_t node_handle, uint32_t data)
 {
 	PlayerStandInEntityNodeSetState_Locals *local = NULL;
-	uint32_t data_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_2 = 0, object_3 = 0, player_stand_in_entity_node_handle = 0;
+	uint32_t data_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, frame = 0, game_object_family = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_2 = 0, object_3 = 0, player_stand_in_entity_node_handle = 0;
 	uint32_t saved_ecx = 0, saved_data = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -3754,12 +3754,12 @@ void PlayerStandInEntityNodeSetState(uint32_t node, uint32_t node_handle, uint32
 	GameObjectSendMessage(0x2AFAu, player_stand_in_entity_node_handle, eax, saved_data, 4u, 0u, &ignored, &ignored_2, &ignored_3);
 	PlayerStandInEntityNodeGetObject(PlayerStandInEntityNode_source(node), &eax, &ignored_2);
 	object_3 = PlayerStandInEntityNode_object(node);
-	edx = GameObjectFamilies(7);
+	game_object_family = GameObjectFamilies(7);
 	local->at_0[0] = eax;
 	local->at_0[1] = object_3;
 	local->at_0[2] = player_stand_in_entity_node_handle;
 	local->at_0[3] = player_stand_in_entity_node_handle;
-	edi = MEM32(edx + 0x10u);
+	edi = GameObjectFamily_types(game_object_family)[0];
 	ecx = MEM32(edi + 0x28u);
 	ebx = 0u;
 	saved_ecx = ecx;
@@ -3776,7 +3776,7 @@ void PlayerStandInEntityNodeSetState(uint32_t node, uint32_t node_handle, uint32
 			ebx++;
 		} while ((int32_t)ebx < (int32_t)ecx);
 	}
-	edi = MEM32(GameObjectFamilies(11) + 0x30u);
+	edi = GameObjectFamily_types(GameObjectFamilies(11))[8];
 	ecx = MEM32(edi + 0x28u);
 	ebx = 0u;
 	saved_ecx = ecx;
@@ -4684,7 +4684,7 @@ uint32_t SpawnGroupNodeUpdate(uint32_t group_handle)
 								g_esp = g_esp + 0xA8u;
 								return eax;
 							}
-							edi = MEM32(GameObjectFamilies(11) + 0x4Cu);
+							edi = GameObjectFamily_types(GameObjectFamilies(11))[15];
 							ebx = MEM32(edi + 0x28u);
 							ebp = 0u;
 							MEM32(frame + 4u) = 0u;
@@ -5475,7 +5475,7 @@ uint32_t WaterNodesUpdateWithThunder(uint32_t ecx, uint32_t camera)
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (WaterNodesUpdateWithThunder_Locals *)XBOX_PTR(frame);
-	edi = MEM32(GameObjectFamilies(11) + 0x50u);
+	edi = GameObjectFamily_types(GameObjectFamilies(11))[16];
 	eax = MEM32(edi + 0x28u);
 	ebx = 0u;
 	saved_eax = eax;
@@ -5507,7 +5507,7 @@ uint32_t WaterNodesUpdateWithThunder(uint32_t ecx, uint32_t camera)
 					else
 					{
 						vcObjectCacheHandle = eax;
-						ecx = MEM32(vcClassByType(eax >> 16) + 0x6Cu);
+						ecx = vcClass_instances(vcClassByType(eax >> 16));
 						eax = MEM32((eax & 0xFFFFu) * 0x4Cu + ecx);
 						vcObjectCacheData = eax;
 					}
@@ -5558,7 +5558,7 @@ void WaterNodeFindObjectAtPoint(uint32_t point, uint32_t *p_eax, uint32_t *p_ecx
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
 	local = (WaterNodeFindObjectAtPoint_Locals *)XBOX_PTR(frame);
-	edi = MEM32(GameObjectFamilies(11) + 0x50u);
+	edi = GameObjectFamily_types(GameObjectFamilies(11))[16];
 	eax = MEM32(edi + 0x28u);
 	ebx = 0u;
 	saved_eax = eax;
@@ -5590,7 +5590,7 @@ void WaterNodeFindObjectAtPoint(uint32_t point, uint32_t *p_eax, uint32_t *p_ecx
 					if (eax != 0u && (eax & ~0xFFFFFFu) == 0u)
 					{
 						vcObjectCacheHandle = eax;
-						*p_ecx = MEM32(vcClassByType(eax >> 16) + 0x6Cu);
+						*p_ecx = vcClass_instances(vcClassByType(eax >> 16));
 						eax = MEM32((eax & 0xFFFFu) * 0x4Cu + *p_ecx);
 						vcObjectCacheData = eax;
 						if (eax != 0u)
@@ -5641,7 +5641,7 @@ void WaterObjectsRebuild(uint32_t primary_name, uint32_t secondary_name, uint32_
 	esi = 0u;
 	if (reregister != 0u)
 	{
-		edi = MEM32(GameObjectFamilies(11) + 0x50u);
+		edi = GameObjectFamily_types(GameObjectFamilies(11))[16];
 		ebx = MEM32(edi + 0x28u);
 		ebp = 0u;
 		if ((int32_t)esi < (int32_t)ebx)
@@ -5711,7 +5711,7 @@ void WaterObjectsRebuild(uint32_t primary_name, uint32_t secondary_name, uint32_
 	}
 	if (saved_reregister != esi)
 	{
-		edi = MEM32(GameObjectFamilies(11) + 0x50u);
+		edi = GameObjectFamily_types(GameObjectFamilies(11))[16];
 		ebx = MEM32(edi + 0x28u);
 		ebp = 0u;
 		if ((int32_t)ebx <= (int32_t)esi)
@@ -5803,7 +5803,7 @@ void WaterNodeInitialize(uint32_t node, uint32_t handle, uint32_t data)
 		return;
 	}
 	vcObjectCacheHandle = object;
-	eax = MEM32((object & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(object >> 16) + 0x6Cu));
+	eax = MEM32((object & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(object >> 16)));
 	vcObjectCacheData = eax;
 	if (eax != 0u)
 		MEM32(eax + 0x14Cu) = 0x1CFE1u;
@@ -6491,7 +6491,7 @@ void PathNodeGraphBuild(void)
 	local->at_40[4] = 0u;
 	local->at_0[5] = 0u;
 	x86_rep_stos32(frame + 0x18u, 0u, 0xAu);
-	ebp = MEM32(GameObjectFamilies(11) + 0x48u);
+	ebp = GameObjectFamily_types(GameObjectFamilies(11))[14];
 	eax = MEM32(ebp + 0x28u);
 	ecx = PathNodeCount;
 	saved_eax = eax;
@@ -7033,7 +7033,7 @@ uint32_t SkyNodesRender(uint32_t camera)
 	uint32_t stack = 0, saved_camera = 0;
 
 	saved_camera = camera;
-	edi = MEM32(GameObjectFamilies(11) + 0x44u);
+	edi = GameObjectFamily_types(GameObjectFamilies(11))[13];
 	ebp = MEM32(edi + 0x28u);
 	ebx = 0u;
 	if ((int32_t)ebp > 0)
@@ -7058,7 +7058,7 @@ uint32_t SkyNodesRender(uint32_t camera)
 		} while ((int32_t)ebx < (int32_t)ebp);
 	}
 	eax = GameObjectFamilies(11);
-	edi = MEM32(eax + 0x44u);
+	edi = GameObjectFamily_types(eax)[13];
 	ebp = MEM32(edi + 0x28u);
 	ebx = 0u;
 	if ((int32_t)ebp <= 0)
@@ -7299,7 +7299,7 @@ void CameraNodesBuildWorldTransforms(void)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0;
 
-	edi = MEM32(GameObjectFamilies(11) + 0x30u);
+	edi = GameObjectFamily_types(GameObjectFamilies(11))[8];
 	ebp = MEM32(edi + 0x28u);
 	ebx = 0u;
 	if ((int32_t)ebp <= 0)
@@ -7381,7 +7381,7 @@ void LightNodeUpdateQuadtree(uint32_t node)
 		return;
 	}
 	vcObjectCacheHandle = light;
-	vc_light = MEM32((light & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(light >> 16) + 0x6Cu));
+	vc_light = MEM32((light & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(light >> 16)));
 	vcObjectCacheData = vc_light;
 	if ((MEM8(vcLight_flags_VA(vc_light)) & 8u) != 0u)
 	{
@@ -7577,7 +7577,7 @@ void ModelNodeCreateSceneNodes(uint32_t node_handle, uint32_t node)
 	ModelNodeCreateSceneNodes_Locals *local = NULL;
 	uint8_t ecx_2 = 0;
 	uint16_t eax_2 = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0, ignored = 0, ignored_3 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle = 0, ignored = 0, ignored_3 = 0, vc_class = 0;
 	uint32_t saved_ecx = 0, stack_13C = 0, stack = 0, saved_node = 0, saved_node_handle = 0;
 
 	g_esp = g_esp - 0x134u;
@@ -7598,7 +7598,7 @@ void ModelNodeCreateSceneNodes(uint32_t node_handle, uint32_t node)
 		else
 		{
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 			vcObjectCacheData = eax;
 			stack = eax;
 		}
@@ -7685,10 +7685,10 @@ void ModelNodeCreateSceneNodes(uint32_t node_handle, uint32_t node)
 				}
 				else
 				{
-					eax = vcClassByType(esi >> 16);
+					vc_class = vcClassByType(esi >> 16);
 					edi = esi;
 					vcObjectCacheHandle = edi;
-					ecx = MEM32((esi & 0xFFFFu) * 0x4Cu + MEM32(eax + 0x6Cu));
+					ecx = MEM32((esi & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 					vcObjectCacheData = ecx;
 					edx = ecx;
 				}
@@ -7710,7 +7710,7 @@ void ModelNodeCreateSceneNodes(uint32_t node_handle, uint32_t node)
 					continue;
 				}
 				vcObjectCacheHandle = eax;
-				eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+				eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 				vcObjectCacheData = eax;
 				ecx = eax;
 			}
@@ -8867,7 +8867,7 @@ void CiviliansNodeUpdateEntryBounds(uint32_t node_handle, uint32_t volume_handle
    motions, random walking and running speeds, and the update installed. */
 void CiviliansNodeInitialize(uint32_t data, uint32_t handle, uint32_t node, uint32_t entry)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, scene_object = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, scene_object = 0, vc_class = 0, vc_instance = 0;
 	uint32_t saved_entry = 0;
 	uint32_t t1 = 0;
 	double f0 = 0;
@@ -8932,11 +8932,11 @@ void CiviliansNodeInitialize(uint32_t data, uint32_t handle, uint32_t node, uint
 	CiviliansSetMotion(CiviliansNode_scene_object(node), CiviliansNodeMotions(2), 2u);
 	CiviliansSetMotion(CiviliansNode_scene_object(node), CiviliansNodeMotions(3), 3u);
 	eax = CiviliansNodeMale01Object;
-	ecx = vcObjectCacheHandle;
-	if (eax == ecx)
+	vc_instance = vcObjectCacheHandle;
+	if (eax == vc_instance)
 	{
 		eax = vcObjectCacheData;
-		ecx = vcGeometryTrailSetMaterial(ecx, CiviliansNode_scene_object(node), MEM32(eax + 0xBCu));
+		vc_instance = vcGeometryTrailSetMaterial(vc_instance, CiviliansNode_scene_object(node), MEM32(eax + 0xBCu));
 		do
 		{
 			f0 = vcRandomCosmeticUnit();
@@ -8951,7 +8951,7 @@ void CiviliansNodeInitialize(uint32_t data, uint32_t handle, uint32_t node, uint
 	if (eax == ebx || (eax & ~0xFFFFFFu) != 0u)
 	{
 		eax = 0u;
-		ecx = vcGeometryTrailSetMaterial(ecx, CiviliansNode_scene_object(node), MEM32(eax + 0xBCu));
+		vc_instance = vcGeometryTrailSetMaterial(vc_instance, CiviliansNode_scene_object(node), MEM32(eax + 0xBCu));
 		do
 		{
 			f0 = vcRandomCosmeticUnit();
@@ -8963,12 +8963,12 @@ void CiviliansNodeInitialize(uint32_t data, uint32_t handle, uint32_t node, uint
 		MEM32(saved_entry + 8u) = SceneObjectUpdateCosmeticUnits_VA;
 		return;
 	}
-	edx = vcClassByType(((uint16_t)(CiviliansNodeMale01Object >> 16)));
+	vc_class = vcClassByType(((uint16_t)(CiviliansNodeMale01Object >> 16)));
 	vcObjectCacheHandle = eax;
-	ecx = MEM32(edx + 0x6Cu);
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + ecx);
+	vc_instance = vcClass_instances(vc_class);
+	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vc_instance);
 	vcObjectCacheData = eax;
-	ecx = vcGeometryTrailSetMaterial(ecx, CiviliansNode_scene_object(node), MEM32(eax + 0xBCu));
+	vc_instance = vcGeometryTrailSetMaterial(vc_instance, CiviliansNode_scene_object(node), MEM32(eax + 0xBCu));
 	do
 	{
 		f0 = vcRandomCosmeticUnit();
@@ -9012,7 +9012,7 @@ void CiviliansNodeDrawOutlines(uint32_t own_handle, uint32_t node, uint32_t draw
 	eax = MEM32(ebx + 0xD0u);
 	if (eax == 0u)
 	{
-		ebx = MEM32(GameObjectFamilies(11) + 0x14u);
+		ebx = GameObjectFamily_types(GameObjectFamilies(11))[1];
 		ecx = MEM32(ebx + 0x28u);
 		edi = 0u;
 		local->at_40 = ecx;
@@ -10048,7 +10048,7 @@ void SoundNodeDrawRangeOutline(uint32_t node, uint32_t data, uint32_t node_handl
 		else
 		{
 			vcObjectCacheHandle = sound;
-			vc_sound = MEM32((sound & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(sound >> 16) + 0x6Cu));
+			vc_sound = MEM32((sound & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(sound >> 16)));
 			vcObjectCacheData = vc_sound;
 		}
 	}
@@ -10105,7 +10105,7 @@ void SoundNodeApplyState(uint32_t data, uint32_t handle, uint32_t edx, uint32_t 
 		else
 		{
 			vcObjectCacheHandle = sound_2;
-			edx = MEM32(vcClassByType(sound_2 >> 16) + 0x6Cu);
+			edx = vcClass_instances(vcClassByType(sound_2 >> 16));
 			vc_sound = MEM32((sound_2 & 0xFFFFu) * 0x4Cu + edx);
 			vcObjectCacheData = vc_sound;
 		}
@@ -10254,7 +10254,7 @@ void EffectNodeApplyState(uint32_t node, uint32_t handle, uint32_t data)
 		else
 		{
 			vcObjectCacheHandle = effect_handle;
-			vc_particle_system = MEM32((effect_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(effect_handle >> 16) + 0x6Cu));
+			vc_particle_system = MEM32((effect_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(effect_handle >> 16)));
 			vcObjectCacheData = vc_particle_system;
 			vc_particle_system_2 = vc_particle_system;
 		}

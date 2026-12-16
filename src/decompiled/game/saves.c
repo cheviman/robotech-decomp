@@ -37,15 +37,15 @@ void SavedGamesResetSlots(void)
 uint32_t SavedGamesContainsName(uint32_t slot, uint32_t name)
 {
 	uint32_t carry = 0;
-	uint8_t eax_2 = 0, edx_2 = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint8_t eax_2 = 0, edx = 0;
+	uint32_t device_saved_games = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0;
 	uint8_t t1 = 0, t3 = 0;
 	uint32_t t2 = 0;
 
-	edx = StorageDeviceSavedGames;
+	device_saved_games = StorageDeviceSavedGames;
 	slot = slot * 0x370Cu;
-	ebp = MEM32(slot + edx + 0x3700u);
-	slot += edx;
+	ebp = MEM32(slot + device_saved_games + 0x3700u);
+	slot += device_saved_games;
 	eax = 0u;
 	edi = 0u;
 	if ((int32_t)ebp <= 0)
@@ -58,7 +58,7 @@ uint32_t SavedGamesContainsName(uint32_t slot, uint32_t name)
 		for (;;)
 		{
 			eax_2 = MEM8(ecx);
-			edx_2 = (uint8_t)eax_2;
+			edx = (uint8_t)eax_2;
 			t1 = MEM8(esi);
 			carry = eax_2 < t1;
 			if (eax_2 != t1)
@@ -68,10 +68,10 @@ uint32_t SavedGamesContainsName(uint32_t slot, uint32_t name)
 				ecx = t2 + 1u - carry;
 				break;
 			}
-			if (edx_2 != 0u)
+			if (edx != 0u)
 			{
 				eax_2 = MEM8(ecx + 1u);
-				edx_2 = (uint8_t)eax_2;
+				edx = (uint8_t)eax_2;
 				t3 = MEM8(esi + 1u);
 				carry = eax_2 < t3;
 				if (eax_2 != t3)
@@ -83,7 +83,7 @@ uint32_t SavedGamesContainsName(uint32_t slot, uint32_t name)
 				}
 				ecx += 2u;
 				esi += 2u;
-				if (edx_2 != 0u)
+				if (edx != 0u)
 					continue;
 			}
 			ecx = 0u;
@@ -174,7 +174,7 @@ void SavedGameDelete(uint32_t arg0, uint32_t arg1)
    and StorageDeviceGetReadBufferSize until it finds the first device to process. */
 uint32_t SavedGamesScanFirstDevice(void)
 {
-	uint32_t eax = 0, ebp = 0, ecx = 0, edx = 0, esi = 0;
+	uint32_t device_saved_games = 0, eax = 0, ebp = 0, ecx = 0, esi = 0;
 
 	ecx = StorageDeviceSavedGamesCount;
 	eax = 0u;
@@ -183,17 +183,17 @@ uint32_t SavedGamesScanFirstDevice(void)
 	SavedGamesScanDevice = 0u;
 	if ((int32_t)ecx <= 0)
 		return ebp;
-	edx = StorageDeviceSavedGames;
+	device_saved_games = StorageDeviceSavedGames;
 	esi = 0xFFFFFFFFu;
 	for (;;)
 	{
-		MEM32(eax * 0x370Cu + edx + 0x3704u) = 0u;
+		MEM32(eax * 0x370Cu + device_saved_games + 0x3704u) = 0u;
 		eax = StorageDeviceGetPresent(eax);
 		if (eax == 0u)
 		{
 			eax = SavedGamesScanDevice;
-			edx = StorageDeviceSavedGames;
-			ecx = eax * 0x370Cu + edx;
+			device_saved_games = StorageDeviceSavedGames;
+			ecx = eax * 0x370Cu + device_saved_games;
 			MEM32(ecx + 0x3700u) = esi;
 			MEM32(ecx + 0x3704u) = 1u;
 		}
@@ -203,8 +203,8 @@ uint32_t SavedGamesScanFirstDevice(void)
 			if (eax != 0u)
 				break;
 			eax = SavedGamesScanDevice;
-			edx = StorageDeviceSavedGames;
-			ecx = eax * 0x370Cu + edx;
+			device_saved_games = StorageDeviceSavedGames;
+			ecx = eax * 0x370Cu + device_saved_games;
 			MEM32(ecx + 0x3700u) = esi;
 			MEM32(ecx + 0x3704u) = 2u;
 		}
@@ -218,9 +218,9 @@ uint32_t SavedGamesScanFirstDevice(void)
 	StorageDeviceScanSaveGames(SavedGamesScanDevice);
 	eax = StorageDeviceGetFreeSpace(SavedGamesScanDevice);
 	ecx = SavedGamesScanDevice;
-	edx = StorageDeviceSavedGames;
-	MEM32(ecx * 0x370Cu + edx + 0x3708u) = eax;
-	esi = ecx * 0x370Cu + edx;
+	device_saved_games = StorageDeviceSavedGames;
+	MEM32(ecx * 0x370Cu + device_saved_games + 0x3708u) = eax;
+	esi = ecx * 0x370Cu + device_saved_games;
 	eax = StorageDeviceGetReadBufferSize(ecx);
 	if (MEM32(esi + 0x3708u) < eax + 0x2E4u)
 		MEM32(esi + 0x3704u) = 3u;
@@ -232,23 +232,23 @@ uint32_t SavedGamesScanFirstDevice(void)
    advances SavedGamesScanDevice and decrements SavedGamesScanDevicesLeft. */
 uint32_t SavedGamesScanNextDevice(void)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0;
+	uint32_t device_saved_games = 0, eax = 0, ecx = 0, esi = 0;
 
 	eax = SavedGamesScanDevice;
 	ecx = 0u;
 	if (StorageDeviceSavedGamesCount <= (int32_t)eax)
 		return ecx;
-	edx = StorageDeviceSavedGames;
+	device_saved_games = StorageDeviceSavedGames;
 	esi = 0xFFFFFFFFu;
 	for (;;)
 	{
-		MEM32(eax * 0x370Cu + edx + 0x3704u) = 0u;
+		MEM32(eax * 0x370Cu + device_saved_games + 0x3704u) = 0u;
 		eax = StorageDeviceGetPresent(eax);
 		if (eax == 0u)
 		{
 			eax = SavedGamesScanDevice;
-			edx = StorageDeviceSavedGames;
-			ecx = eax * 0x370Cu + edx;
+			device_saved_games = StorageDeviceSavedGames;
+			ecx = eax * 0x370Cu + device_saved_games;
 			MEM32(ecx + 0x3700u) = esi;
 			MEM32(ecx + 0x3704u) = 1u;
 		}
@@ -258,8 +258,8 @@ uint32_t SavedGamesScanNextDevice(void)
 			if (eax != 0u)
 				break;
 			eax = SavedGamesScanDevice;
-			edx = StorageDeviceSavedGames;
-			ecx = eax * 0x370Cu + edx;
+			device_saved_games = StorageDeviceSavedGames;
+			ecx = eax * 0x370Cu + device_saved_games;
 			MEM32(ecx + 0x3700u) = esi;
 			MEM32(ecx + 0x3704u) = 2u;
 		}
@@ -273,9 +273,9 @@ uint32_t SavedGamesScanNextDevice(void)
 	StorageDeviceScanSaveGames(SavedGamesScanDevice);
 	eax = StorageDeviceGetFreeSpace(SavedGamesScanDevice);
 	ecx = SavedGamesScanDevice;
-	edx = StorageDeviceSavedGames;
-	MEM32(ecx * 0x370Cu + edx + 0x3708u) = eax;
-	esi = ecx * 0x370Cu + edx;
+	device_saved_games = StorageDeviceSavedGames;
+	MEM32(ecx * 0x370Cu + device_saved_games + 0x3708u) = eax;
+	esi = ecx * 0x370Cu + device_saved_games;
 	eax = StorageDeviceGetReadBufferSize(ecx);
 	if (MEM32(esi + 0x3708u) < eax + 0x2E4u)
 		MEM32(esi + 0x3704u) = 3u;
@@ -290,7 +290,7 @@ uint32_t SavedGamesScanNextDevice(void)
    device status to 1, 2 or 3 and SavedGamesTask to 3 while checking. */
 void SavedGamesCheckDevice(uint32_t device_index)
 {
-	uint32_t device_index_2 = 0, eax = 0, ecx = 0, edi = 0;
+	uint32_t device_index_2 = 0, device_saved_games = 0, device_saved_games_2 = 0, eax = 0, edi = 0;
 
 	device_index_2 = device_index;
 	SavedGamesTask = 3u;
@@ -308,17 +308,17 @@ void SavedGamesCheckDevice(uint32_t device_index)
 	eax = StorageDeviceIsReady(device_index_2);
 	if (eax == 0u)
 	{
-		eax = StorageDeviceSavedGames;
-		MEM32(edi + eax + 0x3700u) = 0xFFFFFFFFu;
-		MEM32(edi + eax + 0x3704u) = 2u;
+		device_saved_games = StorageDeviceSavedGames;
+		MEM32(edi + device_saved_games + 0x3700u) = 0xFFFFFFFFu;
+		MEM32(edi + device_saved_games + 0x3704u) = 2u;
 		SavedGamesTask = 0u;
 		return;
 	}
 	StorageDeviceScanSaveGames(device_index_2);
 	eax = StorageDeviceGetFreeSpace(device_index_2);
-	ecx = StorageDeviceSavedGames;
-	MEM32(edi + ecx + 0x3708u) = eax;
-	edi += ecx;
+	device_saved_games_2 = StorageDeviceSavedGames;
+	MEM32(edi + device_saved_games_2 + 0x3708u) = eax;
+	edi += device_saved_games_2;
 	eax = StorageDeviceGetReadBufferSize(device_index_2);
 	if (eax + 0x2E4u <= MEM32(edi + 0x3708u))
 		return;
@@ -351,7 +351,7 @@ typedef volatile struct
 uint32_t SavedGamesFillDeviceEntry(uint32_t device_index)
 {
 	SavedGamesFillDeviceEntry_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, esi = 0, frame = 0;
+	uint32_t device_saved_games = 0, eax = 0, ebp = 0, esi = 0, frame = 0;
 	uint32_t t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x98u;
@@ -361,29 +361,29 @@ uint32_t SavedGamesFillDeviceEntry(uint32_t device_index)
 	eax = StorageDeviceGetPresent(device_index);
 	if (eax == 0u)
 	{
-		eax = StorageDeviceSavedGames;
+		device_saved_games = StorageDeviceSavedGames;
 		esi = device_index * 0x370Cu;
-		MEM32(esi + eax + 0x3700u) = 0xFFFFFFFFu;
-		MEM32(esi + eax + 0x3704u) = 1u;
+		MEM32(esi + device_saved_games + 0x3700u) = 0xFFFFFFFFu;
+		MEM32(esi + device_saved_games + 0x3704u) = 1u;
 	}
 	else
 	{
 		eax = StorageDeviceIsReady(device_index);
 		esi = device_index * 0x370Cu;
 		t1 = eax;
-		eax = StorageDeviceSavedGames;
+		device_saved_games = StorageDeviceSavedGames;
 		if (t1 == 0u)
 		{
-			MEM32(esi + eax + 0x3700u) = 0xFFFFFFFFu;
-			MEM32(esi + eax + 0x3704u) = 2u;
+			MEM32(esi + device_saved_games + 0x3700u) = 0xFFFFFFFFu;
+			MEM32(esi + device_saved_games + 0x3704u) = 2u;
 		}
 		else
 		{
 			t2 = SavedGamesScanLeft;
-			MEM32(esi + eax + 0x3704u) = 0u;
+			MEM32(esi + device_saved_games + 0x3704u) = 0u;
 			if (t2 == 0x10u)
-				MEM32(esi + eax + 0x3704u) = 3u;
-			ebp = esi + eax;
+				MEM32(esi + device_saved_games + 0x3704u) = 3u;
+			ebp = esi + device_saved_games;
 			eax = StorageDeviceGetReadBufferSize(device_index);
 			if (MEM32(ebp + 0x3708u) < eax + 0x2E4u)
 				MEM32(ebp + 0x3704u) = 3u;
@@ -399,11 +399,11 @@ uint32_t SavedGamesFillDeviceEntry(uint32_t device_index)
 	}
 	StorageDeviceCopyFileEntry(device_index, 0u, frame);
 	x86_call(crt_strncpy, 0x0002E975u, 3, esi + StorageDeviceSavedGames, frame, 0x80u);
-	eax = StorageDeviceSavedGames;
-	MEM8(esi + eax + 0x80u) = 0u;
-	MEM32(esi + eax + 0x82u) = local->at_8C[0];
-	MEM32(esi + eax + 0x86u) = local->at_8C[1];
-	x86_call(StorageDeviceReadSaveGame_port, 0x0002E9B6u, 4, device_index, 0u, esi + eax + 0x8Cu, local->at_80);
+	device_saved_games = StorageDeviceSavedGames;
+	MEM8(esi + device_saved_games + 0x80u) = 0u;
+	MEM32(esi + device_saved_games + 0x82u) = local->at_8C[0];
+	MEM32(esi + device_saved_games + 0x86u) = local->at_8C[1];
+	x86_call(StorageDeviceReadSaveGame_port, 0x0002E9B6u, 4, device_index, 0u, esi + device_saved_games + 0x8Cu, local->at_80);
 	g_esp = g_esp + 0x98u;
 	return 1u;
 }
@@ -422,7 +422,7 @@ typedef volatile struct
 uint32_t SavedGamesReadDeviceGame(uint32_t device_index)
 {
 	SavedGamesReadDeviceGame_Locals *local = NULL;
-	uint32_t eax = 0, edi = 0, esi = 0, frame = 0;
+	uint32_t device_saved_games = 0, edi = 0, esi = 0, frame = 0;
 
 	g_esp = g_esp - 0x98u;
 	frame = g_esp;
@@ -437,11 +437,11 @@ uint32_t SavedGamesReadDeviceGame(uint32_t device_index)
 	StorageDeviceCopyFileEntry(device_index, edi, frame);
 	esi += edi * 0x370u;
 	x86_call(crt_strncpy, 0x0002EA2Fu, 3, esi + StorageDeviceSavedGames, frame, 0x80u);
-	eax = StorageDeviceSavedGames;
-	MEM8(esi + eax + 0x80u) = 0u;
-	MEM32(esi + eax + 0x82u) = local->at_8C[0];
-	MEM32(esi + eax + 0x86u) = local->at_8C[1];
-	x86_call(StorageDeviceReadSaveGame_port, 0x0002EA6Fu, 4, device_index, edi, esi + eax + 0x8Cu, local->at_80);
+	device_saved_games = StorageDeviceSavedGames;
+	MEM8(esi + device_saved_games + 0x80u) = 0u;
+	MEM32(esi + device_saved_games + 0x82u) = local->at_8C[0];
+	MEM32(esi + device_saved_games + 0x86u) = local->at_8C[1];
+	x86_call(StorageDeviceReadSaveGame_port, 0x0002EA6Fu, 4, device_index, edi, esi + device_saved_games + 0x8Cu, local->at_80);
 	g_esp = g_esp + 0x98u;
 	return 1u;
 }
@@ -452,7 +452,7 @@ uint32_t SavedGamesReadDeviceGame(uint32_t device_index)
 uint32_t SavedGamesTaskUpdate(void)
 {
 	uint8_t ecx = 0;
-	uint32_t device_index = 0, eax = 0, ebx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t device_index = 0, device_saved_games = 0, eax = 0, ebx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	uint32_t stack = 0;
 	uint32_t t1 = 0;
 	double f0 = 0;
@@ -635,9 +635,9 @@ uint32_t SavedGamesTaskUpdate(void)
 	case 14:
 		esi = MEM32(SavedGamesEventDevice * 0x370Cu + StorageDeviceSavedGames + 0x3700u);
 		vcStringManagerGetText(edi, 0x7EFu, &eax, &ignored, &ignored_2);
-		edi = StorageDeviceSavedGames;
+		device_saved_games = StorageDeviceSavedGames;
 		edx = esi * 0x370u;
-		esi = SavedGamesEventDevice * 0x370Cu + edx + edi + 0x94u;
+		esi = SavedGamesEventDevice * 0x370Cu + edx + device_saved_games + 0x94u;
 		do
 		{
 			ecx = MEM8(eax);
@@ -645,10 +645,10 @@ uint32_t SavedGamesTaskUpdate(void)
 			esi++;
 			eax++;
 		} while (ecx != ebx);
-		MEM32(SavedGamesEventDevice * 0x370Cu + edx + edi + 0x2E4u) = 0xFFFFFFFFu;
+		MEM32(SavedGamesEventDevice * 0x370Cu + edx + device_saved_games + 0x2E4u) = 0xFFFFFFFFu;
 		if ((int32_t)ebx < SavedGamesScanLeft)
 		{
-			eax = SavedGamesEventDevice * 0x370Cu + edi + 0x3700u;
+			eax = SavedGamesEventDevice * 0x370Cu + device_saved_games + 0x3700u;
 			MEM32(eax) = MEM32(eax) + 1u;
 			SavedGamesScanLeft = SavedGamesScanLeft - 1u;
 		}

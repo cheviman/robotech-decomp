@@ -570,7 +570,7 @@ void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 							if (!L_113BB7)
 							{
 								vcObjectCacheHandle = eax;
-								eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+								eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 								vcObjectCacheData = eax;
 								ebx = eax;
 							}

@@ -104,7 +104,7 @@ void vcLineEffectDrawStreaks(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32
 		else
 		{
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 			vcObjectCacheData = eax;
 			local->at_128[2] = eax;
 		}
@@ -491,7 +491,7 @@ void vcLineEffectDrawQuads(uint32_t handle, uint32_t view, uint32_t *p_eax, uint
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 			vcObjectCacheData = eax;
 			local->at_14[1] = eax;
 		}
@@ -728,7 +728,7 @@ void vcLineEffectDrawQuads(uint32_t handle, uint32_t view, uint32_t *p_eax, uint
 /* Draws a line effect: quads when its mode is 2, else streaks. */
 uint32_t vcLineEffectDraw(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, ignored = 0;
+	uint32_t eax = 0, ecx = 0, ignored = 0, vc_class = 0;
 
 	eax = arg0;
 	if (eax != vcObjectCacheHandle)
@@ -737,9 +737,9 @@ uint32_t vcLineEffectDraw(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t 
 			ecx = 0u;
 		else
 		{
-			edx = vcClassByType(eax >> 16);
+			vc_class = vcClassByType(eax >> 16);
 			vcObjectCacheHandle = eax;
-			ecx = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			ecx = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = ecx;
 		}
 	}
@@ -822,15 +822,15 @@ uint32_t vcLineEffect_GetSize(void)
    spread. */
 void vcLineEffectInitRandomPoints(uint32_t edx, uint32_t handle, uint32_t count)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, handle_2 = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, edx_2 = 0, esi = 0, handle_2 = 0, vc_instance = 0;
 	uint32_t saved_edx = 0;
 	uint32_t t1 = 0;
 	double f0 = 0;
 
 	handle_2 = handle;
-	ecx = vcObjectCacheHandle;
+	vc_instance = vcObjectCacheHandle;
 	edi = 0u;
-	if (handle_2 != ecx)
+	if (handle_2 != vc_instance)
 	{
 		if (handle_2 == edi || (handle_2 & ~0xFFFFFFu) != 0u)
 			esi = 0u;
@@ -838,8 +838,8 @@ void vcLineEffectInitRandomPoints(uint32_t edx, uint32_t handle, uint32_t count)
 		{
 			vcObjectCacheHandle = handle_2;
 			edx = vcClassByType(handle_2 >> 16);
-			ecx = MEM32(edx + 0x6Cu);
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + ecx);
+			vc_instance = vcClass_instances(edx);
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vc_instance);
 			vcObjectCacheData = eax;
 			esi = eax;
 		}
@@ -851,7 +851,7 @@ void vcLineEffectInitRandomPoints(uint32_t edx, uint32_t handle, uint32_t count)
 	{
 		g_edx = edx;
 		x86_call(crt_free, 0x0013F29Du, 1, eax);
-		ecx = g_ecx;
+		vc_instance = g_ecx;
 		MEM32(esi + 0x40u) = edi;
 		MEM32(esi + 0x14u) = edi;
 	}
@@ -861,11 +861,11 @@ void vcLineEffectInitRandomPoints(uint32_t edx, uint32_t handle, uint32_t count)
 	edx_2 = MEM32(esi + 0x10u);
 	saved_edx = edx_2;
 	MEM32(esi + 0x14u) = ebx;
-	g_ecx = ecx;
+	g_ecx = vc_instance;
 	g_edx = edx_2;
 	x86_call(crt_calloc, 0x0013F2C9u, 2, ebx, 0xCu);
 	eax = g_eax;
-	ecx = g_ecx;
+	vc_instance = g_ecx;
 	MEM32(esi + 0x40u) = eax;
 	if ((int32_t)edi < (int32_t)ebx)
 	{
@@ -874,8 +874,8 @@ void vcLineEffectInitRandomPoints(uint32_t edx, uint32_t handle, uint32_t count)
 			f0 = vcRandomCosmeticUnit();
 			MEMF(edi + MEM32(esi + 0x40u)) = (float)x87_round(f0 * x87_float(saved_edx));
 			f0 = vcRandomCosmeticUnit();
-			ecx = MEM32(esi + 0x40u);
-			MEMF(ecx + edi + 4u) = (float)x87_round(f0 * x87_float(saved_edx));
+			vc_instance = MEM32(esi + 0x40u);
+			MEMF(vc_instance + edi + 4u) = (float)x87_round(f0 * x87_float(saved_edx));
 			f0 = vcRandomCosmeticUnit();
 			edi += 0xCu;
 			t1 = ebx;
@@ -898,7 +898,7 @@ uint32_t vcLineEffectSetMaterial(uint32_t handle, uint32_t object_handle)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 			vcObjectCacheData = eax;
 			esi = eax;
 		}

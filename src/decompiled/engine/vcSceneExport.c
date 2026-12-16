@@ -125,7 +125,7 @@ uint32_t vcSceneExport_Reload(uint32_t file, uint32_t object)
    back the new record. */
 uint32_t vcSceneExport_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle_2 = 0, object_count = 0, vc_scene_export = 0;
+	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, esi = 0, handle_2 = 0, object_count = 0, vc_class = 0, vc_scene_export = 0;
 	uint32_t stack = 0;
 
 	handle_2 = handle;
@@ -135,9 +135,9 @@ uint32_t vcSceneExport_Copy(uint32_t handle, uint32_t source)
 			ebp = 0u;
 		else
 		{
-			edx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = handle_2;
-			ebp = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			ebp = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = ebp;
 		}
 	}

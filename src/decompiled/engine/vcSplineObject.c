@@ -84,7 +84,7 @@ uint32_t vcSplineObjectGetSubdivisions(void)
    new object. */
 uint32_t vcSplineObject_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t ebx = 0, ecx = 0, handle_2 = 0;
+	uint32_t ebx = 0, handle_2 = 0, vc_class = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -93,9 +93,9 @@ uint32_t vcSplineObject_Copy(uint32_t handle, uint32_t source)
 			ebx = 0u;
 		else
 		{
-			ecx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = handle_2;
-			ebx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			ebx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = ebx;
 		}
 	}
@@ -113,7 +113,7 @@ uint32_t vcSplineObject_Copy(uint32_t handle, uint32_t source)
 uint32_t vcSplineObjectQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 {
 	uint32_t zero = 0;
-	uint32_t draw_record = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0;
+	uint32_t draw_record = 0, ebp = 0, ebx = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, vc_class = 0;
 	uint32_t saved_view = 0;
 
 	g_esp = g_esp - 0x60u;
@@ -127,9 +127,9 @@ uint32_t vcSplineObjectQueueDraw(uint32_t handle, uint32_t view, uint32_t visibl
 			esi = 0u;
 		else
 		{
-			ecx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = handle_2;
-			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = esi;
 		}
 	}
@@ -193,7 +193,7 @@ void SplineObjectSetSpline(uint32_t handle, uint32_t spline)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 			vcObjectCacheData = eax;
 			esi = eax;
 		}
@@ -213,7 +213,7 @@ void SplineObjectSetSpline(uint32_t handle, uint32_t spline)
 			else
 			{
 				vcObjectCacheHandle = spline_2;
-				eax = MEM32((spline_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(spline_2 >> 16) + 0x6Cu));
+				eax = MEM32((spline_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(spline_2 >> 16)));
 				vcObjectCacheData = eax;
 			}
 		}
@@ -251,7 +251,7 @@ uint32_t SplineObjectGetSpline(uint32_t handle)
 	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		return MEM32(0xBCu);
 	vcObjectCacheHandle = handle_2;
-	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 	vcObjectCacheData = eax;
 	return MEM32(eax + 0xBCu);
 }
@@ -264,7 +264,7 @@ void SplineObjectEvaluatePoint(uint32_t handle, uint32_t position, uint32_t para
 {
 	uint32_t ebx = *p_ebx;
 	uint32_t esi = *p_esi;
-	uint32_t eax = 0, ebx_2 = 0, ecx = 0, edi = 0, edx = 0, esi_2 = 0, frame = 0, handle_2 = 0;
+	uint32_t eax = 0, ebx_2 = 0, ecx = 0, edi = 0, edx = 0, esi_2 = 0, frame = 0, handle_2 = 0, vc_class = 0, vc_instance = 0;
 	uint32_t stack_1FFFF8 = 0, saved_position = 0;
 	float stack = 0;
 	uint32_t t1 = 0, t11 = 0;
@@ -274,8 +274,8 @@ void SplineObjectEvaluatePoint(uint32_t handle, uint32_t position, uint32_t para
 	frame = g_esp;
 	saved_position = position;
 	handle_2 = handle;
-	edx = vcObjectCacheHandle;
-	if (handle_2 != edx)
+	vc_instance = vcObjectCacheHandle;
+	if (handle_2 != vc_instance)
 	{
 		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		{
@@ -284,10 +284,10 @@ void SplineObjectEvaluatePoint(uint32_t handle, uint32_t position, uint32_t para
 		}
 		else
 		{
-			edx = handle_2;
-			ecx = vcClassByType(handle_2 >> 16);
-			vcObjectCacheHandle = edx;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			vc_instance = handle_2;
+			vc_class = vcClassByType(handle_2 >> 16);
+			vcObjectCacheHandle = vc_instance;
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = eax;
 			edi = eax;
 		}
@@ -300,15 +300,15 @@ void SplineObjectEvaluatePoint(uint32_t handle, uint32_t position, uint32_t para
 	ecx = MEM32(edi + 0xBCu);
 	MEM32(frame + 0xCu) = ebx;
 	MEM32(frame + 8u) = esi;
-	if (ecx != edx)
+	if (ecx != vc_instance)
 	{
 		if (ecx == 0u || (ecx & ~0xFFFFFFu) != 0u)
 			esi_2 = 0u;
 		else
 		{
 			vcObjectCacheHandle = ecx;
-			edx = MEM32(vcClassByType(ecx >> 16) + 0x6Cu);
-			ecx = MEM32((ecx & 0xFFFFu) * 0x4Cu + edx);
+			vc_instance = vcClass_instances(vcClassByType(ecx >> 16));
+			ecx = MEM32((ecx & 0xFFFFu) * 0x4Cu + vc_instance);
 			vcObjectCacheData = ecx;
 			esi_2 = ecx;
 		}
@@ -319,15 +319,15 @@ void SplineObjectEvaluatePoint(uint32_t handle, uint32_t position, uint32_t para
 	stack_1FFFF8 = float_to_bits((float)f0);
 	MEMD(frame) = f0;
 	g_ecx = ecx;
-	g_edx = edx;
+	g_edx = vc_instance;
 	x86_call(crt_floor, 0x0012EE37u, 3, MEM32(frame), MEM32(frame + 4u), MEM32(frame + 8u));
 	ecx = g_ecx;
-	edx = g_edx;
+	vc_instance = g_edx;
 	f0_2 = x87_pop();
 	stack = (float)x87_round(x87_float(stack_1FFFF8) - f0_2);
 	MEMD(frame) = x87_float(stack_1FFFF8);
 	g_ecx = ecx;
-	g_edx = edx;
+	g_edx = vc_instance;
 	x86_call(crt_floor, 0x0012EE4Bu, 3, MEM32(frame), MEM32(frame + 4u), MEM32(frame + 8u));
 	f0_2 = x87_pop();
 	eax = x87_ftol(f0_2);

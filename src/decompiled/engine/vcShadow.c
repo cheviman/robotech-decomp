@@ -67,7 +67,7 @@ uint32_t vcShadowQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 {
 	vcShadowQueueDraw_Locals *local = NULL;
 	uint32_t zero = 0;
-	uint32_t draw_record = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0;
+	uint32_t draw_record = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, vc_class = 0;
 	uint32_t saved_visible = 0, saved_view = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
 
@@ -83,9 +83,9 @@ uint32_t vcShadowQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 			esi = 0u;
 		else
 		{
-			ecx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = handle_2;
-			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = esi;
 		}
 	}
@@ -188,7 +188,7 @@ uint32_t ShadowBoundsUpdate(uint32_t handle, uint32_t rotation, uint32_t positio
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 			vcObjectCacheData = eax;
 			esi = eax;
 		}
@@ -308,7 +308,7 @@ void ShadowBoundsInitialize(uint32_t handle, uint32_t ground, uint32_t radius, u
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 			vcObjectCacheData = eax;
 			esi = eax;
 		}
@@ -355,7 +355,7 @@ typedef volatile struct
 uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, uint32_t radius, uint32_t height_limit, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
 	ShadowCreateForObject_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, esi = 0, frame = 0, ground_object_2 = 0, ignored = 0, ignored_3 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, esi = 0, frame = 0, ground_object_2 = 0, ignored = 0, ignored_3 = 0, vc_class = 0;
 	uint32_t saved_scene_object = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0;
 
@@ -377,9 +377,9 @@ uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, ui
 			ebx = 0u;
 		else
 		{
-			ecx = vcClassByType(ebp >> 16);
+			vc_class = vcClassByType(ebp >> 16);
 			vcObjectCacheHandle = ebp;
-			ebx = MEM32((ebp & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			ebx = MEM32((ebp & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = ebx;
 		}
 	}
@@ -466,7 +466,7 @@ uint32_t vcShadowSetVisible(uint32_t handle, uint32_t visible)
 	if ((eax & ~0xFFFFFFu) == 0u)
 	{
 		vcObjectCacheHandle = eax;
-		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 		vcObjectCacheData = eax;
 		MEM32(eax + 0x190u) = visible;
 		return eax;
@@ -593,7 +593,7 @@ typedef volatile struct
 uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 {
 	vcShadowDraw_Locals *local = NULL;
-	uint32_t camera_2 = 0, camera_3 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t camera_2 = 0, camera_3 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, vc_class = 0;
 	uint32_t saved_item = 0, saved_camera = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
@@ -614,9 +614,9 @@ uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 		else
 		{
 			edx = eax;
-			ecx = vcClassByType(eax >> 16);
+			vc_class = vcClassByType(eax >> 16);
 			vcObjectCacheHandle = edx;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = eax;
 			esi = eax;
 		}
@@ -634,7 +634,7 @@ uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 		else
 		{
 			vcObjectCacheHandle = ecx;
-			ecx = MEM32((ecx & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
+			ecx = MEM32((ecx & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(ecx >> 16)));
 			vcObjectCacheData = ecx;
 			local->at_24 = ecx;
 		}

@@ -82,7 +82,7 @@ uint32_t vcLight_Copy(uint32_t handle, uint32_t source)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 			vcObjectCacheData = eax;
 		}
 	}
@@ -103,23 +103,23 @@ typedef volatile struct
 uint32_t QuadtreeObjectInsert(uint32_t handle, uint32_t position)
 {
 	QuadtreeObjectInsert_Locals *local = NULL;
-	uint32_t eax = 0, ecx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, position_2 = 0, vc_quadtree_entry = 0;
+	uint32_t eax = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, position_2 = 0, vc_class = 0, vc_instance = 0, vc_quadtree_entry = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (QuadtreeObjectInsert_Locals *)XBOX_PTR(frame);
-	eax = vcObjectCacheHandle;
+	vc_instance = vcObjectCacheHandle;
 	handle_2 = handle;
-	if (handle_2 != eax)
+	if (handle_2 != vc_instance)
 	{
 		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 			esi = 0u;
 		else
 		{
-			ecx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32(ecx + 0x6Cu);
-			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + eax);
+			vc_instance = vcClass_instances(vc_class);
+			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vc_instance);
 			vcObjectCacheData = esi;
 		}
 	}
@@ -131,7 +131,7 @@ uint32_t QuadtreeObjectInsert(uint32_t handle, uint32_t position)
 	if ((MEM8(esi + 0x2Cu) & 1u) != 0u)
 	{
 		g_esp = g_esp + 0xCu;
-		return eax;
+		return vc_instance;
 	}
 	position_2 = position;
 	if (position_2 != 0u)
@@ -147,9 +147,9 @@ uint32_t QuadtreeObjectInsert(uint32_t handle, uint32_t position)
 		vcQuadtreeInsert(vcLightQuadtree, frame, 0x48F42400u, handle_2, &vc_quadtree_entry, &ignored);
 		MEM32(esi + 0x3Cu) = vc_quadtree_entry;
 	}
-	eax = SceneBoundsTreeGiveLight(handle_2);
+	vc_instance = SceneBoundsTreeGiveLight(handle_2);
 	g_esp = g_esp + 0xCu;
-	return eax;
+	return vc_instance;
 }
 
 /* Moves the object in the quadtree with vcQuadtreeMove, or inserts it with vcQuadtreeInsert when it has
@@ -157,7 +157,7 @@ uint32_t QuadtreeObjectInsert(uint32_t handle, uint32_t position)
    SceneBoundsTreeGiveLight. */
 uint32_t QuadtreeObjectMove(uint32_t handle, uint32_t position, uint32_t radius)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, vc_quadtree_entry = 0;
+	uint32_t eax = 0, edi = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, vc_class = 0, vc_quadtree_entry = 0;
 	uint32_t stack_1FFFF8 = 0;
 
 	stack_1FFFF8 = radius;
@@ -168,9 +168,9 @@ uint32_t QuadtreeObjectMove(uint32_t handle, uint32_t position, uint32_t radius)
 			esi = 0u;
 		else
 		{
-			ecx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = handle_2;
-			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = esi;
 		}
 	}
@@ -216,7 +216,7 @@ typedef volatile struct
 void QuadtreeObjectSetEnabled(uint32_t handle, uint32_t enabled)
 {
 	QuadtreeObjectSetEnabled_Locals *local = NULL;
-	uint32_t eax = 0, ecx = 0, edx = 0, enabled_2 = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, vc_quadtree_entry = 0;
+	uint32_t eax = 0, ecx = 0, enabled_2 = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, vc_class = 0, vc_quadtree = 0, vc_quadtree_entry = 0;
 	uint32_t stack = 0;
 	uint32_t t1 = 0;
 
@@ -230,9 +230,9 @@ void QuadtreeObjectSetEnabled(uint32_t handle, uint32_t enabled)
 			esi = 0u;
 		else
 		{
-			edx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = handle_2;
-			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = esi;
 		}
 	}
@@ -266,17 +266,17 @@ void QuadtreeObjectSetEnabled(uint32_t handle, uint32_t enabled)
 		g_esp = g_esp + 0xCu;
 		return;
 	}
-	edx = vcLightQuadtree;
+	vc_quadtree = vcLightQuadtree;
 	t1 = MEM32(esi + 0x3Cu);
 	ecx = frame;
 	if (t1 == 0u)
 	{
-		vcQuadtreeMove(edx, 0u, ecx, stack, &ignored_2, &ignored);
+		vcQuadtreeMove(vc_quadtree, 0u, ecx, stack, &ignored_2, &ignored);
 		MEM32(esi + 0x28u) = enabled_2;
 		g_esp = g_esp + 0xCu;
 		return;
 	}
-	vcQuadtreeInsert(edx, ecx, stack, handle_2, &vc_quadtree_entry, &ignored);
+	vcQuadtreeInsert(vc_quadtree, ecx, stack, handle_2, &vc_quadtree_entry, &ignored);
 	MEM32(esi + 0x28u) = enabled_2;
 	MEM32(esi + 0x3Cu) = vc_quadtree_entry;
 	g_esp = g_esp + 0xCu;
@@ -286,7 +286,7 @@ void QuadtreeObjectSetEnabled(uint32_t handle, uint32_t enabled)
    allows, inserts it with vcQuadtreeInsert and then with SceneBoundsTreeGiveLight. */
 void SceneObjectInsertIntoTrees(uint32_t handle)
 {
-	uint32_t ecx = 0, esi = 0, handle_2 = 0, ignored = 0, vc_quadtree_entry = 0;
+	uint32_t esi = 0, handle_2 = 0, ignored = 0, vc_class = 0, vc_quadtree_entry = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -295,9 +295,9 @@ void SceneObjectInsertIntoTrees(uint32_t handle)
 			esi = 0u;
 		else
 		{
-			ecx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = handle_2;
-			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = esi;
 		}
 	}
@@ -438,7 +438,7 @@ void SceneGraphCollectObjects(uint32_t node, uint32_t query, uint32_t inside, ui
 				else
 				{
 					vcObjectCacheHandle = eax;
-					eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+					eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 					vcObjectCacheData = eax;
 					edi = eax;
 				}
@@ -543,7 +543,7 @@ typedef volatile struct
 uint32_t SceneGraphCollectObjectsWithTransform(uint32_t matrix, uint32_t position, uint32_t box, uint32_t sphere, uint32_t capacity, uint32_t handles, uint32_t second_capacity, uint32_t second_handles, uint32_t present_count, uint32_t present_handles, uint32_t second_present_count, uint32_t second_present_handles, uint32_t flagged_only, uint32_t count, uint32_t second_count)
 {
 	SceneGraphCollectObjectsWithTransform_Locals *local = NULL;
-	uint32_t count_2 = 0, eax = 0, ecx = 0, edx = 0, frame = 0, matrix_2 = 0, position_2 = 0, second_count_2 = 0, sphere_2 = 0;
+	uint32_t count_2 = 0, eax = 0, ecx = 0, edx = 0, frame = 0, matrix_2 = 0, position_2 = 0, second_count_2 = 0, sphere_2 = 0, vc_quadtree = 0;
 
 	g_esp = g_esp - 0x60u;
 	frame = g_esp;
@@ -585,10 +585,10 @@ uint32_t SceneGraphCollectObjectsWithTransform(uint32_t matrix, uint32_t positio
 	local->at_0[12] = eax;
 	local->at_0[13] = box;
 	local->at_0[0] = sphere_2;
-	edx = vcLightQuadtree;
+	vc_quadtree = vcLightQuadtree;
 	local->at_0[14] = 0u;
 	local->at_0[17] = 0u;
-	SceneGraphCollectObjects(MEM32(edx + 4u), frame, 0u, flagged_only);
+	SceneGraphCollectObjects(vcQuadtree_nodes(vc_quadtree), frame, 0u, flagged_only);
 	count_2 = count;
 	if (count_2 != 0u)
 		MEM32(count_2) = local->at_0[14];
@@ -803,7 +803,7 @@ uint32_t ObjectArrayFilterValidObjects(uint32_t count, uint32_t handles, uint32_
 				else
 				{
 					vcObjectCacheHandle = eax;
-					eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+					eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 					vcObjectCacheData = eax;
 				}
 			}
@@ -1338,7 +1338,7 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 							else
 							{
 								vcObjectCacheHandle = eax;
-								eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+								eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 								vcObjectCacheData = eax;
 								edx = eax;
 							}
@@ -1400,7 +1400,7 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 							else
 							{
 								vcObjectCacheHandle = eax;
-								eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+								eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 								vcObjectCacheData = eax;
 								edx = eax;
 							}

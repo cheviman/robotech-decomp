@@ -1280,27 +1280,27 @@ uint32_t TargetListNegativeTeamGetCount(void)
    HandleIsValidTarget among those with an AI, the players' and the targetable types (HandleIsVehicle). */
 void TargetListBuild(uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_ai = 0, esi = 0, ignored = 0, ignored_2 = 0, player_handle = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_ai = 0, esi = 0, game_object_family = 0, ignored = 0, ignored_2 = 0, player_handle = 0, type_count = 0;
 	uint32_t saved_edx = 0, stack = 0, stack_C = 0, stack_10 = 0;
 
 	x86_rep_stos32(TargetListNegative_VA, 0u, 0x1Eu);
 	x86_rep_stos32(TargetListPositive_VA, 0u, 0x1Eu);
-	eax = GameObjectFamilies(2);
-	ecx = MEM32(eax + 0x20Cu);
+	game_object_family = GameObjectFamilies(2);
+	type_count = GameObjectFamily_type_count(game_object_family);
 	edx = 0u;
 	TargetListPositiveCount = 0u;
 	TargetListNegativeCount = 0u;
 	stack = 0u;
-	if ((int32_t)ecx <= 0)
+	if ((int32_t)type_count <= 0)
 	{
-		*p_eax = eax;
+		*p_eax = game_object_family;
 		*p_edx = edx;
 		return;
 	}
 	stack_10 = 0x10u;
 	do
 	{
-		ebp = MEM32(stack_10 + eax);
+		ebp = MEM32(stack_10 + game_object_family);
 		if (ebp != 0u)
 		{
 			edx = MEM32(ebp + 0x28u);
@@ -1375,15 +1375,15 @@ void TargetListBuild(uint32_t *p_eax, uint32_t *p_edx)
 					ecx = stack_C + 1u;
 					stack_C = ecx;
 				} while ((int32_t)ecx < (int32_t)saved_edx);
-				eax = GameObjectFamilies(2);
+				game_object_family = GameObjectFamilies(2);
 			}
 		}
-		edx = MEM32(eax + 0x20Cu);
+		edx = GameObjectFamily_type_count(game_object_family);
 		ecx = stack + 1u;
 		stack = ecx;
 		stack_10 = stack_10 + 4u;
 	} while ((int32_t)ecx < (int32_t)edx);
-	*p_eax = eax;
+	*p_eax = game_object_family;
 	*p_edx = edx;
 }
 
@@ -1500,7 +1500,7 @@ uint32_t AICallStrikeOnNearestSpawnGroup(uint32_t object_handle, uint32_t object
 	stack_1C = 0u;
 	if (eax != 0u)
 	{
-		edi = MEM32(GameObjectFamilies(11) + 0x4Cu);
+		edi = GameObjectFamily_types(GameObjectFamilies(11))[15];
 		eax = MEM32(edi + 0x28u);
 		saved_eax = eax;
 		if ((int32_t)eax <= (int32_t)ebp)
@@ -9956,7 +9956,7 @@ uint32_t AIActionFindNearestTarget(uint32_t ai, uint32_t entity)
 			if (entity_ai != 0u)
 			{
 				entity_ai = ObjectHandleGetPosition(esi, frame + 0xCu);
-				edi = MEM32(GameObjectFamilies(11) + 0x68u);
+				edi = GameObjectFamily_types(GameObjectFamilies(11))[22];
 				ebp = MEM32(edi + 0x28u);
 				if ((int32_t)ebp <= 0)
 				{

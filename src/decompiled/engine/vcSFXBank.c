@@ -225,7 +225,7 @@ uint32_t vcSFXBank_Create(uint32_t edx, uint32_t handle)
    index. */
 uint32_t StringTableAddObjectName(uint32_t bank_handle, uint32_t object_handle)
 {
-	uint32_t bank_handle_2 = 0, eax = 0, ebx = 0, edx = 0;
+	uint32_t bank_handle_2 = 0, eax = 0, ebx = 0, vc_class = 0;
 	uint32_t saved_bank_handle = 0;
 
 	bank_handle_2 = bank_handle;
@@ -235,9 +235,9 @@ uint32_t StringTableAddObjectName(uint32_t bank_handle, uint32_t object_handle)
 			ebx = 0u;
 		else
 		{
-			edx = vcClassByType(bank_handle_2 >> 16);
+			vc_class = vcClassByType(bank_handle_2 >> 16);
 			vcObjectCacheHandle = bank_handle_2;
-			ebx = MEM32((bank_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			ebx = MEM32((bank_handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = ebx;
 		}
 	}

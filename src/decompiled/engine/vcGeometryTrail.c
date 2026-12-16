@@ -95,7 +95,7 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 		else
 		{
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 			vcObjectCacheData = eax;
 			esi = eax;
 		}
@@ -221,7 +221,7 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 uint32_t vcGeometryTrailQueueDraw(uint32_t edx, uint32_t handle, uint32_t camera, uint32_t skip_cull)
 {
 	uint32_t zero = 0;
-	uint32_t camera_2 = 0, draw_record = 0, ebx = 0, ecx = 0, esi = 0, frame = 0, handle_2 = 0;
+	uint32_t camera_2 = 0, draw_record = 0, ebx = 0, esi = 0, frame = 0, handle_2 = 0, vc_class = 0;
 
 	g_esp = g_esp - 0x60u;
 	frame = g_esp;
@@ -232,10 +232,10 @@ uint32_t vcGeometryTrailQueueDraw(uint32_t edx, uint32_t handle, uint32_t camera
 			esi = 0u;
 		else
 		{
-			ecx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			edx = (handle_2 & 0xFFFFu) * 0x4Cu;
 			vcObjectCacheHandle = handle_2;
-			esi = MEM32(edx + MEM32(ecx + 0x6Cu));
+			esi = MEM32(edx + vcClass_instances(vc_class));
 			vcObjectCacheData = esi;
 		}
 	}
@@ -297,7 +297,7 @@ uint32_t vcGeometryTrailSetPointCount(uint32_t handle, uint32_t count)
 		else
 		{
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 			vcObjectCacheData = eax;
 			esi = eax;
 		}
@@ -409,7 +409,7 @@ uint32_t vcGeometryTrailSetPointCount(uint32_t handle, uint32_t count)
    in the update queue. A trail effect's start and a heavy shot call it. */
 void SceneObjectResetPointList(uint32_t handle)
 {
-	uint32_t count = 0, eax = 0, ecx = 0, esi = 0, handle_2 = 0;
+	uint32_t count = 0, eax = 0, esi = 0, handle_2 = 0, vc_class = 0;
 
 	handle_2 = handle;
 	if (handle_2 == vcObjectCacheHandle)
@@ -442,9 +442,9 @@ void SceneObjectResetPointList(uint32_t handle)
 		vcObjectReleaseLater(handle_2, 0u);
 		return;
 	}
-	ecx = vcClassByType(handle_2 >> 16);
+	vc_class = vcClassByType(handle_2 >> 16);
 	vcObjectCacheHandle = handle_2;
-	esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+	esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = esi;
 	eax = vcGameTime;
 	count = MEM32(esi + 0x104u);
@@ -471,7 +471,7 @@ uint32_t vcGeometryTrailSetMaterial(uint32_t ecx, uint32_t handle, uint32_t obje
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			ecx = MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu);
+			ecx = vcClass_instances(vcClassByType(handle_2 >> 16));
 			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + ecx);
 			vcObjectCacheData = eax;
 			esi = eax;
@@ -491,7 +491,7 @@ uint32_t vcGeometryTrailSetMaterial(uint32_t ecx, uint32_t handle, uint32_t obje
    (vcGeometryTrailSetPointCount) and copies the scene object part. */
 uint32_t vcGeometryTrail_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t ebx = 0, ecx = 0, edx = 0, handle_2 = 0, vc_geometry_trail = 0, vc_geometry_trail_3 = 0;
+	uint32_t ebx = 0, edx = 0, handle_2 = 0, vc_class = 0, vc_geometry_trail = 0, vc_geometry_trail_3 = 0;
 	uint32_t saved_source = 0;
 
 	saved_source = source;
@@ -503,9 +503,9 @@ uint32_t vcGeometryTrail_Copy(uint32_t handle, uint32_t source)
 			ebx = 0u;
 		else
 		{
-			ecx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = handle_2;
-			ebx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			ebx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = ebx;
 		}
 	}
@@ -518,7 +518,7 @@ uint32_t vcGeometryTrail_Copy(uint32_t handle, uint32_t source)
 	MEM32(ebx + 0xBCu) = edx;
 	MEM32(ebx + 0x104u) = edx;
 	MEM32(ebx + 0x108u) = edx;
-	vcGeometryTrailSetMaterial(ecx, handle_2, vcGeometryTrail_material(vc_geometry_trail));
+	vcGeometryTrailSetMaterial(vc_class, handle_2, vcGeometryTrail_material(vc_geometry_trail));
 	vc_geometry_trail_3 = saved_source;
 	vcGeometryTrailSetPointCount(handle_2, vcGeometryTrail_point_count(vc_geometry_trail_3));
 	vcSceneObjectCopy(handle_2, vc_geometry_trail_3);
@@ -656,7 +656,7 @@ uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 		else
 		{
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 			vcObjectCacheData = eax;
 			local->at_88[0] = eax;
 		}

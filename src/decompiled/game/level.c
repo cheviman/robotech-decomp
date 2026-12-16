@@ -771,7 +771,7 @@ void LevelCreateSceneBoundsResolved(uint32_t level_handle, uint32_t bounds_min, 
 		return;
 	}
 	vcObjectCacheHandle = level_handle_2;
-	eax = MEM32((level_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(level_handle_2 >> 16) + 0x6Cu));
+	eax = MEM32((level_handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(level_handle_2 >> 16)));
 	vcObjectCacheData = eax;
 	LevelCreateSceneBounds(eax, bounds_min, bounds_max);
 }
@@ -818,7 +818,7 @@ void LevelGetBounds(uint32_t level_handle, uint32_t bounds_out)
 		return;
 	}
 	vcObjectCacheHandle = level_handle_2;
-	eax = MEM32((level_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(level_handle_2 >> 16) + 0x6Cu));
+	eax = MEM32((level_handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(level_handle_2 >> 16)));
 	vcObjectCacheData = eax;
 	if (eax == 0u)
 	{
@@ -888,7 +888,7 @@ void LevelMusicPlayAction(uint32_t level_handle, uint32_t action, uint32_t *p_ea
    object's +0x88 field is set, and bit 0 when LevelTerrainGetObject returns non-zero. */
 uint32_t LevelObjectGetTypeFlags(void)
 {
-	uint32_t eax = 0, edi = 0, edx = 0, esi = 0, frame = 0;
+	uint32_t eax = 0, edi = 0, esi = 0, frame = 0, vc_class = 0;
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
@@ -905,9 +905,9 @@ uint32_t LevelObjectGetTypeFlags(void)
 			esi = 0u;
 		else
 		{
-			edx = vcClassByType(((uint16_t)(gcLevelObject >> 16)));
+			vc_class = vcClassByType(((uint16_t)(gcLevelObject >> 16)));
 			vcObjectCacheHandle = eax;
-			esi = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			esi = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = esi;
 		}
 	}

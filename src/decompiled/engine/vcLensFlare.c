@@ -98,7 +98,7 @@ uint32_t vcLensFlare_GetSize(uint32_t object, uint32_t what)
    sprites of its five pictures. Hands back 1. */
 uint32_t vcLensFlare_Reload(uint32_t handle, uint32_t file)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, file_2 = 0;
+	uint32_t eax = 0, edi = 0, esi = 0, file_2 = 0, vc_class = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
@@ -114,9 +114,9 @@ uint32_t vcLensFlare_Reload(uint32_t handle, uint32_t file)
 				eax = 0u;
 			else
 			{
-				ecx = vcClassByType(esi >> 16);
+				vc_class = vcClassByType(esi >> 16);
 				vcObjectCacheHandle = esi;
-				eax = MEM32((esi & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+				eax = MEM32((esi & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 				vcObjectCacheData = eax;
 			}
 		}
@@ -132,7 +132,7 @@ uint32_t vcLensFlare_Reload(uint32_t handle, uint32_t file)
    sets that place's quad to the picture's size, centred. */
 void LensFlareElementSetObject(uint32_t handle, uint32_t picture, uint32_t slot)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, handle_2 = 0, ignored = 0, ignored_3 = 0, picture_2 = 0, slot_2 = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, handle_2 = 0, ignored = 0, ignored_3 = 0, picture_2 = 0, slot_2 = 0, vc_class = 0;
 	uint32_t stack = 0;
 
 	handle_2 = handle;
@@ -143,7 +143,7 @@ void LensFlareElementSetObject(uint32_t handle, uint32_t picture, uint32_t slot)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 			vcObjectCacheData = eax;
 			ebx = eax;
 		}
@@ -177,9 +177,9 @@ void LensFlareElementSetObject(uint32_t handle, uint32_t picture, uint32_t slot)
 		QuadSetOffset(ebx, float_to_bits((float)(double)(int32_t)(0u - ((int32_t)(eax - ((int32_t)eax >> 31)) >> 1))), float_to_bits((float)(double)(int32_t)stack));
 		return;
 	}
-	ecx = vcClassByType(picture_2 >> 16);
+	vc_class = vcClassByType(picture_2 >> 16);
 	vcObjectCacheHandle = picture_2;
-	edi = MEM32((picture_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+	edi = MEM32((picture_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = edi;
 	UiElementInit(ebx, picture_2, float_to_bits((float)(double)(int32_t)MEM32(edi + 0x18u)), float_to_bits((float)(double)(int32_t)MEM32(edi + 0x1Cu)));
 	eax = MEM32(edi + 0x1Cu);
@@ -293,7 +293,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 		else
 		{
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 			vcObjectCacheData = eax;
 			local->at_14[1] = eax;
 		}

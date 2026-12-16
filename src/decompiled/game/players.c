@@ -517,7 +517,7 @@ void PlayerViewDestroy(uint32_t edx, uint32_t view)
 void PlayerViewRender(uint32_t slot, uint32_t *p_eax, uint32_t *p_edx, uint32_t *p_ebp)
 {
 	uint8_t draw_flags = 0;
-	uint32_t confirm_dialog_screen_handle = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player_handle = 0, screen_handle = 0;
+	uint32_t confirm_dialog_screen_handle = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, frame = 0, game_object_family = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player_handle = 0, screen_handle = 0;
 	uint32_t saved_eax = 0, saved_eax_2 = 0, saved_ebp = 0, stack_2C = 0, stack = 0;
 	uint32_t t1 = 0;
 
@@ -582,8 +582,8 @@ void PlayerViewRender(uint32_t slot, uint32_t *p_eax, uint32_t *p_edx, uint32_t 
 	saved_ebp = *p_ebp;
 	ScreenUpdate(MEM32(esi), &ignored, &ignored_3);
 	LightingRenderStatesReset(MEM32(esi), &ignored, &ignored_3);
-	ecx = GameObjectFamilies(11);
-	ebx = MEM32(ecx + 0x50u);
+	game_object_family = GameObjectFamilies(11);
+	ebx = GameObjectFamily_types(game_object_family)[16];
 	eax = MEM32(ebx + 0x28u);
 	ebp = 0u;
 	saved_eax = eax;
@@ -591,15 +591,15 @@ void PlayerViewRender(uint32_t slot, uint32_t *p_eax, uint32_t *p_edx, uint32_t 
 	{
 		do
 		{
-			ecx = MEM32(ebx + 0x24u);
-			edi = MEM32((MEM32(ebx) + 0x1Cu) * ebp + ecx);
+			game_object_family = MEM32(ebx + 0x24u);
+			edi = MEM32((MEM32(ebx) + 0x1Cu) * ebp + game_object_family);
 			if ((int32_t)(edi & 0x7F800000u) > 0)
 			{
-				GameObjectGetAttachedObject(edi, &eax, &ecx);
+				GameObjectGetAttachedObject(edi, &eax, &game_object_family);
 				saved_eax_2 = eax;
-				WaterNodeGetKind(edi, &eax, &ecx);
+				WaterNodeGetKind(edi, &eax, &game_object_family);
 				if (eax == 2u)
-					LensFlareDraw(saved_eax_2, MEM32(esi), &ignored, &ecx, &esi);
+					LensFlareDraw(saved_eax_2, MEM32(esi), &ignored, &game_object_family, &esi);
 			}
 			ebp++;
 		} while ((int32_t)ebp < (int32_t)saved_eax);
@@ -609,7 +609,7 @@ void PlayerViewRender(uint32_t slot, uint32_t *p_eax, uint32_t *p_edx, uint32_t 
 	if (screen_handle != 0u)
 	{
 		screen_handle = GameRootHandleGet();
-		GameObjectSendMessage(0x32CAu, 0u, screen_handle, 0u, 0u, 0u, &ignored, &ecx, &ignored_2);
+		GameObjectSendMessage(0x32CAu, 0u, screen_handle, 0u, 0u, 0u, &ignored, &game_object_family, &ignored_2);
 	}
 	if (MEM32(esi + 4u) != 3u)
 		HudPlainGunAmmoGauge = 1u;
@@ -618,13 +618,13 @@ void PlayerViewRender(uint32_t slot, uint32_t *p_eax, uint32_t *p_edx, uint32_t 
 		HudPlainGunAmmoGauge = 0u;
 		eax = MEM32(esi + 0x348u);
 		if (eax != 0u)
-			GameObjectSendMessage(0x32CAu, 0u, eax, 0u, 0u, 0u, &ignored, &ecx, &ignored_2);
+			GameObjectSendMessage(0x32CAu, 0u, eax, 0u, 0u, 0u, &ignored, &game_object_family, &ignored_2);
 	}
-	LetterboxDraw(&ignored, &ecx);
-	CinemaNodesDraw(&ignored, &ecx);
+	LetterboxDraw(&ignored, &game_object_family);
+	CinemaNodesDraw(&ignored, &game_object_family);
 	eax = MEM32(esi + 0x34Cu);
 	if (eax != 0u)
-		GameObjectSendMessage(0x32CAu, 0u, eax, 0u, 0u, 0u, &ignored, &ecx, &ignored_2);
+		GameObjectSendMessage(0x32CAu, 0u, eax, 0u, 0u, 0u, &ignored, &game_object_family, &ignored_2);
 	confirm_dialog_screen_handle = PadReconnectText;
 	if (confirm_dialog_screen_handle == 0u)
 	{
@@ -636,20 +636,20 @@ void PlayerViewRender(uint32_t slot, uint32_t *p_eax, uint32_t *p_edx, uint32_t 
 				vcScreenGetRect(frame);
 				vcScreenSetViewport(frame);
 				GameObjectSendMessage(0x32CAu, 0u, GamePauseScreen, 0u, 0u, 0u, &ignored, &ignored_3, &ignored_2);
-				ScreenUpdate(MEM32(esi), &ignored, &ecx);
+				ScreenUpdate(MEM32(esi), &ignored, &game_object_family);
 			}
 		}
 	}
 	else
 	{
 		GameObjectSendMessage(0x32CAu, 0u, confirm_dialog_screen_handle, 0u, 0u, 0u, &ignored, &ignored_3, &ignored_2);
-		ecx = PadReconnectText;
-		GameObjectSendMessage(0x32CBu, 0u, ecx, 0u, 0u, 0u, &ignored, &ecx, &ignored_2);
+		game_object_family = PadReconnectText;
+		GameObjectSendMessage(0x32CBu, 0u, game_object_family, 0u, 0u, 0u, &ignored, &game_object_family, &ignored_2);
 	}
 	eax = GameIsPaused();
 	if (eax == 0u)
-		TimedTextDraw(&eax, &ecx);
-	TextObjectDrawPendingAligned(eax, ecx);
+		TimedTextDraw(&eax, &game_object_family);
+	TextObjectDrawPendingAligned(eax, game_object_family);
 	RenderStatesGetPrevious();
 	*p_edx = MEM32(esi);
 	DoNothingStub();
@@ -3971,7 +3971,7 @@ uint32_t PlayerControlsReadButtons(uint32_t eax, uint32_t ecx, uint32_t entity_r
 uint32_t PlayerRespawnUnit(uint32_t eax, uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t player)
 {
 	uint32_t zero = 0;
-	uint32_t eax_2 = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player_handle = 0, player_handle_3 = 0;
+	uint32_t eax_2 = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, esi_2 = 0, game_object_family = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player_handle = 0, player_handle_3 = 0, type_count = 0, type_count_2 = 0;
 	uint32_t jump_target = 0, jump_target_2 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0;
 
@@ -4046,15 +4046,15 @@ uint32_t PlayerRespawnUnit(uint32_t eax, uint32_t ebx, uint32_t ebp, uint32_t es
 			MEM32(g_esp + 0x98u) = eax_2;
 			if (eax_2 == 2u)
 				MEM32(g_esp + 0x18u) = 0u;
-			eax_2 = GameObjectFamilies(11);
-			ecx = MEM32(eax_2 + 0x20Cu);
+			game_object_family = GameObjectFamilies(11);
+			type_count = GameObjectFamily_type_count(game_object_family);
 			MEM32(g_esp + 0x1Cu) = 0u;
-			if ((int32_t)ecx > 0)
+			if ((int32_t)type_count > 0)
 			{
 				MEM32(g_esp + 0x14u) = 0x10u;
 				do
 				{
-					edi_2 = MEM32(MEM32(g_esp + 0x14u) + eax_2);
+					edi_2 = MEM32(MEM32(g_esp + 0x14u) + game_object_family);
 					if (edi_2 != 0u)
 					{
 						eax_2 = MEM32(edi_2 + 0x28u);
@@ -4100,13 +4100,13 @@ uint32_t PlayerRespawnUnit(uint32_t eax, uint32_t ebx, uint32_t ebp, uint32_t es
 							} while ((int32_t)ebx_2 < (int32_t)MEM32(g_esp + 0x20u));
 						}
 					}
-					eax_2 = GameObjectFamilies(11);
-					edx = MEM32(eax_2 + 0x20Cu);
+					game_object_family = GameObjectFamilies(11);
+					type_count_2 = GameObjectFamily_type_count(game_object_family);
 					esi_2 = MEM32(g_esp + 0x14u) + 4u;
 					ecx = MEM32(g_esp + 0x1Cu) + 1u;
 					MEM32(g_esp + 0x1Cu) = ecx;
 					MEM32(g_esp + 0x14u) = esi_2;
-				} while ((int32_t)ecx < (int32_t)edx);
+				} while ((int32_t)ecx < (int32_t)type_count_2);
 			}
 			eax_2 = MEM32(g_esp + 0x28u);
 			if (eax_2 != GameObjectLastHandle)

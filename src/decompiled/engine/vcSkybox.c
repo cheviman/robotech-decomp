@@ -129,7 +129,7 @@ void SkyboxSetObjects(uint32_t handle, uint32_t count, uint32_t object_handles)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 			vcObjectCacheData = eax;
 			edi = eax;
 		}
@@ -209,7 +209,7 @@ void SkyboxSetObject(uint32_t handle, uint32_t index, uint32_t object_handle)
 		return;
 	}
 	vcObjectCacheHandle = handle_2;
-	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 	vcObjectCacheData = eax;
 	esi = eax;
 	index_2 = index;
@@ -248,7 +248,7 @@ void SkyNodeDrawModels(uint32_t handle, uint32_t camera, uint32_t position)
 			return;
 		}
 		vcObjectCacheHandle = handle_2;
-		eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+		eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 		vcObjectCacheData = eax;
 		ebx = eax;
 	}
@@ -285,7 +285,7 @@ void SkyNodeDrawModels(uint32_t handle, uint32_t camera, uint32_t position)
    objects (SkyboxSetObjects). Hands back the new skybox. */
 uint32_t vcSkybox_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t ebx = 0, edx = 0, handle_2 = 0, vc_skybox = 0;
+	uint32_t ebx = 0, handle_2 = 0, vc_class = 0, vc_skybox = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -294,9 +294,9 @@ uint32_t vcSkybox_Copy(uint32_t handle, uint32_t source)
 			ebx = 0u;
 		else
 		{
-			edx = vcClassByType(handle_2 >> 16);
+			vc_class = vcClassByType(handle_2 >> 16);
 			vcObjectCacheHandle = handle_2;
-			ebx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			ebx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = ebx;
 		}
 	}

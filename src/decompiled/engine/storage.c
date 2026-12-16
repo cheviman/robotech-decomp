@@ -244,7 +244,7 @@ void SaveGameCalculateSignature(uint32_t edx, uint32_t data, uint32_t size, uint
    record cleared. */
 void StorageDevicesApplyChanges(uint32_t inserted, uint32_t removed)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, vc_storage_device = 0;
 	uint32_t stack = 0, stack_8 = 0, saved_removed = 0, saved_inserted = 0;
 	uint32_t t1 = 0;
 
@@ -255,7 +255,7 @@ void StorageDevicesApplyChanges(uint32_t inserted, uint32_t removed)
 	stack = 0u;
 	if (vcMemoryUnitCount == 0u)
 		return;
-	edx = vcStorageDevices;
+	vc_storage_device = vcStorageDevices;
 	ebp = 0u;
 	do
 	{
@@ -268,32 +268,32 @@ void StorageDevicesApplyChanges(uint32_t inserted, uint32_t removed)
 			stack_8 = ebx << 16;
 		if ((stack_8 & saved_inserted) != 0u)
 		{
-			MEM32(edx + ebp + 0x3DC58u) = edi;
-			MEM32(edx + ebp + 0x3DC54u) = ecx;
-			MEM32(edx + ebp + 0x3DC4Cu) = 1u;
-			eax = StorageDeviceMount(ecx, edx + ebp + 0x3DC40u);
+			MEM32(vc_storage_device + ebp + 0x3DC58u) = edi;
+			MEM32(vc_storage_device + ebp + 0x3DC54u) = ecx;
+			MEM32(vc_storage_device + ebp + 0x3DC4Cu) = 1u;
+			eax = StorageDeviceMount(ecx, vc_storage_device + ebp + 0x3DC40u);
 			if (eax == 0u)
 				StorageDeviceQueryFreeSpace(vcStorageDevices + ebp + 0x3DC40u);
-			edx = vcStorageDevices;
+			vc_storage_device = vcStorageDevices;
 		}
 		if (edi == 1u)
 			ebx = ebx << 16;
 		if ((saved_removed & ebx) != 0u)
 		{
-			esi = edx + ebp + 0x3DC40u;
+			esi = vc_storage_device + ebp + 0x3DC40u;
 			ebx = 0u;
-			if (MEM32(edx + ebp + 0x3DC48u) == 0u && MEM32(esi + 0xCu) != ebx && MEM32(esi + 0x10u) != ebx)
+			if (MEM32(vc_storage_device + ebp + 0x3DC48u) == 0u && MEM32(esi + 0xCu) != ebx && MEM32(esi + 0x10u) != ebx)
 			{
 				x86_call(XUnmountMU, 0x0012DC33u, 2, MEM32(esi + 0x14u), MEM32(esi + 0x18u));
 				MEM8(esi) = ebx;
 				edi = esi + 1u;
 				x86_call(xapi_lstrcpyA, 0x0012DC44u, 2, edi, StorageDriveRootTemplate);
-				edx = vcStorageDevices;
+				vc_storage_device = vcStorageDevices;
 				MEM8(edi) = ebx;
 				MEM32(esi + 0x10u) = ebx;
 			}
-			MEM32(edx + ebp + 0x3DC4Cu) = ebx;
-			x86_rep_stos32(edx + ebp + 0x3DC40u, 0u, 0xF710u);
+			MEM32(vc_storage_device + ebp + 0x3DC4Cu) = ebx;
+			x86_rep_stos32(vc_storage_device + ebp + 0x3DC40u, 0u, 0xF710u);
 		}
 		ebp += 0x3DC40u;
 		edi = stack + 1u;
@@ -306,7 +306,7 @@ void StorageDevicesApplyChanges(uint32_t inserted, uint32_t removed)
    mounted with the drive letter U. */
 uint32_t StorageDevicesInit(uint32_t edx)
 {
-	uint32_t eax = 0, edx_2 = 0, esi = 0;
+	uint32_t eax = 0, edx_2 = 0, esi = 0, vc_storage_device = 0;
 
 	eax = vcMemoryUnitCount + 1u;
 	vcStorageDeviceCount = eax;
@@ -318,11 +318,11 @@ uint32_t StorageDevicesInit(uint32_t edx)
 	MEM8(eax) = 0x55u;
 	x86_call(xapi_lstrcpyA, 0x0012DCC1u, 2, esi, StorageDriveRootTemplate);
 	edx_2 = g_edx;
-	eax = vcStorageDevices;
+	vc_storage_device = vcStorageDevices;
 	MEM8(esi) = 0x55u;
-	MEM32(eax + 8u) = 1u;
-	MEM32(eax + 0xCu) = 1u;
-	MEM32(eax + 0x10u) = 1u;
+	vcStorageDevice_hard_disk(vc_storage_device) = 1u;
+	vcStorageDevice_present(vc_storage_device) = 1u;
+	vcStorageDevice_mounted(vc_storage_device) = 1u;
 	return edx_2;
 }
 
@@ -340,15 +340,15 @@ uint32_t StorageDevicesFree(uint32_t edx)
    calls StorageDeviceMount. */
 void StorageDevicesEnumerate(void)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, vc_storage_device = 0, vc_storage_device_2 = 0;
 	uint32_t t1 = 0;
 
 	eax = x86_call(XGetDevices, 0x0012DCFCu, 1, 0x1871E8u);
-	esi = vcStorageDevices;
+	vc_storage_device_2 = vcStorageDevices;
 	ebx = 0u;
 	vcMemoryUnitsInserted = eax | 0x80000000u;
 	vcMemoryUnitsRemoved = 0u;
-	StorageDeviceQueryFreeSpace(esi);
+	StorageDeviceQueryFreeSpace(vc_storage_device_2);
 	if (vcMemoryUnitCount <= 0u)
 		return;
 	edi = 0u;
@@ -362,11 +362,11 @@ void StorageDevicesEnumerate(void)
 			eax = eax << 16;
 		if ((vcMemoryUnitsInserted & eax) != 0u)
 		{
-			eax = vcStorageDevices;
-			MEM32(edi + eax + 0x3DC58u) = edx;
-			MEM32(edi + eax + 0x3DC54u) = ecx;
-			MEM32(edi + eax + 0x3DC4Cu) = 1u;
-			eax = StorageDeviceMount(ecx, edi + eax + 0x3DC40u);
+			vc_storage_device = vcStorageDevices;
+			MEM32(edi + vc_storage_device + 0x3DC58u) = edx;
+			MEM32(edi + vc_storage_device + 0x3DC54u) = ecx;
+			MEM32(edi + vc_storage_device + 0x3DC4Cu) = 1u;
+			eax = StorageDeviceMount(ecx, edi + vc_storage_device + 0x3DC40u);
 			if (eax == 0u)
 				StorageDeviceQueryFreeSpace(edi + vcStorageDevices + 0x3DC40u);
 		}
@@ -379,7 +379,7 @@ void StorageDevicesEnumerate(void)
    zeroes vcMemoryUnitsInserted and vcMemoryUnitsRemoved. */
 uint32_t StorageDevicesUnmountAll(void)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, vc_storage_device = 0;
 	uint32_t stack = 0;
 
 	eax = vcMemoryUnitCount;
@@ -391,12 +391,12 @@ uint32_t StorageDevicesUnmountAll(void)
 		vcMemoryUnitsRemoved = ebx;
 		return eax;
 	}
-	edx = vcStorageDevices;
+	vc_storage_device = vcStorageDevices;
 	ebp = 0u;
 	do
 	{
-		esi = edx + ebp;
-		if (MEM32(edx + ebp + 0x3DC4Cu) != ebx)
+		esi = vc_storage_device + ebp;
+		if (MEM32(vc_storage_device + ebp + 0x3DC4Cu) != ebx)
 		{
 			if (MEM32(esi + 0x3DC48u) == ebx && MEM32(esi + 0x3DC4Cu) != ebx && MEM32(esi + 0x3DC50u) != ebx)
 			{
@@ -404,12 +404,12 @@ uint32_t StorageDevicesUnmountAll(void)
 				MEM8(esi + 0x3DC40u) = ebx;
 				edi = esi + 0x3DC41u;
 				x86_call(xapi_lstrcpyA, 0x0012DE12u, 2, edi, StorageDriveRootTemplate);
-				edx = vcStorageDevices;
+				vc_storage_device = vcStorageDevices;
 				MEM8(edi) = ebx;
 				MEM32(esi + 0x3DC50u) = ebx;
 			}
-			MEM32(edx + ebp + 0x3DC4Cu) = ebx;
-			x86_rep_stos32(edx + ebp + 0x3DC40u, 0u, 0xF710u);
+			MEM32(vc_storage_device + ebp + 0x3DC4Cu) = ebx;
+			x86_rep_stos32(vc_storage_device + ebp + 0x3DC40u, 0u, 0xF710u);
 		}
 		ebp += 0x3DC40u;
 		eax = stack + 1u;
@@ -487,12 +487,12 @@ uint32_t StorageDeviceGetFileCount(uint32_t device)
    arg2. */
 void StorageDeviceCopyFileEntry(uint32_t device, uint32_t index, uint32_t destination)
 {
-	uint32_t eax = 0, ecx = 0, esi = 0;
+	uint32_t eax = 0, ecx = 0, vc_storage_device = 0;
 
 	eax = device * 0x3DC40u;
-	esi = vcStorageDevices;
-	ecx = MEM32(eax + esi + 0x38u);
-	eax += esi;
+	vc_storage_device = vcStorageDevices;
+	ecx = MEM32(eax + vc_storage_device + 0x38u);
+	eax += vc_storage_device;
 	if ((int32_t)ecx <= 0)
 		return;
 	x86_rep_movs32(destination, index * 0x98u + eax + 0x3Cu, 0x26u);

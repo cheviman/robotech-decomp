@@ -1355,17 +1355,17 @@ uint32_t GameObjectClearQueue(void)
 /* Takes a use of a type of a family: the family's startup at its first use, the type's at its own. */
 uint32_t GameObjectTypeUse(uint32_t family, uint32_t type)
 {
-	uint32_t eax = 0, esi = 0;
+	uint32_t eax = 0, esi = 0, game_object_family = 0, startup = 0;
 
-	esi = GameObjectFamilies(family);
-	if (MEM32(esi + 0x214u) == 0u)
+	game_object_family = GameObjectFamilies(family);
+	if ((uint32_t)GameObjectFamily_users(game_object_family) == 0u)
 	{
-		eax = MEM32(esi + 4u);
-		if (eax != 0u)
-			x86_icall(eax, 0x0001DB7Du, 0x0001DB7Fu, 0);
+		startup = GameObjectFamily_startup(game_object_family);
+		if (startup != 0u)
+			x86_icall(startup, 0x0001DB7Du, 0x0001DB7Fu, 0);
 	}
-	MEM32(esi + 0x214u) = MEM32(esi + 0x214u) + 1u;
-	esi = MEM32(esi + type * 4u + 0x10u);
+	GameObjectFamily_users(game_object_family)++;
+	esi = GameObjectFamily_types(game_object_family)[(int32_t)type];
 	eax = MEM32(esi + 0x3Cu);
 	if (eax == 0u)
 	{
@@ -1380,25 +1380,25 @@ uint32_t GameObjectTypeUse(uint32_t family, uint32_t type)
 /* Lets go of a use of a type of a family: the family's shutdown at its last, the type's at its own. */
 void GameObjectTypeRelease(uint32_t family, uint32_t type, uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t eax = 0, esi = 0;
+	uint32_t eax = 0, esi = 0, game_object_family = 0, shutdown = 0;
 
-	esi = GameObjectFamilies(family);
-	eax = MEM32(esi + 0x214u);
+	game_object_family = GameObjectFamilies(family);
+	eax = GameObjectFamily_users(game_object_family);
 	if ((int32_t)eax > 0)
 	{
 		eax--;
-		MEM32(esi + 0x214u) = eax;
+		GameObjectFamily_users(game_object_family) = eax;
 		if (eax == 0u)
 		{
-			eax = MEM32(esi + 8u);
-			if (eax != 0u)
+			shutdown = GameObjectFamily_shutdown(game_object_family);
+			if (shutdown != 0u)
 			{
-				x86_icall(eax, 0x0001DBD8u, 0x0001DBDAu, 0);
+				x86_icall(shutdown, 0x0001DBD8u, 0x0001DBDAu, 0);
 				*p_edx = g_edx;
 			}
 		}
 	}
-	esi = MEM32(esi + type * 4u + 0x10u);
+	esi = GameObjectFamily_types(game_object_family)[(int32_t)type];
 	eax = MEM32(esi + 0x3Cu);
 	if (eax != 0u)
 	{
@@ -1485,7 +1485,7 @@ typedef volatile struct
 void GameObjectLoad(uint32_t file, uint32_t *p_eax, uint32_t *p_edx)
 {
 	GameObjectLoad_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, file_2 = 0, frame = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, file_2 = 0, frame = 0, game_object_family = 0;
 
 	g_esp = g_esp - 0x20u;
 	frame = g_esp;
@@ -1519,9 +1519,9 @@ void GameObjectLoad(uint32_t file, uint32_t *p_eax, uint32_t *p_edx)
 	vcFileReadU32(file_2, frame + 0x10u);
 	vcFileReadU32(file_2, frame + 0x14u);
 	vcFileReadU32(file_2, frame + 0x18u);
-	ecx = GameObjectFamilies(local->at_8);
+	game_object_family = GameObjectFamilies(local->at_8);
 	ebx = local->at_C;
-	*p_edx = MEM32(ecx + ebx * 4u + 0x10u);
+	*p_edx = GameObjectFamily_types(game_object_family)[(int32_t)ebx];
 	eax = MEM32(*p_edx + 0x10u);
 	if (eax == 0u)
 	{
@@ -1531,7 +1531,7 @@ void GameObjectLoad(uint32_t file, uint32_t *p_eax, uint32_t *p_edx)
 		return;
 	}
 	edi = local->at_10;
-	if ((int32_t)edi <= (int32_t)MEM32(ecx + 0x210u))
+	if ((int32_t)edi <= GameObjectFamily_version(game_object_family))
 	{
 		ecx = local->at_14;
 		if ((int32_t)ecx <= (int32_t)MEM32(*p_edx + 0x1Cu))
@@ -1831,7 +1831,7 @@ typedef volatile struct
 uint32_t GameObjectEntryDestruct(uint32_t ecx)
 {
 	GameObjectEntryDestruct_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, frame = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, frame = 0, game_object_family = 0, shutdown = 0;
 
 	g_esp = g_esp - 0x14u;
 	frame = g_esp;
@@ -1859,23 +1859,23 @@ uint32_t GameObjectEntryDestruct(uint32_t ecx)
 		x86_icall(eax, 0x0001E38Au, 0x0001E38Cu, 6, ecx, ecx + 0x1Cu, 0x7FFFu, frame, ebx, edx);
 		edx = g_edx;
 	}
-	esi = GameObjectFamilies(esi);
-	eax = MEM32(esi + 0x214u);
+	game_object_family = GameObjectFamilies(esi);
+	eax = GameObjectFamily_users(game_object_family);
 	if ((int32_t)ebx < (int32_t)eax)
 	{
 		eax--;
-		MEM32(esi + 0x214u) = eax;
+		GameObjectFamily_users(game_object_family) = eax;
 		if (eax == ebx)
 		{
-			eax = MEM32(esi + 8u);
-			if (eax != ebx)
+			shutdown = GameObjectFamily_shutdown(game_object_family);
+			if (shutdown != ebx)
 			{
-				x86_icall(eax, 0x0001E3B3u, 0x0001E3B5u, 0);
+				x86_icall(shutdown, 0x0001E3B3u, 0x0001E3B5u, 0);
 				edx = g_edx;
 			}
 		}
 	}
-	esi = MEM32(esi + edi * 4u + 0x10u);
+	esi = GameObjectFamily_types(game_object_family)[(int32_t)edi];
 	eax = MEM32(esi + 0x3Cu);
 	if (eax != ebx)
 	{
@@ -1900,30 +1900,30 @@ uint32_t GameObjectEntryDestruct(uint32_t ecx)
 void GameObjectUnloadFamily(uint32_t family, uint32_t *p_eax, uint32_t *p_edx)
 {
 	uint32_t edx = *p_edx;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, ptr = 0;
-	uint32_t saved_esi = 0, stack = 0, stack_C = 0, saved_family = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, game_object_family = 0, game_object_family_2 = 0, game_object_family_3 = 0, ptr = 0, shutdown = 0;
+	uint32_t saved_game_object_family = 0, stack = 0, stack_C = 0, saved_family = 0;
 	uint32_t t1 = 0;
 
 	saved_family = family;
-	eax = GameObjectFamilies(family);
+	game_object_family = GameObjectFamilies(family);
 	ebp = 0u;
-	esi = eax;
-	saved_esi = esi;
+	game_object_family_2 = game_object_family;
+	saved_game_object_family = game_object_family_2;
 	stack = 0u;
-	if ((int32_t)MEM32(eax + 0x20Cu) <= 0)
+	if (GameObjectFamily_type_count(game_object_family) <= 0)
 	{
-		if ((int32_t)ebp < (int32_t)MEM32(esi + 0x214u))
+		if ((int32_t)ebp < GameObjectFamily_users(game_object_family_2))
 		{
-			eax = MEM32(esi + 8u);
-			if (eax != ebp)
+			game_object_family = GameObjectFamily_shutdown(game_object_family_2);
+			if (game_object_family != ebp)
 			{
-				x86_icall(eax, 0x0001E63Eu, 0x0001E640u, 0);
-				eax = g_eax;
+				x86_icall(game_object_family, 0x0001E63Eu, 0x0001E640u, 0);
+				game_object_family = g_eax;
 				edx = g_edx;
 			}
 		}
-		MEM32(esi + 0x214u) = ebp;
-		*p_eax = eax;
+		GameObjectFamily_users(game_object_family_2) = ebp;
+		*p_eax = game_object_family;
 		*p_edx = edx;
 		return;
 	}
@@ -1931,10 +1931,10 @@ void GameObjectUnloadFamily(uint32_t family, uint32_t *p_eax, uint32_t *p_edx)
 	stack_C = 0x10u;
 	do
 	{
-		eax = MEM32(ecx + eax);
+		eax = MEM32(ecx + game_object_family);
 		if (eax != ebp && (int32_t)ebp < (int32_t)MEM32(eax + 0x3Cu))
 		{
-			esi = MEM32(ecx + esi);
+			esi = MEM32(ecx + game_object_family_2);
 			ebx = MEM32(esi + 0x34u);
 			eax = (int16_t)MEM16(esi + 0x32u);
 			if ((int32_t)ebp < (int32_t)ebx)
@@ -1979,20 +1979,20 @@ void GameObjectUnloadFamily(uint32_t family, uint32_t *p_eax, uint32_t *p_edx)
 			MEM16(esi + 0x32u) = ebx;
 			if ((int32_t)ebp < (int32_t)eax)
 				MEM32(esi + 0x3Cu) = 1u;
-			edi = GameObjectFamilies(saved_family);
-			eax = MEM32(edi + 0x214u);
+			game_object_family_3 = GameObjectFamilies(saved_family);
+			eax = GameObjectFamily_users(game_object_family_3);
 			if ((int32_t)ebp < (int32_t)eax)
 			{
 				eax--;
-				MEM32(edi + 0x214u) = eax;
+				GameObjectFamily_users(game_object_family_3) = eax;
 				if (eax == ebp)
 				{
-					eax = MEM32(edi + 8u);
-					if (eax != ebp)
-						x86_icall(eax, 0x0001E5D8u, 0x0001E5DAu, 0);
+					shutdown = GameObjectFamily_shutdown(game_object_family_3);
+					if (shutdown != ebp)
+						x86_icall(shutdown, 0x0001E5D8u, 0x0001E5DAu, 0);
 				}
 			}
-			edi = MEM32(stack_C + edi);
+			edi = MEM32(stack_C + game_object_family_3);
 			eax = MEM32(edi + 0x3Cu);
 			if (eax != ebp)
 			{
@@ -2007,26 +2007,26 @@ void GameObjectUnloadFamily(uint32_t family, uint32_t *p_eax, uint32_t *p_edx)
 			}
 			ecx = stack_C;
 			MEM32(esi + 0x3Cu) = ebp;
-			esi = saved_esi;
+			game_object_family_2 = saved_game_object_family;
 		}
-		eax = GameObjectFamilies(saved_family);
+		game_object_family = GameObjectFamilies(saved_family);
 		ecx += 4u;
 		edx = stack + 1u;
 		stack = edx;
 		stack_C = ecx;
-	} while ((int32_t)edx < (int32_t)MEM32(eax + 0x20Cu));
-	if ((int32_t)ebp < (int32_t)MEM32(esi + 0x214u))
+	} while ((int32_t)edx < GameObjectFamily_type_count(game_object_family));
+	if ((int32_t)ebp < GameObjectFamily_users(game_object_family_2))
 	{
-		eax = MEM32(esi + 8u);
-		if (eax != ebp)
+		game_object_family = GameObjectFamily_shutdown(game_object_family_2);
+		if (game_object_family != ebp)
 		{
-			x86_icall(eax, 0x0001E63Eu, 0x0001E640u, 0);
-			eax = g_eax;
+			x86_icall(game_object_family, 0x0001E63Eu, 0x0001E640u, 0);
+			game_object_family = g_eax;
 			edx = g_edx;
 		}
 	}
-	MEM32(esi + 0x214u) = ebp;
-	*p_eax = eax;
+	GameObjectFamily_users(game_object_family_2) = ebp;
+	*p_eax = game_object_family;
 	*p_edx = edx;
 }
 
@@ -3877,18 +3877,18 @@ uint32_t NodeFindSelfOrAncestorOfType(uint32_t object_handle, uint32_t type)
 /* The first node of any type with a name, whatever its case; 0 for none. */
 uint32_t NodeFindByName(uint32_t name)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, game_object_family = 0, ignored = 0, ignored_2 = 0;
 	uint32_t stack = 0, stack_8 = 0, saved_name = 0;
 
 	saved_name = name;
-	eax = GameObjectFamilies(11);
+	game_object_family = GameObjectFamilies(11);
 	stack = 0u;
-	if ((int32_t)MEM32(eax + 0x20Cu) <= 0)
+	if (GameObjectFamily_type_count(game_object_family) <= 0)
 		return 0u;
 	stack_8 = 0x10u;
 	for (;;)
 	{
-		edi = MEM32(stack_8 + eax);
+		edi = MEM32(stack_8 + game_object_family);
 		if (edi != 0u)
 		{
 			ebp = MEM32(edi + 0x28u);
@@ -3910,13 +3910,13 @@ uint32_t NodeFindByName(uint32_t name)
 					}
 					ebx++;
 				} while ((int32_t)ebx < (int32_t)ebp);
-				eax = GameObjectFamilies(11);
+				game_object_family = GameObjectFamilies(11);
 			}
 		}
 		ecx = stack + 1u;
 		stack = ecx;
 		stack_8 = stack_8 + 4u;
-		if ((int32_t)MEM32(eax + 0x20Cu) <= (int32_t)ecx)
+		if (GameObjectFamily_type_count(game_object_family) <= (int32_t)ecx)
 			return 0u;
 	}
 }
@@ -4759,7 +4759,7 @@ typedef volatile struct
 void SplineNodeMovePoint(uint32_t object_handle, uint32_t target_handle, uint32_t point_index)
 {
 	SplineNodeMovePoint_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, object_handle_2 = 0, point_node = 0, point_node_handle = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, object_handle_2 = 0, point_node = 0, point_node_handle = 0, vc_class = 0;
 	uint32_t saved_point_index = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
@@ -4792,9 +4792,9 @@ void SplineNodeMovePoint(uint32_t object_handle, uint32_t target_handle, uint32_
 	if (eax != ecx && eax != 0u && (eax & ~0xFFFFFFu) == 0u)
 	{
 		ecx = eax;
-		edx = vcClassByType(eax >> 16);
+		vc_class = vcClassByType(eax >> 16);
 		vcObjectCacheHandle = ecx;
-		vcObjectCacheData = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+		vcObjectCacheData = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	}
 	eax = MEM32(edi + 0xD4u);
 	if (eax != ecx)
@@ -4804,7 +4804,7 @@ void SplineNodeMovePoint(uint32_t object_handle, uint32_t target_handle, uint32_
 		else
 		{
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 			vcObjectCacheData = eax;
 			esi = eax;
 		}
@@ -4878,7 +4878,7 @@ void SplineNodeMovePoint(uint32_t object_handle, uint32_t target_handle, uint32_
    the PointNode now is, in the spline's own axes. */
 void GameObjectTargetActionApplyTransform(uint32_t object_handle, uint32_t target_handle, uint32_t point_index, uint32_t which_handle)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, object_handle_2 = 0, point_node = 0, point_node_handle = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, object_handle_2 = 0, point_node = 0, point_node_handle = 0, vc_class = 0;
 	uint32_t stack = 0, stack_78 = 0, saved_point_index = 0;
 	uint32_t t2 = 0;
 	double f1 = 0, t1 = 0;
@@ -4907,9 +4907,9 @@ void GameObjectTargetActionApplyTransform(uint32_t object_handle, uint32_t targe
 	if (eax != ecx && eax != 0u && (eax & ~0xFFFFFFu) == 0u)
 	{
 		ecx = eax;
-		edx = vcClassByType(eax >> 16);
+		vc_class = vcClassByType(eax >> 16);
 		vcObjectCacheHandle = ecx;
-		vcObjectCacheData = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+		vcObjectCacheData = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	}
 	eax = MEM32(edi + 0xD4u);
 	if (eax != ecx)
@@ -4919,7 +4919,7 @@ void GameObjectTargetActionApplyTransform(uint32_t object_handle, uint32_t targe
 		else
 		{
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 			vcObjectCacheData = eax;
 			esi = eax;
 		}
@@ -5729,7 +5729,7 @@ uint32_t FemalePowerArmorFindTargetInCone(uint32_t entity, uint32_t own_aim)
 			else
 			{
 				vcObjectCacheHandle = eax;
-				eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+				eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 				vcObjectCacheData = eax;
 			}
 		}
@@ -8270,7 +8270,7 @@ void LightNodeInit(uint32_t eax, uint32_t template, uint32_t object)
 		return;
 	}
 	vcObjectCacheHandle = eax_2;
-	eax_2 = MEM32((eax_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax_2 >> 16) + 0x6Cu));
+	eax_2 = MEM32((eax_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax_2 >> 16)));
 	vcObjectCacheData = eax_2;
 	if (eax_2 == 0u)
 	{
@@ -8318,7 +8318,7 @@ void LightNodeDraw(uint32_t eax, uint32_t esi, uint32_t draw_data)
 		else
 		{
 			vcObjectCacheHandle = light;
-			vc_light = MEM32((light & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(light >> 16) + 0x6Cu));
+			vc_light = MEM32((light & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(light >> 16)));
 			vcObjectCacheData = vc_light;
 			ebp = vc_light;
 		}
@@ -9407,23 +9407,23 @@ void GameObjectCreateAttachedSceneObject(uint32_t object, uint32_t data)
    picks up with it. */
 uint32_t ItemFindNearestWithinRange(uint32_t position, uint32_t range)
 {
-	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, vector3 = 0;
+	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, esi = 0, game_object_family = 0, ignored = 0, ignored_2 = 0, vector3 = 0;
 	uint32_t saved_eax = 0, stack_C = 0, stack = 0, stack_14 = 0, stack_18 = 0, stack_1C = 0, saved_position = 0;
 	float stack_20 = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
 	saved_position = position;
-	edx = GameObjectFamilies(6);
+	game_object_family = GameObjectFamilies(6);
 	eax = 0u;
 	stack_18 = 0x7F7FFFFFu;
 	stack_C = 0u;
 	stack = 0u;
-	if ((int32_t)MEM32(edx + 0x20Cu) <= 0)
+	if (GameObjectFamily_type_count(game_object_family) <= 0)
 		return eax;
 	stack_1C = 0x10u;
 	do
 	{
-		ebp = MEM32(stack_1C + edx);
+		ebp = MEM32(stack_1C + game_object_family);
 		if (ebp != 0u)
 		{
 			eax = MEM32(ebp + 0x28u);
@@ -9466,13 +9466,13 @@ uint32_t ItemFindNearestWithinRange(uint32_t position, uint32_t range)
 					ecx = stack_14 + 1u;
 					stack_14 = ecx;
 				} while ((int32_t)ecx < (int32_t)saved_eax);
-				edx = GameObjectFamilies(6);
+				game_object_family = GameObjectFamilies(6);
 			}
 		}
 		eax = stack + 1u;
 		stack = eax;
 		stack_1C = stack_1C + 4u;
-	} while ((int32_t)eax < (int32_t)MEM32(edx + 0x20Cu));
+	} while ((int32_t)eax < GameObjectFamily_type_count(game_object_family));
 	eax = stack_C;
 	return eax;
 }
@@ -9867,7 +9867,7 @@ void GameObjectReleaseSceneObject(uint32_t eax, uint32_t edx, uint32_t object)
 		}
 		vcObjectCacheHandle = sound_2;
 		edx = vcClassByType(sound_2 >> 16);
-		vc_sound = MEM32((sound_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+		vc_sound = MEM32((sound_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(edx));
 		vcObjectCacheData = vc_sound;
 	}
 	else
@@ -9959,7 +9959,7 @@ void EffectNodeDraw(uint32_t object, uint32_t edi, uint32_t node_handle)
 		return;
 	}
 	vcObjectCacheHandle = effect_handle;
-	vc_particle_system = MEM32((effect_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(effect_handle >> 16) + 0x6Cu));
+	vc_particle_system = MEM32((effect_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(effect_handle >> 16)));
 	vcObjectCacheData = vc_particle_system;
 	local->at_0[0] = (float)x87_round(FLOAT_AT(vc_particle_system + 0xF4u) * -0.5);
 	local->at_0[1] = (float)x87_round(FLOAT_AT(vc_particle_system + 0xF8u) * -0.5);
@@ -10482,7 +10482,7 @@ uint32_t MissionMenuElementStartPulse(uint32_t object_handle)
 void RadarElementDrawBlips(uint32_t element_handle, uint32_t above, uint32_t proximity)
 {
 	uint32_t zero = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, player = 0, player_handle = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, esi = 0, frame = 0, game_object_family = 0, ignored = 0, ignored_2 = 0, player = 0, player_handle = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0;
 	uint32_t stack = 0, stack_38 = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0, saved_player = 0, stack_4C = 0, saved_proximity = 0, saved_above = 0, saved_element_handle = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -10527,14 +10527,14 @@ void RadarElementDrawBlips(uint32_t element_handle, uint32_t above, uint32_t pro
 		g_esp = g_esp + 0x30u;
 		return;
 	}
-	ecx = GameObjectFamilies(2);
+	game_object_family = GameObjectFamilies(2);
 	stack_3C = 0u;
-	if ((int32_t)MEM32(ecx + 0x20Cu) > 0)
+	if (GameObjectFamily_type_count(game_object_family) > 0)
 	{
 		stack_44 = 0x10u;
 		do
 		{
-			esi = MEM32(stack_44 + ecx);
+			esi = MEM32(stack_44 + game_object_family);
 			stack_38 = esi;
 			if (esi != 0u)
 			{
@@ -10586,17 +10586,17 @@ void RadarElementDrawBlips(uint32_t element_handle, uint32_t above, uint32_t pro
 						edi++;
 						stack_40 = edi;
 					} while ((int32_t)edi < (int32_t)stack);
-					ecx = GameObjectFamilies(2);
+					game_object_family = GameObjectFamilies(2);
 				}
 			}
 			eax = stack_3C + 1u;
 			stack_3C = eax;
 			stack_44 = stack_44 + 4u;
-		} while ((int32_t)eax < (int32_t)MEM32(ecx + 0x20Cu));
+		} while ((int32_t)eax < GameObjectFamily_type_count(game_object_family));
 	}
-	ecx = GameObjectFamilies(6);
+	game_object_family = GameObjectFamilies(6);
 	stack_40 = 0u;
-	if ((int32_t)MEM32(ecx + 0x20Cu) <= 0)
+	if (GameObjectFamily_type_count(game_object_family) <= 0)
 	{
 		g_esp = g_esp + 0x30u;
 		return;
@@ -10604,7 +10604,7 @@ void RadarElementDrawBlips(uint32_t element_handle, uint32_t above, uint32_t pro
 	stack_44 = 0x10u;
 	do
 	{
-		edi = MEM32(stack_44 + ecx);
+		edi = MEM32(stack_44 + game_object_family);
 		stack = edi;
 		if (edi != 0u)
 		{
@@ -10648,13 +10648,13 @@ void RadarElementDrawBlips(uint32_t element_handle, uint32_t above, uint32_t pro
 					ebx++;
 					stack_3C = ebx;
 				} while ((int32_t)ebx < (int32_t)stack_38);
-				ecx = GameObjectFamilies(6);
+				game_object_family = GameObjectFamilies(6);
 			}
 		}
 		eax = stack_40 + 1u;
 		stack_40 = eax;
 		stack_44 = stack_44 + 4u;
-	} while ((int32_t)eax < (int32_t)MEM32(ecx + 0x20Cu));
+	} while ((int32_t)eax < GameObjectFamily_type_count(game_object_family));
 	g_esp = g_esp + 0x30u;
 }
 
@@ -12319,7 +12319,7 @@ void BurstEffectStart(uint32_t entry_handle, uint32_t effect, uint32_t start)
 		else
 		{
 			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 			vcObjectCacheData = eax;
 			esi = eax;
 		}
@@ -12430,7 +12430,7 @@ void ObjectFadeOut(uint32_t handle, uint32_t value)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
 			vcObjectCacheData = eax;
 		}
 	}
