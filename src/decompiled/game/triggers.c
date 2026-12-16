@@ -120,7 +120,7 @@ typedef volatile struct
 void PlayerProximityTriggerUpdate(uint32_t trigger, uint32_t data)
 {
 	PlayerProximityTriggerUpdate_Locals *local = NULL;
-	uint32_t alive = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pitch = 0, player = 0, player_handle = 0, player_handle_3 = 0;
+	uint32_t alive = 0, box_center = 0, box_center_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pitch = 0, player = 0, player_handle = 0, player_handle_3 = 0, point = 0;
 	uint32_t data_2 = 0;
 	double box_heading = 0, dot = 0, f0 = 0, f1 = 0, ignored64 = 0, radius = 0, t1 = 0, t2 = 0, t3 = 0;
 
@@ -195,12 +195,12 @@ void PlayerProximityTriggerUpdate(uint32_t trigger, uint32_t data)
 			else
 				edx = 1u;
 		}
-		ebx = trigger + 0x40u;
+		point = trigger + 0x40u;
 		ecx = edi + 8u;
 		eax = frame + 0x18u;
-		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-		t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+		f1 = x87_round(FLOAT_AT(point + 4u) - FLOAT_AT(ecx + 4u));
+		t1 = x87_round(FLOAT_AT(point + 8u) - FLOAT_AT(ecx + 8u));
+		MEMF(eax) = (float)x87_round(FLOAT_AT(point) - FLOAT_AT(ecx));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
 		ebx = frame + 0x18u;
@@ -245,22 +245,22 @@ void PlayerProximityTriggerUpdate(uint32_t trigger, uint32_t data)
 		local->at_3C[7] = 0u;
 		local->at_3C[8] = 0x3F800000u;
 		MatrixSetHeadingPitch(frame + 0x3Cu, float_to_bits((float)x87_round(box_heading * -1.0)), pitch, &ignored_3, &ignored);
-		ebp = trigger + 0x7Cu;
+		box_center_2 = trigger + 0x7Cu;
 		ebx = edi + 8u;
-		ecx = ebp;
+		box_center = box_center_2;
 		eax = frame + 0xCu;
-		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-		t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(box_center + 4u));
+		t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(box_center + 8u));
+		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(box_center));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t2;
 		Matrix3x3MultiplyVector(frame, frame + 0x3Cu, frame + 0xCu);
 		ebx = frame;
-		ecx = ebp;
+		box_center = box_center_2;
 		eax = frame;
-		f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-		t3 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
+		f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(box_center + 4u));
+		t3 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(box_center + 8u));
+		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(box_center));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t3;
 	}
@@ -459,7 +459,7 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 {
 	EntityProximityTriggerUpdate_Locals *local = NULL;
 	uint8_t eax_2 = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, game_object_family = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, pitch = 0, shorter = 0, watched = 0;
+	uint32_t box_center = 0, box_max = 0, box_min = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, game_object_family = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, pitch = 0, point = 0, shorter = 0, watched = 0;
 	uint32_t saved_eax = 0, stack = 0, stack_5C = 0, stack_60 = 0, stack_64 = 0, proximity_trigger_2 = 0, data_2 = 0;
 	uint32_t t5 = 0;
 	double box_heading = 0, f0 = 0, f1 = 0, f2 = 0, radius = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
@@ -491,11 +491,11 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 			local->at_18[7] = 0u;
 			local->at_18[8] = 0x3F800000u;
 			MatrixSetHeadingPitch(frame + 0x18u, float_to_bits((float)x87_round(box_heading * -1.0)), pitch, &ignored, &ignored_2);
-			ebx = proximity_trigger + 0x60u;
-			ecx = proximity_trigger + 0x54u;
-			f0 = x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-			f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-			f2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
+			box_max = proximity_trigger + 0x60u;
+			box_min = proximity_trigger + 0x54u;
+			f0 = x87_round(FLOAT_AT(box_max) - FLOAT_AT(box_min));
+			f1 = x87_round(FLOAT_AT(box_max + 4u) - FLOAT_AT(box_min + 4u));
+			f2 = x87_round(FLOAT_AT(box_max + 8u) - FLOAT_AT(box_min + 8u));
 			stack_64 = float_to_bits((float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2))))));
 		}
 		game_object_family = GameObjectFamilies(2);
@@ -521,13 +521,13 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 			if (edi != 0u)
 			{
 				eax = MEM32(edi + 0x28u);
-				ebp = 0u;
+				i = 0u;
 				saved_eax = eax;
 				if ((int32_t)eax > 0)
 				{
 					for (;;)
 					{
-						eax = MEM32((MEM32(edi) + 0x1Cu) * ebp + MEM32(edi + 0x24u));
+						eax = MEM32((MEM32(edi) + 0x1Cu) * i + MEM32(edi + 0x24u));
 						if ((int32_t)(eax & 0x7F800000u) > 0)
 						{
 							if (eax != GameObjectLastHandle)
@@ -541,12 +541,12 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 							{
 								if (EntityProximityTrigger_use_box(proximity_trigger) == 0u)
 								{
-									ebx = proximity_trigger + 0x44u;
+									point = proximity_trigger + 0x44u;
 									eax = frame;
 									ecx += 8u;
-									f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-									t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-									MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+									f1 = x87_round(FLOAT_AT(point + 4u) - FLOAT_AT(ecx + 4u));
+									t1 = x87_round(FLOAT_AT(point + 8u) - FLOAT_AT(ecx + 8u));
+									MEMF(eax) = (float)x87_round(FLOAT_AT(point) - FLOAT_AT(ecx));
 									MEMF(eax + 4u) = (float)f1;
 									MEMF(eax + 8u) = (float)t1;
 									ebx = frame;
@@ -557,8 +557,8 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 										stack_5C = 1u;
 										break;
 									}
-									ebp++;
-									if ((int32_t)saved_eax <= (int32_t)ebp)
+									i++;
+									if ((int32_t)saved_eax <= (int32_t)i)
 										break;
 									continue;
 								}
@@ -569,20 +569,20 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 									local->at_0[2] = MEM32(ecx + 0x10u);
 									if (!(x87_float(local->at_0[0]) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[0]) || !(x87_float(local->at_0[1]) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[1]) || !(x87_float(local->at_0[2]) >= (double)EntityProximityTrigger_box_min(proximity_trigger)[2]) || !(x87_float(local->at_0[0]) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[0]) || !(x87_float(local->at_0[1]) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[1]) || !(x87_float(local->at_0[2]) <= (double)EntityProximityTrigger_box_max(proximity_trigger)[2]))
 									{
-										ebp++;
-										if ((int32_t)saved_eax <= (int32_t)ebp)
+										i++;
+										if ((int32_t)saved_eax <= (int32_t)i)
 											break;
 										continue;
 									}
 									stack_5C = 1u;
 									break;
 								}
-								ebx = proximity_trigger + 0x78u;
+								box_center = proximity_trigger + 0x78u;
 								eax = frame + 0xCu;
 								ecx += 8u;
-								f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-								t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-								MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+								f1 = x87_round(FLOAT_AT(box_center + 4u) - FLOAT_AT(ecx + 4u));
+								t2 = x87_round(FLOAT_AT(box_center + 8u) - FLOAT_AT(ecx + 8u));
+								MEMF(eax) = (float)x87_round(FLOAT_AT(box_center) - FLOAT_AT(ecx));
 								MEMF(eax + 4u) = (float)f1;
 								MEMF(eax + 8u) = (float)t2;
 								ebx = frame + 0xCu;
@@ -598,8 +598,8 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 								}
 							}
 						}
-						ebp++;
-						if ((int32_t)saved_eax <= (int32_t)ebp)
+						i++;
+						if ((int32_t)saved_eax <= (int32_t)i)
 							break;
 					}
 				}
@@ -656,12 +656,12 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 			local->at_18[7] = 0u;
 			local->at_18[8] = 0x3F800000u;
 			MatrixSetHeadingPitch(frame + 0x18u, float_to_bits((float)x87_round(box_heading * -1.0)), pitch, &ignored, &ignored_2);
-			ebx = proximity_trigger + 0x78u;
+			box_center = proximity_trigger + 0x78u;
 			ecx = frame;
 			eax = frame + 0xCu;
-			f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-			t3 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+			f1 = x87_round(FLOAT_AT(box_center + 4u) - FLOAT_AT(ecx + 4u));
+			t3 = x87_round(FLOAT_AT(box_center + 8u) - FLOAT_AT(ecx + 8u));
+			MEMF(eax) = (float)x87_round(FLOAT_AT(box_center) - FLOAT_AT(ecx));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t3;
 			Matrix3x3MultiplyVector(frame, frame + 0x18u, frame + 0xCu);
@@ -693,12 +693,12 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 		g_esp = g_esp + 0x3Cu;
 		return;
 	}
-	ebx = proximity_trigger + 0x44u;
+	point = proximity_trigger + 0x44u;
 	ecx = frame;
 	eax = frame;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-	t4 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+	f1 = x87_round(FLOAT_AT(point + 4u) - FLOAT_AT(ecx + 4u));
+	t4 = x87_round(FLOAT_AT(point + 8u) - FLOAT_AT(ecx + 8u));
+	MEMF(eax) = (float)x87_round(FLOAT_AT(point) - FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t4;
 	shorter = VectorSquaredLengthLessThanSquaredValue(frame, EntityProximityTrigger_radius_BITS(proximity_trigger));
@@ -1021,7 +1021,7 @@ typedef volatile struct
 uint32_t BooleanTrigger_Load(uint32_t trigger_file, uint32_t trigger_type)
 {
 	BooleanTrigger_Load_Locals *local = NULL;
-	uint32_t edi = 0, frame = 0, ignored = 0, ignored_2 = 0, object = 0, object_handle = 0, object_handle_2 = 0, trigger_file_2 = 0;
+	uint32_t edi = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, object = 0, object_handle = 0, object_handle_2 = 0, trigger_file_2 = 0;
 	uint32_t trigger_type_2 = 0;
 
 	g_esp = g_esp - 0x14u;
@@ -1054,7 +1054,7 @@ uint32_t BooleanTrigger_Load(uint32_t trigger_file, uint32_t trigger_type)
 	vcFileReadU32(trigger_file_2, edi + 0x2Cu);
 	vcFileReadBytes(trigger_file_2, edi, 0x20u);
 	vcFileReadU32(trigger_file_2, frame);
-	edi = 0u;
+	i = 0u;
 	if ((int32_t)local->at_0 <= 0)
 	{
 		g_esp = g_esp + 0x14u;
@@ -1066,8 +1066,8 @@ uint32_t BooleanTrigger_Load(uint32_t trigger_file, uint32_t trigger_type)
 		if (object_handle == 0u)
 			break;
 		GameObjectListAdd(object_handle_2, object_handle);
-		edi++;
-		if ((int32_t)local->at_0 <= (int32_t)edi)
+		i++;
+		if ((int32_t)local->at_0 <= (int32_t)i)
 		{
 			g_esp = g_esp + 0x14u;
 			return object_handle_2;
@@ -1250,18 +1250,18 @@ void TriggerInitializeTargetHandles(uint32_t data, uint32_t trigger, uint32_t en
    otherwise. */
 void HasLOSTriggerEvaluate(uint32_t trigger, uint32_t data)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, has_los_trigger = 0, ignored = 0, ignored_2 = 0, own_part = 0, own_part_2 = 0, watcher = 0, watcher_2 = 0;
+	uint32_t eax = 0, edi = 0, has_los_trigger = 0, i = 0, ignored = 0, ignored_2 = 0, own_part = 0, own_part_2 = 0, watcher = 0, watcher_2 = 0;
 
 	has_los_trigger = trigger;
 	MEM32(data) = Trigger_state(has_los_trigger);
-	ebx = 0u;
-	if (HasLOSTrigger_watcher(has_los_trigger) == 0u || HasLOSTrigger_seen(has_los_trigger) == ebx)
+	i = 0u;
+	if (HasLOSTrigger_watcher(has_los_trigger) == 0u || HasLOSTrigger_seen(has_los_trigger) == i)
 	{
 		if ((MEM8(Trigger_state_VA(has_los_trigger)) & 2u) != 0u)
 			TriggerFlagClear(has_los_trigger);
 		return;
 	}
-	if (HasLOSTrigger_resolved(has_los_trigger) == ebx)
+	if (HasLOSTrigger_resolved(has_los_trigger) == i)
 	{
 		AITargetTriggerResolveTargetHandles(has_los_trigger);
 		HasLOSTrigger_resolved(has_los_trigger) = 1u;
@@ -1279,12 +1279,12 @@ void HasLOSTriggerEvaluate(uint32_t trigger, uint32_t data)
 		}
 		own_part = NodeGetOwnPart(watcher);
 		own_part_2 = own_part;
-		if (own_part_2 == ebx)
+		if (own_part_2 == i)
 		{
-			HasLOSTrigger_watcher(has_los_trigger) = ebx;
+			HasLOSTrigger_watcher(has_los_trigger) = i;
 			return;
 		}
-		if ((int32_t)MEM32(own_part_2 + 0x350u) <= (int32_t)ebx)
+		if ((int32_t)MEM32(own_part_2 + 0x350u) <= (int32_t)i)
 		{
 			if ((MEM8(Trigger_state_VA(has_los_trigger)) & 2u) == 0u)
 				return;
@@ -1319,8 +1319,8 @@ void HasLOSTriggerEvaluate(uint32_t trigger, uint32_t data)
 				}
 			}
 			edi += 4u;
-			ebx++;
-		} while ((int32_t)ebx < (int32_t)MEM32(own_part_2 + 0x350u));
+			i++;
+		} while ((int32_t)i < (int32_t)MEM32(own_part_2 + 0x350u));
 		if ((MEM8(Trigger_state_VA(has_los_trigger)) & 2u) == 0u)
 			return;
 		TriggerFlagClear(has_los_trigger);
@@ -1330,15 +1330,15 @@ void HasLOSTriggerEvaluate(uint32_t trigger, uint32_t data)
 		GameObjectFromHandle(watcher, &eax, &ignored, &ignored_2);
 	else
 		eax = GameObjectLastObject;
-	if (eax == ebx)
+	if (eax == i)
 	{
-		HasLOSTrigger_watcher(has_los_trigger) = ebx;
+		HasLOSTrigger_watcher(has_los_trigger) = i;
 		return;
 	}
 	watcher_2 = eax;
 	eax = HasLOSTrigger_seen(has_los_trigger);
 	eax = EntityOrChildrenTestAgainstObject(eax, watcher_2);
-	if (eax == ebx)
+	if (eax == i)
 	{
 		if ((MEM8(Trigger_state_VA(has_los_trigger)) & 2u) == 0u)
 			return;
@@ -1611,7 +1611,7 @@ typedef volatile struct
 void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proximity_trigger)
 {
 	EntityToEntityProximityTrigger_CheckProximity_Locals *local = NULL;
-	uint32_t alive_count = 0, classified = 0, eax = 0, ebp = 0, ebx = 0, edi = 0, entity_to_entity_proximity_trigger = 0, esi = 0, first = 0, frame = 0, ignored = 0, ignored_2 = 0, object = 0, own_part = 0, own_part_2 = 0, second = 0;
+	uint32_t alive_count = 0, classified = 0, eax = 0, ebp = 0, edi = 0, entity_to_entity_proximity_trigger = 0, esi = 0, first = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, object = 0, own_part = 0, own_part_2 = 0, second = 0;
 	uint32_t own_part_3 = 0, stack = 0, proximity_trigger_2 = 0;
 	float stack_18 = 0;
 	double distance = 0, dot = 0;
@@ -1750,7 +1750,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 			g_esp = g_esp + 0xCu;
 			return;
 		}
-		ebx = 0u;
+		i = 0u;
 		edi = own_part + 0x18u;
 		do
 		{
@@ -1780,8 +1780,8 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 				}
 			}
 			edi += 4u;
-			ebx++;
-		} while ((int32_t)ebx < 0x64);
+			i++;
+		} while ((int32_t)i < 0x64);
 		entity_to_entity_proximity_trigger = proximity_trigger_2;
 		if ((MEM8(Trigger_state_VA(entity_to_entity_proximity_trigger)) & 2u) == 0u)
 		{
@@ -1812,7 +1812,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 			g_esp = g_esp + 0xCu;
 			return;
 		}
-		ebx = 0u;
+		i = 0u;
 		edi = own_part + 0x18u;
 		do
 		{
@@ -1842,8 +1842,8 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 				}
 			}
 			edi += 4u;
-			ebx++;
-		} while ((int32_t)ebx < 0x64);
+			i++;
+		} while ((int32_t)i < 0x64);
 		entity_to_entity_proximity_trigger = proximity_trigger_2;
 		if ((MEM8(Trigger_state_VA(entity_to_entity_proximity_trigger)) & 2u) == 0u)
 		{
@@ -1889,7 +1889,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 				}
 				else
 					esi = GameObjectLastObject;
-				ebx = 0u;
+				i = 0u;
 				edi = own_part_3 + 0x18u;
 				do
 				{
@@ -1916,8 +1916,8 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 						}
 					}
 					edi += 4u;
-					ebx++;
-				} while ((int32_t)ebx < 0x64);
+					i++;
+				} while ((int32_t)i < 0x64);
 				entity_to_entity_proximity_trigger = proximity_trigger_2;
 			}
 			ebp += 4u;
@@ -2354,14 +2354,14 @@ void SpawnLevelQuotaTriggerConstruct(uint32_t data, uint32_t trigger, uint32_t e
    quota at +0x44, writing the state to the caller's out pointer. */
 void SpawnLevelQuotaTriggerUpdate(uint32_t trigger, uint32_t data)
 {
-	uint32_t alive_count = 0, eax = 0, ebx = 0, edi = 0, esi = 0, spawn_level_quota_trigger = 0;
+	uint32_t alive_count = 0, eax = 0, ebx = 0, esi = 0, i = 0, spawn_level_quota_trigger = 0;
 	uint32_t stack_1FFFF8 = 0;
 
 	spawn_level_quota_trigger = trigger;
 	MEM32(data) = Trigger_state(spawn_level_quota_trigger);
 	esi = GameObjectFamily_types(GameObjectFamilies(11))[15];
 	ebx = MEM32(esi + 0x28u);
-	edi = 0u;
+	i = 0u;
 	stack_1FFFF8 = 0u;
 	if ((int32_t)ebx <= 0)
 	{
@@ -2376,14 +2376,14 @@ void SpawnLevelQuotaTriggerUpdate(uint32_t trigger, uint32_t data)
 	}
 	do
 	{
-		eax = MEM32((MEM32(esi) + 0x1Cu) * edi + MEM32(esi + 0x24u));
+		eax = MEM32((MEM32(esi) + 0x1Cu) * i + MEM32(esi + 0x24u));
 		if ((int32_t)(eax & 0x7F800000u) > 0)
 		{
 			alive_count = SpawnGroupNodeCountAlive(eax);
 			stack_1FFFF8 = stack_1FFFF8 + alive_count;
 		}
-		edi++;
-	} while ((int32_t)edi < (int32_t)ebx);
+		i++;
+	} while ((int32_t)i < (int32_t)ebx);
 	if (SpawnLevelQuotaTrigger_count(spawn_level_quota_trigger) <= (int32_t)stack_1FFFF8)
 	{
 		MEM32(data) = Trigger_state(spawn_level_quota_trigger);
@@ -2650,8 +2650,8 @@ void BooleanORTriggerStateInit(uint32_t data, uint32_t handle, uint32_t trigger,
    trigger+0x2C to the caller's out pointer. */
 void BooleanORTriggerStateEvaluate(uint32_t trigger_handle, uint32_t game_object_entry, uint32_t trigger, uint32_t data, uint32_t time, uint32_t sender)
 {
-	uint8_t eax_2 = 0, ecx = 0;
-	uint32_t answered = 0, eax = 0, ebp = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint8_t eax = 0, flags = 0;
+	uint32_t answered = 0, frame = 0, ignored = 0, ignored_2 = 0, trigger_2 = 0, trigger_3 = 0, trigger_handle_2 = 0;
 
 	g_esp = g_esp - 0x14u;
 	frame = g_esp;
@@ -2660,49 +2660,49 @@ void BooleanORTriggerStateEvaluate(uint32_t trigger_handle, uint32_t game_object
 	MEM32(frame + 8u) = data;
 	MEM32(frame + 0xCu) = time;
 	MEM32(frame + 0x10u) = sender;
-	ebp = MEM32(frame + 4u);
-	esi = MEM32(ebp + 0x34u);
-	if (esi == 0u)
+	trigger_2 = MEM32(frame + 4u);
+	trigger_handle_2 = Trigger_first_listed(trigger_2);
+	if (trigger_handle_2 == 0u)
 	{
-		MEM32(MEM32(frame + 8u)) = MEM32(ebp + 0x2Cu);
+		MEM32(MEM32(frame + 8u)) = Trigger_state(trigger_2);
 		g_esp = g_esp + 0x14u;
 		return;
 	}
 	for (;;)
 	{
 		MEM32(frame + 4u) = 0u;
-		GameObjectSendMessage(0x1F40u, trigger_handle, esi, frame + 4u, 4u, 0u, &answered, &ignored, &ignored_2);
+		GameObjectSendMessage(0x1F40u, trigger_handle, trigger_handle_2, frame + 4u, 4u, 0u, &answered, &ignored, &ignored_2);
 		if (answered != 0u)
 		{
-			if (esi != GameObjectLastHandle)
-				GameObjectFromHandle(esi, &eax, &ignored, &ignored_2);
+			if (trigger_handle_2 != GameObjectLastHandle)
+				GameObjectFromHandle(trigger_handle_2, &trigger_3, &ignored, &ignored_2);
 			else
-				eax = GameObjectLastObject;
-			ecx = (uint8_t)MEM32(eax + 0x20u);
-			eax_2 = MEM8(frame + 4u);
-			if ((ecx & 2u) != 0u)
+				trigger_3 = GameObjectLastObject;
+			flags = (uint8_t)Trigger_flags(trigger_3);
+			eax = MEM8(frame + 4u);
+			if ((flags & 2u) != 0u)
 			{
-				if ((eax_2 & 2u) == 0u)
+				if ((eax & 2u) == 0u)
 					break;
 			}
-			else if ((eax_2 & 2u) != 0u)
+			else if ((eax & 2u) != 0u)
 				break;
 		}
-		if (esi != GameObjectLastHandle)
-			GameObjectFromHandle(esi, &eax, &ignored, &ignored_2);
+		if (trigger_handle_2 != GameObjectLastHandle)
+			GameObjectFromHandle(trigger_handle_2, &trigger_3, &ignored, &ignored_2);
 		else
-			eax = GameObjectLastObject;
-		esi = MEM32(eax + 0x38u);
-		if (esi == 0u)
+			trigger_3 = GameObjectLastObject;
+		trigger_handle_2 = Trigger_next_listed(trigger_3);
+		if (trigger_handle_2 == 0u)
 		{
-			TriggerFlagClear(ebp);
-			MEM32(MEM32(frame + 8u)) = MEM32(ebp + 0x2Cu);
+			TriggerFlagClear(trigger_2);
+			MEM32(MEM32(frame + 8u)) = Trigger_state(trigger_2);
 			g_esp = g_esp + 0x14u;
 			return;
 		}
 	}
-	TriggerFlagSet(ebp);
-	MEM32(MEM32(frame + 8u)) = MEM32(ebp + 0x2Cu);
+	TriggerFlagSet(trigger_2);
+	MEM32(MEM32(frame + 8u)) = Trigger_state(trigger_2);
 	g_esp = g_esp + 0x14u;
 }
 
@@ -4187,8 +4187,8 @@ void ObjectiveStateTrigger_Register(uint32_t family)
    trigger state transition functions based on the children's flag bits. */
 void BooleanANDTrigger_Update(uint32_t trigger_handle, uint32_t game_object_entry, uint32_t trigger, uint32_t data, uint32_t time, uint32_t sender)
 {
-	uint8_t eax_2 = 0, ecx = 0;
-	uint32_t answered = 0, eax = 0, ebp = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint8_t eax = 0, flags = 0;
+	uint32_t answered = 0, frame = 0, ignored = 0, ignored_2 = 0, trigger_2 = 0, trigger_3 = 0, trigger_handle_2 = 0;
 
 	g_esp = g_esp - 0x14u;
 	frame = g_esp;
@@ -4197,49 +4197,49 @@ void BooleanANDTrigger_Update(uint32_t trigger_handle, uint32_t game_object_entr
 	MEM32(frame + 8u) = data;
 	MEM32(frame + 0xCu) = time;
 	MEM32(frame + 0x10u) = sender;
-	ebp = MEM32(frame + 4u);
-	esi = MEM32(ebp + 0x34u);
-	if (esi == 0u)
+	trigger_2 = MEM32(frame + 4u);
+	trigger_handle_2 = Trigger_first_listed(trigger_2);
+	if (trigger_handle_2 == 0u)
 	{
-		MEM32(MEM32(frame + 8u)) = MEM32(ebp + 0x2Cu);
+		MEM32(MEM32(frame + 8u)) = Trigger_state(trigger_2);
 		g_esp = g_esp + 0x14u;
 		return;
 	}
 	for (;;)
 	{
 		MEM32(frame + 4u) = 0u;
-		GameObjectSendMessage(0x1F40u, trigger_handle, esi, frame + 4u, 4u, 0u, &answered, &ignored, &ignored_2);
+		GameObjectSendMessage(0x1F40u, trigger_handle, trigger_handle_2, frame + 4u, 4u, 0u, &answered, &ignored, &ignored_2);
 		if (answered != 0u)
 		{
-			if (esi != GameObjectLastHandle)
-				GameObjectFromHandle(esi, &eax, &ignored, &ignored_2);
+			if (trigger_handle_2 != GameObjectLastHandle)
+				GameObjectFromHandle(trigger_handle_2, &trigger_3, &ignored, &ignored_2);
 			else
-				eax = GameObjectLastObject;
-			ecx = (uint8_t)MEM32(eax + 0x20u);
-			eax_2 = MEM8(frame + 4u);
-			if ((ecx & 2u) == 0u)
+				trigger_3 = GameObjectLastObject;
+			flags = (uint8_t)Trigger_flags(trigger_3);
+			eax = MEM8(frame + 4u);
+			if ((flags & 2u) == 0u)
 			{
-				if ((eax_2 & 2u) == 0u)
+				if ((eax & 2u) == 0u)
 					break;
 			}
-			else if ((eax_2 & 2u) != 0u)
+			else if ((eax & 2u) != 0u)
 				break;
 		}
-		if (esi != GameObjectLastHandle)
-			GameObjectFromHandle(esi, &eax, &ignored, &ignored_2);
+		if (trigger_handle_2 != GameObjectLastHandle)
+			GameObjectFromHandle(trigger_handle_2, &trigger_3, &ignored, &ignored_2);
 		else
-			eax = GameObjectLastObject;
-		esi = MEM32(eax + 0x38u);
-		if (esi == 0u)
+			trigger_3 = GameObjectLastObject;
+		trigger_handle_2 = Trigger_next_listed(trigger_3);
+		if (trigger_handle_2 == 0u)
 		{
-			TriggerFlagSet(ebp);
-			MEM32(MEM32(frame + 8u)) = MEM32(ebp + 0x2Cu);
+			TriggerFlagSet(trigger_2);
+			MEM32(MEM32(frame + 8u)) = Trigger_state(trigger_2);
 			g_esp = g_esp + 0x14u;
 			return;
 		}
 	}
-	TriggerFlagClear(ebp);
-	MEM32(MEM32(frame + 8u)) = MEM32(ebp + 0x2Cu);
+	TriggerFlagClear(trigger_2);
+	MEM32(MEM32(frame + 8u)) = Trigger_state(trigger_2);
 	g_esp = g_esp + 0x14u;
 }
 

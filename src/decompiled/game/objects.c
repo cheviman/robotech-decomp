@@ -34,7 +34,9 @@ void CinemaNodeSetSkipped(uint32_t object_handle, uint32_t paused)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t at_0;
+	uint32_t index;
+	uint32_t target_handle;
 } PlayerRequestModeInControls_Locals;
 
 /* Asks the entity of a player for a mode (0 to 3, as PlayerRequestModeChange) only while the player's
@@ -43,28 +45,28 @@ typedef volatile struct
 uint32_t PlayerRequestModeInControls(uint32_t object_handle, uint32_t index, uint32_t target_handle)
 {
 	PlayerRequestModeInControls_Locals *local = NULL;
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, index_2 = 0, target_handle_2 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (PlayerRequestModeInControls_Locals *)XBOX_PTR(frame);
-	local->at_0[0] = object_handle;
-	local->at_0[1] = index;
-	local->at_0[2] = target_handle;
-	esi = local->at_0[0];
+	local->at_0 = object_handle;
+	local->index = index;
+	local->target_handle = target_handle;
+	esi = local->at_0;
 	if (esi != GameObjectLastHandle)
 		GameObjectFromHandle(esi, &eax, &ignored, &ignored_2);
 	else
 		eax = GameObjectLastObject;
 	if (eax != 0u)
 	{
-		edx = local->at_0[1];
-		if ((int32_t)edx >= 0 && (int32_t)edx <= 3)
+		index_2 = local->index;
+		if ((int32_t)index_2 >= 0 && (int32_t)index_2 <= 3)
 		{
-			ecx = local->at_0[2];
-			if (ecx == 0u || MEM32(eax + 0x48u) == ecx)
+			target_handle_2 = local->target_handle;
+			if (target_handle_2 == 0u || MEM32(eax + 0x48u) == target_handle_2)
 			{
-				local->at_0[0] = edx;
+				local->at_0 = index_2;
 				GameObjectSendMessage(0x3EDu, esi, MEM32(eax + 0x44u), frame, 4u, 0u, &eax, &ignored, &ignored_2);
 			}
 		}
@@ -142,7 +144,7 @@ uint32_t EntitySetTransform(uint32_t object_handle, uint32_t transform)
    lock-on count, resets the lock-ons, and returns how many it wrote. */
 uint32_t ObjectGetTargetHandles(uint32_t entity, uint32_t count, uint32_t handles)
 {
-	uint32_t count_2 = 0, ebx = 0, edi = 0, entity_2 = 0, entity_handle = 0, esi = 0, handles_2 = 0, locked_handle = 0;
+	uint32_t count_2 = 0, ebx = 0, edi = 0, entity_2 = 0, entity_handle = 0, handles_2 = 0, i = 0, locked_handle = 0;
 	uint32_t stack_1FFFF4 = 0;
 
 	entity_2 = entity;
@@ -162,7 +164,7 @@ uint32_t ObjectGetTargetHandles(uint32_t entity, uint32_t count, uint32_t handle
 		stack_1FFFF4 = ebx;
 	if ((int32_t)ebx <= 1)
 		return 1u;
-	esi = 0u;
+	i = 0u;
 	ebx--;
 	if ((int32_t)ebx <= 0)
 	{
@@ -172,11 +174,11 @@ uint32_t ObjectGetTargetHandles(uint32_t entity, uint32_t count, uint32_t handle
 	edi = handles_2 + 4u;
 	do
 	{
-		locked_handle = EntityLockOnGetHandle(entity_2, esi);
+		locked_handle = EntityLockOnGetHandle(entity_2, i);
 		MEM32(edi) = locked_handle;
-		esi++;
+		i++;
 		edi += 4u;
-	} while ((int32_t)esi < (int32_t)ebx);
+	} while ((int32_t)i < (int32_t)ebx);
 	EntityLockOnKeepFirst(entity_2);
 	return stack_1FFFF4;
 }
@@ -214,22 +216,22 @@ uint32_t EntityGetTransform(uint32_t object_handle, uint32_t transform)
 /* The slot of the first event queued in an AI's row, made the row's current one; -1 when it has none. */
 uint32_t TimedEventRowFindFirst(uint32_t row)
 {
-	uint32_t eax = 0, ecx = 0, row_2 = 0;
+	uint32_t ecx = 0, i = 0, row_2 = 0;
 
 	row_2 = row;
 	if ((int32_t)row_2 < 0 || (int32_t)row_2 >= 0x26 || TimedEventCounts(row_2) <= 0)
 		return 0xFFFFFFFFu;
-	eax = 0u;
+	i = 0u;
 	ecx = row_2 * 0x640u + TimedEvent_in_use_VA(TimedEvents_VA);
 	while (MEM32(ecx) == 0u)
 	{
-		eax++;
+		i++;
 		ecx += 0x20u;
-		if ((int32_t)eax >= 0x32)
+		if ((int32_t)i >= 0x32)
 			return 0xFFFFFFFFu;
 	}
-	TimedEventCurrent(row_2) = eax;
-	return eax;
+	TimedEventCurrent(row_2) = i;
+	return i;
 }
 
 /* Not a function: the return of TimedEventRowFindFirst, which the disassembler cut off as a function of
@@ -296,33 +298,33 @@ void TimedEventCopyTail(uint32_t out, uint32_t timed_event)
 /* Empties the queue of timed events of every AI and the pool of their EventData. */
 uint32_t TimedEventPoolsReset(void)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, timed_event_due_time_ptr = 0;
 	uint32_t t1 = 0, t2 = 0;
 
 	ecx = 0u;
-	eax = TimedEvent_due_time_VA(TimedEvents_VA);
+	timed_event_due_time_ptr = TimedEvent_due_time_VA(TimedEvents_VA);
 	esi = 0xFFFFFFFFu;
 	do
 	{
 		edx = 0x32u;
 		do
 		{
-			if (eax - 8u != 0u)
+			if (timed_event_due_time_ptr - 8u != 0u)
 			{
-				MEM32(eax + 4u) = ecx;
-				MEM32(eax) = ecx;
-				MEM32(eax - 4u) = ecx;
-				MEM32(eax - 8u) = ecx;
-				MEM32(eax + 0xCu) = ecx;
-				MEM32(eax + 0x10u) = esi;
-				MEM32(eax + 8u) = ecx;
-				MEM32(eax + 0x14u) = ecx;
+				MEM32(timed_event_due_time_ptr + 4u) = ecx;
+				MEM32(timed_event_due_time_ptr) = ecx;
+				MEM32(timed_event_due_time_ptr - 4u) = ecx;
+				MEM32(timed_event_due_time_ptr - 8u) = ecx;
+				MEM32(timed_event_due_time_ptr + 0xCu) = ecx;
+				MEM32(timed_event_due_time_ptr + 0x10u) = esi;
+				MEM32(timed_event_due_time_ptr + 8u) = ecx;
+				MEM32(timed_event_due_time_ptr + 0x14u) = ecx;
 			}
-			eax += 0x20u;
+			timed_event_due_time_ptr += 0x20u;
 			t1 = edx;
 			edx = t1 - 1u;
 		} while (t1 != 1u);
-	} while ((int32_t)eax < 0x1E5790);
+	} while ((int32_t)timed_event_due_time_ptr < 0x1E5790);
 	esi = EventDatas_VA;
 	do
 	{
@@ -341,17 +343,17 @@ uint32_t TimedEventPoolsReset(void)
 /* The TimedEvent in a row's slot, made the row's current one; 0 outside the 38 rows of 50. */
 uint32_t TimedEventRowGetSlot(uint32_t row, uint32_t slot)
 {
-	uint32_t eax = 0, slot_2 = 0;
+	uint32_t slot_2 = 0, timed_event_current_index = 0;
 
-	eax = row;
-	if ((int32_t)eax >= 0 && (int32_t)eax < 0x26)
+	timed_event_current_index = row;
+	if ((int32_t)timed_event_current_index >= 0 && (int32_t)timed_event_current_index < 0x26)
 	{
 		slot_2 = slot;
 		if ((int32_t)slot_2 >= 0 && (int32_t)slot_2 < 0x32)
 		{
-			TimedEventCurrent(eax) = slot_2;
-			eax = TimedEvents(eax * 0x32u + slot_2);
-			return eax;
+			TimedEventCurrent(timed_event_current_index) = slot_2;
+			timed_event_current_index = TimedEvents(timed_event_current_index * 0x32u + slot_2);
+			return timed_event_current_index;
 		}
 	}
 	return 0u;
@@ -440,25 +442,25 @@ void EventDataRowCount(uint32_t pool_row)
 /* The first free slot of an AI's row of timed events; -1 when its 50 are taken. */
 uint32_t SlotPoolRowFindFreeSlot(uint32_t row)
 {
-	uint32_t eax = 0, ecx = 0;
+	uint32_t ecx = 0, i = 0;
 
 	ecx = row;
 	if ((int32_t)ecx < 0 || (int32_t)ecx >= 0x26)
 	{
-		eax = 0xFFFFFFFFu;
-		return eax;
+		i = 0xFFFFFFFFu;
+		return i;
 	}
-	eax = 0u;
+	i = 0u;
 	ecx = ecx * 0x640u + TimedEvent_in_use_VA(TimedEvents_VA);
 	do
 	{
 		if (MEM32(ecx) == 0u)
-			return eax;
-		eax++;
+			return i;
+		i++;
 		ecx += 0x20u;
-	} while ((int32_t)eax < 0x32);
-	eax = 0xFFFFFFFFu;
-	return eax;
+	} while ((int32_t)i < 0x32);
+	i = 0xFFFFFFFFu;
+	return i;
 }
 
 /* Not a function: the end of SlotPoolRowFindFreeSlot where no slot is free: it hands back -1. Nothing
@@ -471,25 +473,25 @@ uint32_t SlotPoolRowFindFreeSlotTail(void)
 /* The first free EventData slot of an AI's row; -1 when its 50 are taken. */
 uint32_t EntryPoolRowFindFreeSlot(uint32_t row)
 {
-	uint32_t eax = 0, ecx = 0;
+	uint32_t ecx = 0, i = 0;
 
 	ecx = row;
 	if ((int32_t)ecx < 0 || (int32_t)ecx >= 0x26)
 	{
-		eax = 0xFFFFFFFFu;
-		return eax;
+		i = 0xFFFFFFFFu;
+		return i;
 	}
-	eax = 0u;
+	i = 0u;
 	ecx = ecx * 0xA28u + EventData_in_use_VA(EventDatas_VA);
 	do
 	{
 		if (MEM32(ecx) == 0u)
-			return eax;
-		eax++;
+			return i;
+		i++;
 		ecx += 0x34u;
-	} while ((int32_t)eax < 0x32);
-	eax = 0xFFFFFFFFu;
-	return eax;
+	} while ((int32_t)i < 0x32);
+	i = 0xFFFFFFFFu;
+	return i;
 }
 
 /* Takes a free EventData from an AI's row and counts it; 0 when the row is full. */
@@ -549,33 +551,33 @@ void TimedEventFreeData(uint32_t pool_entry)
    none. */
 uint32_t TimedEventFindFirstDue(uint32_t pool_row)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, pool_row_2 = 0, slot_index = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, pool_row_2 = 0, slot_index = 0, timed_event = 0;
 
 	pool_row_2 = pool_row;
 	if ((int32_t)pool_row_2 < 0 || (int32_t)pool_row_2 >= 0x26)
 	{
-		eax = 0u;
-		return eax;
+		timed_event = 0u;
+		return timed_event;
 	}
 	slot_index = TimedEventRowFindFirst(pool_row_2);
 	ecx = slot_index;
 	if (ecx == 0xFFFFFFFFu)
 	{
-		eax = 0u;
-		return eax;
+		timed_event = 0u;
+		return timed_event;
 	}
 	edx = TimedEventsTime;
 	do
 	{
 		if ((int32_t)ecx < 0 || (int32_t)ecx >= 0x32)
-			eax = 0u;
+			timed_event = 0u;
 		else
 		{
 			TimedEventCurrent(pool_row_2) = ecx;
-			eax = TimedEvents(pool_row_2 * 0x32u + ecx);
+			timed_event = TimedEvents(pool_row_2 * 0x32u + ecx);
 		}
-		if (MEM32(eax + 0x1Cu) != 0u && MEM32(eax + 8u) <= edx && MEM32(eax + 0x14u) == 0u)
-			return eax;
+		if (MEM32(timed_event + 0x1Cu) != 0u && MEM32(timed_event + 8u) <= edx && MEM32(timed_event + 0x14u) == 0u)
+			return timed_event;
 		eax = TimedEventCurrent(pool_row_2) + 1u;
 		if ((int32_t)eax >= 0x32)
 			break;
@@ -590,40 +592,40 @@ uint32_t TimedEventFindFirstDue(uint32_t pool_row)
 		TimedEventCurrent(pool_row_2) = eax;
 		ecx = eax;
 	} while (eax != 0xFFFFFFFFu);
-	eax = 0u;
-	return eax;
+	timed_event = 0u;
+	return timed_event;
 }
 
 /* The next event of a row, after its current one, that is due and not delivered yet; 0 for none. */
 uint32_t TimedEventFindNextDue(uint32_t pool_row)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, pool_row_2 = 0, slot_index = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, pool_row_2 = 0, slot_index = 0, timed_event = 0;
 
 	pool_row_2 = pool_row;
 	if ((int32_t)pool_row_2 < 0 || (int32_t)pool_row_2 >= 0x26)
 	{
-		eax = 0u;
-		return eax;
+		timed_event = 0u;
+		return timed_event;
 	}
 	slot_index = TimedEventRowFindNext(pool_row_2);
 	ecx = slot_index;
 	if (ecx == 0xFFFFFFFFu)
 	{
-		eax = 0u;
-		return eax;
+		timed_event = 0u;
+		return timed_event;
 	}
 	edx = TimedEventsTime;
 	do
 	{
 		if ((int32_t)ecx < 0 || (int32_t)ecx >= 0x32)
-			eax = 0u;
+			timed_event = 0u;
 		else
 		{
 			TimedEventCurrent(pool_row_2) = ecx;
-			eax = TimedEvents(pool_row_2 * 0x32u + ecx);
+			timed_event = TimedEvents(pool_row_2 * 0x32u + ecx);
 		}
-		if (MEM32(eax + 0x1Cu) != 0u && MEM32(eax + 8u) <= edx && MEM32(eax + 0x14u) == 0u)
-			return eax;
+		if (MEM32(timed_event + 0x1Cu) != 0u && MEM32(timed_event + 8u) <= edx && MEM32(timed_event + 0x14u) == 0u)
+			return timed_event;
 		eax = TimedEventCurrent(pool_row_2) + 1u;
 		if ((int32_t)eax >= 0x32)
 			break;
@@ -638,35 +640,42 @@ uint32_t TimedEventFindNextDue(uint32_t pool_row)
 		TimedEventCurrent(pool_row_2) = eax;
 		ecx = eax;
 	} while (eax != 0xFFFFFFFFu);
-	eax = 0u;
-	return eax;
+	timed_event = 0u;
+	return timed_event;
 }
 
 /* Drops every queued event, of every AI, by marking all slots free. */
 uint32_t TimedEventsDeactivateAll(uint32_t edi)
 {
-	uint32_t eax = 0, ecx = 0;
+	uint32_t ecx = 0, timed_event_in_use_ptr = 0;
 	uint32_t t1 = 0;
 
-	eax = TimedEvent_in_use_VA(TimedEvents_VA);
+	timed_event_in_use_ptr = TimedEvent_in_use_VA(TimedEvents_VA);
 	do
 	{
 		ecx = 0x32u;
 		do
 		{
-			MEM32(eax) = 0u;
-			eax += 0x20u;
+			MEM32(timed_event_in_use_ptr) = 0u;
+			timed_event_in_use_ptr += 0x20u;
 			t1 = ecx;
 			ecx = t1 - 1u;
 		} while (t1 != 1u);
-	} while ((int32_t)eax < 0x1E57A4);
+	} while ((int32_t)timed_event_in_use_ptr < 0x1E57A4);
 	return edi;
 }
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t at_4[8];
+	uint32_t row;
+	uint32_t at_4;
+	uint32_t object_handle;    /* the handle of an Entity */
+	uint32_t due_time;
+	uint32_t at_10;
+	uint32_t data;
+	uint32_t delivered;
+	uint32_t ai_number;
+	uint32_t in_use;
 } TimedEventAdd_Locals;
 
 /* Queues a copy of a TimedEvent in the first free slot of an AI's row; 0 when the row is out of range or
@@ -679,16 +688,16 @@ uint32_t TimedEventAdd(uint32_t row, uint32_t sender, uint32_t object_handle, ui
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
 	local = (TimedEventAdd_Locals *)XBOX_PTR(frame);
-	local->at_0 = row;
-	local->at_4[0] = sender;
-	local->at_4[1] = object_handle;
-	local->at_4[2] = due_time;
-	local->at_4[3] = arg4;
-	local->at_4[4] = data;
-	local->at_4[5] = delivered;
-	local->at_4[6] = ai_number;
-	local->at_4[7] = in_use;
-	esi = local->at_0;
+	local->row = row;
+	local->at_4 = sender;
+	local->object_handle = object_handle;
+	local->due_time = due_time;
+	local->at_10 = arg4;
+	local->data = data;
+	local->delivered = delivered;
+	local->ai_number = ai_number;
+	local->in_use = in_use;
+	esi = local->row;
 	if ((int32_t)esi < 0 || (int32_t)esi >= 0x26)
 	{
 		g_esp = g_esp + 0x24u;
@@ -733,7 +742,7 @@ uint32_t TimedEventAdd(uint32_t row, uint32_t sender, uint32_t object_handle, ui
 uint32_t TimedEventRemove(uint32_t row, uint32_t slot)
 {
 	uint32_t negative = 0, overflow = 0;
-	uint32_t eax = 0, edi = 0, esi = 0, row_2 = 0, slot_2 = 0;
+	uint32_t eax = 0, row_2 = 0, slot_2 = 0, timed_event = 0, timed_event_current_entry = 0;
 
 	row_2 = row;
 	if ((int32_t)row_2 >= 0 && (int32_t)row_2 < 0x26)
@@ -741,19 +750,19 @@ uint32_t TimedEventRemove(uint32_t row, uint32_t slot)
 		slot_2 = slot;
 		if ((int32_t)slot_2 >= 0 && (int32_t)slot_2 < 0x32)
 		{
-			edi = row_2 * 4u + TimedEventCurrent_VA;
-			MEM32(edi) = slot_2;
-			esi = TimedEvents(row_2 * 0x32u + slot_2);
-			if (esi == 0u)
+			timed_event_current_entry = row_2 * 4u + TimedEventCurrent_VA;
+			MEM32(timed_event_current_entry) = slot_2;
+			timed_event = TimedEvents(row_2 * 0x32u + slot_2);
+			if (timed_event == 0u)
 				return 0u;
-			TimedEventFreeData(esi);
+			TimedEventFreeData(timed_event);
 			TimedEventCounts(row_2) = TimedEventCounts(row_2) - 1u;
 			overflow = 0u;
-			eax = MEM32(edi) - 1u;
+			eax = MEM32(timed_event_current_entry) - 1u;
 			negative = eax >> 31;
-			MEM32(esi + 0x10u) = 0u;
-			MEM32(esi + 0x1Cu) = 0u;
-			MEM32(edi) = eax & ((negative ^ overflow) - 1u);
+			MEM32(timed_event + 0x10u) = 0u;
+			MEM32(timed_event + 0x1Cu) = 0u;
+			MEM32(timed_event_current_entry) = eax & ((negative ^ overflow) - 1u);
 			return 1u;
 		}
 	}
@@ -798,17 +807,17 @@ uint32_t TimedEventAddUndelivered(uint32_t esi, uint32_t edi, uint32_t arg0)
    queue unless it was never in it. */
 uint32_t TimedEventDeliver(uint32_t event, uint32_t object_handle, uint32_t slot)
 {
-	uint32_t entity = 0, entity_ai = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, on_event = 0, row = 0, timed_event = 0;
+	uint32_t eax = 0, entity = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, on_event = 0, row = 0, timed_event = 0;
 	uint32_t slot_3 = 0, event_2 = 0;
 
 	event_2 = event;
 	slot_3 = slot;
-	entity_ai = GameObjectLastHandle;
+	eax = GameObjectLastHandle;
 	entity_handle = object_handle;
-	if (entity_handle != entity_ai)
+	if (entity_handle != eax)
 	{
-		GameObjectFromHandle(entity_handle, &entity_ai, &ignored, &ignored_2);
-		entity = entity_ai;
+		GameObjectFromHandle(entity_handle, &eax, &ignored, &ignored_2);
+		entity = eax;
 	}
 	else
 		entity = GameObjectLastObject;
@@ -816,20 +825,20 @@ uint32_t TimedEventDeliver(uint32_t event, uint32_t object_handle, uint32_t slot
 	{
 		timed_event = event_2;
 		if (timed_event == 0u)
-			return entity_ai;
+			return eax;
 		row = TimedEvent_row(timed_event);
 		TimedEvent_delivered(timed_event)++;
-		entity_ai = EntityGetAI(entity);
-		if (entity_ai != 0u)
+		eax = EntityGetAI(entity);
+		if (eax != 0u)
 		{
-			on_event = EntityAI_on_event(entity_ai);
+			on_event = EntityAI_on_event(eax);
 			if (on_event != 0u)
-				entity_ai = x86_icall(on_event, 0x0001D235u, 0x0001D237u, 3, entity_ai, entity, timed_event);
+				eax = x86_icall(on_event, 0x0001D235u, 0x0001D237u, 3, eax, entity, timed_event);
 		}
 		if ((int32_t)row >= 0)
-			entity_ai = TimedEventRemove(row, slot_3);
+			eax = TimedEventRemove(row, slot_3);
 	}
-	return entity_ai;
+	return eax;
 }
 
 /* Takes the frame's time for the queue (TimedEventsTime = vcGameTime), by which events fall due, and
@@ -848,26 +857,26 @@ uint32_t TimedEventsSetTime(void)
    given. */
 uint32_t TimedEventsDeliverDueTo(uint32_t eax, uint32_t object_handle, uint32_t row)
 {
-	uint32_t edi = 0, entity_handle = 0, row_2 = 0;
+	uint32_t entity_handle = 0, i = 0, row_2 = 0;
 	uint32_t object_handle_2 = 0;
 
 	object_handle_2 = object_handle;
 	row_2 = row;
 	if ((int32_t)row_2 >= 0 && (int32_t)row_2 < 0x26)
 	{
-		edi = TimedEventCounts(row_2);
+		i = TimedEventCounts(row_2);
 		eax = TimedEventFindFirstDue(row_2);
 		if (eax == 0u)
 			return eax;
 		entity_handle = object_handle_2;
 		do
 		{
-			if ((int32_t)edi <= 0)
+			if ((int32_t)i <= 0)
 				break;
 			if (TimedEvent_target(eax) == entity_handle)
 				eax = TimedEventDeliver(eax, entity_handle, TimedEventCurrent(row_2));
-			edi--;
-			if ((int32_t)edi <= 0)
+			i--;
+			if ((int32_t)i <= 0)
 				break;
 			eax = TimedEventFindNextDue(row_2);
 		} while (eax != 0u);
@@ -878,17 +887,17 @@ uint32_t TimedEventsDeliverDueTo(uint32_t eax, uint32_t object_handle, uint32_t 
 /* Drops all the events queued in one AI's row. */
 void TimedEventRowClear(uint32_t row)
 {
-	uint32_t esi = 0, row_2 = 0;
+	uint32_t i = 0, row_2 = 0;
 
 	row_2 = row;
 	if ((int32_t)row_2 < 0 || (int32_t)row_2 >= 0x26)
 		return;
-	esi = 0u;
+	i = 0u;
 	do
 	{
-		TimedEventRemove(row_2, esi);
-		esi++;
-	} while ((int32_t)esi < 0x32);
+		TimedEventRemove(row_2, i);
+		i++;
+	} while ((int32_t)i < 0x32);
 }
 
 /* Drops the event in the current slot of a row. */
@@ -1063,7 +1072,10 @@ void GameObjectFromHandle(uint32_t handle, uint32_t *p_object, uint32_t *p_looke
 
 typedef volatile struct
 {
-	uint32_t at_0[4];
+	uint32_t at_0;
+	uint32_t handle;
+	uint32_t handle_2;
+	uint32_t at_C;
 	uint16_t at_10;
 } GameObjectChangeState_Locals;
 
@@ -1086,22 +1098,22 @@ void GameObjectChangeState(uint32_t entry, uint32_t edi, uint32_t *p_ecx, uint32
 	ebp = 0xFFFFFFFFu;
 	do
 	{
-		local->at_0[3] = GameObjectTime;
+		local->at_C = GameObjectTime;
 		handle = GameObjectEntry_handle(entry);
-		local->at_0[2] = handle;
-		local->at_0[1] = handle;
+		local->handle_2 = handle;
+		local->handle = handle;
 		GameObjectEntry_flags(entry) &= ~1u;
 		arg5 = GameObjectTime;
 		state = GameObjectEntry_state(entry);
 		local->at_10 = 0u;
-		local->at_0[0] = 0xFFFCu;
+		local->at_0 = 0xFFFCu;
 		x86_icall(GameObjectEntry_state_machine(entry), 0x0001D62Bu, 0x0001D62Eu, 6, entry, edi, state, frame, 0u, arg5);
 		next_state = (uint16_t)GameObjectEntry_next_state(entry);
 		GameObjectEntry_state(entry) = next_state;
 		GameObjectEntry_next_state(entry) = ebp;
 		GameObjectEntry_timer(entry) = ebp;
 		arg5 = GameObjectTime;
-		local->at_0[0] = 0xFFFDu;
+		local->at_0 = 0xFFFDu;
 		x86_icall(GameObjectEntry_state_machine(entry), 0x0001D659u, 0x0001D65Cu, 6, entry, edi, (int16_t)next_state, frame, 0u, arg5);
 		*p_ecx = g_ecx;
 		*p_edx = g_edx;
@@ -1227,7 +1239,7 @@ void GameObjectDeliver(uint32_t type_record, uint32_t entry_pointer, uint32_t me
 void GameObjectSendMessage(uint32_t message_id, uint32_t sender, uint32_t receiver, uint32_t data, uint32_t data_size, uint32_t arg5, uint32_t *p_answered, uint32_t *p_ecx, uint32_t *p_edx)
 {
 	uint16_t eax_2 = 0;
-	uint32_t answered = 0, eax = 0, frame = 0;
+	uint32_t answered = 0, eax = 0, frame = 0, sender_2 = 0;
 	uint32_t t1 = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -1258,10 +1270,10 @@ void GameObjectSendMessage(uint32_t message_id, uint32_t sender, uint32_t receiv
 		return;
 	}
 	MEM32(frame) = MEM32(frame + 0x18u);
-	*p_edx = MEM32(frame + 0x1Cu);
+	sender_2 = MEM32(frame + 0x1Cu);
 	MEM32(frame + 8u) = eax;
 	eax_2 = MEM16(frame + 0x28u);
-	MEM32(frame + 4u) = *p_edx;
+	MEM32(frame + 4u) = sender_2;
 	*p_edx = GameObjectTime;
 	MEM16(frame + 0x10u) = eax_2;
 	data = MEM32(frame + 0x24u);
@@ -1283,7 +1295,7 @@ void GameObjectDeliverQueued(uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 {
 	GameObjectDeliverQueued_Locals *local = NULL;
 	uint32_t ecx = *p_ecx;
-	uint32_t eax = 0, ebx = 0, ecx_2 = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx_2 = 0, esi = 0, frame = 0, game_object_queue_index = 0, game_object_queue_used_index = 0, ignored = 0, ignored_2 = 0;
 	uint32_t t1 = 0;
 
 	g_esp = g_esp - 4u;
@@ -1291,56 +1303,56 @@ void GameObjectDeliverQueued(uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 	local = (GameObjectDeliverQueued_Locals *)XBOX_PTR(frame);
 	local->at_0 = ecx;
 	ecx_2 = GameObjectQueuedCount;
-	eax = GameObjectQueueCurrent;
-	edx = GameObjectQueueOther;
-	esi = GameObjectQueues(eax);
-	GameObjectQueueCurrent = edx;
-	GameObjectQueueOther = eax;
-	GameObjectQueueUsed(edx) = 0u;
+	game_object_queue_index = GameObjectQueueCurrent;
+	game_object_queue_used_index = GameObjectQueueOther;
+	esi = GameObjectQueues(game_object_queue_index);
+	GameObjectQueueCurrent = game_object_queue_used_index;
+	GameObjectQueueOther = game_object_queue_index;
+	GameObjectQueueUsed(game_object_queue_used_index) = 0u;
 	GameObjectQueuedCount = 0u;
 	if ((int32_t)ecx_2 <= 0)
 	{
 		ecx_2 = local->at_0;
 		g_esp = g_esp + 4u;
-		*p_eax = eax;
+		*p_eax = game_object_queue_index;
 		*p_ecx = ecx_2;
-		*p_edx = edx;
+		*p_edx = game_object_queue_used_index;
 		return;
 	}
 	ebx = ecx_2;
 	do
 	{
 		if (GameObjectTime < MEM32(esi + 0xCu))
-			eax = GameObjectQueueMessage(esi, esi + 0x14u);
+			game_object_queue_index = GameObjectQueueMessage(esi, esi + 0x14u);
 		else
 		{
 			eax = MEM32(esi + 8u);
 			if (eax != GameObjectLastHandle)
-				GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
+				GameObjectFromHandle(eax, &game_object_queue_index, &ignored, &ignored_2);
 			else
-				eax = GameObjectLastObject;
-			if (eax != 0u)
+				game_object_queue_index = GameObjectLastObject;
+			if (game_object_queue_index != 0u)
 			{
-				ecx_2 = eax - 0x1Cu;
-				eax = (eax & ~0xFFFFu) | MEM16(esi + 0x12u);
+				ecx_2 = game_object_queue_index - 0x1Cu;
+				game_object_queue_index = (game_object_queue_index & ~0xFFFFu) | MEM16(esi + 0x12u);
 				local->at_0 = ecx_2;
-				if ((int16_t)eax < 0 || MEM16(ecx_2 + 0xCu) == (uint16_t)eax)
+				if ((int16_t)game_object_queue_index < 0 || MEM16(ecx_2 + 0xCu) == (uint16_t)game_object_queue_index)
 				{
 					eax = MEM32(esi + 8u);
-					GameObjectDeliver(MEM32(GameObjectFamilies(((int32_t)eax >> 18) & 0x1Fu) + (((int32_t)eax >> 11) & 0x7Fu) * 4u + 0x10u), frame, esi, esi + 0x14u, &eax, &ignored, &ignored_2);
+					GameObjectDeliver(MEM32(GameObjectFamilies(((int32_t)eax >> 18) & 0x1Fu) + (((int32_t)eax >> 11) & 0x7Fu) * 4u + 0x10u), frame, esi, esi + 0x14u, &game_object_queue_index, &ignored, &ignored_2);
 				}
 			}
 		}
 		t1 = ebx;
 		ebx = t1 - 1u;
-		edx = MEM16(esi + 0x10u);
-		esi = esi + edx + 0x14u;
+		game_object_queue_used_index = MEM16(esi + 0x10u);
+		esi = esi + game_object_queue_used_index + 0x14u;
 	} while (t1 != 1u);
 	ecx_2 = local->at_0;
 	g_esp = g_esp + 4u;
-	*p_eax = eax;
+	*p_eax = game_object_queue_index;
 	*p_ecx = ecx_2;
-	*p_edx = edx;
+	*p_edx = game_object_queue_used_index;
 }
 
 /* Empties the current queue. */
@@ -1485,7 +1497,7 @@ typedef volatile struct
 void GameObjectLoad(uint32_t file, uint32_t *p_object_handle, uint32_t *p_edx)
 {
 	GameObjectLoad_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, file_2 = 0, frame = 0, game_object_family = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, file_2 = 0, frame = 0, game_object_family = 0, type_index = 0;
 
 	g_esp = g_esp - 0x20u;
 	frame = g_esp;
@@ -1520,8 +1532,8 @@ void GameObjectLoad(uint32_t file, uint32_t *p_object_handle, uint32_t *p_edx)
 	vcFileReadU32(file_2, frame + 0x14u);
 	vcFileReadU32(file_2, frame + 0x18u);
 	game_object_family = GameObjectFamilies(local->at_8);
-	ebx = local->at_C;
-	*p_edx = GameObjectFamily_types(game_object_family)[(int32_t)ebx];
+	type_index = local->at_C;
+	*p_edx = GameObjectFamily_types(game_object_family)[(int32_t)type_index];
 	eax = MEM32(*p_edx + 0x10u);
 	if (eax == 0u)
 	{
@@ -1536,7 +1548,7 @@ void GameObjectLoad(uint32_t file, uint32_t *p_object_handle, uint32_t *p_edx)
 		ecx = local->at_14;
 		if ((int32_t)ecx <= (int32_t)MEM32(*p_edx + 0x1Cu))
 		{
-			eax = x86_icall(eax, 0x0001DDA7u, 0x0001DDA9u, 4, file_2, ebx, edi, ecx);
+			eax = x86_icall(eax, 0x0001DDA7u, 0x0001DDA9u, 4, file_2, type_index, edi, ecx);
 			edi = eax;
 			if (edi == 0u)
 				edi = 0u;
@@ -1596,7 +1608,7 @@ typedef volatile struct
 	uint32_t at_4[4];
 	uint16_t at_14;
 	uint8_t gap_16[6];
-	uint32_t at_1C;
+	uint32_t type_record;
 	uint32_t at_20;
 } GameObjectEntryDestroy_Locals;
 
@@ -1606,23 +1618,23 @@ typedef volatile struct
 void GameObjectEntryDestroy(uint32_t forced, uint32_t type_record, uint32_t entry, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 {
 	GameObjectEntryDestroy_Locals *local = NULL;
-	uint32_t eax = 0, ecx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t ecx = 0, esi = 0, frame = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
 	local = (GameObjectEntryDestroy_Locals *)XBOX_PTR(frame);
-	local->at_1C = type_record;
+	local->type_record = type_record;
 	local->at_20 = entry;
-	eax = local->at_20;
+	game_object_entry = local->at_20;
 	local->at_0 = 1u;
-	if ((MEM32(eax) & 0x7F800000u) == 0u)
+	if ((GameObjectEntry_handle(game_object_entry) & 0x7F800000u) == 0u)
 	{
 		g_esp = g_esp + 0x24u;
-		*p_eax = eax;
+		*p_eax = game_object_entry;
 		return;
 	}
 	esi = 0u;
-	if (MEM32(eax + 4u) != 0u)
+	if (GameObjectEntry_state_machine(game_object_entry) != 0u)
 	{
 		ecx = GameObjectTime;
 		local->at_14 = esi;
@@ -1631,20 +1643,20 @@ void GameObjectEntryDestroy(uint32_t forced, uint32_t type_record, uint32_t entr
 		local->at_4[1] = esi;
 		local->at_4[2] = *p_edx;
 		if (forced != esi)
-			MEM16(eax + 0xCu) = 0x7FFFu;
-		GameObjectDeliver(local->at_1C, frame + 0x20u, frame + 4u, frame, &ignored, &ignored_2, p_edx);
-		eax = local->at_20;
+			GameObjectEntry_state(game_object_entry) = 0x7FFF;
+		GameObjectDeliver(local->type_record, frame + 0x20u, frame + 4u, frame, &ignored, &ignored_2, p_edx);
+		game_object_entry = local->at_20;
 	}
-	*p_ecx = MEM32(eax);
+	*p_ecx = MEM32(game_object_entry);
 	if (*p_ecx == GameObjectLastHandle)
 	{
 		GameObjectLastHandle = esi;
 		GameObjectLastObject = esi;
 	}
 	if (local->at_0 != esi || forced != esi)
-		MEM32(eax) = MEM32(eax) & 0x807FFFFFu;
+		MEM32(game_object_entry) = MEM32(game_object_entry) & 0x807FFFFFu;
 	g_esp = g_esp + 0x24u;
-	*p_eax = eax;
+	*p_eax = game_object_entry;
 }
 
 /* Creates an object of a type of a family: an entry from the type's free list, or a new one (a use of
@@ -1655,14 +1667,14 @@ void GameObjectEntryDestroy(uint32_t forced, uint32_t type_record, uint32_t entr
 void GameObjectCreate(uint32_t family, uint32_t type, uint32_t start_data, uint32_t start_data_size, uint32_t *p_object_handle, uint32_t *p_ecx, uint32_t *p_edx)
 {
 	uint16_t edi = 0, edx_2 = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi_2 = 0, edx = 0, esi = 0, ignored = 0, start_data_2 = 0, start_data_size_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi_2 = 0, edx = 0, esi = 0, game_object_family_index = 0, ignored = 0, start_data_2 = 0, start_data_size_2 = 0;
 	uint32_t saved_eax = 0, stack = 0, type_2 = 0, stack_200000 = 0;
 
 	stack_200000 = family;
 	type_2 = type;
-	eax = family;
+	game_object_family_index = family;
 	ecx = type;
-	ebp = MEM32(GameObjectFamilies(eax) + ecx * 4u + 0x10u);
+	ebp = MEM32(GameObjectFamilies(game_object_family_index) + ecx * 4u + 0x10u);
 	ebx = MEM32(ebp + 0x38u);
 	edx = ebx + 1u;
 	MEM32(ebp + 0x38u) = edx;
@@ -1709,20 +1721,20 @@ void GameObjectCreate(uint32_t family, uint32_t type, uint32_t start_data, uint3
 			ecx = type_2;
 			MEM32(ebp + 0x24u) = eax;
 			MEM32(ebp + 0x2Cu) = stack;
-			eax = stack_200000;
+			game_object_family_index = stack_200000;
 			GameObjectLastHandle = esi;
 			GameObjectLastObject = esi;
 		}
 		edi = MEM16(ebp + 0x28u);
-		ebx = ((((((ebx | 0xFFFFFF00u) << 5) | eax) << 7) | ecx) << 11) | (int16_t)edi;
+		ebx = ((((((ebx | 0xFFFFFF00u) << 5) | game_object_family_index) << 7) | ecx) << 11) | (int16_t)edi;
 		esi = (MEM32(ebp) + 0x1Cu) * (MEM32(ebp + 0x28u) & 0x7FFu) + MEM32(ebp + 0x24u);
 		MEM32(ebp + 0x28u) = MEM32(ebp + 0x28u) + 1u;
 		stack_200000 = 0xFFFFu;
-		GameObjectTypeUse(eax, ecx);
+		GameObjectTypeUse(game_object_family_index, ecx);
 	}
 	else
 	{
-		ebx = ((((((ebx | 0xFFFFFF00u) << 5) | eax) << 7) | ecx) << 11) | (int16_t)edi;
+		ebx = ((((((ebx | 0xFFFFFF00u) << 5) | game_object_family_index) << 7) | ecx) << 11) | (int16_t)edi;
 		eax = MEM32(ebp + 0x24u);
 		esi = (MEM32(ebp) + 0x1Cu) * (ebx & 0x7FFu);
 		edx_2 = MEM16(esi + eax + 0x14u);
@@ -1831,15 +1843,15 @@ typedef volatile struct
 uint32_t GameObjectEntryDestruct(uint32_t ecx)
 {
 	GameObjectEntryDestruct_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, frame = 0, game_object_family = 0, shutdown = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edx = 0, esi = 0, frame = 0, game_object_family = 0, game_object_family_index = 0, shutdown = 0, type_index = 0;
 
 	g_esp = g_esp - 0x14u;
 	frame = g_esp;
 	local = (GameObjectEntryDestruct_Locals *)XBOX_PTR(frame);
 	eax = MEM32(ecx);
 	edx = GameObjectLastHandle;
-	esi = ((int32_t)eax >> 18) & 0x1Fu;
-	edi = ((int32_t)eax >> 11) & 0x7Fu;
+	game_object_family_index = ((int32_t)eax >> 18) & 0x1Fu;
+	type_index = ((int32_t)eax >> 11) & 0x7Fu;
 	ebx = 0u;
 	if (eax == edx)
 	{
@@ -1859,7 +1871,7 @@ uint32_t GameObjectEntryDestruct(uint32_t ecx)
 		x86_icall(eax, 0x0001E38Au, 0x0001E38Cu, 6, ecx, ecx + 0x1Cu, 0x7FFFu, frame, ebx, edx);
 		edx = g_edx;
 	}
-	game_object_family = GameObjectFamilies(esi);
+	game_object_family = GameObjectFamilies(game_object_family_index);
 	eax = GameObjectFamily_users(game_object_family);
 	if ((int32_t)ebx < (int32_t)eax)
 	{
@@ -1875,7 +1887,7 @@ uint32_t GameObjectEntryDestruct(uint32_t ecx)
 			}
 		}
 	}
-	esi = GameObjectFamily_types(game_object_family)[(int32_t)edi];
+	esi = GameObjectFamily_types(game_object_family)[(int32_t)type_index];
 	eax = MEM32(esi + 0x3Cu);
 	if (eax != ebx)
 	{
@@ -2286,7 +2298,7 @@ typedef volatile struct
 void PlayerViewUpdateWinner(uint32_t view, uint32_t matrix, uint32_t position)
 {
 	PlayerViewUpdateWinner_Locals *local = NULL;
-	uint32_t ebx = 0, ecx = 0, edi = 0, entity = 0, entity_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, matrix3x3 = 0, player = 0, player_handle = 0, player_view = 0, vector3 = 0, vector3_2 = 0;
+	uint32_t ebx = 0, entity = 0, entity_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, matrix3x3 = 0, player = 0, player_handle = 0, player_view = 0, position_2 = 0, position_3 = 0, vector3 = 0, vector3_2 = 0;
 	uint32_t matrix_2 = 0;
 	float orientation = 0;
 	double y = 0, t1 = 0, t2 = 0, t3 = 0;
@@ -2315,20 +2327,20 @@ void PlayerViewUpdateWinner(uint32_t view, uint32_t matrix, uint32_t position)
 		local->at_0[0] = orientation;
 		local->at_0[2] = Entity_orientation(entity)[8];
 		Vector3_y(vector3_2) = (float)x87_round(y + 5.0);
-		edi = entity + 8u;
+		position_3 = entity + 8u;
 		local->at_C[0] = 0u;
 		local->at_C[1] = 0x3F800000u;
 		local->at_C[2] = 0u;
 		ebx = frame;
-		ecx = edi;
+		position_2 = position_3;
 		vector3 = position;
 		t1 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(0x41F00000u));
-		t2 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(0x41F00000u)) + FLOAT_AT(ecx));
-		t3 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(0x41F00000u)) + FLOAT_AT(ecx + 4u));
-		Vector3_z(vector3) = (float)x87_round(t1 + FLOAT_AT(ecx + 8u));
+		t2 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(0x41F00000u)) + FLOAT_AT(position_2));
+		t3 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(0x41F00000u)) + FLOAT_AT(position_2 + 4u));
+		Vector3_z(vector3) = (float)x87_round(t1 + FLOAT_AT(position_2 + 8u));
 		Vector3_x(vector3) = (float)t2;
 		Vector3_y(vector3) = (float)t3;
-		CameraBuildLookAt(PlayerView_camera(player_view), vector3_2, edi, frame + 0xCu);
+		CameraBuildLookAt(PlayerView_camera(player_view), vector3_2, position_3, frame + 0xCu);
 		matrix3x3 = matrix_2;
 		Matrix3x3_xx(matrix3x3) = Camera_rotation(PlayerView_camera(player_view))[0];
 		Matrix3x3_xy(matrix3x3) = Camera_rotation(PlayerView_camera(player_view))[1];
@@ -2360,7 +2372,8 @@ typedef volatile struct
 	union { uint32_t u; float f; } at_E0[3];
 	uint32_t at_EC;
 	uint8_t gap_F0[12];
-	uint32_t at_FC[4];
+	uint32_t model;    /* the handle of a vcSceneObject */
+	uint32_t at_100[3];
 	uint8_t gap_10C[44];
 	uint32_t at_138[3];
 } CameraUpdateView_Locals;
@@ -2370,10 +2383,10 @@ typedef volatile struct
 void CameraUpdateView(uint32_t view, uint32_t arg1, uint32_t position)
 {
 	CameraUpdateView_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_2 = 0, entity_handle = 0, frame = 0, hit_found = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_2 = 0, player_handle = 0, player_view = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_handle = 0, frame = 0, hit_found = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, orientation = 0, player = 0, player_2 = 0, player_handle = 0, player_view = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 	uint32_t stack_14C = 0, stack = 0, stack_164 = 0, stack_168 = 0, stack_16C = 0, position_5 = 0, matrix = 0;
 	uint32_t t1 = 0, t10 = 0;
-	float orientation = 0, orientation_2 = 0, orientation_3 = 0, position_3 = 0, position_4 = 0, z = 0;
+	float orientation_2 = 0, orientation_3 = 0, orientation_4 = 0, position_3 = 0, position_4 = 0, z = 0;
 	double f0 = 0, f1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0;
 
 	g_esp = g_esp - 0x148u;
@@ -2414,15 +2427,15 @@ void CameraUpdateView(uint32_t view, uint32_t arg1, uint32_t position)
 		PlayerView_gun_tilt(player_view) = 0.0f;
 	}
 	f0 = (double)Entity_orientation(entity_2)[5];
-	orientation = Entity_orientation(entity_2)[7];
-	orientation_2 = Entity_orientation(entity_2)[1];
+	orientation_2 = Entity_orientation(entity_2)[7];
+	orientation_3 = Entity_orientation(entity_2)[1];
 	local->at_14[1].f = (float)f0;
-	orientation_3 = Entity_orientation(entity_2)[4];
-	local->at_20[2].f = orientation;
-	local->at_20[0].f = orientation_2;
-	orientation_2 = Entity_orientation(entity_2)[2];
-	local->at_20[1].f = orientation_3;
-	orientation_3 = Entity_orientation(entity_2)[8];
+	orientation_4 = Entity_orientation(entity_2)[4];
+	local->at_20[2].f = orientation_2;
+	local->at_20[0].f = orientation_3;
+	orientation_3 = Entity_orientation(entity_2)[2];
+	local->at_20[1].f = orientation_4;
+	orientation_4 = Entity_orientation(entity_2)[8];
 	local->at_90[0] = ebx;
 	local->at_90[1] = ebx;
 	local->at_90[2] = ebx;
@@ -2434,8 +2447,8 @@ void CameraUpdateView(uint32_t view, uint32_t arg1, uint32_t position)
 	local->at_90[8] = 0u;
 	local->at_90[9] = 0u;
 	local->at_90[10] = 0u;
-	local->at_14[0].f = orientation_2;
-	local->at_14[2].f = orientation_3;
+	local->at_14[0].f = orientation_3;
+	local->at_14[2].f = orientation_4;
 	stack_14C = 0x3F800000u;
 	if (!(f0 > 0.0f))
 		stack_14C = 0xBF800000u;
@@ -2534,11 +2547,11 @@ void CameraUpdateView(uint32_t view, uint32_t arg1, uint32_t position)
 	local->at_50[8] = 0x3F800000u;
 	MatrixRotateY(frame + 0x50u, float_to_bits((float)f0));
 	MatrixRotateX(frame + 0xBCu, float_to_bits((float)x87_round(FLOAT_AT(player_view + 0x304u) * 0.017453292f)));
-	edi = entity_2 + 0x30u;
-	Matrix3x3MultiplyVectorTransposed(frame + 0x38u, edi, frame + 0x14u, &ignored_3, &ignored);
+	orientation = entity_2 + 0x30u;
+	Matrix3x3MultiplyVectorTransposed(frame + 0x38u, orientation, frame + 0x14u, &ignored_3, &ignored);
 	Matrix3x3MultiplyVector(frame + 0x14u, frame + 0xBCu, frame + 0x38u);
 	Matrix3x3MultiplyVector(frame + 0x38u, frame + 0x50u, frame + 0x14u);
-	Matrix3x3MultiplyVector(frame + 0x14u, edi, frame + 0x38u);
+	Matrix3x3MultiplyVector(frame + 0x14u, orientation, frame + 0x38u);
 	if (FLOAT_AT(player_view + 0x338u) != 0.0f)
 	{
 		edx = local->at_14[0].u;
@@ -2615,10 +2628,10 @@ void CameraUpdateView(uint32_t view, uint32_t arg1, uint32_t position)
 	MEMF(eax) = (float)x87_round((double)Vector3_x(vector3_3) - FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t9;
-	local->at_FC[0] = Entity_model(entity_2);
-	local->at_FC[1] = 0x19FD1u;
-	local->at_FC[2] = 0xFFFFFFFFu;
-	local->at_FC[3] = 0u;
+	local->model = Entity_model(entity_2);
+	local->at_100[0] = 0x19FD1u;
+	local->at_100[1] = 0xFFFFFFFFu;
+	local->at_100[2] = 0u;
 	hit_found = SceneSweepSphere(frame + 0xE0u, 1u);
 	t10 = hit_found;
 	vector3 = position_5;
@@ -2996,7 +3009,7 @@ uint32_t GameObjectLastSetTimer(uint32_t seconds)
    camera. */
 void PlayerViewResetFromSniper(uint32_t player, uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t camera = 0, edi = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player_2 = 0, sniper_screen_handle = 0;
+	uint32_t camera = 0, edi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player_2 = 0, sniper_screen_handle = 0, view = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
@@ -3004,28 +3017,28 @@ void PlayerViewResetFromSniper(uint32_t player, uint32_t *p_eax, uint32_t *p_edx
 	*p_eax = Player_controls(player_2);
 	if (*p_eax == 5u || *p_eax == 0xAu || *p_eax == 9u)
 	{
-		esi = player_2 + 0x50u;
+		view = player_2 + 0x50u;
 		edi = 0u;
-		if (esi == 0u)
+		if (view == 0u)
 		{
 			g_esp = g_esp + 0x30u;
 			return;
 		}
-		sniper_screen_handle = MEM32(esi + 0x348u);
+		sniper_screen_handle = MEM32(view + 0x348u);
 		if (sniper_screen_handle != edi)
 		{
 			GameObjectDestroy(sniper_screen_handle, &ignored, &ignored_2, &ignored_3);
-			MEM32(esi + 0x348u) = edi;
+			MEM32(view + 0x348u) = edi;
 		}
-		camera = MEM32(esi);
-		MEM32(esi + 4u) = edi;
-		MEM32(esi + 0xCu) = edi;
-		MEM32(esi + 0x10u) = edi;
-		MEM32(esi + 0x14u) = edi;
-		MEM32(esi + 0x2F8u) = edi;
+		camera = MEM32(view);
+		MEM32(view + 4u) = edi;
+		MEM32(view + 0xCu) = edi;
+		MEM32(view + 0x10u) = edi;
+		MEM32(view + 0x14u) = edi;
+		MEM32(view + 0x2F8u) = edi;
 		CameraSetProjection(camera, LevelNearPlane_BITS, LevelFarPlane_BITS, 0x42820000u);
-		CameraUpdateView(esi, frame + 0xCu, frame);
-		CameraBuildViewProjectionMatrices(MEM32(esi), frame + 0xCu, frame);
+		CameraUpdateView(view, frame + 0xCu, frame);
+		CameraBuildViewProjectionMatrices(MEM32(view), frame + 0xCu, frame);
 		vcSoundSetListener(frame + 0xCu, frame, edi, p_eax, p_edx);
 	}
 	g_esp = g_esp + 0x30u;
@@ -3054,7 +3067,7 @@ typedef volatile struct
 uint32_t EntityViewConeContains(uint32_t entity, uint32_t target_handle)
 {
 	EntityViewConeContains_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, entity_2 = 0, entity_3 = 0, entity_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, spec = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, entity_2 = 0, entity_3 = 0, entity_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, position = 0, position_2 = 0, spec = 0;
 	float stack_1C = 0;
 	float orientation = 0, orientation_2 = 0;
 	double f1 = 0, ignored64 = 0, t1 = 0;
@@ -3073,12 +3086,12 @@ uint32_t EntityViewConeContains(uint32_t entity, uint32_t target_handle)
 		return 0u;
 	}
 	entity_3 = entity;
-	ebx = entity_2 + 8u;
-	ecx = entity_3 + 8u;
+	position_2 = entity_2 + 8u;
+	position = entity_3 + 8u;
 	eax = frame + 0xCu;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-	t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+	f1 = x87_round(FLOAT_AT(position_2 + 4u) - FLOAT_AT(position + 4u));
+	t1 = x87_round(FLOAT_AT(position_2 + 8u) - FLOAT_AT(position + 8u));
+	MEMF(eax) = (float)x87_round(FLOAT_AT(position_2) - FLOAT_AT(position));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	VectorNormalize(frame + 0xCu, &ignored_3, &ignored64);
@@ -3192,7 +3205,8 @@ uint32_t GameObjectGetFlagState(uint32_t object_handle)
 
 typedef volatile struct
 {
-	uint32_t at_0[2];
+	uint32_t at_0;
+	uint32_t mode;
 } GameObjectSendSetMode_Locals;
 
 /* Sends an object the message 0x3F1 with one word, the mode to be in (the VF1SX fighter answers it with
@@ -3205,16 +3219,16 @@ void GameObjectSendSetMode(uint32_t object_handle, uint32_t mode)
 	g_esp = g_esp - 8u;
 	frame = g_esp;
 	local = (GameObjectSendSetMode_Locals *)XBOX_PTR(frame);
-	local->at_0[0] = object_handle;
-	local->at_0[1] = mode;
-	esi = local->at_0[0];
+	local->at_0 = object_handle;
+	local->mode = mode;
+	esi = local->at_0;
 	if (esi != GameObjectLastHandle)
 		GameObjectFromHandle(esi, &eax, &ignored, &ignored_2);
 	else
 		eax = GameObjectLastObject;
 	if (eax != 0u)
 	{
-		local->at_0[0] = local->at_0[1];
+		local->at_0 = local->mode;
 		GameObjectSendMessage(0x3F1u, esi, esi, frame, 4u, 0u, &ignored_3, &ignored, &ignored_2);
 	}
 	g_esp = g_esp + 8u;
@@ -3342,14 +3356,16 @@ void NodeSendMovedToSubtree(uint32_t sender_handle, uint32_t object_handle, uint
 typedef volatile struct
 {
 	float at_0[3];
-	float at_C[6];
+	float at_C[2];
+	float max_z;
+	float at_18[3];
 } NodeDrawFacingArrow_Locals;
 
 /* Draws, for a node, an arrow out of the front face of a box: which way it faces. */
 uint32_t NodeDrawFacingArrow(uint32_t object_handle, uint32_t bounds, uint32_t color)
 {
 	NodeDrawFacingArrow_Locals *local = NULL;
-	uint32_t color_2 = 0, eax = 0, ebx = 0, edi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level_box = 0, node = 0, node_handle = 0;
+	uint32_t color_2 = 0, eax = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level_box = 0, node = 0, node_handle = 0, position = 0, rotation = 0;
 	float stack_1FFFF8 = 0, stack = 0;
 	float max_z = 0, max_z_2 = 0, min_x = 0, min_y = 0;
 	double f0 = 0, f1 = 0, t1 = 0;
@@ -3365,85 +3381,85 @@ uint32_t NodeDrawFacingArrow(uint32_t object_handle, uint32_t bounds, uint32_t c
 	level_box = bounds;
 	max_z_2 = LevelBox_max_z(level_box);
 	color_2 = color;
-	edi = node + 0x7Cu;
-	local->at_C[3] = (float)x87_round((double)LevelBox_max_x(level_box) - (double)LevelBox_min_x(level_box));
-	ebx = node + 0x88u;
-	local->at_C[4] = (float)x87_round((double)LevelBox_max_y(level_box) - (double)LevelBox_min_y(level_box));
+	position = node + 0x7Cu;
+	local->at_18[0] = (float)x87_round((double)LevelBox_max_x(level_box) - (double)LevelBox_min_x(level_box));
+	rotation = node + 0x88u;
+	local->at_18[1] = (float)x87_round((double)LevelBox_max_y(level_box) - (double)LevelBox_min_y(level_box));
 	f0 = x87_round((double)LevelBox_max_z(level_box) - (double)LevelBox_min_z(level_box));
-	local->at_C[2] = max_z_2;
-	local->at_C[5] = (float)f0;
-	f0 = x87_round((double)local->at_C[3] * 0.5);
+	local->max_z = max_z_2;
+	local->at_18[2] = (float)f0;
+	f0 = x87_round((double)local->at_18[0] * 0.5);
 	stack_1FFFF8 = (float)f0;
 	f0 = x87_round(f0 + (double)LevelBox_min_x(level_box));
 	local->at_C[0] = (float)f0;
-	f1 = x87_round((double)local->at_C[4] * 0.5);
+	f1 = x87_round((double)local->at_18[1] * 0.5);
 	stack = (float)f1;
 	f1 = x87_round(f1 + (double)LevelBox_min_y(level_box));
 	local->at_C[1] = (float)f1;
 	t1 = f1;
 	local->at_0[0] = (float)f0;
 	local->at_0[1] = (float)t1;
-	local->at_0[2] = (float)x87_round((double)local->at_C[5] + (double)LevelBox_max_z(level_box));
-	LineVerticesDrawTransformed(frame + 0xCu, frame, color_2, ebx, edi, &ignored_3, &ignored);
+	local->at_0[2] = (float)x87_round((double)local->at_18[2] + (double)LevelBox_max_z(level_box));
+	LineVerticesDrawTransformed(frame + 0xCu, frame, color_2, rotation, position, &ignored_3, &ignored);
 	max_z = LevelBox_max_z(level_box);
-	local->at_C[0] = (float)x87_round((double)local->at_C[3] + (double)LevelBox_min_x(level_box));
+	local->at_C[0] = (float)x87_round((double)local->at_18[0] + (double)LevelBox_min_x(level_box));
 	f0 = x87_round(stack + (double)LevelBox_min_y(level_box));
-	local->at_C[2] = max_z;
+	local->max_z = max_z;
 	local->at_C[1] = (float)f0;
 	local->at_0[0] = (float)x87_round(stack_1FFFF8 + (double)LevelBox_min_x(level_box));
 	local->at_0[1] = (float)f0;
-	local->at_0[2] = (float)x87_round((double)local->at_C[5] + (double)LevelBox_max_z(level_box));
-	LineVerticesDrawTransformed(frame + 0xCu, frame, color_2, ebx, edi, &ignored_3, &ignored);
+	local->at_0[2] = (float)x87_round((double)local->at_18[2] + (double)LevelBox_max_z(level_box));
+	LineVerticesDrawTransformed(frame + 0xCu, frame, color_2, rotation, position, &ignored_3, &ignored);
 	f0 = x87_round(stack + (double)LevelBox_min_y(level_box));
 	max_z = LevelBox_max_z(level_box);
 	local->at_C[0] = LevelBox_min_x(level_box);
 	local->at_C[1] = (float)f0;
 	local->at_0[0] = (float)x87_round(stack_1FFFF8 + (double)LevelBox_min_x(level_box));
-	local->at_C[2] = max_z;
+	local->max_z = max_z;
 	local->at_0[1] = (float)f0;
-	local->at_0[2] = (float)x87_round((double)local->at_C[5] + (double)LevelBox_max_z(level_box));
-	LineVerticesDrawTransformed(frame + 0xCu, frame, color_2, ebx, edi, &ignored_3, &ignored);
+	local->at_0[2] = (float)x87_round((double)local->at_18[2] + (double)LevelBox_max_z(level_box));
+	LineVerticesDrawTransformed(frame + 0xCu, frame, color_2, rotation, position, &ignored_3, &ignored);
 	max_z = LevelBox_max_z(level_box);
 	f0 = x87_round(stack + (double)LevelBox_min_y(level_box));
 	min_x = LevelBox_min_x(level_box);
 	local->at_C[1] = (float)f0;
-	f1 = x87_round((double)local->at_C[3] + (double)LevelBox_min_x(level_box));
+	f1 = x87_round((double)local->at_18[0] + (double)LevelBox_min_x(level_box));
 	local->at_C[0] = min_x;
 	local->at_0[0] = (float)f1;
-	local->at_C[2] = max_z;
+	local->max_z = max_z;
 	local->at_0[2] = max_z;
 	local->at_0[1] = (float)f0;
-	LineVerticesDrawTransformed(frame + 0xCu, frame, color_2, ebx, edi, &ignored_3, &ignored);
+	LineVerticesDrawTransformed(frame + 0xCu, frame, color_2, rotation, position, &ignored_3, &ignored);
 	f0 = x87_round(stack_1FFFF8 + (double)LevelBox_min_x(level_box));
 	max_z = LevelBox_max_z(level_box);
 	local->at_C[0] = (float)f0;
-	f1 = x87_round((double)local->at_C[4] + (double)LevelBox_min_y(level_box));
-	local->at_C[2] = max_z;
+	f1 = x87_round((double)local->at_18[1] + (double)LevelBox_min_y(level_box));
+	local->max_z = max_z;
 	local->at_C[1] = (float)f1;
 	local->at_0[0] = (float)f0;
 	local->at_0[1] = (float)x87_round(stack + (double)LevelBox_min_y(level_box));
-	local->at_0[2] = (float)x87_round((double)local->at_C[5] + (double)LevelBox_max_z(level_box));
-	LineVerticesDrawTransformed(frame + 0xCu, frame, color_2, ebx, edi, &ignored_3, &ignored);
+	local->at_0[2] = (float)x87_round((double)local->at_18[2] + (double)LevelBox_max_z(level_box));
+	LineVerticesDrawTransformed(frame + 0xCu, frame, color_2, rotation, position, &ignored_3, &ignored);
 	f0 = x87_round(stack_1FFFF8 + (double)LevelBox_min_x(level_box));
 	max_z = LevelBox_max_z(level_box);
 	local->at_C[1] = LevelBox_min_y(level_box);
-	local->at_C[2] = max_z;
+	local->max_z = max_z;
 	local->at_C[0] = (float)f0;
 	local->at_0[0] = (float)f0;
 	local->at_0[1] = (float)x87_round(stack + (double)LevelBox_min_y(level_box));
-	local->at_0[2] = (float)x87_round((double)local->at_C[5] + (double)LevelBox_max_z(level_box));
-	LineVerticesDrawTransformed(frame + 0xCu, frame, color_2, ebx, edi, &ignored_3, &ignored);
+	local->at_0[2] = (float)x87_round((double)local->at_18[2] + (double)LevelBox_max_z(level_box));
+	LineVerticesDrawTransformed(frame + 0xCu, frame, color_2, rotation, position, &ignored_3, &ignored);
 	f0 = x87_round(stack_1FFFF8 + (double)LevelBox_min_x(level_box));
 	max_z = LevelBox_max_z(level_box);
 	min_y = LevelBox_min_y(level_box);
 	local->at_C[0] = (float)f0;
 	local->at_0[0] = (float)f0;
-	f0 = x87_round((double)local->at_C[4] + (double)LevelBox_min_y(level_box));
+	f0 = x87_round((double)local->at_18[1] + (double)LevelBox_min_y(level_box));
 	local->at_C[1] = min_y;
 	local->at_0[1] = (float)f0;
-	local->at_C[2] = max_z;
+	local->max_z = max_z;
 	local->at_0[2] = max_z;
-	LineVerticesDrawTransformed(frame + 0xCu, frame, color_2, ebx, edi, &eax, &ignored);
+	LineVerticesDrawTransformed(frame + 0xCu, frame, color_2, rotation, position, &eax, &ignored);
 	g_esp = g_esp + 0x24u;
 	return eax;
 }
@@ -3585,7 +3601,7 @@ void NodeChangeFlags(uint32_t object_handle, uint32_t set_flags, uint32_t clear_
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t object_handle;
 	uint32_t at_4;
 } GameObjectSendSetOrToggleState_Locals;
 
@@ -3593,16 +3609,16 @@ typedef volatile struct
 uint32_t GameObjectSendSetOrToggleState(uint32_t object_handle, uint32_t state)
 {
 	GameObjectSendSetOrToggleState_Locals *local = NULL;
-	uint32_t answered = 0, frame = 0, ignored = 0, ignored_2 = 0, receiver = 0;
+	uint32_t answered = 0, frame = 0, ignored = 0, ignored_2 = 0, object_handle_2 = 0;
 
 	g_esp = g_esp - 8u;
 	frame = g_esp;
 	local = (GameObjectSendSetOrToggleState_Locals *)XBOX_PTR(frame);
-	local->at_0 = object_handle;
+	local->object_handle = object_handle;
 	local->at_4 = state;
-	receiver = local->at_0;
+	object_handle_2 = local->object_handle;
 	local->at_4 = local->at_4;
-	GameObjectSendMessage(0x2AFAu, 0u, receiver, frame + 4u, 4u, 0u, &answered, &ignored, &ignored_2);
+	GameObjectSendMessage(0x2AFAu, 0u, object_handle_2, frame + 4u, 4u, 0u, &answered, &ignored, &ignored_2);
 	g_esp = g_esp + 8u;
 	return answered;
 }
@@ -3877,7 +3893,7 @@ uint32_t NodeFindSelfOrAncestorOfType(uint32_t object_handle, uint32_t type)
 /* The first node of any type with a name, whatever its case; 0 for none. */
 uint32_t NodeFindByName(uint32_t name)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, game_object_family = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, esi = 0, game_object_family = 0, i = 0, ignored = 0, ignored_2 = 0;
 	uint32_t stack = 0, stack_8 = 0, name_2 = 0;
 
 	name_2 = name;
@@ -3892,12 +3908,12 @@ uint32_t NodeFindByName(uint32_t name)
 		if (edi != 0u)
 		{
 			ebp = MEM32(edi + 0x28u);
-			ebx = 0u;
+			i = 0u;
 			if ((int32_t)ebp > 0)
 			{
 				do
 				{
-					esi = MEM32((MEM32(edi) + 0x1Cu) * ebx + MEM32(edi + 0x24u));
+					esi = MEM32((MEM32(edi) + 0x1Cu) * i + MEM32(edi + 0x24u));
 					if ((int32_t)(esi & 0x7F800000u) > 0)
 					{
 						if (esi != GameObjectLastHandle)
@@ -3908,8 +3924,8 @@ uint32_t NodeFindByName(uint32_t name)
 						if (eax == 0u)
 							return esi;
 					}
-					ebx++;
-				} while ((int32_t)ebx < (int32_t)ebp);
+					i++;
+				} while ((int32_t)i < (int32_t)ebp);
 				game_object_family = GameObjectFamilies(11);
 			}
 		}
@@ -4237,7 +4253,7 @@ void NodeSetCollidable(uint32_t root_handle, uint32_t collidable, uint32_t *p_ea
 void GameObjectUpdateHierarchyTransforms(uint32_t parent_handle, uint32_t object_handle, uint32_t angle_delta, uint32_t position_delta, uint32_t *p_eax, uint32_t *p_edx)
 {
 	bool L_038F2E = false, L_038F67 = false;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, node = 0, node_2 = 0, node_3 = 0, node_handle = 0, node_handle_3 = 0, node_handle_4 = 0, parent = 0, parent_2 = 0, vector3 = 0, vector3_2 = 0, vector3_5 = 0;
+	uint32_t eax = 0, ebx = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, node = 0, node_2 = 0, node_3 = 0, node_handle = 0, node_handle_3 = 0, node_handle_4 = 0, parent = 0, parent_2 = 0, position = 0, position_2 = 0, position_3 = 0, position_4 = 0, rotation = 0, rotation_3 = 0, vector3 = 0, vector3_2 = 0, vector3_5 = 0;
 	uint32_t position_delta_2 = 0, angle_delta_2 = 0, object_handle_2 = 0, parent_handle_2 = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -4295,30 +4311,30 @@ void GameObjectUpdateHierarchyTransforms(uint32_t parent_handle, uint32_t object
 	{
 		if (node_3 == 0u)
 		{
-			ebp = node_2 + 0x88u;
-			MatrixSetEulerAngles(ebp, Node_rotation_angles_BITS(node_2)[0], Node_rotation_angles_BITS(node_2)[1], Node_rotation_angles_BITS(node_2)[2]);
+			rotation_3 = node_2 + 0x88u;
+			MatrixSetEulerAngles(rotation_3, Node_rotation_angles_BITS(node_2)[0], Node_rotation_angles_BITS(node_2)[1], Node_rotation_angles_BITS(node_2)[2]);
 		}
 		else
 		{
 			MatrixSetEulerAngles(frame + 0x30u, Node_rotation_angles_BITS(node_2)[0], Node_rotation_angles_BITS(node_2)[1], Node_rotation_angles_BITS(node_2)[2]);
 			Matrix3x3Multiply(frame + 0xCu, frame + 0x30u, node_2 + 0x58u);
-			ebp = node_2 + 0x88u;
-			Matrix3x3Multiply(ebp, node_3 + 0x88u, frame + 0xCu);
+			rotation_3 = node_2 + 0x88u;
+			Matrix3x3Multiply(rotation_3, node_3 + 0x88u, frame + 0xCu);
 		}
 	}
 	else if (node_3 == 0u)
 	{
-		ebp = node_2 + 0x88u;
-		MatrixSetEulerAngles(ebp, Node_rotation_angles_BITS(node_2)[0], Node_rotation_angles_BITS(node_2)[1], Node_rotation_angles_BITS(node_2)[2]);
+		rotation_3 = node_2 + 0x88u;
+		MatrixSetEulerAngles(rotation_3, Node_rotation_angles_BITS(node_2)[0], Node_rotation_angles_BITS(node_2)[1], Node_rotation_angles_BITS(node_2)[2]);
 	}
 	else
 	{
 		MatrixSetEulerAngles(frame + 0x30u, Node_rotation_angles_BITS(node_2)[0], Node_rotation_angles_BITS(node_2)[1], Node_rotation_angles_BITS(node_2)[2]);
 		Matrix3x3Multiply(frame + 0xCu, frame + 0x30u, node_2 + 0x58u);
-		ebx = node_3 + 0x88u;
-		ebp = node_2 + 0x88u;
-		Matrix3x3Multiply(ebp, ebx, frame + 0xCu);
-		vcTransformPoint(node_2 + 0x7Cu, ebx, node_2 + 0x4Cu, node_3 + 0x7Cu);
+		rotation = node_3 + 0x88u;
+		rotation_3 = node_2 + 0x88u;
+		Matrix3x3Multiply(rotation_3, rotation, frame + 0xCu);
+		vcTransformPoint(node_2 + 0x7Cu, rotation, node_2 + 0x4Cu, node_3 + 0x7Cu);
 	}
 	eax = Node_flags(node_2);
 	edx = 0u;
@@ -4335,21 +4351,21 @@ void GameObjectUpdateHierarchyTransforms(uint32_t parent_handle, uint32_t object
 			L_038F2E = node_3 == edx;
 			if (!L_038F2E)
 			{
-				edx = node_2 + 0x7Cu;
-				ebx = edx;
+				position_3 = node_2 + 0x7Cu;
+				position_4 = position_3;
 				vector3 = position_delta_2;
-				eax = edx;
-				f1 = x87_round(FLOAT_AT(ebx + 4u) + (double)Vector3_y(vector3));
-				t2 = x87_round(FLOAT_AT(ebx + 8u) + (double)Vector3_z(vector3));
-				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + (double)Vector3_x(vector3));
-				MEMF(eax + 4u) = (float)f1;
-				MEMF(eax + 8u) = (float)t2;
-				ebx = edx;
-				ecx = node_3 + 0x7Cu;
+				position = position_3;
+				f1 = x87_round(FLOAT_AT(position_4 + 4u) + (double)Vector3_y(vector3));
+				t2 = x87_round(FLOAT_AT(position_4 + 8u) + (double)Vector3_z(vector3));
+				MEMF(position) = (float)x87_round(FLOAT_AT(position_4) + (double)Vector3_x(vector3));
+				MEMF(position + 4u) = (float)f1;
+				MEMF(position + 8u) = (float)t2;
+				position_4 = position_3;
+				position_2 = node_3 + 0x7Cu;
 				eax = frame;
-				f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-				t3 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+				f1 = x87_round(FLOAT_AT(position_4 + 4u) - FLOAT_AT(position_2 + 4u));
+				t3 = x87_round(FLOAT_AT(position_4 + 8u) - FLOAT_AT(position_2 + 8u));
+				MEMF(eax) = (float)x87_round(FLOAT_AT(position_4) - FLOAT_AT(position_2));
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t3;
 				Matrix3x3MultiplyVectorTransposed(node_2 + 0x4Cu, node_3 + 0x88u, frame, &eax, &ignored);
@@ -4376,7 +4392,7 @@ void GameObjectUpdateHierarchyTransforms(uint32_t parent_handle, uint32_t object
 		eax = Node_parent(node_2) & 0x3F800u;
 		if (eax == 0x2000u)
 		{
-			MEMF(ebp) = Node_rotation(node_3)[0];
+			MEMF(rotation_3) = Node_rotation(node_3)[0];
 			Node_rotation(node_2)[1] = Node_rotation(node_3)[1];
 			Node_rotation(node_2)[2] = Node_rotation(node_3)[2];
 			Node_rotation(node_2)[3] = Node_rotation(node_3)[3];
@@ -4609,7 +4625,7 @@ typedef volatile struct
 uint32_t GameObjectSetPlacement(uint32_t placed_handle, uint32_t angle_delta, uint32_t position)
 {
 	GameObjectSetPlacement_Locals *local = NULL;
-	uint32_t eax = 0, ecx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, node = 0, node_handle = 0, vector3 = 0, vector3_2 = 0;
+	uint32_t eax = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, node = 0, node_handle = 0, position_2 = 0, vector3 = 0, vector3_2 = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -4629,11 +4645,11 @@ uint32_t GameObjectSetPlacement(uint32_t placed_handle, uint32_t angle_delta, ui
 	if (position != 0u)
 	{
 		vector3 = position;
-		ecx = node + 0x7Cu;
+		position_2 = node + 0x7Cu;
 		eax = frame;
-		f1 = x87_round((double)Vector3_y(vector3) - FLOAT_AT(ecx + 4u));
-		t1 = x87_round((double)Vector3_z(vector3) - FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round((double)Vector3_x(vector3) - FLOAT_AT(ecx));
+		f1 = x87_round((double)Vector3_y(vector3) - FLOAT_AT(position_2 + 4u));
+		t1 = x87_round((double)Vector3_z(vector3) - FLOAT_AT(position_2 + 8u));
+		MEMF(eax) = (float)x87_round((double)Vector3_x(vector3) - FLOAT_AT(position_2));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
 	}
@@ -4659,7 +4675,7 @@ typedef volatile struct
 uint32_t GameObjectMoveTo(uint32_t edx, uint32_t moved_handle, uint32_t position)
 {
 	GameObjectMoveTo_Locals *local = NULL;
-	uint32_t eax = 0, ecx = 0, frame = 0, ignored = 0, ignored_2 = 0, node = 0, node_handle = 0, vector3 = 0;
+	uint32_t eax = 0, frame = 0, ignored = 0, ignored_2 = 0, node = 0, node_handle = 0, position_2 = 0, vector3 = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x18u;
@@ -4677,11 +4693,11 @@ uint32_t GameObjectMoveTo(uint32_t edx, uint32_t moved_handle, uint32_t position
 	if (node != 0u)
 	{
 		vector3 = position;
-		ecx = node + 0x7Cu;
+		position_2 = node + 0x7Cu;
 		eax = frame + 0xCu;
-		f1 = x87_round((double)Vector3_y(vector3) - FLOAT_AT(ecx + 4u));
-		t1 = x87_round((double)Vector3_z(vector3) - FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round((double)Vector3_x(vector3) - FLOAT_AT(ecx));
+		f1 = x87_round((double)Vector3_y(vector3) - FLOAT_AT(position_2 + 4u));
+		t1 = x87_round((double)Vector3_z(vector3) - FLOAT_AT(position_2 + 8u));
+		MEMF(eax) = (float)x87_round((double)Vector3_x(vector3) - FLOAT_AT(position_2));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
 		GameObjectUpdateHierarchyTransforms(0u, node_handle, frame, frame + 0xCu, &ignored_2, &edx);
@@ -4868,9 +4884,9 @@ void SplineNodeMovePoint(uint32_t object_handle, uint32_t target_handle, uint32_
 		MEMF(eax + 8u) = (float)t5;
 		spline_node_2 = local->at_30[0];
 	}
-	SplineComputeBounds(MEM32(spline_node_2 + 0xD4u));
-	vcObjectMarkChanged(MEM32(spline_node_2 + 0xD4u));
-	vcObjectMarkChanged(MEM32(spline_node_2 + 0xD0u));
+	SplineComputeBounds(SplineNode_spline(spline_node_2));
+	vcObjectMarkChanged(SplineNode_spline(spline_node_2));
+	vcObjectMarkChanged(SplineNode_spline_object(spline_node_2));
 	g_esp = g_esp + 0x80u;
 }
 
@@ -5091,7 +5107,8 @@ void VeritechChoiceScreenDestroyWidgets(uint32_t handle, uint32_t object, uint32
 
 typedef volatile struct
 {
-	float at_0[12];
+	float at_0[3];
+	float rotation[9];
 	uint32_t at_30[2];
 } GameObjectCreateAtSourceTransform_Locals;
 
@@ -5115,15 +5132,15 @@ uint32_t GameObjectCreateAtSourceTransform(uint32_t handle, uint32_t type)
 	local->at_0[0] = Node_position(player_stand_in_entity_node_2)[0];
 	local->at_0[1] = Node_position(player_stand_in_entity_node_2)[1];
 	local->at_0[2] = Node_position(player_stand_in_entity_node_2)[2];
-	local->at_0[3] = Node_rotation(player_stand_in_entity_node_2)[0];
-	local->at_0[4] = Node_rotation(player_stand_in_entity_node_2)[1];
-	local->at_0[5] = Node_rotation(player_stand_in_entity_node_2)[2];
-	local->at_0[6] = Node_rotation(player_stand_in_entity_node_2)[3];
-	local->at_0[7] = Node_rotation(player_stand_in_entity_node_2)[4];
-	local->at_0[8] = Node_rotation(player_stand_in_entity_node_2)[5];
-	local->at_0[9] = Node_rotation(player_stand_in_entity_node_2)[6];
-	local->at_0[10] = Node_rotation(player_stand_in_entity_node_2)[7];
-	local->at_0[11] = Node_rotation(player_stand_in_entity_node_2)[8];
+	local->rotation[0] = Node_rotation(player_stand_in_entity_node_2)[0];
+	local->rotation[1] = Node_rotation(player_stand_in_entity_node_2)[1];
+	local->rotation[2] = Node_rotation(player_stand_in_entity_node_2)[2];
+	local->rotation[3] = Node_rotation(player_stand_in_entity_node_2)[3];
+	local->rotation[4] = Node_rotation(player_stand_in_entity_node_2)[4];
+	local->rotation[5] = Node_rotation(player_stand_in_entity_node_2)[5];
+	local->rotation[6] = Node_rotation(player_stand_in_entity_node_2)[6];
+	local->rotation[7] = Node_rotation(player_stand_in_entity_node_2)[7];
+	local->rotation[8] = Node_rotation(player_stand_in_entity_node_2)[8];
 	local->at_30[0] = 0x42C80000u;
 	local->at_30[1] = 0x42C80000u;
 	GameObjectCreate(5u, type, frame, 0x38u, &object_handle, &ignored, &ignored_2);
@@ -5306,7 +5323,8 @@ uint32_t GameObjectCreateWithString(uint32_t source_handle, uint32_t type)
 
 typedef volatile struct
 {
-	float at_0[12];
+	float at_0[9];
+	float position[3];
 } PlayerStandInEntityNodeSendPlacement_Locals;
 
 /* A stand-in node was moved: sends its position and rotation to what it carries (message 0xF000), unless
@@ -5323,11 +5341,11 @@ void PlayerStandInEntityNodeSendPlacement(uint32_t object)
 	if ((uint32_t)PlayerStandInEntityNodeSendTransform != 0u)
 	{
 		position = Node_position(object)[1];
-		local->at_0[9] = Node_position(object)[0];
+		local->position[0] = Node_position(object)[0];
 		position_2 = Node_position(object)[2];
-		local->at_0[10] = position;
+		local->position[1] = position;
 		rotation = Node_rotation(object)[0];
-		local->at_0[11] = position_2;
+		local->position[2] = position_2;
 		rotation_2 = Node_rotation(object)[1];
 		local->at_0[0] = rotation;
 		rotation = Node_rotation(object)[2];
@@ -6875,9 +6893,13 @@ uint32_t EventDataCreate(uint32_t kind, uint32_t position, uint32_t unused_word,
 
 typedef volatile struct
 {
-	uint32_t at_0[5];
+	uint32_t at_0;
+	uint32_t target;    /* the handle of an Entity */
+	uint32_t due_time;
+	uint32_t at_C;
+	uint32_t data;
 	uint8_t gap_14[4];
-	uint32_t at_18;
+	uint32_t row;
 } TimedEventQueue_Locals;
 
 /* Builds a timed event from an EventData, its sender, its target, its due time and its row (+0xC set)
@@ -6890,13 +6912,13 @@ uint32_t TimedEventQueue(uint32_t entity_ai, uint32_t edi, uint32_t data, uint32
 	g_esp = g_esp - 0x20u;
 	frame = g_esp;
 	local = (TimedEventQueue_Locals *)XBOX_PTR(frame);
-	local->at_0[0] = sender;
-	local->at_0[2] = due_time;
+	local->at_0 = sender;
+	local->due_time = due_time;
 	data_2 = data;
-	local->at_0[1] = target;
-	local->at_0[3] = 1u;
-	local->at_0[4] = data_2;
-	local->at_18 = row;
+	local->target = target;
+	local->at_C = 1u;
+	local->data = data_2;
+	local->row = row;
 	eax = TimedEventAddUndelivered(entity_ai, edi, frame);
 	g_esp = g_esp + 0x20u;
 	return eax;
@@ -6904,7 +6926,11 @@ uint32_t TimedEventQueue(uint32_t entity_ai, uint32_t edi, uint32_t data, uint32
 
 typedef volatile struct
 {
-	uint32_t at_0[5];
+	uint32_t at_0;
+	uint32_t target;    /* the handle of an Entity */
+	uint32_t due_time;
+	uint32_t at_C;
+	uint32_t data;
 } TimedEventSendNow_Locals;
 
 /* Builds a timed event from a sender, a target and an EventData and delivers it at once
@@ -6917,12 +6943,12 @@ uint32_t TimedEventSendNow(uint32_t data, uint32_t sender, uint32_t target, uint
 	g_esp = g_esp - 0x20u;
 	frame = g_esp;
 	local = (TimedEventSendNow_Locals *)XBOX_PTR(frame);
-	local->at_0[1] = target;
-	local->at_0[2] = due_time;
+	local->target = target;
+	local->due_time = due_time;
 	data_2 = data;
-	local->at_0[3] = 1u;
-	local->at_0[0] = sender;
-	local->at_0[4] = data_2;
+	local->at_C = 1u;
+	local->at_0 = sender;
+	local->data = data_2;
 	eax = TimedEventDeliverNow(frame);
 	g_esp = g_esp + 0x20u;
 	return eax;
@@ -7022,7 +7048,7 @@ void SpawnGroupNodeMovePoint(uint32_t object_handle, uint32_t source_handle, uin
 /* Sets and clears scene object flags of every entity a spawn group has made. */
 uint32_t SpawnGroupNodeChangeMembersFlags(uint32_t object_handle, uint32_t set_flags, uint32_t clear_flags)
 {
-	uint32_t clear_flags_2 = 0, eax = 0, ebx = 0, esi = 0, ignored = 0, ignored_2 = 0, spawn_group_node = 0;
+	uint32_t clear_flags_2 = 0, eax = 0, esi = 0, i = 0, ignored = 0, ignored_2 = 0, spawn_group_node = 0;
 	uint32_t set_flags_2 = 0;
 
 	set_flags_2 = set_flags;
@@ -7037,7 +7063,7 @@ uint32_t SpawnGroupNodeChangeMembersFlags(uint32_t object_handle, uint32_t set_f
 	if (spawn_group_node != 0u)
 	{
 		eax = SpawnGroupNode_members_made(spawn_group_node);
-		ebx = 0u;
+		i = 0u;
 		if ((int32_t)eax <= 0)
 			return eax;
 		clear_flags_2 = clear_flags;
@@ -7058,9 +7084,9 @@ uint32_t SpawnGroupNodeChangeMembersFlags(uint32_t object_handle, uint32_t set_f
 				}
 			}
 			eax = SpawnGroupNode_members_made(spawn_group_node);
-			ebx++;
+			i++;
 			esi += 4u;
-		} while ((int32_t)ebx < (int32_t)eax);
+		} while ((int32_t)i < (int32_t)eax);
 	}
 	return eax;
 }
@@ -7221,17 +7247,17 @@ void AIUpdateTarget(uint32_t ai_data, uint32_t owner_entity)
 void PathGraphNodeSortNeighbours(uint32_t node)
 {
 	uint32_t zero = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, node_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, i = 0, i_2 = 0, node_2 = 0, path_node_offset = 0;
 
 	g_esp = g_esp - 0x78u;
 	frame = g_esp;
 	node_2 = node;
-	esi = 0u;
+	i = 0u;
 	eax = frame + 4u;
 	edi = node_2 + 0x18u;
 	do
 	{
-		if ((int32_t)MEM32(node_2 + 0x40u) <= (int32_t)esi)
+		if ((int32_t)MEM32(node_2 + 0x40u) <= (int32_t)i)
 		{
 			MEM32(eax - 4u) = 0x49742400u;
 			MEM32(eax) = 0xFFFFFFFFu;
@@ -7240,19 +7266,19 @@ void PathGraphNodeSortNeighbours(uint32_t node)
 		else
 		{
 			edx = MEM32(edi);
-			ecx = edx * 0x54u;
-			MEM32(eax - 4u) = MEM32(ecx + PathGraphNode_distance_to_goal_VA(PathNodes_VA));
-			ebx = MEM32(ecx + PathGraphNode_open_VA(PathNodes_VA));
+			path_node_offset = edx * 0x54u;
+			MEM32(eax - 4u) = MEM32(path_node_offset + PathGraphNode_distance_to_goal_VA(PathNodes_VA));
+			ebx = MEM32(path_node_offset + PathGraphNode_open_VA(PathNodes_VA));
 			MEM32(eax) = edx;
 			zero = ebx == 0u;
 			MEM32(eax + 4u) = zero;
 		}
 		edi += 4u;
 		eax += 0xCu;
-		esi++;
-	} while ((int32_t)esi < 0xA);
+		i++;
+	} while ((int32_t)i < 0xA);
 	x86_call(crt_qsort, 0x000A9B63u, 4, frame, 0xAu, 0xCu, NodeCompare_VA);
-	edx = 0u;
+	i_2 = 0u;
 	if ((int32_t)MEM32(node_2 + 0x40u) <= 0)
 	{
 		g_esp = g_esp + 0x78u;
@@ -7269,8 +7295,8 @@ void PathGraphNodeSortNeighbours(uint32_t node)
 			esi += 4u;
 		}
 		ecx += 0xCu;
-		edx++;
-	} while ((int32_t)edx < (int32_t)MEM32(node_2 + 0x40u));
+		i_2++;
+	} while ((int32_t)i_2 < (int32_t)MEM32(node_2 + 0x40u));
 	g_esp = g_esp + 0x78u;
 }
 
@@ -7381,7 +7407,7 @@ uint32_t AIValidatePathNode(uint32_t ai_data, uint32_t part)
 /* Adds to a route the neighbour of a node that is open and nearest the goal; 0 when there is none. */
 void PathRouteAddBestNeighbour(uint32_t object, uint32_t path)
 {
-	uint32_t eax = 0, neighbour_count = 0, path_graph_node = 0;
+	uint32_t neighbour_count = 0, path_graph_node = 0, path_node_index = 0;
 	uint32_t path_3 = 0;
 
 	path_3 = path;
@@ -7391,10 +7417,10 @@ void PathRouteAddBestNeighbour(uint32_t object, uint32_t path)
 		return;
 	if ((int32_t)neighbour_count > 1)
 		PathGraphNodeSortNeighbours(path_graph_node);
-	eax = PathGraphNode_neighbours(path_graph_node)[0];
-	if (PathGraphNode_open(PathNodes(eax)) == 0u)
+	path_node_index = PathGraphNode_neighbours(path_graph_node)[0];
+	if (PathGraphNode_open(PathNodes(path_node_index)) == 0u)
 		return;
-	PathRouteAddNode(path_3, eax);
+	PathRouteAddNode(path_3, path_node_index);
 }
 
 /* Sets the node of its path the AI heads to (AIValidatePathNode brings it into range) and makes that
@@ -7426,7 +7452,7 @@ uint32_t AISetPathNode(uint32_t object, uint32_t table, uint32_t slot)
    see. */
 uint32_t AIAssignPath(uint32_t ai_data, uint32_t target_node, uint32_t direction, uint32_t attach_flags)
 {
-	uint32_t attach_flags_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, entity_ai = 0, ignored = 0, ignored_2 = 0, ignored_4 = 0, line_clear = 0, own_part = 0, own_part_2 = 0, owner = 0;
+	uint32_t attach_flags_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, entity_ai = 0, ignored = 0, ignored_2 = 0, ignored_4 = 0, line_clear = 0, own_part = 0, own_part_2 = 0, owner = 0, state_flags_ptr = 0;
 	uint32_t saved_edx = 0, stack = 0, stack_14 = 0, stack_18 = 0, direction_2 = 0, stack_1FFFFC = 0, stack_200000 = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
@@ -7510,17 +7536,17 @@ uint32_t AIAssignPath(uint32_t ai_data, uint32_t target_node, uint32_t direction
 		EntityAI_state_flags(entity_ai) = eax;
 	}
 	MEM32(own_part_2 + 0x38u) = MEM32(own_part_2 + 0x38u) + 1u;
-	ebp = entity_ai + 4u;
-	FlagsSetMask(ebp, 0x400u, attach_flags_2 & 0x400u);
-	FlagsSetMask(ebp, 0x800u, attach_flags_2 & 0x800u);
-	FlagsSetMask(ebp, 0x1000u, attach_flags_2 & 0x1000u);
+	state_flags_ptr = entity_ai + 4u;
+	FlagsSetMask(state_flags_ptr, 0x400u, attach_flags_2 & 0x400u);
+	FlagsSetMask(state_flags_ptr, 0x800u, attach_flags_2 & 0x800u);
+	FlagsSetMask(state_flags_ptr, 0x1000u, attach_flags_2 & 0x1000u);
 	if ((attach_flags_2 & 0x20000u) != 0u || (MEM8(own_part_2 + 0x2Cu) & 2u) != 0u)
 		eax = 1u;
 	else
 		eax = 0u;
-	FlagsSetMask(ebp, 0x20000u, eax);
-	FlagsSetMask(ebp, 0x800000u, attach_flags_2 & 0x800000u);
-	FlagsSetMask(ebp, 0x1000000u, attach_flags_2 & 0x1000000u);
+	FlagsSetMask(state_flags_ptr, 0x20000u, eax);
+	FlagsSetMask(state_flags_ptr, 0x800000u, attach_flags_2 & 0x800000u);
+	FlagsSetMask(state_flags_ptr, 0x1000000u, attach_flags_2 & 0x1000000u);
 	eax = 0u;
 	stack = 0u;
 	stack_14 = 0x501502F9u;
@@ -7528,7 +7554,7 @@ uint32_t AIAssignPath(uint32_t ai_data, uint32_t target_node, uint32_t direction
 	if ((int32_t)MEM32(own_part_2) <= 0)
 	{
 		if (MEM32(entity_ai + 0xC8u) != MEM32(entity_ai + 0xD0u))
-			MEM32(ebp) = MEM32(ebp) | 0x100u;
+			MEM32(state_flags_ptr) = MEM32(state_flags_ptr) | 0x100u;
 		return eax;
 	}
 	edx = stack_200000 + 8u;
@@ -7562,19 +7588,21 @@ uint32_t AIAssignPath(uint32_t ai_data, uint32_t target_node, uint32_t direction
 	if ((int32_t)ecx <= (int32_t)eax)
 	{
 		if (MEM32(entity_ai + 0xC8u) != MEM32(entity_ai + 0xD0u))
-			MEM32(ebp) = MEM32(ebp) | 0x100u;
+			MEM32(state_flags_ptr) = MEM32(state_flags_ptr) | 0x100u;
 		return eax;
 	}
 	eax = AISetPathNode(entity_ai, own_part_2, eax);
 	if (MEM32(entity_ai + 0xC8u) != MEM32(entity_ai + 0xD0u))
-		MEM32(ebp) = MEM32(ebp) | 0x100u;
+		MEM32(state_flags_ptr) = MEM32(state_flags_ptr) | 0x100u;
 	return eax;
 }
 
 typedef volatile struct
 {
 	float at_0[3];
-	float at_C[3];
+	float at_C;
+	float y;
+	float z;
 	uint8_t gap_18[4000];
 	uint32_t at_FB8[4];
 } AIFindRouteToPoint_Locals;
@@ -7631,14 +7659,14 @@ void AIFindRouteToPoint(uint32_t ai, uint32_t point)
 			MEM32(esi + 0x1A4u) = ebx;
 			MEM32(esi + 0x1A8u) = ebx;
 			MEM32(esi + 0x1A0u) = ebx;
-			local->at_C[0] = Vector3_x(vector3);
+			local->at_C = Vector3_x(vector3);
 			y = Vector3_y(vector3);
 			z = Vector3_z(vector3);
-			local->at_C[1] = y;
+			local->y = y;
 			local->at_FB8[0] = ebx;
 			local->at_FB8[3] = ebx;
 			local->at_FB8[1] = ebx;
-			local->at_C[2] = z;
+			local->z = z;
 			eax = PathFindNodeRoute(frame + 0xCu, edx, goal_node);
 			local->at_FB8[3] = eax;
 			PathFindRouteCopyToEntity(frame + 0xCu, esi);
@@ -7681,14 +7709,14 @@ void AIFindRouteToPoint(uint32_t ai, uint32_t point)
 	MEM32(esi + 0x1A4u) = ebx;
 	MEM32(esi + 0x1A8u) = ebx;
 	MEM32(esi + 0x1A0u) = ebx;
-	local->at_C[0] = Vector3_x(vector3);
+	local->at_C = Vector3_x(vector3);
 	y = Vector3_y(vector3);
 	z = Vector3_z(vector3);
-	local->at_C[1] = y;
+	local->y = y;
 	local->at_FB8[0] = ebx;
 	local->at_FB8[3] = ebx;
 	local->at_FB8[1] = ebx;
-	local->at_C[2] = z;
+	local->z = z;
 	eax = PathFindNodeRoute(frame + 0xCu, edx, goal_node);
 	local->at_FB8[3] = eax;
 	PathFindRouteCopyToEntity(frame + 0xCu, esi);
@@ -7769,9 +7797,9 @@ typedef volatile struct
 void CameraNodeBuildTransform(uint32_t camera_node, uint32_t arg0)
 {
 	CameraNodeBuildTransform_Locals *local = NULL;
-	uint32_t answered = 0, camera_node_2 = 0, carried_object = 0, carried_object_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, player = 0, player_2 = 0, player_handle = 0, target = 0;
-	uint32_t position_2 = 0, saved_arg0 = 0;
-	float target_offset = 0;
+	uint32_t answered = 0, camera_node_2 = 0, carried_object = 0, carried_object_2 = 0, eax = 0, ebx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, player = 0, player_2 = 0, player_handle = 0, position = 0, rotation_angles = 0, target = 0, target_offset = 0, target_offset_2 = 0;
+	uint32_t position_3 = 0, saved_arg0 = 0;
+	float target_offset_3 = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x48u;
@@ -7779,9 +7807,9 @@ void CameraNodeBuildTransform(uint32_t camera_node, uint32_t arg0)
 	local = (CameraNodeBuildTransform_Locals *)XBOX_PTR(frame);
 	saved_arg0 = arg0;
 	camera_node_2 = camera_node;
-	eax = camera_node_2 + 0x7Cu;
-	position_2 = eax;
-	CameraTransform_position_x(CameraNodeTransform_VA) = MEMF(eax);
+	position = camera_node_2 + 0x7Cu;
+	position_3 = position;
+	CameraTransform_position_x(CameraNodeTransform_VA) = MEMF(position);
 	CameraTransform_position_y(CameraNodeTransform_VA) = Node_position(camera_node_2)[1];
 	CameraTransform_position_z(CameraNodeTransform_VA) = Node_position(camera_node_2)[2];
 	target = CameraNode_target(camera_node_2);
@@ -7874,26 +7902,26 @@ void CameraNodeBuildTransform(uint32_t camera_node, uint32_t arg0)
 		CameraBuildLookAt(CameraNodeTransform_VA, CameraNodeTransform_VA, frame + 0xCu, frame);
 		MatrixGetHeadingPitchRoll(CameraTransform_rotation_00_VA(CameraNodeTransform_VA), frame + 0xCu, frame + 0x10u, frame + 0x14u);
 		ebx = frame + 0xCu;
-		ecx = camera_node_2 + 0xACu;
+		rotation_angles = camera_node_2 + 0xACu;
 		eax = frame;
-		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-		t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(rotation_angles + 4u));
+		t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(rotation_angles + 8u));
+		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(rotation_angles));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
-		GameObjectSetPlacement(saved_arg0, frame, position_2);
+		GameObjectSetPlacement(saved_arg0, frame, position_3);
 		g_esp = g_esp + 0x48u;
 		return;
 	}
-	target_offset = CameraNode_target_offset(camera_node_2)[0];
-	ebp = camera_node_2 + 0xD4u;
+	target_offset_3 = CameraNode_target_offset(camera_node_2)[0];
+	target_offset_2 = camera_node_2 + 0xD4u;
 	local->at_4.f = CameraNode_target_offset(camera_node_2)[1];
-	local->at_0.f = target_offset;
-	target_offset = CameraNode_target_offset(camera_node_2)[2];
+	local->at_0.f = target_offset_3;
+	target_offset_3 = CameraNode_target_offset(camera_node_2)[2];
 	local->at_C = 0u;
 	local->at_10 = 0x3F800000u;
 	local->at_14 = 0u;
-	local->at_8.f = target_offset;
+	local->at_8.f = target_offset_3;
 	if ((target & 0x3F800u) != 0x800u)
 	{
 		if (target != GameObjectLastHandle)
@@ -7903,11 +7931,11 @@ void CameraNodeBuildTransform(uint32_t camera_node, uint32_t arg0)
 		if (eax != 0u)
 		{
 			ebx = eax + 0x7Cu;
-			ecx = ebp;
+			target_offset = target_offset_2;
 			eax = frame;
-			f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-			t2 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
+			f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(target_offset + 4u));
+			t2 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(target_offset + 8u));
+			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(target_offset));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t2;
 		}
@@ -7928,20 +7956,20 @@ void CameraNodeBuildTransform(uint32_t camera_node, uint32_t arg0)
 		x86_rep_stos32(frame + 0x18u, 0u, 0xCu);
 		GameObjectSendMessage(0xF003u, saved_arg0, carried_object_2, frame + 0x18u, 0x30u, 0u, &answered, &ignored, &ignored_2);
 		if (answered != 0u)
-			VectorAdd(frame, frame + 0x3Cu, ebp);
+			VectorAdd(frame, frame + 0x3Cu, target_offset_2);
 	}
 	CameraBuildLookAt(CameraNodeTransform_VA, CameraNodeTransform_VA, frame, frame + 0xCu);
 	MatrixGetHeadingPitchRoll(CameraTransform_rotation_00_VA(CameraNodeTransform_VA), frame, frame + 4u, frame + 8u);
 	ebx = frame;
-	ecx = camera_node_2 + 0xACu;
+	rotation_angles = camera_node_2 + 0xACu;
 	eax = frame + 0xCu;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-	t3 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(rotation_angles + 4u));
+	t3 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(rotation_angles + 8u));
+	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(rotation_angles));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t3;
 	esi = saved_arg0;
-	GameObjectSetPlacement(esi, frame + 0xCu, position_2);
+	GameObjectSetPlacement(esi, frame + 0xCu, position_3);
 	NodeSendMoved(esi);
 	g_esp = g_esp + 0x48u;
 }
@@ -8011,7 +8039,9 @@ uint32_t StoryModeMenuScreenClearChoice(uint32_t object_handle)
 typedef volatile struct
 {
 	uint32_t at_0;
-	float at_4[3];
+	float x;
+	float y;
+	float z;
 	uint32_t at_10[3];
 } SceneObjectSendUserMessage_Locals;
 
@@ -8040,11 +8070,11 @@ void SceneObjectSendUserMessage(uint32_t sender, uint32_t hit, uint32_t scene_ob
 		local->at_10[2] = MEM32(hit_2 + 0x1Cu);
 		vector3 = hit_position;
 		local->at_10[1] = esi;
-		local->at_4[0] = Vector3_x(vector3);
+		local->x = Vector3_x(vector3);
 		y = Vector3_y(vector3);
-		local->at_4[2] = Vector3_z(vector3);
+		local->z = Vector3_z(vector3);
 		local->at_0 = ecx;
-		local->at_4[1] = y;
+		local->y = y;
 		GameObjectSendMessage(0xF002u, ecx, user_2, frame, 0x1Cu, 0u, &ignored, &ignored_2, &ignored_3);
 	}
 	g_esp = g_esp + 0x1Cu;
@@ -8054,7 +8084,7 @@ void SceneObjectSendUserMessage(uint32_t sender, uint32_t hit, uint32_t scene_ob
    asks) and the change of roll_speed towards it. */
 double EntityComputeRollAcceleration(uint32_t entity_handle, uint32_t entity, uint32_t spec, uint32_t mass, uint32_t mode)
 {
-	uint32_t ecx = 0, edx = 0, entity_2 = 0, entity_spec = 0, ignored = 0, ignored_2 = 0, motion_flags = 0, player = 0, player_2 = 0, player_handle = 0;
+	uint32_t ecx = 0, edx = 0, entity_2 = 0, entity_spec = 0, flags_bits = 0, ignored = 0, ignored_2 = 0, motion_flags = 0, player = 0, player_2 = 0, player_handle = 0;
 	uint32_t stack_18 = 0, entity_handle_2 = 0;
 	float stack = 0, stack_8 = 0, stack_C = 0, stack_10 = 0, stack_14 = 0, stack_1FFFF0 = 0, stack_1FFFFC = 0;
 	uint32_t t1 = 0;
@@ -8120,7 +8150,7 @@ double EntityComputeRollAcceleration(uint32_t entity_handle, uint32_t entity, ui
 	if ((double)Entity_roll_target(entity_2) < 0.0001f && (double)Entity_roll_target(entity_2) > -0.0001f)
 		Entity_roll_target(entity_2) = 0.0f;
 	t1 = Entity_flags(entity_2) & 0x800u;
-	ecx = t1;
+	flags_bits = t1;
 	if (t1 != 0u)
 		f0 = x87_round(f0 + 1.8e+02);
 	if (f0 > 1.8e+02)
@@ -8148,7 +8178,7 @@ double EntityComputeRollAcceleration(uint32_t entity_handle, uint32_t entity, ui
 				f0 = x87_float(stack_18);
 				return f0;
 			}
-			if (ecx == edx)
+			if (flags_bits == edx)
 			{
 				f0 = x87_float(0u);
 				Entity_roll_angle(entity_2) = Entity_roll_target(entity_2);
@@ -8410,12 +8440,16 @@ void LightNodeDraw(uint32_t light_node, uint32_t data, uint32_t draw_data)
 
 typedef volatile struct
 {
-	uint32_t at_0[2];
+	uint32_t at_0;
+	uint32_t owner;    /* the handle of an Entity */
 	uint8_t gap_8[40];
-	uint32_t at_30;
+	uint32_t owner_2;    /* the handle of an Entity */
 	float at_34;
 	uint32_t at_38;
-	float at_3C[6];
+	float x;
+	float y;
+	float z;
+	float at_48[3];
 } MacIICannonWeaponImpact_Locals;
 
 /* A Mac II cannon shell's landing: damages what it hit and what is around it, lets the AIs near notice,
@@ -8458,22 +8492,22 @@ uint32_t MacIICannonWeaponImpact(uint32_t hit, uint32_t hit_position, uint32_t h
 		local->at_38 = MEM32(hit_2 + 0xCu);
 		vector3 = hit_position;
 		x = Vector3_x(vector3);
-		local->at_30 = owner_3;
+		local->owner_2 = owner_3;
 		y = Vector3_y(vector3);
-		local->at_3C[2] = Vector3_z(vector3);
+		local->z = Vector3_z(vector3);
 		vector3 = hit_direction;
-		local->at_3C[0] = x;
+		local->x = x;
 		local->at_34 = (float)f0;
-		local->at_3C[3] = (float)-(double)Vector3_x(vector3);
+		local->at_48[0] = (float)-(double)Vector3_x(vector3);
 		f0 = -(double)Vector3_y(vector3);
-		local->at_3C[1] = y;
-		local->at_3C[4] = (float)f0;
-		local->at_3C[5] = (float)-(double)Vector3_z(vector3);
+		local->y = y;
+		local->at_48[1] = (float)f0;
+		local->at_48[2] = (float)-(double)Vector3_z(vector3);
 		GameObjectSendMessage(0xF001u, 0u, user_2, frame + 0x2Cu, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
 	}
 	ecx = GameObjectLastHandle;
-	local->at_0[0] = user_2;
-	local->at_0[1] = Weapon_owner(mac_ii_cannon_weapon_2);
+	local->at_0 = user_2;
+	local->owner = Weapon_owner(mac_ii_cannon_weapon_2);
 	owner = Weapon_owner(mac_ii_cannon_weapon_2);
 	if (owner != ecx)
 		GameObjectFromHandle(owner, &entity, &ignored, &ignored_2);
@@ -8739,9 +8773,9 @@ uint32_t MoveToPointSteeringSeekForce(uint32_t steering_handle)
 {
 	MoveToPointSteeringSeekForce_Locals *local = NULL;
 	uint8_t flags = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, entity_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, move_to_point_steering = 0, move_to_point_steering_2 = 0, move_to_point_steering_handle = 0, spec = 0, spec_2 = 0;
+	uint32_t destination = 0, destination_2 = 0, eax = 0, ebx = 0, entity = 0, entity_2 = 0, entity_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, move_to_point_steering = 0, move_to_point_steering_2 = 0, move_to_point_steering_handle = 0, position = 0, spec = 0, spec_2 = 0, velocity = 0;
 	float stack = 0, stack_2C = 0, stack_30 = 0, stack_200000 = 0;
-	float velocity = 0, velocity_2 = 0;
+	float velocity_2 = 0, velocity_3 = 0;
 	double dot = 0, f1 = 0, length = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
 	g_esp = g_esp - 0x24u;
@@ -8773,13 +8807,13 @@ uint32_t MoveToPointSteeringSeekForce(uint32_t steering_handle)
 		g_esp = g_esp + 0x24u;
 		return 0u;
 	}
-	ebp = move_to_point_steering_2 + 0x7Cu;
-	ebx = ebp;
-	ecx = entity_2 + 8u;
+	destination = move_to_point_steering_2 + 0x7Cu;
+	destination_2 = destination;
+	position = entity_2 + 8u;
 	eax = frame;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-	t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+	f1 = x87_round(FLOAT_AT(destination_2 + 4u) - FLOAT_AT(position + 4u));
+	t1 = x87_round(FLOAT_AT(destination_2 + 8u) - FLOAT_AT(position + 8u));
+	MEMF(eax) = (float)x87_round(FLOAT_AT(destination_2) - FLOAT_AT(position));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	if (MEM32(EntitySpec_walks(Entity_spec(entity_2))) != 0u)
@@ -8812,7 +8846,7 @@ uint32_t MoveToPointSteeringSeekForce(uint32_t steering_handle)
 		{
 			if (stack_200000 < (double)MoveToPointSteering_speed(move_to_point_steering_2))
 			{
-				VectorSubtract(frame + 0xCu, ebp, move_to_point_steering_2 + 0x88u);
+				VectorSubtract(frame + 0xCu, destination, move_to_point_steering_2 + 0x88u);
 				VectorScale(frame, frame, float_to_bits((float)x87_round(stack_200000 / (double)MoveToPointSteering_speed(move_to_point_steering_2))));
 				length = Vector3NormalizeReturnLength(frame + 0x18u, frame);
 				stack_200000 = (float)length;
@@ -8830,12 +8864,12 @@ uint32_t MoveToPointSteeringSeekForce(uint32_t steering_handle)
 				g_esp = g_esp + 0x24u;
 				return 1u;
 			}
-			velocity = Entity_velocity(entity_2)[1];
-			velocity_2 = Entity_velocity(entity_2)[2];
+			velocity_2 = Entity_velocity(entity_2)[1];
+			velocity_3 = Entity_velocity(entity_2)[2];
 			local->at_C = Entity_velocity(entity_2)[0];
 			spec_2 = Entity_spec(entity_2);
-			local->at_10.f = velocity;
-			local->at_14 = velocity_2;
+			local->at_10.f = velocity_2;
+			local->at_14 = velocity_3;
 			if (MEM32(EntitySpec_walks(spec_2)) != 0u)
 				local->at_10.u = 0u;
 			length = VectorLength(frame + 0xCu);
@@ -8864,11 +8898,11 @@ uint32_t MoveToPointSteeringSeekForce(uint32_t steering_handle)
 	}
 	Vector3NormalizeReturnLength(entity_2 + 0x20Cu, frame);
 	ebx = frame;
-	ecx = entity_2 + 0x14u;
+	velocity = entity_2 + 0x14u;
 	eax = move_to_point_steering_2 + 0x10u;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-	t5 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(velocity + 4u));
+	t5 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(velocity + 8u));
+	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(velocity));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t5;
 	g_esp = g_esp + 0x24u;
@@ -8988,7 +9022,7 @@ typedef volatile struct
 void MaintainDistSteeringPickPoint(uint32_t steering)
 {
 	MaintainDistSteeringPickPoint_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_2 = 0, entity_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, maintain_dist_steering = 0, object = 0, other = 0, to_position = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, entity_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, maintain_dist_steering = 0, object = 0, other = 0, position = 0, position_2 = 0, position_3 = 0, to_position = 0;
 	float scale = 0, stack = 0, stack_68 = 0;
 	double distance = 0, f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -9023,9 +9057,9 @@ void MaintainDistSteeringPickPoint(uint32_t steering)
 	local->at_4.u = MEM32(ebx + 0xCu);
 	local->at_8 = MEM32(ebx + 0x10u);
 	stack_68 = (float)x87_round(f0 * 3.0);
-	edi = entity_2 + 8u;
+	position_3 = entity_2 + 8u;
 	local->at_4.f = Entity_position(entity_2)[1];
-	distance = VectorDistance(edi, frame);
+	distance = VectorDistance(position_3, frame);
 	if (distance >= stack_68)
 		SteeringFinish(Entity_move_steering(entity_2), maintain_dist_steering, 0u, 1u, 1u);
 	EntityGetForward(frame + 0x48u, ebx);
@@ -9040,15 +9074,15 @@ void MaintainDistSteeringPickPoint(uint32_t steering)
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * stack);
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
-	ebx = edi;
+	position_2 = position_3;
 	ecx = frame + 0xCu;
 	eax = frame + 0x18u;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-	t2 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
+	f1 = x87_round(FLOAT_AT(position_2 + 4u) + FLOAT_AT(ecx + 4u));
+	t2 = x87_round(FLOAT_AT(position_2 + 8u) + FLOAT_AT(ecx + 8u));
+	MEMF(eax) = (float)x87_round(FLOAT_AT(position_2) + FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t2;
-	to_position = edi;
+	to_position = position_3;
 	MaintainDistSteeringTryPoint(frame + 0x18u, to_position, frame, &eax, &maintain_dist_steering);
 	if (eax != 0u)
 	{
@@ -9063,16 +9097,16 @@ void MaintainDistSteeringPickPoint(uint32_t steering)
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * stack_68);
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t3;
-	edx = entity_2 + 8u;
-	ebx = edx;
+	position = entity_2 + 8u;
+	position_2 = position;
 	ecx = frame + 0xCu;
 	eax = frame + 0x18u;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-	t4 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
+	f1 = x87_round(FLOAT_AT(position_2 + 4u) + FLOAT_AT(ecx + 4u));
+	t4 = x87_round(FLOAT_AT(position_2 + 8u) + FLOAT_AT(ecx + 8u));
+	MEMF(eax) = (float)x87_round(FLOAT_AT(position_2) + FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t4;
-	MaintainDistSteeringTryPoint(frame + 0x18u, edx, frame, &eax, &maintain_dist_steering);
+	MaintainDistSteeringTryPoint(frame + 0x18u, position, frame, &eax, &maintain_dist_steering);
 	if (eax != 0u)
 	{
 		MEM32(maintain_dist_steering + 0x1Cu) = 1u;
@@ -9080,9 +9114,9 @@ void MaintainDistSteeringPickPoint(uint32_t steering)
 		return;
 	}
 	VectorScale(frame + 0xCu, frame + 0x30u, float_to_bits(scale));
-	edi = entity_2 + 8u;
-	VectorAdd(frame + 0x18u, edi, frame + 0xCu);
-	to_position = edi;
+	position_3 = entity_2 + 8u;
+	VectorAdd(frame + 0x18u, position_3, frame + 0xCu);
+	to_position = position_3;
 	MaintainDistSteeringTryPoint(frame + 0x18u, to_position, frame, &eax, &maintain_dist_steering);
 	if (eax != 0u)
 	{
@@ -9097,13 +9131,13 @@ void MaintainDistSteeringPickPoint(uint32_t steering)
 /* Frees the timers a component owns but no longer lists in its timers. */
 void ObjectGroupComponentReleaseUnusedTimers(uint32_t object_handle)
 {
-	uint32_t allocated = 0, eax = 0, ecx = 0, esi = 0, ignored = 0, ignored_2 = 0, mission_timer = 0, mission_timer_2 = 0, object_group_component_handle = 0;
+	uint32_t allocated = 0, eax = 0, ecx = 0, i = 0, ignored = 0, ignored_2 = 0, mission_timer = 0, mission_timer_2 = 0, object_group_component_handle = 0;
 
 	object_group_component_handle = object_handle;
-	esi = 0x10u;
+	i = 0x10u;
 	do
 	{
-		mission_timer = TimerGet(esi);
+		mission_timer = TimerGet(i);
 		mission_timer_2 = mission_timer;
 		if (mission_timer_2 != 0u)
 		{
@@ -9122,39 +9156,39 @@ void ObjectGroupComponentReleaseUnusedTimers(uint32_t object_handle)
 					eax += 0xA08u;
 					do
 					{
-						if (MEM32(eax - 4u) == esi)
+						if (MEM32(eax - 4u) == i)
 							break;
-						if (MEM32(eax) == esi)
+						if (MEM32(eax) == i)
 						{
 							ecx++;
 							break;
 						}
-						if (MEM32(eax + 4u) == esi)
+						if (MEM32(eax + 4u) == i)
 						{
 							ecx += 2u;
 							break;
 						}
-						if (MEM32(eax + 8u) == esi)
+						if (MEM32(eax + 8u) == i)
 						{
 							ecx += 3u;
 							break;
 						}
-						if (MEM32(eax + 0xCu) == esi)
+						if (MEM32(eax + 0xCu) == i)
 						{
 							ecx += 4u;
 							break;
 						}
-						if (MEM32(eax + 0x10u) == esi)
+						if (MEM32(eax + 0x10u) == i)
 						{
 							ecx += 5u;
 							break;
 						}
-						if (MEM32(eax + 0x14u) == esi)
+						if (MEM32(eax + 0x14u) == i)
 						{
 							ecx += 6u;
 							break;
 						}
-						if (MEM32(eax + 0x18u) == esi)
+						if (MEM32(eax + 0x18u) == i)
 						{
 							ecx += 7u;
 							break;
@@ -9167,14 +9201,14 @@ void ObjectGroupComponentReleaseUnusedTimers(uint32_t object_handle)
 				}
 			}
 		}
-		esi++;
-	} while ((int32_t)esi < 0x50);
+		i++;
+	} while ((int32_t)i < 0x50);
 }
 
 /* Puts an item, and its model, where a transform says. */
 void ItemSetTransform(uint32_t object_handle, uint32_t transform)
 {
-	uint32_t edx = 0, esi = 0, ignored = 0, ignored_2 = 0, item = 0, item_handle = 0, object_transform = 0, scene = 0;
+	uint32_t ignored = 0, ignored_2 = 0, item = 0, item_handle = 0, object_transform = 0, position = 0, rotation = 0, scene = 0;
 
 	item_handle = object_handle;
 	if (item_handle != GameObjectLastHandle)
@@ -9185,10 +9219,10 @@ void ItemSetTransform(uint32_t object_handle, uint32_t transform)
 	Item_position(item)[0] = ObjectTransform_position(object_transform)[0];
 	Item_position(item)[1] = ObjectTransform_position(object_transform)[1];
 	Item_position(item)[2] = ObjectTransform_position(object_transform)[2];
-	edx = item + 0xCu;
+	position = item + 0xCu;
 	Item_rotation(item)[0] = ObjectTransform_rotation(object_transform)[0];
 	Item_rotation(item)[1] = ObjectTransform_rotation(object_transform)[1];
-	esi = item + 0x18u;
+	rotation = item + 0x18u;
 	Item_rotation(item)[2] = ObjectTransform_rotation(object_transform)[2];
 	Item_rotation(item)[3] = ObjectTransform_rotation(object_transform)[3];
 	Item_rotation(item)[4] = ObjectTransform_rotation(object_transform)[4];
@@ -9198,7 +9232,7 @@ void ItemSetTransform(uint32_t object_handle, uint32_t transform)
 	Item_rotation(item)[8] = ObjectTransform_rotation(object_transform)[8];
 	scene = Item_scene(item);
 	if (scene != 0u)
-		SceneObjectSetTransform(scene, esi, edx);
+		SceneObjectSetTransform(scene, rotation, position);
 }
 
 /* Writes an item's transform, taken from its model. */
@@ -9253,7 +9287,7 @@ void ItemIsAlive(uint32_t object_handle, uint32_t *p_alive, uint32_t *p_ecx, uin
    collidable as an item. */
 void ItemInitialize(uint32_t object, uint32_t data)
 {
-	uint32_t ebx = 0, item = 0, item_start = 0, spec = 0;
+	uint32_t item = 0, item_start = 0, rotation = 0, spec = 0;
 	double hit_points = 0;
 
 	item = object;
@@ -9272,9 +9306,9 @@ void ItemInitialize(uint32_t object, uint32_t data)
 	Item_position(item)[0] = ItemStart_position(item_start)[0];
 	Item_position(item)[1] = ItemStart_position(item_start)[1];
 	Item_position(item)[2] = ItemStart_position(item_start)[2];
-	ebx = item + 0x18u;
-	MatrixSetEulerAngles(ebx, ItemStart_angles_BITS(item_start)[0], ItemStart_angles_BITS(item_start)[1], ItemStart_angles_BITS(item_start)[2]);
-	SceneObjectSetTransform(Item_scene(item), ebx, item + 0xCu);
+	rotation = item + 0x18u;
+	MatrixSetEulerAngles(rotation, ItemStart_angles_BITS(item_start)[0], ItemStart_angles_BITS(item_start)[1], ItemStart_angles_BITS(item_start)[2]);
+	SceneObjectSetTransform(Item_scene(item), rotation, item + 0xCu);
 	vcSceneObjectChangeFlags(Item_scene(item), 0u, 4u);
 	vcSceneObjectSetCollisionGroups(Item_scene(item), 0x20u);
 }
@@ -9387,7 +9421,7 @@ uint32_t ItemStartMotion(uint32_t object)
    there and remembers who carries it. */
 void GameObjectCreateAttachedSceneObject(uint32_t object, uint32_t data)
 {
-	uint32_t attach_bone = 0, attach_scene_object_data = 0, ebp = 0, edi = 0, entity = 0, entity_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item = 0, owner = 0;
+	uint32_t attach_bone = 0, attach_scene_object_data = 0, entity = 0, entity_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item = 0, owner = 0, position = 0, rotation = 0;
 	uint32_t entity_3 = 0;
 
 	attach_scene_object_data = data;
@@ -9401,12 +9435,12 @@ void GameObjectCreateAttachedSceneObject(uint32_t object, uint32_t data)
 	AttachSceneObjectData_done(attach_scene_object_data) = 0u;
 	if (Item_present(item) == 0u)
 	{
-		edi = item + 0xCu;
+		position = item + 0xCu;
 		Item_present_at_start(item) = AttachSceneObjectData_owner(attach_scene_object_data);
-		ebp = item + 0x18u;
-		SceneObjectGetAttachedTransform(MEM32(entity_3 + 0x194u), AttachSceneObjectData_slot(attach_scene_object_data), ebp, edi, &ignored_3, &ignored);
-		vcTransformPoint(edi, ebp, item + 0x3Cu, edi);
-		SceneObjectSetTransform(Item_scene(item), ebp, edi);
+		rotation = item + 0x18u;
+		SceneObjectGetAttachedTransform(MEM32(entity_3 + 0x194u), AttachSceneObjectData_slot(attach_scene_object_data), rotation, position, &ignored_3, &ignored);
+		vcTransformPoint(position, rotation, item + 0x3Cu, position);
+		SceneObjectSetTransform(Item_scene(item), rotation, position);
 		entity_2 = entity_3;
 		attach_bone = ObjectGetAttachPointBone(Entity_model(entity_2), AttachSceneObjectData_slot(attach_scene_object_data));
 		vcSceneObjectAttach(Item_scene(item), Entity_model(entity_2), attach_bone);
@@ -9504,7 +9538,7 @@ typedef volatile struct
 	union { uint32_t u; float f; } at_84;
 	uint32_t at_88;
 	uint8_t gap_8C[12];
-	float at_98;
+	float distance;
 } ItemUpdateFall_Locals;
 
 /* One frame of a dropped item's fall: gravity carries it until the terrain or something solid stops it,
@@ -9512,7 +9546,7 @@ typedef volatile struct
 uint32_t ItemUpdateFall(uint32_t own_handle, uint32_t object, uint32_t time_ms)
 {
 	ItemUpdateFall_Locals *local = NULL;
-	uint32_t attach_time = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item = 0, object_2 = 0, present_at_start = 0;
+	uint32_t attach_time = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item = 0, object_2 = 0, position = 0, present_at_start = 0, rotation = 0;
 	uint32_t time_ms_2 = 0, own_handle_2 = 0;
 	float stack_A0 = 0, stack_A4 = 0;
 	double distance = 0, f0 = 0, gravity = 0, height = 0, ignored64 = 0, t1 = 0, t2 = 0;
@@ -9552,8 +9586,8 @@ uint32_t ItemUpdateFall(uint32_t own_handle, uint32_t object, uint32_t time_ms)
 	eax = flags;
 	if ((attach_time != 0u || (eax & 0x10u) != 0u) && (eax & 3u) == 0u)
 	{
-		edi = item + 0xCu;
-		LevelTerrainGetHeight(edi, &eax, &ebx, &item, &height);
+		position = item + 0xCu;
+		LevelTerrainGetHeight(position, &eax, &ebx, &item, &height);
 		stack_A4 = (float)height;
 		t1 = -1.0;
 		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(height, t1, 0u);
@@ -9582,23 +9616,23 @@ uint32_t ItemUpdateFall(uint32_t own_handle, uint32_t object, uint32_t time_ms)
 			if ((int32_t)edx < 0)
 				f0 = x87_round(f0 + 4.2949673e+09f);
 			stack_A0 = (float)x87_round(f0 * 0.001f);
-			VectorScaleAdd(frame, edi, frame + 0x30u, float_to_bits(stack_A0));
+			VectorScaleAdd(frame, position, frame + 0x30u, float_to_bits(stack_A0));
 			gravity = LevelGravityGet();
 			if (gravity != 0.0f)
 				VectorScaleAdd(frame, frame, frame + 0x74u, float_to_bits((float)x87_round((double)stack_A0 * stack_A0)));
-			VectorSubtract(frame + 0x8Cu, frame, edi);
+			VectorSubtract(frame + 0x8Cu, frame, position);
 			VectorNormalize(frame + 0x8Cu, &ignored_3, &ignored64);
 			ecx = MEM32(item + 0x10u);
 			edx = MEM32(item + 0x14u);
-			local->at_80 = MEM32(edi);
+			local->at_80 = MEM32(position);
 			local->at_84.u = ecx;
 			local->at_88 = edx;
 			if ((own_handle_2 & 0x3F800u) == 0x800u)
 				local->at_84.f = (float)x87_round(x87_float(local->at_84.u) + 1.01719f);
 			if (ebp != ebx)
 				vcSceneObjectChangeFlags(MEM32(ebp + 0x194u), 0x10u, ebx);
-			distance = VectorDistance(frame, edi);
-			local->at_98 = (float)distance;
+			distance = VectorDistance(frame, position);
+			local->distance = (float)distance;
 			local->at_3C[0] = MEM32(item + 0x54u);
 			local->at_3C[2] = 0xF04u;
 			SceneHitTreeRaycast(frame + 0x80u, ebx, frame + 0x3Cu, &eax, &ignored);
@@ -9626,7 +9660,7 @@ uint32_t ItemUpdateFall(uint32_t own_handle, uint32_t object, uint32_t time_ms)
 				vcSceneObjectChangeFlags(MEM32(ebp + 0x194u), ebx, 0x10u);
 			eax = local->at_4.u;
 			ecx = local->at_8;
-			MEM32(edi) = local->at_0;
+			MEM32(position) = local->at_0;
 			edx = local->at_C[0];
 			MEM32(item + 0x10u) = eax;
 			MEM32(item + 0x18u) = edx;
@@ -9647,7 +9681,7 @@ uint32_t ItemUpdateFall(uint32_t own_handle, uint32_t object, uint32_t time_ms)
 			edx = local->at_C[8];
 			MEM32(item + 0x34u) = ecx;
 			MEM32(item + 0x38u) = edx;
-			eax = SceneObjectSetTransform(eax, item + 0x18u, edi);
+			eax = SceneObjectSetTransform(eax, item + 0x18u, position);
 			g_esp = g_esp + 0x9Cu;
 			return eax;
 		}
@@ -9655,8 +9689,8 @@ uint32_t ItemUpdateFall(uint32_t own_handle, uint32_t object, uint32_t time_ms)
 		MEM32(item + 0x1Cu) = local->at_C[1];
 		edx = local->at_C[3];
 		MEMF(item + 0x10u) = stack_A4;
-		eax = item + 0x18u;
-		MEM32(eax) = ecx;
+		rotation = item + 0x18u;
+		MEM32(rotation) = ecx;
 		ecx = local->at_C[2];
 		MEM32(item + 0x24u) = edx;
 		edx = local->at_C[5];
@@ -9672,7 +9706,7 @@ uint32_t ItemUpdateFall(uint32_t own_handle, uint32_t object, uint32_t time_ms)
 		ecx = local->at_C[8];
 		MEM32(item + 0x58u) = ebx;
 		MEM32(item + 0x38u) = ecx;
-		SceneObjectSetTransform(edx, eax, edi);
+		SceneObjectSetTransform(edx, rotation, position);
 		eax = MEM32(item + 8u) & ~0x10u;
 		MEM32(item + 8u) = eax;
 		g_esp = g_esp + 0x9Cu;
@@ -9928,7 +9962,7 @@ typedef volatile struct
 void EffectNodeDraw(uint32_t object, uint32_t data, uint32_t node_handle)
 {
 	EffectNodeDraw_Locals *local = NULL;
-	uint32_t ebp = 0, ebx = 0, effect_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, vc_particle_system = 0;
+	uint32_t effect_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, position = 0, rotation = 0, vc_particle_system = 0;
 	uint32_t node_handle_2 = 0;
 
 	g_esp = g_esp - 0x18u;
@@ -9937,9 +9971,9 @@ void EffectNodeDraw(uint32_t object, uint32_t data, uint32_t node_handle)
 	node_handle_2 = node_handle;
 	GameObjectSendMessageToChildren(node_handle, data, &ignored, &ignored_2);
 	vcSceneObjectGetBounds(EffectNode_effect_handle(object), frame);
-	ebx = object + 0x7Cu;
-	ebp = object + 0x88u;
-	IndexedLineListDrawTransformed(frame, 0xFFFF0000u, ebp, ebx, &ignored, &ignored_2);
+	position = object + 0x7Cu;
+	rotation = object + 0x88u;
+	IndexedLineListDrawTransformed(frame, 0xFFFF0000u, rotation, position, &ignored, &ignored_2);
 	effect_handle = EffectNode_effect_handle(object);
 	if (effect_handle == vcObjectCacheHandle)
 	{
@@ -9950,7 +9984,7 @@ void EffectNodeDraw(uint32_t object, uint32_t data, uint32_t node_handle)
 		local->at_0[3] = (float)x87_round((double)vcParticleSystem_emitter_size(vc_particle_system)[0] * 0.5);
 		local->at_0[4] = (float)x87_round((double)vcParticleSystem_emitter_size(vc_particle_system)[1] * 0.5);
 		local->at_0[5] = (float)x87_round((double)vcParticleSystem_emitter_size(vc_particle_system)[2] * 0.5);
-		IndexedLineListDrawTransformed(frame, 0xFF00B400u, ebp, ebx, &ignored, &ignored_2);
+		IndexedLineListDrawTransformed(frame, 0xFF00B400u, rotation, position, &ignored, &ignored_2);
 		NodeDrawFacingArrow(node_handle_2, frame, 0xFFFF0000u);
 		g_esp = g_esp + 0x18u;
 		return;
@@ -9964,7 +9998,7 @@ void EffectNodeDraw(uint32_t object, uint32_t data, uint32_t node_handle)
 		local->at_0[3] = (float)x87_round((double)vcParticleSystem_emitter_size(vc_particle_system)[0] * 0.5);
 		local->at_0[4] = (float)x87_round((double)vcParticleSystem_emitter_size(vc_particle_system)[1] * 0.5);
 		local->at_0[5] = (float)x87_round((double)vcParticleSystem_emitter_size(vc_particle_system)[2] * 0.5);
-		IndexedLineListDrawTransformed(frame, 0xFF00B400u, ebp, ebx, &ignored, &ignored_2);
+		IndexedLineListDrawTransformed(frame, 0xFF00B400u, rotation, position, &ignored, &ignored_2);
 		NodeDrawFacingArrow(node_handle_2, frame, 0xFFFF0000u);
 		g_esp = g_esp + 0x18u;
 		return;
@@ -9978,7 +10012,7 @@ void EffectNodeDraw(uint32_t object, uint32_t data, uint32_t node_handle)
 	local->at_0[3] = (float)x87_round((double)vcParticleSystem_emitter_size(vc_particle_system)[0] * 0.5);
 	local->at_0[4] = (float)x87_round((double)vcParticleSystem_emitter_size(vc_particle_system)[1] * 0.5);
 	local->at_0[5] = (float)x87_round((double)vcParticleSystem_emitter_size(vc_particle_system)[2] * 0.5);
-	IndexedLineListDrawTransformed(frame, 0xFF00B400u, ebp, ebx, &ignored, &ignored_2);
+	IndexedLineListDrawTransformed(frame, 0xFF00B400u, rotation, position, &ignored, &ignored_2);
 	NodeDrawFacingArrow(node_handle_2, frame, 0xFFFF0000u);
 	g_esp = g_esp + 0x18u;
 }
@@ -10158,8 +10192,8 @@ typedef volatile struct
 void PointNodeDraw(uint32_t object, uint32_t handle, uint32_t data, uint32_t sender)
 {
 	PointNodeDraw_Locals *local = NULL;
-	uint32_t contains = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, kind_2 = 0, lane = 0, neighbour_count = 0, node_name = 0, own_part = 0, owner_handle = 0, path_graph_node = 0, path_graph_node_2 = 0, sender_2 = 0;
-	uint32_t target_index = 0, stack_A0 = 0, stack_A4 = 0, world_point = 0, camera = 0;
+	uint32_t contains = 0, eax = 0, ebx = 0, ecx = 0, esi = 0, frame = 0, handle_2 = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, kind_2 = 0, lane = 0, neighbour_count = 0, node_name = 0, own_part = 0, owner_handle = 0, path_graph_node = 0, path_graph_node_2 = 0, position = 0, rotation = 0, sender_2 = 0;
+	uint32_t target_index = 0, stack_A0 = 0, stack_A4 = 0, position_4 = 0, camera = 0;
 	double half_distance = 0, ignored64 = 0;
 
 	g_esp = g_esp - 0x84u;
@@ -10187,24 +10221,24 @@ void PointNodeDraw(uint32_t object, uint32_t handle, uint32_t data, uint32_t sen
 			contains = EntityListContainsPair(owner_handle, target_index);
 			if (contains == 0u)
 			{
-				ebp = ebx + 0x7Cu;
-				NodeDrawCircle(handle_2, ebp, 0x40A00000u, 0xFF00u, frame + 0x30u, &ignored, &ignored_2);
-				NodeDrawCircle(handle_2, ebp, 0x40A00000u, 0xFF00u, frame + 0x3Cu, &ignored, &ignored_2);
+				position = ebx + 0x7Cu;
+				NodeDrawCircle(handle_2, position, 0x40A00000u, 0xFF00u, frame + 0x30u, &ignored, &ignored_2);
+				NodeDrawCircle(handle_2, position, 0x40A00000u, 0xFF00u, frame + 0x3Cu, &ignored, &ignored_2);
 			}
 		}
 		kind_2 = PointNode_kind(ebx);
 		if (kind_2 == 0u || kind_2 == 2u || kind_2 == 3u || kind_2 == 4u || kind_2 == 5u)
 		{
-			ebp = ebx + 0x7Cu;
+			position = ebx + 0x7Cu;
 			local->at_0[0] = 0u;
 			local->at_0[1] = 0x3F800000u;
 			local->at_0[2] = 0u;
-			NodeDrawCircle(handle_2, ebp, 0x40400000u, 0xFF0000FFu, frame, &ignored, &ignored_2);
+			NodeDrawCircle(handle_2, position, 0x40400000u, 0xFF0000FFu, frame, &ignored, &ignored_2);
 			local->at_0[0] = 0x3F800000u;
 			local->at_0[1] = 0u;
 			local->at_0[2] = 0u;
-			NodeDrawCircle(handle_2, ebp, 0x40400000u, 0xFF0000FFu, frame, &ignored, &ignored_2);
-			CameraProjectToScreen(MEM32(data), ebp, frame + 0xCu, frame + 0x10u);
+			NodeDrawCircle(handle_2, position, 0x40400000u, 0xFF0000FFu, frame, &ignored, &ignored_2);
+			CameraProjectToScreen(MEM32(data), position, frame + 0xCu, frame + 0x10u);
 			vcTextSetFont(NodeLabelFont);
 			x86_call(vcTextSetScale_entry, 0x000DCB70u, 1, 0x3F800000u);
 			x87_pop();
@@ -10242,11 +10276,11 @@ void PointNodeDraw(uint32_t object, uint32_t handle, uint32_t data, uint32_t sen
 					g_esp = g_esp + 0x84u;
 					return;
 				}
-				esi = ebx + 0x88u;
+				rotation = ebx + 0x88u;
 				local->at_18[0] = 0u;
 				local->at_18[1] = 0u;
 				local->at_18[2] = 0u;
-				IndexedLineListDrawTransformed(frame + 0x6Cu, 0xFF00FF00u, esi, frame + 0x18u, &ignored, &ignored_2);
+				IndexedLineListDrawTransformed(frame + 0x6Cu, 0xFF00FF00u, rotation, frame + 0x18u, &ignored, &ignored_2);
 				if (x87_float(local->at_0[0]) < 0.0001f && x87_float(local->at_0[0]) > -0.0001f && x87_float(local->at_0[1]) < 0.0001f && x87_float(local->at_0[1]) > -0.0001f && x87_float(local->at_0[2]) < 0.0001f && x87_float(local->at_0[2]) > -0.0001f)
 				{
 					g_esp = g_esp + 0x84u;
@@ -10260,7 +10294,7 @@ void PointNodeDraw(uint32_t object, uint32_t handle, uint32_t data, uint32_t sen
 				vcBoxCenter(frame + 0x6Cu, frame + 0x48u);
 				half_distance = VectorHalfDistance(frame + 0x6Cu);
 				local->at_60.f = (float)x87_round(half_distance * 0.75);
-				LineListDrawTransformed(frame + 0x48u, 0xFF00FF00u, 0xFF0000FFu, esi, frame + 0x18u);
+				LineListDrawTransformed(frame + 0x48u, 0xFF00FF00u, 0xFF0000FFu, rotation, frame + 0x18u);
 				g_esp = g_esp + 0x84u;
 				return;
 			}
@@ -10321,8 +10355,8 @@ void PointNodeDraw(uint32_t object, uint32_t handle, uint32_t data, uint32_t sen
 	}
 	owner_handle = PointNodeGetOwner(handle_2);
 	GameObjectSendMessage(0x2AF8u, sender_2, owner_handle, data, 0x14u, 0u, &ignored, &ignored_2, &ignored_3);
-	ebp = ebx + 0x7Cu;
-	IndexedLineListDrawScaled(data, ebx + 0x88u, ebp, 0x40000000u);
+	position = ebx + 0x7Cu;
+	IndexedLineListDrawScaled(data, ebx + 0x88u, position, 0x40000000u);
 	kind_2 = PointNode_kind(ebx);
 	if (kind_2 != 2u)
 	{
@@ -10342,33 +10376,33 @@ void PointNodeDraw(uint32_t object, uint32_t handle, uint32_t data, uint32_t sen
 			}
 			owner_handle = PointNodeGetOwner(handle_2);
 			GameObjectSendMessage(0x2AF8u, Node_parent(ebx), owner_handle, data, 0x14u, 0u, &ignored, &ignored_2, &ignored_3);
-			NodeDrawCircle(handle_2, ebp, 0x40A00000u, 0xFF00FF00u, frame + 0x30u, &ignored, &ignored_2);
-			NodeDrawCircle(handle_2, ebp, 0x40A00000u, 0xFF00FF00u, frame + 0x3Cu, &ignored, &ignored_2);
+			NodeDrawCircle(handle_2, position, 0x40A00000u, 0xFF00FF00u, frame + 0x30u, &ignored, &ignored_2);
+			NodeDrawCircle(handle_2, position, 0x40A00000u, 0xFF00FF00u, frame + 0x3Cu, &ignored, &ignored_2);
 			vcTextSetFont(NodeLabelFont);
 			x86_call(vcTextSetScale_entry, 0x000DC649u, 1, 0x3F800000u);
 			x87_pop();
 			ignored64 = vcTextSetSize(0x41800000u);
 			stack_A0 = frame + 0x10u;
 			stack_A4 = frame + 0xCu;
-			world_point = ebp;
+			position_4 = position;
 			camera = MEM32(data);
 		}
 		else
 		{
 			owner_handle = PointNodeGetOwner(handle_2);
 			GameObjectSendMessage(0x2AF8u, Node_parent(ebx), owner_handle, data, 0x14u, 0u, &ignored, &ignored_2, &ignored_3);
-			NodeDrawCircle(handle_2, ebp, 0x40A00000u, 0xFFFF0000u, frame + 0x30u, &ignored, &ignored_2);
-			NodeDrawCircle(handle_2, ebp, 0x40A00000u, 0xFFFF0000u, frame + 0x3Cu, &ignored, &ignored_2);
+			NodeDrawCircle(handle_2, position, 0x40A00000u, 0xFFFF0000u, frame + 0x30u, &ignored, &ignored_2);
+			NodeDrawCircle(handle_2, position, 0x40A00000u, 0xFFFF0000u, frame + 0x3Cu, &ignored, &ignored_2);
 			vcTextSetFont(NodeLabelFont);
 			x86_call(vcTextSetScale_entry, 0x000DC5BCu, 1, 0x3F800000u);
 			x87_pop();
 			ignored64 = vcTextSetSize(0x41800000u);
 			stack_A0 = frame + 0x10u;
 			stack_A4 = frame + 0xCu;
-			world_point = ebp;
+			position_4 = position;
 			camera = MEM32(data);
 		}
-		CameraProjectToScreen(camera, world_point, stack_A4, stack_A0);
+		CameraProjectToScreen(camera, position_4, stack_A4, stack_A0);
 		node_name = NodeGetName(handle_2);
 		eax = x86_call(vcFormat_entry, 0x000DC67Bu, 2, StringFormat_VA, node_name);
 		vcTextDraw(float_to_bits((float)x87_round((double)(int32_t)local->at_C + 4.0)), float_to_bits((float)x87_round((double)(int32_t)local->at_10 + 3.0)), 0xFF373737u, eax);
@@ -10393,7 +10427,7 @@ void PointNodeDraw(uint32_t object, uint32_t handle, uint32_t data, uint32_t sen
 		g_esp = g_esp + 0x84u;
 		return;
 	}
-	ebp = 0u;
+	i = 0u;
 	if (PathGraphNode_neighbour_count(path_graph_node) <= 0)
 	{
 		g_esp = g_esp + 0x84u;
@@ -10410,8 +10444,8 @@ void PointNodeDraw(uint32_t object, uint32_t handle, uint32_t data, uint32_t sen
 		}
 		neighbour_count = PathGraphNode_neighbour_count(path_graph_node);
 		local->at_14 = local->at_14 + 4u;
-		ebp++;
-	} while ((int32_t)ebp < (int32_t)neighbour_count);
+		i++;
+	} while ((int32_t)i < (int32_t)neighbour_count);
 	g_esp = g_esp + 0x84u;
 }
 
@@ -10493,7 +10527,7 @@ uint32_t MissionMenuElementStartPulse(uint32_t object_handle)
 void RadarElementDrawBlips(uint32_t element_handle, uint32_t above, uint32_t proximity)
 {
 	uint32_t zero = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_handle = 0, esi = 0, flags = 0, frame = 0, game_object_family = 0, ignored = 0, ignored_2 = 0, object = 0, player = 0, player_handle = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0, valid_target = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_handle = 0, esi = 0, flags = 0, frame = 0, game_object_family = 0, i = 0, i_2 = 0, ignored = 0, ignored_2 = 0, object = 0, player = 0, player_handle = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0, valid_target = 0;
 	uint32_t stack = 0, stack_38 = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0, player_2 = 0, stack_4C = 0, proximity_2 = 0, above_2 = 0, element_handle_2 = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -10550,14 +10584,14 @@ void RadarElementDrawBlips(uint32_t element_handle, uint32_t above, uint32_t pro
 			if (esi != 0u)
 			{
 				eax = MEM32(esi + 0x28u);
-				edi = 0u;
+				i = 0u;
 				stack = eax;
 				stack_40 = 0u;
 				if ((int32_t)eax > 0)
 				{
 					do
 					{
-						ebx = MEM32((MEM32(esi) + 0x1Cu) * edi + MEM32(esi + 0x24u));
+						ebx = MEM32((MEM32(esi) + 0x1Cu) * i + MEM32(esi + 0x24u));
 						if ((int32_t)(ebx & 0x7F800000u) > 0)
 						{
 							if (ebx != GameObjectLastHandle)
@@ -10589,14 +10623,14 @@ void RadarElementDrawBlips(uint32_t element_handle, uint32_t above, uint32_t pro
 									entity_handle = ObjectGetTargetHandle(stack_4C);
 									zero = ebx - entity_handle == 0u;
 									GameObjectDrawRadarMarker(ebp + 8u, element_handle_2, esi, (((zero == 0u) - 1u) & 0xAu) - 1u, edi, above_2, proximity_2);
-									edi = stack_40;
+									i = stack_40;
 									esi = stack_38;
 								}
 							}
 						}
-						edi++;
-						stack_40 = edi;
-					} while ((int32_t)edi < (int32_t)stack);
+						i++;
+						stack_40 = i;
+					} while ((int32_t)i < (int32_t)stack);
 					game_object_family = GameObjectFamilies(2);
 				}
 			}
@@ -10620,14 +10654,14 @@ void RadarElementDrawBlips(uint32_t element_handle, uint32_t above, uint32_t pro
 		if (edi != 0u)
 		{
 			eax = MEM32(edi + 0x28u);
-			ebx = 0u;
+			i_2 = 0u;
 			stack_38 = eax;
 			stack_3C = 0u;
 			if ((int32_t)eax > 0)
 			{
 				do
 				{
-					esi = MEM32((MEM32(edi) + 0x1Cu) * ebx + MEM32(edi + 0x24u));
+					esi = MEM32((MEM32(edi) + 0x1Cu) * i_2 + MEM32(edi + 0x24u));
 					if ((int32_t)(esi & 0x7F800000u) > 0)
 					{
 						if (esi != GameObjectLastHandle)
@@ -10651,14 +10685,14 @@ void RadarElementDrawBlips(uint32_t element_handle, uint32_t above, uint32_t pro
 								}
 								vcSceneObjectGetTransform(MEM32(ebp + 0x54u), frame + 0xCu, frame);
 								GameObjectDrawRadarMarker(frame, element_handle_2, edi, 0xFFFFFFFFu, ebx, above_2, proximity_2);
-								ebx = stack_3C;
+								i_2 = stack_3C;
 								edi = stack;
 							}
 						}
 					}
-					ebx++;
-					stack_3C = ebx;
-				} while ((int32_t)ebx < (int32_t)stack_38);
+					i_2++;
+					stack_3C = i_2;
+				} while ((int32_t)i_2 < (int32_t)stack_38);
 				game_object_family = GameObjectFamilies(6);
 			}
 		}
@@ -11049,7 +11083,7 @@ void EntityComputeVehicleTurnAcceleration(uint32_t turn_change, uint32_t vehicle
    carries its roll_angle on, wrapped to 180 either way. */
 void EntityIntegrateVehicleTurn(uint32_t entity, uint32_t orientation, uint32_t turn_force, uint32_t mass, uint32_t new_orientation, uint32_t transposed_matrix, uint32_t turn_rates, uint32_t roll)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, frame = 0, ignored = 0, matrix3x3 = 0, matrix3x3_2 = 0, matrix3x3_3 = 0, matrix3x3_4 = 0, matrix3x3_5 = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0;
+	uint32_t eax = 0, ebx = 0, frame = 0, ignored = 0, matrix3x3 = 0, matrix3x3_2 = 0, matrix3x3_3 = 0, matrix3x3_4 = 0, matrix3x3_5 = 0, pitch_speed_ptr = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, yx_ptr = 0, zx_ptr = 0, zx_ptr_2 = 0, zx_ptr_3 = 0;
 	float stack_1FFFE8 = 0, stack_1FFFFC = 0;
 	float roll_angle = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, xx = 0, xy = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
@@ -11068,11 +11102,11 @@ void EntityIntegrateVehicleTurn(uint32_t entity, uint32_t orientation, uint32_t 
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	ebx = frame;
-	ecx = entity + 0x54u;
+	pitch_speed_ptr = entity + 0x54u;
 	vector3_2 = turn_rates;
-	t2 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(0x3D072B02u)) + FLOAT_AT(ecx));
-	t3 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(0x3D072B02u)) + FLOAT_AT(ecx + 4u));
-	Vector3_z(vector3_2) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * x87_float(0x3D072B02u)) + FLOAT_AT(ecx + 8u));
+	t2 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(0x3D072B02u)) + FLOAT_AT(pitch_speed_ptr));
+	t3 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(0x3D072B02u)) + FLOAT_AT(pitch_speed_ptr + 4u));
+	Vector3_z(vector3_2) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * x87_float(0x3D072B02u)) + FLOAT_AT(pitch_speed_ptr + 8u));
 	Vector3_x(vector3_2) = (float)t2;
 	Vector3_y(vector3_2) = (float)t3;
 	vector3_3 = turn_rates;
@@ -11088,7 +11122,7 @@ void EntityIntegrateVehicleTurn(uint32_t entity, uint32_t orientation, uint32_t 
 	Matrix3x3_yz(matrix3x3_3) = Matrix3x3_yz(matrix3x3);
 	ebx = matrix3x3 + 0x18u;
 	Matrix3x3_zx(matrix3x3_3) = Matrix3x3_zx(matrix3x3);
-	edi = matrix3x3_3 + 0x18u;
+	zx_ptr_3 = matrix3x3_3 + 0x18u;
 	Matrix3x3_zy(matrix3x3_3) = Matrix3x3_zy(matrix3x3);
 	Matrix3x3_zz(matrix3x3_3) = Matrix3x3_zz(matrix3x3);
 	roll_angle = Entity_roll_angle(entity);
@@ -11096,28 +11130,28 @@ void EntityIntegrateVehicleTurn(uint32_t entity, uint32_t orientation, uint32_t 
 	{
 		f0 = x87_round((double)Vector3_y(vector3_3) * 0.00057595863f);
 		stack_1FFFE8 = (float)x87_cos(f0);
-		eax = edi;
+		zx_ptr = zx_ptr_3;
 		f1 = x87_round(FLOAT_AT(ebx + 4u) * stack_1FFFE8);
 		t4 = x87_round(FLOAT_AT(ebx + 8u) * stack_1FFFE8);
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * stack_1FFFE8);
-		MEMF(eax + 4u) = (float)f1;
-		MEMF(eax + 8u) = (float)t4;
+		MEMF(zx_ptr) = (float)x87_round(FLOAT_AT(ebx) * stack_1FFFE8);
+		MEMF(zx_ptr + 4u) = (float)f1;
+		MEMF(zx_ptr + 8u) = (float)t4;
 		stack_1FFFFC = (float)x87_sin((float)f0);
 		matrix3x3_4 = orientation;
-		ecx = edi;
-		eax = edi;
-		t5 = x87_round(x87_round((double)Matrix3x3_xx(matrix3x3_4) * stack_1FFFFC) + FLOAT_AT(ecx));
-		t6 = x87_round(x87_round((double)Matrix3x3_xy(matrix3x3_4) * stack_1FFFFC) + FLOAT_AT(ecx + 4u));
-		MEMF(eax + 8u) = (float)x87_round(x87_round((double)Matrix3x3_xz(matrix3x3_4) * stack_1FFFFC) + FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)t5;
-		MEMF(eax + 4u) = (float)t6;
-		VectorNormalize(edi, &ignored, &ignored64);
-		ebx = matrix3x3_3 + 0xCu;
-		ecx = edi;
+		zx_ptr_2 = zx_ptr_3;
+		zx_ptr = zx_ptr_3;
+		t5 = x87_round(x87_round((double)Matrix3x3_xx(matrix3x3_4) * stack_1FFFFC) + FLOAT_AT(zx_ptr_2));
+		t6 = x87_round(x87_round((double)Matrix3x3_xy(matrix3x3_4) * stack_1FFFFC) + FLOAT_AT(zx_ptr_2 + 4u));
+		MEMF(zx_ptr + 8u) = (float)x87_round(x87_round((double)Matrix3x3_xz(matrix3x3_4) * stack_1FFFFC) + FLOAT_AT(zx_ptr_2 + 8u));
+		MEMF(zx_ptr) = (float)t5;
+		MEMF(zx_ptr + 4u) = (float)t6;
+		VectorNormalize(zx_ptr_3, &ignored, &ignored64);
+		yx_ptr = matrix3x3_3 + 0xCu;
+		zx_ptr_2 = zx_ptr_3;
 		matrix3x3_5 = transposed_matrix;
-		xx = x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 8u)) - x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 4u)));
-		xy = x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx)) - x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx + 8u)));
-		Matrix3x3_xz(matrix3x3_5) = (float)x87_round(x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx + 4u)) - x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx)));
+		xx = x87_round(x87_round(FLOAT_AT(yx_ptr + 4u) * FLOAT_AT(zx_ptr_2 + 8u)) - x87_round(FLOAT_AT(yx_ptr + 8u) * FLOAT_AT(zx_ptr_2 + 4u)));
+		xy = x87_round(x87_round(FLOAT_AT(yx_ptr + 8u) * FLOAT_AT(zx_ptr_2)) - x87_round(FLOAT_AT(yx_ptr) * FLOAT_AT(zx_ptr_2 + 8u)));
+		Matrix3x3_xz(matrix3x3_5) = (float)x87_round(x87_round(FLOAT_AT(yx_ptr) * FLOAT_AT(zx_ptr_2 + 4u)) - x87_round(FLOAT_AT(yx_ptr + 4u) * FLOAT_AT(zx_ptr_2)));
 		Matrix3x3_xy(matrix3x3_5) = (float)xy;
 		Matrix3x3_xx(matrix3x3_5) = (float)xx;
 		vector3_3 = turn_rates;
@@ -11139,7 +11173,7 @@ void EntityIntegrateVehicleTurn(uint32_t entity, uint32_t orientation, uint32_t 
 	}
 	Matrix3x3_xx(matrix3x3_2) = Matrix3x3_xx(matrix3x3_3);
 	Matrix3x3_xy(matrix3x3_2) = Matrix3x3_yx(matrix3x3_3);
-	Matrix3x3_xz(matrix3x3_2) = MEMF(edi);
+	Matrix3x3_xz(matrix3x3_2) = MEMF(zx_ptr_3);
 	Matrix3x3_yx(matrix3x3_2) = Matrix3x3_xy(matrix3x3_3);
 	Matrix3x3_yy(matrix3x3_2) = Matrix3x3_yy(matrix3x3_3);
 	Matrix3x3_yz(matrix3x3_2) = Matrix3x3_zy(matrix3x3_3);
@@ -11159,7 +11193,8 @@ typedef volatile struct
 	float at_88[2];
 	float at_90[4];
 	uint8_t gap_A0[12];
-	uint32_t at_AC[5];
+	uint32_t model;    /* the handle of a vcSceneObject */
+	uint32_t at_B0[4];
 	uint8_t gap_C0[24];
 	float at_D8;
 	uint8_t gap_DC[12];
@@ -11172,7 +11207,7 @@ uint32_t EntitySweepCollisions(uint32_t entity_handle, uint32_t entity, uint32_t
 {
 	EntitySweepCollisions_Locals *local = NULL;
 	uint32_t carry = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, entity_2 = 0, flags = 0, frame = 0, hit_found = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0;
+	uint32_t eax = 0, ecx = 0, entity_2 = 0, flags = 0, frame = 0, hit_found = 0, i = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 	uint32_t velocity_2 = 0, position_5 = 0, spec_2 = 0, entity_handle_2 = 0;
 	float position_2 = 0, position_3 = 0, position_4 = 0, y = 0, z = 0;
 	double f1 = 0, x = 0, y_2 = 0, z_2 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
@@ -11226,11 +11261,11 @@ uint32_t EntitySweepCollisions(uint32_t entity_handle, uint32_t entity, uint32_t
 	MEMF(eax) = (float)x87_round((double)Vector3_x(vector3_3) * x87_float(local->at_7C[0]));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t2;
-	ebx = 0u;
-	local->at_AC[0] = Entity_model(entity_2);
-	local->at_AC[1] = (((ecx - ecx - carry) & 0x100u) + 0x100u) | 0x1CCC4u;
-	local->at_AC[2] = 0xFFFFFFFFu;
-	local->at_AC[3] = 0u;
+	i = 0u;
+	local->model = Entity_model(entity_2);
+	local->at_B0[0] = (((ecx - ecx - carry) & 0x100u) + 0x100u) | 0x1CCC4u;
+	local->at_B0[1] = 0xFFFFFFFFu;
+	local->at_B0[2] = 0u;
 	for (;;)
 	{
 		local->at_0[26] = 1u;
@@ -11238,7 +11273,7 @@ uint32_t EntitySweepCollisions(uint32_t entity_handle, uint32_t entity, uint32_t
 		hit_found = SceneSweepSphere(local->at_0[25], local->at_0[26]);
 		if (hit_found == 0u)
 			break;
-		local->at_0[26] = local->at_AC[4];
+		local->at_0[26] = local->at_B0[3];
 		flags = vcSceneObjectGetFlags(local->at_0[26]);
 		if ((flags & 0x20u) == 0u)
 		{
@@ -11248,14 +11283,14 @@ uint32_t EntitySweepCollisions(uint32_t entity_handle, uint32_t entity, uint32_t
 			if (x87_round(FLOAT_AT(MEM32(spec_2 + 0x30u)) * 0.5) < x87_round((double)local->at_90[1] - (double)local->at_D8))
 				Entity_motion_flags(entity_2) |= 1u;
 		}
-		ecx = local->at_AC[4];
+		ecx = local->at_B0[3];
 		local->at_0[26] = frame + 0xD4u;
 		local->at_0[25] = ecx;
 		local->at_0[24] = entity_2;
 		local->at_0[23] = entity_handle_2;
 		SceneObjectSendUserMessage(local->at_0[23], local->at_0[24], local->at_0[25], local->at_0[26]);
-		ebx++;
-		if ((int32_t)ebx >= 4)
+		i++;
+		if ((int32_t)i >= 4)
 			break;
 		vector3_2 = velocity_2;
 	}
@@ -11297,7 +11332,8 @@ uint32_t EntitySweepCollisions(uint32_t entity_handle, uint32_t entity, uint32_t
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	union { uint32_t u; float f; } at_0[2];
+	float at_8;
 	uint32_t at_C[3];
 	union { uint32_t u; float f; } at_18;
 	uint32_t at_1C;
@@ -11307,11 +11343,14 @@ typedef volatile struct
 	uint8_t gap_3C[12];
 	uint32_t at_48;
 	union { uint32_t u; float f; } at_4C;
-	uint32_t at_50[3];
+	uint32_t i;
+	uint32_t at_54[2];
 	float at_5C;
-	uint32_t at_60[7];
+	uint32_t path;    /* PathPointList * */
+	uint32_t at_64[6];
 	float at_7C;
-	uint32_t at_80[2];
+	uint32_t path_point;    /* PathPoint * */
+	uint32_t at_84;
 } FollowPathSteeringFindNearestSegment_Locals;
 
 /* Which stretch of the path to follow is nearest to a place, and whether the place lies past its end; -1
@@ -11320,8 +11359,9 @@ uint32_t FollowPathSteeringFindNearestSegment(uint32_t follow_path_steering, uin
 {
 	FollowPathSteeringFindNearestSegment_Locals *local = NULL;
 	uint16_t flags = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, linked_object = 0, object = 0, path = 0, position_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, linked_object = 0, object = 0, path = 0, path_point = 0, position_2 = 0;
 	uint32_t t1 = 0, t2 = 0;
+	float z = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
 	g_esp = g_esp - 0x94u;
@@ -11332,21 +11372,21 @@ uint32_t FollowPathSteeringFindNearestSegment(uint32_t follow_path_steering, uin
 	t1 = GameObjectLastHandle;
 	position_2 = position;
 	local->at_4C.u = 0x7F7FFFFFu;
-	local->at_50[0] = 0xFFFFFFFFu;
+	local->i = 0xFFFFFFFFu;
 	if (entity_handle != t1)
 		GameObjectFromHandle(entity_handle, &eax, &ignored, &ignored_2);
 	else
 		eax = GameObjectLastObject;
 	path = FollowPathSteering_path(follow_path_steering);
-	local->at_60[0] = path;
+	local->path = path;
 	if (eax == 0u || path == 0u || PathPointList_point_count(path) < 1)
 	{
 		g_esp = g_esp + 0x94u;
 		return 0xFFFFFFFFu;
 	}
-	ebx = PathPointList_points(path);
-	local->at_80[0] = ebx;
-	if (ebx == 0u)
+	path_point = PathPointList_points(path);
+	local->path_point = path_point;
+	if (path_point == 0u)
 	{
 		g_esp = g_esp + 0x94u;
 		return 0xFFFFFFFFu;
@@ -11376,75 +11416,75 @@ uint32_t FollowPathSteeringFindNearestSegment(uint32_t follow_path_steering, uin
 		eax++;
 		local->at_48 = eax;
 	}
-	ebp = 0u;
+	i = 0u;
 	if ((int32_t)eax <= 0)
 	{
 		g_esp = g_esp + 0x94u;
-		return local->at_50[0];
+		return local->i;
 	}
-	local->at_60[4] = frame + 0xCu;
-	local->at_60[6] = frame;
-	local->at_60[2] = frame + 0x3Cu;
-	local->at_60[5] = frame + 0xCu;
-	local->at_60[1] = frame + 0x20u;
-	local->at_50[2] = frame + 0x2Cu;
-	local->at_80[1] = frame + 0x2Cu;
-	local->at_60[3] = frame + 0x3Cu;
-	edi = ebx + 8u;
+	local->at_64[3] = frame + 0xCu;
+	local->at_64[5] = frame;
+	local->at_64[1] = frame + 0x3Cu;
+	local->at_64[4] = frame + 0xCu;
+	local->at_64[0] = frame + 0x20u;
+	local->at_54[1] = frame + 0x2Cu;
+	local->at_84 = frame + 0x2Cu;
+	local->at_64[2] = frame + 0x3Cu;
+	edi = path_point + 8u;
 	for (;;)
 	{
-		eax = MEM32(local->at_60[0]) - 1u;
+		eax = MEM32(local->path) - 1u;
 		local->at_C[0] = MEM32(edi - 8u);
 		t2 = eax;
 		local->at_C[1] = MEM32(edi - 4u);
 		edx = MEM32(edi);
 		local->at_38 = 0u;
 		local->at_C[2] = edx;
-		if (ebp != t2)
+		if (i != t2)
 		{
-			local->at_0[0] = MEM32(edi + 0x18u);
-			local->at_0[1] = MEM32(edi + 0x1Cu);
-			eax = MEM32(edi + 0x20u);
+			local->at_0[0].u = MEM32(edi + 0x18u);
+			local->at_0[1].u = MEM32(edi + 0x1Cu);
+			z = MEMF(edi + 0x20u);
 		}
 		else
 		{
-			local->at_0[0] = MEM32(ebx);
-			local->at_0[1] = MEM32(ebx + 4u);
-			eax = MEM32(ebx + 8u);
+			local->at_0[0].f = Vector3_x(PathPoint_position_VA(path_point));
+			local->at_0[1].f = Vector3_y(PathPoint_position_VA(path_point));
+			z = Vector3_z(PathPoint_position_VA(path_point));
 		}
-		local->at_0[2] = eax;
+		local->at_8 = z;
 		if (ecx != 0u)
 		{
 			ObjectPointAtOffset(FollowPathSteering_flags(follow_path_steering) & 0x8000u, 0u, ecx, frame + 0xCu, frame + 0xCu);
 			ObjectPointAtOffset(FollowPathSteering_flags(follow_path_steering) & 0x8000u, 0u, local->at_1C, frame, frame);
 		}
-		ebx = local->at_60[6];
-		ecx = local->at_60[4];
-		eax = local->at_60[2];
+		ebx = local->at_64[5];
+		ecx = local->at_64[3];
+		eax = local->at_64[1];
 		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 		t3 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t3;
-		ebx = local->at_60[1];
-		ecx = local->at_60[5];
-		eax = local->at_50[2];
+		ebx = local->at_64[0];
+		ecx = local->at_64[4];
+		eax = local->at_54[1];
 		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 		t4 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t4;
-		local->at_50[1] = MEM32(edi + 0x14u);
-		ebx = local->at_60[3];
-		ecx = local->at_80[1];
+		local->at_54[0] = MEM32(edi + 0x14u);
+		ebx = local->at_64[2];
+		ecx = local->at_84;
 		t5 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
 		local->at_7C = (float)x87_round(t5 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-		f0 = x87_round(1.0 / x87_float(local->at_50[1]));
+		f0 = x87_round(1.0 / x87_float(local->at_54[0]));
 		local->at_18.f = (float)f0;
 		f0 = x87_round(f0 * (double)local->at_7C);
 		if (!(f0 <= 0.0f))
 		{
-			if (!(f0 >= x87_float(local->at_50[1])))
+			if (!(f0 >= x87_float(local->at_54[0])))
 			{
 				Vector3CrossProduct(frame + 0x88u, frame + 0x3Cu, frame + 0x2Cu);
 				f0_2 = VectorLength(frame + 0x88u);
@@ -11471,27 +11511,30 @@ uint32_t FollowPathSteeringFindNearestSegment(uint32_t follow_path_steering, uin
 		{
 			edx = local->at_38;
 			local->at_4C.f = (float)f0_2;
-			local->at_50[0] = ebp;
+			local->i = i;
 			MEM32(follow_path_steering + 0x34u) = edx;
 		}
-		ebp++;
+		i++;
 		edi += 0x20u;
-		if ((int32_t)local->at_48 <= (int32_t)ebp)
+		if ((int32_t)local->at_48 <= (int32_t)i)
 			break;
-		ebx = local->at_80[0];
+		path_point = local->path_point;
 		ecx = local->at_1C;
 	}
 	g_esp = g_esp + 0x94u;
-	return local->at_50[0];
+	return local->i;
 }
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
-	float at_C;
-	uint32_t at_10[3];
+	uint32_t at_0;
+	uint32_t follow_path_steering_handle;    /* the handle of a FollowPathSteering */
+	uint32_t at_8;
+	float avoidance_weight;
+	uint32_t at_10[2];
+	uint32_t flags;
 	uint32_t at_1C[3];
-	float at_28;
+	float speed;
 	uint32_t at_2C;
 	uint8_t gap_30[12];
 	uint32_t at_3C[2];
@@ -11630,15 +11673,15 @@ void FollowPathSteeringMoveToPoint(uint32_t segment, uint32_t follow_handle, uin
 			eax = 0u - eax;
 			FollowPathSteering_flags(follow_path_steering_2) |= edx | ((eax - eax - carry) & 2u);
 		}
-		local->at_0[0] = Steering_entity_handle(follow_path_steering_2);
-		local->at_0[1] = follow_handle_2;
-		local->at_10[2] = FollowPathSteering_flags(follow_path_steering_2);
+		local->at_0 = Steering_entity_handle(follow_path_steering_2);
+		local->follow_path_steering_handle = follow_handle_2;
+		local->flags = FollowPathSteering_flags(follow_path_steering_2);
 		local->at_2C = MEM32(follow_path_steering_2 + 0x4Cu);
-		local->at_28 = FollowPathSteering_speed(follow_path_steering_2);
+		local->speed = FollowPathSteering_speed(follow_path_steering_2);
 		local->at_3C[1] = 0u;
 		local->at_3C[0] = 0u;
-		local->at_0[2] = MEM32(follow_path_steering_2 + 0x38u);
-		local->at_C = FollowPathSteering_avoidance_weight(follow_path_steering_2);
+		local->at_8 = MEM32(follow_path_steering_2 + 0x38u);
+		local->avoidance_weight = FollowPathSteering_avoidance_weight(follow_path_steering_2);
 		local->at_10[0] = MEM32(follow_path_steering_2 + 0x40u);
 		local->at_10[1] = MEM32(follow_path_steering_2 + 0x44u);
 		new_steering_handle = MoveToPointSteeringReplace(MEM32(follow_path_steering_2 + 0x8u), frame);
@@ -11652,11 +11695,14 @@ void FollowPathSteeringMoveToPoint(uint32_t segment, uint32_t follow_handle, uin
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
-	float at_C;
-	uint32_t at_10[3];
+	uint32_t at_0;
+	uint32_t follow_path_steering_handle;    /* the handle of a FollowPathSteering */
+	uint32_t at_8;
+	float avoidance_weight;
+	uint32_t at_10[2];
+	uint32_t flags;
 	uint32_t at_1C[3];
-	float at_28;
+	float speed;
 	uint32_t at_2C;
 	uint8_t gap_30[12];
 	uint32_t at_3C[2];
@@ -11778,20 +11824,20 @@ void FollowPathSteeringRetargetPoint(uint32_t next_segment, uint32_t steering_ha
 			eax = 0u - eax;
 			FollowPathSteering_flags(follow_path_steering_2) |= edx | ((eax - eax - carry) & 2u);
 		}
-		local->at_0[0] = Steering_entity_handle(follow_path_steering_2);
-		local->at_0[1] = steering_handle_2;
-		local->at_10[2] = FollowPathSteering_flags(follow_path_steering_2);
+		local->at_0 = Steering_entity_handle(follow_path_steering_2);
+		local->follow_path_steering_handle = steering_handle_2;
+		local->flags = FollowPathSteering_flags(follow_path_steering_2);
 		local->at_2C = MEM32(follow_path_steering_2 + 0x4Cu);
-		local->at_28 = FollowPathSteering_speed(follow_path_steering_2);
+		local->speed = FollowPathSteering_speed(follow_path_steering_2);
 		local->at_3C[1] = 0u;
 		local->at_3C[0] = 0u;
-		local->at_0[2] = MEM32(follow_path_steering_2 + 0x38u);
-		local->at_C = FollowPathSteering_avoidance_weight(follow_path_steering_2);
+		local->at_8 = MEM32(follow_path_steering_2 + 0x38u);
+		local->avoidance_weight = FollowPathSteering_avoidance_weight(follow_path_steering_2);
 		local->at_10[0] = MEM32(follow_path_steering_2 + 0x40u);
 		local->at_10[1] = MEM32(follow_path_steering_2 + 0x44u);
 		MoveToPointSteeringSetDestination(MEM32(follow_path_steering_2 + 0x8u), frame + 0x1Cu);
 		MoveToPointSteeringSetPassDirection(MEM32(follow_path_steering_2 + 0x8u), frame + 0x30u);
-		MoveToPointSteeringSetFlags(MEM32(follow_path_steering_2 + 0x8u), local->at_10[2]);
+		MoveToPointSteeringSetFlags(MEM32(follow_path_steering_2 + 0x8u), local->flags);
 		steps = FollowPathSteering_steps(follow_path_steering_2);
 		if ((int32_t)steps > 0)
 			FollowPathSteering_steps(follow_path_steering_2) = steps - 1u;
@@ -11801,8 +11847,11 @@ void FollowPathSteeringRetargetPoint(uint32_t next_segment, uint32_t steering_ha
 
 typedef volatile struct
 {
-	uint32_t at_0[2];
-	uint32_t at_8[3];
+	uint32_t game_object_entry;
+	uint32_t control_handle;
+	uint32_t at_8;
+	uint32_t time;
+	uint32_t sender;
 } FollowPathSteeringOnArrival_Locals;
 
 /* A FollowPathSteering's answer to its move's report: on to the next point, back the other way at the
@@ -11811,17 +11860,17 @@ typedef volatile struct
 void FollowPathSteeringOnArrival(uint32_t follow_path_steering, uint32_t game_object_entry, uint32_t control_handle, uint32_t data, uint32_t time, uint32_t sender)
 {
 	FollowPathSteeringOnArrival_Locals *local = NULL;
-	uint32_t direction = 0, eax = 0, ecx = 0, entity = 0, entity_2 = 0, entity_ai = 0, entity_ai_3 = 0, entity_handle = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_segment = 0, next_segment = 0, next_segment_3 = 0, point_count = 0;
+	uint32_t control_handle_3 = 0, direction = 0, eax = 0, entity = 0, entity_2 = 0, entity_ai = 0, entity_ai_3 = 0, entity_handle = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_segment = 0, next_segment = 0, next_segment_3 = 0, point_count = 0;
 	uint32_t next_segment_4 = 0;
 
 	g_esp = g_esp - 0x14u;
 	frame = g_esp;
 	local = (FollowPathSteeringOnArrival_Locals *)XBOX_PTR(frame);
-	local->at_0[0] = game_object_entry;
-	local->at_0[1] = control_handle;
-	local->at_8[0] = data;
-	local->at_8[1] = time;
-	local->at_8[2] = sender;
+	local->game_object_entry = game_object_entry;
+	local->control_handle = control_handle;
+	local->at_8 = data;
+	local->time = time;
+	local->sender = sender;
 	entity_handle = Steering_entity_handle(follow_path_steering);
 	if (entity_handle != GameObjectLastHandle)
 		GameObjectFromHandle(entity_handle, &entity, &ignored, &ignored_2);
@@ -11835,31 +11884,31 @@ void FollowPathSteeringOnArrival(uint32_t follow_path_steering, uint32_t game_ob
 	eax = direction + next_segment_3 + point_count;
 	next_segment = x86_srem64((uint32_t)((int32_t)eax >> 31), eax, point_count);
 	next_segment_4 = next_segment;
-	if (MEM32(local->at_8[0] + 4u) == 0u)
+	if (MEM32(local->at_8 + 4u) == 0u)
 	{
 		FollowPathSteering_looping(follow_path_steering) = 0u;
 		if (entity_ai_3 != 0u)
 			AILeavePath(entity_ai_3);
-		SteeringFinish(local->at_0[1], follow_path_steering, 0u, 0u, 1u);
+		SteeringFinish(local->control_handle, follow_path_steering, 0u, 0u, 1u);
 		g_esp = g_esp + 0x14u;
 		return;
 	}
 	if ((uint32_t)FollowPathSteering_steps(follow_path_steering) == 0u)
 	{
 		eax = FollowPathSteering_flags(follow_path_steering);
-		local->at_8[0] = eax;
+		local->at_8 = eax;
 		if (((eax >> 8) & 0x40u) == 0u)
 		{
 			FollowPathSteering_looping(follow_path_steering) = 1u;
 			if (entity_ai_3 != 0u)
 			{
 				entity_handle = Steering_entity_handle(follow_path_steering);
-				ecx = local->at_0[1];
-				local->at_8[0] = next_segment;
-				GameObjectSendMessage(0xF007u, ecx, entity_handle, frame + 8u, 4u, 0u, &ignored_3, &ignored, &ignored_2);
+				control_handle_3 = local->control_handle;
+				local->at_8 = next_segment;
+				GameObjectSendMessage(0xF007u, control_handle_3, entity_handle, frame + 8u, 4u, 0u, &ignored_3, &ignored, &ignored_2);
 				AILeavePath(entity_ai_3);
 			}
-			SteeringFinish(local->at_0[1], follow_path_steering, 0u, 1u, 1u);
+			SteeringFinish(local->control_handle, follow_path_steering, 0u, 1u, 1u);
 			g_esp = g_esp + 0x14u;
 			return;
 		}
@@ -11867,7 +11916,7 @@ void FollowPathSteeringOnArrival(uint32_t follow_path_steering, uint32_t game_ob
 		{
 			eax = next_segment_3 + direction * 2u + point_count;
 			next_segment = x86_srem64((uint32_t)((int32_t)eax >> 31), eax, point_count);
-			eax = local->at_8[0];
+			eax = local->at_8;
 			FollowPathSteering_next_segment(follow_path_steering) = next_segment;
 			next_segment = next_segment_4;
 		}
@@ -11885,18 +11934,18 @@ void FollowPathSteeringOnArrival(uint32_t follow_path_steering, uint32_t game_ob
 		else
 			entity = GameObjectLastObject;
 		entity_2 = entity;
-		FollowPathSteeringRetargetPoint(FollowPathSteering_next_segment(follow_path_steering), local->at_0[1], entity_2);
+		FollowPathSteeringRetargetPoint(FollowPathSteering_next_segment(follow_path_steering), local->control_handle, entity_2);
 		g_esp = g_esp + 0x14u;
 		return;
 	}
 	if (entity_ai_3 != 0u)
 	{
 		entity_handle_3 = Steering_entity_handle(follow_path_steering);
-		local->at_8[0] = next_segment;
-		GameObjectSendMessage(0xF007u, local->at_0[1], entity_handle_3, frame + 8u, 4u, 0u, &ignored_3, &ignored, &ignored_2);
+		local->at_8 = next_segment;
+		GameObjectSendMessage(0xF007u, local->control_handle, entity_handle_3, frame + 8u, 4u, 0u, &ignored_3, &ignored, &ignored_2);
 		AILeavePath(entity_ai_3);
 	}
-	SteeringFinish(local->at_0[1], follow_path_steering, 0u, 0u, 1u);
+	SteeringFinish(local->control_handle, follow_path_steering, 0u, 0u, 1u);
 	g_esp = g_esp + 0x14u;
 }
 
@@ -12307,7 +12356,7 @@ typedef volatile struct
 void BurstEffectStart(uint32_t entry_handle, uint32_t effect, uint32_t start)
 {
 	BurstEffectStart_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, effect_2 = 0, effect_start = 0, effect_start_2 = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle = 0, parent = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, effect_2 = 0, effect_start = 0, effect_start_2 = 0, esi = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle = 0, parent = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t stack_1C = 0, saved_ecx = 0, start_2 = 0, stack_1FFFF8 = 0, entry_handle_2 = 0;
 	float stack = 0;
 	double f1 = 0, gravity = 0, random_value = 0, t1 = 0;
@@ -12337,7 +12386,7 @@ void BurstEffectStart(uint32_t entry_handle, uint32_t effect, uint32_t start)
 	}
 	else
 		esi = vcObjectCacheData;
-	edi = 0u;
+	i = 0u;
 	if ((int32_t)MEM32(MEM32(effect_2 + 0x58u) + 0x4Cu) > 0)
 	{
 		ecx = frame;
@@ -12363,8 +12412,8 @@ void BurstEffectStart(uint32_t entry_handle, uint32_t effect, uint32_t start)
 			RandomSpreadRange(ecx, MEM32(esi + 0x10Cu), &ecx, &random_value);
 			vcParticleSystemEmitParticle(MEM32(MEM32(effect_2 + 0x58u)), start_2, frame, float_to_bits((float)random_value));
 			ecx = MEM32(MEM32(effect_2 + 0x58u) + 0x4Cu);
-			edi++;
-		} while ((int32_t)edi < (int32_t)ecx);
+			i++;
+		} while ((int32_t)i < (int32_t)ecx);
 	}
 	LevelGravityGet();
 	ebp = MEM32(effect_2 + 0x58u);

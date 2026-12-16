@@ -138,7 +138,7 @@ typedef volatile struct
 uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32_t version, uint32_t level_record)
 {
 	gcLevel_Load_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, file_object = 0, frame = 0, gc_level = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, level_music = 0, node_handle = 0, node_handle_2 = 0, node_vc_object = 0, object_name = 0, root_objects = 0, root_objects_2 = 0;
+	uint32_t bounds_inset_a_ptr = 0, bounds_inset_b_ptr = 0, date = 0, eax = 0, ebx = 0, edi = 0, esi = 0, failure_voice_set_ptr = 0, file_object = 0, frame = 0, gc_level = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, level_music = 0, music_name = 0, node_handle = 0, node_handle_2 = 0, node_vc_object = 0, object_name = 0, root_objects = 0, root_objects_2 = 0, unused_after_object_types_ptr = 0;
 	uint32_t stack_B4 = 0, gravity_2 = 0, world_size = 0, level_record_2 = 0, version_2 = 0, file_3 = 0, level_handle_2 = 0;
 	float stack_B0 = 0;
 	uint32_t t4 = 0, t5 = 0;
@@ -263,37 +263,37 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 		if (edi > 6u)
 			vcFileReadU32(esi, gc_level + 0x8Cu);
 	}
-	ebx = gc_level + 0x110u;
+	unused_after_object_types_ptr = gc_level + 0x110u;
 	if (edi < 9u)
-		MEM32(ebx) = 0u;
+		MEM32(unused_after_object_types_ptr) = 0u;
 	else
-		vcFileReadU32(esi, ebx);
-	if ((int32_t)MEM32(ebx) < 0)
-		MEM32(ebx) = 0u;
+		vcFileReadU32(esi, unused_after_object_types_ptr);
+	if ((int32_t)MEM32(unused_after_object_types_ptr) < 0)
+		MEM32(unused_after_object_types_ptr) = 0u;
 	if (edi >= 0xAu)
 	{
-		ebx = gc_level + 0x114u;
-		vcFileReadU32(esi, ebx);
-		edi = gc_level + 0x118u;
-		vcFileReadU32(esi, edi);
-		level = MEMF(edi);
+		bounds_inset_a_ptr = gc_level + 0x114u;
+		vcFileReadU32(esi, bounds_inset_a_ptr);
+		bounds_inset_b_ptr = gc_level + 0x118u;
+		vcFileReadU32(esi, bounds_inset_b_ptr);
+		level = MEMF(bounds_inset_b_ptr);
 		edi = version_2;
-		LevelBoundsInsetA = MEMF(ebx);
+		LevelBoundsInsetA = MEMF(bounds_inset_a_ptr);
 		LevelBoundsInsetB = level;
 	}
 	if (edi >= 0xCu)
 		vcFileReadU32(esi, gc_level + 0x11Cu);
-	ebx = gc_level + 0x120u;
+	failure_voice_set_ptr = gc_level + 0x120u;
 	if (edi < 0xFu)
-		MEM32(ebx) = 0xFFFFFFFFu;
+		MEM32(failure_voice_set_ptr) = 0xFFFFFFFFu;
 	else
-		vcFileReadU32(esi, ebx);
-	eax = gc_level + 0x124u;
-	MissionFailedVoiceSet = MEM32(ebx);
-	MEM8(eax) = 0u;
+		vcFileReadU32(esi, failure_voice_set_ptr);
+	music_name = gc_level + 0x124u;
+	MissionFailedVoiceSet = MEM32(failure_voice_set_ptr);
+	MEM8(music_name) = 0u;
 	LevelMusic = 0u;
 	if (edi >= 0xBu)
-		vcFileReadBytes(esi, eax, 0x40u);
+		vcFileReadBytes(esi, music_name, 0x40u);
 	if (edi < 0xDu)
 	{
 		edi = gc_level + 0x1A4u;
@@ -303,11 +303,11 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 	}
 	else
 	{
-		ebx = gc_level + 0x1A4u;
-		vcFileReadBytes(esi, ebx, 0x40u);
-		if (MEM8(ebx) == 0u)
+		date = gc_level + 0x1A4u;
+		vcFileReadBytes(esi, date, 0x40u);
+		if (MEM8(date) == 0u)
 		{
-			edi = ebx;
+			edi = date;
 			x86_rep_movs32(edi, 0x18F830u, 6u);
 			esi = file_3;
 			edi = version_2;
@@ -367,37 +367,37 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 	LevelUseObjectTypes(gc_level);
 	esi = GameObjectFamily_types(GameObjectFamilies(11))[2];
 	ebx = MEM32(esi + 0x28u);
-	edi = 0u;
+	i = 0u;
 	if ((int32_t)ebx > 0)
 	{
 		do
 		{
-			eax = MEM32((MEM32(esi) + 0x1Cu) * edi + MEM32(esi + 0x24u));
+			eax = MEM32((MEM32(esi) + 0x1Cu) * i + MEM32(esi + 0x24u));
 			if ((int32_t)(eax & 0x7F800000u) > 0 && eax != 0u)
 			{
 				node_vc_object = NodeGetVcObject(eax);
 				if (node_vc_object != 0u)
 					SceneObjectInsertIntoTrees(node_vc_object);
 			}
-			edi++;
-		} while ((int32_t)edi < (int32_t)ebx);
+			i++;
+		} while ((int32_t)i < (int32_t)ebx);
 	}
 	esi = GameObjectFamily_types(GameObjectFamilies(11))[11];
 	ebx = MEM32(esi + 0x28u);
-	edi = 0u;
+	i = 0u;
 	if ((int32_t)ebx > 0)
 	{
 		do
 		{
-			eax = MEM32((MEM32(esi) + 0x1Cu) * edi + MEM32(esi + 0x24u));
+			eax = MEM32((MEM32(esi) + 0x1Cu) * i + MEM32(esi + 0x24u));
 			if ((int32_t)(eax & 0x7F800000u) > 0 && eax != 0u)
 			{
 				node_vc_object = NodeGetVcObject(eax);
 				if (node_vc_object != 0u)
 					vcObjectReleaseLater(node_vc_object, 1u);
 			}
-			edi++;
-		} while ((int32_t)edi < (int32_t)ebx);
+			i++;
+		} while ((int32_t)i < (int32_t)ebx);
 	}
 	LevelStatsReset();
 	StatsSetValue(0x41u, 0u, 0u);
@@ -433,7 +433,7 @@ typedef volatile struct
 void gcLevel_Register(void)
 {
 	gcLevel_Register_Locals *local = NULL;
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, frame = 0, object_handle = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0, level_bounds_face_entry = 0, object_handle = 0;
 
 	g_esp = g_esp - 0x5Cu;
 	frame = g_esp;
@@ -456,13 +456,13 @@ void gcLevel_Register(void)
 	local->at_24[0] = 0x6C766Cu;
 	local->at_24[1] = 0xFu;
 	vcRegisterClass(edx, 4u);
-	esi = LevelBoundsFaces_VA;
+	level_bounds_face_entry = LevelBoundsFaces_VA;
 	do
 	{
 		object_handle = vcObjectCreate(0x1Au);
-		MEM32(esi) = object_handle;
-		esi += 4u;
-	} while ((int32_t)esi < 0x1E64E8);
+		MEM32(level_bounds_face_entry) = object_handle;
+		level_bounds_face_entry += 4u;
+	} while ((int32_t)level_bounds_face_entry < 0x1E64E8);
 	g_esp = g_esp + 0x5Cu;
 }
 

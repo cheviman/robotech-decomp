@@ -522,7 +522,7 @@ uint32_t ZenCratesMunitionsPickup_Shutdown(void)
    installs ItemUpdate at edi+8 as the update callback. */
 void ZenCratesMunitionsPickupUpdateState(uint32_t start, uint32_t pickup, uint32_t entity_handle, uint32_t entry)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, entity_handle_2 = 0, flags = 0, flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, item = 0, present = 0;
+	uint32_t attach_offset = 0, ecx = 0, entity_handle_2 = 0, flags = 0, flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, item = 0, position = 0, present = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -546,14 +546,14 @@ void ZenCratesMunitionsPickupUpdateState(uint32_t start, uint32_t pickup, uint32
 	}
 	vcSceneObjectSetUser(Item_scene(item), entity_handle_2);
 	SceneObjectGetAttachedTransform(Item_scene(item), ZenCratesMunitionsPickupPickupNode, frame + 0xCu, frame, &ignored, &ignored_2);
-	ebx = item + 0xCu;
+	position = item + 0xCu;
 	ecx = frame;
-	eax = item + 0x3Cu;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-	t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t1;
+	attach_offset = item + 0x3Cu;
+	f1 = x87_round(FLOAT_AT(position + 4u) - FLOAT_AT(ecx + 4u));
+	t1 = x87_round(FLOAT_AT(position + 8u) - FLOAT_AT(ecx + 8u));
+	MEMF(attach_offset) = (float)x87_round(FLOAT_AT(position) - FLOAT_AT(ecx));
+	MEMF(attach_offset + 4u) = (float)f1;
+	MEMF(attach_offset + 8u) = (float)t1;
 	GameObjectEntry_update(entry) = ItemUpdate_VA;
 	g_esp = g_esp + 0x30u;
 }
@@ -741,7 +741,7 @@ uint32_t ZenCratesPickup_Shutdown(void)
    esi+0x3C, and installs ItemUpdate at edi+8 as the update callback. */
 void ZenCratesPickupUpdateState(uint32_t start, uint32_t pickup, uint32_t entry)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, flags = 0, flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, item = 0;
+	uint32_t attach_offset = 0, ecx = 0, flags = 0, flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, item = 0, position = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -761,14 +761,14 @@ void ZenCratesPickupUpdateState(uint32_t start, uint32_t pickup, uint32_t entry)
 		GameObjectEntry_flags(entry) = flags_2;
 	}
 	SceneObjectGetAttachedTransform(Item_scene(item), ZenCratesPickupPickupNode, frame + 0xCu, frame, &ignored, &ignored_2);
-	ebx = item + 0xCu;
+	position = item + 0xCu;
 	ecx = frame;
-	eax = item + 0x3Cu;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-	t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t1;
+	attach_offset = item + 0x3Cu;
+	f1 = x87_round(FLOAT_AT(position + 4u) - FLOAT_AT(ecx + 4u));
+	t1 = x87_round(FLOAT_AT(position + 8u) - FLOAT_AT(ecx + 8u));
+	MEMF(attach_offset) = (float)x87_round(FLOAT_AT(position) - FLOAT_AT(ecx));
+	MEMF(attach_offset + 4u) = (float)f1;
+	MEMF(attach_offset + 8u) = (float)t1;
 	GameObjectEntry_update(entry) = ItemUpdate_VA;
 	g_esp = g_esp + 0x30u;
 }

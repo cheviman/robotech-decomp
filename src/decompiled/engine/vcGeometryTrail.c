@@ -78,7 +78,7 @@ typedef volatile struct
 uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 {
 	vcGeometryTrail_InUse_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, newer = 0, older = 0, older_2 = 0, time_2 = 0, time_left_ms = 0, vc_geometry_trail = 0, vc_trail_point = 0, vc_trail_point_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, newer = 0, older = 0, older_2 = 0, position = 0, position_2 = 0, time_2 = 0, time_left_ms = 0, vc_geometry_trail = 0, vc_trail_point = 0, velocity = 0;
 	uint32_t stack = 0;
 	float stack_200000 = 0;
 	uint8_t t1 = 0;
@@ -87,17 +87,17 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
 	local = (vcGeometryTrail_InUse_Locals *)XBOX_PTR(frame);
-	vc_trail_point = handle;
-	if (vc_trail_point != vcObjectCacheHandle)
+	eax = handle;
+	if (eax != vcObjectCacheHandle)
 	{
-		if (vc_trail_point == 0u || (vc_trail_point & ~0xFFFFFFu) != 0u)
+		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 			vc_geometry_trail = 0u;
 		else
 		{
-			vcObjectCacheHandle = vc_trail_point;
-			vc_trail_point = MEM32((vc_trail_point & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_trail_point >> 16)));
-			vcObjectCacheData = vc_trail_point;
-			vc_geometry_trail = vc_trail_point;
+			vcObjectCacheHandle = eax;
+			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
+			vcObjectCacheData = eax;
+			vc_geometry_trail = eax;
 		}
 	}
 	else
@@ -124,15 +124,15 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 	vcGeometryTrail_last_update(vc_geometry_trail) = time_2;
 	if (t1 == 0u)
 	{
-		ebx = vc_geometry_trail + 0x24u;
-		distance = VectorDistance(ebx, vcGeometryTrail_newest_point(vc_geometry_trail));
+		position = vc_geometry_trail + 0x24u;
+		distance = VectorDistance(position, vcGeometryTrail_newest_point(vc_geometry_trail));
 		if (distance > (double)vcGeometryTrail_min_distance(vc_geometry_trail))
 		{
 			newer = vcTrailPoint_newer(vcGeometryTrail_newest_point(vc_geometry_trail));
-			vcTrailPoint_position(newer)[0] = MEMF(ebx);
+			vcTrailPoint_position(newer)[0] = MEMF(position);
 			vcTrailPoint_position(newer)[1] = vcSceneObject_position(vc_geometry_trail)[1];
 			vcTrailPoint_position(newer)[2] = vcSceneObject_position(vc_geometry_trail)[2];
-			BoxAddPoint(vc_trail_point, newer, frame + 0xCu);
+			BoxAddPoint(eax, newer, frame + 0xCu);
 			vcTrailPoint_time_left_ms(newer) = vcGeometryTrail_life_ms(vc_geometry_trail);
 			vcGeometryTrail_newest_point(vc_geometry_trail) = newer;
 		}
@@ -149,7 +149,7 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 			vcTrailPoint_position(newer)[0] = vcSceneObject_position(vc_geometry_trail)[0];
 			vcTrailPoint_position(newer)[1] = vcSceneObject_position(vc_geometry_trail)[1];
 			vcTrailPoint_position(newer)[2] = vcSceneObject_position(vc_geometry_trail)[2];
-			BoxAddPoint(vc_trail_point, newer, frame + 0xCu);
+			BoxAddPoint(eax, newer, frame + 0xCu);
 			vcTrailPoint_time_left_ms(newer) = vcGeometryTrail_life_ms(vc_geometry_trail);
 			vcGeometryTrail_last_point_time(vc_geometry_trail) = time_2;
 			vcGeometryTrail_newest_point(vc_geometry_trail) = newer;
@@ -161,28 +161,28 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 		if ((int32_t)ebp < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
 		stack_200000 = (float)x87_round(f0 * 0.001f);
-		ebx = vc_geometry_trail + 0x128u;
+		velocity = vc_geometry_trail + 0x128u;
 		eax = frame;
-		f1 = x87_round(FLOAT_AT(ebx + 4u) * stack_200000);
-		t2 = x87_round(FLOAT_AT(ebx + 8u) * stack_200000);
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * stack_200000);
+		f1 = x87_round(FLOAT_AT(velocity + 4u) * stack_200000);
+		t2 = x87_round(FLOAT_AT(velocity + 8u) * stack_200000);
+		MEMF(eax) = (float)x87_round(FLOAT_AT(velocity) * stack_200000);
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t2;
-		vc_trail_point = vcGeometryTrail_newest_point(vc_geometry_trail);
-		older = vcTrailPoint_older(vc_trail_point);
-		if (older != vc_trail_point)
+		eax = vcGeometryTrail_newest_point(vc_geometry_trail);
+		older = vcTrailPoint_older(eax);
+		if (older != eax)
 		{
 			stack = frame;
 			do
 			{
-				vc_trail_point_2 = older;
-				ecx = stack;
 				vc_trail_point = older;
-				f1 = x87_round((double)vcTrailPoint_position(vc_trail_point_2)[1] + FLOAT_AT(ecx + 4u));
-				t3 = x87_round((double)vcTrailPoint_position(vc_trail_point_2)[2] + FLOAT_AT(ecx + 8u));
-				vcTrailPoint_position(vc_trail_point)[0] = (float)x87_round((double)vcTrailPoint_position(vc_trail_point_2)[0] + FLOAT_AT(ecx));
-				vcTrailPoint_position(vc_trail_point)[1] = (float)f1;
-				vcTrailPoint_position(vc_trail_point)[2] = (float)t3;
+				ecx = stack;
+				eax = older;
+				f1 = x87_round((double)vcTrailPoint_position(vc_trail_point)[1] + FLOAT_AT(ecx + 4u));
+				t3 = x87_round((double)vcTrailPoint_position(vc_trail_point)[2] + FLOAT_AT(ecx + 8u));
+				vcTrailPoint_position(eax)[0] = (float)x87_round((double)vcTrailPoint_position(vc_trail_point)[0] + FLOAT_AT(ecx));
+				vcTrailPoint_position(eax)[1] = (float)f1;
+				vcTrailPoint_position(eax)[2] = (float)t3;
 				older = vcTrailPoint_older(older);
 			} while (older != vcGeometryTrail_newest_point(vc_geometry_trail));
 		}
@@ -201,17 +201,17 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 			if ((int32_t)ebx < (int32_t)time_left_ms)
 			{
 				vcGeometryTrail_live_points(vc_geometry_trail)++;
-				BoxAddPoint(vc_trail_point, older_2, frame + 0xCu);
+				BoxAddPoint(eax, older_2, frame + 0xCu);
 			}
 			else
 				vcTrailPoint_time_left_ms(older_2) = ebx;
 			older_2 = vcTrailPoint_older(older_2);
 		} while ((int32_t)ebx < vcTrailPoint_time_left_ms(older_2));
 	}
-	BoxAddPoint(vc_trail_point, vcGeometryTrail_newest_point(vc_geometry_trail), frame + 0xCu);
-	edi = vc_geometry_trail + 0x24u;
-	BoundingBoxTransformToLocal(vc_geometry_trail + 0x60u, frame + 0xCu, vc_geometry_trail, edi);
-	SceneObjectInsertBoundsAndHitBounds(vc_geometry_trail, vc_geometry_trail, edi, &ignored, &ignored_2);
+	BoxAddPoint(eax, vcGeometryTrail_newest_point(vc_geometry_trail), frame + 0xCu);
+	position_2 = vc_geometry_trail + 0x24u;
+	BoundingBoxTransformToLocal(vc_geometry_trail + 0x60u, frame + 0xCu, vc_geometry_trail, position_2);
+	SceneObjectInsertBoundsAndHitBounds(vc_geometry_trail, vc_geometry_trail, position_2, &ignored, &ignored_2);
 	g_esp = g_esp + 0x24u;
 	return 1u;
 }
