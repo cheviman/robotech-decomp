@@ -655,7 +655,7 @@ void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
    given, or the whole screen). */
 uint32_t ProjectionSetup(uint32_t camera, uint32_t near_plane, uint32_t far_plane, uint32_t width, uint32_t height, uint32_t rect)
 {
-	uint32_t eax = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, esi = 0, projection_matrix = 0;
 	uint32_t saved_rect = 0;
 	float stack = 0, stack_200000 = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
@@ -664,7 +664,7 @@ uint32_t ProjectionSetup(uint32_t camera, uint32_t near_plane, uint32_t far_plan
 	esi = camera;
 	f0 = x87_round(x87_float(far_plane) / x87_round(x87_float(far_plane) - x87_float(near_plane)));
 	Camera_near_plane_BITS(esi) = near_plane;
-	edx = esi + 0x1D0u;
+	projection_matrix = esi + 0x1D0u;
 	Camera_view_matrix(esi)[0] = 1.0;
 	Camera_view_matrix(esi)[1] = 0.0f;
 	Camera_view_matrix(esi)[2] = 0.0f;
@@ -692,8 +692,8 @@ uint32_t ProjectionSetup(uint32_t camera, uint32_t near_plane, uint32_t far_plan
 	f2 = x87_round(1.0 / x87_float(width));
 	Camera_half_height(esi) = stack_200000;
 	Camera_aspect(esi) = (float)x87_round(x87_float(height) * f2);
-	x86_rep_stos32(edx, 0u, 0x10u);
-	MEMF(edx) = (float)x87_round(f2 * f1);
+	x86_rep_stos32(projection_matrix, 0u, 0x10u);
+	MEMF(projection_matrix) = (float)x87_round(f2 * f1);
 	Camera_projection_matrix(esi)[11] = 1.0;
 	Camera_projection_matrix(esi)[5] = (float)x87_round(f1 / x87_float(height));
 	Camera_projection_matrix(esi)[10] = (float)f0;

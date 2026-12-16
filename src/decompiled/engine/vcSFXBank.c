@@ -35,8 +35,8 @@ uint32_t vcSFXBank_Destroy(uint32_t edx, uint32_t object)
    says), then its chunk (vcObjectLoadChunk). */
 uint32_t vcSFXBank_Load(uint32_t edx, uint32_t handle, uint32_t file, uint32_t object)
 {
-	uint32_t bytes = 0, eax = 0, ebp = 0, ebx = 0, edx_2 = 0, file_2 = 0, sound_data = 0, vc_sfx_bank = 0;
-	uint32_t saved_eax = 0, saved_handle = 0;
+	uint32_t bytes = 0, eax = 0, edx_2 = 0, file_2 = 0, sound_data = 0, sound_data_read_ptr = 0, sound_data_size_ptr = 0, table_count_ptr = 0, vc_sfx_bank = 0;
+	uint32_t saved_sound_data_read_ptr = 0, saved_handle = 0;
 
 	saved_handle = handle;
 	vc_sfx_bank = object;
@@ -47,19 +47,19 @@ uint32_t vcSFXBank_Load(uint32_t edx, uint32_t handle, uint32_t file, uint32_t o
 		x86_call(crt_free, 0x0013CDA8u, 1, sound_data);
 	}
 	file_2 = file;
-	ebx = vc_sfx_bank + 0x100u;
-	vcFileReadU32(file_2, ebx);
-	ebp = vc_sfx_bank + 0x108u;
-	vcFileReadU32(file_2, ebp);
-	eax = vc_sfx_bank + 0x10Cu;
-	saved_eax = eax;
-	vcFileReadU32(file_2, eax);
-	vcFileReadU32s(file_2, vc_sfx_bank, MEM32(ebx));
+	table_count_ptr = vc_sfx_bank + 0x100u;
+	vcFileReadU32(file_2, table_count_ptr);
+	sound_data_size_ptr = vc_sfx_bank + 0x108u;
+	vcFileReadU32(file_2, sound_data_size_ptr);
+	sound_data_read_ptr = vc_sfx_bank + 0x10Cu;
+	saved_sound_data_read_ptr = sound_data_read_ptr;
+	vcFileReadU32(file_2, sound_data_read_ptr);
+	vcFileReadU32s(file_2, vc_sfx_bank, MEM32(table_count_ptr));
 	edx_2 = g_edx;
 	g_edx = edx_2;
-	x86_call(crt_calloc, 0x0013CDEFu, 2, MEM32(ebp), 1u);
+	x86_call(crt_calloc, 0x0013CDEFu, 2, MEM32(sound_data_size_ptr), 1u);
 	eax = g_eax;
-	bytes = MEM32(saved_eax);
+	bytes = MEM32(saved_sound_data_read_ptr);
 	vcSFXBank_sound_data(vc_sfx_bank) = eax;
 	vcFileReadIfOpen(file_2, eax, bytes);
 	vcObjectLoadChunk(file_2, saved_handle);
@@ -80,10 +80,10 @@ uint32_t vcSFXBank_GetSize(uint32_t object)
    crt_stricmp and returns its index, or -1. */
 uint32_t StringTableFindIndex(uint32_t edi, uint32_t name)
 {
-	uint32_t eax = 0, ebx = 0, esi = 0, name_2 = 0;
+	uint32_t eax = 0, ebx = 0, i = 0, name_2 = 0;
 
 	name_2 = name;
-	esi = 0u;
+	i = 0u;
 	ebx = 0xFFFFFFFFu;
 	if ((int32_t)MEM32(edi + 0x100u) > 0)
 	{
@@ -91,11 +91,11 @@ uint32_t StringTableFindIndex(uint32_t edi, uint32_t name)
 		{
 			if ((int32_t)ebx >= 0)
 				break;
-			eax = x86_call(crt_stricmp, 0x0013CE7Au, 2, name_2, MEM32(edi + esi * 4u) + MEM32(edi + 0x104u));
+			eax = x86_call(crt_stricmp, 0x0013CE7Au, 2, name_2, MEM32(edi + i * 4u) + MEM32(edi + 0x104u));
 			if (eax == 0u)
-				ebx = esi;
-			esi++;
-		} while ((int32_t)esi < (int32_t)MEM32(edi + 0x100u));
+				ebx = i;
+			i++;
+		} while ((int32_t)i < (int32_t)MEM32(edi + 0x100u));
 	}
 	return ebx;
 }

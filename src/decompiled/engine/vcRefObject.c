@@ -155,12 +155,12 @@ uint32_t vcRefObject_Create(uint32_t edx)
    entries (the count at +4, 0x24 bytes each from +0xC), then frees it. */
 uint32_t vcRefObject_Destroy(uint32_t edx, uint32_t object)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, object_2 = 0;
+	uint32_t eax = 0, ebx = 0, i = 0, object_2 = 0;
 
 	object_2 = object;
 	DoNothing();
 	vcObjectRelease(MEM32(object_2 + 8u));
-	edi = 0u;
+	i = 0u;
 	if ((int32_t)MEM32(object_2 + 4u) <= 0)
 	{
 		g_edx = edx;
@@ -172,9 +172,9 @@ uint32_t vcRefObject_Destroy(uint32_t edx, uint32_t object)
 	do
 	{
 		vcObjectRelease(MEM32(ebx));
-		edi++;
+		i++;
 		ebx += 0x24u;
-	} while ((int32_t)edi < (int32_t)MEM32(object_2 + 4u));
+	} while ((int32_t)i < (int32_t)MEM32(object_2 + 4u));
 	g_edx = edx;
 	x86_call(crt_free, 0x001360D2u, 1, object_2);
 	eax = g_eax;
@@ -185,12 +185,12 @@ uint32_t vcRefObject_Destroy(uint32_t edx, uint32_t object)
    back the changed bits with theirs. */
 uint32_t vcRefObject_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, edi = 0, esi = 0, object_2 = 0;
+	uint32_t eax = 0, ebp = 0, edi = 0, i = 0, object_2 = 0;
 
 	object_2 = object;
 	eax = vcObjectCollectChanged(MEM32(object_2 + 8u), list);
 	ebp = changed | eax;
-	esi = 0u;
+	i = 0u;
 	if ((int32_t)MEM32(object_2 + 4u) <= 0)
 		return ebp;
 	edi = object_2 + 0xCu;
@@ -198,9 +198,9 @@ uint32_t vcRefObject_Collect(uint32_t object, uint32_t changed, uint32_t list)
 	{
 		eax = vcObjectCollectChanged(MEM32(edi), list);
 		ebp |= eax;
-		esi++;
+		i++;
 		edi += 0x24u;
-	} while ((int32_t)esi < (int32_t)MEM32(object_2 + 4u));
+	} while ((int32_t)i < (int32_t)MEM32(object_2 + 4u));
 	return ebp;
 }
 
@@ -208,7 +208,7 @@ uint32_t vcRefObject_Collect(uint32_t object, uint32_t changed, uint32_t list)
    every entry object too. */
 uint32_t vcRefObject_GetSize(uint32_t object, uint32_t with_children)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, object_2 = 0, with_children_2 = 0;
+	uint32_t eax = 0, ebx = 0, esi = 0, i = 0, object_2 = 0, with_children_2 = 0;
 
 	with_children_2 = with_children;
 	eax = 0x144u;
@@ -217,7 +217,7 @@ uint32_t vcRefObject_GetSize(uint32_t object, uint32_t with_children)
 	object_2 = object;
 	eax = vcObjectGetSize(MEM32(object_2 + 8u), with_children_2);
 	esi = eax + 0x144u;
-	edi = 0u;
+	i = 0u;
 	if ((int32_t)MEM32(object_2 + 4u) > 0)
 	{
 		ebx = object_2 + 0xCu;
@@ -225,9 +225,9 @@ uint32_t vcRefObject_GetSize(uint32_t object, uint32_t with_children)
 		{
 			eax = vcObjectGetSize(MEM32(ebx), with_children);
 			esi += eax;
-			edi++;
+			i++;
 			ebx += 0x24u;
-		} while ((int32_t)edi < (int32_t)MEM32(object_2 + 4u));
+		} while ((int32_t)i < (int32_t)MEM32(object_2 + 4u));
 	}
 	eax = esi;
 	return eax;
@@ -237,22 +237,22 @@ uint32_t vcRefObject_GetSize(uint32_t object, uint32_t with_children)
    object (vcObjectReload). Hands back 1. */
 uint32_t vcRefObject_Reload(uint32_t file, uint32_t object)
 {
-	uint32_t edi = 0, esi = 0, file_2 = 0, object_2 = 0;
+	uint32_t edi = 0, file_2 = 0, i = 0, object_2 = 0;
 
 	file_2 = file;
 	vcFileSkip(file_2, 8u);
 	object_2 = object;
 	vcObjectReload(file_2, MEM32(object_2 + 8u));
-	esi = 0u;
+	i = 0u;
 	if ((int32_t)MEM32(object_2 + 4u) <= 0)
 		return 1u;
 	edi = object_2 + 0xCu;
 	do
 	{
 		vcObjectReload(file_2, MEM32(edi));
-		esi++;
+		i++;
 		edi += 0x24u;
-	} while ((int32_t)esi < (int32_t)MEM32(object_2 + 4u));
+	} while ((int32_t)i < (int32_t)MEM32(object_2 + 4u));
 	return 1u;
 }
 
@@ -260,18 +260,18 @@ uint32_t vcRefObject_Reload(uint32_t file, uint32_t object)
    radius at offset 0xC. */
 void BoundingSphereSetFromBox(uint32_t esi, uint32_t box)
 {
-	uint32_t ebx = 0, level_box = 0, level_box_3 = 0;
+	uint32_t level_box = 0, level_box_3 = 0, max_x_ptr = 0;
 	uint32_t saved_box = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
 	saved_box = box;
 	level_box = box;
 	vcBoxCenter(level_box, esi);
-	ebx = level_box + 0xCu;
+	max_x_ptr = level_box + 0xCu;
 	level_box_3 = saved_box;
-	f0 = x87_round(FLOAT_AT(ebx) - (double)LevelBox_min_x(level_box_3));
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)LevelBox_min_y(level_box_3));
-	f2 = x87_round(FLOAT_AT(ebx + 8u) - (double)LevelBox_min_z(level_box_3));
+	f0 = x87_round(FLOAT_AT(max_x_ptr) - (double)LevelBox_min_x(level_box_3));
+	f1 = x87_round(FLOAT_AT(max_x_ptr + 4u) - (double)LevelBox_min_y(level_box_3));
+	f2 = x87_round(FLOAT_AT(max_x_ptr + 8u) - (double)LevelBox_min_z(level_box_3));
 	Sphere_radius(esi) = (float)x87_round((float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2))))) * 0.5);
 }
 
@@ -280,7 +280,7 @@ void BoundingSphereSetFromBox(uint32_t esi, uint32_t box)
    calling vcObjectReleaseLater. */
 void ModelSetReference(uint32_t handle, uint32_t model_handle)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, handle_2 = 0, i = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -297,11 +297,11 @@ void ModelSetReference(uint32_t handle, uint32_t model_handle)
 	}
 	else
 		edi = vcObjectCacheData;
-	esi = model_handle;
-	vcObjectAddRef(esi);
+	i = model_handle;
+	vcObjectAddRef(i);
 	vcObjectRelease(MEM32(edi + 8u));
-	MEM32(edi + 8u) = esi;
-	if (esi == 0u)
+	MEM32(edi + 8u) = i;
+	if (i == 0u)
 	{
 		if ((int32_t)MEM32(edi + 4u) > 0)
 		{
@@ -309,16 +309,16 @@ void ModelSetReference(uint32_t handle, uint32_t model_handle)
 			do
 			{
 				vcObjectRelease(MEM32(ebx));
-				esi++;
+				i++;
 				ebx += 0x24u;
-			} while ((int32_t)esi < (int32_t)MEM32(edi + 4u));
+			} while ((int32_t)i < (int32_t)MEM32(edi + 4u));
 		}
 		MEM32(edi + 4u) = 0u;
 		MEM32(edi + 0x138u) = 0xBF800000u;
 		vcObjectReleaseLater(handle_2, 0u);
 		return;
 	}
-	if (esi == vcObjectCacheHandle)
+	if (i == vcObjectCacheHandle)
 	{
 		eax = vcObjectCacheData;
 		ecx = MEM32(eax + 4u);
@@ -329,7 +329,7 @@ void ModelSetReference(uint32_t handle, uint32_t model_handle)
 		vcObjectReleaseLater(handle_2, 0u);
 		return;
 	}
-	if ((esi & ~0xFFFFFFu) != 0u)
+	if ((i & ~0xFFFFFFu) != 0u)
 	{
 		eax = 0u;
 		ecx = MEM32(eax + 4u);
@@ -340,8 +340,8 @@ void ModelSetReference(uint32_t handle, uint32_t model_handle)
 		vcObjectReleaseLater(handle_2, 0u);
 		return;
 	}
-	vcObjectCacheHandle = esi;
-	eax = MEM32((esi & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(esi >> 16) + 0x6Cu));
+	vcObjectCacheHandle = i;
+	eax = MEM32((i & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(i >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
 	ecx = MEM32(eax + 4u);
 	if ((int32_t)ecx > 8)
@@ -412,7 +412,7 @@ void ObjectCacheSetEntryObject(uint32_t handle, uint32_t index, uint32_t object_
    back the new object. */
 uint32_t vcRefObject_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t ebx = 0, ecx = 0, edi = 0, esi = 0, handle_2 = 0, source_2 = 0;
+	uint32_t ebx = 0, ecx = 0, edi = 0, handle_2 = 0, i = 0, source_2 = 0;
 	uint32_t saved_source = 0;
 
 	saved_source = source;
@@ -434,16 +434,16 @@ uint32_t vcRefObject_Copy(uint32_t handle, uint32_t source)
 	source_2 = source;
 	x86_rep_movs32(ebx, source_2, 0x51u);
 	ModelSetReference(handle_2, MEM32(source_2 + 8u));
-	esi = 0u;
+	i = 0u;
 	if ((int32_t)MEM32(ebx + 4u) <= 0)
 		return ebx;
 	edi = saved_source + 0xCu;
 	do
 	{
-		ObjectCacheSetEntryObject(handle_2, esi, MEM32(edi));
+		ObjectCacheSetEntryObject(handle_2, i, MEM32(edi));
 		edi += 0x24u;
-		esi++;
-	} while ((int32_t)esi < (int32_t)MEM32(ebx + 4u));
+		i++;
+	} while ((int32_t)i < (int32_t)MEM32(ebx + 4u));
 	return ebx;
 }
 
@@ -451,7 +451,7 @@ uint32_t vcRefObject_Copy(uint32_t handle, uint32_t source)
    and, for each of its entries, the object it holds (ObjectCacheSetEntryObject). Hands back 1. */
 uint32_t vcRefObject_Load(uint32_t handle, uint32_t file, uint32_t object)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, esi = 0, file_2 = 0, object_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, esi = 0, file_2 = 0, i = 0, object_2 = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
@@ -464,17 +464,17 @@ uint32_t vcRefObject_Load(uint32_t handle, uint32_t file, uint32_t object)
 	esi = eax;
 	ModelSetReference(saved_handle, esi);
 	vcObjectRelease(esi);
-	esi = 0u;
+	i = 0u;
 	if ((int32_t)MEM32(ebx) > 0)
 	{
 		do
 		{
 			eax = vcObjectLoad(file_2);
 			ebp = eax;
-			ObjectCacheSetEntryObject(saved_handle, esi, ebp);
+			ObjectCacheSetEntryObject(saved_handle, i, ebp);
 			vcObjectRelease(ebp);
-			esi++;
-		} while ((int32_t)esi < (int32_t)MEM32(ebx));
+			i++;
+		} while ((int32_t)i < (int32_t)MEM32(ebx));
 	}
 	return 1u;
 }
@@ -484,7 +484,7 @@ uint32_t vcRefObject_Load(uint32_t handle, uint32_t file, uint32_t object)
    every cached entry of the class into the new object with ObjectCacheSetEntryObject and returns it. */
 uint32_t vcRefObjectCreateFromObject(uint32_t handle)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, handle_2 = 0, i = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -506,16 +506,16 @@ uint32_t vcRefObjectCreateFromObject(uint32_t handle)
 	eax = vcObjectGetName(handle_2);
 	vcObjectSetName(ebx, eax);
 	ModelSetReference(ebx, MEM32(edi + 0xBCu));
-	esi = 0u;
+	i = 0u;
 	if ((int32_t)MEM32(edi + 0x1E4u) <= 0)
 		return ebx;
 	ebp = edi + 0xC0u;
 	do
 	{
-		ObjectCacheSetEntryObject(ebx, esi, MEM32(ebp));
-		esi++;
+		ObjectCacheSetEntryObject(ebx, i, MEM32(ebp));
+		i++;
 		ebp += 0x24u;
-	} while ((int32_t)esi < (int32_t)MEM32(edi + 0x1E4u));
+	} while ((int32_t)i < (int32_t)MEM32(edi + 0x1E4u));
 	return ebx;
 }
 

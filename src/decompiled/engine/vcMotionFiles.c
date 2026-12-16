@@ -88,30 +88,30 @@ typedef volatile struct
 void vcMotionFilesReadIndexTable(uint32_t ecx, uint32_t ebx, uint32_t esi)
 {
 	vcMotionFilesReadIndexTable_Locals *local = NULL;
-	uint32_t eax = 0, edi = 0, frame = 0;
+	uint32_t frame = 0, i = 0, i_2 = 0;
 
 	g_esp = g_esp - 4u;
 	frame = g_esp;
 	local = (vcMotionFilesReadIndexTable_Locals *)XBOX_PTR(frame);
 	local->at_0 = ecx;
-	eax = 0u;
+	i = 0u;
 	if (vcMotionFiles_motion_count(esi) > 0)
 	{
 		do
 		{
-			MEM32(vcMotionFiles_motion_index(esi) + eax * 4u) = 0xFFFFFFFFu;
-			eax++;
-		} while ((int32_t)eax < vcMotionFiles_motion_count(esi));
+			MEM32(vcMotionFiles_motion_index(esi) + i * 4u) = 0xFFFFFFFFu;
+			i++;
+		} while ((int32_t)i < vcMotionFiles_motion_count(esi));
 	}
-	edi = 0u;
+	i_2 = 0u;
 	if ((int32_t)MEM32(esi + 0x14u) > 0)
 	{
 		do
 		{
 			vcFileReadU32(ebx, frame);
-			MEM32(vcMotionFiles_motion_index(esi) + local->at_0 * 4u) = edi;
-			edi++;
-		} while ((int32_t)edi < (int32_t)MEM32(esi + 0x14u));
+			MEM32(vcMotionFiles_motion_index(esi) + local->at_0 * 4u) = i_2;
+			i_2++;
+		} while ((int32_t)i_2 < (int32_t)MEM32(esi + 0x14u));
 	}
 	g_esp = g_esp + 4u;
 }
@@ -386,7 +386,7 @@ void MotionFileBuildBoneMatrices(uint32_t handle, uint32_t model_handle, uint32_
    7, vcMotionFilesReadIndexTable before) and the quads (MotionFilesReadQuads). Hands back 1. */
 uint32_t vcMotionFiles_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t motion_files)
 {
-	uint32_t ebp = 0, ebx = 0, ecx = 0, edx = 0, file_2 = 0, vc_motion_files = 0;
+	uint32_t ebp = 0, ecx = 0, edx = 0, file_2 = 0, motion_count_ptr = 0, vc_motion_files = 0;
 	uint32_t saved_version = 0, saved_handle = 0;
 
 	saved_handle = handle;
@@ -396,19 +396,19 @@ uint32_t vcMotionFiles_Load(uint32_t handle, uint32_t file, uint32_t version, ui
 	vc_motion_files = motion_files;
 	file_2 = file;
 	vcFileReadU32(file_2, vc_motion_files);
-	ebx = vc_motion_files + 0xCu;
-	vcFileReadU32(file_2, ebx);
+	motion_count_ptr = vc_motion_files + 0xCu;
+	vcFileReadU32(file_2, motion_count_ptr);
 	vcFileReadU32(file_2, vc_motion_files + 8u);
 	vcFileReadU32(file_2, vc_motion_files + 4u);
 	ebp = vc_motion_files + 0x14u;
 	vcFileReadU32(file_2, ebp);
 	vcFileReadU32(file_2, vc_motion_files + 0x10u);
-	ecx = MEM32(ebx);
+	ecx = MEM32(motion_count_ptr);
 	edx = saved_handle;
 	ecx = MotionFileSetupData(ecx, edx, edx, ecx, MEM32(ebp), MEM32(vc_motion_files), 0u);
 	ebp = saved_version;
 	if (ebp >= 7u)
-		vcFileReadU32s(file_2, vcMotionFiles_motion_index(vc_motion_files), MEM32(ebx));
+		vcFileReadU32s(file_2, vcMotionFiles_motion_index(vc_motion_files), MEM32(motion_count_ptr));
 	else
 		vcMotionFilesReadIndexTable(ecx, file_2, vc_motion_files);
 	MotionFilesReadQuads(vcMotionFiles_quad_count(vc_motion_files), vcMotionFiles_quads(vc_motion_files), ebp, file_2);

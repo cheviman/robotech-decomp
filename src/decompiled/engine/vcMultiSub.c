@@ -25,31 +25,31 @@ uint32_t vcMultiSub_Create(uint32_t edx)
    two arrays (+0x10, +0x14) and the record. */
 uint32_t vcMultiSub_Destroy(uint32_t object)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, vc_multi_sub = 0;
+	uint32_t eax = 0, ebx = 0, edx = 0, esi = 0, i = 0, j = 0, vc_multi_sub = 0;
 
 	vc_multi_sub = object;
-	ebp = 0u;
+	i = 0u;
 	esi = vcMultiSub_object_entries(vc_multi_sub);
 	if (vcMultiSub_object_count(vc_multi_sub) > 0)
 	{
 		do
 		{
 			vcObjectRelease(MEM32(esi));
-			edi = 0u;
+			j = 0u;
 			if ((int32_t)MEM32(esi + 8u) > 0)
 			{
 				ebx = esi + 0xCu;
 				do
 				{
 					vcObjectRelease(MEM32(ebx));
-					edi++;
+					j++;
 					ebx += 4u;
-				} while ((int32_t)edi < (int32_t)MEM32(esi + 8u));
+				} while ((int32_t)j < (int32_t)MEM32(esi + 8u));
 				vc_multi_sub = object;
 			}
-			ebp++;
+			i++;
 			esi += 0x2Cu;
-		} while ((int32_t)ebp < vcMultiSub_object_count(vc_multi_sub));
+		} while ((int32_t)i < vcMultiSub_object_count(vc_multi_sub));
 	}
 	edx = vcMultiSub_raw_entries(vc_multi_sub);
 	g_edx = edx;
@@ -68,7 +68,7 @@ uint32_t vcMultiSub_Destroy(uint32_t object)
    the changed bits with theirs. */
 uint32_t vcMultiSub_Collect(uint32_t object, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, vc_multi_sub = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, esi = 0, i = 0, vc_multi_sub = 0;
 	uint32_t stack = 0, saved_object = 0;
 
 	saved_object = object;
@@ -82,7 +82,7 @@ uint32_t vcMultiSub_Collect(uint32_t object, uint32_t changed, uint32_t list)
 	{
 		eax = vcObjectCollectChanged(MEM32(esi), list);
 		ebp |= eax;
-		edi = 0u;
+		i = 0u;
 		if ((int32_t)MEM32(esi + 8u) > 0)
 		{
 			ebx = esi + 0xCu;
@@ -90,9 +90,9 @@ uint32_t vcMultiSub_Collect(uint32_t object, uint32_t changed, uint32_t list)
 			{
 				eax = vcObjectCollectChanged(MEM32(ebx), list);
 				ebp |= eax;
-				edi++;
+				i++;
 				ebx += 4u;
-			} while ((int32_t)edi < (int32_t)MEM32(esi + 8u));
+			} while ((int32_t)i < (int32_t)MEM32(esi + 8u));
 			vc_multi_sub = saved_object;
 		}
 		eax = stack + 1u;
@@ -106,7 +106,7 @@ uint32_t vcMultiSub_Collect(uint32_t object, uint32_t changed, uint32_t list)
    objects when asked with the children. */
 uint32_t vcMultiSub_GetSize(uint32_t object, uint32_t with_children)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, object_count = 0, vc_multi_sub = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, i = 0, object_count = 0, vc_multi_sub = 0;
 	uint32_t stack = 0, stack_8 = 0, saved_object = 0;
 
 	saved_object = object;
@@ -128,7 +128,7 @@ uint32_t vcMultiSub_GetSize(uint32_t object, uint32_t with_children)
 			esi += edx;
 			eax = vcObjectGetSize(ecx, with_children);
 			ebp += eax;
-			edi = 0u;
+			i = 0u;
 			if ((int32_t)MEM32(esi + 8u) > 0)
 			{
 				ebx = esi + 0xCu;
@@ -137,8 +137,8 @@ uint32_t vcMultiSub_GetSize(uint32_t object, uint32_t with_children)
 					eax = vcObjectGetSize(MEM32(ebx), with_children);
 					ebp += eax;
 					ebx += 4u;
-					edi++;
-				} while ((int32_t)edi < (int32_t)MEM32(esi + 8u));
+					i++;
+				} while ((int32_t)i < (int32_t)MEM32(esi + 8u));
 				vc_multi_sub = saved_object;
 			}
 			eax = stack + 1u;
@@ -153,7 +153,7 @@ uint32_t vcMultiSub_GetSize(uint32_t object, uint32_t with_children)
    entry object and the objects in its list, skipping 8 bytes after each entry. Hands back 1. */
 uint32_t vcMultiSub_Reload(uint32_t file, uint32_t object)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, file_2 = 0, vc_multi_sub = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, file_2 = 0, i = 0, vc_multi_sub = 0;
 	uint32_t stack = 0, stack_8 = 0;
 
 	vc_multi_sub = object;
@@ -170,7 +170,7 @@ uint32_t vcMultiSub_Reload(uint32_t file, uint32_t object)
 	{
 		vcObjectReload(file_2, MEM32(vcMultiSub_object_entries(vc_multi_sub) + stack_8));
 		vcFileSkip(file_2, 8u);
-		esi = 0u;
+		i = 0u;
 		if ((int32_t)MEM32(edi) > 0)
 		{
 			ebx = edi + 4u;
@@ -178,8 +178,8 @@ uint32_t vcMultiSub_Reload(uint32_t file, uint32_t object)
 			{
 				vcObjectReload(file_2, MEM32(ebx));
 				ebx += 4u;
-				esi++;
-			} while ((int32_t)esi < (int32_t)MEM32(edi));
+				i++;
+			} while ((int32_t)i < (int32_t)MEM32(edi));
 			vc_multi_sub = object;
 		}
 		edi += 0x2Cu;
@@ -246,7 +246,7 @@ uint32_t vcMultiSubSetRawArray(uint32_t handle, uint32_t count, uint32_t entries
 void vcMultiSubSetObjectArray(uint32_t edx, uint32_t handle, uint32_t count, uint32_t entries)
 {
 	uint8_t edx_2 = 0;
-	uint32_t count_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entries_2 = 0, esi = 0, handle_2 = 0;
+	uint32_t count_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entries_2 = 0, esi = 0, handle_2 = 0, i = 0;
 	uint32_t stack = 0;
 
 	handle_2 = handle;
@@ -297,7 +297,7 @@ void vcMultiSubSetObjectArray(uint32_t edx, uint32_t handle, uint32_t count, uin
 		{
 			edx = MEM32(esi);
 			vcObjectRelease(edx);
-			edi = 0u;
+			i = 0u;
 			if ((int32_t)MEM32(esi + 8u) > 0)
 			{
 				ebx = esi + 0xCu;
@@ -305,8 +305,8 @@ void vcMultiSubSetObjectArray(uint32_t edx, uint32_t handle, uint32_t count, uin
 				{
 					vcObjectRelease(MEM32(ebx));
 					ebx += 4u;
-					edi++;
-				} while ((int32_t)edi < (int32_t)MEM32(esi + 8u));
+					i++;
+				} while ((int32_t)i < (int32_t)MEM32(esi + 8u));
 			}
 			esi += 0x2Cu;
 			eax = stack + 1u;
@@ -345,7 +345,7 @@ void vcMultiSubSetObjectArray(uint32_t edx, uint32_t handle, uint32_t count, uin
    arg2 and arg3 as the entry's fields. */
 void vcMultiSubSetObjectEntry(uint32_t handle, uint32_t index, uint32_t arg2, uint32_t list_count, uint32_t object_handle)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, edx = 0, esi = 0, handle_2 = 0;
+	uint32_t eax = 0, ebx = 0, edx = 0, esi = 0, handle_2 = 0, i = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -361,11 +361,11 @@ void vcMultiSubSetObjectEntry(uint32_t handle, uint32_t index, uint32_t arg2, ui
 	}
 	else
 		eax = vcObjectCacheData;
-	edi = object_handle;
+	i = object_handle;
 	esi = index * 0x2Cu + MEM32(eax + 0x10u);
-	vcObjectAddRef(edi);
+	vcObjectAddRef(i);
 	vcObjectRelease(MEM32(esi));
-	if (edi == 0u)
+	if (i == 0u)
 	{
 		if ((int32_t)MEM32(esi + 8u) <= 0)
 		{
@@ -376,22 +376,22 @@ void vcMultiSubSetObjectEntry(uint32_t handle, uint32_t index, uint32_t arg2, ui
 		do
 		{
 			vcObjectRelease(MEM32(ebx));
-			edi++;
+			i++;
 			ebx += 4u;
-		} while ((int32_t)edi < (int32_t)MEM32(esi + 8u));
+		} while ((int32_t)i < (int32_t)MEM32(esi + 8u));
 		MEM32(esi + 8u) = 0u;
 		return;
 	}
-	if (edi != vcObjectCacheHandle && (edi & ~0xFFFFFFu) == 0u)
+	if (i != vcObjectCacheHandle && (i & ~0xFFFFFFu) == 0u)
 	{
-		edx = vcClassByType(edi >> 16);
-		vcObjectCacheHandle = edi;
-		vcObjectCacheData = MEM32((edi & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+		edx = vcClassByType(i >> 16);
+		vcObjectCacheHandle = i;
+		vcObjectCacheData = MEM32((i & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
 	}
 	MEM32(esi + 4u) = arg2;
 	eax = MEM32(esi + 8u);
-	MEM32(esi) = edi;
-	edi = 0u;
+	MEM32(esi) = i;
+	i = 0u;
 	if ((int32_t)eax <= 0)
 	{
 		MEM32(esi + 8u) = list_count;
@@ -401,9 +401,9 @@ void vcMultiSubSetObjectEntry(uint32_t handle, uint32_t index, uint32_t arg2, ui
 	do
 	{
 		vcObjectRelease(MEM32(ebx));
-		edi++;
+		i++;
 		ebx += 4u;
-	} while ((int32_t)edi < (int32_t)MEM32(esi + 8u));
+	} while ((int32_t)i < (int32_t)MEM32(esi + 8u));
 	MEM32(esi + 8u) = list_count;
 }
 
@@ -421,7 +421,7 @@ typedef volatile struct
 uint32_t vcMultiSub_Load(uint32_t handle, uint32_t file, uint32_t object)
 {
 	vcMultiSub_Load_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, file_2 = 0, frame = 0, object_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, file_2 = 0, frame = 0, i = 0, object_2 = 0;
 	uint32_t stack_1FFFF4 = 0, stack = 0;
 
 	g_esp = g_esp - 8u;
@@ -509,7 +509,7 @@ uint32_t vcMultiSub_Load(uint32_t handle, uint32_t file, uint32_t object)
 			vcFileReadU32(file_2, frame + 4u);
 			vcMultiSubSetObjectEntry(ebx, stack_1FFFF4, MEM32(edi - 4u), local->at_4, local->at_0);
 			vcObjectRelease(local->at_0);
-			ebx = 0u;
+			i = 0u;
 			if ((int32_t)MEM32(edi) > 0)
 			{
 				local->at_0 = edi + 4u;
@@ -520,8 +520,8 @@ uint32_t vcMultiSub_Load(uint32_t handle, uint32_t file, uint32_t object)
 					MEM32(ecx) = eax;
 					eax = MEM32(edi);
 					local->at_0 = ecx + 4u;
-					ebx++;
-				} while ((int32_t)ebx < (int32_t)eax);
+					i++;
+				} while ((int32_t)i < (int32_t)eax);
 			}
 			edi += 0x2Cu;
 			eax = stack_1FFFF4 + 1u;
@@ -531,7 +531,7 @@ uint32_t vcMultiSub_Load(uint32_t handle, uint32_t file, uint32_t object)
 			ebx = stack;
 		}
 	}
-	ebx = 0u;
+	i = 0u;
 	if ((int32_t)MEM32(object_2 + 8u) > 0)
 	{
 		edi = object_2 + 0x38u;
@@ -543,10 +543,10 @@ uint32_t vcMultiSub_Load(uint32_t handle, uint32_t file, uint32_t object)
 			FileReadBox(file_2, edi + 8u);
 			FileReadU32Block(file_2, edi + 0x20u);
 			edi += 0x80u;
-			ebx++;
-		} while ((int32_t)ebx < (int32_t)MEM32(object_2 + 8u));
+			i++;
+		} while ((int32_t)i < (int32_t)MEM32(object_2 + 8u));
 	}
-	ebx = 0u;
+	i = 0u;
 	stack = object_2 + 0xCu;
 	if ((int32_t)MEM32(object_2 + 0xCu) <= 0)
 	{
@@ -562,8 +562,8 @@ uint32_t vcMultiSub_Load(uint32_t handle, uint32_t file, uint32_t object)
 		FileReadBox(file_2, edi + 8u);
 		FileReadU32Block(file_2, edi + 0x20u);
 		edi += 0x80u;
-		ebx++;
-	} while ((int32_t)ebx < (int32_t)MEM32(stack));
+		i++;
+	} while ((int32_t)i < (int32_t)MEM32(stack));
 	g_esp = g_esp + 8u;
 	return 1u;
 }

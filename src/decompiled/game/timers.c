@@ -14,16 +14,16 @@
    the game reset paths. */
 uint32_t TimerTableReset(void)
 {
-	uint32_t eax = 0;
+	uint32_t mission_timer = 0;
 
 	x86_rep_stos32(MissionTimers_VA, 0u, 0x1E0u);
 	x86_rep_stos32(MissionTimersUnused_VA, 0u, 0x20u);
-	eax = MissionTimers_VA;
+	mission_timer = MissionTimers_VA;
 	do
 	{
-		MEM32(eax) = 0u;
-		eax += 0x18u;
-	} while ((int32_t)eax < 0x1E5FB8);
+		MEM32(mission_timer) = 0u;
+		mission_timer += 0x18u;
+	} while ((int32_t)mission_timer < 0x1E5FB8);
 	return 1u;
 }
 
@@ -67,15 +67,15 @@ uint32_t TimerUpdate(uint32_t timer_slot)
 /* Calls PlayerTimerSetVisible and then TimerUpdate for each of the 0x50 timer slots. */
 uint32_t TimerUpdateAll(void)
 {
-	uint32_t eax = 0, esi = 0;
+	uint32_t eax = 0, i = 0;
 
 	PlayerTimerSetVisible(0u, 0u);
-	esi = 0u;
+	i = 0u;
 	do
 	{
-		eax = TimerUpdate(esi);
-		esi++;
-	} while ((int32_t)esi < 0x50);
+		eax = TimerUpdate(i);
+		i++;
+	} while ((int32_t)i < 0x50);
 	return eax;
 }
 

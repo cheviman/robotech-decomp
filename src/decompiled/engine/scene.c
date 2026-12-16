@@ -15,11 +15,11 @@
    method at +0x24), copying the resulting 3x3 matrix into arg2 and the 3-vector into arg3. */
 void SceneObjectGetWorldTransform(uint32_t handle, uint32_t parent_handle, uint32_t matrix, uint32_t position)
 {
-	uint32_t eax = 0, edi = 0, handle_2 = 0, matrix3x3 = 0, parent_handle_2 = 0, vector3 = 0;
+	uint32_t eax = 0, edi = 0, handle_2 = 0, matrix3x3 = 0, parent_handle_2 = 0, vc_scene_object_type = 0, vector3 = 0;
 
 	handle_2 = handle;
-	edi = (handle_2 >> 16) * 5u * 8u + vcSceneObjectTypes_VA;
-	eax = x86_icall(MEM32(edi + 0x20u), 0x00119246u, 0x00119249u, 1, handle_2);
+	vc_scene_object_type = (handle_2 >> 16) * 5u * 8u + vcSceneObjectTypes_VA;
+	eax = x86_icall(MEM32(vc_scene_object_type + 0x20u), 0x00119246u, 0x00119249u, 1, handle_2);
 	parent_handle_2 = parent_handle;
 	if (parent_handle_2 == 0xFFFFFFFFu)
 	{
@@ -39,7 +39,7 @@ void SceneObjectGetWorldTransform(uint32_t handle, uint32_t parent_handle, uint3
 		Vector3_z(vector3) = MEMF(eax + 0x2Cu);
 		return;
 	}
-	edi = MEM32(edi + 0x24u);
+	edi = MEM32(vc_scene_object_type + 0x24u);
 	if (edi == 0u)
 	{
 		matrix3x3 = matrix;
@@ -71,51 +71,51 @@ typedef volatile struct
 uint32_t vcSceneObjectLeaveBoundsTree(uint32_t ecx, uint32_t ebx)
 {
 	vcSceneObjectLeaveBoundsTree_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, edi = 0, esi = 0, frame = 0;
+	uint32_t eax = 0, edi = 0, frame = 0, i = 0, vc_scene_object_type = 0;
 
 	g_esp = g_esp - 4u;
 	frame = g_esp;
 	local = (vcSceneObjectLeaveBoundsTree_Locals *)XBOX_PTR(frame);
 	local->at_0 = ecx;
-	ebp = (ebx >> 16) * 5u * 8u + vcSceneObjectTypes_VA;
-	eax = x86_icall(MEM32(ebp + 0x20u), 0x001192F2u, 0x001192F5u, 1, ebx);
+	vc_scene_object_type = (ebx >> 16) * 5u * 8u + vcSceneObjectTypes_VA;
+	eax = x86_icall(MEM32(vc_scene_object_type + 0x20u), 0x001192F2u, 0x001192F5u, 1, ebx);
 	if ((MEM8(eax + 0x90u) & 2u) != 0u)
 	{
 		g_esp = g_esp + 4u;
 		return eax;
 	}
-	eax = MEM32(ebp + 0x14u);
+	eax = MEM32(vc_scene_object_type + 0x14u);
 	if (eax != 0u)
 	{
 		eax = x86_icall(eax, 0x00119312u, 0x00119314u, 2, ebx, frame);
 		edi = eax;
-		esi = 0u;
+		i = 0u;
 		if ((int32_t)edi > 0)
 		{
 			do
 			{
-				vcObjectRelease(MEM32(local->at_0 + esi * 4u));
-				MEM32(local->at_0 + esi * 4u) = 0u;
-				esi++;
-			} while ((int32_t)esi < (int32_t)edi);
+				vcObjectRelease(MEM32(local->at_0 + i * 4u));
+				MEM32(local->at_0 + i * 4u) = 0u;
+				i++;
+			} while ((int32_t)i < (int32_t)edi);
 		}
 	}
-	eax = MEM32(ebp + 0x18u);
+	eax = MEM32(vc_scene_object_type + 0x18u);
 	if (eax != 0u)
 	{
 		eax = x86_icall(eax, 0x0011934Du, 0x0011934Fu, 2, ebx, frame);
 		edi = eax;
-		esi = 0u;
+		i = 0u;
 		if ((int32_t)edi > 0)
 		{
 			do
 			{
 				eax = local->at_0;
 				g_eax = eax;
-				eax = vcObjectRelease(MEM32(eax + esi * 4u));
-				MEM32(local->at_0 + esi * 4u) = 0u;
-				esi++;
-			} while ((int32_t)esi < (int32_t)edi);
+				eax = vcObjectRelease(MEM32(eax + i * 4u));
+				MEM32(local->at_0 + i * 4u) = 0u;
+				i++;
+			} while ((int32_t)i < (int32_t)edi);
 		}
 	}
 	g_esp = g_esp + 4u;
@@ -135,7 +135,7 @@ typedef volatile struct
 uint32_t vcSceneObjectEnterBoundsTree(uint32_t arg0)
 {
 	vcSceneObjectEnterBoundsTree_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, vc_scene_object_type = 0;
 	uint32_t stack = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -144,13 +144,13 @@ uint32_t vcSceneObjectEnterBoundsTree(uint32_t arg0)
 	stack = arg0;
 	ecx = arg0;
 	esi = 0u;
-	ebp = (ecx >> 16) * 5u * 8u + vcSceneObjectTypes_VA;
+	vc_scene_object_type = (ecx >> 16) * 5u * 8u + vcSceneObjectTypes_VA;
 	local->at_0 = 0u;
 	local->at_4 = 0u;
 	edi = 0u;
 	local->at_8 = 0u;
 	local->at_C = 0u;
-	eax = x86_icall(MEM32(ebp + 0x20u), 0x001193BFu, 0x001193C2u, 1, ecx);
+	eax = x86_icall(MEM32(vc_scene_object_type + 0x20u), 0x001193BFu, 0x001193C2u, 1, ecx);
 	ebx = eax;
 	eax = (eax & ~0xFFu) | MEM8(ebx + 0x90u);
 	if ((eax & 2u) != 0u)
@@ -158,13 +158,13 @@ uint32_t vcSceneObjectEnterBoundsTree(uint32_t arg0)
 		g_esp = g_esp + 0x10u;
 		return eax;
 	}
-	eax = MEM32(ebp + 0x14u);
+	eax = MEM32(vc_scene_object_type + 0x14u);
 	if (eax != 0u)
 	{
 		eax = x86_icall(eax, 0x001193E6u, 0x001193E8u, 2, stack, frame);
 		edi = eax;
 	}
-	ebp = MEM32(ebp + 0x18u);
+	ebp = MEM32(vc_scene_object_type + 0x18u);
 	if (ebp != 0u)
 	{
 		eax = x86_icall(ebp, 0x001193FEu, 0x00119400u, 2, stack, frame + 4u);
@@ -277,7 +277,7 @@ uint32_t SceneBoundsTreeQueueDraws(uint32_t object)
 uint32_t SceneBoundsTreeNodeGiveLight(uint32_t node, uint32_t sphere, uint32_t arg2, uint32_t inside)
 {
 	uint32_t zero = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, esi = 0, sphere_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, esi = 0, sphere_2 = 0, vc_scene_object_type = 0;
 	uint32_t saved_eax = 0, stack_1FFFF4 = 0, saved_arg2 = 0, stack = 0;
 
 	stack = node;
@@ -307,12 +307,12 @@ uint32_t SceneBoundsTreeNodeGiveLight(uint32_t node, uint32_t sphere, uint32_t a
 			do
 			{
 				esi = MEM32(ebp + 0x10u);
-				ebx = MEM16(esi + 0x9Eu) * 5u * 8u + vcSceneObjectTypes_VA;
+				vc_scene_object_type = MEM16(esi + 0x9Eu) * 5u * 8u + vcSceneObjectTypes_VA;
 				if ((~(MEM32(esi + 0x90u) >> 1) & 1u) != 0u)
 				{
 					if (stack_1FFFF4 != 0u)
 					{
-						eax = MEM32(ebx + 0x10u);
+						eax = MEM32(vc_scene_object_type + 0x10u);
 						if (eax != 0u)
 							x86_icall(eax, 0x001196F0u, 0x001196F2u, 4, MEM32(esi + 0x9Cu), 1u, sphere_2, saved_arg2);
 					}
@@ -321,7 +321,7 @@ uint32_t SceneBoundsTreeNodeGiveLight(uint32_t node, uint32_t sphere, uint32_t a
 						eax = SphereIntersectClassify(sphere_2, ebp);
 						if (eax != 0u)
 						{
-							ecx = MEM32(ebx + 0x10u);
+							ecx = MEM32(vc_scene_object_type + 0x10u);
 							if (ecx != 0u)
 							{
 								zero = eax - 2u == 0u;
@@ -371,7 +371,7 @@ uint32_t SceneHitTreeNodeFindNearestHit(uint32_t ecx, uint32_t node, uint32_t ra
 {
 	SceneHitTreeNodeFindNearestHit_Locals *local = NULL;
 	uint8_t flags = 0;
-	uint32_t eax = 0, ebp = 0, edi = 0, esi = 0, frame = 0, node_2 = 0, ray_2 = 0;
+	uint32_t eax = 0, ebp = 0, edi = 0, esi = 0, frame = 0, node_2 = 0, ray_2 = 0, vc_scene_object_type = 0;
 	uint32_t stack = 0, saved_hit_found = 0, saved_filter = 0, saved_arg2 = 0, saved_node = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
@@ -412,7 +412,7 @@ uint32_t SceneHitTreeNodeFindNearestHit(uint32_t ecx, uint32_t node, uint32_t ra
 				if (eax != MEM32(edi) && eax != MEM32(edi + 4u))
 				{
 					t2 = ~(MEM32(esi + 0x90u) >> 4) & 1u;
-					ebp = MEM16(esi + 0x9Eu) * 5u * 8u + vcSceneObjectTypes_VA;
+					vc_scene_object_type = MEM16(esi + 0x9Eu) * 5u * 8u + vcSceneObjectTypes_VA;
 					local->at_0[3] = t2;
 					if (t2 != 0u && (~MEM32(edi + 8u) & MEM32(esi + 0x94u)) != 0u)
 					{
@@ -420,7 +420,7 @@ uint32_t SceneHitTreeNodeFindNearestHit(uint32_t ecx, uint32_t node, uint32_t ra
 						RayIntersectSphere(ray_2, ecx, flags, frame + 0x10u, frame, &eax, &ecx);
 						if (eax != 0u || local->at_0[0] != 0u)
 						{
-							eax = MEM32(ebp + 0x1Cu);
+							eax = MEM32(vc_scene_object_type + 0x1Cu);
 							if (eax != 0u)
 							{
 								x86_icall(eax, 0x00119872u, 0x00119874u, 4, MEM32(esi + 0x9Cu), ray_2, saved_arg2, edi);
@@ -499,7 +499,7 @@ uint32_t SceneHitTreeNodeFindNearestHit(uint32_t ecx, uint32_t node, uint32_t ra
    vcSceneObjectTypes_VA has a callback at +0xC calls it with the object's +0x9C id and the sphere. */
 void SceneHitTreeNodeSweepSphere(uint32_t node, uint32_t query, uint32_t sphere, uint32_t inside)
 {
-	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, esi = 0, query_2 = 0;
+	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, esi = 0, query_2 = 0, vc_scene_object_type = 0;
 	uint32_t saved_eax = 0, stack_1FFFF4 = 0, saved_sphere = 0, stack = 0;
 
 	stack = node;
@@ -528,12 +528,12 @@ void SceneHitTreeNodeSweepSphere(uint32_t node, uint32_t query, uint32_t sphere,
 				ecx = MEM32(esi + 0x9Cu);
 				if (ecx != MEM32(query_2 + 0x1Cu))
 				{
-					edi = MEM16(esi + 0x9Eu) * 5u * 8u + vcSceneObjectTypes_VA;
+					vc_scene_object_type = MEM16(esi + 0x9Eu) * 5u * 8u + vcSceneObjectTypes_VA;
 					if ((~(MEM32(esi + 0x90u) >> 4) & 1u) != 0u && (~MEM32(query_2 + 0x20u) & MEM32(esi + 0x94u)) != 0u)
 					{
 						if (stack_1FFFF4 != 0u)
 						{
-							eax = MEM32(edi + 0xCu);
+							eax = MEM32(vc_scene_object_type + 0xCu);
 							if (eax != 0u)
 								x86_icall(eax, 0x00119A5Du, 0x00119A5Fu, 3, ecx, query_2, saved_sphere);
 						}
@@ -542,7 +542,7 @@ void SceneHitTreeNodeSweepSphere(uint32_t node, uint32_t query, uint32_t sphere,
 							eax = SphereIntersectClassify(saved_sphere, ebp);
 							if (eax != 0u)
 							{
-								eax = MEM32(edi + 0xCu);
+								eax = MEM32(vc_scene_object_type + 0xCu);
 								if (eax != 0u)
 								{
 									ecx = MEM32(esi + 0x9Cu);

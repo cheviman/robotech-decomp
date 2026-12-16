@@ -593,7 +593,7 @@ typedef volatile struct
 uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 {
 	vcShadowDraw_Locals *local = NULL;
-	uint32_t camera_2 = 0, camera_3 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t camera_2 = 0, camera_3 = 0, d3_d__dirty_flags = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
 	uint32_t saved_item = 0, saved_camera = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
@@ -755,9 +755,9 @@ uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 	eax = 0x103u;
 	if (vcRenderTextureStageStates(21) != 0x103u)
 	{
-		ecx = D3D__DirtyFlags | 0x400u;
+		d3_d__dirty_flags = D3D__DirtyFlags | 0x400u;
 		vcRenderTextureStageStates(21) = eax;
-		D3D__DirtyFlags = ecx;
+		D3D__DirtyFlags = d3_d__dirty_flags;
 		D3D__TextureState(21) = eax;
 	}
 	eax = 0x20000u;

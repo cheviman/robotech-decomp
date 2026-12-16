@@ -14,7 +14,7 @@
    handle lists at +0x24/+0x30 and -0x28/-0x34 left to drop zero entries with x86_rep_movs32. */
 void ComponentSlotCompact(uint32_t component_handle)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edx = 0, ignored = 0, ignored_2 = 0, object_group_component = 0;
+	uint32_t ebp = 0, ebx = 0, edx = 0, i = 0, ignored = 0, ignored_2 = 0, object_group_component = 0;
 	uint32_t stack = 0;
 	uint32_t t1 = 0;
 
@@ -31,32 +31,32 @@ void ComponentSlotCompact(uint32_t component_handle)
 	{
 		if (MEM32(ebx - 0x6Cu) != ebp)
 		{
-			eax = 0u;
+			i = 0u;
 			edx = ebx;
 			do
 			{
 				if (MEM32(edx) == ebp)
 				{
-					if ((int32_t)eax < 0xA)
-						x86_rep_movs32(edx, edx + 4u, 0xAu - eax);
+					if ((int32_t)i < 0xA)
+						x86_rep_movs32(edx, edx + 4u, 0xAu - i);
 					MEM32(ebx + 0x24u) = ebp;
 				}
 				edx += 4u;
-				eax++;
-			} while ((int32_t)eax < 0xA);
-			eax = 0u;
+				i++;
+			} while ((int32_t)i < 0xA);
+			i = 0u;
 			edx = ebx - 0x28u;
 			do
 			{
 				if (MEM32(edx) == ebp)
 				{
-					if ((int32_t)eax < 0xA)
-						x86_rep_movs32(edx, edx + 4u, 0xAu - eax);
+					if ((int32_t)i < 0xA)
+						x86_rep_movs32(edx, edx + 4u, 0xAu - i);
 					MEM32(ebx - 4u) = ebp;
 				}
 				edx += 4u;
-				eax++;
-			} while ((int32_t)eax < 0xA);
+				i++;
+			} while ((int32_t)i < 0xA);
 		}
 		t1 = stack;
 		ebx += 0x9Cu;
@@ -85,7 +85,7 @@ void ComponentFamilyRegister(void)
    calling ComponentSlotCompact. */
 void ComponentRemoveTrigger(uint32_t component_handle, uint32_t trigger_handle, uint32_t destroy)
 {
-	uint32_t component_handle_2 = 0, eax = 0, ecx = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, trigger_handle_3 = 0;
+	uint32_t component_handle_2 = 0, eax = 0, ecx = 0, edi = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, trigger_handle_3 = 0;
 
 	component_handle_2 = component_handle;
 	if (component_handle_2 != GameObjectLastHandle)
@@ -103,22 +103,22 @@ void ComponentRemoveTrigger(uint32_t component_handle, uint32_t trigger_handle, 
 		else
 			eax = GameObjectLastObject;
 		ecx = edi + eax + 0x44u;
-		esi = 0u;
+		i = 0u;
 		eax = ecx + 0x48u;
 		do
 		{
 			if (MEM32(eax) == trigger_handle_3)
 			{
-				MEM32(ecx + esi * 4u + 0x48u) = 0u;
+				MEM32(ecx + i * 4u + 0x48u) = 0u;
 				TriggerSetOwner(trigger_handle_3, 0u);
 				if (destroy != 0u)
 					GameObjectDestroy(trigger_handle_3, &ignored_3, &ignored, &ignored_2);
 				ComponentSlotCompact(component_handle_2);
 				return;
 			}
-			esi++;
+			i++;
 			eax += 4u;
-		} while ((int32_t)esi < 0xA);
+		} while ((int32_t)i < 0xA);
 		edi += 0x9Cu;
 		if ((int32_t)edi >= 0x9C0)
 			return;

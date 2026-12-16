@@ -151,12 +151,12 @@ uint32_t vcTexture_Create(uint32_t edx)
    at +8) and frees the list and the record. */
 uint32_t vcTexture_Destroy(uint32_t edx, uint32_t texture)
 {
-	uint32_t eax = 0, edi = 0, vc_texture = 0;
+	uint32_t eax = 0, i = 0, vc_texture = 0;
 
 	vc_texture = texture;
 	TextureMemoryUsed = (uint32_t)TextureMemoryUsed - vcTexture_memory_size(vc_texture);
 	edx = TextureReleaseResource(edx, vc_texture);
-	edi = 0u;
+	i = 0u;
 	if (vcTexture_object_count(vc_texture) <= 0)
 	{
 		g_edx = edx;
@@ -170,9 +170,9 @@ uint32_t vcTexture_Destroy(uint32_t edx, uint32_t texture)
 	do
 	{
 		edx = vcTexture_objects(vc_texture);
-		vcObjectRelease(MEM32(edx + edi * 4u));
-		edi++;
-	} while ((int32_t)edi < vcTexture_object_count(vc_texture));
+		vcObjectRelease(MEM32(edx + i * 4u));
+		i++;
+	} while ((int32_t)i < vcTexture_object_count(vc_texture));
 	g_edx = edx;
 	x86_call(crt_free, 0x00117FA0u, 1, vcTexture_objects(vc_texture));
 	edx = g_edx;
@@ -186,20 +186,20 @@ uint32_t vcTexture_Destroy(uint32_t edx, uint32_t texture)
    hands back the changed bits it was given with theirs. */
 uint32_t vcTexture_Collect(uint32_t texture, uint32_t changed, uint32_t list)
 {
-	uint32_t eax = 0, ebx = 0, esi = 0, vc_collect_list = 0, vc_texture = 0;
+	uint32_t eax = 0, ebx = 0, i = 0, vc_collect_list = 0, vc_texture = 0;
 
 	vc_texture = texture;
-	esi = 0u;
+	i = 0u;
 	if (vcTexture_object_count(vc_texture) <= 0)
 		return changed;
 	ebx = changed;
 	vc_collect_list = list;
 	do
 	{
-		eax = vcObjectCollectChanged(MEM32(vcTexture_objects(vc_texture) + esi * 4u), vc_collect_list);
+		eax = vcObjectCollectChanged(MEM32(vcTexture_objects(vc_texture) + i * 4u), vc_collect_list);
 		ebx |= eax;
-		esi++;
-	} while ((int32_t)esi < vcTexture_object_count(vc_texture));
+		i++;
+	} while ((int32_t)i < vcTexture_object_count(vc_texture));
 	return ebx;
 }
 
@@ -213,7 +213,7 @@ uint32_t vcTexture_GetSize(uint32_t texture)
    0xC, and 4 from version 6) and reloads each object in its list. Hands back 1. */
 uint32_t vcTexture_Reload(uint32_t file, uint32_t version, uint32_t texture)
 {
-	uint32_t esi = 0, file_2 = 0, vc_texture = 0, version_2 = 0;
+	uint32_t file_2 = 0, i = 0, vc_texture = 0, version_2 = 0;
 
 	file_2 = file;
 	version_2 = version;
@@ -223,14 +223,14 @@ uint32_t vcTexture_Reload(uint32_t file, uint32_t version, uint32_t texture)
 	if (version_2 >= 6u)
 		vcFileSkip(file_2, 4u);
 	vc_texture = texture;
-	esi = 0u;
+	i = 0u;
 	if (vcTexture_object_count(vc_texture) > 0)
 	{
 		do
 		{
-			vcObjectReload(file_2, MEM32(vcTexture_objects(vc_texture) + esi * 4u));
-			esi++;
-		} while ((int32_t)esi < vcTexture_object_count(vc_texture));
+			vcObjectReload(file_2, MEM32(vcTexture_objects(vc_texture) + i * 4u));
+			i++;
+		} while ((int32_t)i < vcTexture_object_count(vc_texture));
 	}
 	return 1u;
 }
@@ -311,7 +311,7 @@ void vcTextureGetRect(uint32_t handle, uint32_t rect)
 /* Releases the texture's frames and allocates the list again with the count given. */
 void vcTextureSetFrameCount(uint32_t edx, uint32_t handle, uint32_t count)
 {
-	uint32_t count_2 = 0, eax = 0, edi = 0, esi = 0, handle_2 = 0;
+	uint32_t count_2 = 0, eax = 0, esi = 0, handle_2 = 0, i = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -342,15 +342,15 @@ void vcTextureSetFrameCount(uint32_t edx, uint32_t handle, uint32_t count)
 		MEM32(esi + 8u) = count_2;
 		return;
 	}
-	edi = 0u;
+	i = 0u;
 	if ((int32_t)MEM32(esi + 8u) > 0)
 	{
 		do
 		{
 			edx = MEM32(esi + 0x10u);
-			vcObjectRelease(MEM32(edx + edi * 4u));
-			edi++;
-		} while ((int32_t)edi < (int32_t)MEM32(esi + 8u));
+			vcObjectRelease(MEM32(edx + i * 4u));
+			i++;
+		} while ((int32_t)i < (int32_t)MEM32(esi + 8u));
 	}
 	g_edx = edx;
 	x86_call(crt_free, 0x00118270u, 1, MEM32(esi + 0x10u));
@@ -428,7 +428,7 @@ typedef volatile struct
 uint32_t vcTexture_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
 	vcTexture_Load_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, frame = 0;
+	uint32_t eax = 0, ebp = 0, edi = 0, edx = 0, esi = 0, frame = 0, i = 0;
 
 	g_esp = g_esp - 0x60u;
 	frame = g_esp;
@@ -457,15 +457,15 @@ uint32_t vcTexture_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t ar
 	vcTextureSetFrameCount(edx, local->at_44[0], local->at_4C[0]);
 	if (ebp >= 6u)
 		vcFileReadU32(edi, esi + 0xCu);
-	ebx = 0u;
+	i = 0u;
 	if ((int32_t)MEM32(esi + 8u) > 0)
 	{
 		do
 		{
 			eax = vcObjectLoad(edi);
-			MEM32(MEM32(esi + 0x10u) + ebx * 4u) = eax;
-			ebx++;
-		} while ((int32_t)ebx < (int32_t)MEM32(esi + 8u));
+			MEM32(MEM32(esi + 0x10u) + i * 4u) = eax;
+			i++;
+		} while ((int32_t)i < (int32_t)MEM32(esi + 8u));
 	}
 	if (ebp < 6u)
 	{
@@ -553,7 +553,7 @@ typedef volatile struct
 uint32_t vcTexture_LoadChunk(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
 	vcTexture_LoadChunk_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, frame = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, edx = 0, esi = 0, frame = 0, i = 0;
 	uint32_t saved_eax = 0;
 	uint32_t t1 = 0, t2 = 0;
 
@@ -583,7 +583,7 @@ uint32_t vcTexture_LoadChunk(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32
 	edx = local->at_0;
 	g_edx = edx;
 	eax = x86_call(D3DDevice_CreateTexture2, 0x0013EBF7u, 7, MEM32(ebp), MEM32(edi + 0x1Cu), 1u, MEM32(ebx), 0u, edx, 3u);
-	ebp = 0u;
+	i = 0u;
 	saved_eax = eax;
 	if (eax == 0u)
 	{
@@ -591,19 +591,19 @@ uint32_t vcTexture_LoadChunk(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32
 		return 0u;
 	}
 	t1 = MEM32(ebx);
-	MEM32(edi + 0x20u) = ebp;
+	MEM32(edi + 0x20u) = i;
 	if ((int32_t)t1 > 0)
 	{
 		do
 		{
-			x86_call(D3DTexture_LockRect, 0x0013EC23u, 5, eax, ebp, frame + 4u, 0u, 0u);
+			x86_call(D3DTexture_LockRect, 0x0013EC23u, 5, eax, i, frame + 4u, 0u, 0u);
 			vcFileReadU32(esi, frame + 0x1Cu);
 			vcFileReadIfOpen(esi, local->at_8, local->at_1C[0]);
 			MEM32(edi + 0x20u) = MEM32(edi + 0x20u) + local->at_1C[0];
 			t2 = MEM32(ebx);
 			eax = saved_eax;
-			ebp++;
-		} while ((int32_t)ebp < (int32_t)t2);
+			i++;
+		} while ((int32_t)i < (int32_t)t2);
 	}
 	MEM32(edi + 0x24u) = eax;
 	g_esp = g_esp + 0x2Cu;

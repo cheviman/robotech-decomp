@@ -118,7 +118,7 @@ typedef volatile struct
 void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 {
 	vcSkySceneDraw_Locals *local = NULL;
-	uint32_t camera_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t camera_2 = 0, d3_d__dirty_flags = 0, d3_d__dirty_flags_2 = 0, eax = 0, ebx = 0, edi = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	uint32_t stack_AC = 0, stack_B8 = 0;
 	float stack = 0, stack_B0 = 0, stack_B4 = 0;
 	float position = 0, position_2 = 0, position_3 = 0;
@@ -231,24 +231,24 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 	eax = 3u;
 	if (vcRenderTextureStageStates(3) != 3u)
 	{
-		ecx = D3D__DirtyFlags | ebx;
+		d3_d__dirty_flags_2 = D3D__DirtyFlags | ebx;
 		vcRenderTextureStageStates(3) = eax;
-		D3D__DirtyFlags = ecx;
+		D3D__DirtyFlags = d3_d__dirty_flags_2;
 		D3D__TextureState(3) = eax;
 	}
 	if (vcRenderTextureStageStates(4) != eax)
 	{
-		ecx = D3D__DirtyFlags | ebx;
+		d3_d__dirty_flags_2 = D3D__DirtyFlags | ebx;
 		vcRenderTextureStageStates(4) = eax;
-		D3D__DirtyFlags = ecx;
+		D3D__DirtyFlags = d3_d__dirty_flags_2;
 		D3D__TextureState(4) = eax;
 	}
 	eax = 4u;
 	if (vcRenderTextureStageStates(8) != 4u)
 	{
-		ecx = D3D__DirtyFlags | ebx;
+		d3_d__dirty_flags_2 = D3D__DirtyFlags | ebx;
 		vcRenderTextureStageStates(8) = eax;
-		D3D__DirtyFlags = ecx;
+		D3D__DirtyFlags = d3_d__dirty_flags_2;
 		D3D__TextureState(8) = eax;
 	}
 	x86_call(D3DDevice_DrawVertices, 0x001372F7u, 3, 5u, 0u, 0x1E6u);
@@ -256,23 +256,23 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 	eax = 2u;
 	if (vcRenderTextureStageStates(4) != 2u)
 	{
-		ecx = D3D__DirtyFlags | ebx;
+		d3_d__dirty_flags_2 = D3D__DirtyFlags | ebx;
 		vcRenderTextureStageStates(4) = eax;
-		D3D__DirtyFlags = ecx;
+		D3D__DirtyFlags = d3_d__dirty_flags_2;
 		D3D__TextureState(4) = eax;
 	}
 	if (vcRenderTextureStageStates(3) != eax)
 	{
-		ecx = D3D__DirtyFlags | ebx;
+		d3_d__dirty_flags_2 = D3D__DirtyFlags | ebx;
 		vcRenderTextureStageStates(3) = eax;
-		D3D__DirtyFlags = ecx;
+		D3D__DirtyFlags = d3_d__dirty_flags_2;
 		D3D__TextureState(3) = eax;
 	}
 	if (vcRenderTextureStageStates(8) != ebx)
 	{
-		eax = D3D__DirtyFlags | ebx;
+		d3_d__dirty_flags = D3D__DirtyFlags | ebx;
 		vcRenderTextureStageStates(8) = ebx;
-		D3D__DirtyFlags = eax;
+		D3D__DirtyFlags = d3_d__dirty_flags;
 		D3D__TextureState(8) = ebx;
 	}
 	g_esp = g_esp + 0x94u;

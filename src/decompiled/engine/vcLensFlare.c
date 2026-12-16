@@ -275,7 +275,7 @@ typedef volatile struct
 void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_esi)
 {
 	LensFlareDraw_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, screen_quad_list_entry = 0;
 	uint32_t stack_78 = 0;
 	float stack = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
@@ -427,14 +427,14 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 		*p_ecx = ecx;
 		return;
 	}
-	esi = ScreenQuadList_VA;
+	screen_quad_list_entry = ScreenQuadList_VA;
 	for (;;)
 	{
 		if ((double)local->at_1C > 0.0)
 		{
 			f0 = (double)local->at_1C;
 			local->at_0.u = ecx;
-			local->at_0.f = (float)x87_round(f0 * FLOAT_AT(esi + 4u));
+			local->at_0.f = (float)x87_round(f0 * FLOAT_AT(screen_quad_list_entry + 4u));
 			VectorScale(frame + 0x64u, frame + 0x40u, local->at_0.u);
 			local->at_24[1] = frame + 0x64u;
 			local->at_24[2] = frame + 0x34u;
@@ -451,38 +451,38 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 			local->at_74 = x87_ftol((double)local->at_58[0]);
 			local->at_14[0] = x87_ftol(f0);
 		}
-		MEMF(MEM32(esi) * 0x3Cu + edi + 0x38u) = (float)x87_round((double)local->at_30 * FLOAT_AT(esi + 8u));
-		edi = MEM32(esi + 0xCu);
+		MEMF(MEM32(screen_quad_list_entry) * 0x3Cu + edi + 0x38u) = (float)x87_round((double)local->at_30 * FLOAT_AT(screen_quad_list_entry + 8u));
+		edi = MEM32(screen_quad_list_entry + 0xCu);
 		ecx = edi >> 24;
 		local->at_24[2] = ecx;
 		f0 = (double)(int32_t)local->at_24[2];
 		if ((int32_t)ecx < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
-		edx = MEM32(esi) * 0x3Cu;
+		edx = MEM32(screen_quad_list_entry) * 0x3Cu;
 		eax = (x87_ftol(x87_round(f0 * x87_float(local->at_20.u))) << 24) | (edi & 0xFFFFFFu);
 		edi = local->at_14[1];
 		local->at_0.u = eax;
 		UiElementSetColor(edx + edi + 0x20u, local->at_0.u);
 		ecx = ScreenQuadListCount;
-		ebx = local->at_78.u;
+		i = local->at_78.u;
 		eax = ecx - 2u;
-		if (ebx == eax || ebx == ecx - 1u)
+		if (i == eax || i == ecx - 1u)
 		{
-			if (esi != ScreenQuadList_VA)
+			if (screen_quad_list_entry != ScreenQuadList_VA)
 			{
 				ecx--;
-				if (ebx != ecx)
+				if (i != ecx)
 				{
-					if (ebx == eax)
+					if (i == eax)
 					{
 						local->at_78.u = (int32_t)(MEM32(ebp + 0x2C8u) - MEM32(ebp + 0x2C0u)) >> 1;
 						f0 = (double)(int32_t)local->at_78.u;
 						f1 = (double)(int32_t)local->at_74;
 						if (!(f1 <= f0))
-							MEMF(MEM32(esi) * 0x3Cu + edi + 0x38u) = (float)x87_round(x87_round(x87_round(1.0 - x87_round(x87_round(f1 - f0) / f0)) * 0.8f) + 0.7f);
+							MEMF(MEM32(screen_quad_list_entry) * 0x3Cu + edi + 0x38u) = (float)x87_round(x87_round(x87_round(1.0 - x87_round(x87_round(f1 - f0) / f0)) * 0.8f) + 0.7f);
 						else
-							MEMF(MEM32(esi) * 0x3Cu + edi + 0x38u) = (float)x87_round(x87_round(x87_round(f1 / f0) * 0.8f) + 0.7f);
-						ecx = MEM32(esi) * 0x3Cu;
+							MEMF(MEM32(screen_quad_list_entry) * 0x3Cu + edi + 0x38u) = (float)x87_round(x87_round(x87_round(f1 / f0) * 0.8f) + 0.7f);
+						ecx = MEM32(screen_quad_list_entry) * 0x3Cu;
 						local->at_0.f = (float)(double)(int32_t)local->at_14[0];
 						stack = (float)(double)(int32_t)local->at_74;
 						stack_78 = ecx + edi + 0x20u;
@@ -495,7 +495,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 					local->at_78.f = (float)(double)(int32_t)local->at_74;
 					local->at_24[2] = eax;
 					ecx = local->at_78.u;
-					eax = MEM32(esi) * 0x3Cu + edi + 0x20u;
+					eax = MEM32(screen_quad_list_entry) * 0x3Cu + edi + 0x20u;
 					local->at_0.f = (float)x87_round(x87_round(x87_float(local->at_78.u) / (double)(int32_t)local->at_24[2]) * 3.6e+02);
 					QuadDrawRotated(eax, ecx, float_to_bits((float)(double)(int32_t)local->at_14[0]), local->at_0.u, &ignored, &ecx);
 				}
@@ -506,34 +506,34 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 				local->at_78.f = (float)(double)(int32_t)local->at_74;
 				local->at_24[2] = edx;
 				eax = local->at_78.u;
-				edx = MEM32(esi) * 0x3Cu + edi + 0x20u;
+				edx = MEM32(screen_quad_list_entry) * 0x3Cu + edi + 0x20u;
 				local->at_0.f = (float)x87_round(x87_round(x87_float(local->at_78.u) / (double)(int32_t)local->at_24[2]) * -1.8e+02);
 				QuadDrawRotated(edx, eax, float_to_bits((float)(double)(int32_t)local->at_14[0]), local->at_0.u, &ignored, &ecx);
 			}
 		}
-		else if (esi == ScreenQuadList_VA)
+		else if (screen_quad_list_entry == ScreenQuadList_VA)
 		{
 			edx = MEM32(ebp + 0x2C8u) - MEM32(ebp + 0x2C0u);
 			local->at_78.f = (float)(double)(int32_t)local->at_74;
 			local->at_24[2] = edx;
 			eax = local->at_78.u;
-			edx = MEM32(esi) * 0x3Cu + edi + 0x20u;
+			edx = MEM32(screen_quad_list_entry) * 0x3Cu + edi + 0x20u;
 			local->at_0.f = (float)x87_round(x87_round(x87_float(local->at_78.u) / (double)(int32_t)local->at_24[2]) * -1.8e+02);
 			QuadDrawRotated(edx, eax, float_to_bits((float)(double)(int32_t)local->at_14[0]), local->at_0.u, &ignored, &ecx);
 		}
 		else
 		{
-			eax = MEM32(esi) * 0x3Cu;
+			eax = MEM32(screen_quad_list_entry) * 0x3Cu;
 			local->at_0.f = (float)(double)(int32_t)local->at_14[0];
 			stack = (float)(double)(int32_t)local->at_74;
 			stack_78 = eax + edi + 0x20u;
 			QuadDrawClipped(stack_78, float_to_bits(stack), local->at_0.u, &ignored, &ecx, &ignored_2);
 		}
 		eax = ScreenQuadListCount;
-		ebx++;
-		esi += 0x10u;
-		local->at_78.u = ebx;
-		if ((int32_t)eax <= (int32_t)ebx)
+		i++;
+		screen_quad_list_entry += 0x10u;
+		local->at_78.u = i;
+		if ((int32_t)eax <= (int32_t)i)
 			break;
 		edi = local->at_14[1];
 	}
@@ -549,7 +549,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
    to LensFlareElementSetObject), and from version 1 on one word more (+0x14C). Hands back 1. */
 uint32_t vcLensFlare_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t object)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, file_2 = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, file_2 = 0, i = 0;
 	uint32_t saved_object = 0, saved_version = 0, saved_handle = 0;
 
 	saved_handle = handle;
@@ -558,18 +558,18 @@ uint32_t vcLensFlare_Load(uint32_t handle, uint32_t file, uint32_t version, uint
 	ebx = object;
 	file_2 = file;
 	vcFileReadU32s(file_2, ebx, 3u);
-	esi = 0u;
+	i = 0u;
 	ebx += 0xCu;
 	do
 	{
 		vcObjectRelease(MEM32(ebx));
 		eax = vcObjectLoad(file_2);
 		edi = eax;
-		LensFlareElementSetObject(saved_handle, edi, esi);
+		LensFlareElementSetObject(saved_handle, edi, i);
 		vcObjectRelease(edi);
-		esi++;
+		i++;
 		ebx += 4u;
-	} while ((int32_t)esi < 5);
+	} while ((int32_t)i < 5);
 	if (saved_version != 0u)
 		vcFileReadU32(file_2, saved_object + 0x14Cu);
 	return 1u;

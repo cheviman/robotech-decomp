@@ -320,14 +320,14 @@ void SceneObjectInsertIntoTrees(uint32_t handle)
 void SceneObjectListAdd(uint32_t edx, uint32_t esi, uint32_t edi)
 {
 	uint8_t eax_2 = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, frame = 0, ignored = 0, ignored_3 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, frame = 0, i = 0, ignored = 0, ignored_3 = 0;
 	double f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	if ((MEM8(edx + 0x2Cu) & 1u) == 0u)
 	{
-		eax = 0u;
+		i = 0u;
 		if ((int32_t)MEM32(esi + 0x50u) > 0)
 		{
 			ecx = MEM32(esi + 0x54u);
@@ -339,8 +339,8 @@ void SceneObjectListAdd(uint32_t edx, uint32_t esi, uint32_t edi)
 					return;
 				}
 				ecx += 4u;
-				eax++;
-			} while ((int32_t)eax < (int32_t)MEM32(esi + 0x50u));
+				i++;
+			} while ((int32_t)i < (int32_t)MEM32(esi + 0x50u));
 		}
 		eax_2 = (uint8_t)MEM32(edx + 0x24u);
 		if ((eax_2 & 4u) == 0u)
@@ -375,7 +375,7 @@ void SceneObjectListAdd(uint32_t edx, uint32_t esi, uint32_t edi)
 		g_esp = g_esp + 0xCu;
 		return;
 	}
-	eax = 0u;
+	i = 0u;
 	if ((int32_t)MEM32(esi + 0x58u) > 0)
 	{
 		ecx = MEM32(esi + 0x5Cu);
@@ -387,8 +387,8 @@ void SceneObjectListAdd(uint32_t edx, uint32_t esi, uint32_t edi)
 				return;
 			}
 			ecx += 4u;
-			eax++;
-		} while ((int32_t)eax < (int32_t)MEM32(esi + 0x58u));
+			i++;
+		} while ((int32_t)i < (int32_t)MEM32(esi + 0x58u));
 	}
 	eax = vcObjectAddRef(edi);
 	MEM32(MEM32(esi + 0x4Cu) + MEM32(esi + 0x44u) * 4u) = eax;
@@ -779,7 +779,7 @@ typedef volatile struct
 uint32_t ObjectArrayFilterValidObjects(uint32_t count, uint32_t handles, uint32_t sphere)
 {
 	ObjectArrayFilterValidObjects_Locals *local = NULL;
-	uint32_t count_2 = 0, eax = 0, ebx = 0, esi = 0, frame = 0, handles_2 = 0;
+	uint32_t count_2 = 0, eax = 0, ebx = 0, frame = 0, handles_2 = 0, i = 0;
 	uint32_t stack = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -787,13 +787,13 @@ uint32_t ObjectArrayFilterValidObjects(uint32_t count, uint32_t handles, uint32_
 	local = (ObjectArrayFilterValidObjects_Locals *)XBOX_PTR(frame);
 	count_2 = count;
 	ebx = 0u;
-	esi = 0u;
+	i = 0u;
 	handles_2 = handles;
 	if ((int32_t)count_2 > 0)
 	{
 		do
 		{
-			eax = MEM32(handles_2 + esi * 4u);
+			eax = MEM32(handles_2 + i * 4u);
 			if (eax == 0u)
 				break;
 			if (eax != vcObjectCacheHandle)
@@ -818,22 +818,22 @@ uint32_t ObjectArrayFilterValidObjects(uint32_t count, uint32_t handles, uint32_
 				eax = SphereIntersectClassify(frame, sphere);
 				if (eax == 0u)
 				{
-					stack = MEM32(handles_2 + esi * 4u);
+					stack = MEM32(handles_2 + i * 4u);
 					vcObjectRelease(stack);
 				}
 				else
 				{
-					MEM32(handles_2 + ebx * 4u) = MEM32(handles_2 + esi * 4u);
+					MEM32(handles_2 + ebx * 4u) = MEM32(handles_2 + i * 4u);
 					ebx++;
 				}
 			}
 			else
 			{
-				stack = MEM32(handles_2 + esi * 4u);
+				stack = MEM32(handles_2 + i * 4u);
 				vcObjectRelease(stack);
 			}
-			esi++;
-		} while ((int32_t)esi < (int32_t)count_2);
+			i++;
+		} while ((int32_t)i < (int32_t)count_2);
 	}
 	if ((int32_t)ebx < (int32_t)count_2)
 		x86_rep_stos32(handles_2 + ebx * 4u, 0u, count_2 - ebx);
@@ -1123,17 +1123,17 @@ uint32_t LightStateArrayClear(void)
    index and calls D3DDevice_LightEnable for it. */
 void LightsDisableAll(void)
 {
-	uint32_t edi = 0, esi = 0;
+	uint32_t edi = 0, i = 0;
 
 	edi = 0u;
-	esi = 0u;
+	i = 0u;
 	do
 	{
-		x86_call(D3DDevice_LightEnable, 0x0013D23Du, 2, esi, edi);
-		LightEnabled(esi) = edi;
-		LightHandles(esi) = edi;
-		esi++;
-	} while ((int32_t)esi < 8);
+		x86_call(D3DDevice_LightEnable, 0x0013D23Du, 2, i, edi);
+		LightEnabled(i) = edi;
+		LightHandles(i) = edi;
+		i++;
+	} while ((int32_t)i < 8);
 }
 
 typedef volatile struct
@@ -1209,7 +1209,7 @@ typedef volatile struct
 void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t count)
 {
 	LightEnableFromObjectLists_Locals *local = NULL;
-	uint32_t count_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, more_lights_2 = 0;
+	uint32_t count_2 = 0, d3_d__dirty_flags = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, i = 0, i_2 = 0, i_3 = 0, light_enabled_index = 0, light_handle_index = 0, light_handle_index_2 = 0, light_handle_index_3 = 0, more_lights_2 = 0;
 	uint32_t stack = 0;
 	uint32_t t1 = 0;
 
@@ -1217,7 +1217,7 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 	frame = g_esp;
 	local = (LightEnableFromObjectLists_Locals *)XBOX_PTR(frame);
 	count_2 = count;
-	esi = 0u;
+	i = 0u;
 	local->at_0[0] = 0u;
 	local->at_0[1] = 0u;
 	local->at_0[2] = 0u;
@@ -1232,46 +1232,46 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 		eax = 0u;
 		if (vcRenderStates(102) != eax)
 		{
-			ecx = D3D__DirtyFlags | 0x1200u;
+			d3_d__dirty_flags = D3D__DirtyFlags | 0x1200u;
 			vcRenderStates(102) = eax;
-			D3D__DirtyFlags = ecx;
+			D3D__DirtyFlags = d3_d__dirty_flags;
 			D3D__RenderState(102) = eax;
 		}
 		g_esp = g_esp + 0x20u;
 		return;
 	}
 	ebx = lights;
-	if (ebx != esi)
+	if (ebx != i)
 	{
 		edx = ebx;
-		if ((int32_t)esi < (int32_t)count_2)
+		if ((int32_t)i < (int32_t)count_2)
 		{
 			do
 			{
 				ecx = MEM32(edx);
 				if (ecx == 0u)
 					break;
-				eax = 0u;
+				light_handle_index = 0u;
 				do
 				{
-					if (LightHandles(eax) == ecx)
+					if (LightHandles(light_handle_index) == ecx)
 					{
-						if (eax == 0xFFFFFFFFu)
+						if (light_handle_index == 0xFFFFFFFFu)
 							break;
-						MEM32(frame + eax * 4u) = 1u;
+						MEM32(frame + light_handle_index * 4u) = 1u;
 						break;
 					}
-					eax++;
-				} while ((int32_t)eax < 8);
+					light_handle_index++;
+				} while ((int32_t)light_handle_index < 8);
 				edx += 4u;
-				esi++;
-			} while ((int32_t)esi < (int32_t)count);
+				i++;
+			} while ((int32_t)i < (int32_t)count);
 		}
 	}
 	more_lights_2 = more_lights;
 	if (more_lights_2 != 0u)
 	{
-		esi = 0u;
+		i = 0u;
 		edx = more_lights_2;
 		if ((int32_t)count > 0)
 		{
@@ -1280,26 +1280,26 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 				ecx = MEM32(edx);
 				if (ecx == 0u)
 					break;
-				eax = 0u;
+				light_handle_index = 0u;
 				do
 				{
-					if (LightHandles(eax) == ecx)
+					if (LightHandles(light_handle_index) == ecx)
 					{
-						if (eax == 0xFFFFFFFFu)
+						if (light_handle_index == 0xFFFFFFFFu)
 							break;
-						MEM32(frame + eax * 4u) = 1u;
+						MEM32(frame + light_handle_index * 4u) = 1u;
 						break;
 					}
-					eax++;
-				} while ((int32_t)eax < 8);
+					light_handle_index++;
+				} while ((int32_t)light_handle_index < 8);
 				edx += 4u;
-				esi++;
-			} while ((int32_t)esi < (int32_t)count);
+				i++;
+			} while ((int32_t)i < (int32_t)count);
 		}
 	}
 	if (ebx != 0u)
 	{
-		edi = 0u;
+		i_3 = 0u;
 		if ((int32_t)count > 0)
 		{
 			do
@@ -1307,27 +1307,27 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 				eax = MEM32(ebx);
 				if (eax == 0u)
 					break;
-				ecx = 0u;
+				light_handle_index_3 = 0u;
 				for (;;)
 				{
-					if (LightHandles(ecx) == eax)
+					if (LightHandles(light_handle_index_3) == eax)
 					{
-						if (ecx != 0xFFFFFFFFu)
+						if (light_handle_index_3 != 0xFFFFFFFFu)
 							break;
 					}
 					else
 					{
-						ecx++;
-						if ((int32_t)ecx < 8)
+						light_handle_index_3++;
+						if ((int32_t)light_handle_index_3 < 8)
 							continue;
 					}
-					esi = 0u;
+					light_handle_index_2 = 0u;
 					for (;;)
 					{
-						if (MEM32(frame + esi * 4u) != 0u)
+						if (MEM32(frame + light_handle_index_2 * 4u) != 0u)
 						{
-							esi++;
-							if ((int32_t)esi >= 8)
+							light_handle_index_2++;
+							if ((int32_t)light_handle_index_2 >= 8)
 								break;
 							continue;
 						}
@@ -1345,22 +1345,22 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 						}
 						else
 							edx = vcObjectCacheData;
-						LightSetFromObject(edx, esi);
+						LightSetFromObject(edx, light_handle_index_2);
 						edx = MEM32(ebx);
-						MEM32(frame + esi * 4u) = 1u;
-						LightHandles(esi) = edx;
+						MEM32(frame + light_handle_index_2 * 4u) = 1u;
+						LightHandles(light_handle_index_2) = edx;
 						break;
 					}
 					break;
 				}
 				ebx += 4u;
-				edi++;
-			} while ((int32_t)edi < (int32_t)count);
+				i_3++;
+			} while ((int32_t)i_3 < (int32_t)count);
 		}
 	}
 	if (more_lights_2 != 0u)
 	{
-		ebx = 0u;
+		i_2 = 0u;
 		edi = more_lights_2;
 		if ((int32_t)count > 0)
 		{
@@ -1369,27 +1369,27 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 				eax = MEM32(edi);
 				if (eax == 0u)
 					break;
-				ecx = 0u;
+				light_handle_index_3 = 0u;
 				for (;;)
 				{
-					if (LightHandles(ecx) == eax)
+					if (LightHandles(light_handle_index_3) == eax)
 					{
-						if (ecx != 0xFFFFFFFFu)
+						if (light_handle_index_3 != 0xFFFFFFFFu)
 							break;
 					}
 					else
 					{
-						ecx++;
-						if ((int32_t)ecx < 8)
+						light_handle_index_3++;
+						if ((int32_t)light_handle_index_3 < 8)
 							continue;
 					}
-					esi = 0u;
+					light_handle_index_2 = 0u;
 					for (;;)
 					{
-						if (MEM32(frame + esi * 4u) != 0u)
+						if (MEM32(frame + light_handle_index_2 * 4u) != 0u)
 						{
-							esi++;
-							if ((int32_t)esi >= 8)
+							light_handle_index_2++;
+							if ((int32_t)light_handle_index_2 >= 8)
 								break;
 							continue;
 						}
@@ -1407,65 +1407,65 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 						}
 						else
 							edx = vcObjectCacheData;
-						LightSetFromObject(edx, esi);
+						LightSetFromObject(edx, light_handle_index_2);
 						edx = MEM32(edi);
-						MEM32(frame + esi * 4u) = 1u;
-						LightHandles(esi) = edx;
+						MEM32(frame + light_handle_index_2 * 4u) = 1u;
+						LightHandles(light_handle_index_2) = edx;
 						break;
 					}
 					break;
 				}
 				edi += 4u;
-				ebx++;
-			} while ((int32_t)ebx < (int32_t)count);
+				i_2++;
+			} while ((int32_t)i_2 < (int32_t)count);
 		}
 	}
-	esi = 0u;
+	light_enabled_index = 0u;
 	edi = 0u;
 	do
 	{
 		if ((int32_t)count <= (int32_t)edi)
 		{
-			eax = LightEnabled(esi);
+			eax = LightEnabled(light_enabled_index);
 			if (eax != 0u)
 			{
-				LightEnabled(esi) = 0u;
-				x86_call(D3DDevice_LightEnable, 0x0013D5BDu, 2, esi, 0u);
+				LightEnabled(light_enabled_index) = 0u;
+				x86_call(D3DDevice_LightEnable, 0x0013D5BDu, 2, light_enabled_index, 0u);
 			}
 		}
 		else
 		{
-			t1 = MEM32(frame + esi * 4u);
-			eax = LightEnabled(esi);
+			t1 = MEM32(frame + light_enabled_index * 4u);
+			eax = LightEnabled(light_enabled_index);
 			if (t1 == 0u)
 			{
 				if (eax != 0u)
 				{
-					LightEnabled(esi) = 0u;
-					x86_call(D3DDevice_LightEnable, 0x0013D5BDu, 2, esi, 0u);
+					LightEnabled(light_enabled_index) = 0u;
+					x86_call(D3DDevice_LightEnable, 0x0013D5BDu, 2, light_enabled_index, 0u);
 				}
 			}
 			else
 			{
 				if (eax == 0u)
 				{
-					LightEnabled(esi) = 1u;
-					x86_call(D3DDevice_LightEnable, 0x0013D593u, 2, esi, 1u);
+					LightEnabled(light_enabled_index) = 1u;
+					x86_call(D3DDevice_LightEnable, 0x0013D593u, 2, light_enabled_index, 1u);
 				}
 				edi++;
 				stack = stack + 1u;
 			}
 		}
-		esi++;
-	} while ((int32_t)esi < 8);
+		light_enabled_index++;
+	} while ((int32_t)light_enabled_index < 8);
 	if ((int32_t)stack <= 0)
 	{
 		eax = 0u;
 		if (vcRenderStates(102) != eax)
 		{
-			ecx = D3D__DirtyFlags | 0x1200u;
+			d3_d__dirty_flags = D3D__DirtyFlags | 0x1200u;
 			vcRenderStates(102) = eax;
-			D3D__DirtyFlags = ecx;
+			D3D__DirtyFlags = d3_d__dirty_flags;
 			D3D__RenderState(102) = eax;
 		}
 		g_esp = g_esp + 0x20u;
@@ -1474,9 +1474,9 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 	eax = 1u;
 	if (vcRenderStates(102) != eax)
 	{
-		ecx = D3D__DirtyFlags | 0x1200u;
+		d3_d__dirty_flags = D3D__DirtyFlags | 0x1200u;
 		vcRenderStates(102) = eax;
-		D3D__DirtyFlags = ecx;
+		D3D__DirtyFlags = d3_d__dirty_flags;
 		D3D__RenderState(102) = eax;
 	}
 	g_esp = g_esp + 0x20u;

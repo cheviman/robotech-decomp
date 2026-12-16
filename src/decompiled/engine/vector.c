@@ -1293,7 +1293,7 @@ void Matrix3x3Invert(uint32_t out, uint32_t matrix)
    Matrix4x4Determinant and Matrix4x4Invert. */
 uint32_t Matrix4x4ExtractSubmatrix(uint32_t ecx, uint32_t matrix, uint32_t out, uint32_t row, uint32_t column)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, i = 0;
 	uint32_t stack = 0;
 
 	eax = ecx;
@@ -1313,25 +1313,25 @@ uint32_t Matrix4x4ExtractSubmatrix(uint32_t ecx, uint32_t matrix, uint32_t out, 
 		}
 		else
 			esi = ebx;
-		eax = 0u;
+		i = 0u;
 		do
 		{
-			if ((int32_t)edi <= (int32_t)eax)
+			if ((int32_t)edi <= (int32_t)i)
 			{
-				if ((int32_t)edi < (int32_t)eax)
-					edx = eax - 1u;
+				if ((int32_t)edi < (int32_t)i)
+					edx = i - 1u;
 			}
 			else
-				edx = eax;
-			if (ecx_2 != ebp && eax != edi)
+				edx = i;
+			if (ecx_2 != ebp && i != edi)
 			{
-				MEM32(out + (esi + edx) * 4u) = MEM32(matrix + (eax + ecx_2 * 4u) * 4u);
+				MEM32(out + (esi + edx) * 4u) = MEM32(matrix + (i + ecx_2 * 4u) * 4u);
 				ebp = row;
 				edi = column;
 				ebx = stack;
 			}
-			eax++;
-		} while ((int32_t)eax < 4);
+			i++;
+		} while ((int32_t)i < 4);
 		ebx += 3u;
 		ecx_2++;
 		stack = ebx;
@@ -1349,7 +1349,7 @@ typedef volatile struct
 double Matrix4x4Determinant(uint32_t ecx, uint32_t matrix)
 {
 	Matrix4x4Determinant_Locals *local = NULL;
-	uint32_t esi = 0, frame = 0, matrix_2 = 0;
+	uint32_t frame = 0, i = 0, matrix_2 = 0;
 	double f0 = 0, f1 = 0;
 
 	g_esp = g_esp - 0x24u;
@@ -1358,14 +1358,14 @@ double Matrix4x4Determinant(uint32_t ecx, uint32_t matrix)
 	f0 = 0.0f;
 	f1 = 1.0;
 	matrix_2 = matrix;
-	esi = 0u;
+	i = 0u;
 	do
 	{
-		ecx = Matrix4x4ExtractSubmatrix(ecx, matrix_2, frame, 0u, esi);
-		esi++;
-		f0 = x87_round(f0 + x87_round(x87_round(x87_round(x87_round(x87_round(x87_round(x87_round((double)local->at_0[8] * (double)local->at_0[4]) - x87_round((double)local->at_0[7] * (double)local->at_0[5])) * (double)local->at_0[0]) - x87_round(x87_round(x87_round((double)local->at_0[3] * (double)local->at_0[8]) - x87_round((double)local->at_0[6] * (double)local->at_0[5])) * (double)local->at_0[1])) + x87_round(x87_round(x87_round((double)local->at_0[3] * (double)local->at_0[7]) - x87_round((double)local->at_0[6] * (double)local->at_0[4])) * (double)local->at_0[2])) * FLOAT_AT(matrix_2 + esi * 4u - 4u)) * f1));
+		ecx = Matrix4x4ExtractSubmatrix(ecx, matrix_2, frame, 0u, i);
+		i++;
+		f0 = x87_round(f0 + x87_round(x87_round(x87_round(x87_round(x87_round(x87_round(x87_round((double)local->at_0[8] * (double)local->at_0[4]) - x87_round((double)local->at_0[7] * (double)local->at_0[5])) * (double)local->at_0[0]) - x87_round(x87_round(x87_round((double)local->at_0[3] * (double)local->at_0[8]) - x87_round((double)local->at_0[6] * (double)local->at_0[5])) * (double)local->at_0[1])) + x87_round(x87_round(x87_round((double)local->at_0[3] * (double)local->at_0[7]) - x87_round((double)local->at_0[6] * (double)local->at_0[4])) * (double)local->at_0[2])) * FLOAT_AT(matrix_2 + i * 4u - 4u)) * f1));
 		f1 = x87_round(f1 * -1.0);
-	} while ((int32_t)esi < 4);
+	} while ((int32_t)i < 4);
 	g_esp = g_esp + 0x24u;
 	return f0;
 }
@@ -1381,7 +1381,7 @@ typedef volatile struct
 void Matrix4x4Invert(uint32_t ecx, uint32_t out, uint32_t matrix)
 {
 	Matrix4x4Invert_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, frame = 0, matrix_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx_2 = 0, edx = 0, frame = 0, i = 0, j = 0, matrix_2 = 0;
 	uint32_t saved_out = 0;
 	uint32_t t1 = 0;
 	double f0 = 0, f1 = 0;
@@ -1396,17 +1396,17 @@ void Matrix4x4Invert(uint32_t ecx, uint32_t out, uint32_t matrix)
 	if (!(fabs(f0) < 0.0f))
 	{
 		f0 = x87_round(1.0 / f0);
-		edi = 0u;
+		i = 0u;
 		local->at_0[0] = eax;
 		do
 		{
 			ebx = local->at_0[0];
-			esi = 0u;
+			j = 0u;
 			do
 			{
 				ecx_2 = frame + 8u;
-				Matrix4x4ExtractSubmatrix(ecx_2, matrix_2, ecx_2, edi, esi);
-				t1 = (esi + edi) & 0x80000001u;
+				Matrix4x4ExtractSubmatrix(ecx_2, matrix_2, ecx_2, i, j);
+				t1 = (j + i) & 0x80000001u;
 				edx = t1;
 				f1 = x87_round(x87_round(x87_round(x87_round(x87_round((double)local->at_8[8] * (double)local->at_8[4]) - x87_round((double)local->at_8[7] * (double)local->at_8[5])) * (double)local->at_8[0]) - x87_round(x87_round(x87_round((double)local->at_8[3] * (double)local->at_8[8]) - x87_round((double)local->at_8[6] * (double)local->at_8[5])) * (double)local->at_8[1])) + x87_round(x87_round(x87_round((double)local->at_8[3] * (double)local->at_8[7]) - x87_round((double)local->at_8[6] * (double)local->at_8[4])) * (double)local->at_8[2]));
 				if ((int32_t)t1 < 0)
@@ -1414,11 +1414,11 @@ void Matrix4x4Invert(uint32_t ecx, uint32_t out, uint32_t matrix)
 				local->at_0[1] = 1u - (edx << 1);
 				ebx += 0x10u;
 				MEMF(ebx - 0x10u) = (float)x87_round(x87_round(f1 * (double)(int32_t)local->at_0[1]) * f0);
-				esi++;
-			} while ((int32_t)esi < 4);
+				j++;
+			} while ((int32_t)j < 4);
 			local->at_0[0] = local->at_0[0] + 4u;
-			edi++;
-		} while ((int32_t)edi < 4);
+			i++;
+		} while ((int32_t)i < 4);
 		g_esp = g_esp + 0x2Cu;
 		return;
 	}
@@ -1693,30 +1693,30 @@ void QuaternionToMatrix3x3(uint32_t matrix, uint32_t quaternion)
    sum is positive and otherwise the largest-diagonal branch. */
 void MatrixToQuaternion(uint32_t quaternion, uint32_t matrix)
 {
-	uint32_t edi = 0, edx = 0, esi = 0, matrix3x3 = 0, quaternion_2 = 0, quaternion_3 = 0;
+	uint32_t edi = 0, matrix3x3 = 0, matrix_to_quaternion_next_axis_index = 0, matrix_to_quaternion_next_axis_index_2 = 0, quaternion_2 = 0, quaternion_3 = 0;
 	double f0 = 0;
 
 	matrix3x3 = matrix;
 	f0 = x87_round(x87_round((double)Matrix3x3_yy(matrix3x3) + (double)Matrix3x3_xx(matrix3x3)) + (double)Matrix3x3_zz(matrix3x3));
 	if (!(f0 > 0.0f))
 	{
-		esi = 0u;
+		matrix_to_quaternion_next_axis_index = 0u;
 		if ((double)Matrix3x3_yy(matrix3x3) > (double)Matrix3x3_xx(matrix3x3))
-			esi = 1u;
-		if ((double)Matrix3x3_zz(matrix3x3) > FLOAT_AT((esi << 4) + matrix3x3))
-			esi = 2u;
-		edx = MatrixToQuaternionNextAxis(esi);
-		edi = MatrixToQuaternionNextAxis(edx);
+			matrix_to_quaternion_next_axis_index = 1u;
+		if ((double)Matrix3x3_zz(matrix3x3) > FLOAT_AT((matrix_to_quaternion_next_axis_index << 4) + matrix3x3))
+			matrix_to_quaternion_next_axis_index = 2u;
+		matrix_to_quaternion_next_axis_index_2 = MatrixToQuaternionNextAxis(matrix_to_quaternion_next_axis_index);
+		edi = MatrixToQuaternionNextAxis(matrix_to_quaternion_next_axis_index_2);
 		quaternion_3 = quaternion;
-		f0 = x87_round(sqrt(x87_round(x87_round(FLOAT_AT((esi << 4) + matrix3x3) - x87_round(FLOAT_AT((edi << 4) + matrix3x3) + FLOAT_AT(matrix3x3 + (edx << 4)))) + 1.0)));
-		MEMF(quaternion_3 + esi * 4u) = (float)x87_round(0.5 * f0);
+		f0 = x87_round(sqrt(x87_round(x87_round(FLOAT_AT((matrix_to_quaternion_next_axis_index << 4) + matrix3x3) - x87_round(FLOAT_AT((edi << 4) + matrix3x3) + FLOAT_AT(matrix3x3 + (matrix_to_quaternion_next_axis_index_2 << 4)))) + 1.0)));
+		MEMF(quaternion_3 + matrix_to_quaternion_next_axis_index * 4u) = (float)x87_round(0.5 * f0);
 		if (!(-0.0001f < f0) || !(f0 < 0.0001f))
 			f0 = x87_round(0.5 / f0);
 		else
 			f0 = 0.0f;
-		Quaternion_w(quaternion_3) = (float)x87_round(x87_round(FLOAT_AT(matrix3x3 + (edi * 3u + edx) * 4u) - FLOAT_AT(matrix3x3 + (edx * 3u + edi) * 4u)) * f0);
-		MEMF(quaternion_3 + edx * 4u) = (float)x87_round(x87_round(FLOAT_AT(matrix3x3 + (esi * 3u + edx) * 4u) + FLOAT_AT(matrix3x3 + (edx * 3u + esi) * 4u)) * f0);
-		MEMF(quaternion_3 + edi * 4u) = (float)x87_round(x87_round(FLOAT_AT(matrix3x3 + (esi * 3u + edi) * 4u) + FLOAT_AT(matrix3x3 + (edi * 3u + esi) * 4u)) * f0);
+		Quaternion_w(quaternion_3) = (float)x87_round(x87_round(FLOAT_AT(matrix3x3 + (edi * 3u + matrix_to_quaternion_next_axis_index_2) * 4u) - FLOAT_AT(matrix3x3 + (matrix_to_quaternion_next_axis_index_2 * 3u + edi) * 4u)) * f0);
+		MEMF(quaternion_3 + matrix_to_quaternion_next_axis_index_2 * 4u) = (float)x87_round(x87_round(FLOAT_AT(matrix3x3 + (matrix_to_quaternion_next_axis_index * 3u + matrix_to_quaternion_next_axis_index_2) * 4u) + FLOAT_AT(matrix3x3 + (matrix_to_quaternion_next_axis_index_2 * 3u + matrix_to_quaternion_next_axis_index) * 4u)) * f0);
+		MEMF(quaternion_3 + edi * 4u) = (float)x87_round(x87_round(FLOAT_AT(matrix3x3 + (matrix_to_quaternion_next_axis_index * 3u + edi) * 4u) + FLOAT_AT(matrix3x3 + (edi * 3u + matrix_to_quaternion_next_axis_index) * 4u)) * f0);
 		return;
 	}
 	quaternion_2 = quaternion;

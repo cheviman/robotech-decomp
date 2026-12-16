@@ -157,17 +157,17 @@ void vcObjectGetOrCreateByName(uint32_t name)
    first 16 dwords of the list. */
 uint32_t vcObjectListRelease(uint32_t list)
 {
-	uint32_t esi = 0, vc_object_list = 0;
+	uint32_t handle_index = 0, vc_object_list = 0;
 
 	vc_object_list = list;
-	esi = 0u;
+	handle_index = 0u;
 	if (vcObjectList_count(vc_object_list) > 0)
 	{
 		do
 		{
-			vcObjectRelease(vcObjectList_handles(vc_object_list)[(int32_t)esi]);
-			esi++;
-		} while ((int32_t)esi < vcObjectList_count(vc_object_list));
+			vcObjectRelease(vcObjectList_handles(vc_object_list)[(int32_t)handle_index]);
+			handle_index++;
+		} while ((int32_t)handle_index < vcObjectList_count(vc_object_list));
 	}
 	x86_rep_stos32(vc_object_list, 0u, 0x10u);
 	return 0u;
@@ -177,20 +177,20 @@ uint32_t vcObjectListRelease(uint32_t list)
    advances the index with wrap-around. */
 uint32_t vcObjectListGetNext(uint32_t list)
 {
-	uint32_t edx = 0, next = 0, vc_object_list = 0;
+	uint32_t handle_index = 0, next = 0, vc_object_list = 0;
 
 	vc_object_list = list;
 	next = vcObjectList_next(vc_object_list);
-	edx = x86_srem64((uint32_t)((int32_t)next >> 31), next, (uint32_t)vcObjectList_count(vc_object_list));
+	handle_index = x86_srem64((uint32_t)((int32_t)next >> 31), next, (uint32_t)vcObjectList_count(vc_object_list));
 	vcObjectList_next(vc_object_list) = next + 1u;
-	return vcObjectList_handles(vc_object_list)[(int32_t)edx];
+	return vcObjectList_handles(vc_object_list)[(int32_t)handle_index];
 }
 
 /* Creates a vcObject, calls SoundSlotSetObject and SoundObjectSetRange on it, then clones it arg1 times
    into the array at arg0 via vcObjectClone. */
 uint32_t vcObjectListCreate(uint32_t list, uint32_t count, uint32_t snd_name, uint32_t range_min, uint32_t range_max)
 {
-	uint32_t eax = 0, ebx = 0, edx = 0, esi = 0, vc_object_list = 0;
+	uint32_t eax = 0, ebx = 0, edx = 0, esi = 0, handle_index = 0, vc_object_list = 0;
 	uint32_t saved_count = 0, saved_list = 0;
 
 	saved_list = list;
@@ -205,7 +205,7 @@ uint32_t vcObjectListCreate(uint32_t list, uint32_t count, uint32_t snd_name, ui
 	vc_object_list = saved_list;
 	edx = saved_count;
 	eax = 0u;
-	esi = 0u;
+	handle_index = 0u;
 	vcObjectList_count(vc_object_list) = edx;
 	x86_rep_stos32(vc_object_list, 0u, 0x10u);
 	if ((int32_t)edx > 0)
@@ -213,10 +213,10 @@ uint32_t vcObjectListCreate(uint32_t list, uint32_t count, uint32_t snd_name, ui
 		do
 		{
 			eax = vcObjectClone(ebx);
-			vcObjectList_handles(vc_object_list)[(int32_t)esi] = eax;
+			vcObjectList_handles(vc_object_list)[(int32_t)handle_index] = eax;
 			eax = saved_count;
-			esi++;
-		} while ((int32_t)esi < (int32_t)eax);
+			handle_index++;
+		} while ((int32_t)handle_index < (int32_t)eax);
 	}
 	vcObjectList_next(vc_object_list) = 0;
 	g_eax = eax;
@@ -230,7 +230,7 @@ uint32_t vcObjectCacheFindNamedEntryIndex(uint32_t object_handle, uint32_t name)
 {
 	uint32_t carry = 0;
 	uint8_t ebx = 0, edx = 0;
-	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, esi = 0, object_handle_2 = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, i = 0, object_handle_2 = 0;
 	uint8_t t1 = 0, t3 = 0;
 	uint32_t t2 = 0;
 
@@ -250,7 +250,7 @@ uint32_t vcObjectCacheFindNamedEntryIndex(uint32_t object_handle, uint32_t name)
 	else
 		ecx = vcObjectCacheData;
 	eax = MEM32(ecx + 0x10u);
-	ebp = 0u;
+	i = 0u;
 	if (eax == 0u)
 		return 0xFFFFFFFFu;
 	edi = MEM32(ecx + 0xCu);
@@ -294,12 +294,12 @@ uint32_t vcObjectCacheFindNamedEntryIndex(uint32_t object_handle, uint32_t name)
 		}
 		if (ecx == 0u)
 			break;
-		ebp++;
+		i++;
 		edi += 0x14u;
-		if (eax <= ebp)
+		if (eax <= i)
 			return 0xFFFFFFFFu;
 	}
-	return ebp;
+	return i;
 }
 
 /* Resolves arg0 through the object cache and walks its 0x14-byte name entries (skipping 0xFFFFFFFF
@@ -309,7 +309,7 @@ uint32_t vcObjectCacheFindStringEntryIndex(uint32_t object_handle, uint32_t text
 {
 	uint32_t carry = 0;
 	uint8_t ebx = 0, edx_2 = 0;
-	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, object_handle_2 = 0;
+	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, i = 0, object_handle_2 = 0;
 	uint8_t t1 = 0, t3 = 0;
 	uint32_t t2 = 0;
 
@@ -328,11 +328,11 @@ uint32_t vcObjectCacheFindStringEntryIndex(uint32_t object_handle, uint32_t text
 	}
 	else
 		edi = vcObjectCacheData;
-	eax = 0u;
+	i = 0u;
 	if (MEM32(edi + 0x10u) == 0u)
 	{
-		eax = 0xFFFFFFFFu;
-		return eax;
+		i = 0xFFFFFFFFu;
+		return i;
 	}
 	ebp = MEM32(edi + 0xCu) + 0x10u;
 	do
@@ -377,13 +377,13 @@ uint32_t vcObjectCacheFindStringEntryIndex(uint32_t object_handle, uint32_t text
 				break;
 			}
 			if (ecx == 0u)
-				return eax;
+				return i;
 		}
-		eax++;
+		i++;
 		ebp += 0x14u;
-	} while (eax < MEM32(edi + 0x10u));
-	eax = 0xFFFFFFFFu;
-	return eax;
+	} while (i < MEM32(edi + 0x10u));
+	i = 0xFFFFFFFFu;
+	return i;
 }
 
 /* Resolves an object handle through the vcObjectCacheHandle cache and vcClassByType and returns the data
@@ -441,7 +441,7 @@ void vcObjectTransformPoint(uint32_t handle, uint32_t local_point, uint32_t worl
    +0x2A528 from that index up (all of them when arg1 is not positive), then calls vcObjectMarkChanged. */
 uint32_t vcObjectSetObjectCount(uint32_t handle, uint32_t count)
 {
-	uint32_t count_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t count_2 = 0, eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, i = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
@@ -463,7 +463,7 @@ uint32_t vcObjectSetObjectCount(uint32_t handle, uint32_t count)
 	count_2 = count;
 	if ((int32_t)count_2 <= 0)
 	{
-		ebx = 0u;
+		i = 0u;
 		if ((int32_t)MEM32(esi + 0x2651Cu) > 0)
 		{
 			edi = esi + 0x2A528u;
@@ -471,28 +471,28 @@ uint32_t vcObjectSetObjectCount(uint32_t handle, uint32_t count)
 			{
 				vcObjectRelease(MEM32(edi));
 				MEM32(edi) = 0u;
-				ebx++;
+				i++;
 				edi += 4u;
-			} while ((int32_t)ebx < (int32_t)MEM32(esi + 0x2651Cu));
+			} while ((int32_t)i < (int32_t)MEM32(esi + 0x2651Cu));
 			ecx = saved_handle;
 		}
 	}
 	else
 	{
 		eax = MEM32(esi + 0x2651Cu);
-		ebx = eax;
+		i = eax;
 		if ((int32_t)count_2 <= (int32_t)eax)
-			ebx = count_2;
-		if ((int32_t)ebx < (int32_t)eax)
+			i = count_2;
+		if ((int32_t)i < (int32_t)eax)
 		{
-			edi = esi + ebx * 4u + 0x2A528u;
+			edi = esi + i * 4u + 0x2A528u;
 			do
 			{
 				vcObjectRelease(MEM32(edi));
 				MEM32(edi) = 0u;
-				ebx++;
+				i++;
 				edi += 4u;
-			} while ((int32_t)ebx < (int32_t)MEM32(esi + 0x2651Cu));
+			} while ((int32_t)i < (int32_t)MEM32(esi + 0x2651Cu));
 			ecx = saved_handle;
 			MEM32(esi + 0x2651Cu) = count_2;
 			x86_call(vcObjectMarkChanged_entry, 0x00125703u, 1, ecx);
@@ -625,7 +625,7 @@ uint32_t vcObjectAssignRef(uint32_t field, uint32_t object)
    with x86_rep_movs32 and calls vcObjectAddRef on each entry. */
 void vcObjectSetReferenceArray(uint32_t edx, uint32_t handle, uint32_t count, uint32_t source)
 {
-	uint32_t count_2 = 0, eax = 0, esi = 0, handle_2 = 0, source_2 = 0;
+	uint32_t count_2 = 0, eax = 0, esi = 0, handle_2 = 0, i = 0, source_2 = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -653,14 +653,14 @@ void vcObjectSetReferenceArray(uint32_t edx, uint32_t handle, uint32_t count, ui
 	if (source_2 != 0u)
 	{
 		x86_rep_movs32(eax, source_2, count_2 * 2u);
-		esi = 0u;
+		i = 0u;
 		if ((int32_t)count_2 > 0)
 		{
 			do
 			{
-				vcObjectAddRef(MEM32(source_2 + esi * 8u));
-				esi++;
-			} while ((int32_t)esi < (int32_t)count_2);
+				vcObjectAddRef(MEM32(source_2 + i * 8u));
+				i++;
+			} while ((int32_t)i < (int32_t)count_2);
 		}
 	}
 }
@@ -744,7 +744,7 @@ void vcObjectDraw(uint32_t handle)
 	vcObjectDraw_Locals *local = NULL;
 	bool L_1412E2 = false;
 	uint8_t flags = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0;
+	uint32_t d3_d__dirty_flags = 0, d3_d__dirty_flags_2 = 0, d3_d__dirty_flags_3 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0;
 	uint32_t stack_BC = 0;
 
 	g_esp = g_esp - 0xA8u;
@@ -776,24 +776,24 @@ void vcObjectDraw(uint32_t handle)
 	edx = 0x800u;
 	if (vcRenderTextureStageStates(12) != 3u)
 	{
-		eax = D3D__DirtyFlags | edx;
+		d3_d__dirty_flags = D3D__DirtyFlags | edx;
 		vcRenderTextureStageStates(12) = ecx;
-		D3D__DirtyFlags = eax;
+		D3D__DirtyFlags = d3_d__dirty_flags;
 		D3D__TextureState(12) = ecx;
 	}
 	eax = 2u;
 	if (vcRenderTextureStageStates(18) != 2u)
 	{
-		edi = D3D__DirtyFlags | edx;
+		d3_d__dirty_flags_3 = D3D__DirtyFlags | edx;
 		vcRenderTextureStageStates(18) = eax;
-		D3D__DirtyFlags = edi;
+		D3D__DirtyFlags = d3_d__dirty_flags_3;
 		D3D__TextureState(18) = eax;
 	}
 	if (vcRenderTextureStageStates(19) != ecx)
 	{
-		eax = D3D__DirtyFlags | edx;
+		d3_d__dirty_flags = D3D__DirtyFlags | edx;
 		vcRenderTextureStageStates(19) = ecx;
-		D3D__DirtyFlags = eax;
+		D3D__DirtyFlags = d3_d__dirty_flags;
 		D3D__TextureState(19) = ecx;
 	}
 	edx = 1u;
@@ -867,9 +867,9 @@ void vcObjectDraw(uint32_t handle)
 							if (vcRenderTextureStageStates(16) != 3u)
 							{
 								eax = 3u;
-								ecx = D3D__DirtyFlags | 0x800u;
+								d3_d__dirty_flags_2 = D3D__DirtyFlags | 0x800u;
 								vcRenderTextureStageStates(16) = eax;
-								D3D__DirtyFlags = ecx;
+								D3D__DirtyFlags = d3_d__dirty_flags_2;
 								D3D__TextureState(16) = eax;
 							}
 						}
@@ -882,9 +882,9 @@ void vcObjectDraw(uint32_t handle)
 								eax = 3u;
 								if (vcRenderTextureStageStates(16) != 3u)
 								{
-									ecx = D3D__DirtyFlags | 0x800u;
+									d3_d__dirty_flags_2 = D3D__DirtyFlags | 0x800u;
 									vcRenderTextureStageStates(16) = eax;
-									D3D__DirtyFlags = ecx;
+									D3D__DirtyFlags = d3_d__dirty_flags_2;
 									D3D__TextureState(16) = eax;
 								}
 							}
@@ -894,9 +894,9 @@ void vcObjectDraw(uint32_t handle)
 								eax = 4u;
 								if (vcRenderTextureStageStates(16) != 4u)
 								{
-									ecx = D3D__DirtyFlags | 0x800u;
+									d3_d__dirty_flags_2 = D3D__DirtyFlags | 0x800u;
 									vcRenderTextureStageStates(16) = eax;
-									D3D__DirtyFlags = ecx;
+									D3D__DirtyFlags = d3_d__dirty_flags_2;
 									D3D__TextureState(16) = eax;
 								}
 							}

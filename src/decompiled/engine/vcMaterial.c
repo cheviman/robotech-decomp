@@ -108,7 +108,7 @@ uint32_t vcMaterial_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t a
 	vcMaterial_Load_Locals *local = NULL;
 	uint32_t zero = 0;
 	uint16_t eax_2 = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -233,20 +233,20 @@ uint32_t vcMaterial_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t a
 		MEM32(esi + 0x10u) = MEM32(esi + 4u);
 		MEM32(esi + 0x14u) = eax;
 		MEM32(esi + 0xCu) = ecx;
-		edx = 0u;
+		i = 0u;
 		eax = esi + 0xA0u;
 		do
 		{
 			ecx = MEM32(eax - 0x40u);
 			if ((ecx & 0x8000000u) != 0u)
-				MEM32(eax) = edx;
+				MEM32(eax) = i;
 			if ((int32_t)ecx < 0)
 				MEM32(eax) = 0x10000u;
 			if ((ecx & 0x4000000u) != 0u)
 				MEM32(eax) = 0u;
 			eax += 4u;
-			edx++;
-		} while ((int32_t)edx < 4);
+			i++;
+		} while ((int32_t)i < 4);
 	}
 	MEM16(esi + 0xA0u) = 0u;
 	MEM16(esi + 0xA4u) = ebp;

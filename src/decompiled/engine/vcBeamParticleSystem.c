@@ -288,7 +288,7 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 {
 	vcBeamParticleSystem_InUse_Locals *local = NULL;
 	uint8_t eax_2 = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, time_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, time_2 = 0;
 	uint32_t saved_ecx = 0, stack_178 = 0, saved_time = 0, saved_handle = 0;
 	float stack = 0;
 	uint8_t t1 = 0, t21 = 0;
@@ -363,7 +363,7 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 			esi = x87_ftol(FLOAT_AT(edi + 0x104u));
 			MEM32(edi + 0xECu) = ebx & ~0x1000u;
 		}
-		ebp = 0u;
+		i = 0u;
 		if ((int32_t)esi > 0)
 		{
 			local->at_40[2].u = edi + 0x24u;
@@ -425,8 +425,8 @@ uint32_t vcBeamParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t t
 				vcBeamParticleSystemNewParticle(edi, frame + 0x98u, ecx, &eax, &ecx);
 				if (eax == 0u)
 					break;
-				ebp++;
-			} while ((int32_t)ebp < (int32_t)esi);
+				i++;
+			} while ((int32_t)i < (int32_t)esi);
 		}
 	}
 	ebp = MEM32(edi + 0x178u);
