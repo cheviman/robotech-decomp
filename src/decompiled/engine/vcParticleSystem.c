@@ -1251,7 +1251,8 @@ uint32_t vcParticleSystem_Copy(uint32_t handle, uint32_t source)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t handle;
+	uint32_t at_4[2];
 	uint32_t at_C[4];
 } vcParticleSystem_Load_Locals;
 
@@ -1267,9 +1268,9 @@ uint32_t vcParticleSystem_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint
 	g_esp = g_esp - 0x1Cu;
 	frame = g_esp;
 	local = (vcParticleSystem_Load_Locals *)XBOX_PTR(frame);
-	local->at_0[0] = arg0;
-	local->at_0[1] = arg1;
-	local->at_0[2] = arg2;
+	local->handle = arg0;
+	local->at_4[0] = arg1;
+	local->at_4[1] = arg2;
 	local->at_C[0] = arg3;
 	local->at_C[1] = arg4;
 	local->at_C[2] = arg5;
@@ -1277,12 +1278,12 @@ uint32_t vcParticleSystem_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint
 	ebx = local->at_C[0];
 	ebp = ebx + 0xF4u;
 	edi = ebx + 0x108u;
-	if (local->at_0[2] < 3u)
+	if (local->at_4[1] < 3u)
 	{
 		g_esp = g_esp + 0x1Cu;
 		return 0u;
 	}
-	esi = local->at_0[1];
+	esi = local->at_4[0];
 	FileReadTriples(esi, ebx + 0xBCu, 1u, &ignored, &ignored_2);
 	eax = vcObjectLoad(esi);
 	MEM32(ebx + 0xC8u) = eax;
@@ -1307,7 +1308,7 @@ uint32_t vcParticleSystem_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint
 	vcFileReadU32(esi, edi + 0x54u);
 	vcFileReadU32(esi, edi + 0x60u);
 	edx = g_edx;
-	ebx = local->at_0[2];
+	ebx = local->at_4[1];
 	if (ebx < 4u)
 	{
 		MEM32(edi + 0x64u) = 0x3F800000u;
@@ -1334,7 +1335,7 @@ uint32_t vcParticleSystem_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint
 		vcFileReadU32(esi, edi + 0x5Cu);
 		edx = g_edx;
 	}
-	vcParticleSystemSetCount(edx, local->at_0[0], local->at_C[0]);
+	vcParticleSystemSetCount(edx, local->handle, local->at_C[0]);
 	g_esp = g_esp + 0x1Cu;
 	return 1u;
 }

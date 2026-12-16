@@ -566,7 +566,8 @@ void StorageDeviceGetDriveLetterName(uint32_t device, uint32_t name)
 
 typedef volatile struct
 {
-	uint32_t at_0[4];
+	uint32_t at_0[3];
+	uint32_t blocks_needed;
 } SystemLaunchDashboardForBlocks_Locals;
 
 /* Calls XLaunchNewImageA with no image (NULL: the dashboard) and a launch record whose words are 2, 0,
@@ -584,7 +585,7 @@ uint32_t SystemLaunchDashboardForBlocks(uint32_t blocks_needed)
 	local->at_0[0] = 2u;
 	local->at_0[1] = 0u;
 	local->at_0[2] = 0x55u;
-	local->at_0[3] = blocks_needed_2;
+	local->blocks_needed = blocks_needed_2;
 	eax = x86_call(XLaunchNewImageA, 0x0012E0A5u, 2, 0u, frame);
 	g_esp = g_esp + 0xC00u;
 	return eax;

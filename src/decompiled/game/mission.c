@@ -2148,7 +2148,9 @@ void MissionLogReadPad(void)
 
 typedef volatile struct
 {
-	uint32_t at_0[7];
+	uint32_t at_0[5];
+	uint32_t screen_handle;
+	uint32_t at_18;
 } MissionMenuScrollBarCreate_Locals;
 
 /* Initializes a screen element with ScreenInitialize, sets scrollbar flags, creates a GameObject with
@@ -2175,9 +2177,9 @@ void MissionMenuScrollBarCreate(uint32_t eax, uint32_t edx, uint32_t esi, uint32
 	ChapterSwitchScreen_buttons_shown(esi) = 1u;
 	ChapterSwitchScreen_left_arrow(esi) = 1u;
 	ChapterSwitchScreen_right_arrow(esi) = 1u;
-	local->at_0[6] = 1u;
+	local->at_18 = 1u;
 	local->at_0[4] = 0u;
-	local->at_0[5] = screen_handle_2;
+	local->screen_handle = screen_handle_2;
 	vcRectCopy(edi, esi);
 	vcRectCopy(frame, edi);
 	ecx = local->at_0[1];

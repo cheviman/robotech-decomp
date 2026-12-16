@@ -34,7 +34,9 @@ void CinemaNodeSetSkipped(uint32_t object_handle, uint32_t paused)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t at_0;
+	uint32_t index;
+	uint32_t target_handle;
 } PlayerRequestModeInControls_Locals;
 
 /* Asks the entity of a player for a mode (0 to 3, as PlayerRequestModeChange) only while the player's
@@ -43,28 +45,28 @@ typedef volatile struct
 uint32_t PlayerRequestModeInControls(uint32_t object_handle, uint32_t index, uint32_t target_handle)
 {
 	PlayerRequestModeInControls_Locals *local = NULL;
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, index_2 = 0, target_handle_2 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	local = (PlayerRequestModeInControls_Locals *)XBOX_PTR(frame);
-	local->at_0[0] = object_handle;
-	local->at_0[1] = index;
-	local->at_0[2] = target_handle;
-	esi = local->at_0[0];
+	local->at_0 = object_handle;
+	local->index = index;
+	local->target_handle = target_handle;
+	esi = local->at_0;
 	if (esi != GameObjectLastHandle)
 		GameObjectFromHandle(esi, &eax, &ignored, &ignored_2);
 	else
 		eax = GameObjectLastObject;
 	if (eax != 0u)
 	{
-		edx = local->at_0[1];
-		if ((int32_t)edx >= 0 && (int32_t)edx <= 3)
+		index_2 = local->index;
+		if ((int32_t)index_2 >= 0 && (int32_t)index_2 <= 3)
 		{
-			ecx = local->at_0[2];
-			if (ecx == 0u || MEM32(eax + 0x48u) == ecx)
+			target_handle_2 = local->target_handle;
+			if (target_handle_2 == 0u || MEM32(eax + 0x48u) == target_handle_2)
 			{
-				local->at_0[0] = edx;
+				local->at_0 = index_2;
 				GameObjectSendMessage(0x3EDu, esi, MEM32(eax + 0x44u), frame, 4u, 0u, &eax, &ignored, &ignored_2);
 			}
 		}
@@ -665,8 +667,15 @@ uint32_t TimedEventsDeactivateAll(uint32_t edi)
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	uint32_t at_4[8];
+	uint32_t row;
+	uint32_t at_4;
+	uint32_t object_handle;    /* the handle of an Entity */
+	uint32_t due_time;
+	uint32_t at_10;
+	uint32_t data;
+	uint32_t delivered;
+	uint32_t ai_number;
+	uint32_t in_use;
 } TimedEventAdd_Locals;
 
 /* Queues a copy of a TimedEvent in the first free slot of an AI's row; 0 when the row is out of range or
@@ -679,16 +688,16 @@ uint32_t TimedEventAdd(uint32_t row, uint32_t sender, uint32_t object_handle, ui
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
 	local = (TimedEventAdd_Locals *)XBOX_PTR(frame);
-	local->at_0 = row;
-	local->at_4[0] = sender;
-	local->at_4[1] = object_handle;
-	local->at_4[2] = due_time;
-	local->at_4[3] = arg4;
-	local->at_4[4] = data;
-	local->at_4[5] = delivered;
-	local->at_4[6] = ai_number;
-	local->at_4[7] = in_use;
-	esi = local->at_0;
+	local->row = row;
+	local->at_4 = sender;
+	local->object_handle = object_handle;
+	local->due_time = due_time;
+	local->at_10 = arg4;
+	local->data = data;
+	local->delivered = delivered;
+	local->ai_number = ai_number;
+	local->in_use = in_use;
+	esi = local->row;
 	if ((int32_t)esi < 0 || (int32_t)esi >= 0x26)
 	{
 		g_esp = g_esp + 0x24u;
@@ -1227,7 +1236,7 @@ void GameObjectDeliver(uint32_t type_record, uint32_t entry_pointer, uint32_t me
 void GameObjectSendMessage(uint32_t message_id, uint32_t sender, uint32_t receiver, uint32_t data, uint32_t data_size, uint32_t arg5, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 {
 	uint16_t eax_2 = 0;
-	uint32_t eax = 0, frame = 0;
+	uint32_t eax = 0, frame = 0, sender_2 = 0;
 	uint32_t t1 = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -1258,10 +1267,10 @@ void GameObjectSendMessage(uint32_t message_id, uint32_t sender, uint32_t receiv
 		return;
 	}
 	MEM32(frame) = MEM32(frame + 0x18u);
-	*p_edx = MEM32(frame + 0x1Cu);
+	sender_2 = MEM32(frame + 0x1Cu);
 	MEM32(frame + 8u) = eax;
 	eax_2 = MEM16(frame + 0x28u);
-	MEM32(frame + 4u) = *p_edx;
+	MEM32(frame + 4u) = sender_2;
 	*p_edx = GameObjectTime;
 	MEM16(frame + 0x10u) = eax_2;
 	data = MEM32(frame + 0x24u);
@@ -1596,7 +1605,7 @@ typedef volatile struct
 	uint32_t at_4[4];
 	uint16_t at_14;
 	uint8_t gap_16[6];
-	uint32_t at_1C;
+	uint32_t type_record;
 	uint32_t at_20;
 } GameObjectEntryDestroy_Locals;
 
@@ -1606,23 +1615,23 @@ typedef volatile struct
 void GameObjectEntryDestroy(uint32_t forced, uint32_t type_record, uint32_t entry, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 {
 	GameObjectEntryDestroy_Locals *local = NULL;
-	uint32_t eax = 0, ecx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t ecx = 0, esi = 0, frame = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
 	local = (GameObjectEntryDestroy_Locals *)XBOX_PTR(frame);
-	local->at_1C = type_record;
+	local->type_record = type_record;
 	local->at_20 = entry;
-	eax = local->at_20;
+	game_object_entry = local->at_20;
 	local->at_0 = 1u;
-	if ((MEM32(eax) & 0x7F800000u) == 0u)
+	if ((GameObjectEntry_handle(game_object_entry) & 0x7F800000u) == 0u)
 	{
 		g_esp = g_esp + 0x24u;
-		*p_eax = eax;
+		*p_eax = game_object_entry;
 		return;
 	}
 	esi = 0u;
-	if (MEM32(eax + 4u) != 0u)
+	if (GameObjectEntry_state_machine(game_object_entry) != 0u)
 	{
 		ecx = GameObjectTime;
 		local->at_14 = esi;
@@ -1631,20 +1640,20 @@ void GameObjectEntryDestroy(uint32_t forced, uint32_t type_record, uint32_t entr
 		local->at_4[1] = esi;
 		local->at_4[2] = *p_edx;
 		if (forced != esi)
-			MEM16(eax + 0xCu) = 0x7FFFu;
-		GameObjectDeliver(local->at_1C, frame + 0x20u, frame + 4u, frame, &ignored, &ignored_2, p_edx);
-		eax = local->at_20;
+			GameObjectEntry_state(game_object_entry) = 0x7FFF;
+		GameObjectDeliver(local->type_record, frame + 0x20u, frame + 4u, frame, &ignored, &ignored_2, p_edx);
+		game_object_entry = local->at_20;
 	}
-	*p_ecx = MEM32(eax);
+	*p_ecx = MEM32(game_object_entry);
 	if (*p_ecx == GameObjectLastHandle)
 	{
 		GameObjectLastHandle = esi;
 		GameObjectLastObject = esi;
 	}
 	if (local->at_0 != esi || forced != esi)
-		MEM32(eax) = MEM32(eax) & 0x807FFFFFu;
+		MEM32(game_object_entry) = MEM32(game_object_entry) & 0x807FFFFFu;
 	g_esp = g_esp + 0x24u;
-	*p_eax = eax;
+	*p_eax = game_object_entry;
 }
 
 /* Creates an object of a type of a family: an entry from the type's free list, or a new one (a use of
@@ -3189,7 +3198,8 @@ uint32_t GameObjectGetFlagState(uint32_t object_handle)
 
 typedef volatile struct
 {
-	uint32_t at_0[2];
+	uint32_t at_0;
+	uint32_t mode;
 } GameObjectSendSetMode_Locals;
 
 /* Sends an object the message 0x3F1 with one word, the mode to be in (the VF1SX fighter answers it with
@@ -3202,16 +3212,16 @@ void GameObjectSendSetMode(uint32_t object_handle, uint32_t mode)
 	g_esp = g_esp - 8u;
 	frame = g_esp;
 	local = (GameObjectSendSetMode_Locals *)XBOX_PTR(frame);
-	local->at_0[0] = object_handle;
-	local->at_0[1] = mode;
-	esi = local->at_0[0];
+	local->at_0 = object_handle;
+	local->mode = mode;
+	esi = local->at_0;
 	if (esi != GameObjectLastHandle)
 		GameObjectFromHandle(esi, &eax, &ignored, &ignored_2);
 	else
 		eax = GameObjectLastObject;
 	if (eax != 0u)
 	{
-		local->at_0[0] = local->at_0[1];
+		local->at_0 = local->mode;
 		GameObjectSendMessage(0x3F1u, esi, esi, frame, 4u, 0u, &ignored_3, &ignored, &ignored_2);
 	}
 	g_esp = g_esp + 8u;
@@ -3586,7 +3596,7 @@ void NodeChangeFlags(uint32_t object_handle, uint32_t set_flags, uint32_t clear_
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t object_handle;
 	uint32_t at_4;
 } GameObjectSendSetOrToggleState_Locals;
 
@@ -3594,16 +3604,16 @@ typedef volatile struct
 uint32_t GameObjectSendSetOrToggleState(uint32_t object_handle, uint32_t state)
 {
 	GameObjectSendSetOrToggleState_Locals *local = NULL;
-	uint32_t eax = 0, frame = 0, ignored = 0, ignored_2 = 0, receiver = 0;
+	uint32_t eax = 0, frame = 0, ignored = 0, ignored_2 = 0, object_handle_2 = 0;
 
 	g_esp = g_esp - 8u;
 	frame = g_esp;
 	local = (GameObjectSendSetOrToggleState_Locals *)XBOX_PTR(frame);
-	local->at_0 = object_handle;
+	local->object_handle = object_handle;
 	local->at_4 = state;
-	receiver = local->at_0;
+	object_handle_2 = local->object_handle;
 	local->at_4 = local->at_4;
-	GameObjectSendMessage(0x2AFAu, 0u, receiver, frame + 4u, 4u, 0u, &eax, &ignored, &ignored_2);
+	GameObjectSendMessage(0x2AFAu, 0u, object_handle_2, frame + 4u, 4u, 0u, &eax, &ignored, &ignored_2);
 	g_esp = g_esp + 8u;
 	return eax;
 }
@@ -5091,7 +5101,8 @@ void VeritechChoiceScreenDestroyWidgets(uint32_t eax, uint32_t object, uint32_t 
 
 typedef volatile struct
 {
-	float at_0[12];
+	float at_0[3];
+	float rotation[9];
 	uint32_t at_30[2];
 } GameObjectCreateAtSourceTransform_Locals;
 
@@ -5115,15 +5126,15 @@ uint32_t GameObjectCreateAtSourceTransform(uint32_t eax, uint32_t type)
 	local->at_0[0] = Node_position(player_stand_in_entity_node_2)[0];
 	local->at_0[1] = Node_position(player_stand_in_entity_node_2)[1];
 	local->at_0[2] = Node_position(player_stand_in_entity_node_2)[2];
-	local->at_0[3] = Node_rotation(player_stand_in_entity_node_2)[0];
-	local->at_0[4] = Node_rotation(player_stand_in_entity_node_2)[1];
-	local->at_0[5] = Node_rotation(player_stand_in_entity_node_2)[2];
-	local->at_0[6] = Node_rotation(player_stand_in_entity_node_2)[3];
-	local->at_0[7] = Node_rotation(player_stand_in_entity_node_2)[4];
-	local->at_0[8] = Node_rotation(player_stand_in_entity_node_2)[5];
-	local->at_0[9] = Node_rotation(player_stand_in_entity_node_2)[6];
-	local->at_0[10] = Node_rotation(player_stand_in_entity_node_2)[7];
-	local->at_0[11] = Node_rotation(player_stand_in_entity_node_2)[8];
+	local->rotation[0] = Node_rotation(player_stand_in_entity_node_2)[0];
+	local->rotation[1] = Node_rotation(player_stand_in_entity_node_2)[1];
+	local->rotation[2] = Node_rotation(player_stand_in_entity_node_2)[2];
+	local->rotation[3] = Node_rotation(player_stand_in_entity_node_2)[3];
+	local->rotation[4] = Node_rotation(player_stand_in_entity_node_2)[4];
+	local->rotation[5] = Node_rotation(player_stand_in_entity_node_2)[5];
+	local->rotation[6] = Node_rotation(player_stand_in_entity_node_2)[6];
+	local->rotation[7] = Node_rotation(player_stand_in_entity_node_2)[7];
+	local->rotation[8] = Node_rotation(player_stand_in_entity_node_2)[8];
 	local->at_30[0] = 0x42C80000u;
 	local->at_30[1] = 0x42C80000u;
 	GameObjectCreate(5u, type, frame, 0x38u, &eax_2, &ignored, &ignored_2);
@@ -5306,7 +5317,8 @@ uint32_t GameObjectCreateWithString(uint32_t source_handle, uint32_t type)
 
 typedef volatile struct
 {
-	float at_0[12];
+	float at_0[9];
+	float position[3];
 } PlayerStandInEntityNodeSendPlacement_Locals;
 
 /* A stand-in node was moved: sends its position and rotation to what it carries (message 0xF000), unless
@@ -5323,11 +5335,11 @@ void PlayerStandInEntityNodeSendPlacement(uint32_t eax)
 	if ((uint32_t)PlayerStandInEntityNodeSendTransform != 0u)
 	{
 		position = Node_position(eax)[1];
-		local->at_0[9] = Node_position(eax)[0];
+		local->position[0] = Node_position(eax)[0];
 		position_2 = Node_position(eax)[2];
-		local->at_0[10] = position;
+		local->position[1] = position;
 		rotation = Node_rotation(eax)[0];
-		local->at_0[11] = position_2;
+		local->position[2] = position_2;
 		rotation_2 = Node_rotation(eax)[1];
 		local->at_0[0] = rotation;
 		rotation = Node_rotation(eax)[2];
@@ -6875,9 +6887,13 @@ uint32_t EventDataCreate(uint32_t kind, uint32_t position, uint32_t arg2, uint32
 
 typedef volatile struct
 {
-	uint32_t at_0[5];
+	uint32_t at_0;
+	uint32_t target;    /* the handle of an Entity */
+	uint32_t due_time;
+	uint32_t at_C;
+	uint32_t data;
 	uint8_t gap_14[4];
-	uint32_t at_18;
+	uint32_t row;
 } TimedEventQueue_Locals;
 
 /* Builds a timed event from an EventData, its sender, its target, its due time and its row (+0xC set)
@@ -6890,13 +6906,13 @@ uint32_t TimedEventQueue(uint32_t esi, uint32_t edi, uint32_t data, uint32_t sen
 	g_esp = g_esp - 0x20u;
 	frame = g_esp;
 	local = (TimedEventQueue_Locals *)XBOX_PTR(frame);
-	local->at_0[0] = sender;
-	local->at_0[2] = due_time;
+	local->at_0 = sender;
+	local->due_time = due_time;
 	data_2 = data;
-	local->at_0[1] = target;
-	local->at_0[3] = 1u;
-	local->at_0[4] = data_2;
-	local->at_18 = row;
+	local->target = target;
+	local->at_C = 1u;
+	local->data = data_2;
+	local->row = row;
 	eax = TimedEventAddUndelivered(esi, edi, frame);
 	g_esp = g_esp + 0x20u;
 	return eax;
@@ -6904,7 +6920,11 @@ uint32_t TimedEventQueue(uint32_t esi, uint32_t edi, uint32_t data, uint32_t sen
 
 typedef volatile struct
 {
-	uint32_t at_0[5];
+	uint32_t at_0;
+	uint32_t target;    /* the handle of an Entity */
+	uint32_t due_time;
+	uint32_t at_C;
+	uint32_t data;
 } TimedEventSendNow_Locals;
 
 /* Builds a timed event from a sender, a target and an EventData and delivers it at once
@@ -6917,12 +6937,12 @@ uint32_t TimedEventSendNow(uint32_t data, uint32_t sender, uint32_t target, uint
 	g_esp = g_esp - 0x20u;
 	frame = g_esp;
 	local = (TimedEventSendNow_Locals *)XBOX_PTR(frame);
-	local->at_0[1] = target;
-	local->at_0[2] = due_time;
+	local->target = target;
+	local->due_time = due_time;
 	data_2 = data;
-	local->at_0[3] = 1u;
-	local->at_0[0] = sender;
-	local->at_0[4] = data_2;
+	local->at_C = 1u;
+	local->at_0 = sender;
+	local->data = data_2;
 	eax = TimedEventDeliverNow(frame);
 	g_esp = g_esp + 0x20u;
 	return eax;
@@ -8405,9 +8425,10 @@ void LightNodeDraw(uint32_t eax, uint32_t esi, uint32_t draw_data)
 
 typedef volatile struct
 {
-	uint32_t at_0[2];
+	uint32_t at_0;
+	uint32_t owner;    /* the handle of an Entity */
 	uint8_t gap_8[40];
-	uint32_t at_30;
+	uint32_t owner_2;    /* the handle of an Entity */
 	float at_34;
 	uint32_t at_38[4];
 	float at_48[3];
@@ -8452,7 +8473,7 @@ uint32_t MacIICannonWeaponImpact(uint32_t hit, uint32_t hit_position, uint32_t h
 		local->at_38[0] = MEM32(hit_2 + 0xCu);
 		hit_position_2 = hit_position;
 		ecx = MEM32(hit_position_2);
-		local->at_30 = owner_3;
+		local->owner_2 = owner_3;
 		edx = MEM32(hit_position_2 + 4u);
 		local->at_38[3] = MEM32(hit_position_2 + 8u);
 		hit_direction_2 = hit_direction;
@@ -8466,8 +8487,8 @@ uint32_t MacIICannonWeaponImpact(uint32_t hit, uint32_t hit_position, uint32_t h
 		GameObjectSendMessage(0xF001u, 0u, ebp, frame + 0x2Cu, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
 	}
 	ecx = GameObjectLastHandle;
-	local->at_0[0] = ebp;
-	local->at_0[1] = Weapon_owner(mac_ii_cannon_weapon_2);
+	local->at_0 = ebp;
+	local->owner = Weapon_owner(mac_ii_cannon_weapon_2);
 	owner = Weapon_owner(mac_ii_cannon_weapon_2);
 	if (owner != ecx)
 		GameObjectFromHandle(owner, &entity, &ignored, &ignored_2);
@@ -11285,7 +11306,8 @@ uint32_t EntitySweepCollisions(uint32_t entity_handle, uint32_t entity, uint32_t
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	union { uint32_t u; float f; } at_0[2];
+	float at_8;
 	uint32_t at_C[3];
 	union { uint32_t u; float f; } at_18;
 	uint32_t at_1C;
@@ -11297,9 +11319,11 @@ typedef volatile struct
 	union { uint32_t u; float f; } at_4C;
 	uint32_t at_50[3];
 	float at_5C;
-	uint32_t at_60[7];
+	uint32_t path;    /* PathPointList * */
+	uint32_t at_64[6];
 	float at_7C;
-	uint32_t at_80[2];
+	uint32_t path_point;    /* PathPoint * */
+	uint32_t at_84;
 } FollowPathSteeringFindNearestSegment_Locals;
 
 /* Which stretch of the path to follow is nearest to a place, and whether the place lies past its end; -1
@@ -11308,8 +11332,9 @@ uint32_t FollowPathSteeringFindNearestSegment(uint32_t esi, uint32_t position)
 {
 	FollowPathSteeringFindNearestSegment_Locals *local = NULL;
 	uint16_t flags = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, linked_object = 0, path = 0, position_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, linked_object = 0, path = 0, path_point = 0, position_2 = 0;
 	uint32_t t1 = 0, t2 = 0;
+	float z = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
 	g_esp = g_esp - 0x94u;
@@ -11326,15 +11351,15 @@ uint32_t FollowPathSteeringFindNearestSegment(uint32_t esi, uint32_t position)
 	else
 		eax = GameObjectLastObject;
 	path = FollowPathSteering_path(esi);
-	local->at_60[0] = path;
+	local->path = path;
 	if (eax == 0u || path == 0u || PathPointList_point_count(path) < 1)
 	{
 		g_esp = g_esp + 0x94u;
 		return 0xFFFFFFFFu;
 	}
-	ebx = PathPointList_points(path);
-	local->at_80[0] = ebx;
-	if (ebx == 0u)
+	path_point = PathPointList_points(path);
+	local->path_point = path_point;
+	if (path_point == 0u)
 	{
 		g_esp = g_esp + 0x94u;
 		return 0xFFFFFFFFu;
@@ -11370,18 +11395,18 @@ uint32_t FollowPathSteeringFindNearestSegment(uint32_t esi, uint32_t position)
 		g_esp = g_esp + 0x94u;
 		return local->at_50[0];
 	}
-	local->at_60[4] = frame + 0xCu;
-	local->at_60[6] = frame;
-	local->at_60[2] = frame + 0x3Cu;
-	local->at_60[5] = frame + 0xCu;
-	local->at_60[1] = frame + 0x20u;
+	local->at_64[3] = frame + 0xCu;
+	local->at_64[5] = frame;
+	local->at_64[1] = frame + 0x3Cu;
+	local->at_64[4] = frame + 0xCu;
+	local->at_64[0] = frame + 0x20u;
 	local->at_50[2] = frame + 0x2Cu;
-	local->at_80[1] = frame + 0x2Cu;
-	local->at_60[3] = frame + 0x3Cu;
-	edi = ebx + 8u;
+	local->at_84 = frame + 0x2Cu;
+	local->at_64[2] = frame + 0x3Cu;
+	edi = path_point + 8u;
 	for (;;)
 	{
-		eax = MEM32(local->at_60[0]) - 1u;
+		eax = MEM32(local->path) - 1u;
 		local->at_C[0] = MEM32(edi - 8u);
 		t2 = eax;
 		local->at_C[1] = MEM32(edi - 4u);
@@ -11390,32 +11415,32 @@ uint32_t FollowPathSteeringFindNearestSegment(uint32_t esi, uint32_t position)
 		local->at_C[2] = edx;
 		if (ebp != t2)
 		{
-			local->at_0[0] = MEM32(edi + 0x18u);
-			local->at_0[1] = MEM32(edi + 0x1Cu);
-			eax = MEM32(edi + 0x20u);
+			local->at_0[0].u = MEM32(edi + 0x18u);
+			local->at_0[1].u = MEM32(edi + 0x1Cu);
+			z = MEMF(edi + 0x20u);
 		}
 		else
 		{
-			local->at_0[0] = MEM32(ebx);
-			local->at_0[1] = MEM32(ebx + 4u);
-			eax = MEM32(ebx + 8u);
+			local->at_0[0].f = Vector3_x(PathPoint_position_VA(path_point));
+			local->at_0[1].f = Vector3_y(PathPoint_position_VA(path_point));
+			z = Vector3_z(PathPoint_position_VA(path_point));
 		}
-		local->at_0[2] = eax;
+		local->at_8 = z;
 		if (ecx != 0u)
 		{
 			ObjectPointAtOffset(FollowPathSteering_flags(esi) & 0x8000u, 0u, ecx, frame + 0xCu, frame + 0xCu);
 			ObjectPointAtOffset(FollowPathSteering_flags(esi) & 0x8000u, 0u, local->at_1C, frame, frame);
 		}
-		ebx = local->at_60[6];
-		ecx = local->at_60[4];
-		eax = local->at_60[2];
+		ebx = local->at_64[5];
+		ecx = local->at_64[3];
+		eax = local->at_64[1];
 		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 		t3 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t3;
-		ebx = local->at_60[1];
-		ecx = local->at_60[5];
+		ebx = local->at_64[0];
+		ecx = local->at_64[4];
 		eax = local->at_50[2];
 		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 		t4 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
@@ -11423,8 +11448,8 @@ uint32_t FollowPathSteeringFindNearestSegment(uint32_t esi, uint32_t position)
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t4;
 		local->at_50[1] = MEM32(edi + 0x14u);
-		ebx = local->at_60[3];
-		ecx = local->at_80[1];
+		ebx = local->at_64[2];
+		ecx = local->at_84;
 		t5 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
 		local->at_7C = (float)x87_round(t5 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
 		f0 = x87_round(1.0 / x87_float(local->at_50[1]));
@@ -11466,7 +11491,7 @@ uint32_t FollowPathSteeringFindNearestSegment(uint32_t esi, uint32_t position)
 		edi += 0x20u;
 		if ((int32_t)local->at_48 <= (int32_t)ebp)
 			break;
-		ebx = local->at_80[0];
+		path_point = local->path_point;
 		ecx = local->at_1C;
 	}
 	g_esp = g_esp + 0x94u;
@@ -11475,11 +11500,14 @@ uint32_t FollowPathSteeringFindNearestSegment(uint32_t esi, uint32_t position)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
-	float at_C;
-	uint32_t at_10[3];
+	uint32_t at_0;
+	uint32_t follow_path_steering_handle;    /* the handle of a FollowPathSteering */
+	uint32_t at_8;
+	float avoidance_weight;
+	uint32_t at_10[2];
+	uint32_t flags;
 	uint32_t at_1C[3];
-	float at_28;
+	float speed;
 	uint32_t at_2C;
 	uint8_t gap_30[12];
 	uint32_t at_3C[2];
@@ -11618,15 +11646,15 @@ void FollowPathSteeringMoveToPoint(uint32_t eax, uint32_t follow_handle, uint32_
 			eax_2 = 0u - eax_2;
 			FollowPathSteering_flags(follow_path_steering_2) |= edx | ((eax_2 - eax_2 - carry) & 2u);
 		}
-		local->at_0[0] = Steering_entity_handle(follow_path_steering_2);
-		local->at_0[1] = saved_follow_handle;
-		local->at_10[2] = FollowPathSteering_flags(follow_path_steering_2);
+		local->at_0 = Steering_entity_handle(follow_path_steering_2);
+		local->follow_path_steering_handle = saved_follow_handle;
+		local->flags = FollowPathSteering_flags(follow_path_steering_2);
 		local->at_2C = MEM32(follow_path_steering_2 + 0x4Cu);
-		local->at_28 = FollowPathSteering_speed(follow_path_steering_2);
+		local->speed = FollowPathSteering_speed(follow_path_steering_2);
 		local->at_3C[1] = 0u;
 		local->at_3C[0] = 0u;
-		local->at_0[2] = MEM32(follow_path_steering_2 + 0x38u);
-		local->at_C = FollowPathSteering_avoidance_weight(follow_path_steering_2);
+		local->at_8 = MEM32(follow_path_steering_2 + 0x38u);
+		local->avoidance_weight = FollowPathSteering_avoidance_weight(follow_path_steering_2);
 		local->at_10[0] = MEM32(follow_path_steering_2 + 0x40u);
 		local->at_10[1] = MEM32(follow_path_steering_2 + 0x44u);
 		eax_2 = MoveToPointSteeringReplace(MEM32(follow_path_steering_2 + 0x8u), frame);
@@ -11640,11 +11668,14 @@ void FollowPathSteeringMoveToPoint(uint32_t eax, uint32_t follow_handle, uint32_
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
-	float at_C;
-	uint32_t at_10[3];
+	uint32_t at_0;
+	uint32_t follow_path_steering_handle;    /* the handle of a FollowPathSteering */
+	uint32_t at_8;
+	float avoidance_weight;
+	uint32_t at_10[2];
+	uint32_t flags;
 	uint32_t at_1C[3];
-	float at_28;
+	float speed;
 	uint32_t at_2C;
 	uint8_t gap_30[12];
 	uint32_t at_3C[2];
@@ -11766,20 +11797,20 @@ void FollowPathSteeringRetargetPoint(uint32_t eax, uint32_t steering_handle, uin
 			eax_2 = 0u - eax_2;
 			FollowPathSteering_flags(follow_path_steering_2) |= edx | ((eax_2 - eax_2 - carry) & 2u);
 		}
-		local->at_0[0] = Steering_entity_handle(follow_path_steering_2);
-		local->at_0[1] = saved_steering_handle;
-		local->at_10[2] = FollowPathSteering_flags(follow_path_steering_2);
+		local->at_0 = Steering_entity_handle(follow_path_steering_2);
+		local->follow_path_steering_handle = saved_steering_handle;
+		local->flags = FollowPathSteering_flags(follow_path_steering_2);
 		local->at_2C = MEM32(follow_path_steering_2 + 0x4Cu);
-		local->at_28 = FollowPathSteering_speed(follow_path_steering_2);
+		local->speed = FollowPathSteering_speed(follow_path_steering_2);
 		local->at_3C[1] = 0u;
 		local->at_3C[0] = 0u;
-		local->at_0[2] = MEM32(follow_path_steering_2 + 0x38u);
-		local->at_C = FollowPathSteering_avoidance_weight(follow_path_steering_2);
+		local->at_8 = MEM32(follow_path_steering_2 + 0x38u);
+		local->avoidance_weight = FollowPathSteering_avoidance_weight(follow_path_steering_2);
 		local->at_10[0] = MEM32(follow_path_steering_2 + 0x40u);
 		local->at_10[1] = MEM32(follow_path_steering_2 + 0x44u);
 		MoveToPointSteeringSetDestination(MEM32(follow_path_steering_2 + 0x8u), frame + 0x1Cu);
 		MoveToPointSteeringSetPassDirection(MEM32(follow_path_steering_2 + 0x8u), frame + 0x30u);
-		MoveToPointSteeringSetFlags(MEM32(follow_path_steering_2 + 0x8u), local->at_10[2]);
+		MoveToPointSteeringSetFlags(MEM32(follow_path_steering_2 + 0x8u), local->flags);
 		steps = FollowPathSteering_steps(follow_path_steering_2);
 		if ((int32_t)steps > 0)
 			FollowPathSteering_steps(follow_path_steering_2) = steps - 1u;
@@ -11789,7 +11820,8 @@ void FollowPathSteeringRetargetPoint(uint32_t eax, uint32_t steering_handle, uin
 
 typedef volatile struct
 {
-	uint32_t at_0[2];
+	uint32_t at_0;
+	uint32_t control_handle;
 	uint32_t at_8[3];
 } FollowPathSteeringOnArrival_Locals;
 
@@ -11799,14 +11831,14 @@ typedef volatile struct
 void FollowPathSteeringOnArrival(uint32_t esi, uint32_t arg0, uint32_t control_handle, uint32_t data, uint32_t arg3, uint32_t arg4)
 {
 	FollowPathSteeringOnArrival_Locals *local = NULL;
-	uint32_t direction = 0, eax = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_ai = 0, entity_ai_3 = 0, entity_handle = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_segment = 0, next_segment = 0, point_count = 0;
+	uint32_t control_handle_3 = 0, direction = 0, eax = 0, edx = 0, entity = 0, entity_2 = 0, entity_ai = 0, entity_ai_3 = 0, entity_handle = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_segment = 0, next_segment = 0, point_count = 0;
 	uint32_t saved_edx = 0;
 
 	g_esp = g_esp - 0x14u;
 	frame = g_esp;
 	local = (FollowPathSteeringOnArrival_Locals *)XBOX_PTR(frame);
-	local->at_0[0] = arg0;
-	local->at_0[1] = control_handle;
+	local->at_0 = arg0;
+	local->control_handle = control_handle;
 	local->at_8[0] = data;
 	local->at_8[1] = arg3;
 	local->at_8[2] = arg4;
@@ -11828,7 +11860,7 @@ void FollowPathSteeringOnArrival(uint32_t esi, uint32_t arg0, uint32_t control_h
 		FollowPathSteering_looping(esi) = 0u;
 		if (entity_ai_3 != 0u)
 			AILeavePath(entity_ai_3);
-		SteeringFinish(local->at_0[1], esi, 0u, 0u, 1u);
+		SteeringFinish(local->control_handle, esi, 0u, 0u, 1u);
 		g_esp = g_esp + 0x14u;
 		return;
 	}
@@ -11842,12 +11874,12 @@ void FollowPathSteeringOnArrival(uint32_t esi, uint32_t arg0, uint32_t control_h
 			if (entity_ai_3 != 0u)
 			{
 				entity_handle = Steering_entity_handle(esi);
-				ecx = local->at_0[1];
+				control_handle_3 = local->control_handle;
 				local->at_8[0] = edx;
-				GameObjectSendMessage(0xF007u, ecx, entity_handle, frame + 8u, 4u, 0u, &ignored_3, &ignored, &ignored_2);
+				GameObjectSendMessage(0xF007u, control_handle_3, entity_handle, frame + 8u, 4u, 0u, &ignored_3, &ignored, &ignored_2);
 				AILeavePath(entity_ai_3);
 			}
-			SteeringFinish(local->at_0[1], esi, 0u, 1u, 1u);
+			SteeringFinish(local->control_handle, esi, 0u, 1u, 1u);
 			g_esp = g_esp + 0x14u;
 			return;
 		}
@@ -11873,7 +11905,7 @@ void FollowPathSteeringOnArrival(uint32_t esi, uint32_t arg0, uint32_t control_h
 		else
 			entity = GameObjectLastObject;
 		entity_2 = entity;
-		FollowPathSteeringRetargetPoint(FollowPathSteering_next_segment(esi), local->at_0[1], entity_2);
+		FollowPathSteeringRetargetPoint(FollowPathSteering_next_segment(esi), local->control_handle, entity_2);
 		g_esp = g_esp + 0x14u;
 		return;
 	}
@@ -11881,10 +11913,10 @@ void FollowPathSteeringOnArrival(uint32_t esi, uint32_t arg0, uint32_t control_h
 	{
 		entity_handle_3 = Steering_entity_handle(esi);
 		local->at_8[0] = edx;
-		GameObjectSendMessage(0xF007u, local->at_0[1], entity_handle_3, frame + 8u, 4u, 0u, &ignored_3, &ignored, &ignored_2);
+		GameObjectSendMessage(0xF007u, local->control_handle, entity_handle_3, frame + 8u, 4u, 0u, &ignored_3, &ignored, &ignored_2);
 		AILeavePath(entity_ai_3);
 	}
-	SteeringFinish(local->at_0[1], esi, 0u, 0u, 1u);
+	SteeringFinish(local->control_handle, esi, 0u, 0u, 1u);
 	g_esp = g_esp + 0x14u;
 }
 

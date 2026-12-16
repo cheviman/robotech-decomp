@@ -521,7 +521,10 @@ uint32_t NamedObjectPoolFindIdle(uint32_t eax)
 
 typedef volatile struct
 {
-	float at_0[14];
+	float at_0[3];
+	float rotation[9];
+	float hit_points;
+	float part_hit_points;
 } ObjectSwapStructureClone_Locals;
 
 /* Creates a game object with GameObjectCreate from the class bits of the source handle and copies the
@@ -541,9 +544,9 @@ void ObjectSwapStructureClone(uint32_t data, uint32_t source_handle, uint32_t me
 	saved_message_data = message_data;
 	x86_rep_stos32(frame, 0u, 0xEu);
 	part_hit_points = ObjectSwapStructure_part_hit_points(data);
-	local->at_0[12] = ObjectSwapStructure_hit_points(data);
+	local->hit_points = ObjectSwapStructure_hit_points(data);
 	position = ObjectSwapStructure_position(data)[0];
-	local->at_0[13] = part_hit_points;
+	local->part_hit_points = part_hit_points;
 	position_2 = ObjectSwapStructure_position(data)[1];
 	local->at_0[0] = position;
 	position = ObjectSwapStructure_position(data)[2];
@@ -551,22 +554,22 @@ void ObjectSwapStructureClone(uint32_t data, uint32_t source_handle, uint32_t me
 	rotation = ObjectSwapStructure_rotation(data)[0];
 	local->at_0[2] = position;
 	rotation_2 = ObjectSwapStructure_rotation(data)[1];
-	local->at_0[3] = rotation;
+	local->rotation[0] = rotation;
 	rotation = ObjectSwapStructure_rotation(data)[2];
-	local->at_0[4] = rotation_2;
+	local->rotation[1] = rotation_2;
 	rotation_2 = ObjectSwapStructure_rotation(data)[3];
-	local->at_0[5] = rotation;
+	local->rotation[2] = rotation;
 	rotation = ObjectSwapStructure_rotation(data)[4];
-	local->at_0[6] = rotation_2;
+	local->rotation[3] = rotation_2;
 	rotation_2 = ObjectSwapStructure_rotation(data)[5];
-	local->at_0[7] = rotation;
+	local->rotation[4] = rotation;
 	rotation = ObjectSwapStructure_rotation(data)[6];
-	local->at_0[8] = rotation_2;
+	local->rotation[5] = rotation_2;
 	rotation_2 = ObjectSwapStructure_rotation(data)[7];
-	local->at_0[9] = rotation;
+	local->rotation[6] = rotation;
 	rotation = ObjectSwapStructure_rotation(data)[8];
-	local->at_0[10] = rotation_2;
-	local->at_0[11] = rotation;
+	local->rotation[7] = rotation_2;
+	local->rotation[8] = rotation;
 	GameObjectCreate(((int32_t)source_handle >> 18) & 0x1Fu, ((int32_t)source_handle >> 11) & 0x7Fu, frame, 0x38u, &eax, &ignored, &ignored_2);
 	esi = eax;
 	MEM32(saved_message_data + 4u) = esi;
@@ -1230,7 +1233,7 @@ typedef volatile struct
 	uint8_t gap_20[12];
 	uint32_t at_2C;
 	uint8_t gap_30[12];
-	uint32_t at_3C[5];
+	uint32_t at_3C[5];    /* into Building, at 0xC */
 	uint8_t gap_50[36];
 	uint32_t at_74[2];
 	uint8_t gap_7C[12];
@@ -1714,7 +1717,7 @@ typedef volatile struct
 uint32_t ModelUpdateSubObjectTransforms(uint32_t building, uint32_t time)
 {
 	ModelUpdateSubObjectTransforms_Locals *local = NULL;
-	uint32_t building_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0;
+	uint32_t building_2 = 0, building_3 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0;
 	double f0 = 0, f0_2 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0;
 
 	g_esp = g_esp - 0xD0u;
@@ -1736,12 +1739,12 @@ uint32_t ModelUpdateSubObjectTransforms(uint32_t building, uint32_t time)
 		f0 = x87_round((double)local->at_4 * (double)local->at_4);
 		local->at_10[0] = frame + 0x1Cu;
 		local->at_0.f = (float)f0;
-		ecx = local->at_10[1];
+		building_3 = local->at_10[1];
 		eax = local->at_10[0];
 		t1 = x87_round((double)Vector3_z(ModelFallHalfGravity_VA) * x87_float(local->at_0.u));
-		t2 = x87_round(x87_round((double)Vector3_x(ModelFallHalfGravity_VA) * x87_float(local->at_0.u)) + FLOAT_AT(ecx));
-		t3 = x87_round(x87_round((double)Vector3_y(ModelFallHalfGravity_VA) * x87_float(local->at_0.u)) + FLOAT_AT(ecx + 4u));
-		MEMF(eax + 8u) = (float)x87_round(t1 + FLOAT_AT(ecx + 8u));
+		t2 = x87_round(x87_round((double)Vector3_x(ModelFallHalfGravity_VA) * x87_float(local->at_0.u)) + (double)Building_position(building_3)[0]);
+		t3 = x87_round(x87_round((double)Vector3_y(ModelFallHalfGravity_VA) * x87_float(local->at_0.u)) + (double)Building_position(building_3)[1]);
+		MEMF(eax + 8u) = (float)x87_round(t1 + (double)Building_position(building_3)[2]);
 		MEMF(eax) = (float)t2;
 		MEMF(eax + 4u) = (float)t3;
 	}
@@ -1809,7 +1812,7 @@ typedef volatile struct
 	uint8_t gap_C[12];
 	uint32_t at_18[2];
 	uint8_t gap_20[12];
-	uint32_t at_2C[2];
+	uint32_t at_2C[2];    /* into Building, at 0xC */
 	uint8_t gap_34[112];
 	uint32_t at_A4[2];
 } BuildingStateMachineInitialize_Locals;
@@ -2892,7 +2895,10 @@ void BuildingCreateFromName(uint32_t building_handle, uint32_t name)
 
 typedef volatile struct
 {
-	float at_0[14];
+	float at_0[3];
+	float rotation[9];
+	float hit_points;
+	float part_hit_points;
 } BuildingCreateFromDescriptor_Locals;
 
 /* Copies a 0x38-byte spawn descriptor from edx, calls GameObjectCreate with its packed fields, stores
@@ -2909,9 +2915,9 @@ void BuildingCreateFromDescriptor(uint32_t building, uint32_t data, uint32_t bui
 	local = (BuildingCreateFromDescriptor_Locals *)XBOX_PTR(frame);
 	x86_rep_stos32(frame, 0u, 0xEu);
 	part_hit_points = Building_part_hit_points(building);
-	local->at_0[12] = Building_hit_points(building);
+	local->hit_points = Building_hit_points(building);
 	position = Building_position(building)[0];
-	local->at_0[13] = part_hit_points;
+	local->part_hit_points = part_hit_points;
 	position_2 = Building_position(building)[1];
 	local->at_0[0] = position;
 	position = Building_position(building)[2];
@@ -2919,22 +2925,22 @@ void BuildingCreateFromDescriptor(uint32_t building, uint32_t data, uint32_t bui
 	rotation = Building_rotation(building)[0];
 	local->at_0[2] = position;
 	rotation_2 = Building_rotation(building)[1];
-	local->at_0[3] = rotation;
+	local->rotation[0] = rotation;
 	rotation = Building_rotation(building)[2];
-	local->at_0[4] = rotation_2;
+	local->rotation[1] = rotation_2;
 	rotation_2 = Building_rotation(building)[3];
-	local->at_0[5] = rotation;
+	local->rotation[2] = rotation;
 	rotation = Building_rotation(building)[4];
-	local->at_0[6] = rotation_2;
+	local->rotation[3] = rotation_2;
 	rotation_2 = Building_rotation(building)[5];
-	local->at_0[7] = rotation;
+	local->rotation[4] = rotation;
 	rotation = Building_rotation(building)[6];
-	local->at_0[8] = rotation_2;
+	local->rotation[5] = rotation_2;
 	rotation_2 = Building_rotation(building)[7];
-	local->at_0[9] = rotation;
+	local->rotation[6] = rotation;
 	rotation = Building_rotation(building)[8];
-	local->at_0[10] = rotation_2;
-	local->at_0[11] = rotation;
+	local->rotation[7] = rotation_2;
+	local->rotation[8] = rotation;
 	GameObjectCreate(((int32_t)building_handle >> 18) & 0x1Fu, ((int32_t)building_handle >> 11) & 0x7Fu, frame, 0x38u, &eax, &ignored, &ignored_2);
 	MEM32(data + 4u) = eax;
 	if (building_handle != GameObjectLastHandle)

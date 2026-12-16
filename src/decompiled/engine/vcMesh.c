@@ -66,7 +66,7 @@ void MeshReadData(uint32_t file, uint32_t meshes, uint32_t count)
    VectorScaleAdd. */
 uint32_t MeshRayIntersect(uint32_t ray, uint32_t triangle_count, uint32_t vertices, uint32_t indices, uint32_t flags, uint32_t hit)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, vector = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, hit_2 = 0, ignored = 0, ray_2 = 0, ray_3 = 0, vector = 0, vertices_2 = 0;
 	uint32_t stack = 0;
 	float stack_9C = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0;
@@ -84,11 +84,11 @@ uint32_t MeshRayIntersect(uint32_t ray, uint32_t triangle_count, uint32_t vertic
 	MEM32(frame + 0x80u) = MEM32(frame + 0xA4u) & 4u;
 	ecx = MEM32(MEM32(frame + 0x94u) + 0x18u);
 	edx = esi + eax * 2u;
-	edi = MEM32(frame + 0xA8u);
+	hit_2 = MEM32(frame + 0xA8u);
 	eax = 0u;
 	MEM32(frame + 0x64u) = edx;
 	MEM32(frame + 0x48u) = 0u;
-	MEM32(edi) = ecx;
+	MEM32(hit_2) = ecx;
 	if (esi == edx)
 	{
 		g_esp = g_esp + 0xACu;
@@ -101,17 +101,17 @@ uint32_t MeshRayIntersect(uint32_t ray, uint32_t triangle_count, uint32_t vertic
 	MEM32(frame + 0x84u) = frame + 0x18u;
 	MEM32(frame + 0x8Cu) = frame;
 	MEM32(frame + 0x78u) = frame + 0x24u;
-	ebp = MEM32(frame + 0x9Cu);
+	vertices_2 = MEM32(frame + 0x9Cu);
 	MEM32(frame + 0x88u) = frame;
 	MEM32(frame + 0x70u) = frame + 0x24u;
 	MEM32(frame + 0x68u) = frame + 0x30u;
 	for (;;)
 	{
-		ecx = ebp + MEM16(esi) * 3u * 4u;
-		eax = ebp + MEM16(esi + 2u) * 3u * 4u;
+		ecx = vertices_2 + MEM16(esi) * 3u * 4u;
+		eax = vertices_2 + MEM16(esi + 2u) * 3u * 4u;
 		esi += 4u;
 		stack = ecx;
-		edx = ebp + MEM16(esi) * 3u * 4u;
+		edx = vertices_2 + MEM16(esi) * 3u * 4u;
 		ebx = eax;
 		ecx = stack;
 		eax = MEM32(frame + 0x6Cu);
@@ -140,12 +140,12 @@ uint32_t MeshRayIntersect(uint32_t ray, uint32_t triangle_count, uint32_t vertic
 		ebx = MEM32(frame + 0x8Cu);
 		ecx = MEM32(frame + 0x84u);
 		MEMF(frame + 0x3Cu) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-		ebx = MEM32(frame + 0x94u);
+		ray_3 = MEM32(frame + 0x94u);
 		ecx = stack;
 		eax = MEM32(frame + 0x78u);
-		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-		t3 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+		f1 = x87_round(FLOAT_AT(ray_3 + 4u) - FLOAT_AT(ecx + 4u));
+		t3 = x87_round(FLOAT_AT(ray_3 + 8u) - FLOAT_AT(ecx + 8u));
+		MEMF(eax) = (float)x87_round(FLOAT_AT(ray_3) - FLOAT_AT(ecx));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t3;
 		ebx = MEM32(frame + 0x70u);
@@ -219,18 +219,18 @@ uint32_t MeshRayIntersect(uint32_t ray, uint32_t triangle_count, uint32_t vertic
 		MEMF(frame + 0x60u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
 		f0 = x87_round(FLOAT_AT(frame + 0x60u) * stack_9C);
 		stack = float_to_bits((float)f0);
-		if (f0 >= 0.0f && x87_float(stack) <= FLOAT_AT(edi))
+		if (f0 >= 0.0f && x87_float(stack) <= FLOAT_AT(hit_2))
 		{
 			eax = stack;
 			vector = edx;
-			edx = MEM32(frame + 0x94u);
-			MEMF(edi + 0x1Cu) = (float)x87_round(stack_9C * FLOAT_AT(frame + 0x58u));
-			MEM32(edi) = eax;
-			MEMF(edi + 0x20u) = (float)x87_round(stack_9C * FLOAT_AT(frame + 0x54u));
+			ray_2 = MEM32(frame + 0x94u);
+			MEMF(hit_2 + 0x1Cu) = (float)x87_round(stack_9C * FLOAT_AT(frame + 0x58u));
+			MEM32(hit_2) = eax;
+			MEMF(hit_2 + 0x20u) = (float)x87_round(stack_9C * FLOAT_AT(frame + 0x54u));
 			MEM32(frame + 0x48u) = 1u;
-			VectorScaleAdd(edi + 4u, edx, vector, eax);
+			VectorScaleAdd(hit_2 + 4u, ray_2, vector, eax);
 			if ((MEM8(frame + 0xA4u) & 2u) != 0u)
-				Vector3CrossProduct(edi + 0x10u, frame, frame + 0xCu);
+				Vector3CrossProduct(hit_2 + 0x10u, frame, frame + 0xCu);
 		}
 		if (esi == MEM32(frame + 0x64u))
 			break;
@@ -238,7 +238,7 @@ uint32_t MeshRayIntersect(uint32_t ray, uint32_t triangle_count, uint32_t vertic
 	eax = MEM32(frame + 0x48u);
 	if (eax != 0u && (MEM8(frame + 0xA4u) & 2u) != 0u)
 	{
-		VectorNormalize(edi + 0x10u, &ignored, &ignored64);
+		VectorNormalize(hit_2 + 0x10u, &ignored, &ignored64);
 		eax = MEM32(frame + 0x48u);
 	}
 	g_esp = g_esp + 0xACu;
@@ -1777,7 +1777,7 @@ void MotionFileUpdateFrames(uint32_t edi)
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t at_0;    /* into Camera, at 0x290 */
 	float at_4[2];
 	float at_C[3];
 	uint32_t at_18;

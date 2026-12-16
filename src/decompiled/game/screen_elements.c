@@ -262,7 +262,7 @@ uint32_t ScreenElementSendDeselect(uint32_t element, uint32_t screen)
 
 typedef volatile struct
 {
-	uint32_t at_0;
+	uint32_t element;
 	uint32_t at_4;
 } ScreenElementSendDraw_Locals;
 
@@ -271,16 +271,16 @@ typedef volatile struct
 uint32_t ScreenElementSendDraw(uint32_t element, uint32_t screen)
 {
 	ScreenElementSendDraw_Locals *local = NULL;
-	uint32_t eax = 0, frame = 0, ignored = 0, ignored_2 = 0, receiver = 0;
+	uint32_t eax = 0, element_2 = 0, frame = 0, ignored = 0, ignored_2 = 0;
 
 	g_esp = g_esp - 8u;
 	frame = g_esp;
 	local = (ScreenElementSendDraw_Locals *)XBOX_PTR(frame);
-	local->at_0 = element;
+	local->element = element;
 	local->at_4 = screen;
-	receiver = local->at_0;
+	element_2 = local->element;
 	local->at_4 = local->at_4;
-	GameObjectSendMessage(0x2EE2u, 0u, receiver, frame + 4u, 4u, 0u, &eax, &ignored, &ignored_2);
+	GameObjectSendMessage(0x2EE2u, 0u, element_2, frame + 4u, 4u, 0u, &eax, &ignored, &ignored_2);
 	g_esp = g_esp + 8u;
 	return eax;
 }
@@ -5240,8 +5240,12 @@ typedef volatile struct
 	uint32_t at_8;
 	float at_C;
 	uint8_t gap_10[16];
-	uint32_t at_20[2];
-	uint32_t at_28[4];
+	uint32_t entry;
+	uint32_t own_handle;
+	uint32_t at_28;
+	uint32_t data;
+	uint32_t time;
+	uint32_t sender;
 } TargetScreenMarkerDraw_Locals;
 
 /* Resolves the object at ebp+0x28 and its target via GameObjectFromHandle and ObjectGetTargetHandle,
@@ -5256,14 +5260,14 @@ void TargetScreenMarkerDraw(uint32_t entry, uint32_t own_handle, uint32_t elemen
 	g_esp = g_esp - 0x38u;
 	frame = g_esp;
 	local = (TargetScreenMarkerDraw_Locals *)XBOX_PTR(frame);
-	local->at_20[0] = entry;
-	local->at_20[1] = own_handle;
-	local->at_28[0] = element;
-	local->at_28[1] = data;
-	local->at_28[2] = time;
-	local->at_28[3] = sender;
+	local->entry = entry;
+	local->own_handle = own_handle;
+	local->at_28 = element;
+	local->data = data;
+	local->time = time;
+	local->sender = sender;
 	ecx = GameObjectLastHandle;
-	ebp = local->at_28[0];
+	ebp = local->at_28;
 	eax = MEM32(ebp + 0x28u);
 	if (eax != ecx)
 	{
@@ -5324,7 +5328,7 @@ void TargetScreenMarkerDraw(uint32_t entry, uint32_t own_handle, uint32_t elemen
 		}
 		PointHistoryAddAndAverage(ebp, frame + 0x10u);
 		CameraProjectToScreen(MEM32(edi + 0x50u), frame + 0x10u, frame + 0x28u, frame);
-		ecx = local->at_28[0];
+		ecx = local->at_28;
 		if ((int32_t)ecx < 0)
 		{
 			eax = MEM32(edi + 0x50u);
@@ -5339,7 +5343,7 @@ void TargetScreenMarkerDraw(uint32_t entry, uint32_t own_handle, uint32_t elemen
 			}
 		}
 		edx = MEM32(edi + 0x50u);
-		local->at_4 = (float)(double)(int32_t)local->at_28[0];
+		local->at_4 = (float)(double)(int32_t)local->at_28;
 		f0 = (double)(int32_t)local->at_0;
 		local->at_8 = 0u;
 		local->at_C = (float)f0;
@@ -6190,7 +6194,7 @@ typedef volatile struct
 {
 	uint32_t at_0;
 	uint32_t at_4;
-	union { uint32_t u; float f; } at_8;
+	union { uint32_t u; float f; } size;
 	uint32_t at_C[3];
 	uint8_t gap_18[20];
 	uint32_t at_2C;
@@ -6214,7 +6218,7 @@ void GunCrosshairElementDraw(uint32_t element_object)
 	frame = g_esp;
 	local = (GunCrosshairElementDraw_Locals *)XBOX_PTR(frame);
 	f0 = vcTextGetSize();
-	local->at_8.f = (float)f0;
+	local->size.f = (float)f0;
 	player_handle = GunCrosshairElement_player_handle(element_object);
 	ecx = GameObjectLastHandle;
 	if (player_handle != ecx)
@@ -6285,7 +6289,7 @@ void GunCrosshairElementDraw(uint32_t element_object)
 			}
 		}
 	}
-	ignored64 = vcTextSetSize(local->at_8.u);
+	ignored64 = vcTextSetSize(local->size.u);
 	g_esp = g_esp + 0x48u;
 }
 
@@ -6628,7 +6632,8 @@ void PickupReticleElement_DrawTargetReticle(uint32_t eax, uint32_t edi, uint32_t
 typedef volatile struct
 {
 	uint32_t at_0;
-	uint32_t at_4[3];
+	uint32_t at_4[2];
+	uint32_t entity;    /* Entity * */
 	union { uint32_t u; float f; } at_10;
 	uint32_t at_14[6];
 	float at_2C;
@@ -6695,11 +6700,11 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t eax, uint32_t time)
 		else
 			player = GameObjectLastObject;
 		GameObjectFromHandle(Player_entity_handle(player), &entity, &ignored, &ignored_2);
-		local->at_4[2] = entity;
+		local->entity = entity;
 	}
 	else
-		local->at_4[2] = GameObjectLastObject;
-	if (local->at_4[2] == ebx)
+		local->entity = GameObjectLastObject;
+	if (local->entity == ebx)
 	{
 		g_esp = g_esp + 0x4Cu;
 		return;
@@ -6907,7 +6912,7 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t eax, uint32_t time)
 													eax_2 = 0u - eax_2;
 													arg6 = eax_2 - eax_2 - carry + 1u;
 													camera = PlayerView_camera(Player_view_VA(player_3));
-													PickupReticleElement_DrawTargetReticle(local->at_4[2], local->at_14[1], camera, frame + 0x34u, frame + 0x40u, esi, saved_time, local->at_10.u, arg6);
+													PickupReticleElement_DrawTargetReticle(local->entity, local->at_14[1], camera, frame + 0x34u, frame + 0x40u, esi, saved_time, local->at_10.u, arg6);
 													esi++;
 													local->at_14[2] = esi;
 													if ((int32_t)esi >= 0x28)
@@ -8853,7 +8858,7 @@ typedef volatile struct
 void RadarElementInit(uint32_t eax, uint32_t ebx, uint32_t entry, uint32_t own_handle, uint32_t arg2, uint32_t arg3)
 {
 	RadarElementInit_Locals *local = NULL;
-	uint32_t camera = 0, eax_2 = 0, ebp = 0, ecx = 0, edi = 0, element_handle = 0, esi = 0, frame = 0, screen_element_start = 0;
+	uint32_t camera = 0, eax_2 = 0, ebp = 0, ecx = 0, edi = 0, esi = 0, frame = 0, radar_element_handle = 0, screen_element_start = 0;
 	float radar_camera_eye_back = 0;
 
 	g_esp = g_esp - 0x78u;
@@ -8868,11 +8873,11 @@ void RadarElementInit(uint32_t eax, uint32_t ebx, uint32_t entry, uint32_t own_h
 	x86_rep_stos32(frame + 0x24u, 0u, 0x10u);
 	Vector3Set(frame + 0x30u, 0u, 0xBF800000u, 0u);
 	Vector3Set(frame + 0x24u, 0u, 0xBF800000u, 0u);
-	element_handle = local->at_68[1];
+	radar_element_handle = local->at_68[1];
 	local->at_48[1] = 1u;
 	local->at_48[2] = 2u;
 	local->at_48[0] = 8u;
-	ScreenElementInitialize(element_handle, screen_element_start, 1u);
+	ScreenElementInitialize(radar_element_handle, screen_element_start, 1u);
 	RadarElement_player_handle(ebx) = ScreenElementStart_own(screen_element_start);
 	MEM32(ebx + 0x54u) = 0u;
 	local->at_68[0] = frame + 0x24u;
@@ -9342,7 +9347,7 @@ typedef volatile struct
 void RadarElementBuildTargetTransform(uint32_t element_handle, uint32_t proximity)
 {
 	RadarElementBuildTargetTransform_Locals *local = NULL;
-	uint32_t alpha = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t alpha = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_handle = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0;
 	float stack_4C = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0;
 
@@ -9352,23 +9357,23 @@ void RadarElementBuildTargetTransform(uint32_t element_handle, uint32_t proximit
 	local->at_4C[0] = element_handle;
 	local->at_4C[1] = proximity;
 	ecx = GameObjectLastHandle;
-	ebp = local->at_4C[0];
-	if (ebp != ecx)
+	radar_element_handle = local->at_4C[0];
+	if (radar_element_handle != ecx)
 	{
-		GameObjectFromHandle(ebp, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(radar_element_handle, &radar_element, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		esi = GameObjectLastObject;
-		edi = eax;
+		radar_element_2 = radar_element;
 	}
 	else
 	{
 		esi = GameObjectLastObject;
-		edi = esi;
+		radar_element_2 = esi;
 	}
-	eax = MEM32(edi + 0x28u);
-	if (eax != ecx)
+	player_handle = RadarElement_player_handle(radar_element_2);
+	if (player_handle != ecx)
 	{
-		GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle, &eax, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
 		esi = GameObjectLastObject;
 	}
@@ -9376,9 +9381,9 @@ void RadarElementBuildTargetTransform(uint32_t element_handle, uint32_t proximit
 		eax = esi;
 	if (MEM32(eax + 0x44u) != ecx)
 	{
-		eax = MEM32(edi + 0x28u);
-		if (eax != ecx)
-			GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
+		player_handle = RadarElement_player_handle(radar_element_2);
+		if (player_handle != ecx)
+			GameObjectFromHandle(player_handle, &eax, &ignored, &ignored_2);
 		else
 			eax = esi;
 		GameObjectFromHandle(MEM32(eax + 0x44u), &eax, &ignored, &ignored_2);
@@ -9407,12 +9412,12 @@ void RadarElementBuildTargetTransform(uint32_t element_handle, uint32_t proximit
 		MEMF(eax + 8u) = (float)t1;
 		f0 = MatrixGetForwardHeading(esi + 0x30u);
 		stack_4C = (float)f0;
-		eax = MEM32(edi + 0x28u);
-		if (eax != GameObjectLastHandle)
-			GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
+		player_handle = RadarElement_player_handle(radar_element_2);
+		if (player_handle != GameObjectLastHandle)
+			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
 		else
-			eax = GameObjectLastObject;
-		MatrixSetEulerAngles(frame + 0x24u, float_to_bits((float)x87_round(stack_4C + FLOAT_AT(eax + 0x388u))), 0u, 0u);
+			player = GameObjectLastObject;
+		MatrixSetEulerAngles(frame + 0x24u, float_to_bits((float)x87_round(stack_4C + FLOAT_AT(player + 0x388u))), 0u, 0u);
 		Matrix3x3MultiplyVectorTransposed(frame, frame + 0x24u, frame + 0xCu, &ignored_3, &ignored);
 		local->at_0[1] = 0u;
 		VectorNormalize(frame, &ignored_3, &ignored64);
@@ -9421,7 +9426,7 @@ void RadarElementBuildTargetTransform(uint32_t element_handle, uint32_t proximit
 		local->at_C[0] = 0u;
 		local->at_C[1] = 0u;
 		local->at_C[2] = 0u;
-		ModelDrawWithStateOverride(ebp, MEM32(edi + 0x30u), frame + 0x24u, frame + 0xCu, alpha);
+		ModelDrawWithStateOverride(radar_element_handle, RadarElement_objects(radar_element_2)[1], frame + 0x24u, frame + 0xCu, alpha);
 	}
 	g_esp = g_esp + 0x54u;
 }

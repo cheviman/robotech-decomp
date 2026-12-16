@@ -244,7 +244,7 @@ uint32_t vcObject_Reload(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t a
 uint32_t RayIntersectObjectHierarchy(uint32_t handle, uint32_t probe_ray, uint32_t flags, uint32_t query)
 {
 	uint8_t arg6 = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, hit = 0, ray_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, probe_ray_3 = 0, query_3 = 0;
 
 	g_esp = g_esp - 0xC4u;
 	frame = g_esp;
@@ -253,20 +253,20 @@ uint32_t RayIntersectObjectHierarchy(uint32_t handle, uint32_t probe_ray, uint32
 	MEM32(frame + 0xBCu) = flags;
 	MEM32(frame + 0xC0u) = query;
 	edx = vcObjectCacheHandle;
-	ebp = MEM32(frame + 0xB4u);
-	if (ebp != edx)
+	handle_2 = MEM32(frame + 0xB4u);
+	if (handle_2 != edx)
 	{
-		if (ebp == 0u || (ebp & ~0xFFFFFFu) != 0u)
+		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		{
 			esi = vcObjectCacheData;
 			eax = 0u;
 		}
 		else
 		{
-			ecx = vcClassByType(ebp >> 16);
-			edx = ebp;
+			ecx = vcClassByType(handle_2 >> 16);
+			edx = handle_2;
 			vcObjectCacheHandle = edx;
-			esi = MEM32((ebp & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
 			vcObjectCacheData = esi;
 			eax = esi;
 		}
@@ -349,13 +349,13 @@ uint32_t RayIntersectObjectHierarchy(uint32_t handle, uint32_t probe_ray, uint32
 			MEM32(frame + 0x28u) = ecx;
 			ecx = MEM32(frame + 0xA4u);
 			MEM32(frame) = eax;
-			hit = MEM32(frame + 0xC0u);
+			query_3 = MEM32(frame + 0xC0u);
 			MEM32(frame + 0x2Cu) = edx;
 			edx = MEM32(frame + 0xA8u);
 			MEM32(frame + 4u) = ecx;
-			ray_2 = MEM32(frame + 0xB8u);
+			probe_ray_3 = MEM32(frame + 0xB8u);
 			MEM32(frame + 8u) = edx;
-			eax = RayIntersectTransformedBox(edi, frame + 0xCu, frame, ebp, ray_2, hit);
+			eax = RayIntersectTransformedBox(edi, frame + 0xCu, frame, handle_2, probe_ray_3, query_3);
 			if (eax != 0u && (MEM8(frame + 0xBCu) & 1u) != 0u)
 				break;
 			eax = MEM32(esi + 0x10u);
@@ -366,7 +366,7 @@ uint32_t RayIntersectObjectHierarchy(uint32_t handle, uint32_t probe_ray, uint32
 		return eax;
 	}
 	arg6 = (uint8_t)MEM32(frame + 0xBCu);
-	eax = RayIntersectTriangleListNearest(ecx, MEM32(esi + 0x5Cu), eax, eax + 0x24u, ebp, MEM32(frame + 0xB8u), arg6, MEM32(frame + 0xC0u));
+	eax = RayIntersectTriangleListNearest(ecx, MEM32(esi + 0x5Cu), eax, eax + 0x24u, handle_2, MEM32(frame + 0xB8u), arg6, MEM32(frame + 0xC0u));
 	g_esp = g_esp + 0xC4u;
 	return eax;
 }

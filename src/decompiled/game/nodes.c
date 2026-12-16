@@ -1166,7 +1166,8 @@ void NodeDestroySubtreeReturn(void)
 
 typedef volatile struct
 {
-	uint32_t at_0[2];
+	uint32_t at_0;
+	uint32_t target_handle;    /* the handle of a Node */
 } GameObjectCopyPlacement_Locals;
 
 /* Copies one object's placement (position, orientation, scale fields +0x4C to +0xB4), its name and its
@@ -1176,71 +1177,71 @@ void GameObjectCopyPlacement(uint32_t source_handle, uint32_t target_handle)
 {
 	GameObjectCopyPlacement_Locals *local = NULL;
 	uint8_t edx = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t ecx = 0, edi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, node = 0, node_2 = 0, node_handle = 0, target_handle_2 = 0;
 
 	g_esp = g_esp - 8u;
 	frame = g_esp;
 	local = (GameObjectCopyPlacement_Locals *)XBOX_PTR(frame);
-	local->at_0[0] = source_handle;
-	local->at_0[1] = target_handle;
-	eax = local->at_0[0];
-	if (eax != GameObjectLastHandle)
+	local->at_0 = source_handle;
+	local->target_handle = target_handle;
+	node_handle = local->at_0;
+	if (node_handle != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
-		esi = eax;
+		GameObjectFromHandle(node_handle, &node, &ignored, &ignored_2);
+		node_2 = node;
 	}
 	else
-		esi = GameObjectLastObject;
-	ebx = local->at_0[1];
-	if (ebx != GameObjectLastHandle)
-		GameObjectFromHandle(ebx, &eax, &ignored, &ignored_2);
+		node_2 = GameObjectLastObject;
+	target_handle_2 = local->target_handle;
+	if (target_handle_2 != GameObjectLastHandle)
+		GameObjectFromHandle(target_handle_2, &node, &ignored, &ignored_2);
 	else
-		eax = GameObjectLastObject;
-	if (esi == 0u || eax == 0u)
+		node = GameObjectLastObject;
+	if (node_2 == 0u || node == 0u)
 	{
 		g_esp = g_esp + 8u;
 		return;
 	}
-	MEM32(eax + 0x4Cu) = MEM32(esi + 0x4Cu);
-	MEM32(eax + 0x50u) = MEM32(esi + 0x50u);
-	MEM32(eax + 0x54u) = MEM32(esi + 0x54u);
-	MEM32(eax + 0xACu) = MEM32(esi + 0xACu);
-	MEM32(eax + 0xB0u) = MEM32(esi + 0xB0u);
-	MEM32(eax + 0xB4u) = MEM32(esi + 0xB4u);
-	MEM32(eax + 0x7Cu) = MEM32(esi + 0x7Cu);
-	MEM32(eax + 0x80u) = MEM32(esi + 0x80u);
-	MEM32(eax + 0x84u) = MEM32(esi + 0x84u);
-	MEM32(eax + 0x88u) = MEM32(esi + 0x88u);
-	MEM32(eax + 0x8Cu) = MEM32(esi + 0x8Cu);
-	MEM32(eax + 0x90u) = MEM32(esi + 0x90u);
-	MEM32(eax + 0x94u) = MEM32(esi + 0x94u);
-	MEM32(eax + 0x98u) = MEM32(esi + 0x98u);
-	MEM32(eax + 0x9Cu) = MEM32(esi + 0x9Cu);
-	MEM32(eax + 0xA0u) = MEM32(esi + 0xA0u);
-	MEM32(eax + 0xA4u) = MEM32(esi + 0xA4u);
-	MEM32(eax + 0xA8u) = MEM32(esi + 0xA8u);
-	MEM32(eax + 0x58u) = MEM32(esi + 0x58u);
-	MEM32(eax + 0x5Cu) = MEM32(esi + 0x5Cu);
-	MEM32(eax + 0x60u) = MEM32(esi + 0x60u);
-	MEM32(eax + 0x64u) = MEM32(esi + 0x64u);
-	MEM32(eax + 0x68u) = MEM32(esi + 0x68u);
-	MEM32(eax + 0x6Cu) = MEM32(esi + 0x6Cu);
-	MEM32(eax + 0x70u) = MEM32(esi + 0x70u);
-	MEM32(eax + 0x74u) = MEM32(esi + 0x74u);
-	MEM32(eax + 0x78u) = MEM32(esi + 0x78u);
-	ecx = esi;
-	edi = eax - esi;
+	Node_position_in_parent(node)[0] = Node_position_in_parent(node_2)[0];
+	Node_position_in_parent(node)[1] = Node_position_in_parent(node_2)[1];
+	Node_position_in_parent(node)[2] = Node_position_in_parent(node_2)[2];
+	Node_rotation_angles(node)[0] = Node_rotation_angles(node_2)[0];
+	Node_rotation_angles(node)[1] = Node_rotation_angles(node_2)[1];
+	Node_rotation_angles(node)[2] = Node_rotation_angles(node_2)[2];
+	Node_position(node)[0] = Node_position(node_2)[0];
+	Node_position(node)[1] = Node_position(node_2)[1];
+	Node_position(node)[2] = Node_position(node_2)[2];
+	Node_rotation(node)[0] = Node_rotation(node_2)[0];
+	Node_rotation(node)[1] = Node_rotation(node_2)[1];
+	Node_rotation(node)[2] = Node_rotation(node_2)[2];
+	Node_rotation(node)[3] = Node_rotation(node_2)[3];
+	Node_rotation(node)[4] = Node_rotation(node_2)[4];
+	Node_rotation(node)[5] = Node_rotation(node_2)[5];
+	Node_rotation(node)[6] = Node_rotation(node_2)[6];
+	Node_rotation(node)[7] = Node_rotation(node_2)[7];
+	Node_rotation(node)[8] = Node_rotation(node_2)[8];
+	Node_rotation_in_parent(node)[0] = Node_rotation_in_parent(node_2)[0];
+	Node_rotation_in_parent(node)[1] = Node_rotation_in_parent(node_2)[1];
+	Node_rotation_in_parent(node)[2] = Node_rotation_in_parent(node_2)[2];
+	Node_rotation_in_parent(node)[3] = Node_rotation_in_parent(node_2)[3];
+	Node_rotation_in_parent(node)[4] = Node_rotation_in_parent(node_2)[4];
+	Node_rotation_in_parent(node)[5] = Node_rotation_in_parent(node_2)[5];
+	Node_rotation_in_parent(node)[6] = Node_rotation_in_parent(node_2)[6];
+	Node_rotation_in_parent(node)[7] = Node_rotation_in_parent(node_2)[7];
+	Node_rotation_in_parent(node)[8] = Node_rotation_in_parent(node_2)[8];
+	ecx = node_2;
+	edi = node - node_2;
 	do
 	{
 		edx = MEM8(ecx);
 		MEM8(edi + ecx) = edx;
 		ecx++;
 	} while (edx != 0u);
-	MEM32(eax + 0x40u) = MEM32(esi + 0x40u);
-	MEM32(eax + 0x44u) = MEM32(esi + 0x44u);
-	NodeSendMovedToSubtree(0u, ebx, &ignored_3, &ignored_2);
-	local->at_0[0] = MEM32(esi + 0xC8u);
-	GameObjectSendMessage(0x2AFAu, 0u, ebx, frame, 4u, 0u, &ignored_3, &ignored, &ignored_2);
+	Node_flags(node) = Node_flags(node_2);
+	MEM32(node + 0x44u) = MEM32(node_2 + 0x44u);
+	NodeSendMovedToSubtree(0u, target_handle_2, &ignored_3, &ignored_2);
+	local->at_0 = Node_state(node_2);
+	GameObjectSendMessage(0x2AFAu, 0u, target_handle_2, frame, 4u, 0u, &ignored_3, &ignored, &ignored_2);
 	g_esp = g_esp + 8u;
 }
 
@@ -2549,7 +2550,8 @@ void PathGetDirectionAtDistance(uint32_t eax, uint32_t direction, uint32_t fract
 typedef volatile struct
 {
 	uint8_t gap_0[64];
-	uint32_t at_40[13];
+	uint32_t handle;
+	uint32_t at_44[12];
 } PathNodeCreatePointNode_Locals;
 
 /* In the editor, makes the PointNode that marks one point of a path. */
@@ -2569,21 +2571,21 @@ uint32_t PathNodeCreatePointNode(uint32_t handle, uint32_t node, uint32_t index)
 		index_2 = index;
 		x86_rep_stos32(frame, 0u, 0x20u);
 		ecx = MEM32(edx + 0xD8u);
-		local->at_40[0] = handle;
-		local->at_40[4] = 0x3F800000u;
-		local->at_40[5] = 0u;
-		local->at_40[6] = 0u;
-		local->at_40[7] = 0u;
-		local->at_40[8] = 0x3F800000u;
-		local->at_40[9] = 0u;
-		local->at_40[10] = 0u;
-		local->at_40[11] = 0u;
-		local->at_40[12] = 0x3F800000u;
+		local->handle = handle;
+		local->at_44[3] = 0x3F800000u;
+		local->at_44[4] = 0u;
+		local->at_44[5] = 0u;
+		local->at_44[6] = 0u;
+		local->at_44[7] = 0x3F800000u;
+		local->at_44[8] = 0u;
+		local->at_44[9] = 0u;
+		local->at_44[10] = 0u;
+		local->at_44[11] = 0x3F800000u;
 		esi = index_2 << 5;
 		eax = ecx + esi;
-		local->at_40[1] = MEM32(ecx + esi);
-		local->at_40[2] = MEM32(eax + 4u);
-		local->at_40[3] = MEM32(eax + 8u);
+		local->at_44[0] = MEM32(ecx + esi);
+		local->at_44[1] = MEM32(eax + 4u);
+		local->at_44[2] = MEM32(eax + 8u);
 		eax = x86_call(vcFormat_entry, 0x0003BC8Cu, 2, PathNodeControlPointFormat_VA, index_2 + 1u);
 		x86_call(crt_strncpy, 0x0003BC9Au, 3, frame, eax, 0x40u);
 		GameObjectCreate(0xBu, 0xAu, frame, 0x80u, &eax, &ignored, &edx);
@@ -3236,7 +3238,8 @@ uint32_t PlayerStandInEntityNodeFindNthPlayer(uint32_t index)
 
 typedef volatile struct
 {
-	float at_0[6];
+	float at_0[3];
+	float rotation_angles[3];
 	uint32_t at_18;
 } PlayerStandInEntityNodeCreateItem_Locals;
 
@@ -3261,9 +3264,9 @@ uint32_t PlayerStandInEntityNodeCreateItem(uint32_t eax, uint32_t type)
 	local->at_0[0] = Node_position(player_stand_in_entity_node_2)[0];
 	local->at_0[1] = Node_position(player_stand_in_entity_node_2)[1];
 	local->at_0[2] = Node_position(player_stand_in_entity_node_2)[2];
-	local->at_0[3] = Node_rotation_angles(player_stand_in_entity_node_2)[0];
-	local->at_0[4] = Node_rotation_angles(player_stand_in_entity_node_2)[1];
-	local->at_0[5] = Node_rotation_angles(player_stand_in_entity_node_2)[2];
+	local->rotation_angles[0] = Node_rotation_angles(player_stand_in_entity_node_2)[0];
+	local->rotation_angles[1] = Node_rotation_angles(player_stand_in_entity_node_2)[1];
+	local->rotation_angles[2] = Node_rotation_angles(player_stand_in_entity_node_2)[2];
 	GameObjectCreate(6u, type, frame, 0x1Cu, &eax_2, &ignored, &ignored_2);
 	g_esp = g_esp + 0x1Cu;
 	return eax_2;
@@ -3706,7 +3709,10 @@ void PlayerStandInEntityNode_Initialize(uint32_t data, uint32_t handle, uint32_t
 
 typedef volatile struct
 {
-	uint32_t at_0[4];
+	uint32_t at_0;
+	uint32_t object;
+	uint32_t player_stand_in_entity_node_handle;    /* the handle of a PlayerStandInEntityNode */
+	uint32_t player_stand_in_entity_node_handle_2;    /* the handle of a PlayerStandInEntityNode */
 } PlayerStandInEntityNodeSetState_Locals;
 
 /* Turns a stand-in node on or off and passes it to what it carries. One with a source destroys its
@@ -3755,10 +3761,10 @@ void PlayerStandInEntityNodeSetState(uint32_t node, uint32_t node_handle, uint32
 	PlayerStandInEntityNodeGetObject(PlayerStandInEntityNode_source(node), &eax, &ignored_2);
 	object_3 = PlayerStandInEntityNode_object(node);
 	edx = GameObjectFamilies(7);
-	local->at_0[0] = eax;
-	local->at_0[1] = object_3;
-	local->at_0[2] = player_stand_in_entity_node_handle;
-	local->at_0[3] = player_stand_in_entity_node_handle;
+	local->at_0 = eax;
+	local->object = object_3;
+	local->player_stand_in_entity_node_handle = player_stand_in_entity_node_handle;
+	local->player_stand_in_entity_node_handle_2 = player_stand_in_entity_node_handle;
 	edi = MEM32(edx + 0x10u);
 	ecx = MEM32(edi + 0x28u);
 	ebx = 0u;
@@ -8737,7 +8743,7 @@ typedef volatile struct
 {
 	union { uint32_t u; float f; } at_0[3];
 	uint8_t gap_C[64];
-	uint32_t at_4C;
+	uint32_t flags;
 	uint8_t gap_50[4];
 	uint32_t at_54;
 	uint8_t gap_58[4];
@@ -8772,7 +8778,7 @@ void CiviliansNodeCreateLanePoint(uint32_t eax, uint32_t ebx, uint32_t flags)
 			local->at_5C[5] = 0u;
 			local->at_5C[6] = 0u;
 			local->at_5C[7] = 0u;
-			local->at_4C = flags;
+			local->flags = flags;
 			local->at_5C[0] = 0x3F800000u;
 			local->at_5C[4] = 0x3F800000u;
 			local->at_5C[8] = 0x3F800000u;
@@ -9363,7 +9369,8 @@ void RawBlockNode_Register(uint32_t family)
 typedef volatile struct
 {
 	uint8_t gap_0[64];
-	uint32_t at_40[13];
+	uint32_t handle;
+	uint32_t at_44[12];
 } NodeCreateChildGameObject_Locals;
 
 /* In the editor (EditorModeOn): makes a Node 22's "Control Point", a PointNode of kind 5 at its
@@ -9382,21 +9389,21 @@ void NodeCreateChildGameObject(uint32_t handle, uint32_t node)
 		x86_rep_stos32(frame, 0u, 0x20u);
 		ecx = MEM32(edx + 0xD0u);
 		edi = edx + 0xD0u;
-		local->at_40[0] = handle;
+		local->handle = handle;
 		eax = MEM32(edx + 0xD4u);
-		local->at_40[1] = ecx;
+		local->at_44[0] = ecx;
 		ecx = MEM32(edx + 0xD8u);
-		local->at_40[4] = 0x3F800000u;
-		local->at_40[5] = 0u;
-		local->at_40[6] = 0u;
-		local->at_40[7] = 0u;
-		local->at_40[8] = 0x3F800000u;
-		local->at_40[9] = 0u;
-		local->at_40[10] = 0u;
-		local->at_40[11] = 0u;
-		local->at_40[12] = 0x3F800000u;
-		local->at_40[2] = eax;
-		local->at_40[3] = ecx;
+		local->at_44[3] = 0x3F800000u;
+		local->at_44[4] = 0u;
+		local->at_44[5] = 0u;
+		local->at_44[6] = 0u;
+		local->at_44[7] = 0x3F800000u;
+		local->at_44[8] = 0u;
+		local->at_44[9] = 0u;
+		local->at_44[10] = 0u;
+		local->at_44[11] = 0x3F800000u;
+		local->at_44[1] = eax;
+		local->at_44[2] = ecx;
 		eax = x86_call(vcFormat_entry, 0x000DA835u, 1, ControlPointText_VA);
 		x86_call(crt_strncpy, 0x000DA843u, 3, frame, eax, 0x40u);
 		GameObjectCreate(0xBu, 0xAu, frame, 0x80u, &eax, &ignored, &ignored_2);
@@ -9718,7 +9725,7 @@ void CollisionVolumeNode_Register(uint32_t family)
 typedef volatile struct
 {
 	uint8_t gap_0[64];
-	uint32_t at_40;
+	uint32_t handle;    /* the handle of a BoxVolumeNode */
 	float at_44[3];
 	uint32_t at_50[9];
 } BoxVolumeNodeStart_Locals;
@@ -9759,7 +9766,7 @@ void BoxVolumeNodeStart(uint32_t data, uint32_t handle, uint32_t node)
 	local->at_50[6] = 0u;
 	local->at_50[7] = 0u;
 	corner_min_3 = BoxVolumeNode_corner_min(node)[2];
-	local->at_40 = handle;
+	local->handle = handle;
 	local->at_50[0] = 0x3F800000u;
 	local->at_50[4] = 0x3F800000u;
 	local->at_50[8] = 0x3F800000u;
@@ -11183,7 +11190,7 @@ void PlayerStandInMSONodePlayActiveAnimation(uint32_t own_handle, uint32_t node)
 typedef volatile struct
 {
 	uint8_t gap_0[64];
-	uint32_t at_40;
+	uint32_t player_stand_in_mso_node_handle;    /* the handle of a PlayerStandInMSONode */
 	uint8_t gap_44[12];
 	uint32_t at_50[9];
 } PlayerStandInMSONodeInitialize_Locals;
@@ -11258,7 +11265,7 @@ void PlayerStandInMSONodeInitialize(uint32_t data, uint32_t node, uint32_t entry
 		local->at_50[5] = 0u;
 		local->at_50[6] = 0u;
 		local->at_50[7] = 0u;
-		local->at_40 = saved_handle;
+		local->player_stand_in_mso_node_handle = saved_handle;
 		local->at_50[0] = 0x3F800000u;
 		local->at_50[4] = 0x3F800000u;
 		local->at_50[8] = 0x3F800000u;
@@ -11598,7 +11605,8 @@ uint32_t PlayerStandInMSONode_StateMachine(uint32_t entry, uint32_t object, uint
 
 typedef volatile struct
 {
-	uint32_t at_0[2];
+	uint32_t at_0;
+	uint32_t scene_object;
 } PlayerStandInMSONode_Load_Locals;
 
 /* Reads an object of the PlayerStandInMSONode type from a file (GameObjectLoad). Hands back its handle. */
@@ -11702,7 +11710,7 @@ uint32_t PlayerStandInMSONode_Load(uint32_t file, uint32_t type, uint32_t versio
 		{
 			eax = HelperNodeGetPart(ebx, frame);
 			ecx = MEM32(ebp + 0xD0u);
-			local->at_0[1] = eax;
+			local->scene_object = eax;
 			if (eax == ecx)
 			{
 				edx = PlayerStandInMSONodeNamePrefix;
@@ -11728,8 +11736,8 @@ uint32_t PlayerStandInMSONode_Load(uint32_t file, uint32_t type, uint32_t versio
 					{
 						eax = ObjectFindEmbeddedChildIndex(MEM32(ebp + 0xD0u), edi + esi);
 						if (eax == 0xFFFFFFFFu)
-							eax = local->at_0[0];
-						HelperNodeSetPart(ebx, local->at_0[1], eax);
+							eax = local->at_0;
+						HelperNodeSetPart(ebx, local->scene_object, eax);
 					}
 				}
 			}

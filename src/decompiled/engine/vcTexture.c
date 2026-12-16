@@ -417,7 +417,8 @@ uint32_t vcTextureGetFrame(uint32_t handle, uint32_t time_ms, uint32_t index, ui
 typedef volatile struct
 {
 	uint8_t gap_0[68];
-	uint32_t at_44[2];
+	uint32_t handle;
+	uint32_t at_48;
 	uint32_t at_4C[5];
 } vcTexture_Load_Locals;
 
@@ -433,8 +434,8 @@ uint32_t vcTexture_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t ar
 	g_esp = g_esp - 0x60u;
 	frame = g_esp;
 	local = (vcTexture_Load_Locals *)XBOX_PTR(frame);
-	local->at_44[0] = arg0;
-	local->at_44[1] = arg1;
+	local->handle = arg0;
+	local->at_48 = arg1;
 	local->at_4C[0] = arg2;
 	local->at_4C[1] = arg3;
 	local->at_4C[2] = arg4;
@@ -446,7 +447,7 @@ uint32_t vcTexture_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t ar
 		g_esp = g_esp + 0x60u;
 		return 0u;
 	}
-	edi = local->at_44[1];
+	edi = local->at_48;
 	if (ebp < 7u)
 		vcFileReadBytes(edi, frame, 0x40u);
 	esi = local->at_4C[1];
@@ -454,7 +455,7 @@ uint32_t vcTexture_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t ar
 	vcFileReadU32(edi, esi + 4u);
 	vcFileReadU32(edi, frame + 0x4Cu);
 	edx = g_edx;
-	vcTextureSetFrameCount(edx, local->at_44[0], local->at_4C[0]);
+	vcTextureSetFrameCount(edx, local->handle, local->at_4C[0]);
 	if (ebp >= 6u)
 		vcFileReadU32(edi, esi + 0xCu);
 	ebx = 0u;
@@ -474,7 +475,7 @@ uint32_t vcTexture_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t ar
 		if (eax != 0u)
 			MEM32(esi) = MEM32(esi) | 0x10u;
 	}
-	eax = vcObjectLoadChunk(edi, local->at_44[0]);
+	eax = vcObjectLoadChunk(edi, local->handle);
 	if (eax != 0u)
 	{
 		TextureMemoryUsed = TextureMemoryUsed + MEM32(esi + 0x20u);

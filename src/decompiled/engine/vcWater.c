@@ -884,7 +884,9 @@ void WaterComputeSlopeNormals(uint32_t amplitude)
 
 typedef volatile struct
 {
-	uint32_t at_0[10];
+	uint32_t at_0;
+	uint32_t vc_water;
+	uint32_t at_8[8];
 	uint32_t at_28[3];
 	float at_34;
 	uint32_t at_38[7];
@@ -914,21 +916,21 @@ void WaterBuildMesh(uint32_t water)
 	eax = g_eax;
 	edx = g_edx;
 	edi = eax;
-	local->at_0[0] = edi;
+	local->at_0 = edi;
 	g_edx = edx;
 	x86_call(crt_calloc, 0x00142295u, 2, esi, 8u);
 	eax = g_eax;
 	ebx = eax;
-	local->at_0[5] = ebx;
+	local->at_8[3] = ebx;
 	WaterBuildGridVertices(eax, vc_water_3, edi);
 	esi = ((vcWater_columns(vc_water_3) + 1u) * (vcWater_rows(vc_water_3) + 1u)) << 1;
 	edx = esi * 4u;
-	local->at_0[6] = esi;
+	local->at_8[4] = esi;
 	g_edx = edx;
 	x86_call(crt_malloc, 0x001422C7u, 1, edx);
 	eax = g_eax;
 	vc_water = eax;
-	local->at_0[1] = vc_water;
+	local->vc_water = vc_water;
 	Vector4_x(GridSlopeNormals(0)) = 0.0f;
 	Vector4_y(GridSlopeNormals(0)) = 1.0;
 	Vector4_z(GridSlopeNormals(0)) = 0.0f;
@@ -945,53 +947,53 @@ void WaterBuildMesh(uint32_t water)
 			if (columns_2 > 1u)
 			{
 				ebx = vc_water + eax * 4u + 4u;
-				local->at_0[2] = local->at_0[0] + eax * 3u * 4u + 0x10u;
+				local->at_8[0] = local->at_0 + eax * 3u * 4u + 0x10u;
 				do
 				{
-					if (FLOAT_AT(local->at_0[2]) == 0.0f)
+					if (FLOAT_AT(local->at_8[0]) == 0.0f)
 					{
 						eax = edi - 1u;
-						WaterSlopeKeyFindOrAdd(vc_water_3, local->at_0[0], eax, esi, eax + 2u, esi, edi, esi - 1u, edi, esi + 1u, &eax, &edi);
+						WaterSlopeKeyFindOrAdd(vc_water_3, local->at_0, eax, esi, eax + 2u, esi, edi, esi - 1u, edi, esi + 1u, &eax, &edi);
 						MEM32(ebx) = eax;
 					}
 					columns = vcWater_columns(vc_water_3);
 					ebx += 4u;
-					local->at_0[2] = local->at_0[2] + 0xCu;
+					local->at_8[0] = local->at_8[0] + 0xCu;
 					edi++;
 				} while (edi < columns);
-				ebx = local->at_0[5];
-				vc_water = local->at_0[1];
+				ebx = local->at_8[3];
+				vc_water = local->vc_water;
 			}
 			esi++;
 		} while (esi < (uint32_t)vcWater_rows(vc_water_3));
 	}
-	VertexBufferCreate(local->at_0[6], 0x20u, &eax, &ignored_2, &vc_water);
+	VertexBufferCreate(local->at_8[4], 0x20u, &eax, &ignored_2, &vc_water);
 	vcWater_vertex_buffer(vc_water_3) = eax;
 	g_edx = vc_water;
 	x86_call(D3DVertexBuffer_Lock2, 0x001423CBu, 2, eax, 0u);
 	eax = g_eax;
 	vc_water = g_edx;
-	local->at_0[2] = eax;
+	local->at_8[0] = eax;
 	esi = 0u;
 	if ((uint32_t)vcWater_rows(vc_water_3) != 0u)
 	{
 		ecx = vcWater_columns(vc_water_3);
-		local->at_0[8] = 0x40u;
-		local->at_0[7] = frame + 0x28u;
+		local->at_8[6] = 0x40u;
+		local->at_8[5] = frame + 0x28u;
 		do
 		{
 			edx = ecx + 1u;
 			eax = edx * esi;
 			ecx = esi + 1u;
-			local->at_0[9] = ecx;
+			local->at_8[7] = ecx;
 			ecx = ecx * edx;
-			local->at_0[4] = local->at_0[1] + ecx * 4u;
+			local->at_8[2] = local->vc_water + ecx * 4u;
 			ebp = ebx + ecx * 8u;
-			local->at_0[3] = local->at_0[1] + eax * 4u;
+			local->at_8[1] = local->vc_water + eax * 4u;
 			ebx += eax * 8u;
 			edx = ecx * 3u;
-			ecx = local->at_0[0];
-			local->at_0[6] = 0u;
+			ecx = local->at_0;
+			local->at_8[4] = 0u;
 			edx = ecx + edx * 4u + 8u;
 			eax = ecx + eax * 3u * 4u + 8u;
 			do
@@ -999,7 +1001,7 @@ void WaterBuildMesh(uint32_t water)
 				local->at_28[0] = MEM32(eax - 8u);
 				local->at_28[1] = MEM32(eax - 4u);
 				local->at_28[2] = MEM32(eax);
-				f0 = (double)(int32_t)MEM32(local->at_0[3]);
+				f0 = (double)(int32_t)MEM32(local->at_8[1]);
 				local->at_38[0] = 0u;
 				local->at_38[1] = 0u;
 				local->at_34 = (float)f0;
@@ -1008,39 +1010,39 @@ void WaterBuildMesh(uint32_t water)
 				local->at_38[4] = MEM32(edx - 8u);
 				local->at_38[5] = MEM32(edx - 4u);
 				local->at_38[6] = MEM32(edx);
-				f0 = (double)(int32_t)MEM32(local->at_0[4]);
+				f0 = (double)(int32_t)MEM32(local->at_8[2]);
 				local->at_58[0] = 0u;
 				local->at_58[1] = 0u;
 				local->at_54 = (float)f0;
 				local->at_58[2] = MEM32(ebp);
 				local->at_58[3] = MEM32(ebp + 4u);
-				x86_rep_movs32(local->at_0[2], local->at_0[7], local->at_0[8] >> 2);
-				esi = local->at_0[2] + 0x40u;
-				local->at_0[3] = local->at_0[3] + 4u;
-				edi = local->at_0[4];
+				x86_rep_movs32(local->at_8[0], local->at_8[5], local->at_8[6] >> 2);
+				esi = local->at_8[0] + 0x40u;
+				local->at_8[1] = local->at_8[1] + 4u;
+				edi = local->at_8[2];
 				ecx = MEM32(saved_water + 0xE0u);
-				local->at_0[2] = esi;
-				esi = local->at_0[6] + 1u;
+				local->at_8[0] = esi;
+				esi = local->at_8[4] + 1u;
 				eax += 0xCu;
 				edx += 0xCu;
 				ebx += 8u;
 				ebp += 8u;
-				local->at_0[6] = esi;
-				local->at_0[4] = edi + 4u;
+				local->at_8[4] = esi;
+				local->at_8[2] = edi + 4u;
 			} while (esi <= ecx);
 			vc_water = saved_water;
-			esi = local->at_0[9];
-			ebx = local->at_0[5];
+			esi = local->at_8[7];
+			ebx = local->at_8[3];
 		} while (esi < (uint32_t)vcWater_rows(vc_water));
 	}
 	g_edx = vc_water;
-	x86_call(crt_free, 0x00142535u, 1, local->at_0[0]);
+	x86_call(crt_free, 0x00142535u, 1, local->at_0);
 	vc_water = g_edx;
 	g_edx = vc_water;
 	x86_call(crt_free, 0x0014253Bu, 1, ebx);
 	vc_water = g_edx;
 	g_edx = vc_water;
-	x86_call(crt_free, 0x00142545u, 1, local->at_0[1]);
+	x86_call(crt_free, 0x00142545u, 1, local->vc_water);
 	g_esp = g_esp + 0x68u;
 }
 

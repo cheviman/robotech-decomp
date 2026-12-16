@@ -745,19 +745,105 @@ class NamedTyping(Typing):
     locals (emit.X86Writer.def_hint). It goes after the analysis (this file, down to pointer_fields, is part
     of the analysis' key)."""
 
-    def __init__(self, *arguments, indexed=False, **named):
+    def __init__(self, *arguments, indexed=False, facts=None, **named):
         super().__init__(*arguments, **named)
         self.defs = {}       # entry -> {id(statement): {register: ("pointer" or "handle", structure, offset)}}
         self.indexed = indexed      # TYPED_INDEXED
         self.elements = {}   # entry -> {id(access): typed_values.indexed_hit()'s answer}, for the writer
         self.now = None
+        # the guest frames' members: what x86/frame_view.facts reads of each function with one, and what the
+        # stores put in each ({entry: {offset: kinds as in defs, None for one not known}})
+        self.facts, self.stored = facts or {}, {}
 
     def analyse(self, entry, record):
         self.now = entry
         super().analyse(entry, record)
 
+    # A member of the guest frame is followed as the core follows a slot of the stack: what is stored in it is
+    # what a load of it has, until something else may write it. Its state is under ("member", offset).
+
+    def member_at(self, address):
+        """The offset in the frame of the word at 'address', or None."""
+        if self.now not in self.facts:
+            return None
+        from x86 import frame_view
+        where = frame_view.over_frame(address)
+        return where[0] if where is not None and not where[1] else None
+
+    def follow_members(self, statement, state, zeros):
+        """The members' part of the typing's step, after the rest of it."""
+        if isinstance(statement, ir.Store):
+            offset = self.member_at(statement.address)
+            if offset is None:
+                from x86 import frame_view
+                if frame_view.over_frame(statement.address) is not None:    # (a place worked out: any member)
+                    for key in [key for key in state if isinstance(key, tuple) and key[0] == "member"]:
+                        del state[key]
+                return
+            kind = self.value_kind(statement.value, state, zeros) if statement.bits == 32 else None
+            if kind is None or kind == "none":
+                state.pop(("member", offset), None)
+            else:
+                state[("member", offset)] = kind[1:] if kind[0] == "pointer" else ("@", kind[1])
+        elif isinstance(statement, (ir.Call, ir.Effect)):
+            # (what is handed the address of one may write it)
+            for offset in self.facts[self.now].taken:
+                state.pop(("member", offset), None)
+        elif isinstance(statement, (ir.SetReg, ir.SetTemp, ir.SetStack)):
+            value = statement.value
+            offset = self.member_at(value.address) if isinstance(value, ir.Load) and value.bits == 32 else None
+            kind = state.get(("member", offset)) if offset is not None else None
+            if kind is None:
+                return
+            where = (statement.index,) if isinstance(statement, ir.SetReg) else \
+                ("temp", statement.temp.name) if isinstance(statement, ir.SetTemp) else ("stack", statement.offset)
+            key = where[0] if len(where) == 1 else where
+            if kind[0] == "@":
+                state[("handle",) + where] = kind
+                state.pop(key, None)
+            else:
+                state[key] = kind
+                state.pop(("handle",) + where, None)
+
+    def value_kind(self, node, state, zeros):
+        """What the value 'node' stored in a frame member points at or is the handle of; "none" for 0 or -1,
+        no record and no handle; None where the typing does not know."""
+        while isinstance(node, ir.Op) and node.name in ("zext", "fits", "trunc") and node.args[0].bits == 32:
+            node = node.args[0]
+        if isinstance(node, ir.Const):
+            return "none" if node.value & 0xFFFFFFFF in (0, 0xFFFFFFFF) else None
+        offset = self.member_at(node.address) if isinstance(node, ir.Load) and node.bits == 32 else None
+        if offset is not None:
+            kind = state.get(("member", offset))
+            if kind is None:
+                return None
+            return ("handle", kind[1], 0) if kind[0] == "@" else ("pointer",) + kind[:2]
+        self.values.show_last(state)
+        kind = pointers.kind_of(node, state, zeros)
+        struct = self.values.handle_of(node, state, zeros)
+        self.values.hide_last()
+        if kind is not None and kind[0] in pointers.STRUCTS:
+            return "pointer", kind[0], kind[1]
+        return ("handle", struct, 0) if struct is not None else None
+
+    def member_kinds(self):
+        """{entry: {offset: the kind}} of the members every store to which puts the same kind of value in,
+        and that take a name from it (Facts.private)."""
+        found = {}
+        for entry, members in self.stored.items():
+            for offset, kinds in members.items():
+                known = kinds - {"none"}
+                if len(known) == 1 and None not in known and self.facts[entry].private(offset):
+                    found.setdefault(entry, {})[offset] = next(iter(known))
+        return found
+
     def note(self, statement, state, record, zeros=None):
         super().note(statement, state, record, zeros)
+        if isinstance(statement, ir.Store):
+            offset = self.member_at(statement.address)
+            if offset is not None:
+                kind = self.value_kind(statement.value, state, zeros or {}) if statement.bits == 32 else None
+                self.stored.setdefault(self.now, {}).setdefault(offset, set()).add(kind)
         if not self.indexed or statement is None:
             return
         import typed_values
@@ -783,6 +869,8 @@ class NamedTyping(Typing):
         super().step(statement, state, zeros, record)
         if pointed in pointers.STRUCTS:
             state[statement.index] = (pointed, 0)
+        if self.now in self.facts:
+            self.follow_members(statement, state, zeros)
         if record is None:
             return
         if isinstance(statement, ir.SetReg):
@@ -1180,10 +1268,17 @@ def write_once(out_dir, for_build, refused):
     import typed_values     # (here, not at the top: what this file is before NoNames is the analysis' key)
     values = typed_values.Values(sym, program, flow, built, found)
     values.indexed = TYPED_INDEXED
+    from x86 import frame_view      # (here, not at the top: what this file is before pointer_fields is the key)
+    frame_facts = {entry: frame_view.facts(f) for entry, f in built.items()
+                   if getattr(f, "guest_frame", None) is not None}
     typing = NamedTyping(built, flow, found, {entry: call_results(f, found, flow) for entry, f in built.items()},
-                         (), pointer_fields(sym), values.with_hints(hints), {}, indexed=TYPED_INDEXED)
+                         (), pointer_fields(sym), values.with_hints(hints), {}, indexed=TYPED_INDEXED,
+                         facts=frame_facts)
     typing.values = values
     fields, accesses = typing.run()
+    frame_kinds = typing.member_kinds()
+    print("  guest frame members that keep a pointer or a handle: %d in %d functions" % (
+        sum(len(found_) for found_ in frame_kinds.values()), len(frame_kinds)))
     struct_hits = typed_accesses(fields)
     accesses = [access for access in accesses if access[0] not in pointers.STRUCTS]
     if for_build:
@@ -1221,6 +1316,7 @@ def write_once(out_dir, for_build, refused):
     emitter.struct_hits = struct_hits
     emitter.typed_local_names = TYPED_LOCALS
     emitter.typed_def_names, emitter.def_kinds = TYPED_DEFS, typing.defs
+    emitter.frame_kinds = frame_kinds
     emitter.typed_indexed, emitter.indexed_hits = TYPED_INDEXED, typing.elements
     if HINT_STATS:
         emitter.hint_stats = collections.Counter()

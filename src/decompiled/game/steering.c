@@ -1548,7 +1548,11 @@ void StrafeAttackSteering_Register(uint32_t family)
 
 typedef volatile struct
 {
-	uint32_t at_0[5];
+	uint32_t at_0;
+	uint32_t redirect;
+	uint32_t target_handle;
+	uint32_t turn_input;
+	uint32_t kind;
 } StrafeAttackSteeringCreateOrUpdate_Locals;
 
 /* Starts or restarts a StrafeAttackSteering on an entity (target, turn_input, kind): restarts the move
@@ -1573,17 +1577,17 @@ uint32_t StrafeAttackSteeringCreateOrUpdate(uint32_t steering_handle, uint32_t e
 		g_esp = g_esp + 0x14u;
 		return eax;
 	}
-	local->at_0[0] = 0u;
-	local->at_0[1] = 0u;
-	local->at_0[2] = 0u;
-	local->at_0[3] = 0u;
-	local->at_0[0] = entity_handle_2;
+	local->at_0 = 0u;
+	local->redirect = 0u;
+	local->target_handle = 0u;
+	local->turn_input = 0u;
+	local->at_0 = entity_handle_2;
 	esi = saved_steering_handle;
-	local->at_0[3] = turn_input;
-	local->at_0[4] = 0u;
-	local->at_0[1] = redirect;
-	local->at_0[2] = target_handle;
-	local->at_0[4] = kind;
+	local->turn_input = turn_input;
+	local->kind = 0u;
+	local->redirect = redirect;
+	local->target_handle = target_handle;
+	local->kind = kind;
 	if ((esi & 0x3F800u) != 0x2800u)
 	{
 		GameObjectDestroy(esi, &ignored_3, &ignored, &ignored_2);
@@ -2733,7 +2737,7 @@ typedef volatile struct
 	uint32_t at_0[3];
 	uint32_t at_C[3];
 	uint32_t at_18[10];
-	float at_40;
+	float speed;
 	uint32_t at_44[6];
 } FollowAtOffsetSteeringInit_Locals;
 
@@ -2836,7 +2840,7 @@ void FollowAtOffsetSteeringInit(uint32_t data, uint32_t entry, uint32_t steering
 	edx = MEM32(data + 0xCu);
 	local->at_44[4] = eax;
 	eax = MEM32(data + 0x10u);
-	local->at_40 = speed;
+	local->speed = speed;
 	ecx = MEM32(data + 0x8u);
 	local->at_18[3] = edx;
 	local->at_18[4] = eax;
@@ -2934,7 +2938,10 @@ void MaintainDistSteeringInit(uint32_t entry, uint32_t object, uint32_t data)
 
 typedef volatile struct
 {
-	uint32_t at_0[4];
+	uint32_t at_0;
+	uint32_t redirect;
+	uint32_t turn_speed;
+	uint32_t target_handle;
 } MaintainDistSteeringSet_Locals;
 
 /* Starts or restarts a MaintainDistSteering on an entity, which backs it away from the other object:
@@ -2960,15 +2967,15 @@ uint32_t MaintainDistSteeringSet(uint32_t steering_handle, uint32_t entity_handl
 		g_esp = g_esp + 0x10u;
 		return eax;
 	}
-	local->at_0[0] = 0u;
-	local->at_0[1] = 0u;
-	local->at_0[0] = entity_handle_2;
+	local->at_0 = 0u;
+	local->redirect = 0u;
+	local->at_0 = entity_handle_2;
 	esi = saved_steering_handle;
-	local->at_0[2] = 0u;
-	local->at_0[1] = redirect;
-	local->at_0[3] = 0u;
-	local->at_0[2] = turn_speed;
-	local->at_0[3] = target_handle;
+	local->turn_speed = 0u;
+	local->redirect = redirect;
+	local->target_handle = 0u;
+	local->turn_speed = turn_speed;
+	local->target_handle = target_handle;
 	if ((esi & 0x3F800u) != 0x4800u)
 	{
 		GameObjectDestroy(esi, &ignored_3, &ignored, &ignored_2);
@@ -3205,7 +3212,10 @@ uint32_t FollowPathSteeringReplace(uint32_t old_handle, uint32_t data)
 
 typedef volatile struct
 {
-	uint32_t at_0[8];
+	uint32_t entity;    /* Entity * */
+	uint32_t at_4;
+	uint32_t path_point;    /* PathPoint * */
+	uint32_t at_C[5];
 	union { uint32_t u; float f; } at_20[2];
 } FollowPathSteeringInit_Locals;
 
@@ -3216,7 +3226,7 @@ void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_ha
 {
 	FollowPathSteeringInit_Locals *local = NULL;
 	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint32_t direction = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_handle = 0, entity_handle_2 = 0, flags = 0, follow_path_steering = 0, follow_path_steering_start = 0, frame = 0, ignored = 0, ignored_2 = 0, linked_object = 0, path = 0, path_2 = 0, point_count = 0, segment = 0, steering_handle_3 = 0;
+	uint32_t direction = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_handle = 0, entity_handle_2 = 0, flags = 0, follow_path_steering = 0, follow_path_steering_start = 0, frame = 0, ignored = 0, ignored_2 = 0, linked_object = 0, path = 0, path_2 = 0, path_point = 0, point_count = 0, segment = 0, steering_handle_3 = 0;
 	uint32_t saved_steering_handle = 0;
 	uint32_t t1 = 0, t4 = 0, t7 = 0, t8 = 0;
 	double f1 = 0, t2 = 0, t3 = 0, t5 = 0, t6 = 0;
@@ -3233,13 +3243,13 @@ void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_ha
 	else
 		entity = GameObjectLastObject;
 	ecx = GameObjectLastHandle;
-	local->at_0[0] = entity;
+	local->entity = entity;
 	linked_object = FollowPathSteeringStart_linked_object(follow_path_steering_start);
 	if (linked_object != ecx)
 		GameObjectFromHandle(linked_object, &eax, &ignored, &ignored_2);
 	else
 		eax = GameObjectLastObject;
-	if (local->at_0[0] == 0u)
+	if (local->entity == 0u)
 	{
 		steering_handle_3 = steering_handle;
 		SteeringFinish(steering_handle_3, follow_path_steering, 0u, 0u, 1u);
@@ -3271,33 +3281,33 @@ void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_ha
 		MEM32(follow_path_steering + 0x4Cu) = MEM32(follow_path_steering_start + 0x30u);
 		FollowPathSteering_speed(follow_path_steering) = FollowPathSteeringStart_speed(follow_path_steering_start);
 		if (((FollowPathSteering_flags(follow_path_steering) >> 8) & 0x40u) == 0u)
-			local->at_0[4] = 0u;
+			local->at_C[1] = 0u;
 		else
 		{
 			t1 = FollowPathSteering_steps(follow_path_steering);
-			local->at_0[4] = 1u;
+			local->at_C[1] = 1u;
 			if (t1 != 0xFFFFFFFFu)
-				local->at_0[4] = 0u;
+				local->at_C[1] = 0u;
 		}
 		path = FollowPathSteering_path(follow_path_steering);
 		point_count = PathPointList_point_count(path);
 		edx = PathPointList_points(path);
 		ebx = point_count - 1u;
-		local->at_0[2] = edx;
-		local->at_0[3] = ebx;
+		local->path_point = edx;
+		local->at_C[0] = ebx;
 		if ((int32_t)ebx > 0)
 		{
-			local->at_0[5] = frame + 0x28u;
+			local->at_C[2] = frame + 0x28u;
 			local->at_20[0].u = frame + 0x28u;
-			local->at_0[1] = ebx;
+			local->at_4 = ebx;
 			edx += 0x1Cu;
 			do
 			{
-				local->at_0[6] = edx - 0x1Cu;
-				local->at_0[7] = edx + 4u;
-				ebx = local->at_0[7];
-				ecx = local->at_0[6];
-				eax = local->at_0[5];
+				local->at_C[3] = edx - 0x1Cu;
+				local->at_C[4] = edx + 4u;
+				ebx = local->at_C[4];
+				ecx = local->at_C[3];
+				eax = local->at_C[2];
 				f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 				t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
 				MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
@@ -3306,33 +3316,33 @@ void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_ha
 				ebx = local->at_20[0].u;
 				t3 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u));
 				local->at_20[1].f = (float)x87_round(sqrt(x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))))));
-				eax = local->at_0[1];
+				eax = local->at_4;
 				MEM32(edx) = local->at_20[1].u;
 				t4 = eax;
-				local->at_0[1] = t4 - 1u;
+				local->at_4 = t4 - 1u;
 				edx += 0x20u;
 			} while (t4 != 1u);
-			ebx = local->at_0[3];
-			edx = local->at_0[2];
+			ebx = local->at_C[0];
+			edx = local->path_point;
 		}
 		if (((FollowPathSteering_flags(follow_path_steering) >> 8) & 0x20u) != 0u)
 		{
 			edx += point_count << 5;
 			local->at_20[0].u = edx - 0x20u;
 			local->at_20[1].u = frame + 0x28u;
-			ebx = local->at_0[2];
+			path_point = local->path_point;
 			ecx = local->at_20[0].u;
 			eax = local->at_20[1].u;
-			f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-			t5 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
+			f1 = x87_round((double)Vector3_y(PathPoint_position_VA(path_point)) - FLOAT_AT(ecx + 4u));
+			t5 = x87_round((double)Vector3_z(PathPoint_position_VA(path_point)) - FLOAT_AT(ecx + 8u));
+			MEMF(eax) = (float)x87_round((double)Vector3_x(PathPoint_position_VA(path_point)) - FLOAT_AT(ecx));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t5;
 			local->at_20[1].u = frame + 0x28u;
 			ebx = local->at_20[1].u;
 			t6 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ebx + 8u));
 			local->at_20[0].f = (float)x87_round(sqrt(x87_round(t6 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ebx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ebx))))));
-			ebx = local->at_0[3];
+			ebx = local->at_C[0];
 			MEM32(edx - 4u) = local->at_20[0].u;
 		}
 		flags = FollowPathSteering_flags(follow_path_steering);
@@ -3343,7 +3353,7 @@ void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_ha
 			FollowPathSteering_segment(follow_path_steering) = 0;
 		if ((uint32_t)FollowPathSteering_segment(follow_path_steering) == 0xFFFFFFFFu)
 		{
-			eax = FollowPathSteeringFindNearestSegment(follow_path_steering, local->at_0[0] + 8u);
+			eax = FollowPathSteeringFindNearestSegment(follow_path_steering, local->entity + 8u);
 			FollowPathSteering_segment(follow_path_steering) = eax;
 		}
 		segment = FollowPathSteering_segment(follow_path_steering);
@@ -3393,7 +3403,7 @@ void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_ha
 					FollowPathSteering_steps(follow_path_steering) = point_count - segment - 1u;
 			}
 		}
-		if (local->at_0[4] == 0u)
+		if (local->at_C[1] == 0u)
 			FollowPathSteering_last_segment(follow_path_steering) = FollowPathSteering_steps(follow_path_steering);
 		else
 			FollowPathSteering_last_segment(follow_path_steering) = ebx;
@@ -4783,7 +4793,8 @@ typedef volatile struct
 	uint32_t at_4;
 	uint32_t at_8;
 	union { uint32_t u; float f; } at_C;
-	uint32_t at_10[3];
+	uint32_t at_10[2];
+	uint32_t steering_handle;
 	uint8_t gap_1C[16];
 	uint32_t at_2C;
 	uint32_t at_30[5];
@@ -4809,7 +4820,7 @@ uint32_t TurnToPointSteeringUpdateTurn(uint32_t arg0, uint32_t arg1, uint32_t ar
 	local->at_30[4] = arg5;
 	esi = local->at_30[0];
 	eax = MEM32(esi);
-	local->at_10[2] = MEM32(local->at_2C);
+	local->steering_handle = MEM32(local->at_2C);
 	if (eax != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
@@ -4845,7 +4856,7 @@ uint32_t TurnToPointSteeringUpdateTurn(uint32_t arg0, uint32_t arg1, uint32_t ar
 	VectorNormalize(frame + 0x1Cu, &ignored_3, &f0);
 	local->at_C.f = (float)f0;
 	eax = ebp;
-	eax = TurnToPointSteeringCheckArrived(eax, edi, esi, local->at_10[2], local->at_C.u);
+	eax = TurnToPointSteeringCheckArrived(eax, edi, esi, local->steering_handle, local->at_C.u);
 	if (eax != 0u)
 	{
 		g_esp = g_esp + 0x44u;
@@ -4996,7 +5007,8 @@ typedef volatile struct
 	uint32_t at_0;
 	uint32_t at_4;
 	union { uint32_t u; float f; } at_8;
-	uint32_t at_C[3];
+	uint32_t at_C[2];
+	uint32_t steering_handle;
 	uint8_t gap_18[16];
 	uint32_t at_28;
 	uint32_t at_2C[5];
@@ -5022,7 +5034,7 @@ uint32_t TurnToPointSteeringUpdateHold(uint32_t arg0, uint32_t arg1, uint32_t ar
 	local->at_2C[4] = arg5;
 	esi = local->at_2C[0];
 	eax = MEM32(esi);
-	local->at_C[2] = MEM32(local->at_28);
+	local->steering_handle = MEM32(local->at_28);
 	if (eax != GameObjectLastHandle)
 	{
 		GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
@@ -5052,7 +5064,7 @@ uint32_t TurnToPointSteeringUpdateHold(uint32_t arg0, uint32_t arg1, uint32_t ar
 			VectorNormalize(frame + 0x18u, &ignored_3, &f0);
 			local->at_8.f = (float)f0;
 			eax = ebp;
-			eax = TurnToPointSteeringCheckArrived(eax, edi, esi, local->at_C[2], local->at_8.u);
+			eax = TurnToPointSteeringCheckArrived(eax, edi, esi, local->steering_handle, local->at_8.u);
 			if (eax != 0u)
 			{
 				g_esp = g_esp + 0x40u;
@@ -5936,9 +5948,14 @@ uint32_t LevelBoundsSteering_Register(uint32_t family)
 typedef volatile struct
 {
 	uint8_t gap_0[12];
-	uint32_t at_C[2];
+	uint32_t at_C;
+	uint32_t redirect;
 	uint8_t gap_14[12];
-	uint32_t at_20[5];
+	uint32_t input_scale;
+	uint32_t at_24;
+	uint32_t alert;
+	uint32_t mode;
+	uint32_t next_change;
 } LevelBoundsSteeringSet_Locals;
 
 /* Sends an entity to a point with a LevelBoundsSteering, the point clamped into the level's box less two
@@ -5972,16 +5989,16 @@ uint32_t LevelBoundsSteeringSet(uint32_t steering_handle, uint32_t entity_handle
 		return eax;
 	}
 	x86_rep_stos32(frame + 0xCu, eax, 0xAu);
-	local->at_C[1] = redirect;
-	local->at_C[0] = entity_handle_2;
-	local->at_20[0] = input_scale;
+	local->redirect = redirect;
+	local->at_C = entity_handle_2;
+	local->input_scale = input_scale;
 	if (!(2.0 > x87_float(range_scale)))
-		local->at_20[1] = range_scale;
+		local->at_24 = range_scale;
 	else
-		local->at_20[1] = 0x40000000u;
-	local->at_20[2] = 0u;
-	local->at_20[3] = 0xFFFFFFFFu;
-	local->at_20[4] = 0u;
+		local->at_24 = 0x40000000u;
+	local->alert = 0u;
+	local->mode = 0xFFFFFFFFu;
+	local->next_change = 0u;
 	f0 = FLOAT_AT(EntitySpec_radius(Entity_spec(entity_2)));
 	BoxClampPointToInsetBox(LevelBoundsMin_VA, saved_point, float_to_bits((float)x87_round(f0 + f0)), frame + 0x14u);
 	level_bounds_steering_handle = saved_steering_handle;
@@ -6004,10 +6021,10 @@ uint32_t LevelBoundsSteeringSet(uint32_t steering_handle, uint32_t entity_handle
 		return eax;
 	}
 	f0 = FLOAT_AT(EntitySpec_radius(Entity_spec(entity_2)));
-	local->at_20[2] = LevelBoundsSteering_alert(level_bounds_steering);
-	local->at_20[3] = LevelBoundsSteering_mode(level_bounds_steering);
+	local->alert = LevelBoundsSteering_alert(level_bounds_steering);
+	local->mode = LevelBoundsSteering_mode(level_bounds_steering);
 	stack_1FFFFC = (float)f0;
-	local->at_20[4] = LevelBoundsSteering_next_change(level_bounds_steering);
+	local->next_change = LevelBoundsSteering_next_change(level_bounds_steering);
 	ebx = level_bounds_steering + 0xCu;
 	vector3 = saved_point;
 	eax = frame;

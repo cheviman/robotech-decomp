@@ -190,8 +190,12 @@ void LensFlareElementSetObject(uint32_t handle, uint32_t picture, uint32_t slot)
 
 typedef volatile struct
 {
-	float at_0[3];
-	float at_C[3];
+	float at_0;
+	float y;
+	float z;
+	float at_C;
+	float y_2;
+	float z_2;
 	uint32_t at_18;
 	uint32_t at_1C[11];
 } SceneRaycastSegment_Locals;
@@ -213,14 +217,14 @@ void SceneRaycastSegment(uint32_t layers, uint32_t *p_origin, uint32_t *p_direct
 	frame = g_esp;
 	local = (SceneRaycastSegment_Locals *)XBOX_PTR(frame);
 	saved_layers = layers;
-	local->at_C[0] = Vector3_x(direction);
+	local->at_C = Vector3_x(direction);
 	y = Vector3_y(direction);
 	z_2 = Vector3_z(direction);
-	local->at_C[1] = y;
+	local->y_2 = y;
 	x = Vector3_x(origin);
-	local->at_C[2] = z_2;
+	local->z_2 = z_2;
 	y_2 = Vector3_y(origin);
-	local->at_0[0] = x;
+	local->at_0 = x;
 	z = Vector3_z(origin);
 	local->at_1C[0] = 0u;
 	local->at_1C[1] = 0u;
@@ -233,8 +237,8 @@ void SceneRaycastSegment(uint32_t layers, uint32_t *p_origin, uint32_t *p_direct
 	local->at_1C[8] = 0u;
 	local->at_1C[9] = 0u;
 	local->at_1C[10] = 0u;
-	local->at_0[1] = y_2;
-	local->at_0[2] = z;
+	local->y = y_2;
+	local->z = z;
 	local->at_18 = 0x47435000u;
 	VectorNormalize(frame + 0xCu, &ignored, &ignored64);
 	local->at_1C[0] = 0u;

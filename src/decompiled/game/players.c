@@ -163,7 +163,8 @@ typedef volatile struct
 	uint8_t gap_30[16];
 	uint32_t at_40;
 	uint8_t gap_44[4];
-	uint32_t at_48[5];
+	uint32_t player_handle;    /* the handle of a Player */
+	uint32_t at_4C[4];
 } PlayerSetupUnit_Locals;
 
 /* Makes a player's unit at their stand-in node (the craft chosen in the menus or the level's, with its
@@ -212,10 +213,10 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 		esi = GameObjectLastObject;
 	x86_rep_stos32(frame + 0xCu, 0u, 0x17u);
 	local->at_40 = 0u;
-	local->at_48[0] = Players(ebx);
+	local->player_handle = Players(ebx);
 	eax = PlayerChosenPacks(ebx);
 	stack_200000 = ebp;
-	local->at_48[3] = eax;
+	local->at_4C[2] = eax;
 	if (eax == 2u)
 		local->at_8 = ebp;
 	edi = esi + 0xB4u;
@@ -230,7 +231,7 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 	local->at_C[6] = 0u;
 	local->at_C[7] = 0u;
 	local->at_C[8] = 0u;
-	local->at_48[1] = 0u;
+	local->at_4C[0] = 0u;
 	if (saved_two_players != 0u)
 	{
 		eax = local->at_0;
@@ -330,8 +331,8 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 	}
 	zero = ebx == 0u;
 	type = local->at_0;
-	local->at_48[4] = 1u;
-	local->at_48[2] = zero * 2u - 1u;
+	local->at_4C[3] = 1u;
+	local->at_4C[1] = zero * 2u - 1u;
 	GameObjectCreate(2u, type, frame + 0xCu, 0x5Cu, &eax, &ignored_2, &ignored_3);
 	esi = eax;
 	if (esi != GameObjectLastHandle)
@@ -890,7 +891,7 @@ uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
 {
 	PlayerCameraSetMode_Locals *local = NULL;
 	bool L_0229C2 = false;
-	uint32_t camera = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, player_handle = 0, player_handle_2 = 0, player_view = 0;
+	uint32_t camera = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, player = 0, player_2 = 0, player_handle = 0, player_handle_3 = 0, player_view = 0;
 	uint32_t saved_mode = 0;
 	float level_far_plane = 0, level_near_plane = 0;
 
@@ -910,30 +911,30 @@ uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
 	if (eax != ecx)
 	{
 		local->at_C = eax;
-		GameObjectFromHandle(local->at_C, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(local->at_C, &player, &ignored, &ignored_2);
 		ecx = GameObjectLastHandle;
-		edx = GameObjectLastObject;
+		player_2 = GameObjectLastObject;
 	}
 	else
 	{
-		edx = GameObjectLastObject;
-		eax = edx;
+		player_2 = GameObjectLastObject;
+		player = player_2;
 	}
-	if (MEM32(eax + 0x44u) != ecx)
+	if (Player_entity_handle(player) != ecx)
 	{
 		player_handle = PlayerView_player_handle(player_view);
 		if (player_handle != ecx)
 		{
 			local->at_C = player_handle;
-			GameObjectFromHandle(local->at_C, &eax, &ignored, &ignored_2);
+			GameObjectFromHandle(local->at_C, &player, &ignored, &ignored_2);
 		}
 		else
-			eax = edx;
-		local->at_C = MEM32(eax + 0x44u);
+			player = player_2;
+		local->at_C = Player_entity_handle(player);
 		GameObjectFromHandle(local->at_C, &eax, &ignored, &ignored_2);
 	}
 	else
-		eax = edx;
+		eax = player_2;
 	if (eax == ebx)
 	{
 		g_esp = g_esp + 0x5Cu;
@@ -943,8 +944,8 @@ uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
 	{
 		local->at_C = frame + 0x28u;
 		vcScreenGetRect(local->at_C);
-		player_handle_2 = PlayerView_player_handle(player_view);
-		L_0229C2 = player_handle_2 != Players(0);
+		player_handle_3 = PlayerView_player_handle(player_view);
+		L_0229C2 = player_handle_3 != Players(0);
 		if (!L_0229C2)
 		{
 			camera = PlayerView_camera(player_view);
@@ -966,7 +967,7 @@ uint32_t PlayerCameraSetMode(uint32_t view, uint32_t mode)
 		}
 		if (L_0229C2)
 		{
-			if (player_handle_2 == Players(1))
+			if (player_handle_3 == Players(1))
 			{
 				camera = PlayerView_camera(player_view);
 				edi = Camera_viewport(camera)[1];
@@ -1184,9 +1185,11 @@ typedef volatile struct
 	uint8_t gap_10[16];
 	uint32_t at_20;
 	uint8_t gap_24[4];
-	uint32_t at_28;
+	uint32_t player_handle;    /* the handle of a Player */
 	uint8_t gap_2C[24];
-	uint32_t at_44[3];
+	uint32_t pad;
+	uint32_t at_48;
+	uint32_t player_handle_2;    /* the handle of a Player */
 } PlayerCameraCreate_Locals;
 
 /* Builds a player's view: the camera on the whole or half screen, the sniper screen, HUD and radar, the
@@ -1287,16 +1290,16 @@ void PlayerCameraCreate(uint32_t edx, uint32_t player_handle, uint32_t mode)
 	CameraSetPerspective(MEM32(esi), LevelNearPlane_BITS, LevelFarPlane_BITS, 0x42820000u, frame);
 	player_2 = stack;
 	x86_rep_stos32(frame + 0x2Cu, 0u, 9u);
-	local->at_44[1] = 0u;
-	local->at_44[0] = Player_pad(player_2);
-	local->at_44[2] = player_handle_3;
+	local->at_48 = 0u;
+	local->pad = Player_pad(player_2);
+	local->player_handle_2 = player_handle_3;
 	vcRectCopy(frame + 0x2Cu, MEM32(esi) + 0x2C0u);
 	GameObjectCreate(0xDu, 3u, frame + 0x2Cu, 0x24u, &eax, &ignored, &ignored_3);
 	MEM32(esi + 0x348u) = eax;
 	x86_rep_stos32(frame + 0x2Cu, 0u, 9u);
-	local->at_44[1] = 0u;
-	local->at_44[0] = Player_pad(player_2);
-	local->at_44[2] = player_handle_3;
+	local->at_48 = 0u;
+	local->pad = Player_pad(player_2);
+	local->player_handle_2 = player_handle_3;
 	vcRectCopy(frame + 0x2Cu, MEM32(esi) + 0x2C0u);
 	GameObjectCreate(0xDu, 0xAu, frame + 0x2Cu, 0x24u, &eax, &ignored, &ignored_3);
 	MEM32(esi + 0x34Cu) = eax;
@@ -1304,7 +1307,7 @@ void PlayerCameraCreate(uint32_t edx, uint32_t player_handle, uint32_t mode)
 	vcScreenGetRect(frame);
 	vcRectSet(frame + 0x10u, 0u, 0u, 0x12Cu, 0xE6u);
 	vcRectOffset(frame + 0x10u, local->at_0[2] - local->at_0[0] - 0x12Cu, 0u);
-	local->at_28 = player_handle_3;
+	local->player_handle = player_handle_3;
 	local->at_20 = 0xFu;
 	GameObjectCreate(0xCu, 0u, frame + 0x10u, 0x1Cu, &eax, &ignored, &ignored_3);
 	MEM32(esi + 0x344u) = eax;
@@ -5405,7 +5408,9 @@ uint32_t PlayerSumoBattloidNoTerrainControls(uint32_t player_handle)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t at_0;
+	uint32_t entity_handle;    /* the handle of an Entity */
+	uint32_t at_8;
 } Player_Update_Locals;
 
 /* A Player's update, every frame (its GameObjectEntry's update, set by PlayerStateMachineInit): while
@@ -5515,9 +5520,9 @@ uint32_t Player_Update(uint32_t entry, uint32_t player, uint32_t time)
 	}
 	x86_rep_stos32(frame, 0u, 0xAu);
 	entity_handle = Player_entity_handle(player_2);
-	local->at_0[0] = 1u;
-	local->at_0[1] = entity_handle;
-	local->at_0[2] = 0x47C35000u;
+	local->at_0 = 1u;
+	local->entity_handle = entity_handle;
+	local->at_8 = 0x47C35000u;
 	GameObjectSendMessage(0xF001u, 0u, edx, frame, 0x28u, 0u, &eax, &ignored, &ignored_2);
 	g_esp = g_esp + 0x28u;
 	return eax;

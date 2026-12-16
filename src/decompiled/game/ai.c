@@ -266,7 +266,9 @@ uint32_t AIRuleConditionsHold(uint32_t ai, uint32_t entity, uint32_t ai_rule)
 typedef volatile struct
 {
 	uint32_t at_0;
-	uint32_t at_4[6];
+	uint32_t at_4[4];
+	uint32_t state_number;
+	uint32_t rule_index;
 	uint8_t gap_1C[12];
 	uint32_t at_28;
 } AIScheduleRule_Locals;
@@ -302,9 +304,9 @@ uint32_t AIScheduleRule(uint32_t eax, uint32_t ai, uint32_t entity, uint32_t sta
 		local->at_4[1] = edx;
 		rule_index_2 = rule_index;
 		local->at_4[3] = 4u;
-		local->at_4[4] = state_number_2;
+		local->state_number = state_number_2;
 		local->at_0 = 6u;
-		local->at_4[5] = rule_index_2;
+		local->rule_index = rule_index_2;
 		if (detail <= 4u)
 		{
 			switch (detail)
@@ -344,7 +346,9 @@ typedef volatile struct
 {
 	uint32_t at_0;
 	float at_4[3];
-	uint32_t at_10[3];
+	uint32_t at_10;
+	uint32_t value;
+	uint32_t at_18;
 	uint8_t gap_1C[12];
 	uint32_t at_28;
 } AIScheduleStateStart_Locals;
@@ -380,9 +384,9 @@ uint32_t AIScheduleStateStart(uint32_t eax, uint32_t ai, uint32_t entity, uint32
 			local->at_4[0] = Entity_position(entity_2)[0];
 			local->at_4[1] = position;
 			local->at_4[2] = position_3;
-			local->at_10[0] = 4u;
+			local->at_10 = 4u;
 			eax_2 = AIGetState(entity_ai);
-			local->at_10[1] = eax_2;
+			local->value = eax_2;
 			eax_2 = EntityAI_detail(entity_ai);
 			local->at_0 = 8u;
 			if (eax_2 <= 4u)
@@ -408,7 +412,7 @@ uint32_t AIScheduleStateStart(uint32_t eax, uint32_t ai, uint32_t entity, uint32
 			}
 			edi = vcGameTime + stack_1FFFF8;
 			TimedEventRemoveMatching(eax_2, EntityAI_owner(entity_ai), EntityAI_pool_index(entity_ai), 1u, 8u);
-			eax_2 = EventDataCreate(local->at_0, frame + 4u, local->at_10[0], local->at_10[1], local->at_10[2], frame + 0x1Cu, local->at_28, EntityAI_pool_index(entity_ai));
+			eax_2 = EventDataCreate(local->at_0, frame + 4u, local->at_10, local->value, local->at_18, frame + 0x1Cu, local->at_28, EntityAI_pool_index(entity_ai));
 			owner = EntityAI_owner(entity_ai);
 			eax = TimedEventQueue(entity_ai, edi, eax_2, owner, owner, edi, EntityAI_pool_index(entity_ai));
 		}
@@ -7640,10 +7644,13 @@ uint32_t AIConditionsAdd(uint32_t condition)
 
 typedef volatile struct
 {
-	uint32_t at_0[11];
+	uint32_t at_0[2];
+	uint32_t turn_flags;
+	uint32_t at_C[8];
 	uint32_t at_2C[4];
 	uint8_t gap_3C[8];
-	uint32_t at_44[5];
+	uint32_t move_flags;
+	uint32_t at_48[4];
 	float at_58;
 	uint32_t at_5C;
 	uint8_t gap_60[4];
@@ -7701,12 +7708,12 @@ uint32_t AIStartFollowPath(uint32_t ai_data, uint32_t owner_entity)
 			local->at_2C[0] = EntityAI_owner(entity_ai);
 			move_flags = EntityAI_move_flags(entity_ai);
 			local->at_2C[1] = 0u;
-			local->at_44[0] = move_flags;
+			local->move_flags = move_flags;
 			local->at_64 = 0u;
-			local->at_44[1] = saved_eax;
-			local->at_44[2] = 0xFFFFFFFFu;
-			local->at_44[3] = 0xFFFFFFFFu;
-			local->at_44[4] = stack_6C;
+			local->at_48[0] = saved_eax;
+			local->at_48[1] = 0xFFFFFFFFu;
+			local->at_48[2] = 0xFFFFFFFFu;
+			local->at_48[3] = stack_6C;
 			local->at_5C = 0x3F800000u;
 			local->at_2C[2] = 0x3F800000u;
 			if ((state_flags & 0x800000u) == 0u)
@@ -7730,19 +7737,19 @@ uint32_t AIStartFollowPath(uint32_t ai_data, uint32_t owner_entity)
 			edi = 0u;
 			local->at_0[0] = EntityAI_owner(entity_ai);
 			local->at_0[1] = 0u;
-			local->at_0[2] = turn_flags;
+			local->turn_flags = turn_flags;
 			eax = ObjectGetTargetHandle(entity_2);
-			local->at_0[4] = eax;
+			local->at_C[1] = eax;
 			if ((EntityAI_state_flags(entity_ai) & 0x20000u) != 0u)
-				local->at_0[4] = edi;
+				local->at_C[1] = edi;
 			turn_steering = Entity_turn_steering(entity_2);
-			local->at_0[5] = 0u;
-			local->at_0[6] = 0u;
-			local->at_0[7] = 0u;
-			local->at_0[8] = 0u;
-			local->at_0[9] = 0u;
-			local->at_0[10] = 0u;
-			local->at_0[3] = edi;
+			local->at_C[2] = 0u;
+			local->at_C[3] = 0u;
+			local->at_C[4] = 0u;
+			local->at_C[5] = 0u;
+			local->at_C[6] = 0u;
+			local->at_C[7] = 0u;
+			local->at_C[0] = edi;
 			eax = TurnToTargetSteeringReplace(turn_steering, frame);
 			Entity_turn_steering(entity_2) = eax;
 			edx = EntityAI_state_flags(entity_ai) & ~0x12u;
@@ -9581,7 +9588,9 @@ uint32_t AIActionAlertCallStrike(uint32_t eax, uint32_t arg0, uint32_t arg1, uin
 
 typedef volatile struct
 {
-	uint32_t at_0[5];
+	uint32_t at_0;
+	uint32_t object;
+	uint32_t at_8[3];
 } AIActionCallStrike_Locals;
 
 /* The AI script's action 0x23 (rule CallStrike): ends the call AIActionAlertCallStrike began: counts the
@@ -9595,12 +9604,12 @@ uint32_t AIActionCallStrike(uint32_t eax, uint32_t arg0, uint32_t arg1, uint32_t
 	g_esp = g_esp - 0x14u;
 	frame = g_esp;
 	local = (AIActionCallStrike_Locals *)XBOX_PTR(frame);
-	local->at_0[0] = arg0;
-	local->at_0[1] = arg1;
-	local->at_0[2] = arg2;
-	local->at_0[3] = arg3;
-	local->at_0[4] = arg4;
-	esi = local->at_0[0];
+	local->at_0 = arg0;
+	local->object = arg1;
+	local->at_8[0] = arg2;
+	local->at_8[1] = arg3;
+	local->at_8[2] = arg4;
+	esi = local->at_0;
 	if (esi != 0u)
 	{
 		edi = MEM32(esi + 0x2E8u);
@@ -9613,9 +9622,9 @@ uint32_t AIActionCallStrike(uint32_t eax, uint32_t arg0, uint32_t arg1, uint32_t
 				MEM32(esi + 4u) = eax & ~8u;
 				eax_2 = MEM32(esi + 0x44u);
 				MEM32(esi + 0x2E8u) = edi + 1u;
-				local->at_0[0] = 0u;
+				local->at_0 = 0u;
 				GameObjectSendMessage(0x3ECu, eax_2, eax_2, frame, 4u, 0u, &ignored, &ignored_2, &ignored_3);
-				eax = AICallStrikeOnNearestSpawnGroup(MEM32(esi + 0x44u), local->at_0[1]);
+				eax = AICallStrikeOnNearestSpawnGroup(MEM32(esi + 0x44u), local->object);
 				MEM32(esi + 0x2ECu) = 0u;
 			}
 		}
@@ -10699,9 +10708,10 @@ typedef volatile struct
 {
 	uint32_t at_0;
 	uint8_t gap_4[4];
-	uint32_t at_8[3];
+	uint32_t at_8[3];    /* into EntityAI, at 0x88 */
 	uint8_t gap_14[52];
-	uint32_t at_48[2];
+	uint32_t at_48;
+	uint32_t member_index;
 } AIGroupMemberAlignWithLeader_Locals;
 
 /* Adds the leader's heading to the push of the member in slot index: the alignment rule of the flocking. */
@@ -10714,12 +10724,12 @@ void AIGroupMemberAlignWithLeader(uint32_t group, uint32_t member_index)
 	g_esp = g_esp - 0x50u;
 	frame = g_esp;
 	local = (AIGroupMemberAlignWithLeader_Locals *)XBOX_PTR(frame);
-	local->at_48[0] = group;
-	local->at_48[1] = member_index;
-	esi = local->at_48[0];
+	local->at_48 = group;
+	local->member_index = member_index;
+	esi = local->at_48;
 	if (esi != 0u)
 	{
-		entity_ai_2 = AIGroupGetMember(esi, local->at_48[1]);
+		entity_ai_2 = AIGroupGetMember(esi, local->member_index);
 		entity_ai_3 = entity_ai_2;
 		if (entity_ai_3 != 0u)
 		{
@@ -10738,7 +10748,7 @@ void AIGroupMemberAlignWithLeader(uint32_t group, uint32_t member_index)
 				entity = GameObjectLastObject;
 			EntityCopyOrientation(entity, frame + 0x20u);
 			MatrixGetHeadingPitchRoll(frame + 0x20u, frame, frame + 0x48u, frame + 4u);
-			VectorSetFromHeadingPitch(frame + 0x14u, local->at_0, local->at_48[0]);
+			VectorSetFromHeadingPitch(frame + 0x14u, local->at_0, local->at_48);
 			VectorNormalize(frame + 0x14u, &ignored_3, &ignored64);
 			local->at_8[1] = frame + 0x14u;
 			eax = entity_ai_3 + 0x88u;
@@ -11057,7 +11067,8 @@ typedef volatile struct
 	uint32_t at_C[3];
 	uint32_t at_18[3];
 	union { uint32_t u; float f; } at_24;
-	uint32_t at_28[2];
+	uint32_t at_28;
+	uint32_t entity_ai;    /* EntityAI * */
 	union { uint32_t u; float f; } at_30;
 	uint32_t at_34[4];
 } AIGroupSpreadMembers_Locals;
@@ -11085,7 +11096,7 @@ void AIGroupSpreadMembers(uint32_t group)
 	}
 	ai_group = AIGroupSortNearestFirst(ai_group, ai_group);
 	entity_ai = AIGroupGetFirstMember(ai_group);
-	local->at_28[1] = entity_ai;
+	local->entity_ai = entity_ai;
 	local->at_0[0] = 0u;
 	local->at_0[1] = 0u;
 	local->at_0[2] = 0u;
@@ -11194,20 +11205,20 @@ void AIGroupSpreadMembers(uint32_t group)
 			}
 			else
 				local->at_24.f = (float)f0;
-			eax = MEM32(local->at_28[1] + 0x44u);
+			eax = MEM32(local->entity_ai + 0x44u);
 			if (eax != GameObjectLastHandle)
 				GameObjectFromHandle(eax, &eax, &ignored, &ignored_3);
 			else
 				eax = GameObjectLastObject;
 			EntityCopyPosition(eax, frame + 0x18u);
-			local->at_28[0] = 0x42C80000u;
+			local->at_28 = 0x42C80000u;
 			local->at_34[1] = edi;
 			local->at_34[0] = edi;
 			ebx = local->at_34[1];
 			eax = local->at_34[0];
-			f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_28[0]));
-			t6 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_28[0]));
-			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(local->at_28[0]));
+			f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_28));
+			t6 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_28));
+			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(local->at_28));
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t6;
 			EntityAI_push(entity_ai_2)[1] = 0.0f;

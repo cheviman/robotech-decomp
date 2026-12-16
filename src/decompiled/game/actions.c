@@ -4605,7 +4605,7 @@ typedef volatile struct
 	uint32_t at_0[2];
 	float at_8;
 	uint32_t at_C;
-	float at_10[3];
+	float position[3];
 } ApplyDamageActionSendDamage_Locals;
 
 /* sends message 0xF001 to the object from the action's handle with the action's damage value and the
@@ -4642,10 +4642,10 @@ void ApplyDamageActionSendDamage(uint32_t action, uint32_t action_handle)
 			local->at_0[0] = 0u;
 			local->at_0[1] = 0u;
 			local->at_C = 0u;
-			local->at_10[0] = Node_position(node_2)[0];
-			local->at_10[1] = Node_position(node_2)[1];
+			local->position[0] = Node_position(node_2)[0];
+			local->position[1] = Node_position(node_2)[1];
 			target_2 = Action_target(action);
-			local->at_10[2] = Node_position(node_2)[2];
+			local->position[2] = Node_position(node_2)[2];
 			GameObjectSendMessage(0xF001u, action_handle, target_2, frame, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
 		}
 		Action_done(action) = 1u;

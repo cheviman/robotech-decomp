@@ -2650,8 +2650,8 @@ void BooleanORTriggerStateInit(uint32_t data, uint32_t handle, uint32_t trigger,
    trigger+0x2C to the caller's out pointer. */
 void BooleanORTriggerStateEvaluate(uint32_t trigger_handle, uint32_t arg0, uint32_t trigger, uint32_t data, uint32_t arg3, uint32_t arg4)
 {
-	uint8_t eax_2 = 0, ecx = 0;
-	uint32_t eax = 0, ebp = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint8_t eax_2 = 0, flags = 0;
+	uint32_t eax = 0, frame = 0, ignored = 0, ignored_2 = 0, trigger_2 = 0, trigger_3 = 0, trigger_handle_2 = 0;
 
 	g_esp = g_esp - 0x14u;
 	frame = g_esp;
@@ -2660,27 +2660,27 @@ void BooleanORTriggerStateEvaluate(uint32_t trigger_handle, uint32_t arg0, uint3
 	MEM32(frame + 8u) = data;
 	MEM32(frame + 0xCu) = arg3;
 	MEM32(frame + 0x10u) = arg4;
-	ebp = MEM32(frame + 4u);
-	esi = MEM32(ebp + 0x34u);
-	if (esi == 0u)
+	trigger_2 = MEM32(frame + 4u);
+	trigger_handle_2 = Trigger_first_listed(trigger_2);
+	if (trigger_handle_2 == 0u)
 	{
-		MEM32(MEM32(frame + 8u)) = MEM32(ebp + 0x2Cu);
+		MEM32(MEM32(frame + 8u)) = Trigger_state(trigger_2);
 		g_esp = g_esp + 0x14u;
 		return;
 	}
 	for (;;)
 	{
 		MEM32(frame + 4u) = 0u;
-		GameObjectSendMessage(0x1F40u, trigger_handle, esi, frame + 4u, 4u, 0u, &eax, &ignored, &ignored_2);
+		GameObjectSendMessage(0x1F40u, trigger_handle, trigger_handle_2, frame + 4u, 4u, 0u, &eax, &ignored, &ignored_2);
 		if (eax != 0u)
 		{
-			if (esi != GameObjectLastHandle)
-				GameObjectFromHandle(esi, &eax, &ignored, &ignored_2);
+			if (trigger_handle_2 != GameObjectLastHandle)
+				GameObjectFromHandle(trigger_handle_2, &trigger_3, &ignored, &ignored_2);
 			else
-				eax = GameObjectLastObject;
-			ecx = (uint8_t)MEM32(eax + 0x20u);
+				trigger_3 = GameObjectLastObject;
+			flags = (uint8_t)Trigger_flags(trigger_3);
 			eax_2 = MEM8(frame + 4u);
-			if ((ecx & 2u) != 0u)
+			if ((flags & 2u) != 0u)
 			{
 				if ((eax_2 & 2u) == 0u)
 					break;
@@ -2688,21 +2688,21 @@ void BooleanORTriggerStateEvaluate(uint32_t trigger_handle, uint32_t arg0, uint3
 			else if ((eax_2 & 2u) != 0u)
 				break;
 		}
-		if (esi != GameObjectLastHandle)
-			GameObjectFromHandle(esi, &eax, &ignored, &ignored_2);
+		if (trigger_handle_2 != GameObjectLastHandle)
+			GameObjectFromHandle(trigger_handle_2, &trigger_3, &ignored, &ignored_2);
 		else
-			eax = GameObjectLastObject;
-		esi = MEM32(eax + 0x38u);
-		if (esi == 0u)
+			trigger_3 = GameObjectLastObject;
+		trigger_handle_2 = Trigger_next_listed(trigger_3);
+		if (trigger_handle_2 == 0u)
 		{
-			TriggerFlagClear(ebp);
-			MEM32(MEM32(frame + 8u)) = MEM32(ebp + 0x2Cu);
+			TriggerFlagClear(trigger_2);
+			MEM32(MEM32(frame + 8u)) = Trigger_state(trigger_2);
 			g_esp = g_esp + 0x14u;
 			return;
 		}
 	}
-	TriggerFlagSet(ebp);
-	MEM32(MEM32(frame + 8u)) = MEM32(ebp + 0x2Cu);
+	TriggerFlagSet(trigger_2);
+	MEM32(MEM32(frame + 8u)) = Trigger_state(trigger_2);
 	g_esp = g_esp + 0x14u;
 }
 
@@ -4187,8 +4187,8 @@ void ObjectiveStateTrigger_Register(uint32_t family)
    trigger state transition functions based on the children's flag bits. */
 void BooleanANDTrigger_Update(uint32_t trigger_handle, uint32_t arg0, uint32_t trigger, uint32_t data, uint32_t arg3, uint32_t arg4)
 {
-	uint8_t eax_2 = 0, ecx = 0;
-	uint32_t eax = 0, ebp = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint8_t eax_2 = 0, flags = 0;
+	uint32_t eax = 0, frame = 0, ignored = 0, ignored_2 = 0, trigger_2 = 0, trigger_3 = 0, trigger_handle_2 = 0;
 
 	g_esp = g_esp - 0x14u;
 	frame = g_esp;
@@ -4197,27 +4197,27 @@ void BooleanANDTrigger_Update(uint32_t trigger_handle, uint32_t arg0, uint32_t t
 	MEM32(frame + 8u) = data;
 	MEM32(frame + 0xCu) = arg3;
 	MEM32(frame + 0x10u) = arg4;
-	ebp = MEM32(frame + 4u);
-	esi = MEM32(ebp + 0x34u);
-	if (esi == 0u)
+	trigger_2 = MEM32(frame + 4u);
+	trigger_handle_2 = Trigger_first_listed(trigger_2);
+	if (trigger_handle_2 == 0u)
 	{
-		MEM32(MEM32(frame + 8u)) = MEM32(ebp + 0x2Cu);
+		MEM32(MEM32(frame + 8u)) = Trigger_state(trigger_2);
 		g_esp = g_esp + 0x14u;
 		return;
 	}
 	for (;;)
 	{
 		MEM32(frame + 4u) = 0u;
-		GameObjectSendMessage(0x1F40u, trigger_handle, esi, frame + 4u, 4u, 0u, &eax, &ignored, &ignored_2);
+		GameObjectSendMessage(0x1F40u, trigger_handle, trigger_handle_2, frame + 4u, 4u, 0u, &eax, &ignored, &ignored_2);
 		if (eax != 0u)
 		{
-			if (esi != GameObjectLastHandle)
-				GameObjectFromHandle(esi, &eax, &ignored, &ignored_2);
+			if (trigger_handle_2 != GameObjectLastHandle)
+				GameObjectFromHandle(trigger_handle_2, &trigger_3, &ignored, &ignored_2);
 			else
-				eax = GameObjectLastObject;
-			ecx = (uint8_t)MEM32(eax + 0x20u);
+				trigger_3 = GameObjectLastObject;
+			flags = (uint8_t)Trigger_flags(trigger_3);
 			eax_2 = MEM8(frame + 4u);
-			if ((ecx & 2u) == 0u)
+			if ((flags & 2u) == 0u)
 			{
 				if ((eax_2 & 2u) == 0u)
 					break;
@@ -4225,21 +4225,21 @@ void BooleanANDTrigger_Update(uint32_t trigger_handle, uint32_t arg0, uint32_t t
 			else if ((eax_2 & 2u) != 0u)
 				break;
 		}
-		if (esi != GameObjectLastHandle)
-			GameObjectFromHandle(esi, &eax, &ignored, &ignored_2);
+		if (trigger_handle_2 != GameObjectLastHandle)
+			GameObjectFromHandle(trigger_handle_2, &trigger_3, &ignored, &ignored_2);
 		else
-			eax = GameObjectLastObject;
-		esi = MEM32(eax + 0x38u);
-		if (esi == 0u)
+			trigger_3 = GameObjectLastObject;
+		trigger_handle_2 = Trigger_next_listed(trigger_3);
+		if (trigger_handle_2 == 0u)
 		{
-			TriggerFlagSet(ebp);
-			MEM32(MEM32(frame + 8u)) = MEM32(ebp + 0x2Cu);
+			TriggerFlagSet(trigger_2);
+			MEM32(MEM32(frame + 8u)) = Trigger_state(trigger_2);
 			g_esp = g_esp + 0x14u;
 			return;
 		}
 	}
-	TriggerFlagClear(ebp);
-	MEM32(MEM32(frame + 8u)) = MEM32(ebp + 0x2Cu);
+	TriggerFlagClear(trigger_2);
+	MEM32(MEM32(frame + 8u)) = Trigger_state(trigger_2);
 	g_esp = g_esp + 0x14u;
 }
 

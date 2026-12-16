@@ -534,7 +534,18 @@ void SceneGraphCollectObjects(uint32_t node, uint32_t query, uint32_t inside, ui
 
 typedef volatile struct
 {
-	uint32_t at_0[24];
+	uint32_t at_0[13];
+	uint32_t box;
+	uint32_t at_38;
+	uint32_t capacity;
+	uint32_t handles;
+	uint32_t at_44;
+	uint32_t second_capacity;
+	uint32_t second_handles;
+	uint32_t present_count;
+	uint32_t present_handles;
+	uint32_t second_present_count;
+	uint32_t second_present_handles;
 } SceneGraphCollectObjectsWithTransform_Locals;
 
 /* Assembles a 9-dword matrix from *arg0, three dwords from *arg1 and the remaining arguments into a
@@ -548,16 +559,16 @@ uint32_t SceneGraphCollectObjectsWithTransform(uint32_t matrix, uint32_t positio
 	g_esp = g_esp - 0x60u;
 	frame = g_esp;
 	local = (SceneGraphCollectObjectsWithTransform_Locals *)XBOX_PTR(frame);
-	local->at_0[16] = handles;
-	local->at_0[15] = capacity;
-	local->at_0[19] = second_handles;
-	local->at_0[18] = second_capacity;
-	local->at_0[20] = present_count;
-	local->at_0[21] = present_handles;
-	local->at_0[22] = second_present_count;
+	local->handles = handles;
+	local->capacity = capacity;
+	local->second_handles = second_handles;
+	local->second_capacity = second_capacity;
+	local->present_count = present_count;
+	local->present_handles = present_handles;
+	local->second_present_count = second_present_count;
 	matrix_2 = matrix;
 	edx = MEM32(matrix_2);
-	local->at_0[23] = second_present_handles;
+	local->second_present_handles = second_present_handles;
 	ecx = MEM32(matrix_2 + 4u);
 	local->at_0[1] = edx;
 	edx = MEM32(matrix_2 + 8u);
@@ -583,18 +594,18 @@ uint32_t SceneGraphCollectObjectsWithTransform(uint32_t matrix, uint32_t positio
 	local->at_0[11] = edx;
 	sphere_2 = sphere;
 	local->at_0[12] = eax;
-	local->at_0[13] = box;
+	local->box = box;
 	local->at_0[0] = sphere_2;
 	edx = vcLightQuadtree;
-	local->at_0[14] = 0u;
-	local->at_0[17] = 0u;
+	local->at_38 = 0u;
+	local->at_44 = 0u;
 	SceneGraphCollectObjects(MEM32(edx + 4u), frame, 0u, flagged_only);
 	count_2 = count;
 	if (count_2 != 0u)
-		MEM32(count_2) = local->at_0[14];
+		MEM32(count_2) = local->at_38;
 	second_count_2 = second_count;
 	if (second_count_2 != 0u)
-		MEM32(second_count_2) = local->at_0[17];
+		MEM32(second_count_2) = local->at_44;
 	g_esp = g_esp + 0x60u;
 	return second_count_2;
 }

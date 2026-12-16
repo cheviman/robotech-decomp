@@ -839,7 +839,7 @@ typedef volatile struct
 	uint32_t at_10[5];
 	uint32_t at_24[3];
 	float at_30;
-	uint32_t at_34;
+	uint32_t end;
 	float at_38;
 	uint32_t at_3C[2];
 } PolygonClipToPlanes_Locals;
@@ -920,7 +920,7 @@ uint32_t PolygonClipToPlanes(uint32_t count, uint32_t vertices, uint32_t clipped
 					else
 						eax_2 = 0u;
 					eax_2 = frame + 0x44u + eax_2 * 3u * 4u;
-					local->at_34 = eax_2;
+					local->end = eax_2;
 					local->at_4.u = eax_2;
 					ebx_2 = local->at_10[2];
 					ecx = local->at_4.u;
@@ -929,7 +929,7 @@ uint32_t PolygonClipToPlanes(uint32_t count, uint32_t vertices, uint32_t clipped
 					local->at_4.f = (float)x87_round((double)local->at_30 - FLOAT_AT(local->at_10[3]));
 					if ((x87_float(local->at_C.u) >= 0.0001f && x87_float(local->at_4.u) <= -0.0001f) || (x87_float(local->at_C.u) <= -0.0001f && x87_float(local->at_4.u) >= 0.0001f))
 					{
-						eax_2 = LinePlaneIntersect(frame + 0x24u, local->at_10[2], esi, local->at_34);
+						eax_2 = LinePlaneIntersect(frame + 0x24u, local->at_10[2], esi, local->end);
 						if (eax_2 != 0u)
 						{
 							eax_2 = local->at_8;
