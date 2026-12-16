@@ -23186,6 +23186,9 @@ param WeaponComputeShotDirection arg6 direction Vector3
 param SceneObjectAttachToSceneObject edi data EffectStart
 param SceneObjectAttachChild ebx entry GameObjectEntry
 
+# ======== locals named by hand at the merge (16-12-2026, g-names-merge) ========
+local ObjectDrawIndexed 001463C7 eax result  # the function's return register: the cached object, a class's table and the draw call's answer in turn, no one record
+
 # ======== functions named from their decompiled C (w1; drafted by deepseek-v4.1-flash, reviewed by gpt-6-luna) ========
 00011000  func  CinemaSkipSet
 comment CinemaSkipSet Sets or clears CinemaSkipping. Setting it (A or START more than 0.5 s into a cinema): marks the cinema paused, gives GameLoopSetPendingTicks the ticks the cinema has left so the loop runs them at once, mutes the sound (keeping its volume to restore) and the pad vibration, and closes the music. Clearing it restores them.
