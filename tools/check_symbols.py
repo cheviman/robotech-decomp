@@ -176,7 +176,7 @@ def main():
                 rets[(e["function"], e["register"])].append(n)
                 if e["function"] not in functions:
                     tell("line %d: ret %s: no function of symbols.txt" % (n, e["function"]))
-                if e["struct"] not in declared:
+                if e["struct"] and e["struct"] not in declared:
                     tell("line %d: ret %s: %s is not declared" % (n, e["function"], e["struct"]))
     for (function, register), where in sorted(rets.items()):
         if len(where) > 1:
