@@ -15,7 +15,7 @@
 uint32_t MovieSkipPressed(uint32_t any_button)
 {
 	uint32_t zero = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, vc_pad_pressed_a_ptr = 0, vc_pad_pressed_start_ptr = 0;
 	uint32_t stack = 0;
 
 	edx = vcPad_pressed_start(vcPads(3));
@@ -25,10 +25,10 @@ uint32_t MovieSkipPressed(uint32_t any_button)
 		edi = vcPad_pressed_start(vcPads(2));
 		ebx = vcPad_pressed_a(vcPads(2));
 		ecx = 0u;
-		eax = vcPad_pressed_start_VA(vcPads_VA);
+		vc_pad_pressed_start_ptr = vcPad_pressed_start_VA(vcPads_VA);
 		for (;;)
 		{
-			if ((int32_t)eax < 0x2BE1F0)
+			if ((int32_t)vc_pad_pressed_start_ptr < 0x2BE1F0)
 			{
 				if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || ebx != 0u || edi != 0u || esi != 0u)
 					break;
@@ -36,15 +36,15 @@ uint32_t MovieSkipPressed(uint32_t any_button)
 			}
 			else
 			{
-				if (MEM32(eax - 0x14u) != 0u)
+				if (MEM32(vc_pad_pressed_start_ptr - 0x14u) != 0u)
 					break;
-				zero = MEM32(eax) == 0u;
+				zero = MEM32(vc_pad_pressed_start_ptr) == 0u;
 			}
 			if (zero == 0u)
 				break;
-			eax += 0x210u;
+			vc_pad_pressed_start_ptr += 0x210u;
 			ecx++;
-			if ((int32_t)eax >= 0x2BEA30)
+			if ((int32_t)vc_pad_pressed_start_ptr >= 0x2BEA30)
 				return 0u;
 		}
 		vcPadClearPresses(ecx, &ignored, &ignored_2, &ignored_3);
@@ -55,10 +55,10 @@ uint32_t MovieSkipPressed(uint32_t any_button)
 	edi = vcPad_pressed_left_thumb(vcPads(3));
 	ebx = vcPad_pressed_right_trigger(vcPads(3));
 	stack = 0u;
-	eax = vcPad_pressed_a_VA(vcPads_VA);
+	vc_pad_pressed_a_ptr = vcPad_pressed_a_VA(vcPads_VA);
 	for (;;)
 	{
-		if ((int32_t)eax < 0x2BE1DC)
+		if ((int32_t)vc_pad_pressed_a_ptr < 0x2BE1DC)
 		{
 			if (vcPad_pressed_x(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_y(vcPads(0)) != 0u || vcPad_pressed_b(vcPads(0)) != 0u || vcPad_pressed_white(vcPads(0)) != 0u || vcPad_pressed_black(vcPads(0)) != 0u || vcPad_pressed_left_trigger(vcPads(0)) != 0u || vcPad_pressed_right_trigger(vcPads(0)) != 0u || vcPad_pressed_left_thumb(vcPads(0)) != 0u || vcPad_pressed_right_thumb(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_back(vcPads(0)) != 0u || vcPad_pressed_x(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_y(vcPads(1)) != 0u || vcPad_pressed_b(vcPads(1)) != 0u || vcPad_pressed_white(vcPads(1)) != 0u || vcPad_pressed_black(vcPads(1)) != 0u || vcPad_pressed_left_trigger(vcPads(1)) != 0u || vcPad_pressed_right_trigger(vcPads(1)) != 0u || vcPad_pressed_left_thumb(vcPads(1)) != 0u || vcPad_pressed_right_thumb(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_back(vcPads(1)) != 0u || vcPad_pressed_x(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_y(vcPads(2)) != 0u || vcPad_pressed_b(vcPads(2)) != 0u || vcPad_pressed_white(vcPads(2)) != 0u || vcPad_pressed_black(vcPads(2)) != 0u || vcPad_pressed_left_trigger(vcPads(2)) != 0u || vcPad_pressed_right_trigger(vcPads(2)) != 0u || vcPad_pressed_left_thumb(vcPads(2)) != 0u || vcPad_pressed_right_thumb(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_back(vcPads(2)) != 0u || vcPad_pressed_x(vcPads(3)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u || vcPad_pressed_y(vcPads(3)) != 0u || vcPad_pressed_b(vcPads(3)) != 0u || vcPad_pressed_white(vcPads(3)) != 0u || vcPad_pressed_black(vcPads(3)) != 0u || vcPad_pressed_left_trigger(vcPads(3)) != 0u || ebx != 0u || edi != 0u || esi != 0u || edx != 0u)
 				break;
@@ -66,15 +66,15 @@ uint32_t MovieSkipPressed(uint32_t any_button)
 		}
 		else
 		{
-			if (MEM32(eax - 4u) != 0u || MEM32(eax) != 0u || MEM32(eax + 4u) != 0u || MEM32(eax + 8u) != 0u || MEM32(eax + 0xCu) != 0u || MEM32(eax + 0x10u) != 0u || MEM32(eax - 0x14u) != 0u || MEM32(eax - 0xCu) != 0u || MEM32(eax - 0x2Cu) != 0u || MEM32(eax - 0x28u) != 0u || MEM32(eax + 0x14u) != 0u)
+			if (MEM32(vc_pad_pressed_a_ptr - 4u) != 0u || MEM32(vc_pad_pressed_a_ptr) != 0u || MEM32(vc_pad_pressed_a_ptr + 4u) != 0u || MEM32(vc_pad_pressed_a_ptr + 8u) != 0u || MEM32(vc_pad_pressed_a_ptr + 0xCu) != 0u || MEM32(vc_pad_pressed_a_ptr + 0x10u) != 0u || MEM32(vc_pad_pressed_a_ptr - 0x14u) != 0u || MEM32(vc_pad_pressed_a_ptr - 0xCu) != 0u || MEM32(vc_pad_pressed_a_ptr - 0x2Cu) != 0u || MEM32(vc_pad_pressed_a_ptr - 0x28u) != 0u || MEM32(vc_pad_pressed_a_ptr + 0x14u) != 0u)
 				break;
-			zero = MEM32(eax + 0x18u) == 0u;
+			zero = MEM32(vc_pad_pressed_a_ptr + 0x18u) == 0u;
 		}
 		if (zero == 0u)
 			break;
-		eax += 0x210u;
+		vc_pad_pressed_a_ptr += 0x210u;
 		stack = stack + 1u;
-		if ((int32_t)eax >= 0x2BEA1C)
+		if ((int32_t)vc_pad_pressed_a_ptr >= 0x2BEA1C)
 			return 0u;
 	}
 	vcPadClearPresses(stack, &ignored, &ignored_2, &ignored_3);

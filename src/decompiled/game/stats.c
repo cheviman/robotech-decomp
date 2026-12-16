@@ -188,11 +188,11 @@ uint32_t StatsGetSlot(uint32_t stat_index)
 /* frees every Stats slot from index 0 up to StatsCount and sets 0x1EA644 to 0 */
 void StatsResetAllSlots(void)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, edx = 0, esi = 0, i = 0;
 
 	edx = StatsCount;
 	esi = 0u;
-	ecx = 0u;
+	i = 0u;
 	if ((int32_t)edx <= 0)
 	{
 		StatsFirstEmpty = esi;
@@ -201,15 +201,15 @@ void StatsResetAllSlots(void)
 	eax = Stats + 8u;
 	do
 	{
-		if ((int32_t)esi <= (int32_t)ecx && (int32_t)ecx < (int32_t)edx)
+		if ((int32_t)esi <= (int32_t)i && (int32_t)i < (int32_t)edx)
 		{
 			MEM32(eax - 8u) = 0xFFFFFFFFu;
 			MEM32(eax - 4u) = esi;
 			MEM32(eax) = esi;
 		}
 		eax += 0xCu;
-		ecx++;
-	} while ((int32_t)ecx < (int32_t)edx);
+		i++;
+	} while ((int32_t)i < (int32_t)edx);
 	StatsFirstEmpty = esi;
 }
 
