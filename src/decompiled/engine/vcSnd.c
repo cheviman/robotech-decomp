@@ -82,16 +82,16 @@ uint32_t vcSnd_GetSize(void)
 uint32_t vcSnd_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t snd)
 {
 	uint32_t file_2 = 0, frame = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_3 = 0;
 
 	g_esp = g_esp - 0x40u;
 	frame = g_esp;
-	saved_handle = handle;
+	handle_3 = handle;
 	file_2 = file;
 	if (version == 0u)
 		vcFileReadBytes(file_2, frame, 0x40u);
 	vcFileReadU32(file_2, snd);
-	vcObjectLoadChunk(file_2, saved_handle);
+	vcObjectLoadChunk(file_2, handle_3);
 	g_esp = g_esp + 0x40u;
 	return 1u;
 }

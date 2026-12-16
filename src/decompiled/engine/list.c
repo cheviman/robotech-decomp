@@ -69,13 +69,13 @@ void ListGetNext(uint32_t list, uint32_t *p_item, uint32_t *p_ecx)
 void ListAppend(uint32_t edx, uint32_t list, uint32_t value)
 {
 	uint32_t eax = 0, ecx = 0, value_2 = 0;
-	uint32_t saved_list = 0;
+	uint32_t list_2 = 0;
 
-	saved_list = list;
+	list_2 = list;
 	g_edx = edx;
 	x86_call(crt_malloc, 0x00118D08u, 1, 0xCu);
 	eax = g_eax;
-	ecx = saved_list;
+	ecx = list_2;
 	MEM32(eax) = 0u;
 	MEM32(eax + 8u) = 0u;
 	MEM32(eax + 4u) = 0u;

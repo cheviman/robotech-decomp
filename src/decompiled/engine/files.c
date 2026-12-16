@@ -40,12 +40,12 @@ uint32_t vcFileReadCheckedBlock(uint32_t name, uint32_t buffer, uint32_t size)
 {
 	vcFileReadCheckedBlock_Locals *local = NULL;
 	uint32_t eax = 0, frame = 0, name_2 = 0, size_2 = 0;
-	uint32_t saved_buffer = 0;
+	uint32_t buffer_2 = 0;
 
 	g_esp = g_esp - 8u;
 	frame = g_esp;
 	local = (vcFileReadCheckedBlock_Locals *)XBOX_PTR(frame);
-	saved_buffer = buffer;
+	buffer_2 = buffer;
 	local->at_4 = 0u;
 	local->at_0 = 0u;
 	name_2 = name;
@@ -69,7 +69,7 @@ uint32_t vcFileReadCheckedBlock(uint32_t name, uint32_t buffer, uint32_t size)
 		g_esp = g_esp + 8u;
 		return 0u;
 	}
-	vcFileReadIfOpen(vcPadRecordingFile_VA, saved_buffer, eax);
+	vcFileReadIfOpen(vcPadRecordingFile_VA, buffer_2, eax);
 	MEM32(size_2) = local->at_0;
 	g_esp = g_esp + 8u;
 	return 1u;

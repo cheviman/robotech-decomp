@@ -20842,7 +20842,7 @@ param  PackArmorBarInit  esi  element  PackArmorBarElement  # the offsets read a
 param  vcParticleSystemNewParticle  ebx  ebx  Vector3  # the spawn position: +0,+4,+8
 param  vcParticleSystemNewParticle  edi  edi  vcParticleSystem  # the offsets read are its named fields and the function works on a vcParticleSystem
 param  vcBeamParticleSystemNewParticle  eax  eax  Vector3  # three floats read or written as a point
-param vcBeamParticleSystemNewParticle edi edi vcBeamParticleSystem  # the offsets read are its named fields and the function works on a vcParticleSystem
+param vcBeamParticleSystemNewParticle edi edi vcBeamParticleSystem  # the offsets read are its named fields and the function works on a vcBeamParticleSystem
 param  PickupReticleElement_DrawVisibleReticles  eax  element  PickupReticleElement  # the offsets read are its named fields and the function works on a PickupReticleElement; name for the register: eax is never written again in the function and its line already types it PickupReticleElement
 param  PlayerActionSetTargetFlag  edi  edi  Action  # type Action 11 has no fields of its own: +0x40 done, +0x48 target, +0x4C second target
 param  PlayerControlsReadButtons  eax  eax  Player  # +0x48 controls, +0x4C pad
@@ -22141,6 +22141,366 @@ param  VeritechChoiceScreenInit  esi  screen  VeritechChoiceScreen  # inferred: 
 param  VersusSetupScreenBuildElements  eax  screen  VersusSetupScreen  # inferred: 1 call sites (VersusSetupScreen_StateMachine); handed on to MenuSetSelectedItem VersusSetupScreen, 132 of 132 reads named; name for the register: eax is never written again in the function and its line already types it VersusSetupScreen
 param  VideoModeDialogScreenCreate  esi  screen  VideoModeDialogScreen  # inferred: 1 call sites (VideoModeDialogScreen_StateMachine), 12 of 12 reads named; name for the register: esi is never written again in the function and its line already types it VideoModeDialogScreen
 param  LoadGameScreenReadPad  ecx  screen_handle  @LoadGameScreen  # the entry's handle LoadGameScreen_StateMachine gives it (GameObjectEntry_handle): the sender of 0x32CB to its list and the parent of the dialogs it asks
+
+# ======== the parameters' names from their callers and their own code (lane g-param-names, 16-12-2026) ========
+# Each name is the one every known call passes there (a variable or a field), else what the function's own code
+# does with the parameter (the structure read through it, the field it is stored into, the parameter it is passed
+# on as), or what symbols.txt already types it as; each line's comment says which. A register the function only
+# hands through, or writes before it reads, is left with its name.
+param  SphereSweepAgainstBox                           arg3  handle  # read: calls pass handle=2
+param  SphereSweepAgainstTriangles                     arg4  handle  # read: calls pass handle=1
+param  BoundingBoxUnion                                ecx   added_box  # read: level_box=24
+param  BoundingBoxUnion                                edx   level_box  # read: level_box=24
+param  BoxGetCorners                                   ecx   box  # all 3 known calls pass box
+param  BoxAddPoint                                     ecx   vector3  # read: vector3=12
+param  BoxAddPoint                                     edx   level_box  # read: level_box=12
+param  PadRumbleSlotStart                              edx   effect  # all 1 known calls pass effect
+param  PadRumbleSlotStart                              edi   intensity  # all 1 known calls pass intensity
+param  LightingRenderStatesReset                       arg0  camera  # read: calls pass camera=4
+param  SceneBoundsTreeNodeGiveLight                    arg2  handle  # read: calls pass handle=2
+param  SceneHitTreeNodeFindNearestHit                  arg2  walk_flags  # read: bit 0 stops the walk at the first object hit (arg3 is already filter; the walk's flags)
+param  StorageDeviceQueryFreeSpace                     esi   storage_device  # read: calls pass vc_storage_devices=1
+param  vcBeamParticleSystemComputeBounds               eax   vc_object_cache_handle  # read: vc_object_cache_handle=1
+param  SceneObjectListAdd                              esi   query  # all 4 known calls pass query
+param  LightSetFromObject                              edx   vc_light  # read: vc_light=1
+param  vcLineEffectDraw                                arg1  camera  # all 1 known calls pass camera
+param  MeshSetTextureFactor                            eax   vc_object_cache_handle  # read: vc_object_cache_handle=1
+param  MotionFileUpdateFrames                          edi   vc_physique_manager  # read: vc_physique_manager=1
+param  MeshDrawSkinnedVisibleObjects                   arg0  camera  # read: camera=1
+param  vcMeshSubmitGeometry                            eax   time  # all 1 known calls pass time
+param  vcMotionFilesReadIndexTable                     ebx   file  # all 1 known calls pass file
+param  vcMotionFilesReadIndexTable                     esi   vc_motion_files  # all 1 known calls pass vc_motion_files
+param  MotionFilesReadQuads                            eax   quad_count  # all 1 known calls pass quad_count
+param  MotionFilesReadQuads                            ecx   quads  # all 1 known calls pass quads
+param  MotionFilesReadQuads                            edi   file  # all 1 known calls pass file
+param  SceneGraphCollectValidObjects                   esi   vc_scene_object  # read: vc_scene_object=1,matrix=1
+param  QuaternionToMatrix                              eax   matrix4x4  # read: matrix4x4=16
+param  QuaternionToMatrix                              ecx   quaternion  # read: quaternion=12
+param  QuaternionToMatrix                              edx   vector3  # read: vector3=3
+param  TransformTrackSamplerInit                       eax   vc_object_cache_handle  # read: vc_object_cache_handle=1
+param  TransformTrackSample                            edx   quaternion  # read: quaternion=4
+param  AnimationKeyframeInterpolate                    edx   quaternion  # read: quaternion=4
+param  MotionListUpdate                                arg0  handle  # all 1 known calls pass handle
+param  MusicGetPartIndex                               ecx   vc_music  # read: vc_music=4
+param  EffectSpawnInstancesFromBoxFiltered             esi   matrix  # read: matrix=1
+param  EffectInstanceOrientFromPosition                esi   out  # read: out=1
+param  vcParticleSystemNewParticle                     ebx   position  # read: calls pass position=1
+param  vcParticleSystemNewParticle                     edi   vc_particle_system  # read: calls pass object=1
+param  ObjectBuildElementFreeList                      edx   vc_particle_system  # read: vc_particle_system=3
+param  vcBeamParticleSystemNewParticle                 edi   vc_beam_particle_system  # read: vc_particle_system=2
+param  BoundingSphereSetFromBox                        esi   sphere  # read: sphere=1
+param  ShadowCreateForObject                           arg4  position  # read: position=1
+param  vcSkySceneBuildDomeVertex                       esi   out  # read: out=1
+param  SoundVoiceChoose                                ebx   positional  # read: positional=6
+param  SplineLoadNodes                                 eax   node_count  # all 1 known calls pass node_count
+param  SplineLoadNodes                                 edi   file  # all 1 known calls pass file
+param  StringManagerInit                               ebx   entry_count  # read: calls pass entry_count=1
+param  StringManagerInit                               esi   vc_string_manager  # read: vc_string_manager=12
+param  TerrainBuildIndexLists                          edx   vc_terrain  # read: calls pass object=1
+param  TerrainCellMaxHeight                            edx   vc_terrain  # all 1 known calls pass vc_terrain
+param  TerrainMeshBoundingSphereSetFromBox             esi   sphere  # read: sphere=1
+param  TerrainCellToWorld                              edx   vc_terrain  # all 4 known calls pass vc_terrain
+param  TerrainGridSampleHeightAndNormal                esi   vector3  # read: vector3=12
+param  TerrainGridSampleHeightAndNormal                edi   vc_terrain  # read: vc_terrain=6
+param  TerrainBuildMinMaxHeightGrid                    ecx   tiles_across  # all 1 known calls pass tiles_across
+param  TerrainBuildMinMaxHeightGrid                    esi   vc_terrain  # all 1 known calls pass vc_terrain
+param  TerrainMeshWriteVertexColors                    ebx   vc_terrain  # all 1 known calls pass vc_terrain
+param  TerrainBoundingSphereSetFromBox                 esi   sphere  # read: sphere=1
+param  TerrainGetWorldPosition                         edx   terrain  # all 6 known calls pass terrain
+param  TextureStageTransformSet                        esi   out  # read: out=1
+param  WaterInit                                       arg6  vertex_alpha  # read: calls pass vertex_alpha=1
+param  WaterBuildGridVertices                          esi   vc_water  # all 1 known calls pass vc_water
+param  VectorListAddAverage                            esi   vector3  # read: vector3=9
+param  VectorClampToBounds                             edx   out  # read: vector3=3
+param  VectorClampToBounds                             esi   vector3  # read: vector3=3
+param  ControllerItemsDisableFromMask                  esi   object  # all 1 known calls pass object
+param  MovePlayerActionMovePlayerToTarget              edi   object  # all 1 known calls pass object
+param  SetHealthAction_Apply                           ebx   object  # all 1 known calls pass object
+param  SetKeyValAction_Apply                           esi   object  # all 1 known calls pass object
+param  AISetThemeActionApply                           ebx   object  # all 1 known calls pass object
+param  AISetImmobileActionApply                        ebx   object  # all 1 known calls pass object
+param  AISetGridNavActionApply                         ebx   object  # all 1 known calls pass object
+param  AIAssignBFOActionApply                          edi   object  # all 1 known calls pass object
+param  PlayerActionSetTargetFlag                       edi   object  # all 1 known calls pass object
+param  FreezePlayerActionApplyFreeze                   ebx   object  # all 1 known calls pass object
+param  OrientSpawnActionSpawn                          edi   object  # all 1 known calls pass object
+param  LogTextActionApply                              esi   object  # all 1 known calls pass object
+param  AIAssignPathActionAssignTarget                  esi   object  # all 1 known calls pass object
+param  NodeStateActionActivateObject                   esi   object  # all 1 known calls pass object
+param  AIMoveTowardTarget                              arg2  limit  # all 1 known calls pass limit
+param  ThrustEffectSelectTemplateAndCloneSceneObjects  eax   handle  # all 1 known calls pass handle
+param  ThrustEffectSelectTemplateAndCloneSceneObjects  edi   object  # all 1 known calls pass object
+param  SceneObjectAttachToSceneObject                  esi   scene_attachment_effect  # all 1 known calls pass scene_attachment_effect
+param  SceneAttachmentCreate                           esi   object  # all 1 known calls pass object
+param  SceneAttachmentCreate                           edi   handle  # all 1 known calls pass handle
+param  ChunksEffectChildrenInit                        eax   handle  # all 1 known calls pass handle
+param  ChunksEffectChildrenInit                        ecx   object  # all 1 known calls pass object
+param  MuzzleFlashEffectDetach                         ebx   object  # all 1 known calls pass object
+param  TrailEffectAttachSceneObject                    eax   data  # all 1 known calls pass data
+param  TrailEffectAttachSceneObject                    ebx   game_object_entry  # all 1 known calls pass game_object_entry
+param  TrailEffectAttachSceneObject                    edi   object  # all 1 known calls pass object
+param  TrailEffectCreateSceneObject                    eax   handle  # all 1 known calls pass handle
+param  TrailEffectCreateSceneObject                    esi   object  # all 1 known calls pass object
+param  TrailEffectUpdateSceneObjectTransform           esi   trail_effect  # read: trail_effect=11
+param  VeritechStartTransformMotion                    edx   sender  # read: sender=1
+param  VeritechVictoryDanceEnter                       eax   veritech  # read: entity=19,veritech=4
+param  VeritechVictoryDanceEnter                       edx   game_object_entry  # read: game_object_entry=3
+param  VeritechInitialize                              ebx   handle  # read: owner=5,handle=5,entity_handle=4
+param  VeritechInitialize                              esi   veritech  # read: veritech=54,entity=22,entity_record=1
+param  VeritechBattloidToSniperStart                   edx   sender  # read: sender=1
+param  VeritechPaintSelectUpdate                       arg0  game_object_entry  # all 1 known calls pass game_object_entry
+param  VeritechPaintSelectUpdate                       arg5  sender  # all 1 known calls pass sender
+param  GameObjectTurnStepBuildMatrix                   arg1  entity  # all 1 known calls pass entity
+param  EntityControlForce                              eax   entity_spec  # read: entity_spec=1
+param  EntityControlForce                              ecx   entity  # all 1 known calls pass entity
+param  OrientationBuildFromDirectionAndAngle           arg1  entity  # all 1 known calls pass entity
+param  EntityPlayFootstep                              arg1  motion_list_entry  # all 3 known calls pass motion_list_entry
+param  VF1SXFighterInit                                edi   handle  # all 1 known calls pass handle
+param  VF1AXFighterInit                                edi   handle  # all 1 known calls pass handle
+param  MissileComputeSteering                          arg1  time  # all 1 known calls pass time
+param  MissileUpdateWarheads                           esi   missile  # all 2 known calls pass missile
+param  FemalePowerArmorInitMotionAndEffectsForState    arg1  message_data  # all 1 known calls pass message_data
+param  FemalePowerArmorInitMotionAndEffectsForState    arg2  time  # all 1 known calls pass time
+param  FemalePowerArmorInitMotionAndEffectsForState    arg3  sender  # all 1 known calls pass sender
+param  MalePowerArmorNoteSeenTarget                    ecx   handle  # all 1 known calls pass handle
+param  EntityComputeFlyingAcceleration                 edx   spec  # all 1 known calls pass spec
+param  EntityComputeFlyingAcceleration                 edi   entity  # all 1 known calls pass entity
+param  AngularVelocityIntegrateOrientation             eax   entity  # all 1 known calls pass entity
+param  AngularVelocityIntegrateOrientation             arg0  entity_handle  # all 1 known calls pass entity_handle
+param  AngularVelocityIntegrateOrientation             arg1  spec  # all 1 known calls pass spec
+param  VeritechComputeFighterAcceleration              eax   spec  # all 1 known calls pass spec
+param  VeritechComputeFighterAcceleration              edi   entity  # all 1 known calls pass entity
+param  VeritechIntegrateOrientation                    eax   entity  # all 1 known calls pass entity
+param  VeritechIntegrateOrientation                    arg0  entity_handle  # all 1 known calls pass entity_handle
+param  VeritechIntegrateOrientation                    arg1  spec  # all 1 known calls pass spec
+param  EntityComputeShipAcceleration                   edx   spec  # all 2 known calls pass spec
+param  EntityComputeShipAcceleration                   edi   entity  # all 2 known calls pass entity
+param  EntityIntegrateMotion                           edi   entity  # all 1 known calls pass entity
+param  EntityIntegrateMotion                           arg1  spec  # all 1 known calls pass spec
+param  LevelSelectDestroy                              eax   level_select_screen  # read: level_select_screen=1
+param  MissionSelectMenuUpdate                         eax   level_select_screen  # read: level_select_screen=1
+param  MissionSelectMenuUpdate                         arg3  time  # all 1 known calls pass time
+param  MissionMenuScrollBarCreate                      eax   data  # all 1 known calls pass data
+param  MissionMenuScrollBarCreate                      edx   time  # all 1 known calls pass time
+param  MissionMenuScrollBarCreate                      esi   chapter_switch_screen  # all 1 known calls pass chapter_switch_screen
+param  MissionMenuScrollBarDraw                        esi   chapter_switch_screen  # all 1 known calls pass chapter_switch_screen
+param  MissionMenuScreenElementConstruct               eax   handle  # all 1 known calls pass handle
+param  MissionMenuScreenElementConstruct               esi   mission_menu_element  # all 1 known calls pass mission_menu_element
+param  MissionMenuScreenElementConstruct               edi   data  # all 1 known calls pass data
+param  MissionMenuScreenElementDraw                    esi   object  # all 1 known calls pass object
+param  CinemaNodeDestroy                               eax   handle  # all 1 known calls pass handle
+param  SplineNodeCreateObjects                         edx   spline_node  # read: calls pass node=1
+param  GameObjectGetPathPointAtFraction                eax   path_handle  # all 1 known calls pass path_handle
+param  PathGetDirectionAtDistance                      eax   path_handle  # all 1 known calls pass path_handle
+param  PathNodeCreatePointNodes                        ebx   handle  # read: calls pass handle=2
+param  PathNodeDraw                                    eax   object_handle  # read: object_handle=1
+param  PlayerStandInEntityNodeCreateItem               eax   handle  # read: handle=1
+param  PlayerStandInEntityNodeCopy                     arg1  handle  # all 1 known calls pass handle
+param  PlayerStandInEntityNodeReadSource               edi   player_stand_in_entity_node  # read: calls pass player_stand_in_entity_node=1,node=1
+param  PlayerStandInEntityNodeDrawMarker               eax   player_stand_in_entity_node  # symbols.txt's structure for it: PlayerStandInEntityNode
+param  PlayerStandInEntityNodeDrawMarker               ecx   handle  # all 1 known calls pass handle
+param  PlayerStandInEntityNodeDrawMarker               esi   data  # all 1 known calls pass data
+param  PlayerStandInEntityNodeDrawMarker               arg2  sender  # all 1 known calls pass sender
+param  ModelNodeRecreateScene                          eax   data  # all 1 known calls pass data
+param  ModelNodeRecreateScene                          arg1  handle  # all 1 known calls pass handle
+param  ModelNodeRecreateScene                          arg2  model_node  # all 1 known calls pass model_node
+param  CosmeticUnitCreate                              eax   handle  # read: handle=1
+param  CosmeticUnitCreate                              ebx   swatch_index  # read: swatch_index=1
+param  CosmeticUnitCreate                              edi   vector3  # read: vector3=3
+param  CiviliansNodeCreateLanePoint                    eax   node  # read: node=3
+param  CiviliansNodeCreateLanePoint                    ebx   entry_index  # read: entry_index=1
+param  OutlineNodeDraw                                 ebx   handle  # all 1 known calls pass handle
+param  OutlineNodeDraw                                 esi   data  # all 1 known calls pass data
+param  SceneObjectNodeDrawBounds                       eax   handle  # all 1 known calls pass handle
+param  AnimationNodeSetState                           edi   handle  # all 1 known calls pass handle
+param  HelperNodeDraw                                  eax   handle  # all 1 known calls pass handle
+param  PlayerStandInMSONodeDrawMarker                  eax   handle  # all 1 known calls pass handle
+param  FolderNodeDrawLabel                             eax   handle  # all 1 known calls pass handle
+param  FolderNodeDrawLabel                             edi   object  # all 1 known calls pass object
+param  TimedEventCopyTail                              eax   out  # read: timed_event=2
+param  TimedEventCopyTail                              ecx   timed_event  # read: timed_event=2
+param  VeritechChoiceScreenDestroyWidgets              eax   handle  # all 1 known calls pass handle
+param  GameObjectCreateAtSourceTransform               eax   handle  # read: handle=1
+param  GameObjectCreatePlacedAtSourceTransform         arg3  pack  # read: calls pass pack=1
+param  PlayerStandInEntityNodeCreatePlayer             eax   handle  # read: handle=1
+param  PlayerStandInEntityNodeSendPlacement            eax   object  # all 1 known calls pass object
+param  EntityComputeHoverTurnAcceleration              esi   entity  # all 1 known calls pass entity
+param  EntityComputeHoverTurnAcceleration              edi   spec  # all 1 known calls pass spec
+param  EntityComputeGroundTurnAcceleration             esi   entity  # all 1 known calls pass entity
+param  EntityComputeGroundTurnAcceleration             edi   spec  # all 1 known calls pass spec
+param  GameObjectCreateNodeFromClone                   esi   entity  # read: entity=4
+param  EventDataCreate                                 arg2  unused_word  # read: unused_word=1
+param  EventDataCreate                                 arg6  distance_squared  # read: distance_squared=1
+param  TimedEventQueue                                 esi   entity_ai  # all 3 known calls pass entity_ai
+param  CameraNodeDraw                                  esi   data  # all 1 known calls pass data
+param  CameraNodeCopyTransform                         eax   object  # all 1 known calls pass object
+param  LightNodeInit                                   eax   handle  # all 1 known calls pass handle
+param  LightNodeDraw                                   eax   light_node  # read: light_node=1
+param  LightNodeDraw                                   esi   data  # all 1 known calls pass data
+param  GameObjectListRemove                            eax   owner  # all 1 known calls pass owner
+param  GameObjectListRemove                            ebx   trigger_handle  # all 1 known calls pass trigger_handle
+param  MaintainDistSteeringTryPoint                    arg0  to_position  # read: to_position=1
+param  CiviliansLaneTrackEntity                        ebx   level_box  # read: level_box=8
+param  GameObjectSceneObjectSetBoundsAndUser           eax   data  # all 1 known calls pass data
+param  GameObjectSceneObjectSetBoundsAndUser           esi   object  # all 1 known calls pass object
+param  GameObjectSceneObjectSetBoundsAndUser           edi   handle  # all 1 known calls pass handle
+param  GameObjectReleaseSceneObject                    eax   handle  # all 1 known calls pass handle
+param  EffectNodeDraw                                  edi   data  # all 1 known calls pass data
+param  GameObjectCloneSceneObject                      edi   data  # all 1 known calls pass data
+param  PointNodeDraw                                   eax   object  # all 1 known calls pass object
+param  PointNodeDraw                                   ecx   handle  # all 1 known calls pass handle
+param  PointNodeDraw                                   edi   data  # all 1 known calls pass data
+param  GameObjectDispatchStateTargetAction             eax   handle  # all 1 known calls pass handle
+param  EntityComputeFlyingTurnAcceleration             ecx   entity  # all 1 known calls pass entity
+param  EntityComputeFlyingTurnAcceleration             edx   spec  # all 1 known calls pass spec
+param  EntityComputeFlyingTurnAcceleration             edi   vector3  # read: vector3=8
+param  VeritechComputeFighterTurnAcceleration          eax   spec  # all 1 known calls pass spec
+param  VeritechComputeFighterTurnAcceleration          ecx   entity_handle  # all 1 known calls pass entity_handle
+param  VeritechComputeFighterTurnAcceleration          esi   entity  # all 1 known calls pass entity
+param  EntityComputeVehicleTurnAcceleration            esi   vehicle  # all 1 known calls pass vehicle
+param  EntityComputeVehicleTurnAcceleration            edi   spec  # all 1 known calls pass spec
+param  FollowPathSteeringFindNearestSegment            esi   follow_path_steering  # all 1 known calls pass follow_path_steering
+param  FollowPathSteeringMoveToPoint                   eax   segment  # read: calls pass segment=1
+param  FollowPathSteeringRetargetPoint                 eax   next_segment  # all 1 known calls pass next_segment
+param  FollowPathSteeringOnArrival                     esi   follow_path_steering  # all 1 known calls pass follow_path_steering
+param  FollowPathSteeringOnArrival                     arg0  game_object_entry  # all 1 known calls pass game_object_entry
+param  FollowPathSteeringOnArrival                     arg3  time  # all 1 known calls pass time
+param  FollowPathSteeringOnArrival                     arg4  sender  # all 1 known calls pass sender
+param  EntityComputeShipTurnAcceleration               esi   entity  # all 1 known calls pass entity
+param  EntityComputeShipTurnAcceleration               edi   spec  # all 1 known calls pass spec
+param  EntityIntegrateForce                            esi   entity  # read: calls pass entity=5,vehicle=1
+param  PlayerControlsReadButtons                       eax   player  # symbols.txt's structure for it: Player
+param  PlayerControlsReadButtons                       ecx   player_handle  # read: calls pass player_handle=5
+param  PlayerSetControls                               ecx   object  # all 1 known calls pass object
+param  PlayerSetControls                               ebx   data  # all 1 known calls pass data
+param  PlayerSetControls                               edi   handle  # all 1 known calls pass handle
+param  ScreenFadeElementStart                          eax   data  # all 1 known calls pass data
+param  ScreenFadeElementStart                          ecx   handle  # all 1 known calls pass handle
+param  ScrolledTextElementStart                        eax   handle  # all 1 known calls pass handle
+param  ScreenElementSetOwnPair                         arg1  first  # read: calls pass first=2
+param  ScreenElementSetOwnPair                         arg2  second  # read: calls pass second=2
+param  ButtonPromptElementStart                        eax   handle  # all 1 known calls pass handle
+param  TextLabelElementStart                           eax   handle  # all 1 known calls pass handle
+param  MissionBoundaryElementStart                     eax   handle  # all 1 known calls pass handle
+param  PackArmorBarInit                                eax   handle  # all 1 known calls pass handle
+param  PackArmorBarDraw                                eax   time  # all 1 known calls pass time
+param  FriendlyReticleElementInitTargets               eax   handle  # all 1 known calls pass handle
+param  MissileLockElementDestroyTarget                 ebx   handle  # read: handle=1
+param  TargetMarkerElementStart                        eax   handle  # all 1 known calls pass handle
+param  TargetReticleElementStart                       eax   handle  # all 1 known calls pass handle
+param  PickupReticleElement_ResetTargets               eax   handle  # all 1 known calls pass handle
+param  IncomingMissileElement_Draw                     eax   time  # all 1 known calls pass time
+param  HudGaugeDraw                                    eax   time  # all 1 known calls pass time
+param  HealthBarInit                                   eax   handle  # all 1 known calls pass handle
+param  HealthBarDraw                                   eax   time  # all 1 known calls pass time
+param  SniperChargeGaugeInit                           eax   handle  # all 1 known calls pass handle
+param  GunAmmoGaugeElementInit                         eax   handle  # all 1 known calls pass handle
+param  RadarElementInit                                arg2  time  # all 1 known calls pass time
+param  RadarElementInit                                arg3  sender  # all 1 known calls pass sender
+param  TimedTextScreenStart                            edx   game_object_entry  # all 1 known calls pass game_object_entry
+param  TimedTextScreenStart                            arg0  game_object_entry_2  # all 1 known calls pass game_object_entry
+param  ConfirmDialogScreenInit                         edx   handle  # all 1 known calls pass handle
+param  MissionFailedScreenInit                         eax   data  # all 1 known calls pass data
+param  MissionFailedScreenInit                         edx   sender  # all 1 known calls pass sender
+param  HUDScreen_CreateWidgets                         eax   data  # all 1 known calls pass data
+param  HUDScreen_CreateWidgets                         edx   time  # all 1 known calls pass time
+param  HUDScreenDraw                                   arg1  handle  # all 1 known calls pass handle
+param  MissionCompleteScreenInit                       eax   data  # all 1 known calls pass data
+param  MissionCompleteScreenInit                       edx   sender  # all 1 known calls pass sender
+param  MissionCompleteScreenInit                       ebx   handle  # all 1 known calls pass handle
+param  LoadingScreenBuild                              eax   screen_start  # symbols.txt's structure for it: ScreenStart
+param  VeritechChoiceScreenInit                        edx   time  # all 1 known calls pass time
+param  VeritechChoiceScreenInit                        arg0  game_object_entry  # all 1 known calls pass game_object_entry
+param  LevelSelectScreenShowLevel                      arg0  level_select_screen_handle  # read: calls pass level_select_screen_handle=2
+param  LevelSelectScreenInit                           eax   data  # all 1 known calls pass data
+param  LevelSelectScreenInit                           edx   id  # all 1 known calls pass id
+param  MissionLogScreenReadPad                         esi   handle  # all 1 known calls pass handle
+param  VersusSetupScreenBuildElements                  edx   data  # all 1 known calls pass data
+param  VersusSetupScreenBuildElements                  arg0  game_object_entry  # all 1 known calls pass game_object_entry
+param  InterviewsScreenInit                            eax   start  # read: start=1
+param  DifficultyScreenCreate                          edx   data  # all 1 known calls pass data
+param  SubtitlesScreenCreateElements                   edx   data  # all 1 known calls pass data
+param  SubtitlesScreenReadPad                          eax   time  # all 1 known calls pass time
+param  SoundOptionsCreate                              edx   handle  # all 1 known calls pass handle
+param  SoundSettingsScreenReadPad                      eax   time  # all 1 known calls pass time
+param  ControlSetupScreenReadPad                       eax   time  # all 1 known calls pass time
+param  MedalsScreenInit                                edx   sender  # all 1 known calls pass sender
+param  AwardsScreenInit                                eax   data  # all 1 known calls pass data
+param  AwardsScreenInit                                edx   game_object_entry  # all 1 known calls pass game_object_entry
+param  CreditsScreenInitElements                       arg0  game_object_entry  # all 1 known calls pass game_object_entry
+param  VideoModeDialogScreenCreate                     edx   game_object_entry  # all 1 known calls pass game_object_entry
+param  ScreenCreateWidgets                             eax   handle  # all 1 known calls pass handle
+param  ScreenCreateWidgets                             edx   data  # all 1 known calls pass data
+param  ControllerScreenInit                            edx   game_object_entry  # all 1 known calls pass game_object_entry
+param  LoadGameScreenInit                              edx   data  # all 1 known calls pass data
+param  LoadGameScreenInit                              ebx   handle  # all 1 known calls pass handle
+param  LoadGameScreenInit                              arg0  game_object_entry  # all 1 known calls pass game_object_entry
+param  LoadGameScreenInit                              arg1  data_2  # all 1 known calls pass data
+param  LoadGameScreenDraw                              ebx   handle  # all 1 known calls pass handle
+param  SaveGameScreenInit                              edx   data  # all 1 known calls pass data
+param  SaveGameScreenInit                              ebx   handle  # all 1 known calls pass handle
+param  SaveGameScreenInit                              arg0  game_object_entry  # all 1 known calls pass game_object_entry
+param  SaveGameScreenInit                              arg1  data_2  # all 1 known calls pass data
+param  SaveGameScreenSave                              edx   new_save_entry  # all 1 known calls pass new_save_entry
+param  SaveGameScreenSave                              arg0  save_game_screen_handle  # all 1 known calls pass save_game_screen_handle
+param  SaveGameScreenSave                              arg1  name  # read: name=1
+param  MenuListScreenInitLayout                        edx   id  # all 1 known calls pass id
+param  TextEntryScreenInit                             ecx   data  # all 1 known calls pass data
+param  TextEntryScreenInit                             edx   time  # all 1 known calls pass time
+param  TextEntryScreenInit                             arg0  game_object_entry  # all 1 known calls pass game_object_entry
+param  TextEntryScreenRegisterTail                     eax   flags  # read: flags=1
+param  SplashScreenElementInit                         edx   game_object_entry  # all 1 known calls pass game_object_entry
+param  GameModeMenuScreenCreate                        edx   data  # all 1 known calls pass data
+param  StoryModeMenuScreenInit                         edx   game_object_entry  # all 1 known calls pass game_object_entry
+param  PauseScreenInit                                 eax   data  # all 1 known calls pass data
+param  PauseScreenInit                                 edx   sender  # all 1 known calls pass sender
+param  PauseScreenReadPad                              ecx   handle  # all 1 known calls pass handle
+param  MoveToPointSteeringSetControls                  eax   handle  # read: handle=1
+param  TurnToTargetSteeringInit                        eax   object  # all 1 known calls pass object
+param  TurnToTargetSteeringInit                        ebx   game_object_entry  # all 1 known calls pass game_object_entry
+param  TurnToTargetSteeringInit                        edi   data  # all 1 known calls pass data
+param  FaceObjectSteeringInit                          ebx   game_object_entry  # all 1 known calls pass game_object_entry
+param  FaceObjectSteeringInit                          esi   data  # all 1 known calls pass data
+param  FaceObjectSteeringInit                          edi   object  # all 1 known calls pass object
+param  TurnToPointSteeringInit                         ebx   game_object_entry  # all 1 known calls pass game_object_entry
+param  TurnToPointSteeringInit                         esi   data  # all 1 known calls pass data
+param  TurnToPointSteeringInit                         edi   object  # all 1 known calls pass object
+param  TurnToPointSteeringActivate                     edi   object  # all 1 known calls pass object
+param  WeightedAverageComputeVector                    eax   weighted_average  # all 1 known calls pass weighted_average
+param  ObjectSwapStructureTakeDamage                   ecx   object_swap_structure  # all 1 known calls pass object_swap_structure
+param  ObjectSwapStructureTakeDamage                   edx   game_object_entry  # all 1 known calls pass game_object_entry
+param  SceneObjectModelClear                           eax   object  # all 1 known calls pass object
+param  SceneObjectAttachByName                         edi   object  # all 1 known calls pass object
+param  BuildingClearNodeFlags                          eax   building_handle  # all 2 known calls pass building_handle
+param  BuildingTakeDamage                              eax   game_object_entry  # all 1 known calls pass game_object_entry
+param  KeyValCompareTriggerUpdate                      esi   object  # all 1 known calls pass object
+param  BooleanORTriggerStateEvaluate                   arg0  game_object_entry  # all 1 known calls pass game_object_entry
+param  BooleanORTriggerStateEvaluate                   arg3  time  # all 1 known calls pass time
+param  BooleanORTriggerStateEvaluate                   arg4  sender  # all 1 known calls pass sender
+param  EntityHealthTrigger_CheckCondition              esi   object  # all 1 known calls pass object
+param  SpawnStateTrigger_StateMachine                  arg4  data  # read: data=2
+param  BooleanANDTrigger_Update                        arg0  game_object_entry  # all 1 known calls pass game_object_entry
+param  BooleanANDTrigger_Update                        arg3  time  # all 1 known calls pass time
+param  BooleanANDTrigger_Update                        arg4  sender  # all 1 known calls pass sender
+param  WeaponComputeShotDirection                      arg4  aim_angle  # read: calls pass aim_angle=4
+param  WeaponComputeShotDirection                      arg5  accuracy  # read: calls pass accuracy=2
+param  WeaponHitTriggerInit                            eax   data  # all 1 known calls pass data
+param  ArmourPackWeaponAttachSceneObject               ebx   handle  # read: handle=2
+param  ArmourPackWeaponCreatePieces                    eax   handle  # all 1 known calls pass handle
+param  ArmourPackWeaponCreatePieces                    esi   object  # all 1 known calls pass object
+param  GunPodWeaponInit                                ebx   handle  # all 1 known calls pass handle
+param  GunPodWeaponCreate                              esi   gun_pod_weapon  # all 1 known calls pass gun_pod_weapon
+param  MissileLauncherCreateMissile                    eax   missile_launcher_handle  # all 1 known calls pass missile_launcher_handle
+param  MissileLauncherCreateMissile                    ecx   start_data  # read: start_data=8
+param  TurretCannonCreate                              edi   turret_cannon_weapon  # all 1 known calls pass turret_cannon_weapon
+param  TurretCannonWeaponFire                          esi   object  # all 1 known calls pass object
+param  HeavyShotWeaponFire                             esi   heavy_shot_weapon  # all 1 known calls pass heavy_shot_weapon
+param  HeavyShotWeaponStartShot                        esi   heavy_shot_weapon  # all 2 known calls pass heavy_shot_weapon
+param  HeavyShotWeaponStartShot                        edi   game_object_entry  # all 2 known calls pass game_object_entry
+param  HeavyShotWeaponCreate                           eax   handle  # all 1 known calls pass handle
+param  HeavyShotWeaponCreate                           edi   object  # all 1 known calls pass object
+param  DirectFireWeaponShootFromNode                   edi   direct_fire_weapon  # all 1 known calls pass direct_fire_weapon
+param  DirectFireWeaponCreate                          edi   direct_fire_weapon  # all 1 known calls pass direct_fire_weapon
 
 # ======== typing what the register-named locals point at (16-12-2026, t-player-units) ========
 struct VeritechSkinTextures  18   # what VF1SSkinTexturesGet and its four siblings fill: the textures of a skin, by part of the model (SkinTextApplyToObject gives them a buffer on its stack)

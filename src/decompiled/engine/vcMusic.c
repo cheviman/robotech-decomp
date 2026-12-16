@@ -13,23 +13,23 @@
 /* Returns in p_eax the index (0-3) of the music part: the entry at ecx+0x8C indexed by ecx+0x88 when
    ecx+0x80 is set, otherwise the count of the entries starting at ecx+0x14+(ecx+0x88<<4) whose value is
    below ecx+0xC0, which is also left in p_edx. */
-void MusicGetPartIndex(uint32_t ecx, uint32_t *p_eax, uint32_t *p_edx, uint32_t *p_edi)
+void MusicGetPartIndex(uint32_t vc_music, uint32_t *p_eax, uint32_t *p_edx, uint32_t *p_edi)
 {
-	*p_edx = vcMusic_part_active(ecx);
+	*p_edx = vcMusic_part_active(vc_music);
 	*p_eax = 0u;
 	if (*p_edx != 0u)
 	{
-		*p_eax = vcMusic_next_chunk(ecx)[(int32_t)((uint32_t)vcMusic_current_part(ecx))];
+		*p_eax = vcMusic_next_chunk(vc_music)[(int32_t)((uint32_t)vcMusic_current_part(vc_music))];
 		return;
 	}
-	*p_edx = vcMusic_ring_offset(ecx);
-	ecx = ((uint32_t)vcMusic_current_part(ecx) << 4) + ecx + 0x14u;
+	*p_edx = vcMusic_ring_offset(vc_music);
+	vc_music = ((uint32_t)vcMusic_current_part(vc_music) << 4) + vc_music + 0x14u;
 	do
 	{
-		if (*p_edx <= MEM32(ecx))
+		if (*p_edx <= MEM32(vc_music))
 			break;
 		(*p_eax)++;
-		ecx += 4u;
+		vc_music += 4u;
 	} while ((int32_t)*p_eax < 3);
 }
 
