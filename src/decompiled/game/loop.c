@@ -17,7 +17,7 @@
 uint32_t CinemaSkipSet(uint32_t skipping)
 {
 	uint32_t eax = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, skipping_2 = 0;
-	double f0 = 0, ignored64 = 0;
+	double cinema_skip_saved_volume = 0, ignored64 = 0;
 
 	skipping_2 = skipping;
 	CinemaSkipping = skipping_2;
@@ -32,8 +32,8 @@ uint32_t CinemaSkipSet(uint32_t skipping)
 	esi = eax;
 	CinemaNodeSetSkipped(CinemaPlaying, 1u);
 	GameLoopSetPendingTicks(MEM32(esi + 0x18u) - MEM32(esi + 0x10u));
-	SoundMasterVolumeSet(0u, &ignored, &edx, &f0);
-	CinemaSkipSavedVolume = (float)f0;
+	SoundMasterVolumeSet(0u, &ignored, &edx, &cinema_skip_saved_volume);
+	CinemaSkipSavedVolume = (float)cinema_skip_saved_volume;
 	vcPadSetVibrationEnabled(0u, &ignored, &ignored_2, &edx);
 	SoundPauseSet(1u, &ignored, &edx);
 	SpeechStreamClose(&eax, &edx);
@@ -637,7 +637,7 @@ void GameQuitClear(void)
    SoundSystemReset, AwardCheckUnlocks, GameObjectsDestroyAll, ObjectiveListReset and TimerTableReset. */
 uint32_t GameSessionRun(void)
 {
-	uint32_t eax = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, player = 0, player_handle = 0;
+	uint32_t eax = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, player = 0, player_handle = 0, session_opens_with_cinema = 0;
 
 	esi = 0u;
 	GameQuitRequested = 0u;
@@ -703,8 +703,8 @@ uint32_t GameSessionRun(void)
 	vcRandomReset();
 	vcPadPlaybackSetActive(1u);
 	vcPadRecordSetActive(1u);
-	eax = CinemaNodeAnyAutoStart();
-	SessionOpensWithCinema = eax;
+	session_opens_with_cinema = CinemaNodeAnyAutoStart();
+	SessionOpensWithCinema = session_opens_with_cinema;
 	GameLoopExit = esi;
 	GameLoopRun(GameUpdate_VA, GameSessionCheckEnd_VA, GameSessionFrame_VA, &ignored, &ignored_3);
 	ScreenShowCenteredMessage(esi, &ignored, &edx, &esi);
@@ -734,12 +734,12 @@ uint32_t GameSessionRun(void)
    and then one more each time) and hands it to DoNothing: the capture itself is not in the shipped game. */
 uint32_t ScreenshotSave(uint32_t edx)
 {
-	uint32_t eax = 0, edx_2 = 0, esi = 0, frame = 0;
+	uint32_t eax = 0, edx_2 = 0, frame = 0, screenshot_number = 0;
 
 	g_esp = g_esp - 0x100u;
 	frame = g_esp;
 	eax = ScreenshotNumber;
-	esi = 0u;
+	screenshot_number = 0u;
 	if (eax != 0xFFFFFFFFu)
 	{
 		eax++;
@@ -751,20 +751,20 @@ uint32_t ScreenshotSave(uint32_t edx)
 		return eax;
 	}
 	g_edx = edx;
-	x86_call(crt_sprintf, 0x00012463u, 3, frame, ScreenshotFileNameFormat_VA, esi);
+	x86_call(crt_sprintf, 0x00012463u, 3, frame, ScreenshotFileNameFormat_VA, screenshot_number);
 	eax = vcFileExists(frame);
 	if (eax != 0u)
 	{
 		do
 		{
-			esi++;
+			screenshot_number++;
 			edx_2 = frame;
 			g_edx = edx_2;
-			x86_call(crt_sprintf, 0x00012485u, 3, edx_2, ScreenshotFileNameFormat_VA, esi);
+			x86_call(crt_sprintf, 0x00012485u, 3, edx_2, ScreenshotFileNameFormat_VA, screenshot_number);
 			eax = vcFileExists(frame);
 		} while (eax != 0u);
 	}
-	ScreenshotNumber = esi;
+	ScreenshotNumber = screenshot_number;
 	DoNothing();
 	g_esp = g_esp + 0x100u;
 	return eax;
@@ -1074,7 +1074,7 @@ void GameObjectsUpdate(uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 {
 	GameObjectsUpdate_Locals *local = NULL;
 	uint16_t eax_2 = 0, ebx = 0;
-	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, game_object_time = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	uint32_t stack = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 	double f0 = 0;
@@ -1082,15 +1082,15 @@ void GameObjectsUpdate(uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 	g_esp = g_esp - 0x2Cu;
 	frame = g_esp;
 	local = (GameObjectsUpdate_Locals *)XBOX_PTR(frame);
-	eax = vcGameTime;
+	game_object_time = vcGameTime;
 	edx = GameObjectTime;
-	t1 = eax;
+	t1 = game_object_time;
 	ecx = t1 - edx;
 	local->at_0[1] = ecx;
 	if (t1 == edx)
 	{
 		g_esp = g_esp + 0x2Cu;
-		*p_eax = eax;
+		*p_eax = game_object_time;
 		*p_ecx = ecx;
 		*p_edx = edx;
 		return;
@@ -1101,10 +1101,10 @@ void GameObjectsUpdate(uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 		f0 = x87_round(f0 + 4.2949673e+09f);
 	ecx = 0u;
 	edx = GameObjectFamilies_VA + 0x4u;
-	GameObjectTime = eax;
+	GameObjectTime = game_object_time;
 	local->at_14.f = (float)x87_round(f0 * 0.001f);
 	local->at_28 = 0u;
-	local->at_18[3] = eax;
+	local->at_18[3] = game_object_time;
 	local->at_18[1] = 0u;
 	local->at_18[0] = 0xFFFBu;
 	local->at_0[4] = GameObjectFamilies_VA + 0x4u;
@@ -1413,7 +1413,7 @@ uint32_t GameRootHandleGet(void)
    vcRandomReset and related setup functions. */
 uint32_t GameStart(uint32_t edi)
 {
-	uint32_t eax = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t eax = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, opening_camera_node = 0;
 
 	eax = LevelHasTwoPlayerStandIns();
 	esi = eax;
@@ -1422,8 +1422,8 @@ uint32_t GameStart(uint32_t edi)
 	vcPadSetVibrationEnabled(0u, &ignored, &ignored_2, &ignored_3);
 	vcPadUpdate();
 	TimedEventPoolsReset();
-	eax = NodeFindByName(OpeningCameraName_VA);
-	OpeningCameraNode = eax;
+	opening_camera_node = NodeFindByName(OpeningCameraName_VA);
+	OpeningCameraNode = opening_camera_node;
 	TargetListBuild(&ignored, &ignored_3);
 	PlayerSetupUnit(0u, esi);
 	PlayerSetupUnit(1u, esi);
@@ -1477,7 +1477,7 @@ typedef volatile struct
 uint32_t GameFrameUpdate(void)
 {
 	GameFrameUpdate_Locals *local = NULL;
-	uint32_t camera = 0, camera_2 = 0, eax = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, node = 0, node_handle = 0, node_handle_2 = 0, player = 0, player_2 = 0, player_handle = 0, screen = 0, screen_2 = 0, screen_handle = 0;
+	uint32_t camera = 0, camera_2 = 0, eax = 0, frame = 0, game_loop_exit = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, node = 0, node_handle = 0, node_handle_2 = 0, player = 0, player_2 = 0, player_handle = 0, screen = 0, screen_2 = 0, screen_handle = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
@@ -1512,9 +1512,9 @@ uint32_t GameFrameUpdate(void)
 		else
 			screen_2 = GameObjectLastObject;
 		GameObjectSendMessage(0x32CBu, 0u, screen_handle, 0u, 0u, 0u, &ignored, &ignored_3, &ignored_2);
-		eax = 1u;
+		game_loop_exit = 1u;
 		if ((1u & MEM8(Screen_flags_VA(screen_2))) != 0u)
-			GameLoopExit = eax;
+			GameLoopExit = game_loop_exit;
 	}
 	vcObjectReleaseQueued();
 	if (Players(0) != 0u)
@@ -2007,7 +2007,7 @@ uint32_t StringTableFormatEntry(uint32_t edx)
    makes one of that name, and hands it to StringTableSet. Hands back 0 if it has none. */
 uint32_t StringTableInit(uint32_t edx)
 {
-	uint32_t eax = 0, edx_2 = 0;
+	uint32_t eax = 0, edx_2 = 0, string_table = 0;
 
 	if (StringTable != 0u)
 		return 1u;
@@ -2016,9 +2016,9 @@ uint32_t StringTableInit(uint32_t edx)
 	StringTable = eax;
 	if (eax == 0u)
 	{
-		eax = vcObjectCreate(0x12u);
+		string_table = vcObjectCreate(0x12u);
 		edx_2 = g_edx;
-		StringTable = eax;
+		StringTable = string_table;
 		eax = StringTableFormatEntry(edx_2);
 		vcObjectSetName(StringTable, eax);
 		eax = StringTable;
@@ -2212,13 +2212,13 @@ uint32_t GameSystemsShutdown(uint32_t edx)
    more than 5000 ms (0x1388) past it, and returns vcGameTime. */
 uint32_t GameTimeRefreshStoredTime(void)
 {
-	uint32_t eax = 0;
+	uint32_t main_menu_time_stamp = 0;
 
 	SavedGamesTaskUpdate();
-	eax = vcGameTime;
-	if (MainMenuTimeStamp + 0x1388u < eax)
-		MainMenuTimeStamp = eax;
-	return eax;
+	main_menu_time_stamp = vcGameTime;
+	if (MainMenuTimeStamp + 0x1388u < main_menu_time_stamp)
+		MainMenuTimeStamp = main_menu_time_stamp;
+	return main_menu_time_stamp;
 }
 
 /* Resets campaign, level, and stats progress, sets level 0, and sets the saved game name to JACK. */
@@ -2305,10 +2305,10 @@ void GameLoopSetPendingTicks(uint32_t ticks)
    timing each pass with PerformanceCounterGetSeconds. */
 void GameLoopRun(uint32_t update_callback, uint32_t frame_callback, uint32_t interpolate_callback, uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, interpolate_callback_2 = 0;
+	uint32_t edi = 0, edx = 0, esi = 0, game_loop_pending_ticks = 0, ignored = 0, ignored_2 = 0, interpolate_callback_2 = 0;
 	uint32_t saved_frame_callback = 0, saved_update_callback = 0;
 	uint64_t stack_C = 0, stack = 0;
-	double f0 = 0, f0_2 = 0;
+	double f0 = 0, game_loop_tick_fraction = 0;
 
 	saved_update_callback = update_callback;
 	saved_frame_callback = frame_callback;
@@ -2343,9 +2343,9 @@ void GameLoopRun(uint32_t update_callback, uint32_t frame_callback, uint32_t int
 			edx = g_edx;
 			if ((uint32_t)GameLoopInterpolates != 0u)
 			{
-				f0_2 = x87_round(x87_round(double_from_bits(stack_C) - double_from_bits(stack)) * 30.30303046723043);
-				GameLoopTickFraction = (float)f0_2;
-				if (!(f0_2 < 1.0))
+				game_loop_tick_fraction = x87_round(x87_round(double_from_bits(stack_C) - double_from_bits(stack)) * 30.30303046723043);
+				GameLoopTickFraction = (float)game_loop_tick_fraction;
+				if (!(game_loop_tick_fraction < 1.0))
 					GameLoopTickFraction = 1.0;
 				x86_icall(interpolate_callback_2, 0x0010FD62u, 0x0010FD64u, 0);
 				edx = g_edx;
@@ -2355,9 +2355,9 @@ void GameLoopRun(uint32_t update_callback, uint32_t frame_callback, uint32_t int
 		{
 			do
 			{
-				ecx = GameLoopPendingTicks - 0x21u;
+				game_loop_pending_ticks = GameLoopPendingTicks - 0x21u;
 				vcGameTime = vcGameTime + 0x21u;
-				GameLoopPendingTicks = ecx;
+				GameLoopPendingTicks = game_loop_pending_ticks;
 				x86_icall(edi, 0x0010FD91u, 0x0010FD93u, 0);
 				edx = g_edx;
 			} while (GameLoopPendingTicks > 0);

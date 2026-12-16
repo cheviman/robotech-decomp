@@ -153,7 +153,7 @@ void MotionFilesReadQuads(uint32_t eax, uint32_t ecx, uint32_t ebx, uint32_t edi
    the source data into the frame buffer when one is given. */
 uint32_t MotionFileSetupData(uint32_t ecx, uint32_t edx, uint32_t handle, uint32_t index_count, uint32_t stride, uint32_t file_count, uint32_t source)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx_2 = 0, esi = 0, handle_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx_2 = 0, esi = 0, handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -165,9 +165,9 @@ uint32_t MotionFileSetupData(uint32_t ecx, uint32_t edx, uint32_t handle, uint32
 			vcObjectCacheHandle = handle_2;
 			edx = vcClassByType(handle_2 >> 16);
 			ecx = MEM32(edx + 0x6Cu);
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + ecx);
-			vcObjectCacheData = eax;
-			ebp = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + ecx);
+			vcObjectCacheData = vc_object_cache_data;
+			ebp = vc_object_cache_data;
 		}
 	}
 	else

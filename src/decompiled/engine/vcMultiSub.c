@@ -195,7 +195,7 @@ uint32_t vcMultiSub_Reload(uint32_t file, uint32_t object)
 uint32_t vcMultiSubSetRawArray(uint32_t handle, uint32_t count, uint32_t entries)
 {
 	uint8_t eax_2 = 0;
-	uint32_t count_3 = 0, eax = 0, ecx = 0, edi = 0, edx = 0, entries_2 = 0, esi = 0, handle_2 = 0;
+	uint32_t count_3 = 0, eax = 0, ecx = 0, edi = 0, edx = 0, entries_2 = 0, esi = 0, handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -205,9 +205,9 @@ uint32_t vcMultiSubSetRawArray(uint32_t handle, uint32_t count, uint32_t entries
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			esi = vc_object_cache_data;
 		}
 	}
 	else
@@ -246,7 +246,7 @@ uint32_t vcMultiSubSetRawArray(uint32_t handle, uint32_t count, uint32_t entries
 void vcMultiSubSetObjectArray(uint32_t edx, uint32_t handle, uint32_t count, uint32_t entries)
 {
 	uint8_t edx_2 = 0;
-	uint32_t count_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entries_2 = 0, esi = 0, handle_2 = 0;
+	uint32_t count_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entries_2 = 0, esi = 0, handle_2 = 0, vc_object_cache_data = 0;
 	uint32_t stack = 0;
 
 	handle_2 = handle;
@@ -258,9 +258,9 @@ void vcMultiSubSetObjectArray(uint32_t edx, uint32_t handle, uint32_t count, uin
 		{
 			vcObjectCacheHandle = handle_2;
 			edx = vcClassByType(handle_2 >> 16);
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
-			vcObjectCacheData = eax;
-			ebp = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			ebp = vc_object_cache_data;
 		}
 	}
 	else

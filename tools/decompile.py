@@ -1347,8 +1347,13 @@ def write_once(out_dir, for_build, refused):
         # the webs the writer names variables for, by what named each or why nothing did (X86Writer.local_hint)
         found = emitter.hint_stats
         print("  the locals' names (webs, mentions: reads and writes):")
-        for kind in sorted({kind for kind, _ in found}, key=lambda kind: -found[kind, "mentions"]):
-            print("    %-72s %8d %8d" % (kind, found[kind, "webs"], found[kind, "mentions"]))
+        kinds = sorted({kind for kind, _ in found}, key=lambda kind: (-found[kind, "mentions"], kind))
+        for kind in kinds:
+            if not kind.startswith("mix: "):
+                print("    %-72s %8d %8d" % (kind, found[kind, "webs"], found[kind, "mentions"]))
+        print("  the unnamed webs of several kinds, by the kinds (the 30 sets with the most mentions):")
+        for kind in [kind for kind in kinds if kind.startswith("mix: ")][:30]:
+            print("    %6d %6d  %s" % (found[kind, "webs"], found[kind, "mentions"], kind.removeprefix("mix: ")))
     if for_build and len(texts) < len(built):
         for key, count in problems.most_common(15):
             print("  %5d  %s  e.g. %08X" % (count, key, examples[key]))

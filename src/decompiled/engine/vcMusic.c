@@ -374,7 +374,7 @@ void MusicPlayPart(uint32_t handle, uint32_t part, uint32_t *p_eax, uint32_t *p_
 {
 	uint32_t edx = *p_edx;
 	uint32_t carry = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, handle_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, handle_2 = 0, vc_object_cache_data = 0;
 	uint32_t t1 = 0;
 
 	handle_2 = handle;
@@ -386,9 +386,9 @@ void MusicPlayPart(uint32_t handle, uint32_t part, uint32_t *p_eax, uint32_t *p_
 		{
 			vcObjectCacheHandle = handle_2;
 			edx = vcClassByType(handle_2 >> 16);
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			esi = vc_object_cache_data;
 		}
 	}
 	else
@@ -459,7 +459,7 @@ void MusicPlayPart(uint32_t handle, uint32_t part, uint32_t *p_eax, uint32_t *p_
    calls IDirectSoundBuffer_Stop on the current part's buffer and on buffer 0, then sets +0x84. */
 uint32_t MusicPause(uint32_t edx, uint32_t handle)
 {
-	uint32_t eax = 0, esi = 0, handle_2 = 0;
+	uint32_t eax = 0, esi = 0, handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -470,9 +470,9 @@ uint32_t MusicPause(uint32_t edx, uint32_t handle)
 		{
 			vcObjectCacheHandle = handle_2;
 			edx = vcClassByType(handle_2 >> 16);
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			esi = vc_object_cache_data;
 		}
 	}
 	else
@@ -503,7 +503,7 @@ uint32_t MusicPause(uint32_t edx, uint32_t handle)
    on the current part's buffer depending on the flag at +0x80, and clears +0x84. */
 uint32_t MusicResume(uint32_t handle)
 {
-	uint32_t eax = 0, esi = 0, handle_2 = 0;
+	uint32_t eax = 0, esi = 0, handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -513,9 +513,9 @@ uint32_t MusicResume(uint32_t handle)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			esi = vc_object_cache_data;
 		}
 	}
 	else
@@ -544,7 +544,7 @@ uint32_t MusicResume(uint32_t handle)
 void MusicRelease(uint32_t handle, uint32_t *p_eax, uint32_t *p_edx)
 {
 	uint32_t edx = *p_edx;
-	uint32_t eax = 0, esi = 0, handle_2 = 0;
+	uint32_t esi = 0, handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -555,9 +555,9 @@ void MusicRelease(uint32_t handle, uint32_t *p_eax, uint32_t *p_edx)
 		{
 			vcObjectCacheHandle = handle_2;
 			edx = vcClassByType(handle_2 >> 16);
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			esi = vc_object_cache_data;
 		}
 	}
 	else
@@ -575,13 +575,12 @@ void MusicRelease(uint32_t handle, uint32_t *p_eax, uint32_t *p_edx)
 		x86_call(IDirectSoundBuffer_Stop, 0x00129B2Du, 1, MEM32(esi));
 		edx = g_edx;
 	}
-	MusicFileCancelAndClose(esi, &eax, &edx);
+	MusicFileCancelAndClose(esi, p_eax, &edx);
 	MEM32(esi + 0xBCu) = 1u;
 	MEM32(esi + 0x88u) = 0xFFFFFFFFu;
 	MEM32(esi + 0x80u) = 0u;
 	MEM32(esi + 0x84u) = 0u;
 	MEM32(esi + 0x7Cu) = 0u;
-	*p_eax = eax;
 	*p_edx = edx;
 }
 
@@ -589,7 +588,7 @@ void MusicRelease(uint32_t handle, uint32_t *p_eax, uint32_t *p_edx)
    buffer 0 and on the three part buffers. */
 uint32_t MusicSetBufferVolumes(uint32_t handle, uint32_t volume)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, handle_2 = 0, sound_buffer = 0, volume_2 = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, handle_2 = 0, sound_buffer = 0, vc_object_cache_data = 0, volume_2 = 0;
 	uint32_t t1 = 0;
 	double f0 = 0;
 
@@ -601,9 +600,9 @@ uint32_t MusicSetBufferVolumes(uint32_t handle, uint32_t volume)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			edi = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			edi = vc_object_cache_data;
 		}
 	}
 	else

@@ -145,7 +145,7 @@ uint32_t vcVolumeObject_Copy(uint32_t handle, uint32_t source)
    vcObjectCacheData. */
 uint32_t ObjectCacheGetData(uint32_t handle)
 {
-	uint32_t eax = 0, handle_2 = 0;
+	uint32_t handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 == vcObjectCacheHandle)
@@ -153,9 +153,9 @@ uint32_t ObjectCacheGetData(uint32_t handle)
 	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		return 0u;
 	vcObjectCacheHandle = handle_2;
-	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-	vcObjectCacheData = eax;
-	return eax;
+	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+	vcObjectCacheData = vc_object_cache_data;
+	return vc_object_cache_data;
 }
 
 typedef volatile struct

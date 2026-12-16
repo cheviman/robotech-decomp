@@ -72,24 +72,24 @@ void TextureStageStateSet(uint32_t stage, uint32_t state)
 uint32_t TextureStageBind(uint32_t edx, uint32_t texture, uint32_t stage)
 {
 	uint16_t flags = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, stage_2 = 0, vc_texture = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, resource = 0, stage_2 = 0, vc_texture = 0;
 	uint32_t saved_texture = 0;
 
 	saved_texture = texture;
 	vc_texture = texture;
-	ebp = 0u;
+	resource = 0u;
 	edi = 1u;
 	ebx = 2u;
 	if (vc_texture != 0u)
-		ebp = vcTexture_resource(vc_texture);
+		resource = vcTexture_resource(vc_texture);
 	stage_2 = stage;
-	if (TextureStageBound(stage_2) == ebp)
+	if (TextureStageBound(stage_2) == resource)
 		return edx;
 	TextureBindCount = TextureBindCount + 1u;
-	x86_call(D3DDevice_SetTexture, 0x00117890u, 2, stage_2, ebp);
+	x86_call(D3DDevice_SetTexture, 0x00117890u, 2, stage_2, resource);
 	edx = g_edx;
 	vc_texture = saved_texture;
-	TextureStageBound(stage_2) = ebp;
+	TextureStageBound(stage_2) = resource;
 	if (vc_texture != 0u)
 	{
 		flags = (uint16_t)vcTexture_flags(vc_texture);
@@ -256,7 +256,7 @@ uint32_t TexturesPathSet(uint32_t path)
 /* Returns the object's width field at offset 0x18, using vcObjectCacheHandle and vcObjectCacheData. */
 uint32_t vcTextureGetWidth(uint32_t handle)
 {
-	uint32_t eax = 0, handle_2 = 0;
+	uint32_t handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 == vcObjectCacheHandle)
@@ -264,15 +264,15 @@ uint32_t vcTextureGetWidth(uint32_t handle)
 	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		return MEM32(0x18u);
 	vcObjectCacheHandle = handle_2;
-	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-	vcObjectCacheData = eax;
-	return MEM32(eax + 0x18u);
+	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+	vcObjectCacheData = vc_object_cache_data;
+	return MEM32(vc_object_cache_data + 0x18u);
 }
 
 /* Returns the object's height field at offset 0x1C, using vcObjectCacheHandle and vcObjectCacheData. */
 uint32_t vcTextureGetHeight(uint32_t handle)
 {
-	uint32_t eax = 0, handle_2 = 0;
+	uint32_t handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 == vcObjectCacheHandle)
@@ -280,9 +280,9 @@ uint32_t vcTextureGetHeight(uint32_t handle)
 	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		return MEM32(0x1Cu);
 	vcObjectCacheHandle = handle_2;
-	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-	vcObjectCacheData = eax;
-	return MEM32(eax + 0x1Cu);
+	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+	vcObjectCacheData = vc_object_cache_data;
+	return MEM32(vc_object_cache_data + 0x1Cu);
 }
 
 /* Sets a rectangle from the object's width and height fields by calling vcRectSet. */
@@ -311,7 +311,7 @@ void vcTextureGetRect(uint32_t handle, uint32_t rect)
 /* Releases the texture's frames and allocates the list again with the count given. */
 void vcTextureSetFrameCount(uint32_t edx, uint32_t handle, uint32_t count)
 {
-	uint32_t count_2 = 0, eax = 0, edi = 0, esi = 0, handle_2 = 0;
+	uint32_t count_2 = 0, eax = 0, edi = 0, esi = 0, handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -322,9 +322,9 @@ void vcTextureSetFrameCount(uint32_t edx, uint32_t handle, uint32_t count)
 		{
 			vcObjectCacheHandle = handle_2;
 			edx = vcClassByType(handle_2 >> 16);
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			esi = vc_object_cache_data;
 		}
 	}
 	else
@@ -489,18 +489,18 @@ uint32_t vcTexture_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t ar
    handle through vcClassByType. */
 uint32_t vcTextureGetFrameData(uint32_t handle, uint32_t time_ms, uint32_t index, uint8_t flags)
 {
-	uint32_t eax = 0;
+	uint32_t vc_object_cache_data = 0, vc_object_cache_handle = 0;
 
 	flags = (uint8_t)flags;
-	eax = vcTextureGetFrame(handle, time_ms, index, flags);
-	if (eax == vcObjectCacheHandle)
+	vc_object_cache_handle = vcTextureGetFrame(handle, time_ms, index, flags);
+	if (vc_object_cache_handle == vcObjectCacheHandle)
 		return vcObjectCacheData;
-	if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+	if (vc_object_cache_handle == 0u || (vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 		return 0u;
-	vcObjectCacheHandle = eax;
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
-	vcObjectCacheData = eax;
-	return eax;
+	vcObjectCacheHandle = vc_object_cache_handle;
+	vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+	vcObjectCacheData = vc_object_cache_data;
+	return vc_object_cache_data;
 }
 
 typedef volatile struct

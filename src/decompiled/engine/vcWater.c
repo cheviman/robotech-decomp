@@ -234,7 +234,7 @@ void WaterSetMaterial(uint32_t handle, uint32_t object_handle)
    2 multiplied, 3 multiplied and doubled, 0 not drawn). */
 void WaterSetSecondMaterial(uint32_t handle, uint32_t object_handle, uint32_t value)
 {
-	uint32_t eax = 0, esi = 0, handle_2 = 0;
+	uint32_t eax = 0, esi = 0, handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -244,9 +244,9 @@ void WaterSetSecondMaterial(uint32_t handle, uint32_t object_handle, uint32_t va
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			esi = vc_object_cache_data;
 		}
 	}
 	else
@@ -311,7 +311,7 @@ void WaterInit(uint32_t handle, uint32_t width, uint32_t depth, uint32_t columns
    emitting nothing by itself, 30 particles at most, lying flat; 0 takes it away. */
 void WaterSetRippleParticles(uint32_t handle, uint32_t object_handle)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, handle_2 = 0, object_handle_2 = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, handle_2 = 0, object_handle_2 = 0, vc_object_cache_handle = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -340,16 +340,16 @@ void WaterSetRippleParticles(uint32_t handle, uint32_t object_handle)
 	MEM32(esi + 0x120u) = eax;
 	vcSceneObjectChangeFlags(eax, 0u, 0x14u);
 	edx = g_edx;
-	eax = MEM32(esi + 0x120u);
-	if (eax != vcObjectCacheHandle)
+	vc_object_cache_handle = MEM32(esi + 0x120u);
+	if (vc_object_cache_handle != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (vc_object_cache_handle == 0u || (vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 			eax = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			edx = MEM32(vcClassByType(eax >> 16) + 0x6Cu);
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + edx);
+			vcObjectCacheHandle = vc_object_cache_handle;
+			edx = MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu);
+			eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + edx);
 			vcObjectCacheData = eax;
 		}
 	}
@@ -368,7 +368,7 @@ void WaterSetRippleParticles(uint32_t handle, uint32_t object_handle)
    particle of its ripple system there (vcParticleSystemEmitParticle). */
 uint32_t WaterEmitRipple(uint32_t handle, uint32_t position, uint32_t particle_velocity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, handle_2 = 0, position_2 = 0, velocity = 0;
+	uint32_t eax = 0, edx = 0, esi = 0, handle_2 = 0, position_2 = 0, vc_object_cache_handle = 0, velocity = 0;
 
 	handle_2 = handle;
 	esi = vcObjectCacheHandle;
@@ -394,10 +394,10 @@ uint32_t WaterEmitRipple(uint32_t handle, uint32_t position, uint32_t particle_v
 		eax = vcObjectCacheData;
 		edx = eax;
 	}
-	ecx = MEM32(edx + 0x120u);
-	if (ecx == 0u)
+	vc_object_cache_handle = MEM32(edx + 0x120u);
+	if (vc_object_cache_handle == 0u)
 		return eax;
-	if (ecx == esi)
+	if (vc_object_cache_handle == esi)
 	{
 		position_2 = position;
 		MEMF(position_2 + 4u) = (float)x87_round(x87_round(FLOAT_AT(edx + 0xF0u) + FLOAT_AT(edx + 0x28u)) + 0.01f);
@@ -405,7 +405,7 @@ uint32_t WaterEmitRipple(uint32_t handle, uint32_t position, uint32_t particle_v
 		eax = vcParticleSystemEmitParticle(MEM32(edx + 0x120u), position_2, velocity, MEM32(eax + 0x108u));
 		return eax;
 	}
-	if ((ecx & ~0xFFFFFFu) != 0u)
+	if ((vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 	{
 		eax = 0u;
 		position_2 = position;
@@ -414,8 +414,8 @@ uint32_t WaterEmitRipple(uint32_t handle, uint32_t position, uint32_t particle_v
 		eax = vcParticleSystemEmitParticle(MEM32(edx + 0x120u), position_2, velocity, MEM32(eax + 0x108u));
 		return eax;
 	}
-	vcObjectCacheHandle = ecx;
-	eax = MEM32((ecx & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
+	vcObjectCacheHandle = vc_object_cache_handle;
+	eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
 	position_2 = position;
 	MEMF(position_2 + 4u) = (float)x87_round(x87_round(FLOAT_AT(edx + 0xF0u) + FLOAT_AT(edx + 0x28u)) + 0.01f);
@@ -428,7 +428,7 @@ uint32_t WaterEmitRipple(uint32_t handle, uint32_t position, uint32_t particle_v
    scene, emitting nothing by itself, 30 particles at most; 0 takes it away. */
 void ObjectSetSecondarySceneObject(uint32_t handle, uint32_t object_handle)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, handle_2 = 0, object_handle_2 = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, handle_2 = 0, object_handle_2 = 0, vc_object_cache_handle = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -457,16 +457,16 @@ void ObjectSetSecondarySceneObject(uint32_t handle, uint32_t object_handle)
 	MEM32(esi + 0x124u) = eax;
 	vcSceneObjectChangeFlags(eax, 0u, 0x14u);
 	edx = g_edx;
-	eax = MEM32(esi + 0x124u);
-	if (eax != vcObjectCacheHandle)
+	vc_object_cache_handle = MEM32(esi + 0x124u);
+	if (vc_object_cache_handle != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (vc_object_cache_handle == 0u || (vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 			eax = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			edx = MEM32(vcClassByType(eax >> 16) + 0x6Cu);
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + edx);
+			vcObjectCacheHandle = vc_object_cache_handle;
+			edx = MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu);
+			eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + edx);
 			vcObjectCacheData = eax;
 		}
 	}
@@ -483,7 +483,7 @@ void ObjectSetSecondarySceneObject(uint32_t handle, uint32_t object_handle)
    size and emits one particle of its splash system there (vcParticleSystemEmitParticle). */
 uint32_t WaterEmitSplash(uint32_t handle, uint32_t position, uint32_t particle_velocity)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, handle_2 = 0, position_2 = 0, velocity = 0;
+	uint32_t eax = 0, edx = 0, esi = 0, handle_2 = 0, position_2 = 0, vc_object_cache_handle = 0, velocity = 0;
 
 	handle_2 = handle;
 	esi = vcObjectCacheHandle;
@@ -509,10 +509,10 @@ uint32_t WaterEmitSplash(uint32_t handle, uint32_t position, uint32_t particle_v
 		eax = vcObjectCacheData;
 		edx = eax;
 	}
-	ecx = MEM32(edx + 0x124u);
-	if (ecx == 0u)
+	vc_object_cache_handle = MEM32(edx + 0x124u);
+	if (vc_object_cache_handle == 0u)
 		return eax;
-	if (ecx == esi)
+	if (vc_object_cache_handle == esi)
 	{
 		position_2 = position;
 		MEMF(position_2 + 4u) = (float)x87_round(x87_round(x87_round(FLOAT_AT(eax + 0x10Cu) + FLOAT_AT(eax + 0x108u)) + FLOAT_AT(edx + 0xF0u)) + FLOAT_AT(edx + 0x28u));
@@ -520,7 +520,7 @@ uint32_t WaterEmitSplash(uint32_t handle, uint32_t position, uint32_t particle_v
 		eax = vcParticleSystemEmitParticle(MEM32(edx + 0x124u), position_2, velocity, MEM32(eax + 0x108u));
 		return eax;
 	}
-	if ((ecx & ~0xFFFFFFu) != 0u)
+	if ((vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 	{
 		eax = 0u;
 		position_2 = position;
@@ -529,8 +529,8 @@ uint32_t WaterEmitSplash(uint32_t handle, uint32_t position, uint32_t particle_v
 		eax = vcParticleSystemEmitParticle(MEM32(edx + 0x124u), position_2, velocity, MEM32(eax + 0x108u));
 		return eax;
 	}
-	vcObjectCacheHandle = ecx;
-	eax = MEM32((ecx & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
+	vcObjectCacheHandle = vc_object_cache_handle;
+	eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
 	vcObjectCacheData = eax;
 	position_2 = position;
 	MEMF(position_2 + 4u) = (float)x87_round(x87_round(x87_round(FLOAT_AT(eax + 0x10Cu) + FLOAT_AT(eax + 0x108u)) + FLOAT_AT(edx + 0xF0u)) + FLOAT_AT(edx + 0x28u));
@@ -897,7 +897,7 @@ typedef volatile struct
 void WaterBuildMesh(uint32_t water)
 {
 	WaterBuildMesh_Locals *local = NULL;
-	uint32_t columns = 0, columns_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, vc_water = 0, vc_water_3 = 0;
+	uint32_t columns = 0, columns_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, vc_water = 0, vc_water_3 = 0, vertex_buffer = 0;
 	uint32_t saved_water = 0;
 	double f0 = 0;
 
@@ -965,10 +965,10 @@ void WaterBuildMesh(uint32_t water)
 			esi++;
 		} while (esi < (uint32_t)vcWater_rows(vc_water_3));
 	}
-	VertexBufferCreate(local->at_0[6], 0x20u, &eax, &ignored_2, &vc_water);
-	vcWater_vertex_buffer(vc_water_3) = eax;
+	VertexBufferCreate(local->at_0[6], 0x20u, &vertex_buffer, &ignored_2, &vc_water);
+	vcWater_vertex_buffer(vc_water_3) = vertex_buffer;
 	g_edx = vc_water;
-	x86_call(D3DVertexBuffer_Lock2, 0x001423CBu, 2, eax, 0u);
+	x86_call(D3DVertexBuffer_Lock2, 0x001423CBu, 2, vertex_buffer, 0u);
 	eax = g_eax;
 	vc_water = g_edx;
 	local->at_0[2] = eax;
@@ -1056,7 +1056,7 @@ typedef volatile struct
 uint32_t WaterDraw(uint32_t camera, uint32_t item)
 {
 	WaterDraw_Locals *local = NULL;
-	uint32_t camera_3 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item_2 = 0;
+	uint32_t camera_3 = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, d3_d_dirty_flags_3 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, item_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t saved_item = 0, saved_camera = 0;
 	float stack_9C = 0;
 	uint32_t t2 = 0, t3 = 0;
@@ -1068,17 +1068,17 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 	saved_camera = camera;
 	saved_item = item;
 	item_2 = item;
-	eax = MEM32(item_2 + 0x40u);
-	if (eax != vcObjectCacheHandle)
+	vc_object_cache_handle = MEM32(item_2 + 0x40u);
+	if (vc_object_cache_handle != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (vc_object_cache_handle == 0u || (vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 			edi = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			edi = eax;
+			vcObjectCacheHandle = vc_object_cache_handle;
+			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			edi = vc_object_cache_data;
 		}
 	}
 	else
@@ -1206,60 +1206,60 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 		esi = 0x800u;
 		if (vcRenderTextureStageStates(14) != ebp)
 		{
-			eax = D3D__DirtyFlags | esi;
+			d3_d_dirty_flags = D3D__DirtyFlags | esi;
 			vcRenderTextureStageStates(14) = ebp;
-			D3D__DirtyFlags = eax;
+			D3D__DirtyFlags = d3_d_dirty_flags;
 			D3D__TextureState(14) = ebp;
 		}
 		edx = 2u;
 		if (vcRenderTextureStageStates(15) != 2u)
 		{
-			eax = D3D__DirtyFlags | esi;
+			d3_d_dirty_flags = D3D__DirtyFlags | esi;
 			vcRenderTextureStageStates(15) = edx;
-			D3D__DirtyFlags = eax;
+			D3D__DirtyFlags = d3_d_dirty_flags;
 			D3D__TextureState(15) = edx;
 		}
 		ecx = 4u;
 		if (vcRenderTextureStageStates(12) != 4u)
 		{
-			eax = D3D__DirtyFlags | esi;
+			d3_d_dirty_flags = D3D__DirtyFlags | esi;
 			vcRenderTextureStageStates(12) = ecx;
-			D3D__DirtyFlags = eax;
+			D3D__DirtyFlags = d3_d_dirty_flags;
 			D3D__TextureState(12) = ecx;
 		}
 		if (vcRenderTextureStageStates(18) != ebp)
 		{
-			eax = D3D__DirtyFlags | esi;
+			d3_d_dirty_flags = D3D__DirtyFlags | esi;
 			vcRenderTextureStageStates(18) = ebp;
-			D3D__DirtyFlags = eax;
+			D3D__DirtyFlags = d3_d_dirty_flags;
 			D3D__TextureState(18) = ebp;
 		}
 		if (vcRenderTextureStageStates(19) != edx)
 		{
-			eax = D3D__DirtyFlags | esi;
+			d3_d_dirty_flags = D3D__DirtyFlags | esi;
 			vcRenderTextureStageStates(19) = edx;
-			D3D__DirtyFlags = eax;
+			D3D__DirtyFlags = d3_d_dirty_flags;
 			D3D__TextureState(19) = edx;
 		}
 		if (vcRenderTextureStageStates(16) != ecx)
 		{
-			eax = D3D__DirtyFlags | esi;
+			d3_d_dirty_flags = D3D__DirtyFlags | esi;
 			vcRenderTextureStageStates(16) = ecx;
-			D3D__DirtyFlags = eax;
+			D3D__DirtyFlags = d3_d_dirty_flags;
 			D3D__TextureState(16) = ecx;
 		}
 		if (vcRenderTextureStageStates(46) != ebp)
 		{
-			eax = D3D__DirtyFlags | esi;
+			d3_d_dirty_flags = D3D__DirtyFlags | esi;
 			vcRenderTextureStageStates(46) = ebp;
-			D3D__DirtyFlags = eax;
+			D3D__DirtyFlags = d3_d_dirty_flags;
 			D3D__TextureState(46) = ebp;
 		}
 		if (vcRenderTextureStageStates(47) != edx)
 		{
-			eax = D3D__DirtyFlags | esi;
+			d3_d_dirty_flags = D3D__DirtyFlags | esi;
 			vcRenderTextureStageStates(47) = edx;
-			D3D__DirtyFlags = eax;
+			D3D__DirtyFlags = d3_d_dirty_flags;
 			D3D__TextureState(47) = edx;
 		}
 		t2 = MEM32(edi + 0x11Cu);
@@ -1269,9 +1269,9 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 			eax = 7u;
 			if (vcRenderTextureStageStates(44) != eax)
 			{
-				ebx = D3D__DirtyFlags | esi;
+				d3_d_dirty_flags_3 = D3D__DirtyFlags | esi;
 				vcRenderTextureStageStates(44) = eax;
-				D3D__DirtyFlags = ebx;
+				D3D__DirtyFlags = d3_d_dirty_flags_3;
 				D3D__TextureState(44) = eax;
 			}
 		}
@@ -1283,9 +1283,9 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 			{
 				if (vcRenderTextureStageStates(44) != ecx)
 				{
-					eax = D3D__DirtyFlags | esi;
+					d3_d_dirty_flags = D3D__DirtyFlags | esi;
 					vcRenderTextureStageStates(44) = ecx;
-					D3D__DirtyFlags = eax;
+					D3D__DirtyFlags = d3_d_dirty_flags;
 					D3D__TextureState(44) = ecx;
 				}
 			}
@@ -1294,32 +1294,32 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 				eax = 5u;
 				if (vcRenderTextureStageStates(44) != eax)
 				{
-					ebx = D3D__DirtyFlags | esi;
+					d3_d_dirty_flags_3 = D3D__DirtyFlags | esi;
 					vcRenderTextureStageStates(44) = eax;
-					D3D__DirtyFlags = ebx;
+					D3D__DirtyFlags = d3_d_dirty_flags_3;
 					D3D__TextureState(44) = eax;
 				}
 			}
 		}
 		if (vcRenderTextureStageStates(50) != ebp)
 		{
-			eax = D3D__DirtyFlags | esi;
+			d3_d_dirty_flags = D3D__DirtyFlags | esi;
 			vcRenderTextureStageStates(50) = ebp;
-			D3D__DirtyFlags = eax;
+			D3D__DirtyFlags = d3_d_dirty_flags;
 			D3D__TextureState(50) = ebp;
 		}
 		if (vcRenderTextureStageStates(51) != edx)
 		{
-			eax = D3D__DirtyFlags | esi;
+			d3_d_dirty_flags = D3D__DirtyFlags | esi;
 			vcRenderTextureStageStates(51) = edx;
-			D3D__DirtyFlags = eax;
+			D3D__DirtyFlags = d3_d_dirty_flags;
 			D3D__TextureState(51) = edx;
 		}
 		if (vcRenderTextureStageStates(48) != ecx)
 		{
-			eax = D3D__DirtyFlags | esi;
+			d3_d_dirty_flags = D3D__DirtyFlags | esi;
 			vcRenderTextureStageStates(48) = ecx;
-			D3D__DirtyFlags = eax;
+			D3D__DirtyFlags = d3_d_dirty_flags;
 			D3D__TextureState(48) = ecx;
 		}
 		if (vcRenderStates(59) != ebp)
@@ -1357,9 +1357,9 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 	}
 	if (vcRenderStates(93) != esi)
 	{
-		eax = D3D__DirtyFlags | 0x2000u;
+		d3_d_dirty_flags = D3D__DirtyFlags | 0x2000u;
 		vcRenderStates(93) = esi;
-		D3D__DirtyFlags = eax;
+		D3D__DirtyFlags = d3_d_dirty_flags;
 		D3D__RenderState(93) = esi;
 	}
 	ebx = 0u;
@@ -1383,9 +1383,9 @@ uint32_t WaterDraw(uint32_t camera, uint32_t item)
 	eax = 3u;
 	if (vcRenderStates(93) != 3u)
 	{
-		ecx = D3D__DirtyFlags | 0x2000u;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | 0x2000u;
 		vcRenderStates(93) = eax;
-		D3D__DirtyFlags = ecx;
+		D3D__DirtyFlags = d3_d_dirty_flags_2;
 		D3D__RenderState(93) = eax;
 	}
 	g_esp = g_esp + 0x98u;

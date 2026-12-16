@@ -78,7 +78,7 @@ void vcObjectCacheResolveFields(uint32_t handle, uint32_t bounds_inset_a, uint32
 void vcObjectCacheResolve(uint32_t *p_eax, uint32_t *p_edx)
 {
 	uint32_t eax = *p_eax;
-	uint32_t eax_2 = 0;
+	uint32_t eax_2 = 0, vc_object_cache_data = 0;
 
 	if (eax == vcObjectCacheHandle)
 	{
@@ -94,9 +94,9 @@ void vcObjectCacheResolve(uint32_t *p_eax, uint32_t *p_edx)
 	}
 	vcObjectCacheHandle = eax;
 	*p_edx = vcClassByType(eax >> 16);
-	eax_2 = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(*p_edx + 0x6Cu));
-	vcObjectCacheData = eax_2;
-	*p_eax = eax_2;
+	vc_object_cache_data = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(*p_edx + 0x6Cu));
+	vcObjectCacheData = vc_object_cache_data;
+	*p_eax = vc_object_cache_data;
 }
 
 /* Releases the global vcObject at 0x23A258, then gets or creates a vcObject of class 0x31 by name
@@ -105,7 +105,7 @@ void vcObjectCacheResolve(uint32_t *p_eax, uint32_t *p_edx)
 void vcObjectGetOrCreateByName(uint32_t name)
 {
 	uint8_t ecx = 0;
-	uint32_t eax = 0, edx = 0, esi = 0, frame = 0;
+	uint32_t eax = 0, edx = 0, esi = 0, frame = 0, sound_name_table = 0;
 	uint32_t saved_name = 0;
 
 	g_esp = g_esp - 0x80u;
@@ -141,14 +141,14 @@ void vcObjectGetOrCreateByName(uint32_t name)
 	eax = x86_call(crt_strstr, 0x0010E270u, 2, frame, LevelFileSuffix_VA);
 	if (eax != 0u)
 		MEM8(eax) = 0u;
-	eax = vcObjectGet(0x31u, frame);
-	SoundNameTable = eax;
-	if (eax == 0u)
+	sound_name_table = vcObjectGet(0x31u, frame);
+	SoundNameTable = sound_name_table;
+	if (sound_name_table == 0u)
 	{
-		eax = vcObjectCreate(0x31u);
-		SoundNameTable = eax;
-		if (eax != 0u)
-			vcObjectSetName(eax, esi);
+		sound_name_table = vcObjectCreate(0x31u);
+		SoundNameTable = sound_name_table;
+		if (sound_name_table != 0u)
+			vcObjectSetName(sound_name_table, esi);
 	}
 	g_esp = g_esp + 0x80u;
 }
@@ -190,7 +190,7 @@ uint32_t vcObjectListGetNext(uint32_t list)
    into the array at arg0 via vcObjectClone. */
 uint32_t vcObjectListCreate(uint32_t list, uint32_t count, uint32_t snd_name, uint32_t range_min, uint32_t range_max)
 {
-	uint32_t eax = 0, ebx = 0, edx = 0, esi = 0, vc_object_list = 0;
+	uint32_t count_2 = 0, eax = 0, ebx = 0, esi = 0, vc_object_list = 0;
 	uint32_t saved_count = 0, saved_list = 0;
 
 	saved_list = list;
@@ -203,12 +203,12 @@ uint32_t vcObjectListCreate(uint32_t list, uint32_t count, uint32_t snd_name, ui
 	SoundObjectSetRange(ebx, range_min, range_max);
 	vcObjectRelease(esi);
 	vc_object_list = saved_list;
-	edx = saved_count;
+	count_2 = saved_count;
 	eax = 0u;
 	esi = 0u;
-	vcObjectList_count(vc_object_list) = edx;
+	vcObjectList_count(vc_object_list) = count_2;
 	x86_rep_stos32(vc_object_list, 0u, 0x10u);
-	if ((int32_t)edx > 0)
+	if ((int32_t)count_2 > 0)
 	{
 		do
 		{
@@ -230,7 +230,7 @@ uint32_t vcObjectCacheFindNamedEntryIndex(uint32_t object_handle, uint32_t name)
 {
 	uint32_t carry = 0;
 	uint8_t ebx = 0, edx = 0;
-	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, esi = 0, object_handle_2 = 0;
+	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, esi = 0, object_handle_2 = 0, vc_object_cache_data = 0;
 	uint8_t t1 = 0, t3 = 0;
 	uint32_t t2 = 0;
 
@@ -242,9 +242,9 @@ uint32_t vcObjectCacheFindNamedEntryIndex(uint32_t object_handle, uint32_t name)
 		else
 		{
 			vcObjectCacheHandle = object_handle_2;
-			eax = MEM32((object_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(object_handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			ecx = eax;
+			vc_object_cache_data = MEM32((object_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(object_handle_2 >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			ecx = vc_object_cache_data;
 		}
 	}
 	else
@@ -309,7 +309,7 @@ uint32_t vcObjectCacheFindStringEntryIndex(uint32_t object_handle, uint32_t text
 {
 	uint32_t carry = 0;
 	uint8_t ebx = 0, edx_2 = 0;
-	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, object_handle_2 = 0;
+	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, esi = 0, object_handle_2 = 0, vc_object_cache_data = 0;
 	uint8_t t1 = 0, t3 = 0;
 	uint32_t t2 = 0;
 
@@ -321,9 +321,9 @@ uint32_t vcObjectCacheFindStringEntryIndex(uint32_t object_handle, uint32_t text
 		else
 		{
 			vcObjectCacheHandle = object_handle_2;
-			eax = MEM32((object_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(object_handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			edi = eax;
+			vc_object_cache_data = MEM32((object_handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(object_handle_2 >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			edi = vc_object_cache_data;
 		}
 	}
 	else
@@ -390,7 +390,7 @@ uint32_t vcObjectCacheFindStringEntryIndex(uint32_t object_handle, uint32_t text
    pointer stored at the object's offset 0x14. */
 uint32_t vcObjectHandleGetData(uint32_t handle)
 {
-	uint32_t eax = 0, handle_2 = 0;
+	uint32_t handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 == vcObjectCacheHandle)
@@ -398,9 +398,9 @@ uint32_t vcObjectHandleGetData(uint32_t handle)
 	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		return MEM32(0x14u);
 	vcObjectCacheHandle = handle_2;
-	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-	vcObjectCacheData = eax;
-	return MEM32(eax + 0x14u);
+	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+	vcObjectCacheData = vc_object_cache_data;
+	return MEM32(vc_object_cache_data + 0x14u);
 }
 
 /* Writes into arg2 the point arg1 scaled by the floats at 0x1BA310/0x1BA314/0x1BA318 and added to the
@@ -510,7 +510,7 @@ uint32_t vcObjectSetObjectCount(uint32_t handle, uint32_t count)
    into it and stores arg1 at +0x26524. */
 uint32_t vcObjectSetEntryCount(uint32_t handle, uint32_t count)
 {
-	uint32_t count_3 = 0, eax = 0, edx = 0, esi = 0, handle_2 = 0;
+	uint32_t count_3 = 0, eax = 0, edx = 0, esi = 0, handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 == vcObjectCacheHandle)
@@ -554,9 +554,9 @@ uint32_t vcObjectSetEntryCount(uint32_t handle, uint32_t count)
 		return eax;
 	}
 	vcObjectCacheHandle = handle_2;
-	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-	vcObjectCacheData = eax;
-	esi = eax;
+	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+	vcObjectCacheData = vc_object_cache_data;
+	esi = vc_object_cache_data;
 	edx = MEM32(esi + 0x2A7A8u);
 	g_edx = edx;
 	x86_call(crt_free, 0x00125767u, 1, edx);
@@ -625,7 +625,7 @@ uint32_t vcObjectAssignRef(uint32_t field, uint32_t object)
    with x86_rep_movs32 and calls vcObjectAddRef on each entry. */
 void vcObjectSetReferenceArray(uint32_t edx, uint32_t handle, uint32_t count, uint32_t source)
 {
-	uint32_t count_2 = 0, eax = 0, esi = 0, handle_2 = 0, source_2 = 0;
+	uint32_t count_2 = 0, eax = 0, esi = 0, handle_2 = 0, source_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -636,9 +636,9 @@ void vcObjectSetReferenceArray(uint32_t edx, uint32_t handle, uint32_t count, ui
 		{
 			vcObjectCacheHandle = handle_2;
 			edx = vcClassByType(handle_2 >> 16);
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			esi = vc_object_cache_data;
 		}
 	}
 	else
@@ -669,51 +669,51 @@ void vcObjectSetReferenceArray(uint32_t edx, uint32_t handle, uint32_t count, ui
    first element at +0x108 after vcObjectAddRef and vcObjectRelease, otherwise releases it and returns 0. */
 uint32_t vcObjectGetFirstReference(uint32_t name)
 {
-	uint32_t eax = 0, edi = 0, edx = 0, esi = 0, name_2 = 0;
+	uint32_t eax = 0, edi = 0, edx = 0, name_2 = 0, vc_object_cache_handle = 0;
 
 	name_2 = name;
 	eax = vcObjectGet(8u, name_2);
-	esi = eax;
-	if (esi == 0u)
+	vc_object_cache_handle = eax;
+	if (vc_object_cache_handle == 0u)
 		return eax;
-	if (esi == vcObjectCacheHandle)
+	if (vc_object_cache_handle == vcObjectCacheHandle)
 	{
 		eax = vcObjectCacheData;
 		if ((int32_t)MEM32(eax + 0x104u) <= 0)
 		{
-			vcObjectRelease(esi);
+			vcObjectRelease(vc_object_cache_handle);
 			return 0u;
 		}
 		eax = vcObjectAddRef(MEM32(MEM32(eax + 0x108u)));
 		edi = eax;
-		vcObjectRelease(esi);
+		vcObjectRelease(vc_object_cache_handle);
 		return edi;
 	}
-	if ((esi & ~0xFFFFFFu) != 0u)
+	if ((vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 	{
 		eax = 0u;
 		if ((int32_t)MEM32(eax + 0x104u) <= 0)
 		{
-			vcObjectRelease(esi);
+			vcObjectRelease(vc_object_cache_handle);
 			return 0u;
 		}
 		eax = vcObjectAddRef(MEM32(MEM32(eax + 0x108u)));
 		edi = eax;
-		vcObjectRelease(esi);
+		vcObjectRelease(vc_object_cache_handle);
 		return edi;
 	}
-	edx = vcClassByType(esi >> 16);
-	vcObjectCacheHandle = esi;
-	eax = MEM32((esi & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+	edx = vcClassByType(vc_object_cache_handle >> 16);
+	vcObjectCacheHandle = vc_object_cache_handle;
+	eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
 	vcObjectCacheData = eax;
 	if ((int32_t)MEM32(eax + 0x104u) <= 0)
 	{
-		vcObjectRelease(esi);
+		vcObjectRelease(vc_object_cache_handle);
 		return 0u;
 	}
 	eax = vcObjectAddRef(MEM32(MEM32(eax + 0x108u)));
 	edi = eax;
-	vcObjectRelease(esi);
+	vcObjectRelease(vc_object_cache_handle);
 	return edi;
 }
 
@@ -744,7 +744,7 @@ void vcObjectDraw(uint32_t handle)
 	vcObjectDraw_Locals *local = NULL;
 	bool L_1412E2 = false;
 	uint8_t flags = 0;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0;
+	uint32_t d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, d3_d_dirty_flags_3 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t stack_BC = 0;
 
 	g_esp = g_esp - 0xA8u;
@@ -758,9 +758,9 @@ void vcObjectDraw(uint32_t handle)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			local->at_0[0] = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			local->at_0[0] = vc_object_cache_data;
 		}
 		ebp = local->at_0[0];
 	}
@@ -776,24 +776,24 @@ void vcObjectDraw(uint32_t handle)
 	edx = 0x800u;
 	if (vcRenderTextureStageStates(12) != 3u)
 	{
-		eax = D3D__DirtyFlags | edx;
+		d3_d_dirty_flags = D3D__DirtyFlags | edx;
 		vcRenderTextureStageStates(12) = ecx;
-		D3D__DirtyFlags = eax;
+		D3D__DirtyFlags = d3_d_dirty_flags;
 		D3D__TextureState(12) = ecx;
 	}
 	eax = 2u;
 	if (vcRenderTextureStageStates(18) != 2u)
 	{
-		edi = D3D__DirtyFlags | edx;
+		d3_d_dirty_flags_3 = D3D__DirtyFlags | edx;
 		vcRenderTextureStageStates(18) = eax;
-		D3D__DirtyFlags = edi;
+		D3D__DirtyFlags = d3_d_dirty_flags_3;
 		D3D__TextureState(18) = eax;
 	}
 	if (vcRenderTextureStageStates(19) != ecx)
 	{
-		eax = D3D__DirtyFlags | edx;
+		d3_d_dirty_flags = D3D__DirtyFlags | edx;
 		vcRenderTextureStageStates(19) = ecx;
-		D3D__DirtyFlags = eax;
+		D3D__DirtyFlags = d3_d_dirty_flags;
 		D3D__TextureState(19) = ecx;
 	}
 	edx = 1u;
@@ -818,23 +818,23 @@ void vcObjectDraw(uint32_t handle)
 	{
 		ebx = MEM32(ebp + 0xCCu);
 		edx = local->at_0[2];
-		eax = MEM32(ebx + edx);
+		vc_object_cache_handle = MEM32(ebx + edx);
 		ebx += edx;
-		if (eax == vcObjectCacheHandle)
+		if (vc_object_cache_handle == vcObjectCacheHandle)
 		{
 			edi = vcObjectCacheData;
 			local->at_0[1] = edi;
 			L_1412E2 = true;
 		}
-		if (L_1412E2 || (eax != 0u && (eax & ~0xFFFFFFu) == 0u))
+		if (L_1412E2 || (vc_object_cache_handle != 0u && (vc_object_cache_handle & ~0xFFFFFFu) == 0u))
 		{
 			if (!L_1412E2)
 			{
-				vcObjectCacheHandle = eax;
-				eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
-				vcObjectCacheData = eax;
-				local->at_0[1] = eax;
-				edi = eax;
+				vcObjectCacheHandle = vc_object_cache_handle;
+				vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+				vcObjectCacheData = vc_object_cache_data;
+				local->at_0[1] = vc_object_cache_data;
+				edi = vc_object_cache_data;
 			}
 			L_1412E2 = false;
 			if (edi != 0u)
@@ -867,9 +867,9 @@ void vcObjectDraw(uint32_t handle)
 							if (vcRenderTextureStageStates(16) != 3u)
 							{
 								eax = 3u;
-								ecx = D3D__DirtyFlags | 0x800u;
+								d3_d_dirty_flags_2 = D3D__DirtyFlags | 0x800u;
 								vcRenderTextureStageStates(16) = eax;
-								D3D__DirtyFlags = ecx;
+								D3D__DirtyFlags = d3_d_dirty_flags_2;
 								D3D__TextureState(16) = eax;
 							}
 						}
@@ -882,9 +882,9 @@ void vcObjectDraw(uint32_t handle)
 								eax = 3u;
 								if (vcRenderTextureStageStates(16) != 3u)
 								{
-									ecx = D3D__DirtyFlags | 0x800u;
+									d3_d_dirty_flags_2 = D3D__DirtyFlags | 0x800u;
 									vcRenderTextureStageStates(16) = eax;
-									D3D__DirtyFlags = ecx;
+									D3D__DirtyFlags = d3_d_dirty_flags_2;
 									D3D__TextureState(16) = eax;
 								}
 							}
@@ -894,9 +894,9 @@ void vcObjectDraw(uint32_t handle)
 								eax = 4u;
 								if (vcRenderTextureStageStates(16) != 4u)
 								{
-									ecx = D3D__DirtyFlags | 0x800u;
+									d3_d_dirty_flags_2 = D3D__DirtyFlags | 0x800u;
 									vcRenderTextureStageStates(16) = eax;
-									D3D__DirtyFlags = ecx;
+									D3D__DirtyFlags = d3_d_dirty_flags_2;
 									D3D__TextureState(16) = eax;
 								}
 							}
@@ -956,15 +956,15 @@ void vcObjectDraw(uint32_t handle)
    allocates each as a crt_calloc array of 0xC-byte elements sized by MEM32(object+0x6Cu). */
 void vcObjectEntryAllocBuffers(uint32_t object, uint32_t index)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, groups = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, groups = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 
 	edx = vcObjectCacheHandle;
 	esi = index * 0x138u;
 	groups = vcMultiSubObject_groups(object);
-	eax = MEM32(esi + groups);
+	vc_object_cache_handle = MEM32(esi + groups);
 	esi += groups;
 	ecx = 0u;
-	if (eax == edx)
+	if (vc_object_cache_handle == edx)
 	{
 		edi = vcObjectCacheData;
 		MEM32(esi + 0x130u) = ecx;
@@ -983,7 +983,7 @@ void vcObjectEntryAllocBuffers(uint32_t object, uint32_t index)
 		}
 		return;
 	}
-	if (eax == ecx || (eax & ~0xFFFFFFu) != 0u)
+	if (vc_object_cache_handle == ecx || (vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 	{
 		edi = 0u;
 		MEM32(esi + 0x130u) = ecx;
@@ -1002,11 +1002,11 @@ void vcObjectEntryAllocBuffers(uint32_t object, uint32_t index)
 		}
 		return;
 	}
-	vcObjectCacheHandle = eax;
-	edx = MEM32(vcClassByType(eax >> 16) + 0x6Cu);
-	eax = MEM32((eax & 0xFFFFu) * 0x4Cu + edx);
-	vcObjectCacheData = eax;
-	edi = eax;
+	vcObjectCacheHandle = vc_object_cache_handle;
+	edx = MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu);
+	vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + edx);
+	vcObjectCacheData = vc_object_cache_data;
+	edi = vc_object_cache_data;
 	MEM32(esi + 0x130u) = ecx;
 	MEM32(esi + 0x134u) = ecx;
 	if ((MEM8(edi) & 1u) != 0u)

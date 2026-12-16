@@ -47,39 +47,39 @@ uint32_t StatsIndexFromHandle(uint32_t handle)
 uint32_t StatsInit(uint32_t count, uint32_t arg1)
 {
 	uint32_t negative = 0, overflow = 0;
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, stats = 0, stats_2 = 0, stats_count = 0;
 	uint32_t t1 = 0;
 
-	eax = count;
+	stats_count = count;
 	StatsFirstEmpty = 0xFFFFFFFFu;
 	Stats = 0u;
 	StatsReady = 0u;
-	if ((int32_t)eax <= 0)
-		eax = 0x80u;
+	if ((int32_t)stats_count <= 0)
+		stats_count = 0x80u;
 	ecx = arg1;
 	overflow = 0u;
 	negative = ecx >> 31;
-	esi = (eax * 3u) << 2;
-	StatsCount = eax;
+	esi = (stats_count * 3u) << 2;
+	StatsCount = stats_count;
 	edx = ((negative ^ overflow) - 1u) & ecx;
 	StatsInitArgument = edx;
 	g_edx = edx;
 	x86_call(crt_malloc, 0x00030411u, 1, esi);
 	eax = g_eax;
-	edx = eax;
+	stats = eax;
 	eax = 0u;
-	Stats = edx;
-	if (edx == 0u)
+	Stats = stats;
+	if (stats == 0u)
 		return eax;
 	ecx = esi >> 2;
-	edi = edx;
+	stats_2 = stats;
 	StatsFirstEmpty = eax;
-	x86_rep_stos32(edi, eax, ecx);
-	x86_rep_stos8(edi + ecx * 4u, eax, 0u);
+	x86_rep_stos32(stats_2, eax, ecx);
+	x86_rep_stos8(stats_2 + ecx * 4u, eax, 0u);
 	ecx = StatsCount;
 	if ((int32_t)ecx > 0)
 	{
-		eax = edx;
+		eax = stats;
 		do
 		{
 			MEM32(eax) = 0xFFFFFFFFu;
@@ -238,22 +238,22 @@ void StatsAccumulateValue(uint32_t stat_index, uint32_t sum, uint32_t count)
    index (or -1 when out of range) and clearing the 0x1EA644 index when it matched. */
 uint32_t StatsSetValue(uint32_t stat_index, uint32_t sum, uint32_t count)
 {
-	uint32_t eax = 0, stat_entry = 0;
+	uint32_t stat_entry = 0, stat_index_2 = 0;
 
-	eax = stat_index;
-	if ((int32_t)eax < 0 || StatsCount <= (int32_t)eax)
+	stat_index_2 = stat_index;
+	if ((int32_t)stat_index_2 < 0 || StatsCount <= (int32_t)stat_index_2)
 	{
-		eax = 0xFFFFFFFFu;
-		return eax;
+		stat_index_2 = 0xFFFFFFFFu;
+		return stat_index_2;
 	}
-	stat_entry = Stats + eax * 3u * 4u;
+	stat_entry = Stats + stat_index_2 * 3u * 4u;
 	MEM32(stat_entry) = 0xFFFFFFFEu;
 	MEM32(stat_entry + 4u) = sum;
 	MEM32(stat_entry + 8u) = count;
-	if (eax != (uint32_t)StatsFirstEmpty)
-		return eax;
+	if (stat_index_2 != (uint32_t)StatsFirstEmpty)
+		return stat_index_2;
 	StatsFirstEmpty = 0xFFFFFFFFu;
-	return eax;
+	return stat_index_2;
 }
 
 void StatsSlotValuesRestoreOrAllocate_entry(void)

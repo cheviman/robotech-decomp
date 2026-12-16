@@ -1676,36 +1676,36 @@ void BoxClampPointToInsetBox(uint32_t box, uint32_t point, uint32_t inset, uint3
 {
 	uint32_t level_box = 0, vector3 = 0, vector3_2 = 0;
 	float stack = 0;
-	double f0 = 0;
+	double x = 0, y = 0, z = 0;
 
 	level_box = box;
-	f0 = x87_round(x87_float(inset) + (double)LevelBox_min_x(level_box));
+	x = x87_round(x87_float(inset) + (double)LevelBox_min_x(level_box));
 	vector3 = point;
 	stack = (float)x87_round((double)LevelBox_max_x(level_box) - x87_float(inset));
-	if (!(f0 > (double)Vector3_x(vector3)))
+	if (!(x > (double)Vector3_x(vector3)))
 	{
 		if (!((double)Vector3_x(vector3) > stack))
-			f0 = (double)Vector3_x(vector3);
+			x = (double)Vector3_x(vector3);
 		else
-			f0 = stack;
+			x = stack;
 	}
 	vector3_2 = result;
-	Vector3_x(vector3_2) = (float)f0;
-	f0 = x87_round(x87_float(inset) + (double)LevelBox_min_y(level_box));
+	Vector3_x(vector3_2) = (float)x;
+	y = x87_round(x87_float(inset) + (double)LevelBox_min_y(level_box));
 	stack = (float)x87_round((double)LevelBox_max_y(level_box) - x87_float(inset));
-	if (!(f0 > (double)Vector3_y(vector3)))
+	if (!(y > (double)Vector3_y(vector3)))
 	{
 		if (!((double)Vector3_y(vector3) > stack))
-			f0 = (double)Vector3_y(vector3);
+			y = (double)Vector3_y(vector3);
 		else
-			f0 = stack;
+			y = stack;
 	}
-	Vector3_y(vector3_2) = (float)f0;
-	f0 = x87_round(x87_float(inset) + (double)LevelBox_min_z(level_box));
+	Vector3_y(vector3_2) = (float)y;
+	z = x87_round(x87_float(inset) + (double)LevelBox_min_z(level_box));
 	stack = (float)x87_round((double)LevelBox_max_z(level_box) - x87_float(inset));
-	if (f0 > (double)Vector3_z(vector3))
+	if (z > (double)Vector3_z(vector3))
 	{
-		Vector3_z(vector3_2) = (float)f0;
+		Vector3_z(vector3_2) = (float)z;
 		return;
 	}
 	if (!((double)Vector3_z(vector3) > stack))
@@ -2363,7 +2363,7 @@ uint32_t LinePlaneIntersect(uint32_t intersection, uint32_t plane, uint32_t star
 {
 	uint32_t plane_2 = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 	float stack = 0, stack_8 = 0;
-	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0;
+	double f0 = 0, y = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	plane_2 = plane;
 	vector3_2 = start;
@@ -2377,25 +2377,25 @@ uint32_t LinePlaneIntersect(uint32_t intersection, uint32_t plane, uint32_t star
 	vector3 = end;
 	vector3_2 = start;
 	vector3_3 = intersection;
-	f1 = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(vector3_2));
+	y = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(vector3_2));
 	t1 = x87_round((double)Vector3_z(vector3) - (double)Vector3_z(vector3_2));
 	Vector3_x(vector3_3) = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(vector3_2));
-	Vector3_y(vector3_3) = (float)f1;
+	Vector3_y(vector3_3) = (float)y;
 	Vector3_z(vector3_3) = (float)t1;
 	vector3 = intersection;
 	vector3_3 = intersection;
-	f1 = x87_round((double)Vector3_y(vector3) * stack);
+	y = x87_round((double)Vector3_y(vector3) * stack);
 	t2 = x87_round((double)Vector3_z(vector3) * stack);
 	Vector3_x(vector3_3) = (float)x87_round((double)Vector3_x(vector3) * stack);
-	Vector3_y(vector3_3) = (float)f1;
+	Vector3_y(vector3_3) = (float)y;
 	Vector3_z(vector3_3) = (float)t2;
 	vector3 = intersection;
 	vector3_2 = start;
 	vector3_3 = intersection;
-	f1 = x87_round((double)Vector3_y(vector3) + (double)Vector3_y(vector3_2));
+	y = x87_round((double)Vector3_y(vector3) + (double)Vector3_y(vector3_2));
 	t3 = x87_round((double)Vector3_z(vector3) + (double)Vector3_z(vector3_2));
 	Vector3_x(vector3_3) = (float)x87_round((double)Vector3_x(vector3) + (double)Vector3_x(vector3_2));
-	Vector3_y(vector3_3) = (float)f1;
+	Vector3_y(vector3_3) = (float)y;
 	Vector3_z(vector3_3) = (float)t3;
 	return 1u;
 }

@@ -58,10 +58,10 @@ uint32_t vcSFXBank_Load(uint32_t edx, uint32_t handle, uint32_t file, uint32_t o
 	edx_2 = g_edx;
 	g_edx = edx_2;
 	x86_call(crt_calloc, 0x0013CDEFu, 2, MEM32(ebp), 1u);
-	eax = g_eax;
+	sound_data = g_eax;
 	bytes = MEM32(saved_eax);
-	vcSFXBank_sound_data(vc_sfx_bank) = eax;
-	vcFileReadIfOpen(file_2, eax, bytes);
+	vcSFXBank_sound_data(vc_sfx_bank) = sound_data;
+	vcFileReadIfOpen(file_2, sound_data, bytes);
 	vcObjectLoadChunk(file_2, saved_handle);
 	return 1u;
 }

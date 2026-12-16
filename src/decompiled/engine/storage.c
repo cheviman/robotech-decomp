@@ -24,7 +24,7 @@ void StorageDeviceCreateSaveGame(uint32_t ebx, uint32_t device, uint32_t slot)
 {
 	StorageDeviceCreateSaveGame_Locals *local = NULL;
 	uint8_t ecx = 0;
-	uint32_t device_2 = 0, eax = 0, ebp = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, frame = 0, slot_2 = 0;
+	uint32_t device_2 = 0, eax = 0, ebp = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, frame = 0, saved_game_device = 0, slot_2 = 0;
 	uint32_t saved_device = 0;
 
 	g_esp = g_esp - 0x104u;
@@ -86,8 +86,8 @@ void StorageDeviceCreateSaveGame(uint32_t ebx, uint32_t device, uint32_t slot)
 				x86_rep_movs32(edi, esi, ecx_2);
 				x86_rep_movs8(edi + ecx_2 * 4u, esi + ecx_2 * 4u, eax & 3u);
 			}
-			edi = saved_device;
-			eax = SavedGamesContainsName(edi, frame);
+			saved_game_device = saved_device;
+			eax = SavedGamesContainsName(saved_game_device, frame);
 			if (eax == 0u)
 				break;
 			ebp++;
@@ -107,8 +107,8 @@ void StorageDeviceCreateSaveGame(uint32_t ebx, uint32_t device, uint32_t slot)
 			esi++;
 		} while ((int32_t)esi < 8);
 		SavedGameVersion = 7u;
-		StorageDeviceWriteSaveGame(ebx, edi, SavedGameName_VA, SavedGameSignature_VA, 0x2E4u);
-		SavedGameDevice = edi;
+		StorageDeviceWriteSaveGame(ebx, saved_game_device, SavedGameName_VA, SavedGameSignature_VA, 0x2E4u);
+		SavedGameDevice = saved_game_device;
 		g_esp = g_esp + 0x104u;
 		return;
 	}
@@ -306,16 +306,16 @@ void StorageDevicesApplyChanges(uint32_t inserted, uint32_t removed)
    mounted with the drive letter U. */
 uint32_t StorageDevicesInit(uint32_t edx)
 {
-	uint32_t eax = 0, edx_2 = 0, esi = 0;
+	uint32_t eax = 0, edx_2 = 0, esi = 0, vc_storage_device_count = 0, vc_storage_devices = 0;
 
-	eax = vcMemoryUnitCount + 1u;
-	vcStorageDeviceCount = eax;
+	vc_storage_device_count = vcMemoryUnitCount + 1u;
+	vcStorageDeviceCount = vc_storage_device_count;
 	g_edx = edx;
-	x86_call(crt_calloc, 0x0012DCA7u, 2, eax, 0x3DC40u);
-	eax = g_eax;
-	esi = eax + 1u;
-	vcStorageDevices = eax;
-	MEM8(eax) = 0x55u;
+	x86_call(crt_calloc, 0x0012DCA7u, 2, vc_storage_device_count, 0x3DC40u);
+	vc_storage_devices = g_eax;
+	esi = vc_storage_devices + 1u;
+	vcStorageDevices = vc_storage_devices;
+	MEM8(vc_storage_devices) = 0x55u;
 	x86_call(xapi_lstrcpyA, 0x0012DCC1u, 2, esi, StorageDriveRootTemplate);
 	edx_2 = g_edx;
 	eax = vcStorageDevices;
@@ -602,7 +602,7 @@ typedef volatile struct
 void MemoryUnitUpdateDeviceChanges(void)
 {
 	MemoryUnitUpdateDeviceChanges_Locals *local = NULL;
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, vc_memory_units_inserted = 0;
 
 	g_esp = g_esp - 8u;
 	frame = g_esp;
@@ -616,18 +616,18 @@ void MemoryUnitUpdateDeviceChanges(void)
 		ecx = local->at_0;
 		eax = local->at_4;
 	}
-	edx = (~ecx & vcMemoryUnitsInserted) | eax;
+	vc_memory_units_inserted = (~ecx & vcMemoryUnitsInserted) | eax;
 	eax = (~eax & vcMemoryUnitsRemoved) | ecx;
 	ecx = vcStorageEvent;
 	vcStorageEventResult = 1u;
-	vcMemoryUnitsInserted = edx;
+	vcMemoryUnitsInserted = vc_memory_units_inserted;
 	vcMemoryUnitsRemoved = eax;
 	if (ecx != 0u)
 	{
 		g_esp = g_esp + 8u;
 		return;
 	}
-	if (edx == 0u)
+	if (vc_memory_units_inserted == 0u)
 	{
 		if (eax == 0u)
 		{
@@ -664,9 +664,9 @@ void MemoryUnitUpdateDeviceChanges(void)
 		g_esp = g_esp + 8u;
 		return;
 	}
-	if ((int32_t)edx < 0)
+	if ((int32_t)vc_memory_units_inserted < 0)
 	{
-		vcMemoryUnitsInserted = edx & 0x7FFFFFFFu;
+		vcMemoryUnitsInserted = vc_memory_units_inserted & 0x7FFFFFFFu;
 		vcStorageEvent = 0xBu;
 		vcStorageEventDevice = 0u;
 		g_esp = g_esp + 8u;
@@ -684,7 +684,7 @@ void MemoryUnitUpdateDeviceChanges(void)
 		esi = shl32(1u, (int)((eax >> 1) & 0x1Fu));
 		if ((eax & 1u) != 0u)
 			esi = esi << 16;
-		if ((esi & edx) != 0u)
+		if ((esi & vc_memory_units_inserted) != 0u)
 			break;
 		eax++;
 		if (edi <= eax)
@@ -697,7 +697,7 @@ void MemoryUnitUpdateDeviceChanges(void)
 	if ((eax & 1u) != 0u)
 		esi = esi << 16;
 	vcStorageEventDevice = eax + 1u;
-	vcMemoryUnitsInserted = edx & ~esi;
+	vcMemoryUnitsInserted = vc_memory_units_inserted & ~esi;
 	vcStorageEvent = 0xBu;
 	g_esp = g_esp + 8u;
 }

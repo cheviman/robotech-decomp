@@ -17,69 +17,66 @@
 void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t ecx = *p_ecx;
-	uint32_t eax = 0, ignored = 0, ignored_2 = 0, player = 0, player_handle = 0;
-	uint32_t saved_eax = 0;
+	uint32_t entity_handle = 0, ignored = 0, ignored_2 = 0, player = 0, player_handle = 0;
+	uint32_t saved_entity_handle = 0;
 
 	if (PlayerCount >= 2)
 	{
-		eax = StatsGetValue(0x41u);
-		if ((int32_t)eax < VersusKillLimit)
+		*p_eax = StatsGetValue(0x41u);
+		if ((int32_t)*p_eax < VersusKillLimit)
 		{
-			eax = StatsGetValue(0x42u);
+			*p_eax = StatsGetValue(0x42u);
 			ecx = VersusKillLimit;
-			if ((int32_t)eax < (int32_t)ecx)
+			if ((int32_t)*p_eax < (int32_t)ecx)
 			{
-				eax = 0u;
-				*p_eax = eax;
+				*p_eax = 0u;
 				*p_ecx = ecx;
 				return;
 			}
 			player_handle = Players(1);
 			VersusWinner = 1u;
 			if (player_handle == 0u)
-				eax = 0u;
+				entity_handle = 0u;
 			else if (player_handle != GameObjectLastHandle)
 			{
 				GameObjectFromHandle(player_handle, &player, &ecx, &ignored);
-				eax = Player_entity_handle(player);
+				entity_handle = Player_entity_handle(player);
 			}
 			else
-				eax = Player_entity_handle(GameObjectLastObject);
-			saved_eax = eax;
-			if ((eax & 0x3F800u) != 0xC000u)
-				ecx = VeritechAskVictory(ecx, saved_eax);
+				entity_handle = Player_entity_handle(GameObjectLastObject);
+			saved_entity_handle = entity_handle;
+			if ((entity_handle & 0x3F800u) != 0xC000u)
+				ecx = VeritechAskVictory(ecx, saved_entity_handle);
 			else
-				ecx = FemalePowerArmorAskVictory(ecx, saved_eax);
+				ecx = FemalePowerArmorAskVictory(ecx, saved_entity_handle);
 		}
 		else
 		{
 			player_handle = Players(0);
 			VersusWinner = 0u;
 			if (player_handle == 0u)
-				eax = 0u;
+				entity_handle = 0u;
 			else if (player_handle != GameObjectLastHandle)
 			{
 				GameObjectFromHandle(player_handle, &player, &ignored_2, &ignored);
-				eax = Player_entity_handle(player);
+				entity_handle = Player_entity_handle(player);
 			}
 			else
-				eax = Player_entity_handle(GameObjectLastObject);
-			ecx = eax & 0x3F800u;
-			saved_eax = eax;
+				entity_handle = Player_entity_handle(GameObjectLastObject);
+			ecx = entity_handle & 0x3F800u;
+			saved_entity_handle = entity_handle;
 			if (ecx != 0xC000u)
 			{
-				ecx = VeritechAskVictory(ecx, saved_eax);
+				ecx = VeritechAskVictory(ecx, saved_entity_handle);
 				HUDVisible = 0u;
-				eax = 1u;
-				*p_eax = eax;
+				*p_eax = 1u;
 				*p_ecx = ecx;
 				return;
 			}
-			ecx = FemalePowerArmorAskVictory(ecx, saved_eax);
+			ecx = FemalePowerArmorAskVictory(ecx, saved_entity_handle);
 		}
 		HUDVisible = 0u;
-		eax = 1u;
-		*p_eax = eax;
+		*p_eax = 1u;
 		*p_ecx = ecx;
 		return;
 	}
@@ -88,16 +85,14 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 		GameObjectFromHandle(player_handle, &player, &ecx, &ignored);
 	else
 		player = GameObjectLastObject;
-	ObjectHandleIsAlive(Player_entity_handle(player), &eax, &ecx, &ignored);
-	if (eax != 0u)
+	ObjectHandleIsAlive(Player_entity_handle(player), p_eax, &ecx, &ignored);
+	if (*p_eax != 0u)
 	{
-		eax = 0u;
-		*p_eax = eax;
+		*p_eax = 0u;
 		*p_ecx = ecx;
 		return;
 	}
-	eax = 1u;
-	*p_eax = eax;
+	*p_eax = 1u;
 	*p_ecx = ecx;
 }
 
@@ -152,7 +147,7 @@ uint32_t VersusCheckMatchEndSinglePlayerFromHandle(uint32_t eax)
    the option off it leaves the fog as it is. */
 uint32_t VersusFogSet(void)
 {
-	uint32_t eax = 0, ecx = 0, ignored = 0;
+	uint32_t eax = 0, ignored = 0, level_fog_end = 0;
 	uint32_t jump_target = 0;
 	double f0 = 0, t1 = 0;
 
@@ -177,48 +172,48 @@ uint32_t VersusFogSet(void)
 	{
 	case 0x027325u:
 		eax = 0xFFC8D1F2u;
-		ecx = VersusHighFogDistance_BITS;
+		level_fog_end = VersusHighFogDistance_BITS;
 		LevelFogColor = eax;
 		LevelFogOn = 1u;
 		LevelFogStart = 6e+01;
-		LevelFogEnd_BITS = ecx;
-		eax = FogParametersSet(0x42700000u, ecx, eax);
+		LevelFogEnd_BITS = level_fog_end;
+		eax = FogParametersSet(0x42700000u, level_fog_end, eax);
 		return eax;
 	case 0x027361u:
 		eax = 0xFF625762u;
-		ecx = VersusHighFogDistance_BITS;
+		level_fog_end = VersusHighFogDistance_BITS;
 		LevelFogColor = eax;
 		LevelFogOn = 1u;
 		LevelFogStart = 6e+01;
-		LevelFogEnd_BITS = ecx;
-		eax = FogParametersSet(0x42700000u, ecx, eax);
+		LevelFogEnd_BITS = level_fog_end;
+		eax = FogParametersSet(0x42700000u, level_fog_end, eax);
 		return eax;
 	case 0x027368u:
 		eax = 0xFF3A254Bu;
-		ecx = VersusHighFogDistance_BITS;
+		level_fog_end = VersusHighFogDistance_BITS;
 		LevelFogColor = eax;
 		LevelFogOn = 1u;
 		LevelFogStart = 6e+01;
-		LevelFogEnd_BITS = ecx;
-		eax = FogParametersSet(0x42700000u, ecx, eax);
+		LevelFogEnd_BITS = level_fog_end;
+		eax = FogParametersSet(0x42700000u, level_fog_end, eax);
 		return eax;
 	case 0x02736Fu:
 		eax = 0xFFDC7927u;
-		ecx = VersusHighFogDistance_BITS;
+		level_fog_end = VersusHighFogDistance_BITS;
 		LevelFogColor = eax;
 		LevelFogOn = 1u;
 		LevelFogStart = 6e+01;
-		LevelFogEnd_BITS = ecx;
-		eax = FogParametersSet(0x42700000u, ecx, eax);
+		LevelFogEnd_BITS = level_fog_end;
+		eax = FogParametersSet(0x42700000u, level_fog_end, eax);
 		return eax;
 	case 0x027376u:
 		eax = 0xFF8C1808u;
-		ecx = VersusHighFogDistance_BITS;
+		level_fog_end = VersusHighFogDistance_BITS;
 		LevelFogColor = eax;
 		LevelFogOn = 1u;
 		LevelFogStart = 6e+01;
-		LevelFogEnd_BITS = ecx;
-		eax = FogParametersSet(0x42700000u, ecx, eax);
+		LevelFogEnd_BITS = level_fog_end;
+		eax = FogParametersSet(0x42700000u, level_fog_end, eax);
 		return eax;
 	case 0x02737Du:
 		LevelFogOn = 0u;

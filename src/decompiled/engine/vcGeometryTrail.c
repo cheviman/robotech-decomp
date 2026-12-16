@@ -286,7 +286,7 @@ uint32_t vcGeometryTrailQueueDraw(uint32_t edx, uint32_t handle, uint32_t camera
    the number it already has it only empties them. */
 uint32_t vcGeometryTrailSetPointCount(uint32_t handle, uint32_t count)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t count_2 = 0, eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
 	eax = handle;
@@ -304,13 +304,13 @@ uint32_t vcGeometryTrailSetPointCount(uint32_t handle, uint32_t count)
 	}
 	else
 		esi = vcObjectCacheData;
-	ebx = count;
-	if (ebx == 0u)
+	count_2 = count;
+	if (count_2 == 0u)
 		return eax;
-	if ((int32_t)ebx > 0x7F)
-		ebx = 0x7Fu;
-	edi = ebx + 1u;
-	if (MEM32(esi + 0x104u) == ebx)
+	if ((int32_t)count_2 > 0x7F)
+		count_2 = 0x7Fu;
+	edi = count_2 + 1u;
+	if (MEM32(esi + 0x104u) == count_2)
 	{
 		if ((int32_t)edi > 0)
 		{
@@ -335,7 +335,7 @@ uint32_t vcGeometryTrailSetPointCount(uint32_t handle, uint32_t count)
 	x86_call(crt_calloc, 0x0013C395u, 2, edi, 0x18u);
 	eax = g_eax;
 	MEM32(esi + 0x10Cu) = eax;
-	MEM32(esi + 0x104u) = ebx;
+	MEM32(esi + 0x104u) = count_2;
 	if ((int32_t)edi <= 0)
 	{
 		eax = MEM32(esi + 0x10Cu);
@@ -461,7 +461,7 @@ void SceneObjectResetPointList(uint32_t handle)
 /* Sets the material a trail draws with (vcGeometryTrail.material), moving the references. */
 uint32_t vcGeometryTrailSetMaterial(uint32_t ecx, uint32_t handle, uint32_t object_handle)
 {
-	uint32_t eax = 0, esi = 0, handle_2 = 0, object_handle_2 = 0;
+	uint32_t esi = 0, handle_2 = 0, object_handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -472,9 +472,9 @@ uint32_t vcGeometryTrailSetMaterial(uint32_t ecx, uint32_t handle, uint32_t obje
 		{
 			vcObjectCacheHandle = handle_2;
 			ecx = MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu);
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + ecx);
-			vcObjectCacheData = eax;
-			esi = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + ecx);
+			vcObjectCacheData = vc_object_cache_data;
+			esi = vc_object_cache_data;
 		}
 	}
 	else
@@ -639,7 +639,7 @@ typedef volatile struct
 uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 {
 	vcGeometryTrailDraw_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t saved_arg0 = 0;
 	uint32_t t26 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0, t22 = 0, t23 = 0, t24 = 0, t25 = 0, t27 = 0, t28 = 0, t29 = 0, t30 = 0;
@@ -648,17 +648,17 @@ uint32_t vcGeometryTrailDraw(uint32_t arg0, uint32_t arg1)
 	frame = g_esp;
 	local = (vcGeometryTrailDraw_Locals *)XBOX_PTR(frame);
 	saved_arg0 = arg0;
-	eax = MEM32(arg1 + 0x40u);
-	if (eax != vcObjectCacheHandle)
+	vc_object_cache_handle = MEM32(arg1 + 0x40u);
+	if (vc_object_cache_handle != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (vc_object_cache_handle == 0u || (vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 			local->at_88[0] = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			local->at_88[0] = eax;
+			vcObjectCacheHandle = vc_object_cache_handle;
+			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			local->at_88[0] = vc_object_cache_data;
 		}
 		esi = local->at_88[0];
 	}

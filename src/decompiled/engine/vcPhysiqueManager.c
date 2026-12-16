@@ -213,7 +213,7 @@ uint32_t vcPhysiqueManager_Register(void)
    arg1 there (a ref-counted indexed reference slot). */
 void ObjectSetIndexedRef(uint32_t handle, uint32_t object_handle, uint32_t index)
 {
-	uint32_t eax = 0, esi = 0, handle_2 = 0, index_2 = 0, object_handle_2 = 0;
+	uint32_t esi = 0, handle_2 = 0, index_2 = 0, object_handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -223,9 +223,9 @@ void ObjectSetIndexedRef(uint32_t handle, uint32_t object_handle, uint32_t index
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			esi = vc_object_cache_data;
 		}
 	}
 	else
@@ -242,7 +242,7 @@ void ObjectSetIndexedRef(uint32_t handle, uint32_t object_handle, uint32_t index
    there. */
 void ObjectRefArraySetElement(uint32_t handle, uint32_t object_handle, uint32_t model_index, uint32_t swatch_index)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, handle_2 = 0, object_handle_2 = 0;
+	uint32_t ecx = 0, edx = 0, esi = 0, handle_2 = 0, object_handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -252,9 +252,9 @@ void ObjectRefArraySetElement(uint32_t handle, uint32_t object_handle, uint32_t 
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			esi = vc_object_cache_data;
 		}
 	}
 	else
@@ -272,7 +272,7 @@ void ObjectRefArraySetElement(uint32_t handle, uint32_t object_handle, uint32_t 
    array at offset 0x310, releasing the previous object. */
 void CiviliansSetMotion(uint32_t handle, uint32_t motion_handle, uint32_t index)
 {
-	uint32_t eax = 0, esi = 0, handle_2 = 0, index_2 = 0, motion_handle_2 = 0;
+	uint32_t esi = 0, handle_2 = 0, index_2 = 0, motion_handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -282,9 +282,9 @@ void CiviliansSetMotion(uint32_t handle, uint32_t motion_handle, uint32_t index)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			esi = vc_object_cache_data;
 		}
 	}
 	else
@@ -300,7 +300,7 @@ void CiviliansSetMotion(uint32_t handle, uint32_t motion_handle, uint32_t index)
    at 0x2720. */
 void CiviliansInitUnitPool(uint32_t handle)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle_2 = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, handle_2 = 0, vc_object_cache_data = 0;
 	uint32_t t1 = 0;
 
 	handle_2 = handle;
@@ -350,9 +350,9 @@ void CiviliansInitUnitPool(uint32_t handle)
 		return;
 	}
 	vcObjectCacheHandle = handle_2;
-	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-	vcObjectCacheData = eax;
-	edx = eax;
+	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+	vcObjectCacheData = vc_object_cache_data;
+	edx = vc_object_cache_data;
 	eax = edx + 0x320u;
 	MEM32(edx + 0x2724u) = eax;
 	MEM32(eax + 0x40u) = edi;
@@ -382,7 +382,7 @@ typedef volatile struct
 uint32_t CiviliansUpdateBoundingBox(uint32_t handle)
 {
 	CiviliansUpdateBoundingBox_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, vc_object_cache_data = 0;
 	double f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -396,9 +396,9 @@ uint32_t CiviliansUpdateBoundingBox(uint32_t handle)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			esi = vc_object_cache_data;
 		}
 	}
 	else
@@ -458,7 +458,7 @@ uint32_t CiviliansUpdateBoundingBox(uint32_t handle)
    list at 0x2720, returning the node. */
 uint32_t CiviliansAllocUnit(uint32_t handle)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, handle_2 = 0;
+	uint32_t eax = 0, ecx = 0, edx = 0, handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -468,9 +468,9 @@ uint32_t CiviliansAllocUnit(uint32_t handle)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			ecx = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			ecx = vc_object_cache_data;
 		}
 	}
 	else
@@ -495,7 +495,7 @@ uint32_t CiviliansAllocUnit(uint32_t handle)
    pushes it onto the free list at 0x2724. */
 uint32_t CiviliansFreeUnit(uint32_t handle, uint32_t node)
 {
-	uint32_t cosmetic_unit = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, handle_2 = 0, next = 0, previous = 0;
+	uint32_t cosmetic_unit = 0, ebx = 0, ecx = 0, edx = 0, handle_2 = 0, next = 0, previous = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	ebx = 0u;
@@ -506,9 +506,9 @@ uint32_t CiviliansFreeUnit(uint32_t handle, uint32_t node)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			ecx = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			ecx = vc_object_cache_data;
 		}
 	}
 	else
@@ -548,7 +548,7 @@ uint32_t CiviliansFreeUnit(uint32_t handle, uint32_t node)
    count read by SceneObjectUpdateCosmeticUnits. */
 void vcPhysiqueManagerGetFirstUnit(uint32_t handle, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t handle_2 = 0;
+	uint32_t handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 == vcObjectCacheHandle)
@@ -563,9 +563,9 @@ void vcPhysiqueManagerGetFirstUnit(uint32_t handle, uint32_t *p_eax, uint32_t *p
 	}
 	vcObjectCacheHandle = handle_2;
 	*p_ecx = MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu);
-	*p_eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + *p_ecx);
-	vcObjectCacheData = *p_eax;
-	*p_eax = MEM32(*p_eax + 0x2720u);
+	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + *p_ecx);
+	vcObjectCacheData = vc_object_cache_data;
+	*p_eax = MEM32(vc_object_cache_data + 0x2720u);
 }
 
 /* Resolves arg0 against vcObjectCacheHandle/vcObjectCacheData through vcClassByType and stores arg1 and

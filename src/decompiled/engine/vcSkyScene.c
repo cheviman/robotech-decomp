@@ -118,7 +118,7 @@ typedef volatile struct
 void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 {
 	vcSkySceneDraw_Locals *local = NULL;
-	uint32_t camera_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t camera_2 = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, eax = 0, ebx = 0, edi = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t stack_AC = 0, stack_B8 = 0;
 	float stack = 0, stack_B0 = 0, stack_B4 = 0;
 	float position = 0, position_2 = 0, position_3 = 0;
@@ -135,9 +135,9 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			esi = vc_object_cache_data;
 		}
 	}
 	else
@@ -166,15 +166,15 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 	Vector3Scale(frame, frame, float_to_bits((float)x87_round(FLOAT_AT(esi + 8u) * 1e-05f)));
 	VertexShaderSetCurrent(0x142u, &ignored, &ignored_3);
 	VertexStreamSourceSetCached(MEM32(esi + 0x10u), 0x18u);
-	eax = MEM32(esi);
-	if (eax != vcObjectCacheHandle)
+	vc_object_cache_handle = MEM32(esi);
+	if (vc_object_cache_handle != vcObjectCacheHandle)
 	{
-		if (eax != 0u && (eax & ~0xFFFFFFu) == 0u)
+		if (vc_object_cache_handle != 0u && (vc_object_cache_handle & ~0xFFFFFFu) == 0u)
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			ebx = eax;
+			vcObjectCacheHandle = vc_object_cache_handle;
+			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			ebx = vc_object_cache_data;
 			if (ebx != 0u)
 			{
 				f0 = x87_round((double)local->at_0[2] * stack);
@@ -231,24 +231,24 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 	eax = 3u;
 	if (vcRenderTextureStageStates(3) != 3u)
 	{
-		ecx = D3D__DirtyFlags | ebx;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | ebx;
 		vcRenderTextureStageStates(3) = eax;
-		D3D__DirtyFlags = ecx;
+		D3D__DirtyFlags = d3_d_dirty_flags_2;
 		D3D__TextureState(3) = eax;
 	}
 	if (vcRenderTextureStageStates(4) != eax)
 	{
-		ecx = D3D__DirtyFlags | ebx;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | ebx;
 		vcRenderTextureStageStates(4) = eax;
-		D3D__DirtyFlags = ecx;
+		D3D__DirtyFlags = d3_d_dirty_flags_2;
 		D3D__TextureState(4) = eax;
 	}
 	eax = 4u;
 	if (vcRenderTextureStageStates(8) != 4u)
 	{
-		ecx = D3D__DirtyFlags | ebx;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | ebx;
 		vcRenderTextureStageStates(8) = eax;
-		D3D__DirtyFlags = ecx;
+		D3D__DirtyFlags = d3_d_dirty_flags_2;
 		D3D__TextureState(8) = eax;
 	}
 	x86_call(D3DDevice_DrawVertices, 0x001372F7u, 3, 5u, 0u, 0x1E6u);
@@ -256,23 +256,23 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 	eax = 2u;
 	if (vcRenderTextureStageStates(4) != 2u)
 	{
-		ecx = D3D__DirtyFlags | ebx;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | ebx;
 		vcRenderTextureStageStates(4) = eax;
-		D3D__DirtyFlags = ecx;
+		D3D__DirtyFlags = d3_d_dirty_flags_2;
 		D3D__TextureState(4) = eax;
 	}
 	if (vcRenderTextureStageStates(3) != eax)
 	{
-		ecx = D3D__DirtyFlags | ebx;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | ebx;
 		vcRenderTextureStageStates(3) = eax;
-		D3D__DirtyFlags = ecx;
+		D3D__DirtyFlags = d3_d_dirty_flags_2;
 		D3D__TextureState(3) = eax;
 	}
 	if (vcRenderTextureStageStates(8) != ebx)
 	{
-		eax = D3D__DirtyFlags | ebx;
+		d3_d_dirty_flags = D3D__DirtyFlags | ebx;
 		vcRenderTextureStageStates(8) = ebx;
-		D3D__DirtyFlags = eax;
+		D3D__DirtyFlags = d3_d_dirty_flags;
 		D3D__TextureState(8) = ebx;
 	}
 	g_esp = g_esp + 0x94u;
@@ -383,7 +383,7 @@ void ObjectSetReference(uint32_t handle, uint32_t object_handle)
    gives the dome (10 at first). vcSkyScene_Load calls it with the word it reads after the sky's object. */
 void vcSkySceneSetScale(uint32_t handle, uint32_t scale)
 {
-	uint32_t ecx = 0, edx = 0, handle_2 = 0;
+	uint32_t edx = 0, handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 == vcObjectCacheHandle)
@@ -400,9 +400,9 @@ void vcSkySceneSetScale(uint32_t handle, uint32_t scale)
 	}
 	edx = vcClassByType(handle_2 >> 16);
 	vcObjectCacheHandle = handle_2;
-	ecx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
-	vcObjectCacheData = ecx;
-	MEM32(ecx + 4u) = scale;
+	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+	vcObjectCacheData = vc_object_cache_data;
+	MEM32(vc_object_cache_data + 4u) = scale;
 	vcObjectMarkChanged(handle_2);
 }
 
@@ -411,7 +411,7 @@ void vcSkySceneSetScale(uint32_t handle, uint32_t scale)
    the second word of the file (from version 1). */
 void vcSkySceneSetFollow(uint32_t handle, uint32_t follow)
 {
-	uint32_t ecx = 0, edx = 0, handle_2 = 0;
+	uint32_t edx = 0, handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 == vcObjectCacheHandle)
@@ -428,9 +428,9 @@ void vcSkySceneSetFollow(uint32_t handle, uint32_t follow)
 	}
 	edx = vcClassByType(handle_2 >> 16);
 	vcObjectCacheHandle = handle_2;
-	ecx = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
-	vcObjectCacheData = ecx;
-	MEM32(ecx + 8u) = follow;
+	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+	vcObjectCacheData = vc_object_cache_data;
+	MEM32(vc_object_cache_data + 8u) = follow;
 	vcObjectMarkChanged(handle_2);
 }
 

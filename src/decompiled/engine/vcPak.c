@@ -98,7 +98,7 @@ uint32_t vcPak_GetSize(uint32_t pak, uint32_t what)
    are (the loading screen's progress). Hands back 1. */
 uint32_t vcPak_Load(uint32_t file, uint32_t pak)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, edx = 0, file_2 = 0, object_count = 0, vc_pak = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, edx = 0, file_2 = 0, object_count = 0, objects = 0, vc_pak = 0;
 	uint32_t t1 = 0;
 
 	file_2 = file;
@@ -110,8 +110,8 @@ uint32_t vcPak_Load(uint32_t file, uint32_t pak)
 	MEM32(vc_pak + 0x4u) = object_count;
 	g_edx = edx;
 	x86_call(crt_calloc, 0x00112C25u, 2, object_count, 4u);
-	eax = g_eax;
-	vcPak_objects(vc_pak) = eax;
+	objects = g_eax;
+	vcPak_objects(vc_pak) = objects;
 	edi = 0u;
 	if (vcPak_object_count(vc_pak) <= 0)
 		return 1u;

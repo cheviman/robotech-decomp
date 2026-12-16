@@ -701,7 +701,7 @@ typedef volatile struct
 void SceneTreesRebuild(uint32_t world_size, uint32_t bounds_levels, uint32_t hit_levels)
 {
 	SceneTreesRebuild_Locals *local = NULL;
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, world_size_2 = 0;
+	uint32_t ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, vc_scene_bounds_tree = 0, vc_scene_hit_tree = 0, world_size_2 = 0;
 	uint32_t saved_hit_levels = 0, saved_world_size = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -718,13 +718,13 @@ void SceneTreesRebuild(uint32_t world_size, uint32_t bounds_levels, uint32_t hit
 	local->at_0[1] = 0u;
 	local->at_0[2] = 0u;
 	local->at_0[3] = world_size_2;
-	vcQuadtreeCreate(ecx, edx, ecx, 0x800u, &eax, &edx);
+	vcQuadtreeCreate(ecx, edx, ecx, 0x800u, &vc_scene_bounds_tree, &edx);
 	edx = saved_hit_levels;
 	ecx = frame;
-	vcSceneBoundsTree = eax;
+	vcSceneBoundsTree = vc_scene_bounds_tree;
 	local->at_0[3] = saved_world_size;
-	vcQuadtreeCreate(ecx, edx, ecx, 0x800u, &eax, &edx);
-	vcSceneHitTree = eax;
+	vcQuadtreeCreate(ecx, edx, ecx, 0x800u, &vc_scene_hit_tree, &edx);
+	vcSceneHitTree = vc_scene_hit_tree;
 	edx = SceneBoundsTreeInsertObjects(edx, MEM32(esi + 4u));
 	edx = SceneHitTreeInsertObjects(edx, MEM32(edi + 4u));
 	vcQuadtreeDestroy(esi, &ignored, &edx);

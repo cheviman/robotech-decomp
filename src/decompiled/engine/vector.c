@@ -26,16 +26,16 @@ double Vector3DotProduct(uint32_t a, uint32_t b)
 uint32_t Vector3CrossProduct(uint32_t out, uint32_t a, uint32_t b)
 {
 	uint32_t vector3 = 0, vector3_2 = 0, vector3_3 = 0;
-	double f0 = 0, f1 = 0;
+	double x = 0, y = 0;
 
 	vector3 = a;
 	vector3_2 = b;
 	vector3_3 = out;
-	f0 = x87_round(x87_round((double)Vector3_y(vector3) * (double)Vector3_z(vector3_2)) - x87_round((double)Vector3_z(vector3) * (double)Vector3_y(vector3_2)));
-	f1 = x87_round(x87_round((double)Vector3_z(vector3) * (double)Vector3_x(vector3_2)) - x87_round((double)Vector3_x(vector3) * (double)Vector3_z(vector3_2)));
+	x = x87_round(x87_round((double)Vector3_y(vector3) * (double)Vector3_z(vector3_2)) - x87_round((double)Vector3_z(vector3) * (double)Vector3_y(vector3_2)));
+	y = x87_round(x87_round((double)Vector3_z(vector3) * (double)Vector3_x(vector3_2)) - x87_round((double)Vector3_x(vector3) * (double)Vector3_z(vector3_2)));
 	Vector3_z(vector3_3) = (float)x87_round(x87_round((double)Vector3_x(vector3) * (double)Vector3_y(vector3_2)) - x87_round((double)Vector3_y(vector3) * (double)Vector3_x(vector3_2)));
-	Vector3_y(vector3_3) = (float)f1;
-	Vector3_x(vector3_3) = (float)f0;
+	Vector3_y(vector3_3) = (float)y;
+	Vector3_x(vector3_3) = (float)x;
 	return vector3_3;
 }
 
@@ -43,15 +43,15 @@ uint32_t Vector3CrossProduct(uint32_t out, uint32_t a, uint32_t b)
 void VectorAdd(uint32_t out, uint32_t a, uint32_t b)
 {
 	uint32_t vector3 = 0, vector3_2 = 0, vector3_3 = 0;
-	double f1 = 0, t1 = 0;
+	double y = 0, t1 = 0;
 
 	vector3 = a;
 	vector3_2 = b;
 	vector3_3 = out;
-	f1 = x87_round((double)Vector3_y(vector3) + (double)Vector3_y(vector3_2));
+	y = x87_round((double)Vector3_y(vector3) + (double)Vector3_y(vector3_2));
 	t1 = x87_round((double)Vector3_z(vector3) + (double)Vector3_z(vector3_2));
 	Vector3_x(vector3_3) = (float)x87_round((double)Vector3_x(vector3) + (double)Vector3_x(vector3_2));
-	Vector3_y(vector3_3) = (float)f1;
+	Vector3_y(vector3_3) = (float)y;
 	Vector3_z(vector3_3) = (float)t1;
 }
 
@@ -59,15 +59,15 @@ void VectorAdd(uint32_t out, uint32_t a, uint32_t b)
 void VectorSubtract(uint32_t out, uint32_t a, uint32_t b)
 {
 	uint32_t vector3 = 0, vector3_2 = 0, vector3_3 = 0;
-	double f1 = 0, t1 = 0;
+	double y = 0, t1 = 0;
 
 	vector3 = a;
 	vector3_2 = b;
 	vector3_3 = out;
-	f1 = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(vector3_2));
+	y = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(vector3_2));
 	t1 = x87_round((double)Vector3_z(vector3) - (double)Vector3_z(vector3_2));
 	Vector3_x(vector3_3) = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(vector3_2));
-	Vector3_y(vector3_3) = (float)f1;
+	Vector3_y(vector3_3) = (float)y;
 	Vector3_z(vector3_3) = (float)t1;
 }
 
@@ -75,14 +75,14 @@ void VectorSubtract(uint32_t out, uint32_t a, uint32_t b)
 uint32_t VectorScale(uint32_t out, uint32_t vector, uint32_t scale)
 {
 	uint32_t vector3 = 0, vector3_2 = 0;
-	double f1 = 0, t1 = 0;
+	double y = 0, t1 = 0;
 
 	vector3 = vector;
 	vector3_2 = out;
-	f1 = x87_round((double)Vector3_y(vector3) * x87_float(scale));
+	y = x87_round((double)Vector3_y(vector3) * x87_float(scale));
 	t1 = x87_round((double)Vector3_z(vector3) * x87_float(scale));
 	Vector3_x(vector3_2) = (float)x87_round((double)Vector3_x(vector3) * x87_float(scale));
-	Vector3_y(vector3_2) = (float)f1;
+	Vector3_y(vector3_2) = (float)y;
 	Vector3_z(vector3_2) = (float)t1;
 	return vector3_2;
 }
@@ -187,18 +187,18 @@ double VectorDistance(uint32_t a, uint32_t b)
 uint32_t Matrix3x3MultiplyVector(uint32_t out, uint32_t matrix, uint32_t vector)
 {
 	uint32_t matrix3x3 = 0, vector3 = 0, vector3_2 = 0;
-	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
+	double y = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	vector3 = out;
 	matrix3x3 = matrix;
 	vector3_2 = vector;
 	t1 = x87_round((double)Matrix3x3_xz(matrix3x3) * (double)Vector3_z(vector3_2));
 	t2 = x87_round((double)Matrix3x3_yz(matrix3x3) * (double)Vector3_z(vector3_2));
-	f1 = x87_round(t2 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3) * (double)Vector3_y(vector3_2)) + x87_round((double)Matrix3x3_yx(matrix3x3) * (double)Vector3_x(vector3_2))));
+	y = x87_round(t2 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3) * (double)Vector3_y(vector3_2)) + x87_round((double)Matrix3x3_yx(matrix3x3) * (double)Vector3_x(vector3_2))));
 	t3 = x87_round((double)Matrix3x3_zz(matrix3x3) * (double)Vector3_z(vector3_2));
 	t4 = x87_round(t3 + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3) * (double)Vector3_y(vector3_2)) + x87_round((double)Matrix3x3_zx(matrix3x3) * (double)Vector3_x(vector3_2))));
 	Vector3_x(vector3) = (float)x87_round(t1 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3) * (double)Vector3_y(vector3_2)) + x87_round((double)Matrix3x3_xx(matrix3x3) * (double)Vector3_x(vector3_2))));
-	Vector3_y(vector3) = (float)f1;
+	Vector3_y(vector3) = (float)y;
 	Vector3_z(vector3) = (float)t4;
 	return vector3;
 }
@@ -208,18 +208,18 @@ uint32_t Matrix3x3MultiplyVector(uint32_t out, uint32_t matrix, uint32_t vector)
 void Matrix3x3MultiplyVectorTransposed(uint32_t out, uint32_t matrix, uint32_t vector, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t matrix3x3 = 0, vector3 = 0, vector3_2 = 0;
-	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
+	double y = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	vector3 = out;
 	matrix3x3 = matrix;
 	vector3_2 = vector;
 	t1 = x87_round((double)Matrix3x3_zx(matrix3x3) * (double)Vector3_z(vector3_2));
 	t2 = x87_round((double)Matrix3x3_zy(matrix3x3) * (double)Vector3_z(vector3_2));
-	f1 = x87_round(t2 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3) * (double)Vector3_y(vector3_2)) + x87_round((double)Matrix3x3_xy(matrix3x3) * (double)Vector3_x(vector3_2))));
+	y = x87_round(t2 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3) * (double)Vector3_y(vector3_2)) + x87_round((double)Matrix3x3_xy(matrix3x3) * (double)Vector3_x(vector3_2))));
 	t3 = x87_round((double)Matrix3x3_zz(matrix3x3) * (double)Vector3_z(vector3_2));
 	t4 = x87_round(t3 + x87_round(x87_round((double)Matrix3x3_yz(matrix3x3) * (double)Vector3_y(vector3_2)) + x87_round((double)Matrix3x3_xz(matrix3x3) * (double)Vector3_x(vector3_2))));
 	Vector3_x(vector3) = (float)x87_round(t1 + x87_round(x87_round((double)Matrix3x3_yx(matrix3x3) * (double)Vector3_y(vector3_2)) + x87_round((double)Matrix3x3_xx(matrix3x3) * (double)Vector3_x(vector3_2))));
-	Vector3_y(vector3) = (float)f1;
+	Vector3_y(vector3) = (float)y;
 	Vector3_z(vector3) = (float)t4;
 	*p_eax = vector3;
 	*p_ecx = vector3_2;
@@ -229,34 +229,34 @@ void Matrix3x3MultiplyVectorTransposed(uint32_t out, uint32_t matrix, uint32_t v
 uint32_t Matrix3x3Multiply(uint32_t out, uint32_t a, uint32_t b)
 {
 	uint32_t matrix3x3 = 0, matrix3x3_2 = 0, matrix3x3_3 = 0;
-	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0;
+	double xy = 0, yy = 0, zy = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0;
 
 	matrix3x3 = out;
 	matrix3x3_2 = a;
 	matrix3x3_3 = b;
 	t1 = x87_round((double)Matrix3x3_xz(matrix3x3_2) * (double)Matrix3x3_zx(matrix3x3_3));
 	t2 = x87_round((double)Matrix3x3_xz(matrix3x3_2) * (double)Matrix3x3_zy(matrix3x3_3));
-	f1 = x87_round(t2 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3))));
+	xy = x87_round(t2 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3))));
 	t3 = x87_round((double)Matrix3x3_xz(matrix3x3_2) * (double)Matrix3x3_zz(matrix3x3_3));
 	t4 = x87_round(t3 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3_2) * (double)Matrix3x3_yz(matrix3x3_3)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * (double)Matrix3x3_xz(matrix3x3_3))));
 	Matrix3x3_xx(matrix3x3) = (float)x87_round(t1 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3_2) * (double)Matrix3x3_yx(matrix3x3_3)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * (double)Matrix3x3_xx(matrix3x3_3))));
-	Matrix3x3_xy(matrix3x3) = (float)f1;
+	Matrix3x3_xy(matrix3x3) = (float)xy;
 	Matrix3x3_xz(matrix3x3) = (float)t4;
 	t5 = x87_round((double)Matrix3x3_yz(matrix3x3_2) * (double)Matrix3x3_zx(matrix3x3_3));
 	t6 = x87_round((double)Matrix3x3_yz(matrix3x3_2) * (double)Matrix3x3_zy(matrix3x3_3));
-	f1 = x87_round(t6 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_yx(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3))));
+	yy = x87_round(t6 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_yx(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3))));
 	t7 = x87_round((double)Matrix3x3_yz(matrix3x3_2) * (double)Matrix3x3_zz(matrix3x3_3));
 	t8 = x87_round(t7 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * (double)Matrix3x3_yz(matrix3x3_3)) + x87_round((double)Matrix3x3_yx(matrix3x3_2) * (double)Matrix3x3_xz(matrix3x3_3))));
 	Matrix3x3_yx(matrix3x3) = (float)x87_round(t5 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * (double)Matrix3x3_yx(matrix3x3_3)) + x87_round((double)Matrix3x3_yx(matrix3x3_2) * (double)Matrix3x3_xx(matrix3x3_3))));
-	Matrix3x3_yy(matrix3x3) = (float)f1;
+	Matrix3x3_yy(matrix3x3) = (float)yy;
 	Matrix3x3_yz(matrix3x3) = (float)t8;
 	t9 = x87_round((double)Matrix3x3_zz(matrix3x3_2) * (double)Matrix3x3_zx(matrix3x3_3));
 	t10 = x87_round((double)Matrix3x3_zz(matrix3x3_2) * (double)Matrix3x3_zy(matrix3x3_3));
-	f1 = x87_round(t10 + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_zx(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3))));
+	zy = x87_round(t10 + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_zx(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3))));
 	t11 = x87_round((double)Matrix3x3_zz(matrix3x3_2) * (double)Matrix3x3_zz(matrix3x3_3));
 	t12 = x87_round(t11 + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3_2) * (double)Matrix3x3_yz(matrix3x3_3)) + x87_round((double)Matrix3x3_zx(matrix3x3_2) * (double)Matrix3x3_xz(matrix3x3_3))));
 	Matrix3x3_zx(matrix3x3) = (float)x87_round(t9 + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3_2) * (double)Matrix3x3_yx(matrix3x3_3)) + x87_round((double)Matrix3x3_zx(matrix3x3_2) * (double)Matrix3x3_xx(matrix3x3_3))));
-	Matrix3x3_zy(matrix3x3) = (float)f1;
+	Matrix3x3_zy(matrix3x3) = (float)zy;
 	Matrix3x3_zz(matrix3x3) = (float)t12;
 	return matrix3x3;
 }
@@ -265,34 +265,34 @@ uint32_t Matrix3x3Multiply(uint32_t out, uint32_t a, uint32_t b)
 void Matrix3x3MultiplyTransposeRight(uint32_t out, uint32_t a, uint32_t b)
 {
 	uint32_t matrix3x3 = 0, matrix3x3_2 = 0, matrix3x3_3 = 0;
-	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0;
+	double xy = 0, yy = 0, zy = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0;
 
 	matrix3x3 = out;
 	matrix3x3_2 = a;
 	matrix3x3_3 = b;
 	t1 = x87_round((double)Matrix3x3_xz(matrix3x3_2) * (double)Matrix3x3_xz(matrix3x3_3));
 	t2 = x87_round((double)Matrix3x3_xz(matrix3x3_2) * (double)Matrix3x3_yz(matrix3x3_3));
-	f1 = x87_round(t2 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * (double)Matrix3x3_yx(matrix3x3_3))));
+	xy = x87_round(t2 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * (double)Matrix3x3_yx(matrix3x3_3))));
 	t3 = x87_round((double)Matrix3x3_xz(matrix3x3_2) * (double)Matrix3x3_zz(matrix3x3_3));
 	t4 = x87_round(t3 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3_2) * (double)Matrix3x3_zy(matrix3x3_3)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * (double)Matrix3x3_zx(matrix3x3_3))));
 	Matrix3x3_xx(matrix3x3) = (float)x87_round(t1 + x87_round(x87_round((double)Matrix3x3_xy(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * (double)Matrix3x3_xx(matrix3x3_3))));
-	Matrix3x3_xy(matrix3x3) = (float)f1;
+	Matrix3x3_xy(matrix3x3) = (float)xy;
 	Matrix3x3_xz(matrix3x3) = (float)t4;
 	t5 = x87_round((double)Matrix3x3_yz(matrix3x3_2) * (double)Matrix3x3_xz(matrix3x3_3));
 	t6 = x87_round((double)Matrix3x3_yz(matrix3x3_2) * (double)Matrix3x3_yz(matrix3x3_3));
-	f1 = x87_round(t6 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_yx(matrix3x3_2) * (double)Matrix3x3_yx(matrix3x3_3))));
+	yy = x87_round(t6 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_yx(matrix3x3_2) * (double)Matrix3x3_yx(matrix3x3_3))));
 	t7 = x87_round((double)Matrix3x3_yz(matrix3x3_2) * (double)Matrix3x3_zz(matrix3x3_3));
 	t8 = x87_round(t7 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * (double)Matrix3x3_zy(matrix3x3_3)) + x87_round((double)Matrix3x3_yx(matrix3x3_2) * (double)Matrix3x3_zx(matrix3x3_3))));
 	Matrix3x3_yx(matrix3x3) = (float)x87_round(t5 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3)) + x87_round((double)Matrix3x3_yx(matrix3x3_2) * (double)Matrix3x3_xx(matrix3x3_3))));
-	Matrix3x3_yy(matrix3x3) = (float)f1;
+	Matrix3x3_yy(matrix3x3) = (float)yy;
 	Matrix3x3_yz(matrix3x3) = (float)t8;
 	t9 = x87_round((double)Matrix3x3_zz(matrix3x3_2) * (double)Matrix3x3_xz(matrix3x3_3));
 	t10 = x87_round((double)Matrix3x3_zz(matrix3x3_2) * (double)Matrix3x3_yz(matrix3x3_3));
-	f1 = x87_round(t10 + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_zx(matrix3x3_2) * (double)Matrix3x3_yx(matrix3x3_3))));
+	zy = x87_round(t10 + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_zx(matrix3x3_2) * (double)Matrix3x3_yx(matrix3x3_3))));
 	t11 = x87_round((double)Matrix3x3_zz(matrix3x3_2) * (double)Matrix3x3_zz(matrix3x3_3));
 	t12 = x87_round(t11 + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3_2) * (double)Matrix3x3_zy(matrix3x3_3)) + x87_round((double)Matrix3x3_zx(matrix3x3_2) * (double)Matrix3x3_zx(matrix3x3_3))));
 	Matrix3x3_zx(matrix3x3) = (float)x87_round(t9 + x87_round(x87_round((double)Matrix3x3_zy(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3)) + x87_round((double)Matrix3x3_zx(matrix3x3_2) * (double)Matrix3x3_xx(matrix3x3_3))));
-	Matrix3x3_zy(matrix3x3) = (float)f1;
+	Matrix3x3_zy(matrix3x3) = (float)zy;
 	Matrix3x3_zz(matrix3x3) = (float)t12;
 }
 
@@ -300,34 +300,34 @@ void Matrix3x3MultiplyTransposeRight(uint32_t out, uint32_t a, uint32_t b)
 void Matrix3x3MultiplyTransposeLeft(uint32_t out, uint32_t a, uint32_t b)
 {
 	uint32_t matrix3x3 = 0, matrix3x3_2 = 0, matrix3x3_3 = 0;
-	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0;
+	double xy = 0, yy = 0, zy = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0;
 
 	matrix3x3 = out;
 	matrix3x3_2 = a;
 	matrix3x3_3 = b;
 	t1 = x87_round((double)Matrix3x3_zx(matrix3x3_2) * (double)Matrix3x3_zx(matrix3x3_3));
 	t2 = x87_round((double)Matrix3x3_zx(matrix3x3_2) * (double)Matrix3x3_zy(matrix3x3_3));
-	f1 = x87_round(t2 + x87_round(x87_round((double)Matrix3x3_yx(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3))));
+	xy = x87_round(t2 + x87_round(x87_round((double)Matrix3x3_yx(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3))));
 	t3 = x87_round((double)Matrix3x3_zx(matrix3x3_2) * (double)Matrix3x3_zz(matrix3x3_3));
 	t4 = x87_round(t3 + x87_round(x87_round((double)Matrix3x3_yx(matrix3x3_2) * (double)Matrix3x3_yz(matrix3x3_3)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * (double)Matrix3x3_xz(matrix3x3_3))));
 	Matrix3x3_xx(matrix3x3) = (float)x87_round(t1 + x87_round(x87_round((double)Matrix3x3_yx(matrix3x3_2) * (double)Matrix3x3_yx(matrix3x3_3)) + x87_round((double)Matrix3x3_xx(matrix3x3_2) * (double)Matrix3x3_xx(matrix3x3_3))));
-	Matrix3x3_xy(matrix3x3) = (float)f1;
+	Matrix3x3_xy(matrix3x3) = (float)xy;
 	Matrix3x3_xz(matrix3x3) = (float)t4;
 	t5 = x87_round((double)Matrix3x3_zy(matrix3x3_2) * (double)Matrix3x3_zx(matrix3x3_3));
 	t6 = x87_round((double)Matrix3x3_zy(matrix3x3_2) * (double)Matrix3x3_zy(matrix3x3_3));
-	f1 = x87_round(t6 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_xy(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3))));
+	yy = x87_round(t6 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_xy(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3))));
 	t7 = x87_round((double)Matrix3x3_zy(matrix3x3_2) * (double)Matrix3x3_zz(matrix3x3_3));
 	t8 = x87_round(t7 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * (double)Matrix3x3_yz(matrix3x3_3)) + x87_round((double)Matrix3x3_xy(matrix3x3_2) * (double)Matrix3x3_xz(matrix3x3_3))));
 	Matrix3x3_yx(matrix3x3) = (float)x87_round(t5 + x87_round(x87_round((double)Matrix3x3_yy(matrix3x3_2) * (double)Matrix3x3_yx(matrix3x3_3)) + x87_round((double)Matrix3x3_xy(matrix3x3_2) * (double)Matrix3x3_xx(matrix3x3_3))));
-	Matrix3x3_yy(matrix3x3) = (float)f1;
+	Matrix3x3_yy(matrix3x3) = (float)yy;
 	Matrix3x3_yz(matrix3x3) = (float)t8;
 	t9 = x87_round((double)Matrix3x3_zz(matrix3x3_2) * (double)Matrix3x3_zx(matrix3x3_3));
 	t10 = x87_round((double)Matrix3x3_zz(matrix3x3_2) * (double)Matrix3x3_zy(matrix3x3_3));
-	f1 = x87_round(t10 + x87_round(x87_round((double)Matrix3x3_yz(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_xz(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3))));
+	zy = x87_round(t10 + x87_round(x87_round((double)Matrix3x3_yz(matrix3x3_2) * (double)Matrix3x3_yy(matrix3x3_3)) + x87_round((double)Matrix3x3_xz(matrix3x3_2) * (double)Matrix3x3_xy(matrix3x3_3))));
 	t11 = x87_round((double)Matrix3x3_zz(matrix3x3_2) * (double)Matrix3x3_zz(matrix3x3_3));
 	t12 = x87_round(t11 + x87_round(x87_round((double)Matrix3x3_yz(matrix3x3_2) * (double)Matrix3x3_yz(matrix3x3_3)) + x87_round((double)Matrix3x3_xz(matrix3x3_2) * (double)Matrix3x3_xz(matrix3x3_3))));
 	Matrix3x3_zx(matrix3x3) = (float)x87_round(t9 + x87_round(x87_round((double)Matrix3x3_yz(matrix3x3_2) * (double)Matrix3x3_yx(matrix3x3_3)) + x87_round((double)Matrix3x3_xz(matrix3x3_2) * (double)Matrix3x3_xx(matrix3x3_3))));
-	Matrix3x3_zy(matrix3x3) = (float)f1;
+	Matrix3x3_zy(matrix3x3) = (float)zy;
 	Matrix3x3_zz(matrix3x3) = (float)t12;
 }
 
@@ -335,7 +335,7 @@ void Matrix3x3MultiplyTransposeLeft(uint32_t out, uint32_t a, uint32_t b)
 void Matrix4x4Multiply(uint32_t result, uint32_t left, uint32_t right)
 {
 	uint32_t matrix4x4 = 0, matrix4x4_2 = 0, matrix4x4_3 = 0;
-	double f2 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0, t22 = 0, t23 = 0, t24 = 0, t25 = 0, t26 = 0, t27 = 0, t28 = 0, t29 = 0, t30 = 0, t31 = 0, t32 = 0, t33 = 0, t34 = 0, t35 = 0, t36 = 0, t37 = 0, t38 = 0, t39 = 0, t40 = 0;
+	double translation_y = 0, xy = 0, yy = 0, zy = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0, t22 = 0, t23 = 0, t24 = 0, t25 = 0, t26 = 0, t27 = 0, t28 = 0, t29 = 0, t30 = 0, t31 = 0, t32 = 0, t33 = 0, t34 = 0, t35 = 0, t36 = 0, t37 = 0, t38 = 0, t39 = 0, t40 = 0;
 
 	matrix4x4 = result;
 	matrix4x4_2 = left;
@@ -347,12 +347,12 @@ void Matrix4x4Multiply(uint32_t result, uint32_t left, uint32_t right)
 	t5 = x87_round((double)Matrix4x4_xz(matrix4x4_2) * (double)Matrix4x4_zz(matrix4x4_3));
 	t6 = x87_round((double)Matrix4x4_xw(matrix4x4_2) * (double)Matrix4x4_translation_z(matrix4x4_3));
 	t7 = x87_round(t5 + x87_round(t6 + x87_round(x87_round((double)Matrix4x4_xx(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4_3)) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4_3)))));
-	f2 = x87_round(t3 + x87_round(t4 + x87_round(x87_round((double)Matrix4x4_xx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3)) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)))));
+	xy = x87_round(t3 + x87_round(t4 + x87_round(x87_round((double)Matrix4x4_xx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3)) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)))));
 	t8 = x87_round((double)Matrix4x4_xz(matrix4x4_2) * (double)Matrix4x4_zw(matrix4x4_3));
 	t9 = x87_round((double)Matrix4x4_xw(matrix4x4_2) * (double)Matrix4x4_translation_w(matrix4x4_3));
 	t10 = x87_round(t8 + x87_round(t9 + x87_round(x87_round((double)Matrix4x4_xx(matrix4x4_2) * (double)Matrix4x4_xw(matrix4x4_3)) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yw(matrix4x4_3)))));
 	Matrix4x4_xx(matrix4x4) = (float)x87_round(t1 + x87_round(t2 + x87_round(x87_round((double)Matrix4x4_xx(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4_3)) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4_3)))));
-	Matrix4x4_xy(matrix4x4) = (float)f2;
+	Matrix4x4_xy(matrix4x4) = (float)xy;
 	Matrix4x4_xz(matrix4x4) = (float)t7;
 	Matrix4x4_xw(matrix4x4) = (float)t10;
 	t11 = x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_zx(matrix4x4_3));
@@ -362,12 +362,12 @@ void Matrix4x4Multiply(uint32_t result, uint32_t left, uint32_t right)
 	t15 = x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_zz(matrix4x4_3));
 	t16 = x87_round((double)Matrix4x4_yw(matrix4x4_2) * (double)Matrix4x4_translation_z(matrix4x4_3));
 	t17 = x87_round(t15 + x87_round(t16 + x87_round(x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4_3)) + x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4_3)))));
-	f2 = x87_round(t13 + x87_round(t14 + x87_round(x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3)) + x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)))));
+	yy = x87_round(t13 + x87_round(t14 + x87_round(x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3)) + x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)))));
 	t18 = x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_zw(matrix4x4_3));
 	t19 = x87_round((double)Matrix4x4_yw(matrix4x4_2) * (double)Matrix4x4_translation_w(matrix4x4_3));
 	t20 = x87_round(t18 + x87_round(t19 + x87_round(x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xw(matrix4x4_3)) + x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yw(matrix4x4_3)))));
 	Matrix4x4_yx(matrix4x4) = (float)x87_round(t11 + x87_round(t12 + x87_round(x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4_3)) + x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4_3)))));
-	Matrix4x4_yy(matrix4x4) = (float)f2;
+	Matrix4x4_yy(matrix4x4) = (float)yy;
 	Matrix4x4_yz(matrix4x4) = (float)t17;
 	Matrix4x4_yw(matrix4x4) = (float)t20;
 	t21 = x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_zx(matrix4x4_3));
@@ -377,12 +377,12 @@ void Matrix4x4Multiply(uint32_t result, uint32_t left, uint32_t right)
 	t25 = x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_zz(matrix4x4_3));
 	t26 = x87_round((double)Matrix4x4_zw(matrix4x4_2) * (double)Matrix4x4_translation_z(matrix4x4_3));
 	t27 = x87_round(t25 + x87_round(t26 + x87_round(x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4_3)) + x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4_3)))));
-	f2 = x87_round(t23 + x87_round(t24 + x87_round(x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3)) + x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)))));
+	zy = x87_round(t23 + x87_round(t24 + x87_round(x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3)) + x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)))));
 	t28 = x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_zw(matrix4x4_3));
 	t29 = x87_round((double)Matrix4x4_zw(matrix4x4_2) * (double)Matrix4x4_translation_w(matrix4x4_3));
 	t30 = x87_round(t28 + x87_round(t29 + x87_round(x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xw(matrix4x4_3)) + x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yw(matrix4x4_3)))));
 	Matrix4x4_zx(matrix4x4) = (float)x87_round(t21 + x87_round(t22 + x87_round(x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4_3)) + x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4_3)))));
-	Matrix4x4_zy(matrix4x4) = (float)f2;
+	Matrix4x4_zy(matrix4x4) = (float)zy;
 	Matrix4x4_zz(matrix4x4) = (float)t27;
 	Matrix4x4_zw(matrix4x4) = (float)t30;
 	t31 = x87_round((double)Matrix4x4_translation_z(matrix4x4_2) * (double)Matrix4x4_zx(matrix4x4_3));
@@ -392,12 +392,12 @@ void Matrix4x4Multiply(uint32_t result, uint32_t left, uint32_t right)
 	t35 = x87_round((double)Matrix4x4_translation_z(matrix4x4_2) * (double)Matrix4x4_zz(matrix4x4_3));
 	t36 = x87_round((double)Matrix4x4_translation_w(matrix4x4_2) * (double)Matrix4x4_translation_z(matrix4x4_3));
 	t37 = x87_round(t35 + x87_round(t36 + x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4_3)) + x87_round((double)Matrix4x4_translation_y(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4_3)))));
-	f2 = x87_round(t33 + x87_round(t34 + x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3)) + x87_round((double)Matrix4x4_translation_y(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)))));
+	translation_y = x87_round(t33 + x87_round(t34 + x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3)) + x87_round((double)Matrix4x4_translation_y(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)))));
 	t38 = x87_round((double)Matrix4x4_translation_z(matrix4x4_2) * (double)Matrix4x4_zw(matrix4x4_3));
 	t39 = x87_round((double)Matrix4x4_translation_w(matrix4x4_2) * (double)Matrix4x4_translation_w(matrix4x4_3));
 	t40 = x87_round(t38 + x87_round(t39 + x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xw(matrix4x4_3)) + x87_round((double)Matrix4x4_translation_y(matrix4x4_2) * (double)Matrix4x4_yw(matrix4x4_3)))));
 	Matrix4x4_translation_x(matrix4x4) = (float)x87_round(t31 + x87_round(t32 + x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4_3)) + x87_round((double)Matrix4x4_translation_y(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4_3)))));
-	Matrix4x4_translation_y(matrix4x4) = (float)f2;
+	Matrix4x4_translation_y(matrix4x4) = (float)translation_y;
 	Matrix4x4_translation_z(matrix4x4) = (float)t37;
 	Matrix4x4_translation_w(matrix4x4) = (float)t40;
 }
@@ -407,42 +407,42 @@ void Matrix4x4Multiply(uint32_t result, uint32_t left, uint32_t right)
 void MatrixMultiply4x4(uint32_t result, uint32_t left, uint32_t right)
 {
 	uint32_t matrix4x4 = 0, matrix4x4_2 = 0, matrix4x4_3 = 0;
-	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0;
+	double translation_y = 0, xy = 0, yy = 0, zy = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0;
 
 	matrix4x4 = result;
 	matrix4x4_2 = left;
 	matrix4x4_3 = right;
 	t1 = x87_round((double)Matrix4x4_xz(matrix4x4_2) * (double)Matrix4x4_zx(matrix4x4_3));
 	t2 = x87_round((double)Matrix4x4_xz(matrix4x4_2) * (double)Matrix4x4_zy(matrix4x4_3));
-	f1 = x87_round(t2 + x87_round(x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)) + x87_round((double)Matrix4x4_xx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3))));
+	xy = x87_round(t2 + x87_round(x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)) + x87_round((double)Matrix4x4_xx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3))));
 	t3 = x87_round((double)Matrix4x4_xz(matrix4x4_2) * (double)Matrix4x4_zz(matrix4x4_3));
 	t4 = x87_round(t3 + x87_round(x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4_3)) + x87_round((double)Matrix4x4_xx(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4_3))));
 	Matrix4x4_xx(matrix4x4) = (float)x87_round(t1 + x87_round(x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4_3)) + x87_round((double)Matrix4x4_xx(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4_3))));
-	Matrix4x4_xy(matrix4x4) = (float)f1;
+	Matrix4x4_xy(matrix4x4) = (float)xy;
 	Matrix4x4_xz(matrix4x4) = (float)t4;
 	t5 = x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_zx(matrix4x4_3));
 	t6 = x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_zy(matrix4x4_3));
-	f1 = x87_round(t6 + x87_round(x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)) + x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3))));
+	yy = x87_round(t6 + x87_round(x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)) + x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3))));
 	t7 = x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_zz(matrix4x4_3));
 	t8 = x87_round(t7 + x87_round(x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4_3)) + x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4_3))));
 	Matrix4x4_yx(matrix4x4) = (float)x87_round(t5 + x87_round(x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4_3)) + x87_round((double)Matrix4x4_yx(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4_3))));
-	Matrix4x4_yy(matrix4x4) = (float)f1;
+	Matrix4x4_yy(matrix4x4) = (float)yy;
 	Matrix4x4_yz(matrix4x4) = (float)t8;
 	t9 = x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_zx(matrix4x4_3));
 	t10 = x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_zy(matrix4x4_3));
-	f1 = x87_round(t10 + x87_round(x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)) + x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3))));
+	zy = x87_round(t10 + x87_round(x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)) + x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3))));
 	t11 = x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_zz(matrix4x4_3));
 	t12 = x87_round(t11 + x87_round(x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4_3)) + x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4_3))));
 	Matrix4x4_zx(matrix4x4) = (float)x87_round(t9 + x87_round(x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4_3)) + x87_round((double)Matrix4x4_zx(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4_3))));
-	Matrix4x4_zy(matrix4x4) = (float)f1;
+	Matrix4x4_zy(matrix4x4) = (float)zy;
 	Matrix4x4_zz(matrix4x4) = (float)t12;
 	t13 = x87_round((double)Matrix4x4_translation_z(matrix4x4_2) * (double)Matrix4x4_zx(matrix4x4_3));
 	t14 = x87_round((double)Matrix4x4_translation_z(matrix4x4_2) * (double)Matrix4x4_zy(matrix4x4_3));
-	f1 = x87_round(t14 + x87_round(x87_round((double)Matrix4x4_translation_y(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)) + x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3)) + (double)Matrix4x4_translation_y(matrix4x4_3))));
+	translation_y = x87_round(t14 + x87_round(x87_round((double)Matrix4x4_translation_y(matrix4x4_2) * (double)Matrix4x4_yy(matrix4x4_3)) + x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xy(matrix4x4_3)) + (double)Matrix4x4_translation_y(matrix4x4_3))));
 	t15 = x87_round((double)Matrix4x4_translation_z(matrix4x4_2) * (double)Matrix4x4_zz(matrix4x4_3));
 	t16 = x87_round(t15 + x87_round(x87_round((double)Matrix4x4_translation_y(matrix4x4_2) * (double)Matrix4x4_yz(matrix4x4_3)) + x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xz(matrix4x4_3)) + (double)Matrix4x4_translation_z(matrix4x4_3))));
 	Matrix4x4_translation_x(matrix4x4) = (float)x87_round(t13 + x87_round(x87_round((double)Matrix4x4_translation_y(matrix4x4_2) * (double)Matrix4x4_yx(matrix4x4_3)) + x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4_2) * (double)Matrix4x4_xx(matrix4x4_3)) + (double)Matrix4x4_translation_x(matrix4x4_3))));
-	Matrix4x4_translation_y(matrix4x4) = (float)f1;
+	Matrix4x4_translation_y(matrix4x4) = (float)translation_y;
 	Matrix4x4_translation_z(matrix4x4) = (float)t16;
 	matrix4x4 = result;
 	Matrix4x4_xw(matrix4x4) = 0.0f;
@@ -456,18 +456,18 @@ void MatrixMultiply4x4(uint32_t result, uint32_t left, uint32_t right)
 void MatrixTransformPoint(uint32_t out, uint32_t point, uint32_t matrix)
 {
 	uint32_t matrix4x4 = 0, vector3 = 0, vector3_2 = 0;
-	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
+	double y = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	vector3 = out;
 	matrix4x4 = matrix;
 	vector3_2 = point;
 	t1 = x87_round((double)Vector3_z(vector3_2) * (double)Matrix4x4_zx(matrix4x4));
 	t2 = x87_round((double)Vector3_z(vector3_2) * (double)Matrix4x4_zy(matrix4x4));
-	f1 = x87_round(t2 + x87_round(x87_round((double)Vector3_y(vector3_2) * (double)Matrix4x4_yy(matrix4x4)) + x87_round(x87_round((double)Vector3_x(vector3_2) * (double)Matrix4x4_xy(matrix4x4)) + (double)Matrix4x4_translation_y(matrix4x4))));
+	y = x87_round(t2 + x87_round(x87_round((double)Vector3_y(vector3_2) * (double)Matrix4x4_yy(matrix4x4)) + x87_round(x87_round((double)Vector3_x(vector3_2) * (double)Matrix4x4_xy(matrix4x4)) + (double)Matrix4x4_translation_y(matrix4x4))));
 	t3 = x87_round((double)Vector3_z(vector3_2) * (double)Matrix4x4_zz(matrix4x4));
 	t4 = x87_round(t3 + x87_round(x87_round((double)Vector3_y(vector3_2) * (double)Matrix4x4_yz(matrix4x4)) + x87_round(x87_round((double)Vector3_x(vector3_2) * (double)Matrix4x4_xz(matrix4x4)) + (double)Matrix4x4_translation_z(matrix4x4))));
 	Vector3_x(vector3) = (float)x87_round(t1 + x87_round(x87_round((double)Vector3_y(vector3_2) * (double)Matrix4x4_yx(matrix4x4)) + x87_round(x87_round((double)Vector3_x(vector3_2) * (double)Matrix4x4_xx(matrix4x4)) + (double)Matrix4x4_translation_x(matrix4x4))));
-	Vector3_y(vector3) = (float)f1;
+	Vector3_y(vector3) = (float)y;
 	Vector3_z(vector3) = (float)t4;
 }
 
@@ -979,29 +979,29 @@ void Vector3AddScaled(uint32_t out, uint32_t base, uint32_t vector, uint32_t sca
 uint32_t Vector3Clamp(uint32_t eax, uint32_t vector, uint32_t minimum, uint32_t maximum)
 {
 	uint32_t minimum_2 = 0, vector3 = 0, z_2 = 0;
-	double f0 = 0, z = 0, t1 = 0;
+	double x = 0, y = 0, z = 0, t1 = 0;
 
 	vector3 = vector;
 	if (!((double)Vector3_x(vector3) < x87_float(minimum)))
 	{
 		if (!((double)Vector3_x(vector3) > x87_float(maximum)))
-			f0 = (double)Vector3_x(vector3);
+			x = (double)Vector3_x(vector3);
 		else
-			f0 = x87_float(maximum);
+			x = x87_float(maximum);
 	}
 	else
-		f0 = x87_float(minimum);
-	Vector3_x(vector3) = (float)f0;
+		x = x87_float(minimum);
+	Vector3_x(vector3) = (float)x;
 	if (!((double)Vector3_y(vector3) < x87_float(minimum)))
 	{
 		if (!((double)Vector3_y(vector3) > x87_float(maximum)))
-			f0 = (double)Vector3_y(vector3);
+			y = (double)Vector3_y(vector3);
 		else
-			f0 = x87_float(maximum);
+			y = x87_float(maximum);
 	}
 	else
-		f0 = x87_float(minimum);
-	Vector3_y(vector3) = (float)f0;
+		y = x87_float(minimum);
+	Vector3_y(vector3) = (float)y;
 	if ((double)Vector3_z(vector3) < x87_float(minimum))
 	{
 		minimum_2 = minimum;
@@ -1053,7 +1053,7 @@ void Matrix4x4MultiplyInto(uint32_t out, uint32_t a, uint32_t b)
 void Matrix4MultiplyAffine(uint32_t out, uint32_t a, uint32_t b)
 {
 	uint32_t matrix4x4 = 0, matrix4x4_2 = 0, matrix4x4_3 = 0;
-	double f0 = 0, f1 = 0;
+	double f0 = 0, f1 = 0, translation_z = 0;
 
 	matrix4x4 = a;
 	matrix4x4_2 = b;
@@ -1078,9 +1078,9 @@ void Matrix4MultiplyAffine(uint32_t out, uint32_t a, uint32_t b)
 	Matrix4x4_zz(matrix4x4_3) = (float)x87_round(f0 + f1);
 	Matrix4x4_translation_x(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_translation_x(matrix4x4) * (double)Matrix4x4_xx(matrix4x4_2)) + x87_round((double)Matrix4x4_translation_z(matrix4x4) * (double)Matrix4x4_zx(matrix4x4_2))) + x87_round((double)Matrix4x4_translation_y(matrix4x4) * (double)Matrix4x4_yx(matrix4x4_2))) + (double)Matrix4x4_translation_x(matrix4x4_2));
 	Matrix4x4_translation_y(matrix4x4_3) = (float)x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zy(matrix4x4_2) * (double)Matrix4x4_translation_z(matrix4x4)) + x87_round((double)Matrix4x4_yy(matrix4x4_2) * (double)Matrix4x4_translation_y(matrix4x4))) + x87_round((double)Matrix4x4_xy(matrix4x4_2) * (double)Matrix4x4_translation_x(matrix4x4))) + (double)Matrix4x4_translation_y(matrix4x4_2));
-	f0 = x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_translation_z(matrix4x4)) + x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_translation_y(matrix4x4))) + x87_round((double)Matrix4x4_xz(matrix4x4_2) * (double)Matrix4x4_translation_x(matrix4x4))) + (double)Matrix4x4_translation_z(matrix4x4_2));
+	translation_z = x87_round(x87_round(x87_round(x87_round((double)Matrix4x4_zz(matrix4x4_2) * (double)Matrix4x4_translation_z(matrix4x4)) + x87_round((double)Matrix4x4_yz(matrix4x4_2) * (double)Matrix4x4_translation_y(matrix4x4))) + x87_round((double)Matrix4x4_xz(matrix4x4_2) * (double)Matrix4x4_translation_x(matrix4x4))) + (double)Matrix4x4_translation_z(matrix4x4_2));
 	Matrix4x4_translation_w(matrix4x4_3) = 1.0;
-	Matrix4x4_translation_z(matrix4x4_3) = (float)f0;
+	Matrix4x4_translation_z(matrix4x4_3) = (float)translation_z;
 }
 
 /* Computes the same 4x4 matrix product as Matrix4x4MultiplyInto but stores the result transposed; called
@@ -1475,7 +1475,7 @@ uint32_t MatrixSetEulerAngles(uint32_t out, uint32_t heading, uint32_t pitch, ui
 {
 	uint32_t matrix3x3 = 0;
 	float stack_1FFFF4 = 0, stack_1FFFF8 = 0, stack_1FFFFC = 0;
-	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0, t1 = 0, t2 = 0, t3 = 0;
+	double f0 = 0, f1 = 0, f3 = 0, f4 = 0, yz = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	matrix3x3 = out;
 	f0 = x87_round(x87_float(heading) * 0.017453292f);
@@ -1484,19 +1484,19 @@ uint32_t MatrixSetEulerAngles(uint32_t out, uint32_t heading, uint32_t pitch, ui
 	stack_1FFFFC = (float)x87_cos(f0);
 	f0 = x87_sin(f0);
 	f1 = x87_cos(stack_1FFFF8);
-	f2 = x87_sin(stack_1FFFF8);
+	yz = x87_sin(stack_1FFFF8);
 	f3 = x87_cos(stack_1FFFF4);
 	f4 = x87_sin(stack_1FFFF4);
 	stack_1FFFF8 = (float)f4;
-	f4 = x87_round(f4 * f2);
+	f4 = x87_round(f4 * yz);
 	Matrix3x3_xx(matrix3x3) = (float)x87_round(x87_round(f4 * f0) + x87_round(f3 * stack_1FFFFC));
-	stack_1FFFF4 = (float)x87_round(f3 * f2);
+	stack_1FFFF4 = (float)x87_round(f3 * yz);
 	Matrix3x3_xy(matrix3x3) = (float)x87_round(x87_round((double)stack_1FFFF8 * stack_1FFFFC) - x87_round(stack_1FFFF4 * f0));
 	Matrix3x3_xz(matrix3x3) = (float)x87_round(f1 * f0);
 	Matrix3x3_yx(matrix3x3) = (float)-x87_round(stack_1FFFF8 * f1);
 	Matrix3x3_yy(matrix3x3) = (float)x87_round(f3 * f1);
 	t1 = f4;
-	Matrix3x3_yz(matrix3x3) = (float)f2;
+	Matrix3x3_yz(matrix3x3) = (float)yz;
 	t2 = f3;
 	t3 = x87_round(t1 * stack_1FFFFC);
 	Matrix3x3_zx(matrix3x3) = (float)x87_round(t3 - x87_round(t2 * f0));
@@ -1588,18 +1588,18 @@ uint32_t MatrixRotateX(uint32_t matrix, uint32_t angle)
 {
 	uint32_t matrix3x3 = 0;
 	float stack_1FFFFC = 0;
-	double f0 = 0, f1 = 0, t1 = 0;
+	double f0 = 0, xy = 0, yy = 0, t1 = 0;
 
 	f0 = x87_float(angle);
 	matrix3x3 = matrix;
 	stack_1FFFFC = (float)x87_sin(f0);
 	f0 = x87_cos(f0);
-	f1 = x87_round(x87_round(f0 * (double)Matrix3x3_xy(matrix3x3)) - x87_round(stack_1FFFFC * (double)Matrix3x3_xz(matrix3x3)));
+	xy = x87_round(x87_round(f0 * (double)Matrix3x3_xy(matrix3x3)) - x87_round(stack_1FFFFC * (double)Matrix3x3_xz(matrix3x3)));
 	Matrix3x3_xz(matrix3x3) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_xz(matrix3x3)) + x87_round(stack_1FFFFC * (double)Matrix3x3_xy(matrix3x3)));
-	Matrix3x3_xy(matrix3x3) = (float)f1;
-	f1 = x87_round(x87_round(f0 * (double)Matrix3x3_yy(matrix3x3)) - x87_round(stack_1FFFFC * (double)Matrix3x3_yz(matrix3x3)));
+	Matrix3x3_xy(matrix3x3) = (float)xy;
+	yy = x87_round(x87_round(f0 * (double)Matrix3x3_yy(matrix3x3)) - x87_round(stack_1FFFFC * (double)Matrix3x3_yz(matrix3x3)));
 	Matrix3x3_yz(matrix3x3) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_yz(matrix3x3)) + x87_round(stack_1FFFFC * (double)Matrix3x3_yy(matrix3x3)));
-	Matrix3x3_yy(matrix3x3) = (float)f1;
+	Matrix3x3_yy(matrix3x3) = (float)yy;
 	t1 = x87_round(x87_round(f0 * (double)Matrix3x3_zy(matrix3x3)) - x87_round(stack_1FFFFC * (double)Matrix3x3_zz(matrix3x3)));
 	Matrix3x3_zz(matrix3x3) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_zz(matrix3x3)) + x87_round(stack_1FFFFC * (double)Matrix3x3_zy(matrix3x3)));
 	Matrix3x3_zy(matrix3x3) = (float)t1;
@@ -1612,18 +1612,18 @@ void MatrixRotateY(uint32_t matrix, uint32_t angle)
 {
 	uint32_t matrix3x3 = 0;
 	float stack_1FFFFC = 0;
-	double f0 = 0, f1 = 0, t1 = 0;
+	double f0 = 0, xz = 0, yz = 0, t1 = 0;
 
 	f0 = x87_float(angle);
 	matrix3x3 = matrix;
 	stack_1FFFFC = (float)x87_sin(f0);
 	f0 = x87_cos(f0);
-	f1 = x87_round(x87_round(f0 * (double)Matrix3x3_xz(matrix3x3)) - x87_round(stack_1FFFFC * (double)Matrix3x3_xx(matrix3x3)));
+	xz = x87_round(x87_round(f0 * (double)Matrix3x3_xz(matrix3x3)) - x87_round(stack_1FFFFC * (double)Matrix3x3_xx(matrix3x3)));
 	Matrix3x3_xx(matrix3x3) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_xx(matrix3x3)) + x87_round(stack_1FFFFC * (double)Matrix3x3_xz(matrix3x3)));
-	Matrix3x3_xz(matrix3x3) = (float)f1;
-	f1 = x87_round(x87_round(f0 * (double)Matrix3x3_yz(matrix3x3)) - x87_round(stack_1FFFFC * (double)Matrix3x3_yx(matrix3x3)));
+	Matrix3x3_xz(matrix3x3) = (float)xz;
+	yz = x87_round(x87_round(f0 * (double)Matrix3x3_yz(matrix3x3)) - x87_round(stack_1FFFFC * (double)Matrix3x3_yx(matrix3x3)));
 	Matrix3x3_yx(matrix3x3) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_yx(matrix3x3)) + x87_round(stack_1FFFFC * (double)Matrix3x3_yz(matrix3x3)));
-	Matrix3x3_yz(matrix3x3) = (float)f1;
+	Matrix3x3_yz(matrix3x3) = (float)yz;
 	t1 = x87_round(x87_round(f0 * (double)Matrix3x3_zz(matrix3x3)) - x87_round(stack_1FFFFC * (double)Matrix3x3_zx(matrix3x3)));
 	Matrix3x3_zx(matrix3x3) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_zx(matrix3x3)) + x87_round(stack_1FFFFC * (double)Matrix3x3_zz(matrix3x3)));
 	Matrix3x3_zz(matrix3x3) = (float)t1;
@@ -1635,18 +1635,18 @@ uint32_t MatrixRotateZ(uint32_t matrix, uint32_t angle)
 {
 	uint32_t matrix3x3 = 0;
 	float stack_1FFFFC = 0;
-	double f0 = 0, f1 = 0, t1 = 0;
+	double f0 = 0, xx = 0, yx = 0, t1 = 0;
 
 	f0 = x87_float(angle);
 	matrix3x3 = matrix;
 	stack_1FFFFC = (float)x87_sin(f0);
 	f0 = x87_cos(f0);
-	f1 = x87_round(x87_round(f0 * (double)Matrix3x3_xx(matrix3x3)) - x87_round(stack_1FFFFC * (double)Matrix3x3_xy(matrix3x3)));
+	xx = x87_round(x87_round(f0 * (double)Matrix3x3_xx(matrix3x3)) - x87_round(stack_1FFFFC * (double)Matrix3x3_xy(matrix3x3)));
 	Matrix3x3_xy(matrix3x3) = (float)x87_round(x87_round(stack_1FFFFC * (double)Matrix3x3_xx(matrix3x3)) + x87_round(f0 * (double)Matrix3x3_xy(matrix3x3)));
-	Matrix3x3_xx(matrix3x3) = (float)f1;
-	f1 = x87_round(x87_round(f0 * (double)Matrix3x3_yx(matrix3x3)) - x87_round(stack_1FFFFC * (double)Matrix3x3_yy(matrix3x3)));
+	Matrix3x3_xx(matrix3x3) = (float)xx;
+	yx = x87_round(x87_round(f0 * (double)Matrix3x3_yx(matrix3x3)) - x87_round(stack_1FFFFC * (double)Matrix3x3_yy(matrix3x3)));
 	Matrix3x3_yy(matrix3x3) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_yy(matrix3x3)) + x87_round(stack_1FFFFC * (double)Matrix3x3_yx(matrix3x3)));
-	Matrix3x3_yx(matrix3x3) = (float)f1;
+	Matrix3x3_yx(matrix3x3) = (float)yx;
 	t1 = x87_round(x87_round(f0 * (double)Matrix3x3_zx(matrix3x3)) - x87_round(stack_1FFFFC * (double)Matrix3x3_zy(matrix3x3)));
 	Matrix3x3_zy(matrix3x3) = (float)x87_round(x87_round(f0 * (double)Matrix3x3_zy(matrix3x3)) + x87_round(stack_1FFFFC * (double)Matrix3x3_zx(matrix3x3)));
 	Matrix3x3_zx(matrix3x3) = (float)t1;
@@ -1863,7 +1863,7 @@ void Vector3Normalize(uint32_t vector)
 {
 	uint32_t vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 	float stack = 0, stack_8 = 0;
-	double f0 = 0, f1 = 0, t1 = 0;
+	double f0 = 0, y = 0, t1 = 0;
 
 	vector3 = vector;
 	vector3_2 = vector;
@@ -1874,10 +1874,10 @@ void Vector3Normalize(uint32_t vector)
 	stack = (float)x87_round(1.0 / stack_8);
 	vector3 = vector;
 	vector3_3 = vector;
-	f1 = x87_round((double)Vector3_y(vector3) * stack);
+	y = x87_round((double)Vector3_y(vector3) * stack);
 	t1 = x87_round((double)Vector3_z(vector3) * stack);
 	Vector3_x(vector3_3) = (float)x87_round((double)Vector3_x(vector3) * stack);
-	Vector3_y(vector3_3) = (float)f1;
+	Vector3_y(vector3_3) = (float)y;
 	Vector3_z(vector3_3) = (float)t1;
 }
 
@@ -1887,7 +1887,7 @@ double Vector3NormalizeReturnLength(uint32_t result, uint32_t vector)
 {
 	uint32_t vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 	float stack = 0, stack_8 = 0;
-	double f0 = 0, f1 = 0, t1 = 0;
+	double f0 = 0, y = 0, t1 = 0;
 
 	vector3 = vector;
 	vector3_2 = vector;
@@ -1898,10 +1898,10 @@ double Vector3NormalizeReturnLength(uint32_t result, uint32_t vector)
 		stack = (float)x87_round(1.0 / stack_8);
 		vector3 = vector;
 		vector3_3 = result;
-		f1 = x87_round((double)Vector3_y(vector3) * stack);
+		y = x87_round((double)Vector3_y(vector3) * stack);
 		t1 = x87_round((double)Vector3_z(vector3) * stack);
 		Vector3_x(vector3_3) = (float)x87_round((double)Vector3_x(vector3) * stack);
-		Vector3_y(vector3_3) = (float)f1;
+		Vector3_y(vector3_3) = (float)y;
 		Vector3_z(vector3_3) = (float)t1;
 		f0 = stack_8;
 		return f0;

@@ -512,7 +512,7 @@ void vcPadClearPresses(uint32_t port, uint32_t *p_eax, uint32_t *p_edx, uint32_t
    then is no press. What fills the four pads after the ports' is not read yet. */
 uint32_t vcPadUpdate(void)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, vc_pad_playback_is_open = 0;
 	uint32_t stack = 0, stack_C = 0, stack_10 = 0, stack_14 = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 	double f0 = 0;
@@ -557,9 +557,9 @@ uint32_t vcPadUpdate(void)
 			}
 			if (esi <= stack_C && edx - 4u < (uint32_t)vcPadRecordingPadCount)
 			{
-				eax = vcPadPlaybackReadFrame(ebx);
+				vc_pad_playback_is_open = vcPadPlaybackReadFrame(ebx);
 				edx = stack_14;
-				vcPadPlaybackIsOpen = eax;
+				vcPadPlaybackIsOpen = vc_pad_playback_is_open;
 			}
 			if ((uint32_t)vcPadPlaybackIsOpen == 0u)
 			{
@@ -675,7 +675,7 @@ void vcPadSetDeadZones(uint32_t stick, uint32_t button)
    arg3; recording starts only with vcPadRecordSetActive. */
 uint32_t vcPadRecordOpen(uint32_t name, uint32_t pad_count)
 {
-	uint32_t eax = 0, name_2 = 0;
+	uint32_t name_2 = 0, vc_pad_record_is_open = 0;
 	uint32_t stack_C = 0;
 
 	vcPadRecordingPadCount = pad_count;
@@ -684,10 +684,10 @@ uint32_t vcPadRecordOpen(uint32_t name, uint32_t pad_count)
 		stack_C = vcInputRecordingFileName;
 	else
 		stack_C = name_2;
-	eax = vcFileCreateSuccess(stack_C);
-	vcPadRecordIsOpen = eax;
+	vc_pad_record_is_open = vcFileCreateSuccess(stack_C);
+	vcPadRecordIsOpen = vc_pad_record_is_open;
 	vcPadRecordActive = 0u;
-	return eax;
+	return vc_pad_record_is_open;
 }
 
 /* Closes the recording being made. */
@@ -710,7 +710,7 @@ uint32_t vcPadRecordClose(uint32_t edx)
    state. */
 uint32_t vcPadPlaybackOpen(uint32_t arg0, uint32_t name, uint32_t data_buffer, uint32_t buffer_size, uint32_t pad_count, uint32_t stop_on_input)
 {
-	uint32_t buffer_size_2 = 0, data_buffer_2 = 0, eax = 0, ebx = 0;
+	uint32_t buffer_size_2 = 0, data_buffer_2 = 0, eax = 0, ebx = 0, vc_pad_playback_is_open = 0;
 
 	ebx = 0u;
 	if (arg0 != 0u)
@@ -724,13 +724,13 @@ uint32_t vcPadPlaybackOpen(uint32_t arg0, uint32_t name, uint32_t data_buffer, u
 				eax = name;
 				if (eax == ebx || MEM8(eax) == ebx)
 					eax = vcInputRecordingFileName;
-				eax = vcFileReadCheckedBlock(eax, data_buffer_2, buffer_size_2);
+				vc_pad_playback_is_open = vcFileReadCheckedBlock(eax, data_buffer_2, buffer_size_2);
 				vcPadPlaybackInputTime = ebx;
 				vcPadPlaybackActive = ebx;
 				vcPadRecordingPadCount = pad_count;
 				vcPadPlaybackStopOnInput = stop_on_input;
-				vcPadPlaybackIsOpen = eax;
-				return eax;
+				vcPadPlaybackIsOpen = vc_pad_playback_is_open;
+				return vc_pad_playback_is_open;
 			}
 		}
 	}

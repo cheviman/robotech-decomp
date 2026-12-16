@@ -324,7 +324,7 @@ uint32_t vcMaterial_Reload(uint32_t file, uint32_t version, uint32_t object)
    reference on each of its four textures. Hands back the new material. */
 uint32_t vcMaterial_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, handle_2 = 0;
+	uint32_t ebx = 0, edi = 0, esi = 0, handle_2 = 0, vc_object_cache_data = 0;
 	uint32_t t1 = 0;
 
 	handle_2 = handle;
@@ -359,9 +359,9 @@ uint32_t vcMaterial_Copy(uint32_t handle, uint32_t source)
 		return ebx;
 	}
 	vcObjectCacheHandle = handle_2;
-	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-	vcObjectCacheData = eax;
-	ebx = eax;
+	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+	vcObjectCacheData = vc_object_cache_data;
+	ebx = vc_object_cache_data;
 	x86_rep_movs32(ebx, source, 0x2Cu);
 	esi = ebx + 0x50u;
 	edi = 4u;
@@ -378,7 +378,7 @@ uint32_t vcMaterial_Copy(uint32_t handle, uint32_t source)
 /* Puts a texture in one of the material's slots (+0x50), taking a reference and releasing the one there. */
 uint32_t vcMaterialSetTexture(uint32_t handle, uint32_t index, uint32_t object_handle)
 {
-	uint32_t eax = 0, esi = 0, handle_2 = 0, index_2 = 0, object_handle_2 = 0;
+	uint32_t eax = 0, esi = 0, handle_2 = 0, index_2 = 0, object_handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -388,9 +388,9 @@ uint32_t vcMaterialSetTexture(uint32_t handle, uint32_t index, uint32_t object_h
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			esi = vc_object_cache_data;
 		}
 	}
 	else
@@ -432,7 +432,7 @@ void vcMaterialSetOpacity(uint32_t material, uint32_t opacity)
 /* The texture in one of the material's slots. */
 uint32_t vcMaterialGetTexture(uint32_t handle, uint32_t index)
 {
-	uint32_t eax = 0, handle_2 = 0;
+	uint32_t handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 == vcObjectCacheHandle)
@@ -440,9 +440,9 @@ uint32_t vcMaterialGetTexture(uint32_t handle, uint32_t index)
 	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		return MEM32(index * 4u + 0x50u);
 	vcObjectCacheHandle = handle_2;
-	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-	vcObjectCacheData = eax;
-	return MEM32(eax + index * 4u + 0x50u);
+	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+	vcObjectCacheData = vc_object_cache_data;
+	return MEM32(vc_object_cache_data + index * 4u + 0x50u);
 }
 
 void vcMaterial_Create_entry(void)

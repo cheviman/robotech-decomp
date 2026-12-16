@@ -172,7 +172,7 @@ uint32_t vcShadowQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
    maximum). */
 uint32_t ShadowBoundsUpdate(uint32_t handle, uint32_t rotation, uint32_t position)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, vc_object_cache_data = 0;
 	uint32_t saved_rotation = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0;
 
@@ -188,9 +188,9 @@ uint32_t ShadowBoundsUpdate(uint32_t handle, uint32_t rotation, uint32_t positio
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			esi = vc_object_cache_data;
 		}
 	}
 	else
@@ -297,7 +297,7 @@ void vcShadow_Register(uint32_t edx)
    its box (+0x60 to +0x74) to the radius and puts it in the scene (SceneObjectInsertBoundsAndHitBounds). */
 void ShadowBoundsInitialize(uint32_t handle, uint32_t ground, uint32_t radius, uint32_t max_height)
 {
-	uint32_t eax = 0, ecx = 0, esi = 0, ground_2 = 0, handle_2 = 0, ignored = 0, ignored_3 = 0;
+	uint32_t eax = 0, ecx = 0, esi = 0, ground_2 = 0, handle_2 = 0, ignored = 0, ignored_3 = 0, vc_object_cache_data = 0;
 	double f0 = 0;
 
 	handle_2 = handle;
@@ -308,9 +308,9 @@ void ShadowBoundsInitialize(uint32_t handle, uint32_t ground, uint32_t radius, u
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			esi = vc_object_cache_data;
 		}
 	}
 	else
@@ -355,7 +355,7 @@ typedef volatile struct
 uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, uint32_t radius, uint32_t height_limit, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
 	ShadowCreateForObject_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, esi = 0, frame = 0, ground_object_2 = 0, ignored = 0, ignored_3 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, esi = 0, frame = 0, ground_object_2 = 0, ignored = 0, ignored_3 = 0, vc_object_cache_handle = 0;
 	uint32_t saved_scene_object = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0;
 
@@ -370,22 +370,22 @@ uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, ui
 		return 0u;
 	}
 	eax = vcObjectCreate(0x14u);
-	ebp = eax;
-	if (ebp != vcObjectCacheHandle)
+	vc_object_cache_handle = eax;
+	if (vc_object_cache_handle != vcObjectCacheHandle)
 	{
-		if (ebp == 0u || (ebp & ~0xFFFFFFu) != 0u)
+		if (vc_object_cache_handle == 0u || (vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 			ebx = 0u;
 		else
 		{
-			ecx = vcClassByType(ebp >> 16);
-			vcObjectCacheHandle = ebp;
-			ebx = MEM32((ebp & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+			ecx = vcClassByType(vc_object_cache_handle >> 16);
+			vcObjectCacheHandle = vc_object_cache_handle;
+			ebx = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
 			vcObjectCacheData = ebx;
 		}
 	}
 	else
 		ebx = vcObjectCacheData;
-	ShadowBoundsInitialize(ebp, ground_object_2, radius, height_limit);
+	ShadowBoundsInitialize(vc_object_cache_handle, ground_object_2, radius, height_limit);
 	local->at_14[0] = 0x3F800000u;
 	local->at_14[1] = 0u;
 	local->at_14[2] = 0u;
@@ -395,10 +395,10 @@ uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, ui
 	local->at_14[6] = 0u;
 	local->at_14[7] = 0u;
 	local->at_14[8] = 0x3F800000u;
-	SceneObjectSetTransform(ebp, frame + 0x14u, arg4);
+	SceneObjectSetTransform(vc_object_cache_handle, frame + 0x14u, arg4);
 	esi = saved_scene_object;
-	vcSceneObjectAttach(ebp, esi, 0xFFFFFFFFu);
-	vcObjectRelease(ebp);
+	vcSceneObjectAttach(vc_object_cache_handle, esi, 0xFFFFFFFFu);
+	vcObjectRelease(vc_object_cache_handle);
 	MEM32(ebx + 0xDCu) = esi;
 	MEM32(ebx + 0x190u) = 1u;
 	x86_rep_stos32(frame + 0x78u, 0u, 0x10u);
@@ -442,7 +442,7 @@ uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, ui
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	g_esp = g_esp + 0xB8u;
-	return ebp;
+	return vc_object_cache_handle;
 }
 
 /* Sets +0x190 (visible) of the vcShadow a handle names (nothing for no handle): vcShadow's maker leaves
@@ -452,28 +452,28 @@ uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, ui
    word was found. */
 uint32_t vcShadowSetVisible(uint32_t handle, uint32_t visible)
 {
-	uint32_t eax = 0;
+	uint32_t eax = 0, handle_2 = 0, vc_object_cache_data = 0;
 
-	eax = handle;
-	if (eax == 0u)
-		return eax;
-	if (eax == vcObjectCacheHandle)
+	handle_2 = handle;
+	if (handle_2 == 0u)
+		return handle_2;
+	if (handle_2 == vcObjectCacheHandle)
 	{
 		eax = vcObjectCacheData;
 		MEM32(eax + 0x190u) = visible;
 		return eax;
 	}
-	if ((eax & ~0xFFFFFFu) == 0u)
+	if ((handle_2 & ~0xFFFFFFu) == 0u)
 	{
-		vcObjectCacheHandle = eax;
-		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
-		vcObjectCacheData = eax;
-		MEM32(eax + 0x190u) = visible;
-		return eax;
+		vcObjectCacheHandle = handle_2;
+		vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+		vcObjectCacheData = vc_object_cache_data;
+		MEM32(vc_object_cache_data + 0x190u) = visible;
+		return vc_object_cache_data;
 	}
-	eax = 0u;
+	handle_2 = 0u;
 	MEM32(0x190u) = visible;
-	return eax;
+	return handle_2;
 }
 
 /* When 0x248DC4 is set, releases the three shadow fill objects at 0x248DC8, 0x248DCC and 0x248DD0
@@ -495,7 +495,7 @@ uint32_t ShadowFillMaterialRelease(uint32_t edx)
    marking 0x248DC4 initialized. */
 uint32_t ShadowFillMaterialCreate(uint32_t edx)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, ignored = 0, object_handle = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, ignored = 0, object_handle = 0, shadow_fill_material = 0;
 
 	edi = 0u;
 	ShadowMaterialsMade = 0u;
@@ -505,13 +505,13 @@ uint32_t ShadowFillMaterialCreate(uint32_t edx)
 	if (eax != 0u)
 	{
 		eax = vcObjectCreate(2u);
-		ebx = eax;
-		ShadowFillMaterial = ebx;
-		if (ebx != edi)
+		shadow_fill_material = eax;
+		ShadowFillMaterial = shadow_fill_material;
+		if (shadow_fill_material != edi)
 		{
 			vcObjectCacheResolve(&eax, &ignored);
 			esi = eax;
-			vcObjectSetName(ebx, ShadowFillMaterialText_VA);
+			vcObjectSetName(shadow_fill_material, ShadowFillMaterialText_VA);
 			ebx = 0x3F800000u;
 			MEM32(esi) = edi;
 			MEM32(esi + 4u) = edi;
@@ -593,7 +593,7 @@ typedef volatile struct
 uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 {
 	vcShadowDraw_Locals *local = NULL;
-	uint32_t camera_2 = 0, camera_3 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t camera_2 = 0, camera_3 = 0, d3_d_dirty_flags = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t saved_item = 0, saved_camera = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
@@ -626,17 +626,17 @@ uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 		eax = vcObjectCacheData;
 		esi = eax;
 	}
-	ecx = MEM32(esi + 0xDCu);
-	if (ecx != edx)
+	vc_object_cache_handle = MEM32(esi + 0xDCu);
+	if (vc_object_cache_handle != edx)
 	{
-		if (ecx == 0u || (ecx & ~0xFFFFFFu) != 0u)
+		if (vc_object_cache_handle == 0u || (vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 			local->at_24 = 0u;
 		else
 		{
-			vcObjectCacheHandle = ecx;
-			ecx = MEM32((ecx & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
-			vcObjectCacheData = ecx;
-			local->at_24 = ecx;
+			vcObjectCacheHandle = vc_object_cache_handle;
+			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			local->at_24 = vc_object_cache_data;
 		}
 	}
 	else
@@ -755,9 +755,9 @@ uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 	eax = 0x103u;
 	if (vcRenderTextureStageStates(21) != 0x103u)
 	{
-		ecx = D3D__DirtyFlags | 0x400u;
+		d3_d_dirty_flags = D3D__DirtyFlags | 0x400u;
 		vcRenderTextureStageStates(21) = eax;
-		D3D__DirtyFlags = ecx;
+		D3D__DirtyFlags = d3_d_dirty_flags;
 		D3D__TextureState(21) = eax;
 	}
 	eax = 0x20000u;

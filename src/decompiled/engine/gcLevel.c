@@ -138,7 +138,7 @@ typedef volatile struct
 uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32_t version, uint32_t level_record)
 {
 	gcLevel_Load_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, frame = 0, gc_level = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, root_objects = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, file_object = 0, frame = 0, gc_level = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, level_music = 0, root_objects = 0, root_objects_2 = 0;
 	uint32_t stack_B4 = 0, stack_C8 = 0, stack_D0 = 0, saved_level_record = 0, saved_version = 0, saved_file = 0, saved_level_handle = 0;
 	float stack_B0 = 0;
 	uint32_t t4 = 0, t5 = 0;
@@ -175,9 +175,9 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 	else
 	{
 		esi = saved_file;
-		eax = vcObjectLoad(esi);
+		file_object = vcObjectLoad(esi);
 		gc_level = saved_level_record;
-		gcLevel_file_object(gc_level) = eax;
+		gcLevel_file_object(gc_level) = file_object;
 	}
 	ebx = saved_level_handle;
 	eax = vcObjectGetName(ebx);
@@ -319,9 +319,9 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 	eax = gc_level + 0x164u;
 	if (t5 == 0u)
 		eax = gc_level + 0x124u;
-	eax = vcObjectGet(0x1Bu, eax);
-	LevelMusic = eax;
-	if (eax == 0u)
+	level_music = vcObjectGet(0x1Bu, eax);
+	LevelMusic = level_music;
+	if (level_music == 0u)
 	{
 		eax = vcObjectGetName(saved_level_handle);
 		x86_call(crt_strncpy, 0x0002781Bu, 3, frame + 0x2Cu, eax, 0x7Fu);
@@ -329,8 +329,8 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 		eax = x86_call(crt_strstr, 0x00027832u, 2, frame + 0x2Cu, LevelFileSuffix_VA);
 		if (eax != 0u)
 			MEM8(eax) = 0u;
-		eax = vcObjectGet(0x1Bu, frame + 0x2Cu);
-		LevelMusic = eax;
+		level_music = vcObjectGet(0x1Bu, frame + 0x2Cu);
+		LevelMusic = level_music;
 	}
 	LevelAmbientColorSet(gc_level + 0x58u);
 	ColorSetObjectColor(gc_level + 0x68u);
@@ -341,19 +341,19 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 	LevelFogColor = gcLevel_fog_color(gc_level);
 	LevelNearPlane = gcLevel_near_plane(gc_level);
 	LevelFarPlane = gcLevel_far_plane(gc_level);
-	GameObjectLoad(esi, &eax, &ignored_3);
-	gcLevel_root_objects(gc_level) = eax;
-	if (eax != 0u)
+	GameObjectLoad(esi, &root_objects, &ignored_3);
+	gcLevel_root_objects(gc_level) = root_objects;
+	if (root_objects != 0u)
 	{
-		if (eax != GameObjectLastHandle)
-			GameObjectFromHandle(eax, &eax, &ignored_2, &ignored_3);
+		if (root_objects != GameObjectLastHandle)
+			GameObjectFromHandle(root_objects, &eax, &ignored_2, &ignored_3);
 		else
 			eax = GameObjectLastObject;
-		root_objects = gcLevel_root_objects(gc_level);
+		root_objects_2 = gcLevel_root_objects(gc_level);
 		local->at_0[0] = 0u;
 		local->at_0[1] = 0u;
 		local->at_0[2] = 0u;
-		GameObjectSetPlacement(root_objects, frame, eax + 0x7Cu);
+		GameObjectSetPlacement(root_objects_2, frame, eax + 0x7Cu);
 	}
 	if (LevelFogOn == 0u)
 		RenderDeviceClearVertexShaderConstant();

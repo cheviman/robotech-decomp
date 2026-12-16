@@ -213,7 +213,7 @@ uint32_t vcSpline_Create(uint32_t edx)
 uint32_t vcSpline_Copy(uint32_t handle, uint32_t source)
 {
 	uint8_t eax_2 = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, handle_2 = 0, nodes = 0, vc_spline = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, handle_2 = 0, nodes = 0, vc_object_cache_data = 0, vc_spline = 0;
 
 	handle_2 = handle;
 	if (handle_2 == vcObjectCacheHandle)
@@ -261,9 +261,9 @@ uint32_t vcSpline_Copy(uint32_t handle, uint32_t source)
 		return ebx;
 	}
 	vcObjectCacheHandle = handle_2;
-	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-	vcObjectCacheData = eax;
-	ebx = eax;
+	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+	vcObjectCacheData = vc_object_cache_data;
+	ebx = vc_object_cache_data;
 	vc_spline = source;
 	x86_rep_movs32(ebx, vc_spline, 0xBu);
 	if (MEM32(ebx + 0x28u) != 0u)
@@ -288,7 +288,7 @@ uint32_t vcSpline_Copy(uint32_t handle, uint32_t source)
    has nodes, makes their array and reads them (SplineLoadNodes). Hands back 1. */
 uint32_t vcSpline_Load(uint32_t file, uint32_t object)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, file_2 = 0, node_count = 0, vc_spline = 0;
+	uint32_t eax = 0, edx = 0, file_2 = 0, node_count = 0, nodes = 0, vc_spline = 0;
 
 	vc_spline = object;
 	file_2 = file;
@@ -303,10 +303,10 @@ uint32_t vcSpline_Load(uint32_t file, uint32_t object)
 		g_edx = edx;
 		x86_call(crt_malloc, 0x0012F52Bu, 1, node_count * 0x2Cu);
 		eax = g_eax;
-		ecx = eax;
+		nodes = eax;
 		node_count = vcSpline_node_count(vc_spline);
-		vcSpline_nodes(vc_spline) = ecx;
-		SplineLoadNodes(node_count, ecx, file_2);
+		vcSpline_nodes(vc_spline) = nodes;
+		SplineLoadNodes(node_count, nodes, file_2);
 	}
 	return 1u;
 }
@@ -315,7 +315,7 @@ uint32_t vcSpline_Load(uint32_t file, uint32_t object)
    nodes, stride 0x2C, offsets 0/0xC/0x18) to it with BoxAddVertices. */
 void SplineComputeBounds(uint32_t handle)
 {
-	uint32_t eax = 0, edi = 0, esi = 0, handle_2 = 0;
+	uint32_t edi = 0, esi = 0, handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -325,9 +325,9 @@ void SplineComputeBounds(uint32_t handle)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			edi = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			edi = vc_object_cache_data;
 		}
 	}
 	else

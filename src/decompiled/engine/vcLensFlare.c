@@ -98,25 +98,25 @@ uint32_t vcLensFlare_GetSize(uint32_t object, uint32_t what)
    sprites of its five pictures. Hands back 1. */
 uint32_t vcLensFlare_Reload(uint32_t handle, uint32_t file)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, esi = 0, file_2 = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, file_2 = 0, vc_object_cache_handle = 0;
 	uint32_t saved_handle = 0;
 
 	saved_handle = handle;
 	file_2 = file;
 	vcFileSkip(file_2, 0xCu);
-	esi = saved_handle;
+	vc_object_cache_handle = saved_handle;
 	edi = 0xCu;
 	do
 	{
-		if (esi != vcObjectCacheHandle)
+		if (vc_object_cache_handle != vcObjectCacheHandle)
 		{
-			if (esi == 0u || (esi & ~0xFFFFFFu) != 0u)
+			if (vc_object_cache_handle == 0u || (vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 				eax = 0u;
 			else
 			{
-				ecx = vcClassByType(esi >> 16);
-				vcObjectCacheHandle = esi;
-				eax = MEM32((esi & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+				ecx = vcClassByType(vc_object_cache_handle >> 16);
+				vcObjectCacheHandle = vc_object_cache_handle;
+				eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
 				vcObjectCacheData = eax;
 			}
 		}
@@ -132,7 +132,7 @@ uint32_t vcLensFlare_Reload(uint32_t handle, uint32_t file)
    sets that place's quad to the picture's size, centred. */
 void LensFlareElementSetObject(uint32_t handle, uint32_t picture, uint32_t slot)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, handle_2 = 0, ignored = 0, ignored_3 = 0, picture_2 = 0, slot_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, handle_2 = 0, ignored = 0, ignored_3 = 0, picture_2 = 0, slot_2 = 0, vc_object_cache_data = 0;
 	uint32_t stack = 0;
 
 	handle_2 = handle;
@@ -143,9 +143,9 @@ void LensFlareElementSetObject(uint32_t handle, uint32_t picture, uint32_t slot)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			ebx = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			ebx = vc_object_cache_data;
 		}
 	}
 	else
@@ -275,7 +275,7 @@ typedef volatile struct
 void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_esi)
 {
 	LensFlareDraw_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t stack_78 = 0;
 	float stack = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
@@ -285,17 +285,17 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 	local = (LensFlareDraw_Locals *)XBOX_PTR(frame);
 	local->at_74 = handle;
 	local->at_78.u = view;
-	eax = local->at_74;
-	if (eax != vcObjectCacheHandle)
+	vc_object_cache_handle = local->at_74;
+	if (vc_object_cache_handle != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (vc_object_cache_handle == 0u || (vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 			local->at_14[1] = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			local->at_14[1] = eax;
+			vcObjectCacheHandle = vc_object_cache_handle;
+			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			local->at_14[1] = vc_object_cache_data;
 		}
 		edi = local->at_14[1];
 	}

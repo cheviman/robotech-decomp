@@ -2913,7 +2913,7 @@ void AIAssignBFOActionInit(uint32_t action, uint32_t entry)
    GameObjectFromHandle. */
 void AIAssignBFOActionApply(uint32_t edi)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, entity_ai = 0, entity_ai_2 = 0, esi = 0, ignored = 0, ignored_2 = 0, object = 0, target = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, entity_ai = 0, entity_ai_2 = 0, esi = 0, ignored = 0, ignored_2 = 0, object = 0, target = 0, target_type = 0, target_type_2 = 0;
 	uint32_t stack = 0;
 
 	ebp = 0u;
@@ -3027,16 +3027,16 @@ void AIAssignBFOActionApply(uint32_t edi)
 			if ((int32_t)MEM32(edi + 0x58u) < (int32_t)ebp)
 			{
 				EntityAI_assigned_target(entity_ai_2) = AIAssignBFOAction_object(edi);
-				eax = MEM32(edi + 0x58u);
+				target_type = MEM32(edi + 0x58u);
 				EntityAI_target_flags(entity_ai_2) = ebp;
-				EntityAI_target_type(entity_ai_2) = eax;
+				EntityAI_target_type(entity_ai_2) = target_type;
 				Action_done(edi) = 1u;
 				return;
 			}
 			EntityAI_target_flags(entity_ai_2) = AIAssignBFOAction_flags(edi);
-			ecx = MEM32(edi + 0x58u);
+			target_type_2 = MEM32(edi + 0x58u);
 			EntityAI_assigned_target(entity_ai_2) = ebp;
-			EntityAI_target_type(entity_ai_2) = ecx;
+			EntityAI_target_type(entity_ai_2) = target_type_2;
 			Action_done(edi) = 1u;
 			return;
 		}
@@ -4365,11 +4365,11 @@ uint32_t CompleteObjectiveAction_Load(uint32_t file, uint32_t type, uint32_t ver
 /* The CompleteObjectiveAction type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t CompleteObjectiveAction_Startup(void)
 {
-	uint32_t eax = 0;
+	uint32_t complete_objective_action_sound = 0;
 
-	eax = ObjectCreateFromDefinition(LoadSaveCompleteSWavText_VA);
-	CompleteObjectiveActionSound = eax;
-	return eax;
+	complete_objective_action_sound = ObjectCreateFromDefinition(LoadSaveCompleteSWavText_VA);
+	CompleteObjectiveActionSound = complete_objective_action_sound;
+	return complete_objective_action_sound;
 }
 
 /* The CompleteObjectiveAction type's last release (GameObjectTypeRelease): lets go of what its objects
@@ -5299,17 +5299,17 @@ void AIAssignPathActionAssignTarget(uint32_t esi)
 		{
 			eax = vcRandom();
 			edx = x86_urem64(0u, eax, ebx);
-			eax = 0u;
+			chosen = 0u;
 			if ((int32_t)ebp < (int32_t)edi)
 			{
 				do
 				{
-					if ((int32_t)edx <= (int32_t)MEM32(frame + 4u + eax * 4u))
+					if ((int32_t)edx <= (int32_t)MEM32(frame + 4u + chosen * 4u))
 						break;
-					eax++;
-				} while ((int32_t)eax < (int32_t)edi);
+					chosen++;
+				} while ((int32_t)chosen < (int32_t)edi);
 			}
-			AIAssignPathAction_chosen(esi) = eax;
+			AIAssignPathAction_chosen(esi) = chosen;
 		}
 	}
 	if (MEM32(esi + AIAssignPathAction_chosen(esi) * 3u * 4u + 0x50u) == ebp)

@@ -289,7 +289,7 @@ uint32_t ScreenElementSendDraw(uint32_t element, uint32_t screen)
    2; at 0 going down it stops. */
 uint32_t ScreenFadeElementUpdate(uint32_t entry, uint32_t element)
 {
-	uint32_t direction = 0, ebx = 0, ecx = 0, edx = 0, game_object_entry = 0, screen_fade_element = 0;
+	uint32_t alpha = 0, alpha_2 = 0, direction = 0, ebx = 0, game_object_entry = 0, screen_fade_element = 0;
 	double f0 = 0;
 
 	screen_fade_element = element;
@@ -304,9 +304,9 @@ uint32_t ScreenFadeElementUpdate(uint32_t entry, uint32_t element)
 	f0 = (double)(int32_t)ScreenFadeElement_time(screen_fade_element);
 	if (ScreenFadeElement_time(screen_fade_element) < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
-	edx = ScreenFadeElement_alpha(screen_fade_element) + x87_ftol(x87_round(x87_round(255.0 / x87_round(f0 * 0.03030303f)) * (double)(int32_t)direction));
-	ScreenFadeElement_alpha(screen_fade_element) = edx;
-	game_object_entry = edx;
+	alpha = ScreenFadeElement_alpha(screen_fade_element) + x87_ftol(x87_round(x87_round(255.0 / x87_round(f0 * 0.03030303f)) * (double)(int32_t)direction));
+	ScreenFadeElement_alpha(screen_fade_element) = alpha;
+	game_object_entry = alpha;
 	if (direction != 1u)
 	{
 		if (direction == 0xFFFFFFFFu && (int32_t)game_object_entry <= (int32_t)ebx)
@@ -317,7 +317,7 @@ uint32_t ScreenFadeElementUpdate(uint32_t entry, uint32_t element)
 		}
 		return game_object_entry;
 	}
-	ecx = 0xFFu;
+	alpha_2 = 0xFFu;
 	if ((int32_t)game_object_entry < 0xFF)
 	{
 		if (direction == 0xFFFFFFFFu && (int32_t)game_object_entry <= (int32_t)ebx)
@@ -331,11 +331,11 @@ uint32_t ScreenFadeElementUpdate(uint32_t entry, uint32_t element)
 	if ((uint32_t)ScreenFadeElement_mode(screen_fade_element) != 2u)
 	{
 		GameObjectEntry_update(entry) = ebx;
-		ScreenFadeElement_alpha(screen_fade_element) = ecx;
+		ScreenFadeElement_alpha(screen_fade_element) = alpha_2;
 		return game_object_entry;
 	}
 	ScreenFadeElement_direction(screen_fade_element) = -1;
-	ScreenFadeElement_alpha(screen_fade_element) = ecx;
+	ScreenFadeElement_alpha(screen_fade_element) = alpha_2;
 	return game_object_entry;
 }
 
@@ -421,7 +421,7 @@ void ScreenFadeElement_Register(uint32_t family)
    colour with mode 1 (alpha 255, going down). */
 void ScreenFadeElementSet(uint32_t element, uint32_t mode, uint32_t colour, uint32_t time_ms)
 {
-	uint32_t ecx = 0, edx = 0, ignored = 0, ignored_2 = 0, mode_2 = 0, screen_fade_element = 0, screen_fade_element_handle = 0;
+	uint32_t alpha = 0, ecx = 0, ignored = 0, ignored_2 = 0, mode_2 = 0, screen_fade_element = 0, screen_fade_element_handle = 0;
 	uint32_t t1 = 0, t2 = 0;
 
 	screen_fade_element_handle = element;
@@ -432,13 +432,13 @@ void ScreenFadeElementSet(uint32_t element, uint32_t mode, uint32_t colour, uint
 	mode_2 = mode;
 	ScreenFadeElement_colour(screen_fade_element) = colour;
 	ScreenFadeElement_time(screen_fade_element) = time_ms;
-	edx = 0u;
+	alpha = 0u;
 	ScreenFadeElement_mode(screen_fade_element) = mode_2;
 	t1 = mode_2;
 	ecx = t1;
 	if (t1 == 0u)
 	{
-		ScreenFadeElement_alpha(screen_fade_element) = edx;
+		ScreenFadeElement_alpha(screen_fade_element) = alpha;
 		ScreenFadeElement_direction(screen_fade_element) = 1;
 		return;
 	}
@@ -452,7 +452,7 @@ void ScreenFadeElementSet(uint32_t element, uint32_t mode, uint32_t colour, uint
 	}
 	if (ecx != 1u)
 		return;
-	ScreenFadeElement_alpha(screen_fade_element) = edx;
+	ScreenFadeElement_alpha(screen_fade_element) = alpha;
 	ScreenFadeElement_direction(screen_fade_element) = 1;
 }
 
@@ -501,7 +501,7 @@ void RectDrawBorderFrame(uint32_t esi, uint32_t edi)
 	RectDrawBorderFrame_Locals *local = NULL;
 	uint32_t frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
 	float stack = 0, stack_28 = 0;
-	double f0 = 0;
+	double f0 = 0, height = 0, width = 0;
 
 	g_esp = g_esp - 0x20u;
 	frame = g_esp;
@@ -522,19 +522,19 @@ void RectDrawBorderFrame(uint32_t esi, uint32_t edi)
 			QuadDrawClipped(ScrolledTextBottomLeftSprite_VA, float_to_bits((float)(double)(int32_t)local->at_0[0]), float_to_bits((float)x87_round((double)(int32_t)local->at_0[3] - 16.0)), &ignored, &ignored_2, &ignored_3);
 		}
 		vcSprite_height(ScrolledTextTopEdgeSprite_VA) = 16.0;
-		f0 = x87_round(stack_28 - 32.0);
+		width = x87_round(stack_28 - 32.0);
 		vcSprite_height(ScrolledTextBottomEdgeSprite_VA) = 16.0;
-		vcSprite_width(ScrolledTextTopEdgeSprite_VA) = (float)f0;
-		stack_28 = (float)f0;
-		vcSprite_width(ScrolledTextBottomEdgeSprite_VA) = (float)f0;
+		vcSprite_width(ScrolledTextTopEdgeSprite_VA) = (float)width;
+		stack_28 = (float)width;
+		vcSprite_width(ScrolledTextBottomEdgeSprite_VA) = (float)width;
 		if (ScrolledTextElement_border_a(edi) != 0u)
 			QuadDrawClipped(ScrolledTextTopEdgeSprite_VA, float_to_bits((float)x87_round((double)(int32_t)local->at_0[0] + 16.0)), float_to_bits((float)(double)(int32_t)local->at_0[1]), &ignored, &ignored_2, &ignored_3);
 		if (ScrolledTextElement_border_b(edi) != 0u && ScrolledTextElement_chosen(edi) != 0u)
 			QuadDrawClipped(ScrolledTextBottomEdgeSprite_VA, float_to_bits((float)x87_round((double)(int32_t)local->at_0[0] + 16.0)), float_to_bits((float)x87_round((double)(int32_t)local->at_0[3] - 16.0)), &ignored, &ignored_2, &ignored_3);
 		vcSprite_width(ScrolledTextSideEdgeSprite_VA) = 16.0;
-		f0 = x87_round(stack - 32.0);
-		stack = (float)f0;
-		vcSprite_height(ScrolledTextSideEdgeSprite_VA) = (float)f0;
+		height = x87_round(stack - 32.0);
+		stack = (float)height;
+		vcSprite_height(ScrolledTextSideEdgeSprite_VA) = (float)height;
 		if (ScrolledTextElement_border_d(edi) != 0u)
 			QuadDrawRotated(ScrolledTextSideEdgeSprite_VA, float_to_bits((float)x87_round((double)(int32_t)local->at_0[2] + 1.0)), float_to_bits((float)x87_round((double)(int32_t)local->at_0[3] - 16.0)), 0x43340000u, &ignored, &ignored_2);
 		if (ScrolledTextElement_border_c(edi) != 0u)
@@ -557,11 +557,11 @@ void RectDrawBorderFrame(uint32_t esi, uint32_t edi)
 			QuadDrawClipped(ScrolledTextOverlayBottomRightSprite_VA, float_to_bits((float)x87_round((double)(int32_t)local->at_0[2] - 16.0)), float_to_bits((float)x87_round((double)(int32_t)local->at_0[3] - 16.0)), &ignored, &ignored_2, &ignored_3);
 			QuadDrawClipped(ScrolledTextOverlayBottomLeftSprite_VA, float_to_bits((float)(double)(int32_t)local->at_0[0]), float_to_bits((float)x87_round((double)(int32_t)local->at_0[3] - 16.0)), &ignored, &ignored_2, &ignored_3);
 		}
-		f0 = stack_28;
+		width = stack_28;
 		vcSprite_height(ScrolledTextOverlayTopEdgeSprite_VA) = 16.0;
-		vcSprite_width(ScrolledTextOverlayTopEdgeSprite_VA) = (float)f0;
+		vcSprite_width(ScrolledTextOverlayTopEdgeSprite_VA) = (float)width;
 		vcSprite_height(ScrolledTextOverlayBottomEdgeSprite_VA) = 16.0;
-		vcSprite_width(ScrolledTextOverlayBottomEdgeSprite_VA) = (float)f0;
+		vcSprite_width(ScrolledTextOverlayBottomEdgeSprite_VA) = (float)width;
 		if (ScrolledTextElement_border_a(edi) != 0u)
 			QuadDrawClipped(ScrolledTextOverlayTopEdgeSprite_VA, float_to_bits((float)x87_round((double)(int32_t)local->at_0[0] + 16.0)), float_to_bits((float)(double)(int32_t)local->at_0[1]), &ignored, &ignored_2, &ignored_3);
 		if (ScrolledTextElement_border_b(edi) != 0u && ScrolledTextElement_chosen(edi) != 0u)
@@ -594,7 +594,7 @@ void RectDrawBorderFrame(uint32_t esi, uint32_t edi)
    then flags the element in edi and calls SoundSlotPlayBuffer when 0x20F78C is set. */
 void ScrolledTextElementStart(uint32_t eax, uint32_t esi, uint32_t edi, uint32_t screen_start)
 {
-	uint32_t eax_2 = 0, ebx = 0, flags = 0, screen_element_start = 0;
+	uint32_t eax_2 = 0, ebx = 0, flags = 0, flags_2 = 0, screen_element_start = 0;
 
 	screen_element_start = screen_start;
 	ScreenElementInitialize(eax, screen_element_start, 0u);
@@ -614,23 +614,23 @@ void ScrolledTextElementStart(uint32_t eax, uint32_t esi, uint32_t edi, uint32_t
 	if (ScreenElementStart_own(screen_element_start) == 1u || (uint32_t)ScrolledTextOpeningAnimated == eax_2)
 	{
 		ScrolledTextElement_opened(esi) = (uint32_t)ScreenElement_rect(esi)[3] - ScreenElement_rect(esi)[1];
-		eax_2 = GameObjectEntry_flags(edi) | ebx;
+		flags = GameObjectEntry_flags(edi) | ebx;
 		GameObjectEntry_next_state(edi) = ebx;
-		GameObjectEntry_flags(edi) = eax_2;
+		GameObjectEntry_flags(edi) = flags;
 		return;
 	}
 	eax_2 = GameIsPaused();
 	if (eax_2 != 0u)
 	{
-		eax_2 = GameObjectEntry_flags(edi) | ebx;
+		flags = GameObjectEntry_flags(edi) | ebx;
 		GameObjectEntry_next_state(edi) = ebx;
-		GameObjectEntry_flags(edi) = eax_2;
+		GameObjectEntry_flags(edi) = flags;
 		return;
 	}
-	flags = GameObjectEntry_flags(edi);
+	flags_2 = GameObjectEntry_flags(edi);
 	GameObjectEntry_next_state(edi) = eax_2;
 	eax_2 = MenuCursorSound;
-	GameObjectEntry_flags(edi) = flags | ebx;
+	GameObjectEntry_flags(edi) = flags_2 | ebx;
 	if (eax_2 == 0u || (uint32_t)ScrolledTextOpenSoundPlayed != 0u)
 		return;
 	SoundSlotPlayBuffer(eax_2);
@@ -665,7 +665,7 @@ typedef volatile struct
 void ScrolledTextElementDrawOpening(uint32_t eax, uint32_t ebx)
 {
 	ScrolledTextElementDrawOpening_Locals *local = NULL;
-	uint32_t eax_2 = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, opened = 0, scrolled_text_element = 0;
+	uint32_t edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, opened = 0, opened_2 = 0, scrolled_text_element = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
@@ -676,13 +676,13 @@ void ScrolledTextElementDrawOpening(uint32_t eax, uint32_t ebx)
 	ScrolledTextElement_opened(scrolled_text_element) += 0x20u;
 	esi = scrolled_text_element + 4u;
 	vcRectCopy(frame, esi);
-	opened = ScrolledTextElement_opened(scrolled_text_element);
+	opened_2 = ScrolledTextElement_opened(scrolled_text_element);
 	edx = ScreenElement_rect(scrolled_text_element)[1];
-	local->at_C = opened + local->at_4;
-	eax_2 = ScreenElement_rect(scrolled_text_element)[3] - edx;
-	if ((int32_t)eax_2 < (int32_t)opened)
+	local->at_C = opened_2 + local->at_4;
+	opened = ScreenElement_rect(scrolled_text_element)[3] - edx;
+	if ((int32_t)opened < (int32_t)opened_2)
 	{
-		ScrolledTextElement_opened(scrolled_text_element) = eax_2;
+		ScrolledTextElement_opened(scrolled_text_element) = opened;
 		GameObjectEntry_flags(ebx) |= 1u;
 		GameObjectEntry_next_state(ebx) = 1;
 		vcRectCopy(frame, esi);
@@ -772,41 +772,41 @@ typedef volatile struct
 uint32_t ScrolledTextElement_Startup(void)
 {
 	ScrolledTextElement_Startup_Locals *local = NULL;
-	uint32_t eax = 0, edx = 0, frame = 0, ignored = 0;
+	uint32_t eax = 0, edx = 0, frame = 0, ignored = 0, scrolled_text_fill_texture = 0, scrolled_text_overlay_fill_texture = 0, texture = 0;
 
 	g_esp = g_esp - 0x20u;
 	frame = g_esp;
 	local = (ScrolledTextElement_Startup_Locals *)XBOX_PTR(frame);
-	eax = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextA_VA);
-	vcSprite_texture(ScrolledTextTopLeftSprite_VA) = eax;
+	texture = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextA_VA);
+	vcSprite_texture(ScrolledTextTopLeftSprite_VA) = texture;
 	vcRectSet(frame, 0u, 0x52u, 0x10u, 0x62u);
 	UiElementSetBoundsFromObject(ignored, ScrolledTextTopLeftSprite_VA, vcSprite_texture(ScrolledTextTopLeftSprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextA_VA);
-	vcSprite_texture(ScrolledTextTopRightSprite_VA) = eax;
+	texture = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextA_VA);
+	vcSprite_texture(ScrolledTextTopRightSprite_VA) = texture;
 	vcRectSet(frame, 0x20u, 0x52u, 0x30u, 0x62u);
 	UiElementSetBoundsFromObject(ignored, ScrolledTextTopRightSprite_VA, vcSprite_texture(ScrolledTextTopRightSprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextA_VA);
-	vcSprite_texture(ScrolledTextBottomLeftSprite_VA) = eax;
+	texture = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextA_VA);
+	vcSprite_texture(ScrolledTextBottomLeftSprite_VA) = texture;
 	vcRectSet(frame, 0u, 0x6Fu, 0x10u, 0x7Fu);
 	UiElementSetBoundsFromObject(ignored, ScrolledTextBottomLeftSprite_VA, vcSprite_texture(ScrolledTextBottomLeftSprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextA_VA);
-	vcSprite_texture(ScrolledTextBottomRightSprite_VA) = eax;
+	texture = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextA_VA);
+	vcSprite_texture(ScrolledTextBottomRightSprite_VA) = texture;
 	vcRectSet(frame, 0x20u, 0x6Fu, 0x30u, 0x7Fu);
 	UiElementSetBoundsFromObject(ignored, ScrolledTextBottomRightSprite_VA, vcSprite_texture(ScrolledTextBottomRightSprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextB_VA);
-	vcSprite_texture(ScrolledTextSideEdgeSprite_VA) = eax;
+	texture = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextB_VA);
+	vcSprite_texture(ScrolledTextSideEdgeSprite_VA) = texture;
 	vcRectSet(frame, 0u, 0x62u, 0x10u, 0x6Fu);
 	UiElementSetBoundsFromObject(ignored, ScrolledTextSideEdgeSprite_VA, vcSprite_texture(ScrolledTextSideEdgeSprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextB_VA);
-	vcSprite_texture(ScrolledTextTopEdgeSprite_VA) = eax;
+	texture = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextB_VA);
+	vcSprite_texture(ScrolledTextTopEdgeSprite_VA) = texture;
 	vcRectSet(frame, 0x10u, 0x52u, 0x20u, 0x62u);
 	UiElementSetBoundsFromObject(ignored, ScrolledTextTopEdgeSprite_VA, vcSprite_texture(ScrolledTextTopEdgeSprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextB_VA);
-	vcSprite_texture(ScrolledTextBottomEdgeSprite_VA) = eax;
+	texture = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextB_VA);
+	vcSprite_texture(ScrolledTextBottomEdgeSprite_VA) = texture;
 	vcRectSet(frame, 0x10u, 0x6Fu, 0x20u, 0x7Fu);
 	UiElementSetBoundsFromObject(ignored, ScrolledTextBottomEdgeSprite_VA, vcSprite_texture(ScrolledTextBottomEdgeSprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextC_VA);
-	ScrolledTextFillTexture = eax;
+	scrolled_text_fill_texture = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextC_VA);
+	ScrolledTextFillTexture = scrolled_text_fill_texture;
 	vcRectSet(frame, 0x10u, 0x62u, 0x20u, 0x6Fu);
 	UiElementSetBoundsFromObject(ignored, ScrolledTextShadeSprite_VA, ScrolledTextFillTexture, frame, 0u, 0u);
 	UiElementSetColor(ScrolledTextShadeSprite_VA, 0x96000000u);
@@ -814,36 +814,36 @@ uint32_t ScrolledTextElement_Startup(void)
 	edx = local->at_10[3] - local->at_10[1];
 	vcSprite_width(ScrolledTextShadeSprite_VA) = (float)(double)(int32_t)(local->at_10[2] - local->at_10[0]);
 	vcSprite_height(ScrolledTextShadeSprite_VA) = (float)(double)(int32_t)edx;
-	eax = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextA_VA);
-	vcSprite_texture(ScrolledTextOverlayTopLeftSprite_VA) = eax;
+	texture = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextA_VA);
+	vcSprite_texture(ScrolledTextOverlayTopLeftSprite_VA) = texture;
 	vcRectSet(frame, 0x33u, 0x52u, 0x43u, 0x62u);
 	UiElementSetBoundsFromObject(ignored, ScrolledTextOverlayTopLeftSprite_VA, vcSprite_texture(ScrolledTextOverlayTopLeftSprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextA_VA);
-	vcSprite_texture(ScrolledTextOverlayTopRightSprite_VA) = eax;
+	texture = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextA_VA);
+	vcSprite_texture(ScrolledTextOverlayTopRightSprite_VA) = texture;
 	vcRectSet(frame, 0x4Du, 0x52u, 0x5Du, 0x62u);
 	UiElementSetBoundsFromObject(ignored, ScrolledTextOverlayTopRightSprite_VA, vcSprite_texture(ScrolledTextOverlayTopRightSprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextA_VA);
-	vcSprite_texture(ScrolledTextOverlayBottomLeftSprite_VA) = eax;
+	texture = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextA_VA);
+	vcSprite_texture(ScrolledTextOverlayBottomLeftSprite_VA) = texture;
 	vcRectSet(frame, 0x33u, 0x6Fu, 0x43u, 0x7Fu);
 	UiElementSetBoundsFromObject(ignored, ScrolledTextOverlayBottomLeftSprite_VA, vcSprite_texture(ScrolledTextOverlayBottomLeftSprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextA_VA);
-	vcSprite_texture(ScrolledTextOverlayBottomRightSprite_VA) = eax;
+	texture = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextA_VA);
+	vcSprite_texture(ScrolledTextOverlayBottomRightSprite_VA) = texture;
 	vcRectSet(frame, 0x4Du, 0x6Fu, 0x5Du, 0x7Fu);
 	UiElementSetBoundsFromObject(ignored, ScrolledTextOverlayBottomRightSprite_VA, vcSprite_texture(ScrolledTextOverlayBottomRightSprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextB_VA);
-	vcSprite_texture(ScrolledTextOverlaySideEdgeSprite_VA) = eax;
+	texture = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextB_VA);
+	vcSprite_texture(ScrolledTextOverlaySideEdgeSprite_VA) = texture;
 	vcRectSet(frame, 0x33u, 0x62u, 0x43u, 0x6Fu);
 	UiElementSetBoundsFromObject(ignored, ScrolledTextOverlaySideEdgeSprite_VA, vcSprite_texture(ScrolledTextOverlaySideEdgeSprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextB_VA);
-	vcSprite_texture(ScrolledTextOverlayTopEdgeSprite_VA) = eax;
+	texture = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextB_VA);
+	vcSprite_texture(ScrolledTextOverlayTopEdgeSprite_VA) = texture;
 	vcRectSet(frame, 0x43u, 0x52u, 0x4Du, 0x62u);
 	UiElementSetBoundsFromObject(ignored, ScrolledTextOverlayTopEdgeSprite_VA, vcSprite_texture(ScrolledTextOverlayTopEdgeSprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextB_VA);
-	vcSprite_texture(ScrolledTextOverlayBottomEdgeSprite_VA) = eax;
+	texture = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextB_VA);
+	vcSprite_texture(ScrolledTextOverlayBottomEdgeSprite_VA) = texture;
 	vcRectSet(frame, 0x43u, 0x6Fu, 0x4Du, 0x7Fu);
 	UiElementSetBoundsFromObject(ignored, ScrolledTextOverlayBottomEdgeSprite_VA, vcSprite_texture(ScrolledTextOverlayBottomEdgeSprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextC_VA);
-	ScrolledTextOverlayFillTexture = eax;
+	scrolled_text_overlay_fill_texture = vcObjectGet(1u, ScrolledTextGUIMainMenuTgaTextC_VA);
+	ScrolledTextOverlayFillTexture = scrolled_text_overlay_fill_texture;
 	eax = UiElementInit(ScrolledTextFillSprite_VA, 0u, 0x41200000u, 0x41200000u);
 	g_esp = g_esp + 0x20u;
 	return eax;
@@ -1193,7 +1193,7 @@ typedef volatile struct
 void LetterboxCreate(void)
 {
 	LetterboxCreate_Locals *local = NULL;
-	uint32_t eax = 0, frame = 0, ignored = 0, ignored_3 = 0;
+	uint32_t frame = 0, ignored = 0, ignored_3 = 0, letterbox_element_handle = 0;
 
 	g_esp = g_esp - 0x1Cu;
 	frame = g_esp;
@@ -1203,8 +1203,8 @@ void LetterboxCreate(void)
 		x86_rep_stos32(frame, 0u, 7u);
 		vcRectCopy(frame, vcScreenRect_VA);
 		local->at_18 = 0u;
-		GameObjectCreate(0xCu, 0x15u, frame, 0x1Cu, &eax, &ignored_3, &ignored);
-		LetterboxElementHandle = eax;
+		GameObjectCreate(0xCu, 0x15u, frame, 0x1Cu, &letterbox_element_handle, &ignored_3, &ignored);
+		LetterboxElementHandle = letterbox_element_handle;
 	}
 	g_esp = g_esp + 0x1Cu;
 }
@@ -1488,7 +1488,7 @@ void ButtonPromptElement_Register(uint32_t family)
    element pointer into the array at 0x21CE60 at +0x30, and -1 at +0x4C. */
 uint32_t ButtonPromptElementSetButton(uint32_t element_handle, uint32_t button)
 {
-	uint32_t button_prompt_element = 0, button_prompt_element_handle = 0, ecx = 0, edx = 0, ignored = 0, ignored_2 = 0;
+	uint32_t button_prompt_element = 0, button_prompt_element_handle = 0, ecx = 0, ignored = 0, ignored_2 = 0, sprite = 0;
 
 	button_prompt_element_handle = element_handle;
 	if (button_prompt_element_handle != GameObjectLastHandle)
@@ -1499,9 +1499,9 @@ uint32_t ButtonPromptElementSetButton(uint32_t element_handle, uint32_t button)
 	if ((int32_t)ecx < 0 || (int32_t)ecx >= 0xC)
 		return button_prompt_element;
 	ButtonPromptElement_button(button_prompt_element) = ecx;
-	edx = ButtonPromptSprites(ecx);
+	sprite = ButtonPromptSprites(ecx);
 	ecx -= 4u;
-	ButtonPromptElement_sprite(button_prompt_element) = edx;
+	ButtonPromptElement_sprite(button_prompt_element) = sprite;
 	if (ecx <= 5u)
 	{
 		switch (ecx)
@@ -1539,11 +1539,11 @@ void ButtonPromptElementSetLayout(uint32_t element_handle, uint32_t layout)
    element to 1 or 0 from GameIsPaused. */
 void TextLabelElementStart(uint32_t eax, uint32_t esi, uint32_t edi, uint32_t screen_start)
 {
-	uint16_t ebx = 0;
-	uint32_t eax_2 = 0, ecx = 0, screen_element_start = 0;
+	uint16_t next_state = 0;
+	uint32_t eax_2 = 0, flags = 0, flags_2 = 0, screen_element_start = 0;
 
 	screen_element_start = screen_start;
-	ebx = 0u;
+	next_state = 0u;
 	ScreenElementInitialize(eax, screen_element_start, 0u);
 	TextLabelElement_text(esi) = 0;
 	TextLabelElement_size(esi) = 12.0;
@@ -1556,15 +1556,15 @@ void TextLabelElementStart(uint32_t eax, uint32_t esi, uint32_t edi, uint32_t sc
 	eax_2 = GameIsPaused();
 	if (eax_2 != 0u)
 	{
-		ecx = GameObjectEntry_flags(edi) | 1u;
+		flags_2 = GameObjectEntry_flags(edi) | 1u;
 		GameObjectEntry_next_state(edi) = 1;
-		GameObjectEntry_flags(edi) = ecx;
+		GameObjectEntry_flags(edi) = flags_2;
 		TextLabelElement_alpha(esi) = 0xFF;
 		return;
 	}
-	eax_2 = GameObjectEntry_flags(edi) | 1u;
-	GameObjectEntry_next_state(edi) = ebx;
-	GameObjectEntry_flags(edi) = eax_2;
+	flags = GameObjectEntry_flags(edi) | 1u;
+	GameObjectEntry_next_state(edi) = next_state;
+	GameObjectEntry_flags(edi) = flags;
 }
 
 typedef volatile struct
@@ -1589,7 +1589,7 @@ void TextLabelElementDraw(uint32_t eax, uint32_t ebx, uint32_t ebp, uint32_t edi
 	TextLabelElementDraw_Locals *local = NULL;
 	bool L_0C6E5A = false;
 	uint8_t ecx_2 = 0, esi = 0;
-	uint32_t alignment = 0, alpha = 0, eax_2 = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, enabled = 0, frame = 0, game_object_entry = 0, icon_overlay = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, shown = 0, shown_2 = 0, text_label_element = 0, vc_sprite = 0, x = 0;
+	uint32_t alignment = 0, alpha = 0, eax_2 = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, enabled = 0, flags = 0, frame = 0, game_object_entry = 0, icon_overlay = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, kind = 0, shown = 0, shown_2 = 0, text_label_element = 0, vc_sprite = 0, x = 0;
 	uint32_t saved_entry = 0;
 	float size = 0;
 	double f0 = 0, f0_2 = 0, ignored64 = 0;
@@ -1778,9 +1778,9 @@ void TextLabelElementDraw(uint32_t eax, uint32_t ebx, uint32_t ebp, uint32_t edi
 				x = local->at_1C[0].u;
 				local->at_24[0] = edi_2;
 				vcTextDraw(x, ebx_2, edi_2, frame + 0x40u);
-				eax_2 = TextLabelElement_shown(text_label_element) + 1u;
-				TextLabelElement_shown(text_label_element) = eax_2;
-				edx = eax_2;
+				shown = TextLabelElement_shown(text_label_element) + 1u;
+				TextLabelElement_shown(text_label_element) = shown;
+				shown_2 = shown;
 				eax_2 = local->at_24[1];
 				local->at_2C.u = eax_2 + 1u;
 				do
@@ -1788,12 +1788,12 @@ void TextLabelElementDraw(uint32_t eax, uint32_t ebx, uint32_t ebp, uint32_t edi
 					ecx_2 = MEM8(eax_2);
 					eax_2++;
 				} while (ecx_2 != 0u);
-				if ((int32_t)(eax_2 - local->at_2C.u) <= (int32_t)edx)
+				if ((int32_t)(eax_2 - local->at_2C.u) <= (int32_t)shown_2)
 				{
 					game_object_entry = saved_entry;
-					edx = GameObjectEntry_flags(game_object_entry) | 1u;
+					flags = GameObjectEntry_flags(game_object_entry) | 1u;
 					GameObjectEntry_next_state(game_object_entry) = 1;
-					GameObjectEntry_flags(game_object_entry) = edx;
+					GameObjectEntry_flags(game_object_entry) = flags;
 				}
 				shown_2 = TextLabelElement_shown(text_label_element);
 				if ((int32_t)shown_2 > 0)
@@ -1848,7 +1848,7 @@ void TextLabelElementDraw(uint32_t eax, uint32_t ebx, uint32_t ebp, uint32_t edi
 uint32_t TextLabelElement_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
 	uint8_t ecx = 0;
-	uint32_t eax = 0, ebx_2 = 0, edx = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_3 = 0, state_2 = 0, text_label_element = 0, text_label_element_2 = 0;
+	uint32_t eax = 0, ebx_2 = 0, edx = 0, flags = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_3 = 0, state_2 = 0, text_label_element = 0, text_label_element_2 = 0;
 	uint32_t stack = 0;
 
 	state_2 = state;
@@ -1898,9 +1898,9 @@ uint32_t TextLabelElement_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entr
 			ScreenElementDeselect(handle);
 			return 1u;
 		}
-		edx = GameObjectEntry_flags(game_object_entry) | 1u;
+		flags = GameObjectEntry_flags(game_object_entry) | 1u;
 		GameObjectEntry_next_state(game_object_entry) = ebx_2;
-		GameObjectEntry_flags(game_object_entry) = edx;
+		GameObjectEntry_flags(game_object_entry) = flags;
 		ScreenElementSelect(handle);
 		return 1u;
 	}
@@ -1931,16 +1931,16 @@ uint32_t TextLabelElement_StateMachine(uint32_t ebx, uint32_t ebp, uint32_t entr
 /* The TextLabelElement type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t TextLabelElement_Startup(void)
 {
-	uint32_t eax = 0, frame = 0, ignored = 0;
+	uint32_t eax = 0, frame = 0, ignored = 0, texture = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
-	eax = vcObjectGet(1u, GUIMainMenuTgaText_VA);
-	vcSprite_texture(TextLabelElementGUIMainMenuBackSprite_VA) = eax;
+	texture = vcObjectGet(1u, GUIMainMenuTgaText_VA);
+	vcSprite_texture(TextLabelElementGUIMainMenuBackSprite_VA) = texture;
 	vcRectSet(frame, 1u, 0x24u, 0xFEu, 0x4Bu);
 	UiElementSetBoundsFromObject(ignored, TextLabelElementGUIMainMenuBackSprite_VA, vcSprite_texture(TextLabelElementGUIMainMenuBackSprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, GUIMainMenuTgaText_VA);
-	vcSprite_texture(TextLabelElementGUIMainMenuAlphaSprite_VA) = eax;
+	texture = vcObjectGet(1u, GUIMainMenuTgaText_VA);
+	vcSprite_texture(TextLabelElementGUIMainMenuAlphaSprite_VA) = texture;
 	eax = vcRectSet(frame, 0x3Fu, 0x61u, 0x51u, 0x70u);
 	eax = UiElementSetBoundsFromObject(eax, TextLabelElementGUIMainMenuAlphaSprite_VA, vcSprite_texture(TextLabelElementGUIMainMenuAlphaSprite_VA), frame, 0u, 0u);
 	g_esp = g_esp + 0x10u;
@@ -2152,7 +2152,7 @@ double TextLabelElementGetTextWidth(uint32_t object_handle, uint32_t count)
    its third text field. */
 uint32_t TextLabelElementSetString(uint32_t object_handle, uint32_t text, uint32_t alignment)
 {
-	uint32_t eax = 0, edi = 0, esi = 0, ignored = 0, ignored_2 = 0, text_2 = 0, text_label_element = 0, text_label_element_handle = 0;
+	uint32_t eax = 0, esi = 0, ignored = 0, ignored_2 = 0, text_2 = 0, text_3 = 0, text_label_element = 0, text_label_element_handle = 0;
 	uint32_t saved_alignment = 0, saved_object_handle = 0;
 
 	saved_object_handle = object_handle;
@@ -2161,19 +2161,19 @@ uint32_t TextLabelElementSetString(uint32_t object_handle, uint32_t text, uint32
 	text_2 = text;
 	esi = eax;
 	eax = vcObjectCacheFindStringEntryIndex(esi, text_2);
-	edi = eax;
-	if (edi == 0xFFFFFFFFu)
+	text_3 = eax;
+	if (text_3 == 0xFFFFFFFFu)
 	{
 		eax = vcGenerateUniqueRandomName(esi);
 		ObjectAddString(esi, eax, text_2, &eax, &ignored);
-		edi = eax;
+		text_3 = eax;
 	}
 	text_label_element_handle = saved_object_handle;
 	if (text_label_element_handle != GameObjectLastHandle)
 		GameObjectFromHandle(text_label_element_handle, &text_label_element, &ignored_2, &ignored);
 	else
 		text_label_element = GameObjectLastObject;
-	TextLabelElement_text(text_label_element) = edi;
+	TextLabelElement_text(text_label_element) = text_3;
 	TextLabelElement_alignment(text_label_element) = saved_alignment;
 	TextLabelElement_shown(text_label_element) = 0;
 	return text_label_element;
@@ -2207,7 +2207,7 @@ void TimerElementDraw(uint32_t timer_element, uint32_t ecx)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t TimerElement_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t data_3 = 0, ecx = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, sender = 0, timer_element = 0;
+	uint32_t data_3 = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, player_handle = 0, sender = 0, timer_element = 0;
 	uint32_t saved_object = 0;
 
 	saved_object = object;
@@ -2236,13 +2236,13 @@ uint32_t TimerElement_StateMachine(uint32_t entry, uint32_t object, uint32_t sta
 	}
 	data_3 = data;
 	ScreenElementInitialize(handle, data_3, 0u);
-	ecx = MEM32(data_3 + 0x18u);
+	player_handle = MEM32(data_3 + 0x18u);
 	timer_element = saved_object;
 	MEM8(TimerElement_text_VA(timer_element)) = 0u;
 	TimerElement_colour(timer_element) = 0u;
 	TimerElement_size(timer_element) = 0.0f;
 	TimerElement_visible(timer_element) = 0u;
-	TimerElement_player_handle(timer_element) = ecx;
+	TimerElement_player_handle(timer_element) = player_handle;
 	GameObjectEntry_timer(game_object_entry) = -1;
 	return 1u;
 }
@@ -2328,7 +2328,7 @@ uint32_t MessagePortraitUpdate(uint32_t ecx, uint32_t object, uint32_t time)
 {
 	bool L_0D1D0E = false;
 	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint32_t eax = 0, ecx_2 = 0, edi = 0, edx = 0, flash_count = 0, message_portrait_element = 0, time_2 = 0;
+	uint32_t corner_slide_x = 0, corner_slide_y = 0, eax = 0, ecx_2 = 0, edi = 0, edx = 0, flash_count = 0, message_portrait_element = 0, stream_ready = 0, time_2 = 0, top_slide = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	message_portrait_element = object;
@@ -2343,8 +2343,8 @@ uint32_t MessagePortraitUpdate(uint32_t ecx, uint32_t object, uint32_t time)
 		{
 			if (MessagePortraitElement_stream_ready(message_portrait_element) == edi)
 			{
-				SpeechIsLoadedThunk(&eax, &ecx);
-				MessagePortraitElement_stream_ready(message_portrait_element) = eax;
+				SpeechIsLoadedThunk(&stream_ready, &ecx);
+				MessagePortraitElement_stream_ready(message_portrait_element) = stream_ready;
 				eax = time_2 + 0x63u;
 				MessagePortraitElement_start_time(message_portrait_element) = eax;
 			}
@@ -2390,14 +2390,14 @@ uint32_t MessagePortraitUpdate(uint32_t ecx, uint32_t object, uint32_t time)
 				MessagePortraitElement_picture_width(message_portrait_element) = eax;
 				if (eax == edi)
 					MessagePortraitElement_opening(message_portrait_element) = edi;
-				eax = MessagePortraitElement_top_slide(message_portrait_element) - 0x14u;
-				t2 = eax - edi;
-				overflow = x86_overflow_sub32(eax, edi, 0u);
+				top_slide = MessagePortraitElement_top_slide(message_portrait_element) - 0x14u;
+				t2 = top_slide - edi;
+				overflow = x86_overflow_sub32(top_slide, edi, 0u);
 				zero = t2 == 0u;
 				negative = t2 >> 31;
-				MessagePortraitElement_top_slide(message_portrait_element) = eax;
+				MessagePortraitElement_top_slide(message_portrait_element) = top_slide;
 				edx = MessagePortraitElement_corner_slide_x(message_portrait_element);
-				MessagePortraitElement_top_slide(message_portrait_element) = eax & (((negative ^ overflow) | zero) - 1u);
+				MessagePortraitElement_top_slide(message_portrait_element) = top_slide & (((negative ^ overflow) | zero) - 1u);
 				edx -= 0x14u;
 				eax = edx;
 				MessagePortraitElement_corner_slide_x(message_portrait_element) = edx;
@@ -2427,19 +2427,19 @@ uint32_t MessagePortraitUpdate(uint32_t ecx, uint32_t object, uint32_t time)
 					eax = 0x71u;
 				MessagePortraitElement_picture_width(message_portrait_element) = eax;
 				ecx_2 = 0x14u;
-				eax = MessagePortraitElement_top_slide(message_portrait_element) + 0x14u;
-				MessagePortraitElement_top_slide(message_portrait_element) = eax;
-				if ((int32_t)eax >= 0x55)
-					eax = 0x55u;
-				MessagePortraitElement_top_slide(message_portrait_element) = eax;
-				eax = MessagePortraitElement_corner_slide_x(message_portrait_element) + ecx_2;
-				MessagePortraitElement_corner_slide_x(message_portrait_element) = eax;
-				if ((int32_t)eax >= 0x34)
-					eax = 0x34u;
-				edx = MessagePortraitElement_corner_slide_y(message_portrait_element) + ecx_2;
-				MessagePortraitElement_corner_slide_x(message_portrait_element) = eax;
-				eax = edx;
-				MessagePortraitElement_corner_slide_y(message_portrait_element) = edx;
+				top_slide = MessagePortraitElement_top_slide(message_portrait_element) + 0x14u;
+				MessagePortraitElement_top_slide(message_portrait_element) = top_slide;
+				if ((int32_t)top_slide >= 0x55)
+					top_slide = 0x55u;
+				MessagePortraitElement_top_slide(message_portrait_element) = top_slide;
+				corner_slide_x = MessagePortraitElement_corner_slide_x(message_portrait_element) + ecx_2;
+				MessagePortraitElement_corner_slide_x(message_portrait_element) = corner_slide_x;
+				if ((int32_t)corner_slide_x >= 0x34)
+					corner_slide_x = 0x34u;
+				corner_slide_y = MessagePortraitElement_corner_slide_y(message_portrait_element) + ecx_2;
+				MessagePortraitElement_corner_slide_x(message_portrait_element) = corner_slide_x;
+				eax = corner_slide_y;
+				MessagePortraitElement_corner_slide_y(message_portrait_element) = corner_slide_y;
 				if ((int32_t)eax >= 0x55)
 					eax = 0x55u;
 				MessagePortraitElement_corner_slide_y(message_portrait_element) = eax;
@@ -2540,24 +2540,24 @@ void MessagePortraitDraw(uint32_t esi)
 /* The MessagePortraitElement type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t MessagePortraitElement_Startup(void)
 {
-	uint32_t eax = 0, frame = 0, ignored = 0;
+	uint32_t eax = 0, frame = 0, ignored = 0, texture = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
-	eax = vcObjectGet(1u, HUDPiecesTgaText_VA);
-	vcSprite_texture(MessagePortraitPiece1Sprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDPiecesTgaText_VA);
+	vcSprite_texture(MessagePortraitPiece1Sprite_VA) = texture;
 	vcRectSet(frame, 0x75u, 0xC7u, 0x95u, 0xF2u);
 	UiElementSetBoundsFromObject(ignored, MessagePortraitPiece1Sprite_VA, vcSprite_texture(MessagePortraitPiece1Sprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDPiecesTgaText_VA);
-	vcSprite_texture(MessagePortraitPiece3Sprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDPiecesTgaText_VA);
+	vcSprite_texture(MessagePortraitPiece3Sprite_VA) = texture;
 	vcRectSet(frame, 0xACu, 0xC7u, 0xBFu, 0xF3u);
 	UiElementSetBoundsFromObject(ignored, MessagePortraitPiece3Sprite_VA, vcSprite_texture(MessagePortraitPiece3Sprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDPiecesTgaText_VA);
-	vcSprite_texture(MessagePortraitPiece2Sprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDPiecesTgaText_VA);
+	vcSprite_texture(MessagePortraitPiece2Sprite_VA) = texture;
 	vcRectSet(frame, 0xBu, 0xB3u, 0x17u, 0xB9u);
 	UiElementSetBoundsFromObject(ignored, MessagePortraitPiece2Sprite_VA, vcSprite_texture(MessagePortraitPiece2Sprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDPiecesTgaText_VA);
-	vcSprite_texture(MessagePortraitPiece4Sprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDPiecesTgaText_VA);
+	vcSprite_texture(MessagePortraitPiece4Sprite_VA) = texture;
 	eax = vcRectSet(frame, 0x7Fu, 0x7Bu, 0x84u, 0x80u);
 	eax = UiElementSetBoundsFromObject(eax, MessagePortraitPiece4Sprite_VA, vcSprite_texture(MessagePortraitPiece4Sprite_VA), frame, 0u, 0u);
 	g_esp = g_esp + 0x10u;
@@ -2814,20 +2814,20 @@ uint32_t MessageBoxElementUpdate(uint32_t ecx, uint32_t object, uint32_t time)
 /* The MessageBoxElement type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t MessageBoxElement_Startup(void)
 {
-	uint32_t eax = 0, frame = 0, ignored = 0;
+	uint32_t eax = 0, frame = 0, ignored = 0, texture = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
-	eax = vcObjectGet(1u, HUDMessageBoxTgaText_VA);
-	vcSprite_texture(MessageBoxLeftSprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDMessageBoxTgaText_VA);
+	vcSprite_texture(MessageBoxLeftSprite_VA) = texture;
 	vcRectSet(frame, 1u, 4u, 0x17u, 0x7Au);
 	UiElementSetBoundsFromObject(ignored, MessageBoxLeftSprite_VA, vcSprite_texture(MessageBoxLeftSprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDMessageBoxTgaText_VA);
-	vcSprite_texture(MessageBoxMiddleSprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDMessageBoxTgaText_VA);
+	vcSprite_texture(MessageBoxMiddleSprite_VA) = texture;
 	vcRectSet(frame, 0x17u, 4u, 0x19u, 0x7Au);
 	UiElementSetBoundsFromObject(ignored, MessageBoxMiddleSprite_VA, vcSprite_texture(MessageBoxMiddleSprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDMessageBoxTgaText_VA);
-	vcSprite_texture(MessageBoxRightSprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDMessageBoxTgaText_VA);
+	vcSprite_texture(MessageBoxRightSprite_VA) = texture;
 	eax = vcRectSet(frame, 0x28u, 4u, 0x3Fu, 0x7Au);
 	eax = UiElementSetBoundsFromObject(eax, MessageBoxRightSprite_VA, vcSprite_texture(MessageBoxRightSprite_VA), frame, 0u, 0u);
 	g_esp = g_esp + 0x10u;
@@ -3176,7 +3176,7 @@ void MessageBoxElementDrawText(uint32_t element_object)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t MessageBoxElement_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t data_2 = 0, ecx = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, message_box_element = 0, sender = 0;
+	uint32_t data_2 = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, message_box_element = 0, player_handle = 0, sender = 0;
 	uint32_t saved_object = 0;
 
 	saved_object = object;
@@ -3205,14 +3205,14 @@ uint32_t MessageBoxElement_StateMachine(uint32_t entry, uint32_t object, uint32_
 	}
 	data_2 = data;
 	ScreenElementInitialize(handle, data_2, 0u);
-	ecx = MEM32(data_2 + 0x18u);
+	player_handle = MEM32(data_2 + 0x18u);
 	message_box_element = saved_object;
 	MessageBoxElement_text(message_box_element) = 0;
 	MEM32(message_box_element + 0x34u) = 0u;
 	MessageBoxElement_text_width(message_box_element) = 0;
 	MessageBoxElement_stream_ready(message_box_element) = 0u;
 	MessageBoxElement_in_cinema(message_box_element) = 0u;
-	MessageBoxElement_player_handle(message_box_element) = ecx;
+	MessageBoxElement_player_handle(message_box_element) = player_handle;
 	GameObjectEntry_update(game_object_entry) = MessageBoxElementUpdate_VA;
 	return 1u;
 }
@@ -3237,7 +3237,7 @@ void MessageBoxElement_Register(uint32_t family)
    TextWrapToWidth to fill its line count and timing fields. */
 void MessageBoxElementInitialize(uint32_t element_handle, uint32_t text_number, uint32_t duration_ms, uint32_t always_shown, uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t duration_ms_2 = 0, eax = 0, edi = 0, edx = 0, first_line = 0, frame = 0, ignored = 0, ignored_2 = 0, message_box_element = 0, text_number_2 = 0;
+	uint32_t duration_ms_2 = 0, eax = 0, edi = 0, edx = 0, first_line = 0, frame = 0, grow_time = 0, ignored = 0, ignored_2 = 0, message_box_element = 0, text_number_2 = 0;
 	uint32_t stack = 0, stack_24 = 0, saved_always_shown = 0, saved_eax = 0, stack_200000 = 0;
 	double f0 = 0, f1 = 0;
 
@@ -3261,9 +3261,9 @@ void MessageBoxElementInitialize(uint32_t element_handle, uint32_t text_number, 
 	}
 	MessageBoxElement_text(message_box_element) = text_number_2;
 	duration_ms_2 = duration_ms;
-	eax = vcGameTime + duration_ms_2;
-	MEM32(message_box_element + 0x34u) = eax;
-	MessageBoxElement_grow_time(message_box_element) = eax;
+	grow_time = vcGameTime + duration_ms_2;
+	MEM32(message_box_element + 0x34u) = grow_time;
+	MessageBoxElement_grow_time(message_box_element) = grow_time;
 	MessageBoxElement_stream_ready(message_box_element) = 0u;
 	MessageBoxElement_in_cinema(message_box_element) = 0u;
 	MessageBoxElement_duration(message_box_element) = duration_ms_2;
@@ -3473,7 +3473,7 @@ void PackArmorBarDraw(uint32_t eax, uint32_t esi)
 	uint32_t drain_time = 0, ecx = 0, edi = 0, edx = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_handle = 0;
 	uint32_t stack_24 = 0;
 	float stack = 0, stack_1C = 0, stack_20 = 0;
-	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
+	double f0 = 0, f1 = 0, shown_armor = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
@@ -3532,9 +3532,9 @@ void PackArmorBarDraw(uint32_t eax, uint32_t esi)
 		{
 			if (drain_time <= edi)
 			{
-				f1 = x87_round((double)PackArmorBarElement_shown_armor(esi) - 2e+01);
-				PackArmorBarElement_shown_armor(esi) = (float)f1;
-				if (f1 <= FLOAT_AT(ecx + 0x17Cu))
+				shown_armor = x87_round((double)PackArmorBarElement_shown_armor(esi) - 2e+01);
+				PackArmorBarElement_shown_armor(esi) = (float)shown_armor;
+				if (shown_armor <= FLOAT_AT(ecx + 0x17Cu))
 				{
 					PackArmorBarElement_shown_armor(esi) = MEMF(ecx + 0x17Cu);
 					PackArmorBarElement_drain_time(esi) = 0u;
@@ -3626,12 +3626,12 @@ uint32_t PackArmorBarElement_StateMachine(uint32_t entry, uint32_t object, uint3
 uint32_t PackArmorBarElement_Startup(void)
 {
 	uint8_t edx = 0;
-	uint32_t color = 0, eax = 0, ecx = 0, frame = 0, ignored = 0;
+	uint32_t color = 0, eax = 0, ecx = 0, frame = 0, ignored = 0, texture = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
-	eax = vcObjectGet(1u, HUDPiecesTgaText_VA);
-	vcSprite_texture(PackArmorBarFrameBodySprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDPiecesTgaText_VA);
+	vcSprite_texture(PackArmorBarFrameBodySprite_VA) = texture;
 	vcRectSet(frame, 8u, 0x28u, 0x1Au, 0x87u);
 	UiElementSetBoundsFromObject(ignored, PackArmorBarFrameBodySprite_VA, vcSprite_texture(PackArmorBarFrameBodySprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(PackArmorBarFrameBodySprite_VA) + 0x3u);
@@ -3639,8 +3639,8 @@ uint32_t PackArmorBarElement_Startup(void)
 	ecx = PackArmorBarZeroColours(5) & 0xFFu;
 	PackArmorBarAlphaScratch(0) = eax;
 	UiElementSetColor(PackArmorBarFrameBodySprite_VA, ((((ecx | (eax << 8)) << 8) | (edx & 0xFFu)) << 8) | (PackArmorBarColours_frame_blue(PackArmorBarColours_VA) & 0xFFu));
-	eax = vcObjectGet(1u, HUDPiecesTgaText_VA);
-	vcSprite_texture(PackArmorBarFrameStretchSprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDPiecesTgaText_VA);
+	vcSprite_texture(PackArmorBarFrameStretchSprite_VA) = texture;
 	vcRectSet(frame, 8u, 0x10u, 0x16u, 0x18u);
 	UiElementSetBoundsFromObject(ignored, PackArmorBarFrameStretchSprite_VA, vcSprite_texture(PackArmorBarFrameStretchSprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(PackArmorBarFrameStretchSprite_VA) + 0x3u);
@@ -3650,8 +3650,8 @@ uint32_t PackArmorBarElement_Startup(void)
 	color = ((((ecx | (eax << 8)) << 8) | (edx & 0xFFu)) << 8) | (PackArmorBarColours_frame_blue(PackArmorBarColours_VA) & 0xFFu);
 	vcSprite_height(PackArmorBarFrameStretchSprite_VA) = 75.0;
 	UiElementSetColor(PackArmorBarFrameStretchSprite_VA, color);
-	eax = vcObjectGet(1u, HUDPiecesTgaText_VA);
-	vcSprite_texture(PackArmorBarFrameCapSprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDPiecesTgaText_VA);
+	vcSprite_texture(PackArmorBarFrameCapSprite_VA) = texture;
 	vcRectSet(frame, 8u, 4u, 0x16u, 7u);
 	UiElementSetBoundsFromObject(ignored, PackArmorBarFrameCapSprite_VA, vcSprite_texture(PackArmorBarFrameCapSprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(PackArmorBarFrameCapSprite_VA) + 0x3u);
@@ -3659,8 +3659,8 @@ uint32_t PackArmorBarElement_Startup(void)
 	ecx = PackArmorBarZeroColours(5) & 0xFFu;
 	PackArmorBarAlphaScratch(0) = eax;
 	UiElementSetColor(PackArmorBarFrameCapSprite_VA, ((((ecx | (eax << 8)) << 8) | (edx & 0xFFu)) << 8) | (PackArmorBarColours_frame_blue(PackArmorBarColours_VA) & 0xFFu));
-	eax = vcObjectGet(1u, HudHealthBarTgaText_VA);
-	vcSprite_texture(PackArmorBarFillBodySprite_VA) = eax;
+	texture = vcObjectGet(1u, HudHealthBarTgaText_VA);
+	vcSprite_texture(PackArmorBarFillBodySprite_VA) = texture;
 	vcRectSet(frame, 0xDu, 0x9Au, 0x1Du, 0xF9u);
 	UiElementSetBoundsFromObject(ignored, PackArmorBarFillBodySprite_VA, vcSprite_texture(PackArmorBarFillBodySprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(PackArmorBarFillBodySprite_VA) + 0x3u);
@@ -3668,8 +3668,8 @@ uint32_t PackArmorBarElement_Startup(void)
 	ecx = PackArmorBarZeroColours(4) & 0xFFu;
 	PackArmorBarAlphaScratch(1) = eax;
 	UiElementSetColor(PackArmorBarFillBodySprite_VA, ((((ecx | (eax << 8)) << 8) | (edx & 0xFFu)) << 8) | (PackArmorBarColours_fill_blue(PackArmorBarColours_VA) & 0xFFu));
-	eax = vcObjectGet(1u, HudHealthBarTgaText_VA);
-	vcSprite_texture(PackArmorBarFillStretchSprite_VA) = eax;
+	texture = vcObjectGet(1u, HudHealthBarTgaText_VA);
+	vcSprite_texture(PackArmorBarFillStretchSprite_VA) = texture;
 	vcRectSet(frame, 0xDu, 0x10u, 0x18u, 0x93u);
 	UiElementSetBoundsFromObject(ignored, PackArmorBarFillStretchSprite_VA, vcSprite_texture(PackArmorBarFillStretchSprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(PackArmorBarFillStretchSprite_VA) + 0x3u);
@@ -3892,27 +3892,27 @@ void FriendlyReticleElementInitTargets(uint32_t eax, uint32_t ecx, uint32_t entr
 /* The FriendlyReticleElement type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t FriendlyReticleElement_Startup(void)
 {
-	uint32_t eax = 0, frame = 0, ignored = 0;
+	uint32_t eax = 0, frame = 0, ignored = 0, texture = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
-	eax = vcObjectGet(1u, RetFriendly03TgaText_VA);
-	vcSprite_texture(FriendlyReticleElementRetFriendly03Sprite_VA) = eax;
+	texture = vcObjectGet(1u, RetFriendly03TgaText_VA);
+	vcSprite_texture(FriendlyReticleElementRetFriendly03Sprite_VA) = texture;
 	vcRectSet(frame, 1u, 1u, 0xDu, 0xDu);
 	UiElementSetBoundsFromObject(ignored, FriendlyReticleElementRetFriendly03Sprite_VA, vcSprite_texture(FriendlyReticleElementRetFriendly03Sprite_VA), frame, 0u, 0u);
 	QuadCenterOrigin(FriendlyReticleElementRetFriendly03Sprite_VA);
 	UiElementSetColor(FriendlyReticleElementRetFriendly03Sprite_VA, 0xFFFF0000u);
-	eax = vcObjectGet(1u, RetFriendly01TgaText_VA);
-	vcSprite_texture(FriendlyReticleElementRetFriendly01Sprite_VA) = eax;
+	texture = vcObjectGet(1u, RetFriendly01TgaText_VA);
+	vcSprite_texture(FriendlyReticleElementRetFriendly01Sprite_VA) = texture;
 	vcRectSet(frame, 1u, 1u, 0x80u, 0x80u);
 	UiElementSetBoundsFromObject(ignored, FriendlyReticleElementRetFriendly01Sprite_VA, vcSprite_texture(FriendlyReticleElementRetFriendly01Sprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, RetFriendly02TgaText_VA);
-	vcSprite_texture(FriendlyReticleElementRetFriendly02Sprite_VA) = eax;
+	texture = vcObjectGet(1u, RetFriendly02TgaText_VA);
+	vcSprite_texture(FriendlyReticleElementRetFriendly02Sprite_VA) = texture;
 	vcRectSet(frame, 1u, 1u, 0x3Du, 0x3Du);
 	UiElementSetBoundsFromObject(ignored, FriendlyReticleElementRetFriendly02Sprite_VA, vcSprite_texture(FriendlyReticleElementRetFriendly02Sprite_VA), frame, 0u, 0u);
 	QuadCenterOrigin(FriendlyReticleElementRetFriendly02Sprite_VA);
-	eax = vcObjectGet(1u, RetFriendly04TgaText_VA);
-	vcSprite_texture(FriendlyReticleElementRetFriendly04Sprite_VA) = eax;
+	texture = vcObjectGet(1u, RetFriendly04TgaText_VA);
+	vcSprite_texture(FriendlyReticleElementRetFriendly04Sprite_VA) = texture;
 	vcRectSet(frame, 1u, 1u, 0x80u, 0x80u);
 	UiElementSetBoundsFromObject(ignored, FriendlyReticleElementRetFriendly04Sprite_VA, vcSprite_texture(FriendlyReticleElementRetFriendly04Sprite_VA), frame, 0u, 0u);
 	eax = QuadCenterOrigin(FriendlyReticleElementRetFriendly04Sprite_VA);
@@ -4655,12 +4655,12 @@ void MissileLockElementClearTarget(uint32_t entry)
 /* The MissileLockElement type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t MissileLockElement_Startup(void)
 {
-	uint32_t eax = 0, frame = 0;
+	uint32_t eax = 0, frame = 0, texture = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
-	eax = vcObjectGet(1u, MissLock01TgaText_VA);
-	vcSprite_texture(MissileLockElementMissLock01Sprite_VA) = eax;
+	texture = vcObjectGet(1u, MissLock01TgaText_VA);
+	vcSprite_texture(MissileLockElementMissLock01Sprite_VA) = texture;
 	eax = vcRectSet(frame, 1u, 1u, 0x40u, 0x40u);
 	eax = UiElementSetBoundsFromObject(eax, MissileLockElementMissLock01Sprite_VA, vcSprite_texture(MissileLockElementMissLock01Sprite_VA), frame, 0u, 0u);
 	g_esp = g_esp + 0x10u;
@@ -4686,7 +4686,7 @@ void MissileLockElementMissLockSpriteUpdate(uint32_t eax, uint32_t edi, uint32_t
 	uint32_t camera = 0, eax_2 = 0, ebx = 0, esi = 0, ignored = 0, ignored_2 = 0, vector3 = 0;
 	uint32_t saved_eax = 0, saved_colour = 0;
 	float stack = 0;
-	double f0 = 0, f1 = 0, f2 = 0;
+	double f0 = 0, f1 = 0, f2 = 0, missile_lock_element_miss_lock_lag = 0;
 
 	saved_colour = colour;
 	camera = view;
@@ -4715,10 +4715,10 @@ void MissileLockElementMissLockSpriteUpdate(uint32_t eax, uint32_t edi, uint32_t
 		else
 			f0 = 0.5;
 	}
-	f1 = x87_round((double)MissileLockElementMissLockLag + 5.0);
-	if (0.0f < f1)
-		f1 = 0.0f;
-	MissileLockElementMissLockLag = (float)f1;
+	missile_lock_element_miss_lock_lag = x87_round((double)MissileLockElementMissLockLag + 5.0);
+	if (0.0f < missile_lock_element_miss_lock_lag)
+		missile_lock_element_miss_lock_lag = 0.0f;
+	MissileLockElementMissLockLag = (float)missile_lock_element_miss_lock_lag;
 	MissileLockElementMissLockState = 0u;
 	f0 = x87_round(f0 * 64.0);
 	vcSprite_height(MissileLockElementMissLock01Sprite_VA) = (float)f0;
@@ -4743,8 +4743,8 @@ typedef volatile struct
 void MissileLockElementStateTrackTarget(uint32_t element_object)
 {
 	MissileLockElementStateTrackTarget_Locals *local = NULL;
-	uint8_t eax_2 = 0;
-	uint32_t camera = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, player = 0, player_2 = 0, player_3 = 0, player_handle = 0;
+	uint8_t eax = 0;
+	uint32_t camera = 0, ebp = 0, ecx = 0, edi = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, player = 0, player_2 = 0, player_3 = 0, player_handle = 0, target = 0;
 	float position = 0, position_2 = 0;
 	double f0 = 0, f0_2 = 0;
 
@@ -4796,14 +4796,14 @@ void MissileLockElementStateTrackTarget(uint32_t element_object)
 		g_esp = g_esp + 0x24u;
 		return;
 	}
-	eax = VeritechGetMissileTarget(Player_entity_handle(player_3));
-	if (eax == 0u)
+	target = VeritechGetMissileTarget(Player_entity_handle(player_3));
+	if (target == 0u)
 	{
 		MissileLockElement_flags(element_object) |= 1u;
 		g_esp = g_esp + 0x24u;
 		return;
 	}
-	if ((MEM8(MissileLockElement_flags_VA(element_object)) & 1u) != 0u || MissileLockElement_target(element_object) != eax)
+	if ((MEM8(MissileLockElement_flags_VA(element_object)) & 1u) != 0u || MissileLockElement_target(element_object) != target)
 	{
 		MissileLockElementClearMissLockState();
 		MissileLockElement_flags(element_object) = (MissileLockElement_flags(element_object) & ~1u) | 2u;
@@ -4812,15 +4812,15 @@ void MissileLockElementStateTrackTarget(uint32_t element_object)
 		local->at_4[1] = Camera_viewport(PlayerView_camera(Player_view_VA(player_3)))[3] + 0xAu;
 		MissileLockElement_position(element_object)[2] = (float)(double)(int32_t)local->at_4[1];
 	}
-	MissileLockElement_target(element_object) = eax;
-	ObjectHandleGetPosition(eax, frame + 0x18u);
+	MissileLockElement_target(element_object) = target;
+	ObjectHandleGetPosition(target, frame + 0x18u);
 	CameraProjectToScreen(PlayerView_camera(Player_view_VA(player_3)), frame + 0x18u, frame, frame + 4u);
-	eax_2 = MEM8(MissileLockElement_flags_VA(element_object));
+	eax = MEM8(MissileLockElement_flags_VA(element_object));
 	local->at_C[0].f = (float)(double)(int32_t)local->at_0;
 	f0 = (double)(int32_t)local->at_4[0];
 	local->at_C[1].u = 0u;
 	local->at_14 = (float)f0;
-	if ((eax_2 & 2u) == 0u)
+	if ((eax & 2u) == 0u)
 	{
 		MissileLockElementMissLockSpriteUpdate(ebp, frame + 0xCu, 0xFAF2FE28u, PlayerView_camera(Player_view_VA(player_3)), frame + 0x18u);
 		g_esp = g_esp + 0x24u;
@@ -4974,36 +4974,36 @@ uint32_t MissionMenuElement_StateMachine(uint32_t edi, uint32_t entry, uint32_t 
 uint32_t MissionMenuElement_Startup(void)
 {
 	uint8_t edx = 0;
-	uint16_t eax_2 = 0;
-	uint32_t eax = 0, frame = 0, ignored = 0;
+	uint16_t eax = 0;
+	uint32_t eax_2 = 0, frame = 0, ignored = 0, texture = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
-	eax = vcObjectGet(1u, GUIMissionMenuTgaText_VA);
-	vcSprite_texture(MissionMenuElementGUIMissionMenuSprite_VA) = eax;
+	texture = vcObjectGet(1u, GUIMissionMenuTgaText_VA);
+	vcSprite_texture(MissionMenuElementGUIMissionMenuSprite_VA) = texture;
 	vcRectSet(frame, 0xA7u, 0x3Cu, 0xFFu, 0x7Eu);
 	UiElementSetBoundsFromObject(ignored, MissionMenuElementGUIMissionMenuSprite_VA, vcSprite_texture(MissionMenuElementGUIMissionMenuSprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, GUIMainMenuTgaText_VA);
-	vcSprite_texture(MissionMenuElementGUIMainMenuSprite_VA) = eax;
+	texture = vcObjectGet(1u, GUIMainMenuTgaText_VA);
+	vcSprite_texture(MissionMenuElementGUIMainMenuSprite_VA) = texture;
 	vcRectSet(frame, 0x10u, 0x62u, 0x20u, 0x72u);
 	UiElementSetBoundsFromObject(ignored, MissionMenuElementGUIMainMenuSprite_VA, vcSprite_texture(MissionMenuElementGUIMainMenuSprite_VA), frame, 0u, 0u);
 	MissionMenuElementColourRed = MEM8(vcSprite_colour_top_left_VA(MissionMenuElementGUIMainMenuSprite_VA) + 0x2u);
-	eax_2 = (uint16_t)vcSprite_colour_top_left(MissionMenuElementGUIMainMenuSprite_VA);
+	eax = (uint16_t)vcSprite_colour_top_left(MissionMenuElementGUIMainMenuSprite_VA);
 	vcSprite_height(MissionMenuElementGUIMainMenuSprite_VA) = 66.0;
 	vcSprite_width(MissionMenuElementGUIMainMenuSprite_VA) = 88.0;
-	MissionMenuElementColourBlue = (uint8_t)eax_2;
-	MissionMenuElementColourGreen = (uint8_t)(eax_2 >> 8);
-	eax = vcObjectGet(1u, GUIMissionScreens16TgaText_VA);
-	vcSprite_texture(MissionMenuElementPictureSprite_VA) = eax;
+	MissionMenuElementColourBlue = (uint8_t)eax;
+	MissionMenuElementColourGreen = (uint8_t)(eax >> 8);
+	texture = vcObjectGet(1u, GUIMissionScreens16TgaText_VA);
+	vcSprite_texture(MissionMenuElementPictureSprite_VA) = texture;
 	vcRectSet(frame, 0x40u, 0x40u, 0x80u, 0x80u);
 	UiElementSetBoundsFromObject(ignored, MissionMenuElementPictureSprite_VA, vcSprite_texture(MissionMenuElementPictureSprite_VA), frame, 0u, 0u);
 	edx = (uint8_t)MissionMenuElementColourBlue;
-	eax = (((MissionMenuElementColourRed & 0xFFu) | 0xFFFFDC00u) << 8) | (MissionMenuElementColourGreen & 0xFFu);
+	eax_2 = (((MissionMenuElementColourRed & 0xFFu) | 0xFFFFDC00u) << 8) | (MissionMenuElementColourGreen & 0xFFu);
 	vcSprite_width(MissionMenuElementPictureSprite_VA) = 83.0;
 	vcSprite_height(MissionMenuElementPictureSprite_VA) = 61.0;
-	eax = UiElementSetColor(MissionMenuElementGUIMainMenuSprite_VA, (eax << 8) | (edx & 0xFFu));
+	eax_2 = UiElementSetColor(MissionMenuElementGUIMainMenuSprite_VA, (eax_2 << 8) | (edx & 0xFFu));
 	g_esp = g_esp + 0x10u;
-	return eax;
+	return eax_2;
 }
 
 /* The MissionMenuElement type's last release (GameObjectTypeRelease): lets go of what its objects share. */
@@ -5114,12 +5114,12 @@ void TargetMarkerElementStart(uint32_t eax, uint32_t esi, uint32_t edi, uint32_t
 /* The TargetMarkerElement type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t TargetMarkerElement_Startup(void)
 {
-	uint32_t eax = 0, frame = 0, ignored = 0;
+	uint32_t eax = 0, frame = 0, ignored = 0, texture = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
-	eax = vcObjectGet(1u, RetTrack2TgaText_VA);
-	vcSprite_texture(TargetMarkerTrackSprite_VA) = eax;
+	texture = vcObjectGet(1u, RetTrack2TgaText_VA);
+	vcSprite_texture(TargetMarkerTrackSprite_VA) = texture;
 	vcRectSet(frame, 1u, 1u, 0x40u, 0x40u);
 	UiElementSetBoundsFromObject(ignored, TargetMarkerTrackSprite_VA, vcSprite_texture(TargetMarkerTrackSprite_VA), frame, 0u, 0u);
 	eax = QuadCenterOrigin(TargetMarkerTrackSprite_VA);
@@ -5470,17 +5470,17 @@ void TargetLockResetCornerAngles(uint32_t eax)
    +0x44 chain up to the count at +0x264, and sets the passed element's +0x18 to -1. */
 void TargetReticleElementStart(uint32_t eax, uint32_t ecx, uint32_t edi, uint32_t entry)
 {
-	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx_2 = 0, edx = 0, esi = 0, ignored = 0, ignored_3 = 0, player_handle = 0, screen_element_start = 0;
+	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx_2 = 0, edx = 0, esi = 0, flags = 0, ignored = 0, ignored_3 = 0, player_handle = 0, screen_element_start = 0;
 	uint32_t saved_entry = 0;
 
 	saved_entry = entry;
 	ebx = 0u;
 	screen_element_start = ecx;
 	ScreenElementInitialize(eax, screen_element_start, 0u);
-	eax_2 = TargetReticleElement_flags(edi) | 1u;
+	flags = TargetReticleElement_flags(edi) | 1u;
 	TargetReticleElement_player_handle(edi) = ScreenElementStart_own(screen_element_start);
 	TargetReticleElement_target(edi) = 0u;
-	TargetReticleElement_flags(edi) = eax_2;
+	TargetReticleElement_flags(edi) = flags;
 	TargetReticleElement_lock(edi) = 0;
 	ecx_2 = GameObjectLastHandle;
 	edx = GameObjectLastObject;
@@ -5525,44 +5525,44 @@ void TargetReticleElementStart(uint32_t eax, uint32_t ecx, uint32_t edi, uint32_
 /* The TargetReticleElement type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t TargetReticleElement_Startup(void)
 {
-	uint32_t eax = 0, frame = 0, ignored = 0;
+	uint32_t eax = 0, frame = 0, ignored = 0, texture = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
-	eax = vcObjectGet(1u, RetCircleActiveDotTgaText_VA);
-	vcSprite_texture(TargetReticleActiveDotSprite_VA) = eax;
+	texture = vcObjectGet(1u, RetCircleActiveDotTgaText_VA);
+	vcSprite_texture(TargetReticleActiveDotSprite_VA) = texture;
 	vcRectSet(frame, 1u, 1u, 0xDu, 0xDu);
 	UiElementSetBoundsFromObject(ignored, TargetReticleActiveDotSprite_VA, vcSprite_texture(TargetReticleActiveDotSprite_VA), frame, 0u, 0u);
 	QuadCenterOrigin(TargetReticleActiveDotSprite_VA);
-	eax = vcObjectGet(1u, Ret2LockedSolidTgaText_VA);
-	vcSprite_texture(TargetReticleLockedSolidSprite_VA) = eax;
+	texture = vcObjectGet(1u, Ret2LockedSolidTgaText_VA);
+	vcSprite_texture(TargetReticleLockedSolidSprite_VA) = texture;
 	vcRectSet(frame, 1u, 1u, 0x10u, 0x10u);
 	UiElementSetBoundsFromObject(ignored, TargetReticleLockedSolidSprite_VA, vcSprite_texture(TargetReticleLockedSolidSprite_VA), frame, 0u, 0u);
 	QuadCenterOrigin(TargetReticleLockedSolidSprite_VA);
-	eax = vcObjectGet(1u, Ret2Piece1TgaText_VA);
-	vcSprite_texture(TargetReticleBracket1Sprite_VA) = eax;
+	texture = vcObjectGet(1u, Ret2Piece1TgaText_VA);
+	vcSprite_texture(TargetReticleBracket1Sprite_VA) = texture;
 	vcRectSet(frame, 1u, 1u, 0x80u, 0x80u);
 	UiElementSetBoundsFromObject(ignored, TargetReticleBracket1Sprite_VA, vcSprite_texture(TargetReticleBracket1Sprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, Ret2Piece2TgaText_VA);
-	vcSprite_texture(TargetReticleBracket2Sprite_VA) = eax;
+	texture = vcObjectGet(1u, Ret2Piece2TgaText_VA);
+	vcSprite_texture(TargetReticleBracket2Sprite_VA) = texture;
 	vcRectSet(frame, 1u, 1u, 0x80u, 0x80u);
 	UiElementSetBoundsFromObject(ignored, TargetReticleBracket2Sprite_VA, vcSprite_texture(TargetReticleBracket2Sprite_VA), frame, 0u, 0u);
 	QuadCenterOrigin(TargetReticleBracket2Sprite_VA);
-	eax = vcObjectGet(1u, Ret2Piece3TgaText_VA);
-	vcSprite_texture(TargetReticleBracket3Sprite_VA) = eax;
+	texture = vcObjectGet(1u, Ret2Piece3TgaText_VA);
+	vcSprite_texture(TargetReticleBracket3Sprite_VA) = texture;
 	vcRectSet(frame, 1u, 1u, 0x80u, 0x80u);
 	UiElementSetBoundsFromObject(ignored, TargetReticleBracket3Sprite_VA, vcSprite_texture(TargetReticleBracket3Sprite_VA), frame, 0u, 0u);
 	QuadCenterOrigin(TargetReticleBracket3Sprite_VA);
-	eax = vcObjectGet(1u, Ret2Piece4aTgaText_VA);
-	vcSprite_texture(TargetReticleBracket4aSprite_VA) = eax;
+	texture = vcObjectGet(1u, Ret2Piece4aTgaText_VA);
+	vcSprite_texture(TargetReticleBracket4aSprite_VA) = texture;
 	vcRectSet(frame, 1u, 1u, 0x80u, 0x80u);
 	UiElementSetBoundsFromObject(ignored, TargetReticleBracket4aSprite_VA, vcSprite_texture(TargetReticleBracket4aSprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, Ret2Piece4bTgaText_VA);
-	vcSprite_texture(TargetReticleBracket4bSprite_VA) = eax;
+	texture = vcObjectGet(1u, Ret2Piece4bTgaText_VA);
+	vcSprite_texture(TargetReticleBracket4bSprite_VA) = texture;
 	vcRectSet(frame, 1u, 1u, 0x80u, 0x80u);
 	UiElementSetBoundsFromObject(ignored, TargetReticleBracket4bSprite_VA, vcSprite_texture(TargetReticleBracket4bSprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, RetTrack2TgaText_VA);
-	vcSprite_texture(TargetReticleTrackSprite_VA) = eax;
+	texture = vcObjectGet(1u, RetTrack2TgaText_VA);
+	vcSprite_texture(TargetReticleTrackSprite_VA) = texture;
 	vcRectSet(frame, 1u, 1u, 0x40u, 0x40u);
 	UiElementSetBoundsFromObject(ignored, TargetReticleTrackSprite_VA, vcSprite_texture(TargetReticleTrackSprite_VA), frame, 0u, 0u);
 	eax = QuadCenterOrigin(TargetReticleTrackSprite_VA);
@@ -5855,7 +5855,7 @@ void TargetLockUpdate(uint32_t esi)
 {
 	TargetLockUpdate_Locals *local = NULL;
 	uint8_t eax_2 = 0;
-	uint32_t camera = 0, camera_3 = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, edx = 0, entity = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, lock = 0, player = 0, player_2 = 0, player_3 = 0, player_handle = 0;
+	uint32_t camera = 0, camera_3 = 0, eax = 0, ebp = 0, ecx = 0, edi = 0, entity = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, lock = 0, player = 0, player_2 = 0, player_3 = 0, player_handle = 0, target = 0;
 	uint32_t stack = 0;
 	float position = 0, position_3 = 0, position_4 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0;
@@ -5914,8 +5914,8 @@ void TargetLockUpdate(uint32_t esi)
 		return;
 	}
 	eax = ObjectGetTargetHandle(edi);
-	edx = eax;
-	if (edx == ebp)
+	target = eax;
+	if (target == ebp)
 	{
 		flags = TargetReticleElement_flags(esi);
 		TargetReticleElement_lock(esi) = ebp;
@@ -5923,10 +5923,10 @@ void TargetLockUpdate(uint32_t esi)
 		g_esp = g_esp + 0x30u;
 		return;
 	}
-	if (TargetReticleElement_target(esi) != edx)
+	if (TargetReticleElement_target(esi) != target)
 		TargetLockResetCornerAngles(0u);
 	flags = TargetReticleElement_flags(esi);
-	TargetReticleElement_target(esi) = edx;
+	TargetReticleElement_target(esi) = target;
 	if ((flags & 1u) != 0u)
 	{
 		TargetReticleElement_flags(esi) = (flags & ~1u) | 2u;
@@ -5935,7 +5935,7 @@ void TargetLockUpdate(uint32_t esi)
 		local->at_4[1] = Camera_viewport(PlayerView_camera(Player_view_VA(player_3)))[3] + 0xAu;
 		TargetReticleElement_position(esi)[2] = (float)(double)(int32_t)local->at_4[1];
 	}
-	EntityGetPosition(edx, frame + 0x24u);
+	EntityGetPosition(target, frame + 0x24u);
 	CameraProjectToScreen(PlayerView_camera(Player_view_VA(player_3)), frame + 0x24u, frame, frame + 4u);
 	f0 = (double)(int32_t)local->at_0;
 	eax_2 = MEM8(TargetReticleElement_flags_VA(esi));
@@ -5998,11 +5998,11 @@ void TargetLockUpdate(uint32_t esi)
 	}
 	TargetLockDrawBracket(0u, 0xFAFF0000u, PlayerView_camera(Player_view_VA(player_3)), edi, frame + 0x24u, frame + 0xCu);
 	ecx = (int16_t)MEM16(edi + 0x1A4u);
-	eax = TargetReticleElement_lock(esi);
+	lock = TargetReticleElement_lock(esi);
 	local->at_4[1] = ecx;
-	if ((int32_t)ecx <= (int32_t)eax)
-		eax = ecx;
-	TargetReticleElement_lock(esi) = eax;
+	if ((int32_t)ecx <= (int32_t)lock)
+		lock = ecx;
+	TargetReticleElement_lock(esi) = lock;
 	if ((int32_t)ecx <= 1)
 	{
 		g_esp = g_esp + 0x30u;
@@ -6156,16 +6156,16 @@ void TargetReticleElement_Register(uint32_t family)
 /* The GunCrosshairElement type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t GunCrosshairElement_Startup(void)
 {
-	uint32_t eax = 0, frame = 0, ignored = 0;
+	uint32_t eax = 0, frame = 0, ignored = 0, texture = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
-	eax = vcObjectGet(1u, GuiReticule03TgaText_VA);
-	vcSprite_texture(GunCrosshairTopSprite_VA) = eax;
+	texture = vcObjectGet(1u, GuiReticule03TgaText_VA);
+	vcSprite_texture(GunCrosshairTopSprite_VA) = texture;
 	vcRectSet(frame, 0x41u, 1u, 0x7Fu, 0x3Fu);
 	UiElementSetBoundsFromObject(ignored, GunCrosshairTopSprite_VA, vcSprite_texture(GunCrosshairTopSprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, GuiReticule03TgaText_VA);
-	vcSprite_texture(GunCrosshairBottomSprite_VA) = eax;
+	texture = vcObjectGet(1u, GuiReticule03TgaText_VA);
+	vcSprite_texture(GunCrosshairBottomSprite_VA) = texture;
 	eax = vcRectSet(frame, 0x29u, 0x67u, 0x7Fu, 0x7Fu);
 	eax = UiElementSetBoundsFromObject(eax, GunCrosshairBottomSprite_VA, vcSprite_texture(GunCrosshairBottomSprite_VA), frame, 0u, 0u);
 	g_esp = g_esp + 0x10u;
@@ -6447,31 +6447,31 @@ void PickupReticleElement_ResetTargets(uint32_t eax, uint32_t ebx, uint32_t esi,
 /* The PickupReticleElement type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t PickupReticleElement_Startup(void)
 {
-	uint32_t eax = 0, frame = 0, ignored = 0;
+	uint32_t eax = 0, frame = 0, ignored = 0, texture = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
-	eax = vcObjectGet(1u, PickUpRet05TgaText_VA);
-	vcSprite_texture(PickupReticleElementPickUpRet05Sprite_VA) = eax;
+	texture = vcObjectGet(1u, PickUpRet05TgaText_VA);
+	vcSprite_texture(PickupReticleElementPickUpRet05Sprite_VA) = texture;
 	vcRectSet(frame, 1u, 1u, 0x10u, 0x10u);
 	UiElementSetBoundsFromObject(ignored, PickupReticleElementPickUpRet05Sprite_VA, vcSprite_texture(PickupReticleElementPickUpRet05Sprite_VA), frame, 0u, 0u);
 	QuadCenterOrigin(PickupReticleElementPickUpRet05Sprite_VA);
-	eax = vcObjectGet(1u, PickUpRet03TgaText_VA);
-	vcSprite_texture(PickupReticleElementPickUpRet03Sprite_VA) = eax;
+	texture = vcObjectGet(1u, PickUpRet03TgaText_VA);
+	vcSprite_texture(PickupReticleElementPickUpRet03Sprite_VA) = texture;
 	vcRectSet(frame, 1u, 1u, 0x20u, 0x20u);
 	UiElementSetBoundsFromObject(ignored, PickupReticleElementPickUpRet03Sprite_VA, vcSprite_texture(PickupReticleElementPickUpRet03Sprite_VA), frame, 0u, 0u);
 	QuadCenterOrigin(PickupReticleElementPickUpRet03Sprite_VA);
-	eax = vcObjectGet(1u, PickUpRet01TgaText_VA);
-	vcSprite_texture(PickupReticleElementPickUpRet01Sprite_VA) = eax;
+	texture = vcObjectGet(1u, PickUpRet01TgaText_VA);
+	vcSprite_texture(PickupReticleElementPickUpRet01Sprite_VA) = texture;
 	vcRectSet(frame, 1u, 1u, 0x80u, 0x80u);
 	UiElementSetBoundsFromObject(ignored, PickupReticleElementPickUpRet01Sprite_VA, vcSprite_texture(PickupReticleElementPickUpRet01Sprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, PickUpRet02TgaText_VA);
-	vcSprite_texture(PickupReticleElementPickUpRet02Sprite_VA) = eax;
+	texture = vcObjectGet(1u, PickUpRet02TgaText_VA);
+	vcSprite_texture(PickupReticleElementPickUpRet02Sprite_VA) = texture;
 	vcRectSet(frame, 1u, 1u, 0x80u, 0x80u);
 	UiElementSetBoundsFromObject(ignored, PickupReticleElementPickUpRet02Sprite_VA, vcSprite_texture(PickupReticleElementPickUpRet02Sprite_VA), frame, 0u, 0u);
 	QuadCenterOrigin(PickupReticleElementPickUpRet02Sprite_VA);
-	eax = vcObjectGet(1u, PickUpRet04TgaText_VA);
-	vcSprite_texture(PickupReticleElementPickUpRet04Sprite_VA) = eax;
+	texture = vcObjectGet(1u, PickUpRet04TgaText_VA);
+	vcSprite_texture(PickupReticleElementPickUpRet04Sprite_VA) = texture;
 	vcRectSet(frame, 1u, 1u, 0x20u, 0x20u);
 	UiElementSetBoundsFromObject(ignored, PickupReticleElementPickUpRet04Sprite_VA, vcSprite_texture(PickupReticleElementPickUpRet04Sprite_VA), frame, 0u, 0u);
 	eax = QuadCenterOrigin(PickupReticleElementPickUpRet04Sprite_VA);
@@ -6996,7 +6996,7 @@ void PickupReticleElement_Register(uint32_t family)
 void IncomingMissileElement_Draw(uint32_t eax, uint32_t esi)
 {
 	uint32_t zero = 0;
-	uint32_t eax_2 = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, ignored = 0, ignored_2 = 0, player = 0, player_handle = 0;
+	uint32_t eax_2 = 0, ebx = 0, ecx = 0, entity = 0, entity_2 = 0, flash_time = 0, flash_time_2 = 0, ignored = 0, ignored_2 = 0, player = 0, player_handle = 0;
 	uint32_t saved_eax = 0, saved_ecx = 0;
 	float stack = 0, stack_18 = 0;
 	double f0 = 0, ignored64 = 0;
@@ -7050,13 +7050,13 @@ void IncomingMissileElement_Draw(uint32_t eax, uint32_t esi)
 		player = GameObjectLastObject;
 	eax_2 = EntityOldestIncomingMissileSlot(Player_entity_handle(player), entity_2);
 	zero = eax_2 + 1u == 0u;
-	ecx = zero == 0u;
-	eax_2 = ecx;
-	IncomingMissileElement_showing(esi) = eax_2;
-	if (eax_2 == 0u)
+	flash_time_2 = zero == 0u;
+	flash_time = flash_time_2;
+	IncomingMissileElement_showing(esi) = flash_time;
+	if (flash_time == 0u)
 	{
 		IncomingMissileElement_alpha(esi) = 0xFF;
-		IncomingMissileElement_flash_time(esi) = ecx;
+		IncomingMissileElement_flash_time(esi) = flash_time_2;
 	}
 }
 
@@ -7195,12 +7195,12 @@ uint32_t ItemHeldElement_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 /* The ItemHeldElement type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t ItemHeldElement_Startup(void)
 {
-	uint32_t eax = 0, frame = 0;
+	uint32_t eax = 0, frame = 0, texture = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
-	eax = vcObjectGet(1u, HudLogoPuTgaText_VA);
-	vcSprite_texture(ItemHeldPowerUpLogoSprite_VA) = eax;
+	texture = vcObjectGet(1u, HudLogoPuTgaText_VA);
+	vcSprite_texture(ItemHeldPowerUpLogoSprite_VA) = texture;
 	eax = vcRectSet(frame, 0u, 0u, 0x1Fu, 0x1Fu);
 	eax = UiElementSetBoundsFromObject(eax, ItemHeldPowerUpLogoSprite_VA, vcSprite_texture(ItemHeldPowerUpLogoSprite_VA), frame, 0u, 0u);
 	g_esp = g_esp + 0x10u;
@@ -7244,7 +7244,7 @@ void HudGaugeDraw(uint32_t eax, uint32_t esi)
 	uint32_t drain_time = 0, eax_2 = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_2 = 0, player_handle = 0, player_handle_3 = 0;
 	uint32_t stack_1C = 0;
 	float stack = 0, stack_18 = 0, stack_20 = 0;
-	double f0 = 0, f1 = 0, t1 = 0;
+	double f0 = 0, f1 = 0, shown_hp = 0, t1 = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
@@ -7322,9 +7322,9 @@ void HudGaugeDraw(uint32_t eax, uint32_t esi)
 		{
 			if (drain_time <= ebx)
 			{
-				f1 = x87_round((double)EnemyTargetElement_shown_hp(esi) - 2e+01);
-				EnemyTargetElement_shown_hp(esi) = (float)f1;
-				if (f1 <= FLOAT_AT(ecx + 0x174u))
+				shown_hp = x87_round((double)EnemyTargetElement_shown_hp(esi) - 2e+01);
+				EnemyTargetElement_shown_hp(esi) = (float)shown_hp;
+				if (shown_hp <= FLOAT_AT(ecx + 0x174u))
 				{
 					EnemyTargetElement_shown_hp(esi) = MEMF(ecx + 0x174u);
 					EnemyTargetElement_drain_time(esi) = 0u;
@@ -7424,12 +7424,12 @@ uint32_t EnemyTargetElement_StateMachine(uint32_t entry, uint32_t object, uint32
 uint32_t EnemyTargetElement_Startup(void)
 {
 	uint8_t edx = 0;
-	uint32_t color = 0, eax = 0, ecx = 0, frame = 0, ignored = 0;
+	uint32_t color = 0, eax = 0, ecx = 0, frame = 0, ignored = 0, texture = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
-	eax = vcObjectGet(1u, HUDPiecesTgaText_VA);
-	vcSprite_texture(EnemyTargetFrameBodySprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDPiecesTgaText_VA);
+	vcSprite_texture(EnemyTargetFrameBodySprite_VA) = texture;
 	vcRectSet(frame, 0x8Bu, 0x7Du, 0xB7u, 0x8Fu);
 	UiElementSetBoundsFromObject(ignored, EnemyTargetFrameBodySprite_VA, vcSprite_texture(EnemyTargetFrameBodySprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(EnemyTargetFrameBodySprite_VA) + 0x3u);
@@ -7437,8 +7437,8 @@ uint32_t EnemyTargetElement_Startup(void)
 	ecx = LagBarColours_frame_red(EnemyTargetColours_VA) & 0xFFu;
 	EnemyTargetAlphaScratch(0) = eax;
 	UiElementSetColor(EnemyTargetFrameBodySprite_VA, ((((ecx | (eax << 8)) << 8) | (edx & 0xFFu)) << 8) | (LagBarColours_frame_blue(EnemyTargetColours_VA) & 0xFFu));
-	eax = vcObjectGet(1u, HUDPiecesTgaText_VA);
-	vcSprite_texture(EnemyTargetFrameStretchSprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDPiecesTgaText_VA);
+	vcSprite_texture(EnemyTargetFrameStretchSprite_VA) = texture;
 	vcRectSet(frame, 8u, 0x10u, 0x16u, 0x18u);
 	UiElementSetBoundsFromObject(ignored, EnemyTargetFrameStretchSprite_VA, vcSprite_texture(EnemyTargetFrameStretchSprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(EnemyTargetFrameStretchSprite_VA) + 0x3u);
@@ -7448,8 +7448,8 @@ uint32_t EnemyTargetElement_Startup(void)
 	color = ((((ecx | (eax << 8)) << 8) | (edx & 0xFFu)) << 8) | (LagBarColours_frame_blue(EnemyTargetColours_VA) & 0xFFu);
 	vcSprite_height(EnemyTargetFrameStretchSprite_VA) = 45.0;
 	UiElementSetColor(EnemyTargetFrameStretchSprite_VA, color);
-	eax = vcObjectGet(1u, HUDPiecesTgaText_VA);
-	vcSprite_texture(EnemyTargetFrameCapSprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDPiecesTgaText_VA);
+	vcSprite_texture(EnemyTargetFrameCapSprite_VA) = texture;
 	vcRectSet(frame, 8u, 4u, 0x16u, 7u);
 	UiElementSetBoundsFromObject(ignored, EnemyTargetFrameCapSprite_VA, vcSprite_texture(EnemyTargetFrameCapSprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(EnemyTargetFrameCapSprite_VA) + 0x3u);
@@ -7457,8 +7457,8 @@ uint32_t EnemyTargetElement_Startup(void)
 	ecx = LagBarColours_frame_red(EnemyTargetColours_VA) & 0xFFu;
 	EnemyTargetAlphaScratch(0) = eax;
 	UiElementSetColor(EnemyTargetFrameCapSprite_VA, ((((ecx | (eax << 8)) << 8) | (edx & 0xFFu)) << 8) | (LagBarColours_frame_blue(EnemyTargetColours_VA) & 0xFFu));
-	eax = vcObjectGet(1u, HudHealthBarTgaText_VA);
-	vcSprite_texture(EnemyTargetFillBodySprite_VA) = eax;
+	texture = vcObjectGet(1u, HudHealthBarTgaText_VA);
+	vcSprite_texture(EnemyTargetFillBodySprite_VA) = texture;
 	vcRectSet(frame, 0xDu, 0x9Au, 0x1Du, 0xC6u);
 	UiElementSetBoundsFromObject(ignored, EnemyTargetFillBodySprite_VA, vcSprite_texture(EnemyTargetFillBodySprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(EnemyTargetFillBodySprite_VA) + 0x3u);
@@ -7466,8 +7466,8 @@ uint32_t EnemyTargetElement_Startup(void)
 	ecx = LagBarColours_fill_red(EnemyTargetColours_VA) & 0xFFu;
 	EnemyTargetAlphaScratch(1) = eax;
 	UiElementSetColor(EnemyTargetFillBodySprite_VA, ((((ecx | (eax << 8)) << 8) | (edx & 0xFFu)) << 8) | (LagBarColours_fill_blue(EnemyTargetColours_VA) & 0xFFu));
-	eax = vcObjectGet(1u, HudHealthBarTgaText_VA);
-	vcSprite_texture(EnemyTargetFillStretchSprite_VA) = eax;
+	texture = vcObjectGet(1u, HudHealthBarTgaText_VA);
+	vcSprite_texture(EnemyTargetFillStretchSprite_VA) = texture;
 	vcRectSet(frame, 0xDu, 0x10u, 0x18u, 0x93u);
 	UiElementSetBoundsFromObject(ignored, EnemyTargetFillStretchSprite_VA, vcSprite_texture(EnemyTargetFillStretchSprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(EnemyTargetFillStretchSprite_VA) + 0x3u);
@@ -7481,98 +7481,98 @@ uint32_t EnemyTargetElement_Startup(void)
 	UiElementSetColor(EnemyTargetLagBodySprite_VA, (((((EnemyTargetZeroColours(0) & 0xFFu) | (LagBarColours_lag_alpha(EnemyTargetColours_VA) << 8)) << 8) | (EnemyTargetZeroColours(2) & 0xFFu)) << 8) | (EnemyTargetZeroColours(1) & 0xFFu));
 	vcObjectCopyConstruct(EnemyTargetLagStretchSprite_VA, EnemyTargetFillStretchSprite_VA);
 	UiElementSetColor(EnemyTargetLagStretchSprite_VA, (((((EnemyTargetZeroColours(0) & 0xFFu) | (LagBarColours_lag_alpha(EnemyTargetColours_VA) << 8)) << 8) | (EnemyTargetZeroColours(2) & 0xFFu)) << 8) | (EnemyTargetZeroColours(1) & 0xFFu));
-	eax = vcObjectGet(1u, HudPiecesTgaText_VA);
-	vcSprite_texture(EnemyTargetBackPanelSprite_VA) = eax;
+	texture = vcObjectGet(1u, HudPiecesTgaText_VA);
+	vcSprite_texture(EnemyTargetBackPanelSprite_VA) = texture;
 	vcRectSet(frame, 0x9Du, 0x91u, 0xFEu, 0xC1u);
 	UiElementSetBoundsFromObject(ignored, EnemyTargetBackPanelSprite_VA, vcSprite_texture(EnemyTargetBackPanelSprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, HudPiecesTgaText_VA);
-	vcSprite_texture(EnemyTargetCategoryPanelSprite_VA) = eax;
+	texture = vcObjectGet(1u, HudPiecesTgaText_VA);
+	vcSprite_texture(EnemyTargetCategoryPanelSprite_VA) = texture;
 	vcRectSet(frame, 0xCFu, 0xC4u, 0xFDu, 0xFEu);
 	UiElementSetBoundsFromObject(ignored, EnemyTargetCategoryPanelSprite_VA, vcSprite_texture(EnemyTargetCategoryPanelSprite_VA), frame, 0u, 0u);
 	vcRectSet(frame, 0u, 0u, 0x3Fu, 0x3Fu);
-	eax = vcObjectGet(1u, HUDEnemyDsTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(3)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(3), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDEnemyDeTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(4)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(4), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDEnemyZTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(5)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(5), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDEnemyVTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(6)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(6), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDEnemyGhmtTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(7)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(7), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDEnemyGlmtTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(8)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(8), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDEnemyGltTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(9)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(9), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDEnemyMpaTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(10)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(10), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HudEnemyRpTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(11)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(11), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HudEnemyTTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(12)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(12), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HudEnemyHapTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(13)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(13), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HudEnemyLapTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(14)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(14), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HudEnemySpTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(15)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(15), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HudEnemyBpTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(1)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(1), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HudEnemyFpTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(2)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(2), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HudEnemyOpTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(0)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites_VA, eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDEnemyCTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(16)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(16), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDEnemyMTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(17)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(17), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDEnemyZwsaTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(18)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(18), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDEnemyZwhaTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(19)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(19), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDEnemyZwlaTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(20)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(20), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDEnemyZsTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(21)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(21), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HudEnemyShpTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(22)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(22), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDEnemyNTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(23)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(23), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDEnemyGTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(24)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(24), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDEnemyHTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(25)) = eax;
-	UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(25), eax, frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDEnemySTgaText_VA);
-	vcSprite_texture(EnemyTargetCategorySprites(26)) = eax;
-	eax = UiElementSetBoundsFromObject(eax, EnemyTargetCategorySprites(26), eax, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HUDEnemyDsTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(3)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(3), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HUDEnemyDeTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(4)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(4), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HUDEnemyZTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(5)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(5), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HUDEnemyVTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(6)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(6), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HUDEnemyGhmtTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(7)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(7), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HUDEnemyGlmtTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(8)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(8), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HUDEnemyGltTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(9)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(9), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HUDEnemyMpaTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(10)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(10), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HudEnemyRpTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(11)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(11), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HudEnemyTTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(12)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(12), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HudEnemyHapTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(13)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(13), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HudEnemyLapTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(14)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(14), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HudEnemySpTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(15)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(15), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HudEnemyBpTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(1)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(1), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HudEnemyFpTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(2)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(2), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HudEnemyOpTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(0)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites_VA, texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HUDEnemyCTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(16)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(16), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HUDEnemyMTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(17)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(17), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HUDEnemyZwsaTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(18)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(18), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HUDEnemyZwhaTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(19)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(19), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HUDEnemyZwlaTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(20)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(20), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HUDEnemyZsTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(21)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(21), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HudEnemyShpTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(22)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(22), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HUDEnemyNTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(23)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(23), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HUDEnemyGTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(24)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(24), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HUDEnemyHTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(25)) = texture;
+	UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(25), texture, frame, 0u, 0u);
+	texture = vcObjectGet(1u, HUDEnemySTgaText_VA);
+	vcSprite_texture(EnemyTargetCategorySprites(26)) = texture;
+	texture = UiElementSetBoundsFromObject(texture, EnemyTargetCategorySprites(26), texture, frame, 0u, 0u);
 	g_esp = g_esp + 0x10u;
-	return eax;
+	return texture;
 }
 
 /* The EnemyTargetElement type's last release (GameObjectTypeRelease): lets go of what its objects share. */
@@ -7673,7 +7673,7 @@ void HealthBarDraw(uint32_t eax, uint32_t esi)
 {
 	uint32_t drain_time = 0, ecx = 0, edi = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_2 = 0, player_handle = 0;
 	float stack = 0, stack_1C = 0, stack_20 = 0, stack_24 = 0;
-	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
+	double f0 = 0, f1 = 0, shown_hp = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
@@ -7738,9 +7738,9 @@ void HealthBarDraw(uint32_t eax, uint32_t esi)
 		{
 			if (drain_time <= edi)
 			{
-				f1 = x87_round((double)HealthBarElement_shown_hp(esi) - 2e+01);
-				HealthBarElement_shown_hp(esi) = (float)f1;
-				if (stack_24 >= f1)
+				shown_hp = x87_round((double)HealthBarElement_shown_hp(esi) - 2e+01);
+				HealthBarElement_shown_hp(esi) = (float)shown_hp;
+				if (stack_24 >= shown_hp)
 				{
 					HealthBarElement_shown_hp(esi) = stack_24;
 					HealthBarElement_drain_time(esi) = 0u;
@@ -7832,12 +7832,12 @@ uint32_t HealthBarElement_StateMachine(uint32_t entry, uint32_t object, uint32_t
 uint32_t HealthBarElement_Startup(void)
 {
 	uint8_t edx = 0;
-	uint32_t color = 0, eax = 0, ecx = 0, frame = 0, ignored = 0;
+	uint32_t color = 0, eax = 0, ecx = 0, frame = 0, ignored = 0, texture = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
-	eax = vcObjectGet(1u, HUDPiecesTgaText_VA);
-	vcSprite_texture(HealthBarFrameBodySprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDPiecesTgaText_VA);
+	vcSprite_texture(HealthBarFrameBodySprite_VA) = texture;
 	vcRectSet(frame, 8u, 0x28u, 0x1Au, 0x87u);
 	UiElementSetBoundsFromObject(ignored, HealthBarFrameBodySprite_VA, vcSprite_texture(HealthBarFrameBodySprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(HealthBarFrameBodySprite_VA) + 0x3u);
@@ -7845,8 +7845,8 @@ uint32_t HealthBarElement_Startup(void)
 	ecx = LagBarColours_frame_red(HealthBarColours_VA) & 0xFFu;
 	HealthBarAlphaScratch(0) = eax;
 	UiElementSetColor(HealthBarFrameBodySprite_VA, ((((ecx | (eax << 8)) << 8) | (edx & 0xFFu)) << 8) | (LagBarColours_frame_blue(HealthBarColours_VA) & 0xFFu));
-	eax = vcObjectGet(1u, HUDPiecesTgaText_VA);
-	vcSprite_texture(HealthBarFrameStretchSprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDPiecesTgaText_VA);
+	vcSprite_texture(HealthBarFrameStretchSprite_VA) = texture;
 	vcRectSet(frame, 8u, 0x10u, 0x16u, 0x18u);
 	UiElementSetBoundsFromObject(ignored, HealthBarFrameStretchSprite_VA, vcSprite_texture(HealthBarFrameStretchSprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(HealthBarFrameStretchSprite_VA) + 0x3u);
@@ -7856,8 +7856,8 @@ uint32_t HealthBarElement_Startup(void)
 	color = ((((ecx | (eax << 8)) << 8) | (edx & 0xFFu)) << 8) | (LagBarColours_frame_blue(HealthBarColours_VA) & 0xFFu);
 	vcSprite_height(HealthBarFrameStretchSprite_VA) = 75.0;
 	UiElementSetColor(HealthBarFrameStretchSprite_VA, color);
-	eax = vcObjectGet(1u, HUDPiecesTgaText_VA);
-	vcSprite_texture(HealthBarFrameCapSprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDPiecesTgaText_VA);
+	vcSprite_texture(HealthBarFrameCapSprite_VA) = texture;
 	vcRectSet(frame, 8u, 4u, 0x16u, 7u);
 	UiElementSetBoundsFromObject(ignored, HealthBarFrameCapSprite_VA, vcSprite_texture(HealthBarFrameCapSprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(HealthBarFrameCapSprite_VA) + 0x3u);
@@ -7865,8 +7865,8 @@ uint32_t HealthBarElement_Startup(void)
 	ecx = LagBarColours_frame_red(HealthBarColours_VA) & 0xFFu;
 	HealthBarAlphaScratch(0) = eax;
 	UiElementSetColor(HealthBarFrameCapSprite_VA, ((((ecx | (eax << 8)) << 8) | (edx & 0xFFu)) << 8) | (LagBarColours_frame_blue(HealthBarColours_VA) & 0xFFu));
-	eax = vcObjectGet(1u, HudHealthBarTgaText_VA);
-	vcSprite_texture(HealthBarFillBodySprite_VA) = eax;
+	texture = vcObjectGet(1u, HudHealthBarTgaText_VA);
+	vcSprite_texture(HealthBarFillBodySprite_VA) = texture;
 	vcRectSet(frame, 0xDu, 0x9Au, 0x1Du, 0xF9u);
 	UiElementSetBoundsFromObject(ignored, HealthBarFillBodySprite_VA, vcSprite_texture(HealthBarFillBodySprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(HealthBarFillBodySprite_VA) + 0x3u);
@@ -7874,8 +7874,8 @@ uint32_t HealthBarElement_Startup(void)
 	ecx = LagBarColours_fill_red(HealthBarColours_VA) & 0xFFu;
 	HealthBarAlphaScratch(1) = eax;
 	UiElementSetColor(HealthBarFillBodySprite_VA, ((((ecx | (eax << 8)) << 8) | (edx & 0xFFu)) << 8) | (LagBarColours_fill_blue(HealthBarColours_VA) & 0xFFu));
-	eax = vcObjectGet(1u, HudHealthBarTgaText_VA);
-	vcSprite_texture(HealthBarFillStretchSprite_VA) = eax;
+	texture = vcObjectGet(1u, HudHealthBarTgaText_VA);
+	vcSprite_texture(HealthBarFillStretchSprite_VA) = texture;
 	vcRectSet(frame, 0xDu, 0x10u, 0x18u, 0x93u);
 	UiElementSetBoundsFromObject(ignored, HealthBarFillStretchSprite_VA, vcSprite_texture(HealthBarFillStretchSprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(HealthBarFillStretchSprite_VA) + 0x3u);
@@ -8121,12 +8121,12 @@ uint32_t SniperChargeGaugeElement_StateMachine(uint32_t entry, uint32_t object, 
 uint32_t SniperChargeGaugeElement_Startup(void)
 {
 	uint8_t ecx_2 = 0, edx = 0;
-	uint32_t color = 0, eax = 0, ecx = 0, edx_2 = 0, frame = 0, ignored = 0;
+	uint32_t color = 0, eax = 0, ecx = 0, edx_2 = 0, frame = 0, ignored = 0, texture = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
-	eax = vcObjectGet(1u, HUDPiecesTgaText_VA);
-	vcSprite_texture(SniperChargeGaugeFrameBodySprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDPiecesTgaText_VA);
+	vcSprite_texture(SniperChargeGaugeFrameBodySprite_VA) = texture;
 	vcRectSet(frame, 0x1Eu, 0x28u, 0x2Eu, 0x69u);
 	UiElementSetBoundsFromObject(ignored, SniperChargeGaugeFrameBodySprite_VA, vcSprite_texture(SniperChargeGaugeFrameBodySprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(SniperChargeGaugeFrameBodySprite_VA) + 0x3u);
@@ -8134,8 +8134,8 @@ uint32_t SniperChargeGaugeElement_Startup(void)
 	ecx = HudColourBGR_red(SniperChargeGaugeColours(2)) & 0xFFu;
 	SniperChargeGaugeAlphaScratch(0) = eax;
 	UiElementSetColor(SniperChargeGaugeFrameBodySprite_VA, ((((ecx | (eax << 8)) << 8) | (edx & 0xFFu)) << 8) | (HudColourBGR_blue(SniperChargeGaugeColours(2)) & 0xFFu));
-	eax = vcObjectGet(1u, HUDPiecesTgaText_VA);
-	vcSprite_texture(SniperChargeGaugeFrameStretchSprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDPiecesTgaText_VA);
+	vcSprite_texture(SniperChargeGaugeFrameStretchSprite_VA) = texture;
 	vcRectSet(frame, 0x18u, 0x10u, 0x28u, 0x18u);
 	UiElementSetBoundsFromObject(ignored, SniperChargeGaugeFrameStretchSprite_VA, vcSprite_texture(SniperChargeGaugeFrameStretchSprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(SniperChargeGaugeFrameStretchSprite_VA) + 0x3u);
@@ -8145,8 +8145,8 @@ uint32_t SniperChargeGaugeElement_Startup(void)
 	color = ((((ecx | (eax << 8)) << 8) | (edx & 0xFFu)) << 8) | (HudColourBGR_blue(SniperChargeGaugeColours(2)) & 0xFFu);
 	vcSprite_height(SniperChargeGaugeFrameStretchSprite_VA) = 65.0;
 	UiElementSetColor(SniperChargeGaugeFrameStretchSprite_VA, color);
-	eax = vcObjectGet(1u, HUDPiecesTgaText_VA);
-	vcSprite_texture(SniperChargeGaugeFrameCapSprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDPiecesTgaText_VA);
+	vcSprite_texture(SniperChargeGaugeFrameCapSprite_VA) = texture;
 	vcRectSet(frame, 0x18u, 4u, 0x28u, 7u);
 	UiElementSetBoundsFromObject(ignored, SniperChargeGaugeFrameCapSprite_VA, vcSprite_texture(SniperChargeGaugeFrameCapSprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(SniperChargeGaugeFrameCapSprite_VA) + 0x3u);
@@ -8154,8 +8154,8 @@ uint32_t SniperChargeGaugeElement_Startup(void)
 	ecx = HudColourBGR_red(SniperChargeGaugeColours(2)) & 0xFFu;
 	SniperChargeGaugeAlphaScratch(0) = eax;
 	UiElementSetColor(SniperChargeGaugeFrameCapSprite_VA, ((((ecx | (eax << 8)) << 8) | (edx & 0xFFu)) << 8) | (HudColourBGR_blue(SniperChargeGaugeColours(2)) & 0xFFu));
-	eax = vcObjectGet(1u, HudHealthBarTgaText_VA);
-	vcSprite_texture(SniperChargeGaugeChargeBodySprite_VA) = eax;
+	texture = vcObjectGet(1u, HudHealthBarTgaText_VA);
+	vcSprite_texture(SniperChargeGaugeChargeBodySprite_VA) = texture;
 	vcRectSet(frame, 0x26u, 0x96u, 0x32u, 0xD7u);
 	UiElementSetBoundsFromObject(ignored, SniperChargeGaugeChargeBodySprite_VA, vcSprite_texture(SniperChargeGaugeChargeBodySprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(SniperChargeGaugeChargeBodySprite_VA) + 0x3u);
@@ -8165,8 +8165,8 @@ uint32_t SniperChargeGaugeElement_Startup(void)
 	UiElementSetColor(SniperChargeGaugeChargeBodySprite_VA, ((((ecx | (eax << 8)) << 8) | (edx & 0xFFu)) << 8) | (HudColourBGR_blue(SniperChargeGaugeColours(1)) & 0xFFu));
 	UiElementSetBoundsFromObject(ignored, SniperChargeGaugeAmmoBodySprite_VA, vcSprite_texture(SniperChargeGaugeChargeBodySprite_VA), frame, 0u, 0u);
 	UiElementSetColor(SniperChargeGaugeAmmoBodySprite_VA, (((((HudColourBGR_red(SniperChargeGaugeColours(0)) & 0xFFu) | (SniperChargeGaugeAlphaScratch(1) << 8)) << 8) | (HudColourBGR_green(SniperChargeGaugeColours(0)) & 0xFFu)) << 8) | (HudColourBGR_blue(SniperChargeGaugeColours(0)) & 0xFFu));
-	eax = vcObjectGet(1u, HudHealthBarTgaText_VA);
-	vcSprite_texture(SniperChargeGaugeChargeStretchSprite_VA) = eax;
+	texture = vcObjectGet(1u, HudHealthBarTgaText_VA);
+	vcSprite_texture(SniperChargeGaugeChargeStretchSprite_VA) = texture;
 	vcRectSet(frame, 0x26u, 0x10u, 0x32u, 0x93u);
 	UiElementSetBoundsFromObject(ignored, SniperChargeGaugeChargeStretchSprite_VA, vcSprite_texture(SniperChargeGaugeChargeStretchSprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(SniperChargeGaugeChargeStretchSprite_VA) + 0x3u);
@@ -8378,12 +8378,12 @@ uint32_t GunAmmoGaugeElement_StateMachine(uint32_t entry, uint32_t object, uint3
 uint32_t GunAmmoGaugeElement_Startup(void)
 {
 	uint8_t edx = 0;
-	uint32_t color = 0, eax = 0, ecx = 0, frame = 0, ignored = 0;
+	uint32_t color = 0, eax = 0, ecx = 0, frame = 0, ignored = 0, texture = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
-	eax = vcObjectGet(1u, HUDPiecesTgaText_VA);
-	vcSprite_texture(GunAmmoGaugeFrameBodySprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDPiecesTgaText_VA);
+	vcSprite_texture(GunAmmoGaugeFrameBodySprite_VA) = texture;
 	vcRectSet(frame, 0x1Eu, 0x28u, 0x2Eu, 0x69u);
 	UiElementSetBoundsFromObject(ignored, GunAmmoGaugeFrameBodySprite_VA, vcSprite_texture(GunAmmoGaugeFrameBodySprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(GunAmmoGaugeFrameBodySprite_VA) + 0x3u);
@@ -8391,8 +8391,8 @@ uint32_t GunAmmoGaugeElement_Startup(void)
 	ecx = HudColourBGR_red(GunAmmoGaugeColours(1)) & 0xFFu;
 	GunAmmoGaugeAlphaScratch(0) = eax;
 	UiElementSetColor(GunAmmoGaugeFrameBodySprite_VA, ((((ecx | (eax << 8)) << 8) | (edx & 0xFFu)) << 8) | (HudColourBGR_blue(GunAmmoGaugeColours(1)) & 0xFFu));
-	eax = vcObjectGet(1u, HUDPiecesTgaText_VA);
-	vcSprite_texture(GunAmmoGaugeFrameStretchSprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDPiecesTgaText_VA);
+	vcSprite_texture(GunAmmoGaugeFrameStretchSprite_VA) = texture;
 	vcRectSet(frame, 0x18u, 0x10u, 0x28u, 0x18u);
 	UiElementSetBoundsFromObject(ignored, GunAmmoGaugeFrameStretchSprite_VA, vcSprite_texture(GunAmmoGaugeFrameStretchSprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(GunAmmoGaugeFrameStretchSprite_VA) + 0x3u);
@@ -8402,8 +8402,8 @@ uint32_t GunAmmoGaugeElement_Startup(void)
 	color = ((((ecx | (eax << 8)) << 8) | (edx & 0xFFu)) << 8) | (HudColourBGR_blue(GunAmmoGaugeColours(1)) & 0xFFu);
 	vcSprite_height(GunAmmoGaugeFrameStretchSprite_VA) = 65.0;
 	UiElementSetColor(GunAmmoGaugeFrameStretchSprite_VA, color);
-	eax = vcObjectGet(1u, HUDPiecesTgaText_VA);
-	vcSprite_texture(GunAmmoGaugeFrameCapSprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDPiecesTgaText_VA);
+	vcSprite_texture(GunAmmoGaugeFrameCapSprite_VA) = texture;
 	vcRectSet(frame, 0x18u, 4u, 0x28u, 7u);
 	UiElementSetBoundsFromObject(ignored, GunAmmoGaugeFrameCapSprite_VA, vcSprite_texture(GunAmmoGaugeFrameCapSprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(GunAmmoGaugeFrameCapSprite_VA) + 0x3u);
@@ -8411,8 +8411,8 @@ uint32_t GunAmmoGaugeElement_Startup(void)
 	ecx = HudColourBGR_red(GunAmmoGaugeColours(1)) & 0xFFu;
 	GunAmmoGaugeAlphaScratch(0) = eax;
 	UiElementSetColor(GunAmmoGaugeFrameCapSprite_VA, ((((ecx | (eax << 8)) << 8) | (edx & 0xFFu)) << 8) | (HudColourBGR_blue(GunAmmoGaugeColours(1)) & 0xFFu));
-	eax = vcObjectGet(1u, HudHealthBarTgaText_VA);
-	vcSprite_texture(GunAmmoGaugeFillBodySprite_VA) = eax;
+	texture = vcObjectGet(1u, HudHealthBarTgaText_VA);
+	vcSprite_texture(GunAmmoGaugeFillBodySprite_VA) = texture;
 	vcRectSet(frame, 0x26u, 0x96u, 0x32u, 0xD7u);
 	UiElementSetBoundsFromObject(ignored, GunAmmoGaugeFillBodySprite_VA, vcSprite_texture(GunAmmoGaugeFillBodySprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(GunAmmoGaugeFillBodySprite_VA) + 0x3u);
@@ -8420,8 +8420,8 @@ uint32_t GunAmmoGaugeElement_Startup(void)
 	ecx = HudColourBGR_red(GunAmmoGaugeColours(0)) & 0xFFu;
 	GunAmmoGaugeAlphaScratch(1) = eax;
 	UiElementSetColor(GunAmmoGaugeFillBodySprite_VA, ((((ecx | (eax << 8)) << 8) | (edx & 0xFFu)) << 8) | (HudColourBGR_blue(GunAmmoGaugeColours(0)) & 0xFFu));
-	eax = vcObjectGet(1u, HudHealthBarTgaText_VA);
-	vcSprite_texture(GunAmmoGaugeFillStretchSprite_VA) = eax;
+	texture = vcObjectGet(1u, HudHealthBarTgaText_VA);
+	vcSprite_texture(GunAmmoGaugeFillStretchSprite_VA) = texture;
 	vcRectSet(frame, 0x26u, 0x10u, 0x32u, 0x93u);
 	UiElementSetBoundsFromObject(ignored, GunAmmoGaugeFillStretchSprite_VA, vcSprite_texture(GunAmmoGaugeFillStretchSprite_VA), frame, 0u, 0u);
 	eax = MEM8(vcSprite_colour_top_left_VA(GunAmmoGaugeFillStretchSprite_VA) + 0x3u);
@@ -8592,16 +8592,16 @@ uint32_t MissileCountElement_StateMachine(uint32_t entry, uint32_t object, uint3
 /* The MissileCountElement type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t MissileCountElement_Startup(void)
 {
-	uint32_t eax = 0, frame = 0, ignored = 0;
+	uint32_t eax = 0, frame = 0, ignored = 0, texture = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
-	eax = vcObjectGet(1u, HUDPiecesTgaText_VA);
-	vcSprite_texture(MissileCountReadySprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDPiecesTgaText_VA);
+	vcSprite_texture(MissileCountReadySprite_VA) = texture;
 	vcRectSet(frame, 9u, 0x9Cu, 0x1Bu, 0xA3u);
 	UiElementSetBoundsFromObject(ignored, MissileCountReadySprite_VA, vcSprite_texture(MissileCountReadySprite_VA), frame, 0u, 0u);
-	eax = vcObjectGet(1u, HUDPiecesTgaText_VA);
-	vcSprite_texture(MissileCountSlotSprite_VA) = eax;
+	texture = vcObjectGet(1u, HUDPiecesTgaText_VA);
+	vcSprite_texture(MissileCountSlotSprite_VA) = texture;
 	eax = vcRectSet(frame, 9u, 0xA5u, 0x1Bu, 0xADu);
 	eax = UiElementSetBoundsFromObject(eax, MissileCountSlotSprite_VA, vcSprite_texture(MissileCountSlotSprite_VA), frame, 0u, 0u);
 	g_esp = g_esp + 0x10u;
@@ -8683,8 +8683,8 @@ void HudPieceDirectionDraw(uint32_t element_object)
    (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t MenuArrowElement_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint16_t edi = 0;
-	uint32_t eax = 0, ebx = 0, edi_2 = 0, edx = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, menu_arrow_element = 0, state_2 = 0;
+	uint16_t next_state = 0;
+	uint32_t alpha = 0, ebx = 0, flags = 0, flags_2 = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, menu_arrow_element = 0, state_2 = 0;
 	uint32_t saved_object = 0;
 
 	saved_object = object;
@@ -8695,7 +8695,7 @@ uint32_t MenuArrowElement_StateMachine(uint32_t entry, uint32_t object, uint32_t
 	ebx = 1u;
 	if (state_2 != 0x7FFFu)
 	{
-		edi = 0u;
+		next_state = 0u;
 		if (state_2 != 0u)
 		{
 			if (state_2 != ebx)
@@ -8719,14 +8719,14 @@ uint32_t MenuArrowElement_StateMachine(uint32_t entry, uint32_t object, uint32_t
 			if (id == 0xFFFBu)
 			{
 				menu_arrow_element = object;
-				edi_2 = MenuArrowElement_alpha(menu_arrow_element) - 6u;
-				MenuArrowElement_alpha(menu_arrow_element) = edi_2;
-				if ((int32_t)edi_2 <= 0x40)
+				alpha = MenuArrowElement_alpha(menu_arrow_element) - 6u;
+				MenuArrowElement_alpha(menu_arrow_element) = alpha;
+				if ((int32_t)alpha <= 0x40)
 				{
 					MenuArrowElement_alpha(menu_arrow_element) = 0x40;
-					eax = GameObjectEntry_flags(game_object_entry) | ebx;
+					flags_2 = GameObjectEntry_flags(game_object_entry) | ebx;
 					GameObjectEntry_next_state(game_object_entry) = ebx;
-					GameObjectEntry_flags(game_object_entry) = eax;
+					GameObjectEntry_flags(game_object_entry) = flags_2;
 				}
 				GameObjectEntry_timer(game_object_entry) = 0x19;
 				return ebx;
@@ -8739,9 +8739,9 @@ uint32_t MenuArrowElement_StateMachine(uint32_t entry, uint32_t object, uint32_t
 			ScreenElementDeselect(handle);
 			return ebx;
 		}
-		edx = GameObjectEntry_flags(game_object_entry) | ebx;
-		GameObjectEntry_next_state(game_object_entry) = edi;
-		GameObjectEntry_flags(game_object_entry) = edx;
+		flags = GameObjectEntry_flags(game_object_entry) | ebx;
+		GameObjectEntry_next_state(game_object_entry) = next_state;
+		GameObjectEntry_flags(game_object_entry) = flags;
 		ScreenElementSelect(handle);
 		return ebx;
 	}
@@ -8766,21 +8766,21 @@ uint32_t MenuArrowElement_StateMachine(uint32_t entry, uint32_t object, uint32_t
 	menu_arrow_element = saved_object;
 	MEM32(menu_arrow_element + 0x2Cu) = 0u;
 	MenuArrowElement_direction(menu_arrow_element) = 0;
-	eax = GameObjectEntry_flags(game_object_entry) | ebx;
+	flags_2 = GameObjectEntry_flags(game_object_entry) | ebx;
 	GameObjectEntry_next_state(game_object_entry) = 0;
-	GameObjectEntry_flags(game_object_entry) = eax;
+	GameObjectEntry_flags(game_object_entry) = flags_2;
 	return ebx;
 }
 
 /* The MenuArrowElement type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t MenuArrowElement_Startup(void)
 {
-	uint32_t eax = 0, frame = 0, ignored = 0;
+	uint32_t eax = 0, frame = 0, ignored = 0, texture = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
-	eax = vcObjectGet(1u, GUIMainMenuTgaText_VA);
-	vcSprite_texture(MenuArrowDirection0Sprite_VA) = eax;
+	texture = vcObjectGet(1u, GUIMainMenuTgaText_VA);
+	vcSprite_texture(MenuArrowDirection0Sprite_VA) = texture;
 	vcRectSet(frame, 0xB5u, 0x54u, 0xBFu, 0x60u);
 	UiElementSetBoundsFromObject(ignored, MenuArrowDirection0Sprite_VA, vcSprite_texture(MenuArrowDirection0Sprite_VA), frame, 0u, 0u);
 	UiElementSetBoundsFromObject(ignored, MenuArrowDirection1Sprite_VA, vcSprite_texture(MenuArrowDirection0Sprite_VA), frame, 1u, 0u);
@@ -8853,7 +8853,7 @@ typedef volatile struct
 void RadarElementInit(uint32_t eax, uint32_t ebx, uint32_t entry, uint32_t own_handle, uint32_t arg2, uint32_t arg3)
 {
 	RadarElementInit_Locals *local = NULL;
-	uint32_t camera = 0, eax_2 = 0, ebp = 0, ecx = 0, edi = 0, element_handle = 0, esi = 0, frame = 0, screen_element_start = 0;
+	uint32_t camera = 0, eax_2 = 0, ebp = 0, ecx = 0, edi = 0, element_handle = 0, esi = 0, frame = 0, screen_element_start = 0, vc_object_cache_handle = 0;
 	float radar_camera_eye_back = 0;
 
 	g_esp = g_esp - 0x78u;
@@ -8898,14 +8898,14 @@ void RadarElementInit(uint32_t eax, uint32_t ebx, uint32_t entry, uint32_t own_h
 	local->at_0[1] = 0x3F800000u;
 	local->at_0[2] = 0u;
 	CameraBuildLookAt(camera, frame + 0x18u, frame + 0xCu, frame);
-	eax_2 = LevelInPlay;
-	if (eax_2 == 0u)
+	vc_object_cache_handle = LevelInPlay;
+	if (vc_object_cache_handle == 0u)
 	{
 		MEM32(ebp + 0x18u) = 0xFFFFFFFFu;
 		g_esp = g_esp + 0x78u;
 		return;
 	}
-	if (eax_2 == vcObjectCacheHandle)
+	if (vc_object_cache_handle == vcObjectCacheHandle)
 	{
 		eax_2 = vcObjectCacheData;
 		RadarRange = MEMF(eax_2 + 0x11Cu);
@@ -8913,7 +8913,7 @@ void RadarElementInit(uint32_t eax, uint32_t ebx, uint32_t entry, uint32_t own_h
 		g_esp = g_esp + 0x78u;
 		return;
 	}
-	if ((eax_2 & ~0xFFFFFFu) != 0u)
+	if ((vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 	{
 		eax_2 = 0u;
 		RadarRange = MEMF(eax_2 + 0x11Cu);
@@ -8922,8 +8922,8 @@ void RadarElementInit(uint32_t eax, uint32_t ebx, uint32_t entry, uint32_t own_h
 		return;
 	}
 	ecx = vcClassByType(((uint16_t)(LevelInPlay >> 16)));
-	vcObjectCacheHandle = eax_2;
-	eax_2 = MEM32((eax_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+	vcObjectCacheHandle = vc_object_cache_handle;
+	eax_2 = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
 	vcObjectCacheData = eax_2;
 	RadarRange = MEMF(eax_2 + 0x11Cu);
 	MEM32(ebp + 0x18u) = 0xFFFFFFFFu;
@@ -8935,7 +8935,7 @@ void RadarElementInit(uint32_t eax, uint32_t ebx, uint32_t entry, uint32_t own_h
    then restores the field. */
 void ModelDrawWithStateOverride(uint32_t eax, uint32_t ebx, uint32_t matrix, uint32_t position, uint32_t alpha)
 {
-	uint32_t eax_2 = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, position_2 = 0;
+	uint32_t eax_2 = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, position_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t stack = 0, saved_matrix = 0;
 
 	saved_matrix = matrix;
@@ -8971,17 +8971,17 @@ void ModelDrawWithStateOverride(uint32_t eax, uint32_t ebx, uint32_t matrix, uin
 	}
 	else
 		edx = ecx;
-	edx = MEM32(edx + 0xCu);
-	if (edx != edi)
+	vc_object_cache_handle = MEM32(edx + 0xCu);
+	if (vc_object_cache_handle != edi)
 	{
-		if (edx == 0u || (edx & ~0xFFFFFFu) != 0u)
+		if (vc_object_cache_handle == 0u || (vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 			esi = 0u;
 		else
 		{
-			vcObjectCacheHandle = edx;
-			edx = MEM32((edx & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(edx >> 16) + 0x6Cu));
-			vcObjectCacheData = edx;
-			esi = edx;
+			vcObjectCacheHandle = vc_object_cache_handle;
+			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			esi = vc_object_cache_data;
 		}
 	}
 	else
@@ -9863,7 +9863,7 @@ uint32_t RadarElement_StateMachine(uint32_t entry, uint32_t object, uint32_t sta
 /* The RadarElement type's first use (GameObjectTypeUse): gets what its objects share. */
 uint32_t RadarElement_Startup(void)
 {
-	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, ignored = 0;
+	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, esi = 0, ignored = 0, radar_element_fx_static_scene_object = 0, radar_element_gui_blip_blue_scene_object = 0, radar_element_gui_blip_green_scene_object = 0, radar_element_gui_blip_red_scene_object = 0, radar_element_gui_blip_shadow_scene_object = 0, radar_element_gui_blip_yellow_scene_object = 0;
 
 	eax = vcObjectGet(8u, GuiRadarText_VA);
 	ebp = eax;
@@ -9888,24 +9888,24 @@ uint32_t RadarElement_Startup(void)
 		}
 		vcObjectRelease(ebp);
 	}
-	eax = vcObjectGetFirstReference(GuiBlipRedText_VA);
-	RadarElementGuiBlipRedSceneObject = eax;
-	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	eax = vcObjectGetFirstReference(GuiBlipBlueText_VA);
-	RadarElementGuiBlipBlueSceneObject = eax;
-	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	eax = vcObjectGetFirstReference(GuiBlipGreenText_VA);
-	RadarElementGuiBlipGreenSceneObject = eax;
-	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	eax = vcObjectGetFirstReference(GuiBlipShadowText_VA);
-	RadarElementGuiBlipShadowSceneObject = eax;
-	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	eax = vcObjectGetFirstReference(FxStaticText_VA);
-	RadarElementFxStaticSceneObject = eax;
-	vcSceneObjectChangeFlags(eax, 0x14u, 0u);
-	eax = vcObjectGetFirstReference(GuiBlipYellowText_VA);
-	RadarElementGuiBlipYellowSceneObject = eax;
-	x86_call(vcSceneObjectChangeFlags_entry, 0x000EF055u, 3, eax, 0x14u, 0u);
+	radar_element_gui_blip_red_scene_object = vcObjectGetFirstReference(GuiBlipRedText_VA);
+	RadarElementGuiBlipRedSceneObject = radar_element_gui_blip_red_scene_object;
+	vcSceneObjectChangeFlags(radar_element_gui_blip_red_scene_object, 0x14u, 0u);
+	radar_element_gui_blip_blue_scene_object = vcObjectGetFirstReference(GuiBlipBlueText_VA);
+	RadarElementGuiBlipBlueSceneObject = radar_element_gui_blip_blue_scene_object;
+	vcSceneObjectChangeFlags(radar_element_gui_blip_blue_scene_object, 0x14u, 0u);
+	radar_element_gui_blip_green_scene_object = vcObjectGetFirstReference(GuiBlipGreenText_VA);
+	RadarElementGuiBlipGreenSceneObject = radar_element_gui_blip_green_scene_object;
+	vcSceneObjectChangeFlags(radar_element_gui_blip_green_scene_object, 0x14u, 0u);
+	radar_element_gui_blip_shadow_scene_object = vcObjectGetFirstReference(GuiBlipShadowText_VA);
+	RadarElementGuiBlipShadowSceneObject = radar_element_gui_blip_shadow_scene_object;
+	vcSceneObjectChangeFlags(radar_element_gui_blip_shadow_scene_object, 0x14u, 0u);
+	radar_element_fx_static_scene_object = vcObjectGetFirstReference(FxStaticText_VA);
+	RadarElementFxStaticSceneObject = radar_element_fx_static_scene_object;
+	vcSceneObjectChangeFlags(radar_element_fx_static_scene_object, 0x14u, 0u);
+	radar_element_gui_blip_yellow_scene_object = vcObjectGetFirstReference(GuiBlipYellowText_VA);
+	RadarElementGuiBlipYellowSceneObject = radar_element_gui_blip_yellow_scene_object;
+	x86_call(vcSceneObjectChangeFlags_entry, 0x000EF055u, 3, radar_element_gui_blip_yellow_scene_object, 0x14u, 0u);
 	eax = g_eax;
 	return eax;
 }

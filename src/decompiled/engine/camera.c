@@ -494,7 +494,7 @@ uint32_t CameraProjectToScreen(uint32_t camera, uint32_t world_point, uint32_t s
 void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 {
 	bool L_113BB7 = false;
-	uint32_t array_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, ignored = 0;
+	uint32_t array_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, ignored = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t stack = 0, saved_ebx = 0, stack_C = 0, saved_high = 0, stack_1FFFFC = 0;
 
 	stack_1FFFFC = low;
@@ -541,20 +541,20 @@ void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 				}
 				else
 				{
-					eax = MEM32(eax + 0x44u);
-					if (eax == MEM32(stack + 0x44u))
+					vc_object_cache_handle = MEM32(eax + 0x44u);
+					if (vc_object_cache_handle == MEM32(stack + 0x44u))
 					{
 						stack_C = stack_C + 1u;
 						esi += 4u;
 					}
 					else
 					{
-						if (eax == vcObjectCacheHandle)
+						if (vc_object_cache_handle == vcObjectCacheHandle)
 						{
 							ebx = vcObjectCacheData;
 							L_113BB7 = true;
 						}
-						if (!L_113BB7 && (eax == 0u || (eax & ~0xFFFFFFu) != 0u))
+						if (!L_113BB7 && (vc_object_cache_handle == 0u || (vc_object_cache_handle & ~0xFFFFFFu) != 0u))
 						{
 							edx = MEM32(array_2 + ebp * 4u + 4u);
 							eax = esi;
@@ -569,10 +569,10 @@ void DrawListSortByState(uint32_t array, uint32_t low, uint32_t high)
 						{
 							if (!L_113BB7)
 							{
-								vcObjectCacheHandle = eax;
-								eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
-								vcObjectCacheData = eax;
-								ebx = eax;
+								vcObjectCacheHandle = vc_object_cache_handle;
+								vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+								vcObjectCacheData = vc_object_cache_data;
+								ebx = vc_object_cache_data;
 							}
 							L_113BB7 = false;
 							if (ebx == 0u)

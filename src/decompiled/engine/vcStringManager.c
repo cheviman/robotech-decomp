@@ -179,7 +179,7 @@ void ObjectStringTableReserve(uint32_t edx, uint32_t ebx, uint32_t entry_count)
    zero. */
 void StringManagerInit(uint32_t edx, uint32_t ebx, uint32_t esi, uint32_t text_size)
 {
-	uint32_t eax = 0, ebp = 0, ecx = 0, edi = 0, edx_2 = 0, entries = 0, text = 0, text_size_2 = 0;
+	uint32_t eax = 0, ecx = 0, edi = 0, edx_2 = 0, entries = 0, entries_2 = 0, entries_3 = 0, text = 0, text_size_2 = 0;
 	uint32_t saved_edi = 0;
 	uint32_t t1 = 0;
 
@@ -209,25 +209,25 @@ void StringManagerInit(uint32_t edx, uint32_t ebx, uint32_t esi, uint32_t text_s
 	eax = g_eax;
 	ecx = (ebx * 5u) << 2;
 	edx_2 = ecx;
-	ebp = eax;
+	entries = eax;
 	ecx = ecx >> 2;
-	edi = ebp;
-	x86_rep_stos32(edi, 0u, ecx);
-	x86_rep_stos8(edi + ecx * 4u, 0u, 0u);
+	entries_3 = entries;
+	x86_rep_stos32(entries_3, 0u, ecx);
+	x86_rep_stos8(entries_3 + ecx * 4u, 0u, 0u);
 	if (ebx == 0u)
 	{
-		entries = vcStringManager_entries(esi);
-		if (entries != 0u)
+		entries_2 = vcStringManager_entries(esi);
+		if (entries_2 != 0u)
 		{
 			g_edx = edx_2;
-			x86_call(crt_free, 0x00111B4Fu, 1, entries);
+			x86_call(crt_free, 0x00111B4Fu, 1, entries_2);
 		}
-		vcStringManager_entries(esi) = ebp;
+		vcStringManager_entries(esi) = entries;
 		vcStringManager_entry_count(esi) = ebx;
 		vcStringManager_free_index(esi) = 0;
 		return;
 	}
-	eax = ebp;
+	eax = entries;
 	edi = ebx;
 	do
 	{
@@ -241,13 +241,13 @@ void StringManagerInit(uint32_t edx, uint32_t ebx, uint32_t esi, uint32_t text_s
 		MEM8(ecx + 2u) = edx_2;
 		eax += 0x14u;
 	} while (t1 != 1u);
-	entries = vcStringManager_entries(esi);
-	if (entries != 0u)
+	entries_2 = vcStringManager_entries(esi);
+	if (entries_2 != 0u)
 	{
 		g_edx = edx_2;
-		x86_call(crt_free, 0x00111B4Fu, 1, entries);
+		x86_call(crt_free, 0x00111B4Fu, 1, entries_2);
 	}
-	vcStringManager_entries(esi) = ebp;
+	vcStringManager_entries(esi) = entries;
 	vcStringManager_entry_count(esi) = ebx;
 	vcStringManager_free_index(esi) = 0;
 }
@@ -298,7 +298,7 @@ void StringTableSet(uint32_t table)
 uint32_t vcStringManager_Copy(uint32_t edx, uint32_t handle, uint32_t source)
 {
 	uint8_t eax_2 = 0, edx_2 = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, entries = 0, esi = 0, handle_2 = 0, text = 0, text_size = 0, vc_string_manager = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, entries = 0, esi = 0, handle_2 = 0, text = 0, text_size = 0, vc_object_cache_data = 0, vc_string_manager = 0;
 	uint32_t stack = 0;
 
 	handle_2 = handle;
@@ -310,9 +310,9 @@ uint32_t vcStringManager_Copy(uint32_t edx, uint32_t handle, uint32_t source)
 		{
 			vcObjectCacheHandle = handle_2;
 			edx = vcClassByType(handle_2 >> 16);
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
-			vcObjectCacheData = eax;
-			stack = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			stack = vc_object_cache_data;
 		}
 		edi = stack;
 	}
@@ -380,7 +380,7 @@ uint32_t vcStringManager_Copy(uint32_t edx, uint32_t handle, uint32_t source)
    and the offset) from where its texts start. 0 for a number past its count or a record without a text. */
 void vcStringManagerGetText(uint32_t manager, uint32_t number, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, manager_2 = 0, number_2 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, manager_2 = 0, number_2 = 0, vc_object_cache_data = 0;
 
 	manager_2 = manager;
 	ecx = vcObjectCacheData;
@@ -487,9 +487,9 @@ void vcStringManagerGetText(uint32_t manager, uint32_t number, uint32_t *p_eax, 
 		return;
 	}
 	vcObjectCacheHandle = manager_2;
-	eax = MEM32((manager_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(manager_2 >> 16) + 0x6Cu));
-	vcObjectCacheData = eax;
-	ecx = eax;
+	vc_object_cache_data = MEM32((manager_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(manager_2 >> 16) + 0x6Cu));
+	vcObjectCacheData = vc_object_cache_data;
+	ecx = vc_object_cache_data;
 	edx = MEM32(ecx + 0xCu);
 	eax = (number_2 * 5u) << 2;
 	if ((int32_t)MEM32(edx + eax + 0x10u) <= -1)

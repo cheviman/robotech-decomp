@@ -404,7 +404,7 @@ void SceneGraphCollectObjects(uint32_t node, uint32_t query, uint32_t inside, ui
 {
 	uint32_t zero = 0;
 	uint8_t eax_2 = 0;
-	uint32_t eax = 0, ebp = 0, edi = 0, edx = 0, flagged_only_2 = 0, frame = 0, query_2 = 0;
+	uint32_t eax = 0, ebp = 0, edi = 0, edx = 0, flagged_only_2 = 0, frame = 0, query_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t saved_eax = 0, saved_inside = 0, saved_node = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -430,17 +430,17 @@ void SceneGraphCollectObjects(uint32_t node, uint32_t query, uint32_t inside, ui
 		ebp = eax;
 		do
 		{
-			eax = MEM32(ebp + 0x10u);
-			if (eax != vcObjectCacheHandle)
+			vc_object_cache_handle = MEM32(ebp + 0x10u);
+			if (vc_object_cache_handle != vcObjectCacheHandle)
 			{
-				if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+				if (vc_object_cache_handle == 0u || (vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 					edi = 0u;
 				else
 				{
-					vcObjectCacheHandle = eax;
-					eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
-					vcObjectCacheData = eax;
-					edi = eax;
+					vcObjectCacheHandle = vc_object_cache_handle;
+					vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+					vcObjectCacheData = vc_object_cache_data;
+					edi = vc_object_cache_data;
 				}
 			}
 			else
@@ -779,7 +779,7 @@ typedef volatile struct
 uint32_t ObjectArrayFilterValidObjects(uint32_t count, uint32_t handles, uint32_t sphere)
 {
 	ObjectArrayFilterValidObjects_Locals *local = NULL;
-	uint32_t count_2 = 0, eax = 0, ebx = 0, esi = 0, frame = 0, handles_2 = 0;
+	uint32_t count_2 = 0, eax = 0, ebx = 0, esi = 0, frame = 0, handles_2 = 0, vc_object_cache_handle = 0;
 	uint32_t stack = 0;
 
 	g_esp = g_esp - 0x10u;
@@ -793,17 +793,17 @@ uint32_t ObjectArrayFilterValidObjects(uint32_t count, uint32_t handles, uint32_
 	{
 		do
 		{
-			eax = MEM32(handles_2 + esi * 4u);
-			if (eax == 0u)
+			vc_object_cache_handle = MEM32(handles_2 + esi * 4u);
+			if (vc_object_cache_handle == 0u)
 				break;
-			if (eax != vcObjectCacheHandle)
+			if (vc_object_cache_handle != vcObjectCacheHandle)
 			{
-				if ((eax & ~0xFFFFFFu) != 0u)
+				if ((vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 					eax = 0u;
 				else
 				{
-					vcObjectCacheHandle = eax;
-					eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+					vcObjectCacheHandle = vc_object_cache_handle;
+					eax = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
 					vcObjectCacheData = eax;
 				}
 			}
@@ -927,7 +927,7 @@ typedef volatile struct
 void vcLight_Register(void)
 {
 	vcLight_Register_Locals *local = NULL;
-	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t ecx = 0, edx = 0, frame = 0, vc_light_quadtree = 0;
 
 	g_esp = g_esp - 0x6Cu;
 	frame = g_esp;
@@ -952,8 +952,8 @@ void vcLight_Register(void)
 	local->at_0[1] = 0u;
 	local->at_0[2] = 0u;
 	local->at_0[3] = 0x48F42400u;
-	vcQuadtreeCreate(ecx, 5u, ecx, 0x10u, &eax, &edx);
-	vcLightQuadtree = eax;
+	vcQuadtreeCreate(ecx, 5u, ecx, 0x10u, &vc_light_quadtree, &edx);
+	vcLightQuadtree = vc_light_quadtree;
 	g_esp = g_esp + 0x6Cu;
 }
 
@@ -1209,7 +1209,7 @@ typedef volatile struct
 void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t count)
 {
 	LightEnableFromObjectLists_Locals *local = NULL;
-	uint32_t count_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, more_lights_2 = 0;
+	uint32_t count_2 = 0, d3_d_dirty_flags = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, more_lights_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t stack = 0;
 	uint32_t t1 = 0;
 
@@ -1232,9 +1232,9 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 		eax = 0u;
 		if (vcRenderStates(102) != eax)
 		{
-			ecx = D3D__DirtyFlags | 0x1200u;
+			d3_d_dirty_flags = D3D__DirtyFlags | 0x1200u;
 			vcRenderStates(102) = eax;
-			D3D__DirtyFlags = ecx;
+			D3D__DirtyFlags = d3_d_dirty_flags;
 			D3D__RenderState(102) = eax;
 		}
 		g_esp = g_esp + 0x20u;
@@ -1304,13 +1304,13 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 		{
 			do
 			{
-				eax = MEM32(ebx);
-				if (eax == 0u)
+				vc_object_cache_handle = MEM32(ebx);
+				if (vc_object_cache_handle == 0u)
 					break;
 				ecx = 0u;
 				for (;;)
 				{
-					if (LightHandles(ecx) == eax)
+					if (LightHandles(ecx) == vc_object_cache_handle)
 					{
 						if (ecx != 0xFFFFFFFFu)
 							break;
@@ -1331,16 +1331,16 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 								break;
 							continue;
 						}
-						if (eax != vcObjectCacheHandle)
+						if (vc_object_cache_handle != vcObjectCacheHandle)
 						{
-							if ((eax & ~0xFFFFFFu) != 0u)
+							if ((vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 								edx = 0u;
 							else
 							{
-								vcObjectCacheHandle = eax;
-								eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
-								vcObjectCacheData = eax;
-								edx = eax;
+								vcObjectCacheHandle = vc_object_cache_handle;
+								vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+								vcObjectCacheData = vc_object_cache_data;
+								edx = vc_object_cache_data;
 							}
 						}
 						else
@@ -1366,13 +1366,13 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 		{
 			do
 			{
-				eax = MEM32(edi);
-				if (eax == 0u)
+				vc_object_cache_handle = MEM32(edi);
+				if (vc_object_cache_handle == 0u)
 					break;
 				ecx = 0u;
 				for (;;)
 				{
-					if (LightHandles(ecx) == eax)
+					if (LightHandles(ecx) == vc_object_cache_handle)
 					{
 						if (ecx != 0xFFFFFFFFu)
 							break;
@@ -1393,16 +1393,16 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 								break;
 							continue;
 						}
-						if (eax != vcObjectCacheHandle)
+						if (vc_object_cache_handle != vcObjectCacheHandle)
 						{
-							if ((eax & ~0xFFFFFFu) != 0u)
+							if ((vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 								edx = 0u;
 							else
 							{
-								vcObjectCacheHandle = eax;
-								eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
-								vcObjectCacheData = eax;
-								edx = eax;
+								vcObjectCacheHandle = vc_object_cache_handle;
+								vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+								vcObjectCacheData = vc_object_cache_data;
+								edx = vc_object_cache_data;
 							}
 						}
 						else
@@ -1463,9 +1463,9 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 		eax = 0u;
 		if (vcRenderStates(102) != eax)
 		{
-			ecx = D3D__DirtyFlags | 0x1200u;
+			d3_d_dirty_flags = D3D__DirtyFlags | 0x1200u;
 			vcRenderStates(102) = eax;
-			D3D__DirtyFlags = ecx;
+			D3D__DirtyFlags = d3_d_dirty_flags;
 			D3D__RenderState(102) = eax;
 		}
 		g_esp = g_esp + 0x20u;
@@ -1474,9 +1474,9 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 	eax = 1u;
 	if (vcRenderStates(102) != eax)
 	{
-		ecx = D3D__DirtyFlags | 0x1200u;
+		d3_d_dirty_flags = D3D__DirtyFlags | 0x1200u;
 		vcRenderStates(102) = eax;
-		D3D__DirtyFlags = ecx;
+		D3D__DirtyFlags = d3_d_dirty_flags;
 		D3D__RenderState(102) = eax;
 	}
 	g_esp = g_esp + 0x20u;

@@ -183,7 +183,7 @@ uint32_t vcSplineObjectQueueDraw(uint32_t handle, uint32_t view, uint32_t visibl
    SceneObjectInsertBoundsAndHitBounds. */
 void SplineObjectSetSpline(uint32_t handle, uint32_t spline)
 {
-	uint32_t eax = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_3 = 0, spline_2 = 0;
+	uint32_t eax = 0, esi = 0, handle_2 = 0, ignored = 0, ignored_3 = 0, spline_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -193,9 +193,9 @@ void SplineObjectSetSpline(uint32_t handle, uint32_t spline)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			esi = vc_object_cache_data;
 		}
 	}
 	else
@@ -243,7 +243,7 @@ void SplineObjectSetSpline(uint32_t handle, uint32_t spline)
    vcClassByType and vcObjectCacheHandle/vcObjectCacheData. */
 uint32_t SplineObjectGetSpline(uint32_t handle)
 {
-	uint32_t eax = 0, handle_2 = 0;
+	uint32_t handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 == vcObjectCacheHandle)
@@ -251,9 +251,9 @@ uint32_t SplineObjectGetSpline(uint32_t handle)
 	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
 		return MEM32(0xBCu);
 	vcObjectCacheHandle = handle_2;
-	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-	vcObjectCacheData = eax;
-	return MEM32(eax + 0xBCu);
+	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+	vcObjectCacheData = vc_object_cache_data;
+	return MEM32(vc_object_cache_data + 0xBCu);
 }
 
 /* Evaluates the object's referenced spline (0xBC) at the given parameter, interpolating linearly between

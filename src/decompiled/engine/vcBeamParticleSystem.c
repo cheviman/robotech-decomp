@@ -826,7 +826,7 @@ uint32_t vcBeamParticleSystemQueueDraw(uint32_t handle, uint32_t camera, uint32_
 	uint32_t zero = 0;
 	uint32_t camera_2 = 0, draw_record = 0, draw_record_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0;
 	uint32_t stack = 0, saved_skip_cull = 0;
-	double f0 = 0;
+	double depth = 0;
 
 	g_esp = g_esp - 0x78u;
 	frame = g_esp;
@@ -877,10 +877,10 @@ uint32_t vcBeamParticleSystemQueueDraw(uint32_t handle, uint32_t camera, uint32_
 	MEM32(draw_record_2 + 0x48u) = edi;
 	ebx = frame + 0x18u;
 	ecx = frame;
-	f0 = x87_round((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) - (double)local->at_24);
+	depth = x87_round((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) - (double)local->at_24);
 	Matrix4x4_xx(DrawRecord_transform_VA(draw_record_2)) = 1.0;
 	Matrix4x4_xy(DrawRecord_transform_VA(draw_record_2)) = 0.0f;
-	DrawRecord_depth(draw_record_2) = (float)f0;
+	DrawRecord_depth(draw_record_2) = (float)depth;
 	Matrix4x4_xz(DrawRecord_transform_VA(draw_record_2)) = 0.0f;
 	Matrix4x4_xw(DrawRecord_transform_VA(draw_record_2)) = 0.0f;
 	Matrix4x4_yx(DrawRecord_transform_VA(draw_record_2)) = 0.0f;
@@ -912,7 +912,7 @@ uint32_t vcBeamParticleSystemQueueDraw(uint32_t handle, uint32_t camera, uint32_
    and acceleration, and puts it in the scene. */
 uint32_t vcBeamParticleSystemComputeBounds(uint32_t eax)
 {
-	uint32_t eax_2 = 0, ebx = 0, ecx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t eax_2 = 0, ebx = 0, ecx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, vc_object_cache_data = 0;
 	uint32_t stack_6C = 0, stack_74 = 0, stack_78 = 0, stack_7C = 0, stack_80 = 0, stack_84 = 0, stack_88 = 0, stack_8C = 0;
 	float stack = 0, stack_90 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0, f5 = 0, f6 = 0, t1 = 0, t2 = 0, t3 = 0;
@@ -926,9 +926,9 @@ uint32_t vcBeamParticleSystemComputeBounds(uint32_t eax)
 		else
 		{
 			vcObjectCacheHandle = eax;
-			eax_2 = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
-			vcObjectCacheData = eax_2;
-			esi = eax_2;
+			vc_object_cache_data = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			esi = vc_object_cache_data;
 		}
 	}
 	else
@@ -1082,7 +1082,7 @@ uint32_t vcBeamParticleSystemComputeBounds(uint32_t eax)
    references. */
 void SceneObjectSetRefCountedObject(uint32_t handle, uint32_t object_handle)
 {
-	uint32_t eax = 0, esi = 0, handle_2 = 0, object_handle_2 = 0;
+	uint32_t esi = 0, handle_2 = 0, object_handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -1092,9 +1092,9 @@ void SceneObjectSetRefCountedObject(uint32_t handle, uint32_t object_handle)
 		else
 		{
 			vcObjectCacheHandle = handle_2;
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			esi = vc_object_cache_data;
 		}
 	}
 	else
@@ -1109,7 +1109,7 @@ void SceneObjectSetRefCountedObject(uint32_t handle, uint32_t object_handle)
    changes), with every one free and its age at 0. */
 void vcBeamParticleSystemSetCount(uint32_t edx, uint32_t handle, uint32_t count)
 {
-	uint32_t count_2 = 0, eax = 0, edx_2 = 0, esi = 0, handle_2 = 0;
+	uint32_t count_2 = 0, eax = 0, edx_2 = 0, esi = 0, handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
@@ -1120,9 +1120,9 @@ void vcBeamParticleSystemSetCount(uint32_t edx, uint32_t handle, uint32_t count)
 		{
 			vcObjectCacheHandle = handle_2;
 			edx = vcClassByType(handle_2 >> 16);
-			eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			vcObjectCacheData = vc_object_cache_data;
+			esi = vc_object_cache_data;
 		}
 	}
 	else
@@ -1222,7 +1222,7 @@ void SceneObjectDeactivate(uint32_t handle)
 /* Stops a beam particle system from making new beams; those flying finish. */
 void vcBeamParticleSystemStop(uint32_t handle)
 {
-	uint32_t eax = 0, handle_2 = 0;
+	uint32_t eax = 0, handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 == vcObjectCacheHandle)
@@ -1237,9 +1237,9 @@ void vcBeamParticleSystemStop(uint32_t handle)
 		return;
 	}
 	vcObjectCacheHandle = handle_2;
-	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-	vcObjectCacheData = eax;
-	MEM32(eax + 0xECu) = MEM32(eax + 0xECu) | 0x20u;
+	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+	vcObjectCacheData = vc_object_cache_data;
+	MEM32(vc_object_cache_data + 0xECu) = MEM32(vc_object_cache_data + 0xECu) | 0x20u;
 }
 
 /* Restarts a beam particle system: frees every beam (vcBeamParticleSystemSetCount with the same
@@ -1272,7 +1272,7 @@ void SceneObjectRebuildBounds(uint32_t edx, uint32_t handle)
    handed to it (the weapon); a beam whose call answers 0 ends. */
 void vcBeamParticleSystemSetHitCallback(uint32_t handle, uint32_t hit_callback, uint32_t callback_data)
 {
-	uint32_t eax = 0, handle_2 = 0;
+	uint32_t eax = 0, handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 == vcObjectCacheHandle)
@@ -1283,15 +1283,15 @@ void vcBeamParticleSystemSetHitCallback(uint32_t handle, uint32_t hit_callback, 
 		return;
 	}
 	if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-		eax = 0u;
+		vc_object_cache_data = 0u;
 	else
 	{
 		vcObjectCacheHandle = handle_2;
-		eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-		vcObjectCacheData = eax;
+		vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+		vcObjectCacheData = vc_object_cache_data;
 	}
-	MEM32(eax + 0x198u) = hit_callback;
-	MEM32(eax + 0x19Cu) = callback_data;
+	MEM32(vc_object_cache_data + 0x198u) = hit_callback;
+	MEM32(vc_object_cache_data + 0x19Cu) = callback_data;
 }
 
 /* Fires one beam of a beam particle system from outside, at a position with a velocity

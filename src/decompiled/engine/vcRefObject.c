@@ -41,7 +41,7 @@ typedef volatile struct
 void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, uint32_t position)
 {
 	ModelDrawIndexed_Locals *local = NULL;
-	uint32_t camera_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, vector3 = 0;
+	uint32_t camera_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vector3 = 0;
 	uint32_t stack = 0, saved_orientation = 0, saved_camera = 0, stack_200000 = 0;
 	double f1 = 0, t1 = 0;
 
@@ -74,18 +74,18 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 		eax = vcObjectCacheData;
 		edi = eax;
 	}
-	ecx = MEM32(edi + 8u);
-	if (ecx != edx)
+	vc_object_cache_handle = MEM32(edi + 8u);
+	if (vc_object_cache_handle != edx)
 	{
-		if (ecx == 0u || (ecx & ~0xFFFFFFu) != 0u)
+		if (vc_object_cache_handle == 0u || (vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 		{
 			g_esp = g_esp + 0x50u;
 			return;
 		}
-		vcObjectCacheHandle = ecx;
-		ecx = MEM32((ecx & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
-		vcObjectCacheData = ecx;
-		stack_200000 = ecx;
+		vcObjectCacheHandle = vc_object_cache_handle;
+		vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(vc_object_cache_handle >> 16) + 0x6Cu));
+		vcObjectCacheData = vc_object_cache_data;
+		stack_200000 = vc_object_cache_data;
 	}
 	else
 		stack_200000 = eax;
@@ -355,7 +355,7 @@ void ModelSetReference(uint32_t handle, uint32_t model_handle)
    AddRefs arg2, Releases the entry's previous object and stores arg2 in cache entry arg1 at offset 0xC. */
 void ObjectCacheSetEntryObject(uint32_t handle, uint32_t index, uint32_t object_handle)
 {
-	uint32_t eax = 0, edx = 0, esi = 0, handle_2 = 0, index_2 = 0, object_handle_2 = 0;
+	uint32_t eax = 0, edx = 0, esi = 0, handle_2 = 0, index_2 = 0, object_handle_2 = 0, vc_object_cache_data = 0;
 
 	handle_2 = handle;
 	if (handle_2 == vcObjectCacheHandle)
@@ -391,9 +391,9 @@ void ObjectCacheSetEntryObject(uint32_t handle, uint32_t index, uint32_t object_
 		return;
 	}
 	vcObjectCacheHandle = handle_2;
-	eax = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
-	vcObjectCacheData = eax;
-	esi = eax;
+	vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(handle_2 >> 16) + 0x6Cu));
+	vcObjectCacheData = vc_object_cache_data;
+	esi = vc_object_cache_data;
 	index_2 = index;
 	if ((int32_t)index_2 < (int32_t)MEM32(esi + 4u))
 	{
