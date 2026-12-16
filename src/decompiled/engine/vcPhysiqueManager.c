@@ -15,14 +15,14 @@
 uint32_t vcPhysiqueManager_Create(uint32_t edx, uint32_t handle)
 {
 	uint32_t eax = 0, esi = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	g_edx = edx;
 	x86_call(crt_calloc, 0x00139E4Du, 2, 1u, 0x4744u);
 	eax = g_eax;
 	esi = eax;
-	vcSceneObjectInit(saved_handle, esi, 0x16u);
+	vcSceneObjectInit(handle_2, esi, 0x16u);
 	return esi;
 }
 

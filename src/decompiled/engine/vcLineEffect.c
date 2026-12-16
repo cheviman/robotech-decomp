@@ -15,11 +15,11 @@
 void vcLineEffectDrawTile(uint32_t arg0, uint32_t offset_direction, uint32_t origin, uint32_t first_vertex)
 {
 	uint32_t esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
-	uint32_t saved_offset_direction = 0;
+	uint32_t offset_direction_2 = 0;
 
 	g_esp = g_esp - 0x88u;
 	frame = g_esp;
-	saved_offset_direction = offset_direction;
+	offset_direction_2 = offset_direction;
 	esi = arg0;
 	if (MEM32(esi) != 1u)
 		Matrix3x3Identity(frame + 0x24u, &ignored, &ignored_3);
@@ -30,7 +30,7 @@ void vcLineEffectDrawTile(uint32_t arg0, uint32_t offset_direction, uint32_t ori
 		OrthonormalBasisBuildFromDirection(frame + 0x24u, frame + 0x18u, &ignored, &ignored_2);
 		Matrix3x3Identity(frame + 0x24u, &ignored, &ignored_3);
 	}
-	Vector3AddScaled(frame, origin, saved_offset_direction, MEM32(esi + 0x10u));
+	Vector3AddScaled(frame, origin, offset_direction_2, MEM32(esi + 0x10u));
 	Matrix4x4FromRotationAndTranslation(frame + 0x48u, frame + 0x24u, frame);
 	TransformSetOrDefault(frame + 0x48u);
 	if (MEM32(esi) != 2u)
@@ -476,13 +476,13 @@ void vcLineEffectDrawQuads(uint32_t handle, uint32_t view, uint32_t *p_eax, uint
 {
 	vcLineEffectDrawQuads_Locals *local = NULL;
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0;
-	uint32_t saved_view = 0;
+	uint32_t view_2 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0;
 
 	g_esp = g_esp - 0x138u;
 	frame = g_esp;
 	local = (vcLineEffectDrawQuads_Locals *)XBOX_PTR(frame);
-	saved_view = view;
+	view_2 = view;
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
 	{
@@ -628,7 +628,7 @@ void vcLineEffectDrawQuads(uint32_t handle, uint32_t view, uint32_t *p_eax, uint
 		} while ((int32_t)esi < 3);
 		local->at_70[5] = ebx;
 		ebx = local->at_70[7];
-		ecx = saved_view;
+		ecx = view_2;
 		eax = local->at_70[10];
 		f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 		t3 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
@@ -705,7 +705,7 @@ void vcLineEffectDrawQuads(uint32_t handle, uint32_t view, uint32_t *p_eax, uint
 		local->at_44[0] = eax;
 		if ((int32_t)ecx <= (int32_t)eax)
 			break;
-		edi = saved_view;
+		edi = view_2;
 	}
 	esi = edx;
 	DoNothing();
@@ -726,7 +726,7 @@ void vcLineEffectDrawQuads(uint32_t handle, uint32_t view, uint32_t *p_eax, uint
 }
 
 /* Draws a line effect: quads when its mode is 2, else streaks. */
-uint32_t vcLineEffectDraw(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t arg3, uint32_t arg4)
+uint32_t vcLineEffectDraw(uint32_t arg0, uint32_t camera, uint32_t arg2, uint32_t arg3, uint32_t arg4)
 {
 	uint32_t eax = 0, ecx = 0, edx = 0, ignored = 0;
 
@@ -749,10 +749,10 @@ uint32_t vcLineEffectDraw(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t 
 		return ecx;
 	if (MEM32(ecx) == 2u)
 	{
-		vcLineEffectDrawQuads(eax, arg1, &ignored, &ecx);
+		vcLineEffectDrawQuads(eax, camera, &ignored, &ecx);
 		return ecx;
 	}
-	vcLineEffectDrawStreaks(eax, arg1, arg2, arg3, arg4, &ignored, &ecx);
+	vcLineEffectDrawStreaks(eax, camera, arg2, arg3, arg4, &ignored, &ecx);
 	return ecx;
 }
 
@@ -918,9 +918,9 @@ uint32_t vcLineEffectSetMaterial(uint32_t handle, uint32_t object_handle)
 uint32_t vcLineEffect_Load(uint32_t handle, uint32_t file, uint32_t object)
 {
 	uint32_t eax = 0, ebp = 0, ebx = 0, edx = 0, esi = 0, file_2 = 0, object_2 = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	file_2 = file;
 	eax = vcObjectLoad(file_2);
 	object_2 = object;
@@ -933,7 +933,7 @@ uint32_t vcLineEffect_Load(uint32_t handle, uint32_t file, uint32_t object)
 	ebp = object_2 + 0x14u;
 	vcFileReadU32(file_2, ebp);
 	vcFileReadU32s(file_2, object_2 + 0x18u, 3u);
-	esi = saved_handle;
+	esi = handle_2;
 	edx = vcLineEffectSetMaterial(esi, ebx);
 	vcObjectRelease(ebx);
 	vcLineEffectInitRandomPoints(edx, esi, MEM32(ebp));
@@ -945,14 +945,14 @@ uint32_t vcLineEffect_Load(uint32_t handle, uint32_t file, uint32_t object)
 uint32_t vcLineEffect_Reload(uint32_t handle, uint32_t file, uint32_t object)
 {
 	uint32_t file_2 = 0, point_count = 0, vc_line_effect = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	file_2 = file;
 	vc_line_effect = object;
 	vcObjectReload(file_2, vcLineEffect_linked_object(vc_line_effect));
 	point_count = vcLineEffect_point_count(vc_line_effect);
-	vcLineEffectInitRandomPoints(point_count, saved_handle, point_count);
+	vcLineEffectInitRandomPoints(point_count, handle_2, point_count);
 	return 1u;
 }
 

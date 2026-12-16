@@ -327,8 +327,8 @@ void VersusKillsDraw(uint32_t element_object)
 {
 	VersusKillsDraw_Locals *local = NULL;
 	uint32_t frame = 0, player_handle = 0, stat_entry = 0, versus_kills_element = 0;
-	uint32_t stack_28 = 0;
-	float stack = 0;
+	uint32_t stat_index = 0;
+	float size = 0;
 	uint32_t t1 = 0;
 	double f0 = 0, ignored64 = 0;
 
@@ -342,13 +342,13 @@ void VersusKillsDraw(uint32_t element_object)
 	t1 = Players(0);
 	local->at_0 = 0x30u;
 	if (player_handle != t1)
-		stack_28 = 0x42u;
+		stat_index = 0x42u;
 	else
-		stack_28 = 0x41u;
-	stat_entry = StatsAllocSlot(stack_28);
+		stat_index = 0x41u;
+	stat_entry = StatsAllocSlot(stat_index);
 	x86_call(crt_itoa, 0x000E80B0u, 3, StatEntry_count(stat_entry), frame, 0xAu);
 	f0 = vcTextGetSize();
-	stack = (float)f0;
+	size = (float)f0;
 	ignored64 = vcTextSetSize(0x41800000u);
 	vcRectCopy(frame + 0xCu, versus_kills_element + 4u);
 	vcRectOffset(frame + 0xCu, 0u, 2u);
@@ -356,7 +356,7 @@ void VersusKillsDraw(uint32_t element_object)
 	vcTextDrawInRect(frame + 0xCu, 0xFF000000u, frame, 3u, 0u);
 	vcRectOffset(frame + 0xCu, 0xFFFFFFFEu, 0xFFFFFFFEu);
 	vcTextDrawInRect(frame + 0xCu, 0xFFFF0000u, frame, 3u, 0u);
-	ignored64 = vcTextSetSize(float_to_bits(stack));
+	ignored64 = vcTextSetSize(float_to_bits(size));
 	g_esp = g_esp + 0x1Cu;
 }
 

@@ -274,16 +274,16 @@ uint32_t vcMaterial_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t a
 uint32_t vcMaterial_Reload(uint32_t file, uint32_t version, uint32_t object)
 {
 	uint32_t ebx = 0, edi = 0, file_2 = 0, version_2 = 0;
-	uint32_t stack = 0;
+	uint32_t bytes = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
 	file_2 = file;
 	version_2 = version;
 	if (version_2 >= 4u)
-		stack = 0x34u;
+		bytes = 0x34u;
 	else
-		stack = 0x40u;
-	vcFileSkip(file_2, stack);
+		bytes = 0x40u;
+	vcFileSkip(file_2, bytes);
 	vcFileSkip(file_2, 0x10u);
 	if (version_2 > 7u)
 		vcFileSkip(file_2, 4u);

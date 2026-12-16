@@ -15,14 +15,14 @@
 uint32_t vcObject_Create(uint32_t edx, uint32_t handle)
 {
 	uint32_t eax = 0, esi = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	g_edx = edx;
 	x86_call(crt_calloc, 0x0013A71Du, 2, 1u, 0x21Cu);
 	eax = g_eax;
 	esi = eax;
-	vcSceneObjectInit(saved_handle, esi, 0x14u);
+	vcSceneObjectInit(handle_2, esi, 0x14u);
 	return esi;
 }
 
@@ -32,9 +32,9 @@ uint32_t vcObject_Create(uint32_t edx, uint32_t handle)
 uint32_t vcObject_Destroy(uint32_t handle, uint32_t object)
 {
 	uint32_t eax = 0, edi = 0, edx = 0, esi = 0, vc_object = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	vc_object = object;
 	vcObjectRelease(vcObject_model(vc_object));
 	esi = 0u;
@@ -48,7 +48,7 @@ uint32_t vcObject_Destroy(uint32_t handle, uint32_t object)
 			edi += 0x24u;
 		} while ((int32_t)esi < vcObject_child_count(vc_object));
 	}
-	edx = saved_handle;
+	edx = handle_2;
 	vcSceneObjectRemove(edx, vc_object);
 	esi = 0u;
 	edi = vc_object + 0x1E8u;
@@ -110,29 +110,29 @@ typedef volatile struct
 /* Filters the valid objects of the object's arrays at +0x1E8 and +0x1F4 with
    ObjectArrayFilterValidObjects and then spawns through SceneGraphCollectObjectsWithTransform, unless
    the object's +0x90 flag bit 1 is set. */
-uint32_t EffectSpawnInstancesFromBoxFiltered(uint32_t esi, uint32_t query_box, uint32_t query_sphere)
+uint32_t EffectSpawnInstancesFromBoxFiltered(uint32_t matrix, uint32_t query_box, uint32_t query_sphere)
 {
 	EffectSpawnInstancesFromBoxFiltered_Locals *local = NULL;
 	uint32_t eax = 0, ebp = 0, ebx = 0, edi = 0, frame = 0, sphere = 0;
-	uint32_t saved_query_sphere = 0, saved_query_box = 0;
+	uint32_t query_sphere_2 = 0, query_box_2 = 0;
 
 	g_esp = g_esp - 8u;
 	frame = g_esp;
 	local = (EffectSpawnInstancesFromBoxFiltered_Locals *)XBOX_PTR(frame);
-	saved_query_box = query_box;
-	saved_query_sphere = query_sphere;
+	query_box_2 = query_box;
+	query_sphere_2 = query_sphere;
 	eax = 0u;
 	local->at_0 = 0u;
 	local->at_4 = 0u;
-	if ((MEM8(esi + 0x90u) & 2u) == 0u)
+	if ((MEM8(matrix + 0x90u) & 2u) == 0u)
 	{
 		sphere = query_sphere;
-		ebx = esi + 0x1F4u;
+		ebx = matrix + 0x1F4u;
 		eax = ObjectArrayFilterValidObjects(3u, ebx, sphere);
-		ebp = esi + 0x1E8u;
+		ebp = matrix + 0x1E8u;
 		edi = eax;
-		eax = ObjectArrayFilterValidObjects(3u, ebp, saved_query_sphere);
-		eax = SceneGraphCollectObjectsWithTransform(esi, esi + 0x24u, saved_query_box, saved_query_sphere, 3u - edi, esi + edi * 4u + 0x1F4u, 3u - eax, esi + eax * 4u + 0x1E8u, edi, ebx, eax, ebp, 1u, frame + 4u, frame);
+		eax = ObjectArrayFilterValidObjects(3u, ebp, query_sphere_2);
+		eax = SceneGraphCollectObjectsWithTransform(matrix, matrix + 0x24u, query_box_2, query_sphere_2, 3u - edi, matrix + edi * 4u + 0x1F4u, 3u - eax, matrix + eax * 4u + 0x1E8u, edi, ebx, eax, ebp, 1u, frame + 4u, frame);
 	}
 	g_esp = g_esp + 8u;
 	return eax;
@@ -392,12 +392,12 @@ uint32_t CollisionSweepObjectHierarchy(uint32_t handle, uint32_t sweep_trace)
 {
 	CollisionSweepObjectHierarchy_Locals *local = NULL;
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, sweep_trace_2 = 0;
-	uint32_t saved_sweep_trace = 0;
+	uint32_t sweep_trace_3 = 0;
 
 	g_esp = g_esp - 0xB0u;
 	frame = g_esp;
 	local = (CollisionSweepObjectHierarchy_Locals *)XBOX_PTR(frame);
-	saved_sweep_trace = sweep_trace;
+	sweep_trace_3 = sweep_trace;
 	edx = vcObjectCacheHandle;
 	handle_2 = handle;
 	if (handle_2 != edx)
@@ -483,7 +483,7 @@ uint32_t CollisionSweepObjectHierarchy(uint32_t handle, uint32_t sweep_trace)
 			local->at_C[4] = edx;
 			edx = local->at_80[2];
 			local->at_0[2] = eax;
-			eax = saved_sweep_trace;
+			eax = sweep_trace_3;
 			local->at_C[6] = ecx;
 			ecx = local->at_A0[0];
 			local->at_C[7] = edx;
@@ -625,7 +625,7 @@ typedef volatile struct
 /* Sets the instance's 3x3 matrix (at the object's start, position at +0x24) to the orthonormal basis
    built from the direction between its position and arg0, zeroing the direction's y when flag bit 8 of
    +0x1E0 is set, using VectorNormalize and Matrix3x3Transpose. */
-void EffectInstanceOrientFromPosition(uint32_t esi, uint32_t position)
+void EffectInstanceOrientFromPosition(uint32_t out, uint32_t position)
 {
 	EffectInstanceOrientFromPosition_Locals *local = NULL;
 	uint32_t eax = 0, ebx = 0, ecx = 0, frame = 0, ignored = 0, position_2 = 0;
@@ -637,7 +637,7 @@ void EffectInstanceOrientFromPosition(uint32_t esi, uint32_t position)
 	local->at_0[0] = 0u;
 	local->at_0[1] = 0x3F800000u;
 	local->at_0[2] = 0u;
-	ebx = esi + 0x24u;
+	ebx = out + 0x24u;
 	position_2 = position;
 	eax = frame + 0x24u;
 	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(position_2 + 4u));
@@ -645,7 +645,7 @@ void EffectInstanceOrientFromPosition(uint32_t esi, uint32_t position)
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(position_2));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
-	if ((MEM8(esi + 0x1E0u) & 8u) != 0u)
+	if ((MEM8(out + 0x1E0u) & 8u) != 0u)
 		local->at_28 = 0u;
 	VectorNormalize(frame + 0x24u, &ignored, &ignored64);
 	ebx = frame;
@@ -666,7 +666,7 @@ void EffectInstanceOrientFromPosition(uint32_t esi, uint32_t position)
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax) = (float)f0;
 	VectorNormalize(frame + 0x18u, &ignored, &ignored64);
-	Matrix3x3Transpose(esi, frame + 0xCu);
+	Matrix3x3Transpose(out, frame + 0xCu);
 	g_esp = g_esp + 0x30u;
 }
 
@@ -1020,9 +1020,9 @@ void EffectPiecesDeactivate(uint32_t handle)
 uint32_t vcObject_Copy(uint32_t handle, uint32_t source)
 {
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, esi = 0, handle_2 = 0, vc_object = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_3 = 0;
 
-	saved_handle = handle;
+	handle_3 = handle;
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
 	{
@@ -1060,12 +1060,12 @@ uint32_t vcObject_Copy(uint32_t handle, uint32_t source)
 		edi = vc_object + 0xC0u;
 		do
 		{
-			SceneObjectSetChild(saved_handle, esi, MEM32(edi));
+			SceneObjectSetChild(handle_3, esi, MEM32(edi));
 			edi += 0x24u;
 			esi++;
 		} while ((int32_t)esi < (int32_t)MEM32(ebx + 0x1E4u));
 	}
-	vcSceneObjectCopy(saved_handle, vc_object);
+	vcSceneObjectCopy(handle_3, vc_object);
 	MEM32(ebx + 0x1E8u) = 0u;
 	MEM32(ebx + 0x1ECu) = 0u;
 	MEM32(ebx + 0x1F0u) = 0u;
@@ -1167,16 +1167,16 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 	uint32_t zero = 0;
 	uint8_t eax = 0;
 	uint32_t camera_2 = 0, draw_record = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, sphere_2 = 0;
-	uint32_t stack_A4 = 0, stack_A8 = 0, saved_sphere = 0, saved_skip_cull = 0, saved_camera = 0, saved_handle = 0;
+	uint32_t list_index = 0, camera_5 = 0, sphere_3 = 0, skip_cull_2 = 0, camera_4 = 0, handle_3 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	g_esp = g_esp - 0x90u;
 	frame = g_esp;
 	local = (vcObjectQueueDraw_Locals *)XBOX_PTR(frame);
-	saved_handle = handle;
-	saved_camera = camera;
-	saved_skip_cull = skip_cull;
-	saved_sphere = sphere;
+	handle_3 = handle;
+	camera_4 = camera;
+	skip_cull_2 = skip_cull;
+	sphere_3 = sphere;
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
 	{
@@ -1241,7 +1241,7 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 			local->at_C[0] = local->at_C[0] + eax_2;
 			ecx++;
 		} while ((int32_t)ecx < (int32_t)edx);
-		camera_2 = saved_camera;
+		camera_2 = camera_4;
 	}
 	if ((int32_t)MEM32(ebp + 0xCu) <= (int32_t)local->at_C[0])
 	{
@@ -1249,7 +1249,7 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 		return eax_2;
 	}
 	PlaneSetTransformInverse(frame + 0x30u, camera_2 + 0x90u, esi, esi + 0x24u);
-	if (saved_skip_cull == 0u)
+	if (skip_cull_2 == 0u)
 	{
 		BoxClassifyAgainstPlanes(frame + 0x30u, esi + 0x60u, &eax_2, &ignored_2);
 		if (eax_2 == 0u)
@@ -1296,7 +1296,7 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 	if ((int32_t)eax_2 <= 0)
 	{
 		if ((MEM8(esi + 0x90u) & 2u) == 0u)
-			eax_2 = EffectSpawnInstancesFromBoxFiltered(esi, esi + 0x60u, saved_sphere);
+			eax_2 = EffectSpawnInstancesFromBoxFiltered(esi, esi + 0x60u, sphere_3);
 		g_esp = g_esp + 0x90u;
 		return eax_2;
 	}
@@ -1342,26 +1342,26 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 		{
 			if (MEM32(edi + 0x3Cu) != 1u)
 			{
-				edx = saved_camera;
-				stack_A4 = 0u;
-				stack_A8 = edx;
+				edx = camera_4;
+				list_index = 0u;
+				camera_5 = edx;
 			}
 			else
 			{
-				stack_A4 = 1u;
-				stack_A8 = saved_camera;
+				list_index = 1u;
+				camera_5 = camera_4;
 			}
 		}
 		else
 		{
-			stack_A4 = 1u;
+			list_index = 1u;
 			MEM32(ebx) = local->at_0[1].u;
-			stack_A8 = saved_camera;
+			camera_5 = camera_4;
 		}
-		draw_record = ArrayAppendSlot(edx, stack_A8, stack_A4);
+		draw_record = ArrayAppendSlot(edx, camera_5, list_index);
 		DrawRecord_depth(draw_record) = local->at_0[0].f;
 		ecx = local->at_C[0];
-		DrawRecord_object(draw_record) = saved_handle;
+		DrawRecord_object(draw_record) = handle_3;
 		DrawRecord_draw(draw_record) = ObjectDrawIndexed_VA;
 		MEM32(draw_record + 0x48u) = ecx + ebp;
 		DrawRecord_sort_order(draw_record) = MEM32(edi + 0x40u);
@@ -1377,7 +1377,7 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 			break;
 	}
 	if ((MEM8(esi + 0x90u) & 2u) == 0u)
-		eax_2 = EffectSpawnInstancesFromBoxFiltered(esi, esi + 0x60u, saved_sphere);
+		eax_2 = EffectSpawnInstancesFromBoxFiltered(esi, esi + 0x60u, sphere_3);
 	g_esp = g_esp + 0x90u;
 	return eax_2;
 }
@@ -1444,10 +1444,10 @@ void vcObject_Register(uint32_t edx)
 uint32_t ObjectDrawIndexed(uint32_t camera, uint32_t item)
 {
 	uint32_t camera_2 = 0, camera_3 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, item_2 = 0;
-	uint32_t saved_esi = 0, stack = 0, stack_C = 0, stack_20 = 0, stack_24 = 0, stack_28 = 0, saved_item = 0, saved_camera = 0;
+	uint32_t saved_esi = 0, stack = 0, stack_C = 0, count = 0, more_lights = 0, lights = 0, item_4 = 0, camera_5 = 0;
 
-	saved_camera = camera;
-	saved_item = item;
+	camera_5 = camera;
+	item_4 = item;
 	edx = vcObjectCacheHandle;
 	item_2 = item;
 	eax = MEM32(item_2 + 0x40u);
@@ -1521,25 +1521,25 @@ uint32_t ObjectDrawIndexed(uint32_t camera, uint32_t item)
 		edi = MEM32(edi + 4u) + MEM32(esi);
 		if ((MEM8(ebp + 0x34u) & 0x40u) != 0u || stack != 0u)
 		{
-			stack_20 = 0u;
-			stack_24 = 0u;
-			stack_28 = 0u;
+			count = 0u;
+			more_lights = 0u;
+			lights = 0u;
 		}
 		else
 		{
 			eax = stack_C;
-			stack_20 = 3u;
-			stack_24 = eax + 0x1E8u;
-			stack_28 = eax + 0x1F4u;
+			count = 3u;
+			more_lights = eax + 0x1E8u;
+			lights = eax + 0x1F4u;
 		}
-		LightEnableFromObjectLists(stack_28, stack_24, stack_20);
-		TransformSetOrDefault(saved_item);
+		LightEnableFromObjectLists(lights, more_lights, count);
+		TransformSetOrDefault(item_4);
 		x86_call(D3DDevice_SetIndices, 0x00146596u, 2, 0u, edi);
 		eax = x86_call(D3DDevice_DrawIndexedVertices, 0x001465A5u, 3, 5u, MEM32(esi + 0x10u), MEM32(esi + 0x14u));
 		return eax;
 	}
-	camera_2 = saved_camera;
-	return MeshDrawIndexedGeometry(camera_2, stack_C, edi, ebp, esi, camera_2, saved_item);
+	camera_2 = camera_5;
+	return MeshDrawIndexedGeometry(camera_2, stack_C, edi, ebp, esi, camera_2, item_4);
 }
 
 void vcObject_Create_entry(void)

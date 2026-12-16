@@ -179,9 +179,9 @@ uint32_t vcSceneExport_Copy(uint32_t handle, uint32_t source)
 uint32_t vcSceneExport_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t object)
 {
 	uint32_t eax = 0, ebp = 0, edi = 0, edx = 0, esi = 0, file_2 = 0, vc_scene_export = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	if (version < 2u)
 		return 0u;
 	file_2 = file;
@@ -190,7 +190,7 @@ uint32_t vcSceneExport_Load(uint32_t handle, uint32_t file, uint32_t version, ui
 	edi = vc_scene_export + 0x104u;
 	vcFileReadU32(file_2, edi);
 	edx = g_edx;
-	vcObjectSetReferenceArray(edx, saved_handle, MEM32(edi), 0u);
+	vcObjectSetReferenceArray(edx, handle_2, MEM32(edi), 0u);
 	esi = vcSceneExport_objects(vc_scene_export);
 	ebp = 0u;
 	if ((int32_t)MEM32(edi) > 0)

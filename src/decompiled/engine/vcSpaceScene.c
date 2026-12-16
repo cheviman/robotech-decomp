@@ -99,9 +99,9 @@ void vcSpaceSceneSetMaterial(uint32_t handle, uint32_t name)
 uint32_t vcSpaceScene_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t object)
 {
 	uint32_t eax = 0, file_2 = 0, vc_space_scene = 0, version_2 = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	version_2 = version;
 	if (version_2 == 0u)
 		return 1u;
@@ -114,7 +114,7 @@ uint32_t vcSpaceScene_Load(uint32_t handle, uint32_t file, uint32_t version, uin
 		vcSpaceScene_material(vc_space_scene) = eax;
 		return 1u;
 	}
-	vcSpaceSceneSetMaterial(saved_handle, StarmaterialText_VA);
+	vcSpaceSceneSetMaterial(handle_2, StarmaterialText_VA);
 	return 1u;
 }
 
@@ -129,8 +129,8 @@ uint32_t SpaceSceneFillVertices(uint32_t eax, uint32_t ecx, uint32_t vertex_coun
 {
 	SpaceSceneFillVertices_Locals *local = NULL;
 	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
-	uint32_t stack_200000 = 0;
-	float stack = 0, stack_6C = 0;
+	uint32_t stack = 0;
+	float z = 0, y = 0;
 	uint32_t t1 = 0;
 	double f0 = 0;
 
@@ -146,16 +146,16 @@ uint32_t SpaceSceneFillVertices(uint32_t eax, uint32_t ecx, uint32_t vertex_coun
 		g_esp = g_esp + 0x54u;
 		return eax_2;
 	}
-	stack_200000 = edx;
+	stack = edx;
 	ebp = 0x3F800000u;
 	do
 	{
 		f0 = vcRandomCosmeticSpread();
-		stack = (float)f0;
+		z = (float)f0;
 		f0 = vcRandomCosmeticSpread();
-		stack_6C = (float)f0;
+		y = (float)f0;
 		f0 = vcRandomCosmeticSpread();
-		Vector3Set(frame + 0xCu, float_to_bits((float)f0), float_to_bits(stack_6C), float_to_bits(stack));
+		Vector3Set(frame + 0xCu, float_to_bits((float)f0), float_to_bits(y), float_to_bits(z));
 		Vector3Normalize(frame + 0xCu);
 		OrthonormalBasisBuildFromDirection(frame + 0x30u, frame + 0xCu, &ignored, &ignored_2);
 		MatrixGetColumnX(frame + 0x24u, frame + 0x30u);
@@ -198,10 +198,10 @@ uint32_t SpaceSceneFillVertices(uint32_t eax, uint32_t ecx, uint32_t vertex_coun
 		MEM32(esi + 0x14u) = ebp;
 		MEM32(esi + 0x40u) = ebp;
 		MEM32(esi + 0x44u) = ebp;
-		t1 = stack_200000;
+		t1 = stack;
 		eax_2 = t1 - 1u;
 		esi += 0x48u;
-		stack_200000 = eax_2;
+		stack = eax_2;
 	} while (t1 != 1u);
 	g_esp = g_esp + 0x54u;
 	return eax_2;

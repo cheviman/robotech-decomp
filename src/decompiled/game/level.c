@@ -252,14 +252,14 @@ uint32_t LevelGetChapter(uint32_t level)
 uint32_t LevelCountsAsFinished(uint32_t level)
 {
 	uint32_t eax = 0;
-	uint32_t saved_level = 0;
+	uint32_t level_2 = 0;
 	uint32_t t1 = 0;
 
-	saved_level = level;
+	level_2 = level;
 	eax = CheatIsOn(2u);
 	if (eax != 0u)
 		return 1u;
-	t1 = Levels(saved_level);
+	t1 = Levels(level_2);
 	eax = t1;
 	if (t1 != 0u)
 		return MEM32(eax) & 1u;
@@ -595,8 +595,8 @@ void LevelCreateSceneBounds(uint32_t level_object, uint32_t bounds_min, uint32_t
 {
 	LevelCreateSceneBounds_Locals *local = NULL;
 	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, frame = 0, handle = 0, x = 0, z = 0, z_2 = 0;
-	uint32_t saved_z = 0, saved_z_2 = 0, saved_x_2 = 0, saved_x = 0;
-	float stack_2C = 0, stack = 0, stack_34 = 0, stack_38 = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0;
+	uint32_t z_3 = 0, z_4 = 0, x_3 = 0, x_2 = 0;
+	float y_2 = 0, stack = 0, stack_34 = 0, stack_38 = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0;
 	double f1 = 0, y = 0;
 
 	g_esp = g_esp - 0x18u;
@@ -611,17 +611,17 @@ void LevelCreateSceneBounds(uint32_t level_object, uint32_t bounds_min, uint32_t
 	y = (double)Vector3_y(bounds_max);
 	x = Vector3_x_BITS(bounds_min);
 	z = Vector3_z_BITS(bounds_min);
-	saved_x = x;
+	x_2 = x;
 	f1 = x87_float(x);
 	x = Vector3_x_BITS(bounds_max);
 	f1 = x87_round(f1 - 1e+02);
-	stack_2C = Vector3_y(bounds_min);
+	y_2 = Vector3_y(bounds_min);
 	z_2 = Vector3_z_BITS(bounds_max);
-	saved_z = z;
+	z_3 = z;
 	stack = (float)f1;
-	saved_x_2 = x;
-	saved_z_2 = z_2;
-	stack_40 = (float)x87_round(stack_2C - 1e+02);
+	x_3 = x;
+	z_4 = z_2;
+	stack_40 = (float)x87_round(y_2 - 1e+02);
 	stack_3C = (float)x87_round(x87_float(z) - 1e+02);
 	local->at_8[0].f = stack_3C;
 	stack_38 = (float)x87_round(x87_float(x) + 1e+02);
@@ -637,7 +637,7 @@ void LevelCreateSceneBounds(uint32_t level_object, uint32_t bounds_min, uint32_t
 	local->at_0.f = stack;
 	local->at_4 = stack_40;
 	local->at_8[1].f = stack_38;
-	local->at_10 = stack_2C;
+	local->at_10 = y_2;
 	eax = LevelBoundsFaces(1);
 	local->at_8[0].f = stack_3C;
 	local->at_14.f = stack_44;
@@ -645,12 +645,12 @@ void LevelCreateSceneBounds(uint32_t level_object, uint32_t bounds_min, uint32_t
 	local->at_0.f = stack;
 	local->at_4 = stack_40;
 	local->at_8[0].f = stack_3C;
-	local->at_8[1].u = saved_x;
+	local->at_8[1].u = x_2;
 	local->at_10 = stack_34;
 	handle = LevelBoundsFaces(2);
 	local->at_14.f = stack_44;
 	vcVolumeObjectSetHitBounds(handle, frame);
-	local->at_0.u = saved_x_2;
+	local->at_0.u = x_3;
 	local->at_4 = stack_40;
 	local->at_8[1].f = stack_38;
 	local->at_10 = stack_34;
@@ -663,7 +663,7 @@ void LevelCreateSceneBounds(uint32_t level_object, uint32_t bounds_min, uint32_t
 	local->at_8[1].f = stack_38;
 	local->at_10 = stack_34;
 	eax = LevelBoundsFaces(4);
-	local->at_8[0].u = saved_z_2;
+	local->at_8[0].u = z_4;
 	local->at_14.f = stack_44;
 	vcVolumeObjectSetHitBounds(eax, frame);
 	local->at_0.f = stack;
@@ -672,7 +672,7 @@ void LevelCreateSceneBounds(uint32_t level_object, uint32_t bounds_min, uint32_t
 	local->at_10 = stack_34;
 	edx = LevelBoundsFaces(5);
 	local->at_8[0].f = stack_3C;
-	local->at_14.u = saved_z;
+	local->at_14.u = z_3;
 	vcVolumeObjectSetHitBounds(edx, frame);
 	esi = LevelBoundsFaces_VA;
 	do
@@ -1116,42 +1116,42 @@ uint32_t LevelFindFirstOpenUnfinished(void)
 /* Destroys the nine GameObject handles at offset 0x164 and the handles at 0x12C, 0x130, 0x134, 0x138 and
    0x140 with GameObjectDestroy, resets the globals at 0x1B1A38 and 0x1B1A3C to -1, and releases the text
    object at 0x20DFE4 with vcObjectReleaseField. */
-void LevelSelectDestroy(uint32_t eax, uint32_t edx, uint32_t screen_handle)
+void LevelSelectDestroy(uint32_t level_select_screen, uint32_t edx, uint32_t screen_handle)
 {
-	uint32_t chapter_switch = 0, eax_2 = 0, ebx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, info_box = 0, level_picture_handle = 0, level_select_screen = 0, list_box = 0, select_prompt = 0;
+	uint32_t chapter_switch = 0, eax = 0, ebx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, info_box = 0, level_picture_handle = 0, level_select_screen_2 = 0, list_box = 0, select_prompt = 0;
 	uint32_t t1 = 0;
 
-	level_select_screen = eax;
+	level_select_screen_2 = level_select_screen;
 	LevelSelectFirstEntry = 0xFFFFFFFFu;
 	LevelSelectLastEntry = 0xFFFFFFFFu;
 	ScreenDestroyElements(screen_handle, &ignored, &edx);
-	esi = level_select_screen + 0x164u;
+	esi = level_select_screen_2 + 0x164u;
 	ebx = 9u;
 	do
 	{
-		eax_2 = MEM32(esi);
-		if (eax_2 != 0u)
+		eax = MEM32(esi);
+		if (eax != 0u)
 		{
-			GameObjectDestroy(eax_2, &ignored, &ignored_2, &ignored_3);
+			GameObjectDestroy(eax, &ignored, &ignored_2, &ignored_3);
 			MEM32(esi) = 0u;
 		}
 		t1 = ebx;
 		ebx = t1 - 1u;
 		esi += 4u;
 	} while (t1 != 1u);
-	level_picture_handle = LevelSelectScreen_level_picture_handle(level_select_screen);
+	level_picture_handle = LevelSelectScreen_level_picture_handle(level_select_screen_2);
 	if (level_picture_handle != 0u)
 		GameObjectDestroy(level_picture_handle, &ignored, &ignored_2, &ignored_3);
-	select_prompt = LevelSelectScreen_select_prompt(level_select_screen);
+	select_prompt = LevelSelectScreen_select_prompt(level_select_screen_2);
 	if (select_prompt != 0u)
 		GameObjectDestroy(select_prompt, &ignored, &ignored_2, &ignored_3);
-	info_box = LevelSelectScreen_info_box(level_select_screen);
+	info_box = LevelSelectScreen_info_box(level_select_screen_2);
 	if (info_box != 0u)
 		GameObjectDestroy(info_box, &ignored, &ignored_2, &ignored_3);
-	list_box = LevelSelectScreen_list_box(level_select_screen);
+	list_box = LevelSelectScreen_list_box(level_select_screen_2);
 	if (list_box != 0u)
 		GameObjectDestroy(list_box, &ignored, &ignored_2, &ignored_3);
-	chapter_switch = LevelSelectScreen_chapter_switch(level_select_screen);
+	chapter_switch = LevelSelectScreen_chapter_switch(level_select_screen_2);
 	if (chapter_switch != 0u)
 		GameObjectDestroy(chapter_switch, &ignored, &ignored_2, &ignored_3);
 	vcObjectReleaseField(LevelSelectScreenHeadingSprite_VA, &ignored, &ignored_3);
@@ -1164,9 +1164,9 @@ uint32_t LevelCycleUntilOpen(uint32_t screen_handle, uint32_t screen, uint32_t b
 {
 	uint32_t negative = 0, overflow = 0;
 	uint32_t chapter = 0, eax = 0, ebx = 0, edi = 0, ignored = 0, level_index = 0, level_select_screen = 0;
-	uint32_t saved_screen_handle = 0;
+	uint32_t screen_handle_2 = 0;
 
-	saved_screen_handle = screen_handle;
+	screen_handle_2 = screen_handle;
 	eax = LevelSelectFirstEntry;
 	level_select_screen = screen;
 	chapter = LevelSelectScreen_chapter(level_select_screen);
@@ -1205,7 +1205,7 @@ uint32_t LevelCycleUntilOpen(uint32_t screen_handle, uint32_t screen, uint32_t b
 		{
 			level_index = ChapterLevelRange_first_level(LevelSelectChapterRanges(eax));
 			eax = level_select_screen;
-			LevelSelectScreenShowLevel(saved_screen_handle, level_index, &eax, &ignored);
+			LevelSelectScreenShowLevel(screen_handle_2, level_index, &eax, &ignored);
 		}
 		return eax;
 	}
@@ -1223,7 +1223,7 @@ uint32_t LevelCycleUntilOpen(uint32_t screen_handle, uint32_t screen, uint32_t b
 		return eax;
 	level_index = ChapterLevelRange_first_level(LevelSelectChapterRanges(eax));
 	eax = level_select_screen;
-	LevelSelectScreenShowLevel(saved_screen_handle, level_index, &eax, &ignored);
+	LevelSelectScreenShowLevel(screen_handle_2, level_index, &eax, &ignored);
 	return eax;
 }
 

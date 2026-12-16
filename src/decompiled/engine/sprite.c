@@ -18,7 +18,7 @@ void QuadDrawClipped(uint32_t element, uint32_t x, uint32_t y, uint32_t *p_eax, 
 {
 	uint32_t eax = *p_eax;
 	uint32_t eax_2 = 0, ecx = 0, edi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, vc_sprite = 0;
-	uint32_t stack_14 = 0, stack_18 = 0;
+	uint32_t stage = 0, texture = 0;
 	float stack = 0, stack_1FFFF8 = 0, stack_1FFFFC = 0, stack_200000 = 0;
 	double f0 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -55,12 +55,12 @@ void QuadDrawClipped(uint32_t element, uint32_t x, uint32_t y, uint32_t *p_eax, 
 				eax_2 = vcSprite_texture(vc_sprite);
 				vcObjectCacheResolve(&eax_2, &ignored);
 				edi = 0u;
-				stack_14 = 0u;
+				stage = 0u;
 				if (eax_2 != 0u)
-					stack_18 = eax_2;
+					texture = eax_2;
 				else
-					stack_18 = edi;
-				TextureStageBind(ignored, stack_18, stack_14);
+					texture = edi;
+				TextureStageBind(ignored, texture, stage);
 				VertexShaderSetCurrent(0x144u, &ignored_2, &ignored_3);
 				eax_2 = D3DBeginPushBlock(4u, 0x1Cu, 8u);
 				f0 = x87_round((double)stack_1FFFF8 + stack_1FFFFC);
@@ -112,7 +112,7 @@ void QuadDrawClipped(uint32_t element, uint32_t x, uint32_t y, uint32_t *p_eax, 
 void QuadDrawRotated(uint32_t element, uint32_t x, uint32_t y, uint32_t degrees, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t eax = 0, ecx = 0, edi = 0, ignored = 0, ignored_3 = 0, texture = 0, vc_sprite = 0;
-	uint32_t saved_edi = 0, stack_60 = 0;
+	uint32_t stage = 0, texture_3 = 0;
 	float stack_C = 0, stack = 0, stack_1C = 0, stack_20 = 0, stack_2C = 0, stack_30 = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0, stack_48 = 0, stack_4C = 0, stack_1FFFF4 = 0, stack_1FFFFC = 0, stack_200000 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0;
 
@@ -148,8 +148,8 @@ void QuadDrawRotated(uint32_t element, uint32_t x, uint32_t y, uint32_t degrees,
 	{
 		if (texture == edi || (texture & ~0xFFFFFFu) != 0u)
 		{
-			saved_edi = edi;
-			stack_60 = edi;
+			stage = edi;
+			texture_3 = edi;
 		}
 		else
 		{
@@ -158,13 +158,13 @@ void QuadDrawRotated(uint32_t element, uint32_t x, uint32_t y, uint32_t degrees,
 			vcObjectCacheData = eax;
 			if (eax != edi)
 			{
-				saved_edi = edi;
-				stack_60 = eax;
+				stage = edi;
+				texture_3 = eax;
 			}
 			else
 			{
-				saved_edi = edi;
-				stack_60 = edi;
+				stage = edi;
+				texture_3 = edi;
 			}
 		}
 	}
@@ -173,16 +173,16 @@ void QuadDrawRotated(uint32_t element, uint32_t x, uint32_t y, uint32_t degrees,
 		eax = vcObjectCacheData;
 		if (eax != edi)
 		{
-			saved_edi = edi;
-			stack_60 = eax;
+			stage = edi;
+			texture_3 = eax;
 		}
 		else
 		{
-			saved_edi = edi;
-			stack_60 = edi;
+			stage = edi;
+			texture_3 = edi;
 		}
 	}
-	TextureStageBind(0u, stack_60, saved_edi);
+	TextureStageBind(0u, texture_3, stage);
 	VertexShaderSetCurrent(0x144u, &ignored, &ignored_3);
 	eax = x86_call(D3DDevice_BeginPush_4, 0x00126B60u, 1, 0x21u);
 	MEM32(eax) = 0x417FCu;
@@ -308,14 +308,14 @@ uint32_t UiElementSetBoundsFromObject(uint32_t eax, uint32_t element, uint32_t o
 {
 	UiElementSetBoundsFromObject_Locals *local = NULL;
 	uint32_t eax_2 = 0, esi = 0, frame = 0, object_2 = 0, rect_2 = 0;
-	uint32_t saved_element = 0;
-	float stack = 0, stack_18 = 0, stack_1FFFFC = 0;
+	uint32_t element_2 = 0;
+	float width = 0, height = 0, stack_1FFFFC = 0;
 	double f0 = 0, f1 = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
 	local = (UiElementSetBoundsFromObject_Locals *)XBOX_PTR(frame);
-	saved_element = element;
+	element_2 = element;
 	object_2 = object;
 	if (object_2 == 0u)
 	{
@@ -323,8 +323,8 @@ uint32_t UiElementSetBoundsFromObject(uint32_t eax, uint32_t element, uint32_t o
 		return eax;
 	}
 	rect_2 = rect;
-	stack = (float)(double)(int32_t)(MEM32(rect_2 + 8u) - MEM32(rect_2));
-	stack_18 = (float)(double)(int32_t)(MEM32(rect_2 + 0xCu) - MEM32(rect_2 + 4u));
+	width = (float)(double)(int32_t)(MEM32(rect_2 + 8u) - MEM32(rect_2));
+	height = (float)(double)(int32_t)(MEM32(rect_2 + 0xCu) - MEM32(rect_2 + 4u));
 	eax_2 = vcTextureGetWidth(object_2);
 	stack_1FFFFC = (float)x87_round(1.0 / (double)(int32_t)eax_2);
 	eax_2 = vcTextureGetHeight(object_2);
@@ -351,8 +351,8 @@ uint32_t UiElementSetBoundsFromObject(uint32_t eax, uint32_t element, uint32_t o
 		local->at_8[1] = (float)f1;
 		local->at_0[1] = (float)x87_round((double)(int32_t)MEM32(rect_2 + 0xCu) * f0);
 	}
-	esi = saved_element;
-	UiElementInit(esi, object_2, float_to_bits(stack), float_to_bits(stack_18));
+	esi = element_2;
+	UiElementInit(esi, object_2, float_to_bits(width), float_to_bits(height));
 	Vector2Copy(esi + 0x1Cu, frame);
 	eax = Vector2Copy(esi + 0x24u, frame + 8u);
 	g_esp = g_esp + 0x10u;

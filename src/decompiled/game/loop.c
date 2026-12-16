@@ -794,19 +794,19 @@ uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacke
 {
 	GameObjectsSendRadialMessage_Locals *local = NULL;
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
-	uint32_t stack_BC = 0, saved_esi = 0, stack_C4 = 0, stack_1FFFE4 = 0, saved_outer_radius = 0, saved_inner_radius = 0, saved_damage = 0, saved_center = 0, saved_attacker = 0, saved_attacker_handle = 0;
+	uint32_t stack_BC = 0, receiver = 0, sender = 0, stack_1FFFE4 = 0, outer_radius_2 = 0, inner_radius_2 = 0, damage_2 = 0, center_2 = 0, attacker_2 = 0, attacker_handle_2 = 0;
 	uint32_t t1 = 0;
 	double f0 = 0, f1 = 0, f3 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0;
 
 	g_esp = g_esp - 0xA8u;
 	frame = g_esp;
 	local = (GameObjectsSendRadialMessage_Locals *)XBOX_PTR(frame);
-	saved_attacker_handle = attacker_handle;
-	saved_attacker = attacker;
-	saved_center = center;
-	saved_damage = damage;
-	saved_inner_radius = inner_radius;
-	saved_outer_radius = outer_radius;
+	attacker_handle_2 = attacker_handle;
+	attacker_2 = attacker;
+	center_2 = center;
+	damage_2 = damage;
+	inner_radius_2 = inner_radius;
+	outer_radius_2 = outer_radius;
 	stack_1FFFE4 = skip_count;
 	ebx = 0u;
 	esi = GameObjectFamilies(2);
@@ -900,7 +900,7 @@ uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacke
 								{
 									local->at_90[4] = frame + 0x90u;
 									ebx = local->at_90[3];
-									ecx = saved_center;
+									ecx = center_2;
 									eax = local->at_90[4];
 									f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 									t2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
@@ -926,36 +926,36 @@ uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacke
 									}
 									else
 										local->at_88 = (float)f0;
-									if ((double)local->at_88 <= x87_float(saved_outer_radius))
+									if ((double)local->at_88 <= x87_float(outer_radius_2))
 									{
-										if (!((double)local->at_88 <= x87_float(saved_inner_radius)))
-											local->at_60.f = (float)x87_round(x87_round(1.0 - x87_round(x87_round((double)local->at_88 - x87_float(saved_inner_radius)) / x87_round(x87_float(saved_outer_radius) - x87_float(saved_inner_radius)))) * x87_float(saved_damage));
+										if (!((double)local->at_88 <= x87_float(inner_radius_2)))
+											local->at_60.f = (float)x87_round(x87_round(1.0 - x87_round(x87_round((double)local->at_88 - x87_float(inner_radius_2)) / x87_round(x87_float(outer_radius_2) - x87_float(inner_radius_2)))) * x87_float(damage_2));
 										else
-											local->at_60.u = saved_damage;
+											local->at_60.u = damage_2;
 										ecx = MEM32(local->at_8C + 0x194u);
-										eax = saved_center;
+										eax = center_2;
 										local->at_64[1] = MEM32(eax);
 										edx = MEM32(eax + 4u);
 										eax = MEM32(eax + 8u);
 										local->at_64[2] = edx;
 										stack_BC = frame + 0x58u;
 										local->at_64[0] = ecx;
-										ecx = saved_attacker_handle;
-										saved_esi = esi;
+										ecx = attacker_handle_2;
+										receiver = esi;
 										local->at_58[1] = ecx;
 										local->at_64[3] = eax;
-										stack_C4 = ecx;
+										sender = ecx;
 										local->at_74[0] = (float)-x87_float(local->at_90[0]);
 										local->at_74[1] = (float)-x87_float(local->at_90[1]);
 										local->at_74[2] = (float)-x87_float(local->at_90[2]);
-										GameObjectSendMessage(0xF001u, stack_C4, saved_esi, stack_BC, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
+										GameObjectSendMessage(0xF001u, sender, receiver, stack_BC, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
 									}
 								}
 								else
 								{
 									local->at_90[4] = frame + 0x90u;
 									ebx = local->at_90[3];
-									ecx = saved_center;
+									ecx = center_2;
 									eax = local->at_90[4];
 									f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
 									t7 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
@@ -981,9 +981,9 @@ uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacke
 									}
 									else
 										local->at_80.f = (float)f0;
-									if (x87_round(x87_float(saved_outer_radius) * 1e+01) >= x87_float(local->at_80.u))
+									if (x87_round(x87_float(outer_radius_2) * 1e+01) >= x87_float(local->at_80.u))
 									{
-										eax = saved_center;
+										eax = center_2;
 										f0 = x87_float(local->at_80.u);
 										ecx = MEM32(eax);
 										edx = MEM32(eax + 4u);
@@ -995,11 +995,11 @@ uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacke
 										edx = local->at_90[1];
 										local->at_8[3] = ecx;
 										local->at_8[4] = edx;
-										if (!(f0 < x87_float(saved_outer_radius)))
-											local->at_8[6] = saved_outer_radius;
+										if (!(f0 < x87_float(outer_radius_2)))
+											local->at_8[6] = outer_radius_2;
 										else
 											local->at_8[6] = local->at_80.u;
-										eax = saved_attacker;
+										eax = attacker_2;
 										if (eax == 0u)
 											local->at_24[0] = 0u;
 										else
@@ -1011,25 +1011,25 @@ uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacke
 											eax = vcSceneObjectGetUser(local->at_24[3]);
 											if (eax == esi)
 											{
-												if (!(x87_float(local->at_24[4]) <= x87_float(saved_inner_radius)))
-													local->at_60.f = (float)x87_round(x87_round(1.0 - x87_round(x87_round(x87_float(local->at_24[4]) - x87_float(saved_inner_radius)) / x87_round(x87_float(saved_outer_radius) - x87_float(saved_inner_radius)))) * x87_float(saved_damage));
+												if (!(x87_float(local->at_24[4]) <= x87_float(inner_radius_2)))
+													local->at_60.f = (float)x87_round(x87_round(1.0 - x87_round(x87_round(x87_float(local->at_24[4]) - x87_float(inner_radius_2)) / x87_round(x87_float(outer_radius_2) - x87_float(inner_radius_2)))) * x87_float(damage_2));
 												else
-													local->at_60.u = saved_damage;
+													local->at_60.u = damage_2;
 												ecx = local->at_24[8];
-												eax = saved_attacker_handle;
+												eax = attacker_handle_2;
 												local->at_64[0] = local->at_24[3];
 												local->at_64[2] = local->at_24[9];
 												stack_BC = frame + 0x58u;
 												local->at_64[1] = ecx;
 												ecx = local->at_24[10];
-												saved_esi = esi;
+												receiver = esi;
 												local->at_58[1] = eax;
 												local->at_64[3] = ecx;
-												stack_C4 = eax;
+												sender = eax;
 												local->at_74[0] = (float)-x87_float(local->at_90[0]);
 												local->at_74[1] = (float)-x87_float(local->at_90[1]);
 												local->at_74[2] = (float)-x87_float(local->at_90[2]);
-												GameObjectSendMessage(0xF001u, stack_C4, saved_esi, stack_BC, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
+												GameObjectSendMessage(0xF001u, sender, receiver, stack_BC, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
 											}
 										}
 									}
@@ -1580,7 +1580,7 @@ uint32_t GameFrameProcess(void)
 {
 	uint8_t draw_flags = 0;
 	uint32_t camera = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, player_handle = 0, screen = 0, screen_2 = 0, screen_handle = 0;
-	uint32_t saved_eax = 0, saved_eax_2 = 0;
+	uint32_t saved_eax = 0, handle = 0;
 
 	screen_handle = GameRootScreen;
 	if (screen_handle != GameObjectLastHandle)
@@ -1637,10 +1637,10 @@ uint32_t GameFrameProcess(void)
 			if ((int32_t)(edi & 0x7F800000u) > 0)
 			{
 				GameObjectGetAttachedObject(edi, &eax, &ecx);
-				saved_eax_2 = eax;
+				handle = eax;
 				WaterNodeGetKind(edi, &eax, &ecx);
 				if (eax == 2u)
-					LensFlareDraw(saved_eax_2, MEM32(screen_2 + 0x10u), &ignored_3, &ecx, &screen_2);
+					LensFlareDraw(handle, MEM32(screen_2 + 0x10u), &ignored_3, &ecx, &screen_2);
 			}
 			ebp++;
 		} while ((int32_t)ebp < (int32_t)saved_eax);
@@ -1709,7 +1709,7 @@ uint32_t GameFrameRender(uint32_t ebx, uint32_t screen_handle)
 {
 	uint8_t draw_flags = 0;
 	uint32_t camera = 0, confirm_dialog_screen_handle = 0, eax = 0, ebx_2 = 0, ecx = 0, edi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, parent = 0, player = 0, player_handle = 0, screen = 0, screen_2 = 0, screen_handle_2 = 0;
-	uint32_t saved_ebx = 0, stack_2C = 0;
+	uint32_t saved_ebx = 0, receiver = 0;
 
 	screen_handle_2 = screen_handle;
 	if (screen_handle_2 != GameObjectLastHandle)
@@ -1784,20 +1784,20 @@ uint32_t GameFrameRender(uint32_t ebx, uint32_t screen_handle)
 		if (confirm_dialog_screen_handle == 0u)
 		{
 			GameObjectSendMessage(0x32CAu, 0u, screen_handle_2, 0u, 0u, 0u, &ignored_3, &ignored, &ignored_2);
-			stack_2C = screen_handle_2;
+			receiver = screen_handle_2;
 		}
 		else
 		{
 			GameObjectSendMessage(0x32CAu, 0u, confirm_dialog_screen_handle, 0u, 0u, 0u, &ignored_3, &ignored, &ignored_2);
-			stack_2C = ConfirmDialogHandleMode2;
+			receiver = ConfirmDialogHandleMode2;
 		}
 	}
 	else
 	{
 		GameObjectSendMessage(0x32CAu, 0u, confirm_dialog_screen_handle, 0u, 0u, 0u, &ignored_3, &ignored, &ignored_2);
-		stack_2C = ConfirmDialogHandleMode1;
+		receiver = ConfirmDialogHandleMode1;
 	}
-	GameObjectSendMessage(0x32CBu, 0u, stack_2C, 0u, 0u, 0u, &ignored_3, &ignored, &ignored_2);
+	GameObjectSendMessage(0x32CBu, 0u, receiver, 0u, 0u, 0u, &ignored_3, &ignored, &ignored_2);
 	RenderStatesGetPrevious();
 	DoNothingStub();
 	ScreenShow(&ignored_3, &ignored_2);
@@ -1887,12 +1887,12 @@ void GameSetPaused(uint32_t pause_flag, uint32_t pad_port, uint32_t max_players,
 	GameSetPaused_Locals *local = NULL;
 	uint32_t carry = 0;
 	uint32_t esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pad_port_2 = 0, pause_flag_2 = 0;
-	uint32_t saved_max_players = 0;
+	uint32_t max_players_2 = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
 	local = (GameSetPaused_Locals *)XBOX_PTR(frame);
-	saved_max_players = max_players;
+	max_players_2 = max_players;
 	pad_port_2 = pad_port;
 	pause_flag_2 = pause_flag;
 	GamePaused = pause_flag_2;
@@ -1933,7 +1933,7 @@ void GameSetPaused(uint32_t pause_flag, uint32_t pad_port, uint32_t max_players,
 	x86_rep_stos32(frame, 0u, 9u);
 	if (PlayerCount <= 1)
 	{
-		esi = saved_max_players;
+		esi = max_players_2;
 		carry = esi != 0u;
 		esi = 0u - esi;
 		esi = ((esi - esi - carry) & 0x17u) + 4u;
@@ -2306,17 +2306,17 @@ void GameLoopSetPendingTicks(uint32_t ticks)
 void GameLoopRun(uint32_t update_callback, uint32_t frame_callback, uint32_t interpolate_callback, uint32_t *p_eax, uint32_t *p_edx)
 {
 	uint32_t ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, interpolate_callback_2 = 0;
-	uint32_t saved_frame_callback = 0, saved_update_callback = 0;
+	uint32_t frame_callback_2 = 0, update_callback_2 = 0;
 	uint64_t stack_C = 0, stack = 0;
 	double f0 = 0, f0_2 = 0;
 
-	saved_update_callback = update_callback;
-	saved_frame_callback = frame_callback;
+	update_callback_2 = update_callback;
+	frame_callback_2 = frame_callback;
 	GameLoopPendingTicks = 0u;
 	PerformanceCounterGetSeconds(&ignored, &ignored_2, &f0);
 	stack = double_to_bits(f0);
 	interpolate_callback_2 = interpolate_callback;
-	edi = saved_update_callback;
+	edi = update_callback_2;
 	do
 	{
 		esi = 0u;
@@ -2339,7 +2339,7 @@ void GameLoopRun(uint32_t update_callback, uint32_t frame_callback, uint32_t int
 		{
 			if (x87_round(double_from_bits(stack_C) - double_from_bits(stack)) >= 0.032999999821186066)
 				stack = double_to_bits(x87_round(double_from_bits(stack_C) - 0.032999999821186066));
-			x86_icall(saved_frame_callback, 0x0010FD2Bu, 0x0010FD2Eu, 0);
+			x86_icall(frame_callback_2, 0x0010FD2Bu, 0x0010FD2Eu, 0);
 			edx = g_edx;
 			if ((uint32_t)GameLoopInterpolates != 0u)
 			{
@@ -2433,12 +2433,12 @@ void PerformanceCounterGetSeconds(uint32_t *p_eax, uint32_t *p_edx, double *p_f0
 uint32_t GameInitializeSubsystems(uint32_t arg0)
 {
 	uint32_t edx = 0;
-	uint32_t saved_arg0 = 0;
+	uint32_t data_dir = 0;
 
-	saved_arg0 = arg0;
+	data_dir = arg0;
 	GameInitializePlatform();
 	vcScreenRectReset();
-	vcObjectSystemInit(saved_arg0);
+	vcObjectSystemInit(data_dir);
 	edx = g_edx;
 	vcSceneInit();
 	vcTexture_Register();

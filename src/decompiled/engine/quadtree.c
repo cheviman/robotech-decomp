@@ -170,7 +170,7 @@ uint32_t SpatialNodeSubdivide(uint32_t pool, uint32_t depth, uint32_t sphere, ui
 {
 	SpatialNodeSubdivide_Locals *local = NULL;
 	uint32_t eax = 0, ecx = 0, edx = 0, frame = 0, next_index_2 = 0, node_2 = 0, pool_2 = 0, sphere_2 = 0;
-	uint32_t saved_ecx = 0;
+	uint32_t depth_2 = 0;
 	float stack_1FFFF0 = 0;
 	double f0 = 0;
 
@@ -207,20 +207,20 @@ uint32_t SpatialNodeSubdivide(uint32_t pool, uint32_t depth, uint32_t sphere, ui
 		local->at_8[1] = (float)f0;
 		ecx++;
 		stack_1FFFF0 = (float)x87_round(f0 * 0.70710677f);
-		saved_ecx = ecx;
+		depth_2 = ecx;
 		local->at_8[0] = (float)x87_round(stack_1FFFF0 + FLOAT_AT(sphere_2 + 8u));
 		local->at_0 = (float)x87_round(FLOAT_AT(sphere_2) - stack_1FFFF0);
 		SpatialNodeSubdivide(pool_2, ecx, frame, node_2, node, next_index_2);
 		node = MEM32(node_2 + 0x10u);
 		local->at_0 = (float)x87_round(stack_1FFFF0 + FLOAT_AT(sphere_2));
-		SpatialNodeSubdivide(pool_2, saved_ecx, frame, node_2, node, next_index_2);
+		SpatialNodeSubdivide(pool_2, depth_2, frame, node_2, node, next_index_2);
 		eax = MEM32(node_2 + 0x14u);
 		local->at_8[0] = (float)x87_round(FLOAT_AT(sphere_2 + 8u) - stack_1FFFF0);
 		local->at_0 = (float)x87_round(FLOAT_AT(sphere_2) - stack_1FFFF0);
-		SpatialNodeSubdivide(pool_2, saved_ecx, frame, node_2, eax, next_index_2);
+		SpatialNodeSubdivide(pool_2, depth_2, frame, node_2, eax, next_index_2);
 		eax = MEM32(node_2 + 0x18u);
 		local->at_0 = (float)x87_round(stack_1FFFF0 + FLOAT_AT(sphere_2));
-		edx = SpatialNodeSubdivide(pool_2, saved_ecx, frame, node_2, eax, next_index_2);
+		edx = SpatialNodeSubdivide(pool_2, depth_2, frame, node_2, eax, next_index_2);
 	}
 	g_esp = g_esp + 0x10u;
 	return edx;
@@ -238,14 +238,14 @@ void vcQuadtreeCreate(uint32_t ecx, uint32_t arg0, uint32_t arg1, uint32_t arg2,
 	vcQuadtreeCreate_Locals *local = NULL;
 	uint32_t edx = *p_edx;
 	uint32_t eax = 0, ecx_2 = 0, edi = 0, edx_2 = 0, esi = 0, frame = 0;
-	uint32_t saved_arg2 = 0, saved_arg1 = 0, saved_arg0 = 0;
+	uint32_t saved_arg2 = 0, sphere = 0, saved_arg0 = 0;
 	uint32_t t1 = 0;
 
 	g_esp = g_esp - 4u;
 	frame = g_esp;
 	local = (vcQuadtreeCreate_Locals *)XBOX_PTR(frame);
 	saved_arg0 = arg0;
-	saved_arg1 = arg1;
+	sphere = arg1;
 	saved_arg2 = arg2;
 	local->at_0 = ecx;
 	g_edx = edx;
@@ -262,7 +262,7 @@ void vcQuadtreeCreate(uint32_t ecx, uint32_t arg0, uint32_t arg1, uint32_t arg2,
 	MEM32(esi + 4u) = eax;
 	MEM32(esi) = edi;
 	local->at_0 = 1u;
-	edx_2 = SpatialNodeSubdivide(esi, 0u, saved_arg1, 0u, MEM32(esi + 4u), frame);
+	edx_2 = SpatialNodeSubdivide(esi, 0u, sphere, 0u, MEM32(esi + 4u), frame);
 	edi = saved_arg2;
 	MEM32(esi + 0x10u) = edi;
 	g_edx = edx_2;
@@ -302,9 +302,9 @@ void vcQuadtreeInsert(uint32_t tree, uint32_t centre, uint32_t radius, uint32_t 
 {
 	uint32_t edx = *p_edx;
 	uint32_t centre_2 = 0, eax = 0, ecx = 0, edx_2 = 0, ignored = 0, tree_2 = 0;
-	uint32_t saved_radius = 0;
+	uint32_t radius_2 = 0;
 
-	saved_radius = radius;
+	radius_2 = radius;
 	if (x87_float(radius) < 0.0001f)
 	{
 		eax = 0u;
@@ -326,7 +326,7 @@ void vcQuadtreeInsert(uint32_t tree, uint32_t centre, uint32_t radius, uint32_t 
 	MEM32(eax) = MEM32(centre_2);
 	MEM32(eax + 4u) = MEM32(centre_2 + 4u);
 	MEM32(eax + 8u) = MEM32(centre_2 + 8u);
-	MEM32(eax + 0xCu) = saved_radius;
+	MEM32(eax + 0xCu) = radius_2;
 	MEM32(eax + 0x1Cu) = ecx;
 	edx_2 = MEM32(ecx);
 	if (edx_2 == 0u)
@@ -358,12 +358,12 @@ void vcQuadtreeMove(uint32_t tree, uint32_t entry, uint32_t centre, uint32_t rad
 {
 	bool L_13CC2C = false;
 	uint32_t centre_2 = 0, centre_3 = 0, eax = 0, ebp = 0, ecx = 0, frame = 0, next = 0, node = 0, radius_2 = 0, radius_3 = 0, vc_quadtree_entry = 0, vc_quadtree_entry_2 = 0, vc_quadtree_node = 0, vc_quadtree_node_2 = 0, vc_quadtree_node_3 = 0;
-	uint32_t saved_tree = 0;
+	uint32_t tree_2 = 0;
 	double f1 = 0, radius_4 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
-	saved_tree = tree;
+	tree_2 = tree;
 	vc_quadtree_entry = entry;
 	centre_2 = centre;
 	eax = frame;
@@ -405,7 +405,7 @@ void vcQuadtreeMove(uint32_t tree, uint32_t entry, uint32_t centre, uint32_t rad
 			*p_edx = vc_quadtree_node_3;
 			return;
 		}
-		ebp = saved_tree;
+		ebp = tree_2;
 		if (ecx == 0u)
 		{
 			vc_quadtree_node_3 = MEM32(ebp + 4u);

@@ -66,14 +66,14 @@ uint32_t vcVolumeObjectSweepHit(uint32_t handle, uint32_t trace)
 uint32_t vcVolumeObject_Create(uint32_t edx, uint32_t handle)
 {
 	uint32_t eax = 0, esi = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	g_edx = edx;
 	x86_call(crt_calloc, 0x00127C7Du, 2, 1u, 0xBCu);
 	eax = g_eax;
 	esi = eax;
-	vcSceneObjectInit(saved_handle, esi, 0x2016u);
+	vcSceneObjectInit(handle_2, esi, 0x2016u);
 	return esi;
 }
 
@@ -101,16 +101,16 @@ uint32_t vcVolumeObject_GetSize(void)
 uint32_t vcVolumeObject_Load(uint32_t handle, uint32_t file, uint32_t object)
 {
 	uint32_t edi = 0, file_2 = 0, ignored = 0, ignored_2 = 0, object_2 = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	file_2 = file;
 	object_2 = object;
 	edi = object_2 + 0x24u;
 	FileReadTriples(file_2, edi, 1u, &ignored, &ignored_2);
 	FileReadMatrix(file_2, object_2);
 	FileReadBox(file_2, object_2 + 0x78u);
-	SceneObjectSetTransform(saved_handle, object_2, edi);
+	SceneObjectSetTransform(handle_2, object_2, edi);
 	return 1u;
 }
 

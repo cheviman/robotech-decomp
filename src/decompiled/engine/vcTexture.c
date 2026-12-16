@@ -73,9 +73,9 @@ uint32_t TextureStageBind(uint32_t edx, uint32_t texture, uint32_t stage)
 {
 	uint16_t flags = 0;
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, stage_2 = 0, vc_texture = 0;
-	uint32_t saved_texture = 0;
+	uint32_t texture_3 = 0;
 
-	saved_texture = texture;
+	texture_3 = texture;
 	vc_texture = texture;
 	ebp = 0u;
 	edi = 1u;
@@ -88,7 +88,7 @@ uint32_t TextureStageBind(uint32_t edx, uint32_t texture, uint32_t stage)
 	TextureBindCount = TextureBindCount + 1u;
 	x86_call(D3DDevice_SetTexture, 0x00117890u, 2, stage_2, ebp);
 	edx = g_edx;
-	vc_texture = saved_texture;
+	vc_texture = texture_3;
 	TextureStageBound(stage_2) = ebp;
 	if (vc_texture != 0u)
 	{
@@ -513,26 +513,26 @@ typedef volatile struct
 
 /* Builds a rotation/translation matrix with Matrix4x4FromRotationAndTranslation, multiplies it into the
    given matrix with Matrix4MultiplyAffine, and sets the two 0.5 scale fields at +0x30/+0x34. */
-void TextureStageTransformSet(uint32_t esi, uint32_t matrix)
+void TextureStageTransformSet(uint32_t out, uint32_t matrix)
 {
 	TextureStageTransformSet_Locals *local = NULL;
 	uint32_t frame = 0;
-	uint32_t saved_matrix = 0;
+	uint32_t matrix_2 = 0;
 
 	g_esp = g_esp - 0x8Cu;
 	frame = g_esp;
 	local = (TextureStageTransformSet_Locals *)XBOX_PTR(frame);
-	saved_matrix = matrix;
+	matrix_2 = matrix;
 	Matrix4x4Identity(frame + 0xCu);
 	local->at_0[2] = 0u;
 	local->at_0[1] = 0u;
 	local->at_0[0] = 0u;
 	local->at_C = 0x3F000000u;
 	local->at_20 = 0xBF000000u;
-	Matrix4x4FromRotationAndTranslation(frame + 0x4Cu, saved_matrix, frame);
-	Matrix4MultiplyAffine(esi, frame + 0x4Cu, frame + 0xCu);
-	MEM32(esi + 0x30u) = 0x3F000000u;
-	MEM32(esi + 0x34u) = 0x3F000000u;
+	Matrix4x4FromRotationAndTranslation(frame + 0x4Cu, matrix_2, frame);
+	Matrix4MultiplyAffine(out, frame + 0x4Cu, frame + 0xCu);
+	MEM32(out + 0x30u) = 0x3F000000u;
+	MEM32(out + 0x34u) = 0x3F000000u;
 	g_esp = g_esp + 0x8Cu;
 }
 

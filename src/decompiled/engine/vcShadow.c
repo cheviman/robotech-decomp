@@ -15,14 +15,14 @@
 uint32_t vcShadow_Create(uint32_t edx, uint32_t handle)
 {
 	uint32_t eax = 0, esi = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	g_edx = edx;
 	x86_call(crt_calloc, 0x0012F69Du, 2, 1u, 0x194u);
 	eax = g_eax;
 	esi = eax;
-	vcSceneObjectInit(saved_handle, esi, 0x1014u);
+	vcSceneObjectInit(handle_2, esi, 0x1014u);
 	MEM32(esi + 0xBCu) = 0u;
 	MEM32(esi + 0xD8u) = 0u;
 	return esi;
@@ -33,12 +33,12 @@ uint32_t vcShadow_Create(uint32_t edx, uint32_t handle)
 uint32_t vcShadow_Destroy(uint32_t edx, uint32_t handle, uint32_t object)
 {
 	uint32_t eax = 0, vc_shadow = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	vc_shadow = object;
 	vcObjectRelease(vcShadow_terrain(vc_shadow));
-	vcSceneObjectRemove(saved_handle, vc_shadow);
+	vcSceneObjectRemove(handle_2, vc_shadow);
 	g_edx = edx;
 	x86_call(crt_free, 0x0012F6F2u, 1, vc_shadow);
 	eax = g_eax;
@@ -68,14 +68,14 @@ uint32_t vcShadowQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 	vcShadowQueueDraw_Locals *local = NULL;
 	uint32_t zero = 0;
 	uint32_t draw_record = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0;
-	uint32_t saved_visible = 0, saved_view = 0;
+	uint32_t visible_2 = 0, view_2 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0xA0u;
 	frame = g_esp;
 	local = (vcShadowQueueDraw_Locals *)XBOX_PTR(frame);
-	saved_view = view;
-	saved_visible = visible;
+	view_2 = view;
+	visible_2 = visible;
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
 	{
@@ -119,9 +119,9 @@ uint32_t vcShadowQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 		g_esp = g_esp + 0xA0u;
 		return draw_record;
 	}
-	ebx = saved_view;
+	ebx = view_2;
 	PlaneSetTransformInverse(frame + 0x40u, ebx + 0x90u, esi, edi);
-	if (saved_visible == 0u)
+	if (visible_2 == 0u)
 	{
 		BoxClassifyAgainstPlanes(frame + 0x40u, esi + 0x60u, &draw_record, &ignored_2);
 		if (draw_record == 0u)
@@ -173,12 +173,12 @@ uint32_t vcShadowQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 uint32_t ShadowBoundsUpdate(uint32_t handle, uint32_t rotation, uint32_t position)
 {
 	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0;
-	uint32_t saved_rotation = 0;
+	uint32_t rotation_2 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
-	saved_rotation = rotation;
+	rotation_2 = rotation;
 	handle_2 = handle;
 	edi = 0u;
 	if (handle_2 != vcObjectCacheHandle)
@@ -202,7 +202,7 @@ uint32_t ShadowBoundsUpdate(uint32_t handle, uint32_t rotation, uint32_t positio
 	MEMF(esi + 0xC8u) = (float)f0;
 	if (!(f0 > FLOAT_AT(esi + 0xCCu)))
 	{
-		eax = saved_rotation;
+		eax = rotation_2;
 		MEM32(eax + 4u) = edi;
 		MEM32(eax + 8u) = edi;
 		MEM32(eax + 0xCu) = edi;
@@ -352,17 +352,17 @@ typedef volatile struct
    height limit (ShadowBoundsInitialize), sets its transform, attaches it to the scene object in arg1 and
    builds its projection from the field of view in arg5; answers its handle, 0 when there is no ground
    object. The models' Create functions (VF1SXFighterCreateModel, the turrets') call it. */
-uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, uint32_t radius, uint32_t height_limit, uint32_t arg4, uint32_t arg5, uint32_t arg6)
+uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, uint32_t radius, uint32_t height_limit, uint32_t position, uint32_t arg5, uint32_t arg6)
 {
 	ShadowCreateForObject_Locals *local = NULL;
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, esi = 0, frame = 0, ground_object_2 = 0, ignored = 0, ignored_3 = 0;
-	uint32_t saved_scene_object = 0;
+	uint32_t scene_object_2 = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0;
 
 	g_esp = g_esp - 0xB8u;
 	frame = g_esp;
 	local = (ShadowCreateForObject_Locals *)XBOX_PTR(frame);
-	saved_scene_object = scene_object;
+	scene_object_2 = scene_object;
 	ground_object_2 = ground_object;
 	if (ground_object_2 == 0u)
 	{
@@ -395,8 +395,8 @@ uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, ui
 	local->at_14[6] = 0u;
 	local->at_14[7] = 0u;
 	local->at_14[8] = 0x3F800000u;
-	SceneObjectSetTransform(ebp, frame + 0x14u, arg4);
-	esi = saved_scene_object;
+	SceneObjectSetTransform(ebp, frame + 0x14u, position);
+	esi = scene_object_2;
 	vcSceneObjectAttach(ebp, esi, 0xFFFFFFFFu);
 	vcObjectRelease(ebp);
 	MEM32(ebx + 0xDCu) = esi;
@@ -594,14 +594,14 @@ uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 {
 	vcShadowDraw_Locals *local = NULL;
 	uint32_t camera_2 = 0, camera_3 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0;
-	uint32_t saved_item = 0, saved_camera = 0;
+	uint32_t item_2 = 0, camera_5 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
 	g_esp = g_esp - 0x134u;
 	frame = g_esp;
 	local = (vcShadowDraw_Locals *)XBOX_PTR(frame);
-	saved_camera = camera;
-	saved_item = item;
+	camera_5 = camera;
+	item_2 = item;
 	eax = MEM32(item + 0x40u);
 	edx = vcObjectCacheHandle;
 	if (eax != edx)
@@ -658,7 +658,7 @@ uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t1;
 	f0_2 = Vector3Length(frame + 0x28u);
-	camera_3 = saved_camera;
+	camera_3 = camera_5;
 	f0_2 = x87_round(f0_2 * (double)Camera_field_of_view(camera_3));
 	local->at_34 = (float)f0_2;
 	t2 = FLOAT_AT(esi + 0xCCu);
@@ -727,7 +727,7 @@ uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 	local->at_8C = 0x3F800000u;
 	Matrix4x4Multiply(frame + 0xB4u, camera_3 + 0x190u, frame + 0x50u);
 	Matrix4x4Multiply(frame + 0xF4u, frame + 0xB4u, esi + 0x120u);
-	RenderToTexture(camera_3, MEM32(saved_item + 0x40u), frame + 0x50u, esi + 0xE0u);
+	RenderToTexture(camera_3, MEM32(item_2 + 0x40u), frame + 0x50u, esi + 0xE0u);
 	eax = ShadowDrawMaterial;
 	ecx = local->at_24;
 	local->at_90[1] = 0u;

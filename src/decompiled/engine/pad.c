@@ -12,15 +12,15 @@
 
 /* Puts an effect in a port's rumble slot, from the step given at the intensity given, with that step's
    frames to count down. */
-void PadRumbleSlotStart(uint32_t ecx, uint32_t edx, uint32_t esi, uint32_t edi)
+void PadRumbleSlotStart(uint32_t ecx, uint32_t effect, uint32_t esi, uint32_t intensity)
 {
 	uint32_t eax = 0;
 
 	ecx = PadRumbleSlots(ecx);
-	MEM32(ecx) = edx;
-	eax = MEM32(((edx << 5) + esi) * 3u * 4u + RumbleStep_frames_VA(PadRumbleEffects_VA));
-	MEM32(ecx + 4u) = edi;
-	MEM32(ecx + 0x10u) = ((edx * 3u) << 7) + PadRumbleEffects_VA;
+	MEM32(ecx) = effect;
+	eax = MEM32(((effect << 5) + esi) * 3u * 4u + RumbleStep_frames_VA(PadRumbleEffects_VA));
+	MEM32(ecx + 4u) = intensity;
+	MEM32(ecx + 0x10u) = ((effect * 3u) << 7) + PadRumbleEffects_VA;
 	MEM32(ecx + 0x14u) = esi;
 	if ((int32_t)eax >= 0)
 		eax++;
@@ -143,9 +143,9 @@ void vcPadRumbleSetIntensity(uint32_t port, uint32_t intensity, uint32_t *p_eax,
 {
 	uint32_t ecx = *p_ecx;
 	uint32_t eax = 0, edx = 0, pad = 0;
-	uint32_t saved_intensity = 0;
+	uint32_t intensity_2 = 0;
 
-	saved_intensity = intensity;
+	intensity_2 = intensity;
 	eax = PadVibrationEnabled;
 	if (eax != 0u)
 	{
@@ -158,7 +158,7 @@ void vcPadRumbleSetIntensity(uint32_t port, uint32_t intensity, uint32_t *p_eax,
 			edx = MEM32(eax + 0x14u);
 			eax = MEM32(eax);
 			pad = ecx;
-			ecx = saved_intensity;
+			ecx = intensity_2;
 			PadSetVibration(pad, edx, &eax, &ecx);
 		}
 	}
@@ -676,15 +676,15 @@ void vcPadSetDeadZones(uint32_t stick, uint32_t button)
 uint32_t vcPadRecordOpen(uint32_t name, uint32_t pad_count)
 {
 	uint32_t eax = 0, name_2 = 0;
-	uint32_t stack_C = 0;
+	uint32_t name_3 = 0;
 
 	vcPadRecordingPadCount = pad_count;
 	name_2 = name;
 	if (name_2 == 0u || MEM8(name_2) == 0u)
-		stack_C = vcInputRecordingFileName;
+		name_3 = vcInputRecordingFileName;
 	else
-		stack_C = name_2;
-	eax = vcFileCreateSuccess(stack_C);
+		name_3 = name_2;
+	eax = vcFileCreateSuccess(name_3);
 	vcPadRecordIsOpen = eax;
 	vcPadRecordActive = 0u;
 	return eax;
@@ -974,11 +974,11 @@ void vcPadRead(uint32_t port, uint32_t read)
 	uint8_t eax_2 = 0, ebx = 0, ecx = 0, edx = 0;
 	uint16_t eax_3 = 0, ecx_2 = 0, edx_2 = 0;
 	uint32_t eax = 0, esi = 0, frame = 0, port_2 = 0;
-	uint32_t saved_read = 0;
+	uint32_t read_2 = 0;
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
-	saved_read = read;
+	read_2 = read;
 	port_2 = port;
 	eax = vcPadHandles(port_2);
 	if (eax == 0u)
@@ -1015,7 +1015,7 @@ void vcPadRead(uint32_t port, uint32_t read)
 		eax_2 = 0u;
 		MEM8(frame + 0xBu) = 0u;
 	}
-	esi = saved_read;
+	esi = read_2;
 	MEM8(esi + 0x11u) = ebx;
 	ebx = MEM8(frame + 8u);
 	MEM8(esi + 0x13u) = ecx;
@@ -1078,18 +1078,18 @@ uint32_t vcPadPlaybackReadFrame(uint32_t header)
 {
 	vcPadPlaybackReadFrame_Locals *local = NULL;
 	uint32_t eax = 0, frame = 0;
-	uint32_t saved_header = 0;
+	uint32_t header_2 = 0;
 
 	g_esp = g_esp - 8u;
 	frame = g_esp;
 	local = (vcPadPlaybackReadFrame_Locals *)XBOX_PTR(frame);
-	saved_header = header;
+	header_2 = header;
 	local->at_0 = 0xFFFFFFFFu;
 	local->at_4 = 0xFFFFFFFFu;
 	vcRandom();
 	vcFileReadU32(vcPadRecordingFile_VA, frame);
 	vcFileReadU32(vcPadRecordingFile_VA, frame + 4u);
-	eax = vcFileReadIfOpen(vcPadRecordingFile_VA, saved_header, 0x18u);
+	eax = vcFileReadIfOpen(vcPadRecordingFile_VA, header_2, 0x18u);
 	g_esp = g_esp + 8u;
 	return eax;
 }
@@ -1105,15 +1105,15 @@ void vcPadRecordingFileClose(uint32_t *p_eax, uint32_t *p_edx)
 uint32_t vcPadReadHasInput(uint32_t pad_state)
 {
 	uint32_t eax = 0;
-	uint32_t saved_pad_state = 0;
+	uint32_t pad_state_2 = 0;
 
-	saved_pad_state = pad_state;
+	pad_state_2 = pad_state;
 	if (vcPadOpened == 0u)
 	{
 		eax = MemoryUnitAnyDeviceChanged();
 		if (eax == 0u)
 		{
-			eax = saved_pad_state;
+			eax = pad_state_2;
 			if (MEM8(eax + 0xEu) == 0u && MEM8(eax + 0xFu) == 0u && MEM8(eax + 0x10u) == 0u && MEM8(eax + 0x11u) == 0u && MEM8(eax + 0x12u) == 0u && MEM8(eax + 0x13u) == 0u && MEM8(eax + 4u) == 0u && MEM8(eax + 5u) == 0u && MEM8(eax + 0xAu) == 0u && MEM8(eax + 0xCu) == 0u && MEM8(eax + 0x14u) == 0u && MEM8(eax + 0x15u) == 0u)
 				return 0u;
 		}

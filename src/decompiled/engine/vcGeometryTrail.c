@@ -15,9 +15,9 @@
 uint32_t vcGeometryTrail_Create(uint32_t edx, uint32_t handle)
 {
 	uint32_t eax = 0, esi = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	g_edx = edx;
 	x86_call(crt_calloc, 0x0013BE8Du, 2, 1u, 0x134u);
 	eax = g_eax;
@@ -25,7 +25,7 @@ uint32_t vcGeometryTrail_Create(uint32_t edx, uint32_t handle)
 	MEM32(esi + 0xBCu) = 0u;
 	MEM32(esi + 0x11Cu) = 0x40000000u;
 	MEM32(esi + 0x118u) = 0xFFFFFFu;
-	vcSceneObjectInit(saved_handle, esi, 0x12u);
+	vcSceneObjectInit(handle_2, esi, 0x12u);
 	return esi;
 }
 
@@ -34,14 +34,14 @@ uint32_t vcGeometryTrail_Create(uint32_t edx, uint32_t handle)
 uint32_t vcGeometryTrail_Destroy(uint32_t edx, uint32_t handle, uint32_t object)
 {
 	uint32_t eax = 0, edx_2 = 0, vc_geometry_trail = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	vc_geometry_trail = object;
 	vcObjectRelease(vcGeometryTrail_material(vc_geometry_trail));
 	g_edx = edx;
 	x86_call(crt_free, 0x0013BEEDu, 1, vcGeometryTrail_points(vc_geometry_trail));
-	edx_2 = saved_handle;
+	edx_2 = handle_2;
 	vcSceneObjectRemove(edx_2, vc_geometry_trail);
 	g_edx = edx_2;
 	x86_call(crt_free, 0x0013BEFEu, 1, vc_geometry_trail);
@@ -492,9 +492,9 @@ uint32_t vcGeometryTrailSetMaterial(uint32_t ecx, uint32_t handle, uint32_t obje
 uint32_t vcGeometryTrail_Copy(uint32_t handle, uint32_t source)
 {
 	uint32_t ebx = 0, ecx = 0, edx = 0, handle_2 = 0, vc_geometry_trail = 0, vc_geometry_trail_3 = 0;
-	uint32_t saved_source = 0;
+	uint32_t source_2 = 0;
 
-	saved_source = source;
+	source_2 = source;
 	handle_2 = handle;
 	edx = 0u;
 	if (handle_2 != vcObjectCacheHandle)
@@ -519,7 +519,7 @@ uint32_t vcGeometryTrail_Copy(uint32_t handle, uint32_t source)
 	MEM32(ebx + 0x104u) = edx;
 	MEM32(ebx + 0x108u) = edx;
 	vcGeometryTrailSetMaterial(ecx, handle_2, vcGeometryTrail_material(vc_geometry_trail));
-	vc_geometry_trail_3 = saved_source;
+	vc_geometry_trail_3 = source_2;
 	vcGeometryTrailSetPointCount(handle_2, vcGeometryTrail_point_count(vc_geometry_trail_3));
 	vcSceneObjectCopy(handle_2, vc_geometry_trail_3);
 	return ebx;
