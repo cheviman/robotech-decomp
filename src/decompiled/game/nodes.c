@@ -1685,7 +1685,7 @@ typedef volatile struct
 void SplineNodeCreateObjects(uint32_t edx, uint32_t node_handle)
 {
 	SplineNodeCreateObjects_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, frame = 0, ignored = 0, ignored_3 = 0, spline = 0, spline_object = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, frame = 0, ignored = 0, ignored_3 = 0, spline = 0, spline_object = 0, vc_spline = 0;
 	uint32_t stack_DC = 0, saved_node_handle = 0;
 	uint32_t t1 = 0;
 	double f1 = 0, t2 = 0, t3 = 0, t4 = 0;
@@ -1712,10 +1712,10 @@ void SplineNodeCreateObjects(uint32_t edx, uint32_t node_handle)
 			return;
 		}
 		vcObjectCacheHandle = spline;
-		eax = MEM32((spline & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(spline >> 16) + 0x6Cu));
-		vcObjectCacheData = eax;
-		local->at_C[0] = eax;
-		esi = eax;
+		vc_spline = MEM32((spline & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(spline >> 16) + 0x6Cu));
+		vcObjectCacheData = vc_spline;
+		local->at_C[0] = vc_spline;
+		esi = vc_spline;
 	}
 	else
 	{
@@ -1881,7 +1881,7 @@ void SplineNodeSpawn(uint32_t handle, uint32_t node, uint32_t data, uint32_t ent
 /* Draws a spline node in the editor: what is under it, its box in red and its curve. */
 void SplineNodeDraw(uint32_t node, uint32_t data, uint32_t handle)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, spline = 0, spline_node = 0, spline_object = 0;
+	uint32_t ecx = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, spline = 0, spline_node = 0, spline_object = 0, vc_spline_object = 0, vc_spline_object_2 = 0;
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
@@ -1891,19 +1891,19 @@ void SplineNodeDraw(uint32_t node, uint32_t data, uint32_t handle)
 	if (spline_object != ecx)
 	{
 		if (spline_object == 0u || (spline_object & ~0xFFFFFFu) != 0u)
-			esi = 0u;
+			vc_spline_object_2 = 0u;
 		else
 		{
 			ecx = spline_object;
 			edx = vcClassByType(spline_object >> 16);
 			vcObjectCacheHandle = ecx;
-			eax = MEM32((spline_object & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
-			vcObjectCacheData = eax;
-			esi = eax;
+			vc_spline_object = MEM32((spline_object & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+			vcObjectCacheData = vc_spline_object;
+			vc_spline_object_2 = vc_spline_object;
 		}
 	}
 	else
-		esi = vcObjectCacheData;
+		vc_spline_object_2 = vcObjectCacheData;
 	spline = SplineNode_spline(spline_node);
 	if (spline != ecx && spline != 0u && (spline & ~0xFFFFFFu) == 0u)
 	{
@@ -1913,9 +1913,9 @@ void SplineNodeDraw(uint32_t node, uint32_t data, uint32_t handle)
 	GameObjectSendMessageToChildren(handle, data, &ignored, &ignored_2);
 	vcSceneObjectGetBounds(SplineNode_spline_object(spline_node), frame);
 	IndexedLineListDrawTransformed(frame, 0xFFFF0000u, spline_node + 0x88u, spline_node + 0x7Cu, &ignored, &ignored_2);
-	MEM32(esi + 0xC0u) = 0u;
-	MEM32(esi + 0xC4u) = 0u;
-	MEM32(esi + 0xC8u) = 0x3F800000u;
+	MEM32(vc_spline_object_2 + 0xC0u) = 0u;
+	MEM32(vc_spline_object_2 + 0xC4u) = 0u;
+	MEM32(vc_spline_object_2 + 0xC8u) = 0x3F800000u;
 	g_esp = g_esp + 0x18u;
 }
 
@@ -7347,15 +7347,15 @@ uint32_t NodeLoadVcObject(uint32_t file, uint32_t type)
    a directional one (flag 8) with the node's offset from its parent turned by its matrix. */
 void LightNodeUpdateQuadtree(uint32_t node)
 {
-	uint32_t eax = 0, frame = 0, light = 0;
+	uint32_t frame = 0, light = 0, vc_light = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	light = LightNode_light(node);
 	if (light == vcObjectCacheHandle)
 	{
-		eax = vcObjectCacheData;
-		if ((MEM8(eax + 0x24u) & 8u) != 0u)
+		vc_light = vcObjectCacheData;
+		if ((MEM8(vcLight_flags_VA(vc_light)) & 8u) != 0u)
 		{
 			Matrix3x3MultiplyVector(frame, node + 0x88u, node + 0x4Cu);
 			QuadtreeObjectInsert(LightNode_light(node), frame);
@@ -7368,8 +7368,8 @@ void LightNodeUpdateQuadtree(uint32_t node)
 	}
 	if (light == 0u || (light & ~0xFFFFFFu) != 0u)
 	{
-		eax = 0u;
-		if ((MEM8(eax + 0x24u) & 8u) != 0u)
+		vc_light = 0u;
+		if ((MEM8(vcLight_flags_VA(vc_light)) & 8u) != 0u)
 		{
 			Matrix3x3MultiplyVector(frame, node + 0x88u, node + 0x4Cu);
 			QuadtreeObjectInsert(LightNode_light(node), frame);
@@ -7381,9 +7381,9 @@ void LightNodeUpdateQuadtree(uint32_t node)
 		return;
 	}
 	vcObjectCacheHandle = light;
-	eax = MEM32((light & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(light >> 16) + 0x6Cu));
-	vcObjectCacheData = eax;
-	if ((MEM8(eax + 0x24u) & 8u) != 0u)
+	vc_light = MEM32((light & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(light >> 16) + 0x6Cu));
+	vcObjectCacheData = vc_light;
+	if ((MEM8(vcLight_flags_VA(vc_light)) & 8u) != 0u)
 	{
 		Matrix3x3MultiplyVector(frame, node + 0x88u, node + 0x4Cu);
 		QuadtreeObjectInsert(LightNode_light(node), frame);
@@ -10020,7 +10020,7 @@ typedef volatile struct
 void SoundNodeDrawRangeOutline(uint32_t node, uint32_t data, uint32_t node_handle)
 {
 	SoundNodeDrawRangeOutline_Locals *local = NULL;
-	uint32_t eax = 0, edi = 0, frame = 0, ignored = 0, ignored_2 = 0, node_handle_2 = 0, radius = 0, sound = 0;
+	uint32_t edi = 0, frame = 0, ignored = 0, ignored_2 = 0, node_handle_2 = 0, radius = 0, sound = 0, vc_sound = 0;
 
 	g_esp = g_esp - 0x2Cu;
 	frame = g_esp;
@@ -10044,17 +10044,17 @@ void SoundNodeDrawRangeOutline(uint32_t node, uint32_t data, uint32_t node_handl
 	if (sound != vcObjectCacheHandle)
 	{
 		if ((sound & ~0xFFFFFFu) != 0u)
-			eax = 0u;
+			vc_sound = 0u;
 		else
 		{
 			vcObjectCacheHandle = sound;
-			eax = MEM32((sound & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(sound >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
+			vc_sound = MEM32((sound & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(sound >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_sound;
 		}
 	}
 	else
-		eax = vcObjectCacheData;
-	if ((MEM8(eax + 4u) & 1u) == 0u)
+		vc_sound = vcObjectCacheData;
+	if ((MEM8(vcSound_flags_VA(vc_sound)) & 1u) == 0u)
 	{
 		g_esp = g_esp + 0x2Cu;
 		return;
@@ -10090,7 +10090,7 @@ void SoundNodeDrawRangeOutline(uint32_t node, uint32_t data, uint32_t node_handl
    it. */
 void SoundNodeApplyState(uint32_t data, uint32_t handle, uint32_t edx, uint32_t node)
 {
-	uint32_t eax = 0, ecx = 0, ignored = 0, ignored_2 = 0, playing = 0, sound_2 = 0;
+	uint32_t ecx = 0, ignored = 0, ignored_2 = 0, playing = 0, sound_2 = 0, vc_sound = 0;
 	uint8_t t2 = 0;
 	uint32_t t1 = 0;
 
@@ -10101,22 +10101,22 @@ void SoundNodeApplyState(uint32_t data, uint32_t handle, uint32_t edx, uint32_t 
 	if (sound_2 != vcObjectCacheHandle)
 	{
 		if ((sound_2 & ~0xFFFFFFu) != 0u)
-			eax = 0u;
+			vc_sound = 0u;
 		else
 		{
 			vcObjectCacheHandle = sound_2;
 			edx = MEM32(vcClassByType(sound_2 >> 16) + 0x6Cu);
-			eax = MEM32((sound_2 & 0xFFFFu) * 0x4Cu + edx);
-			vcObjectCacheData = eax;
+			vc_sound = MEM32((sound_2 & 0xFFFFu) * 0x4Cu + edx);
+			vcObjectCacheData = vc_sound;
 		}
 	}
 	else
-		eax = vcObjectCacheData;
+		vc_sound = vcObjectCacheData;
 	t1 = Node_state(node);
 	ecx = t1 - 1u;
 	if (t1 == 1u)
 	{
-		t2 = MEM8(eax + 4u) & 1u;
+		t2 = MEM8(vcSound_flags_VA(vc_sound)) & 1u;
 		playing = SoundNode_playing(node);
 		if (t2 == 0u)
 		{
@@ -10138,7 +10138,7 @@ void SoundNodeApplyState(uint32_t data, uint32_t handle, uint32_t edx, uint32_t 
 	}
 	if (ecx != 1u)
 		return;
-	if ((MEM8(eax + 4u) & 1u) == 0u)
+	if ((MEM8(vcSound_flags_VA(vc_sound)) & 1u) == 0u)
 	{
 		ObjectStopSoundChannelBuffer(edx, SoundNode_sound(node));
 		return;
@@ -10243,24 +10243,24 @@ void EffectNodeInitialize(uint32_t handle, uint32_t node, uint32_t data)
    that. */
 void EffectNodeApplyState(uint32_t node, uint32_t handle, uint32_t data)
 {
-	uint32_t eax = 0, edi = 0, edx = 0, effect_handle = 0, effect_handle_3 = 0, effect_node_handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t eax = 0, effect_handle = 0, effect_handle_3 = 0, effect_node_handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, particle_capacity = 0, vc_particle_system = 0, vc_particle_system_2 = 0;
 	uint32_t t1 = 0;
 
 	effect_handle = EffectNode_effect_handle(node);
 	if (effect_handle != vcObjectCacheHandle)
 	{
 		if (effect_handle == 0u || (effect_handle & ~0xFFFFFFu) != 0u)
-			edi = 0u;
+			vc_particle_system_2 = 0u;
 		else
 		{
 			vcObjectCacheHandle = effect_handle;
-			eax = MEM32((effect_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(effect_handle >> 16) + 0x6Cu));
-			vcObjectCacheData = eax;
-			edi = eax;
+			vc_particle_system = MEM32((effect_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(effect_handle >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_particle_system;
+			vc_particle_system_2 = vc_particle_system;
 		}
 	}
 	else
-		edi = vcObjectCacheData;
+		vc_particle_system_2 = vcObjectCacheData;
 	effect_node_handle = handle;
 	NodeSetOrToggleState(effect_node_handle, data, &ignored, &ignored_2, &ignored_3);
 	t1 = Node_state(node);
@@ -10268,15 +10268,15 @@ void EffectNodeApplyState(uint32_t node, uint32_t handle, uint32_t data)
 	if (t1 == 1u)
 	{
 		effect_handle_3 = EffectNode_effect_handle(node);
-		vcParticleSystemSetCount(effect_handle_3, effect_handle_3, MEM32(edi + 0x178u));
+		vcParticleSystemSetCount(effect_handle_3, effect_handle_3, vcParticleSystem_particle_capacity(vc_particle_system_2));
 		vcParticleSystemSetPaused(EffectNode_effect_handle(node), 0u);
 		return;
 	}
 	if (eax != 1u)
 		return;
 	vcParticleSystemSetPaused(EffectNode_effect_handle(node), 1u);
-	edx = MEM32(edi + 0x178u);
-	vcParticleSystemSetCount(edx, EffectNode_effect_handle(node), edx);
+	particle_capacity = vcParticleSystem_particle_capacity(vc_particle_system_2);
+	vcParticleSystemSetCount(particle_capacity, EffectNode_effect_handle(node), particle_capacity);
 }
 
 /* The EffectNode type's state machine: how its objects answer each message in each state

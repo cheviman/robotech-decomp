@@ -1181,7 +1181,7 @@ void BuildingInitNodeTransforms(uint32_t building_handle)
    by +0x48, then sets +0x488 to 1. */
 void BuildingClearNodeFlags(uint32_t eax)
 {
-	uint32_t building = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, scene = 0;
+	uint32_t building = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, main_object = 0, scene = 0, vc_multi_sub_object = 0;
 
 	if (eax != GameObjectLastHandle)
 		GameObjectFromHandle(eax, &building, &ignored, &ignored_2);
@@ -1193,23 +1193,23 @@ void BuildingClearNodeFlags(uint32_t eax)
 	if (scene != esi)
 	{
 		if (scene == 0u || (scene & ~0xFFFFFFu) != 0u)
-			ecx = 0u;
+			vc_multi_sub_object = 0u;
 		else
 		{
 			esi = scene;
 			edi = vcClassByType(scene >> 16);
 			vcObjectCacheHandle = esi;
-			ecx = MEM32((scene & 0xFFFFu) * 0x4Cu + MEM32(edi + 0x6Cu));
-			vcObjectCacheData = ecx;
+			vc_multi_sub_object = MEM32((scene & 0xFFFFu) * 0x4Cu + MEM32(edi + 0x6Cu));
+			vcObjectCacheData = vc_multi_sub_object;
 		}
 	}
 	else
-		ecx = vcObjectCacheData;
-	ecx = MEM32(ecx + 0xBCu);
-	if (ecx != esi && ecx != 0u && (ecx & ~0xFFFFFFu) == 0u)
+		vc_multi_sub_object = vcObjectCacheData;
+	main_object = vcMultiSubObject_main_object(vc_multi_sub_object);
+	if (main_object != esi && main_object != 0u && (main_object & ~0xFFFFFFu) == 0u)
 	{
-		vcObjectCacheHandle = ecx;
-		vcObjectCacheData = MEM32((ecx & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
+		vcObjectCacheHandle = main_object;
+		vcObjectCacheData = MEM32((main_object & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(main_object >> 16) + 0x6Cu));
 	}
 	ecx = 0u;
 	if ((int32_t)MEM32(edx + 0x40u) > 0)
@@ -1247,7 +1247,7 @@ void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
 {
 	BuildingTakeDamage_Locals *local = NULL;
 	uint8_t mask = 0;
-	uint32_t building_2 = 0, building_3 = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_handle = 0, scene = 0;
+	uint32_t building_2 = 0, building_3 = 0, eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, player = 0, player_handle = 0, scene = 0, vc_multi_sub_object = 0;
 	uint32_t stack_F8 = 0, stack_FC = 0, stack = 0, stack_104 = 0, stack_11C = 0, stack_120 = 0, stack_130 = 0, saved_data = 0, saved_building = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t11 = 0, t12 = 0, t13 = 0;
 	double f0 = 0, f1 = 0, t8 = 0, t9 = 0, t10 = 0;
@@ -1277,21 +1277,21 @@ void BuildingTakeDamage(uint32_t eax, uint32_t building, uint32_t data)
 			return;
 		}
 		vcObjectCacheHandle = scene;
-		eax_2 = MEM32((scene & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(scene >> 16) + 0x6Cu));
-		vcObjectCacheData = eax_2;
-		local->at_2C = eax_2;
+		vc_multi_sub_object = MEM32((scene & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(scene >> 16) + 0x6Cu));
+		vcObjectCacheData = vc_multi_sub_object;
+		local->at_2C = vc_multi_sub_object;
 	}
 	else
 	{
-		eax_2 = vcObjectCacheData;
-		local->at_2C = eax_2;
+		vc_multi_sub_object = vcObjectCacheData;
+		local->at_2C = vc_multi_sub_object;
 	}
-	if (eax_2 == 0u)
+	if (vc_multi_sub_object == 0u)
 	{
 		g_esp = g_esp + 0xF4u;
 		return;
 	}
-	eax_2 = MEM32(eax_2 + 0xBCu);
+	eax_2 = vcMultiSubObject_main_object(vc_multi_sub_object);
 	vcObjectCacheResolve(&eax_2, &ignored);
 	ecx = data;
 	f0 = x87_round((double)Building_hit_points(building_2) - FLOAT_AT(ecx + 8u));
@@ -2170,7 +2170,7 @@ void BuildingLoadFinalize(uint32_t building_handle)
 {
 	BuildingLoadFinalize_Locals *local = NULL;
 	uint8_t ecx_2 = 0;
-	uint32_t building = 0, building_2 = 0, building_handle_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, scene = 0, scene_2 = 0;
+	uint32_t building = 0, building_2 = 0, building_handle_2 = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, main_object = 0, scene = 0, scene_2 = 0, vc_multi_sub = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0;
 	uint32_t saved_building_handle = 0;
 
 	g_esp = g_esp - 0x40u;
@@ -2199,32 +2199,32 @@ void BuildingLoadFinalize(uint32_t building_handle)
 		edx = scene_2;
 		ecx = vcClassByType(scene_2 >> 16);
 		vcObjectCacheHandle = edx;
-		eax = MEM32((scene_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
-		vcObjectCacheData = eax;
+		vc_multi_sub_object = MEM32((scene_2 & 0xFFFFu) * 0x4Cu + MEM32(ecx + 0x6Cu));
+		vcObjectCacheData = vc_multi_sub_object;
 	}
 	else
-		eax = vcObjectCacheData;
-	ebp = eax;
-	if (ebp == 0u)
+		vc_multi_sub_object = vcObjectCacheData;
+	vc_multi_sub_object_2 = vc_multi_sub_object;
+	if (vc_multi_sub_object_2 == 0u)
 	{
 		g_esp = g_esp + 0x40u;
 		return;
 	}
-	ecx = MEM32(ebp + 0xBCu);
-	if (ecx != edx)
+	main_object = vcMultiSubObject_main_object(vc_multi_sub_object_2);
+	if (main_object != edx)
 	{
-		if (ecx == 0u || (ecx & ~0xFFFFFFu) != 0u)
+		if (main_object == 0u || (main_object & ~0xFFFFFFu) != 0u)
 			local->at_0[0] = 0u;
 		else
 		{
-			vcObjectCacheHandle = ecx;
-			ecx = MEM32((ecx & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(ecx >> 16) + 0x6Cu));
-			vcObjectCacheData = ecx;
-			local->at_0[0] = ecx;
+			vcObjectCacheHandle = main_object;
+			vc_multi_sub = MEM32((main_object & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(main_object >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_multi_sub;
+			local->at_0[0] = vc_multi_sub;
 		}
 	}
 	else
-		local->at_0[0] = eax;
+		local->at_0[0] = vc_multi_sub_object;
 	if ((MEM8(Building_load_flags_VA(building_2)) & 1u) == 0u)
 	{
 		if (Building_destroy_done(building_2) != 0u)
@@ -2274,10 +2274,10 @@ void BuildingLoadFinalize(uint32_t building_handle)
 										eax = ecx << 5;
 										MEM8(eax + building_2 + 0x73u) = 1u;
 										MEM8(eax + building_2 + 0x72u) = 0u;
-										edx = edx * 0x138u + MEM32(ebp + 0xCCu) + 0xCu;
+										edx = edx * 0x138u + vcMultiSubObject_groups(vc_multi_sub_object_2) + 0xCu;
 										eax = eax + building_2 + 0x70u;
 										MEM32(edx) = MEM32(edx) | 0x14u;
-										edx = ecx * 0x138u + MEM32(ebp + 0xCCu) + 0xCu;
+										edx = ecx * 0x138u + vcMultiSubObject_groups(vc_multi_sub_object_2) + 0xCu;
 										MEM32(edx) = MEM32(edx) & ~0x14u;
 										MEM8(ebx - 0x408u) = ecx;
 										if (MEM8(eax) == 0xFFu)

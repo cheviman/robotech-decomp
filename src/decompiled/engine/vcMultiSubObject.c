@@ -281,7 +281,7 @@ void QuaternionToMatrix(uint32_t eax, uint32_t ecx, uint32_t edx)
    with a what to count the size of the main object and of every group's object and elements. */
 uint32_t vcMultiSubObject_GetSize(uint32_t multi_sub_object, uint32_t what)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, groups = 0, main_object = 0, vc_multi_sub_object = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, groups = 0, main_object = 0, vc_multi_sub = 0, vc_multi_sub_object = 0;
 	uint32_t stack = 0, stack_1FFFFC = 0;
 
 	vc_multi_sub_object = multi_sub_object;
@@ -291,16 +291,16 @@ uint32_t vcMultiSubObject_GetSize(uint32_t multi_sub_object, uint32_t what)
 		if (main_object == 0u || (main_object & ~0xFFFFFFu) != 0u)
 			return 0u;
 		vcObjectCacheHandle = main_object;
-		eax = MEM32((main_object & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(main_object >> 16) + 0x6Cu));
-		vcObjectCacheData = eax;
+		vc_multi_sub = MEM32((main_object & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(main_object >> 16) + 0x6Cu));
+		vcObjectCacheData = vc_multi_sub;
 	}
 	else
-		eax = vcObjectCacheData;
+		vc_multi_sub = vcObjectCacheData;
 	ebx = 0u;
-	if (eax == 0u)
+	if (vc_multi_sub == 0u)
 		return 0u;
 	esi = what;
-	edi = ((MEM32(eax + 0xCu) + MEM32(eax) + 0x1Bu) << 6) + vcMultiSubObject_group_count(vc_multi_sub_object) * 0x138u;
+	edi = (((uint32_t)vcMultiSub_hit_node_count(vc_multi_sub) + vcMultiSub_raw_count(vc_multi_sub) + 0x1Bu) << 6) + vcMultiSubObject_group_count(vc_multi_sub_object) * 0x138u;
 	if (esi == ebx)
 		return edi;
 	eax = vcObjectGetSize(vcMultiSubObject_main_object(vc_multi_sub_object), esi);

@@ -8299,7 +8299,7 @@ typedef volatile struct
 void LightNodeDraw(uint32_t eax, uint32_t esi, uint32_t draw_data)
 {
 	LightNodeDraw_Locals *local = NULL;
-	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, light = 0, light_node = 0, radius = 0;
+	uint32_t eax_2 = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, light = 0, light_node = 0, radius = 0, vc_light = 0;
 	uint32_t stack = 0, stack_74 = 0, stack_78 = 0, stack_7C = 0, stack_80 = 0, saved_draw_data = 0;
 	uint32_t t2 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
@@ -8318,15 +8318,15 @@ void LightNodeDraw(uint32_t eax, uint32_t esi, uint32_t draw_data)
 		else
 		{
 			vcObjectCacheHandle = light;
-			eax_2 = MEM32((light & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(light >> 16) + 0x6Cu));
-			vcObjectCacheData = eax_2;
-			ebp = eax_2;
+			vc_light = MEM32((light & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(light >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_light;
+			ebp = vc_light;
 		}
 	}
 	else
 		ebp = vcObjectCacheData;
 	edi = (((((uint8_t)x87_ftol(x87_round(FLOAT_AT(ebp) * 255.0)) | 0xFFFFFF00u) << 8) | (uint8_t)x87_ftol(x87_round(FLOAT_AT(ebp + 4u) * 255.0))) << 8) | (uint8_t)x87_ftol(x87_round(FLOAT_AT(ebp + 8u) * 255.0));
-	if ((MEM8(ebp + 0x24u) & 8u) == 0u)
+	if ((MEM8(vcLight_flags_VA(ebp)) & 8u) == 0u)
 	{
 		local->at_0[0] = 0u;
 		local->at_0[1] = 0x3F800000u;
@@ -9854,7 +9854,7 @@ void CollisionVolumeNodeDraw(uint32_t object)
    it, and releases it. */
 void GameObjectReleaseSceneObject(uint32_t eax, uint32_t edx, uint32_t object)
 {
-	uint32_t eax_2 = 0, ignored = 0, sound_2 = 0;
+	uint32_t ignored = 0, sound_2 = 0, vc_sound = 0;
 
 	NodeDestroySubtree(eax, &ignored, &edx);
 	sound_2 = SoundNode_sound(object);
@@ -9867,17 +9867,17 @@ void GameObjectReleaseSceneObject(uint32_t eax, uint32_t edx, uint32_t object)
 		}
 		vcObjectCacheHandle = sound_2;
 		edx = vcClassByType(sound_2 >> 16);
-		eax_2 = MEM32((sound_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
-		vcObjectCacheData = eax_2;
+		vc_sound = MEM32((sound_2 & 0xFFFFu) * 0x4Cu + MEM32(edx + 0x6Cu));
+		vcObjectCacheData = vc_sound;
 	}
 	else
-		eax_2 = vcObjectCacheData;
-	if (eax_2 == 0u)
+		vc_sound = vcObjectCacheData;
+	if (vc_sound == 0u)
 	{
 		vcObjectRelease(SoundNode_sound(object));
 		return;
 	}
-	if ((MEM8(eax_2 + 4u) & 1u) != 0u)
+	if ((MEM8(vcSound_flags_VA(vc_sound)) & 1u) != 0u)
 	{
 		ObjectRemoveFromQuadtree(SoundNode_sound(object));
 		vcObjectRelease(SoundNode_sound(object));
@@ -9917,7 +9917,7 @@ typedef volatile struct
 void EffectNodeDraw(uint32_t object, uint32_t edi, uint32_t node_handle)
 {
 	EffectNodeDraw_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, effect_handle = 0, frame = 0, ignored = 0, ignored_2 = 0;
+	uint32_t ebp = 0, ebx = 0, effect_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, vc_particle_system = 0;
 	uint32_t saved_node_handle = 0;
 
 	g_esp = g_esp - 0x18u;
@@ -9932,13 +9932,13 @@ void EffectNodeDraw(uint32_t object, uint32_t edi, uint32_t node_handle)
 	effect_handle = EffectNode_effect_handle(object);
 	if (effect_handle == vcObjectCacheHandle)
 	{
-		eax = vcObjectCacheData;
-		local->at_0[0] = (float)x87_round(FLOAT_AT(eax + 0xF4u) * -0.5);
-		local->at_0[1] = (float)x87_round(FLOAT_AT(eax + 0xF8u) * -0.5);
-		local->at_0[2] = (float)x87_round(FLOAT_AT(eax + 0xFCu) * -0.5);
-		local->at_0[3] = (float)x87_round(FLOAT_AT(eax + 0xF4u) * 0.5);
-		local->at_0[4] = (float)x87_round(FLOAT_AT(eax + 0xF8u) * 0.5);
-		local->at_0[5] = (float)x87_round(FLOAT_AT(eax + 0xFCu) * 0.5);
+		vc_particle_system = vcObjectCacheData;
+		local->at_0[0] = (float)x87_round(FLOAT_AT(vc_particle_system + 0xF4u) * -0.5);
+		local->at_0[1] = (float)x87_round(FLOAT_AT(vc_particle_system + 0xF8u) * -0.5);
+		local->at_0[2] = (float)x87_round(FLOAT_AT(vc_particle_system + 0xFCu) * -0.5);
+		local->at_0[3] = (float)x87_round(FLOAT_AT(vc_particle_system + 0xF4u) * 0.5);
+		local->at_0[4] = (float)x87_round(FLOAT_AT(vc_particle_system + 0xF8u) * 0.5);
+		local->at_0[5] = (float)x87_round(FLOAT_AT(vc_particle_system + 0xFCu) * 0.5);
 		IndexedLineListDrawTransformed(frame, 0xFF00B400u, ebp, ebx, &ignored, &ignored_2);
 		NodeDrawFacingArrow(saved_node_handle, frame, 0xFFFF0000u);
 		g_esp = g_esp + 0x18u;
@@ -9946,27 +9946,27 @@ void EffectNodeDraw(uint32_t object, uint32_t edi, uint32_t node_handle)
 	}
 	if (effect_handle == 0u || (effect_handle & ~0xFFFFFFu) != 0u)
 	{
-		eax = 0u;
-		local->at_0[0] = (float)x87_round(FLOAT_AT(eax + 0xF4u) * -0.5);
-		local->at_0[1] = (float)x87_round(FLOAT_AT(eax + 0xF8u) * -0.5);
-		local->at_0[2] = (float)x87_round(FLOAT_AT(eax + 0xFCu) * -0.5);
-		local->at_0[3] = (float)x87_round(FLOAT_AT(eax + 0xF4u) * 0.5);
-		local->at_0[4] = (float)x87_round(FLOAT_AT(eax + 0xF8u) * 0.5);
-		local->at_0[5] = (float)x87_round(FLOAT_AT(eax + 0xFCu) * 0.5);
+		vc_particle_system = 0u;
+		local->at_0[0] = (float)x87_round(FLOAT_AT(vc_particle_system + 0xF4u) * -0.5);
+		local->at_0[1] = (float)x87_round(FLOAT_AT(vc_particle_system + 0xF8u) * -0.5);
+		local->at_0[2] = (float)x87_round(FLOAT_AT(vc_particle_system + 0xFCu) * -0.5);
+		local->at_0[3] = (float)x87_round(FLOAT_AT(vc_particle_system + 0xF4u) * 0.5);
+		local->at_0[4] = (float)x87_round(FLOAT_AT(vc_particle_system + 0xF8u) * 0.5);
+		local->at_0[5] = (float)x87_round(FLOAT_AT(vc_particle_system + 0xFCu) * 0.5);
 		IndexedLineListDrawTransformed(frame, 0xFF00B400u, ebp, ebx, &ignored, &ignored_2);
 		NodeDrawFacingArrow(saved_node_handle, frame, 0xFFFF0000u);
 		g_esp = g_esp + 0x18u;
 		return;
 	}
 	vcObjectCacheHandle = effect_handle;
-	eax = MEM32((effect_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(effect_handle >> 16) + 0x6Cu));
-	vcObjectCacheData = eax;
-	local->at_0[0] = (float)x87_round(FLOAT_AT(eax + 0xF4u) * -0.5);
-	local->at_0[1] = (float)x87_round(FLOAT_AT(eax + 0xF8u) * -0.5);
-	local->at_0[2] = (float)x87_round(FLOAT_AT(eax + 0xFCu) * -0.5);
-	local->at_0[3] = (float)x87_round(FLOAT_AT(eax + 0xF4u) * 0.5);
-	local->at_0[4] = (float)x87_round(FLOAT_AT(eax + 0xF8u) * 0.5);
-	local->at_0[5] = (float)x87_round(FLOAT_AT(eax + 0xFCu) * 0.5);
+	vc_particle_system = MEM32((effect_handle & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(effect_handle >> 16) + 0x6Cu));
+	vcObjectCacheData = vc_particle_system;
+	local->at_0[0] = (float)x87_round(FLOAT_AT(vc_particle_system + 0xF4u) * -0.5);
+	local->at_0[1] = (float)x87_round(FLOAT_AT(vc_particle_system + 0xF8u) * -0.5);
+	local->at_0[2] = (float)x87_round(FLOAT_AT(vc_particle_system + 0xFCu) * -0.5);
+	local->at_0[3] = (float)x87_round(FLOAT_AT(vc_particle_system + 0xF4u) * 0.5);
+	local->at_0[4] = (float)x87_round(FLOAT_AT(vc_particle_system + 0xF8u) * 0.5);
+	local->at_0[5] = (float)x87_round(FLOAT_AT(vc_particle_system + 0xFCu) * 0.5);
 	IndexedLineListDrawTransformed(frame, 0xFF00B400u, ebp, ebx, &ignored, &ignored_2);
 	NodeDrawFacingArrow(saved_node_handle, frame, 0xFFFF0000u);
 	g_esp = g_esp + 0x18u;

@@ -8183,7 +8183,7 @@ uint32_t VeritechBattloidAim(uint32_t object_handle)
 {
 	VeritechBattloidAim_Locals *local = NULL;
 	uint8_t eax_2 = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_target = 0, speed = 0, veritech = 0, veritech_3 = 0, veritech_handle = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_target = 0, speed = 0, vc_scene_object = 0, veritech = 0, veritech_3 = 0, veritech_handle = 0;
 	float stack_9C = 0;
 	float orientation = 0, orientation_2 = 0;
 	double f1 = 0, t1 = 0;
@@ -8248,17 +8248,17 @@ uint32_t VeritechBattloidAim(uint32_t object_handle)
 	if (eax != vcObjectCacheHandle)
 	{
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
-			ebx = 0u;
+			vc_scene_object = 0u;
 		else
 		{
 			vcObjectCacheHandle = eax;
 			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
 			vcObjectCacheData = eax;
-			ebx = eax;
+			vc_scene_object = eax;
 		}
 	}
 	else
-		ebx = vcObjectCacheData;
+		vc_scene_object = vcObjectCacheData;
 	speed = WeaponSpec_speed(Entity_gun_spec(veritech_3));
 	WeaponComputeInterceptAimPoint(eax, speed, veritech_3, edi, MEM32(speed), frame + 0x14u);
 	ecx = MEM32(edi + 0xBCu);
@@ -8317,7 +8317,7 @@ uint32_t VeritechBattloidAim(uint32_t object_handle)
 			local->at_8[2].u = edx;
 			VectorScaleAdd(frame + 0x14u, edi, frame + 8u, 0x447A0000u);
 		}
-		else if (missile_target == 0u && (MEM8(ebx + 0x298u) & 1u) != 0u)
+		else if (missile_target == 0u && (MEM8(vc_scene_object + 0x298u) & 1u) != 0u)
 		{
 			orientation = Entity_orientation(veritech_3)[5];
 			orientation_2 = Entity_orientation(veritech_3)[8];
@@ -8588,7 +8588,7 @@ uint32_t VeritechSniperFire(uint32_t entity_handle)
 uint32_t ObjectUpdateTargetAngleTimedEffect(uint32_t entity_handle)
 {
 	uint8_t eax_2 = 0;
-	uint32_t eax = 0, ebp = 0, ecx = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, model = 0, speed = 0;
+	uint32_t eax = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, model = 0, speed = 0, vc_scene_object = 0, vc_scene_object_2 = 0;
 	uint32_t saved_entity = 0;
 	uint32_t t1 = 0;
 
@@ -8624,17 +8624,17 @@ uint32_t ObjectUpdateTargetAngleTimedEffect(uint32_t entity_handle)
 	if (model != vcObjectCacheHandle)
 	{
 		if (model == 0u || (model & ~0xFFFFFFu) != 0u)
-			ebp = 0u;
+			vc_scene_object_2 = 0u;
 		else
 		{
 			vcObjectCacheHandle = model;
-			ecx = MEM32((model & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(model >> 16) + 0x6Cu));
-			vcObjectCacheData = ecx;
-			ebp = ecx;
+			vc_scene_object = MEM32((model & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(model >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_scene_object;
+			vc_scene_object_2 = vc_scene_object;
 		}
 	}
 	else
-		ebp = vcObjectCacheData;
+		vc_scene_object_2 = vcObjectCacheData;
 	speed = WeaponSpec_speed(Entity_gun_spec(entity_3));
 	WeaponComputeInterceptAimPoint(eax, speed, entity_3, eax, MEM32(speed), frame);
 	if ((int8_t)MEM8(Entity_flags_VA(entity_3)) < 0)
@@ -8645,7 +8645,7 @@ uint32_t ObjectUpdateTargetAngleTimedEffect(uint32_t entity_handle)
 	}
 	eax = VectorAngleLessThan(entity_3, frame, MEM32(MEM32(MEM32(saved_entity + 0x2C8u) + 0xCu)));
 	t1 = eax;
-	eax_2 = MEM8(ebp + 0x2D4u);
+	eax_2 = MEM8(vc_scene_object_2 + 0x2D4u);
 	if (t1 == 0u)
 	{
 		if ((eax_2 & 1u) == 0u)
@@ -52715,7 +52715,7 @@ uint32_t ZenWarriorNoArmour_Shutdown(void)
    bears on the target. */
 uint32_t ZenWarriorNoArmourUpdateWeaponNodes(uint32_t entity_handle)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model = 0, speed = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model = 0, speed = 0, vc_scene_object = 0, vc_scene_object_2 = 0;
 	double f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x78u;
@@ -52745,20 +52745,20 @@ uint32_t ZenWarriorNoArmourUpdateWeaponNodes(uint32_t entity_handle)
 	if (model != vcObjectCacheHandle)
 	{
 		if (model == 0u || (model & ~0xFFFFFFu) != 0u)
-			edi = 0u;
+			vc_scene_object = 0u;
 		else
 		{
 			vcObjectCacheHandle = model;
-			ecx = MEM32((model & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(model >> 16) + 0x6Cu));
-			vcObjectCacheData = ecx;
-			edi = ecx;
+			vc_scene_object_2 = MEM32((model & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(model >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_scene_object_2;
+			vc_scene_object = vc_scene_object_2;
 		}
 	}
 	else
-		edi = vcObjectCacheData;
+		vc_scene_object = vcObjectCacheData;
 	speed = WeaponSpec_speed(Entity_gun_spec(entity_3));
 	WeaponComputeInterceptAimPoint(eax, speed, entity_3, eax, MEM32(speed), frame);
-	ObjectGetBoneWorldTransform(Entity_model(entity_3), MEM32(edi + 0x294u), frame + 0x30u, frame + 0x18u);
+	ObjectGetBoneWorldTransform(Entity_model(entity_3), MEM32(vc_scene_object + 0x294u), frame + 0x30u, frame + 0x18u);
 	SceneObjectGetAttachedTransform(Entity_model(entity_3), ZenWarriorNoArmourLiteWeaponNode, frame + 0x54u, frame + 0x24u, &ignored_3, &ignored);
 	ebx = frame + 0x18u;
 	ecx = frame + 0x24u;
@@ -53442,7 +53442,7 @@ uint32_t ZenWarriorHeavy_Shutdown(void)
 /* The heavy warrior's aim function: turns aim nodes 0 and 1 so that its weapon bears on the target. */
 uint32_t ZenWarriorHeavy_UpdateWeaponNodes(uint32_t entity_handle)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model = 0, speed = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model = 0, speed = 0, vc_scene_object = 0, vc_scene_object_2 = 0;
 	double f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x78u;
@@ -53472,20 +53472,20 @@ uint32_t ZenWarriorHeavy_UpdateWeaponNodes(uint32_t entity_handle)
 	if (model != vcObjectCacheHandle)
 	{
 		if (model == 0u || (model & ~0xFFFFFFu) != 0u)
-			edi = 0u;
+			vc_scene_object = 0u;
 		else
 		{
 			vcObjectCacheHandle = model;
-			ecx = MEM32((model & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(model >> 16) + 0x6Cu));
-			vcObjectCacheData = ecx;
-			edi = ecx;
+			vc_scene_object_2 = MEM32((model & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(model >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_scene_object_2;
+			vc_scene_object = vc_scene_object_2;
 		}
 	}
 	else
-		edi = vcObjectCacheData;
+		vc_scene_object = vcObjectCacheData;
 	speed = WeaponSpec_speed(Entity_gun_spec(entity_3));
 	WeaponComputeInterceptAimPoint(eax, speed, entity_3, eax, MEM32(speed), frame);
-	ObjectGetBoneWorldTransform(Entity_model(entity_3), MEM32(edi + 0x294u), frame + 0x30u, frame + 0x18u);
+	ObjectGetBoneWorldTransform(Entity_model(entity_3), MEM32(vc_scene_object + 0x294u), frame + 0x30u, frame + 0x18u);
 	SceneObjectGetAttachedTransform(Entity_model(entity_3), ZenWarriorHeavyHeavyWeaponNode, frame + 0x54u, frame + 0x24u, &ignored_3, &ignored);
 	ebx = frame + 0x18u;
 	ecx = frame + 0x24u;
@@ -54165,7 +54165,7 @@ uint32_t ZenWarriorLite_Shutdown(void)
 /* The light warrior's aim function: turns aim nodes 0 and 1 so that its weapon bears on the target. */
 uint32_t ZenWarriorLiteMediumWeaponUpdateNodes(uint32_t entity_handle)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model = 0, speed = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model = 0, speed = 0, vc_scene_object = 0, vc_scene_object_2 = 0;
 	double f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x78u;
@@ -54195,20 +54195,20 @@ uint32_t ZenWarriorLiteMediumWeaponUpdateNodes(uint32_t entity_handle)
 	if (model != vcObjectCacheHandle)
 	{
 		if (model == 0u || (model & ~0xFFFFFFu) != 0u)
-			edi = 0u;
+			vc_scene_object = 0u;
 		else
 		{
 			vcObjectCacheHandle = model;
-			ecx = MEM32((model & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(model >> 16) + 0x6Cu));
-			vcObjectCacheData = ecx;
-			edi = ecx;
+			vc_scene_object_2 = MEM32((model & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(model >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_scene_object_2;
+			vc_scene_object = vc_scene_object_2;
 		}
 	}
 	else
-		edi = vcObjectCacheData;
+		vc_scene_object = vcObjectCacheData;
 	speed = WeaponSpec_speed(Entity_gun_spec(entity_3));
 	WeaponComputeInterceptAimPoint(eax, speed, entity_3, eax, MEM32(speed), frame);
-	ObjectGetBoneWorldTransform(Entity_model(entity_3), MEM32(edi + 0x294u), frame + 0x30u, frame + 0x18u);
+	ObjectGetBoneWorldTransform(Entity_model(entity_3), MEM32(vc_scene_object + 0x294u), frame + 0x30u, frame + 0x18u);
 	SceneObjectGetAttachedTransform(Entity_model(entity_3), ZenWarriorLiteMediumWeaponNode, frame + 0x54u, frame + 0x24u, &ignored_3, &ignored);
 	ebx = frame + 0x18u;
 	ecx = frame + 0x24u;
@@ -59624,7 +59624,7 @@ uint32_t ZenWarriorScavenger_Shutdown(void)
 /* The scavenger warrior's aim function: turns aim nodes 0 and 1 so that its weapon bears on the target. */
 uint32_t ZenWarriorScavengerSetWeaponMotionPositions(uint32_t entity_handle)
 {
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model = 0, speed = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, entity = 0, entity_3 = 0, entity_handle_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model = 0, speed = 0, vc_scene_object = 0, vc_scene_object_2 = 0;
 	double f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x78u;
@@ -59654,20 +59654,20 @@ uint32_t ZenWarriorScavengerSetWeaponMotionPositions(uint32_t entity_handle)
 	if (model != vcObjectCacheHandle)
 	{
 		if (model == 0u || (model & ~0xFFFFFFu) != 0u)
-			edi = 0u;
+			vc_scene_object = 0u;
 		else
 		{
 			vcObjectCacheHandle = model;
-			ecx = MEM32((model & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(model >> 16) + 0x6Cu));
-			vcObjectCacheData = ecx;
-			edi = ecx;
+			vc_scene_object_2 = MEM32((model & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(model >> 16) + 0x6Cu));
+			vcObjectCacheData = vc_scene_object_2;
+			vc_scene_object = vc_scene_object_2;
 		}
 	}
 	else
-		edi = vcObjectCacheData;
+		vc_scene_object = vcObjectCacheData;
 	speed = WeaponSpec_speed(Entity_gun_spec(entity_3));
 	WeaponComputeInterceptAimPoint(eax, speed, entity_3, eax, MEM32(speed), frame);
-	ObjectGetBoneWorldTransform(Entity_model(entity_3), MEM32(edi + 0x294u), frame + 0x30u, frame + 0x18u);
+	ObjectGetBoneWorldTransform(Entity_model(entity_3), MEM32(vc_scene_object + 0x294u), frame + 0x30u, frame + 0x18u);
 	SceneObjectGetAttachedTransform(Entity_model(entity_3), ZenWarriorScavengerLiteWeaponNode, frame + 0x54u, frame + 0x24u, &ignored_3, &ignored);
 	ebx = frame + 0x18u;
 	ecx = frame + 0x24u;
