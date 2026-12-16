@@ -208,8 +208,22 @@ void EffectFamilyShutdown(void)
 
 typedef volatile struct
 {
-	union { uint32_t u; float f; } at_0[12];
-	uint32_t at_30[9];
+	union { uint32_t u; float f; } at_0;
+	union { uint32_t u; float f; } y;
+	union { uint32_t u; float f; } z;
+	union { uint32_t u; float f; } at_C;
+	union { uint32_t u; float f; } xy;
+	union { uint32_t u; float f; } xz;
+	union { uint32_t u; float f; } yx;
+	union { uint32_t u; float f; } at_1C;
+	union { uint32_t u; float f; } yz;
+	union { uint32_t u; float f; } zx;
+	union { uint32_t u; float f; } zy;
+	union { uint32_t u; float f; } at_2C;
+	uint32_t scale;
+	uint32_t at_34[6];
+	uint32_t parent;    /* the handle of a vcSceneObject */
+	uint32_t node;
 } EffectCreateInstance_Locals;
 
 /* Makes an effect of an Effect type: fills an EffectStart (position, matrix, scale, box, the parent
@@ -225,81 +239,81 @@ void EffectCreateInstance(uint32_t type, uint32_t parent, uint32_t node, uint32_
 	frame = g_esp;
 	local = (EffectCreateInstance_Locals *)XBOX_PTR(frame);
 	x86_rep_stos32(frame, 0u, 0x15u);
-	local->at_30[7] = parent;
+	local->parent = parent;
 	vector3 = position;
-	local->at_30[8] = node;
-	local->at_30[0] = scale;
+	local->node = node;
+	local->scale = scale;
 	if (vector3 == 0u)
 	{
-		local->at_0[0].u = 0u;
-		local->at_0[1].u = 0u;
-		local->at_0[2].u = 0u;
+		local->at_0.u = 0u;
+		local->y.u = 0u;
+		local->z.u = 0u;
 	}
 	else
 	{
 		x = Vector3_x(vector3);
 		y = Vector3_y(vector3);
 		z = Vector3_z(vector3);
-		local->at_0[0].f = x;
-		local->at_0[1].f = y;
-		local->at_0[2].f = z;
+		local->at_0.f = x;
+		local->y.f = y;
+		local->z.f = z;
 	}
 	matrix3x3 = matrix;
 	if (matrix3x3 == 0u)
 	{
-		local->at_0[3].u = 0x3F800000u;
-		local->at_0[4].u = 0u;
-		local->at_0[5].u = 0u;
-		local->at_0[6].u = 0u;
-		local->at_0[7].u = 0x3F800000u;
-		local->at_0[8].u = 0u;
-		local->at_0[9].u = 0u;
-		local->at_0[10].u = 0u;
-		local->at_0[11].u = 0x3F800000u;
+		local->at_C.u = 0x3F800000u;
+		local->xy.u = 0u;
+		local->xz.u = 0u;
+		local->yx.u = 0u;
+		local->at_1C.u = 0x3F800000u;
+		local->yz.u = 0u;
+		local->zx.u = 0u;
+		local->zy.u = 0u;
+		local->at_2C.u = 0x3F800000u;
 	}
 	else
 	{
 		xy = Matrix3x3_xy(matrix3x3);
-		local->at_0[3].f = Matrix3x3_xx(matrix3x3);
+		local->at_C.f = Matrix3x3_xx(matrix3x3);
 		xz = Matrix3x3_xz(matrix3x3);
-		local->at_0[4].f = xy;
+		local->xy.f = xy;
 		yx = Matrix3x3_yx(matrix3x3);
-		local->at_0[5].f = xz;
+		local->xz.f = xz;
 		yy = Matrix3x3_yy(matrix3x3);
-		local->at_0[6].f = yx;
+		local->yx.f = yx;
 		yz = Matrix3x3_yz(matrix3x3);
-		local->at_0[7].f = yy;
+		local->at_1C.f = yy;
 		zx = Matrix3x3_zx(matrix3x3);
-		local->at_0[8].f = yz;
+		local->yz.f = yz;
 		zy = Matrix3x3_zy(matrix3x3);
 		zz = Matrix3x3_zz(matrix3x3);
-		local->at_0[9].f = zx;
-		local->at_0[10].f = zy;
-		local->at_0[11].f = zz;
+		local->zx.f = zx;
+		local->zy.f = zy;
+		local->at_2C.f = zz;
 	}
 	box_2 = box;
 	if (box_2 == 0u)
 	{
-		local->at_30[1] = 0x7F7FFFFFu;
-		local->at_30[2] = 0x7F7FFFFFu;
-		local->at_30[3] = 0x7F7FFFFFu;
-		local->at_30[4] = 0xFF7FFFFFu;
-		local->at_30[5] = 0xFF7FFFFFu;
-		local->at_30[6] = 0xFF7FFFFFu;
+		local->at_34[0] = 0x7F7FFFFFu;
+		local->at_34[1] = 0x7F7FFFFFu;
+		local->at_34[2] = 0x7F7FFFFFu;
+		local->at_34[3] = 0xFF7FFFFFu;
+		local->at_34[4] = 0xFF7FFFFFu;
+		local->at_34[5] = 0xFF7FFFFFu;
 	}
 	else
 	{
 		edx = MEM32(box_2 + 4u);
-		local->at_30[1] = MEM32(box_2);
+		local->at_34[0] = MEM32(box_2);
 		ecx = MEM32(box_2 + 8u);
-		local->at_30[2] = edx;
+		local->at_34[1] = edx;
 		edx = MEM32(box_2 + 0xCu);
-		local->at_30[3] = ecx;
+		local->at_34[2] = ecx;
 		ecx = MEM32(box_2 + 0x10u);
-		local->at_30[4] = edx;
+		local->at_34[3] = edx;
 		edx = MEM32(box_2 + 0x14u);
-		local->at_30[5] = ecx;
-		local->at_30[6] = edx;
+		local->at_34[4] = ecx;
+		local->at_34[5] = edx;
 	}
 	type_2 = type;
 	GameObjectCreate(4u, type_2, frame, 0x54u, p_eax, &ecx, &ignored);

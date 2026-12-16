@@ -689,7 +689,8 @@ typedef volatile struct
 	uint32_t at_0;
 	uint32_t at_4;
 	uint8_t gap_8[4];
-	uint32_t at_C[2];
+	uint32_t object_handle;
+	uint32_t at_10;
 	uint32_t at_14[5];
 } vcStringManager_Load_Locals;
 
@@ -704,8 +705,8 @@ uint32_t vcStringManager_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint3
 	g_esp = g_esp - 0x28u;
 	frame = g_esp;
 	local = (vcStringManager_Load_Locals *)XBOX_PTR(frame);
-	local->at_C[0] = arg0;
-	local->at_C[1] = arg1;
+	local->object_handle = arg0;
+	local->at_10 = arg1;
 	local->at_14[0] = arg2;
 	local->at_14[1] = arg3;
 	local->at_14[2] = arg4;
@@ -714,7 +715,7 @@ uint32_t vcStringManager_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint3
 	if (local->at_14[0] != 0u)
 	{
 		esi = local->at_14[1];
-		edi = local->at_C[1];
+		edi = local->at_10;
 		ebp = esi + 0x10u;
 		vcFileReadU32(edi, ebp);
 		vcFileReadU32(edi, esi);
@@ -741,7 +742,7 @@ uint32_t vcStringManager_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint3
 		g_esp = g_esp + 0x28u;
 		return 1u;
 	}
-	ebp = local->at_C[1];
+	ebp = local->at_10;
 	vcFileReadU32(ebp, frame);
 	edx = g_edx;
 	ebx = local->at_0;
@@ -768,7 +769,7 @@ uint32_t vcStringManager_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint3
 			eax = g_eax;
 			edi = eax;
 			vcFileReadIfOpen(ebp, edi, local->at_14[0]);
-			ObjectAddString(local->at_C[0], MEM32(esi + 0xCu) + ebx, edi, &ignored, &edx);
+			ObjectAddString(local->object_handle, MEM32(esi + 0xCu) + ebx, edi, &ignored, &edx);
 			g_edx = edx;
 			x86_call(crt_free, 0x0011226Eu, 1, edi);
 		}

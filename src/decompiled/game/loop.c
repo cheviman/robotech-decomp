@@ -1876,7 +1876,8 @@ void GameFrameSetAfterPresentCallback(uint32_t callback)
 typedef volatile struct
 {
 	uint8_t gap_0[24];
-	uint32_t at_18[3];
+	uint32_t pad_port;
+	uint32_t at_1C[2];
 } GameSetPaused_Locals;
 
 /* Sets the pause flag at 0x1E628C and the max players at 0x1E6290, calls GameObjectPauseFamily for
@@ -1941,10 +1942,10 @@ void GameSetPaused(uint32_t pause_flag, uint32_t pad_port, uint32_t max_players,
 	else
 	{
 		esi = 0x17u;
-		local->at_18[2] = 1u;
+		local->at_1C[1] = 1u;
 	}
-	local->at_18[1] = 0u;
-	local->at_18[0] = pad_port_2;
+	local->at_1C[0] = 0u;
+	local->pad_port = pad_port_2;
 	vcRectCopy(frame, vcScreenRect_VA);
 	GameObjectCreate(0xDu, esi, frame, 0x24u, p_eax, &ignored_3, p_edx);
 	GamePauseScreen = *p_eax;

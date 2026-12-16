@@ -1371,7 +1371,8 @@ uint32_t vcBeamParticleSystem_Copy(uint32_t handle, uint32_t source)
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t handle;
+	uint32_t at_4[2];
 	uint32_t at_C[4];
 } vcBeamParticleSystem_Load_Locals;
 
@@ -1387,15 +1388,15 @@ uint32_t vcBeamParticleSystem_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, 
 	g_esp = g_esp - 0x1Cu;
 	frame = g_esp;
 	local = (vcBeamParticleSystem_Load_Locals *)XBOX_PTR(frame);
-	local->at_0[0] = arg0;
-	local->at_0[1] = arg1;
-	local->at_0[2] = arg2;
+	local->handle = arg0;
+	local->at_4[0] = arg1;
+	local->at_4[1] = arg2;
 	local->at_C[0] = arg3;
 	local->at_C[1] = arg4;
 	local->at_C[2] = arg5;
 	local->at_C[3] = arg6;
 	ebx = local->at_C[0];
-	esi = local->at_0[1];
+	esi = local->at_4[0];
 	ebp = ebx + 0xF4u;
 	edi = ebx + 0x108u;
 	FileReadTriples(esi, ebx + 0xBCu, 1u, &ignored, &ignored_2);
@@ -1424,7 +1425,7 @@ uint32_t vcBeamParticleSystem_Load(uint32_t arg0, uint32_t arg1, uint32_t arg2, 
 	vcFileReadU32(esi, edi + 0x5Cu);
 	vcFileReadU32(esi, edi + 0x14u);
 	edx = g_edx;
-	vcBeamParticleSystemSetCount(edx, local->at_0[0], local->at_C[0]);
+	vcBeamParticleSystemSetCount(edx, local->handle, local->at_C[0]);
 	g_esp = g_esp + 0x1Cu;
 	return 1u;
 }

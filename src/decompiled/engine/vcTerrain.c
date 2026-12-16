@@ -2961,7 +2961,9 @@ typedef volatile struct
 {
 	uint8_t gap_0[24];
 	uint32_t at_18;
-	uint32_t at_1C[7];
+	uint32_t at_1C[2];
+	uint32_t z;
+	uint32_t at_28[4];
 } TerrainBuildRenderTreeNode_Locals;
 
 /* Recursively builds a terrain render-tree node: it offsets the tile corners by the quadrant constants
@@ -2988,11 +2990,11 @@ uint32_t TerrainBuildRenderTreeNode(uint32_t depth, uint32_t x, uint32_t z, uint
 	local->at_18 = edi;
 	local->at_1C[0] = z_2;
 	local->at_1C[1] = ecx;
-	local->at_1C[2] = z_2;
-	local->at_1C[3] = edi;
-	local->at_1C[4] = edx;
-	local->at_1C[5] = ecx;
-	local->at_1C[6] = edx;
+	local->z = z_2;
+	local->at_28[0] = edi;
+	local->at_28[1] = edx;
+	local->at_28[2] = ecx;
+	local->at_28[3] = edx;
 	if (esi != 0x7Fu)
 	{
 		x_end = ecx + eax;
