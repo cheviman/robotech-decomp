@@ -106,18 +106,18 @@ void vcObjectGetOrCreateByName(uint32_t name)
 {
 	uint8_t ecx = 0;
 	uint32_t eax = 0, edx = 0, esi = 0, frame = 0, sound_name_table = 0;
-	uint32_t saved_name = 0;
+	uint32_t name_3 = 0;
 
 	g_esp = g_esp - 0x80u;
 	frame = g_esp;
-	saved_name = name;
+	name_3 = name;
 	eax = SoundNameTable;
 	if (eax != 0u)
 	{
 		vcObjectRelease(eax);
 		SoundNameTable = 0u;
 	}
-	esi = saved_name;
+	esi = name_3;
 	eax = esi;
 	edx = eax + 1u;
 	do
@@ -191,10 +191,10 @@ uint32_t vcObjectListGetNext(uint32_t list)
 uint32_t vcObjectListCreate(uint32_t list, uint32_t count, uint32_t snd_name, uint32_t range_min, uint32_t range_max)
 {
 	uint32_t clone_handle = 0, count_2 = 0, eax = 0, esi = 0, object_handle = 0, object_handle_2 = 0, object_handle_3 = 0, vc_object_list = 0;
-	uint32_t saved_count = 0, saved_list = 0;
+	uint32_t count_3 = 0, list_2 = 0;
 
-	saved_list = list;
-	saved_count = count;
+	list_2 = list;
+	count_3 = count;
 	object_handle = vcObjectCreate(0x1Du);
 	object_handle_2 = object_handle;
 	object_handle = vcObjectGet(0xFu, snd_name);
@@ -202,8 +202,8 @@ uint32_t vcObjectListCreate(uint32_t list, uint32_t count, uint32_t snd_name, ui
 	SoundSlotSetObject(object_handle_2, object_handle_3);
 	SoundObjectSetRange(object_handle_2, range_min, range_max);
 	vcObjectRelease(object_handle_3);
-	vc_object_list = saved_list;
-	count_2 = saved_count;
+	vc_object_list = list_2;
+	count_2 = count_3;
 	eax = 0u;
 	esi = 0u;
 	vcObjectList_count(vc_object_list) = count_2;
@@ -214,7 +214,7 @@ uint32_t vcObjectListCreate(uint32_t list, uint32_t count, uint32_t snd_name, ui
 		{
 			clone_handle = vcObjectClone(object_handle_2);
 			vcObjectList_handles(vc_object_list)[(int32_t)esi] = clone_handle;
-			eax = saved_count;
+			eax = count_3;
 			esi++;
 		} while ((int32_t)esi < (int32_t)eax);
 	}
@@ -442,9 +442,9 @@ void vcObjectTransformPoint(uint32_t handle, uint32_t local_point, uint32_t worl
 uint32_t vcObjectSetObjectCount(uint32_t handle, uint32_t count)
 {
 	uint32_t count_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	ecx = handle;
 	if (ecx != vcObjectCacheHandle)
 	{
@@ -474,7 +474,7 @@ uint32_t vcObjectSetObjectCount(uint32_t handle, uint32_t count)
 				ebx++;
 				edi += 4u;
 			} while ((int32_t)ebx < (int32_t)MEM32(esi + 0x2651Cu));
-			ecx = saved_handle;
+			ecx = handle_2;
 		}
 	}
 	else
@@ -493,7 +493,7 @@ uint32_t vcObjectSetObjectCount(uint32_t handle, uint32_t count)
 				ebx++;
 				edi += 4u;
 			} while ((int32_t)ebx < (int32_t)MEM32(esi + 0x2651Cu));
-			ecx = saved_handle;
+			ecx = handle_2;
 			MEM32(esi + 0x2651Cu) = count_2;
 			x86_call(vcObjectMarkChanged_entry, 0x00125703u, 1, ecx);
 			eax = g_eax;
@@ -605,12 +605,12 @@ void vcObjectReleaseField(uint32_t field, uint32_t *p_references, uint32_t *p_ed
 uint32_t vcObjectAssignRef(uint32_t field, uint32_t object)
 {
 	uint32_t eax = 0, edi = 0, object_2 = 0;
-	uint32_t saved_field = 0;
+	uint32_t field_2 = 0;
 
-	saved_field = field;
+	field_2 = field;
 	object_2 = object;
 	vcObjectAddRef(object_2);
-	edi = saved_field;
+	edi = field_2;
 	eax = MEM32(edi);
 	g_eax = eax;
 	eax = vcObjectRelease(eax);

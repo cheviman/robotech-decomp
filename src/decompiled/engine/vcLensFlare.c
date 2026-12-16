@@ -99,12 +99,12 @@ uint32_t vcLensFlare_GetSize(uint32_t object, uint32_t what)
 uint32_t vcLensFlare_Reload(uint32_t handle, uint32_t file)
 {
 	uint32_t eax = 0, ecx = 0, edi = 0, file_2 = 0, vc_lens_flare_handle = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_3 = 0;
 
-	saved_handle = handle;
+	handle_3 = handle;
 	file_2 = file;
 	vcFileSkip(file_2, 0xCu);
-	vc_lens_flare_handle = saved_handle;
+	vc_lens_flare_handle = handle_3;
 	edi = 0xCu;
 	do
 	{
@@ -205,14 +205,14 @@ void SceneRaycastSegment(uint32_t layers, uint32_t *p_origin, uint32_t *p_direct
 	uint32_t direction = *p_direction;
 	uint32_t carry = 0;
 	uint32_t eax = 0, ecx = 0, frame = 0, ignored = 0;
-	uint32_t saved_layers = 0;
+	uint32_t layers_2 = 0;
 	float x = 0, y = 0, y_2 = 0, z = 0, z_2 = 0;
 	double ignored64 = 0;
 
 	g_esp = g_esp - 0x48u;
 	frame = g_esp;
 	local = (SceneRaycastSegment_Locals *)XBOX_PTR(frame);
-	saved_layers = layers;
+	layers_2 = layers;
 	local->at_C[0] = Vector3_x(direction);
 	y = Vector3_y(direction);
 	z_2 = Vector3_z(direction);
@@ -238,7 +238,7 @@ void SceneRaycastSegment(uint32_t layers, uint32_t *p_origin, uint32_t *p_direct
 	local->at_18 = 0x47435000u;
 	VectorNormalize(frame + 0xCu, &ignored, &ignored64);
 	local->at_1C[0] = 0u;
-	local->at_1C[2] = saved_layers;
+	local->at_1C[2] = layers_2;
 	SceneHitTreeRaycast(frame, 1u, frame + 0x1Cu, &eax, &ecx);
 	carry = eax != 0u;
 	eax = 0u - eax;
@@ -276,7 +276,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 {
 	LensFlareDraw_Locals *local = NULL;
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
-	uint32_t stack_78 = 0;
+	uint32_t element = 0;
 	float stack = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, length = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -485,8 +485,8 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 						ecx = MEM32(esi) * 0x3Cu;
 						local->at_0.f = (float)(double)(int32_t)local->at_14[0];
 						stack = (float)(double)(int32_t)local->at_74;
-						stack_78 = ecx + edi + 0x20u;
-						QuadDrawClipped(stack_78, float_to_bits(stack), local->at_0.u, &ignored, &ecx, &ignored_2);
+						element = ecx + edi + 0x20u;
+						QuadDrawClipped(element, float_to_bits(stack), local->at_0.u, &ignored, &ecx, &ignored_2);
 					}
 				}
 				else
@@ -526,8 +526,8 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 			eax = MEM32(esi) * 0x3Cu;
 			local->at_0.f = (float)(double)(int32_t)local->at_14[0];
 			stack = (float)(double)(int32_t)local->at_74;
-			stack_78 = eax + edi + 0x20u;
-			QuadDrawClipped(stack_78, float_to_bits(stack), local->at_0.u, &ignored, &ecx, &ignored_2);
+			element = eax + edi + 0x20u;
+			QuadDrawClipped(element, float_to_bits(stack), local->at_0.u, &ignored, &ecx, &ignored_2);
 		}
 		eax = ScreenQuadListCount;
 		ebx++;
@@ -550,11 +550,11 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 uint32_t vcLensFlare_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t object)
 {
 	uint32_t ebx = 0, esi = 0, file_2 = 0, object_handle = 0, object_handle_2 = 0;
-	uint32_t saved_object = 0, saved_version = 0, saved_handle = 0;
+	uint32_t object_2 = 0, version_2 = 0, handle_2 = 0;
 
-	saved_handle = handle;
-	saved_version = version;
-	saved_object = object;
+	handle_2 = handle;
+	version_2 = version;
+	object_2 = object;
 	ebx = object;
 	file_2 = file;
 	vcFileReadU32s(file_2, ebx, 3u);
@@ -565,13 +565,13 @@ uint32_t vcLensFlare_Load(uint32_t handle, uint32_t file, uint32_t version, uint
 		vcObjectRelease(MEM32(ebx));
 		object_handle = vcObjectLoad(file_2);
 		object_handle_2 = object_handle;
-		LensFlareElementSetObject(saved_handle, object_handle_2, esi);
+		LensFlareElementSetObject(handle_2, object_handle_2, esi);
 		vcObjectRelease(object_handle_2);
 		esi++;
 		ebx += 4u;
 	} while ((int32_t)esi < 5);
-	if (saved_version != 0u)
-		vcFileReadU32(file_2, saved_object + 0x14Cu);
+	if (version_2 != 0u)
+		vcFileReadU32(file_2, object_2 + 0x14Cu);
 	return 1u;
 }
 

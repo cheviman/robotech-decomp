@@ -18,7 +18,7 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t ecx = *p_ecx;
 	uint32_t alive = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, player = 0, player_handle = 0, stat_value = 0;
-	uint32_t saved_entity_handle = 0;
+	uint32_t entity_handle_3 = 0;
 
 	if (PlayerCount >= 2)
 	{
@@ -44,11 +44,11 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 			}
 			else
 				entity_handle = Player_entity_handle(GameObjectLastObject);
-			saved_entity_handle = entity_handle;
+			entity_handle_3 = entity_handle;
 			if ((entity_handle & 0x3F800u) != 0xC000u)
-				ecx = VeritechAskVictory(ecx, saved_entity_handle);
+				ecx = VeritechAskVictory(ecx, entity_handle_3);
 			else
-				ecx = FemalePowerArmorAskVictory(ecx, saved_entity_handle);
+				ecx = FemalePowerArmorAskVictory(ecx, entity_handle_3);
 		}
 		else
 		{
@@ -64,16 +64,16 @@ void VersusCheckMatchEnd(uint32_t *p_eax, uint32_t *p_ecx)
 			else
 				entity_handle = Player_entity_handle(GameObjectLastObject);
 			ecx = entity_handle & 0x3F800u;
-			saved_entity_handle = entity_handle;
+			entity_handle_3 = entity_handle;
 			if (ecx != 0xC000u)
 			{
-				ecx = VeritechAskVictory(ecx, saved_entity_handle);
+				ecx = VeritechAskVictory(ecx, entity_handle_3);
 				HUDVisible = 0u;
 				*p_eax = 1u;
 				*p_ecx = ecx;
 				return;
 			}
-			ecx = FemalePowerArmorAskVictory(ecx, saved_entity_handle);
+			ecx = FemalePowerArmorAskVictory(ecx, entity_handle_3);
 		}
 		HUDVisible = 0u;
 		*p_eax = 1u;
@@ -322,8 +322,8 @@ void VersusKillsDraw(uint32_t element_object)
 {
 	VersusKillsDraw_Locals *local = NULL;
 	uint32_t frame = 0, player_handle = 0, stat_entry = 0, versus_kills_element = 0;
-	uint32_t stack_28 = 0;
-	float stack = 0;
+	uint32_t stat_index = 0;
+	float size = 0;
 	uint32_t t1 = 0;
 	double ignored64 = 0, text_size = 0;
 
@@ -337,13 +337,13 @@ void VersusKillsDraw(uint32_t element_object)
 	t1 = Players(0);
 	local->at_0 = 0x30u;
 	if (player_handle != t1)
-		stack_28 = 0x42u;
+		stat_index = 0x42u;
 	else
-		stack_28 = 0x41u;
-	stat_entry = StatsAllocSlot(stack_28);
+		stat_index = 0x41u;
+	stat_entry = StatsAllocSlot(stat_index);
 	x86_call(crt_itoa, 0x000E80B0u, 3, StatEntry_count(stat_entry), frame, 0xAu);
 	text_size = vcTextGetSize();
-	stack = (float)text_size;
+	size = (float)text_size;
 	ignored64 = vcTextSetSize(0x41800000u);
 	vcRectCopy(frame + 0xCu, versus_kills_element + 4u);
 	vcRectOffset(frame + 0xCu, 0u, 2u);
@@ -351,7 +351,7 @@ void VersusKillsDraw(uint32_t element_object)
 	vcTextDrawInRect(frame + 0xCu, 0xFF000000u, frame, 3u, 0u);
 	vcRectOffset(frame + 0xCu, 0xFFFFFFFEu, 0xFFFFFFFEu);
 	vcTextDrawInRect(frame + 0xCu, 0xFFFF0000u, frame, 3u, 0u);
-	ignored64 = vcTextSetSize(float_to_bits(stack));
+	ignored64 = vcTextSetSize(float_to_bits(size));
 	g_esp = g_esp + 0x1Cu;
 }
 

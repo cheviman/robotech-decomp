@@ -153,12 +153,12 @@ void DoNothingStub(void)
 
 /* Resets lighting with LightEnableFromObjectLists and render states with RenderStatesSetDefault after
    passing an object to RenderMaterialBind. */
-void LightingRenderStatesReset(uint32_t arg0, uint32_t *p_eax, uint32_t *p_ecx)
+void LightingRenderStatesReset(uint32_t camera, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t camera = 0, ignored = 0, ignored_2 = 0;
+	uint32_t camera_2 = 0, ignored = 0, ignored_2 = 0;
 
-	camera = arg0;
-	RenderMaterialBind(0u, camera, &ignored, &ignored_2);
+	camera_2 = camera;
+	RenderMaterialBind(0u, camera_2, &ignored, &ignored_2);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	RenderStatesSetDefault(p_eax, p_ecx);
 }
@@ -177,10 +177,10 @@ uint32_t RenderStatesGetPrevious(void)
 void LineVerticesDrawTransformed(uint32_t line_start, uint32_t line_end, uint32_t line_color, uint32_t rotation, uint32_t translation, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t rotation_2 = 0, translation_2 = 0;
-	uint32_t saved_line_end = 0, saved_line_start = 0;
+	uint32_t line_end_2 = 0, line_start_2 = 0;
 
-	saved_line_start = line_start;
-	saved_line_end = line_end;
+	line_start_2 = line_start;
+	line_end_2 = line_end;
 	rotation_2 = rotation;
 	if (rotation_2 != 0u)
 	{
@@ -189,13 +189,13 @@ void LineVerticesDrawTransformed(uint32_t line_start, uint32_t line_end, uint32_
 			TransformSetOrDefault(0u);
 		else
 			RenderDeviceSetTransformFromRotationAndTranslation(rotation_2, translation_2);
-		*p_ecx = saved_line_end;
-		DrawLineVertices(saved_line_start, *p_ecx, line_color, p_eax, p_ecx);
+		*p_ecx = line_end_2;
+		DrawLineVertices(line_start_2, *p_ecx, line_color, p_eax, p_ecx);
 		return;
 	}
 	TransformSetOrDefault(0u);
-	*p_ecx = saved_line_end;
-	DrawLineVertices(saved_line_start, *p_ecx, line_color, p_eax, p_ecx);
+	*p_ecx = line_end_2;
+	DrawLineVertices(line_start_2, *p_ecx, line_color, p_eax, p_ecx);
 }
 
 /* Sets the transform from arg4/arg5 with RenderDeviceSetTransformFromRotationAndTranslation or
@@ -203,10 +203,10 @@ void LineVerticesDrawTransformed(uint32_t line_start, uint32_t line_end, uint32_
 void LineListDrawTransformed(uint32_t line_segment, uint32_t line_color, uint32_t end_color, uint32_t rotation, uint32_t translation)
 {
 	uint32_t ecx = 0, rotation_2 = 0, translation_2 = 0;
-	uint32_t saved_line_color = 0, saved_line_segment = 0;
+	uint32_t line_color_2 = 0, line_segment_2 = 0;
 
-	saved_line_segment = line_segment;
-	saved_line_color = line_color;
+	line_segment_2 = line_segment;
+	line_color_2 = line_color;
 	rotation_2 = rotation;
 	if (rotation_2 != 0u)
 	{
@@ -215,13 +215,13 @@ void LineListDrawTransformed(uint32_t line_segment, uint32_t line_color, uint32_
 			TransformSetOrDefault(0u);
 		else
 			RenderDeviceSetTransformFromRotationAndTranslation(rotation_2, translation_2);
-		ecx = saved_line_color;
-		DrawLineList(ecx, saved_line_segment, ecx, end_color);
+		ecx = line_color_2;
+		DrawLineList(ecx, line_segment_2, ecx, end_color);
 		return;
 	}
 	TransformSetOrDefault(0u);
-	ecx = saved_line_color;
-	DrawLineList(ecx, saved_line_segment, ecx, end_color);
+	ecx = line_color_2;
+	DrawLineList(ecx, line_segment_2, ecx, end_color);
 }
 
 /* Sets the transform from arg3/arg4 with RenderDeviceSetTransformFromRotationAndTranslation or
@@ -229,10 +229,10 @@ void LineListDrawTransformed(uint32_t line_segment, uint32_t line_color, uint32_
 void IndexedLineListDrawTransformed(uint32_t line_box, uint32_t line_color, uint32_t rotation, uint32_t translation, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t rotation_2 = 0, translation_3 = 0;
-	uint32_t saved_line_color = 0, saved_line_box = 0;
+	uint32_t line_color_2 = 0, line_box_2 = 0;
 
-	saved_line_box = line_box;
-	saved_line_color = line_color;
+	line_box_2 = line_box;
+	line_color_2 = line_color;
 	rotation_2 = rotation;
 	if (rotation_2 != 0u)
 	{
@@ -240,12 +240,12 @@ void IndexedLineListDrawTransformed(uint32_t line_box, uint32_t line_color, uint
 		if (translation_3 != 0u)
 		{
 			RenderDeviceSetTransformFromRotationAndTranslation(rotation_2, translation_3);
-			DrawIndexedLineList(saved_line_box, saved_line_color, p_eax, p_ecx);
+			DrawIndexedLineList(line_box_2, line_color_2, p_eax, p_ecx);
 			return;
 		}
 	}
 	TransformSetOrDefault(0u);
-	DrawIndexedLineList(saved_line_box, line_color, p_eax, p_ecx);
+	DrawIndexedLineList(line_box_2, line_color, p_eax, p_ecx);
 }
 
 /* Clears the render device state with RenderDeviceStateClear and then releases all vertex buffers with
@@ -659,13 +659,13 @@ void ViewTransformSet(uint32_t matrix)
 void TransformSet(uint32_t matrix, uint32_t transform_type)
 {
 	uint32_t matrix_2 = 0;
-	uint32_t saved_transform_type = 0;
+	uint32_t transform_type_2 = 0;
 
-	saved_transform_type = transform_type;
+	transform_type_2 = transform_type;
 	matrix_2 = matrix;
 	if (matrix_2 == 0u)
 		matrix_2 = DefaultTextureMatrix_VA;
-	x86_call(D3DDevice_SetTransform, 0x0011762Bu, 2, saved_transform_type + 2u, matrix_2);
+	x86_call(D3DDevice_SetTransform, 0x0011762Bu, 2, transform_type_2 + 2u, matrix_2);
 }
 
 /* Sets the fog render states and color (D3DDevice_SetRenderState_FogColor) from the three float
@@ -1007,26 +1007,26 @@ void DrawLineVertices(uint32_t start, uint32_t end, uint32_t color, uint32_t *p_
 {
 	DrawLineVertices_Locals *local = NULL;
 	uint32_t edi = 0, esi = 0, frame = 0, ignored = 0, ignored_3 = 0, vertices = 0;
-	uint32_t saved_color = 0, saved_end = 0, saved_start = 0;
+	uint32_t color_2 = 0, end_2 = 0, start_2 = 0;
 
 	g_esp = g_esp - 4u;
 	frame = g_esp;
 	local = (DrawLineVertices_Locals *)XBOX_PTR(frame);
-	saved_start = start;
-	saved_end = end;
-	saved_color = color;
+	start_2 = start;
+	end_2 = end;
+	color_2 = color;
 	local->at_0 = *p_ecx;
 	TextureStageBind(0u, 0u, 0u);
 	x86_call(D3DDevice_SetIndices, 0x00117D57u, 2, 0u, 0u);
 	vertices = VertexBufferLockSpace(2u, 2u, frame);
 	esi = vertices;
-	Vector3Copy(esi, saved_start);
-	edi = saved_color | 0xFF000000u;
+	Vector3Copy(esi, start_2);
+	edi = color_2 | 0xFF000000u;
 	MEM32(esi + 0xCu) = edi;
 	MEM32(esi + 0x10u) = 0u;
 	MEM32(esi + 0x14u) = 0u;
 	esi += 0x18u;
-	Vector3Copy(esi, saved_end);
+	Vector3Copy(esi, end_2);
 	MEM32(esi + 0xCu) = edi;
 	MEM32(esi + 0x10u) = 0u;
 	MEM32(esi + 0x14u) = 0u;
@@ -1050,27 +1050,27 @@ void DrawLineList(uint32_t ecx, uint32_t segment, uint32_t color, uint32_t end_c
 {
 	DrawLineList_Locals *local = NULL;
 	uint32_t edi = 0, esi = 0, frame = 0, ignored = 0, ignored_3 = 0, vertices = 0;
-	uint32_t saved_end_color = 0, saved_color = 0, saved_segment = 0;
+	uint32_t end_color_2 = 0, color_2 = 0, segment_2 = 0;
 
 	g_esp = g_esp - 4u;
 	frame = g_esp;
 	local = (DrawLineList_Locals *)XBOX_PTR(frame);
-	saved_segment = segment;
-	saved_color = color;
-	saved_end_color = end_color;
+	segment_2 = segment;
+	color_2 = color;
+	end_color_2 = end_color;
 	local->at_0 = ecx;
 	TextureStageBind(0u, 0u, 0u);
 	x86_call(D3DDevice_SetIndices, 0x00117DE7u, 2, 0u, 0u);
 	vertices = VertexBufferLockSpace(2u, 2u, frame);
-	edi = saved_segment;
+	edi = segment_2;
 	esi = vertices;
 	Vector3Copy(esi, edi);
-	MEM32(esi + 0xCu) = saved_color | 0xFF000000u;
+	MEM32(esi + 0xCu) = color_2 | 0xFF000000u;
 	MEM32(esi + 0x10u) = 0u;
 	MEM32(esi + 0x14u) = 0u;
 	esi += 0x18u;
 	Vector3AddScaled(esi, edi, edi + 0xCu, MEM32(edi + 0x18u));
-	MEM32(esi + 0xCu) = saved_end_color | 0xFF000000u;
+	MEM32(esi + 0xCu) = end_color_2 | 0xFF000000u;
 	MEM32(esi + 0x10u) = 0u;
 	MEM32(esi + 0x14u) = 0u;
 	DoNothing();
@@ -1091,17 +1091,17 @@ void DrawIndexedLineList(uint32_t box, uint32_t color, uint32_t *p_eax, uint32_t
 {
 	DrawIndexedLineList_Locals *local = NULL;
 	uint32_t ebx = 0, edi = 0, esi = 0, frame = 0, ignored = 0, ignored_3 = 0, vertices = 0;
-	uint32_t saved_color = 0;
+	uint32_t color_2 = 0;
 
 	g_esp = g_esp - 0x64u;
 	frame = g_esp;
 	local = (DrawIndexedLineList_Locals *)XBOX_PTR(frame);
-	saved_color = color;
+	color_2 = color;
 	BoxGetCorners(frame + 4u, box);
 	TextureStageBind(0u, 0u, 0u);
 	x86_call(D3DDevice_SetIndices, 0x00117E98u, 2, 0u, 0u);
 	vertices = VertexBufferLockSpace(2u, 0x18u, frame);
-	ebx = saved_color;
+	ebx = color_2;
 	edi = BoxEdgeCorners_VA;
 	esi = vertices + 0x14u;
 	do
@@ -1306,15 +1306,15 @@ void RenderTextureStageStatesSet(uint32_t material_ref, uint32_t material, uint3
 	uint8_t flags = 0;
 	uint16_t eax_2 = 0;
 	uint32_t camera_2 = 0, d3_d_dirty_flags = 0, eax = 0, ebp_2 = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, frame_data = 0, material_instance = 0;
-	uint32_t saved_camera = 0, saved_material = 0, saved_material_ref = 0;
+	uint32_t camera_3 = 0, material_2 = 0, material_ref_2 = 0;
 	uint32_t t1 = 0;
 	double f0 = 0, f0_2 = 0;
 
 	g_esp = g_esp - 0xC8u;
 	frame = g_esp;
-	saved_material_ref = material_ref;
-	saved_material = material;
-	saved_camera = camera;
+	material_ref_2 = material_ref;
+	material_2 = material;
+	camera_3 = camera;
 	ecx = 0u;
 	MEM32(frame + 0x64u) = 1u;
 	MEM32(frame + 0x20u) = 1u;
@@ -1362,7 +1362,7 @@ void RenderTextureStageStatesSet(uint32_t material_ref, uint32_t material, uint3
 						edx = MEM32(frame + 0x34u);
 						MEM32(frame + 8u) = MaterialInstance_flags(material_instance);
 						MEM32(frame + 4u) = MEM32(edx);
-						MEM32(frame) = MEM32(saved_camera + 0x2B8u) - MaterialInstance_start_time(material_instance);
+						MEM32(frame) = MEM32(camera_3 + 0x2B8u) - MaterialInstance_start_time(material_instance);
 						flags = (uint8_t)MEM32(frame + 8u);
 						frame_data = vcTextureGetFrameData(eax, MEM32(frame), MEM32(frame + 4u), flags);
 						MEM32(frame + 0x50u + edi * 4u) = frame_data;
@@ -1374,10 +1374,10 @@ void RenderTextureStageStatesSet(uint32_t material_ref, uint32_t material, uint3
 						Matrix4x4Identity(MEM32(frame + 8u));
 						if ((int32_t)ebx < 0)
 						{
-							MEM32(frame + 8u) = saved_camera + 0xCu;
+							MEM32(frame + 8u) = camera_3 + 0xCu;
 							MEM32(frame + 0x40u + edi * 4u) = 2u;
 							TextureStageTransformSet(frame + 0x78u, MEM32(frame + 8u));
-							material_instance = saved_material_ref;
+							material_instance = material_ref_2;
 						}
 						if ((ebx & 0x4000000u) != 0u)
 						{
@@ -1388,7 +1388,7 @@ void RenderTextureStageStatesSet(uint32_t material_ref, uint32_t material, uint3
 						}
 						if ((ebx & 0x2000000u) != 0u)
 						{
-							camera_2 = saved_camera;
+							camera_2 = camera_3;
 							edx = Camera_time(camera_2) - MaterialInstance_scroll_start_time(material_instance);
 							MEM32(frame + 0x24u) = edx;
 							f0 = (double)(int32_t)MEM32(frame + 0x24u);
@@ -1428,7 +1428,7 @@ void RenderTextureStageStatesSet(uint32_t material_ref, uint32_t material, uint3
 						break;
 					ebx = MEM32(frame + 0x28u);
 				}
-				ebx = saved_material;
+				ebx = material_2;
 				edi = 2u;
 			}
 		}
@@ -1687,12 +1687,12 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 {
 	uint16_t ebx = 0;
 	uint32_t camera_2 = 0, eax = 0, ebp = 0, ebx_2 = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, material_2 = 0, material_instance = 0;
-	uint32_t stack = 0, stack_30 = 0, saved_material = 0;
+	uint32_t stack = 0, z_bias = 0, material_4 = 0;
 	double f0 = 0;
 
 	g_esp = g_esp - 4u;
 	frame = g_esp;
-	saved_material = material;
+	material_4 = material;
 	material_instance = material;
 	eax = 0u;
 	material_2 = 0u;
@@ -1927,9 +1927,9 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 		if (vcRenderStates(149) != edi)
 		{
 			vcRenderStates(149) = edi;
-			stack_30 = edi;
+			z_bias = edi;
 			g_ecx = ecx;
-			x86_call(D3DDevice_SetRenderState_ZBias, 0x00127BA6u, 1, stack_30);
+			x86_call(D3DDevice_SetRenderState_ZBias, 0x00127BA6u, 1, z_bias);
 			eax = g_eax;
 			ecx = g_ecx;
 		}
@@ -1940,9 +1940,9 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 		if (eax != vcRenderStates(149))
 		{
 			vcRenderStates(149) = eax;
-			stack_30 = eax;
+			z_bias = eax;
 			g_ecx = ecx;
-			x86_call(D3DDevice_SetRenderState_ZBias, 0x00127BA6u, 1, stack_30);
+			x86_call(D3DDevice_SetRenderState_ZBias, 0x00127BA6u, 1, z_bias);
 			eax = g_eax;
 			ecx = g_ecx;
 		}
@@ -1956,7 +1956,7 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 			*p_ecx = ecx;
 			return;
 		}
-		ecx = saved_material;
+		ecx = material_4;
 		eax = esi;
 		g_esp = g_esp + 4u;
 		*p_eax = eax;
@@ -1976,7 +1976,7 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 				*p_ecx = ecx;
 				return;
 			}
-			ecx = saved_material;
+			ecx = material_4;
 			eax = esi;
 			g_esp = g_esp + 4u;
 			*p_eax = eax;
@@ -1998,7 +1998,7 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 				*p_ecx = ecx;
 				return;
 			}
-			ecx = saved_material;
+			ecx = material_4;
 			eax = esi;
 			g_esp = g_esp + 4u;
 			*p_eax = eax;
@@ -2017,7 +2017,7 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 		*p_ecx = ecx;
 		return;
 	}
-	ecx = saved_material;
+	ecx = material_4;
 	eax = esi;
 	g_esp = g_esp + 4u;
 	*p_eax = eax;
@@ -2911,13 +2911,13 @@ uint32_t VertexBufferFillPositionColorUv(uint32_t arg0, uint32_t positions, uint
 {
 	VertexBufferFillPositionColorUv_Locals *local = NULL;
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, vertex_stream_current = 0, vertices = 0;
-	uint32_t stack_1FFFF8 = 0, saved_positions = 0, stack = 0;
+	uint32_t stack_1FFFF8 = 0, positions_2 = 0, stack = 0;
 
 	g_esp = g_esp - 0x181Cu;
 	frame = g_esp;
 	local = (VertexBufferFillPositionColorUv_Locals *)XBOX_PTR(frame);
 	stack = arg0;
-	saved_positions = positions;
+	positions_2 = positions;
 	stack_1FFFF8 = arg2;
 	edi = arg0;
 	local->at_14 = 0xFFFFFFFFu;
@@ -2932,7 +2932,7 @@ uint32_t VertexBufferFillPositionColorUv(uint32_t arg0, uint32_t positions, uint
 			if (edi != 0u)
 			{
 				local->at_0[4] = frame + 0x18u;
-				edx = saved_positions;
+				edx = positions_2;
 				for (;;)
 				{
 					eax = frame + 0x18u;
@@ -2965,7 +2965,7 @@ uint32_t VertexBufferFillPositionColorUv(uint32_t arg0, uint32_t positions, uint
 		}
 		else if (edi != 0u)
 		{
-			edx = saved_positions;
+			edx = positions_2;
 			local->at_0[4] = frame + 0x18u;
 			for (;;)
 			{
@@ -3010,7 +3010,7 @@ uint32_t VertexBufferFillPositionColorUv(uint32_t arg0, uint32_t positions, uint
 			if (edi != 0u)
 			{
 				local->at_0[4] = frame + 0x18u;
-				edx = saved_positions;
+				edx = positions_2;
 				for (;;)
 				{
 					eax = edi;
@@ -3048,7 +3048,7 @@ uint32_t VertexBufferFillPositionColorUv(uint32_t arg0, uint32_t positions, uint
 		else if (edi != 0u)
 		{
 			local->at_0[4] = frame + 0x18u;
-			edx = saved_positions;
+			edx = positions_2;
 			for (;;)
 			{
 				eax = edi;
@@ -3115,14 +3115,14 @@ uint32_t VertexBufferFillPositionNormalUv(uint32_t count, uint32_t positions, ui
 {
 	VertexBufferFillPositionNormalUv_Locals *local = NULL;
 	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, vertex_stream_current = 0, vertices = 0;
-	uint32_t stack_1FFFF4 = 0, saved_normals = 0, saved_positions = 0, stack = 0;
+	uint32_t stack_1FFFF4 = 0, normals_2 = 0, positions_2 = 0, stack = 0;
 
 	g_esp = g_esp - 0x201Cu;
 	frame = g_esp;
 	local = (VertexBufferFillPositionNormalUv_Locals *)XBOX_PTR(frame);
 	stack = count;
-	saved_positions = positions;
-	saved_normals = normals;
+	positions_2 = positions;
+	normals_2 = normals;
 	stack_1FFFF4 = uvs;
 	esi = count;
 	local->at_C[0] = 0xFFFFFFFFu;
@@ -3133,9 +3133,9 @@ uint32_t VertexBufferFillPositionNormalUv(uint32_t count, uint32_t positions, ui
 	{
 		if (esi != 0u)
 		{
-			ebx = saved_normals;
+			ebx = normals_2;
 			local->at_C[1] = frame + 0x18u;
-			edx = saved_positions;
+			edx = positions_2;
 			for (;;)
 			{
 				eax = esi;
@@ -3174,9 +3174,9 @@ uint32_t VertexBufferFillPositionNormalUv(uint32_t count, uint32_t positions, ui
 	}
 	else if (esi != 0u)
 	{
-		ebx = saved_normals;
+		ebx = normals_2;
 		local->at_C[1] = frame + 0x18u;
-		edx = saved_positions;
+		edx = positions_2;
 		for (;;)
 		{
 			if ((int32_t)esi >= 0x100)
@@ -3241,14 +3241,14 @@ void RenderToTexture(uint32_t camera, uint32_t object_handle, uint32_t world_tra
 {
 	RenderToTexture_Locals *local = NULL;
 	uint32_t camera_3 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_3 = 0, object_handle_2 = 0, vc_object_cache_data = 0;
-	uint32_t saved_view_transform = 0, saved_world_transform = 0, stack_1FFFFC = 0, saved_camera = 0;
+	uint32_t view_transform_2 = 0, world_transform_2 = 0, stack_1FFFFC = 0, camera_4 = 0;
 
 	g_esp = g_esp - 0x34u;
 	frame = g_esp;
 	local = (RenderToTexture_Locals *)XBOX_PTR(frame);
-	saved_camera = camera;
-	saved_world_transform = world_transform;
-	saved_view_transform = view_transform;
+	camera_4 = camera;
+	world_transform_2 = world_transform;
+	view_transform_2 = view_transform;
 	object_handle_2 = object_handle;
 	if (object_handle_2 != vcObjectCacheHandle)
 	{
@@ -3281,14 +3281,14 @@ void RenderToTexture(uint32_t camera, uint32_t object_handle, uint32_t world_tra
 	x86_call(D3DDevice_Clear, 0x0013E604u, 6, 0u, 0u, 0xF0u, 0u, 0u, 0u);
 	vcRectSet(frame, 1u, 1u, 0x1FEu, 0x1FEu);
 	vcScreenSetViewport(frame);
-	camera_3 = saved_camera;
+	camera_3 = camera_4;
 	edx = ShadowFillMaterial;
 	local->at_10[1] = 0u;
 	local->at_10[0] = edx;
 	RenderMaterialBind(frame + 0x10u, camera_3, &ignored, &ignored_3);
 	LightEnableFromObjectLists(0u, 0u, 0u);
-	ViewTransformSet(saved_view_transform);
-	WorldTransformSet(saved_world_transform);
+	ViewTransformSet(view_transform_2);
+	WorldTransformSet(world_transform_2);
 	eax = stack_1FFFFC;
 	if (MEM16(eax + 0xDEu) == 0xCu)
 		vcObjectDraw(MEM32(eax + 0xDCu));
@@ -3325,13 +3325,13 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 {
 	RenderCachedObjectGeometry_Locals *local = NULL;
 	uint32_t camera_2 = 0, camera_3 = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, d3_d_dirty_flags_3 = 0, draw_record = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, first_vertex = 0, frame = 0, ignored = 0, ignored_2 = 0, object = 0, sort_handle = 0, value = 0, value_2 = 0, vc_object_cache_data = 0, vc_object_cache_data_2 = 0, vc_object_cache_handle = 0;
-	uint32_t stack_14C = 0, stack = 0, saved_ecx = 0, stack_158 = 0, stack_15C = 0, saved_ebp = 0, stack_164 = 0, stack_168 = 0, saved_item = 0, saved_camera = 0;
+	uint32_t stack_14C = 0, stack = 0, saved_ecx = 0, stack_158 = 0, stack_15C = 0, saved_ebp = 0, stack_164 = 0, stack_168 = 0, item_2 = 0, camera_4 = 0;
 
 	g_esp = g_esp - 0x148u;
 	frame = g_esp;
 	local = (RenderCachedObjectGeometry_Locals *)XBOX_PTR(frame);
-	saved_camera = camera;
-	saved_item = item;
+	camera_4 = camera;
+	item_2 = item;
 	edx = vcObjectCacheHandle;
 	draw_record = item;
 	object = DrawRecord_object(draw_record);
@@ -3459,7 +3459,7 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 				esi = edi + 0x18u;
 				do
 				{
-					if (FLOAT_AT(esi) < 0.0f || FLOAT_AT(esi) > FLOAT_AT(saved_item + 0x50u))
+					if (FLOAT_AT(esi) < 0.0f || FLOAT_AT(esi) > FLOAT_AT(item_2 + 0x50u))
 						break;
 					ecx += MEM32(edi + 4u);
 					esi += 4u;
@@ -3515,7 +3515,7 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 								x86_rep_movs32(frame + 0x88u, frame + 0x38u, 0x10u);
 								edi = stack_164;
 							}
-							camera_2 = saved_camera;
+							camera_2 = camera_4;
 							Matrix4x4MultiplyTransposed(frame + 0xC8u, frame + 0x88u, camera_2 + 0x210u);
 							g_ecx = 0x60u;
 							g_edx = frame + 0xC8u;
@@ -3566,7 +3566,7 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 							VertexShaderSelectSlot(edx, 0u);
 							x86_call(D3DDevice_SetIndices, 0x00140CA6u, 2, 0u, ebx);
 							x86_call(D3DDevice_DrawIndexedVertices, 0x00140CB5u, 3, 5u, MEM32(ebp + 0x10u), MEM32(ebp + 0x14u));
-							if ((MEM8(stack_15C + 0x38u) & 2u) == 0u && x87_round(FLOAT_AT(saved_camera + 0x2B4u) * FLOAT_AT(saved_item + 0x50u)) < 3e+02)
+							if ((MEM8(stack_15C + 0x38u) & 2u) == 0u && x87_round(FLOAT_AT(camera_4 + 0x2B4u) * FLOAT_AT(item_2 + 0x50u)) < 3e+02)
 							{
 								local->at_14[0] = 0u;
 								local->at_14[1] = 0u;
@@ -3854,7 +3854,7 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 	bool L_14463D = false;
 	uint8_t ecx_2 = 0, edx_2 = 0;
 	uint32_t camera_2 = 0, camera_3 = 0, camera_5 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, vertices = 0;
-	uint32_t saved_camera = 0;
+	uint32_t camera_6 = 0;
 	uint8_t t9 = 0;
 	uint32_t t1 = 0, t7 = 0, t8 = 0;
 	double f0 = 0, f1 = 0, f2 = 0, ignored64 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0, t22 = 0, t23 = 0, t24 = 0, t25 = 0, t26 = 0, t27 = 0, t28 = 0, t29 = 0, t30 = 0, t31 = 0, t32 = 0, t33 = 0;
@@ -3862,7 +3862,7 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 	g_esp = g_esp - 0x228u;
 	frame = g_esp;
 	local = (vcBeamParticleSystemDraw_Locals *)XBOX_PTR(frame);
-	saved_camera = camera;
+	camera_6 = camera;
 	eax = DrawRecord_object(item);
 	ebx = 0u;
 	if (eax != vcObjectCacheHandle)
@@ -3944,7 +3944,7 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 	if (edi != ebx)
 	{
 		local->at_C8[1] = frame + 8u;
-		camera_2 = saved_camera;
+		camera_2 = camera_6;
 		local->at_E0 = frame + 0x3Cu;
 		local->at_C8[2] = frame + 0x3Cu;
 		local->at_B8[0] = camera_2 + 0xCu;
@@ -3958,7 +3958,7 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 			local->at_78 = (float)f2;
 			local->at_58[1].f = (float)f2;
 			ebx = local->at_4.u;
-			camera_3 = saved_camera;
+			camera_3 = camera_6;
 			eax = local->at_E0;
 			f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)Camera_position(camera_3)[1]);
 			t2 = x87_round(FLOAT_AT(ebx + 8u) - (double)Camera_position(camera_3)[2]);
@@ -4324,7 +4324,7 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 							}
 							edi = local->at_98;
 							esi = local->at_50[0];
-							camera_2 = saved_camera;
+							camera_2 = camera_6;
 						}
 					}
 					else
@@ -4332,7 +4332,7 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 						local->at_18[0].u = edi + 0x10u;
 						local->at_4.u = frame + 0x3Cu;
 						ebx = local->at_18[0].u;
-						camera_3 = saved_camera;
+						camera_3 = camera_6;
 						eax = local->at_4.u;
 						f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)Camera_position(camera_3)[1]);
 						t25 = x87_round(FLOAT_AT(ebx + 8u) - (double)Camera_position(camera_3)[2]);
@@ -4440,7 +4440,7 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 		g_esp = g_esp + 0x228u;
 		return eax;
 	}
-	camera_5 = saved_camera;
+	camera_5 = camera_6;
 	RenderMaterialBind(esi + 0xC8u, camera_5, &ignored, &ignored_2);
 	LightEnableFromObjectLists(ebx, ebx, ebx);
 	TransformSetOrDefault(ebx);

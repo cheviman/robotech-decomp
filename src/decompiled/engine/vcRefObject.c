@@ -42,14 +42,14 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 {
 	ModelDrawIndexed_Locals *local = NULL;
 	uint32_t camera_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, plane_mask = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vector3 = 0;
-	uint32_t stack = 0, saved_orientation = 0, saved_camera = 0, stack_200000 = 0;
+	uint32_t stack = 0, orientation_2 = 0, camera_3 = 0, stack_200000 = 0;
 	double f1 = 0, t1 = 0;
 
 	g_esp = g_esp - 0x50u;
 	frame = g_esp;
 	local = (ModelDrawIndexed_Locals *)XBOX_PTR(frame);
-	saved_camera = camera;
-	saved_orientation = orientation;
+	camera_3 = camera;
+	orientation_2 = orientation;
 	handle_2 = handle;
 	edx = vcObjectCacheHandle;
 	if (handle_2 != edx)
@@ -105,7 +105,7 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 		plane_mask = PlaneSetClassifySphere(camera_2 + 0x90u, frame, 0x40u);
 		if (plane_mask != 0u)
 		{
-			Matrix4x4FromRotationAndTranslation(frame + 0x10u, saved_orientation, position);
+			Matrix4x4FromRotationAndTranslation(frame + 0x10u, orientation_2, position);
 			TransformSetOrDefault(frame + 0x10u);
 			VertexBufferSetStream(MEM32(edi + 0x13Cu));
 			LightEnableFromObjectLists(ebp, ebp, ebp);
@@ -123,7 +123,7 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 				esi += ebp;
 				if (eax != 0u)
 				{
-					RenderMaterialBind(ebx, saved_camera, &ignored, &ignored_2);
+					RenderMaterialBind(ebx, camera_3, &ignored, &ignored_2);
 					x86_call(D3DDevice_SetIndices, 0x00136041u, 2, 0u, MEM32(edi + 0x140u) + MEM32(esi));
 					x86_call(D3DDevice_DrawIndexedVertices, 0x00136050u, 3, 5u, MEM32(esi + 0x10u), MEM32(esi + 0x14u));
 				}
@@ -258,21 +258,21 @@ uint32_t vcRefObject_Reload(uint32_t file, uint32_t object)
 
 /* Calls vcBoxCenter for the box center and stores the half-diagonal distance to the corner as the sphere
    radius at offset 0xC. */
-void BoundingSphereSetFromBox(uint32_t esi, uint32_t box)
+void BoundingSphereSetFromBox(uint32_t sphere, uint32_t box)
 {
 	uint32_t ebx = 0, level_box = 0, level_box_3 = 0;
-	uint32_t saved_box = 0;
+	uint32_t box_2 = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
-	saved_box = box;
+	box_2 = box;
 	level_box = box;
-	vcBoxCenter(level_box, esi);
+	vcBoxCenter(level_box, sphere);
 	ebx = level_box + 0xCu;
-	level_box_3 = saved_box;
+	level_box_3 = box_2;
 	f0 = x87_round(FLOAT_AT(ebx) - (double)LevelBox_min_x(level_box_3));
 	f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)LevelBox_min_y(level_box_3));
 	f2 = x87_round(FLOAT_AT(ebx + 8u) - (double)LevelBox_min_z(level_box_3));
-	Sphere_radius(esi) = (float)x87_round((float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2))))) * 0.5);
+	Sphere_radius(sphere) = (float)x87_round((float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2))))) * 0.5);
 }
 
 /* Replaces the object's model reference at offset 8, releasing the old meshes and setting the mesh count
@@ -413,9 +413,9 @@ void ObjectCacheSetEntryObject(uint32_t handle, uint32_t index, uint32_t object_
 uint32_t vcRefObject_Copy(uint32_t handle, uint32_t source)
 {
 	uint32_t ebx = 0, ecx = 0, edi = 0, esi = 0, handle_2 = 0, source_2 = 0;
-	uint32_t saved_source = 0;
+	uint32_t source_3 = 0;
 
-	saved_source = source;
+	source_3 = source;
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
 	{
@@ -437,7 +437,7 @@ uint32_t vcRefObject_Copy(uint32_t handle, uint32_t source)
 	esi = 0u;
 	if ((int32_t)MEM32(ebx + 4u) <= 0)
 		return ebx;
-	edi = saved_source + 0xCu;
+	edi = source_3 + 0xCu;
 	do
 	{
 		ObjectCacheSetEntryObject(handle_2, esi, MEM32(edi));
@@ -452,9 +452,9 @@ uint32_t vcRefObject_Copy(uint32_t handle, uint32_t source)
 uint32_t vcRefObject_Load(uint32_t handle, uint32_t file, uint32_t object)
 {
 	uint32_t ebx = 0, esi = 0, file_2 = 0, object_2 = 0, object_handle = 0, object_handle_2 = 0, object_handle_3 = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	object_2 = object;
 	file_2 = file;
 	vcFileReadU32(file_2, object_2);
@@ -462,7 +462,7 @@ uint32_t vcRefObject_Load(uint32_t handle, uint32_t file, uint32_t object)
 	vcFileReadU32(file_2, ebx);
 	object_handle_2 = vcObjectLoad(file_2);
 	object_handle = object_handle_2;
-	ModelSetReference(saved_handle, object_handle);
+	ModelSetReference(handle_2, object_handle);
 	vcObjectRelease(object_handle);
 	esi = 0u;
 	if ((int32_t)MEM32(ebx) > 0)
@@ -471,7 +471,7 @@ uint32_t vcRefObject_Load(uint32_t handle, uint32_t file, uint32_t object)
 		{
 			object_handle_2 = vcObjectLoad(file_2);
 			object_handle_3 = object_handle_2;
-			ObjectCacheSetEntryObject(saved_handle, esi, object_handle_3);
+			ObjectCacheSetEntryObject(handle_2, esi, object_handle_3);
 			vcObjectRelease(object_handle_3);
 			esi++;
 		} while ((int32_t)esi < (int32_t)MEM32(ebx));

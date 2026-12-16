@@ -15,15 +15,15 @@
 uint32_t vcSplineObject_Create(uint32_t edx, uint32_t handle)
 {
 	uint32_t eax = 0, esi = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	g_edx = edx;
 	x86_call(crt_calloc, 0x0012E95Du, 2, 1u, 0xD4u);
 	eax = g_eax;
 	esi = eax;
 	Vector4Set(esi + 0xC0u, 0x3F800000u, 0x3F800000u, 0x3F800000u, 0x3F800000u);
-	vcSceneObjectInit(saved_handle, esi, 0x16u);
+	vcSceneObjectInit(handle_2, esi, 0x16u);
 	return esi;
 }
 
@@ -32,12 +32,12 @@ uint32_t vcSplineObject_Create(uint32_t edx, uint32_t handle)
 uint32_t vcSplineObject_Destroy(uint32_t edx, uint32_t handle, uint32_t object)
 {
 	uint32_t eax = 0, vc_spline_object = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	vc_spline_object = object;
 	vcObjectRelease(vcSplineObject_spline(vc_spline_object));
-	vcSceneObjectRemove(saved_handle, vc_spline_object);
+	vcSceneObjectRemove(handle_2, vc_spline_object);
 	g_edx = edx;
 	x86_call(crt_free, 0x0012E9C2u, 1, vc_spline_object);
 	eax = g_eax;
@@ -49,13 +49,13 @@ uint32_t vcSplineObject_Destroy(uint32_t edx, uint32_t handle, uint32_t object)
 uint32_t vcSplineObject_GetSize(uint32_t object, uint32_t what)
 {
 	uint32_t eax = 0, what_2 = 0;
-	uint32_t saved_object = 0;
+	uint32_t object_2 = 0;
 
-	saved_object = object;
+	object_2 = object;
 	what_2 = what;
 	if (what_2 == 0u)
 		return 0xD4u;
-	eax = vcObjectGetSize(MEM32(saved_object + 0xBCu), what_2);
+	eax = vcObjectGetSize(MEM32(object_2 + 0xBCu), what_2);
 	eax += 0xD4u;
 	return eax;
 }
@@ -114,11 +114,11 @@ uint32_t vcSplineObjectQueueDraw(uint32_t handle, uint32_t view, uint32_t visibl
 {
 	uint32_t zero = 0;
 	uint32_t draw_record = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0;
-	uint32_t saved_view = 0;
+	uint32_t view_2 = 0;
 
 	g_esp = g_esp - 0x60u;
 	frame = g_esp;
-	saved_view = view;
+	view_2 = view;
 	handle_2 = handle;
 	ebx = 0u;
 	if (handle_2 != vcObjectCacheHandle)
@@ -149,7 +149,7 @@ uint32_t vcSplineObjectQueueDraw(uint32_t handle, uint32_t view, uint32_t visibl
 		zero = draw_record - 2u == 0u;
 		ebp = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
 	}
-	edx = saved_view;
+	edx = view_2;
 	draw_record = ArrayAppendSlot(edx, edx, ebx);
 	DrawRecord_draw(draw_record) = MeshDrawBezierSurface_VA;
 	DrawRecord_object(draw_record) = handle_2;
@@ -265,14 +265,14 @@ void SplineObjectEvaluatePoint(uint32_t handle, uint32_t position, uint32_t para
 	uint32_t ebx = *p_ebx;
 	uint32_t esi = *p_esi;
 	uint32_t eax = 0, ebx_2 = 0, ecx = 0, edi = 0, edx = 0, esi_2 = 0, frame = 0, handle_2 = 0;
-	uint32_t stack_1FFFF8 = 0, saved_position = 0;
+	uint32_t stack_1FFFF8 = 0, position_3 = 0;
 	float stack = 0;
 	uint32_t t1 = 0, t11 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, f2 = 0, f3 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
 
 	g_esp = g_esp - 0x28u;
 	frame = g_esp;
-	saved_position = position;
+	position_3 = position;
 	handle_2 = handle;
 	edx = vcObjectCacheHandle;
 	if (handle_2 != edx)
@@ -378,7 +378,7 @@ void SplineObjectEvaluatePoint(uint32_t handle, uint32_t position, uint32_t para
 	}
 	esi_2 = MEM32(frame + 8u);
 	t11 = to_world;
-	eax = saved_position;
+	eax = position_3;
 	ebx_2 = MEM32(frame + 0xCu);
 	if (t11 == 0u)
 	{
@@ -408,10 +408,10 @@ void SplineObjectEvaluatePoint(uint32_t handle, uint32_t position, uint32_t para
 uint32_t vcSplineObject_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t object)
 {
 	uint32_t ebp = 0, file_2 = 0, ignored = 0, ignored_2 = 0, object_2 = 0, object_handle = 0, object_handle_2 = 0;
-	uint32_t saved_version = 0, saved_handle = 0;
+	uint32_t version_2 = 0, handle_2 = 0;
 
-	saved_handle = handle;
-	saved_version = version;
+	handle_2 = handle;
+	version_2 = version;
 	file_2 = file;
 	object_2 = object;
 	ebp = object_2 + 0x24u;
@@ -421,11 +421,11 @@ uint32_t vcSplineObject_Load(uint32_t handle, uint32_t file, uint32_t version, u
 	vcFileReadU32(file_2, object_2 + 0xD0u);
 	object_handle = vcObjectLoad(file_2);
 	object_handle_2 = object_handle;
-	SplineObjectSetSpline(saved_handle, object_handle_2);
+	SplineObjectSetSpline(handle_2, object_handle_2);
 	vcObjectRelease(object_handle_2);
-	if (saved_version >= 2u)
+	if (version_2 >= 2u)
 		vcFileReadU32(file_2, object_2 + 0x90u);
-	SceneObjectSetTransform(saved_handle, object_2, ebp);
+	SceneObjectSetTransform(handle_2, object_2, ebp);
 	return 1u;
 }
 

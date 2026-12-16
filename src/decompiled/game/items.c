@@ -55,18 +55,18 @@ uint32_t Item_Load(uint32_t file, uint32_t type)
 {
 	Item_Load_Locals *local = NULL;
 	uint32_t file_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, object_handle = 0;
-	uint32_t saved_type = 0;
+	uint32_t type_3 = 0;
 
 	g_esp = g_esp - 0x1Cu;
 	frame = g_esp;
 	local = (Item_Load_Locals *)XBOX_PTR(frame);
-	saved_type = type;
+	type_3 = type;
 	file_2 = file;
 	x86_rep_stos32(frame, 0u, 7u);
 	FileReadTriples(file_2, frame, 1u, &ignored, &ignored_2);
 	FileReadTriples(file_2, frame + 0xCu, 1u, &ignored, &ignored_2);
 	local->at_18 = 0u;
-	object_handle = GameObjectCreateInFile(file_2, 6u, saved_type, frame, 0x1Cu);
+	object_handle = GameObjectCreateInFile(file_2, 6u, type_3, frame, 0x1Cu);
 	g_esp = g_esp + 0x1Cu;
 	return object_handle;
 }

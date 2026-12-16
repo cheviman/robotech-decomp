@@ -36,9 +36,9 @@ uint32_t vcSFXBank_Destroy(uint32_t edx, uint32_t object)
 uint32_t vcSFXBank_Load(uint32_t edx, uint32_t handle, uint32_t file, uint32_t object)
 {
 	uint32_t bytes = 0, eax = 0, ebp = 0, ebx = 0, edx_2 = 0, file_2 = 0, sound_data = 0, vc_sfx_bank = 0;
-	uint32_t saved_eax = 0, saved_handle = 0;
+	uint32_t saved_eax = 0, handle_3 = 0;
 
-	saved_handle = handle;
+	handle_3 = handle;
 	vc_sfx_bank = object;
 	sound_data = vcSFXBank_sound_data(vc_sfx_bank);
 	if (sound_data != 0u)
@@ -62,7 +62,7 @@ uint32_t vcSFXBank_Load(uint32_t edx, uint32_t handle, uint32_t file, uint32_t o
 	bytes = MEM32(saved_eax);
 	vcSFXBank_sound_data(vc_sfx_bank) = sound_data;
 	vcFileReadIfOpen(file_2, sound_data, bytes);
-	vcObjectLoadChunk(file_2, saved_handle);
+	vcObjectLoadChunk(file_2, handle_3);
 	return 1u;
 }
 
@@ -107,10 +107,10 @@ uint32_t StringTableAddString(uint32_t ebx, uint32_t name, uint32_t bank_handle)
 {
 	uint8_t ecx = 0, edx_2 = 0;
 	uint32_t eax = 0, ebp = 0, ecx_2 = 0, edi = 0, edx = 0, esi = 0;
-	uint32_t saved_eax = 0, saved_edi = 0, saved_bank_handle = 0, saved_name = 0;
+	uint32_t saved_eax = 0, saved_edi = 0, bank_handle_2 = 0, name_2 = 0;
 
-	saved_name = name;
-	saved_bank_handle = bank_handle;
+	name_2 = name;
+	bank_handle_2 = bank_handle;
 	esi = name;
 	eax = StringTableFindIndex(ebx, esi);
 	if ((int32_t)eax >= 0)
@@ -140,7 +140,7 @@ uint32_t StringTableAddString(uint32_t ebx, uint32_t name, uint32_t bank_handle)
 		x86_rep_movs32(edi, esi, ecx_2);
 		x86_rep_movs8(edi + ecx_2 * 4u, esi + ecx_2 * 4u, edx_2 & 3u);
 		MEM32(ebx + 0x10Cu) = MEM32(ebx + 0x10Cu) + saved_edi;
-		vcObjectMarkChanged(saved_bank_handle);
+		vcObjectMarkChanged(bank_handle_2);
 		eax = saved_eax;
 		return eax;
 	}
@@ -162,7 +162,7 @@ uint32_t StringTableAddString(uint32_t ebx, uint32_t name, uint32_t bank_handle)
 		x86_call(crt_free, 0x0013CF4Au, 1, esi);
 		edi = saved_edi;
 	}
-	esi = saved_name;
+	esi = name_2;
 	MEM32(ebx + 0x108u) = MEM32(ebx + 0x108u) + ebp;
 	ecx_2 = edi;
 	edi = MEM32(ebx + 0x104u) + MEM32(ebx + 0x10Cu);
@@ -171,7 +171,7 @@ uint32_t StringTableAddString(uint32_t ebx, uint32_t name, uint32_t bank_handle)
 	x86_rep_movs32(edi, esi, ecx_2);
 	x86_rep_movs8(edi + ecx_2 * 4u, esi + ecx_2 * 4u, edx_2 & 3u);
 	MEM32(ebx + 0x10Cu) = MEM32(ebx + 0x10Cu) + saved_edi;
-	vcObjectMarkChanged(saved_bank_handle);
+	vcObjectMarkChanged(bank_handle_2);
 	eax = saved_eax;
 	return eax;
 }
@@ -183,13 +183,13 @@ uint32_t StringTableAddString(uint32_t ebx, uint32_t name, uint32_t bank_handle)
 uint32_t vcSFXBank_Create(uint32_t edx, uint32_t handle)
 {
 	uint32_t eax = 0, ebx = 0, esi = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	g_edx = edx;
 	x86_call(crt_calloc, 0x0013CFBEu, 2, 1u, 0x110u);
 	eax = g_eax;
-	esi = saved_handle;
+	esi = handle_2;
 	ebx = eax;
 	MEM32(ebx + 0x104u) = 0u;
 	MEM32(ebx + 0x100u) = 0u;
@@ -226,7 +226,7 @@ uint32_t vcSFXBank_Create(uint32_t edx, uint32_t handle)
 uint32_t StringTableAddObjectName(uint32_t bank_handle, uint32_t object_handle)
 {
 	uint32_t bank_handle_2 = 0, eax = 0, ebx = 0, edx = 0, object_name = 0;
-	uint32_t saved_bank_handle = 0;
+	uint32_t bank_handle_4 = 0;
 
 	bank_handle_2 = bank_handle;
 	if (bank_handle_2 != vcObjectCacheHandle)
@@ -243,9 +243,9 @@ uint32_t StringTableAddObjectName(uint32_t bank_handle, uint32_t object_handle)
 	}
 	else
 		ebx = vcObjectCacheData;
-	saved_bank_handle = bank_handle_2;
+	bank_handle_4 = bank_handle_2;
 	object_name = vcObjectGetName(object_handle);
-	eax = StringTableAddString(ebx, object_name, saved_bank_handle);
+	eax = StringTableAddString(ebx, object_name, bank_handle_4);
 	DoNothing();
 	return eax;
 }

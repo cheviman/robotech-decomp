@@ -539,16 +539,16 @@ void SurfaceComputeAverageNormal(uint32_t normal, uint32_t handle, uint32_t firs
 {
 	SurfaceComputeAverageNormal_Locals *local = NULL;
 	uint32_t eax = 0, ebx = 0, ecx = 0, esi = 0, first_row_2 = 0, frame = 0, last_column_2 = 0, vector3 = 0, vector3_2 = 0;
-	uint32_t stack = 0, stack_7C = 0, stack_80 = 0, stack_84 = 0, stack_88 = 0, stack_8C = 0, stack_90 = 0, stack_94 = 0, stack_98 = 0, stack_9C = 0, stack_A0 = 0, stack_A4 = 0, stack_A8 = 0, stack_AC = 0, stack_B0 = 0, stack_B4 = 0, stack_B8 = 0, stack_BC = 0, stack_C0 = 0, stack_C4 = 0, stack_C8 = 0, stack_CC = 0, stack_1FFFF4 = 0, saved_first_column = 0, saved_handle = 0, saved_normal = 0;
+	uint32_t stack = 0, stack_7C = 0, stack_80 = 0, stack_84 = 0, stack_88 = 0, stack_8C = 0, stack_90 = 0, stack_94 = 0, stack_98 = 0, stack_9C = 0, stack_A0 = 0, stack_A4 = 0, stack_A8 = 0, stack_AC = 0, stack_B0 = 0, stack_B4 = 0, stack_B8 = 0, stack_BC = 0, stack_C0 = 0, stack_C4 = 0, stack_C8 = 0, stack_CC = 0, stack_1FFFF4 = 0, first_column_2 = 0, handle_3 = 0, normal_2 = 0;
 	float stack_1FFFEC = 0;
 	double f0 = 0, f1 = 0, f3 = 0, y = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0;
 
 	g_esp = g_esp - 0x74u;
 	frame = g_esp;
 	local = (SurfaceComputeAverageNormal_Locals *)XBOX_PTR(frame);
-	saved_normal = normal;
-	saved_handle = handle;
-	saved_first_column = first_column;
+	normal_2 = normal;
+	handle_3 = handle;
+	first_column_2 = first_column;
 	vector3 = normal;
 	Vector3_x(vector3) = 0.0f;
 	Vector3_y(vector3) = 0.0f;
@@ -561,7 +561,7 @@ void SurfaceComputeAverageNormal(uint32_t normal, uint32_t handle, uint32_t firs
 		last_column_2 = last_column;
 		do
 		{
-			esi = saved_first_column;
+			esi = first_column_2;
 			if ((int32_t)esi <= (int32_t)last_column_2)
 			{
 				stack_BC = frame + 0xCu;
@@ -589,7 +589,7 @@ void SurfaceComputeAverageNormal(uint32_t normal, uint32_t handle, uint32_t firs
 				local->at_48 = local->at_48 + (last_column_2 - esi) * 2u + 2u;
 				do
 				{
-					TerrainCellComputeCornerPoints(saved_handle, esi, stack_1FFFF4, frame, frame + 0x24u);
+					TerrainCellComputeCornerPoints(handle_3, esi, stack_1FFFF4, frame, frame + 0x24u);
 					ebx = stack_BC;
 					ecx = stack_B4;
 					eax = stack_B8;
@@ -628,9 +628,9 @@ void SurfaceComputeAverageNormal(uint32_t normal, uint32_t handle, uint32_t firs
 						MEMF(ebx + 4u) = (float)t5;
 						MEMF(ebx) = (float)t6;
 					}
-					vector3_2 = saved_normal;
+					vector3_2 = normal_2;
 					ecx = stack_90;
-					vector3 = saved_normal;
+					vector3 = normal_2;
 					y = x87_round((double)Vector3_y(vector3_2) + FLOAT_AT(ecx + 4u));
 					t7 = x87_round((double)Vector3_z(vector3_2) + FLOAT_AT(ecx + 8u));
 					Vector3_x(vector3) = (float)x87_round((double)Vector3_x(vector3_2) + FLOAT_AT(ecx));
@@ -674,9 +674,9 @@ void SurfaceComputeAverageNormal(uint32_t normal, uint32_t handle, uint32_t firs
 						MEMF(ebx + 4u) = (float)t12;
 						MEMF(ebx) = (float)t13;
 					}
-					vector3_2 = saved_normal;
+					vector3_2 = normal_2;
 					ecx = stack_9C;
-					vector3 = saved_normal;
+					vector3 = normal_2;
 					y = x87_round((double)Vector3_y(vector3_2) + FLOAT_AT(ecx + 4u));
 					t14 = x87_round((double)Vector3_z(vector3_2) + FLOAT_AT(ecx + 8u));
 					Vector3_x(vector3) = (float)x87_round((double)Vector3_x(vector3_2) + FLOAT_AT(ecx));
@@ -690,14 +690,14 @@ void SurfaceComputeAverageNormal(uint32_t normal, uint32_t handle, uint32_t firs
 		} while ((int32_t)eax <= (int32_t)last_row);
 	}
 	stack_1FFFEC = (float)x87_round(1.0 / (double)(int32_t)local->at_48);
-	vector3_2 = saved_normal;
-	vector3 = saved_normal;
+	vector3_2 = normal_2;
+	vector3 = normal_2;
 	y = x87_round((double)Vector3_y(vector3_2) * stack_1FFFEC);
 	t15 = x87_round((double)Vector3_z(vector3_2) * stack_1FFFEC);
 	Vector3_x(vector3) = (float)x87_round((double)Vector3_x(vector3_2) * stack_1FFFEC);
 	Vector3_y(vector3) = (float)y;
 	Vector3_z(vector3) = (float)t15;
-	vector3_2 = saved_normal;
+	vector3_2 = normal_2;
 	t16 = x87_round((double)Vector3_z(vector3_2) * (double)Vector3_z(vector3_2));
 	f0 = x87_round(t16 + x87_round(x87_round((double)Vector3_y(vector3_2) * (double)Vector3_y(vector3_2)) + x87_round((double)Vector3_x(vector3_2) * (double)Vector3_x(vector3_2))));
 	if (!(0.0f >= f0))
@@ -733,15 +733,15 @@ void DecalBuildClipPlanes(uint32_t planes, uint32_t start, uint32_t direction, u
 {
 	DecalBuildClipPlanes_Locals *local = NULL;
 	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, plane = 0, vector3 = 0;
-	uint32_t saved_start = 0, saved_planes = 0;
+	uint32_t start_2 = 0, planes_2 = 0;
 	uint32_t t7 = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
 
 	g_esp = g_esp - 0xC4u;
 	frame = g_esp;
 	local = (DecalBuildClipPlanes_Locals *)XBOX_PTR(frame);
-	saved_planes = planes;
-	saved_start = start;
+	planes_2 = planes;
+	start_2 = start;
 	OrthonormalBasisBuildFromDirection(frame + 0x40u, direction, &ignored, &ignored_2);
 	eax = local->at_40[3];
 	ecx = local->at_40[6];
@@ -803,7 +803,7 @@ void DecalBuildClipPlanes(uint32_t planes, uint32_t start, uint32_t direction, u
 	do
 	{
 		ebx = edx;
-		vector3 = saved_start;
+		vector3 = start_2;
 		eax = edx;
 		f1 = x87_round(FLOAT_AT(ebx + 4u) + (double)Vector3_y(vector3));
 		t5 = x87_round(FLOAT_AT(ebx + 8u) + (double)Vector3_z(vector3));
@@ -822,7 +822,7 @@ void DecalBuildClipPlanes(uint32_t planes, uint32_t start, uint32_t direction, u
 		esi = t7 - 1u;
 		edx += 0xCu;
 	} while (t7 != 1u);
-	plane = saved_planes;
+	plane = planes_2;
 	VectorComputeCrossAndDot(plane, frame + 0x64u, frame + 0x70u, frame + 0x94u);
 	VectorComputeCrossAndDot(plane + 0x10u, frame + 0x70u, frame + 0x7Cu, frame + 0xA0u);
 	VectorComputeCrossAndDot(plane + 0x20u, frame + 0x7Cu, frame + 0x88u, frame + 0xACu);
@@ -851,7 +851,7 @@ uint32_t PolygonClipToPlanes(uint32_t count, uint32_t vertices, uint32_t clipped
 	PolygonClipToPlanes_Locals *local = NULL;
 	uint8_t eax = 0, ebx = 0;
 	uint32_t eax_2 = 0, ebx_2 = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, plane_count_2 = 0, vertices_2 = 0;
-	uint32_t saved_clipped = 0, stack = 0;
+	uint32_t clipped_2 = 0, stack = 0;
 	uint32_t t3 = 0;
 	double f0 = 0, t1 = 0, t2 = 0;
 
@@ -859,7 +859,7 @@ uint32_t PolygonClipToPlanes(uint32_t count, uint32_t vertices, uint32_t clipped
 	frame = g_esp;
 	local = (PolygonClipToPlanes_Locals *)XBOX_PTR(frame);
 	stack = count;
-	saved_clipped = clipped;
+	clipped_2 = clipped;
 	edx = count;
 	vertices_2 = vertices;
 	ecx = (edx * 3u) << 2;
@@ -964,7 +964,7 @@ uint32_t PolygonClipToPlanes(uint32_t count, uint32_t vertices, uint32_t clipped
 			local->at_10[4] = t3 - 1u;
 		} while (t3 != 1u);
 	}
-	edi = saved_clipped;
+	edi = clipped_2;
 	ecx = (edx * 3u) << 2;
 	eax = (uint8_t)ecx;
 	ecx = ecx >> 2;
@@ -1086,14 +1086,14 @@ uint32_t DecalMgrAddTriangles(uint32_t ring, uint32_t count, uint32_t points, ui
 {
 	DecalMgrAddTriangles_Locals *local = NULL;
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, triangle_capacity = 0, triangle_count = 0, triangle_head = 0, triangles = 0, vc_decal_mgr = 0, vector3 = 0;
-	uint32_t saved_points = 0, stack_1FFFFC = 0;
+	uint32_t points_2 = 0, stack_1FFFFC = 0;
 	uint32_t t4 = 0, t5 = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x34u;
 	frame = g_esp;
 	local = (DecalMgrAddTriangles_Locals *)XBOX_PTR(frame);
-	saved_points = points;
+	points_2 = points;
 	eax = count - 2u;
 	local->at_1C[0] = 0u;
 	local->at_1C[1] = 0x3F800000u;
@@ -1124,7 +1124,7 @@ uint32_t DecalMgrAddTriangles(uint32_t ring, uint32_t count, uint32_t points, ui
 		edx = edi * 0x3Cu;
 		local->at_0[1] = vcDecalMgr_triangles(vc_decal_mgr) + edx;
 		ebx = local->at_0[2];
-		vector3 = saved_points;
+		vector3 = points_2;
 		eax = local->at_0[1];
 		f1 = x87_round(FLOAT_AT(ebx + 4u) + (double)Vector3_y(vector3));
 		t1 = x87_round(FLOAT_AT(ebx + 8u) + (double)Vector3_z(vector3));

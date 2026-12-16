@@ -51,11 +51,11 @@ uint32_t gcComponent_Collect(uint32_t object, uint32_t changed, uint32_t list)
 uint32_t gcComponent_Load(uint32_t file, uint32_t out)
 {
 	uint32_t ignored = 0, object_handle = 0;
-	uint32_t saved_out = 0;
+	uint32_t out_2 = 0;
 
-	saved_out = out;
+	out_2 = out;
 	GameObjectLoad(file, &object_handle, &ignored);
-	MEM32(saved_out) = object_handle;
+	MEM32(out_2) = object_handle;
 	if (object_handle != 0u)
 		NodeSendMoved(object_handle);
 	return 1u;

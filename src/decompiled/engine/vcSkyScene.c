@@ -13,7 +13,7 @@
 /* Computes one dome vertex from the grid cell indices arg0 and arg1 by scaling each by 50 and offsetting
    by 225, sets the vertex color at +0xC to a fade alpha derived from the distance to the dome center,
    calls Vector3Set to set the position, and stores the texture coordinates at +0x10 and +0x14. */
-uint32_t vcSkySceneBuildDomeVertex(uint32_t esi, uint32_t grid_x, uint32_t grid_y)
+uint32_t vcSkySceneBuildDomeVertex(uint32_t out, uint32_t grid_x, uint32_t grid_y)
 {
 	uint32_t eax = 0;
 	float stack = 0, stack_8 = 0, stack_C = 0, stack_1FFFFC = 0, stack_200000 = 0;
@@ -36,11 +36,11 @@ uint32_t vcSkySceneBuildDomeVertex(uint32_t esi, uint32_t grid_x, uint32_t grid_
 	}
 	else
 		f0 = 0.0f;
-	MEM32(esi + 0xCu) = (x87_ftol(x87_round(f0 * 255.0)) << 24) | 0xFFFFFFu;
-	Vector3Set(esi, float_to_bits(stack_200000), 0xC14B3333u, float_to_bits(stack_C));
+	MEM32(out + 0xCu) = (x87_ftol(x87_round(f0 * 255.0)) << 24) | 0xFFFFFFu;
+	Vector3Set(out, float_to_bits(stack_200000), 0xC14B3333u, float_to_bits(stack_C));
 	eax = float_to_bits(stack);
-	MEMF(esi + 0x10u) = stack_8;
-	MEM32(esi + 0x14u) = eax;
+	MEMF(out + 0x10u) = stack_8;
+	MEM32(out + 0x14u) = eax;
 	return eax;
 }
 
@@ -94,11 +94,11 @@ uint32_t vcSkySceneReleaseVertexBuffer(uint32_t edx, uint32_t scene)
 void vcSkySceneCreateDomeVertexBuffer(uint32_t edx, uint32_t scene)
 {
 	uint32_t eax = 0, ignored = 0, vertex_buffer = 0;
-	uint32_t saved_scene = 0;
+	uint32_t scene_2 = 0;
 
-	saved_scene = scene;
+	scene_2 = scene;
 	VertexBufferCreate(0x1E6u, 0x18u, &vertex_buffer, &ignored, &edx);
-	MEM32(saved_scene + 0x10u) = vertex_buffer;
+	MEM32(scene_2 + 0x10u) = vertex_buffer;
 	x86_call(D3DVertexBuffer_Lock2, 0x00137075u, 2, vertex_buffer, 0u);
 	eax = g_eax;
 	vcSkySceneFillDomeVertexBuffer(eax);
@@ -119,8 +119,8 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 {
 	vcSkySceneDraw_Locals *local = NULL;
 	uint32_t camera_2 = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, eax = 0, ebx = 0, edi = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
-	uint32_t stack_AC = 0, stack_B8 = 0;
-	float stack = 0, stack_B0 = 0, stack_B4 = 0;
+	uint32_t z = 0, out = 0;
+	float stack = 0, y = 0, stack_B4 = 0;
 	float position = 0, position_2 = 0, position_3 = 0;
 	double f0 = 0;
 
@@ -180,19 +180,19 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 				f0 = x87_round((double)local->at_0[2] * stack);
 				if (edi != 0u)
 				{
-					stack_AC = float_to_bits(stack);
-					stack_B0 = (float)f0;
+					z = float_to_bits(stack);
+					y = (float)f0;
 					stack_B4 = (float)x87_round(1.0 - x87_round((double)local->at_0[0] * stack));
-					stack_B8 = ebx + 0x70u;
+					out = ebx + 0x70u;
 				}
 				else
 				{
-					stack_AC = float_to_bits(stack);
-					stack_B0 = (float)f0;
+					z = float_to_bits(stack);
+					y = (float)f0;
 					stack_B4 = (float)x87_round((double)local->at_0[0] * stack);
-					stack_B8 = ebx + 0x70u;
+					out = ebx + 0x70u;
 				}
-				Vector3Set(stack_B8, float_to_bits(stack_B4), float_to_bits(stack_B0), stack_AC);
+				Vector3Set(out, float_to_bits(stack_B4), float_to_bits(y), z);
 				MEM32(ebx + 0x60u) = MEM32(ebx + 0x60u) | 0x6000000u;
 				local->at_C[0] = MEM32(esi);
 				RenderMaterialBind(frame + 0xCu, camera_2, &ignored, &ignored_3);
@@ -208,19 +208,19 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 			f0 = x87_round((double)local->at_0[2] * stack);
 			if (edi != 0u)
 			{
-				stack_AC = float_to_bits(stack);
-				stack_B0 = (float)f0;
+				z = float_to_bits(stack);
+				y = (float)f0;
 				stack_B4 = (float)x87_round(1.0 - x87_round((double)local->at_0[0] * stack));
-				stack_B8 = ebx + 0x70u;
+				out = ebx + 0x70u;
 			}
 			else
 			{
-				stack_AC = float_to_bits(stack);
-				stack_B0 = (float)f0;
+				z = float_to_bits(stack);
+				y = (float)f0;
 				stack_B4 = (float)x87_round((double)local->at_0[0] * stack);
-				stack_B8 = ebx + 0x70u;
+				out = ebx + 0x70u;
 			}
-			Vector3Set(stack_B8, float_to_bits(stack_B4), float_to_bits(stack_B0), stack_AC);
+			Vector3Set(out, float_to_bits(stack_B4), float_to_bits(y), z);
 			MEM32(ebx + 0x60u) = MEM32(ebx + 0x60u) | 0x6000000u;
 			local->at_C[0] = MEM32(esi);
 			RenderMaterialBind(frame + 0xCu, camera_2, &ignored, &ignored_3);

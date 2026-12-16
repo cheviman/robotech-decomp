@@ -233,12 +233,12 @@ void SkyNodeDrawModels(uint32_t handle, uint32_t camera, uint32_t position)
 {
 	SkyNodeDrawModels_Locals *local = NULL;
 	uint32_t ebx = 0, edi = 0, esi = 0, frame = 0, handle_2 = 0, vc_object_cache_data = 0, vector3 = 0;
-	uint32_t saved_camera = 0;
+	uint32_t camera_2 = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
 	local = (SkyNodeDrawModels_Locals *)XBOX_PTR(frame);
-	saved_camera = camera;
+	camera_2 = camera;
 	handle_2 = handle;
 	if (handle_2 != vcObjectCacheHandle)
 	{
@@ -272,7 +272,7 @@ void SkyNodeDrawModels(uint32_t handle, uint32_t camera, uint32_t position)
 			edi = ebx + 8u;
 			do
 			{
-				ModelDrawIndexed(MEM32(edi), saved_camera, frame, vector3);
+				ModelDrawIndexed(MEM32(edi), camera_2, frame, vector3);
 				esi++;
 				edi += 4u;
 			} while ((int32_t)esi < (int32_t)MEM32(ebx + 4u));
@@ -313,15 +313,15 @@ uint32_t vcSkybox_Copy(uint32_t handle, uint32_t source)
 uint32_t vcSkybox_Load(uint32_t handle, uint32_t file, uint32_t object)
 {
 	uint32_t edi = 0, esi = 0, file_2 = 0, object_2 = 0, object_handle = 0, object_handle_3 = 0;
-	uint32_t saved_handle = 0;
+	uint32_t handle_2 = 0;
 
-	saved_handle = handle;
+	handle_2 = handle;
 	file_2 = file;
 	object_2 = object;
 	vcFileReadU32(file_2, object_2);
 	edi = object_2 + 4u;
 	vcFileReadU32(file_2, edi);
-	SkyboxSetObjects(saved_handle, MEM32(edi), 0u);
+	SkyboxSetObjects(handle_2, MEM32(edi), 0u);
 	esi = 0u;
 	if ((int32_t)MEM32(edi) > 0)
 	{
@@ -329,7 +329,7 @@ uint32_t vcSkybox_Load(uint32_t handle, uint32_t file, uint32_t object)
 		{
 			object_handle = vcObjectLoad(file_2);
 			object_handle_3 = object_handle;
-			SkyboxSetObject(saved_handle, esi, object_handle_3);
+			SkyboxSetObject(handle_2, esi, object_handle_3);
 			vcObjectRelease(object_handle_3);
 			esi++;
 		} while ((int32_t)esi < (int32_t)MEM32(edi));

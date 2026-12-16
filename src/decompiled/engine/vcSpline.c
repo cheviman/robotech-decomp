@@ -18,14 +18,14 @@
 void SplineGetDirection(uint32_t ebx, uint32_t esi, uint32_t handle, uint32_t direction, uint32_t parameter)
 {
 	uint32_t eax = 0, ebx_2 = 0, ecx = 0, edx = 0, esi_2 = 0, frame = 0, handle_2 = 0, ignored = 0;
-	uint32_t stack_1FFFF8 = 0, saved_direction = 0;
+	uint32_t stack_1FFFF8 = 0, direction_2 = 0;
 	float stack = 0;
 	uint32_t t1 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, f2 = 0, ignored64 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
-	saved_direction = direction;
+	direction_2 = direction;
 	handle_2 = handle;
 	edx = vcObjectCacheHandle;
 	if (handle_2 != edx)
@@ -129,7 +129,7 @@ void SplineGetDirection(uint32_t ebx, uint32_t esi, uint32_t handle, uint32_t di
 	}
 	MEM32(frame + 4u) = frame + 0x18u;
 	VectorNormalize(MEM32(frame + 4u), &ignored, &ignored64);
-	eax = saved_direction;
+	eax = direction_2;
 	ebx_2 = MEM32(frame + 0x14u);
 	ecx = frame + 0x18u;
 	t5 = x87_round(FLOAT_AT(ebx_2 + 8u) * FLOAT_AT(ecx + 8u));
@@ -167,22 +167,22 @@ uint32_t vcSpline_GetSize(uint32_t object)
 
 /* Reads the spline's node array from a file: for each node it reads three vec3s with FileReadTriples and
    two u32s with vcFileReadU32, advancing 0x2C bytes per node; called from vcSpline_Load. */
-void SplineLoadNodes(uint32_t eax, uint32_t nodes, uint32_t edi)
+void SplineLoadNodes(uint32_t node_count, uint32_t nodes, uint32_t file)
 {
 	uint32_t ebx = 0, esi = 0, ignored = 0, ignored_2 = 0;
 	uint32_t t1 = 0;
 
-	ebx = eax;
+	ebx = node_count;
 	esi = nodes;
 	if ((int32_t)ebx > 0)
 	{
 		do
 		{
-			FileReadTriples(edi, esi, 1u, &ignored, &ignored_2);
-			FileReadTriples(edi, esi + 0xCu, 1u, &ignored, &ignored_2);
-			FileReadTriples(edi, esi + 0x18u, 1u, &ignored, &ignored_2);
-			vcFileReadU32(edi, esi + 0x24u);
-			vcFileReadU32(edi, esi + 0x28u);
+			FileReadTriples(file, esi, 1u, &ignored, &ignored_2);
+			FileReadTriples(file, esi + 0xCu, 1u, &ignored, &ignored_2);
+			FileReadTriples(file, esi + 0x18u, 1u, &ignored, &ignored_2);
+			vcFileReadU32(file, esi + 0x24u);
+			vcFileReadU32(file, esi + 0x28u);
 			esi += 0x2Cu;
 			t1 = ebx;
 			ebx = t1 - 1u;
