@@ -715,7 +715,9 @@ def pointer_fields(sym):
     """{(struct, offset): (the structure it points at, 32)}: the u32 fields symbols.txt says point at a
     structure (field ... u32 STRUCT), for the typing (pointers.TARGETS): a word read from one through a
     pointer the typing knows points at that structure (Entity_spec(entity) is an EntitySpec). A structure
-    has the fields of the one it extends too, where it names none there."""
+    has the fields of the one it extends too, where it names none there. And, by ("global", address), the
+    variables that hold such a pointer (ADDRESS var NAME u32 STRUCT, each element of a u32[N]; a u32[]
+    goes on up to the next variable): what is loaded from one points at that structure too."""
     found = {}
 
     def walk(owner, name, start, size, depth):
@@ -737,6 +739,19 @@ def pointer_fields(sym):
             at = sym["structs"][at].get("base")
     for name, st in sym["structs"].items():
         walk(name, name, 0, st.get("size", 0), 0)
+    addresses = sorted(set(sym["vars"]) | set(sym["data"]))
+    for address, var in sym["vars"].items():
+        points = var.get("points")
+        kind, _, count = var["type"].partition("[")
+        if not points or kind != "u32" or not sym["structs"].get(points, {}).get("size"):
+            continue
+        if count == "]":    # u32[]
+            after = addresses[addresses.index(address) + 1:]
+            count = (after[0] - address) // 4 if after else 1
+        else:
+            count = int(count[:-1]) if count else 1
+        for number in range(count):
+            found["global", address + 4 * number] = (points, 32)
     return found
 
 

@@ -154,7 +154,7 @@ void QuadDrawRotated(uint32_t element, uint32_t x, uint32_t y, uint32_t degrees,
 		else
 		{
 			vcObjectCacheHandle = texture;
-			eax = MEM32((texture & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(texture >> 16) + 0x6Cu));
+			eax = MEM32((texture & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(texture >> 16)));
 			vcObjectCacheData = eax;
 			if (eax != edi)
 			{

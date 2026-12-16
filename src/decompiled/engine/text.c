@@ -39,7 +39,7 @@ uint32_t vcFontDrawString(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t 
 		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
 			return eax;
 		vcObjectCacheHandle = eax;
-		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + MEM32(vcClassByType(eax >> 16) + 0x6Cu));
+		eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
 		vcObjectCacheData = eax;
 	}
 	else

@@ -365,7 +365,7 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 		gravity_2 = 0u;
 	LevelGravitySet(gravity_2);
 	LevelUseObjectTypes(gc_level);
-	esi = MEM32(GameObjectFamilies(11) + 0x18u);
+	esi = GameObjectFamily_types(GameObjectFamilies(11))[2];
 	ebx = MEM32(esi + 0x28u);
 	edi = 0u;
 	if ((int32_t)ebx > 0)
@@ -382,7 +382,7 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 			edi++;
 		} while ((int32_t)edi < (int32_t)ebx);
 	}
-	esi = MEM32(GameObjectFamilies(11) + 0x3Cu);
+	esi = GameObjectFamily_types(GameObjectFamilies(11))[11];
 	ebx = MEM32(esi + 0x28u);
 	edi = 0u;
 	if ((int32_t)ebx > 0)
