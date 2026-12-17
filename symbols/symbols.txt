@@ -43294,3 +43294,521 @@ param  SeaSergeantSteeringFinished  eax  data  SteeringFinishedMessage
 param  AIOnSteeringFinished  arg2  data  SteeringFinishedMessage
 param  FighterPodSetWeaponMode  ebx  data  WeaponModeMessage
 param  PodScoutSetActive  eax  data  ActiveMessage
+# ======== section s-mission (16-12-2026): game/structures.c, game/triggers.c, game/mission.c ========
+# extra_mission.txt
+field   MissionMenuElement  48  first_offset_unused   f32      # the middle word of the first tile's offset (x, 0, y at +0x44, +0x48, +0x4C): MissionMenuScreenElementConstruct and MissionMenuItemReset zero it with the others, nothing reads it
+field   MissionMenuElement  54  second_offset_unused  f32      # the same for the second tile's offset (+0x50, +0x54, +0x58)
+param  MissionMenuItemIsSelected  arg0  element_handle  @MissionMenuElement  # resolved; +0x34 returned (the line repeats the name to type it)
+param  MissionMenuItemSetColour  arg0  element_handle  @MissionMenuElement  # GameObjectFromHandle gives the MissionMenuElement: +0x3C first_colour, +0x40 second_colour (the line repeats the name to type it)
+param  MissionMenuItemSetColourTail  eax  mission_menu_element  MissionMenuElement  # the item (the element GameObjectFromHandle gave, still in eax at the jump table's case 0): +0x40 second_colour is stored
+param  MissionMenuItemSetFinishedMark  arg0  element_handle  @MissionMenuElement  # GameObjectFromHandle gives the MissionMenuElement: +0x60 first_mark, +0x64 second_mark (the line repeats the name to type it)
+param  MissionMenuItemSetPlaceholder  arg0  element_handle  @MissionMenuElement  # GameObjectFromHandle gives the MissionMenuElement: +0x80 blank_quad (the line repeats the name to type it)
+param  MissionMenuCursorMove  arg0  own_handle  @LevelSelectScreen  # the level select's own handle, given to MenuListSetSelectedIndex as the screen the list is of; MissionSelectMenuUpdate passes its own_handle
+param  MissionEndTimerUpdate  arg0  view  PlayerView  # the Player's PlayerView (the callers pass player + 0x50): +8 player_handle is compared with the second player's handle (the line repeats the name to type it)
+param  ObjectiveGetTargetPosition  arg0  position  Vector3  # out: the 3 floats of the marker's place (x, y, z) (the line repeats the name to type it)
+# extra_structures.txt
+ret  StructureIsAlive  eax  =alive  # whether the structure's hit points are over 0, the same name ItemIsAlive and ObjectHandleIsAlive give their answer
+param  ObjectSwapStructureTakeDamage  arg1  data  DamageData  # the line repeats the name to type it: +8 amount is taken off the hit points
+param  BuildingTakeDamage  arg2  data  DamageData  # the line repeats the name to type it: +4 attacker, +8 amount, +0x14 the height it hit at (position[1])
+struct  CopyRequest  8  # what message 0xF004 (copy yourself) is handed as its data: PlayerStandInEntityNodeCopy's 8-byte frame, the receiver writes the copy's handle in its second word
+field   CopyRequest  4  copy_handle  u32  # the handle of the copy the receiver made (ObjectSwapStructureClone and BuildingCreateFromDescriptor write it); PlayerStandInEntityNodeCopy reads it back as the answer
+param  ObjectSwapStructureClone  arg1  message_data  CopyRequest  # the line repeats the name to type it: the copy's handle goes to +4
+param  BuildingCreateFromDescriptor  ebx  data  CopyRequest  # the line repeats the name to type it: the copy's handle goes to +4
+param  ObjectSwapStructureSetEffectName  arg0  object_handle  @ObjectSwapStructure  # the line repeats the name to type the handle: its +0xD0 is the effect name
+param  ObjectSwapStructureSetSwapEffectName  arg0  object_handle  @ObjectSwapStructure  # the line repeats the name to type the handle: its +0x110 is the swap effect name
+param  NamedObjectPoolFindIdle  eax  name  # the name of the effect object asked for, compared by crt_stricmp with each row's first object
+field  Building  03C  stage_count  s32  # BuildingBuildStagesFromModel zeroes it and adds 1 for each stage it gives part_hit_points (hit_points is their sum); nothing in structures.c reads it back
+field  Building  044  family_word  u32  # the Structure part's word (Structure.family_word, StructureReadFromFile reads it); BuildingInitialize zeroes it
+field  Building  47C  fall_start_time  u32  # the game time BuildingStateMachineInitialize began the fall at (the state that runs ModelUpdateSubObjectTransforms each frame); that function takes it off the time for the seconds fallen
+field  BuildingStage  08  angles  f32[3]  # heading, pitch and roll in degrees the stage's node is turned by on top of its own (BuildingModelNode.angles): BuildingStateMachineInitialize zeroes them, ModelUpdateSubObjectTransforms adds spin * the seconds fallen to them each frame
+field  BuildingStage  14  spin  f32[3]  # BuildingStateMachineInitialize gives each stage a random spread times 0.25, 0.15 and 0.25 (heading, pitch, roll)
+field  BuildingModelNode  C8  angles  f32[3]  # heading, pitch and roll MatrixGetHeadingPitchRoll made of the node's bone matrix (BuildingBuildStagesFromModel); ModelUpdateSubObjectTransforms builds the node's rest rotation from them
+# extra_triggers.txt
+struct  TriggerStateReply  4   # what message 0x1F40 (a trigger's update) is handed as its data: the one word the trigger answers with
+field   TriggerStateReply  0  state  u32   # the trigger's state word (Trigger.state, +0x2C), written back for who asked
+param  PlayerProximityTriggerUpdate  arg2  data  TriggerStateReply   # the line repeats the name to type it: the first thing the update writes is the state word
+param  EntityProximityTriggerUpdate  arg2  data  TriggerStateReply   # the line repeats the name to type it
+param  HasLOSTriggerEvaluate  ecx  data  TriggerStateReply   # the line repeats the name to type it
+param  OnRandomValueTriggerEvaluate  ecx  data  TriggerStateReply   # the line repeats the name to type it
+param  EntityToEntityProximityTrigger_CheckProximity  ecx  data  TriggerStateReply   # the line repeats the name to type it
+param  KeyValCompareTriggerUpdate  arg2  data  TriggerStateReply   # the line repeats the name to type it: every way out writes the state word
+param  SpawnLevelQuotaTriggerUpdate  arg3  data  TriggerStateReply   # the line repeats the name to type it
+param  ItemHeldTriggerUpdate  arg2  data  TriggerStateReply   # the line repeats the name to type it
+param  EntityHealthTrigger_CheckCondition  arg2  data  TriggerStateReply   # the line repeats the name to type it: every way out writes the state word
+param  SpawnStateTriggerUpdate  ebx  data  TriggerStateReply   # the line repeats the name to type it
+param  OnTimeTrigger_Update  ecx  data  TriggerStateReply   # the line repeats the name to type it
+param  ObjectiveStateTrigger_Update  ebx  data  TriggerStateReply   # the line repeats the name to type it
+struct  WatchingTrigger  44  Trigger   # the part Trigger 3 (EntityProximity), 5 (SpawnState) and 9 (SpawnLevelQuota) have in common: the handle at +0x40 that TriggerCollectWithWatchedNode collects
+field   WatchingTrigger  40  watched  u32   # EntityProximityTrigger.watched, SpawnStateTrigger.spawn_group, SpawnLevelQuotaTrigger.node: the object whose references go with the trigger
+param  TriggerCollectWithWatchedNode  arg0  trigger_handle  @WatchingTrigger   # the line repeats the name to type it: GameObjectFromHandle gives the trigger, whose +0x40 handle is collected
+param  Trigger_Collect  arg0  trigger_handle  @Trigger   # the line repeats the name to type it: +0x34 first_listed, then each listed trigger's +0x38 next_listed
+field   Trigger  24  unused_second_word  u32   # TriggerStart's second word, copied by TriggerInitialize; -1 in every trigger of the levels and no function of the C reads it
+field   Trigger  28  unused_third_word   u32   # TriggerStart's third word, copied by TriggerInitialize; -1 in every trigger of the levels and no function of the C reads it
+field   TriggerStart  4  unused_second_word  u32   # copied to Trigger +0x24
+field   TriggerStart  8  unused_third_word   u32   # copied to Trigger +0x28
+field   ObjectiveStateTrigger  44  succeeded  u32   # read from the file in version 0, which has no state: not 0 waits for the objective to succeed, 0 for it to fail (ObjectiveStateTrigger_Load makes state of it: succeeded == 0); 1 at its start
+param  SpawnStateTrigger_StateMachine  arg0  entry  GameObjectEntry   # state machine shape; first word is the handle
+param  OnWeaponHitTrigger_StateMachineTail  eax  answered   # the answer the state machine's switch leaves in eax: 1 when the message was answered, 0 when not
+# the register webs named by what they hold
+local AwardGrant 0001802D ecx unlock_count   # the number of MissionUnlocks lines made so far: the new line goes at its index and it goes up by one
+local AwardCheckUnlocks 0001807E eax new_completed_count   # level_completed_count is LevelGroupCompletedCountIncrement's new count (16 bits); level_index is the current level less one, the jump table's index; unlock_level the arena opened (0x3D, -1 once it was); tier_award walks the awards 6, 7, 8 whose rank (tier_rank) times rank_step sets the stat they need
+local AwardCheckUnlocks 00018084 esi level_completed_count
+local AwardCheckUnlocks 00018094 eax level_index
+local AwardCheckUnlocks 00018175 eax granted
+local AwardCheckUnlocks 00018234 ecx unlock_count
+local AwardCheckUnlocks 000182CC ecx unlock_count
+local AwardCheckUnlocks 00018376 ecx unlock_count
+local AwardCheckUnlocks 00018448 ecx unlock_count
+local AwardCheckUnlocks 0001849D ecx unlock_count
+local AwardCheckUnlocks 00018297 esi unlock_level
+local AwardCheckUnlocks 000182FA ebp tier_award
+local AwardCheckUnlocks 00018308 edi rank_step
+local AwardCheckUnlocks 0001830D esi tier_rank
+local AwardCheckUnlocks 00018366 esi raised_award
+local MissionMessageShow 0001C67F ebp text_number   # the message's text, sound file and urgency; free_slot the free MissionMessages record (its index, then its byte offset); the sound name is copied a char at a time into the record (sound_read from the file name, copy_distance from it to the record's sound); compared_sound is the file name against the three silence names, silent_message the flag it gives HUDScreenShowMessageBox
+local MissionMessageShow 0001C69A ebx sound_file_name
+local MissionMessageShow 0001C6AF ecx urgency
+local MissionMessageShow 0001C7A0 esi free_slot
+local MissionMessageShow 0001C7EB eax sound_read
+local MissionMessageShow 0001C7ED edx copy_distance
+local MissionMessageShow 0001C7F0 ecx sound_char
+local MissionMessageShow 0001C6E1 esi compared_sound
+local MissionMessageShow 0001C6F3 esi compared_sound
+local MissionMessageShow 0001C705 esi compared_sound
+local MissionMessageShow 0001C712 esi silent_message
+local MissionMessageShow 0001C73A esi display_time
+local MissionMessageShow 0001C746 edi portrait_object
+local MissionMessageQueueUpdate 0001C820 eax sound_pending   # sound_pending is MissionMessageSoundPending; the scan over the 24 records (i) keeps the slot (chosen_slot: its index, then byte offset) with the earliest queued_at (earliest_time); sound_file is that record's sound name, compared_sound its silence checks
+local MissionMessageQueueUpdate 0001C82C ebp chosen_slot
+local MissionMessageQueueUpdate 0001C832 esi earliest_time
+local MissionMessageQueueUpdate 0001C886 edx i
+local MissionMessageQueueUpdate 0001C926 ebx sound_file
+local MissionMessageQueueUpdate 0001C931 esi compared_sound
+local MissionMessageQueueUpdate 0001C943 esi compared_sound
+local MissionMessageQueueUpdate 0001C955 esi compared_sound
+local MissionMessageQueueUpdate 0001C962 esi silent_message
+local MissionEndTimerStart 00024AB0 eax end_delay   # end_delay is delay_ms, or the default one when it came negative (4750 ms, 3000 ms with two players)
+local MissionEndTimerStart 00024AB8 edx player_count
+local MissionStatusFlagsRefresh 00024CE0 eax player_handle   # a Players entry
+local MissionFailedVoicePickLine 00025734 eax dead_line_cursor   # each list of file names is walked to its ending 0 to count its lines, then one is picked at random
+local MissionFailedVoicePickLine 0002574F eax alive_line_cursor
+local MissionFailedVoicePickLine 00025762 ecx next_alive_line
+local MissionFailedVoicePickLine 00025728 edi dead_line_count
+local MissionFailedVoicePickLine 0002572A esi alive_line_count
+local MissionFailedVoiceUpdate 000257F6 eax voice_state   # voice_state is MissionFailedVoiceState; failed_screen the MissionFailedScreen the handle names
+local MissionFailedVoiceUpdate 000257DF esi failed_screen
+local ObjectiveEntrySet 00027BF7 ecx was_active   # the objective's active flag before it is made: counted in ObjectiveCount only the first time
+local ObjectiveGetTargetPosition 00027D61 eax carried_game_object   # the object a stand-in node carries, asked for its transform (message 0xF003: position at +0x24, +0x28, +0x2C); target_on is ObjectiveTargetOn, what the function hands back
+local ObjectiveGetTargetPosition 00027DAA ecx carried_position_y
+local ObjectiveGetTargetPosition 00027DAE edx carried_position_z
+local ObjectiveGetTargetPosition 00027DB4 eax target_on
+local MissionMenuCursorMove 000A2562 ebx neighbour_cell   # neighbour_cell is the cell the cursor goes to (an entry of the cell's neighbour table); chapter_level is the level's place in its chapter (two a cell: cell * 2 plus the picture chosen) and candidate_level that place from the chapter's first level; the second round looks at the neighbours of the new cell when its level is not open
+local MissionMenuCursorMove 000A25BD edi chapter_level
+local MissionMenuCursorMove 000A25D8 ebp candidate_level
+local MissionMenuCursorMove 000A261C ecx right_neighbour
+local MissionMenuCursorMove 000A2637 ecx left_neighbour
+local MissionMenuCursorMove 000A2652 ecx up_neighbour
+local MissionMenuCursorMove 000A266B eax down_neighbour
+local MissionMenuCursorMove 000A268E eax neighbour_level
+local MissionMenuCursorMove 000A2717 ecx neighbour_level
+local MissionMenuCursorMove 000A26AE eax fallback_cell
+local MissionSelectMenuUpdate 000A2C3C edi pad3_left_y_pressed   # the stick's pressed flags of each pad, the four moves this frame, the pad port that chooses (Screen port, -1 any) and the first level of the chosen cell
+local MissionSelectMenuUpdate 000A2C42 ebx pad2_left_y_pressed
+local MissionSelectMenuUpdate 000A2C48 edx pad1_left_y_pressed
+local MissionSelectMenuUpdate 000A2C4E ecx pad0_left_y_pressed
+local MissionSelectMenuUpdate 000A2DDE edi pad3_left_x_pressed
+local MissionSelectMenuUpdate 000A2DE4 ebx pad2_left_x_pressed
+local MissionSelectMenuUpdate 000A2DEA edx pad1_left_x_pressed
+local MissionSelectMenuUpdate 000A2DF0 ecx pad0_left_x_pressed
+local MissionSelectMenuUpdate 000A2EA4 ebp move_right
+local MissionSelectMenuUpdate 000A2F5F ebx move_left
+local MissionSelectMenuUpdate 000A2F68 eax move_up
+local MissionSelectMenuUpdate 000A3068 ecx pad_port
+local MissionSelectMenuUpdate 000A32BF ebx cell_first_level
+local MissionSelectMenuUpdate 000A3308 ecx x_pressed
+local MissionSelectMenuUpdate 000A33CE eax y_pressed
+local MissionLogAddText 000A56C8 edx texts_cursor   # walks MissionLogScreen.texts to copy them into the frame's list for MenuListScreenSetTexts
+local MissionMenuScrollBarCreate 000B8CC3 ecx rect_top   # the screen's rectangle copied to the frame, which the label's rectangle is then made from
+local MissionMenuScrollBarCreate 000B8CC7 eax rect_right
+local MissionMenuScrollBarCreate 000B8CCB edi rect_bottom
+local MissionMenuScrollBarDraw 000B8D6D eax header_x   # the left header sprite's x: bar_x + 16
+local MissionMenuItemUpdateScrollOffsets 000E6AD0 edx element_flags   # ScreenElement.flags: 1 chosen
+local MissionMenuScreenElementUpdate 000E6B44 eax pulse   # MissionMenuElement.pulse, stepped each 50 ms
+local MissionMenuScreenElementConstruct 000E6E3B ecx start_word   # ScreenElementStart.own
+local MissionMenuScreenElementDraw 000E6E99 eax rect_left   # the element's rectangle corner; the tiles' positions as float bits for QuadDrawClipped (the first tile's, the second's 8 pixels down and to the right, each with its offsets); pulse_bits the step of the highlight as a float
+local MissionMenuScreenElementDraw 000E6E9C ecx rect_top
+local MissionMenuScreenElementDraw 000E6F1A edi second_y_bits
+local MissionMenuScreenElementDraw 000E6F1E ebx second_x_bits
+local MissionMenuScreenElementDraw 000E6FD2 edi first_x_bits
+local MissionMenuScreenElementDraw 000E6FD6 ebx first_y_bits
+local MissionMenuScreenElementDraw 000E724B edi first_y_bits
+local MissionMenuScreenElementDraw 000E724F ebx first_x_bits
+local MissionMenuScreenElementDraw 000E732D edi second_y_bits
+local MissionMenuScreenElementDraw 000E7331 ebx second_x_bits
+local MissionMenuScreenElementDraw 000E702A ecx pulse_bits
+local MissionMenuScreenElementDraw 000E7377 ecx pulse_bits
+local MissionMenuItemSetColour 000E79BC eax mission_menu_element   # what GameObjectFromHandle gives for the handle
+local MissionMenuItemSetFinishedMark 000E7A3C eax mission_menu_element   # what GameObjectFromHandle gives for the handle
+local StructureReadFromFile 000D81FF eax structure   # the record GameObjectCreateInFile made: its +0x44 is the family's word
+local NamedObjectPoolAcquire 00106EC0 eax first_object   # a row's first object, the crt_stricmp answer, the row's second slot being looked at, the row's count of askers
+local NamedObjectPoolAcquire 00106ED6 eax name_comparison
+local NamedObjectPoolAcquire 00106F12 eax object_slot
+local NamedObjectPoolAcquire 00106F89 eax request_count
+local NamedObjectPoolRelease 00106FB4 ebx pool_row   # the row walked by 8, its slots by 4, the object in a slot, the crt_stricmp answer, the slot being released, a count down from the row's 2
+local NamedObjectPoolRelease 00106FC2 esi row_slot
+local NamedObjectPoolRelease 00106FC4 eax slot_object
+local NamedObjectPoolRelease 00106FD9 eax name_comparison
+local NamedObjectPoolRelease 00106FF9 esi release_slot
+local NamedObjectPoolRelease 00106FFB edi slots_left
+local SceneObjectModelClear 001070D2 esi swap_structure_cursor   # a pointer that starts at the object and moves to its swap_effect_name; the first byte of that name
+local SceneObjectModelClear 0010712D eax swap_effect_first_char
+local ObjectSwapStructureSetPrimaryModel 001071BD eax name_comparison   # crt_stricmp of the model name
+local ObjectSwapStructureSetSecondaryModel 0010729E eax name_comparison   # crt_stricmp of the model name
+local ObjectSwapStructureSetEffectName 0010734C eax object_swap_structure   # the object (+0xD0 its effect name) and the crt_stricmp answer
+local ObjectSwapStructureSetEffectName 00107362 esi effect_name
+local ObjectSwapStructureSetEffectName 0010736A eax name_comparison
+local ObjectSwapStructureSetSwapEffectName 001073AC eax object_swap_structure   # the object (+0x110 its swap effect name) and the crt_stricmp answer
+local ObjectSwapStructureSetSwapEffectName 001073C2 esi swap_effect_name
+local ObjectSwapStructureSetSwapEffectName 001073CA eax name_comparison
+local NamedObjectPoolFindIdle 00107403 esi search_name   # the name asked for, a row's first object, the cache of vcObject look-ups, a slot of the row and what it holds resolved
+local NamedObjectPoolFindIdle 00107410 eax first_object
+local NamedObjectPoolFindIdle 00107426 eax name_comparison
+local NamedObjectPoolFindIdle 0010743E edi cached_handle
+local NamedObjectPoolFindIdle 00107444 ecx cached_record
+local NamedObjectPoolFindIdle 0010744C esi row_slot
+local NamedObjectPoolFindIdle 00107453 eax slot_object
+local NamedObjectPoolFindIdle 0010748C eax slot_record
+local ObjectSwapStructureClone 00107567 ebp clone   # the new object, and the position and matrix words copied into its start frame
+local ObjectSwapStructureClone 001074DD eax position_x
+local ObjectSwapStructureClone 001074E3 ecx position_y
+local ObjectSwapStructureClone 001074EA eax position_z
+local ObjectSwapStructureClone 001074F1 ecx rotation_xx
+local ObjectSwapStructureClone 001074F8 eax rotation_xy
+local ObjectSwapStructureClone 001074FF ecx rotation_xz
+local ObjectSwapStructureClone 00107506 eax rotation_yx
+local ObjectSwapStructureClone 0010750D ecx rotation_yy
+local ObjectSwapStructureClone 00107514 eax rotation_yz
+local ObjectSwapStructureClone 0010751B ecx rotation_zx
+local ObjectSwapStructureClone 00107522 eax rotation_zy
+local ObjectSwapStructureClone 00107529 ecx rotation_zz
+local SceneObjectAttachByName 00107616 ebx effect_record   # the idle effect object resolved, and its particle capacity (+0x178) handed on to vcParticleSystemSetCount
+local SceneObjectAttachByName 0010766E edx particle_capacity
+local ObjectSwapStructureSwap 0010770A edi swap_effect_handle   # what NamedObjectPoolFindIdle found for the swap effect name
+local ObjectSwapStructure_Load 001079A6 ebx object_swap_structure   # the object just made, +0x150 and +0x154 read from the file into it
+local BuildingTypeFindOrAddIndex 00107AD4 edi model_count   # the table walked by record and the name compared by two characters at a time; then the name copied into the new record
+local BuildingTypeFindOrAddIndex 00107AE0 eax model_record
+local BuildingTypeFindOrAddIndex 00107AE5 ecx name_cursor
+local BuildingTypeFindOrAddIndex 00107AE9 esi record_name_cursor
+local BuildingTypeFindOrAddIndex 00107AF0 ebx searched_char
+local BuildingTypeFindOrAddIndex 00107AF2 edx searched_byte
+local BuildingTypeFindOrAddIndex 00107AFC ebx searched_next_char
+local BuildingTypeFindOrAddIndex 00107AFF edx searched_next_byte
+local BuildingTypeFindOrAddIndex 00107B10 ecx name_comparison
+local BuildingTypeFindOrAddIndex 00107B27 esi new_model_count
+local BuildingTypeFindOrAddIndex 00107B4A eax source_cursor
+local BuildingTypeFindOrAddIndex 00107B51 edx copy_offset
+local BuildingTypeFindOrAddIndex 00107B53 ecx copied_char
+local BuildingSetMarkerHidden 00107E86 eax child_object   # the object the building carries, resolved from its child handle
+local BuildingInitNodeTransforms 00107F27 edx cached_handle   # the vcObject look-up cache, the scene's main object resolved, the byte offset of a group (0x138 each) and a pointer to a stage's gone byte (0x20 each)
+local BuildingInitNodeTransforms 00107F81 ebp main_multi_sub
+local BuildingInitNodeTransforms 00107FC7 edx group_offset
+local BuildingInitNodeTransforms 00107FC9 ecx stage_gone
+local BuildingClearNodeFlags 001080A7 edx building_model   # the BuildingModel of the building's type_index and the look-up cache
+local BuildingClearNodeFlags 001080AD esi cached_handle
+local BuildingTakeDamage 00108197 esi building_model   # the model of the building, its main object resolved in place (handle then record), the 0xF001 data (twice: the copies the chatter and the damage read), who hit, the nodes' loop (model node, bone, stage under test), the three variant chains (variant minus 1, minus 2) that pick an effect, the vectors/points of a node turned to the world for each effect, and the group flags of the stage broken and of the stage it turns into
+local BuildingTakeDamage 0010821A eax main_object_ref
+local BuildingTakeDamage 00108236 ebp main_multi_sub
+local BuildingTakeDamage 00108229 ecx damage_record
+local BuildingTakeDamage 001082B0 eax attacker_handle
+local BuildingTakeDamage 001082BB eax attacker
+local BuildingTakeDamage 001082E1 eax node_count
+local BuildingTakeDamage 001082E4 edx model_node
+local BuildingTakeDamage 001082E7 esi node_index
+local BuildingTakeDamage 001082EB ecx stage
+local BuildingTakeDamage 00108374 eax next_index
+local BuildingTakeDamage 0010848F eax chunk_variant_less_one
+local BuildingTakeDamage 001084B5 eax chunk_variant_less_two
+local BuildingTakeDamage 001084F1 eax node_vectors
+local BuildingTakeDamage 00108585 eax glass_variant_less_one
+local BuildingTakeDamage 00108588 eax glass_variant_less_two
+local BuildingTakeDamage 001085DE eax glass_made
+local BuildingTakeDamage 001085F3 edi explosion_vector
+local BuildingTakeDamage 00108660 eax explosion_variant_less_one
+local BuildingTakeDamage 00108663 eax explosion_variant_less_two
+local BuildingTakeDamage 001086CF edi smoke_vector
+local BuildingTakeDamage 00108718 eax model_point
+local BuildingTakeDamage 0010871C ebx bone_matrix
+local BuildingTakeDamage 00108720 ecx local_point
+local BuildingTakeDamage 00108783 eax world_point
+local BuildingTakeDamage 0010878A ebx rotation_for_point
+local BuildingTakeDamage 0010878E ecx source_model_point
+local BuildingTakeDamage 001087ED eax world_direction
+local BuildingTakeDamage 001087F1 ebx rotation_for_direction
+local BuildingTakeDamage 001087F5 ecx local_normal
+local BuildingTakeDamage 00108867 eax smoke_variant_less_one
+local BuildingTakeDamage 0010886A eax smoke_variant_less_two
+local BuildingTakeDamage 001088D9 eax hit_group_flags
+local BuildingTakeDamage 001088E5 edi hit_flag_bits
+local BuildingTakeDamage 001088ED edx next_node
+local BuildingTakeDamage 001088FE eax next_group_flags
+local BuildingTakeDamage 00108904 esi next_flag_bits
+local BuildingTakeDamage 0010890C ecx broken_stage
+local BuildingTakeDamage 00108915 eax next_stage
+local BuildingTakeDamage 0010893D esi chatter_damage_record
+local BuildingTakeDamage 00108944 eax hitter_handle
+local BuildingTakeDamage 0010894F eax hitter
+local BuildingDestroyChildObject 00108990 edx cached_handle   # as BuildingInitNodeTransforms
+local BuildingDestroyChildObject 001089E8 edi main_multi_sub
+local BuildingDestroyChildObject 00108A31 edx group_offset
+local BuildingDestroyChildObject 00108A33 ecx stage_gone
+local ModelUpdateSubObjectTransforms 00108ABC eax elapsed   # the ms since the fall began, the model, the building's falling position, the group walked by its node entry, the stage (+8 its angles, +0x14 its spin) and the node's rest angles, the kept node's drop
+local ModelUpdateSubObjectTransforms 00108ABE edi building_model
+local ModelUpdateSubObjectTransforms 00108B13 eax fall_position
+local ModelUpdateSubObjectTransforms 00108B82 esi group_node_entry
+local ModelUpdateSubObjectTransforms 00108B93 edx stage_offset
+local ModelUpdateSubObjectTransforms 00108BA1 edi stage
+local ModelUpdateSubObjectTransforms 00108BA9 ebx stage_angles
+local ModelUpdateSubObjectTransforms 00108BBB eax node_pitch_slot
+local ModelUpdateSubObjectTransforms 00108C3A ebx stage_spin
+local ModelUpdateSubObjectTransforms 00108C3E ecx current_angles
+local ModelUpdateSubObjectTransforms 00108C42 eax updated_angles
+local ModelUpdateSubObjectTransforms 00108C74 ecx index_bias
+local ModelUpdateSubObjectTransforms 00108CC9 ecx kept_position
+local ModelUpdateSubObjectTransforms 00108CCD eax drop_position
+local ModelUpdateSubObjectTransforms 00108D2F eax bounds_result
+local BuildingStateMachineInitialize 00108D72 ebx building_model   # the model, the main object's first hit box (+0x1840 and +0x184C) moved to the world for BuildingCreateBlasts, the random spread of each group's stage, and the effects made along four vectors of the model's first node
+local BuildingStateMachineInitialize 00108D74 edx cached_handle
+local BuildingStateMachineInitialize 00108EBD edx main_multi_sub
+local BuildingStateMachineInitialize 00108E2A edi group_node_entry
+local BuildingStateMachineInitialize 00108E2D ebp index_bias
+local BuildingStateMachineInitialize 00108E56 ecx stage_offset
+local BuildingStateMachineInitialize 00108EE3 ebx model_box_min
+local BuildingStateMachineInitialize 00108F21 ebx model_box_max
+local BuildingStateMachineInitialize 00108EEE eax blast_box_min
+local BuildingStateMachineInitialize 00108F2C eax blast_box_max
+local BuildingStateMachineInitialize 00108F4D eax rotation_yy
+local BuildingStateMachineInitialize 00108F50 ecx rotation_zy
+local BuildingStateMachineInitialize 00108F91 eax chunk_variant_less_one
+local BuildingStateMachineInitialize 00108F94 eax chunk_variant_less_two
+local BuildingStateMachineInitialize 00108FCA eax blast_variant_less_one
+local BuildingStateMachineInitialize 00108FCD eax blast_variant_less_two
+local BuildingStateMachineInitialize 0010902C ebp vector_offset
+local BuildingStateMachineInitialize 0010903F edi model_nodes
+local BuildingStateMachineInitialize 00109052 eax world_point
+local BuildingStateMachineInitialize 0010905A ecx local_point
+local BuildingStateMachineInitialize 001090BD eax world_direction
+local BuildingStateMachineInitialize 001090C1 ebx building_rotation
+local BuildingStateMachineInitialize 001090C5 ecx local_normal
+local BuildingStateMachineInitialize 00109130 eax smoke_variant_less_one
+local BuildingStateMachineInitialize 00109133 eax smoke_variant_less_two
+local Building_SpawnModelNodeObjects 00109246 eax main_multi_sub   # the scene's main object resolved, the node of the next group, where it sits in the building and how many pieces (variant 3 minus 1, minus 2) BuildingCreateBlasts scatters
+local Building_SpawnModelNodeObjects 0010923C esi cached_handle
+local Building_SpawnModelNodeObjects 001092DA esi group_node
+local Building_SpawnModelNodeObjects 00109320 ebx node_offset
+local Building_SpawnModelNodeObjects 00109328 eax node_position
+local Building_SpawnModelNodeObjects 0010934D eax blast_variant_less_one
+local Building_SpawnModelNodeObjects 00109350 eax blast_variant_less_two
+local BuildingLoadFinalize 001093D9 esi building_model   # the model, the look-up cache, the group walked by its group_gone byte, the stage tried, and the stage it turns into
+local BuildingLoadFinalize 001093DB edx cached_handle
+local BuildingLoadFinalize 0010951B eax group_bias
+local BuildingLoadFinalize 0010951D ebx group_gone_entry
+local BuildingLoadFinalize 0010952F esi stage
+local BuildingLoadFinalize 0010955C ecx group_gone_count
+local BuildingLoadFinalize 00109589 ecx next_index
+local BuildingLoadFinalize 001095A0 eax next_stage
+local BuildingLoadFinalize 001095D0 edx next_group_flags
+local BuildingLoadFinalize 001095EE ecx group_gone_bound
+local FormationUnitSetNodeTransform 001096CB eax scene_ref   # the scene handle resolved in place, its main object, and the formation group's flags word in the scene's groups
+local FormationUnitSetNodeTransform 001096D3 edi scene_record
+local FormationUnitSetNodeTransform 001096D5 eax main_object_ref
+local FormationUnitSetNodeTransform 001096F8 eax formation_group_flags
+local FormationUnitSetNodeTransform 00109711 eax groups
+local FormationUnitSetNodeTransform 00109717 edx group_offset
+local BuildingBuildStagesFromModel 001097AD eax building_model   # the model's bones read one by one: the bone name matched with "RUB" and "shadow" and its group name compared and copied into the table of eight, the stage table of group by step, then the stage hit points, nexts and each node's heights and points from its group's bounds
+local BuildingBuildStagesFromModel 001097BB eax name_slot
+local BuildingBuildStagesFromModel 001097C2 ecx names_left
+local BuildingBuildStagesFromModel 001097EB edx cached_handle
+local BuildingBuildStagesFromModel 001097F5 eax main_multi_sub
+local BuildingBuildStagesFromModel 001098B0 esi bone
+local BuildingBuildStagesFromModel 001098C5 eax rub_match
+local BuildingBuildStagesFromModel 00109906 eax shadow_match
+local BuildingBuildStagesFromModel 00109940 edi group_name
+local BuildingBuildStagesFromModel 0010994B esi group_name_cursor
+local BuildingBuildStagesFromModel 0010994D eax bone_name_cursor
+local BuildingBuildStagesFromModel 00109950 edx bone_char
+local BuildingBuildStagesFromModel 00109952 ecx bone_byte
+local BuildingBuildStagesFromModel 0010995C edx bone_next_char
+local BuildingBuildStagesFromModel 0010995F ecx bone_next_byte
+local BuildingBuildStagesFromModel 00109970 eax name_comparison
+local BuildingBuildStagesFromModel 001099A7 eax counted_model
+local BuildingBuildStagesFromModel 001099B2 eax name_source
+local BuildingBuildStagesFromModel 001099B7 ecx copied_char
+local BuildingBuildStagesFromModel 001099C1 eax step
+local BuildingBuildStagesFromModel 001099C5 ecx node_number
+local BuildingBuildStagesFromModel 001099C9 edx table_index
+local BuildingBuildStagesFromModel 001099CE eax scene_record
+local BuildingBuildStagesFromModel 001099F5 edx stage_group
+local BuildingBuildStagesFromModel 001099F9 esi group_offset
+local BuildingBuildStagesFromModel 00109A07 eax group_flags
+local BuildingBuildStagesFromModel 001099D8 ecx later_stage_group
+local BuildingBuildStagesFromModel 001099EA eax later_group_flags
+local BuildingBuildStagesFromModel 001098D8 ecx rubble_scene_record
+local BuildingBuildStagesFromModel 00109A25 esi loop_group_offset
+local BuildingBuildStagesFromModel 00109A29 edx stage_group_now
+local BuildingBuildStagesFromModel 00109A3B eax bone_count
+local BuildingBuildStagesFromModel 00109A62 ebx bones_multi_sub
+local BuildingBuildStagesFromModel 00109A76 esi stage_hit_points
+local BuildingBuildStagesFromModel 00109A93 edx stage_next
+local BuildingBuildStagesFromModel 00109B0A edi model_record
+local BuildingBuildStagesFromModel 00109B14 ecx bone_offset
+local BuildingBuildStagesFromModel 00109B16 edx model_node
+local BuildingBuildStagesFromModel 00109B58 edx stage_table_row
+local BuildingBuildStagesFromModel 00109B60 eax first_stage
+local BuildingBuildStagesFromModel 00109B6F ecx step_index
+local BuildingBuildStagesFromModel 00109BB8 ebx heights_multi_sub
+local BuildingBuildStagesFromModel 00109BC8 esi node_top_height
+local BuildingBuildStagesFromModel 00109BF5 edx node_bottom_height
+local BuildingBuildStagesFromModel 00109C50 esi node_pitch_slot
+local BuildingBuildStagesFromModel 00109C89 ebp group_record
+local BuildingBuildStagesFromModel 00109D97 eax center_x
+local BuildingBuildStagesFromModel 00109DAB edx center_x_copy
+local BuildingBuildStagesFromModel 00109E1B eax center_z
+local BuildingBuildStagesFromModel 00109E49 edx center_x_stored
+local BuildingBuildStagesFromModel 00109E67 ecx center_x_loaded
+local BuildingBuildStagesFromModel 00109E7F eax bounds_max_z
+local BuildingBuildStagesFromModel 00109EC1 ecx loop_multi_sub
+local BuildingBuildStagesFromModel 00109ECB edx last_group_offset
+local BuildingBuildStagesFromModel 00109EFF eax bone_count_end
+local BuildingBuildStagesFromModel 00109D17 edx bone_position_y
+local BuildingBuildStagesFromModel 00109D21 ecx bone_position_z
+local BuildingCreateFromName 00109FCF eax name_comparison   # crt_stricmp against the dummy target's name
+local BuildingCreateFromDescriptor 0010A02B eax position_x   # the building's position and matrix words copied into the new object's start frame
+local BuildingCreateFromDescriptor 0010A031 ecx position_y
+local BuildingCreateFromDescriptor 0010A038 eax position_z
+local BuildingCreateFromDescriptor 0010A03F ecx rotation_xx
+local BuildingCreateFromDescriptor 0010A046 eax rotation_xy
+local BuildingCreateFromDescriptor 0010A04D ecx rotation_xz
+local BuildingCreateFromDescriptor 0010A054 eax rotation_yx
+local BuildingCreateFromDescriptor 0010A05B ecx rotation_yy
+local BuildingCreateFromDescriptor 0010A062 eax rotation_yz
+local BuildingCreateFromDescriptor 0010A069 ecx rotation_zx
+local BuildingCreateFromDescriptor 0010A070 eax rotation_zy
+local BuildingCreateFromDescriptor 0010A077 ecx rotation_zz
+local Building_Load 0010A357 esi building   # the building just made, its group_gone bytes, the file's version and the one variant a version 2 to 4 file gives all four
+local Building_Load 0010A379 ebx group_gone
+local Building_Load 0010A399 ebx file_version
+local Building_Load 0010A3CE eax variant
+local Building_Register 0010A521 eax new_types   # what crt_malloc gave for the 32 BuildingModel records
+local PlayerProximityTrigger_Load 0002BBFD ebp trigger_handle   # the handle BooleanTrigger_Load made, the trigger it resolves to, and the pointer to its box_min that FileReadBox fills
+local PlayerProximityTrigger_Load 0002BC7B ebp box_min
+local PlayerProximityTrigger_Load 0002BC18 esi player_proximity_trigger
+local PlayerProximityTriggerUpdate 0002BDD0 edx last_handle   # the cache of the last resolved handle, the player then its entity, the cone test, the facing direction copied, and the vectors of the sphere test and of the box test
+local PlayerProximityTriggerUpdate 0002BDDC edi resolved_object
+local PlayerProximityTriggerUpdate 0002C013 edx within_cone
+local PlayerProximityTriggerUpdate 0002C03D edx facing_y
+local PlayerProximityTriggerUpdate 0002C040 eax facing_z
+local PlayerProximityTriggerUpdate 0002C0C3 ecx entity_position
+local PlayerProximityTriggerUpdate 0002C0C7 eax sphere_offset
+local PlayerProximityTriggerUpdate 0002C0F5 ebx offset_left
+local PlayerProximityTriggerUpdate 0002C0F9 ecx offset_right
+local PlayerProximityTriggerUpdate 0002BF1D ebx entity_box_position
+local PlayerProximityTriggerUpdate 0002BF25 eax box_offset
+local PlayerProximityTriggerUpdate 0002BF6E ebx rotated_offset
+local PlayerProximityTriggerUpdate 0002BF76 eax local_position
+local EntityProximityTrigger_Load 0002C292 esi entity_proximity_trigger
+local TriggerCollectWithWatchedNode 0002C370 ebx trigger   # the trigger's record, what Trigger_Collect says changed, kept across the call, and that or'ed with what the watched object's collect says
+local TriggerCollectWithWatchedNode 0002C389 eax trigger_changed
+local TriggerCollectWithWatchedNode 0002C38E edi trigger_changed_kept
+local TriggerCollectWithWatchedNode 0002C395 eax all_changed
+local EntityProximityTriggerUpdate 0002C4BE ecx position_out   # NodeGetObjectPosition's out vector and the trigger's centre it is given, the trigger's state byte, the vectors of the sphere and box tests (of the watched node, and of each live entity), and the walk over the Entity family's types and their pools
+local EntityProximityTriggerUpdate 0002C4C2 edx trigger_center
+local EntityProximityTriggerUpdate 0002C52C eax state_bits
+local EntityProximityTriggerUpdate 0002C4F7 ecx watched_position
+local EntityProximityTriggerUpdate 0002C4FB eax watched_sphere_offset
+local EntityProximityTriggerUpdate 0002C60A ecx watched_box_position
+local EntityProximityTriggerUpdate 0002C60E eax watched_box_offset
+local EntityProximityTriggerUpdate 0002C80A edi entity_type
+local EntityProximityTriggerUpdate 0002C815 eax entries_made
+local EntityProximityTriggerUpdate 0002C833 eax entry_handle
+local EntityProximityTriggerUpdate 0002C8B0 eax sphere_offset
+local EntityProximityTriggerUpdate 0002C8DE ebx offset_left
+local EntityProximityTriggerUpdate 0002C8E2 ecx offset_right
+local EntityProximityTriggerUpdate 0002C94C eax box_offset
+local EntityProximityTriggerUpdate 0002C97A ebx box_offset_left
+local EntityProximityTriggerUpdate 0002C97E ecx box_offset_right
+local EntityProximityTriggerUpdate 0002CA5F ecx next_type_index
+local OnWeaponHitTrigger_Load 000A0EA1 esi on_weapon_hit_trigger   # the trigger's record, and the pointer to its weapon_kind that is read and then clamped at 0
+local OnWeaponHitTrigger_Load 000A0EBA edi weapon_kind
+local BooleanTrigger_Load 000D32B0 edi trigger
+local Trigger_Collect 000D3342 eax trigger   # the trigger, the or of what its listed triggers' collects say changed, and the walk of its list
+local Trigger_Collect 000D333B ebx any_changed
+local Trigger_Collect 000D3356 esi listed_handle
+local Trigger_Collect 000D336B edi listed_trigger
+local TriggerDestroyTree 000D33EB eax owner_family   # bits 18 to 22 of the owner's handle (8 a Boolean trigger, 7 a component), and the Boolean trigger's record
+local TriggerDestroyTree 000D33FB eax owner_trigger
+local HasLOSTriggerEvaluate 0010213A eax watcher_family   # the watcher's family, the entity it is, or the walk of a spawn group's members
+local HasLOSTriggerEvaluate 0010214A eax watcher_entity
+local HasLOSTriggerEvaluate 001021CD edi member_cursor
+local HasLOSTriggerEvaluate 001021DA eax member_handle
+local HasLOSTriggerEvaluate 001021E8 eax member_entity
+local HasLOSTrigger_Load 00102380 edi has_los_trigger
+local OnRandomValueTriggerEvaluate 00102475 eax state_bits   # the trigger's state byte; vcRandom() % 100
+local OnRandomValueTriggerEvaluate 00102470 edx random_percent
+local EntityToEntityProximityTriggerInit 0010262C edi name_cursor   # where the copy of the name's text goes (rep movs, then its tail)
+local EntityToEntityProximityTrigger_Load 001028F0 esi entity_to_entity_proximity_trigger
+local EntityToEntityProximityTrigger_CheckProximity 00102976 eax pair_kind   # pair_kind (then less one for the switch) says what the two are; each case walks the members of the group (own_part + 0x18, their handles, with the alive flags 0x194 further) against the lone object or the other group's
+local EntityToEntityProximityTrigger_CheckProximity 001029AB edi first_entity
+local EntityToEntityProximityTrigger_CheckProximity 001029C9 eax second_entity
+local EntityToEntityProximityTrigger_CheckProximity 00102A2C edi pair_entity
+local EntityToEntityProximityTrigger_CheckProximity 00102A4A eax pair_structure
+local EntityToEntityProximityTrigger_CheckProximity 00102ABE esi lone_entity
+local EntityToEntityProximityTrigger_CheckProximity 00102AEF edi group_member_slot
+local EntityToEntityProximityTrigger_CheckProximity 00102AFC eax group_member_handle
+local EntityToEntityProximityTrigger_CheckProximity 00102B06 eax group_member
+local EntityToEntityProximityTrigger_CheckProximity 00102B99 esi lone_structure
+local EntityToEntityProximityTrigger_CheckProximity 00102BCA edi members_slot
+local EntityToEntityProximityTrigger_CheckProximity 00102BDA eax members_handle
+local EntityToEntityProximityTrigger_CheckProximity 00102BE4 eax members_entity
+local EntityToEntityProximityTrigger_CheckProximity 00102C8D ebp first_group_slot
+local EntityToEntityProximityTrigger_CheckProximity 00102C9E eax first_group_handle
+local EntityToEntityProximityTrigger_CheckProximity 00102CA9 esi first_group_entity
+local EntityToEntityProximityTrigger_CheckProximity 00102CC2 edi second_group_slot
+local EntityToEntityProximityTrigger_CheckProximity 00102CCF eax second_group_handle
+local EntityToEntityProximityTrigger_CheckProximity 00102CD9 eax second_group_entity
+local EntityToEntityProximityTrigger_CheckProximity 00102D29 eax first_group_next
+local OnAITargetTrigger_Load 001033F0 esi on_ai_target_trigger   # the trigger's record, and the pointer to its target_type that is read and then tested
+local OnAITargetTrigger_Load 00103404 ebx target_type
+local KeyValCompareTriggerUpdate 0010354E eax right_value   # the right side: the number, or the count of the counter it names; the comparison less one, the switch's index
+local KeyValCompareTriggerUpdate 00103566 ecx comparison_index
+local KeyValCompareTrigger_Load 001036B0 esi key_val_compare_trigger
+local SpawnLevelQuotaTriggerUpdate 001037D6 esi spawn_group_type   # Node family's type 15 (SpawnGroupNode), its entries made, and each entry's handle
+local SpawnLevelQuotaTriggerUpdate 001037D9 ebx entries_made
+local SpawnLevelQuotaTriggerUpdate 001037F4 eax entry_handle
+local SpawnLevelQuotaTrigger_Load 00103920 edi spawn_level_quota_trigger
+local ItemHeldTriggerUpdate 00103A19 edx last_handle   # the first player's entity (its carried at +0x190), and whether it carries the item (any, with item_handle 0)
+local ItemHeldTriggerUpdate 00103A4E eax player_entity
+local ItemHeldTriggerUpdate 00103A85 eax carrying
+local ItemHeldTrigger_Load 00103BA2 edi item_held_trigger
+local BooleanORTriggerStateEvaluate 00103CCF eax child_state_bits   # the low byte of the state word a listed trigger answered 0x1F40 with
+local EntityHealthTriggerMatchCondition 00103E5C eax watched_family   # bits 18 to 22 of the watched handle (2 an entity, 0xB a node)
+local EntityHealthTrigger_CheckCondition 00103F11 ebx watched_gone   # watched_gone: a watched thing that is gone counts as under; the family of the watched handle (1 player, 2 entity, 5 structure, 6 item, 0xB node); what each family's record holds the hit points in
+local EntityHealthTrigger_CheckCondition 00103F31 ecx watched_family
+local EntityHealthTrigger_CheckCondition 00103F82 ebp player
+local EntityHealthTrigger_CheckCondition 00103FA9 eax player_entity_handle
+local EntityHealthTrigger_CheckCondition 00103F55 edi entity
+local EntityHealthTrigger_CheckCondition 00103F70 edx entity_handle
+local EntityHealthTrigger_CheckCondition 00103FF4 edi structure
+local EntityHealthTrigger_CheckCondition 0010410D edi item
+local EntityHealthTrigger_CheckCondition 0010402C edx hit_points
+local EntityHealthTrigger_Load 001042A9 edi entity_health_trigger   # the trigger's record, the pointer to its percent that is turned from hit points into a percentage, and the object of the watched handle read
+local EntityHealthTrigger_Load 001042BC ebx percent
+local EntityHealthTrigger_Load 001042FD eax watched_object
+local BooleanANDTrigger_Update 00104BDF eax child_state_bits   # the low byte of the state word a listed trigger answered 0x1F40 with
+local SpawnStateTrigger_StateMachine 00104510 edx game_object_entry   # the entry the state machine is given (arg0) and its handle (the entry's first word)
+local SpawnStateTrigger_StateMachine 00104518 ecx handle
+local SpawnStateTrigger_Load 001045E2 esi spawn_state_trigger
+local OnTimeTrigger_Update 001046E4 edi timer_slot   # the timer's number, or the one the owning component's timers (+0xA04) hold at it; the component that holds the trigger
+local OnTimeTrigger_Update 0010470B eax component
+local OnTimeTrigger_Load 00104872 esi on_time_trigger
+local ObjectiveStateTrigger_Load 00104AD1 esi objective_state_trigger   # the trigger's record, and the pointer to its succeeded word (version 0's: state is made from it)
+local ObjectiveStateTrigger_Load 00104AEE ebx succeeded
