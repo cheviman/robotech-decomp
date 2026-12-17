@@ -3434,7 +3434,7 @@ void MissionBoundaryElement_Register(uint32_t family)
    via GameObjectFromHandle) and scales it from FLOAT_AT(0x2A7200) when Players(1) is 0. */
 void PackArmorBarInit(uint32_t handle, uint32_t element_start, uint32_t element, uint32_t entry)
 {
-	uint32_t entity = 0, game_object_entry = 0, ignored = 0, ignored_3 = 0, last_handle = 0, last_object = 0, own_handle = 0, own_handle_2 = 0, player = 0, player_handle = 0, screen_element_start = 0, veritech_pack_armor_index = 0;
+	uint32_t entity = 0, game_object_entry = 0, ignored = 0, ignored_3 = 0, last_handle = 0, last_object = 0, own_handle = 0, own_handle_2 = 0, pack = 0, player = 0, player_handle = 0, screen_element_start = 0;
 
 	game_object_entry = entry;
 	screen_element_start = element_start;
@@ -3457,22 +3457,22 @@ void PackArmorBarInit(uint32_t handle, uint32_t element_start, uint32_t element,
 		last_object = GameObjectLastObject;
 		player = last_object;
 	}
-	if (MEM32(player + 0x44u) != last_handle)
+	if (Player_entity_handle(player) != last_handle)
 	{
 		player_handle = PackArmorBarElement_player_handle(element);
 		if (player_handle != last_handle)
 			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_3);
 		else
 			player = last_object;
-		GameObjectFromHandle(MEM32(player + 0x44u), &entity, &ignored, &ignored_3);
+		GameObjectFromHandle(Player_entity_handle(player), &entity, &ignored, &ignored_3);
 	}
 	else
 		entity = last_object;
-	if (entity != 0u && MEM32(entity) != 0u && Players(1) == 0u)
+	if (entity != 0u && Entity_spec(entity) != 0u && Players(1) == 0u)
 	{
-		veritech_pack_armor_index = MEM32(entity + 0x180u);
-		if (FLOAT_AT(veritech_pack_armor_index * 4u + VeritechPackArmor_VA) > 2.5e+04)
-			PackArmorBarElement_bar_height(element) = (float)x87_round(x87_round(x87_round(FLOAT_AT(veritech_pack_armor_index * 4u + VeritechPackArmor_VA) * 4e-05f) * 75.0) + (double)vcSprite_height(PackArmorBarFrameBodySprite_VA));
+		pack = Entity_pack(entity);
+		if (FLOAT_AT(pack * 4u + VeritechPackArmor_VA) > 2.5e+04)
+			PackArmorBarElement_bar_height(element) = (float)x87_round(x87_round(x87_round(FLOAT_AT(pack * 4u + VeritechPackArmor_VA) * 4e-05f) * 75.0) + (double)vcSprite_height(PackArmorBarFrameBodySprite_VA));
 	}
 	GameObjectEntry_timer(game_object_entry) = -1;
 }
@@ -3772,20 +3772,20 @@ void FriendlyReticleElementFindTargets(uint32_t time, uint32_t element, uint32_t
 			type_list = MEM32(stack_8 + game_object_family);
 			if (type_list != 0u)
 			{
-				object_count = MEM32(type_list + 0x28u);
+				object_count = GameObjectType_entries_made(type_list);
 				i = 0u;
 				if ((int32_t)object_count > 0)
 				{
 					do
 					{
-						handle = MEM32((MEM32(type_list) + 0x1Cu) * i + MEM32(type_list + 0x24u));
+						handle = MEM32((GameObjectType_size(type_list) + 0x1Cu) * i + GameObjectType_entries(type_list));
 						if ((int32_t)(handle & 0x7F800000u) > 0)
 						{
 							if (handle != GameObjectLastHandle)
 								GameObjectFromHandle(handle, &object, &ignored, &ignored_2);
 							else
 								object = GameObjectLastObject;
-							if (MEM32(object + 0x240u) != 0u)
+							if (Entity_friendly_reticle(object) != 0u)
 							{
 								player = stack_10;
 								EntityLineOfSightClear(object + 8u, PlayerView_camera(Player_view_VA(player)), handle, Player_entity_handle(player), 0x459C4000u, 0x1FFFDu, &line_clear, &i, &handle);
@@ -3820,20 +3820,20 @@ void FriendlyReticleElementFindTargets(uint32_t time, uint32_t element, uint32_t
 		type_list = MEM32(stack_8 + game_object_family);
 		if (type_list != 0u)
 		{
-			object_count = MEM32(type_list + 0x28u);
+			object_count = GameObjectType_entries_made(type_list);
 			i = 0u;
 			if ((int32_t)object_count > 0)
 			{
 				do
 				{
-					handle = MEM32((MEM32(type_list) + 0x1Cu) * i + MEM32(type_list + 0x24u));
+					handle = MEM32((GameObjectType_size(type_list) + 0x1Cu) * i + GameObjectType_entries(type_list));
 					if ((int32_t)(handle & 0x7F800000u) > 0)
 					{
 						if (handle != GameObjectLastHandle)
 							GameObjectFromHandle(handle, &object, &ignored, &ignored_2);
 						else
 							object = GameObjectLastObject;
-						if (MEM32(object + 0x44u) != 0u)
+						if (Structure_family_word(object) != 0u)
 						{
 							player = stack_10;
 							EntityLineOfSightClear(object, PlayerView_camera(Player_view_VA(player)), handle, Player_entity_handle(player), 0x459C4000u, 0x1FFFDu, &line_clear, &i, &handle);
@@ -3954,7 +3954,7 @@ void PositionInterpolateClamped(uint32_t result, uint32_t start_position, uint32
 {
 	uint32_t direction = 0, direction_2 = 0, frame = 0, ignored = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 	uint32_t stack_1FFFF4 = 0, result_2 = 0;
-	double f1 = 0, length = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
+	double length = 0, y = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
@@ -3962,11 +3962,11 @@ void PositionInterpolateClamped(uint32_t result, uint32_t start_position, uint32
 	vector3 = end_position;
 	vector3_2 = start_position;
 	direction_2 = frame;
-	f1 = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(vector3_2));
+	y = x87_round((double)Vector3_y(vector3) - (double)Vector3_y(vector3_2));
 	t1 = x87_round((double)Vector3_z(vector3) - (double)Vector3_z(vector3_2));
-	MEMF(direction_2) = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(vector3_2));
-	MEMF(direction_2 + 4u) = (float)f1;
-	MEMF(direction_2 + 8u) = (float)t1;
+	Vector3_x(direction_2) = (float)x87_round((double)Vector3_x(vector3) - (double)Vector3_x(vector3_2));
+	Vector3_y(direction_2) = (float)y;
+	Vector3_z(direction_2) = (float)t1;
 	VectorNormalize(frame, &ignored, &length);
 	if (!(length < x87_float(max_fraction)))
 		stack_1FFFF4 = max_fraction;
@@ -3975,9 +3975,9 @@ void PositionInterpolateClamped(uint32_t result, uint32_t start_position, uint32
 	direction = frame;
 	vector3_2 = start_position;
 	vector3_3 = result_2;
-	t2 = x87_round(FLOAT_AT(direction + 8u) * x87_float(stack_1FFFF4));
-	t3 = x87_round(x87_round(FLOAT_AT(direction) * x87_float(stack_1FFFF4)) + (double)Vector3_x(vector3_2));
-	t4 = x87_round(x87_round(FLOAT_AT(direction + 4u) * x87_float(stack_1FFFF4)) + (double)Vector3_y(vector3_2));
+	t2 = x87_round((double)Vector3_z(direction) * x87_float(stack_1FFFF4));
+	t3 = x87_round(x87_round((double)Vector3_x(direction) * x87_float(stack_1FFFF4)) + (double)Vector3_x(vector3_2));
+	t4 = x87_round(x87_round((double)Vector3_y(direction) * x87_float(stack_1FFFF4)) + (double)Vector3_y(vector3_2));
 	Vector3_z(vector3_3) = (float)x87_round(t2 + (double)Vector3_z(vector3_2));
 	Vector3_x(vector3_3) = (float)t3;
 	Vector3_y(vector3_3) = (float)t4;
@@ -4089,7 +4089,7 @@ typedef volatile struct
 {
 	uint32_t at_0;
 	uint32_t at_4[2];
-	union { uint32_t u; float f; } at_C;
+	float at_C;
 	uint32_t at_10;
 	union { uint32_t u; float f; } at_14;
 } FriendlyReticleElementUpdateTargetSlot_Locals;
@@ -4198,7 +4198,7 @@ void FriendlyReticleElementUpdateTargetSlot(uint32_t element, uint32_t slot, uin
 	EntityGetPosition(entity_handle, frame + 0x18u);
 	CameraProjectToScreen(PlayerView_camera(Player_view_VA(player_3)), frame + 0x18u, frame, frame + 4u);
 	slot_flags_2 = MEM8(element_ptr + 0x2Cu);
-	local->at_C.f = (float)(double)(int32_t)local->at_0;
+	local->at_C = (float)(double)(int32_t)local->at_0;
 	f0 = (double)(int32_t)local->at_4[0];
 	local->at_10 = 0u;
 	local->at_14.f = (float)f0;
@@ -4235,7 +4235,7 @@ void FriendlyReticleElementUpdateTargetSlot(uint32_t element, uint32_t slot, uin
 					PositionInterpolateClamped(frame + 0xCu, slot_position, frame + 0xCu, 0x42A00000u);
 					position_y = local->at_10;
 					position_z = local->at_14.u;
-					MEM32(slot_position) = local->at_C.u;
+					Vector3_x(slot_position) = local->at_C;
 					player_3 = player_4;
 					MEM32(element_ptr + 0x34u) = position_y;
 					MEM32(element_ptr + 0x38u) = position_z;
@@ -4307,21 +4307,21 @@ void FriendlyReticleElementGatherTargets(uint32_t time, uint32_t element)
 					L_0E6184 = type_list == 0u;
 					if (!L_0E6184)
 					{
-						object_count_2 = MEM32(type_list + 0x28u);
+						object_count_2 = GameObjectType_entries_made(type_list);
 						i_2 = 0u;
 						L_0E6184 = (int32_t)object_count_2 <= 0;
 						if (!L_0E6184)
 						{
 							for (;;)
 							{
-								handle = MEM32((MEM32(type_list) + 0x1Cu) * i_2 + MEM32(type_list + 0x24u));
+								handle = MEM32((GameObjectType_size(type_list) + 0x1Cu) * i_2 + GameObjectType_entries(type_list));
 								if ((int32_t)(handle & 0x7F800000u) > 0)
 								{
 									if (handle != GameObjectLastHandle)
 										GameObjectFromHandle(handle, &object, &ignored, &ignored_2);
 									else
 										object = GameObjectLastObject;
-									if (MEM32(object + 0x240u) != 0u)
+									if (Entity_friendly_reticle(object) != 0u)
 									{
 										player_2 = stack_14;
 										EntityLineOfSightClear(object + 8u, PlayerView_camera(Player_view_VA(player_2)), handle, Player_entity_handle(player_2), 0x459C4000u, 0x1FFFDu, &line_clear, &i_2, &handle);
@@ -4379,7 +4379,7 @@ void FriendlyReticleElementGatherTargets(uint32_t time, uint32_t element)
 								break;
 							continue;
 						}
-						object_count_2 = MEM32(type_list + 0x28u);
+						object_count_2 = GameObjectType_entries_made(type_list);
 						i_2 = 0u;
 						if ((int32_t)object_count_2 <= 0)
 						{
@@ -4392,14 +4392,14 @@ void FriendlyReticleElementGatherTargets(uint32_t time, uint32_t element)
 						}
 						for (;;)
 						{
-							handle = MEM32((MEM32(type_list) + 0x1Cu) * i_2 + MEM32(type_list + 0x24u));
+							handle = MEM32((GameObjectType_size(type_list) + 0x1Cu) * i_2 + GameObjectType_entries(type_list));
 							if ((int32_t)(handle & 0x7F800000u) > 0)
 							{
 								if (handle != GameObjectLastHandle)
 									GameObjectFromHandle(handle, &object, &ignored, &ignored_2);
 								else
 									object = GameObjectLastObject;
-								if (MEM32(object + 0x44u) != 0u)
+								if (Structure_family_word(object) != 0u)
 								{
 									player_2 = stack_14;
 									EntityLineOfSightClear(object, PlayerView_camera(Player_view_VA(player_2)), handle, Player_entity_handle(player_2), 0x459C4000u, 0x1FFFDu, &line_clear, &i_2, &handle);
@@ -4445,23 +4445,23 @@ void FriendlyReticleElementGatherTargets(uint32_t time, uint32_t element)
 			type_list_2 = MEM32(stack_8 + game_object_family);
 			if (type_list_2 != 0u)
 			{
-				object_count = MEM32(type_list_2 + 0x28u);
+				object_count = GameObjectType_entries_made(type_list_2);
 				i = 0u;
 				stack_10 = object_count;
 				if ((int32_t)object_count > 0)
 				{
 					do
 					{
-						handle = MEM32((MEM32(type_list_2) + 0x1Cu) * i + MEM32(type_list_2 + 0x24u));
+						handle = MEM32((GameObjectType_size(type_list_2) + 0x1Cu) * i + GameObjectType_entries(type_list_2));
 						if ((int32_t)(handle & 0x7F800000u) > 0)
 						{
 							if (handle != GameObjectLastHandle)
 								GameObjectFromHandle(handle, &object, &ignored, &ignored_2);
 							else
 								object = GameObjectLastObject;
-							if (MEM32(object + 0x240u) != 0u)
+							if (Entity_friendly_reticle(object) != 0u)
 							{
-								flags = vcSceneObjectGetFlags(MEM32(object + 0x194u));
+								flags = vcSceneObjectGetFlags(Entity_model(object));
 								if ((flags & 4u) == 0u)
 								{
 									friendly_reticle_target_index = 0u;
@@ -4505,21 +4505,21 @@ void FriendlyReticleElementGatherTargets(uint32_t time, uint32_t element)
 		type_list_2 = MEM32(stack_8 + game_object_family);
 		if (type_list_2 != 0u)
 		{
-			object_count = MEM32(type_list_2 + 0x28u);
+			object_count = GameObjectType_entries_made(type_list_2);
 			i = 0u;
 			stack_10 = object_count;
 			if ((int32_t)object_count > 0)
 			{
 				do
 				{
-					handle = MEM32((MEM32(type_list_2) + 0x1Cu) * i + MEM32(type_list_2 + 0x24u));
+					handle = MEM32((GameObjectType_size(type_list_2) + 0x1Cu) * i + GameObjectType_entries(type_list_2));
 					if ((int32_t)(handle & 0x7F800000u) > 0)
 					{
 						if (handle != GameObjectLastHandle)
 							GameObjectFromHandle(handle, &object, &ignored, &ignored_2);
 						else
 							object = GameObjectLastObject;
-						if (MEM32(object + 0x44u) != 0u)
+						if (Structure_family_word(object) != 0u)
 						{
 							friendly_reticle_target_index = 0u;
 							do
@@ -5169,7 +5169,7 @@ void PointHistoryAddAndAverage(uint32_t element, uint32_t point)
 	PointHistoryAddAndAverage_Locals *local = NULL;
 	uint8_t tail_bytes = 0;
 	uint32_t count = 0, frame = 0, i = 0, point_count = 0, point_ptr = 0, point_ptr_2 = 0, points = 0, source_ptr = 0, sum = 0, sum_ptr = 0, vector3 = 0;
-	double f0 = 0, f1 = 0, y = 0, t1 = 0, t2 = 0;
+	double f0 = 0, y = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
@@ -5224,11 +5224,11 @@ void PointHistoryAddAndAverage(uint32_t element, uint32_t point)
 			sum = local->at_8.u;
 			point_ptr = local->at_0[1];
 			sum_ptr = local->at_0[0];
-			f1 = x87_round(FLOAT_AT(sum + 4u) + FLOAT_AT(point_ptr + 4u));
-			t1 = x87_round(FLOAT_AT(sum + 8u) + FLOAT_AT(point_ptr + 8u));
-			MEMF(sum_ptr) = (float)x87_round(FLOAT_AT(sum) + FLOAT_AT(point_ptr));
-			MEMF(sum_ptr + 4u) = (float)f1;
-			MEMF(sum_ptr + 8u) = (float)t1;
+			y = x87_round((double)Vector3_y(sum) + (double)Vector3_y(point_ptr));
+			t1 = x87_round((double)Vector3_z(sum) + (double)Vector3_z(point_ptr));
+			Vector3_x(sum_ptr) = (float)x87_round((double)Vector3_x(sum) + (double)Vector3_x(point_ptr));
+			Vector3_y(sum_ptr) = (float)y;
+			Vector3_z(sum_ptr) = (float)t1;
 			point_ptr_2 += 0xCu;
 			i++;
 		} while ((int32_t)i < TargetMarkerElement_point_count(element));
@@ -5238,9 +5238,9 @@ void PointHistoryAddAndAverage(uint32_t element, uint32_t point)
 	local->at_8.f = (float)x87_round(1.0 / f0);
 	sum = local->at_0[1];
 	vector3 = point;
-	y = x87_round(FLOAT_AT(sum + 4u) * x87_float(local->at_8.u));
-	t2 = x87_round(FLOAT_AT(sum + 8u) * x87_float(local->at_8.u));
-	Vector3_x(vector3) = (float)x87_round(FLOAT_AT(sum) * x87_float(local->at_8.u));
+	y = x87_round((double)Vector3_y(sum) * x87_float(local->at_8.u));
+	t2 = x87_round((double)Vector3_z(sum) * x87_float(local->at_8.u));
+	Vector3_x(vector3) = (float)x87_round((double)Vector3_x(sum) * x87_float(local->at_8.u));
 	Vector3_y(vector3) = (float)y;
 	Vector3_z(vector3) = (float)t2;
 	g_esp = g_esp + 0x18u;
@@ -5686,9 +5686,9 @@ void TargetLockDrawBracket(uint32_t lock_index, uint32_t colour, uint32_t view, 
 	lock_slot = lock_index;
 	player_position = entity + 8u;
 	vector3_2 = target_position;
-	f0 = x87_round(FLOAT_AT(player_position) - (double)Vector3_x(vector3_2));
-	f1 = x87_round(FLOAT_AT(player_position + 4u) - (double)Vector3_y(vector3_2));
-	f2 = x87_round(FLOAT_AT(player_position + 8u) - (double)Vector3_z(vector3_2));
+	f0 = x87_round((double)Vector3_x(player_position) - (double)Vector3_x(vector3_2));
+	f1 = x87_round((double)Vector3_y(player_position) - (double)Vector3_y(vector3_2));
+	f2 = x87_round((double)Vector3_z(player_position) - (double)Vector3_z(vector3_2));
 	vector3 = screen_position;
 	stack_18 = float_to_bits((float)fabs((float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2)))))));
 	screen_x = x87_ftol((double)Vector3_x(vector3));
@@ -6654,12 +6654,11 @@ typedef volatile struct
 	uint32_t reticle_count;
 	uint32_t i;
 	uint32_t at_24;
-	uint32_t object_position;
+	uint32_t object_position;    /* Vector3 * */
 	float at_2C;
 	uint32_t at_30;
-	uint32_t at_34;
-	union { uint32_t u; float f; } at_38;
-	uint32_t position_z;
+	float at_34[2];
+	float position_z;
 	float at_40;
 	uint32_t at_44;
 	float at_48;
@@ -6673,9 +6672,10 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 	PickupReticleElement_DrawVisibleReticles_Locals *local = NULL;
 	bool L_0E9EA6 = false;
 	uint32_t carry = 0;
-	uint32_t alive = 0, camera = 0, draw_pulse = 0, ebx = 0, entity = 0, entity_handle = 0, extra_reach = 0, flag_state = 0, flags = 0, frame = 0, game_object_family = 0, game_object_family_2 = 0, grab_reach = 0, handle = 0, i = 0, ignored = 0, ignored_2 = 0, last_handle = 0, line_clear = 0, object = 0, object_count = 0, object_count_2 = 0, object_position = 0, object_position_2 = 0, pickup_reticle_element = 0, pickup_reticle_target_index = 0, player = 0, player_2 = 0, player_3 = 0, player_entity = 0, player_handle = 0, player_handle_2 = 0, position_z = 0, reticle_count = 0, screen_x = 0, screen_y = 0, target = 0, target_2 = 0, time_2 = 0, type_count = 0, type_count_2 = 0, type_index = 0, type_index_2 = 0, type_list = 0, type_list_2 = 0, type_offset = 0;
+	uint32_t alive = 0, camera = 0, draw_pulse = 0, ebx = 0, entity = 0, entity_handle = 0, extra_reach = 0, flag_state = 0, flags = 0, frame = 0, game_object_family = 0, game_object_family_2 = 0, grab_reach = 0, handle = 0, i = 0, ignored = 0, ignored_2 = 0, last_handle = 0, line_clear = 0, object = 0, object_count = 0, object_count_2 = 0, object_position = 0, object_position_2 = 0, pickup_reticle_element = 0, pickup_reticle_target_index = 0, player = 0, player_2 = 0, player_3 = 0, player_entity = 0, player_handle = 0, player_handle_2 = 0, reticle_count = 0, screen_x = 0, screen_y = 0, target = 0, target_2 = 0, time_2 = 0, type_count = 0, type_count_2 = 0, type_index = 0, type_index_2 = 0, type_list = 0, type_list_2 = 0, type_offset = 0;
 	uint32_t player_4 = 0, time_4 = 0;
 	uint32_t t1 = 0, t2 = 0;
+	float position_z = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
 
 	g_esp = g_esp - 0x4Cu;
@@ -6763,7 +6763,7 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 						L_0E9EA6 = true;
 					else
 					{
-						object_count_2 = MEM32(type_list_2 + 0x28u);
+						object_count_2 = GameObjectType_entries_made(type_list_2);
 						i = 0u;
 						local->at_24 = object_count_2;
 						if ((int32_t)object_count_2 <= 0)
@@ -6779,7 +6779,7 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 						}
 						for (;;)
 						{
-							handle = MEM32((MEM32(type_list_2) + 0x1Cu) * i + MEM32(type_list_2 + 0x24u));
+							handle = MEM32((GameObjectType_size(type_list_2) + 0x1Cu) * i + GameObjectType_entries(type_list_2));
 							if ((int32_t)(handle & 0x7F800000u) > 0)
 							{
 								if (handle != GameObjectLastHandle)
@@ -6845,7 +6845,7 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 		type_list = MEM32(local->at_4[1] + game_object_family_2);
 		if (type_list != 0u)
 		{
-			object_count = MEM32(type_list + 0x28u);
+			object_count = GameObjectType_entries_made(type_list);
 			i = 0u;
 			local->at_30 = object_count;
 			local->i = 0u;
@@ -6853,7 +6853,7 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 			{
 				do
 				{
-					handle = MEM32((MEM32(type_list) + 0x1Cu) * i + MEM32(type_list + 0x24u));
+					handle = MEM32((GameObjectType_size(type_list) + 0x1Cu) * i + GameObjectType_entries(type_list));
 					if ((int32_t)(handle & 0x7F800000u) > 0)
 					{
 						if (handle != GameObjectLastHandle)
@@ -6865,7 +6865,7 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 							target_2 = GameObjectLastObject;
 						if ((handle & 0x3F800u) == 0x1800u)
 							local->at_14[1] = 0xFAFF0000u;
-						flags = vcSceneObjectGetFlags(MEM32(target_2 + 0x54u));
+						flags = vcSceneObjectGetFlags(Item_scene(target_2));
 						if ((flags & 4u) == 0u)
 						{
 							pickup_reticle_target_index = 0u;
@@ -6885,29 +6885,29 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 								local->object_position = object_position;
 								object_position_2 = local->object_position;
 								camera = local->at_10.u;
-								f0 = x87_round(FLOAT_AT(object_position_2) - FLOAT_AT(camera));
-								f1 = x87_round(FLOAT_AT(object_position_2 + 4u) - FLOAT_AT(camera + 4u));
-								f2 = x87_round(FLOAT_AT(object_position_2 + 8u) - FLOAT_AT(camera + 8u));
+								f0 = x87_round((double)Vector3_x(object_position_2) - (double)Camera_position(camera)[0]);
+								f1 = x87_round((double)Vector3_y(object_position_2) - (double)Camera_position(camera)[1]);
+								f2 = x87_round((double)Vector3_z(object_position_2) - (double)Camera_position(camera)[2]);
 								local->at_2C = (float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2)))));
-								if ((double)local->at_2C <= 1e+03 && (MEM8(target_2 + 8u) & 2u) == 0u)
+								if ((double)local->at_2C <= 1e+03 && (((uint8_t)Item_flags(target_2)) & 2u) == 0u)
 								{
-									flags = vcSceneObjectGetFlags(MEM32(target_2 + 0x54u));
+									flags = vcSceneObjectGetFlags(Item_scene(target_2));
 									if ((flags & 4u) == 0u)
 									{
-										local->at_34 = MEM32(object_position);
-										local->at_38.u = MEM32(target_2 + 0x10u);
-										position_z = MEM32(target_2 + 0x14u);
-										local->at_38.f = (float)x87_round(x87_float(local->at_38.u) + 0.5);
+										local->at_34[0] = Vector3_x(object_position);
+										local->at_34[1] = Vector3_y(Item_position_VA(target_2));
+										position_z = Vector3_z(Item_position_VA(target_2));
+										local->at_34[1] = (float)x87_round((double)local->at_34[1] + 0.5);
 										local->position_z = position_z;
 										CameraProjectToScreen(PlayerView_camera(Player_view_VA(player_4)), frame + 0x34u, frame, frame + 4u);
 										screen_x = local->at_0;
 										if ((int32_t)screen_x >= 0)
 										{
 											camera = PlayerView_camera(Player_view_VA(player_4));
-											if ((int32_t)screen_x < (int32_t)MEM32(camera + 0x2C8u))
+											if ((int32_t)screen_x < Camera_viewport(camera)[2])
 											{
 												screen_y = local->at_4[0];
-												if ((int32_t)screen_y >= 0 && (int32_t)screen_y < (int32_t)MEM32(camera + 0x2CCu))
+												if ((int32_t)screen_y >= 0 && (int32_t)screen_y < Camera_viewport(camera)[3])
 												{
 													grab_reach = MEM32(MEM32(local->at_14[0] + 0x2C8u) + 0x18u);
 													local->at_40 = (float)(double)(int32_t)local->at_0;
@@ -6917,7 +6917,7 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 													f0 = -2.0;
 													if (grab_reach != 0u)
 														f0 = x87_round(FLOAT_AT(grab_reach) - 2.0);
-													extra_reach = MEM32(MEM32(target_2) + 4u);
+													extra_reach = ItemSpec_radius(Item_spec(target_2));
 													if (extra_reach == 0u)
 														f0 = x87_round(f0 + 75.0);
 													else
@@ -7665,23 +7665,23 @@ void HealthBarInit(uint32_t handle, uint32_t element_start, uint32_t element, ui
 		last_object = GameObjectLastObject;
 		player = last_object;
 	}
-	if (MEM32(player + 0x44u) != last_handle)
+	if (Player_entity_handle(player) != last_handle)
 	{
 		player_handle = HealthBarElement_player_handle(element);
 		if (player_handle != last_handle)
 			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_3);
 		else
 			player = last_object;
-		GameObjectFromHandle(MEM32(player + 0x44u), &entity, &ignored, &ignored_3);
+		GameObjectFromHandle(Player_entity_handle(player), &entity, &ignored, &ignored_3);
 	}
 	else
 		entity = last_object;
 	if (entity != 0u)
 	{
-		entity_spec = MEM32(entity);
+		entity_spec = Entity_spec(entity);
 		if (entity_spec != 0u)
 		{
-			hit_points_ptr = MEM32(entity_spec);
+			hit_points_ptr = EntitySpec_hit_points(entity_spec);
 			if (hit_points_ptr != 0u && FLOAT_AT(hit_points_ptr) > 2.5e+04)
 				HealthBarElement_bar_height(element) = (float)x87_round(x87_round(x87_round(FLOAT_AT(hit_points_ptr) * 4e-05f) * 75.0) + (double)vcSprite_height(HealthBarFrameBodySprite_VA));
 		}
@@ -7727,18 +7727,18 @@ void HealthBarDraw(uint32_t time, uint32_t element)
 	}
 	else
 		entity = player_2;
-	if (entity == 0u || FLOAT_AT(entity + 0x17Cu) > 0.0f)
+	if (entity == 0u || (double)Entity_pack_armor(entity) > 0.0f)
 	{
 		g_esp = g_esp + 0x10u;
 		return;
 	}
-	if (!(FLOAT_AT(entity + 0x174u) < 0.0f))
-		stack_24 = MEMF(entity + 0x174u);
+	if (!((double)Entity_hit_points(entity) < 0.0f))
+		stack_24 = Entity_hit_points(entity);
 	else
 		stack_24 = 0.0f;
 	if (Players(1) != 0u)
 		HealthBarElement_bar_height(element) = (float)x87_round((double)vcSprite_height(HealthBarFrameBodySprite_VA) + 75.0);
-	f0 = x87_round(x87_round(stack_24 / FLOAT_AT(MEM32(MEM32(entity)))) * (double)HealthBarElement_bar_height(element));
+	f0 = x87_round(x87_round(stack_24 / FLOAT_AT(EntitySpec_hit_points(Entity_spec(entity)))) * (double)HealthBarElement_bar_height(element));
 	stack_20 = (float)f0;
 	if (!(f0 >= 95.0))
 	{
@@ -7774,7 +7774,7 @@ void HealthBarDraw(uint32_t time, uint32_t element)
 		else
 			HealthBarElement_drain_time(element) = time_2 + 0x63u;
 	}
-	f1 = x87_round(x87_round((double)HealthBarElement_shown_hp(element) / FLOAT_AT(MEM32(MEM32(entity)))) * (double)HealthBarElement_bar_height(element));
+	f1 = x87_round(x87_round((double)HealthBarElement_shown_hp(element) / FLOAT_AT(EntitySpec_hit_points(Entity_spec(entity)))) * (double)HealthBarElement_bar_height(element));
 	if (!(f1 >= 95.0))
 	{
 		stack_24 = (float)f1;
@@ -7973,23 +7973,23 @@ void SniperChargeGaugeInit(uint32_t handle, uint32_t element_start, uint32_t ent
 		last_object = GameObjectLastObject;
 		player = last_object;
 	}
-	if (MEM32(player + 0x44u) != last_handle)
+	if (Player_entity_handle(player) != last_handle)
 	{
 		player_handle = SniperChargeGaugeElement_player_handle(element);
 		if (player_handle != last_handle)
 			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_3);
 		else
 			player = last_object;
-		GameObjectFromHandle(MEM32(player + 0x44u), &entity, &ignored, &ignored_3);
+		GameObjectFromHandle(Player_entity_handle(player), &entity, &ignored, &ignored_3);
 	}
 	else
 		entity = last_object;
 	if (entity != 0u)
 	{
-		entity_spec = MEM32(entity);
+		entity_spec = Entity_spec(entity);
 		if (entity_spec != 0u)
 		{
-			gun_ammo_ptr = MEM32(entity_spec + 8u);
+			gun_ammo_ptr = EntitySpec_gun_ammo(entity_spec);
 			if (gun_ammo_ptr != 0u && FLOAT_AT(gun_ammo_ptr) > 5e+02)
 				SniperChargeGaugeElement_bar_height(element) = (float)x87_round(x87_round(x87_round(FLOAT_AT(gun_ammo_ptr) * 0.002f) * 65.0) + (double)vcSprite_height(SniperChargeGaugeFrameBodySprite_VA));
 		}
@@ -8266,23 +8266,23 @@ void GunAmmoGaugeElementInit(uint32_t handle, uint32_t element_start, uint32_t e
 		last_object = GameObjectLastObject;
 		player = last_object;
 	}
-	if (MEM32(player + 0x44u) != last_handle)
+	if (Player_entity_handle(player) != last_handle)
 	{
 		player_handle = GunAmmoGaugeElement_player_handle(element);
 		if (player_handle != last_handle)
 			GameObjectFromHandle(player_handle, &player, &ignored, &ignored_3);
 		else
 			player = last_object;
-		GameObjectFromHandle(MEM32(player + 0x44u), &entity, &ignored, &ignored_3);
+		GameObjectFromHandle(Player_entity_handle(player), &entity, &ignored, &ignored_3);
 	}
 	else
 		entity = last_object;
 	if (entity != 0u)
 	{
-		entity_spec = MEM32(entity);
+		entity_spec = Entity_spec(entity);
 		if (entity_spec != 0u)
 		{
-			gun_ammo_ptr = MEM32(entity_spec + 8u);
+			gun_ammo_ptr = EntitySpec_gun_ammo(entity_spec);
 			if (gun_ammo_ptr != 0u && FLOAT_AT(gun_ammo_ptr) > 5e+02)
 				GunAmmoGaugeElement_bar_height(element) = (float)x87_round(x87_round(x87_round(FLOAT_AT(gun_ammo_ptr) * 0.002f) * 65.0) + (double)vcSprite_height(GunAmmoGaugeFrameBodySprite_VA));
 		}
@@ -8927,7 +8927,7 @@ void RadarElementInit(uint32_t element_start, uint32_t element, uint32_t entry, 
 	vc_object_cache_handle = LevelInPlay;
 	if (vc_object_cache_handle == 0u)
 	{
-		MEM32(game_object_entry + 0x18u) = 0xFFFFFFFFu;
+		GameObjectEntry_timer(game_object_entry) = -1;
 		g_esp = g_esp + 0x78u;
 		return;
 	}
@@ -8935,7 +8935,7 @@ void RadarElementInit(uint32_t element_start, uint32_t element, uint32_t entry, 
 	{
 		radar_data = vcObjectCacheData;
 		RadarRange = MEMF(radar_data + 0x11Cu);
-		MEM32(game_object_entry + 0x18u) = 0xFFFFFFFFu;
+		GameObjectEntry_timer(game_object_entry) = -1;
 		g_esp = g_esp + 0x78u;
 		return;
 	}
@@ -8943,7 +8943,7 @@ void RadarElementInit(uint32_t element_start, uint32_t element, uint32_t entry, 
 	{
 		radar_data = 0u;
 		RadarRange = MEMF(radar_data + 0x11Cu);
-		MEM32(game_object_entry + 0x18u) = 0xFFFFFFFFu;
+		GameObjectEntry_timer(game_object_entry) = -1;
 		g_esp = g_esp + 0x78u;
 		return;
 	}
@@ -8952,7 +8952,7 @@ void RadarElementInit(uint32_t element_start, uint32_t element, uint32_t entry, 
 	radar_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = radar_data;
 	RadarRange = MEMF(radar_data + 0x11Cu);
-	MEM32(game_object_entry + 0x18u) = 0xFFFFFFFFu;
+	GameObjectEntry_timer(game_object_entry) = -1;
 	g_esp = g_esp + 0x78u;
 }
 
@@ -9041,10 +9041,10 @@ void GameObjectDrawRadarMarker(uint32_t position, uint32_t element_handle, uint3
 {
 	GameObjectDrawRadarMarker_Locals *local = NULL;
 	uint16_t eax = 0;
-	uint32_t difference = 0, direction = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, last_object = 0, marker_alpha = 0, marker_position = 0, object = 0, offset_x = 0, offset_y = 0, offset_z = 0, offset_z_2 = 0, offset_z_3 = 0, own_position = 0, player_handle = 0, player_object = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0, scaled = 0, vector3 = 0;
+	uint32_t difference = 0, direction = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, last_object = 0, marker_alpha = 0, marker_position = 0, offset_x = 0, offset_y = 0, offset_z = 0, offset_z_2 = 0, offset_z_3 = 0, own_position = 0, player_handle = 0, player_object = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0, scaled = 0, vector3 = 0;
 	uint32_t marker_alpha_2 = 0, stack = 0, stack_78 = 0, proximity_2 = 0, above_2 = 0, marker_color_2 = 0, highlight_2 = 0, model_index_2 = 0;
-	float radar_range = 0, y = 0, z = 0;
-	double f0 = 0, f1 = 0, heading = 0, ignored64 = 0, t1 = 0, t2 = 0;
+	float x = 0, y = 0, z = 0;
+	double f0 = 0, heading = 0, ignored64 = 0, y_2 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0x48u;
 	frame = g_esp;
@@ -9078,15 +9078,15 @@ void GameObjectDrawRadarMarker(uint32_t position, uint32_t element_handle, uint3
 	}
 	else
 		player_object = last_object;
-	if (MEM32(player_object + 0x44u) != last_handle)
+	if (Player_entity_handle(player_object) != last_handle)
 	{
 		player_handle = RadarElement_player_handle(radar_element_2);
 		if (player_handle != last_handle)
 			GameObjectFromHandle(player_handle, &player_object, &ignored, &ignored_2);
 		else
 			player_object = last_object;
-		GameObjectFromHandle(MEM32(player_object + 0x44u), &object, &ignored, &ignored_2);
-		last_object = object;
+		GameObjectFromHandle(Player_entity_handle(player_object), &entity, &ignored, &ignored_2);
+		last_object = entity;
 	}
 	if (last_object == 0u)
 	{
@@ -9101,24 +9101,24 @@ void GameObjectDrawRadarMarker(uint32_t position, uint32_t element_handle, uint3
 	marker_position = frame + 0x18u;
 	own_position = last_object + 8u;
 	difference = frame;
-	f1 = x87_round(FLOAT_AT(marker_position + 4u) - FLOAT_AT(own_position + 4u));
-	t1 = x87_round(FLOAT_AT(marker_position + 8u) - FLOAT_AT(own_position + 8u));
-	MEMF(difference) = (float)x87_round(FLOAT_AT(marker_position) - FLOAT_AT(own_position));
-	MEMF(difference + 4u) = (float)f1;
-	MEMF(difference + 8u) = (float)t1;
+	y_2 = x87_round((double)Vector3_y(marker_position) - (double)Vector3_y(own_position));
+	t1 = x87_round((double)Vector3_z(marker_position) - (double)Vector3_z(own_position));
+	Vector3_x(difference) = (float)x87_round((double)Vector3_x(marker_position) - (double)Vector3_x(own_position));
+	Vector3_y(difference) = (float)y_2;
+	Vector3_z(difference) = (float)t1;
 	if (!(x87_round((double)RadarRange * (double)RadarRange) < x87_round(x87_round(x87_float(local->at_0[2].u) * x87_float(local->at_0[2].u)) + x87_round(x87_float(local->at_0[0].u) * x87_float(local->at_0[0].u)))))
 		f0 = x87_float(local->at_0[1].u);
 	else
 	{
 		VectorNormalize(frame, &ignored_3, &ignored64);
-		radar_range = RadarRange;
+		x = RadarRange;
 		direction = frame;
 		scaled = frame;
-		f1 = x87_round(FLOAT_AT(direction + 4u) * (double)radar_range);
-		t2 = x87_round(FLOAT_AT(direction + 8u) * (double)radar_range);
-		MEMF(scaled) = (float)x87_round(FLOAT_AT(direction) * (double)radar_range);
-		MEMF(scaled + 4u) = (float)f1;
-		MEMF(scaled + 8u) = (float)t2;
+		y_2 = x87_round((double)Vector3_y(direction) * (double)x);
+		t2 = x87_round((double)Vector3_z(direction) * (double)x);
+		Vector3_x(scaled) = (float)x87_round((double)Vector3_x(direction) * (double)x);
+		Vector3_y(scaled) = (float)y_2;
+		Vector3_z(scaled) = (float)t2;
 		f0 = 0.0f;
 		local->at_0[1].f = (float)f0;
 	}
@@ -9219,7 +9219,9 @@ void GameObjectDrawRadarMarker(uint32_t position, uint32_t element_handle, uint3
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	float at_0;
+	union { uint32_t u; float f; } at_4;
+	float at_8;
 	uint32_t at_C[3];
 } RadarElementDrawContacts_Locals;
 
@@ -9231,11 +9233,11 @@ typedef volatile struct
 void RadarElementDrawContacts(uint32_t element_handle, uint32_t proximity)
 {
 	RadarElementDrawContacts_Locals *local = NULL;
-	uint32_t contact_position = 0, difference = 0, difference_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, last_object = 0, missile = 0, missile_handle = 0, missile_slot = 0, model = 0, object = 0, own_position = 0, player = 0, player_handle = 0, player_object = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0, radar_player = 0, rotated = 0, rotation = 0, slot_ptr = 0;
+	uint32_t contact_position = 0, difference = 0, difference_2 = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, last_object = 0, missile = 0, missile_handle = 0, missile_slot = 0, model = 0, own_position = 0, player = 0, player_handle = 0, player_object = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0, radar_player = 0, rotated = 0, rotation = 0, slot_ptr = 0;
 	uint32_t stack = 0, proximity_2 = 0, element_handle_2 = 0;
 	float stack_4C = 0;
 	uint32_t t6 = 0;
-	double f1 = 0, heading_2 = 0, ignored64 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
+	double heading_2 = 0, ignored64 = 0, y = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
 	g_esp = g_esp - 0x3Cu;
 	frame = g_esp;
@@ -9275,19 +9277,19 @@ void RadarElementDrawContacts(uint32_t element_handle, uint32_t proximity)
 	}
 	else
 		player_object = last_object;
-	if (MEM32(player_object + 0x44u) != last_handle)
+	if (Player_entity_handle(player_object) != last_handle)
 	{
 		player_handle = RadarElement_player_handle(radar_element_2);
 		if (player_handle != last_handle)
 			GameObjectFromHandle(player_handle, &player_object, &ignored, &ignored_2);
 		else
 			player_object = last_object;
-		GameObjectFromHandle(MEM32(player_object + 0x44u), &object, &ignored, &ignored_2);
-		last_object = object;
+		GameObjectFromHandle(Player_entity_handle(player_object), &entity, &ignored, &ignored_2);
+		last_object = entity;
 	}
 	if (last_object != 0u)
 	{
-		missile_slot = EntityOldestIncomingMissileSlot(MEM32(radar_player + 0x44u), last_object);
+		missile_slot = EntityOldestIncomingMissileSlot(Player_entity_handle(radar_player), last_object);
 		if ((int32_t)missile_slot < 0)
 		{
 			g_esp = g_esp + 0x3Cu;
@@ -9304,17 +9306,17 @@ void RadarElementDrawContacts(uint32_t element_handle, uint32_t proximity)
 					GameObjectFromHandle(missile_handle, &missile, &ignored, &ignored_2);
 				else
 					missile = GameObjectLastObject;
-				local->at_0[0] = MEM32(missile + 8u);
-				local->at_0[1] = MEM32(missile + 0xCu);
-				local->at_0[2] = MEM32(missile + 0x10u);
+				local->at_0 = Entity_position(missile)[0];
+				local->at_4.f = Entity_position(missile)[1];
+				local->at_8 = Entity_position(missile)[2];
 				contact_position = frame;
 				own_position = last_object + 8u;
 				difference_2 = frame + 0xCu;
-				f1 = x87_round(FLOAT_AT(contact_position + 4u) - FLOAT_AT(own_position + 4u));
-				t1 = x87_round(FLOAT_AT(contact_position + 8u) - FLOAT_AT(own_position + 8u));
-				MEMF(difference_2) = (float)x87_round(FLOAT_AT(contact_position) - FLOAT_AT(own_position));
-				MEMF(difference_2 + 4u) = (float)f1;
-				MEMF(difference_2 + 8u) = (float)t1;
+				y = x87_round((double)Vector3_y(contact_position) - (double)Vector3_y(own_position));
+				t1 = x87_round((double)Vector3_z(contact_position) - (double)Vector3_z(own_position));
+				Vector3_x(difference_2) = (float)x87_round((double)Vector3_x(contact_position) - (double)Vector3_x(own_position));
+				Vector3_y(difference_2) = (float)y;
+				Vector3_z(difference_2) = (float)t1;
 				heading_2 = MatrixGetForwardHeading(last_object + 0x30u);
 				stack_4C = (float)heading_2;
 				player_handle = RadarElement_player_handle(radar_element_2);
@@ -9328,15 +9330,15 @@ void RadarElementDrawContacts(uint32_t element_handle, uint32_t proximity)
 				rotated = frame;
 				rotation = frame + 0x18u;
 				difference = frame + 0xCu;
-				t2 = x87_round(FLOAT_AT(rotation + 0x18u) * FLOAT_AT(difference + 8u));
-				t3 = x87_round(FLOAT_AT(rotation + 0x1Cu) * FLOAT_AT(difference + 8u));
-				f1 = x87_round(t3 + x87_round(x87_round(FLOAT_AT(rotation + 0x10u) * FLOAT_AT(difference + 4u)) + x87_round(FLOAT_AT(rotation + 4u) * FLOAT_AT(difference))));
-				t4 = x87_round(FLOAT_AT(rotation + 0x20u) * FLOAT_AT(difference + 8u));
-				t5 = x87_round(t4 + x87_round(x87_round(FLOAT_AT(rotation + 0x14u) * FLOAT_AT(difference + 4u)) + x87_round(FLOAT_AT(rotation + 8u) * FLOAT_AT(difference))));
-				MEMF(rotated) = (float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(rotation + 0xCu) * FLOAT_AT(difference + 4u)) + x87_round(FLOAT_AT(rotation) * FLOAT_AT(difference))));
-				MEMF(rotated + 4u) = (float)f1;
-				MEMF(rotated + 8u) = (float)t5;
-				local->at_0[1] = 0u;
+				t2 = x87_round((double)Matrix3x3_zx(rotation) * (double)Vector3_z(difference));
+				t3 = x87_round((double)Matrix3x3_zy(rotation) * (double)Vector3_z(difference));
+				y = x87_round(t3 + x87_round(x87_round((double)Matrix3x3_yy(rotation) * (double)Vector3_y(difference)) + x87_round((double)Matrix3x3_xy(rotation) * (double)Vector3_x(difference))));
+				t4 = x87_round((double)Matrix3x3_zz(rotation) * (double)Vector3_z(difference));
+				t5 = x87_round(t4 + x87_round(x87_round((double)Matrix3x3_yz(rotation) * (double)Vector3_y(difference)) + x87_round((double)Matrix3x3_xz(rotation) * (double)Vector3_x(difference))));
+				Vector3_x(rotated) = (float)x87_round(t2 + x87_round(x87_round((double)Matrix3x3_yx(rotation) * (double)Vector3_y(difference)) + x87_round((double)Matrix3x3_xx(rotation) * (double)Vector3_x(difference))));
+				Vector3_y(rotated) = (float)y;
+				Vector3_z(rotated) = (float)t5;
+				local->at_4.u = 0u;
 				VectorNormalize(frame, &ignored_3, &ignored64);
 				OrthonormalBasisBuildFromDirection(frame + 0x18u, frame, &ignored_3, &ignored);
 				model = RadarElement_objects(radar_element_2)[2];
@@ -9372,9 +9374,9 @@ typedef volatile struct
 void RadarElementBuildTargetTransform(uint32_t element_handle, uint32_t proximity)
 {
 	RadarElementBuildTargetTransform_Locals *local = NULL;
-	uint32_t alpha = 0, difference = 0, eax = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, last_object = 0, object = 0, own_position = 0, player = 0, player_handle = 0, player_object = 0, position_y = 0, position_z = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0, target_position = 0;
+	uint32_t alpha = 0, difference = 0, eax = 0, entity = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, last_object = 0, own_position = 0, player = 0, player_handle = 0, player_object = 0, position_y = 0, position_z = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0, target_position = 0;
 	float stack_4C = 0;
-	double f1 = 0, heading = 0, ignored64 = 0, t1 = 0;
+	double heading = 0, ignored64 = 0, y = 0, t1 = 0;
 
 	g_esp = g_esp - 0x54u;
 	frame = g_esp;
@@ -9404,15 +9406,15 @@ void RadarElementBuildTargetTransform(uint32_t element_handle, uint32_t proximit
 	}
 	else
 		player_object = last_object;
-	if (MEM32(player_object + 0x44u) != last_handle)
+	if (Player_entity_handle(player_object) != last_handle)
 	{
 		player_handle = RadarElement_player_handle(radar_element_2);
 		if (player_handle != last_handle)
 			GameObjectFromHandle(player_handle, &player_object, &ignored, &ignored_2);
 		else
 			player_object = last_object;
-		GameObjectFromHandle(MEM32(player_object + 0x44u), &object, &ignored, &ignored_2);
-		last_object = object;
+		GameObjectFromHandle(Player_entity_handle(player_object), &entity, &ignored, &ignored_2);
+		last_object = entity;
 	}
 	if (last_object != 0u)
 	{
@@ -9430,11 +9432,11 @@ void RadarElementBuildTargetTransform(uint32_t element_handle, uint32_t proximit
 		target_position = frame;
 		own_position = last_object + 8u;
 		difference = frame + 0xCu;
-		f1 = x87_round(FLOAT_AT(target_position + 4u) - FLOAT_AT(own_position + 4u));
-		t1 = x87_round(FLOAT_AT(target_position + 8u) - FLOAT_AT(own_position + 8u));
-		MEMF(difference) = (float)x87_round(FLOAT_AT(target_position) - FLOAT_AT(own_position));
-		MEMF(difference + 4u) = (float)f1;
-		MEMF(difference + 8u) = (float)t1;
+		y = x87_round((double)Vector3_y(target_position) - (double)Vector3_y(own_position));
+		t1 = x87_round((double)Vector3_z(target_position) - (double)Vector3_z(own_position));
+		Vector3_x(difference) = (float)x87_round((double)Vector3_x(target_position) - (double)Vector3_x(own_position));
+		Vector3_y(difference) = (float)y;
+		Vector3_z(difference) = (float)t1;
 		heading = MatrixGetForwardHeading(last_object + 0x30u);
 		stack_4C = (float)heading;
 		player_handle = RadarElement_player_handle(radar_element_2);
@@ -9475,10 +9477,10 @@ typedef volatile struct
 void RadarElementDrawTarget(uint32_t element_handle, uint32_t proximity)
 {
 	RadarElementDrawTarget_Locals *local = NULL;
-	uint32_t answered = 0, difference = 0, entity = 0, entity_handle = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, last_object = 0, object = 0, own_position = 0, player = 0, player_handle = 0, player_object = 0, position_x = 0, position_y = 0, position_y_2 = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0, radar_element_handle_4 = 0, target_position = 0;
+	uint32_t answered = 0, difference = 0, entity = 0, entity_handle = 0, entity_handle_3 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, last_object = 0, own_position = 0, player = 0, player_handle = 0, player_object = 0, position_x = 0, position_y = 0, position_y_2 = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0, radar_element_handle_4 = 0, target_position = 0;
 	uint32_t proximity_2 = 0, element_handle_2 = 0;
 	float stack = 0;
-	double f0 = 0, f1 = 0, heading_2 = 0, ignored64 = 0, t1 = 0;
+	double f0 = 0, heading_2 = 0, ignored64 = 0, y = 0, t1 = 0;
 
 	g_esp = g_esp - 0x80u;
 	frame = g_esp;
@@ -9515,15 +9517,15 @@ void RadarElementDrawTarget(uint32_t element_handle, uint32_t proximity)
 	}
 	else
 		player_object = last_object;
-	if (MEM32(player_object + 0x44u) != last_handle)
+	if (Player_entity_handle(player_object) != last_handle)
 	{
 		player_handle = RadarElement_player_handle(radar_element_2);
 		if (player_handle != last_handle)
 			GameObjectFromHandle(player_handle, &player_object, &ignored, &ignored_2);
 		else
 			player_object = last_object;
-		GameObjectFromHandle(MEM32(player_object + 0x44u), &object, &ignored, &ignored_2);
-		last_object = object;
+		GameObjectFromHandle(Player_entity_handle(player_object), &entity, &ignored, &ignored_2);
+		last_object = entity;
 	}
 	if (last_object != 0u)
 	{
@@ -9565,11 +9567,11 @@ void RadarElementDrawTarget(uint32_t element_handle, uint32_t proximity)
 		target_position = frame;
 		own_position = local->at_C[4];
 		difference = local->at_C[3];
-		f1 = x87_round(FLOAT_AT(target_position + 4u) - FLOAT_AT(own_position + 4u));
-		t1 = x87_round(FLOAT_AT(target_position + 8u) - FLOAT_AT(own_position + 8u));
-		MEMF(difference) = (float)x87_round(FLOAT_AT(target_position) - FLOAT_AT(own_position));
-		MEMF(difference + 4u) = (float)f1;
-		MEMF(difference + 8u) = (float)t1;
+		y = x87_round((double)Vector3_y(target_position) - (double)Vector3_y(own_position));
+		t1 = x87_round((double)Vector3_z(target_position) - (double)Vector3_z(own_position));
+		Vector3_x(difference) = (float)x87_round((double)Vector3_x(target_position) - (double)Vector3_x(own_position));
+		Vector3_y(difference) = (float)y;
+		Vector3_z(difference) = (float)t1;
 		heading_2 = MatrixGetForwardHeading(last_object + 0x30u);
 		stack = (float)heading_2;
 		player_handle = RadarElement_player_handle(radar_element_2);
@@ -9595,7 +9597,7 @@ void RadarElementDrawTarget(uint32_t element_handle, uint32_t proximity)
    start. RadarElementDraw uses it. */
 double RadarElementMaxProximityOfType(uint32_t element_handle, uint32_t entity_type, uint32_t start, uint32_t near_radius, uint32_t far_radius)
 {
-	uint32_t ebx = 0, ecx = 0, entity = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, object = 0, object_count = 0, player = 0, player_handle = 0, player_handle_3 = 0, radar_element = 0, radar_element_2 = 0, type_list = 0;
+	uint32_t entity = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, object = 0, object_count = 0, object_position = 0, own_position = 0, player = 0, player_handle = 0, player_handle_3 = 0, radar_element = 0, radar_element_2 = 0, type_list = 0;
 	uint32_t entity_2 = 0, stack_1FFFFC = 0, entity_type_2 = 0;
 	float stack_C = 0;
 	double f0 = 0, f1 = 0, f2 = 0;
@@ -9636,7 +9638,7 @@ double RadarElementMaxProximityOfType(uint32_t element_handle, uint32_t entity_t
 		return f0;
 	}
 	type_list = MEM32(GameObjectFamilies(2) + entity_type_2 * 4u + 0x10u);
-	object_count = MEM32(type_list + 0x28u);
+	object_count = GameObjectType_entries_made(type_list);
 	i = 0u;
 	if ((int32_t)object_count <= 0)
 	{
@@ -9645,18 +9647,18 @@ double RadarElementMaxProximityOfType(uint32_t element_handle, uint32_t entity_t
 	}
 	do
 	{
-		object = MEM32((MEM32(type_list) + 0x1Cu) * i + MEM32(type_list + 0x24u));
+		object = MEM32((GameObjectType_size(type_list) + 0x1Cu) * i + GameObjectType_entries(type_list));
 		if ((int32_t)(object & 0x7F800000u) > 0)
 		{
 			if (object != GameObjectLastHandle)
 				GameObjectFromHandle(object, &object, &ignored, &ignored_2);
 			else
 				object = GameObjectLastObject;
-			ebx = object + 8u;
-			ecx = entity_2 + 8u;
-			f0 = x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-			f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-			f2 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
+			object_position = object + 8u;
+			own_position = entity_2 + 8u;
+			f0 = x87_round((double)Vector3_x(object_position) - (double)Vector3_x(own_position));
+			f1 = x87_round((double)Vector3_y(object_position) - (double)Vector3_y(own_position));
+			f2 = x87_round((double)Vector3_z(object_position) - (double)Vector3_z(own_position));
 			stack_C = (float)x87_round(sqrt(x87_round(x87_round(f0 * f0) + x87_round(x87_round(f1 * f1) + x87_round(f2 * f2)))));
 			if (!(stack_C >= x87_float(far_radius)))
 			{

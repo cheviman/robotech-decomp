@@ -9217,9 +9217,9 @@ void ItemSetTransform(uint32_t object_handle, uint32_t transform)
 	else
 		item = GameObjectLastObject;
 	object_transform = transform;
-	Item_position(item)[0] = ObjectTransform_position(object_transform)[0];
-	Item_position(item)[1] = ObjectTransform_position(object_transform)[1];
-	Item_position(item)[2] = ObjectTransform_position(object_transform)[2];
+	Vector3_x(Item_position_VA(item)) = ObjectTransform_position(object_transform)[0];
+	Vector3_y(Item_position_VA(item)) = ObjectTransform_position(object_transform)[1];
+	Vector3_z(Item_position_VA(item)) = ObjectTransform_position(object_transform)[2];
 	position = item + 0xCu;
 	Item_rotation(item)[0] = ObjectTransform_rotation(object_transform)[0];
 	Item_rotation(item)[1] = ObjectTransform_rotation(object_transform)[1];
@@ -9299,12 +9299,12 @@ void ItemInitialize(uint32_t object, uint32_t data)
 	Item_present_at_start(item) = ItemStart_start_state(item_start);
 	Item_attach_time(item) = 0u;
 	Item_motions(item) = 0u;
-	Item_attach_offset(item)[0] = 0.0f;
-	Item_attach_offset(item)[1] = 0.0f;
-	Item_attach_offset(item)[2] = 0.0f;
-	Item_position(item)[0] = ItemStart_position(item_start)[0];
-	Item_position(item)[1] = ItemStart_position(item_start)[1];
-	Item_position(item)[2] = ItemStart_position(item_start)[2];
+	Vector3_x(Item_attach_offset_VA(item)) = 0.0f;
+	Vector3_y(Item_attach_offset_VA(item)) = 0.0f;
+	Vector3_z(Item_attach_offset_VA(item)) = 0.0f;
+	Vector3_x(Item_position_VA(item)) = ItemStart_position(item_start)[0];
+	Vector3_y(Item_position_VA(item)) = ItemStart_position(item_start)[1];
+	Vector3_z(Item_position_VA(item)) = ItemStart_position(item_start)[2];
 	rotation = item + 0x18u;
 	MatrixSetEulerAngles(rotation, ItemStart_angles_BITS(item_start)[0], ItemStart_angles_BITS(item_start)[1], ItemStart_angles_BITS(item_start)[2]);
 	SceneObjectSetTransform(Item_scene(item), rotation, item + 0xCu);
@@ -9523,8 +9523,7 @@ uint32_t ItemFindNearestWithinRange(uint32_t position, uint32_t range)
 
 typedef volatile struct
 {
-	uint32_t at_0;
-	union { uint32_t u; float f; } at_4;
+	union { uint32_t u; float f; } at_0[2];
 	uint32_t at_8;
 	uint32_t at_C[9];
 	uint32_t at_30;
@@ -9535,7 +9534,7 @@ typedef volatile struct
 	uint32_t at_74;
 	float at_78;
 	uint32_t at_7C;
-	uint32_t at_80;
+	float at_80;
 	union { uint32_t u; float f; } at_84;
 	uint32_t position_z;
 	uint8_t gap_8C[12];
@@ -9625,7 +9624,7 @@ uint32_t ItemUpdateFall(uint32_t own_handle, uint32_t object, uint32_t time_ms)
 			VectorNormalize(frame + 0x8Cu, &ignored_3, &ignored64);
 			position_y = MEM32(item + 0x10u);
 			position_z = MEM32(item + 0x14u);
-			local->at_80 = MEM32(position);
+			local->at_80 = Vector3_x(position);
 			local->at_84.u = position_y;
 			local->position_z = position_z;
 			if ((own_handle_2 & 0x3F800u) == 0x800u)
@@ -9641,9 +9640,9 @@ uint32_t ItemUpdateFall(uint32_t own_handle, uint32_t object, uint32_t time_ms)
 			{
 				hit_y = local->at_3C[9];
 				hit_z = local->at_3C[10];
-				local->at_0 = local->at_3C[8];
+				local->at_0[0].u = local->at_3C[8];
 				t2 = x87_float(local->at_3C[9]);
-				local->at_4.u = hit_y;
+				local->at_0[1].u = hit_y;
 				local->at_8 = hit_z;
 				item_flags = MEM32(item + 8u);
 				if (!(x87_round(stack_A4 + 0.0001f) > t2))
@@ -9651,7 +9650,7 @@ uint32_t ItemUpdateFall(uint32_t own_handle, uint32_t object, uint32_t time_ms)
 				else
 				{
 					MEM32(item + 8u) = item_flags & ~0x10u;
-					local->at_4.f = stack_A4;
+					local->at_0[1].f = stack_A4;
 				}
 				item_flags = MEM32(item + 8u) & ~8u;
 				MEM32(item + 0x58u) = ebx;
@@ -9659,9 +9658,9 @@ uint32_t ItemUpdateFall(uint32_t own_handle, uint32_t object, uint32_t time_ms)
 			}
 			if (carrier != ebx)
 				vcSceneObjectChangeFlags(MEM32(carrier + 0x194u), ebx, 0x10u);
-			landed_y = local->at_4.u;
+			landed_y = local->at_0[1].u;
 			landed_z = local->at_8;
-			MEM32(position) = local->at_0;
+			Vector3_x(position) = local->at_0[0].f;
 			rotation_word_2 = local->at_C[0];
 			MEM32(item + 0x10u) = landed_y;
 			MEM32(item + 0x18u) = rotation_word_2;

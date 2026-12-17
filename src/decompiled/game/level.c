@@ -798,12 +798,12 @@ void LevelGetBounds(uint32_t level_handle, uint32_t bounds_out)
 			return;
 		}
 		level_box_2 = bounds_out;
-		LevelBox_min_x(level_box_2) = MEMF(level_object + 0x40u);
-		LevelBox_min_y(level_box_2) = MEMF(level_object + 0x44u);
-		LevelBox_min_z(level_box_2) = MEMF(level_object + 0x48u);
-		LevelBox_max_x(level_box_2) = MEMF(level_object + 0x4Cu);
-		LevelBox_max_y(level_box_2) = MEMF(level_object + 0x50u);
-		LevelBox_max_z(level_box_2) = MEMF(level_object + 0x54u);
+		LevelBox_min_x(level_box_2) = gcLevel_scene_bounds_min(level_object)[0];
+		LevelBox_min_y(level_box_2) = gcLevel_scene_bounds_min(level_object)[1];
+		LevelBox_min_z(level_box_2) = gcLevel_scene_bounds_min(level_object)[2];
+		LevelBox_max_x(level_box_2) = gcLevel_scene_bounds_max(level_object)[0];
+		LevelBox_max_y(level_box_2) = gcLevel_scene_bounds_max(level_object)[1];
+		LevelBox_max_z(level_box_2) = gcLevel_scene_bounds_max(level_object)[2];
 		return;
 	}
 	if (level_handle_2 == 0u || (level_handle_2 & ~0xFFFFFFu) != 0u)
@@ -832,12 +832,12 @@ void LevelGetBounds(uint32_t level_handle, uint32_t bounds_out)
 		return;
 	}
 	level_box_2 = bounds_out;
-	LevelBox_min_x(level_box_2) = MEMF(level_object + 0x40u);
-	LevelBox_min_y(level_box_2) = MEMF(level_object + 0x44u);
-	LevelBox_min_z(level_box_2) = MEMF(level_object + 0x48u);
-	LevelBox_max_x(level_box_2) = MEMF(level_object + 0x4Cu);
-	LevelBox_max_y(level_box_2) = MEMF(level_object + 0x50u);
-	LevelBox_max_z(level_box_2) = MEMF(level_object + 0x54u);
+	LevelBox_min_x(level_box_2) = gcLevel_scene_bounds_min(level_object)[0];
+	LevelBox_min_y(level_box_2) = gcLevel_scene_bounds_min(level_object)[1];
+	LevelBox_min_z(level_box_2) = gcLevel_scene_bounds_min(level_object)[2];
+	LevelBox_max_x(level_box_2) = gcLevel_scene_bounds_max(level_object)[0];
+	LevelBox_max_y(level_box_2) = gcLevel_scene_bounds_max(level_object)[1];
+	LevelBox_max_z(level_box_2) = gcLevel_scene_bounds_max(level_object)[2];
 }
 
 /* Stores ecx and the level file bounds (LevelFileBoundsMin_VA and LevelFileBoundsMax_VA) into the fields
@@ -1316,10 +1316,10 @@ typedef volatile struct
 uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t next_position)
 {
 	LevelClampObjectToBounds_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, entity_2 = 0, entity_position = 0, entity_position_2 = 0, frame = 0, radius = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, vector3_4 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, entity_2 = 0, entity_position = 0, entity_position_2 = 0, frame = 0, next_position_vector = 0, radius = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0, velocity_vector = 0;
 	float stack = 0;
 	float y = 0, y_2 = 0, z = 0;
-	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
+	double f0 = 0, f1 = 0, x = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
@@ -1335,15 +1335,15 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 		local->at_0[0] = Vector3_x(vector3_2);
 		local->at_0[1] = y;
 		local->at_8.f = z;
-		vector3_3 = velocity;
+		velocity_vector = velocity;
 		entity_position = entity_position_2;
-		vector3_4 = next_position;
-		t1 = x87_round((double)Vector3_z(vector3_3) * x87_float(0x3D072B02u));
-		t2 = x87_round(x87_round((double)Vector3_x(vector3_3) * x87_float(0x3D072B02u)) + FLOAT_AT(entity_position));
-		t3 = x87_round(x87_round((double)Vector3_y(vector3_3) * x87_float(0x3D072B02u)) + FLOAT_AT(entity_position + 4u));
-		Vector3_z(vector3_4) = (float)x87_round(t1 + FLOAT_AT(entity_position + 8u));
-		Vector3_x(vector3_4) = (float)t2;
-		Vector3_y(vector3_4) = (float)t3;
+		next_position_vector = next_position;
+		t1 = x87_round((double)Vector3_z(velocity_vector) * x87_float(0x3D072B02u));
+		t2 = x87_round(x87_round((double)Vector3_x(velocity_vector) * x87_float(0x3D072B02u)) + (double)Vector3_x(entity_position));
+		t3 = x87_round(x87_round((double)Vector3_y(velocity_vector) * x87_float(0x3D072B02u)) + (double)Vector3_y(entity_position));
+		Vector3_z(next_position_vector) = (float)x87_round(t1 + (double)Vector3_z(entity_position));
+		Vector3_x(next_position_vector) = (float)t2;
+		Vector3_y(next_position_vector) = (float)t3;
 		LevelGetBounds(LevelInPlay, frame + 0xCu);
 		radius = EntitySpec_radius(Entity_spec(entity_2));
 		f0 = x87_round(FLOAT_AT(radius) + 0.0001f);
@@ -1353,10 +1353,10 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 		local->at_C[3] = (float)x87_round((double)local->at_C[3] - f0);
 		local->at_C[4] = (float)x87_round((double)local->at_C[4] - f0);
 		local->at_C[5] = (float)x87_round((double)local->at_C[5] - f0);
-		f0 = FLOAT_AT(entity_position_2);
+		x = (double)Vector3_x(entity_position_2);
 		t4 = (double)local->at_C[0];
-		eax = (radius & ~0xFFFFu) | (uint16_t)x87_status(f0, t4, 0u);
-		if (f0 < t4)
+		eax = (radius & ~0xFFFFu) | (uint16_t)x87_status(x, t4, 0u);
+		if (x < t4)
 		{
 			g_esp = g_esp + 0x24u;
 			return eax;
@@ -1377,10 +1377,10 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 			g_esp = g_esp + 0x24u;
 			return eax;
 		}
-		f0 = FLOAT_AT(entity_position_2);
+		x = (double)Vector3_x(entity_position_2);
 		t7 = (double)local->at_C[3];
-		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t7, 0u);
-		if (f0 > t7)
+		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(x, t7, 0u);
+		if (x > t7)
 		{
 			g_esp = g_esp + 0x24u;
 			return eax;
@@ -1466,12 +1466,12 @@ uint32_t LevelClampObjectToBounds(uint32_t entity, uint32_t velocity, uint32_t n
 		g_esp = g_esp + 0x24u;
 		return eax;
 	}
-	vector3_4 = next_position;
-	Vector3_x(vector3_4) = 0.0f;
-	Vector3_y(vector3_4) = 0.0f;
-	Vector3_z(vector3_4) = 0.0f;
+	vector3_3 = next_position;
+	Vector3_x(vector3_3) = 0.0f;
+	Vector3_y(vector3_3) = 0.0f;
+	Vector3_z(vector3_3) = 0.0f;
 	g_esp = g_esp + 0x24u;
-	return vector3_4;
+	return vector3_3;
 }
 
 void LevelHasTwoPlayerStandIns_entry(void)

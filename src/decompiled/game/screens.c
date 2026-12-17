@@ -7631,7 +7631,7 @@ typedef volatile struct
 uint32_t MainMenuScreenSetup(uint32_t eax, uint32_t menu_screen, uint32_t state, uint32_t start_word)
 {
 	MainMenuScreenSetup_Locals *local = NULL;
-	uint32_t child = 0, eax_2 = 0, ecx = 0, edi = 0, element_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, incoming_eax = 0, index = 0, level_on = 0, main_menu_screen = 0, object_handle = 0, port = 0, screen_handle = 0, selected = 0, state_case = 0, state_index = 0;
+	uint32_t child = 0, confirm_prompt = 0, eax_2 = 0, ecx = 0, edi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, incoming_eax = 0, index = 0, level_on = 0, main_menu_screen = 0, port = 0, screen_handle = 0, selected = 0, state_case = 0, state_index = 0;
 	uint32_t stack_3C = 0, type = 0, visible = 0, start_word_2 = 0, stack_1FFFFC = 0;
 	uint32_t t1 = 0, t2 = 0;
 
@@ -7667,12 +7667,12 @@ uint32_t MainMenuScreenSetup(uint32_t eax, uint32_t menu_screen, uint32_t state,
 			else
 				selected = 0u;
 			MenuVeritechSetVisible(selected, index, &ignored, &main_menu_screen);
-			GameObjectCreate(0xDu, 0xBu, frame, 0x24u, &object_handle, &ignored_3, &ignored_2);
-			element_handle = MEM32(main_menu_screen + 0x12Cu);
-			MEM32(main_menu_screen + 0x128u) = object_handle;
-			ScreenElementSetVisible(element_handle, 1u, &ignored, &ignored_2);
-			ScreenElementSetVisible(MEM32(main_menu_screen + 0x130u), 0u, &ignored, &ignored_2);
-			MEM32(main_menu_screen + 0x138u) = 1u;
+			GameObjectCreate(0xDu, 0xBu, frame, 0x24u, &child, &ignored_3, &ignored_2);
+			confirm_prompt = MainMenuScreen_confirm_prompt(main_menu_screen);
+			MainMenuScreen_child(main_menu_screen) = child;
+			ScreenElementSetVisible(confirm_prompt, 1u, &ignored, &ignored_2);
+			ScreenElementSetVisible(MainMenuScreen_back_prompt(main_menu_screen), 0u, &ignored, &ignored_2);
+			MainMenuScreen_flag(main_menu_screen) = 1;
 			break;
 		case 8:
 			GuiBkgdTextsSetFlag(1u);
@@ -7683,12 +7683,12 @@ uint32_t MainMenuScreenSetup(uint32_t eax, uint32_t menu_screen, uint32_t state,
 			else
 				selected = 0u;
 			MenuVeritechSetVisible(selected, index, &ignored, &main_menu_screen);
-			GameObjectCreate(0xDu, 0x1Au, frame, 0x24u, &object_handle, &ignored_3, &ignored_2);
-			element_handle = MEM32(main_menu_screen + 0x12Cu);
-			MEM32(main_menu_screen + 0x128u) = object_handle;
-			ScreenElementSetVisible(element_handle, 1u, &ignored, &ignored_2);
-			ScreenElementSetVisible(MEM32(main_menu_screen + 0x130u), 1u, &ignored, &ignored_2);
-			MEM32(main_menu_screen + 0x138u) = 0u;
+			GameObjectCreate(0xDu, 0x1Au, frame, 0x24u, &child, &ignored_3, &ignored_2);
+			confirm_prompt = MainMenuScreen_confirm_prompt(main_menu_screen);
+			MainMenuScreen_child(main_menu_screen) = child;
+			ScreenElementSetVisible(confirm_prompt, 1u, &ignored, &ignored_2);
+			ScreenElementSetVisible(MainMenuScreen_back_prompt(main_menu_screen), 1u, &ignored, &ignored_2);
+			MainMenuScreen_flag(main_menu_screen) = 0;
 			break;
 		case 6:
 			stack_3C = frame;
@@ -7699,8 +7699,8 @@ uint32_t MainMenuScreenSetup(uint32_t eax, uint32_t menu_screen, uint32_t state,
 			MenuVeritechSetVisible(0u, index, &ignored, &main_menu_screen);
 			GuiBkgdTextsSetFlag(0u);
 			visible = 1u;
-			ScreenElementSetVisible(MEM32(main_menu_screen + 0x12Cu), visible, &ignored, &ignored_2);
-			ScreenElementSetVisible(MEM32(main_menu_screen + 0x130u), 1u, &ignored, &ignored_2);
+			ScreenElementSetVisible(MainMenuScreen_confirm_prompt(main_menu_screen), visible, &ignored, &ignored_2);
+			ScreenElementSetVisible(MainMenuScreen_back_prompt(main_menu_screen), 1u, &ignored, &ignored_2);
 			break;
 		case 1:
 		case 11:
@@ -7709,60 +7709,60 @@ uint32_t MainMenuScreenSetup(uint32_t eax, uint32_t menu_screen, uint32_t state,
 			ScreenElementSetVisible(MainMenuScreen_back_prompt(main_menu_screen), 1u, &ignored, &ignored_2);
 			MenuVeritechSetVisible(0u, MainMenuVeritechSlot, &ignored, &main_menu_screen);
 			GuiBkgdTextsSetFlag(0u);
-			GameObjectCreate(0xDu, 2u, frame, 0x24u, &object_handle, &ignored_3, &ignored_2);
+			GameObjectCreate(0xDu, 2u, frame, 0x24u, &child, &ignored_3, &ignored_2);
 			t1 = stack_1FFFFC;
 			ecx = t1 - 1u;
-			MEM32(main_menu_screen + 0x128u) = object_handle;
+			MainMenuScreen_child(main_menu_screen) = child;
 			if (t1 == 1u)
 			{
-				LevelRangeSet(object_handle, 0u, 4u, &ignored, &main_menu_screen);
+				LevelRangeSet(child, 0u, 4u, &ignored, &main_menu_screen);
 				break;
 			}
 			t2 = ecx;
 			state_case = t2 - 0xAu;
 			if (t2 == 0xAu)
 			{
-				LevelRangeSet(object_handle, 5u, 5u, &ignored, &main_menu_screen);
+				LevelRangeSet(child, 5u, 5u, &ignored, &main_menu_screen);
 				break;
 			}
 			if (state_case == 1u)
-				LevelRangeSet(object_handle, 7u, 7u, &ignored, &main_menu_screen);
+				LevelRangeSet(child, 7u, 7u, &ignored, &main_menu_screen);
 			break;
 		case 14:
 			MenuVeritechSetVisible(0u, MainMenuVeritechSlot, &ignored, &main_menu_screen);
 			GuiBkgdTextsSetFlag(0u);
 			stack_3C = frame;
 			type = 0x1Du;
-			GameObjectCreate(0xDu, type, stack_3C, 0x24u, &object_handle, &ignored_3, &ignored_2);
+			GameObjectCreate(0xDu, type, stack_3C, 0x24u, &child, &ignored_3, &ignored_2);
 			visible = 0u;
-			MEM32(main_menu_screen + 0x128u) = object_handle;
-			ScreenElementSetVisible(MEM32(main_menu_screen + 0x12Cu), visible, &ignored, &ignored_2);
-			ScreenElementSetVisible(MEM32(main_menu_screen + 0x130u), 1u, &ignored, &ignored_2);
+			MainMenuScreen_child(main_menu_screen) = child;
+			ScreenElementSetVisible(MainMenuScreen_confirm_prompt(main_menu_screen), visible, &ignored, &ignored_2);
+			ScreenElementSetVisible(MainMenuScreen_back_prompt(main_menu_screen), 1u, &ignored, &ignored_2);
 			break;
 		case 2:
-			GameObjectCreate(0xDu, 0xFu, frame, 0x24u, &object_handle, &ignored_3, &ignored_2);
+			GameObjectCreate(0xDu, 0xFu, frame, 0x24u, &child, &ignored_3, &ignored_2);
 			visible = 1u;
-			MEM32(main_menu_screen + 0x128u) = object_handle;
-			ScreenElementSetVisible(MEM32(main_menu_screen + 0x12Cu), visible, &ignored, &ignored_2);
-			ScreenElementSetVisible(MEM32(main_menu_screen + 0x130u), 1u, &ignored, &ignored_2);
+			MainMenuScreen_child(main_menu_screen) = child;
+			ScreenElementSetVisible(MainMenuScreen_confirm_prompt(main_menu_screen), visible, &ignored, &ignored_2);
+			ScreenElementSetVisible(MainMenuScreen_back_prompt(main_menu_screen), 1u, &ignored, &ignored_2);
 			break;
 		case 3:
 			GuiBkgdTextsSetFlag(0u);
 			local->at_20 = edi;
-			GameObjectCreate(0xDu, 8u, frame, 0x24u, &object_handle, &ignored_3, &ignored_2);
+			GameObjectCreate(0xDu, 8u, frame, 0x24u, &child, &ignored_3, &ignored_2);
 			visible = 1u;
-			MEM32(main_menu_screen + 0x128u) = object_handle;
-			ScreenElementSetVisible(MEM32(main_menu_screen + 0x12Cu), visible, &ignored, &ignored_2);
-			ScreenElementSetVisible(MEM32(main_menu_screen + 0x130u), 1u, &ignored, &ignored_2);
+			MainMenuScreen_child(main_menu_screen) = child;
+			ScreenElementSetVisible(MainMenuScreen_confirm_prompt(main_menu_screen), visible, &ignored, &ignored_2);
+			ScreenElementSetVisible(MainMenuScreen_back_prompt(main_menu_screen), 1u, &ignored, &ignored_2);
 			break;
 		case 9:
 			GuiBkgdTextsSetFlag(0u);
 			local->at_20 = 1u;
-			GameObjectCreate(0xDu, 8u, frame, 0x24u, &object_handle, &ignored_3, &ignored_2);
+			GameObjectCreate(0xDu, 8u, frame, 0x24u, &child, &ignored_3, &ignored_2);
 			visible = 1u;
-			MEM32(main_menu_screen + 0x128u) = object_handle;
-			ScreenElementSetVisible(MEM32(main_menu_screen + 0x12Cu), visible, &ignored, &ignored_2);
-			ScreenElementSetVisible(MEM32(main_menu_screen + 0x130u), 1u, &ignored, &ignored_2);
+			MainMenuScreen_child(main_menu_screen) = child;
+			ScreenElementSetVisible(MainMenuScreen_confirm_prompt(main_menu_screen), visible, &ignored, &ignored_2);
+			ScreenElementSetVisible(MainMenuScreen_back_prompt(main_menu_screen), 1u, &ignored, &ignored_2);
 			break;
 		case 15:
 			stack_3C = frame;
@@ -7773,46 +7773,46 @@ uint32_t MainMenuScreenSetup(uint32_t eax, uint32_t menu_screen, uint32_t state,
 			MenuVeritechSetVisible(0u, index, &ignored, &main_menu_screen);
 			GuiBkgdTextsSetFlag(0u);
 			visible = 1u;
-			ScreenElementSetVisible(MEM32(main_menu_screen + 0x12Cu), visible, &ignored, &ignored_2);
-			ScreenElementSetVisible(MEM32(main_menu_screen + 0x130u), 1u, &ignored, &ignored_2);
+			ScreenElementSetVisible(MainMenuScreen_confirm_prompt(main_menu_screen), visible, &ignored, &ignored_2);
+			ScreenElementSetVisible(MainMenuScreen_back_prompt(main_menu_screen), 1u, &ignored, &ignored_2);
 			break;
 		case 4:
 			MenuVeritechSetVisible(0u, MainMenuVeritechSlot, &ignored, &main_menu_screen);
 			GuiBkgdTextsSetFlag(0u);
-			GameObjectCreate(0xDu, 0x12u, frame, 0x24u, &object_handle, &ignored_3, &ignored_2);
+			GameObjectCreate(0xDu, 0x12u, frame, 0x24u, &child, &ignored_3, &ignored_2);
 			visible = 1u;
-			MEM32(main_menu_screen + 0x128u) = object_handle;
-			ScreenElementSetVisible(MEM32(main_menu_screen + 0x12Cu), visible, &ignored, &ignored_2);
-			ScreenElementSetVisible(MEM32(main_menu_screen + 0x130u), 1u, &ignored, &ignored_2);
+			MainMenuScreen_child(main_menu_screen) = child;
+			ScreenElementSetVisible(MainMenuScreen_confirm_prompt(main_menu_screen), visible, &ignored, &ignored_2);
+			ScreenElementSetVisible(MainMenuScreen_back_prompt(main_menu_screen), 1u, &ignored, &ignored_2);
 			break;
 		case 5:
 			MenuVeritechSetVisible(0u, MainMenuVeritechSlot, &ignored, &main_menu_screen);
 			GuiBkgdTextsSetFlag(0u);
-			GameObjectCreate(0xDu, 0x13u, frame, 0x24u, &object_handle, &ignored_3, &ignored_2);
+			GameObjectCreate(0xDu, 0x13u, frame, 0x24u, &child, &ignored_3, &ignored_2);
 			visible = 1u;
-			MEM32(main_menu_screen + 0x128u) = object_handle;
-			ScreenElementSetVisible(MEM32(main_menu_screen + 0x12Cu), visible, &ignored, &ignored_2);
-			ScreenElementSetVisible(MEM32(main_menu_screen + 0x130u), 1u, &ignored, &ignored_2);
+			MainMenuScreen_child(main_menu_screen) = child;
+			ScreenElementSetVisible(MainMenuScreen_confirm_prompt(main_menu_screen), visible, &ignored, &ignored_2);
+			ScreenElementSetVisible(MainMenuScreen_back_prompt(main_menu_screen), 1u, &ignored, &ignored_2);
 			break;
 		case 13:
 			MenuVeritechSetVisible(0u, MainMenuVeritechSlot, &ignored, &main_menu_screen);
 			GuiBkgdTextsSetFlag(0u);
 			stack_3C = frame;
 			type = 0x1Cu;
-			GameObjectCreate(0xDu, type, stack_3C, 0x24u, &object_handle, &ignored_3, &ignored_2);
+			GameObjectCreate(0xDu, type, stack_3C, 0x24u, &child, &ignored_3, &ignored_2);
 			visible = 0u;
-			MEM32(main_menu_screen + 0x128u) = object_handle;
-			ScreenElementSetVisible(MEM32(main_menu_screen + 0x12Cu), visible, &ignored, &ignored_2);
-			ScreenElementSetVisible(MEM32(main_menu_screen + 0x130u), 1u, &ignored, &ignored_2);
+			MainMenuScreen_child(main_menu_screen) = child;
+			ScreenElementSetVisible(MainMenuScreen_confirm_prompt(main_menu_screen), visible, &ignored, &ignored_2);
+			ScreenElementSetVisible(MainMenuScreen_back_prompt(main_menu_screen), 1u, &ignored, &ignored_2);
 			break;
 		case 7:
 		case 10:
 			break;
 		}
 	}
-	screen_handle = MEM32(main_menu_screen + 0x128u);
-	MEM32(main_menu_screen + 0x134u) = stack_1FFFFC;
-	MEM32(main_menu_screen + 0x13Cu) = vcGameTime;
+	screen_handle = MainMenuScreen_child(main_menu_screen);
+	MainMenuScreen_state(main_menu_screen) = stack_1FFFFC;
+	MainMenuScreen_state_time(main_menu_screen) = vcGameTime;
 	eax_2 = ScreenSetActive(screen_handle, 1u);
 	g_esp = g_esp + 0x24u;
 	return eax_2;
@@ -21271,22 +21271,22 @@ void SaveGameScreenRebuildList(uint32_t screen_object)
 			SaveGameScreen_slot(save_game_screen) = slot;
 			MenuListScreenGetText(list, slot, frame, &ignored, &save_game_screen);
 		}
-		TextLabelElementSetText(MEM32(save_game_screen + 0x13Cu), local->at_0[0], 0x10u, &ignored, &ignored_2);
-		zero = local->at_0[1] - MEM32(save_game_screen + 0x128u) == 0u;
-		ScreenElementRefreshTextLength(MEM32(save_game_screen + 0x13Cu), zero == 0u);
+		TextLabelElementSetText(SaveGameScreen_name_label(save_game_screen), local->at_0[0], 0x10u, &ignored, &ignored_2);
+		zero = local->at_0[1] - SaveGameScreen_slot(save_game_screen) == 0u;
+		ScreenElementRefreshTextLength(SaveGameScreen_name_label(save_game_screen), zero == 0u);
 		kind = 2u;
-		MenuListScreenSetTexts(MEM32(save_game_screen + 0x178u), frame + 0x88u, count, kind, &count, &ignored_4);
-		MenuListScreenSetIcons(MEM32(save_game_screen + 0x178u), frame + 0x108u, count);
-		MenuListScreenSetIconOverlays(MEM32(save_game_screen + 0x178u), frame + 0x188u, count);
-		level_index = MEM32(save_game_screen + MEM32(save_game_screen + 0x128u) * 4u + 0x190u);
+		MenuListScreenSetTexts(SaveGameScreen_list(save_game_screen), frame + 0x88u, count, kind, &count, &ignored_4);
+		MenuListScreenSetIcons(SaveGameScreen_list(save_game_screen), frame + 0x108u, count);
+		MenuListScreenSetIconOverlays(SaveGameScreen_list(save_game_screen), frame + 0x188u, count);
+		level_index = SaveGameScreen_game_levels(save_game_screen)[(int32_t)((uint32_t)SaveGameScreen_slot(save_game_screen))];
 		if (level_index == 0xFFFFFFFFu)
 		{
-			MEM32(save_game_screen + 0x138u) = i;
+			SaveGameScreen_picture_shown(save_game_screen) = i;
 			g_esp = g_esp + 0x208u;
 			return;
 		}
-		LevelPictureScreenSetLevel(MEM32(save_game_screen + 0x134u), level_index);
-		MEM32(save_game_screen + 0x138u) = 1u;
+		LevelPictureScreenSetLevel(SaveGameScreen_level_picture_handle(save_game_screen), level_index);
+		SaveGameScreen_picture_shown(save_game_screen) = 1u;
 		g_esp = g_esp + 0x208u;
 		return;
 	}

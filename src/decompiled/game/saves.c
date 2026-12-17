@@ -388,8 +388,8 @@ uint32_t SavedGamesFillDeviceEntry(uint32_t device_index)
 				MEM32(device_offset + device_saved_games + 0x3704u) = 3u;
 			device_record = device_offset + device_saved_games;
 			buffer_size = StorageDeviceGetReadBufferSize(device_index);
-			if (MEM32(device_record + 0x3708u) < buffer_size + 0x2E4u)
-				MEM32(device_record + 0x3704u) = 3u;
+			if ((uint32_t)DeviceSavedGames_free_space(device_record) < buffer_size + 0x2E4u)
+				DeviceSavedGames_status(device_record) = 3;
 			saved_games_scan_left = StorageDeviceGetFileCount(device_index);
 			SavedGamesScanLeft = saved_games_scan_left;
 			MEM32(device_offset + StorageDeviceSavedGames + 0x3700u) = 0u;
@@ -1499,23 +1499,23 @@ void SavedGamesListRefresh(uint32_t *p_ebx, uint32_t *p_load_screen)
 		list = LoadGameScreen_list(load_screen);
 		LoadGameScreen_selection(load_screen) = selection;
 		MenuListScreenGetText(list, selection, frame, &ignored, &load_screen);
-		TextLabelElementSetText(MEM32(load_screen + 0x138u), local->at_0[0], 0x10u, &ignored, &ignored_3);
-		zero = local->at_0[1] - MEM32(load_screen + 0x128u) == 0u;
-		ScreenElementRefreshTextLength(MEM32(load_screen + 0x138u), zero == 0u);
+		TextLabelElementSetText(LoadGameScreen_name_label(load_screen), local->at_0[0], 0x10u, &ignored, &ignored_3);
+		zero = local->at_0[1] - LoadGameScreen_selection(load_screen) == 0u;
+		ScreenElementRefreshTextLength(LoadGameScreen_name_label(load_screen), zero == 0u);
 		kind = 2u;
-		MenuListScreenSetTexts(MEM32(load_screen + 0x168u), frame + 0x84u, game_count_2, kind, p_ebx, &game_count_2);
-		MenuListScreenSetIcons(MEM32(load_screen + 0x168u), frame + 0x104u, game_count_2);
-		MenuListScreenSetIconOverlays(MEM32(load_screen + 0x168u), frame + 0x184u, game_count_2);
-		picture_level = MEM32(load_screen + MEM32(load_screen + 0x128u) * 4u + 0x180u);
+		MenuListScreenSetTexts(LoadGameScreen_list(load_screen), frame + 0x84u, game_count_2, kind, p_ebx, &game_count_2);
+		MenuListScreenSetIcons(LoadGameScreen_list(load_screen), frame + 0x104u, game_count_2);
+		MenuListScreenSetIconOverlays(LoadGameScreen_list(load_screen), frame + 0x184u, game_count_2);
+		picture_level = LoadGameScreen_game_levels(load_screen)[(int32_t)((uint32_t)LoadGameScreen_selection(load_screen))];
 		if (picture_level == 0xFFFFFFFFu)
 		{
-			MEM32(load_screen + 0x134u) = 0u;
+			LoadGameScreen_picture_shown(load_screen) = 0u;
 			g_esp = g_esp + 0x204u;
 			*p_load_screen = load_screen;
 			return;
 		}
-		LevelPictureScreenSetLevel(MEM32(load_screen + 0x130u), picture_level);
-		MEM32(load_screen + 0x134u) = 1u;
+		LevelPictureScreenSetLevel(LoadGameScreen_level_picture_handle(load_screen), picture_level);
+		LoadGameScreen_picture_shown(load_screen) = 1u;
 		g_esp = g_esp + 0x204u;
 		*p_load_screen = load_screen;
 		return;

@@ -523,7 +523,7 @@ uint32_t ZenCratesMunitionsPickup_Shutdown(void)
 void ZenCratesMunitionsPickupUpdateState(uint32_t start, uint32_t pickup, uint32_t entity_handle, uint32_t entry)
 {
 	uint32_t attach_offset = 0, entity_handle_2 = 0, flags = 0, flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, item = 0, node_position = 0, position = 0, present = 0;
-	double f1 = 0, t1 = 0;
+	double y = 0, t1 = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
@@ -549,11 +549,11 @@ void ZenCratesMunitionsPickupUpdateState(uint32_t start, uint32_t pickup, uint32
 	position = item + 0xCu;
 	node_position = frame;
 	attach_offset = item + 0x3Cu;
-	f1 = x87_round(FLOAT_AT(position + 4u) - FLOAT_AT(node_position + 4u));
-	t1 = x87_round(FLOAT_AT(position + 8u) - FLOAT_AT(node_position + 8u));
-	MEMF(attach_offset) = (float)x87_round(FLOAT_AT(position) - FLOAT_AT(node_position));
-	MEMF(attach_offset + 4u) = (float)f1;
-	MEMF(attach_offset + 8u) = (float)t1;
+	y = x87_round((double)Vector3_y(position) - (double)Vector3_y(node_position));
+	t1 = x87_round((double)Vector3_z(position) - (double)Vector3_z(node_position));
+	Vector3_x(attach_offset) = (float)x87_round((double)Vector3_x(position) - (double)Vector3_x(node_position));
+	Vector3_y(attach_offset) = (float)y;
+	Vector3_z(attach_offset) = (float)t1;
 	GameObjectEntry_update(entry) = ItemUpdate_VA;
 	g_esp = g_esp + 0x30u;
 }
@@ -742,7 +742,7 @@ uint32_t ZenCratesPickup_Shutdown(void)
 void ZenCratesPickupUpdateState(uint32_t start, uint32_t pickup, uint32_t entry)
 {
 	uint32_t attach_offset = 0, flags = 0, flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, item = 0, node_position = 0, position = 0;
-	double f1 = 0, t1 = 0;
+	double y = 0, t1 = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
@@ -764,11 +764,11 @@ void ZenCratesPickupUpdateState(uint32_t start, uint32_t pickup, uint32_t entry)
 	position = item + 0xCu;
 	node_position = frame;
 	attach_offset = item + 0x3Cu;
-	f1 = x87_round(FLOAT_AT(position + 4u) - FLOAT_AT(node_position + 4u));
-	t1 = x87_round(FLOAT_AT(position + 8u) - FLOAT_AT(node_position + 8u));
-	MEMF(attach_offset) = (float)x87_round(FLOAT_AT(position) - FLOAT_AT(node_position));
-	MEMF(attach_offset + 4u) = (float)f1;
-	MEMF(attach_offset + 8u) = (float)t1;
+	y = x87_round((double)Vector3_y(position) - (double)Vector3_y(node_position));
+	t1 = x87_round((double)Vector3_z(position) - (double)Vector3_z(node_position));
+	Vector3_x(attach_offset) = (float)x87_round((double)Vector3_x(position) - (double)Vector3_x(node_position));
+	Vector3_y(attach_offset) = (float)y;
+	Vector3_z(attach_offset) = (float)t1;
 	GameObjectEntry_update(entry) = ItemUpdate_VA;
 	g_esp = g_esp + 0x30u;
 }
@@ -938,9 +938,9 @@ void NoseconePickupSetOffsetFromBounds(uint32_t entry, uint32_t pickup, uint32_t
 	frame = g_esp;
 	local = (NoseconePickupSetOffsetFromBounds_Locals *)XBOX_PTR(frame);
 	vcSceneObjectGetBounds(Item_scene(pickup), frame);
-	Item_attach_offset(pickup)[1] = (float)x87_round((double)local->at_4 - (double)local->at_10);
-	Item_attach_offset(pickup)[0] = 0.0f;
-	Item_attach_offset(pickup)[2] = 0.0f;
+	Vector3_y(Item_attach_offset_VA(pickup)) = (float)x87_round((double)local->at_4 - (double)local->at_10);
+	Vector3_x(Item_attach_offset_VA(pickup)) = 0.0f;
+	Vector3_z(Item_attach_offset_VA(pickup)) = 0.0f;
 	GameObjectCreateAttachedSceneObject(pickup, data);
 	if (MEM32(data + 8u) != 0u)
 	{
