@@ -42705,3 +42705,592 @@ local  ZenReconShip_Startup  00081BF2,00081C3C  ecx  spread_vector    # walks Mi
 local  ZenReconShip_Startup  00081BF7,00081C42  edx  tube_node    # walks MissileLauncherData.tube_nodes
 local  ZenReconShip_Startup  0008202F  eax  result    # what GameObjectTypeUse hands back, returned
 local  ZenReconShip_StateMachine  000825D9,000826C5  eax  message_id    # the message's id (tested again after AIOnSteeringFinished hands it back)
+# ======== section e-zen (16-12-2026): entities.c, functions in build/tanda-1216/entities/e-zen.txt ========
+
+# the two words of EntitySpec every *_Register fills from its constants and no record declared
+field  EntitySpec  020  unused_after_boost          u32   # *_Register puts the address of its constants' word +0x28 here (ShipConstants_unused_after_boost for the ships)
+field  EntitySpec  0C8  unused_after_camera_back    u32   # *_Register puts the address of its constants' unused word here (ShipConstants_unused_after_camera_back for the ships)
+field  EntityConstants  028  unused_after_boost     f32   # the word EntitySpec.unused_after_boost points at, between boost_energy_refill and accuracy_first
+
+# the fire functions take one argument, the handle (Entity.fire is called with it alone); the words after it on the
+# stack are the rest of the targets array they build in its place, and WeaponFire is given one target
+param  PodHeavyArtilleryFire          arg1  targets_1   # targets[1] of the array WeaponFire gets at the handle's stack slot: target_count is 1, nothing reads it
+param  PodHeavyArtilleryFire          arg2  targets_2   # targets[2], never read
+param  PodHeavyArtilleryFire          arg3  targets_3   # targets[3], never read
+param  ARMDTurretFire                 arg1  targets_1   # as PodHeavyArtilleryFire
+param  ARMDTurretFire                 arg2  targets_2
+param  ARMDTurretFire                 arg3  targets_3
+param  ZenCruiserTurretFire           arg1  targets_1   # as PodHeavyArtilleryFire
+param  ZenCruiserTurretFire           arg2  targets_2
+param  ZenCruiserTurretFire           arg3  targets_3
+param  SeaSergeantFire                arg1  targets_1   # as PodHeavyArtilleryFire
+param  SeaSergeantFire                arg2  targets_2
+param  SeaSergeantFire                arg3  targets_3
+param  PodStandardWarriorSpaceFire    arg1  targets_1   # as PodHeavyArtilleryFire
+param  PodStandardWarriorSpaceFire    arg2  targets_2
+param  PodStandardWarriorSpaceFire    arg3  targets_3
+param  PodStandardWarriorFire         arg1  targets_1   # as PodHeavyArtilleryFire
+param  PodStandardWarriorFire         arg2  targets_2
+param  PodStandardWarriorFire         arg3  targets_3
+param  FighterPodFireGunAndMissiles   arg1  targets_1   # as PodHeavyArtilleryFire
+param  FighterPodFireGunAndMissiles   arg2  targets_2
+param  FighterPodFireGunAndMissiles   arg3  targets_3
+
+# push ecx reserves the one word of a message's data, or of the targets array; it is written before it is read
+param  FighterPodFireGun              ecx   target_slot   # push ecx: the one-word targets array, the target handle goes into it
+param  ZenShuttleSetCallbacks         ecx   mode_slot     # push ecx: the data word of message 0x3E8, written before the send
+param  ZenShuttleStartTakeoff         ecx   mode_slot     # push ecx: the data word of message 0x3ED, written before the send
+param  SeaSergeantInit                ecx   mode_slot     # as ZenShuttleSetCallbacks
+param  SeaSergeantStartDeparture      ecx   mode_slot     # as ZenShuttleStartTakeoff
+
+# eax at entry that the function hands back when it does nothing
+param  AIOnSteeringFinished           eax   result        # returned by the early ways out
+param  AIObjectChangeState            eax   result        # returned when there is no AI
+param  EntityMoveAndTurnToPoint       eax   result        # returned when the AI is held (flags 0x40)
+param  EntityStartFollowAtOffset      eax   result        # returned when nothing is followed or the AI is held
+param  EntityStepAlongPath            eax   result        # returned when the AI is held
+param  ZenCruiserTurret_StateMachineTail        eax  result   # a return and nothing else
+param  PodStandardWarriorSpace_StateMachineDestroyedTail  eax  result   # a return and nothing else
+param  PodStandardWarriorSpace_ShutdownReturn             eax  result   # a return and nothing else
+param  EntityHandleGetCategory        eax   handle        # tested for the object family 0x80000 and its type taken from bits 11..17
+
+# the physics functions at the end of the file
+param  AngularVelocityIntegrateOrientation  arg2  axes              Matrix3x3   # the caller's frame+0x5C: the orientation transposed
+param  VeritechIntegrateOrientation         arg2  axes              Matrix3x3   # as AngularVelocityIntegrateOrientation
+param  EntityIntegrateMotion                arg0  entity_handle     # EntityMoveShip passes its own handle
+param  EntityIntegrateMotion                arg2  axes              Matrix3x3   # as AngularVelocityIntegrateOrientation
+param  ShipSelectMotion                     arg1  axes              Matrix3x3   # EntityMoveShip passes the new inverse matrix; row 2 (forward) against the velocity
+param  EntityIntegrateMotion                edi   entity            Entity      # +0x30 orientation, +0x54 turn speeds, +0x6C roll
+param  EntityIntegrateMotion                arg1  spec              EntitySpec
+param  EntityIntegrateMotion                arg3  turn_force        Vector3
+param  EntityIntegrateMotion                arg5  matrix            Matrix3x3
+param  EntityIntegrateMotion                arg6  inverse_matrix    Matrix3x3
+param  EntityIntegrateMotion                arg7  turn_rates        Vector3
+param  AngularVelocityIntegrateOrientation  arg1  spec              EntitySpec
+param  AngularVelocityIntegrateOrientation  arg3  turn_force        Vector3
+param  AngularVelocityIntegrateOrientation  arg5  matrix            Matrix3x3
+param  AngularVelocityIntegrateOrientation  arg6  inverse_matrix    Matrix3x3
+param  AngularVelocityIntegrateOrientation  arg7  turn_rates        Vector3
+param  VeritechIntegrateOrientation         arg1  spec              EntitySpec
+param  VeritechIntegrateOrientation         arg3  turn_force        Vector3
+param  VeritechIntegrateOrientation         arg5  matrix            Matrix3x3
+param  VeritechIntegrateOrientation         arg6  inverse_matrix    Matrix3x3
+param  VeritechIntegrateOrientation         arg7  turn_rates        Vector3
+param  VeritechComputeFighterAcceleration   arg1  matrix            Matrix3x3
+param  SceneObjectRaycastReactNearbyPlayer  arg1  entity            Entity      # +8 its place, +0x194 its scene object
+param  SceneObjectRaycastReactNearbyPlayer  arg2  spec              EntitySpec
+param  SceneObjectRaycastReactNearbyPlayer  arg3  position          Vector3
+param  SceneObjectRaycastReactNearbyPlayer  arg4  velocity          Vector3
+local PodHeavyArtillery_Startup 0008A089 eax spread_entry  # walks the volley_spread vectors, 0xC each
+local PodHeavyArtillery_Startup 0008A0DC eax spread_entry  # walks the volley_spread vectors, 0xC each
+local PodHeavyArtillery_Startup 0008A1F9 eax result  # what the registration call hands back, returned
+local PodHeavyArtillery_Startup 0008A08E ecx tube_node  # walks MissileLauncherData.tube_nodes
+local PodHeavyArtillery_Startup 0008A0E2 ecx tube_node  # walks MissileLauncherData.tube_nodes
+local PodHeavyArtillery_Startup 00089E12 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodHeavyArtillery_Startup 00089E4B edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodHeavyArtillery_Startup 00089E7F edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodHeavyArtillery_Startup 00089EB1 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodHeavyArtillery_Startup 00089EE8 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodHeavyArtillery_Startup 00089F18 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodHeavyArtillery_Startup 00089F4C edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodHeavyArtillery_Startup 00089F80 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodHeavyArtillery_Startup 00089FEF edx model  # PodHeavyArtilleryScene, the scene object its nodes are looked up in
+local PodHeavyArtillery_Startup 0008A0A9 edx per_tube_left  # 4: the volley's vectors of one tube, counted down
+local PodHeavyArtillery_Startup 0008A0DF edx per_tube_left  # the volley's vectors of one tube, counted down
+local PodHeavyArtillery_Startup 0008A0ED edx launcher_node  # PodHeavyArtilleryLauncherNodes, the first tube's node
+local PodHeavyArtillery_Startup 000899D5 esi model  # PodHeavyArtilleryScene, the scene object its nodes are looked up in
+local PodHeavyArtillery_Startup 00089DF1 esi model  # PodHeavyArtilleryScene, the scene object its nodes are looked up in
+local PodHeavyArtillery_Startup 00089FC0 esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local PodHeavyArtillery_Startup 00089FE3 esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local ZenWarriorNoArmour_Startup 0008ADAE eax result  # what the registration call hands back, returned
+local ZenWarriorNoArmour_Startup 0008ACF5 edx model  # ZenWarriorNoArmourModel, the scene object its nodes are looked up in
+local ZenWarriorNoArmour_Startup 0008A941 esi model  # ZenWarriorNoArmourModel, the scene object its nodes are looked up in
+local ZenWarriorNoArmour_Startup 0008AD16 esi death_stage  # EntityDeathRecord.stages[stage_count]
+local ZenWarriorNoArmour_Startup 0008AD5B esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local ZenWarriorNoArmour_Startup 0008AD7E esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local ZenWarriorHeavy_Startup 0008BFAE eax result  # what the registration call hands back, returned
+local ZenWarriorHeavy_Startup 0008BEF5 edx model  # ZenWarriorHeavyModel, the scene object its nodes are looked up in
+local ZenWarriorHeavy_Startup 0008BB41 esi model  # ZenWarriorHeavyModel, the scene object its nodes are looked up in
+local ZenWarriorHeavy_Startup 0008BF16 esi death_stage  # EntityDeathRecord.stages[stage_count]
+local ZenWarriorHeavy_Startup 0008BF5B esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local ZenWarriorHeavy_Startup 0008BF7E esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local ZenWarriorLite_Startup 0008D1AE eax result  # what the registration call hands back, returned
+local ZenWarriorLite_Startup 0008D0F5 edx model  # ZenWarriorLiteModel, the scene object its nodes are looked up in
+local ZenWarriorLite_Startup 0008CD41 esi model  # ZenWarriorLiteModel, the scene object its nodes are looked up in
+local ZenWarriorLite_Startup 0008D116 esi death_stage  # EntityDeathRecord.stages[stage_count]
+local ZenWarriorLite_Startup 0008D15B esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local ZenWarriorLite_Startup 0008D17E esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local ZenScoutShip_Startup 0008E325 eax death_stage  # EntityDeathRecord.stages[stage_count]
+local ZenScoutShip_Startup 0008E28E ecx cached_handle  # vcObjectCacheHandle
+local ZenScoutShip_Startup 0008E2B3 ecx model  # ZenScoutShipScene, the scene object its nodes are looked up in
+local ZenScoutShip_Startup 0008E2A0 edi ship_data  # the scene's cached data: +0x104 the object count, +0x108 the list
+local ZenScoutShip_Startup 0008E2DB edi ship_data  # the scene's cached data: +0x104 the object count, +0x108 the list
+local ZenShuttle_Startup 0008ED19 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local ZenShuttle_Startup 0008ED52 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local ZenShuttle_Startup 0008ED81 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local ZenShuttle_Startup 0008EDBA edi death_stage  # EntityDeathRecord.stages[stage_count]
+local ZenShuttle_Startup 0008EDEE edi death_stage  # EntityDeathRecord.stages[stage_count]
+local ZenShuttle_Startup 0008EE25 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local ZenShuttle_Startup 0008ECF8 esi model  # ZenShuttleModel, the scene object its nodes are looked up in
+local ZenShuttle_Startup 0008EE63 esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local ARMDTurret_Startup 000906AB eax model  # ARMDTurretModel, the scene object its nodes are looked up in
+local ARMDTurret_Startup 000906E8 eax result  # what the registration call hands back, returned
+local ARMDTurret_Startup 00090634 ebx model  # a copy of the model, for the second stage's node
+local ARMDTurret_Startup 00090601 edx model  # ARMDTurretModel, the scene object its nodes are looked up in
+local ARMDTurret_Startup 000904BC esi model  # ARMDTurretModel, the scene object its nodes are looked up in
+local ARMDTurret_Startup 00090622 esi death_stage  # EntityDeathRecord.stages[stage_count]
+local ARMDTurret_Startup 0009065D esi death_stage  # EntityDeathRecord.stages[stage_count]
+local ARMDTurret_Startup 0009069D esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local ZenCruiserTurret_Startup 000914D2 eax result  # what the registration call hands back, returned
+local ZenCruiserTurret_Startup 0009141F ebx model  # a copy of the model, for the second stage's node
+local ZenCruiserTurret_Startup 000913F1 edx model  # ZenCruiserTurretModel, the scene object its nodes are looked up in
+local ZenCruiserTurret_Startup 000912AC esi model  # ZenCruiserTurretModel, the scene object its nodes are looked up in
+local ZenCruiserTurret_Startup 00091412 esi death_stage  # EntityDeathRecord.stages[stage_count]
+local ZenCruiserTurret_Startup 0009144A esi death_stage  # EntityDeathRecord.stages[stage_count]
+local ZenCruiserTurret_Startup 0009148D esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local SeaSergeant_Startup 00092240 ecx model  # SeaSergeantModel, the scene object its nodes are looked up in
+local SeaSergeant_Startup 00092284 ecx spread_entry  # walks the volley_spread vectors, 0xC each
+local SeaSergeant_Startup 000922DC ecx spread_entry  # walks the volley_spread vectors, 0xC each
+local SeaSergeant_Startup 000922FE ecx launcher_node  # SeaSergeantSSLeftMissileNode, the first tube's node
+local SeaSergeant_Startup 000920EF edi death_stage  # EntityDeathRecord.stages[stage_count]
+local SeaSergeant_Startup 00092128 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local SeaSergeant_Startup 0009215C edi death_stage  # EntityDeathRecord.stages[stage_count]
+local SeaSergeant_Startup 00092190 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local SeaSergeant_Startup 000921C0 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local SeaSergeant_Startup 000921F4 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local SeaSergeant_Startup 00092289 edx tube_node  # walks MissileLauncherData.tube_nodes
+local SeaSergeant_Startup 000922E2 edx tube_node  # walks MissileLauncherData.tube_nodes
+local SeaSergeant_Startup 000920CE esi model  # SeaSergeantModel, the scene object its nodes are looked up in
+local SeaSergeant_Startup 00092234 esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local SeaSergeant_Startup 000922A9 esi per_tube_left  # 4: the volley's vectors of one tube, counted down
+local SeaSergeant_Startup 000922DF esi per_tube_left  # the volley's vectors of one tube, counted down
+local PodStandardWarriorSpace_Startup 00093EAD eax result  # what the registration call hands back, returned
+local PodStandardWarriorSpace_Startup 00093DEA ecx model  # PodStandardWarriorSpaceModel, the scene object its nodes are looked up in
+local PodStandardWarriorSpace_Startup 00093C66 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodStandardWarriorSpace_Startup 00093C9F edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodStandardWarriorSpace_Startup 00093CD6 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodStandardWarriorSpace_Startup 00093D08 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodStandardWarriorSpace_Startup 00093D37 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodStandardWarriorSpace_Startup 00093D6C edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodStandardWarriorSpace_Startup 00093DA0 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodStandardWarriorSpace_Startup 00093915 esi model  # PodStandardWarriorSpaceModel, the scene object its nodes are looked up in
+local PodStandardWarriorSpace_Startup 00093C45 esi model  # PodStandardWarriorSpaceModel, the scene object its nodes are looked up in
+local PodStandardWarriorSpace_Startup 00093DDE esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local ZenWarriorScavenger_Startup 000948FE eax result  # what the registration call hands back, returned
+local ZenWarriorScavenger_Startup 00094845 edx model  # ZenWarriorScavengerModel, the scene object its nodes are looked up in
+local ZenWarriorScavenger_Startup 00094491 esi model  # ZenWarriorScavengerModel, the scene object its nodes are looked up in
+local ZenWarriorScavenger_Startup 00094866 esi death_stage  # EntityDeathRecord.stages[stage_count]
+local ZenWarriorScavenger_Startup 000948AB esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local ZenWarriorScavenger_Startup 000948CE esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local PodLightArtillery_Startup 0009648E eax result  # what the registration call hands back, returned
+local PodLightArtillery_Startup 000962D7 ecx spread_entry  # walks the volley_spread vectors, 0xC each
+local PodLightArtillery_Startup 0009632C ecx spread_entry  # walks the volley_spread vectors, 0xC each
+local PodLightArtillery_Startup 0009633D ecx launcher_node  # PodLightArtilleryLauncherNodes, the first tube's node
+local PodLightArtillery_Startup 00096092 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodLightArtillery_Startup 000960CB edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodLightArtillery_Startup 000960FF edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodLightArtillery_Startup 00096131 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodLightArtillery_Startup 00096168 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodLightArtillery_Startup 00096198 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodLightArtillery_Startup 000961CC edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodLightArtillery_Startup 00096200 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodLightArtillery_Startup 000962DC edx tube_node  # walks MissileLauncherData.tube_nodes
+local PodLightArtillery_Startup 00096332 edx tube_node  # walks MissileLauncherData.tube_nodes
+local PodLightArtillery_Startup 00095C55 esi model  # PodLightArtilleryScene, the scene object its nodes are looked up in
+local PodLightArtillery_Startup 00096071 esi model  # PodLightArtilleryScene, the scene object its nodes are looked up in
+local PodLightArtillery_Startup 00096240 esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local PodLightArtillery_Startup 00096263 esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local PodLightArtillery_Startup 000962F9 esi per_tube_left  # 4: the volley's vectors of one tube, counted down
+local PodLightArtillery_Startup 0009632F esi per_tube_left  # the volley's vectors of one tube, counted down
+local CatsEye_Startup 000970E6 ecx model  # CatsEyeModel, the scene object its nodes are looked up in
+local CatsEye_Startup 00096F8A edi death_stage  # EntityDeathRecord.stages[stage_count]
+local CatsEye_Startup 00096FC3 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local CatsEye_Startup 00096FF7 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local CatsEye_Startup 0009702B edi death_stage  # EntityDeathRecord.stages[stage_count]
+local CatsEye_Startup 00097061 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local CatsEye_Startup 00097097 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local CatsEye_Startup 0009714A edx model  # CatsEyeModel, the scene object its nodes are looked up in
+local CatsEye_Startup 00096F69 esi model  # CatsEyeModel, the scene object its nodes are looked up in
+local CatsEye_Startup 000970DA esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local PodScout_Startup 000980BC ecx model  # PodScoutScene, the scene object its nodes are looked up in
+local PodScout_Startup 00097EDC edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodScout_Startup 00097F18 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodScout_Startup 00097F4C edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodScout_Startup 00097F7E edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodScout_Startup 00097FB2 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodScout_Startup 00097FE2 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodScout_Startup 00098016 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodScout_Startup 0009804A edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodScout_Startup 00097EBB esi model  # PodScoutScene, the scene object its nodes are looked up in
+local PodScout_Startup 0009808A esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local PodScout_Startup 000980B0 esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local PodStandardWarrior_Startup 000998C3 eax result  # what the registration call hands back, returned
+local PodStandardWarrior_Startup 0009961A edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodStandardWarrior_Startup 00099653 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodStandardWarrior_Startup 0009968A edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodStandardWarrior_Startup 000996BC edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodStandardWarrior_Startup 000996F0 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodStandardWarrior_Startup 00099720 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodStandardWarrior_Startup 00099754 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodStandardWarrior_Startup 00099788 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local PodStandardWarrior_Startup 00099105 esi model  # PodStandardWarriorScene, the scene object its nodes are looked up in
+local PodStandardWarrior_Startup 000995F9 esi model  # PodStandardWarriorScene, the scene object its nodes are looked up in
+local PodStandardWarrior_Startup 000997C8 esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local PodStandardWarrior_Startup 000997EB esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local FighterPod_Startup 0009A885 ecx model  # FighterPodScene, the scene object its nodes are looked up in
+local FighterPod_Startup 0009A91C ecx model  # FighterPodScene, the scene object its nodes are looked up in
+local FighterPod_Startup 0009A93A ecx spread_entry  # walks the volley_spread vectors, 0xC each
+local FighterPod_Startup 0009A98C ecx spread_entry  # walks the volley_spread vectors, 0xC each
+local FighterPod_Startup 0009A76C edi death_stage  # EntityDeathRecord.stages[stage_count]
+local FighterPod_Startup 0009A7A5 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local FighterPod_Startup 0009A7D5 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local FighterPod_Startup 0009A805 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local FighterPod_Startup 0009A839 edi death_stage  # EntityDeathRecord.stages[stage_count]
+local FighterPod_Startup 0009A93F edx tube_node  # walks MissileLauncherData.tube_nodes
+local FighterPod_Startup 0009A992 edx tube_node  # walks MissileLauncherData.tube_nodes
+local FighterPod_Startup 0009A99D edx launcher_node  # FighterPodMissileLNode, the first tube's node
+local FighterPod_Startup 0009A74B esi model  # FighterPodScene, the scene object its nodes are looked up in
+local FighterPod_Startup 0009A879 esi death_motion  # EntityDeathRecord.ground_motions[ground_count]
+local FighterPod_Startup 0009A959 esi per_tube_left  # 4: the volley's vectors of one tube, counted down
+local FighterPod_Startup 0009A98F esi per_tube_left  # the volley's vectors of one tube, counted down
+local BuildingTarget_Startup 0009B194 eax result  # what the registration call hands back, returned
+# fire functions: eax is what the function returns (the last result: target handle, sight test, weapon call)
+local PodHeavyArtilleryFire 000892A5,000892BE,0008931A,00089347,00089376 eax result  # the return register: the last call's result
+local PodStandardWarriorSpaceFire 000931D5,000931EE,0009324A,0009329E eax result  # the return register: the last call's result
+local PodStandardWarriorFire 00098955,0009896E,000989CB,00098A21 eax result  # the return register: the last call's result
+local FighterPodFireGunAndMissiles 00099EB5,00099ECE,00099F2A,00099F57,00099F86 eax result  # the return register: the last call's result
+local FighterPodFireGun 00099FC5,00099FDE,0009A036 eax result  # the return register: the last call's result
+local ARMDTurretFire 0008FCA5,0008FCAE,0008FCF7,0008FD07,0008FD44,0008FD5F,0008FD6D eax result  # the return register: the fire flags, the last call's result and the reload end
+local ZenCruiserTurretFire 00090B05,00090B0E,00090B57,00090B8F,00090BA3,00090BB1 eax result  # the return register: the fire flags, the last call's result and the reload end
+local SeaSergeantFire 000918F4,000918FD,00091926,00091955 eax result  # the return register: the fire flags, the last call's result and the reload end
+local PodArtilleryAimWeaponNodesAtTarget 000891F7,00089219,00089272 eax result  # the return register: the target looked up, then what moving the last node hands back
+local PodStandardWarriorAimNodes 00098877,00098899,0009891B eax result  # the return register: the target looked up, then what moving the last node hands back
+# *StopAiming and Turret*Aiming: the entity's flags, then what the last call hands back
+local ZenWarriorNoArmourStopAiming 0008A873,0008A888 eax flags  # Entity_flags, its bit 0x100 tested and cleared
+local ZenWarriorLiteStopAiming 0008CC73,0008CC88 eax flags  # Entity_flags, its bit 0x100 tested and cleared
+local PodLightArtilleryStopAiming 000955E3,000955F8 eax flags  # Entity_flags, its bit 0x100 tested and cleared
+local PodStandardWarriorStopAiming 00098823,00098838 eax flags  # Entity_flags, its bit 0x100 tested and cleared
+local TurretStartAiming 0008FB30,0008FB5B eax flags  # Entity_flags, its bit 0x100 tested and changed
+local TurretStopAiming 0008FB70,0008FB9B eax flags  # Entity_flags, its bit 0x100 tested and changed
+# state machines
+local PodHeavyArtillery_StateMachine 00089590,000898FA ecx state  # the state argument, compared with 0x7FFF, 0, 1, 2
+local PodLightArtillery_StateMachine 00095810,00095B7A ecx state  # the state argument, compared with 0x7FFF, 0, 1, 2
+local PodStandardWarrior_StateMachine 00098CC0,0009902A ecx state  # the state argument, compared with 0x7FFF, 0, 1, 2
+local PodHeavyArtillery_StateMachine 000895D4,000895FD,00089626,00089653,00089671,0008968F,000896B3,000896C2,000896E8,0008971D,00089739,0008976E,0008979A,000897D6,000897F3,0008980C,00089816,00089839,0008986D,000898C5,000898E8,00089927,0008993A,0008996A,0008998A,00089993 eax message_id  # GameObjectMessage_id
+local PodLightArtillery_StateMachine 00095854,0009587D,000958A6,000958D3,000958F1,0009590F,00095933,00095942,00095968,0009599D,000959B9,000959EE,00095A1A,00095A56,00095A73,00095A8C,00095A96,00095AB9,00095AED,00095B45,00095B68,00095BA7,00095BBA,00095BEA,00095C0A,00095C13 eax message_id  # GameObjectMessage_id
+local PodStandardWarrior_StateMachine 00098D04,00098D2D,00098D56,00098D83,00098DA1,00098DBF,00098DE3,00098DF2,00098E18,00098E4D,00098E69,00098E9E,00098ECA,00098F06,00098F23,00098F3C,00098F46,00098F69,00098F9D,00098FF5,00099018,00099057,0009906A,0009909A,000990BA,000990C3 eax message_id  # GameObjectMessage_id
+local ZenWarriorNoArmour_StateMachine 0008B354,0008B37D,0008B3A6,0008B3D3,0008B3F1,0008B40F,0008B433,0008B442,0008B468,0008B49D,0008B4B9,0008B4EE,0008B51A,0008B556,0008B573,0008B58C,0008B596,0008B5B9,0008B5ED,0008B625,0008B648,0008B662,0008B692,0008B6B2,0008B6BB eax message_id  # GameObjectMessage_id
+local ZenWarriorHeavy_StateMachine 0008C554,0008C57D,0008C5A6,0008C5D3,0008C5F1,0008C60F,0008C633,0008C642,0008C668,0008C69D,0008C6B9,0008C6EE,0008C71A,0008C756,0008C773,0008C78C,0008C796,0008C7B9,0008C7ED,0008C825,0008C848,0008C862,0008C892,0008C8B2,0008C8BB eax message_id  # GameObjectMessage_id
+local ZenWarriorLite_StateMachine 0008D754,0008D77D,0008D7A6,0008D7D3,0008D7F1,0008D80F,0008D833,0008D842,0008D868,0008D89D,0008D8B9,0008D8EE,0008D91A,0008D956,0008D973,0008D98C,0008D996,0008D9B9,0008D9ED,0008DA25,0008DA48,0008DA62,0008DA92,0008DAB2,0008DABB eax message_id  # GameObjectMessage_id
+local ZenWarriorScavenger_StateMachine 00094EA4,00094ECD,00094EF6,00094F23,00094F41,00094F5F,00094F83,00094F92,00094FB8,00094FED,00095009,0009503E,0009506A,000950A6,000950C3,000950DC,000950E6,00095109,0009513D,00095175,00095198,000951B2,000951E2,00095202,0009520B eax message_id  # GameObjectMessage_id
+local PodStandardWarriorSpace_StateMachine 000935E4,0009360D,00093636,00093663,00093681,0009369F,000936C3,000936D2,000936F8,0009372D,00093749,0009377E,000937AA,000937E6,00093803,0009381C,00093826,0009384D,00093885,000938A8,000938C6,000938CF eax message_id  # GameObjectMessage_id
+local ZenShuttle_StateMachine 0008F326,0008F352,0008F37C,0008F3AA,0008F3C9,0008F3E8,0008F40D,0008F41C,0008F441,0008F465,0008F49D,0008F4C7,0008F507,0008F52B,0008F54F,0008F584,0008F5A1,0008F5DB,0008F60A,0008F615,0008F63D,0008F649,0008F66F,0008F6A2,0008F6C0,0008F6D0,0008F70E,0008F746,0008F781,0008F79E,0008F7A9,0008F7DD,0008F801,0008F820,0008F82A eax message_id  # GameObjectMessage_id
+local SeaSergeant_StateMachine 00092856,00092882,000928AC,000928DA,000928F9,00092918,0009293D,0009294C,00092971,00092995,000929CD,000929F7,00092A37,00092A5B,00092A7F,00092AB4,00092AD1,00092B0B,00092B3A,00092B45,00092B6D,00092B79,00092B9F,00092BD2,00092BF0,00092C00,00092C3E,00092C76,00092CB1,00092CCE,00092CD9,00092D19,00092D3D,00092D5C,00092D66 eax message_id  # GameObjectMessage_id
+local BuildingTarget_StateMachine 0009AFA1,0009AFC6,0009AFFD,0009B01A,0009B03D,0009B04C,0009B076,0009B091,0009B0C5,0009B0DE,0009B0E7,0009B0FD,0009B131,0009B153,0009B170 eax message_id  # GameObjectMessage_id
+local PodScout_StateMachine 00097AAA,00097B2D ecx message_id  # GameObjectMessage_id
+local PodScout_StateMachine 000977DE,00097815,0009783E,00097868,00097896,000978B5,000978D4,000978F9,00097927,00097951,0009796E,000979A4,000979D1,00097A0E,00097A18,00097A3C,00097A65,00097A9A,00097AF6,00097B1A,00097B55,00097B68,00097B99,00097BBB,00097BC4 eax sender  # GameObjectMessage_sender, the controller EntitySetController takes
+local CatsEye_StateMachine 00096BC4,00096C05,00096C2C,00096C56,00096C84,00096CA3,00096CC2,00096CE7,00096D15,00096D3F,00096D5C,00096D92,00096DC8,00096DE2,00096DEC,00096E10,00096E2D,00096E63,00096E87,00096EA6 eax sender  # GameObjectMessage_sender, the controller EntitySetController takes
+local FighterPod_StateMachine 0009A394,0009A3D5,0009A3FD,0009A437,0009A456,0009A475,0009A49A,0009A4C8,0009A4F1,0009A51B,0009A538,0009A56E,0009A5A9,0009A5C3,0009A5CD,0009A5F1,0009A60E,0009A644,0009A668,0009A687 eax sender  # GameObjectMessage_sender, the controller EntitySetController takes
+local ARMDTurret_StateMachine 0008FEC5,0008FEEF,0008FF1A,0008FF49,0008FF69,0008FF89,0008FFAF,0009000C,0009004E,0009006D,0009009E,000900BB,000900DD,0009012F,0009016E,000901BC,00090211,0009026E,000902B6,000902E2,000902F9,0009031B,00090349,00090380,000903B1,000903DD,00090404,0009043C,00090461,00090481,0009048B eax result  # 1: the message was answered
+local ZenCruiserTurret_StateMachine 00090CB5,00090CDD,00090D08,00090D37,00090D57,00090D77,00090D9D,00090DFA,00090E3C,00090E5B,00090E8C,00090EA9,00090ECB,00090F1D,00090F5C,00090FAA,00090FFF,0009105C,000910A4,000910D0,000910E7,00091109,00091137,0009116E,0009119F,000911CB,000911F2,0009122A,0009124F,0009126F,00091279 eax result  # 1: the message was answered
+# weapon node updates: the vector arithmetic on the frame
+# shutdowns: the death record's motion lists
+local PodHeavyArtillery_Shutdown 0008A408,0008A427,0008A439,0008A457 esi death_motion  # walks EntityDeathRecord.ground_motions and air_motions
+local PodLightArtillery_Shutdown 00096698,000966B7,000966C9,000966E7 esi death_motion  # walks EntityDeathRecord.ground_motions and air_motions
+local PodStandardWarrior_Shutdown 00099AD8,00099AF7,00099B09,00099B27 esi death_motion  # walks EntityDeathRecord.ground_motions and air_motions
+local PodScout_Shutdown 0009835C,00098378,0009838A,000983A7 esi death_motion  # walks EntityDeathRecord.ground_motions and air_motions
+local SeaSergeant_Shutdown 00092540,0009255C,0009256E,0009258A esi death_motion  # walks EntityDeathRecord.ground_motions and air_motions
+local ZenWarriorNoArmour_Shutdown 0008AFB8,0008AFD7,0008AFE9,0008B007 esi death_motion  # as above
+local ZenWarriorHeavy_Shutdown 0008C1B8,0008C1D7,0008C1E9,0008C207 esi death_motion  # as above
+local ZenWarriorLite_Shutdown 0008D3B8,0008D3D7,0008D3E9,0008D407 esi death_motion  # as above
+local ZenWarriorScavenger_Shutdown 00094B08,00094B27,00094B39,00094B57 esi death_motion  # as above
+local ZenWarriorNoArmour_Shutdown 0008B012 eax result  # what GameObjectTypeRelease hands back, returned
+local ZenWarriorHeavy_Shutdown 0008C212 eax result  # what GameObjectTypeRelease hands back, returned
+local ZenWarriorLite_Shutdown 0008D412 eax result  # what GameObjectTypeRelease hands back, returned
+local ZenWarriorScavenger_Shutdown 00094B62 eax result  # what GameObjectTypeRelease hands back, returned
+local ZenShuttle_Shutdown 0008F010,0008F02C,0008F03E,0008F05A esi death_motion  # walks the death motion lists
+local ARMDTurret_Shutdown 00090764,00090787,00090799,000907B7 esi death_motion  # walks the death motion lists
+local ZenCruiserTurret_Shutdown 00091554,00091577,00091589,000915A7 esi death_motion  # walks the death motion lists
+local PodStandardWarriorSpace_Shutdown 00093F4C,00093F68,00093F7A,00093F97 esi death_motion  # walks the death motion lists
+local CatsEye_Shutdown 00097230,0009724C,0009725E,0009727A esi death_motion  # walks the death motion lists
+local FighterPod_Shutdown 0009AB60,0009AB7C,0009AB8E,0009ABAA esi death_motion  # walks the death motion lists
+local ZenShuttle_Shutdown 0008F09B eax result  # what GameObjectTypeRelease hands back, returned
+local PodStandardWarriorSpace_Shutdown 00093FF6 eax result  # what GameObjectTypeRelease hands back, returned
+local CatsEye_Shutdown 000972BB eax result  # what GameObjectTypeRelease hands back, returned
+local FighterPod_Shutdown 0009ABF4 eax result  # what GameObjectTypeRelease hands back, returned
+local ZenScoutShip_Shutdown 0008DE9B,0008DEB7,0008DEC9,0008DEE7 esi death_motion  # walks the death motion lists
+local ZenScoutShip_Shutdown 0008DEBE,0008DEE1 eax air_count  # EntityDeathRecord_air_count, the loop bound, returned as it is
+# simple ones
+local ZenScoutShipReleaseObjects 0008DE47,0008DE6C esi object_slot  # walks entity +0x26C, the scene objects cloned for it
+local ZenScoutShipReleaseObjects 0008DE50 eax scene_object  # the clone released
+local ZenScoutShipCreateSceneObjects 0008DF21,0008DF5A,0008DF5E ebp ship_data  # the scene's cached data: +0x104 the object count, +0x108 the list
+local ZenScoutShipCreateSceneObjects 0008DF73,0008DFC1 esi object_slot  # walks entity +0x26C, one clone each
+local ZenShuttleEnterLanded 0008E84C eax result  # the context register g_eax, handed back
+local SeaSergeantEnterLanded 00091BDC eax result  # the context register g_eax, handed back
+local ZenShuttleConstruct 0008E9EA eax mode  # the value stepped down to pick the case
+local SeaSergeantCreate 00091DAB eax mode  # the value stepped down to pick the case
+local PodScoutSetActive 00097600 eax active  # *data: 0 or 1
+local FighterPodSetWeaponMode 0009A2C0,0009A2CE eax mode  # *data: the weapon mode asked
+local SeaSergeantUpdate 000919F2,00091A04,00091A27,00091A46 eax result  # the return register: the held sound and what the last call hands back
+local PodScoutUpdate 000975E0,000975F2 eax result  # the return register: the radar sound, then what ObjectSetPosition hands back
+local EntityGetAI 0009B6E8,0009B6FD,0009B703 eax ai  # Entity.ai, then the EntityAI it indexes
+local EntityListContainsPair 000A8D50 edx node_count  # PathNodeCount
+local PathNodeFindNearestBeyond 000A8BD4 esi node_count  # PathNodeCount
+local PathNodeFindNearest 000A8C64 esi node_count  # PathNodeCount
+local PathNodeFindNearestBeyond 000A8BF1,000A8C4E edx node_position  # walks PathGraphNode.position (+8, +0x54 apart), at its z
+local PathNodeFindNearest 000A8C81,000A8CD3 edx node_position  # walks PathGraphNode.position (+8, +0x54 apart), at its z
+local AIGroupsForgetMember 0009E4D2 esi handle  # the entity handle each group drops
+local EntityAverageChildMaxHealth 0009EE68,0009EEC6 ebp living_count  # the members that are alive, the divisor
+local EntityAverageChildHealth 0009EF28,0009EF80 ebp living_count  # the members that are alive, the divisor
+local EntityAverageChildMaxHealth 0009EE88,0009EED2 esi member_slot  # walks SpawnGroupNode.members (+0xE8); +0x194 past it is alive
+local EntityAverageChildHealth 0009EF48,0009EF92 esi member_slot  # walks SpawnGroupNode.members (+0xE8); +0x194 past it is alive
+local EntityOrChildrenTestAgainstObject 00102049,0010209D esi member_slot  # walks the part's member handles (+0x18), +0x194 past one is its alive word
+local EntityFindNearestObject 0009F3D2,0009F490 ebp member_slot  # walks node +0xE8, SpawnGroupNode.members
+local AIRollMissileChance 000A589A edx roll  # vcRandom() % 100
+local AIRollMissileChance 000A58A5,000A58F0 esi roll  # the roll, plus 20 when the owner is turning
+local EntityFollowPathNearTarget 000AA9F0,000AAA00,000AAA08,000AAA1A,000AAA42,000AAA4A,000AAA5E eax result  # the return register: the target, the nearest node and what the step hands back
+local EntityMoveAndTurnToPoint entry,000A7BDA,000A7BDF eax result  # as the param: the return register
+local EntityRouteCopy 000A880D,000A881C eax destination_word  # walks route from +0xC, one word at a time
+local EntityRouteCopy 000A8810 esi source_offset  # source_route - route, added to the destination pointer
+local EntityRouteCopy 000A8812,000A881F edi words_left  # 100 words
+# physics (single meaning per C variable)
+local EntityComputeFlyingAcceleration 000EFC2D eax status  # x87 status word of control_boost compared with 0
+local VeritechComputeFighterAcceleration 000F0E89 eax status  # x87 status word of control_boost compared with 0
+local EntityComputeShipAcceleration 000F463D eax status  # x87 status word of control_boost compared with 0
+local VehicleControlForce 000F1CCB,000F1E22,000F1F55,000F2043 eax status  # x87 status word of control_boost and control_jetpack compared with 0
+local VeritechMoveFighterUpdateMotions 000F16A2,000F16A4 eax boost_status  # x87 status word of control_boost, its low byte the last motion flags
+local EntityMoveFlyingUpdateMotions 000F05F9,000F05FB eax boost_status  # x87 status word of control_boost, its low byte the last motion flags
+local ShipSelectMotion 000F5140,000F5142 eax boost_status  # x87 status word of control_boost, its low byte the last motion flags
+local EntityMoveFlyingUpdateMotions 000F0551,000F055A edi motion  # MechMotions' first motion, or the one at +0x18 for pack 1
+local VeritechMoveFighterUpdateMotions 000F1688,000F168C ebx pad  # PlayerGetPad of the controller: the pad it rumbles
+local ShipSelectMotion 000F5059 ebp time  # vcGameTime
+# split webs of one register (a name per definition)
+local TurretAim 0008FC05,0008FC14,0008FC3C,0008FC62 eax result  # the return register: the target handed to the aim, then what moving the last node hands back
+local EntityFindNearestObject 0009F3E0 eax member_handle  # node +0xE8: the member EntityGetTransform is asked for
+local EntityFindNearestObject 0009F411 eax offset  # frame +0xC: the member's position less the point, written and measured
+local EntityFindNearestObject 0009F43F ebx offset  # frame +0xC, its length taken
+local EntityFindNearestObject 0009F40D ecx own_position  # the frame's copy of the point the members are measured from
+local EntityFindNearestObject 0009F443 ecx offset  # frame +0xC again, the other factor of the length
+local AIRollMissileChance 000A58F6 eax skill_index  # EntityAI.skill - 1, the case
+local EntityEventDispatch 000A608C eax event_index  # EventData.kind - 2, the case
+local EntityEngageTarget 000A6626,000A6638 eax state  # AIGetState
+local EntityAverageChildMaxHealth 0009EE9A eax member_handle  # the handle in the member slot
+local EntityAverageChildMaxHealth 0009EEA8,0009EEB0 eax member  # the object of that handle, its spec's health is added
+local EntityAverageChildHealth 0009EF5A eax member_handle  # the handle in the member slot
+local EntityAverageChildHealth 0009EF68,0009EF70 eax member  # the object of that handle, its health (+0x174) is added
+local EntityOrChildrenTestAgainstObject 0010205A eax member_handle  # the handle in the member slot
+local EntityOrChildrenTestAgainstObject 00102068,00102070 eax member  # the object of that handle
+# weapon node updates: the four are the same code
+local ZenWarriorNoArmourUpdateWeaponNodes 0008B145 eax offset  # frame +0xC: bone position less weapon position
+local ZenWarriorNoArmourUpdateWeaponNodes 0008B183 eax aim_point  # frame: the point aimed at plus the offset
+local ZenWarriorNoArmourUpdateWeaponNodes 0008B05F,0008B06E,0008B1C2 eax result  # ObjectSetNodePosition's, returned
+local ZenWarriorNoArmourUpdateWeaponNodes 0008B13D ebx bone_position  # frame +0x18, from ObjectGetBoneWorldTransform
+local ZenWarriorNoArmourUpdateWeaponNodes 0008B17B ebx aim_point  # frame: what the offset is added to
+local ZenWarriorNoArmourUpdateWeaponNodes 0008B141 ecx weapon_position  # frame +0x24, from SceneObjectGetAttachedTransform
+local ZenWarriorNoArmourUpdateWeaponNodes 0008B17F ecx offset  # frame +0xC
+local ZenWarriorHeavy_UpdateWeaponNodes 0008C345 eax offset
+local ZenWarriorHeavy_UpdateWeaponNodes 0008C383 eax aim_point
+local ZenWarriorHeavy_UpdateWeaponNodes 0008C25F,0008C26E,0008C3C2 eax result
+local ZenWarriorHeavy_UpdateWeaponNodes 0008C33D ebx bone_position
+local ZenWarriorHeavy_UpdateWeaponNodes 0008C37B ebx aim_point
+local ZenWarriorHeavy_UpdateWeaponNodes 0008C341 ecx weapon_position
+local ZenWarriorHeavy_UpdateWeaponNodes 0008C37F ecx offset
+local ZenWarriorLiteMediumWeaponUpdateNodes 0008D545 eax offset
+local ZenWarriorLiteMediumWeaponUpdateNodes 0008D583 eax aim_point
+local ZenWarriorLiteMediumWeaponUpdateNodes 0008D45F,0008D46E,0008D5C2 eax result
+local ZenWarriorLiteMediumWeaponUpdateNodes 0008D53D ebx bone_position
+local ZenWarriorLiteMediumWeaponUpdateNodes 0008D57B ebx aim_point
+local ZenWarriorLiteMediumWeaponUpdateNodes 0008D541 ecx weapon_position
+local ZenWarriorLiteMediumWeaponUpdateNodes 0008D57F ecx offset
+local ZenWarriorScavengerSetWeaponMotionPositions 00094C95 eax offset
+local ZenWarriorScavengerSetWeaponMotionPositions 00094CD3 eax aim_point
+local ZenWarriorScavengerSetWeaponMotionPositions 00094BAF,00094BBE,00094D12 eax result
+local ZenWarriorScavengerSetWeaponMotionPositions 00094C8D ebx bone_position
+local ZenWarriorScavengerSetWeaponMotionPositions 00094CCB ebx aim_point
+local ZenWarriorScavengerSetWeaponMotionPositions 00094C91 ecx weapon_position
+local ZenWarriorScavengerSetWeaponMotionPositions 00094CCF ecx offset
+# landing: the shuttle and the Sea Sergeant are the same code
+local ZenShuttleStartLanding 0008F15D eax offset  # frame: the spot's position less the shuttle's
+local ZenShuttleStartLanding 0008F266 eax spot  # the nearest object of the type, its position read
+local ZenShuttleStartLanding 0008F155 ebx spot_position  # the object's position (+8)
+local ZenShuttleStartLanding 0008F18B ebx offset  # frame, its length taken
+local ZenShuttleStartLanding 0008F0EA,0008F1D8 ecx index  # the object of the type being looked at
+local ZenShuttleStartLanding 0008F18F ecx offset  # the other factor of the length
+local ZenShuttleStartLanding 0008F26A ecx spot_x  # the spot's position, x, handed to the steering
+local ZenShuttleStartLanding 0008F0E1 edi landing_type  # type 50 of family 2: the objects it may land on
+local ZenShuttleStartLanding 0008F124,0008F135 edx spot  # the object of that handle
+local ZenShuttleStartLanding 0008F274 edx spot_z  # the spot's position, z
+local SeaSergeantStartLanding 00092617 eax spot_count  # the type's object count (+0x28)
+local SeaSergeantStartLanding 0009268D eax offset  # as ZenShuttleStartLanding
+local SeaSergeantStartLanding 00092796 eax spot
+local SeaSergeantStartLanding 00092685 ebx spot_position
+local SeaSergeantStartLanding 000926BB ebx offset
+local SeaSergeantStartLanding 0009261A,00092708 ecx index
+local SeaSergeantStartLanding 000926BF ecx offset
+local SeaSergeantStartLanding 0009279A ecx spot_x
+local SeaSergeantStartLanding 00092611 edi landing_type  # type 49 of family 2
+local SeaSergeantStartLanding 00092654,00092665 edx spot
+local SeaSergeantStartLanding 000927A4 edx spot_z
+# AI
+local AIOnSteeringFinished 0009C0F9 eax arrival_flags  # the low byte of EntityAI +0x14: what else to do on arrival
+local AIOnSteeringFinished 0009C102 edi flag_8  # bit 8 of them: whether the two masks are set or cleared
+local AIOnSteeringFinished 0009C09F edx state_flags  # EntityAI.state_flags without bit 4
+local EntityGetPosition 0009CA0A eax family_index  # the handle's family less 1, the case
+local EntityGetPosition 0009CA1F,0009CA27,0009CB1D,0009CB25,0009CB50,0009CB58 eax object  # the object of the handle, its point read
+local EntityGetPosition 0009CA4F,0009CA60 ecx entity  # the object of family 2: +0xB8 when set, else its position
+local EntityGetPosition 0009C9F1,0009CA33 esi handle  # the handle looked at, then its parent's (+0x44)
+local EntityNoticeDamageDealer 0009D295,0009D29D eax entity  # the object of the handle that was hit
+local EntityNoticeDamageDealer 0009D2A9 eax ai_index  # Entity.ai, 0 when it has none, handed to the event
+local SpawnGroupForgetMember 0009EFCD eax group_count  # how many objects of the type there are
+local SpawnGroupForgetMember 0009EFF4 eax group_handle  # the type's list: a group's handle
+local SpawnGroupForgetMember 0009F005,0009F00D eax group  # the object of that handle
+local SpawnGroupForgetMember 0009EFCA ebp group_type  # type 15 of family 11: the spawn groups
+local SpawnGroupForgetMember 0009F04B ecx members_left  # group +0x40C less one, kept at 0
+local SpawnGroupForgetMember 0009F025,0009F063 esi member_slot  # walks group +0xE8
+local OnWeaponHitTriggerCountHit 000A0F75 ecx weapon_kind_index  # the kind less 1, the case
+local OnWeaponHitTriggerCountHit 000A0F82,000A0F89,000A0F90,000A0F97,000A0F9E ecx counted_damage_type  # the mask the trigger counts, by kind
+local AIMoveToNodeInSight 000A8DFF eax range_pointer  # gun_spec +4, the distance read through it
+local AIMoveToNodeInSight 000A8E16,000A8E28 eax nearest_node  # PathNodeFindNearestBeyond
+local AIMoveToNodeInSight 000A8E47 ecx neighbour_count  # PathGraphNode.neighbour_count
+local AIMoveToNodeInSight 000A8E5B,000A8EB9 edi neighbour_count
+local AIMoveToNodeInSight 000A8E89 edi target  # the target's handle, the object the sight test leaves out
+local AIMoveToNodeInSight 000A8DB4,000A8DC5 esi target  # the object of the target's handle
+local EntityStepAlongPath 000AA985,000AA98F,000AA9A9,000AA9D7 eax result  # the return register: route found, the node, the step
+local EntityStepAlongPath 000AA947,000AA954 eax route_index  # EntityAI.route_index, advanced
+local EntityStartFollowAtOffset 000A86D9 eax result  # the return register: the move steering
+local EntityStartFollowAtOffset 000A8683 eax state_flags  # EntityAI.state_flags, bit 0x10 cleared and 2 set
+local EntityUpdateAvoidanceSteering 000D3B8B eax displacement  # frame +0x40: the velocity times the step
+local EntityUpdateAvoidanceSteering 000D3BD0,000D3BD5 eax controller_bits  # Entity.controller's mask, turned into 0x100 or 0x200
+local EntityUpdateAvoidanceSteering 000D3C9B eax obstacle_spec  # the hit object's first word, its spec
+local EntityUpdateAvoidanceSteering 000D3D5C eax offset  # frame +0xC: position less the hit point
+local EntityUpdateAvoidanceSteering 000D3C3F,000D3C50 ebp obstacle  # the object the hit tree found
+local EntityUpdateAvoidanceSteering 000D3C69 ebx obstacle_velocity  # the obstacle +0x14
+local EntityUpdateAvoidanceSteering 000D3D54 ebx position  # frame +0x30: the entity's position copied there
+local EntityUpdateAvoidanceSteering 000D3D58 ecx hit_point  # frame +0x74
+local EntityUpdateAvoidanceSteering 000D3AD2,000D3AE3 esi mover  # the object the steering handle names
+local LookAroundSteeringReplace 000D5741,000D5749 eax entity  # the object of the entity's handle
+local LookAroundSteeringReplace 000D578C,000D5794 eax attached  # the object of the attached handle
+local LookAroundSteeringReplace 000D5768 esi attached_handle  # the handle kept, the one the message goes to
+local EntityLineOfSightCheck 000D45B8 eax offset  # frame: destination less position, normalised
+local EntityLineOfSightCheck 000D4619 eax hit  # what SceneHitTreeRaycast hands back
+local EntityLineOfSightCheck 000D45E8 ecx direction_z  # the normalised offset's third word
+local EntityLineOfSightCheck 000D45EC edx direction_x  # its first word
+# physics
+local EntityComputeFlyingAcceleration 000EFAC5 ebp axes_matrix  # the matrix argument: its rows are read as axes
+local EntityComputeFlyingAcceleration 000EFAC9 ecx forward_axis  # matrix +0x18
+local EntityComputeFlyingAcceleration 000EFC56,000EFC83 ecx limit  # EntitySpec's brake or thrust, read through
+local EntityComputeFlyingAcceleration 000EFAE0,000EFCB4 ebx forward_axis
+local EntityComputeFlyingAcceleration 000EFB33,000EFEAD ebx side_axis
+local EntityComputeFlyingAcceleration 000EFC36,000EFC60 eax limit
+local VeritechComputeFighterAcceleration 000F0D19 ebp axes_matrix  # as EntityComputeFlyingAcceleration
+local VeritechComputeFighterAcceleration 000F0D20 ecx forward_axis
+local VeritechComputeFighterAcceleration 000F0D32,000F0F8C ebx forward_axis
+local VeritechComputeFighterAcceleration 000F0D85,000F119F ebx side_axis
+local EntityComputeShipAcceleration 000F44E5 ebp axes_matrix  # as EntityComputeFlyingAcceleration
+local EntityComputeShipAcceleration 000F44E9 ecx forward_axis
+local EntityComputeShipAcceleration 000F4666,000F4693 ecx limit
+local EntityComputeShipAcceleration 000F4500,000F46C4 ebx forward_axis
+local EntityComputeShipAcceleration 000F4553,000F4898 ebx side_axis
+local EntityComputeShipAcceleration 000F4646,000F4670 eax limit
+local VehicleControlForce 000F1B75 ebp axes_matrix  # as EntityComputeFlyingAcceleration
+local VehicleControlForce 000F1B7C ecx forward_axis
+local VehicleControlForce 000F1CF4,000F1D21,000F1E29,000F1E6C ecx limit
+local VehicleControlForce 000F1B93,000F1D52 ebx forward_axis
+local VehicleControlForce 000F1BE6,000F2126,000F2250 ebx side_axis
+local VehicleControlForce 000F1FCF,000F21C5 ebx check  # frame: the input vector whose length is taken
+local VehicleControlForce 000F1CD4,000F1CFE eax limit
+local VehicleControlForce 000F1FB0,000F1FB5,000F21A9,000F21AE eax top_speed  # EntitySpec's speed forward or backward
+local VeritechMoveFighterUpdateMotions 000F1664,000F1680,000F168E,000F1768,000F1784,000F17A3,000F17FD eax result  # the status word in the flags, returned
+local VeritechMoveFighterUpdateMotions 000F1672,000F1678 esi controller_bits  # controller & 0x7C0000, less 0x40000
+local VeritechMoveFighterUpdateMotions 000F167C esi is_player  # 1 when those bits were 0x40000
+local EntityMoveFlyingUpdateMotions 000F05E0,000F066A,000F0685,000F06CA,000F06F5,000F0748 eax result  # the status word in the flags, returned
+local ShipSelectMotion 000F512C,000F51B2,000F51C8,000F5227 eax result  # the status word in the flags, returned
+local ShipSelectMotion 000F5078 ecx velocity  # entity +0x14
+local ShipSelectMotion 000F5074 ebx forward_axis  # the axes argument +0x18
+local ShipSelectMotion 000F5124,000F5129 ebx motion  # MechMotions' second or third motion, by speed
+local EntityMoveFlying 000F087A,000F08BA,000F091E eax total_force  # frame: where the sum is written
+local EntityMoveFlying 000F08E8 eax knock_back_limit  # EntitySpec.knock_back_limit, a pointer
+local EntityMoveFlying 000F0A88,000F0A8D,000F0AA1 eax result  # the return register: the transform set, the flags, the motions
+local EntityMoveFlying 000F0872 ebx control_force  # frame +0x38, what the acceleration function wrote
+local EntityMoveFlying 000F0916 ebx total_force
+local EntityMoveFlying 000F0876 ecx limit_force  # frame +0x44, from Vector3ResolveAxisLimits
+local EntityMoveFlying 000F08B6 ecx total_force
+local EntityMoveShip 000F535C,000F539C,000F5400 eax total_force  # as EntityMoveFlying
+local EntityMoveShip 000F53CA eax knock_back_limit
+local EntityMoveShip 000F5569,000F556E,000F5584 eax result
+local EntityMoveShip 000F5354 ebx control_force
+local EntityMoveShip 000F53F8 ebx total_force
+local EntityMoveShip 000F5358 ecx limit_force
+local EntityMoveShip 000F5398 ecx total_force
+local EntityMoveShip 000F53FC ecx knock_back_force  # Entity +0x78 clamped, added to the sum
+local VeritechMoveFighter 000F192D,000F196D,000F19D1 eax total_force  # as EntityMoveFlying
+local VeritechMoveFighter 000F199B eax knock_back_limit
+local VeritechMoveFighter 000F1B34,000F1B39,000F1B50 eax result
+local VeritechMoveFighter 000F1925 ebx control_force
+local VeritechMoveFighter 000F19C9 ebx total_force
+local VeritechMoveFighter 000F1929 ecx limit_force
+local VeritechMoveFighter 000F1969 ecx total_force
+local VeritechMoveFighter 000F19CD ecx knock_back_force
+local EntityMoveVehicle 000F2BDC,000F2C23,000F2C87 eax total_force  # frame +0x18: where the sum is written
+local EntityMoveVehicle 000F2C51 eax knock_back_limit
+local EntityMoveVehicle 000F2E82,000F2E87,000F2E9E eax result
+local EntityMoveVehicle 000F2E9C eax vehicle  # handed to GameObjectGetSceneTransform
+local EntityMoveVehicle 000F2BD4 ebx control_force  # frame +0x58, from VehicleControlForce
+local EntityMoveVehicle 000F2C1B ebx down_vector  # frame +0x30: the scene's down vector, times the mass
+local EntityMoveVehicle 000F2C7F ebx total_force
+local EntityMoveVehicle 000F2BD8 ecx limit_force  # frame +0x64, from Vector3ResolveAxisLimits
+local EntityMoveVehicle 000F2C1F ecx total_force
+local EntityMoveVehicle 000F2C83 ecx knock_back_force  # Entity +0x78 clamped, added to the sum
+local AngularVelocityIntegrateOrientation 000EFF16 eax angular_acceleration  # frame +0x10: written here
+local AngularVelocityIntegrateOrientation 000EFF57 eax new_turn_rates  # where the new rates are written
+local AngularVelocityIntegrateOrientation 000EFF4F ebx angular_acceleration
+local AngularVelocityIntegrateOrientation 000EFF53 ecx angular_speed  # entity +0x54, what the acceleration is added to
+local AngularVelocityIntegrateOrientation 000EFF06 edi turn_rates  # the vector clamped and integrated
+local VeritechIntegrateOrientation 000F1206 eax angular_acceleration  # as AngularVelocityIntegrateOrientation
+local VeritechIntegrateOrientation 000F1247 eax new_turn_rates
+local VeritechIntegrateOrientation 000F123F ebx angular_acceleration
+local VeritechIntegrateOrientation 000F1243 ecx angular_speed
+local VeritechIntegrateOrientation 000F11F6 edi turn_rates
+local EntityIntegrateMotion 000F4C68 eax angular_acceleration  # as AngularVelocityIntegrateOrientation
+local EntityIntegrateMotion 000F4CA9 eax new_turn_rates
+local EntityIntegrateMotion 000F4CA1 ebx angular_acceleration
+local EntityIntegrateMotion 000F4CA5 ecx angular_speed
+local EntityIntegrateMotion 000F4C58 esi turn_rates
+local EntityFlyingCollideWithScene 000F0399 eax step  # frame: the velocity times the step
+local EntityFlyingCollideWithScene 000F0329,000F032F,000F0347,000F03C8 ecx sweep_flags  # the flag word the sweep is asked with
+local EntityFlyingCollideWithScene 000F048C,000F04C0 ecx start_position  # frame +0x84, taken from the position
+local EntityFlyingCollideWithScene 000F0441 edx hit_object  # what the sweep found
+local SceneObjectRaycastReactNearbyPlayer 000F4E2F,000F4E80 ecx position_y  # entity +0xC
+local SceneObjectRaycastReactNearbyPlayer 000F4E32,000F4E83 edx position_z  # entity +0x10
+local SceneObjectRaycastReactNearbyPlayer 000F4E36,000F4F59 esi velocity  # the velocity argument, then the frame's copy
+local SceneObjectRaycastReactNearbyPlayer 000F4E95 ecx radius  # spec +0x30, a pointer
+local SceneObjectRaycastReactNearbyPlayer 000F4ED7 eax step  # frame: the velocity times the step
+local SceneObjectRaycastReactNearbyPlayer 000F4F63 edx hit_object  # what the sweep found
+local SceneObjectRaycastReactNearbyPlayer 000F4F84 eax position  # where the point is rebuilt
+local SceneObjectRaycastReactNearbyPlayer 000F4F8F edx position_y
+local SceneObjectRaycastReactNearbyPlayer 000F4F95 ecx position_z
+local SceneObjectRaycastReactNearbyPlayer 000F4FA7 ebx position
+local SceneObjectRaycastReactNearbyPlayer 000F4FAE,000F4FE2 ecx start_position
+local SceneObjectRaycastReactNearbyPlayer 000F4FB2,000F4FE6,000F5016 eax velocity  # the vector written
+local SceneObjectRaycastReactNearbyPlayer 000F4FDB,000F500F ebx velocity
+# the last ones
+local ARMDTurret_StateMachine 0008FFDE,0009010B edx motion  # the death motion handle read for the state entered
+local ZenCruiserTurret_StateMachine 00090DCC,00090EF9 edx motion
+local ARMDTurret_Shutdown 0009073C eax ground_count  # EntityDeathRecord.ground_count, the loop bound
+local ARMDTurret_Shutdown 000907D4 eax result  # what GameObjectTypeRelease hands back, returned
+local ZenCruiserTurret_Shutdown 0009152C eax ground_count
+local ZenCruiserTurret_Shutdown 000915C4 eax result
+local BuildingTarget_Shutdown 0009B1A0,0009B1A6 eax result  # the scene, then what vcObjectRelease hands back, returned
+# the data of three messages the handlers of this lane read through a bare pointer
+struct  SteeringFinishedMessage  8                      # message 0xF005's data: a steering that finished (AIOnSteeringFinished, ZenShuttleSteeringFinished, SeaSergeantSteeringFinished)
+field   SteeringFinishedMessage  0  turn       s32      # 0 the move steering finished, 1 the turn steering (the ships set move_finished or turn_finished by it; the AI sets bits 0x80/0x100 or 0x200/0x400)
+field   SteeringFinishedMessage  4  succeeded  s32      # nonzero: it got where it was told; 0: it gave up (the ships ignore the message then)
+struct  WeaponModeMessage  4                            # message 0x3F1's data: the weapon a fighter pod is to use
+field   WeaponModeMessage  0  mode  s32                 # FighterPodSetWeaponMode stores it in FighterPod.weapon_mode when it differs
+struct  ActiveMessage  4                                # the data of the message PodScoutSetActive answers: whether its radar runs
+field   ActiveMessage  0  active  s32                   # 0 the radar effect and its sound are taken away, 1 they are made again (PodScoutSetActive)
+param  ZenShuttleSteeringFinished  eax  data  SteeringFinishedMessage
+param  SeaSergeantSteeringFinished  eax  data  SteeringFinishedMessage
+param  AIOnSteeringFinished  arg2  data  SteeringFinishedMessage
+param  FighterPodSetWeaponMode  ebx  data  WeaponModeMessage
+param  PodScoutSetActive  eax  data  ActiveMessage
