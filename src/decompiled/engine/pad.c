@@ -34,17 +34,13 @@ void PadSetVibration(uint32_t pad, uint32_t effect_index, uint32_t *p_effect, ui
 {
 	uint32_t effect = *p_effect;
 	uint32_t intensity = *p_intensity;
-	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, feedback_status = 0, pad_handle = 0, pad_handle_2 = 0, pad_rumble_slot = 0, random_max = 0, random_number = 0, rumble_step = 0;
 
 	if ((int32_t)intensity >= 0xFF)
 		intensity = 0xFFu;
-	overflow = 0u;
-	zero = intensity == 0u;
-	negative = intensity >> 31;
 	rumble_step = ((effect << 5) + effect_index) * 3u * 4u + PadRumbleEffects_VA;
 	pad_rumble_slot = PadRumbleSlots(pad);
-	MEM32(pad_rumble_slot + 4u) = (((negative ^ overflow) | zero) - 1u) & intensity;
+	MEM32(pad_rumble_slot + 4u) = (((int32_t)intensity <= 0) - 1u) & intensity;
 	eax = MEM32(rumble_step + 4u);
 	if ((int32_t)eax < 0)
 	{
@@ -85,8 +81,7 @@ void PadSetVibration(uint32_t pad, uint32_t effect_index, uint32_t *p_effect, ui
 		MEM16(ecx + 0x42u) = ebx;
 		MEM16(ecx + 0x44u) = edi;
 		feedback_status = MEM32(ecx);
-		zero = feedback_status - 0x3E5u == 0u;
-		eax = zero;
+		eax = feedback_status == 0x3E5u;
 		MEM32(pad_rumble_slot + 0x1Cu) = eax;
 		if (pad_handle != 0u && feedback_status != 0x3E5u)
 		{
@@ -128,13 +123,8 @@ void PadQueryCapabilities(uint32_t pad_port)
 /* Whether vibration is on and the port is playing an effect. */
 uint32_t vcPadRumbleIsOn(uint32_t port)
 {
-	uint32_t zero = 0;
-
 	if ((uint32_t)PadVibrationEnabled != 0u)
-	{
-		zero = PadRumbleSlot_effect(PadRumbleSlots(port)) == 0u;
-		return zero == 0u;
-	}
+		return PadRumbleSlot_effect(PadRumbleSlots(port)) != 0u;
 	return 0u;
 }
 
@@ -805,11 +795,8 @@ void vcPadCloseAll(uint32_t *p_eax, uint32_t *p_edx)
 /* Whether a port has a pad open. */
 void vcPadIsOpen(uint32_t port, uint32_t *p_is_open, uint32_t *p_edx)
 {
-	uint32_t zero = 0;
-
 	*p_edx = vcPadHandles(port);
-	zero = *p_edx == 0u;
-	*p_is_open = zero == 0u;
+	*p_is_open = *p_edx != 0u;
 }
 
 /* A port's pad's handle, 0 with none open. */

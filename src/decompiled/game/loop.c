@@ -46,7 +46,6 @@ uint32_t CinemaSkipSet(uint32_t skipping)
    PlayerReadPad/PlayerCameraUpdateByHandle updates. */
 uint32_t GameUpdate(void)
 {
-	uint32_t zero = 0;
 	uint32_t cinema = 0, confirm_dialog_screen_handle = 0, eax = 0, ecx = 0, edx = 0, events = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_open = 0, paused = 0, player_handle = 0, port_2 = 0, screen_handle = 0, string_table = 0, string_table_2 = 0, text = 0, volume = 0;
 	uint32_t stack = 0;
 	double ignored64 = 0;
@@ -128,7 +127,7 @@ uint32_t GameUpdate(void)
 		SessionOpensWithCinema = 0u;
 		if ((int32_t)eax < 0)
 		{
-			if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u)
+			if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u || vcPad_pressed_start(vcPads(3)) != 0u)
 			{
 				events = CinemaNodeEventListFromHandle(cinema);
 				if ((int32_t)MEM32(events + 0x10u) <= 0x1F4 || (uint32_t)CinemaSkipping != 0u)
@@ -153,38 +152,18 @@ uint32_t GameUpdate(void)
 					}
 				}
 			}
-			else
+			else if (CinemaPlaying == 0u)
 			{
-				zero = vcPad_pressed_start(vcPads(3)) == 0u;
-				if (zero)
-				{
-					if (CinemaPlaying == 0u)
-					{
-						PlayerReadPad(Players(0));
-						player_handle = Players(1);
-						if (player_handle != 0u)
-							PlayerReadPad(player_handle);
-					}
-				}
-				else
-				{
-					events = CinemaNodeEventListFromHandle(cinema);
-					if ((int32_t)MEM32(events + 0x10u) > 0x1F4 && (uint32_t)CinemaSkipping == 0u)
-						CinemaSkipSet(1u);
-					if (CinemaPlaying == 0u)
-					{
-						PlayerReadPad(Players(0));
-						player_handle = Players(1);
-						if (player_handle != 0u)
-							PlayerReadPad(player_handle);
-					}
-				}
+				PlayerReadPad(Players(0));
+				player_handle = Players(1);
+				if (player_handle != 0u)
+					PlayerReadPad(player_handle);
 			}
 		}
 		else
 		{
 			eax = eax * 0x210u;
-			if (MEM32(eax + vcPad_pressed_a_VA(vcPads_VA)) != 0u)
+			if (MEM32(eax + vcPad_pressed_a_VA(vcPads_VA)) != 0u || MEM32(eax + vcPad_pressed_start_VA(vcPads_VA)) != 0u)
 			{
 				events = CinemaNodeEventListFromHandle(cinema);
 				if ((int32_t)MEM32(events + 0x10u) > 0x1F4 && (uint32_t)CinemaSkipping == 0u)
@@ -197,22 +176,12 @@ uint32_t GameUpdate(void)
 						PlayerReadPad(player_handle);
 				}
 			}
-			else
+			else if (CinemaPlaying == 0u)
 			{
-				zero = MEM32(eax + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
-				if (zero == 0u)
-				{
-					events = CinemaNodeEventListFromHandle(cinema);
-					if ((int32_t)MEM32(events + 0x10u) > 0x1F4 && (uint32_t)CinemaSkipping == 0u)
-						CinemaSkipSet(1u);
-				}
-				if (CinemaPlaying == 0u)
-				{
-					PlayerReadPad(Players(0));
-					player_handle = Players(1);
-					if (player_handle != 0u)
-						PlayerReadPad(player_handle);
-				}
+				PlayerReadPad(Players(0));
+				player_handle = Players(1);
+				if (player_handle != 0u)
+					PlayerReadPad(player_handle);
 			}
 		}
 	}
@@ -239,7 +208,6 @@ uint32_t GameUpdate(void)
    GameObjectsUpdate, TimedEventsSetTime and QuadtreeRefreshObjects. */
 uint32_t GameMainLoopStep(uint32_t paused)
 {
-	uint32_t zero = 0;
 	uint32_t cinema = 0, confirm_dialog_screen_handle = 0, eax = 0, ecx = 0, edx = 0, events = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_open = 0, player_handle = 0, port = 0, screen_handle = 0, string_table = 0, string_table_2 = 0, text = 0, volume = 0;
 	uint32_t stack = 0;
 	double ignored64 = 0;
@@ -320,7 +288,7 @@ uint32_t GameMainLoopStep(uint32_t paused)
 		SessionOpensWithCinema = 0u;
 		if ((int32_t)eax < 0)
 		{
-			if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u)
+			if (vcPad_pressed_a(vcPads(0)) != 0u || vcPad_pressed_start(vcPads(0)) != 0u || vcPad_pressed_a(vcPads(1)) != 0u || vcPad_pressed_start(vcPads(1)) != 0u || vcPad_pressed_a(vcPads(2)) != 0u || vcPad_pressed_start(vcPads(2)) != 0u || vcPad_pressed_a(vcPads(3)) != 0u || vcPad_pressed_start(vcPads(3)) != 0u)
 			{
 				events = CinemaNodeEventListFromHandle(cinema);
 				if ((int32_t)MEM32(events + 0x10u) <= 0x1F4 || (uint32_t)CinemaSkipping != 0u)
@@ -345,38 +313,18 @@ uint32_t GameMainLoopStep(uint32_t paused)
 					}
 				}
 			}
-			else
+			else if (CinemaPlaying == 0u)
 			{
-				zero = vcPad_pressed_start(vcPads(3)) == 0u;
-				if (zero)
-				{
-					if (CinemaPlaying == 0u)
-					{
-						PlayerReadPad(Players(0));
-						player_handle = Players(1);
-						if (player_handle != 0u)
-							PlayerReadPad(player_handle);
-					}
-				}
-				else
-				{
-					events = CinemaNodeEventListFromHandle(cinema);
-					if ((int32_t)MEM32(events + 0x10u) > 0x1F4 && (uint32_t)CinemaSkipping == 0u)
-						CinemaSkipSet(1u);
-					if (CinemaPlaying == 0u)
-					{
-						PlayerReadPad(Players(0));
-						player_handle = Players(1);
-						if (player_handle != 0u)
-							PlayerReadPad(player_handle);
-					}
-				}
+				PlayerReadPad(Players(0));
+				player_handle = Players(1);
+				if (player_handle != 0u)
+					PlayerReadPad(player_handle);
 			}
 		}
 		else
 		{
 			eax = eax * 0x210u;
-			if (MEM32(eax + vcPad_pressed_a_VA(vcPads_VA)) != 0u)
+			if (MEM32(eax + vcPad_pressed_a_VA(vcPads_VA)) != 0u || MEM32(eax + vcPad_pressed_start_VA(vcPads_VA)) != 0u)
 			{
 				events = CinemaNodeEventListFromHandle(cinema);
 				if ((int32_t)MEM32(events + 0x10u) > 0x1F4 && (uint32_t)CinemaSkipping == 0u)
@@ -389,22 +337,12 @@ uint32_t GameMainLoopStep(uint32_t paused)
 						PlayerReadPad(player_handle);
 				}
 			}
-			else
+			else if (CinemaPlaying == 0u)
 			{
-				zero = MEM32(eax + vcPad_pressed_start_VA(vcPads_VA)) == 0u;
-				if (zero == 0u)
-				{
-					events = CinemaNodeEventListFromHandle(cinema);
-					if ((int32_t)MEM32(events + 0x10u) > 0x1F4 && (uint32_t)CinemaSkipping == 0u)
-						CinemaSkipSet(1u);
-				}
-				if (CinemaPlaying == 0u)
-				{
-					PlayerReadPad(Players(0));
-					player_handle = Players(1);
-					if (player_handle != 0u)
-						PlayerReadPad(player_handle);
-				}
+				PlayerReadPad(Players(0));
+				player_handle = Players(1);
+				if (player_handle != 0u)
+					PlayerReadPad(player_handle);
 			}
 		}
 	}
@@ -2059,7 +1997,6 @@ typedef volatile struct
 void PadOpenStateChangeNotify(uint32_t *p_eax, uint32_t *p_edx)
 {
 	PadOpenStateChangeNotify_Locals *local = NULL;
-	uint32_t zero = 0;
 	uint32_t frame = 0, ignored = 0, new_state = 0, now = 0, pad_open_state_index = 0, was_open = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -2073,16 +2010,14 @@ void PadOpenStateChangeNotify(uint32_t *p_eax, uint32_t *p_edx)
 		if (was_open != *p_eax)
 		{
 			now = vcGameTime;
-			zero = was_open == 0u;
-			new_state = zero;
+			new_state = was_open == 0u;
 			local->at_0[0] = 0u;
 			local->at_0[1] = 0u;
 			local->pad_open_state_index = 0u;
 			local->at_0[0] = now;
-			zero = new_state == 0u;
 			*p_edx = frame;
 			PadOpenStates(pad_open_state_index) = new_state;
-			local->at_0[1] = (zero == 0u) + 1u;
+			local->at_0[1] = (new_state != 0u) + 1u;
 			local->pad_open_state_index = pad_open_state_index;
 			GameObjectSendMessage(0xF00Au, 0u, 0u, *p_edx, 0xCu, 0u, p_eax, &ignored, p_edx);
 		}

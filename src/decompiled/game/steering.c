@@ -350,7 +350,7 @@ uint32_t MoveToPointSteeringReplace(uint32_t steering_handle, uint32_t data)
 double MoveToPointSteeringGetArrivalRadius(uint32_t steering_handle)
 {
 	uint32_t ignored = 0, ignored_2 = 0, move_to_point_steering = 0, move_to_point_steering_handle = 0;
-	double f0 = 0, speed = 0;
+	double arrival_radius = 0, speed = 0;
 
 	move_to_point_steering_handle = steering_handle;
 	if (move_to_point_steering_handle != GameObjectLastHandle)
@@ -359,8 +359,8 @@ double MoveToPointSteeringGetArrivalRadius(uint32_t steering_handle)
 		move_to_point_steering = GameObjectLastObject;
 	if (move_to_point_steering == 0u)
 	{
-		f0 = 0.0f;
-		return f0;
+		arrival_radius = 0.0f;
+		return arrival_radius;
 	}
 	speed = (double)MoveToPointSteering_speed(move_to_point_steering);
 	return speed;
@@ -2403,7 +2403,6 @@ typedef volatile struct
 uint32_t TurnToTargetSteeringUpdate(uint32_t entry, uint32_t object, uint32_t time, uint32_t arg3, uint32_t arg4)
 {
 	TurnToTargetSteeringUpdate_Locals *local = NULL;
-	uint32_t zero = 0;
 	uint8_t flags = 0;
 	uint32_t aim_in = 0, aim_out = 0, aligned = 0, entity_2 = 0, finished = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, off_aim = 0, on_yaw = 0, on_yaw_2 = 0, result = 0, steering_handle = 0, target = 0, target_object = 0, turn_to_target_steering = 0;
 	uint32_t b = 0, a_2 = 0;
@@ -2509,8 +2508,7 @@ uint32_t TurnToTargetSteeringUpdate(uint32_t entry, uint32_t object, uint32_t ti
 		off_aim = 1u;
 	else
 		off_aim = 0u;
-	zero = off_aim == 0u;
-	aligned = zero;
+	aligned = off_aim == 0u;
 	if (aligned != 0u && !(fabs((double)Entity_pitch_speed(entity_2)) > 0.0001f))
 	{
 		f0 = fabs((double)Entity_yaw_speed(entity_2));
@@ -3245,10 +3243,9 @@ typedef volatile struct
 void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_handle)
 {
 	FollowPathSteeringInit_Locals *local = NULL;
-	uint32_t zero = 0, negative = 0, overflow = 0;
 	uint32_t closing_vector = 0, closing_vector_2 = 0, direction = 0, end_segment = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_handle = 0, entity_handle_2 = 0, flags = 0, follow_path_steering = 0, follow_path_steering_start = 0, frame = 0, ignored = 0, ignored_2 = 0, last_handle = 0, last_position = 0, last_segment = 0, linked = 0, linked_object = 0, looping = 0, next_position = 0, path = 0, path_2 = 0, point_count = 0, point_ptr = 0, point_ptr_2 = 0, position = 0, segment = 0, segment_vector = 0, segment_vector_2 = 0, segments_left = 0, steering_handle_3 = 0;
 	uint32_t steering_handle_4 = 0;
-	uint32_t t1 = 0, t4 = 0, t7 = 0, t8 = 0;
+	uint32_t t1 = 0, t4 = 0, t7 = 0;
 	double f1 = 0, t2 = 0, t3 = 0, t5 = 0, t6 = 0;
 
 	g_esp = g_esp - 0x34u;
@@ -3378,25 +3375,15 @@ void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_ha
 		}
 		segment = FollowPathSteering_segment(follow_path_steering);
 		FollowPathSteering_next_segment(follow_path_steering) = segment;
-		if ((int32_t)segment < 0)
+		if ((int32_t)segment < 0 || (int32_t)segment <= (int32_t)last_segment == 0u || FollowPathSteering_path(follow_path_steering) == 0u)
 		{
 			SteeringFinish(steering_handle_4, follow_path_steering, 0u, 0u, 1u);
 			g_esp = g_esp + 0x34u;
 			return;
 		}
-		t7 = segment - last_segment;
-		overflow = x86_overflow_sub32(segment, last_segment, 0u);
-		zero = t7 == 0u;
-		negative = t7 >> 31;
-		if (((negative ^ overflow) | zero) == 0u || FollowPathSteering_path(follow_path_steering) == 0u)
-		{
-			SteeringFinish(steering_handle_4, follow_path_steering, 0u, 0u, 1u);
-			g_esp = g_esp + 0x34u;
-			return;
-		}
-		t8 = FollowPathSteering_flags(follow_path_steering) & 0x2000u;
-		local->at_20[1].u = t8;
-		if (t8 == 0u)
+		t7 = FollowPathSteering_flags(follow_path_steering) & 0x2000u;
+		local->at_20[1].u = t7;
+		if (t7 == 0u)
 		{
 			end_segment = FollowPathSteering_steps(follow_path_steering);
 			if (end_segment != 0xFFFFFFFFu)
@@ -3414,11 +3401,7 @@ void FollowPathSteeringInit(uint32_t data, uint32_t object, uint32_t steering_ha
 			{
 				direction = FollowPathSteering_direction(follow_path_steering);
 				if ((int32_t)direction <= 0)
-				{
-					overflow = 0u;
-					negative = direction >> 31;
-					FollowPathSteering_steps(follow_path_steering) = (((negative ^ overflow) == 0u) - 1u) & segment;
-				}
+					FollowPathSteering_steps(follow_path_steering) = (((int32_t)direction >= 0) - 1u) & segment;
 				else
 					FollowPathSteering_steps(follow_path_steering) = point_count - segment - 1u;
 			}
@@ -4661,10 +4644,9 @@ uint32_t TurnToPointSteeringApplyStrafe(uint32_t result, uint32_t object)
    (AIRandomDelayBySkill) for none, 1.5 to 1.8 s for a side. */
 uint32_t TurnToPointSteeringRollStrafe(uint32_t result, uint32_t object, uint32_t delay_ms, uint32_t angle)
 {
-	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint32_t angle_2 = 0, angle_3 = 0, angle_4 = 0, entity = 0, entity_ai = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, random_number = 0, random_wait = 0, side_minus_one = 0, turn_side = 0, turn_side_2 = 0, turn_to_point_steering = 0;
+	uint32_t angle_2 = 0, entity = 0, entity_ai = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, random_number = 0, random_wait = 0, side_minus_one = 0, turn_side = 0, turn_side_2 = 0, turn_to_point_steering = 0;
 	uint32_t delay_ms_3 = 0;
-	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
+	uint32_t t1 = 0, t2 = 0;
 	double delay_ms_2 = 0;
 
 	delay_ms_3 = delay_ms;
@@ -4675,46 +4657,23 @@ uint32_t TurnToPointSteeringRollStrafe(uint32_t result, uint32_t object, uint32_
 	turn_side = t1;
 	if (t1 == 0u)
 	{
-		angle_3 = angle;
-		t2 = angle_3 - 0x3Cu;
-		overflow = x86_overflow_sub32(angle_3, 0x3Cu, 0u);
-		zero = t2 == 0u;
-		negative = t2 >> 31;
-		turn_side_2 = (((negative ^ overflow) | zero) == 0u) + 1u;
+		turn_side_2 = ((int32_t)angle > 0x3C) + 1u;
 		TurnToPointSteering_turn_side(turn_to_point_steering) = turn_side_2;
 	}
 	else
 	{
-		t3 = turn_side;
-		side_minus_one = t3 - 1u;
-		if (t3 == 1u)
-		{
-			angle_4 = angle;
-			t4 = angle_4 - 0x3Cu;
-			overflow = x86_overflow_sub32(angle_4, 0x3Cu, 0u);
-			zero = t4 == 0u;
-			negative = t4 >> 31;
-			TurnToPointSteering_turn_side(turn_to_point_steering) = ((((negative ^ overflow) | zero) == 0u) - 1u) & 2u;
-		}
+		t2 = turn_side;
+		side_minus_one = t2 - 1u;
+		if (t2 == 1u)
+			TurnToPointSteering_turn_side(turn_to_point_steering) = (((int32_t)angle > 0x3C) - 1u) & 2u;
 		else if (side_minus_one == 1u)
-		{
-			angle_2 = angle;
-			t5 = angle_2 - 0x3Cu;
-			overflow = x86_overflow_sub32(angle_2, 0x3Cu, 0u);
-			zero = t5 == 0u;
-			negative = t5 >> 31;
-			TurnToPointSteering_turn_side(turn_to_point_steering) = (negative ^ overflow) | zero;
-		}
+			TurnToPointSteering_turn_side(turn_to_point_steering) = (int32_t)angle <= 0x3C;
 		else
 		{
 			angle_2 = angle;
 			if ((int32_t)angle_2 > 0x21)
 			{
-				t6 = angle_2 - 0x42u;
-				overflow = x86_overflow_sub32(angle_2, 0x42u, 0u);
-				zero = t6 == 0u;
-				negative = t6 >> 31;
-				turn_side_2 = ((((negative ^ overflow) | zero) == 0u) - 1u) & 2u;
+				turn_side_2 = (((int32_t)angle_2 > 0x42) - 1u) & 2u;
 				TurnToPointSteering_turn_side(turn_to_point_steering) = turn_side_2;
 			}
 			else
@@ -5286,10 +5245,9 @@ void LevelBoundsSteeringApplyStrafe(uint32_t object)
    ms for a side. */
 void LevelBoundsSteeringRollStrafe(uint32_t object, uint32_t delay_ms, uint32_t angle)
 {
-	uint32_t zero = 0, negative = 0, overflow = 0;
-	uint32_t angle_2 = 0, angle_3 = 0, angle_4 = 0, entity = 0, entity_ai = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, level_bounds_steering = 0, mode = 0, mode_2 = 0, mode_minus_one = 0, mode_value = 0, random_number = 0;
+	uint32_t angle_2 = 0, entity = 0, entity_ai = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, level_bounds_steering = 0, mode = 0, mode_2 = 0, mode_minus_one = 0, mode_value = 0, random_number = 0;
 	uint32_t delay_ms_3 = 0;
-	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0;
+	uint32_t t1 = 0, t2 = 0;
 	double delay_ms_2 = 0;
 
 	delay_ms_3 = delay_ms;
@@ -5300,46 +5258,23 @@ void LevelBoundsSteeringRollStrafe(uint32_t object, uint32_t delay_ms, uint32_t 
 	mode_value = t1;
 	if (t1 == 0u)
 	{
-		angle_3 = angle;
-		t2 = angle_3 - 0x3Cu;
-		overflow = x86_overflow_sub32(angle_3, 0x3Cu, 0u);
-		zero = t2 == 0u;
-		negative = t2 >> 31;
-		mode_2 = (((negative ^ overflow) | zero) == 0u) + 1u;
+		mode_2 = ((int32_t)angle > 0x3C) + 1u;
 		LevelBoundsSteering_mode(level_bounds_steering) = mode_2;
 	}
 	else
 	{
-		t3 = mode_value;
-		mode_minus_one = t3 - 1u;
-		if (t3 == 1u)
-		{
-			angle_4 = angle;
-			t4 = angle_4 - 0x3Cu;
-			overflow = x86_overflow_sub32(angle_4, 0x3Cu, 0u);
-			zero = t4 == 0u;
-			negative = t4 >> 31;
-			LevelBoundsSteering_mode(level_bounds_steering) = ((((negative ^ overflow) | zero) == 0u) - 1u) & 2u;
-		}
+		t2 = mode_value;
+		mode_minus_one = t2 - 1u;
+		if (t2 == 1u)
+			LevelBoundsSteering_mode(level_bounds_steering) = (((int32_t)angle > 0x3C) - 1u) & 2u;
 		else if (mode_minus_one == 1u)
-		{
-			angle_2 = angle;
-			t5 = angle_2 - 0x3Cu;
-			overflow = x86_overflow_sub32(angle_2, 0x3Cu, 0u);
-			zero = t5 == 0u;
-			negative = t5 >> 31;
-			LevelBoundsSteering_mode(level_bounds_steering) = (negative ^ overflow) | zero;
-		}
+			LevelBoundsSteering_mode(level_bounds_steering) = (int32_t)angle <= 0x3C;
 		else
 		{
 			angle_2 = angle;
 			if ((int32_t)angle_2 > 0x21)
 			{
-				t6 = angle_2 - 0x42u;
-				overflow = x86_overflow_sub32(angle_2, 0x42u, 0u);
-				zero = t6 == 0u;
-				negative = t6 >> 31;
-				mode_2 = ((((negative ^ overflow) | zero) == 0u) - 1u) & 2u;
+				mode_2 = (((int32_t)angle_2 > 0x42) - 1u) & 2u;
 				LevelBoundsSteering_mode(level_bounds_steering) = mode_2;
 			}
 			else
@@ -5696,7 +5631,7 @@ void LevelBoundsSteeringActivate(uint32_t object, uint32_t entry)
 	LevelBoundsSteeringActivate_Locals *local = NULL;
 	uint32_t entity = 0, entity_2 = 0, entity_handle = 0, forward = 0, frame = 0, ignored = 0, ignored_2 = 0, velocity = 0;
 	uint32_t entry_2 = 0;
-	double f0 = 0;
+	double speed = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
@@ -5721,13 +5656,13 @@ void LevelBoundsSteeringActivate(uint32_t object, uint32_t entry)
 	local->at_0[2] = Entity_orientation(entity_2)[8];
 	forward = frame;
 	velocity = entity_2 + 0x14u;
-	f0 = fabs(x87_round((float)x87_round(x87_round(FLOAT_AT(forward + 8u) * FLOAT_AT(velocity + 8u)) + x87_round(x87_round(FLOAT_AT(forward + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(forward) * FLOAT_AT(velocity)))) / FLOAT_AT(EntitySpec_speed_forward(Entity_spec(entity_2)))));
-	LevelBoundsSteering_speed(object) = (float)f0;
-	if (1.0 < f0)
-		f0 = 1.0;
-	f0 = x87_round(f0 * (double)LevelBoundsSteering_input_scale(object));
-	LevelBoundsSteering_speed(object) = (float)f0;
-	if (f0 < 0.1f)
+	speed = fabs(x87_round((float)x87_round(x87_round(FLOAT_AT(forward + 8u) * FLOAT_AT(velocity + 8u)) + x87_round(x87_round(FLOAT_AT(forward + 4u) * FLOAT_AT(velocity + 4u)) + x87_round(FLOAT_AT(forward) * FLOAT_AT(velocity)))) / FLOAT_AT(EntitySpec_speed_forward(Entity_spec(entity_2)))));
+	LevelBoundsSteering_speed(object) = (float)speed;
+	if (1.0 < speed)
+		speed = 1.0;
+	speed = x87_round(speed * (double)LevelBoundsSteering_input_scale(object));
+	LevelBoundsSteering_speed(object) = (float)speed;
+	if (speed < 0.1f)
 		LevelBoundsSteering_speed(object) = 0.0f;
 	Entity_control_forward(entity_2) = LevelBoundsSteering_speed(object);
 	g_esp = g_esp + 0xCu;

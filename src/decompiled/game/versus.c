@@ -157,16 +157,16 @@ uint32_t VersusFogSet(void)
 {
 	uint32_t eax = 0, fog_colour = 0, ignored = 0, level_fog_end = 0;
 	uint32_t jump_target = 0;
-	double f0 = 0, t1 = 0;
+	double versus_high_fog_distance = 0, t1 = 0;
 
 	eax = gcLevelObject;
 	if (eax == 0u || PlayerCount < 2)
 		return eax;
 	vcObjectCacheResolve(&eax, &ignored);
-	f0 = (double)VersusHighFogDistance;
+	versus_high_fog_distance = (double)VersusHighFogDistance;
 	t1 = 0.0f;
-	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);
-	if (!(f0 > t1))
+	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(versus_high_fog_distance, t1, 0u);
+	if (!(versus_high_fog_distance > t1))
 		return eax;
 	eax = LevelCurrent - 0x3Bu;
 	if (eax > 0xAu)
@@ -252,7 +252,6 @@ uint32_t PlayerShotStatsReset(void)
    StatsGetValue(0x42) with StatsGetValue(0x41), reversed when 0x1E6818 is 1. */
 uint32_t VersusResultGetScores(uint32_t shots_fired, uint32_t shots_hit, uint32_t missiles_fired, uint32_t missiles_hit)
 {
-	uint32_t negative = 0, overflow = 0;
 	uint32_t player_counts = 0, stat_value = 0, stat_value_2 = 0, surprise_player = 0;
 
 	player_counts = shots_fired;
@@ -289,18 +288,14 @@ uint32_t VersusResultGetScores(uint32_t shots_fired, uint32_t shots_hit, uint32_
 		}
 		stat_value = StatsGetValue(0x42u);
 		stat_value_2 = stat_value;
-		stat_value = StatsGetValue(0x41u);
-		overflow = x86_overflow_sub32(stat_value, stat_value_2, 0u);
-		negative = (stat_value - stat_value_2) >> 31;
-		surprise_player = negative ^ overflow;
+		surprise_player = StatsGetValue(0x41u);
+		surprise_player = (int32_t)surprise_player < (int32_t)stat_value_2;
 		return surprise_player;
 	}
 	stat_value = StatsGetValue(0x42u);
 	stat_value_2 = stat_value;
-	stat_value = StatsGetValue(0x41u);
-	overflow = x86_overflow_sub32(stat_value_2, stat_value, 0u);
-	negative = (stat_value_2 - stat_value) >> 31;
-	surprise_player = negative ^ overflow;
+	surprise_player = StatsGetValue(0x41u);
+	surprise_player = (int32_t)stat_value_2 < (int32_t)surprise_player;
 	return surprise_player;
 }
 

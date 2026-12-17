@@ -66,7 +66,6 @@ typedef volatile struct
 uint32_t vcShadowQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 {
 	vcShadowQueueDraw_Locals *local = NULL;
-	uint32_t zero = 0;
 	uint32_t box_max = 0, box_min = 0, camera = 0, centre = 0, corner_a_ptr = 0, draw_record = 0, extent = 0, frame = 0, ignored = 0, ignored_2 = 0, near_corner = 0, near_normal = 0, plane_mask = 0, shadow = 0, shadow_position = 0, shadow_position_2 = 0, vc_class = 0, vc_shadow_handle = 0;
 	uint32_t visible_2 = 0, view_2 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
@@ -129,8 +128,7 @@ uint32_t vcShadowQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 			g_esp = g_esp + 0xA0u;
 			return draw_record;
 		}
-		zero = draw_record - 2u == 0u;
-		local->at_C = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
+		local->at_C = (((draw_record != 2u) - 1u) & 0x1Fu) + 0x60u;
 	}
 	BoxGetCornersByDirection(shadow + 0x60u, frame + 0x40u, frame + 0x10u, frame + 0x1Cu, &ignored, &corner_a_ptr);
 	draw_record = ArrayAppendSlot(corner_a_ptr, camera, 1u);

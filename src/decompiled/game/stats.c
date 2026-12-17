@@ -46,8 +46,7 @@ uint32_t StatsIndexFromHandle(uint32_t handle)
    0x1EA63C and marks every slot free */
 uint32_t StatsInit(uint32_t count, uint32_t init_argument)
 {
-	uint32_t negative = 0, overflow = 0;
-	uint32_t byte_size = 0, clear_count = 0, eax = 0, init_argument_2 = 0, init_argument_3 = 0, stats = 0, stats_2 = 0, stats_count = 0, stats_left = 0;
+	uint32_t byte_size = 0, clear_count = 0, eax = 0, init_argument_2 = 0, stats = 0, stats_2 = 0, stats_count = 0, stats_left = 0;
 	uint32_t t1 = 0;
 
 	stats_count = count;
@@ -56,14 +55,11 @@ uint32_t StatsInit(uint32_t count, uint32_t init_argument)
 	StatsReady = 0u;
 	if ((int32_t)stats_count <= 0)
 		stats_count = 0x80u;
-	init_argument_2 = init_argument;
-	overflow = 0u;
-	negative = init_argument_2 >> 31;
 	byte_size = (stats_count * 3u) << 2;
 	StatsCount = stats_count;
-	init_argument_3 = ((negative ^ overflow) - 1u) & init_argument_2;
-	StatsInitArgument = init_argument_3;
-	g_edx = init_argument_3;
+	init_argument_2 = (((int32_t)init_argument < 0) - 1u) & init_argument;
+	StatsInitArgument = init_argument_2;
+	g_edx = init_argument_2;
 	x86_call(crt_malloc, 0x00030411u, 1, byte_size);
 	eax = g_eax;
 	stats = eax;

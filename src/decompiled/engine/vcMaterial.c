@@ -113,7 +113,6 @@ typedef volatile struct
 uint32_t vcMaterial_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t material, uint32_t arg4, uint32_t arg5, uint32_t arg6)
 {
 	vcMaterial_Load_Locals *local = NULL;
-	uint32_t zero = 0;
 	uint16_t flags = 0;
 	uint32_t diffuse_x = 0, diffuse_z = 0, file_2 = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, material_data = 0, object_handle = 0, quad_w = 0, quad_y = 0, quad_y_2 = 0, quad_y_3 = 0, quad_z = 0, quad_z_2 = 0, quad_z_3 = 0, result = 0, stage_mode_ptr = 0, stage_texcoord = 0, texture_ptr = 0, textures_left = 0, version_2 = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
@@ -221,8 +220,7 @@ uint32_t vcMaterial_Load(uint32_t handle, uint32_t file, uint32_t version, uint3
 		vcFileReadU32s(file_2, material_data + 0xA0u, 4u);
 	if (version_2 < 6u)
 	{
-		zero = MEM32(material_data + 0x50u) == 0u;
-		MEM32(material_data + 0x60u) = (zero == 0u) * 2u + 1u;
+		MEM32(material_data + 0x60u) = (MEM32(material_data + 0x50u) != 0u) * 2u + 1u;
 		flags = (uint16_t)MEM32(material_data + 0x34u);
 		if (((flags >> 8) & 2u) == 0u)
 		{
