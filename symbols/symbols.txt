@@ -38097,12 +38097,12 @@ local  CreditsScreenDrawCredits  000B7F72  eax  style  # the line's place in the
 local  CreditsScreenDrawCredits  000B7FB8,000B801E  esi  alpha_bits  # the line's alpha and it shifted to the colour's top byte
 local  CreditsScreenDrawCredits  000B8097  ecx  next_line  # the line's place in the scroll, its style byte and the fade bands
 local  CreditsScreen_Startup  000B82D6  edx  menu_height  # bottom minus top, stored in the main menu sprite's height
-local  VideoModeDialogScreenSetPromptText  000B83A0  eax  vcVideoMode  # what it is read from
+local  VideoModeDialogScreenSetPromptText  000B83A0  eax  current_video_mode  # what it is read from
 local  VideoModeDialogScreenCreate  000B8424  eax  screen_left  # the screen rect's edge it is read from
 local  VideoModeDialogScreenCreate  000B8436  ebx  box_x  # the box centred on the screen
 local  VideoModeDialogScreenCreate  000B8438  eax  screen_top  # the screen rect's edge it is read from
 local  VideoModeDialogScreenCreate  000B8445  ebp  box_y  # the box centred on the screen
-local  VideoModeDialogScreenCreate  000B8526  eax  vcVideoMode  # what it is read from
+local  VideoModeDialogScreenCreate  000B8526  eax  current_video_mode  # what it is read from
 local  VideoModeDialogScreenReadPad  000B864D  eax  pad_offset  # the port's offset into vcPads; the confirm box's answer
 local  VideoModeDialogScreenReadPad  000B86DE  ebp  pad2_left_y_pressed  # the pad's press word it is read from
 local  VideoModeDialogScreenReadPad  000B86E4  ebx  pad1_left_y_pressed  # the pad's press word it is read from
