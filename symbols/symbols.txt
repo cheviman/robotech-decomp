@@ -34248,3 +34248,401 @@ ret  vcTextureGetFrame                            eax                     =frame
 ret  vcTextureGetFrameData                        eax                     =frame_data               # the data of the frame at a time
 ret  vcTextureGetHeight                           eax                     =height                   # the texture's height field
 ret  vcTextureGetWidth                            eax                     =width                    # the texture's width field
+
+# ======== section s-effects (16-12-2026): effects.c, level.c, items.c ========
+local ReconLightEffect_Startup 000F687E ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local ReconLightEffect_Startup 000F6890 edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local ReconLightEffect_Startup 000F68D1 eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local ReconLightEffect_Startup 000F68A3 ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local CyclopsDamageChunkEffect_Startup 000F7268 ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local CyclopsDamageChunkEffect_Startup 000F727A edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local CyclopsDamageChunkEffect_Startup 000F72BB eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local CyclopsDamageChunkEffect_Startup 000F728D ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local CharacterDamageChunksLargeWEffect_Startup 000F7438 ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local CharacterDamageChunksLargeWEffect_Startup 000F744A edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local CharacterDamageChunksLargeWEffect_Startup 000F748B eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local CharacterDamageChunksLargeWEffect_Startup 000F745D ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local CharacterDamageChunksMedWEffect_Startup 000F7608 ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local CharacterDamageChunksMedWEffect_Startup 000F761A edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local CharacterDamageChunksMedWEffect_Startup 000F765B eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local CharacterDamageChunksMedWEffect_Startup 000F762D ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local CharacterDamageChunksSmallWEffect_Startup 000F77D8 ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local CharacterDamageChunksSmallWEffect_Startup 000F77EA edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local CharacterDamageChunksSmallWEffect_Startup 000F782B eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local CharacterDamageChunksSmallWEffect_Startup 000F77FD ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local CharacterDamageChunksLargeGEffect_Startup 000F79A8 ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local CharacterDamageChunksLargeGEffect_Startup 000F79BA edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local CharacterDamageChunksLargeGEffect_Startup 000F79FB eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local CharacterDamageChunksLargeGEffect_Startup 000F79CD ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local CharacterDamageChunksMedGEffect_Startup 000F7B78 ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local CharacterDamageChunksMedGEffect_Startup 000F7B8A edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local CharacterDamageChunksMedGEffect_Startup 000F7BCB eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local CharacterDamageChunksMedGEffect_Startup 000F7B9D ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local CharacterDamageChunksSmallGEffect_Startup 000F7D48 ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local CharacterDamageChunksSmallGEffect_Startup 000F7D5A edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local CharacterDamageChunksSmallGEffect_Startup 000F7D9B eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local CharacterDamageChunksSmallGEffect_Startup 000F7D6D ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local CharacterDamageChunksLargeBEffect_Startup 000F7F18 ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local CharacterDamageChunksLargeBEffect_Startup 000F7F2A edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local CharacterDamageChunksLargeBEffect_Startup 000F7F6B eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local CharacterDamageChunksLargeBEffect_Startup 000F7F3D ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local CharacterDamageChunksMedBEffect_Startup 000F80E8 ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local CharacterDamageChunksMedBEffect_Startup 000F80FA edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local CharacterDamageChunksMedBEffect_Startup 000F813B eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local CharacterDamageChunksMedBEffect_Startup 000F810D ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local CharacterDamageChunksSmallBEffect_Startup 000F82B8 ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local CharacterDamageChunksSmallBEffect_Startup 000F82CA edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local CharacterDamageChunksSmallBEffect_Startup 000F830B eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local CharacterDamageChunksSmallBEffect_Startup 000F82DD ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local CharacterDamageChunksLargeEffect_Startup 000F8488 ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local CharacterDamageChunksLargeEffect_Startup 000F849A edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local CharacterDamageChunksLargeEffect_Startup 000F84DB eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local CharacterDamageChunksLargeEffect_Startup 000F84AD ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local CharacterDamageChunksMedEffect_Startup 000F8658 ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local CharacterDamageChunksMedEffect_Startup 000F866A edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local CharacterDamageChunksMedEffect_Startup 000F86AB eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local CharacterDamageChunksMedEffect_Startup 000F867D ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local CharacterDamageChunksSmallEffect_Startup 000F8828 ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local CharacterDamageChunksSmallEffect_Startup 000F883A edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local CharacterDamageChunksSmallEffect_Startup 000F887B eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local CharacterDamageChunksSmallEffect_Startup 000F884D ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local Chunk1LargeEffect_Startup 000F89F8 ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local Chunk1LargeEffect_Startup 000F8A0A edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local Chunk1LargeEffect_Startup 000F8A4B eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local Chunk1LargeEffect_Startup 000F8A1D ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local Chunk1MediumEffect_Startup 000F8BC8 ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local Chunk1MediumEffect_Startup 000F8BDA edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local Chunk1MediumEffect_Startup 000F8C1B eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local Chunk1MediumEffect_Startup 000F8BED ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local Chunk1SmallEffect_Startup 000F8D98 ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local Chunk1SmallEffect_Startup 000F8DAA edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local Chunk1SmallEffect_Startup 000F8DEB eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local Chunk1SmallEffect_Startup 000F8DBD ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local CatsEyeThrustEffect_Startup 000FC88E ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local CatsEyeThrustEffect_Startup 000FC8A0 edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local CatsEyeThrustEffect_Startup 000FC8E1 eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local CatsEyeThrustEffect_Startup 000FC8B3 ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local ZenMPALegThrustEffect_Startup 000FC9BE ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local ZenMPALegThrustEffect_Startup 000FC9D0 edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local ZenMPALegThrustEffect_Startup 000FCA11 eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local ZenMPALegThrustEffect_Startup 000FC9E3 ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local ZenMPABackThrustEffect_Startup 000FCAEE ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local ZenMPABackThrustEffect_Startup 000FCB00 edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local ZenMPABackThrustEffect_Startup 000FCB41 eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local ZenMPABackThrustEffect_Startup 000FCB13 ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local FPAThrustersEffect_Startup 000FCC1E ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local FPAThrustersEffect_Startup 000FCC30 edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local FPAThrustersEffect_Startup 000FCC71 eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local FPAThrustersEffect_Startup 000FCC43 ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local CyclopsThrustEffect_Startup 000FCD4E ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local CyclopsThrustEffect_Startup 000FCD60 edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local CyclopsThrustEffect_Startup 000FCDA1 eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local CyclopsThrustEffect_Startup 000FCD73 ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local ZenShuttleNewEffect_Startup 000FCE7E ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local ZenShuttleNewEffect_Startup 000FCE90 edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local ZenShuttleNewEffect_Startup 000FCED1 eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local ZenShuttleNewEffect_Startup 000FCEA3 ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local ThrustRed01BigEffect_Startup 000FCFAE ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local ThrustRed01BigEffect_Startup 000FCFC0 edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local ThrustRed01BigEffect_Startup 000FD001 eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local ThrustRed01BigEffect_Startup 000FCFD3 ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local ThrustRed01Effect_Startup 000FD0DE ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local ThrustRed01Effect_Startup 000FD0F0 edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local ThrustRed01Effect_Startup 000FD131 eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local ThrustRed01Effect_Startup 000FD103 ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local PlayerThrustBlueEffect_Startup 000FD20E ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local PlayerThrustBlueEffect_Startup 000FD220 edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local PlayerThrustBlueEffect_Startup 000FD261 eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local PlayerThrustBlueEffect_Startup 000FD233 ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local ThrustBPBlueEffect_Startup 000FD33E ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local ThrustBPBlueEffect_Startup 000FD350 edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local ThrustBPBlueEffect_Startup 000FD391 eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local ThrustBPBlueEffect_Startup 000FD363 ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local GuardianThrustBlueEffect_Startup 000FD46E ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local GuardianThrustBlueEffect_Startup 000FD480 edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local GuardianThrustBlueEffect_Startup 000FD4C1 eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local GuardianThrustBlueEffect_Startup 000FD493 ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local ThrustBlueEffect_Startup 000FD59E ecx vc_object_cache_handle  # vcObjectCacheHandle, read to compare with the scene's handle
+local ThrustBlueEffect_Startup 000FD5B0 edi scene_export  # the vcSceneExport the scene's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local ThrustBlueEffect_Startup 000FD5F1 eax object_count  # the record's +0x104 (vcSceneExport.object_count), read again after each object: the loop's bound
+local ThrustBlueEffect_Startup 000FD5C3 ecx scene_handle  # the scene's handle read again to resolve it: its high half is the class (vcClassByType(ecx >> 16))
+local ReconLightEffect_Shutdown 000F6840 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local SmokeLight02Effect_Shutdown 000F6A10 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local CyclopsDamageChunkEffect_Shutdown 000F7220 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local CharacterDamageChunksLargeWEffect_Shutdown 000F73F0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local CharacterDamageChunksMedWEffect_Shutdown 000F75C0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local CharacterDamageChunksSmallWEffect_Shutdown 000F7790 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local CharacterDamageChunksLargeGEffect_Shutdown 000F7960 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local CharacterDamageChunksMedGEffect_Shutdown 000F7B30 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local CharacterDamageChunksSmallGEffect_Shutdown 000F7D00 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local CharacterDamageChunksLargeBEffect_Shutdown 000F7ED0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local CharacterDamageChunksMedBEffect_Shutdown 000F80A0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local CharacterDamageChunksSmallBEffect_Shutdown 000F8270 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local CharacterDamageChunksLargeEffect_Shutdown 000F8440 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local CharacterDamageChunksMedEffect_Shutdown 000F8610 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local CharacterDamageChunksSmallEffect_Shutdown 000F87E0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local Chunk1LargeEffect_Shutdown 000F89B0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local Chunk1MediumEffect_Shutdown 000F8B80 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local Chunk1SmallEffect_Shutdown 000F8D50 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local CatsEyeThrustEffect_Shutdown 000FC850 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local ZenMPALegThrustEffect_Shutdown 000FC980 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local ZenMPABackThrustEffect_Shutdown 000FCAB0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local FPAThrustersEffect_Shutdown 000FCBE0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local CyclopsThrustEffect_Shutdown 000FCD10 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local ZenShuttleNewEffect_Shutdown 000FCE40 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local ThrustRed01BigEffect_Shutdown 000FCF70 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local ThrustRed01Effect_Shutdown 000FD0A0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local PlayerThrustBlueEffect_Shutdown 000FD1D0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local ThrustBPBlueEffect_Shutdown 000FD300 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local GuardianThrustBlueEffect_Shutdown 000FD430 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local ThrustBlueEffect_Shutdown 000FD560 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local ZenCratesPickup_Shutdown 00106440 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local NoseconePickup_Shutdown 00106AC0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local SpyCapsule_Shutdown 00106DF0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local BuildingSmoulderEffect_Shutdown 000F8F30 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local ScoutPodRadarEffect_Shutdown 000F9080 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local BuildingExplosion03Effect_Shutdown 000F9110 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local BuildingExplosion02Effect_Shutdown 000F9230 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local BuildingExplosion01Effect_Shutdown 000F9350 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local BuildingGlass03Effect_Shutdown 000F9470 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local BuildingGlass02Effect_Shutdown 000F9590 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local BuildingGlass01Effect_Shutdown 000F96B0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local BuildingSmoke03Effect_Shutdown 000F97D0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local BuildingSmoke02Effect_Shutdown 000F98F0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local BuildingSmoke01Effect_Shutdown 000F9A10 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local DamageSmokeFastMediumEffect_Shutdown 000F9B60 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local DamageSmokeFastSmallEffect_Shutdown 000F9C20 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local DamageSmokeZenLargeEffect_Shutdown 000F9CE0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local DamageSmokeEffect_Shutdown 000F9DA0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local DamageSmokeZenSmallEffect_Shutdown 000F9E60 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local DamageFireEffect_Shutdown 000F9F20 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local SparksEffect_Shutdown 000F9FE0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local DustFlybyEffect_Shutdown 000FA070 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local FootDustEffect_Shutdown 000FAA40 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local SmokeLightEffect_Shutdown 000FAB90 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local MotionTrailEffect_Shutdown 000FD6B0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local HeavyMissileContrailEffect_Shutdown 000FD7C0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local LightMissileContrailEffect_Shutdown 000FD8D0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local FighterContrailEffect_Shutdown 000FD9E0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local VeritechBulletsEffect_Shutdown 000FA1C0 eax scene  # the scene handle taken out of its slot and let go (vcObjectRelease); the call's answer is left in the register, written back here and returned
+local CrateExplosionEffect_Shutdown 000FA310 eax scene  # the scene handle in the record's scene word, let go of when it is not 0
+local CyclopsExplosionEffect_Shutdown 000FA480 eax scene  # the scene handle in the record's scene word, let go of when it is not 0
+local Explosion01LargeEffect_Shutdown 000FA5F0 eax scene  # the scene handle in the record's scene word, let go of when it is not 0
+local Explosion01MedEffect_Shutdown 000FA760 eax scene  # the scene handle in the record's scene word, let go of when it is not 0
+local Explosion01Effect_Shutdown 000FA8D0 eax scene  # the scene handle in the record's scene word, let go of when it is not 0
+local RockChunksEffect_Shutdown 000FACE0 eax scene  # the scene handle in the record's scene word, let go of when it is not 0
+local WaterSplashEffect_Shutdown 000FAE50 eax scene  # the scene handle in the record's scene word, let go of when it is not 0
+local DustLaserHitEffect_Shutdown 000FAFC0 eax scene  # the scene handle in the record's scene word, let go of when it is not 0
+local HitSpotBlueEffect_Shutdown 000FB130 eax scene  # the scene handle in the record's scene word, let go of when it is not 0
+local HitSpotRedEffect_Shutdown 000FB2A0 eax scene  # the scene handle in the record's scene word, let go of when it is not 0
+local ZenCruiserTurret1MuzzleEffect_Startup 000FB45E ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local ZenCruiserTurret1MuzzleEffect_Startup 000FB4EC esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
+local ZenCruiserTurret1MuzzleEffect_Startup 000FB4F0 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
+local ZenDestroidMuzzleEffect_Startup 000FB5EE ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local ZenDestroidMuzzleEffect_Startup 000FB67C esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
+local ZenDestroidMuzzleEffect_Startup 000FB680 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
+local CyclopsTurretMuzzleEffect_Startup 000FB77E ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local CyclopsTurretMuzzleEffect_Startup 000FB80C esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
+local CyclopsTurretMuzzleEffect_Startup 000FB810 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
+local RDFTurretMuzzleEffect_Startup 000FB90E ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local RDFTurretMuzzleEffect_Startup 000FB99C esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
+local RDFTurretMuzzleEffect_Startup 000FB9A0 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
+local MPASniperEffect_Startup 000FBA9E ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local MPASniperEffect_Startup 000FBB2C esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
+local MPASniperEffect_Startup 000FBB30 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
+local FPAMuzzleFlashEffect_Startup 000FBC2E ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local FPAMuzzleFlashEffect_Startup 000FBCBC esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
+local FPAMuzzleFlashEffect_Startup 000FBCC0 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
+local SpartanCannonEffect_Startup 000FBDBE ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local SpartanCannonEffect_Startup 000FBE4C esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
+local SpartanCannonEffect_Startup 000FBE50 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
+local MakkArmLaserEffect_Startup 000FBF4E ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local MakkArmLaserEffect_Startup 000FBFDC esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
+local MakkArmLaserEffect_Startup 000FBFE0 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
+local MakkCannonEffect_Startup 000FC0DE ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local MakkCannonEffect_Startup 000FC16C esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
+local MakkCannonEffect_Startup 000FC170 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
+local ZenCruiserTurretMuzzleEffect_Startup 000FC26E ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local ZenCruiserTurretMuzzleEffect_Startup 000FC2FC esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
+local ZenCruiserTurretMuzzleEffect_Startup 000FC300 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
+local MuzzleFlashBlueEffect_Startup 000FC3FE ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local MuzzleFlashBlueEffect_Startup 000FC48C esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
+local MuzzleFlashBlueEffect_Startup 000FC490 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
+local RDFDestroidMuzzleFlashEffect_Startup 000FC58E ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local RDFDestroidMuzzleFlashEffect_Startup 000FC61C esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
+local RDFDestroidMuzzleFlashEffect_Startup 000FC620 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
+local VeritechMuzzleFlashEffect_Startup 000FC71E ebx scene_export  # the vcSceneExport the file's handle resolves to (the cache's, 0 for a handle that is none): its +0x104 object_count and +0x108 objects are read
+local VeritechMuzzleFlashEffect_Startup 000FC7AC esi slot_offset  # the offset of the record's slot being flagged: 0 to 0x14, 4 a slot
+local VeritechMuzzleFlashEffect_Startup 000FC7B0 eax scene  # the scene handle in the slot (0 for none): its flags are set, and the call's answer is left in the register and returned
+local ZenCruiserTurret1MuzzleEffect_Shutdown 000FB411 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
+local ZenCruiserTurret1MuzzleEffect_Shutdown 000FB413 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
+local ZenDestroidMuzzleEffect_Shutdown 000FB5A1 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
+local ZenDestroidMuzzleEffect_Shutdown 000FB5A3 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
+local CyclopsTurretMuzzleEffect_Shutdown 000FB731 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
+local CyclopsTurretMuzzleEffect_Shutdown 000FB733 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
+local RDFTurretMuzzleEffect_Shutdown 000FB8C1 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
+local RDFTurretMuzzleEffect_Shutdown 000FB8C3 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
+local MPASniperEffect_Shutdown 000FBA51 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
+local MPASniperEffect_Shutdown 000FBA53 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
+local FPAMuzzleFlashEffect_Shutdown 000FBBE1 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
+local FPAMuzzleFlashEffect_Shutdown 000FBBE3 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
+local SpartanCannonEffect_Shutdown 000FBD71 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
+local SpartanCannonEffect_Shutdown 000FBD73 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
+local MakkArmLaserEffect_Shutdown 000FBF01 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
+local MakkArmLaserEffect_Shutdown 000FBF03 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
+local MakkCannonEffect_Shutdown 000FC091 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
+local MakkCannonEffect_Shutdown 000FC093 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
+local ZenCruiserTurretMuzzleEffect_Shutdown 000FC221 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
+local ZenCruiserTurretMuzzleEffect_Shutdown 000FC223 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
+local MuzzleFlashBlueEffect_Shutdown 000FC3B1 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
+local MuzzleFlashBlueEffect_Shutdown 000FC3B3 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
+local RDFDestroidMuzzleFlashEffect_Shutdown 000FC541 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
+local RDFDestroidMuzzleFlashEffect_Shutdown 000FC543 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
+local VeritechMuzzleFlashEffect_Shutdown 000FC6D1 esi slot_offset  # the offset of the record's slot being let go of: 0 to 0x14, 4 a slot
+local VeritechMuzzleFlashEffect_Shutdown 000FC6D3 eax scene  # the scene handle in the slot: let go of when it is not 0; the call's answer is left in the register and returned
+local DustFlybyEffect_Startup 000FA0BE esi particle_system  # the vcParticleSystem the scene's handle resolves to (the cache's): its +0x104 rate is read as the burst count and zeroed
+local VeritechBulletsEffect_Startup 000FA20E esi particle_system  # the vcParticleSystem the scene's handle resolves to (the cache's): its +0x104 rate is read as the burst count and zeroed
+local FootDustEffect_Startup 000FAA8E esi particle_system  # the vcParticleSystem the scene's handle resolves to (the cache's): its +0x104 rate is read as the burst count and zeroed
+local SmokeLightEffect_Startup 000FABDE esi particle_system  # the vcParticleSystem the scene's handle resolves to (the cache's): its +0x104 rate is read as the burst count and zeroed
+local CrateExplosionEffect_Startup 000FA389 esi particle_system  # the vcParticleSystem the scene's handle resolves to (the cache's): its +0x104 rate is read as the burst count and zeroed
+local CyclopsExplosionEffect_Startup 000FA4F9 esi particle_system  # the vcParticleSystem the scene's handle resolves to (the cache's): its +0x104 rate is read as the burst count and zeroed
+local Explosion01LargeEffect_Startup 000FA669 esi particle_system  # the vcParticleSystem the scene's handle resolves to (the cache's): its +0x104 rate is read as the burst count and zeroed
+local Explosion01MedEffect_Startup 000FA7D9 esi particle_system  # the vcParticleSystem the scene's handle resolves to (the cache's): its +0x104 rate is read as the burst count and zeroed
+local Explosion01Effect_Startup 000FA949 esi particle_system  # the vcParticleSystem the scene's handle resolves to (the cache's): its +0x104 rate is read as the burst count and zeroed
+local RockChunksEffect_Startup 000FAD59 esi particle_system  # the vcParticleSystem the scene's handle resolves to (the cache's): its +0x104 rate is read as the burst count and zeroed
+local WaterSplashEffect_Startup 000FAEC9 esi particle_system  # the vcParticleSystem the scene's handle resolves to (the cache's): its +0x104 rate is read as the burst count and zeroed
+local DustLaserHitEffect_Startup 000FB039 esi particle_system  # the vcParticleSystem the scene's handle resolves to (the cache's): its +0x104 rate is read as the burst count and zeroed
+local HitSpotBlueEffect_Startup 000FB1A9 esi particle_system  # the vcParticleSystem the scene's handle resolves to (the cache's): its +0x104 rate is read as the burst count and zeroed
+local HitSpotRedEffect_Startup 000FB319 esi particle_system  # the vcParticleSystem the scene's handle resolves to (the cache's): its +0x104 rate is read as the burst count and zeroed
+local LevelObjectGetTypeFlags 000271D9 edi type_flags  # the flag word being built (8 for a menu level name, 4, 1 or 2 by the checks after): stored in LevelTypeFlags and returned
+local LevelObjectGetTypeFlags 000271F2 esi level_record  # the gcLevel record the level object's handle resolves to (the cache's, 0 for a handle that is none): its +0x88 is tested
+local LevelObjectGetTypeFlags 00027259 eax match  # crt_strstr's answer for the menu text in the lower-cased level name: not 0 when it is in it
+local LevelObjectGetTypeFlags 00027274 eax match  # crt_strstr's answer for M2402Text in the name
+local LevelObjectGetTypeFlags 0002728A eax match  # crt_strstr's answer for V2402Text in the name
+local PunyHumanPickupInitialize 00105AC8 eax source  # the byte being copied from the text Male01Pilot3Text, walked up to its end
+local PunyHumanPickupInitialize 00105AD3 edx copy_offset  # where the copy goes less where it comes from: object + 0x5C (model_name) - the text; added to source for each byte
+local PunyHumanPickupInitialize 00105AD5 ecx character  # the byte just copied: the loop ends on the 0
+local PilotTextSetText 00105E2D eax source  # the byte being copied from name, walked up to its end
+local PilotTextSetText 00105E2F edx copy_offset  # where the copy goes less where it comes from: the pickup + 0x5C (model_name) - name; added to source for each byte
+local PilotTextSetText 00105E31 ecx character  # the byte just copied: the loop ends on the 0
+local PunyHumanPickup_Load 00105EAD eax puny_human_pickup  # the pickup the handle resolves to (GameObjectFromHandle's, or GameObjectLastObject)
+local PunyHumanPickup_Load 00105EBD edi model_name  # the pickup + 0x5C: the 64 bytes of the file are read there and handed to PilotTextSetText
+local PunyHumanPickup_Shutdown 00105DCD eax motion  # the third motion ("ph scare") let go of; the call's answer is left in the register and returned
+local ZenCratesPickupUpdateState 001064D2 ecx node_position  # the frame vector SceneObjectGetAttachedTransform filled for the "pickup node": the item's position less it is the attach offset
+local ZenCratesMunitionsPickupUpdateState 00106087 ecx node_position  # the frame vector SceneObjectGetAttachedTransform filled for the pickup node: the item's position less it is the attach offset
+local LevelReleaseObjectTypes 00026A84 esi type_slot  # the level object's table of object types (+0x90, 32 words) walked a word at a time
+local LevelReleaseObjectTypes 00026A8A edi slots_left  # counts the 32 table words down
+local LevelReleaseObjectTypes 00026A90 eax object_type  # the table word: the type in its low half, the family in its high half (+2), 0 for none
+local LevelUseObjectTypes 00026A04 esi type_slot  # the level object's table of object types (+0x90, 32 words) walked a word at a time
+local LevelUseObjectTypes 00026A0A edi slots_left  # counts the 32 table words down
+local LevelUseObjectTypes 00026A10 eax object_type  # the table word: the type in its low half, the family in its high half (+2), 0 for none
+local LevelReleaseMusicAndObjects 00026F00 eax music  # LevelMusic, let go of (MusicRelease) when it is not 0
+local LevelResetObjectTable 0002D4B2 esi cache_slot  # the word of each ObjectPairCache record that is cleared, stepped by 0xEC
+local LevelResetObjectTable 0002D4B8 edx cache_record  # the part of the ObjectPairCache zeroed (0xE8 bytes, rep stos), stepped by 0xE8 up to the end of the table
+local LevelStatsReset 00030550 edx stats_count  # StatsCount: the loop's bound
+local LevelStatsReset 00030564 eax stat_record  # the record of Stats being reset (from the 0x60th, 0xC bytes each): its words before and at it are written
+local LevelNext 00025679 esi level_entry  # a row of Levels (0x54 bytes), stepped up to the end of the table
+local LevelNext 0002564B ecx level_entry  # a row of Levels (0x54 bytes), stepped up to the end of the table
+local LevelCount 00024FE6 eax count  # how many rows of Levels there are before the one whose flags are -1: the return value
+local LevelCount 00024FF2 edx next_flags  # the next row's first word: -1 ends the table
+local LevelSelectDestroy 000A217F esi element_slot  # the screen's nine element handles (+0x164) walked a word at a time
+local LevelSelectDestroy 000A2185 ebx slots_left  # counts the nine slots down
+local LevelSelectDestroy 000A2190 eax element_handle  # the slot's handle: destroyed when it is not 0
+local LevelMusicPlayAction 00027171 esi music  # LevelMusic: released (action -2) or played from a part
+local LevelGroupCompletedCountMinimum 0002F2B3 ebx minimum  # the least completed count of the boss levels: starts at 999999 and takes each count that is lower
+local LevelGroupCompletedCountMinimum 0002F2D1 eax completed_count  # the group's saved completed count (16 bits, signed)
+local LevelGetBounds 0002703C eax level_object  # the gcLevel the handle resolves to (the cache's, 0 for none): its bounds (+0x40...) are copied out
+local LevelMusicSetVolume 00026F90 eax music  # LevelMusic, given the volume; the call's answer is left in the register and returned
+local LevelMusicResume 00026F70 eax music  # LevelMusic, resumed (MusicResume); the call's answer is left in the register and returned
+local LevelMusicPause 00026F50 eax music  # LevelMusic, paused (MusicPause); the call's answer is left in the register and returned
+local LevelUnlock 000252DA eax flags  # the level's flags: bit 0x80000 must be set for bit 0x20 (unlocked) to be set
+local LevelIsUnlocked 00025308 eax flags  # the level's flags: bits 0x80000 and 0x20 both set
+local LevelIsOpen 00025099 eax flags  # the level's flags (the low byte): 4 not shown on its own, 8 opens once its chapter is finished
+local LevelIsOpen 00025104 ecx first_done  # 1 while the level it requires (+4) is finished, or there is none; 0 when it is not
+local LevelIsOpen 00025109 edx second_done  # the same for the second level it requires (+6)
+local LevelIsOpen 000250D6 ebx other_flags  # the low byte of the flags of another level of the chapter: 4 not shown, 1 finished
+local LevelRequirementsMet 0002557A eax flags  # the level's flags (the low byte): 4 not shown on its own, 8 opens once its chapter is finished
+local LevelRequirementsMet 000255C7 ecx first_done  # 1 while the level it requires (+4) is finished, or there is none; 0 when it is not
+local LevelRequirementsMet 000255CC edx second_done  # the same for the second level it requires (+6)
+local LevelRequirementsMet 00025599 ebx other_flags  # the low byte of the flags of another level of the chapter: 4 not shown, 1 finished
+local LevelSetCurrent 00025014 eax previous  # the level that was current: handed back
+local LevelCreateSceneBounds 00026BFD eax face_handle  # LevelBoundsFaces(1): the second face of the level's bounds (a vcVolumeObject), given its hit box
+local LevelCreateSceneBounds 00026C7E ecx face_handle  # LevelBoundsFaces(3): the fourth face of the level's bounds, given its hit box
+local LevelCreateSceneBounds 00026CBF eax face_handle  # LevelBoundsFaces(4): the fifth face of the level's bounds, given its hit box
+local LevelCreateSceneBounds 00026CFF edx face_handle  # LevelBoundsFaces(5): the sixth face of the level's bounds, given its hit box
+local LevelClampObjectToBounds 000C7E63 edi entity_position  # entity + 8: the entity's position, read and moved by its velocity (VectorScaleAdd)
+local LevelClampObjectToBounds 000C7E82 ecx entity_position  # the same address again, the base of the three adds
+local ChunksEffectResetPieces 0010ABEE esi piece  # effect + 0x58, stepped by 0x68: the chunk pieces array, one piece per pass
+local ChunksEffectResetPieces 0010ABF1 eax scene_object  # the piece's first member, handed to vcSceneObjectChangeFlags
+local ChunksEffectReleasePieces 0010AC4E esi piece  # effect + 0x58, stepped by 0x68: the chunk pieces array, one piece per pass
+local ChunksEffectReleasePieces 0010AC51 eax scene_object  # the piece's first member, handed to vcObjectRelease
+local ChunksEffectChildrenInit 0010B091 ebp scene_export  # the resolved cache data of the class-8 scene: +0x104 is read as the scene's object count
+local ChunksEffectChildrenInit 0010B0E5 edi piece  # chunks_effect + 0x58, stepped by 0x68: the pieces array, each given its clone handle
+local EffectSceneObjectsCloneFromTemplate 0010AA68 ebx scene_export  # the resolved cache data of the class-8 scene: +0x104 is read as the scene's object count
+local EffectSceneObjectsCloneFromTemplate 0010AAB5 edi scene_slot  # thrust_effect + 0x58, stepped by 4: the effect's scene object list, each given its clone handle
+local ThrustEffectSelectTemplateAndCloneSceneObjects 000EF169 ebp scene_export  # the resolved cache data of the class-8 scene: +0x104 is read as the scene's object count
+local ThrustEffectSelectTemplateAndCloneSceneObjects 000EF1B6 ebx scene_slot  # object + 0x58, stepped by 4: the effect's scene object list, each given its clone handle
+local MuzzleFlashEffectDetach 0010BEBE esi scene_slot  # object + 0x5C, stepped by 4: the muzzle flash's scene object list
+local MuzzleFlashEffectDetach 0010BEC1 eax scene  # a scene object of the list, detached with vcSceneObjectAttach(scene, 0, -1)
+local SceneAttachmentCreateFromTemplate 0010BF9E edi scene_slot  # object + 0x5C, stepped by 4: the scene object list, each attached and given its transform
+local SceneAttachmentCreateFromTemplate 0010BFA0 eax scene  # a scene object of the list, handed to SceneObjectSetTransform
+local GameObjectCloneTemplateSceneObjects 0010BE3F ebx scene_slot  # object + 0x5C, stepped by 4: the scene object list, cleared and given its clone handle
+local GameObjectCloneTemplateSceneObjects 0010BE45 eax template_scene  # the template's scene object, cloned with vcObjectClone
+local EffectAttachSceneObjects 000EF0BB esi scene_slot  # effect + 0x58, stepped by 4: the effect's scene object list, each attached
+local EffectCreateSceneObjects 0010AA01 edi scene_slot  # effect + 0x58, stepped by 4: the effect's scene object list, each set visible and given its morph start time
+local EffectCreateSceneObjects 0010A9C2 edi scene_slot  # effect + 0x58, stepped by 4: the effect's scene object list, each given its transform and attached
+local ThrownObjectEffectMove 000F6FE5 eax direction_y  # ThrownObjectEffect_direction[1]: the y of the thrown object's direction, copied to the frame vector
+local ThrownObjectEffectMove 000F6FEC edx direction_z  # ThrownObjectEffect_direction[2]: the z of the thrown object's direction, copied to the frame vector
+local ThrownObjectEffectMove 000F700F ebx direction  # frame: the direction vector, read and scaled by the effect's scale
+local ThrownObjectEffectMove 000F7013 eax direction  # frame: the direction vector, written back scaled
+local ThrownObjectEffectMove 000F7064 ebx direction  # frame: the direction vector, scaled by the elapsed seconds and added to the effect's position
+local ThrownObjectEffectMove 000F706C eax position  # frame + 0xC: the new position, direction * seconds + the effect's position
+local ThrownObjectEffectMove 000F70D3 ecx position  # frame + 0xC: the new position, gravity added to it
+local ThrownObjectEffectMove 000F70D7 eax position  # frame + 0xC: the new position, gravity added to it and written back
+local SmokeLight02EffectUpdate 000F6ABC ecx object_data  # the effect's object cache data: +0x100 and +0x110 bound the time window the smoke is emitted in
+local SmokeLight02EffectUpdate 000F6AFE eax elapsed  # time - Effect_time(effect): how long the effect has been alive, compared with the emission window
+local SmokeLight02EffectUpdate 000F6B67 ecx direction_y  # Effect_matrix[5]: the y of the effect's direction (third matrix column), copied to the frame vector
+local SmokeLight02EffectUpdate 000F6B6A edx direction_z  # Effect_matrix[8]: the z of the effect's direction (third matrix column), copied to the frame vector
+local SmokeLight02EffectUpdate 000F6B91 ebx direction  # frame: the direction vector, read and scaled
+local SmokeLight02EffectUpdate 000F6B95 eax direction  # frame: the direction vector, written back scaled
+local SmokeLight02EffectUpdate 000F6BE6 ebx direction  # frame: the direction vector, scaled and added to the effect's position
+local SmokeLight02EffectUpdate 000F6BEE eax position  # frame + 0x24: the new position, direction scaled + the effect's position
+local SmokeLight02EffectUpdate 000F6C5A eax position  # frame + 0x24: the new position, the second vector scaled + the effect's position
+local GameObjectActivateSceneObject 0010B85C esi object_data  # the object's cache data: +0x110 and +0x114 are added to give the entry's timer
+local SceneObjectAttachToSceneObject 0010A6B7 ecx position_y  # EffectStart_position[1]: the y of the start position, copied to the frame vector
+local SceneObjectAttachToSceneObject 0010A6BA edx position_z  # EffectStart_position[2]: the z of the start position, copied to the frame vector
+local SceneObjectAttachToSceneObject 0010A695 eax position_y  # the frame vector's y, copied to SceneAttachmentEffect_last_position[1]
+local SceneObjectAttachToSceneObject 0010A699 ecx position_z  # the frame vector's z, copied to SceneAttachmentEffect_last_position[2]
+local SceneObjectSyncCachedTransform 0010A59E ecx position_z  # the frame vector's z, copied to SceneAttachmentEffect_last_position[2]
+local ThrustEffectSetBoost 0010A8E4 esi scene_slot  # thrust_effect + 0x58, stepped by 4: the effect's scene object list, each given the boost
+local SmokeLight02EffectCreateBurst 000F6E23 edi remaining  # starts at count and counts down one per puff until it is 0
+local TrailEffectCreateSceneObject 0010C23F ecx trail_scene  # TrailRecord_scene(record): the trail's scene object, given its material
+local TrailEffectCreateSceneObject 0010C25E eax trail_data  # vcObjectCacheData: the trail geometry's data, given the record's life, fade and gap
+local ChunksEffectPiecesSpawn 0010B2EB ecx piece_state  # effect + 0x8C = pieces[0] + 0x34: walked by 0x68 until a piece whose state is 1 (free)
+local ChunksEffectPiecesSpawn 0010B30A esi piece  # effect + 0x58 + i * 0x68: the piece being thrown
+local ChunksEffectPiecesSpawn 0010B36E ebp piece_matrix  # piece + 0x10: the piece's matrix, built from the direction and given to SceneObjectSetTransform
+local ChunksEffectPiecesSpawn 0010B322 ebx piece_position  # piece + 4: the piece's position, given to SceneObjectSetTransform
+local ChunksEffectPiecesSpawn 0010B494 edx throw_count  # ChunksSpec_throw_count: how many pieces to throw, the loop's limit
+local ChunksEffectUpdate 0010ACFC eax piece_offset  # i * 0x68: the byte offset of the piece in the pieces array
+local ChunksEffectUpdate 0010AD03 esi piece  # effect + 0x58 + i * 0x68: the piece being updated
+local ChunksEffectUpdate 0010AD4D edx elapsed  # time - the piece's start time (piece + 0x60): how long the piece has been flying
+local ChunksEffectUpdate 0010AEBC eax scene_object  # the piece's first member, handed to vcSceneObjectChangeFlags
+local LevelCycleUntilOpen 000A27D0 eax first_entry  # LevelSelectFirstEntry: the first chapter the select screen can show, -1 when it has none
+local LevelCycleUntilOpen 000A27F7 eax last_entry  # LevelSelectLastEntry: the last chapter the select screen can show, -1 when it has none
+local LevelSetFinished 00025192 ecx flags  # the level record's first word: the finished bit is set or cleared in it
+local ThrustEffect_StateMachine 000EF2A7 esi scene_slot  # thrust_effect + 0x58, stepped by 4: the effect's scene object list, each released and cleared
+local ReconLightEffect_StateMachine 0010AB78 esi scene_slot  # thrust_effect + 0x58, stepped by 4: the effect's scene object list, each released and cleared
+local MuzzleFlashEffect_StateMachine 0010C0AA edi scene_slot  # muzzle_flash_effect + 0x5C, stepped by 4: the muzzle flash's scene object list, each released
+local TrailEffectUpdateSceneObjectTransform 0010C25E eax trail_data  # vcObjectCacheData: the trail geometry's data, given the record's life, fade, gap, width...
+local SmokeLight02EffectCloneParticles 000F6A4F eax object_data  # vcObjectCacheData: the cloned particles' data, whose flags (+0xEC) get 0x11 set
+field ChunksSpec 2C unused u32  # points at ChunksConstants +0x44: every chunks type's Register sets it and nothing reads it
+field ChunksConstants 44 unused f32  # what ChunksSpec.unused points at: not read
+field ItemSpec 008 unused u32  # points at the third number of the type's ItemConstants (ItemConstants.unused): every item type's Register sets it, nothing reads it
+param LevelClampObjectToBounds arg0 entity Entity  # its position (+8) and its spec's radius (+0x30) are read
+param LevelClampObjectToBounds arg1 velocity Vector3  # read as three floats, scaled by 0.033 and added to the entity's position
+param LevelClampObjectToBounds arg2 next_position Vector3  # the three floats written: position + velocity x 0.033, then clamped to the level's bounds
+param EffectCreateInstance arg6 box LevelBox  # the box argument: its smallest corner then its greatest, copied to EffectStart.box
+param ChunksEffectPiecesSpawn arg0 entry GameObjectEntry  # its update (+8) and timer (+0x18) are set
+param ChunksEffectUpdate arg0 entry GameObjectEntry  # its update (+8) is set to 0 when the last piece is done
+param ThrownObjectEffectMove arg0 entry GameObjectEntry  # its timer (+0x18) is set
+param SceneObjectAttachToSceneObject arg0 entry GameObjectEntry  # its update (+8) is set
