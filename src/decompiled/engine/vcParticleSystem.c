@@ -146,7 +146,7 @@ void vcParticleSystemNewParticle(uint32_t position, uint32_t vc_particle_system,
 	}
 	else
 		vcParticle_color(free_particle) = 0xFFFFFFu;
-	if ((MEM8(vcParticleSystem_flags_VA(vc_particle_system)) & 0x40u) != 0u)
+	if ((((uint8_t)vcParticleSystem_flags(vc_particle_system)) & 0x40u) != 0u)
 	{
 		color = ColorGetPackedVertexColor();
 		ColorAveragePacked(vcParticle_color(free_particle), color, &color, &ecx_2, &ignored);
@@ -162,7 +162,7 @@ void vcParticleSystemNewParticle(uint32_t position, uint32_t vc_particle_system,
 	}
 	size_2 = size;
 	vcParticle_size_BITS(free_particle) = size_2;
-	if ((int8_t)MEM8(vcParticleSystem_flags_VA(vc_particle_system)) < 0)
+	if ((int8_t)((uint8_t)vcParticleSystem_flags(vc_particle_system)) < 0)
 	{
 		vcParticle_turn_cos(free_particle) = 1.0;
 		vcParticle_turn_sin(free_particle) = -1.0;
@@ -264,7 +264,7 @@ uint32_t vcParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t time)
 	handle_2 = handle;
 	time_3 = time;
 	vc_particle_system = object;
-	t1 = MEM8(vcParticleSystem_flags_VA(vc_particle_system)) & 4u;
+	t1 = ((uint8_t)vcParticleSystem_flags(vc_particle_system)) & 4u;
 	local->at_20 = vc_particle_system;
 	if (t1 != 0u)
 	{
@@ -393,7 +393,7 @@ uint32_t vcParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t time)
 	}
 	vc_particle = vcParticleSystem_particles(vc_particle_system);
 	next = vcParticle_next(vc_particle);
-	if ((MEM8(vcParticleSystem_flags_VA(vc_particle_system)) & 1u) != 0u)
+	if ((((uint8_t)vcParticleSystem_flags(vc_particle_system)) & 1u) != 0u)
 	{
 		local->at_90[0] = 0x7F7FFFFFu;
 		local->at_90[1] = 0x7F7FFFFFu;
@@ -468,7 +468,7 @@ uint32_t vcParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t time)
 				MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_50)) + FLOAT_AT(ecx + 8u));
 				MEMF(eax) = (float)t9;
 				MEMF(eax + 4u) = (float)t10;
-				if ((MEM8(vcParticleSystem_flags_VA(vc_particle_system)) & 2u) != 0u)
+				if ((((uint8_t)vcParticleSystem_flags(vc_particle_system)) & 2u) != 0u)
 				{
 					local->at_F8[1] = next + 0x10u;
 					local->at_F8[0] = position_3;
@@ -517,7 +517,7 @@ uint32_t vcParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t time)
 						MEMF(eax + 4u) = (float)t15;
 					}
 				}
-				if ((MEM8(vcParticle_flags_VA(next)) & 1u) != 0u)
+				if ((((uint8_t)vcParticle_flags(next)) & 1u) != 0u)
 				{
 					ecx = local->at_AC[1].u;
 					local->at_24[0] = 0u;
@@ -672,7 +672,7 @@ uint32_t vcParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t time)
 			}
 		} while (next != 0u);
 	}
-	if ((MEM8(vcParticleSystem_flags_VA(vc_particle_system)) & 1u) != 0u)
+	if ((((uint8_t)vcParticleSystem_flags(vc_particle_system)) & 1u) != 0u)
 	{
 		f0 = x87_round((double)vcParticleSystem_size_spread(vc_particle_system) + (double)vcParticleSystem_size(vc_particle_system));
 		local->at_100.u = frame + 0xECu;
@@ -711,7 +711,7 @@ uint32_t vcParticleSystem_InUse(uint32_t handle, uint32_t object, uint32_t time)
 	emit_duration_ms = vcParticleSystem_emit_duration_ms(vc_particle_system);
 	if (emit_duration_ms == 0u || vcParticleSystem_age_ms(vc_particle_system) <= vcParticleSystem_life_spread_ms(vc_particle_system) + vcParticleSystem_life_ms(vc_particle_system) + emit_duration_ms)
 	{
-		if ((MEM8(vcParticleSystem_flags_VA(vc_particle_system)) & 0x10u) == 0u || (uint32_t)vcParticleSystem_live_count(vc_particle_system) != 0u)
+		if ((((uint8_t)vcParticleSystem_flags(vc_particle_system)) & 0x10u) == 0u || (uint32_t)vcParticleSystem_live_count(vc_particle_system) != 0u)
 		{
 			g_esp = g_esp + 0x108u;
 			return 1u;
@@ -1068,7 +1068,7 @@ uint32_t vcParticleSystemStartEmitting(uint32_t handle)
 			position_y = vcSceneObject_position_BITS(vc_particle_system)[1];
 			vcParticleSystem_last_position(vc_particle_system)[0] = vcSceneObject_position(vc_particle_system)[0];
 			vcParticleSystem_last_position(vc_particle_system)[2] = vcSceneObject_position(vc_particle_system)[2];
-			t1 = MEM8(vcParticleSystem_flags_VA(vc_particle_system)) & 1u;
+			t1 = ((uint8_t)vcParticleSystem_flags(vc_particle_system)) & 1u;
 			vcParticleSystem_last_position_BITS(vc_particle_system)[1] = position_y;
 			if (t1 == 0u)
 			{
@@ -1082,7 +1082,7 @@ uint32_t vcParticleSystemStartEmitting(uint32_t handle)
 	position_y = vcSceneObject_position_BITS(vc_particle_system)[1];
 	vcParticleSystem_last_position(vc_particle_system)[0] = vcSceneObject_position(vc_particle_system)[0];
 	vcParticleSystem_last_position(vc_particle_system)[2] = vcSceneObject_position(vc_particle_system)[2];
-	t1 = MEM8(vcParticleSystem_flags_VA(vc_particle_system)) & 1u;
+	t1 = ((uint8_t)vcParticleSystem_flags(vc_particle_system)) & 1u;
 	vcParticleSystem_last_position_BITS(vc_particle_system)[1] = position_y;
 	if (t1 == 0u)
 	{
@@ -1370,7 +1370,7 @@ uint32_t vcParticleSystemMoved(uint32_t handle)
 	if (result == vcObjectCacheHandle)
 	{
 		vc_particle_system = vcObjectCacheData;
-		if ((MEM8(vcParticleSystem_flags_VA(vc_particle_system)) & 1u) != 0u)
+		if ((((uint8_t)vcParticleSystem_flags(vc_particle_system)) & 1u) != 0u)
 			return result;
 		vcParticleSystemComputeBounds(&result, &ignored);
 		return result;
@@ -1378,7 +1378,7 @@ uint32_t vcParticleSystemMoved(uint32_t handle)
 	if (result == 0u || (result & ~0xFFFFFFu) != 0u)
 	{
 		vc_particle_system = 0u;
-		if ((MEM8(vcParticleSystem_flags_VA(vc_particle_system)) & 1u) != 0u)
+		if ((((uint8_t)vcParticleSystem_flags(vc_particle_system)) & 1u) != 0u)
 			return result;
 		vcParticleSystemComputeBounds(&result, &ignored);
 		return result;
@@ -1387,7 +1387,7 @@ uint32_t vcParticleSystemMoved(uint32_t handle)
 	vcObjectCacheHandle = result;
 	vc_particle_system = MEM32((result & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = vc_particle_system;
-	if ((MEM8(vcParticleSystem_flags_VA(vc_particle_system)) & 1u) != 0u)
+	if ((((uint8_t)vcParticleSystem_flags(vc_particle_system)) & 1u) != 0u)
 		return result;
 	vcParticleSystemComputeBounds(&result, &ignored);
 	return result;
@@ -1560,7 +1560,7 @@ void vcBeamParticleSystemNewParticle(uint32_t vc_beam_particle_system, uint32_t 
 	}
 	vcBeamParticle_length(free_particle) = 0.0f;
 	vcBeamParticle_grown_length(free_particle) = 0.0f;
-	if ((MEM8(vcBeamParticleSystem_flags_VA(vc_beam_particle_system)) & 2u) != 0u)
+	if ((((uint8_t)vcBeamParticleSystem_flags(vc_beam_particle_system)) & 2u) != 0u)
 		vcBeamParticle_flags(free_particle) |= 4u;
 	*p_particle = free_particle;
 	*p_ecx = stack;

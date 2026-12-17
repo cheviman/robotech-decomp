@@ -411,7 +411,7 @@ uint32_t vcTextureGetFrame(uint32_t handle, uint32_t time_ms, uint32_t index, ui
 	if ((int32_t)time_ms < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
 	f0 = x87_round(x87_round(f0 * (double)vcTexture_frame_rate(vc_texture)) * 0.033f);
-	if ((MEM8(vcTexture_flags_VA(vc_texture)) & 0x20u) == 0u)
+	if ((((uint8_t)vcTexture_flags(vc_texture)) & 0x20u) == 0u)
 	{
 		frame_number = x87_ftol(f0);
 		frame_index = x86_srem64((uint32_t)((int32_t)frame_number >> 31), frame_number, frame_count);

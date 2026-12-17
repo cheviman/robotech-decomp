@@ -312,7 +312,7 @@ void SoundVoiceFindOldest(uint32_t positional, uint32_t *p_eax, uint32_t *p_snd,
 
 	oldest_time = *p_eax;
 	*p_eax = 0xFFFFFFFFu;
-	if ((MEM8(vcSnd_flags_VA(snd)) & 1u) == 0u)
+	if ((((uint8_t)vcSnd_flags(snd)) & 1u) == 0u)
 	{
 		snd = 0u;
 		last_voice = 7u;
@@ -356,7 +356,7 @@ void SoundVoiceFindIdle(uint32_t positional, uint32_t *p_snd, uint32_t *p_ecx, u
 {
 	uint32_t snd = *p_snd;
 
-	if ((MEM8(vcSnd_flags_VA(snd)) & 1u) == 0u)
+	if ((((uint8_t)vcSnd_flags(snd)) & 1u) == 0u)
 	{
 		snd = 0u;
 		*p_ecx = 7u;
@@ -1784,7 +1784,7 @@ uint32_t vcSound_InUse(uint32_t sound, uint32_t time)
 	uint32_t expire_time = 0, ignored = 0, ignored_2 = 0, quadtree_entry = 0, vc_sound = 0;
 
 	vc_sound = sound;
-	if ((MEM8(vcSound_flags_VA(vc_sound)) & 1u) == 0u)
+	if ((((uint8_t)vcSound_flags(vc_sound)) & 1u) == 0u)
 		return 0u;
 	expire_time = vcSound_expire_time(vc_sound);
 	if (expire_time < time && expire_time != 0xFFFFFFFFu)

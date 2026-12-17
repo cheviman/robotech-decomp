@@ -399,7 +399,7 @@ void ObjectGroupComponentDestroyEntries(uint32_t component)
 		t4 = timers_left;
 		timers_left = t4 - 1u;
 	} while (t4 != 1u);
-	MEM32(component_2 + 0xA44u) = 0u;
+	ObjectGroupComponent_enabled(component_2) = 0u;
 }
 
 /* For each group, reads the 2-bit flag at +0x20 of every object in its ten-handle list via
@@ -507,7 +507,7 @@ void ObjectGroupComponentRunRules(uint32_t component, uint32_t entry, uint32_t c
 		MEM32(frame) = component;
 		MEM32(frame + 0x10u) = t4 - 1u;
 	} while (t4 != 1u);
-	MEM32(entry_2 + 0x18u) = 0xFAu;
+	GameObjectEntry_timer(entry_2) = 0xFA;
 	g_esp = g_esp + 0x18u;
 }
 
@@ -542,7 +542,7 @@ void ObjectGroupComponentSetEnabled(uint32_t component, uint32_t data, uint32_t 
 		ObjectGroupComponent_enabled(object_group_component) = zero;
 	}
 	if (ObjectGroupComponent_enabled(object_group_component) != 0u)
-		MEM32(entry_2 + 0x18u) = 0xFAu;
+		GameObjectEntry_timer(entry_2) = 0xFA;
 	if (node_2 != 0u)
 	{
 		node_handle = Node_first_child(node_2);

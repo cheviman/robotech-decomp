@@ -44117,7 +44117,7 @@ local EntityAddIncomingMissile 00059AE9,00059AF1 eax slot_missile  # the slot's 
 local EntityOldestIncomingMissileSlot 00059A52,00059A5C eax warhead_flying  # points at MissileWarhead.flying of the warhead checked
 local EntityAddIncomingMissile 00059B0B,00059B16 eax warhead_flying  # points at MissileWarhead.flying of the warhead checked
 local EntityOldestIncomingMissileSlot 00059A67 eax incoming_since  # Entity.incoming_since of the slot
-local MechMotionsInitFootsteps 0004ECA5 esi motions  # the spec's motions, a MechMotions
+local MechMotionsInitFootsteps 0004ECA5 esi motions MechMotions  # the spec's motions, a MechMotions (its STRUCT word: tools/typed_locals.py)
 local MechMotionsFootstepIndex 0004EC58,0004EC65,0004EC6D,0004EC78,0004EC83,0004EC96 eax index  # which of the five motions the handle is: 0 walk, 1 run back, 2 run, 3 strafe left, 4 strafe right, -1 none
 local EntityMoveOnGround 00051020 eax type  # the object type of the entity's handle
 local EntityMoveOnGround 000510FE eax knock_back_limit  # EntitySpec.knock_back_limit, a pointer to the float the knock back is clamped to
@@ -44937,3 +44937,6 @@ local DirectFireWeaponCreate 00101B7A eax type_index  # (type_code >> 11) & 0x7F
 local DirectFireWeaponCreate 00101CE1 eax color  # GunSpec.color, three floats read as red, green and blue
 local DirectFireWeaponCreate 00101C2E esi vc_beam_particle_system  # the shot object's resolved record (class 0x1E): flags 0x93, life, colors, max_length written
 param LogTextActionUseXboxText ebx text_ptr  # reads MEM32(ebx) as the text number and writes the Xbox text number back to it; the only caller, LogTextActionApply, passes object + 0x50 (LogTextAction.text) as text_ptr
+
+# ======== t-memory (17-12-2026): a local line's STRUCT, what the typing follows from where it is written (tools/typed_locals.py) ========
+local EntityUpdateWalkerMotions 0004FB5F ebp motions MechMotions  # EntitySpec.motions of a walking type (the field is of several structures by the type: MechMotions here, a walker's)

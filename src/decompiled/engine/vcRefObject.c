@@ -96,9 +96,9 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 		bounds = vc_ref_object_2 + 0x12Cu;
 		vector3 = position;
 		world_center = frame;
-		f1 = x87_round(FLOAT_AT(bounds + 4u) + (double)Vector3_y(vector3));
-		t1 = x87_round(FLOAT_AT(bounds + 8u) + (double)Vector3_z(vector3));
-		MEMF(world_center) = (float)x87_round(FLOAT_AT(bounds) + (double)Vector3_x(vector3));
+		f1 = x87_round((double)Sphere_centre(bounds)[1] + (double)Vector3_y(vector3));
+		t1 = x87_round((double)Sphere_centre(bounds)[2] + (double)Vector3_z(vector3));
+		MEMF(world_center) = (float)x87_round((double)Sphere_centre(bounds)[0] + (double)Vector3_x(vector3));
 		MEMF(world_center + 4u) = (float)f1;
 		MEMF(world_center + 8u) = (float)t1;
 		camera_2 = camera;
@@ -172,7 +172,7 @@ uint32_t vcRefObject_Destroy(uint32_t edx, uint32_t object)
 	entry_ptr = vc_ref_object + 0xCu;
 	do
 	{
-		vcObjectRelease(MEM32(entry_ptr));
+		vcObjectRelease(vcRefObjectEntry_object(entry_ptr));
 		i++;
 		entry_ptr += 0x24u;
 	} while ((int32_t)i < vcRefObject_entry_count(vc_ref_object));
@@ -200,7 +200,7 @@ uint32_t vcRefObject_Collect(uint32_t object, uint32_t changed, uint32_t list)
 	entry_ptr = vc_ref_object + 0xCu;
 	do
 	{
-		changed_2 = vcObjectCollectChanged(MEM32(entry_ptr), list);
+		changed_2 = vcObjectCollectChanged(vcRefObjectEntry_object(entry_ptr), list);
 		changed_bits |= changed_2;
 		i++;
 		entry_ptr += 0x24u;
@@ -228,7 +228,7 @@ uint32_t vcRefObject_GetSize(uint32_t object, uint32_t with_children)
 		entry_ptr = vc_ref_object + 0xCu;
 		do
 		{
-			size = vcObjectGetSize(MEM32(entry_ptr), with_children);
+			size = vcObjectGetSize(vcRefObjectEntry_object(entry_ptr), with_children);
 			total_size += size;
 			i++;
 			entry_ptr += 0x24u;
@@ -254,7 +254,7 @@ uint32_t vcRefObject_Reload(uint32_t file, uint32_t object)
 	entry_ptr = vc_ref_object + 0xCu;
 	do
 	{
-		vcObjectReload(file_2, MEM32(entry_ptr));
+		vcObjectReload(file_2, vcRefObjectEntry_object(entry_ptr));
 		i++;
 		entry_ptr += 0x24u;
 	} while ((int32_t)i < vcRefObject_entry_count(vc_ref_object));
@@ -313,7 +313,7 @@ void ModelSetReference(uint32_t handle, uint32_t model_handle)
 			entry_ptr = vc_ref_object + 0xCu;
 			do
 			{
-				vcObjectRelease(MEM32(entry_ptr));
+				vcObjectRelease(vcRefObjectEntry_object(entry_ptr));
 				i++;
 				entry_ptr += 0x24u;
 			} while ((int32_t)i < vcRefObject_entry_count(vc_ref_object));
@@ -372,7 +372,7 @@ void ObjectCacheSetEntryObject(uint32_t handle, uint32_t index, uint32_t object_
 			vc_material_handle = object_handle;
 			vcObjectAddRef(vc_material_handle);
 			entry_offset = index_2 * 9u;
-			previous_object = MEM32(ref_object_ptr + entry_offset * 4u + 0xCu);
+			previous_object = vcRefObjectEntry_object(ref_object_ptr + 0xCu + entry_offset * 4u);
 			ref_object_ptr = ref_object_ptr + entry_offset * 4u + 0xCu;
 			vcObjectRelease(previous_object);
 			MEM32(ref_object_ptr) = vc_material_handle;
@@ -388,7 +388,7 @@ void ObjectCacheSetEntryObject(uint32_t handle, uint32_t index, uint32_t object_
 			vc_material_handle = object_handle;
 			vcObjectAddRef(vc_material_handle);
 			entry_offset = index_2 * 9u;
-			previous_object = MEM32(ref_object_ptr + entry_offset * 4u + 0xCu);
+			previous_object = vcRefObjectEntry_object(ref_object_ptr + 0xCu + entry_offset * 4u);
 			ref_object_ptr = ref_object_ptr + entry_offset * 4u + 0xCu;
 			vcObjectRelease(previous_object);
 			MEM32(ref_object_ptr) = vc_material_handle;
@@ -405,7 +405,7 @@ void ObjectCacheSetEntryObject(uint32_t handle, uint32_t index, uint32_t object_
 		vc_material_handle = object_handle;
 		vcObjectAddRef(vc_material_handle);
 		entry_offset = index_2 * 9u;
-		previous_object = MEM32(ref_object_ptr + entry_offset * 4u + 0xCu);
+		previous_object = vcRefObjectEntry_object(ref_object_ptr + 0xCu + entry_offset * 4u);
 		ref_object_ptr = ref_object_ptr + entry_offset * 4u + 0xCu;
 		vcObjectRelease(previous_object);
 		MEM32(ref_object_ptr) = vc_material_handle;
@@ -445,7 +445,7 @@ uint32_t vcRefObject_Copy(uint32_t handle, uint32_t source)
 	entry_ptr = source_2 + 0xCu;
 	do
 	{
-		ObjectCacheSetEntryObject(vc_ref_object_handle, i, MEM32(entry_ptr));
+		ObjectCacheSetEntryObject(vc_ref_object_handle, i, vcRefObjectEntry_object(entry_ptr));
 		entry_ptr += 0x24u;
 		i++;
 	} while ((int32_t)i < vcRefObject_entry_count(vc_ref_object));

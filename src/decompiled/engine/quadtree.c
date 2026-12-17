@@ -103,9 +103,9 @@ void SpatialNodeFindLeafAtPoint(uint32_t node, uint32_t point, uint32_t margin, 
 	node_centre = vc_quadtree_node + 0x1Cu;
 	vector3 = point;
 	*p_leaf = frame;
-	f1 = x87_round(FLOAT_AT(node_centre + 4u) - (double)Vector3_y(vector3));
-	t1 = x87_round(FLOAT_AT(node_centre + 8u) - (double)Vector3_z(vector3));
-	MEMF(*p_leaf) = (float)x87_round(FLOAT_AT(node_centre) - (double)Vector3_x(vector3));
+	f1 = x87_round((double)Vector3_y(node_centre) - (double)Vector3_y(vector3));
+	t1 = x87_round((double)Vector3_z(node_centre) - (double)Vector3_z(vector3));
+	MEMF(*p_leaf) = (float)x87_round((double)Vector3_x(node_centre) - (double)Vector3_x(vector3));
 	MEMF(*p_leaf + 4u) = (float)f1;
 	MEMF(*p_leaf + 8u) = (float)t1;
 	*p_edx = frame;

@@ -358,18 +358,18 @@ void DecalGroupSet(uint32_t decal_mgr, uint32_t group, uint32_t color, uint32_t 
 	else
 		vc_decal_mgr_2 = vcObjectCacheData;
 	decal_group = group * 0x34u + vcDecalMgr_groups(vc_decal_mgr_2);
-	MEM32(decal_group + 0x10u) = color & 0xFFFFFFu;
-	MEM32(decal_group + 8u) = fade_out_ms;
-	MEM32(decal_group + 4u) = life_ms;
-	MEM32(decal_group + 0x14u) = size;
-	MEM32(decal_group + 0xCu) = fade_in_ms;
+	vcDecalGroup_color(decal_group) = color & 0xFFFFFFu;
+	vcDecalGroup_fade_out_ms(decal_group) = fade_out_ms;
+	vcDecalGroup_life_ms(decal_group) = life_ms;
+	vcDecalGroup_size_BITS(decal_group) = size;
+	vcDecalGroup_fade_in_ms(decal_group) = fade_in_ms;
 }
 
 /* Gives a decal group its texture, taking a reference on it: vcTerrain_Create gives its three groups
    FxScorch03, FxScorch04 and FxScorch05. */
 void DecalGroupSetTexture(uint32_t decal_mgr, uint32_t group, uint32_t texture)
 {
-	uint32_t decal_group = 0, object_handle = 0, vc_decal_mgr = 0, vc_decal_mgr_handle = 0;
+	uint32_t decal_group = 0, texture_2 = 0, vc_decal_mgr = 0, vc_decal_mgr_handle = 0;
 
 	vc_decal_mgr_handle = decal_mgr;
 	if (vc_decal_mgr_handle != vcObjectCacheHandle)
@@ -386,8 +386,8 @@ void DecalGroupSetTexture(uint32_t decal_mgr, uint32_t group, uint32_t texture)
 	else
 		vc_decal_mgr = vcObjectCacheData;
 	decal_group = group * 0x34u + vcDecalMgr_groups(vc_decal_mgr);
-	object_handle = vcObjectAddRef(texture);
-	MEM32(decal_group) = object_handle;
+	texture_2 = vcObjectAddRef(texture);
+	vcDecalGroup_texture(decal_group) = texture_2;
 }
 
 /* Says whether no decal of the group was asked for within the squared distance of the point in the last
@@ -843,7 +843,7 @@ uint32_t PolygonClipToPlanes(uint32_t count, uint32_t vertices, uint32_t clipped
 {
 	PolygonClipToPlanes_Locals *local = NULL;
 	uint8_t vertex_words_2 = 0, vertex_words_3 = 0;
-	uint32_t clipped_polygon = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, end_vertex = 0, final_polygon = 0, frame = 0, in_vertex = 0, intersects = 0, next_index = 0, out_vertex = 0, out_vertices = 0, plane = 0, plane_count_2 = 0, polygon = 0, source_polygon = 0, vertex_count = 0, vertex_index = 0, vertex_words = 0, vertices_2 = 0;
+	uint32_t clipped_polygon = 0, eax = 0, ebx = 0, ecx = 0, edx = 0, end_vertex = 0, final_polygon = 0, frame = 0, in_vertex = 0, intersects = 0, next_index = 0, out_vertex = 0, out_vertices = 0, plane = 0, plane_2 = 0, plane_count_2 = 0, polygon = 0, source_polygon = 0, vertex_count = 0, vertex_index = 0, vertex_words = 0, vertices_2 = 0;
 	uint32_t clipped_2 = 0, stack = 0;
 	uint32_t t3 = 0;
 	double f0 = 0, t1 = 0, t2 = 0;
@@ -879,10 +879,10 @@ uint32_t PolygonClipToPlanes(uint32_t count, uint32_t vertices, uint32_t clipped
 			x86_rep_movs8(clipped_polygon + vertex_words * 4u, source_polygon + vertex_words * 4u, 0u);
 			local->at_0 = 0u;
 			local->at_10[2] = plane - 0xCu;
-			ebx = local->at_10[2];
+			plane_2 = local->at_10[2];
 			ecx = local->at_3C[0];
-			t1 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-			local->at_38 = (float)x87_round(t1 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
+			t1 = x87_round((double)Plane_normal(plane_2)[2] * FLOAT_AT(ecx + 8u));
+			local->at_38 = (float)x87_round(t1 + x87_round(x87_round((double)Plane_normal(plane_2)[1] * FLOAT_AT(ecx + 4u)) + x87_round((double)Plane_normal(plane_2)[0] * FLOAT_AT(ecx))));
 			vertex_index = 0u;
 			f0 = x87_round((double)local->at_38 - FLOAT_AT(plane));
 			local->at_10[1] = 0u;
@@ -915,10 +915,10 @@ uint32_t PolygonClipToPlanes(uint32_t count, uint32_t vertices, uint32_t clipped
 					end_vertex = frame + 0x44u + end_vertex * 3u * 4u;
 					local->end_vertex = end_vertex;
 					local->at_4.u = end_vertex;
-					ebx = local->at_10[2];
+					plane_2 = local->at_10[2];
 					ecx = local->at_4.u;
-					t2 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-					local->at_30 = (float)x87_round(t2 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
+					t2 = x87_round((double)Plane_normal(plane_2)[2] * FLOAT_AT(ecx + 8u));
+					local->at_30 = (float)x87_round(t2 + x87_round(x87_round((double)Plane_normal(plane_2)[1] * FLOAT_AT(ecx + 4u)) + x87_round((double)Plane_normal(plane_2)[0] * FLOAT_AT(ecx))));
 					local->at_4.f = (float)x87_round((double)local->at_30 - FLOAT_AT(local->at_10[3]));
 					if ((x87_float(local->at_C.u) >= 0.0001f && x87_float(local->at_4.u) <= -0.0001f) || (x87_float(local->at_C.u) <= -0.0001f && x87_float(local->at_4.u) >= 0.0001f))
 					{
@@ -1144,11 +1144,11 @@ uint32_t DecalMgrAddTriangles(uint32_t ring, uint32_t count, uint32_t points, ui
 		local->at_0[1] = source_point;
 		local->at_0[3] = third_position;
 		ebx = local->at_0[5];
-		ecx = local->at_0[1];
+		vector3 = local->at_0[1];
 		eax = local->at_0[3];
-		f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-		t3 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
+		f1 = x87_round(FLOAT_AT(ebx + 4u) + (double)Vector3_y(vector3));
+		t3 = x87_round(FLOAT_AT(ebx + 8u) + (double)Vector3_z(vector3));
+		MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + (double)Vector3_x(vector3));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t3;
 		uv_offset = triangle_offset;

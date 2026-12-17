@@ -114,19 +114,19 @@ uint32_t LevelGetFilePath(void)
 uint32_t LevelIsOpen(uint32_t level)
 {
 	uint8_t other_flags = 0;
-	uint16_t level_index = 0, level_index_2 = 0;
+	uint16_t requires = 0, requires_also = 0;
 	uint32_t cheat_on = 0, first_done = 0, flags = 0, i = 0, level_2 = 0, level_3 = 0, level_4 = 0, level_count = 0, second_done = 0;
 	uint32_t t1 = 0;
 
 	level_2 = level;
 	t1 = Levels(level_2);
 	level_3 = t1;
-	if (t1 == 0u || (MEM8(level_3) & 4u) != 0u)
+	if (t1 == 0u || (((uint8_t)Level_flags(level_3)) & 4u) != 0u)
 		return 0u;
 	cheat_on = CheatIsOn(2u);
 	if (cheat_on != 0u || LevelsAllOpen != 0u)
 		return 1u;
-	flags = MEM32(level_3);
+	flags = Level_flags(level_3);
 	if ((flags & 0x80000u) != 0u)
 	{
 		if ((flags & 0x20u) == 0u)
@@ -139,32 +139,32 @@ uint32_t LevelIsOpen(uint32_t level)
 	}
 	if ((flags & 8u) == 0u)
 	{
-		level_index_2 = MEM16(level_3 + 4u);
+		requires = (uint16_t)Level_requires(level_3);
 		first_done = 1u;
 		second_done = 1u;
-		if (level_index_2 != 0xFFFFu)
+		if (requires != 0xFFFFu)
 		{
-			if ((MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)level_index_2))) & 1u) == 0u)
+			if ((MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)requires))) & 1u) == 0u)
 				first_done = 0u;
 		}
 		else
 		{
-			if (MEM16(level_3 + 6u) == level_index_2)
+			if ((uint16_t)Level_requires_also(level_3) == requires)
 				return 1u;
-			if (level_index_2 != level_index_2)
+			if (requires != requires)
 			{
-				if ((MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)level_index_2))) & 1u) == 0u)
+				if ((MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)requires))) & 1u) == 0u)
 					first_done = 0u;
-				level_index = MEM16(level_3 + 6u);
-				if (level_index != 0xFFFFu && (MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)level_index))) & 1u) == 0u)
+				requires_also = (uint16_t)Level_requires_also(level_3);
+				if (requires_also != 0xFFFFu && (MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)requires_also))) & 1u) == 0u)
 					second_done = 0u;
 				if (first_done == 0u || second_done == 0u)
 					return 0u;
 				return 1u;
 			}
 		}
-		level_index = MEM16(level_3 + 6u);
-		if (level_index != 0xFFFFu && (MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)level_index))) & 1u) == 0u)
+		requires_also = (uint16_t)Level_requires_also(level_3);
+		if (requires_also != 0xFFFFu && (MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)requires_also))) & 1u) == 0u)
 			second_done = 0u;
 		if (first_done == 0u || second_done == 0u)
 			return 0u;
@@ -180,7 +180,7 @@ uint32_t LevelIsOpen(uint32_t level)
 		if (i != level_2)
 		{
 			other_flags = (uint8_t)MEM32(level_4);
-			if ((other_flags & 4u) == 0u && MEM32(level_3 + 0x50u) == MEM32(level_4 + 0x50u) && (other_flags & 1u) == 0u)
+			if ((other_flags & 4u) == 0u && Level_chapter(level_3) == MEM32(level_4 + 0x50u) && (other_flags & 1u) == 0u)
 				return 0u;
 		}
 		level_4 += 0x54u;
@@ -198,7 +198,7 @@ uint32_t LevelIsFinished(uint32_t level)
 	t1 = Levels(level);
 	level_2 = t1;
 	if (t1 != 0u)
-		return MEM32(level_2) & 1u;
+		return Level_flags(level_2) & 1u;
 	return 0u;
 }
 
@@ -210,13 +210,13 @@ void LevelSetFinished(uint32_t level, uint32_t finished)
 
 	level_2 = Levels(level);
 	t1 = finished;
-	flags = MEM32(level_2);
+	flags = Level_flags(level_2);
 	if (t1 == 0u)
 	{
-		MEM32(level_2) = flags & ~1u;
+		Level_flags(level_2) = flags & ~1u;
 		return;
 	}
-	MEM32(level_2) = flags | 1u;
+	Level_flags(level_2) = flags | 1u;
 }
 
 /* Whether a level is a boss mission (its flag 0x10). */
@@ -228,7 +228,7 @@ uint32_t LevelIsBoss(uint32_t level)
 	t1 = Levels(level);
 	level_2 = t1;
 	if (t1 != 0u)
-		return MEM32(level_2) & 0x10u;
+		return Level_flags(level_2) & 0x10u;
 	return 0u;
 }
 
@@ -262,7 +262,7 @@ uint32_t LevelCountsAsFinished(uint32_t level)
 	t1 = Levels(level_3);
 	level_2 = t1;
 	if (t1 != 0u)
-		return MEM32(level_2) & 1u;
+		return Level_flags(level_2) & 1u;
 	return 0u;
 }
 
@@ -280,9 +280,9 @@ void LevelUnlock(uint32_t level_index)
 		level = t1;
 		if (t1 != 0u)
 		{
-			flags = MEM32(level);
+			flags = Level_flags(level);
 			if ((flags & 0x80000u) != 0u)
-				MEM32(level) = flags | 0x20u;
+				Level_flags(level) = flags | 0x20u;
 		}
 	}
 }
@@ -301,7 +301,7 @@ uint32_t LevelIsUnlocked(uint32_t level_index)
 		level = t1;
 		if (t1 != 0u)
 		{
-			flags = MEM32(level);
+			flags = Level_flags(level);
 			if ((flags & 0x80000u) != 0u && (flags & 0x20u) != 0u)
 				return 1u;
 		}
@@ -379,7 +379,7 @@ uint32_t LevelGetFlags(uint32_t level_index)
 	level_index_2 = Levels(level_index_2);
 	if (level_index_2 == 0u)
 		return 0u;
-	return MEM32(level_index_2);
+	return Level_flags(level_index_2);
 }
 
 /* Whether what a level requires is done: never for one not shown on its own; one with its flag 8 once
@@ -388,7 +388,7 @@ uint32_t LevelGetFlags(uint32_t level_index)
 uint32_t LevelRequirementsMet(uint32_t level)
 {
 	uint8_t flags = 0, other_flags = 0;
-	uint16_t level_index = 0, level_index_2 = 0;
+	uint16_t requires = 0, requires_also = 0;
 	uint32_t first_done = 0, i = 0, level_2 = 0, level_3 = 0, level_4 = 0, level_count = 0, second_done = 0;
 	uint32_t t1 = 0;
 
@@ -397,37 +397,37 @@ uint32_t LevelRequirementsMet(uint32_t level)
 	level_3 = t1;
 	if (t1 != 0u)
 	{
-		flags = (uint8_t)MEM32(level_3);
+		flags = (uint8_t)Level_flags(level_3);
 		if ((flags & 4u) != 0u)
 			return 0u;
 		if ((flags & 8u) == 0u)
 		{
-			level_index_2 = MEM16(level_3 + 4u);
+			requires = (uint16_t)Level_requires(level_3);
 			first_done = 1u;
 			second_done = 1u;
-			if (level_index_2 != 0xFFFFu)
+			if (requires != 0xFFFFu)
 			{
-				if ((MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)level_index_2))) & 1u) == 0u)
+				if ((MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)requires))) & 1u) == 0u)
 					first_done = 0u;
 			}
 			else
 			{
-				if (MEM16(level_3 + 6u) == level_index_2)
+				if ((uint16_t)Level_requires_also(level_3) == requires)
 					return 1u;
-				if (level_index_2 != level_index_2)
+				if (requires != requires)
 				{
-					if ((MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)level_index_2))) & 1u) == 0u)
+					if ((MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)requires))) & 1u) == 0u)
 						first_done = 0u;
-					level_index = MEM16(level_3 + 6u);
-					if (level_index != 0xFFFFu && (MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)level_index))) & 1u) == 0u)
+					requires_also = (uint16_t)Level_requires_also(level_3);
+					if (requires_also != 0xFFFFu && (MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)requires_also))) & 1u) == 0u)
 						second_done = 0u;
 					if (first_done == 0u || second_done == 0u)
 						return 0u;
 					return 1u;
 				}
 			}
-			level_index = MEM16(level_3 + 6u);
-			if (level_index != 0xFFFFu && (MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)level_index))) & 1u) == 0u)
+			requires_also = (uint16_t)Level_requires_also(level_3);
+			if (requires_also != 0xFFFFu && (MEM8(Level_flags_VA(Levels((uint32_t)(int16_t)requires_also))) & 1u) == 0u)
 				second_done = 0u;
 			if (first_done == 0u || second_done == 0u)
 				return 0u;
@@ -443,7 +443,7 @@ uint32_t LevelRequirementsMet(uint32_t level)
 			if (i != level_2)
 			{
 				other_flags = (uint8_t)MEM32(level_4);
-				if ((other_flags & 4u) == 0u && MEM32(level_3 + 0x50u) == MEM32(level_4 + 0x50u) && (other_flags & 1u) == 0u)
+				if ((other_flags & 4u) == 0u && Level_chapter(level_3) == MEM32(level_4 + 0x50u) && (other_flags & 1u) == 0u)
 					return 0u;
 			}
 			level_4 += 0x54u;
@@ -486,7 +486,7 @@ uint32_t LevelNext(uint32_t level)
 			do
 			{
 				met = LevelRequirementsMet(level_index_2);
-				if (met != 0u && (level_entry_2 == 0u || (MEM32(level_entry_2) & 1u) == 0u))
+				if (met != 0u && (level_entry_2 == 0u || (Level_flags(level_entry_2) & 1u) == 0u))
 					return level_index_2;
 				level_entry_2 += 0x54u;
 				level_index_2++;
@@ -514,7 +514,7 @@ uint32_t LevelNext(uint32_t level)
 	level_entry = Levels(level_index);
 	do
 	{
-		if ((MEM8(level_entry) & 4u) == 0u)
+		if ((((uint8_t)Level_flags(level_entry)) & 4u) == 0u)
 			return level_index;
 		level_entry += 0x54u;
 		level_index++;

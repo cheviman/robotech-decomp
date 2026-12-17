@@ -1022,7 +1022,7 @@ void WaterBuildMesh(uint32_t water)
 				vertex_ptr = local->at_8[0] + 0x40u;
 				local->at_8[1] = local->at_8[1] + 4u;
 				next_slope_ptr = local->at_8[2];
-				column_count = MEM32(water_2 + 0xE0u);
+				column_count = vcWater_columns(water_2);
 				local->at_8[0] = vertex_ptr;
 				column = local->at_18[0] + 1u;
 				row_start += 0xCu;

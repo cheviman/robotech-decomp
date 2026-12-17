@@ -125,7 +125,7 @@ uint32_t EffectSpawnInstancesFromBoxFiltered(uint32_t vc_object, uint32_t query_
 	collected = 0u;
 	local->at_0 = 0u;
 	local->at_4 = 0u;
-	if ((MEM8(vcSceneObject_flags_VA(vc_object)) & 2u) == 0u)
+	if ((((uint8_t)vcSceneObject_flags(vc_object)) & 2u) == 0u)
 	{
 		sphere = query_sphere;
 		second_slots = vc_object + 0x1F4u;

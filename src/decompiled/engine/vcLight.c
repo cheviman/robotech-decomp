@@ -128,7 +128,7 @@ uint32_t QuadtreeObjectInsert(uint32_t handle, uint32_t position)
 	local->at_0[0] = 0u;
 	local->at_0[1] = 0u;
 	local->at_0[2] = 0u;
-	if ((MEM8(vcLight_list_flags_VA(vc_light)) & 1u) != 0u)
+	if ((((uint8_t)vcLight_list_flags(vc_light)) & 1u) != 0u)
 	{
 		g_esp = g_esp + 0xCu;
 		return vc_instance;
@@ -186,7 +186,7 @@ uint32_t QuadtreeObjectMove(uint32_t handle, uint32_t position, uint32_t radius)
 		radius_3 = vcLight_radius_BITS(light);
 	if (vcLight_quadtree_entry(light) != 0u)
 	{
-		if ((MEM8(vcLight_list_flags_VA(light)) & 1u) == 0u)
+		if ((((uint8_t)vcLight_list_flags(light)) & 1u) == 0u)
 			SceneBoundsTreeGiveLight(vc_light_handle);
 		vcQuadtreeMove(vcLightQuadtree, vcLight_quadtree_entry(light), new_position, radius_3, &ignored_2, &ignored);
 		vcLight_position(light)[0] = MEMF(new_position);
@@ -238,7 +238,7 @@ void QuadtreeObjectSetEnabled(uint32_t handle, uint32_t enabled)
 	}
 	else
 		light = vcObjectCacheData;
-	if ((MEM8(vcLight_flags_VA(light)) & 4u) == 0u)
+	if ((((uint8_t)vcLight_flags(light)) & 4u) == 0u)
 	{
 		radius = 0x48F42400u;
 		local->at_0[0].u = 0u;
@@ -303,7 +303,7 @@ void SceneObjectInsertIntoTrees(uint32_t handle)
 	}
 	else
 		vc_light = vcObjectCacheData;
-	if (vcLight_enabled(vc_light) == 0u || (MEM8(vcLight_list_flags_VA(vc_light)) & 1u) != 0u)
+	if (vcLight_enabled(vc_light) == 0u || (((uint8_t)vcLight_list_flags(vc_light)) & 1u) != 0u)
 		return;
 	if (vcLight_quadtree_entry(vc_light) == 0u)
 	{
@@ -325,7 +325,7 @@ void SceneObjectListAdd(uint32_t vc_light, uint32_t query, uint32_t light_handle
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
-	if ((MEM8(vcLight_list_flags_VA(vc_light)) & 1u) == 0u)
+	if ((((uint8_t)vcLight_list_flags(vc_light)) & 1u) == 0u)
 	{
 		i = 0u;
 		if (LightQuery_present_count(query) > 0)
@@ -1204,7 +1204,7 @@ void LightSetFromObject(uint32_t vc_light, uint32_t light_index)
 	colour_green = vcLight_colour(vc_light)[1];
 	local->at_4 = vcLight_colour(vc_light)[0];
 	local->at_C = vcLight_colour(vc_light)[2];
-	t1 = MEM8(vcLight_flags_VA(vc_light)) & 4u;
+	t1 = ((uint8_t)vcLight_flags(vc_light)) & 4u;
 	local->colour_green = colour_green;
 	local->at_10 = 0x3F800000u;
 	local->at_30 = 0x3F800000u;

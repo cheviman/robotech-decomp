@@ -122,9 +122,9 @@ uint32_t StatsAllocSlot(uint32_t stat_index)
 		return stat_entry;
 	}
 	stat_entry = Stats + stat_entry * 3u * 4u;
-	if (MEM32(stat_entry) != 0xFFFFFFFFu)
+	if ((uint32_t)StatEntry_state(stat_entry) != 0xFFFFFFFFu)
 		return stat_entry;
-	MEM32(stat_entry) = 0xFFFFFFFEu;
+	StatEntry_state(stat_entry) = -2;
 	return stat_entry;
 }
 
@@ -140,9 +140,9 @@ uint32_t StatsAllocSlotByHandle(uint32_t handle)
 		return stat_entry;
 	}
 	stat_entry = Stats + stat_entry * 3u * 4u;
-	if (MEM32(stat_entry) != 0xFFFFFFFFu)
+	if ((uint32_t)StatEntry_state(stat_entry) != 0xFFFFFFFFu)
 		return stat_entry;
-	MEM32(stat_entry) = 0xFFFFFFFEu;
+	StatEntry_state(stat_entry) = -2;
 	return stat_entry;
 }
 
@@ -156,9 +156,9 @@ uint32_t StatsAllocSlotForIndex(uint32_t stat_index)
 		return stat_index;
 	}
 	stat_index = Stats + stat_index * 3u * 4u;
-	if (MEM32(stat_index) != 0xFFFFFFFFu)
+	if ((uint32_t)StatEntry_state(stat_index) != 0xFFFFFFFFu)
 		return stat_index;
-	MEM32(stat_index) = 0xFFFFFFFEu;
+	StatEntry_state(stat_index) = -2;
 	return stat_index;
 }
 
@@ -172,11 +172,11 @@ uint32_t StatsGetValue(uint32_t stat_index)
 	if ((int32_t)stat_entry < 0 || StatsCount <= (int32_t)stat_entry)
 		return 0u;
 	stat_entry = Stats + stat_entry * 3u * 4u;
-	if (MEM32(stat_entry) == 0xFFFFFFFFu)
-		MEM32(stat_entry) = 0xFFFFFFFEu;
+	if ((uint32_t)StatEntry_state(stat_entry) == 0xFFFFFFFFu)
+		StatEntry_state(stat_entry) = -2;
 	if (stat_entry == 0u)
 		return 0u;
-	return MEM32(stat_entry + 8u);
+	return StatEntry_count(stat_entry);
 }
 
 /* returns the Stats slot for an index without any bounds check */
@@ -222,9 +222,9 @@ void StatsAccumulateValue(uint32_t stat_index, uint32_t sum, uint32_t count)
 	if ((int32_t)stat_index_2 >= 0 && (int32_t)stat_index_2 < StatsCount)
 	{
 		stat_entry = Stats + stat_index_2 * 3u * 4u;
-		MEM32(stat_entry) = 0xFFFFFFFEu;
-		MEMF(stat_entry + 4u) = (float)x87_round(x87_float(sum) + FLOAT_AT(stat_entry + 4u));
-		MEM32(stat_entry + 8u) = MEM32(stat_entry + 8u) + count;
+		StatEntry_state(stat_entry) = -2;
+		StatEntry_sum(stat_entry) = (float)x87_round(x87_float(sum) + (double)StatEntry_sum(stat_entry));
+		StatEntry_count(stat_entry) += count;
 		if (stat_index_2 == (uint32_t)StatsFirstEmpty)
 		{
 			StatsFirstEmpty = 0xFFFFFFFFu;
@@ -246,9 +246,9 @@ uint32_t StatsSetValue(uint32_t stat_index, uint32_t sum, uint32_t count)
 		return stat_index_2;
 	}
 	stat_entry = Stats + stat_index_2 * 3u * 4u;
-	MEM32(stat_entry) = 0xFFFFFFFEu;
-	MEM32(stat_entry + 4u) = sum;
-	MEM32(stat_entry + 8u) = count;
+	StatEntry_state(stat_entry) = -2;
+	StatEntry_sum_BITS(stat_entry) = sum;
+	StatEntry_count(stat_entry) = count;
 	if (stat_index_2 != (uint32_t)StatsFirstEmpty)
 		return stat_index_2;
 	StatsFirstEmpty = 0xFFFFFFFFu;

@@ -42,17 +42,17 @@ uint32_t TimerUpdate(uint32_t timer_slot)
 	uint32_t t1 = 0, t2 = 0;
 
 	mission_timer = timer_slot * 3u * 8u + MissionTimers_VA;
-	if (mission_timer == 0u || MEM32(mission_timer + 4u) == 0u)
+	if (mission_timer == 0u || MissionTimer_running(mission_timer) == 0u)
 		return mission_timer;
 	game_time = vcGameTime;
-	t1 = MEM32(mission_timer + 0xCu) + (game_time - MEM32(mission_timer + 8u)) * MEM32(mission_timer + 0x10u);
-	MEM32(mission_timer + 0xCu) = t1;
+	t1 = MissionTimer_value(mission_timer) + (game_time - MissionTimer_updated_at(mission_timer)) * MissionTimer_rate(mission_timer);
+	MissionTimer_value(mission_timer) = t1;
 	if ((int32_t)t1 < 0)
-		MEM32(mission_timer + 0xCu) = 0u;
-	MEM32(mission_timer + 8u) = game_time;
-	if (MEM32(mission_timer + 0x14u) != 0u)
+		MissionTimer_value(mission_timer) = 0;
+	MissionTimer_updated_at(mission_timer) = game_time;
+	if (MissionTimer_shown(mission_timer) != 0u)
 	{
-		seconds_floor = (int32_t)(((uint64_t)(int64_t)(int32_t)0x10624DD3u * (uint64_t)(int64_t)(int32_t)MEM32(mission_timer + 0xCu)) >> 32) >> 6;
+		seconds_floor = (int32_t)(((uint64_t)(int64_t)(int32_t)0x10624DD3u * (uint64_t)(int64_t)MissionTimer_value(mission_timer)) >> 32) >> 6;
 		vcFormatClear();
 		seconds = seconds_floor + (seconds_floor >> 31);
 		seconds_sign = (int32_t)seconds >> 31;
@@ -116,11 +116,11 @@ void TimerStart(uint32_t timer_slot, uint32_t time_ms, uint32_t rate, uint32_t s
 	mission_timer = timer_slot * 3u * 8u + MissionTimers_VA;
 	if (mission_timer != 0u)
 	{
-		MEM32(mission_timer + 8u) = vcGameTime;
-		MEM32(mission_timer + 0xCu) = time_ms;
-		MEM32(mission_timer + 4u) = 1u;
-		MEM32(mission_timer + 0x10u) = rate;
-		MEM32(mission_timer + 0x14u) = shown;
+		MissionTimer_updated_at(mission_timer) = vcGameTime;
+		MissionTimer_value(mission_timer) = time_ms;
+		MissionTimer_running(mission_timer) = 1u;
+		MissionTimer_rate(mission_timer) = rate;
+		MissionTimer_shown(mission_timer) = shown;
 	}
 }
 
@@ -131,7 +131,7 @@ void TimerStop(uint32_t timer)
 
 	mission_timer = timer * 3u * 8u + MissionTimers_VA;
 	if (mission_timer != 0u)
-		MEM32(mission_timer + 4u) = 0u;
+		MissionTimer_running(mission_timer) = 0u;
 }
 
 void TimerTableReset_entry(void)

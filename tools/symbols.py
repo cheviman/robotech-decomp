@@ -58,9 +58,12 @@ the names of the decompiled C's parameters and locals (tools/decompile.py), as S
                                             in its callers; NAME is what the value is: its callers' locals
                                             take it, and FUNCTION's own pointer parameter is p_NAME. A
                                             line says a STRUCT, a NAME or both
-    local   FUNCTION  WHERE  REG  NAME      the local variable that holds what the instructions at
+    local   FUNCTION  WHERE  REG  NAME  [STRUCT]
+                                            the local variable that holds what the instructions at
                                             WHERE (addresses, separated by commas) write in REG;
-                                            "entry" what REG holds when the function starts
+                                            "entry" what REG holds when the function starts; STRUCT,
+                                            a structure it points at there (@STRUCT: a handle of one):
+                                            the typing starts there, as for a param line's
 
 and the game's object types by name, which name their functions:
 
@@ -294,10 +297,14 @@ def entries(lines):
             register, struct, handle, value = handed(f[2:])
             out.append({"kind": "ret", "function": f[1], "register": register, "struct": struct or handle,
                         "handle": handle is not None, "name": value, "note": note})
-        elif len(f) == 5 and f[0] == "local" and REGISTER_RE.match(f[3]) and \
-                all(where == "entry" or re.match(r"^[0-9A-Fa-f]{8}$", where) for where in f[2].split(",")):
+        elif len(f) in (5, 6) and f[0] == "local" and REGISTER_RE.match(f[3]) and \
+                all(where == "entry" or re.match(r"^[0-9A-Fa-f]{8}$", where) for where in f[2].split(",")) and \
+                (len(f) == 5 or pointed(f[5]) != (None, None)):
+            # (a sixth word: the structure the local points at where it is written, @STRUCT a handle of one, as
+            # the core's parser reads it: tools/core/disassemble.py)
+            struct, handle = pointed(f[5] if len(f) == 6 else None)
             out.append({"kind": "local", "function": f[1], "where": f[2].split(","), "register": f[3],
-                        "name": f[4], "note": note})
+                        "name": f[4], "struct": struct, "handle": handle, "note": note})
         elif len(f) == 4 and f[0] == "type" and f[2].isdigit():
             out.append({"kind": "type", "family": f[1], "number": int(f[2]), "name": f[3], "note": note})
         elif len(f) in (3, 4) and f[0] == "struct" and re.match(r"^[0-9A-Fa-f]+$", f[2]):
@@ -335,10 +342,12 @@ def load(path=SYMBOLS):
     "param_handles": {(function, register): the structure the handle it is resolves to},
     "results": {(function, register): (the structure its result points at, True for a handle of one)},
     "result_names": {(function, register): what the value it hands back there is called},
-    "locals": {(function, where, register): name} (where an address or "entry")}."""
+    "locals": {(function, where, register): name} (where an address or "entry"),
+    "local_structs": {(function, where, register): (the structure the local points at there, True for a
+    handle of one)}."""
     out = {"func": {}, "data": {}, "files": [], "comments": {}, "hand": set(), "structs": {}, "vars": {},
            "hand_comments": set(), "types": {}, "params": {}, "param_structs": {}, "param_handles": {},
-           "results": {}, "result_names": {}, "locals": {}, "hand_files": {}}
+           "results": {}, "result_names": {}, "locals": {}, "local_structs": {}, "hand_files": {}}
     for title, lines in parse(path):
         for e in entries(lines):
             if e["kind"] == "param":
@@ -358,6 +367,9 @@ def load(path=SYMBOLS):
             elif e["kind"] == "local":
                 for where in e["where"]:
                     out["locals"][(e["function"], where if where == "entry" else int(where, 16), e["register"])] = e["name"]
+                    if e["struct"] or e["handle"]:
+                        out["local_structs"][(e["function"], where if where == "entry" else int(where, 16),
+                                              e["register"])] = (e["struct"] or e["handle"], e["handle"] is not None)
             elif e["kind"] == "comment":
                 if not is_generated(title):
                     out["hand_comments"].add(e["name"])

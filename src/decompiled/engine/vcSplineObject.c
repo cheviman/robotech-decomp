@@ -55,7 +55,7 @@ uint32_t vcSplineObject_GetSize(uint32_t object, uint32_t what)
 	what_2 = what;
 	if (what_2 == 0u)
 		return 0xD4u;
-	size = vcObjectGetSize(MEM32(object_2 + 0xBCu), what_2);
+	size = vcObjectGetSize(vcSplineObject_spline(object_2), what_2);
 	size += 0xD4u;
 	return size;
 }
