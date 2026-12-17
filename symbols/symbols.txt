@@ -43812,3 +43812,386 @@ local OnTimeTrigger_Update 0010470B eax component
 local OnTimeTrigger_Load 00104872 esi on_time_trigger
 local ObjectiveStateTrigger_Load 00104AD1 esi objective_state_trigger   # the trigger's record, and the pointer to its succeeded word (version 0's: state is made from it)
 local ObjectiveStateTrigger_Load 00104AEE ebx succeeded
+# ======== section e-motion (16-12-2026): entities.c, functions in build/tanda-1216/entities/e-motion.txt ========
+param GameObjectTurnStepBuildMatrix arg1 entity Entity  # +0x54 its turning speeds and +0x6C its roll angle, read here
+param GameObjectTurnStepBuildMatrix arg3 orientation Matrix3x3  # nine floats by rows, copied to new_orientation
+param GameObjectTurnStepBuildMatrix arg4 force Vector3  # three floats over mass, added to the turning speeds
+param GameObjectTurnStepBuildMatrix arg6 matrix Matrix3x3  # out: the transpose of new_orientation
+param GameObjectTurnStepBuildMatrix arg7 new_orientation Matrix3x3  # out: the orientation turned by the step
+param GameObjectTurnStepBuildMatrix arg8 turn_rates Vector3  # out: the three turning speeds after the step
+param OrientationBuildFromDirectionAndAngle arg1 entity Entity  # as GameObjectTurnStepBuildMatrix
+param OrientationBuildFromDirectionAndAngle arg3 orientation Matrix3x3  # as GameObjectTurnStepBuildMatrix
+param OrientationBuildFromDirectionAndAngle arg4 force Vector3  # as GameObjectTurnStepBuildMatrix
+param OrientationBuildFromDirectionAndAngle arg6 matrix Matrix3x3  # as GameObjectTurnStepBuildMatrix
+param OrientationBuildFromDirectionAndAngle arg7 new_orientation Matrix3x3  # as GameObjectTurnStepBuildMatrix
+param OrientationBuildFromDirectionAndAngle arg8 turn_rates Vector3  # as GameObjectTurnStepBuildMatrix
+param EntityMoveHoverMotions arg2 orientation Matrix3x3  # EntityMoveHover passes the new_orientation its turn step built
+param EntityUpdateWalkerMotions arg2 orientation Matrix3x3  # EntityMoveOnGround passes the new_orientation its turn step built
+param MechMotionsInitFootsteps arg0 spec EntitySpec  # +0xC0 its motions, whose footsteps it fills
+param MechMotionsFootstepIndex arg0 motions MechMotions  # compares the handle with its walk, run and strafe motions
+param EntityPlayFootstep arg1 motion_list_entry MotionListEntry  # the entry playing the step: its motion, time and blend are read
+param EntityPlayFootstep arg2 motions MechMotions  # EntityUpdateWalkerMotions passes the walker's motions: footsteps, sounds and phases are read
+param EntityUpdateWalkerDustAndSplashReturn eax result  # handed straight back
+param MissileComputeSteering arg2 steering Vector3  # out: three floats, the force that steers the missile
+param MissileAdvance arg2 thrust Vector3  # three floats over the mass, added to the velocity
+param MissileUpdateWarheads eax time  # the update's game time: ignition_time is taken from it
+param MissileUpdateWarheads arg0 missile_handle @Missile  # the handle of the entry that updates it
+field MotionListEntry 18 blend f32  # how far from motion towards second_motion: MeshUpdateSkinning hands it to TransformStateBlend
+field MotionListEntry 40 strength f32  # weight is multiplied by it (MeshUpdateSkinning): 1.0 from MotionListCreateEntry; the hover turn and climb entries get how hard it turns or climbs, 0 to 1
+field EntitySpec 020 unused_after_boost u32  # the registers store the address of unused_after_boost here; nothing reads it
+field EntitySpec 0C8 unused_after_camera_back u32  # the registers store the address of unused_after_camera_back here; nothing reads it
+field Missile 27C unused_start_angle f32  # MissileBeginFlight makes it as it makes a warhead's start_angle; nothing reads it
+field Missile 280 unused_swing f32  # as a warhead's swing, from MissileSpec +0x24; nothing reads it
+field Missile 284 unused_turn_time f32  # as a warhead's turn_time, from the literal 4500; nothing reads it
+field Missile 288 unused_swing_time f32  # as a warhead's swing_time, from MissileSpec +0x28; nothing reads it
+field MissileSpec 024 unused_swing u32  # points at what MissileBeginFlight makes unused_swing from
+field MissileSpec 028 unused_swing_time u32  # points at what MissileBeginFlight makes unused_swing_time from
+field MissileSpec 02C unused_swing_period u32  # points at MissileConstants.unused_swing_period
+field MissileConstants 024 unused_swing f32  # MissileSpec.unused_swing points here
+field MissileConstants 028 unused_swing_time f32  # MissileSpec.unused_swing_time points here
+struct  VF1Fighter  288  Entity   # Entity 42 and 43 (VF1AXFighter, VF1SXFighter): the layout their two fire functions share (VF1FighterFireGun, VF1FighterFireGunAndMissiles), which run for both
+field  VF1Fighter  27C  gun_pod  u32  @GunPodWeapon # GU11FighterGunPodWeapon (Weapon 34): VF1FighterFireGun fires it
+field  VF1Fighter  280  heavy_launcher  u32  @MissileLauncher # RDFHeavyMissileLauncherWeapon (Weapon 6): VF1FighterFireGunAndMissiles fires volleys of 6
+param  VF1FighterFireGun  arg0  own_handle  @VF1Fighter  # the same handle as before, now a VF1SXFighter's or a VF1AXFighter's: both have the gun at +0x27C
+param  VF1FighterFireGunAndMissiles  arg0  own_handle  @VF1Fighter  # as VF1FighterFireGun: its gun at +0x27C, its launcher at +0x280
+field  Entity  248  landing_ms  s32  # the milliseconds left of the landing motion it started (flag 0x1000): EntityUpdateWalkerMotions sets it to the motion's duration, takes 33 off each update and clears the flag when it is below 0
+field  Missile  2A4  no_damage  s32  # 0 from MissileBeginFlight; MissileUpdateWarheads sends the damage message (0xF001) to the object a warhead hits only while it is 0
+struct  MessageWord  4  # the one word some messages carry: the mode or the state asked, 1 to enable, or the place a handler hands back the handle of its model
+field  MessageWord  0  value  u32  # what the sender asks for, or what the handler answers
+param  Vehicle_StateMachine  arg4  data  MessageWord  # the message's one word
+param  ZenHeavyMissileTurretSetEnabled  arg1  data  MessageWord  # the message's one word
+param  ZenHeavyMissileTurret_StateMachine  arg4  data  MessageWord  # the message's one word
+param  ZenLightMissileTurretSetEnabled  arg1  data  MessageWord  # the message's one word
+param  ZenLightMissileTurret_StateMachine  arg4  data  MessageWord  # the message's one word
+param  ZenCruiserTurret1SetEnabled  arg1  data  MessageWord  # the message's one word
+param  ZenCruiserTurret1_StateMachine  arg4  data  MessageWord  # the message's one word
+param  VF1SXFighterSetMode  ebx  data  MessageWord  # the message's one word
+param  VF1SXFighter_StateMachine  arg4  data  MessageWord  # the message's one word
+param  VF1AXFighterSetMode  ebx  data  MessageWord  # the message's one word
+param  VF1AXFighter_StateMachine  arg4  data  MessageWord  # the message's one word
+param  Missile_StateMachine  arg4  data  MessageWord  # the message's one word
+param  ExcaliburSetWeaponMode  edi  data  MessageWord  # the message's one word
+param  ZenReconCollisionSetShip  ecx  data  MessageWord  # the message's one word
+param  ZenReconCollision_StateMachine  arg4  data  MessageWord  # the message's one word
+param  ZenShuttleCollisionSetShip  ecx  data  MessageWord  # the message's one word
+param  ZenShuttleCollision_StateMachine  arg4  data  MessageWord  # the message's one word
+param  SeaSergeantCollisionSetShip  ecx  data  MessageWord  # the message's one word
+field  MissileSpec  00C  unused_after_thrust  u32  # points at MissileConstants +4: the Register functions store it and nothing reads it
+field  MissileConstants  004  unused_after_thrust  f32  # the word MissileSpec 0x0C points at; nothing reads it
+local Vehicle_StateMachine 00052CE2 eax id  # GameObjectMessage_id of the message
+local Vehicle_StateMachine 00052DC7 edx random_delay  # a random number mod 2000: the timer is it plus 1000
+local VehicleStartTumble 00052AAD,00052ADD,00052B09,00052B32,00052B55 edx random_remainder  # a random number mod 100 or 150, the speeds are made from
+local CollisionSceneObjectsClearFlags 0006A683,0006A6A6 edi scene_object_slot  # points at the next of CollisionHullEntity.scene_objects
+local CollisionSceneObjectsRelease 0006A6D7,0006A6FC esi scene_object_slot  # points at the next of CollisionHullEntity.scene_objects
+local CollisionSceneObjectsRelease 0006A6E0 eax scene_object  # the slot's scene object, released when not 0
+local ZenReconCollisionSceneObjectsSetFlags 0006A7A3,0006A7C6 edi scene_object_slot  # points at the next of CollisionHullEntity.scene_objects
+local ZenShuttleCollisionChangeChildFlags 0006AFD3,0006AFF6 edi scene_object_slot  # points at the next of CollisionHullEntity.scene_objects
+local ZenReconCollisionCreateSceneObjects 0006A863,0006A8C0 esi scene_object_slot  # points at the next of CollisionHullEntity.scene_objects
+local ZenShuttleCollisionSceneCreate 0006B093,0006B0F0 esi scene_object_slot  # points at the next of CollisionHullEntity.scene_objects
+local ZenReconCollisionCreateSceneObjects 0006A811,0006A84A,0006A84E ebp cache_data  # the data of the hull's model (child count +0x104, children +0x108)
+local ZenShuttleCollisionSceneCreate 0006B041,0006B07A,0006B07E ebp cache_data  # the data of the hull's model (child count +0x104, children +0x108)
+local ZenReconCollisionSetShip 0006A751,0006A759 eax ship  # the object of the sender's handle
+local SeaSergeantCollisionSetShip 0006B7B1,0006B7B9 eax ship  # the object of the sender's handle
+local ZenReconCollisionSetShip 0006A712 ecx has_ship  # the message's word: 0 drops the ship, 1 takes the sender
+local ZenShuttleCollisionSetShip 0006AF42 ecx has_ship  # the message's word: 0 drops the ship, 1 takes the sender
+local SeaSergeantCollisionSetShip 0006B772 ecx has_ship  # the message's word: 0 drops the ship, 1 takes the sender
+local ZenReconCollision_Startup 0006AB70,0006ABAB,0006ABAF edi cache_data  # the data of the scene's model (child count +0x104, children +0x108)
+local ZenShuttleCollision_Startup 0006B3A0,0006B3DB,0006B3DF edi cache_data  # the data of the scene's model (child count +0x104, children +0x108)
+local ZenReconCollision_Startup 0006ABB1,0006ABD1 eax child_count  # the model's child count, +0x104
+local ZenShuttleCollision_Startup 0006B3E1,0006B401 eax child_count  # the model's child count, +0x104
+local ExcaliburDestroyWeapons 00069FF2,0006A011 esi weapon_slot  # points at the next weapon handle
+local FighterDestroyWeapons 00055E22,00055E41,00055E47,00055E63 esi weapon_slot  # points at the next weapon handle
+local ExcaliburDestroyWeapons 00069FF8,0006A014 edi weapons_left  # counts the handles down
+local FighterDestroyWeapons 00055E28,00055E44,00055E4D,00055E66 edi weapons_left  # counts the handles down
+local MissileMoveWarheadParts 00059568,000595C3 esi warhead_place  # points at MissileWarhead.place of the warhead being moved
+local MissileMoveWarheadParts 00059587 ebp place_before  # points at MissileWarhead.place_before
+local MissileReleaseSceneObjects 000598FD,00059943 ebp warhead  # points at the warhead slot, its two scene objects first
+local MissileReleaseSceneObjects 0005991C,00059938 esi scene_object_slot  # points at the warhead's next scene object
+local Missile_CreateSceneObject 0005B539,0005B570,0005B574 ebp cache_data  # the data of the missile's scene model (piece count +0x104, pieces +0x108)
+local Missile_CreateSceneObject 0005B57C,0005B5C5,0005B5D4 ebx scene_object_slot  # points at the warhead's next scene object
+local Missile_ExplodeOnTarget 0005B62F ebx velocity  # Entity.velocity, its length the effect's
+local MissileExpire 0005B6EF ebx velocity  # Entity.velocity, its length the effect's
+local Missile_ExplodeOnTarget 0005B61C,0005B66C ebp warheads_left  # counts the four warheads down
+local MissileExpire 0005B6DC,0005B72C ebp warheads_left  # counts the four warheads down
+local Missile_DestroySceneObject 0005B7A5,0005B81E ebx contrail_slot  # points at MissileWarhead.contrail
+local Missile_DestroySceneObject 0005B782,0005B78D edx incoming_slot  # points at the target's Entity.incoming_missiles
+local Missile_DestroySceneObject 0005B7B8,0005B7E6 edi scene_object_slot  # points at the warhead's next scene object
+local EntityAddIncomingMissile 00059AC8,00059B24 ebx incoming_slot  # points at Entity.incoming_missiles
+local EntityAddIncomingMissile 00059ACE,00059AFD,00059B21 edi free_slot  # the slot the missile goes into, -1 while none found
+local EntityAddIncomingMissile 00059AFF edx warheads  # the slot's missile's warheads
+local EntityOldestIncomingMissileSlot 00059A0E,00059A7C esi incoming_slot  # points at Entity.incoming_missiles (incoming_since is 0x10 on)
+local EntityOldestIncomingMissileSlot 000599D7,00059A72 ebp oldest_since  # the smallest incoming_since so far
+local EntityOldestIncomingMissileSlot 00059A36 ecx missile_target  # Missile.target of the slot's missile
+local EntityOldestIncomingMissileSlot 00059A46 edx warheads  # Missile.warheads
+local MissileIntegrateDrift 0005A174 ebx force  # the gravity force (0, -0.6 g, 0) on the frame
+local MissileAdvance 0005A326 ebx velocity  # Entity.velocity, added times 0.033 to step_position
+local MissileAdvance 0005A377 eax step_direction  # step_position less position, then normalised
+local MissileUpdateWarheads 0005A6A8 edx place_before  # MissileWarhead.place_before
+local MissileUpdateWarheads 0005A423,0005A43D edi flight_time  # the time less Missile.ignition_time
+local MissileUpdateWarheads 0005A4A2,0005AB03 edi warhead_place  # points at MissileWarhead.place; flying is 0x18 before it
+local ZenHeavyMissileTurretInit 0005380A eax launcher_node  # the model's launcher node
+local ZenLightMissileTurretInit 0005472C eax launcher_node  # the model's launcher node
+local MissileBeginFlight 000597EC eax type  # the object type of the launch's handle
+local VF1SXFighterSetMode 00055E90,00055E9E eax mode  # the weapon mode asked for, the message's word
+local VF1AXFighterSetMode 00056F00,00056F0E eax mode  # the weapon mode asked for, the message's word
+local VF1SXFighterUpdate 000565AD edi boost_bits  # the float the exhaust effects are given (ThrustEffectSetBoost)
+local VF1AXFighterUpdate 0005761D edi boost_bits  # the float the exhaust effects are given (ThrustEffectSetBoost)
+local VF1SXFighterUpdate 000565DF eax status  # the x87 status of a speed compare
+local VF1AXFighterUpdate 0005764F eax status  # the x87 status of a speed compare
+local ZenReconCollisionInit 0006A63D ecx start_mode  # EntityStart.mode of the entity's data: 0 starts the hull on its own, 1 with a ship
+local ZenShuttleCollisionInitialize 0006AF1D ecx start_mode  # EntityStart.mode of the entity's data: 0 starts the hull on its own, 1 with a ship
+local SeaSergeantCollisionInitialize 0006B74D ecx start_mode  # EntityStart.mode of the entity's data: 0 starts the hull on its own, 1 with a ship
+local ExcaliburHiro_Startup 00067BDF,00068002 esi model  # the block's model
+local ExcaliburHiroBoss_Startup 00066C85,000670A8 esi model  # the block's model
+local ExcaliburHiroDisabled_Startup 00065D45,00066168 esi model  # the block's model
+local Excalibur_Startup 00068B25,00068F48 esi model  # the block's model
+local ExcaliburHiro_Startup 0006819F,000681C2 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local ExcaliburHiroBoss_Startup 00067245,00067268 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local ExcaliburHiroDisabled_Startup 00066305,00066328 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local Excalibur_Startup 000690E5,00069108 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local ExcaliburHiro_Startup 00068023,0006805C,00068090,000680C7,000680F7,00068126,0006815F edi death_stage  # points at the death record's next stage
+local ExcaliburHiroBoss_Startup 000670C9,00067102,00067136,0006716A,0006719D,000671D1,00067205 edi death_stage  # points at the death record's next stage
+local ExcaliburHiroDisabled_Startup 00066189,000661C2,000661F6,0006622A,0006625D,00066291,000662C5 edi death_stage  # points at the death record's next stage
+local Excalibur_Startup 00068F69,00068FA2,00068FD6,0006900A,0006903D,00069071,000690A5 edi death_stage  # points at the death record's next stage
+local ExcaliburHiro_Startup 00068250,000682A2,000683E6,00068432 ecx tube_node  # points at MissileLauncherData.tube_nodes; 0x10 before it, tube_models
+local ExcaliburHiroBoss_Startup 000672F6,00067342,00067486,000674D2 ecx tube_node  # points at MissileLauncherData.tube_nodes; 0x10 before it, tube_models
+local ExcaliburHiroDisabled_Startup 000663B6,00066402,00066546,00066592 ecx tube_node  # points at MissileLauncherData.tube_nodes; 0x10 before it, tube_models
+local Excalibur_Startup 00069196,000691E2,00069326,00069372 ecx tube_node  # points at MissileLauncherData.tube_nodes; 0x10 before it, tube_models
+local ExcaliburHiro_Startup 0006824B,0006829C,000683E1,0006842C eax barrel_spread  # points at the z of a barrel's volley_spread; +0xB8 tube_directions, +0x178 tube_offsets
+local ExcaliburHiroBoss_Startup 000672F1,0006733C,00067481,000674CC eax barrel_spread  # points at the z of a barrel's volley_spread; +0xB8 tube_directions, +0x178 tube_offsets
+local ExcaliburHiroDisabled_Startup 000663B1,000663FC,00066541,0006658C eax barrel_spread  # points at the z of a barrel's volley_spread; +0xB8 tube_directions, +0x178 tube_offsets
+local Excalibur_Startup 00069191,000691DC,00069321,0006936C eax barrel_spread  # points at the z of a barrel's volley_spread; +0xB8 tube_directions, +0x178 tube_offsets
+local ExcaliburHiro_Startup 00068269,0006829F,000683F9,0006842F edx barrels_left  # the four barrels of a tube being cleared
+local ExcaliburHiroBoss_Startup 00067309,0006733F,00067499,000674CF edx barrels_left  # the four barrels of a tube being cleared
+local ExcaliburHiroDisabled_Startup 000663C9,000663FF,00066559,0006658F edx barrels_left  # the four barrels of a tube being cleared
+local Excalibur_Startup 000691A9,000691DF,00069339,0006936F edx barrels_left  # the four barrels of a tube being cleared
+local ZenHeavyMissileTurret_Startup 00053207 ebp model  # the block's model
+local ZenLightMissileTurret_Startup 00054147 ebp model  # the block's model
+local VF1SXFighter_Startup 0005601B ebp model  # the block's model
+local VF1AXFighter_Startup 0005708B ebp model  # the block's model
+local ZenHeavyMissileTurret_Startup 00053228,00053258,0005328D esi death_stage  # points at the death record's next stage
+local ZenLightMissileTurret_Startup 00054168,00054198,000541CD esi death_stage  # points at the death record's next stage
+local VF1SXFighter_Startup 0005603C,0005606C,000560A0 esi death_stage  # points at the death record's next stage
+local VF1AXFighter_Startup 000570AC,000570DC,00057110 esi death_stage  # points at the death record's next stage
+local ZenHeavyMissileTurret_Startup 000532ED,0005333C ecx barrel_spread  # points at the z of a barrel's volley_spread; +0xB8 tube_directions, +0x178 tube_offsets
+local ZenLightMissileTurret_Startup 0005422D,0005427C ecx barrel_spread  # points at the z of a barrel's volley_spread; +0xB8 tube_directions, +0x178 tube_offsets
+local ZenHeavyMissileTurret_Startup 000532F2,00053342 edx tube_node  # points at MissileLauncherData.tube_nodes; 0x10 before it, tube_models
+local ZenLightMissileTurret_Startup 00054232,00054282 edx tube_node  # points at MissileLauncherData.tube_nodes; 0x10 before it, tube_models
+local ZenHeavyMissileTurret_Startup 00053309,0005333F esi barrels_left  # the four barrels of a tube being cleared
+local ZenLightMissileTurret_Startup 00054249,0005427F esi barrels_left  # the four barrels of a tube being cleared
+local VF1SXFighter_Startup 000560E3 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local VF1AXFighter_Startup 00057153 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local VF1SXFighter_Startup 0005619F,000561EC eax barrel_spread  # points at the z of a barrel's volley_spread; +0xB8 tube_directions, +0x178 tube_offsets
+local VF1AXFighter_Startup 0005720F,0005725C eax barrel_spread  # points at the z of a barrel's volley_spread; +0xB8 tube_directions, +0x178 tube_offsets
+local VF1SXFighter_Startup 000561A4,000561F2 ecx tube_node  # points at MissileLauncherData.tube_nodes; 0x10 before it, tube_models
+local VF1AXFighter_Startup 00057214,00057262 ecx tube_node  # points at MissileLauncherData.tube_nodes; 0x10 before it, tube_models
+local VF1SXFighter_Startup 000561B9,000561EF edx barrels_left  # the four barrels of a tube being cleared
+local VF1AXFighter_Startup 00057229,0005725F edx barrels_left  # the four barrels of a tube being cleared
+local VF1SXFighter_Startup 000561FD edx left_node  # the left missile node
+local VF1AXFighter_Startup 0005726D edx left_node  # the left missile node
+local VF1SXFighter_Startup 00056203 eax right_node  # the right missile node
+local VF1AXFighter_Startup 00057273 eax right_node  # the right missile node
+local ZenHeavyMissileTurret_Startup 0005334D ecx left_node  # the launcher's left node
+local ZenLightMissileTurret_Startup 0005428D ecx left_node  # the launcher's left node
+local EntityUpdateWalkerMotions 0004FD1F,0004FD84,0004FE05,0004FE6F,0004FEF9,0004FF60,0004FFBE,000500B1,000500BC,00050102,00050137,000501D8,00050220,00050258,000502B8,00050323,000503AA,00050415,000504A0,0005050D,00050574,000505B4,00050725,00050884,000509A6,000509DF,00050A0B,00050A8C,00050B1A,00050B91,00050C36,00050CE3,00050D1A,00050D9C,00050DD2 eax wanted_motion  # the MechMotions handle the entry is to play
+local EntityUpdateWalkerMotions 0004FB7B,0004FB83,0004FBE2 ebx idle_motion  # MechMotions.idle, idle_aiming or alarm: what it plays standing
+local EntityMoveHoverMotions 0004E758 edx hover_motion  # the motion picked by the speed forward (the record's +0, +8 or +0xC)
+local EntityMoveHoverMotions 0004E3D8,0004E3DC ebx pad  # the player's pad, 0 for others
+local EntityMoveHoverMotions 0004E3C2,0004E3C8,0004E3CC esi is_player  # 1 when the controller's family is the player's (0x40000)
+local EntityControlForce 0004EF16,0004F087,0004F3E8 eax status  # the x87 status word of a compare
+local EntityControlForce 0004EF1F,0004EF49 eax force_limit  # EntitySpec brake or thrust, a pointer to the float the force is clamped to
+local EntityControlForce 0004EF3F,0004EF6C,0004F0D9,0004F110 ecx force_limit  # EntitySpec brake or thrust (ahead or sideways), a pointer to the float the force is clamped to
+local EntityControlForce 0004F231,0004F236 ecx speed_limit  # EntitySpec speed_backward or speed_forward
+local EntityControlForce 0004EDC2 ebp forward_row  # the matrix's third row
+local EntityControlForce 0004EDCD,0004EE24,0004EF99,0004F24D,0004F374,0004F4CF ebx axis  # the matrix row the force and the speed go along
+local EntityControlForce 0004EDB3,0004EE15 edx matrix_row  # points at the matrix's rows
+local EntityAimModelAtTarget 00053614 ecx bone_position  # the node's position on the frame
+local ObjectAimModelNodeAtTarget 00054554 ecx bone_position  # the node's position on the frame
+local EntityAimModelAtTarget 00053675,000536BF ebx to_target  # the vector from the node to the target
+local ObjectAimModelNodeAtTarget 000545B5,000545FF ebx to_target  # the vector from the node to the target
+local EntityPlayFootstep 0004FA2F,0004FA65 edi motion_slot  # 1 past half the blend: the entry's second motion, else its first
+local MissileBeginFlight 00059635,0005963D eax owner_object  # the launch's owner object
+local MissileBeginFlight 0005972C ecx swing_ptr  # MissileSpec.unused_swing, the pointer read
+local ZenRetrieval_Startup 000513F1 esi model  # the block's model
+local Centipede_Startup 00051971 esi model  # the block's model
+local MilitaryTransport_Startup 00051ED1 esi model  # the block's model
+local MechHauler_Startup 00052451 esi model  # the block's model
+local ZenRetrieval_Startup 000514F3 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local Centipede_Startup 00051A71 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local MilitaryTransport_Startup 00051FD3 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local MechHauler_Startup 00052551 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local ZenRetrieval_Startup 00051412,0005144B,0005147F,000514B3 edi death_stage  # points at the death record's next stage
+local Centipede_Startup 00051992,000519CB,000519FF,00051A33 edi death_stage  # points at the death record's next stage
+local MilitaryTransport_Startup 00051EF2,00051F2B,00051F5F,00051F93 edi death_stage  # points at the death record's next stage
+local MechHauler_Startup 00052472,000524AB,000524DF,00052513 edi death_stage  # points at the death record's next stage
+local ZenRetrieval_Shutdown 0005157A,00051597,000515A9,000515C7 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local Centipede_Shutdown 00051AEA,00051B07,00051B19,00051B37 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local MilitaryTransport_Shutdown 0005205A,00052077,00052089,000520A7 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local MechHauler_Shutdown 000525CA,000525E7,000525F9,00052617 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local ZenRetrieval_Shutdown 00051562 eax motion_count  # the death record's ground_count or air_count
+local Centipede_Shutdown 00051AD2 eax motion_count  # the death record's ground_count or air_count
+local MilitaryTransport_Shutdown 00052042 eax motion_count  # the death record's ground_count or air_count
+local MechHauler_Shutdown 000525B2 eax motion_count  # the death record's ground_count or air_count
+local PodOfficerSledMissile_Startup 00057EDE ecx cached_handle  # vcObjectCacheHandle
+local FPAMissile_Startup 000581BE ecx cached_handle  # vcObjectCacheHandle
+local PlayerRDFHeavyMissile_Startup 0005849E ecx cached_handle  # vcObjectCacheHandle
+local PlayerRDFLightMissile_Startup 0005877E ecx cached_handle  # vcObjectCacheHandle
+local ZenHeavyMissile_Startup 00058A5E ecx cached_handle  # vcObjectCacheHandle
+local ZenLightMissile_Startup 00058D3E ecx cached_handle  # vcObjectCacheHandle
+local RDFHeavyMissile_Startup 0005902E ecx cached_handle  # vcObjectCacheHandle
+local RDFLightMissile_Startup 0005930E ecx cached_handle  # vcObjectCacheHandle
+local ZenReconCollision_Startup 0006AB5E ecx cached_handle  # vcObjectCacheHandle
+local ZenShuttleCollision_Startup 0006B38E ecx cached_handle  # vcObjectCacheHandle
+local PodOfficerSledMissile_Startup 00057F03 ecx scene  # the block's scene
+local FPAMissile_Startup 000581E3 ecx scene  # the block's scene
+local PlayerRDFHeavyMissile_Startup 000584C3 ecx scene  # the block's scene
+local PlayerRDFLightMissile_Startup 000587A3 ecx scene  # the block's scene
+local ZenHeavyMissile_Startup 00058A83 ecx scene  # the block's scene
+local ZenLightMissile_Startup 00058D63 ecx scene  # the block's scene
+local RDFHeavyMissile_Startup 00059053 ecx scene  # the block's scene
+local RDFLightMissile_Startup 00059333 ecx scene  # the block's scene
+local ZenReconCollision_Startup 0006AB83 ecx scene  # the block's scene
+local ZenShuttleCollision_Startup 0006B3B3 ecx scene  # the block's scene
+local PodOfficerSledMissile_Startup 00057EF0,00057F2B edi cache_data  # the scene's model data, from the object cache
+local FPAMissile_Startup 000581D0,0005820B edi cache_data  # the scene's model data, from the object cache
+local PlayerRDFHeavyMissile_Startup 000584B0,000584EB edi cache_data  # the scene's model data, from the object cache
+local PlayerRDFLightMissile_Startup 00058790,000587CB edi cache_data  # the scene's model data, from the object cache
+local ZenHeavyMissile_Startup 00058A70,00058AAB edi cache_data  # the scene's model data, from the object cache
+local ZenLightMissile_Startup 00058D50,00058D8B edi cache_data  # the scene's model data, from the object cache
+local RDFHeavyMissile_Startup 00059040,0005907B edi cache_data  # the scene's model data, from the object cache
+local RDFLightMissile_Startup 00059320,0005935B edi cache_data  # the scene's model data, from the object cache
+local GameObjectTurnStepBuildMatrix 0004DD9D eax acceleration  # the force over the mass, a vector on the frame
+local GameObjectTurnStepBuildMatrix 0004DEFE,0004DF3A eax new_forward  # points at the third row of new_orientation
+local GameObjectTurnStepBuildMatrix 0004DF70 eax new_up  # points at the second row of new_orientation, set to (0, 1, 0)
+local GameObjectTurnStepBuildMatrix 0004DDDA ebx acceleration  # the force over the mass, a vector on the frame
+local GameObjectTurnStepBuildMatrix 0004DEAB,0004DEFA ebx old_forward  # points at the third row of orientation
+local GameObjectTurnStepBuildMatrix 0004DF92 ebx new_up  # points at the second row of new_orientation
+local GameObjectTurnStepBuildMatrix 0004DDDE ecx speeds  # Entity +0x54, its turning speeds
+local GameObjectTurnStepBuildMatrix 0004DE10,0004DFCC ecx turn_rates_row  # the turn_rates out vector
+local GameObjectTurnStepBuildMatrix 0004DF36,0004DF96 ecx new_forward  # points at the third row of new_orientation
+local GameObjectTurnStepBuildMatrix 0004DEB4 edi new_forward  # points at the third row of new_orientation
+local GameObjectTurnStepBuildMatrix 0004DECD edx roll_angle  # Entity +0x6C, wrapped to a turn after the step
+local OrientationBuildFromDirectionAndAngle 0004F76D eax acceleration  # the force over the mass, a vector on the frame
+local OrientationBuildFromDirectionAndAngle 0004F8AA,0004F8E6 eax new_forward  # points at the third row of new_orientation
+local OrientationBuildFromDirectionAndAngle 0004F91C eax new_up  # points at the second row of new_orientation, set to (0, 1, 0)
+local OrientationBuildFromDirectionAndAngle 0004F7AA ebx acceleration  # the force over the mass, a vector on the frame
+local OrientationBuildFromDirectionAndAngle 0004F857,0004F8A6 ebx old_forward  # points at the third row of orientation
+local OrientationBuildFromDirectionAndAngle 0004F93E ebx new_up  # points at the second row of new_orientation
+local OrientationBuildFromDirectionAndAngle 0004F7AE ecx speeds  # Entity +0x54, its turning speeds
+local OrientationBuildFromDirectionAndAngle 0004F7E0,0004F978 ecx turn_rates_row  # the turn_rates out vector
+local OrientationBuildFromDirectionAndAngle 0004F8E2,0004F942 ecx new_forward  # points at the third row of new_orientation
+local OrientationBuildFromDirectionAndAngle 0004F860 edi new_forward  # points at the third row of new_orientation
+local OrientationBuildFromDirectionAndAngle 0004F879 edx roll_angle  # Entity +0x6C, wrapped to a turn after the step
+local EntityUpdateWalkerMotions 0004FBB3,0004FBB8 eax family_offset  # the controller's family less the player's (0x40000): 0 for the player
+local EntityUpdateWalkerMotions 0004FD9B,0004FE86,0004FF77,0005033A,0005042C,00050524,00050938,000509B5,00050BAD,00050DB4,00050DEA,00050E4E eax switch_result  # MotionEntrySwitchMotion's result
+local EntityUpdateWalkerMotions 00050922 eax entry_second_motion  # MotionListEntry.second_motion
+local EntityUpdateWalkerMotions 00050E2D eax idle_motion  # the motion it stands in, kept on the frame
+local EntityUpdateWalkerMotions 0004FCD1 eax status  # the x87 status word of a compare
+local EntityUpdateWalkerMotions 0004FC35,0004FC5B,0004FC88 ebx axis  # the matrix row the speed is taken along
+local EntityUpdateWalkerMotions 00050005,00050CA5 ebx pad  # the player's pad number, the rumble's
+local EntityUpdateWalkerMotions 0004FC23 edx matrix_rows  # points at the orientation passed in
+local EntityUpdateWalkerMotions 00050B21,00050B98,00050CED,00050D24,00050DA6,00050DDC edx idle_motion  # the motion it stands in, kept on the frame
+local EntityMoveHoverMotions 0004E2EC,0004E312,0004E33F ebx axis  # the matrix row the speed is taken along
+local EntityMoveHoverMotions 0004E2CD edx matrix_rows  # points at the orientation passed in
+local EntityCollideAlongMove 0004E0D9,0004E0DF,0004E0F7 ecx controller_family  # the controller's family bits (0x7C0000), then less the player's (0x40000): 0 for the player
+local EntityCollideAlongMove 0004E149 eax movement  # the velocity times 0.033, a vector on the frame (SceneSweep.movement)
+local EntityCollideAlongMove 0004E22A,0004E25E ecx movement  # the velocity times 0.033, a vector on the frame (SceneSweep.movement)
+local MissileLeaveTube 0005B014 eax tube  # the tube the missile leaves
+local MissileLeaveTube 0005B01A,0005B030 ecx tube_model  # the model of the tube, or the player's view's
+local MissileLeaveTube 0005B1F8 edx player_velocity  # points at Entity.velocity of the player
+local MissileLeaveTube 0005B2C2,0005B3DD edi warhead_place_y  # points 4 into MissileWarhead.place of the warhead being set
+local MissileLeaveTube 0005B397,0005B3BB ebp scene_object_slot  # points at the warhead's next scene object
+local MissileUpdateWarheads 0005A7B5,0005A7BD eax target_object  # the target's object, from GameObjectFromHandle
+local Vehicle_StateMachine 00052BF5,00052C1F,00052C44,00052C71,00052C8F,00052CAD,00052CD1,00052CFE,00052D1A,00052D4F,00052D72,00052D99,00052DC9,00052E00,00052E29,00052E5F,00052E82,00052EA0,00052EA9 eax handled  # the machine's return: 1 when it handled the message, 0 when not
+local ZenHeavyMissileTurret_StateMachine 000538C5,000538EC,00053916,00053944,0005396F,0005398E,000539AF,000539DE,00053A1B,00053A56,00053A73,00053ABF,00053AE8,00053B18,00053B2B,00053BA6,00053BE1,00053C17,00053C68,00053C8C,00053CAB,00053CB4 eax handled  # the machine's return: 1 when it handled the message, 0 when not
+local ZenLightMissileTurret_StateMachine 00054B7C eax handled  # the machine's return: 1 when it handled the message, 0 when not
+local ZenCruiserTurret1_StateMachine 000551A6,000551CD,000551F7,00055225,0005525B,0005527A,00055299,000552BE,00055310,00055338,00055377,00055395,000553C8,000553E8,00055439,0005547F,000554AA,000554C3,000554F0,00055526,00055556,00055581,000555AA,000555D5,000555F9,00055618,00055622 eax handled  # the machine's return: 1 when it handled the message, 0 when not
+local VF1SXFighter_StateMachine 00056805,0005682C,00056856,00056884,000568A3,000568C2,000568E7,00056915,0005693F,00056968,00056985,000569BB,000569F6,00056A1A,00056A3E,00056A5B,00056A91,00056AB5,00056AD4 eax handled  # the machine's return: 1 when it handled the message, 0 when not
+local VF1AXFighter_StateMachine 00057875,0005789C,000578C6,000578F4,00057913,00057932,00057957,00057985,000579AF,000579D8,000579F5,00057A2B,00057A66,00057A8A,00057AAE,00057ACB,00057B01,00057B25,00057B44 eax handled  # the machine's return: 1 when it handled the message, 0 when not
+local Missile_StateMachine 0005B894,0005B8BE,0005B8E8,0005B912,0005B94F,0005B973,0005B9A0,0005B9FC,0005BA2D,0005BA57,0005BA7E,0005BA87 eax handled  # the machine's return: 1 when it handled the message, 0 when not
+local Excalibur_StateMachine 0006A1C7,0006A1F1,0006A21B,0006A249,0006A268,0006A287,0006A2AC,0006A2E2,0006A316,0006A333,0006A369,0006A395,0006A3D3,0006A3F1,0006A415,0006A439,0006A471,0006A49A,0006A4E9,0006A526,0006A54A,0006A58A,0006A59E,0006A5CF,0006A5F0,0006A5FA eax handled  # the machine's return: 1 when it handled the message, 0 when not
+local ZenReconCollision_StateMachine 0006A915,0006A93E,0006A974,0006A993,0006A9B2,0006A9D7,0006AA3E,0006AA5B,0006AA91,0006AAC2,0006AB0B,0006AB3B,0006AB44 eax handled  # the machine's return: 1 when it handled the message, 0 when not
+local ZenShuttleCollision_StateMachine 0006B145,0006B16E,0006B1A4,0006B1C3,0006B1E2,0006B207,0006B26E,0006B28B,0006B2C1,0006B2F2,0006B33B,0006B36B,0006B374 eax handled  # the machine's return: 1 when it handled the message, 0 when not
+local Excalibur_StateMachine 0006A180 ecx state  # the entry's state, the first word of the machine's frame
+local Excalibur_StateMachine 0006A4C3 eax mode_plus_one  # the weapon mode plus 1, taken mod 3
+local Excalibur_StateMachine 0006A4CA edx next_mode  # the weapon mode plus 1, mod 3
+local EntityOldestIncomingMissileSlot 00059A14 eax slot_handle  # the missile handle in the incoming slot
+local EntityAddIncomingMissile 00059AD0 eax slot_handle  # the missile handle in the incoming slot
+local EntityOldestIncomingMissileSlot 00059A22,00059A2A eax slot_missile  # the slot's missile object, from GameObjectFromHandle
+local EntityAddIncomingMissile 00059AE9,00059AF1 eax slot_missile  # the slot's missile object, from GameObjectFromHandle
+local EntityOldestIncomingMissileSlot 00059A52,00059A5C eax warhead_flying  # points at MissileWarhead.flying of the warhead checked
+local EntityAddIncomingMissile 00059B0B,00059B16 eax warhead_flying  # points at MissileWarhead.flying of the warhead checked
+local EntityOldestIncomingMissileSlot 00059A67 eax incoming_since  # Entity.incoming_since of the slot
+local MechMotionsInitFootsteps 0004ECA5 esi motions  # the spec's motions, a MechMotions
+local MechMotionsFootstepIndex 0004EC58,0004EC65,0004EC6D,0004EC78,0004EC83,0004EC96 eax index  # which of the five motions the handle is: 0 walk, 1 run back, 2 run, 3 strafe left, 4 strafe right, -1 none
+local EntityMoveOnGround 00051020 eax type  # the object type of the entity's handle
+local EntityMoveOnGround 000510FE eax knock_back_limit  # EntitySpec.knock_back_limit, a pointer to the float the knock back is clamped to
+local EntityMoveHover 0004EA7D eax knock_back_limit  # EntitySpec.knock_back_limit, a pointer to the float the knock back is clamped to
+local MissileFlightUpdate 0005AB57 ecx last_handle  # GameObjectLastHandle, compared with the handle looked up
+local ZenCruiserTurret1_Startup 0005565C esi model  # the block's model
+local ZenCruiserTurret1_Startup 000557C2,000557F8,00055831 esi death_stage  # points at the death record's next stage
+local ZenCruiserTurret1_Startup 000557A1 ebx model  # the block's model
+local Centipede_Startup 00051AAF eax result  # GameObjectTypeUse's result, handed back
+local ExcaliburHiroBoss_Startup 000675B7 eax result  # GameObjectTypeUse's result, handed back
+local ExcaliburHiroDisabled_Startup 00066677 eax result  # GameObjectTypeUse's result, handed back
+local ExcaliburHiro_Startup 00068517 eax result  # GameObjectTypeUse's result, handed back
+local Excalibur_Startup 00069457 eax result  # GameObjectTypeUse's result, handed back
+local FPAMissile_Startup 0005829A eax result  # GameObjectTypeUse's result, handed back
+local MechHauler_Startup 0005258F eax result  # GameObjectTypeUse's result, handed back
+local MilitaryTransport_Startup 0005201C eax result  # GameObjectTypeUse's result, handed back
+local PlayerRDFHeavyMissile_Startup 0005857A eax result  # GameObjectTypeUse's result, handed back
+local PlayerRDFLightMissile_Startup 0005885A eax result  # GameObjectTypeUse's result, handed back
+local PodOfficerSledMissile_Startup 00057FBA eax result  # GameObjectTypeUse's result, handed back
+local RDFHeavyMissile_Startup 0005910A eax result  # GameObjectTypeUse's result, handed back
+local RDFLightMissile_Startup 000593EA eax result  # GameObjectTypeUse's result, handed back
+local VF1AXFighter_Startup 00057453 eax result  # GameObjectTypeUse's result, handed back
+local VF1SXFighter_Startup 000563E3 eax result  # GameObjectTypeUse's result, handed back
+local ZenCruiserTurret1_Startup 0005589B eax result  # GameObjectTypeUse's result, handed back
+local ZenHeavyMissileTurret_Startup 00053497 eax result  # GameObjectTypeUse's result, handed back
+local ZenHeavyMissile_Startup 00058B3A eax result  # GameObjectTypeUse's result, handed back
+local ZenLightMissileTurret_Startup 000543D7 eax result  # GameObjectTypeUse's result, handed back
+local ZenLightMissile_Startup 00058E1A eax result  # GameObjectTypeUse's result, handed back
+local ZenRetrieval_Startup 0005153C eax result  # GameObjectTypeUse's result, handed back
+local Centipede_Shutdown 00051B5D eax result  # GameObjectTypeRelease's result, handed back
+local ExcaliburHiroBoss_Shutdown 0006786D eax result  # GameObjectTypeRelease's result, handed back
+local ExcaliburHiroDisabled_Shutdown 0006692D eax result  # GameObjectTypeRelease's result, handed back
+local ExcaliburHiro_Shutdown 000687CD eax result  # GameObjectTypeRelease's result, handed back
+local Excalibur_Shutdown 0006970D eax result  # GameObjectTypeRelease's result, handed back
+local FPAMissile_Shutdown 0005819E eax result  # GameObjectTypeRelease's result, handed back
+local MechHauler_Shutdown 0005263D eax result  # GameObjectTypeRelease's result, handed back
+local MilitaryTransport_Shutdown 000520D6 eax result  # GameObjectTypeRelease's result, handed back
+local PlayerRDFHeavyMissile_Shutdown 0005847E eax result  # GameObjectTypeRelease's result, handed back
+local PlayerRDFLightMissile_Shutdown 0005875E eax result  # GameObjectTypeRelease's result, handed back
+local PodOfficerSledMissile_Shutdown 00057EBE eax result  # GameObjectTypeRelease's result, handed back
+local RDFHeavyMissile_Shutdown 00058FFE eax result  # GameObjectTypeRelease's result, handed back
+local RDFLightMissile_Shutdown 000592EE eax result  # GameObjectTypeRelease's result, handed back
+local VF1AXFighter_Shutdown 00057562 eax result  # GameObjectTypeRelease's result, handed back
+local VF1SXFighter_Shutdown 000564F2 eax result  # GameObjectTypeRelease's result, handed back
+local ZenCruiserTurret1_Shutdown 0005598D eax result  # GameObjectTypeRelease's result, handed back
+local ZenHeavyMissileTurret_Shutdown 0005353D eax result  # GameObjectTypeRelease's result, handed back
+local ZenHeavyMissile_Shutdown 00058A3E eax result  # GameObjectTypeRelease's result, handed back
+local ZenLightMissileTurret_Shutdown 0005447D eax result  # GameObjectTypeRelease's result, handed back
+local ZenLightMissile_Shutdown 00058D1E eax result  # GameObjectTypeRelease's result, handed back
+local ZenRetrieval_Shutdown 000515F6 eax result  # GameObjectTypeRelease's result, handed back
+local ZenHeavyMissileTurret_Shutdown 000534CB,000534E7,000534F9,00053517 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local ZenLightMissileTurret_Shutdown 0005440B,00054427,00054439,00054457 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local ZenCruiserTurret1_Shutdown 00055914,00055937,00055949,00055967 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local Excalibur_Shutdown 00069668,00069687,00069699,000696B7 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local ExcaliburHiro_Shutdown 00068728,00068747,00068759,00068777 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local ExcaliburHiroBoss_Shutdown 000677C8,000677E7,000677F9,00067817 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local ExcaliburHiroDisabled_Shutdown 00066888,000668A7,000668B9,000668D7 esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local VF1SXFighter_Shutdown 00056470,0005648C,0005649E,000564BA esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local VF1AXFighter_Shutdown 000574E0,000574FC,0005750E,0005752A esi death_motion_slot  # points at the death record's next motion slot (its index first, in a Startup)
+local ZenCruiserTurret1Fire 00054F59 ecx last_handle  # GameObjectLastHandle, compared with the target's
+local Vehicle_Load 00052EEC,00052EFD esi vehicle  # the loaded vehicle's object
+local Missile_ExplodeOnTarget 0005B616,0005B669 esi warhead_place_before  # points at MissileWarhead.place_before of the warhead being checked
+local MissileExpire 0005B6D6,0005B729 esi warhead_place_before  # points at MissileWarhead.place_before of the warhead being checked
+local Missile_DestroySceneObject 0005B7F5 eax missiles_alive  # MissilesAlive, counted down
+local EntityWeaponDestroy 000531AC eax result  # EntityDestroyed's result, handed back
+local ZenHeavyMissileTurret_Startup 000532AB edx model  # the block's model
+local ZenLightMissileTurret_Startup 000541EB edx model  # the block's model
+local VF1SXFighter_Startup 000560EF ecx model  # the block's model
+local VF1AXFighter_Startup 0005715F ecx model  # the block's model
+local ZenCruiserTurret1_Shutdown 000558EC eax motion_count  # the death record's ground motions to release
+local VF1SXFighter_StateMachine 000567CE eax sender  # the message's second word, its sender
+local VF1AXFighter_StateMachine 0005783E eax sender  # the message's second word, its sender
