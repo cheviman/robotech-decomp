@@ -14005,7 +14005,7 @@ param SphereSweepAgainstTriangles arg6 trace SceneSweep  # direction at +0x30, l
 param RayIntersectTriangleListNearest arg1 triangles CollisionTriangle  # list of 0x94-byte records, stepped
 param RayIntersectTriangleListNearest arg2 transform Matrix3x3  # rotation passed to RayTransformToLocalSpace
 param RayIntersectTriangleListNearest arg3 position Vector3  # passed as that call's position
-param  RayIntersectTriangleListNearest  arg4  count  # tested with <= 0 and decremented per triangle
+param  RayIntersectTriangleListNearest  arg4  handle  # the object's handle, written into the hit's hit_object
 param RayIntersectTriangleListNearest arg5 ray Ray  # passed to RayTransformToLocalSpace
 param RayIntersectTriangleListNearest arg7 hit SceneHitQuery  # nearest hit stored
 param  vcSceneObjectRefresh  arg0  handle  # type in the high 16 bits
@@ -15260,15 +15260,15 @@ field   vcSpaceScene  00  material  u32        # its material (vcSpaceSceneSetMa
 struct  vcLensFlare  150                       # a vcLensFlare's record (vcLensFlare_Create: 0x150 bytes)
 field   vcLensFlare  0C  pictures  u32[5]      # the handles of its five pictures (LensFlareElementSetObject)
 struct  vcWater  12C  vcSceneObject            # a vcWater's record (vcWater_Create: 0x12C bytes): a grid of water over a rectangle
-field   vcWater  BC  material            u32    # the material it draws with (WaterSetMaterial)
+field   vcWater  BC  material            u32 @vcMaterial # the material it draws with (WaterSetMaterial)
 field   vcWater  E0  columns       s32         # the cells along its width (WaterBuildMesh: (columns + 1) x (rows + 1) vertices)
 field   vcWater  E4  rows          s32         # the cells along its depth
 field   vcWater  E8  width         f32         # its size along x (WaterInit: the box is half of it each side of the middle)
 field   vcWater  EC  depth         f32         # its size along z
-field   vcWater  F8  second_material     u32    # a second material, from version 4, its first texture on stage 1 (WaterSetSecondMaterial)
+field   vcWater  F8  second_material     u32 @vcMaterial # a second material, from version 4, its first texture on stage 1 (WaterSetSecondMaterial)
 field   vcWater  11C second_material_on  u32    # nonzero: the second material is drawn with
 field   vcWater  120  primary_scene_object  u32  @vcParticleSystem  # WaterSetRippleParticles: the particle system of its ripples, shown in the scene
-field   vcWater  124  secondary_scene_object  u32  @vcSceneObject  # ObjectSetSecondarySceneObject: the scene object of the splash, released by Destroy
+field   vcWater  124  secondary_scene_object  u32  @vcParticleSystem  # ObjectSetSecondarySceneObject: the scene object of the splash, released by Destroy
 field   vcWater  128 vertex_buffer u32         # its D3D vertex buffer (WaterBuildMesh makes it, WaterReleaseVertexBuffer lets it go)
 struct  vcTerrain  2A7B0  vcSceneObject        # a vcTerrain's record (vcTerrain_Create: 0x2A7B0 bytes): a grid of heights with its objects, meshes and cells
 field   vcTerrain  C0  grid_width   s32        # the grid's width in cells (TerrainInitGrid)
@@ -22073,7 +22073,7 @@ field   Building  50  kept_scene_group  u32  vcMultiSubGroup  # the scene's vcMu
 field   Building  5C  kept_group_angles  f32[3]  # the three angles MatrixGetHeadingPitchRoll makes of kept_group's node transform (BuildingBuildStagesFromModel, when the node it is on is kept_group)
 field   Building  480  formation_group  s8  # the group whose bone FormationUnitSetNodeTransform turns (ObjectGetBoneTransform and ObjectSetBoneTransform take it as the node); 0xFF for none (BuildingInitialize); BuildingBuildStagesFromModel leaves it out of the stages as it does kept_group
 field   Building  484  formation_slot  s32  # the slot FormationUnitSetNodeTransform is given: which of four turns (0, 90, 180 and 270 degrees, a table on its stack) it gives that group; -1 for none (BuildingInitialize), and a slot of -1 sets the group's hidden flag (4)
-ret  vcQuadtreeInsert  vcQuadtreeEntry  # the entry it makes (or 0 under a ten-thousandth of radius): scene.c stores it in vcSceneObject +0xB4 (vcSceneBoundsTree) and +0xB8 (vcSceneHitTree)
+ret  vcQuadtreeInsert  vcQuadtreeEntry =new_entry  # the entry it makes (or 0 under a ten-thousandth of radius): scene.c stores it in vcSceneObject +0xB4 (vcSceneBoundsTree) and +0xB8 (vcSceneHitTree)
 
 # ======== the names by relation, the mission's chain (build/sessions6/mission/, 09-12-2026) ========
 ret    TriggerFindComponent  @ObjectGroupComponent    # the component's handle: OnTimeTrigger_Update resolves it and reads timers[timer] at +0xA04
@@ -34248,3 +34248,718 @@ ret  vcTextureGetFrame                            eax                     =frame
 ret  vcTextureGetFrameData                        eax                     =frame_data               # the data of the frame at a time
 ret  vcTextureGetHeight                           eax                     =height                   # the texture's height field
 ret  vcTextureGetWidth                            eax                     =width                    # the texture's width field
+
+
+# ======== section s-terrain (16-12-2026): engine/vcTerrain.c, engine/geometry.c, engine/vcWater.c, engine/quadtree.c, engine/gcLevel.c, engine/vcVolumeObject.c, engine/vcSceneExport.c ========
+
+# -- handles of one of the files' classes: the inline vc resolve then types the record
+param vcTerrain_Create arg0 handle @vcTerrain  # the handle of the record it starts (vcSceneObjectInit)
+param vcTerrain_Destroy arg0 handle @vcTerrain  # the handle of the terrain it destroys
+param vcTerrain_Copy arg0 handle @vcTerrain  # the new record, resolved inline
+param vcTerrain_Load arg0 handle @vcTerrain  # the record being loaded
+param TerrainDecalsReset arg0 handle @vcTerrain  # its decal manager is remade
+param HeightmapSweepFindClosestHit arg0 handle @vcTerrain  # the terrain swept
+param TerrainBuildRenderObjects arg0 handle @vcTerrain  # the terrain queued for drawing
+param TerrainGetCellValue arg0 handle @vcTerrain  # the terrain read
+param TerrainSetObjectCount arg0 handle @vcTerrain  # the terrain written
+param TerrainInitGrid arg0 handle @vcTerrain  # the terrain made
+param TerrainBoxCoversDrawnTile arg0 handle @vcTerrain  # the terrain tested
+param TerrainGetHeightAtPoint arg0 handle @vcTerrain  # the terrain read
+param TerrainWorldToGrid arg0 handle @vcTerrain  # the terrain whose grid it counts in
+param vcObjectDrawWithTrail arg0 handle @vcTerrain  # the terrain drawn
+param TerrainDrawWireframe arg0 handle @vcTerrain  # the terrain drawn
+param TerrainDrawTilesInBox arg0 handle @vcTerrain  # the terrain drawn
+param TerrainCellComputeCornerPoints arg0 handle @vcTerrain  # the terrain read
+param CachedObjectLineSweepTest arg0 handle @vcTerrain  # resolved to a terrain record (its grid fields)
+param vcWater_Create arg0 handle @vcWater  # the handle of the record it starts
+param vcWater_Destroy arg0 handle @vcWater  # the handle of the water it destroys
+param vcWater_Load arg0 handle @vcWater  # the record being loaded
+param vcWater_Copy arg0 handle @vcWater  # the new record, resolved inline
+param WaterQueueDraw arg0 handle @vcWater  # the draw callback's water
+param WaterSetMaterial arg0 handle @vcWater  # the water set
+param WaterSetSecondMaterial arg0 handle @vcWater  # the water set
+param WaterInit arg0 handle @vcWater  # the water made
+param WaterSetRippleParticles arg0 handle @vcWater  # the water given its ripples
+param WaterEmitRipple arg0 handle @vcWater  # the water rippled
+param ObjectSetSecondarySceneObject arg0 handle @vcWater  # a water (its splash system at +0x124)
+param WaterEmitSplash arg0 handle @vcWater  # the water splashed
+# vcVolumeObject records are vcSceneObjects (box at +0x78, transform at +0x24)
+param vcVolumeObjectRayIntersect arg0 handle @vcSceneObject  # the object tested
+param vcVolumeObjectSweepHit arg0 handle @vcSceneObject  # the object swept against
+param vcVolumeObject_Create arg0 handle @vcSceneObject  # the record it starts
+param vcVolumeObject_Destroy arg0 handle @vcSceneObject  # the record destroyed
+param vcVolumeObject_Load arg0 handle @vcSceneObject  # the record loaded
+param vcVolumeObject_Copy arg0 handle @vcSceneObject  # the new record, resolved inline
+param ObjectCacheGetData arg0 handle @vcSceneObject  # hands back its record
+param vcVolumeObjectSetHitBounds arg0 handle @vcSceneObject  # its hit box is set
+param SceneObjectGetBounds arg0 handle @vcSceneObject  # its box is read
+param vcSceneExport_Copy arg0 handle @vcSceneExport  # the new record, resolved inline
+param vcSceneExport_Load arg0 handle @vcSceneExport  # the record being loaded
+
+# -- structures of parameters that had none
+param TerrainBuildRenderTree arg0 terrain vcTerrain  # its tiles fill the render tree
+param TerrainBuildRenderTree arg1 view Camera  # the camera's planes cull the tiles
+param TerrainBuildMeshVertexBuffers arg0 terrain vcTerrain  # its meshes' vertex buffers
+param TerrainCellComputeTriangleNormal arg0 terrain vcTerrain  # the cell's corners
+param TerrainGetWorldPosition edx terrain vcTerrain  # its cell size and origin
+param TerrainDrawWireframe arg1 view Camera  # the draw callback's camera
+param SpatialNodeFindLeafAtPoint arg0 node vcQuadtreeNode  # its children at +0x0C, its sphere at +0x1C
+param SpatialNodeFindLeafAtPoint arg1 point Vector3  # the point looked for
+param SpatialNodeSubdivide arg0 pool vcQuadtree  # levels +0, nodes +4
+param SpatialNodeSubdivide arg2 sphere Sphere  # the node's centre and radius
+param SpatialNodeSubdivide arg3 parent vcQuadtreeNode  # stored as the node's parent
+param SpatialNodeSubdivide arg4 node vcQuadtreeNode  # the node written
+
+# -- BoxGetCorners writes eight vectors in a row
+struct BoxCorners 60  # the eight corners of a box (BoxGetCorners)
+field BoxCorners 0 corner Vector3[8]
+param BoxGetCorners eax corners BoxCorners  # eight points of 0xC bytes, written one by one
+
+# -- parameters and results
+param WaterDraw arg1 item DrawRecord  # the draw record WaterQueueDraw filled: its +0x40 handle is resolved
+param WaterBuildGridVertices eax texture_coords  # two floats a vertex: half the column and half the row
+param TerrainCellToWorld edx vc_terrain vcTerrain  # its origin and cell size scale the corner
+param TerrainCellMaxHeight eax row  # the cell's row, shifted by width_log2
+param TerrainCellMaxHeight esi column  # the cell's column
+param vcQuadtreeCreate ecx unused_word  # only reserves next_index's slot (push ecx): overwritten before anything reads it
+param vcQuadtreeCreate arg0 levels  # the tree's levels: 4 to the levels over 3 nodes
+param vcQuadtreeCreate arg1 sphere Sphere  # the root node's centre and radius
+param vcQuadtreeCreate arg2 entry_count  # the entries it has room for
+ret SpatialNodeFindLeafAtPoint eax vcQuadtreeNode =leaf  # the leaf holding the sphere, or 0
+ret WaterSlopeKeyFindOrAdd edi =column  # edi kept: the caller's column, WaterBuildMesh's loop
+
+# (vcWater's material and splash handles are typed on their own lines above)
+
+# -- values named after registers
+# -- engine/vcVolumeObject.c
+local vcVolumeObjectRayIntersect 0012222C,0012225E,00122269 ecx vc_volume_object  # its box at +0x78 and transform at +0x24, tested against the ray
+local vcVolumeObjectSweepHit 0012229C,001222CE,001222D8,001222EA eax vc_volume_object  # its box at +0x78 and transform at +0x24, swept against
+local vcVolumeObject_Create 00127C78,00127C92 eax allocated  # crt_calloc(1, 0xBC)
+local vcVolumeObject_Create 00127C7D esi vc_volume_object  # the new record, started by vcSceneObjectInit and handed back
+local vcVolumeObject_Destroy 00127CB1 eax free_result  # what crt_free hands back
+local vcVolumeObject_Load 00127CDD edi position_ptr  # +0x24, the place read by FileReadTriples and given to SceneObjectSetTransform
+local vcVolumeObject_Copy 00127D1F,00127D51,00127D5C ebx new_volume_object  # the new record, filled with the source's 0x2F words
+local vcVolumeObjectSetHitBounds 00127ECC,00127EFA,00127F04 eax vc_volume_object  # the record the box goes in
+local SceneObjectGetBounds 00127F5C,00127F8A,00127F94 eax vc_scene_object  # the record the box is read from
+local vcVolumeObject_Register 00127DEA eax name_chars  # the class's name "vcVolumeObject", its first word
+local vcVolumeObject_Register 00127DEF ecx name_chars_4  # the name's second word
+local vcVolumeObject_Register 00127DD6 edx name_chars_8  # the name's third word
+local vcVolumeObject_Register 00127DFD eax name_chars_12  # the name's two bytes at +0xC
+local vcVolumeObject_Register 00127E0D,00127E68 edx class_desc  # the class's record in the frame, given to vcRegisterClass and handed back
+
+# -- engine/vcSceneExport.c
+local vcSceneExport_Create 00133AF7 eax vc_scene_export  # crt_calloc(1, 0x10C), handed back
+local vcSceneExport_Destroy 00133B3C eax free_result  # what crt_free hands back
+local vcSceneExport_Destroy 00133B2F edx export_entries  # the objects array, freed
+local vcSceneExport_Collect 00133B61,00133B6E,00133B89 edi export_entry  # walks the objects array, 8 bytes each
+local vcSceneExport_Collect 00133B6A,00133B7D ebp changed_bits  # changed, ored with each object's
+local vcSceneExport_GetSize 00133BB3,00133BD3 ebx total_size  # 8 per object and 0x10C, plus the objects' sizes
+local vcSceneExport_Reload 00133C0D,00133C3B edi export_entry  # walks the objects array, 8 bytes each
+local vcSceneExport_Copy 00133DA0,00133DD2,00133DDD ebp new_export  # the new record, resolved from the handle
+local vcSceneExport_Copy 00133E2C eax entry_offset  # the entry's index times 8
+local vcSceneExport_Copy 00133E37 eax entry_handle  # the source entry's object
+local vcSceneExport_Copy 00133E74 eax result_export  # the new record, handed back
+local vcSceneExport_Copy 00133E33 esi source_entry  # the source's entry being cloned
+local vcSceneExport_Copy 00133E35 edi new_entry  # the new record's entry
+local vcSceneExport_Load 00133EC0,00133EE8 esi export_entry  # walks the objects array, 8 bytes each
+
+# -- engine/gcLevel.c
+local gcLevel_Create 00026D6E eax allocated  # crt_calloc(1, 0x1E4)
+local gcLevel_Create 00026D85 eax object_color_ptr  # +0x68, given to ColorSetObjectColor
+local gcLevel_Create 00026DCA eax vertex_color_ptr  # +0x78, given to ColorSetVertexColor
+local gcLevel_Create 00026E69 eax result_level  # the new record, handed back
+local gcLevel_Create 00026D73 esi gc_level  # the new record: its default fields are written through it
+local gcLevel_Destroy 00026EAF eax free_result  # what crt_free hands back
+local gcLevel_Collect 00026EDD ebx changed_bits  # changed ored with the level's objects'
+local gcLevel_Collect 00026EDF,00026EE9 eax all_changed_bits  # changed_bits ored with the file_object's, handed back
+local gcLevel_Load 000273B0 eax old_music  # LevelMusic, the last level's, released
+local gcLevel_Load 000277DC,000277E4 eax chosen_music_name  # music_name_alt while LevelUsesAltMusic, else music_name
+local gcLevel_Load 0002782D eax suffix  # where LevelFileSuffix starts in the level's own name, cut off
+local gcLevel_Load 000278B7,000278BF eax root_object  # the folder's object, placed at the level
+local gcLevel_Load 00027960,000279AD eax entry_handle  # an entry's handle: the Node put in the trees or released later
+local gcLevel_Load 00027433 ebx level_object_handle  # the level's own handle
+local gcLevel_Load 00027566,0002758E,000275B6 ebx corner  # a corner of the level's box, its length taken
+local gcLevel_Load 00027687,0002769C ebx object_type_ptr  # walks object_types, the 32 words read from the file
+local gcLevel_Load 0002794A,00027991 ebx entries_made  # GameObjectType.entries_made: the pool's entries to walk
+local gcLevel_Load 000273FA,000276A2,00027709,000277B7 edi file_version  # the file's version, reloaded
+local gcLevel_Load 0002768D,0002769F edi types_left  # the object_types still to read, 32 down
+local gcLevel_Load 0002779A,0002779E edi date_ptr  # the date text the default is copied over
+local gcLevel_Load 00027406,0002742C,000277B0 esi level_file  # the file being read
+local gcLevel_Load 00027947,0002798E esi object_type  # a GameObjectType of the Node family: its entries walked
+local gcLevel_Register 00027A52 eax name_chars  # gcLevelClassName, its first word
+local gcLevel_Register 00027A57 ecx name_chars_4  # the name's second word
+local gcLevel_Register 00027A5D,00027AC4 edx class_desc  # the class's record in the frame, given to vcRegisterClass
+
+# -- engine/quadtree.c
+local SpatialNodeFindLeafAtPoint 0013C7E3 ebx node_centre  # node + 0x1C, the sphere's centre
+local SpatialNodeFindLeafAtPoint 0013C819 ebx delta  # from the point to the centre, its squared length taken
+local SpatialNodeFindLeafAtPoint 0013C81D ecx delta  # the same vector, its squared length taken
+local SpatialNodeSubdivide 0013C924,0013C932,0013C940 eax child_index  # the pool's next node, one for each child
+local SpatialNodeSubdivide 0013C9BF,0013C9E7 eax child_node  # the third and fourth children, recursed into
+local SpatialNodeSubdivide 0013C903,0013C972 ecx child_level  # depth, then one more for the four children
+local SpatialNodeSubdivide 0013C907,0013CA01 edx last_level  # the tree's levels less one, and what every path hands back
+local vcQuadtreeCreate 0013CA27 eax new_quadtree  # crt_calloc(1, 0x14)
+local vcQuadtreeCreate 0013CA51 eax new_nodes  # crt_calloc of the nodes, 0x2C each
+local vcQuadtreeCreate 0013CA85 eax new_entries  # crt_calloc of the entries, 0x20 each
+local vcQuadtreeCreate 0013CA33 esi quadtree_record  # the new quadtree, its fields written through it
+local vcQuadtreeCreate 0013CAA8,0013CABB ecx link_ptr  # walks the free entries, linking each to the next and the one before
+local vcQuadtreeCreate 0013CACD ecx entries_end  # past the last entry, whose links are fixed after the loop
+local vcQuadtreeCreate 0013CA2C edi level_count  # the levels asked for
+local vcQuadtreeCreate 0013CA7B edi entry_total  # the entries asked for
+local vcQuadtreeCreate 0013CA43,0013CA4A edx node_count  # 4 to the levels over 3: the nodes of the whole tree
+local vcQuadtreeCreate 0013CA76 edx last_level  # what SpatialNodeSubdivide hands back
+local vcQuadtreeCreate 0013CA8A,0013CAAB,0013CABE edx entries_left  # entries still to link
+local vcQuadtreeCreate 0013CAC7 edx entries_size  # the entries' size in bytes, entry_total x 0x20
+local vcQuadtreeInsert 0013CB18 eax leaf  # the node SpatialNodeFindLeafAtPoint finds for the sphere
+local vcQuadtreeInsert 0013CB1D,0013CB26,0013CB88 ecx node  # the leaf the entry goes in (the root when none holds it), then up its parents
+local vcQuadtreeInsert 0013CB5B,0013CB74 edx first_entry  # the node's first entry before this one is put in front
+local vcQuadtreeMove 0013CBB5 eax delta  # from the new centre to the old, its squared length taken
+local vcQuadtreeMove 0013CC51,0013CC74 eax leaf  # the node SpatialNodeFindLeafAtPoint finds for the new sphere
+local vcQuadtreeMove 0013CC58 eax entry_node  # the node the entry is in now
+local vcQuadtreeMove 0013CBE7 ecx delta  # the same vector, its squared length taken
+# -- engine/vcWater.c
+local vcWater_Create 00121EA8 eax allocated  # crt_calloc(1, 0x12C)
+local vcWater_Create 00121ED9 eax result_water  # the new record, handed back
+local vcWater_Create 00121EAD esi vc_water  # the new record: its material and objects cleared, started by vcSceneObjectInit
+local vcWater_Destroy 00121F31 eax free_result  # what crt_free hands back
+local vcWater_Destroy 00121F02 edx second_material_handle  # second_material, released
+local vcWater_GetSize 0012201D,00122029,0012202F eax total_size  # the material's size, then added to the record's and the grid's
+local vcWater_GetSize 00121FFE esi base_size  # (rows + columns + 0x11) x 20: the record and its grid
+local WaterQueueDraw 0012211F,0012215E ebx material_object  # the material's record: its own sort order when +0x3C is 1
+local WaterQueueDraw 00122056,0012208A,00122095 edi vc_water  # the water's record
+local WaterSetMaterial 0012230F,00122343,0012234E edi vc_water  # the water's record
+local WaterSetSecondMaterial 0012238D,001223C4,001223C8 esi vc_water  # the water's record
+local WaterInit 00122412,00122444,0012244F esi vc_water  # the water's record
+local WaterSetRippleParticles 001225A4,001225D2,001225DC eax vc_particle_system  # the ripples' particle system, resolved
+local WaterSetRippleParticles 001225E4 ecx particle_flags  # its flags with 0x100 set
+local WaterSetRippleParticles 0012251F,00122553,0012255E esi vc_water  # the water's record
+local WaterEmitRipple 00122664,0012269A,001226A3 edx vc_water  # the water's record
+local WaterEmitRipple 00122655,00122673 esi cached_handle  # the handle the cache holds, then the water's
+local ObjectSetSecondarySceneObject 001227B4,001227E2,001227EC eax vc_particle_system  # the splash's particle system, resolved
+local ObjectSetSecondarySceneObject 0012272F,00122763,0012276E esi vc_water  # the water's record
+local WaterEmitSplash 00122864,0012289A,001228A3 edx vc_water  # the water's record
+local WaterEmitSplash 00122855,00122873 esi cached_handle  # the handle the cache holds, then the water's
+local vcWater_Load 00122A38 edi water_handle  # the handle, for the calls that take it
+local vcWater_Copy 00122AC0,00122AF4,00122AFF ebx new_water  # the new record, filled from the source
+local vcWater_Register 00122BA4 eax name_chars  # VcWaterText, its first word
+local vcWater_Register 00122BA9 ecx name_chars_4  # the name's second word
+local vcWater_Register 00122BAF,00122C1C edx class_desc  # the class's record in the frame, given to vcRegisterClass
+local WaterSlopeKeyFindOrAdd 00141F11 eax row_size  # columns + 1: the vertices of a row
+local WaterSlopeKeyFindOrAdd 00141F69,00141FDE edx key_count  # GridSlopeKeyCount
+local WaterBuildGridVertices 0014200C,001420C1 eax column_count  # the water's columns
+local WaterBuildGridVertices 00142113 eax row_start  # (columns + 1) x the row
+local WaterBuildGridVertices 00142091 edx position_ptr  # the vertex's position, 0xC bytes each
+local WaterBuildGridVertices 00142107,00142146 ebx raised  # alternates 1.0 and -1.0 along the row
+local WaterBuildGridVertices 0014200A edi coords_ptr  # the texture coordinates, 8 bytes a vertex
+local WaterBuildGridVertices 00142121,0014214F edi height_ptr  # walks the positions' heights along a row
+local WaterComputeSlopeNormals 001421A0 eax key_count  # GridSlopeKeyCount
+local WaterComputeSlopeNormals 001421E4 eax normal_ptr  # the slope normal being written
+local WaterComputeSlopeNormals 001421D5,0014223F esi key_offset  # 0x10 bytes a key and a normal
+local WaterBuildMesh 00142282 eax positions_buffer  # crt_calloc: 0xC bytes a vertex
+local WaterBuildMesh 00142290 eax coords_buffer  # crt_calloc: 8 bytes a vertex
+local WaterBuildMesh 001422C2 eax slope_numbers_buffer  # crt_malloc: a word for each of the two triangles of a cell
+local WaterBuildMesh 0014231E,001423FA eax row_start  # (columns + 1) x the row
+local WaterBuildMesh 00142361 eax column_left  # j - 1, the neighbour before
+local WaterBuildMesh 001423C6 eax vertices  # the vertex buffer locked
+local WaterBuildMesh 00142295,00142390,00142521 ebx texture_coords  # the coordinates' buffer
+local WaterBuildMesh 00142329,00142385 ebx slope_ptr  # walks the row's slope numbers
+local WaterBuildMesh 001423DF,001424E8 ecx column_count  # the water's columns
+local WaterBuildMesh 001423FD ecx next_row  # the row + 1
+local WaterBuildMesh 00142426 ecx positions_ptr  # the positions' buffer
+local WaterBuildMesh 00142287 edi positions_copy  # the positions' buffer, kept
+local WaterBuildMesh 001424DE edi next_slope_ptr  # the next row's slope numbers
+local WaterBuildMesh 001422B6 edx slope_bytes  # 4 bytes a slope number
+local WaterBuildMesh 001423F5 edx row_vertices  # columns + 1
+local WaterBuildMesh 0014227C esi vertex_count  # (rows + 1) x (columns + 1)
+local WaterBuildMesh 001422B4 esi slope_count  # two a vertex
+local WaterBuildMesh 001423D5,00142517 esi row  # the row being written
+local WaterBuildMesh 001424D7 esi vertex_ptr  # past the 0x40 bytes of the vertex pair written
+local WaterBuildMesh 001424F6 esi column  # the column being written
+local WaterBuildMesh 00142419,00142500 ebp next_coord_ptr  # walks the next row's coordinates
+local WaterDraw 001426F5 eax green  # the packed colour's green byte
+local WaterDraw 00142804 eax constant_count  # GridSlopeKeyCount + 1: the slope normals to load
+local WaterDraw 00142834 eax second_material  # second_material's handle, or 0
+local WaterDraw 00142855 eax texture_handle  # the second material's first texture
+local WaterDraw 0014298E,00142991 eax second_mode_left  # second_material_on less one, then less two
+local WaterDraw 00142B1F ebp row_vertices  # 2 x columns + 2: the vertices of a row's strip
+local WaterDraw 00142602 ecx row_count  # the water's rows
+local WaterDraw 00142718 ecx blue  # the packed colour's blue byte
+local WaterDraw 0014266E,00142691,001426A7,00142759,0014276B,001427AB,001427D1,00142811 edx constants_ptr  # the vectors loaded into the constants
+local WaterDraw 001426D2 edx red  # the packed colour's red byte
+local WaterDraw 0014256E,001425A5,001425A9 edi vc_water  # the water's record
+local WaterDraw 001425EA esi packed_color  # vertex_alpha over the average vertex colour
+local WaterDraw 00142865 esi texture_object  # the second material's texture, resolved
+local WaterDraw 00142B1B,00142B3D esi start_vertex  # the row strip's first vertex
+param TerrainQueueTile eax tile_row  # scaled by the tiles in a row: the tile's row
+param TerrainQueueTile edi tile_column  # added to the row's first tile
+param TerrainTileVertexSet ecx level  # the level of detail: picks the tile's vertex step
+param RayIntersectTriangleListNearest arg0 count  # tested with <= 0 and decremented per triangle
+param RayIntersectTriangleListNearest arg6 flags  # bit 0 keeps looking after the first hit
+ret BoxGetCornersByDirection eax =corner_z_bits  # corner_a's z, as the word last moved
+ret BoxGetCornersByDirection edx =corner_a_ptr  # the pointer to the first corner
+ret BoxClassifyAgainstPlanes edx =corner_a_ptr  # BoxGetCornersByDirection's answer, passed on
+# -- values named after registers: engine/vcTerrain.c
+# -- engine/vcTerrain.c
+local TerrainBuildIndexLists 00122C84,00122C8A eax tile_total  # tiles_across squared, the tiles the lists are built for
+local TerrainBuildIndexLists 00122CB0 eax cell_ptr  # the address of the tile's first cell record
+local TerrainBuildIndexLists 00122C98,00122CDA ebp tiles_left  # counts the tiles down
+local TerrainBuildIndexLists 00122CE6,00122D2D ebx lists_left  # counts the lists down
+local TerrainBuildIndexLists 00122CB7,00122CD1 ecx entry_ptr  # walks the entries written
+local TerrainBuildIndexLists 00122C92,00122CD7 edi tile_ptr  # walks the tiles
+local TerrainBuildIndexLists 00122CDE,00122D27 edi size_ptr  # walks the list sizes
+local TerrainBuildIndexLists 00122CA9,00122CBA,00122CD4 esi entries_left  # counts the entries down
+local TerrainBuildIndexLists 00122CE0,00122D2A esi list_slot  # walks the lists
+local vcTerrain_Create 00122D4B eax allocated  # crt_calloc's result
+local vcTerrain_Create 00122E59 eax result_terrain  # the new record handed back
+local vcTerrain_Create 00122D50 esi vc_terrain  # the new record being filled
+local vcTerrain_Destroy 00122EF5 eax index_list  # the list read from its slot and freed
+local vcTerrain_Destroy 00122F16 eax free_result  # what crt_free hands back
+local vcTerrain_Destroy 00122E82,00122E9A ebx object_slot  # walks the object handles released
+local vcTerrain_Destroy 00122EBC,00122ED4 ebx mesh_slot  # walks the mesh handles released
+local vcTerrain_Destroy 00122EF0,00122F07 ebx lists_left  # counts the index lists down
+local vcTerrain_Destroy 00122EEA,00122F04 edi index_list_slot  # walks the index lists
+local vcTerrain_Destroy 00122EA1,00122EA8,00122EC5,00122EE2,00122EFC edx base_object  # the scene object part of the record
+local vcTerrain_Destroy 00122F0A,00122F10,00122F16 edx handle_value  # the word handed to the free
+local vcTerrain_Collect 00122F48,00122F6A ebp object_slot  # walks the object handles collected
+local vcTerrain_Collect 00122F93,00122FBA ebp mesh_slot  # walks the mesh handles collected
+local vcTerrain_Collect 00122F42,00122F4E,00122F5E,00122F82,00122FAE edi all_changed_bits  # the collect results ored together
+local vcTerrain_GetSize 00123056,0012307D ecx mesh_slot  # walks the mesh handles
+local vcTerrain_GetSize 00122FE7,00123021,00123045,00123071 edi total_size  # the bytes added up and handed back
+local vcTerrain_Reload 001230B3,001230D4 ebp object_slot  # walks the object handles reloaded
+local vcTerrain_Reload 00123153,00123174 ebp mesh_slot  # walks the mesh handles reloaded
+local vcTerrain_Reload 00123110 edx tree_nodes  # the number of nodes of the height tree
+local TerrainCellMaxHeight 001231AA,001231C1,001231ED,0012321F eax max_height  # the greatest corner height, handed back
+local TerrainCellMaxHeight 00123197 ebx cell_row  # the cell's row
+local TerrainCellMaxHeight 001231A7 edi height_ptr  # the address of the cell's height
+local TerrainCellMaxHeight 001231CE,00123200 edi next_row  # the row after the cell's
+local TerrainCellMaxHeight 001231B6 edi right_height  # the height of the corner to the right
+local TerrainGridCellInitWorldCorners 00123646 edi origin  # the grid's origin record
+local TerrainGridCellInitWorldCorners 00123677,001236BC edx origin  # the grid's origin record
+local TerrainGridSampleHeightAndNormal 0012372E eax next_row  # the row after the point's
+local TerrainGridSampleHeightAndNormal 00123783 eax height_byte  # the height read
+local TerrainGridSampleHeightAndNormal 0012385C,0012389A eax difference_ptr  # where the corner difference goes
+local TerrainGridSampleHeightAndNormal 00123723 ebx column  # the point's column
+local TerrainGridSampleHeightAndNormal 00123854,00123892,001238C8 ebx first_ptr  # the difference's first point
+local TerrainGridSampleHeightAndNormal 001237C7 ecx cell_ptr  # the address of the point's cell
+local TerrainGridSampleHeightAndNormal 00123858,00123896,001238CC ecx second_ptr  # the difference's second point
+local TerrainGridSampleHeightAndNormal 00123741 edx cell_ptr  # the address of the point's cell
+local TerrainGridSampleHeightAndNormal 00123752 edx row  # the point's row
+local TerrainGridSampleHeightAndNormal 00123806 edx row_z  # the row's world z
+local TerrainBuildMinMaxHeightGrid 00123A5E,00123A77,00123A8D,00123AA3,00123AC0 eax height  # the corner height compared
+local TerrainBuildMinMaxHeightGrid 00123D7E,00123D9A eax right_min  # the right child's least height
+local TerrainBuildMinMaxHeightGrid 00123DAE,00123DD6 eax left_max  # the left child's greatest height
+local TerrainBuildMinMaxHeightGrid 00123A20,00123A65,00123A81,00123A97,00123AAD,00123AC7,00123D0B,00123DA2,00123DA8,00123DAC ebx min_height  # the least height of the node
+local TerrainBuildMinMaxHeightGrid 00123D5A ecx bottom_left_min  # the bottom left child's least height
+local TerrainBuildMinMaxHeightGrid 00123DB2 ecx top_right_max  # the top right child's greatest height
+local TerrainBuildMinMaxHeightGrid 00123DC4,00123DDA,00123DE2,00123DEA ecx max_height  # the greatest of the children's
+local TerrainBuildMinMaxHeightGrid 00123D75 edx bottom_right_min  # the bottom right child's least height
+local TerrainBuildMinMaxHeightGrid 00123DC0 edx bottom_left_max  # the bottom left child's greatest height
+local TerrainBuildMinMaxHeightGrid 001239CE,00123C57,00123C75 eax row  # the row of the loop
+local TerrainBuildMinMaxHeightGrid 00123A48 eax row_offset  # the row times the grid's width
+local TerrainBuildMinMaxHeightGrid 00123B0E eax cell_ptr  # the address of the cell
+local TerrainBuildMinMaxHeightGrid 00123B42,00123B76,00123B7A,00123BB4,00123BE8,00123BEC eax object_data  # the object record a handle resolved to
+local TerrainBuildMinMaxHeightGrid 00123C3D,00123D6E eax range_ptr  # the address of the node's height range
+local TerrainBuildMinMaxHeightGrid 00123D05 eax child_column  # the column of the child node
+local TerrainBuildMinMaxHeightGrid 00123D8E,00123D93 eax bottom_min  # the least of the bottom children
+local TerrainBuildMinMaxHeightGrid 00123DCA,00123DCF eax bottom_max  # the greatest of the bottom children
+local TerrainBuildMinMaxHeightGrid 00123A04,00123C24,00123C52 ebp column_offset  # the column's first cell
+local TerrainBuildMinMaxHeightGrid 00123B1E,00123C16 ebp mesh_ptr  # walks the meshes
+local TerrainBuildMinMaxHeightGrid 00123AFB ecx mesh_count  # the meshes left
+local TerrainBuildMinMaxHeightGrid 00123A57 edi cell_offset  # the cell's byte offset
+local TerrainBuildMinMaxHeightGrid 00123A74 edi cell_ptr  # the address of the cell
+local TerrainBuildMinMaxHeightGrid 00123B18,00123B6D,00123BDF edi object_data  # the object record a handle resolved to
+local TerrainBuildMinMaxHeightGrid 00123D1C edi next_row_offset  # the offset of the child row below
+local TerrainBuildMinMaxHeightGrid 00123D84,00123D89 edi top_min  # the least of the top children
+local TerrainBuildMinMaxHeightGrid 00123DB8,00123DBD edi top_max  # the greatest of the top children
+local TerrainBuildMinMaxHeightGrid 00123A28,00123AD7 edx vertex_row  # the vertex row of the loop
+local TerrainBuildMinMaxHeightGrid 001239B3,00123C6D edx start_row  # the row the loop starts at
+local TerrainBuildMinMaxHeightGrid 00123CAE,00123CCB,00123CF0 edx level_row  # the row in the level built
+local TerrainBuildMinMaxHeightGrid 00123D4F edx range_ptr  # the address of the children's height ranges
+local vcTerrain_Copy 00123E60,00123E8F,00123E9A ebx new_terrain  # the new record filled from the source
+local vcTerrain_Copy 00123E9C,00123EDC ebp source_record  # the record copied from
+local vcTerrain_Copy 00123EB7,00123ED5 esi object_slot  # walks the handles copied
+local TerrainDecalsReset 00123F10 eax terrain_handle  # the handle of the terrain
+local TerrainDecalsReset 00123F1C,00123F4E,00123F59 ecx vc_terrain  # the record it resolves to
+local TerrainDecalsReset 00123F5B ecx decal_manager  # the terrain's decal manager
+local TerrainCellMeshRayTest 00124012,0012401B,00124021 eax hit  # whether the ray hit a mesh of the cell
+local TerrainCellMeshRayTest 00123FBE ebp next_column  # the column after the cell's
+local TerrainCellMeshRayTest 00123F7F edi row  # the cell's row
+local GridLineSweepTest 001240CE ebx direction_ptr  # the sweep's direction
+local GridLineSweepTest 001240D2 ecx origin_ptr  # the grid's origin
+local GridLineSweepTest 001240D6 eax end_ptr  # where the sweep's end goes
+local GridLineSweepTest 00124371 eax mesh_hit  # what the mesh ray test hands back
+local GridLineSweepTest 001242E6 edi cell_row  # the row of the cell walked
+local GridLineSweepTest 001241B6,001241D8 esi step_count  # the grid steps the line takes: the columns', then with the rows'
+local GridLineSweepTest 001242F4 esi cell_column  # the column of the cell walked
+local CachedObjectLineSweepTest 00124403,00124437,00124442 esi vc_terrain  # the cached handle's record
+local CachedObjectLineSweepTest 00124480,001244CD,00124522,0012456E eax vector_out  # where a vector is written
+local CachedObjectLineSweepTest 00124515,00124566 ebx end_ptr  # the sweep's end
+local CachedObjectLineSweepTest 00124477,00124519 ecx terrain_origin_ptr  # the terrain's origin
+local CachedObjectLineSweepTest 0012456A ecx local_origin_ptr  # the sweep's start relative to the terrain
+local HeightmapSweepFindClosestHit 00124618,00124647,00124652 edi vc_terrain  # the terrain record swept
+local HeightmapSweepFindClosestHit 00124C3B edi object_handle  # the handle of the object of the closest hit
+local HeightmapSweepFindClosestHit 0012487D,0012489E,00124C0C esi last_column  # the sweep box's last column
+local HeightmapSweepFindClosestHit 00124A55 esi origin_ptr  # the grid's origin
+local HeightmapSweepFindClosestHit 00124BA7,00124BE2 esi triangle_ptr  # walks the cell's triangle corners
+local HeightmapSweepFindClosestHit 0012477B ebp origin_ptr  # the grid's origin
+local HeightmapSweepFindClosestHit 001248F4,00124C14 ebp column  # the column walked
+local HeightmapSweepFindClosestHit 0012479C,001247E9 ebx corner_ptr  # walks the sweep's end points
+local HeightmapSweepFindClosestHit 00124857,0012485D,0012486C ebx first_row  # the sweep box's first row
+local HeightmapSweepFindClosestHit 00124A75,00124AC8,00124B1B,00124B6E ebx point_ptr  # walks the cell's corner points
+local HeightmapSweepFindClosestHit 001247A0,001247ED ecx origin_ptr  # the grid's origin
+local HeightmapSweepFindClosestHit 0012482B ecx first_column  # the sweep box's first column
+local HeightmapSweepFindClosestHit 001248B1,001248D0,00124C21 ecx last_row  # the sweep box's last row
+local HeightmapSweepFindClosestHit 00124939 ecx height_byte  # the height read
+local HeightmapSweepFindClosestHit 001248E0,00124BF2,00124C25 edx row  # the row walked
+local HeightmapSweepFindClosestHit 00124A7E,00124AD1,00124B24,00124B77 edx grid_origin_ptr  # the grid's origin added to a corner
+local HeightmapSweepFindClosestHit 0012469B eax end_ptr  # where the sweep's end goes
+local HeightmapSweepFindClosestHit 001247A9,001247F6 eax grid_ptr  # the end point in grid cells
+local HeightmapSweepFindClosestHit 00124845,00124895 eax max_column  # the sweep box's greatest column
+local HeightmapSweepFindClosestHit 00124867,001248C7 eax max_row  # the sweep box's greatest row
+local HeightmapSweepFindClosestHit 00124954 eax next_row  # the row after the cell's
+local HeightmapSweepFindClosestHit 001249EB eax height_byte  # the height read
+local HeightmapSweepFindClosestHit 00124A82,00124AD5,00124B28,00124B7B eax world_ptr  # the corner in world space
+local TerrainBuildRenderObjects 00124C95,00124CC4,00124CCF ebp vc_terrain  # the terrain record whose draw items are made
+local TerrainBuildRenderObjects 00124CDC,00124CE2,00124D5C ebx tile_count  # the tiles to go through
+local TerrainBuildRenderObjects 00124CF4,00124D58,00124D64 edi tile  # the tile walked
+local TerrainBuildRenderObjects 00124D05,00124D60,00124D65 edx tile_ptr  # the tile's record
+local TerrainBuildRenderObjects 00124D31,00124D51 edx mesh_entry_ptr  # the tile's mesh entry
+local TerrainBuildRenderObjects 00124D74,00124DC6,00124E41,00124E97 edx cached_handle  # vcObjectCacheHandle
+local TerrainBuildRenderObjects 00124D1F,00124D55 esi entries_left  # counts the tile's entries down
+local TerrainBuildRenderObjects 00124D1B,00124D54 ecx cell  # the cell's number
+local TerrainBuildRenderObjects 00124D7A,00124DE5,00124E4C,00124E9D ecx cached_data  # vcObjectCacheData
+local TerrainBuildRenderObjects 00124D27 eax cell_ptr  # the cell's record
+local TerrainBuildRenderObjects 00124D34 eax list_index  # the entry's number
+local TerrainBuildRenderObjects 00124D8A,00124EC1 eax count_ptr  # where the count of items is
+local TerrainBuildRenderObjects 00124DAF eax mesh_handle  # the mesh's handle
+local TerrainBuildRenderObjects 00124DF8 eax mesh_data  # the record the mesh resolves to
+local TerrainBuildRenderObjects 00124EDF eax decal_result  # what the decal manager hands back
+local TerrainGetCellValue 00124EFC,00124F2A,00124F34 eax vc_terrain  # the record the handle resolves to
+local TerrainGetCellValue 00124F4B eax cell_height  # the byte read for the cell
+local TerrainSetObjectCount 00124F60,00124FDD eax terrain_handle  # the handle of the terrain
+local TerrainSetObjectCount 00124FEA eax mark_result  # what the mark hands back
+local TerrainSetObjectCount 00124FBD,00124FD6 ebx object_slot  # walks the object handles
+local TerrainSetObjectCount 00124F6E,00124FA0,00124FAB esi vc_terrain  # the record the handle resolves to
+local TerrainInitGrid 001250DA eax tiles_across  # grid_width / 4
+local TerrainInitGrid 001250C3 ecx grid_width  # the width given
+local TerrainInitGrid 00125128 edx columns_read  # the columns given
+local TerrainInitGrid 00125012,00125049,0012504D esi vc_terrain  # the record being set up
+local TerrainBoxCoversDrawnTile 001253BD ecx tile_row_shift  # log2 of tiles across
+local TerrainBoxCoversDrawnTile 00125251,001252A1 eax vector_out  # where a vector is written
+local TerrainBoxCoversDrawnTile 001253B0,001253DC eax tile_column  # the column of the tile looked at
+local TerrainBoxCoversDrawnTile 00125396,001253D8 ebp max_tile_column  # the box's last tile column
+local TerrainBoxCoversDrawnTile 00125294 ebx box_max_ptr  # the box's greatest corner
+local TerrainBoxCoversDrawnTile 00125388 ebx min_tile_row  # the box's first tile row
+local TerrainBoxCoversDrawnTile 00125248,00125298 ecx origin_ptr  # the terrain's origin
+local TerrainBoxCoversDrawnTile 00125232 edi origin  # the terrain's origin record
+local TerrainBoxCoversDrawnTile 001253A8 edi max_tile_row  # the box's last tile row
+local TerrainBoxCoversDrawnTile 001251F5,0012522C,00125230 esi vc_terrain  # the terrain being drawn
+local TerrainGetHeightAtPoint 00125412,00125449,0012544D edi vc_terrain  # the record the handle resolves to
+local TerrainGetHeightAtPoint 0012546F eax vector_out  # where the local point is written
+local TerrainGetHeightAtPoint 001254A6,001254B7,001254C8,001254D9 eax fpu_status  # the x87 status word after a compare
+local TerrainGetHeightAtPoint 00125466 ecx terrain_origin_ptr  # the terrain's origin
+local TerrainGetHeightAtPoint 0012546A edx scale_ptr  # the three world to cell factors
+local TerrainWorldToGrid 0012551C,0012554A,00125554 eax vc_terrain  # the record the handle resolves to
+local TerrainWorldToGrid 00125564 ecx origin_ptr  # the terrain's origin
+local TerrainMeshWriteVertexColors 001257AE eax mesh_handle  # the mesh's handle
+local TerrainMeshWriteVertexColors 00125840 eax object_handle  # the object's handle
+local TerrainMeshWriteVertexColors 00125848,0012587F,00125883 eax object_ptr  # the record the object resolves to
+local TerrainMeshWriteVertexColors 001257C9 edi box_ptr  # the mesh's box
+local TerrainMeshWriteVertexColors 00125822 edi found_count  # the objects the query found
+local TerrainMeshWriteVertexColors 00125835,00125876 edx cached_data  # vcObjectCacheData
+local TerrainMeshWriteVertexColors 0012582F,00125857 esi cached_handle  # vcObjectCacheHandle
+local vcTerrain_Load 001259EE eax object_index  # the object being loaded
+local vcTerrain_Load 00125AC8 ebp terrain_handle  # the handle of the terrain
+local vcTerrain_Load 00125AEB,00125B04 ebp mesh_slot  # walks the mesh handles
+local vcTerrain_Load 00125B37,00125B59 ebp cells_left  # counts the cells down
+local vcTerrain_Load 00125B2A,00125B56 ebx cell_ptr  # walks the cell records
+local vcTerrain_Load 001259DE ecx object_slot  # walks the object handles
+local vcTerrain_Load 00125A79 edx tree_nodes  # the number of nodes of the height tree
+local TerrainQueueTile 0012BDA0 esi row_offset  # the tile's row times tiles_across
+local TriangleComputeNormal 0012BF04,0012BF32 eax edge_ptr  # where an edge is written
+local TriangleComputeNormal 0012BF60 ebx first_edge_ptr  # the first edge
+local TriangleComputeNormal 0012BF64 ecx second_edge_ptr  # the second edge
+local TerrainCellComputeTriangleNormal 0012C01B,0012C03A ebx vertex_column  # the vertex's column
+local TerrainCellComputeTriangleNormal 0012C028 esi next_row  # the row after the cell's
+local TerrainVertexComputeNormal 0012C0F1,0012C144,0012C1A7,0012C20E,0012C271,0012C2C1 eax sum_out_ptr  # where the summed normal is written
+local TerrainVertexComputeNormal 0012C0E9,0012C13C,0012C19F,0012C206,0012C269,0012C2B9,0012C2FA ebx sum_ptr  # the running sum of normals
+local TerrainVertexComputeNormal 0012C0ED,0012C140,0012C1A3,0012C20A,0012C26D,0012C2BD ecx triangle_normal_ptr  # one triangle's normal
+local TerrainVertexComputeNormal 0012C08D,0012C240 esi vertex_row  # the vertex's row
+local TerrainMeshBuildVertexBuffer 0012C63B ebx grid_ptr  # the grid's record part read
+local TerrainMeshBuildVertexBuffer 0012C783 ebx row_offset  # the row's byte offset
+local TerrainMeshBuildVertexBuffer 0012C7A8 ebx patch_ptr  # walks the patch's points
+local TerrainMeshBuildVertexBuffer 0012C7E1 ebx vertex_column  # the vertex's column
+local TerrainMeshBuildVertexBuffer 0012C6AF ecx fraction_ptr  # where the fraction goes
+local TerrainMeshBuildVertexBuffer 0012C72B,0012C755,0012C8B0 ecx offset_ptr  # the offset added to the vertex
+local TerrainMeshBuildVertexBuffer 0012C785 ecx patch_z  # the patch's z
+local TerrainMeshBuildVertexBuffer 0012C876 ecx rotation_ptr  # the rotation applied
+local TerrainMeshBuildVertexBuffer 0012C5ED edi tile_kind  # the tile's type
+local TerrainMeshBuildVertexBuffer 0012C775 edi vertex_grid_row  # the vertex's row in the grid
+local TerrainMeshBuildVertexBuffer 0012C5DD edx tile_row_offset  # the row times tiles_across
+local TerrainMeshBuildVertexBuffer 0012C644,0012C7B1 edx origin_ptr  # the grid's origin
+local TerrainMeshBuildVertexBuffer 0012C6CF edx vertex_buffer  # the buffer filled
+local TerrainMeshBuildVertexBuffer 0012C726,0012C75C edx patch_ptr  # the patch point read
+local TerrainMeshBuildVertexBuffer 0012C7F2 edx lights_end  # where the lights' list ends
+local TerrainMeshBuildVertexBuffer 0012C648,0012C7B5 eax vector_out  # where a vector is written
+local TerrainMeshBuildVertexBuffer 0012C6E9 eax vertex_data  # the locked buffer's memory
+local TerrainMeshBuildVertexBuffer 0012C71E,0012C837 eax uv_flag  # which texture coordinates the tile takes
+local TerrainMeshBuildVertexBuffer 0012C76E eax vertex_column  # the vertex's column
+local TerrainMeshBuildVertexBuffer 0012C892,0012C8B9 eax patch_ptr  # walks the patch's points
+local TerrainBuildMeshVertexBuffers 0012C990 eax object_handle  # the handle read from the list the query filled
+local TerrainBuildMeshVertexBuffers 0012C998,0012C9CF,0012C9D3 eax object_data  # the record it resolves to, stored for the builder
+local TerrainBuildMeshVertexBuffers 0012C971,0012CA38 ebp object_count  # the objects the query found
+local TerrainBuildMeshVertexBuffers 0012CA08 ebx columns_end  # first column plus columns
+local TerrainBuildMeshVertexBuffers 0012C92A edi box_ptr  # the terrain's box at +0x60, queried
+local TerrainBuildMeshVertexBuffers 0012C984,0012C9C6 edx cached_data  # vcObjectCacheData
+local TerrainBuildMeshVertexBuffers 0012C97E,0012C9A7 esi cached_handle  # vcObjectCacheHandle
+local TerrainTileVertexSet 0012CAA4 ebp node_shift  # height_levels - level + 1, shifts a coordinate to its node
+local TerrainTileVertexSet 0012CAD0 eax min_height  # the node's least height
+local TerrainTileVertexSet 0012CAC2 ecx max_height  # the node's greatest height
+local TerrainTileVertexSet 0012CAAD ecx level_start  # where the level's nodes start in the pyramid
+local TerrainBuildRenderTreeNode 0012CBAA eax half_size  # half_width shifted by the depth
+local TerrainBuildRenderTreeNode 0012CC25,0012CC3A,0012CC50,0012CC66 eax child  # the quarter visited, from TerrainChildOrder
+local TerrainBuildRenderTreeNode 0012CBB5 edi node_x  # the node's first x
+local TerrainBuildRenderTreeNode 0012CB9F ebx node_depth  # the depth of this node
+local TerrainBuildRenderTreeNode 0012CBB9 ecx mid_x  # x plus half the size
+local TerrainBuildRenderTreeNode 0012CBBC edx mid_z  # z plus half the size
+local TerrainBuildRenderTreeNode 0012CBAD,0012CC06 esi node_plane_mask  # the planes still to test, then handed to the children
+local TerrainBuildRenderTree 0012CE7F ebx mask_bytes  # tiles squared, the tail bytes of the clear
+local TerrainBuildRenderTree 0012CE21 eax second_child  # the second nearest quarter
+local TerrainBuildRenderTree 0012CE25 ecx third_child  # the third nearest quarter
+local TerrainBuildRenderTree 0012CD34 ebx corner_ptr  # one diagonal corner offset
+local TerrainBuildRenderTree 0012CD38 ecx camera_ptr  # the view's point at +0x90
+local TerrainBuildRenderTree 0012CE48 ecx list_count  # the cell types, one list each
+local TerrainBuildRenderTree 0012CE76 ecx clear_size  # tiles in a row, squared and then in dwords: the masks cleared
+local TerrainBuildRenderTree 0012CE7C ecx clear_size  # tiles in a row, squared: the bytes of the clear
+local TerrainBuildRenderTree 0012CE81 ecx clear_size  # the same count in dwords
+local TerrainBuildRenderTree 0012CCAA,0012CD7E,0012CDAE,0012CDD4,0012CDFA edi slot_child  # the child in the slot compared
+local TerrainBuildRenderTree 0012CE86 edi tile_mask_ptr  # the tile plane masks cleared
+local TerrainBuildRenderTree 0012CD24,0012CD6B edx corner_offset_ptr  # walks the four corner offsets
+local TerrainBuildRenderTree 0012CD84,0012CDA6,0012CDCC,0012CDF2 edx moved_child  # the child being sorted in
+local vcObjectDrawWithTrail 0012CED5,0012CF0C,0012CF10 ebp vc_terrain  # the record the handle resolves to
+local vcObjectDrawWithTrail 0012D09A eax current_value  # texture stage state 12 as it is
+local vcObjectDrawWithTrail 0012D26F,0012D27A eax texture_handle  # the cell type's texture, resolved
+local vcObjectDrawWithTrail 0012D260,0012D32F esi cell_node  # walks a cell type's list
+local TerrainDrawWireframe 0012D61C eax factor  # the texture factor
+local TerrainDrawWireframe 0012D532,0012D569,0012D56D ebx vc_terrain  # the record the handle resolves to
+local TerrainDrawWireframe 0012D6B0,0012D6D7 esi cell_node  # walks a cell type's list
+local TerrainDrawTilesInBox 0012D820 eax cell_min_ptr  # where the box's least corner in cells goes
+local TerrainDrawTilesInBox 0012D9FD eax tile_index  # the tile's number
+local TerrainDrawTilesInBox 0012D98E ebp last_row  # the box's last tile row
+local TerrainDrawTilesInBox 0012D863 ebx box_max_ptr  # the box's greatest corner
+local TerrainDrawTilesInBox 0012D960,0012DA32 ebx column  # the tile column walked
+local TerrainDrawTilesInBox 0012D817,0012D867 ecx origin_ptr  # the terrain's origin
+local TerrainDrawTilesInBox 0012D7C4,0012D7FB,0012D7FF edi handle_terrain  # the record the handle resolves to
+local TerrainDrawTilesInBox 0012D801 esi terrain_origin  # that record's origin at +0x264F8
+local TerrainDrawTilesInBox 0012D96E,0012D9C1,0012DA29 esi row  # the tile row walked
+local TerrainCellComputeCornerPoints 001303CF eax z_bits  # the row as a float's bits
+local TerrainCellComputeCornerPoints 00130373 ebp next_column  # the column after the cell's
+local TerrainCellComputeCornerPoints 0013042D,0013044E ebx points_left  # the corners left to transform
+local TerrainCellComputeCornerPoints 0013035B,0013038C edi cell_row  # the cell's row
+local TerrainCellComputeCornerPoints 00130427,0013044B edi point_ptr  # walks the eight corner points
+local TerrainDrawCellObjects 00135A26 eax part_index  # the record's entry in its mesh
+local TerrainDrawCellObjects 00135A32 eax mesh_handle  # the cell object's mesh
+local TerrainDrawCellObjects 00135A96 eax lod_handle  # the mesh's level of detail object
+local TerrainDrawCellObjects 00135C5D eax placement_count  # how many times the object is placed
+local TerrainDrawCellObjects 00135CCE eax position_ptr  # where the placed offset goes
+local TerrainDrawCellObjects 00135D19 eax lod_data  # the level of detail record
+local TerrainDrawCellObjects 00135DE6,00135DFC eax texture_factor  # the draw's color and fade alpha
+local TerrainDrawCellObjects 00135A41,00135A78,00135A7C ebp mesh_data  # the record the mesh resolves to
+local TerrainDrawCellObjects 001359D3,00135A22,00135C9A ebx vc_terrain  # the terrain record
+local TerrainDrawCellObjects 00135CC6 ebx offset_ptr  # the mesh's offset at +0x12C
+local TerrainDrawCellObjects 00135CEC ebx forward_ptr  # the camera's forward
+local TerrainDrawCellObjects 00135D34,00135D60 ebx distance_ptr  # walks the level of detail distances
+local TerrainDrawCellObjects 001359CD,00135A05,00135A14,00135A6F,00135ACF ecx cached_data  # vcObjectCacheData
+local TerrainDrawCellObjects 00135CCA ecx placement_ptr  # the placement's position
+local TerrainDrawCellObjects 00135CF0 ecx point_ptr  # the point dotted with the camera's forward
+local TerrainDrawCellObjects 00135D1D,00135D5C ecx lod_entry  # entries skipped to reach the level of detail
+local TerrainDrawCellObjects 00135D7D ecx lod_entry  # the entry at that level of detail
+local TerrainDrawCellObjects 00135AEB,00135D27 edi level_count  # the levels of detail
+local TerrainDrawCellObjects 00135D86 edi entry_ptr  # the mesh entry drawn
+local TerrainDrawCellObjects 001359B0,001359E6,00135A50,00135AB0 edx cached_handle  # vcObjectCacheHandle
+local TerrainDrawCellObjects 00135D67 edx lod_data  # the level of detail record
+local TerrainDrawCellObjects 00135D78 edx entries  # the mesh's draw entries
+local TerrainDrawCellObjects 00135A2A esi object_type  # the record's object list
+local TerrainDrawCellObjects 00135A9D,00135AE6 esi lod_data  # the level of detail record
+local TerrainDrawCellObjects 00135B3B esi material_ptr  # the part's material record
+local TerrainDrawCellObjects 00135CC0 esi placement_ptr  # the placement drawn
+# -- values named after registers: engine/geometry.c
+local RayTransformToLocalSpace 00119B7E eax offset_ptr  # where the ray's origin less the position is written
+local RayTransformToLocalSpace 00119BAC ecx offset_ptr  # the same three floats, read back into the rotation
+local CollisionTransformSegmentToLocalSpace 00119CC5 eax offset_ptr  # where the segment's start less the position is written
+local RaySphereIntersect 0011AF54 eax offset_ptr  # ray origin less sphere centre is written there
+local RaySphereIntersect 0011AF7A,0011AFA2 ebx offset_ptr  # read back for the dot products
+
+local SphereSweepAgainstBox 0011B05C eax local_direction_ptr  # where the sweep's direction in the box's space is written
+local SphereSweepAgainstBox 0011B117 eax bound  # the face's bound word, read through face_ptr
+local SphereSweepAgainstBox 0011B22F eax point_ptr  # guest frame vector the hit point is built in
+local SphereSweepAgainstBox 0011B27F eax point_x  # one component of the point, moved as bits
+local SphereSweepAgainstBox 0011B2A6 eax inside_face  # what VectorClampToBounds answers
+local SphereSweepAgainstBox 0011B358 eax offset_ptr  # difference written there
+local SphereSweepAgainstBox 0011B3A0,0011B4C7 eax point_y  # one component of the point, moved as bits
+local SphereSweepAgainstBox 0011B439 eax offset_ptr  # difference written there
+local SphereSweepAgainstBox 0011B227 ebx direction_ptr  # the direction scaled by the distance
+local SphereSweepAgainstBox 0011B350,0011B431 ebx point_ptr  # the point subtracted from the centre
+local SphereSweepAgainstBox 0011B46A ebx offset_ptr  # the difference that is normalised or measured
+local SphereSweepAgainstBox 0011B067 ecx sweep_direction_ptr  # the sweep's direction, turned into the box's space
+local SphereSweepAgainstBox 0011B0C0,0011B10C,0011B4F3 ecx face_axis  # the face's axis index, halved for the normal
+local SphereSweepAgainstBox 0011B22B ecx start_ptr  # guest frame vector with the sweep's start
+local SphereSweepAgainstBox 0011B277 ecx point_y  # one component of the point, moved as bits
+local SphereSweepAgainstBox 0011B295 ecx axis_a  # the face's first other axis
+local SphereSweepAgainstBox 0011B354,0011B435 ecx centre_ptr  # the sphere's centre
+local SphereSweepAgainstBox 0011B3A7,0011B4AF ecx point_z  # one component of the point, moved as bits
+local SphereSweepAgainstBox 0011B46E ecx direction_ptr  # the sweep's direction, dotted with the difference
+local SphereSweepAgainstBox 0011B544 ecx local_point_ptr  # the point in the box's space
+local SphereSweepAgainstBox 0011B151 edi direction_axis_ptr  # the direction's component along the face's axis
+local SphereSweepAgainstBox 0011B283 edi axis_b  # the face's second other axis
+local SphereSweepAgainstBox 0011B4F4 edi normal_index  # which component of the hit normal is written
+local SphereSweepAgainstBox 0011B0C2,0011B3CC,0011B4F0 edx face_ptr  # walks the CollisionBoxFace table
+local SphereSweepAgainstBox 0011B39C,0011B4AB edx point_x  # one component of the point, moved as bits
+
+local RayIntersectTransformedBox 0011B72D,0011B758 eax fpu_status  # the status word the slab test reads
+local RayIntersectTransformedBox 0011B5FC eax offset_ptr  # where ray origin less box centre is written
+local RayIntersectTransformedBox 0011B63A eax centre_offset_ptr  # read back for the rotation
+local RayIntersectTransformedBox 0011B5F4,0011B632 ebx centre_ptr  # the box centre
+local RayIntersectTransformedBox 0011B636 ecx local_ray_ptr  # the ray in the box's space
+local RayIntersectTransformedBox 0011B80D ecx normal_ptr  # where the hit normal is written
+local RayIntersectTransformedBox 0011B5CA,0011B6C3,0011B6F9,0011B70A esi hit_axis  # which axis the ray entered by
+
+local CollisionTriangleContainsPoint 0011B8B6,0011B8ED ecx edge_plane_ptr  # the plane through one edge
+
+local CollisionTriangleClosestEdgePoint 0011BAAB,0011BAE1,0011BB17 eax difference_ptr  # where an edge's vector is written
+local CollisionTriangleClosestEdgePoint 0011BA6A ebp vertex_c  # triangle + 0x18, the third vertex
+local CollisionTriangleClosestEdgePoint 0011BA4F edi vertex_b  # triangle + 0xC, the second vertex
+local CollisionTriangleClosestEdgePoint 0011BB45,0011BB77,0011BBA9 ebx difference_ptr  # measured
+local CollisionTriangleClosestEdgePoint 0011BB49,0011BB7B,0011BBAD ecx difference_ptr  # measured
+local CollisionTriangleClosestEdgePoint 0011BAA7,0011BADD,0011BB13 ecx edge_point_ptr  # the point the edge starts at
+
+local SphereSweepAgainstTriangles 0011BE02 eax point_ptr  # guest frame vector the point is written in
+local SphereSweepAgainstTriangles 0011BEA2,0011BF0A eax contact_ptr  # guest frame vector the contact point is written in
+local SphereSweepAgainstTriangles 0011BF54,0011C095 eax point_y  # one component of the point, moved as bits
+local SphereSweepAgainstTriangles 0011C008,0011C11A eax difference_ptr  # where a difference is written
+local SphereSweepAgainstTriangles 0011C165 eax point_x  # one component of the point, moved as bits
+local SphereSweepAgainstTriangles 0011BD21,0011C19F ebp triangle_plane  # the triangle's plane words
+local SphereSweepAgainstTriangles 0011BD45 ebx centre_ptr  # the sphere's centre
+local SphereSweepAgainstTriangles 0011BD8B,0011BF02 ebx direction_ptr  # the sweep's direction
+local SphereSweepAgainstTriangles 0011BDFA,0011BE9A ebx normal_ptr  # the triangle's normal
+local SphereSweepAgainstTriangles 0011BE3C ebx point_ptr  # the point dotted with the normal
+local SphereSweepAgainstTriangles 0011C000,0011C112 ebx closest_ptr  # the closest point on the triangle
+local SphereSweepAgainstTriangles 0011C039 ebx difference_ptr  # the difference measured
+local SphereSweepAgainstTriangles 0011BD49,0011BD8F,0011BE40 ecx normal_ptr  # the triangle's normal
+local SphereSweepAgainstTriangles 0011BDFE,0011C004,0011C116 ecx centre_ptr  # the sphere's centre
+local SphereSweepAgainstTriangles 0011BE9E,0011BF06 ecx point_ptr  # the point read
+local SphereSweepAgainstTriangles 0011C03D ecx direction_ptr  # the sweep's direction
+local SphereSweepAgainstTriangles 0011C09C ecx point_z  # one component of the point, moved as bits
+local SphereSweepAgainstTriangles 0011C16C ecx point_y  # one component of the point, moved as bits
+local SphereSweepAgainstTriangles 0011C21C ecx local_point_ptr  # the point in the mesh's space
+local SphereSweepAgainstTriangles 0011BD18,0011C199 edx triangle_ptr  # walks the triangles
+local SphereSweepAgainstTriangles 0011C07D edx point_x  # one component of the point, moved as bits
+local SphereSweepAgainstTriangles 0011C173 edx point_z  # one component of the point, moved as bits
+
+local RayIntersectTriangleListNearest 0011C2AB,0011C5F3 ebp hit_found  # set when a nearer triangle is taken, tested after the loop
+local RayIntersectTriangleListNearest 0011C326,0011C603 esi triangle_ptr  # walks the triangles, 0x94 bytes each
+local RayIntersectTriangleListNearest 0011C372 eax edge1_ptr  # vertex 1 less vertex 0 is written there
+local RayIntersectTriangleListNearest 0011C3A5 eax edge2_ptr  # vertex 2 less vertex 0 is written there
+local RayIntersectTriangleListNearest 0011C3D4 eax cross_ptr  # direction cross edge 2 is written there
+local RayIntersectTriangleListNearest 0011C43F eax offset_ptr  # ray origin less vertex 0 is written there
+local RayIntersectTriangleListNearest 0011C46B eax offset_cross_ptr  # offset cross edge 1 is written there
+local RayIntersectTriangleListNearest 0011C4B9 eax offset_ptr  # dotted with cross: the first coordinate
+local RayIntersectTriangleListNearest 0011C513 eax direction_ptr  # dotted with offset_cross: the second coordinate
+local RayIntersectTriangleListNearest 0011C57A eax edge2_ptr  # dotted with offset_cross: the distance
+local RayIntersectTriangleListNearest 0011C367 ebx v1_ptr  # triangle + 0xC
+local RayIntersectTriangleListNearest 0011C39A ebx v2_ptr  # triangle + 0x18
+local RayIntersectTriangleListNearest 0011C3C6,0011C51F ebx direction_ptr  # the local ray's direction
+local RayIntersectTriangleListNearest 0011C409 ebx edge1_ptr  # dotted with cross: the determinant
+local RayIntersectTriangleListNearest 0011C431 ebx origin_ptr  # the local ray's origin
+local RayIntersectTriangleListNearest 0011C460,0011C4C5 ebx offset_ptr  # ray origin less vertex 0
+local RayIntersectTriangleListNearest 0011C586 ebx edge2_ptr  # dotted with offset_cross: the distance
+local RayIntersectTriangleListNearest 0011C6A8 ebx ray_direction_ptr  # the world ray's direction, scaled by the distance
+local RayIntersectTriangleListNearest 0011C36B,0011C39E,0011C438 ecx v0_ptr  # the triangle's first vertex
+local RayIntersectTriangleListNearest 0011C3CD ecx edge2_ptr  # crossed with the direction
+local RayIntersectTriangleListNearest 0011C410,0011C4C9 ecx cross_ptr  # dotted with edge 1 and with the offset
+local RayIntersectTriangleListNearest 0011C464 ecx edge1_ptr  # crossed with the offset
+local RayIntersectTriangleListNearest 0011C523,0011C58A ecx offset_cross_ptr  # dotted with the direction and with edge 2
+local RayIntersectTriangleListNearest 0011C5D3 ecx normal_x_bits  # the triangle's normal, kept as words
+local RayIntersectTriangleListNearest 0011C5E5 ecx normal_z_bits  # the triangle's normal, kept as words
+local RayIntersectTriangleListNearest 0011C63A ecx normal_ptr  # the kept normal, turned into world space
+
+local SphereSweepAgainstSphere 0011C7C5 ebx difference_ptr  # centre difference, dotted with itself
+local SphereSweepAgainstSphere 0011C862 ebx normal_ptr  # the normalised difference, scaled by the radius
+local SphereSweepAgainstSphere 0011C97D ebx travel_ptr  # the movement up to the hit, measured
+local SphereSweepAgainstSphere 0011C74E,0011C7C9 ecx difference_ptr  # centre difference
+local SphereSweepAgainstSphere 0011C981 ecx travel_ptr  # the movement up to the hit, measured
+local SphereSweepAgainstSphere 0011C719,0011C7B5 eax difference_ptr  # centre difference is written there
+local SphereSweepAgainstSphere 0011C94B,0011C971 eax travel_ptr  # movement scaled to the hit is written there
+
+local SphereOverlapTest 00128474 eax difference_ptr  # centre difference is written there
+local SphereOverlapTest 001284A2 ebx difference_ptr  # dotted with itself
+local SphereOverlapTest 001284A6 ecx difference_ptr  # dotted with itself
+
+local BoxAddVertices 00129FA4,0012A033,0012A0A2,0012A111,0012A180,0012A200 ecx vertex_ptr  # walks the vertices by the stride
+local BoxAddVertices 00129FAF,0012A192,0012A202 esi vertex_count  # how many vertices, then how many are left
+local BoxAddVertices 00129FB3,0012A182 ebx vertices_done  # counted four at a time
+local BoxAddVertices 00129FBF,0012A17D edi group_last  # index of the last vertex of the group of four
+
+local RayIntersectsBox 0012A598,0012A68E ecx axis_offset  # 0, 4, 8: the axis being clipped
+local RayIntersectsBox 0012A527,0012A55D ebx centre_ptr  # the box centre from vcBoxCenter
+local RayIntersectsBox 0012A52F eax half_extent_ptr  # centre less box minimum is written there
+local RayIntersectsBox 0012A565 eax offset_ptr  # centre less ray origin is written there
+local RayIntersectsBox 0012A60C,0012A643 eax far_bits  # the nearer of the slabs' exits, kept as bits
+local RayIntersectsBox 0012A660,0012A687 eax fpu_status  # the status word tested by parity
+local RayIntersectsBox 0012A595,0012A691 edx direction_ptr  # walks the ray's direction
+
+local RayClipToBox 0012AE6D,0012AF5B ecx axis_offset  # 0, 4, 8: the axis being clipped
+local RayClipToBox 0012ADF8,0012AE2E ebx centre_ptr  # the box centre from vcBoxCenter
+local RayClipToBox 0012AE00 eax half_extent_ptr  # centre less box minimum is written there
+local RayClipToBox 0012AE36 eax offset_ptr  # centre less ray origin is written there
+local RayClipToBox 0012AF25,0012AF50 eax fpu_status  # the status word tested by parity
+local RayClipToBox 0012AE6B,0012AF5E edx direction_ptr  # walks the ray's direction
+
+local RayIntersectSphere 0012A733,0012A765 ebx offset_ptr  # sphere centre less ray origin
+local RayIntersectSphere 0012A83F ebx direction_ptr  # the ray's direction, scaled by the distance
+local RayIntersectSphere 0012A769 ecx offset_ptr  # sphere centre less ray origin
+local RayIntersectSphere 0012A702 eax offset_ptr  # sphere centre less ray origin is written there
+local RayIntersectSphere 0012A88F eax normal_ptr  # hit point less centre, then normalised
+local RayIntersectSphere 0012A7DF,0012A87C edx hit_cursor  # the hit record, then its normal at +0x10
+
+local SphereIntersectClassify 0012B154 eax difference_ptr  # centre difference is written there
+local SphereIntersectClassify 0012B182 ebx difference_ptr  # dotted with itself
+local SphereIntersectClassify 0012B186 ecx difference_ptr  # dotted with itself
+
+local BoundingBoxTransformByMatrix 0012B2A4 eax transformed_ptr  # the transformed corner is written there
+local BoundingBoxTransformByMatrix 0012B297,0012B386 edi corner_ptr  # walks the eight corners
+local BoundingBoxTransformByMatrix 0012B29B,0012B389 ebp corners_left  # 8 down to 0
+
+local BoundingBoxTransformToLocal 0012B488 ecx relative_ptr  # corner less position, turned by the matrix
+local BoundingBoxTransformToLocal 0012B45F eax relative_ptr  # corner less position is written there
+local BoundingBoxTransformToLocal 0012B43F,0012B556 esi corner_ptr  # walks the eight corners
+local BoundingBoxTransformToLocal 0012B454 ebx corner_ptr  # the corner being moved
+local BoundingBoxTransformToLocal 0012B443,0012B559 edi corners_left  # 8 down to 0
+
+local PlaneSetTransform 0012B7A7,0012B8F8 esi plane_ptr  # walks the source planes, 0x50 apart
+local PlaneSetTransform 0012B7AC,0012B8FC edi new_plane_ptr  # walks the planes written, 0x50 apart
+local PlaneSetTransform 0012B825 eax new_plane_ptr  # the new plane whose distance is written
+local PlaneSetTransform 0012B7E8,0012B829,0012B875,0012B8B7 ecx new_plane_ptr  # the next new plane, given to Matrix3x3MultiplyVector
+local PlaneSetTransform 0012B7FC,0012B841,0012B886,0012B8CB,0012B910 ebx normal_ptr  # the new plane's normal, dotted with the position
+
+local PlaneSetTransformInverse 0012B995,0012B9D6,0012BA17,0012BA58,0012BA99 eax source_plane_ptr  # the source plane, 16 bytes on each time
+local PlaneSetTransformInverse 0012B99F,0012B9E0,0012BA21,0012BA62,0012BAA3 edx new_plane_ptr  # the plane written, 16 bytes on each time
+local PlaneSetTransformInverse 0012B9A2,0012B9E3,0012BA24,0012BA65,0012BAA6 ebx source_normal_ptr  # the source normal, dotted with the position
+
+local PlaneSetClassifySphere 0012BAF2,0012BB63 ebp inside_mask  # the planes skipped, plus those the sphere is wholly inside
+local PlaneSetClassifySphere 0012BAF9,0012BB69 edx plane_bit  # 1 shifted left per plane
+local PlaneSetClassifySphere 0012BB0E,0012BB66 edi plane_ptr  # walks the six planes
+local PlaneSetClassifySphere 0012BB18 ebx normal_ptr  # the plane's normal, dotted with the centre
+
+local BoxTestPlanes 0012BB96,0012BC48 esi plane_ptr  # walks the six planes
+local BoxTestPlanes 0012BB9A ebp planes_end  # planes + 0x60
+local BoxTestPlanes 0012BBA0,0012BC4B edi plane_bit  # 1 shifted left per plane
+local BoxTestPlanes 0012BBDA,0012BC18 ebx normal_ptr  # the plane's normal, dotted with a corner
+local BoxTestPlanes 0012BBDE,0012BC1C ecx corner_ptr  # one of the two corners
+
+local BoxClassifyAgainstPlanes 0012BC76,0012BD19 esi plane_ptr  # walks the six planes
+local BoxClassifyAgainstPlanes 0012BC7B edi planes_end  # planes + 0x60
+local BoxClassifyAgainstPlanes 0012BC7E,0012BD14 ebp straddles_plane  # 1 once a plane passes through the box
+local BoxClassifyAgainstPlanes 0012BCAC,0012BCE4 ebx normal_ptr  # the plane's normal, dotted with a corner
+local BoxClassifyAgainstPlanes 0012BCB0,0012BCE8 ecx corner_ptr  # one of the two corners
+local WaterBuildMesh 00142423 edx next_row_start  # where the next row starts in the positions

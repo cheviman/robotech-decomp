@@ -743,7 +743,7 @@ uint32_t vcParticleSystemQueueDraw(uint32_t handle, uint32_t view, uint32_t visi
 {
 	vcParticleSystemQueueDraw_Locals *local = NULL;
 	uint32_t zero = 0;
-	uint32_t draw_record = 0, draw_record_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, vc_class = 0, vc_particle_system = 0, vc_particle_system_handle = 0, view_2 = 0;
+	uint32_t corner_a_ptr = 0, draw_record = 0, draw_record_2 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, frame = 0, ignored = 0, ignored_2 = 0, vc_class = 0, vc_particle_system = 0, vc_particle_system_handle = 0, view_2 = 0;
 	uint32_t visible_2 = 0;
 
 	g_esp = g_esp - 0x78u;
@@ -785,8 +785,8 @@ uint32_t vcParticleSystemQueueDraw(uint32_t handle, uint32_t view, uint32_t visi
 		zero = eax - 2u == 0u;
 		ebp = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
 	}
-	BoxGetCornersByDirection(vc_particle_system + 0x60u, frame + 0x18u, frame, frame + 0xCu, &ignored, &edx);
-	draw_record = ArrayAppendSlot(edx, view_2, 1u);
+	BoxGetCornersByDirection(vc_particle_system + 0x60u, frame + 0x18u, frame, frame + 0xCu, &ignored, &corner_a_ptr);
+	draw_record = ArrayAppendSlot(corner_a_ptr, view_2, 1u);
 	draw_record_2 = draw_record;
 	DrawRecord_draw(draw_record_2) = vcParticleSystemDraw_VA;
 	DrawRecord_object(draw_record_2) = vc_particle_system_handle;

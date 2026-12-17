@@ -243,7 +243,7 @@ uint32_t vcObject_Reload(uint32_t arg0, uint32_t arg1, uint32_t arg2, uint32_t a
    MatrixMultiply4x4 and calling RayIntersectTransformedBox to intersect the ray. */
 uint32_t RayIntersectObjectHierarchy(uint32_t handle, uint32_t probe_ray, uint32_t flags, uint32_t query)
 {
-	uint8_t arg6 = 0;
+	uint8_t flags_2 = 0;
 	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, i = 0, probe_ray_3 = 0, query_3 = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 
 	g_esp = g_esp - 0xC4u;
@@ -365,8 +365,8 @@ uint32_t RayIntersectObjectHierarchy(uint32_t handle, uint32_t probe_ray, uint32
 		g_esp = g_esp + 0xC4u;
 		return eax;
 	}
-	arg6 = (uint8_t)MEM32(frame + 0xBCu);
-	eax = RayIntersectTriangleListNearest(ecx, MEM32(esi + 0x5Cu), eax, eax + 0x24u, handle_2, MEM32(frame + 0xB8u), arg6, MEM32(frame + 0xC0u));
+	flags_2 = (uint8_t)MEM32(frame + 0xBCu);
+	eax = RayIntersectTriangleListNearest(ecx, MEM32(esi + 0x5Cu), eax, eax + 0x24u, handle_2, MEM32(frame + 0xB8u), flags_2, MEM32(frame + 0xC0u));
 	g_esp = g_esp + 0xC4u;
 	return eax;
 }
