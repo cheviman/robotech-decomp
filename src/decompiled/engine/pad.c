@@ -250,17 +250,24 @@ uint32_t vcPadRumbleGetEffect(uint32_t port)
 uint32_t PadRumbleEffectIsMovement(uint32_t effect)
 {
 	uint32_t eax = 0;
-	uint32_t jump_target = 0;
 
 	eax = effect - 1u;
 	if (eax <= 0xAu)
 	{
-		jump_target = MEM32(MEM8(eax + 0x10FA6Cu) * 4u + 0x10FA64u);
-		switch (jump_target)
+		switch (eax)
 		{
-		case 0x10FA58u:
+		case 0:
+		case 4:
+		case 9:
+		case 10:
 			return 1u;
-		case 0x10FA5Eu:
+		case 1:
+		case 2:
+		case 3:
+		case 5:
+		case 6:
+		case 7:
+		case 8:
 			break;
 		}
 	}

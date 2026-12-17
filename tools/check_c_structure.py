@@ -50,7 +50,10 @@ Two ways, each with its own code:
 The trees compared have a switch's cases by their labels' addresses; the C has most of them by the index the
 original reads its table with, which comes after. So each number written there is looked up apart: word N
 of the table, read from the XBE, has to be the address of the case N is written for, and the numbers have
-to be all of the table's. And each switch of the tree has to be written, once.
+to be all of the table's. A sparse switch's (x86/byte_switches.py: the jump table read by a byte of a table of
+its own) are its index's: word B of the table, B the byte N of the byte table, all the numbers the compare
+lets through; or, where the C switches on the byte, word N, all the numbers of the jump table. And each
+switch of the tree has to be written, once.
 
 A function counts as checked only if the build has it, its tree was seen once and has no goto left, the
 walk came to its end, some run of it ended (or, where no way gets to an end, its runs compared some block),
@@ -572,7 +575,8 @@ class Check:
         self.split = False          # split_loop_entries changed its graph
         self.controls = self.switches = self.tried = 0
         self.written = 0            # the switches the writer wrote
-        self.indexed = []           # (value, {case: numbers}) of the switches written on their index
+        self.indexed = []           # (value, {case: numbers}) of the switches written on their index, and
+                                    # (the jump table, the byte table or None, how many) of a sparse one's
 
     def state(self):
         if self.error is not None or self.structured != 1:
@@ -613,6 +617,7 @@ class Checker:
             structure.split_loop_entries, structure.structure, structure.structured
         self.write_once, self.switch_index = decompile.write_once, decompile.core_emit.switch_index
         self.write = decompile.core_emit.FunctionWriter.write
+        self.byte_index = decompile.emit.byte_switches.index
         self.caught = collections.Counter()     # faults, by (kind, "put", "walk", "runs" or "runs alone")
         self.missed = []                        # the faults the walk lets by
         self.seconds = collections.Counter()
@@ -652,6 +657,7 @@ class Checker:
         structure.structure = self.structuring
         structure.structured = self.checking
         decompile.core_emit.switch_index = self.indexing
+        decompile.emit.byte_switches.index = self.byte_indexing
         decompile.core_emit.FunctionWriter.write = lambda writer: self.printing(writer)
         decompile.write_once = self.writing
 
@@ -750,6 +756,16 @@ class Checker:
             self.current.indexed.append((value, found[1]))
         return found
 
+    def byte_indexing(self, writer, value, keys):
+        """byte_switches.index(), the same for a sparse switch, which the x86 writer asks before the core's
+        switch_index and writes itself where it is one: (the jump table, the byte table or None, how many
+        numbers) are kept too."""
+        found = self.byte_index(writer, value, keys)
+        if found is not None:
+            self.current.written += 1
+            self.current.indexed.append((value, found[1], found[2]))
+        return found
+
     def look_at_switches(self):
         """Compares the switches written with the trees', and the numbers of the ones written on their
         index with the XBE's tables."""
@@ -758,11 +774,16 @@ class Checker:
         for check in self.checks.values():
             if check.written != check.switches:
                 check.problems.append("%d switches in its tree, %d written" % (check.switches, check.written))
-            for value, numbers in check.indexed:
+            for value, numbers, *sparse in check.indexed:
                 added = value.address.args if isinstance(value, ir.Load) and isinstance(value.address, ir.Op) else ()
                 table = next((arg.value for arg in added if isinstance(arg, ir.Const)), None)
                 written = sorted((number, case) for case, found in numbers.items() for number in found)
                 read = [(number, program.word(table + 4 * number)) for number in range(len(tables.get(table, ())))]
+                if sparse:
+                    table, byte_table, count = sparse[0]
+                    read = [(number, program.word(table + 4 * (program.read(byte_table + number, 1)[0]
+                                                               if byte_table is not None else number)))
+                            for number in range(count)]
                 if written != read or not read:
                     check.problems.append("the switch on the table at %s: written %s, the table %s" % (
                         shown(table), short(written), short(read)))
@@ -1073,10 +1094,12 @@ def report(checker, expected, project, out_dir, hashes):
           "switches (%d)" % (sum(check.split for check in all_of), sum(check.controls > 0 for check in all_of),
                              sum(check.controls for check in all_of), sum(check.switches > 0 for check in all_of),
                              sum(check.switches for check in all_of)))
-    indexed = [numbers for check in all_of for _, numbers in check.indexed]
-    print("  the switches written: %d, of them %d on their index (%d numbers, looked up in the XBE's tables)" % (
-        sum(check.written for check in all_of), len(indexed),
-        sum(len(found) for numbers in indexed for found in numbers.values())))
+    indexed = [numbers for check in all_of for _, numbers, *_ in check.indexed]
+    print("  the switches written: %d, of them %d on their index (%d numbers, looked up in the XBE's tables; %d "
+          "sparse, through a byte table too or on the byte)" % (
+              sum(check.written for check in all_of), len(indexed),
+              sum(len(found) for numbers in indexed for found in numbers.values()),
+              sum(len(one) > 2 for check in all_of for one in check.indexed)))
     ended, cut = sum(check.ended for check in all_of), sum((check.cut for check in all_of), collections.Counter())
     never = [check for check in all_of if not check.ended]
     short_of = [check for check in all_of if check.run_blocks < check.blocks]

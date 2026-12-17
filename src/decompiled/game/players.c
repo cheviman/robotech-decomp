@@ -173,7 +173,6 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 	PlayerSetupUnit_Locals *local = NULL;
 	uint32_t carried_object = 0, chosen_pack = 0, chosen_paint = 0, chosen_type = 0, eax = 0, entity_spec = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level_on = 0, object = 0, object_handle = 0, old_unit_object = 0, pitch_ptr = 0, player = 0, player_handle = 0, player_index_2 = 0, player_stand_in_entity_node = 0, player_stand_in_entity_node_2 = 0, player_stand_in_entity_node_handle = 0, requested_mode = 0, roll_ptr = 0, type = 0, unit = 0, unit_handle = 0, unit_object = 0, unit_type = 0;
 	uint32_t stack_7C = 0, unit_handle_2 = 0, player_handle_4 = 0, two_players_2 = 0, unit_object_2 = 0;
-	uint32_t jump_target = 0, jump_target_2 = 0, jump_target_3 = 0;
 	double f0 = 0, height = 0, start_speed = 0;
 
 	g_esp = g_esp - 0x68u;
@@ -233,25 +232,48 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 		unit_type = local->at_0;
 		if (unit_type <= 0x1Du)
 		{
-			jump_target = MEM32(MEM8(unit_type + 0x17E9Cu) * 4u + 0x17E84u);
-			switch (jump_target)
+			switch (unit_type)
 			{
-			case 0x017C32u:
+			case 0:
 				local->at_0 = 0x3Bu;
 				break;
-			case 0x017C3Cu:
+			case 26:
 				local->at_0 = 0x3Cu;
 				break;
-			case 0x017C46u:
+			case 27:
 				local->at_0 = 0x3Du;
 				break;
-			case 0x017C50u:
+			case 28:
 				local->at_0 = 0x3Eu;
 				break;
-			case 0x017C5Au:
+			case 29:
 				local->at_0 = 0x3Fu;
 				break;
-			case 0x017C62u:
+			case 1:
+			case 2:
+			case 3:
+			case 4:
+			case 5:
+			case 6:
+			case 7:
+			case 8:
+			case 9:
+			case 10:
+			case 11:
+			case 12:
+			case 13:
+			case 14:
+			case 15:
+			case 16:
+			case 17:
+			case 18:
+			case 19:
+			case 20:
+			case 21:
+			case 22:
+			case 23:
+			case 24:
+			case 25:
 				break;
 			}
 		}
@@ -262,65 +284,116 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 		unit_type = local->at_0;
 		if (unit_type <= 0x3Fu)
 		{
-			jump_target_2 = MEM32(MEM8(unit_type + 0x17EECu) * 4u + 0x17EBCu);
-			switch (jump_target_2)
+			switch (unit_type)
 			{
-			case 0x017C82u:
+			case 0:
 				stack_7C = Vt1dText_VA;
 				object_handle = vcObjectGet(0x1Cu, stack_7C);
 				unit_object_2 = object_handle;
 				break;
-			case 0x017C89u:
+			case 26:
 				stack_7C = Vf1aText_VA;
 				object_handle = vcObjectGet(0x1Cu, stack_7C);
 				unit_object_2 = object_handle;
 				break;
-			case 0x017C90u:
+			case 27:
 				stack_7C = Vf1bText_VA;
 				object_handle = vcObjectGet(0x1Cu, stack_7C);
 				unit_object_2 = object_handle;
 				break;
-			case 0x017C97u:
+			case 28:
 				stack_7C = Vf1jText_VA;
 				object_handle = vcObjectGet(0x1Cu, stack_7C);
 				unit_object_2 = object_handle;
 				break;
-			case 0x017C9Eu:
+			case 29:
 				stack_7C = Vf1sText_VA;
 				object_handle = vcObjectGet(0x1Cu, stack_7C);
 				unit_object_2 = object_handle;
 				break;
-			case 0x017CA5u:
+			case 59:
 				stack_7C = Mp1dText_VA;
 				object_handle = vcObjectGet(0x1Cu, stack_7C);
 				unit_object_2 = object_handle;
 				break;
-			case 0x017CACu:
+			case 60:
 				stack_7C = Mp1aText_VA;
 				object_handle = vcObjectGet(0x1Cu, stack_7C);
 				unit_object_2 = object_handle;
 				break;
-			case 0x017CB3u:
+			case 61:
 				stack_7C = Mp1bText_VA;
 				object_handle = vcObjectGet(0x1Cu, stack_7C);
 				unit_object_2 = object_handle;
 				break;
-			case 0x017CBAu:
+			case 62:
 				stack_7C = Mp1jText_VA;
 				object_handle = vcObjectGet(0x1Cu, stack_7C);
 				unit_object_2 = object_handle;
 				break;
-			case 0x017CC1u:
+			case 63:
 				stack_7C = Mp1sText_VA;
 				object_handle = vcObjectGet(0x1Cu, stack_7C);
 				unit_object_2 = object_handle;
 				break;
-			case 0x017CC8u:
+			case 24:
 				stack_7C = PfpaText_VA;
 				object_handle = vcObjectGet(0x1Cu, stack_7C);
 				unit_object_2 = object_handle;
 				break;
-			case 0x017CDBu:
+			case 1:
+			case 2:
+			case 3:
+			case 4:
+			case 5:
+			case 6:
+			case 7:
+			case 8:
+			case 9:
+			case 10:
+			case 11:
+			case 12:
+			case 13:
+			case 14:
+			case 15:
+			case 16:
+			case 17:
+			case 18:
+			case 19:
+			case 20:
+			case 21:
+			case 22:
+			case 23:
+			case 25:
+			case 30:
+			case 31:
+			case 32:
+			case 33:
+			case 34:
+			case 35:
+			case 36:
+			case 37:
+			case 38:
+			case 39:
+			case 40:
+			case 41:
+			case 42:
+			case 43:
+			case 44:
+			case 45:
+			case 46:
+			case 47:
+			case 48:
+			case 49:
+			case 50:
+			case 51:
+			case 52:
+			case 53:
+			case 54:
+			case 55:
+			case 56:
+			case 57:
+			case 58:
 				break;
 			}
 		}
@@ -374,13 +447,74 @@ uint32_t PlayerSetupUnit(uint32_t player_index, uint32_t two_players)
 		eax = ((int32_t)unit_handle >> 11) & 0x7Fu;
 		if (eax <= 0x3Fu)
 		{
-			jump_target_3 = MEM32(MEM8(eax + 0x17F34u) * 4u + 0x17F2Cu);
-			switch (jump_target_3)
+			switch (eax)
 			{
-			case 0x017DF5u:
+			case 0:
+			case 26:
+			case 27:
+			case 28:
+			case 29:
+			case 59:
+			case 60:
+			case 61:
+			case 62:
+			case 63:
 				SkinTextApplyToHandle(unit_handle, chosen_paint);
 				break;
-			case 0x017DFFu:
+			case 1:
+			case 2:
+			case 3:
+			case 4:
+			case 5:
+			case 6:
+			case 7:
+			case 8:
+			case 9:
+			case 10:
+			case 11:
+			case 12:
+			case 13:
+			case 14:
+			case 15:
+			case 16:
+			case 17:
+			case 18:
+			case 19:
+			case 20:
+			case 21:
+			case 22:
+			case 23:
+			case 24:
+			case 25:
+			case 30:
+			case 31:
+			case 32:
+			case 33:
+			case 34:
+			case 35:
+			case 36:
+			case 37:
+			case 38:
+			case 39:
+			case 40:
+			case 41:
+			case 42:
+			case 43:
+			case 44:
+			case 45:
+			case 46:
+			case 47:
+			case 48:
+			case 49:
+			case 50:
+			case 51:
+			case 52:
+			case 53:
+			case 54:
+			case 55:
+			case 56:
+			case 57:
+			case 58:
 				break;
 			}
 		}
@@ -3940,7 +4074,6 @@ uint32_t PlayerControlsReadButtons(uint32_t player, uint32_t player_handle, uint
 uint32_t PlayerRespawnUnit(uint32_t eax, uint32_t ebx, uint32_t ebp, uint32_t esi, uint32_t edi, uint32_t player)
 {
 	uint32_t chosen_pack = 0, chosen_paint = 0, chosen_type = 0, demo_active = 0, eax_2 = 0, ebp_2 = 0, ebx_2 = 0, ecx = 0, edi_2 = 0, edx = 0, entity_spec = 0, esi_2 = 0, game_object_family = 0, hud_handle = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, instance_count = 0, last_handle = 0, level_on = 0, node_handle = 0, node_type = 0, object = 0, object_handle = 0, player_entry = 0, player_handle = 0, player_handle_3 = 0, player_index = 0, player_index_2 = 0, player_record = 0, player_stand_in_entity_node_handle = 0, player_view = 0, point_kind = 0, random_number = 0, rect_copy = 0, spawn_handle = 0, type_count = 0, type_count_2 = 0, unit = 0, unit_handle = 0, unit_model = 0, unit_model_2 = 0, unit_type = 0, unit_type_2 = 0, viewport_ptr = 0;
-	uint32_t jump_target = 0, jump_target_2 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, height = 0, length = 0, random_unit = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 8u;
@@ -4140,25 +4273,48 @@ uint32_t PlayerRespawnUnit(uint32_t eax, uint32_t ebx, uint32_t ebp, uint32_t es
 			MEM32(g_esp + 0x94u) = (player_index_2 == 0u) * 2u - 1u;
 			if (unit_type != 0x18u && unit_type <= 0x1Du)
 			{
-				jump_target = MEM32(MEM8(unit_type + 0x3F918u) * 4u + 0x3F900u);
-				switch (jump_target)
+				switch (unit_type)
 				{
-				case 0x03F56Du:
+				case 0:
 					MEM32(g_esp + 0x10u) = 0x3Bu;
 					break;
-				case 0x03F577u:
+				case 26:
 					MEM32(g_esp + 0x10u) = 0x3Cu;
 					break;
-				case 0x03F581u:
+				case 27:
 					MEM32(g_esp + 0x10u) = 0x3Du;
 					break;
-				case 0x03F58Bu:
+				case 28:
 					MEM32(g_esp + 0x10u) = 0x3Eu;
 					break;
-				case 0x03F595u:
+				case 29:
 					MEM32(g_esp + 0x10u) = 0x3Fu;
 					break;
-				case 0x03F59Du:
+				case 1:
+				case 2:
+				case 3:
+				case 4:
+				case 5:
+				case 6:
+				case 7:
+				case 8:
+				case 9:
+				case 10:
+				case 11:
+				case 12:
+				case 13:
+				case 14:
+				case 15:
+				case 16:
+				case 17:
+				case 18:
+				case 19:
+				case 20:
+				case 21:
+				case 22:
+				case 23:
+				case 24:
+				case 25:
 					break;
 				}
 			}
@@ -4229,10 +4385,18 @@ uint32_t PlayerRespawnUnit(uint32_t eax, uint32_t ebx, uint32_t ebp, uint32_t es
 					eax_2 = ((int32_t)unit_handle >> 11) & 0x7Fu;
 					if (eax_2 <= 0x3Fu)
 					{
-						jump_target_2 = MEM32(MEM8(eax_2 + 0x3F940u) * 4u + 0x3F938u);
-						switch (jump_target_2)
+						switch (eax_2)
 						{
-						case 0x03F67Du:
+						case 0:
+						case 26:
+						case 27:
+						case 28:
+						case 29:
+						case 59:
+						case 60:
+						case 61:
+						case 62:
+						case 63:
 							g_esp = g_esp - 4u;
 							MEM32(g_esp) = chosen_paint;
 							g_esp = g_esp - 4u;
@@ -4240,7 +4404,60 @@ uint32_t PlayerRespawnUnit(uint32_t eax, uint32_t ebx, uint32_t ebp, uint32_t es
 							SkinTextApplyToHandle(MEM32(g_esp), MEM32(g_esp + 4u));
 							g_esp = g_esp + 8u;
 							break;
-						case 0x03F687u:
+						case 1:
+						case 2:
+						case 3:
+						case 4:
+						case 5:
+						case 6:
+						case 7:
+						case 8:
+						case 9:
+						case 10:
+						case 11:
+						case 12:
+						case 13:
+						case 14:
+						case 15:
+						case 16:
+						case 17:
+						case 18:
+						case 19:
+						case 20:
+						case 21:
+						case 22:
+						case 23:
+						case 24:
+						case 25:
+						case 30:
+						case 31:
+						case 32:
+						case 33:
+						case 34:
+						case 35:
+						case 36:
+						case 37:
+						case 38:
+						case 39:
+						case 40:
+						case 41:
+						case 42:
+						case 43:
+						case 44:
+						case 45:
+						case 46:
+						case 47:
+						case 48:
+						case 49:
+						case 50:
+						case 51:
+						case 52:
+						case 53:
+						case 54:
+						case 55:
+						case 56:
+						case 57:
+						case 58:
 							break;
 						}
 					}

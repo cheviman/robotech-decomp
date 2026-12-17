@@ -2258,7 +2258,6 @@ uint32_t AIRequestState(uint32_t result, uint32_t ai, uint32_t next_state)
 uint32_t AIGetStateCategory(uint32_t ai)
 {
 	uint32_t behaviour_instance = 0, entity_ai = 0, state = 0;
-	uint32_t jump_target = 0;
 
 	entity_ai = ai;
 	if (entity_ai == 0u)
@@ -2275,16 +2274,25 @@ uint32_t AIGetStateCategory(uint32_t ai)
 	state = MEM32(behaviour_instance);
 	if (state > 0xDu)
 		return 1u;
-	jump_target = MEM32(MEM8(state + 0x2FB10u) * 4u + 0x2FAFCu);
-	switch (jump_target)
+	switch (state)
 	{
-	case 0x02FAE7u:
+	case 0:
 		return 0u;
-	case 0x02FAEAu:
+	case 2:
+	case 3:
+	case 8:
+	case 9:
 		return 2u;
-	case 0x02FAF0u:
+	case 4:
+	case 5:
+	case 6:
+	case 12:
 		return 3u;
-	case 0x02FAF6u:
+	case 1:
+	case 7:
+	case 10:
+	case 11:
+	case 13:
 		return 1u;
 	}
 	unreachable();
@@ -2491,7 +2499,6 @@ void gcAIDataReadRules(uint32_t file)
 	gcAIDataReadRules_Locals *local = NULL;
 	uint32_t ai_action_function_index = 0, ai_condition_function_index = 0, ai_rule_index = 0, ai_rule_offset = 0, condition_index = 0, condition_read = 0, frame = 0, rule_read = 0, stream = 0, tag = 0;
 	uint32_t file_2 = 0;
-	uint32_t jump_target = 0;
 
 	g_esp = g_esp - 0x18u;
 	frame = g_esp;
@@ -2514,10 +2521,9 @@ void gcAIDataReadRules(uint32_t file)
 				tag -= 0xC8u;
 				if (tag > 0xDu)
 					break;
-				jump_target = MEM32(MEM8(tag + 0x30064u) * 4u + 0x30050u);
-				switch (jump_target)
+				switch (tag)
 				{
-				case 0x02FE95u:
+				case 0:
 					rule_read = 0u;
 					vcFileReadU32(stream, AIRules((uint32_t)AIRuleCount));
 					ai_rule_offset = AIRuleCount * 0xB0u;
@@ -2533,7 +2539,7 @@ void gcAIDataReadRules(uint32_t file)
 					vcFileReadBytes(stream, AIRule_name_VA(AIRules((uint32_t)AIRuleCount)), 0x32u);
 					vcFileReadU32(stream, AIRule_period_VA(AIRules((uint32_t)AIRuleCount)));
 					break;
-				case 0x02FF56u:
+				case 7:
 					if (rule_read != 0u)
 					{
 						ai_rule_index = AIRuleCount;
@@ -2547,7 +2553,7 @@ void gcAIDataReadRules(uint32_t file)
 						}
 					}
 					break;
-				case 0x02FF87u:
+				case 8:
 					AIConditionClear(frame + 4u);
 					condition_read = 0u;
 					vcFileReadU32(stream, frame + 4u);
@@ -2562,7 +2568,7 @@ void gcAIDataReadRules(uint32_t file)
 						condition_read = 1u;
 					}
 					break;
-				case 0x02FFF0u:
+				case 13:
 					if (condition_read != 0u)
 					{
 						condition_index = AIConditionsAdd(frame + 4u);
@@ -2570,7 +2576,16 @@ void gcAIDataReadRules(uint32_t file)
 							AIRuleAddCondition(AIRules((uint32_t)AIRuleCount), condition_index * 5u * 4u + AIConditions_VA);
 					}
 					break;
-				case 0x030047u:
+				case 1:
+				case 2:
+				case 3:
+				case 4:
+				case 5:
+				case 6:
+				case 9:
+				case 10:
+				case 11:
+				case 12:
 					g_esp = g_esp + 0x18u;
 					return;
 				}
