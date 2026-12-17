@@ -1138,6 +1138,8 @@ DEFAULT_THREADS = 1 if getattr(sys, "_is_gil_enabled", lambda: True)() else min(
 THREADS = DEFAULT_THREADS
 SLOT_RULES = True       # --no-slot-names turns it off: a stack slot the other rules leave as stack_N is named by its
                         # stores and reads (slot_names.py)
+SLOT_SPLIT = True       # --no-slot-split turns it off: a stack slot the code uses again for another value is a variable
+                        # for each web, each named on its own (the core's slot_webs.py, an option only this turns on)
 HINT_STATS = False      # --hint-stats: print what named the locals, and why the rest are not (X86Writer.local_hint)
 TYPED_LOCALS = True     # --register-names turns it off: a local is named by the field it is read from or the structure
                         # it points at (what the typing notes: tools/console/x86/emit.py, X86Writer.local_hint), not by
@@ -1161,7 +1163,8 @@ def analysis_key(for_build, refused):
                os.path.join(tools, "core", "decompiler", "cprint.py"),
                os.path.join(tools, "console", "x86", "worked_out.py"), os.path.join(tools, "console", "x86", "slot_names.py"),
                os.path.join(tools, "console", "x86", "x87_names.py"), os.path.join(tools, "console", "x86", "constant_reads.py"),
-               os.path.join(tools, "console", "x86", "webs.py"), os.path.join(tools, "console", "x86", "byte_switches.py")}
+               os.path.join(tools, "console", "x86", "webs.py"), os.path.join(tools, "console", "x86", "byte_switches.py"),
+               os.path.join(tools, "core", "decompiler", "slot_webs.py")}
     # of this file, what the analysis is made of: all of it down to where the writing of the C starts
     own = open(os.path.abspath(__file__), encoding="utf-8").read()
     digest.update(own[:own.index("\ndef pointer_fields(")].encode())
@@ -1495,6 +1498,11 @@ def write_once(out_dir, for_build, refused):
     emitter.comments = dict(sym["comments"])
     scoped.run(list(built), lambda entry: structure.split_loop_entries(built[entry], (live_after[entry], fields[entry])),
                THREADS)
+    from decompiler import slot_webs     # (here, not at the top: what this file is before pointer_fields is the key)
+    slot_webs.SPLIT = SLOT_SPLIT
+    split = slot_webs.split_all(built, lambda work: scoped.run(list(built), work, THREADS))
+    stage("the stack slots used again split into their webs (%d slots; left whole: %s)" % (
+        split, ", ".join("%s %d" % item for item in slot_webs.LEFT.most_common()) or "none"))
     texts, problems = {}, collections.Counter()
     examples = {}
 
@@ -1829,11 +1837,14 @@ def main():
                         help="an indexed access into a typed record's array left by its address (to compare)")
     parser.add_argument("--no-slot-names", action="store_true",
                         help="build/write: the stack slots the other rules leave keep stack_N (slot_names.py's rules off)")
+    parser.add_argument("--no-slot-split", action="store_true",
+                        help="build/write: a stack slot used again for another value stays one variable (slot_webs.py off)")
     parser.add_argument("--hint-stats", action="store_true",
                         help="after the writing, how many locals each rule named and why the others were not")
     args = parser.parse_args()
-    global FRESH, ONLY, FRAMES, THREADS, TYPED_LOCALS, TYPED_DEFS, TYPED_INDEXED, HINT_STATS, SLOT_RULES
+    global FRESH, ONLY, FRAMES, THREADS, TYPED_LOCALS, TYPED_DEFS, TYPED_INDEXED, HINT_STATS, SLOT_RULES, SLOT_SPLIT
     HINT_STATS = args.hint_stats
+    SLOT_SPLIT = not args.no_slot_split
     SLOT_RULES = not args.no_slot_names
     FRESH = args.fresh
     THREADS = max(1, args.threads)

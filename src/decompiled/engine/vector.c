@@ -2115,7 +2115,7 @@ void QuaternionSlerp(uint32_t result, uint32_t from, uint32_t to, uint32_t facto
 {
 	uint32_t quaternion = 0, quaternion_2 = 0, quaternion_3 = 0, quaternion_4 = 0;
 	uint32_t stack_14 = 0, from_2 = 0, result_2 = 0;
-	float stack = 0, stack_8 = 0, stack_C = 0, stack_10 = 0, stack_18 = 0;
+	float stack = 0, stack_8 = 0, stack_C = 0, stack_10 = 0, dot_2 = 0, stack_14_2 = 0, stack_18 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, x = 0, y = 0, z = 0, t1 = 0, t2 = 0, t3 = 0;
 
 	result_2 = result;
@@ -2123,14 +2123,14 @@ void QuaternionSlerp(uint32_t result, uint32_t from, uint32_t to, uint32_t facto
 	quaternion = from;
 	quaternion_2 = to;
 	t1 = x87_round((double)Quaternion_w(quaternion) * (double)Quaternion_w(quaternion_2));
-	stack_18 = (float)x87_round(x87_round((double)Quaternion_x(quaternion) * (double)Quaternion_x(quaternion_2)) + x87_round(t1 + x87_round(x87_round((double)Quaternion_z(quaternion) * (double)Quaternion_z(quaternion_2)) + x87_round((double)Quaternion_y(quaternion) * (double)Quaternion_y(quaternion_2)))));
-	stack_14 = float_to_bits(stack_18);
-	if (!(stack_18 >= 1.0))
+	dot_2 = (float)x87_round(x87_round((double)Quaternion_x(quaternion) * (double)Quaternion_x(quaternion_2)) + x87_round(t1 + x87_round(x87_round((double)Quaternion_z(quaternion) * (double)Quaternion_z(quaternion_2)) + x87_round((double)Quaternion_y(quaternion) * (double)Quaternion_y(quaternion_2)))));
+	stack_14 = float_to_bits(dot_2);
+	if (!(dot_2 >= 1.0))
 	{
-		if (!(stack_18 >= 0.70710677f))
+		if (!(dot_2 >= 0.70710677f))
 		{
 			quaternion_3 = to;
-			if (!(stack_18 < 0.0f))
+			if (!(dot_2 < 0.0f))
 			{
 				stack_10 = Quaternion_x(quaternion_3);
 				stack_C = Quaternion_y(quaternion_3);
@@ -2139,7 +2139,7 @@ void QuaternionSlerp(uint32_t result, uint32_t from, uint32_t to, uint32_t facto
 			}
 			else
 			{
-				stack_14 = float_to_bits(-stack_18);
+				stack_14 = float_to_bits(-dot_2);
 				stack_10 = (float)-(double)Quaternion_x(quaternion_3);
 				stack_C = (float)-(double)Quaternion_y(quaternion_3);
 				stack_8 = (float)-(double)Quaternion_z(quaternion_3);
@@ -2153,10 +2153,10 @@ void QuaternionSlerp(uint32_t result, uint32_t from, uint32_t to, uint32_t facto
 			else
 			{
 				f0_2 = x87_CIacos(0x115B3Au, x87_float(stack_14));
-				stack_14 = float_to_bits((float)f0_2);
+				stack_14_2 = (float)f0_2;
 				stack_18 = (float)x87_round(1.0 / x87_sin(f0_2));
-				f0_2 = x87_round(x87_sin(x87_round(x87_round(1.0 - x87_float(factor)) * x87_float(stack_14))) * stack_18);
-				f1 = x87_round(x87_sin(x87_round(x87_float(stack_14) * x87_float(factor))) * stack_18);
+				f0_2 = x87_round(x87_sin(x87_round(x87_round(1.0 - x87_float(factor)) * stack_14_2)) * stack_18);
+				f1 = x87_round(x87_sin(x87_round(stack_14_2 * x87_float(factor))) * stack_18);
 			}
 			quaternion_3 = from;
 			quaternion_2 = result;
@@ -2169,11 +2169,11 @@ void QuaternionSlerp(uint32_t result, uint32_t from, uint32_t to, uint32_t facto
 		}
 		if (!(x87_float(factor) < 0.5))
 		{
-			f0 = QuaternionSlerpEase(float_to_bits((float)x87_round(1.0 - x87_float(factor))), float_to_bits(stack_18));
+			f0 = QuaternionSlerpEase(float_to_bits((float)x87_round(1.0 - x87_float(factor))), float_to_bits(dot_2));
 			f0 = x87_round(1.0 - f0);
 		}
 		else
-			f0 = QuaternionSlerpEase(factor, float_to_bits(stack_18));
+			f0 = QuaternionSlerpEase(factor, float_to_bits(dot_2));
 		quaternion_2 = from_2;
 		f1 = x87_round(1.0 - f0);
 		quaternion_3 = result_2;

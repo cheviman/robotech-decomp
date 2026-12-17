@@ -136,12 +136,12 @@ uint32_t vcSceneObjectEnterBoundsTree(uint32_t arg0)
 {
 	vcSceneObjectEnterBoundsTree_Locals *local = NULL;
 	uint32_t bounds_entry = 0, eax = 0, first_survivor_count = 0, frame = 0, light_count = 0, object_handle = 0, scene_object = 0, second_light_count = 0, second_lights = 0, second_list = 0, surviving_count = 0, vc_scene_object_type = 0;
-	uint32_t stack = 0;
+	uint32_t saved_arg0 = 0, surviving_count_2 = 0;
 
 	g_esp = g_esp - 0x10u;
 	frame = g_esp;
 	local = (vcSceneObjectEnterBoundsTree_Locals *)XBOX_PTR(frame);
-	stack = arg0;
+	saved_arg0 = arg0;
 	object_handle = arg0;
 	second_light_count = 0u;
 	vc_scene_object_type = (object_handle >> 16) * 5u * 8u + vcSceneObjectTypes_VA;
@@ -161,23 +161,23 @@ uint32_t vcSceneObjectEnterBoundsTree(uint32_t arg0)
 	eax = vcSceneObjectType_lights(vc_scene_object_type);
 	if (eax != 0u)
 	{
-		eax = x86_icall(eax, 0x001193E6u, 0x001193E8u, 2, stack, frame);
+		eax = x86_icall(eax, 0x001193E6u, 0x001193E8u, 2, saved_arg0, frame);
 		light_count = eax;
 	}
 	second_lights = vcSceneObjectType_second_lights(vc_scene_object_type);
 	if (second_lights != 0u)
 	{
-		eax = x86_icall(second_lights, 0x001193FEu, 0x00119400u, 2, stack, frame + 4u);
+		eax = x86_icall(second_lights, 0x001193FEu, 0x00119400u, 2, saved_arg0, frame + 4u);
 		second_light_count = eax;
 	}
 	if (light_count != 0u || second_light_count != 0u)
 	{
 		bounds_entry = MEM32(scene_object + 0xB4u);
 		surviving_count = ObjectArrayFilterValidObjects(light_count, local->at_0, bounds_entry);
-		stack = surviving_count;
+		surviving_count_2 = surviving_count;
 		surviving_count = ObjectArrayFilterValidObjects(second_light_count, local->at_4, bounds_entry);
 		second_list = local->at_4;
-		first_survivor_count = stack;
+		first_survivor_count = surviving_count_2;
 		eax = SceneGraphCollectObjectsWithTransform(scene_object, scene_object + 0x24u, scene_object + 0x60u, bounds_entry, light_count - first_survivor_count, local->at_0 + first_survivor_count * 4u, second_light_count - surviving_count, second_list + surviving_count * 4u, first_survivor_count, local->at_0, surviving_count, second_list, 1u, frame + 0xCu, frame + 8u);
 	}
 	g_esp = g_esp + 0x10u;
