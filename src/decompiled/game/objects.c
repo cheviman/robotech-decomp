@@ -8360,7 +8360,7 @@ void LightNodeDraw(uint32_t light_node, uint32_t data, uint32_t draw_data)
 	}
 	else
 		ebp = vcObjectCacheData;
-	edi = (((((uint8_t)x87_ftol(x87_round(FLOAT_AT(ebp) * 255.0)) | 0xFFFFFF00u) << 8) | (uint8_t)x87_ftol(x87_round(FLOAT_AT(ebp + 4u) * 255.0))) << 8) | (uint8_t)x87_ftol(x87_round(FLOAT_AT(ebp + 8u) * 255.0));
+	edi = (((((uint8_t)x87_ftol(x87_round((double)vcLight_colour(ebp)[0] * 255.0)) | 0xFFFFFF00u) << 8) | (uint8_t)x87_ftol(x87_round((double)vcLight_colour(ebp)[1] * 255.0))) << 8) | (uint8_t)x87_ftol(x87_round((double)vcLight_colour(ebp)[2] * 255.0));
 	if ((MEM8(vcLight_flags_VA(ebp)) & 8u) == 0u)
 	{
 		local->at_0[0] = 0u;
@@ -8386,7 +8386,7 @@ void LightNodeDraw(uint32_t light_node, uint32_t data, uint32_t draw_data)
 			edx = local->at_C[2];
 			local->at_0[0] = local->at_C[0];
 			local->at_0[1] = ecx;
-			radius = MEM32(ebp + 0x18u);
+			radius = vcLight_radius_BITS(ebp);
 			local->at_0[2] = edx;
 			NodeDrawCircle(draw_data_2, center, radius, edi, frame, &ignored, &ignored_2);
 			t2 = stack_80;

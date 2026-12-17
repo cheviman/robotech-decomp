@@ -14,15 +14,15 @@
    command, arg2 and a packed count/size header, and returns the following write pointer. */
 uint32_t D3DBeginPushBlock(uint32_t vertex_count, uint32_t vertex_size, uint32_t primitive_type)
 {
-	uint32_t eax = 0, esi = 0;
+	uint32_t dword_count = 0, push_data = 0;
 
-	esi = (int32_t)(vertex_count * vertex_size) >> 2;
-	eax = x86_call(D3DDevice_BeginPush_4, 0x0010CF46u, 1, esi + 5u);
-	MEM32(eax + 8u) = (esi << 18) + 0x40001818u;
-	MEM32(eax) = 0x417FCu;
-	MEM32(eax + 4u) = primitive_type;
-	eax += 0xCu;
-	return eax;
+	dword_count = (int32_t)(vertex_count * vertex_size) >> 2;
+	push_data = x86_call(D3DDevice_BeginPush_4, 0x0010CF46u, 1, dword_count + 5u);
+	MEM32(push_data + 8u) = (dword_count << 18) + 0x40001818u;
+	MEM32(push_data) = 0x417FCu;
+	MEM32(push_data + 4u) = primitive_type;
+	push_data += 0xCu;
+	return push_data;
 }
 
 /* One sentence: ends the push buffer started by D3DBeginPushBlock by writing the 0x417FC command and a
@@ -55,63 +55,63 @@ void ObjectListsReset(uint32_t camera)
 
 /* grows the per-index array at arg0+arg1*4 (count at 0x2D0, capacity at 0x2D8, data at 0x2E0, pointer
    array at 0x2E8) with crt_calloc/crt_free and returns the new 0x5C-byte, zeroed element. */
-uint32_t ArrayAppendSlot(uint32_t edx, uint32_t arg0, uint32_t list_index)
+uint32_t ArrayAppendSlot(uint32_t edx, uint32_t camera, uint32_t list_index)
 {
-	uint8_t eax_2 = 0;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx_2 = 0, esi = 0, list_index_2 = 0;
-	uint32_t saved_eax = 0, saved_eax_2 = 0, stack = 0;
+	uint8_t size_low_byte = 0;
+	uint32_t camera_2 = 0, capacity = 0, list_index_2 = 0, new_capacity = 0, new_records = 0, new_records_2 = 0, new_sorted = 0, old_records = 0, old_sorted = 0, records = 0, records_size = 0, slot = 0;
+	uint32_t slot_2 = 0, new_sorted_2 = 0, stack = 0;
 
-	ebx = arg0;
+	camera_2 = camera;
 	list_index_2 = list_index;
-	eax = MEM32(ebx + list_index_2 * 4u + 0x2D0u);
-	ecx = MEM32(ebx + list_index_2 * 4u + 0x2D8u);
-	saved_eax = eax;
-	if (eax != ecx)
+	slot = MEM32(camera_2 + list_index_2 * 4u + 0x2D0u);
+	capacity = MEM32(camera_2 + list_index_2 * 4u + 0x2D8u);
+	slot_2 = slot;
+	if (slot != capacity)
 	{
-		ecx = MEM32(ebx + list_index_2 * 4u + 0x2E0u);
-		MEM32(ebx + list_index_2 * 4u + 0x2D0u) = MEM32(ebx + list_index_2 * 4u + 0x2D0u) + 1u;
-		eax = eax * 0x5Cu + ecx;
-		return eax;
+		records = MEM32(camera_2 + list_index_2 * 4u + 0x2E0u);
+		MEM32(camera_2 + list_index_2 * 4u + 0x2D0u) = MEM32(camera_2 + list_index_2 * 4u + 0x2D0u) + 1u;
+		slot = slot * 0x5Cu + records;
+		return slot;
 	}
-	if (ecx == 0u)
+	if (capacity == 0u)
 	{
 		stack = 0x400u;
-		esi = 0x400u;
+		new_capacity = 0x400u;
 	}
 	else
 	{
-		esi = ecx * 2u;
-		stack = esi;
+		new_capacity = capacity * 2u;
+		stack = new_capacity;
 	}
 	g_edx = edx;
-	x86_call(crt_calloc, 0x00112F5Au, 2, esi, 0x5Cu);
-	eax = g_eax;
+	x86_call(crt_calloc, 0x00112F5Au, 2, new_capacity, 0x5Cu);
+	new_records = g_eax;
 	edx = g_edx;
-	edi = eax;
+	new_records_2 = new_records;
 	g_edx = edx;
-	x86_call(crt_calloc, 0x00112F68u, 2, esi, 4u);
-	eax = g_eax;
+	x86_call(crt_calloc, 0x00112F68u, 2, new_capacity, 4u);
+	new_sorted = g_eax;
 	edx = g_edx;
-	esi = MEM32(ebx + list_index_2 * 4u + 0x2E0u);
-	ecx = MEM32(ebx + list_index_2 * 4u + 0x2D8u) * 0x5Cu;
-	saved_eax_2 = eax;
-	eax_2 = (uint8_t)ecx;
-	ecx = ecx >> 2;
-	x86_rep_movs32(edi, esi, ecx);
-	x86_rep_movs8(edi + ecx * 4u, esi + ecx * 4u, eax_2 & 3u);
+	old_records = MEM32(camera_2 + list_index_2 * 4u + 0x2E0u);
+	records_size = MEM32(camera_2 + list_index_2 * 4u + 0x2D8u) * 0x5Cu;
+	new_sorted_2 = new_sorted;
+	size_low_byte = (uint8_t)records_size;
+	records_size = records_size >> 2;
+	x86_rep_movs32(new_records_2, old_records, records_size);
+	x86_rep_movs8(new_records_2 + records_size * 4u, old_records + records_size * 4u, size_low_byte & 3u);
 	g_edx = edx;
-	x86_call(crt_free, 0x00112F98u, 1, MEM32(ebx + list_index_2 * 4u + 0x2E0u));
-	edx_2 = MEM32(ebx + list_index_2 * 4u + 0x2E8u);
-	g_edx = edx_2;
-	x86_call(crt_free, 0x00112FA5u, 1, edx_2);
-	MEM32(ebx + list_index_2 * 4u + 0x2E0u) = edi;
-	eax = saved_eax;
-	MEM32(ebx + list_index_2 * 4u + 0x2E8u) = saved_eax_2;
-	MEM32(ebx + list_index_2 * 4u + 0x2D8u) = stack;
-	ecx = MEM32(ebx + list_index_2 * 4u + 0x2E0u);
-	MEM32(ebx + list_index_2 * 4u + 0x2D0u) = MEM32(ebx + list_index_2 * 4u + 0x2D0u) + 1u;
-	eax = eax * 0x5Cu + ecx;
-	return eax;
+	x86_call(crt_free, 0x00112F98u, 1, MEM32(camera_2 + list_index_2 * 4u + 0x2E0u));
+	old_sorted = MEM32(camera_2 + list_index_2 * 4u + 0x2E8u);
+	g_edx = old_sorted;
+	x86_call(crt_free, 0x00112FA5u, 1, old_sorted);
+	MEM32(camera_2 + list_index_2 * 4u + 0x2E0u) = new_records_2;
+	slot = slot_2;
+	MEM32(camera_2 + list_index_2 * 4u + 0x2E8u) = new_sorted_2;
+	MEM32(camera_2 + list_index_2 * 4u + 0x2D8u) = stack;
+	records = MEM32(camera_2 + list_index_2 * 4u + 0x2E0u);
+	MEM32(camera_2 + list_index_2 * 4u + 0x2D0u) = MEM32(camera_2 + list_index_2 * 4u + 0x2D0u) + 1u;
+	slot = slot * 0x5Cu + records;
+	return slot;
 }
 
 /* Sets the screen time to vcGameTime, sets the viewport with vcScreenSetViewport, calls ViewTransformSet
@@ -202,11 +202,11 @@ void LineVerticesDrawTransformed(uint32_t line_start, uint32_t line_end, uint32_
    TransformSetOrDefault, then draws the line list with DrawLineList. */
 void LineListDrawTransformed(uint32_t line_segment, uint32_t line_color, uint32_t end_color, uint32_t rotation, uint32_t translation)
 {
-	uint32_t ecx = 0, rotation_2 = 0, translation_2 = 0;
-	uint32_t line_color_2 = 0, line_segment_2 = 0;
+	uint32_t line_color_2 = 0, rotation_2 = 0, translation_2 = 0;
+	uint32_t line_color_3 = 0, line_segment_2 = 0;
 
 	line_segment_2 = line_segment;
-	line_color_2 = line_color;
+	line_color_3 = line_color;
 	rotation_2 = rotation;
 	if (rotation_2 != 0u)
 	{
@@ -215,13 +215,13 @@ void LineListDrawTransformed(uint32_t line_segment, uint32_t line_color, uint32_
 			TransformSetOrDefault(0u);
 		else
 			RenderDeviceSetTransformFromRotationAndTranslation(rotation_2, translation_2);
-		ecx = line_color_2;
-		DrawLineList(ecx, line_segment_2, ecx, end_color);
+		line_color_2 = line_color_3;
+		DrawLineList(line_color_2, line_segment_2, line_color_2, end_color);
 		return;
 	}
 	TransformSetOrDefault(0u);
-	ecx = line_color_2;
-	DrawLineList(ecx, line_segment_2, ecx, end_color);
+	line_color_2 = line_color_3;
+	DrawLineList(line_color_2, line_segment_2, line_color_2, end_color);
 }
 
 /* Sets the transform from arg3/arg4 with RenderDeviceSetTransformFromRotationAndTranslation or
@@ -424,21 +424,21 @@ uint32_t vcRenderInit(void)
    calls and TextureStageStateSet, then calls LightStateArrayClear. */
 uint32_t RenderStatesApplyCached(void)
 {
-	uint32_t eax = 0, ecx = 0, edge_anti_alias = 0, edx = 0, multi_sample_mask = 0, tex_coord_index = 0, z_bias = 0;
+	uint32_t dirty_flags = 0, dirty_flags_2 = 0, edge_anti_alias = 0, fog_enable = 0, multi_sample_mask = 0, tex_coord_index = 0, z_bias = 0;
 	uint32_t t1 = 0;
 
 	t1 = LevelFogOn;
-	eax = vcRenderStates(92);
+	fog_enable = vcRenderStates(92);
 	if (t1 == 0u)
 	{
-		if (eax != 0u)
+		if (fog_enable != 0u)
 		{
 			vcRenderStates(92) = 0u;
 			D3D__RenderState(92) = 0u;
 			D3D__DirtyFlags = D3D__DirtyFlags | 0x2000u;
 		}
 	}
-	else if (eax != 1u)
+	else if (fog_enable != 1u)
 	{
 		vcRenderStates(92) = 1u;
 		D3D__RenderState(92) = 1u;
@@ -456,33 +456,33 @@ uint32_t RenderStatesApplyCached(void)
 	g_ecx = 0x40304u;
 	g_edx = vcRenderStates(59);
 	x86_call(D3DDevice_SetRenderState_Simple, 0x001172DCu, 0);
-	ecx = D3D__DirtyFlags;
+	dirty_flags = D3D__DirtyFlags;
 	D3D__RenderState(92) = vcRenderStates(92);
 	edge_anti_alias = vcRenderStates(151);
-	D3D__DirtyFlags = ecx | 0x2000u;
+	D3D__DirtyFlags = dirty_flags | 0x2000u;
 	x86_call(D3DDevice_SetRenderState_EdgeAntiAlias, 0x00117303u, 1, edge_anti_alias);
 	x86_call(D3DDevice_SetRenderState_StencilEnable, 0x0011730Eu, 1, vcRenderStates(144));
-	edx = D3D__DirtyFlags;
+	dirty_flags_2 = D3D__DirtyFlags;
 	D3D__RenderState(102) = vcRenderStates(102);
 	multi_sample_mask = vcRenderStates(153);
-	D3D__DirtyFlags = edx | 0x1200u;
+	D3D__DirtyFlags = dirty_flags_2 | 0x1200u;
 	x86_call(D3DDevice_SetRenderState_MultiSampleMask, 0x00117335u, 1, multi_sample_mask);
 	x86_call(D3DDevice_SetRenderState_LogicOp, 0x00117340u, 1, vcRenderStates(150));
 	g_ecx = 0x40358u;
 	g_edx = vcRenderStates(67);
 	x86_call(D3DDevice_SetRenderState_Simple, 0x00117350u, 0);
 	x86_call(D3DDevice_SetRenderState_YuvEnable, 0x0011735Bu, 1, vcRenderStates(160));
-	edx = D3D__DirtyFlags;
+	dirty_flags_2 = D3D__DirtyFlags;
 	D3D__RenderState(103) = vcRenderStates(103);
 	z_bias = vcRenderStates(149);
-	D3D__DirtyFlags = edx | 0x3000u;
+	D3D__DirtyFlags = dirty_flags_2 | 0x3000u;
 	x86_call(D3DDevice_SetRenderState_ZBias, 0x00117382u, 1, z_bias);
 	TextureStageStateSet(0u, 0xCu);
-	ecx = D3D__DirtyFlags;
+	dirty_flags = D3D__DirtyFlags;
 	D3D__TextureState(14) = vcRenderTextureStageStates(14);
 	D3D__TextureState(16) = vcRenderTextureStageStates(16);
 	tex_coord_index = vcRenderTextureStageStates(28);
-	D3D__DirtyFlags = ecx | 0x800u | 0x800u;
+	D3D__DirtyFlags = dirty_flags | 0x800u | 0x800u;
 	x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x001173C7u, 2, 0u, tex_coord_index);
 	TextureStageStateSet(0u, 0u);
 	TextureStageStateSet(0u, 1u);
@@ -498,7 +498,7 @@ uint32_t RenderStatesApplyCached(void)
    and calls VertexShaderSetCurrent and D3DDevice_SetIndices. */
 void RenderStatesSetDefault(uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t d3_d_dirty_flags = 0, eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, ignored = 0;
+	uint32_t d3_d_dirty_flags = 0, dirty_flags = 0, eax = 0, edi = 0, edx = 0, esi = 0, ignored = 0;
 
 	edi = 1u;
 	if (vcRenderStates(59) != 1u)
@@ -538,34 +538,34 @@ void RenderStatesSetDefault(uint32_t *p_eax, uint32_t *p_ecx)
 		D3D__DirtyFlags = d3_d_dirty_flags;
 		D3D__RenderState(102) = esi;
 	}
-	ecx = vcRenderTextureStageStates(12);
+	dirty_flags = vcRenderTextureStageStates(12);
 	eax = 4u;
-	if (ecx != 4u)
+	if (dirty_flags != 4u)
 	{
-		ecx = D3D__DirtyFlags | 0x800u;
+		dirty_flags = D3D__DirtyFlags | 0x800u;
 		vcRenderTextureStageStates(12) = eax;
-		D3D__DirtyFlags = ecx;
+		D3D__DirtyFlags = dirty_flags;
 		D3D__TextureState(12) = eax;
 	}
 	if (vcRenderTextureStageStates(28) != esi)
 	{
 		vcRenderTextureStageStates(28) = esi;
 		x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x001174F3u, 2, esi, esi);
-		ecx = g_ecx;
+		dirty_flags = g_ecx;
 	}
 	if (vcRenderTextureStageStates(60) != edi)
 	{
 		vcRenderTextureStageStates(60) = edi;
 		x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x00117508u, 2, edi, edi);
-		ecx = g_ecx;
+		dirty_flags = g_ecx;
 	}
-	VertexShaderSetCurrent(0x144u, &ignored, &ecx);
-	g_ecx = ecx;
+	VertexShaderSetCurrent(0x144u, &ignored, &dirty_flags);
+	g_ecx = dirty_flags;
 	x86_call(D3DDevice_SetIndices, 0x0011751Cu, 2, esi, esi);
 	eax = g_eax;
-	ecx = g_ecx;
+	dirty_flags = g_ecx;
 	*p_eax = eax;
-	*p_ecx = ecx;
+	*p_ecx = dirty_flags;
 }
 
 /* Sets vcRenderStates 64 to 1, 59 to 0 and 57 to 0x203 via D3DDevice_SetRenderState_Simple and returns
@@ -673,7 +673,7 @@ void TransformSet(uint32_t matrix, uint32_t transform_type)
    D3DDevice_SetVertexShaderConstant1. */
 uint32_t FogParametersSet(uint32_t fog_start, uint32_t fog_end, uint32_t color)
 {
-	uint32_t color_2 = 0, d3_d_dirty_flags = 0, eax = 0, ecx = 0, fog_end_2 = 0, frame = 0, y = 0;
+	uint32_t clamped_start = 0, color_2 = 0, d3_d_dirty_flags = 0, eax = 0, ecx = 0, fog_end_2 = 0, frame = 0, result = 0, y = 0;
 	uint32_t stack = 0;
 	double f0 = 0;
 
@@ -691,14 +691,14 @@ uint32_t FogParametersSet(uint32_t fog_start, uint32_t fog_end, uint32_t color)
 		vcRenderStates(138) = color_2;
 		x86_call(D3DDevice_SetRenderState_FogColor, 0x00117684u, 1, color_2);
 	}
-	eax = stack;
+	clamped_start = stack;
 	ecx = 0x2000u;
-	if (eax != vcRenderStates(94))
+	if (clamped_start != vcRenderStates(94))
 	{
 		d3_d_dirty_flags = D3D__DirtyFlags | ecx;
-		vcRenderStates(94) = eax;
+		vcRenderStates(94) = clamped_start;
 		D3D__DirtyFlags = d3_d_dirty_flags;
-		D3D__RenderState(94) = eax;
+		D3D__RenderState(94) = clamped_start;
 	}
 	fog_end_2 = fog_end;
 	if (fog_end_2 != vcRenderStates(95))
@@ -729,9 +729,9 @@ uint32_t FogParametersSet(uint32_t fog_start, uint32_t fog_end, uint32_t color)
 	Vector4Set(frame, float_to_bits((float)x87_round(f0 * -1.0)), y, eax, eax);
 	g_ecx = 0x6Au;
 	g_edx = frame;
-	eax = x86_call(D3DDevice_SetVertexShaderConstant1, 0x0011775Du, 0);
+	result = x86_call(D3DDevice_SetVertexShaderConstant1, 0x0011775Du, 0);
 	g_esp = g_esp + 0x10u;
-	return eax;
+	return result;
 }
 
 /* Zeroes a vector with Vector4Set and writes it to vertex shader constant 0x6A with
@@ -754,18 +754,18 @@ void RenderDeviceClearVertexShaderConstant(void)
    D3D__RenderState. */
 uint32_t ColorSetRenderState(uint32_t color)
 {
-	uint32_t color_2 = 0, d3_d_dirty_flags = 0, eax = 0;
+	uint32_t color_2 = 0, d3_d_dirty_flags = 0, packed_color = 0;
 
 	color_2 = color;
-	eax = (((((x87_fist(x87_float(0x437F0000u), 0x20u) << 8) + x87_fist((float)x87_round(FLOAT_AT(color_2) * 255.0), 0x20u)) << 8) + x87_fist((float)x87_round(FLOAT_AT(color_2 + 4u) * 255.0), 0x20u)) << 8) + x87_fist((float)x87_round(FLOAT_AT(color_2 + 8u) * 255.0), 0x20u);
-	if (eax != vcRenderStates(115))
+	packed_color = (((((x87_fist(x87_float(0x437F0000u), 0x20u) << 8) + x87_fist((float)x87_round(FLOAT_AT(color_2) * 255.0), 0x20u)) << 8) + x87_fist((float)x87_round(FLOAT_AT(color_2 + 4u) * 255.0), 0x20u)) << 8) + x87_fist((float)x87_round(FLOAT_AT(color_2 + 8u) * 255.0), 0x20u);
+	if (packed_color != vcRenderStates(115))
 	{
 		d3_d_dirty_flags = D3D__DirtyFlags | 0x1000u;
-		vcRenderStates(115) = eax;
+		vcRenderStates(115) = packed_color;
 		D3D__DirtyFlags = d3_d_dirty_flags;
-		D3D__RenderState(115) = eax;
+		D3D__RenderState(115) = packed_color;
 	}
-	return eax;
+	return packed_color;
 }
 
 /* Clears the device state when vcDevice is set by calling D3DDevice_SetVertexShader,
@@ -1006,7 +1006,7 @@ typedef volatile struct
 void DrawLineVertices(uint32_t start, uint32_t end, uint32_t color, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	DrawLineVertices_Locals *local = NULL;
-	uint32_t edi = 0, esi = 0, frame = 0, ignored = 0, ignored_3 = 0, vertices = 0;
+	uint32_t frame = 0, ignored = 0, ignored_3 = 0, opaque_color = 0, vertex = 0, vertices = 0;
 	uint32_t color_2 = 0, end_2 = 0, start_2 = 0;
 
 	g_esp = g_esp - 4u;
@@ -1019,17 +1019,17 @@ void DrawLineVertices(uint32_t start, uint32_t end, uint32_t color, uint32_t *p_
 	TextureStageBind(0u, 0u, 0u);
 	x86_call(D3DDevice_SetIndices, 0x00117D57u, 2, 0u, 0u);
 	vertices = VertexBufferLockSpace(2u, 2u, frame);
-	esi = vertices;
-	Vector3Copy(esi, start_2);
-	edi = color_2 | 0xFF000000u;
-	MEM32(esi + 0xCu) = edi;
-	MEM32(esi + 0x10u) = 0u;
-	MEM32(esi + 0x14u) = 0u;
-	esi += 0x18u;
-	Vector3Copy(esi, end_2);
-	MEM32(esi + 0xCu) = edi;
-	MEM32(esi + 0x10u) = 0u;
-	MEM32(esi + 0x14u) = 0u;
+	vertex = vertices;
+	Vector3Copy(vertex, start_2);
+	opaque_color = color_2 | 0xFF000000u;
+	MEM32(vertex + 0xCu) = opaque_color;
+	MEM32(vertex + 0x10u) = 0u;
+	MEM32(vertex + 0x14u) = 0u;
+	vertex += 0x18u;
+	Vector3Copy(vertex, end_2);
+	MEM32(vertex + 0xCu) = opaque_color;
+	MEM32(vertex + 0x10u) = 0u;
+	MEM32(vertex + 0x14u) = 0u;
 	DoNothing();
 	VertexBufferSetStream(2u);
 	RenderMaterialBind(0u, 0u, &ignored, &ignored_3);
@@ -1049,7 +1049,7 @@ typedef volatile struct
 void DrawLineList(uint32_t ecx, uint32_t segment, uint32_t color, uint32_t end_color)
 {
 	DrawLineList_Locals *local = NULL;
-	uint32_t edi = 0, esi = 0, frame = 0, ignored = 0, ignored_3 = 0, vertices = 0;
+	uint32_t frame = 0, ignored = 0, ignored_3 = 0, line_segment = 0, vertex = 0, vertices = 0;
 	uint32_t end_color_2 = 0, color_2 = 0, segment_2 = 0;
 
 	g_esp = g_esp - 4u;
@@ -1062,17 +1062,17 @@ void DrawLineList(uint32_t ecx, uint32_t segment, uint32_t color, uint32_t end_c
 	TextureStageBind(0u, 0u, 0u);
 	x86_call(D3DDevice_SetIndices, 0x00117DE7u, 2, 0u, 0u);
 	vertices = VertexBufferLockSpace(2u, 2u, frame);
-	edi = segment_2;
-	esi = vertices;
-	Vector3Copy(esi, edi);
-	MEM32(esi + 0xCu) = color_2 | 0xFF000000u;
-	MEM32(esi + 0x10u) = 0u;
-	MEM32(esi + 0x14u) = 0u;
-	esi += 0x18u;
-	Vector3AddScaled(esi, edi, edi + 0xCu, MEM32(edi + 0x18u));
-	MEM32(esi + 0xCu) = end_color_2 | 0xFF000000u;
-	MEM32(esi + 0x10u) = 0u;
-	MEM32(esi + 0x14u) = 0u;
+	line_segment = segment_2;
+	vertex = vertices;
+	Vector3Copy(vertex, line_segment);
+	MEM32(vertex + 0xCu) = color_2 | 0xFF000000u;
+	MEM32(vertex + 0x10u) = 0u;
+	MEM32(vertex + 0x14u) = 0u;
+	vertex += 0x18u;
+	Vector3AddScaled(vertex, line_segment, line_segment + 0xCu, Ray_length_BITS(line_segment));
+	MEM32(vertex + 0xCu) = end_color_2 | 0xFF000000u;
+	MEM32(vertex + 0x10u) = 0u;
+	MEM32(vertex + 0x14u) = 0u;
 	DoNothing();
 	VertexBufferSetStream(2u);
 	RenderMaterialBind(0u, 0u, &ignored, &ignored_3);
@@ -1090,7 +1090,7 @@ typedef volatile struct
 void DrawIndexedLineList(uint32_t box, uint32_t color, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	DrawIndexedLineList_Locals *local = NULL;
-	uint32_t box_edge_corner_entry = 0, ebx = 0, esi = 0, frame = 0, ignored = 0, ignored_3 = 0, vertices = 0;
+	uint32_t box_edge_corner_entry = 0, frame = 0, ignored = 0, ignored_3 = 0, line_color = 0, v_cursor = 0, vertices = 0;
 	uint32_t color_2 = 0;
 
 	g_esp = g_esp - 0x64u;
@@ -1101,17 +1101,17 @@ void DrawIndexedLineList(uint32_t box, uint32_t color, uint32_t *p_eax, uint32_t
 	TextureStageBind(0u, 0u, 0u);
 	x86_call(D3DDevice_SetIndices, 0x00117E98u, 2, 0u, 0u);
 	vertices = VertexBufferLockSpace(2u, 0x18u, frame);
-	ebx = color_2;
+	line_color = color_2;
 	box_edge_corner_entry = BoxEdgeCorners_VA;
-	esi = vertices + 0x14u;
+	v_cursor = vertices + 0x14u;
 	do
 	{
-		Vector3Copy(esi - 0x14u, frame + 4u + (int16_t)MEM16(box_edge_corner_entry) * 3u * 4u);
-		MEM32(esi - 4u) = 0u;
-		MEM32(esi) = 0u;
-		MEM32(esi - 8u) = ebx;
+		Vector3Copy(v_cursor - 0x14u, frame + 4u + (int16_t)MEM16(box_edge_corner_entry) * 3u * 4u);
+		MEM32(v_cursor - 4u) = 0u;
+		MEM32(v_cursor) = 0u;
+		MEM32(v_cursor - 8u) = line_color;
 		box_edge_corner_entry += 2u;
-		esi += 0x18u;
+		v_cursor += 0x18u;
 	} while ((int32_t)box_edge_corner_entry < 0x1B9DE8);
 	DoNothing();
 	VertexBufferSetStream(2u);
@@ -1125,175 +1125,175 @@ void DrawIndexedLineList(uint32_t box, uint32_t color, uint32_t *p_eax, uint32_t
 /* Reads the alpha at ecx+0x20 and the material's floats/flags at eax, packs an ARGB texture factor, and
    applies it by setting the texture stage states through vcRenderTextureStageStates and the texture
    factor via vcRenderStates(148) and D3DDevice_SetRenderState_TextureFactor, tracking D3D__DirtyFlags. */
-void RenderMaterialSetTextureFactor(uint32_t *p_eax, uint32_t *p_ecx)
+void RenderMaterialSetTextureFactor(uint32_t *p_material, uint32_t *p_material_instance)
 {
-	uint32_t eax = *p_eax;
-	uint32_t ecx = *p_ecx;
-	uint16_t edx = 0;
-	uint32_t d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, eax_2 = 0, ebx = 0, edx_2 = 0, esi = 0;
-	uint32_t stack_8 = 0, stack_C = 0, stack_10 = 0, stack_14 = 0;
+	uint32_t material = *p_material;
+	uint32_t material_instance = *p_material_instance;
+	uint16_t flags = 0;
+	uint32_t blue = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, eax = 0, ebx = 0, green = 0, texture_factor = 0;
+	uint32_t stack_8 = 0, stack_C = 0, stack_10 = 0, blue_2 = 0;
 	float stack = 0;
-	double f0 = 0;
+	double alpha = 0;
 
-	if (ecx != 0u)
+	if (material_instance != 0u)
 	{
 		ebx = 1u;
-		if ((1u & MEM8(ecx + 4u)) == 0u)
+		if ((1u & MEM8(MaterialInstance_flags_VA(material_instance))) == 0u)
 		{
-			*p_eax = eax;
-			*p_ecx = ecx;
+			*p_material = material;
+			*p_material_instance = material_instance;
 			return;
 		}
-		f0 = FLOAT_AT(ecx + 0x20u);
-		if (eax == 0u)
+		alpha = (double)MaterialInstance_alpha(material_instance);
+		if (material == 0u)
 		{
-			stack_8 = x87_fist((float)x87_round(f0 * 255.0), 0x20u);
+			stack_8 = x87_fist((float)x87_round(alpha * 255.0), 0x20u);
 			stack_C = x87_fist(x87_float(0x437F0000u), 0x20u);
 			stack_10 = x87_fist(x87_float(0x437F0000u), 0x20u);
-			stack_14 = x87_fist(x87_float(0x437F0000u), 0x20u);
-			esi = stack_8;
-			edx_2 = stack_10;
-			eax_2 = stack_14;
+			blue_2 = x87_fist(x87_float(0x437F0000u), 0x20u);
+			texture_factor = stack_8;
+			green = stack_10;
+			blue = blue_2;
 		}
 		else
 		{
-			edx = (uint16_t)MEM32(eax + 0x34u);
-			f0 = FLOAT_AT(ecx + 0x20u);
-			if ((edx & 0x40u) == 0u)
+			flags = (uint16_t)vcMaterial_flags(material);
+			alpha = (double)MaterialInstance_alpha(material_instance);
+			if ((flags & 0x40u) == 0u)
 			{
-				stack = (float)x87_round(f0 * 255.0);
-				if ((ebx & MEM8(eax + 0x38u)) == 0u)
+				stack = (float)x87_round(alpha * 255.0);
+				if ((ebx & MEM8(vcMaterial_white_VA(material))) == 0u)
 				{
 					stack_8 = x87_fist(stack, 0x20u);
-					stack_C = x87_fist((float)x87_round(FLOAT_AT(eax) * 255.0), 0x20u);
-					stack_10 = x87_fist((float)x87_round(FLOAT_AT(eax + 4u) * 255.0), 0x20u);
-					stack_14 = x87_fist((float)x87_round(FLOAT_AT(eax + 8u) * 255.0), 0x20u);
-					esi = stack_8;
-					edx_2 = stack_10;
-					eax_2 = stack_14;
+					stack_C = x87_fist((float)x87_round((double)ColorRGB_red(vcMaterial_diffuse_VA(material)) * 255.0), 0x20u);
+					stack_10 = x87_fist((float)x87_round((double)ColorRGB_green(vcMaterial_diffuse_VA(material)) * 255.0), 0x20u);
+					blue_2 = x87_fist((float)x87_round((double)ColorRGB_blue(vcMaterial_diffuse_VA(material)) * 255.0), 0x20u);
+					texture_factor = stack_8;
+					green = stack_10;
+					blue = blue_2;
 				}
 				else
 				{
 					stack_8 = x87_fist(stack, 0x20u);
 					stack_C = x87_fist(x87_float(0x437F0000u), 0x20u);
 					stack_10 = x87_fist(x87_float(0x437F0000u), 0x20u);
-					stack_14 = x87_fist(x87_float(0x437F0000u), 0x20u);
-					esi = stack_8;
-					edx_2 = stack_10;
-					eax_2 = stack_14;
+					blue_2 = x87_fist(x87_float(0x437F0000u), 0x20u);
+					texture_factor = stack_8;
+					green = stack_10;
+					blue = blue_2;
 				}
 			}
 			else
 			{
-				if (((edx >> 8) & 4u) == 0u)
+				if (((flags >> 8) & 4u) == 0u)
 				{
-					stack_8 = x87_fist((float)x87_round(x87_round(f0 * FLOAT_AT(eax + 0x30u)) * 255.0), 0x20u);
-					stack_10 = x87_fist((float)x87_round(FLOAT_AT(eax + 4u) * 255.0), 0x20u);
-					ecx = x87_fist((float)x87_round(FLOAT_AT(eax) * 255.0), 0x20u);
-					eax = x87_fist((float)x87_round(FLOAT_AT(eax + 8u) * 255.0), 0x20u);
-					esi = (((((stack_8 << 8) + ecx) << 8) + stack_10) << 8) + eax;
+					stack_8 = x87_fist((float)x87_round(x87_round(alpha * (double)vcMaterial_alpha(material)) * 255.0), 0x20u);
+					stack_10 = x87_fist((float)x87_round((double)ColorRGB_green(vcMaterial_diffuse_VA(material)) * 255.0), 0x20u);
+					material_instance = x87_fist((float)x87_round((double)ColorRGB_red(vcMaterial_diffuse_VA(material)) * 255.0), 0x20u);
+					material = x87_fist((float)x87_round((double)ColorRGB_blue(vcMaterial_diffuse_VA(material)) * 255.0), 0x20u);
+					texture_factor = (((((stack_8 << 8) + material_instance) << 8) + stack_10) << 8) + material;
 					if (vcRenderStates(59) != ebx)
 					{
-						ecx = 0x40304u;
+						material_instance = 0x40304u;
 						vcRenderStates(59) = ebx;
-						g_ecx = ecx;
+						g_ecx = material_instance;
 						g_edx = ebx;
-						eax = x86_call(D3DDevice_SetRenderState_Simple, 0x001271BCu, 0);
+						material = x86_call(D3DDevice_SetRenderState_Simple, 0x001271BCu, 0);
 					}
-					if (esi != vcRenderStates(148))
+					if (texture_factor != vcRenderStates(148))
 					{
-						vcRenderStates(148) = esi;
-						g_ecx = ecx;
-						x86_call(D3DDevice_SetRenderState_TextureFactor, 0x001271D0u, 1, esi);
-						eax = g_eax;
-						ecx = g_ecx;
+						vcRenderStates(148) = texture_factor;
+						g_ecx = material_instance;
+						x86_call(D3DDevice_SetRenderState_TextureFactor, 0x001271D0u, 1, texture_factor);
+						material = g_eax;
+						material_instance = g_ecx;
 					}
 					MaterialTextureFactorSet = ebx;
-					*p_eax = eax;
-					*p_ecx = ecx;
+					*p_material = material;
+					*p_material_instance = material_instance;
 					return;
 				}
 				stack_C = x87_fist(x87_float(0x437F0000u), 0x20u);
-				esi = x87_fist((float)x87_round(f0 * 255.0), 0x20u);
-				edx_2 = x87_fist(x87_float(0x437F0000u), 0x20u);
-				eax_2 = x87_fist(x87_float(0x437F0000u), 0x20u);
+				texture_factor = x87_fist((float)x87_round(alpha * 255.0), 0x20u);
+				green = x87_fist(x87_float(0x437F0000u), 0x20u);
+				blue = x87_fist(x87_float(0x437F0000u), 0x20u);
 			}
 		}
-		esi = (((((esi << 8) + stack_C) << 8) + edx_2) << 8) + eax_2;
-		eax_2 = 3u;
-		ecx = 0x800u;
+		texture_factor = (((((texture_factor << 8) + stack_C) << 8) + green) << 8) + blue;
+		eax = 3u;
+		material_instance = 0x800u;
 		if (vcRenderTextureStageStates(44) == ebx)
 		{
-			d3_d_dirty_flags_2 = D3D__DirtyFlags | ecx;
-			vcRenderTextureStageStates(44) = eax_2;
+			d3_d_dirty_flags_2 = D3D__DirtyFlags | material_instance;
+			vcRenderTextureStageStates(44) = eax;
 			D3D__DirtyFlags = d3_d_dirty_flags_2;
-			D3D__TextureState(44) = eax_2;
+			D3D__TextureState(44) = eax;
 		}
-		if (vcRenderTextureStageStates(50) != eax_2)
+		if (vcRenderTextureStageStates(50) != eax)
 		{
-			d3_d_dirty_flags_2 = D3D__DirtyFlags | ecx;
-			vcRenderTextureStageStates(50) = eax_2;
+			d3_d_dirty_flags_2 = D3D__DirtyFlags | material_instance;
+			vcRenderTextureStageStates(50) = eax;
 			D3D__DirtyFlags = d3_d_dirty_flags_2;
-			D3D__TextureState(50) = eax_2;
+			D3D__TextureState(50) = eax;
 		}
 		if (vcRenderTextureStageStates(51) != ebx)
 		{
-			d3_d_dirty_flags = D3D__DirtyFlags | ecx;
+			d3_d_dirty_flags = D3D__DirtyFlags | material_instance;
 			vcRenderTextureStageStates(51) = ebx;
 			D3D__DirtyFlags = d3_d_dirty_flags;
 			D3D__TextureState(51) = ebx;
 		}
-		eax = 4u;
+		material = 4u;
 		if (vcRenderTextureStageStates(48) == 4u)
 		{
 			if (vcRenderStates(59) != ebx)
 			{
-				ecx = 0x40304u;
+				material_instance = 0x40304u;
 				vcRenderStates(59) = ebx;
-				g_ecx = ecx;
+				g_ecx = material_instance;
 				g_edx = ebx;
-				eax = x86_call(D3DDevice_SetRenderState_Simple, 0x001271BCu, 0);
+				material = x86_call(D3DDevice_SetRenderState_Simple, 0x001271BCu, 0);
 			}
-			if (esi != vcRenderStates(148))
+			if (texture_factor != vcRenderStates(148))
 			{
-				vcRenderStates(148) = esi;
-				g_ecx = ecx;
-				x86_call(D3DDevice_SetRenderState_TextureFactor, 0x001271D0u, 1, esi);
-				eax = g_eax;
-				ecx = g_ecx;
+				vcRenderStates(148) = texture_factor;
+				g_ecx = material_instance;
+				x86_call(D3DDevice_SetRenderState_TextureFactor, 0x001271D0u, 1, texture_factor);
+				material = g_eax;
+				material_instance = g_ecx;
 			}
 			MaterialTextureFactorSet = ebx;
-			*p_eax = eax;
-			*p_ecx = ecx;
+			*p_material = material;
+			*p_material_instance = material_instance;
 			return;
 		}
-		d3_d_dirty_flags_2 = D3D__DirtyFlags | ecx;
-		vcRenderTextureStageStates(48) = eax;
+		d3_d_dirty_flags_2 = D3D__DirtyFlags | material_instance;
+		vcRenderTextureStageStates(48) = material;
 		D3D__DirtyFlags = d3_d_dirty_flags_2;
-		D3D__TextureState(48) = eax;
+		D3D__TextureState(48) = material;
 		if (vcRenderStates(59) != ebx)
 		{
-			ecx = 0x40304u;
+			material_instance = 0x40304u;
 			vcRenderStates(59) = ebx;
-			g_ecx = ecx;
+			g_ecx = material_instance;
 			g_edx = ebx;
-			eax = x86_call(D3DDevice_SetRenderState_Simple, 0x001271BCu, 0);
+			material = x86_call(D3DDevice_SetRenderState_Simple, 0x001271BCu, 0);
 		}
-		if (esi != vcRenderStates(148))
+		if (texture_factor != vcRenderStates(148))
 		{
-			vcRenderStates(148) = esi;
-			g_ecx = ecx;
-			x86_call(D3DDevice_SetRenderState_TextureFactor, 0x001271D0u, 1, esi);
-			eax = g_eax;
-			ecx = g_ecx;
+			vcRenderStates(148) = texture_factor;
+			g_ecx = material_instance;
+			x86_call(D3DDevice_SetRenderState_TextureFactor, 0x001271D0u, 1, texture_factor);
+			material = g_eax;
+			material_instance = g_ecx;
 		}
 		MaterialTextureFactorSet = ebx;
-		*p_eax = eax;
-		*p_ecx = ecx;
+		*p_material = material;
+		*p_material_instance = material_instance;
 		return;
 	}
-	*p_eax = eax;
-	*p_ecx = ecx;
+	*p_material = material;
+	*p_material_instance = material_instance;
 }
 
 /* Sets the D3D texture stage states from the given render texture stage structures, updating
@@ -1301,11 +1301,10 @@ void RenderMaterialSetTextureFactor(uint32_t *p_eax, uint32_t *p_ecx)
    when the texture coordinate index changes. */
 void RenderTextureStageStatesSet(uint32_t material_ref, uint32_t material, uint32_t camera, uint32_t *p_ecx, uint32_t *p_ebp)
 {
-	uint32_t ebp = *p_ebp;
 	uint32_t carry = 0;
 	uint8_t flags = 0;
-	uint16_t eax_2 = 0;
-	uint32_t camera_2 = 0, d3_d_dirty_flags = 0, eax = 0, ebp_2 = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, frame_data = 0, i = 0, i_2 = 0, material_instance = 0;
+	uint16_t material_flags = 0;
+	uint32_t blend_index = 0, camera_2 = 0, d3_d_dirty_flags = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, frame_cursor = 0, frame_data = 0, i = 0, i_2 = 0, material_instance = 0, material_record = 0, motion_cursor = 0, stage = 0, stage_offset = 0, state_offset = 0, state_value = 0, texcoord_index = 0, texture = 0, texture_data = 0, texture_data_2 = 0, texture_flags = 0, texture_flags_2 = 0;
 	uint32_t camera_3 = 0, material_2 = 0, material_ref_2 = 0;
 	uint32_t t1 = 0;
 	double f0 = 0, f0_2 = 0;
@@ -1341,52 +1340,52 @@ void RenderTextureStageStatesSet(uint32_t material_ref, uint32_t material, uint3
 	if (t1 == 0u)
 	{
 		material_instance = material_ref;
-		ebx = material;
-		MEM32(frame + 0xCu) = ebp;
+		material_record = material;
+		MEM32(frame + 0xCu) = *p_ebp;
 		if (material_instance != ecx)
 		{
 			MEM32(frame + 0x4Cu) = MaterialInstance_material(material_instance);
-			if (ebx != ecx)
+			if (material_record != ecx)
 			{
 				i = 0u;
-				ebp_2 = ebx + 0x78u;
-				MEM32(frame + 0x48u) = vcMaterial_flags(ebx);
-				ebx += 0x50u;
-				MEM32(frame + 0x28u) = ebx;
+				motion_cursor = material_record + 0x78u;
+				MEM32(frame + 0x48u) = vcMaterial_flags(material_record);
+				material_record += 0x50u;
+				MEM32(frame + 0x28u) = material_record;
 				MEM32(frame + 0x34u) = material_instance + 0xCu;
 				for (;;)
 				{
-					eax = MEM32(ebx);
-					if (eax != ecx)
+					texture = MEM32(material_record);
+					if (texture != ecx)
 					{
-						edx = MEM32(frame + 0x34u);
+						frame_cursor = MEM32(frame + 0x34u);
 						MEM32(frame + 8u) = MaterialInstance_flags(material_instance);
-						MEM32(frame + 4u) = MEM32(edx);
+						MEM32(frame + 4u) = MEM32(frame_cursor);
 						MEM32(frame) = MEM32(camera_3 + 0x2B8u) - MaterialInstance_start_time(material_instance);
 						flags = (uint8_t)MEM32(frame + 8u);
-						frame_data = vcTextureGetFrameData(eax, MEM32(frame), MEM32(frame + 4u), flags);
+						frame_data = vcTextureGetFrameData(texture, MEM32(frame), MEM32(frame + 4u), flags);
 						MEM32(frame + 0x50u + i * 4u) = frame_data;
 					}
-					ebx = MEM32(ebx + 0x10u);
-					if ((ebx & 0x86000000u) != 0u)
+					texture_flags = MEM32(material_record + 0x10u);
+					if ((texture_flags & 0x86000000u) != 0u)
 					{
 						MEM32(frame + 8u) = frame + 0x78u;
 						Matrix4x4Identity(MEM32(frame + 8u));
-						if ((int32_t)ebx < 0)
+						if ((int32_t)texture_flags < 0)
 						{
 							MEM32(frame + 8u) = camera_3 + 0xCu;
 							MEM32(frame + 0x40u + i * 4u) = 2u;
 							TextureStageTransformSet(frame + 0x78u, MEM32(frame + 8u));
 							material_instance = material_ref_2;
 						}
-						if ((ebx & 0x4000000u) != 0u)
+						if ((texture_flags & 0x4000000u) != 0u)
 						{
 							f0 = FLOAT_AT(frame + 0x78u);
 							MEM32(frame + 0x40u + i * 4u) = 2u;
-							MEMF(frame + 0x78u) = (float)x87_round(f0 * FLOAT_AT(ebp_2));
-							MEMF(frame + 0x8Cu) = (float)x87_round(FLOAT_AT(frame + 0x8Cu) * FLOAT_AT(ebp_2));
+							MEMF(frame + 0x78u) = (float)x87_round(f0 * FLOAT_AT(motion_cursor));
+							MEMF(frame + 0x8Cu) = (float)x87_round(FLOAT_AT(frame + 0x8Cu) * FLOAT_AT(motion_cursor));
 						}
-						if ((ebx & 0x2000000u) != 0u)
+						if ((texture_flags & 0x2000000u) != 0u)
 						{
 							camera_2 = camera_3;
 							edx = Camera_time(camera_2) - MaterialInstance_scroll_start_time(material_instance);
@@ -1398,7 +1397,7 @@ void RenderTextureStageStatesSet(uint32_t material_ref, uint32_t material, uint3
 							f0 = x87_round(f0 * 0.001f);
 							MEM32(frame + 8u) = frame + 0xB8u;
 							MEMF(frame + 0x24u) = (float)f0;
-							MEMD(frame) = x87_round(f0 * FLOAT_AT(ebp_2 - 8u));
+							MEMD(frame) = x87_round(f0 * FLOAT_AT(motion_cursor - 8u));
 							g_ecx = camera_2;
 							g_edx = edx;
 							x86_call(crt_modf, 0x00127508u, 3, MEM32(frame), MEM32(frame + 4u), MEM32(frame + 8u));
@@ -1408,7 +1407,7 @@ void RenderTextureStageStatesSet(uint32_t material_ref, uint32_t material, uint3
 							ecx = frame + 0xC0u;
 							MEM32(frame + 8u) = ecx;
 							MEMF(frame + 0x98u) = (float)f0_2;
-							MEMD(frame) = x87_round(FLOAT_AT(frame + 0x24u) * FLOAT_AT(ebp_2 - 4u));
+							MEMD(frame) = x87_round(FLOAT_AT(frame + 0x24u) * FLOAT_AT(motion_cursor - 4u));
 							g_ecx = ecx;
 							x86_call(crt_modf, 0x00127533u, 3, MEM32(frame), MEM32(frame + 4u), MEM32(frame + 8u));
 							f0_2 = x87_pop();
@@ -1419,262 +1418,260 @@ void RenderTextureStageStatesSet(uint32_t material_ref, uint32_t material, uint3
 						TransformSet(MEM32(frame + 4u), MEM32(frame + 8u));
 					}
 					edx = MEM32(frame + 0x28u) + 4u;
-					ebp_2 += 0xCu;
+					motion_cursor += 0xCu;
 					ecx = 0u;
 					MEM32(frame + 0x34u) = MEM32(frame + 0x34u) + 4u;
 					MEM32(frame + 0x28u) = edx;
 					i++;
 					if ((int32_t)i >= 2)
 						break;
-					ebx = MEM32(frame + 0x28u);
+					material_record = MEM32(frame + 0x28u);
 				}
-				ebx = material_2;
+				material_record = material_2;
 				edi = 2u;
 			}
 		}
 		i_2 = 0u;
 		do
 		{
-			eax = MEM32(frame + 0x50u + i_2 * 4u);
+			texture_data = MEM32(frame + 0x50u + i_2 * 4u);
 			MEM32(frame + 8u) = i_2;
-			MEM32(frame + 4u) = eax;
+			MEM32(frame + 4u) = texture_data;
 			TextureStageBind(edx, MEM32(frame + 4u), MEM32(frame + 8u));
 			i_2++;
 		} while ((int32_t)i_2 < (int32_t)edi);
 		ecx = MEM32(frame + 0x4Cu);
 		if (ecx == MaterialCurrentHandle && MaterialTextureFactorSet == 0u)
 		{
-			ebp_2 = MEM32(frame + 0xCu);
+			*p_ebp = MEM32(frame + 0xCu);
 			g_esp = g_esp + 0xC8u;
 			*p_ecx = ecx;
-			*p_ebp = ebp_2;
 			return;
 		}
-		eax_2 = (uint16_t)MEM32(frame + 0x48u);
+		material_flags = (uint16_t)MEM32(frame + 0x48u);
 		esi = 3u;
-		if ((eax_2 & 0x40u) != 0u && ((eax_2 >> 8) & 4u) == 0u)
+		if ((material_flags & 0x40u) != 0u && ((material_flags >> 8) & 4u) == 0u)
 		{
 			MEM32(frame + 0x58u) = esi;
 			MEM32(frame + 0x60u) = esi;
 		}
-		if (ebx != 0u)
+		if (material_record != 0u)
 		{
-			eax = 0u;
-			ebp_2 = 0x30000u;
-			ebx += 0xA0u;
+			stage_offset = 0u;
+			ebp = 0x30000u;
+			material_record += 0xA0u;
 			do
 			{
-				edx = MEM32(ebx - 0x40u);
-				ecx = (edx & 0xFFFFu) - 1u;
-				if (ecx <= 5u)
+				texture_flags_2 = MEM32(material_record - 0x40u);
+				blend_index = (texture_flags_2 & 0xFFFFu) - 1u;
+				if (blend_index <= 5u)
 				{
-					switch (ecx)
+					switch (blend_index)
 					{
 					case 1:
-						MEM32(frame + 0x1Cu + eax) = edi;
-						MEM32(frame + 0x2Cu + eax) = edi;
+						MEM32(frame + 0x1Cu + stage_offset) = edi;
+						MEM32(frame + 0x2Cu + stage_offset) = edi;
 						break;
 					case 0:
-						MEM32(frame + 0x1Cu + eax) = esi;
-						MEM32(frame + 0x2Cu + eax) = esi;
+						MEM32(frame + 0x1Cu + stage_offset) = esi;
+						MEM32(frame + 0x2Cu + stage_offset) = esi;
 						break;
 					case 2:
-						MEM32(frame + 0x1Cu + eax) = 4u;
+						MEM32(frame + 0x1Cu + stage_offset) = 4u;
 						break;
 					case 3:
-						MEM32(frame + 0x1Cu + eax) = 7u;
+						MEM32(frame + 0x1Cu + stage_offset) = 7u;
 						break;
 					case 4:
-						MEM32(frame + 0x1Cu + eax) = 0xEu;
-						MEM32(frame + 0x2Cu + eax) = esi;
+						MEM32(frame + 0x1Cu + stage_offset) = 0xEu;
+						MEM32(frame + 0x2Cu + stage_offset) = esi;
 						break;
 					case 5:
-						MEM32(frame + 0x1Cu + eax) = 0x16u;
+						MEM32(frame + 0x1Cu + stage_offset) = 0x16u;
 						break;
 					}
 				}
-				if ((edx & 0x10000000u) != 0u)
-					MEM32(frame + 0x2Cu + eax) = esi;
-				ecx = MEM32(ebx);
-				if ((ecx & ~0xFFFFu) == 0u)
-					MEM32(frame + 0x38u + eax) = ecx;
-				else if (ecx == 0x10000u)
-					MEM32(frame + 0x38u + eax) = 0x10000u;
-				else if (ecx == 0x20000u)
-					MEM32(frame + 0x38u + eax) = 0x20000u;
-				else if (ecx == ebp_2)
-					MEM32(frame + 0x38u + eax) = ebp_2;
-				ebx += 4u;
-				eax += 4u;
-			} while ((int32_t)eax < 8);
+				if ((texture_flags_2 & 0x10000000u) != 0u)
+					MEM32(frame + 0x2Cu + stage_offset) = esi;
+				texcoord_index = MEM32(material_record);
+				if ((texcoord_index & ~0xFFFFu) == 0u)
+					MEM32(frame + 0x38u + stage_offset) = texcoord_index;
+				else if (texcoord_index == 0x10000u)
+					MEM32(frame + 0x38u + stage_offset) = 0x10000u;
+				else if (texcoord_index == 0x20000u)
+					MEM32(frame + 0x38u + stage_offset) = 0x20000u;
+				else if (texcoord_index == ebp)
+					MEM32(frame + 0x38u + stage_offset) = ebp;
+				material_record += 4u;
+				stage_offset += 4u;
+			} while ((int32_t)stage_offset < 8);
 		}
-		edi = 0u;
-		esi = 0u;
+		stage = 0u;
+		state_offset = 0u;
 		ebx = 0x800u;
 		do
 		{
-			edx = MEM32(frame + 0x50u + edi * 4u);
-			MEM32(frame + 8u) = edi;
-			MEM32(frame + 4u) = edx;
-			TextureStageBind(edx, MEM32(frame + 4u), MEM32(frame + 8u));
-			eax = MEM32(frame + 0x70u + edi * 4u);
-			ecx = MEM32(esi + (vcRenderTextureStageStates_VA + 0x38u));
-			if (eax != ecx)
+			texture_data_2 = MEM32(frame + 0x50u + stage * 4u);
+			MEM32(frame + 8u) = stage;
+			MEM32(frame + 4u) = texture_data_2;
+			TextureStageBind(texture_data_2, MEM32(frame + 4u), MEM32(frame + 8u));
+			state_value = MEM32(frame + 0x70u + stage * 4u);
+			ecx = MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x38u));
+			if (state_value != ecx)
 			{
 				ecx = D3D__DirtyFlags | ebx;
-				MEM32(esi + (vcRenderTextureStageStates_VA + 0x38u)) = eax;
+				MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x38u)) = state_value;
 				D3D__DirtyFlags = ecx;
-				MEM32(esi + (D3D__TextureState_VA + 0x38u)) = eax;
+				MEM32(state_offset + (D3D__TextureState_VA + 0x38u)) = state_value;
 			}
-			eax = MEM32(frame + 0x60u + edi * 4u);
-			if (eax != MEM32(esi + (vcRenderTextureStageStates_VA + 0x3Cu)))
+			state_value = MEM32(frame + 0x60u + stage * 4u);
+			if (state_value != MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x3Cu)))
 			{
 				ecx = D3D__DirtyFlags | ebx;
-				MEM32(esi + (vcRenderTextureStageStates_VA + 0x3Cu)) = eax;
+				MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x3Cu)) = state_value;
 				D3D__DirtyFlags = ecx;
-				MEM32(esi + (D3D__TextureState_VA + 0x3Cu)) = eax;
+				MEM32(state_offset + (D3D__TextureState_VA + 0x3Cu)) = state_value;
 			}
-			eax = MEM32(frame + 0x1Cu + edi * 4u);
-			if (eax != MEM32(esi + (vcRenderTextureStageStates_VA + 0x30u)))
+			state_value = MEM32(frame + 0x1Cu + stage * 4u);
+			if (state_value != MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x30u)))
 			{
-				carry = eax < 0x19u;
+				carry = state_value < 0x19u;
 				ecx = ((ecx - ecx - carry) & ~0x400Eu) + 0x480Fu;
 				d3_d_dirty_flags = D3D__DirtyFlags | ecx;
-				MEM32(esi + (vcRenderTextureStageStates_VA + 0x30u)) = eax;
+				MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x30u)) = state_value;
 				D3D__DirtyFlags = d3_d_dirty_flags;
-				MEM32(esi + (D3D__TextureState_VA + 0x30u)) = eax;
+				MEM32(state_offset + (D3D__TextureState_VA + 0x30u)) = state_value;
 			}
-			eax = MEM32(frame + 0x68u + edi * 4u);
-			if (eax != MEM32(esi + (vcRenderTextureStageStates_VA + 0x48u)))
+			state_value = MEM32(frame + 0x68u + stage * 4u);
+			if (state_value != MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x48u)))
 			{
 				ecx = D3D__DirtyFlags | ebx;
-				MEM32(esi + (vcRenderTextureStageStates_VA + 0x48u)) = eax;
+				MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x48u)) = state_value;
 				D3D__DirtyFlags = ecx;
-				MEM32(esi + (D3D__TextureState_VA + 0x48u)) = eax;
+				MEM32(state_offset + (D3D__TextureState_VA + 0x48u)) = state_value;
 			}
-			eax = MEM32(frame + 0x58u + edi * 4u);
-			if (eax != MEM32(esi + (vcRenderTextureStageStates_VA + 0x4Cu)))
+			state_value = MEM32(frame + 0x58u + stage * 4u);
+			if (state_value != MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x4Cu)))
 			{
 				ecx = D3D__DirtyFlags | ebx;
-				MEM32(esi + (vcRenderTextureStageStates_VA + 0x4Cu)) = eax;
+				MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x4Cu)) = state_value;
 				D3D__DirtyFlags = ecx;
-				MEM32(esi + (D3D__TextureState_VA + 0x4Cu)) = eax;
+				MEM32(state_offset + (D3D__TextureState_VA + 0x4Cu)) = state_value;
 			}
-			eax = MEM32(frame + 0x2Cu + edi * 4u);
-			if (eax != MEM32(esi + (vcRenderTextureStageStates_VA + 0x40u)))
+			state_value = MEM32(frame + 0x2Cu + stage * 4u);
+			if (state_value != MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x40u)))
 			{
 				ecx = D3D__DirtyFlags | ebx;
-				MEM32(esi + (vcRenderTextureStageStates_VA + 0x40u)) = eax;
+				MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x40u)) = state_value;
 				D3D__DirtyFlags = ecx;
-				MEM32(esi + (D3D__TextureState_VA + 0x40u)) = eax;
+				MEM32(state_offset + (D3D__TextureState_VA + 0x40u)) = state_value;
 			}
-			eax = MEM32(frame + 0x38u + edi * 4u);
-			if (eax != MEM32(esi + (vcRenderTextureStageStates_VA + 0x70u)))
+			state_value = MEM32(frame + 0x38u + stage * 4u);
+			if (state_value != MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x70u)))
 			{
-				MEM32(frame + 8u) = eax;
-				MEM32(frame + 4u) = edi;
-				MEM32(esi + (vcRenderTextureStageStates_VA + 0x70u)) = eax;
+				MEM32(frame + 8u) = state_value;
+				MEM32(frame + 4u) = stage;
+				MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x70u)) = state_value;
 				x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x001277BEu, 2, MEM32(frame + 4u), MEM32(frame + 8u));
 				ecx = g_ecx;
 			}
-			eax = MEM32(frame + 0x40u + edi * 4u);
-			if (eax != MEM32(esi + (vcRenderTextureStageStates_VA + 0x54u)))
+			state_value = MEM32(frame + 0x40u + stage * 4u);
+			if (state_value != MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x54u)))
 			{
 				ecx = D3D__DirtyFlags | 0x400u;
-				MEM32(esi + (vcRenderTextureStageStates_VA + 0x54u)) = eax;
+				MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x54u)) = state_value;
 				D3D__DirtyFlags = ecx;
-				MEM32(esi + (D3D__TextureState_VA + 0x54u)) = eax;
+				MEM32(state_offset + (D3D__TextureState_VA + 0x54u)) = state_value;
 			}
-			edi++;
-			esi += 0x80u;
-		} while ((int32_t)esi < 0x100);
-		ebp_2 = MEM32(frame + 0xCu);
+			stage++;
+			state_offset += 0x80u;
+		} while ((int32_t)state_offset < 0x100);
+		*p_ebp = MEM32(frame + 0xCu);
 		g_esp = g_esp + 0xC8u;
 		*p_ecx = ecx;
-		*p_ebp = ebp_2;
 		return;
 	}
-	edi = 0u;
+	stage = 0u;
 	MEM32(frame + 0x1Cu) = 3u;
-	esi = 0u;
+	state_offset = 0u;
 	ebx = 0x800u;
 	do
 	{
-		eax = MEM32(frame + 0x50u + edi * 4u);
-		MEM32(frame + 0xCu) = edi;
-		MEM32(frame + 8u) = eax;
+		texture_data = MEM32(frame + 0x50u + stage * 4u);
+		MEM32(frame + 0xCu) = stage;
+		MEM32(frame + 8u) = texture_data;
 		TextureStageBind(edx, MEM32(frame + 8u), MEM32(frame + 0xCu));
-		eax = MEM32(frame + 0x70u + edi * 4u);
-		ecx = MEM32(esi + (vcRenderTextureStageStates_VA + 0x38u));
-		if (eax != ecx)
+		state_value = MEM32(frame + 0x70u + stage * 4u);
+		ecx = MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x38u));
+		if (state_value != ecx)
 		{
 			ecx = D3D__DirtyFlags | ebx;
-			MEM32(esi + (vcRenderTextureStageStates_VA + 0x38u)) = eax;
+			MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x38u)) = state_value;
 			D3D__DirtyFlags = ecx;
-			MEM32(esi + (D3D__TextureState_VA + 0x38u)) = eax;
+			MEM32(state_offset + (D3D__TextureState_VA + 0x38u)) = state_value;
 		}
-		eax = MEM32(frame + 0x60u + edi * 4u);
-		if (eax != MEM32(esi + (vcRenderTextureStageStates_VA + 0x3Cu)))
+		state_value = MEM32(frame + 0x60u + stage * 4u);
+		if (state_value != MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x3Cu)))
 		{
 			ecx = D3D__DirtyFlags | ebx;
-			MEM32(esi + (vcRenderTextureStageStates_VA + 0x3Cu)) = eax;
+			MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x3Cu)) = state_value;
 			D3D__DirtyFlags = ecx;
-			MEM32(esi + (D3D__TextureState_VA + 0x3Cu)) = eax;
+			MEM32(state_offset + (D3D__TextureState_VA + 0x3Cu)) = state_value;
 		}
-		eax = MEM32(frame + 0x1Cu + edi * 4u);
-		if (eax != MEM32(esi + (vcRenderTextureStageStates_VA + 0x30u)))
+		state_value = MEM32(frame + 0x1Cu + stage * 4u);
+		if (state_value != MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x30u)))
 		{
-			carry = eax < 0x19u;
+			carry = state_value < 0x19u;
 			ecx = ((ecx - ecx - carry) & ~0x400Eu) + 0x480Fu;
 			edx = D3D__DirtyFlags | ecx;
-			MEM32(esi + (vcRenderTextureStageStates_VA + 0x30u)) = eax;
+			MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x30u)) = state_value;
 			D3D__DirtyFlags = edx;
-			MEM32(esi + (D3D__TextureState_VA + 0x30u)) = eax;
+			MEM32(state_offset + (D3D__TextureState_VA + 0x30u)) = state_value;
 		}
-		eax = MEM32(frame + 0x68u + edi * 4u);
-		if (eax != MEM32(esi + (vcRenderTextureStageStates_VA + 0x48u)))
+		state_value = MEM32(frame + 0x68u + stage * 4u);
+		if (state_value != MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x48u)))
 		{
 			ecx = D3D__DirtyFlags | ebx;
-			MEM32(esi + (vcRenderTextureStageStates_VA + 0x48u)) = eax;
+			MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x48u)) = state_value;
 			D3D__DirtyFlags = ecx;
-			MEM32(esi + (D3D__TextureState_VA + 0x48u)) = eax;
+			MEM32(state_offset + (D3D__TextureState_VA + 0x48u)) = state_value;
 		}
-		eax = MEM32(frame + 0x58u + edi * 4u);
-		if (eax != MEM32(esi + (vcRenderTextureStageStates_VA + 0x4Cu)))
+		state_value = MEM32(frame + 0x58u + stage * 4u);
+		if (state_value != MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x4Cu)))
 		{
 			ecx = D3D__DirtyFlags | ebx;
-			MEM32(esi + (vcRenderTextureStageStates_VA + 0x4Cu)) = eax;
+			MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x4Cu)) = state_value;
 			D3D__DirtyFlags = ecx;
-			MEM32(esi + (D3D__TextureState_VA + 0x4Cu)) = eax;
+			MEM32(state_offset + (D3D__TextureState_VA + 0x4Cu)) = state_value;
 		}
-		eax = MEM32(frame + 0x2Cu + edi * 4u);
-		if (eax != MEM32(esi + (vcRenderTextureStageStates_VA + 0x40u)))
+		state_value = MEM32(frame + 0x2Cu + stage * 4u);
+		if (state_value != MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x40u)))
 		{
 			ecx = D3D__DirtyFlags | ebx;
-			MEM32(esi + (vcRenderTextureStageStates_VA + 0x40u)) = eax;
+			MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x40u)) = state_value;
 			D3D__DirtyFlags = ecx;
-			MEM32(esi + (D3D__TextureState_VA + 0x40u)) = eax;
+			MEM32(state_offset + (D3D__TextureState_VA + 0x40u)) = state_value;
 		}
-		eax = MEM32(frame + 0x38u + edi * 4u);
-		if (eax != MEM32(esi + (vcRenderTextureStageStates_VA + 0x70u)))
+		state_value = MEM32(frame + 0x38u + stage * 4u);
+		if (state_value != MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x70u)))
 		{
-			MEM32(frame + 0xCu) = eax;
-			MEM32(frame + 8u) = edi;
-			MEM32(esi + (vcRenderTextureStageStates_VA + 0x70u)) = eax;
+			MEM32(frame + 0xCu) = state_value;
+			MEM32(frame + 8u) = stage;
+			MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x70u)) = state_value;
 			x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x00127385u, 2, MEM32(frame + 8u), MEM32(frame + 0xCu));
 			ecx = g_ecx;
 		}
-		eax = MEM32(frame + 0x40u + edi * 4u);
-		if (eax != MEM32(esi + (vcRenderTextureStageStates_VA + 0x54u)))
+		state_value = MEM32(frame + 0x40u + stage * 4u);
+		if (state_value != MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x54u)))
 		{
 			ecx = D3D__DirtyFlags | 0x400u;
-			MEM32(esi + (vcRenderTextureStageStates_VA + 0x54u)) = eax;
+			MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x54u)) = state_value;
 			D3D__DirtyFlags = ecx;
-			MEM32(esi + (D3D__TextureState_VA + 0x54u)) = eax;
+			MEM32(state_offset + (D3D__TextureState_VA + 0x54u)) = state_value;
 		}
-		edi++;
-		esi += 0x80u;
-	} while ((int32_t)esi < 0x100);
+		stage++;
+		state_offset += 0x80u;
+	} while ((int32_t)state_offset < 0x100);
 	g_esp = g_esp + 0xC8u;
 	*p_ecx = ecx;
 }
@@ -1685,8 +1682,8 @@ void RenderTextureStageStatesSet(uint32_t material_ref, uint32_t material, uint3
    again is not set twice; a record of 0 resets it. The drawing functions call it before each part. */
 void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint16_t ebx = 0;
-	uint32_t camera_2 = 0, eax = 0, ebp = 0, ebx_2 = 0, ecx = 0, edi = 0, edx = 0, frame = 0, material_2 = 0, material_instance = 0, vc_class = 0, vc_material = 0;
+	uint16_t material_flags = 0;
+	uint32_t alpha_ref = 0, blend_enable = 0, camera_2 = 0, depth_write = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, material_2 = 0, material_instance = 0, material_instance_3 = 0, material_record = 0, source_blend = 0, texture_factor = 0, vc_class = 0, vc_material = 0;
 	uint32_t stack = 0, z_bias = 0, material_4 = 0;
 	double f0 = 0;
 
@@ -1697,7 +1694,7 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 	eax = 0u;
 	material_2 = 0u;
 	vc_material = 0u;
-	ebp = 0xFFFFFFFFu;
+	texture_factor = 0xFFFFFFFFu;
 	MEM32(frame) = 0u;
 	stack = 0u;
 	if (material_instance != 0u)
@@ -1726,7 +1723,7 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 		}
 	}
 	camera_2 = camera;
-	RenderTextureStageStatesSet(material_instance, vc_material, camera_2, &ecx, &ebp);
+	RenderTextureStageStatesSet(material_instance, vc_material, camera_2, &ecx, &texture_factor);
 	if (material_2 == MaterialCurrentHandle)
 	{
 		if (stack == 0u)
@@ -1742,18 +1739,18 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 		}
 		else
 		{
-			eax = vc_material;
+			material_record = vc_material;
 			ecx = material_instance;
-			RenderMaterialSetTextureFactor(&eax, &ecx);
+			RenderMaterialSetTextureFactor(&material_record, &ecx);
 		}
 	}
-	ebx = (uint16_t)MEM32(frame);
+	material_flags = (uint16_t)MEM32(frame);
 	MaterialCurrentHandle = material_2;
 	MaterialTextureFactorSet = 0u;
 	if (vc_material != 0u)
 	{
 		f0 = FLOAT_AT(vc_material + 0x30u);
-		if ((ebx & 0x40u) == 0u)
+		if ((material_flags & 0x40u) == 0u)
 		{
 			if ((MEM8(vc_material + 0x38u) & 1u) == 0u)
 			{
@@ -1775,20 +1772,20 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 				ecx = g_ecx;
 			}
 		}
-		else if (((ebx >> 8) & 4u) == 0u)
-			ebp = (((((x87_fist((float)x87_round(f0 * 255.0), 0x20u) << 8) + x87_fist((float)x87_round(FLOAT_AT(vc_material) * 255.0), 0x20u)) << 8) + x87_fist((float)x87_round(FLOAT_AT(vc_material + 4u) * 255.0), 0x20u)) << 8) + x87_fist((float)x87_round(FLOAT_AT(vc_material + 8u) * 255.0), 0x20u);
+		else if (((material_flags >> 8) & 4u) == 0u)
+			texture_factor = (((((x87_fist((float)x87_round(f0 * 255.0), 0x20u) << 8) + x87_fist((float)x87_round(FLOAT_AT(vc_material) * 255.0), 0x20u)) << 8) + x87_fist((float)x87_round(FLOAT_AT(vc_material + 4u) * 255.0), 0x20u)) << 8) + x87_fist((float)x87_round(FLOAT_AT(vc_material + 8u) * 255.0), 0x20u);
 	}
-	if (ebp != vcRenderStates(148))
+	if (texture_factor != vcRenderStates(148))
 	{
-		vcRenderStates(148) = ebp;
+		vcRenderStates(148) = texture_factor;
 		g_ecx = ecx;
-		x86_call(D3DDevice_SetRenderState_TextureFactor, 0x00127A25u, 1, ebp);
+		x86_call(D3DDevice_SetRenderState_TextureFactor, 0x00127A25u, 1, texture_factor);
 		ecx = g_ecx;
 	}
-	eax = vcRenderStates(59);
-	if ((ebx & 1u) == 0u)
+	blend_enable = vcRenderStates(59);
+	if ((material_flags & 1u) == 0u)
 	{
-		if (eax != 0u)
+		if (blend_enable != 0u)
 		{
 			ecx = 0x40304u;
 			vcRenderStates(59) = 0u;
@@ -1801,7 +1798,7 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 	else
 	{
 		ebp = 1u;
-		if (eax != 1u)
+		if (blend_enable != 1u)
 		{
 			ecx = 0x40304u;
 			vcRenderStates(59) = ebp;
@@ -1810,10 +1807,10 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 			x86_call(D3DDevice_SetRenderState_Simple, 0x00127A4Au, 0);
 		}
 	}
-	eax = vcRenderStates(64);
-	if ((ebx & 2u) == 0u)
+	depth_write = vcRenderStates(64);
+	if ((material_flags & 2u) == 0u)
 	{
-		if (eax != ebp)
+		if (depth_write != ebp)
 		{
 			vcRenderStates(64) = ebp;
 			edx = ebp;
@@ -1823,7 +1820,7 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 			x86_call(D3DDevice_SetRenderState_Simple, 0x00127A9Du, 0);
 		}
 	}
-	else if (eax != 0u)
+	else if (depth_write != 0u)
 	{
 		vcRenderStates(64) = 0u;
 		edx = 0u;
@@ -1832,12 +1829,12 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 		g_edx = edx;
 		x86_call(D3DDevice_SetRenderState_Simple, 0x00127A9Du, 0);
 	}
-	ebx_2 = 0x80u;
-	eax = vcRenderStates(62);
+	ebx = 0x80u;
+	source_blend = vcRenderStates(62);
 	edx = 0x302u;
 	if ((0x80u & MEM8(frame)) == 0u)
 	{
-		if (eax != edx)
+		if (source_blend != edx)
 		{
 			ecx = 0x40344u;
 			vcRenderStates(62) = edx;
@@ -1857,7 +1854,7 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 	}
 	else
 	{
-		if (eax != edx)
+		if (source_blend != edx)
 		{
 			ecx = 0x40344u;
 			vcRenderStates(62) = edx;
@@ -1875,11 +1872,11 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 			x86_call(D3DDevice_SetRenderState_Simple, 0x00127B0Cu, 0);
 		}
 	}
-	eax = vcRenderStates(61);
+	alpha_ref = vcRenderStates(61);
 	if ((MEM8(frame) & 8u) == 0u)
 	{
 		edx = 3u;
-		if (eax != 3u)
+		if (alpha_ref != 3u)
 		{
 			vcRenderStates(61) = edx;
 			ecx = 0x40340u;
@@ -1888,10 +1885,10 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 			x86_call(D3DDevice_SetRenderState_Simple, 0x00127B3Fu, 0);
 		}
 	}
-	else if (eax != ebx_2)
+	else if (alpha_ref != ebx)
 	{
-		vcRenderStates(61) = ebx_2;
-		edx = ebx_2;
+		vcRenderStates(61) = ebx;
+		edx = ebx;
 		ecx = 0x40340u;
 		g_ecx = ecx;
 		g_edx = edx;
@@ -1956,11 +1953,11 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 			*p_ecx = ecx;
 			return;
 		}
-		ecx = material_4;
-		eax = vc_material;
+		material_instance_3 = material_4;
+		material_record = vc_material;
 		g_esp = g_esp + 4u;
-		*p_eax = eax;
-		*p_ecx = ecx;
+		*p_eax = material_record;
+		*p_ecx = material_instance_3;
 		RenderMaterialSetTextureFactor(p_eax, p_ecx);
 		return;
 	}
@@ -1976,11 +1973,11 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 				*p_ecx = ecx;
 				return;
 			}
-			ecx = material_4;
-			eax = vc_material;
+			material_instance_3 = material_4;
+			material_record = vc_material;
 			g_esp = g_esp + 4u;
-			*p_eax = eax;
-			*p_ecx = ecx;
+			*p_eax = material_record;
+			*p_ecx = material_instance_3;
 			RenderMaterialSetTextureFactor(p_eax, p_ecx);
 			return;
 		}
@@ -1998,11 +1995,11 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 				*p_ecx = ecx;
 				return;
 			}
-			ecx = material_4;
-			eax = vc_material;
+			material_instance_3 = material_4;
+			material_record = vc_material;
 			g_esp = g_esp + 4u;
-			*p_eax = eax;
-			*p_ecx = ecx;
+			*p_eax = material_record;
+			*p_ecx = material_instance_3;
 			RenderMaterialSetTextureFactor(p_eax, p_ecx);
 			return;
 		}
@@ -2017,11 +2014,11 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
 		*p_ecx = ecx;
 		return;
 	}
-	ecx = material_4;
-	eax = vc_material;
+	material_instance_3 = material_4;
+	material_record = vc_material;
 	g_esp = g_esp + 4u;
-	*p_eax = eax;
-	*p_ecx = ecx;
+	*p_eax = material_record;
+	*p_ecx = material_instance_3;
 	RenderMaterialSetTextureFactor(p_eax, p_ecx);
 }
 
@@ -2030,7 +2027,7 @@ void RenderMaterialBind(uint32_t material, uint32_t camera, uint32_t *p_eax, uin
    arg0 is 0 and to 1 otherwise. */
 void RenderStateSetPair(uint32_t additive, uint32_t *p_eax, uint32_t *p_ecx)
 {
-	uint32_t eax = 0, edx = 0;
+	uint32_t destination_blend = 0, eax = 0, edx = 0;
 	uint32_t t1 = 0;
 
 	t1 = additive;
@@ -2046,7 +2043,7 @@ void RenderStateSetPair(uint32_t additive, uint32_t *p_eax, uint32_t *p_ecx)
 			g_edx = edx;
 			eax = x86_call(D3DDevice_SetRenderState_Simple, 0x00127C51u, 0);
 		}
-		edx = 0x303u;
+		destination_blend = 0x303u;
 	}
 	else
 	{
@@ -2058,16 +2055,16 @@ void RenderStateSetPair(uint32_t additive, uint32_t *p_eax, uint32_t *p_ecx)
 			g_edx = edx;
 			eax = x86_call(D3DDevice_SetRenderState_Simple, 0x00127C36u, 0);
 		}
-		edx = 1u;
+		destination_blend = 1u;
 	}
-	if (vcRenderStates(63) == edx)
+	if (vcRenderStates(63) == destination_blend)
 	{
 		*p_eax = eax;
 		return;
 	}
-	vcRenderStates(63) = edx;
+	vcRenderStates(63) = destination_blend;
 	g_ecx = 0x40348u;
-	g_edx = edx;
+	g_edx = destination_blend;
 	eax = x86_call(D3DDevice_SetRenderState_Simple, 0x00000000u, 0);
 	*p_eax = eax;
 }
@@ -2110,16 +2107,16 @@ void LevelAmbientColorSet(uint32_t color)
 }
 
 /* Copies the global color at 0x240C10 into the three floats at arg0. */
-void LevelAmbientColorGet(uint32_t color, uint32_t *p_ecx, uint32_t *p_edx)
+void LevelAmbientColorGet(uint32_t color, uint32_t *p_green, uint32_t *p_blue)
 {
 	uint32_t color_rgb = 0;
 
 	color_rgb = color;
 	ColorRGB_red(color_rgb) = (float)(double)LevelAmbientColor(0);
-	*p_ecx = LevelAmbientColor_BITS(1);
-	ColorRGB_green_BITS(color_rgb) = *p_ecx;
-	*p_edx = LevelAmbientColor_BITS(2);
-	ColorRGB_blue_BITS(color_rgb) = *p_edx;
+	*p_green = LevelAmbientColor_BITS(1);
+	ColorRGB_green_BITS(color_rgb) = *p_green;
+	*p_blue = LevelAmbientColor_BITS(2);
+	ColorRGB_blue_BITS(color_rgb) = *p_blue;
 }
 
 /* Copies the three floats at arg0 into the global color at 0x1BA440, clamping each to 0..1. */
@@ -2211,18 +2208,18 @@ uint32_t ColorGetPackedVertexColor(void)
    channels, and returns the packed result. */
 void ColorAveragePacked(uint32_t color_a, uint32_t color_b, uint32_t *p_color, uint32_t *p_ecx, uint32_t *p_edx)
 {
-	uint32_t eax = 0, ecx = 0, edx = 0, esi = 0;
+	uint32_t alpha_sum = 0, color = 0, half_a = 0, half_b = 0;
 
-	ecx = color_b >> 1;
-	edx = color_a >> 1;
-	eax = ((ecx & 0x7F0000u) + (edx & 0x7F0000u)) | ((ecx & 0x7Fu) + (edx & 0x7Fu));
-	esi = (ecx & 0x7F000000u) + (edx & 0x7F000000u);
-	edx &= 0x7F00u;
-	ecx = (ecx & 0x7F00u) + edx;
-	eax = eax | esi | ecx;
-	*p_color = eax;
-	*p_ecx = ecx;
-	*p_edx = edx;
+	half_b = color_b >> 1;
+	half_a = color_a >> 1;
+	color = ((half_b & 0x7F0000u) + (half_a & 0x7F0000u)) | ((half_b & 0x7Fu) + (half_a & 0x7Fu));
+	alpha_sum = (half_b & 0x7F000000u) + (half_a & 0x7F000000u);
+	half_a &= 0x7F00u;
+	half_b = (half_b & 0x7F00u) + half_a;
+	color = color | alpha_sum | half_b;
+	*p_color = color;
+	*p_ecx = half_b;
+	*p_edx = half_a;
 }
 
 /* creates a vertex buffer with VertexBufferCreate(0x19000u, 0x24u) and stores it in the global at
@@ -2249,9 +2246,9 @@ uint32_t VertexBufferReleaseGlobal(uint32_t edx)
 
 /* Pops the render-state stack at 0x1B9CAC through vcRenderSetState and the texture-stage-state stack at
    0x1B9CB0 through vcRenderSetTextureStageState, decrementing each counter. */
-void vcRenderRestoreStateStacks(uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edi)
+void vcRenderRestoreStateStacks(uint32_t *p_stack_top, uint32_t *p_ecx, uint32_t *p_edi)
 {
-	uint32_t eax = 0, render_state_stack_index = 0;
+	uint32_t render_state_stack_index = 0, stack_top = 0;
 	uint32_t t1 = 0, t2 = 0;
 
 	render_state_stack_index = vcRenderStateStackTop;
@@ -2266,44 +2263,44 @@ void vcRenderRestoreStateStacks(uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_ed
 			vcRenderStateStackTop = render_state_stack_index;
 		} while ((int32_t)t1 >= 0);
 	}
-	eax = vcTextureStageStateStackTop;
-	if ((int32_t)eax < 0)
+	stack_top = vcTextureStageStateStackTop;
+	if ((int32_t)stack_top < 0)
 	{
-		*p_eax = eax;
+		*p_stack_top = stack_top;
 		return;
 	}
 	do
 	{
-		eax = (eax * 3u) << 2;
-		vcRenderSetTextureStageState(MEM32(eax + TextureStageStateStack_VA), MEM32(eax + TextureStageSave_state_VA(TextureStageStateStack_VA)), MEM32(eax + TextureStageSave_value_VA(TextureStageStateStack_VA)));
+		stack_top = (stack_top * 3u) << 2;
+		vcRenderSetTextureStageState(MEM32(stack_top + TextureStageStateStack_VA), MEM32(stack_top + TextureStageSave_state_VA(TextureStageStateStack_VA)), MEM32(stack_top + TextureStageSave_value_VA(TextureStageStateStack_VA)));
 		*p_ecx = g_ecx;
 		t2 = vcTextureStageStateStackTop - 1u;
-		eax = t2;
-		vcTextureStageStateStackTop = eax;
+		stack_top = t2;
+		vcTextureStageStateStackTop = stack_top;
 	} while ((int32_t)t2 >= 0);
-	*p_eax = eax;
+	*p_stack_top = stack_top;
 }
 
 /* Marks every vertex shader slot recorded in the loaded list as unloaded, then resets
    vcVertexShaderLoadedCount and vcVertexShaderNextAddress to zero and returns the previous count. */
 uint32_t VertexShaderResetLoadedList(void)
 {
-	uint32_t ecx = 0, edx = 0, vertex_shader_loaded_slot_index = 0;
+	uint32_t edx = 0, loaded_count = 0, vertex_shader_loaded_slot_index = 0;
 
-	ecx = vcVertexShaderLoadedCount;
+	loaded_count = vcVertexShaderLoadedCount;
 	edx = 0u;
 	vertex_shader_loaded_slot_index = 0u;
-	if (ecx > 0u)
+	if (loaded_count > 0u)
 	{
 		do
 		{
 			VertexShaderSlot_loaded(VertexShaderSlots(VertexShaderLoadedSlots(vertex_shader_loaded_slot_index))) = edx;
 			vertex_shader_loaded_slot_index++;
-		} while (vertex_shader_loaded_slot_index < ecx);
+		} while (vertex_shader_loaded_slot_index < loaded_count);
 	}
 	vcVertexShaderLoadedCount = edx;
 	vcVertexShaderNextAddress = edx;
-	return ecx;
+	return loaded_count;
 }
 
 /* Returns the D3D vertex shader handle at the base of the vertex shader slot array (0x2BF480) for the
@@ -2327,45 +2324,45 @@ uint32_t IconTexoverObjectsRelease(uint32_t edx)
 
 /* Deletes each of the three vertex shaders at 0x2BF480, 0x2BF490 and 0x2BF4A0 with
    D3DDevice_DeleteVertexShader and zeroes their state blocks. */
-void VertexShaderDeleteAll(uint32_t *p_eax, uint32_t *p_edx)
+void VertexShaderDeleteAll(uint32_t *p_shader_handle, uint32_t *p_edx)
 {
 	uint32_t edx = *p_edx;
-	uint32_t eax = 0;
+	uint32_t shader_handle = 0;
 
-	eax = VertexShaderSlot_handle(VertexShaderSlots(0));
-	if (eax != 0u && VertexShaderSlot_size(VertexShaderSlots(0)) != 0u)
+	shader_handle = VertexShaderSlot_handle(VertexShaderSlots(0));
+	if (shader_handle != 0u && VertexShaderSlot_size(VertexShaderSlots(0)) != 0u)
 	{
 		g_edx = edx;
-		x86_call(D3DDevice_DeleteVertexShader, 0x00137419u, 1, eax);
+		x86_call(D3DDevice_DeleteVertexShader, 0x00137419u, 1, shader_handle);
 		edx = g_edx;
 		VertexShaderSlot_handle(VertexShaderSlots(0)) = 0u;
 		VertexShaderSlot_size(VertexShaderSlots(0)) = 0u;
 		VertexShaderSlot_address(VertexShaderSlots(0)) = 0u;
 		VertexShaderSlot_loaded(VertexShaderSlots(0)) = 0u;
 	}
-	eax = VertexShaderSlot_handle(VertexShaderSlots(1));
-	if (eax != 0u && VertexShaderSlot_size(VertexShaderSlots(1)) != 0u)
+	shader_handle = VertexShaderSlot_handle(VertexShaderSlots(1));
+	if (shader_handle != 0u && VertexShaderSlot_size(VertexShaderSlots(1)) != 0u)
 	{
 		g_edx = edx;
-		x86_call(D3DDevice_DeleteVertexShader, 0x00137448u, 1, eax);
+		x86_call(D3DDevice_DeleteVertexShader, 0x00137448u, 1, shader_handle);
 		edx = g_edx;
 		VertexShaderSlot_handle(VertexShaderSlots(1)) = 0u;
 		VertexShaderSlot_size(VertexShaderSlots(1)) = 0u;
 		VertexShaderSlot_address(VertexShaderSlots(1)) = 0u;
 		VertexShaderSlot_loaded(VertexShaderSlots(1)) = 0u;
 	}
-	eax = VertexShaderSlot_handle(VertexShaderSlots(2));
-	if (eax != 0u && VertexShaderSlot_size(VertexShaderSlots(2)) != 0u)
+	shader_handle = VertexShaderSlot_handle(VertexShaderSlots(2));
+	if (shader_handle != 0u && VertexShaderSlot_size(VertexShaderSlots(2)) != 0u)
 	{
-		x86_call(D3DDevice_DeleteVertexShader, 0x0013747Bu, 1, eax);
-		eax = g_eax;
+		x86_call(D3DDevice_DeleteVertexShader, 0x0013747Bu, 1, shader_handle);
+		shader_handle = g_eax;
 		edx = 0u;
 		VertexShaderSlot_handle(VertexShaderSlots(2)) = 0u;
 		VertexShaderSlot_size(VertexShaderSlots(2)) = 0u;
 		VertexShaderSlot_address(VertexShaderSlots(2)) = 0u;
 		VertexShaderSlot_loaded(VertexShaderSlots(2)) = 0u;
 	}
-	*p_eax = eax;
+	*p_shader_handle = shader_handle;
 	*p_edx = edx;
 }
 
@@ -2374,7 +2371,7 @@ void VertexShaderDeleteAll(uint32_t *p_eax, uint32_t *p_edx)
    exceed the budget, and records the slot in the loaded list. */
 uint32_t VertexShaderLoadSlot(uint32_t edx, uint32_t slot)
 {
-	uint32_t eax = 0, slot_2 = 0, vertex_shader_loaded_slot_index = 0, vertex_shader_slot = 0;
+	uint32_t load_address = 0, slot_2 = 0, vertex_shader_loaded_slot_index = 0, vertex_shader_slot = 0;
 
 	slot_2 = slot;
 	vertex_shader_slot = VertexShaderSlots(slot_2);
@@ -2383,10 +2380,10 @@ uint32_t VertexShaderLoadSlot(uint32_t edx, uint32_t slot)
 	if (MEM32(vertex_shader_slot + 4u) + vcVertexShaderNextAddress > 0x88u)
 		VertexShaderResetLoadedList();
 	x86_call(D3DDevice_LoadVertexShader, 0x001374DCu, 2, MEM32(vertex_shader_slot), vcVertexShaderNextAddress);
-	eax = vcVertexShaderNextAddress;
+	load_address = vcVertexShaderNextAddress;
 	edx = MEM32(vertex_shader_slot + 4u);
-	MEM32(vertex_shader_slot + 8u) = eax;
-	vcVertexShaderNextAddress = eax + edx;
+	MEM32(vertex_shader_slot + 8u) = load_address;
+	vcVertexShaderNextAddress = load_address + edx;
 	vertex_shader_loaded_slot_index = vcVertexShaderLoadedCount;
 	VertexShaderLoadedSlots(vertex_shader_loaded_slot_index) = slot_2;
 	MEM32(vertex_shader_slot + 0xCu) = 1u;
@@ -2398,16 +2395,16 @@ uint32_t VertexShaderLoadSlot(uint32_t edx, uint32_t slot)
    vcVertexShaderCurrent, selects it with D3DDevice_SelectVertexShader. */
 uint32_t VertexShaderSelectSlot(uint32_t edx, uint32_t slot)
 {
-	uint32_t eax = 0, slot_2 = 0, vertex_shader_slot = 0;
+	uint32_t shader_handle = 0, slot_2 = 0, vertex_shader_slot = 0;
 
 	slot_2 = slot;
 	vertex_shader_slot = VertexShaderSlots(slot_2);
 	if (MEM32(vertex_shader_slot + 0xCu) == 0u)
 		edx = VertexShaderLoadSlot(edx, slot_2);
-	eax = MEM32(vertex_shader_slot);
-	if (vcVertexShaderCurrent != eax)
+	shader_handle = MEM32(vertex_shader_slot);
+	if (vcVertexShaderCurrent != shader_handle)
 	{
-		x86_call(D3DDevice_SelectVertexShader, 0x00137544u, 2, eax, MEM32(vertex_shader_slot + 8u));
+		x86_call(D3DDevice_SelectVertexShader, 0x00137544u, 2, shader_handle, MEM32(vertex_shader_slot + 8u));
 		edx = MEM32(vertex_shader_slot);
 		vcVertexShaderCurrent = edx;
 	}
@@ -2420,20 +2417,20 @@ uint32_t VertexShaderSelectSlot(uint32_t edx, uint32_t slot)
 void VertexShaderSetCurrent(uint32_t shader, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t ecx = *p_ecx;
-	uint32_t eax = 0, shader_2 = 0;
+	uint32_t current_shader = 0, shader_2 = 0;
 
-	eax = vcVertexShaderCurrent;
+	current_shader = vcVertexShaderCurrent;
 	shader_2 = shader;
-	if (eax != shader_2)
+	if (current_shader != shader_2)
 	{
 		ecx = VertexShaderResetLoadedList();
 		g_ecx = ecx;
 		x86_call(D3DDevice_SetVertexShader, 0x00137569u, 1, shader_2);
-		eax = g_eax;
+		current_shader = g_eax;
 		ecx = g_ecx;
 		vcVertexShaderCurrent = shader_2;
 	}
-	*p_eax = eax;
+	*p_eax = current_shader;
 	*p_ecx = ecx;
 }
 
@@ -2449,7 +2446,7 @@ typedef volatile struct
 uint32_t D3DDeviceCreateShaders(uint32_t edx)
 {
 	D3DDeviceCreateShaders_Locals *local = NULL;
-	uint32_t eax = 0, edx_2 = 0, esi = 0, frame = 0, handle = 0;
+	uint32_t edx_2 = 0, esi = 0, frame = 0, handle = 0, hresult = 0;
 
 	g_esp = g_esp - 8u;
 	frame = g_esp;
@@ -2463,8 +2460,8 @@ uint32_t D3DDeviceCreateShaders(uint32_t edx)
 	VertexShaderSlot_loaded(VertexShaderSlots(0)) = 0u;
 	g_edx = edx;
 	x86_call(D3DDevice_CreateVertexShader, 0x00137979u, 4, VertexShaderGeometryDeclaration_VA, 0x1BADF0u, frame, 0u);
-	eax = g_eax;
-	if (eax == 0u)
+	hresult = g_eax;
+	if (hresult == 0u)
 	{
 		handle = local->at_0;
 		VertexShaderSlot_handle(VertexShaderSlots(0)) = handle;
@@ -2480,9 +2477,9 @@ uint32_t D3DDeviceCreateShaders(uint32_t edx)
 	VertexShaderSlot_loaded(VertexShaderSlots(1)) = 0u;
 	g_edx = edx_2;
 	x86_call(D3DDevice_CreateVertexShader, 0x001379D1u, 4, VertexShaderGeometryDeclaration_VA, CachedObjectPassVertexShader_VA, edx_2, esi);
-	eax = g_eax;
+	hresult = g_eax;
 	edx_2 = g_edx;
-	if (eax == 0u)
+	if (hresult == 0u)
 	{
 		handle = local->at_4;
 		VertexShaderSlot_handle(VertexShaderSlots(1)) = handle;
@@ -2498,8 +2495,8 @@ uint32_t D3DDeviceCreateShaders(uint32_t edx)
 	VertexShaderSlot_loaded(VertexShaderSlots(2)) = 0u;
 	g_edx = edx_2;
 	x86_call(D3DDevice_CreateVertexShader, 0x00137A26u, 4, VertexShaderGeometryDeclaration_VA, TexturedGridVertexShader_VA, frame + 4u, esi);
-	eax = g_eax;
-	if (eax == 0u)
+	hresult = g_eax;
+	if (hresult == 0u)
 	{
 		handle = local->at_4;
 		VertexShaderSlot_handle(VertexShaderSlots(2)) = handle;
@@ -2515,9 +2512,9 @@ uint32_t D3DDeviceCreateShaders(uint32_t edx)
 	VertexShaderSlot_loaded(VertexShaderSlots(3)) = 0u;
 	g_edx = edx_2;
 	x86_call(D3DDevice_CreateVertexShader, 0x00137A7Eu, 4, VertexShaderMeshDeclaration_VA, MeshVertexShader_VA, edx_2, esi);
-	eax = g_eax;
+	hresult = g_eax;
 	edx_2 = g_edx;
-	if (eax == 0u)
+	if (hresult == 0u)
 	{
 		handle = local->at_4;
 		VertexShaderSlot_handle(VertexShaderSlots(3)) = handle;
@@ -2533,9 +2530,9 @@ uint32_t D3DDeviceCreateShaders(uint32_t edx)
 	VertexShaderSlot_loaded(VertexShaderSlots(4)) = 0u;
 	g_edx = edx_2;
 	x86_call(D3DDevice_CreateVertexShader, 0x00137AD3u, 4, VertexShaderMeshDeclaration_VA, MeshScaledVertexShader_VA, frame + 4u, esi);
-	eax = g_eax;
+	hresult = g_eax;
 	edx_2 = g_edx;
-	if (eax == 0u)
+	if (hresult == 0u)
 	{
 		handle = local->at_4;
 		edx_2 = frame;
@@ -2571,74 +2568,76 @@ void RenderStateCacheReset(void)
 
 typedef volatile struct
 {
-	uint32_t at_0[5];
+	uint32_t at_0[3];
+	uint32_t batch_count;
+	uint32_t at_10;
 } VertexArrayCopyToPositionColorUv_Locals;
 
 /* Copies vertices of position, normal and texture coordinates (0x20 bytes) into vertices of position,
    color and texture coordinates (0x18 bytes), the normal dropped and the color white (0xFFFFFFFF), 256
    at a time through the stack: MeshLockVertexBuffer copies set 4's vertices into set 3's with it. */
-void VertexArrayCopyToPositionColorUv(uint32_t arg0, uint32_t arg1, uint32_t arg2)
+void VertexArrayCopyToPositionColorUv(uint32_t source, uint32_t destination, uint32_t vertex_count)
 {
 	VertexArrayCopyToPositionColorUv_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, frame = 0;
+	uint32_t batch_count = 0, batch_end = 0, destination_size = 0, frame = 0, remaining_count = 0, source_cursor = 0, vertex_cursor = 0;
 	uint32_t stack_1FFFF8 = 0, stack_1FFFFC = 0, stack_200000 = 0;
 
 	g_esp = g_esp - 0x3818u;
 	frame = g_esp;
 	local = (VertexArrayCopyToPositionColorUv_Locals *)XBOX_PTR(frame);
-	stack_200000 = arg0;
-	stack_1FFFFC = arg1;
-	stack_1FFFF8 = arg2;
-	eax = arg2;
-	if (eax == 0u)
+	stack_200000 = source;
+	stack_1FFFFC = destination;
+	stack_1FFFF8 = vertex_count;
+	batch_count = vertex_count;
+	if (batch_count == 0u)
 	{
 		g_esp = g_esp + 0x3818u;
 		return;
 	}
-	local->at_0[4] = frame + 0x1814u;
+	local->at_10 = frame + 0x1814u;
 	local->at_0[2] = frame + 0x14u;
 	for (;;)
 	{
-		if ((int32_t)eax >= 0x100)
+		if ((int32_t)batch_count >= 0x100)
 		{
 			local->at_0[1] = 0x100u;
-			eax = local->at_0[1];
+			batch_count = local->at_0[1];
 		}
 		else
-			local->at_0[1] = eax;
-		edx = eax * 3u;
-		eax = eax << 5;
-		edx = edx << 3;
-		ebx = frame + 0x14u + edx;
-		local->at_0[0] = eax;
-		local->at_0[3] = eax;
-		x86_rep_movs32(local->at_0[4], stack_200000, local->at_0[3] >> 2);
-		if (frame + 0x14u != ebx)
+			local->at_0[1] = batch_count;
+		destination_size = batch_count * 3u;
+		batch_count = batch_count << 5;
+		destination_size = destination_size << 3;
+		batch_end = frame + 0x14u + destination_size;
+		local->at_0[0] = batch_count;
+		local->batch_count = batch_count;
+		x86_rep_movs32(local->at_10, stack_200000, local->batch_count >> 2);
+		if (frame + 0x14u != batch_end)
 		{
-			eax = frame + 0x1Cu;
-			ecx = frame + 0x181Cu;
+			vertex_cursor = frame + 0x1Cu;
+			source_cursor = frame + 0x181Cu;
 			do
 			{
-				MEM32(eax - 8u) = MEM32(ecx - 8u);
-				MEM32(eax - 4u) = MEM32(ecx - 4u);
-				MEM32(eax) = MEM32(ecx);
-				MEM32(eax + 8u) = MEM32(ecx + 0x10u);
-				MEM32(eax + 0xCu) = MEM32(ecx + 0x14u);
-				MEM32(eax + 4u) = 0xFFFFFFFFu;
-				eax += 0x18u;
-				ecx += 0x20u;
-			} while (eax - 8u != ebx);
-			eax = local->at_0[0];
+				MEM32(vertex_cursor - 8u) = MEM32(source_cursor - 8u);
+				MEM32(vertex_cursor - 4u) = MEM32(source_cursor - 4u);
+				MEM32(vertex_cursor) = MEM32(source_cursor);
+				MEM32(vertex_cursor + 8u) = MEM32(source_cursor + 0x10u);
+				MEM32(vertex_cursor + 0xCu) = MEM32(source_cursor + 0x14u);
+				MEM32(vertex_cursor + 4u) = 0xFFFFFFFFu;
+				vertex_cursor += 0x18u;
+				source_cursor += 0x20u;
+			} while (vertex_cursor - 8u != batch_end);
+			batch_count = local->at_0[0];
 		}
-		local->at_0[0] = edx;
+		local->at_0[0] = destination_size;
 		x86_rep_movs32(stack_1FFFFC, local->at_0[2], local->at_0[0] >> 2);
-		ecx = stack_1FFFF8 - local->at_0[1];
-		stack_1FFFF8 = ecx;
-		stack_200000 = stack_200000 + eax;
-		stack_1FFFFC = stack_1FFFFC + edx;
-		if (ecx == 0u)
+		remaining_count = stack_1FFFF8 - local->at_0[1];
+		stack_1FFFF8 = remaining_count;
+		stack_200000 = stack_200000 + batch_count;
+		stack_1FFFFC = stack_1FFFFC + destination_size;
+		if (remaining_count == 0u)
 			break;
-		eax = ecx;
+		batch_count = remaining_count;
 	}
 	g_esp = g_esp + 0x3818u;
 }
@@ -2667,17 +2666,17 @@ void VertexBufferCreate(uint32_t vertex_count, uint32_t stride, uint32_t *p_vert
    vcMeshFreeResources, use it. */
 void D3DResourceReleaseIfSet(uint32_t resource, uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t eax = 0;
+	uint32_t result = 0;
 
-	eax = resource;
-	if (eax != 0u)
+	result = resource;
+	if (result != 0u)
 	{
 		g_edx = *p_edx;
-		x86_call(D3DResource_Release, 0x0013D75Eu, 1, eax);
-		eax = g_eax;
+		x86_call(D3DResource_Release, 0x0013D75Eu, 1, result);
+		result = g_eax;
 		*p_edx = g_edx;
 	}
-	*p_eax = eax;
+	*p_eax = result;
 }
 
 /* Sets stream source 0 to arg0 with stride arg1 through D3DDevice_SetStreamSource when the cached value
@@ -2717,113 +2716,113 @@ void VertexBufferSetStream(uint32_t slot)
    buffer. */
 uint32_t VertexBufferLockSpace(uint32_t slot, uint32_t vertex_count, uint32_t start_out)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, esi = 0, vertex_count_2 = 0;
+	uint32_t buffer_set = 0, byte_offset = 0, ecx = 0, is_static = 0, next_buffer = 0, vertex_count_2 = 0, vertex_pointer = 0;
 
 	vertex_count_2 = vertex_count;
-	esi = slot * 5u;
-	eax = MEM32(esi * 8u + VertexBufferSet_is_static_VA(VertexBufferSets_VA));
-	esi = esi * 8u + VertexBufferSets_VA;
+	buffer_set = slot * 5u;
+	is_static = MEM32(buffer_set * 8u + VertexBufferSet_is_static_VA(VertexBufferSets_VA));
+	buffer_set = buffer_set * 8u + VertexBufferSets_VA;
 	ecx = 0u;
-	if (eax != 0u)
+	if (is_static != 0u)
 	{
-		if ((int32_t)MEM32(esi + 0x1Cu) <= (int32_t)(MEM32(esi + 0x18u) + vertex_count_2))
+		if ((int32_t)MEM32(buffer_set + 0x1Cu) <= (int32_t)(MEM32(buffer_set + 0x18u) + vertex_count_2))
 			return 0u;
-		edi = MEM32(esi + 0x20u) * MEM32(esi + 0x18u);
-		x86_call(D3DVertexBuffer_Lock2, 0x0013D84Eu, 2, MEM32(esi + MEM32(esi + 0x24u) * 4u), ecx);
-		eax = g_eax;
-		MEM32(start_out) = MEM32(esi + 0x18u);
-		eax += edi;
-		MEM32(esi + 0x18u) = MEM32(esi + 0x18u) + vertex_count_2;
-		return eax;
+		byte_offset = MEM32(buffer_set + 0x20u) * MEM32(buffer_set + 0x18u);
+		x86_call(D3DVertexBuffer_Lock2, 0x0013D84Eu, 2, MEM32(buffer_set + MEM32(buffer_set + 0x24u) * 4u), ecx);
+		vertex_pointer = g_eax;
+		MEM32(start_out) = MEM32(buffer_set + 0x18u);
+		vertex_pointer += byte_offset;
+		MEM32(buffer_set + 0x18u) = MEM32(buffer_set + 0x18u) + vertex_count_2;
+		return vertex_pointer;
 	}
-	if ((int32_t)(MEM32(esi + 0x18u) + vertex_count_2) < (int32_t)MEM32(esi + 0x1Cu))
+	if ((int32_t)(MEM32(buffer_set + 0x18u) + vertex_count_2) < (int32_t)MEM32(buffer_set + 0x1Cu))
 	{
 		ecx = 0x20u;
-		edi = MEM32(esi + 0x20u) * MEM32(esi + 0x18u);
-		x86_call(D3DVertexBuffer_Lock2, 0x0013D84Eu, 2, MEM32(esi + MEM32(esi + 0x24u) * 4u), ecx);
-		eax = g_eax;
-		MEM32(start_out) = MEM32(esi + 0x18u);
-		eax += edi;
-		MEM32(esi + 0x18u) = MEM32(esi + 0x18u) + vertex_count_2;
-		return eax;
+		byte_offset = MEM32(buffer_set + 0x20u) * MEM32(buffer_set + 0x18u);
+		x86_call(D3DVertexBuffer_Lock2, 0x0013D84Eu, 2, MEM32(buffer_set + MEM32(buffer_set + 0x24u) * 4u), ecx);
+		vertex_pointer = g_eax;
+		MEM32(start_out) = MEM32(buffer_set + 0x18u);
+		vertex_pointer += byte_offset;
+		MEM32(buffer_set + 0x18u) = MEM32(buffer_set + 0x18u) + vertex_count_2;
+		return vertex_pointer;
 	}
-	edx = MEM32(esi + 0x24u) + 1u;
-	MEM32(esi + 0x18u) = ecx;
-	MEM32(esi + 0x24u) = edx;
-	if ((int32_t)edx <= 3)
+	next_buffer = MEM32(buffer_set + 0x24u) + 1u;
+	MEM32(buffer_set + 0x18u) = ecx;
+	MEM32(buffer_set + 0x24u) = next_buffer;
+	if ((int32_t)next_buffer <= 3)
 	{
-		edi = MEM32(esi + 0x20u) * MEM32(esi + 0x18u);
-		x86_call(D3DVertexBuffer_Lock2, 0x0013D84Eu, 2, MEM32(esi + MEM32(esi + 0x24u) * 4u), ecx);
-		eax = g_eax;
-		MEM32(start_out) = MEM32(esi + 0x18u);
-		eax += edi;
-		MEM32(esi + 0x18u) = MEM32(esi + 0x18u) + vertex_count_2;
-		return eax;
+		byte_offset = MEM32(buffer_set + 0x20u) * MEM32(buffer_set + 0x18u);
+		x86_call(D3DVertexBuffer_Lock2, 0x0013D84Eu, 2, MEM32(buffer_set + MEM32(buffer_set + 0x24u) * 4u), ecx);
+		vertex_pointer = g_eax;
+		MEM32(start_out) = MEM32(buffer_set + 0x18u);
+		vertex_pointer += byte_offset;
+		MEM32(buffer_set + 0x18u) = MEM32(buffer_set + 0x18u) + vertex_count_2;
+		return vertex_pointer;
 	}
-	MEM32(esi + 0x24u) = ecx;
-	edi = MEM32(esi + 0x20u) * MEM32(esi + 0x18u);
-	x86_call(D3DVertexBuffer_Lock2, 0x0013D84Eu, 2, MEM32(esi + MEM32(esi + 0x24u) * 4u), ecx);
-	eax = g_eax;
-	MEM32(start_out) = MEM32(esi + 0x18u);
-	eax += edi;
-	MEM32(esi + 0x18u) = MEM32(esi + 0x18u) + vertex_count_2;
-	return eax;
+	MEM32(buffer_set + 0x24u) = ecx;
+	byte_offset = MEM32(buffer_set + 0x20u) * MEM32(buffer_set + 0x18u);
+	x86_call(D3DVertexBuffer_Lock2, 0x0013D84Eu, 2, MEM32(buffer_set + MEM32(buffer_set + 0x24u) * 4u), ecx);
+	vertex_pointer = g_eax;
+	MEM32(start_out) = MEM32(buffer_set + 0x18u);
+	vertex_pointer += byte_offset;
+	MEM32(buffer_set + 0x18u) = MEM32(buffer_set + 0x18u) + vertex_count_2;
+	return vertex_pointer;
 }
 
 /* When the slot's +0x14 flag is set, locks its first D3D vertex buffer with D3DVertexBuffer_Lock2 and
    returns a pointer to vertex arg2 at the buffer's stride. */
 uint32_t VertexBufferLockVertex(uint32_t slot, uint32_t vertex_index)
 {
-	uint32_t eax = 0, ecx = 0, esi = 0;
+	uint32_t buffer_set = 0, is_static = 0, vertex = 0, vertex_offset = 0;
 
-	eax = slot * 5u;
-	ecx = MEM32(eax * 8u + VertexBufferSet_is_static_VA(VertexBufferSets_VA));
-	eax = eax * 8u + VertexBufferSets_VA;
-	if (ecx == 0u)
+	buffer_set = slot * 5u;
+	is_static = MEM32(buffer_set * 8u + VertexBufferSet_is_static_VA(VertexBufferSets_VA));
+	buffer_set = buffer_set * 8u + VertexBufferSets_VA;
+	if (is_static == 0u)
 		return 0u;
-	esi = MEM32(eax + 0x20u) * vertex_index;
-	x86_call(D3DVertexBuffer_Lock2, 0x0013D89Fu, 2, MEM32(eax), 0u);
-	eax = g_eax;
-	eax += esi;
-	return eax;
+	vertex_offset = MEM32(buffer_set + 0x20u) * vertex_index;
+	x86_call(D3DVertexBuffer_Lock2, 0x0013D89Fu, 2, MEM32(buffer_set), 0u);
+	vertex = g_eax;
+	vertex += vertex_offset;
+	return vertex;
 }
 
 /* Makes the renderer's vertex buffers: four of 512 KB, four of 384 KB, one of 768 KB, one of 4 MB, and
    one more. */
 uint32_t vcRenderBuffersInit(uint32_t edx)
 {
-	uint32_t eax = 0, edi = 0, esi = 0;
+	uint32_t buffer = 0, buffer_cursor = 0, esi = 0;
 
 	x86_rep_stos32(VertexBufferSets_VA, 0u, 0x50u);
-	edi = VertexBufferSets(1);
+	buffer_cursor = VertexBufferSets(1);
 	esi = 0u;
 	do
 	{
-		MEM32(edi) = esi;
+		MEM32(buffer_cursor) = esi;
 		g_edx = edx;
 		x86_call(D3DDevice_CreateVertexBuffer2, 0x0013D8DCu, 1, 0x80000u);
-		eax = g_eax;
+		buffer = g_eax;
 		edx = g_edx;
-		MEM32(edi) = eax;
-		edi += 4u;
-	} while ((int32_t)edi < 0x2BDF18);
+		MEM32(buffer_cursor) = buffer;
+		buffer_cursor += 4u;
+	} while ((int32_t)buffer_cursor < 0x2BDF18);
 	VertexBufferSet_capacity(VertexBufferSets(1)) = 0x4000u;
 	VertexBufferSet_stride(VertexBufferSets(1)) = 0x20u;
 	VertexBufferSet_used(VertexBufferSets(1)) = esi;
 	VertexBufferSet_shader(VertexBufferSets(1)) = 0x112u;
 	VertexBufferSet_is_static(VertexBufferSets(1)) = esi;
 	VertexBufferSet_current(VertexBufferSets(1)) = esi;
-	edi = VertexBufferSets(2);
+	buffer_cursor = VertexBufferSets(2);
 	do
 	{
-		MEM32(edi) = esi;
+		MEM32(buffer_cursor) = esi;
 		g_edx = edx;
 		x86_call(D3DDevice_CreateVertexBuffer2, 0x0013D92Cu, 1, 0x60000u);
-		eax = g_eax;
+		buffer = g_eax;
 		edx = g_edx;
-		MEM32(edi) = eax;
-		edi += 4u;
-	} while ((int32_t)edi < 0x2BDF40);
+		MEM32(buffer_cursor) = buffer;
+		buffer_cursor += 4u;
+	} while ((int32_t)buffer_cursor < 0x2BDF40);
 	VertexBufferSet_capacity(VertexBufferSets(2)) = 0x4000u;
 	VertexBufferSet_stride(VertexBufferSets(2)) = 0x18u;
 	VertexBufferSet_used(VertexBufferSets(2)) = esi;
@@ -2836,10 +2835,10 @@ uint32_t vcRenderBuffersInit(uint32_t edx)
 	VertexBufferSet_buffers(VertexBufferSets(3))[3] = esi;
 	g_edx = edx;
 	x86_call(D3DDevice_CreateVertexBuffer2, 0x0013D98Cu, 1, 0xC0000u);
-	eax = g_eax;
+	buffer = g_eax;
 	edx = g_edx;
 	VertexBufferSet_shader(VertexBufferSets(3)) = 0x142u;
-	VertexBufferSet_buffers(VertexBufferSets(3))[0] = eax;
+	VertexBufferSet_buffers(VertexBufferSets(3))[0] = buffer;
 	VertexBufferSet_capacity(VertexBufferSets(3)) = 0x8000u;
 	VertexBufferSet_stride(VertexBufferSets(3)) = 0x18u;
 	VertexBufferSet_used(VertexBufferSets(3)) = esi;
@@ -2851,12 +2850,12 @@ uint32_t vcRenderBuffersInit(uint32_t edx)
 	VertexBufferSet_buffers(VertexBufferSets(4))[3] = esi;
 	g_edx = edx;
 	x86_call(D3DDevice_CreateVertexBuffer2, 0x0013D9E4u, 1, 0x400000u);
-	eax = g_eax;
+	buffer = g_eax;
 	edx = g_edx;
 	VertexBufferSet_is_static(VertexBufferSets(4)) = 1u;
 	VertexBufferSet_used(VertexBufferSets(4)) = esi;
 	VertexBufferSet_current(VertexBufferSets(4)) = esi;
-	VertexBufferSet_buffers(VertexBufferSets(4))[0] = eax;
+	VertexBufferSet_buffers(VertexBufferSets(4))[0] = buffer;
 	VertexBufferSet_capacity(VertexBufferSets(4)) = 0x20000u;
 	VertexBufferSet_stride(VertexBufferSets(4)) = 0x20u;
 	VertexBufferSet_shader(VertexBufferSets(4)) = 0x112u;
@@ -2868,7 +2867,7 @@ uint32_t vcRenderBuffersInit(uint32_t edx)
    VertexBufferReleaseGlobal(edx). */
 uint32_t VertexBufferReleaseAll(uint32_t edx)
 {
-	uint32_t eax = 0, ebx = 0, i = 0, vertex_buffer_set = 0;
+	uint32_t buffer = 0, ebx = 0, i = 0, vertex_buffer_set = 0;
 
 	vertex_buffer_set = VertexBufferSets_VA;
 	ebx = 0u;
@@ -2877,11 +2876,11 @@ uint32_t VertexBufferReleaseAll(uint32_t edx)
 		i = 0u;
 		do
 		{
-			eax = MEM32(vertex_buffer_set + i * 4u);
-			if (eax != ebx)
+			buffer = MEM32(vertex_buffer_set + i * 4u);
+			if (buffer != ebx)
 			{
 				g_edx = edx;
-				x86_call(D3DResource_Release, 0x0013DA3Fu, 1, eax);
+				x86_call(D3DResource_Release, 0x0013DA3Fu, 1, buffer);
 				edx = g_edx;
 			}
 			i++;
@@ -2907,185 +2906,185 @@ typedef volatile struct
    shader and stream for the set and answers the first vertex's index. SceneDrawIndexedGeometry,
    vcObjectDraw, MeshDrawIndexed and RenderCachedObjectGeometry use it, as
    VertexBufferFillPositionNormalUv for set 1. */
-uint32_t VertexBufferFillPositionColorUv(uint32_t arg0, uint32_t positions, uint32_t arg2, uint32_t arg3)
+uint32_t VertexBufferFillPositionColorUv(uint32_t vertex_count, uint32_t positions, uint32_t uvs, uint32_t colours)
 {
 	VertexBufferFillPositionColorUv_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, vertex_stream_current = 0, vertices = 0;
-	uint32_t stack_1FFFF8 = 0, positions_2 = 0, stack = 0;
+	uint32_t batch_count = 0, batch_count_2 = 0, batch_count_3 = 0, batch_end = 0, colour_cursor = 0, eax = 0, first_vertex = 0, frame = 0, ignored = 0, ignored_2 = 0, position_cursor = 0, remaining_count = 0, uv_cursor = 0, uv_cursor_2 = 0, vertex_cursor = 0, vertex_stream_current = 0, vertices = 0;
+	uint32_t uv_cursor_3 = 0, positions_2 = 0, stack = 0;
 
 	g_esp = g_esp - 0x181Cu;
 	frame = g_esp;
 	local = (VertexBufferFillPositionColorUv_Locals *)XBOX_PTR(frame);
-	stack = arg0;
+	stack = vertex_count;
 	positions_2 = positions;
-	stack_1FFFF8 = arg2;
-	edi = arg0;
+	uv_cursor_3 = uvs;
+	remaining_count = vertex_count;
 	local->at_14 = 0xFFFFFFFFu;
-	vertices = VertexBufferLockSpace(2u, edi, frame + 0x14u);
-	ebx = arg3;
+	vertices = VertexBufferLockSpace(2u, remaining_count, frame + 0x14u);
+	colour_cursor = colours;
 	local->at_0[0] = vertices;
-	if (ebx == 0u)
+	if (colour_cursor == 0u)
 	{
-		ebx = stack_1FFFF8;
-		if (ebx == 0u)
+		uv_cursor = uv_cursor_3;
+		if (uv_cursor == 0u)
 		{
-			if (edi != 0u)
+			if (remaining_count != 0u)
 			{
 				local->at_0[4] = frame + 0x18u;
-				edx = positions_2;
+				position_cursor = positions_2;
 				for (;;)
 				{
-					eax = frame + 0x18u;
-					ebx = edi;
-					if ((int32_t)edi >= 0x100)
-						ebx = 0x100u;
-					local->at_0[1] = ebx;
-					ebx = (ebx * 3u) << 3;
-					ecx = frame + 0x18u + ebx;
-					if (frame + 0x18u != ecx)
+					vertex_cursor = frame + 0x18u;
+					batch_count_2 = remaining_count;
+					if ((int32_t)remaining_count >= 0x100)
+						batch_count_2 = 0x100u;
+					local->at_0[1] = batch_count_2;
+					batch_count_2 = (batch_count_2 * 3u) << 3;
+					batch_end = frame + 0x18u + batch_count_2;
+					if (frame + 0x18u != batch_end)
 					{
 						do
 						{
-							MEM32(eax) = MEM32(edx);
-							MEM32(eax + 4u) = MEM32(edx + 4u);
-							MEM32(eax + 8u) = MEM32(edx + 8u);
-							eax += 0x18u;
-							edx += 0xCu;
-						} while (eax != ecx);
+							MEM32(vertex_cursor) = MEM32(position_cursor);
+							MEM32(vertex_cursor + 4u) = MEM32(position_cursor + 4u);
+							MEM32(vertex_cursor + 8u) = MEM32(position_cursor + 8u);
+							vertex_cursor += 0x18u;
+							position_cursor += 0xCu;
+						} while (vertex_cursor != batch_end);
 					}
-					stack = edi - local->at_0[1];
-					local->at_0[2] = ebx;
+					stack = remaining_count - local->at_0[1];
+					local->at_0[2] = batch_count_2;
 					x86_rep_movs32(local->at_0[0], local->at_0[4], local->at_0[2] >> 2);
-					local->at_0[0] = local->at_0[0] + ebx;
+					local->at_0[0] = local->at_0[0] + batch_count_2;
 					if (stack == 0u)
 						break;
-					edi = stack;
+					remaining_count = stack;
 				}
 			}
 		}
-		else if (edi != 0u)
+		else if (remaining_count != 0u)
 		{
-			edx = positions_2;
+			position_cursor = positions_2;
 			local->at_0[4] = frame + 0x18u;
 			for (;;)
 			{
-				esi = edi;
-				if ((int32_t)edi >= 0x100)
-					esi = 0x100u;
-				local->at_0[1] = esi;
-				esi = (esi * 3u) << 3;
-				ecx = frame + 0x18u + esi;
-				local->at_0[3] = esi;
-				if (frame + 0x18u != ecx)
+				batch_count_3 = remaining_count;
+				if ((int32_t)remaining_count >= 0x100)
+					batch_count_3 = 0x100u;
+				local->at_0[1] = batch_count_3;
+				batch_count_3 = (batch_count_3 * 3u) << 3;
+				batch_end = frame + 0x18u + batch_count_3;
+				local->at_0[3] = batch_count_3;
+				if (frame + 0x18u != batch_end)
 				{
-					eax = frame + 0x20u;
+					vertex_cursor = frame + 0x20u;
 					do
 					{
-						MEM32(eax - 8u) = MEM32(edx);
-						MEM32(eax - 4u) = MEM32(edx + 4u);
-						MEM32(eax) = MEM32(edx + 8u);
-						MEM32(eax + 8u) = MEM32(ebx);
-						MEM32(eax + 0xCu) = MEM32(ebx + 4u);
-						eax += 0x18u;
-						edx += 0xCu;
-						ebx += 8u;
-					} while (eax - 8u != ecx);
-					edi = stack;
+						MEM32(vertex_cursor - 8u) = MEM32(position_cursor);
+						MEM32(vertex_cursor - 4u) = MEM32(position_cursor + 4u);
+						MEM32(vertex_cursor) = MEM32(position_cursor + 8u);
+						MEM32(vertex_cursor + 8u) = MEM32(uv_cursor);
+						MEM32(vertex_cursor + 0xCu) = MEM32(uv_cursor + 4u);
+						vertex_cursor += 0x18u;
+						position_cursor += 0xCu;
+						uv_cursor += 8u;
+					} while (vertex_cursor - 8u != batch_end);
+					remaining_count = stack;
 				}
-				stack = edi - local->at_0[1];
-				local->at_0[2] = esi;
+				stack = remaining_count - local->at_0[1];
+				local->at_0[2] = batch_count_3;
 				x86_rep_movs32(local->at_0[0], local->at_0[4], local->at_0[2] >> 2);
 				local->at_0[0] = local->at_0[0] + local->at_0[3];
 				if (stack == 0u)
 					break;
-				edi = stack;
+				remaining_count = stack;
 			}
 		}
 	}
 	else
 	{
-		ecx = stack_1FFFF8;
-		if (ecx == 0u)
+		uv_cursor_2 = uv_cursor_3;
+		if (uv_cursor_2 == 0u)
 		{
-			if (edi != 0u)
+			if (remaining_count != 0u)
 			{
 				local->at_0[4] = frame + 0x18u;
-				edx = positions_2;
+				position_cursor = positions_2;
 				for (;;)
 				{
-					eax = edi;
-					if ((int32_t)edi >= 0x100)
-						eax = 0x100u;
-					local->at_0[1] = eax;
-					eax = (eax * 3u) << 3;
-					ecx = frame + 0x18u + eax;
-					local->at_0[3] = eax;
-					if (frame + 0x18u != ecx)
+					batch_count = remaining_count;
+					if ((int32_t)remaining_count >= 0x100)
+						batch_count = 0x100u;
+					local->at_0[1] = batch_count;
+					batch_count = (batch_count * 3u) << 3;
+					batch_end = frame + 0x18u + batch_count;
+					local->at_0[3] = batch_count;
+					if (frame + 0x18u != batch_end)
 					{
-						eax = frame + 0x20u;
+						vertex_cursor = frame + 0x20u;
 						do
 						{
-							MEM32(eax - 8u) = MEM32(edx);
-							MEM32(eax - 4u) = MEM32(edx + 4u);
-							MEM32(eax) = MEM32(edx + 8u);
-							MEM32(eax + 4u) = MEM32(ebx);
-							eax += 0x18u;
-							edx += 0xCu;
-							ebx += 4u;
-						} while (eax - 8u != ecx);
-						eax = local->at_0[3];
+							MEM32(vertex_cursor - 8u) = MEM32(position_cursor);
+							MEM32(vertex_cursor - 4u) = MEM32(position_cursor + 4u);
+							MEM32(vertex_cursor) = MEM32(position_cursor + 8u);
+							MEM32(vertex_cursor + 4u) = MEM32(colour_cursor);
+							vertex_cursor += 0x18u;
+							position_cursor += 0xCu;
+							colour_cursor += 4u;
+						} while (vertex_cursor - 8u != batch_end);
+						batch_count = local->at_0[3];
 					}
-					stack = edi - local->at_0[1];
-					local->at_0[2] = eax;
+					stack = remaining_count - local->at_0[1];
+					local->at_0[2] = batch_count;
 					x86_rep_movs32(local->at_0[0], local->at_0[4], local->at_0[2] >> 2);
 					local->at_0[0] = local->at_0[0] + local->at_0[3];
 					if (stack == 0u)
 						break;
-					edi = stack;
+					remaining_count = stack;
 				}
 			}
 		}
-		else if (edi != 0u)
+		else if (remaining_count != 0u)
 		{
 			local->at_0[4] = frame + 0x18u;
-			edx = positions_2;
+			position_cursor = positions_2;
 			for (;;)
 			{
-				eax = edi;
-				if ((int32_t)edi >= 0x100)
-					eax = 0x100u;
-				local->at_0[1] = eax;
-				eax = (eax * 3u) << 3;
-				local->at_0[3] = eax;
-				eax += frame + 0x18u;
-				local->at_0[2] = eax;
-				if (frame + 0x18u != eax)
+				batch_count = remaining_count;
+				if ((int32_t)remaining_count >= 0x100)
+					batch_count = 0x100u;
+				local->at_0[1] = batch_count;
+				batch_count = (batch_count * 3u) << 3;
+				local->at_0[3] = batch_count;
+				batch_count += frame + 0x18u;
+				local->at_0[2] = batch_count;
+				if (frame + 0x18u != batch_count)
 				{
-					eax = frame + 0x20u;
+					vertex_cursor = frame + 0x20u;
 					do
 					{
-						MEM32(eax - 8u) = MEM32(edx);
-						MEM32(eax - 4u) = MEM32(edx + 4u);
-						MEM32(eax) = MEM32(edx + 8u);
-						MEM32(eax + 8u) = MEM32(ecx);
-						MEM32(eax + 0xCu) = MEM32(ecx + 4u);
-						MEM32(eax + 4u) = MEM32(ebx);
-						eax += 0x18u;
-						edx += 0xCu;
-						ebx += 4u;
-						ecx += 8u;
-					} while (eax - 8u != local->at_0[2]);
-					stack_1FFFF8 = ecx;
+						MEM32(vertex_cursor - 8u) = MEM32(position_cursor);
+						MEM32(vertex_cursor - 4u) = MEM32(position_cursor + 4u);
+						MEM32(vertex_cursor) = MEM32(position_cursor + 8u);
+						MEM32(vertex_cursor + 8u) = MEM32(uv_cursor_2);
+						MEM32(vertex_cursor + 0xCu) = MEM32(uv_cursor_2 + 4u);
+						MEM32(vertex_cursor + 4u) = MEM32(colour_cursor);
+						vertex_cursor += 0x18u;
+						position_cursor += 0xCu;
+						colour_cursor += 4u;
+						uv_cursor_2 += 8u;
+					} while (vertex_cursor - 8u != local->at_0[2]);
+					uv_cursor_3 = uv_cursor_2;
 				}
 				eax = local->at_0[3];
-				stack = edi - local->at_0[1];
+				stack = remaining_count - local->at_0[1];
 				local->at_0[2] = eax;
 				x86_rep_movs32(local->at_0[0], local->at_0[4], local->at_0[2] >> 2);
 				local->at_0[0] = local->at_0[0] + eax;
 				if (stack == 0u)
 					break;
-				ecx = stack_1FFFF8;
-				edi = stack;
+				uv_cursor_2 = uv_cursor_3;
+				remaining_count = stack;
 			}
 		}
 	}
@@ -3097,8 +3096,9 @@ uint32_t VertexBufferFillPositionColorUv(uint32_t arg0, uint32_t positions, uint
 		x86_call(D3DDevice_SetStreamSource, 0x0013DDA2u, 3, 0u, vertex_stream_current, VertexBufferSet_stride(VertexBufferSets(2)));
 		VertexStreamCurrent = vertex_stream_current;
 	}
+	first_vertex = local->at_14;
 	g_esp = g_esp + 0x181Cu;
-	return local->at_14;
+	return first_vertex;
 }
 
 typedef volatile struct
@@ -3114,8 +3114,8 @@ typedef volatile struct
 uint32_t VertexBufferFillPositionNormalUv(uint32_t count, uint32_t positions, uint32_t normals, uint32_t uvs)
 {
 	VertexBufferFillPositionNormalUv_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, vertex_stream_current = 0, vertices = 0;
-	uint32_t stack_1FFFF4 = 0, normals_2 = 0, positions_2 = 0, stack = 0;
+	uint32_t batch_count = 0, batch_end = 0, batch_size = 0, eax = 0, first_vertex = 0, frame = 0, ignored = 0, ignored_2 = 0, normal_cursor = 0, position_cursor = 0, uv_cursor = 0, vertex_count = 0, vertex_cursor = 0, vertex_stream_current = 0, vertices = 0;
+	uint32_t uv_cursor_2 = 0, normals_2 = 0, positions_2 = 0, stack = 0;
 
 	g_esp = g_esp - 0x201Cu;
 	frame = g_esp;
@@ -3123,97 +3123,97 @@ uint32_t VertexBufferFillPositionNormalUv(uint32_t count, uint32_t positions, ui
 	stack = count;
 	positions_2 = positions;
 	normals_2 = normals;
-	stack_1FFFF4 = uvs;
-	esi = count;
+	uv_cursor_2 = uvs;
+	vertex_count = count;
 	local->at_C[0] = 0xFFFFFFFFu;
-	vertices = VertexBufferLockSpace(1u, esi, frame + 0xCu);
-	ecx = uvs;
+	vertices = VertexBufferLockSpace(1u, vertex_count, frame + 0xCu);
+	uv_cursor = uvs;
 	local->at_0[0] = vertices;
-	if (ecx == 0u)
+	if (uv_cursor == 0u)
 	{
-		if (esi != 0u)
+		if (vertex_count != 0u)
 		{
-			ebx = normals_2;
+			normal_cursor = normals_2;
 			local->at_C[1] = frame + 0x18u;
-			edx = positions_2;
+			position_cursor = positions_2;
 			for (;;)
 			{
-				eax = esi;
-				if ((int32_t)esi >= 0x100)
-					eax = 0x100u;
-				esi = eax << 5;
-				ecx = frame + 0x18u + esi;
-				local->at_0[1] = eax;
-				local->at_C[2] = esi;
-				if (frame + 0x18u != ecx)
+				batch_count = vertex_count;
+				if ((int32_t)vertex_count >= 0x100)
+					batch_count = 0x100u;
+				batch_size = batch_count << 5;
+				batch_end = frame + 0x18u + batch_size;
+				local->at_0[1] = batch_count;
+				local->at_C[2] = batch_size;
+				if (frame + 0x18u != batch_end)
 				{
-					eax = frame + 0x20u;
+					vertex_cursor = frame + 0x20u;
 					do
 					{
-						MEM32(eax - 8u) = MEM32(edx);
-						MEM32(eax - 4u) = MEM32(edx + 4u);
-						MEM32(eax) = MEM32(edx + 8u);
-						MEM32(eax + 4u) = MEM32(ebx);
-						MEM32(eax + 8u) = MEM32(ebx + 4u);
-						MEM32(eax + 0xCu) = MEM32(ebx + 8u);
-						eax += 0x20u;
-						edx += 0xCu;
-						ebx += 0xCu;
-					} while (eax - 8u != ecx);
-					eax = local->at_0[1];
+						MEM32(vertex_cursor - 8u) = MEM32(position_cursor);
+						MEM32(vertex_cursor - 4u) = MEM32(position_cursor + 4u);
+						MEM32(vertex_cursor) = MEM32(position_cursor + 8u);
+						MEM32(vertex_cursor + 4u) = MEM32(normal_cursor);
+						MEM32(vertex_cursor + 8u) = MEM32(normal_cursor + 4u);
+						MEM32(vertex_cursor + 0xCu) = MEM32(normal_cursor + 8u);
+						vertex_cursor += 0x20u;
+						position_cursor += 0xCu;
+						normal_cursor += 0xCu;
+					} while (vertex_cursor - 8u != batch_end);
+					batch_count = local->at_0[1];
 				}
-				stack = stack - eax;
-				local->at_0[2] = esi;
+				stack = stack - batch_count;
+				local->at_0[2] = batch_size;
 				x86_rep_movs32(local->at_0[0], local->at_C[1], local->at_0[2] >> 2);
 				local->at_0[0] = local->at_0[0] + local->at_C[2];
 				if (stack == 0u)
 					break;
-				esi = stack;
+				vertex_count = stack;
 			}
 		}
 	}
-	else if (esi != 0u)
+	else if (vertex_count != 0u)
 	{
-		ebx = normals_2;
+		normal_cursor = normals_2;
 		local->at_C[1] = frame + 0x18u;
-		edx = positions_2;
+		position_cursor = positions_2;
 		for (;;)
 		{
-			if ((int32_t)esi >= 0x100)
-				esi = 0x100u;
-			local->at_0[1] = esi;
-			esi = esi << 5;
-			eax = frame + 0x18u + esi;
-			local->at_C[2] = esi;
+			if ((int32_t)vertex_count >= 0x100)
+				vertex_count = 0x100u;
+			local->at_0[1] = vertex_count;
+			vertex_count = vertex_count << 5;
+			eax = frame + 0x18u + vertex_count;
+			local->at_C[2] = vertex_count;
 			local->at_0[2] = eax;
 			if (frame + 0x18u != eax)
 			{
-				eax = frame + 0x20u;
+				vertex_cursor = frame + 0x20u;
 				do
 				{
-					MEM32(eax - 8u) = MEM32(edx);
-					MEM32(eax - 4u) = MEM32(edx + 4u);
-					MEM32(eax) = MEM32(edx + 8u);
-					MEM32(eax + 4u) = MEM32(ebx);
-					MEM32(eax + 8u) = MEM32(ebx + 4u);
-					MEM32(eax + 0xCu) = MEM32(ebx + 8u);
-					MEM32(eax + 0x10u) = MEM32(ecx);
-					MEM32(eax + 0x14u) = MEM32(ecx + 4u);
-					eax += 0x20u;
-					edx += 0xCu;
-					ebx += 0xCu;
-					ecx += 8u;
-				} while (eax - 8u != local->at_0[2]);
-				stack_1FFFF4 = ecx;
+					MEM32(vertex_cursor - 8u) = MEM32(position_cursor);
+					MEM32(vertex_cursor - 4u) = MEM32(position_cursor + 4u);
+					MEM32(vertex_cursor) = MEM32(position_cursor + 8u);
+					MEM32(vertex_cursor + 4u) = MEM32(normal_cursor);
+					MEM32(vertex_cursor + 8u) = MEM32(normal_cursor + 4u);
+					MEM32(vertex_cursor + 0xCu) = MEM32(normal_cursor + 8u);
+					MEM32(vertex_cursor + 0x10u) = MEM32(uv_cursor);
+					MEM32(vertex_cursor + 0x14u) = MEM32(uv_cursor + 4u);
+					vertex_cursor += 0x20u;
+					position_cursor += 0xCu;
+					normal_cursor += 0xCu;
+					uv_cursor += 8u;
+				} while (vertex_cursor - 8u != local->at_0[2]);
+				uv_cursor_2 = uv_cursor;
 			}
 			stack = stack - local->at_0[1];
-			local->at_0[2] = esi;
+			local->at_0[2] = vertex_count;
 			x86_rep_movs32(local->at_0[0], local->at_C[1], local->at_0[2] >> 2);
 			local->at_0[0] = local->at_0[0] + local->at_C[2];
 			if (stack == 0u)
 				break;
-			ecx = stack_1FFFF4;
-			esi = stack;
+			uv_cursor = uv_cursor_2;
+			vertex_count = stack;
 		}
 	}
 	if ((uint32_t)vcVertexShaderInUse != 0u)
@@ -3224,8 +3224,9 @@ uint32_t VertexBufferFillPositionNormalUv(uint32_t count, uint32_t positions, ui
 		x86_call(D3DDevice_SetStreamSource, 0x0013DFC1u, 3, 0u, vertex_stream_current, VertexBufferSet_stride(VertexBufferSets(1)));
 		VertexStreamCurrent = vertex_stream_current;
 	}
+	first_vertex = local->at_C[0];
 	g_esp = g_esp + 0x201Cu;
-	return local->at_C[0];
+	return first_vertex;
 }
 
 typedef volatile struct
@@ -3240,8 +3241,8 @@ typedef volatile struct
 void RenderToTexture(uint32_t camera, uint32_t object_handle, uint32_t world_transform, uint32_t view_transform)
 {
 	RenderToTexture_Locals *local = NULL;
-	uint32_t camera_3 = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_3 = 0, object_handle_2 = 0, vc_object_cache_data = 0;
-	uint32_t view_transform_2 = 0, world_transform_2 = 0, stack_1FFFFC = 0, camera_4 = 0;
+	uint32_t camera_3 = 0, ecx = 0, edx = 0, fill_material = 0, frame = 0, ignored = 0, ignored_3 = 0, object_handle_2 = 0, object_record = 0, previous_depth = 0, previous_target = 0, shadow_surface = 0, surface = 0, vc_object_cache_data = 0;
+	uint32_t view_transform_2 = 0, world_transform_2 = 0, object_record_2 = 0, camera_4 = 0;
 
 	g_esp = g_esp - 0x34u;
 	frame = g_esp;
@@ -3253,58 +3254,58 @@ void RenderToTexture(uint32_t camera, uint32_t object_handle, uint32_t world_tra
 	if (object_handle_2 != vcObjectCacheHandle)
 	{
 		if (object_handle_2 == 0u || (object_handle_2 & ~0xFFFFFFu) != 0u)
-			stack_1FFFFC = 0u;
+			object_record_2 = 0u;
 		else
 		{
 			vcObjectCacheHandle = object_handle_2;
 			vc_object_cache_data = MEM32((object_handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(object_handle_2 >> 16)));
 			vcObjectCacheData = vc_object_cache_data;
-			stack_1FFFFC = vc_object_cache_data;
+			object_record_2 = vc_object_cache_data;
 		}
 	}
 	else
-		stack_1FFFFC = vcObjectCacheData;
+		object_record_2 = vcObjectCacheData;
 	if (ShadowMaterialsMade == 0u)
 	{
 		g_esp = g_esp + 0x34u;
 		return;
 	}
-	eax = x86_call(D3DDevice_GetRenderTarget2, 0x0013E5CFu, 0);
-	ebx = eax;
-	eax = x86_call(D3DDevice_GetDepthStencilSurface2, 0x0013E5D6u, 0);
-	ebp = eax;
-	eax = x86_call(D3DTexture_GetSurfaceLevel2, 0x0013E5E6u, 2, ShadowRenderTexture, 0u);
-	esi = eax;
-	x86_call(D3DDevice_SetRenderTarget, 0x0013E5F0u, 2, esi, 0u);
+	surface = x86_call(D3DDevice_GetRenderTarget2, 0x0013E5CFu, 0);
+	previous_target = surface;
+	surface = x86_call(D3DDevice_GetDepthStencilSurface2, 0x0013E5D6u, 0);
+	previous_depth = surface;
+	surface = x86_call(D3DTexture_GetSurfaceLevel2, 0x0013E5E6u, 2, ShadowRenderTexture, 0u);
+	shadow_surface = surface;
+	x86_call(D3DDevice_SetRenderTarget, 0x0013E5F0u, 2, shadow_surface, 0u);
 	ecx = g_ecx;
 	g_ecx = ecx;
 	x86_call(D3DDevice_Clear, 0x0013E604u, 6, 0u, 0u, 0xF0u, 0u, 0u, 0u);
 	vcRectSet(frame, 1u, 1u, 0x1FEu, 0x1FEu);
 	vcScreenSetViewport(frame);
 	camera_3 = camera_4;
-	edx = ShadowFillMaterial;
+	fill_material = ShadowFillMaterial;
 	local->at_10[1] = 0u;
-	local->at_10[0] = edx;
+	local->at_10[0] = fill_material;
 	RenderMaterialBind(frame + 0x10u, camera_3, &ignored, &ignored_3);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	ViewTransformSet(view_transform_2);
 	WorldTransformSet(world_transform_2);
-	eax = stack_1FFFFC;
-	if (MEM16(eax + 0xDEu) == 0xCu)
-		vcObjectDraw(MEM32(eax + 0xDCu));
+	object_record = object_record_2;
+	if (MEM16(object_record + 0xDEu) == 0xCu)
+		vcObjectDraw(MEM32(object_record + 0xDCu));
 	ViewTransformSet(camera_3 + 0x1D0u);
 	WorldTransformSet(camera_3 + 0x150u);
-	x86_call(D3DDevice_SetRenderTarget, 0x0013E6B1u, 2, ebx, ebp);
+	x86_call(D3DDevice_SetRenderTarget, 0x0013E6B1u, 2, previous_target, previous_depth);
 	vcScreenSetViewport(camera_3 + 0x2C0u);
 	edx = g_edx;
 	g_edx = edx;
-	x86_call(D3DResource_Release, 0x0013E6C6u, 1, ebx);
+	x86_call(D3DResource_Release, 0x0013E6C6u, 1, previous_target);
 	edx = g_edx;
 	g_edx = edx;
-	x86_call(D3DResource_Release, 0x0013E6CCu, 1, ebp);
+	x86_call(D3DResource_Release, 0x0013E6CCu, 1, previous_depth);
 	edx = g_edx;
 	g_edx = edx;
-	x86_call(D3DResource_Release, 0x0013E6D2u, 1, esi);
+	x86_call(D3DResource_Release, 0x0013E6D2u, 1, shadow_surface);
 	g_esp = g_esp + 0x34u;
 }
 
@@ -3324,196 +3325,196 @@ typedef volatile struct
 uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 {
 	RenderCachedObjectGeometry_Locals *local = NULL;
-	uint32_t camera_2 = 0, camera_3 = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, d3_d_dirty_flags_3 = 0, draw_record = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, first_vertex = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, object = 0, render_state_stack_index = 0, sort_handle = 0, texture_stage_state_stack_offset = 0, value = 0, value_2 = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_data_2 = 0, vc_object_cache_handle = 0;
-	uint32_t stack_14C = 0, stack = 0, saved_ecx = 0, stack_158 = 0, stack_15C = 0, saved_ebp = 0, stack_164 = 0, stack_168 = 0, item_2 = 0, camera_4 = 0;
+	uint32_t base_index = 0, cached_handle = 0, camera_2 = 0, camera_3 = 0, colour_arg2 = 0, colour_base = 0, colour_op = 0, constant_vector = 0, d3_d_dirty_flags = 0, d3_d_dirty_flags_2 = 0, d3_d_dirty_flags_3 = 0, draw_record = 0, eax = 0, ebx = 0, edx = 0, element_count = 0, esi = 0, first_part_vertex = 0, first_vertex = 0, fog_mode = 0, fog_mode_2 = 0, frame = 0, group = 0, i = 0, ignored = 0, ignored_2 = 0, lod_count = 0, lod_distance = 0, lod_first_part = 0, mesh = 0, mesh_part = 0, model = 0, model_2 = 0, next_element = 0, next_group = 0, object = 0, positions = 0, render_state_stack_index = 0, sort_handle = 0, stage1_colour_op = 0, stage_stack_top = 0, texture_stage_state_stack_offset = 0, uv = 0, uv_base = 0, value = 0, value_2 = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_data_2 = 0, vc_object_cache_handle = 0, vertex_offset = 0;
+	uint32_t stack_14C = 0, stack = 0, lod_first_part_2 = 0, stack_158 = 0, stack_15C = 0, group_2 = 0, mesh_2 = 0, stack_168 = 0, item_2 = 0, camera_4 = 0;
 
 	g_esp = g_esp - 0x148u;
 	frame = g_esp;
 	local = (RenderCachedObjectGeometry_Locals *)XBOX_PTR(frame);
 	camera_4 = camera;
 	item_2 = item;
-	edx = vcObjectCacheHandle;
+	cached_handle = vcObjectCacheHandle;
 	draw_record = item;
 	object = DrawRecord_object(draw_record);
 	ebx = 0u;
-	if (object != edx)
+	if (object != cached_handle)
 	{
 		if (object == ebx || (object & ~0xFFFFFFu) != 0u)
 		{
-			eax = vcObjectCacheData;
+			model = vcObjectCacheData;
 			stack_168 = ebx;
 		}
 		else
 		{
-			edx = object;
+			cached_handle = object;
 			vc_class = vcClassByType(object >> 16);
-			vcObjectCacheHandle = edx;
-			eax = MEM32((object & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
-			vcObjectCacheData = eax;
-			stack_168 = eax;
+			vcObjectCacheHandle = cached_handle;
+			model = MEM32((object & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = model;
+			stack_168 = model;
 		}
-		esi = stack_168;
+		model_2 = stack_168;
 	}
 	else
 	{
-		eax = vcObjectCacheData;
-		esi = eax;
-		stack_168 = esi;
+		model = vcObjectCacheData;
+		model_2 = model;
+		stack_168 = model_2;
 	}
 	sort_handle = DrawRecord_sort_handle(draw_record);
-	if (sort_handle != edx)
+	if (sort_handle != cached_handle)
 	{
 		if (sort_handle == ebx || (sort_handle & ~0xFFFFFFu) != 0u)
 		{
 			g_esp = g_esp + 0x148u;
-			return eax;
+			return model;
 		}
 		vcObjectCacheHandle = sort_handle;
-		eax = vcClassByType(sort_handle >> 16);
-		vc_object_cache_data_2 = MEM32((sort_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(eax));
+		model = vcClassByType(sort_handle >> 16);
+		vc_object_cache_data_2 = MEM32((sort_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(model));
 		vcObjectCacheData = vc_object_cache_data_2;
 		stack_15C = vc_object_cache_data_2;
 	}
 	else
-		stack_15C = eax;
+		stack_15C = model;
 	if (stack_15C == ebx)
 	{
 		g_esp = g_esp + 0x148u;
-		return eax;
+		return model;
 	}
 	local->at_0[4] = DrawRecord_sort_handle(draw_record);
 	camera_3 = camera;
-	RenderMaterialBind(esi + DrawRecord_part(draw_record) * 9u * 4u + 0x47Cu, camera_3, &ignored, &ignored_2);
+	RenderMaterialBind(model_2 + DrawRecord_part(draw_record) * 9u * 4u + 0x47Cu, camera_3, &ignored, &ignored_2);
 	LightEnableFromObjectLists(ebx, ebx, ebx);
-	eax = vcRenderStates(93);
+	fog_mode = vcRenderStates(93);
 	vcVertexShaderInUse = ebx;
-	if (eax != ebx)
+	if (fog_mode != ebx)
 	{
 		d3_d_dirty_flags_2 = D3D__DirtyFlags | 0x2000u;
 		vcRenderStates(93) = ebx;
 		D3D__DirtyFlags = d3_d_dirty_flags_2;
 		D3D__RenderState(93) = ebx;
 	}
-	local->at_38[0] = MEM32(esi);
-	local->at_38[1] = MEM32(esi + 0xCu);
-	local->at_38[2] = MEM32(esi + 0x18u);
+	local->at_38[0] = MEM32(model_2);
+	local->at_38[1] = MEM32(model_2 + 0xCu);
+	local->at_38[2] = MEM32(model_2 + 0x18u);
 	local->at_38[3] = 0u;
-	local->at_38[4] = MEM32(esi + 4u);
-	local->at_38[5] = MEM32(esi + 0x10u);
-	local->at_38[6] = MEM32(esi + 0x1Cu);
+	local->at_38[4] = MEM32(model_2 + 4u);
+	local->at_38[5] = MEM32(model_2 + 0x10u);
+	local->at_38[6] = MEM32(model_2 + 0x1Cu);
 	local->at_38[7] = 0u;
-	local->at_38[8] = MEM32(esi + 8u);
-	local->at_38[9] = MEM32(esi + 0x14u);
-	local->at_38[10] = MEM32(esi + 0x20u);
+	local->at_38[8] = MEM32(model_2 + 8u);
+	local->at_38[9] = MEM32(model_2 + 0x14u);
+	local->at_38[10] = MEM32(model_2 + 0x20u);
 	local->at_38[11] = 0u;
-	local->at_38[12] = MEM32(esi + 0x24u);
-	local->at_38[13] = MEM32(esi + 0x28u);
-	local->at_38[14] = MEM32(esi + 0x2Cu);
+	local->at_38[12] = MEM32(model_2 + 0x24u);
+	local->at_38[13] = MEM32(model_2 + 0x28u);
+	local->at_38[14] = MEM32(model_2 + 0x2Cu);
 	local->at_38[15] = 0x3F800000u;
-	ebp = MEM32(esi + 0xCCu);
-	saved_ebp = ebp;
+	group = MEM32(model_2 + 0xCCu);
+	group_2 = group;
 	stack = ebx;
-	if ((int32_t)MEM32(esi + 0xC8u) <= (int32_t)ebx)
+	if ((int32_t)MEM32(model_2 + 0xC8u) <= (int32_t)ebx)
 	{
-		ecx = vcRenderStates(93);
-		eax = 3u;
+		fog_mode_2 = vcRenderStates(93);
+		model = 3u;
 		vcVertexShaderInUse = 1u;
-		if (ecx != 3u)
+		if (fog_mode_2 != 3u)
 		{
 			d3_d_dirty_flags_3 = D3D__DirtyFlags | 0x2000u;
-			vcRenderStates(93) = eax;
+			vcRenderStates(93) = model;
 			D3D__DirtyFlags = d3_d_dirty_flags_3;
-			D3D__RenderState(93) = eax;
+			D3D__RenderState(93) = model;
 		}
 		g_esp = g_esp + 0x148u;
-		return eax;
+		return model;
 	}
 	do
 	{
-		vc_object_cache_handle = MEM32(ebp);
-		if (vc_object_cache_handle != ebx && (MEM8(ebp + 0xCu) & 4u) == 0u)
+		vc_object_cache_handle = MEM32(group);
+		if (vc_object_cache_handle != ebx && (MEM8(group + 0xCu) & 4u) == 0u)
 		{
 			if (vc_object_cache_handle != vcObjectCacheHandle)
 			{
 				if ((vc_object_cache_handle & ~0xFFFFFFu) != 0u)
-					stack_164 = ebx;
+					mesh_2 = ebx;
 				else
 				{
 					vcObjectCacheHandle = vc_object_cache_handle;
 					vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 					vcObjectCacheData = vc_object_cache_data;
-					stack_164 = vc_object_cache_data;
+					mesh_2 = vc_object_cache_data;
 				}
-				edi = stack_164;
+				mesh = mesh_2;
 			}
 			else
 			{
-				edi = vcObjectCacheData;
-				stack_164 = edi;
+				mesh = vcObjectCacheData;
+				mesh_2 = mesh;
 			}
-			ebx = MEM32(edi + 8u);
-			ecx = 0u;
+			lod_count = MEM32(mesh + 8u);
+			lod_first_part = 0u;
 			i = 0u;
-			if ((int32_t)ebx > 0)
+			if ((int32_t)lod_count > 0)
 			{
-				esi = edi + 0x18u;
+				lod_distance = mesh + 0x18u;
 				do
 				{
-					if (FLOAT_AT(esi) < 0.0f || FLOAT_AT(esi) > FLOAT_AT(item_2 + 0x50u))
+					if (FLOAT_AT(lod_distance) < 0.0f || FLOAT_AT(lod_distance) > FLOAT_AT(item_2 + 0x50u))
 						break;
-					ecx += MEM32(edi + 4u);
-					esi += 4u;
+					lod_first_part += MEM32(mesh + 4u);
+					lod_distance += 4u;
 					i++;
-				} while ((int32_t)i < (int32_t)ebx);
-				esi = stack_168;
+				} while ((int32_t)i < (int32_t)lod_count);
+				model_2 = stack_168;
 			}
-			if ((int32_t)ecx < (int32_t)MEM32(edi + 0xCu))
+			if ((int32_t)lod_first_part < (int32_t)MEM32(mesh + 0xCu))
 			{
-				eax = MEM32(ebp + 8u);
-				local->at_14[4] = MEM32(ebp + 4u);
+				element_count = MEM32(group + 8u);
+				local->at_14[4] = MEM32(group + 4u);
 				stack_14C = 0u;
-				if ((int32_t)eax > 0)
+				if ((int32_t)element_count > 0)
 				{
-					ecx = (ecx * 3u) << 3;
-					saved_ecx = ecx;
-					stack_158 = ebp + 0x10u;
+					lod_first_part = (lod_first_part * 3u) << 3;
+					lod_first_part_2 = lod_first_part;
+					stack_158 = group + 0x10u;
 					do
 					{
 						if (local->at_0[4] == MEM32(stack_158))
 						{
-							ebp = MEM32(edi + 0x7Cu) + ecx;
-							if ((MEM8(edi) & 1u) == 0u)
+							mesh_part = MEM32(mesh + 0x7Cu) + lod_first_part;
+							if ((MEM8(mesh) & 1u) == 0u)
 							{
-								VertexBufferSetStream(MEM32(edi + 0x60u));
-								ebx = MEM32(edi + 0x64u) + MEM32(ebp);
+								VertexBufferSetStream(MEM32(mesh + 0x60u));
+								base_index = MEM32(mesh + 0x64u) + MEM32(mesh_part);
 							}
 							else
 							{
-								edx = MEM32(ebp);
-								ebx = MEM32(edi + 0xB0u);
-								eax = (edx * 3u) << 2;
-								esi = 0u;
-								ecx = MEM32(saved_ebp + 0x130u) + eax;
-								if (ebx != 0u)
-									esi = ebx + edx * 8u;
-								ebx = MEM32(edi + 0xB4u);
-								if (ebx == 0u)
+								first_part_vertex = MEM32(mesh_part);
+								uv_base = MEM32(mesh + 0xB0u);
+								vertex_offset = (first_part_vertex * 3u) << 2;
+								uv = 0u;
+								positions = MEM32(group_2 + 0x130u) + vertex_offset;
+								if (uv_base != 0u)
+									uv = uv_base + first_part_vertex * 8u;
+								colour_base = MEM32(mesh + 0xB4u);
+								if (colour_base == 0u)
 								{
-									first_vertex = VertexBufferFillPositionNormalUv(MEM32(ebp + 0xCu), ecx, MEM32(saved_ebp + 0x134u) + eax, esi);
-									ebx = first_vertex;
+									first_vertex = VertexBufferFillPositionNormalUv(MEM32(mesh_part + 0xCu), positions, MEM32(group_2 + 0x134u) + vertex_offset, uv);
+									base_index = first_vertex;
 								}
 								else
 								{
-									first_vertex = VertexBufferFillPositionColorUv(MEM32(ebp + 0xCu), ecx, esi, ebx + edx * 4u);
-									ebx = first_vertex;
+									first_vertex = VertexBufferFillPositionColorUv(MEM32(mesh_part + 0xCu), positions, uv, colour_base + first_part_vertex * 4u);
+									base_index = first_vertex;
 								}
 							}
-							if ((MEM8(edi) & 1u) == 0u)
+							if ((MEM8(mesh) & 1u) == 0u)
 								MatrixMultiply4x4(frame + 0x88u, (local->at_14[4] << 6) + MEM32(stack_168 + 0xD0u), frame + 0x38u);
 							else
 							{
 								x86_rep_movs32(frame + 0x88u, frame + 0x38u, 0x10u);
-								edi = stack_164;
+								mesh = mesh_2;
 							}
 							camera_2 = camera_4;
 							Matrix4x4MultiplyTransposed(frame + 0xC8u, frame + 0x88u, camera_2 + 0x210u);
@@ -3539,10 +3540,10 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 							Vector3Normalize(frame);
 							Matrix4x4TransformVector(frame + 0x78u, frame, frame + 0x88u);
 							ColorGetObjectColor(frame + 0x14u);
-							ecx = vcRenderTextureStageStates(15);
+							colour_arg2 = vcRenderTextureStageStates(15);
 							eax = 0u;
 							local->at_14[3] = MEM32(stack_15C + 0x30u);
-							if (ecx != 0u)
+							if (colour_arg2 != 0u)
 							{
 								d3_d_dirty_flags_3 = D3D__DirtyFlags | 0x800u;
 								vcRenderTextureStageStates(15) = eax;
@@ -3559,13 +3560,13 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 							g_ecx = 0x64u;
 							g_edx = frame + 0x14u;
 							x86_call(D3DDevice_SetVertexShaderConstant1, 0x00140C83u, 0);
-							edx = frame + 0x78u;
+							constant_vector = frame + 0x78u;
 							g_ecx = 0x65u;
-							g_edx = edx;
+							g_edx = constant_vector;
 							x86_call(D3DDevice_SetVertexShaderConstant1, 0x00140C94u, 0);
-							VertexShaderSelectSlot(edx, 0u);
-							x86_call(D3DDevice_SetIndices, 0x00140CA6u, 2, 0u, ebx);
-							x86_call(D3DDevice_DrawIndexedVertices, 0x00140CB5u, 3, 5u, MEM32(ebp + 0x10u), MEM32(ebp + 0x14u));
+							VertexShaderSelectSlot(constant_vector, 0u);
+							x86_call(D3DDevice_SetIndices, 0x00140CA6u, 2, 0u, base_index);
+							x86_call(D3DDevice_DrawIndexedVertices, 0x00140CB5u, 3, 5u, MEM32(mesh_part + 0x10u), MEM32(mesh_part + 0x14u));
 							if ((MEM8(stack_15C + 0x38u) & 2u) == 0u && x87_round(FLOAT_AT(camera_4 + 0x2B4u) * FLOAT_AT(item_2 + 0x50u)) < 3e+02)
 							{
 								local->at_14[0] = 0u;
@@ -3579,26 +3580,26 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 								g_ecx = 0x64u;
 								g_edx = frame + 0x14u;
 								x86_call(D3DDevice_SetVertexShaderConstant1, 0x00140D39u, 0);
-								edx = frame;
+								constant_vector = frame;
 								g_ecx = 0x65u;
-								g_edx = edx;
+								g_edx = constant_vector;
 								x86_call(D3DDevice_SetVertexShaderConstant1, 0x00140D47u, 0);
-								VertexShaderSelectSlot(edx, 1u);
-								edx = vcRenderTextureStageStates(12);
+								VertexShaderSelectSlot(constant_vector, 1u);
+								colour_op = vcRenderTextureStageStates(12);
 								value = vcRenderStates(147);
-								eax = vcTextureStageStateStackTop + 1u;
-								texture_stage_state_stack_offset = (eax * 3u) << 2;
-								eax++;
-								vcTextureStageStateStackTop = eax;
+								stage_stack_top = vcTextureStageStateStackTop + 1u;
+								texture_stage_state_stack_offset = (stage_stack_top * 3u) << 2;
+								stage_stack_top++;
+								vcTextureStageStateStackTop = stage_stack_top;
 								MEM32(texture_stage_state_stack_offset + TextureStageStateStack_VA) = 0u;
-								eax = (eax * 3u) << 2;
+								stage_stack_top = (stage_stack_top * 3u) << 2;
 								MEM32(texture_stage_state_stack_offset + TextureStageSave_state_VA(TextureStageStateStack_VA)) = esi;
-								MEM32(texture_stage_state_stack_offset + TextureStageSave_value_VA(TextureStageStateStack_VA)) = edx;
-								ecx = vcRenderTextureStageStates(44);
-								MEM32(eax + TextureStageStateStack_VA) = 1u;
-								MEM32(eax + TextureStageSave_state_VA(TextureStageStateStack_VA)) = esi;
+								MEM32(texture_stage_state_stack_offset + TextureStageSave_value_VA(TextureStageStateStack_VA)) = colour_op;
+								stage1_colour_op = vcRenderTextureStageStates(44);
+								MEM32(stage_stack_top + TextureStageStateStack_VA) = 1u;
+								MEM32(stage_stack_top + TextureStageSave_state_VA(TextureStageStateStack_VA)) = esi;
 								value_2 = vcRenderStates(57);
-								MEM32(eax + TextureStageSave_value_VA(TextureStageStateStack_VA)) = ecx;
+								MEM32(stage_stack_top + TextureStageSave_value_VA(TextureStageStateStack_VA)) = stage1_colour_op;
 								render_state_stack_index = vcRenderStateStackTop + 1u;
 								RenderStateSave_state(RenderStateStack(render_state_stack_index)) = 0x39u;
 								RenderStateSave_value(RenderStateStack(render_state_stack_index)) = value_2;
@@ -3607,14 +3608,14 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 								vcRenderStateStackTop = render_state_stack_index;
 								RenderStateSave_value(RenderStateStack(render_state_stack_index)) = value;
 								eax = 3u;
-								if (edx != 3u)
+								if (colour_op != 3u)
 								{
 									d3_d_dirty_flags = D3D__DirtyFlags | 0x800u;
 									vcRenderTextureStageStates(12) = eax;
 									D3D__DirtyFlags = d3_d_dirty_flags;
 									D3D__TextureState(12) = eax;
 								}
-								if (ecx != eax)
+								if (stage1_colour_op != eax)
 								{
 									d3_d_dirty_flags_3 = D3D__DirtyFlags | 0x800u;
 									vcRenderTextureStageStates(44) = eax;
@@ -3635,39 +3636,39 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 									vcRenderStates(147) = eax;
 									x86_call(D3DDevice_SetRenderState_CullMode, 0x00140E55u, 1, eax);
 								}
-								x86_call(D3DDevice_DrawIndexedVertices, 0x00140E64u, 3, 5u, MEM32(ebp + 0x10u), MEM32(ebp + 0x14u));
-								vcRenderRestoreStateStacks(&ignored, &ignored_2, &edi);
+								x86_call(D3DDevice_DrawIndexedVertices, 0x00140E64u, 3, 5u, MEM32(mesh_part + 0x10u), MEM32(mesh_part + 0x14u));
+								vcRenderRestoreStateStacks(&ignored, &ignored_2, &mesh);
 							}
-							ebp = saved_ebp;
-							esi = stack_168;
+							group = group_2;
+							model_2 = stack_168;
 						}
-						ecx = saved_ecx + 0x18u;
-						eax = stack_14C + 1u;
-						stack_14C = eax;
-						saved_ecx = ecx;
+						lod_first_part = lod_first_part_2 + 0x18u;
+						next_element = stack_14C + 1u;
+						stack_14C = next_element;
+						lod_first_part_2 = lod_first_part;
 						stack_158 = stack_158 + 0x24u;
-					} while ((int32_t)eax < (int32_t)MEM32(ebp + 8u));
+					} while ((int32_t)next_element < (int32_t)MEM32(group + 8u));
 				}
 			}
 			ebx = 0u;
 		}
-		ebp += 0x138u;
-		eax = stack + 1u;
-		stack = eax;
-		saved_ebp = ebp;
-	} while ((int32_t)eax < (int32_t)MEM32(esi + 0xC8u));
-	ecx = vcRenderStates(93);
-	eax = 3u;
+		group += 0x138u;
+		next_group = stack + 1u;
+		stack = next_group;
+		group_2 = group;
+	} while ((int32_t)next_group < (int32_t)MEM32(model_2 + 0xC8u));
+	fog_mode_2 = vcRenderStates(93);
+	model = 3u;
 	vcVertexShaderInUse = 1u;
-	if (ecx != 3u)
+	if (fog_mode_2 != 3u)
 	{
 		d3_d_dirty_flags_3 = D3D__DirtyFlags | 0x2000u;
-		vcRenderStates(93) = eax;
+		vcRenderStates(93) = model;
 		D3D__DirtyFlags = d3_d_dirty_flags_3;
-		D3D__RenderState(93) = eax;
+		D3D__RenderState(93) = model;
 	}
 	g_esp = g_esp + 0x148u;
-	return eax;
+	return model;
 }
 
 /* Walks the scene objects cached through vcObjectCacheHandle/vcObjectCacheData and, for each object's
@@ -3677,32 +3678,32 @@ uint32_t RenderCachedObjectGeometry(uint32_t camera, uint32_t item)
 void SceneDrawIndexedGeometry(uint32_t handle)
 {
 	bool L_140FEC = false;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
-	uint32_t stack = 0, stack_88 = 0, stack_8C = 0, stack_90 = 0, stack_94 = 0, stack_98 = 0, stack_9C = 0, stack_B0 = 0;
+	uint32_t bone = 0, colour_base = 0, esi = 0, first_index = 0, first_vertex = 0, frame = 0, group = 0, group_offset = 0, mesh = 0, mesh_part = 0, next_group = 0, next_part = 0, object = 0, positions = 0, uv_base = 0, vc_multi_sub_object = 0, vc_multi_sub_object_handle = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vertex_offset = 0;
+	uint32_t stack = 0, stack_88 = 0, stack_8C = 0, stack_90 = 0, stack_94 = 0, uvs = 0, object_2 = 0, stack_B0 = 0;
 
 	g_esp = g_esp - 0x80u;
 	frame = g_esp;
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_multi_sub_object_handle = handle;
+	if (vc_multi_sub_object_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			stack_9C = 0u;
+		if (vc_multi_sub_object_handle == 0u || (vc_multi_sub_object_handle & ~0xFFFFFFu) != 0u)
+			object_2 = 0u;
 		else
 		{
-			vcObjectCacheHandle = handle_2;
-			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
-			vcObjectCacheData = vc_object_cache_data;
-			stack_9C = vc_object_cache_data;
+			vcObjectCacheHandle = vc_multi_sub_object_handle;
+			vc_multi_sub_object = MEM32((vc_multi_sub_object_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_multi_sub_object_handle >> 16)));
+			vcObjectCacheData = vc_multi_sub_object;
+			object_2 = vc_multi_sub_object;
 		}
 	}
 	else
-		stack_9C = vcObjectCacheData;
-	edi = stack_9C;
+		object_2 = vcObjectCacheData;
+	object = object_2;
 	esi = 0u;
-	stack_98 = 0u;
-	Matrix4x4FromRotationAndTranslation(frame, edi, edi + 0x24u);
+	uvs = 0u;
+	Matrix4x4FromRotationAndTranslation(frame, object, object + 0x24u);
 	stack_8C = 0u;
-	if ((int32_t)MEM32(edi + 0xC8u) <= 0)
+	if ((int32_t)MEM32(object + 0xC8u) <= 0)
 	{
 		g_esp = g_esp + 0x80u;
 		return;
@@ -3710,13 +3711,13 @@ void SceneDrawIndexedGeometry(uint32_t handle)
 	stack_94 = esi;
 	do
 	{
-		ebx = MEM32(edi + 0xCCu);
-		edx = stack_94;
-		vc_object_cache_handle = MEM32(ebx + edx);
-		ebx += edx;
+		group = MEM32(object + 0xCCu);
+		group_offset = stack_94;
+		vc_object_cache_handle = MEM32(group + group_offset);
+		group += group_offset;
 		if (vc_object_cache_handle == vcObjectCacheHandle)
 		{
-			ebp = vcObjectCacheData;
+			mesh = vcObjectCacheData;
 			L_140FEC = true;
 		}
 		if (L_140FEC || (vc_object_cache_handle != 0u && (vc_object_cache_handle & ~0xFFFFFFu) == 0u))
@@ -3726,63 +3727,63 @@ void SceneDrawIndexedGeometry(uint32_t handle)
 				vcObjectCacheHandle = vc_object_cache_handle;
 				vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 				vcObjectCacheData = vc_object_cache_data;
-				ebp = vc_object_cache_data;
+				mesh = vc_object_cache_data;
 			}
 			L_140FEC = false;
-			if (ebp != 0u)
+			if (mesh != 0u)
 			{
-				esi = MEM32(ebp + 0x7Cu);
-				eax = MEM32(ebx + 4u);
+				mesh_part = MEM32(mesh + 0x7Cu);
+				bone = MEM32(group + 4u);
 				stack_B0 = frame;
-				if ((MEM8(ebp) & 1u) == 0u)
+				if ((MEM8(mesh) & 1u) == 0u)
 				{
-					MatrixMultiply4x4(frame + 0x40u, (eax << 6) + MEM32(edi + 0xD0u), stack_B0);
+					MatrixMultiply4x4(frame + 0x40u, (bone << 6) + MEM32(object + 0xD0u), stack_B0);
 					TransformSetOrDefault(frame + 0x40u);
 				}
 				else
 				{
 					TransformSetOrDefault(stack_B0);
-					stack_88 = ebp + 0x98u;
-					stack_90 = ebx + 0x130u;
+					stack_88 = mesh + 0x98u;
+					stack_90 = group + 0x130u;
 				}
 				stack = 0u;
-				if ((int32_t)MEM32(ebx + 8u) > 0)
+				if ((int32_t)MEM32(group + 8u) > 0)
 				{
 					do
 					{
-						if ((MEM8(ebp) & 1u) == 0u)
+						if ((MEM8(mesh) & 1u) == 0u)
 						{
-							VertexBufferSetStream(MEM32(ebp + 0x60u));
-							eax = MEM32(ebp + 0x64u) + MEM32(esi);
+							VertexBufferSetStream(MEM32(mesh + 0x60u));
+							first_index = MEM32(mesh + 0x64u) + MEM32(mesh_part);
 						}
 						else
 						{
-							edx = MEM32(esi);
-							edi = MEM32(stack_88 + 0x18u);
-							eax = (edx * 3u) << 2;
-							ecx = MEM32(stack_90) + eax;
-							if (edi != 0u)
-								stack_98 = edi + edx * 8u;
-							edi = MEM32(stack_88 + 0x1Cu);
-							if (edi == 0u)
-								eax = VertexBufferFillPositionNormalUv(MEM32(esi + 0xCu), ecx, MEM32(stack_90 + 4u) + eax, stack_98);
+							first_vertex = MEM32(mesh_part);
+							uv_base = MEM32(stack_88 + 0x18u);
+							vertex_offset = (first_vertex * 3u) << 2;
+							positions = MEM32(stack_90) + vertex_offset;
+							if (uv_base != 0u)
+								uvs = uv_base + first_vertex * 8u;
+							colour_base = MEM32(stack_88 + 0x1Cu);
+							if (colour_base == 0u)
+								first_index = VertexBufferFillPositionNormalUv(MEM32(mesh_part + 0xCu), positions, MEM32(stack_90 + 4u) + vertex_offset, uvs);
 							else
-								eax = VertexBufferFillPositionColorUv(MEM32(esi + 0xCu), ecx, stack_98, edi + edx * 4u);
+								first_index = VertexBufferFillPositionColorUv(MEM32(mesh_part + 0xCu), positions, uvs, colour_base + first_vertex * 4u);
 						}
-						x86_call(D3DDevice_SetIndices, 0x001410E4u, 2, 0u, eax);
-						x86_call(D3DDevice_DrawIndexedVertices, 0x001410F3u, 3, 5u, MEM32(esi + 0x10u), MEM32(esi + 0x14u));
-						esi += 0x18u;
-						eax = stack + 1u;
-						stack = eax;
-					} while ((int32_t)eax < (int32_t)MEM32(ebx + 8u));
-					edi = stack_9C;
+						x86_call(D3DDevice_SetIndices, 0x001410E4u, 2, 0u, first_index);
+						x86_call(D3DDevice_DrawIndexedVertices, 0x001410F3u, 3, 5u, MEM32(mesh_part + 0x10u), MEM32(mesh_part + 0x14u));
+						mesh_part += 0x18u;
+						next_part = stack + 1u;
+						stack = next_part;
+					} while ((int32_t)next_part < (int32_t)MEM32(group + 8u));
+					object = object_2;
 				}
 			}
 		}
-		eax = stack_8C + 1u;
-		stack_8C = eax;
+		next_group = stack_8C + 1u;
+		stack_8C = next_group;
 		stack_94 = stack_94 + 0x138u;
-	} while ((int32_t)eax < (int32_t)MEM32(edi + 0xC8u));
+	} while ((int32_t)next_group < (int32_t)MEM32(object + 0xC8u));
 	g_esp = g_esp + 0x80u;
 }
 
@@ -3814,36 +3815,65 @@ typedef volatile struct
 	uint8_t gap_D4[12];
 	uint32_t at_E0;
 	float at_E4[2];
-	uint32_t at_EC[2];
+	uint32_t view_z;
+	uint32_t color;
 	union { uint32_t u; float f; } at_F4;
 	uint32_t at_F8;
 	float at_FC[2];
-	uint32_t at_104[2];
+	uint32_t view_z_2;
+	uint32_t color_2;
 	float at_10C;
 	uint32_t at_110;
 	float at_114[2];
-	uint32_t at_11C[2];
+	uint32_t view_z_3;
+	uint32_t color_3;
 	union { uint32_t u; float f; } at_124;
 	float at_128;
 	float at_12C[2];
-	uint32_t at_134[3];
+	uint32_t view_z_4;
+	uint32_t color_4;
+	uint32_t at_13C;
 	union { uint32_t u; float f; } at_140;
 	float at_144[2];
-	uint32_t at_14C[4];
+	uint32_t at_14C;
+	uint32_t color_5;
+	uint32_t u0;
+	uint32_t v0;
 	float at_15C[2];
-	uint32_t at_164[4];
+	uint32_t near_z;
+	uint32_t color_6;
+	uint32_t u1;
+	uint32_t v0_2;
 	float at_174[2];
-	uint32_t at_17C[4];
+	uint32_t near_z_2;
+	uint32_t color_7;
+	uint32_t u1_2;
+	uint32_t v1;
 	float at_18C[2];
-	uint32_t at_194[4];
+	uint32_t near_z_3;
+	uint32_t color_8;
+	uint32_t u0_2;
+	uint32_t v1_2;
 	float at_1A4[2];
-	uint32_t at_1AC[4];
+	uint32_t far_z;
+	uint32_t color_9;
+	uint32_t u0_3;
+	uint32_t v0_3;
 	float at_1BC[2];
-	uint32_t at_1C4[4];
+	uint32_t far_z_2;
+	uint32_t color_10;
+	uint32_t u1_3;
+	uint32_t v0_4;
 	float at_1D4[2];
-	uint32_t at_1DC[4];
+	uint32_t far_z_3;
+	uint32_t color_11;
+	uint32_t u1_4;
+	uint32_t v1_3;
 	float at_1EC[2];
-	uint32_t at_1F4[4];
+	uint32_t far_z_4;
+	uint32_t color_12;
+	uint32_t u0_4;
+	uint32_t v1_4;
 } vcBeamParticleSystemDraw_Locals;
 
 /* Draws a beam particle system's live beams as quads turned to the camera (stretched from tail to head
@@ -3852,8 +3882,8 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 {
 	vcBeamParticleSystemDraw_Locals *local = NULL;
 	bool L_14463D = false;
-	uint8_t ecx_2 = 0, edx_2 = 0;
-	uint32_t camera_2 = 0, camera_3 = 0, camera_5 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, vertices = 0;
+	uint8_t edx = 0, system_flags = 0;
+	uint32_t age = 0, atlas_columns = 0, atlas_columns_2 = 0, atlas_rows = 0, axis = 0, axis_2 = 0, camera_2 = 0, camera_3 = 0, camera_5 = 0, clipped_point = 0, color = 0, color_2 = 0, column = 0, corner = 0, eax = 0, ebx = 0, fade_frames = 0, fade_in_frames = 0, fade_out_frames = 0, far_z = 0, far_z_2 = 0, frame = 0, frame_count = 0, frame_count_2 = 0, frame_index = 0, frames_left = 0, from_camera = 0, from_camera_2 = 0, ignored = 0, ignored_2 = 0, near_z = 0, near_z_2 = 0, particle = 0, particle_system = 0, perpendicular = 0, perpendicular_2 = 0, perpendicular_3 = 0, point_y = 0, point_z = 0, position = 0, segment = 0, segment_2 = 0, side = 0, side_2 = 0, tail_position = 0, triangle_count = 0, triangle_count_2 = 0, u0 = 0, u0_2 = 0, u0_3 = 0, u1 = 0, u1_2 = 0, v0 = 0, v0_2 = 0, v1 = 0, v1_2 = 0, vertex_count = 0, vertex_count_2 = 0, vertex_cursor = 0, vertices = 0, view_end = 0, view_end_2 = 0, view_rotation = 0, view_rotation_2 = 0, view_start = 0, view_start_2 = 0, view_start_3 = 0, view_z = 0;
 	uint32_t camera_6 = 0;
 	uint8_t t9 = 0;
 	uint32_t t1 = 0, t7 = 0, t8 = 0;
@@ -3876,14 +3906,14 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 			vcObjectCacheData = eax;
 			local->at_50[0] = eax;
 		}
-		esi = local->at_50[0];
+		particle_system = local->at_50[0];
 	}
 	else
 	{
-		esi = vcObjectCacheData;
-		local->at_50[0] = esi;
+		particle_system = vcObjectCacheData;
+		local->at_50[0] = particle_system;
 	}
-	t1 = MEM32(MEM32(esi + 0x178u) + 0x48u);
+	t1 = MEM32(MEM32(particle_system + 0x178u) + 0x48u);
 	local->at_88[0] = ebx;
 	local->at_88[2] = ebx;
 	if (t1 == ebx)
@@ -3891,57 +3921,57 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 		g_esp = g_esp + 0x228u;
 		return eax;
 	}
-	eax = MEM32(esi + 0x118u);
-	local->at_C8[0] = eax;
-	if (eax == ebx)
+	fade_out_frames = MEM32(particle_system + 0x118u);
+	local->at_C8[0] = fade_out_frames;
+	if (fade_out_frames == ebx)
 		local->at_AC[1].u = 0u;
 	else
 	{
-		local->at_34[1].u = eax;
+		local->at_34[1].u = fade_out_frames;
 		f0 = (double)(int32_t)local->at_34[1].u;
-		if ((int32_t)eax < 0)
+		if ((int32_t)fade_out_frames < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
 		local->at_AC[1].f = (float)x87_round(255.0 / f0);
 	}
-	eax = MEM32(esi + 0x11Cu);
-	local->at_B8[2] = eax;
-	if (eax == ebx)
+	fade_in_frames = MEM32(particle_system + 0x11Cu);
+	local->at_B8[2] = fade_in_frames;
+	if (fade_in_frames == ebx)
 		local->at_AC[2].u = 0u;
 	else
 	{
-		local->at_34[1].u = eax;
+		local->at_34[1].u = fade_in_frames;
 		f0 = (double)(int32_t)local->at_34[1].u;
-		if ((int32_t)eax < 0)
+		if ((int32_t)fade_in_frames < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
 		local->at_AC[2].f = (float)x87_round(255.0 / f0);
 	}
-	edx = MEM32(esi + 0x158u);
-	ecx = MEM32(esi + 0x15Cu);
-	eax = edx * ecx;
-	local->at_B8[1] = eax;
-	if ((int32_t)eax <= 1)
+	atlas_columns_2 = MEM32(particle_system + 0x158u);
+	atlas_rows = MEM32(particle_system + 0x15Cu);
+	frame_count = atlas_columns_2 * atlas_rows;
+	local->at_B8[1] = frame_count;
+	if ((int32_t)frame_count <= 1)
 	{
 		local->at_94.u = 0x3F800000u;
 		local->at_9C.u = 0x3F800000u;
 	}
 	else
 	{
-		local->at_34[1].u = edx;
+		local->at_34[1].u = atlas_columns_2;
 		f0 = (double)(int32_t)local->at_34[1].u;
-		if ((int32_t)edx < 0)
+		if ((int32_t)atlas_columns_2 < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
-		local->at_34[1].u = ecx;
+		local->at_34[1].u = atlas_rows;
 		local->at_94.f = (float)x87_round(1.0 / f0);
 		f0 = (double)(int32_t)local->at_34[1].u;
-		if ((int32_t)ecx < 0)
+		if ((int32_t)atlas_rows < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
 		local->at_9C.f = (float)x87_round(1.0 / f0);
 	}
-	vertices = VertexBufferLockSpace(2u, (MEM32(esi + 0x174u) * 3u) << 2, frame);
-	edi = MEM32(MEM32(esi + 0x178u) + 0x48u);
+	vertices = VertexBufferLockSpace(2u, (MEM32(particle_system + 0x174u) * 3u) << 2, frame);
+	particle = MEM32(MEM32(particle_system + 0x178u) + 0x48u);
 	local->at_50[1] = vertices;
-	local->at_98 = edi;
-	if (edi != ebx)
+	local->at_98 = particle;
+	if (particle != ebx)
 	{
 		local->at_C8[1] = frame + 8u;
 		camera_2 = camera_6;
@@ -3950,122 +3980,122 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 		local->at_B8[0] = camera_2 + 0xCu;
 		for (;;)
 		{
-			f0 = FLOAT_AT(edi + 0x28u);
-			f1 = (double)(int32_t)MEM32(edi + 0x30u);
-			local->at_4.u = edi + 4u;
-			f1 = x87_round(1.0 - x87_round(f1 / (double)(int32_t)MEM32(edi + 0x2Cu)));
-			f2 = x87_round(x87_round(x87_round(f1 * FLOAT_AT(esi + 0x164u)) * f0) + x87_round(x87_round(1.0 - f1) * f0));
+			f0 = FLOAT_AT(particle + 0x28u);
+			f1 = (double)(int32_t)MEM32(particle + 0x30u);
+			local->at_4.u = particle + 4u;
+			f1 = x87_round(1.0 - x87_round(f1 / (double)(int32_t)MEM32(particle + 0x2Cu)));
+			f2 = x87_round(x87_round(x87_round(f1 * FLOAT_AT(particle_system + 0x164u)) * f0) + x87_round(x87_round(1.0 - f1) * f0));
 			local->at_78 = (float)f2;
 			local->at_58[1].f = (float)f2;
-			ebx = local->at_4.u;
+			position = local->at_4.u;
 			camera_3 = camera_6;
-			eax = local->at_E0;
-			f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)Camera_position(camera_3)[1]);
-			t2 = x87_round(FLOAT_AT(ebx + 8u) - (double)Camera_position(camera_3)[2]);
-			MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - (double)Camera_position(camera_3)[0]);
-			MEMF(eax + 4u) = (float)f1;
-			MEMF(eax + 8u) = (float)t2;
+			from_camera = local->at_E0;
+			f1 = x87_round(FLOAT_AT(position + 4u) - (double)Camera_position(camera_3)[1]);
+			t2 = x87_round(FLOAT_AT(position + 8u) - (double)Camera_position(camera_3)[2]);
+			MEMF(from_camera) = (float)x87_round(FLOAT_AT(position) - (double)Camera_position(camera_3)[0]);
+			MEMF(from_camera + 4u) = (float)f1;
+			MEMF(from_camera + 8u) = (float)t2;
 			local->at_4.u = local->at_B8[0];
-			eax = local->at_C8[1];
-			ebx = local->at_4.u;
-			ecx = local->at_C8[2];
-			t3 = x87_round(FLOAT_AT(ebx + 0x18u) * FLOAT_AT(ecx + 8u));
-			t4 = x87_round(FLOAT_AT(ebx + 0x1Cu) * FLOAT_AT(ecx + 8u));
-			f1 = x87_round(t4 + x87_round(x87_round(FLOAT_AT(ebx + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx))));
-			t5 = x87_round(FLOAT_AT(ebx + 0x20u) * FLOAT_AT(ecx + 8u));
-			t6 = x87_round(t5 + x87_round(x87_round(FLOAT_AT(ebx + 0x14u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx))));
-			MEMF(eax) = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(ebx + 0xCu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-			MEMF(eax + 4u) = (float)f1;
-			MEMF(eax + 8u) = (float)t6;
+			view_start = local->at_C8[1];
+			view_rotation_2 = local->at_4.u;
+			from_camera_2 = local->at_C8[2];
+			t3 = x87_round(FLOAT_AT(view_rotation_2 + 0x18u) * FLOAT_AT(from_camera_2 + 8u));
+			t4 = x87_round(FLOAT_AT(view_rotation_2 + 0x1Cu) * FLOAT_AT(from_camera_2 + 8u));
+			f1 = x87_round(t4 + x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0x10u) * FLOAT_AT(from_camera_2 + 4u)) + x87_round(FLOAT_AT(view_rotation_2 + 4u) * FLOAT_AT(from_camera_2))));
+			t5 = x87_round(FLOAT_AT(view_rotation_2 + 0x20u) * FLOAT_AT(from_camera_2 + 8u));
+			t6 = x87_round(t5 + x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0x14u) * FLOAT_AT(from_camera_2 + 4u)) + x87_round(FLOAT_AT(view_rotation_2 + 8u) * FLOAT_AT(from_camera_2))));
+			MEMF(view_start) = (float)x87_round(t3 + x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0xCu) * FLOAT_AT(from_camera_2 + 4u)) + x87_round(FLOAT_AT(view_rotation_2) * FLOAT_AT(from_camera_2))));
+			MEMF(view_start + 4u) = (float)f1;
+			MEMF(view_start + 8u) = (float)t6;
 			do
 			{
 				do
 				{
-					if (L_14463D || L_14463D || (MEM8(esi + 0xECu) & 2u) == 0u)
+					if (L_14463D || L_14463D || (MEM8(particle_system + 0xECu) & 2u) == 0u)
 					{
 						if (L_14463D || L_14463D || !(x87_float(local->at_8[2]) < (double)Camera_near_plane(camera_2)))
 						{
 							L_14463D = false;
-							ebx = local->at_B8[1];
-							if ((int32_t)ebx <= 1)
+							frame_count_2 = local->at_B8[1];
+							if ((int32_t)frame_count_2 <= 1)
 							{
 								local->at_48[1].u = 0u;
 								local->at_48[0].u = 0u;
 							}
 							else
 							{
-								eax = x87_ftol(x87_round(x87_round(1.0 - x87_round((double)(int32_t)MEM32(edi + 0x30u) / (double)(int32_t)MEM32(edi + 0x2Cu))) * (double)(int32_t)local->at_B8[1]));
-								if (eax == ebx)
-									eax = ebx - 1u;
-								esi = MEM32(esi + 0x158u);
-								t7 = x86_urem64(0u, eax, esi);
-								eax = x86_udiv64(0u, eax, esi);
-								edx = t7;
-								local->at_34[1].u = edx;
+								frame_index = x87_ftol(x87_round(x87_round(1.0 - x87_round((double)(int32_t)MEM32(particle + 0x30u) / (double)(int32_t)MEM32(particle + 0x2Cu))) * (double)(int32_t)local->at_B8[1]));
+								if (frame_index == frame_count_2)
+									frame_index = frame_count_2 - 1u;
+								atlas_columns = MEM32(particle_system + 0x158u);
+								t7 = x86_urem64(0u, frame_index, atlas_columns);
+								frame_index = x86_udiv64(0u, frame_index, atlas_columns);
+								column = t7;
+								local->at_34[1].u = column;
 								f0 = (double)(int32_t)local->at_34[1].u;
-								if ((int32_t)edx < 0)
+								if ((int32_t)column < 0)
 									f0 = x87_round(f0 + 4.2949673e+09f);
 								f0 = x87_round(f0 * x87_float(local->at_94.u));
-								local->at_34[1].u = eax;
+								local->at_34[1].u = frame_index;
 								local->at_48[1].f = (float)f0;
 								f0 = (double)(int32_t)local->at_34[1].u;
-								if ((int32_t)eax < 0)
+								if ((int32_t)frame_index < 0)
 									f0 = x87_round(f0 + 4.2949673e+09f);
 								local->at_48[0].f = (float)x87_round(f0 * x87_float(local->at_9C.u));
 							}
-							eax = MEM32(edi + 0x30u);
-							ecx = local->at_C8[0];
-							if (ecx <= eax)
+							frames_left = MEM32(particle + 0x30u);
+							fade_frames = local->at_C8[0];
+							if (fade_frames <= frames_left)
 							{
-								ecx = MEM32(edi + 0x2Cu) - eax;
+								age = MEM32(particle + 0x2Cu) - frames_left;
 								t8 = local->at_B8[2];
-								local->at_4.u = ecx;
-								if (t8 <= ecx)
-									eax = MEM32(edi + 0x34u) | 0xFF000000u;
+								local->at_4.u = age;
+								if (t8 <= age)
+									color = MEM32(particle + 0x34u) | 0xFF000000u;
 								else
-									eax = (x87_ftol(x87_round((double)(int32_t)local->at_4.u * x87_float(local->at_AC[2].u))) << 24) | MEM32(edi + 0x34u);
-								local->at_58[0].u = eax;
-								esi = eax;
+									color = (x87_ftol(x87_round((double)(int32_t)local->at_4.u * x87_float(local->at_AC[2].u))) << 24) | MEM32(particle + 0x34u);
+								local->at_58[0].u = color;
+								color_2 = color;
 							}
 							else
 							{
-								ecx -= eax;
-								local->at_34[1].u = ecx;
+								fade_frames -= frames_left;
+								local->at_34[1].u = fade_frames;
 								f0 = (double)(int32_t)local->at_34[1].u;
-								if ((int32_t)ecx < 0)
+								if ((int32_t)fade_frames < 0)
 									f0 = x87_round(f0 + 4.2949673e+09f);
-								esi = (x87_ftol(x87_round(255.0 - x87_round(f0 * x87_float(local->at_AC[1].u)))) << 24) | MEM32(edi + 0x34u);
-								local->at_58[0].u = esi;
+								color_2 = (x87_ftol(x87_round(255.0 - x87_round(f0 * x87_float(local->at_AC[1].u)))) << 24) | MEM32(particle + 0x34u);
+								local->at_58[0].u = color_2;
 							}
 							t9 = MEM8(local->at_50[0] + 0xECu) & 2u;
 							local->at_88[1] = frame + 0xE4u;
 							if (t9 == 0u)
 							{
-								eax = local->at_8[2];
-								f0 = x87_round((double)local->at_78 * FLOAT_AT(edi + 0x38u));
-								edx = local->at_48[0].u;
-								f1 = x87_round((double)local->at_78 * FLOAT_AT(edi + 0x3Cu));
+								view_z = local->at_8[2];
+								f0 = x87_round((double)local->at_78 * FLOAT_AT(particle + 0x38u));
+								v0 = local->at_48[0].u;
+								f1 = x87_round((double)local->at_78 * FLOAT_AT(particle + 0x3Cu));
 								local->at_F4.u = local->at_48[1].u;
-								local->at_F8 = edx;
+								local->at_F8 = v0;
 								local->at_4.f = (float)f1;
 								f1 = x87_float(local->at_8[0]);
-								local->at_EC[0] = eax;
-								local->at_104[0] = eax;
-								local->at_110 = edx;
-								ecx = local->at_48[1].u;
+								local->view_z = view_z;
+								local->view_z_2 = view_z;
+								local->at_110 = v0;
+								u0_3 = local->at_48[1].u;
 								local->at_E4[0] = (float)x87_round(f1 + f0);
-								local->at_11C[0] = eax;
+								local->view_z_3 = view_z;
 								f1 = x87_float(local->at_4.u);
-								local->at_134[0] = eax;
+								local->view_z_4 = view_z;
 								f1 = x87_round(f1 + x87_float(local->at_8[1]));
-								local->at_EC[1] = esi;
+								local->color = color_2;
 								local->at_E4[1] = (float)f1;
-								local->at_104[1] = esi;
+								local->color_2 = color_2;
 								f1 = x87_float(local->at_4.u);
-								local->at_11C[1] = esi;
+								local->color_3 = color_2;
 								f1 = x87_round(f1 + x87_float(local->at_8[0]));
-								local->at_134[1] = esi;
-								local->at_134[2] = ecx;
+								local->color_4 = color_2;
+								local->at_13C = u0_3;
 								local->at_8[3] = 0x60u;
 								local->at_FC[0] = (float)f1;
 								local->at_34[1].u = frame + 0xE4u;
@@ -4082,12 +4112,12 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 								local->at_12C[1] = (float)x87_round(f0 + x87_float(local->at_8[1]));
 								local->at_140.f = (float)t10;
 								x86_rep_movs32(local->at_50[1], local->at_34[1].u, local->at_8[3] >> 2);
-								ecx = local->at_88[0] + 2u;
-								eax = local->at_88[2] + 4u;
-								edx = local->at_50[1] + 0x60u;
-								local->at_50[1] = edx;
-								local->at_88[0] = ecx;
-								local->at_88[2] = eax;
+								triangle_count = local->at_88[0] + 2u;
+								vertex_count = local->at_88[2] + 4u;
+								vertex_cursor = local->at_50[1] + 0x60u;
+								local->at_50[1] = vertex_cursor;
+								local->at_88[0] = triangle_count;
+								local->at_88[2] = vertex_count;
 							}
 							else
 							{
@@ -4095,265 +4125,265 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 								local->at_18[0].u = frame + 8u;
 								local->at_18[1].u = frame + 0x20u;
 								local->at_4.u = frame + 0x60u;
-								ebx = local->at_18[1].u;
-								ecx = local->at_18[0].u;
-								eax = local->at_4.u;
-								f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-								t11 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-								MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-								MEMF(eax + 4u) = (float)f1;
-								MEMF(eax + 8u) = (float)t11;
+								view_end_2 = local->at_18[1].u;
+								view_start_3 = local->at_18[0].u;
+								axis = local->at_4.u;
+								f1 = x87_round(FLOAT_AT(view_end_2 + 4u) - FLOAT_AT(view_start_3 + 4u));
+								t11 = x87_round(FLOAT_AT(view_end_2 + 8u) - FLOAT_AT(view_start_3 + 8u));
+								MEMF(axis) = (float)x87_round(FLOAT_AT(view_end_2) - FLOAT_AT(view_start_3));
+								MEMF(axis + 4u) = (float)f1;
+								MEMF(axis + 8u) = (float)t11;
 								VectorNormalize(frame + 0x60u, &ignored, &ignored64);
 								local->at_18[1].u = frame + 8u;
 								local->at_4.u = frame + 0x60u;
-								ebx = local->at_4.u;
-								ecx = local->at_18[1].u;
-								t12 = x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u));
-								local->at_C4 = (float)x87_round(t12 + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
+								axis_2 = local->at_4.u;
+								view_start_3 = local->at_18[1].u;
+								t12 = x87_round(FLOAT_AT(axis_2 + 8u) * FLOAT_AT(view_start_3 + 8u));
+								local->at_C4 = (float)x87_round(t12 + x87_round(x87_round(FLOAT_AT(axis_2 + 4u) * FLOAT_AT(view_start_3 + 4u)) + x87_round(FLOAT_AT(axis_2) * FLOAT_AT(view_start_3))));
 								local->at_18[1].f = (float)-(double)local->at_C4;
 								local->at_8[3] = frame + 0x60u;
 								local->at_18[0].u = frame + 8u;
 								local->at_4.u = frame + 0x6Cu;
-								ebx = local->at_8[3];
-								ecx = local->at_18[0].u;
-								eax = local->at_4.u;
-								t13 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_18[1].u));
-								t14 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(local->at_18[1].u)) + FLOAT_AT(ecx));
-								t15 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_18[1].u)) + FLOAT_AT(ecx + 4u));
-								MEMF(eax + 8u) = (float)x87_round(t13 + FLOAT_AT(ecx + 8u));
-								MEMF(eax) = (float)t14;
-								MEMF(eax + 4u) = (float)t15;
+								axis_2 = local->at_8[3];
+								view_start_3 = local->at_18[0].u;
+								perpendicular = local->at_4.u;
+								t13 = x87_round(FLOAT_AT(axis_2 + 8u) * x87_float(local->at_18[1].u));
+								t14 = x87_round(x87_round(FLOAT_AT(axis_2) * x87_float(local->at_18[1].u)) + FLOAT_AT(view_start_3));
+								t15 = x87_round(x87_round(FLOAT_AT(axis_2 + 4u) * x87_float(local->at_18[1].u)) + FLOAT_AT(view_start_3 + 4u));
+								MEMF(perpendicular + 8u) = (float)x87_round(t13 + FLOAT_AT(view_start_3 + 8u));
+								MEMF(perpendicular) = (float)t14;
+								MEMF(perpendicular + 4u) = (float)t15;
 								VectorNormalize(frame + 0x6Cu, &ignored, &ignored64);
 								local->at_18[1].u = frame + 0x6Cu;
 								local->at_8[3] = frame + 0x6Cu;
-								ebx = local->at_18[1].u;
-								eax = local->at_8[3];
-								f1 = x87_round(FLOAT_AT(ebx + 4u) * (double)local->at_78);
-								t16 = x87_round(FLOAT_AT(ebx + 8u) * (double)local->at_78);
-								MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * (double)local->at_78);
-								MEMF(eax + 4u) = (float)f1;
-								MEMF(eax + 8u) = (float)t16;
+								perpendicular_2 = local->at_18[1].u;
+								perpendicular = local->at_8[3];
+								f1 = x87_round(FLOAT_AT(perpendicular_2 + 4u) * (double)local->at_78);
+								t16 = x87_round(FLOAT_AT(perpendicular_2 + 8u) * (double)local->at_78);
+								MEMF(perpendicular) = (float)x87_round(FLOAT_AT(perpendicular_2) * (double)local->at_78);
+								MEMF(perpendicular + 4u) = (float)f1;
+								MEMF(perpendicular + 8u) = (float)t16;
 								local->at_18[1].u = frame + 0x6Cu;
 								local->at_4.u = frame + 0x60u;
 								local->at_8[3] = frame + 0x7Cu;
-								ebx = local->at_4.u;
-								ecx = local->at_18[1].u;
-								eax = local->at_8[3];
-								f0 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 8u)) - x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 4u)));
-								f1 = x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx)) - x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx + 8u)));
-								MEMF(eax + 8u) = (float)x87_round(x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx + 4u)) - x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx)));
-								MEMF(eax + 4u) = (float)f1;
-								MEMF(eax) = (float)f0;
-								edx_2 = 0x80u;
+								axis_2 = local->at_4.u;
+								perpendicular_3 = local->at_18[1].u;
+								side = local->at_8[3];
+								f0 = x87_round(x87_round(FLOAT_AT(axis_2 + 4u) * FLOAT_AT(perpendicular_3 + 8u)) - x87_round(FLOAT_AT(axis_2 + 8u) * FLOAT_AT(perpendicular_3 + 4u)));
+								f1 = x87_round(x87_round(FLOAT_AT(axis_2 + 8u) * FLOAT_AT(perpendicular_3)) - x87_round(FLOAT_AT(axis_2) * FLOAT_AT(perpendicular_3 + 8u)));
+								MEMF(side + 8u) = (float)x87_round(x87_round(FLOAT_AT(axis_2) * FLOAT_AT(perpendicular_3 + 4u)) - x87_round(FLOAT_AT(axis_2 + 4u) * FLOAT_AT(perpendicular_3)));
+								MEMF(side + 4u) = (float)f1;
+								MEMF(side) = (float)f0;
+								edx = 0x80u;
 								if ((0x80u & MEM8(local->at_50[0] + 0xECu)) != 0u)
 									local->at_AC[0].f = (float)x87_round(x87_float(local->at_94.u) * 0.5);
 								local->at_8[3] = frame + 0x7Cu;
 								local->at_18[1].u = frame + 8u;
-								ebx = local->at_18[1].u;
-								ecx = local->at_8[3];
-								eax = local->at_88[1];
-								f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-								t17 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-								MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
-								MEMF(eax + 4u) = (float)f1;
-								MEMF(eax + 8u) = (float)t17;
+								view_start_2 = local->at_18[1].u;
+								side_2 = local->at_8[3];
+								corner = local->at_88[1];
+								f1 = x87_round(FLOAT_AT(view_start_2 + 4u) + FLOAT_AT(side_2 + 4u));
+								t17 = x87_round(FLOAT_AT(view_start_2 + 8u) + FLOAT_AT(side_2 + 8u));
+								MEMF(corner) = (float)x87_round(FLOAT_AT(view_start_2) + FLOAT_AT(side_2));
+								MEMF(corner + 4u) = (float)f1;
+								MEMF(corner + 8u) = (float)t17;
 								f0 = x87_round(x87_float(local->at_AC[0].u) + x87_float(local->at_48[1].u));
 								local->at_F8 = local->at_48[0].u;
 								local->at_88[1] = frame + 0xFCu;
 								local->at_34[1].f = (float)f0;
 								local->at_F4.f = (float)f0;
-								local->at_EC[1] = esi;
+								local->color = color_2;
 								local->at_8[3] = frame + 0x7Cu;
 								local->at_18[1].u = frame + 0x20u;
-								ebx = local->at_18[1].u;
-								ecx = local->at_8[3];
-								eax = local->at_88[1];
-								f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-								t18 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-								MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
-								MEMF(eax + 4u) = (float)f1;
-								MEMF(eax + 8u) = (float)t18;
+								view_end_2 = local->at_18[1].u;
+								side_2 = local->at_8[3];
+								corner = local->at_88[1];
+								f1 = x87_round(FLOAT_AT(view_end_2 + 4u) + FLOAT_AT(side_2 + 4u));
+								t18 = x87_round(FLOAT_AT(view_end_2 + 8u) + FLOAT_AT(side_2 + 8u));
+								MEMF(corner) = (float)x87_round(FLOAT_AT(view_end_2) + FLOAT_AT(side_2));
+								MEMF(corner + 4u) = (float)f1;
+								MEMF(corner + 8u) = (float)t18;
 								f0 = x87_round(x87_float(local->at_48[1].u) + x87_float(local->at_94.u));
 								local->at_110 = local->at_48[0].u;
 								local->at_18[0].f = (float)f0;
 								local->at_88[1] = frame + 0x114u;
 								f0 = x87_round(f0 - x87_float(local->at_AC[0].u));
-								local->at_104[1] = esi;
+								local->color_2 = color_2;
 								local->at_4.f = (float)f0;
 								local->at_8[3] = frame + 0x7Cu;
 								local->at_10C = (float)f0;
 								local->at_18[1].u = frame + 0x20u;
-								ebx = local->at_18[1].u;
-								ecx = local->at_8[3];
-								eax = local->at_88[1];
-								f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-								t19 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-								MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-								MEMF(eax + 4u) = (float)f1;
-								MEMF(eax + 8u) = (float)t19;
+								view_end_2 = local->at_18[1].u;
+								side_2 = local->at_8[3];
+								corner = local->at_88[1];
+								f1 = x87_round(FLOAT_AT(view_end_2 + 4u) - FLOAT_AT(side_2 + 4u));
+								t19 = x87_round(FLOAT_AT(view_end_2 + 8u) - FLOAT_AT(side_2 + 8u));
+								MEMF(corner) = (float)x87_round(FLOAT_AT(view_end_2) - FLOAT_AT(side_2));
+								MEMF(corner + 4u) = (float)f1;
+								MEMF(corner + 8u) = (float)t19;
 								f0 = x87_round(x87_float(local->at_48[0].u) + x87_float(local->at_9C.u));
 								local->at_124.u = local->at_4.u;
 								local->at_88[1] = frame + 0x12Cu;
 								local->at_4.f = (float)f0;
 								local->at_128 = (float)f0;
-								local->at_11C[1] = esi;
+								local->color_3 = color_2;
 								local->at_8[3] = frame + 0x7Cu;
 								local->at_18[1].u = frame + 8u;
-								ebx = local->at_18[1].u;
-								ecx = local->at_8[3];
-								eax = local->at_88[1];
-								f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-								t20 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-								MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-								MEMF(eax + 4u) = (float)f1;
-								MEMF(eax + 8u) = (float)t20;
-								ecx = local->at_4.u;
-								local->at_134[2] = local->at_34[1].u;
-								local->at_140.u = ecx;
-								local->at_134[1] = esi;
+								view_start_2 = local->at_18[1].u;
+								side_2 = local->at_8[3];
+								corner = local->at_88[1];
+								f1 = x87_round(FLOAT_AT(view_start_2 + 4u) - FLOAT_AT(side_2 + 4u));
+								t20 = x87_round(FLOAT_AT(view_start_2 + 8u) - FLOAT_AT(side_2 + 8u));
+								MEMF(corner) = (float)x87_round(FLOAT_AT(view_start_2) - FLOAT_AT(side_2));
+								MEMF(corner + 4u) = (float)f1;
+								MEMF(corner + 8u) = (float)t20;
+								v1_2 = local->at_4.u;
+								local->at_13C = local->at_34[1].u;
+								local->at_140.u = v1_2;
+								local->color_4 = color_2;
 								local->at_8[3] = 0x60u;
 								local->at_34[1].u = frame + 0xE4u;
 								x86_rep_movs32(local->at_50[1], local->at_34[1].u, local->at_8[3] >> 2);
-								edi = local->at_88[0];
-								esi = local->at_88[2];
-								ecx_2 = MEM8(local->at_50[0] + 0xECu);
+								triangle_count_2 = local->at_88[0];
+								vertex_count_2 = local->at_88[2];
+								system_flags = MEM8(local->at_50[0] + 0xECu);
 								local->at_50[1] = local->at_50[1] + 0x60u;
 								ebx = 4u;
-								local->at_88[0] = edi + 2u;
-								local->at_88[2] = esi + 4u;
-								if ((edx_2 & ecx_2) != 0u)
+								local->at_88[0] = triangle_count_2 + 2u;
+								local->at_88[2] = vertex_count_2 + 4u;
+								if ((edx & system_flags) != 0u)
 								{
 									f0 = x87_round(x87_float(local->at_2C[0]) + x87_float(local->at_58[1].u));
-									edx = local->at_48[1].u;
-									eax = local->at_58[0].u;
-									local->at_14C[0] = local->at_34[0].u;
+									u0_2 = local->at_48[1].u;
+									color = local->at_58[0].u;
+									local->at_14C = local->at_34[0].u;
 									local->at_144[0] = (float)f0;
-									ecx = local->at_48[0].u;
+									v0_2 = local->at_48[0].u;
 									f1 = x87_float(local->at_2C[1]);
-									local->at_14C[2] = edx;
+									local->u0 = u0_2;
 									f1 = x87_round(f1 + x87_float(local->at_58[1].u));
-									edx = local->at_34[0].u;
-									local->at_14C[3] = ecx;
-									ecx = local->at_18[0].u;
+									near_z = local->at_34[0].u;
+									local->v0 = v0_2;
+									u1_2 = local->at_18[0].u;
 									local->at_144[1] = (float)f1;
-									local->at_164[0] = edx;
+									local->near_z = near_z;
 									t21 = f1;
-									edx = local->at_48[0].u;
+									v0 = local->at_48[0].u;
 									local->at_15C[0] = (float)f0;
-									local->at_164[2] = ecx;
-									ecx = local->at_34[0].u;
+									local->u1 = u1_2;
+									near_z_2 = local->at_34[0].u;
 									f1 = x87_round(x87_float(local->at_2C[1]) - x87_float(local->at_58[1].u));
-									local->at_164[3] = edx;
-									edx = local->at_18[0].u;
-									local->at_17C[0] = ecx;
+									local->v0_2 = v0;
+									u1 = local->at_18[0].u;
+									local->near_z_2 = near_z_2;
 									local->at_15C[1] = (float)f1;
-									ecx = local->at_4.u;
+									v1_2 = local->at_4.u;
 									f2 = x87_float(local->at_2C[0]);
-									local->at_17C[2] = edx;
+									local->u1_2 = u1;
 									f2 = x87_round(f2 - x87_float(local->at_58[1].u));
-									edx = local->at_34[0].u;
-									local->at_17C[3] = ecx;
-									ecx = local->at_48[1].u;
+									near_z = local->at_34[0].u;
+									local->v1 = v1_2;
+									u0_3 = local->at_48[1].u;
 									local->at_174[0] = (float)f2;
-									local->at_194[0] = edx;
-									edx = local->at_4.u;
+									local->near_z_3 = near_z;
+									v1 = local->at_4.u;
 									t22 = f2;
 									local->at_174[1] = (float)f1;
-									local->at_194[2] = ecx;
-									ecx = local->at_A0[2];
+									local->u0_2 = u0_3;
+									far_z_2 = local->at_A0[2];
 									local->at_18C[0] = (float)t22;
-									local->at_194[3] = edx;
-									edx = local->at_48[1].u;
+									local->v1_2 = v1;
+									u0_2 = local->at_48[1].u;
 									local->at_18C[1] = (float)t21;
-									local->at_1AC[0] = ecx;
-									ecx = local->at_48[0].u;
+									local->far_z = far_z_2;
+									v0_2 = local->at_48[0].u;
 									f0 = x87_round(x87_float(local->at_A0[0]) + (double)local->at_78);
-									local->at_1AC[2] = edx;
-									edx = local->at_A0[2];
-									local->at_1AC[3] = ecx;
-									ecx = local->at_18[0].u;
+									local->u0_3 = u0_2;
+									far_z = local->at_A0[2];
+									local->v0_3 = v0_2;
+									u1_2 = local->at_18[0].u;
 									local->at_1A4[0] = (float)f0;
 									f1 = x87_float(local->at_A0[1]);
-									local->at_1C4[0] = edx;
+									local->far_z_2 = far_z;
 									f1 = x87_round(f1 + (double)local->at_78);
-									edx = local->at_48[0].u;
-									local->at_1C4[2] = ecx;
-									ecx = local->at_A0[2];
+									v0 = local->at_48[0].u;
+									local->u1_3 = u1_2;
+									far_z_2 = local->at_A0[2];
 									local->at_1A4[1] = (float)f1;
-									local->at_1C4[3] = edx;
-									edx = local->at_18[0].u;
+									local->v0_4 = v0;
+									u1 = local->at_18[0].u;
 									t23 = f1;
 									local->at_1BC[0] = (float)f0;
-									local->at_14C[1] = eax;
+									local->color_5 = color;
 									f1 = x87_float(local->at_A0[1]);
-									local->at_164[1] = eax;
+									local->color_6 = color;
 									f1 = x87_round(f1 - (double)local->at_78);
-									local->at_17C[1] = eax;
-									local->at_194[1] = eax;
-									local->at_1AC[1] = eax;
+									local->color_7 = color;
+									local->color_8 = color;
+									local->color_9 = color;
 									local->at_1BC[1] = (float)f1;
-									local->at_1C4[1] = eax;
+									local->color_10 = color;
 									f2 = x87_float(local->at_A0[0]);
-									local->at_1DC[0] = ecx;
+									local->far_z_3 = far_z_2;
 									f2 = x87_round(f2 - (double)local->at_78);
-									local->at_1DC[1] = eax;
+									local->color_11 = color;
 									local->at_1D4[0] = (float)f2;
 									t24 = f2;
 									local->at_1D4[1] = (float)f1;
-									ecx = local->at_4.u;
+									v1_2 = local->at_4.u;
 									local->at_1EC[0] = (float)t24;
-									local->at_1DC[2] = edx;
-									edx = local->at_A0[2];
+									local->u1_4 = u1;
+									far_z = local->at_A0[2];
 									local->at_1EC[1] = (float)t23;
-									local->at_1F4[1] = eax;
-									eax = local->at_48[1].u;
-									local->at_1F4[0] = edx;
-									local->at_1F4[2] = eax;
-									local->at_1DC[3] = ecx;
-									local->at_1F4[3] = ecx;
+									local->color_12 = color;
+									u0 = local->at_48[1].u;
+									local->far_z_4 = far_z;
+									local->u0_4 = u0;
+									local->v1_3 = v1_2;
+									local->v1_4 = v1_2;
 									local->at_8[3] = 0xC0u;
 									local->at_34[1].u = frame + 0x144u;
 									x86_rep_movs32(local->at_50[1], local->at_34[1].u, local->at_8[3] >> 2);
-									ecx = local->at_88[0] + ebx;
-									eax = local->at_88[2] + 8u;
-									edx = local->at_50[1] + 0xC0u;
-									local->at_50[1] = edx;
-									local->at_88[0] = ecx;
-									local->at_88[2] = eax;
+									triangle_count = local->at_88[0] + ebx;
+									vertex_count = local->at_88[2] + 8u;
+									vertex_cursor = local->at_50[1] + 0xC0u;
+									local->at_50[1] = vertex_cursor;
+									local->at_88[0] = triangle_count;
+									local->at_88[2] = vertex_count;
 								}
 							}
-							edi = local->at_98;
-							esi = local->at_50[0];
+							particle = local->at_98;
+							particle_system = local->at_50[0];
 							camera_2 = camera_6;
 						}
 					}
 					else
 					{
-						local->at_18[0].u = edi + 0x10u;
+						local->at_18[0].u = particle + 0x10u;
 						local->at_4.u = frame + 0x3Cu;
-						ebx = local->at_18[0].u;
+						tail_position = local->at_18[0].u;
 						camera_3 = camera_6;
-						eax = local->at_4.u;
-						f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)Camera_position(camera_3)[1]);
-						t25 = x87_round(FLOAT_AT(ebx + 8u) - (double)Camera_position(camera_3)[2]);
-						MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - (double)Camera_position(camera_3)[0]);
-						MEMF(eax + 4u) = (float)f1;
-						MEMF(eax + 8u) = (float)t25;
-						eax = local->at_B8[0];
+						from_camera = local->at_4.u;
+						f1 = x87_round(FLOAT_AT(tail_position + 4u) - (double)Camera_position(camera_3)[1]);
+						t25 = x87_round(FLOAT_AT(tail_position + 8u) - (double)Camera_position(camera_3)[2]);
+						MEMF(from_camera) = (float)x87_round(FLOAT_AT(tail_position) - (double)Camera_position(camera_3)[0]);
+						MEMF(from_camera + 4u) = (float)f1;
+						MEMF(from_camera + 8u) = (float)t25;
+						view_rotation = local->at_B8[0];
 						local->at_4.u = frame + 0x3Cu;
-						local->at_18[0].u = eax;
+						local->at_18[0].u = view_rotation;
 						local->at_58[0].u = frame + 0x20u;
-						eax = local->at_58[0].u;
-						ebx = local->at_18[0].u;
-						ecx = local->at_4.u;
-						t26 = x87_round(FLOAT_AT(ebx + 0x18u) * FLOAT_AT(ecx + 8u));
-						t27 = x87_round(FLOAT_AT(ebx + 0x1Cu) * FLOAT_AT(ecx + 8u));
-						f1 = x87_round(t27 + x87_round(x87_round(FLOAT_AT(ebx + 0x10u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx))));
-						t28 = x87_round(FLOAT_AT(ebx + 0x20u) * FLOAT_AT(ecx + 8u));
-						t29 = x87_round(t28 + x87_round(x87_round(FLOAT_AT(ebx + 0x14u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx))));
-						MEMF(eax) = (float)x87_round(t26 + x87_round(x87_round(FLOAT_AT(ebx + 0xCu) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx))));
-						MEMF(eax + 4u) = (float)f1;
-						MEMF(eax + 8u) = (float)t29;
+						view_end = local->at_58[0].u;
+						view_rotation_2 = local->at_18[0].u;
+						from_camera_2 = local->at_4.u;
+						t26 = x87_round(FLOAT_AT(view_rotation_2 + 0x18u) * FLOAT_AT(from_camera_2 + 8u));
+						t27 = x87_round(FLOAT_AT(view_rotation_2 + 0x1Cu) * FLOAT_AT(from_camera_2 + 8u));
+						f1 = x87_round(t27 + x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0x10u) * FLOAT_AT(from_camera_2 + 4u)) + x87_round(FLOAT_AT(view_rotation_2 + 4u) * FLOAT_AT(from_camera_2))));
+						t28 = x87_round(FLOAT_AT(view_rotation_2 + 0x20u) * FLOAT_AT(from_camera_2 + 8u));
+						t29 = x87_round(t28 + x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0x14u) * FLOAT_AT(from_camera_2 + 4u)) + x87_round(FLOAT_AT(view_rotation_2 + 8u) * FLOAT_AT(from_camera_2))));
+						MEMF(view_end) = (float)x87_round(t26 + x87_round(x87_round(FLOAT_AT(view_rotation_2 + 0xCu) * FLOAT_AT(from_camera_2 + 4u)) + x87_round(FLOAT_AT(view_rotation_2) * FLOAT_AT(from_camera_2))));
+						MEMF(view_end + 4u) = (float)f1;
+						MEMF(view_end + 8u) = (float)t29;
 						if (!(x87_float(local->at_8[2]) < (double)Camera_near_plane(camera_2)) || !(x87_float(local->at_20[2]) < (double)Camera_near_plane(camera_2)))
 						{
 							if (x87_float(local->at_8[2]) < (double)Camera_near_plane(camera_2) || x87_float(local->at_20[2]) < (double)Camera_near_plane(camera_2))
@@ -4364,72 +4394,72 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 								local->at_58[1].u = frame + 0x20u;
 								local->at_4.u = frame + 0xD4u;
 								local->at_58[0].f = (float)x87_round(f0 / f1);
-								ebx = local->at_58[1].u;
-								ecx = local->at_18[0].u;
-								eax = local->at_4.u;
-								f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-								t30 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-								MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-								MEMF(eax + 4u) = (float)f1;
-								MEMF(eax + 8u) = (float)t30;
+								view_end_2 = local->at_58[1].u;
+								view_start_3 = local->at_18[0].u;
+								segment = local->at_4.u;
+								f1 = x87_round(FLOAT_AT(view_end_2 + 4u) - FLOAT_AT(view_start_3 + 4u));
+								t30 = x87_round(FLOAT_AT(view_end_2 + 8u) - FLOAT_AT(view_start_3 + 8u));
+								MEMF(segment) = (float)x87_round(FLOAT_AT(view_end_2) - FLOAT_AT(view_start_3));
+								MEMF(segment + 4u) = (float)f1;
+								MEMF(segment + 8u) = (float)t30;
 								local->at_58[1].u = frame + 0xD4u;
 								local->at_18[0].u = frame + 8u;
 								local->at_4.u = frame + 0x2Cu;
-								ebx = local->at_58[1].u;
-								ecx = local->at_18[0].u;
-								eax = local->at_4.u;
-								t31 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(local->at_58[0].u));
-								t32 = x87_round(x87_round(FLOAT_AT(ebx) * x87_float(local->at_58[0].u)) + FLOAT_AT(ecx));
-								t33 = x87_round(x87_round(FLOAT_AT(ebx + 4u) * x87_float(local->at_58[0].u)) + FLOAT_AT(ecx + 4u));
-								MEMF(eax + 8u) = (float)x87_round(t31 + FLOAT_AT(ecx + 8u));
-								MEMF(eax) = (float)t32;
-								MEMF(eax + 4u) = (float)t33;
+								segment_2 = local->at_58[1].u;
+								view_start_3 = local->at_18[0].u;
+								clipped_point = local->at_4.u;
+								t31 = x87_round(FLOAT_AT(segment_2 + 8u) * x87_float(local->at_58[0].u));
+								t32 = x87_round(x87_round(FLOAT_AT(segment_2) * x87_float(local->at_58[0].u)) + FLOAT_AT(view_start_3));
+								t33 = x87_round(x87_round(FLOAT_AT(segment_2 + 4u) * x87_float(local->at_58[0].u)) + FLOAT_AT(view_start_3 + 4u));
+								MEMF(clipped_point + 8u) = (float)x87_round(t31 + FLOAT_AT(view_start_3 + 8u));
+								MEMF(clipped_point) = (float)t32;
+								MEMF(clipped_point + 4u) = (float)t33;
 								local->at_34[0].f = (float)x87_round((double)Camera_near_plane(camera_2) + 0.01f);
 								local->at_58[1].f = (float)x87_round((double)local->at_78 * 1.75);
 							}
 							else if (!(x87_float(local->at_8[2]) < x87_float(local->at_20[2])))
 							{
-								eax = local->at_20[1];
-								ecx = local->at_20[2];
+								point_y = local->at_20[1];
+								point_z = local->at_20[2];
 								local->at_2C[0] = local->at_20[0];
-								local->at_2C[1] = eax;
-								local->at_34[0].u = ecx;
+								local->at_2C[1] = point_y;
+								local->at_34[0].u = point_z;
 							}
 							else
 							{
-								eax = local->at_8[1];
-								ecx = local->at_8[2];
+								point_y = local->at_8[1];
+								point_z = local->at_8[2];
 								local->at_2C[0] = local->at_8[0];
-								local->at_2C[1] = eax;
-								local->at_34[0].u = ecx;
+								local->at_2C[1] = point_y;
+								local->at_34[0].u = point_z;
 							}
 							if (!(x87_float(local->at_8[2]) > x87_float(local->at_20[2])))
 							{
-								eax = local->at_20[1];
-								ecx = local->at_20[2];
+								point_y = local->at_20[1];
+								point_z = local->at_20[2];
 								local->at_A0[0] = local->at_20[0];
-								local->at_A0[1] = eax;
-								local->at_A0[2] = ecx;
+								local->at_A0[1] = point_y;
+								local->at_A0[2] = point_z;
 								L_14463D = true;
 							}
 							if (!L_14463D)
 							{
-								eax = local->at_8[1];
-								ecx = local->at_8[2];
+								point_y = local->at_8[1];
+								point_z = local->at_8[2];
 								local->at_A0[0] = local->at_8[0];
-								local->at_A0[1] = eax;
-								local->at_A0[2] = ecx;
+								local->at_A0[1] = point_y;
+								local->at_A0[2] = point_z;
 								L_14463D = true;
 							}
 						}
 					}
 				} while (L_14463D);
 			} while (L_14463D);
-			edi = MEM32(edi + 0x48u);
-			local->at_98 = edi;
-			if (edi == 0u)
+			particle = MEM32(particle + 0x48u);
+			local->at_98 = particle;
+			if (particle == 0u)
 				break;
-			edi = local->at_98;
+			particle = local->at_98;
 		}
 		ebx = 0u;
 	}
@@ -4441,7 +4471,7 @@ uint32_t vcBeamParticleSystemDraw(uint32_t camera, uint32_t item)
 		return eax;
 	}
 	camera_5 = camera_6;
-	RenderMaterialBind(esi + 0xC8u, camera_5, &ignored, &ignored_2);
+	RenderMaterialBind(particle_system + 0xC8u, camera_5, &ignored, &ignored_2);
 	LightEnableFromObjectLists(ebx, ebx, ebx);
 	TransformSetOrDefault(ebx);
 	WorldTransformSet(ebx);

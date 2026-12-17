@@ -3966,7 +3966,7 @@ uint32_t TerrainDrawCellObjects(uint32_t camera, uint32_t item)
 {
 	TerrainDrawCellObjects_Locals *local = NULL;
 	uint32_t zero = 0;
-	uint32_t camera_2 = 0, draw_record = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_4 = 0, object = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
+	uint32_t camera_2 = 0, draw_record = 0, eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_4 = 0, object = 0, stack_top = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t stack = 0, saved_eax_2 = 0, stack_60 = 0, stack_64 = 0, saved_eax = 0, stack_6C = 0, stack_70 = 0, stack_74 = 0, stack_80 = 0, stack_84 = 0, stack_88 = 0, item_2 = 0, camera_4 = 0;
 	float stack_5C = 0, stack_78 = 0, stack_7C = 0;
 	uint32_t t3 = 0;
@@ -4103,8 +4103,8 @@ uint32_t TerrainDrawCellObjects(uint32_t camera, uint32_t item)
 	if ((int32_t)eax <= 0)
 	{
 		g_esp = g_esp + 0x50u;
-		vcRenderRestoreStateStacks(&eax, &ignored_2, &ignored_4);
-		return eax;
+		vcRenderRestoreStateStacks(&stack_top, &ignored_2, &ignored_4);
+		return stack_top;
 	}
 	local->at_C = ebp + 0x12Cu;
 	stack = frame;
@@ -4186,8 +4186,8 @@ uint32_t TerrainDrawCellObjects(uint32_t camera, uint32_t item)
 		camera_2 = camera_4;
 	}
 	g_esp = g_esp + 0x50u;
-	vcRenderRestoreStateStacks(&eax, &ignored_2, &ignored_4);
-	return eax;
+	vcRenderRestoreStateStacks(&stack_top, &ignored_2, &ignored_4);
+	return stack_top;
 }
 
 void TerrainBuildIndexLists_entry(void)

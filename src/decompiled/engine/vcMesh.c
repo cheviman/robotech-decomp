@@ -256,7 +256,7 @@ typedef volatile struct
 void MeshLockVertexBuffer(uint32_t handle)
 {
 	MeshLockVertexBuffer_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vertex = 0, vertices = 0, vertices_3 = 0;
+	uint32_t eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vertex = 0, vertices = 0, vertices_2 = 0;
 
 	g_esp = g_esp - 4u;
 	frame = g_esp;
@@ -318,9 +318,9 @@ void MeshLockVertexBuffer(uint32_t handle)
 	{
 		ebx = MEM32(esi + 0x6Cu);
 		vertices = VertexBufferLockSpace(3u, ebx, frame);
-		vertices_3 = vertices;
+		vertices_2 = vertices;
 		vertex = VertexBufferLockVertex(MEM32(esi + 0x60u), MEM32(esi + 0x64u));
-		VertexArrayCopyToPositionColorUv(vertex, vertices_3, ebx);
+		VertexArrayCopyToPositionColorUv(vertex, vertices_2, ebx);
 		DoNothing();
 		DoNothing();
 		ecx = local->at_0;

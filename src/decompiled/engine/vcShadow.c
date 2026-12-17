@@ -14,25 +14,25 @@
    (+0xBC) and no object it casts from (+0xD8). */
 uint32_t vcShadow_Create(uint32_t edx, uint32_t handle)
 {
-	uint32_t eax = 0, esi = 0;
+	uint32_t allocated = 0, vc_shadow = 0;
 	uint32_t handle_2 = 0;
 
 	handle_2 = handle;
 	g_edx = edx;
 	x86_call(crt_calloc, 0x0012F69Du, 2, 1u, 0x194u);
-	eax = g_eax;
-	esi = eax;
-	vcSceneObjectInit(handle_2, esi, 0x1014u);
-	MEM32(esi + 0xBCu) = 0u;
-	MEM32(esi + 0xD8u) = 0u;
-	return esi;
+	allocated = g_eax;
+	vc_shadow = allocated;
+	vcSceneObjectInit(handle_2, vc_shadow, 0x1014u);
+	MEM32(vc_shadow + 0xBCu) = 0u;
+	MEM32(vc_shadow + 0xD8u) = 0u;
+	return vc_shadow;
 }
 
 /* The vcShadow class destroy: lets go of the object the shadow is cast from (+0xD8), takes the shadow
    out of the scene (vcSceneObjectRemove) and frees it. */
 uint32_t vcShadow_Destroy(uint32_t edx, uint32_t handle, uint32_t object)
 {
-	uint32_t eax = 0, vc_shadow = 0;
+	uint32_t result = 0, vc_shadow = 0;
 	uint32_t handle_2 = 0;
 
 	handle_2 = handle;
@@ -41,8 +41,8 @@ uint32_t vcShadow_Destroy(uint32_t edx, uint32_t handle, uint32_t object)
 	vcSceneObjectRemove(handle_2, vc_shadow);
 	g_edx = edx;
 	x86_call(crt_free, 0x0012F6F2u, 1, vc_shadow);
-	eax = g_eax;
-	return eax;
+	result = g_eax;
+	return result;
 }
 
 /* The vcShadow size in bytes: 0x194, always. */
@@ -67,7 +67,7 @@ uint32_t vcShadowQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 {
 	vcShadowQueueDraw_Locals *local = NULL;
 	uint32_t zero = 0;
-	uint32_t draw_record = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, ignored_2 = 0, vc_class = 0;
+	uint32_t box_max = 0, box_min = 0, camera = 0, centre = 0, draw_record = 0, edx = 0, extent = 0, frame = 0, ignored = 0, ignored_2 = 0, near_corner = 0, near_normal = 0, plane_mask = 0, shadow = 0, shadow_position = 0, shadow_position_2 = 0, vc_class = 0, vc_shadow_handle = 0;
 	uint32_t visible_2 = 0, view_2 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
 
@@ -76,54 +76,54 @@ uint32_t vcShadowQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 	local = (vcShadowQueueDraw_Locals *)XBOX_PTR(frame);
 	view_2 = view;
 	visible_2 = visible;
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_shadow_handle = handle;
+	if (vc_shadow_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			esi = 0u;
+		if (vc_shadow_handle == 0u || (vc_shadow_handle & ~0xFFFFFFu) != 0u)
+			shadow = 0u;
 		else
 		{
-			vc_class = vcClassByType(handle_2 >> 16);
-			vcObjectCacheHandle = handle_2;
-			esi = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
-			vcObjectCacheData = esi;
+			vc_class = vcClassByType(vc_shadow_handle >> 16);
+			vcObjectCacheHandle = vc_shadow_handle;
+			shadow = MEM32((vc_shadow_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = shadow;
 		}
 	}
 	else
-		esi = vcObjectCacheData;
-	f0 = x87_round(FLOAT_AT(esi + 0xC4u) + FLOAT_AT(esi + 0xBCu));
-	edi = esi + 0x24u;
+		shadow = vcObjectCacheData;
+	f0 = x87_round((double)vcShadow_spread(shadow) + (double)vcShadow_radius(shadow));
+	shadow_position = shadow + 0x24u;
 	local->at_C = 0x7Fu;
 	local->at_0[0] = (float)f0;
 	local->at_0[1] = (float)f0;
 	local->at_0[2] = (float)f0;
-	ebx = edi;
-	ecx = frame;
-	eax = frame + 0x28u;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-	t1 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t1;
-	ebx = edi;
-	ecx = frame;
-	eax = frame + 0x34u;
-	f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-	t2 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t2;
-	draw_record = TerrainBoxCoversDrawnTile(MEM32(esi + 0xD8u), frame + 0x28u);
+	centre = shadow_position;
+	extent = frame;
+	box_min = frame + 0x28u;
+	f1 = x87_round(FLOAT_AT(centre + 4u) - FLOAT_AT(extent + 4u));
+	t1 = x87_round(FLOAT_AT(centre + 8u) - FLOAT_AT(extent + 8u));
+	MEMF(box_min) = (float)x87_round(FLOAT_AT(centre) - FLOAT_AT(extent));
+	MEMF(box_min + 4u) = (float)f1;
+	MEMF(box_min + 8u) = (float)t1;
+	shadow_position_2 = shadow_position;
+	extent = frame;
+	box_max = frame + 0x34u;
+	f1 = x87_round(FLOAT_AT(shadow_position_2 + 4u) + FLOAT_AT(extent + 4u));
+	t2 = x87_round(FLOAT_AT(shadow_position_2 + 8u) + FLOAT_AT(extent + 8u));
+	MEMF(box_max) = (float)x87_round(FLOAT_AT(shadow_position_2) + FLOAT_AT(extent));
+	MEMF(box_max + 4u) = (float)f1;
+	MEMF(box_max + 8u) = (float)t2;
+	draw_record = TerrainBoxCoversDrawnTile(vcShadow_terrain(shadow), frame + 0x28u);
 	if (draw_record == 0u)
 	{
 		g_esp = g_esp + 0xA0u;
 		return draw_record;
 	}
-	ebx = view_2;
-	PlaneSetTransformInverse(frame + 0x40u, ebx + 0x90u, esi, edi);
+	camera = view_2;
+	PlaneSetTransformInverse(frame + 0x40u, camera + 0x90u, shadow, shadow_position);
 	if (visible_2 == 0u)
 	{
-		BoxClassifyAgainstPlanes(frame + 0x40u, esi + 0x60u, &draw_record, &ignored_2);
+		BoxClassifyAgainstPlanes(frame + 0x40u, shadow + 0x60u, &draw_record, &ignored_2);
 		if (draw_record == 0u)
 		{
 			g_esp = g_esp + 0xA0u;
@@ -132,34 +132,34 @@ uint32_t vcShadowQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
 		zero = draw_record - 2u == 0u;
 		local->at_C = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
 	}
-	BoxGetCornersByDirection(esi + 0x60u, frame + 0x40u, frame + 0x10u, frame + 0x1Cu, &ignored, &edx);
-	draw_record = ArrayAppendSlot(edx, ebx, 1u);
+	BoxGetCornersByDirection(shadow + 0x60u, frame + 0x40u, frame + 0x10u, frame + 0x1Cu, &ignored, &edx);
+	draw_record = ArrayAppendSlot(edx, camera, 1u);
 	DrawRecord_draw(draw_record) = vcShadowDraw_VA;
-	DrawRecord_object(draw_record) = handle_2;
+	DrawRecord_object(draw_record) = vc_shadow_handle;
 	DrawRecord_part(draw_record) = 0u;
-	ebx = frame + 0x40u;
-	ecx = frame + 0x10u;
-	DrawRecord_depth(draw_record) = (float)x87_round((float)x87_round(x87_round(FLOAT_AT(ebx + 8u) * FLOAT_AT(ecx + 8u)) + x87_round(x87_round(FLOAT_AT(ebx + 4u) * FLOAT_AT(ecx + 4u)) + x87_round(FLOAT_AT(ebx) * FLOAT_AT(ecx)))) - (double)local->at_4C);
-	Matrix4x4_xx(DrawRecord_transform_VA(draw_record)) = MEMF(esi);
-	Matrix4x4_xy(DrawRecord_transform_VA(draw_record)) = MEMF(esi + 0xCu);
-	Matrix4x4_xz(DrawRecord_transform_VA(draw_record)) = MEMF(esi + 0x18u);
+	near_normal = frame + 0x40u;
+	near_corner = frame + 0x10u;
+	DrawRecord_depth(draw_record) = (float)x87_round((float)x87_round(x87_round(FLOAT_AT(near_normal + 8u) * FLOAT_AT(near_corner + 8u)) + x87_round(x87_round(FLOAT_AT(near_normal + 4u) * FLOAT_AT(near_corner + 4u)) + x87_round(FLOAT_AT(near_normal) * FLOAT_AT(near_corner)))) - (double)local->at_4C);
+	Matrix4x4_xx(DrawRecord_transform_VA(draw_record)) = vcSceneObject_rotation(shadow)[0];
+	Matrix4x4_xy(DrawRecord_transform_VA(draw_record)) = vcSceneObject_rotation(shadow)[3];
+	Matrix4x4_xz(DrawRecord_transform_VA(draw_record)) = vcSceneObject_rotation(shadow)[6];
 	Matrix4x4_xw(DrawRecord_transform_VA(draw_record)) = 0.0f;
-	Matrix4x4_yx(DrawRecord_transform_VA(draw_record)) = MEMF(esi + 4u);
-	Matrix4x4_yy(DrawRecord_transform_VA(draw_record)) = MEMF(esi + 0x10u);
-	Matrix4x4_yz(DrawRecord_transform_VA(draw_record)) = MEMF(esi + 0x1Cu);
+	Matrix4x4_yx(DrawRecord_transform_VA(draw_record)) = vcSceneObject_rotation(shadow)[1];
+	Matrix4x4_yy(DrawRecord_transform_VA(draw_record)) = vcSceneObject_rotation(shadow)[4];
+	Matrix4x4_yz(DrawRecord_transform_VA(draw_record)) = vcSceneObject_rotation(shadow)[7];
 	Matrix4x4_yw(DrawRecord_transform_VA(draw_record)) = 0.0f;
-	Matrix4x4_zx(DrawRecord_transform_VA(draw_record)) = MEMF(esi + 8u);
-	Matrix4x4_zy(DrawRecord_transform_VA(draw_record)) = MEMF(esi + 0x14u);
-	Matrix4x4_zz(DrawRecord_transform_VA(draw_record)) = MEMF(esi + 0x20u);
+	Matrix4x4_zx(DrawRecord_transform_VA(draw_record)) = vcSceneObject_rotation(shadow)[2];
+	Matrix4x4_zy(DrawRecord_transform_VA(draw_record)) = vcSceneObject_rotation(shadow)[5];
+	Matrix4x4_zz(DrawRecord_transform_VA(draw_record)) = vcSceneObject_rotation(shadow)[8];
 	Matrix4x4_zw(DrawRecord_transform_VA(draw_record)) = 0.0f;
-	Matrix4x4_translation_x(DrawRecord_transform_VA(draw_record)) = MEMF(edi);
-	Matrix4x4_translation_y(DrawRecord_transform_VA(draw_record)) = MEMF(esi + 0x28u);
-	Matrix4x4_translation_z(DrawRecord_transform_VA(draw_record)) = MEMF(esi + 0x2Cu);
-	edx = local->at_C;
+	Matrix4x4_translation_x(DrawRecord_transform_VA(draw_record)) = MEMF(shadow_position);
+	Matrix4x4_translation_y(DrawRecord_transform_VA(draw_record)) = vcSceneObject_position(shadow)[1];
+	Matrix4x4_translation_z(DrawRecord_transform_VA(draw_record)) = vcSceneObject_position(shadow)[2];
+	plane_mask = local->at_C;
 	Matrix4x4_translation_w(DrawRecord_transform_VA(draw_record)) = 1.0;
 	DrawRecord_sort_order(draw_record) = 0;
 	DrawRecord_sort_handle(draw_record) = ShadowDrawMaterial;
-	MEM32(draw_record + 0x54u) = edx;
+	MEM32(draw_record + 0x54u) = plane_mask;
 	g_esp = g_esp + 0xA0u;
 	return draw_record;
 }
@@ -172,72 +172,73 @@ uint32_t vcShadowQueueDraw(uint32_t handle, uint32_t view, uint32_t visible)
    maximum). */
 uint32_t ShadowBoundsUpdate(uint32_t handle, uint32_t rotation, uint32_t position)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, frame = 0, handle_2 = 0, ignored = 0, vc_object_cache_data = 0;
+	uint32_t caster_position = 0, edi = 0, frame = 0, ignored = 0, rotation_matrix = 0, shadow = 0, vc_shadow = 0, vc_shadow_handle = 0;
 	uint32_t rotation_2 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
 	rotation_2 = rotation;
-	handle_2 = handle;
+	vc_shadow_handle = handle;
 	edi = 0u;
-	if (handle_2 != vcObjectCacheHandle)
+	if (vc_shadow_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == edi || (handle_2 & ~0xFFFFFFu) != 0u)
-			esi = 0u;
+		if (vc_shadow_handle == edi || (vc_shadow_handle & ~0xFFFFFFu) != 0u)
+			shadow = 0u;
 		else
 		{
-			vcObjectCacheHandle = handle_2;
-			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
-			vcObjectCacheData = vc_object_cache_data;
-			esi = vc_object_cache_data;
+			vcObjectCacheHandle = vc_shadow_handle;
+			vc_shadow = MEM32((vc_shadow_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_shadow_handle >> 16)));
+			vcObjectCacheData = vc_shadow;
+			shadow = vc_shadow;
 		}
 	}
 	else
-		esi = vcObjectCacheData;
-	ebx = position;
-	TerrainGetHeightAtPoint(MEM32(esi + 0xD8u), ebx, frame, &ignored, &ebx, &esi, &f0);
-	MEMF(esi + 0xC0u) = (float)f0;
-	f0 = x87_round(FLOAT_AT(ebx + 4u) - f0);
-	MEMF(esi + 0xC8u) = (float)f0;
-	if (!(f0 > FLOAT_AT(esi + 0xCCu)))
+		shadow = vcObjectCacheData;
+	caster_position = position;
+	TerrainGetHeightAtPoint(vcShadow_terrain(shadow), caster_position, frame, &ignored, &caster_position, &shadow, &f0);
+	MEMF(shadow + 0xC0u) = (float)f0;
+	f0 = x87_round(FLOAT_AT(caster_position + 4u) - f0);
+	MEMF(shadow + 0xC8u) = (float)f0;
+	if (!(f0 > FLOAT_AT(shadow + 0xCCu)))
 	{
-		eax = rotation_2;
-		MEM32(eax + 4u) = edi;
-		MEM32(eax + 8u) = edi;
-		MEM32(eax + 0xCu) = edi;
-		MEM32(eax + 0x14u) = edi;
-		MEM32(eax + 0x18u) = edi;
-		MEM32(eax + 0x1Cu) = edi;
-		MEM32(eax) = 0x3F800000u;
-		MEM32(eax + 0x10u) = 0x3F800000u;
-		MEM32(eax + 0x20u) = 0x3F800000u;
-		f0_2 = x87_round(FLOAT_AT(esi + 0xC8u) * 0.25);
-		MEMF(esi + 0xC4u) = (float)f0_2;
-		f0_2 = x87_round(f0_2 + FLOAT_AT(esi + 0xBCu));
+		rotation_matrix = rotation_2;
+		Matrix3x3_xy(rotation_matrix) = 0.0f;
+		Matrix3x3_xz(rotation_matrix) = 0.0f;
+		Matrix3x3_yx(rotation_matrix) = 0.0f;
+		Matrix3x3_yz(rotation_matrix) = 0.0f;
+		Matrix3x3_zx(rotation_matrix) = 0.0f;
+		Matrix3x3_zy(rotation_matrix) = 0.0f;
+		Matrix3x3_xx(rotation_matrix) = 1.0;
+		Matrix3x3_yy(rotation_matrix) = 1.0;
+		Matrix3x3_zz(rotation_matrix) = 1.0;
+		f0_2 = x87_round(FLOAT_AT(shadow + 0xC8u) * 0.25);
+		MEMF(shadow + 0xC4u) = (float)f0_2;
+		f0_2 = x87_round(f0_2 + FLOAT_AT(shadow + 0xBCu));
 		f1 = -f0_2;
-		MEMF(esi + 0x60u) = (float)f1;
-		MEMF(esi + 0x64u) = (float)f1;
-		MEMF(esi + 0x68u) = (float)f1;
-		MEMF(esi + 0x6Cu) = (float)f0_2;
-		MEMF(esi + 0x70u) = (float)f0_2;
-		MEMF(esi + 0x74u) = (float)f0_2;
+		MEMF(shadow + 0x60u) = (float)f1;
+		MEMF(shadow + 0x64u) = (float)f1;
+		MEMF(shadow + 0x68u) = (float)f1;
+		MEMF(shadow + 0x6Cu) = (float)f0_2;
+		MEMF(shadow + 0x70u) = (float)f0_2;
+		MEMF(shadow + 0x74u) = (float)f0_2;
 		g_esp = g_esp + 0xCu;
-		return eax;
+		return rotation_matrix;
 	}
-	MEM32(esi + 0x60u) = 0x7F7FFFFFu;
-	MEM32(esi + 0x64u) = 0x7F7FFFFFu;
-	MEM32(esi + 0x68u) = 0x7F7FFFFFu;
-	MEM32(esi + 0x6Cu) = 0xFF7FFFFFu;
-	MEM32(esi + 0x70u) = 0xFF7FFFFFu;
-	MEM32(esi + 0x74u) = 0xFF7FFFFFu;
+	MEM32(shadow + 0x60u) = 0x7F7FFFFFu;
+	MEM32(shadow + 0x64u) = 0x7F7FFFFFu;
+	MEM32(shadow + 0x68u) = 0x7F7FFFFFu;
+	MEM32(shadow + 0x6Cu) = 0xFF7FFFFFu;
+	MEM32(shadow + 0x70u) = 0xFF7FFFFFu;
+	MEM32(shadow + 0x74u) = 0xFF7FFFFFu;
 	g_esp = g_esp + 0xCu;
 	return 0xFF7FFFFFu;
 }
 
 typedef volatile struct
 {
-	uint32_t at_0[3];
+	uint32_t at_0[2];
+	uint32_t name_middle;
 	uint8_t at_C;
 	uint8_t gap_D[23];
 	uint32_t at_24[2];
@@ -261,14 +262,14 @@ typedef volatile struct
 void vcShadow_Register(uint32_t edx)
 {
 	vcShadow_Register_Locals *local = NULL;
-	uint32_t ecx = 0, frame = 0;
+	uint32_t frame = 0, name_middle = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
 	local = (vcShadow_Register_Locals *)XBOX_PTR(frame);
 	edx = (edx & ~0xFFu) | MEM8(VcShadowText_VA + 0x8u);
 	x86_rep_stos32(frame, 0u, 0x17u);
-	ecx = MEM32(VcShadowText_VA + 0x4u);
+	name_middle = MEM32(VcShadowText_VA + 0x4u);
 	local->at_0[1] = MEM32(VcShadowText_VA);
 	local->at_30[0] = 4u;
 	local->at_30[3] = vcDefault_ReturnArg3_VA;
@@ -278,7 +279,7 @@ void vcShadow_Register(uint32_t edx)
 	local->at_30[2] = vcShadow_Destroy_VA;
 	local->at_30[4] = vcDefault_ReturnOne_VA;
 	local->at_0[0] = 0x14u;
-	local->at_0[2] = ecx;
+	local->name_middle = name_middle;
 	local->at_C = edx;
 	local->at_24[0] = 0x687373u;
 	local->at_24[1] = 0u;
@@ -297,41 +298,42 @@ void vcShadow_Register(uint32_t edx)
    its box (+0x60 to +0x74) to the radius and puts it in the scene (SceneObjectInsertBoundsAndHitBounds). */
 void ShadowBoundsInitialize(uint32_t handle, uint32_t ground, uint32_t radius, uint32_t max_height)
 {
-	uint32_t eax = 0, ecx = 0, esi = 0, ground_2 = 0, handle_2 = 0, ignored = 0, ignored_3 = 0, vc_object_cache_data = 0;
+	uint32_t ground_2 = 0, ignored = 0, ignored_3 = 0, old_terrain = 0, shadow = 0, vc_shadow = 0, vc_shadow_handle = 0;
+	float radius_value = 0;
 	double f0 = 0;
 
-	handle_2 = handle;
-	if (handle_2 != vcObjectCacheHandle)
+	vc_shadow_handle = handle;
+	if (vc_shadow_handle != vcObjectCacheHandle)
 	{
-		if (handle_2 == 0u || (handle_2 & ~0xFFFFFFu) != 0u)
-			esi = 0u;
+		if (vc_shadow_handle == 0u || (vc_shadow_handle & ~0xFFFFFFu) != 0u)
+			shadow = 0u;
 		else
 		{
-			vcObjectCacheHandle = handle_2;
-			vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
-			vcObjectCacheData = vc_object_cache_data;
-			esi = vc_object_cache_data;
+			vcObjectCacheHandle = vc_shadow_handle;
+			vc_shadow = MEM32((vc_shadow_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_shadow_handle >> 16)));
+			vcObjectCacheData = vc_shadow;
+			shadow = vc_shadow;
 		}
 	}
 	else
-		esi = vcObjectCacheData;
-	eax = MEM32(esi + 0xD8u);
+		shadow = vcObjectCacheData;
+	old_terrain = vcShadow_terrain(shadow);
 	ground_2 = ground;
-	MEM32(esi + 0xBCu) = radius;
-	if (eax != 0u)
+	vcShadow_radius_BITS(shadow) = radius;
+	if (old_terrain != 0u)
 		vcObjectRelease(ground_2);
-	MEM32(esi + 0xD8u) = ground_2;
+	vcShadow_terrain(shadow) = ground_2;
 	vcObjectAddRef(ground_2);
-	f0 = -FLOAT_AT(esi + 0xBCu);
-	ecx = MEM32(esi + 0xBCu);
-	MEMF(esi + 0x60u) = (float)f0;
-	MEM32(esi + 0xCCu) = max_height;
-	MEMF(esi + 0x68u) = (float)f0;
-	MEM32(esi + 0x64u) = 0u;
-	MEM32(esi + 0x6Cu) = ecx;
-	MEM32(esi + 0x70u) = 0u;
-	MEM32(esi + 0x74u) = ecx;
-	SceneObjectInsertBoundsAndHitBounds(esi, esi, esi + 0x24u, &ignored, &ignored_3);
+	f0 = -(double)vcShadow_radius(shadow);
+	radius_value = vcShadow_radius(shadow);
+	vcSceneObject_bounds_min(shadow)[0] = (float)f0;
+	vcShadow_max_height_BITS(shadow) = max_height;
+	vcSceneObject_bounds_min(shadow)[2] = (float)f0;
+	vcSceneObject_bounds_min(shadow)[1] = 0.0f;
+	vcSceneObject_bounds_max(shadow)[0] = radius_value;
+	vcSceneObject_bounds_max(shadow)[1] = 0.0f;
+	vcSceneObject_bounds_max(shadow)[2] = radius_value;
+	SceneObjectInsertBoundsAndHitBounds(shadow, shadow, shadow + 0x24u, &ignored, &ignored_3);
 }
 
 typedef volatile struct
@@ -352,10 +354,10 @@ typedef volatile struct
    height limit (ShadowBoundsInitialize), sets its transform, attaches it to the scene object in arg1 and
    builds its projection from the field of view in arg5; answers its handle, 0 when there is no ground
    object. The models' Create functions (VF1SXFighterCreateModel, the turrets') call it. */
-uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, uint32_t radius, uint32_t height_limit, uint32_t position, uint32_t arg5, uint32_t arg6)
+uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, uint32_t radius, uint32_t height_limit, uint32_t position, uint32_t field_of_view, uint32_t light_distance)
 {
 	ShadowCreateForObject_Locals *local = NULL;
-	uint32_t eax = 0, ebx = 0, esi = 0, frame = 0, ground_object_2 = 0, ignored = 0, ignored_3 = 0, object_handle = 0, object_handle_2 = 0, vc_class = 0;
+	uint32_t frame = 0, ground_object_2 = 0, ignored = 0, ignored_3 = 0, light_direction = 0, light_offset = 0, object_handle = 0, object_handle_2 = 0, owner_object = 0, shadow = 0, vc_class = 0;
 	uint32_t scene_object_2 = 0;
 	double f0 = 0, f1 = 0, ignored64 = 0, t1 = 0;
 
@@ -374,17 +376,17 @@ uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, ui
 	if (object_handle_2 != vcObjectCacheHandle)
 	{
 		if (object_handle_2 == 0u || (object_handle_2 & ~0xFFFFFFu) != 0u)
-			ebx = 0u;
+			shadow = 0u;
 		else
 		{
 			vc_class = vcClassByType(object_handle_2 >> 16);
 			vcObjectCacheHandle = object_handle_2;
-			ebx = MEM32((object_handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
-			vcObjectCacheData = ebx;
+			shadow = MEM32((object_handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = shadow;
 		}
 	}
 	else
-		ebx = vcObjectCacheData;
+		shadow = vcObjectCacheData;
 	ShadowBoundsInitialize(object_handle_2, ground_object_2, radius, height_limit);
 	local->at_14[0] = 0x3F800000u;
 	local->at_14[1] = 0u;
@@ -396,19 +398,19 @@ uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, ui
 	local->at_14[7] = 0u;
 	local->at_14[8] = 0x3F800000u;
 	SceneObjectSetTransform(object_handle_2, frame + 0x14u, position);
-	esi = scene_object_2;
-	vcSceneObjectAttach(object_handle_2, esi, 0xFFFFFFFFu);
+	owner_object = scene_object_2;
+	vcSceneObjectAttach(object_handle_2, owner_object, 0xFFFFFFFFu);
 	vcObjectRelease(object_handle_2);
-	MEM32(ebx + 0xDCu) = esi;
-	MEM32(ebx + 0x190u) = 1u;
+	MEM32(shadow + 0xDCu) = owner_object;
+	MEM32(shadow + 0x190u) = 1u;
 	x86_rep_stos32(frame + 0x78u, 0u, 0x10u);
 	local->at_A0[0] = 0x3F800347u;
 	local->at_B0 = 0xBF800347u;
 	local->at_A0[1] = 0x3F800000u;
-	f0 = x87_round(1.0 / x87_tan(x87_round(x87_float(arg5) * 0.008726646f)));
+	f0 = x87_round(1.0 / x87_tan(x87_round(x87_float(field_of_view) * 0.008726646f)));
 	local->at_78 = (float)f0;
 	local->at_8C = (float)f0;
-	x86_rep_movs32(ebx + 0xE0u, frame + 0x78u, 0x10u);
+	x86_rep_movs32(shadow + 0xE0u, frame + 0x78u, 0x10u);
 	local->at_38[1] = 0u;
 	local->at_38[2] = 0u;
 	local->at_38[3] = 0u;
@@ -425,22 +427,22 @@ uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, ui
 	local->at_38[13] = 0x3F000000u;
 	local->at_38[0] = 0x3F000000u;
 	local->at_38[5] = 0xBF000000u;
-	Matrix4x4MultiplyInto(ebx + 0x120u, frame + 0x78u, frame + 0x38u);
-	MEM32(ebx + 0xD0u) = arg6;
+	Matrix4x4MultiplyInto(shadow + 0x120u, frame + 0x78u, frame + 0x38u);
+	MEM32(shadow + 0xD0u) = light_distance;
 	local->at_0[0] = 0u;
 	local->at_0[1] = 0xBF800000u;
 	local->at_0[2] = 0u;
 	VectorNormalize(frame, &ignored, &ignored64);
-	OrthonormalBasisBuildFromDirection(ebx + 0x160u, frame, &ignored, &ignored_3);
+	OrthonormalBasisBuildFromDirection(shadow + 0x160u, frame, &ignored, &ignored_3);
 	local->at_0[3] = frame;
-	local->at_0[4] = ebx + 0x184u;
-	ebx = local->at_0[3];
-	eax = local->at_0[4];
-	f1 = x87_round(FLOAT_AT(ebx + 4u) * x87_float(arg6));
-	t1 = x87_round(FLOAT_AT(ebx + 8u) * x87_float(arg6));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) * x87_float(arg6));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t1;
+	local->at_0[4] = shadow + 0x184u;
+	light_direction = local->at_0[3];
+	light_offset = local->at_0[4];
+	f1 = x87_round(FLOAT_AT(light_direction + 4u) * x87_float(light_distance));
+	t1 = x87_round(FLOAT_AT(light_direction + 8u) * x87_float(light_distance));
+	MEMF(light_offset) = (float)x87_round(FLOAT_AT(light_direction) * x87_float(light_distance));
+	MEMF(light_offset + 4u) = (float)f1;
+	MEMF(light_offset + 8u) = (float)t1;
 	g_esp = g_esp + 0xB8u;
 	return object_handle_2;
 }
@@ -452,28 +454,28 @@ uint32_t ShadowCreateForObject(uint32_t ground_object, uint32_t scene_object, ui
    word was found. */
 uint32_t vcShadowSetVisible(uint32_t handle, uint32_t visible)
 {
-	uint32_t eax = 0, handle_2 = 0, vc_object_cache_data = 0;
+	uint32_t vc_shadow = 0, vc_shadow_handle = 0;
 
-	handle_2 = handle;
-	if (handle_2 == 0u)
-		return handle_2;
-	if (handle_2 == vcObjectCacheHandle)
+	vc_shadow_handle = handle;
+	if (vc_shadow_handle == 0u)
+		return vc_shadow_handle;
+	if (vc_shadow_handle == vcObjectCacheHandle)
 	{
-		eax = vcObjectCacheData;
-		MEM32(eax + 0x190u) = visible;
-		return eax;
+		vc_shadow = vcObjectCacheData;
+		vcShadow_visible(vc_shadow) = visible;
+		return vc_shadow;
 	}
-	if ((handle_2 & ~0xFFFFFFu) == 0u)
+	if ((vc_shadow_handle & ~0xFFFFFFu) == 0u)
 	{
-		vcObjectCacheHandle = handle_2;
-		vc_object_cache_data = MEM32((handle_2 & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(handle_2 >> 16)));
-		vcObjectCacheData = vc_object_cache_data;
-		MEM32(vc_object_cache_data + 0x190u) = visible;
-		return vc_object_cache_data;
+		vcObjectCacheHandle = vc_shadow_handle;
+		vc_shadow = MEM32((vc_shadow_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_shadow_handle >> 16)));
+		vcObjectCacheData = vc_shadow;
+		vcShadow_visible(vc_shadow) = visible;
+		return vc_shadow;
 	}
-	handle_2 = 0u;
+	vc_shadow_handle = 0u;
 	MEM32(0x190u) = visible;
-	return handle_2;
+	return vc_shadow_handle;
 }
 
 /* When 0x248DC4 is set, releases the three shadow fill objects at 0x248DC8, 0x248DCC and 0x248DD0
@@ -495,7 +497,7 @@ uint32_t ShadowFillMaterialRelease(uint32_t edx)
    marking 0x248DC4 initialized. */
 uint32_t ShadowFillMaterialCreate(uint32_t edx)
 {
-	uint32_t eax = 0, ebx = 0, edi = 0, esi = 0, ignored = 0, object_handle = 0, shadow_fill_material = 0;
+	uint32_t eax = 0, ebx = 0, edi = 0, fill_record = 0, ignored = 0, material_handle = 0, name_text = 0, object_handle = 0, texture_record = 0;
 
 	edi = 0u;
 	ShadowMaterialsMade = 0u;
@@ -505,42 +507,42 @@ uint32_t ShadowFillMaterialCreate(uint32_t edx)
 	if (eax != 0u)
 	{
 		eax = vcObjectCreate(2u);
-		shadow_fill_material = eax;
-		ShadowFillMaterial = shadow_fill_material;
-		if (shadow_fill_material != edi)
+		material_handle = eax;
+		ShadowFillMaterial = material_handle;
+		if (material_handle != edi)
 		{
 			vcObjectCacheResolve(&eax, &ignored);
-			esi = eax;
-			vcObjectSetName(shadow_fill_material, ShadowFillMaterialText_VA);
+			fill_record = eax;
+			vcObjectSetName(material_handle, ShadowFillMaterialText_VA);
 			ebx = 0x3F800000u;
-			MEM32(esi) = edi;
-			MEM32(esi + 4u) = edi;
-			MEM32(esi + 8u) = edi;
-			MEM32(esi + 0x24u) = edi;
-			MEM32(esi + 0x28u) = edi;
-			MEM32(esi + 0x2Cu) = edi;
-			MEM32(esi + 0x30u) = 0x3F800000u;
-			MEM32(esi + 0x34u) = 0x62u;
-			MEM32(esi + 0x60u) = 1u;
-			MEM32(esi + 0x38u) = edi;
-			MEM32(esi + 0x3Cu) = edi;
-			MEM32(esi + 0x40u) = edi;
-			MEM32(esi + 0x44u) = edi;
+			MEM32(fill_record) = edi;
+			MEM32(fill_record + 4u) = edi;
+			MEM32(fill_record + 8u) = edi;
+			MEM32(fill_record + 0x24u) = edi;
+			MEM32(fill_record + 0x28u) = edi;
+			MEM32(fill_record + 0x2Cu) = edi;
+			MEM32(fill_record + 0x30u) = 0x3F800000u;
+			MEM32(fill_record + 0x34u) = 0x62u;
+			MEM32(fill_record + 0x60u) = 1u;
+			MEM32(fill_record + 0x38u) = edi;
+			MEM32(fill_record + 0x3Cu) = edi;
+			MEM32(fill_record + 0x40u) = edi;
+			MEM32(fill_record + 0x44u) = edi;
 			eax = vcObjectCreate(1u);
 			ShadowTextureObject = eax;
 			vcObjectCacheResolve(&eax, &ignored);
-			esi = eax;
-			eax = x86_call(vcFormat_entry, 0x0013E49Eu, 2, FormatShadowRenderTexture_VA, edi);
-			vcObjectSetName(ShadowTextureObject, eax);
-			MEM32(esi + 4u) = edi;
-			MEM32(esi) = 0x221u;
-			MEM32(esi + 8u) = edi;
-			MEM32(esi + 0x18u) = 0x200u;
-			MEM32(esi + 0x1Cu) = 0x200u;
-			MEM32(esi + 0x20u) = 0x100000u;
-			MEM32(esi + 0x14u) = 1u;
-			MEM32(esi + 0x24u) = ShadowRenderTexture;
-			MEM32(esi + 0x10u) = edi;
+			texture_record = eax;
+			name_text = x86_call(vcFormat_entry, 0x0013E49Eu, 2, FormatShadowRenderTexture_VA, edi);
+			vcObjectSetName(ShadowTextureObject, name_text);
+			MEM32(texture_record + 4u) = edi;
+			MEM32(texture_record) = 0x221u;
+			MEM32(texture_record + 8u) = edi;
+			MEM32(texture_record + 0x18u) = 0x200u;
+			MEM32(texture_record + 0x1Cu) = 0x200u;
+			MEM32(texture_record + 0x20u) = 0x100000u;
+			MEM32(texture_record + 0x14u) = 1u;
+			MEM32(texture_record + 0x24u) = ShadowRenderTexture;
+			MEM32(texture_record + 0x10u) = edi;
 			eax = vcObjectCreate(2u);
 			ShadowDrawMaterial = eax;
 			if (eax != edi)
@@ -593,7 +595,7 @@ typedef volatile struct
 uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 {
 	vcShadowDraw_Locals *local = NULL;
-	uint32_t camera_2 = 0, camera_3 = 0, d3_d_dirty_flags = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
+	uint32_t box_max = 0, box_min = 0, cached_handle = 0, camera_2 = 0, camera_3 = 0, caster = 0, centre = 0, d3_d_dirty_flags = 0, delta = 0, draw_material = 0, eax = 0, extent = 0, fade_duration = 0, fade_left = 0, frame = 0, ignored = 0, ignored_2 = 0, light_offset = 0, light_position = 0, point = 0, record = 0, shadow = 0, shadow_handle = 0, shadow_position = 0, vc_class = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t item_2 = 0, camera_5 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0;
 
@@ -602,32 +604,32 @@ uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 	local = (vcShadowDraw_Locals *)XBOX_PTR(frame);
 	camera_5 = camera;
 	item_2 = item;
-	eax = MEM32(item + 0x40u);
-	edx = vcObjectCacheHandle;
-	if (eax != edx)
+	shadow_handle = DrawRecord_object(item);
+	cached_handle = vcObjectCacheHandle;
+	if (shadow_handle != cached_handle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (shadow_handle == 0u || (shadow_handle & ~0xFFFFFFu) != 0u)
 		{
-			eax = vcObjectCacheData;
-			esi = 0u;
+			record = vcObjectCacheData;
+			shadow = 0u;
 		}
 		else
 		{
-			edx = eax;
-			vc_class = vcClassByType(eax >> 16);
-			vcObjectCacheHandle = edx;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
-			vcObjectCacheData = eax;
-			esi = eax;
+			cached_handle = shadow_handle;
+			vc_class = vcClassByType(shadow_handle >> 16);
+			vcObjectCacheHandle = cached_handle;
+			record = MEM32((shadow_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
+			vcObjectCacheData = record;
+			shadow = record;
 		}
 	}
 	else
 	{
-		eax = vcObjectCacheData;
-		esi = eax;
+		record = vcObjectCacheData;
+		shadow = record;
 	}
-	vc_object_cache_handle = MEM32(esi + 0xDCu);
-	if (vc_object_cache_handle != edx)
+	vc_object_cache_handle = MEM32(shadow + 0xDCu);
+	if (vc_object_cache_handle != cached_handle)
 	{
 		if (vc_object_cache_handle == 0u || (vc_object_cache_handle & ~0xFFFFFFu) != 0u)
 			local->at_24 = 0u;
@@ -640,115 +642,115 @@ uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 		}
 	}
 	else
-		local->at_24 = eax;
-	edi = esi + 0x24u;
-	local->at_0 = MEM32(esi + 0x24u);
-	local->at_4.u = MEM32(esi + 0x28u);
+		local->at_24 = record;
+	shadow_position = shadow + 0x24u;
+	local->at_0 = MEM32(shadow + 0x24u);
+	local->at_4.u = MEM32(shadow + 0x28u);
 	f0 = x87_float(local->at_4.u);
-	local->at_8[0] = MEM32(esi + 0x2Cu);
-	local->at_4.f = (float)x87_round(f0 - FLOAT_AT(esi + 0xC8u));
+	local->at_8[0] = MEM32(shadow + 0x2Cu);
+	local->at_4.f = (float)x87_round(f0 - FLOAT_AT(shadow + 0xC8u));
 	local->at_8[2] = frame;
 	local->at_8[1] = frame + 0x28u;
-	ebx = local->at_8[2];
+	point = local->at_8[2];
 	camera_2 = camera;
-	eax = local->at_8[1];
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - (double)Camera_position(camera_2)[1]);
-	t1 = x87_round(FLOAT_AT(ebx + 8u) - (double)Camera_position(camera_2)[2]);
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - (double)Camera_position(camera_2)[0]);
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t1;
+	delta = local->at_8[1];
+	f1 = x87_round(FLOAT_AT(point + 4u) - (double)Camera_position(camera_2)[1]);
+	t1 = x87_round(FLOAT_AT(point + 8u) - (double)Camera_position(camera_2)[2]);
+	MEMF(delta) = (float)x87_round(FLOAT_AT(point) - (double)Camera_position(camera_2)[0]);
+	MEMF(delta + 4u) = (float)f1;
+	MEMF(delta + 8u) = (float)t1;
 	f0_2 = Vector3Length(frame + 0x28u);
 	camera_3 = camera_5;
 	f0_2 = x87_round(f0_2 * (double)Camera_field_of_view(camera_3));
 	local->at_34 = (float)f0_2;
-	t2 = FLOAT_AT(esi + 0xCCu);
-	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0_2, t2, 0u);
+	t2 = FLOAT_AT(shadow + 0xCCu);
+	eax = (delta & ~0xFFFFu) | (uint16_t)x87_status(f0_2, t2, 0u);
 	if (f0_2 > t2)
 	{
 		g_esp = g_esp + 0x134u;
 		return eax;
 	}
-	f0 = x87_round(FLOAT_AT(esi + 0xC4u) + FLOAT_AT(esi + 0xBCu));
+	f0 = x87_round(FLOAT_AT(shadow + 0xC4u) + FLOAT_AT(shadow + 0xBCu));
 	local->at_8[1] = frame + 0x18u;
-	local->at_8[3] = edi;
+	local->at_8[3] = shadow_position;
 	local->at_18[0] = (float)f0;
 	local->at_8[2] = frame + 0x38u;
 	local->at_18[1] = (float)f0;
 	local->at_18[2] = (float)f0;
-	ebx = local->at_8[3];
-	ecx = local->at_8[1];
-	eax = local->at_8[2];
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-	t3 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t3;
+	centre = local->at_8[3];
+	extent = local->at_8[1];
+	box_min = local->at_8[2];
+	f1 = x87_round(FLOAT_AT(centre + 4u) - FLOAT_AT(extent + 4u));
+	t3 = x87_round(FLOAT_AT(centre + 8u) - FLOAT_AT(extent + 8u));
+	MEMF(box_min) = (float)x87_round(FLOAT_AT(centre) - FLOAT_AT(extent));
+	MEMF(box_min + 4u) = (float)f1;
+	MEMF(box_min + 8u) = (float)t3;
 	local->at_8[2] = frame + 0x18u;
-	local->at_8[1] = edi;
+	local->at_8[1] = shadow_position;
 	local->at_8[3] = frame + 0x44u;
-	ebx = local->at_8[1];
-	ecx = local->at_8[2];
-	eax = local->at_8[3];
-	f1 = x87_round(FLOAT_AT(ebx + 4u) + FLOAT_AT(ecx + 4u));
-	t4 = x87_round(FLOAT_AT(ebx + 8u) + FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t4;
-	local->at_0 = MEM32(edi);
-	local->at_4.u = MEM32(esi + 0x28u);
-	local->at_8[0] = MEM32(esi + 0x2Cu);
-	local->at_8[2] = esi + 0x184u;
+	centre = local->at_8[1];
+	extent = local->at_8[2];
+	box_max = local->at_8[3];
+	f1 = x87_round(FLOAT_AT(centre + 4u) + FLOAT_AT(extent + 4u));
+	t4 = x87_round(FLOAT_AT(centre + 8u) + FLOAT_AT(extent + 8u));
+	MEMF(box_max) = (float)x87_round(FLOAT_AT(centre) + FLOAT_AT(extent));
+	MEMF(box_max + 4u) = (float)f1;
+	MEMF(box_max + 8u) = (float)t4;
+	local->at_0 = MEM32(shadow_position);
+	local->at_4.u = MEM32(shadow + 0x28u);
+	local->at_8[0] = MEM32(shadow + 0x2Cu);
+	local->at_8[2] = shadow + 0x184u;
 	local->at_8[1] = frame;
 	local->at_8[3] = frame;
-	ebx = local->at_8[1];
-	ecx = local->at_8[2];
-	eax = local->at_8[3];
-	f1 = x87_round(FLOAT_AT(ebx + 4u) - FLOAT_AT(ecx + 4u));
-	t5 = x87_round(FLOAT_AT(ebx + 8u) - FLOAT_AT(ecx + 8u));
-	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
-	MEMF(eax + 4u) = (float)f1;
-	MEMF(eax + 8u) = (float)t5;
+	point = local->at_8[1];
+	light_offset = local->at_8[2];
+	light_position = local->at_8[3];
+	f1 = x87_round(FLOAT_AT(point + 4u) - FLOAT_AT(light_offset + 4u));
+	t5 = x87_round(FLOAT_AT(point + 8u) - FLOAT_AT(light_offset + 8u));
+	MEMF(light_position) = (float)x87_round(FLOAT_AT(point) - FLOAT_AT(light_offset));
+	MEMF(light_position + 4u) = (float)f1;
+	MEMF(light_position + 8u) = (float)t5;
 	f0 = x87_float(local->at_8[0]);
-	local->at_50[0] = MEM32(esi + 0x160u);
-	local->at_50[1] = MEM32(esi + 0x164u);
-	local->at_50[2] = MEM32(esi + 0x168u);
+	local->at_50[0] = MEM32(shadow + 0x160u);
+	local->at_50[1] = MEM32(shadow + 0x164u);
+	local->at_50[2] = MEM32(shadow + 0x168u);
 	local->at_50[3] = 0u;
-	local->at_50[4] = MEM32(esi + 0x16Cu);
-	local->at_50[5] = MEM32(esi + 0x170u);
-	local->at_50[6] = MEM32(esi + 0x174u);
+	local->at_50[4] = MEM32(shadow + 0x16Cu);
+	local->at_50[5] = MEM32(shadow + 0x170u);
+	local->at_50[6] = MEM32(shadow + 0x174u);
 	local->at_50[7] = 0u;
-	local->at_50[8] = MEM32(esi + 0x178u);
-	local->at_50[9] = MEM32(esi + 0x17Cu);
-	local->at_50[10] = MEM32(esi + 0x180u);
+	local->at_50[8] = MEM32(shadow + 0x178u);
+	local->at_50[9] = MEM32(shadow + 0x17Cu);
+	local->at_50[10] = MEM32(shadow + 0x180u);
 	local->at_50[11] = 0u;
-	local->at_80[0] = (float)-x87_round(x87_round(x87_round(f0 * FLOAT_AT(esi + 0x178u)) + x87_round(x87_float(local->at_4.u) * FLOAT_AT(esi + 0x16Cu))) + x87_round(x87_float(local->at_0) * FLOAT_AT(esi + 0x160u)));
-	local->at_80[1] = (float)-x87_round(x87_round(x87_round(x87_float(local->at_0) * FLOAT_AT(esi + 0x164u)) + x87_round(x87_float(local->at_8[0]) * FLOAT_AT(esi + 0x17Cu))) + x87_round(x87_float(local->at_4.u) * FLOAT_AT(esi + 0x170u)));
-	local->at_80[2] = (float)-x87_round(x87_round(x87_round(x87_float(local->at_4.u) * FLOAT_AT(esi + 0x174u)) + x87_round(x87_float(local->at_0) * FLOAT_AT(esi + 0x168u))) + x87_round(x87_float(local->at_8[0]) * FLOAT_AT(esi + 0x180u)));
+	local->at_80[0] = (float)-x87_round(x87_round(x87_round(f0 * FLOAT_AT(shadow + 0x178u)) + x87_round(x87_float(local->at_4.u) * FLOAT_AT(shadow + 0x16Cu))) + x87_round(x87_float(local->at_0) * FLOAT_AT(shadow + 0x160u)));
+	local->at_80[1] = (float)-x87_round(x87_round(x87_round(x87_float(local->at_0) * FLOAT_AT(shadow + 0x164u)) + x87_round(x87_float(local->at_8[0]) * FLOAT_AT(shadow + 0x17Cu))) + x87_round(x87_float(local->at_4.u) * FLOAT_AT(shadow + 0x170u)));
+	local->at_80[2] = (float)-x87_round(x87_round(x87_round(x87_float(local->at_4.u) * FLOAT_AT(shadow + 0x174u)) + x87_round(x87_float(local->at_0) * FLOAT_AT(shadow + 0x168u))) + x87_round(x87_float(local->at_8[0]) * FLOAT_AT(shadow + 0x180u)));
 	local->at_8C = 0x3F800000u;
 	Matrix4x4Multiply(frame + 0xB4u, camera_3 + 0x190u, frame + 0x50u);
-	Matrix4x4Multiply(frame + 0xF4u, frame + 0xB4u, esi + 0x120u);
-	RenderToTexture(camera_3, MEM32(item_2 + 0x40u), frame + 0x50u, esi + 0xE0u);
-	eax = ShadowDrawMaterial;
-	ecx = local->at_24;
+	Matrix4x4Multiply(frame + 0xF4u, frame + 0xB4u, shadow + 0x120u);
+	RenderToTexture(camera_3, MEM32(item_2 + 0x40u), frame + 0x50u, shadow + 0xE0u);
+	draw_material = ShadowDrawMaterial;
+	caster = local->at_24;
 	local->at_90[1] = 0u;
-	local->at_90[0] = eax;
-	if ((MEM8(ecx + 0xC0u) & 0x10u) == 0u)
+	local->at_90[0] = draw_material;
+	if ((MEM8(caster + 0xC0u) & 0x10u) == 0u)
 		f0 = 1.0;
 	else
 	{
-		edx = MEM32(ecx + 0x478u);
-		ecx = MEM32(ecx + 0x474u) - vcGameTime + edx;
-		local->at_8[3] = ecx;
+		fade_duration = MEM32(caster + 0x478u);
+		fade_left = MEM32(caster + 0x474u) - vcGameTime + fade_duration;
+		local->at_8[3] = fade_left;
 		f0 = (double)(int32_t)local->at_8[3];
-		if ((int32_t)ecx < 0)
+		if ((int32_t)fade_left < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
-		local->at_8[3] = edx;
+		local->at_8[3] = fade_duration;
 		f1 = (double)(int32_t)local->at_8[3];
-		if ((int32_t)edx < 0)
+		if ((int32_t)fade_duration < 0)
 			f1 = x87_round(f1 + 4.2949673e+09f);
 		f0 = x87_round(1.0 - x87_round(f0 / f1));
 	}
-	vcMaterialSetOpacity(eax, float_to_bits((float)x87_round(x87_round(x87_round(x87_round(1.0 - x87_round((double)local->at_34 / FLOAT_AT(esi + 0xCCu))) * 192.0) * f0) * 0.003921569f)));
+	vcMaterialSetOpacity(draw_material, float_to_bits((float)x87_round(x87_round(x87_round(x87_round(1.0 - x87_round((double)local->at_34 / FLOAT_AT(shadow + 0xCCu))) * 192.0) * f0) * 0.003921569f)));
 	RenderMaterialBind(frame + 0x90u, camera_3, &ignored, &ignored_2);
 	LightEnableFromObjectLists(0u, 0u, 0u);
 	TransformSet(frame + 0xF4u, 0u);
@@ -766,7 +768,7 @@ uint32_t vcShadowDraw(uint32_t camera, uint32_t item)
 		vcRenderTextureStageStates(28) = eax;
 		x86_call(D3DDevice_SetTextureState_TexCoordIndex, 0x0013EB69u, 2, 0u, eax);
 	}
-	eax = TerrainDrawTilesInBox(MEM32(esi + 0xD8u), frame + 0x38u);
+	eax = TerrainDrawTilesInBox(MEM32(shadow + 0xD8u), frame + 0x38u);
 	g_esp = g_esp + 0x134u;
 	return eax;
 }
