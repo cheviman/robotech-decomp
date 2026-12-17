@@ -127,7 +127,6 @@ void SpeechStreamCreateBuffer(void)
    IDirectSoundBuffer_SetMaxDistance. */
 uint32_t DirectSoundCreatePositionalBuffer(uint16_t channels, uint32_t sample_rate, uint32_t positional)
 {
-	uint32_t carry = 0;
 	uint16_t eax = 0;
 	uint32_t arg0 = 0, ecx = 0, edx = 0, esi = 0, frame = 0, positional_2 = 0, sample_rate_2 = 0;
 
@@ -146,14 +145,11 @@ uint32_t DirectSoundCreatePositionalBuffer(uint16_t channels, uint32_t sample_ra
 	MEM16(frame + 0x10u) = eax;
 	x86_rep_stos32(frame + 0x18u, 0u, 6u);
 	positional_2 = positional;
-	edx = ((uint16_t)eax * sample_rate_2) >> 6;
 	esi = 0u;
-	ecx = positional_2;
-	carry = ecx != 0u;
-	ecx = 0u - ecx;
-	MEM32(frame + 0xCu) = edx;
+	MEM32(frame + 0xCu) = ((uint16_t)eax * sample_rate_2) >> 6;
 	edx = frame;
 	MEM32(frame + 0x24u) = frame + 4u;
+	ecx = positional_2 != 0u ? 0x90u : 0x80u;
 	MEM32(frame) = 0u;
 	MEM16(frame + 4u) = 0x69u;
 	MEM16(frame + 0x12u) = 4u;
@@ -161,7 +157,6 @@ uint32_t DirectSoundCreatePositionalBuffer(uint16_t channels, uint32_t sample_ra
 	MEM16(frame + 0x16u) = 0x40u;
 	MEM32(frame + 0x18u) = 0x18u;
 	MEM32(frame + 0x20u) = 0u;
-	ecx = ((ecx - ecx - carry) & 0x10u) + 0x80u;
 	MEM32(frame + 0x1Cu) = ecx;
 	g_ecx = ecx;
 	g_edx = edx;

@@ -864,8 +864,7 @@ uint32_t BuildingTypeFindOrAddIndex(uint32_t type_name)
 	uint32_t carry = 0;
 	uint8_t copied_char = 0, searched_byte = 0, searched_char = 0, searched_next_byte = 0, searched_next_char = 0;
 	uint32_t copy_offset = 0, eax = 0, i = 0, model_count = 0, model_record = 0, name_comparison = 0, name_cursor = 0, new_model_count = 0, record_name_cursor = 0, source_cursor = 0;
-	uint8_t t1 = 0, t3 = 0;
-	uint32_t t2 = 0;
+	uint8_t t1 = 0, t2 = 0;
 
 	model_count = BuildingModelCount;
 	i = 0u;
@@ -884,22 +883,18 @@ uint32_t BuildingTypeFindOrAddIndex(uint32_t type_name)
 				carry = searched_char < t1;
 				if (searched_char != t1)
 				{
-					t2 = name_cursor - name_cursor - carry;
-					carry = x86_carry_sub32(name_cursor, name_cursor, carry);
-					name_comparison = t2 + 1u - carry;
+					name_comparison = carry ? 0xFFFFFFFFu : 1u;
 					break;
 				}
 				if (searched_byte != 0u)
 				{
 					searched_next_char = MEM8(name_cursor + 1u);
 					searched_next_byte = (uint8_t)searched_next_char;
-					t3 = MEM8(record_name_cursor + 1u);
-					carry = searched_next_char < t3;
-					if (searched_next_char != t3)
+					t2 = MEM8(record_name_cursor + 1u);
+					carry = searched_next_char < t2;
+					if (searched_next_char != t2)
 					{
-						t2 = name_cursor - name_cursor - carry;
-						carry = x86_carry_sub32(name_cursor, name_cursor, carry);
-						name_comparison = t2 + 1u - carry;
+						name_comparison = carry ? 0xFFFFFFFFu : 1u;
 						break;
 					}
 					name_cursor += 2u;
@@ -2420,10 +2415,10 @@ void BuildingBuildStagesFromModel(uint32_t handle_of_building, uint32_t building
 	uint8_t bone_byte = 0, bone_char = 0, bone_next_byte = 0, bone_next_char = 0, copied_char = 0, ebx = 0, first_stage = 0, node_number = 0, stage_next = 0;
 	uint32_t bone = 0, bone_count = 0, bone_count_end = 0, bone_name_cursor = 0, bone_offset = 0, bones_multi_sub = 0, bounds_max_z = 0, building_2 = 0, building_3 = 0, building_4 = 0, building_model = 0, cached_handle = 0, center_x = 0, center_x_copy = 0, center_x_loaded = 0, center_x_stored = 0, center_z = 0, counted_model = 0, eax = 0, edi = 0, edx = 0, formation_slot = 0, frame = 0, group_flags = 0, group_name = 0, group_name_cursor = 0, group_node_index = 0, group_nodes = 0, group_offset = 0, group_record = 0, heights_multi_sub = 0, i = 0, i_2 = 0, i_3 = 0, i_4 = 0, i_5 = 0, j = 0, j_2 = 0, j_3 = 0, last_group_offset = 0, later_group_flags = 0, later_stage_group = 0, loop_group_offset = 0, loop_multi_sub = 0, main_multi_sub = 0, main_object = 0, model_node = 0, model_record = 0, name_comparison = 0, name_slot = 0, name_source = 0, names_left = 0, node_bottom_height = 0, node_pitch_slot = 0, node_top_height = 0, rub_match = 0, rubble_scene_record = 0, scene = 0, scene_record = 0, shadow_match = 0, stage_group = 0, stage_group_now = 0, stage_hit_points = 0, stage_index = 0, stage_table_row = 0, step = 0, step_index = 0, table_index = 0, vc_class = 0, vc_multi_sub = 0, vc_multi_sub_object = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t building_5 = 0, handle_of_building_2 = 0;
-	uint8_t t3 = 0, t5 = 0;
-	uint32_t t1 = 0, t2 = 0, t4 = 0, t6 = 0;
+	uint8_t t3 = 0, t4 = 0;
+	uint32_t t1 = 0, t2 = 0, t5 = 0;
 	float bone_position_y = 0, bone_position_z = 0;
-	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0, f5 = 0, f6 = 0, f7 = 0, hit_points = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0;
+	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0, f5 = 0, f6 = 0, f7 = 0, hit_points = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0;
 
 	g_esp = g_esp - 0x170u;
 	frame = g_esp;
@@ -2518,22 +2513,18 @@ void BuildingBuildStagesFromModel(uint32_t handle_of_building, uint32_t building
 							carry = bone_char < t3;
 							if (bone_char != t3)
 							{
-								t4 = bone_name_cursor - bone_name_cursor - carry;
-								carry = x86_carry_sub32(bone_name_cursor, bone_name_cursor, carry);
-								name_comparison = t4 + 1u - carry;
+								name_comparison = carry ? 0xFFFFFFFFu : 1u;
 								break;
 							}
 							if (bone_byte != 0u)
 							{
 								bone_next_char = MEM8(bone_name_cursor + 1u);
 								bone_next_byte = (uint8_t)bone_next_char;
-								t5 = MEM8(group_name_cursor + 1u);
-								carry = bone_next_char < t5;
-								if (bone_next_char != t5)
+								t4 = MEM8(group_name_cursor + 1u);
+								carry = bone_next_char < t4;
+								if (bone_next_char != t4)
 								{
-									t4 = bone_name_cursor - bone_name_cursor - carry;
-									carry = x86_carry_sub32(bone_name_cursor, bone_name_cursor, carry);
-									name_comparison = t4 + 1u - carry;
+									name_comparison = carry ? 0xFFFFFFFFu : 1u;
 									break;
 								}
 								group_name_cursor += 2u;
@@ -2571,10 +2562,10 @@ void BuildingBuildStagesFromModel(uint32_t handle_of_building, uint32_t building
 					step = MEM32(frame + 0x14u);
 					node_number = MEM8(frame + 0xCu);
 					table_index = step + group_node_index * 4u;
-					t6 = step;
+					t5 = step;
 					scene_record = MEM32(frame + 0x1Cu);
 					MEM8(frame + 0x50u + table_index) = node_number;
-					if (t6 == 0u)
+					if (t5 == 0u)
 					{
 						stage_group = MEM32(frame);
 						group_offset = MEM32(frame + 0x10u);
@@ -2798,13 +2789,13 @@ void BuildingBuildStagesFromModel(uint32_t handle_of_building, uint32_t building
 		f7 = x87_round(f7 - FLOAT_AT(frame + 0x10u));
 		MEM32(frame + 0x44u) = center_x_copy;
 		MEMF(frame + 0x4Cu) = (float)f7;
-		t7 = f6;
+		t6 = f6;
 		MEM32(node_pitch_slot - 0x68u) = MEM32(frame + 0x4Cu);
 		MEMF(node_pitch_slot - 0x94u) = (float)x87_round(f3 + f0);
 		MEMF(node_pitch_slot - 0x8Cu) = (float)f4;
-		t8 = f4;
-		f3 = t8;
-		MEMF(node_pitch_slot - 0x88u) = (float)t7;
+		t7 = f4;
+		f3 = t7;
+		MEMF(node_pitch_slot - 0x88u) = (float)t6;
 		MEM32(node_pitch_slot - 0x30u) = edi;
 		f4 = x87_round(FLOAT_AT(frame + 8u) * 0.083333336f);
 		MEMF(frame + 0x20u) = (float)x87_round(f0 - f4);
@@ -2820,28 +2811,28 @@ void BuildingBuildStagesFromModel(uint32_t handle_of_building, uint32_t building
 		center_x_stored = MEM32(frame + 0x44u);
 		MEMF(node_pitch_slot - 0x20u) = (float)f3;
 		MEM32(node_pitch_slot - 0x28u) = MEM32(frame + 0x2Cu);
-		t9 = f6;
+		t8 = f6;
 		MEMF(node_pitch_slot - 0x1Cu) = (float)f4;
 		MEM32(node_pitch_slot - 0x10u) = center_x_stored;
 		MEM32(node_pitch_slot - 0x2Cu) = center_z;
 		MEMF(node_pitch_slot - 0x14u) = (float)f5;
 		center_x_loaded = MEM32(frame + 0x38u);
 		MEM32(node_pitch_slot - 0x24u) = edi;
-		MEMF(node_pitch_slot - 8u) = (float)t9;
+		MEMF(node_pitch_slot - 8u) = (float)t8;
 		MEM32(node_pitch_slot - 0x18u) = edi;
 		MEM32(node_pitch_slot - 0xCu) = edi;
-		t10 = f3;
+		t9 = f3;
 		MEMF(node_pitch_slot - 0x64u) = (float)f0;
 		MEM32(node_pitch_slot - 0x5Cu) = center_z;
 		bounds_max_z = MEM32(frame + 4u);
 		MEMF(node_pitch_slot - 0x58u) = (float)f2;
 		MEM32(node_pitch_slot - 0x4Cu) = center_x_loaded;
 		MEM32(node_pitch_slot - 0x40u) = center_x_stored;
-		t11 = f1;
-		MEMF(node_pitch_slot - 0x50u) = (float)t10;
+		t10 = f1;
+		MEMF(node_pitch_slot - 0x50u) = (float)t9;
 		MEM32(node_pitch_slot - 0x38u) = bounds_max_z;
 		MEM32(node_pitch_slot - 0x60u) = edi;
-		MEMF(node_pitch_slot - 0x44u) = (float)t11;
+		MEMF(node_pitch_slot - 0x44u) = (float)t10;
 		MEM32(node_pitch_slot - 0x54u) = edi;
 		MEM32(node_pitch_slot - 0x48u) = edi;
 		MEM32(node_pitch_slot - 0x3Cu) = edi;

@@ -3937,8 +3937,7 @@ void NodeGetSceneObject(uint32_t object_handle, uint32_t *p_scene_object, uint32
 {
 	NodeGetSceneObject_Locals *local = NULL;
 	uint32_t ecx = *p_ecx;
-	uint32_t carry = 0;
-	uint32_t eax = 0, ecx_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, receiver = 0;
+	uint32_t ecx_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, receiver = 0;
 
 	g_esp = g_esp - 4u;
 	frame = g_esp;
@@ -3946,13 +3945,10 @@ void NodeGetSceneObject(uint32_t object_handle, uint32_t *p_scene_object, uint32
 	local->at_0 = ecx;
 	receiver = object_handle;
 	local->at_0 = 0u;
-	GameObjectSendMessage(0xF006u, 0u, receiver, frame, 4u, local->at_0, &eax, &ignored, &ignored_2);
+	GameObjectSendMessage(0xF006u, 0u, receiver, frame, 4u, local->at_0, p_scene_object, &ignored, &ignored_2);
 	ecx_2 = local->at_0;
-	carry = eax != 0u;
-	eax = 0u - eax;
-	eax = (eax - eax - carry) & ecx_2;
+	*p_scene_object = *p_scene_object != 0u ? ecx_2 : 0u;
 	g_esp = g_esp + 4u;
-	*p_scene_object = eax;
 	*p_ecx = ecx_2;
 }
 
@@ -3961,8 +3957,7 @@ void NodeGetSceneObject(uint32_t object_handle, uint32_t *p_scene_object, uint32
    CiviliansNode's. */
 uint32_t NodeSetVisible(uint32_t ebp, uint32_t root_handle, uint32_t visible)
 {
-	uint32_t carry = 0;
-	uint32_t alive = 0, carried = 0, carried_family = 0, carried_object = 0, carried_scene_object = 0, child = 0, child_handle = 0, ignored = 0, ignored_2 = 0, negated_visible = 0, negated_visible_2 = 0, negated_visible_3 = 0, node = 0, node_handle = 0, node_scene_object = 0, node_type = 0, object = 0, scene_object = 0, type_case = 0, visible_2 = 0;
+	uint32_t alive = 0, carried = 0, carried_family = 0, carried_object = 0, carried_scene_object = 0, child = 0, child_handle = 0, ignored = 0, ignored_2 = 0, node = 0, node_handle = 0, node_scene_object = 0, node_type = 0, object = 0, scene_object = 0, type_case = 0, visible_2 = 0;
 	uint32_t saved_ebp = 0, node_2 = 0;
 	uint32_t jump_target = 0;
 
@@ -3990,12 +3985,7 @@ uint32_t NodeSetVisible(uint32_t ebp, uint32_t root_handle, uint32_t visible)
 			NodeGetSceneObject(node_handle, &scene_object, &node_type);
 			node_scene_object = scene_object;
 			if (node_scene_object != 0u)
-			{
-				negated_visible_2 = visible_2;
-				carry = negated_visible_2 != 0u;
-				negated_visible_2 = 0u - negated_visible_2;
-				vcSceneObjectChangeFlags(node_scene_object, ((visible_2 != 0u) - 1u) & 0x14u, (negated_visible_2 - negated_visible_2 - carry) & 0x14u);
-			}
+				vcSceneObjectChangeFlags(node_scene_object, ((visible_2 != 0u) - 1u) & 0x14u, visible_2 != 0u ? 0x14u : 0u);
 			break;
 		case 0x0389E9u:
 			break;
@@ -4009,12 +3999,7 @@ uint32_t NodeSetVisible(uint32_t ebp, uint32_t root_handle, uint32_t visible)
 				if (carried_family != 2u)
 				{
 					if (node_scene_object != 0u)
-					{
-						negated_visible_2 = visible_2;
-						carry = negated_visible_2 != 0u;
-						negated_visible_2 = 0u - negated_visible_2;
-						vcSceneObjectChangeFlags(node_scene_object, ((visible_2 != 0u) - 1u) & 0x14u, (negated_visible_2 - negated_visible_2 - carry) & 0x14u);
-					}
+						vcSceneObjectChangeFlags(node_scene_object, ((visible_2 != 0u) - 1u) & 0x14u, visible_2 != 0u ? 0x14u : 0u);
 				}
 				else
 				{
@@ -4023,12 +4008,7 @@ uint32_t NodeSetVisible(uint32_t ebp, uint32_t root_handle, uint32_t visible)
 					if (alive != 0u)
 					{
 						if (node_scene_object != 0u)
-						{
-							negated_visible_2 = visible_2;
-							carry = negated_visible_2 != 0u;
-							negated_visible_2 = 0u - negated_visible_2;
-							vcSceneObjectChangeFlags(node_scene_object, ((visible_2 != 0u) - 1u) & 0x14u, (negated_visible_2 - negated_visible_2 - carry) & 0x14u);
-						}
+							vcSceneObjectChangeFlags(node_scene_object, ((visible_2 != 0u) - 1u) & 0x14u, visible_2 != 0u ? 0x14u : 0u);
 					}
 				}
 			}
@@ -4038,12 +4018,7 @@ uint32_t NodeSetVisible(uint32_t ebp, uint32_t root_handle, uint32_t visible)
 				if ((carried_object & 0x3F800u) != 0x800u)
 				{
 					if (node_scene_object != 0u)
-					{
-						negated_visible_2 = visible_2;
-						carry = negated_visible_2 != 0u;
-						negated_visible_2 = 0u - negated_visible_2;
-						vcSceneObjectChangeFlags(node_scene_object, ((visible_2 != 0u) - 1u) & 0x14u, (negated_visible_2 - negated_visible_2 - carry) & 0x14u);
-					}
+						vcSceneObjectChangeFlags(node_scene_object, ((visible_2 != 0u) - 1u) & 0x14u, visible_2 != 0u ? 0x14u : 0u);
 				}
 				else
 				{
@@ -4058,35 +4033,19 @@ uint32_t NodeSetVisible(uint32_t ebp, uint32_t root_handle, uint32_t visible)
 						carried = GameObjectLastObject;
 					carried_scene_object = MEM32(carried + 0x88u);
 					if (carried_scene_object != 0u)
-					{
-						negated_visible_2 = visible_2;
-						carry = negated_visible_2 != 0u;
-						negated_visible_2 = 0u - negated_visible_2;
-						vcSceneObjectChangeFlags(carried_scene_object, ((visible_2 != 0u) - 1u) & 0x14u, (negated_visible_2 - negated_visible_2 - carry) & 0x14u);
-					}
+						vcSceneObjectChangeFlags(carried_scene_object, ((visible_2 != 0u) - 1u) & 0x14u, visible_2 != 0u ? 0x14u : 0u);
 					node_scene_object = MEM32(carried + 0xCCu);
 					if (node_scene_object != 0u)
 					{
-						negated_visible = visible_2;
-						carry = negated_visible != 0u;
-						negated_visible = 0u - negated_visible;
-						vcSceneObjectChangeFlags(node_scene_object, ((visible_2 != 0u) - 1u) & 0x14u, (negated_visible - negated_visible - carry) & 0x14u);
+						vcSceneObjectChangeFlags(node_scene_object, ((visible_2 != 0u) - 1u) & 0x14u, visible_2 != 0u ? 0x14u : 0u);
 						if (node_scene_object != 0u)
-						{
-							negated_visible_2 = visible_2;
-							carry = negated_visible_2 != 0u;
-							negated_visible_2 = 0u - negated_visible_2;
-							vcSceneObjectChangeFlags(node_scene_object, ((visible_2 != 0u) - 1u) & 0x14u, (negated_visible_2 - negated_visible_2 - carry) & 0x14u);
-						}
+							vcSceneObjectChangeFlags(node_scene_object, ((visible_2 != 0u) - 1u) & 0x14u, visible_2 != 0u ? 0x14u : 0u);
 					}
 				}
 			}
 			break;
 		case 0x038AFEu:
-			negated_visible_3 = visible_2;
-			carry = negated_visible_3 != 0u;
-			negated_visible_3 = 0u - negated_visible_3;
-			SpawnGroupNodeChangeMembersFlags(node_handle, ((visible_2 != 0u) - 1u) & 0x14u, (negated_visible_3 - negated_visible_3 - carry) & 0x14u);
+			SpawnGroupNodeChangeMembersFlags(node_handle, ((visible_2 != 0u) - 1u) & 0x14u, visible_2 != 0u ? 0x14u : 0u);
 			break;
 		case 0x038B1Fu:
 			CiviliansNodeSetVisible(node_handle, visible_2);
@@ -4118,8 +4077,7 @@ uint32_t NodeSetVisible(uint32_t ebp, uint32_t root_handle, uint32_t visible)
    the world. */
 void NodeSetCollidable(uint32_t root_handle, uint32_t collidable, uint32_t *p_eax, uint32_t *p_ebp)
 {
-	uint32_t carry = 0;
-	uint32_t carried_family = 0, carried_object = 0, child = 0, child_handle = 0, collidable_2 = 0, eax = 0, ignored = 0, ignored_2 = 0, negated_collidable = 0, negated_collidable_2 = 0, node_handle = 0, node_scene_object = 0, node_type = 0;
+	uint32_t carried_family = 0, carried_object = 0, child = 0, child_handle = 0, collidable_2 = 0, eax = 0, ignored = 0, ignored_2 = 0, node_handle = 0, node_scene_object = 0, node_type = 0;
 	uint32_t saved_ebp = 0, saved_eax = 0;
 	uint32_t jump_target = 0;
 
@@ -4151,10 +4109,7 @@ void NodeSetCollidable(uint32_t root_handle, uint32_t collidable, uint32_t *p_ea
 			node_scene_object = eax;
 			if (node_scene_object != 0u)
 			{
-				negated_collidable_2 = collidable_2;
-				carry = negated_collidable_2 != 0u;
-				negated_collidable_2 = 0u - negated_collidable_2;
-				x86_call(vcSceneObjectChangeFlags_entry, 0x00038C16u, 3, node_scene_object, ((collidable_2 != 0u) - 1u) & 0x10u, (negated_collidable_2 - negated_collidable_2 - carry) & 0x10u);
+				x86_call(vcSceneObjectChangeFlags_entry, 0x00038C16u, 3, node_scene_object, ((collidable_2 != 0u) - 1u) & 0x10u, collidable_2 != 0u ? 0x10u : 0u);
 				eax = g_eax;
 			}
 			break;
@@ -4169,10 +4124,7 @@ void NodeSetCollidable(uint32_t root_handle, uint32_t collidable, uint32_t *p_ea
 			{
 				if (node_scene_object != 0u)
 				{
-					negated_collidable_2 = collidable_2;
-					carry = negated_collidable_2 != 0u;
-					negated_collidable_2 = 0u - negated_collidable_2;
-					x86_call(vcSceneObjectChangeFlags_entry, 0x00038C16u, 3, node_scene_object, ((collidable_2 != 0u) - 1u) & 0x10u, (negated_collidable_2 - negated_collidable_2 - carry) & 0x10u);
+					x86_call(vcSceneObjectChangeFlags_entry, 0x00038C16u, 3, node_scene_object, ((collidable_2 != 0u) - 1u) & 0x10u, collidable_2 != 0u ? 0x10u : 0u);
 					eax = g_eax;
 				}
 			}
@@ -4184,20 +4136,14 @@ void NodeSetCollidable(uint32_t root_handle, uint32_t collidable, uint32_t *p_ea
 				{
 					if (node_scene_object != 0u)
 					{
-						negated_collidable_2 = collidable_2;
-						carry = negated_collidable_2 != 0u;
-						negated_collidable_2 = 0u - negated_collidable_2;
-						x86_call(vcSceneObjectChangeFlags_entry, 0x00038C16u, 3, node_scene_object, ((collidable_2 != 0u) - 1u) & 0x10u, (negated_collidable_2 - negated_collidable_2 - carry) & 0x10u);
+						x86_call(vcSceneObjectChangeFlags_entry, 0x00038C16u, 3, node_scene_object, ((collidable_2 != 0u) - 1u) & 0x10u, collidable_2 != 0u ? 0x10u : 0u);
 						eax = g_eax;
 					}
 				}
 			}
 			break;
 		case 0x038C73u:
-			negated_collidable = collidable_2;
-			carry = negated_collidable != 0u;
-			negated_collidable = 0u - negated_collidable;
-			eax = SpawnGroupNodeChangeMembersFlags(node_handle, ((collidable_2 != 0u) - 1u) & 0x10u, (negated_collidable - negated_collidable - carry) & 0x10u);
+			eax = SpawnGroupNodeChangeMembersFlags(node_handle, ((collidable_2 != 0u) - 1u) & 0x10u, collidable_2 != 0u ? 0x10u : 0u);
 			break;
 		}
 		*p_ebp = saved_ebp;
@@ -11191,7 +11137,6 @@ typedef volatile struct
 uint32_t EntitySweepCollisions(uint32_t entity_handle, uint32_t entity, uint32_t spec, uint32_t position, uint32_t velocity)
 {
 	EntitySweepCollisions_Locals *local = NULL;
-	uint32_t carry = 0;
 	uint32_t controller_bits = 0, ecx = 0, entity_2 = 0, flags = 0, frame = 0, hit_found = 0, i = 0, out_ptr = 0, position_x = 0, start_ptr = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 	uint32_t velocity_2 = 0, position_3 = 0, spec_2 = 0, entity_handle_2 = 0;
 	float position_2 = 0, position_y = 0, position_z = 0, y = 0, z = 0;
@@ -11229,9 +11174,6 @@ uint32_t EntitySweepCollisions(uint32_t entity_handle, uint32_t entity, uint32_t
 	local->at_90[0] = Entity_position(entity_2)[0];
 	position_z = Entity_position(entity_2)[2];
 	local->at_90[1] = position_2;
-	controller_bits -= 0x40000u;
-	carry = controller_bits != 0u;
-	controller_bits = 0u - controller_bits;
 	local->at_90[2] = position_z;
 	local->at_90[3] = (float)FLOAT_AT(EntitySpec_radius(spec));
 	local->at_E8[0] = 0u;
@@ -11248,7 +11190,7 @@ uint32_t EntitySweepCollisions(uint32_t entity_handle, uint32_t entity, uint32_t
 	MEMF(out_ptr + 8u) = (float)t2;
 	i = 0u;
 	local->model = Entity_model(entity_2);
-	local->at_B0[0] = (((controller_bits - controller_bits - carry) & 0x100u) + 0x100u) | 0x1CCC4u;
+	local->at_B0[0] = controller_bits - 0x40000u != 0u ? 0x1CEC4u : 0x1CDC4u;
 	local->at_B0[1] = 0xFFFFFFFFu;
 	local->at_B0[2] = 0u;
 	for (;;)
@@ -11534,8 +11476,7 @@ typedef volatile struct
 void FollowPathSteeringMoveToPoint(uint32_t segment, uint32_t follow_handle, uint32_t entity)
 {
 	FollowPathSteeringMoveToPoint_Locals *local = NULL;
-	uint32_t carry = 0;
-	uint32_t direction = 0, direction_2 = 0, flag_4_bits = 0, follow_path_steering = 0, follow_path_steering_2 = 0, follow_path_steering_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_plus_count = 0, last_handle = 0, last_index = 0, linked = 0, linked_object = 0, move_steering = 0, negated_flag = 0, next_index = 0, path = 0, point_count = 0, point_ptr = 0, points = 0, previous_index = 0, steps = 0, wrapped_index = 0;
+	uint32_t direction = 0, direction_2 = 0, follow_path_steering = 0, follow_path_steering_2 = 0, follow_path_steering_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_plus_count = 0, last_handle = 0, last_index = 0, linked = 0, linked_object = 0, move_steering = 0, next_index = 0, path = 0, point_count = 0, point_ptr = 0, points = 0, previous_index = 0, steps = 0, wrapped_index = 0;
 	uint32_t b = 0, a_2 = 0, stack = 0, entity_3 = 0, follow_handle_2 = 0;
 	double ignored64 = 0;
 
@@ -11652,16 +11593,7 @@ void FollowPathSteeringMoveToPoint(uint32_t segment, uint32_t follow_handle, uin
 			VectorScale(frame + 0x30u, frame + 0x30u, MEM32(FollowPathSteering_path(follow_path_steering_2) + 0x34u));
 		}
 		if ((uint32_t)FollowPathSteering_steps(follow_path_steering_2) == 1u)
-		{
-			flag_4_bits = FollowPathSteering_flag_4(follow_path_steering_2);
-			negated_flag = FollowPathSteering_flag_2(follow_path_steering_2);
-			carry = flag_4_bits != 0u;
-			flag_4_bits = 0u - flag_4_bits;
-			flag_4_bits = (flag_4_bits - flag_4_bits - carry) & 4u;
-			carry = negated_flag != 0u;
-			negated_flag = 0u - negated_flag;
-			FollowPathSteering_flags(follow_path_steering_2) |= flag_4_bits | ((negated_flag - negated_flag - carry) & 2u);
-		}
+			FollowPathSteering_flags(follow_path_steering_2) |= (FollowPathSteering_flag_4(follow_path_steering_2) != 0u ? 4u : 0u) | (FollowPathSteering_flag_2(follow_path_steering_2) != 0u ? 2u : 0u);
 		local->at_0 = Steering_entity_handle(follow_path_steering_2);
 		local->follow_path_steering_handle = follow_handle_2;
 		local->flags = FollowPathSteering_flags(follow_path_steering_2);
@@ -11703,8 +11635,7 @@ typedef volatile struct
 void FollowPathSteeringRetargetPoint(uint32_t next_segment, uint32_t steering_handle, uint32_t entity)
 {
 	FollowPathSteeringRetargetPoint_Locals *local = NULL;
-	uint32_t carry = 0;
-	uint32_t direction = 0, flag_4_bits = 0, follow_path_steering = 0, follow_path_steering_2 = 0, follow_path_steering_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_plus_count = 0, last_handle = 0, last_index = 0, linked = 0, linked_object = 0, negated_flag = 0, next_index = 0, path = 0, point_count = 0, point_ptr = 0, points = 0, previous_index = 0, steps = 0, wrapped_index = 0;
+	uint32_t direction = 0, follow_path_steering = 0, follow_path_steering_2 = 0, follow_path_steering_handle = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, index_plus_count = 0, last_handle = 0, last_index = 0, linked = 0, linked_object = 0, next_index = 0, path = 0, point_count = 0, point_ptr = 0, points = 0, previous_index = 0, steps = 0, wrapped_index = 0;
 	uint32_t b = 0, a_2 = 0, stack = 0, entity_3 = 0, steering_handle_2 = 0;
 	double ignored64 = 0;
 
@@ -11804,16 +11735,7 @@ void FollowPathSteeringRetargetPoint(uint32_t next_segment, uint32_t steering_ha
 			VectorScale(frame + 0x30u, frame + 0x30u, MEM32(FollowPathSteering_path(follow_path_steering_2) + 0x34u));
 		}
 		if ((uint32_t)FollowPathSteering_steps(follow_path_steering_2) == 1u)
-		{
-			flag_4_bits = FollowPathSteering_flag_4(follow_path_steering_2);
-			negated_flag = FollowPathSteering_flag_2(follow_path_steering_2);
-			carry = flag_4_bits != 0u;
-			flag_4_bits = 0u - flag_4_bits;
-			flag_4_bits = (flag_4_bits - flag_4_bits - carry) & 4u;
-			carry = negated_flag != 0u;
-			negated_flag = 0u - negated_flag;
-			FollowPathSteering_flags(follow_path_steering_2) |= flag_4_bits | ((negated_flag - negated_flag - carry) & 2u);
-		}
+			FollowPathSteering_flags(follow_path_steering_2) |= (FollowPathSteering_flag_4(follow_path_steering_2) != 0u ? 4u : 0u) | (FollowPathSteering_flag_2(follow_path_steering_2) != 0u ? 2u : 0u);
 		local->at_0 = Steering_entity_handle(follow_path_steering_2);
 		local->follow_path_steering_handle = steering_handle_2;
 		local->flags = FollowPathSteering_flags(follow_path_steering_2);

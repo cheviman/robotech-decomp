@@ -8359,8 +8359,7 @@ uint32_t CiviliansNode_Shutdown(void)
 /* Shows or hides a CiviliansNode's scene_object, which draws its civilians. */
 void CiviliansNodeSetVisible(uint32_t node_handle, uint32_t visible)
 {
-	uint32_t carry = 0;
-	uint32_t civilians_node = 0, civilians_node_handle = 0, ignored = 0, ignored_2 = 0, negated = 0, visible_2 = 0;
+	uint32_t civilians_node = 0, civilians_node_handle = 0, ignored = 0, ignored_2 = 0, visible_2 = 0;
 
 	civilians_node_handle = node_handle;
 	if (civilians_node_handle != GameObjectLastHandle)
@@ -8370,10 +8369,7 @@ void CiviliansNodeSetVisible(uint32_t node_handle, uint32_t visible)
 	if (civilians_node != 0u)
 	{
 		visible_2 = visible;
-		negated = visible_2;
-		carry = negated != 0u;
-		negated = 0u - negated;
-		vcSceneObjectChangeFlags(CiviliansNode_scene_object(civilians_node), ((visible_2 != 0u) - 1u) & 4u, (negated - negated - carry) & 4u);
+		vcSceneObjectChangeFlags(CiviliansNode_scene_object(civilians_node), ((visible_2 != 0u) - 1u) & 4u, visible_2 != 0u ? 4u : 0u);
 	}
 }
 

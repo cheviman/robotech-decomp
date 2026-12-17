@@ -1039,7 +1039,6 @@ typedef volatile struct
 uint32_t TerrainCellMeshRayTest(uint32_t terrain, uint32_t mesh_ray, uint32_t cell_column, uint32_t cell_row, uint32_t ray_flags, uint32_t ray_hit)
 {
 	TerrainCellMeshRayTest_Locals *local = NULL;
-	uint32_t carry = 0;
 	uint32_t cell_column_2 = 0, frame = 0, hit = 0, next_column = 0, row = 0, vc_terrain = 0;
 	uint32_t mesh_ray_2 = 0;
 
@@ -1064,9 +1063,7 @@ uint32_t TerrainCellMeshRayTest(uint32_t terrain, uint32_t mesh_ray, uint32_t ce
 	TerrainCellToWorld(vc_terrain, frame + 0x30u, next_column, row);
 	ray_flags |= 2u;
 	hit = MeshRayIntersect(mesh_ray_2, 2u, frame + 0xCu, frame, ray_flags, ray_hit);
-	carry = hit != 0u;
-	hit = 0u - hit;
-	hit = 0u - (hit - hit - carry);
+	hit = hit != 0u;
 	g_esp = g_esp + 0x3Cu;
 	return hit;
 }

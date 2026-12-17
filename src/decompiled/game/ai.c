@@ -448,7 +448,6 @@ typedef volatile struct
 uint32_t SceneRaycastIsClear(uint32_t start, uint32_t end)
 {
 	SceneRaycastIsClear_Locals *local = NULL;
-	uint32_t carry = 0;
 	uint32_t direction = 0, direction_2 = 0, end_2 = 0, frame = 0, hit = 0, ignored = 0, ignored_2 = 0, start_2 = 0, start_3 = 0, start_x = 0, start_y = 0, start_z = 0;
 	double f1 = 0, ignored64 = 0, t1 = 0;
 
@@ -487,9 +486,7 @@ uint32_t SceneRaycastIsClear(uint32_t start, uint32_t end)
 	local->at_1C[0] = 0u;
 	local->at_1C[2] = 0x1CBE4u;
 	SceneHitTreeRaycast(frame, 1u, frame + 0x1Cu, &hit, &ignored_2);
-	carry = hit != 0u;
-	hit = 0u - hit;
-	hit = hit - hit - carry + 1u;
+	hit = hit == 0u;
 	g_esp = g_esp + 0x48u;
 	return hit;
 }
@@ -1616,7 +1613,6 @@ typedef volatile struct
 uint32_t ObjectPairLineOfSightClear(uint32_t object_a, uint32_t handle_b, uint32_t object_b, uint32_t distance_out)
 {
 	ObjectPairLineOfSightClear_Locals *local = NULL;
-	uint32_t carry = 0;
 	uint32_t direction = 0, distance_out_2 = 0, frame = 0, hit = 0, ignored = 0, ignored_2 = 0, object_a_2 = 0, object_b_2 = 0, position_a = 0, position_a_2 = 0, position_b = 0, start_y = 0, start_z = 0;
 	double f1 = 0, length = 0, t1 = 0;
 
@@ -1670,9 +1666,7 @@ uint32_t ObjectPairLineOfSightClear(uint32_t object_a, uint32_t handle_b, uint32
 	if (distance_out_2 != 0u)
 		MEMF(distance_out_2) = (float)length;
 	SceneHitTreeRaycast(frame, 0u, ObjectPairLineQuery_VA, &hit, &ignored_2);
-	carry = hit != 0u;
-	hit = 0u - hit;
-	hit = hit - hit - carry + 1u;
+	hit = hit == 0u;
 	g_esp = g_esp + 0x1Cu;
 	return hit;
 }
@@ -1833,7 +1827,7 @@ uint32_t ObjectPairIsVisible(uint32_t object_a, uint32_t handle_b, uint32_t obje
 		remaining_ms_2 = remaining_ms;
 		if (remaining_ms_2 != 0u)
 			MEM32(remaining_ms_2) = expiry - now;
-		return 0u - (0u - ((ObjectPairCache(other_slot * 0x3Au + slot) & 0x80000000u) > 0u));
+		return (ObjectPairCache(other_slot * 0x3Au + slot) & 0x80000000u) > 0u;
 	}
 	handle_b_2 = handle_b;
 	other_slot = ObjectPairMeasure(other_slot, handle_b_2, slot, entity, handle_b_2, entity_2);
@@ -6580,17 +6574,16 @@ void AIInstallFunctions(uint32_t ai)
    alive (ObjectHandleIsAlive). */
 uint32_t AIConditionHasAssignedTarget(uint32_t ai)
 {
-	uint32_t carry = 0;
 	uint32_t alive = 0, entity_ai = 0, ignored = 0, ignored_2 = 0;
 
 	entity_ai = ai;
-	if (entity_ai == 0u)
-		return entity_ai;
-	ObjectHandleIsAlive(EntityAI_assigned_target(entity_ai), &alive, &ignored, &ignored_2);
-	carry = alive != 0u;
-	alive = 0u - alive;
-	alive = 0u - (alive - alive - carry);
-	return alive;
+	if (entity_ai != 0u)
+	{
+		ObjectHandleIsAlive(EntityAI_assigned_target(entity_ai), &alive, &ignored, &ignored_2);
+		alive = alive != 0u;
+		return alive;
+	}
+	return entity_ai;
 }
 
 /* The AI script's condition 0x01, which no rule of aidata.spt uses: whether the AI's detail is 3, which
@@ -6933,17 +6926,16 @@ uint32_t AIConditionOwnerModeIs(uint32_t ai, uint32_t mode)
    target is alive. */
 uint32_t AIConditionHasTarget(uint32_t ai)
 {
-	uint32_t carry = 0;
 	uint32_t alive = 0, entity_ai = 0, ignored = 0, ignored_2 = 0;
 
 	entity_ai = ai;
-	if (entity_ai == 0u)
-		return entity_ai;
-	ObjectHandleIsAlive(EntityAI_target(entity_ai), &alive, &ignored, &ignored_2);
-	carry = alive != 0u;
-	alive = 0u - alive;
-	alive = 0u - (alive - alive - carry);
-	return alive;
+	if (entity_ai != 0u)
+	{
+		ObjectHandleIsAlive(EntityAI_target(entity_ai), &alive, &ignored, &ignored_2);
+		alive = alive != 0u;
+		return alive;
+	}
+	return entity_ai;
 }
 
 /* Condition 0x1D (GoReturn_HaveGoneTooFar asks for it false): whether the entity is within
@@ -7175,20 +7167,18 @@ uint32_t TeamCountWithinRadius(uint32_t entity, uint32_t distance)
    attention_radius of the entity. */
 uint32_t AIConditionNoTeammateNearby(uint32_t ai, uint32_t entity)
 {
-	uint32_t carry = 0;
 	uint32_t entity_2 = 0, entity_ai = 0, result = 0;
 
 	entity_ai = ai;
 	if (entity_ai != 0u)
 	{
 		entity_2 = entity;
-		if (entity_2 == 0u)
-			return 0u;
-		result = TeamCountWithinRadius(entity_2, EntityAI_attention_radius(entity_ai));
-		carry = result != 0u;
-		result = 0u - result;
-		result = result - result - carry + 1u;
-		return result;
+		if (entity_2 != 0u)
+		{
+			result = TeamCountWithinRadius(entity_2, EntityAI_attention_radius(entity_ai));
+			result = result == 0u;
+			return result;
+		}
 	}
 	return 0u;
 }

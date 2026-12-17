@@ -225,13 +225,12 @@ uint32_t SoundStreamBufferUpdate(uint32_t edx)
 	if (vcMusic_part_active(vc_music) == ebx)
 	{
 		x86_call(IDirectSoundBuffer_GetCurrentPosition, 0x00129795u, 3, vcMusic_stream_buffer(vc_music), frame + 8u, ebx);
-		eax = g_eax;
 		edx = 0xFFF0u;
 		vc_music_3 = MusicStream;
-		t1 = eax - eax - (local->at_8 < 0xFFF0u);
-		local->at_14 = 0u - t1;
+		t1 = local->at_8 < 0xFFF0u;
+		local->at_14 = t1;
 		second_half_filled = vcMusic_second_half_filled(vc_music_3);
-		if (0u == t1)
+		if (t1 == 0u)
 		{
 			if (second_half_filled != ebx)
 			{
@@ -371,7 +370,6 @@ uint32_t SoundStreamBufferUpdate(uint32_t edx)
 void MusicPlayPart(uint32_t handle, uint32_t part, uint32_t *p_eax, uint32_t *p_edx)
 {
 	uint32_t edx = *p_edx;
-	uint32_t carry = 0;
 	uint32_t current_part = 0, eax = 0, ecx = 0, handle_2 = 0, new_part = 0, stopped_part = 0, vc_music = 0, vc_object_cache_data = 0;
 	uint32_t t1 = 0;
 
@@ -423,11 +421,7 @@ void MusicPlayPart(uint32_t handle, uint32_t part, uint32_t *p_eax, uint32_t *p_
 		return;
 	}
 	if (MEM32(vc_music + 0x80u) == 0u)
-	{
-		carry = eax != 0u;
-		eax = 0u - eax;
-		MEM32(vc_music + 0xE4u) = ((eax - eax - carry) & 0x2674u) - 0x271Au;
-	}
+		MEM32(vc_music + 0xE4u) = eax != 0u ? 0xFFFFFF5Au : 0xFFFFD8E6u;
 	else
 	{
 		stopped_part = MEM32(vc_music + 0x88u);

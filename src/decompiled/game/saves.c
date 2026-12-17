@@ -39,8 +39,7 @@ uint32_t SavedGamesContainsName(uint32_t slot, uint32_t name)
 	uint32_t carry = 0;
 	uint8_t name_byte = 0, name_char = 0;
 	uint32_t device_saved_games = 0, difference = 0, found = 0, game_count = 0, game_record = 0, i = 0, name_cursor = 0, record_name_ptr = 0;
-	uint8_t t1 = 0, t3 = 0;
-	uint32_t t2 = 0;
+	uint8_t t1 = 0, t2 = 0;
 
 	device_saved_games = StorageDeviceSavedGames;
 	slot = slot * 0x370Cu;
@@ -63,22 +62,18 @@ uint32_t SavedGamesContainsName(uint32_t slot, uint32_t name)
 			carry = name_byte < t1;
 			if (name_byte != t1)
 			{
-				t2 = name_cursor - name_cursor - carry;
-				carry = x86_carry_sub32(name_cursor, name_cursor, carry);
-				difference = t2 + 1u - carry;
+				difference = carry ? 0xFFFFFFFFu : 1u;
 				break;
 			}
 			if (name_char != 0u)
 			{
 				name_byte = MEM8(name_cursor + 1u);
 				name_char = (uint8_t)name_byte;
-				t3 = MEM8(record_name_ptr + 1u);
-				carry = name_byte < t3;
-				if (name_byte != t3)
+				t2 = MEM8(record_name_ptr + 1u);
+				carry = name_byte < t2;
+				if (name_byte != t2)
 				{
-					t2 = name_cursor - name_cursor - carry;
-					carry = x86_carry_sub32(name_cursor, name_cursor, carry);
-					difference = t2 + 1u - carry;
+					difference = carry ? 0xFFFFFFFFu : 1u;
 					break;
 				}
 				name_cursor += 2u;
@@ -1056,13 +1051,9 @@ uint32_t PilotRankGet(uint32_t pilot_rank)
 /* Whether every bit of a mask is on in Cheats. */
 uint32_t CheatIsOn(uint32_t mask)
 {
-	uint32_t carry = 0;
 	uint32_t is_on = 0;
 
-	is_on = (Cheats & mask) - mask;
-	carry = is_on != 0u;
-	is_on = 0u - is_on;
-	is_on = is_on - is_on - carry + 1u;
+	is_on = (Cheats & mask) - mask == 0u;
 	return is_on;
 }
 

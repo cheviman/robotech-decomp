@@ -1534,7 +1534,7 @@ void RenderTextureStageStatesSet(uint32_t material_ref, uint32_t material, uint3
 			state_value = MEM32(frame + 0x1Cu + stage * 4u);
 			if (state_value != MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x30u)))
 			{
-				ecx = ((ecx - ecx - (state_value < 0x19u)) & ~0x400Eu) + 0x480Fu;
+				ecx = state_value < 0x19u ? 0x800u : 0x480Fu;
 				d3_d_dirty_flags = D3D__DirtyFlags | ecx;
 				MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x30u)) = state_value;
 				D3D__DirtyFlags = d3_d_dirty_flags;
@@ -1619,7 +1619,7 @@ void RenderTextureStageStatesSet(uint32_t material_ref, uint32_t material, uint3
 		state_value = MEM32(frame + 0x1Cu + stage * 4u);
 		if (state_value != MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x30u)))
 		{
-			ecx = ((ecx - ecx - (state_value < 0x19u)) & ~0x400Eu) + 0x480Fu;
+			ecx = state_value < 0x19u ? 0x800u : 0x480Fu;
 			edx = D3D__DirtyFlags | ecx;
 			MEM32(state_offset + (vcRenderTextureStageStates_VA + 0x30u)) = state_value;
 			D3D__DirtyFlags = edx;

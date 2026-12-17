@@ -232,17 +232,13 @@ uint32_t ScreenElementIsSelected(uint32_t element)
 	uint32_t ignored = 0, ignored_2 = 0, screen_element = 0, screen_element_handle = 0, selected = 0;
 
 	screen_element_handle = element;
-	if (screen_element_handle == GameObjectLastHandle)
+	if (screen_element_handle != GameObjectLastHandle)
 	{
-		selected = ScreenElement_flags(GameObjectLastObject);
-		selected = selected & ~0xFEu;
-		selected = 0u - (selected - selected - ((uint8_t)selected > 0u));
+		GameObjectFromHandle(screen_element_handle, &screen_element, &ignored, &ignored_2);
+		selected = (ScreenElement_flags(screen_element) & 1u) > 0u;
 		return selected;
 	}
-	GameObjectFromHandle(screen_element_handle, &screen_element, &ignored, &ignored_2);
-	selected = ScreenElement_flags(screen_element);
-	selected = selected & ~0xFEu;
-	selected = 0u - (selected - selected - ((uint8_t)selected > 0u));
+	selected = (ScreenElement_flags(GameObjectLastObject) & 1u) > 0u;
 	return selected;
 }
 
@@ -6642,7 +6638,6 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 {
 	PickupReticleElement_DrawVisibleReticles_Locals *local = NULL;
 	bool L_0E9EA6 = false;
-	uint32_t carry = 0;
 	uint32_t alive = 0, camera = 0, draw_pulse = 0, ebx = 0, entity = 0, entity_handle = 0, extra_reach = 0, flag_state = 0, flags = 0, frame = 0, game_object_family = 0, game_object_family_2 = 0, grab_reach = 0, handle = 0, i = 0, ignored = 0, ignored_2 = 0, last_handle = 0, line_clear = 0, object = 0, object_count = 0, object_count_2 = 0, object_position = 0, object_position_2 = 0, pickup_reticle_element = 0, pickup_reticle_target_index = 0, player = 0, player_2 = 0, player_3 = 0, player_entity = 0, player_handle = 0, player_handle_2 = 0, position_z = 0, reticle_count = 0, screen_x = 0, screen_y = 0, target = 0, target_2 = 0, time_2 = 0, type_count = 0, type_count_2 = 0, type_index = 0, type_index_2 = 0, type_list = 0, type_list_2 = 0, type_offset = 0;
 	uint32_t stack = 0, time_4 = 0;
 	uint32_t t1 = 0, t2 = 0;
@@ -6896,10 +6891,7 @@ void PickupReticleElement_DrawVisibleReticles(uint32_t element, uint32_t time)
 													local->at_10.f = (float)f0;
 													flag_state = GameObjectGetFlagState(Player_entity_handle(player_3));
 													reticle_count = local->reticle_count;
-													flag_state--;
-													carry = flag_state != 0u;
-													flag_state = 0u - flag_state;
-													draw_pulse = flag_state - flag_state - carry + 1u;
+													draw_pulse = flag_state - 1u == 0u;
 													camera = PlayerView_camera(Player_view_VA(player_3));
 													PickupReticleElement_DrawTargetReticle(local->entity, local->at_14[1], camera, frame + 0x34u, frame + 0x40u, reticle_count, time_4, local->at_10.u, draw_pulse);
 													reticle_count++;

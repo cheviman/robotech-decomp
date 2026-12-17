@@ -1833,7 +1833,6 @@ typedef volatile struct
 void GameSetPaused(uint32_t pause_flag, uint32_t pad_port, uint32_t max_players, uint32_t *p_eax, uint32_t *p_edx)
 {
 	GameSetPaused_Locals *local = NULL;
-	uint32_t carry = 0;
 	uint32_t esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pad_port_2 = 0, pause_flag_2 = 0;
 	uint32_t max_players_2 = 0;
 
@@ -1880,12 +1879,7 @@ void GameSetPaused(uint32_t pause_flag, uint32_t pad_port, uint32_t max_players,
 	}
 	x86_rep_stos32(frame, 0u, 9u);
 	if (PlayerCount <= 1)
-	{
-		esi = max_players_2;
-		carry = esi != 0u;
-		esi = 0u - esi;
-		esi = ((esi - esi - carry) & 0x17u) + 4u;
-	}
+		esi = max_players_2 != 0u ? 0x1Bu : 4u;
 	else
 	{
 		esi = 0x17u;
@@ -2227,15 +2221,11 @@ void GameSettingsSetVibrationKept(uint32_t kept)
    nonzero (GameSetPaused paused), 4 otherwise. */
 uint32_t GameLoopSetMaxTicksPerFrame(uint32_t paused)
 {
-	uint32_t carry = 0;
-	uint32_t eax = 0;
+	uint32_t game_loop_max_ticks_per_frame = 0;
 
-	eax = paused;
-	carry = eax != 0u;
-	eax = 0u - eax;
-	eax = ((eax - eax - carry) & ~2u) + 4u;
-	GameLoopMaxTicksPerFrame = eax;
-	return eax;
+	game_loop_max_ticks_per_frame = paused != 0u ? 1u : 4u;
+	GameLoopMaxTicksPerFrame = game_loop_max_ticks_per_frame;
+	return game_loop_max_ticks_per_frame;
 }
 
 /* Stores the requested number of catch-up ticks in 0x23A484 for the main loop to consume. */

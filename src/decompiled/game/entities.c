@@ -2755,7 +2755,6 @@ typedef volatile struct
 uint32_t EntityAIAllocate(uint32_t behaviour)
 {
 	EntityAIAllocate_Locals *local = NULL;
-	uint32_t carry = 0;
 	uint32_t behaviour_2 = 0, eax = 0, frame = 0;
 
 	g_esp = g_esp - 0x300u;
@@ -2765,9 +2764,7 @@ uint32_t EntityAIAllocate(uint32_t behaviour)
 	behaviour_2 = behaviour;
 	local->behaviour = behaviour_2;
 	eax = EntityAIPoolAdd(EntityAIs_VA, frame);
-	carry = eax != 0u;
-	eax = 0u - eax;
-	eax = (eax - eax - carry) & local->at_4C;
+	eax = eax != 0u ? local->at_4C : 0u;
 	g_esp = g_esp + 0x300u;
 	return eax;
 }
@@ -5326,10 +5323,8 @@ uint32_t VeritechGuardianCanPutDown(uint32_t veritech)
 			return 0u;
 		}
 		scene_object = vcSceneObjectGet(local->at_34[3]);
-		eax = MEM32(scene_object + 0x94u) & 0x4002u;
-		eax = 0u - (eax - eax - (eax > 0u));
 		g_esp = g_esp + 0x84u;
-		return eax;
+		return (MEM32(scene_object + 0x94u) & 0x4002u) > 0u;
 	}
 	WaterNodeFindObjectAtPoint(frame + 0x18u, &water_handle, &ignored_2);
 	if (water_handle != 0u)
@@ -5351,10 +5346,8 @@ uint32_t VeritechGuardianCanPutDown(uint32_t veritech)
 		return 0u;
 	}
 	scene_object = vcSceneObjectGet(local->at_34[3]);
-	eax = MEM32(scene_object + 0x94u) & 0x4002u;
-	eax = 0u - (eax - eax - (eax > 0u));
 	g_esp = g_esp + 0x84u;
-	return eax;
+	return (MEM32(scene_object + 0x94u) & 0x4002u) > 0u;
 }
 
 /* The battloid's move_effects (+0x90): when its motion bits (+0x84 against +0x88) gain 2 or 8 it makes
@@ -7991,7 +7984,6 @@ typedef volatile struct
 uint32_t VeritechSetPack(uint32_t entity_handle, uint32_t pack)
 {
 	VeritechSetPack_Locals *local = NULL;
-	uint32_t carry = 0;
 	uint32_t answered = 0, eax = 0, ecx = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missiles = 0, mode = 0, model_constants = 0, model_constants_2 = 0, pack_2 = 0, pack_3 = 0, pack_weapon = 0, spec = 0, spec_2 = 0, veritech = 0, veritech_2 = 0, veritech_handle = 0, weapon_handle = 0;
 	uint32_t entity_handle_2 = 0;
 	uint32_t t1 = 0, t2 = 0;
@@ -8099,20 +8091,14 @@ uint32_t VeritechSetPack(uint32_t entity_handle, uint32_t pack)
 	{
 		if (pack_3 != answered)
 		{
-			ecx = Entity_flags(veritech_2) & 0x4000u;
-			carry = ecx != 0u;
-			ecx = 0u - ecx;
-			local->at_4 = ((ecx - ecx - carry) & 6u) + 1u;
+			local->at_4 = (Entity_flags(veritech_2) & 0x4000u) != 0u ? 7u : 1u;
 			Entity_flags(veritech_2) |= answered;
 			GameObjectSendMessage(0x3E8u, entity_handle_2, Entity_controller(veritech_2), frame + 4u, 4u, 0u, &answered, &ignored, &ignored_2);
 		}
 	}
 	else if (pack_3 == answered)
 	{
-		edx = Entity_flags(veritech_2) & 0x4000u;
-		carry = edx != 0u;
-		edx = 0u - edx;
-		local->at_4 = ((edx - edx - carry) & answered) + 6u;
+		local->at_4 = ((Entity_flags(veritech_2) & 0x4000u) != 0u ? answered : 0u) + 6u;
 		Entity_flags(veritech_2) &= ~2u;
 		GameObjectSendMessage(0x3E8u, entity_handle_2, Entity_controller(veritech_2), frame + 4u, 4u, 0u, &answered, &ignored, &ignored_2);
 		g_esp = g_esp + 0x38u;
@@ -8398,7 +8384,6 @@ typedef volatile struct
 uint32_t VeritechBattloidSpecialAction(uint32_t veritech_handle, uint32_t after_move, uint32_t arg2, uint32_t arg3, uint32_t arg4)
 {
 	VeritechBattloidSpecialAction_Locals *local = NULL;
-	uint32_t carry = 0;
 	uint32_t answered = 0, duration_ms = 0, eax = 0, ecx = 0, flags = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, veritech = 0, veritech_handle_2 = 0;
 	uint32_t t1 = 0, t2 = 0;
 
@@ -8455,10 +8440,7 @@ uint32_t VeritechBattloidSpecialAction(uint32_t veritech_handle, uint32_t after_
 		Entity_flags(veritech) = eax;
 		if (t1 == 0u)
 		{
-			eax &= 0x4000u;
-			carry = eax != 0u;
-			eax = 0u - eax;
-			local->at_4[0] = ((eax - eax - carry) & 6u) + 1u;
+			local->at_4[0] = (eax & 0x4000u) != 0u ? 7u : 1u;
 			GameObjectSendMessage(0x3E8u, veritech_handle_2, Entity_controller(veritech), frame + 4u, 4u, 0u, &ignored_3, &ignored, &ignored_2);
 			flags = Entity_flags(veritech) | 2u;
 			Entity_flags(veritech) = flags;
@@ -9932,9 +9914,8 @@ typedef volatile struct
 void VeritechEnterBattloid(uint32_t ecx, uint32_t entity, uint32_t entry, uint32_t entity_handle)
 {
 	VeritechEnterBattloid_Locals *local = NULL;
-	uint32_t carry = 0;
 	uint8_t veritech_level_flags = 0;
-	uint32_t controller = 0, eax = 0, ecx_2 = 0, edx = 0, effect_handle = 0, engine_sound = 0, fixed_specs = 0, flags = 0, flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model_constants = 0, model_constants_2 = 0, motion_flags = 0, pack = 0, spec = 0;
+	uint32_t controller = 0, eax = 0, effect_handle = 0, engine_sound = 0, fixed_specs = 0, flags = 0, flags_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, model_constants = 0, model_constants_2 = 0, motion_flags = 0, pack = 0, spec = 0;
 	uint32_t entity_handle_2 = 0, entry_2 = 0;
 	uint32_t t1 = 0, t2 = 0;
 
@@ -10024,18 +10005,12 @@ void VeritechEnterBattloid(uint32_t ecx, uint32_t entity, uint32_t entry, uint32
 	Entity_motion_flags(entity) = motion_flags;
 	if (pack != 2u || Veritech_pack_weapon(entity) == 0u)
 	{
-		edx = flags & 0x4000u;
-		carry = edx != 0u;
-		edx = 0u - edx;
-		local->at_0 = ((edx - edx - carry) & 6u) + 1u;
+		local->at_0 = (flags & 0x4000u) != 0u ? 7u : 1u;
 		flags |= 2u;
 	}
 	else
 	{
-		ecx_2 = flags & 0x4000u;
-		carry = ecx_2 != 0u;
-		ecx_2 = 0u - ecx_2;
-		local->at_0 = ((ecx_2 - ecx_2 - carry) & 2u) + 6u;
+		local->at_0 = (flags & 0x4000u) != 0u ? 8u : 6u;
 		flags &= ~2u;
 	}
 	controller = Entity_controller(entity);
@@ -13380,7 +13355,6 @@ typedef volatile struct
 void EntityCollideAlongMove(uint32_t entity_handle, uint32_t entity, uint32_t spec, uint32_t position, uint32_t velocity)
 {
 	EntityCollideAlongMove_Locals *local = NULL;
-	uint32_t carry = 0;
 	uint32_t controller_family = 0, edx = 0, entity_2 = 0, flags = 0, frame = 0, hit_found = 0, i = 0, movement = 0, movement_2 = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 	uint32_t velocity_2 = 0, position_5 = 0, entity_handle_2 = 0;
 	float position_2 = 0, position_3 = 0, position_4 = 0, y = 0, z = 0;
@@ -13410,9 +13384,6 @@ void EntityCollideAlongMove(uint32_t entity_handle, uint32_t entity, uint32_t sp
 	local->at_90[0] = Entity_position(entity_2)[0];
 	position_4 = Entity_position(entity_2)[2];
 	local->at_90[1] = position_3;
-	controller_family -= 0x40000u;
-	carry = controller_family != 0u;
-	controller_family = 0u - controller_family;
 	local->at_90[2] = position_4;
 	local->at_90[3] = (float)FLOAT_AT(EntitySpec_radius(spec));
 	local->at_E8[0] = 0u;
@@ -13429,7 +13400,7 @@ void EntityCollideAlongMove(uint32_t entity_handle, uint32_t entity, uint32_t sp
 	MEMF(movement_2 + 8u) = (float)t1;
 	i = 0u;
 	local->model = Entity_model(entity_2);
-	local->at_B0[0] = (((controller_family - controller_family - carry) & 0x100u) + 0x100u) | 0x1CCC4u;
+	local->at_B0[0] = controller_family - 0x40000u != 0u ? 0x1CEC4u : 0x1CDC4u;
 	local->at_B0[1] = 0xFFFFFFFFu;
 	local->at_B0[2] = 0u;
 	do
@@ -13498,7 +13469,6 @@ void EntityCollideAlongMove(uint32_t entity_handle, uint32_t entity, uint32_t sp
    (vcPadRumbleStart) and bit 8 of motion_flags set, faded out when the boost ends. */
 uint32_t EntityMoveHoverMotions(uint32_t entity, uint32_t spec, uint32_t orientation)
 {
-	uint32_t carry = 0;
 	uint16_t eax_2 = 0;
 	uint32_t axis = 0, eax = 0, ebx = 0, esi = 0, flags = 0, hover_motion = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_player = 0, matrix_rows = 0, motion = 0, motion_list_entry = 0, motion_list_entry_2 = 0, motion_list_entry_3 = 0, motions = 0, pad = 0, rumble_on = 0, second_motion = 0, spec_2 = 0, velocity = 0, velocity_2 = 0;
 	uint32_t stack_C = 0, stack_14 = 0, spec_3 = 0;
@@ -13536,10 +13506,7 @@ uint32_t EntityMoveHoverMotions(uint32_t entity, uint32_t spec, uint32_t orienta
 			stack_14 = MEM32(motions + 0xCu);
 	}
 	eax = Entity_controller(entity);
-	is_player = (eax & 0x7C0000u) - 0x40000u;
-	carry = is_player != 0u;
-	is_player = 0u - is_player;
-	t4 = is_player - is_player - carry + 1u;
+	t4 = (eax & 0x7C0000u) - 0x40000u == 0u;
 	is_player = t4;
 	if (t4 == 0u)
 		pad = 0u;
@@ -14664,10 +14631,9 @@ uint32_t EntityPlayFootstep(uint32_t entity, uint32_t motion_list_entry, uint32_
 uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orientation)
 {
 	bool L_0505CD = false, L_0505DF = false, L_0506EC = false;
-	uint32_t carry = 0;
 	uint8_t ebx = 0;
 	uint16_t status = 0;
-	uint32_t axis = 0, controller = 0, eax = 0, ecx = 0, effect = 0, entity_spec = 0, entry_second_motion = 0, family_offset = 0, flags = 0, flags_2 = 0, idle_motion = 0, idle_motion_2 = 0, idle_motion_3 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_movement = 0, landing_ms = 0, matrix_rows = 0, motion = 0, motion_list_entry = 0, motion_list_entry_3 = 0, motions = 0, object_handle = 0, pad = 0, pad_2 = 0, rumble_on = 0, second_motion = 0, speed_forward = 0, speed_limit_vertical = 0, speed_sideways = 0, velocity = 0, velocity_2 = 0, wanted_motion = 0;
+	uint32_t axis = 0, controller = 0, eax = 0, ecx = 0, effect = 0, entity_spec = 0, entry_second_motion = 0, flags = 0, flags_2 = 0, idle_motion = 0, idle_motion_2 = 0, idle_motion_3 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_movement = 0, landing_ms = 0, matrix_rows = 0, motion = 0, motion_list_entry = 0, motion_list_entry_3 = 0, motions = 0, object_handle = 0, pad = 0, pad_3 = 0, rumble_on = 0, second_motion = 0, speed_forward = 0, speed_limit_vertical = 0, speed_sideways = 0, velocity = 0, velocity_2 = 0, wanted_motion = 0;
 	uint32_t stack_18 = 0, stack_1C = 0, idle_motion_5 = 0, stack_24 = 0, stack_2C = 0, blend_ms = 0, stack_4C = 0, motion_handle = 0, model_2 = 0, stack_1FFFF8 = 0, stack_1FFFFC = 0;
 	float stack = 0, stack_10 = 0, stack_14 = 0, stack_28 = 0, stack_30 = 0;
 	uint32_t t1 = 0, t2 = 0;
@@ -14689,17 +14655,14 @@ uint32_t EntityUpdateWalkerMotions(uint32_t entity, uint32_t spec, uint32_t orie
 	else
 		stack_18 = MEM32(motions + 0xE0u);
 	controller = Entity_controller(entity);
-	family_offset = (controller & 0x7C0000u) - 0x40000u;
-	carry = family_offset != 0u;
-	family_offset = 0u - family_offset;
-	t1 = family_offset - family_offset - carry + 1u;
+	t1 = (controller & 0x7C0000u) - 0x40000u == 0u;
 	stack_24 = t1;
 	if (t1 == 0u)
 		stack_2C = 0u;
 	else
 	{
-		PlayerGetPad(controller, &pad_2, &ignored);
-		stack_2C = pad_2;
+		PlayerGetPad(controller, &pad_3, &ignored);
+		stack_2C = pad_3;
 	}
 	if (((Entity_flags(entity) >> 8) & 1u) != 0u)
 	{
@@ -21801,7 +21764,7 @@ void MissileReleaseSceneObjects(uint32_t missile)
 /* Tells whether that many more missiles in flight would still fit under MissileLimit. */
 uint32_t MissileBudgetHasRoom(uint32_t size)
 {
-	return size - size - ((uint32_t)MissileLimit < MissilesAlive + size) + 1u;
+	return MissilesAlive + size <= (uint32_t)MissileLimit;
 }
 
 /* Counts that many missiles as in flight if they fit under MissileLimit, and tells whether they did. */
@@ -22448,7 +22411,6 @@ typedef volatile struct
 uint32_t MissileUpdateWarheads(uint32_t time, uint32_t missile, uint32_t missile_handle, uint32_t count)
 {
 	MissileUpdateWarheads_Locals *local = NULL;
-	uint32_t carry = 0;
 	uint32_t ai_level = 0, blast_inner = 0, blast_outer = 0, controller = 0, controller_3 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, entity = 0, entity_ai = 0, flight_time = 0, frame = 0, handle = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, missile_handle_2 = 0, missile_spec = 0, place_before = 0, player = 0, target = 0, target_object = 0, user = 0, user_2 = 0, vc_class = 0, vc_object_cache_handle = 0, velocity = 0, velocity_2 = 0, warhead_place = 0, warhead_place_2 = 0, warheads = 0;
 	uint32_t stack_1FFFFC = 0, missile_handle_5 = 0;
 	uint32_t t8 = 0, t9 = 0;
@@ -22637,10 +22599,7 @@ uint32_t MissileUpdateWarheads(uint32_t time, uint32_t missile, uint32_t missile
 				local->at_B0[0] = ecx;
 			else
 				local->at_B0[0] = MEM32(target_object + 0x194u);
-			eax = Missile_side(missile) - 1u;
-			carry = eax != 0u;
-			eax = 0u - eax;
-			local->at_B0[2] = (((eax - eax - carry) & 0x8040u) + 0x8040u) | 0x4F01u;
+			local->at_B0[2] = Missile_side(missile) - 1u != 0u ? 0x14F81u : 0xCF41u;
 			SceneHitTreeRaycast(frame + 0x28u, ecx, frame + 0xB0u, &eax, &ignored);
 			if (eax != 0u)
 			{
@@ -66852,8 +66811,7 @@ uint32_t EntityUpdateAvoidanceSteering(uint32_t steering_handle)
 {
 	EntityUpdateAvoidanceSteering_Locals *local = NULL;
 	bool L_0D3D21 = false;
-	uint32_t carry = 0;
-	uint32_t controller_bits = 0, displacement = 0, ebp = 0, ebx = 0, entity = 0, entity_handle = 0, frame = 0, handle = 0, hit_found = 0, hit_point = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, move_to_point_steering = 0, move_to_point_steering_2 = 0, move_to_point_steering_handle = 0, mover = 0, object = 0, obstacle = 0, obstacle_spec = 0, obstacle_velocity = 0, offset = 0, position = 0, spec = 0, user = 0, velocity = 0, velocity_2 = 0;
+	uint32_t displacement = 0, ebp = 0, ebx = 0, entity = 0, entity_handle = 0, frame = 0, handle = 0, hit_found = 0, hit_point = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, move_to_point_steering = 0, move_to_point_steering_2 = 0, move_to_point_steering_handle = 0, mover = 0, object = 0, obstacle = 0, obstacle_spec = 0, obstacle_velocity = 0, offset = 0, position = 0, spec = 0, user = 0, velocity = 0, velocity_2 = 0;
 	uint32_t stack_B0 = 0, move_to_point_steering_3 = 0, scale = 0, stack_CC = 0;
 	float stack_AC = 0;
 	double dot = 0, f0 = 0, f1 = 0, ignored64 = 0, length = 0, t1 = 0, t2 = 0;
@@ -66916,10 +66874,7 @@ uint32_t EntityUpdateAvoidanceSteering(uint32_t steering_handle)
 	local->model = Entity_model(mover);
 	local->at_50[1] = 0xFFFFFFFFu;
 	local->at_50[2] = 0u;
-	controller_bits = (Entity_controller(mover) & 0x7C0000u) - 0x40000u;
-	carry = controller_bits != 0u;
-	controller_bits = 0u - controller_bits;
-	local->at_50[0] = (((controller_bits - controller_bits - carry) & 0x100u) + 0x100u) | 0x8CE6u;
+	local->at_50[0] = (Entity_controller(mover) & 0x7C0000u) - 0x40000u != 0u ? 0x8EE6u : 0x8DE6u;
 	hit_found = SceneSweepSphere(frame + 0x30u, 0u);
 	stack_B0 = hit_found;
 	if (hit_found == 0u)
@@ -67659,7 +67614,6 @@ typedef volatile struct
 void EntityFlyingCollideWithScene(uint32_t entity_handle, uint32_t entity, uint32_t spec, uint32_t position, uint32_t velocity)
 {
 	EntityFlyingCollideWithScene_Locals *local = NULL;
-	uint32_t carry = 0;
 	uint32_t entity_2 = 0, flags = 0, frame = 0, hit_found = 0, hit_object = 0, i = 0, start_position = 0, step = 0, sweep_flags = 0, vector3 = 0, vector3_2 = 0, vector3_3 = 0;
 	uint32_t velocity_2 = 0, position_5 = 0, entity_handle_2 = 0;
 	float position_2 = 0, position_3 = 0, position_4 = 0, y = 0, z = 0;
@@ -67689,9 +67643,6 @@ void EntityFlyingCollideWithScene(uint32_t entity_handle, uint32_t entity, uint3
 	local->at_90[0] = Entity_position(entity_2)[0];
 	position_4 = Entity_position(entity_2)[2];
 	local->at_90[1] = position_3;
-	sweep_flags -= 0x40000u;
-	carry = sweep_flags != 0u;
-	sweep_flags = 0u - sweep_flags;
 	local->at_90[2] = position_4;
 	local->at_90[3] = (float)FLOAT_AT(EntitySpec_radius(spec));
 	local->at_E8[0] = 0u;
@@ -67708,7 +67659,7 @@ void EntityFlyingCollideWithScene(uint32_t entity_handle, uint32_t entity, uint3
 	MEMF(step + 8u) = (float)t1;
 	local->model = Entity_model(entity_2);
 	flags = Entity_flags(entity_2);
-	sweep_flags = (((sweep_flags - sweep_flags - carry) & 0x100u) + 0x100u) | 0x1CCC4u;
+	sweep_flags = sweep_flags - 0x40000u != 0u ? 0x1CEC4u : 0x1CDC4u;
 	i = 0u;
 	local->at_B0[0] = sweep_flags;
 	local->at_B0[1] = 0xFFFFFFFFu;
@@ -68388,9 +68339,8 @@ void VeritechIntegrateOrientation(uint32_t entity, uint32_t entity_handle, uint3
    motion_flags while it boosts. Unlike EntityMoveFlyingUpdateMotions it has no roll. */
 uint32_t VeritechMoveFighterUpdateMotions(uint32_t spec, uint32_t entity)
 {
-	uint32_t carry = 0;
 	uint16_t boost_status = 0;
-	uint32_t controller_bits = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_player = 0, motion_list_entry = 0, motion_list_entry_2 = 0, motions = 0, pad = 0, result = 0, rumble_on = 0;
+	uint32_t ignored = 0, ignored_2 = 0, ignored_3 = 0, is_player = 0, motion_list_entry = 0, motion_list_entry_2 = 0, motions = 0, pad = 0, result = 0, rumble_on = 0;
 	uint32_t stack = 0, result_3 = 0;
 	uint32_t t1 = 0;
 	double blend = 0, control_boost = 0, t2 = 0;
@@ -68401,10 +68351,7 @@ uint32_t VeritechMoveFighterUpdateMotions(uint32_t spec, uint32_t entity)
 	if (Entity_pack(entity) == 1u)
 		result_3 = MEM32(motions + 0x18u);
 	result = Entity_controller(entity);
-	controller_bits = (result & 0x7C0000u) - 0x40000u;
-	carry = controller_bits != 0u;
-	controller_bits = 0u - controller_bits;
-	t1 = controller_bits - controller_bits - carry + 1u;
+	t1 = (result & 0x7C0000u) - 0x40000u == 0u;
 	is_player = t1;
 	if (t1 == 0u)
 		pad = 0u;

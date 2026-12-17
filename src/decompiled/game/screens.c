@@ -3778,7 +3778,7 @@ uint32_t MissionCompleteScreenUpdatePulseAndFade(void)
    MissionCompleteScreenVersusResultText from VersusKillLimit, MEM32(0x1BC494) and those percentages. */
 void MissionCompleteScreenEvaluateVersusResult(uint32_t versus)
 {
-	uint32_t difference_sign = 0, eax = 0, first_score = 0, limit = 0, mission_complete_winner = 0, mission_time = 0, score_difference = 0, scores = 0, scores_2 = 0, second_score = 0, stat_value = 0, versus_2 = 0, versus_shots_hit = 0;
+	uint32_t difference_sign = 0, eax = 0, first_score = 0, limit = 0, mission_complete_winner = 0, score_difference = 0, scores = 0, scores_2 = 0, second_score = 0, stat_value = 0, versus_2 = 0, versus_shots_hit = 0;
 	uint32_t stack = 0, stack_8 = 0;
 	double f0 = 0;
 
@@ -3846,14 +3846,12 @@ void MissionCompleteScreenEvaluateVersusResult(uint32_t versus)
 	difference_sign = (int32_t)score_difference >> 31;
 	if ((score_difference ^ difference_sign) - difference_sign == limit)
 	{
-		limit = limit * 0x7530u;
-		MissionCompleteScreenVersusResultText = 0u - (limit - limit - (MissionTime < limit)) + 0x73Cu;
+		MissionCompleteScreenVersusResultText = MissionTime < limit * 0x7530u ? 0x73Du : 0x73Cu;
 		return;
 	}
 	if ((double)VersusShotAccuracy(0) > 0.25 && (double)VersusMissileAccuracy(0) > 0.25 && fabs(x87_round((double)VersusShotAccuracy(0) - (double)VersusShotAccuracy(1))) < 0.05000000074505806 && fabs(x87_round((double)VersusMissileAccuracy(0) - (double)VersusMissileAccuracy(1))) < 0.05000000074505806)
 	{
-		mission_time = MissionTime;
-		MissionCompleteScreenVersusResultText = 0u - (mission_time - mission_time - (limit * 0xEA60u < mission_time)) + 0x73Eu;
+		MissionCompleteScreenVersusResultText = limit * 0xEA60u < MissionTime ? 0x73Fu : 0x73Eu;
 		return;
 	}
 	if (scores_2 != 0u)
@@ -4624,7 +4622,6 @@ uint32_t MissionCompleteScreenDrawText(uint32_t eax, uint32_t ebx, uint32_t scre
    screen. */
 void MissionCompleteScreenBuildSections(uint32_t screen)
 {
-	uint32_t carry = 0;
 	uint32_t always_unfinished = 0, chapter = 0, chapter_3 = 0, ebp = 0, finished = 0, i = 0, level = 0, level_3 = 0, level_was_finished = 0, mission_complete_opened_level_index = 0, mission_complete_screen = 0, open = 0, section_count = 0;
 	uint32_t t1 = 0;
 
@@ -4722,10 +4719,7 @@ void MissionCompleteScreenBuildSections(uint32_t screen)
 		MissionCompleteScreenSectionCursors(0) = 0xFFFFFFFFu;
 		return;
 	}
-	section_count--;
-	carry = section_count != 0u;
-	section_count = 0u - section_count;
-	MissionCompleteScreenSectionCursors(0) = section_count - section_count - carry - 0x64u;
+	MissionCompleteScreenSectionCursors(0) = section_count - 1u != 0u ? 0xFFFFFF9Bu : 0xFFFFFF9Cu;
 }
 
 /* Draws one section of the mission complete screen: formats its text with vcStringManagerGetTextById and
@@ -4898,7 +4892,6 @@ void MissionCompleteScreenSectionDraw(uint32_t *p_eax, uint32_t *p_esi)
    MissionCompleteScreenSectionCursors(1) to a start cursor, or to 0xFFFFFF9B when no entry qualifies. */
 void MissionCompleteScreenComputeSectionCount(void)
 {
-	uint32_t carry = 0;
 	uint32_t entries_left = 0, level_number = 0, mission_unlock_count = 0, section_count = 0, unlock_entry_level_ptr = 0;
 	uint32_t t1 = 0;
 
@@ -4924,10 +4917,7 @@ void MissionCompleteScreenComputeSectionCount(void)
 	MissionCompleteScreenSectionCounts(1) = section_count;
 	if (section_count != 0u)
 	{
-		section_count--;
-		carry = section_count != 0u;
-		section_count = 0u - section_count;
-		MissionCompleteScreenSectionCursors(1) = ((section_count - section_count - carry) & 0x63u) - 0x64u;
+		MissionCompleteScreenSectionCursors(1) = section_count - 1u != 0u ? 0xFFFFFFFFu : 0xFFFFFF9Cu;
 		return;
 	}
 	MissionCompleteScreenSectionCursors(1) = 0xFFFFFF9Bu;
@@ -5039,7 +5029,6 @@ uint32_t MissionCompleteScreenDrawSections(void)
    cursor, or to 0xFFFFFF9B when none is set. */
 void MissionCompleteScreenComputeValidSectionCount(void)
 {
-	uint32_t carry = 0;
 	uint32_t entries_left = 0, section_count = 0, unlock_entry_paint_design_ptr = 0;
 	uint32_t t1 = 0;
 
@@ -5063,10 +5052,7 @@ void MissionCompleteScreenComputeValidSectionCount(void)
 	MissionCompleteScreenSectionCounts(2) = section_count;
 	if (section_count != 0u)
 	{
-		section_count--;
-		carry = section_count != 0u;
-		section_count = 0u - section_count;
-		MissionCompleteScreenSectionCursors(2) = ((section_count - section_count - carry) & 0x63u) - 0x64u;
+		MissionCompleteScreenSectionCursors(2) = section_count - 1u != 0u ? 0xFFFFFFFFu : 0xFFFFFF9Cu;
 		return;
 	}
 	MissionCompleteScreenSectionCursors(2) = 0xFFFFFF9Bu;
@@ -5259,7 +5245,6 @@ uint32_t MissionCompleteScreenDrawFinishedLevel(uint32_t eax)
    stores the count and starting cursor in MissionCompleteScreenSectionCounts(3)/Cursors(3). */
 void MissionCompleteScreenCountSections(uint32_t screen)
 {
-	uint32_t carry = 0;
 	uint32_t edi = 0, entries_left = 0, entry_kind = 0, level = 0, mission_unlock_count = 0, section_count = 0, unlock_entry = 0;
 	uint32_t t1 = 0;
 
@@ -5301,10 +5286,7 @@ void MissionCompleteScreenCountSections(uint32_t screen)
 	}
 	if (section_count != 0u)
 	{
-		section_count--;
-		carry = section_count != 0u;
-		section_count = 0u - section_count;
-		MissionCompleteScreenSectionCursors(3) = ((section_count - section_count - carry) & 0x63u) - 0x64u;
+		MissionCompleteScreenSectionCursors(3) = section_count - 1u != 0u ? 0xFFFFFFFFu : 0xFFFFFF9Cu;
 		return;
 	}
 	MissionCompleteScreenSectionCursors(3) = 0xFFFFFF9Bu;
@@ -5475,7 +5457,6 @@ uint32_t MissionCompleteScreenDrawSectionLines(uint32_t screen)
    the count is zero. */
 void MissionCompleteScreenSection4CountItems(void)
 {
-	uint32_t carry = 0;
 	uint32_t eax = 0, entries_left = 0, mission_unlock_count = 0, section_count = 0, unlock_entry = 0;
 	uint32_t t1 = 0;
 
@@ -5501,10 +5482,7 @@ void MissionCompleteScreenSection4CountItems(void)
 	MissionCompleteScreenSectionCounts(4) = section_count;
 	if (section_count != 0u)
 	{
-		section_count--;
-		carry = section_count != 0u;
-		section_count = 0u - section_count;
-		MissionCompleteScreenSectionCursors(4) = ((section_count - section_count - carry) & 0x63u) - 0x64u;
+		MissionCompleteScreenSectionCursors(4) = section_count - 1u != 0u ? 0xFFFFFFFFu : 0xFFFFFF9Cu;
 		return;
 	}
 	MissionCompleteScreenSectionCursors(4) = 0xFFFFFF9Bu;
@@ -19836,7 +19814,6 @@ uint32_t LoadGameScreenConfirmSelection(uint32_t screen_handle, uint32_t screen,
    0x21B1BC to whether the status of the screen's device (SavedGamesGetDeviceStatus) is not 1. */
 uint32_t LoadGameScreenRefreshList(uint32_t screen)
 {
-	uint32_t carry = 0;
 	uint32_t eax = 0, ignored = 0, screen_copy = 0;
 
 	StringTableGet();
@@ -19847,10 +19824,7 @@ uint32_t LoadGameScreenRefreshList(uint32_t screen)
 		SavedGamesListRefresh(&ignored, &screen_copy);
 	}
 	eax = SavedGamesGetDeviceStatus(LoadGameScreen_device(screen_copy));
-	eax--;
-	carry = eax != 0u;
-	eax = 0u - eax;
-	eax = 0u - (eax - eax - carry);
+	eax = eax - 1u != 0u;
 	LoadGameScreenDevicePresent = eax;
 	return eax;
 }
@@ -19881,7 +19855,6 @@ typedef volatile struct
 void LoadGameScreenInit(uint32_t data, uint32_t handle, uint32_t screen, uint32_t game_object_entry, uint32_t data_2)
 {
 	LoadGameScreenInit_Locals *local = NULL;
-	uint32_t carry = 0;
 	uint8_t kind = 0;
 	uint32_t bottom = 0, clear_at = 0, confirm_label = 0, delete_prompt = 0, device = 0, device_box = 0, device_label = 0, device_status = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, info_box = 0, left = 0, level_picture_handle = 0, list = 0, load_game_screen_device_count = 0, load_label = 0, name_label = 0, port = 0, port_2 = 0, right = 0, screen_top = 0;
 	uint32_t stack_5C = 0, game_object_entry_2 = 0;
@@ -20039,16 +20012,10 @@ void LoadGameScreenInit(uint32_t data, uint32_t handle, uint32_t screen, uint32_
 	SavedGamesRescan(0u);
 	SavedGamesShowBusyMessage(0u);
 	device_status = SavedGamesGetDeviceStatus(LoadGameScreen_device(screen));
-	device_status--;
-	carry = device_status != 0u;
-	device_status = 0u - device_status;
 	device = LoadGameScreen_device(screen);
-	LoadGameScreenDevicePresent = 0u - (device_status - device_status - carry);
+	LoadGameScreenDevicePresent = device_status - 1u != 0u;
 	device_status = SavedGamesGetDeviceStatus(device);
-	device_status--;
-	carry = device_status != 0u;
-	device_status = 0u - device_status;
-	LoadGameScreen_no_device(screen) = device_status - device_status - carry + 1u;
+	LoadGameScreen_no_device(screen) = device_status - 1u == 0u;
 	SavedGamesScreenUpdateDeviceLabel(screen, 1u);
 	GameFrameSetAfterPresentCallback(SavedGamesTaskUpdateThunk_VA);
 	g_esp = g_esp + 0x58u;
@@ -21010,7 +20977,6 @@ void SaveGameScreenRebuildList(uint32_t screen_object)
    whether the status of the screen's device (SavedGamesGetDeviceStatus) is not 1. */
 uint32_t SaveGameScreenRefreshList(uint32_t screen)
 {
-	uint32_t carry = 0;
 	uint32_t eax = 0, save_game_screen = 0;
 
 	StringTableGet();
@@ -21021,10 +20987,7 @@ uint32_t SaveGameScreenRefreshList(uint32_t screen)
 		SaveGameScreenRebuildList(save_game_screen);
 	}
 	eax = SavedGamesGetDeviceStatus(SaveGameScreen_device(save_game_screen));
-	eax--;
-	carry = eax != 0u;
-	eax = 0u - eax;
-	eax = 0u - (eax - eax - carry);
+	eax = eax - 1u != 0u;
 	SaveGameScreenDevicePresent = eax;
 	return eax;
 }
@@ -21058,7 +21021,6 @@ typedef volatile struct
 void SaveGameScreenInit(uint32_t screen, uint32_t data, uint32_t handle, uint32_t game_object_entry, uint32_t data_2)
 {
 	SaveGameScreenInit_Locals *local = NULL;
-	uint32_t carry = 0;
 	uint8_t kind = 0;
 	uint32_t bottom = 0, confirm_label = 0, delete_prompt = 0, device_box = 0, device_label = 0, device_status = 0, entering = 0, frame = 0, free_blocks_label = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, info_box = 0, left = 0, level_picture_handle = 0, list = 0, name_label = 0, needed_blocks_label = 0, port = 0, port_2 = 0, right = 0, save_game_screen = 0, save_game_screen_device_count = 0, save_label = 0, screen_top = 0, text_entry = 0;
 	uint32_t stack_5C = 0, game_object_entry_2 = 0;
@@ -21245,10 +21207,7 @@ void SaveGameScreenInit(uint32_t screen, uint32_t data, uint32_t handle, uint32_
 	SavedGamesRescan(entering);
 	SavedGamesShowBusyMessage(1u);
 	device_status = SavedGamesGetDeviceStatus(SaveGameScreen_device(save_game_screen));
-	device_status--;
-	carry = device_status != 0u;
-	device_status = 0u - device_status;
-	SaveGameScreenDevicePresent = 0u - (device_status - device_status - carry);
+	SaveGameScreenDevicePresent = device_status - 1u != 0u;
 	SaveGameScreenRebuildList(save_game_screen);
 	SaveGameScreenSetDeviceLabel(save_game_screen, 1u);
 	MEM32(game_object_entry_2 + 8u) = SaveGameScreenRefreshList_VA;
@@ -23650,7 +23609,7 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 {
 	bool L_0C1716 = false, L_0C1918 = false;
 	uint8_t text_char = 0, text_char_2 = 0, text_char_3 = 0;
-	uint32_t copy_from = 0, copy_from_2 = 0, copy_to = 0, cursor_column = 0, cursor_column_2 = 0, cursor_row = 0, cursor_row_2 = 0, cursor_row_3 = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, frame_time = 0, ignored = 0, ignored_3 = 0, key = 0, left_word = 0, length = 0, length_2 = 0, length_3 = 0, length_4 = 0, now = 0, pad0_left_x_pressed = 0, pad0_left_y_pressed = 0, pad1_left_x_pressed = 0, pad1_left_y_pressed = 0, pad2_left_x_pressed = 0, pad2_left_y_pressed = 0, pad3_left_x_pressed = 0, pad3_left_y_pressed = 0, pad_offset = 0, paused = 0, port = 0, port_2 = 0, shown_length = 0, stick_x_moved = 0, string_table = 0, text = 0, text_2 = 0, text_3 = 0, text_4 = 0, text_after_first = 0, text_after_first_2 = 0, text_after_first_3 = 0, text_entry_screen_handle = 0, text_entry_screen_paused_frames = 0, text_entry_screen_paused_frames_2 = 0, text_index = 0, text_scan = 0, vc_pad_offset = 0;
+	uint32_t copy_from = 0, copy_from_2 = 0, copy_to = 0, cursor_column = 0, cursor_column_2 = 0, cursor_row = 0, cursor_row_2 = 0, cursor_row_3 = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, frame_time = 0, ignored = 0, ignored_3 = 0, key = 0, left_word = 0, length = 0, length_2 = 0, length_3 = 0, length_4 = 0, now = 0, pad0_left_x_pressed = 0, pad0_left_y_pressed = 0, pad1_left_x_pressed = 0, pad1_left_y_pressed = 0, pad2_left_x_pressed = 0, pad2_left_y_pressed = 0, pad3_left_x_pressed = 0, pad3_left_y_pressed = 0, pad_offset = 0, paused = 0, port = 0, port_2 = 0, stick_x_moved = 0, string_table = 0, text = 0, text_2 = 0, text_3 = 0, text_4 = 0, text_after_first = 0, text_after_first_2 = 0, text_after_first_3 = 0, text_entry_screen_handle = 0, text_entry_screen_paused_frames = 0, text_entry_screen_paused_frames_2 = 0, text_index = 0, text_scan = 0, vc_pad_offset = 0;
 	uint32_t number = 0, label = 0, handle_2 = 0;
 	double f0 = 0;
 
@@ -24047,7 +24006,7 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 									{
 										length_2--;
 										TextEntryScreen_length(screen) = length_2;
-										TextEntryScreen_length(screen) = (0u - (length_2 > 0u)) & length_2;
+										TextEntryScreen_length(screen) = length_2 > 0u ? length_2 : 0u;
 									}
 								}
 							}
@@ -24067,10 +24026,10 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 								} while (text_char_2 != 0u);
 								MEM8(TextEntryScreen_text_VA(screen) + (int32_t)(length_4 - 1)) = (uint8_t)((length_4 == text_scan - text_after_first_2) - 1u) & 0x20u;
 								TextLabelElementSetString(TextEntryScreen_label(screen), text_2, ebx);
-								shown_length = ScreenElementRefreshTextLength(TextEntryScreen_label(screen), 0u);
+								ScreenElementRefreshTextLength(TextEntryScreen_label(screen), 0u);
 								length = TextEntryScreen_length(screen) - 1u;
 								TextEntryScreen_length(screen) = length;
-								TextEntryScreen_length(screen) = (shown_length - shown_length - (length > 0u)) & length;
+								TextEntryScreen_length(screen) = length > 0u ? length : 0u;
 							}
 						}
 					}
@@ -24161,7 +24120,7 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 				ScreenElementRefreshTextLength(TextEntryScreen_label(screen), 0u);
 				length = TextEntryScreen_length(screen) - 1u;
 				TextEntryScreen_length(screen) = length;
-				TextEntryScreen_length(screen) = (0u - (length > 0u)) & length;
+				TextEntryScreen_length(screen) = length > 0u ? length : 0u;
 			}
 		}
 		else
@@ -24186,7 +24145,7 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 					ScreenElementRefreshTextLength(TextEntryScreen_label(screen), 0u);
 					length = TextEntryScreen_length(screen) - 1u;
 					TextEntryScreen_length(screen) = length;
-					TextEntryScreen_length(screen) = (0u - (length > 0u)) & length;
+					TextEntryScreen_length(screen) = length > 0u ? length : 0u;
 				}
 			}
 		}
@@ -24213,7 +24172,7 @@ uint32_t TextEntryScreenReadPad(uint32_t screen, uint32_t handle, uint32_t time)
 				ScreenElementRefreshTextLength(TextEntryScreen_label(screen), 0u);
 				length = TextEntryScreen_length(screen) - 1u;
 				TextEntryScreen_length(screen) = length;
-				TextEntryScreen_length(screen) = (0u - (length > 0u)) & length;
+				TextEntryScreen_length(screen) = length > 0u ? length : 0u;
 			}
 		}
 	}
@@ -25498,8 +25457,7 @@ typedef volatile struct
 void ScreenDrawListEntries(uint32_t screen, uint32_t screen_handle)
 {
 	ScreenDrawListEntries_Locals *local = NULL;
-	uint32_t carry = 0;
-	uint32_t ebx = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, line_color = 0, objective = 0, objective_2 = 0, objectives_screen = 0, string_table = 0, text = 0, text_2 = 0;
+	uint32_t ebx = 0, esi = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, objective = 0, objective_2 = 0, objectives_screen = 0, string_table = 0, text = 0, text_2 = 0;
 	uint32_t detail_text = 0, screen_handle_2 = 0;
 	float stack = 0, stack_18 = 0;
 	double ignored64 = 0;
@@ -25534,11 +25492,8 @@ void ScreenDrawListEntries(uint32_t screen, uint32_t screen_handle)
 		objective_2 = objective;
 		if (objective_2 != 0u && Objective_required(objective_2) != 0u)
 		{
-			line_color = Objective_has_result(objective_2);
 			ebx++;
-			carry = line_color != 0u;
-			line_color = 0u - line_color;
-			line_color = ((line_color - line_color - carry) & ~0x192ACFu) + 0xFFC4CAD0u;
+			esi = Objective_has_result(objective_2) != 0u ? 0xFFABA000u : 0xFFC4CAD0u;
 			ignored64 = vcTextSetSize(0x41800000u);
 			vcRectOffset(frame, 1u, 1u);
 			detail_text = Objective_detail_text(objective_2);
@@ -25549,7 +25504,7 @@ void ScreenDrawListEntries(uint32_t screen, uint32_t screen_handle)
 			detail_text = Objective_detail_text(objective_2);
 			string_table = StringTableGet();
 			vcStringManagerGetText(string_table, detail_text, &text, &ignored, &ignored_2);
-			vcTextDrawInRect(frame, line_color, text, 2u, 0u);
+			vcTextDrawInRect(frame, esi, text, 2u, 0u);
 			ignored64 = vcTextSetSize(0x41980000u);
 			if (Objective_has_result(objective_2) != 0u && (uint32_t)Objective_result(objective_2) != 0u)
 				vcTextDraw(float_to_bits((float)(double)(int32_t)(local->at_0[0] - 0xBu)), float_to_bits((float)x87_round((double)(int32_t)local->at_0[1] + 12.0)), 0xFFC4CAD0u, ObjectiveMarkText_VA);
@@ -26009,16 +25964,13 @@ void PauseScreenDestroyObjects(uint32_t screen, uint32_t edx, uint32_t screen_ha
    GameObjectSendMessage, and draws the pause header and main menu sprites with QuadDrawClipped. */
 void PauseScreenDrawSprites(uint32_t screen, uint32_t screen_handle)
 {
-	uint32_t carry = 0;
 	uint32_t ignored = 0, ignored_2 = 0, ignored_3 = 0, open_ports = 0, screen_left = 0;
 	uint32_t stack = 0;
 
 	screen_left = Screen_rect(screen)[0];
 	stack = x87_ftol(x87_round(x87_round((double)(int32_t)(Screen_rect(screen)[2] - screen_left) * 0.5) + (double)(int32_t)screen_left));
 	open_ports = PadCountOpenPorts();
-	carry = open_ports != 0u;
-	open_ports = 0u - open_ports;
-	MenuHighlightOn = 0u - (open_ports - open_ports - carry);
+	MenuHighlightOn = open_ports != 0u;
 	if (PauseScreen_page_shown(screen) == 0u || PauseScreen_page_screen(screen) == 0u)
 	{
 		if ((uint32_t)PauseScreen_page(screen) == 3u)
