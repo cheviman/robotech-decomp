@@ -14,26 +14,26 @@
    (+0x118) and its width 2.0 (+0x11C). */
 uint32_t vcGeometryTrail_Create(uint32_t edx, uint32_t handle)
 {
-	uint32_t eax = 0, esi = 0;
+	uint32_t trail = 0, trail_2 = 0;
 	uint32_t handle_2 = 0;
 
 	handle_2 = handle;
 	g_edx = edx;
 	x86_call(crt_calloc, 0x0013BE8Du, 2, 1u, 0x134u);
-	eax = g_eax;
-	esi = eax;
-	MEM32(esi + 0xBCu) = 0u;
-	MEM32(esi + 0x11Cu) = 0x40000000u;
-	MEM32(esi + 0x118u) = 0xFFFFFFu;
-	vcSceneObjectInit(handle_2, esi, 0x12u);
-	return esi;
+	trail = g_eax;
+	trail_2 = trail;
+	MEM32(trail_2 + 0xBCu) = 0u;
+	MEM32(trail_2 + 0x11Cu) = 0x40000000u;
+	MEM32(trail_2 + 0x118u) = 0xFFFFFFu;
+	vcSceneObjectInit(handle_2, trail_2, 0x12u);
+	return trail_2;
 }
 
 /* The vcGeometryTrail class destroy: lets go of the object it refers to (+0xBC), frees its points
    (+0x10C), takes it out of the scene and frees it. */
 uint32_t vcGeometryTrail_Destroy(uint32_t edx, uint32_t handle, uint32_t object)
 {
-	uint32_t eax = 0, edx_2 = 0, vc_geometry_trail = 0;
+	uint32_t object_handle = 0, result = 0, vc_geometry_trail = 0;
 	uint32_t handle_2 = 0;
 
 	handle_2 = handle;
@@ -41,28 +41,28 @@ uint32_t vcGeometryTrail_Destroy(uint32_t edx, uint32_t handle, uint32_t object)
 	vcObjectRelease(vcGeometryTrail_material(vc_geometry_trail));
 	g_edx = edx;
 	x86_call(crt_free, 0x0013BEEDu, 1, vcGeometryTrail_points(vc_geometry_trail));
-	edx_2 = handle_2;
-	vcSceneObjectRemove(edx_2, vc_geometry_trail);
-	g_edx = edx_2;
+	object_handle = handle_2;
+	vcSceneObjectRemove(object_handle, vc_geometry_trail);
+	g_edx = object_handle;
 	x86_call(crt_free, 0x0013BEFEu, 1, vc_geometry_trail);
-	eax = g_eax;
-	return eax;
+	result = g_eax;
+	return result;
 }
 
 /* The vcGeometryTrail size in bytes: 0x14C and 24 for each of its points (+0x104), plus the size of the
    object it refers to when asked with the children. */
 uint32_t vcGeometryTrail_GetSize(uint32_t object, uint32_t with_children)
 {
-	uint32_t eax = 0, esi = 0, vc_geometry_trail = 0, with_children_2 = 0;
+	uint32_t own_size = 0, size = 0, vc_geometry_trail = 0, with_children_2 = 0;
 
 	vc_geometry_trail = object;
 	with_children_2 = with_children;
-	esi = vcGeometryTrail_point_count(vc_geometry_trail) * 3u * 8u + 0x14Cu;
+	own_size = vcGeometryTrail_point_count(vc_geometry_trail) * 3u * 8u + 0x14Cu;
 	if (with_children_2 == 0u)
-		return esi;
-	eax = vcObjectGetSize(vcGeometryTrail_material(vc_geometry_trail), with_children_2);
-	eax += esi;
-	return eax;
+		return own_size;
+	size = vcObjectGetSize(vcGeometryTrail_material(vc_geometry_trail), with_children_2);
+	size += own_size;
+	return size;
 }
 
 typedef volatile struct
@@ -78,7 +78,7 @@ typedef volatile struct
 uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 {
 	vcGeometryTrail_InUse_Locals *local = NULL;
-	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edx = 0, frame = 0, ignored = 0, ignored_2 = 0, newer = 0, older = 0, older_2 = 0, position = 0, position_2 = 0, time_2 = 0, time_left_ms = 0, vc_geometry_trail = 0, vc_trail_point = 0, velocity = 0;
+	uint32_t drift = 0, drift_2 = 0, eax = 0, elapsed_ms = 0, frame = 0, ignored = 0, ignored_2 = 0, newer = 0, none = 0, older = 0, older_2 = 0, position = 0, position_2 = 0, since_point_ms = 0, time_2 = 0, time_left_ms = 0, vc_geometry_trail = 0, vc_trail_point = 0, velocity = 0;
 	uint32_t stack = 0;
 	float stack_200000 = 0;
 	uint8_t t1 = 0;
@@ -108,8 +108,8 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 		return 0u;
 	}
 	time_2 = time;
-	ebp = time_2 - vcGeometryTrail_last_update(vc_geometry_trail);
-	if (ebp < vcGeometryTrail_gap_ms(vc_geometry_trail))
+	elapsed_ms = time_2 - vcGeometryTrail_last_update(vc_geometry_trail);
+	if (elapsed_ms < vcGeometryTrail_gap_ms(vc_geometry_trail))
 	{
 		g_esp = g_esp + 0x24u;
 		return 1u;
@@ -139,9 +139,9 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 	}
 	else
 	{
-		edx = time_2 - vcGeometryTrail_last_point_time(vc_geometry_trail);
-		f0 = (double)(int32_t)edx;
-		if ((int32_t)edx < 0)
+		since_point_ms = time_2 - vcGeometryTrail_last_point_time(vc_geometry_trail);
+		f0 = (double)(int32_t)since_point_ms;
+		if ((int32_t)since_point_ms < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
 		if (x87_round(1.0 / (double)vcGeometryTrail_points_per_second(vc_geometry_trail)) < x87_round(f0 * 0.001f))
 		{
@@ -157,17 +157,17 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 	}
 	if ((MEM8(vcGeometryTrail_flags_VA(vc_geometry_trail)) & 1u) != 0u)
 	{
-		f0 = (double)(int32_t)ebp;
-		if ((int32_t)ebp < 0)
+		f0 = (double)(int32_t)elapsed_ms;
+		if ((int32_t)elapsed_ms < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
 		stack_200000 = (float)x87_round(f0 * 0.001f);
 		velocity = vc_geometry_trail + 0x128u;
-		eax = frame;
+		drift = frame;
 		f1 = x87_round(FLOAT_AT(velocity + 4u) * stack_200000);
 		t2 = x87_round(FLOAT_AT(velocity + 8u) * stack_200000);
-		MEMF(eax) = (float)x87_round(FLOAT_AT(velocity) * stack_200000);
-		MEMF(eax + 4u) = (float)f1;
-		MEMF(eax + 8u) = (float)t2;
+		MEMF(drift) = (float)x87_round(FLOAT_AT(velocity) * stack_200000);
+		MEMF(drift + 4u) = (float)f1;
+		MEMF(drift + 8u) = (float)t2;
 		eax = vcGeometryTrail_newest_point(vc_geometry_trail);
 		older = vcTrailPoint_older(eax);
 		if (older != eax)
@@ -176,11 +176,11 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 			do
 			{
 				vc_trail_point = older;
-				ecx = stack;
+				drift_2 = stack;
 				eax = older;
-				f1 = x87_round((double)vcTrailPoint_position(vc_trail_point)[1] + FLOAT_AT(ecx + 4u));
-				t3 = x87_round((double)vcTrailPoint_position(vc_trail_point)[2] + FLOAT_AT(ecx + 8u));
-				vcTrailPoint_position(eax)[0] = (float)x87_round((double)vcTrailPoint_position(vc_trail_point)[0] + FLOAT_AT(ecx));
+				f1 = x87_round((double)vcTrailPoint_position(vc_trail_point)[1] + FLOAT_AT(drift_2 + 4u));
+				t3 = x87_round((double)vcTrailPoint_position(vc_trail_point)[2] + FLOAT_AT(drift_2 + 8u));
+				vcTrailPoint_position(eax)[0] = (float)x87_round((double)vcTrailPoint_position(vc_trail_point)[0] + FLOAT_AT(drift_2));
 				vcTrailPoint_position(eax)[1] = (float)f1;
 				vcTrailPoint_position(eax)[2] = (float)t3;
 				older = vcTrailPoint_older(older);
@@ -188,7 +188,7 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 		}
 	}
 	older_2 = vcTrailPoint_older(vcGeometryTrail_newest_point(vc_geometry_trail));
-	ebx = 0u;
+	none = 0u;
 	vcGeometryTrail_live_points(vc_geometry_trail) = 0;
 	if (vcTrailPoint_time_left_ms(older_2) > 0)
 	{
@@ -196,17 +196,17 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 		{
 			if (older_2 == vcGeometryTrail_newest_point(vc_geometry_trail))
 				break;
-			time_left_ms = vcTrailPoint_time_left_ms(older_2) - ebp;
+			time_left_ms = vcTrailPoint_time_left_ms(older_2) - elapsed_ms;
 			vcTrailPoint_time_left_ms(older_2) = time_left_ms;
-			if ((int32_t)ebx < (int32_t)time_left_ms)
+			if ((int32_t)none < (int32_t)time_left_ms)
 			{
 				vcGeometryTrail_live_points(vc_geometry_trail)++;
 				BoxAddPoint(eax, older_2, frame + 0xCu);
 			}
 			else
-				vcTrailPoint_time_left_ms(older_2) = ebx;
+				vcTrailPoint_time_left_ms(older_2) = none;
 			older_2 = vcTrailPoint_older(older_2);
-		} while ((int32_t)ebx < vcTrailPoint_time_left_ms(older_2));
+		} while ((int32_t)none < vcTrailPoint_time_left_ms(older_2));
 	}
 	BoxAddPoint(eax, vcGeometryTrail_newest_point(vc_geometry_trail), frame + 0xCu);
 	position_2 = vc_geometry_trail + 0x24u;
@@ -221,7 +221,7 @@ uint32_t vcGeometryTrail_InUse(uint32_t handle, uint32_t time)
 uint32_t vcGeometryTrailQueueDraw(uint32_t edx, uint32_t handle, uint32_t camera, uint32_t skip_cull)
 {
 	uint32_t zero = 0;
-	uint32_t camera_2 = 0, draw_record = 0, ebx = 0, frame = 0, vc_class = 0, vc_geometry_trail = 0, vc_geometry_trail_handle = 0;
+	uint32_t camera_2 = 0, clip_flags = 0, draw_record = 0, frame = 0, vc_class = 0, vc_geometry_trail = 0, vc_geometry_trail_handle = 0;
 
 	g_esp = g_esp - 0x60u;
 	frame = g_esp;
@@ -242,7 +242,7 @@ uint32_t vcGeometryTrailQueueDraw(uint32_t edx, uint32_t handle, uint32_t camera
 	else
 		vc_geometry_trail = vcObjectCacheData;
 	draw_record = vcGeometryTrail_live_points(vc_geometry_trail);
-	ebx = 0x7Fu;
+	clip_flags = 0x7Fu;
 	if (draw_record == 0u)
 	{
 		g_esp = g_esp + 0x60u;
@@ -257,7 +257,7 @@ uint32_t vcGeometryTrailQueueDraw(uint32_t edx, uint32_t handle, uint32_t camera
 		DrawRecord_part(draw_record) = 0u;
 		DrawRecord_sort_order(draw_record) = 0x32;
 		DrawRecord_sort_handle(draw_record) = vcGeometryTrail_material(vc_geometry_trail);
-		MEM32(draw_record + 0x54u) = ebx;
+		MEM32(draw_record + 0x54u) = clip_flags;
 		g_esp = g_esp + 0x60u;
 		return draw_record;
 	}
@@ -270,14 +270,14 @@ uint32_t vcGeometryTrailQueueDraw(uint32_t edx, uint32_t handle, uint32_t camera
 		return draw_record;
 	}
 	zero = draw_record - 2u == 0u;
-	ebx = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
+	clip_flags = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
 	draw_record = ArrayAppendSlot(edx, camera_2, 1u);
 	DrawRecord_draw(draw_record) = vcGeometryTrailDraw_VA;
 	DrawRecord_object(draw_record) = vc_geometry_trail_handle;
 	DrawRecord_part(draw_record) = 0u;
 	DrawRecord_sort_order(draw_record) = 0x32;
 	DrawRecord_sort_handle(draw_record) = vcGeometryTrail_material(vc_geometry_trail);
-	MEM32(draw_record + 0x54u) = ebx;
+	MEM32(draw_record + 0x54u) = clip_flags;
 	g_esp = g_esp + 0x60u;
 	return draw_record;
 }
@@ -286,120 +286,120 @@ uint32_t vcGeometryTrailQueueDraw(uint32_t edx, uint32_t handle, uint32_t camera
    the number it already has it only empties them. */
 uint32_t vcGeometryTrailSetPointCount(uint32_t handle, uint32_t count)
 {
-	uint32_t eax = 0, ecx = 0, edi = 0, edx = 0, point_count = 0, points = 0, vc_geometry_trail = 0;
+	uint32_t offset = 0, offset_2 = 0, old_points = 0, point = 0, point_count = 0, points = 0, points_left = 0, points_left_2 = 0, points_left_3 = 0, result = 0, ring_bytes = 0, ring_size = 0, vc_geometry_trail = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
-	eax = handle;
-	if (eax != vcObjectCacheHandle)
+	result = handle;
+	if (result != vcObjectCacheHandle)
 	{
-		if (eax == 0u || (eax & ~0xFFFFFFu) != 0u)
+		if (result == 0u || (result & ~0xFFFFFFu) != 0u)
 			vc_geometry_trail = 0u;
 		else
 		{
-			vcObjectCacheHandle = eax;
-			eax = MEM32((eax & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(eax >> 16)));
-			vcObjectCacheData = eax;
-			vc_geometry_trail = eax;
+			vcObjectCacheHandle = result;
+			result = MEM32((result & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(result >> 16)));
+			vcObjectCacheData = result;
+			vc_geometry_trail = result;
 		}
 	}
 	else
 		vc_geometry_trail = vcObjectCacheData;
 	point_count = count;
 	if (point_count == 0u)
-		return eax;
+		return result;
 	if ((int32_t)point_count > 0x7F)
 		point_count = 0x7Fu;
-	edi = point_count + 1u;
+	ring_size = point_count + 1u;
 	if ((uint32_t)vcGeometryTrail_point_count(vc_geometry_trail) == point_count)
 	{
-		if ((int32_t)edi > 0)
+		if ((int32_t)ring_size > 0)
 		{
-			eax = 0u;
+			offset = 0u;
 			do
 			{
-				MEM32(eax + vcGeometryTrail_points(vc_geometry_trail) + 0xCu) = 0u;
-				eax += 0x18u;
-				t1 = edi;
-				edi = t1 - 1u;
+				MEM32(offset + vcGeometryTrail_points(vc_geometry_trail) + 0xCu) = 0u;
+				offset += 0x18u;
+				t1 = ring_size;
+				ring_size = t1 - 1u;
 			} while (t1 != 1u);
 		}
-		eax = vcGeometryTrail_points(vc_geometry_trail);
-		vcGeometryTrail_newest_point(vc_geometry_trail) = eax;
-		return eax;
+		result = vcGeometryTrail_points(vc_geometry_trail);
+		vcGeometryTrail_newest_point(vc_geometry_trail) = result;
+		return result;
 	}
-	edx = vcGeometryTrail_points(vc_geometry_trail);
-	g_edx = edx;
-	x86_call(crt_free, 0x0013C38Du, 1, edx);
-	edx = g_edx;
-	g_edx = edx;
-	x86_call(crt_calloc, 0x0013C395u, 2, edi, 0x18u);
+	old_points = vcGeometryTrail_points(vc_geometry_trail);
+	g_edx = old_points;
+	x86_call(crt_free, 0x0013C38Du, 1, old_points);
+	old_points = g_edx;
+	g_edx = old_points;
+	x86_call(crt_calloc, 0x0013C395u, 2, ring_size, 0x18u);
 	points = g_eax;
 	vcGeometryTrail_points(vc_geometry_trail) = points;
 	vcGeometryTrail_point_count(vc_geometry_trail) = point_count;
-	if ((int32_t)edi <= 0)
+	if ((int32_t)ring_size <= 0)
 	{
 		points = vcGeometryTrail_points(vc_geometry_trail);
-		edx = (edi * 3u) << 3;
-		MEM32(edx + points - 8u) = points;
-		eax = edi - 1u;
-		if ((int32_t)eax <= 0)
+		ring_bytes = (ring_size * 3u) << 3;
+		MEM32(ring_bytes + points - 8u) = points;
+		points_left = ring_size - 1u;
+		if ((int32_t)points_left <= 0)
 		{
 			points = vcGeometryTrail_points(vc_geometry_trail);
-			vcTrailPoint_older(points) = edx + points - 0x18u;
+			vcTrailPoint_older(points) = ring_bytes + points - 0x18u;
 			points = vcGeometryTrail_points(vc_geometry_trail);
 			vcGeometryTrail_newest_point(vc_geometry_trail) = points;
 			return points;
 		}
-		ecx = (eax * 3u) << 3;
-		edi = eax;
+		offset_2 = (points_left * 3u) << 3;
+		points_left_2 = points_left;
 		do
 		{
-			eax = vcGeometryTrail_points(vc_geometry_trail) + ecx;
-			ecx -= 0x18u;
-			t2 = edi;
-			edi = t2 - 1u;
-			MEM32(eax + 0x14u) = eax - 0x18u;
+			point = vcGeometryTrail_points(vc_geometry_trail) + offset_2;
+			offset_2 -= 0x18u;
+			t2 = points_left_2;
+			points_left_2 = t2 - 1u;
+			MEM32(point + 0x14u) = point - 0x18u;
 		} while (t2 != 1u);
 		points = vcGeometryTrail_points(vc_geometry_trail);
-		vcTrailPoint_older(points) = edx + points - 0x18u;
+		vcTrailPoint_older(points) = ring_bytes + points - 0x18u;
 		points = vcGeometryTrail_points(vc_geometry_trail);
 		vcGeometryTrail_newest_point(vc_geometry_trail) = points;
 		return points;
 	}
-	ecx = 0u;
-	edx = edi;
+	offset_2 = 0u;
+	points_left_3 = ring_size;
 	do
 	{
-		eax = vcGeometryTrail_points(vc_geometry_trail) + ecx;
-		ecx += 0x18u;
-		t3 = edx;
-		edx = t3 - 1u;
-		MEM32(eax + 0x10u) = eax + 0x18u;
+		point = vcGeometryTrail_points(vc_geometry_trail) + offset_2;
+		offset_2 += 0x18u;
+		t3 = points_left_3;
+		points_left_3 = t3 - 1u;
+		MEM32(point + 0x10u) = point + 0x18u;
 	} while (t3 != 1u);
 	points = vcGeometryTrail_points(vc_geometry_trail);
-	edx = (edi * 3u) << 3;
-	MEM32(edx + points - 8u) = points;
-	eax = edi - 1u;
-	if ((int32_t)eax <= 0)
+	ring_bytes = (ring_size * 3u) << 3;
+	MEM32(ring_bytes + points - 8u) = points;
+	points_left = ring_size - 1u;
+	if ((int32_t)points_left <= 0)
 	{
 		points = vcGeometryTrail_points(vc_geometry_trail);
-		vcTrailPoint_older(points) = edx + points - 0x18u;
+		vcTrailPoint_older(points) = ring_bytes + points - 0x18u;
 		points = vcGeometryTrail_points(vc_geometry_trail);
 		vcGeometryTrail_newest_point(vc_geometry_trail) = points;
 		return points;
 	}
-	ecx = (eax * 3u) << 3;
-	edi = eax;
+	offset_2 = (points_left * 3u) << 3;
+	points_left_2 = points_left;
 	do
 	{
-		eax = vcGeometryTrail_points(vc_geometry_trail) + ecx;
-		ecx -= 0x18u;
-		t2 = edi;
-		edi = t2 - 1u;
-		MEM32(eax + 0x14u) = eax - 0x18u;
+		point = vcGeometryTrail_points(vc_geometry_trail) + offset_2;
+		offset_2 -= 0x18u;
+		t2 = points_left_2;
+		points_left_2 = t2 - 1u;
+		MEM32(point + 0x14u) = point - 0x18u;
 	} while (t2 != 1u);
 	points = vcGeometryTrail_points(vc_geometry_trail);
-	vcTrailPoint_older(points) = edx + points - 0x18u;
+	vcTrailPoint_older(points) = ring_bytes + points - 0x18u;
 	points = vcGeometryTrail_points(vc_geometry_trail);
 	vcGeometryTrail_newest_point(vc_geometry_trail) = points;
 	return points;
@@ -409,16 +409,16 @@ uint32_t vcGeometryTrailSetPointCount(uint32_t handle, uint32_t count)
    in the update queue. A trail effect's start and a heavy shot call it. */
 void SceneObjectResetPointList(uint32_t handle)
 {
-	uint32_t eax = 0, point_count = 0, vc_class = 0, vc_geometry_trail = 0, vc_geometry_trail_handle = 0;
+	uint32_t now = 0, point_count = 0, vc_class = 0, vc_geometry_trail = 0, vc_geometry_trail_handle = 0;
 
 	vc_geometry_trail_handle = handle;
 	if (vc_geometry_trail_handle == vcObjectCacheHandle)
 	{
 		vc_geometry_trail = vcObjectCacheData;
-		eax = vcGameTime;
+		now = vcGameTime;
 		point_count = vcGeometryTrail_point_count(vc_geometry_trail);
-		vcGeometryTrail_last_update(vc_geometry_trail) = eax;
-		vcGeometryTrail_last_point_time(vc_geometry_trail) = eax;
+		vcGeometryTrail_last_update(vc_geometry_trail) = now;
+		vcGeometryTrail_last_point_time(vc_geometry_trail) = now;
 		vcGeometryTrailSetPointCount(vc_geometry_trail_handle, point_count);
 		vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[0] = vcSceneObject_position(vc_geometry_trail)[0];
 		vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[1] = vcSceneObject_position(vc_geometry_trail)[1];
@@ -430,10 +430,10 @@ void SceneObjectResetPointList(uint32_t handle)
 	if (vc_geometry_trail_handle == 0u || (vc_geometry_trail_handle & ~0xFFFFFFu) != 0u)
 	{
 		vc_geometry_trail = 0u;
-		eax = vcGameTime;
+		now = vcGameTime;
 		point_count = vcGeometryTrail_point_count(vc_geometry_trail);
-		vcGeometryTrail_last_update(vc_geometry_trail) = eax;
-		vcGeometryTrail_last_point_time(vc_geometry_trail) = eax;
+		vcGeometryTrail_last_update(vc_geometry_trail) = now;
+		vcGeometryTrail_last_point_time(vc_geometry_trail) = now;
 		vcGeometryTrailSetPointCount(vc_geometry_trail_handle, point_count);
 		vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[0] = vcSceneObject_position(vc_geometry_trail)[0];
 		vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[1] = vcSceneObject_position(vc_geometry_trail)[1];
@@ -446,10 +446,10 @@ void SceneObjectResetPointList(uint32_t handle)
 	vcObjectCacheHandle = vc_geometry_trail_handle;
 	vc_geometry_trail = MEM32((vc_geometry_trail_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 	vcObjectCacheData = vc_geometry_trail;
-	eax = vcGameTime;
+	now = vcGameTime;
 	point_count = vcGeometryTrail_point_count(vc_geometry_trail);
-	vcGeometryTrail_last_update(vc_geometry_trail) = eax;
-	vcGeometryTrail_last_point_time(vc_geometry_trail) = eax;
+	vcGeometryTrail_last_update(vc_geometry_trail) = now;
+	vcGeometryTrail_last_point_time(vc_geometry_trail) = now;
 	vcGeometryTrailSetPointCount(vc_geometry_trail_handle, point_count);
 	vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[0] = vcSceneObject_position(vc_geometry_trail)[0];
 	vcTrailPoint_position(vcGeometryTrail_newest_point(vc_geometry_trail))[1] = vcSceneObject_position(vc_geometry_trail)[1];
@@ -491,15 +491,15 @@ uint32_t vcGeometryTrailSetMaterial(uint32_t ecx, uint32_t handle, uint32_t obje
    (vcGeometryTrailSetPointCount) and copies the scene object part. */
 uint32_t vcGeometryTrail_Copy(uint32_t handle, uint32_t source)
 {
-	uint32_t edx = 0, vc_class = 0, vc_geometry_trail = 0, vc_geometry_trail_2 = 0, vc_geometry_trail_4 = 0, vc_geometry_trail_handle = 0;
+	uint32_t none = 0, vc_class = 0, vc_geometry_trail = 0, vc_geometry_trail_2 = 0, vc_geometry_trail_4 = 0, vc_geometry_trail_handle = 0;
 	uint32_t source_2 = 0;
 
 	source_2 = source;
 	vc_geometry_trail_handle = handle;
-	edx = 0u;
+	none = 0u;
 	if (vc_geometry_trail_handle != vcObjectCacheHandle)
 	{
-		if (vc_geometry_trail_handle == edx || (vc_geometry_trail_handle & ~0xFFFFFFu) != 0u)
+		if (vc_geometry_trail_handle == none || (vc_geometry_trail_handle & ~0xFFFFFFu) != 0u)
 			vc_geometry_trail = 0u;
 		else
 		{
@@ -513,11 +513,11 @@ uint32_t vcGeometryTrail_Copy(uint32_t handle, uint32_t source)
 		vc_geometry_trail = vcObjectCacheData;
 	vc_geometry_trail_2 = source;
 	x86_rep_movs32(vc_geometry_trail, vc_geometry_trail_2, 0x4Du);
-	vcGeometryTrail_newest_point(vc_geometry_trail) = edx;
-	vcGeometryTrail_points(vc_geometry_trail) = edx;
-	vcGeometryTrail_material(vc_geometry_trail) = edx;
-	vcGeometryTrail_point_count(vc_geometry_trail) = edx;
-	vcGeometryTrail_live_points(vc_geometry_trail) = edx;
+	vcGeometryTrail_newest_point(vc_geometry_trail) = none;
+	vcGeometryTrail_points(vc_geometry_trail) = none;
+	vcGeometryTrail_material(vc_geometry_trail) = none;
+	vcGeometryTrail_point_count(vc_geometry_trail) = none;
+	vcGeometryTrail_live_points(vc_geometry_trail) = none;
 	vcGeometryTrailSetMaterial(vc_class, vc_geometry_trail_handle, vcGeometryTrail_material(vc_geometry_trail_2));
 	vc_geometry_trail_4 = source_2;
 	vcGeometryTrailSetPointCount(vc_geometry_trail_handle, vcGeometryTrail_point_count(vc_geometry_trail_4));
@@ -527,10 +527,13 @@ uint32_t vcGeometryTrail_Copy(uint32_t handle, uint32_t source)
 
 typedef volatile struct
 {
-	uint32_t at_0[5];
+	uint32_t at_0[2];
+	uint32_t name_word;
+	uint32_t descriptor_word;
+	uint32_t at_10;
 	uint8_t gap_14[16];
-	uint16_t at_24;
-	uint8_t at_26;
+	uint16_t file_tag;
+	uint8_t descriptor_word_2;
 	uint8_t gap_27[1];
 	uint32_t at_28;
 	uint8_t gap_2C[4];
@@ -550,22 +553,22 @@ typedef volatile struct
 uint32_t vcGeometryTrail_Register(void)
 {
 	vcGeometryTrail_Register_Locals *local = NULL;
-	uint16_t ecx_2 = 0;
-	uint32_t ecx = 0, edx = 0, frame = 0;
+	uint16_t file_tag = 0;
+	uint32_t descriptor_word = 0, frame = 0, name_word = 0;
 
 	g_esp = g_esp - 0x84u;
 	frame = g_esp;
 	local = (vcGeometryTrail_Register_Locals *)XBOX_PTR(frame);
-	edx = MEM32(VcGeometryTrailText_VA + 0x8u);
+	descriptor_word = MEM32(VcGeometryTrailText_VA + 0x8u);
 	x86_rep_stos32(frame, 0u, 0x17u);
-	ecx = MEM32(VcGeometryTrailText_VA + 0x4u);
+	name_word = MEM32(VcGeometryTrailText_VA + 0x4u);
 	local->at_30[0] = 0u;
 	local->at_0[1] = MEM32(VcGeometryTrailText_VA);
-	local->at_0[4] = MEM32(VcGeometryTrailText_VA + 0xCu);
-	local->at_0[2] = ecx;
-	ecx_2 = MEM16(vcGeometryTrailFileTag_VA);
-	local->at_0[3] = edx;
-	edx = (edx & ~0xFFu) | MEM8(vcGeometryTrailFileTag_VA + 0x2u);
+	local->at_10 = MEM32(VcGeometryTrailText_VA + 0xCu);
+	local->name_word = name_word;
+	file_tag = MEM16(vcGeometryTrailFileTag_VA);
+	local->descriptor_word = descriptor_word;
+	descriptor_word = (descriptor_word & ~0xFFu) | MEM8(vcGeometryTrailFileTag_VA + 0x2u);
 	local->at_30[3] = MultiSubObjectCollectChanged_VA;
 	local->at_4C[2] = vcGeometryTrail_GetSize_VA;
 	local->at_30[1] = vcGeometryTrail_Create_VA;
@@ -574,8 +577,8 @@ uint32_t vcGeometryTrail_Register(void)
 	local->at_30[4] = vcDefault_ReturnOne_VA;
 	local->at_4C[1] = vcGeometryTrail_InUse_VA;
 	local->at_0[0] = 0xDu;
-	local->at_24 = ecx_2;
-	local->at_26 = edx;
+	local->file_tag = file_tag;
+	local->descriptor_word_2 = descriptor_word;
 	local->at_28 = 1u;
 	vcRegisterClass(frame, 0x100u);
 	x86_rep_stos32(frame + 0x5Cu, 0u, 0xAu);
@@ -584,7 +587,7 @@ uint32_t vcGeometryTrail_Register(void)
 	local->at_6C = 0u;
 	vcSceneObjectRegisterType(0xDu, frame + 0x5Cu);
 	g_esp = g_esp + 0x84u;
-	return edx;
+	return descriptor_word;
 }
 
 typedef volatile struct
@@ -626,20 +629,24 @@ typedef volatile struct
 	uint8_t gap_100[4];
 	uint32_t at_104[2];
 	uint8_t gap_10C[12];
-	uint32_t at_118[3];
+	uint32_t color;
+	uint32_t at_11C[2];
 	uint8_t gap_124[12];
-	uint32_t at_130[3];
+	uint32_t color_2;
+	uint32_t at_134[2];
 	uint8_t gap_13C[6108];
-	uint32_t at_1918[3];
+	uint32_t color_3;
+	uint32_t at_191C[2];
 	uint8_t gap_1924[12];
-	uint32_t at_1930[3];
+	uint32_t color_4;
+	uint32_t at_1934[2];
 } vcGeometryTrailDraw_Locals;
 
 /* The draw function vcGeometryTrailQueueDraw puts in a vcGeometryTrail's draw slot. */
 uint32_t vcGeometryTrailDraw(uint32_t camera, uint32_t item)
 {
 	vcGeometryTrailDraw_Locals *local = NULL;
-	uint32_t camera_2 = 0, camera_3 = 0, camera_4 = 0, color = 0, color_2 = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, vc_object_cache_data = 0, vertices = 0;
+	uint32_t camera_2 = 0, camera_3 = 0, camera_4 = 0, camera_rotation = 0, color = 0, color_2 = 0, color_3 = 0, cull_mode = 0, distance_fade = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, fade_elapsed = 0, fade_elapsed_2 = 0, fade_ms = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, life_ms = 0, live_points = 0, object = 0, point = 0, point_2 = 0, points_left = 0, result = 0, texture_coord = 0, texture_coord_2 = 0, time_left_ms = 0, time_left_ms_2 = 0, trail = 0, vc_object_cache_data = 0, vertex = 0, vertex_2 = 0, vertex_bytes = 0, vertex_count = 0, vertices = 0;
 	uint32_t camera_6 = 0;
 	uint32_t t26 = 0;
 	double f0 = 0, f1 = 0, length = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0, t9 = 0, t10 = 0, t11 = 0, t12 = 0, t13 = 0, t14 = 0, t15 = 0, t16 = 0, t17 = 0, t18 = 0, t19 = 0, t20 = 0, t21 = 0, t22 = 0, t23 = 0, t24 = 0, t25 = 0, t27 = 0, t28 = 0, t29 = 0, t30 = 0;
@@ -660,21 +667,21 @@ uint32_t vcGeometryTrailDraw(uint32_t camera, uint32_t item)
 			vcObjectCacheData = vc_object_cache_data;
 			local->at_88[0] = vc_object_cache_data;
 		}
-		esi = local->at_88[0];
+		trail = local->at_88[0];
 	}
 	else
 	{
-		esi = vcObjectCacheData;
-		local->at_88[0] = esi;
+		trail = vcObjectCacheData;
+		local->at_88[0] = trail;
 	}
-	edi = MEM32(esi + 0x110u);
-	edx = MEM32(esi + 0x108u);
+	point = MEM32(trail + 0x110u);
+	live_points = MEM32(trail + 0x108u);
 	local->at_78[0] = frame + 0x10Cu;
-	eax = MEM32(esi + 0xF8u);
-	local->at_78[2] = edi;
-	local->at_88[1] = edx;
+	distance_fade = MEM32(trail + 0xF8u);
+	local->at_78[2] = point;
+	local->at_88[1] = live_points;
 	local->at_78[1] = frame + 0x190Cu;
-	if (eax == 0u)
+	if (distance_fade == 0u)
 		local->at_84.u = 0x437F0000u;
 	else
 	{
@@ -687,44 +694,44 @@ uint32_t vcGeometryTrailDraw(uint32_t camera, uint32_t item)
 		MEMF(eax) = (float)x87_round((double)Camera_position(camera_3)[0] - FLOAT_AT(ecx));
 		MEMF(eax + 4u) = (float)f1;
 		MEMF(eax + 8u) = (float)t1;
-		eax = frame + 0x30u;
-		length = Vector3Length(eax);
+		result = frame + 0x30u;
+		length = Vector3Length(result);
 		local->at_14.f = (float)length;
-		t2 = FLOAT_AT(esi + 0xFCu);
-		eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(length, t2, 0u);
+		t2 = FLOAT_AT(trail + 0xFCu);
+		result = (result & ~0xFFFFu) | (uint16_t)x87_status(length, t2, 0u);
 		if (length < t2)
 		{
 			g_esp = g_esp + 0x3110u;
-			return eax;
+			return result;
 		}
-		if (x87_float(local->at_14.u) > FLOAT_AT(esi + 0x100u))
+		if (x87_float(local->at_14.u) > FLOAT_AT(trail + 0x100u))
 			local->at_84.u = 0x437F0000u;
 		else
-			local->at_84.f = (float)x87_round(x87_round(x87_round(x87_float(local->at_14.u) - FLOAT_AT(esi + 0xFCu)) / x87_round(FLOAT_AT(esi + 0x100u) - FLOAT_AT(esi + 0xFCu))) * 255.0);
+			local->at_84.f = (float)x87_round(x87_round(x87_round(x87_float(local->at_14.u) - FLOAT_AT(trail + 0xFCu)) / x87_round(FLOAT_AT(trail + 0x100u) - FLOAT_AT(trail + 0xFCu))) * 255.0);
 	}
-	eax = x87_ftol(x87_float(local->at_84.u)) << 24;
-	local->at_A4[0] = eax;
+	result = x87_ftol(x87_float(local->at_84.u)) << 24;
+	local->at_A4[0] = result;
 	if ((int32_t)local->at_88[1] < 1)
 	{
 		g_esp = g_esp + 0x3110u;
-		return eax;
+		return result;
 	}
-	eax = MEM32(esi + 0xE8u);
-	local->at_3C = eax;
+	fade_ms = MEM32(trail + 0xE8u);
+	local->at_3C = fade_ms;
 	f0 = (double)(int32_t)local->at_3C;
-	local->at_A4[2] = eax;
-	if ((int32_t)eax < 0)
+	local->at_A4[2] = fade_ms;
+	if ((int32_t)fade_ms < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
 	f0 = x87_round(x87_float(local->at_84.u) / f0);
-	edx = MEM32(esi + 0xE4u);
-	local->at_98 = MEM32(esi + 0xF0u);
+	life_ms = MEM32(trail + 0xE4u);
+	local->at_98 = MEM32(trail + 0xF0u);
 	local->at_B0[0] = (float)f0;
-	f0 = (double)(int32_t)MEM32(esi + 0xE4u);
-	if ((int32_t)edx < 0)
+	f0 = (double)(int32_t)MEM32(trail + 0xE4u);
+	if ((int32_t)life_ms < 0)
 		f0 = x87_round(f0 + 4.2949673e+09f);
-	MEM32(edi) = MEM32(esi + 0x24u);
-	MEM32(edi + 4u) = MEM32(esi + 0x28u);
-	MEM32(edi + 8u) = MEM32(esi + 0x2Cu);
+	MEM32(point) = MEM32(trail + 0x24u);
+	MEM32(point + 4u) = MEM32(trail + 0x28u);
+	MEM32(point + 8u) = MEM32(trail + 0x2Cu);
 	local->at_40.u = frame + 0x24u;
 	local->at_B0[1] = (float)x87_round(1.0 / f0);
 	ebx = local->at_78[2];
@@ -735,11 +742,11 @@ uint32_t vcGeometryTrailDraw(uint32_t camera, uint32_t item)
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - (double)Camera_position(camera_4)[0]);
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t3;
-	eax = camera_6 + 0xCu;
-	local->at_94.u = eax;
-	Matrix3x3MultiplyVectorTransposed(frame + 8u, eax, frame + 0x24u, &ignored, &ignored_2);
-	edi = MEM32(edi + 0x14u);
-	local->at_78[2] = edi;
+	camera_rotation = camera_6 + 0xCu;
+	local->at_94.u = camera_rotation;
+	Matrix3x3MultiplyVectorTransposed(frame + 8u, camera_rotation, frame + 0x24u, &ignored, &ignored_2);
+	point = MEM32(point + 0x14u);
+	local->at_78[2] = point;
 	local->at_40.u = frame + 0x24u;
 	ebx = local->at_78[2];
 	camera_4 = camera_6;
@@ -801,23 +808,23 @@ uint32_t vcGeometryTrailDraw(uint32_t camera, uint32_t item)
 		MEMF(eax + 8u) = (float)t8;
 	}
 	color = ColorGetPackedVertexColor();
-	ColorAveragePacked(MEM32(esi + 0x118u), color, &color, &ignored_2, &ignored_3);
-	ecx = local->at_A4[2];
+	ColorAveragePacked(MEM32(trail + 0x118u), color, &color, &ignored_2, &ignored_3);
+	fade_elapsed_2 = local->at_A4[2];
 	color_2 = color;
-	eax = MEM32(edi + 0xCu);
+	time_left_ms = MEM32(point + 0xCu);
 	local->at_40.u = color_2;
-	if (ecx <= eax)
-		edx = local->at_A4[0];
+	if (fade_elapsed_2 <= time_left_ms)
+		color_3 = local->at_A4[0];
 	else
 	{
-		ecx -= eax;
-		local->at_3C = ecx;
+		fade_elapsed_2 -= time_left_ms;
+		local->at_3C = fade_elapsed_2;
 		f0 = (double)(int32_t)local->at_3C;
-		if ((int32_t)ecx < 0)
+		if ((int32_t)fade_elapsed_2 < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
-		edx = x87_ftol(x87_round(x87_float(local->at_84.u) - x87_round(f0 * (double)local->at_B0[0]))) << 24;
+		color_3 = x87_ftol(x87_round(x87_float(local->at_84.u) - x87_round(f0 * (double)local->at_B0[0]))) << 24;
 	}
-	edx |= color_2;
+	color_3 |= color_2;
 	local->at_14.u = frame + 0x44u;
 	local->at_4.u = frame + 8u;
 	ebx = local->at_4.u;
@@ -838,16 +845,16 @@ uint32_t vcGeometryTrailDraw(uint32_t camera, uint32_t item)
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) - FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t10;
-	esi = frame + 0x124u;
-	edi = frame + 0x1924u;
-	local->at_118[0] = edx;
-	local->at_1918[0] = edx;
-	local->at_118[1] = 0u;
-	local->at_1918[1] = 0u;
-	local->at_118[2] = 0u;
-	local->at_1918[2] = 0u;
-	local->at_78[0] = esi;
-	local->at_78[1] = edi;
+	vertex = frame + 0x124u;
+	vertex_2 = frame + 0x1924u;
+	local->color = color_3;
+	local->color_3 = color_3;
+	local->at_11C[0] = 0u;
+	local->at_191C[0] = 0u;
+	local->at_11C[1] = 0u;
+	local->at_191C[1] = 0u;
+	local->at_78[0] = vertex;
+	local->at_78[1] = vertex_2;
 	local->at_14.u = frame + 0x44u;
 	local->at_4.u = frame + 8u;
 	ebx = local->at_4.u;
@@ -871,26 +878,26 @@ uint32_t vcGeometryTrailDraw(uint32_t camera, uint32_t item)
 	ecx = local->at_44[0].u;
 	local->at_FC = local->at_50.u;
 	eax = local->at_18[1];
-	local->at_130[0] = edx;
-	local->at_1930[0] = edx;
+	local->color_2 = color_3;
+	local->color_4 = color_3;
 	edx = local->at_44[1].u;
 	local->at_EC[1] = ecx;
 	ecx = local->at_58.u;
 	local->at_8[1] = eax;
-	eax = local->at_88[1];
+	points_left = local->at_88[1];
 	local->at_EC[2] = edx;
 	edx = local->at_18[0];
 	local->at_104[0] = ecx;
 	ecx = local->at_18[2];
-	local->at_130[1] = 0u;
-	local->at_1930[1] = 0u;
-	local->at_130[2] = 0x3F800000u;
-	local->at_1930[2] = 0x3F800000u;
+	local->at_134[0] = 0u;
+	local->at_1934[0] = 0u;
+	local->at_134[1] = 0x3F800000u;
+	local->at_1934[1] = 0x3F800000u;
 	local->at_14.u = 2u;
 	local->at_8[0] = edx;
 	local->at_8[2] = ecx;
 	local->at_4.u = 0x3F800000u;
-	if ((int32_t)eax > 1)
+	if ((int32_t)points_left > 1)
 	{
 		local->at_104[1] = frame + 0x24u;
 		local->at_B8[2] = local->at_94.u;
@@ -907,16 +914,16 @@ uint32_t vcGeometryTrailDraw(uint32_t camera, uint32_t item)
 		local->at_B8[5] = frame + 0x44u;
 		local->at_88[2] = frame + 8u;
 		local->at_5C = frame + 0x50u;
-		eax--;
+		points_left--;
 		local->at_3C = frame + 8u;
-		local->at_88[1] = eax;
-		local->at_14.u = eax * 2u + 2u;
+		local->at_88[1] = points_left;
+		local->at_14.u = points_left * 2u + 2u;
 		do
 		{
-			edx = MEM32(local->at_78[2] + 0x14u);
-			f0 = (double)(int32_t)MEM32(edx + 0xCu);
+			point_2 = MEM32(local->at_78[2] + 0x14u);
+			f0 = (double)(int32_t)MEM32(point_2 + 0xCu);
 			ecx = local->at_88[0];
-			local->at_78[2] = edx;
+			local->at_78[2] = point_2;
 			local->at_94.f = (float)x87_round(x87_round(2.0 - x87_round(f0 * (double)local->at_B0[1])) * FLOAT_AT(ecx + 0x11Cu));
 			ebx = local->at_78[2];
 			camera_4 = camera_6;
@@ -982,7 +989,7 @@ uint32_t vcGeometryTrailDraw(uint32_t camera, uint32_t item)
 				MEMF(eax + 4u) = (float)f1;
 				MEMF(eax + 8u) = (float)t21;
 			}
-			ecx = local->at_A4[2];
+			fade_elapsed_2 = local->at_A4[2];
 			f0 = x87_round(x87_float(local->at_60[0].u) + x87_float(local->at_EC[1]));
 			local->at_4C = 0u;
 			local->at_54 = 0u;
@@ -990,23 +997,23 @@ uint32_t vcGeometryTrailDraw(uint32_t camera, uint32_t item)
 			local->at_44[1].f = (float)x87_round(x87_round(x87_float(local->at_60[1].u) + x87_float(local->at_EC[2])) * 0.5);
 			local->at_50.f = (float)x87_round(x87_round(x87_float(local->at_6C.u) + x87_float(local->at_FC)) * 0.5);
 			local->at_58.f = (float)x87_round(x87_round(x87_float(local->at_74.u) + x87_float(local->at_104[0])) * 0.5);
-			eax = MEM32(edx + 0xCu);
-			if (ecx <= eax)
-				edx = local->at_A4[0];
+			time_left_ms = MEM32(point_2 + 0xCu);
+			if (fade_elapsed_2 <= time_left_ms)
+				color_3 = local->at_A4[0];
 			else
 			{
-				ecx -= eax;
-				local->at_9C[0].u = ecx;
+				fade_elapsed_2 -= time_left_ms;
+				local->at_9C[0].u = fade_elapsed_2;
 				f0 = (double)(int32_t)local->at_9C[0].u;
-				if ((int32_t)ecx < 0)
+				if ((int32_t)fade_elapsed_2 < 0)
 					f0 = x87_round(f0 + 4.2949673e+09f);
-				edx = x87_ftol(x87_round(x87_float(local->at_84.u) - x87_round(f0 * (double)local->at_B0[0]))) << 24;
+				color_3 = x87_ftol(x87_round(x87_float(local->at_84.u) - x87_round(f0 * (double)local->at_B0[0]))) << 24;
 			}
-			edi += 0x18u;
-			edx |= local->at_40.u;
-			esi += 0x18u;
-			local->at_78[0] = esi;
-			local->at_78[1] = edi;
+			vertex_2 += 0x18u;
+			color_3 |= local->at_40.u;
+			vertex += 0x18u;
+			local->at_78[0] = vertex;
+			local->at_78[1] = vertex_2;
 			ebx = local->at_B8[9];
 			ecx = local->at_B8[1];
 			eax = local->at_78[0];
@@ -1024,16 +1031,16 @@ uint32_t vcGeometryTrailDraw(uint32_t camera, uint32_t item)
 			MEMF(eax + 4u) = (float)f1;
 			MEMF(eax + 8u) = (float)t23;
 			eax = local->at_4.u;
-			MEM32(esi + 0xCu) = edx;
-			MEM32(edi + 0xCu) = edx;
-			MEM32(esi + 0x10u) = eax;
-			MEM32(edi + 0x10u) = eax;
-			MEM32(esi + 0x14u) = 0u;
-			MEM32(edi + 0x14u) = 0u;
-			edi += 0x18u;
-			esi += 0x18u;
-			local->at_78[0] = esi;
-			local->at_78[1] = edi;
+			MEM32(vertex + 0xCu) = color_3;
+			MEM32(vertex_2 + 0xCu) = color_3;
+			MEM32(vertex + 0x10u) = eax;
+			MEM32(vertex_2 + 0x10u) = eax;
+			MEM32(vertex + 0x14u) = 0u;
+			MEM32(vertex_2 + 0x14u) = 0u;
+			vertex_2 += 0x18u;
+			vertex += 0x18u;
+			local->at_78[0] = vertex;
+			local->at_78[1] = vertex_2;
 			ebx = local->at_88[2];
 			ecx = local->at_B8[5];
 			eax = local->at_78[0];
@@ -1052,50 +1059,50 @@ uint32_t vcGeometryTrailDraw(uint32_t camera, uint32_t item)
 			MEMF(eax + 8u) = (float)t25;
 			ecx = local->at_60[0].u;
 			f0 = x87_round(x87_float(local->at_4.u) + 1.0);
-			MEM32(esi + 0xCu) = edx;
-			MEM32(edi + 0xCu) = edx;
-			edx = local->at_4.u;
+			MEM32(vertex + 0xCu) = color_3;
+			MEM32(vertex_2 + 0xCu) = color_3;
+			texture_coord_2 = local->at_4.u;
 			local->at_4.f = (float)f0;
-			eax = edx;
-			MEM32(esi + 0x10u) = edx;
+			texture_coord = texture_coord_2;
+			MEM32(vertex + 0x10u) = texture_coord_2;
 			edx = local->at_60[1].u;
-			MEM32(edi + 0x10u) = eax;
-			MEM32(esi + 0x14u) = 0x3F800000u;
-			MEM32(edi + 0x14u) = 0x3F800000u;
+			MEM32(vertex_2 + 0x10u) = texture_coord;
+			MEM32(vertex + 0x14u) = 0x3F800000u;
+			MEM32(vertex_2 + 0x14u) = 0x3F800000u;
 			local->at_FC = local->at_6C.u;
 			eax = local->at_18[1];
 			local->at_EC[1] = ecx;
 			ecx = local->at_74.u;
 			local->at_8[1] = eax;
-			eax = local->at_88[1];
+			points_left = local->at_88[1];
 			local->at_EC[2] = edx;
 			edx = local->at_18[0];
 			local->at_104[0] = ecx;
 			ecx = local->at_18[2];
-			t26 = eax;
+			t26 = points_left;
 			local->at_8[0] = edx;
 			local->at_8[2] = ecx;
 			local->at_88[1] = t26 - 1u;
 		} while (t26 != 1u);
 	}
-	ecx = MEM32(local->at_78[2] + 0xCu);
-	eax = local->at_A4[2];
-	if (eax <= ecx)
-		edx = local->at_A4[0];
+	time_left_ms_2 = MEM32(local->at_78[2] + 0xCu);
+	fade_elapsed = local->at_A4[2];
+	if (fade_elapsed <= time_left_ms_2)
+		color_3 = local->at_A4[0];
 	else
 	{
-		eax -= ecx;
-		local->at_3C = eax;
+		fade_elapsed -= time_left_ms_2;
+		local->at_3C = fade_elapsed;
 		f0 = (double)(int32_t)local->at_3C;
-		if ((int32_t)eax < 0)
+		if ((int32_t)fade_elapsed < 0)
 			f0 = x87_round(f0 + 4.2949673e+09f);
-		edx = x87_ftol(x87_round(x87_float(local->at_84.u) - x87_round(f0 * (double)local->at_B0[0]))) << 24;
+		color_3 = x87_ftol(x87_round(x87_float(local->at_84.u) - x87_round(f0 * (double)local->at_B0[0]))) << 24;
 	}
-	edx |= local->at_40.u;
-	edi += 0x18u;
-	esi += 0x18u;
-	local->at_78[0] = esi;
-	local->at_78[1] = edi;
+	color_3 |= local->at_40.u;
+	vertex_2 += 0x18u;
+	vertex += 0x18u;
+	local->at_78[0] = vertex;
+	local->at_78[1] = vertex_2;
 	local->at_3C = frame + 0x44u;
 	local->at_5C = frame + 8u;
 	ebx = local->at_5C;
@@ -1117,16 +1124,16 @@ uint32_t vcGeometryTrailDraw(uint32_t camera, uint32_t item)
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t28;
 	eax = local->at_4.u;
-	MEM32(esi + 0xCu) = edx;
-	MEM32(edi + 0xCu) = edx;
-	MEM32(esi + 0x10u) = eax;
-	MEM32(edi + 0x10u) = eax;
-	MEM32(esi + 0x14u) = 0u;
-	MEM32(edi + 0x14u) = 0u;
-	edi += 0x18u;
-	esi += 0x18u;
-	local->at_78[0] = esi;
-	local->at_78[1] = edi;
+	MEM32(vertex + 0xCu) = color_3;
+	MEM32(vertex_2 + 0xCu) = color_3;
+	MEM32(vertex + 0x10u) = eax;
+	MEM32(vertex_2 + 0x10u) = eax;
+	MEM32(vertex + 0x14u) = 0u;
+	MEM32(vertex_2 + 0x14u) = 0u;
+	vertex_2 += 0x18u;
+	vertex += 0x18u;
+	local->at_78[0] = vertex;
+	local->at_78[1] = vertex_2;
 	local->at_3C = frame + 0x44u;
 	local->at_5C = frame + 8u;
 	ebx = local->at_5C;
@@ -1147,24 +1154,24 @@ uint32_t vcGeometryTrailDraw(uint32_t camera, uint32_t item)
 	MEMF(eax) = (float)x87_round(FLOAT_AT(ebx) + FLOAT_AT(ecx));
 	MEMF(eax + 4u) = (float)f1;
 	MEMF(eax + 8u) = (float)t30;
-	MEM32(esi + 0xCu) = edx;
-	MEM32(edi + 0xCu) = edx;
+	MEM32(vertex + 0xCu) = color_3;
+	MEM32(vertex_2 + 0xCu) = color_3;
 	edx = local->at_4.u;
-	MEM32(esi + 0x10u) = edx;
-	MEM32(edi + 0x10u) = edx;
-	MEM32(esi + 0x14u) = 0x3F800000u;
-	esi = local->at_14.u + 2u;
-	MEM32(edi + 0x14u) = 0x3F800000u;
-	local->at_14.u = esi;
-	vertices = VertexBufferLockSpace(2u, esi * 2u, frame);
-	edx = (esi * 3u) << 3;
+	MEM32(vertex + 0x10u) = edx;
+	MEM32(vertex_2 + 0x10u) = edx;
+	MEM32(vertex + 0x14u) = 0x3F800000u;
+	vertex_count = local->at_14.u + 2u;
+	MEM32(vertex_2 + 0x14u) = 0x3F800000u;
+	local->at_14.u = vertex_count;
+	vertices = VertexBufferLockSpace(2u, vertex_count * 2u, frame);
+	vertex_bytes = (vertex_count * 3u) << 3;
 	local->at_3C = vertices;
-	local->at_88[2] = edx;
+	local->at_88[2] = vertex_bytes;
 	local->at_5C = frame + 0x10Cu;
 	x86_rep_movs32(local->at_3C, local->at_5C, local->at_88[2] >> 2);
-	local->at_88[2] = edx;
+	local->at_88[2] = vertex_bytes;
 	local->at_5C = frame + 0x190Cu;
-	local->at_3C = vertices + edx;
+	local->at_3C = vertices + vertex_bytes;
 	x86_rep_movs32(local->at_3C, local->at_5C, local->at_88[2] >> 2);
 	DoNothing();
 	camera_2 = camera_6;
@@ -1181,15 +1188,15 @@ uint32_t vcGeometryTrailDraw(uint32_t camera, uint32_t item)
 	edi = local->at_14.u;
 	x86_call(D3DDevice_DrawVertices, 0x0014743Au, 3, 6u, local->at_0, edi);
 	x86_call(D3DDevice_DrawVertices, 0x00147449u, 3, 6u, local->at_0 + edi, edi);
-	eax = 0x901u;
+	cull_mode = 0x901u;
 	if (vcRenderStates(147) != 0x901u)
 	{
-		vcRenderStates(147) = eax;
-		x86_call(D3DDevice_SetRenderState_CullMode, 0x00147463u, 1, eax);
+		vcRenderStates(147) = cull_mode;
+		x86_call(D3DDevice_SetRenderState_CullMode, 0x00147463u, 1, cull_mode);
 	}
-	eax = WorldTransformSet(camera_2 + 0x150u);
+	result = WorldTransformSet(camera_2 + 0x150u);
 	g_esp = g_esp + 0x3110u;
-	return eax;
+	return result;
 }
 
 void vcGeometryTrail_Create_entry(void)

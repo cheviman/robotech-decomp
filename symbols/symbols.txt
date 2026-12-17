@@ -15285,7 +15285,7 @@ field   vcTerrain  2A628  index_lists  u32[64] # for each of the 64 kinds of cel
 field   vcTerrain  2A7A8  cells      u32       # the cell records, cell_count x 0x10 bytes, from calloc (a corner and a word each)
 field   vcTerrain  2A7AC  decal_manager  u32  @vcDecalMgr  # its decal manager (class 0x1F): TerrainDecalsReset (vcTerrain.c) resolves it and calls DecalMgrReset(decal_mgr, terrain)
 struct  vcSplineObject  D4  vcSceneObject      # a vcSplineObject's record (vcSplineObject_Create: 0xD4 bytes): a scene object that follows a spline
-field   vcSplineObject  BC  spline  u32        # the vcSpline it follows (SplineObjectSetSpline)
+field   vcSplineObject  BC  spline  u32        @vcSpline  # the vcSpline it follows (SplineObjectSetSpline)
 struct  vcGeometryTrail  134  vcSceneObject    # a vcGeometryTrail's record (vcGeometryTrail_Create: 0x134 bytes)
 field   vcGeometryTrail  BC  material     u32  # what it draws with (vcGeometryTrailSetMaterial); its draw binds it
 field   vcGeometryTrail  104  point_count  s32 # how many points it has room for (vcGeometryTrailSetPointCount; 24 bytes each)
@@ -34248,3 +34248,547 @@ ret  vcTextureGetFrame                            eax                     =frame
 ret  vcTextureGetFrameData                        eax                     =frame_data               # the data of the frame at a time
 ret  vcTextureGetHeight                           eax                     =height                   # the texture's height field
 ret  vcTextureGetWidth                            eax                     =width                    # the texture's width field
+
+# ======== section s-engine-fx (16-12-2026): vcDecalMgr.c, vcParticleSystem.c, vcBeamParticleSystem.c, vcGeometryTrail.c, vcLineEffect.c, vcSpline.c, vcSplineObject.c ========
+# vcBeamParticleSystem.c
+local vcBeamParticleSystem_Create 00137B29 eax allocation  # calloc(1, 0x1A0)'s result
+local vcBeamParticleSystem_Create 00137B2E esi vc_beam_particle_system  # the record it allocates and fills
+local vcBeamParticleSystem_Destroy 00137BD9 eax result  # crt_free's return, returned
+local vcBeamParticleSystem_Destroy 00137BCD edx system_handle  # the handle vcSceneObjectRemove takes
+local vcBeamParticleSystem_GetSize 00137C34 eax size  # returned: its bytes plus the drawn object's
+local vcBeamParticleSystem_GetSize 00137C22 esi own_size  # particle_capacity * 0x4C + 0x1EC
+local vcBeamParticleSystemBuildFreeList 00137E30 eax particle  # walks the particles, linking them into the free list
+local vcBeamParticleSystemBuildFreeList 00137E55 ecx particles_end  # particles + particle_capacity * 0x4C
+local vcBeamParticleSystemBuildFreeList 00137E37 edi none  # 0, stored in life_left_ms, next, live_count
+local vcBeamParticleSystemBuildFreeList 00137E61 edx next_particle  # the next array element
+local vcBeamParticleSystemQueueDraw 0013919B eax object_record  # the drawn object, resolved; DrawRecord takes its field 0x40
+local vcBeamParticleSystemQueueDraw 00139045 edi none  # 0, compared with the handle and the counts
+local vcBeamParticleSystemQueueDraw 00139113 edx layer  # BoxGetCornersByDirection's edx, ArrayAppendSlot's first argument
+param  vcBeamParticleSystemComputeBounds  eax  vc_object_cache_handle  @vcBeamParticleSystem
+local vcBeamParticleSystemComputeBounds 001391F6 esi vc_beam_particle_system  # the handle's record
+local vcBeamParticleSystemComputeBounds 00139233 eax result  # returned: particles when it has none, else the last word SceneObjectInsertBounds writes
+local vcBeamParticleSystemComputeBounds 00139251 eax longest_life_ms  # life_ms + life_spread_ms
+local vcBeamParticleSystemComputeBounds 001392BF ebx emitter_size  # &emitter_size, halved into the box's two corners
+local vcBeamParticleSystemComputeBounds 001393E7 ecx axis_offset  # 0, 4, 8 over the three axes
+local vcBeamParticleSystemSetCount 001397D7 edx old_particles  # freed before the new allocation
+local SceneObjectDeactivate 00139883 edx game_time  # vcGameTime, into last_update and last_spawn
+local SceneObjectDeactivate 001398C8 edx position_y  # position copied into last_position
+local vcBeamParticleSystemEmitParticle 00139A9F eax particle  # vcBeamParticleSystemNewParticle's eax: the position in, the particle out
+param  vcBeamParticleSystem_Load  arg0  handle  @vcBeamParticleSystem
+param  vcBeamParticleSystem_Load  arg1  file  # the reads take it
+param  vcBeamParticleSystem_Load  arg2  version  # load shape (handle, file, version, object); not read here
+param  vcBeamParticleSystem_Load  arg3  object  vcBeamParticleSystem  # the record filled from the file
+local vcBeamParticleSystem_Load 00139B81 ebx vc_beam_particle_system  # the record filled
+local vcBeamParticleSystem_Load 00139B87 esi file_2  # arg1, read from
+local vcBeamParticleSystem_Load 00139B96 ebp emitter_size  # &emitter_size (+0xF4)
+local vcBeamParticleSystem_Load 00139B9C edi emission  # &(+0x108), the emission parameters read one by one
+local vcBeamParticleSystemMoved 00139D00 eax result  # the handle, or ComputeBounds' result
+local vcBeamParticleSystem_Register 00139DCF edi class_name  # the descriptor's name, copied from VcBeamParticleSystemText
+local vcBeamParticleSystem_InUse 00138E59 eax system_flags  # vcBeamParticleSystem_flags
+local vcBeamParticleSystem_InUse 001382D2 edx since_spawn_ms  # time - last_spawn
+local vcBeamParticleSystem_InUse 001382B9 esi spawn_count  # rate * elapsed, and the loop's bound
+local vcBeamParticleSystem_InUse 00138965 eax position_z  # position[2], into the hit query's from
+local vcBeamParticleSystem_InUse 0013890D ecx position_y
+local vcBeamParticleSystem_InUse 00138ADE eax velocity_z
+local vcBeamParticleSystem_InUse 00138ADB edx velocity_y
+local vcBeamParticleSystem_InUse 00138C5A eax end_position_z
+local vcBeamParticleSystem_InUse 00138C50 edx end_position_y
+local vcBeamParticleSystem_InUse 00138DD5 ecx hit_x  # the hit point, into end_position
+local vcBeamParticleSystem_InUse 00138DDC edx hit_y
+local vcBeamParticleSystem_InUse 00138F87 ecx system_position_y  # position into last_position
+local vcBeamParticleSystem_InUse 00138F93 edx system_position_z
+local vcBeamParticleSystem_InUse 00138BD9 ecx none  # 0, the hit test's second argument
+local vcBeamParticleSystemAimBeams 00137EF6 eax result  # returned: the system, the direction or the particle's velocity
+local vcBeamParticleSystem_InUse 00138532 eax new_particle  # vcBeamParticleSystemNewParticle's eax: the position in, the particle out, 0 when full
+local vcBeamParticleSystem_InUse 0013867F eax particle_position  # next + 4: the start the particle grows from
+local vcBeamParticleSystem_InUse 00138AB0 eax hit  # SceneHitTreeRaycast's result
+local vcBeamParticleSystem_InUse 00138CFC eax hit  # the second ray's result
+local vcBeamParticleSystem_InUse 00138A35 eax from_y  # the ray's start, copied into the query
+local vcBeamParticleSystem_InUse 00138A39 ecx from_z
+local vcBeamParticleSystem_InUse 00138A44 edx direction_x  # the unit velocity, the ray's direction
+local vcBeamParticleSystem_InUse 00138A4F eax direction_y
+local vcBeamParticleSystem_InUse 00138A7C ecx direction_z
+local vcBeamParticleSystem_InUse 00138A5A edx reach  # the ray's length: the particle's length
+local vcBeamParticleSystem_InUse 00138B61 edx normal_y  # the hit's normal, copied for the dot product and the callback
+local vcBeamParticleSystem_InUse 00138B68 eax normal_z
+param  vcBeamParticleSystemBuildFreeList  esi  vc_beam_particle_system  vcBeamParticleSystem
+local vcBeamParticleSystemAimBeams 00137F4F eax offset  # the target less the particle's place
+local vcBeamParticleSystemAimBeams 00137F72 ebx offset  # normalised
+local vcBeamParticleSystemAimBeams 0013808D ebx offset
+local vcBeamParticleSystem_InUse 0013822D eax emitter_velocity  # position - last_position, per second
+local vcBeamParticleSystem_InUse 0013826D eax velocity_step  # acceleration * the step
+local vcBeamParticleSystem_InUse 0013876E ecx velocity_step
+local vcBeamParticleSystem_InUse 0013898D ecx previous_position
+local vcBeamParticleSystem_InUse 001389F8 eax start_point
+local vcBeamParticleSystem_InUse 00138B2B ebx back_direction  # the velocity, normalised and turned back
+local vcBeamParticleSystem_InUse 00138B2F eax back_direction
+local vcBeamParticleSystem_InUse 00138B9A ebx back_direction
+local vcBeamParticleSystem_InUse 00138B9E ecx normal
+local vcBeamParticleSystem_InUse 00138C89 ebx direction  # the unit velocity
+local vcBeamParticleSystem_InUse 00138C8D eax back_direction
+local vcBeamParticleSystem_InUse 00138D72 eax new_start  # where the grown beam restarts from
+local vcBeamParticleSystemQueueDraw 0013913A ebx view_direction
+local vcBeamParticleSystemQueueDraw 0013913E ecx box_corner
+local vcBeamParticleSystemComputeBounds 001392C3 eax emitter_min  # emitter_size * -0.5
+local vcBeamParticleSystemComputeBounds 001392F9 eax emitter_max  # emitter_size * 0.5
+# vcDecalMgr.c
+local vcDecalMgr_Create 0012FF38 eax allocation  # calloc(1, 0x30): the manager
+local vcDecalMgr_Create 0012FF3D esi vc_decal_mgr  # the record filled
+local vcDecalMgr_Create 0012FF54 eax allocated_groups  # calloc(8, 0x34)
+local vcDecalMgr_Create 0012FF6A eax allocated_triangles  # calloc(2500, 0x3C)
+local vcDecalMgr_Create 0012FF80 eax allocated_requests  # calloc(16, 0x14)
+local vcDecalMgr_Create 0012FF93 eax allocated_recent  # calloc(48, 0x14)
+local vcDecalMgr_Create 0013000F eax allocated_visible  # calloc(100, 2): the group's visible indices
+local vcDecalMgr_Create 00130035 eax allocated_decals  # calloc(100, 0x10)
+local vcDecalMgr_Create 0012FF3F ebx group_offset  # 0x34 per group
+local vcDecalMgr_Create 0012FF98 edi recent  # cleared
+local vcDecalMgr_Create 0012FFB9 edi triangles
+local vcDecalMgr_Create 0012FFD2 edi requests
+local vcDecalMgr_Create 00130048 edi decals
+local vcDecalMgr_Create 0012FFA0 ecx recent_words  # its byte size / 4, for the clear
+local vcDecalMgr_Create 0012FFBC ecx triangle_words
+local vcDecalMgr_Create 0012FFD8 ecx request_words
+local vcDecalMgr_Create 0013004E ecx decal_words
+local vcDecalMgr_Create 0012FFDB edx groups
+local vcDecalMgr_Create 0013002B edx groups
+local vcDecalMgr_Create 00130041 edx groups
+local vcDecalMgr_Destroy 001300D4 eax texture  # the group's first word, released
+local vcDecalMgr_Destroy 00130131 eax result  # crt_free's return, returned
+local vcDecalMgr_Destroy 001300CF edi group_offset
+local vcDecalMgr_Destroy 001300E7 edx visible  # freed
+local vcDecalMgr_Destroy 0013010C edx triangles  # freed
+local vcDecalMgr_Destroy 00130127 edx recent  # freed
+local vcDecalMgr_Collect 00130159 ebp changed_bits  # changed or-ed with each group texture's
+local vcDecalMgr_Collect 00130167 ebx group_offset
+local vcDecalMgr_GetSize 001301CC eax group_capacity  # walks &groups[i].capacity
+local vcDecalMgr_GetSize 001301EE ebp group_offset
+local vcDecalMgr_GetSize 001301CF ebx groups_left
+local vcDecalMgr_GetSize 001301D3 ecx half_bytes  # the group capacity * 9, doubled into the size: 18 bytes a decal
+local vcDecalMgr_GetSize 001301C3 edi size  # returned
+local DecalMgrRecentAdd 001302D8 eax index  # the free place, then its byte offset
+local DecalMgrRecentAdd 001302E2 edx recent_time  # &recent[i].time, 0 is a free place
+local DecalMgrReset 001305DD ebp none  # 0
+local DecalMgrReset 00130691 esi group_offset
+local DecalMgrReset 001306C2 edi decals  # cleared
+local DecalMgrReset 00130631 ecx recent_words
+local DecalMgrReset 0013065A ecx triangle_words
+local DecalMgrReset 00130676 ecx request_words
+local DecalMgrReset 001306C5 ecx decal_words
+local DecalGroupSet 001307A7 eax decal_group  # &groups[group]
+local DecalGroupSetTexture 00130826 esi decal_group
+local DecalMgrNoRecentDecalNear 00130860 eax recent_spot  # &recent[i]
+local DecalMgrNoRecentDecalNear 00130863 ecx spot_time
+local DecalMgrNoRecentDecalNear 0013085C edx spot_offset
+local DecalMgrNoRecentDecalNear 0013089E ecx spot_position
+local DecalMgrNoteRecentDecal 001309C4 eax added  # DecalMgrRecentAdd's result, made 0 or 1
+local DecalMgrRequestDecal 001309E0 eax result  # the handle, then whether the place is free, then requests; returned
+local SurfaceComputeAverageNormal 00130D70 eax next_row
+local DecalBuildClipPlanes 00130F83 esi planes_left
+local DecalBuildTextureMatrix 00131423 edx inverse_size  # 1 / size, the matrix's scales
+local PolygonClipToPlanes 001310DC edx vertex_count
+local PolygonClipToPlanes 00131116 eax plane  # walks planes, 0x10 bytes each
+local PolygonClipToPlanes 00131206 eax end_vertex  # the edge's other end, in the input polygon
+local PolygonClipToPlanes 001312A0 eax intersects  # LinePlaneIntersect's result
+local PolygonClipToPlanes 001312EF eax next_index
+local PolygonClipToPlanes 00131171 ecx vertex_index
+local PolygonClipToPlanes 001310E7 ecx vertex_words
+local PolygonClipToPlanes 00131124 ecx vertex_words
+local PolygonClipToPlanes 00131329 ecx vertex_words
+local PolygonClipToPlanes 001310F0 edi polygon  # the copy of the input vertices
+local PolygonClipToPlanes 00131133 edi clipped_polygon
+local PolygonClipToPlanes 001311A6 edi out_vertex
+local PolygonClipToPlanes 00131323 edi out_vertices  # the caller's clipped
+local PolygonClipToPlanes 0013112C esi source_polygon
+local PolygonClipToPlanes 001311AD esi in_vertex
+local PolygonClipToPlanes 00131331 esi final_polygon
+local DecalMgrAddTriangles 00131627 eax triangles_left  # count - 2: a fan
+local DecalMgrAddTriangles 00131689 eax ring_end  # triangle_head + triangle_count
+local DecalMgrAddTriangles 0013168F edi ring_slot
+local DecalMgrAddTriangles 00131751 ebp points_left  # 3 per triangle
+local DecalMgrAddTriangles 0013174F ebx point_offset
+local DecalMgrAddTriangles 0013171B ecx third_position
+local DecalMgrAddTriangles 001316DC edi source_point
+local DecalMgrAddTriangles 0013174D edi uv_offset
+local DecalMgrAddTriangles 001316AD edx triangle_offset  # ring_slot * 0x3C
+local DecalMgrBuildPendingDecals 001317D4 edx cached_handle
+local DecalMgrBuildPendingDecals 001317E1 ebp request_offset  # 0x14 per request
+local DecalMgrBuildPendingDecals 001318DA ecx group_offset  # the request's group * 0x34
+local DecalMgrBuildPendingDecals 001318E9 edi decal_group
+local DecalMgrBuildPendingDecals 00131A32 ebx center_row  # floor of the place's grid row
+local DecalMgrBuildPendingDecals 00131A34 eax first_column
+local DecalMgrBuildPendingDecals 00131A4B ecx column_limit  # terrain +0xC0 - 2
+local DecalMgrBuildPendingDecals 00131A56 edx last_column
+local DecalMgrBuildPendingDecals 00131A6B ecx first_row
+local DecalMgrBuildPendingDecals 00131A82 edx row_limit  # terrain +0xC4 - 2
+local DecalMgrBuildPendingDecals 00131A8D ecx last_row
+local DecalMgrBuildPendingDecals 00131AA2 edx first_row
+local DecalMgrBuildPendingDecals 00131ABC ebp size  # the group's size
+local DecalMgrBuildPendingDecals 00131AF6 ecx ring_head  # the group's head
+local DecalMgrBuildPendingDecals 00131AFF eax ring_end  # head + count
+local DecalMgrBuildPendingDecals 00131B07 ebp decal_offset  # the slot * 0x10
+local DecalMgrBuildPendingDecals 00131B66 eax triangle_end
+local DecalMgrBuildPendingDecals 00131B69 edx first_triangle
+local DecalMgrBuildPendingDecals 00131B6C ecx decals
+local DecalMgrBuildPendingDecals 00131B6F eax row
+local DecalMgrBuildPendingDecals 00131B90 eax column
+local DecalMgrBuildPendingDecals 00131BA2 ecx row
+local DecalMgrBuildPendingDecals 00131BAE edx column
+local DecalMgrBuildPendingDecals 00131C08 eax second_vertex_count  # the cell's other triangle, clipped
+local DecalMgrBuildPendingDecals 00131C1F edx triangle_count_ptr  # &decal.triangle_count
+local DecalMgrBuildPendingDecals 00131C3E ecx triangle_count_ptr
+local DecalMgrBuildPendingDecals 00131C39 eax added  # DecalMgrAddTriangles' count
+local DecalMgrBuildPendingDecals 00131C47 edx triangle_total
+local DecalMgrBuildPendingDecals 00131C57 edx decals
+local DecalMgrBuildPendingDecals 00131C62 ebx triangle_count_ptr
+local DecalMgrBuildPendingDecals 00131C70 eax added
+local DecalMgrBuildPendingDecals 00131C82 ecx last_column
+local DecalMgrBuildPendingDecals 00131C86 eax column
+local DecalMgrBuildPendingDecals 00131C97 ecx last_row
+local DecalMgrBuildPendingDecals 00131C9B eax row
+local DecalMgrBuildPendingDecals 00131CB3 eax request_index
+local DecalMgrRetireExpired 00131CFD ecx none  # 0
+local DecalMgrRetireExpired 00131D60 ecx decal_group
+local DecalMgrRetireExpired 00131D63 ebx group_offset
+local DecalMgrRetireExpired 00131D67 edx remaining  # the group's count, counted down
+local DecalMgrRetireExpired 00131D6B esi head
+local DecalMgrRetireExpired 00131D7C edi capacity
+local DecalMgrRetireExpired 00131D79 ebp decals
+local DecalMgrRetireExpired 00131D81 ebx next_head
+local DecalMgrRetireExpired 00131DCB ecx next_group
+local DecalMgrBuildVisibleList 00131DFA ebx decal_mgr_handle
+local DecalMgrBuildVisibleList 00131DF0 edx cached_handle
+local DecalMgrBuildVisibleList 00131E01 edi decal_index
+local DecalMgrBuildVisibleList 00131E5E ebp terrain_record  # its visibility grid at +0x22528
+local DecalMgrBuildVisibleList 00131EA3 eax group_offset
+local DecalMgrBuildVisibleList 00131ED4 ecx decal_group
+local DecalMgrBuildVisibleList 00131ED7 edx group_offset
+local DecalMgrBuildVisibleList 00131EDB eax decal_count
+local DecalMgrBuildVisibleList 00131EE5 esi decals
+local DecalMgrBuildVisibleList 00131EEB eax ring_position  # head + decal_index
+local DecalMgrBuildVisibleList 00131EEE edx ring_slot
+local DecalMgrBuildVisibleList 00131EF3 eax decal_offset  # ring_slot * 0x10
+local DecalMgrBuildVisibleList 00131F11 edx visible_vertices
+local vcDecalMgrDraw 00142BA8 ecx cached_handle
+local vcDecalMgrDraw 00142BBB ebp none  # 0
+local vcDecalMgrDraw 00142BC2 edi vc_decal_mgr
+local vcDecalMgrDraw 00142C23 eax fog_enable  # vcRenderStates(92)
+local vcDecalMgrDraw 00142C28 edx enable  # 1
+local vcDecalMgrDraw 00142C78 edx src_blend  # 0x302 (source alpha), render state 62
+local vcDecalMgrDraw 00142CCB ebx decal_group
+local vcDecalMgrDraw 00142D00 esi triangles_drawn
+local vcDecalMgrDraw 00142D20 edx decals
+local vcDecalMgrDraw 00142D23 esi fade_ms  # the group's fade_out_ms, then fade_in_ms
+local vcDecalMgrDraw 00142D26 ecx decal  # decals + the visible index * 0x10
+local vcDecalMgrDraw 00142D29 eax made_at  # the decal's time
+local vcDecalMgrDraw 00142D34 eax fade  # the time left (or gone) * 0xFF, divided by fade_ms
+local vcDecalMgrDraw 00142D4E ebp alpha  # the fade << 24
+local vcDecalMgrDraw 00142D8B eax ring_position  # first_triangle + i
+local vcDecalMgrDraw 00142D9B eax first_position
+local vcDecalMgrDraw 00142DC8 eax second_position
+local vcDecalMgrDraw 00142DF6 eax third_position
+local vcDecalMgrDraw 00142E4A eax next_triangle
+local vcDecalMgrDraw 00142E6F eax next_decal
+local vcDecalMgrDraw 00142E8C eax record  # given to TextureStageBind
+local vcDecalMgrDraw 00142EF2 ecx group_count
+local vcDecalMgrDraw 00142EF4 eax next_group
+param  DecalGroupSet  arg3  fade_out_ms  # stored at the group's +0x08
+param  DecalGroupSet  arg4  fade_in_ms  # stored at the group's +0x0C
+local DecalMgrNoRecentDecalNear 001308A2 eax offset  # the spot's offset from the place, a frame vector
+local DecalMgrNoRecentDecalNear 001308D0 ebx offset
+local DecalMgrNoRecentDecalNear 001308D4 ecx offset  # its square is compared with distance_squared
+local DecalBuildClipPlanes 00130E8D ebx x_axis  # the basis' two side axes
+local DecalBuildClipPlanes 00130E91 ecx y_axis
+local DecalBuildClipPlanes 00130E95 eax diagonal  # x_axis + y_axis
+local DecalBuildClipPlanes 00130ECB ebx x_axis
+local DecalBuildClipPlanes 00130ECF ecx y_axis
+local DecalBuildClipPlanes 00130ED3 eax other_diagonal  # x_axis - y_axis
+local DecalBuildClipPlanes 00130F01 ebx diagonal
+local DecalBuildClipPlanes 00130F05 eax first_corner  # diagonal * size
+local DecalBuildClipPlanes 00130F43 ebx other_diagonal
+local DecalBuildClipPlanes 00130F47 eax second_corner  # other_diagonal * size
+local DecalBuildClipPlanes 00130F78 edx corner  # the four corners, +0xC each
+local DecalBuildClipPlanes 00130FDA ebx corner
+local DecalBuildClipPlanes 00130FE5 eax corner  # start added to it
+local DecalBuildClipPlanes 0013100E ebx corner
+local DecalBuildClipPlanes 00131019 eax end_corner  # corner + direction
+local DecalMgrBuildPendingDecals 001319BE edx floor_high  # the high half of floor's x87_ftol, kept for g_edx
+local DecalMgrBuildPendingDecals 001319D6 edx floor_high
+local DecalMgrBuildPendingDecals 001319EB edx floor_high
+local DecalMgrBuildPendingDecals 00131A00 edx floor_high
+local DecalMgrBuildPendingDecals 00131A15 edx floor_high
+# vcLineEffect.c
+param  vcLineEffectDraw  arg0  handle  @vcLineEffect  # resolved to the effect's record
+param  vcLineEffectDraw  arg1  camera  Camera
+param  vcLineEffectDrawStreaks  arg0  handle  @vcLineEffect  # resolved to the effect's record
+param  vcLineEffectDrawStreaks  arg1  view  Camera  # as vcLineEffectDrawQuads' view: its place and +0xC rotation
+local vcLineEffectDraw 00134E5C ecx line_effect  # the handle's record, returned
+local vcLineEffectDraw 00134EA8 ecx result  # the ecx vcLineEffectDrawQuads hands back
+local vcLineEffectDraw 00134EAD ecx result  # the ecx vcLineEffectDrawStreaks hands back
+local vcLineEffectDrawStreaks 00134139 esi vc_line_effect  # the handle's record
+local vcLineEffectDrawStreaks 00134579 edx line_effect  # the record read back at the end of a point
+local vcLineEffectDrawStreaks 001341B0 edi view  # arg1: its place, the streaks' eye
+local vcLineEffectDrawStreaks 001341BB ebx eye_before  # &eye_before (+0x30)
+local vcLineEffectDrawStreaks 00134217 ebx view_rotation  # view + 0xC, the matrix whose columns are taken
+local vcLineEffectDrawStreaks 0013426F eax point_count
+local vcLineEffectDrawStreaks 00134311 ecx point  # points + point_offset: the random point drawn
+local vcLineEffectDrawStreaks 001342CC edi point_offset  # 0xC per point
+local vcLineEffectDrawStreaks 0013456C eax next_point  # the loop's index + 1
+local vcLineEffectDrawStreaks 0013456D edx next_offset  # point_offset + 0xC
+local vcLineEffectDrawStreaks 001345AB ebx view_base  # view - (the tile origin's frame address): indexes the view's place
+local vcLineEffectDrawStreaks 001345CA edi box_width  # the spread, as an integer
+local vcLineEffectDrawStreaks 001345E6 ebx half_width_of_box  # box_width / 2
+local vcLineEffectDrawStreaks 001345EF ecx snapped  # the view's coordinate less half the box, snapped to a multiple of the box
+local vcLineEffectDrawStreaks 001345F3 eax magnitude  # |snapped| before the remainder
+local vcLineEffectDrawStreaks 00134612 ebx fog_enable  # 1, render state 92
+local vcLineEffectDrawStreaks 00134663 ecx fall_component  # walks fall_direction, one component per axis
+local vcLineEffectDrawStreaks 00134675 ecx view_2  # given to RenderMaterialBind
+local vcLineEffectDrawStreaks 00134678 edi none  # 0: cull none, fog color 0
+local vcLineEffectDrawStreaks 00134744 eax fog_start  # half the spread, render state 94
+local vcLineEffectDrawStreaks 0013476C eax fog_end  # the spread, render state 95
+local vcLineEffectDrawStreaks 0013474D ecx dirty_bits  # or-ed into D3D__DirtyFlags
+local vcLineEffectDrawStreaks 001347C8 ecx direction_y  # RibbonTrailCubeDirections entry, copied
+local vcLineEffectDrawStreaks 001347CB edx direction_z
+local vcLineEffectDrawStreaks 00134889 eax cull_mode  # 0x901, set back after the draw
+local vcLineEffectDrawQuads 001348CA esi line_effect  # the handle's record
+local vcLineEffectDrawQuads 00134DE5 edx line_effect  # the record read back at the end of a point
+local vcLineEffectDrawQuads 001349B0 ebx point_offset  # 0 (also the state values), then 4 per component
+local vcLineEffectDrawQuads 001349ED edx state_value  # 1, render state 59
+local vcLineEffectDrawQuads 00134A0C eax stage_value  # 2, texture stage state 18
+local vcLineEffectDrawQuads 00134A58 eax stage_value  # 4, texture stage state 16
+local vcLineEffectDrawQuads 00134A13 ecx dirty_bits  # or-ed into D3D__DirtyFlags
+local vcLineEffectDrawQuads 00134A82 edx point_count  # vertex space for 4 per point
+local vcLineEffectDrawQuads 00134AAB eax point_count
+local vcLineEffectDrawQuads 00134C7A edx color  # white, its alpha fading with the view's side
+local vcLineEffectDrawQuads 00134DE9 ecx point_count  # the loop's bound
+local vcLineEffectDrawQuads 00134DF6 eax next_point
+local vcLineEffectDrawQuads 00134E2D ecx cull_state  # vcRenderStates(147)
+local vcLineEffectDrawQuads 00134E33 eax cull_mode  # 0x901, set back after the draw
+local vcLineEffect_Create 0013F1A4 eax line_effect  # the calloc'd record
+local vcLineEffect_Destroy 0013F202 eax result  # crt_free's return, returned
+local vcLineEffect_Collect 0013F21D eax changed_bits  # the collected bits or-ed with changed
+local vcLineEffectInitRandomPoints 0013F2A6 ebx point_count  # count capped at 500
+local vcLineEffectInitRandomPoints 0013F24D edi point_offset  # 0 (also compared as null), then 0xC per point
+local vcLineEffectInitRandomPoints 0013F2B7 edx spread  # each coordinate is a random unit times it
+local vcLineEffectSetMaterial 0013F35A edx old_linked_object  # released
+local vcLineEffect_Load 0013F3E2 edx result  # vcLineEffectSetMaterial's edx, handed to InitRandomPoints
+# vcParticleSystem.c
+local vcParticleSystem_Create 00131F69 eax allocation  # calloc(1, 0x1A8)'s result
+local vcParticleSystem_Create 00131F6E esi vc_particle_system  # the record it allocates and fills
+local vcParticleSystem_Destroy 00132029 eax result  # crt_free's return, returned
+local vcParticleSystem_Destroy 0013201D edx system_handle  # the handle vcSceneObjectRemove takes
+local vcParticleSystem_GetSize 00132065 eax size  # returned: its bytes plus the drawn object's
+local vcParticleSystem_GetSize 00132054 esi own_size  # particle_capacity * 72 + 0x1F0
+local vcParticleSystemNewParticle 001320E9 eax life_ms  # life_ms plus the random spread
+local vcParticleSystemNewParticle 0013214A eax last_frame  # frames_across * frames_down - 1
+local ObjectBuildElementFreeList 00132260 eax particle  # walks the particles, linking them into the free list
+local ObjectBuildElementFreeList 00132293 ecx next_particle
+local ObjectBuildElementFreeList 00132268 edi none  # 0
+local ObjectBuildElementFreeList 00132286 esi particles_end  # particles + particle_capacity * 72
+local vcParticleSystem_InUse 001323CB edx since_spawn_ms  # time - last_spawn
+local vcParticleSystem_InUse 001323B6 esi spawn_count  # rate * elapsed, and the loop's bound
+local vcParticleSystem_InUse 001325F3 eax next_spawn  # the spawn loop's index + 1
+local vcParticleSystem_InUse 00132495 edx system_position  # &position (+0x24)
+local vcParticleSystem_InUse 001329DA ecx velocity_y  # velocity into the hit's reflection
+local vcParticleSystem_InUse 001329DD edx velocity_z
+local vcParticleSystem_InUse 00132AFD edx hit_y  # the hit point, into position
+local vcParticleSystem_InUse 00132B05 ecx hit_z
+local vcParticleSystem_InUse 00132B0B edx hit_x_tail  # the hit point, into tail_position
+local vcParticleSystem_InUse 00132B11 ecx hit_y_tail
+local vcParticleSystem_InUse 00132B17 edx hit_z_tail
+local vcParticleSystem_InUse 00132C30 ecx system_position_y  # position into last_position
+local vcParticleSystem_InUse 00132C3C edx system_position_z
+local vcParticleSystemQueueDraw 00132D2A eax cull_result  # live_count in, BoxClassifyAgainstPlanes' answer out
+local vcParticleSystemQueueDraw 00132E06 eax object_record  # the drawn object, resolved; DrawRecord takes its field 0x40
+local vcParticleSystemQueueDraw 00132D32 ebp clip_flags  # 0x7F, or by BoxClassifyAgainstPlanes' answer; +0x54 of the draw slot
+local vcParticleSystemQueueDraw 00132DAE edx layer  # BoxGetCornersByDirection's edx, ArrayAppendSlot's first argument
+param  vcParticleSystemComputeBounds  eax  handle  @vcParticleSystem
+local vcParticleSystemComputeBounds 00132E56 esi vc_particle_system  # the handle's record
+local vcParticleSystemComputeBounds 00132E93 eax result  # particles when it has none, else the last word SceneObjectInsertBounds writes
+local vcParticleSystemComputeBounds 00132EB1 eax longest_life_ms  # life_ms + life_spread_ms
+local vcParticleSystemComputeBounds 00132F1F ebx emitter_size  # &emitter_size, halved into the box's two corners
+local vcParticleSystemComputeBounds 00133047 ecx axis_offset  # 0, 4, 8 over the three axes
+local vcParticleSystemSetCount 001333C7 edx old_particles  # freed before the new allocation
+local vcParticleSystemStartEmitting 001334D9 eax result  # the handle into ComputeBounds, its record out
+local vcParticleSystemStartEmitting 00133473 edx game_time
+local vcParticleSystemStartEmitting 001334B8 edx position_y  # position copied into last_position
+local vcParticleSystemStopEmitting 001334F0 eax vc_particle_system  # the handle, then its record
+local vcParticleSystemSetPaused 00133601 ecx game_time
+param  vcParticleSystem_Load  arg0  handle  @vcParticleSystem
+param  vcParticleSystem_Load  arg1  file  # the reads take it
+param  vcParticleSystem_Load  arg2  version  # gates the reads (< 4, >= 5, >= 6)
+param  vcParticleSystem_Load  arg3  object  vcParticleSystem  # the record filled from the file
+local vcParticleSystem_Load 001337A6 ebx vc_particle_system  # the record filled
+local vcParticleSystem_Load 001337C1 esi file_2  # arg1, read from
+local vcParticleSystem_Load 001337AC ebp emitter_size  # &emitter_size (+0xF4)
+local vcParticleSystem_Load 001337B2 edi emission  # &(+0x108), the emission parameters read one by one
+local vcParticleSystem_Load 001338B3 ebx version_2  # arg2, gating the later reads
+local vcParticleSystemMoved 00133980 eax result  # the handle into ComputeBounds, its record out
+local vcParticleSystem_Register 00133A00 eax name_word  # the descriptor's name, copied from VcParticleSystemText
+local vcParticleSystem_Register 00133A13 eax name_word
+local vcParticleSystem_Register 001339E6 edx name_word
+local vcParticleSystem_Register 00133A09 ecx name_byte
+local vcParticleSystem_Register 00133A2B eax name_byte
+local vcParticleSystem_Register 00133AA0 edx type_descriptor  # vcSceneObjectRegisterType's descriptor, returned
+local vcParticleSystem_Collect 00137C00 eax changed_bits  # the collected bits or-ed with changed
+param  vcBeamParticleSystemNewParticle  eax  particle
+local vcBeamParticleSystemNewParticle 00137CC4 eax life_ms  # life_ms plus the random spread
+local vcBeamParticleSystemNewParticle 00137CF4 ecx velocity_y
+local vcParticleSystemDraw 001434DD edi vc_particle_system  # the draw item's record
+local vcParticleSystemDraw 001434EA ecx none  # 0
+local vcParticleSystemDraw 001436A3 eax system_flags
+local vcParticleSystemDraw 001438AE eax system_flags
+local vcParticleSystemDraw 00143553 eax fade_out_ms
+local vcParticleSystemDraw 00143596 eax fade_in_ms
+local vcParticleSystemDraw 001435D9 ecx frames_across
+local vcParticleSystemDraw 001435DF eax frames_down
+local vcParticleSystemDraw 001435E7 ebx frame_count  # frames_across * frames_down
+local vcParticleSystemDraw 001437E1 ecx frames_across
+local vcParticleSystemDraw 001437C6 eax picture  # the particle's picture in the sheet
+local vcParticleSystemDraw 001437E9 edx picture_column  # picture % frames_across
+local vcParticleSystemDraw 00143837 eax life_left_ms
+local vcParticleSystemDraw 0014383A ecx fade_out_elapsed  # fade_out_ms - life_left_ms when it is fading out
+local vcParticleSystemDraw 0014387A ecx age_ms  # life_ms - life_left_ms
+local vcParticleSystemDraw 00143873 edx color  # the particle's colour with the fade as alpha
+local vcParticleSystemDraw 0014367B esi particle  # the live list
+local vcParticleSystemDraw 00144036 esi particle
+local vcParticleSystemDraw 001440D9 eax cull_mode  # 0x901, set back after the draw
+local vcParticleSystem_InUse 00132301 eax movement  # position - last_position
+local vcParticleSystem_InUse 00132BBB eax bounds_min  # the box's two corners, less and plus the particle's size
+local vcParticleSystem_InUse 00132BF0 eax bounds_max
+local vcParticleSystemQueueDraw 00132DD9 ebx view_direction  # BoxGetCornersByDirection's direction: the depth is its dot with a corner
+local vcParticleSystemQueueDraw 00132DDD ecx box_corner
+local vcParticleSystemComputeBounds 00132F23 eax emitter_min  # emitter_size * -0.5
+local vcParticleSystemComputeBounds 00132F59 eax emitter_max  # emitter_size * 0.5
+local vcParticleSystemDraw 00143536 eax result  # the return register: the particles, or what WorldTransformSet hands back
+# -- vcSpline.c, vcSplineObject.c
+param vcSpline_Copy arg0 handle @vcSpline  # the copy's target, resolved
+param SplineComputeBounds arg0 handle @vcSpline  # reads the node count and nodes, writes the box at +0x10
+param vcSplineObject_Copy arg0 handle @vcSplineObject
+param vcSplineObject_Copy arg1 source vcSplineObject  # 0x35 words copied from it
+param vcSplineObjectQueueDraw arg0 handle @vcSplineObject
+param vcSplineObjectQueueDraw arg1 view Camera  # its planes at +0x90 take the box; its two draw lists take the slot
+param SplineObjectSetSpline arg0 handle @vcSplineObject
+param SplineObjectSetSpline arg1 spline @vcSpline  # kept at +0xBC, its box copied
+param SplineObjectGetSpline arg0 handle @vcSplineObject
+param SplineObjectEvaluatePoint arg0 handle @vcSplineObject
+param SplineObjectEvaluatePoint arg1 position Vector3  # the point written
+param SplineGetDirection arg0 handle @vcSplineObject
+param SplineGetDirection arg1 direction Vector3  # the direction written
+local SplineGetDirection 0012EFC1 eax spline_object  # the record the handle resolves to
+local SplineGetDirection 0012EFC6 ecx spline_object  # the same record; its rotation turns the direction, +0xBC read
+local SplineGetDirection 0012F00B ecx spline_ref  # the handle at +0xBC, then the spline it resolves to
+local SplineGetDirection 0012F017 esi spline  # its node count, closed flag and nodes are read
+local SplineGetDirection 0012F081 eax segment  # crt_floor of parameter * node count; times 0x2C from the nodes
+local SplineGetDirection 0012F0A1 eax next_node  # node + 0x2C, or the first node on a closed spline's last
+local SplineGetDirection 0012F089 ebx closed  # +8 of the spline: the last node joins the first
+local SplineGetDirection 0012F086 edx nodes  # +0x28 of the spline
+local SplineGetDirection 0012F091 ecx node  # nodes + segment * 0x2C
+local SplineGetDirection 0012F16E ebx next_node  # read back from the slot
+local SplineGetDirection 0012F172 ecx node  # read back from the frame
+local SplineGetDirection 0012F176 eax tangent  # the frame vector the difference of the two nodes goes into
+local SplineGetDirection 0012F1AB eax out_direction  # the direction parameter, written
+local SplineGetDirection 0012F1AF ebx spline_object  # read back from the frame: its rotation turns the tangent
+local SplineGetDirection 0012F1B3 ecx tangent  # the normalised vector the rotation is applied to
+local SplineObjectEvaluatePoint 0012ED92 eax spline_object  # the record the handle resolves to
+local SplineObjectEvaluatePoint 0012ED97 edi spline_object  # its position at +0x24 moves the point to the world
+local SplineObjectEvaluatePoint 0012EDD8 ecx spline_ref  # the handle at +0xBC, then the spline it resolves to
+local SplineObjectEvaluatePoint 0012EDE4 esi spline
+local SplineObjectEvaluatePoint 0012EE4E eax segment  # crt_floor of parameter * node count
+local SplineObjectEvaluatePoint 0012EE53 edx nodes
+local SplineObjectEvaluatePoint 0012EE56 ebx closed
+local SplineObjectEvaluatePoint 0012EE5E ecx node  # nodes + segment * 0x2C
+local SplineObjectEvaluatePoint 0012EE6E eax next_node  # node + 0x2C, or the first node on a closed spline's last
+local SplineObjectEvaluatePoint 0012EF23 ebx node  # read back from the frame: the linear branch's start
+local SplineObjectEvaluatePoint 0012EF27 ecx next_node  # read back from the slot: the linear branch's end
+local SplineObjectEvaluatePoint 0012EF2B eax point  # the frame vector the interpolated point goes into
+local SplineObjectEvaluatePoint 0012EF70 eax out_position  # the position parameter, written
+local SplineObjectEvaluatePoint 0012EF93 ecx point_y  # the point's second word, moved to the output
+local SplineObjectEvaluatePoint 0012EF97 edx point_z  # the point's third word
+local vcSpline_Destroy 0012F38F eax result  # what crt_free leaves in eax, handed back
+local vcSpline_Create 0012F414 eax spline  # the 0x2C bytes calloc'd, its box set empty
+local vcSpline_Copy 0012F450 ebx spline  # the record the target handle resolves to, filled from source
+local vcSpline_Copy 0012F4A5 edx node_bytes  # node count * 0x2C, what crt_malloc is asked for
+local vcSpline_Copy 0012F4A9 eax new_nodes  # crt_malloc's array, stored at +0x28
+local vcSpline_Copy 0012F4B0 ecx copy_size  # the bytes, then the words rep movs moves
+local vcSpline_Copy 0012F4B9 edi new_nodes  # the copy's destination
+local vcSpline_Copy 0012F4BB eax size_low  # the low byte of the size: the bytes left after the words
+local vcSpline_Load 0012F526 eax new_nodes  # crt_malloc's array for the file's nodes
+local SplineComputeBounds 0012F5EE edi spline  # the record the handle resolves to
+local SplineComputeBounds 0012F62B esi bounds  # +0x10 of the spline: the box filled with every node
+local vcSplineObject_Create 0012E958 eax spline_object  # the 0xD4 bytes calloc'd
+local vcSplineObject_Create 0012E967 esi spline_object
+local vcSplineObject_Destroy 0012E9BD eax result  # what crt_free leaves in eax, handed back
+local vcSplineObject_GetSize 0012E9E4 eax size  # vcObjectGetSize of the spline plus 0xD4
+local vcSplineObject_Copy 0012EA51 ebx spline_object  # the record the new handle resolves to
+local vcSplineObjectQueueDraw 0012EAD0 ebx none  # zero all along: compared with and stored for no part, no sort handle
+local vcSplineObjectQueueDraw 0012EAD6 esi spline_object  # the record the handle resolves to
+local vcSplineObjectQueueDraw 0012EB1B ebp clip_flags  # 0x7F, or 0x60 / 0x7F by BoxClassifyAgainstPlanes' answer, kept at +0x54 of the draw slot
+local vcSplineObjectQueueDraw 0012EB66 edx camera  # the view, both arguments of ArrayAppendSlot
+local vcSplineObject_Register 0012F2A6 edx name_word  # the class name's words copied into the descriptor
+local vcSplineObject_Register 0012F2BA eax name_word
+local vcSplineObject_Register 0012F2BF ecx name_word
+local vcSplineObject_Register 0012F2CD eax name_halfword
+local vcSplineObject_Register 0012F2D7 ecx name_byte
+local vcSplineObject_Register 0012F2DD edx class_info  # the frame's descriptor, handed to vcRegisterClass
+local SplineLoadNodes 0012F3B1 ebx nodes_left
+local SplineLoadNodes 0012F3B6 esi node  # walks the array, 0x2C each
+local vcSpline_Load 0012F514 edx result  # FileReadBox's edx
+local vcSplineObject_Load 0012F21E ebp position  # &position (+0x24), read and given to SceneObjectSetTransform
+# -- vcGeometryTrail.c
+local vcGeometryTrail_Create 0013BE88 eax trail  # the 0x134 bytes calloc'd
+local vcGeometryTrail_Create 0013BE8D esi trail
+local vcGeometryTrail_Destroy 0013BEF9 eax result  # what crt_free leaves in eax, handed back
+local vcGeometryTrail_Destroy 0013BEED edx object_handle  # the handle, handed to vcSceneObjectRemove
+local vcGeometryTrail_InUse 0013C110 eax drift  # the frame vector velocity * seconds goes into
+local vcGeometryTrail_InUse 0013BFC3 ebp elapsed_ms  # time - last_update: aged off every point
+local vcGeometryTrail_InUse 0013C18E ebx none  # zero all along: the live count's floor and a dead point's time
+local vcGeometryTrail_InUse 0013C154 ecx drift  # the drift vector, read back from the slot, added to each point
+local vcGeometryTrail_InUse 0013C015 edx since_point_ms  # time - last_point_time, against 1 / points_per_second
+local vcGeometryTrailQueueDraw 0013C27C ebx clip_flags  # 0x7F, or by BoxClassifyAgainstPlanes' answer; +0x54 of the draw slot
+local vcGeometryTrailSetPointCount 0013C310 eax result  # the return register: the handle, the trail or its points
+local vcGeometryTrailSetPointCount 0013C3B6 eax point  # points + offset: linked to the next one
+local vcGeometryTrailSetPointCount 0013C3D4 eax points_left  # ring size - 1, the second link loop's count
+local vcGeometryTrailSetPointCount 0013C3E9 eax point
+local vcGeometryTrailSetPointCount 0013C418 eax offset  # 0x18 a point: clears each time_left_ms
+local vcGeometryTrailSetPointCount 0013C3A8 ecx offset
+local vcGeometryTrailSetPointCount 0013C3DE ecx offset
+local vcGeometryTrailSetPointCount 0013C378 edi ring_size  # point_count + 1 points allocated
+local vcGeometryTrailSetPointCount 0013C3E1 edi points_left
+local vcGeometryTrailSetPointCount 0013C381 edx old_points  # handed to crt_free
+local vcGeometryTrailSetPointCount 0013C3AA edx points_left
+local vcGeometryTrailSetPointCount 0013C3CD edx ring_bytes  # ring size * 0x18
+local SceneObjectResetPointList 0013C4A6 eax now  # vcGameTime, stored as last_update and last_point_time
+local vcGeometryTrail_Copy 0013C57C edx none  # zero all along: clears the copy's points, material and counts
+local vcGeometryTrail_Register 0013C65A ecx file_tag  # the first two bytes of the tag "gt"
+local vcGeometryTrail_Register 0013C63A ecx name_word
+local vcGeometryTrail_Register 0013C626 edx descriptor_word  # the name's third word, then the tag's third byte
+local vcGeometryTrailDraw 001465D1 esi trail  # the record the draw slot's handle resolves to
+local vcGeometryTrailDraw 00146644 eax distance_fade  # +0xF8 of the trail
+local vcGeometryTrailDraw 0014669E eax result  # the return register: the vector's address, the alpha, the transform call's answer
+local vcGeometryTrailDraw 00146727 eax fade_ms  # +0xE8 of the trail
+local vcGeometryTrailDraw 001467CC eax camera_rotation  # camera + 0xC
+local vcGeometryTrailDraw 001469CE eax time_left_ms  # the point's +0xC
+local vcGeometryTrailDraw 00146B8D eax points_left  # live points - 1
+local vcGeometryTrailDraw 00146FC6 eax time_left_ms
+local vcGeometryTrailDraw 00147128 eax texture_coord  # the float written at a vertex's +0x10
+local vcGeometryTrailDraw 00147166 eax points_left
+local vcGeometryTrailDraw 001471A3 eax fade_elapsed  # fade_ms - time_left_ms, taken off the alpha
+local vcGeometryTrailDraw 0014744F eax cull_mode  # 0x901, D3DCULL
+local vcGeometryTrailDraw 001469C5 ecx fade_elapsed
+local vcGeometryTrailDraw 00146F4A ecx fade_elapsed
+local vcGeometryTrailDraw 001471A0 ecx time_left_ms
+local vcGeometryTrailDraw 0014662A edi point  # newest_point (+0x110)
+local vcGeometryTrailDraw 001467E2 edi point  # the next older one (+0x14)
+local vcGeometryTrailDraw 00146A8F edi vertex  # the ribbon's second side
+local vcGeometryTrailDraw 00146630 edx live_points  # +0x108
+local vcGeometryTrailDraw 0014674D edx life_ms  # +0xE4
+local vcGeometryTrailDraw 00146A05 edx color  # alpha << 24 | colour
+local vcGeometryTrailDraw 00146CD7 edx point  # the next older point, in the loop
+local vcGeometryTrailDraw 00146FFC edx color
+local vcGeometryTrailDraw 00147120 edx texture_coord
+local vcGeometryTrailDraw 001471D7 edx color
+local vcGeometryTrailDraw 00147366 edx vertex_bytes  # vertex count * 0x18
+local vcGeometryTrailDraw 00146A88 esi vertex  # the ribbon's first side
+local vcGeometryTrailDraw 00147349 esi vertex_count
+local vcGeometryTrail_GetSize 0013BF24 esi own_size  # point_count * 24 + 0x14C
+local vcGeometryTrail_GetSize 0013BF35 eax size  # returned: its bytes plus the material's
