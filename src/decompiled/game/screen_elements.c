@@ -5057,10 +5057,10 @@ void MissionMenuElementSetPictures(uint32_t element_handle, uint32_t first_pictu
 	{
 		MissionMenuElement_second_shown(mission_menu_element) = esi;
 		MissionMenuElement_first_offset_x(mission_menu_element) = 0.0f;
-		MEM32(mission_menu_element + 0x48u) = esi;
+		MissionMenuElement_first_offset_unused(mission_menu_element) = 0.0f;
 		MissionMenuElement_first_offset_y(mission_menu_element) = 0.0f;
 		MissionMenuElement_second_offset_x(mission_menu_element) = 0.0f;
-		MEM32(mission_menu_element + 0x54u) = esi;
+		MissionMenuElement_second_offset_unused(mission_menu_element) = 0.0f;
 		MissionMenuElement_second_offset_y(mission_menu_element) = 0.0f;
 	}
 	else

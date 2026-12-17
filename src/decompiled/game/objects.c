@@ -6260,7 +6260,7 @@ void ObjectHandleIsAlive(uint32_t handle, uint32_t *p_alive, uint32_t *p_ecx, ui
 		*p_alive = eax;
 		return;
 	case 0x09C762u:
-		*p_alive = eax;
+		*p_alive = alive;
 		StructureIsAlive(eax, p_alive, p_ecx, p_edx);
 		return;
 	case 0x09C76Bu:
