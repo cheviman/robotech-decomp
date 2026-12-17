@@ -1,7 +1,7 @@
 /**
  *    Name:        port_limits.c
  *    Description: the engine's and the game's fixed limits a setting can raise: ROBOTECH_LIMIT_<NAME>=<count>
- *    Version:     0.1.0
+ *    Version:     0.1.1
  *    Created:     17-12-2026
  *    Modified:    17-12-2026
  *    Author:      Sebastian Toyos
@@ -178,8 +178,9 @@ static int32_t holds(int limit)
     case PORT_LIMIT_MISSILES:
         return (int32_t)MissilesAlive;
     case PORT_LIMIT_SOUND_VOICES:
+        /* (busy: one with a buffer, SoundSystemInit's, that is not idle; before it, none is) */
         for (i = 0; i < LIMIT_SOUND_VOICES; i++)
-            n += SoundVoice_idle(SoundVoices(i)) == 0u;
+            n += SoundVoice_buffer(SoundVoices(i)) != 0u && SoundVoice_idle(SoundVoices(i)) == 0u;
         return n;
     case PORT_LIMIT_DECALS:
         return decals_held(0);
@@ -197,28 +198,32 @@ static int32_t s_most[PORT_LIMIT_COUNT];
 static uint32_t s_every = (uint32_t)-1, s_picture;
 static uint32_t s_heap_free_least = (uint32_t)-1, s_ram_left_least = (uint32_t)-1;
 
-/* XAPI's process heap (RtlCreateHeap's HEAP, as NT's): its free blocks (TotalFreeSize, in 8-byte units, at
- * +0x28) and the pages of its segments it has not committed yet (HEAP_SEGMENT.NumberOfUnCommittedPages at
- * +0x28 of each of Segments[] at +0x58), both what its allocations can still take. 0 if it is not one. */
+/* XAPI's process heap (its copy of RtlCreateHeap): NT's HEAP and HEAP_SEGMENT with a heap entry of 16 bytes,
+ * so every field 8 further on than NT 4's (xapi_RtlCreateHeap writes the signature at +0x10, AlignRound 0x1F at
+ * +0x50 and AlignMask at +0x54; xapi_RtlpInitializeHeapSegment the segment's at +0x10 and its pages from
+ * +0x24): its free blocks (TotalFreeSize, in 16-byte units, at +0x30) and the pages of its segments it has not
+ * committed yet (NumberOfUnCommittedPages at +0x30 of each of Segments[] at +0x60), both what its
+ * allocations can still take, and the pages its segments reserved (NumberOfPages, +0x24). 0 if it is not one. */
 #define HEAP_SIGNATURE          0xEEFFEEFFu
 #define SEGMENT_SIGNATURE       0xFFEEFFEEu
+#define HEAP_UNIT               16u
 static int heap_free(uint32_t *free_bytes, uint32_t *uncommitted, uint32_t *reserved)
 {
     uint32_t heap = MEM32(xapi_XapiProcessHeap_VA), i;
 
     *free_bytes = *uncommitted = *reserved = 0;
-    if (heap < 0x10000u || heap >= g_xbox_total_ram || MEM32(heap + 8u) != HEAP_SIGNATURE)
+    if (heap < 0x10000u || heap >= g_xbox_total_ram || MEM32(heap + 0x10u) != HEAP_SIGNATURE)
         return 0;
-    *free_bytes = MEM32(heap + 0x28u) * 8u;
+    *free_bytes = MEM32(heap + 0x30u) * HEAP_UNIT;
     for (i = 0; i < 64u; i++) {
-        uint32_t segment = MEM32(heap + 0x58u + 4u * i);
+        uint32_t segment = MEM32(heap + 0x60u + 4u * i);
 
         if (!segment)
             continue;
-        if (segment >= g_xbox_total_ram || MEM32(segment + 8u) != SEGMENT_SIGNATURE)
+        if (segment >= g_xbox_total_ram || MEM32(segment + 0x10u) != SEGMENT_SIGNATURE)
             return 0;
-        *reserved += MEM32(segment + 0x1Cu) * 0x1000u;
-        *uncommitted += MEM32(segment + 0x28u) * 0x1000u;
+        *reserved += MEM32(segment + 0x24u) * 0x1000u;
+        *uncommitted += MEM32(segment + 0x30u) * 0x1000u;
     }
     return 1;
 }
