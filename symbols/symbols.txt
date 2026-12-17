@@ -34248,3 +34248,771 @@ ret  vcTextureGetFrame                            eax                     =frame
 ret  vcTextureGetFrameData                        eax                     =frame_data               # the data of the frame at a time
 ret  vcTextureGetHeight                           eax                     =height                   # the texture's height field
 ret  vcTextureGetWidth                            eax                     =width                    # the texture's width field
+
+
+
+
+# ======== section s-render (16-12-2026): engine/render.c, camera.c, scene.c, vcLight.c, vcShadow.c, vcLensFlare.c, vcSkyScene.c, vcSkybox.c, vcSpaceScene.c, sprite.c, text.c, screen.c ========
+# ---- structures ----
+struct  Frustum  60                                 # a camera's six planes, 16 bytes each (the normal, then the distance), as ProjectionFrustumBuild fills them at Camera +0x30
+field   Frustum  00  planes  f32[24]
+struct  ScreenVertex  1C                            # a vertex of QuadDrawClipped's quad: D3DFVF 0x144 (XYZRHW, diffuse, one texture coordinate pair)
+field   ScreenVertex  00  x        f32
+field   ScreenVertex  04  y        f32
+field   ScreenVertex  08  z        f32              # 0
+field   ScreenVertex  0C  rhw      f32              # 1.0
+field   ScreenVertex  10  colour   u32
+field   ScreenVertex  14  u        f32
+field   ScreenVertex  18  v        f32
+ret     D3DBeginPushBlock  eax  ScreenVertex        # the only caller (QuadDrawClipped) asks for four vertices of 0x1C bytes
+
+field   vcLight  00  colour        f32[3]           # the three words LightSetFromObject copies into the D3DLIGHT's diffuse; 0.5 each from vcLight_Create
+field   vcLight  0C  position      f32[3]           # QuadtreeObjectInsert and Move copy it: a point light (flags 4) its position, else the D3DLIGHT direction
+field   vcLight  18  radius        f32              # QuadtreeObjectInsert sets 500000.0; QuadtreeObjectMove's radius; the range LightListComputeColor cuts off at
+field   vcLight  28  enabled       u32              # QuadtreeObjectSetEnabled stores its argument; 1 from vcLight_Create
+field   vcLight  2C  list_flags    u32              # bit 0: it goes in the second list of the collect (SceneObjectListAdd, SceneGraphCollectObjects); bit 1: wanted when flagged_only
+field   vcLight  30  local_vector  f32[3]           # +0x0C turned into the collecting object's frame by SceneObjectListAdd; LightListComputeColor reads it (position or direction)
+
+struct  LightQuery  60                              # the collect record SceneGraphCollectObjectsWithTransform builds on its stack and hands to SceneGraphCollectObjects
+field   LightQuery  00  sphere                  u32 Sphere      # the sphere the nodes are tested against (SphereOverlapTest)
+field   LightQuery  04  rotation                f32[9]          # the box's rotation (arg0 of the transform)
+field   LightQuery  28  position                f32[3]          # its position
+field   LightQuery  34  box                     u32 LevelBox    # the box SphereIntersectsBox tests
+field   LightQuery  38  count                   s32             # how many handles the first list holds
+field   LightQuery  3C  capacity                s32
+field   LightQuery  40  handles                 u32
+field   LightQuery  44  second_count            s32
+field   LightQuery  48  second_capacity         s32
+field   LightQuery  4C  second_handles          u32
+field   LightQuery  50  present_count           s32             # handles the first list already held: SceneObjectListAdd skips them
+field   LightQuery  54  present_handles         u32
+field   LightQuery  58  second_present_count    s32
+field   LightQuery  5C  second_present_handles  u32
+
+# ---- parameters and what they point at ----
+param  vcLight_Copy              arg0  handle    @vcLight
+param  vcLight_Copy              arg1  source    vcLight
+param  QuadtreeObjectInsert      arg0  handle    @vcLight
+param  QuadtreeObjectInsert      arg1  position  Vector3
+param  QuadtreeObjectMove        arg0  handle    @vcLight
+param  QuadtreeObjectSetEnabled  arg0  handle    @vcLight
+param  SceneObjectInsertIntoTrees  arg0  handle  @vcLight
+param  SceneBoundsTreeGiveLight  arg0  handle    @vcLight
+param  SceneBoundsTreeNodeGiveLight  arg2  handle  @vcLight
+param  vcLight_Load              arg3  object    vcLight
+param  SceneObjectListAdd        edx   vc_light  vcLight
+param  SceneObjectListAdd        esi   query     LightQuery
+param  SceneGraphCollectObjects  arg0  node      vcQuadtreeNode
+param  SceneGraphCollectObjects  arg1  query     LightQuery
+
+param  vcShadowQueueDraw         arg0  handle    @vcShadow
+param  ShadowBoundsUpdate        arg0  handle    @vcShadow
+param  ShadowBoundsUpdate        arg2  position  Vector3
+param  ShadowBoundsInitialize    arg0  handle    @vcShadow
+param  vcShadowSetVisible        arg0  handle    @vcShadow
+
+param  CameraBuildViewProjectionMatrices  arg0  camera         Camera
+param  CameraBuildViewProjectionMatrices  arg1  orientation    Matrix3x3
+param  CameraBuildViewProjectionMatrices  arg2  position       Vector3
+param  CameraBuildLookAt                  arg0  camera_object  Camera
+param  CameraBuildLookAt                  arg1  eye            Vector3
+param  CameraBuildLookAt                  arg2  target         Vector3
+param  CameraBuildLookAt                  arg3  up             Vector3
+param  CameraProjectToScreen              arg0  camera         Camera
+param  CameraProjectToScreen              arg1  world_point    Vector3
+param  CameraSetProjection                arg0  camera         Camera
+param  CameraSetPerspective               arg0  camera         Camera
+param  CameraSetPerspective               arg5  screen_rect    vcRect
+param  ProjectionSetup                    arg6  rect           vcRect
+param  ProjectionFrustumBuild             arg0  frustum        Frustum
+param  UiElementSetBoundsFromObject       arg2  rect           vcRect
+
+param  SkyboxSetObjects          arg0  handle    @vcSkybox
+param  SkyboxSetObject           arg0  handle    @vcSkybox
+param  SkyNodeDrawModels         arg0  handle    @vcSkybox
+param  vcSkybox_Copy             arg0  handle    @vcSkybox
+param  vcSkybox_Load             arg0  handle    @vcSkybox
+param  vcSkySceneDraw            arg0  handle    @vcSkyScene
+param  ObjectSetReference        arg0  handle    @vcSkyScene
+param  vcSkySceneSetScale        arg0  handle    @vcSkyScene
+param  vcSkySceneSetFollow       arg0  handle    @vcSkyScene
+param  vcSpaceSceneSetMaterial   arg0  handle    @vcSpaceScene
+param  SpaceSceneDraw            arg0  handle    @vcSpaceScene
+param  vcSpaceScene_Load         arg0  handle    @vcSpaceScene
+
+# ---- camera.c ----
+local DrawListSortByState 00113B00,00113B21,00113C22 eax low              # the first index of the range being sorted
+local DrawListSortByState 00113B04,00113B1D ecx high                    # the last index
+local DrawListSortByState 00113B2D,00113BD7,00113BE4,00113C04,00113C0E ebx upper     # the first index past the records above the pivot
+local DrawListSortByState 00113B3A,00113BF6 ebp lower                   # the last index of the records below the pivot
+local DrawListSortByState 00113B47,00113BDF,00113BF3 esi scan_slot        # walks the array of record pointers
+local DrawListSortByState 00113B50 eax record                         # *scan_slot
+local DrawListSortByState 00113B56 ecx sort_order                     # record +0x4C, the first key
+local DrawListSortByState 00113B59 edx pivot_order                    # the pivot's +0x4C
+local DrawListSortByState 00113B7E,00113BB5 ebx record_object           # sort_handle resolved through the object cache
+local DrawListSortByState 00113BCB ecx object_key                     # record_object +0x50
+local DrawListSortByState 00113BCE eax pivot_key                      # pivot_object +0x50
+local DrawListSortByState 00113BF0 eax swap_slot                      # the slot written with the record at lower
+local DrawListSortByState 00113BEC edx boundary_record                # the record at lower + 1
+local DrawListSortByState 00113BFB ecx moved_record                   # what swap_slot held
+local DrawListSortByState 00113C08 ecx top_record                     # the record at upper - 1
+local DrawListSortByState 00113C0C eax moved_record                   # what scan_slot held
+local DrawListSortByDepth 00113240,001132E7,001132FC eax low
+local DrawListSortByDepth 00113248,001132EB ebx high
+local DrawListSortByDepth 00113268,001132DB edi upper
+local DrawListSortByDepth 00113275,001132BE edx lower
+local DrawListSortByDepth 0011327A,001132BB,001132D0 ecx scan_slot
+local DrawListSortByDepth 00113280 ebx record
+local DrawListSortByDepth 00113286 eax sort_order
+local DrawListSortByDepth 00113289 ebp pivot_order
+local DrawListSortByDepth 00113295 ebp pivot                          # its depth (+0x50) is compared with the record's
+local DrawListSortByDepth 001132B4 ebp boundary_record
+local DrawListSortByDepth 001132B8 eax swap_slot
+local DrawListSortByDepth 001132C3 ebx moved_record
+local DrawListSortByDepth 001132D5 ebx top_record
+local DrawListSortByDepth 001132D9 eax moved_record
+local CameraSortDrawLists 00113ED5,00113EFB edx records_left
+local CameraSortDrawLists 00113EDD,00113F03 ecx sorted_slot             # walks first_list_sorted / second_list_sorted
+local CameraSortDrawLists 00113EE3,00113F09 eax record                  # walks the 0x5C-byte records
+local ProjectionSetup 00113C5C esi camera
+local ProjectionSetup 00113DC1 eax screen_rect                        # the rect argument, or 0 for the whole screen
+local CameraSetProjection 0011332C ebx projection_matrix              # camera +0x1D0
+local CameraSetProjection 0011335B ecx viewport_height
+local CameraSetProjection 001133D1 ecx depth_scale                    # far / (far - near), stored at projection_matrix[10]
+local CameraBuildViewProjectionMatrices 001134C2 esi camera
+local CameraBuildViewProjectionMatrices 0011350B ebp rotation         # camera +0xC
+local CameraBuildViewProjectionMatrices 0011377E eax forward_out      # the transform's destination (camera forward)
+local CameraBuildViewProjectionMatrices 00113782 ebx rotation
+local CameraBuildViewProjectionMatrices 00113786 ecx z_axis           # (0, 0, 1) on the stack
+local CameraBuildViewProjectionMatrices 001137DC ecx camera
+local CameraBuildLookAt 00113834 eax forward                          # target - eye, normalized
+local CameraBuildLookAt 00113875 ecx forward
+local CameraBuildLookAt 00113879 eax right                            # up x forward
+local CameraBuildLookAt 001138D2 ebx forward
+local CameraBuildLookAt 001138D6 ecx right
+local CameraBuildLookAt 001138DA eax up_axis                          # forward x right
+local CameraBuildLookAt 0011391C,00113930,00113948 ecx up_element         # the rotation matrix copied word by word
+local CameraBuildLookAt 00113920,00113938,00113950 edx forward_element
+local CameraBuildLookAt 00113928,00113940 eax right_element
+local CameraProjectToScreen 0011398F ecx forward_y                    # camera +0x1B4: the world matrix's third row
+local CameraProjectToScreen 00113995 edx forward_z
+local CameraProjectToScreen 001139B7 eax to_point                     # world_point - camera position, normalized
+local CameraProjectToScreen 001139F4 ebx forward
+local CameraProjectToScreen 001139F8 ecx to_point
+local CameraProjectToScreen 00113A45 ecx point_x
+local CameraProjectToScreen 00113A47 edx point_y
+local CameraProjectToScreen 00113A4A eax point_z
+local CameraProjectToScreen 00113A7E edi viewport_left                # camera +0x2C0
+local CameraProjectToScreen 00113A90 ecx viewport_width
+local CameraProjectToScreen 00113AC8 edi viewport_bottom              # camera +0x2CC
+local CameraProjectToScreen 00113AE4 eax offset_from_bottom
+local ProjectionFrustumBuild 0012B69B esi frustum
+local ProjectionFrustumBuild 0012B6E7,0012B717 ecx normal_y
+local ProjectionFrustumBuild 0012B6A3 edx normal_y
+local ProjectionFrustumBuild 0012B6AE eax normal_z
+local ProjectionFrustumBuild 0012B6E3,0012B71F eax normal_x
+local ProjectionFrustumBuild 0012B725 edx normal_z
+local ProjectionFrustumBuild 0012B755 eax normal_y
+local ProjectionFrustumBuild 0012B759 ecx normal_z
+
+# ---- render.c: the fixed render state sets (D3D8 on Xbox: states by their NV2A values) ----
+local RenderStatesSetDefault 001174B3,001174C8 ecx dirty_flags          # stage state 12 as read, then D3D__DirtyFlags | 0x800
+param SceneDrawIndexedGeometry arg0 handle @vcMultiSubObject       # +0xC8 group_count, +0xCC groups, +0xD0 bone_matrices
+param RenderMaterialSetTextureFactor eax material vcMaterial       # +0 diffuse, +0x34 flags, +0x30 alpha, +0x38 white
+param RenderMaterialSetTextureFactor ecx material_instance MaterialInstance   # +4 flags bit 0, +0x20 alpha
+local RenderStatesApplyCached 00117247 eax fog_enable                # state 92, set to LevelFogOn
+local RenderStatesApplyCached 001172E1,00117390 ecx dirty_flags        # D3D__DirtyFlags, then stored ORed
+local RenderStatesApplyCached 00117313,00117360 edx dirty_flags
+local RenderStateSetPair 00127C36,00127C51 edx destination_blend       # 0x303, or 1 (one)
+local ArrayAppendSlot 00112F14 ebx camera
+param ArrayAppendSlot arg0 camera Camera
+local ArrayAppendSlot 00112F1D,00112FBC eax slot               # the list's count before this record
+local ArrayAppendSlot 00112F24 ecx capacity
+local ArrayAppendSlot 00112F3D,00112F4E esi new_capacity               # twice the old one, 0x400 at first
+local ArrayAppendSlot 00112F55 eax new_records                       # calloc(new_capacity, 0x5C)
+local ArrayAppendSlot 00112F5A edi new_records
+local ArrayAppendSlot 00112F63 eax new_sorted                        # calloc(new_capacity, 4)
+local ArrayAppendSlot 00112F6F esi old_records
+local ArrayAppendSlot 00112F76 ecx records_size                      # capacity * 0x5C
+local ArrayAppendSlot 00112F7D eax size_low_byte
+local ArrayAppendSlot 00112F98,00112FA0 edx old_sorted
+local ArrayAppendSlot 00112FD9 ecx records
+local ArrayAppendSlot 00112FE9 eax slot
+local SceneDrawIndexedGeometry 00140F5E,0014110A edi object
+local SceneDrawIndexedGeometry 00140F92,00140FA5 ebx group             # vcMultiSubGroup, 0x138 bytes each
+local SceneDrawIndexedGeometry 00140F98 edx group_offset
+local SceneDrawIndexedGeometry 00140FAB,00140FEA ebp mesh              # the group's object resolved
+local SceneDrawIndexedGeometry 00140FF8,001410FB esi mesh_part         # 0x18 bytes each, from mesh +0x7C
+local SceneDrawIndexedGeometry 00140FFB eax bone                     # group +4
+local SceneDrawIndexedGeometry 00141066 edx first_vertex             # mesh_part +0
+local SceneDrawIndexedGeometry 00141072 edi uv_base                  # 8 bytes a vertex
+local SceneDrawIndexedGeometry 00141078 eax vertex_offset            # first_vertex * 12
+local SceneDrawIndexedGeometry 0014107B ecx positions                # the group's skinned positions
+local SceneDrawIndexedGeometry 0014108C edi colour_base              # 4 bytes a vertex
+local SceneDrawIndexedGeometry 001410A1,001410BF,001410DA eax first_index   # for D3DDevice_SetIndices
+local SceneDrawIndexedGeometry 001410FA eax next_part
+local SceneDrawIndexedGeometry 0014111C eax next_group
+local RenderCachedObjectGeometry 001407E7 edx cached_handle          # the object handle being cached
+local RenderCachedObjectGeometry 001407CF,00140806,00140814 eax model    # the record's object resolved (a vcMultiSubObject)
+local RenderCachedObjectGeometry 001408A1 eax fog_mode        # state 93: 0 off, 3 linear
+local RenderCachedObjectGeometry 00140EBE ecx fog_mode
+local RenderCachedObjectGeometry 001407D4,0014081D,00140A1D,00140E6D esi model
+local RenderCachedObjectGeometry 001409ED,00140A16 esi lod_distance    # walks mesh +0x18
+local RenderCachedObjectGeometry 00140A89,00140A91 esi uv
+local RenderCachedObjectGeometry 001409E2 ebx lod_count              # mesh +8
+local RenderCachedObjectGeometry 00140A7D ebx uv_base                # mesh +0xB0
+local RenderCachedObjectGeometry 00140A94 ebx colour_base            # mesh +0xB4
+local RenderCachedObjectGeometry 00140AB0,00140ACF,00140AE5 ebx base_index   # for D3DDevice_SetIndices
+local RenderCachedObjectGeometry 00140963,00140E69,00140EA8 ebp group    # vcMultiSubGroup
+local RenderCachedObjectGeometry 00140A6A ebp mesh_part              # 0x18 bytes, from mesh +0x7C
+local RenderCachedObjectGeometry 0014099D,001409DE,00140AFE,00140E64 edi mesh
+local RenderCachedObjectGeometry 001409E5,00140A12 ecx lod_first_part  # parts skipped by the levels of detail nearer than the record's depth
+local RenderCachedObjectGeometry 00140A8B ecx positions
+local RenderCachedObjectGeometry 00140C22 ecx colour_arg2            # stage state 15
+local RenderCachedObjectGeometry 00140D8B ecx stage1_colour_op       # stage state 44
+local RenderCachedObjectGeometry 00140A2A eax element_count          # group +8
+local RenderCachedObjectGeometry 00140A86 eax vertex_offset
+local RenderCachedObjectGeometry 00140D62,00140D69 eax stage_stack_top
+local RenderCachedObjectGeometry 00140E80 eax next_element
+local RenderCachedObjectGeometry 00140EA7 eax next_group
+local RenderCachedObjectGeometry 00140A70 edx first_part_vertex      # mesh_part +0
+local RenderCachedObjectGeometry 00140C83,00140D39 edx constant_vector
+local RenderCachedObjectGeometry 00140D53 edx colour_op              # stage state 12 before the change
+local RenderMaterialBind 001278D7 ebx material_flags                 # the material's +0x34, kept in the frame
+local RenderMaterialBind 00127831,00127869,0012796F ebp texture_factor   # white, or the material's colour and alpha packed
+local RenderMaterialBind 00127882,00127BF1 eax material_record
+local RenderMaterialBind 00127A28 eax blend_enable                   # state 59
+local RenderMaterialBind 00127A6E eax depth_write                    # state 64
+local RenderMaterialBind 00127AA8 eax source_blend                   # state 62
+local RenderMaterialBind 00127B11 eax alpha_ref                      # state 61
+param VertexBufferFillPositionColorUv arg0 vertex_count
+param VertexBufferFillPositionColorUv arg2 uvs Vector2             # +0x10 of each 0x18 byte vertex
+param VertexBufferFillPositionColorUv arg3 colours                 # +0x0C of each vertex
+local VertexBufferFillPositionColorUv 0013DA83,0013DAD0,0013DB8D,0013DC43,0013DCF0 edi remaining_count
+local VertexBufferFillPositionColorUv 0013DA9B,0013DB2D,0013DBDE ebx colour_cursor
+local VertexBufferFillPositionColorUv 0013DC23,0013DC97 ebx uv_cursor
+local VertexBufferFillPositionColorUv 0013DCFD,0013DD01 ebx batch_count
+local VertexBufferFillPositionColorUv 0013DAC8,0013DB2A,0013DB88,0013DBDB,0013DC36,0013DC94,0013DCEB,0013DD33 edx position_cursor
+local VertexBufferFillPositionColorUv 0013DAAD,0013DACD,0013DB30 ecx uv_cursor
+local VertexBufferFillPositionColorUv 0013DBA9,0013DC5F,0013DD10 ecx batch_end
+local VertexBufferFillPositionColorUv 0013DA86 eax start_out
+local VertexBufferFillPositionColorUv 0013DAD9,0013DADD,0013DB96,0013DB9A eax batch_count
+local VertexBufferFillPositionColorUv 0013DB00,0013DB24,0013DBB9,0013DBD5,0013DC6F,0013DC8E,0013DCF9,0013DD30 eax vertex_cursor
+local VertexBufferFillPositionColorUv 0013DC4C,0013DC50 esi batch_count
+local VertexBufferFillPositionColorUv 0013DDA8 eax first_vertex
+local VertexBufferFillPositionNormalUv 0013DDD2,0013DE18,0013DE28,0013DEEB esi vertex_count
+local VertexBufferFillPositionNormalUv 0013DF01 esi batch_size
+local VertexBufferFillPositionNormalUv 0013DE05,0013DE85,0013DEDB,0013DF4A ebx normal_cursor
+local VertexBufferFillPositionNormalUv 0013DE10,0013DE82,0013DEE6,0013DF47 edx position_cursor
+local VertexBufferFillPositionNormalUv 0013DDEB,0013DE15,0013DE88 ecx uv_cursor
+local VertexBufferFillPositionNormalUv 0013DF04 ecx batch_end
+local VertexBufferFillPositionNormalUv 0013DE48,0013DE7C,0013DF18,0013DF41 eax vertex_cursor
+local VertexBufferFillPositionNormalUv 0013DEF6,0013DEFA,0013DF51 eax batch_count
+local VertexBufferFillPositionNormalUv 0013DFC7 eax first_vertex
+param VertexArrayCopyToPositionColorUv arg0 source                 # 0x20 byte vertices
+param VertexArrayCopyToPositionColorUv arg1 destination            # 0x18 byte vertices
+param VertexArrayCopyToPositionColorUv arg2 vertex_count
+local VertexArrayCopyToPositionColorUv 0013D640,0013D663,0013D67B eax batch_count
+local VertexArrayCopyToPositionColorUv 0013D6AC,0013D6DA eax vertex_cursor
+local VertexArrayCopyToPositionColorUv 0013D67F,0013D685 edx destination_size
+local VertexArrayCopyToPositionColorUv 0013D688 ebx batch_end
+local VertexArrayCopyToPositionColorUv 0013D6B0,0013D6E0 ecx source_cursor
+local VertexArrayCopyToPositionColorUv 0013D70C ecx remaining_count
+local VertexBufferLockSpace 0013D7ED eax is_static
+local VertexBufferLockSpace 0013D849,0013D85C eax vertex_pointer
+local VertexBufferLockSpace 0013D7EA,0013D7F4 esi buffer_set              # &VertexBufferSets[slot]
+local VertexBufferLockSpace 0013D821 edx next_buffer
+local VertexBufferLockSpace 0013D843 edi byte_offset                 # used * stride
+local RenderTextureStageStatesSet 00127272,0012729D,001272C3,001272FA,00127320,00127346,0012736C,00127385 eax state_value
+local RenderTextureStageStatesSet 001276AB,001276D6,001276FC,00127733,00127759,0012777F,001277A5,001277BE eax state_value
+local RenderTextureStageStatesSet 00127267,00127588 eax texture_data
+local RenderTextureStageStatesSet 00127411 eax texture               # the material's +0x50 handle
+local RenderTextureStageStatesSet 001275DC,00127681 eax stage_offset   # 4 bytes a stage
+local RenderTextureStageStatesSet 001275B4 eax material_flags
+local RenderTextureStageStatesSet 00127440 ebx texture_flags         # the material's +0x60 word of the texture
+local RenderTextureStageStatesSet 001273D5,0012757A ebx material_record
+local RenderTextureStageStatesSet 001275EE ecx blend_index           # the flags' low half less 1: which colour and alpha operation
+local RenderTextureStageStatesSet 00127645 ecx texcoord_index        # the material's +0xA0 word of the stage
+local RenderTextureStageStatesSet 0012741A edx frame_cursor          # &MaterialInstance texture_frames[i]
+local RenderTextureStageStatesSet 001275E3 edx texture_flags
+local RenderTextureStageStatesSet 001276A0 edx texture_data
+local RenderTextureStageStatesSet 00127256,001273B5,00127690,001277EE edi stage
+local RenderTextureStageStatesSet 00127260,001273AF,00127692,001277E8 esi state_offset   # 0x80 bytes a stage
+local RenderTextureStageStatesSet 001273F6,00127564 ebp motion_cursor  # material +0x78, 0xC a texture: u and v scroll speeds before it
+local RenderTextureStageStatesSet 001277FB ebp caller_value          # ebp popped back, handed out in p_ebp
+local D3DDeviceCreateShaders 00137974,001379CC,00137A21,00137A79,00137ACE eax hresult
+local vcRenderBuffersInit 0013D8C0,0013D8DE,0013D919,0013D92E edi buffer_cursor
+local vcRenderBuffersInit 0013D8D7,0013D927,0013D987,0013D9DF eax buffer
+local RenderToTexture 0013E5CF ebx previous_target
+local RenderToTexture 0013E5DF ebp previous_depth
+local RenderToTexture 0013E5E6 esi shadow_surface
+local RenderToTexture 0013E66C eax object_record
+local RenderToTexture 0013E62A edx fill_material                     # ShadowFillMaterial
+local VertexShaderDeleteAll 00137400,0013742F,00137462 eax shader_handle
+local DrawLineVertices 00117D69,00117D8A esi vertex
+local DrawLineVertices 00117D7A edi opaque_color
+param DrawLineList arg0 segment Ray                                # origin, direction at +0xC, length at +0x18
+param LineListDrawTransformed arg1 line_segment Ray
+local DrawLineList 00117DF5 edi line_segment
+local DrawLineList 00117DF9,00117E1D esi vertex
+local DrawIndexedLineList 00117EA6 ebx line_color
+local DrawIndexedLineList 00117EB5,00117EEA esi v_cursor               # &the vertex's v, +0x14 of 0x18
+local vcRenderRestoreStateStacks 00133FE5,00134018 eax stack_top
+local VertexBufferReleaseAll 0013DA32 eax buffer
+local ColorAveragePacked 00128409 ecx half_b
+local ColorAveragePacked 0012840B edx half_a
+local ColorAveragePacked 0012842B,00128450 eax color
+local ColorAveragePacked 0012843D esi alpha_sum
+local VertexShaderSetCurrent 00137550 eax current_shader
+local VertexShaderLoadSlot 001374DC eax load_address
+# ---- scene.c ----
+local SceneHitTreeSweepSphere 0011AB24 eax centre_y
+local SceneHitTreeSweepSphere 0011AB55 ecx centre_z
+local SceneHitTreeSweepSphere 0011AC33 eax object_record             # the hit object's vcSceneObject
+local SceneHitTreeNodeFindNearestHit 00119774,001198A6 ebp found_flag  # hit_found
+local SceneHitTreeNodeFindNearestHit 00119779,001198BF esi walk_bits
+local SceneHitTreeNodeFindNearestHit 001197E7 esi object
+local SceneHitTreeNodeFindNearestHit 001197EA eax object_handle
+local SceneHitTreeNodeFindNearestHit 0011985D eax ray_hit            # vcSceneObjectType +0x1C
+local SceneHitTreeNodeFindNearestHit 001198AE eax next_entry
+local SceneHitTreeNodeFindNearestHit 001198C7,0011990A,00119933,0011995C eax child
+local SceneBoundsTreeNodeGiveLight 00119630,0011965E,001196FE ebp node_inside
+local SceneBoundsTreeNodeGiveLight 00119670,001196F5 ebp entry
+local SceneBoundsTreeNodeGiveLight 00119636,00119702,00119750 esi current_node
+local SceneBoundsTreeNodeGiveLight 00119680 esi object
+local SceneBoundsTreeNodeGiveLight 00119662 eax first_entry
+local SceneBoundsTreeNodeGiveLight 00119724,0011973A eax child
+local SceneBoundsTreeNodeGiveLight 001196DA eax take_light
+local SceneBoundsTreeNodeGiveLight 001196B9 ecx take_light
+local SceneBoundsTreeNodeGiveLight 00119712 ebx light_handle
+local SceneHitTreeNodeSweepSphere 001199C2,00119A6F ebp current_node
+local SceneHitTreeNodeSweepSphere 001199D5,00119A62 ebp entry
+local SceneHitTreeNodeSweepSphere 001199C6 eax first_entry
+local SceneHitTreeNodeSweepSphere 00119A40,00119A4F eax sweep_hit      # vcSceneObjectType +0x0C
+local SceneHitTreeNodeSweepSphere 00119A73,00119A95,00119AAB,00119AC1 eax child
+local SceneHitTreeNodeSweepSphere 001199E0 esi object
+local SceneHitTreeNodeSweepSphere 00119A83 esi child_inside
+local SceneHitTreeNodeSweepSphere 001199E3,00119A47 ecx object_handle
+local vcSceneObjectInsertHitBounds 0011A5B7 eax box
+local vcSceneObjectInsertHitBounds 0011A5C5 ebx box_max
+local vcSceneObjectInsertHitBounds 0011A5C9 ecx box_min
+local vcSceneObjectInsertHitBounds 0011A651 edx radius_bits
+local SceneBoundsTreeNodeQueueDraws 00119513,0011958C esi current_node
+local SceneBoundsTreeNodeQueueDraws 0011953B,00119583 esi entry
+local SceneBoundsTreeNodeQueueDraws 0011950C,00119524 edi planes_mask
+local SceneBoundsTreeNodeQueueDraws 00119531 eax first_entry
+local SceneBoundsTreeNodeQueueDraws 00119543,0011954A eax entry_mask
+local SceneBoundsTreeNodeQueueDraws 00119556 ecx scene_object
+local SceneBoundsTreeNodeQueueDraws 001195AA,001195C0 eax child
+local vcSceneObjectEnterBoundsTree 00119393 ecx object_handle
+local vcSceneObjectEnterBoundsTree 00119446 ecx first_survivor_count
+local vcSceneObjectEnterBoundsTree 001193B5,001193EB edi light_count
+local vcSceneObjectEnterBoundsTree 0011939F,00119403 esi second_light_count
+local vcSceneObjectEnterBoundsTree 001193ED ebp second_lights        # vcSceneObjectType +0x18
+local vcSceneObjectEnterBoundsTree 0011940D ebp bounds_entry
+local vcSceneObjectEnterBoundsTree 001193C2 ebx scene_object
+local vcSceneObjectEnterBoundsTree 0011943D edx second_list
+local SceneHitTreeInsertObjects 00119E2B ebp first_entry
+local SceneHitTreeInsertObjects 00119E27,00119EB1 ebx current_node
+local SceneHitTreeInsertObjects 00119E79 ebx box_max
+local SceneHitTreeInsertObjects 00119E3D,00119E7D ecx box_min
+local SceneHitTreeInsertObjects 00119E35,00119ED5 edi entry
+local SceneHitTreeInsertObjects 00119E37 esi object
+local SceneHitTreeInsertObjects 00119EE3,00119EFA,00119F0D,00119F20 eax child
+local SceneBoundsTreeInsertObjects 00119D0B ebp first_entry
+local SceneBoundsTreeInsertObjects 00119D07,00119D91 ebx current_node
+local SceneBoundsTreeInsertObjects 00119D59 ebx box_max
+local SceneBoundsTreeInsertObjects 00119D1D,00119D5D ecx box_min
+local SceneBoundsTreeInsertObjects 00119D15,00119DB5 edi entry
+local SceneBoundsTreeInsertObjects 00119D17 esi object
+local SceneBoundsTreeInsertObjects 00119DC3,00119DDA,00119DED,00119E00 eax child
+param vcSceneObjectLeaveBoundsTree ecx light_list                  # the lists' lights are released into it
+param vcSceneObjectLeaveBoundsTree ebx object_handle
+local SceneObjectGetWorldTransform 00119246 eax scene_object
+local SceneObjectGetWorldTransform 00119255 edi node_transform       # vcSceneObjectType +0x24
+local vcSceneObjectPlaceInParent 0011A016,0011A0AE eax object_flags
+local vcSceneObjectPlaceInParent 0011A0D3 ecx parent_position
+# ---- vcLight.c ----
+param SceneObjectListAdd edi light_handle
+local SceneObjectListAdd 001288F3,00128902,00128930,0012893F ecx listed_cursor
+local SceneObjectListAdd 00128946 eax light_flags
+local SceneObjectListAdd 00128967 ebx light_position
+local SceneObjectListAdd 0012896B ecx box_position
+local SceneObjectListAdd 0012896F eax offset
+local SceneObjectListAdd 001289A3 eax local_vector
+local SceneObjectListAdd 001289A7 ebx box_rotation
+local SceneObjectListAdd 001289AB ecx offset
+local LightListComputeColor 00128CFC,00128E77 edi light_cursor
+local LightListComputeColor 00128D20 esi vc_light
+local LightListComputeColor 00128D22 eax light_flags
+local LightListComputeColor 00128D3F,00128E07 ecx light_vector
+local LightListComputeColor 00128D42 eax offset
+local LightListComputeColor 00128D65 ebx offset
+local LightListComputeColor 00128DD9 ecx offset
+local LightListComputeColor 00128E47 ebx light_colour
+local LightListComputeColor 00128E4A ecx colour_sum
+local LightListComputeColor 00128E4D,00128F27 eax colour_sum
+local LightListComputeColor 00128F1E ebx colour_sum
+local LightListComputeColor 00129045 eax packed_colour
+local LightEnableFromObjectLists 0013D357,0013D498 ebx first_cursor
+local LightEnableFromObjectLists 0013D363,0013D393,0013D3AA,0013D3E3 edx mark_cursor
+local LightEnableFromObjectLists 0013D47F,0013D53F edx handle
+local LightEnableFromObjectLists 0013D367,0013D3B0 ecx marked_handle
+local LightEnableFromObjectLists 0013D4B3,0013D558 edi second_cursor
+local LightEnableFromObjectLists 0013D565,0013D597 edi enabled_count
+local LightEnableFromObjectLists 0013D573,0013D59F eax was_enabled
+local LightEnableFromObjectLists 0013D5CE,0013D5D5 eax lighting                # render state 102
+local SceneGraphCollectObjects 00128A49,00128B52 ebp node_inside
+local SceneGraphCollectObjects 00128A7C,00128B45 ebp entry
+local SceneGraphCollectObjects 00128A50,00128B56 edi current_node
+local SceneGraphCollectObjects 00128A8B,00128AC2,00128AC6 edi light
+local SceneGraphCollectObjects 00128B2B edi light_handle
+local SceneGraphCollectObjects 00128B29 edx vc_light
+local SceneGraphCollectObjects 00128A6D eax first_entry
+local SceneGraphCollectObjects 00128B5A,00128B78,00128B8E,00128BA4 eax child
+local SceneGraphCollectObjects 00128AC8 eax list_flags
+param LightListComputePackedColor ecx lights
+param LightListComputePackedColor edx lights_end
+local LightListComputePackedColor 0012C349,0012C4BB edi light_cursor
+local LightListComputePackedColor 0012C352 ecx base_green
+local LightListComputePackedColor 0012C355 eax base_blue
+local LightListComputePackedColor 0012C364 esi vc_light
+local LightListComputePackedColor 0012C366 eax light_flags
+local LightListComputePackedColor 0012C383,0012C44B ecx light_vector
+local LightListComputePackedColor 0012C386 eax offset
+local LightListComputePackedColor 0012C3A9 ebx offset
+local LightListComputePackedColor 0012C41D ecx offset
+local LightListComputePackedColor 0012C48B ebx light_colour
+local LightListComputePackedColor 0012C48E ecx colour_sum
+local LightListComputePackedColor 0012C491 eax colour_sum
+local QuadtreeObjectSetEnabled 00128753,00128785,00128790 esi light
+local QuadtreeObjectSetEnabled 00128798 ecx light_radius
+local QuadtreeObjectSetEnabled 001287E9 ecx centre
+local QuadtreeObjectSetEnabled 00128825 eax entry
+local QuadtreeObjectMove 0012863F,00128673,0012867E esi light
+local QuadtreeObjectMove 0012868C,00128694 edi new_position
+local LightSetFromObject 0013D273 ecx colour_green
+local LightSetFromObject 0013D2B7 eax vector_y
+local LightSetFromObject 0013D2BE ecx vector_z
+local LightSetFromObject 0013D2C1 edx light_range
+local LightSetFromObject 0013D2EB eax vector_x
+local LightSetFromObject 0013D2EE ecx vector_y
+local LightSetFromObject 0013D2F1 edx vector_z
+param SceneGraphCollectObjectsWithTransform arg0 matrix Matrix3x3
+param SceneGraphCollectObjectsWithTransform arg1 position Vector3
+local SceneGraphCollectObjectsWithTransform 00128C22,00128C2F,00128C3D,00128C4B,00128C59 edx element
+local SceneGraphCollectObjectsWithTransform 00128C28,00128C36,00128C44,00128C52 ecx element
+local SceneGraphCollectObjectsWithTransform 00128C64 ecx position_x
+local SceneGraphCollectObjectsWithTransform 00128C6A edx position_y
+local SceneGraphCollectObjectsWithTransform 00128C6D eax position_z
+local vcLight_Load 00129155,0012916B esi light
+local vcLight_Load 00129159 ecx colour_green
+local vcLight_Load 0012915F edx colour_blue
+local vcLight_Load 00129179 eax position_field
+local vcLight_Load 00129189 eax radius_field
+local vcLight_Load 001291C1 ebx flags_field
+local vcLight_Load 001291F5 ebx light_flags
+# ---- vcShadow.c ----
+param vcShadowDraw arg1 item DrawRecord                            # object, transform and sort fields
+param vcShadowQueueDraw arg1 view Camera                           # +0x90 world_frustum_planes, ArrayAppendSlot's camera
+param ShadowBoundsUpdate arg1 rotation Matrix3x3                   # identity written into it
+param ShadowCreateForObject arg5 field_of_view                     # degrees: the projection's 1 / tan(half of it)
+param ShadowCreateForObject arg6 light_distance                    # stored at +0xD0
+local vcShadowDraw 0013E6E4 eax shadow_handle
+local vcShadowDraw 0013E6FB,0013E72E,0013E73A eax record
+local vcShadowDraw 0013E700,0013E736,0013E73F esi shadow
+local vcShadowDraw 0013E6E7,0013E70F edx cached_handle
+local vcShadowDraw 0013E795 edi shadow_position
+local vcShadowDraw 0013E7C8 ebx point
+local vcShadowDraw 0013E7D3 eax delta
+local vcShadowDraw 0013E84C,0013E886 ebx centre
+local vcShadowDraw 0013E850,0013E88A ecx extent
+local vcShadowDraw 0013E854 eax box_min
+local vcShadowDraw 0013E88E eax box_max
+local vcShadowDraw 0013E8DA ebx point
+local vcShadowDraw 0013E8DE ecx light_offset
+local vcShadowDraw 0013E8E2 eax light_position
+local vcShadowDraw 0013EA61 ecx caster
+local vcShadowDraw 0013EA85 edx fade_duration
+local vcShadowDraw 0013EA97 ecx fade_left
+local vcShadowDraw 0013EA5C eax draw_material
+local ShadowCreateForObject 0012FC44,0012FC78,0012FC83 ebx shadow
+local ShadowCreateForObject 0012FCF7 esi owner_object
+local ShadowCreateForObject 0012FE7C ebx light_direction
+local ShadowCreateForObject 0012FE80 eax light_offset
+local ShadowFillMaterialCreate 0013E427 ebx material_handle
+local ShadowFillMaterialCreate 0013E446 esi fill_record
+local ShadowFillMaterialCreate 0013E497 esi texture_record
+local ShadowFillMaterialCreate 0013E499 eax name_text
+local vcShadowQueueDraw 0012F72A,0012F75E,0012F769 esi shadow
+local vcShadowQueueDraw 0012F77B edi shadow_position
+local vcShadowQueueDraw 0012F7A2 ebx centre
+local vcShadowQueueDraw 0012F7A6 ecx extent
+local vcShadowQueueDraw 0012F7AA eax box_min
+local ShadowBoundsUpdate 0012F975,0012F9AC,0012F9B0 esi shadow
+local ShadowBoundsUpdate 0012F9B9 ebx caster_position
+local ShadowBoundsUpdate 0012FA0B eax rotation_matrix
+local ShadowBoundsInitialize 0012FB5E,0012FB95,0012FB99 esi shadow
+local ShadowBoundsInitialize 0012FB9B eax old_terrain
+local ShadowBoundsInitialize 0012FBD4 ecx radius_value
+local vcShadow_Register 0012FA8F ecx name_middle                     # the middle four bytes of the class name
+# ---- vcLensFlare.c ----
+param LensFlareDraw arg1 view Camera                               # position, world_matrix and viewport read
+param LensFlareElementSetObject arg1 picture @vcTexture            # +0x18 width, +0x1C height
+local LensFlareDraw 00126224,0012626D,001264DA edi flare
+local LensFlareDraw 00126271 ebp camera
+local LensFlareDraw 0012627B eax forward_y                           # the camera's world_matrix third row
+local LensFlareDraw 00126281 ecx forward_z
+local LensFlareDraw 0012629F ecx camera_position
+local LensFlareDraw 001262E0 ebx forward
+local LensFlareDraw 00126317 eax viewport_right
+local LensFlareDraw 001263AC edx viewport_bottom
+local LensFlareDraw 001263B6 eax viewport_left
+local LensFlareDraw 001263CA eax viewport_top
+local LensFlareDraw 00126441 edx viewport_top
+local LensFlareDraw 00126447 ebx viewport_left
+local LensFlareDraw 00126457 eax viewport_height
+local LensFlareDraw 0012645C ecx half_height
+local LensFlareDraw 00126464,00126469 eax half_width
+local LensFlareDraw 00126470 ecx half_height
+local LensFlareDraw 001264BB,00126736 eax quad_count
+local LensFlareDraw 00126576 edi colour
+local LensFlareDraw 0012657B ecx colour_alpha
+local LensFlareDraw 0012659B edx element_offset                      # 0x3C a picture's quad
+local LensFlareDraw 001265A7 eax faded_colour
+local LensFlareDraw 001265C2 eax next_to_last
+local LensFlareDraw 00126614 edx viewport_width
+local LensFlareDraw 0012666B eax viewport_width
+local LensFlareDraw 00126632 edx element
+local LensFlareDraw 00126689 eax element
+local LensFlareDraw 001265E4,001265F0 eax element_offset
+local LensFlareDraw 00126628,0012671B ecx element_offset
+local LensFlareDraw 0012667F edx element_offset
+local LensFlareElementSetObject 001260D1,00126105,00126110 edi texture
+local LensFlareElementSetObject 00126129 eax height
+local LensFlareElementSetObject 00126137 eax width
+local SceneRaycastSegment 001261F6 eax hit
+# ---- vcSkyScene.c ----
+param vcSkyScene_Load arg0 handle @vcSkyScene
+param vcSkyScene_Load arg1 file
+param vcSkyScene_Load arg2 version
+param vcSkyScene_Load arg3 object vcSkyScene                       # +0x0C flags, cleared then read
+param vcSkySceneFillDomeVertexBuffer eax vertices                  # the locked buffer, 0x18 a vertex
+local vcSkySceneDraw 00137098,001370CF,001370D3 esi sky
+local vcSkySceneDraw 001371B1,001371F0 ebx material_record
+local vcSkySceneDraw 001370FD edi turned                             # flags bit 0
+local vcSkyScene_Load 0013F042 ebx file_version
+local vcSkyScene_Load 0013F047 esi stream
+local vcSkyScene_Load 0013F096 eax flags_field
+local vcSkyScene_Load 0013F0AE esi sky_handle
+local vcSkySceneFillDomeVertexBuffer 00136FB5,00136FDF,00136FE9,00136FF7,00137005,0013700F,0013701D esi vertex
+local vcSkySceneFillDomeVertexBuffer 00136FB7,00137025 ebp row
+local vcSkySceneFillDomeVertexBuffer 00136FC3,00137018 edi column
+local vcSkySceneFillDomeVertexBuffer 00136FDB ebx next_column
+local ObjectSetReference 0013EE80,0013EEB4,0013EEBF ebx sky
+local ObjectSetReference 0013EEE1,0013EF12 eax material_record
+local vcSkyScene_Create 0013EDAA esi sky
+local vcSkyScene_Create 0013EDD0 eax sky
+local vcSkyScene_Destroy 0013EDEB eax sky_object
+# ---- vcSkybox.c ----
+param vcSkybox_Load arg3 object vcSkybox                           # +0x04 count
+local SkyNodeDrawModels 00136922,00136961 ebx skybox
+local SkyNodeDrawModels 001369C3,001369E0 edi object_slot
+local SkyboxSetObjects 001367D0,00136807,0013680B edi skybox
+local SkyboxSetObjects 0013680D,00136877 ebx object_slot
+local SkyboxSetObjects 0013681D,00136830 ebp released_slot
+local SkyboxSetObject 0013689E,001368D5,001368D9 esi skybox
+local vcSkybox_Destroy 001366A0,001366B2 edi object_slot
+local vcSkybox_Destroy 001366BB eax result
+local vcSkybox_GetSize 00136727,0013674E ebp size
+local vcSkybox_GetSize 0013673E,00136757 edi object_slot
+local vcSkybox_Copy 001369FF,00136A31,00136A3C ebx skybox
+local vcSkybox_Collect 001366E0,001366F5 ebp changed_bits
+local vcSkybox_Collect 001366E5,001366FE edi object_slot
+local vcSkybox_Load 00136A82 edi count_field
+local vcSkybox_Reload 00136790,001367A3 edi object_slot
+local vcSkybox_Create 00136687 eax skybox
+# ---- vcSpaceScene.c ----
+param SpaceSceneFillVertices eax vertices                          # the locked buffer, 0x18 a vertex
+local SpaceSceneFillVertices 00136B84,00136D42 esi vertex
+local SpaceSceneFillVertices 00136B91,00136D45 eax triangles_left
+local SpaceSceneFillVertices 00136B8B,00136B94 edx triangle_count
+local SpaceSceneFillVertices 00136C6A ebx grey_base
+local SpaceSceneFillVertices 00136C7F,00136C94,00136CA8 edi colour
+local SpaceSceneFillVertices 00136CB8,00136CE3 eax corner_y_bits
+local SpaceSceneFillVertices 00136CBC,00136CE7 ecx corner_z_bits
+local SpaceSceneFillVertices 00136D0C edx corner_x_bits
+local SpaceSceneDraw 00136D87,00136DBE,00136DC2 ebx scene
+local vcSpaceScene_Create 00134ECA esi scene
+local vcSpaceScene_Create 00134EDB eax scene
+local vcSpaceScene_Destroy 00134EF4 eax result
+local vcSpaceSceneSetMaterial 00134F61 esi scene
+local SpaceSceneCreateVertexBuffer 00136EB1,00136EC6 eax vertices
+local vcSkySceneCreateDomeVertexBuffer 00137070,00137075 eax vertices
+# ---- sprite.c ----
+param UiElementSetBoundsFromObject arg0 element UiElement          # given to UiElementInit, +0x1C/+0x24 the texture corners
+local QuadDrawRotated 00126B04,00126B32,00126B35 eax texture_record
+local QuadDrawRotated 00126B5B eax vertices                          # D3DDevice_BeginPush's cursor
+local QuadDrawRotated 00126BC9,00126BE5,00126BF5 ecx vertex
+local QuadDrawClipped 00126922,00126926 eax texture_record
+local QuadDrawClipped 0012694E eax vertices
+local QuadDrawClipped 001269A7,001269AD,001269BE ecx vertex
+local UiElementSetBoundsFromObject 00126E5C esi quad
+local UiElementInit 00126D65,00126D6D,00126D7C eax result
+# ---- text.c ----
+param vcFontDrawString arg0 x                                      # float bits: the left of each glyph, advanced
+param vcFontDrawString arg1 y                                      # the top of each glyph
+param vcFontDrawString arg2 color                                  # each vertex's colour
+param vcFontDrawString arg3 text                                   # the zero-ended string
+param vcFontDrawString arg4 font @vcTexture                        # resolved and bound to stage 0
+param vcFontDrawString arg5 size                                   # added to x and y: a glyph's side
+param vcFontDrawString arg6 spacing                                # times size (or the glyph's width): the advance
+param vcFontDrawString arg7 proportional                           # non-zero: vcDefaultFontWidths per glyph
+local vcFontDrawString 0013DFF2,0013E26A ecx character
+local vcFontDrawString 0013DFEF edx text_next
+local vcFontDrawString 0013E003 edi length
+local vcFontDrawString 0013E06C,0013E398 ebx drawn
+local vcFontDrawString 0013E078 esi vertex_colour
+local vcFontDrawString 0013E09F edi vertex_words
+local vcFontDrawString 0013E0D1,0013E17A,0013E2B3 edi index
+local vcFontDrawString 0013E0A6 eax push_cursor
+local vcFontDrawString 0013E0CD,0013E0D9,0013E241 eax chunk_end
+local vcFontDrawString 0013E0C4,0013E149,0013E2A7 edx glyph_vertices      # 0x70 a glyph: four vertices of 0x1C
+local vcFontDrawString 0013E0EB,0013E177,0013E25B,0013E2B0 eax vertex
+local vcFontDrawString 0013E0F6 ebx character_byte
+local vcFontDrawString 0013E0F9 ecx glyph
+# ---- screen.c ----
+local vcScreenSetGamma 00115D99,00115DA2 eax ramp_value
+local vcScreenSetGamma 00115D71,00115DB6 esi level
+local vcScreenSetGamma 00115DCA eax result
+local ScreenClearViewport 00112FF5 esi viewport
+
+# ---- second pass ----
+local SceneHitTreeNodeFindNearestHit 0011988A eax hit_flag
+local SceneObjectUpdateTransformAndChildren 0011CA59 eax moved_callback                      # vcSceneObjectType +0x04
+local SceneObjectUpdateTransformAndChildren 0011CA72,0011CA87 eax flag_bits
+local SceneObjectUpdateTransformAndChildren 0011CAD8,0011CB0C,0011CB43 eax result
+local SceneObjectUpdateTransformAndChildren 0011CAFC eax parent_object
+local SceneObjectUpdateTransformAndChildren 0011CB29 eax child_record
+local SceneObjectUpdateTransformAndChildren 0011CB31 edi child_object
+local SceneObjectUpdateTransformAndChildren 0011CB14,0011CB48 ebx child_handle
+local SceneTreesRebuild 00119F5E,00119F8E ecx settings
+local vcSceneObjectRefresh 0011CB6F eax got_object
+local vcSceneObjectRefresh 0011CB76 esi scene_object
+local vcSceneObjectRefresh 0011CB94,0011CB9E eax result
+local vcShadowQueueDraw 0012F7E0 ecx extent
+local vcShadowQueueDraw 0012F7E4 eax box_max
+local vcShadowQueueDraw 0012F8B6 ebx near_normal
+local vcShadowQueueDraw 0012F8BA ecx near_corner
+local vcShadowQueueDraw 0012F933 edx plane_mask                                     # 0x7F, or 0x60 and up: DrawRecord +0x54
+local vcLensFlare_Destroy 00125F0B,00125F24 esi picture_slot
+local vcLensFlare_Destroy 00125F08,00125F27 edi element
+local vcLensFlare_Destroy 00125F0E,00125F2A ebx pictures_left
+local vcLensFlare_Destroy 00125F2E eax result
+local vcLensFlare_GetSize 00125F88,00125FAC ebx total_size
+local vcLensFlare_GetSize 00125F95,00125FAE esi picture_slot
+local vcLensFlare_GetSize 00125F98,00125FB1 edi pictures_left
+local vcLensFlare_Collect 00125F41,00125F64 ebx changed_bits
+local vcLensFlare_Collect 00125F50,00125F66 esi picture_slot
+local vcLensFlare_Collect 00125F53,00125F69 edi pictures_left
+local vcLensFlare_Load 00126761,0012677A,001267A6 ebx cursor                        # into the record: three words, then the pictures
+local vcLensFlare_Reload 00125FD6,00126031 edi picture_offset                       # 0x0C to 0x1F
+local vcLensFlare_Create 00125EE7 eax allocated
+local vcSkyScene_Create 0013EDA5 eax allocated
+local vcSkyScene_Destroy 0013EDF4 eax result
+local vcSpaceScene_Create 00134EC5 eax allocated
+local RenderMaterialSetTextureFactor 00126F90,00127011,001270F0,00127113 esi texture_factor  # alpha, red, green, blue packed
+local RenderMaterialSetTextureFactor 00126F94,001270F4 edx green
+local RenderMaterialSetTextureFactor 00126F98,001270F8 eax blue
+local FogParametersSet 00117684 eax clamped_start                                   # fog_start kept in 1.0 .. fog_end
+local FogParametersSet 00117758 eax result
+local VertexBufferLockVertex 0013D874 eax buffer_set
+local VertexBufferLockVertex 0013D880 eax buffer_set
+local VertexBufferLockVertex 0013D877 ecx is_static
+local VertexBufferLockVertex 0013D892 esi vertex_offset
+local VertexBufferLockVertex 0013D89A,0013D89F eax vertex
+local SceneHitTreeFindNearestHit 0011A9D6 ebx ray_direction
+local SceneHitTreeFindNearestHit 0011A9DE eax hit_point
+local VertexShaderSelectSlot 00137530 eax shader_handle
+local SceneBoundsTreeGiveLight 0011A946,0011A95B eax result
+local vcSceneObjectPlaceInParent 0011A042,0011A0D7 eax offset                       # the object's position minus its parent's
+local vcLight_Register 00129267 ecx name_head                                       # the two words of the class name text
+local vcLight_Register 001292C4 ecx bounds
+local vcLight_Destroy 00128036 eax result
+local vcShadow_Destroy 0012F6ED eax result
+local vcShadow_Create 0012F698 eax allocated
+local vcShadow_Create 0012F69D esi vc_shadow
+local VertexShaderResetLoadedList 00137380 ecx loaded_count
+local LineListDrawTransformed 001131DA ecx line_color
+local ColorSetRenderState 00117822 eax packed_color
+local RenderToTexture 0013E5CA,0013E5D1,0013E5E1 eax surface
+local D3DBeginPushBlock 0010CF3A esi dword_count
+local D3DBeginPushBlock 0010CF41,0010CF5F eax push_data
+local ObjectArrayFilterValidObjects 00129083,001290AD,001290B7 eax light
+local ObjectArrayFilterValidObjects 0012905A,001290FE ebx kept_count
+local D3DResourceReleaseIfSet 0013D750,0013D759 eax result
+local ProjectionSetup 00113DE3 eax result
+ret LevelAmbientColorGet ecx =green
+ret LevelAmbientColorGet edx =blue
+ret vcRenderRestoreStateStacks eax =stack_top
+ret VertexShaderDeleteAll eax =shader_handle
+local vcBeamParticleSystemDraw 00144197 eax fade_out_frames
+local vcBeamParticleSystemDraw 001441D4 eax fade_in_frames
+local vcBeamParticleSystemDraw 0014421F eax frame_count
+local vcBeamParticleSystemDraw 00144335,001443E4 eax from_camera
+local vcBeamParticleSystemDraw 00144361 eax view_start
+local vcBeamParticleSystemDraw 00144402 eax view_rotation
+local vcBeamParticleSystemDraw 0014441D eax view_end
+local vcBeamParticleSystemDraw 001444D2,001444EF,001445E6,00144609 eax point_y
+local vcBeamParticleSystemDraw 00144543 eax segment
+local vcBeamParticleSystemDraw 00144584 eax clipped_point
+local vcBeamParticleSystemDraw 0014465C,00144665 eax frame_index
+local vcBeamParticleSystemDraw 001446BE eax frames_left
+local vcBeamParticleSystemDraw 0014472A,00144731,00144B4D eax color
+local vcBeamParticleSystemDraw 00144786 eax axis
+local vcBeamParticleSystemDraw 0014481B,00144875 eax perpendicular
+local vcBeamParticleSystemDraw 001448C6 eax side
+local vcBeamParticleSystemDraw 00144937,001449A9,00144A26,00144A98 eax corner
+local vcBeamParticleSystemDraw 00144D39 eax u0
+local vcBeamParticleSystemDraw 00144D94,00144EFA eax vertex_count
+local vcBeamParticleSystemDraw 00144DA3 eax view_z
+local vcBeamParticleSystemDraw 0014432E ebx position
+local vcBeamParticleSystemDraw 00144368,00144421 ebx view_rotation
+local vcBeamParticleSystemDraw 001443DD ebx tail_position
+local vcBeamParticleSystemDraw 0014453B,0014477E,001449A1,00144A1E ebx view_end
+local vcBeamParticleSystemDraw 0014457C ebx segment
+local vcBeamParticleSystemDraw 0014463D ebx frame_count
+local vcBeamParticleSystemDraw 001447C6,00144813,001448BE ebx axis
+local vcBeamParticleSystemDraw 00144871 ebx perpendicular
+local vcBeamParticleSystemDraw 0014492F,00144A90 ebx view_start
+local vcBeamParticleSystemDraw 00144217 ecx atlas_rows
+local vcBeamParticleSystemDraw 0014436C,00144425 ecx from_camera
+local vcBeamParticleSystemDraw 001444D6,001444F3,001445EA,0014460D ecx point_z
+local vcBeamParticleSystemDraw 0014453F,00144580,00144782,001447CA,00144817 ecx view_start
+local vcBeamParticleSystemDraw 001446C1 ecx fade_frames
+local vcBeamParticleSystemDraw 00144705 ecx age
+local vcBeamParticleSystemDraw 001448C2 ecx perpendicular
+local vcBeamParticleSystemDraw 00144933,001449A5,00144A22,00144A94 ecx side
+local vcBeamParticleSystemDraw 00144ABD,00144BC8,00144D12 ecx v1
+local vcBeamParticleSystemDraw 00144B5F,00144C3A ecx v0
+local vcBeamParticleSystemDraw 00144B7D,00144C5A ecx u1
+local vcBeamParticleSystemDraw 00144BA7 ecx near_z
+local vcBeamParticleSystemDraw 00144BE6,00144DED ecx u0
+local vcBeamParticleSystemDraw 00144C0C,00144C85 ecx far_z
+local vcBeamParticleSystemDraw 00144D92,00144EF7 ecx triangle_count
+local vcBeamParticleSystemDraw 00144211 edx atlas_columns
+local vcBeamParticleSystemDraw 00144670 edx column
+local vcBeamParticleSystemDraw 00144B49,00144C21 edx u0
+local vcBeamParticleSystemDraw 00144B72,00144BDB edx near_z
+local vcBeamParticleSystemDraw 00144B91,00144C7A,00144DB5 edx v0
+local vcBeamParticleSystemDraw 00144BB6,00144C9A edx u1
+local vcBeamParticleSystemDraw 00144BF8 edx v1
+local vcBeamParticleSystemDraw 00144C4C,00144D24 edx far_z
+local vcBeamParticleSystemDraw 00144D89,00144EEE edx vertex_cursor
+local vcBeamParticleSystemDraw 00144B13 ecx system_flags
+local vcBeamParticleSystemDraw 00144131,00144176,00144F16 esi particle_system
+local vcBeamParticleSystemDraw 00144668 esi atlas_columns
+local vcBeamParticleSystemDraw 001446FA,0014473A esi color
+local vcBeamParticleSystemDraw 00144B06 esi vertex_count
+local vcBeamParticleSystemDraw 001442A3,001442EC,00144F0F,00144F1D edi particle
+local vcBeamParticleSystemDraw 00144AFF edi triangle_count
