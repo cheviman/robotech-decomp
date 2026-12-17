@@ -6244,12 +6244,12 @@ uint32_t AIChooseWeapon(uint32_t ai)
 		}
 		distance = VectorDistance(frame, entity_2 + 8u);
 		launcher_spec = Entity_launcher_spec(entity_2);
-		if (launcher_spec != 0u && distance <= FLOAT_AT(WeaponSpec_range(launcher_spec)) && distance >= FLOAT_AT(MEM32(launcher_spec + 0x4u)))
+		if (launcher_spec != 0u && distance <= FLOAT_AT(WeaponSpec_range(launcher_spec)) && distance >= FLOAT_AT(WeaponSpec_min_range(launcher_spec)))
 			stack_20 = 1u;
 		gun_spec = Entity_gun_spec(entity_2);
 		if (gun_spec != 0u && distance <= FLOAT_AT(WeaponSpec_range(gun_spec)))
 		{
-			t1 = FLOAT_AT(MEM32(gun_spec + 0x4u));
+			t1 = FLOAT_AT(WeaponSpec_min_range(gun_spec));
 			if (distance >= t1)
 				stack = 1u;
 		}
@@ -9303,7 +9303,7 @@ uint32_t AIActionMoveWithinRange(uint32_t eax, uint32_t ai, uint32_t entity)
    until as near as the gun's minimum range (at most battle_range), or, with none, two radii. */
 uint32_t AIActionMoveTowardsTarget(uint32_t eax, uint32_t ai, uint32_t entity)
 {
-	uint32_t ecx = 0, entity_2 = 0, entity_ai = 0, entity_handle = 0, gun_spec = 0, radius = 0, spec = 0;
+	uint32_t entity_2 = 0, entity_ai = 0, entity_handle = 0, gun_spec = 0, min_range = 0, radius = 0, spec = 0;
 	double f0 = 0;
 
 	entity_ai = ai;
@@ -9322,12 +9322,12 @@ uint32_t AIActionMoveTowardsTarget(uint32_t eax, uint32_t ai, uint32_t entity)
 				gun_spec = Entity_gun_spec(entity_2);
 				if (gun_spec != 0u)
 				{
-					ecx = MEM32(gun_spec + 0x4u);
-					if (FLOAT_AT(ecx) > 0.0f)
+					min_range = WeaponSpec_min_range(gun_spec);
+					if (FLOAT_AT(min_range) > 0.0f)
 					{
 						f0 = (double)(int32_t)EntityAI_battle_range(entity_ai);
-						if (!(f0 < FLOAT_AT(ecx)))
-							return AIMoveTowardTargetIfBeyond(entity_ai, MEM32(ecx), entity_handle, EntityAI_target_distance_BITS(entity_ai));
+						if (!(f0 < FLOAT_AT(min_range)))
+							return AIMoveTowardTargetIfBeyond(entity_ai, MEM32(min_range), entity_handle, EntityAI_target_distance_BITS(entity_ai));
 						return AIMoveTowardTargetIfBeyond(entity_ai, float_to_bits((float)f0), entity_handle, EntityAI_target_distance_BITS(entity_ai));
 					}
 				}

@@ -1254,11 +1254,11 @@ void EntityInitialize(uint32_t entity_handle, uint32_t entity_record, uint32_t s
 	x86_rep_stos32(entity + 0x220u, 0u, 8u);
 	Entity_targeted_time(entity) = ebp;
 	Entity_friendly_reticle(entity) = ebp;
-	MEM32(entity + 0x24Cu) = ebp;
-	MEM32(entity + 0x250u) = ebp;
-	MEM32(entity + 0x254u) = ebp;
-	MEM32(entity + 0x258u) = ebp;
-	MEM32(entity + 0x25Cu) = ebp;
+	Entity_aim_scatter_x(entity) = 0.0f;
+	Entity_aim_scatter_y(entity) = 0.0f;
+	Entity_aim_scatter_point(entity)[0] = 0.0f;
+	Entity_aim_scatter_point(entity)[1] = 0.0f;
+	Entity_aim_scatter_point(entity)[2] = 0.0f;
 	Entity_launch_speed(entity) = 0.0f;
 	Entity_missile_volley(entity) = 1;
 	g_esp = g_esp + 0x24u;
@@ -1599,7 +1599,7 @@ void EntityTakeDamage(uint32_t handle, uint32_t entity, uint32_t damage, uint32_
 		}
 	}
 	esi = entity_2 + 0x220u;
-	if (MEM32(entity_2 + 0x220u) != 0u && DamageData_flags(damage_2) > 0u)
+	if (Entity_hit_triggers(entity_2)[0] != 0u && DamageData_flags(damage_2) > 0u)
 	{
 		ebx = 8u;
 		do
@@ -65114,7 +65114,7 @@ uint32_t EntityListContainsPair(uint32_t object_handle, uint32_t index)
    by its count of tries. Says whether it went. */
 uint32_t AIMoveToNodeInSight(uint32_t ai, uint32_t target_handle)
 {
-	uint32_t alive = 0, eax = 0, ecx = 0, edi = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_ai = 0, esi = 0, gun_spec = 0, ignored = 0, ignored_2 = 0, line_clear = 0, object = 0, owner = 0, owner_2 = 0, path_node_index = 0, path_node_index_2 = 0, position = 0, random_number = 0, target_handle_2 = 0;
+	uint32_t alive = 0, eax = 0, ecx = 0, edi = 0, entity = 0, entity_2 = 0, entity_3 = 0, entity_ai = 0, esi = 0, gun_spec = 0, ignored = 0, ignored_2 = 0, line_clear = 0, min_range = 0, object = 0, owner = 0, owner_2 = 0, path_node_index = 0, path_node_index_2 = 0, position = 0, random_number = 0, target_handle_2 = 0;
 	uint32_t stack = 0, entity_5 = 0, stack_C = 0, min_distance = 0, target_handle_5 = 0, ai_2 = 0;
 
 	ai_2 = ai;
@@ -65148,11 +65148,11 @@ uint32_t AIMoveToNodeInSight(uint32_t ai, uint32_t target_handle)
 		min_distance = float_to_bits((float)(double)(int32_t)EntityAI_battle_range(entity_ai));
 	else
 	{
-		eax = MEM32(gun_spec + 0x4u);
-		if (eax == 0u)
+		min_range = WeaponSpec_min_range(gun_spec);
+		if (min_range == 0u)
 			min_distance = float_to_bits((float)(double)(int32_t)EntityAI_battle_range(entity_ai));
 		else
-			min_distance = MEM32(eax);
+			min_distance = MEM32(min_range);
 	}
 	eax = PathNodeFindNearestBeyond(esi + 8u, min_distance);
 	stack_C = eax;

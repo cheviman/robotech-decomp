@@ -2866,7 +2866,7 @@ void OrientSpawnActionSpawn(uint32_t object);
 uint32_t OrientSpawnAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message);
 void OrientSpawnAction_Register(uint32_t family);
 void LogTextActionInit(uint32_t action, uint32_t entry);
-void LogTextActionUseXboxText(uint32_t ebx, uint32_t voice);
+void LogTextActionUseXboxText(uint32_t text_ptr, uint32_t voice);
 void LogTextActionApply(uint32_t object);
 uint32_t LogTextAction_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message);
 uint32_t LogTextAction_Load(uint32_t file, uint32_t type, uint32_t version);
