@@ -17,7 +17,7 @@
    the caller keeps in ebx. LinkNodeMoveAlongSpline uses it to aim the entity along its path. */
 void SplineGetDirection(uint32_t ebx, uint32_t esi, uint32_t handle, uint32_t direction, uint32_t parameter)
 {
-	uint32_t closed = 0, edx = 0, frame = 0, ignored = 0, next_node = 0, next_node_2 = 0, node = 0, nodes = 0, out_direction = 0, segment = 0, spline = 0, spline_object = 0, spline_object_2 = 0, spline_object_3 = 0, spline_ref = 0, tangent = 0, tangent_2 = 0, vc_class = 0, vc_spline_object_handle = 0;
+	uint32_t closed = 0, edx = 0, frame = 0, ignored = 0, next_node = 0, next_node_2 = 0, node = 0, nodes = 0, out_direction = 0, segment = 0, spline = 0, spline_object = 0, spline_object_2 = 0, spline_object_3 = 0, spline_ref = 0, tangent = 0, tangent_2 = 0, vc_class = 0, vc_spline = 0, vc_spline_object_handle = 0;
 	uint32_t stack_1FFFF8 = 0, direction_2 = 0;
 	float stack = 0;
 	uint32_t t1 = 0;
@@ -61,10 +61,9 @@ void SplineGetDirection(uint32_t ebx, uint32_t esi, uint32_t handle, uint32_t di
 		else
 		{
 			vcObjectCacheHandle = spline_ref;
-			edx = vcClass_instances(vcClassByType(spline_ref >> 16));
-			spline_ref = MEM32((spline_ref & 0xFFFFu) * 0x4Cu + edx);
-			vcObjectCacheData = spline_ref;
-			spline = spline_ref;
+			vc_spline = MEM32((spline_ref & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(spline_ref >> 16)));
+			vcObjectCacheData = vc_spline;
+			spline = vc_spline;
 		}
 	}
 	else
@@ -72,16 +71,10 @@ void SplineGetDirection(uint32_t ebx, uint32_t esi, uint32_t handle, uint32_t di
 	f0 = x87_round((double)(int32_t)MEM32(spline + 4u) * x87_float(parameter));
 	stack_1FFFF8 = float_to_bits((float)f0);
 	MEMD(frame) = f0;
-	g_ecx = spline_ref;
-	g_edx = edx;
 	x86_call(crt_floor, 0x0012F06Au, 3, MEM32(frame), MEM32(frame + 4u), MEM32(frame + 8u));
-	spline_ref = g_ecx;
-	edx = g_edx;
 	f0_2 = x87_pop();
 	stack = (float)x87_round(x87_float(stack_1FFFF8) - f0_2);
 	MEMD(frame) = x87_float(stack_1FFFF8);
-	g_ecx = spline_ref;
-	g_edx = edx;
 	x86_call(crt_floor, 0x0012F07Eu, 3, MEM32(frame), MEM32(frame + 4u), MEM32(frame + 8u));
 	f0_2 = x87_pop();
 	segment = x87_ftol(f0_2);
@@ -144,15 +137,12 @@ void SplineGetDirection(uint32_t ebx, uint32_t esi, uint32_t handle, uint32_t di
 }
 
 /* The vcSpline class destroy: frees the spline node array (+0x28) and the spline. */
-uint32_t vcSpline_Destroy(uint32_t edx, uint32_t object)
+uint32_t vcSpline_Destroy(uint32_t object)
 {
 	uint32_t result = 0, vc_spline = 0;
 
 	vc_spline = object;
-	g_edx = edx;
 	x86_call(crt_free, 0x0012F38Eu, 1, vcSpline_nodes(vc_spline));
-	edx = g_edx;
-	g_edx = edx;
 	x86_call(crt_free, 0x0012F394u, 1, vc_spline);
 	result = g_eax;
 	return result;
@@ -169,7 +159,7 @@ uint32_t vcSpline_GetSize(uint32_t object)
    two u32s with vcFileReadU32, advancing 0x2C bytes per node; called from vcSpline_Load. */
 void SplineLoadNodes(uint32_t node_count, uint32_t nodes, uint32_t file)
 {
-	uint32_t ignored = 0, ignored_2 = 0, node = 0, nodes_left = 0;
+	uint32_t node = 0, nodes_left = 0;
 	uint32_t t1 = 0;
 
 	nodes_left = node_count;
@@ -178,9 +168,9 @@ void SplineLoadNodes(uint32_t node_count, uint32_t nodes, uint32_t file)
 	{
 		do
 		{
-			FileReadTriples(file, node, 1u, &ignored, &ignored_2);
-			FileReadTriples(file, node + 0xCu, 1u, &ignored, &ignored_2);
-			FileReadTriples(file, node + 0x18u, 1u, &ignored, &ignored_2);
+			FileReadTriples(file, node, 1u);
+			FileReadTriples(file, node + 0xCu, 1u);
+			FileReadTriples(file, node + 0x18u, 1u);
 			vcFileReadU32(file, node + 0x24u);
 			vcFileReadU32(file, node + 0x28u);
 			node += 0x2Cu;
@@ -192,11 +182,10 @@ void SplineLoadNodes(uint32_t node_count, uint32_t nodes, uint32_t file)
 
 /* The vcSpline class create: a spline with no nodes whose box (+0x10 to +0x24) is empty (FLT_MAX for the
    minimum, -FLT_MAX for the maximum). */
-uint32_t vcSpline_Create(uint32_t edx)
+uint32_t vcSpline_Create(void)
 {
 	uint32_t spline = 0;
 
-	g_edx = edx;
 	x86_call(crt_calloc, 0x0012F419u, 2, 1u, 0x2Cu);
 	spline = g_eax;
 	MEM32(spline + 0x10u) = 0x7F7FFFFFu;
@@ -213,7 +202,7 @@ uint32_t vcSpline_Create(uint32_t edx)
 uint32_t vcSpline_Copy(uint32_t handle, uint32_t source)
 {
 	uint8_t size_low = 0;
-	uint32_t copy_size = 0, new_nodes = 0, new_nodes_2 = 0, node_bytes = 0, nodes = 0, spline = 0, vc_spline = 0, vc_spline_2 = 0, vc_spline_handle = 0;
+	uint32_t copy_size = 0, new_nodes = 0, new_nodes_2 = 0, nodes = 0, spline = 0, vc_spline = 0, vc_spline_2 = 0, vc_spline_handle = 0;
 
 	vc_spline_handle = handle;
 	if (vc_spline_handle == vcObjectCacheHandle)
@@ -223,10 +212,7 @@ uint32_t vcSpline_Copy(uint32_t handle, uint32_t source)
 		x86_rep_movs32(spline, vc_spline_2, 0xBu);
 		if (vcSpline_nodes(spline) != 0u)
 		{
-			node_bytes = vcSpline_node_count(spline) * 0x2Cu;
-			g_edx = node_bytes;
-			x86_call(crt_malloc, 0x0012F4AEu, 1, node_bytes);
-			new_nodes = g_eax;
+			new_nodes = x86_call(crt_malloc, 0x0012F4AEu, 1, vcSpline_node_count(spline) * 0x2Cu);
 			copy_size = vcSpline_node_count(spline) * 0x2Cu;
 			vcSpline_nodes(spline) = new_nodes;
 			nodes = vcSpline_nodes(vc_spline_2);
@@ -245,10 +231,7 @@ uint32_t vcSpline_Copy(uint32_t handle, uint32_t source)
 		x86_rep_movs32(spline, vc_spline_2, 0xBu);
 		if (vcSpline_nodes(spline) != 0u)
 		{
-			node_bytes = vcSpline_node_count(spline) * 0x2Cu;
-			g_edx = node_bytes;
-			x86_call(crt_malloc, 0x0012F4AEu, 1, node_bytes);
-			new_nodes = g_eax;
+			new_nodes = x86_call(crt_malloc, 0x0012F4AEu, 1, vcSpline_node_count(spline) * 0x2Cu);
 			copy_size = vcSpline_node_count(spline) * 0x2Cu;
 			vcSpline_nodes(spline) = new_nodes;
 			nodes = vcSpline_nodes(vc_spline_2);
@@ -268,10 +251,7 @@ uint32_t vcSpline_Copy(uint32_t handle, uint32_t source)
 	x86_rep_movs32(spline, vc_spline_2, 0xBu);
 	if (vcSpline_nodes(spline) != 0u)
 	{
-		node_bytes = vcSpline_node_count(spline) * 0x2Cu;
-		g_edx = node_bytes;
-		x86_call(crt_malloc, 0x0012F4AEu, 1, node_bytes);
-		new_nodes = g_eax;
+		new_nodes = x86_call(crt_malloc, 0x0012F4AEu, 1, vcSpline_node_count(spline) * 0x2Cu);
 		copy_size = vcSpline_node_count(spline) * 0x2Cu;
 		vcSpline_nodes(spline) = new_nodes;
 		nodes = vcSpline_nodes(vc_spline_2);
@@ -288,7 +268,7 @@ uint32_t vcSpline_Copy(uint32_t handle, uint32_t source)
    has nodes, makes their array and reads them (SplineLoadNodes). Hands back 1. */
 uint32_t vcSpline_Load(uint32_t file, uint32_t object)
 {
-	uint32_t file_2 = 0, new_nodes = 0, new_nodes_2 = 0, node_count = 0, result = 0, vc_spline = 0;
+	uint32_t file_2 = 0, new_nodes = 0, new_nodes_2 = 0, node_count = 0, vc_spline = 0;
 
 	vc_spline = object;
 	file_2 = file;
@@ -296,13 +276,11 @@ uint32_t vcSpline_Load(uint32_t file, uint32_t object)
 	vcFileReadU32(file_2, vc_spline + 4u);
 	vcFileReadU32(file_2, vc_spline + 8u);
 	vcFileReadU32(file_2, vc_spline + 0xCu);
-	result = FileReadBox(file_2, vc_spline + 0x10u);
+	FileReadBox(file_2, vc_spline + 0x10u);
 	node_count = vcSpline_node_count(vc_spline);
 	if ((int32_t)node_count > 0)
 	{
-		g_edx = result;
-		x86_call(crt_malloc, 0x0012F52Bu, 1, node_count * 0x2Cu);
-		new_nodes = g_eax;
+		new_nodes = x86_call(crt_malloc, 0x0012F52Bu, 1, node_count * 0x2Cu);
 		new_nodes_2 = new_nodes;
 		node_count = vcSpline_node_count(vc_spline);
 		vcSpline_nodes(vc_spline) = new_nodes_2;
@@ -358,7 +336,7 @@ void SplineGetDirection_entry(void)
 void vcSpline_Destroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcSpline_Destroy(g_edx, ARG32(1));
+	g_eax = vcSpline_Destroy(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -386,7 +364,7 @@ void SplineLoadNodes_entry(void)
 void vcSpline_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcSpline_Create(g_edx);
+	g_eax = vcSpline_Create();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

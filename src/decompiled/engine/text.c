@@ -15,7 +15,7 @@
 uint32_t vcFontDrawString(uint32_t x, uint32_t y, uint32_t color, uint32_t text, uint32_t font, uint32_t size, uint32_t spacing, uint32_t proportional)
 {
 	uint8_t character = 0, character_byte = 0;
-	uint32_t chunk_end = 0, drawn = 0, eax = 0, ebp = 0, glyph = 0, glyph_vertices = 0, ignored = 0, index = 0, length = 0, push_cursor = 0, text_next = 0, vertex = 0, vertex_colour = 0, vertex_words = 0;
+	uint32_t chunk_end = 0, drawn = 0, eax = 0, ebp = 0, glyph = 0, glyph_vertices = 0, index = 0, length = 0, push_cursor = 0, text_next = 0, vertex = 0, vertex_colour = 0, vertex_words = 0;
 	uint32_t stack_8 = 0, chunk_end_2 = 0, stack_14 = 0, stack_18 = 0, y_2 = 0, stack_200000 = 0;
 	float stack = 0, stack_C = 0;
 	double f0 = 0, f1 = 0, f2 = 0, f3 = 0, f4 = 0;
@@ -46,8 +46,8 @@ uint32_t vcFontDrawString(uint32_t x, uint32_t y, uint32_t color, uint32_t text,
 		eax = vcObjectCacheData;
 	if (eax == 0u)
 		return eax;
-	TextureStageBind(text_next, eax, 0u);
-	VertexShaderSetCurrent(0x144u, &eax, &ignored);
+	TextureStageBind(eax, 0u);
+	eax = VertexShaderSetCurrent(0x144u);
 	drawn = 0u;
 	if ((int32_t)length <= 0)
 		return eax;

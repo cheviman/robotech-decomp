@@ -13,41 +13,32 @@
 /* The vcDecalMgr class create: 8 decal groups of 0x34 bytes each, every one with room for 100 vertices
    and 100 entries of 16 bytes and its limits set (2000, 10000, 250 and a scale of 5.0), and the shared
    pools: 2500 records of 0x3C bytes, then 16 and 48 of 0x14 bytes. Hands back the manager. */
-uint32_t vcDecalMgr_Create(uint32_t edx)
+uint32_t vcDecalMgr_Create(void)
 {
-	uint8_t decal_words_2 = 0, recent_words_2 = 0, triangle_words_2 = 0;
-	uint32_t allocated_decals = 0, allocated_groups = 0, allocated_recent = 0, allocated_requests = 0, allocated_triangles = 0, allocated_visible = 0, allocation = 0, decal_words = 0, decals = 0, group_offset = 0, groups = 0, i = 0, recent = 0, recent_words = 0, request_words = 0, requests = 0, triangle_words = 0, triangles = 0, vc_decal_mgr = 0;
+	uint8_t decal_words_2 = 0, groups = 0, recent_words_2 = 0, triangle_words_2 = 0;
+	uint32_t allocated_decals = 0, allocated_groups = 0, allocated_recent = 0, allocated_requests = 0, allocated_triangles = 0, allocated_visible = 0, allocation = 0, decal_words = 0, decals = 0, group_offset = 0, groups_2 = 0, i = 0, recent = 0, recent_words = 0, request_words = 0, requests = 0, triangle_words = 0, triangles = 0, vc_decal_mgr = 0;
 
-	g_edx = edx;
 	x86_call(crt_calloc, 0x0012FF3Du, 2, 1u, 0x30u);
 	allocation = g_eax;
-	edx = g_edx;
 	vc_decal_mgr = allocation;
 	group_offset = 0u;
 	MEM32(vc_decal_mgr + 0x10u) = 0u;
 	MEM32(vc_decal_mgr + 0x14u) = 0u;
 	MEM32(vc_decal_mgr + 0x2Cu) = 0u;
 	MEM32(vc_decal_mgr) = 8u;
-	g_edx = edx;
 	x86_call(crt_calloc, 0x0012FF59u, 2, 8u, 0x34u);
 	allocated_groups = g_eax;
-	edx = g_edx;
 	MEM32(vc_decal_mgr + 4u) = allocated_groups;
 	MEM32(vc_decal_mgr + 8u) = 0x9C4u;
-	g_edx = edx;
 	x86_call(crt_calloc, 0x0012FF6Fu, 2, 0x9C4u, 0x3Cu);
 	allocated_triangles = g_eax;
-	edx = g_edx;
 	MEM32(vc_decal_mgr + 0xCu) = allocated_triangles;
 	MEM32(vc_decal_mgr + 0x1Cu) = 0u;
 	MEM32(vc_decal_mgr + 0x18u) = 0x10u;
-	g_edx = edx;
 	x86_call(crt_calloc, 0x0012FF85u, 2, 0x10u, 0x14u);
 	allocated_requests = g_eax;
-	edx = g_edx;
 	MEM32(vc_decal_mgr + 0x20u) = allocated_requests;
 	MEM32(vc_decal_mgr + 0x24u) = 0x30u;
-	g_edx = edx;
 	x86_call(crt_calloc, 0x0012FF98u, 2, 0x30u, 0x14u);
 	allocated_recent = g_eax;
 	recent = allocated_recent;
@@ -65,7 +56,7 @@ uint32_t vcDecalMgr_Create(uint32_t edx)
 	x86_rep_stos8(triangles + triangle_words * 4u, 0u, triangle_words_2 & 3u);
 	requests = MEM32(vc_decal_mgr + 0x20u);
 	request_words = (MEM32(vc_decal_mgr + 0x18u) * 5u) << 2;
-	groups = request_words;
+	groups = (uint8_t)request_words;
 	request_words = request_words >> 2;
 	x86_rep_stos32(requests, 0u, request_words);
 	x86_rep_stos8(requests + request_words * 4u, 0u, 0u);
@@ -75,21 +66,18 @@ uint32_t vcDecalMgr_Create(uint32_t edx)
 		do
 		{
 			MEM32(MEM32(vc_decal_mgr + 4u) + group_offset + 0x28u) = 0x64u;
-			g_edx = groups;
 			x86_call(crt_calloc, 0x00130014u, 2, 0x64u, 2u);
 			allocated_visible = g_eax;
 			MEM32(MEM32(vc_decal_mgr + 4u) + group_offset + 0x30u) = allocated_visible;
 			MEM32(MEM32(vc_decal_mgr + 4u) + group_offset + 0x18u) = 0u;
 			MEM32(MEM32(vc_decal_mgr + 4u) + group_offset + 0x1Cu) = 0u;
-			groups = MEM32(vc_decal_mgr + 4u);
-			MEM32(groups + group_offset + 0x20u) = 0x64u;
-			g_edx = groups;
+			MEM32(MEM32(vc_decal_mgr + 4u) + group_offset + 0x20u) = 0x64u;
 			x86_call(crt_calloc, 0x0013003Au, 2, 0x64u, 0x10u);
 			allocated_decals = g_eax;
 			MEM32(MEM32(vc_decal_mgr + 4u) + group_offset + 0x24u) = allocated_decals;
-			groups = MEM32(vc_decal_mgr + 4u);
-			decals = MEM32(groups + group_offset + 0x24u);
-			decal_words = MEM32(groups + group_offset + 0x20u) << 4;
+			groups_2 = MEM32(vc_decal_mgr + 4u);
+			decals = MEM32(groups_2 + group_offset + 0x24u);
+			decal_words = MEM32(groups_2 + group_offset + 0x20u) << 4;
 			decal_words_2 = (uint8_t)decal_words;
 			decal_words = decal_words >> 2;
 			x86_rep_stos32(decals, 0u, decal_words);
@@ -99,8 +87,7 @@ uint32_t vcDecalMgr_Create(uint32_t edx)
 			MEM32(MEM32(vc_decal_mgr + 4u) + group_offset + 8u) = 0x7D0u;
 			MEM32(MEM32(vc_decal_mgr + 4u) + group_offset + 4u) = 0x2710u;
 			MEM32(MEM32(vc_decal_mgr + 4u) + group_offset + 0xCu) = 0xFAu;
-			groups = MEM32(vc_decal_mgr + 4u);
-			MEM32(groups + group_offset + 0x14u) = 0x40A00000u;
+			MEM32(MEM32(vc_decal_mgr + 4u) + group_offset + 0x14u) = 0x40A00000u;
 			group_offset += 0x34u;
 			i++;
 		} while ((int32_t)i < (int32_t)MEM32(vc_decal_mgr));
@@ -112,7 +99,7 @@ uint32_t vcDecalMgr_Create(uint32_t edx)
    pools, then the manager. */
 uint32_t vcDecalMgr_Destroy(uint32_t object)
 {
-	uint32_t group_offset = 0, i = 0, recent = 0, result = 0, texture = 0, triangles = 0, vc_decal_mgr = 0, visible = 0;
+	uint32_t group_offset = 0, i = 0, result = 0, texture = 0, vc_decal_mgr = 0;
 
 	vc_decal_mgr = object;
 	i = 0u;
@@ -124,30 +111,16 @@ uint32_t vcDecalMgr_Destroy(uint32_t object)
 			texture = MEM32(group_offset + vcDecalMgr_groups(vc_decal_mgr));
 			if (texture != 0u)
 				vcObjectRelease(texture);
-			visible = MEM32(vcDecalMgr_groups(vc_decal_mgr) + group_offset + 0x30u);
-			g_edx = visible;
-			x86_call(crt_free, 0x001300F1u, 1, visible);
-			visible = g_edx;
-			g_edx = visible;
+			x86_call(crt_free, 0x001300F1u, 1, MEM32(vcDecalMgr_groups(vc_decal_mgr) + group_offset + 0x30u));
 			x86_call(crt_free, 0x001300FEu, 1, MEM32(vcDecalMgr_groups(vc_decal_mgr) + group_offset + 0x24u));
 			i++;
 			group_offset += 0x34u;
 		} while ((int32_t)i < vcDecalMgr_group_count(vc_decal_mgr));
 	}
-	triangles = vcDecalMgr_triangles(vc_decal_mgr);
-	g_edx = triangles;
-	x86_call(crt_free, 0x00130115u, 1, triangles);
-	triangles = g_edx;
-	g_edx = triangles;
+	x86_call(crt_free, 0x00130115u, 1, vcDecalMgr_triangles(vc_decal_mgr));
 	x86_call(crt_free, 0x0013011Eu, 1, vcDecalMgr_groups(vc_decal_mgr));
-	triangles = g_edx;
-	g_edx = triangles;
 	x86_call(crt_free, 0x00130127u, 1, vcDecalMgr_requests(vc_decal_mgr));
-	recent = vcDecalMgr_recent(vc_decal_mgr);
-	g_edx = recent;
-	x86_call(crt_free, 0x00130130u, 1, recent);
-	recent = g_edx;
-	g_edx = recent;
+	x86_call(crt_free, 0x00130130u, 1, vcDecalMgr_recent(vc_decal_mgr));
 	x86_call(crt_free, 0x00130136u, 1, vc_decal_mgr);
 	result = g_eax;
 	return result;
@@ -1187,9 +1160,8 @@ uint32_t DecalMgrAddTriangles(uint32_t ring, uint32_t count, uint32_t points, ui
 void DecalMgrBuildPendingDecals(uint32_t handle, uint32_t *p_ebx, uint32_t *p_edi)
 {
 	uint32_t ebx = *p_ebx;
-	uint32_t added = 0, cached_handle = 0, center_row = 0, column = 0, column_2 = 0, column_limit = 0, decal_group = 0, decal_offset = 0, decals = 0, decals_2 = 0, eax = 0, ebx_2 = 0, ecx = 0, edx = 0, first_column = 0, first_row = 0, first_row_2 = 0, first_triangle = 0, floor_high = 0, frame = 0, group_offset = 0, groups = 0, ignored = 0, ignored_2 = 0, last_column = 0, last_column_2 = 0, last_row = 0, request_count = 0, request_index = 0, request_offset = 0, requests = 0, ring_end = 0, ring_head = 0, row = 0, row_2 = 0, row_limit = 0, second_vertex_count = 0, size = 0, terrain = 0, terrain_2 = 0, triangle_count_ptr = 0, triangle_count_ptr_2 = 0, triangle_count_ptr_3 = 0, triangle_end = 0, triangle_total = 0, vc_class = 0, vc_decal_mgr = 0, vc_decal_mgr_2 = 0, vc_decal_mgr_handle = 0, vc_terrain = 0, vertex_count = 0, vertex_count_2 = 0;
-	uint32_t t1 = 0, t9 = 0;
-	uint64_t t4 = 0, t5 = 0, t6 = 0, t7 = 0, t8 = 0;
+	uint32_t added = 0, cached_handle = 0, center_row = 0, column = 0, column_2 = 0, column_limit = 0, decal_group = 0, decal_offset = 0, decals = 0, decals_2 = 0, eax = 0, ebx_2 = 0, ecx = 0, first_column = 0, first_row = 0, first_row_2 = 0, first_triangle = 0, frame = 0, group_offset = 0, groups = 0, last_column = 0, last_column_2 = 0, last_row = 0, request_count = 0, request_index = 0, request_offset = 0, requests = 0, ring_end = 0, ring_head = 0, row = 0, row_2 = 0, row_limit = 0, second_vertex_count = 0, size = 0, terrain = 0, terrain_2 = 0, triangle_count_ptr = 0, triangle_count_ptr_2 = 0, triangle_count_ptr_3 = 0, triangle_end = 0, triangle_total = 0, vc_class = 0, vc_decal_mgr = 0, vc_decal_mgr_2 = 0, vc_decal_mgr_handle = 0, vc_terrain = 0, vertex_count = 0, vertex_count_2 = 0;
+	uint32_t t1 = 0, t4 = 0;
 	double f0 = 0, f0_2 = 0, f1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x240u;
@@ -1284,57 +1256,30 @@ void DecalMgrBuildPendingDecals(uint32_t handle, uint32_t *p_ebx, uint32_t *p_ed
 		terrain = vcDecalMgr_terrain(vc_decal_mgr_2);
 		MEM32(frame + 4u) = frame + 0x54u;
 		MEM32(frame) = frame + 0x88u;
-		TerrainWorldToGrid(terrain, MEM32(frame), MEM32(frame + 4u), &ignored, &ignored_2);
-		TerrainWorldToGrid(vcDecalMgr_terrain(vc_decal_mgr_2), frame + 0x94u, frame + 0x78u, &ignored, &ignored_2);
-		TerrainWorldToGrid(vcDecalMgr_terrain(vc_decal_mgr_2), frame + 0x34u, frame + 0x60u, &ecx, &edx);
+		TerrainWorldToGrid(terrain, MEM32(frame), MEM32(frame + 4u));
+		TerrainWorldToGrid(vcDecalMgr_terrain(vc_decal_mgr_2), frame + 0x94u, frame + 0x78u);
+		TerrainWorldToGrid(vcDecalMgr_terrain(vc_decal_mgr_2), frame + 0x34u, frame + 0x60u);
 		MEMD(frame) = FLOAT_AT(frame + 0x78u);
-		g_ecx = ecx;
-		g_edx = edx;
 		x86_call(crt_floor, 0x001319BEu, 3, MEM32(frame), MEM32(frame + 4u), MEM32(frame + 8u));
-		ecx = g_ecx;
 		f0_2 = x87_pop();
-		t4 = x87_ftol(f0_2);
-		floor_high = t4 >> 32;
 		MEMD(frame) = FLOAT_AT(frame + 0x80u);
-		MEM32(frame + 0x50u) = t4;
-		g_ecx = ecx;
-		g_edx = floor_high;
+		MEM32(frame + 0x50u) = x87_ftol(f0_2);
 		x86_call(crt_floor, 0x001319D6u, 3, MEM32(frame), MEM32(frame + 4u), MEM32(frame + 8u));
-		ecx = g_ecx;
 		f0_2 = x87_pop();
-		t5 = x87_ftol(f0_2);
-		floor_high = t5 >> 32;
 		MEMD(frame) = FLOAT_AT(frame + 0x54u);
-		MEM32(frame + 0x18u) = t5;
-		g_ecx = ecx;
-		g_edx = floor_high;
+		MEM32(frame + 0x18u) = x87_ftol(f0_2);
 		x86_call(crt_floor, 0x001319EBu, 3, MEM32(frame), MEM32(frame + 4u), MEM32(frame + 8u));
-		ecx = g_ecx;
 		f0_2 = x87_pop();
-		t6 = x87_ftol(f0_2);
-		floor_high = t6 >> 32;
 		MEMD(frame) = FLOAT_AT(frame + 0x5Cu);
-		MEM32(frame + 0x24u) = t6;
-		g_ecx = ecx;
-		g_edx = floor_high;
+		MEM32(frame + 0x24u) = x87_ftol(f0_2);
 		x86_call(crt_floor, 0x00131A00u, 3, MEM32(frame), MEM32(frame + 4u), MEM32(frame + 8u));
-		ecx = g_ecx;
 		f0_2 = x87_pop();
-		t7 = x87_ftol(f0_2);
-		floor_high = t7 >> 32;
 		MEMD(frame) = FLOAT_AT(frame + 0x60u);
-		MEM32(frame + 0x2Cu) = t7;
-		g_ecx = ecx;
-		g_edx = floor_high;
+		MEM32(frame + 0x2Cu) = x87_ftol(f0_2);
 		x86_call(crt_floor, 0x00131A15u, 3, MEM32(frame), MEM32(frame + 4u), MEM32(frame + 8u));
-		ecx = g_ecx;
 		f0_2 = x87_pop();
-		t8 = x87_ftol(f0_2);
-		floor_high = t8 >> 32;
 		MEMD(frame) = FLOAT_AT(frame + 0x68u);
-		MEM32(frame + 0x28u) = t8;
-		g_ecx = ecx;
-		g_edx = floor_high;
+		MEM32(frame + 0x28u) = x87_ftol(f0_2);
 		x86_call(crt_floor, 0x00131A2Au, 3, MEM32(frame), MEM32(frame + 4u), MEM32(frame + 8u));
 		f0_2 = x87_pop();
 		center_row = x87_ftol(f0_2);
@@ -1385,9 +1330,9 @@ void DecalMgrBuildPendingDecals(uint32_t handle, uint32_t *p_ebx, uint32_t *p_ed
 									do
 									{
 										column = MEM32(frame + 0x50u);
-										t9 = MEM32(frame + 0x24u);
+										t4 = MEM32(frame + 0x24u);
 										MEM32(frame + 0x18u) = column;
-										if ((int32_t)column <= (int32_t)t9)
+										if ((int32_t)column <= (int32_t)t4)
 										{
 											do
 											{
@@ -1701,10 +1646,9 @@ void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 	}
 	if (vcRenderStates(64) != ebp)
 	{
-		edx = 0u;
 		vcRenderStates(64) = ebp;
 		g_ecx = 0x4035Cu;
-		g_edx = edx;
+		g_edx = 0u;
 		x86_call(D3DDevice_SetRenderState_Simple, 0x00142CC9u, 0);
 	}
 	t2 = MEM32(vc_decal_mgr_2);
@@ -1813,7 +1757,7 @@ void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 			}
 			else
 				record = vcObjectCacheData;
-			TextureStageBind(edx, record, ebp);
+			TextureStageBind(record, ebp);
 			DoNothing();
 			VertexBufferSetStream(2u);
 			x86_call(D3DDevice_DrawVertices, 0x00142EEEu, 3, 5u, local->at_0[0], triangles_drawn * 3u);
@@ -1829,7 +1773,7 @@ void vcDecalMgrDraw(uint32_t handle, uint32_t camera)
 void vcDecalMgr_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcDecalMgr_Create(g_edx);
+	g_eax = vcDecalMgr_Create();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

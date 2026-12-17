@@ -14,12 +14,12 @@
    handle lists at +0x24/+0x30 and -0x28/-0x34 left to drop zero entries with x86_rep_movs32. */
 void ComponentSlotCompact(uint32_t component_handle)
 {
-	uint32_t ebp = 0, entry_actions = 0, handle_slot = 0, i = 0, ignored = 0, ignored_2 = 0, object_group_component = 0;
+	uint32_t ebp = 0, entry_actions = 0, handle_slot = 0, i = 0, ignored = 0, object_group_component = 0;
 	uint32_t stack = 0;
 	uint32_t t1 = 0;
 
 	if (component_handle != GameObjectLastHandle)
-		GameObjectFromHandle(component_handle, &object_group_component, &ignored, &ignored_2);
+		GameObjectFromHandle(component_handle, &object_group_component, &ignored);
 	else
 		object_group_component = GameObjectLastObject;
 	ebp = 0u;
@@ -68,8 +68,6 @@ void ComponentSlotCompact(uint32_t component_handle)
    ObjectGroupComponent_Register, and registers it with GameObjectRegisterFamily(7, ComponentFamily_VA). */
 void ComponentFamilyRegister(void)
 {
-	uint32_t ignored = 0, ignored_2 = 0;
-
 	x86_rep_stos32(ComponentFamily_VA, 0u, 0x86u);
 	GameObjectFamily_name(ComponentFamily_VA) = ComponentText_VA;
 	GameObjectFamily_startup(ComponentFamily_VA) = 0u;
@@ -77,7 +75,7 @@ void ComponentFamilyRegister(void)
 	GameObjectFamily_version(ComponentFamily_VA) = 3u;
 	GameObjectFamily_type_count(ComponentFamily_VA) = 1u;
 	ObjectGroupComponent_Register(ComponentFamily_VA);
-	GameObjectRegisterFamily(7u, ComponentFamily_VA, &ignored, &ignored_2);
+	GameObjectRegisterFamily(7u, ComponentFamily_VA);
 }
 
 /* searches the object's 16 blocks of 0x9C at +0x48 for a slot equal to trigger_handle, clears it, calls
@@ -85,11 +83,11 @@ void ComponentFamilyRegister(void)
    calling ComponentSlotCompact. */
 void ComponentRemoveTrigger(uint32_t component_handle, uint32_t trigger_handle, uint32_t destroy)
 {
-	uint32_t component = 0, component_handle_2 = 0, entry_offset = 0, group_entry = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, trigger_handle_3 = 0, trigger_slot = 0;
+	uint32_t component = 0, component_handle_2 = 0, entry_offset = 0, group_entry = 0, i = 0, ignored = 0, ignored_2 = 0, trigger_handle_3 = 0, trigger_slot = 0;
 
 	component_handle_2 = component_handle;
 	if (component_handle_2 != GameObjectLastHandle)
-		GameObjectFromHandle(component_handle_2, &component, &ignored, &ignored_2);
+		GameObjectFromHandle(component_handle_2, &component, &ignored);
 	else
 		component = GameObjectLastObject;
 	if (component == 0u)
@@ -99,7 +97,7 @@ void ComponentRemoveTrigger(uint32_t component_handle, uint32_t trigger_handle, 
 	for (;;)
 	{
 		if (component_handle_2 != GameObjectLastHandle)
-			GameObjectFromHandle(component_handle_2, &component, &ignored, &ignored_2);
+			GameObjectFromHandle(component_handle_2, &component, &ignored);
 		else
 			component = GameObjectLastObject;
 		group_entry = entry_offset + component + 0x44u;
@@ -112,7 +110,7 @@ void ComponentRemoveTrigger(uint32_t component_handle, uint32_t trigger_handle, 
 				MEM32(group_entry + i * 4u + 0x48u) = 0u;
 				TriggerSetOwner(trigger_handle_3, 0u);
 				if (destroy != 0u)
-					GameObjectDestroy(trigger_handle_3, &ignored_3, &ignored, &ignored_2);
+					GameObjectDestroy(trigger_handle_3, &ignored_2, &ignored);
 				ComponentSlotCompact(component_handle_2);
 				return;
 			}
@@ -134,7 +132,7 @@ typedef volatile struct
 uint32_t ObjectGroupComponent_Load(uint32_t file, uint32_t type, uint32_t family_version)
 {
 	ObjectGroupComponent_Load_Locals *local = NULL;
-	uint32_t action_slot = 0, component = 0, component_2 = 0, component_handle = 0, entry_offset = 0, file_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, object = 0, object_2 = 0, object_handle = 0, slot_index = 0, timer_slot = 0, timers_left = 0, trigger_slot = 0, used_ptr = 0;
+	uint32_t action_slot = 0, component = 0, component_2 = 0, component_handle = 0, entry_offset = 0, file_2 = 0, frame = 0, ignored = 0, object = 0, object_2 = 0, object_handle = 0, slot_index = 0, timer_slot = 0, timers_left = 0, trigger_slot = 0, used_ptr = 0;
 	uint32_t stack = 0, component_handle_2 = 0, family_version_2 = 0, type_3 = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
@@ -157,16 +155,16 @@ uint32_t ObjectGroupComponent_Load(uint32_t file, uint32_t type, uint32_t family
 	}
 	if (component_handle != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(component_handle, &object, &ignored_2, &ignored);
+		GameObjectFromHandle(component_handle, &object, &ignored);
 		object_2 = object;
-		GameObjectLoad(file_2, &object_handle, &ignored);
+		object_handle = GameObjectLoad(file_2);
 		MEM32(object_2) = object_handle;
 		entry_offset = 0u;
 	}
 	else
 	{
 		component = GameObjectLastObject;
-		GameObjectLoad(file_2, &object_handle, &ignored);
+		object_handle = GameObjectLoad(file_2);
 		MEM32(component) = object_handle;
 		entry_offset = 0u;
 	}
@@ -174,7 +172,7 @@ uint32_t ObjectGroupComponent_Load(uint32_t file, uint32_t type, uint32_t family
 	{
 		if (component_handle != GameObjectLastHandle)
 		{
-			GameObjectFromHandle(component_handle, &object, &ignored_2, &ignored);
+			GameObjectFromHandle(component_handle, &object, &ignored);
 			component_2 = object;
 		}
 		else
@@ -190,7 +188,7 @@ uint32_t ObjectGroupComponent_Load(uint32_t file, uint32_t type, uint32_t family
 			stack = 0xAu;
 			do
 			{
-				GameObjectLoad(file_2, &object_handle, &ignored);
+				object_handle = GameObjectLoad(file_2);
 				MEM32(trigger_slot) = object_handle;
 				if (object_handle != 0u)
 					TriggerSetOwner(object_handle, component_handle_2);
@@ -202,7 +200,7 @@ uint32_t ObjectGroupComponent_Load(uint32_t file, uint32_t type, uint32_t family
 			stack = 0xAu;
 			do
 			{
-				GameObjectLoad(file_2, &object_handle, &ignored);
+				object_handle = GameObjectLoad(file_2);
 				MEM32(action_slot) = object_handle;
 				if (object_handle != 0u)
 					TextLabelElementSetIconOverlay(object_handle, component_handle_2);
@@ -258,14 +256,14 @@ uint32_t ObjectGroupComponent_Load(uint32_t file, uint32_t type, uint32_t family
    (GameObjectCollect). */
 uint32_t ObjectGroupComponent_Collect(uint32_t component_handle, uint32_t changed)
 {
-	uint32_t any_changed = 0, changed_2 = 0, changed_3 = 0, handle_slot = 0, ignored = 0, ignored_2 = 0, object_group_component = 0, object_group_component_handle = 0, slots_left = 0;
+	uint32_t any_changed = 0, changed_2 = 0, changed_3 = 0, handle_slot = 0, ignored = 0, object_group_component = 0, object_group_component_handle = 0, slots_left = 0;
 	uint32_t stack = 0, handle_slot_2 = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
 	object_group_component_handle = component_handle;
 	any_changed = 0u;
 	if (object_group_component_handle != GameObjectLastHandle)
-		GameObjectFromHandle(object_group_component_handle, &object_group_component, &ignored, &ignored_2);
+		GameObjectFromHandle(object_group_component_handle, &object_group_component, &ignored);
 	else
 		object_group_component = GameObjectLastObject;
 	changed_3 = changed;
@@ -351,7 +349,7 @@ void ObjectGroupComponentInitialize(uint32_t data, uint32_t component, uint32_t 
    +0xA44 flag. */
 void ObjectGroupComponentDestroyEntries(uint32_t component)
 {
-	uint32_t action_slot = 0, entries_left = 0, entry_actions = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, mission_timer = 0, slots_left = 0, timer_index = 0, timer_slot = 0, timers_left = 0, trigger_slot = 0;
+	uint32_t action_slot = 0, entries_left = 0, entry_actions = 0, handle = 0, ignored = 0, ignored_2 = 0, mission_timer = 0, slots_left = 0, timer_index = 0, timer_slot = 0, timers_left = 0, trigger_slot = 0;
 	uint32_t component_2 = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -366,7 +364,7 @@ void ObjectGroupComponentDestroyEntries(uint32_t component)
 		{
 			handle = MEM32(trigger_slot);
 			if (handle != 0u)
-				GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
+				GameObjectDestroy(handle, &ignored, &ignored_2);
 			trigger_slot += 4u;
 			t1 = slots_left;
 			slots_left = t1 - 1u;
@@ -377,7 +375,7 @@ void ObjectGroupComponentDestroyEntries(uint32_t component)
 		{
 			handle = MEM32(action_slot);
 			if (handle != 0u)
-				GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
+				GameObjectDestroy(handle, &ignored, &ignored_2);
 			action_slot += 4u;
 			t2 = slots_left;
 			slots_left = t2 - 1u;
@@ -442,7 +440,7 @@ void ObjectGroupComponentRunRules(uint32_t component, uint32_t entry, uint32_t c
 				{
 					if (trigger_handle != GameObjectLastHandle)
 					{
-						GameObjectFromHandle(trigger_handle, &object, &ignored, &ignored_2);
+						GameObjectFromHandle(trigger_handle, &object, &ignored);
 						trigger = object;
 					}
 					else
@@ -487,7 +485,7 @@ void ObjectGroupComponentRunRules(uint32_t component, uint32_t entry, uint32_t c
 						if (action_handle != 0u)
 						{
 							if (action_handle != GameObjectLastHandle)
-								GameObjectFromHandle(action_handle, &action, &ignored, &ignored_2);
+								GameObjectFromHandle(action_handle, &action, &ignored);
 							else
 								action = GameObjectLastObject;
 							if (MEM32(action + 0x44u) == 0u)
@@ -528,7 +526,7 @@ void ObjectGroupComponentSetEnabled(uint32_t component, uint32_t data, uint32_t 
 	node_handle_2 = ObjectGroupComponent_node_handle(object_group_component);
 	if (node_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(node_handle_2, &node, &ignored, &ignored_2);
+		GameObjectFromHandle(node_handle_2, &node, &ignored);
 		node_2 = node;
 	}
 	else
@@ -555,12 +553,12 @@ void ObjectGroupComponentSetEnabled(uint32_t component, uint32_t data, uint32_t 
 		{
 			if (node_handle != GameObjectLastHandle)
 			{
-				GameObjectFromHandle(node_handle, &node, &ignored, &ignored_2);
+				GameObjectFromHandle(node_handle, &node, &ignored);
 				node_2 = node;
 			}
 			else
 				node_2 = GameObjectLastObject;
-			GameObjectSendMessage(0x2AFAu, object_group_component_handle, node_handle, data, 4u, 0u, &ignored_3, &ignored, &ignored_2);
+			GameObjectSendMessage(0x2AFAu, object_group_component_handle, node_handle, data, 4u, 0u, &ignored_2, &ignored, &ignored_3);
 			node_handle = Node_next_sibling(node_2);
 		} while (node_handle != 0u);
 	}

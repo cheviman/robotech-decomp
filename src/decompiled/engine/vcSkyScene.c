@@ -81,23 +81,20 @@ uint32_t vcSkySceneFillDomeVertexBuffer(uint32_t vertices)
 
 /* Reads the vertex buffer handle at offset 0x10 of the sky scene and releases it through
    D3DResourceReleaseIfSet. */
-uint32_t vcSkySceneReleaseVertexBuffer(uint32_t edx, uint32_t scene)
+void vcSkySceneReleaseVertexBuffer(uint32_t scene)
 {
-	uint32_t ignored = 0;
-
-	D3DResourceReleaseIfSet(vcSkyScene_vertex_buffer(scene), &ignored, &edx);
-	return edx;
+	D3DResourceReleaseIfSet(vcSkyScene_vertex_buffer(scene));
 }
 
 /* Creates the 0x1E6-vertex dome vertex buffer with VertexBufferCreate, stores it at scene offset 0x10,
    locks it with D3DVertexBuffer_Lock2 and fills it with vcSkySceneFillDomeVertexBuffer. */
-void vcSkySceneCreateDomeVertexBuffer(uint32_t edx, uint32_t scene)
+void vcSkySceneCreateDomeVertexBuffer(uint32_t scene)
 {
-	uint32_t ignored = 0, vertex_buffer = 0, vertices = 0;
+	uint32_t vertex_buffer = 0, vertices = 0;
 	uint32_t scene_2 = 0;
 
 	scene_2 = scene;
-	VertexBufferCreate(0x1E6u, 0x18u, &vertex_buffer, &ignored, &edx);
+	vertex_buffer = VertexBufferCreate(0x1E6u, 0x18u);
 	MEM32(scene_2 + 0x10u) = vertex_buffer;
 	x86_call(D3DVertexBuffer_Lock2, 0x00137075u, 2, vertex_buffer, 0u);
 	vertices = g_eax;
@@ -164,7 +161,7 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 	Matrix4x4FromRotationAndTranslation(frame + 0x54u, frame + 0x30u, frame);
 	TransformSetOrDefault(frame + 0x54u);
 	Vector3Scale(frame, frame, float_to_bits((float)x87_round((double)vcSkyScene_follow(sky) * 1e-05f)));
-	VertexShaderSetCurrent(0x142u, &ignored, &ignored_3);
+	VertexShaderSetCurrent(0x142u);
 	VertexStreamSourceSetCached(vcSkyScene_vertex_buffer(sky), 0x18u);
 	object = vcSkyScene_object(sky);
 	if (object != vcObjectCacheHandle)
@@ -280,34 +277,31 @@ void vcSkySceneDraw(uint32_t handle, uint32_t camera)
 
 /* The vcSkyScene class create: a record of 0x14 bytes with its object empty, its first setting 10 and
    its second 1.0, and the dome vertex buffer made (vcSkySceneCreateDomeVertexBuffer). */
-uint32_t vcSkyScene_Create(uint32_t edx)
+uint32_t vcSkyScene_Create(void)
 {
 	uint32_t allocated = 0, sky = 0, sky_2 = 0;
 
-	g_edx = edx;
 	x86_call(crt_calloc, 0x0013EDAAu, 2, 1u, 0x14u);
 	allocated = g_eax;
-	edx = g_edx;
 	sky_2 = allocated;
 	MEM32(sky_2) = 0u;
 	MEM32(sky_2 + 4u) = 0xAu;
 	MEM32(sky_2 + 8u) = 0x3F800000u;
 	MEM32(sky_2 + 0xCu) = 0u;
-	vcSkySceneCreateDomeVertexBuffer(edx, sky_2);
+	vcSkySceneCreateDomeVertexBuffer(sky_2);
 	sky = sky_2;
 	return sky;
 }
 
 /* The vcSkyScene class destroy: frees the dome vertex buffer, lets go of its object (+0) and frees the
    record. */
-uint32_t vcSkyScene_Destroy(uint32_t edx, uint32_t object)
+uint32_t vcSkyScene_Destroy(uint32_t object)
 {
 	uint32_t result = 0, vc_sky_scene = 0;
 
 	vc_sky_scene = object;
-	edx = vcSkySceneReleaseVertexBuffer(edx, vc_sky_scene);
+	vcSkySceneReleaseVertexBuffer(vc_sky_scene);
 	vcObjectRelease(vcSkyScene_object(vc_sky_scene));
-	g_edx = edx;
 	x86_call(crt_free, 0x0013EDF9u, 1, vc_sky_scene);
 	result = g_eax;
 	return result;
@@ -507,7 +501,7 @@ void vcSkySceneFillDomeVertexBuffer_entry(void)
 void vcSkySceneReleaseVertexBuffer_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_edx = vcSkySceneReleaseVertexBuffer(g_edx, ARG32(0));
+	vcSkySceneReleaseVertexBuffer(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -518,7 +512,7 @@ void vcSkySceneReleaseVertexBuffer_entry(void)
 void vcSkySceneCreateDomeVertexBuffer_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	vcSkySceneCreateDomeVertexBuffer(g_edx, ARG32(0));
+	vcSkySceneCreateDomeVertexBuffer(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -540,7 +534,7 @@ void vcSkySceneDraw_entry(void)
 void vcSkyScene_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcSkyScene_Create(g_edx);
+	g_eax = vcSkyScene_Create();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -551,7 +545,7 @@ void vcSkyScene_Create_entry(void)
 void vcSkyScene_Destroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcSkyScene_Destroy(g_edx, ARG32(1));
+	g_eax = vcSkyScene_Destroy(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

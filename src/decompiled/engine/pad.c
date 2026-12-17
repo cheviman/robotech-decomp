@@ -431,12 +431,9 @@ void vcPadInit(void)
 }
 
 /* Closes every port's pad (vcPadCloseAll). */
-uint32_t vcPadShutdown(uint32_t edx)
+void vcPadShutdown(void)
 {
-	uint32_t ignored = 0;
-
-	vcPadCloseAll(&ignored, &edx);
-	return edx;
+	vcPadCloseAll();
 }
 
 /* Clears a pad's record, and centres the sticks in its last two reads. */
@@ -462,9 +459,8 @@ void vcPadReset(uint32_t port)
 
 /* Clears a port's pad's pressed and pressed-twice flags, so that nothing after it in the frame takes
    this frame's presses again; the four ports' with a port under 0. */
-void vcPadClearPresses(uint32_t port, uint32_t *p_eax, uint32_t *p_edx, uint32_t *p_edi)
+void vcPadClearPresses(uint32_t port, uint32_t *p_eax, uint32_t *p_edi)
 {
-	uint32_t edx = *p_edx;
 	uint32_t edi = *p_edi;
 	uint32_t esi = 0, flags_left = 0, pad_twice_ptr = 0, twice_ptr = 0, vc_pad_index = 0;
 	uint32_t t1 = 0, t2 = 0;
@@ -502,7 +498,6 @@ void vcPadClearPresses(uint32_t port, uint32_t *p_eax, uint32_t *p_edx, uint32_t
 		pad_twice_ptr += 0x210u;
 	} while ((int32_t)pad_twice_ptr < 0x2BEAA0);
 	*p_eax = twice_ptr;
-	*p_edx = pad_twice_ptr;
 }
 
 /* Once a frame, after vcPadUpdateDevices, for each of the eight pads: the last read becomes the read
@@ -698,7 +693,7 @@ uint32_t vcPadRecordClose(uint32_t edx)
 	was_open = vcPadRecordIsOpen;
 	if (was_open != 0u)
 	{
-		vcPadRecordingFileClose(&was_open, &edx);
+		was_open = vcPadRecordingFileClose(edx);
 		vcPadRecordIsOpen = 0u;
 		vcPadRecordingPadCount = 0u;
 	}
@@ -759,14 +754,14 @@ uint32_t vcPadPlaybackSetActive(uint32_t active)
 }
 
 /* Ends the playback: clears its state and closes the file. */
-void vcPadPlaybackClose(uint32_t *p_eax, uint32_t *p_edx)
+uint32_t vcPadPlaybackClose(uint32_t edx)
 {
 	vcPadPlaybackActive = 0u;
 	vcPadPlaybackIsOpen = 0u;
 	vcPadPlaybackStopOnInput = 0u;
 	vcPadRecordingPadCount = 0u;
 	vcPadPlaybackInputTime = 0u;
-	vcPadRecordingFileClose(p_eax, p_edx);
+	return vcPadRecordingFileClose(edx);
 }
 
 /* Returns vcPadPlaybackInputTime: the time a pad was last active during a demo's playback, or the time
@@ -792,7 +787,7 @@ uint32_t vcPadRecordSetActive(uint32_t active)
 }
 
 /* Closes each port's open pad (XInputClose). */
-void vcPadCloseAll(uint32_t *p_eax, uint32_t *p_edx)
+uint32_t vcPadCloseAll(void)
 {
 	uint32_t handle_offset = 0, pad_handle = 0;
 
@@ -801,24 +796,19 @@ void vcPadCloseAll(uint32_t *p_eax, uint32_t *p_edx)
 	{
 		pad_handle = MEM32(handle_offset + vcPadHandles_VA);
 		if (pad_handle != 0u)
-		{
-			x86_call(XInputClose, 0x001123F3u, 1, pad_handle);
-			pad_handle = g_eax;
-			*p_edx = g_edx;
-		}
+			pad_handle = x86_call(XInputClose, 0x001123F3u, 1, pad_handle);
 		handle_offset += 4u;
 	} while (handle_offset < 0x10u);
-	*p_eax = pad_handle;
+	return pad_handle;
 }
 
 /* Whether a port has a pad open. */
-void vcPadIsOpen(uint32_t port, uint32_t *p_is_open, uint32_t *p_edx)
+uint32_t vcPadIsOpen(uint32_t port)
 {
 	uint32_t zero = 0;
 
-	*p_edx = vcPadHandles(port);
-	zero = *p_edx == 0u;
-	*p_is_open = zero == 0u;
+	zero = vcPadHandles(port) == 0u;
+	return zero == 0u;
 }
 
 /* A port's pad's handle, 0 with none open. */
@@ -1096,9 +1086,9 @@ uint32_t vcPadPlaybackReadFrame(uint32_t header)
 }
 
 /* Closes vcPadRecordingFile. */
-void vcPadRecordingFileClose(uint32_t *p_eax, uint32_t *p_edx)
+uint32_t vcPadRecordingFileClose(uint32_t edx)
 {
-	*p_eax = vcFileClose(vcPadRecordingFile_VA);
+	return vcFileClose(vcPadRecordingFile_VA);
 }
 
 /* Whether a real pad's read has a button down, or a pad or memory unit was put in or taken out (what
@@ -1359,7 +1349,7 @@ void vcPadInit_entry(void)
 void vcPadShutdown_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_edx = vcPadShutdown(g_edx);
+	vcPadShutdown();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -1376,11 +1366,9 @@ void vcPadReset_entry(void)
 void vcPadClearPresses_entry(void)
 {
 	uint32_t eax_out = g_eax;
-	uint32_t edx_out = g_edx;
 	uint32_t edi_out = g_edi;
-	vcPadClearPresses(ARG32(0), &eax_out, &edx_out, &edi_out);
+	vcPadClearPresses(ARG32(0), &eax_out, &edi_out);
 	g_eax = eax_out;
-	g_edx = edx_out;
 	g_edi = edi_out;
 	g_esp += 4u;
 }
@@ -1444,15 +1432,11 @@ void vcPadPlaybackSetActive_entry(void)
 void vcPadPlaybackClose_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	uint32_t eax_out = g_eax;
-	uint32_t edx_out = g_edx;
-	vcPadPlaybackClose(&eax_out, &edx_out);
+	g_eax = vcPadPlaybackClose(g_edx);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
-	g_eax = eax_out;
-	g_edx = edx_out;
 	g_esp += 4u;
 }
 
@@ -1471,25 +1455,17 @@ void vcPadRecordSetActive_entry(void)
 void vcPadCloseAll_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	uint32_t eax_out = g_eax;
-	uint32_t edx_out = g_edx;
-	vcPadCloseAll(&eax_out, &edx_out);
+	g_eax = vcPadCloseAll();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
-	g_eax = eax_out;
-	g_edx = edx_out;
 	g_esp += 4u;
 }
 
 void vcPadIsOpen_entry(void)
 {
-	uint32_t eax_out = g_eax;
-	uint32_t edx_out = g_edx;
-	vcPadIsOpen(ARG32(0), &eax_out, &edx_out);
-	g_eax = eax_out;
-	g_edx = edx_out;
+	g_eax = vcPadIsOpen(ARG32(0));
 	g_esp += 4u;
 }
 
@@ -1541,15 +1517,11 @@ void vcPadPlaybackReadFrame_entry(void)
 void vcPadRecordingFileClose_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	uint32_t eax_out = g_eax;
-	uint32_t edx_out = g_edx;
-	vcPadRecordingFileClose(&eax_out, &edx_out);
+	g_eax = vcPadRecordingFileClose(g_edx);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
-	g_eax = eax_out;
-	g_edx = edx_out;
 	g_esp += 4u;
 }
 

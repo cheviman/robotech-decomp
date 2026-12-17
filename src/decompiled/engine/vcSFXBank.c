@@ -11,7 +11,7 @@
 #include "decompiled.h"
 
 /* The vcSFXBank class destroy: frees the bank sound data (+0x104) if it has some, then the bank. */
-uint32_t vcSFXBank_Destroy(uint32_t edx, uint32_t object)
+uint32_t vcSFXBank_Destroy(uint32_t object)
 {
 	uint32_t eax = 0, sound_data = 0, vc_sfx_bank = 0;
 
@@ -19,12 +19,7 @@ uint32_t vcSFXBank_Destroy(uint32_t edx, uint32_t object)
 	DoNothing();
 	sound_data = vcSFXBank_sound_data(vc_sfx_bank);
 	if (sound_data != 0u)
-	{
-		g_edx = edx;
 		x86_call(crt_free, 0x0013CD73u, 1, sound_data);
-		edx = g_edx;
-	}
-	g_edx = edx;
 	x86_call(crt_free, 0x0013CD7Cu, 1, vc_sfx_bank);
 	eax = g_eax;
 	return eax;
@@ -33,19 +28,16 @@ uint32_t vcSFXBank_Destroy(uint32_t edx, uint32_t object)
 /* The vcSFXBank class load: frees the sound data it had, reads the bank three sizes (+0x100, +0x108,
    +0x10C), the table of numbers the first gives and the sound data (+0x104, as many bytes as +0x10C
    says), then its chunk (vcObjectLoadChunk). */
-uint32_t vcSFXBank_Load(uint32_t edx, uint32_t handle, uint32_t file, uint32_t object)
+uint32_t vcSFXBank_Load(uint32_t handle, uint32_t file, uint32_t object)
 {
-	uint32_t bytes = 0, edx_2 = 0, file_2 = 0, sound_data = 0, sound_data_read_ptr = 0, sound_data_size_ptr = 0, table_count_ptr = 0, vc_sfx_bank = 0;
+	uint32_t bytes = 0, file_2 = 0, sound_data = 0, sound_data_read_ptr = 0, sound_data_size_ptr = 0, table_count_ptr = 0, vc_sfx_bank = 0;
 	uint32_t sound_data_read_ptr_2 = 0, handle_3 = 0;
 
 	handle_3 = handle;
 	vc_sfx_bank = object;
 	sound_data = vcSFXBank_sound_data(vc_sfx_bank);
 	if (sound_data != 0u)
-	{
-		g_edx = edx;
 		x86_call(crt_free, 0x0013CDA8u, 1, sound_data);
-	}
 	file_2 = file;
 	table_count_ptr = vc_sfx_bank + 0x100u;
 	vcFileReadU32(file_2, table_count_ptr);
@@ -55,8 +47,6 @@ uint32_t vcSFXBank_Load(uint32_t edx, uint32_t handle, uint32_t file, uint32_t o
 	sound_data_read_ptr_2 = sound_data_read_ptr;
 	vcFileReadU32(file_2, sound_data_read_ptr);
 	vcFileReadU32s(file_2, vc_sfx_bank, MEM32(table_count_ptr));
-	edx_2 = g_edx;
-	g_edx = edx_2;
 	x86_call(crt_calloc, 0x0013CDEFu, 2, MEM32(sound_data_size_ptr), 1u);
 	sound_data = g_eax;
 	bytes = MEM32(sound_data_read_ptr_2);
@@ -105,8 +95,8 @@ uint32_t StringTableFindIndex(uint32_t bank, uint32_t name)
    object changed with vcObjectMarkChanged. */
 uint32_t StringTableAddString(uint32_t bank, uint32_t name, uint32_t bank_handle)
 {
-	uint8_t character = 0, copy_low_byte = 0;
-	uint32_t copy_count = 0, eax = 0, edi = 0, edx = 0, growth_bytes = 0, sound_data = 0, sound_data_2 = 0, sound_data_3 = 0, sound_data_size = 0, source_ptr = 0, table_count = 0;
+	uint8_t character = 0, copy_count = 0, copy_low_byte = 0;
+	uint32_t copy_count_2 = 0, eax = 0, edi = 0, edx = 0, growth_bytes = 0, sound_data = 0, sound_data_2 = 0, sound_data_3 = 0, sound_data_read = 0, sound_data_size = 0, source_ptr = 0, table_count = 0;
 	uint32_t table_count_2 = 0, saved_edi = 0, bank_handle_2 = 0, name_2 = 0;
 
 	name_2 = name;
@@ -123,22 +113,22 @@ uint32_t StringTableAddString(uint32_t bank, uint32_t name, uint32_t bank_handle
 		eax++;
 	} while (character != 0u);
 	eax -= edx;
-	edx = vcSFXBank_sound_data_read(bank);
+	sound_data_read = vcSFXBank_sound_data_read(bank);
 	edi = eax + 1u;
 	table_count = vcSFXBank_table_count(bank);
 	vcSFXBank_table_count(bank) = table_count + 1u;
-	vcSFXBank_table(bank)[(int32_t)table_count] = edx;
+	vcSFXBank_table(bank)[(int32_t)table_count] = sound_data_read;
 	table_count_2 = table_count;
 	sound_data_size = vcSFXBank_sound_data_size(bank);
 	saved_edi = edi;
 	if ((int32_t)(vcSFXBank_sound_data_read(bank) + edi) <= (int32_t)sound_data_size)
 	{
-		copy_count = edi;
+		copy_count_2 = edi;
 		edi = vcSFXBank_sound_data(bank) + vcSFXBank_sound_data_read(bank);
-		copy_low_byte = (uint8_t)copy_count;
-		copy_count = copy_count >> 2;
-		x86_rep_movs32(edi, source_ptr, copy_count);
-		x86_rep_movs8(edi + copy_count * 4u, source_ptr + copy_count * 4u, copy_low_byte & 3u);
+		copy_low_byte = (uint8_t)copy_count_2;
+		copy_count_2 = copy_count_2 >> 2;
+		x86_rep_movs32(edi, source_ptr, copy_count_2);
+		x86_rep_movs8(edi + copy_count_2 * 4u, source_ptr + copy_count_2 * 4u, copy_low_byte & 3u);
 		vcSFXBank_sound_data_read(bank) += saved_edi;
 		vcObjectMarkChanged(bank_handle_2);
 		eax = table_count_2;
@@ -146,30 +136,28 @@ uint32_t StringTableAddString(uint32_t bank, uint32_t name, uint32_t bank_handle
 	}
 	sound_data = vcSFXBank_sound_data(bank);
 	growth_bytes = (uint32_t)((int32_t)(edi + 0x7Fu) >> 7) << 7;
-	g_edx = edx;
 	x86_call(crt_calloc, 0x0013CF1Du, 2, sound_data_size + growth_bytes, 1u);
 	sound_data_3 = g_eax;
 	vcSFXBank_sound_data(bank) = sound_data_3;
 	if (sound_data != 0u)
 	{
-		copy_count = vcSFXBank_sound_data_size(bank);
-		edx = copy_count;
-		copy_count = copy_count >> 2;
+		copy_count_2 = vcSFXBank_sound_data_size(bank);
+		copy_count = (uint8_t)copy_count_2;
+		copy_count_2 = copy_count_2 >> 2;
 		sound_data_2 = sound_data_3;
-		x86_rep_movs32(sound_data_2, sound_data, copy_count);
-		x86_rep_movs8(sound_data_2 + copy_count * 4u, sound_data + copy_count * 4u, edx & 3u);
-		g_edx = edx;
+		x86_rep_movs32(sound_data_2, sound_data, copy_count_2);
+		x86_rep_movs8(sound_data_2 + copy_count_2 * 4u, sound_data + copy_count_2 * 4u, copy_count & 3u);
 		x86_call(crt_free, 0x0013CF4Au, 1, sound_data);
 		edi = saved_edi;
 	}
 	source_ptr = name_2;
 	vcSFXBank_sound_data_size(bank) += growth_bytes;
-	copy_count = edi;
+	copy_count_2 = edi;
 	edi = vcSFXBank_sound_data(bank) + vcSFXBank_sound_data_read(bank);
-	copy_low_byte = (uint8_t)copy_count;
-	copy_count = copy_count >> 2;
-	x86_rep_movs32(edi, source_ptr, copy_count);
-	x86_rep_movs8(edi + copy_count * 4u, source_ptr + copy_count * 4u, copy_low_byte & 3u);
+	copy_low_byte = (uint8_t)copy_count_2;
+	copy_count_2 = copy_count_2 >> 2;
+	x86_rep_movs32(edi, source_ptr, copy_count_2);
+	x86_rep_movs8(edi + copy_count_2 * 4u, source_ptr + copy_count_2 * 4u, copy_low_byte & 3u);
 	vcSFXBank_sound_data_read(bank) += saved_edi;
 	vcObjectMarkChanged(bank_handle_2);
 	eax = table_count_2;
@@ -180,13 +168,12 @@ uint32_t StringTableAddString(uint32_t bank, uint32_t name, uint32_t bank_handle
    the names of 22 sounds the game always has (Transform13, BattloidLand1, Jetloop1M, Jetignite6,
    Gu11Long, Gu11Short1, Back and the screens cursor, cancel and info-box sounds), each added for the
    bank handle. */
-uint32_t vcSFXBank_Create(uint32_t edx, uint32_t handle)
+uint32_t vcSFXBank_Create(uint32_t handle)
 {
 	uint32_t bank = 0, bank_handle = 0, new_bank = 0;
 	uint32_t handle_2 = 0;
 
 	handle_2 = handle;
-	g_edx = edx;
 	x86_call(crt_calloc, 0x0013CFBEu, 2, 1u, 0x110u);
 	new_bank = g_eax;
 	bank_handle = handle_2;
@@ -254,7 +241,7 @@ uint32_t StringTableAddObjectName(uint32_t bank_handle, uint32_t object_handle)
 void vcSFXBank_Destroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcSFXBank_Destroy(g_edx, ARG32(1));
+	g_eax = vcSFXBank_Destroy(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -265,7 +252,7 @@ void vcSFXBank_Destroy_entry(void)
 void vcSFXBank_Load_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcSFXBank_Load(g_edx, ARG32(0), ARG32(1), ARG32(3));
+	g_eax = vcSFXBank_Load(ARG32(0), ARG32(1), ARG32(3));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -309,7 +296,7 @@ void StringTableAddString_entry(void)
 void vcSFXBank_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcSFXBank_Create(g_edx, ARG32(0));
+	g_eax = vcSFXBank_Create(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

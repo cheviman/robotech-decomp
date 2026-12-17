@@ -12,13 +12,12 @@
 
 /* The vcObject class create: a scene object of 0x21C bytes (vcSceneObjectInit) with no model and no
    children. */
-uint32_t vcObject_Create(uint32_t edx, uint32_t handle)
+uint32_t vcObject_Create(uint32_t handle)
 {
 	uint32_t new_object = 0, vc_object = 0;
 	uint32_t handle_2 = 0;
 
 	handle_2 = handle;
-	g_edx = edx;
 	x86_call(crt_calloc, 0x0013A71Du, 2, 1u, 0x21Cu);
 	vc_object = g_eax;
 	new_object = vc_object;
@@ -32,7 +31,7 @@ uint32_t vcObject_Create(uint32_t edx, uint32_t handle)
    lists of three (+0x1E8, +0x1F4) and frees it. */
 uint32_t vcObject_Destroy(uint32_t handle, uint32_t object)
 {
-	uint32_t eax = 0, edx = 0, handle_ptr = 0, i = 0, vc_object = 0;
+	uint32_t eax = 0, handle_ptr = 0, i = 0, vc_object = 0;
 	uint32_t handle_2 = 0;
 
 	handle_2 = handle;
@@ -49,8 +48,7 @@ uint32_t vcObject_Destroy(uint32_t handle, uint32_t object)
 			handle_ptr += 0x24u;
 		} while ((int32_t)i < vcObject_child_count(vc_object));
 	}
-	edx = handle_2;
-	vcSceneObjectRemove(edx, vc_object);
+	vcSceneObjectRemove(handle_2, vc_object);
 	i = 0u;
 	handle_ptr = vc_object + 0x1E8u;
 	do
@@ -73,7 +71,6 @@ uint32_t vcObject_Destroy(uint32_t handle, uint32_t object)
 		i++;
 		handle_ptr += 4u;
 	} while ((int32_t)i < 3);
-	g_edx = edx;
 	x86_call(crt_free, 0x0013A7D5u, 1, vc_object);
 	eax = g_eax;
 	return eax;
@@ -696,7 +693,7 @@ void EffectInstanceOrientFromPosition(uint32_t out, uint32_t position)
    with SceneObjectInsertBoundsAndHitBounds. */
 void SceneObjectCopyBoundsAndChildCount(uint32_t handle, uint32_t model_handle)
 {
-	uint32_t cached_handle = 0, child_count = 0, child_ptr = 0, handle_2 = 0, i = 0, i_2 = 0, ignored = 0, ignored_3 = 0, model_child_count = 0, model_handle_2 = 0, model_record = 0, vc_class = 0, vc_class_2 = 0, vc_object = 0, vc_object_cache_data = 0;
+	uint32_t cached_handle = 0, child_ptr = 0, handle_2 = 0, i = 0, i_2 = 0, ignored = 0, model_child_count = 0, model_handle_2 = 0, model_record = 0, vc_class = 0, vc_class_2 = 0, vc_object = 0, vc_object_cache_data = 0;
 	uint32_t stack = 0;
 
 	handle_2 = handle;
@@ -773,10 +770,10 @@ void SceneObjectCopyBoundsAndChildCount(uint32_t handle, uint32_t model_handle)
 		MEM32(vc_object + 0x8Cu) = MEM32(model_record + 0x54u);
 		if ((MEM8(model_record) & 2u) != 0u)
 		{
-			child_count = SceneObjectGetChildCount(model_record);
-			MEM32(vc_object + 0x200u) = child_count;
+			model_child_count = SceneObjectGetChildCount(model_record);
+			MEM32(vc_object + 0x200u) = model_child_count;
 		}
-		SceneObjectInsertBoundsAndHitBounds(vc_object, vc_object, vc_object + 0x24u, &ignored, &ignored_3);
+		SceneObjectInsertBoundsAndHitBounds(model_child_count, vc_object, vc_object, vc_object + 0x24u);
 		return;
 	}
 	i = 0u;
@@ -803,7 +800,7 @@ void SceneObjectCopyBoundsAndChildCount(uint32_t handle, uint32_t model_handle)
 	MEM32(vc_object + 0x78u) = 0x7F7FFFFFu;
 	MEM32(vc_object + 0x7Cu) = 0x7F7FFFFFu;
 	MEM32(vc_object + 0x80u) = 0x7F7FFFFFu;
-	SceneObjectInsertBoundsAndHitBounds(vc_object, vc_object, vc_object + 0x24u, &ignored, &ignored_3);
+	SceneObjectInsertBoundsAndHitBounds(ignored, vc_object, vc_object, vc_object + 0x24u);
 }
 
 /* Stores the given object as the child at index arg1 in the cached scene object's child array, adding a
@@ -1116,7 +1113,7 @@ typedef volatile struct
 uint32_t vcObject_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t object, uint32_t unused_4, uint32_t unused_5, uint32_t unused_6)
 {
 	vcObject_Load_Locals *local = NULL;
-	uint32_t child_ptr = 0, file_2 = 0, frame = 0, handle_2 = 0, i = 0, ignored = 0, ignored_2 = 0, object_handle = 0, object_handle_2 = 0, vc_object = 0, version_2 = 0;
+	uint32_t child_ptr = 0, file_2 = 0, frame = 0, handle_2 = 0, i = 0, object_handle = 0, object_handle_2 = 0, vc_object = 0, version_2 = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
@@ -1135,7 +1132,7 @@ uint32_t vcObject_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_
 	}
 	file_2 = local->file;
 	vc_object = local->at_20;
-	FileReadTriples(file_2, vc_object + 0x24u, 1u, &ignored, &ignored_2);
+	FileReadTriples(file_2, vc_object + 0x24u, 1u);
 	FileReadMatrix(file_2, vc_object);
 	vcFileReadU32(file_2, vc_object + 0x1E0u);
 	vcFileReadU32(file_2, vc_object + 0x90u);
@@ -1191,7 +1188,7 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 	vcObjectQueueDraw_Locals *local = NULL;
 	uint32_t zero = 0;
 	uint8_t flags = 0;
-	uint32_t camera_2 = 0, draw_record = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, handle_2 = 0, i = 0, i_2 = 0, ignored = 0, ignored_2 = 0, model_record = 0, record = 0, sort_handle = 0, sphere_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
+	uint32_t camera_2 = 0, draw_record = 0, eax = 0, ebx = 0, ecx = 0, edi = 0, edx = 0, frame = 0, handle_2 = 0, i = 0, i_2 = 0, model_record = 0, record = 0, sort_handle = 0, sphere_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t list_index = 0, camera_5 = 0, sphere_3 = 0, skip_cull_2 = 0, camera_4 = 0, handle_3 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -1276,7 +1273,7 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 	PlaneSetTransformInverse(frame + 0x30u, camera_2 + 0x90u, record, record + 0x24u);
 	if (skip_cull_2 == 0u)
 	{
-		BoxClassifyAgainstPlanes(frame + 0x30u, record + 0x60u, &eax, &ignored_2);
+		eax = BoxClassifyAgainstPlanes(frame + 0x30u, record + 0x60u);
 		if (eax == 0u)
 		{
 			g_esp = g_esp + 0x90u;
@@ -1286,7 +1283,7 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 		local->at_C[2] = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
 	}
 	local->at_0[0].u = frame + 0x30u;
-	BoxGetCornersByDirection(record + 0x60u, frame + 0x30u, frame + 0x18u, frame + 0x24u, &ignored, &ignored_2);
+	BoxGetCornersByDirection(record + 0x60u, frame + 0x30u, frame + 0x18u, frame + 0x24u);
 	local->at_0[1].u = frame + 0x18u;
 	ebx = local->at_0[0].u;
 	ecx = local->at_0[1].u;
@@ -1330,8 +1327,7 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 	ebx = record + 0xE0u;
 	for (;;)
 	{
-		edx = local->at_C[1];
-		MEM32(ebx - 0x1Cu) = edx;
+		MEM32(ebx - 0x1Cu) = local->at_C[1];
 		if (ecx != 0u)
 			MEM32(ebx) = local->at_0[1].u;
 		vc_object_cache_handle = MEM32(ebx - 0x20u);
@@ -1347,8 +1343,7 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 				continue;
 			}
 			vcObjectCacheHandle = vc_object_cache_handle;
-			edx = vcClass_instances(vcClassByType(vc_object_cache_handle >> 16));
-			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + edx);
+			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 			vcObjectCacheData = vc_object_cache_data;
 			edi = vc_object_cache_data;
 		}
@@ -1367,9 +1362,8 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 		{
 			if (MEM32(edi + 0x3Cu) != 1u)
 			{
-				edx = camera_4;
 				list_index = 0u;
-				camera_5 = edx;
+				camera_5 = camera_4;
 			}
 			else
 			{
@@ -1383,7 +1377,7 @@ uint32_t vcObjectQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull,
 			MEM32(ebx) = local->at_0[1].u;
 			camera_5 = camera_4;
 		}
-		draw_record = ArrayAppendSlot(edx, camera_5, list_index);
+		draw_record = ArrayAppendSlot(camera_5, list_index);
 		DrawRecord_depth(draw_record) = local->at_0[0].f;
 		ecx = local->at_C[0];
 		DrawRecord_object(draw_record) = handle_3;
@@ -1468,10 +1462,10 @@ void vcObject_Register(uint32_t edx)
    object's flag bit 2 is set. */
 uint32_t ObjectDrawIndexed(uint32_t camera, uint32_t item)
 {
-	uint32_t camera_2 = 0, camera_3 = 0, eax = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, item_2 = 0, model = 0, model_record = 0, result = 0, result_2 = 0, vc_class = 0, vc_class_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
-	uint32_t saved_esi = 0, stack = 0, stack_C = 0, count = 0, more_lights = 0, lights = 0, item_4 = 0, camera_5 = 0;
+	uint32_t camera_2 = 0, eax = 0, edi = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, item_2 = 0, model = 0, model_record = 0, result = 0, result_2 = 0, vc_class = 0, vc_class_2 = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
+	uint32_t saved_esi = 0, stack = 0, stack_C = 0, count = 0, more_lights = 0, lights = 0, item_4 = 0, camera_4 = 0;
 
-	camera_5 = camera;
+	camera_4 = camera;
 	item_4 = item;
 	edx = vcObjectCacheHandle;
 	item_2 = item;
@@ -1538,8 +1532,8 @@ uint32_t ObjectDrawIndexed(uint32_t camera, uint32_t item)
 		return result;
 	if ((MEM8(edi + 8u) & 4u) != 0u)
 		stack = 1u;
-	camera_3 = camera;
-	RenderMaterialBind(stack_C + edx * 9u * 4u + 0xC0u, camera_3, &ignored, &ignored_2);
+	camera_2 = camera;
+	RenderMaterialBind(stack_C + edx * 9u * 4u + 0xC0u, camera_2, &ignored, &ignored_2);
 	if ((MEM8(result_2) & 2u) == 0u)
 	{
 		VertexBufferSetStream(MEM32(edi));
@@ -1563,14 +1557,13 @@ uint32_t ObjectDrawIndexed(uint32_t camera, uint32_t item)
 		result = x86_call(D3DDevice_DrawIndexedVertices, 0x001465A5u, 3, 5u, MEM32(esi + 0x10u), MEM32(esi + 0x14u));
 		return result;
 	}
-	camera_2 = camera_5;
-	return MeshDrawIndexedGeometry(camera_2, stack_C, edi, model_record, esi, camera_2, item_4);
+	return MeshDrawIndexedGeometry(stack_C, edi, model_record, esi, camera_4, item_4);
 }
 
 void vcObject_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcObject_Create(g_edx, ARG32(0));
+	g_eax = vcObject_Create(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

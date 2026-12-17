@@ -12,13 +12,12 @@
 
 /* The create callback of vcMultiSubObject: allocates its 0x6C0 bytes, zeroed, and starts its scene
    object (vcSceneObjectInit, flags 0x14). */
-uint32_t vcMultiSubObject_Create(uint32_t edx, uint32_t handle)
+uint32_t vcMultiSubObject_Create(uint32_t handle)
 {
 	uint32_t allocated = 0, result = 0, vc_multi_sub_object = 0;
 	uint32_t handle_2 = 0;
 
 	handle_2 = handle;
-	g_edx = edx;
 	x86_call(crt_calloc, 0x0011D25Du, 2, 1u, 0x6C0u);
 	allocated = g_eax;
 	vc_multi_sub_object = allocated;
@@ -30,9 +29,9 @@ uint32_t vcMultiSubObject_Create(uint32_t edx, uint32_t handle)
 /* The destroy callback of vcMultiSubObject: lets go of the object and the elements of each of its groups
    (count at +0xC8, 0x138 bytes each at +0xCC) and frees their entries, then takes it out of the scene,
    lets go of its main object (+0xBC) and the objects it refers to, and frees the record. */
-uint32_t vcMultiSubObject_Destroy(uint32_t edx, uint32_t handle, uint32_t multi_sub_object)
+uint32_t vcMultiSubObject_Destroy(uint32_t handle, uint32_t multi_sub_object)
 {
-	uint32_t element_ptr = 0, freed = 0, group = 0, hit_matrices = 0, i = 0, i_2 = 0, j = 0, light_handle = 0, light_ptr = 0, mesh_handle = 0, object_handle = 0, vc_multi_sub_object = 0;
+	uint32_t element_ptr = 0, freed = 0, group = 0, i = 0, i_2 = 0, j = 0, light_handle = 0, light_ptr = 0, mesh_handle = 0, vc_multi_sub_object = 0;
 	uint32_t i_3 = 0, handle_2 = 0;
 
 	handle_2 = handle;
@@ -60,24 +59,18 @@ uint32_t vcMultiSubObject_Destroy(uint32_t edx, uint32_t handle, uint32_t multi_
 					} while ((int32_t)j < (int32_t)MEM32(group + 8u));
 					i_2 = i_3;
 				}
-				edx = MultiSubObjectFreeEntry(vc_multi_sub_object, i_2);
+				MultiSubObjectFreeEntry(vc_multi_sub_object, i_2);
 			}
 			group += 0x138u;
 			i_2++;
 			i_3 = i_2;
 		} while ((int32_t)i_2 < vcMultiSubObject_group_count(vc_multi_sub_object));
 	}
-	g_edx = edx;
 	x86_call(crt_free, 0x0011D305u, 1, vcMultiSubObject_bone_matrices(vc_multi_sub_object));
-	hit_matrices = vcMultiSubObject_hit_matrices(vc_multi_sub_object);
-	g_edx = hit_matrices;
-	x86_call(crt_free, 0x0011D311u, 1, hit_matrices);
-	hit_matrices = g_edx;
-	g_edx = hit_matrices;
+	x86_call(crt_free, 0x0011D311u, 1, vcMultiSubObject_hit_matrices(vc_multi_sub_object));
 	x86_call(crt_free, 0x0011D31Du, 1, vcMultiSubObject_groups(vc_multi_sub_object));
 	vcObjectRelease(vcMultiSubObject_main_object(vc_multi_sub_object));
-	object_handle = handle_2;
-	vcSceneObjectRemove(object_handle, vc_multi_sub_object);
+	vcSceneObjectRemove(handle_2, vc_multi_sub_object);
 	i = 0u;
 	light_ptr = vc_multi_sub_object + 0xE4u;
 	do
@@ -100,7 +93,6 @@ uint32_t vcMultiSubObject_Destroy(uint32_t edx, uint32_t handle, uint32_t multi_
 		light_ptr += 4u;
 		i++;
 	} while ((int32_t)i < 3);
-	g_edx = object_handle;
 	x86_call(crt_free, 0x0011D37Eu, 1, vc_multi_sub_object);
 	freed = g_eax;
 	return freed;
@@ -1037,7 +1029,7 @@ typedef volatile struct
 uint32_t MultiSubObjectUpdateBounds(uint32_t handle)
 {
 	MultiSubObjectUpdateBounds_Locals *local = NULL;
-	uint32_t bounds_min = 0, cached_handle = 0, eax = 0, frame = 0, group = 0, hit_bounds_min = 0, i = 0, i_2 = 0, ignored = 0, main_object = 0, matrix_offset = 0, matrix_offset_2 = 0, mesh_data = 0, vc_class = 0, vc_mesh = 0, vc_multi_sub = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vc_multi_sub_object_handle = 0, vc_object_cache_handle = 0;
+	uint32_t bounds_min = 0, cached_handle = 0, eax = 0, frame = 0, group = 0, hit_bounds_min = 0, i = 0, i_2 = 0, main_object = 0, matrix_offset = 0, matrix_offset_2 = 0, mesh_data = 0, vc_class = 0, vc_mesh = 0, vc_multi_sub = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vc_multi_sub_object_handle = 0, vc_object_cache_handle = 0;
 	uint32_t stack = 0;
 	double f1 = 0, hit_radius = 0;
 
@@ -1189,7 +1181,7 @@ uint32_t MultiSubObjectUpdateBounds(uint32_t handle)
 		vcSceneObject_hit_bounds_max(vc_multi_sub_object_2)[1] = MEMF(bounds_min + 0x10u);
 		eax = MEM32(bounds_min + 0x14u);
 		vcSceneObject_hit_bounds_max_BITS(vc_multi_sub_object_2)[2] = eax;
-		SceneObjectInsertBoundsAndHitBounds(vc_multi_sub_object_2, vc_multi_sub_object_2, vc_multi_sub_object_2 + 0x24u, &eax, &ignored);
+		eax = SceneObjectInsertBoundsAndHitBounds(eax, vc_multi_sub_object_2, vc_multi_sub_object_2, vc_multi_sub_object_2 + 0x24u);
 		g_esp = g_esp + 0x48u;
 		return eax;
 	}
@@ -1205,7 +1197,7 @@ uint32_t MultiSubObjectUpdateBounds(uint32_t handle)
 		MEMF(hit_bounds_min + 0x10u) = (float)hit_radius;
 		MEMF(hit_bounds_min + 0x14u) = (float)hit_radius;
 		eax = BoundingBoxUnion(eax, bounds_min, hit_bounds_min);
-		SceneObjectInsertBoundsAndHitBounds(vc_multi_sub_object_2, vc_multi_sub_object_2, vc_multi_sub_object_2 + 0x24u, &eax, &ignored);
+		eax = SceneObjectInsertBoundsAndHitBounds(eax, vc_multi_sub_object_2, vc_multi_sub_object_2, vc_multi_sub_object_2 + 0x24u);
 		g_esp = g_esp + 0x48u;
 		return eax;
 	}
@@ -1217,7 +1209,7 @@ uint32_t MultiSubObjectUpdateBounds(uint32_t handle)
 	MEM32(hit_bounds_min + 0x10u) = 0xFF7FFFFFu;
 	MEM32(hit_bounds_min + 0x14u) = 0xFF7FFFFFu;
 	eax = BoundingBoxUnion(eax, bounds_min, hit_bounds_min);
-	SceneObjectInsertBoundsAndHitBounds(vc_multi_sub_object_2, vc_multi_sub_object_2, vc_multi_sub_object_2 + 0x24u, &eax, &ignored);
+	eax = SceneObjectInsertBoundsAndHitBounds(eax, vc_multi_sub_object_2, vc_multi_sub_object_2, vc_multi_sub_object_2 + 0x24u);
 	g_esp = g_esp + 0x48u;
 	return eax;
 }
@@ -2262,7 +2254,7 @@ uint32_t ObjectStopFade(uint32_t handle)
    MeshUpdateSkinning calls it. */
 uint32_t TransformTrackSamplerInit(uint32_t vc_object_cache_handle, uint32_t sampler, uint32_t esi, uint32_t arg0)
 {
-	uint32_t esi_2 = 0, first_key = 0, frame = 0, key_map = 0, next_frame = 0, track = 0, track_2 = 0, transform_track_sampler = 0, vc_object_cache_data = 0;
+	uint32_t esi_2 = 0, frame = 0, key_map = 0, next_frame = 0, track = 0, track_2 = 0, transform_track_sampler = 0, vc_object_cache_data = 0;
 	uint32_t saved_esi = 0, saved_arg0 = 0;
 	double f0 = 0;
 
@@ -2284,8 +2276,7 @@ uint32_t TransformTrackSamplerInit(uint32_t vc_object_cache_handle, uint32_t sam
 		else
 		{
 			vcObjectCacheHandle = vc_object_cache_handle;
-			sampler = vcClass_instances(vcClassByType(vc_object_cache_handle >> 16));
-			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + sampler);
+			vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 			vcObjectCacheData = vc_object_cache_data;
 			track = vc_object_cache_data;
 		}
@@ -2294,13 +2285,10 @@ uint32_t TransformTrackSamplerInit(uint32_t vc_object_cache_handle, uint32_t sam
 		track = vcObjectCacheData;
 	TransformTrackSampler_track(transform_track_sampler) = track;
 	TransformTrackSampler_frame(transform_track_sampler) = x87_ftol(x87_float(arg0));
-	first_key = MEM32(track + 0x1Cu);
-	TransformTrackSampler_key(transform_track_sampler) = first_key;
+	TransformTrackSampler_key(transform_track_sampler) = MEM32(track + 0x1Cu);
 	key_map = MEM32(track + 0x18u);
 	MEMD(frame) = x87_float(arg0);
 	TransformTrackSampler_key_map(transform_track_sampler) = key_map;
-	g_ecx = sampler;
-	g_edx = first_key;
 	x86_call(crt_floor, 0x0011F61Bu, 3, MEM32(frame), MEM32(frame + 4u), saved_esi);
 	f0 = x87_pop();
 	next_frame = TransformTrackSampler_frame(transform_track_sampler);
@@ -3839,7 +3827,7 @@ uint32_t ObjectCacheSetHandle(uint32_t record, uint32_t handle)
 uint32_t MotionListUpdate(uint32_t handle)
 {
 	uint16_t fpu_status = 0;
-	uint32_t eax = 0, elapsed_ms = 0, entry_time_ptr = 0, fade_elapsed = 0, fade_in_time = 0, fade_out_time = 0, ignored = 0, main_object = 0, motion_flags = 0, motion_flags_2 = 0, motion_index = 0, motion_index_2 = 0, now = 0, object_flags = 0, object_ptr = 0, remove_index = 0, slot = 0, start_time = 0, time_left = 0, vc_class = 0, vc_motion = 0, vc_multi_sub_object = 0, vc_multi_sub_object_handle = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
+	uint32_t eax = 0, elapsed_ms = 0, entry_time_ptr = 0, fade_elapsed = 0, fade_in_time = 0, fade_out_time = 0, main_object = 0, motion_flags = 0, motion_flags_2 = 0, motion_index = 0, motion_index_2 = 0, now = 0, object_flags = 0, object_ptr = 0, remove_index = 0, slot = 0, start_time = 0, time_left = 0, vc_class = 0, vc_motion = 0, vc_multi_sub_object = 0, vc_multi_sub_object_handle = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0;
 	uint32_t stack = 0, stack_10 = 0, handle_2 = 0;
 	float stack_8 = 0, stack_C = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0, t4 = 0;
@@ -3875,7 +3863,7 @@ uint32_t MotionListUpdate(uint32_t handle)
 		motion_index = MotionListFindActiveIndex(vc_multi_sub_object_handle);
 		motion_index_2 = motion_index;
 		main_object = MEM32(object_ptr + 0xBCu);
-		vcObjectCacheResolve(&main_object, &ignored);
+		vcObjectCacheResolve(main_object);
 		eax = MEM32(object_ptr + 0xF4u);
 		if ((int32_t)eax > 1 && motion_index_2 != 0xFFFFFFFFu)
 		{
@@ -4165,9 +4153,8 @@ typedef volatile struct
 uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, uint32_t point)
 {
 	ObjectDrawFade_Locals *local = NULL;
-	bool L_12151C = false;
 	uint32_t zero = 0;
-	uint32_t camera_2 = 0, corner = 0, cull_code = 0, direction = 0, draw_record = 0, eax = 0, edx = 0, fade_end = 0, fade_time = 0, fading = 0, first_range = 0, forward = 0, frame = 0, group = 0, group_count = 0, group_offset = 0, group_offset_2 = 0, groups = 0, i = 0, ignored = 0, ignored_2 = 0, j = 0, lod_count = 0, lod_distance_ptr = 0, material_alpha_ptr = 0, now = 0, object_flags = 0, part = 0, vc_material = 0, vc_mesh = 0, vc_mesh_2 = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vc_multi_sub_object_handle = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vector3 = 0, view_direction = 0;
+	uint32_t camera_2 = 0, corner = 0, cull_code = 0, direction = 0, draw_record = 0, eax = 0, edx = 0, fade_end = 0, fade_time = 0, fade_time_2 = 0, fading = 0, first_range = 0, forward = 0, frame = 0, group = 0, group_count = 0, group_offset = 0, group_offset_2 = 0, groups = 0, i = 0, j = 0, lod_count = 0, lod_distance_ptr = 0, material_alpha_ptr = 0, now = 0, object_flags = 0, part = 0, vc_material = 0, vc_mesh = 0, vc_mesh_2 = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0, vc_multi_sub_object_handle = 0, vc_object_cache_data = 0, vc_object_cache_handle = 0, vector3 = 0, view_direction = 0;
 	uint32_t list_index = 0, camera_5 = 0, point_2 = 0, skip_cull_2 = 0, camera_4 = 0, handle_2 = 0;
 	uint32_t t3 = 0;
 	double f0 = 0, f1 = 0, t1 = 0, t2 = 0;
@@ -4201,7 +4188,7 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 	PlaneSetTransformInverse(frame + 0x2Cu, camera_2 + 0x90u, vc_multi_sub_object_2, vc_multi_sub_object_2 + 0x24u);
 	if (skip_cull_2 == 0u)
 	{
-		BoxClassifyAgainstPlanes(frame + 0x2Cu, vc_multi_sub_object_2 + 0x60u, &eax, &ignored_2);
+		eax = BoxClassifyAgainstPlanes(frame + 0x2Cu, vc_multi_sub_object_2 + 0x60u);
 		if (eax == part)
 		{
 			g_esp = g_esp + 0x8Cu;
@@ -4211,9 +4198,8 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 		local->at_C = (((zero == 0u) - 1u) & 0x1Fu) + 0x60u;
 	}
 	local->at_0.u = frame + 0x2Cu;
-	BoxGetCornersByDirection(vc_multi_sub_object_2 + 0x60u, frame + 0x2Cu, frame + 0x14u, frame + 0x20u, &ignored, &ignored_2);
-	edx = frame + 0x14u;
-	local->at_8.u = edx;
+	BoxGetCornersByDirection(vc_multi_sub_object_2 + 0x60u, frame + 0x2Cu, frame + 0x14u, frame + 0x20u);
+	local->at_8.u = frame + 0x14u;
 	direction = local->at_0.u;
 	corner = local->at_8.u;
 	t1 = x87_round(FLOAT_AT(direction + 8u) * FLOAT_AT(corner + 8u));
@@ -4240,9 +4226,9 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 		}
 		else
 		{
-			edx = vcMultiSubObject_fade_time(vc_multi_sub_object_2);
+			fade_time_2 = vcMultiSubObject_fade_time(vc_multi_sub_object_2);
 			now = vcGameTime;
-			fade_end = vcMultiSubObject_fade_start(vc_multi_sub_object_2) + edx;
+			fade_end = vcMultiSubObject_fade_start(vc_multi_sub_object_2) + fade_time_2;
 			local->at_4 = 1u;
 			if (fade_end <= now)
 			{
@@ -4256,9 +4242,9 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 				f0 = (double)(int32_t)local->at_10.u;
 				if ((int32_t)fade_end < 0)
 					f0 = x87_round(f0 + 4.2949673e+09f);
-				local->at_10.u = edx;
+				local->at_10.u = fade_time_2;
 				f1 = (double)(int32_t)local->at_10.u;
-				if ((int32_t)edx < 0)
+				if ((int32_t)fade_time_2 < 0)
 					f1 = x87_round(f1 + 4.2949673e+09f);
 				f0 = x87_round(1.0 - x87_round(f0 / f1));
 				local->at_0.f = (float)f0;
@@ -4308,22 +4294,56 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 		do
 		{
 			vc_object_cache_handle = MEM32(material_alpha_ptr - 0x20u);
-			if (vc_object_cache_handle == vcObjectCacheHandle)
+			if (vc_object_cache_handle != vcObjectCacheHandle)
 			{
-				vc_material = vcObjectCacheData;
-				L_12151C = true;
-			}
-			if (L_12151C || (vc_object_cache_handle != 0u && (vc_object_cache_handle & ~0xFFFFFFu) == 0u))
-			{
-				if (!L_12151C)
+				if (vc_object_cache_handle != 0u && (vc_object_cache_handle & ~0xFFFFFFu) == 0u)
 				{
 					vcObjectCacheHandle = vc_object_cache_handle;
-					edx = vcClassByType(vc_object_cache_handle >> 16);
-					vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(edx));
+					vc_object_cache_data = MEM32((vc_object_cache_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_object_cache_handle >> 16)));
 					vcObjectCacheData = vc_object_cache_data;
 					vc_material = vc_object_cache_data;
+					if (vc_material != 0u)
+					{
+						fading = local->at_4;
+						MEM32(material_alpha_ptr - 0x1Cu) = fading;
+						t3 = fading & 1u;
+						fading = t3;
+						if (t3 != 0u)
+							MEM32(material_alpha_ptr) = local->at_0.u;
+						if (fading == 0u)
+						{
+							if (MEM32(vc_material + 0x3Cu) != 1u)
+							{
+								list_index = 0u;
+								camera_5 = camera_4;
+							}
+							else
+							{
+								list_index = 1u;
+								camera_5 = camera_4;
+							}
+						}
+						else
+						{
+							list_index = 1u;
+							MEM32(material_alpha_ptr) = local->at_0.u;
+							camera_5 = camera_4;
+						}
+						draw_record = ArrayAppendSlot(camera_5, list_index);
+						DrawRecord_depth(draw_record) = local->at_8.f;
+						DrawRecord_draw(draw_record) = MeshDrawIndexed_VA;
+						DrawRecord_object(draw_record) = handle_2;
+						DrawRecord_part(draw_record) = part;
+						DrawRecord_sort_order(draw_record) = MEM32(vc_material + 0x40u);
+						cull_code = local->at_C;
+						DrawRecord_sort_handle(draw_record) = MEM32(material_alpha_ptr - 0x20u);
+						MEM32(draw_record + 0x54u) = cull_code;
+					}
 				}
-				L_12151C = false;
+			}
+			else
+			{
+				vc_material = vcObjectCacheData;
 				if (vc_material != 0u)
 				{
 					fading = local->at_4;
@@ -4331,17 +4351,13 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 					t3 = fading & 1u;
 					fading = t3;
 					if (t3 != 0u)
-					{
-						edx = local->at_0.u;
-						MEM32(material_alpha_ptr) = edx;
-					}
+						MEM32(material_alpha_ptr) = local->at_0.u;
 					if (fading == 0u)
 					{
 						if (MEM32(vc_material + 0x3Cu) != 1u)
 						{
-							edx = camera_4;
 							list_index = 0u;
-							camera_5 = edx;
+							camera_5 = camera_4;
 						}
 						else
 						{
@@ -4355,15 +4371,14 @@ uint32_t ObjectDrawFade(uint32_t handle, uint32_t camera, uint32_t skip_cull, ui
 						MEM32(material_alpha_ptr) = local->at_0.u;
 						camera_5 = camera_4;
 					}
-					draw_record = ArrayAppendSlot(edx, camera_5, list_index);
+					draw_record = ArrayAppendSlot(camera_5, list_index);
 					DrawRecord_depth(draw_record) = local->at_8.f;
 					DrawRecord_draw(draw_record) = MeshDrawIndexed_VA;
 					DrawRecord_object(draw_record) = handle_2;
 					DrawRecord_part(draw_record) = part;
 					DrawRecord_sort_order(draw_record) = MEM32(vc_material + 0x40u);
-					edx = MEM32(material_alpha_ptr - 0x20u);
 					cull_code = local->at_C;
-					DrawRecord_sort_handle(draw_record) = edx;
+					DrawRecord_sort_handle(draw_record) = MEM32(material_alpha_ptr - 0x20u);
 					MEM32(draw_record + 0x54u) = cull_code;
 				}
 			}
@@ -4512,39 +4527,30 @@ void MultiSubObjectAssign(uint32_t handle, uint32_t model_handle)
 	vcObjectRelease(vcMultiSubObject_main_object(vc_multi_sub_object));
 	bone_matrices_2 = vcMultiSubObject_bone_matrices(vc_multi_sub_object);
 	vcMultiSubObject_main_object(vc_multi_sub_object) = vc_multi_sub_handle;
-	g_edx = bone_matrices_2;
 	x86_call(crt_free, 0x001217F5u, 1, bone_matrices_2);
-	bone_matrices_2 = g_edx;
 	edi = 0u;
 	groups_2 = vcMultiSubObject_groups(vc_multi_sub_object);
 	vcMultiSubObject_bone_matrices(vc_multi_sub_object) = 0u;
-	g_edx = bone_matrices_2;
 	x86_call(crt_free, 0x00121809u, 1, groups_2);
-	bone_matrices_2 = g_edx;
 	vcMultiSubObject_groups(vc_multi_sub_object) = 0u;
 	bone_count = MEM32(object_data);
 	if ((int32_t)bone_count > 0)
 	{
-		g_edx = bone_matrices_2;
 		x86_call(crt_calloc, 0x00121821u, 2, bone_count, 0x40u);
 		bone_matrices = g_eax;
-		bone_matrices_2 = g_edx;
 		vcMultiSubObject_bone_matrices(vc_multi_sub_object) = bone_matrices;
 	}
 	hit_node_count = MEM32(object_data + 0xCu);
 	if ((int32_t)edi < (int32_t)hit_node_count)
 	{
-		g_edx = bone_matrices_2;
 		x86_call(crt_calloc, 0x00121839u, 2, hit_node_count, 0x40u);
 		hit_matrices = g_eax;
-		bone_matrices_2 = g_edx;
 		vcMultiSubObject_hit_matrices(vc_multi_sub_object) = hit_matrices;
 	}
 	group_count = MEM32(object_data + 4u);
 	vcMultiSubObject_group_count(vc_multi_sub_object) = group_count;
 	if ((int32_t)edi < (int32_t)group_count)
 	{
-		g_edx = bone_matrices_2;
 		x86_call(crt_calloc, 0x0012185Au, 2, group_count, 0x138u);
 		groups = g_eax;
 		vcMultiSubObject_groups(vc_multi_sub_object) = groups;
@@ -4735,7 +4741,7 @@ uint32_t vcMultiSubObject_Copy(uint32_t handle, uint32_t source)
    its transform. Hands back 1. */
 uint32_t vcMultiSubObject_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t multi_sub_object)
 {
-	uint32_t box_in = 0, box_out = 0, file_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, object_handle = 0, object_handle_2 = 0, position = 0, result = 0, vc_multi_sub_object = 0, vc_multi_sub_object_handle = 0, version_2 = 0;
+	uint32_t box_in = 0, box_out = 0, file_2 = 0, frame = 0, object_handle = 0, object_handle_2 = 0, position = 0, result = 0, vc_multi_sub_object = 0, vc_multi_sub_object_handle = 0, version_2 = 0;
 	uint32_t handle_2 = 0;
 	double f1 = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
 
@@ -4752,7 +4758,7 @@ uint32_t vcMultiSubObject_Load(uint32_t handle, uint32_t file, uint32_t version,
 	vc_multi_sub_object = multi_sub_object;
 	file_2 = file;
 	position = vc_multi_sub_object + 0x24u;
-	FileReadTriples(file_2, position, 1u, &ignored, &ignored_2);
+	FileReadTriples(file_2, position, 1u);
 	FileReadMatrix(file_2, vc_multi_sub_object);
 	vcFileReadU32(file_2, vc_multi_sub_object + 0xC0u);
 	if (version_2 < 8u)
@@ -4924,27 +4930,21 @@ uint32_t MultiSubObjectCollectChanged(uint32_t multi_sub_object, uint32_t change
 
 /* Frees the two pointers of the sub-object record at index arg1 (stride 0x138 at arg0+0xCC+0x130) with
    crt_free and clears them. */
-uint32_t MultiSubObjectFreeEntry(uint32_t object, uint32_t index)
+void MultiSubObjectFreeEntry(uint32_t object, uint32_t index)
 {
-	uint32_t group_buffers_ptr = 0, groups = 0;
+	uint32_t group_buffers_ptr = 0;
 
-	groups = vcMultiSubObject_groups(object);
-	group_buffers_ptr = index * 0x138u + groups + 0x130u;
-	g_edx = groups;
+	group_buffers_ptr = index * 0x138u + vcMultiSubObject_groups(object) + 0x130u;
 	x86_call(crt_free, 0x00140794u, 1, MEM32(group_buffers_ptr));
-	groups = g_edx;
-	g_edx = groups;
 	x86_call(crt_free, 0x0014079Du, 1, MEM32(group_buffers_ptr + 4u));
-	groups = g_edx;
 	MEM32(group_buffers_ptr) = 0u;
 	MEM32(group_buffers_ptr + 4u) = 0u;
-	return groups;
 }
 
 void vcMultiSubObject_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcMultiSubObject_Create(g_edx, ARG32(0));
+	g_eax = vcMultiSubObject_Create(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -4955,7 +4955,7 @@ void vcMultiSubObject_Create_entry(void)
 void vcMultiSubObject_Destroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcMultiSubObject_Destroy(g_edx, ARG32(0), ARG32(1));
+	g_eax = vcMultiSubObject_Destroy(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -5481,7 +5481,7 @@ void MultiSubObjectCollectChanged_entry(void)
 void MultiSubObjectFreeEntry_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_edx = MultiSubObjectFreeEntry(ARG32(0), ARG32(1));
+	MultiSubObjectFreeEntry(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

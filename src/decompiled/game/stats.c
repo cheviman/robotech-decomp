@@ -47,7 +47,7 @@ uint32_t StatsIndexFromHandle(uint32_t handle)
 uint32_t StatsInit(uint32_t count, uint32_t init_argument)
 {
 	uint32_t negative = 0, overflow = 0;
-	uint32_t byte_size = 0, clear_count = 0, eax = 0, init_argument_2 = 0, init_argument_3 = 0, stats = 0, stats_2 = 0, stats_count = 0, stats_left = 0;
+	uint32_t byte_size = 0, clear_count = 0, eax = 0, init_argument_2 = 0, stats = 0, stats_2 = 0, stats_count = 0, stats_left = 0;
 	uint32_t t1 = 0;
 
 	stats_count = count;
@@ -61,11 +61,8 @@ uint32_t StatsInit(uint32_t count, uint32_t init_argument)
 	negative = init_argument_2 >> 31;
 	byte_size = (stats_count * 3u) << 2;
 	StatsCount = stats_count;
-	init_argument_3 = ((negative ^ overflow) - 1u) & init_argument_2;
-	StatsInitArgument = init_argument_3;
-	g_edx = init_argument_3;
-	x86_call(crt_malloc, 0x00030411u, 1, byte_size);
-	eax = g_eax;
+	StatsInitArgument = ((negative ^ overflow) - 1u) & init_argument_2;
+	eax = x86_call(crt_malloc, 0x00030411u, 1, byte_size);
 	stats = eax;
 	eax = 0u;
 	Stats = stats;
@@ -93,7 +90,7 @@ uint32_t StatsInit(uint32_t count, uint32_t init_argument)
 }
 
 /* frees the Stats array and clears 0x1EA634 */
-uint32_t StatsShutdown(uint32_t edx)
+uint32_t StatsShutdown(void)
 {
 	uint32_t block = 0;
 
@@ -101,7 +98,6 @@ uint32_t StatsShutdown(uint32_t edx)
 	StatsReady = 0u;
 	if (block != 0u)
 	{
-		g_edx = edx;
 		x86_call(crt_free, 0x00030479u, 1, block);
 		block = g_eax;
 		Stats = 0u;
@@ -282,7 +278,7 @@ void StatsInit_entry(void)
 void StatsShutdown_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = StatsShutdown(g_edx);
+	g_eax = StatsShutdown();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

@@ -11,11 +11,10 @@
 #include "decompiled.h"
 
 /* The vcMultiSub class create: a zeroed record of 0x3018 bytes. */
-uint32_t vcMultiSub_Create(uint32_t edx)
+uint32_t vcMultiSub_Create(void)
 {
 	uint32_t vc_multi_sub = 0;
 
-	g_edx = edx;
 	x86_call(crt_calloc, 0x0013F4FCu, 2, 1u, 0x3018u);
 	vc_multi_sub = g_eax;
 	return vc_multi_sub;
@@ -25,7 +24,7 @@ uint32_t vcMultiSub_Create(uint32_t edx)
    two arrays (+0x10, +0x14) and the record. */
 uint32_t vcMultiSub_Destroy(uint32_t object)
 {
-	uint32_t edx = 0, element_ptr = 0, entry = 0, freed = 0, i = 0, j = 0, vc_multi_sub = 0;
+	uint32_t element_ptr = 0, entry = 0, freed = 0, i = 0, j = 0, vc_multi_sub = 0;
 
 	vc_multi_sub = object;
 	i = 0u;
@@ -51,14 +50,8 @@ uint32_t vcMultiSub_Destroy(uint32_t object)
 			entry += 0x2Cu;
 		} while ((int32_t)i < vcMultiSub_object_count(vc_multi_sub));
 	}
-	edx = vcMultiSub_raw_entries(vc_multi_sub);
-	g_edx = edx;
-	x86_call(crt_free, 0x0013F55Fu, 1, edx);
-	edx = g_edx;
-	g_edx = edx;
+	x86_call(crt_free, 0x0013F55Fu, 1, vcMultiSub_raw_entries(vc_multi_sub));
 	x86_call(crt_free, 0x0013F568u, 1, vcMultiSub_object_entries(vc_multi_sub));
-	edx = g_edx;
-	g_edx = edx;
 	x86_call(crt_free, 0x0013F56Eu, 1, vc_multi_sub);
 	freed = g_eax;
 	return freed;
@@ -197,10 +190,10 @@ uint32_t vcMultiSub_Reload(uint32_t file, uint32_t object)
 
 /* Frees the array at field 0x14 of the vcMultiSub and, when arg1 is positive, callocates arg1 0x80-byte
    entries, records arg1 in field 0 and copies arg2 into them. */
-uint32_t vcMultiSubSetRawArray(uint32_t handle, uint32_t count, uint32_t entries)
+void vcMultiSubSetRawArray(uint32_t handle, uint32_t count, uint32_t entries)
 {
 	uint8_t byte_count = 0;
-	uint32_t copy_length = 0, count_3 = 0, entries_2 = 0, old_entries = 0, raw_entries = 0, raw_entries_2 = 0, vc_multi_sub = 0, vc_multi_sub_2 = 0, vc_multi_sub_handle = 0;
+	uint32_t copy_length = 0, count_3 = 0, entries_2 = 0, raw_entries = 0, raw_entries_3 = 0, vc_multi_sub = 0, vc_multi_sub_2 = 0, vc_multi_sub_handle = 0;
 
 	vc_multi_sub_handle = handle;
 	if (vc_multi_sub_handle != vcObjectCacheHandle)
@@ -217,38 +210,32 @@ uint32_t vcMultiSubSetRawArray(uint32_t handle, uint32_t count, uint32_t entries
 	}
 	else
 		vc_multi_sub_2 = vcObjectCacheData;
-	old_entries = vcMultiSub_raw_entries(vc_multi_sub_2);
-	g_edx = old_entries;
-	x86_call(crt_free, 0x0013F7C4u, 1, old_entries);
-	old_entries = g_edx;
+	x86_call(crt_free, 0x0013F7C4u, 1, vcMultiSub_raw_entries(vc_multi_sub_2));
 	count_3 = count;
 	vcMultiSub_raw_entries(vc_multi_sub_2) = 0u;
 	vcMultiSub_raw_count(vc_multi_sub_2) = 0;
 	if ((int32_t)count_3 > 0)
 	{
-		g_edx = old_entries;
 		x86_call(crt_calloc, 0x0013F7E7u, 2, count_3, 0x80u);
 		raw_entries = g_eax;
-		old_entries = g_edx;
 		vcMultiSub_raw_entries(vc_multi_sub_2) = raw_entries;
 		vcMultiSub_raw_count(vc_multi_sub_2) = count_3;
 		entries_2 = entries;
 		if (entries_2 != 0u)
 		{
 			copy_length = count_3 << 7;
-			raw_entries_2 = raw_entries;
+			raw_entries_3 = raw_entries;
 			byte_count = (uint8_t)copy_length;
 			copy_length = copy_length >> 2;
-			x86_rep_movs32(raw_entries_2, entries_2, copy_length);
-			x86_rep_movs8(raw_entries_2 + copy_length * 4u, entries_2 + copy_length * 4u, 0u);
+			x86_rep_movs32(raw_entries_3, entries_2, copy_length);
+			x86_rep_movs8(raw_entries_3 + copy_length * 4u, entries_2 + copy_length * 4u, 0u);
 		}
 	}
-	return old_entries;
 }
 
 /* Releases via vcObjectRelease the objects held by each 0x2C-byte entry of the vcMultiSub's field 0x10
    array and either clears it or refills it with arg1 entries copied from arg2. */
-void vcMultiSubSetObjectArray(uint32_t edx, uint32_t handle, uint32_t count, uint32_t entries)
+void vcMultiSubSetObjectArray(uint32_t handle, uint32_t count, uint32_t entries)
 {
 	uint8_t byte_count = 0;
 	uint32_t copy_length = 0, count_2 = 0, edi = 0, element_ptr = 0, entries_2 = 0, entry = 0, i = 0, next_entry = 0, object_entries = 0, object_entries_2 = 0, vc_multi_sub = 0, vc_multi_sub_2 = 0, vc_multi_sub_handle = 0;
@@ -262,8 +249,7 @@ void vcMultiSubSetObjectArray(uint32_t edx, uint32_t handle, uint32_t count, uin
 		else
 		{
 			vcObjectCacheHandle = vc_multi_sub_handle;
-			edx = vcClassByType(vc_multi_sub_handle >> 16);
-			vc_multi_sub = MEM32((vc_multi_sub_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(edx));
+			vc_multi_sub = MEM32((vc_multi_sub_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vcClassByType(vc_multi_sub_handle >> 16)));
 			vcObjectCacheData = vc_multi_sub;
 			vc_multi_sub_2 = vc_multi_sub;
 		}
@@ -277,7 +263,6 @@ void vcMultiSubSetObjectArray(uint32_t edx, uint32_t handle, uint32_t count, uin
 		count_2 = count;
 		if ((int32_t)edi < (int32_t)count_2)
 		{
-			g_edx = edx;
 			x86_call(crt_calloc, 0x0013F8E4u, 2, count_2, 0x2Cu);
 			object_entries = g_eax;
 			entries_2 = entries;
@@ -300,8 +285,7 @@ void vcMultiSubSetObjectArray(uint32_t edx, uint32_t handle, uint32_t count, uin
 	{
 		do
 		{
-			edx = MEM32(entry);
-			vcObjectRelease(edx);
+			vcObjectRelease(MEM32(entry));
 			i = 0u;
 			if ((int32_t)MEM32(entry + 8u) > 0)
 			{
@@ -318,16 +302,13 @@ void vcMultiSubSetObjectArray(uint32_t edx, uint32_t handle, uint32_t count, uin
 			stack = next_entry;
 		} while ((int32_t)next_entry < vcMultiSub_object_count(vc_multi_sub_2));
 	}
-	g_edx = edx;
 	x86_call(crt_free, 0x0013F8C9u, 1, vcMultiSub_object_entries(vc_multi_sub_2));
-	edx = g_edx;
 	edi = 0u;
 	vcMultiSub_object_entries(vc_multi_sub_2) = 0u;
 	vcMultiSub_object_count(vc_multi_sub_2) = 0;
 	count_2 = count;
 	if ((int32_t)edi < (int32_t)count_2)
 	{
-		g_edx = edx;
 		x86_call(crt_calloc, 0x0013F8E4u, 2, count_2, 0x2Cu);
 		object_entries = g_eax;
 		entries_2 = entries;
@@ -426,7 +407,7 @@ typedef volatile struct
 uint32_t vcMultiSub_Load(uint32_t handle, uint32_t file, uint32_t object)
 {
 	vcMultiSub_Load_Locals *local = NULL;
-	uint32_t attach_count = 0, bone_offset = 0, edx = 0, file_2 = 0, frame = 0, hit_node_count = 0, i = 0, list_count = 0, list_count_ptr = 0, list_slot = 0, next_bone = 0, next_entry = 0, node_ptr = 0, object_count_ptr = 0, object_handle = 0, vc_class = 0, vc_class_2 = 0, vc_multi_sub = 0, vc_multi_sub_3 = 0, vc_multi_sub_4 = 0, vc_multi_sub_handle = 0;
+	uint32_t attach_count = 0, bone_offset = 0, file_2 = 0, frame = 0, hit_node_count = 0, i = 0, list_count = 0, list_count_ptr = 0, list_slot = 0, next_bone = 0, next_entry = 0, node_ptr = 0, object_count_ptr = 0, object_handle = 0, vc_class = 0, vc_class_2 = 0, vc_multi_sub = 0, vc_multi_sub_3 = 0, vc_multi_sub_4 = 0, vc_multi_sub_handle = 0;
 	uint32_t stack_1FFFF4 = 0, stack = 0;
 
 	g_esp = g_esp - 8u;
@@ -441,8 +422,8 @@ uint32_t vcMultiSub_Load(uint32_t handle, uint32_t file, uint32_t object)
 	vcFileReadU32(file_2, vc_multi_sub + 8u);
 	vcFileReadU32(file_2, vc_multi_sub + 0xCu);
 	vc_multi_sub_handle = stack;
-	edx = vcMultiSubSetRawArray(vc_multi_sub_handle, vcMultiSub_raw_count(vc_multi_sub), 0u);
-	vcMultiSubSetObjectArray(edx, vc_multi_sub_handle, MEM32(object_count_ptr), 0u);
+	vcMultiSubSetRawArray(vc_multi_sub_handle, vcMultiSub_raw_count(vc_multi_sub), 0u);
+	vcMultiSubSetObjectArray(vc_multi_sub_handle, MEM32(object_count_ptr), 0u);
 	attach_count = vcMultiSub_attach_count(vc_multi_sub);
 	if (vc_multi_sub_handle != vcObjectCacheHandle)
 	{
@@ -576,7 +557,7 @@ uint32_t vcMultiSub_Load(uint32_t handle, uint32_t file, uint32_t object)
 void vcMultiSub_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcMultiSub_Create(g_edx);
+	g_eax = vcMultiSub_Create();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -631,7 +612,7 @@ void vcMultiSub_Reload_entry(void)
 void vcMultiSubSetRawArray_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_edx = vcMultiSubSetRawArray(ARG32(0), ARG32(1), ARG32(2));
+	vcMultiSubSetRawArray(ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -642,7 +623,7 @@ void vcMultiSubSetRawArray_entry(void)
 void vcMultiSubSetObjectArray_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	vcMultiSubSetObjectArray(g_edx, ARG32(0), ARG32(1), ARG32(2));
+	vcMultiSubSetObjectArray(ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

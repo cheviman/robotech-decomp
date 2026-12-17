@@ -12,10 +12,8 @@
 
 /* Sets up the Effect family (family 4, 88 types), registers every effect type with its _Register
    function and then the family (GameObjectRegisterFamily). */
-uint32_t EffectFamilyRegister(void)
+void EffectFamilyRegister(void)
 {
-	uint32_t edx = 0, ignored = 0;
-
 	x86_rep_stos32(EffectFamily_VA, 0u, 0x86u);
 	GameObjectFamily_name(EffectFamily_VA) = EffectText_VA;
 	GameObjectFamily_startup(EffectFamily_VA) = 0u;
@@ -103,14 +101,13 @@ uint32_t EffectFamilyRegister(void)
 	CharacterDamageChunksSmallWEffect_Register(EffectFamily_VA);
 	CharacterDamageChunksMedWEffect_Register(EffectFamily_VA);
 	CharacterDamageChunksLargeWEffect_Register(EffectFamily_VA);
-	edx = CyclopsDamageChunkEffect_Register(EffectFamily_VA);
+	CyclopsDamageChunkEffect_Register(EffectFamily_VA);
 	ThrownObjectEffect_Register(EffectFamily_VA);
 	SmokeLight02Effect_Register(EffectFamily_VA);
 	ReconLightEffect_Register(EffectFamily_VA);
 	SparksLoopEffect_Register(EffectFamily_VA);
 	BuildingDebrisEffect_Register(EffectFamily_VA);
-	GameObjectRegisterFamily(4u, EffectFamily_VA, &ignored, &edx);
-	return edx;
+	GameObjectRegisterFamily(4u, EffectFamily_VA);
 }
 
 /* The Effect family's shutdown: one call of DoNothing for each of its types' shutdowns, all of them
@@ -631,8 +628,6 @@ void ReconLightEffect_Register(uint32_t family)
    system, shows it and sets a 50 ms timer. */
 void SmokeLight02EffectInitState(uint32_t data, uint32_t effect, uint32_t entry, uint32_t time)
 {
-	uint32_t game_object_entry = 0;
-
 	Effect_position(effect)[0] = EffectStart_position(data)[0];
 	Effect_position(effect)[1] = EffectStart_position(data)[1];
 	Effect_position(effect)[2] = EffectStart_position(data)[2];
@@ -645,11 +640,10 @@ void SmokeLight02EffectInitState(uint32_t data, uint32_t effect, uint32_t entry,
 	Effect_matrix(effect)[6] = EffectStart_matrix(data)[6];
 	Effect_matrix(effect)[7] = EffectStart_matrix(data)[7];
 	Effect_matrix(effect)[8] = EffectStart_matrix(data)[8];
-	game_object_entry = entry;
 	Effect_scale(effect) = EffectStart_scale(data);
 	Effect_time(effect) = time;
-	GameObjectEntry_timer(game_object_entry) = 0x32;
-	vcParticleSystemRestart(game_object_entry, SmokeLight02Effect_particles(effect));
+	GameObjectEntry_timer(entry) = 0x32;
+	vcParticleSystemRestart(SmokeLight02Effect_particles(effect));
 	vcSceneObjectChangeFlags(SmokeLight02Effect_particles(effect), 0u, 4u);
 }
 
@@ -715,7 +709,7 @@ typedef volatile struct
 void SmokeLight02EffectUpdate(uint32_t time, uint32_t effect, uint32_t entry, uint32_t effect_handle)
 {
 	SmokeLight02EffectUpdate_Locals *local = NULL;
-	uint32_t direction = 0, direction_2 = 0, ebx = 0, edi = 0, edx = 0, elapsed = 0, frame = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_data = 0, particles = 0, position = 0, scale = 0, smoke_light02_effect = 0, vc_object_cache_data = 0;
+	uint32_t direction = 0, direction_2 = 0, ebx = 0, edi = 0, edx = 0, elapsed = 0, frame = 0, game_object_entry = 0, ignored = 0, ignored_2 = 0, object_data = 0, particles = 0, position = 0, scale = 0, smoke_light02_effect = 0, vc_object_cache_data = 0;
 	uint32_t stack_40 = 0;
 	float stack = 0;
 	float direction_y = 0, direction_z = 0;
@@ -757,7 +751,7 @@ void SmokeLight02EffectUpdate(uint32_t time, uint32_t effect, uint32_t entry, ui
 			g_esp = g_esp + 0x30u;
 			return;
 		}
-		GameObjectDestroy(effect_handle, &ignored, &ignored_2, &ignored_3);
+		GameObjectDestroy(effect_handle, &ignored, &ignored_2);
 		GameObjectEntry_timer(game_object_entry) = 0x32;
 		g_esp = g_esp + 0x30u;
 		return;
@@ -984,10 +978,7 @@ uint32_t ThrownObjectEffect_Startup(void)
 /* The ThrownObjectEffect type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t ThrownObjectEffect_Shutdown(void)
 {
-	uint32_t eax = 0, ignored = 0;
-
-	GameObjectTypeRelease(4u, 6u, &eax, &ignored);
-	return eax;
+	return GameObjectTypeRelease(4u, 6u);
 }
 
 typedef volatile struct
@@ -1003,7 +994,7 @@ typedef volatile struct
 void ThrownObjectEffectMove(uint32_t entry, uint32_t effect_handle, uint32_t effect, uint32_t time)
 {
 	ThrownObjectEffectMove_Locals *local = NULL;
-	uint32_t direction = 0, direction_2 = 0, ecx = 0, frame = 0, gravity_direction = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, matrix = 0, position = 0, position_2 = 0, scale = 0, thrown_object_effect = 0, thrown_object_effect_2 = 0;
+	uint32_t direction = 0, direction_2 = 0, ecx = 0, frame = 0, gravity_direction = 0, ignored = 0, ignored_2 = 0, matrix = 0, position = 0, position_2 = 0, scale = 0, thrown_object_effect = 0, thrown_object_effect_2 = 0;
 	uint32_t stack_1FFFF8 = 0, entry_2 = 0;
 	float direction_y = 0, direction_z = 0;
 	double f0 = 0, f1 = 0, gravity = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0, t5 = 0, t6 = 0, t7 = 0;
@@ -1016,7 +1007,7 @@ void ThrownObjectEffectMove(uint32_t entry, uint32_t effect_handle, uint32_t eff
 	thrown_object_effect_2 = effect;
 	if (ecx - Effect_time(thrown_object_effect_2) >= 0x3E8u)
 	{
-		GameObjectDestroy(effect_handle, &ignored, &ignored_2, &ignored_3);
+		GameObjectDestroy(effect_handle, &ignored, &ignored_2);
 		g_esp = g_esp + 0x18u;
 		return;
 	}
@@ -1201,7 +1192,7 @@ uint32_t CyclopsDamageChunkEffect_Startup(void)
 
 /* Registers the CyclopsDamageChunkEffect type (Effect 22), its asset fx_cyclops_damage_chunk: fills its
    GameObjectType and stores it in its family. */
-uint32_t CyclopsDamageChunkEffect_Register(uint32_t family)
+void CyclopsDamageChunkEffect_Register(uint32_t family)
 {
 	GameObjectType_size(CyclopsDamageChunkEffectType_VA) = 0xD6Cu;
 	GameObjectType_startup(CyclopsDamageChunkEffectType_VA) = CyclopsDamageChunkEffect_Startup_VA;
@@ -1227,7 +1218,6 @@ uint32_t CyclopsDamageChunkEffect_Register(uint32_t family)
 	ChunksSpec_unused(CyclopsDamageChunkEffectChunksSpec_VA) = ChunksConstants_unused_VA(CyclopsDamageChunkEffectConstants_VA);
 	ChunksSpec_throw_angle(CyclopsDamageChunkEffectChunksSpec_VA) = ChunksConstants_throw_angle_VA(CyclopsDamageChunkEffectConstants_VA);
 	CyclopsDamageChunkEffectScene = 0u;
-	return 0u;
 }
 
 /* The CharacterDamageChunksLargeWEffect type's last release (GameObjectTypeRelease): lets go of what its
@@ -7637,13 +7627,10 @@ uint32_t CrateExplosionBlastEffect_Startup(void)
    share. */
 uint32_t CrateExplosionBlastEffect_Shutdown(void)
 {
-	uint32_t eax = 0, ignored = 0, ignored_2 = 0;
-
 	vcObjectListRelease(BlastRecord_explosion4_sounds_VA(CrateExplosionBlastEffectRecord_VA));
 	vcObjectListRelease(BlastRecord_explosion13_sounds_VA(CrateExplosionBlastEffectRecord_VA));
-	GameObjectTypeRelease(4u, 6u, &ignored, &ignored_2);
-	GameObjectTypeRelease(4u, 0x3Fu, &eax, &ignored_2);
-	return eax;
+	GameObjectTypeRelease(4u, 6u);
+	return GameObjectTypeRelease(4u, 0x3Fu);
 }
 
 /* Registers the CrateExplosionBlastEffect type (Effect 4), CrateExplosionEffect with SmokeLight02Effect
@@ -7688,13 +7675,10 @@ uint32_t CyclopsExplosionBlastEffect_Startup(void)
    objects share. */
 uint32_t CyclopsExplosionBlastEffect_Shutdown(void)
 {
-	uint32_t eax = 0, ignored = 0, ignored_2 = 0;
-
 	vcObjectListRelease(BlastRecord_explosion4_sounds_VA(CyclopsExplosionBlastEffectRecord_VA));
 	vcObjectListRelease(BlastRecord_explosion13_sounds_VA(CyclopsExplosionBlastEffectRecord_VA));
-	GameObjectTypeRelease(4u, 6u, &ignored, &ignored_2);
-	GameObjectTypeRelease(4u, 0x3Eu, &eax, &ignored_2);
-	return eax;
+	GameObjectTypeRelease(4u, 6u);
+	return GameObjectTypeRelease(4u, 0x3Eu);
 }
 
 /* Registers the CyclopsExplosionBlastEffect type (Effect 3), CyclopsExplosionEffect with
@@ -7739,13 +7723,10 @@ uint32_t Explosion01LargeBlastEffect_Startup(void)
    objects share. */
 uint32_t Explosion01LargeBlastEffect_Shutdown(void)
 {
-	uint32_t eax = 0, ignored = 0, ignored_2 = 0;
-
 	vcObjectListRelease(BlastRecord_explosion4_sounds_VA(Explosion01LargeBlastEffectRecord_VA));
 	vcObjectListRelease(BlastRecord_explosion13_sounds_VA(Explosion01LargeBlastEffectRecord_VA));
-	GameObjectTypeRelease(4u, 6u, &ignored, &ignored_2);
-	GameObjectTypeRelease(4u, 0x3Du, &eax, &ignored_2);
-	return eax;
+	GameObjectTypeRelease(4u, 6u);
+	return GameObjectTypeRelease(4u, 0x3Du);
 }
 
 /* Registers the Explosion01LargeBlastEffect type (Effect 2), Explosion01LargeEffect with
@@ -7790,13 +7771,10 @@ uint32_t Explosion01MedBlastEffect_Startup(void)
    share. */
 uint32_t Explosion01MedBlastEffect_Shutdown(void)
 {
-	uint32_t eax = 0, ignored = 0, ignored_2 = 0;
-
 	vcObjectListRelease(BlastRecord_explosion4_sounds_VA(Explosion01MedBlastEffectRecord_VA));
 	vcObjectListRelease(BlastRecord_explosion13_sounds_VA(Explosion01MedBlastEffectRecord_VA));
-	GameObjectTypeRelease(4u, 6u, &ignored, &ignored_2);
-	GameObjectTypeRelease(4u, 0x3Cu, &eax, &ignored_2);
-	return eax;
+	GameObjectTypeRelease(4u, 6u);
+	return GameObjectTypeRelease(4u, 0x3Cu);
 }
 
 /* Registers the Explosion01MedBlastEffect type (Effect 1), Explosion01MedEffect with SmokeLight02Effect
@@ -7841,13 +7819,10 @@ uint32_t Explosion01BlastEffect_Startup(void)
    share. */
 uint32_t Explosion01BlastEffect_Shutdown(void)
 {
-	uint32_t eax = 0, ignored = 0, ignored_2 = 0;
-
 	vcObjectListRelease(BlastRecord_explosion4_sounds_VA(Explosion01BlastEffectRecord_VA));
 	vcObjectListRelease(BlastRecord_explosion13_sounds_VA(Explosion01BlastEffectRecord_VA));
-	GameObjectTypeRelease(4u, 6u, &ignored, &ignored_2);
-	GameObjectTypeRelease(4u, 0x3Bu, &eax, &ignored_2);
-	return eax;
+	GameObjectTypeRelease(4u, 6u);
+	return GameObjectTypeRelease(4u, 0x3Bu);
 }
 
 /* Registers the Explosion01BlastEffect type (Effect 0), Explosion01Effect with SmokeLight02Effect and
@@ -7926,7 +7901,7 @@ typedef volatile struct
 void SceneObjectAttachToSceneObject(uint32_t scene_attachment_effect, uint32_t data, uint32_t entry, uint32_t entry_handle)
 {
 	SceneObjectAttachToSceneObject_Locals *local = NULL;
-	uint32_t attach_bone = 0, ebp = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, node = 0, object_handle = 0, object_handle_2 = 0, parent_2 = 0;
+	uint32_t attach_bone = 0, ebp = 0, frame = 0, ignored = 0, ignored_2 = 0, node = 0, object_handle = 0, object_handle_2 = 0, parent_2 = 0;
 	uint32_t entry_handle_2 = 0, entry_2 = 0;
 	float position_y = 0, position_y_2 = 0, position_z = 0, position_z_2 = 0;
 
@@ -7940,7 +7915,7 @@ void SceneObjectAttachToSceneObject(uint32_t scene_attachment_effect, uint32_t d
 	else
 		ebp = 1u;
 	if ((int32_t)MEM32(SceneAttachmentEffect_template(scene_attachment_effect) + 0x40u) <= 0)
-		GameObjectDestroy(entry_handle, &ignored, &ignored_2, &ignored_3);
+		GameObjectDestroy(entry_handle, &ignored, &ignored_2);
 	object_handle = vcObjectListGetNext(SceneAttachmentEffect_template(scene_attachment_effect));
 	object_handle_2 = object_handle;
 	parent_2 = EffectStart_parent(data);
@@ -7954,7 +7929,7 @@ void SceneObjectAttachToSceneObject(uint32_t scene_attachment_effect, uint32_t d
 		if (ebp == 0u)
 		{
 			vcSoundPlayAtPoint(object_handle_2, frame);
-			GameObjectDestroy(entry_handle_2, &ignored, &ignored_2, &ignored_3);
+			GameObjectDestroy(entry_handle_2, &ignored, &ignored_2);
 			g_esp = g_esp + 0x30u;
 			return;
 		}
@@ -7985,7 +7960,7 @@ void SceneObjectAttachToSceneObject(uint32_t scene_attachment_effect, uint32_t d
 	if (ebp == 0u)
 	{
 		vcSoundPlayAtPoint(object_handle_2, frame);
-		GameObjectDestroy(entry_handle_2, &ignored, &ignored_2, &ignored_3);
+		GameObjectDestroy(entry_handle_2, &ignored, &ignored_2);
 		g_esp = g_esp + 0x30u;
 		return;
 	}
@@ -7993,7 +7968,7 @@ void SceneObjectAttachToSceneObject(uint32_t scene_attachment_effect, uint32_t d
 	if (ebp == 0u)
 	{
 		vcSoundPlayAtPoint(object_handle_2, frame);
-		GameObjectDestroy(entry_handle_2, &ignored, &ignored_2, &ignored_3);
+		GameObjectDestroy(entry_handle_2, &ignored, &ignored_2);
 		g_esp = g_esp + 0x30u;
 		return;
 	}
@@ -8117,12 +8092,12 @@ uint32_t SceneAttachmentEffectStateMachine(uint32_t entry, uint32_t object, uint
    them at 0. */
 uint32_t ThrustEffectSetBoost(uint32_t effect_handle, uint32_t boost)
 {
-	uint32_t boost_2 = 0, eax = 0, i = 0, ignored = 0, ignored_2 = 0, scene_slot = 0, thrust_effect = 0;
+	uint32_t boost_2 = 0, eax = 0, i = 0, ignored = 0, scene_slot = 0, thrust_effect = 0;
 
 	eax = effect_handle;
 	if (eax != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(eax, &eax, &ignored, &ignored_2);
+		GameObjectFromHandle(eax, &eax, &ignored);
 		thrust_effect = eax;
 	}
 	else
@@ -8830,7 +8805,7 @@ void ChunksEffectPiecesSpawn(uint32_t effect, uint32_t entry, uint32_t time)
    answered. */
 uint32_t ChunksEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, state_3 = 0;
+	uint32_t game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, state_3 = 0;
 	uint32_t object_2 = 0;
 
 	object_2 = object;
@@ -8846,7 +8821,7 @@ uint32_t ChunksEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t sta
 			{
 				if (state_3 != 2u || GameObjectMessage_id(game_object_message) != 0xFFFDu)
 					return 0u;
-				GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
+				GameObjectDestroy(handle, &ignored, &ignored_2);
 				return 1u;
 			}
 			id = GameObjectMessage_id(game_object_message);
@@ -8908,7 +8883,7 @@ uint32_t ChunksEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t sta
    there is no parent), shows it, restarts and unpauses it and asks for state 1. */
 void SceneObjectAttachChild(uint32_t data, uint32_t time, uint32_t entry, uint32_t effect)
 {
-	uint32_t attach_bone = 0, edx = 0, flags = 0, ignored = 0, ignored_2 = 0, matrix = 0, node = 0, parent = 0;
+	uint32_t attach_bone = 0, flags = 0, ignored = 0, ignored_2 = 0, matrix = 0, node = 0, parent = 0;
 	uint32_t effect_2 = 0, matrix_4 = 0;
 
 	Effect_scale(effect) = EffectStart_scale(data);
@@ -8921,8 +8896,7 @@ void SceneObjectAttachChild(uint32_t data, uint32_t time, uint32_t entry, uint32
 	{
 		SceneObjectSetTransform(AttachedEffect_scene(effect), data + 0xCu, data);
 		vcSceneObjectChangeFlags(AttachedEffect_scene(effect), 0u, 4u);
-		edx = g_edx;
-		vcParticleSystemRestart(edx, AttachedEffect_scene(effect));
+		vcParticleSystemRestart(AttachedEffect_scene(effect));
 		vcParticleSystemSetPaused(AttachedEffect_scene(effect), 0u);
 		flags = GameObjectEntry_flags(entry) | 1u;
 		GameObjectEntry_next_state(entry) = 1;
@@ -8938,8 +8912,7 @@ void SceneObjectAttachChild(uint32_t data, uint32_t time, uint32_t entry, uint32
 		SceneObjectSetTransform(AttachedEffect_scene(effect), matrix, effect);
 		vcSceneObjectAttach(AttachedEffect_scene(effect), Effect_parent(effect), 0u);
 		vcSceneObjectChangeFlags(AttachedEffect_scene(effect), 0u, 4u);
-		edx = g_edx;
-		vcParticleSystemRestart(edx, AttachedEffect_scene(effect));
+		vcParticleSystemRestart(AttachedEffect_scene(effect));
 		vcParticleSystemSetPaused(AttachedEffect_scene(effect), 0u);
 		flags = GameObjectEntry_flags(entry) | 1u;
 		GameObjectEntry_next_state(entry) = 1;
@@ -8951,8 +8924,7 @@ void SceneObjectAttachChild(uint32_t data, uint32_t time, uint32_t entry, uint32
 	attach_bone = ObjectGetAttachPointBone(Effect_parent(effect), Effect_node(effect));
 	vcSceneObjectAttach(AttachedEffect_scene(effect), Effect_parent(effect), attach_bone);
 	vcSceneObjectChangeFlags(AttachedEffect_scene(effect), 0u, 4u);
-	edx = g_edx;
-	vcParticleSystemRestart(edx, AttachedEffect_scene(effect));
+	vcParticleSystemRestart(AttachedEffect_scene(effect));
 	vcParticleSystemSetPaused(AttachedEffect_scene(effect), 0u);
 	flags = GameObjectEntry_flags(entry) | 1u;
 	GameObjectEntry_next_state(entry) = 1;
@@ -9085,7 +9057,7 @@ void GameObjectActivateSceneObject(uint32_t entry, uint32_t object)
    Destroyed or timed out, it stays until its last particles are gone (GameObjectActivateSceneObject). */
 uint32_t AttachedEffectStateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t attached_effect = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, life = 0, scene = 0, state_3 = 0;
+	uint32_t attached_effect = 0, game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, life = 0, scene = 0, state_3 = 0;
 
 	game_object_message = message;
 	game_object_entry = entry;
@@ -9099,7 +9071,7 @@ uint32_t AttachedEffectStateMachine(uint32_t entry, uint32_t object, uint32_t st
 			{
 				if (state_3 != 3u || GameObjectMessage_id(game_object_message) != 0xFFFDu)
 					return 0u;
-				GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
+				GameObjectDestroy(handle, &ignored, &ignored_2);
 				return 1u;
 			}
 			id = GameObjectMessage_id(game_object_message);
@@ -9130,7 +9102,7 @@ uint32_t AttachedEffectStateMachine(uint32_t entry, uint32_t object, uint32_t st
 		}
 		if (id == 0xFFFBu)
 		{
-			GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
+			GameObjectDestroy(handle, &ignored, &ignored_2);
 			return 1u;
 		}
 		if (id != 0xFFFAu)
@@ -9240,7 +9212,7 @@ void EffectCreateSceneByType(uint32_t handle, uint32_t effect)
    (BurstEffectStart). */
 uint32_t BurstEffectStateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t effect = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0;
+	uint32_t effect = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0;
 
 	handle = GameObjectEntry_handle(entry);
 	game_object_message = message;
@@ -9256,7 +9228,7 @@ uint32_t BurstEffectStateMachine(uint32_t entry, uint32_t object, uint32_t state
 	{
 		if (id != 0xFFFBu)
 			return 0u;
-		GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
+		GameObjectDestroy(handle, &ignored, &ignored_2);
 		return 1u;
 	}
 	effect = object;
@@ -9425,7 +9397,7 @@ void SceneAttachmentCreateFromTemplate(uint32_t data, uint32_t object, uint32_t 
    in each state (GameObjectDeliver). Hands back whether one was answered. */
 uint32_t MuzzleFlashEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data, uint32_t time)
 {
-	uint32_t game_object_entry = 0, game_object_message = 0, handle = 0, i = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, muzzle_flash_effect = 0, scene_slot = 0;
+	uint32_t game_object_entry = 0, game_object_message = 0, handle = 0, i = 0, id = 0, ignored = 0, ignored_2 = 0, muzzle_flash_effect = 0, scene_slot = 0;
 
 	game_object_entry = entry;
 	handle = GameObjectEntry_handle(game_object_entry);
@@ -9449,7 +9421,7 @@ uint32_t MuzzleFlashEffect_StateMachine(uint32_t entry, uint32_t object, uint32_
 			}
 			if (id != 0xFFFBu)
 				return 0u;
-			GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
+			GameObjectDestroy(handle, &ignored, &ignored_2);
 			return 1u;
 		}
 		muzzle_flash_effect = object;
@@ -9620,7 +9592,7 @@ uint32_t TrailEffectUpdateSceneObjectTransform(uint32_t trail_effect)
    whether one was answered. */
 uint32_t TrailEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t state, uint32_t message, uint32_t data)
 {
-	uint32_t game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, scene = 0, state_3 = 0, trail_effect = 0;
+	uint32_t game_object_entry = 0, game_object_message = 0, handle = 0, id = 0, ignored = 0, ignored_2 = 0, scene = 0, state_3 = 0, trail_effect = 0;
 
 	game_object_message = message;
 	game_object_entry = entry;
@@ -9643,7 +9615,7 @@ uint32_t TrailEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t stat
 		{
 			if (state_3 != 3u || GameObjectMessage_id(game_object_message) != 0xFFFDu)
 				return 0u;
-			GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
+			GameObjectDestroy(handle, &ignored, &ignored_2);
 			return 1u;
 		}
 		id = GameObjectMessage_id(game_object_message);
@@ -9693,7 +9665,7 @@ uint32_t TrailEffect_StateMachine(uint32_t entry, uint32_t object, uint32_t stat
    destroys itself. */
 void BlastEffectStart(uint32_t data, uint32_t object, uint32_t object_handle, uint32_t time)
 {
-	uint32_t ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle_2 = 0, record = 0;
+	uint32_t ignored = 0, ignored_2 = 0, object_handle_2 = 0, record = 0;
 	uint32_t object_2 = 0, list = 0, object_handle_3 = 0;
 	double random_unit = 0;
 
@@ -9723,7 +9695,7 @@ void BlastEffectStart(uint32_t data, uint32_t object, uint32_t object_handle, ui
 		list = BlastEffect_record(object) + 8u;
 	object_handle_2 = vcObjectListGetNext(list);
 	vcSoundPlayAtPoint(object_handle_2, object_2);
-	GameObjectDestroy(object_handle_3, &ignored, &ignored_2, &ignored_3);
+	GameObjectDestroy(object_handle_3, &ignored, &ignored_2);
 }
 
 /* Sets up a new blast effect: takes its type's BlastRecord into BlastEffect.record. */
@@ -9797,7 +9769,7 @@ uint32_t SceneAttachmentGetTemplate(void)
 
 void EffectFamilyRegister_entry(void)
 {
-	g_edx = EffectFamilyRegister();
+	EffectFamilyRegister();
 	g_esp += 4u;
 }
 
@@ -10126,7 +10098,7 @@ void CyclopsDamageChunkEffect_Startup_entry(void)
 
 void CyclopsDamageChunkEffect_Register_entry(void)
 {
-	g_edx = CyclopsDamageChunkEffect_Register(ARG32(0));
+	CyclopsDamageChunkEffect_Register(ARG32(0));
 	g_esp += 4u;
 }
 

@@ -15,7 +15,7 @@
 uint32_t MovieSkipPressed(uint32_t any_button)
 {
 	uint32_t zero = 0;
-	uint32_t ecx = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pad3_pressed = 0, pad3_start = 0, pressed_2 = 0, pressed_3 = 0, vc_pad_pressed_a_ptr = 0, vc_pad_pressed_start_ptr = 0;
+	uint32_t ecx = 0, ignored = 0, ignored_2 = 0, pad3_pressed = 0, pad3_start = 0, pressed_2 = 0, pressed_3 = 0, vc_pad_pressed_a_ptr = 0, vc_pad_pressed_start_ptr = 0;
 	uint32_t stack = 0;
 
 	pad3_start = vcPad_pressed_start(vcPads(3));
@@ -47,7 +47,7 @@ uint32_t MovieSkipPressed(uint32_t any_button)
 			if ((int32_t)vc_pad_pressed_start_ptr >= 0x2BEA30)
 				return 0u;
 		}
-		vcPadClearPresses(ecx, &ignored, &ignored_2, &ignored_3);
+		vcPadClearPresses(ecx, &ignored, &ignored_2);
 		return 1u;
 	}
 	ecx = vcPad_pressed_back(vcPads(3));
@@ -77,7 +77,7 @@ uint32_t MovieSkipPressed(uint32_t any_button)
 		if ((int32_t)vc_pad_pressed_a_ptr >= 0x2BEA1C)
 			return 0u;
 	}
-	vcPadClearPresses(stack, &ignored, &ignored_2, &ignored_3);
+	vcPadClearPresses(stack, &ignored, &ignored_2);
 	return 1u;
 }
 
@@ -110,7 +110,7 @@ uint32_t vcMovieIsPlaying(uint32_t movie)
 }
 
 /* Writes where a movie is: the data's folder, the platform's, vcMovie and the name. */
-uint32_t vcMoviePath(uint32_t edx, uint32_t buffer, uint32_t name)
+uint32_t vcMoviePath(uint32_t buffer, uint32_t name)
 {
 	uint8_t character = 0;
 	uint32_t data_dir = 0, dest_ptr = 0, name_2 = 0, result = 0;
@@ -134,7 +134,6 @@ uint32_t vcMoviePath(uint32_t edx, uint32_t buffer, uint32_t name)
 	result = vcGetPlatformName();
 	result_2 = result;
 	data_dir = vcGetDataDir();
-	g_edx = edx;
 	result = x86_call(crt_sprintf, 0x00140754u, 5, buffer, FormatMoviePath_VA, data_dir, result_2, name_3);
 	return result;
 }
@@ -165,7 +164,7 @@ void vcMovieIsPlaying_entry(void)
 void vcMoviePath_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcMoviePath(g_edx, ARG32(0), ARG32(1));
+	g_eax = vcMoviePath(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

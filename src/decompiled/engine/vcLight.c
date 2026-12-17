@@ -13,13 +13,11 @@
 /* The create callback of vcLight: allocates its 0x40 bytes and fills them with its defaults (0.5 in the
    first three words, 1.0 at +0x1C, 4 in its flags at +0x24, 1 at +0x28, no entry in the lights'
    quadtree). */
-uint32_t vcLight_Create(uint32_t edx)
+uint32_t vcLight_Create(void)
 {
 	uint32_t eax = 0;
 
-	g_edx = edx;
-	x86_call(crt_malloc, 0x00127FD7u, 1, 0x40u);
-	eax = g_eax;
+	eax = x86_call(crt_malloc, 0x00127FD7u, 1, 0x40u);
 	MEM32(eax) = 0x3F000000u;
 	MEM32(eax + 4u) = 0x3F000000u;
 	MEM32(eax + 8u) = 0x3F000000u;
@@ -40,13 +38,12 @@ uint32_t vcLight_Create(uint32_t edx)
 }
 
 /* The destroy callback of vcLight: takes its entry (+0x3C) out of the lights' quadtree and frees it. */
-uint32_t vcLight_Destroy(uint32_t edx, uint32_t object)
+uint32_t vcLight_Destroy(uint32_t object)
 {
-	uint32_t ignored = 0, result = 0, vc_light = 0;
+	uint32_t result = 0, vc_light = 0;
 
 	vc_light = object;
-	vcQuadtreeRemove(vcLightQuadtree, vcLight_quadtree_entry(vc_light), &ignored, &edx);
-	g_edx = edx;
+	vcQuadtreeRemove(0u, vcLightQuadtree, vcLight_quadtree_entry(vc_light));
 	x86_call(crt_free, 0x0012803Bu, 1, vc_light);
 	result = g_eax;
 	return result;
@@ -59,13 +56,10 @@ uint32_t vcLight_GetSize(void)
 }
 
 /* Destroys the world quadtree at 0x240C0C with vcQuadtreeDestroy and clears the global. */
-uint32_t LightQuadtreeDestroy(uint32_t edx)
+void LightQuadtreeDestroy(void)
 {
-	uint32_t ignored = 0;
-
-	vcQuadtreeDestroy(vcLightQuadtree, &ignored, &edx);
+	vcQuadtreeDestroy(0u, vcLightQuadtree);
 	vcLightQuadtree = 0u;
-	return edx;
 }
 
 /* The copy callback of vcLight: copies the other's 0x40 bytes and clears the entry in the lights'
@@ -103,7 +97,7 @@ typedef volatile struct
 uint32_t QuadtreeObjectInsert(uint32_t handle, uint32_t position)
 {
 	QuadtreeObjectInsert_Locals *local = NULL;
-	uint32_t frame = 0, ignored = 0, quadtree_entry = 0, vc_class = 0, vc_instance = 0, vc_light = 0, vc_light_handle = 0, vc_quadtree_entry = 0, vector3 = 0;
+	uint32_t frame = 0, quadtree_entry = 0, vc_class = 0, vc_instance = 0, vc_light = 0, vc_light_handle = 0, vc_quadtree_entry = 0, vector3 = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
@@ -144,7 +138,7 @@ uint32_t QuadtreeObjectInsert(uint32_t handle, uint32_t position)
 	vcLight_radius(vc_light) = 5e+05;
 	if (quadtree_entry == 0u)
 	{
-		vcQuadtreeInsert(vcLightQuadtree, frame, 0x48F42400u, vc_light_handle, &vc_quadtree_entry, &ignored);
+		vc_quadtree_entry = vcQuadtreeInsert(vcLightQuadtree, frame, 0x48F42400u, vc_light_handle);
 		vcLight_quadtree_entry(vc_light) = vc_quadtree_entry;
 	}
 	vc_instance = SceneBoundsTreeGiveLight(vc_light_handle);
@@ -157,7 +151,7 @@ uint32_t QuadtreeObjectInsert(uint32_t handle, uint32_t position)
    SceneBoundsTreeGiveLight. */
 uint32_t QuadtreeObjectMove(uint32_t handle, uint32_t position, uint32_t radius)
 {
-	uint32_t eax = 0, ignored = 0, ignored_2 = 0, light = 0, new_position = 0, vc_class = 0, vc_light_handle = 0, vc_quadtree_entry = 0;
+	uint32_t eax = 0, light = 0, new_position = 0, vc_class = 0, vc_light_handle = 0, vc_quadtree_entry = 0;
 	uint32_t radius_3 = 0;
 
 	radius_3 = radius;
@@ -188,7 +182,7 @@ uint32_t QuadtreeObjectMove(uint32_t handle, uint32_t position, uint32_t radius)
 	{
 		if ((MEM8(vcLight_list_flags_VA(light)) & 1u) == 0u)
 			SceneBoundsTreeGiveLight(vc_light_handle);
-		vcQuadtreeMove(vcLightQuadtree, vcLight_quadtree_entry(light), new_position, radius_3, &ignored_2, &ignored);
+		vcQuadtreeMove(vcLightQuadtree, vcLight_quadtree_entry(light), new_position, radius_3);
 		vcLight_position(light)[0] = MEMF(new_position);
 		vcLight_position(light)[1] = MEMF(new_position + 4u);
 		vcLight_position(light)[2] = MEMF(new_position + 8u);
@@ -196,7 +190,7 @@ uint32_t QuadtreeObjectMove(uint32_t handle, uint32_t position, uint32_t radius)
 		eax = SceneBoundsTreeGiveLight(vc_light_handle);
 		return eax;
 	}
-	vcQuadtreeInsert(vcLightQuadtree, new_position, radius_3, vc_light_handle, &vc_quadtree_entry, &ignored);
+	vc_quadtree_entry = vcQuadtreeInsert(vcLightQuadtree, new_position, radius_3, vc_light_handle);
 	vcLight_quadtree_entry(light) = vc_quadtree_entry;
 	vcLight_position(light)[0] = MEMF(new_position);
 	vcLight_position(light)[1] = MEMF(new_position + 4u);
@@ -216,7 +210,7 @@ typedef volatile struct
 void QuadtreeObjectSetEnabled(uint32_t handle, uint32_t enabled)
 {
 	QuadtreeObjectSetEnabled_Locals *local = NULL;
-	uint32_t centre = 0, enabled_2 = 0, entry = 0, frame = 0, ignored = 0, ignored_2 = 0, light = 0, light_radius = 0, vc_class = 0, vc_light_handle = 0, vc_quadtree = 0, vc_quadtree_entry = 0;
+	uint32_t centre = 0, enabled_2 = 0, entry = 0, frame = 0, light = 0, light_radius = 0, vc_class = 0, vc_light_handle = 0, vc_quadtree = 0, vc_quadtree_entry = 0;
 	uint32_t radius = 0;
 	uint32_t t1 = 0;
 
@@ -259,7 +253,7 @@ void QuadtreeObjectSetEnabled(uint32_t handle, uint32_t enabled)
 		entry = vcLight_quadtree_entry(light);
 		if (entry != 0u)
 		{
-			vcQuadtreeRemove(vcLightQuadtree, entry, &ignored_2, &ignored);
+			vcQuadtreeRemove(entry, vcLightQuadtree, entry);
 			vcLight_quadtree_entry(light) = 0u;
 		}
 		vcLight_enabled(light) = enabled_2;
@@ -271,12 +265,12 @@ void QuadtreeObjectSetEnabled(uint32_t handle, uint32_t enabled)
 	centre = frame;
 	if (t1 == 0u)
 	{
-		vcQuadtreeMove(vc_quadtree, 0u, centre, radius, &ignored_2, &ignored);
+		vcQuadtreeMove(vc_quadtree, 0u, centre, radius);
 		vcLight_enabled(light) = enabled_2;
 		g_esp = g_esp + 0xCu;
 		return;
 	}
-	vcQuadtreeInsert(vc_quadtree, centre, radius, vc_light_handle, &vc_quadtree_entry, &ignored);
+	vc_quadtree_entry = vcQuadtreeInsert(vc_quadtree, centre, radius, vc_light_handle);
 	vcLight_enabled(light) = enabled_2;
 	vcLight_quadtree_entry(light) = vc_quadtree_entry;
 	g_esp = g_esp + 0xCu;
@@ -286,7 +280,7 @@ void QuadtreeObjectSetEnabled(uint32_t handle, uint32_t enabled)
    allows, inserts it with vcQuadtreeInsert and then with SceneBoundsTreeGiveLight. */
 void SceneObjectInsertIntoTrees(uint32_t handle)
 {
-	uint32_t ignored = 0, vc_class = 0, vc_light = 0, vc_light_handle = 0, vc_quadtree_entry = 0;
+	uint32_t vc_class = 0, vc_light = 0, vc_light_handle = 0, vc_quadtree_entry = 0;
 
 	vc_light_handle = handle;
 	if (vc_light_handle != vcObjectCacheHandle)
@@ -307,7 +301,7 @@ void SceneObjectInsertIntoTrees(uint32_t handle)
 		return;
 	if (vcLight_quadtree_entry(vc_light) == 0u)
 	{
-		vcQuadtreeInsert(vcLightQuadtree, vc_light + 0xCu, vcLight_radius_BITS(vc_light), vc_light_handle, &vc_quadtree_entry, &ignored);
+		vc_quadtree_entry = vcQuadtreeInsert(vcLightQuadtree, vc_light + 0xCu, vcLight_radius_BITS(vc_light), vc_light_handle);
 		vcLight_quadtree_entry(vc_light) = vc_quadtree_entry;
 	}
 	SceneBoundsTreeGiveLight(vc_light_handle);
@@ -320,7 +314,7 @@ void SceneObjectInsertIntoTrees(uint32_t handle)
 void SceneObjectListAdd(uint32_t vc_light, uint32_t query, uint32_t light_handle)
 {
 	uint8_t light_flags = 0;
-	uint32_t box_position = 0, box_rotation = 0, frame = 0, i = 0, ignored = 0, ignored_3 = 0, light_position = 0, listed_cursor = 0, local_vector = 0, object_handle = 0, offset = 0, offset_2 = 0;
+	uint32_t box_position = 0, box_rotation = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, light_position = 0, listed_cursor = 0, local_vector = 0, object_handle = 0, offset = 0, offset_2 = 0;
 	double f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -346,7 +340,7 @@ void SceneObjectListAdd(uint32_t vc_light, uint32_t query, uint32_t light_handle
 		if ((light_flags & 4u) == 0u)
 		{
 			if ((light_flags & 8u) != 0u)
-				Matrix3x3MultiplyVectorTransposed(vc_light + 0x30u, query + 4u, vc_light + 0xCu, &ignored_3, &ignored);
+				Matrix3x3MultiplyVectorTransposed(vc_light + 0x30u, query + 4u, vc_light + 0xCu, &ignored_2, &ignored);
 			object_handle = vcObjectAddRef(light_handle);
 			MEM32(LightQuery_handles(query) + LightQuery_count(query) * 4u) = object_handle;
 			LightQuery_count(query)++;
@@ -882,7 +876,7 @@ typedef volatile struct
 uint32_t vcLight_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t object)
 {
 	vcLight_Load_Locals *local = NULL;
-	uint32_t file_2 = 0, flags_field = 0, frame = 0, ignored = 0, ignored_2 = 0, light = 0, light_flags = 0, position_field = 0, radius_field = 0, version_2 = 0;
+	uint32_t file_2 = 0, flags_field = 0, frame = 0, light = 0, light_flags = 0, position_field = 0, radius_field = 0, version_2 = 0;
 	uint32_t radius_field_2 = 0, position_field_2 = 0, handle_2 = 0;
 	float colour_blue = 0, colour_green = 0;
 
@@ -895,7 +889,7 @@ uint32_t vcLight_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t
 	if (version_2 >= 2u)
 	{
 		light = object;
-		FileReadTriples(file_2, light, 1u, &ignored, &ignored_2);
+		FileReadTriples(file_2, light, 1u);
 	}
 	else
 	{
@@ -909,7 +903,7 @@ uint32_t vcLight_Load(uint32_t handle, uint32_t file, uint32_t version, uint32_t
 	}
 	position_field = light + 0xCu;
 	position_field_2 = position_field;
-	FileReadTriples(file_2, position_field, 1u, &ignored, &ignored_2);
+	FileReadTriples(file_2, position_field, 1u);
 	radius_field = light + 0x18u;
 	radius_field_2 = radius_field;
 	vcFileReadU32(file_2, radius_field);
@@ -983,7 +977,7 @@ void vcLight_Register(void)
 	local->at_0[1] = 0u;
 	local->at_0[2] = 0u;
 	local->at_0[3] = 0x48F42400u;
-	vcQuadtreeCreate(bounds, 5u, bounds, 0x10u, &vc_light_quadtree, &edx);
+	vc_light_quadtree = vcQuadtreeCreate(bounds, 5u, bounds, 0x10u);
 	vcLightQuadtree = vc_light_quadtree;
 	g_esp = g_esp + 0x6Cu;
 }
@@ -1183,8 +1177,8 @@ typedef volatile struct
 	float vector_z;
 	float vector_x;
 	float vector_y_2;
-	uint32_t vector_z_2;
-	uint32_t light_range;
+	float vector_z_2;
+	float light_range;
 	uint8_t gap_50[4];
 	uint32_t at_54[2];
 } LightSetFromObject_Locals;
@@ -1194,9 +1188,9 @@ typedef volatile struct
 void LightSetFromObject(uint32_t vc_light, uint32_t light_index)
 {
 	LightSetFromObject_Locals *local = NULL;
-	uint32_t frame = 0, light_range = 0, vector_z_2 = 0;
+	uint32_t frame = 0;
 	uint8_t t1 = 0;
-	float colour_green = 0, vector_x = 0, vector_y = 0, vector_y_2 = 0, vector_z = 0;
+	float colour_green = 0, light_range = 0, vector_x = 0, vector_y = 0, vector_y_2 = 0, vector_z = 0, vector_z_2 = 0;
 
 	g_esp = g_esp - 0x68u;
 	frame = g_esp;
@@ -1216,12 +1210,11 @@ void LightSetFromObject(uint32_t vc_light, uint32_t light_index)
 	{
 		vector_x = vcLight_position(vc_light)[0];
 		vector_y = vcLight_position(vc_light)[1];
-		vector_z_2 = vcLight_position_BITS(vc_light)[2];
+		vector_z_2 = vcLight_position(vc_light)[2];
 		local->vector_x = vector_x;
 		local->vector_y_2 = vector_y;
 		local->at_0 = 3u;
 		local->vector_z_2 = vector_z_2;
-		g_edx = vector_z_2;
 		x86_call(D3DDevice_SetLight, 0x0013D317u, 2, light_index, frame);
 		g_esp = g_esp + 0x68u;
 		return;
@@ -1229,12 +1222,11 @@ void LightSetFromObject(uint32_t vc_light, uint32_t light_index)
 	vector_y_2 = vcLight_position(vc_light)[1];
 	local->at_34 = vcLight_position(vc_light)[0];
 	vector_z = vcLight_position(vc_light)[2];
-	light_range = vcLight_radius_BITS(vc_light);
+	light_range = vcLight_radius(vc_light);
 	local->vector_y = vector_y_2;
 	local->vector_z = vector_z;
 	local->at_0 = 1u;
 	local->light_range = light_range;
-	g_edx = light_range;
 	x86_call(D3DDevice_SetLight, 0x0013D2E7u, 2, light_index, frame);
 	g_esp = g_esp + 0x68u;
 }
@@ -1528,7 +1520,7 @@ void LightEnableFromObjectLists(uint32_t lights, uint32_t more_lights, uint32_t 
 void vcLight_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcLight_Create(g_edx);
+	g_eax = vcLight_Create();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -1539,7 +1531,7 @@ void vcLight_Create_entry(void)
 void vcLight_Destroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcLight_Destroy(g_edx, ARG32(1));
+	g_eax = vcLight_Destroy(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -1556,7 +1548,7 @@ void vcLight_GetSize_entry(void)
 void LightQuadtreeDestroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_edx = LightQuadtreeDestroy(g_edx);
+	LightQuadtreeDestroy();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

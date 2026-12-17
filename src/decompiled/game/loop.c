@@ -16,15 +16,15 @@
    it restores them. */
 uint32_t CinemaSkipSet(uint32_t skipping)
 {
-	uint32_t eax = 0, edx = 0, events = 0, events_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, skipping_2 = 0;
+	uint32_t eax = 0, events = 0, events_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, skipping_2 = 0;
 	double cinema_skip_saved_volume = 0, ignored64 = 0;
 
 	skipping_2 = skipping;
 	CinemaSkipping = skipping_2;
 	if (skipping_2 == 0u)
 	{
-		SoundMasterVolumeSet(CinemaSkipSavedVolume_BITS, &ignored, &edx, &ignored64);
-		SoundPauseSet(0u, &ignored, &edx);
+		SoundMasterVolumeSet(CinemaSkipSavedVolume_BITS, &ignored, &ignored64);
+		SoundPauseSet(0u);
 		vcPadSetVibrationEnabled(VibrationOn, &eax, &ignored_2, &ignored_3);
 		return eax;
 	}
@@ -32,11 +32,11 @@ uint32_t CinemaSkipSet(uint32_t skipping)
 	events_2 = events;
 	CinemaNodeSetSkipped(CinemaPlaying, 1u);
 	GameLoopSetPendingTicks(MEM32(events_2 + 0x18u) - MEM32(events_2 + 0x10u));
-	SoundMasterVolumeSet(0u, &ignored, &edx, &cinema_skip_saved_volume);
+	SoundMasterVolumeSet(0u, &ignored, &cinema_skip_saved_volume);
 	CinemaSkipSavedVolume = (float)cinema_skip_saved_volume;
-	vcPadSetVibrationEnabled(0u, &ignored, &ignored_2, &edx);
-	SoundPauseSet(1u, &ignored, &edx);
-	SpeechStreamClose(&eax, &edx);
+	vcPadSetVibrationEnabled(0u, &ignored, &ignored_2, &ignored_3);
+	SoundPauseSet(1u);
+	SpeechStreamClose(&eax, &ignored_3);
 	return eax;
 }
 
@@ -47,7 +47,7 @@ uint32_t CinemaSkipSet(uint32_t skipping)
 uint32_t GameUpdate(void)
 {
 	uint32_t zero = 0;
-	uint32_t cinema = 0, confirm_dialog_screen_handle = 0, eax = 0, ecx = 0, edx = 0, events = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_open = 0, paused = 0, player_handle = 0, port_2 = 0, screen_handle = 0, string_table = 0, string_table_2 = 0, text = 0, volume = 0;
+	uint32_t cinema = 0, confirm_dialog_screen_handle = 0, eax = 0, ecx = 0, events = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_open = 0, paused = 0, player_handle = 0, port_2 = 0, screen_handle = 0, string_table = 0, string_table_2 = 0, text = 0, volume = 0;
 	uint32_t stack = 0;
 	double ignored64 = 0;
 
@@ -57,22 +57,21 @@ uint32_t GameUpdate(void)
 	screen_handle = GamePauseScreen;
 	if (screen_handle != 0u)
 	{
-		GameObjectDestroy(screen_handle, &ignored, &ignored_2, &ignored_3);
+		GameObjectDestroy(screen_handle, &ignored, &ignored_2);
 		GamePauseScreen = 0u;
 	}
 	vcPadUpdate();
-	PadOpenStateChangeNotify(&ignored, &ignored_3);
+	PadOpenStateChangeNotify();
 	string_table = StringTableGet();
 	string_table_2 = string_table;
 	if (Players(0) != 0u)
 	{
-		vcPadIsOpen(PlayerPorts(0), &is_open, &ignored_3);
+		is_open = vcPadIsOpen(PlayerPorts(0));
 		if (is_open == 0u)
 		{
-			GameSetPaused(1u, PlayerPorts(0), is_open, &ignored, &ignored_3);
+			GameSetPaused(1u, PlayerPorts(0), is_open);
 			stack = PlayerPorts(0) + 1u;
-			vcStringManagerGetText(string_table_2, 0x7EEu, &text, &ignored_2, &edx);
-			g_edx = edx;
+			vcStringManagerGetText(string_table_2, 0x7EEu, &text, &ignored_2);
 			x86_call(crt_sprintf, 0x0001110Bu, 4, PadReconnectTextBufferUpdate_VA, text, 1u, stack);
 			confirm_dialog_screen_handle = ScreenCreateTextObjectFromEntity(0u, PadReconnectTextBufferUpdate_VA, 3u, 1u);
 			port_2 = PlayerPorts(0);
@@ -82,13 +81,12 @@ uint32_t GameUpdate(void)
 	}
 	if (Players(1) != 0u)
 	{
-		vcPadIsOpen(PlayerPorts(1), &is_open, &ignored_3);
+		is_open = vcPadIsOpen(PlayerPorts(1));
 		if (is_open == 0u)
 		{
-			GameSetPaused(1u, PlayerPorts(1), is_open, &ignored, &ignored_3);
+			GameSetPaused(1u, PlayerPorts(1), is_open);
 			stack = PlayerPorts(1) + 1u;
-			vcStringManagerGetText(string_table_2, 0x7EEu, &text, &ignored_2, &edx);
-			g_edx = edx;
+			vcStringManagerGetText(string_table_2, 0x7EEu, &text, &ignored_2);
 			x86_call(crt_sprintf, 0x00011180u, 4, PadReconnectTextBufferUpdate_VA, text, 2u, stack);
 			confirm_dialog_screen_handle = ScreenCreateTextObjectFromEntity(0u, PadReconnectTextBufferUpdate_VA, 3u, 1u);
 			port_2 = PlayerPorts(1);
@@ -110,8 +108,8 @@ uint32_t GameUpdate(void)
 		{
 			volume = CinemaSkipSavedVolume_BITS;
 			CinemaSkipping = 0u;
-			SoundMasterVolumeSet(volume, &ignored, &edx, &ignored64);
-			SoundPauseSet(0u, &ignored, &edx);
+			SoundMasterVolumeSet(volume, &ignored, &ignored64);
+			SoundPauseSet(0u);
 			vcPadSetVibrationEnabled(VibrationOn, &ignored, &ignored_2, &ignored_3);
 			if (CinemaPlaying == 0u)
 			{
@@ -218,7 +216,7 @@ uint32_t GameUpdate(void)
 	}
 	EntityAIPoolUpdate();
 	TimerUpdateAll();
-	GameObjectsUpdate(&ignored, &ecx, &ignored_3);
+	GameObjectsUpdate(&ignored, &ecx);
 	TimedEventsSetTime();
 	MissionMessageQueueUpdate(&ignored, &ecx);
 	ChatterLineUpdate(ecx);
@@ -229,8 +227,7 @@ uint32_t GameUpdate(void)
 	player_handle = Players(1);
 	if (player_handle != 0u)
 		PlayerCameraUpdateByHandle(player_handle);
-	QuadtreeRefreshObjects(&eax, &ignored_3);
-	return eax;
+	return QuadtreeRefreshObjects();
 }
 
 /* Per-frame game update: calls vcPadUpdate and PadOpenStateChangeNotify, creates game objects for each
@@ -240,7 +237,7 @@ uint32_t GameUpdate(void)
 uint32_t GameMainLoopStep(uint32_t paused)
 {
 	uint32_t zero = 0;
-	uint32_t cinema = 0, confirm_dialog_screen_handle = 0, eax = 0, ecx = 0, edx = 0, events = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_open = 0, player_handle = 0, port = 0, screen_handle = 0, string_table = 0, string_table_2 = 0, text = 0, volume = 0;
+	uint32_t cinema = 0, confirm_dialog_screen_handle = 0, eax = 0, ecx = 0, events = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, is_open = 0, player_handle = 0, port = 0, screen_handle = 0, string_table = 0, string_table_2 = 0, text = 0, volume = 0;
 	uint32_t stack = 0;
 	double ignored64 = 0;
 
@@ -249,22 +246,21 @@ uint32_t GameMainLoopStep(uint32_t paused)
 	screen_handle = GamePauseScreen;
 	if (screen_handle != 0u)
 	{
-		GameObjectDestroy(screen_handle, &ignored, &ignored_2, &ignored_3);
+		GameObjectDestroy(screen_handle, &ignored, &ignored_2);
 		GamePauseScreen = 0u;
 	}
 	vcPadUpdate();
-	PadOpenStateChangeNotify(&ignored, &ignored_3);
+	PadOpenStateChangeNotify();
 	string_table = StringTableGet();
 	string_table_2 = string_table;
 	if (Players(0) != 0u)
 	{
-		vcPadIsOpen(PlayerPorts(0), &is_open, &ignored_3);
+		is_open = vcPadIsOpen(PlayerPorts(0));
 		if (is_open == 0u)
 		{
-			GameSetPaused(1u, PlayerPorts(0), is_open, &ignored, &ignored_3);
+			GameSetPaused(1u, PlayerPorts(0), is_open);
 			stack = PlayerPorts(0) + 1u;
-			vcStringManagerGetText(string_table_2, 0x7EEu, &text, &ignored_2, &edx);
-			g_edx = edx;
+			vcStringManagerGetText(string_table_2, 0x7EEu, &text, &ignored_2);
 			x86_call(crt_sprintf, 0x0001110Bu, 4, PadReconnectTextBufferUpdate_VA, text, 1u, stack);
 			confirm_dialog_screen_handle = ScreenCreateTextObjectFromEntity(0u, PadReconnectTextBufferUpdate_VA, 3u, 1u);
 			port = PlayerPorts(0);
@@ -274,13 +270,12 @@ uint32_t GameMainLoopStep(uint32_t paused)
 	}
 	if (Players(1) != 0u)
 	{
-		vcPadIsOpen(PlayerPorts(1), &is_open, &ignored_3);
+		is_open = vcPadIsOpen(PlayerPorts(1));
 		if (is_open == 0u)
 		{
-			GameSetPaused(1u, PlayerPorts(1), is_open, &ignored, &ignored_3);
+			GameSetPaused(1u, PlayerPorts(1), is_open);
 			stack = PlayerPorts(1) + 1u;
-			vcStringManagerGetText(string_table_2, 0x7EEu, &text, &ignored_2, &edx);
-			g_edx = edx;
+			vcStringManagerGetText(string_table_2, 0x7EEu, &text, &ignored_2);
 			x86_call(crt_sprintf, 0x00011180u, 4, PadReconnectTextBufferUpdate_VA, text, 2u, stack);
 			confirm_dialog_screen_handle = ScreenCreateTextObjectFromEntity(0u, PadReconnectTextBufferUpdate_VA, 3u, 1u);
 			port = PlayerPorts(1);
@@ -302,8 +297,8 @@ uint32_t GameMainLoopStep(uint32_t paused)
 		{
 			volume = CinemaSkipSavedVolume_BITS;
 			CinemaSkipping = 0u;
-			SoundMasterVolumeSet(volume, &ignored, &edx, &ignored64);
-			SoundPauseSet(0u, &ignored, &edx);
+			SoundMasterVolumeSet(volume, &ignored, &ignored64);
+			SoundPauseSet(0u);
 			vcPadSetVibrationEnabled(VibrationOn, &ignored, &ignored_2, &ignored_3);
 			if (CinemaPlaying == 0u)
 			{
@@ -410,7 +405,7 @@ uint32_t GameMainLoopStep(uint32_t paused)
 	}
 	EntityAIPoolUpdate();
 	TimerUpdateAll();
-	GameObjectsUpdate(&ignored, &ecx, &ignored_3);
+	GameObjectsUpdate(&ignored, &ecx);
 	TimedEventsSetTime();
 	MissionMessageQueueUpdate(&ignored, &ecx);
 	ChatterLineUpdate(ecx);
@@ -421,8 +416,7 @@ uint32_t GameMainLoopStep(uint32_t paused)
 	player_handle = Players(1);
 	if (player_handle != 0u)
 		PlayerCameraUpdateByHandle(player_handle);
-	QuadtreeRefreshObjects(&eax, &ignored_3);
-	return eax;
+	return QuadtreeRefreshObjects();
 }
 
 /* The session's once-a-frame callback, which GameLoopRun calls after the frame's ticks: begins the
@@ -433,7 +427,7 @@ uint32_t GameMainLoopStep(uint32_t paused)
    its failure check when vcPadPlaybackInputTime is set (a demo interrupted by a pad, or ended). */
 uint32_t GameSessionCheckEnd(uint32_t ecx)
 {
-	uint32_t eax = 0, edx = 0, ignored = 0, ignored_2 = 0, match_over = 0, volume = 0;
+	uint32_t eax = 0, ignored = 0, ignored_2 = 0, match_over = 0, volume = 0;
 	double ignored64 = 0;
 
 	VersusCheckMatchEnd(&match_over, &ecx);
@@ -444,8 +438,8 @@ uint32_t GameSessionCheckEnd(uint32_t ecx)
 	{
 		volume = CinemaSkipSavedVolume_BITS;
 		CinemaSkipping = 0u;
-		SoundMasterVolumeSet(volume, &ignored, &edx, &ignored64);
-		SoundPauseSet(0u, &ignored, &edx);
+		SoundMasterVolumeSet(volume, &ignored, &ignored64);
+		SoundPauseSet(0u);
 		ecx = VibrationOn;
 		vcPadSetVibrationEnabled(ecx, &ignored, &ecx, &ignored_2);
 	}
@@ -461,9 +455,9 @@ uint32_t GameSessionCheckEnd(uint32_t ecx)
    its own that reads the pads, stops a demo, watches the pads of the players (the "reconnect the
    controller" text 0x7EE), updates the objects and the sound until it is not. It ends with the
    screenshot (ScreenshotSave) when 0x1BC410 is set. */
-uint32_t GameSessionFrame(uint32_t edx, uint32_t ebp)
+uint32_t GameSessionFrame(uint32_t ebp)
 {
-	uint32_t confirm_dialog_screen = 0, confirm_dialog_screen_handle = 0, confirm_dialog_screen_handle_3 = 0, demo_active = 0, eax = 0, edi = 0, edx_2 = 0, handle_type = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, is_open = 0, level = 0, modal_result = 0, paused = 0, player_handle = 0, port = 0, screen = 0, screen_handle = 0, string_table = 0, string_table_2 = 0, text = 0;
+	uint32_t confirm_dialog_screen = 0, confirm_dialog_screen_handle = 0, confirm_dialog_screen_handle_3 = 0, demo_active = 0, eax = 0, edi = 0, handle_type = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, is_open = 0, level = 0, modal_result = 0, paused = 0, player_handle = 0, port = 0, screen = 0, screen_handle = 0, string_table = 0, string_table_2 = 0, text = 0;
 	uint32_t stack_C = 0;
 
 	eax = SessionOpensWithCinema;
@@ -478,7 +472,7 @@ uint32_t GameSessionFrame(uint32_t edx, uint32_t ebp)
 			{
 				if ((uint32_t)ScreenshotEveryFrame == edi)
 					return eax;
-				return ScreenshotSave(edx);
+				return ScreenshotSave();
 			}
 			do
 			{
@@ -489,7 +483,7 @@ uint32_t GameSessionFrame(uint32_t edx, uint32_t ebp)
 					DemoPlaybackSetActive(edi);
 				}
 				vcPadUpdate();
-				PadOpenStateChangeNotify(&ignored, &edx_2);
+				PadOpenStateChangeNotify();
 				confirm_dialog_screen_handle_3 = PadReconnectText;
 				if (confirm_dialog_screen_handle_3 == edi)
 				{
@@ -497,31 +491,30 @@ uint32_t GameSessionFrame(uint32_t edx, uint32_t ebp)
 					handle_type = screen_handle & 0x3F800u;
 					if (handle_type == 0xD800u)
 					{
-						ebp = MissionFailedVoiceUpdate(handle_type, edx_2, ebp, screen_handle);
+						ebp = MissionFailedVoiceUpdate(handle_type, ebp, screen_handle);
 						screen_handle = GamePauseScreen;
 					}
-					GameObjectSendMessage(0x32CBu, edi, screen_handle, edi, edi, 0u, &ignored, &ignored_4, &ignored_2);
+					GameObjectSendMessage(0x32CBu, edi, screen_handle, edi, edi, 0u, &ignored, &ignored_3, &ignored_4);
 					screen_handle = GamePauseScreen;
 					if (screen_handle != GameObjectLastHandle)
-						GameObjectFromHandle(screen_handle, &screen, &ignored_4, &ignored_2);
+						GameObjectFromHandle(screen_handle, &screen, &ignored_3);
 					else
 						screen = GameObjectLastObject;
 					if (screen == edi)
 					{
-						GameSetPaused(edi, edi, edi, &ignored, &ignored_2);
+						GameSetPaused(edi, edi, edi);
 						GamePauseScreen = edi;
 					}
 					string_table = StringTableGet();
 					string_table_2 = string_table;
 					if (Players(0) != edi)
 					{
-						vcPadIsOpen(PlayerPorts(0), &is_open, &ignored_2);
+						is_open = vcPadIsOpen(PlayerPorts(0));
 						if (is_open == 0u)
 						{
-							GameSetPaused(1u, PlayerPorts(0), edi, &ignored, &ignored_2);
+							GameSetPaused(1u, PlayerPorts(0), edi);
 							stack_C = PlayerPorts(0) + 1u;
-							vcStringManagerGetText(string_table_2, 0x7EEu, &text, &ignored_4, &edx_2);
-							g_edx = edx_2;
+							vcStringManagerGetText(string_table_2, 0x7EEu, &text, &ignored_3);
 							x86_call(crt_sprintf, 0x0001157Du, 4, PadReconnectTextBuffer_VA, text, 1u, stack_C);
 							confirm_dialog_screen_handle = ScreenCreateTextObjectFromEntity(edi, PadReconnectTextBuffer_VA, 3u, 1u);
 							port = PlayerPorts(0);
@@ -531,13 +524,12 @@ uint32_t GameSessionFrame(uint32_t edx, uint32_t ebp)
 					}
 					if (Players(1) != edi)
 					{
-						vcPadIsOpen(PlayerPorts(1), &is_open, &ignored_2);
+						is_open = vcPadIsOpen(PlayerPorts(1));
 						if (is_open == 0u)
 						{
-							GameSetPaused(1u, PlayerPorts(1), edi, &ignored, &ignored_2);
+							GameSetPaused(1u, PlayerPorts(1), edi);
 							stack_C = PlayerPorts(1) + 1u;
-							vcStringManagerGetText(string_table_2, 0x7EEu, &text, &ignored_4, &edx_2);
-							g_edx = edx_2;
+							vcStringManagerGetText(string_table_2, 0x7EEu, &text, &ignored_3);
 							x86_call(crt_sprintf, 0x000115F0u, 4, PadReconnectTextBuffer_VA, text, 2u, stack_C);
 							confirm_dialog_screen_handle = ScreenCreateTextObjectFromEntity(edi, PadReconnectTextBuffer_VA, 3u, 1u);
 							port = PlayerPorts(1);
@@ -550,7 +542,7 @@ uint32_t GameSessionFrame(uint32_t edx, uint32_t ebp)
 				{
 					if (confirm_dialog_screen_handle_3 != GameObjectLastHandle)
 					{
-						GameObjectFromHandle(confirm_dialog_screen_handle_3, &confirm_dialog_screen, &ignored_4, &ignored_2);
+						GameObjectFromHandle(confirm_dialog_screen_handle_3, &confirm_dialog_screen, &ignored_3);
 						confirm_dialog_screen_handle_3 = PadReconnectText;
 					}
 					else
@@ -562,31 +554,31 @@ uint32_t GameSessionFrame(uint32_t edx, uint32_t ebp)
 						modal_result = ScreenGetModalResult(confirm_dialog_screen_handle_3);
 						if (modal_result != 0u)
 						{
-							ScreenClose(PadReconnectText, &ignored_4, &ignored_2);
+							ScreenClose(confirm_dialog_screen_handle_3, PadReconnectText);
 							if (GamePauseScreen != edi)
 								PadReconnectText = edi;
 							else
 							{
-								GameSetPaused(edi, edi, edi, &ignored, &ignored_2);
+								GameSetPaused(edi, edi, edi);
 								PadReconnectText = edi;
 							}
 						}
 					}
 				}
-				GameObjectsUpdate(&ignored, &ignored_4, &ignored_2);
+				GameObjectsUpdate(&ignored, &ignored_3);
 				if (Players(0) != edi)
 				{
 					level = LevelGetCurrent();
 					if (level != 0x3Au && (uint32_t)GameLoopExit == edi)
 					{
-						PlayerRenderView(Players(0), &ignored, &ignored_2, &ebp);
+						PlayerRenderView(Players(0), &ignored, &ebp);
 						player_handle = Players(1);
 						if (player_handle != edi)
-							PlayerRenderView(player_handle, &ignored, &ignored_2, &ebp);
+							PlayerRenderView(player_handle, &ignored, &ebp);
 					}
 				}
-				SoundUpdate(&ignored, &ignored_2);
-				QuadtreeRefreshObjects(&ignored, &edx);
+				SoundUpdate(&ignored, &ignored_4);
+				QuadtreeRefreshObjects();
 				eax = GameIsPaused();
 			} while (eax != 0u);
 		}
@@ -597,24 +589,24 @@ uint32_t GameSessionFrame(uint32_t edx, uint32_t ebp)
 			{
 				if ((uint32_t)ScreenshotEveryFrame == edi)
 					return eax;
-				return ScreenshotSave(edx);
+				return ScreenshotSave();
 			}
 			if ((uint32_t)CinemaSkipping != edi)
 			{
-				PlayerRenderView(eax, &eax, &edx, &ignored_3);
+				PlayerRenderView(eax, &eax, &ignored_2);
 				if ((uint32_t)ScreenshotEveryFrame == edi)
 					return eax;
-				return ScreenshotSave(edx);
+				return ScreenshotSave();
 			}
-			SniperModelsSetVisible(FirstPlayerSniperModels_VA, edi, &ignored, &ignored_2);
-			PlayerRenderView(Players(0), &ignored, &edx, &ignored_3);
-			SniperModelsSetVisible(FirstPlayerSniperModels_VA, 1u, &ignored, &edx);
+			SniperModelsSetVisible(FirstPlayerSniperModels_VA, edi);
+			PlayerRenderView(Players(0), &ignored, &ignored_2);
+			SniperModelsSetVisible(FirstPlayerSniperModels_VA, 1u);
 			eax = Players(1);
 			if (eax != edi)
 			{
-				SniperModelsSetVisible(SecondPlayerSniperModels_VA, edi, &ignored, &ignored_2);
-				PlayerRenderView(Players(1), &ignored, &edx, &ignored_3);
-				SniperModelsSetVisible(SecondPlayerSniperModels_VA, 1u, &eax, &edx);
+				SniperModelsSetVisible(SecondPlayerSniperModels_VA, edi);
+				PlayerRenderView(Players(1), &ignored, &ignored_2);
+				eax = SniperModelsSetVisible(SecondPlayerSniperModels_VA, 1u);
 			}
 		}
 	}
@@ -622,7 +614,7 @@ uint32_t GameSessionFrame(uint32_t edx, uint32_t ebp)
 		SessionOpensWithCinema = edi;
 	if ((uint32_t)ScreenshotEveryFrame == edi)
 		return eax;
-	return ScreenshotSave(edx);
+	return ScreenshotSave();
 }
 
 /* Clears the quit flag GameMain's loop runs until (0x1BC468). */
@@ -643,7 +635,7 @@ uint32_t GameSessionRun(void)
 	GameQuitRequested = 0u;
 	vcPadSetVibrationEnabled(0u, &ignored, &ignored_2, &ignored_3);
 	TimedEventPoolsReset();
-	TargetListBuild(&ignored, &ignored_3);
+	TargetListBuild();
 	level = LevelGetCurrent();
 	level_flags = LevelGetFlags(level);
 	if ((level_flags & 0x80u) == 0u)
@@ -668,37 +660,36 @@ uint32_t GameSessionRun(void)
 	{
 		player_handle = Players(0);
 		if (player_handle != GameObjectLastHandle)
-			GameObjectFromHandle(player_handle, &player, &ignored_2, &ignored_3);
+			GameObjectFromHandle(player_handle, &player, &ignored_2);
 		else
 			player = GameObjectLastObject;
 		PlayerCameraSetMode(player + 0x50u, esi);
 		player_handle = Players(1);
 		if (player_handle != GameObjectLastHandle)
-			GameObjectFromHandle(player_handle, &player, &ignored_2, &ignored_3);
+			GameObjectFromHandle(player_handle, &player, &ignored_2);
 		else
 			player = GameObjectLastObject;
 		PlayerCameraSetMode(player + 0x50u, esi);
 		player_handle = Players(0);
 		if (player_handle != GameObjectLastHandle)
-			GameObjectFromHandle(player_handle, &player, &ignored_2, &ignored_3);
+			GameObjectFromHandle(player_handle, &player, &ignored_2);
 		else
 			player = GameObjectLastObject;
 		HUDScreenSetEnemyTargetVisible(Player_hud(player), esi);
 		player_handle = Players(1);
 		if (player_handle != GameObjectLastHandle)
-			GameObjectFromHandle(player_handle, &player, &ignored_2, &ignored_3);
+			GameObjectFromHandle(player_handle, &player, &ignored_2);
 		else
 			player = GameObjectLastObject;
 		HUDScreenSetEnemyTargetVisible(Player_hud(player), esi);
 		vcSoundSetPlayerCount(2u);
 	}
 	LevelAIInitialize();
-	GameObjectsUpdate(&ignored, &ignored_2, &ignored_3);
+	GameObjectsUpdate(&ignored, &ignored_2);
 	ScreenFamilyClearEntries(&ignored, &ignored_4);
 	VersusFogSet();
 	PlayerShotStatsReset();
-	edx = LevelInPlay;
-	LevelMusicPlayAction(edx, 0xFFFFFFFFu, &ignored, &edx);
+	LevelMusicPlayAction(ignored, LevelInPlay, 0xFFFFFFFFu);
 	vcPadSetVibrationEnabled(VibrationOn, &ignored, &ignored_2, &ignored_3);
 	vcRandomReset();
 	vcPadPlaybackSetActive(1u);
@@ -709,14 +700,13 @@ uint32_t GameSessionRun(void)
 	GameLoopRun(GameUpdate_VA, GameSessionCheckEnd_VA, GameSessionFrame_VA, &ignored, &ignored_3);
 	ScreenShowCenteredMessage(esi, &ignored, &edx, &esi);
 	vcPadRumbleStopAll(&ignored, &edx);
-	vcPadPlaybackClose(&ignored, &edx);
+	vcPadPlaybackClose(edx);
 	GameplayLevelSetOn(esi);
 	MissionTime = vcGameTime;
 	ControllerItemsDisabledClear();
-	SpeechStreamClose(&ignored, &edx);
-	edx = LevelInPlay;
-	LevelMusicPlayAction(edx, 0xFFFFFFFEu, &ignored, &edx);
-	SoundSystemReset(edx);
+	SpeechStreamClose(&ignored, &ignored_3);
+	LevelMusicPlayAction(ignored, LevelInPlay, 0xFFFFFFFEu);
+	SoundSystemReset();
 	SoundUpdate(&ignored, &ignored_3);
 	LevelAIShutdown(&ignored, &ignored_4);
 	AwardCheckUnlocks();
@@ -732,9 +722,9 @@ uint32_t GameSessionRun(void)
 
 /* Makes the name of the next screenshot ("\Screen%05d.tga", the first number whose file does not exist
    and then one more each time) and hands it to DoNothing: the capture itself is not in the shipped game. */
-uint32_t ScreenshotSave(uint32_t edx)
+uint32_t ScreenshotSave(void)
 {
-	uint32_t eax = 0, file_name = 0, frame = 0, next_number = 0, screenshot_number = 0;
+	uint32_t eax = 0, frame = 0, next_number = 0, screenshot_number = 0;
 
 	g_esp = g_esp - 0x100u;
 	frame = g_esp;
@@ -744,27 +734,23 @@ uint32_t ScreenshotSave(uint32_t edx)
 	{
 		next_number++;
 		ScreenshotNumber = next_number;
-		g_edx = edx;
 		eax = x86_call(crt_sprintf, 0x000124B4u, 3, frame, ScreenshotFileNameFormat_VA, next_number);
-		DoNothing();
-		g_esp = g_esp + 0x100u;
-		return eax;
 	}
-	g_edx = edx;
-	x86_call(crt_sprintf, 0x00012463u, 3, frame, ScreenshotFileNameFormat_VA, screenshot_number);
-	eax = vcFileExists(frame);
-	if (eax != 0u)
+	else
 	{
-		do
+		x86_call(crt_sprintf, 0x00012463u, 3, frame, ScreenshotFileNameFormat_VA, screenshot_number);
+		eax = vcFileExists(frame);
+		if (eax != 0u)
 		{
-			screenshot_number++;
-			file_name = frame;
-			g_edx = file_name;
-			x86_call(crt_sprintf, 0x00012485u, 3, file_name, ScreenshotFileNameFormat_VA, screenshot_number);
-			eax = vcFileExists(frame);
-		} while (eax != 0u);
+			do
+			{
+				screenshot_number++;
+				x86_call(crt_sprintf, 0x00012485u, 3, frame, ScreenshotFileNameFormat_VA, screenshot_number);
+				eax = vcFileExists(frame);
+			} while (eax != 0u);
+		}
+		ScreenshotNumber = screenshot_number;
 	}
-	ScreenshotNumber = screenshot_number;
 	DoNothing();
 	g_esp = g_esp + 0x100u;
 	return eax;
@@ -859,7 +845,7 @@ uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacke
 					{
 						if (handle != GameObjectLastHandle)
 						{
-							GameObjectFromHandle(handle, &object, &ignored, &ignored_2);
+							GameObjectFromHandle(handle, &object, &ignored);
 							local->at_8C = object;
 							target = object;
 						}
@@ -955,7 +941,7 @@ uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacke
 										local->at_74[0] = (float)-x87_float(local->at_90[0]);
 										local->at_74[1] = (float)-x87_float(local->at_90[1]);
 										local->at_74[2] = (float)-x87_float(local->at_90[2]);
-										GameObjectSendMessage(0xF001u, attacker_handle_5, handle_3, stack_BC, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
+										GameObjectSendMessage(0xF001u, attacker_handle_5, handle_3, stack_BC, 0x28u, 0u, &ignored_2, &ignored, &ignored_3);
 									}
 								}
 								else
@@ -1036,7 +1022,7 @@ uint32_t GameObjectsSendRadialMessage(uint32_t attacker_handle, uint32_t attacke
 												local->at_74[0] = (float)-x87_float(local->at_90[0]);
 												local->at_74[1] = (float)-x87_float(local->at_90[1]);
 												local->at_74[2] = (float)-x87_float(local->at_90[2]);
-												GameObjectSendMessage(0xF001u, attacker_handle_5, handle_3, stack_BC, 0x28u, 0u, &ignored_3, &ignored, &ignored_2);
+												GameObjectSendMessage(0xF001u, attacker_handle_5, handle_3, stack_BC, 0x28u, 0u, &ignored_2, &ignored, &ignored_3);
 											}
 										}
 									}
@@ -1080,11 +1066,11 @@ typedef volatile struct
    destroyed ones' entries; for each one not paused, nor its type, counts its timer down and sends it the
    timer message (0xFFFB) when it runs out, runs its update with the time elapsed (in milliseconds and in
    seconds) and does its change of state. Then delivers the queued messages. */
-void GameObjectsUpdate(uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
+void GameObjectsUpdate(uint32_t *p_eax, uint32_t *p_ecx)
 {
 	GameObjectsUpdate_Locals *local = NULL;
 	uint16_t entry_index = 0, next_index = 0;
-	uint32_t ecx = 0, elapsed = 0, entries = 0, entries_left = 0, esi = 0, family = 0, family_cursor = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, pool = 0, pool_count = 0, pool_index = 0, time_left = 0, update_function = 0;
+	uint32_t ecx = 0, edx = 0, elapsed = 0, entries = 0, entries_left = 0, esi = 0, family = 0, family_cursor = 0, frame = 0, handle = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, pool = 0, pool_count = 0, pool_index = 0, time_left = 0, update_function = 0;
 	uint32_t stack = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 	double f0 = 0;
@@ -1093,11 +1079,11 @@ void GameObjectsUpdate(uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 	frame = g_esp;
 	local = (GameObjectsUpdate_Locals *)XBOX_PTR(frame);
 	*p_eax = vcGameTime;
-	*p_edx = GameObjectTime;
+	edx = GameObjectTime;
 	t1 = *p_eax;
-	elapsed = t1 - *p_edx;
+	elapsed = t1 - edx;
 	local->elapsed = elapsed;
-	if (t1 == *p_edx)
+	if (t1 == edx)
 	{
 		g_esp = g_esp + 0x2Cu;
 		*p_ecx = elapsed;
@@ -1199,7 +1185,7 @@ void GameObjectsUpdate(uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
 	}
 	g_esp = g_esp + 0x2Cu;
 	*p_ecx = ecx;
-	GameObjectDeliverQueued(p_eax, p_ecx, p_edx);
+	GameObjectDeliverQueued(p_eax, p_ecx);
 }
 
 /* Starts the objects: GameObjectTime from vcGameTime, no families. */
@@ -1312,7 +1298,7 @@ uint32_t GameObjectsDestroyAll(void)
 
 /* Frees every entry of every type, alive or free (GameObjectEntryDestruct), and every pool, and forgets
    the families. */
-uint32_t GameObjectsShutdown(uint32_t edx)
+uint32_t GameObjectsShutdown(void)
 {
 	uint16_t entry_index = 0, next_index = 0;
 	uint32_t ecx = 0, entries = 0, entries_left = 0, family = 0, family_cursor = 0, game_object_family_entry = 0, pool = 0, pool_2 = 0, pool_offset = 0, pool_offset_2 = 0;
@@ -1341,7 +1327,7 @@ uint32_t GameObjectsShutdown(uint32_t edx)
 							entries = MEM32(pool_2 + 0x24u);
 							next_index = MEM16(ecx + entries + 0x14u);
 							ecx += entries;
-							edx = GameObjectEntryDestruct(ecx);
+							GameObjectEntryDestruct(ecx);
 							t1 = entries_left;
 							entries_left = t1 - 1u;
 							entry_index = (uint16_t)next_index;
@@ -1356,7 +1342,7 @@ uint32_t GameObjectsShutdown(uint32_t edx)
 							ecx = (MEM32(pool_2) + 0x1Cu) * (int16_t)entry_index;
 							next_index = MEM16(ecx + entries + 0x14u);
 							ecx += entries;
-							edx = GameObjectEntryDestruct(ecx);
+							GameObjectEntryDestruct(ecx);
 							entry_index = (uint16_t)next_index;
 						} while (next_index != 0xFFFFu);
 					}
@@ -1379,11 +1365,7 @@ uint32_t GameObjectsShutdown(uint32_t edx)
 			{
 				pool = MEM32(family + pool_offset_2);
 				if (pool != 0u)
-				{
-					g_edx = edx;
 					x86_call(crt_free, 0x0001E4ABu, 1, MEM32(pool + 0x24u));
-					edx = g_edx;
-				}
 			}
 			pool_offset_2 += 4u;
 		} while ((int32_t)pool_offset_2 < 0x20C);
@@ -1394,7 +1376,7 @@ uint32_t GameObjectsShutdown(uint32_t edx)
 }
 
 /* Unloads every family in use (GameObjectUnloadFamily); GameObjectTime and vcGameTime back to 0. */
-uint32_t GameObjectsUnloadAll(uint32_t edx)
+uint32_t GameObjectsUnloadAll(void)
 {
 	uint32_t game_object_family = 0, game_object_family_index = 0;
 
@@ -1405,7 +1387,7 @@ uint32_t GameObjectsUnloadAll(uint32_t edx)
 	{
 		game_object_family = GameObjectFamilies(game_object_family_index);
 		if (game_object_family != 0u && GameObjectFamily_users(game_object_family) > 0)
-			GameObjectUnloadFamily(game_object_family_index, &game_object_family, &edx);
+			game_object_family = GameObjectUnloadFamily(game_object_family_index);
 		game_object_family_index++;
 	} while ((int32_t)game_object_family_index < 0x20);
 	return game_object_family;
@@ -1422,7 +1404,7 @@ uint32_t GameRootHandleGet(void)
    vcRandomReset and related setup functions. */
 uint32_t GameStart(uint32_t edi)
 {
-	uint32_t eax = 0, edx = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, opening_camera_node = 0;
+	uint32_t eax = 0, esi = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, opening_camera_node = 0;
 
 	eax = LevelHasTwoPlayerStandIns();
 	esi = eax;
@@ -1433,14 +1415,14 @@ uint32_t GameStart(uint32_t edi)
 	TimedEventPoolsReset();
 	opening_camera_node = NodeFindByName(OpeningCameraName_VA);
 	OpeningCameraNode = opening_camera_node;
-	TargetListBuild(&ignored, &ignored_3);
+	TargetListBuild();
 	PlayerSetupUnit(0u, esi);
 	PlayerSetupUnit(1u, esi);
 	MenuScreenSetCurrent(0u);
 	LevelAIInitialize();
-	GameObjectsUpdate(&ignored, &ignored_2, &edx);
+	GameObjectsUpdate(&ignored, &ignored_2);
 	ScreenFamilyClearEntries(&ignored, &edi);
-	LevelMusicPlayAction(LevelInPlay, 0xFFFFFFFFu, &ignored, &edx);
+	LevelMusicPlayAction(ignored, LevelInPlay, 0xFFFFFFFFu);
 	vcRandomReset();
 	vcPadPlaybackSetActive(1u);
 	return edi;
@@ -1456,10 +1438,10 @@ uint32_t GameSessionShutdown(uint32_t edx, uint32_t edi)
 
 	if ((uint32_t)VibrationOn != 0u)
 		vcPadSetVibrationEnabled(1u, &ignored, &ignored_2, &edx);
-	vcPadPlaybackClose(&ignored, &edx);
+	vcPadPlaybackClose(edx);
 	GameplayLevelSetOn(0u);
-	LevelMusicPlayAction(LevelInPlay, 0xFFFFFFFEu, &ignored, &edx);
-	SoundSystemReset(edx);
+	LevelMusicPlayAction(ignored, LevelInPlay, 0xFFFFFFFEu);
+	SoundSystemReset();
 	SoundUpdate(&ignored, &ignored_3);
 	LevelAIShutdown(&ignored, &edi);
 	vcObjectRelease(LevelInPlay);
@@ -1486,26 +1468,26 @@ typedef volatile struct
 uint32_t GameFrameUpdate(void)
 {
 	GameFrameUpdate_Locals *local = NULL;
-	uint32_t camera = 0, camera_2 = 0, eax = 0, frame = 0, game_loop_exit = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level_on = 0, node = 0, node_handle = 0, node_handle_2 = 0, player = 0, player_2 = 0, player_handle = 0, screen = 0, screen_2 = 0, screen_handle = 0;
+	uint32_t camera = 0, camera_2 = 0, frame = 0, game_loop_exit = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level_on = 0, node = 0, node_handle = 0, node_handle_3 = 0, player = 0, player_2 = 0, player_handle = 0, screen = 0, screen_2 = 0, screen_handle = 0;
 
 	g_esp = g_esp - 0x24u;
 	frame = g_esp;
 	local = (GameFrameUpdate_Locals *)XBOX_PTR(frame);
 	vcPadUpdate();
-	PadOpenStateChangeNotify(&ignored, &ignored_2);
+	PadOpenStateChangeNotify();
 	if (Players(0) == 0u)
-		GameObjectsUpdate(&ignored, &ignored_3, &ignored_2);
+		GameObjectsUpdate(&ignored, &ignored_2);
 	else
 	{
 		level_on = GameplayLevelIsOn();
 		if (level_on == 0u)
-			GameObjectsUpdate(&ignored, &ignored_3, &ignored_2);
+			GameObjectsUpdate(&ignored, &ignored_2);
 		else
 		{
 			PlayerReadPad(Players(0));
 			EntityAIPoolUpdate();
 			TimerUpdateAll();
-			GameObjectsUpdate(&ignored, &ignored_3, &ignored_2);
+			GameObjectsUpdate(&ignored, &ignored_2);
 			TimedEventsSetTime();
 		}
 	}
@@ -1514,13 +1496,13 @@ uint32_t GameFrameUpdate(void)
 	{
 		if (screen_handle != GameObjectLastHandle)
 		{
-			GameObjectFromHandle(screen_handle, &screen, &ignored_3, &ignored_2);
+			GameObjectFromHandle(screen_handle, &screen, &ignored_2);
 			screen_2 = screen;
 			screen_handle = GameRootScreen;
 		}
 		else
 			screen_2 = GameObjectLastObject;
-		GameObjectSendMessage(0x32CBu, 0u, screen_handle, 0u, 0u, 0u, &ignored, &ignored_3, &ignored_2);
+		GameObjectSendMessage(0x32CBu, 0u, screen_handle, 0u, 0u, 0u, &ignored, &ignored_2, &ignored_3);
 		game_loop_exit = 1u;
 		if ((1u & MEM8(Screen_flags_VA(screen_2))) != 0u)
 			GameLoopExit = game_loop_exit;
@@ -1532,24 +1514,23 @@ uint32_t GameFrameUpdate(void)
 		if (level_on != 0u)
 		{
 			PlayerCameraUpdateByHandle(Players(0));
-			node_handle_2 = OpeningCameraNode;
-			if (node_handle_2 == 0u)
+			node_handle = OpeningCameraNode;
+			if (node_handle == 0u)
 			{
 				g_esp = g_esp + 0x24u;
-				QuadtreeRefreshObjects(&eax, &ignored_2);
-				return eax;
+				return QuadtreeRefreshObjects();
 			}
 			player_handle = Players(0);
 			if (player_handle != GameObjectLastHandle)
 			{
-				GameObjectFromHandle(player_handle, &player, &ignored_3, &ignored_2);
-				node_handle_2 = OpeningCameraNode;
+				GameObjectFromHandle(player_handle, &player, &ignored_2);
+				node_handle = OpeningCameraNode;
 				player_2 = player;
 			}
 			else
 				player_2 = GameObjectLastObject;
-			if (node_handle_2 != GameObjectLastHandle)
-				GameObjectFromHandle(node_handle_2, &node, &ignored_3, &ignored_2);
+			if (node_handle != GameObjectLastHandle)
+				GameObjectFromHandle(node_handle, &node, &ignored_2);
 			else
 				node = GameObjectLastObject;
 			if (player_2 != 0u && node != 0u)
@@ -1559,19 +1540,18 @@ uint32_t GameFrameUpdate(void)
 				{
 					MatrixGetHeadingPitchRoll(camera + 0xCu, frame, frame + 4u, frame + 8u);
 					NodeGetPlacement(OpeningCameraNode, frame + 0xCu, frame + 0x18u);
-					node_handle = OpeningCameraNode;
+					node_handle_3 = OpeningCameraNode;
 					camera_2 = PlayerView_camera(Player_view_VA(player_2));
 					local->at_0 = (float)x87_round((double)local->at_0 - (double)local->at_C[0]);
 					local->at_4 = (float)x87_round((double)local->at_4 - (double)local->at_C[1]);
 					local->at_8 = (float)x87_round((double)local->at_8 - (double)local->at_C[2]);
-					GameObjectSetPlacement(node_handle, frame, camera_2);
+					GameObjectSetPlacement(node_handle_3, frame, camera_2);
 				}
 			}
 		}
 	}
 	g_esp = g_esp + 0x24u;
-	QuadtreeRefreshObjects(&eax, &ignored_2);
-	return eax;
+	return QuadtreeRefreshObjects();
 }
 
 /* Calls SoundFadeAndReleaseBuffers to fade and release sound buffers. */
@@ -1594,7 +1574,7 @@ uint32_t GameFrameProcess(void)
 	screen_handle = GameRootScreen;
 	if (screen_handle != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(screen_handle, &screen, &ignored, &ignored_2);
+		GameObjectFromHandle(screen_handle, &screen, &ignored);
 		screen_2 = screen;
 		screen_handle = GameRootScreen;
 	}
@@ -1610,29 +1590,29 @@ uint32_t GameFrameProcess(void)
 	player_handle = Players(0);
 	if (player_handle != 0u)
 	{
-		PlayerRenderView(player_handle, &eax, &ignored_2, &ignored_4);
+		PlayerRenderView(player_handle, &eax, &ignored_3);
 		return eax;
 	}
 	if ((uint32_t)CameraNodeActive != 0u)
 	{
 		CameraBuildViewProjectionMatrices(Screen_camera(screen_2), CameraTransform_rotation_00_VA(CameraNodeTransform_VA), CameraNodeTransform_VA);
-		vcSoundSetListener(CameraTransform_rotation_00_VA(CameraNodeTransform_VA), CameraNodeTransform_VA, 0u, &ignored_3, &ignored_2);
+		vcSoundSetListener(CameraTransform_rotation_00_VA(CameraNodeTransform_VA), CameraNodeTransform_VA, 0u);
 	}
 	ObjectListsReset(Screen_camera(screen_2));
 	SceneBoundsTreeQueueDraws(Screen_camera(screen_2));
 	CameraSortDrawLists(Screen_camera(screen_2));
-	ScreenClearViewport(Screen_camera(screen_2), 0u, 0xFF000000u, 1u, 0x3F800000u, &ignored_3, &ignored_2);
+	ScreenClearViewport(Screen_camera(screen_2), 0u, 0xFF000000u, 1u, 0x3F800000u);
 	ScreenFrameUpdate(Screen_camera(screen_2));
-	GameObjectSendMessage(0x32C8u, 0u, GameRootScreen, 0u, 0u, 0u, &ignored_3, &ignored, &ignored_2);
+	GameObjectSendMessage(0x32C8u, 0u, GameRootScreen, 0u, 0u, 0u, &ignored_2, &ignored, &ignored_4);
 	SkyNodesRender(Screen_camera(screen_2));
 	draw_flags = 0u;
 	LevelTerrainDraw(Screen_camera(screen_2), 0u, draw_flags);
-	CameraDrawQueued(Screen_camera(screen_2), &ignored_3, &ignored);
+	CameraDrawQueued(Screen_camera(screen_2), &ignored_2, &ignored);
 	camera = Screen_camera(screen_2);
 	WaterNodesUpdateWithThunder(camera, camera);
-	GameObjectSendMessage(0x32C9u, 0u, GameRootScreen, 0u, 0u, 0u, &ignored_3, &ignored, &ignored_2);
-	ScreenUpdate(Screen_camera(screen_2), &ignored_3, &ignored);
-	LightingRenderStatesReset(Screen_camera(screen_2), &ignored_3, &ecx);
+	GameObjectSendMessage(0x32C9u, 0u, GameRootScreen, 0u, 0u, 0u, &ignored_2, &ignored, &ignored_4);
+	ScreenUpdate(Screen_camera(screen_2), &ignored_2, &ignored);
+	LightingRenderStatesReset(Screen_camera(screen_2), &ignored_2, &ecx);
 	pool = GameObjectFamily_types(GameObjectFamilies(11))[16];
 	entry_count = MEM32(pool + 0x28u);
 	i = 0u;
@@ -1649,17 +1629,16 @@ uint32_t GameFrameProcess(void)
 				attached_handle_2 = attached_handle;
 				WaterNodeGetKind(handle, &node_kind, &ecx);
 				if (node_kind == 2u)
-					LensFlareDraw(attached_handle_2, MEM32(screen_2 + 0x10u), &ignored_3, &ecx, &screen_2);
+					LensFlareDraw(attached_handle_2, MEM32(screen_2 + 0x10u), &ignored_2, &ecx, &screen_2);
 			}
 			i++;
 		} while ((int32_t)i < (int32_t)entry_count_2);
 	}
-	GameObjectSendMessage(0x32CAu, 0u, GameRootScreen, 0u, 0u, 0u, &ignored_3, &ecx, &ignored_2);
-	TextObjectDrawPendingAligned(ignored_3, ecx);
+	GameObjectSendMessage(0x32CAu, 0u, GameRootScreen, 0u, 0u, 0u, &ignored_2, &ecx, &ignored_4);
+	TextObjectDrawPendingAligned(ignored_2, ecx);
 	RenderStatesGetPrevious();
 	DoNothingStub();
-	ScreenShow(&eax, &ignored_2);
-	return eax;
+	return ScreenShow();
 }
 
 /* Runs the game on the root screen it is given: keeps its handle in GameRootScreen, clears GameRunResult
@@ -1668,11 +1647,11 @@ uint32_t GameFrameProcess(void)
    is on, clears GameRootScreen and returns GameRunResult. */
 uint32_t GameRun(uint32_t screen_handle)
 {
-	uint32_t eax = 0, edi = 0, edx = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level_on = 0, screen_handle_2 = 0;
+	uint32_t eax = 0, edi = 0, edx = 0, ignored = 0, ignored_2 = 0, level_on = 0, screen_handle_2 = 0;
 
 	screen_handle_2 = screen_handle;
 	if (screen_handle_2 != GameObjectLastHandle)
-		GameObjectFromHandle(screen_handle_2, &ignored, &ignored_2, &ignored_3);
+		GameObjectFromHandle(screen_handle_2, &ignored, &ignored_2);
 	edi = 0u;
 	GameRunResult = 0u;
 	GameRootScreen = screen_handle_2;
@@ -1723,7 +1702,7 @@ uint32_t GameFrameRender(uint32_t ebx, uint32_t screen_handle)
 	screen_handle_2 = screen_handle;
 	if (screen_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(screen_handle_2, &screen, &ignored, &ignored_2);
+		GameObjectFromHandle(screen_handle_2, &screen, &ignored);
 		screen_2 = screen;
 	}
 	else
@@ -1737,7 +1716,7 @@ uint32_t GameFrameRender(uint32_t ebx, uint32_t screen_handle)
 		if (player_handle != 0u)
 		{
 			if (player_handle != GameObjectLastHandle)
-				GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
+				GameObjectFromHandle(player_handle, &player, &ignored);
 			else
 				player = GameObjectLastObject;
 			camera = PlayerView_camera(Player_view_VA(player));
@@ -1745,11 +1724,11 @@ uint32_t GameFrameRender(uint32_t ebx, uint32_t screen_handle)
 			CameraCopy(Screen_camera(screen_2), camera);
 			rotation = camera + 0xCu;
 			CameraBuildViewProjectionMatrices(Screen_camera(screen_2), rotation, camera);
-			vcSoundSetListener(rotation, camera, 0u, &ignored_3, &ignored_2);
+			vcSoundSetListener(rotation, camera, 0u);
 			player_handle = Players(0);
 			ebx = saved_ebx;
 			if (player_handle != GameObjectLastHandle)
-				GameObjectFromHandle(player_handle, &player, &ignored, &ignored_2);
+				GameObjectFromHandle(player_handle, &player, &ignored);
 			else
 				player = GameObjectLastObject;
 			view = player + 0x50u;
@@ -1758,22 +1737,22 @@ uint32_t GameFrameRender(uint32_t ebx, uint32_t screen_handle)
 	else
 	{
 		CameraBuildViewProjectionMatrices(Screen_camera(screen_2), CameraTransform_rotation_00_VA(CameraNodeTransform_VA), CameraNodeTransform_VA);
-		vcSoundSetListener(CameraTransform_rotation_00_VA(CameraNodeTransform_VA), CameraNodeTransform_VA, 0u, &ignored_3, &ignored_2);
+		vcSoundSetListener(CameraTransform_rotation_00_VA(CameraNodeTransform_VA), CameraNodeTransform_VA, 0u);
 	}
 	ObjectListsReset(Screen_camera(screen_2));
 	SceneBoundsTreeQueueDraws(Screen_camera(screen_2));
 	CameraSortDrawLists(Screen_camera(screen_2));
-	ScreenClearViewport(Screen_camera(screen_2), 1u, 0xFF000000u, 1u, 0x3F800000u, &ignored_3, &ignored_2);
+	ScreenClearViewport(Screen_camera(screen_2), 1u, 0xFF000000u, 1u, 0x3F800000u);
 	ScreenFrameUpdate(Screen_camera(screen_2));
-	GameObjectSendMessage(0x32C8u, 0u, screen_handle_2, 0u, 0u, 0u, &ignored_3, &ignored, &ignored_2);
+	GameObjectSendMessage(0x32C8u, 0u, screen_handle_2, 0u, 0u, 0u, &ignored_2, &ignored, &ignored_3);
 	SkyNodesRender(Screen_camera(screen_2));
 	draw_flags = 0u;
 	LevelTerrainDraw(Screen_camera(screen_2), 0u, draw_flags);
-	CameraDrawQueued(Screen_camera(screen_2), &ignored_3, &ecx);
+	CameraDrawQueued(Screen_camera(screen_2), &ignored_2, &ecx);
 	WaterNodesUpdateWithThunder(ecx, Screen_camera(screen_2));
-	GameObjectSendMessage(0x32C9u, 0u, screen_handle_2, 0u, 0u, 0u, &ignored_3, &ignored, &ignored_2);
-	ScreenUpdate(Screen_camera(screen_2), &ignored_3, &ignored);
-	LightingRenderStatesReset(Screen_camera(screen_2), &ignored_3, &ignored);
+	GameObjectSendMessage(0x32C9u, 0u, screen_handle_2, 0u, 0u, 0u, &ignored_2, &ignored, &ignored_3);
+	ScreenUpdate(Screen_camera(screen_2), &ignored_2, &ignored);
+	LightingRenderStatesReset(Screen_camera(screen_2), &ignored_2, &ignored);
 	callback = GameAfterRenderCallback;
 	if (callback != 0u)
 	{
@@ -1785,32 +1764,32 @@ uint32_t GameFrameRender(uint32_t ebx, uint32_t screen_handle)
 		GameFrameUpdateStateFlagAndNotify(view);
 	parent = Screen_parent(screen_2);
 	if (parent != 0u)
-		GameObjectSendMessage(0x32CAu, 0u, parent, 0u, 0u, 0u, &ignored_3, &ignored, &ignored_2);
+		GameObjectSendMessage(0x32CAu, 0u, parent, 0u, 0u, 0u, &ignored_2, &ignored, &ignored_3);
 	confirm_dialog_screen_handle = ConfirmDialogHandleMode1;
 	if (confirm_dialog_screen_handle == 0u)
 	{
 		confirm_dialog_screen_handle = ConfirmDialogHandleMode2;
 		if (confirm_dialog_screen_handle == 0u)
 		{
-			GameObjectSendMessage(0x32CAu, 0u, screen_handle_2, 0u, 0u, 0u, &ignored_3, &ignored, &ignored_2);
+			GameObjectSendMessage(0x32CAu, 0u, screen_handle_2, 0u, 0u, 0u, &ignored_2, &ignored, &ignored_3);
 			receiver = screen_handle_2;
 		}
 		else
 		{
-			GameObjectSendMessage(0x32CAu, 0u, confirm_dialog_screen_handle, 0u, 0u, 0u, &ignored_3, &ignored, &ignored_2);
+			GameObjectSendMessage(0x32CAu, 0u, confirm_dialog_screen_handle, 0u, 0u, 0u, &ignored_2, &ignored, &ignored_3);
 			receiver = ConfirmDialogHandleMode2;
 		}
 	}
 	else
 	{
-		GameObjectSendMessage(0x32CAu, 0u, confirm_dialog_screen_handle, 0u, 0u, 0u, &ignored_3, &ignored, &ignored_2);
+		GameObjectSendMessage(0x32CAu, 0u, confirm_dialog_screen_handle, 0u, 0u, 0u, &ignored_2, &ignored, &ignored_3);
 		receiver = ConfirmDialogHandleMode1;
 	}
-	GameObjectSendMessage(0x32CBu, 0u, receiver, 0u, 0u, 0u, &ignored_3, &ignored, &ignored_2);
+	GameObjectSendMessage(0x32CBu, 0u, receiver, 0u, 0u, 0u, &ignored_2, &ignored, &ignored_3);
 	RenderStatesGetPrevious();
 	DoNothingStub();
-	ScreenShow(&ignored_3, &ignored_2);
-	SoundUpdate(&ignored_3, &ignored_2);
+	ScreenShow();
+	SoundUpdate(&ignored_2, &ignored_3);
 	present_callback = GameAfterPresentCallback;
 	if (present_callback != 0u)
 		x86_icall(present_callback, 0x000242A5u, 0x000242A7u, 0);
@@ -1820,15 +1799,15 @@ uint32_t GameFrameRender(uint32_t ebx, uint32_t screen_handle)
 /* Runs the game frame loop while the object's field 0x164 is zero, calling vcPadUpdate and
    GameFrameRender each iteration and accumulating time in field 0x15C, then calls ScreenClose,
    decrements field 0x168, and returns field 0x164. */
-void GameFrameLoopRun(uint32_t modal_screen, uint32_t *p_modal_result, uint32_t *p_edx)
+uint32_t GameFrameLoopRun(uint32_t modal_screen)
 {
-	uint32_t confirm_dialog_screen = 0, confirm_dialog_screen_2 = 0, confirm_dialog_screen_handle = 0, eax = 0, ebp = 0, ebx = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, result = 0;
+	uint32_t confirm_dialog_screen = 0, confirm_dialog_screen_2 = 0, confirm_dialog_screen_handle = 0, eax = 0, ebp = 0, ebx = 0, ignored = 0, result = 0, result_2 = 0;
 	uint32_t t1 = 0, t2 = 0;
 
 	confirm_dialog_screen_handle = modal_screen;
 	if (confirm_dialog_screen_handle != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(confirm_dialog_screen_handle, &confirm_dialog_screen, &ignored, &ignored_2);
+		GameObjectFromHandle(confirm_dialog_screen_handle, &confirm_dialog_screen, &ignored);
 		confirm_dialog_screen_2 = confirm_dialog_screen;
 	}
 	else
@@ -1840,31 +1819,31 @@ void GameFrameLoopRun(uint32_t modal_screen, uint32_t *p_modal_result, uint32_t 
 		do
 		{
 			vcPadUpdate();
-			PadOpenStateChangeNotify(&ignored_3, &ignored_2);
+			PadOpenStateChangeNotify();
 			ebx = GameFrameRender(ebx, confirm_dialog_screen_handle);
 			ConfirmDialogScreen_clock(confirm_dialog_screen_2) += ebx;
 		} while ((uint32_t)ConfirmDialogScreen_result(confirm_dialog_screen_2) == ebp);
 	}
-	result = ConfirmDialogScreen_result(confirm_dialog_screen_2);
-	ScreenClose(confirm_dialog_screen_handle, &ignored, p_edx);
+	result_2 = ConfirmDialogScreen_result(confirm_dialog_screen_2);
+	ScreenClose(ignored, confirm_dialog_screen_handle);
 	t1 = ConfirmDialogScreen_mode(confirm_dialog_screen_2);
 	eax = t1 - 1u;
 	ConfirmDialogScreen_mode(confirm_dialog_screen_2) = ebp;
 	if (t1 == 1u)
 	{
 		ConfirmDialogHandleMode1 = ebp;
-		*p_modal_result = result;
-		return;
+		return result_2;
 	}
 	t2 = eax;
-	*p_modal_result = result;
+	result = result_2;
 	if (t2 == 1u)
 	{
 		ConfirmDialogHandleMode2 = ebp;
 		GameAfterPresentCallback = ebp;
-		return;
+		return result;
 	}
 	ConfirmDialogHandleMode0 = ebp;
+	return result;
 }
 
 /* Sets the function GameFrameRender calls (with the word it is given) once the frame is drawn and before
@@ -1892,11 +1871,11 @@ typedef volatile struct
 /* Sets the pause flag at 0x1E628C and the max players at 0x1E6290, calls GameObjectPauseFamily for
    families 1 through 11, and restarts or stops sound buffers via SoundSystemRestartBuffers or
    SoundStopAllVoices. */
-void GameSetPaused(uint32_t pause_flag, uint32_t pad_port, uint32_t max_players, uint32_t *p_eax, uint32_t *p_edx)
+uint32_t GameSetPaused(uint32_t pause_flag, uint32_t pad_port, uint32_t max_players)
 {
 	GameSetPaused_Locals *local = NULL;
 	uint32_t carry = 0;
-	uint32_t esi = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, pad_port_2 = 0, pause_flag_2 = 0;
+	uint32_t eax = 0, esi = 0, frame = 0, ignored = 0, ignored_3 = 0, pad_port_2 = 0, pause_flag_2 = 0;
 	uint32_t max_players_2 = 0;
 
 	g_esp = g_esp - 0x24u;
@@ -1909,36 +1888,36 @@ void GameSetPaused(uint32_t pause_flag, uint32_t pad_port, uint32_t max_players,
 	GamePausedPort = 4u;
 	if (pad_port_2 <= 4u)
 		GamePausedPort = pad_port_2;
-	GameObjectPauseFamily(1u, pause_flag_2, &ignored, &ignored_2);
-	GameObjectPauseFamily(2u, pause_flag_2, &ignored, &ignored_2);
-	GameObjectPauseFamily(3u, pause_flag_2, &ignored, &ignored_2);
-	GameObjectPauseFamily(4u, pause_flag_2, &ignored, &ignored_2);
-	GameObjectPauseFamily(5u, pause_flag_2, &ignored, &ignored_2);
-	GameObjectPauseFamily(6u, pause_flag_2, &ignored, &ignored_2);
-	GameObjectPauseFamily(7u, pause_flag_2, &ignored, &ignored_2);
-	GameObjectPauseFamily(8u, pause_flag_2, &ignored, &ignored_2);
-	GameObjectPauseFamily(9u, pause_flag_2, &ignored, &ignored_2);
-	GameObjectPauseFamily(0xAu, pause_flag_2, &ignored, &ignored_2);
-	GameObjectPauseFamily(0xBu, pause_flag_2, &ignored, p_edx);
+	GameObjectPauseFamily(1u, pause_flag_2);
+	GameObjectPauseFamily(2u, pause_flag_2);
+	GameObjectPauseFamily(3u, pause_flag_2);
+	GameObjectPauseFamily(4u, pause_flag_2);
+	GameObjectPauseFamily(5u, pause_flag_2);
+	GameObjectPauseFamily(6u, pause_flag_2);
+	GameObjectPauseFamily(7u, pause_flag_2);
+	GameObjectPauseFamily(8u, pause_flag_2);
+	GameObjectPauseFamily(9u, pause_flag_2);
+	GameObjectPauseFamily(0xAu, pause_flag_2);
+	GameObjectPauseFamily(0xBu, pause_flag_2);
 	if ((uint32_t)GamePaused == 0u)
 	{
 		if ((uint32_t)GameLoopExit == 0u)
 		{
-			SoundSystemRestartBuffers(0u, &ignored, p_edx);
+			SoundSystemRestartBuffers(0u);
 			LevelMusicResume();
 		}
 	}
 	else
 	{
-		SoundStopAllVoices(&ignored, p_edx);
-		LevelMusicPause(*p_edx);
+		SoundStopAllVoices();
+		LevelMusicPause();
 	}
 	GameLoopSetMaxTicksPerFrame(pause_flag_2);
-	vcPadIsOpen(pad_port_2, p_eax, p_edx);
-	if (*p_eax == 0u || pause_flag_2 == 0u)
+	eax = vcPadIsOpen(pad_port_2);
+	if (eax == 0u || pause_flag_2 == 0u)
 	{
 		g_esp = g_esp + 0x24u;
-		return;
+		return eax;
 	}
 	x86_rep_stos32(frame, 0u, 9u);
 	if (PlayerCount <= 1)
@@ -1956,9 +1935,10 @@ void GameSetPaused(uint32_t pause_flag, uint32_t pad_port, uint32_t max_players,
 	local->at_1C[0] = 0u;
 	local->pad_port = pad_port_2;
 	vcRectCopy(frame, vcScreenRect_VA);
-	GameObjectCreate(0xDu, esi, frame, 0x24u, p_eax, &ignored_3, p_edx);
-	GamePauseScreen = *p_eax;
+	GameObjectCreate(0xDu, esi, frame, 0x24u, &eax, &ignored, &ignored_3);
+	GamePauseScreen = eax;
 	g_esp = g_esp + 0x24u;
+	return eax;
 }
 
 /* Returns the pause flag at 0x1E628C. */
@@ -1969,44 +1949,38 @@ uint32_t GameIsPaused(void)
 
 /* Formats a string into the global buffer 0x1E6298 with crt_sprintf, choosing one of six format strings
    by MEM32(0x1E62D8), and returns that buffer; called from StringTableInit. */
-uint32_t StringTableFormatEntry(uint32_t edx)
+uint32_t StringTableFormatEntry(void)
 {
-	uint32_t ecx = 0, edx_2 = 0, language_index = 0;
+	uint32_t ecx = 0, edx = 0, language_index = 0;
 
 	language_index = StringTableLanguage - 1u;
 	if (language_index > 5u)
 	{
 		ecx = MEM32(StringTableBaseName_VA + 0x4u);
-		edx_2 = MEM32(StringTableBaseName_VA + 0x8u);
+		edx = MEM32(StringTableBaseName_VA + 0x8u);
 		MEM32(StringTableEntryName_VA) = MEM32(StringTableBaseName_VA);
 		MEM32(StringTableEntryName_VA + 0x4u) = ecx;
-		MEM32(StringTableEntryName_VA + 0x8u) = edx_2;
+		MEM32(StringTableEntryName_VA + 0x8u) = edx;
 		return StringTableEntryName_VA;
 	}
 	switch (language_index)
 	{
 	case 0:
-		g_edx = edx;
 		x86_call(crt_sprintf, 0x0002474Au, 3, StringTableEntryName_VA, StringTableNameDeuFormat_VA, StringTableBaseName_VA);
 		return StringTableEntryName_VA;
 	case 1:
-		g_edx = edx;
 		x86_call(crt_sprintf, 0x00024767u, 3, StringTableEntryName_VA, StringTableNameItlFormat_VA, StringTableBaseName_VA);
 		return StringTableEntryName_VA;
 	case 2:
-		g_edx = edx;
 		x86_call(crt_sprintf, 0x00024784u, 3, StringTableEntryName_VA, StringTableNameEspFormat_VA, StringTableBaseName_VA);
 		return StringTableEntryName_VA;
 	case 3:
-		g_edx = edx;
 		x86_call(crt_sprintf, 0x000247A1u, 3, StringTableEntryName_VA, StringTableNameFrnFormat_VA, StringTableBaseName_VA);
 		return StringTableEntryName_VA;
 	case 4:
-		g_edx = edx;
 		x86_call(crt_sprintf, 0x000247BEu, 3, StringTableEntryName_VA, StringTableNameJpnFormat_VA, StringTableBaseName_VA);
 		return StringTableEntryName_VA;
 	case 5:
-		g_edx = edx;
 		x86_call(crt_sprintf, 0x000247DBu, 3, StringTableEntryName_VA, StringTableNameDchFormat_VA, StringTableBaseName_VA);
 		return StringTableEntryName_VA;
 	}
@@ -2015,21 +1989,20 @@ uint32_t StringTableFormatEntry(uint32_t edx)
 
 /* Once: gets the vcStringManager object "stringtable" (vcObjectGet, class 0x12) into StringTable, or
    makes one of that name, and hands it to StringTableSet. Hands back 0 if it has none. */
-uint32_t StringTableInit(uint32_t edx)
+uint32_t StringTableInit(void)
 {
-	uint32_t eax = 0, edx_2 = 0, string_table = 0, text = 0;
+	uint32_t eax = 0, string_table = 0, text = 0;
 
 	if (StringTable != 0u)
 		return 1u;
-	text = StringTableFormatEntry(edx);
+	text = StringTableFormatEntry();
 	eax = x86_call(vcObjectGet_entry, 0x0002484Bu, 3, 0x12u, text, StringTableBaseName_VA);
 	StringTable = eax;
 	if (eax == 0u)
 	{
 		string_table = vcObjectCreate(0x12u);
-		edx_2 = g_edx;
 		StringTable = string_table;
-		text = StringTableFormatEntry(edx_2);
+		text = StringTableFormatEntry();
 		vcObjectSetName(StringTable, text);
 		eax = StringTable;
 		if (eax == 0u)
@@ -2065,11 +2038,11 @@ typedef volatile struct
 /* For each of the four ports compares vcPadIsOpen with the state stored in the pad table and, when it
    differs, calls GameObjectSendMessage with id 0xF00A, vcGameTime and the new state, storing the new
    state in the table. */
-void PadOpenStateChangeNotify(uint32_t *p_eax, uint32_t *p_edx)
+uint32_t PadOpenStateChangeNotify(void)
 {
 	PadOpenStateChangeNotify_Locals *local = NULL;
 	uint32_t zero = 0;
-	uint32_t frame = 0, ignored = 0, new_state = 0, now = 0, pad_open_state_index = 0, was_open = 0;
+	uint32_t eax = 0, frame = 0, ignored = 0, ignored_2 = 0, new_state = 0, now = 0, pad_open_state_index = 0, was_open = 0;
 
 	g_esp = g_esp - 0xCu;
 	frame = g_esp;
@@ -2078,8 +2051,8 @@ void PadOpenStateChangeNotify(uint32_t *p_eax, uint32_t *p_edx)
 	do
 	{
 		was_open = PadOpenStates(pad_open_state_index);
-		vcPadIsOpen(pad_open_state_index, p_eax, p_edx);
-		if (was_open != *p_eax)
+		eax = vcPadIsOpen(pad_open_state_index);
+		if (was_open != eax)
 		{
 			now = vcGameTime;
 			zero = was_open == 0u;
@@ -2089,27 +2062,27 @@ void PadOpenStateChangeNotify(uint32_t *p_eax, uint32_t *p_edx)
 			local->pad_open_state_index = 0u;
 			local->at_0[0] = now;
 			zero = new_state == 0u;
-			*p_edx = frame;
 			PadOpenStates(pad_open_state_index) = new_state;
 			local->at_0[1] = (zero == 0u) + 1u;
 			local->pad_open_state_index = pad_open_state_index;
-			GameObjectSendMessage(0xF00Au, 0u, 0u, *p_edx, 0xCu, 0u, p_eax, &ignored, p_edx);
+			GameObjectSendMessage(0xF00Au, 0u, 0u, frame, 0xCu, 0u, &eax, &ignored, &ignored_2);
 		}
 		pad_open_state_index++;
 	} while ((int32_t)pad_open_state_index < 4);
 	g_esp = g_esp + 0xCu;
+	return eax;
 }
 
 /* Stores vcPadIsOpen for each of the four ports into the pad-open table and clears
    ControllerItemsDisabled. */
 uint32_t PadOpenStateReset(void)
 {
-	uint32_t ignored = 0, is_open = 0, pad_open_state_index = 0;
+	uint32_t is_open = 0, pad_open_state_index = 0;
 
 	pad_open_state_index = 0u;
 	do
 	{
-		vcPadIsOpen(pad_open_state_index, &is_open, &ignored);
+		is_open = vcPadIsOpen(pad_open_state_index);
 		PadOpenStates(pad_open_state_index) = is_open;
 		pad_open_state_index++;
 	} while ((int32_t)pad_open_state_index < 4);
@@ -2177,14 +2150,12 @@ uint32_t GameClassesRegister(void)
    NodeFamilyRegister, ScreenElementFamilyRegister and ScreenFamilyRegisterAll */
 uint32_t GameSystemsInit(void)
 {
-	uint32_t edx = 0;
-
 	GameObjectsInit();
 	PlayerFamilyInit();
 	EntityFamilyRegisterAll();
 	WeaponFamilyRegister();
-	edx = EffectFamilyRegister();
-	StructureFamilyRegister(edx);
+	EffectFamilyRegister();
+	StructureFamilyRegister();
 	ItemFamilyRegister();
 	ComponentFamilyRegister();
 	TriggerFamilyRegister();
@@ -2199,22 +2170,22 @@ uint32_t GameSystemsInit(void)
    EffectFamilyShutdown, BuildingTypeTableShutdown, ItemFamilyShutdown, TriggerFamilyShutdown,
    ActionTypesShutdown, NodeFamilyShutdown, ScreenElementFamilyShutdown, ScreenFamilyShutdown and
    GameObjectsShutdown */
-uint32_t GameSystemsShutdown(uint32_t edx)
+uint32_t GameSystemsShutdown(void)
 {
 	DoNothingStub();
 	EntityFamilyShutdown();
 	WeaponTypesShutdown();
 	EffectFamilyShutdown();
-	edx = BuildingTypeTableShutdown(edx);
+	BuildingTypeTableShutdown();
 	ItemFamilyShutdown();
 	DoNothingStub();
 	TriggerFamilyShutdown();
 	ActionTypesShutdown();
 	TriggerFamilyShutdown();
 	NodeFamilyShutdown();
-	edx = ScreenElementFamilyShutdown(edx);
+	ScreenElementFamilyShutdown();
 	ScreenFamilyShutdown();
-	return GameObjectsShutdown(edx);
+	return GameObjectsShutdown();
 }
 
 /* Calls SavedGamesTaskUpdate, then sets the time stored at 0x1EAB34 to vcGameTime when vcGameTime is
@@ -2314,7 +2285,7 @@ void GameLoopSetPendingTicks(uint32_t ticks)
    timing each pass with PerformanceCounterGetSeconds. */
 void GameLoopRun(uint32_t update_callback, uint32_t frame_callback, uint32_t interpolate_callback, uint32_t *p_eax, uint32_t *p_edx)
 {
-	uint32_t edi = 0, edx = 0, game_loop_pending_ticks = 0, i = 0, ignored = 0, ignored_2 = 0, interpolate_callback_2 = 0;
+	uint32_t edi = 0, game_loop_pending_ticks = 0, i = 0, ignored = 0, interpolate_callback_2 = 0;
 	uint32_t frame_callback_2 = 0, update_callback_2 = 0;
 	uint64_t stack_C = 0, stack = 0;
 	double game_loop_tick_fraction = 0, seconds = 0;
@@ -2322,14 +2293,14 @@ void GameLoopRun(uint32_t update_callback, uint32_t frame_callback, uint32_t int
 	update_callback_2 = update_callback;
 	frame_callback_2 = frame_callback;
 	GameLoopPendingTicks = 0u;
-	PerformanceCounterGetSeconds(&ignored, &ignored_2, &seconds);
+	PerformanceCounterGetSeconds(&ignored, &seconds);
 	stack = double_to_bits(seconds);
 	interpolate_callback_2 = interpolate_callback;
 	edi = update_callback_2;
 	do
 	{
 		i = 0u;
-		PerformanceCounterGetSeconds(&ignored, &edx, &seconds);
+		PerformanceCounterGetSeconds(&ignored, &seconds);
 		stack_C = double_to_bits(seconds);
 		if (x87_round(seconds - double_from_bits(stack)) >= 0.032999999821186066)
 		{
@@ -2339,7 +2310,6 @@ void GameLoopRun(uint32_t update_callback, uint32_t frame_callback, uint32_t int
 					break;
 				vcGameTime = vcGameTime + 0x21u;
 				x86_icall(edi, 0x0010FCD9u, 0x0010FCDBu, 0);
-				edx = g_edx;
 				i++;
 				stack = double_to_bits(x87_round(double_from_bits(stack) + 0.032999999821186066));
 			} while (x87_round(double_from_bits(stack_C) - double_from_bits(stack)) >= 0.032999999821186066);
@@ -2349,7 +2319,6 @@ void GameLoopRun(uint32_t update_callback, uint32_t frame_callback, uint32_t int
 			if (x87_round(double_from_bits(stack_C) - double_from_bits(stack)) >= 0.032999999821186066)
 				stack = double_to_bits(x87_round(double_from_bits(stack_C) - 0.032999999821186066));
 			x86_icall(frame_callback_2, 0x0010FD2Bu, 0x0010FD2Eu, 0);
-			edx = g_edx;
 			if ((uint32_t)GameLoopInterpolates != 0u)
 			{
 				game_loop_tick_fraction = x87_round(x87_round(double_from_bits(stack_C) - double_from_bits(stack)) * 30.30303046723043);
@@ -2357,7 +2326,6 @@ void GameLoopRun(uint32_t update_callback, uint32_t frame_callback, uint32_t int
 				if (!(game_loop_tick_fraction < 1.0))
 					GameLoopTickFraction = 1.0;
 				x86_icall(interpolate_callback_2, 0x0010FD62u, 0x0010FD64u, 0);
-				edx = g_edx;
 			}
 		}
 		if (GameLoopPendingTicks > 0)
@@ -2368,13 +2336,11 @@ void GameLoopRun(uint32_t update_callback, uint32_t frame_callback, uint32_t int
 				vcGameTime = vcGameTime + 0x21u;
 				GameLoopPendingTicks = game_loop_pending_ticks;
 				x86_icall(edi, 0x0010FD91u, 0x0010FD93u, 0);
-				edx = g_edx;
 			} while (GameLoopPendingTicks > 0);
 		}
-		SoundUpdate(&ignored, &edx);
+		SoundUpdate(&ignored, p_edx);
 		*p_eax = GameLoopExit;
 	} while (*p_eax == 0u);
-	*p_edx = edx;
 }
 
 /* The platform part of GameInitializeSubsystems: reads the performance counter's frequency into
@@ -2397,19 +2363,18 @@ void GameInitializePlatform(void)
 	vcScreenInit();
 	SoundSystemInit();
 	vcPadInit();
-	x86_call(crt_time, 0x00112AE0u, 1, 0u);
-	eax = g_eax;
-	edx = g_edx;
-	g_edx = edx;
+	eax = x86_call(crt_time, 0x00112AE0u, 1, 0u);
 	x86_call(crt_srand, 0x00112AE6u, 1, eax);
 }
 
 /* Shuts the input and display systems down by calling vcPadShutdown, DirectSoundReleaseBuffers and
    vcScreenShutdown. */
-void GameShutdownPlatform(uint32_t edx)
+void GameShutdownPlatform(void)
 {
-	edx = vcPadShutdown(edx);
-	edx = DirectSoundReleaseBuffers(edx);
+	uint32_t edx = 0;
+
+	vcPadShutdown();
+	edx = DirectSoundReleaseBuffers();
 	vcScreenShutdown();
 }
 
@@ -2420,7 +2385,7 @@ typedef volatile struct
 
 /* reads xapi_QueryPerformanceCounter and returns the counter scaled by the constant at 0x23D2C8 as
    seconds. */
-void PerformanceCounterGetSeconds(uint32_t *p_eax, uint32_t *p_edx, double *p_seconds)
+void PerformanceCounterGetSeconds(uint32_t *p_eax, double *p_seconds)
 {
 	PerformanceCounterGetSeconds_Locals *local = NULL;
 	uint32_t frame = 0;
@@ -2428,9 +2393,7 @@ void PerformanceCounterGetSeconds(uint32_t *p_eax, uint32_t *p_edx, double *p_se
 	g_esp = g_esp - 8u;
 	frame = g_esp;
 	local = (PerformanceCounterGetSeconds_Locals *)XBOX_PTR(frame);
-	x86_call(xapi_QueryPerformanceCounter, 0x00112B0Du, 1, frame);
-	*p_eax = g_eax;
-	*p_edx = g_edx;
+	*p_eax = x86_call(xapi_QueryPerformanceCounter, 0x00112B0Du, 1, frame);
 	*p_seconds = x87_round((double)(int64_t)local->at_0 * MEMD(PerformanceSecondsPerTick_VA));
 	g_esp = g_esp + 8u;
 }
@@ -2481,8 +2444,8 @@ uint32_t GameInitializeSubsystems(uint32_t arg0)
 	edx = vcVolumeObject_Register();
 	vcDecalMgr_Register();
 	vcMovieSetSoundSystem(edx);
-	edx = vcPhysiqueManager_Register();
-	edx = StorageDevicesInit(edx);
+	vcPhysiqueManager_Register();
+	edx = StorageDevicesInit();
 	vcSFXBank_Register();
 	vcPadRumbleInit();
 	return 1u;
@@ -2491,15 +2454,15 @@ uint32_t GameInitializeSubsystems(uint32_t arg0)
 /* Shuts the game subsystems down in order with vcObjectReleaseQueued, SoundSystemShutdown,
    LightQuadtreeDestroy, StorageDevicesFree, vcPadRumbleStopAll, vcSceneShutdown, vcObjectSystemShutdown
    and GameShutdownPlatform, returning 1. */
-uint32_t GameShutdownSubsystems(uint32_t edx)
+uint32_t GameShutdownSubsystems(void)
 {
-	uint32_t ignored = 0;
+	uint32_t edx = 0, ignored = 0;
 
 	vcObjectReleaseQueued();
 	DoNothing();
 	DoNothing();
 	DoNothing();
-	edx = SoundSystemShutdown(edx);
+	SoundSystemShutdown();
 	DoNothing();
 	DoNothing();
 	DoNothing();
@@ -2512,7 +2475,7 @@ uint32_t GameShutdownSubsystems(uint32_t edx)
 	DoNothing();
 	DoNothing();
 	DoNothing();
-	edx = LightQuadtreeDestroy(edx);
+	LightQuadtreeDestroy();
 	DoNothing();
 	DoNothing();
 	DoNothing();
@@ -2527,13 +2490,13 @@ uint32_t GameShutdownSubsystems(uint32_t edx)
 	DoNothing();
 	DoNothing();
 	DoNothing();
-	edx = StorageDevicesFree(edx);
+	edx = StorageDevicesFree();
 	DoNothing();
 	vcPadRumbleStopAll(&ignored, &edx);
 	vcSceneShutdown();
 	vcObjectSystemShutdown();
 	DoNothing();
-	GameShutdownPlatform(edx);
+	GameShutdownPlatform();
 	return 1u;
 }
 
@@ -2584,7 +2547,7 @@ void GameSessionCheckEnd_entry(void)
 void GameSessionFrame_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = GameSessionFrame(g_edx, g_ebp);
+	g_eax = GameSessionFrame(g_ebp);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -2612,7 +2575,7 @@ void GameSessionRun_entry(void)
 void ScreenshotSave_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = ScreenshotSave(g_edx);
+	g_eax = ScreenshotSave();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -2636,15 +2599,13 @@ void GameObjectsUpdate_entry(void)
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	uint32_t eax_out = g_eax;
 	uint32_t ecx_out = g_ecx;
-	uint32_t edx_out = g_edx;
-	GameObjectsUpdate(&eax_out, &ecx_out, &edx_out);
+	GameObjectsUpdate(&eax_out, &ecx_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
 	g_eax = eax_out;
 	g_ecx = ecx_out;
-	g_edx = edx_out;
 	g_esp += 4u;
 }
 
@@ -2668,7 +2629,7 @@ void GameObjectsDestroyAll_entry(void)
 void GameObjectsShutdown_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = GameObjectsShutdown(g_edx);
+	g_eax = GameObjectsShutdown();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -2679,7 +2640,7 @@ void GameObjectsShutdown_entry(void)
 void GameObjectsUnloadAll_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = GameObjectsUnloadAll(g_edx);
+	g_eax = GameObjectsUnloadAll();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -2781,15 +2742,11 @@ void GameFrameRender_entry(void)
 void GameFrameLoopRun_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	uint32_t eax_out = g_eax;
-	uint32_t edx_out = g_edx;
-	GameFrameLoopRun(ARG32(0), &eax_out, &edx_out);
+	g_eax = GameFrameLoopRun(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
-	g_eax = eax_out;
-	g_edx = edx_out;
 	g_esp += 4u;
 }
 
@@ -2808,15 +2765,11 @@ void GameFrameSetAfterPresentCallback_entry(void)
 void GameSetPaused_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	uint32_t eax_out = g_eax;
-	uint32_t edx_out = g_edx;
-	GameSetPaused(ARG32(0), ARG32(1), ARG32(2), &eax_out, &edx_out);
+	g_eax = GameSetPaused(ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
-	g_eax = eax_out;
-	g_edx = edx_out;
 	g_esp += 4u;
 }
 
@@ -2829,7 +2782,7 @@ void GameIsPaused_entry(void)
 void StringTableFormatEntry_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = StringTableFormatEntry(g_edx);
+	g_eax = StringTableFormatEntry();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -2840,7 +2793,7 @@ void StringTableFormatEntry_entry(void)
 void StringTableInit_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = StringTableInit(g_edx);
+	g_eax = StringTableInit();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -2868,15 +2821,11 @@ void StringTableGet_entry(void)
 void PadOpenStateChangeNotify_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	uint32_t eax_out = g_eax;
-	uint32_t edx_out = g_edx;
-	PadOpenStateChangeNotify(&eax_out, &edx_out);
+	g_eax = PadOpenStateChangeNotify();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
-	g_eax = eax_out;
-	g_edx = edx_out;
 	g_esp += 4u;
 }
 
@@ -2935,7 +2884,7 @@ void GameSystemsInit_entry(void)
 void GameSystemsShutdown_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = GameSystemsShutdown(g_edx);
+	g_eax = GameSystemsShutdown();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -3063,7 +3012,7 @@ void GameInitializePlatform_entry(void)
 void GameShutdownPlatform_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	GameShutdownPlatform(g_edx);
+	GameShutdownPlatform();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -3075,15 +3024,13 @@ void PerformanceCounterGetSeconds_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
 	uint32_t eax_out = g_eax;
-	uint32_t edx_out = g_edx;
 	double f0_out;
-	PerformanceCounterGetSeconds(&eax_out, &edx_out, &f0_out);
+	PerformanceCounterGetSeconds(&eax_out, &f0_out);
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
 	g_eax = eax_out;
-	g_edx = edx_out;
 	x87_push(f0_out);
 	g_esp += 4u;
 }
@@ -3102,7 +3049,7 @@ void GameInitializeSubsystems_entry(void)
 void GameShutdownSubsystems_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = GameShutdownSubsystems(g_edx);
+	g_eax = GameShutdownSubsystems();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

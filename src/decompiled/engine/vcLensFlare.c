@@ -11,11 +11,10 @@
 #include "decompiled.h"
 
 /* The create callback of vcLensFlare: allocates its 0x150 bytes, zeroed. */
-uint32_t vcLensFlare_Create(uint32_t edx)
+uint32_t vcLensFlare_Create(void)
 {
 	uint32_t allocated = 0;
 
-	g_edx = edx;
 	x86_call(crt_calloc, 0x00125EECu, 2, 1u, 0x150u);
 	allocated = g_eax;
 	MEM32(allocated + 0x14Cu) = 0u;
@@ -24,9 +23,9 @@ uint32_t vcLensFlare_Create(uint32_t edx)
 
 /* The destroy callback of vcLensFlare: lets go of the five pictures (+0xC) and the five sprites that
    show them (0x3C bytes each from +0x20) and frees the record. */
-uint32_t vcLensFlare_Destroy(uint32_t edx, uint32_t object)
+uint32_t vcLensFlare_Destroy(uint32_t object)
 {
-	uint32_t element = 0, ignored = 0, picture_slot = 0, pictures_left = 0, result = 0, vc_lens_flare = 0;
+	uint32_t element = 0, picture_slot = 0, pictures_left = 0, result = 0, vc_lens_flare = 0;
 	uint32_t t1 = 0;
 
 	vc_lens_flare = object;
@@ -36,13 +35,12 @@ uint32_t vcLensFlare_Destroy(uint32_t edx, uint32_t object)
 	do
 	{
 		vcObjectRelease(MEM32(picture_slot));
-		vcObjectReleaseField(element, &ignored, &edx);
+		vcObjectReleaseField(element);
 		picture_slot += 4u;
 		element += 0x3Cu;
 		t1 = pictures_left;
 		pictures_left = t1 - 1u;
 	} while (t1 != 1u);
-	g_edx = edx;
 	x86_call(crt_free, 0x00125F33u, 1, vc_lens_flare);
 	result = g_eax;
 	return result;
@@ -132,7 +130,7 @@ uint32_t vcLensFlare_Reload(uint32_t handle, uint32_t file)
    sets that place's quad to the picture's size, centred. */
 void LensFlareElementSetObject(uint32_t handle, uint32_t picture, uint32_t slot)
 {
-	uint32_t ebx = 0, height = 0, ignored = 0, ignored_3 = 0, object_handle = 0, slot_2 = 0, texture = 0, vc_class = 0, vc_lens_flare = 0, vc_lens_flare_handle = 0, vc_texture_handle = 0, width = 0;
+	uint32_t ebx = 0, height = 0, object_handle = 0, slot_2 = 0, texture = 0, vc_class = 0, vc_lens_flare = 0, vc_lens_flare_handle = 0, vc_texture_handle = 0, width = 0;
 	uint32_t stack = 0;
 
 	vc_lens_flare_handle = handle;
@@ -156,7 +154,7 @@ void LensFlareElementSetObject(uint32_t handle, uint32_t picture, uint32_t slot)
 	object_handle = vcObjectAddRef(vc_texture_handle);
 	vcLensFlare_pictures(ebx)[(int32_t)slot_2] = object_handle;
 	ebx = slot_2 * 0x3Cu + ebx + 0x20u;
-	vcObjectReleaseField(ebx, &ignored, &ignored_3);
+	vcObjectReleaseField(ebx);
 	if (vc_texture_handle == vcObjectCacheHandle)
 	{
 		texture = vcObjectCacheData;
@@ -282,7 +280,7 @@ typedef volatile struct
 void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_esi)
 {
 	LensFlareDraw_Locals *local = NULL;
-	uint32_t camera = 0, camera_position = 0, colour = 0, colour_alpha = 0, eax = 0, ebx = 0, ecx = 0, element = 0, element_3 = 0, element_offset = 0, element_offset_2 = 0, element_offset_3 = 0, faded_colour = 0, flare = 0, forward = 0, frame = 0, half_height = 0, half_width = 0, i = 0, ignored = 0, ignored_2 = 0, next_to_last = 0, quad_count = 0, screen_quad_list_entry = 0, vc_lens_flare = 0, vc_lens_flare_2 = 0, vc_lens_flare_3 = 0, vc_lens_flare_handle = 0, viewport_bottom = 0, viewport_height = 0, viewport_left = 0, viewport_left_2 = 0, viewport_right = 0, viewport_top = 0, viewport_top_2 = 0, viewport_width = 0, viewport_width_2 = 0;
+	uint32_t camera = 0, camera_position = 0, colour = 0, colour_alpha = 0, eax = 0, ebx = 0, ecx = 0, element = 0, element_3 = 0, element_offset = 0, element_offset_2 = 0, element_offset_3 = 0, faded_colour = 0, flare = 0, forward = 0, frame = 0, half_height = 0, half_width = 0, i = 0, ignored = 0, next_to_last = 0, quad_count = 0, screen_quad_list_entry = 0, vc_lens_flare = 0, vc_lens_flare_2 = 0, vc_lens_flare_3 = 0, vc_lens_flare_handle = 0, viewport_bottom = 0, viewport_height = 0, viewport_left = 0, viewport_left_2 = 0, viewport_right = 0, viewport_top = 0, viewport_top_2 = 0, viewport_width = 0, viewport_width_2 = 0;
 	uint32_t element_4 = 0;
 	float stack = 0;
 	float forward_y = 0, forward_z = 0;
@@ -494,7 +492,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 						local->at_0.f = (float)(double)(int32_t)local->at_14;
 						stack = (float)(double)(int32_t)local->at_74;
 						element_4 = element_offset_2 + vc_lens_flare_2 + 0x20u;
-						QuadDrawClipped(element_4, float_to_bits(stack), local->at_0.u, &ignored, &ecx, &ignored_2);
+						QuadDrawClipped(element_4, float_to_bits(stack), local->at_0.u, &ignored, &ecx);
 					}
 				}
 				else
@@ -535,7 +533,7 @@ void LensFlareDraw(uint32_t handle, uint32_t view, uint32_t *p_eax, uint32_t *p_
 			local->at_0.f = (float)(double)(int32_t)local->at_14;
 			stack = (float)(double)(int32_t)local->at_74;
 			element_4 = element_offset + vc_lens_flare_2 + 0x20u;
-			QuadDrawClipped(element_4, float_to_bits(stack), local->at_0.u, &ignored, &ecx, &ignored_2);
+			QuadDrawClipped(element_4, float_to_bits(stack), local->at_0.u, &ignored, &ecx);
 		}
 		quad_count = ScreenQuadListCount;
 		i++;
@@ -586,7 +584,7 @@ uint32_t vcLensFlare_Load(uint32_t handle, uint32_t file, uint32_t version, uint
 void vcLensFlare_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcLensFlare_Create(g_edx);
+	g_eax = vcLensFlare_Create();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -597,7 +595,7 @@ void vcLensFlare_Create_entry(void)
 void vcLensFlare_Destroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcLensFlare_Destroy(g_edx, ARG32(1));
+	g_eax = vcLensFlare_Destroy(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

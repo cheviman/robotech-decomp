@@ -12,11 +12,10 @@
 
 /* Makes a gcComponent: 4 bytes, one word for the handle of its one object, 0 at first. gcAIData uses it
    too. */
-uint32_t gcComponent_Create(uint32_t edx)
+uint32_t gcComponent_Create(void)
 {
 	uint32_t component = 0;
 
-	g_edx = edx;
 	x86_call(crt_calloc, 0x000D6F79u, 2, 1u, 4u);
 	component = g_eax;
 	MEM32(component) = 0u;
@@ -24,11 +23,10 @@ uint32_t gcComponent_Create(uint32_t edx)
 }
 
 /* Frees a gcComponent. gcAIData uses it too. */
-uint32_t gcComponent_Destroy(uint32_t edx, uint32_t component)
+uint32_t gcComponent_Destroy(uint32_t component)
 {
 	uint32_t eax = 0;
 
-	g_edx = edx;
 	x86_call(crt_free, 0x000D6F9Au, 1, component);
 	eax = g_eax;
 	return eax;
@@ -50,11 +48,11 @@ uint32_t gcComponent_Collect(uint32_t object, uint32_t changed, uint32_t list)
    when there is one, sends it message 0 down its tree (NodeSendMoved). Hands back 1. */
 uint32_t gcComponent_Load(uint32_t file, uint32_t out)
 {
-	uint32_t ignored = 0, object_handle = 0;
+	uint32_t object_handle = 0;
 	uint32_t out_2 = 0;
 
 	out_2 = out;
-	GameObjectLoad(file, &object_handle, &ignored);
+	object_handle = GameObjectLoad(file);
 	gcComponent_object_handle(out_2) = object_handle;
 	if (object_handle != 0u)
 		NodeSendMoved(object_handle);
@@ -71,7 +69,7 @@ uint32_t gcComponent_GetSize(void)
 void gcComponent_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = gcComponent_Create(g_edx);
+	g_eax = gcComponent_Create();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -82,7 +80,7 @@ void gcComponent_Create_entry(void)
 void gcComponent_Destroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = gcComponent_Destroy(g_edx, ARG32(1));
+	g_eax = gcComponent_Destroy(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

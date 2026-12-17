@@ -14,7 +14,7 @@
    handle. */
 uint32_t PlayerProximityTrigger_Load(uint32_t file, uint32_t type, uint32_t version)
 {
-	uint32_t box_min = 0, file_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, object_handle = 0, player_proximity_trigger = 0, trigger_handle = 0, version_2 = 0;
+	uint32_t box_min = 0, file_2 = 0, ignored = 0, object = 0, object_handle = 0, player_proximity_trigger = 0, trigger_handle = 0, version_2 = 0;
 	uint32_t trigger_handle_3 = 0;
 	double f0 = 0;
 
@@ -27,12 +27,12 @@ uint32_t PlayerProximityTrigger_Load(uint32_t file, uint32_t type, uint32_t vers
 		return object_handle;
 	if (trigger_handle != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(trigger_handle, &object, &ignored, &ignored_2);
+		GameObjectFromHandle(trigger_handle, &object, &ignored);
 		player_proximity_trigger = object;
 	}
 	else
 		player_proximity_trigger = GameObjectLastObject;
-	FileReadTriples(file_2, player_proximity_trigger + 0x40u, 1u, &ignored_3, &ignored_2);
+	FileReadTriples(file_2, player_proximity_trigger + 0x40u, 1u);
 	vcFileReadU32(file_2, player_proximity_trigger + 0x4Cu);
 	if ((int32_t)version_2 >= 1)
 	{
@@ -122,7 +122,7 @@ typedef volatile struct
 void PlayerProximityTriggerUpdate(uint32_t trigger, uint32_t data)
 {
 	PlayerProximityTriggerUpdate_Locals *local = NULL;
-	uint32_t alive = 0, box_center = 0, box_center_2 = 0, box_offset = 0, entity = 0, entity_box_position = 0, entity_position = 0, facing_y = 0, facing_z = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, last_handle = 0, local_position = 0, offset_left = 0, offset_right = 0, pitch = 0, player = 0, player_handle = 0, player_handle_3 = 0, point = 0, resolved_object = 0, rotated_offset = 0, sphere_offset = 0, within_cone = 0;
+	uint32_t alive = 0, box_center = 0, box_center_2 = 0, box_offset = 0, entity = 0, entity_box_position = 0, entity_position = 0, facing_y = 0, facing_z = 0, frame = 0, ignored = 0, ignored_2 = 0, last_handle = 0, local_position = 0, offset_left = 0, offset_right = 0, pitch = 0, player = 0, player_handle = 0, player_handle_3 = 0, point = 0, resolved_object = 0, rotated_offset = 0, sphere_offset = 0, within_cone = 0;
 	uint32_t data_2 = 0;
 	double box_heading = 0, dot = 0, f0 = 0, f1 = 0, ignored64 = 0, radius = 0, t1 = 0, t2 = 0, t3 = 0;
 
@@ -138,7 +138,7 @@ void PlayerProximityTriggerUpdate(uint32_t trigger, uint32_t data)
 		g_esp = g_esp + 0x60u;
 		return;
 	}
-	ObjectHandleIsAlive(player_handle, &alive, &ignored, &ignored_2);
+	ObjectHandleIsAlive(player_handle, &alive, &ignored);
 	if (alive == 0u)
 	{
 		TriggerStateReply_state(data_2) = Trigger_state(trigger);
@@ -149,7 +149,7 @@ void PlayerProximityTriggerUpdate(uint32_t trigger, uint32_t data)
 	last_handle = GameObjectLastHandle;
 	if (player_handle_3 != last_handle)
 	{
-		GameObjectFromHandle(player_handle_3, &player, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle_3, &player, &ignored);
 		player_handle_3 = Players(0);
 		last_handle = GameObjectLastHandle;
 		resolved_object = GameObjectLastObject;
@@ -162,10 +162,10 @@ void PlayerProximityTriggerUpdate(uint32_t trigger, uint32_t data)
 	if (Player_entity_handle(player) != last_handle)
 	{
 		if (player_handle_3 != last_handle)
-			GameObjectFromHandle(player_handle_3, &player, &ignored, &ignored_2);
+			GameObjectFromHandle(player_handle_3, &player, &ignored);
 		else
 			player = resolved_object;
-		GameObjectFromHandle(Player_entity_handle(player), &entity, &ignored, &ignored_2);
+		GameObjectFromHandle(Player_entity_handle(player), &entity, &ignored);
 		resolved_object = entity;
 	}
 	if (resolved_object == 0u)
@@ -185,7 +185,7 @@ void PlayerProximityTriggerUpdate(uint32_t trigger, uint32_t data)
 			local->at_24 = MEM32(resolved_object + 0x38u);
 			local->facing_y = facing_y;
 			local->facing_z = facing_z;
-			VectorNormalize(frame + 0x30u, &ignored_3, &ignored64);
+			VectorNormalize(frame + 0x30u, &ignored_2, &ignored64);
 			if (PlayerProximityTrigger_flat(trigger) != 0u)
 			{
 				local->at_34 = 0u;
@@ -246,7 +246,7 @@ void PlayerProximityTriggerUpdate(uint32_t trigger, uint32_t data)
 		local->at_3C[6] = 0u;
 		local->at_3C[7] = 0u;
 		local->at_3C[8] = 0x3F800000u;
-		MatrixSetHeadingPitch(frame + 0x3Cu, float_to_bits((float)x87_round(box_heading * -1.0)), pitch, &ignored_3, &ignored);
+		MatrixSetHeadingPitch(frame + 0x3Cu, float_to_bits((float)x87_round(box_heading * -1.0)), pitch, &ignored_2, &ignored);
 		box_center_2 = trigger + 0x7Cu;
 		entity_box_position = resolved_object + 8u;
 		box_center = box_center_2;
@@ -343,7 +343,7 @@ void PlayerProximityTrigger_Register(uint32_t family)
    handle. */
 uint32_t EntityProximityTrigger_Load(uint32_t file, uint32_t type, uint32_t version)
 {
-	uint32_t entity_proximity_trigger = 0, file_2 = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object = 0, object_handle = 0, object_handle_2 = 0, player_stand_in_entity_node_handle = 0, version_2 = 0;
+	uint32_t entity_proximity_trigger = 0, file_2 = 0, ignored = 0, object = 0, object_handle = 0, object_handle_2 = 0, player_stand_in_entity_node_handle = 0, version_2 = 0;
 
 	version_2 = version;
 	file_2 = file;
@@ -353,12 +353,12 @@ uint32_t EntityProximityTrigger_Load(uint32_t file, uint32_t type, uint32_t vers
 		return object_handle;
 	if (object_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(object_handle_2, &object, &ignored, &ignored_2);
+		GameObjectFromHandle(object_handle_2, &object, &ignored);
 		entity_proximity_trigger = object;
 	}
 	else
 		entity_proximity_trigger = GameObjectLastObject;
-	FileReadTriples(file_2, entity_proximity_trigger + 0x44u, 1u, &ignored_3, &ignored_2);
+	FileReadTriples(file_2, entity_proximity_trigger + 0x44u, 1u);
 	vcFileReadU32(file_2, entity_proximity_trigger + 0x50u);
 	if ((int32_t)version_2 >= 1)
 	{
@@ -373,7 +373,7 @@ uint32_t EntityProximityTrigger_Load(uint32_t file, uint32_t type, uint32_t vers
 		MEMF(entity_proximity_trigger + 0x7Cu) = (float)x87_round(x87_round(FLOAT_AT(entity_proximity_trigger + 0x64u) + FLOAT_AT(entity_proximity_trigger + 0x58u)) * 0.5);
 		MEMF(entity_proximity_trigger + 0x80u) = (float)x87_round(x87_round(FLOAT_AT(entity_proximity_trigger + 0x68u) + FLOAT_AT(entity_proximity_trigger + 0x5Cu)) * 0.5);
 	}
-	GameObjectLoad(file_2, &object_handle, &ignored_2);
+	object_handle = GameObjectLoad(file_2);
 	MEM32(entity_proximity_trigger + 0x40u) = object_handle;
 	if ((int32_t)version_2 < 3 && object_handle != 0u && (object_handle & 0x7C0000u) != 0x2C0000u)
 	{
@@ -388,12 +388,12 @@ uint32_t EntityProximityTrigger_Load(uint32_t file, uint32_t type, uint32_t vers
    SpawnLevelQuotaTrigger. */
 uint32_t TriggerCollectWithWatchedNode(uint32_t trigger_handle, uint32_t changed)
 {
-	uint32_t all_changed = 0, changed_2 = 0, ignored = 0, ignored_2 = 0, trigger = 0, trigger_changed = 0, trigger_changed_kept = 0, watching_trigger = 0, watching_trigger_handle = 0;
+	uint32_t all_changed = 0, changed_2 = 0, ignored = 0, trigger = 0, trigger_changed = 0, trigger_changed_kept = 0, watching_trigger = 0, watching_trigger_handle = 0;
 
 	watching_trigger_handle = trigger_handle;
 	if (watching_trigger_handle != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(watching_trigger_handle, &watching_trigger, &ignored, &ignored_2);
+		GameObjectFromHandle(watching_trigger_handle, &watching_trigger, &ignored);
 		trigger = watching_trigger;
 	}
 	else
@@ -461,7 +461,7 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 {
 	EntityProximityTriggerUpdate_Locals *local = NULL;
 	uint8_t state_bits = 0;
-	uint32_t box_center = 0, box_max = 0, box_min = 0, box_offset = 0, box_offset_left = 0, box_offset_right = 0, ecx = 0, edi = 0, entity_type = 0, entries_made = 0, entry_handle = 0, frame = 0, game_object_family = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, next_type_index = 0, object = 0, offset_left = 0, offset_right = 0, pitch = 0, point = 0, position_out = 0, shorter = 0, sphere_offset = 0, trigger_center = 0, watched = 0, watched_box_offset = 0, watched_box_position = 0, watched_position = 0, watched_sphere_offset = 0;
+	uint32_t box_center = 0, box_max = 0, box_min = 0, box_offset = 0, box_offset_left = 0, box_offset_right = 0, ecx = 0, edi = 0, entity_type = 0, entries_made = 0, entry_handle = 0, frame = 0, game_object_family = 0, i = 0, ignored = 0, ignored_2 = 0, next_type_index = 0, object = 0, offset_left = 0, offset_right = 0, pitch = 0, point = 0, position_out = 0, shorter = 0, sphere_offset = 0, trigger_center = 0, watched = 0, watched_box_offset = 0, watched_box_position = 0, watched_position = 0, watched_sphere_offset = 0;
 	uint32_t entries_made_2 = 0, stack = 0, stack_5C = 0, stack_60 = 0, stack_64 = 0, proximity_trigger_2 = 0, data_2 = 0;
 	uint32_t t5 = 0;
 	double box_heading = 0, f0 = 0, f1 = 0, f2 = 0, radius = 0, t1 = 0, t2 = 0, t3 = 0, t4 = 0;
@@ -534,7 +534,7 @@ void EntityProximityTriggerUpdate(uint32_t proximity_trigger, uint32_t data)
 						{
 							if (entry_handle != GameObjectLastHandle)
 							{
-								GameObjectFromHandle(entry_handle, &object, &ignored_2, &ignored_3);
+								GameObjectFromHandle(entry_handle, &object, &ignored_2);
 								ecx = object;
 							}
 							else
@@ -847,7 +847,7 @@ uint32_t OnWeaponHitTrigger_StateMachineTail(uint32_t answered)
 /* Reads an object of the OnWeaponHitTrigger type from a file (GameObjectLoad). Hands back its handle. */
 uint32_t OnWeaponHitTrigger_Load(uint32_t file, uint32_t type)
 {
-	uint32_t file_2 = 0, ignored = 0, ignored_2 = 0, object = 0, object_handle = 0, object_handle_2 = 0, on_weapon_hit_trigger = 0, weapon_kind = 0;
+	uint32_t file_2 = 0, ignored = 0, object = 0, object_handle = 0, object_handle_2 = 0, on_weapon_hit_trigger = 0, weapon_kind = 0;
 
 	file_2 = file;
 	object_handle = BooleanTrigger_Load(file_2, type);
@@ -856,12 +856,12 @@ uint32_t OnWeaponHitTrigger_Load(uint32_t file, uint32_t type)
 		return object_handle;
 	if (object_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(object_handle_2, &object, &ignored, &ignored_2);
+		GameObjectFromHandle(object_handle_2, &object, &ignored);
 		on_weapon_hit_trigger = object;
 	}
 	else
 		on_weapon_hit_trigger = GameObjectLastObject;
-	GameObjectLoad(file_2, &object_handle, &ignored_2);
+	object_handle = GameObjectLoad(file_2);
 	weapon_kind = on_weapon_hit_trigger + 0x44u;
 	MEM32(on_weapon_hit_trigger + 0x40u) = object_handle;
 	vcFileReadU32(file_2, weapon_kind);
@@ -899,8 +899,6 @@ uint32_t OnWeaponHitTrigger_Register(uint32_t family)
    GameObjectRegisterFamily. */
 void TriggerFamilyRegister(void)
 {
-	uint32_t ignored = 0, ignored_2 = 0;
-
 	x86_rep_stos32(TriggerFamily_VA, 0u, 0x86u);
 	GameObjectFamily_name(TriggerFamily_VA) = TriggerText_VA;
 	GameObjectFamily_startup(TriggerFamily_VA) = 0u;
@@ -923,7 +921,7 @@ void TriggerFamilyRegister(void)
 	EntityToEntityProximityTrigger_Register(TriggerFamily_VA);
 	OnRandomValueTrigger_Register(TriggerFamily_VA);
 	HasLOSTrigger_Register(TriggerFamily_VA);
-	GameObjectRegisterFamily(8u, TriggerFamily_VA, &ignored, &ignored_2);
+	GameObjectRegisterFamily(8u, TriggerFamily_VA);
 }
 
 /* Calls DoNothing once for each of the trigger family's sixteen registered types. */
@@ -975,12 +973,12 @@ void TriggerInitialize(uint32_t handle, uint32_t trigger, uint32_t data)
    owner's list with GameObjectListRemove and adding it with GameObjectListAdd. */
 void TriggerSetOwner(uint32_t trigger_handle, uint32_t owner)
 {
-	uint32_t ignored = 0, ignored_2 = 0, owner_2 = 0, trigger = 0, trigger_2 = 0, trigger_handle_2 = 0;
+	uint32_t ignored = 0, owner_2 = 0, trigger = 0, trigger_2 = 0, trigger_handle_2 = 0;
 
 	trigger_handle_2 = trigger_handle;
 	if (trigger_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(trigger_handle_2, &trigger, &ignored, &ignored_2);
+		GameObjectFromHandle(trigger_handle_2, &trigger, &ignored);
 		trigger_2 = trigger;
 	}
 	else
@@ -1023,7 +1021,7 @@ typedef volatile struct
 uint32_t BooleanTrigger_Load(uint32_t trigger_file, uint32_t trigger_type)
 {
 	BooleanTrigger_Load_Locals *local = NULL;
-	uint32_t frame = 0, i = 0, ignored = 0, ignored_2 = 0, object = 0, object_handle = 0, object_handle_2 = 0, trigger = 0, trigger_file_2 = 0;
+	uint32_t frame = 0, i = 0, ignored = 0, object = 0, object_handle = 0, object_handle_2 = 0, trigger = 0, trigger_file_2 = 0;
 	uint32_t trigger_type_2 = 0;
 
 	g_esp = g_esp - 0x14u;
@@ -1048,7 +1046,7 @@ uint32_t BooleanTrigger_Load(uint32_t trigger_file, uint32_t trigger_type)
 	}
 	if (object_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(object_handle_2, &object, &ignored_2, &ignored);
+		GameObjectFromHandle(object_handle_2, &object, &ignored);
 		trigger = object;
 	}
 	else
@@ -1064,7 +1062,7 @@ uint32_t BooleanTrigger_Load(uint32_t trigger_file, uint32_t trigger_type)
 	}
 	for (;;)
 	{
-		GameObjectLoad(trigger_file_2, &object_handle, &ignored);
+		object_handle = GameObjectLoad(trigger_file_2);
 		if (object_handle == 0u)
 			break;
 		GameObjectListAdd(object_handle_2, object_handle);
@@ -1083,12 +1081,12 @@ uint32_t BooleanTrigger_Load(uint32_t trigger_file, uint32_t trigger_type)
    but EntityProximityTrigger's, SpawnLevelQuotaTrigger's and Trigger 5's. */
 uint32_t Trigger_Collect(uint32_t trigger_handle, uint32_t changed)
 {
-	uint32_t any_changed = 0, changed_2 = 0, changed_3 = 0, ignored = 0, ignored_2 = 0, listed_handle = 0, listed_trigger = 0, trigger = 0, trigger_handle_2 = 0;
+	uint32_t any_changed = 0, changed_2 = 0, changed_3 = 0, ignored = 0, listed_handle = 0, listed_trigger = 0, trigger = 0, trigger_handle_2 = 0;
 
 	trigger_handle_2 = trigger_handle;
 	any_changed = 0u;
 	if (trigger_handle_2 != GameObjectLastHandle)
-		GameObjectFromHandle(trigger_handle_2, &trigger, &ignored, &ignored_2);
+		GameObjectFromHandle(trigger_handle_2, &trigger, &ignored);
 	else
 		trigger = GameObjectLastObject;
 	if (trigger != 0u)
@@ -1101,7 +1099,7 @@ uint32_t Trigger_Collect(uint32_t trigger_handle, uint32_t changed)
 		{
 			if (listed_handle != GameObjectLastHandle)
 			{
-				GameObjectFromHandle(listed_handle, &trigger, &ignored, &ignored_2);
+				GameObjectFromHandle(listed_handle, &trigger, &ignored);
 				listed_trigger = trigger;
 			}
 			else
@@ -1119,12 +1117,12 @@ uint32_t Trigger_Collect(uint32_t trigger_handle, uint32_t changed)
    parent's type is 7. */
 void TriggerDestroyTree(uint32_t root_handle)
 {
-	uint32_t ebx = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, next_listed = 0, owner = 0, owner_family = 0, owner_trigger = 0, previous_listed = 0, trigger = 0, trigger_2 = 0, trigger_handle = 0, trigger_handle_3 = 0;
+	uint32_t ebx = 0, ignored = 0, ignored_2 = 0, next_listed = 0, owner = 0, owner_family = 0, owner_trigger = 0, previous_listed = 0, trigger = 0, trigger_2 = 0, trigger_handle = 0, trigger_handle_3 = 0;
 
 	trigger_handle = root_handle;
 	if (trigger_handle != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(trigger_handle, &trigger, &ignored, &ignored_2);
+		GameObjectFromHandle(trigger_handle, &trigger, &ignored);
 		trigger_2 = trigger;
 	}
 	else
@@ -1134,7 +1132,7 @@ void TriggerDestroyTree(uint32_t root_handle)
 	{
 		do
 		{
-			GameObjectDestroy(Trigger_first_listed(trigger_2), &ignored_3, &ignored, &ignored_2);
+			GameObjectDestroy(Trigger_first_listed(trigger_2), &ignored_2, &ignored);
 		} while (Trigger_first_listed(trigger_2) != ebx);
 	}
 	owner = Trigger_owner(trigger_2);
@@ -1150,7 +1148,7 @@ void TriggerDestroyTree(uint32_t root_handle)
 		return;
 	}
 	if (owner != GameObjectLastHandle)
-		GameObjectFromHandle(owner, &owner_trigger, &ignored, &ignored_2);
+		GameObjectFromHandle(owner, &owner_trigger, &ignored);
 	else
 		owner_trigger = GameObjectLastObject;
 	if (MEM32(owner_trigger + 0x34u) == trigger_handle)
@@ -1164,7 +1162,7 @@ void TriggerDestroyTree(uint32_t root_handle)
 	if (previous_listed != ebx)
 	{
 		if (previous_listed != GameObjectLastHandle)
-			GameObjectFromHandle(previous_listed, &trigger, &ignored, &ignored_2);
+			GameObjectFromHandle(previous_listed, &trigger, &ignored);
 		else
 			trigger = GameObjectLastObject;
 		Trigger_next_listed(trigger) = Trigger_next_listed(trigger_2);
@@ -1180,7 +1178,7 @@ void TriggerDestroyTree(uint32_t root_handle)
 	}
 	if (next_listed != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(next_listed, &trigger, &ignored, &ignored_2);
+		GameObjectFromHandle(next_listed, &trigger, &ignored);
 		Trigger_previous_listed(trigger) = Trigger_previous_listed(trigger_2);
 		Trigger_owner(trigger_2) = ebx;
 		Trigger_next_listed(trigger_2) = ebx;
@@ -1252,7 +1250,7 @@ void TriggerInitializeTargetHandles(uint32_t data, uint32_t trigger, uint32_t en
    otherwise. */
 void HasLOSTriggerEvaluate(uint32_t trigger, uint32_t data)
 {
-	uint32_t eax = 0, has_los_trigger = 0, i = 0, ignored = 0, ignored_2 = 0, member_cursor = 0, member_entity = 0, member_handle = 0, own_part = 0, own_part_2 = 0, watcher = 0, watcher_2 = 0, watcher_entity = 0, watcher_family = 0;
+	uint32_t eax = 0, has_los_trigger = 0, i = 0, ignored = 0, member_cursor = 0, member_entity = 0, member_handle = 0, own_part = 0, own_part_2 = 0, watcher = 0, watcher_2 = 0, watcher_entity = 0, watcher_family = 0;
 
 	has_los_trigger = trigger;
 	TriggerStateReply_state(data) = Trigger_state(has_los_trigger);
@@ -1302,7 +1300,7 @@ void HasLOSTriggerEvaluate(uint32_t trigger, uint32_t data)
 				if (member_handle != 0u)
 				{
 					if (member_handle != GameObjectLastHandle)
-						GameObjectFromHandle(member_handle, &member_entity, &ignored, &ignored_2);
+						GameObjectFromHandle(member_handle, &member_entity, &ignored);
 					else
 						member_entity = GameObjectLastObject;
 					if (member_entity != 0u && MEM32(member_entity + 0x1A0u) != 0u && MEM16(member_entity + 0x1A4u) != 0u)
@@ -1329,7 +1327,7 @@ void HasLOSTriggerEvaluate(uint32_t trigger, uint32_t data)
 		return;
 	}
 	if (watcher != GameObjectLastHandle)
-		GameObjectFromHandle(watcher, &watcher_entity, &ignored, &ignored_2);
+		GameObjectFromHandle(watcher, &watcher_entity, &ignored);
 	else
 		watcher_entity = GameObjectLastObject;
 	if (watcher_entity == i)
@@ -1399,7 +1397,7 @@ uint32_t HasLOSTrigger_StateMachine(uint32_t entry, uint32_t object, uint32_t st
 /* Reads an object of the HasLOSTrigger type from a file (GameObjectLoad). Hands back its handle. */
 uint32_t HasLOSTrigger_Load(uint32_t file, uint32_t type)
 {
-	uint32_t file_2 = 0, has_los_trigger = 0, ignored = 0, ignored_2 = 0, object = 0, object_handle = 0, object_handle_2 = 0;
+	uint32_t file_2 = 0, has_los_trigger = 0, ignored = 0, object = 0, object_handle = 0, object_handle_2 = 0;
 
 	file_2 = file;
 	object_handle = BooleanTrigger_Load(file_2, type);
@@ -1408,14 +1406,14 @@ uint32_t HasLOSTrigger_Load(uint32_t file, uint32_t type)
 		return object_handle;
 	if (object_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(object_handle_2, &object, &ignored, &ignored_2);
+		GameObjectFromHandle(object_handle_2, &object, &ignored);
 		has_los_trigger = object;
 	}
 	else
 		has_los_trigger = GameObjectLastObject;
-	GameObjectLoad(file_2, &object_handle, &ignored_2);
+	object_handle = GameObjectLoad(file_2);
 	MEM32(has_los_trigger + 0x40u) = object_handle;
-	GameObjectLoad(file_2, &object_handle, &ignored_2);
+	object_handle = GameObjectLoad(file_2);
 	MEM32(has_los_trigger + 0x44u) = object_handle;
 	return object_handle_2;
 }
@@ -1517,7 +1515,7 @@ uint32_t OnRandomValueTrigger_StateMachine(uint32_t entry, uint32_t object, uint
 /* Reads an object of the OnRandomValueTrigger type from a file (GameObjectLoad). Hands back its handle. */
 uint32_t OnRandomValueTrigger_Load(uint32_t file, uint32_t type)
 {
-	uint32_t file_2 = 0, ignored = 0, ignored_2 = 0, object = 0, object_handle = 0, object_handle_2 = 0;
+	uint32_t file_2 = 0, ignored = 0, object = 0, object_handle = 0, object_handle_2 = 0;
 
 	file_2 = file;
 	object_handle = BooleanTrigger_Load(file_2, type);
@@ -1529,7 +1527,7 @@ uint32_t OnRandomValueTrigger_Load(uint32_t file, uint32_t type)
 		vcFileReadU32(file_2, GameObjectLastObject + 0x40u);
 		return object_handle_2;
 	}
-	GameObjectFromHandle(object_handle_2, &object, &ignored_2, &ignored);
+	GameObjectFromHandle(object_handle_2, &object, &ignored);
 	vcFileReadU32(file_2, object + 0x40u);
 	return object_handle_2;
 }
@@ -1580,7 +1578,7 @@ void EntityToEntityProximityTriggerInit(uint32_t data, uint32_t trigger, uint32_
    its handle. */
 uint32_t EntityToEntityProximityTrigger_Load(uint32_t file, uint32_t type)
 {
-	uint32_t entity_to_entity_proximity_trigger = 0, file_2 = 0, ignored = 0, ignored_2 = 0, object = 0, object_handle = 0, object_handle_2 = 0;
+	uint32_t entity_to_entity_proximity_trigger = 0, file_2 = 0, ignored = 0, object = 0, object_handle = 0, object_handle_2 = 0;
 
 	file_2 = file;
 	object_handle = BooleanTrigger_Load(file_2, type);
@@ -1589,14 +1587,14 @@ uint32_t EntityToEntityProximityTrigger_Load(uint32_t file, uint32_t type)
 		return object_handle;
 	if (object_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(object_handle_2, &object, &ignored, &ignored_2);
+		GameObjectFromHandle(object_handle_2, &object, &ignored);
 		entity_to_entity_proximity_trigger = object;
 	}
 	else
 		entity_to_entity_proximity_trigger = GameObjectLastObject;
-	GameObjectLoad(file_2, &object_handle, &ignored_2);
+	object_handle = GameObjectLoad(file_2);
 	MEM32(entity_to_entity_proximity_trigger + 0x40u) = object_handle;
-	GameObjectLoad(file_2, &object_handle, &ignored_2);
+	object_handle = GameObjectLoad(file_2);
 	MEM32(entity_to_entity_proximity_trigger + 0x44u) = object_handle;
 	vcFileReadU32(file_2, entity_to_entity_proximity_trigger + 0x48u);
 	return object_handle_2;
@@ -1613,7 +1611,7 @@ typedef volatile struct
 void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proximity_trigger)
 {
 	EntityToEntityProximityTrigger_CheckProximity_Locals *local = NULL;
-	uint32_t alive_count = 0, classified = 0, ebp = 0, entity_to_entity_proximity_trigger = 0, first = 0, first_entity = 0, first_group_entity = 0, first_group_handle = 0, first_group_next = 0, first_group_slot = 0, frame = 0, group_member = 0, group_member_handle = 0, group_member_slot = 0, i = 0, ignored = 0, ignored_2 = 0, lone_entity = 0, lone_structure = 0, members_entity = 0, members_handle = 0, members_slot = 0, object = 0, own_part = 0, own_part_2 = 0, pair_entity = 0, pair_kind = 0, pair_structure = 0, second = 0, second_entity = 0, second_group_entity = 0, second_group_handle = 0, second_group_slot = 0;
+	uint32_t alive_count = 0, classified = 0, ebp = 0, entity_to_entity_proximity_trigger = 0, first = 0, first_entity = 0, first_group_entity = 0, first_group_handle = 0, first_group_next = 0, first_group_slot = 0, frame = 0, group_member = 0, group_member_handle = 0, group_member_slot = 0, i = 0, ignored = 0, lone_entity = 0, lone_structure = 0, members_entity = 0, members_handle = 0, members_slot = 0, object = 0, own_part = 0, own_part_2 = 0, pair_entity = 0, pair_kind = 0, pair_structure = 0, second = 0, second_entity = 0, second_group_entity = 0, second_group_handle = 0, second_group_slot = 0;
 	uint32_t own_part_3 = 0, stack = 0, proximity_trigger_2 = 0;
 	float stack_18 = 0;
 	double distance = 0, dot = 0;
@@ -1655,14 +1653,14 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 		first = EntityToEntityProximityTrigger_first(entity_to_entity_proximity_trigger);
 		if (first != GameObjectLastHandle)
 		{
-			GameObjectFromHandle(first, &object, &ignored, &ignored_2);
+			GameObjectFromHandle(first, &object, &ignored);
 			first_entity = object;
 		}
 		else
 			first_entity = GameObjectLastObject;
 		second = EntityToEntityProximityTrigger_second(entity_to_entity_proximity_trigger);
 		if (second != GameObjectLastHandle)
-			GameObjectFromHandle(second, &second_entity, &ignored, &ignored_2);
+			GameObjectFromHandle(second, &second_entity, &ignored);
 		else
 			second_entity = GameObjectLastObject;
 		if (first_entity == ebp || second_entity == ebp)
@@ -1695,14 +1693,14 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 		first = EntityToEntityProximityTrigger_first(entity_to_entity_proximity_trigger);
 		if (first != GameObjectLastHandle)
 		{
-			GameObjectFromHandle(first, &object, &ignored, &ignored_2);
+			GameObjectFromHandle(first, &object, &ignored);
 			pair_entity = object;
 		}
 		else
 			pair_entity = GameObjectLastObject;
 		second = EntityToEntityProximityTrigger_second(entity_to_entity_proximity_trigger);
 		if (second != GameObjectLastHandle)
-			GameObjectFromHandle(second, &pair_structure, &ignored, &ignored_2);
+			GameObjectFromHandle(second, &pair_structure, &ignored);
 		else
 			pair_structure = GameObjectLastObject;
 		if (pair_entity == ebp || pair_structure == ebp)
@@ -1741,7 +1739,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 		first = EntityToEntityProximityTrigger_first(entity_to_entity_proximity_trigger);
 		if (first != GameObjectLastHandle)
 		{
-			GameObjectFromHandle(first, &object, &ignored, &ignored_2);
+			GameObjectFromHandle(first, &object, &ignored);
 			lone_entity = object;
 		}
 		else
@@ -1760,7 +1758,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 			{
 				group_member_handle = MEM32(group_member_slot);
 				if (group_member_handle != GameObjectLastHandle)
-					GameObjectFromHandle(group_member_handle, &group_member, &ignored, &ignored_2);
+					GameObjectFromHandle(group_member_handle, &group_member, &ignored);
 				else
 					group_member = GameObjectLastObject;
 				if (group_member != 0u)
@@ -1803,7 +1801,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 		first = EntityToEntityProximityTrigger_first(entity_to_entity_proximity_trigger);
 		if (first != GameObjectLastHandle)
 		{
-			GameObjectFromHandle(first, &object, &ignored, &ignored_2);
+			GameObjectFromHandle(first, &object, &ignored);
 			lone_structure = object;
 		}
 		else
@@ -1822,7 +1820,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 			{
 				members_handle = MEM32(members_slot);
 				if (members_handle != GameObjectLastHandle)
-					GameObjectFromHandle(members_handle, &members_entity, &ignored, &ignored_2);
+					GameObjectFromHandle(members_handle, &members_entity, &ignored);
 				else
 					members_entity = GameObjectLastObject;
 				if (members_entity != 0u)
@@ -1886,7 +1884,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 				first_group_handle = MEM32(first_group_slot);
 				if (first_group_handle != GameObjectLastHandle)
 				{
-					GameObjectFromHandle(first_group_handle, &object, &ignored, &ignored_2);
+					GameObjectFromHandle(first_group_handle, &object, &ignored);
 					first_group_entity = object;
 				}
 				else
@@ -1899,7 +1897,7 @@ void EntityToEntityProximityTrigger_CheckProximity(uint32_t data, uint32_t proxi
 					{
 						second_group_handle = MEM32(second_group_slot);
 						if (second_group_handle != GameObjectLastHandle)
-							GameObjectFromHandle(second_group_handle, &second_group_entity, &ignored, &ignored_2);
+							GameObjectFromHandle(second_group_handle, &second_group_entity, &ignored);
 						else
 							second_group_entity = GameObjectLastObject;
 						VectorSubtract(frame, first_group_entity + 8u, second_group_entity + 8u);
@@ -2032,7 +2030,7 @@ uint32_t OnAITargetTrigger_StateMachine(uint32_t entry, uint32_t object, uint32_
 /* Reads an object of the OnAITargetTrigger type from a file (GameObjectLoad). Hands back its handle. */
 uint32_t OnAITargetTrigger_Load(uint32_t file, uint32_t type)
 {
-	uint32_t file_2 = 0, ignored = 0, ignored_2 = 0, object = 0, object_handle = 0, object_handle_2 = 0, on_ai_target_trigger = 0, target_type = 0;
+	uint32_t file_2 = 0, ignored = 0, object = 0, object_handle = 0, object_handle_2 = 0, on_ai_target_trigger = 0, target_type = 0;
 
 	file_2 = file;
 	object_handle = BooleanTrigger_Load(file_2, type);
@@ -2041,16 +2039,16 @@ uint32_t OnAITargetTrigger_Load(uint32_t file, uint32_t type)
 		return object_handle;
 	if (object_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(object_handle_2, &object, &ignored, &ignored_2);
+		GameObjectFromHandle(object_handle_2, &object, &ignored);
 		on_ai_target_trigger = object;
 	}
 	else
 		on_ai_target_trigger = GameObjectLastObject;
 	target_type = on_ai_target_trigger + 0x4Cu;
 	vcFileReadU32(file_2, target_type);
-	GameObjectLoad(file_2, &object_handle, &ignored_2);
+	object_handle = GameObjectLoad(file_2);
 	MEM32(on_ai_target_trigger + 0x40u) = object_handle;
-	GameObjectLoad(file_2, &object_handle, &ignored_2);
+	object_handle = GameObjectLoad(file_2);
 	MEM32(on_ai_target_trigger + 0x44u) = object_handle;
 	if ((int32_t)MEM32(target_type) >= 0)
 		MEM32(on_ai_target_trigger + 0x44u) = 0u;
@@ -2290,7 +2288,7 @@ uint32_t KeyValCompareTrigger_StateMachine(uint32_t entry, uint32_t object, uint
 /* Reads an object of the KeyValCompareTrigger type from a file (GameObjectLoad). Hands back its handle. */
 uint32_t KeyValCompareTrigger_Load(uint32_t file, uint32_t type)
 {
-	uint32_t file_2 = 0, ignored = 0, ignored_2 = 0, key_val_compare_trigger = 0, object = 0, object_handle = 0, object_handle_2 = 0;
+	uint32_t file_2 = 0, ignored = 0, key_val_compare_trigger = 0, object = 0, object_handle = 0, object_handle_2 = 0;
 
 	file_2 = file;
 	object_handle = BooleanTrigger_Load(file_2, type);
@@ -2299,7 +2297,7 @@ uint32_t KeyValCompareTrigger_Load(uint32_t file, uint32_t type)
 		return object_handle;
 	if (object_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(object_handle_2, &object, &ignored, &ignored_2);
+		GameObjectFromHandle(object_handle_2, &object, &ignored);
 		key_val_compare_trigger = object;
 	}
 	else
@@ -2432,7 +2430,7 @@ uint32_t SpawnLevelQuotaTrigger_StateMachine(uint32_t entry, uint32_t object, ui
    handle. */
 uint32_t SpawnLevelQuotaTrigger_Load(uint32_t file, uint32_t type)
 {
-	uint32_t file_2 = 0, ignored = 0, ignored_2 = 0, object = 0, object_handle = 0, object_handle_2 = 0, spawn_level_quota_trigger = 0;
+	uint32_t file_2 = 0, ignored = 0, object = 0, object_handle = 0, object_handle_2 = 0, spawn_level_quota_trigger = 0;
 
 	file_2 = file;
 	object_handle = BooleanTrigger_Load(file_2, type);
@@ -2441,12 +2439,12 @@ uint32_t SpawnLevelQuotaTrigger_Load(uint32_t file, uint32_t type)
 		return object_handle;
 	if (object_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(object_handle_2, &object, &ignored, &ignored_2);
+		GameObjectFromHandle(object_handle_2, &object, &ignored);
 		spawn_level_quota_trigger = object;
 	}
 	else
 		spawn_level_quota_trigger = GameObjectLastObject;
-	GameObjectLoad(file_2, &object_handle, &ignored_2);
+	object_handle = GameObjectLoad(file_2);
 	MEM32(spawn_level_quota_trigger + 0x40u) = object_handle;
 	vcFileReadU32(file_2, spawn_level_quota_trigger + 0x44u);
 	return object_handle_2;
@@ -2490,7 +2488,7 @@ void ItemHeldTriggerConstruct(uint32_t data, uint32_t handle, uint32_t trigger, 
 void ItemHeldTriggerUpdate(uint32_t trigger, uint32_t data)
 {
 	uint32_t zero = 0;
-	uint32_t alive = 0, carrying = 0, ignored = 0, ignored_2 = 0, item_handle = 0, last_handle = 0, player = 0, player_2 = 0, player_entity = 0, player_handle = 0, player_handle_3 = 0;
+	uint32_t alive = 0, carrying = 0, ignored = 0, item_handle = 0, last_handle = 0, player = 0, player_2 = 0, player_entity = 0, player_handle = 0, player_handle_3 = 0;
 	uint32_t trigger_2 = 0;
 
 	player_handle = Players(0);
@@ -2499,7 +2497,7 @@ void ItemHeldTriggerUpdate(uint32_t trigger, uint32_t data)
 		TriggerStateReply_state(data) = Trigger_state(trigger);
 		return;
 	}
-	ObjectHandleIsAlive(player_handle, &alive, &ignored, &ignored_2);
+	ObjectHandleIsAlive(player_handle, &alive, &ignored);
 	if (alive == 0u)
 	{
 		TriggerStateReply_state(data) = Trigger_state(trigger);
@@ -2509,7 +2507,7 @@ void ItemHeldTriggerUpdate(uint32_t trigger, uint32_t data)
 	last_handle = GameObjectLastHandle;
 	if (player_handle_3 != last_handle)
 	{
-		GameObjectFromHandle(player_handle_3, &player, &ignored, &ignored_2);
+		GameObjectFromHandle(player_handle_3, &player, &ignored);
 		player_handle_3 = Players(0);
 		last_handle = GameObjectLastHandle;
 		player_2 = GameObjectLastObject;
@@ -2522,10 +2520,10 @@ void ItemHeldTriggerUpdate(uint32_t trigger, uint32_t data)
 	if (Player_entity_handle(player) != last_handle)
 	{
 		if (player_handle_3 != last_handle)
-			GameObjectFromHandle(player_handle_3, &player, &ignored, &ignored_2);
+			GameObjectFromHandle(player_handle_3, &player, &ignored);
 		else
 			player = player_2;
-		GameObjectFromHandle(Player_entity_handle(player), &player_entity, &ignored, &ignored_2);
+		GameObjectFromHandle(Player_entity_handle(player), &player_entity, &ignored);
 	}
 	else
 		player_entity = player_2;
@@ -2591,7 +2589,7 @@ uint32_t ItemHeldTrigger_StateMachine(uint32_t entry, uint32_t object, uint32_t 
 /* Reads an object of the ItemHeldTrigger type from a file (GameObjectLoad). Hands back its handle. */
 uint32_t ItemHeldTrigger_Load(uint32_t file, uint32_t type, uint32_t version)
 {
-	uint32_t file_2 = 0, ignored = 0, ignored_2 = 0, item_held_trigger = 0, object = 0, object_handle = 0, object_handle_2 = 0, version_2 = 0;
+	uint32_t file_2 = 0, ignored = 0, item_held_trigger = 0, object = 0, object_handle = 0, object_handle_2 = 0, version_2 = 0;
 
 	version_2 = version;
 	file_2 = file;
@@ -2601,7 +2599,7 @@ uint32_t ItemHeldTrigger_Load(uint32_t file, uint32_t type, uint32_t version)
 		return object_handle;
 	if (object_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(object_handle_2, &object, &ignored, &ignored_2);
+		GameObjectFromHandle(object_handle_2, &object, &ignored);
 		item_held_trigger = object;
 	}
 	else
@@ -2611,7 +2609,7 @@ uint32_t ItemHeldTrigger_Load(uint32_t file, uint32_t type, uint32_t version)
 		MEM32(item_held_trigger + 0x40u) = 0u;
 		return object_handle_2;
 	}
-	GameObjectLoad(file_2, &object_handle, &ignored_2);
+	object_handle = GameObjectLoad(file_2);
 	MEM32(item_held_trigger + 0x40u) = object_handle;
 	return object_handle_2;
 }
@@ -2677,7 +2675,7 @@ void BooleanORTriggerStateEvaluate(uint32_t trigger_handle, uint32_t game_object
 		if (answered != 0u)
 		{
 			if (trigger_handle_2 != GameObjectLastHandle)
-				GameObjectFromHandle(trigger_handle_2, &trigger_3, &ignored, &ignored_2);
+				GameObjectFromHandle(trigger_handle_2, &trigger_3, &ignored);
 			else
 				trigger_3 = GameObjectLastObject;
 			flags = (uint8_t)Trigger_flags(trigger_3);
@@ -2691,7 +2689,7 @@ void BooleanORTriggerStateEvaluate(uint32_t trigger_handle, uint32_t game_object
 				break;
 		}
 		if (trigger_handle_2 != GameObjectLastHandle)
-			GameObjectFromHandle(trigger_handle_2, &trigger_3, &ignored, &ignored_2);
+			GameObjectFromHandle(trigger_handle_2, &trigger_3, &ignored);
 		else
 			trigger_3 = GameObjectLastObject;
 		trigger_handle_2 = Trigger_next_listed(trigger_3);
@@ -2809,7 +2807,7 @@ void EntityHealthTriggerStateInit(uint32_t data, uint32_t trigger, uint32_t entr
    at esi+0x2C into the caller's arg2. */
 void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 {
-	uint32_t eax = 0, entity = 0, entity_handle = 0, hit_points = 0, ignored = 0, ignored_2 = 0, item = 0, object_2 = 0, own_part = 0, player = 0, player_entity_handle = 0, structure = 0, valid = 0, watched = 0, watched_family = 0, watched_gone = 0;
+	uint32_t eax = 0, entity = 0, entity_handle = 0, hit_points = 0, ignored = 0, item = 0, object_2 = 0, own_part = 0, player = 0, player_entity_handle = 0, structure = 0, valid = 0, watched = 0, watched_family = 0, watched_gone = 0;
 	uint32_t stack = 0, stack_8 = 0;
 	double f0 = 0;
 
@@ -2836,13 +2834,13 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 				{
 					if (watched_family != 6u)
 						return;
-					ItemIsAlive(watched, &eax, &ignored, &ignored_2);
+					ItemIsAlive(watched, &eax, &ignored);
 					if (eax != 0u)
 					{
 						watched = EntityHealthTrigger_watched(object);
 						if (watched != GameObjectLastHandle)
 						{
-							GameObjectFromHandle(watched, &object_2, &ignored, &ignored_2);
+							GameObjectFromHandle(watched, &object_2, &ignored);
 							item = object_2;
 						}
 						else
@@ -3050,7 +3048,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 			}
 			if (watched != GameObjectLastHandle)
 			{
-				GameObjectFromHandle(watched, &object_2, &ignored, &ignored_2);
+				GameObjectFromHandle(watched, &object_2, &ignored);
 				structure = object_2;
 			}
 			else
@@ -3215,7 +3213,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 		}
 		if (watched != GameObjectLastHandle)
 		{
-			GameObjectFromHandle(watched, &object_2, &ignored, &ignored_2);
+			GameObjectFromHandle(watched, &object_2, &ignored);
 			player = object_2;
 		}
 		else
@@ -3296,7 +3294,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 		player_entity_handle = MEM32(player + 0x44u);
 		if (player_entity_handle != GameObjectLastHandle)
 		{
-			GameObjectFromHandle(player_entity_handle, &object_2, &ignored, &ignored_2);
+			GameObjectFromHandle(player_entity_handle, &object_2, &ignored);
 			entity = object_2;
 		}
 		else
@@ -3463,7 +3461,7 @@ void EntityHealthTrigger_CheckCondition(uint32_t object, uint32_t data)
 	watched = EntityHealthTrigger_watched(object);
 	if (watched != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(watched, &object_2, &ignored, &ignored_2);
+		GameObjectFromHandle(watched, &object_2, &ignored);
 		entity = object_2;
 	}
 	else
@@ -3596,7 +3594,7 @@ uint32_t EntityHealthTrigger_StateMachine(uint32_t entry, uint32_t object, uint3
 /* Reads an object of the EntityHealthTrigger type from a file (GameObjectLoad). Hands back its handle. */
 uint32_t EntityHealthTrigger_Load(uint32_t file, uint32_t type, uint32_t version)
 {
-	uint32_t entity_health_trigger = 0, file_2 = 0, ignored = 0, ignored_2 = 0, object = 0, object_handle = 0, percent = 0, version_2 = 0, watched_object = 0;
+	uint32_t entity_health_trigger = 0, file_2 = 0, ignored = 0, object = 0, object_handle = 0, percent = 0, version_2 = 0, watched_object = 0;
 	uint32_t object_handle_3 = 0;
 	float stack = 0;
 	double f0 = 0, max_hit_points = 0;
@@ -3609,7 +3607,7 @@ uint32_t EntityHealthTrigger_Load(uint32_t file, uint32_t type, uint32_t version
 		return object_handle;
 	if (object_handle != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(object_handle, &object, &ignored, &ignored_2);
+		GameObjectFromHandle(object_handle, &object, &ignored);
 		entity_health_trigger = object;
 	}
 	else
@@ -3617,7 +3615,7 @@ uint32_t EntityHealthTrigger_Load(uint32_t file, uint32_t type, uint32_t version
 	percent = entity_health_trigger + 0x44u;
 	vcFileReadU32(file_2, percent);
 	vcFileReadU32(file_2, entity_health_trigger + 0x48u);
-	GameObjectLoad(file_2, &object_handle, &ignored_2);
+	object_handle = GameObjectLoad(file_2);
 	MEM32(entity_health_trigger + 0x40u) = object_handle;
 	if ((int32_t)version_2 >= 1)
 		return object_handle_3;
@@ -3627,7 +3625,7 @@ uint32_t EntityHealthTrigger_Load(uint32_t file, uint32_t type, uint32_t version
 		return object_handle_3;
 	}
 	if (object_handle != GameObjectLastHandle)
-		GameObjectFromHandle(object_handle, &watched_object, &ignored, &ignored_2);
+		GameObjectFromHandle(object_handle, &watched_object, &ignored);
 	else
 		watched_object = GameObjectLastObject;
 	if (watched_object == 0u)
@@ -3823,7 +3821,7 @@ uint32_t SpawnStateTrigger_StateMachine(uint32_t entry, uint32_t object, uint32_
    back its handle. */
 uint32_t SpawnStateTrigger_Load(uint32_t file, uint32_t type, uint32_t version)
 {
-	uint32_t file_2 = 0, ignored = 0, ignored_2 = 0, object = 0, object_handle = 0, object_handle_2 = 0, spawn_state_trigger = 0, version_2 = 0;
+	uint32_t file_2 = 0, ignored = 0, object = 0, object_handle = 0, object_handle_2 = 0, spawn_state_trigger = 0, version_2 = 0;
 
 	version_2 = version;
 	file_2 = file;
@@ -3833,13 +3831,13 @@ uint32_t SpawnStateTrigger_Load(uint32_t file, uint32_t type, uint32_t version)
 		return object_handle;
 	if (object_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(object_handle_2, &object, &ignored, &ignored_2);
+		GameObjectFromHandle(object_handle_2, &object, &ignored);
 		spawn_state_trigger = object;
 	}
 	else
 		spawn_state_trigger = GameObjectLastObject;
 	vcFileReadU32(file_2, spawn_state_trigger + 0x48u);
-	GameObjectLoad(file_2, &object_handle, &ignored_2);
+	object_handle = GameObjectLoad(file_2);
 	MEM32(spawn_state_trigger + 0x40u) = object_handle;
 	if ((int32_t)version_2 > 0)
 		vcFileReadU32(file_2, spawn_state_trigger + 0x44u);
@@ -3888,7 +3886,7 @@ void OnTimeTrigger_Init(uint32_t data, uint32_t trigger, uint32_t entry, uint32_
    and calling the trigger state transition functions. */
 void OnTimeTrigger_Update(uint32_t data, uint32_t trigger)
 {
-	uint32_t at_least = 0, component = 0, ignored = 0, ignored_2 = 0, mission_timer = 0, object_group_component_handle = 0, owner = 0, timer_slot = 0;
+	uint32_t at_least = 0, component = 0, ignored = 0, mission_timer = 0, object_group_component_handle = 0, owner = 0, timer_slot = 0;
 
 	timer_slot = OnTimeTrigger_timer(trigger);
 	TriggerStateReply_state(data) = Trigger_state(trigger);
@@ -3901,13 +3899,13 @@ void OnTimeTrigger_Update(uint32_t data, uint32_t trigger)
 			if (object_group_component_handle != GameObjectLastHandle)
 			{
 				object_group_component_handle = TriggerFindComponent(Trigger_owner(trigger));
-				GameObjectFromHandle(object_group_component_handle, &component, &ignored, &ignored_2);
+				GameObjectFromHandle(object_group_component_handle, &component, &ignored);
 			}
 			else
 				component = GameObjectLastObject;
 		}
 		else if (owner != GameObjectLastHandle)
-			GameObjectFromHandle(owner, &component, &ignored, &ignored_2);
+			GameObjectFromHandle(owner, &component, &ignored);
 		else
 			component = GameObjectLastObject;
 		if (component != 0u)
@@ -3984,7 +3982,7 @@ uint32_t OnTimeTrigger_StateMachine(uint32_t entry, uint32_t object, uint32_t st
 /* Reads an object of the OnTimeTrigger type from a file (GameObjectLoad). Hands back its handle. */
 uint32_t OnTimeTrigger_Load(uint32_t file, uint32_t type, uint32_t version)
 {
-	uint32_t file_2 = 0, ignored = 0, ignored_2 = 0, object = 0, object_handle = 0, object_handle_2 = 0, on_time_trigger = 0, version_2 = 0;
+	uint32_t file_2 = 0, ignored = 0, object = 0, object_handle = 0, object_handle_2 = 0, on_time_trigger = 0, version_2 = 0;
 
 	version_2 = version;
 	file_2 = file;
@@ -4006,7 +4004,7 @@ uint32_t OnTimeTrigger_Load(uint32_t file, uint32_t type, uint32_t version)
 		vcFileReadU32(file_2, on_time_trigger + 0x4Cu);
 		return object_handle_2;
 	}
-	GameObjectFromHandle(object_handle_2, &object, &ignored, &ignored_2);
+	GameObjectFromHandle(object_handle_2, &object, &ignored);
 	on_time_trigger = object;
 	vcFileReadU32(file_2, on_time_trigger + 0x40u);
 	vcFileReadU32(file_2, on_time_trigger + 0x44u);
@@ -4131,7 +4129,7 @@ uint32_t ObjectiveStateTrigger_StateMachine(uint32_t entry, uint32_t object, uin
 uint32_t ObjectiveStateTrigger_Load(uint32_t file, uint32_t type, uint32_t version)
 {
 	uint32_t zero = 0;
-	uint32_t file_2 = 0, ignored = 0, ignored_2 = 0, object = 0, object_handle = 0, object_handle_2 = 0, objective_state_trigger = 0, succeeded = 0;
+	uint32_t file_2 = 0, ignored = 0, object = 0, object_handle = 0, object_handle_2 = 0, objective_state_trigger = 0, succeeded = 0;
 	uint32_t version_2 = 0;
 
 	version_2 = version;
@@ -4155,7 +4153,7 @@ uint32_t ObjectiveStateTrigger_Load(uint32_t file, uint32_t type, uint32_t versi
 		vcFileReadU32(file_2, objective_state_trigger + 0x48u);
 		return object_handle_2;
 	}
-	GameObjectFromHandle(object_handle_2, &object, &ignored, &ignored_2);
+	GameObjectFromHandle(object_handle_2, &object, &ignored);
 	objective_state_trigger = object;
 	vcFileReadU32(file_2, objective_state_trigger + 0x40u);
 	succeeded = objective_state_trigger + 0x44u;
@@ -4214,7 +4212,7 @@ void BooleanANDTrigger_Update(uint32_t trigger_handle, uint32_t game_object_entr
 		if (answered != 0u)
 		{
 			if (trigger_handle_2 != GameObjectLastHandle)
-				GameObjectFromHandle(trigger_handle_2, &trigger_3, &ignored, &ignored_2);
+				GameObjectFromHandle(trigger_handle_2, &trigger_3, &ignored);
 			else
 				trigger_3 = GameObjectLastObject;
 			flags = (uint8_t)Trigger_flags(trigger_3);
@@ -4228,7 +4226,7 @@ void BooleanANDTrigger_Update(uint32_t trigger_handle, uint32_t game_object_entr
 				break;
 		}
 		if (trigger_handle_2 != GameObjectLastHandle)
-			GameObjectFromHandle(trigger_handle_2, &trigger_3, &ignored, &ignored_2);
+			GameObjectFromHandle(trigger_handle_2, &trigger_3, &ignored);
 		else
 			trigger_3 = GameObjectLastObject;
 		trigger_handle_2 = Trigger_next_listed(trigger_3);

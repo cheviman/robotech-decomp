@@ -17,7 +17,7 @@
 void VersusCheckMatchEnd(uint32_t *p_match_over, uint32_t *p_ecx)
 {
 	uint32_t ecx = *p_ecx;
-	uint32_t alive = 0, entity_handle = 0, ignored = 0, ignored_2 = 0, player_handle = 0, stat_value = 0;
+	uint32_t alive = 0, entity_handle = 0, ignored = 0, player_handle = 0, stat_value = 0;
 	uint32_t entity_handle_3 = 0;
 
 	if (PlayerCount >= 2)
@@ -39,7 +39,7 @@ void VersusCheckMatchEnd(uint32_t *p_match_over, uint32_t *p_ecx)
 				entity_handle = 0u;
 			else if (player_handle != GameObjectLastHandle)
 			{
-				GameObjectFromHandle(player_handle, p_match_over, &ecx, &ignored);
+				GameObjectFromHandle(player_handle, p_match_over, &ecx);
 				entity_handle = Player_entity_handle(*p_match_over);
 			}
 			else
@@ -58,7 +58,7 @@ void VersusCheckMatchEnd(uint32_t *p_match_over, uint32_t *p_ecx)
 				entity_handle = 0u;
 			else if (player_handle != GameObjectLastHandle)
 			{
-				GameObjectFromHandle(player_handle, p_match_over, &ignored_2, &ignored);
+				GameObjectFromHandle(player_handle, p_match_over, &ignored);
 				entity_handle = Player_entity_handle(*p_match_over);
 			}
 			else
@@ -82,10 +82,10 @@ void VersusCheckMatchEnd(uint32_t *p_match_over, uint32_t *p_ecx)
 	}
 	player_handle = Players(0);
 	if (player_handle != GameObjectLastHandle)
-		GameObjectFromHandle(player_handle, p_match_over, &ecx, &ignored);
+		GameObjectFromHandle(player_handle, p_match_over, &ecx);
 	else
 		*p_match_over = GameObjectLastObject;
-	ObjectHandleIsAlive(Player_entity_handle(*p_match_over), &alive, &ecx, &ignored);
+	ObjectHandleIsAlive(Player_entity_handle(*p_match_over), &alive, &ecx);
 	if (alive != 0u)
 	{
 		*p_match_over = 0u;
@@ -101,21 +101,21 @@ void VersusCheckMatchEnd(uint32_t *p_match_over, uint32_t *p_ecx)
    ObjectHandleIsAlive. */
 uint32_t VersusCheckMatchEndSinglePlayer(void)
 {
-	uint32_t alive = 0, ignored = 0, ignored_2 = 0, player = 0, player_handle = 0;
+	uint32_t alive = 0, ignored = 0, player = 0, player_handle = 0;
 
 	player_handle = Players(0);
 	if (player_handle != GameObjectLastHandle)
 	{
 		g_esp = g_esp - 4u;
 		MEM32(g_esp) = player_handle;
-		GameObjectFromHandle(MEM32(g_esp), &player, &ignored, &ignored_2);
+		GameObjectFromHandle(MEM32(g_esp), &player, &ignored);
 		g_esp = g_esp + 4u;
 	}
 	else
 		player = GameObjectLastObject;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = MEM32(player + 0x44u);
-	ObjectHandleIsAlive(MEM32(g_esp), &alive, &ignored, &ignored_2);
+	ObjectHandleIsAlive(MEM32(g_esp), &alive, &ignored);
 	g_esp = g_esp + 4u;
 	if (alive != 0u)
 	{
@@ -130,15 +130,15 @@ uint32_t VersusCheckMatchEndSinglePlayer(void)
    the same end as VersusCheckMatchEndSinglePlayer. */
 uint32_t VersusCheckMatchEndSinglePlayerFromHandle(uint32_t player_handle)
 {
-	uint32_t alive = 0, ignored = 0, ignored_2 = 0, player = 0;
+	uint32_t alive = 0, ignored = 0, player = 0;
 
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = player_handle;
-	GameObjectFromHandle(MEM32(g_esp), &player, &ignored, &ignored_2);
+	GameObjectFromHandle(MEM32(g_esp), &player, &ignored);
 	g_esp = g_esp + 4u;
 	g_esp = g_esp - 4u;
 	MEM32(g_esp) = MEM32(player + 0x44u);
-	ObjectHandleIsAlive(MEM32(g_esp), &alive, &ignored, &ignored_2);
+	ObjectHandleIsAlive(MEM32(g_esp), &alive, &ignored);
 	g_esp = g_esp + 4u;
 	if (alive != 0u)
 	{
@@ -155,14 +155,14 @@ uint32_t VersusCheckMatchEndSinglePlayerFromHandle(uint32_t player_handle)
    the option off it leaves the fog as it is. */
 uint32_t VersusFogSet(void)
 {
-	uint32_t eax = 0, fog_colour = 0, ignored = 0, level_fog_end = 0;
+	uint32_t eax = 0, fog_colour = 0, level_fog_end = 0;
 	uint32_t jump_target = 0;
 	double f0 = 0, t1 = 0;
 
 	eax = gcLevelObject;
 	if (eax == 0u || PlayerCount < 2)
 		return eax;
-	vcObjectCacheResolve(&eax, &ignored);
+	eax = vcObjectCacheResolve(eax);
 	f0 = (double)VersusHighFogDistance;
 	t1 = 0.0f;
 	eax = (eax & ~0xFFFFu) | (uint16_t)x87_status(f0, t1, 0u);

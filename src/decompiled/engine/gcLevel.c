@@ -20,7 +20,7 @@ typedef volatile struct
    keeps: near_plane 3, far_plane 5000, white object_color and vertex_color, bounds_inset_b 500,
    failure_voice_set -1, and a scene box of 100000 each way (LevelCreateSceneBounds). It becomes
    gcLevelObject, and DemoPlaybackActive is cleared. Hands back the record. */
-uint32_t gcLevel_Create(uint32_t edx, uint32_t level_handle)
+uint32_t gcLevel_Create(uint32_t level_handle)
 {
 	gcLevel_Create_Locals *local = NULL;
 	uint32_t allocated = 0, frame = 0, gc_level = 0, object_color_ptr = 0, result_level = 0, vertex_color_ptr = 0;
@@ -30,7 +30,6 @@ uint32_t gcLevel_Create(uint32_t edx, uint32_t level_handle)
 	frame = g_esp;
 	local = (gcLevel_Create_Locals *)XBOX_PTR(frame);
 	level_handle_2 = level_handle;
-	g_edx = edx;
 	x86_call(crt_calloc, 0x00026D73u, 2, 1u, 0x1E4u);
 	allocated = g_eax;
 	gc_level = allocated;
@@ -80,18 +79,17 @@ uint32_t gcLevel_Create(uint32_t edx, uint32_t level_handle)
 
 /* Frees a level: destroys the objects of its level (gcLevel.root_objects), lets go of the object types
    it used (LevelReleaseObjectTypes) and of its file_object, clears gcLevelObject and frees the record. */
-uint32_t gcLevel_Destroy(uint32_t edx, uint32_t level_object)
+uint32_t gcLevel_Destroy(uint32_t level_object)
 {
 	uint32_t free_result = 0, gc_level = 0, ignored = 0, ignored_2 = 0, root_objects = 0;
 
 	gc_level = level_object;
 	root_objects = gcLevel_root_objects(gc_level);
 	if (root_objects != 0u)
-		GameObjectDestroy(root_objects, &ignored, &ignored_2, &edx);
-	edx = LevelReleaseObjectTypes(gc_level, edx);
+		GameObjectDestroy(root_objects, &ignored, &ignored_2);
+	LevelReleaseObjectTypes(gc_level);
 	vcObjectRelease(gcLevel_file_object(gc_level));
 	gcLevelObject = 0u;
-	g_edx = edx;
 	x86_call(crt_free, 0x00026EB4u, 1, gc_level);
 	free_result = g_eax;
 	return free_result;
@@ -136,14 +134,14 @@ typedef volatile struct
    (LevelMusic) by name, makes the level's objects (GameObjectLoad) and sets the fog and the gravity.
    Then puts the Nodes in the scene's trees, resets the stats and, outside a gameplay level
    (GameplayLevelOn 0), sets flags of the named scene object. Hands back 1. */
-uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32_t version, uint32_t level_record)
+uint32_t gcLevel_Load(uint32_t level_handle, uint32_t file, uint32_t version, uint32_t level_record)
 {
 	gcLevel_Load_Locals *local = NULL;
-	uint32_t bounds_inset_a_ptr = 0, bounds_inset_b_ptr = 0, chosen_music_name = 0, corner = 0, date = 0, date_ptr = 0, entries_made = 0, entry_handle = 0, esi = 0, failure_voice_set_ptr = 0, file_object = 0, file_version = 0, frame = 0, gc_level = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, ignored_4 = 0, level_file = 0, level_music = 0, level_object_handle = 0, music_name = 0, node_handle = 0, node_handle_2 = 0, node_vc_object = 0, object_name = 0, object_type = 0, object_type_ptr = 0, old_music = 0, root_object = 0, root_objects = 0, root_objects_2 = 0, suffix = 0, types_left = 0, unused_after_object_types_ptr = 0;
+	uint32_t bounds_inset_a_ptr = 0, bounds_inset_b_ptr = 0, chosen_music_name = 0, corner = 0, date = 0, date_ptr = 0, entries_made = 0, entry_handle = 0, esi = 0, failure_voice_set_ptr = 0, file_object = 0, file_version = 0, frame = 0, gc_level = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, level_file = 0, level_music = 0, level_object_handle = 0, music_name = 0, node_handle = 0, node_handle_2 = 0, node_vc_object = 0, object_name = 0, object_type = 0, object_type_ptr = 0, old_music = 0, root_object = 0, root_objects = 0, root_objects_2 = 0, suffix = 0, types_left = 0, unused_after_object_types_ptr = 0;
 	uint32_t stack_B4 = 0, gravity_2 = 0, world_size = 0, level_record_2 = 0, version_2 = 0, file_3 = 0, level_handle_2 = 0;
 	float stack_B0 = 0;
 	uint32_t t4 = 0, t5 = 0;
-	float level = 0, level_file_bounds_max = 0, level_file_bounds_max_2 = 0, level_file_bounds_min = 0, level_file_bounds_min_2 = 0;
+	float level_bounds_inset_b = 0, level_file_bounds_max = 0, level_file_bounds_max_2 = 0, level_file_bounds_max_3 = 0, level_file_bounds_min = 0, level_file_bounds_min_2 = 0;
 	double t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0xACu;
@@ -157,7 +155,7 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 	esi = 0u;
 	if (old_music != 0u)
 	{
-		MusicRelease(old_music, &ignored, &edx);
+		MusicRelease(old_music);
 		vcObjectRelease(LevelMusic);
 		LevelMusic = esi;
 		vcObjectReleaseQueued();
@@ -193,28 +191,28 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 	vcFileReadU32(level_file, gc_level + 0x30u);
 	vcFileReadU32(level_file, gc_level + 0x34u);
 	vcFileReadU32(level_file, gc_level + 0x38u);
-	FileReadTriples(level_file, gc_level + 8u, 1u, &ignored, &ignored_3);
-	FileReadTriples(level_file, gc_level + 0x18u, 1u, &ignored, &ignored_3);
+	FileReadTriples(level_file, gc_level + 8u, 1u);
+	FileReadTriples(level_file, gc_level + 0x18u, 1u);
 	vcFileReadU32(level_file, gc_level + 0x14u);
 	if (file_version != 0u)
 	{
 		local->at_0[0] = 0x47C35000u;
 		local->at_0[1] = 0x47C35000u;
 		local->at_0[2] = 0x47C35000u;
-		FileReadTriples(level_file, frame + 0x1Cu, 1u, &ignored, &ignored_3);
-		FileReadTriples(level_file, frame + 0x10u, 1u, &ignored, &ignored_3);
+		FileReadTriples(level_file, frame + 0x1Cu, 1u);
+		FileReadTriples(level_file, frame + 0x10u, 1u);
 		LevelCreateSceneBoundsResolved(level_object_handle, frame + 0x1Cu, frame + 0x10u);
 		level_file_bounds_min = local->at_1C[1];
 		level_file_bounds_min_2 = local->at_1C[2];
 		LevelFileBoundsMin(0) = local->at_1C[0];
 		level_file_bounds_max = local->at_10[0];
 		LevelFileBoundsMin(1) = level_file_bounds_min;
-		level = local->at_10[1];
+		level_file_bounds_max_2 = local->at_10[1];
 		LevelFileBoundsMin(2) = level_file_bounds_min_2;
-		level_file_bounds_max_2 = local->at_10[2];
+		level_file_bounds_max_3 = local->at_10[2];
 		LevelFileBoundsMax(0) = level_file_bounds_max;
-		LevelFileBoundsMax(1) = level;
-		LevelFileBoundsMax(2) = level_file_bounds_max_2;
+		LevelFileBoundsMax(1) = level_file_bounds_max_2;
+		LevelFileBoundsMax(2) = level_file_bounds_max_3;
 		corner = frame + 0x1Cu;
 		t1 = x87_round(FLOAT_AT(corner + 8u) * FLOAT_AT(corner + 8u));
 		local->at_C.f = (float)x87_round(sqrt(x87_round(t1 + x87_round(x87_round(FLOAT_AT(corner + 4u) * FLOAT_AT(corner + 4u)) + x87_round(FLOAT_AT(corner) * FLOAT_AT(corner))))));
@@ -277,10 +275,10 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 		vcFileReadU32(level_file, bounds_inset_a_ptr);
 		bounds_inset_b_ptr = gc_level + 0x118u;
 		vcFileReadU32(level_file, bounds_inset_b_ptr);
-		level = MEMF(bounds_inset_b_ptr);
+		level_bounds_inset_b = MEMF(bounds_inset_b_ptr);
 		file_version = version_2;
 		LevelBoundsInsetA = MEMF(bounds_inset_a_ptr);
-		LevelBoundsInsetB = level;
+		LevelBoundsInsetB = level_bounds_inset_b;
 	}
 	if (file_version >= 0xCu)
 		vcFileReadU32(level_file, gc_level + 0x11Cu);
@@ -342,12 +340,12 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 	LevelFogColor = gcLevel_fog_color(gc_level);
 	LevelNearPlane = gcLevel_near_plane(gc_level);
 	LevelFarPlane = gcLevel_far_plane(gc_level);
-	GameObjectLoad(level_file, &root_objects, &ignored_3);
+	root_objects = GameObjectLoad(level_file);
 	gcLevel_root_objects(gc_level) = root_objects;
 	if (root_objects != 0u)
 	{
 		if (root_objects != GameObjectLastHandle)
-			GameObjectFromHandle(root_objects, &root_object, &ignored_2, &ignored_3);
+			GameObjectFromHandle(root_objects, &root_object, &ignored_2);
 		else
 			root_object = GameObjectLastObject;
 		root_objects_2 = gcLevel_root_objects(gc_level);
@@ -410,7 +408,7 @@ uint32_t gcLevel_Load(uint32_t edx, uint32_t level_handle, uint32_t file, uint32
 		if (node_handle_2 != 0u)
 		{
 			NodeSetVisible(gc_level, node_handle_2, 0u);
-			NodeSetCollidable(node_handle_2, 0u, &ignored, &ignored_4);
+			NodeSetCollidable(node_handle_2, 0u, &ignored, &ignored_3);
 		}
 	}
 	g_esp = g_esp + 0xACu;
@@ -472,7 +470,7 @@ void gcLevel_Register(void)
 void gcLevel_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = gcLevel_Create(g_edx, ARG32(0));
+	g_eax = gcLevel_Create(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -483,7 +481,7 @@ void gcLevel_Create_entry(void)
 void gcLevel_Destroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = gcLevel_Destroy(g_edx, ARG32(1));
+	g_eax = gcLevel_Destroy(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -511,7 +509,7 @@ void gcLevel_GetSize_entry(void)
 void gcLevel_Load_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = gcLevel_Load(g_edx, ARG32(0), ARG32(1), ARG32(2), ARG32(3));
+	g_eax = gcLevel_Load(ARG32(0), ARG32(1), ARG32(2), ARG32(3));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

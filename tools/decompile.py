@@ -62,12 +62,14 @@ from decompiler.gotos import GotoError                                          
 from v60 import ir                                                       # noqa: E402
 from x86 import arguments, disassembler, function, lift, recompiled      # noqa: E402
 from x86 import emit                                                     # noqa: E402
+from x86 import library_abi                                              # noqa: E402
 from x86.driver import Analysis, Flow, NoNames, call_results, called_from_outside, calls_of, classify  # noqa: E402
 from x86.driver import deep, describe, entry_text, outside_signatures, outside_summary               # noqa: E402
 from x86.driver import overlapping_slots, targets_of, typed_accesses, with_jit                       # noqa: E402
 from x86.emit import REGISTER_GLOBALS                                    # noqa: E402
 from x86.profile import ARG0, ARGUMENTS, EAX, FLOAT0, FRAME, NAMES, X86         # noqa: E402
 
+import callee_counts                                                     # noqa: E402
 import decompiled_c                                                      # noqa: E402
 import hand_functions                                                    # noqa: E402
 import symbols                                                           # noqa: E402
@@ -75,6 +77,7 @@ import symbols                                                           # noqa:
 GAME_CODE_END = 0x00147000    # the game's and the engine's code; past it the C runtime and XAPI
 NOT_FUNCTIONS = hand_functions.NOT_FUNCTIONS    # entries that are no function (tools/hand_functions.py)
 REPO = os.path.dirname(TOOLS)
+XDK_CONVENTIONS = os.path.join(REPO, "symbols", "xdk_symbols.json")   # the XDK's (library_abi.py)
 BUILD_DIR = os.path.join(REPO, "src", "decompiled")
 DECOMPILED_JSON = os.path.join(REPO, "analysis", "decompiled_functions.json")
 DECOMPILED_SIGNATURES = os.path.join(REPO, "analysis", "decompiled_signatures.json")
@@ -276,6 +279,8 @@ def site_count(program, caller, return_address, summary):
         call = next((instruction for instruction in instructions.values()
                      if instruction.next == return_address and instruction.flow == disassembler.FLOW_CALL), None)
         words = recompiled.dropped_at_once(instructions, call) if call is not None else None
+    if words is None:
+        words = callee_counts.said(program, caller, return_address)     # by the C written by hand
     return words if words is not None and words >= summary.arguments else None
 
 
@@ -633,9 +638,14 @@ def analyse(quiet=False, for_build=False, refused=frozenset()):
         except arguments.Straddles as problem:
             raise SystemExit(str(problem))
         spent("the arguments")
+        # a library's function as the game's compiler called it: its registers by its convention (library_abi.py)
+        known = library_abi.conventions(XDK_CONVENTIONS)
+        compiled = lambda real: library_abi.as_compiled(summaries.found[real], library_abi.takes(
+            real, names.get(real, ""), known)) if library_abi.is_library(real, of_subject, names.get(real, "")) \
+            else summaries.found[real]
         float_returns = {target for target in outside_counts
                          if builder.x87.effect(aliases.get(target, target)) == (0, 1)}
-        flow = Flow(built, Analysis(), {target: outside_summary(summaries.found[aliases.get(target, target)], count,
+        flow = Flow(built, Analysis(), {target: outside_summary(compiled(aliases.get(target, target)), count,
                                                                 target in float_returns)
                                         for target, count in outside_counts.items()})
         flow.float_returns = float_returns
@@ -1144,6 +1154,7 @@ def analysis_key(for_build, refused):
     own = open(os.path.abspath(__file__), encoding="utf-8").read()
     digest.update(own[:own.index("\ndef pointer_fields(")].encode())
     paths = [os.path.join(tools, "hand_functions.py"), os.path.join(tools, "symbols.py")]
+    paths += [os.path.join(tools, "callee_counts.py"), XDK_CONVENTIONS]
     for folder in (("console", "x86"), ("core", "decompiler"), ("core", "v60")):
         paths += sorted(glob.glob(os.path.join(tools, *folder, "*.py")))
     paths += [disassembler.XBE, disassembler.ANALYSIS_JSON, disassembler.FUNCTIONS, ICALL_SITES, MANUAL,

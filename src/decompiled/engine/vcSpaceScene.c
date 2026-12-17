@@ -12,32 +12,27 @@
 
 /* The vcSpaceScene class create: a record of 0xC bytes with no material, and the vertex buffer the space
    background is drawn from (SpaceSceneCreateVertexBuffer). */
-uint32_t vcSpaceScene_Create(uint32_t ecx, uint32_t edx)
+uint32_t vcSpaceScene_Create(void)
 {
 	uint32_t allocated = 0, scene = 0, scene_3 = 0;
 
-	g_ecx = ecx;
-	g_edx = edx;
 	x86_call(crt_calloc, 0x00134ECAu, 2, 1u, 0xCu);
 	allocated = g_eax;
-	ecx = g_ecx;
-	edx = g_edx;
 	scene_3 = allocated;
-	SpaceSceneCreateVertexBuffer(ecx, edx, scene_3);
+	SpaceSceneCreateVertexBuffer(scene_3);
 	MEM32(scene_3) = 0u;
 	scene = scene_3;
 	return scene;
 }
 
 /* The vcSpaceScene class destroy: lets go of its material (+0), frees its vertex buffer and the record. */
-uint32_t vcSpaceScene_Destroy(uint32_t edx, uint32_t object)
+uint32_t vcSpaceScene_Destroy(uint32_t object)
 {
 	uint32_t result = 0, vc_space_scene = 0;
 
 	vc_space_scene = object;
 	vcObjectRelease(vcSpaceScene_material(vc_space_scene));
-	edx = SpaceSceneReleaseVertexBuffer(edx, vc_space_scene);
-	g_edx = edx;
+	SpaceSceneReleaseVertexBuffer(vc_space_scene);
 	x86_call(crt_free, 0x00134EF9u, 1, vc_space_scene);
 	result = g_eax;
 	return result;
@@ -210,12 +205,9 @@ uint32_t SpaceSceneFillVertices(uint32_t vertices, uint32_t ecx, uint32_t vertex
 
 /* Takes the vertex buffer stored at offset 8 of the space scene and passes it to
    D3DResourceReleaseIfSet, probably to release it. */
-uint32_t SpaceSceneReleaseVertexBuffer(uint32_t edx, uint32_t scene)
+void SpaceSceneReleaseVertexBuffer(uint32_t scene)
 {
-	uint32_t ignored = 0;
-
-	D3DResourceReleaseIfSet(vcSpaceScene_vertex_buffer(scene), &ignored, &edx);
-	return edx;
+	D3DResourceReleaseIfSet(vcSpaceScene_vertex_buffer(scene));
 }
 
 typedef volatile struct
@@ -266,7 +258,7 @@ void SpaceSceneDraw(uint32_t handle, uint32_t camera)
 	local->at_C[0] = vcSpaceScene_material(scene);
 	RenderMaterialBind(frame + 0xCu, camera_2, &ignored, &ignored_3);
 	LightEnableFromObjectLists(0u, 0u, 0u);
-	VertexShaderSetCurrent(0x142u, &ignored, &ignored_3);
+	VertexShaderSetCurrent(0x142u);
 	VertexStreamSourceSetCached(vcSpaceScene_vertex_buffer(scene), 0x18u);
 	x86_call(D3DDevice_DrawVertices, 0x00136E79u, 3, 5u, 0u, 0x1800u);
 	g_esp = g_esp + 0x94u;
@@ -274,14 +266,13 @@ void SpaceSceneDraw(uint32_t handle, uint32_t camera)
 
 /* Allocates a 0x1800-byte vertex buffer with VertexBufferCreate, locks it with D3DVertexBuffer_Lock2,
    sets its colour to 0xFF000000 and fills it by calling SpaceSceneFillVertices. */
-void SpaceSceneCreateVertexBuffer(uint32_t ecx, uint32_t edx, uint32_t scene)
+void SpaceSceneCreateVertexBuffer(uint32_t scene)
 {
-	uint32_t vc_space_scene = 0, vertex_buffer = 0, vertices = 0;
+	uint32_t ecx = 0, vc_space_scene = 0, vertex_buffer = 0, vertices = 0;
 
 	vc_space_scene = scene;
-	VertexBufferCreate(0x1800u, 0x18u, &vertex_buffer, &ecx, &edx);
+	vertex_buffer = VertexBufferCreate(0x1800u, 0x18u);
 	vcSpaceScene_vertex_buffer(vc_space_scene) = vertex_buffer;
-	g_ecx = ecx;
 	x86_call(D3DVertexBuffer_Lock2, 0x00136EB6u, 2, vertex_buffer, 0u);
 	vertices = g_eax;
 	ecx = g_ecx;
@@ -292,7 +283,7 @@ void SpaceSceneCreateVertexBuffer(uint32_t ecx, uint32_t edx, uint32_t scene)
 void vcSpaceScene_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcSpaceScene_Create(g_ecx, g_edx);
+	g_eax = vcSpaceScene_Create();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -303,7 +294,7 @@ void vcSpaceScene_Create_entry(void)
 void vcSpaceScene_Destroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcSpaceScene_Destroy(g_edx, ARG32(1));
+	g_eax = vcSpaceScene_Destroy(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -364,7 +355,7 @@ void SpaceSceneFillVertices_entry(void)
 void SpaceSceneReleaseVertexBuffer_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_edx = SpaceSceneReleaseVertexBuffer(g_edx, ARG32(0));
+	SpaceSceneReleaseVertexBuffer(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -386,7 +377,7 @@ void SpaceSceneDraw_entry(void)
 void SpaceSceneCreateVertexBuffer_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	SpaceSceneCreateVertexBuffer(g_ecx, g_edx, ARG32(0));
+	SpaceSceneCreateVertexBuffer(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

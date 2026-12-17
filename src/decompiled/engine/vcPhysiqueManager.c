@@ -12,13 +12,12 @@
 
 /* The vcPhysiqueManager class create: a scene object of 0x4744 bytes (vcSceneObjectInit) with nothing in
    its slots. */
-uint32_t vcPhysiqueManager_Create(uint32_t edx, uint32_t handle)
+uint32_t vcPhysiqueManager_Create(uint32_t handle)
 {
 	uint32_t allocated = 0, result = 0, vc_physique_manager = 0;
 	uint32_t handle_2 = 0;
 
 	handle_2 = handle;
-	g_edx = edx;
 	x86_call(crt_calloc, 0x00139E4Du, 2, 1u, 0x4744u);
 	allocated = g_eax;
 	vc_physique_manager = allocated;
@@ -31,7 +30,7 @@ uint32_t vcPhysiqueManager_Create(uint32_t edx, uint32_t handle)
    of its four groups, then frees it. */
 uint32_t vcPhysiqueManager_Destroy(uint32_t object)
 {
-	uint32_t freed = 0, motion_ptr = 0, swatch_handle = 0, swatch_ptr = 0, types_left = 0, vc_physique_manager = 0;
+	uint32_t freed = 0, motion_ptr = 0, swatch_ptr = 0, types_left = 0, vc_physique_manager = 0;
 	uint32_t t1 = 0;
 
 	vc_physique_manager = object;
@@ -45,15 +44,13 @@ uint32_t vcPhysiqueManager_Destroy(uint32_t object)
 		vcObjectRelease(MEM32(motion_ptr));
 		vcObjectRelease(MEM32(swatch_ptr - 0x24u));
 		vcObjectRelease(MEM32(swatch_ptr));
-		swatch_handle = MEM32(swatch_ptr + 0x24u);
-		vcObjectRelease(swatch_handle);
+		vcObjectRelease(MEM32(swatch_ptr + 0x24u));
 		vcObjectRelease(MEM32(swatch_ptr + 0x48u));
 		motion_ptr += 4u;
 		swatch_ptr += 0x90u;
 		t1 = types_left;
 		types_left = t1 - 1u;
 	} while (t1 != 1u);
-	g_edx = swatch_handle;
 	x86_call(crt_free, 0x00139EECu, 1, vc_physique_manager);
 	freed = g_eax;
 	return freed;
@@ -105,7 +102,7 @@ uint32_t vcPhysiqueManager_GetSize(void)
 
 /* Resolves the object handle and appends a new instance slot (vtable 0x145630, owner and 0x32 duration
    fields) with ArrayAppendSlot, first checking BoxClassifyAgainstPlanes when arg2 is 0. */
-uint32_t vcPhysiqueManagerQueueDraw(uint32_t edx, uint32_t handle, uint32_t camera, uint32_t skip_cull)
+uint32_t vcPhysiqueManagerQueueDraw(uint32_t handle, uint32_t camera, uint32_t skip_cull)
 {
 	uint32_t camera_2 = 0, draw_record = 0, vc_class = 0, vc_physique_manager = 0, vc_physique_manager_handle = 0;
 
@@ -117,9 +114,8 @@ uint32_t vcPhysiqueManagerQueueDraw(uint32_t edx, uint32_t handle, uint32_t came
 		else
 		{
 			vc_class = vcClassByType(vc_physique_manager_handle >> 16);
-			edx = (vc_physique_manager_handle & 0xFFFFu) * 0x4Cu;
 			vcObjectCacheHandle = vc_physique_manager_handle;
-			vc_physique_manager = MEM32(edx + vcClass_instances(vc_class));
+			vc_physique_manager = MEM32((vc_physique_manager_handle & 0xFFFFu) * 0x4Cu + vcClass_instances(vc_class));
 			vcObjectCacheData = vc_physique_manager;
 		}
 	}
@@ -128,11 +124,10 @@ uint32_t vcPhysiqueManagerQueueDraw(uint32_t edx, uint32_t handle, uint32_t came
 	camera_2 = camera;
 	if (skip_cull == 0u)
 	{
-		edx = camera_2 + 0x90u;
-		BoxClassifyAgainstPlanes(edx, vc_physique_manager + 0x60u, &draw_record, &edx);
+		draw_record = BoxClassifyAgainstPlanes(camera_2 + 0x90u, vc_physique_manager + 0x60u);
 		if (draw_record != 0u)
 		{
-			draw_record = ArrayAppendSlot(edx, camera_2, 0u);
+			draw_record = ArrayAppendSlot(camera_2, 0u);
 			DrawRecord_depth(draw_record) = 0.0f;
 			DrawRecord_draw(draw_record) = MeshDrawSkinnedVisibleObjects_VA;
 			DrawRecord_object(draw_record) = vc_physique_manager_handle;
@@ -142,7 +137,7 @@ uint32_t vcPhysiqueManagerQueueDraw(uint32_t edx, uint32_t handle, uint32_t came
 		}
 		return draw_record;
 	}
-	draw_record = ArrayAppendSlot(edx, camera_2, 0u);
+	draw_record = ArrayAppendSlot(camera_2, 0u);
 	DrawRecord_depth(draw_record) = 0.0f;
 	DrawRecord_draw(draw_record) = MeshDrawSkinnedVisibleObjects_VA;
 	DrawRecord_object(draw_record) = vc_physique_manager_handle;
@@ -176,7 +171,7 @@ typedef volatile struct
 
 /* Registers the vcPhysiqueManager class (type 0x30, room for 8) with its callbacks, and its object type
    for the scene. */
-uint32_t vcPhysiqueManager_Register(void)
+void vcPhysiqueManager_Register(void)
 {
 	vcPhysiqueManager_Register_Locals *local = NULL;
 	uint16_t name_end = 0;
@@ -212,7 +207,6 @@ uint32_t vcPhysiqueManager_Register(void)
 	local->at_64 = vcPhysiqueManagerQueueDraw_VA;
 	vcSceneObjectRegisterType(0x30u, frame + 0x5Cu);
 	g_esp = g_esp + 0x84u;
-	return class_record;
 }
 
 /* Calls vcObjectAddRef on arg1, vcObjectRelease on the object's existing 0xC0+arg2*4 slot, and stores
@@ -388,7 +382,7 @@ typedef volatile struct
 uint32_t CiviliansUpdateBoundingBox(uint32_t handle)
 {
 	CiviliansUpdateBoundingBox_Locals *local = NULL;
-	uint32_t bounds_max = 0, bounds_min = 0, bounds_min_2 = 0, bounds_min_3 = 0, bounds_ptr = 0, cosmetic_unit = 0, frame = 0, ignored = 0, margin = 0, vc_physique_manager = 0, vc_physique_manager_2 = 0, vc_physique_manager_handle = 0;
+	uint32_t bounds_max = 0, bounds_min = 0, bounds_min_2 = 0, bounds_min_3 = 0, bounds_ptr = 0, cosmetic_unit = 0, frame = 0, margin = 0, vc_physique_manager = 0, vc_physique_manager_2 = 0, vc_physique_manager_handle = 0;
 	double f1 = 0, t1 = 0, t2 = 0;
 
 	g_esp = g_esp - 0xCu;
@@ -455,7 +449,7 @@ uint32_t CiviliansUpdateBoundingBox(uint32_t handle)
 	MEMF(bounds_min) = (float)x87_round(FLOAT_AT(bounds_min_3) - FLOAT_AT(margin));
 	MEMF(bounds_min + 4u) = (float)f1;
 	MEMF(bounds_min + 8u) = (float)t2;
-	SceneObjectInsertBoundsAndHitBounds(vc_physique_manager_2, vc_physique_manager_2, vc_physique_manager_2 + 0x24u, &bounds_min, &ignored);
+	bounds_min = SceneObjectInsertBoundsAndHitBounds(bounds_min, vc_physique_manager_2, vc_physique_manager_2, vc_physique_manager_2 + 0x24u);
 	g_esp = g_esp + 0xCu;
 	return bounds_min;
 }
@@ -601,7 +595,7 @@ void CiviliansSetFadeDistances(uint32_t handle, uint32_t near_distance, uint32_t
 void vcPhysiqueManager_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcPhysiqueManager_Create(g_edx, ARG32(0));
+	g_eax = vcPhysiqueManager_Create(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -640,7 +634,7 @@ void vcPhysiqueManager_GetSize_entry(void)
 void vcPhysiqueManagerQueueDraw_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcPhysiqueManagerQueueDraw(g_edx, ARG32(0), ARG32(1), ARG32(2));
+	g_eax = vcPhysiqueManagerQueueDraw(ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -651,7 +645,7 @@ void vcPhysiqueManagerQueueDraw_entry(void)
 void vcPhysiqueManager_Register_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_edx = vcPhysiqueManager_Register();
+	vcPhysiqueManager_Register();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

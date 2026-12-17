@@ -12,39 +12,36 @@
 
 /* Registers the StructureFamily game object family (name 0x1A5C50, 2 types) via Building_Register and
    GameObjectRegisterFamily after clearing it. */
-void StructureFamilyRegister(uint32_t edx)
+void StructureFamilyRegister(void)
 {
-	uint32_t ignored = 0, ignored_2 = 0;
-
 	x86_rep_stos32(StructureFamily_VA, 0u, 0x86u);
 	GameObjectFamily_name(StructureFamily_VA) = StructureText_VA;
 	GameObjectFamily_startup(StructureFamily_VA) = 0u;
 	GameObjectFamily_shutdown(StructureFamily_VA) = 0u;
 	GameObjectFamily_version(StructureFamily_VA) = 1u;
 	GameObjectFamily_type_count(StructureFamily_VA) = 2u;
-	Building_Register(edx, StructureFamily_VA);
+	Building_Register(StructureFamily_VA);
 	ObjectSwapStructure_Register(StructureFamily_VA);
-	GameObjectRegisterFamily(5u, StructureFamily_VA, &ignored, &ignored_2);
+	GameObjectRegisterFamily(5u, StructureFamily_VA);
 }
 
 /* Frees the building type table by calling BuildingTypeTableFree, then DoNothing, during
    GameSystemsShutdown. */
-uint32_t BuildingTypeTableShutdown(uint32_t edx)
+void BuildingTypeTableShutdown(void)
 {
-	edx = BuildingTypeTableFree(edx);
+	BuildingTypeTableFree();
 	DoNothing();
-	return edx;
 }
 
 /* Whether a structure's hit points (+0x34) are over 0: ObjectHandleIsAlive's answer for a handle of the
    Structure family. */
-void StructureIsAlive(uint32_t structure_handle, uint32_t *p_eax, uint32_t *p_ecx, uint32_t *p_edx)
+void StructureIsAlive(uint32_t structure_handle, uint32_t *p_eax, uint32_t *p_ecx)
 {
 	uint32_t structure = 0, structure_handle_2 = 0;
 
 	structure_handle_2 = structure_handle;
 	if (structure_handle_2 != GameObjectLastHandle)
-		GameObjectFromHandle(structure_handle_2, &structure, p_ecx, p_edx);
+		GameObjectFromHandle(structure_handle_2, &structure, p_ecx);
 	else
 		structure = GameObjectLastObject;
 	if (structure == 0u || (double)Structure_hit_points(structure) <= 0.0f)
@@ -82,7 +79,7 @@ void SceneObjectCopyTransform(uint32_t destination, uint32_t source)
    the object's field 0x44 (otherwise zeroes it). */
 uint32_t StructureReadFromFile(uint32_t file, uint32_t type, uint32_t family_version)
 {
-	uint32_t file_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, object_handle = 0, object_handle_2 = 0, structure = 0;
+	uint32_t file_2 = 0, frame = 0, ignored = 0, object_handle = 0, object_handle_2 = 0, structure = 0;
 	uint32_t family_version_2 = 0, type_3 = 0;
 
 	g_esp = g_esp - 0x38u;
@@ -91,7 +88,7 @@ uint32_t StructureReadFromFile(uint32_t file, uint32_t type, uint32_t family_ver
 	family_version_2 = family_version;
 	file_2 = file;
 	x86_rep_stos32(frame, 0u, 0xEu);
-	FileReadTriples(file_2, frame, 1u, &ignored, &ignored_2);
+	FileReadTriples(file_2, frame, 1u);
 	FileReadMatrix(file_2, frame + 0xCu);
 	vcFileReadU32(file_2, frame + 0x30u);
 	vcFileReadU32(file_2, frame + 0x34u);
@@ -103,7 +100,7 @@ uint32_t StructureReadFromFile(uint32_t file, uint32_t type, uint32_t family_ver
 		return object_handle;
 	}
 	if (object_handle_2 != GameObjectLastHandle)
-		GameObjectFromHandle(object_handle_2, &structure, &ignored_3, &ignored_2);
+		GameObjectFromHandle(object_handle_2, &structure, &ignored);
 	else
 		structure = GameObjectLastObject;
 	if ((int32_t)family_version_2 <= 0)
@@ -329,12 +326,12 @@ void SceneObjectModelsAttach(uint32_t object, uint32_t transform)
    SceneObjectSetTransform and assigns the handle with vcSceneObjectSetUser. */
 void ObjectSwapStructureSetPrimaryModel(uint32_t object_handle, uint32_t model_name)
 {
-	uint32_t ignored = 0, ignored_2 = 0, model_name_2 = 0, name_comparison = 0, object_handle_2 = 0, object_handle_3 = 0, object_swap_structure = 0, object_swap_structure_2 = 0, object_swap_structure_handle = 0, primary_model = 0, primary_model_name = 0;
+	uint32_t ignored = 0, model_name_2 = 0, name_comparison = 0, object_handle_2 = 0, object_handle_3 = 0, object_swap_structure = 0, object_swap_structure_2 = 0, object_swap_structure_handle = 0, primary_model = 0, primary_model_name = 0;
 
 	object_swap_structure_handle = object_handle;
 	if (object_swap_structure_handle != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(object_swap_structure_handle, &object_swap_structure, &ignored, &ignored_2);
+		GameObjectFromHandle(object_swap_structure_handle, &object_swap_structure, &ignored);
 		object_swap_structure_2 = object_swap_structure;
 	}
 	else
@@ -375,12 +372,12 @@ void ObjectSwapStructureSetPrimaryModel(uint32_t object_handle, uint32_t model_n
    SceneObjectSetTransform. */
 void ObjectSwapStructureSetSecondaryModel(uint32_t object_handle, uint32_t model_name)
 {
-	uint32_t ignored = 0, ignored_2 = 0, model_name_2 = 0, name_comparison = 0, object_handle_2 = 0, object_handle_3 = 0, object_swap_structure = 0, object_swap_structure_2 = 0, object_swap_structure_handle = 0, secondary_model = 0, secondary_model_name = 0;
+	uint32_t ignored = 0, model_name_2 = 0, name_comparison = 0, object_handle_2 = 0, object_handle_3 = 0, object_swap_structure = 0, object_swap_structure_2 = 0, object_swap_structure_handle = 0, secondary_model = 0, secondary_model_name = 0;
 
 	object_swap_structure_handle = object_handle;
 	if (object_swap_structure_handle != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(object_swap_structure_handle, &object_swap_structure, &ignored, &ignored_2);
+		GameObjectFromHandle(object_swap_structure_handle, &object_swap_structure, &ignored);
 		object_swap_structure_2 = object_swap_structure;
 	}
 	else
@@ -420,11 +417,11 @@ void ObjectSwapStructureSetSecondaryModel(uint32_t object_handle, uint32_t model
    in the named-object pool. */
 void ObjectSwapStructureSetEffectName(uint32_t object_handle, uint32_t name)
 {
-	uint32_t effect_name = 0, ignored = 0, ignored_2 = 0, name_3 = 0, name_comparison = 0, object_swap_structure = 0, object_swap_structure_handle = 0;
+	uint32_t effect_name = 0, ignored = 0, name_3 = 0, name_comparison = 0, object_swap_structure = 0, object_swap_structure_handle = 0;
 
 	object_swap_structure_handle = object_handle;
 	if (object_swap_structure_handle != GameObjectLastHandle)
-		GameObjectFromHandle(object_swap_structure_handle, &object_swap_structure, &ignored, &ignored_2);
+		GameObjectFromHandle(object_swap_structure_handle, &object_swap_structure, &ignored);
 	else
 		object_swap_structure = GameObjectLastObject;
 	name_3 = name;
@@ -443,11 +440,11 @@ void ObjectSwapStructureSetEffectName(uint32_t object_handle, uint32_t name)
    NamedObjectPoolAcquire when the first byte is set. */
 void ObjectSwapStructureSetSwapEffectName(uint32_t object_handle, uint32_t name)
 {
-	uint32_t ignored = 0, ignored_2 = 0, name_3 = 0, name_comparison = 0, object_swap_structure = 0, object_swap_structure_handle = 0, swap_effect_name = 0;
+	uint32_t ignored = 0, name_3 = 0, name_comparison = 0, object_swap_structure = 0, object_swap_structure_handle = 0, swap_effect_name = 0;
 
 	object_swap_structure_handle = object_handle;
 	if (object_swap_structure_handle != GameObjectLastHandle)
-		GameObjectFromHandle(object_swap_structure_handle, &object_swap_structure, &ignored, &ignored_2);
+		GameObjectFromHandle(object_swap_structure_handle, &object_swap_structure, &ignored);
 	else
 		object_swap_structure = GameObjectLastObject;
 	name_3 = name;
@@ -585,14 +582,14 @@ void ObjectSwapStructureClone(uint32_t data, uint32_t source_handle, uint32_t me
 	MEM32(message_data_2 + 4u) = object_handle_3;
 	if (object_handle_3 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(object_handle_3, &object, &ignored, &ignored_2);
+		GameObjectFromHandle(object_handle_3, &object, &ignored);
 		clone = object;
 	}
 	else
 		clone = GameObjectLastObject;
 	if (source_handle != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(source_handle, &object_swap_structure, &ignored, &ignored_2);
+		GameObjectFromHandle(source_handle, &object_swap_structure, &ignored);
 		object_swap_structure_2 = object_swap_structure;
 	}
 	else
@@ -611,7 +608,7 @@ void ObjectSwapStructureClone(uint32_t data, uint32_t source_handle, uint32_t me
    SceneObjectSetTransform, vcParticleSystemStartEmitting and vcParticleSystemSetCount. */
 void SceneObjectAttachByName(uint32_t object, uint32_t entry)
 {
-	uint32_t eax = 0, effect_record = 0, game_object_entry = 0, particle_capacity = 0, vc_class = 0, vc_object_cache_handle = 0;
+	uint32_t eax = 0, effect_record = 0, game_object_entry = 0, vc_class = 0, vc_object_cache_handle = 0;
 
 	game_object_entry = entry;
 	eax = object + 0xD0u;
@@ -629,8 +626,7 @@ void SceneObjectAttachByName(uint32_t object, uint32_t entry)
 		SceneObjectSetTransform(vc_object_cache_handle, object + 0xCu, object);
 		vcSceneObjectChangeFlags(vc_object_cache_handle, 0u, 4u);
 		vcParticleSystemStartEmitting(vc_object_cache_handle);
-		particle_capacity = MEM32(effect_record + 0x178u);
-		vcParticleSystemSetCount(particle_capacity, vc_object_cache_handle, particle_capacity);
+		vcParticleSystemSetCount(vc_object_cache_handle, MEM32(effect_record + 0x178u));
 		GameObjectEntry_timer(game_object_entry) = MEM32(object + 0x150u);
 		return;
 	}
@@ -640,8 +636,7 @@ void SceneObjectAttachByName(uint32_t object, uint32_t entry)
 		SceneObjectSetTransform(vc_object_cache_handle, object + 0xCu, object);
 		vcSceneObjectChangeFlags(vc_object_cache_handle, 0u, 4u);
 		vcParticleSystemStartEmitting(vc_object_cache_handle);
-		particle_capacity = MEM32(effect_record + 0x178u);
-		vcParticleSystemSetCount(particle_capacity, vc_object_cache_handle, particle_capacity);
+		vcParticleSystemSetCount(vc_object_cache_handle, MEM32(effect_record + 0x178u));
 		GameObjectEntry_timer(game_object_entry) = MEM32(object + 0x150u);
 		return;
 	}
@@ -652,8 +647,7 @@ void SceneObjectAttachByName(uint32_t object, uint32_t entry)
 	SceneObjectSetTransform(vc_object_cache_handle, object + 0xCu, object);
 	vcSceneObjectChangeFlags(vc_object_cache_handle, 0u, 4u);
 	vcParticleSystemStartEmitting(vc_object_cache_handle);
-	particle_capacity = MEM32(effect_record + 0x178u);
-	vcParticleSystemSetCount(particle_capacity, vc_object_cache_handle, particle_capacity);
+	vcParticleSystemSetCount(vc_object_cache_handle, MEM32(effect_record + 0x178u));
 	GameObjectEntry_timer(game_object_entry) = MEM32(object + 0x150u);
 }
 
@@ -662,7 +656,7 @@ void SceneObjectAttachByName(uint32_t object, uint32_t entry)
    (SceneObjectSetTransform), and activates or deactivates the object at +0x158. */
 void ObjectSwapStructureSwap(uint32_t structure, uint32_t entry)
 {
-	uint32_t eax = 0, ebx = 0, edx = 0, effect = 0, game_object_entry = 0, primary_model = 0, secondary_model = 0, swap_effect_handle = 0, vc_class = 0;
+	uint32_t eax = 0, ebx = 0, effect = 0, game_object_entry = 0, primary_model = 0, secondary_model = 0, swap_effect_handle = 0, vc_class = 0;
 
 	primary_model = ObjectSwapStructure_primary_model(structure);
 	game_object_entry = entry;
@@ -695,8 +689,8 @@ void ObjectSwapStructureSwap(uint32_t structure, uint32_t entry)
 		ebx = vcObjectCacheData;
 		SceneObjectSetTransform(swap_effect_handle, structure + 0xCu, structure);
 		vcSceneObjectChangeFlags(swap_effect_handle, 0u, 4u);
-		edx = vcParticleSystemStartEmitting(swap_effect_handle);
-		vcParticleSystemSetCount(edx, swap_effect_handle, MEM32(ebx + 0x178u));
+		vcParticleSystemStartEmitting(swap_effect_handle);
+		vcParticleSystemSetCount(swap_effect_handle, MEM32(ebx + 0x178u));
 		GameObjectEntry_timer(game_object_entry) = ObjectSwapStructure_swap_effect_timer(structure);
 		return;
 	}
@@ -704,8 +698,8 @@ void ObjectSwapStructureSwap(uint32_t structure, uint32_t entry)
 	{
 		SceneObjectSetTransform(swap_effect_handle, structure + 0xCu, structure);
 		vcSceneObjectChangeFlags(swap_effect_handle, 0u, 4u);
-		edx = vcParticleSystemStartEmitting(swap_effect_handle);
-		vcParticleSystemSetCount(edx, swap_effect_handle, MEM32(ebx + 0x178u));
+		vcParticleSystemStartEmitting(swap_effect_handle);
+		vcParticleSystemSetCount(swap_effect_handle, MEM32(ebx + 0x178u));
 		GameObjectEntry_timer(game_object_entry) = ObjectSwapStructure_swap_effect_timer(structure);
 		return;
 	}
@@ -715,8 +709,8 @@ void ObjectSwapStructureSwap(uint32_t structure, uint32_t entry)
 	vcObjectCacheData = ebx;
 	SceneObjectSetTransform(swap_effect_handle, structure + 0xCu, structure);
 	vcSceneObjectChangeFlags(swap_effect_handle, 0u, 4u);
-	edx = vcParticleSystemStartEmitting(swap_effect_handle);
-	vcParticleSystemSetCount(edx, swap_effect_handle, MEM32(ebx + 0x178u));
+	vcParticleSystemStartEmitting(swap_effect_handle);
+	vcParticleSystemSetCount(swap_effect_handle, MEM32(ebx + 0x178u));
 	GameObjectEntry_timer(game_object_entry) = ObjectSwapStructure_swap_effect_timer(structure);
 }
 
@@ -806,7 +800,7 @@ uint32_t ObjectSwapStructure_StateMachine(uint32_t entry, uint32_t object, uint3
 /* Reads an object of the ObjectSwapStructure type from a file (GameObjectLoad). Hands back its handle. */
 uint32_t ObjectSwapStructure_Load(uint32_t file, uint32_t type, uint32_t family_version)
 {
-	uint32_t file_2 = 0, frame = 0, ignored = 0, ignored_2 = 0, object = 0, object_swap_structure = 0, structure_handle = 0, structure_handle_2 = 0;
+	uint32_t file_2 = 0, frame = 0, ignored = 0, object = 0, object_swap_structure = 0, structure_handle = 0, structure_handle_2 = 0;
 
 	g_esp = g_esp - 0x40u;
 	frame = g_esp;
@@ -820,7 +814,7 @@ uint32_t ObjectSwapStructure_Load(uint32_t file, uint32_t type, uint32_t family_
 	}
 	if (structure_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(structure_handle_2, &object, &ignored, &ignored_2);
+		GameObjectFromHandle(structure_handle_2, &object, &ignored);
 		object_swap_structure = object;
 	}
 	else
@@ -974,7 +968,7 @@ void BuildingInitialize(uint32_t building, uint32_t data, uint32_t entry, uint32
    clearing +0x8 and setting +0x18 to -1. */
 void BuildingStateDestroy(uint32_t building, uint32_t entry, uint32_t handle)
 {
-	uint32_t ignored = 0, ignored_2 = 0, ignored_3 = 0, kept_scene_group = 0;
+	uint32_t ignored = 0, ignored_2 = 0, kept_scene_group = 0;
 
 	if (Building_destroy_done(building) == 0u)
 	{
@@ -987,7 +981,7 @@ void BuildingStateDestroy(uint32_t building, uint32_t entry, uint32_t handle)
 		return;
 	}
 	Building_destroyed(building) = 1u;
-	GameObjectDestroy(handle, &ignored, &ignored_2, &ignored_3);
+	GameObjectDestroy(handle, &ignored, &ignored_2);
 	GameObjectEntry_update(entry) = 0u;
 	GameObjectEntry_timer(entry) = -1;
 }
@@ -1034,36 +1028,31 @@ uint32_t Building_Startup(void)
 /* The Building type's last release (GameObjectTypeRelease): lets go of what its objects share. */
 uint32_t Building_Shutdown(void)
 {
-	uint32_t ignored = 0, ignored_2 = 0;
-
 	BuildingModelCount = 0u;
-	GameObjectTypeRelease(4u, 0u, &ignored, &ignored_2);
-	GameObjectTypeRelease(4u, 1u, &ignored, &ignored_2);
-	GameObjectTypeRelease(4u, 2u, &ignored, &ignored_2);
-	GameObjectTypeRelease(4u, 7u, &ignored, &ignored_2);
-	GameObjectTypeRelease(4u, 8u, &ignored, &ignored_2);
-	GameObjectTypeRelease(4u, 9u, &ignored, &ignored_2);
-	GameObjectTypeRelease(4u, 0x49u, &ignored, &ignored_2);
-	GameObjectTypeRelease(4u, 0x4Au, &ignored, &ignored_2);
-	GameObjectTypeRelease(4u, 0x4Bu, &ignored, &ignored_2);
-	GameObjectTypeRelease(4u, 0x4Cu, &ignored, &ignored_2);
-	GameObjectTypeRelease(4u, 0x4Du, &ignored, &ignored_2);
-	GameObjectTypeRelease(4u, 0x4Eu, &ignored, &ignored_2);
-	GameObjectTypeRelease(4u, 0x4Fu, &ignored, &ignored_2);
-	GameObjectTypeRelease(4u, 0x50u, &ignored, &ignored_2);
-	GameObjectTypeRelease(4u, 0x51u, &ignored, &ignored_2);
-	GameObjectTypeRelease(4u, 0x53u, &ignored, &ignored_2);
-	GameObjectTypeRelease(4u, 0x57u, &ignored, &ignored_2);
+	GameObjectTypeRelease(4u, 0u);
+	GameObjectTypeRelease(4u, 1u);
+	GameObjectTypeRelease(4u, 2u);
+	GameObjectTypeRelease(4u, 7u);
+	GameObjectTypeRelease(4u, 8u);
+	GameObjectTypeRelease(4u, 9u);
+	GameObjectTypeRelease(4u, 0x49u);
+	GameObjectTypeRelease(4u, 0x4Au);
+	GameObjectTypeRelease(4u, 0x4Bu);
+	GameObjectTypeRelease(4u, 0x4Cu);
+	GameObjectTypeRelease(4u, 0x4Du);
+	GameObjectTypeRelease(4u, 0x4Eu);
+	GameObjectTypeRelease(4u, 0x4Fu);
+	GameObjectTypeRelease(4u, 0x50u);
+	GameObjectTypeRelease(4u, 0x51u);
+	GameObjectTypeRelease(4u, 0x53u);
+	GameObjectTypeRelease(4u, 0x57u);
 	return vcObjectListRelease(BuildingExplosionSounds_VA);
 }
 
 /* Frees the global building type table at 0x227664 with crt_free. */
-uint32_t BuildingTypeTableFree(uint32_t edx)
+void BuildingTypeTableFree(void)
 {
-	g_edx = edx;
 	x86_call(crt_free, 0x00107E4Bu, 1, BuildingTypes);
-	edx = g_edx;
-	return edx;
 }
 
 /* Stores the last word of a building's file (Building_Load: 1 for the files before version 6) at the
@@ -1072,11 +1061,11 @@ uint32_t BuildingTypeTableFree(uint32_t edx)
    has it set. */
 void BuildingSetMarkerHidden(uint32_t building_handle, uint32_t hidden)
 {
-	uint32_t building = 0, building_handle_2 = 0, child = 0, child_object = 0, hidden_2 = 0, ignored = 0, ignored_2 = 0;
+	uint32_t building = 0, building_handle_2 = 0, child = 0, child_object = 0, hidden_2 = 0, ignored = 0;
 
 	building_handle_2 = building_handle;
 	if (building_handle_2 != GameObjectLastHandle)
-		GameObjectFromHandle(building_handle_2, &building, &ignored, &ignored_2);
+		GameObjectFromHandle(building_handle_2, &building, &ignored);
 	else
 		building = GameObjectLastObject;
 	hidden_2 = hidden;
@@ -1085,7 +1074,7 @@ void BuildingSetMarkerHidden(uint32_t building_handle, uint32_t hidden)
 	if (child == 0u)
 		return;
 	if (child != GameObjectLastHandle)
-		GameObjectFromHandle(child, &child_object, &ignored, &ignored_2);
+		GameObjectFromHandle(child, &child_object, &ignored);
 	else
 		child_object = GameObjectLastObject;
 	if (child_object != 0u)
@@ -1104,14 +1093,14 @@ typedef volatile struct
 void BuildingInitNodeTransforms(uint32_t building_handle)
 {
 	BuildingInitNodeTransforms_Locals *local = NULL;
-	uint32_t building = 0, building_2 = 0, cached_handle = 0, destroyed = 0, frame = 0, group_offset = 0, groups = 0, i = 0, ignored = 0, ignored_2 = 0, kept_group = 0, kept_scene_group = 0, main_multi_sub = 0, main_object = 0, scene = 0, scene_2 = 0, stage_gone = 0, vc_class = 0, vc_multi_sub = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0;
+	uint32_t building = 0, building_2 = 0, cached_handle = 0, destroyed = 0, frame = 0, group_offset = 0, groups = 0, i = 0, ignored = 0, kept_group = 0, kept_scene_group = 0, main_multi_sub = 0, main_object = 0, scene = 0, scene_2 = 0, stage_gone = 0, vc_class = 0, vc_multi_sub = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
 	local = (BuildingInitNodeTransforms_Locals *)XBOX_PTR(frame);
 	if (building_handle != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(building_handle, &building, &ignored, &ignored_2);
+		GameObjectFromHandle(building_handle, &building, &ignored);
 		building_2 = building;
 	}
 	else
@@ -1194,10 +1183,10 @@ void BuildingInitNodeTransforms(uint32_t building_handle)
    by +0x48, then sets +0x488 to 1. */
 void BuildingClearNodeFlags(uint32_t building_handle)
 {
-	uint32_t building = 0, building_model = 0, cached_handle = 0, group_node_index = 0, ignored = 0, ignored_2 = 0, main_object = 0, scene = 0, vc_class = 0, vc_multi_sub_object = 0;
+	uint32_t building = 0, building_model = 0, cached_handle = 0, group_node_index = 0, ignored = 0, main_object = 0, scene = 0, vc_class = 0, vc_multi_sub_object = 0;
 
 	if (building_handle != GameObjectLastHandle)
-		GameObjectFromHandle(building_handle, &building, &ignored, &ignored_2);
+		GameObjectFromHandle(building_handle, &building, &ignored);
 	else
 		building = GameObjectLastObject;
 	building_model = Building_type_index(building) * 0x1AC4u + BuildingTypes;
@@ -1305,7 +1294,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 		return;
 	}
 	main_object_ref = vcMultiSubObject_main_object(vc_multi_sub_object);
-	vcObjectCacheResolve(&main_object_ref, &ignored);
+	main_object_ref = vcObjectCacheResolve(main_object_ref);
 	damage_record = data;
 	hit_points = x87_round((double)Building_hit_points(building_2) - (double)DamageData_amount(damage_record));
 	main_multi_sub = main_object_ref;
@@ -1321,7 +1310,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 		{
 			if (player_handle != GameObjectLastHandle)
 			{
-				GameObjectFromHandle(player_handle, &player, &ignored_2, &ignored);
+				GameObjectFromHandle(player_handle, &player, &ignored);
 				damage_record = data;
 			}
 			else
@@ -1335,7 +1324,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 		attacker_handle = DamageData_attacker(damage_record);
 		if (attacker_handle != GameObjectLastHandle)
 		{
-			GameObjectFromHandle(attacker_handle, &attacker, &ignored_2, &ignored);
+			GameObjectFromHandle(attacker_handle, &attacker, &ignored);
 			damage_record = data_2;
 		}
 		else
@@ -1410,7 +1399,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 	{
 		stack_11C = frame + 0x7Cu;
 		stack_120 = 7u;
-		GameObjectCreate(4u, stack_120, stack_11C, 0x54u, &ignored_3, &ignored_2, &ignored);
+		GameObjectCreate(4u, stack_120, stack_11C, 0x54u, &ignored_2, &ignored, &ignored_3);
 	}
 	else
 	{
@@ -1420,13 +1409,13 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 		{
 			stack_11C = frame + 0x7Cu;
 			stack_120 = 8u;
-			GameObjectCreate(4u, stack_120, stack_11C, 0x54u, &ignored_3, &ignored_2, &ignored);
+			GameObjectCreate(4u, stack_120, stack_11C, 0x54u, &ignored_2, &ignored, &ignored_3);
 		}
 		else if (chunk_variant_less_two == 1u)
 		{
 			stack_11C = frame + 0x7Cu;
 			stack_120 = 9u;
-			GameObjectCreate(4u, stack_120, stack_11C, 0x54u, &ignored_3, &ignored_2, &ignored);
+			GameObjectCreate(4u, stack_120, stack_11C, 0x54u, &ignored_2, &ignored, &ignored_3);
 		}
 	}
 	node_vectors = stack + 8u;
@@ -1442,7 +1431,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 		rotation = building_2 + 0xCu;
 		vcTransformPoint(frame, rotation, frame + 0x20u, building_2);
 		Matrix3x3MultiplyVector(frame + 0xCu, rotation, stack);
-		OrthonormalBasisBuildFromDirection(frame + 0x50u, frame + 0xCu, &ignored_3, &ignored_2);
+		OrthonormalBasisBuildFromDirection(frame + 0x50u, frame + 0xCu, &ignored_2, &ignored);
 		t3 = (int8_t)Building_variants(building_2)[2];
 		glass_variant_less_one = t3 - 1u;
 		if (t3 == 1u)
@@ -1450,7 +1439,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 			stack_11C = frame + 0x50u;
 			stack_120 = frame;
 			type = 0x4Cu;
-			EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_3, &ignored_2);
+			EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_2, &ignored);
 		}
 		else
 		{
@@ -1461,14 +1450,14 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 				stack_11C = frame + 0x50u;
 				stack_120 = frame;
 				type = 0x4Du;
-				EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_3, &ignored_2);
+				EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_2, &ignored);
 			}
 			else if (glass_variant_less_two == 1u)
 			{
 				stack_11C = frame + 0x50u;
 				stack_120 = frame;
 				type = 0x4Eu;
-				EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_3, &ignored_2);
+				EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_2, &ignored);
 			}
 		}
 		glass_made = stack_104 + 1u;
@@ -1483,7 +1472,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 		MatrixTransformPoint(frame + 0x20u, explosion_vector + 0x90u, MEM32(main_multi_sub + 0x14u) + node_index + 0x40u);
 		vcTransformPoint(frame, stack, frame + 0x20u, building_2);
 		Matrix3x3MultiplyVector(frame + 0xCu, stack, explosion_vector);
-		OrthonormalBasisBuildFromDirection(frame + 0x50u, frame + 0xCu, &ignored_3, &ignored_2);
+		OrthonormalBasisBuildFromDirection(frame + 0x50u, frame + 0xCu, &ignored_2, &ignored);
 		t5 = (int8_t)Building_variants(building_2)[3];
 		explosion_variant_less_one = t5 - 1u;
 		if (t5 == 1u)
@@ -1491,7 +1480,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 			stack_11C = frame + 0x50u;
 			stack_120 = frame;
 			type = 0x4Fu;
-			EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_3, &ignored_2);
+			EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_2, &ignored);
 		}
 		else
 		{
@@ -1502,14 +1491,14 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 				stack_11C = frame + 0x50u;
 				stack_120 = frame;
 				type = 0x50u;
-				EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_3, &ignored_2);
+				EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_2, &ignored);
 			}
 			else if (explosion_variant_less_two == 1u)
 			{
 				stack_11C = frame + 0x50u;
 				stack_120 = frame;
 				type = 0x51u;
-				EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_3, &ignored_2);
+				EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_2, &ignored);
 			}
 		}
 		t7 = stack_104;
@@ -1552,7 +1541,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 			MEMF(world_direction) = (float)x87_round(x87_round(FLOAT_AT(rotation_for_direction + 8u) * FLOAT_AT(local_normal + 8u)) + x87_round(x87_round(FLOAT_AT(rotation_for_direction + 4u) * FLOAT_AT(local_normal + 4u)) + x87_round(FLOAT_AT(rotation_for_direction) * FLOAT_AT(local_normal))));
 			MEMF(world_direction + 4u) = (float)f1;
 			MEMF(world_direction + 8u) = (float)t10;
-			OrthonormalBasisBuildFromDirection(frame + 0x50u, frame, &ignored_3, &ignored_2);
+			OrthonormalBasisBuildFromDirection(frame + 0x50u, frame, &ignored_2, &ignored);
 			t11 = (int8_t)MEM8(building_5 + 0x491u);
 			smoke_variant_less_one = t11 - 1u;
 			if (t11 == 1u)
@@ -1560,7 +1549,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 				stack_11C = frame + 0x50u;
 				stack_120 = frame + 0xCu;
 				type = 0x49u;
-				EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_3, &ignored_2);
+				EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_2, &ignored);
 			}
 			else
 			{
@@ -1571,14 +1560,14 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 					stack_11C = frame + 0x50u;
 					stack_120 = frame + 0xCu;
 					type = 0x4Au;
-					EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_3, &ignored_2);
+					EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_2, &ignored);
 				}
 				else if (smoke_variant_less_two == 1u)
 				{
 					stack_11C = frame + 0x50u;
 					stack_120 = frame + 0xCu;
 					type = 0x4Bu;
-					EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_3, &ignored_2);
+					EffectCreateInstance(type, 0u, 0xFFFFFFFFu, 0u, stack_120, stack_11C, 0u, &ignored_2, &ignored);
 				}
 			}
 			t13 = stack_F8;
@@ -1589,15 +1578,15 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 	}
 	vc_multi_sub_object_2 = local->at_2C;
 	hit_group_flags = local->at_18[1] * 0x138u;
-	groups = vcMultiSubObject_groups(vc_multi_sub_object_2);
-	hit_flag_bits = MEM32(hit_group_flags + groups + 0xCu);
-	hit_group_flags = hit_group_flags + groups + 0xCu;
+	groups_2 = vcMultiSubObject_groups(vc_multi_sub_object_2);
+	hit_flag_bits = MEM32(hit_group_flags + groups_2 + 0xCu);
+	hit_group_flags = hit_group_flags + groups_2 + 0xCu;
 	next_node = local->at_3C[2];
 	MEM32(hit_group_flags) = hit_flag_bits | 0x14u;
-	groups_2 = vcMultiSubObject_groups(vc_multi_sub_object_2);
+	groups = vcMultiSubObject_groups(vc_multi_sub_object_2);
 	next_group_flags = next_node * 0x138u;
-	next_flag_bits = MEM32(next_group_flags + groups_2 + 0xCu);
-	next_group_flags = next_group_flags + groups_2 + 0xCu;
+	next_flag_bits = MEM32(next_group_flags + groups + 0xCu);
+	next_group_flags = next_group_flags + groups + 0xCu;
 	broken_stage = local->at_18[0];
 	MEM32(next_group_flags) = next_flag_bits & ~0x14u;
 	next_stage = local->at_74[0];
@@ -1611,7 +1600,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
 	chatter_damage_record = data_2;
 	hitter_handle = DamageData_attacker(chatter_damage_record);
 	if (hitter_handle != GameObjectLastHandle)
-		GameObjectFromHandle(hitter_handle, &hitter, &ignored_2, &ignored);
+		GameObjectFromHandle(hitter_handle, &hitter, &ignored);
 	else
 		hitter = GameObjectLastObject;
 	mask = 8u;
@@ -1623,7 +1612,7 @@ void BuildingTakeDamage(uint32_t game_object_entry, uint32_t building, uint32_t 
    and clears the field. */
 void BuildingDestroyChildObject(uint32_t building)
 {
-	uint32_t building_2 = 0, cached_handle = 0, child = 0, group_offset = 0, groups = 0, i = 0, ignored = 0, ignored_2 = 0, ignored_3 = 0, main_multi_sub = 0, main_object = 0, scene = 0, stage_gone = 0, vc_class = 0, vc_multi_sub = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0;
+	uint32_t building_2 = 0, cached_handle = 0, child = 0, group_offset = 0, groups = 0, i = 0, ignored = 0, ignored_2 = 0, main_multi_sub = 0, main_object = 0, scene = 0, stage_gone = 0, vc_class = 0, vc_multi_sub = 0, vc_multi_sub_object = 0, vc_multi_sub_object_2 = 0;
 
 	scene = Building_scene(building);
 	if (scene == 0u)
@@ -1632,7 +1621,7 @@ void BuildingDestroyChildObject(uint32_t building)
 		child = Building_child(building_2);
 		if (child != 0u)
 		{
-			GameObjectDestroy(child, &ignored, &ignored_2, &ignored_3);
+			GameObjectDestroy(child, &ignored, &ignored_2);
 			Building_child(building_2) = 0u;
 		}
 		return;
@@ -1682,7 +1671,7 @@ void BuildingDestroyChildObject(uint32_t building)
 		child = Building_child(building_2);
 		if (child != 0u)
 		{
-			GameObjectDestroy(child, &ignored, &ignored_2, &ignored_3);
+			GameObjectDestroy(child, &ignored, &ignored_2);
 			Building_child(building_2) = 0u;
 		}
 		return;
@@ -1706,7 +1695,7 @@ void BuildingDestroyChildObject(uint32_t building)
 	child = Building_child(building_2);
 	if (child != 0u)
 	{
-		GameObjectDestroy(child, &ignored, &ignored_2, &ignored_3);
+		GameObjectDestroy(child, &ignored, &ignored_2);
 		Building_child(building_2) = 0u;
 	}
 }
@@ -2198,7 +2187,7 @@ void BuildingLoadFinalize(uint32_t building_handle)
 	building_handle_2 = building_handle;
 	if (building_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(building_handle_2, &building, &ignored, &ignored_2);
+		GameObjectFromHandle(building_handle_2, &building, &ignored);
 		building_2 = building;
 	}
 	else
@@ -2251,7 +2240,7 @@ void BuildingLoadFinalize(uint32_t building_handle)
 			Building_destroy_done(building_2) = 0u;
 			vcSceneObjectGetTransform(scene, frame + 0x10u, frame + 0x34u);
 			local->at_38 = (float)x87_round((double)local->at_38 + 1e+03);
-			GameObjectSendMessage(0xF000u, building_handle_2, building_handle_2, frame + 0x10u, 0x30u, 0u, &ignored_3, &ignored, &ignored_2);
+			GameObjectSendMessage(0xF000u, building_handle_2, building_handle_2, frame + 0x10u, 0x30u, 0u, &ignored_2, &ignored, &ignored_3);
 		}
 		if ((int32_t)MEM32(building_model + 0x40u) <= 0)
 		{
@@ -2327,7 +2316,7 @@ void BuildingLoadFinalize(uint32_t building_handle)
 	}
 	BuildingInitNodeTransforms(building_handle_2);
 	vcSceneObjectGetTransform(Building_scene(building_2), frame + 0x10u, frame + 0x34u);
-	GameObjectSendMessage(0xF000u, building_handle_2, building_handle_2, frame + 0x10u, 0x30u, 0u, &ignored_3, &ignored, &ignored_2);
+	GameObjectSendMessage(0xF000u, building_handle_2, building_handle_2, frame + 0x10u, 0x30u, 0u, &ignored_2, &ignored, &ignored_3);
 	g_esp = g_esp + 0x40u;
 }
 
@@ -2344,7 +2333,7 @@ typedef volatile struct
 void FormationUnitSetNodeTransform(uint32_t building_handle, uint32_t slot)
 {
 	FormationUnitSetNodeTransform_Locals *local = NULL;
-	uint32_t building = 0, building_2 = 0, building_handle_2 = 0, formation_group_flags = 0, formation_slot = 0, frame = 0, group_offset = 0, groups = 0, ignored = 0, ignored_2 = 0, main_object_ref = 0, scene_record = 0, scene_ref = 0, slot_2 = 0;
+	uint32_t building = 0, building_2 = 0, building_handle_2 = 0, formation_group_flags = 0, formation_slot = 0, frame = 0, group_offset = 0, groups = 0, ignored = 0, main_object_ref = 0, scene_record = 0, scene_ref = 0, slot_2 = 0;
 	uint8_t t1 = 0;
 
 	g_esp = g_esp - 0x64u;
@@ -2353,7 +2342,7 @@ void FormationUnitSetNodeTransform(uint32_t building_handle, uint32_t slot)
 	building_handle_2 = building_handle;
 	if (building_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(building_handle_2, &building, &ignored, &ignored_2);
+		GameObjectFromHandle(building_handle_2, &building, &ignored);
 		building_2 = building;
 	}
 	else
@@ -2379,10 +2368,10 @@ void FormationUnitSetNodeTransform(uint32_t building_handle, uint32_t slot)
 		return;
 	}
 	scene_ref = Building_scene(building_2);
-	vcObjectCacheResolve(&scene_ref, &ignored_2);
+	scene_ref = vcObjectCacheResolve(scene_ref);
 	scene_record = scene_ref;
 	main_object_ref = MEM32(scene_record + 0xBCu);
-	vcObjectCacheResolve(&main_object_ref, &ignored_2);
+	vcObjectCacheResolve(main_object_ref);
 	if (slot_2 == 0xFFFFFFFFu)
 	{
 		formation_group_flags = Building_formation_group(building_2) * 0x138u + MEM32(scene_record + 0xCCu) + 0xCu;
@@ -2874,12 +2863,12 @@ void BuildingBuildStagesFromModel(uint32_t handle_of_building, uint32_t building
    formation positions with BuildingBuildStagesFromModel. */
 void BuildingCreateFromName(uint32_t building_handle, uint32_t name)
 {
-	uint32_t building = 0, building_2 = 0, building_handle_2 = 0, ignored = 0, ignored_2 = 0, multi_sub_object_handle = 0, multi_sub_object_handle_2 = 0, name_3 = 0, name_comparison = 0, scene_2 = 0, type_index = 0;
+	uint32_t building = 0, building_2 = 0, building_handle_2 = 0, ignored = 0, multi_sub_object_handle = 0, multi_sub_object_handle_2 = 0, name_3 = 0, name_comparison = 0, scene_2 = 0, type_index = 0;
 
 	building_handle_2 = building_handle;
 	if (building_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(building_handle_2, &building, &ignored, &ignored_2);
+		GameObjectFromHandle(building_handle_2, &building, &ignored);
 		building_2 = building;
 	}
 	else
@@ -2969,7 +2958,7 @@ void BuildingCreateFromDescriptor(uint32_t building, uint32_t data, uint32_t bui
 	GameObjectCreate(((int32_t)building_handle >> 18) & 0x1Fu, ((int32_t)building_handle >> 11) & 0x7Fu, frame, 0x38u, &copy_handle, &ignored, &ignored_2);
 	CopyRequest_copy_handle(data) = copy_handle;
 	if (building_handle != GameObjectLastHandle)
-		GameObjectFromHandle(building_handle, &building_2, &ignored, &ignored_2);
+		GameObjectFromHandle(building_handle, &building_2, &ignored);
 	else
 		building_2 = GameObjectLastObject;
 	BuildingCreateFromName(CopyRequest_copy_handle(data), Building_type_index(building_2) * 0x1AC4u + BuildingTypes);
@@ -3084,7 +3073,7 @@ uint32_t Building_Load(uint32_t file, uint32_t type, uint32_t family_version, ui
 {
 	Building_Load_Locals *local = NULL;
 	uint8_t variant = 0;
-	uint32_t building = 0, file_2 = 0, file_version = 0, frame = 0, group_gone = 0, ignored = 0, ignored_2 = 0, object = 0, object_handle = 0, structure_handle = 0, structure_handle_2 = 0;
+	uint32_t building = 0, file_2 = 0, file_version = 0, frame = 0, group_gone = 0, ignored = 0, object = 0, object_handle = 0, structure_handle = 0, structure_handle_2 = 0;
 	uint32_t version_2 = 0;
 
 	g_esp = g_esp - 0x48u;
@@ -3101,7 +3090,7 @@ uint32_t Building_Load(uint32_t file, uint32_t type, uint32_t family_version, ui
 	}
 	if (structure_handle_2 != GameObjectLastHandle)
 	{
-		GameObjectFromHandle(structure_handle_2, &object, &ignored, &ignored_2);
+		GameObjectFromHandle(structure_handle_2, &object, &ignored);
 		building = object;
 	}
 	else
@@ -3127,7 +3116,7 @@ uint32_t Building_Load(uint32_t file, uint32_t type, uint32_t family_version, ui
 	{
 		if ((int32_t)file_version >= 4)
 			vcFileReadU32(file_2, building + 0x484u);
-		GameObjectLoad(file_2, &object_handle, &ignored_2);
+		object_handle = GameObjectLoad(file_2);
 		MEM32(building + 0x40u) = object_handle;
 	}
 	if ((int32_t)file_version >= 5)
@@ -3154,7 +3143,7 @@ uint32_t Building_Load(uint32_t file, uint32_t type, uint32_t family_version, ui
 
 /* Registers the Building type (Structure 0), its asset building_explosion.wav: fills its GameObjectType
    and stores it in its family. */
-void Building_Register(uint32_t edx, uint32_t family)
+void Building_Register(uint32_t family)
 {
 	uint32_t game_object_family = 0, new_types = 0, new_types_2 = 0;
 
@@ -3168,9 +3157,7 @@ void Building_Register(uint32_t edx, uint32_t family)
 	GameObjectType_version(BuildingType_VA) = 6u;
 	GameObjectType_flags(BuildingType_VA) = 1u;
 	GameObjectFamily_types(game_object_family)[0] = BuildingType_VA;
-	g_edx = edx;
-	x86_call(crt_malloc, 0x0010A526u, 1, 0x35880u);
-	new_types = g_eax;
+	new_types = x86_call(crt_malloc, 0x0010A526u, 1, 0x35880u);
 	new_types_2 = new_types;
 	BuildingTypes = new_types_2;
 	x86_rep_stos32(new_types_2, 0u, 0xD620u);
@@ -3179,7 +3166,7 @@ void Building_Register(uint32_t edx, uint32_t family)
 void StructureFamilyRegister_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	StructureFamilyRegister(g_edx);
+	StructureFamilyRegister();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -3190,7 +3177,7 @@ void StructureFamilyRegister_entry(void)
 void BuildingTypeTableShutdown_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_edx = BuildingTypeTableShutdown(g_edx);
+	BuildingTypeTableShutdown();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -3202,11 +3189,9 @@ void StructureIsAlive_entry(void)
 {
 	uint32_t eax_out = g_eax;
 	uint32_t ecx_out = g_ecx;
-	uint32_t edx_out = g_edx;
-	StructureIsAlive(ARG32(0), &eax_out, &ecx_out, &edx_out);
+	StructureIsAlive(ARG32(0), &eax_out, &ecx_out);
 	g_eax = eax_out;
 	g_ecx = ecx_out;
-	g_edx = edx_out;
 	g_esp += 4u;
 }
 
@@ -3458,7 +3443,7 @@ void Building_Shutdown_entry(void)
 void BuildingTypeTableFree_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_edx = BuildingTypeTableFree(g_edx);
+	BuildingTypeTableFree();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -3625,7 +3610,7 @@ void Building_Load_entry(void)
 void Building_Register_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	Building_Register(g_edx, ARG32(0));
+	Building_Register(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

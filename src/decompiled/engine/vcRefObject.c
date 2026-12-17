@@ -139,11 +139,10 @@ void ModelDrawIndexed(uint32_t handle, uint32_t camera, uint32_t orientation, ui
 
 /* The vcRefObject class create: a zeroed record of 0x144 bytes with its fields set to their starts
    (RefObjectInitFields). */
-uint32_t vcRefObject_Create(uint32_t edx)
+uint32_t vcRefObject_Create(void)
 {
 	uint32_t allocated = 0, result = 0, vc_ref_object = 0;
 
-	g_edx = edx;
 	x86_call(crt_calloc, 0x0013607Du, 2, 1u, 0x144u);
 	allocated = g_eax;
 	vc_ref_object = allocated;
@@ -154,7 +153,7 @@ uint32_t vcRefObject_Create(uint32_t edx)
 
 /* The vcRefObject class destroy: lets go of the model it refers to (+8) and of the object of each of its
    entries (the count at +4, 0x24 bytes each from +0xC), then frees it. */
-uint32_t vcRefObject_Destroy(uint32_t edx, uint32_t object)
+uint32_t vcRefObject_Destroy(uint32_t object)
 {
 	uint32_t entry_ptr = 0, freed = 0, i = 0, vc_ref_object = 0;
 
@@ -164,7 +163,6 @@ uint32_t vcRefObject_Destroy(uint32_t edx, uint32_t object)
 	i = 0u;
 	if (vcRefObject_entry_count(vc_ref_object) <= 0)
 	{
-		g_edx = edx;
 		x86_call(crt_free, 0x001360D2u, 1, vc_ref_object);
 		freed = g_eax;
 		return freed;
@@ -176,7 +174,6 @@ uint32_t vcRefObject_Destroy(uint32_t edx, uint32_t object)
 		i++;
 		entry_ptr += 0x24u;
 	} while ((int32_t)i < vcRefObject_entry_count(vc_ref_object));
-	g_edx = edx;
 	x86_call(crt_free, 0x001360D2u, 1, vc_ref_object);
 	freed = g_eax;
 	return freed;
@@ -555,7 +552,7 @@ void ModelDrawIndexed_entry(void)
 void vcRefObject_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcRefObject_Create(g_edx);
+	g_eax = vcRefObject_Create();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -566,7 +563,7 @@ void vcRefObject_Create_entry(void)
 void vcRefObject_Destroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcRefObject_Destroy(g_edx, ARG32(1));
+	g_eax = vcRefObject_Destroy(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

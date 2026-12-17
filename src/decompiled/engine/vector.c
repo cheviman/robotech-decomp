@@ -484,7 +484,7 @@ double VectorLength(uint32_t vector)
 }
 
 /* Wraps crt_modf to return the fractional part of the float value in *p_f0. */
-void FloatFractionalPart(uint32_t value, uint32_t *p_ecx, uint32_t *p_edx, double *p_fraction)
+double FloatFractionalPart(uint32_t value)
 {
 	uint32_t frame = 0;
 	double f0 = 0;
@@ -493,14 +493,10 @@ void FloatFractionalPart(uint32_t value, uint32_t *p_ecx, uint32_t *p_edx, doubl
 	frame = g_esp;
 	MEM32(frame + 8u) = frame + 0xCu;
 	MEMD(frame) = x87_float(value);
-	g_ecx = *p_ecx;
-	g_edx = *p_edx;
 	x86_call(crt_modf, 0x00012437u, 3, MEM32(frame), MEM32(frame + 4u), MEM32(frame + 8u));
-	*p_ecx = g_ecx;
-	*p_edx = g_edx;
 	f0 = x87_pop();
 	g_esp = g_esp + 0x14u;
-	*p_fraction = f0;
+	return f0;
 }
 
 typedef volatile struct
@@ -1183,7 +1179,7 @@ void Matrix3x3Identity(uint32_t matrix, uint32_t *p_eax, uint32_t *p_edx)
 }
 
 /* Initializes a 4x4 matrix to identity. */
-uint32_t Matrix4x4Identity(uint32_t matrix)
+void Matrix4x4Identity(uint32_t matrix)
 {
 	uint32_t matrix4x4 = 0;
 
@@ -1204,7 +1200,6 @@ uint32_t Matrix4x4Identity(uint32_t matrix)
 	Matrix4x4_translation_y(matrix4x4) = 0.0f;
 	Matrix4x4_translation_z(matrix4x4) = 0.0f;
 	Matrix4x4_translation_w(matrix4x4) = 1.0;
-	return 0u;
 }
 
 /* Builds a 4x4 matrix from a transposed 3x3 rotation matrix and a 3D translation vector. */
@@ -1806,31 +1801,31 @@ uint32_t IntegerLog2(uint32_t value)
 }
 
 /* Reads arg2 triples of u32 values (arg2 times three) through vcFileReadU32s. */
-void FileReadTriples(uint32_t file, uint32_t buffer, uint32_t count, uint32_t *p_words_read, uint32_t *p_edx)
+uint32_t FileReadTriples(uint32_t file, uint32_t buffer, uint32_t count)
 {
+	uint32_t eax = 0;
+
 	count = count * 3u;
-	*p_words_read = vcFileReadU32s(file, buffer, count);
-	*p_edx = g_edx;
+	eax = vcFileReadU32s(file, buffer, count);
+	return eax;
 }
 
 /* Reads arg2 pairs of u32 values (arg2 times two) through vcFileReadU32s. */
 void FileReadPairs(uint32_t file, uint32_t buffer, uint32_t count)
 {
-	uint32_t ignored = 0, ignored_2 = 0;
+	uint32_t ignored = 0;
 
 	count = count * 2u;
 	ignored = vcFileReadU32s(file, buffer, count);
-	ignored_2 = g_edx;
 }
 
 /* Reads arg2 groups of four u32 values through vcFileReadU32s. */
 void FileReadQuads(uint32_t file, uint32_t buffer, uint32_t count)
 {
-	uint32_t ignored = 0, ignored_2 = 0;
+	uint32_t ignored = 0;
 
 	count = count * 4u;
 	ignored = vcFileReadU32s(file, buffer, count);
-	ignored_2 = g_edx;
 }
 
 /* Reads nine u32 values through vcFileReadU32s, enough for a 3x3 matrix. */
@@ -1844,13 +1839,9 @@ uint32_t FileReadMatrix(uint32_t file, uint32_t buffer)
 
 /* Reads 16 u32 values from the file arg0 into the buffer arg1 with vcFileReadU32s. MeshReadSubObjectList
    and vcMultiSub_Load use it. */
-uint32_t FileReadU32Block(uint32_t file, uint32_t buffer)
+void FileReadU32Block(uint32_t file, uint32_t buffer)
 {
-	uint32_t edx = 0;
-
 	vcFileReadU32s(file, buffer, 0x10u);
-	edx = g_edx;
-	return edx;
 }
 
 /* Returns a random float in the range starting at arg0 with width arg1 by calling vcRandomSpread and
@@ -2545,17 +2536,11 @@ void VectorLength_entry(void)
 void FloatFractionalPart_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	uint32_t ecx_out = g_ecx;
-	uint32_t edx_out = g_edx;
-	double f0_out;
-	FloatFractionalPart(ARG32(0), &ecx_out, &edx_out, &f0_out);
+	x87_push(FloatFractionalPart(ARG32(0)));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
-	g_ecx = ecx_out;
-	g_edx = edx_out;
-	x87_push(f0_out);
 	g_esp += 4u;
 }
 
@@ -2715,7 +2700,7 @@ void Matrix3x3Identity_entry(void)
 
 void Matrix4x4Identity_entry(void)
 {
-	g_ecx = Matrix4x4Identity(ARG32(0));
+	Matrix4x4Identity(ARG32(0));
 	g_esp += 4u;
 }
 
@@ -2876,15 +2861,11 @@ void IntegerLog2_entry(void)
 void FileReadTriples_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	uint32_t eax_out = g_eax;
-	uint32_t edx_out = g_edx;
-	FileReadTriples(ARG32(0), ARG32(1), ARG32(2), &eax_out, &edx_out);
+	g_eax = FileReadTriples(ARG32(0), ARG32(1), ARG32(2));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
 	g_edi = edi_kept;
-	g_eax = eax_out;
-	g_edx = edx_out;
 	g_esp += 4u;
 }
 
@@ -2924,7 +2905,7 @@ void FileReadMatrix_entry(void)
 void FileReadU32Block_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_edx = FileReadU32Block(ARG32(0), ARG32(1));
+	FileReadU32Block(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

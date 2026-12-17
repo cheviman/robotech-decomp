@@ -12,11 +12,10 @@
 
 /* The vcMaterial class create: a zeroed material of 0xB0 bytes whose four texture slots (+0xA0 to +0xAC)
    read 0, 1, 2 and 3. */
-uint32_t vcMaterial_Create(uint32_t edx)
+uint32_t vcMaterial_Create(void)
 {
 	uint32_t allocated = 0;
 
-	g_edx = edx;
 	x86_call(crt_calloc, 0x0014005Cu, 2, 1u, 0xB0u);
 	allocated = g_eax;
 	MEM32(allocated + 0xA0u) = 0u;
@@ -27,7 +26,7 @@ uint32_t vcMaterial_Create(uint32_t edx)
 }
 
 /* The vcMaterial class destroy: lets go of its four textures (+0x50) and frees it. */
-uint32_t vcMaterial_Destroy(uint32_t edx, uint32_t object)
+uint32_t vcMaterial_Destroy(uint32_t object)
 {
 	uint32_t freed = 0, texture_ptr = 0, textures_left = 0, vc_material = 0;
 	uint32_t t1 = 0;
@@ -42,7 +41,6 @@ uint32_t vcMaterial_Destroy(uint32_t edx, uint32_t object)
 		t1 = textures_left;
 		textures_left = t1 - 1u;
 	} while (t1 != 1u);
-	g_edx = edx;
 	x86_call(crt_free, 0x001400B7u, 1, vc_material);
 	freed = g_eax;
 	return freed;
@@ -115,7 +113,7 @@ uint32_t vcMaterial_Load(uint32_t handle, uint32_t file, uint32_t version, uint3
 	vcMaterial_Load_Locals *local = NULL;
 	uint32_t zero = 0;
 	uint16_t flags = 0;
-	uint32_t diffuse_x = 0, diffuse_z = 0, ebp = 0, file_2 = 0, frame = 0, i = 0, ignored = 0, ignored_2 = 0, material_data = 0, object_handle = 0, quad_w = 0, quad_y = 0, quad_y_2 = 0, quad_y_3 = 0, quad_z = 0, quad_z_2 = 0, quad_z_3 = 0, result = 0, stage_mode_ptr = 0, stage_texcoord = 0, texture_ptr = 0, textures_left = 0, version_2 = 0;
+	uint32_t diffuse_x = 0, diffuse_z = 0, ebp = 0, file_2 = 0, frame = 0, i = 0, material_data = 0, object_handle = 0, quad_w = 0, quad_y = 0, quad_y_2 = 0, quad_y_3 = 0, quad_z = 0, quad_z_2 = 0, quad_z_3 = 0, result = 0, stage_mode_ptr = 0, stage_texcoord = 0, texture_ptr = 0, textures_left = 0, version_2 = 0;
 	uint32_t t1 = 0, t2 = 0, t3 = 0;
 
 	g_esp = g_esp - 0x30u;
@@ -133,40 +131,40 @@ uint32_t vcMaterial_Load(uint32_t handle, uint32_t file, uint32_t version, uint3
 	if (version_2 >= 4u)
 	{
 		material_data = local->at_20[0];
-		FileReadTriples(file_2, material_data, 1u, &ignored, &ignored_2);
-		FileReadTriples(file_2, material_data + 0xCu, 1u, &ignored, &ignored_2);
-		FileReadTriples(file_2, material_data + 0x18u, 1u, &ignored, &ignored_2);
-		FileReadTriples(file_2, material_data + 0x24u, 1u, &ignored, &ignored_2);
+		FileReadTriples(file_2, material_data, 1u);
+		FileReadTriples(file_2, material_data + 0xCu, 1u);
+		FileReadTriples(file_2, material_data + 0x18u, 1u);
+		FileReadTriples(file_2, material_data + 0x24u, 1u);
 		vcFileReadU32(file_2, material_data + 0x30u);
 	}
 	else
 	{
 		FileReadQuads(file_2, frame, 1u);
 		material_data = local->at_20[0];
-		quad_y_3 = local->at_0[1];
+		quad_y_2 = local->at_0[1];
 		MEMF(material_data) = (float)x87_float(local->at_0[0]);
-		quad_z_2 = local->at_0[2];
+		quad_z_3 = local->at_0[2];
 		quad_w = local->at_0[3];
-		MEM32(material_data + 4u) = quad_y_3;
-		MEM32(material_data + 8u) = quad_z_2;
+		MEM32(material_data + 4u) = quad_y_2;
+		MEM32(material_data + 8u) = quad_z_3;
 		MEM32(material_data + 0x30u) = quad_w;
 		FileReadQuads(file_2, frame, 1u);
 		quad_y = local->at_0[1];
-		quad_z_3 = local->at_0[2];
+		quad_z_2 = local->at_0[2];
 		MEM32(material_data + 0xCu) = local->at_0[0];
 		MEM32(material_data + 0x10u) = quad_y;
-		MEM32(material_data + 0x14u) = quad_z_3;
-		FileReadQuads(file_2, frame, 1u);
-		quad_y_3 = local->at_0[1];
-		quad_z_2 = local->at_0[2];
-		MEM32(material_data + 0x18u) = local->at_0[0];
-		MEM32(material_data + 0x1Cu) = quad_y_3;
-		MEM32(material_data + 0x20u) = quad_z_2;
+		MEM32(material_data + 0x14u) = quad_z_2;
 		FileReadQuads(file_2, frame, 1u);
 		quad_y_2 = local->at_0[1];
+		quad_z_3 = local->at_0[2];
+		MEM32(material_data + 0x18u) = local->at_0[0];
+		MEM32(material_data + 0x1Cu) = quad_y_2;
+		MEM32(material_data + 0x20u) = quad_z_3;
+		FileReadQuads(file_2, frame, 1u);
+		quad_y_3 = local->at_0[1];
 		quad_z = local->at_0[2];
 		MEM32(material_data + 0x24u) = local->at_0[0];
-		MEM32(material_data + 0x28u) = quad_y_2;
+		MEM32(material_data + 0x28u) = quad_y_3;
 		MEM32(material_data + 0x2Cu) = quad_z;
 	}
 	vcFileReadU32(file_2, material_data + 0x34u);
@@ -217,7 +215,7 @@ uint32_t vcMaterial_Load(uint32_t handle, uint32_t file, uint32_t version, uint3
 	if (version_2 > 5u)
 		vcFileReadU32s(file_2, material_data + 0x60u, 4u);
 	if (version_2 > 6u)
-		FileReadTriples(file_2, material_data + 0x70u, 4u, &ignored, &ignored_2);
+		FileReadTriples(file_2, material_data + 0x70u, 4u);
 	if (version_2 > 8u)
 		vcFileReadU32s(file_2, material_data + 0xA0u, 4u);
 	if (version_2 < 6u)
@@ -455,7 +453,7 @@ uint32_t vcMaterialGetTexture(uint32_t handle, uint32_t index)
 void vcMaterial_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcMaterial_Create(g_edx);
+	g_eax = vcMaterial_Create();
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -466,7 +464,7 @@ void vcMaterial_Create_entry(void)
 void vcMaterial_Destroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcMaterial_Destroy(g_edx, ARG32(1));
+	g_eax = vcMaterial_Destroy(ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;

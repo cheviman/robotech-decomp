@@ -64,13 +64,12 @@ uint32_t vcVolumeObjectSweepHit(uint32_t handle, uint32_t trace)
 
 /* The create callback of vcVolumeObject: allocates its 0xBC bytes, zeroed, and starts its scene object
    (vcSceneObjectInit, flags 0x2016). */
-uint32_t vcVolumeObject_Create(uint32_t edx, uint32_t handle)
+uint32_t vcVolumeObject_Create(uint32_t handle)
 {
 	uint32_t allocated = 0, vc_volume_object = 0;
 	uint32_t handle_2 = 0;
 
 	handle_2 = handle;
-	g_edx = edx;
 	x86_call(crt_calloc, 0x00127C7Du, 2, 1u, 0xBCu);
 	allocated = g_eax;
 	vc_volume_object = allocated;
@@ -80,13 +79,12 @@ uint32_t vcVolumeObject_Create(uint32_t edx, uint32_t handle)
 }
 
 /* The destroy callback of vcVolumeObject: takes it out of the scene and frees it. */
-uint32_t vcVolumeObject_Destroy(uint32_t edx, uint32_t handle, uint32_t object)
+uint32_t vcVolumeObject_Destroy(uint32_t handle, uint32_t object)
 {
 	uint32_t free_result = 0, object_2 = 0;
 
 	object_2 = object;
 	vcSceneObjectRemove(handle, object_2);
-	g_edx = edx;
 	x86_call(crt_free, 0x00127CB6u, 1, object_2);
 	free_result = g_eax;
 	return free_result;
@@ -102,14 +100,14 @@ uint32_t vcVolumeObject_GetSize(void)
    (FileReadBox into +0x78) and sets its transform (SceneObjectSetTransform). Hands back 1. */
 uint32_t vcVolumeObject_Load(uint32_t handle, uint32_t file, uint32_t object)
 {
-	uint32_t file_2 = 0, ignored = 0, ignored_2 = 0, object_2 = 0, position_ptr = 0;
+	uint32_t file_2 = 0, object_2 = 0, position_ptr = 0;
 	uint32_t handle_2 = 0;
 
 	handle_2 = handle;
 	file_2 = file;
 	object_2 = object;
 	position_ptr = object_2 + 0x24u;
-	FileReadTriples(file_2, position_ptr, 1u, &ignored, &ignored_2);
+	FileReadTriples(file_2, position_ptr, 1u);
 	FileReadMatrix(file_2, object_2);
 	FileReadBox(file_2, object_2 + 0x78u);
 	SceneObjectSetTransform(handle_2, object_2, position_ptr);
@@ -230,7 +228,7 @@ uint32_t vcVolumeObject_Register(void)
    +0x78..+0x8C fields, then calls SceneObjectInsertBoundsAndHitBounds. */
 uint32_t vcVolumeObjectSetHitBounds(uint32_t handle, uint32_t bounds)
 {
-	uint32_t ignored = 0, level_box = 0, vc_scene_object_handle = 0, vc_volume_object = 0;
+	uint32_t level_box = 0, vc_scene_object_handle = 0, vc_volume_object = 0;
 
 	vc_scene_object_handle = handle;
 	if (vc_scene_object_handle != vcObjectCacheHandle)
@@ -253,7 +251,7 @@ uint32_t vcVolumeObjectSetHitBounds(uint32_t handle, uint32_t bounds)
 	vcSceneObject_hit_bounds_max(vc_volume_object)[0] = LevelBox_max_x(level_box);
 	vcSceneObject_hit_bounds_max(vc_volume_object)[1] = LevelBox_max_y(level_box);
 	vcSceneObject_hit_bounds_max(vc_volume_object)[2] = LevelBox_max_z(level_box);
-	SceneObjectInsertBoundsAndHitBounds(vc_volume_object, vc_volume_object, vc_volume_object + 0x24u, &vc_volume_object, &ignored);
+	vc_volume_object = SceneObjectInsertBoundsAndHitBounds(vc_volume_object, vc_volume_object, vc_volume_object, vc_volume_object + 0x24u);
 	return vc_volume_object;
 }
 
@@ -310,7 +308,7 @@ void vcVolumeObjectSweepHit_entry(void)
 void vcVolumeObject_Create_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcVolumeObject_Create(g_edx, ARG32(0));
+	g_eax = vcVolumeObject_Create(ARG32(0));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
@@ -321,7 +319,7 @@ void vcVolumeObject_Create_entry(void)
 void vcVolumeObject_Destroy_entry(void)
 {
 	uint32_t ebx_kept = g_ebx, ebp_kept = g_ebp, esi_kept = g_esi, edi_kept = g_edi;
-	g_eax = vcVolumeObject_Destroy(g_edx, ARG32(0), ARG32(1));
+	g_eax = vcVolumeObject_Destroy(ARG32(0), ARG32(1));
 	g_ebx = ebx_kept;
 	g_ebp = ebp_kept;
 	g_esi = esi_kept;
