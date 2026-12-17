@@ -433,11 +433,11 @@ uint32_t GameMainLoopStep(uint32_t eax)
    its failure check when vcPadPlaybackInputTime is set (a demo interrupted by a pad, or ended). */
 uint32_t GameSessionCheckEnd(uint32_t ecx)
 {
-	uint32_t eax = 0, edx = 0, ignored = 0, ignored_2 = 0, volume = 0;
+	uint32_t eax = 0, edx = 0, ignored = 0, ignored_2 = 0, match_over = 0, volume = 0;
 	double ignored64 = 0;
 
-	VersusCheckMatchEnd(&eax, &ecx);
-	if (eax != 0u)
+	VersusCheckMatchEnd(&match_over, &ecx);
+	if (match_over != 0u)
 		MissionEndStart(1u, 0xFFFFFFFFu, &ignored, &ecx);
 	SoundFadeAndReleaseBuffers(&ignored, &ecx);
 	if ((uint32_t)CinemaSkipping != 0u && CinemaPlaying == 0u)

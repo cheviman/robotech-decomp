@@ -10528,13 +10528,13 @@ void RadarElementDrawBlips(uint32_t element_handle, uint32_t above, uint32_t pro
 {
 	uint32_t zero = 0;
 	uint32_t eax = 0, ebp = 0, ebx = 0, ecx = 0, edi = 0, entity = 0, entity_handle = 0, esi = 0, flags = 0, frame = 0, game_object_family = 0, i = 0, i_2 = 0, ignored = 0, ignored_2 = 0, object = 0, player = 0, player_handle = 0, radar_element = 0, radar_element_2 = 0, radar_element_handle = 0, valid_target = 0;
-	uint32_t stack = 0, stack_38 = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0, player_2 = 0, stack_4C = 0, proximity_2 = 0, above_2 = 0, element_handle_2 = 0;
+	uint32_t stack = 0, stack_38 = 0, stack_3C = 0, stack_40 = 0, stack_44 = 0, player_2 = 0, stack_4C = 0, proximity_3 = 0, above_3 = 0, element_handle_2 = 0;
 
 	g_esp = g_esp - 0x30u;
 	frame = g_esp;
 	element_handle_2 = element_handle;
-	above_2 = above;
-	proximity_2 = proximity;
+	above_3 = above;
+	proximity_3 = proximity;
 	radar_element_handle = element_handle;
 	if (radar_element_handle != GameObjectLastHandle)
 	{
@@ -10622,7 +10622,7 @@ void RadarElementDrawBlips(uint32_t element_handle, uint32_t above, uint32_t pro
 									}
 									entity_handle = ObjectGetTargetHandle(stack_4C);
 									zero = ebx - entity_handle == 0u;
-									GameObjectDrawRadarMarker(ebp + 8u, element_handle_2, esi, (((zero == 0u) - 1u) & 0xAu) - 1u, edi, above_2, proximity_2);
+									GameObjectDrawRadarMarker(ebp + 8u, element_handle_2, esi, (((zero == 0u) - 1u) & 0xAu) - 1u, edi, above_3, proximity_3);
 									i = stack_40;
 									esi = stack_38;
 								}
@@ -10684,7 +10684,7 @@ void RadarElementDrawBlips(uint32_t element_handle, uint32_t above, uint32_t pro
 									ebx = 0xFFFF0000u;
 								}
 								vcSceneObjectGetTransform(MEM32(ebp + 0x54u), frame + 0xCu, frame);
-								GameObjectDrawRadarMarker(frame, element_handle_2, edi, 0xFFFFFFFFu, ebx, above_2, proximity_2);
+								GameObjectDrawRadarMarker(frame, element_handle_2, edi, 0xFFFFFFFFu, ebx, above_3, proximity_3);
 								i_2 = stack_3C;
 								edi = stack;
 							}

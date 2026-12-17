@@ -3697,7 +3697,7 @@ void HUDScreenPlaceElements(uint32_t widget, uint32_t rect_left, uint32_t rect_t
 /* Shows or hides the HUD's enemy target element. */
 uint32_t HUDScreenSetEnemyTargetVisible(uint32_t object_handle, uint32_t visible)
 {
-	uint32_t eax = 0, hud_screen = 0, hud_screen_handle = 0, ignored = 0, ignored_2 = 0;
+	uint32_t hud_screen = 0, hud_screen_handle = 0, ignored = 0, ignored_2 = 0, screen_element = 0;
 
 	hud_screen_handle = object_handle;
 	if (hud_screen_handle != GameObjectLastHandle)
@@ -3706,8 +3706,8 @@ uint32_t HUDScreenSetEnemyTargetVisible(uint32_t object_handle, uint32_t visible
 		hud_screen = GameObjectLastObject;
 	if (hud_screen == 0u)
 		return hud_screen;
-	ScreenElementSetVisible(HUDScreen_enemy_target(hud_screen), visible, &eax, &ignored_2);
-	return eax;
+	ScreenElementSetVisible(HUDScreen_enemy_target(hud_screen), visible, &screen_element, &ignored_2);
+	return screen_element;
 }
 
 /* Sets one of the two flags of the HUD's mission boundary warning: 0 outside the area, 1 outside the
@@ -6847,7 +6847,7 @@ uint32_t ChapterLoadingScreen_Shutdown(void)
    storing visible in 0x1EA9C4. */
 uint32_t LoadingScreenSetVisible(uint32_t visible)
 {
-	uint32_t chapter_loading_screen = 0, chapter_loading_screen_handle = 0, continue_prompt = 0, eax = 0, ignored = 0, ignored_2 = 0, loading_screen_finished = 0;
+	uint32_t chapter_loading_screen = 0, chapter_loading_screen_handle = 0, continue_prompt = 0, ignored = 0, ignored_2 = 0, loading_screen_finished = 0, screen_element = 0;
 	uint32_t visible_3 = 0;
 
 	visible_3 = visible;
@@ -6859,8 +6859,8 @@ uint32_t LoadingScreenSetVisible(uint32_t visible)
 	loading_screen_finished = visible_3;
 	continue_prompt = ChapterLoadingScreen_continue_prompt(chapter_loading_screen);
 	LoadingScreenFinished = loading_screen_finished;
-	ScreenElementSetVisible(continue_prompt, loading_screen_finished, &eax, &ignored_2);
-	return eax;
+	ScreenElementSetVisible(continue_prompt, loading_screen_finished, &screen_element, &ignored_2);
+	return screen_element;
 }
 
 /* Returns the loading-screen background object for chapter chapter by calling vcObjectGet with the
@@ -18031,7 +18031,7 @@ void CreditsScreen_Register(uint32_t family)
    between 1 and 3, via TextLabelElementSetText. */
 uint32_t VideoModeDialogScreenSetPromptText(uint32_t label)
 {
-	uint32_t eax = 0, ignored = 0;
+	uint32_t eax = 0, ignored = 0, label_element = 0;
 
 	eax = vcVideoMode;
 	if (eax == 0u)
@@ -18041,8 +18041,8 @@ uint32_t VideoModeDialogScreenSetPromptText(uint32_t label)
 	}
 	if ((int32_t)eax <= 0 || (int32_t)eax > 3)
 		return eax;
-	TextLabelElementSetText(label, 0x49Bu, 2u, &eax, &ignored);
-	return eax;
+	TextLabelElementSetText(label, 0x49Bu, 2u, &label_element, &ignored);
+	return label_element;
 }
 
 typedef volatile struct
@@ -22868,11 +22868,9 @@ void MenuListScreenRefresh(uint32_t screen_handle, uint32_t screen_object, uint3
 	ScreenElementSetVisible(stack_C, stack, &ignored, &ignored_2);
 	if (MenuListScreen_count(menu_list_screen) <= (int32_t)((uint32_t)MenuListScreen_rows(menu_list_screen) + MenuListScreen_first_shown(menu_list_screen)))
 	{
-		*p_eax = eax;
 		ScreenElementSetVisible(MenuListScreen_arrow_down(menu_list_screen), 0u, p_eax, &ignored_2);
 		return;
 	}
-	*p_eax = eax;
 	ScreenElementSetVisible(MenuListScreen_arrow_down(menu_list_screen), 1u, p_eax, &ignored_2);
 }
 
